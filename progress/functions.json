@@ -30970,8 +30970,13 @@
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "current_differences": 0,
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 1344,
-          "state": "raw_asm",
+          "state": "matched",
           "symbol": "func_150900F0",
           "vram": "0x150900F0"
         }
@@ -36428,17 +36433,16 @@
       "symbol": "func_1515D6C8"
     },
     {
-      "deferred": {
-        "candidate_preserved": true,
-        "current_score": 290,
-        "reason": "Round 13: typed Game18A8F0Command *arg0 cursor with fourteen one-line moveword blocks, integer words as ((x[0] >> 16) << 16) | ((x[1] >> 16) & 0xFFFF) and base-first record address: 6470 -> 290. Only t-register numbering in the fractional words differs (raw starts three temps later; _SHIFTL/mask forms 290-1030).",
-        "recorded_revision": "working-tree"
-      },
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "current_differences": 0,
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 580,
-          "state": "raw_asm",
+          "state": "matched",
           "symbol": "func_1515D6D0",
           "vram": "0x1515D6D0"
         }
@@ -54931,8 +54935,13 @@
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "current_differences": 0,
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 1700,
-          "state": "raw_asm",
+          "state": "matched",
           "symbol": "func_151C62D0",
           "vram": "0x151C62D0"
         }
@@ -55263,8 +55272,13 @@
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "current_differences": 0,
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 1708,
-          "state": "raw_asm",
+          "state": "matched",
           "symbol": "func_1517D7B0",
           "vram": "0x1517D7B0"
         }
@@ -62662,17 +62676,16 @@
       "symbol": "func_151895F4"
     },
     {
-      "deferred": {
-        "candidate_preserved": true,
-        "current_score": 677,
-        "reason": "CURRENT (677), round22 pass1 move sweep (dependency-checked: moved statement crosses only independent statements) (stored 2147). Earlier: Best valid CURRENT (2147): unsupported dummy pad48[0x20] removed (legacy2440 rejected); padding-free2482 improved by actual arg0 display-cursor reuse, restoring prologue saved-register order/owner move. Actual saved word remains0x44; frame0x48/raw0x68, loop/load scheduling and register colors remain. Two fresh revisions exhausted; no shared changes.",
-        "recorded_revision": "working-tree"
-      },
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "current_differences": 0,
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 284,
-          "state": "raw_asm",
+          "state": "matched",
           "symbol": "func_151897A4",
           "vram": "0x151897A4"
         }
@@ -86984,8 +86997,13 @@
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "current_differences": 0,
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 1344,
-          "state": "raw_asm",
+          "state": "matched",
           "symbol": "func_150FCFD4",
           "vram": "0x150FCFD4"
         }

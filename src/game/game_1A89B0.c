@@ -10,7 +10,6 @@
  *
  * TODO: Implement these source-unit functions:
  * - func_1517BBAC
- * - func_1517D7B0
  *
  * Unmatched members use generated GLOBAL_ASM placeholders below.
  */
@@ -199,7 +198,7 @@ void func_1517CFC4(void) {
         }
     }
 }
-extern Vtx *D_800DDD10[];
+extern s32 D_800DDD10[];
 extern u8 D_800BE9C0;
 extern u32 D_800DDD0C;
 extern Gfx D_8008CFA0[];
@@ -210,7 +209,7 @@ s32 func_1517D074(Gfx *gdl, s16 arg1, s16 arg2, s16 arg3, f32 angle, s32 radius,
     s32 count = D_800DDD58;
     s16 dx;
     s16 dz;
-    Vtx *v = &D_800DDD10[D_800BE9C0][count * 4];
+    Vtx *v = &((Vtx *)D_800DDD10[D_800BE9C0])[count * 4];
 
     if (D_800DDD58 >= D_800DDD0C) {
         return (s32)gdl;
@@ -231,12 +230,12 @@ s32 func_1517D074(Gfx *gdl, s16 arg1, s16 arg2, s16 arg3, f32 angle, s32 radius,
     v[1].v.ob[2] = v[2].v.ob[2] = arg3 + dz;
     v[1].v.tc[0] = v[2].v.tc[0] = (width << 5) - 1;
     v[2].v.tc[1] = v[3].v.tc[1] = (texHeight << 5) - 1;
-    gSPVertex(gdl++, &D_800DDD10[D_800BE9C0][count * 4], 4, 0);
+    gSPVertex(gdl++, &((Vtx *)D_800DDD10[D_800BE9C0])[count * 4], 4, 0);
     gDPLoadTextureBlock(gdl++, texture, G_IM_FMT_RGBA, G_IM_SIZ_16b, width, (texHeight * 5 + 3) >> 2, 0, G_TX_CLAMP, G_TX_CLAMP, G_TX_NOMASK, G_TX_NOMASK, G_TX_NOLOD, G_TX_NOLOD);
     gDPSetTile(gdl++, G_IM_FMT_I, G_IM_SIZ_4b, ((width >> 1) + 7) >> 3, (width * texHeight) >> 2, 1, 0, G_TX_CLAMP, G_TX_NOMASK, G_TX_NOLOD, G_TX_CLAMP, G_TX_NOMASK, G_TX_NOLOD);
     gDPSetTileSize(gdl++, 1, 0, 0, (width - 1) << G_TEXTURE_IMAGE_FRAC, (texHeight - 1) << G_TEXTURE_IMAGE_FRAC);
-    D_800DDD10[D_800BE9C0][count * 4 + 3].v.flag = 0;
-    D_800DDD10[D_800BE9C0][count * 4 + 0].v.flag = D_800DDD10[D_800BE9C0][count * 4 + 1].v.flag = D_800DDD10[D_800BE9C0][count * 4 + 2].v.flag = D_800DDD10[D_800BE9C0][count * 4 + 3].v.flag;
+    ((Vtx *)D_800DDD10[D_800BE9C0])[count * 4 + 3].v.flag = 0;
+    ((Vtx *)D_800DDD10[D_800BE9C0])[count * 4 + 0].v.flag = ((Vtx *)D_800DDD10[D_800BE9C0])[count * 4 + 1].v.flag = ((Vtx *)D_800DDD10[D_800BE9C0])[count * 4 + 2].v.flag = ((Vtx *)D_800DDD10[D_800BE9C0])[count * 4 + 3].v.flag;
     gSP1Triangle(gdl++, 0, 2, 1, 0);
     gSP1Triangle(gdl++, 0, 3, 2, 0);
     gSPSetGeometryMode(gdl++, G_SHADING_SMOOTH);
@@ -290,7 +289,82 @@ s32 func_1517D690(s32 arg0, s32 arg1) {
     D_800DDD58 = saved;
     return arg0;
 }
-#pragma GLOBAL_ASM("asm/nonmatchings/game_1A89B0/func_1517D7B0.s")
+extern s32 D_800DDD24;
+extern s32 D_800DDD20;
+Gfx *func_1510CDB8(Gfx *, s32, s32, s32);
+
+void func_1517D7B0(Gfx **gdl, s32 arg1) {
+    s32 done;
+    u32 i;
+    u32 k;
+    u32 j;
+    u32 n;
+    u32 rem;
+    s32 tex;
+    s16 w;
+    s16 h;
+
+    tex = 0xFFFF;
+    if (D_800DDD10[D_800BE9C0] == 0) {
+        return;
+    }
+    *gdl = (Gfx *)func_1517D690((s32)*gdl, D_800DDD24);
+    if (D_800DDD20 == 0 || D_800DDD58 == 0) {
+        return;
+    }
+    k = 0;
+    gSPDisplayList((*gdl)++, D_8008CFA0);
+    *gdl = func_1510CDB8(*gdl, 0xFF, 0xFF, 0);
+    i = 0;
+    while (i < D_800DDD58) {
+        done = 0;
+        rem = D_800DDD58 - i;
+        n = (rem > 4) ? 16 : rem * 4;
+        for (j = 0; j < n; j += 4) {
+            if (arg1 != ((Vtx *)D_800DDD10[D_800BE9C0])[i * 4 + j + 1].v.flag) {
+                done |= 1 << j;
+            }
+        }
+        if (done != 0x1111) {
+            gSPVertex((*gdl)++, &((Vtx *)D_800DDD10[D_800BE9C0])[i * 4], n, 0);
+            for (j = 0; j < n; j += 4) {
+                while (k < n && (tex != ((Vtx *)D_800DDD10[D_800BE9C0])[i * 4 + k].v.flag || ((1 << k) & done))) {
+                    k += 4;
+                }
+                if (k >= n && done != 0x1111) {
+                    k = 0;
+                    while ((1 << k) & done) {
+                        k += 4;
+                    }
+                    if (tex != ((Vtx *)D_800DDD10[D_800BE9C0])[i * 4 + k].v.flag && k < n) {
+                        tex = ((Vtx *)D_800DDD10[D_800BE9C0])[i * 4 + k].v.flag;
+                        w = (((Vtx *)D_800DDD10[D_800BE9C0])[i * 4 + k + 2].v.tc[0] + 1) >> 5;
+                        h = (((Vtx *)D_800DDD10[D_800BE9C0])[i * 4 + k + 2].v.tc[1] + 1) >> 5;
+                        gDPLoadTextureBlock((*gdl)++, D_800DD478[tex], G_IM_FMT_RGBA, G_IM_SIZ_16b, w, (h * 5 + 3) >> 2, 0,
+                                            G_TX_NOMIRROR | G_TX_CLAMP, G_TX_NOMIRROR | G_TX_CLAMP,
+                                            G_TX_NOMASK, G_TX_NOMASK, G_TX_NOLOD, G_TX_NOLOD);
+                        gDPSetTile((*gdl)++, G_IM_FMT_I, G_IM_SIZ_4b, ((w >> 1) + 7) >> 3, (w * h) >> 2, 1, 0,
+                                   G_TX_NOMIRROR | G_TX_CLAMP, G_TX_NOMASK, G_TX_NOLOD,
+                                   G_TX_NOMIRROR | G_TX_CLAMP, G_TX_NOMASK, G_TX_NOLOD);
+                        gDPSetTileSize((*gdl)++, 1, 0, 0, (w - 1) << G_TEXTURE_IMAGE_FRAC, (h - 1) << G_TEXTURE_IMAGE_FRAC);
+                    }
+                }
+                if (k < n && !((1 << k) & done)) {
+                    ((Vtx *)D_800DDD10[D_800BE9C0])[i * 4 + k + 3].v.flag = 0;
+                    ((Vtx *)D_800DDD10[D_800BE9C0])[i * 4 + k].v.flag = ((Vtx *)D_800DDD10[D_800BE9C0])[i * 4 + k + 1].v.flag =
+                        ((Vtx *)D_800DDD10[D_800BE9C0])[i * 4 + k + 2].v.flag = ((Vtx *)D_800DDD10[D_800BE9C0])[i * 4 + k + 3].v.flag;
+                    gSP1Triangle((*gdl)++, k, k + 2, k + 1, 0);
+                    gSP1Triangle((*gdl)++, k, k + 3, k + 2, 0);
+                    done |= 1 << k;
+                }
+            }
+        }
+        i += 4;
+    }
+    gSPSetGeometryMode((*gdl)++, G_SHADING_SMOOTH);
+    gDPPipeSync((*gdl)++);
+}
+
 typedef struct Game1A89B0ActiveRecord {
     s32 data0, data4, data8;
     u8 active;
@@ -303,7 +377,6 @@ typedef struct Game1A89B0StateSlot {
 void func_1517BBAC(s32, s32, s32, s32, f32, s32, s32, s32);
 extern u8 D_800CC2D0[];
 extern u8 D_800DDB80[];
-extern s32 D_800DDD20;
 
 void func_1517DE5C(void) {
     s32 i;
