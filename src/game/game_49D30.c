@@ -9,7 +9,6 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_core_state_groups.md
  *
  * TODO: Implement these source-unit functions:
- * - func_1501D348
  * - func_1501E81C
  * - func_15020388
  * - func_15020878
@@ -374,7 +373,172 @@ s32 func_1501D2C4(s32 arg0, s32 arg1) {
     }
     return 0;
 }
-#pragma GLOBAL_ASM("asm/nonmatchings/game_49D30/func_1501D348.s")
+typedef struct Game49D30LoadEntry {
+    s32 value;
+    u32 packed;
+} Game49D30LoadEntry;
+
+void *func_10003C40(s32, s32, s32, s32);
+void func_100226F0(void *arg0, s32 arg1);
+void func_1501C730(s32, s32, s32, s32, s32);
+void func_1501DAAC(s32);
+void func_1501E81C(s32, s32);
+void func_1501EC38(s32);
+void func_15020388(s32, s32);
+void func_15020EC4(s32);
+void func_15022234(s32);
+void func_15022248(s32);
+void func_15022528(s32);
+void func_15022754(s32);
+void func_15022848(s32);
+void func_15022BA4(s32);
+void func_150238D0(void);
+void func_150242F8(s32, s32);
+extern u8 D_800C35C4;
+extern u8 D_800C35C5;
+extern u8 D_800C35A8;
+extern u8 D_800C3C98;
+extern u16 D_800C3C9A;
+extern s8 D_800DBFF4;
+extern s32 D_800BE9F0;
+extern u8 D_800C35E8;
+extern s32 D_800C35E0[];
+extern void *D_800C3A50[];
+extern u8 *D_800C3958[];
+extern void *D_800C35F0[];
+extern u8 D_800C3C90;
+extern s32 D_800C3C94;
+extern u8 D_800C3868[];
+extern void (*D_800840FC[])(s32, s32, s32, s32);
+typedef struct Game49D30Curve {
+    f32 unk_0;
+    f32 *unk_4;
+    u8 unk_8[0x30];
+    f32 *unk_38;
+    u8 unk_3C[4];
+} Game49D30Curve;
+
+void func_1501D348(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
+    s32 prev;
+    Game49D30LoadEntry *keys;
+    u16 *counts;
+    s32 i;
+    s32 k;
+    s32 size;
+
+    prev = D_800C35EA[arg2];
+    if (prev == 1 || D_800C35C4 != 0) {
+        return;
+    }
+    D_800C3C90 = arg3;
+    D_800C3C94 = arg4;
+    if (arg0 != D_800BE9F0) {
+        D_800C35C4 = arg1 + 1;
+        func_1501C730(1, arg0, 0, 0, 0);
+        if (D_800C35EA[arg2] != 0) {
+            D_800C35C5 = 0;
+        } else {
+            D_800C35C5 = 1;
+        }
+        return;
+    }
+    (&D_800C35E8)[arg2] = arg1;
+    if (prev != 2) {
+        D_800C35A8 = D_800BE9F0;
+        D_800C3C98 = arg1;
+    }
+    func_1501D044(arg2);
+    if (func_1501D1D4(arg0, arg1, arg2) == 0) {
+        return;
+    }
+    keys = (Game49D30LoadEntry *)D_800C3668[arg2];
+    counts = (u16 *)keys[0].value;
+    D_800C35C8[arg2] = func_10003C40(counts[0] * 2, 1, 0, 0);
+    k = 1;
+    for (i = 0; i < counts[0]; i++, k++) {
+        ((u16 *)D_800C35C8[arg2])[i] = keys[k].packed >> 3;
+    }
+    size = counts[1];
+    if (size < counts[0]) {
+        size = counts[0];
+    }
+    ((u16 **)&D_800C35D0)[arg2] = func_10003C40(size * 2, 1, 0, 0);
+    func_100226F0(((u16 **)&D_800C35D0)[arg2], size * 2);
+    size = counts[2];
+    if (size < counts[0]) {
+        size = counts[0];
+    }
+    D_800C35D8[arg2] = func_10003C40(size * 2, 1, 0, 0);
+    func_100226F0(D_800C35D8[arg2], size * 2);
+    D_800C35E0[arg2] = (s32)func_10003C40(counts[3] * 4, 1, 0, 0);
+    D_800C3A50[arg2] = func_10003C40(counts[0] * sizeof(Game49D30Curve), 1, 0, 0);
+    for (i = 0; i < counts[0]; i++) {
+        if (((u16 *)D_800C35C8[arg2])[i] != 0) {
+            ((Game49D30Curve *)D_800C3A50[arg2])[i].unk_4 = func_10003C40(((u16 *)D_800C35C8[arg2])[i] * 4, 1, 0, 0);
+            ((Game49D30Curve *)D_800C3A50[arg2])[i].unk_38 = func_10003C40(0x194, 1, 0, 0);
+        }
+    }
+    D_800C3958[arg2] = func_10003C40(counts[0] * 0x44, 1, 0, 0);
+    for (i = 0; i < counts[0]; i++) {
+        ((u8 *(*)[30])D_800C3960)[arg2][i] = func_10003C40(0x10, 1, 0, 0);
+    }
+    for (i = 0; i < counts[0]; i++) {
+        D_800C35D8[arg2][i] = 0;
+        ((u16 **)&D_800C35D0)[arg2][i] = 0;
+        ((u16 *)D_800C35C8[arg2])[i] = 0;
+    }
+    D_800C363A[arg2] = counts[0];
+    k = 1;
+    for (i = 0; i < counts[0]; i++) {
+        ((u16 *)D_800C35C8[arg2])[i] = keys[k].packed >> 3;
+        ((s32 (*)[30])D_800C3868)[arg2][i] = keys[k].value;
+        k++;
+    }
+    D_800C35F0[arg2] = (void *)keys[k].value;
+    k += counts[0];
+    for (i = 0; i < counts[1]; i++) {
+        ((u16 **)&D_800C35D0)[arg2][i] = keys[k].packed >> 3;
+        ((s32 (*)[30])D_800C3778)[arg2][i] = keys[k].value;
+        k++;
+    }
+    for (i = 0; i < counts[2]; i++) {
+        D_800C35D8[arg2][i] = keys[k].packed >> 3;
+        ((s32 (*)[30])D_800C3688)[arg2][i] = keys[k].value;
+        k++;
+    }
+    for (i = 0; i < counts[3]; i++) {
+        ((s32 *)D_800C35E0[arg2])[i] = keys[k].value;
+        k++;
+    }
+    if (arg3 != 0) {
+        D_800840FC[arg3](arg0, arg1, arg2, arg4);
+    }
+    D_800C3C9A = func_1501CFF8(arg2);
+    D_800C3D50 = (s32)func_10003C40(D_800C3C9A * 12, 1, 0, 0);
+    D_800C35B0[arg2] = 0;
+    func_1501CDC0(arg2);
+    func_1501CE54(arg2);
+    func_15022BA4(arg2);
+    for (i = 0; i < D_800C363A[arg2]; i++) {
+        func_15020388(i, arg2);
+    }
+    func_150238D0();
+    D_800C35EA[arg2] = 1;
+    D_800C3638 = 1;
+    func_15022234(arg2);
+    func_15022248(arg2);
+    if (D_800C363A[arg2] == 0) {
+        func_1501E81C(0, arg2);
+    }
+    func_150242F8(1, arg2);
+    func_1501EC38(arg2);
+    func_15022848(arg2);
+    func_15022754(arg2);
+    func_15022528(arg2);
+    func_15020EC4(arg2);
+    D_800DBFF4 = 4;
+    func_1501DAAC(arg2);
+}
 typedef struct Game49D30ColorEvent {
     u8 pad0[5];
     s8 color;
@@ -739,7 +903,7 @@ typedef struct Game49D30TransitionView {
     f32 field1A0;
 } Game49D30TransitionView;
 
-void func_1501D348(s32, s32, s32, u8, s32);
+void func_1501D348(s32, s32, s32, s32, s32);
 void func_1501EA18(s32);
 void func_150233E4(void);
 void func_1510B32C(s32, f32, f32, f32);

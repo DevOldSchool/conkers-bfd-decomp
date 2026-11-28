@@ -23,7 +23,6 @@
  * - func_15060F28
  * - func_150611E8
  * - func_150619A8
- * - func_15061B4C
  * - func_15062800
  * - func_15062D10
  *
@@ -2983,7 +2982,229 @@ loop_16:
  * model 75 (Haybot); within that branch +0x69 is its selector phase.
  * Do not name this entire routine or the shared actor field after Haybot.
  */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_83300/func_15061B4C.s")
+typedef struct Game83300ModelActor {
+    s32 active;
+    u8 modelIndex;
+    u8 pad5[0x63];
+    u8 unk_68[2];
+    u8 pad6A[2];
+    u8 unk_6C[2];
+    u8 pad6E[0x16];
+    u16 unk_84;
+    u8 pad86[0x14E];
+    s32 unk_1D4;
+    u8 pad1D8[0x114];
+    s32 unk_2EC;
+    u8 pad2F0[0xA];
+    u8 visible;
+    u8 pad2FB[0x31];
+} Game83300ModelActor;
+
+typedef struct Game83300ModelState {
+    f32 spin;
+    f32 tilt;
+    s8 jitter;
+    s8 pulse;
+    s8 pulseStep;
+    u8 morph[4];
+    u8 timer;
+    u8 fade;
+} Game83300ModelState;
+
+typedef struct Game83300MorphOffsets {
+    u8 values[4];
+} Game83300MorphOffsets;
+
+struct Game83300MorphObject;
+void func_15062D10(s32, s32, s32, s32, s32, s32);
+void func_15062E24(s32, s32, s32, s32, s32, s32, s32);
+void func_15062FC0(struct Game83300MorphObject *, s32, u8, s32, s32, s32, s32, s32);
+void func_1501B660(void *, f32 *, s32);
+void func_150F1CB0(void *);
+extern Game83300ModelState D_800CC298;
+extern Game83300MorphOffsets D_800860F0;
+extern s32 D_8009942C[];
+extern f32 D_80099690;
+extern s32 *D_800C4020[];
+
+void func_15061B4C(void) {
+    Game83300ModelActor *actor;
+    s32 kind;
+    s32 slot;
+    u16 mode;
+    u8 done[10];
+
+    func_100226F0(done, sizeof(done));
+    for (slot = 0; slot < 25; slot++) {
+        actor = &((Game83300ModelActor *)D_800CC2D0)[slot];
+        if (actor->active != 0 && actor->visible != 0) {
+            kind = actor->modelIndex;
+            if (kind == 0x13 && done[0] == 0) {
+                func_15062D10(kind, 0x5E, 0, -1, 0, 0);
+                func_15062D10(kind, 0x60, 0, -1, 0, 0);
+                func_15062D10(kind, 0x62, 0, -1, 0, 0);
+                func_15062D10(kind, 0x64, 0, -1, 0, 0);
+                done[0] = 1;
+            } else if (kind == 0x23 && done[1] == 0) {
+                func_15062D10(kind, 0x1E9, 0, -1, 0, 0);
+                func_15062D10(kind, 0x1EB, 0, -1, 0, 0);
+                func_15062D10(kind, 0x1ED, 0, -1, 0, 0);
+                func_15062D10(kind, 0x1EF, 0, -1, 0, 0);
+                done[1] = 1;
+            } else if (kind == 0x24 && done[2] == 0) {
+                if (func_150ADA20() % 1000 < 300) {
+                    D_800CC298.jitter = func_150ADA20() % 5 - 2;
+                }
+                func_15062D10(kind, 4, -4, D_800CC298.jitter, 0, 0);
+                if (D_800C4020[kind] != NULL) {
+                    func_15062E24(kind, D_800C4020[kind][0], 0x37, 0, D_800CC298.tilt, 2, 1);
+                    func_15062E24(kind, D_800C4020[kind][1], 0x27, 0x37, D_800CC298.spin, 1, 0);
+                }
+                D_800CC298.spin += -4.0f * D_800BE9E4;
+                if (D_800CC298.spin <= 0.0f) {
+                    D_800CC298.spin += 360.0f;
+                }
+                D_800CC298.tilt += -0.5f * D_800BE9E4;
+                if (D_800CC298.tilt <= 0.0f) {
+                    D_800CC298.tilt += 360.0f;
+                }
+                done[2] = 1;
+            } else if (kind == 0x2C && done[3] == 0) {
+                if (D_800CC298.pulse > 0x28) {
+                    D_800CC298.pulseStep = -1;
+                } else if (D_800CC298.pulse <= 0) {
+                    D_800CC298.pulseStep = 1;
+                }
+                D_800CC298.pulse += D_800CC298.pulseStep;
+                func_15062D10(kind, 0xAA, D_800CC298.pulse, 0, 0, 1);
+                done[3] = 1;
+            } else if (kind == 0x3A && done[4] == 0) {
+                f32 weights[4];
+                s32 i;
+                Game83300MorphOffsets offsets;
+
+                offsets = D_800860F0;
+                if (actor->unk_1D4 != 0) {
+                    for (i = 0; i < 4; i++) {
+                        weights[i] = (func_150489B0(D_800CC298.morph[i]) + 1.0f) * 0.5f;
+                        D_800CC298.morph[i] += offsets.values[i];
+                    }
+                    func_1501B660(actor, weights, 1);
+                    done[4] = 1;
+                }
+            } else if (kind == 0x3F && done[5] == 0) {
+                func_15062D10(kind, 4, 0, -4, 0, 0);
+                done[5] = 1;
+            } else if (kind == 0x4B) {
+                if (done[6] == 0) {
+                    done[6] = 1;
+                    func_15062D10(kind, 0x173, -4, 0, 0, 0);
+                    func_15062D10(kind, 0x175, -2, 0, 0, 0);
+                    func_15062D10(kind, 0x177, -1, 0, 0, 0);
+                }
+                if (D_800CC298.timer >= 4) {
+                    D_800CC298.timer = 0;
+                    if (actor->unk_68[1] == 5) {
+                        actor->unk_68[1] = 0;
+                    } else {
+                        actor->unk_68[1]++;
+                    }
+                    if (actor->unk_68[1] >= 3) {
+                        actor->unk_68[0] = 5 - actor->unk_68[1];
+                    } else {
+                        actor->unk_68[0] = actor->unk_68[1];
+                    }
+                    actor->unk_68[0] += 0xF;
+                } else {
+                    D_800CC298.timer += D_800BE9E4;
+                }
+            } else if (kind == 0x45) {
+                s32 level = actor->unk_6C[1];
+
+                if (level >= 10) {
+                    level -= 10;
+                } else {
+                    level = level * 2 + 6;
+                }
+                actor->unk_68[0] = level;
+            } else if (kind == 0x5B) {
+                s32 i;
+                s32 level;
+
+                for (i = 0; i < 2; i++) {
+                    level = actor->unk_6C[i];
+                    if (level >= 10) {
+                        level -= 10;
+                    } else {
+                        level = D_8009942C[level];
+                    }
+                    actor->unk_68[i] = level;
+                }
+            } else if (kind == 0x54) {
+                f32 fade;
+
+                if (actor->unk_2EC != 0) {
+                    if (D_800CC298.fade < 0xEB) {
+                        D_800CC298.fade += 20;
+                    } else {
+                        D_800CC298.fade = 0xFF;
+                    }
+                } else {
+                    if (D_800CC298.fade > 20) {
+                        D_800CC298.fade -= 20;
+                    } else {
+                        D_800CC298.fade = 0;
+                    }
+                }
+                fade = (u32)D_800CC298.fade * D_80099690;
+                func_1501B660(actor, &fade, 0);
+            } else if (kind == 0x8A) {
+                if (D_800BE9F0 != 0x30) {
+                    if (actor->unk_84 == 1) {
+                        func_15062D10(kind, 0x253, 0, 0x10, 0, 0);
+                        func_15062D10(kind, 0x255, 0, 8, 0, 0);
+                        func_15062D10(kind, 0x257, 0, 4, 0, 0);
+                    }
+                } else {
+                    s32 offsetX = 0;
+                    s32 offsetY;
+
+                    if (actor->unk_84 == 1) {
+                        offsetY = D_800BE9E4 * -40;
+                    } else {
+                        offsetY = 0;
+                    }
+                    func_15062FC0((struct Game83300MorphObject *)actor, 0, 0, 0x1000, 0x1000, 0xC, offsetX, offsetY);
+                }
+            } else if (kind == 0x42) {
+                mode = actor->unk_84;
+                if (mode == 2 || mode == 1) {
+                    if (actor->unk_68[0] == 0xD) {
+                        actor->unk_68[0] = 0xC;
+                    }
+                    if (!(func_150ADA20() & 3)) {
+                        if (actor->unk_68[0] == 0x15) {
+                            actor->unk_68[0] = 0xC;
+                        } else {
+                            actor->unk_68[0] = 0x15;
+                        }
+                    }
+                } else {
+                    actor->unk_68[0] = 0xD;
+                }
+            } else if (kind == 0x7B) {
+                func_150F1CB0(actor);
+            } else if (kind == 0x92 && done[9] == 0) {
+                func_15062D10(kind, 4, 0, -2, 0, 0);
+                func_15062D10(kind, 0x13B, 0, -2, 0, 0);
+                func_15062D10(kind, 0x20D, 0, -2, 0, 0);
+                done[9] = 1;
+            } else if (kind == 0x43) {
+                func_15062D10(kind, 4, 0x14, 8, 0, 0);
+            }
+        }
+    }
+}
 s32 func_150A6360(void *, void *, f32, f32, f32, f32, f32, f32);
 extern s32 D_800BE628;
 extern u8 D_800D9C10[];

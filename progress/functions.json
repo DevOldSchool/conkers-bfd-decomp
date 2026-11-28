@@ -10806,8 +10806,13 @@
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "current_differences": 0,
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 2216,
-          "state": "raw_asm",
+          "state": "matched",
           "symbol": "func_15061B4C",
           "vram": "0x15061B4C"
         }
@@ -39268,8 +39273,13 @@
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "current_differences": 0,
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 1892,
-          "state": "raw_asm",
+          "state": "matched",
           "symbol": "func_1501D348",
           "vram": "0x1501D348"
         }
@@ -54419,17 +54429,16 @@
       "symbol": "func_151733D8"
     },
     {
-      "deferred": {
-        "candidate_preserved": true,
-        "current_score": 12429,
-        "reason": "Round20 2026-10-22: first C (preset lerp: index = &arg0/&arg1 switch loop with four separate case bodies, colour bytes via Game1A0790Output *out, six s16/u16 destination pointers, -1 fallback to D_800B0DF0 for fieldC/fieldE). Frame 0x70 exact but pointer homes one word high (raw has six named homes before them). Residual CURRENT (12429): raw keeps out in s5 and arg3 in s3 with only 0x7C/0x7D hoisted, and reloads arg0/arg1 after every colour byte store; ours spills out/arg3 and hoists all four case constants. Named t = arg3 copy 12357, ternary index 13089.",
-        "recorded_revision": "working-tree"
-      },
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "current_differences": 0,
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 1248,
-          "state": "raw_asm",
+          "state": "matched",
           "symbol": "func_151733E4",
           "vram": "0x151733E4"
         }
