@@ -1296,8 +1296,18 @@
         }
       },
       {
+        "address": "0x8009DD04",
+        "section": ".rodata.bc510_0",
+        "owner": {
+          "sources": [
+            "src/game/game_BC510.c",
+            "src/done/game/game_BC510.c"
+          ]
+        }
+      },
+      {
         "address": "0x8009DD20",
-        "section": ".rodata",
+        "section": ".rodata.bc510_18",
         "owner": {
           "sources": [
             "src/game/game_BC510.c",
