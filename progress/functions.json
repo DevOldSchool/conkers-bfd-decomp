@@ -78,7 +78,12 @@
       "overlay": "game",
       "regions": {
         "us": {
-          "state": "raw_asm",
+          "evidence": {
+            "current_differences": 0,
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "verified_revision": "working-tree"
+          },
+          "state": "matched",
           "symbol": "func_15000AD0",
           "vram": "0x15000AD0"
         }
@@ -14582,17 +14587,16 @@
       "symbol": "func_150082CC"
     },
     {
-      "deferred": {
-        "candidate_preserved": true,
-        "current_score": 870,
-        "reason": "CURRENT 870 after 1377,1953,870; three finishes, two manual revisions. Frame and stack homes now match. Remaining switch setup, FP register assignment and epilogue scheduling. Next hypothesis: separate per-branch radius temporaries and switch flag lifetime. Manual budget exhausted.",
-        "recorded_revision": "working-tree"
-      },
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "current_differences": 0,
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 1280,
-          "state": "raw_asm",
+          "state": "matched",
           "symbol": "func_15008340",
           "vram": "0x15008340"
         }
@@ -85477,8 +85481,13 @@
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "current_differences": 0,
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 1188,
-          "state": "raw_asm",
+          "state": "matched",
           "symbol": "func_150D54C8",
           "vram": "0x150D54C8"
         }

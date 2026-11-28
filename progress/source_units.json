@@ -3623,7 +3623,7 @@
         "us": {
           "end": "0x8840",
           "start": "0x8340",
-          "state": "raw_asm"
+          "state": "candidate"
         }
       },
       "source": "src/game/game_357F0.c"
