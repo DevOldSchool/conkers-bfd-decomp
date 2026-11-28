@@ -54174,8 +54174,13 @@
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "current_differences": 0,
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 1384,
-          "state": "raw_asm",
+          "state": "matched",
           "symbol": "func_150D6730",
           "vram": "0x150D6730"
         }
@@ -65189,8 +65194,13 @@
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "current_differences": 0,
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 1468,
-          "state": "raw_asm",
+          "state": "matched",
           "symbol": "func_1509F850",
           "vram": "0x1509F850"
         }
@@ -65614,8 +65624,13 @@
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "current_differences": 0,
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 1576,
-          "state": "raw_asm",
+          "state": "matched",
           "symbol": "func_150528C8",
           "vram": "0x150528C8"
         }
@@ -70683,8 +70698,13 @@
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "current_differences": 0,
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 1420,
-          "state": "raw_asm",
+          "state": "matched",
           "symbol": "func_151019C4",
           "vram": "0x151019C4"
         }
