@@ -11,7 +11,6 @@
  * TODO: Implement these source-unit functions:
  * - func_1501D348
  * - func_1501E81C
- * - func_1501EC38
  * - func_15020388
  * - func_15020878
  * - func_15020EC4
@@ -277,7 +276,7 @@ extern u8 D_800C365A[];
 extern u8 D_800C365C[];
 extern u8 D_800C365E[];
 extern u8 D_800C3660[];
-extern s8 D_800C3638;
+extern u8 D_800C3638;
 extern u8 D_800C3662;
 extern u8 D_800C3C8C;
 extern u8 D_800C3C8D;
@@ -898,7 +897,285 @@ void func_1501EA18(s32 arg0) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/game_49D30/func_1501EC38.s")
+typedef struct Game49D30Track {
+    f32 unk0;
+    f32 unk4;
+    f32 unk8;
+    f32 unkC;
+    f32 unk10;
+    f32 unk14;
+    f32 unk18;
+    f32 unk1C;
+    f32 unk20;
+    f32 unk24;
+    f32 unk28;
+    f32 unk2C;
+    f32 unk30;
+    f32 unk34;
+    f32 unk38;
+    f32 unk3C;
+    f32 unk40;
+} Game49D30Track;
+
+typedef struct Game49D30Key {
+    f32 value;
+    u8 unk4;
+    u8 channel;
+    s16 time;
+} Game49D30Key;
+
+typedef struct Game49D30Channel {
+    u16 type;
+    u8 pad2[6];
+} Game49D30Channel;
+
+#define ARRAY_COUNT(array) (s32)(sizeof(array) / sizeof((array)[0]))
+#define TRACK(set, track) (((Game49D30Track *)D_800C3958[set])[track])
+#define KEYS(set, track) (((Game49D30Key *(*)[30])D_800C3778)[set][track])
+#define KEY_COUNT(set, track) (((u16 **)&D_800C35D0)[set][track])
+#define ORIGIN(set, track) (((s16 *(*)[30])D_800C3868)[set][track])
+#define CHANNEL_TYPE(set, track) (((Game49D30Channel *)D_800C35F0[set])[track].type)
+
+void func_1501FC8C(s32, f32, f32 *, f32 *, f32 *, s32);
+void func_1501FE68(s32, f32, f32 *, s32);
+f32 func_150497E0(f32 *, s32, f32);
+extern u8 D_800C3868[];
+
+void func_1501EC38(s32 arg0) {
+    s32 start[15];
+    s32 end[15];
+    s32 index[15];
+    s32 mode[15];
+    f32 first[15];
+    f32 last[15];
+    s32 count[15];
+    f32 values[15];
+    s32 j;
+    s32 k;
+    s32 i;
+    f32 t;
+    s32 flags;
+    s32 need;
+    s32 skip;
+    f32 points[4];
+    s32 slot;
+    s32 lo;
+    Game49D30Key *key;
+    s32 ch;
+    s32 seen;
+    s32 hi;
+    s32 m;
+
+    if (D_800C35EA[arg0] != 1) {
+        return;
+    }
+    D_800C3638 = 0;
+    for (i = 0; i < D_800C363A[arg0]; i++) {
+        if (((u16 *)D_800C35C8[arg0])[i] != 0) {
+            TRACK(arg0, i).unk0 = ORIGIN(arg0, i)[0];
+            TRACK(arg0, i).unk4 = ORIGIN(arg0, i)[1];
+            TRACK(arg0, i).unk8 = ORIGIN(arg0, i)[2];
+        } else {
+            TRACK(arg0, i).unk0 = 0.0f;
+            TRACK(arg0, i).unk4 = 0.0f;
+            TRACK(arg0, i).unk8 = 0.0f;
+        }
+        if (CHANNEL_TYPE(arg0, i) == 4) {
+            TRACK(arg0, i).unkC = 64.0f;
+            TRACK(arg0, i).unk10 = 0.0f;
+            TRACK(arg0, i).unk14 = 20.0f;
+            TRACK(arg0, i).unk18 = 255.0f;
+            TRACK(arg0, i).unk1C = 62.5f;
+            TRACK(arg0, i).unk20 = 50.0f;
+            TRACK(arg0, i).unk24 = 0.0f;
+            TRACK(arg0, i).unk28 = 0.0f;
+            TRACK(arg0, i).unk2C = 0.0f;
+            TRACK(arg0, i).unk34 = 0.0f;
+        } else {
+            TRACK(arg0, i).unkC = 0.0f;
+            TRACK(arg0, i).unk10 = D_800C35A4;
+            TRACK(arg0, i).unk14 = 0.0f;
+            TRACK(arg0, i).unk18 = -9999.0f;
+            TRACK(arg0, i).unk1C = -9999.0f;
+            TRACK(arg0, i).unk20 = -9999.0f;
+            TRACK(arg0, i).unk24 = 0.0f;
+            TRACK(arg0, i).unk28 = 0.0f;
+            TRACK(arg0, i).unk2C = 0.0f;
+            TRACK(arg0, i).unk3C = -9999.0f;
+            TRACK(arg0, i).unk40 = -9999.0f;
+            TRACK(arg0, i).unk30 = -9999.0f;
+        }
+        TRACK(arg0, i).unk38 = 0.0f;
+        if (CHANNEL_TYPE(arg0, i) == 1) {
+            TRACK(arg0, i).unk34 = -9999.0f;
+        } else if (CHANNEL_TYPE(arg0, i) == 2) {
+            TRACK(arg0, i).unk34 = 255.0f;
+        } else if (CHANNEL_TYPE(arg0, i) == 5) {
+            TRACK(arg0, i).unk18 = 32.0f;
+            TRACK(arg0, i).unk1C = 32.0f;
+            TRACK(arg0, i).unk34 = 1.0f;
+        } else if (CHANNEL_TYPE(arg0, i) == 3) {
+            TRACK(arg0, i).unk18 = -9999.0f;
+            TRACK(arg0, i).unk1C = -9999.0f;
+            TRACK(arg0, i).unk20 = -9999.0f;
+            TRACK(arg0, i).unk34 = 255.0f;
+        }
+        if (KEYS(arg0, i) != NULL) {
+            for (k = 0; k < ARRAY_COUNT(start); k++) {
+                end[k] = -9999;
+                start[k] = -9999;
+                index[k] = -9999;
+                mode[k] = 1;
+                count[k] = 0;
+                first[k] = -9999.0f;
+                last[k] = -9999.0f;
+            }
+            for (k = 0; k < KEY_COUNT(arg0, i); k++) {
+                key = &KEYS(arg0, i)[k];
+                ch = key->channel;
+                if (index[ch] == -9999) {
+                    if (key->time >= D_800C35B0[arg0]) {
+                        index[ch] = count[ch];
+                        end[ch] = key->time;
+                    } else {
+                        mode[ch] = key->unk4;
+                        start[ch] = key->time;
+                    }
+                }
+                last[ch] = key->value;
+                if (-9999.0f == first[ch]) {
+                    first[ch] = key->value;
+                }
+                count[ch]++;
+            }
+            for (k = 0; k < ARRAY_COUNT(values); k++) {
+                values[k] = -9999.0f;
+                if (start[k] == -9999 && end[k] == -9999) {
+                    continue;
+                }
+                if (start[k] == -9999) {
+                    values[k] = first[k];
+                } else if (end[k] == -9999) {
+                    values[k] = last[k];
+                } else {
+                    t = (f32)(D_800C35B0[arg0] - start[k]) / (f32)(end[k] - start[k]);
+                    flags = 6;
+                    lo = -1;
+                    if (mode[k] == 0) {
+                        s32 found;
+                        if (index[k] - 2 >= 0) {
+                            flags = 7;
+                            skip = index[k] - 2;
+                            need = 3;
+                            slot = 0;
+                        } else {
+                            skip = index[k] - 1;
+                            need = 2;
+                            slot = 1;
+                        }
+                        if (index[k] + 1 < count[k]) {
+                            flags |= 8;
+                            need++;
+                        }
+                        found = 0;
+                        for (j = 0; j < KEY_COUNT(arg0, i); j++) {
+                            if (need == 0) {
+                                break;
+                            }
+                            key = &KEYS(arg0, i)[j];
+                            if (k == key->channel) {
+                                if (found == skip) {
+                                    points[slot++] = key->value;
+                                    need--;
+                                } else {
+                                    found++;
+                                }
+                            }
+                        }
+                        if (!(flags & 1)) {
+                            points[0] = points[1];
+                        }
+                        if (!(flags & 8)) {
+                            points[3] = points[2];
+                        }
+                        values[k] = func_150497E0(points, 0, t);
+                    } else {
+                        seen = 0;
+                        for (m = 0; m < KEY_COUNT(arg0, i); m++) {
+                            key = &KEYS(arg0, i)[m];
+                            if (k == key->channel) {
+                                if (lo == -1) {
+                                    if (seen == index[k] - 1) {
+                                        lo = m;
+                                    } else {
+                                        seen++;
+                                    }
+                                } else {
+                                    hi = m;
+                                    break;
+                                }
+                            }
+                        }
+                        values[k] = KEYS(arg0, i)[hi].value - KEYS(arg0, i)[lo].value;
+                        values[k] *= t;
+                        values[k] += KEYS(arg0, i)[lo].value;
+                    }
+                }
+            }
+            if (-9999.0f == values[10]) {
+                values[10] = 0.0f;
+            }
+            if (*((u8 *(*)[30])D_800C3960)[arg0][i] != 0xFF) {
+                func_1501FE68(i, values[10], &TRACK(arg0, i).unk10, arg0);
+            } else if (-9999.0f != values[7]) {
+                TRACK(arg0, i).unk10 = values[7];
+            }
+            if (-9999.0f != values[8]) {
+                TRACK(arg0, i).unkC = values[8];
+            }
+            if (-9999.0f != values[6]) {
+                TRACK(arg0, i).unk14 = values[6];
+            }
+            if (-9999.0f != values[5]) {
+                TRACK(arg0, i).unk18 = values[5];
+            }
+            if (-9999.0f != values[4]) {
+                TRACK(arg0, i).unk1C = values[4];
+            }
+            if (-9999.0f != values[3]) {
+                TRACK(arg0, i).unk20 = values[3];
+            }
+            if (-9999.0f != values[1]) {
+                TRACK(arg0, i).unk24 = values[1];
+            }
+            if (-9999.0f != values[2]) {
+                TRACK(arg0, i).unk28 = values[2];
+            }
+            if (-9999.0f != values[0]) {
+                TRACK(arg0, i).unk2C = values[0];
+            }
+            if (-9999.0f != values[14]) {
+                TRACK(arg0, i).unk30 = values[14];
+            }
+            if (-9999.0f != values[9]) {
+                TRACK(arg0, i).unk34 = values[9];
+            }
+            if (-9999.0f != values[11]) {
+                TRACK(arg0, i).unk38 = values[11];
+            }
+            if (-9999.0f != values[13]) {
+                TRACK(arg0, i).unk3C = values[13];
+            }
+            if (-9999.0f != values[12]) {
+                TRACK(arg0, i).unk40 = values[12];
+            }
+            func_1501FC8C(i, values[10], &TRACK(arg0, i).unk0,
+                          &TRACK(arg0, i).unk4,
+                          &TRACK(arg0, i).unk8, arg0);
+        }
+    }
+    D_800C3638 = 1;
+}
 void func_15020878(s32, s32, s32);
 void func_1501FFE8(void *, void *, s32, s32);
 extern void *D_800C35C8[];
@@ -1437,7 +1714,7 @@ void func_150227BC(s32 arg0) {
 }
 void func_15022398(s32, s32);
 extern u8 D_800C35EA[];
-extern s8 D_800C3638;
+extern u8 D_800C3638;
 
 void func_15022848(s32 arg0) {
     s32 var_s0;

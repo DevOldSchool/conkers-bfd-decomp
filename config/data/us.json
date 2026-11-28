@@ -888,7 +888,7 @@
         }
       },
       {
-        "address": "0x800969D0",
+        "address": "0x800969CC",
         "section": ".rodata.49d30_4",
         "owner": {
           "sources": [
@@ -898,8 +898,18 @@
         }
       },
       {
-        "address": "0x80096A14",
+        "address": "0x800969D0",
         "section": ".rodata.49d30_8",
+        "owner": {
+          "sources": [
+            "src/game/game_49D30.c",
+            "src/done/game/game_49D30.c"
+          ]
+        }
+      },
+      {
+        "address": "0x80096A14",
+        "section": ".rodata.49d30_c",
         "owner": {
           "sources": [
             "src/game/game_49D30.c",
