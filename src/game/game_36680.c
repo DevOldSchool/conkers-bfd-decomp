@@ -830,7 +830,7 @@ typedef struct {
 } Game36680Triangle;
 
 void func_15049350(Game36680Triangle);
-extern u8 D_80082D80[];
+extern f32 *D_80082D80[];
 extern u16 D_800BE430;
 extern f32 D_800CC210, D_800CC214, D_800CC218, D_800CC21C;
 
@@ -856,9 +856,9 @@ u32 func_1500B3B0(s16 arg0, s32 arg1, s32 arg2, s32 arg3, u32 arg4, s16 **arg5) 
         centerZ += triangle.points[index].z / 3.0f;
     }
     func_15049350(triangle);
-    for (index = 1; index <= ((f32 **)D_80082D80)[arg0][0] * 2;) {
-        x = ((f32 **)D_80082D80)[arg0][index++] + centerX;
-        z = ((f32 **)D_80082D80)[arg0][index++] + centerZ;
+    for (index = 1; index <= D_80082D80[arg0][0] * 2;) {
+        x = D_80082D80[arg0][index++] + centerX;
+        z = D_80082D80[arg0][index++] + centerZ;
         if (D_800CC214 != 0.0f) {
             y = (D_800CC21C - D_800CC210 * x - D_800CC218 * z) / D_800CC214;
         } else {
@@ -1053,3 +1053,65 @@ void func_1500BEC0(void) {
         }
     }
 }
+
+/*
+ * This unit's complete .data section, 0x80082BE0-0x80082D8C plus end-of-object padding to 0x80082D90.
+ * Evidence: docs/evidence/data-layout/game_unit_data.md
+ */
+Game36680PackedLightIndices D_80082BE0 = { { 1, 2, 3, 4 } };
+Game36680PackedLightIndices5 D_80082BE4 = { { 10, 9, 12, 11, 13 } };
+Game36680SixIndices D_80082BEC = { { 7, 8, 9, 8, 9, 10 } };
+Game36680SixIndices D_80082BF4 = { { 2, 3, 4, 5, 6, 7 } };
+Func1500A94CCallback D_80082BFC[] = {
+    NULL, (Func1500A94CCallback)func_150095D8,
+    (Func1500A94CCallback)func_15009600, func_15009628,
+    func_15009628, func_15009628,
+    func_15009628, (Func1500A94CCallback)func_1500969C,
+    func_150096C4, func_150096C4,
+    func_150096C4, func_150096C4,
+    func_150096C4, (Func1500A94CCallback)func_15009740,
+    (Func1500A94CCallback)func_15009768, (Func1500A94CCallback)func_150097A4,
+    func_150097CC, (Func1500A94CCallback)func_15009818,
+    (Func1500A94CCallback)func_15009844, func_15009870,
+    (Func1500A94CCallback)func_15009894, (Func1500A94CCallback)func_150098D0,
+    (Func1500A94CCallback)func_150098F8, (Func1500A94CCallback)func_15009944,
+    (Func1500A94CCallback)func_15009990, (Func1500A94CCallback)func_15009990,
+    (Func1500A94CCallback)func_15009990, (Func1500A94CCallback)func_15009990,
+    (Func1500A94CCallback)func_15009AA0, (Func1500A94CCallback)func_15009AEC,
+    (Func1500A94CCallback)func_15009B84, func_15009BD0,
+    func_15009C7C, (Func1500A94CCallback)func_15009D28,
+    (Func1500A94CCallback)func_15009D6C, (Func1500A94CCallback)func_15009DB0,
+    (Func1500A94CCallback)func_15009DFC, (Func1500A94CCallback)func_15009E48,
+    (Func1500A94CCallback)func_15009E84, (Func1500A94CCallback)func_15009EC8,
+    (Func1500A94CCallback)func_15009EF4, (Func1500A94CCallback)func_15009F30,
+    func_15009F74, (Func1500A94CCallback)func_1500A028,
+    (Func1500A94CCallback)func_1500A06C, (Func1500A94CCallback)func_1500A0B0,
+    (Func1500A94CCallback)func_1500A0FC, (Func1500A94CCallback)func_1500A148,
+    (Func1500A94CCallback)func_1500A194, (Func1500A94CCallback)func_1500A1E0,
+    (Func1500A94CCallback)func_1500A21C, (Func1500A94CCallback)func_1500A2AC,
+    (Func1500A94CCallback)func_1500A2AC, (Func1500A94CCallback)func_1500A2AC,
+    (Func1500A94CCallback)func_1500A2AC, (Func1500A94CCallback)func_1500A260,
+    func_1500A2F4, func_1500A2F4,
+    (Func1500A94CCallback)func_1500A33C, (Func1500A94CCallback)func_1500A380,
+    (Func1500A94CCallback)func_1500A3C4, (Func1500A94CCallback)func_1500A410,
+    (Func1500A94CCallback)func_1500A454, (Func1500A94CCallback)func_1500A490,
+    (Func1500A94CCallback)func_1500A4D4, (Func1500A94CCallback)func_1500A55C,
+    (Func1500A94CCallback)func_1500A5A8, (Func1500A94CCallback)func_1500A5F4,
+    (Func1500A94CCallback)func_1500A640, func_15009A38,
+    func_15009A38, func_15009A38,
+    func_15009A38, func_1500A6D8,
+    func_1500A6D8, func_1500A6D8,
+    (Func1500A94CCallback)func_15009B38, (Func1500A94CCallback)func_1500A518,
+    (Func1500A94CCallback)func_1500A68C, (Func1500A94CCallback)func_1500A79C,
+    func_1500A7E8, func_1500A7E8,
+    func_1500A7E8, func_1500A7E8,
+    func_1500A7E8, func_1500A7E8,
+    (Func1500A94CCallback)func_1500A8C8, func_1500A904,
+    func_1500A904,
+};
+Func1500AB5CCallback D_80082D60[] = {
+    NULL, func_15162110, func_1500A990, func_15011F20,
+    func_150120B0, func_15011FA0, NULL, NULL,
+};
+extern f32 D_80095BE0[], D_80095BFC[], D_80095C28[];
+f32 *D_80082D80[] = { D_80095BE0, D_80095BFC, D_80095C28 };

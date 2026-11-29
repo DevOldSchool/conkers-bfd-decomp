@@ -28,8 +28,10 @@ Bytes between the last object and the end are zero (object alignment).
 | Unit | Extent | Payload | Objects |
 | --- | --- | --- | --- |
 | `game_35D20` | `0x80082BD0`-`0x80082BE0` | 8 | two `func_150089D0` callbacks |
+| `game_36680` (partial) | `0x80082BE0`-`0x80082D90` | 428 | four packed index groups, an 89-entry callback table, an 8-entry callback table and three `f32` table pointers into later `.rodata` |
 | `game_42DD0` | `0x80082F80`-`0x80082F90` | 8 | one ROM range |
 | `game_90840` (partial) | `0x80086100`-`0x80086110` | 8 | `s32[2]` `{57, 53}`: the initializer of a local array in `func_15065A5C` |
+| `game_BC510` (partial) | `0x80087390`-`0x800873D0` | 60 | one display list and five byte tables |
 | `game_E3C90` (partial) | `0x80088710`-`0x80088720` | 4 | `s32` 999 |
 | `game_F2820` (partial) | `0x80088760`-`0x800887D0` | 112 | callback tables and two unreferenced display lists |
 | `game_F3270` | `0x800887D0`-`0x800887E0` | 12 | zero vector |
@@ -47,6 +49,7 @@ Bytes between the last object and the end are zero (object alignment).
 | `game_12D7F0` | `0x80088BC0`-`0x80088BD0` | 5 (8) | five-byte copy source |
 | `game_1570E0` (partial) | `0x80089560`-`0x80089590` | 48 | three zero `f32[4]` |
 | `game_1861B0` | `0x8008AFD0`-`0x8008B040` | 112 | 23-entry callback table, five rule pointers |
+| `game_1897A0` (partial) | `0x8008B080`-`0x8008B090` | 12 | update and action callback tables |
 | `game_18A8F0` (partial) | `0x8008B090`-`0x8008B0D0` | 60 | 12-entry and 3-entry callback tables |
 | `effects/colourframebuffer` | `0x8008B0D0`-`0x8008B0F0` | 32 | three callback tables |
 | `game_1B5CC0` (partial) | `0x8008D580`-`0x8008D5A0` | 24 | three two-entry callback tables |
@@ -54,6 +57,7 @@ Bytes between the last object and the end are zero (object alignment).
 | `game_1B7870` | `0x8008D5B0`-`0x8008D5C0` | 16 | two index pairs |
 | `game_1B7EC0` | `0x8008D5C0`-`0x8008D5D0` | 12 | callback table |
 | `game_1B9F30` | `0x8008D5D0`-`0x8008D5E0` | 8 | callback table |
+| `game_1BA670` (partial) | `0x8008D5E0`-`0x8008D630` | 80 | 16 pointers to 12-byte records in a later unit's `.data`, two two-entry callback tables |
 | `effects/characterflamethrower` (partial) | `0x8008F870`-`0x8008F8D0` | 88 | 15 callback tables and a three-id group |
 | `game_1CDEC0` (partial) | `0x8008F8D0`-`0x8008F8E0` | 2 (4) | `u8[2]` `{0x80, 0x80}` |
 | `game_1E26F0` | `0x8008FB80`-`0x8008FB90` | 5 (8) | two `u8` 1, each 4-byte aligned by IDO |
@@ -70,20 +74,18 @@ Payload sizes are rounded up to whole words, as the linker scripts require.
 Trailing zeros inside a table (for example the last word of `game_1B7EC0`)
 are counted as alignment.
 
+`game_1897A0` and `game_188F90` each index an update and an action table with
+the byte fields at `0x38` and `0x39` of their state; `game_188F90`'s pair ends
+at `0x8008B080`, where `game_1897A0`'s begins. `game_36680`'s callback table
+has 89 entries, one per index its bounds check allows (`1`-`88`, plus `0`).
+
 ## Deferred
 
 - `game_1865D0`, `game_188440` and `game_188F90`: the unreferenced display
   lists at `0x8008B050`-`0x8008B077` could belong to any of these units.
-- `game_36680` (`0x80082BE0`-`0x80082D90`): fixed extent, but its packed index
-  records, 88-entry callback table and string pointers need typing first.
-- `game_BC510` (`0x80087390`-`0x800873D0`) and `game_1BA670`
-  (`0x8008D5E0`-`0x8008D630`): referenced only from retained assembly so far;
-  `game_1BA670` points into another unit's `.data`.
-- `game_1897A0` (`0x8008B080`-`0x8008B090`): `game_188F90` indexes the table
-  that ends at this extent's start, so the boundary needs a reading of that code.
 
 ## Verification
 
 `make game-integrated-raw`: every placement's payload matches the US ROM, the
-alignment bytes are zero, the GAME data image matches with 38,760 linked bytes,
+alignment bytes are zero, the GAME data image matches with 39,340 linked bytes,
 and `conker.game.us.integrated.bin` is unchanged (OK).

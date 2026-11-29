@@ -374,3 +374,13 @@ void func_1515D130(Game1897A0EmitterOwner *arg0) {
         } while (state->accumulator > 1.0f);
     }
 }
+
+/*
+ * This unit's complete .data section, 0x8008B080-0x8008B08C plus end-of-object padding to 0x8008B090.
+ * Evidence: docs/evidence/data-layout/game_unit_data.md
+ */
+Game1897A0UpdateCallback D_8008B080[] = { NULL };
+Game1897A0ActionCallback D_8008B084[] = {
+    (Game1897A0ActionCallback)func_1515CF9C,
+    (Game1897A0ActionCallback)func_1515D030,
+};

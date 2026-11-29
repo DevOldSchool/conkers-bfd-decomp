@@ -1,4 +1,8 @@
 #include "types.h"
+#ifndef F3DEX_GBI_2
+#define F3DEX_GBI_2
+#endif
+#include <PR/mbi.h>
 #include "game_functions.h"
 
 /*
@@ -570,3 +574,21 @@ GameBC510Command *func_150938BC(GameBC510Command *dl) {
 #endif /* CONKER_DEFERRED_CANDIDATE func_150938BC */
 #pragma GLOBAL_ASM("asm/nonmatchings/game_BC510/func_150938BC.s")
 #pragma GLOBAL_ASM("asm/nonmatchings/game_BC510/func_15093B58.s")
+
+/*
+ * This unit's complete .data section, 0x80087390-0x800873CC plus end-of-object padding to 0x800873D0.
+ * Evidence: docs/evidence/data-layout/game_unit_data.md
+ */
+Gfx D_80087390[] = {
+    gsSPTexture(0xFFFF, 0xFFFF, 0, G_TX_RENDERTILE, G_ON),
+    gsDPPipeSync(),
+    gsDPSetCombineMode(G_CC_DECALRGBA, G_CC_DECALRGBA),
+    gsSPEndDisplayList(),
+};
+/* func_150918EC copies these four bytes whole into its frame: likely a local initializer. */
+u8 D_800873B0[4] = { 0, 0, 0, 0 };
+u8 D_800873B4[] = { 4, 16, 25, 39, 53 };
+u8 D_800873BC[] = { 12, 9, 14, 12, 10 };
+/* Indexed by the low and high bits of one func_150859AC result. */
+u8 D_800873C4[] = { 1, 8, 15, 21 };
+u8 D_800873C8[] = { 0, 8, 16, 0 };
