@@ -11,6 +11,7 @@ from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
+import game_data_link
 import link_game_data as game_data
 
 BASE = 0x80082B20
@@ -48,50 +49,92 @@ SOURCE = {"kind": "source", "object": "build/game-integrated/us/src/done/game/ga
           "source": "src/done/game/game_1.c", "object_sha256": "0" * 64}
 
 
-class ComposeTests(unittest.TestCase):
-    original = bytes(range(64))
+ALLOC = 2
 
-    def compose(self, sections, mappings):
-        return game_data.compose(executable(sections), self.original, BASE, mappings,
-                                 [SOURCE] * len(mappings))
 
-    def test_linked_payloads_and_preserved_gaps_cover_the_whole_image(self):
+class VerifyTests(unittest.TestCase):
+    # Bytes 20-24 are zero: the compiler padding of the placement at 8.
+    original = bytes(range(20)) + bytes(4) + bytes(range(24, 64))
+
+    def gap(self, start, end):
+        return (f".game_data_gap_{BASE + start:08X}", 1, ALLOC, BASE + start, self.original[start:end])
+
+    def verify(self, sections, mappings, image=None):
+        if image is None:
+            image = b"".join(section[4] for section in sorted(sections, key=lambda s: s[3]))
+        return game_data.verify(executable(sections), image, self.original, BASE, mappings,
+                                [SOURCE] * len(mappings))
+
+    def test_linked_payloads_padding_and_gaps_cover_the_whole_image(self):
         payload = self.original[8:20]
-        image, ranges = self.compose(
-            [(".game_rodata_1", 1, 0, BASE + 8, payload + bytes(4))],
+        ranges = self.verify(
+            [self.gap(0, 8), (".game_rodata_1", 1, ALLOC, BASE + 8, payload + bytes(4)), self.gap(24, 64)],
             [mapping(".game_rodata_1", BASE + 8, 12, emitted=16)])
-        self.assertEqual(image, self.original)
         self.assertEqual([(r["start"] - BASE, r["end"] - BASE, r["provenance"]) for r in ranges],
-                         [(0, 8, "preserved"), (8, 20, "linked"), (20, 64, "preserved")])
+                         [(0, 8, "preserved"), (8, 20, "linked"), (20, 24, "padding"), (24, 64, "preserved")])
         linked = ranges[1]
         self.assertEqual(linked["sha256"], hashlib.sha256(payload).hexdigest())
         self.assertEqual(linked["object"], SOURCE["object"])
-        self.assertEqual(sum(r["size"] for r in ranges), len(self.original))
 
     def test_adjacent_placements_leave_no_gap(self):
-        _, ranges = self.compose(
-            [(".game_rodata_a", 1, 0, BASE, self.original[:4]),
-             (".game_rodata_b", 1, 0, BASE + 4, self.original[4:8])],
+        ranges = self.verify(
+            [(".game_rodata_a", 1, ALLOC, BASE, self.original[:4]),
+             (".game_rodata_b", 1, ALLOC, BASE + 4, self.original[4:8]), self.gap(8, 64)],
             [mapping(".game_rodata_a", BASE, 4), mapping(".game_rodata_b", BASE + 4, 4)])
         self.assertEqual([r["provenance"] for r in ranges], ["linked", "linked", "preserved"])
 
     def test_rejects_any_difference_from_the_rom(self):
         good = self.original[8:12]
+        around = [self.gap(0, 8), self.gap(12, 64)]
         cases = {
-            "missing": ([], "missing from the integrated ELF"),
-            "address": ([(".game_rodata_1", 1, 0, BASE + 12, good)], "reviewed address"),
-            "type": ([(".game_rodata_1", 8, 0, BASE + 8, good)], "reviewed address"),
-            "extent": ([(".game_rodata_1", 1, 0, BASE + 8, good + bytes(4))], "reviewed address"),
-            "bytes": ([(".game_rodata_1", 1, 0, BASE + 8, b"\xff" + good[1:])], "differs from US ROM"),
+            "missing": (around, "missing from the GAME data link"),
+            "hole": ([(".game_rodata_1", 1, ALLOC, BASE + 8, good), self.gap(0, 4), self.gap(12, 64)],
+                     "no linked section covers"),
+            "unallocated": ([(".game_rodata_1", 1, 0, BASE + 8, good)] + around, "reviewed address"),
+            "type": ([(".game_rodata_1", 8, ALLOC, BASE + 8, good)] + around, "reviewed address"),
+            "extent": ([(".game_rodata_1", 1, ALLOC, BASE + 8, good + bytes(4))] + around, "reviewed address"),
+            "bytes": ([(".game_rodata_1", 1, ALLOC, BASE + 8, b"\xff" + good[1:])] + around,
+                      "differs from US ROM"),
+            "gap": ([(".game_rodata_1", 1, ALLOC, BASE + 8, good), self.gap(0, 8),
+                     (f".game_data_gap_{BASE + 12:08X}", 1, ALLOC, BASE + 12, bytes(52))],
+                    "gap bytes differ"),
         }
         for label, (sections, message) in cases.items():
             with self.subTest(label), self.assertRaisesRegex(ValueError, message):
-                self.compose(sections, [mapping(".game_rodata_1", BASE + 8, 4)])
+                self.verify(sections, [mapping(".game_rodata_1", BASE + 8, 4)])
+
+    def test_image_must_be_the_sections_in_order_and_reach_the_end(self):
+        sections = [self.gap(0, 8), (".game_rodata_1", 1, ALLOC, BASE + 8, self.original[8:12]),
+                    self.gap(12, 64)]
+        with self.assertRaisesRegex(ValueError, "address order"):
+            self.verify(sections, [mapping(".game_rodata_1", BASE + 8, 4)], image=self.original[:63] + b"\0")
+        with self.assertRaisesRegex(ValueError, "not at the GAME data image end"):
+            self.verify(sections[:2] + [self.gap(12, 60)], [mapping(".game_rodata_1", BASE + 8, 4)])
 
     def test_nonzero_compiler_padding_is_rejected(self):
         with self.assertRaisesRegex(ValueError, "padding"):
-            self.compose([(".game_rodata_1", 1, 0, BASE + 8, self.original[8:20] + b"\0\0\0\1")],
-                         [mapping(".game_rodata_1", BASE + 8, 12, emitted=16)])
+            self.verify([self.gap(0, 8),
+                         (".game_rodata_1", 1, ALLOC, BASE + 8, self.original[8:20] + b"\0\0\0\1"),
+                         self.gap(24, 64)],
+                        [mapping(".game_rodata_1", BASE + 8, 12, emitted=16)])
+
+
+class LayoutTests(unittest.TestCase):
+    original = bytes(range(32)) + bytes(16) + bytes(range(16))
+
+    def test_gaps_fill_around_linked_extents(self):
+        ranges = game_data_link.layout([mapping(".game_rodata_1", BASE + 32, 12, emitted=16)],
+                                       self.original, BASE)
+        self.assertEqual([(r["kind"], r["start"] - BASE, r["end"] - BASE) for r in ranges],
+                         [("gap", 0, 32), ("linked", 32, 48), ("gap", 48, 64)])
+
+    def test_unlinkable_placements_are_errors(self):
+        with self.assertRaisesRegex(ValueError, "runs into the next placement"):
+            game_data_link.layout([mapping(".a", BASE, 4, emitted=16), mapping(".b", BASE + 8, 4)],
+                                  self.original, BASE)
+        with self.assertRaisesRegex(ValueError, "non-zero bytes in its padding"):
+            game_data_link.layout([mapping(".a", BASE, 4, emitted=16)], self.original, BASE)
+        game_data_link.layout([mapping(".a", BASE + 32, 4, emitted=16)], self.original, BASE)
 
 
 class PlacementTests(unittest.TestCase):
@@ -175,14 +218,21 @@ class ManifestTests(unittest.TestCase):
             obj.parent.mkdir(parents=True)
             obj.write_bytes(b"object")
             elf = out / "game.elf"
-            elf.write_bytes(executable([(".game_rodata_1", 1, 0, BASE + 4, original[4:8])]))
+            elf.write_bytes(executable([
+                (".game_data_gap_80082B20", 1, ALLOC, BASE, original[:4]),
+                (".game_rodata_1", 1, ALLOC, BASE + 4, original[4:8]),
+                (".game_data_gap_80082B28", 1, ALLOC, BASE + 8, original[8:])]))
+            (out / "game.data.bin.linked").write_bytes(original)
             with patch.object(game_data.rom_span, "game_data", return_value=(original, BASE, "sha1")), \
                     patch.object(game_data, "placements",
                                  return_value=[mapping(".game_rodata_1", BASE + 4, 4)]):
-                manifest = game_data.build(elf, out / "game.data.bin", out / "game.data.json",
-                                           root=root, sources=["src/done/game/game_1.c"])
+                manifest = game_data.build(elf, out / "game.data.bin.linked", out / "game.data.bin",
+                                           out / "game.data.json", root=root,
+                                           sources=["src/done/game/game_1.c"])
             self.assertEqual((out / "game.data.bin").read_bytes(), original)
-            self.assertEqual((manifest["linked_bytes"], manifest["preserved_bytes"]), (4, 28))
+            self.assertFalse((out / "game.data.bin.linked").exists())
+            self.assertEqual((manifest["linked_bytes"], manifest["padding_bytes"],
+                              manifest["preserved_bytes"]), (4, 0, 28))
             self.assertEqual(game_data.load_manifest(root)["elf_sha256"], manifest["elf_sha256"])
             elf.write_bytes(elf.read_bytes() + b"\0")
             with self.assertRaisesRegex(ValueError, "stale"):

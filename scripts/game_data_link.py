@@ -1,28 +1,24 @@
 #!/usr/bin/env python3
-"""Generate a linker layout that emits the GAME data image as link output.
+"""Generate the linker layout that emits the GAME data image as link output.
 
-The integrated build places reviewed GAME data as INFO output sections and
-`link_game_data.py` overlays their payloads on preserved ROM bytes. This
-prototype instead links the whole image: every reviewed placement inside the
-image becomes an allocated output section at its address, and every range no
-object owns yet becomes a gap section of LONG/BYTE data statements holding the
-preserved ROM bytes (the equivalent of a splat `bin` subsegment). The image is
-then `objcopy -O binary` of exactly those sections, in address order.
+Every reviewed placement inside the image becomes an allocated output section
+at its address, and every range no object owns yet becomes a gap section of
+LONG/BYTE data statements holding the preserved ROM bytes (the equivalent of a
+splat `bin` subsegment). The image is `objcopy -O binary` of exactly those
+sections, in address order; scripts/link_game_data.py verifies it.
 
-A placement whose emitted (compiler-padded) extent runs into the next
-placement, or whose padding is not zero in the ROM, cannot be laid out
-contiguously; it stays INFO and its bytes are covered by the surrounding gap.
-The generator reports each one.
+A placement must link contiguously: its emitted (compiler-padded) extent may
+not run into the next placement, and its padding must be zero in the ROM.
+Whole-object .rodata placements are trimmed to their asserted size by
+scripts/trim_game_rodata.py in the compile step, so they link back to back.
+Any other placement that cannot is an error.
 
 Outputs, under --output-dir:
-  rodata.ld, sdk.ld  copies of the placement scripts with linked placements
+  rodata.ld, sdk.ld  copies of the placement scripts with the placements
                      changed from INFO to allocated sections
   gaps.ld            gap sections with the preserved bytes
   sections.args      objcopy `-j` arguments in address order
-  layout.json        the resulting ranges and their provenance
-
-Whole-object .rodata placements are already trimmed to their asserted size by
-scripts/trim_game_rodata.py in the compile step, so they link back to back.
+  layout.json        the resulting ranges
 """
 
 from __future__ import annotations
@@ -40,27 +36,23 @@ ROOT = Path(__file__).resolve().parent.parent
 SCRIPTS = {"rodata.ld": "config/game/us-rodata.ld", "sdk.ld": "config/game/us-sdk.ld"}
 
 
-def layout(mappings: list[dict], original: bytes, base: int) -> tuple[list[dict], list[dict]]:
-    """Choose the placements that can be linked back to back and the gaps between them.
+def layout(mappings: list[dict], original: bytes, base: int) -> list[dict]:
+    """Lay the placements back to back with gap ranges between them.
 
     A linked section emits its compiler padding too, so the ROM must hold zeros
-    there. Where it does not, the original link packed the next object inside
-    what our object pads, and the placement stays INFO.
+    there, and the padding may not reach the next placement.
     """
     size = len(original)
-    linked, kept_info = [], []
     for index, mapping in enumerate(mappings):
         emitted_end = mapping["start"] + mapping["emitted_size"]
         following = mappings[index + 1]["start"] if index + 1 < len(mappings) else base + size
-        previous_end = linked[-1]["start"] + linked[-1]["emitted_size"] if linked else base
-        padding = original[mapping["end"] - base:emitted_end - base]
-        if emitted_end > following or mapping["start"] < previous_end or any(padding) \
-                or emitted_end > base + size:
-            kept_info.append(mapping)
-        else:
-            linked.append(mapping)
+        if emitted_end > following:
+            raise ValueError(f"{mapping['output']}: emitted extent runs into the next placement "
+                             f"at 0x{following:X}")
+        if any(original[mapping["end"] - base:emitted_end - base]):
+            raise ValueError(f"{mapping['output']}: the ROM holds non-zero bytes in its padding")
     ranges, cursor = [], base
-    for mapping in linked:
+    for mapping in mappings:
         if cursor < mapping["start"]:
             ranges.append({"kind": "gap", "start": cursor, "end": mapping["start"]})
         end = mapping["start"] + mapping["emitted_size"]
@@ -69,7 +61,7 @@ def layout(mappings: list[dict], original: bytes, base: int) -> tuple[list[dict]
         cursor = end
     if cursor < base + size:
         ranges.append({"kind": "gap", "start": cursor, "end": base + size})
-    return ranges, kept_info
+    return ranges
 
 
 def gap_section(name: str, start: int, payload: bytes) -> str:
@@ -108,7 +100,7 @@ def generate(output_dir: Path, root: Path = ROOT) -> dict:
     original, base, digest = rom_span.game_data(root)
     mappings = link_game_data.placements(root, base, len(original))
     output_dir.mkdir(parents=True, exist_ok=True)
-    ranges, kept_info = layout(mappings, original, base)
+    ranges = layout(mappings, original, base)
     outputs = {r["output"] for r in ranges if r["kind"] == "linked"}
 
     converted = 0
@@ -136,7 +128,6 @@ def generate(output_dir: Path, root: Path = ROOT) -> dict:
         "linked_sections": len(outputs), "linked_bytes": linked_bytes,
         "gap_sections": sum(r["kind"] == "gap" for r in ranges),
         "gap_bytes": len(original) - linked_bytes,
-        "kept_info": [m["output"] for m in kept_info],
         "ranges": ranges,
     }
     (output_dir / "layout.json").write_text(json.dumps(summary, indent=2) + "\n")
@@ -154,7 +145,7 @@ def main() -> int:
         return 1
     print(f"{arguments.output_dir}: {summary['linked_sections']} linked sections "
           f"({summary['linked_bytes']} bytes, padding included), {summary['gap_sections']} gap sections "
-          f"({summary['gap_bytes']} bytes); {len(summary['kept_info'])} placements kept INFO")
+          f"({summary['gap_bytes']} bytes)")
     return 0
 
 
