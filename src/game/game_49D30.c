@@ -10,7 +10,6 @@
  *
  * TODO: Implement these source-unit functions:
  * - func_1501E81C
- * - func_15020388
  * - func_15020878
  * - func_15020EC4
  * - func_1502178C
@@ -1549,7 +1548,69 @@ void func_1501FFE8(void *arg0, void *arg1, s32 arg2, s32 arg3) {
         ((Vec3f *)arg0)[3].z = ((Vec3f *)arg0)[2].z;
     }
 }
-#pragma GLOBAL_ASM("asm/nonmatchings/game_49D30/func_15020388.s")
+f32 sqrtf(f32);
+#pragma intrinsic(sqrtf)
+
+void func_15020388(s32 arg0, s32 arg1) {
+    s32 i;
+    s32 k;
+    f32 pts[4][3];
+    f32 buf[2][3];
+    f32 t;
+    f32 d[3];
+    f32 c[3];
+    f32 b[3];
+    f32 a[3];
+    f32 total;
+    f32 dy;
+    f32 dz;
+    f32 dist;
+    s32 kind;
+    u8 cur;
+
+    if (((u16 *)D_800C35C8[arg1])[arg0] >= 2) {
+        ((Game49D30Curve *)D_800C3A50[arg1])[arg0].unk_3C[0] = 0xFF;
+        total = 0.0f;
+        cur = 0;
+        for (i = 0; i < ((u16 *)D_800C35C8[arg1])[arg0] - 1; i++) {
+            kind = ((Game1FFE8Key *(*)[30])D_800C3868)[arg1][arg0][i].flags;
+            func_1501FFE8(pts, ((Game1FFE8Key *(*)[30])D_800C3868)[arg1][arg0], i, ((u16 *)D_800C35C8[arg1])[arg0]);
+            ((Game49D30Curve *)D_800C3A50[arg1])[arg0].unk_4[i] = total;
+            if (kind == 0) {
+                for (k = 0; k < 3; k++) {
+                    a[k] = -0.5f * pts[0][k] + 1.5f * pts[1][k] + -1.5f * pts[2][k] + 0.5f * pts[3][k];
+                    b[k] = pts[0][k] + -2.5f * pts[1][k] + 2.0f * pts[2][k] + pts[3][k] * -0.5f;
+                    c[k] = -0.5f * pts[0][k] + pts[2][k] * 0.5f;
+                    d[k] = pts[1][k];
+                }
+                for (k = 0; k < 3; k++) {
+                    buf[!cur][k] = d[k];
+                }
+                for (t = 0.01f; t <= 1.0f; t += 0.01f) {
+                    buf[cur][0] = ((a[0] * t + b[0]) * t + c[0]) * t + d[0];
+                    buf[cur][1] = ((a[1] * t + b[1]) * t + c[1]) * t + d[1];
+                    buf[cur][2] = ((a[2] * t + b[2]) * t + c[2]) * t + d[2];
+                    dist = buf[cur][0] - buf[!cur][0];
+                    dist *= dist;
+                    dy = buf[cur][1] - buf[!cur][1];
+                    dy *= dy;
+                    dz = buf[cur][2] - buf[!cur][2];
+                    dz *= dz;
+                    dist += dy + dz;
+                    if (dist != 0.0f) {
+                        total += sqrtf(dist);
+                    }
+                    cur ^= 1;
+                }
+            } else {
+                total += sqrtf((pts[2][0] - pts[1][0]) * (pts[2][0] - pts[1][0]) + (pts[2][1] - pts[1][1]) * (pts[2][1] - pts[1][1]) + (pts[2][2] - pts[1][2]) * (pts[2][2] - pts[1][2]));
+            }
+        }
+        ((Game49D30Curve *)D_800C3A50[arg1])[arg0].unk_4[i] = total;
+        ((Game49D30Curve *)D_800C3A50[arg1])[arg0].unk_0 = total;
+        ((Game49D30Curve *)D_800C3A50[arg1])[arg0].unk_3C[0] = 0xFF;
+    }
+}
 #pragma GLOBAL_ASM("asm/nonmatchings/game_49D30/func_15020878.s")
 #pragma GLOBAL_ASM("asm/nonmatchings/game_49D30/func_15020EC4.s")
 #pragma GLOBAL_ASM("asm/nonmatchings/game_49D30/func_1502178C.s")

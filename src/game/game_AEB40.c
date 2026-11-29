@@ -6,7 +6,6 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_core_state_groups.md
  *
  * TODO: Implement these source-unit functions:
- * - func_15081E78
  * - func_150825C0
  * - func_15082A44
  * - func_15083AC8
@@ -18,6 +17,10 @@
 typedef struct GameAEB40NestedState {
     u8 pad0[0x56];
     u8 field_56;
+    u8 pad57[0x153];
+    s16 field_1AA;
+    u8 pad1AC;
+    u8 field_1AD;
 } GameAEB40NestedState;
 
 typedef struct GameAEB40Config {
@@ -26,11 +29,19 @@ typedef struct GameAEB40Config {
 } GameAEB40Config;
 
 typedef struct GameAEB40State {
-    u8 pad0[0x14];
+    u8 pad0[4];
+    u8 id;
+    u8 pad5[0xF];
     f32 x, y, z;
-    u8 pad20[0x45];
+    u8 pad20[0x20];
+    f32 field_40;
+    u8 pad44[0x21];
     u8 unk_65;
-    u8 unk_66[0x6C];
+    u8 unk_66[0x52];
+    f32 field_B8;
+    u8 padBC[8];
+    f32 field_C4;
+    u8 padC8[0xA];
     s16 radius;
     u8 padD4[2];
     s16 height;
@@ -38,9 +49,17 @@ typedef struct GameAEB40State {
     f32 scale, inverse;
     u8 padE4[0x14];
     u32 flags_F8;
-    u8 padFC[0x48];
+    u8 padFC[8];
+    u8 field_104;
+    u8 pad105[0x1F];
+    u8 field_124;
+    u8 field_125;
+    u8 pad126[0x1E];
     struct GameAEB40Config *unk_144;
-    u8 unk_148[0x81];
+    u8 unk_148[4];
+    f32 field_14C;
+    f32 field_150;
+    u8 unk_154[0x75];
     u8 field_1C9;
     u8 field_1CA;
     u8 pad1CB[0xC1];
@@ -48,7 +67,9 @@ typedef struct GameAEB40State {
     u8 *field_2C4;
     u8 field_2C8;
     u8 field_2C9;
-    u8 pad2CA[0x52];
+    u8 pad2CA[0x22];
+    s32 field_2EC;
+    u8 pad2F0[0x2C];
     GameAEB40NestedState *nested_31C;
     u8 unk_320[0xC];
 } GameAEB40State;
@@ -77,10 +98,10 @@ typedef struct {
     Vec3fAEB40 start;
     Vec3fAEB40 end;
     s16 surface[9];
-    s16 field_56;
-    s8 field_58;
-    s8 type;
-    s8 field_5A;
+    u16 field_56;
+    u8 field_58;
+    u8 type;
+    u8 field_5A;
     u8 pad5B;
     u8 *field_5C;
     s32 field_60;
@@ -273,7 +294,194 @@ void func_15081E0C(GameAEB40State *arg0, u16 arg1, u8 arg2) {
         }
     }
 }
-#pragma GLOBAL_ASM("asm/nonmatchings/game_AEB40/func_15081E78.s")
+void func_15104608(f32, f32, f32, s32);
+void func_1506AC8C(void *, s32, s32);
+void func_150D728C(void *, void *, f32 *, u8, s32);
+s32 func_150EB484(Vec3f *, f32 *, void *);
+void func_151D3480(void *, f32 *, void *, s32, s32, s32);
+void func_15145974(void *, f32 *, f32 *);
+void func_150B5C38(void *, u8, s32, void *);
+void func_150B6754(u8, s32);
+void func_1507DE4C(void *);
+void func_15060A9C(s32, void *);
+void func_15060A30(s32, void *);
+void func_15138C80(void *, u8, s32);
+void func_15137610(void *, void *, void *, void *, u8, s32);
+void func_150D7120(void *, u8, s32);
+s32 func_1505D024(void *, s32, u16, s32);
+extern s32 D_800BE9F0;
+extern u8 D_80099AC4[];
+extern u8 D_80099AD1[];
+
+s32 func_15081E78(GameAEB40State *arg0, HitAEB40 *arg1, u32 arg2) {
+    s32 sound;
+    f32 yaw;
+    f32 pitch;
+    u8 collide;
+    GameAEB40State *actor;
+    s32 effect2;
+    s32 alive;
+    s32 far;
+
+    collide = 1;
+    if (arg0->nested_31C != NULL) {
+        arg0->nested_31C->field_1AA++;
+    }
+    if (arg1->type == 0) {
+        return 0;
+    }
+    if (arg1->type == 1) {
+        s32 effect;
+
+        switch (arg2) {
+        case 18:
+            effect = 4;
+            break;
+        case 6:
+            effect = 0;
+            break;
+        case 2:
+            effect = 1;
+            break;
+        case 7:
+            effect = 5;
+            break;
+        case 11:
+            effect = 3;
+            break;
+        case 12:
+            effect = 2;
+            break;
+        case 13:
+            effect = -1;
+            func_150D728C(arg1->surface, &arg1->hit, &arg1->end.x, 0xFF, 1);
+            break;
+        case 5:
+            if (D_800BE9F0 == 0xE) {
+                u8 result[12];
+                Vec3f near;
+                Vec3f farPoint;
+
+                near.x = arg1->hit.x + arg1->end.x * 5.0f;
+                near.y = arg1->hit.y + arg1->end.y * 5.0f;
+                near.z = arg1->hit.z + arg1->end.z * 5.0f;
+                farPoint.x = arg1->hit.x - arg1->end.x * 5.0f;
+                farPoint.y = arg1->hit.y - arg1->end.y * 5.0f;
+                farPoint.z = arg1->hit.z - arg1->end.z * 5.0f;
+                func_150EB484(&near, &farPoint.x, result);
+            }
+        case 9:
+        case 10:
+            effect = -1;
+            func_15104608(arg1->hit.x, arg1->hit.y, arg1->hit.z, arg0->field_124);
+            func_1506AC8C(arg0, 2, 0);
+            break;
+        default:
+            effect = 5;
+            break;
+        }
+        if (effect != -1) {
+            func_151D3480(&arg1->hit, &arg1->end.x, arg1->surface, effect & 0xFF, 0xFF, 1);
+        }
+        return 1;
+    }
+    actor = arg1->actor;
+    if (arg2 == 5 || arg2 == 9 || arg2 == 10) {
+        func_1506AC8C(arg0, 3, 0);
+    }
+    if (actor->field_1CA == 0) {
+        alive = 1;
+    } else {
+        alive = 0;
+    }
+    if ((actor->field_125 != 0 || actor->field_104 != 0) && alive == 0) {
+        return 2;
+    }
+    far = 0;
+    sound = D_80099AC4[arg2];
+    if (arg2 == 7 && D_800BE9F0 == 0x2B) {
+        sound = 0x27;
+    }
+    func_15145974(&arg1->end, &yaw, &pitch);
+    if (arg1->type == 2) {
+        if (actor->id == 0x94) {
+            collide = 0;
+            func_150B5C38(&arg1->hit, 0xFF, 1, (void *)arg2);
+            func_150B6754(0xFF, 1);
+        }
+    } else if (arg1->type == 3) {
+        if (D_800BE616 == 0 && (actor->id == 0x9F || actor->id == 0xA0) && arg1->dist > 1000.0f) {
+            far = 1;
+        }
+        if (arg1->field_58 == 10 && (actor->nested_31C == NULL || actor->nested_31C->field_1AD == 0) && far == 0) {
+            if (arg2 != 2 && arg2 != 0x12 && arg2 != 0xB && arg2 != 0xC) {
+                func_1507DE4C(actor);
+                if (actor->nested_31C != NULL) {
+                    actor->nested_31C->field_1AD = 1;
+                }
+                if (actor->id == 0x80 && arg1->field_5A == 0 && arg1->normal.y < arg1->hit.y - 5.5f) {
+                    func_15060A9C((func_150ADA20() & 7) + 0x2E3, actor);
+                }
+                func_15138C80(actor, 0xFF, 1);
+                sound = 0x20;
+                if ((actor->id == 0x9F || actor->id == 0xA0) && actor->field_2EC != 0) {
+                    sound = 0x3D;
+                }
+                func_15060A30(0xAA, actor);
+            } else {
+                func_15060A30(0x107, actor);
+            }
+            if (arg2 != 0xB && arg2 != 0xC && actor->field_1CA != 0) {
+                actor->field_1CA = 1;
+            }
+        } else if (actor->id == 0x9F || actor->id == 0xA0) {
+            func_15081E0C(actor, arg1->field_58, far);
+        }
+        switch (arg2) {
+        case 2:
+            effect2 = 0x2A;
+            break;
+        case 18:
+            effect2 = 0x22;
+            break;
+        case 12:
+            effect2 = 0x6B;
+            break;
+        case 11:
+            effect2 = 0x6D;
+            break;
+        default:
+            effect2 = 0;
+            break;
+        }
+        if (effect2 != 0 && actor->field_1CA < 2) {
+            GameAEB40State spawn;
+
+            spawn.x = arg1->hit.x;
+            spawn.y = arg1->hit.y;
+            spawn.z = arg1->hit.z;
+            spawn.field_B8 = pitch;
+            spawn.field_40 = yaw + 180.0f;
+            spawn.field_C4 = 0.0f;
+            spawn.field_14C = actor->field_14C;
+            spawn.field_150 = actor->field_150;
+            func_150335C8(&spawn, actor, effect2, arg1->field_56, 1, 0);
+            if (arg1->field_58 == 10) {
+                sound = 0x20;
+            }
+        }
+    }
+    if (collide) {
+        func_15137610(arg1->actor, &arg1->hit, &arg1->point, &arg1->end, 0xFF, 1);
+    }
+    if (D_80099AD1 == &D_80099AC4[arg2]) {
+        func_150D7120(&arg1->hit, 0xFF, 1);
+    }
+    if (alive == 0) {
+        func_1505D024(actor, sound | 0x80000, (yaw - 90.0f) * 182.04445f, arg0 - (GameAEB40State *)&D_800CC2D0);
+    }
+    return 2;
+}
 s32 func_150A6360(void *, void *, f32, f32, f32, f32, f32, f32);
 s32 func_15082A44(void *, s32, s32, s32, s32);
 extern s8 D_8008FD8C;
@@ -1127,7 +1335,7 @@ void func_15084558(GameAEB40State *arg0) {
     u8 *entries;
     void *resource;
 
-    model = arg0->pad0[4];
+    model = arg0->id;
     if (model != 0xFF && D_800D19A0[model] != NULL) {
         count = arg0->field_2C9;
         list = arg0->field_2C4;

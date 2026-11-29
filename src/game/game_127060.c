@@ -7,7 +7,6 @@
  *
  * TODO: Implement these source-unit functions:
  * - func_150FA1B8
- * - func_150FA520
  * - func_150FAAEC
  *
  * Unmatched members use generated GLOBAL_ASM placeholders below.
@@ -473,7 +472,182 @@ void func_150FA468(void *arg0, s32 arg1, u8 arg2) {
         func_1515D4D4(0xFF, 0xFF, 0xFF, 0xFF);
     }
 }
-#pragma GLOBAL_ASM("asm/nonmatchings/game_127060/func_150FA520.s")
+typedef struct {
+    Vec3f position;
+    f32 field0C, field10, field14, field18, field1C, field20;
+    s16 field24, field26, field28, field2A, field2C, field2E, field30, field32;
+    u8 mode;
+    u8 pad35[3];
+    f32 field38;
+    s16 field3C, field3E;
+    s32 field40;
+} Game127060Spray;
+typedef struct {
+    s16 direction[4];
+    Vec3f position;
+    s16 field0C, field0E;
+    f32 field10, field14;
+    s16 field18, field1A;
+    f32 field1C, field20;
+    u8 field24, field25;
+    u8 pad26[2];
+    f32 field28, field2C;
+    u8 field30, field31;
+    u8 pad32[2];
+    f32 field34;
+    u8 field38;
+    u8 pad39[3];
+    f32 field3C;
+} Game127060Splash;
+typedef struct {
+    s32 flags, field4;
+    s16 kind, duration;
+    s32 fieldC, field10;
+    u8 color0[4], color1[4];
+    u8 field1C, field1D;
+    s16 field1E, field20, field22;
+    f32 field24, size0, size1;
+    Vec3f position;
+    Vec3f velocity;
+    Vec3f direction;
+    f32 field54;
+    s32 flags58;
+    s32 field5C;
+    u8 field60, field61, field62;
+    s8 field63, field64;
+    u8 field65, field66;
+    u8 pad67[9];
+} Game127060Drop;
+typedef struct {
+    f32 field0, field4, field8, fieldC, field10;
+} Game127060DropExtra;
+extern Vec3f D_800A1CFC[];
+void func_15143134(f32 *, f32 *, s32);
+void func_1504715C(void *, void *);
+void func_15153F18(s16 *, void *, void *, u8, s32);
+void func_15150178(s16 *, f32 *, s32, u8, s32);
+void *func_10022EC0(void *, const void *, u32);
+void func_151C329C(void *, u8, s32);
+f32 func_150ADA68(void);
+
+void func_150FA520(Game127060Owner *arg0, u8 arg1, u8 arg2, s32 arg3) {
+    Vec3f position;
+    Game71820Hit hit;
+
+    if (!arg0->transform) {
+        return;
+    }
+    func_15143134(&D_800A1CFC[arg1].x, &position.x, (s32)(arg0->transform + 0x140));
+    func_1504715C(&hit, arg0);
+    {
+        Game127060Spray spray;
+        s16 angles[4];
+
+        spray.position = position;
+        spray.field24 = 9;
+        spray.field26 = 6;
+        angles[0] = 0;
+        angles[1] = 0xFF;
+        angles[2] = -0x28;
+        angles[3] = 0x32;
+        spray.field0C = 4.0f;
+        spray.field28 = 3;
+        spray.field2A = 1;
+        spray.field2C = 0x1E;
+        spray.field2E = 0x32;
+        spray.field30 = 100;
+        spray.field32 = 100;
+        spray.field3C = 0x10;
+        spray.field3E = 0xF;
+        spray.field40 = 0;
+        spray.field10 = 3.8799999f;
+        spray.field14 = 0.694f;
+        spray.field18 = 0.45000002f;
+        spray.field1C = 12.0f;
+        spray.field20 = 13.900001f;
+        spray.field38 = 1.0f;
+        spray.mode = 1;
+        func_15153F18(angles, &spray.position, &hit, arg2, arg3);
+    }
+    {
+        Game127060Splash splash;
+
+        splash.position = position;
+        splash.direction[0] = 0;
+        splash.field0C = 7;
+        splash.field0E = 6;
+        splash.field10 = 8.0f;
+        splash.field14 = 10.0f;
+        splash.direction[1] = 0xFF;
+        splash.direction[2] = -0x3F;
+        splash.direction[3] = 0x18;
+        splash.field18 = 0x23;
+        splash.field1A = 0xB;
+        splash.field1C = -1.266f;
+        splash.field20 = 0.46600002f;
+        splash.field24 = 100;
+        splash.field25 = 100;
+        splash.field28 = 123.0f;
+        splash.field2C = 104.0f;
+        splash.field30 = 1;
+        splash.field31 = 1;
+        splash.field34 = 1.0f;
+        splash.field38 = 1;
+        splash.field3C = 0.3f;
+        func_15150178(splash.direction, &splash.position.x, (s32)&hit, arg2, arg3);
+    }
+    {
+        Game127060Drop drop;
+        Game127060DropExtra extra;
+        u8 *object;
+
+        extra.field0 = 0.0f;
+        extra.field8 = 1369.4299f;
+        extra.field4 = func_150ADA68() * 3.0f + 10.0f;
+        extra.fieldC = func_150ADA68() * 100.0f + 100.0f;
+        extra.field10 = extra.fieldC / (extra.field4 * extra.field4);
+        drop.color1[3] = extra.fieldC;
+        drop.field1D = 0x79;
+        drop.kind = 0x4403;
+        drop.flags = 0x200005;
+        drop.field4 = 0;
+        drop.fieldC = 0;
+        drop.field10 = 0;
+        drop.color1[0] = 0xDC;
+        drop.color1[1] = 0xDC;
+        drop.color1[2] = 0xFF;
+        drop.color0[3] = 0xFF;
+        drop.color0[0] = 0xFF;
+        drop.color0[1] = 0xFF;
+        drop.color0[2] = 0xFF;
+        drop.field1C = 0xFF;
+        drop.position = position;
+        drop.velocity = D_800A5480;
+        drop.field1E = 1;
+        drop.field20 = 0xFF;
+        drop.field22 = 1;
+        drop.field24 = 1.0f;
+        drop.flags58 = 0x4C000 | ((func_150ADA20() & 1) ? 0x40 : 0) | ((func_150ADA20() & 1) ? 0x80 : 0);
+        drop.field60 = 6;
+        drop.field61 = 6;
+        drop.field62 = 0x27;
+        drop.field63 = -1;
+        drop.field64 = -1;
+        drop.field65 = 0;
+        drop.field5C = 0;
+        drop.field66 = 0xFF;
+        drop.direction = D_800A5480;
+        drop.duration = 0x12C;
+        drop.size0 = 0.0f;
+        drop.size1 = 0.0f;
+        drop.field54 = 0.0f;
+        object = func_15130280(&drop, 1, 0, 0x14, arg2, arg3);
+        if (object != NULL) {
+            func_10022EC0(object + 0xA8, &extra, 0x14);
+        }
+    }
+    func_151C329C(&position, arg2, arg3);
+}
 extern u8 D_80088B60;
 extern u8 *D_800D3098;
 

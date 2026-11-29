@@ -8,7 +8,6 @@
  * TODO: Implement these source-unit functions:
  * - func_15134E48
  * - func_15135480
- * - func_15136F50
  * - func_1513A594
  *
  * Unmatched members use generated GLOBAL_ASM placeholders below.
@@ -907,7 +906,7 @@ s32 func_15135BF8(u8 *arg0) {
 }
 s32 func_15046460(Vec3f *, u16, f32, Game71820Hit *);
 void func_15143794(s16, s16, f32, void *);
-void func_151DB5D0(s32, void *, f32 *, f32, f32, f32, f32, s32, s32, s32,
+void func_151DB5D0(u8, void *, f32 *, f32, f32, f32, f32, s32, s32, s32,
                    s32, s32, u8, s32);
 void *func_151DA6F8(f32 *, f32 *, f32, s16, u8, f32, s32, u8, f32, f32, u8, u8, s32, s16, s16, s32, u8, s32);
 void func_151D9014(f32 *, f32 *, s32, f32, s32, s32, f32, s32, f32,
@@ -1388,7 +1387,101 @@ void func_15136C3C(Blood36C3CActor *arg0, u8 arg1, u8 arg2, u8 arg3, u8 arg4,
         }
     }
 }
-#pragma GLOBAL_ASM("asm/nonmatchings/effects/blood/func_15136F50.s")
+s32 func_15137C64(Vec3f *, Vec3f *, Vec3f *, s32, s32, Vec3f *, Vec3f *, Vec3f *);
+extern u8 D_800BE616;
+void func_151DC034(Vec3f *, f32, u8, s16, u8, u8, s32);
+s32 func_150AC9C0(f32, f32, f32, f32, f32, f32, void *, s16 *, f32 *, f32 *, f32 *, f32 *, s32 *, void *, f32);
+s32 func_15145C90(s32);
+
+void func_15136F50(Vec3f *arg0, Vec3f *arg1, Vec3f *arg2, u8 arg3, u8 arg4, s32 arg5) {
+    Vec3f start;
+    Vec3f end;
+    Vec3f dir;
+    Vec3f side;
+    Vec3f up;
+    u8 kind;
+    u8 splat;
+    u8 drip;
+    s32 count;
+
+    kind = arg3;
+    splat = 1;
+    drip = 1;
+    switch (func_15137C64(&start, &end, &dir, (s32)&side, (s32)&up, arg0, arg1, arg2)) {
+    case 0:
+        return;
+    case 2:
+        splat = 0;
+        drip = 0;
+        break;
+    }
+    func_151DC034(&start, (func_150ADA68() * 192) + 192, (func_150ADA20() % 101U) + 0x9B,
+                  (func_150ADA20() & 7) + 0xF, kind, arg4, arg5);
+    {
+        f32 sprayZ;
+        f32 sprayX;
+        Vec3f sprayVelocity;
+        f32 sprayScale;
+        f32 spraySpeed;
+
+        for (count = (func_150ADA20() & 3) + 4; count > 0; count--) {
+            sprayScale = (func_150ADA68() * 0.0929f) + 0.0643f;
+            func_15143874(func_150ADA20() & 0xFF, func_150ADA68() * 50, &sprayX, &sprayZ);
+            sprayVelocity.x = ((dir.x * 100) + (side.x * sprayX) + (up.x * sprayZ)) * sprayScale;
+            sprayVelocity.y = ((dir.y * 100) + (side.y * sprayX) + (up.y * sprayZ)) * sprayScale;
+            sprayVelocity.z = ((dir.z * 100) + (side.z * sprayX) + (up.z * sprayZ)) * sprayScale;
+            spraySpeed = func_150ADA68();
+            func_151DB5D0(kind, &end, &sprayVelocity.x, (spraySpeed * 80) + 120, 1.033618f, 0.959544f,
+                          func_150ADA68() * 0, (func_150ADA20() % 31U) + 0x1E, (func_150ADA20() % 156U) + 0x64,
+                          0x2E, 5, 0, arg4, arg5);
+        }
+    }
+    if (splat != 0) {
+        f32 dropZ;
+        f32 dropX;
+        Vec3f dropVelocity;
+        s16 i;
+        u32 dropAngle;
+        u32 dropSize;
+        f32 dropScale;
+
+        i = (func_150ADA20() & 3) + 4;
+        for (; i != 0; i--) {
+            dropAngle = func_150ADA20();
+            func_15143874(dropAngle & 0xFF, (func_150ADA68() * 2) + 6, &dropX, &dropZ);
+            dropVelocity.x = (side.x * dropX) + (up.x * dropZ);
+            dropVelocity.y = (side.y * dropX) + (up.y * dropZ);
+            dropVelocity.z = (side.z * dropX) + (up.z * dropZ);
+            dropSize = func_150ADA20();
+            dropScale = func_150ADA68();
+            func_151DA6F8(&start.x, &dropVelocity.x, 0.0f, (dropSize % 6U) + 8, 0xFF,
+                          (dropScale * 1.3000001f) + 1.9f, (func_150ADA20() % 3U) + 4, 0,
+                          1.0f, 1.0f, 1, kind, 0, 0x10, 0xF, 0, arg4, arg5);
+        }
+    }
+    if ((drip != 0) && (D_800BE616 != 0)) {
+        f32 splatZ;
+        f32 splatX;
+        s16 vertices[10];
+        Vec3f position;
+        f32 height;
+        s32 surface;
+
+        for (count = (func_150ADA20() & 3) + 3; count != 0; count--) {
+            func_15143874(func_150ADA20() & 0xFF, func_150ADA68() * 140, &splatX, &splatZ);
+            if ((func_150AC9C0(end.x, end.y, end.z,
+                               (dir.x * 100) + (side.x * splatX) + (up.x * splatZ),
+                               (dir.y * 100) + (side.y * splatX) + (up.y * splatZ),
+                               (dir.z * 100) + (side.z * splatX) + (up.z * splatZ),
+                               NULL, vertices, &position.x, &position.y, &position.z, &height, &surface, NULL, 0.0f) != 0) &&
+                (func_15145C90(surface) != 0) && (height < 1999.0f)) {
+                func_151D9B8C(kind, (func_150ADA68() * 16) + 25, ((func_150ADA20() % 156U) + 0x64) & 0xFF,
+                              vertices, &position.x, (func_150ADA20() % 101U) + 0x64, 1, 1, 1, arg4, arg5);
+            }
+        }
+    }
+}
+
 typedef struct BloodImpactActor {
     u8 pad0[4];
     u8 kind;
