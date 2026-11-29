@@ -14611,7 +14611,7 @@
           "vram": "0x15008340"
         }
       },
-      "source": "src/game/game_357F0.c",
+      "source": "src/done/game/game_357F0.c",
       "symbol": "func_15008340"
     },
     {
@@ -54234,7 +54234,7 @@
           "vram": "0x150D6730"
         }
       },
-      "source": "src/game/game_103BE0.c",
+      "source": "src/done/game/game_103BE0.c",
       "symbol": "func_150D6730"
     },
     {
@@ -54252,7 +54252,7 @@
           "vram": "0x150D6C98"
         }
       },
-      "source": "src/game/game_103BE0.c",
+      "source": "src/done/game/game_103BE0.c",
       "symbol": "func_150D6C98"
     },
     {
@@ -54270,7 +54270,7 @@
           "vram": "0x150D6CC4"
         }
       },
-      "source": "src/game/game_103BE0.c",
+      "source": "src/done/game/game_103BE0.c",
       "symbol": "func_150D6CC4"
     },
     {
@@ -54288,7 +54288,7 @@
           "vram": "0x150D6E60"
         }
       },
-      "source": "src/game/game_103BE0.c",
+      "source": "src/done/game/game_103BE0.c",
       "symbol": "func_150D6E60"
     },
     {
@@ -54306,7 +54306,7 @@
           "vram": "0x150D6F0C"
         }
       },
-      "source": "src/game/game_103BE0.c",
+      "source": "src/done/game/game_103BE0.c",
       "symbol": "func_150D6F0C"
     },
     {
@@ -54324,7 +54324,7 @@
           "vram": "0x150D7068"
         }
       },
-      "source": "src/game/game_103BE0.c",
+      "source": "src/done/game/game_103BE0.c",
       "symbol": "func_150D7068"
     },
     {
@@ -54999,7 +54999,7 @@
           "vram": "0x151C62D0"
         }
       },
-      "source": "src/game/game_1F3780.c",
+      "source": "src/done/game/game_1F3780.c",
       "symbol": "func_151C62D0"
     },
     {
@@ -55017,7 +55017,7 @@
           "vram": "0x151C6974"
         }
       },
-      "source": "src/game/game_1F3780.c",
+      "source": "src/done/game/game_1F3780.c",
       "symbol": "func_151C6974"
     },
     {
@@ -55035,7 +55035,7 @@
           "vram": "0x151C69A0"
         }
       },
-      "source": "src/game/game_1F3780.c",
+      "source": "src/done/game/game_1F3780.c",
       "symbol": "func_151C69A0"
     },
     {
@@ -55053,7 +55053,7 @@
           "vram": "0x151C69CC"
         }
       },
-      "source": "src/game/game_1F3780.c",
+      "source": "src/done/game/game_1F3780.c",
       "symbol": "func_151C69CC"
     },
     {
@@ -55071,7 +55071,7 @@
           "vram": "0x151C6A28"
         }
       },
-      "source": "src/game/game_1F3780.c",
+      "source": "src/done/game/game_1F3780.c",
       "symbol": "func_151C6A28"
     },
     {
@@ -55089,7 +55089,7 @@
           "vram": "0x151C6D70"
         }
       },
-      "source": "src/game/game_1F3780.c",
+      "source": "src/done/game/game_1F3780.c",
       "symbol": "func_151C6D70"
     },
     {
@@ -65665,7 +65665,7 @@
           "vram": "0x15052760"
         }
       },
-      "source": "src/game/game_7FC10.c",
+      "source": "src/done/game/game_7FC10.c",
       "symbol": "func_15052760"
     },
     {
@@ -65683,7 +65683,7 @@
           "vram": "0x150528C8"
         }
       },
-      "source": "src/game/game_7FC10.c",
+      "source": "src/done/game/game_7FC10.c",
       "symbol": "func_150528C8"
     },
     {
@@ -87078,7 +87078,7 @@
           "vram": "0x150FCFB0"
         }
       },
-      "source": "src/game/game_12A460.c",
+      "source": "src/done/game/game_12A460.c",
       "symbol": "func_150FCFB0"
     },
     {
@@ -87096,7 +87096,7 @@
           "vram": "0x150FCFD4"
         }
       },
-      "source": "src/game/game_12A460.c",
+      "source": "src/done/game/game_12A460.c",
       "symbol": "func_150FCFD4"
     },
     {
@@ -87114,7 +87114,7 @@
           "vram": "0x150FD514"
         }
       },
-      "source": "src/game/game_12A460.c",
+      "source": "src/done/game/game_12A460.c",
       "symbol": "func_150FD514"
     },
     {
@@ -87132,7 +87132,7 @@
           "vram": "0x150FDB0C"
         }
       },
-      "source": "src/game/game_12A460.c",
+      "source": "src/done/game/game_12A460.c",
       "symbol": "func_150FDB0C"
     },
     {
