@@ -3166,7 +3166,6 @@ void func_15061B4C(void) {
                         func_15062D10(kind, 0x257, 0, 4, 0, 0);
                     }
                 } else {
-                    s32 offsetX = 0;
                     s32 offsetY;
 
                     if (actor->unk_84 == 1) {
@@ -3174,7 +3173,7 @@ void func_15061B4C(void) {
                     } else {
                         offsetY = 0;
                     }
-                    func_15062FC0((struct Game83300MorphObject *)actor, 0, 0, 0x1000, 0x1000, 0xC, offsetX, offsetY);
+                    func_15062FC0((struct Game83300MorphObject *)actor, 0, 0, 0x1000, 0x1000, 0xC, 0, offsetY);
                 }
             } else if (kind == 0x42) {
                 mode = actor->unk_84;

@@ -1,5 +1,6 @@
 #include "types.h"
 #include "game_functions.h"
+#include <PR/gbi.h>
 
 /*
  * Reviewed source unit: src/game/game_BC510.c
@@ -51,7 +52,7 @@ void func_1508F0A4(void) {
     func_1509093C();
 }
 typedef struct GameBC510Node {
-    u8 pad0[0x80];
+    Mtx matrices[2];
     struct GameBC510Node *next;
     f32 field84[3];
     f32 field90[3];
@@ -186,7 +187,7 @@ f32 sqrtf(f32);
 extern u8 D_800D2456;
 extern GameBC510Node *D_800D245C;
 extern u8 D_800BE9C0;
-extern u8 D_800D2590[];
+extern Mtx D_800D2590[][2];
 extern f32 D_800D2890[];
 
 void func_1508F7BC(void) {
@@ -202,8 +203,7 @@ void func_1508F7BC(void) {
     node = func_10003C40(sizeof(*node), 1, 1, 0);
     node->next = D_800D245C;
     D_800D245C = node;
-    func_151EFEB8(matrix, (s32)&D_800D2590[(D_800D2456 << 7) +
-                                          ((D_800BE9C0 ^ 1) << 6)]);
+    func_151EFEB8(matrix, (s32)&D_800D2590[D_800D2456][D_800BE9C0 ^ 1]);
     func_1503E5F8((u8 *)matrix, (s32)&node->field84[0],
                   (s32)&node->field84[1], (s32)&node->field84[2],
                   (s32)&node->field9C[0], (s32)&node->field9C[1],
@@ -479,15 +479,15 @@ GameBC510Command *func_150900F0(GameBC510Command *dl, s32 mode) {
         mtx[3][1] = D_8009DC90[i][1];
         mtx[3][2] = D_8009DC90[i][2];
         func_150A7A48(mtx, base, mtx);
-        func_150A7790(mtx, (s32)&D_800D2590[i * 0x80 + (D_800BE9C0 << 6)]);
-        { GameBC510Command *packet = dl++; packet->w0 = 0xDA380003; packet->w1 = (u32)&D_800D2590[i * 0x80 + (D_800BE9C0 << 6)]; }
+        func_150A7790(mtx, (s32)&D_800D2590[i][D_800BE9C0]);
+        { GameBC510Command *packet = dl++; packet->w0 = 0xDA380003; packet->w1 = (u32)&D_800D2590[i][D_800BE9C0]; }
         { GameBC510Command *packet = dl++; packet->w0 = 0xDE000000; packet->w1 = list; }
     }
     if (mode == 0) {
         for (node = D_800D245C; node != NULL; node = node->next) {
-            func_15043E68((s32)(node->pad0 + (D_800BE9C0 << 6)), node->field9C[0], node->field9C[1], node->field9C[2],
+            func_15043E68((s32)&node->matrices[D_800BE9C0], node->field9C[0], node->field9C[1], node->field9C[2],
                           node->field84[0], node->field84[1], node->field84[2]);
-            { GameBC510Command *packet = dl++; packet->w0 = 0xDA380003; packet->w1 = (u32)(node->pad0 + (D_800BE9C0 << 6)); }
+            { GameBC510Command *packet = dl++; packet->w0 = 0xDA380003; packet->w1 = (u32)&node->matrices[D_800BE9C0]; }
             { GameBC510Command *packet = dl++; packet->w0 = 0xDE000000; packet->w1 = list; }
         }
     }

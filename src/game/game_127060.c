@@ -330,12 +330,13 @@ typedef struct {
     u8 pad5C[0x114];
     Game127060SecondParams params;
 } Game127060Second;
+typedef f32 Game127060Matrix[4][4];
 typedef struct {
     s32 active;
     u8 pad4[0x37];
     u8 generation;
     u8 pad3C[0x198];
-    u8 *transform;
+    Game127060Matrix *transform;
 } Game127060Owner;
 typedef struct {
     Game127060Owner *owner;
@@ -386,7 +387,7 @@ void func_150FA1B8(Game127060Effect *effect) {
         outputs[1] = &first[1];
         outputs[2] = &second[0];
         outputs[3] = &second[1];
-        func_15145EA4((s32 *)inputs, (s32 *)outputs, (s32)(owner->transform + 0x40), 4);
+        func_15145EA4((s32 *)inputs, (s32 *)outputs, (s32)&owner->transform[1], 4);
         i = 0;
         do {
             cursor = (Game127060Group *)((u8 *)group + i * 4);
@@ -521,6 +522,10 @@ typedef struct {
 typedef struct {
     f32 field0, field4, field8, fieldC, field10;
 } Game127060DropExtra;
+typedef struct {
+    u8 pad0[0xA8];
+    Game127060DropExtra extra;
+} Game127060DropObject;
 extern Vec3f D_800A1CFC[];
 void func_15143134(f32 *, f32 *, s32);
 void func_1504715C(void *, void *);
@@ -537,7 +542,7 @@ void func_150FA520(Game127060Owner *arg0, u8 arg1, u8 arg2, s32 arg3) {
     if (!arg0->transform) {
         return;
     }
-    func_15143134(&D_800A1CFC[arg1].x, &position.x, (s32)(arg0->transform + 0x140));
+    func_15143134(&D_800A1CFC[arg1].x, &position.x, (s32)&arg0->transform[5]);
     func_1504715C(&hit, arg0);
     {
         Game127060Spray spray;
@@ -599,7 +604,7 @@ void func_150FA520(Game127060Owner *arg0, u8 arg1, u8 arg2, s32 arg3) {
     {
         Game127060Drop drop;
         Game127060DropExtra extra;
-        u8 *object;
+        Game127060DropObject *object;
 
         extra.field0 = 0.0f;
         extra.field8 = 1369.4299f;
@@ -643,7 +648,7 @@ void func_150FA520(Game127060Owner *arg0, u8 arg1, u8 arg2, s32 arg3) {
         drop.field54 = 0.0f;
         object = func_15130280(&drop, 1, 0, 0x14, arg2, arg3);
         if (object != NULL) {
-            func_10022EC0(object + 0xA8, &extra, 0x14);
+            func_10022EC0(&object->extra, &extra, sizeof(extra));
         }
     }
     func_151C329C(&position, arg2, arg3);
