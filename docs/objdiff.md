@@ -278,17 +278,23 @@ GAME placements qualify through the [linked GAME data image](#linked-game-data-i
 ### Linked GAME data image
 
 The integrated game build writes `build/game-integrated/us/game.data.bin`
-beside `game.code.bin`, with [`link_game_data.py`](../scripts/link_game_data.py).
-Every reviewed INFO placement in `config/game/us-rodata.ld` and
-`config/game/us-sdk.ld` inside the GAME data image contributes its linked
-section payload: bytes the integrated link took from the actual C object or
-SDK archive member, with relocations resolved against the integrated game
-code. Only bytes no placement owns are preserved from the checksum-validated
-ROM, as `GLOBAL_ASM` still supplies unmatched code. The build fails unless the
-whole image equals the decoded ROM GAME data. Placements inside the image must
-be INFO (NOLOAD keeps no bytes) and may not overlap; compiler padding beyond a
-payload must be zero. `game.data.json` records each range as `linked` or
-`preserved`, with the link input and its hash and the hashes of the ELF and
+beside `game.code.bin` as link output. A second link of the same integrated
+objects ([`game_data_link.py`](../scripts/game_data_link.py)) turns every
+reviewed INFO placement in `config/game/us-rodata.ld` and
+`config/game/us-sdk.ld` inside the GAME data image into an allocated section
+at its address: bytes the linker takes from the actual C object or SDK archive
+member, with relocations resolved against the integrated game code. Each range
+no placement owns yet becomes a gap section of bytes preserved from the
+checksum-validated ROM, as `GLOBAL_ASM` still supplies unmatched code, and
+`objcopy` writes the sections in address order.
+[`link_game_data.py`](../scripts/link_game_data.py) then verifies the image:
+the build fails unless every placement sits at its reviewed address with its
+reviewed extent, its compiler padding is zero, the sections tile the image and
+the whole image equals the decoded ROM GAME data. Placements inside the image
+must be INFO in the code link (NOLOAD keeps no bytes) and may not overlap or
+run into each other. `game.data.json` records each range as `linked`,
+`padding` or `preserved`, with the link input and its hash and the hashes of
+the data-link ELF and
 image. The ROM itself still ships the preserved compressed streams, for code and
 data alike: the bounded DEFLATE encoder does not reproduce the original game
 streams.

@@ -128,6 +128,15 @@ or deferring. For continued groups, follow [sibling selection and reuse](docs/de
   require checksum-validated ROM evidence and cannot hide an incorrect boundary.
   See [reviewed initialized data](docs/main-private-data.md) for the manifest
   contract and the separate shared-integration scope requirement.
+- GAME initialized data is defined in the source unit that owns it, including
+  units that still hold `GLOBAL_ASM`, never in a standalone data file or as
+  per-function float literals. A unit's `.data` needs a fixed extent
+  (`./conker data-owners` reports `ready`, then `placed`), definitions whose types agree with
+  every declaration and use, a `.game_rodata_<unit>_data` INFO placement in
+  `config/game/us-rodata.ld` asserting the exact payload, an owner in
+  `config/data/us.json` and a row in [unit-owned data](docs/evidence/data-layout/game_unit_data.md).
+  `make game-integrated-raw` must then link the GAME data image and verify it
+  against the ROM. See the [linked GAME data image](docs/objdiff.md#linked-game-data-image).
 
 Finish each requested group with one clean gate; success is `BATCH_COMPLETE`:
 
