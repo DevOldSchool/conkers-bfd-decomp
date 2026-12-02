@@ -1,12 +1,12 @@
 #include "types.h"
 #include "game_functions.h"
+#include "game_render_view.h"
 
 /*
  * Reviewed source unit: src/game/game_18A8F0.c
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_callback_state_groups.md
  *
  * TODO: Implement these source-unit functions:
- * - func_1515D6D0
  * - func_1515D914
  * - func_1515E888
  * - func_1515EC78
@@ -130,7 +130,6 @@ void func_1515D69C(void) {
 void func_1515D6C8(void) {
 
 }
-extern s32 D_800BE628;
 extern u8 D_800BE9C0;
 extern s32 D_800DCD10[];
 void func_1515EF74(s32);
@@ -140,27 +139,27 @@ typedef struct Game18A8F0Command {
     u32 w1;
 } Game18A8F0Command;
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_1515D6D0 CURRENT (290) */
+#define GAME18A8F0_FIX_INT(x) ((x) >> 16)
+#define GAME18A8F0_FIX_FRAC(x) ((x) & 0xFFFF)
+#define GAME18A8F0_PACK16(hi, lo) (((hi) << 16) | ((lo) & 0xFFFF))
 Game18A8F0Command *func_1515D6D0(Game18A8F0Command *arg0, s32 arg1) {
     { Game18A8F0Command *command = arg0++; command->w0 = 0xDB020000; command->w1 = 0; }
     { Game18A8F0Command *command = arg0++; command->w0 = 0xD9FFFFFF; command->w1 = 0x20000; }
-    func_1515EF74((u32)D_800BE628 + arg1 * 0x180 + (D_800BE9C0 << 6) + 0x100);
-    { Game18A8F0Command *command = arg0++; command->w0 = 0xDB100000; command->w1 = (((D_800DCD10[0] >> 16) << 16) | ((D_800DCD10[1] >> 16) & 0xFFFF)); }
-    { Game18A8F0Command *command = arg0++; command->w0 = 0xDB100008; command->w1 = (((D_800DCD10[0] >> 16) << 16) | ((D_800DCD10[1] >> 16) & 0xFFFF)); }
-    { Game18A8F0Command *command = arg0++; command->w0 = 0xDB100004; command->w1 = ((D_800DCD10[2] >> 16) << 16); }
-    { Game18A8F0Command *command = arg0++; command->w0 = 0xDB10000C; command->w1 = ((D_800DCD10[2] >> 16) << 16); }
-    { Game18A8F0Command *command = arg0++; command->w0 = 0xDB100010; command->w1 = (((D_800DCD10[0] & 0xFFFF) << 16) | (D_800DCD10[1] & 0xFFFF)); }
-    { Game18A8F0Command *command = arg0++; command->w0 = 0xDB100018; command->w1 = (((D_800DCD10[0] & 0xFFFF) << 16) | (D_800DCD10[1] & 0xFFFF)); }
-    { Game18A8F0Command *command = arg0++; command->w0 = 0xDB100014; command->w1 = ((D_800DCD10[2] & 0xFFFF) << 16); }
-    { Game18A8F0Command *command = arg0++; command->w0 = 0xDB10001C; command->w1 = ((D_800DCD10[2] & 0xFFFF) << 16); }
+    func_1515EF74((s32)&D_800BE628[arg1].matrices[D_800BE9C0]);
+    { Game18A8F0Command *command = arg0++; command->w0 = 0xDB100000; command->w1 = GAME18A8F0_PACK16(GAME18A8F0_FIX_INT(D_800DCD10[0]), GAME18A8F0_FIX_INT(D_800DCD10[1])); }
+    { Game18A8F0Command *command = arg0++; command->w0 = 0xDB100008; command->w1 = GAME18A8F0_PACK16(GAME18A8F0_FIX_INT(D_800DCD10[0]), GAME18A8F0_FIX_INT(D_800DCD10[1])); }
+    { Game18A8F0Command *command = arg0++; command->w0 = 0xDB100004; command->w1 = GAME18A8F0_PACK16(GAME18A8F0_FIX_INT(D_800DCD10[2]), 0); }
+    { Game18A8F0Command *command = arg0++; command->w0 = 0xDB10000C; command->w1 = GAME18A8F0_PACK16(GAME18A8F0_FIX_INT(D_800DCD10[2]), 0); }
+    { Game18A8F0Command *command = arg0++; command->w0 = 0xDB100010; command->w1 = GAME18A8F0_PACK16(GAME18A8F0_FIX_FRAC(D_800DCD10[0]), GAME18A8F0_FIX_FRAC(D_800DCD10[1])); }
+    { Game18A8F0Command *command = arg0++; command->w0 = 0xDB100018; command->w1 = GAME18A8F0_PACK16(GAME18A8F0_FIX_FRAC(D_800DCD10[0]), GAME18A8F0_FIX_FRAC(D_800DCD10[1])); }
+    { Game18A8F0Command *command = arg0++; command->w0 = 0xDB100014; command->w1 = GAME18A8F0_PACK16(GAME18A8F0_FIX_FRAC(D_800DCD10[2]), 0); }
+    { Game18A8F0Command *command = arg0++; command->w0 = 0xDB10001C; command->w1 = GAME18A8F0_PACK16(GAME18A8F0_FIX_FRAC(D_800DCD10[2]), 0); }
     { Game18A8F0Command *command = arg0++; command->w0 = 0xDB100020; command->w1 = 0; }
-    { Game18A8F0Command *command = arg0++; command->w0 = 0xDB100024; command->w1 = ((D_800DCD10[3] & 0xFFFF) << 16); }
+    { Game18A8F0Command *command = arg0++; command->w0 = 0xDB100024; command->w1 = GAME18A8F0_PACK16(D_800DCD10[3], 0); }
     { Game18A8F0Command *command = arg0++; command->w0 = 0xDB100028; command->w1 = 0; }
-    { Game18A8F0Command *command = arg0++; command->w0 = 0xDB10002C; command->w1 = ((D_800DCD10[3] & 0xFFFF) << 16); }
+    { Game18A8F0Command *command = arg0++; command->w0 = 0xDB10002C; command->w1 = GAME18A8F0_PACK16(D_800DCD10[3], 0); }
     return arg0;
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_1515D6D0 */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_18A8F0/func_1515D6D0.s")
 #pragma GLOBAL_ASM("asm/nonmatchings/game_18A8F0/func_1515D914.s")
 struct Game18A8F0SearchNode;
 typedef struct {

@@ -34,3 +34,15 @@ The source unit remains mixed. The clean batch ended in `BATCH_COMPLETE`: the
 entire 2,072,880-byte US game-code image and all mapped external rodata are
 byte-identical to the owned ROM. All 1,075 tests passed (12 skipped), with
 progress and whitespace gates passing.
+
+## Round-32 literal split
+
+Matching `func_1511CB44` adds its four literals (`0.453f`, `0.1f`, `0.81f`,
+`12000.0f`; ROM words `3EE7EF9E 3DCCCCCD 3F4F5C29 463B8000` at `0x800A31F8`)
+ahead of this table, so the object `.rodata` grows to `0xF0` (0x10 literals,
+0xD8 table, eight zero alignment bytes). `scripts/split_game_rodata.py` now
+splits it into `.rodata.1483e0_0` at `0x800A31F8` and `.rodata.1483e0_10` at
+the original table address, with the dispatch HI16/LO16 sites at text offsets
+`0x2EAC` / `0x2EB4` (`0x1511DDDC` / `0x1511DDE4`). The ROM words between the
+two placements (`0x800A3208..0x800A3217`) stay unowned. See
+`game_rodata_literal_sub_pools.md`.

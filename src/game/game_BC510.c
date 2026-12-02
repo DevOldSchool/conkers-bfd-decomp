@@ -4,15 +4,14 @@
 #endif
 #include <PR/mbi.h>
 #include "game_functions.h"
+#include <PR/gbi.h>
 
 /*
  * Reviewed source unit: src/game/game_BC510.c
  * Boundary evidence: docs/evidence/boundaries/game/mapping/game_remaining_upstream_c_groups.md
  *
  * TODO: Implement these source-unit functions:
- * - func_1508F0D4
  * - func_1508F9F4
- * - func_150900F0
  * - func_1509093C
  * - func_150911F4
  * - func_150918EC
@@ -48,6 +47,7 @@ void func_1508F060(void) {
     }
     D_800D24C0 = 0;
 }
+void func_1508F0D4(void);
 void func_1508F9F4(void);
 
 void func_1508F0A4(void) {
@@ -55,9 +55,8 @@ void func_1508F0A4(void) {
     func_1508F9F4();
     func_1509093C();
 }
-#pragma GLOBAL_ASM("asm/nonmatchings/game_BC510/func_1508F0D4.s")
 typedef struct GameBC510Node {
-    u8 pad0[0x80];
+    Mtx matrices[2];
     struct GameBC510Node *next;
     f32 field84[3];
     f32 field90[3];
@@ -66,6 +65,123 @@ typedef struct GameBC510Node {
     u8 fieldB4;
     u8 padB5[3];
 } GameBC510Node;
+#define MAX(a, b) (((a) > (b)) ? (a) : (b))
+
+void func_1508F7BC(void);
+void func_1508F9C4(void);
+void func_100043B4(void *, s32);
+void func_10010F30(s32, s32, s32, s32, s32);
+extern GameBC510Node *D_800D245C;
+extern s32 D_800BE9E4;
+extern u8 D_800D2457;
+extern u8 D_800D2456;
+extern u8 D_800CC49A;
+extern s32 D_800D2444;
+extern Vec3f D_800D2428;
+extern s16 D_8009DCB4[];
+extern f32 D_800D2890[];
+extern f32 D_800D2438[];
+extern f32 D_800D2410[];
+void func_1508F0D4(void) {
+    s32 timer;
+    s32 i;
+    s32 j;
+    f32 step;
+    s32 n;
+    GameBC510Node *node;
+    GameBC510Node **prev;
+    f32 inc;
+
+    node = D_800D245C;
+    prev = &D_800D245C;
+    while (node != NULL) {
+        node->field90[1] -= 5.0f;
+        node->field84[0] += node->field90[0];
+        node->field84[1] += node->field90[1];
+        node->field84[2] += node->field90[2];
+        node->field9C[0] += node->fieldA8[0];
+        node->field9C[1] += node->fieldA8[1];
+        node->field9C[2] += node->fieldA8[2];
+        timer = node->fieldB4;
+        timer -= D_800BE9E4;
+        if (timer <= 0) {
+            *prev = node->next;
+            func_100043B4(node, 3);
+        } else {
+            node->fieldB4 = timer;
+            prev = &node->next;
+        }
+        node = node->next;
+    }
+    if (D_800CC49A < D_800D2457) {
+        D_800D2444 = 0xF0;
+        while (D_800CC49A != D_800D2457) {
+            D_800D2457--;
+            if (D_800D2428.x == (f32)D_8009DCB4[3]) {
+                func_1508F7BC();
+            }
+        }
+        func_10010F30(0x1A6, 0x7FFF, 0x40, 0, 0);
+    } else if (D_800D2457 < D_800CC49A) {
+        D_800D2444 = 0xF0;
+        while (D_800CC49A != D_800D2457) {
+            D_800D2457++;
+            if (D_800D2428.x == (f32)D_8009DCB4[3]) {
+                func_1508F9C4();
+            }
+        }
+    }
+    if (D_800D2444 != 0) {
+        if (D_800D2428.x == (f32)D_8009DCB4[3]) {
+            D_800D2444 -= D_800BE9E4;
+            if (D_800D2444 <= 0) {
+                D_800D2444 = 0;
+            }
+            for (j = 0; j != 4; j += 2) {
+                for (i = 0; i < D_800BE9E4; i++) {
+                    D_800D2890[j] += D_800D2438[j] * -0.1f;
+                    D_800D2890[j] *= 0.85f;
+                    D_800D2438[j] += D_800D2890[j] * (f32)D_800BE9E4;
+                }
+            }
+        } else if (D_800D2457 < D_800D2456) {
+            D_800D2428.x += 50.0f * D_800BE9E4;
+            if ((f32)D_8009DCB4[3] <= D_800D2428.x) {
+                D_800D2428.x = D_8009DCB4[3];
+                n = D_800D2456 - D_800D2457;
+                for (i = 0; i < n; i++) {
+                    func_1508F7BC();
+                }
+                func_10010F30(0x1A6, 0x7FFF, 0x40, 0, 0);
+            }
+        } else {
+            D_800D2428.x += 50.0f * D_800BE9E4;
+            if ((f32)D_8009DCB4[3] <= D_800D2428.x) {
+                D_800D2428.x = D_8009DCB4[3];
+                n = D_800D2457 - D_800D2456;
+                for (i = 0; i < n; i++) {
+                    func_1508F9C4();
+                }
+            }
+        }
+    } else if (D_800D2428.x != (f32)D_8009DCB4[0]) {
+        step = (D_8009DCB4[3] - D_800D2428.x) * 0.1f;
+        step = MAX(0.01f, step);
+        D_800D2428.x -= step * D_800BE9E4;
+        if (D_800D2428.x < (f32)D_8009DCB4[0]) {
+            D_800D2428.x = D_8009DCB4[0];
+        }
+    }
+    for (i = 0; i < 6; i++) {
+        if (D_800D2410[i] != 1.0f) {
+            inc = D_800BE9E4 * 0.03f;
+            D_800D2410[i] += inc;
+            if (D_800D2410[i] > 1.0f) {
+                D_800D2410[i] = 1.0f;
+            }
+        }
+    }
+}
 
 void *func_10003C40(s32, s32, s32, s32);
 void func_151EFEB8(void *, s32);
@@ -75,7 +191,7 @@ f32 sqrtf(f32);
 extern u8 D_800D2456;
 extern GameBC510Node *D_800D245C;
 extern u8 D_800BE9C0;
-extern u8 D_800D2590[];
+extern Mtx D_800D2590[][2];
 extern f32 D_800D2890[];
 
 void func_1508F7BC(void) {
@@ -91,8 +207,7 @@ void func_1508F7BC(void) {
     node = func_10003C40(sizeof(*node), 1, 1, 0);
     node->next = D_800D245C;
     D_800D245C = node;
-    func_151EFEB8(matrix, (s32)&D_800D2590[(D_800D2456 << 7) +
-                                          ((D_800BE9C0 ^ 1) << 6)]);
+    func_151EFEB8(matrix, (s32)&D_800D2590[D_800D2456][D_800BE9C0 ^ 1]);
     func_1503E5F8((u8 *)matrix, (s32)&node->field84[0],
                   (s32)&node->field84[1], (s32)&node->field84[2],
                   (s32)&node->field9C[0], (s32)&node->field9C[1],
@@ -232,8 +347,9 @@ void *func_15094F40(void *);
 void *func_15096934(void *);
 void func_1518CA04(s32);
 extern u8 D_8008CD00, D_800BE616, D_800C35EA, D_800D2458;
-extern f32 D_8008FE1C, D_800D2428;
-extern s16 D_8009DCB4;
+extern f32 D_8008FE1C;
+extern Vec3f D_800D2428;
+extern s16 D_8009DCB4[];
 extern u16 D_800D2454;
 extern s32 D_800BE9F0, D_800BEBA4, D_800D2588;
 extern GameBC510Command *D_800BE9C8[];
@@ -268,7 +384,7 @@ GameBC510Command *func_1508FD38(register GameBC510Command *arg0) {
         }
         arg0 = func_15093B58(arg0, step, rows, 0x2C30, 1);
     }
-    if (D_800D2428 != (f32)D_8009DCB4) arg0 = func_150900F0(arg0, 0);
+    if (D_800D2428.x != (f32)D_8009DCB4[0]) arg0 = func_150900F0(arg0, 0);
     else if (D_800D2588 != 0) {
         func_1518CA04(0xB8);
         D_800D2588 = 0;
@@ -281,7 +397,106 @@ GameBC510Command *func_1508FD38(register GameBC510Command *arg0) {
     if (overflow != 0) return original;
     return arg0;
 }
-#pragma GLOBAL_ASM("asm/nonmatchings/game_BC510/func_150900F0.s")
+s32 func_1518C900(s32);
+void func_15043E68(s32, f32, f32, f32, f32, f32, f32);
+void func_15043EC8(void *, f32, f32, f32, f32, f32, f32);
+void func_150A7790(void *, s32);
+void func_150A7A48(void *, void *, void *);
+void func_150A7CB0(void *, f32, f32, f32);
+void func_150A8050(void *, f32, f32, f32);
+extern s16 D_8008FDCC;
+extern s16 D_8009DC90[][3];
+extern f32 D_8009DD1C;
+extern u8 D_800CC49A;
+extern f32 D_800D2438[];
+
+GameBC510Command *func_150900F0(GameBC510Command *dl, s32 mode) {
+    s32 i;
+    s32 count;
+    f32 x;
+    f32 y;
+    f32 z;
+    f32 scale;
+    f32 mtx[4][4];
+    f32 base[4][4];
+    GameBC510Node *node;
+    s32 list;
+
+    if (D_800D2588 == 0) {
+        D_800D2588 = func_1518C900(0xB8);
+    }
+    { GameBC510Command *packet = dl++; packet->w0 = 0xD9F1FDFE; packet->w1 = 0; }
+    { GameBC510Command *packet = dl++; packet->w0 = 0xD7000002; packet->w1 = 0xFFFFFFFF; }
+    { GameBC510Command *packet = dl++; packet->w0 = 0xD9FFFFFF; packet->w1 = 0x400; }
+    { GameBC510Command *packet = dl++; packet->w0 = 0xE7000000; packet->w1 = 0; }
+    { GameBC510Command *packet = dl++; packet->w0 = 0xFA000000; packet->w1 = 0xFF; }
+    if (mode == 0) {
+        { GameBC510Command *packet = dl++; packet->w0 = 0xEF08AC0F; packet->w1 = 0x55204C; }
+        { GameBC510Command *packet = dl++; packet->w0 = 0xFC127E24; packet->w1 = 0xFFFFF9FC; }
+        { GameBC510Command *packet = dl++; packet->w0 = 0xFB000000; packet->w1 = 0; }
+    } else {
+        { GameBC510Command *packet = dl++; packet->w0 = 0xDB0E0000; packet->w1 = D_800D2454; }
+        { GameBC510Command *packet = dl++; packet->w0 = 0xDA380007; packet->w1 = (u32)D_800D23D0; }
+        { GameBC510Command *packet = dl++; packet->w0 = 0xEF08AC0F; packet->w1 = 0x5041CC; }
+        { GameBC510Command *packet = dl++; packet->w0 = 0xFC12D225; packet->w1 = 0xFFA7FFFF; }
+        { GameBC510Command *packet = dl++; packet->w0 = 0xFB000000; packet->w1 = (D_8008FDCC & 0xFF) | 0xFFFFFF00; }
+    }
+    count = D_800D2456;
+    list = D_800D2588;
+    if (mode != 0) {
+        x = D_8009DCB4[3] - 54.0f;
+        y = D_8009DCB4[4] - 52.0f;
+        z = D_8009DCB4[5] - D_8009DD1C;
+        count = D_800CC49A;
+        func_150A8050(base, 50.0f, -20.0f, -20.0f);
+        scale = 1.0f;
+        {
+            GameBC510Command *cmd;
+            u32 op;
+
+            cmd = (GameBC510Command *)list;
+            do {
+                op = (cmd->w0 >> 24) & 0xFF;
+                if (op != 0xEF) {
+                    if (op == 0xFC) {
+                        cmd->w0 = 0;
+                    }
+                } else {
+                    cmd->w1 = 0x5041C8;
+                }
+                cmd++;
+            } while (op != 0xDF);
+        }
+    } else {
+        x = D_800D2428.x;
+        y = D_800D2428.y;
+        z = D_800D2428.z;
+        func_150A8050(base, D_800D2438[0] + 50.0f, -20.0f, D_800D2438[2] + -20.0f);
+    }
+    func_15043EC8(base, 1.0f, 1.0f, 1.0f, x, y, z);
+    for (i = 0; i < count; i++) {
+        if (mode == 0) {
+            scale = D_800D2410[i];
+        }
+        func_150A7CB0(mtx, scale, scale, scale);
+        mtx[3][0] = D_8009DC90[i][0];
+        mtx[3][1] = D_8009DC90[i][1];
+        mtx[3][2] = D_8009DC90[i][2];
+        func_150A7A48(mtx, base, mtx);
+        func_150A7790(mtx, (s32)&D_800D2590[i][D_800BE9C0]);
+        { GameBC510Command *packet = dl++; packet->w0 = 0xDA380003; packet->w1 = (u32)&D_800D2590[i][D_800BE9C0]; }
+        { GameBC510Command *packet = dl++; packet->w0 = 0xDE000000; packet->w1 = list; }
+    }
+    if (mode == 0) {
+        for (node = D_800D245C; node != NULL; node = node->next) {
+            func_15043E68((s32)&node->matrices[D_800BE9C0], node->field9C[0], node->field9C[1], node->field9C[2],
+                          node->field84[0], node->field84[1], node->field84[2]);
+            { GameBC510Command *packet = dl++; packet->w0 = 0xDA380003; packet->w1 = (u32)&node->matrices[D_800BE9C0]; }
+            { GameBC510Command *packet = dl++; packet->w0 = 0xDE000000; packet->w1 = list; }
+        }
+    }
+    return dl;
+}
 
 typedef struct GameBC510Sprite {
     u8 pad0[6];

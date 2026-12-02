@@ -3618,15 +3618,15 @@
       "functions": [
         "func_15008340"
       ],
-      "integration": "mixed",
+      "integration": "c",
       "regions": {
         "us": {
           "end": "0x8840",
           "start": "0x8340",
-          "state": "raw_asm"
+          "state": "complete"
         }
       },
-      "source": "src/game/game_357F0.c"
+      "source": "src/done/game/game_357F0.c"
     },
     {
       "boundary_evidence": {
@@ -7759,15 +7759,15 @@
         "func_150D6F0C",
         "func_150D7068"
       ],
-      "integration": "mixed",
+      "integration": "c",
       "regions": {
         "us": {
           "end": "0xD7120",
           "start": "0xD6730",
-          "state": "in_progress"
+          "state": "complete"
         }
       },
-      "source": "src/game/game_103BE0.c"
+      "source": "src/done/game/game_103BE0.c"
     },
     {
       "boundary_evidence": {
@@ -7922,15 +7922,15 @@
         "func_151C6A28",
         "func_151C6D70"
       ],
-      "integration": "mixed",
+      "integration": "c",
       "regions": {
         "us": {
           "end": "0x1C6EA0",
           "start": "0x1C62D0",
-          "state": "in_progress"
+          "state": "complete"
         }
       },
-      "source": "src/game/game_1F3780.c"
+      "source": "src/done/game/game_1F3780.c"
     },
     {
       "boundary_evidence": {
@@ -10556,7 +10556,7 @@
         "us": {
           "end": "0xA00F0",
           "start": "0x9F850",
-          "state": "raw_asm"
+          "state": "in_progress"
         }
       },
       "source": "src/game/game_CCD00.c"
@@ -10734,15 +10734,15 @@
         "func_15052760",
         "func_150528C8"
       ],
-      "integration": "mixed",
+      "integration": "c",
       "regions": {
         "us": {
           "end": "0x52EF0",
           "start": "0x52760",
-          "state": "in_progress"
+          "state": "complete"
         }
       },
-      "source": "src/game/game_7FC10.c"
+      "source": "src/done/game/game_7FC10.c"
     },
     {
       "boundary_evidence": {
@@ -16663,15 +16663,15 @@
         "func_150FD514",
         "func_150FDB0C"
       ],
-      "integration": "mixed",
+      "integration": "c",
       "regions": {
         "us": {
           "end": "0xFDBA0",
           "start": "0xFCFB0",
-          "state": "in_progress"
+          "state": "complete"
         }
       },
-      "source": "src/game/game_12A460.c"
+      "source": "src/done/game/game_12A460.c"
     },
     {
       "boundary_evidence": {

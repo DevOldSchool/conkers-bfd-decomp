@@ -41,3 +41,17 @@ holds big-endian `3ECCCCCD 3D4CCCCD 3D23D70A 3CA3D70A 3D23D70A 3CA3D70A
 3E4CCCCD 3FCCCCCD 3F19999A BFCCCCCD` at 0x8009FEBC..0x8009FEE3, immediately
 before the 0x8009FEE4 words above. The mapping now starts at 0x8009FEBC: the
 object `.rodata` is 0x40 bytes, 0x3C of payload and 4 zero alignment bytes.
+
+## Burst constants (func_150BBB5C)
+
+`func_150BBB5C`, the member before `func_150BC488` in text order, loads five
+pooled literals in first-use order: `0.4f`, `0.03f`, `0.2f`, `0.6f` and
+`-1.6f` (its other float constants are materialised with `lui`). As literals
+the function reaches CURRENT (0). The checksum-validated archive holds
+big-endian `3ECCCCCD 3CF5C28F 3E4CCCCD 3F19999A BFCCCCCD` at
+0x8009FEA8..0x8009FEBB, immediately before the 0x8009FEBC words above. The
+neighbouring word at 0x8009FEA4 (`3E4CCCCD`) is still referenced by
+`func_150BB760` through `D_8009FEA4` and stays outside the mapping. The mapping
+now starts at 0x8009FEA8: the object `.rodata` is 0x50 bytes of payload
+(0x8009FEA8..0x8009FEF7) with no alignment padding, and the size assertion is
+0x50. `config/data/us.json` records the owner at the new start.
