@@ -64,18 +64,25 @@ def trim_rodata(data: bytes, size: int) -> bytes | None:
         raise ValueError(f".rodata is 0x{rodata[5]:X} bytes; cannot trim to 0x{size:X}")
     if any(data[rodata[4] + size:rodata[4] + rodata[5]]):
         raise ValueError(f".rodata tail beyond 0x{size:X} is not zero")
+    clamps = []
     for header in headers:
         if header[1] == 2:  # SHT_SYMTAB
             for offset in range(header[4], header[4] + header[5], 16):
-                _, value, _, _, _, shndx = struct.unpack_from(">IIIBBH", data, offset)
+                _, value, extent, _, _, shndx = struct.unpack_from(">IIIBBH", data, offset)
                 if shndx == index and value > size:
                     raise ValueError(f".rodata symbol at 0x{value:X} beyond 0x{size:X}")
+                if shndx == index and value + extent > size:
+                    # The section symbol (and any object running into the
+                    # padding) keeps the padded extent; clamp it with the section.
+                    clamps.append((offset + 8, size - value))
         if header[1] in (9, 4) and header[7] == index:  # REL/RELA applied to .rodata
             step = 8 if header[1] == 9 else 12
             for offset in range(header[4], header[4] + header[5], step):
                 if struct.unpack_from(">I", data, offset)[0] >= size:
                     raise ValueError(f".rodata relocation beyond 0x{size:X}")
     result = bytearray(data)
+    for offset, extent in clamps:
+        struct.pack_into(">I", result, offset, extent)
     rodata[5], rodata[8] = size, 4
     struct.pack_into(">10I", result, shoff + index * shentsize, *rodata)
     return bytes(result)
