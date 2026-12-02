@@ -177,13 +177,13 @@ void *func_1513C4EC(s32 arg0, s32 arg1, register u8 arg2, register u8 arg3, f32 
     return temp_v0;
 }
 
-void *func_1513C5B0(s32 arg0, s32 arg1, u8 arg2, u8 arg3, f32 arg4,
+void *func_1513C5B0(void *arg0, s32 arg1, u8 arg2, u8 arg3, f32 arg4,
     f32 arg5, f32 arg6, f32 arg7, f32 arg8, u8 arg9, u8 arg10,
     s32 arg11, u8 arg12, s32 arg13) {
     void *temp_v0;
     void *sp3C;
 
-    temp_v0 = func_1513C350(arg0, arg1, arg2, arg3, (s32)arg10,
+    temp_v0 = func_1513C350((s32)arg0, arg1, arg2, arg3, (s32)arg10,
                             0, 0, 0, arg11, (s32)arg12, arg13);
     if (temp_v0 == 0) {
         return 0;

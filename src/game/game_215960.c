@@ -22,7 +22,7 @@
 typedef void *(*Game215960Dispatch)(void *);
 typedef struct {
     u8 pad0[0x1D0];
-    s32 field_1D0;
+    u8 *field_1D0;
 } Game215960State;
 
 typedef struct Game215960Command Game215960Command;
@@ -77,7 +77,7 @@ void *func_151E84B0(void *arg0) {
     }
     if (effect != 0) {
         func_1504332C(0xFF, 0xFF, 0xFF, 0xFF);
-        func_15042D94(0x94, 0xC8, 0x81, ((s32 *)D_800E0BD8)[effect]);
+        func_15042D94(0x94, 0xC8, 0x81, ((u8 **)D_800E0BD8)[effect]);
     }
     D_8003C8E0 = 0;
     return arg0;
@@ -262,7 +262,7 @@ extern u8 D_D10[];
 extern s16 D_800E0AA0[];
 extern s8 D_800E0C00[];
 extern u8 D_800CC2D0[];
-extern char D_800ABAA0[], D_800ABAA4[];
+extern u8 D_800ABAA0[], D_800ABAA4[];
 s32 func_150859AC(s16, s16);
 s32 func_1510D0EC(s32, s32 *, s32, s32);
 Game215960Command *func_151E86E4(Game215960Command *, s32, s32, s32, s32, s32, s32, s32, s32, s32);
@@ -352,8 +352,8 @@ Game215960Command *func_151E9D18(Game215960Command *arg0, s32 arg1, s32 arg2) {
     arg0 = func_151E86E4(arg0, 0x108, y, 0x148, y + 0x40, 0, leftS, t, 0x400, 0x400);
     arg0 = func_151E86E4(arg0, 0x318, y, 0x358, y + 0x40, 0, 0, t + rightS, 0x400, 0x400);
     func_1504332C(0xC0, 0xC0, 0xC0, 0xFF);
-    func_15042D94(0x4F, (y >> 2) + 1, 0x80, (s32)D_800ABAA0, blue);
-    func_15042D94(0xD3, (y >> 2) + 1, 0x80, (s32)D_800ABAA4, red);
+    func_15042D94(0x4F, (y >> 2) + 1, 0x80, D_800ABAA0, blue);
+    func_15042D94(0xD3, (y >> 2) + 1, 0x80, D_800ABAA4, red);
     return arg0;
 }
 #pragma GLOBAL_ASM("asm/nonmatchings/game_215960/func_151EA15C.s")
@@ -454,7 +454,7 @@ s32 func_151EB96C(s32 arg0) {
     firstX = x;
     text = ((u8 **)D_800E0BD8)[index];
     while (text[0] != 0x2A) {
-        func_15042D94(0x94, x, 1, (s32)text);
+        func_15042D94(0x94, x, 1, text);
         func_1504332C(0xFF, 0xFF, 0xFF, opacity);
         if (x == firstX) {
             x += 0xC;
@@ -513,7 +513,7 @@ Game215960Command *func_151EBB50(Game215960Command *arg0) {
         }
         func_150432BC(scale);
         func_1504332C(0xFF, 0, 0, alpha);
-        func_15042D94(0x94, 0x69, 1, ((s32 *)D_800E0BD8)[0x238 / 4]);
+        func_15042D94(0x94, 0x69, 1, ((u8 **)D_800E0BD8)[0x238 / 4]);
         func_150432BC(1.0f);
     } else if (D_800E0A90 < 0x21C) {
         if (D_800E0A90 < 0x12C) {
@@ -537,20 +537,20 @@ Game215960Command *func_151EBB50(Game215960Command *arg0) {
         { Game215960Command *command = arg0++; command->w0 = 0xFB000000; command->w1 = _SHIFTL(255, 24, 8) | _SHIFTL(255, 16, 8) | _SHIFTL(255, 8, 8) | _SHIFTL(alpha, 0, 8); }
         arg0 = func_151ED430(arg0, D_800917EC, 0x92, 0x1C, 2, 1, 1.0f, 0);
         func_1504332C(0xFF, 0xFF, 0xFF, alpha);
-        func_15042D94(0x94, 0x9D, 1, ((s32 *)D_800E0BD8)[0x204 / 4]);
-        func_15042D94(0x94, 0xAA, 1, ((s32 *)D_800E0BD8)[0x208 / 4]);
-        func_15042D94(0x94, 0xBC, 1, ((s32 *)D_800E0BD8)[0x20C / 4]);
+        func_15042D94(0x94, 0x9D, 1, ((u8 **)D_800E0BD8)[0x204 / 4]);
+        func_15042D94(0x94, 0xAA, 1, ((u8 **)D_800E0BD8)[0x208 / 4]);
+        func_15042D94(0x94, 0xBC, 1, ((u8 **)D_800E0BD8)[0x20C / 4]);
         func_150432BC(D_800ABAE8);
-        func_15042D94(0x94, 0x2D, 1, ((s32 *)D_800E0BD8)[0x210 / 4]);
-        func_15042D94(0x94, 0x37, 1, ((s32 *)D_800E0BD8)[0x214 / 4]);
-        func_15042D94(0x94, 0x41, 1, ((s32 *)D_800E0BD8)[0x218 / 4]);
-        func_15042D94(0x94, 0x4B, 1, ((s32 *)D_800E0BD8)[0x21C / 4]);
-        func_15042D94(0x94, 0x55, 1, ((s32 *)D_800E0BD8)[0x220 / 4]);
-        func_15042D94(0x94, 0x5F, 1, ((s32 *)D_800E0BD8)[0x224 / 4]);
-        func_15042D94(0x94, 0x69, 1, ((s32 *)D_800E0BD8)[0x228 / 4]);
-        func_15042D94(0x94, 0x73, 1, ((s32 *)D_800E0BD8)[0x22C / 4]);
-        func_15042D94(0x94, 0x7D, 1, ((s32 *)D_800E0BD8)[0x230 / 4]);
-        func_15042D94(0x94, 0x87, 1, ((s32 *)D_800E0BD8)[0x234 / 4]);
+        func_15042D94(0x94, 0x2D, 1, ((u8 **)D_800E0BD8)[0x210 / 4]);
+        func_15042D94(0x94, 0x37, 1, ((u8 **)D_800E0BD8)[0x214 / 4]);
+        func_15042D94(0x94, 0x41, 1, ((u8 **)D_800E0BD8)[0x218 / 4]);
+        func_15042D94(0x94, 0x4B, 1, ((u8 **)D_800E0BD8)[0x21C / 4]);
+        func_15042D94(0x94, 0x55, 1, ((u8 **)D_800E0BD8)[0x220 / 4]);
+        func_15042D94(0x94, 0x5F, 1, ((u8 **)D_800E0BD8)[0x224 / 4]);
+        func_15042D94(0x94, 0x69, 1, ((u8 **)D_800E0BD8)[0x228 / 4]);
+        func_15042D94(0x94, 0x73, 1, ((u8 **)D_800E0BD8)[0x22C / 4]);
+        func_15042D94(0x94, 0x7D, 1, ((u8 **)D_800E0BD8)[0x230 / 4]);
+        func_15042D94(0x94, 0x87, 1, ((u8 **)D_800E0BD8)[0x234 / 4]);
         func_150432BC(1.0f);
         { Game215960Command *command = arg0++; command->w0 = 0xE7000000; command->w1 = 0; }
         { Game215960Command *command = arg0++; command->w0 = 0xFB000000; command->w1 = _SHIFTL(255, 24, 8) | _SHIFTL(255, 16, 8) | _SHIFTL(255, 8, 8) | _SHIFTL(alpha, 0, 8); }

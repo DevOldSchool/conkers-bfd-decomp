@@ -197,7 +197,7 @@ s32 func_1509F850(s32 arg0, s32 arg1, s32 *arg2) {
         func_151E4DC4();
         return 0;
     case 22:
-        func_15042E3C((s32)"%d", arg2[2]);
+        func_15042E3C((u8 *)"%d", arg2[2]);
         return 0;
     case 23:
         if (arg2[2] != 0) {
