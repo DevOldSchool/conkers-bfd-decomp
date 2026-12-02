@@ -57,8 +57,10 @@ def is_move(word: int) -> bool:
 
 
 def independent_word(word: int, protected: set[int]) -> bool:
+    # lw/andi/xori/sltiu into an unprotected rt; andi is the flag masking
+    # func_15117F3C schedules around its guard.
     return (word == 0 or word >> 26 in (0x28, 0x29, 0x2B, 0x39)
-            or (word >> 26 in (0x23, 0x0E, 0x0B) and ((word >> 16) & 31) not in protected)
+            or (word >> 26 in (0x23, 0x0C, 0x0E, 0x0B) and ((word >> 16) & 31) not in protected)
             or (is_move(word) and ((word >> 11) & 31) not in protected))
 
 
@@ -210,7 +212,7 @@ def reference_tables(assembly: str, code: bytes, data: bytes,
                     continue
                 independent = words[guard_index + 1:branch_index] + words[branch_index + 1:index - 3]
                 extended = (branch_index - guard_index > 3
-                            or any(word >> 26 in (0x0E, 0x0B) or is_move(word) or is_constant(word)
+                            or any(word >> 26 in (0x0C, 0x0E, 0x0B) or is_move(word) or is_constant(word)
                                    for word in independent))
                 # New boolean schedules require a single direct entry at the
                 # guard. Legacy forms include reviewed guard-in-delay and

@@ -403,6 +403,12 @@ class WideGuardWindowTests(unittest.TestCase):
                  0x10200007, 0x240D0007, 0x000E7080, 0x3C018009, 0x002E0821,
                  0x8C2E0000, 0x01C00008, 0, 0x03E00008, 0]
 
+    # func_15117F3C: sltiu at,t7,0x41; li v1,0x4B8; andi t3/t4,v0; beqz at
+    # with `andi t2,v0,8` in its delay slot; sll t7,t7,2; lui/addu/lw/jr.
+    masks = [0x2DE10041, 0x240304B8, 0x304B0003, 0x304C0004, 0x10200008,
+             0x304A0008, 0x000F7880, 0x3C018009, 0x002F0821, 0x8C2F0000,
+             0x01E00008, 0, 0x03E00008, 0]
+
     def verify(self, words, count, load=10):
         start = 0x15000000
         raw = ''.join(f'/* {i*4:06X} {start+i*4:08X} {word:08X} */ '
@@ -423,6 +429,16 @@ class WideGuardWindowTests(unittest.TestCase):
     def test_constant_loads_into_unprotected_registers(self):
         self.assertEqual(self.verify(self.constants, 54),
                          (0x15000000, [Table(32, 40, (0x15000034,) * 54)]))
+
+    def test_flag_masks_into_unprotected_registers(self):
+        self.assertEqual(self.verify(self.masks, 65, load=9),
+                         (0x15000000, [Table(28, 36, (0x15000034,) * 65)]))
+        for position in (2, 3, 5):
+            for word in (0x30410003, 0x304F0003):  # andi into at / the index
+                with self.subTest(position=position, word=hex(word)):
+                    bad = self.masks.copy()
+                    bad[position] = word
+                    self.reject(bad, 65, load=9)
 
     def test_writes_to_guard_or_index_are_rejected(self):
         for words, index in ((self.stores, 4), (self.constants, 14)):
