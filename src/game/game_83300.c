@@ -13,7 +13,6 @@
  * - func_15058F24
  * - func_1505A3A8
  * - func_1505A9AC
- * - func_1505B9C4
  * - func_1505C1E4
  * - func_1505C7D8
  * - func_1505DADC
@@ -164,23 +163,67 @@ typedef struct Game83300Inner {
 } Game83300Inner;
 
 typedef struct Game83300Actor {
-    u8 pad0[4];
+    s32 kind;
     u8 modelIndex; /* +0x04: bank-01 model index; not an actor-instance ID. */
-    u8 pad5[0x23];
+    u8 pad5[0xF];
+    f32 unk_14;
+    f32 unk_18;
+    f32 unk_1C;
+    f32 unk_20;
+    f32 unk_24;
     f32 vertical;
-    u8 pad2C[0x10];
+    u8 pad2C[0xE];
+    u8 unk_3A;
+    u8 unk_3B;
     f32 speed;
-    u8 pad40[0x44];
+    u8 pad40[0x25];
+    u8 unk_65;
+    u8 pad66[0x10];
+    u16 unk_76;
+    u8 pad78[0xC];
     s16 field_84;
-    u8 pad86[0xC6];
+    u8 pad86[0x4A];
+    u8 unk_D0;
+    u8 padD1[0x27];
+    s32 unk_F8;
+    u8 padFC[4];
+    u8 unk_100;
+    u8 pad101[3];
+    u8 unk_104;
+    u8 unk_105;
+    u8 unk_106;
+    u8 unk_107;
+    u8 unk_108;
+    u8 unk_109;
+    u8 unk_10A;
+    u8 unk_10B;
+    u8 pad10C[0x18];
+    u8 unk_124;
+    u8 unk_125;
+    u8 pad126[0x11];
+    u8 unk_137;
+    u8 pad138[4];
+    u8 unk_13C;
+    u8 pad13D[0xF];
     f32 scale;
-    u8 pad150[0x80];
+    u8 pad150[0x7A];
+    u8 unk_1CA;
+    u8 pad1CB[5];
     s8 pitch;
-    u8 pad1D1[0x52];
+    u8 pad1D1[0x47];
+    s32 unk_218;
+    s16 unk_21C;
+    u8 pad21E[5];
     u8 mode;
     u8 pad224[8];
     u16 motion_flags;
-    u8 pad22E[0x16];
+    u8 pad22E[4];
+    u8 unk_232;
+    u8 pad233[6];
+    u8 unk_239;
+    u8 pad23A;
+    u8 unk_23B;
+    u8 pad23C[8];
     u16 animation;
     u8 rate_flags;
     u8 pad247[2];
@@ -189,6 +232,11 @@ typedef struct Game83300Actor {
     u8 strength;
     u8 pad251[0x7F];
     Game83300Inner *field_2D0;
+    u8 pad2D4[0x28];
+    u8 unk_2FC;
+    u8 pad2FD[0x1F];
+    struct Game83300ActorState *unk_31C;
+    u8 pad320[0xC];
 } Game83300Actor;
 
 
@@ -286,7 +334,7 @@ typedef struct Game83300State585F0 {
 
 void func_1505A3A8(f32, void *, f32, f32, u8);
 u8 func_150599C8(Game83300State585F0 *, u8, u16);
-void func_1505E874(u8, void *);
+void func_1505E874(s32, void *);
 void func_1506B078(void);
 extern f32 D_80099478, D_8009947C, D_80099480, D_80099484;
 extern u8 D_800BE616, D_800C3E78;
@@ -635,7 +683,7 @@ extern u16 D_800860E4[];
 extern void *D_800D1588[];
 s32 func_1505A630(f32, f32, s32);
 u32 func_1505E7CC(s32, void *);
-void func_1505E874(u8, void *);
+void func_1505E874(s32, void *);
 
 void func_1505959C(void *arg0, s32 arg1, void *arg2) {
     Game83300Actor *other;
@@ -648,7 +696,7 @@ void func_1505959C(void *arg0, s32 arg1, void *arg2) {
     other = (Game83300Actor *)((u8 *)&D_800CC2D0 + arg1 * 0x32C);
     *(f32 *)((u8 *)arg0 + 0x24) = 4.0f;
     *(u32 *)((u8 *)arg0 + 0x25C) &= ~8;
-    other->pad40[0x43] = 0xFF;
+    other->pad78[0xB] = 0xFF;
     other->pad86[3] = 0xFF;
     arg2 = (void *)(u32)*((u8 *)arg0 + 4);
     selection = 0;
@@ -656,7 +704,7 @@ void func_1505959C(void *arg0, s32 arg1, void *arg2) {
     if (other->modelIndex == 0x9B) selection = 2;
     if ((u32)arg2 == 0x5E) selection = 3;
     if ((u32)arg2 == 0x3C) {
-        other->pad86[0xB6] = 0;
+        other->unk_13C = 0;
         selection = 4;
         *(u16 *)((u8 *)other + 0x76) = func_1505A630(
             *(f32 *)((u8 *)arg0 + 0x14) - *(f32 *)((u8 *)other + 0x14),
@@ -1263,7 +1311,243 @@ void func_1505B5F8(u8 *arg0, f32 arg1) {
         }
     }
 }
-#pragma GLOBAL_ASM("asm/nonmatchings/game_83300/func_1505B9C4.s")
+typedef struct {
+    u8 pad_0[0x318];
+    void *field_318;
+} Game83300DispatchState;
+void func_10010630(u16, Game83300DispatchState *, s32, s32, s32);
+typedef struct {
+    u8 action;
+    u8 pad1[3];
+    s32 sound;
+    u8 handler;
+    u8 pad9[6];
+    u8 flags;
+    u8 angle;
+    u8 pad11[3];
+    f32 forward;
+    f32 lift;
+    f32 side;
+    u8 field_20;
+    u8 pad21;
+    u8 field_22;
+    u8 pad23;
+    u16 traits;
+    u8 pad26[2];
+} Game83300Move;
+
+typedef struct Game83300ActorState {
+    u8 pad0[0x46];
+    s16 unk_46;
+    u8 pad48[6];
+    u8 unk_4E;
+    u8 pad4F[5];
+    u8 unk_54;
+    u8 pad55[0x16];
+    u8 unk_6B;
+    u8 pad6C[0x29];
+    u8 unk_95;
+    u8 pad96[2];
+    u8 unk_98;
+} Game83300ActorState;
+
+typedef struct {
+    void *actor;
+    u8 team;
+} Game83300TeamNotice;
+
+f32 func_1506AD30(void *, f32, u8);
+void func_151AE264(void *);
+void func_151E5FF4(void *, void *, s32);
+void func_15169070(s32, s32, s32, u8);
+s32 func_1506E46C(void *, s32 *, s32);
+extern void *D_800D154C;
+extern void (*D_80086694[])(void *, void *, u8 *);
+extern f32 D_80099518;
+extern f32 D_800CC270;
+extern f32 D_800CC274;
+extern f32 D_800CC278;
+extern u16 D_800D1582;
+
+void func_1505B9C4(Game83300Actor *arg0, Game83300Actor *arg1, Game83300Move *arg2, Game83300Move *arg3, u8 arg4, s32 arg5, u8 arg6) {
+    u8 action;
+    u8 handler;
+    s32 index;
+
+    if (arg3[arg4].action & 0x80) {
+        action = arg3[arg4].action & 0x7F;
+    } else {
+        action = arg2[arg4].action & 0x7F;
+    }
+    arg1->unk_10B = 0;
+    if ((arg2[arg4].traits & 1) && arg1->unk_104 != 0) {
+        arg6 = 0;
+    }
+    if (!(arg3[arg4].flags & 0x40)) {
+        arg1->unk_76 = arg0->unk_76 + (arg3[arg4].angle << 8);
+        if (arg2[arg4].traits & 0x10) {
+            arg1->unk_76 = func_1505A630(arg1->unk_14 - arg0->unk_14,
+                                                  arg0->unk_1C - arg1->unk_1C, 0);
+        }
+        if (arg0->modelIndex == 0x44) {
+            arg1->unk_76 = 0;
+        }
+    }
+    if ((arg2[arg4].flags | arg3[arg4].flags) & 0x20) {
+        arg1->unk_10B |= 2;
+    }
+    arg1->unk_3A = 0;
+    arg1->unk_109 = arg3[arg4].field_20;
+    arg1->unk_20 = arg3[arg4].lift;
+    arg1->speed = arg3[arg4].forward;
+    arg1->unk_24 = arg3[arg4].side;
+    arg1->unk_100 &= 0xD6;
+    if ((arg3[arg4].flags & arg6) < arg1->unk_1CA) {
+        arg1->unk_1CA -= arg3[arg4].flags & arg6;
+    } else {
+        arg1->unk_1CA = 0;
+    }
+    if (arg1->kind == 1) {
+        void *savedActor;
+        s32 savedIndex;
+
+        savedActor = D_800D154C;
+        savedIndex = D_800C3E78;
+        D_800D154C = arg1;
+        D_800C3E78 = arg1 - (Game83300Actor *)D_800CC2D0;
+        if (((Game83300Actor *)D_800CC2D0)[D_800C3E78].unk_31C->unk_4E != 2) {
+            ((Game83300Actor *)D_800CC2D0)[D_800C3E78].unk_31C->unk_4E = 0;
+        }
+        func_1506AD30(arg1, 800.0f, 1);
+        D_800D154C = savedActor;
+        D_800C3E78 = savedIndex;
+        arg1->unk_F8 &= 0xFEFF7FFF;
+        arg1->unk_31C->unk_95 = 0;
+        arg1->unk_31C->unk_6B = 0;
+        if (arg1->unk_31C->unk_98 != 0) {
+            func_151AE264(arg1);
+        }
+        arg1->unk_31C->unk_54 = 0;
+        arg1->unk_137 = 0;
+        if (arg1->unk_65 != 0) {
+            u8 id;
+            Game83300Actor *other;
+            s8 mode;
+
+            id = arg1->unk_65 - 1;
+            other = &((Game83300Actor *)D_800CC2D0)[id];
+            if ((other->modelIndex != 0x8A && other->modelIndex != 0x23) || arg1->unk_1CA == 0 ||
+                (D_800BE616 != 0 && arg1->unk_20 > 30.0f)) {
+                mode = 0;
+                if (other->modelIndex == 0x8A) {
+                    mode = 1;
+                }
+                if (other->modelIndex == 0x23) {
+                    mode = 0xA;
+                }
+                if (other->modelIndex == 0xC) {
+                    mode = 0xF;
+                }
+                if (mode != 0) {
+                    other->unk_232 = mode;
+                    other->unk_218 = 0;
+                }
+                other->unk_2FC = 0;
+                other->unk_13C = 0;
+                arg1->unk_239 = 0;
+                arg1->unk_65 = 0;
+            }
+        }
+    }
+    handler = arg3[arg4].handler;
+    if (handler == 0) {
+        handler = arg2[arg4].handler;
+    }
+    if (action != 0x27) {
+        D_80086694[handler](arg0, arg1, &action);
+    }
+    if (D_800BE616 != 0) {
+        Game83300Actor *owner;
+
+        if (arg0->unk_124 != 0) {
+            owner = &((Game83300Actor *)D_800CC2D0)[arg0->unk_124 - 1];
+        } else {
+            owner = arg0;
+        }
+        func_151E5FF4(owner, arg1, action);
+    }
+    {
+        Game83300TeamNotice notice;
+
+        notice.actor = arg0;
+        notice.team = arg0->unk_3B;
+        func_15169070(0, 0x68, (s32)&notice, 2);
+        notice.actor = arg1;
+        notice.team = arg1->unk_3B;
+        func_15169070(0, 0x68, (s32)&notice, 2);
+    }
+    if (arg2[arg4].sound != 0) {
+        D_800D1580 = arg2[arg4].sound;
+        if (func_1506E46C(arg1, &D_800D1580, 0) != 0) {
+            func_10010630(D_800D1582, (Game83300DispatchState *)arg1, 0x6D60, 0x12C, 0x708);
+        }
+    } else if (arg3[arg4].sound != 0) {
+        D_800D1580 = arg3[arg4].sound;
+        if (func_1506E46C(arg1, &D_800D1580, 0) != 0) {
+            func_10010630(D_800D1582, (Game83300DispatchState *)arg1, 0x6D60, 0x12C, 0x708);
+        }
+    }
+    arg0->unk_107 = 0x3C;
+    if (D_800BE616 == 0 || arg1->kind != 1) {
+        arg1->unk_21C = 0;
+        if (arg2[arg4].traits & 0x100) {
+            arg1->unk_218 = 0;
+        }
+    }
+    index = arg5 - 1;
+    arg1->unk_D0 = 0;
+    if (arg0->unk_124 != 0) {
+        arg1->unk_10A = arg0->unk_124 + 0x7F;
+    } else {
+        arg1->unk_10A = D_800C3E78 | 0x80;
+    }
+    arg0->unk_108 = index | 0x80;
+    if (action != 0x27) {
+        if ((arg2[arg4].traits & 0x40) && arg1->kind == 1) {
+            ((Game83300Actor *)D_800CC2D0)[index].unk_31C->unk_46 = 0x1F40;
+        } else {
+            if (arg1->unk_23B != 0) {
+                action = arg1->unk_23B;
+            }
+            arg1->unk_104 = 0xFE;
+            arg1->unk_105 = 0;
+            arg1->unk_106 = func_1505E7CC(action, arg1);
+            *(u16 *)&arg1->field_84 = 0xFFFF;
+            func_1505E874(index, arg1);
+            if (arg2[arg4].traits & 0x200) {
+                arg1->unk_10B |= 0x20;
+            }
+            if (arg1->unk_20 > 0.0f) {
+                arg1->vertical += D_80099518;
+            }
+            if (arg2[arg4].traits & 8) {
+                arg1->unk_10B |= 0x40;
+                D_800CC270 = arg0->unk_14;
+                D_800CC274 = arg0->unk_1C;
+                D_800CC278 = arg0->unk_18;
+            }
+        }
+        if (arg2[arg4].traits & 2) {
+            arg1->unk_10B |= 0x80;
+        }
+    }
+    if ((arg2[arg4].traits & 0x400) || (arg3[arg4].traits & 0x400)) {
+        arg1->unk_10B |= 4;
+    }
+    if (arg2[arg4].field_22 & 0x80) {
+        arg1->unk_125 = arg2[arg4].field_22 & 0x3F;
+    }
+}
 typedef struct {
     u8 pad_0[0x14];
     f32 field_14;
@@ -1309,7 +1593,7 @@ void *func_1505C1A4(void *arg0) {
 #pragma GLOBAL_ASM("asm/nonmatchings/game_83300/func_1505C1E4.s")
 #pragma GLOBAL_ASM("asm/nonmatchings/game_83300/func_1505C7D8.s")
 s32 func_1505C1E4(s32 *, void *, void *, s32, s32, s32, s32);
-void func_1505B9C4(s32 *, void *, void *, void *, s32, s32, s32);
+void func_1505B9C4(Game83300Actor *arg0, Game83300Actor *arg1, Game83300Move *arg2, Game83300Move *arg3, u8 arg4, s32 arg5, u8 arg6);
 void *func_1505C1A4(void *);
 extern u8 D_800C35EA;
 extern s32 D_800D121C;
@@ -1359,7 +1643,7 @@ s32 func_1505D024(void *arg0, s32 arg1, u16 arg2, s32 arg3) {
     if (arg1 & 0x80000) {
         result = func_1505C1E4(&D_800D121C, arg0, record, arg1 & 0xFF, index + 1, 0, 7);
     } else {
-        func_1505B9C4(&D_800D121C, arg0, record, record, arg1 & 0xFF, index + 1, 7);
+        func_1505B9C4((Game83300Actor *)&D_800D121C, arg0, record, record, arg1 & 0xFF, index + 1, 7);
     }
     return result;
 }
@@ -1401,7 +1685,7 @@ void func_1505D1C4(f32 arg0, f32 arg1, f32 arg2, s32 arg3, s32 arg4, u16 arg5, s
     D_800C3E78 = saved_state;
 }
 u32 func_1505E7CC(s32, void *);
-void func_1505E874(u8, void *);
+void func_1505E874(s32, void *);
 extern u8 D_8009A6D8[];
 extern u8 D_800C3E78;
 
@@ -2313,10 +2597,6 @@ void func_1506045C(void *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
         }
     }
 }
-typedef struct {
-    u8 pad_0[0x318];
-    void *field_318;
-} Game83300DispatchState;
 
 void func_1000F85C(u16, s32, s32);
 void func_1000F91C(u16, s32, s16, s32, s32, s32, s32, s32, s32, s32);

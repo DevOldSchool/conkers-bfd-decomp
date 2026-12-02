@@ -701,6 +701,8 @@ SECTIONS
     .game_rodata_138b40 0x800A2C2C (INFO) : SUBALIGN(4) { *game_138B40.o(.rodata) }
     /* ROM-verified constants: docs/evidence/data-layout/game_10e510_float_constants.md. */
     .game_rodata_10e510 0x800A1014 (INFO) : SUBALIGN(4) { *game_10E510.o(.rodata) }
+    /* ROM-verified constants: docs/evidence/data-layout/game_105fc0_float_constants.md. */
+    .game_rodata_105fc0 0x800A0B68 (INFO) : SUBALIGN(4) { *game_105FC0.o(.rodata) }
     /* Beam constants: docs/evidence/data-layout/game_108320_float_constants.md. */
     .game_rodata_108320 0x800A0BE0 (INFO) : SUBALIGN(4) { *game_108320.o(.rodata) }
     /* Switch table and constants: docs/evidence/data-layout/game_109220_rodata.md. */
@@ -1117,6 +1119,7 @@ ASSERT(SIZEOF(.game_rodata_ffba0) == 0x28, "game_FFBA0 colour table and literal 
 ASSERT(SIZEOF(.game_rodata_100810_0) == 0x1C, "game_100810 func_150D3360 literal extent changed")
 ASSERT(SIZEOF(.game_rodata_100810_1c) == 0x14, "game_100810 func_150D4D58 literal extent changed")
 ASSERT(SIZEOF(.game_rodata_1028f0) == 0x28, "game_1028F0 func_150D54C8 literal extent changed")
+ASSERT(SIZEOF(.game_rodata_105fc0) == 0x38, "game_105FC0 func_150D942C literal extent changed")
 ASSERT(SIZEOF(.game_rodata_holtenrope_0) == 0xC, "holtenrope func_151B3A7C literal extent changed")
 ASSERT(SIZEOF(.game_rodata_holtenrope_c) == 0xC, "holtenrope func_151B3CF0 literal extent changed")
 ASSERT(SIZEOF(.game_rodata_holtenrope_18) == 0xC, "holtenrope func_151B42A4 literal extent changed")

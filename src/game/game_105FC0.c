@@ -11,7 +11,6 @@
  *
  * TODO: Implement these source-unit functions:
  * - func_150D8FAC
- * - func_150D942C
  * - func_150DA67C
  *
  * Unmatched members use generated GLOBAL_ASM placeholders below.
@@ -139,18 +138,26 @@ typedef struct Game105FC0Sub {
 } Game105FC0Sub;
 
 typedef struct Game105FC0Owner {
-    u8 pad0[0x31C];
+    u8 pad0[0x14];
+    Vec3f position;
+    u8 pad20[0x2FC];
     Game105FC0Sub *sub;
 } Game105FC0Owner;
 
 typedef struct Game105FC0Timer {
     Game105FC0Owner *owner;
-    u8 pad4[0x49];
+    u8 pad4[0x2C];
+    u16 sound;
+    u8 pad32[6];
+    f32 phase;
+    u8 pad3C[0x11];
     s8 count;
 } Game105FC0Timer;
 
 typedef struct Game105FC0State {
-    u8 pad0[0x1E];
+    u8 pad0[0x10];
+    Vec3f origin;
+    u8 pad1C[2];
     u16 flags;
     u8 pad20[5];
     u8 capacity;
@@ -171,7 +178,7 @@ extern s32 D_800BE9E4;
 typedef struct Game105FC0TrailRecord {
     Vec3f position;
     Vec3f velocity;
-    u8 pad18[4];
+    f32 length;
     u8 alpha;
     u8 pad1D[3];
     f32 texture;
@@ -213,9 +220,242 @@ s32 func_150D8E4C(Game105FC0State *arg0) {
     return 1;
 }
 #pragma GLOBAL_ASM("asm/nonmatchings/game_105FC0/func_150D8FAC.s")
-#pragma GLOBAL_ASM("asm/nonmatchings/game_105FC0/func_150D942C.s")
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
+typedef struct Game105FC0Target {
+    u8 pad0[4];
+    u8 kind;
+    u8 pad5[0xF];
+    Vec3f position;
+    u8 pad20[0x1C];
+    f32 speed;
+    u8 pad40[0xE5];
+    u8 grounded;
+    u8 pad126[0x3E];
+    f32 headingX;
+    f32 headingZ;
+    u8 pad16C[0xAC];
+    s32 timer;
+    u8 pad21C[0x16];
+    u8 action;
+    u8 pad233[0x1E];
+    u8 mode;
+    u8 pad252[0x9A];
+    s32 hit;
+} Game105FC0Target;
+
+typedef struct Game105FC0Hit {
+    Game105FC0Target *object;
+    f32 distance;
+    Vec3f position;
+    u8 pad14[0x45];
+    u8 count;
+    u8 pad5A[0xA];
+} Game105FC0Hit;
+
+void func_1000F91C(u16, s32, s16, s32, s32, s32, s32, s32, s32, s32);
+f32 func_150484A0(f32, f32);
+void func_1505A250(f32, f32, f32, f32 *, f32 *);
+s32 func_1505D024(void *, s32, u16, s32);
+f32 func_15144528(f32, f32, f32);
+void func_15081690(void *, f32, f32, f32, f32, f32, f32, void *, f32, s32, s32, s32, s8, s32, s32);
+void func_150DA67C(Game105FC0State *, Game105FC0Hit *, Vec3f *);
+extern u8 D_800CC2D0[];
+
+s32 func_150D942C(Game105FC0State *arg0) {
+    Game105FC0Timer *timer;
+    Game105FC0TrailRecord *records;
+    f32 length;
+    Game105FC0Owner *owner;
+    Vec3f *previous;
+    Game105FC0TrailRecord *record;
+    Vec3f delta;
+    s32 index;
+    f32 inverse;
+    Vec3f direction;
+
+    timer = arg0->timer;
+    records = (Game105FC0TrailRecord *)arg0->samples;
+    owner = timer->owner;
+    if (arg0->mode >= 2) {
+        length = 0.0f;
+        index = arg0->current;
+        if (arg0->flags & 2) {
+            previous = &arg0->origin;
+        } else {
+            index--;
+            if (index < 0) {
+                index = arg0->capacity - 1;
+            }
+            previous = &records[index].position;
+        }
+        do {
+            f32 excess;
+            Game105FC0Hit hit;
+
+            inverse = -9999.0f;
+            index--;
+            if (index < 0) {
+                index = arg0->capacity - 1;
+            }
+            record = &records[index];
+            delta.x = record->position.x - previous->x;
+            delta.y = record->position.y - previous->y;
+            delta.z = record->position.z - previous->z;
+            record->length = func_15143E64(&delta);
+            length += record->length;
+            if (length > 1195.0f) {
+                if (record->length) {
+                    inverse = 1.0f / record->length;
+                    direction.x = delta.x * inverse;
+                    direction.y = delta.y * inverse;
+                    direction.z = delta.z * inverse;
+                    excess = (length - 1195.0f) * inverse;
+                    record->position.x -= delta.x * excess;
+                    record->position.y -= delta.y * excess;
+                    record->position.z -= delta.z * excess;
+                    record->length *= 1.0f - excess;
+                }
+                length = 1195.0f;
+                while (index != arg0->stop) {
+                    arg0->stop++;
+                    if (arg0->stop == arg0->capacity) {
+                        arg0->stop = 0;
+                    }
+                    arg0->mode--;
+                }
+            }
+            if (record->length != 0.0f) {
+                if (inverse == -9999.0f) {
+                    inverse = 1.0f / record->length;
+                    direction.x = delta.x * inverse;
+                    direction.y = delta.y * inverse;
+                    direction.z = delta.z * inverse;
+                }
+                func_15081690(owner, previous->x, previous->y, previous->z, direction.x, direction.y, direction.z,
+                              &hit, record->length, 0, 0, 1, -1, 0, 0);
+                if (hit.count != 0) {
+                    func_150DA67C(arg0, &hit, &direction);
+                    if (hit.count >= 2) {
+                        Game105FC0Target *target = hit.object;
+
+                        target->hit = 1;
+                        if (target->kind == 0x3A) {
+                            target->action = 0xA;
+                            target->timer = 0;
+                        } else if (target->kind == 0x10 && target->mode == 1) {
+                            f32 dx = target->position.x - hit.position.x;
+                            f32 dz = target->position.z - hit.position.z;
+                            f32 falloff = 1.0f - (length - 50.0f) * 0.0010526315f;
+                            f32 speed = falloff * 0.455f + 0.201f;
+
+                            func_1505A250(dx, dz, speed, &target->headingX, &target->headingZ);
+                            if (target->action == 0xF) {
+                                target->timer = 0;
+                            }
+                        } else if (target->kind == 0x10) {
+                            f32 dx = record->position.x - owner->position.x;
+                            f32 dz = record->position.z - owner->position.z;
+
+                            if (target->action == 0x10) {
+                                f32 distance;
+                                f32 scale;
+
+                                target->speed *= 0.72f;
+                                distance = sqrtf(dx * dx + dz * dz);
+                                scale = 1.0f / (distance * -0.07f);
+                                func_1505A250(dx * scale, dz * scale, 0.7f, &target->headingX, &target->headingZ);
+                            }
+                            if (target->grounded == 0) {
+                                target->action = 0xF;
+                                target->timer = 0;
+                            }
+                        } else if (target->kind == 0x91) {
+                            target->action = 3;
+                            target->timer = 0;
+                        } else if (target->kind == 0x90) {
+                            target->action = 0x2C;
+                            target->timer = 0;
+                        } else {
+                            func_1505D024(target, 0xE0036,
+                                          ((u16)(func_150484A0(direction.x, direction.z) * 10430.378f) - 0x4000) | 1,
+                                          ((u8 *)owner - D_800CC2D0) / 0x32C);
+                        }
+                    }
+                    record->position = hit.position;
+                    length -= record->length;
+                    record->length = hit.distance;
+                    length += record->length;
+                    while (index != arg0->stop) {
+                        arg0->stop++;
+                        if (arg0->stop == arg0->capacity) {
+                            arg0->stop = 0;
+                        }
+                        arg0->mode--;
+                    }
+                    if (timer->sound != 0) {
+                        func_1000F91C(timer->sound, 0x7FFF, 0, 0, 0, record->position.x, record->position.y,
+                                      record->position.z, 500, 5000);
+                    }
+                }
+            }
+            previous = &record->position;
+        } while (index != arg0->stop);
+    }
+    if (arg0->mode >= 2) {
+        s32 i;
+        Game105FC0TrailRecord *entry;
+        f32 sum;
+
+        timer->phase += -395.0f * D_800BE9A4;
+        timer->phase = func_15144528(timer->phase, 16383.0f, -16384.0f);
+        sum = 0.0f;
+        i = arg0->current;
+        for (;;) {
+            i--;
+            if (i < 0) {
+                i = arg0->capacity - 1;
+            }
+            entry = &records[i];
+            sum += entry->length;
+            entry->texture = func_15144528(timer->phase + sum * 29.029999f, 16383.0f, -16384.0f);
+            if (i == arg0->stop) {
+                break;
+            }
+        }
+    }
+    if (arg0->mode >= 2) {
+        f32 fade;
+        f32 sum;
+        f32 range;
+        f32 scale;
+        s32 i;
+
+        fade = length * 0.80200005f;
+        sum = 0.0f;
+        range = length - fade;
+        scale = 1.0f / range;
+        i = arg0->current;
+        do {
+            i--;
+            if (i < 0) {
+                i = arg0->capacity - 1;
+            }
+            record = &records[i];
+            sum += record->length;
+            if (fade < sum) {
+                f32 over = sum - fade;
+                f32 alpha = (range - over) * scale * 155.0f;
+
+                record->alpha = alpha;
+            } else {
+                record->alpha = 155;
+            }
+        } while (i != arg0->stop);
+    }
+    return 1;
+}
+
 void func_151D5D60(void *, s16, s32, void **, u8 *);
 s32 func_15144B34(s32);
 s32 func_15142E24(s32, s32, s32, s32, s32, s32, s32, u8, s32, u8 *, s32);

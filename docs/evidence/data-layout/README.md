@@ -38,6 +38,7 @@ Jump tables, literal pools and private storage have their own proof requirements
 - [US game_3F820 impact scale constant](game_3f820_float_constant.md)
 - [US game_100810 spawn effect constants](game_100810_float_constants.md)
 - [US game_1028F0 dust particle float constants](game_1028f0_float_constants.md)
+- [US game_105FC0 trail float constants](game_105fc0_float_constants.md)
 - [US game_10A350 emission threshold constant](game_10a350_float_constant.md)
 - [US game_147C70 ripple constants](game_147c70_float_constants.md)
 - [US game_1E26F0 beam strip constants](game_1e26f0_float_constants.md)
