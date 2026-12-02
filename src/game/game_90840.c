@@ -6,36 +6,85 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_connected_controller_groups.md
  *
  * TODO: Implement these source-unit functions:
- * - func_150642AC
  * - func_15065A5C
  *
  * Unmatched members use generated GLOBAL_ASM placeholders below.
  */
 
 typedef struct Game90840Inner {
-    u8 pad0[0x12];
+    u8 pad0[8];
+    s16 field_8;
+    u8 padA[8];
     s16 field_12;
-    u8 pad14[0x11C];
+    u8 pad14[0x14];
+    f32 field_28;
+    f32 field_2C;
+    u8 field_30;
+    u8 pad31[0x1B];
+    u16 field_4C;
+    u8 field_4E;
+    u8 pad4F[0x26];
+    u8 field_75;
+    u8 pad76[2];
+    u8 field_78;
+    u8 pad79[2];
+    u8 field_7B;
+    u8 field_7C;
+    u8 pad7D[7];
+    u8 field_84;
+    u8 pad85[0x95];
+    u8 field_11A;
+    u8 pad11B[0x15];
     f32 field_130;
     f32 field_134;
     f32 field_138;
     f32 field_13C;
     f32 field_140;
     f32 field_144;
+    u8 pad148[0x50];
+    u8 field_198;
 } Game90840Inner;
 
 typedef struct Game90840Actor {
     u8 pad0[0x14];
     f32 x;
-    u8 pad18[4];
+    f32 y;
     f32 z;
-    u8 pad20[0x5A];
+    f32 field_20;
+    u8 pad24[4];
+    f32 field_28;
+    u8 pad2C[0x4A];
+    u16 field_76;
+    u8 pad78[2];
     u16 field_7A;
-    u8 pad7C[0x1A6];
+    u8 pad7C[4];
+    u8 field_80;
+    u8 field_81;
+    u8 pad82;
+    u8 field_83;
+    s16 field_84;
+    u8 pad86[3];
+    u8 field_89;
+    u8 field_8A;
+    u8 pad8B[0x22];
+    u8 field_AD;
+    u8 padAE[0x8E];
+    u8 field_13C;
+    u8 pad13D[0x2F];
+    f32 field_16C;
+    f32 field_170;
+    u8 pad174[0x58];
+    f32 field_1CC;
+    u8 pad1D0[0x52];
     u8 field_222;
-    u8 pad223[0xAD];
+    u8 pad223[0x39];
+    s32 field_25C;
+    u8 pad260[0x70];
     struct Game90840Value *field_2D0;
-    u8 pad2D4[0x48];
+    u8 pad2D4[0x10];
+    s32 field_2E4;
+    s32 field_2E8;
+    u8 pad2EC[0x30];
     Game90840Inner *field_31C;
     u8 pad320[0xC];
 } Game90840Actor;
@@ -62,14 +111,14 @@ void func_15063404(Game90840Actor *arg0) {
     Game90840Actor *temp_v0;
 
     temp_v0 = &D_800CC2D0[arg0 - D_800CC2D0];
-    temp_v0->field_31C->pad14[0x64] = 9;
+    temp_v0->field_31C->field_78 = 9;
     func_15083568(arg0, 0x1D, 1.0f, 0);
     func_15083568(arg0, 0x1E, 1.0f, 0);
     *((u8 *)arg0 + 0x8A) = 0x14;
     *((u8 *)arg0 + 0x89) = 0;
     *((u8 *)arg0 + 0x83) = 0;
     *(s16 *)((u8 *)temp_v0->field_31C + 0x24) = 0x3C;
-    temp_v0->field_31C->pad14[0x106] = 2;
+    temp_v0->field_31C->field_11A = 2;
     func_1505E650(arg0, 0x7F, 1.0f, 0.0f, 0.0f, 0.0f, 0);
 }
 
@@ -79,8 +128,8 @@ void func_150634E4(Game90840Actor *arg0) {
     Game90840Actor *temp_v0;
 
     temp_v0 = &D_800CC2D0[arg0 - D_800CC2D0];
-    temp_v0->field_31C->pad14[0x64] = 0;
-    temp_v0->field_31C->pad14[0x106] = 0;
+    temp_v0->field_31C->field_78 = 0;
+    temp_v0->field_31C->field_11A = 0;
     func_150836CC(arg0, 0x1D);
     func_150836CC(arg0, 0x1E);
     *(u8 *)((u8 *)arg0 + 0x8A) = 0;
@@ -91,8 +140,8 @@ void func_15063570(Game90840Actor *arg0) {
     Game90840Actor *actor;
 
     actor = &D_800CC2D0[arg0 - D_800CC2D0];
-    actor->field_31C->pad14[0x64] = 0x3B;
-    actor->field_31C->pad14[0x106] = 2;
+    actor->field_31C->field_78 = 0x3B;
+    actor->field_31C->field_11A = 2;
     func_15083568(arg0, 0x89, 1.0f, 0);
     *((u8 *)arg0 + 0x8A) = 0x14;
     *((u8 *)arg0 + 0x89) = 0;
@@ -268,7 +317,7 @@ s32 func_15063A38(Game90840Actor *arg0, s32 arg1, s32 arg2) {
 
     if (arg1 & arg2) {
         D_800CC2B2 = *(s8 *)((u8 *)D_800CC284 + 2) * 0xC8;
-        if (arg0->field_31C->pad14[0x70] != 0) {
+        if (arg0->field_31C->field_84 != 0) {
             D_800CC2B2 = func_150639BC(arg0);
         }
         D_800CC2B4 = 12.0f;
@@ -338,7 +387,7 @@ Game90840Actor *func_15063C60(Game90840Actor *arg0, s32 arg1) {
     for (index = 0; index < 25; index++) {
         if ((*(s32 *)&D_800CC2D0[index] != 0) &&
             (arg1 == D_800CC2D0[index].pad0[4]) &&
-            (((arg0 - D_800CC2D0) + 1) == D_800CC2D0[index].pad20[0x45])) {
+            (((arg0 - D_800CC2D0) + 1) == D_800CC2D0[index].pad2C[0x39])) {
             return &D_800CC2D0[index];
         }
     }
@@ -480,7 +529,216 @@ u16 func_150641D8(void *arg0, u16 arg1, u16 arg2, u16 arg3) {
     *(u8 *)(actor + 0x83) = 0xFF;
     return selected;
 }
-#pragma GLOBAL_ASM("asm/nonmatchings/game_90840/func_150642AC.s")
+extern s32 D_800CC28C;
+extern s32 D_800D1580;
+extern u8 D_800BE616;
+extern s32 D_800BE9F0;
+extern s32 D_800E9D00;
+
+typedef struct Game90840Joint {
+    u8 pad0[0x1A];
+    s16 y;
+    u8 pad1C[0x24];
+} Game90840Joint;
+
+void func_15074664(void);
+struct127 *func_1505F0AC(s32);
+void func_15060A30(s32, void *);
+void func_1505A250(f32, f32, f32, f32 *, f32 *);
+
+void func_150642AC(Game90840Actor *arg0, s32 arg1, f32 arg2, s32 arg3, s32 arg4) {
+    s32 anim;
+    f32 speed;
+    f32 blend;
+    struct127 *other;
+
+    anim = 0;
+    speed = 1.0f;
+    blend = 4.0f;
+    if (arg4 != 0) {
+        arg1 &= ~0x4000;
+        D_800CC28C &= ~0x4000;
+    }
+    if (arg0->field_31C->field_7B != 0) {
+        switch (arg0->field_31C->field_7B) {
+        case 1: {
+            s32 hi = (s16)((arg0->field_2E4 >> 16) & 0xFFFF);
+            s32 lo = (s16)(arg0->field_2E4 & 0xFFFF);
+
+            arg0->field_83 = 0xFF;
+            arg0->field_89 = 0xFF;
+            arg0->field_84 = 0;
+            arg0->field_31C->field_30 = 0xD;
+            anim = 0x96;
+            arg0->field_31C->field_28 = hi;
+            arg0->field_31C->field_2C = lo;
+            arg0->field_76 = arg0->field_2E8 & 0xFFFF;
+        }
+            break;
+        case 2:
+            speed = 0.8f;
+            anim = 0xDD;
+            arg0->field_89 = 0xFF;
+            arg0->field_83 = 0xFF;
+            break;
+        case 3:
+            D_800D1580 = 1;
+            func_15074664();
+            if (arg0->field_AD != 0 || (s32)arg0->field_28 != 0) {
+                func_15083568(arg0, 0x17, 1.0f, 0);
+                arg0->field_31C->field_11A = 2;
+            } else {
+                arg0->field_89 = 0xFF;
+                arg0->field_8A = 0xFF;
+                arg0->field_83 = 0xFF;
+                speed = 3.0f;
+                anim = 0x151;
+                arg0->field_31C->field_11A = 1;
+            }
+            break;
+        case 4:
+            D_800D1580 = 0;
+            func_15074664();
+            if (arg0->field_AD != 0 || (s32)arg0->field_28 != 0) {
+                func_150836CC(arg0, 0x17);
+                arg0->field_31C->field_11A = 0;
+            } else {
+                arg0->field_89 = 0xFF;
+                arg0->field_8A = 0xFF;
+                arg0->field_83 = 0xFF;
+                speed = 3.0f;
+                anim = 0x14E;
+                arg0->field_31C->field_11A = 3;
+            }
+            break;
+        case 5:
+            other = func_1505F0AC(0x6C);
+
+            arg0->field_81 = 1;
+            if (other->unk2E4 == 0) {
+                anim = 0x38;
+                arg0->field_1CC = arg0->y;
+                other->unk2E4 = 100;
+            }
+            if (other->unk2E4 >= 100 && other->unk1D4 != NULL) {
+                Game90840Joint *joint = &((Game90840Joint *)other->unk1D4)[5];
+
+                arg0->y = joint->y + 20;
+            }
+            if ((arg1 & 0x8000) && other->unk2E4 == 100) {
+                other->unk2E4 = 0x7A;
+                other->unk2E8 = 0x7A;
+                anim = 0x16;
+                func_15060A30(0x38E, arg0);
+            }
+            break;
+        case 6:
+        case 8:
+            if ((arg1 & 0x4000) && arg2 <= 0.0f) {
+                speed = 2.0f;
+                arg0->field_83 = 0xFF;
+                arg0->field_89 = 0xFF;
+                anim = 0x33;
+            }
+            break;
+        case 9:
+            anim = 0x22D;
+            arg0->field_89 = 0xFF;
+            arg0->field_83 = 0xFF;
+            break;
+        case 10:
+            if (arg0->field_28 <= 1.0f) {
+                anim = 0x19A;
+                arg0->field_83 = 0xFF;
+            }
+            arg0->field_89 = 0xC8;
+            arg0->field_8A = 0xC8;
+            break;
+        case 12:
+            if (arg0->field_28 <= 1.0f) {
+                anim = 0x2E7;
+                arg0->field_83 = 0xFF;
+            }
+            arg0->field_89 = 0xC8;
+            arg0->field_8A = 0xC8;
+            break;
+        case 11: {
+            f32 distance;
+            f32 dx = arg0->x - -1884.0f;
+            f32 dz = arg0->z - 100.0f;
+            f32 forward;
+            f32 side;
+            f32 up;
+
+            distance = sqrtf(dx * dx + dz * dz);
+            if (distance < 1000.0f) {
+                s32 angle = func_1505A630(-dx, dz, 0);
+
+                func_1505A184(angle, 20.0f, 0.0f, &forward, &side, &up);
+                func_1505A250(forward, side, (1200.0f - distance) * 0.001f, &arg0->field_16C,
+                              &arg0->field_170);
+            }
+            break;
+        }
+        default:
+            break;
+        }
+        arg0->field_31C->field_7B = 0;
+    }
+    if (arg0->field_31C->field_198 == 0 && anim == 0 && (arg1 & 0x4000)) {
+        if ((arg0->field_31C->field_4E & 0xF) != 1 && arg2 <= 0.0f && arg0->field_89 != 0xFF) {
+            if (arg0->field_13C >= 100) {
+                if (!(arg0->field_25C & 0x20)) {
+                    anim = 0xD6;
+                    speed = 1.15f;
+                    if (D_800BE616 != 0) {
+                        anim = 0x118;
+                        speed = 1.0f;
+                    }
+                    if (D_800BE9F0 == 0x30) {
+                        anim = 0x28D;
+                    }
+                    arg0->field_83 = 0xFF;
+                    arg0->field_89 = 0xFF;
+                }
+            } else if (((arg0->field_31C->field_75 == 0 && arg0->field_31C->field_7C == 0) ||
+                        arg0->field_31C->field_4E == 2) &&
+                       D_800BE9F0 != 0x2D && D_800BE9F0 != 0x2B && D_800BE9F0 != 0x30 &&
+                       D_800BE9F0 != 0x34) {
+                anim = 0x33;
+                if (arg0->field_31C->field_8 != 0) {
+                    arg0->field_83 = 0xFF;
+                    arg0->field_89 = 0xFF;
+                    speed = 1.6f;
+                } else {
+                    arg0->field_83 = 0xFF;
+                    if (D_800BE616 == 0) {
+                        anim = 0x1DC;
+                    } else if (D_800E9D00 & 0x400) {
+                        anim = 0x355;
+                    } else if (D_800E9D00 & 0x800) {
+                        anim = 0x1DC;
+                    } else {
+                        anim = 0x354;
+                    }
+                    speed = 1.35f;
+                    if (arg0->field_31C->field_84 == 0 && arg0->field_31C->field_4E == 0) {
+                        arg0->field_89 = 0xFF;
+                        arg0->field_20 = -4.0f;
+                        speed = 1;
+                        anim = 0x46;
+                        arg0->field_76 = arg0->field_31C->field_4C;
+                    }
+                    arg0->field_80 = 1;
+                    blend = 0.0f;
+                }
+            }
+        }
+    }
+    if (anim != 0 && anim != 0x3E7 && arg3 == 0) {
+        func_1505E650(arg0, anim & 0xFFFF, speed, blend, 0.0f, 0.0f, 0);
+    }
+}
 
 void func_150649A0(u32 arg0, u32 arg1) {
     Game90840Value *first = D_800CC2D0[arg1].field_2D0;
@@ -580,7 +838,7 @@ s32 func_15064B94(u8 *arg0, f32 arg1, f32 arg2, s32 arg3, f32 arg4) {
             speed = 1.0f;
             anim = func_1504C078();
         } else {
-            switch (D_800B85A4[D_800D154C->pad7C[0xC0] * 0x32C]) {
+            switch (D_800B85A4[D_800D154C->field_13C * 0x32C]) {
             case 0x8C:
                 arg0[0xAA] = 0x5A;
                 anim = 0x1A6;

@@ -7,7 +7,6 @@
  *
  * TODO: Implement these source-unit functions:
  * - func_151177C0
- * - func_15117F3C
  * - func_151193F4
  * - func_151196D4
  *
@@ -194,23 +193,53 @@ void func_151179BC(void *arg0) {
     *(u8 *)((u8 *)arg0 + 0x73) |= state;
 }
 typedef struct Game144C70NestedState {
-    u8 pad0[0x57];
+    u8 pad0[0x17];
+    u8 unk17;
+    u8 pad18[0xF];
+    u8 unk27;
+    u8 pad28[0x2F];
     u8 enabled;
+    u8 pad58[0x13];
+    u8 unk6B;
+    s16 unk6C;
+    s16 unk6E;
+    s16 unk70;
 } Game144C70NestedState;
 
 typedef struct Game144C70EventState {
     s32 kind;
-    u8 pad4[0x318];
+    u8 pad4[0x10];
+    f32 x;
+    f32 y;
+    f32 z;
+    u8 pad20[0x45];
+    u8 unk65;
+    u8 pad66[0x80];
+    s16 unkE6;
+    u8 padE8[0x1C];
+    u8 unk104;
+    u8 pad105[0x217];
     Game144C70NestedState *nested;
+    u8 pad320[0xC];
 } Game144C70EventState;
 
 typedef struct Game144C70MotionState {
-    u8 pad0[0x3C];
+    f32 angle;
+    u8 pad4[0x28];
+    f32 scaleX;
+    f32 scaleY;
+    f32 scaleZ;
+    u8 pad38[4];
     s32 packed;
     u8 pad40[0xF];
     u8 flags;
     u8 pad50[0x23];
     u8 motion;
+    u16 unk74;
+    u8 pad76[6];
+    s32 unk7C;
+    f32 unk80;
+    f32 unk84;
 } Game144C70MotionState;
 
 void func_15117D3C(Game144C70MotionState *arg0, Game144C70EventState *arg1) {
@@ -263,7 +292,302 @@ void func_15117DA4(u8 *arg0, f32 arg1, f32 arg2, f32 arg3,
     arg4[1] += (f32)*(s16 *)(arg0 + 0x12);
     arg4[2] += (f32)*(s16 *)(arg0 + 0x14);
 }
-#pragma GLOBAL_ASM("asm/nonmatchings/game_144C70/func_15117F3C.s")
+void func_15060A30(s32, void *);
+void func_15114D24(void *, s32, s32, s16, s32, s32);
+extern s8 D_8008FD8C;
+extern Game144C70EventState D_800CC2D0[];
+extern f32 D_800A3000;
+extern f32 D_800A3108;
+extern f32 D_800A310C;
+extern f32 D_800A3110;
+extern f32 D_800A3114;
+extern f32 D_800A3118;
+extern f32 D_800A311C;
+extern f32 D_800A3120;
+extern f32 D_800A3124;
+extern f32 D_800A3128;
+extern f32 D_800A312C;
+extern f32 D_800A3130;
+extern f32 D_800A3134;
+
+void func_15117F3C(Game144C70MotionState *arg0) {
+    f32 open;
+    s32 i;
+    f32 speed;
+    f32 accel;
+    Game144C70EventState *actor;
+    Game144C70NestedState *nested;
+    f32 dy;
+    f32 dz;
+    f32 dist;
+    s32 flag8;
+    s32 sound;
+    f32 radius;
+    f32 scale;
+    Game144C70EventState *found;
+    f32 top;
+    f32 x;
+    f32 y;
+    f32 z;
+    f32 pos[3];
+    Game144C70EventState *other;
+    s32 state;
+    s32 started;
+    s32 flag4;
+    s32 timer;
+    s32 delta;
+    s32 delta2;
+
+    open = 40;
+    radius = D_800A3000;
+    sound = 0x4B8;
+    state = arg0->motion & 3;
+    flag4 = arg0->motion & 4;
+    flag8 = arg0->motion & 8;
+    switch (D_800BE9F0) {
+        case 1:
+        case 41:
+            x = -13.0f;
+            y = 76.0f;
+            z = 354.0f;
+            radius = D_800A3108;
+            break;
+        case 11:
+            x = 70.0f;
+            y = 120.0f;
+            z = D_800A310C;
+            sound = 0x4BA;
+            flag8 = 8;
+            break;
+        case 23:
+            x = 0.0f;
+            y = 125.0f;
+            z = 322.0f;
+            break;
+        case 40:
+            open = 55;
+            x = 0.0f;
+            y = 99.0f;
+            z = 168.0f;
+            flag8 = 8;
+            break;
+        case 53:
+            open = 20;
+            x = 0.0f;
+            y = -328.0f;
+            z = D_800A3110;
+            break;
+        case 47:
+            open = 90;
+            radius = D_800A3114;
+            x = 0.0f;
+            y = 61.0f;
+            z = 104.0f;
+            flag8 = 8;
+            break;
+        case 60:
+            open = 30;
+            radius = D_800A3118;
+            x = 22.0f;
+            y = 13.0f;
+            z = D_800A311C;
+            flag8 = 8;
+            break;
+        case 65:
+            open = 45;
+            if (flag4 == 4) {
+                radius = -1.0f;
+            }
+            x = 0.0f;
+            y = 25.0f;
+            z = 336.0f;
+            flag8 = 8;
+            break;
+        case 64:
+            open = 45;
+            x = 0.0f;
+            y = 47.0f;
+            z = 72.0f;
+            flag8 = 8;
+            radius = D_800A3120;
+            break;
+        default:
+            return;
+    }
+    x *= arg0->scaleX;
+    y *= arg0->scaleY;
+    scale = arg0->scaleZ;
+    z *= scale;
+    radius *= scale * scale;
+    if (arg0->unk7C == 0) {
+        arg0->unk7C = 2;
+        if (state == 3) {
+            arg0->angle = open;
+        }
+    }
+    timer = (arg0->unk7C >> 8) & 0xFF;
+    started = arg0->unk7C & 1;
+    accel = arg0->unk80;
+    speed = arg0->unk84;
+    func_15117DA4((u8 *)arg0, x, y, z, pos);
+    found = NULL;
+    if (state != 3 && state != 1) {
+        for (i = 0; i < D_8008FD8C; i++) {
+            actor = &D_800CC2D0[i];
+            if (actor->unk65 != 0) {
+                continue;
+            }
+            if (actor->unk104 != 0) {
+                continue;
+            }
+            if (actor->nested->unk17 != 0) {
+                continue;
+            }
+            if (actor->nested->unk27 != 0) {
+                continue;
+            }
+            if (actor->nested->unk6B >= 4) {
+                continue;
+            }
+            top = actor->y;
+            if (top + 40.0f < pos[1]) {
+                dy = top + actor->unkE6 - pos[1];
+                dz = actor->z - pos[2];
+                dist = dz * dz;
+                dist += (actor->x - pos[0]) * (actor->x - pos[0]) + dy * dy;
+                if (dist < radius) {
+                    found = actor;
+                    break;
+                }
+            }
+        }
+    }
+    if (found == NULL && state == 2) {
+        for (i = 0; i < D_8008FD8C; i++) {
+            other = &D_800CC2D0[i];
+            if (other->nested->unk6B != 0) {
+                found = other;
+                break;
+            }
+        }
+    }
+    if (found != NULL || state == 2) {
+        if (found != NULL && !started) {
+            func_15060A30(0x16B, found);
+        }
+        if (!flag4) {
+            state = 2;
+            if (!started) {
+                timer = 50;
+                started++;
+                accel = 0.0f;
+            }
+            if (found != NULL) {
+                if (timer != 0) {
+                    found->nested->unk6B = 1;
+                } else {
+                    found->nested->unk6B = 2;
+                }
+            }
+            if (timer != 0) {
+                delta = D_800BE9E4;
+                if (delta < timer) {
+                    timer -= delta;
+                } else {
+                    timer = 0;
+                }
+            } else {
+                speed += accel;
+                if (speed > 30.0f) {
+                    speed = 30.0f;
+                }
+                accel += D_800A3124;
+                if (accel > D_800A3128 && arg0->unk74 == 0) {
+                    func_15114D24(arg0, sound, 0x7D00, 0x5DC, 0xDAC, 0);
+                }
+                arg0->angle += speed;
+                if (arg0->angle >= open) {
+                    arg0->angle = open;
+                    state = 3;
+                    started = 0;
+                    speed = 0.0f;
+                    accel = 0.0f;
+                    func_15114D24(arg0, 0x14, 0x7D00, 0x5DC, 0xDAC, 4);
+                    if (found != NULL) {
+                        found->nested->unk6B = 0;
+                    }
+                }
+            }
+            if (found != NULL) {
+                func_15117DA4((u8 *)arg0, x, y, z, pos);
+                found->nested->unk6C = pos[0];
+                found->nested->unk6E = pos[1];
+                found->nested->unk70 = pos[2];
+            }
+        } else if (found != NULL) {
+            nested = found->nested;
+            if (nested != NULL) {
+                if (!started && nested->unk6B == 0) {
+                    timer = 50;
+                    started++;
+                }
+                if (timer != 0) {
+                    nested->unk6B = 3;
+                } else if (nested->unk6B == 3) {
+                    nested->unk6B = 4;
+                    started = 0;
+                }
+                if (timer != 0) {
+                    delta2 = D_800BE9E4;
+                    if (delta2 < timer) {
+                        timer -= delta2;
+                    } else {
+                        timer = 0;
+                    }
+                }
+            }
+        }
+        if (found != NULL && found->nested != NULL) {
+            func_15117DA4((u8 *)arg0, x, y, z, pos);
+            found->nested->unk6C = pos[0];
+            found->nested->unk6E = pos[1];
+            found->nested->unk70 = pos[2];
+        }
+    } else if (!flag8 || state == 1) {
+        if (arg0->angle > 0.0f) {
+            if (!started) {
+                started++;
+                accel = D_800A312C;
+            }
+            state = 1;
+            speed += D_800A3130;
+            if (speed > 30.0f) {
+                speed = 30.0f;
+            }
+            accel += D_800A3134;
+            arg0->angle -= speed;
+            if (arg0->angle <= 0.0f) {
+                arg0->angle = 0.0f;
+                started = 0;
+                state = 0;
+                accel = 0.0f;
+                speed = 0.0f;
+            }
+        }
+        if (found != NULL) {
+            found->nested->unk6B = 0;
+        }
+    }
+    arg0->motion &= ~3;
+    arg0->motion |= state;
+    arg0->unk7C &= 0xFE;
+    arg0->unk7C |= timer << 8;
+    arg0->unk7C |= started;
+    arg0->unk80 = accel;
+    arg0->unk84 = speed;
+    arg0->flags &= ~0x60;
+    arg0->flags = (state == 2 || (state == 0 && timer != 0)) ? arg0->flags | 0x20 : arg0->flags;
+}
 void func_151189AC(void *arg0, s32 arg1);
 
 void func_1511896C(void *arg0) {

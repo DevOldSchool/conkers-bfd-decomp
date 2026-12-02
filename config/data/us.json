@@ -1206,8 +1206,28 @@
         }
       },
       {
-        "address": "0x800997E8",
+        "address": "0x800997A0",
         "section": ".rodata.90840_b8",
+        "owner": {
+          "sources": [
+            "src/game/game_90840.c",
+            "src/done/game/game_90840.c"
+          ]
+        }
+      },
+      {
+        "address": "0x800997D0",
+        "section": ".rodata.90840_e8",
+        "owner": {
+          "sources": [
+            "src/game/game_90840.c",
+            "src/done/game/game_90840.c"
+          ]
+        }
+      },
+      {
+        "address": "0x800997E8",
+        "section": ".rodata.90840_100",
         "owner": {
           "sources": [
             "src/game/game_90840.c",
@@ -2296,6 +2316,16 @@
         }
       },
       {
+        "address": "0x800A3004",
+        "section": ".rodata",
+        "owner": {
+          "sources": [
+            "src/game/game_144C70.c",
+            "src/done/game/game_144C70.c"
+          ]
+        }
+      },
+      {
         "address": "0x800A3170",
         "section": ".rodata",
         "owner": {
@@ -3126,7 +3156,7 @@
         }
       },
       {
-        "address": "0x800A8AF4",
+        "address": "0x800A8AE8",
         "section": ".rodata.characterflamethrower_4",
         "owner": {
           "sources": [
@@ -3136,8 +3166,18 @@
         }
       },
       {
+        "address": "0x800A8AF4",
+        "section": ".rodata.characterflamethrower_10",
+        "owner": {
+          "sources": [
+            "src/game/effects/characterflamethrower.c",
+            "src/done/game/effects/characterflamethrower.c"
+          ]
+        }
+      },
+      {
         "address": "0x800A8AFC",
-        "section": ".rodata.characterflamethrower_8",
+        "section": ".rodata.characterflamethrower_14",
         "owner": {
           "sources": [
             "src/game/effects/characterflamethrower.c",
