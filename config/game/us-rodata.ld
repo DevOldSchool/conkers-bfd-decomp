@@ -957,8 +957,7 @@ ASSERT(SIZEOF(.game_rodata_15bd90) == 0x78, "game_15BD90 table extent changed")
 ASSERT(SIZEOF(.game_rodata_e4070) == 0x28, "game_E4070 table extent changed")
 ASSERT(SIZEOF(.game_rodata_1bfcb0) == 0x14, "game_1BFCB0 table extent changed")
 ASSERT(SIZEOF(.game_rodata_1bfdd0) == 0x14, "game_1BFDD0 emitter literal extent changed")
-ASSERT(SIZEOF(.game_rodata_12e540) == 0x10, "game_12E540 func_151019C4 literal extent changed")
-__game_rodata_12e540_payload_size = 0x4;
+ASSERT(SIZEOF(.game_rodata_12e540) == 0x4, "game_12E540 func_151019C4 literal extent changed")
 ASSERT(SIZEOF(.game_rodata_12f400) == 0xB0, "game_12F400 literal and table extent changed")
 ASSERT(SIZEOF(.game_rodata_ca630) == 0x148, "game_CA630 table extent changed")
 
@@ -1103,8 +1102,7 @@ ASSERT(SIZEOF(.game_rodata_1a7260) == 0xC, "game_1A7260 index table extent chang
 ASSERT(SIZEOF(.game_rodata_ffba0) == 0x28, "game_FFBA0 colour table and literal extent changed")
 ASSERT(SIZEOF(.game_rodata_100810_0) == 0x1C, "game_100810 func_150D3360 literal extent changed")
 ASSERT(SIZEOF(.game_rodata_100810_1c) == 0x14, "game_100810 func_150D4D58 literal extent changed")
-ASSERT(SIZEOF(.game_rodata_1028f0) == 0x30, "game_1028F0 func_150D54C8 literal extent changed")
-__game_rodata_1028f0_payload_size = 0x28;
+ASSERT(SIZEOF(.game_rodata_1028f0) == 0x28, "game_1028F0 func_150D54C8 literal extent changed")
 ASSERT(SIZEOF(.game_rodata_holtenrope_0) == 0xC, "holtenrope func_151B3A7C literal extent changed")
 ASSERT(SIZEOF(.game_rodata_holtenrope_c) == 0xC, "holtenrope func_151B3CF0 literal extent changed")
 ASSERT(SIZEOF(.game_rodata_holtenrope_18) == 0xC, "holtenrope func_151B42A4 literal extent changed")
@@ -1241,8 +1239,7 @@ ASSERT(SIZEOF(.game_rodata_1179b0) == 0x4,
 
 ASSERT(SIZEOF(.game_rodata_169510) == 0x34, "game_169510 table extent changed")
 ASSERT(SIZEOF(.game_rodata_1b0740) == 0x54, "game_1B0740 table and literal extent changed")
-ASSERT(SIZEOF(.game_rodata_1b1600) == 0x30, "game_1B1600 func_15184368 literal extent changed")
-__game_rodata_1b1600_payload_size = 0x28;
+ASSERT(SIZEOF(.game_rodata_1b1600) == 0x28, "game_1B1600 func_15184368 literal extent changed")
 
 ASSERT(SIZEOF(.game_rodata_blood_0) == 0x204, "effects/blood first table extent changed")
 ASSERT(SIZEOF(.game_rodata_blood_204) == 0x5C, "effects/blood second table extent changed")
