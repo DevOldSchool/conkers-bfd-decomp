@@ -23,13 +23,13 @@ The repeated 5000.0f is a separate literal slot in the reference assembly and in
 operands (2.0f, 100.0f, 600.0f, -200.0f, 200.0f, 10.0f, 1.0f, 0.25f, 0.5f, 185.0f, 5.0f) are built with `lui`. With
 the literals the function is `CURRENT (0)`.
 
-The generated `game_1B1600.o` has 0x30 bytes of `.rodata`: the ten constants in ROM order and 8 zero alignment bytes,
-with no data relocations. `config/game/us-rodata.ld` maps it as an INFO section at `0x800A7350` with a 0x30 extent
-assertion and a 0x28 payload; `config/data/us.json` records the owner. The following words `0x800A7378..0x800A7383`
-stay extern reads: the matched `func_15184DF0` loads `D_800A7378` (`3FA66666`, 1.3f) and the raw member
-`func_15186794` loads `0x800A7378..0x800A7380`. The informational alignment bytes `0x800A7378..0x800A737F` do not
-describe ROM contents and only the payload is compared. The words before `0x800A7350` (`0x800A7344..0x800A734F`, zero)
+The generated `game_1B1600.o` has 0x30 bytes of `.rodata`: the ten constants in ROM order and 8 zero assembler padding
+bytes, with no data relocations. `config/game/us-rodata.ld` maps it as an INFO section at `0x800A7350` and asserts a
+0x28 extent, so `scripts/trim_game_rodata.py` drops the padding at compile time; `config/data/us.json` records the
+owner. The following words `0x800A7378..0x800A7383` stay extern reads: the matched `func_15184DF0` loads `D_800A7378`
+(`3FA66666`, 1.3f) and the raw member `func_15186794` loads `0x800A7378..0x800A7380`. The ROM holds these literals where
+the padding would fall, so the padding cannot be linked. The words before `0x800A7350` (`0x800A7344..0x800A734F`, zero)
 follow the [game_1B0740 slot-type switch and scale constants](game_1b0740_jump_table_constants.md). Converting
-`func_15186794`'s literals to source would place them after these in the object and requires the payload to grow or
-a literal-pool split as described in [game rodata literal sub-pools](game_rodata_literal_sub_pools.md). No reference
+`func_15186794`'s literals to source would place them after these in the object and requires the payload to grow or a
+literal-pool split as described in [game rodata literal sub-pools](game_rodata_literal_sub_pools.md). No reference
 assembly, compiler flag or verifier change is involved.
