@@ -20,7 +20,7 @@ functions are `CURRENT (0)` with the literals; `func_15034EB4` previously read t
 `D_80097D60`. The `0.0f` comparison in `func_15034860` is built with `mtc1 $zero` and takes no pool word.
 
 The generated `game_61D10.o` has 0x30 bytes of `.rodata`: the 0x24-byte payload followed by 0xC zero alignment
-bytes. `config/game/us-rodata.ld` maps it as an INFO section at `0x80097D40` with a 0x30 extent assertion and a 0x24
-payload; `config/data/us.json` records the owner. The alignment bytes fall at 0x80097D64..0x80097D6F, which are zero
+bytes. `config/game/us-rodata.ld` maps it as an INFO section at `0x80097D40` with a 0x24 extent assertion, so
+`scripts/trim_game_rodata.py` drops the alignment bytes at compile time; `config/data/us.json` records the owner. The alignment bytes fall at 0x80097D64..0x80097D6F, which are zero
 in ROM and referenced by no function; the next unit's pool (`game_623D0`) starts at 0x80097D70. No reference
 assembly, compiler flag or verifier change is involved.

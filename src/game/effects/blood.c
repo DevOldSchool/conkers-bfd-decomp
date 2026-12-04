@@ -8,9 +8,6 @@
  * TODO: Implement these source-unit functions:
  * - func_15134E48
  * - func_15135480
- * - func_15136404
- * - func_15136F50
- * - func_151382E0
  * - func_1513A594
  *
  * Unmatched members use generated GLOBAL_ASM placeholders below.
@@ -909,7 +906,7 @@ s32 func_15135BF8(u8 *arg0) {
 }
 s32 func_15046460(Vec3f *, u16, f32, Game71820Hit *);
 void func_15143794(s16, s16, f32, void *);
-void func_151DB5D0(s32, void *, f32 *, f32, f32, f32, f32, s32, s32, s32,
+void func_151DB5D0(u8, void *, f32 *, f32, f32, f32, f32, s32, s32, s32,
                    s32, s32, u8, s32);
 void *func_151DA6F8(f32 *, f32 *, f32, s16, u8, f32, s32, u8, f32, f32, u8, u8, s32, s16, s16, s32, u8, s32);
 void func_151D9014(f32 *, f32 *, s32, f32, s32, s32, f32, s32, f32,
@@ -1013,58 +1010,38 @@ typedef struct Blood364Hit {
 } Blood364Hit;
 
 void func_1504715C(void *, void *);
-void func_151D9B8C(u8, f32, s32, s32, f32 *, s32, s32, s32, s32, s32, s32);
+void func_151D9B8C(u8, f32, s32, void *, f32 *, s32, s32, s32, s32, u8, s32);
 s32 func_15046C80(f32 *, u16, f32, void *);
 f32 func_150ADA68(void);
-extern f32 D_800A460C;
-extern f32 D_800A4610;
-extern f32 D_800A4614;
-extern f32 D_800A4618;
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_15136404 CURRENT (1329) */
-void func_15136404(Blood364Actor *actor, f32 radius, volatile s32 kind, s32 mode) {
+void func_15136404(Blood364Actor *actor, f32 radius, u8 kind, s32 mode) {
+    f32 scale;
+    f32 count;
     Blood364Hit hit;
     Vec3f probe;
     Vec3f output;
-    register f32 scale;
-    register f32 count;
-    register f32 cutoff;
-    register u32 random;
-    register u32 spread = 201;
-    register s16 *vertices;
-    register f32 *position;
 
-    if (actor != 0) {
-        scale = D_800A460C * radius * radius;
-        count = ((func_150ADA68() * D_800A4610) + 108.0f) * D_800A4614 * scale;
+    if (actor != NULL) {
+        scale = 3.1415927f * radius * radius;
+        count = ((func_150ADA68() * 305.0f) + 108.0f) * 0.000001f * scale;
         func_1504715C(&hit, actor);
-        vertices = hit.vertices;
-        position = &output.x;
-        if (count > 1.0f) {
-            cutoff = D_800A4618;
-            do {
-                random = func_150ADA20();
-                func_15143874((s16)(random & 0xFF), func_150ADA68() * radius, &probe.x, &probe.z);
-                probe.x += actor->position.x;
-                probe.z += actor->position.z;
-                probe.y = actor->position.y + 500.0f;
-                if ((func_15046C80(&probe.x, 0, actor->position.y - cutoff, &hit) != 0) && (hit.type != 3)) {
-                    output.x = probe.x;
-                    output.y = hit.height;
-                    output.z = probe.z;
-                    scale = func_150ADA68();
-                    random = func_150ADA20();
-                    func_151D9B8C(0, (scale * 20.0f) + 10.0f, ((random % 101U) + 100) & 0xFF,
-                        (s32)vertices, position, (func_150ADA20() % spread) + 400,
-                        1, 1, 0, (u8)kind, mode);
-                }
-                count -= 1.0f;
-            } while (count > 1.0f);
+        while (count > 1.0f) {
+            func_15143874(func_150ADA20() & 0xFF, func_150ADA68() * radius, &probe.x, &probe.z);
+            probe.x += actor->position.x;
+            probe.z += actor->position.z;
+            probe.y = actor->position.y + 500.0f;
+            if ((func_15046C80(&probe.x, 0, actor->position.y - 5000.0f, &hit) != 0) && (hit.type != 3)) {
+                output.x = probe.x;
+                output.y = hit.height;
+                output.z = probe.z;
+                func_151D9B8C(0, func_150ADA68() * 20.0f + 10.0f, ((func_150ADA20() % 101U) + 100) & 0xFF,
+                              hit.vertices, &output.x, (func_150ADA20() % 201U) + 400,
+                              1, 1, 0, kind, mode);
+            }
+            count -= 1.0f;
         }
     }
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_15136404 */
-#pragma GLOBAL_ASM("asm/nonmatchings/effects/blood/func_15136404.s")
 
 typedef struct {
     s32 values[4];
@@ -1410,7 +1387,101 @@ void func_15136C3C(Blood36C3CActor *arg0, u8 arg1, u8 arg2, u8 arg3, u8 arg4,
         }
     }
 }
-#pragma GLOBAL_ASM("asm/nonmatchings/effects/blood/func_15136F50.s")
+s32 func_15137C64(Vec3f *, Vec3f *, Vec3f *, s32, s32, Vec3f *, Vec3f *, Vec3f *);
+extern u8 D_800BE616;
+void func_151DC034(Vec3f *, f32, u8, s16, u8, u8, s32);
+s32 func_150AC9C0(f32, f32, f32, f32, f32, f32, void *, s16 *, f32 *, f32 *, f32 *, f32 *, s32 *, void *, f32);
+s32 func_15145C90(s32);
+
+void func_15136F50(Vec3f *arg0, Vec3f *arg1, Vec3f *arg2, u8 arg3, u8 arg4, s32 arg5) {
+    Vec3f start;
+    Vec3f end;
+    Vec3f dir;
+    Vec3f side;
+    Vec3f up;
+    u8 kind;
+    u8 splat;
+    u8 drip;
+    s32 count;
+
+    kind = arg3;
+    splat = 1;
+    drip = 1;
+    switch (func_15137C64(&start, &end, &dir, (s32)&side, (s32)&up, arg0, arg1, arg2)) {
+    case 0:
+        return;
+    case 2:
+        splat = 0;
+        drip = 0;
+        break;
+    }
+    func_151DC034(&start, (func_150ADA68() * 192) + 192, (func_150ADA20() % 101U) + 0x9B,
+                  (func_150ADA20() & 7) + 0xF, kind, arg4, arg5);
+    {
+        f32 sprayZ;
+        f32 sprayX;
+        Vec3f sprayVelocity;
+        f32 sprayScale;
+        f32 spraySpeed;
+
+        for (count = (func_150ADA20() & 3) + 4; count > 0; count--) {
+            sprayScale = (func_150ADA68() * 0.0929f) + 0.0643f;
+            func_15143874(func_150ADA20() & 0xFF, func_150ADA68() * 50, &sprayX, &sprayZ);
+            sprayVelocity.x = ((dir.x * 100) + (side.x * sprayX) + (up.x * sprayZ)) * sprayScale;
+            sprayVelocity.y = ((dir.y * 100) + (side.y * sprayX) + (up.y * sprayZ)) * sprayScale;
+            sprayVelocity.z = ((dir.z * 100) + (side.z * sprayX) + (up.z * sprayZ)) * sprayScale;
+            spraySpeed = func_150ADA68();
+            func_151DB5D0(kind, &end, &sprayVelocity.x, (spraySpeed * 80) + 120, 1.033618f, 0.959544f,
+                          func_150ADA68() * 0, (func_150ADA20() % 31U) + 0x1E, (func_150ADA20() % 156U) + 0x64,
+                          0x2E, 5, 0, arg4, arg5);
+        }
+    }
+    if (splat != 0) {
+        f32 dropZ;
+        f32 dropX;
+        Vec3f dropVelocity;
+        s16 i;
+        u32 dropAngle;
+        u32 dropSize;
+        f32 dropScale;
+
+        i = (func_150ADA20() & 3) + 4;
+        for (; i != 0; i--) {
+            dropAngle = func_150ADA20();
+            func_15143874(dropAngle & 0xFF, (func_150ADA68() * 2) + 6, &dropX, &dropZ);
+            dropVelocity.x = (side.x * dropX) + (up.x * dropZ);
+            dropVelocity.y = (side.y * dropX) + (up.y * dropZ);
+            dropVelocity.z = (side.z * dropX) + (up.z * dropZ);
+            dropSize = func_150ADA20();
+            dropScale = func_150ADA68();
+            func_151DA6F8(&start.x, &dropVelocity.x, 0.0f, (dropSize % 6U) + 8, 0xFF,
+                          (dropScale * 1.3000001f) + 1.9f, (func_150ADA20() % 3U) + 4, 0,
+                          1.0f, 1.0f, 1, kind, 0, 0x10, 0xF, 0, arg4, arg5);
+        }
+    }
+    if ((drip != 0) && (D_800BE616 != 0)) {
+        f32 splatZ;
+        f32 splatX;
+        s16 vertices[10];
+        Vec3f position;
+        f32 height;
+        s32 surface;
+
+        for (count = (func_150ADA20() & 3) + 3; count != 0; count--) {
+            func_15143874(func_150ADA20() & 0xFF, func_150ADA68() * 140, &splatX, &splatZ);
+            if ((func_150AC9C0(end.x, end.y, end.z,
+                               (dir.x * 100) + (side.x * splatX) + (up.x * splatZ),
+                               (dir.y * 100) + (side.y * splatX) + (up.y * splatZ),
+                               (dir.z * 100) + (side.z * splatX) + (up.z * splatZ),
+                               NULL, vertices, &position.x, &position.y, &position.z, &height, &surface, NULL, 0.0f) != 0) &&
+                (func_15145C90(surface) != 0) && (height < 1999.0f)) {
+                func_151D9B8C(kind, (func_150ADA68() * 16) + 25, ((func_150ADA20() % 156U) + 0x64) & 0xFF,
+                              vertices, &position.x, (func_150ADA20() % 101U) + 0x64, 1, 1, 1, arg4, arg5);
+            }
+        }
+    }
+}
+
 typedef struct BloodImpactActor {
     u8 pad0[4];
     u8 kind;
@@ -1834,7 +1905,7 @@ typedef struct Blood382E0Packet {
     s32 field_48;
 } Blood382E0Packet;
 
-void func_15153F18(s16 *, void *, s32, s32, s32);
+void func_15153F18(s16 *, void *, void *, u8, s32);
 extern u8 D_800A3FE6[];
 extern f32 D_800A4830;
 extern f32 D_800A4834;
@@ -1842,10 +1913,9 @@ extern f32 D_800A4838;
 extern f32 D_800A483C;
 extern f32 D_800A4840;
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_151382E0 CURRENT (1000) */
 void func_151382E0(f32 *arg0, s32 arg1, void *arg2, u8 arg3, s32 arg4) {
     Blood382E0Packet packet;
-    u8 kind;
+    s32 kind;
 
     kind = D_800A3FE6[arg1 * 0x10];
     if (kind != 2) {
@@ -1877,12 +1947,10 @@ void func_151382E0(f32 *arg0, s32 arg1, void *arg2, u8 arg3, s32 arg4) {
         } else {
             packet.field_3C = 0;
         }
-        func_15153F18(&packet.field_00, &packet.position, (s32)arg2,
+        func_15153F18(&packet.field_00, &packet.position, arg2,
                        arg3, arg4);
     }
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_151382E0 */
-#pragma GLOBAL_ASM("asm/nonmatchings/effects/blood/func_151382E0.s")
 typedef struct {
     f32 first, second, width, height;
     Vec3f angles, scale, position, velocity;
@@ -2053,7 +2121,7 @@ typedef struct Blood39578Particle {
     s32 flags;
 } Blood39578Particle;
 
-void func_151D9B8C(u8, f32, s32, s32, f32 *, s32, s32, s32, s32, s32, s32);
+void func_151D9B8C(u8, f32, s32, void *, f32 *, s32, s32, s32, s32, u8, s32);
 extern f32 D_800A486C;
 extern f32 D_800A4870;
 
@@ -2097,7 +2165,7 @@ s32 func_151389A8(Blood39578Particle *arg0, s32 arg1, s32 arg2,
         func_151D9B8C((u8)mode,
             ((randomScale * D_800A486C) + D_800A4870) *
                 ((arg0->size0 + arg0->size1) * 0.5f),
-            ((random % 101U) + 0x64) & 0xFF, arg5, &position.x,
+            ((random % 101U) + 0x64) & 0xFF, (void *)arg5, &position.x,
             (func_150ADA20() % 101U) + 0x50, 1, 1, 0,
             arg0->kind, arg0->color);
         *(f32 *)((u8 *)arg0 + 0x2C) = 0.0f;
@@ -2433,7 +2501,7 @@ s32 func_15139578(Blood39578Particle *arg0, s32 arg1, s32 arg2,
         func_151D9B8C((u8)mode,
             ((randomScale * D_800A48F8) + D_800A48FC) *
                 ((arg0->size0 + arg0->size1) * 0.5f),
-            ((random % 101U) + 100) & 0xFF, arg5, &position.x,
+            ((random % 101U) + 100) & 0xFF, (void *)arg5, &position.x,
             (func_150ADA20() % 144U) + 80, 1, 1, 0, arg0->kind, arg0->color);
     }
     return 1;

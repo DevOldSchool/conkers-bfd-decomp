@@ -9,8 +9,6 @@
  * - func_15086D94
  * - func_15087350
  * - func_150883B0
- * - func_150888A8
- * - func_15088F30
  * - func_1508907C
  * - func_150891E8
  * - func_1508A1BC
@@ -194,7 +192,7 @@ f32 func_15086D94(f32 arg0, f32 arg1, volatile f32 arg2, volatile f32 arg3, f32 
 #pragma GLOBAL_ASM("asm/nonmatchings/game_B4080/func_15086D94.s")
 
 s32 func_15086D48(s32);
-s32 func_150888A8(u8, u8, s8);
+u8 func_150888A8(u8, u8, s8);
 void func_15088824(void *);
 s32 func_10003C40(s32, s32, s32, s32);
 extern s32 D_800872A0, D_800D2394;
@@ -315,11 +313,11 @@ void func_15087CC0(void) {
         }
     }
 }
-s32 func_150888A8(u8, u8, s8);
+u8 func_150888A8(u8, u8, s8);
 
 void func_15087DCC(s32 arg0, s32 arg1) {
     u8 *temp_v1;
-    s8 temp_v0;
+    u8 temp_v0;
 
     if (D_800872A0 != 0) {
         temp_v1 = (void *)((arg0 * 0x84) + D_800872A0);
@@ -327,7 +325,7 @@ void func_15087DCC(s32 arg0, s32 arg1) {
             if (arg1 != 0) {
                 temp_v0 = func_150888A8((s32) *(u8 *)((u8 *)temp_v1 + 0x2B), *(u8 *)((u8 *)temp_v1 + 0x2C), 1);
                 *(s8 *)((u8 *)temp_v1 + 0x2D) = temp_v0;
-                *(s8 *)((u8 *)temp_v1 + 0x2E) = func_150888A8((s32) *(u8 *)((u8 *)temp_v1 + 0x2C), temp_v0 & 0xFF, 1);
+                *(s8 *)((u8 *)temp_v1 + 0x2E) = func_150888A8((s32) *(u8 *)((u8 *)temp_v1 + 0x2C), temp_v0, 1);
             }
             *(s8 *)((u8 *)temp_v1 + 0x2F) = (s8) arg1;
         }
@@ -537,9 +535,8 @@ typedef struct GameB4080SearchEntry {
     f32 phase8;
     f32 directionC;
     f32 direction10;
-    u8 pad14[0x18];
-    u8 node2C;
-    u8 pad2D[2];
+    u8 pad14[0x17];
+    u8 nodes2B[4];
     s8 group2F;
     u8 pad30;
     s8 actor31;
@@ -731,89 +728,49 @@ void func_15088824(void *arg0) {
     *(s8 *)((u8 *)arg0 + 0x49) = 0;
     *(f32 *)((u8 *)arg0 + 0x10) = 1.0f;
 }
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_150888A8 CURRENT (1432) */
-s32 func_150888A8(volatile s32 arg0, volatile u8 arg1, s8 arg2) {
-    s32 temp_s0;
-    s32 var_a0;
-    s32 var_a3;
-    s32 var_t0;
-    s32 var_t4;
-    s32 var_v1;
-    s32 temp_a2_2;
-    s32 temp_a2_3;
-    s32 temp_t0;
-    s32 temp_t2;
-    s32 temp_t3_2;
-    u8 *temp_a2;
-    u8 *temp_t1;
-    u8 *temp_t2_2;
-    u8 *temp_t3;
-    u8 *var_t1;
+typedef struct GameB4080PathNode {
+    /* 0x0 */ s16 pos[3];
+    /* 0x6 */ u8 unk_06[3];
+    /* 0x9 */ u8 links[5];
+    /* 0xE */ u8 type;
+    /* 0xF */ u8 unk_0F;
+} GameB4080PathNode;
 
-    temp_s0 = arg0 & 0xFF;
-    var_v1 = 0xFF;
-    var_a3 = 0xFF;
+u8 func_150888A8(u8 arg0, u8 arg1, s8 arg2) {
+    u8 best;
+    u8 alternate;
+    s32 wanted;
+    s32 i;
+    GameB4080PathNode *node;
+    GameB4080PathNode *other;
+
+    best = 0xFF;
+    alternate = 0xFF;
     if (arg2 != 0) {
-        var_a0 = 1;
+        wanted = 1;
     } else {
-        var_a0 = 2;
+        wanted = 2;
     }
-    temp_a2 = (void *)((arg1 * 0x10) + D_800D2350);
-    temp_t0 = *(u8 *)((u8 *)temp_a2 + 9);
-    if ((temp_t0 != 0xFF) && (temp_s0 != temp_t0)) {
-        temp_t1 = (void *)((temp_t0 * 0x10) + D_800D2350);
-        if (*(u8 *)((u8 *)temp_t1 + 0xE) == 0) {
-            if (var_a0 != *(u8 *)((u8 *)temp_t1 + 0xF)) {
-                var_v1 = temp_t0 & 0xFF;
-            } else {
-                var_a3 = temp_t0 & 0xFF;
-            }
-        }
-    }
-    var_t0 = 1;
-    var_t1 = (void *)(temp_a2 + 1);
-    var_t4 = var_v1;
-    do {
-        temp_a2_2 = *(u8 *)((u8 *)var_t1 + 9);
-        var_t0 += 2;
-        if ((temp_a2_2 != 0xFF) && (temp_s0 != temp_a2_2)) {
-            temp_t3 = (void *)((temp_a2_2 * 0x10) + D_800D2350);
-            if (*(u8 *)((u8 *)temp_t3 + 0xE) == 0) {
-                temp_t2 = *(u8 *)((u8 *)temp_t3 + 0xF);
-                if (var_a0 != temp_t2) {
-                    if ((var_t4 == 0xFF) || (temp_t2 != 0)) {
-                        var_v1 = temp_a2_2 & 0xFF;
-                        var_t4 = var_v1;
+    node = (GameB4080PathNode *)(D_800D2350 + arg1 * 0x10);
+    for (i = 0; i < 5; i++) {
+        if (node->links[i] != 0xFF && node->links[i] != arg0) {
+            other = &((GameB4080PathNode *)D_800D2350)[node->links[i]];
+            if (other->type == 0) {
+                if (wanted != other->unk_0F) {
+                    if (best == 0xFF || other->unk_0F != 0) {
+                        best = node->links[i];
                     }
                 } else {
-                    var_a3 = temp_a2_2 & 0xFF;
+                    alternate = node->links[i];
                 }
             }
         }
-        temp_t3_2 = *(u8 *)((u8 *)var_t1 + 0xA);
-        if ((temp_t3_2 != 0xFF) && (temp_s0 != temp_t3_2)) {
-            temp_t2_2 = (void *)((temp_t3_2 * 0x10) + D_800D2350);
-            if (*(u8 *)((u8 *)temp_t2_2 + 0xE) == 0) {
-                temp_a2_3 = *(u8 *)((u8 *)temp_t2_2 + 0xF);
-                if (var_a0 != temp_a2_3) {
-                    if ((var_t4 == 0xFF) || (temp_a2_3 != 0)) {
-                        var_v1 = temp_t3_2 & 0xFF;
-                        var_t4 = var_v1;
-                    }
-                } else {
-                    var_a3 = temp_t3_2 & 0xFF;
-                }
-            }
-        }
-        var_t1 += 2;
-    } while (var_t0 != 5);
-    if (var_t4 == 0xFF) {
-        var_v1 = var_a3 & 0xFF;
     }
-    return var_v1;
+    if (best == 0xFF) {
+        best = alternate;
+    }
+    return best;
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_150888A8 */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_B4080/func_150888A8.s")
 typedef struct GameB4080ProgressEntry {
     u8 pad0[8];
     f32 phase;
@@ -942,7 +899,7 @@ s32 func_15088A08(void *arg0, f32 arg1) {
 }
 
 s32 func_15088A08(void *, f32);
-void func_15088F30(f32 *, f32 *, f32 *, f32 *);
+void func_15088F30(GameB4080SearchEntry *, f32 *, f32 *, f32 *);
 f32 func_150497E0(f32 *, s32, f32);
 f32 func_150498A4(f32 *, s32, f32, f32 *);
 f32 func_15144BC8(f32);
@@ -975,7 +932,7 @@ void func_15088D58(GameB4080SearchActor *arg0) {
         do {
             again = 0;
             i = 0;
-            cursor = D_800D2350 + entry->node2C * 0x10;
+            cursor = D_800D2350 + entry->nodes2B[1] * 0x10;
             do {
                 link = cursor[9];
                 i++;
@@ -992,7 +949,7 @@ void func_15088D58(GameB4080SearchActor *arg0) {
             }
         } while (again != 0);
         entry->phase8 = 0.0f;
-        func_15088F30((f32 *)entry, xs, ys, zs);
+        func_15088F30(entry, xs, ys, zs);
         arg0->field14 = func_150498A4(xs, 0, entry->phase8, &x_derivative);
         arg0->field18 = func_150497E0(ys, 0, entry->phase8);
         arg0->field1C = func_150498A4(zs, 0, entry->phase8, &z_derivative);
@@ -1004,37 +961,30 @@ void func_15088D58(GameB4080SearchActor *arg0) {
         arg0->rotation76 = rotation;
     }
 }
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_15088F30 CURRENT (908) */
-void func_15088F30(f32 *arg0, f32 *arg1, f32 *arg2, f32 *arg3) {
+
+void func_15088F30(GameB4080SearchEntry *entry, f32 *arg1, f32 *arg2, f32 *arg3) {
     f32 x_delta;
     f32 z_delta;
-    u8 *cursor;
     s32 j;
     s32 i;
-    s32 link;
-    u8 *node;
-    u8 *target;
-    s32 none;
+    GameB4080PathNode *node;
+    GameB4080PathNode *target;
 
-    none = 0xFF;
-    for (i = 0, cursor = (u8 *)arg0; i != 4; i++) {
-        link = cursor[0x2B];
-        cursor++;
-        if (none != link) {
-            node = (u8 *)((link * 0x10) + (s32)D_800D2350);
+    for (i = 0; i != 4; i++) {
+        if (entry->nodes2B[i] != 0xFF) {
+            node = &((GameB4080PathNode *)D_800D2350)[entry->nodes2B[i]];
             target = node;
             for (j = 0; j < 5; j++) {
-                link = (node + j)[9];
-                if ((none != link) && (*(u8 *)((s32)D_800D2350 + link * 0x10 + 0xE) == 4)) {
-                    target = (u8 *)((link * 0x10) + (s32)D_800D2350);
+                if ((node->links[j] != 0xFF) && (((GameB4080PathNode *)D_800D2350)[node->links[j]].type == 4)) {
+                    target = &((GameB4080PathNode *)D_800D2350)[node->links[j]];
                     j = 5;
                 }
             }
-            x_delta = (f32) (*(s16 *)target - *(s16 *)node);
-            z_delta = (f32) (*(s16 *)(target + 4) - *(s16 *)(node + 4));
-            arg1[i] = (x_delta * *arg0) + (f32) *(s16 *)node;
-            arg2[i] = (f32) *(s16 *)(node + 2);
-            arg3[i] = (z_delta * *arg0) + (f32) *(s16 *)(node + 4);
+            x_delta = (f32) (target->pos[0] - node->pos[0]);
+            z_delta = (f32) (target->pos[2] - node->pos[2]);
+            arg1[i] = (x_delta * entry->value0) + (f32) node->pos[0];
+            arg2[i] = (f32) node->pos[1];
+            arg3[i] = (z_delta * entry->value0) + (f32) node->pos[2];
         } else {
             arg1[i] = (f32) (i << 6);
             arg2[i] = 0.0f;
@@ -1042,8 +992,6 @@ void func_15088F30(f32 *arg0, f32 *arg1, f32 *arg2, f32 *arg3) {
         }
     }
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_15088F30 */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_B4080/func_15088F30.s")
 #if 0 /* CONKER_DEFERRED_CANDIDATE func_1508907C CURRENT (2936) */
 u8 func_1508907C(u8 arg0, u8 arg1, u8 arg2, u8 arg3) {
     u8 *entry;
@@ -1139,7 +1087,7 @@ typedef struct {
 u8 func_1508907C(u8, u8, u8, u8);
 f32 func_15047C00(f32);
 f32 func_15047D60(f32);
-void func_1512D560(void *, s32, s32);
+void func_1512D560(void *, s32, void *);
 extern f32 D_8009DA0C;
 extern f32 D_8009DA10;
 extern s32 D_800BE9E4;
@@ -1166,8 +1114,8 @@ void func_150896EC(void *arg0, void *arg1, s32 arg2) {
     if (arg2 != 0) {
         packet->field10 = 0x78;
         packet->fieldC = D_8009DA0C;
-        func_1512D560(((GameB4080RailActor *)arg1)->field_318, 0xA, (s32)packet);
-        func_1512D560(((GameB4080RailActor *)arg1)->field_318, 6, model[0x23D]);
+        func_1512D560(((GameB4080RailActor *)arg1)->field_318, 0xA, packet);
+        func_1512D560(((GameB4080RailActor *)arg1)->field_318, 6, (void *)model[0x23D]);
         ((GameB4080RailEntry *)arg0)->active = 0;
         return;
     }
@@ -1187,7 +1135,7 @@ void func_150896EC(void *arg0, void *arg1, s32 arg2) {
         ((GameB4080RailEntry *)arg0)->y = ((GameB4080RailActor *)arg1)->y;
         ((GameB4080RailEntry *)arg0)->z = ((GameB4080RailActor *)arg1)->z;
         ((GameB4080RailEntry *)arg0)->phase = 0.0f;
-        func_1512D560(((GameB4080RailActor *)arg1)->field_318, 5, model[0x23D]);
+        func_1512D560(((GameB4080RailActor *)arg1)->field_318, 5, (void *)model[0x23D]);
         ((GameB4080RailEntry *)arg0)->active = 1;
     }
     ((GameB4080RailEntry *)arg0)->phase += D_8009DA10 * D_800BE9E4;
@@ -1238,7 +1186,7 @@ void func_150896EC(void *arg0, void *arg1, s32 arg2) {
     packet->field30 = 30.0f;
     packet->field34 = 30.0f;
     packet->field2C = 0.0f;
-    func_1512D560(((GameB4080RailActor *)arg1)->field_318, 7, (s32)packet);
+    func_1512D560(((GameB4080RailActor *)arg1)->field_318, 7, packet);
 }
 typedef struct {
     f32 radiusSq;

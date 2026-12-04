@@ -6,48 +6,58 @@
  *
  * TODO: Implement these source-unit functions:
  * - func_151733D8
- * - func_151733E4
  *
  * Unmatched members use generated GLOBAL_ASM placeholders below.
  */
 
 typedef struct Game1A0790Output {
-    u8 field0;
-    u8 field1;
-    u8 field2;
-    u8 field3;
-    s16 field4;
-    s16 field6;
-    s16 field8;
-    s16 fieldA;
-    u16 fieldC;
-    u16 fieldE;
+    u8 color[4];
+    u16 field4;
+    u16 field6;
+    u16 field8;
+    u16 fieldA;
+    s16 fieldC;
+    s16 fieldE;
 } Game1A0790Output;
 
+typedef struct Game1A0790Scene {
+    u16 unk_0;
+    u16 unk_2;
+    u8 unk_4;
+    u8 unk_5[3];
+    u8 unk_8[0x32];
+    s16 unk_3A;
+    s16 unk_3C;
+    s16 unk_3E;
+    s16 unk_40;
+    u8 unk_42[4];
+    s8 unk_46;
+} Game1A0790Scene;
+
 void func_151733E4(s32, s32, s32, s32, s32);
-extern s8 *D_800B0DF0;
-extern Game1A0790Output D_8008CC70;
+extern Game1A0790Scene *D_800B0DF0;
+extern Game1A0790Output D_8008CC70[];
 extern s8 D_800DD2E0;
 
 void func_151732E0(s32 arg0) {
     s8 temp_a0;
 
-    if ((*(s16 *)(D_800B0DF0 + 0x40) == *(s16 *)(D_800B0DF0 + 0x3C)) && (*(s16 *)(D_800B0DF0 + 0x3C) == 0)) {
-        *(s16 *)(D_800B0DF0 + 0x40) = 0x64;
+    if ((D_800B0DF0->unk_3C == D_800B0DF0->unk_40) && (D_800B0DF0->unk_3C == 0)) {
+        D_800B0DF0->unk_40 = 0x64;
     }
-    D_8008CC70.field0 = ((u8 *)D_800B0DF0)[0x42];
-    D_8008CC70.field1 = ((u8 *)D_800B0DF0)[0x43];
-    D_8008CC70.field2 = ((u8 *)D_800B0DF0)[0x44];
-    D_8008CC70.field3 = ((u8 *)D_800B0DF0)[0x45];
-    D_8008CC70.field4 = *(s16 *)(D_800B0DF0 + 0x3A);
-    D_8008CC70.field6 = *(s16 *)(D_800B0DF0 + 0x3C);
-    D_8008CC70.field8 = *(s16 *)(D_800B0DF0 + 0x3E);
-    D_8008CC70.fieldA = *(s16 *)(D_800B0DF0 + 0x40);
-    D_8008CC70.fieldC = *(u16 *)(D_800B0DF0 + 2);
-    D_8008CC70.fieldE = *(u16 *)D_800B0DF0;
-    if (D_800B0DF0[0x46] != -1) {
+    D_8008CC70[0].color[0] = D_800B0DF0->unk_42[0];
+    D_8008CC70[0].color[1] = D_800B0DF0->unk_42[1];
+    D_8008CC70[0].color[2] = D_800B0DF0->unk_42[2];
+    D_8008CC70[0].color[3] = D_800B0DF0->unk_42[3];
+    D_8008CC70[0].field4 = D_800B0DF0->unk_3A;
+    D_8008CC70[0].field6 = D_800B0DF0->unk_3C;
+    D_8008CC70[0].field8 = D_800B0DF0->unk_3E;
+    D_8008CC70[0].fieldA = D_800B0DF0->unk_40;
+    D_8008CC70[0].fieldC = D_800B0DF0->unk_2;
+    D_8008CC70[0].fieldE = D_800B0DF0->unk_0;
+    if (D_800B0DF0->unk_46 != -1) {
         D_800DD2E0 = 1;
-        temp_a0 = D_800B0DF0[0x46];
+        temp_a0 = D_800B0DF0->unk_46;
         func_151733E4((s32)temp_a0, (s32)temp_a0, arg0, 0, -1);
         return;
     }
@@ -64,27 +74,29 @@ void *func_151733D8(void *arg0, s32 arg1) {
 #pragma GLOBAL_ASM("asm/nonmatchings/game_1A0790/func_151733D8.s")
 s8 func_15173994(s32);
 extern u8 D_800DD2E4[];
-extern s16 D_800DD2E8;
-extern s16 D_800DD2EA;
-extern s16 D_800DD2EC;
-extern s16 D_800DD2EE;
+extern u16 D_800DD2E8;
+extern u16 D_800DD2EA;
+extern u16 D_800DD2EC;
+extern u16 D_800DD2EE;
 extern s16 D_800DD2F0;
-extern u16 D_800DD2F2;
-extern u16 D_800DD2F4;
+extern s16 D_800DD2F2;
+extern s16 D_800DD2F4;
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_151733E4 CURRENT (12429) */
 void func_151733E4(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
-    s32 i;
+    s32 i = 0;
     s32 *index;
     Game1A0790Output *out;
-    s32 from;
-    s32 to;
-    s16 *near;
-    s16 *far;
-    s16 *field8;
-    s16 *fieldA;
-    u16 *fieldC;
-    u16 *fieldE;
+    s16 from;
+    s32 j;
+    s16 to;
+    u16 *near;
+    u16 *far;
+    u16 *field8;
+    u16 *fieldA;
+    s16 *fieldC;
+    s16 *fieldE;
+    s32 start;
+    s32 end;
 
     D_800DD2F0 = arg3;
     if (arg4 == -1) {
@@ -96,15 +108,15 @@ void func_151733E4(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
         fieldC = &D_800DD2F2;
         fieldE = &D_800DD2F4;
     } else {
-        out = &(&D_8008CC70)[arg4];
-        near = &(&D_8008CC70)[arg4].field4;
-        far = &(&D_8008CC70)[arg4].field6;
-        field8 = &(&D_8008CC70)[arg4].field8;
-        fieldA = &(&D_8008CC70)[arg4].fieldA;
-        fieldC = &(&D_8008CC70)[arg4].fieldC;
-        fieldE = &(&D_8008CC70)[arg4].fieldE;
+        out = &D_8008CC70[arg4];
+        near = &out->field4;
+        far = &out->field6;
+        field8 = &out->field8;
+        fieldA = &out->fieldA;
+        fieldC = &out->fieldC;
+        fieldE = &out->fieldE;
     }
-    for (i = 0; i < 2; i++) {
+    while (i < 2) {
         if (i == 0) {
             index = &arg0;
         } else {
@@ -124,46 +136,47 @@ void func_151733E4(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
             *index = 2;
             break;
         }
+        i++;
     }
-    out->field0 = ((&D_8008CC70)[arg1].field0 - (&D_8008CC70)[arg0].field0) * arg3 / 4096 + (&D_8008CC70)[arg0].field0;
-    out->field1 = ((&D_8008CC70)[arg1].field1 - (&D_8008CC70)[arg0].field1) * arg3 / 4096 + (&D_8008CC70)[arg0].field1;
-    out->field2 = ((&D_8008CC70)[arg1].field2 - (&D_8008CC70)[arg0].field2) * arg3 / 4096 + (&D_8008CC70)[arg0].field2;
-    out->field3 = ((&D_8008CC70)[arg1].field3 - (&D_8008CC70)[arg0].field3) * arg3 / 4096 + (&D_8008CC70)[arg0].field3;
-    *near = (u16)(&D_8008CC70)[arg0].field4 + ((u16)(&D_8008CC70)[arg1].field4 - (u16)(&D_8008CC70)[arg0].field4) * arg3 / 4096;
-    *far = (u16)(&D_8008CC70)[arg0].field6 + ((u16)(&D_8008CC70)[arg1].field6 - (u16)(&D_8008CC70)[arg0].field6) * arg3 / 4096;
-    *field8 = (u16)(&D_8008CC70)[arg0].field8 + ((u16)(&D_8008CC70)[arg1].field8 - (u16)(&D_8008CC70)[arg0].field8) * arg3 / 4096;
-    *fieldA = (u16)(&D_8008CC70)[arg0].fieldA + ((u16)(&D_8008CC70)[arg1].fieldA - (u16)(&D_8008CC70)[arg0].fieldA) * arg3 / 4096;
-    if ((s16)(&D_8008CC70)[arg0].fieldC == -1) {
-        from = *(s16 *)(D_800B0DF0 + 2);
-    } else {
-        from = (s16)(&D_8008CC70)[arg0].fieldC;
+    for (j = 0; j < 4; j++) {
+        start = D_8008CC70[arg0].color[j];
+        end = D_8008CC70[arg1].color[j];
+        out->color[j] = (end - start) * arg3 / 4096 + start;
     }
-    if ((s16)(&D_8008CC70)[arg1].fieldC == -1) {
-        to = *(s16 *)(D_800B0DF0 + 2);
+    *near = (D_8008CC70[arg1].field4 - D_8008CC70[arg0].field4) * arg3 / 4096 + D_8008CC70[arg0].field4;
+    *far = (D_8008CC70[arg1].field6 - D_8008CC70[arg0].field6) * arg3 / 4096 + D_8008CC70[arg0].field6;
+    *field8 = (D_8008CC70[arg1].field8 - D_8008CC70[arg0].field8) * arg3 / 4096 + D_8008CC70[arg0].field8;
+    *fieldA = (D_8008CC70[arg1].fieldA - D_8008CC70[arg0].fieldA) * arg3 / 4096 + D_8008CC70[arg0].fieldA;
+    if (D_8008CC70[arg0].fieldC == -1) {
+        from = D_800B0DF0->unk_2;
     } else {
-        to = (s16)(&D_8008CC70)[arg1].fieldC;
+        from = D_8008CC70[arg0].fieldC;
+    }
+    if (D_8008CC70[arg1].fieldC == -1) {
+        to = D_800B0DF0->unk_2;
+    } else {
+        to = D_8008CC70[arg1].fieldC;
     }
     *fieldC = (to - from) * arg3 / 4096 + from;
-    if ((s16)(&D_8008CC70)[arg0].fieldE == -1) {
-        from = *(s16 *)D_800B0DF0;
+    if (D_8008CC70[arg0].fieldE == -1) {
+        from = D_800B0DF0->unk_0;
     } else {
-        from = (s16)(&D_8008CC70)[arg0].fieldE;
+        from = D_8008CC70[arg0].fieldE;
     }
-    if ((s16)(&D_8008CC70)[arg1].fieldE == -1) {
-        to = *(s16 *)D_800B0DF0;
+    if (D_8008CC70[arg1].fieldE == -1) {
+        to = D_800B0DF0->unk_0;
     } else {
-        to = (s16)(&D_8008CC70)[arg1].fieldE;
+        to = D_8008CC70[arg1].fieldE;
     }
     *fieldE = (to - from) * arg3 / 4096 + from;
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_151733E4 */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_1A0790/func_151733E4.s")
+
 extern void *D_800DBFF0;
 extern u8 D_800DBEA8[];
 extern u8 D_800DD2E4[];
 
 void func_151738C4(s32 arg0) {
-    if (D_800B0DF0[0x46] == -1) {
+    if (D_800B0DF0->unk_46 == -1) {
         if (*(s32 *)((u8 *)D_800DBFF0 + 0x5F0) & 1) {
             func_151733E4(6, 6, arg0, 0, -1);
             D_800DBEA8[0] = D_800DD2E4[0];
@@ -172,12 +185,12 @@ void func_151738C4(s32 arg0) {
             return;
         }
         func_151733E4(0, 0, arg0, 0, -1);
-        D_800DBEA8[0] = ((u8 *)D_800B0DF0)[5];
-        D_800DBEA8[1] = ((u8 *)D_800B0DF0)[6];
-        D_800DBEA8[2] = ((u8 *)D_800B0DF0)[7];
+        D_800DBEA8[0] = D_800B0DF0->unk_5[0];
+        D_800DBEA8[1] = D_800B0DF0->unk_5[1];
+        D_800DBEA8[2] = D_800B0DF0->unk_5[2];
     }
 }
 
 s8 func_15173994(s32 arg0) {
-    return D_800B0DF0[0x46];
+    return D_800B0DF0->unk_46;
 }

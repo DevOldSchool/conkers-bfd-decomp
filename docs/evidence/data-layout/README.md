@@ -8,6 +8,7 @@ Jump tables, literal pools and private storage have their own proof requirements
 
 - [Independent bounded DEFLATE replacement](us_independent_deflate.md)
 - [US complete bounded asset storage accounting](us_asset_storage_accounting.md)
+- [US decoder read-only symbols](us_decoder_rodata_symbols.md): scalar arrays and candidate-derived compiler constants.
 
 - [US bank-03 and bank-09 model reconstruction](us_model_reconstruction.md)
 
@@ -17,6 +18,8 @@ Jump tables, literal pools and private storage have their own proof requirements
 - [US jump tables exposed by the September 18 automation batch](automation_jump_tables.md)
 - [Recovered US switch table placement](blocked_switch_jump_tables.md)
 - [Entrypoint switch table](entrypoint_jump_table.md)
+- [US game_2DF70 scene switch tables](game_2df70_jump_tables.md)
+- [US game_30E90 collision probe constants](game_30e90_float_constants.md)
 - [US game_32740 view reset constants](game_32740_float_constants.md)
 - [US game_10BC70 float constant](game_10bc70_float_constant.md)
 - [US game_476D0 view angle constants](game_476d0_float_constants.md)
@@ -26,6 +29,7 @@ Jump tables, literal pools and private storage have their own proof requirements
 - [US game_2062D0 effect scale constant](game_2062d0_float_constant.md)
 - [US game_71820 look-at epsilon constants](game_71820_float_constants.md)
 - [US game_1B0740 slot-type switch and scale constants](game_1b0740_jump_table_constants.md)
+- [US game_1B1600 shadow projection float constants](game_1b1600_float_constants.md)
 - [US game_1FC5D0 gust constants](game_1fc5d0_float_constants.md)
 - [US game_1368C0 emitter constants](game_1368c0_float_constants.md)
 - [US game_11FF10 emitter constants](game_11ff10_float_constants.md)
@@ -33,16 +37,23 @@ Jump tables, literal pools and private storage have their own proof requirements
 - [US game_3E890 scene constants](game_3e890_float_constants.md)
 - [US game_3F820 impact scale constant](game_3f820_float_constant.md)
 - [US game_100810 spawn effect constants](game_100810_float_constants.md)
+- [US game_1028F0 dust particle float constants](game_1028f0_float_constants.md)
 - [US game_10A350 emission threshold constant](game_10a350_float_constant.md)
 - [US game_147C70 ripple constants](game_147c70_float_constants.md)
 - [US game_1E26F0 beam strip constants](game_1e26f0_float_constants.md)
+- [US game_357F0 region sample constants](game_357f0_float_constants.md)
 - [US game_360A0 descriptor constants](game_360a0_float_constants.md)
 - [US game_113D60 emitter constants](game_113d60_float_constants.md)
 - [US game_FD1D0 prompt string and constant](game_fd1d0_prompt_constants.md)
 - [US game_1A20A0 float constants](game_1a20a0_float_constants.md)
 - [US game_1A48C0 vertex effect constants](game_1a48c0_float_constants.md)
 - [US game_1199D0 emitter constants](game_1199d0_float_constants.md)
+- [US game_1DEF60 billboard emitter constants](game_1def60_float_constants.md)
 - [US game_DBA60 spark burst float constants](game_dba60_float_constants.md)
+- [US game_F52B0 camera float constants](game_f52b0_float_constants.md)
+- [US game_193130 degree-to-radian constant](game_193130_float_constant.md)
+- [US game_157840 depth blend constant](game_157840_float_constant.md)
+- [US game_1F3780 trail float constants](game_1f3780_float_constants.md)
 - [US game_DC6B0 particle float constants](game_dc6b0_float_constants.md)
 - [US game_155C90 camera blend constants](game_155c90_float_constants.md)
 - [US game_156160 camera follow constants](game_156160_float_constants.md)
@@ -60,6 +71,7 @@ Jump tables, literal pools and private storage have their own proof requirements
 - [US game_1188E0 burst spread scale](game_1188e0_float_constant.md)
 - [US game_11D830 float constant](game_11d830_float_constant.md)
 - [US game_12CCF0 sparkle float constants](game_12ccf0_float_constants.md)
+- [US game_12E540 beam length clamp float constant](game_12e540_float_constant.md)
 - [US game_131F30 spark float constants](game_131f30_float_constants.md)
 - [US game_123D40 spawn float constants](game_123d40_float_constants.md)
 - [US game_133190 float constants](game_133190_float_constants.md)
@@ -89,6 +101,8 @@ Jump tables, literal pools and private storage have their own proof requirements
 - [US game_83300 velocity float constants](game_83300_float_constants.md)
 - [US game rodata literal sub-pools](game_rodata_literal_sub_pools.md)
 - [US game_97AA0 float constants](game_97aa0_float_constants.md)
+- [US game_BC510 sprite pulse float constants](game_bc510_float_constants.md)
+- [US game_1EC390 counter placement scale float constant](game_1ec390_float_constant.md)
 - [US game_CDE80 zone edge float constant](game_cde80_float_constant.md)
 - [US game_DE5A0 float constants](game_de5a0_float_constants.md)
 - [US game_DF2D0 particle float constants](game_df2d0_float_constants.md)
@@ -134,6 +148,7 @@ Jump tables, literal pools and private storage have their own proof requirements
 - [US switch table for game_1BFCB0](game_1bfcb0_jump_table.md)
 - [US switch table for game_CA630](game_ca630_jump_table.md)
 - [US switch table for game_CBDB0](game_cbdb0_jump_table.md)
+- [US format string and switch table for game_CCD00](game_ccd00_jump_table.md)
 - [US switch tables for game_C3E20](game_c3e20_jump_table.md)
 - [US switch table for game_E4070](game_e4070_jump_table.md)
 - [US switch tables for game_15D730](game_15d730_jump_tables.md)
@@ -189,4 +204,29 @@ record when extending the same claim.
 
 - [US animation-control records](us_animation_control_reconstruction.md): 82 bank-0F entries with typed routes, events, action phases and behavior instructions.
 
+- [US scene structures](us_scene_structures.md): native directories, generated alignment and bounded collision-cylinder groups.
+- [US model placements](us_model_placements.md): compressed prop records and additional typed scene parameters with disjoint ownership.
+- [US spawn records](us_spawn_records.md): typed compressed scene lists with an explicitly excluded unresolved record stream.
+- [US scene headers and lookup lists](us_scene_headers.md): typed native fields, generated indexes and alignment; unknown header bytes excluded.
+- [US standalone model-bank alignment](us_model_alignment.md): padding derived from typed directory boundaries.
+- [US native asset directories](us_asset_directory_reconstruction.md): typed offsets, sizes and flags; backing excluded from credit.
+- [US MP3 source metadata fields](us_mp3_metadata_fields.md): bounded text fields with post-terminator residue excluded.
+- [US save-field widths](us_save_field_widths.md): 69 native save/load bit widths, with trailing storage excluded.
+- [US camera tracks](us_camera_tracks.md): four native six-float delta streams with fresh compression.
+- [US collision-control subset](us_collision_controls.md): 16 bank-0F entries with 42 typed response records; unresolved byte 33 is constrained to zero, and other entries remain excluded.
+- [US MP3 directory and alignment](us_mp3_layout.md): 462 typed index records and 368 generated minimal alignment spans, compared through their actual linker objects.
+- [US menu text](us_menu_text.md): 438 editable strings, four named inline icon codes, derived string alignment and a typed nested directory.
+- [US dialogue](us_dialogue.md): language directories, pages with native renderer controls and 16-bit audio IDs, with fresh compression and separate external gaps.
+- [US MP3 animation-command fields](us_mp3_cue_fields.md): native action and duration fields; two unconsumed bytes per record remain excluded.
+- [US duplicated model normals](us_duplicate_model_normals.md): bank-04 model 58, whose unexplained child prefix duplicates the primary model's 28 typed normal tables.
+- [US short model normals](us_short_model_normals.md): bank-03 model 66, with an explicit 16-pair normal table verified against every loaded cache slot.
+
 - [Light nested switch tables](effects_light_jump_tables.md): both ROM-backed dispatch tables for `func_151604A0`.
+- [US SDK literal and VI symbol metadata](us_sdk_literal_symbols.md): candidate-instruction literal widths and a compiled 80-byte video-mode layout, with comparison-only metadata repairs.
+
+- [US SDK runtime pointer metadata](us_sdk_pointer_symbols.md): candidate-bounded switches, existing callback aliases, preserved runtime inputs and independent full-span link proofs.
+
+- [US sound strings and declared SDK globals](us_sdk_sound_symbols.md): two bounded format literals, a 16-entry switch and source-proven sound/timer/thread data.
+- [US game_185560 unit-owned initialized data](game_185560_data.md)
+- [US GAME unit-owned initialized data](game_unit_data.md)
+- [US GAME .rodata word packing](game_rodata_word_packing.md)

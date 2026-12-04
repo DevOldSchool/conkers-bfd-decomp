@@ -211,3 +211,29 @@ accepted source declares the `group` local inside each case block
 `-O2 -g3`, so the end of a block that declares a local emits a block-end label,
 which keeps the last `sw` out of the following `b` delay slot. No label,
 unused local or other no-op construct remains.
+
+## func_15081E78 table and literal in game_AEB40
+
+`func_15081E78` dispatches its `switch (arg2)` for type-1 hits through the
+17-word `jtbl_8009CBE4_game` (0x8009CBE4..0x8009CC27) and loads its only
+literal, 182.04445f (`43360B61`), from 0x8009CC28. 0x8009CC2C is zero and
+0x8009CC30..0x8009CC3F hold other words outside this object. The compiled
+object `.rodata` grows from 0x190 to 0x1E0: the new table at offset 0, the
+literal at 0x44, then the unchanged `func_150829D8` and `func_15083384`
+tables at 0x48 and 0x15C, and 0xC zero alignment bytes. Mapping the object at
+one base would misplace the existing tables, so `scripts/split_game_rodata.py`
+now splits `game_AEB40`:
+
+| Object offset | Size | Runtime address | Kind / integrated HI16 / LO16 sites |
+| --- | --- | --- | --- |
+| 0x0 | 0x44 | 0x8009CBE4 | table, 0x850 / 0x858 |
+| 0x44 | 0x4 | 0x8009CC28 | pool (func_15081E78) |
+| 0x48 | 0x114 | 0x8009CC40 | table, 0x138C / 0x1394 (unchanged address) |
+| 0x15C | 0x78 | 0x8009CD54 | table, 0x1D14 / 0x1D1C (unchanged address) |
+
+The ROM words of the new table are `15081F04 1508202C 1508202C 15081F50
+15081EFC 15081F0C 1508202C 15081FF4 15081FF4 15081F14 15081F1C 15081F24
+1508202C 1508202C 1508202C 1508202C 15081EF4`; each relocated object word
+differs by the unit text base 0x15081690. `verify_game_rodata.py` matched all
+four linked sections against the US ROM in the round-32 integrated build.
+`D_8009CBE0` (9999999.0f) stays an extern owned by `func_15081690`.

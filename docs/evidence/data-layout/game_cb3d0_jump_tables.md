@@ -33,8 +33,9 @@ bytes at `0x8009F3C8..0x8009F3CF` are zero, and the next reviewed table
 `0x8009F2FC`.
 
 `config/game/us-rodata.ld` maps `game_CB3D0.o(.rodata)` to `0x8009F300` as an
-informational section with `SUBALIGN(4)`, an exact 0xD0-byte size assertion and
-a 0xC8-byte payload-size symbol, and `config/data/us.json` records the owner.
+informational section with `SUBALIGN(4)` and an exact 0xC8-byte size assertion,
+so `scripts/trim_game_rodata.py` drops the object's zero assembler padding, and
+`config/data/us.json` records the owner.
 The float constants in this unit (`1/65536`, `65536.0` and `0.1`) are built
 with `lui`/`ori` immediates and emit no `.rodata`. No compiler flag, reference
 assembly or verifier change is involved.

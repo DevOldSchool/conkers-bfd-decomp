@@ -10,9 +10,7 @@
  * - func_1511B51C
  * - func_1511B7D4
  * - func_1511BEBC
- * - func_1511CB44
  * - func_1511D394
- * - func_1511D9E4
  * - func_1511DF6C
  *
  * Unmatched members use generated GLOBAL_ASM placeholders below.
@@ -501,7 +499,193 @@ extern f32 D_800A31F4;
 void func_1511CB2C(s32 arg0, f32 *arg1) {
     *arg1 = D_800A31F4;
 }
-#pragma GLOBAL_ASM("asm/nonmatchings/game_1483E0/func_1511CB44.s")
+typedef struct Game1483E0Vertex {
+    s16 x, y, z, flag, s, t;
+    u8 color[4];
+} Game1483E0Vertex;
+
+typedef struct Game1483E0FlameState {
+    u8 *offsets;
+    u16 phase;
+    u16 speed;
+    f32 amplitude;
+    struct CharacterFlamethrowerPanel *panel;
+    u8 pulse;
+    u8 pulse_offset;
+    u8 pulsing;
+    u8 speed_offset;
+    f32 angle;
+    Game1483E0UvPair *coords;
+} Game1483E0FlameState;
+
+typedef struct Game1483E0Flame {
+    u8 pad0[0x10];
+    s16 x, y, z;
+    u16 count;
+    u8 pad18[8];
+    Game1483E0Vertex *buffers[2];
+    Game1483E0Vertex *source;
+    u8 pad2C[0x46];
+    u8 kind;
+    u8 pad73[9];
+    Game1483E0FlameState *state;
+    u8 pad80[0xA];
+    u8 alpha;
+} Game1483E0Flame;
+
+void *func_10003C40(s32, s32, s32, s32);
+void func_15094AB8(void *, void *, s32, f32, s32, s32);
+extern s32 D_800902D8;
+extern u8 D_800BE9C0;
+
+void func_1511CB44(Game1483E0Flame *arg0) {
+    Game1483E0Vertex *dst;
+    Game1483E0Vertex *src;
+    Game1483E0FlameState *state;
+    s32 i;
+    f32 scale;
+    f32 base;
+    f32 sine;
+    s32 created;
+    f32 weight;
+    f32 z;
+    u32 speed;
+    u16 half;
+    u32 shade;
+    f32 height;
+    f32 floor;
+    f32 limit;
+    u8 phase;
+    s32 mode;
+    s32 offset;
+    f32 rate;
+    s32 wave_s;
+    s32 wave_t;
+
+    rate = 0.0f;
+    if (D_800BE9F0 == 4) {
+        mode = 0;
+    } else if (D_800BE9F0 == 0x13) {
+        mode = 1;
+        if (arg0->kind == 0xFE) {
+            rate = 0.453f;
+            wave_s = 0x20;
+            wave_t = 0x20;
+        }
+    } else {
+        return;
+    }
+    func_1511CB2C((s32)arg0, &base);
+    base -= arg0->z;
+    if (arg0->state == NULL) {
+        created = 1;
+        arg0->state = func_10003C40(0x1C, 1, 0, 0);
+        state = arg0->state;
+        state->offsets = func_10003C40(arg0->count, 1, 0, 0);
+        if (rate != 0.0f) {
+            state->coords = func_10003C40(arg0->count * 4, 1, 0, 0);
+            i = 0;
+            while (i < arg0->count) {
+                state->coords[i].s = arg0->source[i].s - 0x2000;
+                state->coords[i].t = arg0->source[i].t - 0x2000;
+                i++;
+            }
+            state->angle = 0.0f;
+        }
+    } else {
+        created = 0;
+    }
+    state = arg0->state;
+    if (created) {
+        if (mode == 0) {
+            state->speed = 0x1DA;
+            state->speed_offset = 0x6D;
+            state->amplitude = 100.0f;
+            scale = 0.1f;
+        } else {
+            scale = 1.0f;
+            state->speed = 0x259;
+            state->speed_offset = 0x6D;
+            state->amplitude = 36.0f;
+        }
+        state->phase = 0;
+        src = arg0->source;
+        dst = arg0->buffers[D_800BE9C0];
+        for (i = 0; i < arg0->count; i++) {
+            weight = base - arg0->source[i].z;
+            state->offsets[i] = weight * scale;
+            dst->x = src->x + arg0->x;
+            dst->z = src->z + arg0->z;
+            dst++;
+            src++;
+        }
+        state->pulsing = 0;
+        state->pulse = 0;
+        if (D_800BE9F0 == 4) {
+            if (arg0->kind != 0xF2) {
+                if (arg0->kind == 0xF1) {
+                    state->pulse_offset = 0;
+                } else {
+                    state->pulse_offset = 0x80;
+                }
+                state->pulsing = 1;
+            }
+        }
+        if (mode == 1) {
+            state->panel = func_15195FB0((struct CharacterFlamethrowerDispatch *)arg0, D_800902D8, 0, 0, 0, 0, 8);
+        }
+    }
+    dst = arg0->buffers[D_800BE9C0];
+    src = arg0->source;
+    phase = state->phase >> 8;
+    floor = 0.81f;
+    limit = 12000.0f;
+    for (i = 0; i < arg0->count; i++) {
+        sine = func_150489B0(state->offsets[i] + phase);
+        height = (f32)(src->y + arg0->y) + sine * state->amplitude;
+        if (mode == 0) {
+            z = src->z + arg0->z;
+            if (z < limit) {
+                sine = sine + 1.0f;
+                sine *= 0.5f;
+                weight = (z - limit) * ((1.0f - floor) * sine + floor);
+                z = limit + weight;
+                dst->z = z;
+            }
+        }
+        dst->y = height;
+        if (state->pulsing == 0) {
+            sine += 1.0f;
+            shade = 32.5f * sine + 190.0f;
+            dst->color[0] = shade;
+            dst->color[1] = shade;
+            dst->color[2] = shade;
+        }
+        dst++;
+        src++;
+    }
+    speed = state->speed;
+    if (mode == 0) {
+        offset = state->speed_offset;
+        half = state->speed >> 1;
+        sine = (func_150489B0((state->phase >> 8) + offset) + 1.0f) * 0.5f * half;
+        speed = (u16)(half + sine);
+    }
+    state->phase -= speed * D_800BE9E4;
+    if (state->pulsing != 0) {
+        state->pulse += D_800BE9E4 * 2;
+        arg0->alpha = ((func_150489B0(state->pulse + state->pulse_offset) + 1.0f) * 0.5f * 205.0f + 50.0f);
+    }
+    if (rate != 0.0f) {
+        func_15094AB8(arg0->buffers[D_800BE9C0], state->coords, arg0->count, state->angle, wave_s, wave_t);
+        state->angle += rate;
+        if (state->angle >= 360.0f) {
+            state->angle -= 360.0f;
+        } else if (state->angle < 0.0f) {
+            state->angle += 360.0f;
+        }
+    }
+}
 #pragma GLOBAL_ASM("asm/nonmatchings/game_1483E0/func_1511D394.s")
 typedef struct Game1483E0WaveState {
     Game1483E0UvPair *coords;
@@ -570,10 +754,6 @@ void func_1511D7BC(Game1483E0WaveMesh *arg0) {
     }
     func_1511A494(arg0, &state->field4, &state->field8);
 }
-typedef struct Game1483E0Vertex {
-    s16 x, y, z, flag, s, t;
-    u8 color[4];
-} Game1483E0Vertex;
 typedef struct Game1483E0Texcoord {
     s16 s, t;
 } Game1483E0Texcoord;
@@ -591,64 +771,39 @@ typedef struct Game1483E0Mesh {
     f32 phase;
 } Game1483E0Mesh;
 void *func_10003C40(s32, s32, s32, s32);
-void func_15094AB8(s32, s32, s32, f32, s32, s32);
+void func_15094AB8(void *, void *, s32, f32, s32, s32);
 extern f64 D_800A3208;
 extern u8 D_800BE9C0;
 extern s32 D_800BE9E4;
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_1511D9E4 CURRENT (1400) */
 void func_1511D9E4(Game1483E0Mesh *arg0) {
     Game1483E0Texcoord *coords;
-    Game1483E0Texcoord *cursor;
     s32 index;
-    s32 flags;
-    s32 offset;
+    s32 hi;
+    u8 mid;
     f32 delta;
-    Game1483E0Texcoord *existing;
-    Game1483E0Texcoord *allocated;
-    s16 x, y, z;
 
-    existing = arg0->coords;
-    if (existing == 0) {
-        allocated = func_10003C40(arg0->count * 4, 1, 0, 0);
-        arg0->coords = allocated;
-        coords = allocated;
-        index = 0;
-        offset = 0;
-        cursor = allocated;
-        while (index < arg0->count) {
-            cursor->s = (*(Game1483E0Vertex *)((u8 *)arg0->source + offset)).s - 0x2000;
-            cursor->t = (*(Game1483E0Vertex *)((u8 *)arg0->source + offset)).t - 0x2000;
-            cursor++;
-            index++;
-            offset += 0x10;
+    if (arg0->coords == NULL) {
+        arg0->coords = func_10003C40(arg0->count * 4, 1, 0, 0);
+        coords = arg0->coords;
+        for (index = 0; index < arg0->count; index++) {
+            coords[index].s = arg0->source[index].s - 0x2000;
+            coords[index].t = arg0->source[index].t - 0x2000;
         }
-        index = 0;
-        offset = 0;
-        while (index < arg0->count) {
-            x = (*(Game1483E0Vertex *)((u8 *)arg0->source + offset)).x + arg0->x;
-            (*(Game1483E0Vertex *)((u8 *)arg0->buffers[1] + offset)).x = x;
-            (*(Game1483E0Vertex *)((u8 *)arg0->buffers[0] + offset)).x = x;
-            y = (*(Game1483E0Vertex *)((u8 *)arg0->source + offset)).y + arg0->y;
-            (*(Game1483E0Vertex *)((u8 *)arg0->buffers[1] + offset)).y = y;
-            (*(Game1483E0Vertex *)((u8 *)arg0->buffers[0] + offset)).y = y;
-            z = (*(Game1483E0Vertex *)((u8 *)arg0->source + offset)).z + arg0->z;
-            (*(Game1483E0Vertex *)((u8 *)arg0->buffers[1] + offset)).z = z;
-            (*(Game1483E0Vertex *)((u8 *)arg0->buffers[0] + offset)).z = z;
-            index++;
-            offset += 0x10;
+        for (index = 0; index < arg0->count; index++) {
+            arg0->buffers[0][index].x = arg0->buffers[1][index].x = arg0->source[index].x + arg0->x;
+            arg0->buffers[0][index].y = arg0->buffers[1][index].y = arg0->source[index].y + arg0->y;
+            arg0->buffers[0][index].z = arg0->buffers[1][index].z = arg0->source[index].z + arg0->z;
         }
+    } else {
+        coords = arg0->coords;
     }
-    else {
-        coords = existing;
-    }
-    flags = arg0->flags;
-    delta = (f32)((f64)(f32)(s16)flags * D_800A3208);
-    arg0->phase += delta * (f32)D_800BE9E4;
-    func_15094AB8((s32)arg0->buffers[D_800BE9C0], (s32)coords, arg0->count, arg0->phase, flags >> 24, (flags >> 16) & 0xFF);
+    hi = arg0->flags >> 24;
+    mid = arg0->flags >> 16;
+    delta = (f32)(s16)(arg0->flags & 0xFFFF) * D_800A3208;
+    arg0->phase += delta * D_800BE9E4;
+    func_15094AB8(arg0->buffers[D_800BE9C0], coords, arg0->count, arg0->phase, hi, mid);
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_1511D9E4 */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_1483E0/func_1511D9E4.s")
 /* Call context: func_10003C40: unique active project prototype */
 void * func_10003C40(s32, s32, s32, s32);
 f32 func_15047C00(f32);                             /* extern */

@@ -12,10 +12,8 @@
  * TODO: Implement these source-unit functions:
  * - func_1513CBF0
  * - func_1513D6FC
- * - func_1513DB00
  * - func_1513E13C
  * - func_1513E2AC
- * - func_1513E6E8
  * - func_1513F114
  * - func_1513FAB4
  * - func_151406AC
@@ -401,7 +399,7 @@ void func_151441A4(s16 *, s16 *, s16 *, s16 *, u8, u8, u8, s32, u8, u8, u8, u8, 
 void func_151442FC(s16 *, s16 *, s16 *, s16 *, u8, u8, u8, u8, u8, u8, u8, u8, u8, u8);
 s32 func_151462C8(s32, u8 *, u8, u8 *, u8, s16, f32 *, u8, s32);
 extern s32 D_800A4AC8[][2];
-extern s32 D_800D2C9C;
+extern u32 D_800D2C9C;
 
 #if 0 /* CONKER_DEFERRED_CANDIDATE func_1513CBF0 */
 Gfx *func_1513CBF0(Gfx *gdl, Game169510DrawOwner *owner, s16 viewport) {
@@ -555,11 +553,46 @@ void func_1513CFE4(void *arg0) {
         if (expired != 0) func_1516972C(arg0);
     }
 }
+typedef struct Game169510EffectDescriptor {
+    u8 texture;
+    u8 unk_01;
+    u16 modes;
+    u8 unk_04[4];
+    s32 frame;
+    s32 speed;
+    u8 red;
+    u8 green;
+    u8 blue;
+    u8 intensity;
+    u8 unk_14[8];
+    f32 position[3];
+    u8 unk_28[0x18];
+    s32 flags;
+    u8 alpha;
+    u8 blend;
+    u8 colorMode;
+    u8 alphaMode;
+    s16 *visibility;
+    u8 viewportMask;
+    u8 unk_4D[3];
+    s32 transformMode;
+    u8 unk_54[4];
+} Game169510EffectDescriptor;
+
+typedef struct Game169510EffectAttachment {
+    s32 resource;
+    u8 flagA0;
+    u8 padA1[3];
+    s32 resources[4];
+    void *resourceState;
+    s32 fieldB8;
+} Game169510EffectAttachment;
+
 typedef struct Game169510Effect {
     u8 pad0[0x10];
     s32 active;
     s32 state;
-    u8 descriptor[0x58];
+    Game169510EffectDescriptor descriptor;
     u8 type;
     u8 variant;
     u8 flag72;
@@ -573,15 +606,10 @@ typedef struct Game169510Effect {
     u8 flag95;
     u8 pad96[2];
     s32 field98;
-    s32 resource;
-    u8 flagA0;
-    u8 padA1[3];
-    s32 resources[4];
-    void *resourceState;
-    s32 fieldB8;
+    Game169510EffectAttachment attachment;
     u8 padBC[4];
     u8 transform[0x40];
-    u8 data[0x10];
+    s32 instances[4];
 } Game169510Effect;
 
 void func_100226F0(void *, s32);
@@ -615,15 +643,15 @@ void *func_1513D2F0(s32 arg0, s32 arg1, u8 arg2, u8 arg3, u8 arg4,
     if (effect == 0) {
         return 0;
     }
-    func_10022EC0(effect->descriptor, (void *)arg0, 0x58);
+    func_10022EC0(&effect->descriptor, (void *)arg0, 0x58);
     effect->type = arg2;
     effect->variant = arg3;
     effect->flag72 = arg4;
     effect->flag73 = arg5;
     effect->flag74 = 0;
-    func_100226F0(effect->data, 0x10);
+    func_100226F0(effect->instances, 0x10);
     cursor = effect->transform;
-    func_1513FFF4(cursor, effect->descriptor[0], arg6);
+    func_1513FFF4(cursor, effect->descriptor.texture, arg6);
     func_151400D0(cursor, (void *)arg1);
     effect->active = 1;
     effect->state = 0;
@@ -632,9 +660,9 @@ void *func_1513D2F0(s32 arg0, s32 arg1, u8 arg2, u8 arg3, u8 arg4,
     effect->flag95 = 0;
     effect->flag94 = 0;
     effect->field90 = 0;
-    effect->resource = arg7;
-    effect->fieldB8 = arg8;
-    effect->flagA0 = 0;
+    effect->attachment.resource = arg7;
+    effect->attachment.fieldB8 = arg8;
+    effect->attachment.flagA0 = 0;
     index = 0;
     cursor = (u8 *)effect;
     do {
@@ -642,7 +670,7 @@ void *func_1513D2F0(s32 arg0, s32 arg1, u8 arg2, u8 arg3, u8 arg4,
         cursor += 4;
         *(s32 *)(cursor + 0xA0) = 0;
     } while (index < 4);
-    effect->resourceState = 0;
+    effect->attachment.resourceState = 0;
     if (arg7 != 0) {
         index = 0;
         cursor = (u8 *)effect;
@@ -653,7 +681,7 @@ void *func_1513D2F0(s32 arg0, s32 arg1, u8 arg2, u8 arg3, u8 arg4,
                 cursor += 4;
             } while (D_80082FA0 >= index);
         }
-        effect->resourceState = func_1515D440();
+        effect->attachment.resourceState = func_1515D440();
     }
     return effect;
 }
@@ -695,7 +723,95 @@ void *func_1513D668(s32 arg0, s32 arg1, u8 arg2, u8 arg3, u8 arg4, u8 arg5, s16 
                          arg7, arg8, arg9, arg10, 0, 0, (s32)arg11, arg12, (s32)arg13, arg14);
 }
 #pragma GLOBAL_ASM("asm/nonmatchings/game_169510/func_1513D6FC.s")
-#pragma GLOBAL_ASM("asm/nonmatchings/game_169510/func_1513DB00.s")
+extern Vtx *(*D_80089E1C[])(Game169510Effect *, s16);
+
+Gfx *func_1513DB00(Gfx *gdl, Game169510Effect *owner, s16 viewport) {
+    s32 mode;
+    u8 changed;
+    s16 red;
+    s16 green;
+    s16 blue;
+    s16 alpha;
+    s16 red2;
+    s16 green2;
+    s16 blue2;
+    s16 alpha2;
+    u8 renderMode;
+    u8 combineMode;
+    s16 savedFlags;
+    s32 geometry;
+    Vtx *vertices;
+    s32 cycleFlags;
+
+    if (owner->active & 1) {
+        changed = 1;
+        if ((owner->descriptor.flags & 8) && !(owner->descriptor.viewportMask & (1 << viewport))) {
+            if (owner->instances[viewport] != 0) {
+                func_100043B4((void *)owner->instances[viewport], 2);
+                owner->instances[viewport] = 0;
+            }
+            return gdl;
+        }
+        renderMode = owner->descriptor.modes & 0xFF;
+        combineMode = (owner->descriptor.modes & 0xFF00) >> 8;
+        savedFlags = owner->descriptor.flags & 0xC000;
+        if ((owner->descriptor.flags & 0x01000000) && owner->descriptor.visibility != NULL &&
+            !(owner->descriptor.visibility[1] & (1 << viewport))) {
+            if (owner->instances[viewport] != 0) {
+                func_100043B4((void *)owner->instances[viewport], 2);
+                owner->instances[viewport] = 0;
+            }
+            return gdl;
+        }
+        vertices = D_80089E1C[owner->flag73](owner, viewport);
+        if (vertices == NULL) {
+            if (owner->instances[viewport] != 0) {
+                func_100043B4((void *)owner->instances[viewport], 2);
+                owner->instances[viewport] = 0;
+            }
+            return gdl;
+        }
+        mode = (owner->descriptor.flags & 0x04000000) ? owner->descriptor.transformMode : 0;
+        gdl = (Gfx *)func_151462C8((s32)gdl, (u8 *)&owner->attachment, 0, 0, 0, viewport,
+                                   owner->descriptor.position, 2,
+                                   mode);
+        func_151441A4(&red, &green, &blue, &alpha, owner->descriptor.red, owner->descriptor.green,
+                      owner->descriptor.blue, owner->descriptor.intensity, 255, 255, 255,
+                      owner->descriptor.alpha, owner->descriptor.blend,
+                      (owner->descriptor.flags & 0x40000) ? owner->descriptor.colorMode : 4);
+        func_151442FC(&red2, &green2, &blue2, &alpha2, owner->descriptor.red, owner->descriptor.green,
+                      owner->descriptor.blue, owner->descriptor.intensity, 255, 255, 255,
+                      owner->descriptor.alpha, owner->descriptor.blend,
+                      (owner->descriptor.flags & 0x80000) ? owner->descriptor.alphaMode : 5);
+        geometry = 0;
+        if (savedFlags & 0x4000) {
+            geometry = 0x200;
+        }
+        if (savedFlags & 0x8000) {
+            geometry |= 0x400;
+        }
+        if (owner->descriptor.flags & 0x100000) {
+            geometry |= 0x20000;
+        }
+        gdl = func_15142B7C(gdl, geometry | 1, 0x600);
+        if (owner->descriptor.texture != 255) {
+            s32 wrap = (owner->descriptor.flags & 0x200000) ? 0 : 2;
+
+            gdl = (Gfx *)func_15142E24((s32)gdl, (s32)&D_80090B60[owner->descriptor.texture],
+                                       owner->descriptor.frame, wrap, 0, 0, owner->descriptor.texture, 0, 0,
+                                       &changed, (owner->descriptor.flags & 0x40000000) ? 0x3E : 3);
+        }
+        gdl = func_15142C10(gdl, red2, green2, blue2, alpha2, &changed);
+        gdl = func_15142CF0(gdl, 0xF2, 0, red, green, blue, alpha, &changed);
+        gdl = func_1513F4E4(gdl, combineMode, &changed);
+        cycleFlags = (owner->descriptor.flags & 0x20000000) ? 0x100000 : 0;
+        gdl = func_15142FBC(gdl, cycleFlags | 0x80000 | ((owner->descriptor.texture == 255) ? 0 : D_800D2C9C) | 0x2000 | 0xC00 | 0x80 | 0x20, D_800A4AC8[renderMode][0] | D_800A4AC8[renderMode][1], &changed);
+        gSPVertex(gdl++, vertices, 4, 0);
+        gSP2Triangles(gdl++, 0, 1, 2, 0, 0, 2, 3, 0);
+    }
+    return gdl;
+}
+
 extern void (*D_80089F64[])(void *, s32, u8);
 
 void func_1513DF9C(void *arg0, s32 arg1, u8 arg2) {
@@ -833,47 +949,54 @@ void func_1513E2A4(void) {
 #pragma GLOBAL_ASM("asm/nonmatchings/game_169510/func_1513E2AC.s")
 extern f32 D_800BE9A4;
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_1513E6E8 CURRENT (1090) */
-s32 func_1513E6E8(u8 *arg0) {
-    u8 *temp_v0;
+typedef struct Game169510Motion {
+    u8 unk_0[8];
+    f32 vx, vy, vz;
+    f32 vrx, vry, vrz;
+    f32 vsx, vsy, vsz;
+    f32 ay;
+} Game169510Motion;
 
-    if (*(s32 *)((u8 *)arg0 + 0x58) & 0x20) {
-        temp_v0 = (void *)(arg0 + 0x110);
-        *(f32 *)((u8 *)temp_v0 + 0xC) += *(f32 *)((u8 *)temp_v0 + 0x2C) * D_800BE9A4;
-    }
-    if (*(s32 *)((u8 *)arg0 + 0x58) & 0x40) {
-        temp_v0 = (void *)(arg0 + 0x110);
-        *(f32 *)((u8 *)arg0 + 0x34) += *(f32 *)((u8 *)temp_v0 + 8) * D_800BE9A4;
-        *(f32 *)((u8 *)arg0 + 0x38) += *(f32 *)((u8 *)temp_v0 + 0xC) * D_800BE9A4;
-        *(f32 *)((u8 *)arg0 + 0x3C) += *(f32 *)((u8 *)temp_v0 + 0x10) * D_800BE9A4;
-    }
-    temp_v0 = (void *)(arg0 + 0x110);
-    if (*(s32 *)((u8 *)arg0 + 0x58) & 0x80) {
-        *(f32 *)((u8 *)arg0 + 0x40) += *(f32 *)((u8 *)temp_v0 + 0x14) * D_800BE9A4;
-        *(f32 *)((u8 *)arg0 + 0x44) += *(f32 *)((u8 *)temp_v0 + 0x18) * D_800BE9A4;
-        *(f32 *)((u8 *)arg0 + 0x48) += *(f32 *)((u8 *)temp_v0 + 0x1C) * D_800BE9A4;
-    }
-    temp_v0 = (void *)(arg0 + 0x110);
-    if (*(s32 *)((u8 *)arg0 + 0x58) & 0x100) {
-        *(f32 *)((u8 *)arg0 + 0x4C) += *(f32 *)((u8 *)temp_v0 + 0x20) * D_800BE9A4;
-        *(f32 *)((u8 *)arg0 + 0x50) += *(f32 *)((u8 *)temp_v0 + 0x24) * D_800BE9A4;
-        *(f32 *)((u8 *)arg0 + 0x54) += *(f32 *)((u8 *)temp_v0 + 0x28) * D_800BE9A4;
-    }
-    *(u8 *)((u8 *)arg0 + 0x5D) = 0xFF;
-    return 1;
-}
-#endif /* CONKER_DEFERRED_CANDIDATE func_1513E6E8 */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_169510/func_1513E6E8.s")
 typedef struct Game169510ScaledOwner {
     u8 unknown0[0x2C];
     f32 width, height;
     f32 x, y, z;
     f32 rx, ry, rz;
     f32 sx, sy, sz;
-    u8 unknown58[0x68];
+    s32 flags;
+    u8 unk_5C;
+    u8 unk_5D;
+    u8 unk_5E[0x62];
     u8 templateData[0x40];
     u8 *buffers[1];
+    u8 unk_104[0xC];
+    Game169510Motion motion;
 } Game169510ScaledOwner;
+
+s32 func_1513E6E8(Game169510ScaledOwner *owner) {
+    Game169510Motion *motion = &owner->motion;
+
+    if (owner->flags & 0x20) {
+        motion->vy += motion->ay * D_800BE9A4;
+    }
+    if (owner->flags & 0x40) {
+        owner->x += motion->vx * D_800BE9A4;
+        owner->y += motion->vy * D_800BE9A4;
+        owner->z += motion->vz * D_800BE9A4;
+    }
+    if (owner->flags & 0x80) {
+        owner->rx += motion->vrx * D_800BE9A4;
+        owner->ry += motion->vry * D_800BE9A4;
+        owner->rz += motion->vrz * D_800BE9A4;
+    }
+    if (owner->flags & 0x100) {
+        owner->sx += motion->vsx * D_800BE9A4;
+        owner->sy += motion->vsy * D_800BE9A4;
+        owner->sz += motion->vsz * D_800BE9A4;
+    }
+    owner->unk_5D = 0xFF;
+    return 1;
+}
 
 typedef struct Game169510ScaledVertex {
     s16 x, y, z, flag;

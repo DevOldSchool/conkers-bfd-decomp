@@ -34,8 +34,8 @@ All 0x1EC payload bytes were checked against the checksum-validated ROM
 loader in `scripts/verify_game_rodata.py`. The object's 0x1F0-byte
 `.rodata` ends in four zero alignment bytes. `config/game/us-rodata.ld`
 maps `game_A9820.o(.rodata)` to `0x8009B4A0` as an informational section
-with `SUBALIGN(4)`, an exact 0x1F0-byte size assertion and a 0x1EC-byte
-payload-size symbol. The next unit's table (`game_A9D90`) starts at
+with `SUBALIGN(4)` and an exact 0x1EC-byte size assertion, so
+`scripts/trim_game_rodata.py` drops the alignment bytes at compile time. The next unit's table (`game_A9D90`) starts at
 `0x8009B690`. `config/data/us.json` records the unit as the placement's
 data owner. The unchanged game-data archive supplies these bytes at runtime.
 

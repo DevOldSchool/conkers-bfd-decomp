@@ -21,6 +21,7 @@ no data relocations. The reference assembly names these words `D_800A71C0`,
 `D_800A71C4`, `D_800A71C8`, `D_800A71CC` and `D_800A71D0` at the same uses.
 
 `config/game/us-rodata.ld` places the pool at `0x800A71C0` as informational
-data with `SUBALIGN(4)`, an exact 0x20-byte size assertion and a 0x14-byte
-payload-size symbol; `config/data/us.json` records the owner. No assembly,
+data with `SUBALIGN(4)` and an exact 0x14-byte size assertion, so
+`scripts/trim_game_rodata.py` drops the object's zero assembler padding;
+`config/data/us.json` records the owner. No assembly,
 compiler flag or verifier change is involved.

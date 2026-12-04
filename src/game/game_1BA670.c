@@ -251,3 +251,36 @@ void *func_1518E3C4(void **arg0, u8 arg1) {
     func_100226F0(result + 0x48, 0x960);
     return result;
 }
+
+/*
+ * A 12-byte record in another unit's .data: the code reads +0, +4 and +8.
+ * Evidence: docs/evidence/data-layout/game_unit_data.md
+ */
+typedef struct Game1BA670Record {
+    void *unk_0;
+    s16 unk_4;
+    s16 unk_6;
+    void *unk_8;
+} Game1BA670Record;
+
+extern Game1BA670Record D_8008F780, D_8008F78C, D_8008F798, D_8008F7A4, D_8008F7B0, D_8008F7BC, D_8008F7C8, D_8008F7D4;
+extern Game1BA670Record D_8008F7E0, D_8008F7EC, D_8008F7F8, D_8008F804, D_8008F810, D_8008F81C, D_8008F828, D_8008F834;
+
+typedef void (*Game1BA670Callback)(s8 *, u8 *, s8 *, s8 *, s8 *, u8 *, s16 *);
+typedef s32 (*Game1BA670StateCallback)(struct Game1BB950State *);
+
+/*
+ * This unit's complete .data section, 0x8008D5E0-0x8008D630.
+ * Evidence: docs/evidence/data-layout/game_unit_data.md
+ */
+Game1BA670Record *D_8008D5E0[] = {
+    &D_8008F780, &D_8008F78C, &D_8008F7A4, &D_8008F7B0,
+    &D_8008F7D4, &D_8008F7BC, &D_8008F7C8, &D_8008F798,
+    &D_8008F7E0, &D_8008F7EC, &D_8008F7F8, &D_8008F804,
+    &D_8008F810, &D_8008F81C, &D_8008F828, &D_8008F834,
+};
+Game1BA670Callback D_8008D620[] = {
+    func_1518E524,
+    (Game1BA670Callback)func_1518E5D8,
+};
+Game1BA670StateCallback D_8008D628[] = { func_1518E66C, func_1518E6D4 };
