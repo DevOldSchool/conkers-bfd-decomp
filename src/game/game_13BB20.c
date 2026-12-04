@@ -55,7 +55,7 @@ extern f32 D_800A2D5C;
 void func_1510E7A4(
     s32 arg0,
     s32 arg1,
-    s32 arg2,
+    f32 *arg2,
     s32 arg3,
     s32 arg4,
     s32 arg5,
@@ -68,7 +68,7 @@ void func_1510E7A4(
     f32 arg12,
     f32 arg13
 ) {
-    func_1510E950(arg0, arg1, 0, arg2, arg3, arg4, arg5, arg6, arg7,
+    func_1510E950(arg0, arg1, 0, (s32)arg2, arg3, arg4, arg5, arg6, arg7,
                   arg8, arg9, (s32)arg10, arg11, arg12, arg13, 0);
 }
 void func_1510E82C(

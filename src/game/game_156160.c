@@ -41,7 +41,7 @@ void func_15049148(void *, f32, void *);
 void func_1504917C(void *, void *);
 void func_150495B0(f32 *, f32, f32 *, f32, f32, f32);
 s32 func_150A3FC4(f32, f32, s32, void *, f32 *);
-void func_1510E7A4(s32, s32, s32, s32, s32, s32, f32, f32, f32, f32, u16, s32, f32, f32);
+void func_1510E7A4(s32, s32, f32 *, s32, s32, s32, f32, f32, f32, f32, u16, s32, f32, f32);
 void func_151236D0(u8 *);
 void func_1512C150(void *);
 f32 sqrtf(f32);
@@ -103,7 +103,7 @@ void func_15129934(u8 *actor) {
         if (actor[0x23C] != 0 || (*(u32 *)(actor + 0x84) & 0x400000U) != 0 ||
             func_150A3FC4(*(f32 *)(actor + 0x2F8), *(f32 *)(actor + 0x300),
                          *(s32 *)(actor + 0x644), actor + 0x648, (f32 *)(actor + 0x35C)) == 0) {
-            func_1510E7A4(0, 0, (s32)&surface, (s32)(actor + 0x360), (s32)(actor + 0x640), 0,
+            func_1510E7A4(0, 0, &surface, (s32)(actor + 0x360), (s32)(actor + 0x640), 0,
                          *(f32 *)(actor + 0x2F8), *(f32 *)(actor + 0x2FC), *(f32 *)(actor + 0x300), *(f32 *)(actor + 0x2FC),
                          0, 0, -10000.0f, *(f32 *)(actor + 0x2FC));
             if (*(f32 *)(actor + 0x364) != -10000.0f) *(f32 *)(actor + 0x360) = *(f32 *)(actor + 0x364);

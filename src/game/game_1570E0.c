@@ -31,7 +31,7 @@ f32 sqrtf(f32);
 
 f32 func_15047C00(f32);
 f32 func_15047D60(f32);
-void func_1510E7A4(s32, s32, s32, s32, s32, s32, f32, f32, f32, f32, u16, s32, f32, f32);
+void func_1510E7A4(s32, s32, f32 *, s32, s32, s32, f32, f32, f32, f32, u16, s32, f32, f32);
 
 extern f32 D_80089560[];
 extern f32 D_80089570[];
@@ -281,7 +281,7 @@ block_49:
     arg0->yawRadians = temp_fv1_3;
     arg0->yawRadiansCopy = temp_fv1_3;
     temp_fv0_7 = arg0->y;
-    func_1510E7A4((s32) &arg0->result644, (s32) &arg0->result648, (s32) &sp68, (s32) &arg0->ground, (s32) &arg0->result640, 0, arg0->x, temp_fv0_7, arg0->z, temp_fv0_7, 0U, 0, D_800A364C, temp_fv0_7);
+    func_1510E7A4((s32) &arg0->result644, (s32) &arg0->result648, &sp68, (s32) &arg0->ground, (s32) &arg0->result640, 0, arg0->x, temp_fv0_7, arg0->z, temp_fv0_7, 0U, 0, D_800A364C, temp_fv0_7);
 }
 #endif /* CONKER_DEFERRED_CANDIDATE func_15129C30 */
 #pragma GLOBAL_ASM("asm/nonmatchings/game_1570E0/func_15129C30.s")

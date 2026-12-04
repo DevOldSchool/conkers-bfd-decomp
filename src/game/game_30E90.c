@@ -35,7 +35,7 @@ void func_150A7790(void *, s32);
 void func_150A7960(void *, f32, f32, f32, f32 *, f32 *, f32 *);
 void func_150A7BC0(void *);
 void func_1511490C(void *, void *);
-void func_1510E7A4(s32, s32, s32, s32, s32, s32, f32, f32, f32, f32, u16, s32, f32, f32);
+void func_1510E7A4(s32, s32, f32 *, s32, s32, s32, f32, f32, f32, f32, u16, s32, f32, f32);
 void func_1510F800(s32);
 void func_151150B0(s32);
 void func_15116058(void *);
@@ -135,7 +135,7 @@ void func_150045C4(s32 arg0) {
             continue;
         }
         if ((object->unk_6F & 0x20) == 0x20) {
-            func_1510E7A4((s32)&hit, 0, (s32)&height, 0, (s32)&flags, 0,
+            func_1510E7A4((s32)&hit, 0, &height, 0, (s32)&flags, 0,
                           object->x, object->y, object->z, object->y,
                           index + 1, 0, -10000.0f, 20000.0f);
             object->hit = hit;
