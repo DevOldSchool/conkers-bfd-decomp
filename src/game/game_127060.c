@@ -7,7 +7,6 @@
  *
  * TODO: Implement these source-unit functions:
  * - func_150FA1B8
- * - func_150FAAEC
  *
  * Unmatched members use generated GLOBAL_ASM placeholders below.
  */
@@ -682,42 +681,53 @@ typedef struct Game127060Emission {
 f32 func_150ADA68(void);
 void func_1514470C(s32, void *);
 void func_150F4570(Vec3f *, Vec3f *, u8, f32, f32, f32, u8, s32, u8, s32);
-extern u8 D_80088B2C;
-extern u8 *D_80088B30;
-extern f32 *D_80088B34;
+typedef struct GameF4DECChoices {
+    u8 count;
+    u8 pad1[3];
+    u8 *kinds;
+    f32 *scales;
+} GameF4DECChoices;
+
+typedef struct Game127060Emitter {
+    u8 unk_0;
+    u8 unk_1;
+    u8 unk_2[0xA];
+    u8 unk_C;
+    u8 unk_D[0x1B];
+    Game127060Emission emission;
+} Game127060Emitter;
+
+extern GameF4DECChoices D_80088B20[];
+
+#define RAND_RANGE(min, range) (func_150ADA68() * (range) + (min))
 extern f32 D_800A1DB8;
 extern f32 D_800A1DBC;
 extern f32 D_800BE9A4;
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_150FAAEC CURRENT (2754) */
-void func_150FAAEC(u8 *arg0) {
-    f32 first[3];
-    f32 second[3];
+void func_150FAAEC(Game127060Emitter *arg0) {
+    GameF4DECChoices *choices;
+    Vec3f first;
+    Vec3f second;
     f32 duration;
-    f32 random;
-    f32 range;
     s32 index;
     Game127060Emission *emission;
 
-    emission = (Game127060Emission *)(arg0 + 0x28);
+    emission = &arg0->emission;
     emission->count += (D_800A1DB8 + func_150ADA68() * D_800A1DBC) * D_800BE9A4;
     if (emission->count > 1.0f) {
-        range = 1.0f;
         do {
-            func_1514470C(emission->first, first);
-            func_1514470C(emission->second, second);
-            index = (func_150ADA20() % D_80088B2C) & 0xFF;
-            duration = func_150ADA68() * 25.0f + 30.0f;
-            random = func_150ADA68();
-            func_150F4570(first, second, D_80088B30[index * 2 + 1], duration,
-                1.0f / duration, (random * range + range) * D_80088B34[index],
-                1, func_150ADA20() % 3U + 750, arg0[0xC], arg0[1]);
+            func_1514470C(emission->first, &first);
+            func_1514470C(emission->second, &second);
+            choices = &D_80088B20[1];
+            index = (func_150ADA20() % choices->count) & 0xFF;
+            duration = RAND_RANGE(30.0f, 25.0f);
+            func_150F4570(&first, &second, choices->kinds[index * 2 + 1], duration, 1.0f / duration,
+                         choices->scales[index] * RAND_RANGE(1, 1),
+                         1, func_150ADA20() % 3U + 750, arg0->unk_C, arg0->unk_1);
             emission->count -= 1.0f;
         } while (emission->count > 1.0f);
     }
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_150FAAEC */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_127060/func_150FAAEC.s")
 
 void func_150FACE4(void *arg0, s32 arg1, u8 arg2) {
     if ((arg2 == 0x4E) || (arg2 == 0x4F)) {

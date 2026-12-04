@@ -12773,7 +12773,7 @@
         "us": {
           "end": "0xB6BC0",
           "start": "0xB67E0",
-          "state": "raw_asm"
+          "state": "candidate"
         }
       },
       "source": "src/game/game_E3C90.c"

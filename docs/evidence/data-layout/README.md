@@ -64,6 +64,7 @@ Jump tables, literal pools and private storage have their own proof requirements
 - [US game_114B80 float constants](game_114b80_float_constant.md)
 - [US game_DDF10 spawn constants](game_ddf10_float_constants.md)
 - [US game_E35C0 effect constants](game_e35c0_float_constants.md)
+- [US game_E3C90 camera scale constants](game_e3c90_float_constants.md)
 - [US holtenrope point constants](holtenrope_float_constants.md)
 - [US game_10D7B0 float constants](game_10d7b0_float_constants.md)
 - [US game_111670 effect literal pool](game_111670_float_constants.md)

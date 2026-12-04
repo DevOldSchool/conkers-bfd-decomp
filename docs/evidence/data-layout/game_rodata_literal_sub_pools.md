@@ -65,8 +65,11 @@ ROM SHA1 `4cbadd3c4e0729dec46af64ad018050eada4f47a`, game-data base
 | game_1C1150 | 0x200 | 0x5C | 0x800A8464 | table, sites 0xFC0 / 0xFC8 | func_15194BF0 cases 0..0x16 (nov14) |
 | game_1C1150 | 0x25C | 0x1E8 | 0x800A84C0 | table, sites 0x139C / 0x13A4 | 0x7A targets ([func_15194FF4](game_1c1150_jump_tables.md)) |
 | game_1C1150 | 0x444 | 0x5C | 0x800A86A8 | table, sites 0x13BC / 0x13C4 | 0x17 targets |
-| game_64120 | 0x0 | 0x4 | 0x80098648 | pool (func_15038468) | `42652EE0` (57.295776) |
-| game_64120 | 0x4 | 0x4 | 0x800986EC | pool (func_1503B708) | `C7C34F80` (-99999.0) |
+| game_64120 | 0x0 | 0x4 | 0x80098360 | pool (func_15036F34) | `4EBEBC20` (1600000000.0; round-33) |
+| game_64120 | 0x4 | 0x2C4 | 0x80098364 | table, sites 0x370 / 0x378 | 177 targets (func_15036F34 cases 5..0xB5; round-33) |
+| game_64120 | 0x2C8 | 0x4 | 0x80098628 | pool (func_15036F34) | `C7C34F80` (-99999.0; round-33) |
+| game_64120 | 0x2CC | 0x4 | 0x80098648 | pool (func_15038468) | `42652EE0` (57.295776) |
+| game_64120 | 0x2D0 | 0x4 | 0x800986EC | pool (func_1503B708) | `C7C34F80` (-99999.0) |
 | game_114B80 | 0x0 | 0x4 | 0x800A1350 | pool (func_150E7C9C) | `3EDCEE77` (0.43150684) |
 | game_114B80 | 0x4 | 0x4 | 0x800A1374 | pool (func_150E8470) | `3A83126F` (0.001, [record](game_114b80_float_constant.md)) |
 | game_200930 | 0x0 | 0x28 | 0x800AB1D4 | pool (func_151D4408) | 10 words ([record](game_200930_float_constants.md)) |
@@ -292,8 +295,17 @@ keep their runtime addresses.
   (one load, text offset of the pair inside the function at +0xC/+0x10). The
   [existing constant record](game_64120_float_constant.md) covers the first
   word. The words 0x8009864C..0x800986EB belong to unmatched functions and
-  keep their extern symbols. The object `.rodata` is 0x10 bytes: 8 of
-  payload and 8 zero alignment bytes.
+  keep their extern symbols.
+- **game_64120 (round-33):** `func_15036F34` loads `1600000000.0f`
+  (0x80098360), dispatches `lbu - 5` through the 177-entry table at
+  0x80098364 (bound `sltiu 0xB1`, 13 instructions of local initialisation
+  before its `beqz`), and returns `-99999.0f` from 0x80098628. It precedes
+  `func_15038468` and `func_1503B708` in the file, so its three ranges take
+  object offsets 0x0..0x2C7 and the two earlier pools move to 0x2CC and 0x2D0.
+  The words 0x8009862C..0x80098647 belong to unmatched functions and keep
+  their extern symbols. The object `.rodata` is 0x2E0 bytes: 0x2D4 of payload
+  and 0xC zero alignment bytes; the table carries 177 `R_MIPS_32` text
+  relocations and the table site pair is at text offsets 0x370 / 0x378.
 - **game_197F20 (round-23):** `func_1516CC58` loads `0.01f`, `0.017453292f`, the double
   `-90.0`, then `0.017453292f`, `3.1415927f`, `1.15f`, `3.1415927f` and `1.04f` in first-use
   order. The checksum-validated ROM holds them at 0x800A6DBC..0x800A6DE3, with the double at the

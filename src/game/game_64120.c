@@ -7,7 +7,6 @@
  *
  * TODO: Implement these source-unit functions:
  * - func_15036CE8
- * - func_15036F34
  * - func_15037698
  * - func_150379DC
  * - func_150380C0
@@ -56,12 +55,16 @@ typedef struct Game64120Output {
 typedef struct Game64120Record {
     u8 pad0[0x18];
     f32 y;
-    u8 pad1C[0x158];
+    u8 pad1C[0x68];
+    u16 unk_84;
+    u8 pad86[0xEE];
     f32 x;
     f32 z;
     u8 pad17C[0x58];
     Game64120Output *output;
-    u8 pad1D8[0x14C];
+    u8 pad1D8[0x110];
+    s32 unk_2E8;
+    u8 pad2EC[0x38];
     Game64120InitBlock *block324;
     u8 pad328[4];
 } Game64120Record;
@@ -168,7 +171,376 @@ void func_15036CE8(void) {
 }
 #endif /* CONKER_DEFERRED_CANDIDATE func_15036CE8 */
 #pragma GLOBAL_ASM("asm/nonmatchings/game_64120/func_15036CE8.s")
-#pragma GLOBAL_ASM("asm/nonmatchings/game_64120/func_15036F34.s")
+typedef struct Game64120Entry {
+    f32 unk_00;
+    f32 unk_04;
+    u8 unk_08[8];
+    f32 unk_10;
+    u8 unk_14[4];
+} Game64120Entry;
+
+extern Game64120Entry D_80098068[];
+extern u8 D_800BE616;
+void func_1503B708(void *arg0, s32 arg1, s32 arg2, s32 arg3, f32 arg4,
+                   s32 arg5, f32 *arg6, s32 arg7, s32 arg8, s32 arg9, s32 arg10);
+
+void func_15036F34(void) {
+    Game64120Entry *e;
+    s32 modeA;
+    s32 speed;
+    s32 entry;
+    s32 style;
+    s32 modeB;
+    f32 range;
+    f32 yOffset;
+    s32 smooth;
+    s32 alpha;
+    s32 lock;
+    s32 snap;
+    s32 track;
+    s32 force;
+    s32 reset;
+    s32 hold;
+    s32 blend;
+
+    alpha = 0x100;
+    hold = 1;
+    speed = 1;
+    entry = 2;
+    style = 3;
+    force = 0;
+    smooth = 0;
+    lock = 0;
+    snap = 0;
+    track = 0;
+    blend = 0;
+    yOffset = 0.0f;
+    reset = 0;
+    range = 1600000000.0f;
+    switch (D_800CC2D0[D_800C3E78].pad0[4]) {
+    case 0x82:
+        modeA = 0xC;
+        modeB = 1;
+        break;
+    case 0xA2:
+        modeA = 4;
+        modeB = 3;
+        break;
+    case 0xA4:
+        modeA = 4;
+        modeB = 3;
+        break;
+    case 0x5E:
+        modeA = 4;
+        modeB = 3;
+        break;
+    case 0x97:
+        modeA = 4;
+        modeB = 3;
+        break;
+    case 0x31:
+        modeA = 5;
+        modeB = 4;
+        break;
+    case 0x8B:
+        modeA = 0x21;
+        modeB = 0x20;
+        break;
+    case 0x87:
+    case 0xB5:
+        modeA = 4;
+        modeB = 3;
+        break;
+    case 0x86:
+        if (D_800C3FFA == 0) {
+            modeA = 4;
+            modeB = 3;
+            speed = 10;
+        } else {
+            modeA = 5;
+            modeB = 4;
+        }
+        break;
+    case 0x99:
+        if (D_800C3FFA == 0) {
+            modeA = 4;
+            modeB = 3;
+            speed = 10;
+        } else {
+            modeA = 5;
+            modeB = 4;
+        }
+        break;
+    case 0x11:
+        if (D_800C3FFA == 0) {
+            modeA = 4;
+            modeB = 3;
+            speed = 10;
+        } else {
+            modeA = 5;
+            modeB = 4;
+        }
+        break;
+    case 0x14:
+        if (D_800C3FFA == 0) {
+            modeA = 4;
+            modeB = 3;
+            speed = 10;
+        } else {
+            modeA = 5;
+            modeB = 4;
+        }
+        break;
+    case 0x79:
+        modeA = 0x1B;
+        modeB = 0x1A;
+        break;
+    case 0x21:
+        modeA = 0x19;
+        modeB = 0x18;
+        break;
+    case 0x7B:
+        if (D_800C3FFA == 0) {
+            modeA = 3;
+            modeB = 2;
+        } else {
+            yOffset = -165.0f;
+            entry = 10;
+            speed = 7;
+            switch (D_800CC2D0[D_800C3E78].unk_84) {
+            case 7:
+            case 9:
+                lock = 1;
+                break;
+            case 0x14:
+                alpha = 0x7E;
+                yOffset = 0.0f;
+                speed = 9;
+                entry = 11;
+                break;
+            default:
+                reset = 1;
+            }
+            if (D_800C3FFA == 1) {
+                modeA = 0x16;
+                modeB = 0x16;
+                blend = 2;
+                force = 1;
+            } else {
+                modeA = 0x1A;
+                modeB = 0x1A;
+                blend = 1;
+            }
+        }
+        track = 1;
+        break;
+    case 0x7C:
+        modeA = 1;
+        modeB = 0;
+        lock = 1;
+        blend = 3;
+        break;
+    case 0x6C:
+        modeA = 0x11;
+        modeB = 0x10;
+        break;
+    case 0x34:
+        modeA = 4;
+        modeB = 3;
+        break;
+    case 0x76:
+        modeA = 4;
+        modeB = 3;
+        break;
+    case 0x69:
+        modeA = 4;
+        modeB = 3;
+        break;
+    case 0x8A:
+        if (D_800BE616 != 0) {
+            return;
+        }
+        modeA = 4;
+        modeB = 0;
+        if (D_800CC2D0[D_800C3E78].unk_2E8 == 1) {
+            return;
+        }
+        yOffset = -100.0f;
+        style = 2;
+        entry = 0xC;
+        break;
+    case 0x5A:
+    case 0x5F:
+    case 0x74:
+    case 0x7A:
+    case 0x8D:
+        modeA = 3;
+        modeB = 2;
+        break;
+    case 0x58:
+        modeA = 4;
+        modeB = 3;
+        break;
+    case 0x5B:
+        modeA = 4;
+        modeB = 3;
+        break;
+    case 0x54:
+        modeA = 0x1D;
+        modeB = 0x1C;
+        lock = 1;
+        break;
+    case 0x29:
+        modeA = 2;
+        modeB = 1;
+        break;
+    case 0x4B:
+        if (D_800C3FFA == 0) {
+            modeA = 0x2B;
+            modeB = 4;
+            speed = 6;
+            hold = 0;
+        } else {
+            modeA = 0x2C;
+            modeB = 4;
+        }
+        lock = 1;
+        track = 1;
+        break;
+    case 0x50:
+    case 0x9A:
+    case 0x9B:
+        modeA = 0xD;
+        modeB = 2;
+        break;
+    case 0x4A:
+        modeA = 1;
+        modeB = 0;
+        style = 1;
+        smooth = 1;
+        break;
+    case 0x47:
+        modeA = 1;
+        modeB = 0;
+        style = 1;
+        smooth = 1;
+        break;
+    case 0x44:
+        modeA = 3;
+        modeB = 3;
+        break;
+    case 0x28:
+        if (D_800C3FFA == 0) {
+            modeA = 2;
+            modeB = 0;
+            style = 1;
+            smooth = 1;
+            speed = 4;
+            snap = 1;
+        } else {
+            modeA = 3;
+            modeB = 2;
+            style = 2;
+            smooth = 1;
+            speed = 4;
+            snap = 1;
+        }
+        break;
+    case 0x2B:
+        modeA = 1;
+        modeB = 0;
+        entry = 3;
+        speed = 3;
+        style = 1;
+        smooth = 1;
+        lock = 1;
+        break;
+    case 0x3A:
+    case 0x3D:
+        modeA = 5;
+        modeB = 4;
+        entry = 5;
+        break;
+    case 0x53:
+    case 0xA5:
+        modeA = 5;
+        modeB = 0;
+        entry = 7;
+        break;
+    case 0x36:
+        modeA = 4;
+        modeB = 3;
+        entry = 4;
+        break;
+    case 0x2D:
+        modeA = 5;
+        modeB = 4;
+        lock = 1;
+        break;
+    case 0x0C:
+    case 0x16:
+    case 0x22:
+    case 0xB3:
+        modeA = 4;
+        modeB = 3;
+        break;
+    case 0x7D:
+        modeA = 4;
+        modeB = 3;
+        break;
+    case 0x20:
+    case 0x8C:
+    case 0x93:
+        modeA = 2;
+        modeB = 1;
+        break;
+    case 0x05:
+    case 0xAD:
+    case 0xAE:
+    case 0xAF:
+        if (D_800C3FFA == 0) {
+            modeA = 1;
+            modeB = 0;
+            speed = 2;
+            hold = 0;
+        } else {
+            modeA = 0x10;
+            modeB = 1;
+        }
+        break;
+    case 0x12:
+        style = 2;
+        entry = 8;
+        track = 1;
+        if (D_800C3FFA == 0) {
+            modeA = 1;
+            modeB = 0;
+        } else if (D_800C3FFA == 1) {
+            modeA = 3;
+            modeB = 0;
+        } else {
+            modeA = 5;
+            modeB = 0;
+        }
+        lock = 1;
+        break;
+    default:
+        return;
+    }
+    if (reset) {
+        D_800C3FE8[0] = -99999.0f;
+        D_800C3FE8[1] = -99999.0f;
+        D_800C3FE8[2] = -99999.0f;
+    } else if (D_800C3FFA == 0 || force) {
+        e = &D_80098068[entry - 1];
+        func_1503B708(D_800C3FE8, modeA, modeB, D_800C3E78, e->unk_10 + e->unk_00,
+                      alpha, &range, smooth, lock, track, blend);
+        D_800C3FE8[1] += yOffset;
+    }
+    func_15038620(modeA, modeB, D_800C3FE8, D_800C3E78, entry, speed, D_800C3FFA, style, smooth,
+                  snap, 0, hold, blend);
+    D_800C3FFA++;
+}
 extern s32 D_800CC4A4;
 void func_15038468(f32 *, f32 *, f32, f32, f32, s32);
 
@@ -415,11 +787,6 @@ void func_15038468(f32 *arg0, f32 *arg1, f32 arg2, f32 arg3, f32 arg4, s32 arg5)
     }
 }
 #pragma GLOBAL_ASM("asm/nonmatchings/game_64120/func_15038620.s")
-typedef struct Game64120Entry {
-    u8 data[0x18];
-} Game64120Entry;
-
-extern Game64120Entry D_80098068[];
 
 Game64120Entry *func_15039A54(s32 arg0, s32 arg1) {
     return &D_80098068[arg1];

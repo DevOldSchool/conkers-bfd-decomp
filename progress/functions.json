@@ -43782,8 +43782,13 @@
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "current_differences": 0,
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 1892,
-          "state": "raw_asm",
+          "state": "matched",
           "symbol": "func_15036F34",
           "vram": "0x15036F34"
         }
@@ -51639,17 +51644,16 @@
       "symbol": "func_15187D6C"
     },
     {
-      "deferred": {
-        "candidate_preserved": true,
-        "current_score": 260,
-        "reason": "Valid best260 repairs lifetime subtraction with unsigned word wrap before halfword store. Existing first0xE8 bytes and stack remain exact; death flag migrates a1 to v1 afterward. Actual byte register hint neutral. Two fresh non-improving revisions; prior combined flags/local order and separate scratch already tried. No equivalent retries.",
-        "recorded_revision": "working-tree"
-      },
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "current_differences": 0,
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 476,
-          "state": "raw_asm",
+          "state": "matched",
           "symbol": "func_151321D0",
           "vram": "0x151321D0"
         }
@@ -51965,17 +51969,16 @@
       "symbol": "func_151337C0"
     },
     {
-      "deferred": {
-        "candidate_preserved": true,
-        "current_score": 15,
-        "reason": "CURRENT (15): owner pointer uses v0 instead of a0. Register/lifetime probes score 15/30/668; no improvement. Search: seed=181033; iterations=3464; elapsed_seconds=60.6. Historical main evidence: Oct18 isolated: CURRENT (15) with natural s8 result / Vec3f prior / Vec3f test locals replacing artificial aggregate, pointer typed u8*. All raw local homes exact. Integer/pointer/block lifetime probes15. Randomized 60 seed=2026101802 3073 iterations no improvement. Three pointer-register rows v0 vs raw a0 remain. Ledger: build/us/manual-attempts/deferred-20261018/ledger.md; review ledger: build/us/manual-attempts/pr149-review/ledger.md; durable review: docs/evidence/matching/pr149-review.md.",
-        "recorded_revision": "working-tree"
-      },
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "current_differences": 0,
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 320,
-          "state": "raw_asm",
+          "state": "matched",
           "symbol": "func_15133894",
           "vram": "0x15133894"
         }
@@ -71722,17 +71725,16 @@
       "symbol": "func_150B6110"
     },
     {
-      "deferred": {
-        "candidate_preserved": true,
-        "current_score": 170,
-        "reason": "CURRENT (170), round22 msweep move op (move65_63: one statement moved within its straight-line run) (stored 290). Earlier: Useful complete script/camera implementation; CURRENT 290 after 845 -> 590 -> 290, initial plus two revisions exhausted. Frame 0x30 and control flow match; 27 register rows and four reordered rows remain around global script ID and final settings/float loads. Next hypothesis: explicit global ID lifetime without invented ABI or volatile fields.",
-        "recorded_revision": "working-tree"
-      },
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "current_differences": 0,
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 992,
-          "state": "raw_asm",
+          "state": "matched",
           "symbol": "func_150B67E0",
           "vram": "0x150B67E0"
         }
@@ -82847,17 +82849,16 @@
       "symbol": "func_150FAA40"
     },
     {
-      "deferred": {
-        "candidate_preserved": true,
-        "current_score": 2754,
-        "reason": "Three bounded forms scored 2852/2754/2759. Real emission record/vectors and known helper contracts; explicit scale-range local recovers raw multiply, integer-address table views do not improve. Global address hoisting, frame and FP allocation remain; second form retained.",
-        "recorded_revision": "working-tree"
-      },
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "current_differences": 0,
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 504,
-          "state": "raw_asm",
+          "state": "matched",
           "symbol": "func_150FAAEC",
           "vram": "0x150FAAEC"
         }
