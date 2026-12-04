@@ -8,7 +8,6 @@
  * TODO: Implement these source-unit functions:
  * - func_15055E50
  * - func_150562FC
- * - func_15056B08
  * - func_15058898
  * - func_15058F24
  * - func_1505A3A8
@@ -149,7 +148,666 @@ void func_15056A00(void *arg0, u8 arg1, u8 arg2) {
         *(s8 *)((u8 *)arg0 + 0x138) = 0;
     }
 }
-#pragma GLOBAL_ASM("asm/nonmatchings/game_83300/func_15056B08.s")
+typedef struct Game83300AiTeam {
+    u8 unk_0[0x4A];
+    s8 unk_4A;
+    s8 unk_4B;
+} Game83300AiTeam;
+
+typedef struct Game83300AiNode {
+    s16 x;
+    s16 y;
+    s16 z;
+    s16 unk_6;
+} Game83300AiNode;
+
+typedef struct Game83300AiRoute {
+    s16 x;
+    s16 y;
+    s16 z;
+    u16 radius;
+    Game83300AiNode nodes[1];
+} Game83300AiRoute;
+
+typedef struct Game83300AiInfo {
+    u8 unk_0[0x17];
+    u8 cone;
+    u8 minSpeed;
+    u8 maxTurn;
+} Game83300AiInfo;
+
+typedef struct Game83300AiActor {
+    s32 kind;
+    u8 type;
+    u8 unk_5[0xF];
+    f32 x;
+    f32 y;
+    f32 z;
+    f32 unk_20;
+    u8 unk_24[0x4];
+    f32 vertical;
+    u8 unk_2C[0xE];
+    s8 unk_3A;
+    u8 unk_3B[0x1];
+    f32 speed;
+    u8 unk_40[0x4];
+    f32 unk_44;
+    u8 unk_48[0x2E];
+    u16 unk_76;
+    u16 unk_78;
+    u16 unk_7A;
+    u8 unk_7C[0x8];
+    s16 unk_84;
+    u8 unk_86;
+    u8 unk_87[0x21];
+    s8 unk_A8;
+    u8 unk_A9[0xF];
+    f32 unk_B8;
+    u8 unk_BC[0x38];
+    s32 unk_F4;
+    s32 unk_F8;
+    u8 unk_FC[0x8];
+    u8 unk_104;
+    u8 unk_105[0x3A];
+    u8 unk_13F;
+    u8 unk_140[0x10];
+    f32 scale;
+    u8 unk_154[0x20];
+    f32 unk_174;
+    f32 unk_178;
+    u8 unk_17C[0x28];
+    s16 unk_1A4;
+    s16 unk_1A6;
+    s16 unk_1A8;
+    u8 unk_1AA[0x27];
+    s8 unk_1D1;
+    u8 unk_1D2[0x13];
+    u8 unk_1E5;
+    u8 unk_1E6;
+    u8 unk_1E7;
+    u8 unk_1E8[0xC];
+    f32 unk_1F4;
+    u8 unk_1F8[0x4];
+    u8 unk_1FC;
+    u8 unk_1FD[0x1B];
+    s32 unk_218;
+    u16 unk_21C;
+    u8 unk_21E;
+    u8 unk_21F;
+    u8 unk_220;
+    s8 unk_221;
+    u8 unk_222;
+    u8 mode;
+    u8 unk_224[0x5];
+    u8 unk_229;
+    u8 unk_22A;
+    u8 unk_22B[0x1];
+    u16 unk_22C;
+    u16 unk_22E;
+    u8 unk_230[0x1];
+    u8 unk_231;
+    u8 unk_232[0x1];
+    u8 unk_233;
+    u8 unk_234;
+    u8 unk_235;
+    u8 unk_236;
+    u8 unk_237;
+    u8 unk_238[0x2];
+    u8 unk_23A;
+    u8 unk_23B[0x1];
+    u8 unk_23C;
+    u8 unk_23D;
+    u8 unk_23E;
+    u8 unk_23F;
+    u8 unk_240;
+    u8 unk_241;
+    u8 unk_242;
+    u8 unk_243[0x4];
+    u8 unk_247;
+    u8 unk_248;
+    u8 unk_249[0x1];
+    u8 unk_24A;
+    u8 unk_24B[0x4];
+    u8 unk_24F;
+    u8 unk_250[0x7];
+    u8 unk_257;
+    u8 unk_258;
+    u8 unk_259[0x1];
+    u8 unk_25A;
+    u8 unk_25B;
+    s32 unk_25C;
+    u8 unk_260[0x6A];
+    s8 unk_2CA;
+    u8 unk_2CB[0x19];
+    s32 unk_2E4;
+    u8 unk_2E8[0x12];
+    u8 unk_2FA;
+    u8 unk_2FB[0x21];
+    Game83300AiTeam *team;
+    u8 unk_320[0xC];
+} Game83300AiActor;
+
+struct Game83300Actor;
+struct Game83300State585F0;
+s32 func_1507BB28(s32, s32);
+s32 func_150229E4(void *);
+void func_1507BC14(void *);
+void func_1505841C(struct Game83300Actor *, f32);
+void func_1505A184(u16, f32, f32, f32 *, f32 *, f32 *);
+s32 func_1505A630(f32, f32, s32);
+s32 func_15059B54(void *, u16);
+u8 func_150599C8(struct Game83300State585F0 *, u8, u16);
+void func_1504C9E4(void *, s8, u8);
+void func_1505A250(f32, f32, f32, f32 *, f32 *);
+void func_1505A3A8(f32, void *, f32, f32, u8);
+void func_15047390(f32 *, f32, f32, f32, f32, f32, f32, f32, f32, f32);
+s32 func_15049440(f32 *, f32, f32, f32, f32, f32, f32, f32, f32, f32);
+extern u8 D_800C3638;
+extern s16 D_800CC264;
+extern s32 D_800D2108;
+extern u8 *D_800D1C90[];
+extern u8 D_800BE9A0;
+extern void *D_800D154C;
+extern u8 D_800C3E78;
+extern f32 D_800CC2E4;
+extern f32 D_800CC2E8;
+extern f32 D_800CC2EC;
+extern s32 D_800D1548;
+extern s32 D_800BE9F0;
+
+extern f32 D_80099450;
+extern f32 D_80099454;
+extern f32 D_80099458;
+extern f32 D_8009945C;
+extern f32 D_80099460;
+extern f32 D_80099464;
+
+#define AI_ACTORS ((Game83300AiActor *)D_800CC2D0)
+
+void func_15056B08(Game83300AiActor *arg0) {
+    f32 targetX;
+    f32 targetZ;
+    f32 targetY;
+    u8 mode;
+    u8 dir;
+    f32 rangeSq;
+    f32 dist;
+    u8 targetIndex;
+    u16 timer;
+    f32 rate;
+    f32 rate2;
+    u8 turnResult;
+    u16 heading;
+    f32 speed;
+    u16 turnSpeed;
+    u8 accel;
+    f32 distance;
+    Game83300AiRoute *route;
+    f32 arriveDist;
+    u8 canAct;
+    Game83300AiInfo *info;
+    f32 dx;
+    f32 dz;
+    s32 range;
+    f32 followX;
+    f32 followZ;
+    f32 followY;
+    Game83300AiActor *target;
+    s32 tolerance;
+    s32 allowed;
+    s32 useAlt;
+    s32 i;
+    s32 best;
+    f32 bestDist;
+    f32 odx;
+    f32 odz;
+    f32 d;
+    s32 cone;
+    f32 height;
+    u8 found;
+    f32 ddx;
+    f32 ddz;
+    f32 lookDist;
+    f32 distSq;
+
+    canAct = 1;
+    if (arg0->unk_23A) {
+        arg0->unk_218 = func_1507BB28(4, arg0->unk_23A);
+        arg0->unk_21C = 0;
+        arg0->unk_23A = 0;
+    }
+    if (D_800C3638 != 0 && func_150229E4(arg0) != 0) {
+        return;
+    }
+    if ((arg0->unk_F4 & 0x1000) && arg0->vertical < D_80099450) {
+        arg0->unk_21C = 0;
+    }
+    func_1507BC14(arg0);
+    mode = arg0->mode;
+    if (mode == 0xE || mode == 0xF || mode == 0x10) {
+        mode = 1;
+    }
+    if (mode == 0x11) {
+        mode = 0;
+    }
+    if (arg0->unk_104 != 0) {
+        return;
+    }
+    turnSpeed = ((arg0->unk_1E5 << 8) + arg0->unk_1E7) * D_800CC264 / 100;
+    accel = arg0->unk_1E6;
+    if (*(u8 *)(D_800D2108 + arg0->unk_13F) == 0) {
+        arg0->speed = 0.0f;
+        func_1505841C((struct Game83300Actor *)arg0, 0.0f);
+        return;
+    }
+    info = (Game83300AiInfo *)D_800D1C90[arg0->type];
+    if (arg0->unk_23D == 0xFF) {
+        rangeSq = D_80099454;
+    } else {
+        rangeSq = arg0->unk_23D * 8;
+        rangeSq = rangeSq * rangeSq;
+    }
+    route = ((Game83300AiRoute **)D_800D2104)[arg0->unk_13F];
+    if (route->radius != 0) {
+        targetX = route->x - arg0->x;
+        targetZ = route->z - arg0->z;
+    }
+    if ((arg0->unk_25C & 4) && !(arg0->unk_25C & 1) && (mode == 1 || mode == 3)) {
+        arg0->unk_21C = 0;
+    }
+    if ((arg0->unk_25C & 1) && (mode == 0 || mode == 5)) {
+        if (func_1505693C(arg0, arg0->unk_25B) != 0) {
+            arg0->unk_218 = func_1507BB28(1, arg0->unk_233);
+            arg0->unk_21C = 0;
+            arg0->unk_A8 = arg0->unk_25B | 0x80;
+            arg0->unk_222 = arg0->unk_25B;
+        }
+    }
+    if (arg0->unk_25A != 0) {
+        arg0->unk_44 = arg0->unk_25A;
+    }
+    if (mode == 1 || mode == 0xC || mode == 2 || mode == 3 || mode == 9 || mode == 0xA ||
+        (mode == 6 && !(arg0->unk_22C & 1))) {
+        targetIndex = arg0->unk_222;
+        target = &AI_ACTORS[targetIndex];
+        targetX = target->x;
+        targetZ = target->z;
+        targetY = target->y;
+        if (arg0->mode == 0x10) {
+            followZ = func_1505A72C(target, arg0);
+            followX = target->speed * (followZ / arg0->unk_231);
+            func_1505A184(target->unk_76, followX, 0.0f, &followX, &followZ, &followY);
+            targetX += followX;
+            targetZ += followZ;
+        }
+        dx = targetX - arg0->x;
+        dz = targetZ - arg0->z;
+        dist = sqrtf(dx * dx + dz * dz);
+        if (mode == 1 && arg0->unk_44 > 1.0f && sqrtf(rangeSq) < dist * D_80099458) {
+            arg0->unk_21C = 0;
+        }
+        if (arg0->type != 0x16) {
+            if (mode == 1 && arg0->unk_234 != 0 && (dist < 370.0f || arg0->type == 0x21) &&
+                targetIndex < 4 && (arg0->speed > 15.0f || arg0->type == 0x53)) {
+                if (target->team != NULL) {
+                    target->team->unk_4A = 0xA;
+                }
+            }
+            if (mode == 2 && dist < 470.0f && targetIndex < 4 &&
+                ((arg0->unk_76 - target->unk_76 - 0x4000) & 0x8000)) {
+                if (target->team != NULL) {
+                    target->team->unk_4B = 6;
+                }
+            }
+        }
+        if (mode != 9) {
+            if (mode != 0xA && mode != 0xC) {
+                canAct = 0;
+            }
+            if ((arg0->unk_22C & 0x80) &&
+                fabsf((arg0->y - arg0->vertical) - (target->y - target->vertical)) > 30.0f) {
+                arg0->unk_21C = 0;
+            }
+            if (arg0->mode != 0xF) {
+                if (func_1505693C(arg0, arg0->unk_222) == 0) {
+                    arg0->unk_21C = 0;
+                }
+            }
+            if (arg0->unk_22E != 0) {
+                lookDist = 0.0f;
+            } else if (arg0->unk_236 == 0) {
+                lookDist = arg0->unk_23C * 8;
+            } else {
+                range = arg0->unk_236;
+                if (range == 0xFF) {
+                    lookDist = D_8009945C;
+                } else {
+                    lookDist = range * 8;
+                }
+            }
+            if ((mode == 1 || mode == 6 || mode == 0xA) && arg0->unk_234 != 0 && dist < lookDist) {
+                allowed = 1;
+                if (arg0->type == 8 && lookDist < fabsf(arg0->y - target->y)) {
+                    allowed = 0;
+                }
+                if (arg0->unk_22A != 0) {
+                    lookDist = arg0->unk_22A * 8.0f;
+                    if (D_800C3E78 != 0 && fabsf(arg0->y - D_800CC2E8) < lookDist) {
+                        allowed = 0;
+                    }
+                }
+                if (allowed != 0) {
+                    heading = func_1505A630(dx, -dz, 0);
+                    if (arg0->unk_237 != 0) {
+                        tolerance = arg0->unk_237;
+                        if (((((arg0->unk_76 - heading) >> 8) + tolerance / 2) & 0xFF) < tolerance) {
+                            arg0->unk_218 = func_1507BB28(2, arg0->unk_234);
+                            arg0->unk_21C = 0;
+                        }
+                    }
+                }
+            }
+        }
+    }
+    if (canAct != 0) {
+        timer = arg0->unk_22E;
+        if (arg0->unk_235 != 0) {
+            useAlt = 0;
+        } else {
+            useAlt = 1;
+        }
+        if (timer != 0) {
+            if (D_800BE9A0 >= timer) {
+                arg0->unk_22E = 0;
+            } else {
+                arg0->unk_22E = timer - D_800BE9A0;
+            }
+        }
+        if (arg0->unk_241 != 0) {
+            best = 0;
+            bestDist = arg0->unk_23F * 8;
+            for (i = 0; i < 25; i++) {
+                if (AI_ACTORS[i].kind != 0 && arg0->unk_240 == AI_ACTORS[i].type && AI_ACTORS[i].unk_2FA != 0) {
+                    odx = AI_ACTORS[i].x - arg0->x;
+                    odz = arg0->z - AI_ACTORS[i].z;
+                    d = sqrtf(odx * odx + odz * odz);
+                    if (d < bestDist) {
+                        cone = info->cone * 3;
+                        cone /= 2;
+                        dir = func_1505A630(odx, odz, 0) >> 8;
+                        if ((((arg0->unk_7A >> 8) - dir + cone / 2) & 0xFF) < cone) {
+                            best = i + 1;
+                            bestDist = d;
+                        }
+                    }
+                }
+            }
+            if (best != 0) {
+                arg0->unk_218 = func_1507BB28(0, arg0->unk_241);
+                arg0->unk_21C = 0;
+                arg0->unk_222 = best - 1;
+                arg0->unk_A8 = best + 0x7F;
+                arg0->unk_22E = 5;
+                if (arg0->unk_242 != 0) {
+                    D_800D154C = AI_ACTORS + best - 1;
+                    (AI_ACTORS + best - 1)->unk_218 = func_1507BB28(0, arg0->unk_242);
+                    (AI_ACTORS + best - 1)->unk_21C = 0;
+                    (AI_ACTORS + best - 1)->unk_222 = D_800C3E78;
+                    D_800D154C = arg0;
+                }
+            }
+        }
+        if (arg0->unk_22E == 0 && mode != 4 && mode != 7 &&
+            ((useAlt == 0 && arg0->unk_235 != 0) ||
+             (useAlt == 1 && arg0->unk_233 != 0 && !(arg0->unk_25C & 4)))) {
+            if (info->minSpeed <= arg0->speed) {
+                if (func_1505693C(arg0, 0) != 0) {
+                    found = 0;
+                    ddx = D_800CC2E4 - arg0->unk_1A4;
+                    ddz = arg0->unk_1A8 - D_800CC2EC;
+                    if (arg0->type == 0x9E && arg0->unk_2E4 == 0) {
+                        rangeSq = D_80099460;
+                    }
+                    distSq = ddx * ddx + ddz * ddz;
+                    if (distSq < rangeSq && distSq < D_80099464) {
+                        if (func_1505693C(arg0, 0) != 0) {
+                            if (arg0->unk_229 == 0xFF) {
+                                height = sqrtf(rangeSq);
+                            } else {
+                                height = arg0->unk_229 * 8.0f;
+                            }
+                            if (D_800C3E78 != 0 &&
+                                (!arg0->unk_229 || fabsf(arg0->y - D_800CC2E8) < height)) {
+                                if (arg0->type == 0x9E) {
+                                    f32 matrix[16];
+                                    f32 aimX;
+                                    f32 aimZ;
+                                    f32 aimY;
+
+                                    func_1505A184(arg0->unk_7A, 9000.0f, arg0->unk_B8, &aimX, &aimZ, &aimY);
+                                    aimX += arg0->x;
+                                    aimZ += arg0->z;
+                                    aimY += arg0->y;
+                                    func_15047390(matrix, arg0->x, arg0->y, arg0->z, aimX, aimY, aimZ,
+                                                  0.0f, 1.0f, 0.0f);
+                                    if (func_15049440(matrix, D_800CC2E4, D_800CC2E8, D_800CC2EC, 80.0f, 80.0f,
+                                                      0.0f, 4000.0f, 320.0f, 320.0f) != 0) {
+                                        found = 1;
+                                    }
+                                } else {
+                                    s32 cone2;
+
+                                    cone2 = info->cone;
+                                    if (useAlt == 0) {
+                                        cone2 *= 3;
+                                    }
+                                    dir = func_1505A630(ddx, ddz, 0) >> 8;
+                                    if (((((arg0->unk_7A >> 8) + arg0->unk_2CA) - dir + cone2 / 2) & 0xFF) < cone2) {
+                                        found = 1;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    if (found) {
+                        if (useAlt == 0) {
+                            arg0->unk_218 = func_1507BB28(3, arg0->unk_235);
+                        } else {
+                            arg0->unk_218 = func_1507BB28(1, arg0->unk_233);
+                        }
+                        arg0->unk_21C = 0;
+                        arg0->unk_222 = found - 1;
+                        arg0->unk_A8 = found + 0x7F;
+                    }
+                }
+            }
+        }
+        if (mode != 9) {
+            if (mode == 6 || mode == 0xC) {
+                targetX = AI_ACTORS[arg0->unk_222].x;
+                targetZ = AI_ACTORS[arg0->unk_222].z;
+                targetY = AI_ACTORS[arg0->unk_222].y;
+            } else {
+                targetX = ((Game83300AiRoute **)D_800D2104)[arg0->unk_13F]->nodes[arg0->unk_21E].x;
+                targetZ = ((Game83300AiRoute **)D_800D2104)[arg0->unk_13F]->nodes[arg0->unk_21E].z;
+                targetY = ((Game83300AiRoute **)D_800D2104)[arg0->unk_13F]->nodes[arg0->unk_21E].y;
+            }
+            if (mode == 5 || mode == 6) {
+                f32 offX;
+                f32 offZ;
+                f32 offY;
+
+                if (mode == 6 && (arg0->unk_22C & 1)) {
+                    arg0->unk_86 = AI_ACTORS[arg0->unk_222].unk_7A >> 8;
+                }
+                arg0->unk_86 += arg0->unk_257;
+                offX = arg0->unk_258 * 16.0f;
+                func_1505A184(arg0->unk_86 << 8, offX, 0.0f, &offX, &offZ, &offY);
+                targetX += offX;
+                targetZ += offZ;
+            }
+        }
+    }
+    speed = arg0->unk_44;
+    if (mode != 7 && mode != 8) {
+        targetX -= arg0->x;
+        targetZ = arg0->z - targetZ;
+        targetY = arg0->y - targetY;
+        if (mode == 6 && (arg0->unk_22C & 1) && fabsf(targetX) + fabsf(targetZ) < 100.0f) {
+            speed = 0.0f;
+            targetX = AI_ACTORS[arg0->unk_222].x - arg0->x;
+            targetZ = arg0->z - AI_ACTORS[arg0->unk_222].z;
+            arg0->unk_78 = func_1505A630(targetX, targetZ, 0);
+        } else if (arg0->unk_44 >= 0.5f && !(arg0->unk_F4 & 0x40)) {
+            arg0->unk_78 = func_1505A630(targetX, targetZ, 0);
+        }
+    }
+    rate = arg0->unk_247 / 10.0f;
+    distance = targetX * targetX + targetZ * targetZ;
+    if (arg0->unk_22C & 8) {
+        distance += targetY * targetY;
+    }
+    distance = sqrtf(distance);
+    if (mode != 4 && mode != 7 && mode != 8) {
+        u16 angle;
+        u16 oldAngle;
+        f32 pitch;
+        f32 blend;
+
+        oldAngle = arg0->unk_76;
+        if (mode == 2) {
+            arg0->unk_78 ^= 0x8000;
+            if (!(arg0->unk_F4 & 0x4000)) {
+                arg0->unk_78 += ((arg0->unk_21C / 100 & 0x20) - 0x10) << 8;
+            }
+        }
+        if (arg0->mode == 0x11) {
+            arg0->unk_78 += ((arg0->unk_21C / 100 & 0x10) - 8) << 9;
+        }
+        if ((arg0->unk_F4 & 0x200) && arg0->unk_1F4 < 3.0f) {
+            turnSpeed = 0;
+            accel = 0;
+        }
+        arriveDist = arg0->unk_23E * 8;
+        turnResult = func_15059B54(arg0, turnSpeed);
+        if (mode != 0xD) {
+            if (arg0->unk_24F != 0 && (mode != 0 || arriveDist < distance)) {
+                if (D_80099A3C[(u8)(arg0->unk_24F - 1)][0] < turnResult) {
+                    arg0->unk_76 = oldAngle;
+                    func_15056A00(arg0, turnResult, arg0->unk_24F - 1);
+                }
+            }
+        }
+        if (mode == 0xD) {
+            turnSpeed = 0;
+            accel = 0;
+        }
+        if (info->maxTurn < turnResult && mode != 2) {
+            speed = 0.0f;
+            if (arg0->unk_24A && arg0->speed > 15.0f) {
+                arg0->unk_218 = func_1507BB28(6, arg0->unk_24A);
+                arg0->unk_21C = 0;
+                arg0->unk_222 = 0;
+            }
+        }
+        if ((mode == 0 || mode == 0xA) && distance < arriveDist) {
+            u8 count;
+
+            count = (*(u8 *)(D_800D2108 + arg0->unk_13F)) - 1;
+            if (arg0->unk_21F != 0) {
+                count = arg0->unk_21F;
+            }
+            if (arg0->unk_22C & 4) {
+                arg0->x = ((Game83300AiRoute **)D_800D2104)[arg0->unk_13F]->nodes[arg0->unk_21E].x;
+                arg0->z = ((Game83300AiRoute **)D_800D2104)[arg0->unk_13F]->nodes[arg0->unk_21E].z;
+                arg0->unk_1FC |= 8;
+                if (arg0->unk_22C & 8) {
+                    arg0->y = ((Game83300AiRoute **)D_800D2104)[arg0->unk_13F]->nodes[arg0->unk_21E].y;
+                }
+            }
+            if (!(arg0->unk_F4 & 0x10)) {
+                arg0->unk_21C = 0;
+            }
+            arg0->unk_21E += arg0->unk_221;
+            arg0->unk_21E += count;
+            arg0->unk_21E %= count;
+            if (arg0->unk_21E < arg0->unk_220) {
+                arg0->unk_21E = arg0->unk_220;
+            }
+        }
+        angle = arg0->unk_78;
+        if (arg0->unk_F4 & 0x20000) {
+            angle = func_1505A630(AI_ACTORS[arg0->unk_222].x - arg0->x, arg0->z - AI_ACTORS[arg0->unk_222].z, 0);
+        }
+        turnResult = func_150599C8((struct Game83300State585F0 *)arg0, accel, angle);
+        rate2 = arg0->unk_248 / 10.0f;
+        if (arg0->unk_3A != 0 && arg0->vertical == 0.0f && !(arg0->unk_3A & 3 & D_800D1548)) {
+            arg0->unk_84 = 0xFF;
+            arg0->unk_20 = arg0->unk_3A;
+        }
+        if (arg0->unk_F4 & 1) {
+            speed = 0.0f;
+        }
+        if ((arg0->unk_22C & 0x10) && arg0->vertical == 0.0f) {
+            speed = 0.0f;
+            rate = 1.0f;
+        }
+        if (arg0->kind == 1) {
+            arg0->unk_44 = speed;
+            return;
+        }
+        if (arg0->unk_F4 & 0x80000) {
+            pitch = targetY + 70.0f;
+            if (D_800BE9F0 == 0x26) {
+                pitch -= 45.0f * arg0->scale;
+            }
+            func_1504C9E4(arg0, (s16)func_1505A630(sqrtf(targetX * targetX + targetZ * targetZ), pitch, 0) / 200, 0);
+        } else if (arg0->unk_1D1 != 0) {
+            func_1504C9E4(arg0, 0, 0);
+        }
+        if (arg0->unk_F8 & 0x40000) {
+            f32 velX;
+            f32 velZ;
+            f32 velY;
+
+            speed = arg0->unk_44;
+            func_1505A184(arg0->unk_78, speed, 0.0f, &velX, &velZ, &velY);
+            if (speed < 1.0f || ((oldAngle - arg0->unk_78 + 0x4000) & 0x8000)) {
+                blend = rate2;
+            } else {
+                blend = rate;
+            }
+            func_1505A250(velX, velZ, blend, &arg0->unk_174, &arg0->unk_178);
+            arg0->unk_76 = func_1505A630(arg0->unk_174, -arg0->unk_178, 0);
+            arg0->speed = 2.0f * sqrtf(arg0->unk_174 * arg0->unk_174 + arg0->unk_178 * arg0->unk_178);
+        } else {
+            func_1505A3A8(speed, arg0, rate, rate2, turnResult);
+        }
+    } else {
+        func_150599C8((struct Game83300State585F0 *)arg0, arg0->unk_1E6, arg0->unk_78);
+        arg0->unk_76 = arg0->unk_78;
+        arg0->speed = speed;
+    }
+    func_1505841C((struct Game83300Actor *)arg0, rate);
+    if ((arg0->unk_22C & 8) && !(arg0->unk_1FC & 8)) {
+        f32 angleDeg;
+        f32 maxTurn;
+
+        angleDeg = (u32)func_1505A630(sqrtf(targetX * targetX + targetZ * targetZ), targetY, 0) * 0.005493164f;
+        if (angleDeg > 180.0f) {
+            angleDeg -= 360.0f;
+        }
+        angleDeg = (angleDeg - arg0->unk_B8) * 0.25f;
+        maxTurn = turnSpeed * 0.005493164f;
+        if (maxTurn < angleDeg) {
+            angleDeg = maxTurn;
+        }
+        if (angleDeg < -maxTurn) {
+            angleDeg = -maxTurn;
+        }
+        arg0->unk_B8 += angleDeg;
+    }
+}
 typedef struct Game83300Inner {
     u8 pad0[0x28];
     s32 field_28;
@@ -512,7 +1170,6 @@ void func_150511E8(u8 *);
 void func_15055E50(u8 *, u8);
 void func_15056150(void *);
 void func_15056258(void *);
-void func_15056B08(u8 *);
 void func_15058898(u8 *, s32);
 /* Raw caller supplies an unused third float in a2. */
 void func_15058F24(void *, f32, f32);
@@ -575,7 +1232,7 @@ void func_15059140(u8 *arg0) {
     func_1505B5F8(arg0, *(f32 *)(arg0 + 0x180));
     if ((*(s32 *)(arg0 + 0xF4) & 0x1000) &&
         *(f32 *)(arg0 + 0x28) < D_800994B0) {
-        func_15056B08(arg0);
+        func_15056B08((Game83300AiActor *)arg0);
     }
     if (*(s32 *)(arg0 + 0xF8) & 0x80000) {
         scale = D_800994B4;
