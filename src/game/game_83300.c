@@ -1647,7 +1647,7 @@ s32 func_1505D024(void *arg0, s32 arg1, u16 arg2, s32 arg3) {
     }
     return result;
 }
-void func_1505F188(u32);
+void func_1505F188(u8 *);
 void func_1505C7D8(s32 *, s32);
 extern u8 D_800C3E78;
 extern s32 D_800D121C;
@@ -1668,7 +1668,7 @@ void func_1505D1C4(f32 arg0, f32 arg1, f32 arg2, s32 arg3, s32 arg4, u16 arg5, s
     s32 saved_state;
 
     saved_state = D_800C3E78;
-    func_1505F188((u32)obj);
+    func_1505F188((u8 *)obj);
     D_800D1230 = arg0;
     D_800D1234 = arg1;
     D_800D1238 = arg2;
@@ -2409,7 +2409,7 @@ u8 *func_1505ED34(void) {
     if (i == 25 && tmp->interaction_state != 0) {
         func_15060F28((u8 *)tmp, 0);
     }
-    func_1505F188((u32)tmp);
+    func_1505F188((u8 *)tmp);
     return (u8 *)tmp;
 }
 extern u8 D_800CC2D0[];
@@ -2470,7 +2470,7 @@ struct127 *func_1505F0AC(s32 arg0) {
 }
 void func_150615DC(void *);
 
-void func_1505F188(u32 arg0) {
+void func_1505F188(u8 *arg0) {
     s32 *p;
     f32 one;
     f32 initial;
@@ -2941,7 +2941,7 @@ clear_entry:
     func_15188AD0((s32)arg0);
     child = actor->child;
     if (child != 0) func_10004074((s32)child);
-    func_1505F188((u32)arg0);
+    func_1505F188((u8 *)arg0);
 }
 #endif /* CONKER_DEFERRED_CANDIDATE func_15060F28 */
 #pragma GLOBAL_ASM("asm/nonmatchings/game_83300/func_15060F28.s")

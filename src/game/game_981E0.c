@@ -3003,7 +3003,7 @@ typedef struct {
     u8 pad233[0xF9];
 } Game72420Actor;
 
-void func_1505F188(u32);
+void func_1505F188(u8 *);
 s32 func_15082A44(Game72420Entry *, s32, s32, s32, s32);
 extern Game72420Entry *D_800D20FC;
 extern u8 *D_800D210C;
@@ -3030,7 +3030,7 @@ void func_15072420(void) {
             object = func_1505EEF4(result);
             if (object != 0) {
                 func_15060F28(object, 0);
-                func_1505F188((u32)object);
+                func_1505F188(object);
             }
         }
         D_800D20FC[index].field2 = 0;
