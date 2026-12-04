@@ -409,18 +409,18 @@ class WideGuardWindowTests(unittest.TestCase):
              0x304A0008, 0x000F7880, 0x3C018009, 0x002F0821, 0x8C2F0000,
              0x01E00008, 0, 0x03E00008, 0]
 
-    def verify(self, words, count, load=10):
+    def verify(self, words, count, load=10, target=52):
         start = 0x15000000
         raw = ''.join(f'/* {i*4:06X} {start+i*4:08X} {word:08X} */ '
                       + ('lw $t7,%lo(jtbl_80090000)($at)' if i == load else 'instruction')
                       + '\n' for i, word in enumerate(words))
         code = b''.join(word.to_bytes(4, 'big') for word in words)
-        data = struct.pack('>' + 'I' * count, *([start + 52] * count))
+        data = struct.pack('>' + 'I' * count, *([start + target] * count))
         return reference_tables(raw, code, data, start, 0x80090000)
 
-    def reject(self, words, count, load=10):
+    def reject(self, words, count, load=10, target=52):
         with self.assertRaises(TableEvidenceError):
-            self.verify(words, count, load)
+            self.verify(words, count, load, target)
 
     def test_stack_stores_and_move_delay(self):
         self.assertEqual(self.verify(self.stores, 6),
@@ -429,6 +429,23 @@ class WideGuardWindowTests(unittest.TestCase):
     def test_constant_loads_into_unprotected_registers(self):
         self.assertEqual(self.verify(self.constants, 54),
                          (0x15000000, [Table(32, 40, (0x15000034,) * 54)]))
+
+    # func_15036F34: sltiu at,t8,4; li t0/t1/t3; move a2/t4/t2,zero; sw zero,0x70(sp);
+    # move ra/t5,zero; mov.s; move a1,zero; beqz at with a swc1 delay slot;
+    # sll t8,t8,2; lui/addu/lw/jr.
+    zeroing = [0x2F010004, 0x24080001, 0x24090002, 0x240B0003, 0x00003025,
+               0x00006025, 0x00005025, 0xAFA00070, 0x0000F825, 0x00006825,
+               0x46000086, 0x00002825, 0x10200007, 0xE7A40084, 0x0018C080,
+               0x3C018009, 0x00380821, 0x8C380000, 0x03000008, 0, 0x03E00008, 0]
+
+    def test_long_local_initialisation_between_guard_and_branch(self):
+        self.assertEqual(self.verify(self.zeroing, 4, load=17, target=80),
+                         (0x15000000, [Table(60, 68, (0x15000050,) * 4)]))
+        for position, word in ((5, 0x00A06025), (7, 0xAFA20070), (9, 0)):
+            with self.subTest(position=position, word=hex(word)):
+                bad = self.zeroing.copy()
+                bad[position] = word  # a real move, a live store, a nop
+                self.reject(bad, 4, load=17, target=80)
 
     def test_flag_masks_into_unprotected_registers(self):
         self.assertEqual(self.verify(self.masks, 65, load=9),

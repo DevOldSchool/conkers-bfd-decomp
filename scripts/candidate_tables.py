@@ -59,6 +59,8 @@ def is_move(word: int) -> bool:
 def independent_word(word: int, protected: set[int]) -> bool:
     # lw/andi/xori/sltiu into an unprotected rt; andi is the flag masking
     # func_15117F3C schedules around its guard.
+    if word >> 26 == 0x11 and (word >> 21) & 31 == 16 and word & 0x3F == 6:
+        return True  # mov.s writes an FPR only
     return (word == 0 or word >> 26 in (0x28, 0x29, 0x2B, 0x39)
             or (word >> 26 in (0x23, 0x0C, 0x0E, 0x0B) and ((word >> 16) & 31) not in protected)
             or (is_move(word) and ((word >> 11) & 31) not in protected))
@@ -70,6 +72,15 @@ def is_constant(word: int) -> bool:
 
 
 DISTANT_LIMIT = 12
+WIDE_GUARD_LIMIT = 12
+
+
+def initialisation_word(word: int) -> bool:
+    """`li rt,imm`, `move rd,zero`, `sw zero,off(sp)` or `mov.s`: writes no live GPR input."""
+    return (is_constant(word)
+            or (is_move(word) and (word >> 21) & 31 == 0)
+            or (word >> 26 == 0x2B and (word >> 21) & 31 == 29 and (word >> 16) & 31 == 0)
+            or (word >> 26 == 0x11 and (word >> 21) & 31 == 16 and word & 0x3F == 6))
 
 
 def is_index_shift(word: int) -> bool:
@@ -197,13 +208,13 @@ def reference_tables(assembly: str, code: bytes, data: bytes,
         # there; such a constant load is accepted only into an unprotected GPR
         # and only in this guard window. Direct-edge vetoes below reject
         # bypasses for the new schedule, without inferring a full CFG.
-        for guard_index in (() if hoisted or distant else range(max(0, index - 10), index - 4)):
+        for guard_index in (() if hoisted or distant else range(max(0, index - 4 - WIDE_GUARD_LIMIT - 1), index - 4)):
             guard = words[guard_index]
             if not (guard >> 26 == 0x0B and rs(guard) == rt(shift) and rt(guard) != 0
                     and rt(guard) != rs(guard) and 0 < (guard & 0xFFFF) <= 1024):
                 continue
             for branch_index in (index - 4, index - 5):
-                if not guard_index < branch_index <= guard_index + 5:
+                if not guard_index < branch_index <= guard_index + 1 + WIDE_GUARD_LIMIT:
                     continue
                 branch = words[branch_index]
                 if not (branch >> 26 == 4 and rs(branch) == rt(guard) and rt(branch) == 0
@@ -211,6 +222,11 @@ def reference_tables(assembly: str, code: bytes, data: bytes,
                         and start + branch_index * 4 + 4 + (branch & 0xFFFF) * 4 in addresses):
                     continue
                 independent = words[guard_index + 1:branch_index] + words[branch_index + 1:index - 3]
+                # Beyond four, only local initialisation (func_15036F34 zeroes
+                # ten locals between its guard and branch) may sit in between.
+                if branch_index - guard_index > 5 and not all(
+                        initialisation_word(word) for word in words[guard_index + 1:branch_index]):
+                    continue
                 extended = (branch_index - guard_index > 3
                             or any(word >> 26 in (0x0C, 0x0E, 0x0B) or is_move(word) or is_constant(word)
                                    for word in independent))
