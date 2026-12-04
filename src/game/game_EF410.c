@@ -6,7 +6,6 @@
  * Boundary evidence: docs/evidence/boundaries/game/mapping/game_remaining_upstream_c_groups.md
  *
  * TODO: Implement these source-unit functions:
- * - func_150C2C00
  * - func_150C3230
  *
  * Unmatched members use generated GLOBAL_ASM placeholders below.
@@ -541,51 +540,28 @@ f32 func_15144C8C(f32, f32);
 extern s32 D_80082FA4;
 void *func_10022EC0(void *, const void *, u32);
 void func_1514373C(f32, f32, f32 *, f32 *);
-extern f32 D_800A02C0;
-extern f32 D_800A02C4;
-extern f32 D_800A02C8;
-extern f32 D_800A02CC;
-extern f32 D_800A02D0;
-extern f32 D_800A02D4;
-extern f32 D_800A02D8;
-extern f32 D_800A02DC;
-extern f32 D_800A02E0;
-extern f32 D_800A02E4;
-extern f32 D_800A02E8;
-extern f32 D_800A02EC;
-extern f32 D_800A02F0;
-extern f32 D_800A02F4;
-extern f32 D_800A02F8;
-extern f32 D_800A02FC;
-extern f32 D_800A0300;
-extern f32 D_800A0304;
-extern f32 D_800A0308;
-extern f32 D_800A030C;
+typedef struct GameEF410Spawned {
+    u8 unk_0[0x160];
+    f32 unk_160;
+} GameEF410Spawned;
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_150C2C00 CURRENT (5739) */
 void func_150C2C00(GameEF410Emitter *arg0) {
     f32 *timer;
     Vec3f *vector;
-    u8 *created;
+    GameEF410Spawned *created;
     GameEF410Particle packet;
-    f32 firstScale;
+    f32 distance;
     f32 angle;
-    f32 secondScale;
-    f32 threshold;
-    f32 angleBase;
-    f32 angleRange;
-    f32 factor;
 
     timer = &arg0->field28[0];
-    *timer += func_150ADA68() * 20.0f * D_800A02C0 * D_800BE9A4 * D_800A02C4;
+    *timer += func_150ADA68() * 20.0f * 1.0e-09f * D_800BE9A4 * 36447764.0f;
     if (*timer > 1.0f) {
         vector = (Vec3f *)func_15144B34(D_80082FA4);
-        if (D_800A02C8 < vector->x * vector->x + vector->z * vector->z) {
-            threshold = D_800A02D4;
-            angleBase = D_800A02D8;
-            angleRange = D_800A02DC;
+        distance = vector->x * vector->x + vector->z * vector->z;
+        if (2500000.0f < distance) {
             packet.field20 = 0x6231;
             packet.field22 = 0x1A4D;
+            packet.position[1] = -390.0f;
             packet.color26[0] = 0;
             packet.color26[1] = 0;
             packet.color26[2] = 0;
@@ -596,43 +572,41 @@ void func_150C2C00(GameEF410Emitter *arg0) {
             packet.field30 = 4;
             packet.field2A = 1;
             packet.field34 = 25;
-            factor = D_800A02E0;
-            packet.position[1] = -390.0f;
-            packet.field40 = D_800A02CC;
-            packet.field44 = D_800A02D0;
             packet.field3C = 0.0f;
+            packet.field40 = 0.045f;
+            packet.field44 = 0.7f;
             do {
-                angle = func_150ADA68() * angleRange + angleBase;
-                if (func_15144C8C(func_150484A0(vector->x, vector->z), angle) < threshold) {
-                    func_1514373C(angle, func_150ADA68() * D_800A02E4 + D_800A02E8,
+                angle = func_150ADA68() * 5.8659425f + 0.957204f;
+                if (func_15144C8C(func_150484A0(vector->x, vector->z), angle) < 0.4f) {
+                    f32 firstScale;
+                    f32 secondScale;
+
+                    func_1514373C(angle, func_150ADA68() * 1278.0f + 3900.0f,
                                   &packet.position[0], &packet.position[2]);
-                    firstScale = (func_150ADA68() * D_800A02EC + D_800A02F0) * factor;
-                    secondScale = func_150ADA68();
-                    packet.field0C = D_800A02F4 * firstScale;
-                    packet.field14 = D_800A02F8 * firstScale;
-                    secondScale = (secondScale * D_800A02FC + D_800A0300) * factor;
-                    packet.field10 = D_800A0304 * secondScale;
-                    packet.field18 = D_800A0308 * secondScale;
-                    packet.field1C = D_800A030C * secondScale;
+                    firstScale = (func_150ADA68() * 1991.0f + 1985.0f) * 0.001f;
+                    secondScale = (func_150ADA68() * 1493.0f + 3000.0f) * 0.001f;
+                    packet.field0C = 22.6f * firstScale;
+                    packet.field14 = 13.786f * firstScale;
+                    packet.field10 = 57.969f * secondScale;
+                    packet.field18 = 42.714f * secondScale;
+                    packet.field1C = 118.763f * secondScale;
                     packet.field24 = func_150ADA20() % 151U + 50;
-                    packet.field38 = func_150ADA68() * 500.0f * factor;
+                    packet.field38 = func_150ADA68() * 500.0f * 0.001f;
                     packet.field2C = func_150ADA20() % 156U + 100;
                     created = func_15149550(packet.position, 10, 1, 0, arg0->fieldC, arg0->field1);
                     if (created != 0) {
-                        func_10022EC0(created + 0x160, &angle, 4U);
+                        func_10022EC0(&created->unk_160, &angle, 4U);
                     }
                 }
                 *timer -= 1.0f;
             } while (*timer > 1.0f);
-            return;
+        } else {
+            do {
+                *timer -= 1.0f;
+            } while (*timer > 1.0f);
         }
-        do {
-            *timer -= 1.0f;
-        } while (*timer > 1.0f);
     }
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_150C2C00 */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_EF410/func_150C2C00.s")
 
 
 typedef struct T150C { u8 pad0[0x2C]; f32 unk2C, unk30, unk34, unk38; u8 pad3C[0x10]; f32 unk4C, unk50; u8 pad54[0xFC]; f32 unk150; } T150C;

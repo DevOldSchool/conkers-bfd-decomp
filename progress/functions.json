@@ -29529,17 +29529,16 @@
       "symbol": "func_150045C4"
     },
     {
-      "deferred": {
-        "candidate_preserved": true,
-        "current_score": 1375,
-        "reason": "Manual2920->1375: fixed positive0xDE comparison on promoted signed byte, distinct initial read, word argument cursor/opcode lifetimes and separate switch stores. Index arithmetic now retained. Offset copies still v1/a3 versus raw a3/s0 and frame/save missing; register hints neutral. Restored plain1375 after4 revisions.",
-        "recorded_revision": "working-tree"
-      },
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "current_differences": 0,
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 168,
-          "state": "raw_asm",
+          "state": "matched",
           "symbol": "func_150049A4",
           "vram": "0x150049A4"
         }
@@ -31953,17 +31952,16 @@
       "symbol": "func_150C29F0"
     },
     {
-      "deferred": {
-        "candidate_preserved": true,
-        "current_score": 5739,
-        "reason": "CURRENT5739: frameF8 versusE8, packet/angle16high, one extra saved GPR, four constant addresses promoted instead of reference modulus/angle registers, captured float allocation and initialization scheduling differ. Initial finish plus unchanged layout diagnostic; one bounded direct-global probe worsened to8556/frameD0 and was rejected in favor of explicit captured values. Raw15149550 returns allocated pointer at149820, correcting the source-local void declaration; matching-callers has no registered matched direct callers. No stronger untried layout hypothesis; preserve initial candidate.",
-        "recorded_revision": "working-tree"
-      },
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "current_differences": 0,
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 972,
-          "state": "raw_asm",
+          "state": "matched",
           "symbol": "func_150C2C00",
           "vram": "0x150C2C00"
         }
@@ -53876,17 +53874,16 @@
       "symbol": "func_150E4514"
     },
     {
-      "deferred": {
-        "candidate_preserved": true,
-        "current_score": 1457,
-        "reason": "Manual revision budget exhausted: 3139 to 2931 to 1457; reference 0x118 frame and packet/position offsets recovered. Entry/index spill offsets, float register allocation and packet conversion/store scheduling remain nonexact. Unchanged header-ownership repair recheck also scores 1457.",
-        "recorded_revision": "working-tree"
-      },
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "current_differences": 0,
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 984,
-          "state": "raw_asm",
+          "state": "matched",
           "symbol": "func_150E4550",
           "vram": "0x150E4550"
         }
@@ -83301,17 +83298,16 @@
       "symbol": "func_151D469C"
     },
     {
-      "deferred": {
-        "candidate_preserved": true,
-        "current_score": 11658,
-        "reason": "Validity-corrected final-context remeasurement CURRENT 11658; s32 public word parameters with explicit value casts at observed byte uses. All selected bodies and declarations preserved; no artificial homes/storage, padding-only locals, volatile invention or permutation. Earlier narrowed-formal or earlier-context scores are superseded.",
-        "recorded_revision": "working-tree"
-      },
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "current_differences": 0,
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 1188,
-          "state": "raw_asm",
+          "state": "matched",
           "symbol": "func_151D4794",
           "vram": "0x151D4794"
         }

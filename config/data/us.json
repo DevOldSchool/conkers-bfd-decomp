@@ -1736,6 +1736,16 @@
         }
       },
       {
+        "address": "0x800A02C0",
+        "section": ".rodata",
+        "owner": {
+          "sources": [
+            "src/game/game_EF410.c",
+            "src/done/game/game_EF410.c"
+          ]
+        }
+      },
+      {
         "address": "0x800A03B8",
         "section": ".rodata",
         "owner": {
@@ -3717,7 +3727,7 @@
       },
       {
         "address": "0x800AB21C",
-        "section": ".rodata.200930_28",
+        "section": ".rodata.200930_44",
         "owner": {
           "sources": [
             "src/game/game_200930.c",

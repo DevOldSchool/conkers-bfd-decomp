@@ -8,7 +8,6 @@
  * TODO: Implement these source-unit functions:
  * - func_151D3480
  * - func_151D40D4
- * - func_151D4794
  * - func_151D5334
  *
  * Unmatched members use generated GLOBAL_ASM placeholders below.
@@ -678,13 +677,6 @@ void func_151D469C(u8 *arg0, u8 arg1, s16 arg2, u8 arg3, s32 arg4) {
         func_10022EC0(result + 0x28, &packet, 0x20U);
     }
 }
-extern f32 D_800AB1FC;
-extern f32 D_800AB200;
-extern f32 D_800AB204;
-extern f32 D_800AB208;
-extern f32 D_800AB20C;
-extern f32 D_800AB210;
-extern f32 D_800AB214;
 extern f32 D_800BE9A8;
 
 typedef struct Game200930TrailDescriptor {
@@ -694,15 +686,15 @@ typedef struct Game200930TrailDescriptor {
     s16 field0A;
     s32 field0C;
     s32 field10;
-    s8 field14;
-    s8 field15;
-    s8 field16;
-    s8 field17;
-    s8 field18;
-    s8 field19;
-    s8 field1A;
-    s8 field1B;
-    s8 field1C;
+    u8 field14;
+    u8 field15;
+    u8 field16;
+    u8 field17;
+    u8 field18;
+    u8 field19;
+    u8 field1A;
+    u8 field1B;
+    u8 field1C;
     s8 field1D;
     s16 field1E;
     s16 field20;
@@ -720,7 +712,7 @@ typedef struct Game200930TrailDescriptor {
     f32 field4C;
     f32 field50;
     f32 field54;
-    s32 field58;
+    u32 field58;
     u8 pad5C[0x4];
     s8 field60;
     s8 field61;
@@ -736,117 +728,116 @@ typedef struct Game200930TrailAux {
     f32 field4, field8, fieldC;
 } Game200930TrailAux;
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_151D4794 CURRENT (11658) */
-void func_151D4794(void *arg0) {
-    typedef struct { f32 x, y, z; } Vec3;
-    Vec3 position;
-    Vec3 delta;
-    Game200930TrailDescriptor descriptor;
-    Game200930TrailAux aux;
-    f32 temp_fs0;
-    f32 temp_ft3;
-    f32 temp_ft5;
-    f32 temp_fv0;
-    s32 temp_s1;
-    void *temp_v0;
-    s32 var_v0;
-    s32 var_v1;
-    u8 *temp_a3;
-    Game200930SpawnPacket *temp_s0;
+typedef struct Game200930TrailEmitter {
+    u8 unk_0;
+    u8 unk_1;
+    u8 unk_2[0xA];
+    u8 unk_C;
+    u8 unk_D;
+    s16 unk_E;
+    u8 unk_10[0x18];
+    Game200930SpawnPacket packet;
+} Game200930TrailEmitter;
 
-    temp_a3 = *(u8 **)((u8 *)arg0 + 0x28);
-    position = *(Vec3 *)((u8 *)arg0 + 0x3C);
-    temp_s0 = (Game200930SpawnPacket *)((u8 *)arg0 + 0x28);
-    temp_s1 = *(u8 *)((u8 *)arg0 + 0x38) & 1;
-    if ((*(s32 *)((u8 *)temp_a3 + 0) == 0) || (temp_s0->type != *(u8 *)((u8 *)temp_a3 + 0x3B))) {
-        *(s16 *)((u8 *)arg0 + 0xE) = -1;
+typedef struct Game200930TrailEffect {
+    u8 unk_0[0xA8];
+    Game200930TrailAux aux;
+} Game200930TrailEffect;
+
+void func_151D4794(Game200930TrailEmitter *arg0) {
+    Game200930SpawnPacket *state;
+    struct127 *owner;
+    Vec3f old;
+    u8 active;
+    Vec3f delta;
+    Game200930TrailDescriptor packet;
+
+    owner = (struct127 *)arg0->packet.owner;
+    old = *(Vec3f *)arg0->packet.callback_data;
+    state = &arg0->packet;
+    active = arg0->packet.flags & 1;
+    if (owner->interaction_state == 0 || owner->unique_id != state->type) {
+        arg0->unk_E = -1;
         return;
     }
-    if ((*(s32 *)((u8 *)temp_a3 + 0x1D4) != 0) && ((*(u8 *)((u8 *)temp_a3 + 0x74) & 0xF) != 0xF)) {
-        D_8008FC70[temp_s0->subtype](temp_a3, temp_s0->variant, (u8 *)temp_s0 + 0x14);
-        temp_s0->flags = (u8) (temp_s0->flags | 1);
+    if (owner->unk1D4 != NULL && (owner->unk74 & 0xF) != 0xF) {
+        D_8008FC70[state->subtype]((u8 *)owner, state->variant, state->callback_data);
+        state->flags |= 1;
     }
-    if (temp_s1 != 0) {
-        delta.x = *(f32 *)((u8 *)(u8 *)temp_s0 + 0x14) - position.x;
-        delta.y = *(f32 *)((u8 *)temp_s0 + 0x18) - position.y;
-        delta.z = *(f32 *)((u8 *)temp_s0 + 0x1C) - position.z;
-        if (!(func_15143E64(&delta.x) > 5.0f)) {
-            temp_s0->value = (f32) (temp_s0->value + ((D_800AB1FC + (func_150ADA68() * D_800AB200)) * D_800BE9A4));
-            if (temp_s0->value > 1.0f) {
-                descriptor.field1D = 0x6C;
-                descriptor.field08 = 0x5103;
-                descriptor.field00 = 0x200005;
-                descriptor.field1E = 0x46;
-                descriptor.field20 = 3;
-                descriptor.field58 = 0x90DE07;
-                descriptor.field60 = 8;
-                descriptor.field61 = 6;
-                descriptor.field62 = 0x20;
-                descriptor.field63 = -1;
-                descriptor.field04 = 0;
-                descriptor.field0C = 0;
-                descriptor.field10 = 0;
-                descriptor.field64 = -1;
-                descriptor.field65 = 0;
-                descriptor.field22 = 0x46;
-                descriptor.field14 = 0xDD;
-                descriptor.field15 = 0xD3;
-                descriptor.field16 = 0xCD;
-                descriptor.field17 = 0xFF;
-                descriptor.field18 = 0x57;
-                descriptor.field19 = 0x55;
-                descriptor.field1A = 0x5A;
-                descriptor.field1C = 0xFF;
-                descriptor.field3C = 0.0f;
-                descriptor.field40 = 0.0f;
-                descriptor.field44 = 0.0f;
-                temp_fs0 = D_800AB20C;
-                aux.fieldC = D_800AB204;
-                descriptor.field24 = D_800AB208;
-                do {
-                    temp_fv0 = func_150ADA68();
-                    descriptor.field30 = (delta.x * temp_fv0) + position.x;
-                    descriptor.field34 = (delta.y * temp_fv0) + position.y;
-                    descriptor.field38 = (delta.z * temp_fv0) + position.z;
-                    descriptor.field48 = delta.x * D_800BE9A8 * temp_fs0;
-                    descriptor.field4C = delta.y * D_800BE9A8 * temp_fs0;
-                    descriptor.field50 = delta.z * D_800BE9A8 * temp_fs0;
-                    aux.field0 = func_150ADA20();
-                    aux.field1 = func_150ADA20();
-                    aux.field2 = (func_150ADA20() % 5U) + 4;
-                    aux.field3 = (func_150ADA20() % 5U) + 4;
-                    aux.field4 = func_150ADA68() * 6.0f;
-                    aux.field8 = func_150ADA68() * 6.0f;
-                    temp_ft5 = func_150ADA68() * D_800AB210;
-                    descriptor.field58 &= ~0xC0;
-                    descriptor.field54 = temp_ft5 + D_800AB214;
-                    var_v1 = 0;
-                    if (func_150ADA20() & 1) {
-                        var_v1 = 0x80;
-                    }
-                                    if (func_150ADA20() & 1) {
-                        var_v0 = 0x40;
-                    } else {
-                        var_v0 = 0;
-                    }
-                    descriptor.field58 |= var_v0 | var_v1;
-                    descriptor.field1B = (func_150ADA20() % 61U) + 0x3C;
-                    descriptor.field0A = (func_150ADA20() % 11U) + 0x46;
-                    temp_ft3 = (func_150ADA68() * 40.0f) + 40.0f;
-                    descriptor.field2C = temp_ft3;
-                    descriptor.field28 = temp_ft3;
-                    temp_v0 = func_15130280(&descriptor.field00, 1, 0, 0x10, (s32) *(u8 *)((u8 *)arg0 + 0xC), (s32) *(u8 *)((u8 *)arg0 + 1));
-                    if (temp_v0 != 0) {
-                        func_10022EC0((u8 *)temp_v0 + 0xA8, &aux.field0, 0x10U);
-                    }
-                    temp_s0->value = (f32) (temp_s0->value - 1.0f);
-                } while (temp_s0->value > 1.0f);
+    if (active == 0) {
+        return;
+    }
+    delta.x = ((f32 *)state->callback_data)[0] - old.x;
+    delta.y = ((f32 *)state->callback_data)[1] - old.y;
+    delta.z = ((f32 *)state->callback_data)[2] - old.z;
+    if (func_15143E64(&delta) > 5.0f) {
+        return;
+    }
+    state->value += (0.2f + func_150ADA68() * 0.209f) * D_800BE9A4;
+    if (state->value > 1.0f) {
+        Game200930TrailAux tail;
+
+        tail.fieldC = 0.915686f;
+        packet.field1D = 0x6C;
+        packet.field08 = 0x5103;
+        packet.field00 = 0x200005;
+        packet.field1E = 0x46;
+        packet.field20 = 3;
+        packet.field58 = 0x90DE07;
+        packet.field60 = 8;
+        packet.field61 = 6;
+        packet.field62 = 0x20;
+        packet.field63 = -1;
+        packet.field04 = 0;
+        packet.field0C = 0;
+        packet.field10 = 0;
+        packet.field64 = -1;
+        packet.field65 = 0;
+        packet.field22 = 0x46;
+        packet.field14 = 0xDD;
+        packet.field15 = 0xD3;
+        packet.field16 = 0xCD;
+        packet.field17 = 0xFF;
+        packet.field18 = 0x57;
+        packet.field19 = 0x55;
+        packet.field1A = 0x5A;
+        packet.field1C = 0xFF;
+        packet.field3C = 0.0f;
+        packet.field40 = 0.0f;
+        packet.field44 = 0.0f;
+        packet.field24 = 1.02555f;
+        do {
+            Game200930TrailEffect *result;
+
+            {
+                f32 t = func_150ADA68();
+                packet.field30 = delta.x * t + old.x;
+                packet.field34 = delta.y * t + old.y;
+                packet.field38 = delta.z * t + old.z;
             }
-        }
+            packet.field48 = delta.x * D_800BE9A8 * 0.298f;
+            packet.field4C = delta.y * D_800BE9A8 * 0.298f;
+            packet.field50 = delta.z * D_800BE9A8 * 0.298f;
+            tail.field0 = func_150ADA20() & 0xFF;
+            tail.field1 = func_150ADA20() & 0xFF;
+            tail.field2 = func_150ADA20() % 5 + 4;
+            tail.field3 = func_150ADA20() % 5 + 4;
+            tail.field4 = func_150ADA68() * 6.0f;
+            tail.field8 = func_150ADA68() * 6.0f;
+            packet.field54 = func_150ADA68() * 0.18f + 0.13000001f;
+            packet.field58 &= ~0xC0;
+            packet.field58 |= ((func_150ADA20() & 1) ? 0x40 : 0) | ((func_150ADA20() & 1) ? 0x80 : 0);
+            packet.field1B = func_150ADA20() % 61 + 0x3C;
+            packet.field0A = func_150ADA20() % 11 + 0x46;
+            packet.field28 = packet.field2C = func_150ADA68() * 40.0f + 40.0f;
+            result = func_15130280(&packet, 1, NULL, 0x10, arg0->unk_C, arg0->unk_1);
+            if (result != NULL) {
+                func_10022EC0(&result->aux, &tail, 0x10);
+            }
+            state->value -= 1.0f;
+        } while (state->value > 1.0f);
     }
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_151D4794 */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_200930/func_151D4794.s")
 
 void func_15149514(s32, u8, s32, s32, s32);
 
