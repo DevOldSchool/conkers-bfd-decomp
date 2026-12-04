@@ -5071,15 +5071,15 @@
         "func_150C3D48",
         "func_150C3D5C"
       ],
-      "integration": "mixed",
+      "integration": "c",
       "regions": {
         "us": {
           "end": "0xC4120",
           "start": "0xC1F60",
-          "state": "candidate"
+          "state": "complete"
         }
       },
-      "source": "src/game/game_EF410.c"
+      "source": "src/done/game/game_EF410.c"
     },
     {
       "boundary_evidence": {
@@ -8988,15 +8988,15 @@
         "func_150B5088",
         "func_150B538C"
       ],
-      "integration": "mixed",
+      "integration": "c",
       "regions": {
         "us": {
           "end": "0xB53D0",
           "start": "0xB3DD0",
-          "state": "candidate"
+          "state": "complete"
         }
       },
-      "source": "src/game/game_E1280.c"
+      "source": "src/done/game/game_E1280.c"
     },
     {
       "boundary_evidence": {
@@ -9893,15 +9893,15 @@
         "func_150A34B0",
         "func_150A3504"
       ],
-      "integration": "mixed",
+      "integration": "c",
       "regions": {
         "us": {
           "end": "0xA3A70",
           "start": "0xA34B0",
-          "state": "candidate"
+          "state": "complete"
         }
       },
-      "source": "src/game/game_D0960.c"
+      "source": "src/done/game/game_D0960.c"
     },
     {
       "boundary_evidence": {
@@ -10007,15 +10007,15 @@
         "func_150B85C0",
         "func_150B879C"
       ],
-      "integration": "mixed",
+      "integration": "c",
       "regions": {
         "us": {
           "end": "0xB89E0",
           "start": "0xB7B40",
-          "state": "candidate"
+          "state": "complete"
         }
       },
-      "source": "src/game/game_E4FF0.c"
+      "source": "src/done/game/game_E4FF0.c"
     },
     {
       "boundary_evidence": {
@@ -12768,15 +12768,15 @@
       "functions": [
         "func_150B67E0"
       ],
-      "integration": "mixed",
+      "integration": "c",
       "regions": {
         "us": {
           "end": "0xB6BC0",
           "start": "0xB67E0",
-          "state": "candidate"
+          "state": "complete"
         }
       },
-      "source": "src/game/game_E3C90.c"
+      "source": "src/done/game/game_E3C90.c"
     },
     {
       "boundary_evidence": {
@@ -12831,15 +12831,15 @@
       "functions": [
         "func_150CE740"
       ],
-      "integration": "mixed",
+      "integration": "c",
       "regions": {
         "us": {
           "end": "0xCEF10",
           "start": "0xCE740",
-          "state": "candidate"
+          "state": "complete"
         }
       },
-      "source": "src/game/game_FBBF0.c"
+      "source": "src/done/game/game_FBBF0.c"
     },
     {
       "boundary_evidence": {
@@ -14222,15 +14222,15 @@
         "func_150F887C",
         "func_150F892C"
       ],
-      "integration": "mixed",
+      "integration": "c",
       "regions": {
         "us": {
           "end": "0xF9720",
           "start": "0xF85A0",
-          "state": "candidate"
+          "state": "complete"
         }
       },
-      "source": "src/game/game_125A50.c"
+      "source": "src/done/game/game_125A50.c"
     },
     {
       "boundary_evidence": {
