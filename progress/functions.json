@@ -1806,7 +1806,12 @@
       "overlay": "game",
       "regions": {
         "us": {
-          "state": "raw_asm",
+          "evidence": {
+            "current_differences": 0,
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "verified_revision": "working-tree"
+          },
+          "state": "matched",
           "symbol": "func_15160E30",
           "vram": "0x15160E30"
         }
@@ -39651,8 +39656,13 @@
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "current_differences": 0,
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 1580,
-          "state": "raw_asm",
+          "state": "matched",
           "symbol": "func_1502178C",
           "vram": "0x1502178C"
         }
@@ -43795,17 +43805,16 @@
       "symbol": "func_15036F34"
     },
     {
-      "deferred": {
-        "candidate_preserved": true,
-        "current_score": 3313,
-        "reason": "Worker group2 candidate independently reproduced3313 after4377/4350/3313. Typed matrix/vector and helper-output shapes tested; remaining stack/register and branching differences. No padding/search.",
-        "recorded_revision": "working-tree"
-      },
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "current_differences": 0,
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 488,
-          "state": "raw_asm",
+          "state": "matched",
           "symbol": "func_15037698",
           "vram": "0x15037698"
         }
@@ -71777,17 +71786,16 @@
       "symbol": "func_150C7E00"
     },
     {
-      "deferred": {
-        "candidate_preserved": true,
-        "current_score": 7973,
-        "reason": "CURRENT 7973, improved from 8844 by removing synthetic spill copies. Typed actor 0x32C and camera 0x9A0 layouts, corrected halfword button tables, canonical one-pointer helpers and u32 RNG. Frame reduced 0x98 to 0x90 versus target 0x48; 316 differing rows remain, mostly registers and expression scheduling. Next hypothesis: consolidate remaining one-use pointer/scalar temporary lifetimes. Two finishes, one revision.",
-        "recorded_revision": "working-tree"
-      },
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "current_differences": 0,
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 2000,
-          "state": "raw_asm",
+          "state": "matched",
           "symbol": "func_150CE740",
           "vram": "0x150CE740"
         }

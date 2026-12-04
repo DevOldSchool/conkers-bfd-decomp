@@ -6,7 +6,6 @@
  * Boundary evidence: docs/evidence/boundaries/effects/effects_light.md
  *
  * TODO: Implement these source-unit functions:
- * - func_15160E30
  * - func_15161F4C
  * - func_1516295C
  * - func_151630F4
@@ -402,7 +401,121 @@ s32 func_15160CDC(void *arg0, u8 arg1, void *arg2, void *arg3, f32 arg4,
     }
     return result;
 }
-#pragma GLOBAL_ASM("asm/nonmatchings/effects/light/func_15160E30.s")
+typedef struct LightRayHit {
+    struct127 *object;
+    f32 scale;
+    Vec3f position;
+    u8 pad14[0x45];
+    u8 count;
+    u8 pad5A[0xA];
+} LightRayHit;
+
+typedef struct Light60E30Output {
+    u8 pad0[9];
+    u8 hidden;
+    u8 padA[4];
+    s16 x;
+    s16 y;
+    s16 z;
+    u8 pad14[0x1B];
+    u8 alpha;
+} Light60E30Output;
+
+typedef struct Light60E30Object {
+    u8 pad0[0x14];
+    Light60E30Output *output;
+    Light60CDCPayload payload;
+} Light60E30Object;
+
+void func_15145EA4(f32 **, f32 **, s32, s32);
+s32 func_15145128(f32 *, f32 *, f32 *, f32 *);
+void func_15081690(void *, f32, f32, f32, f32, f32, f32, void *, f32, s32, s32, s32, s8, s32, s32);
+
+s32 func_15160E30(Light60E30Object *arg0) {
+    u8 count;
+    struct127 *entity;
+    Light60CDCPayload *payload;
+
+    entity = arg0->payload.object;
+    payload = &arg0->payload;
+    if (entity->interaction_state == 0) {
+        return 0;
+    }
+    if (entity->unique_id != payload->object_value) {
+        return 0;
+    }
+    if (entity->unk1D4 != NULL && (payload->flags & 1) && (entity->unk74 & 0xF) != 0xF) {
+        Vec3f second;
+        Vec3f first;
+        LightRayHit hit;
+
+        {
+            f32 *inputs[2];
+            f32 *outputs[2];
+
+            inputs[0] = (f32 *)&payload->vector;
+            inputs[1] = (f32 *)&payload->other_vector;
+            outputs[0] = &second.x;
+            outputs[1] = &first.x;
+            func_15145EA4(inputs, outputs, (s32)entity->unk1D4 + (payload->arg1 << 6), 2);
+        }
+        first.x -= second.x;
+        first.y -= second.y;
+        first.z -= second.z;
+        {
+            f32 length;
+            f32 inverse;
+
+            if (func_15145128(&first.x, &first.x, &length, &inverse) == 0) {
+                arg0->output->x = entity->x_position;
+                arg0->output->y = entity->y_position;
+                arg0->output->z = entity->z_position;
+                arg0->output->alpha = 0;
+                arg0->output->hidden = 1;
+                return 1;
+            }
+        }
+        func_15081690(entity, second.x, second.y, second.z, first.x, first.y, first.z, &hit, 0.0f, 0, 0, 1, -1, 0, 0);
+        count = hit.count;
+        if (count == 0) {
+            arg0->output->x = entity->x_position;
+            arg0->output->y = entity->y_position;
+            arg0->output->z = entity->z_position;
+            arg0->output->alpha = 0;
+            arg0->output->hidden = 1;
+            return 1;
+        }
+        if ((payload->flags & 2) && count >= 2) {
+            struct127 *object = hit.object;
+
+            if (object->id == 0x9E) {
+                object->unk2E4 = 1;
+            }
+        }
+        arg0->output->x = hit.position.x;
+        arg0->output->y = hit.position.y;
+        arg0->output->z = hit.position.z;
+        {
+            f32 alpha = payload->scale * hit.scale;
+
+            if (alpha > 255.0f) {
+                alpha = 255.0f;
+            }
+            if (alpha < 0.0f) {
+                alpha = 0.0f;
+            }
+            arg0->output->alpha = alpha;
+        }
+        arg0->output->hidden = 0;
+    } else {
+        arg0->output->x = entity->x_position;
+        arg0->output->y = entity->y_position;
+        arg0->output->z = entity->z_position;
+        arg0->output->alpha = 0;
+        arg0->output->hidden = 1;
+    }
+    return 1;
+}
 
 s32 func_15161238(LightEntry *arg0, LightEntry *arg1) {
     if (arg0->unk0 == 0) {

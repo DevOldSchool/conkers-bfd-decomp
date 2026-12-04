@@ -12836,7 +12836,7 @@
         "us": {
           "end": "0xCEF10",
           "start": "0xCE740",
-          "state": "raw_asm"
+          "state": "candidate"
         }
       },
       "source": "src/game/game_FBBF0.c"

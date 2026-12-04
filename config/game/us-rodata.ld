@@ -396,7 +396,8 @@ SECTIONS
     .game_rodata_49d30_4 0x800969CC (INFO) : SUBALIGN(4) { *game_49D30.o(.rodata.49d30_4) }
     .game_rodata_49d30_8 0x800969D0 (INFO) : SUBALIGN(4) { *game_49D30.o(.rodata.49d30_8) }
     .game_rodata_49d30_c 0x800969E0 (INFO) : SUBALIGN(4) { *game_49D30.o(.rodata.49d30_c) }
-    .game_rodata_49d30_18 0x80096A14 (INFO) : SUBALIGN(4) { *game_49D30.o(.rodata.49d30_18) }
+    .game_rodata_49d30_18 0x80096A00 (INFO) : SUBALIGN(4) { *game_49D30.o(.rodata.49d30_18) }
+    .game_rodata_49d30_28 0x80096A14 (INFO) : SUBALIGN(4) { *game_49D30.o(.rodata.49d30_28) }
     /* Camera literals with an aligned double: docs/evidence/data-layout/game_rodata_literal_sub_pools.md. */
     .game_rodata_197f20_0 0x800A6DBC (INFO) : SUBALIGN(4) { *game_197F20.o(.rodata.197f20_0) }
     .game_rodata_197f20_8 0x800A6DC8 (INFO) : SUBALIGN(4) { *game_197F20.o(.rodata.197f20_8) }
@@ -808,6 +809,7 @@ __game_rodata_49d30_4_base = ADDR(.game_rodata_49d30_4) - 0x4;
 __game_rodata_49d30_8_base = ADDR(.game_rodata_49d30_8) - 0x8;
 __game_rodata_49d30_c_base = ADDR(.game_rodata_49d30_c) - 0xC;
 __game_rodata_49d30_18_base = ADDR(.game_rodata_49d30_18) - 0x18;
+__game_rodata_49d30_28_base = ADDR(.game_rodata_49d30_28) - 0x28;
 __game_rodata_197f20_0_base = ADDR(.game_rodata_197f20_0);
 __game_rodata_197f20_8_base = ADDR(.game_rodata_197f20_8) - 0x8;
 __game_rodata_1865d0_0_base = ADDR(.game_rodata_1865d0_0);
@@ -1224,7 +1226,9 @@ ASSERT(SIZEOF(.game_rodata_49d30_8) == 0x4,
        "game_49D30 func_1501F72C literal extent changed")
 ASSERT(SIZEOF(.game_rodata_49d30_c) == 0xC,
        "game_49D30 func_15020388 literal extent changed")
-ASSERT(SIZEOF(.game_rodata_49d30_18) == 0x4,
+ASSERT(SIZEOF(.game_rodata_49d30_18) == 0x10,
+       "game_49D30 func_1502178C literal extent changed")
+ASSERT(SIZEOF(.game_rodata_49d30_28) == 0x4,
        "game_49D30 func_15022024 literal extent changed")
 ASSERT(SIZEOF(.game_rodata_197f20_0) == 0x8, "game_197F20 func_1516CC58 float literal extent changed")
 ASSERT(SIZEOF(.game_rodata_197f20_8) == 0x24, "game_197F20 func_1516CC58/func_1516D0CC literal extent changed")

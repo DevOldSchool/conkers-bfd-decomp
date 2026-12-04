@@ -126,7 +126,8 @@ ROM SHA1 `4cbadd3c4e0729dec46af64ad018050eada4f47a`, game-data base
 | game_49D30 | 0x4 | 0x4 | 0x800969CC | pool (func_1501EC38) | `C61C3C00` (-9999.0; round-32) |
 | game_49D30 | 0x8 | 0x4 | 0x800969D0 | pool (func_1501F72C) | `3C23D70A` (0.01) |
 | game_49D30 | 0xC | 0xC | 0x800969E0 | pool (func_15020388) | `3C23D70A 3C23D70A 3C23D70A` (0.01 ×3; round-32) |
-| game_49D30 | 0x18 | 0x4 | 0x80096A14 | pool (func_15022024) | `C61C3C00` (-9999.0; round-24) |
+| game_49D30 | 0x18 | 0x10 | 0x80096A00 | pool (func_1502178C) | `C61C3C00 C61C4000 3C23D70A 43360B61` (-9999.0, -10000.0, 0.01, 182.04445; round-33) |
+| game_49D30 | 0x28 | 0x4 | 0x80096A14 | pool (func_15022024) | `C61C3C00` (-9999.0; round-24) |
 | game_1865D0 | 0x0 | 0x20 | 0x800A63C4 | pool (func_15159C08) | 8 words ([record](game_1865d0_float_constants.md); round-23) |
 | game_1865D0 | 0x20 | 0xC | 0x800A6414 | pool (func_1515AB88) | `3DA3D70A 3DCCCCCD 3E19999A` (unchanged) |
 | game_197F20 | 0x0 | 0x8 | 0x800A6DBC | pool (func_1516CC58) | `3C23D70A 3C8EFA35` (0.01, 0.017453292; round-23) |
@@ -364,6 +365,18 @@ keep their runtime addresses.
   The words 0x800969D4..0x800969DF and 0x800969EC..0x80096A10 stay extern
   reads of other members. The object `.rodata` is 0x20 bytes: 0x1C of
   payload and 4 zero alignment bytes.
+  Round-33: `func_1502178C` places a selected actor and loads four literals
+  once before its loop: the `-9999.0f` unset sentinel, the `-10000.0f` floor
+  sentinel, the `0.01f` scale factor and the `182.04445f` degrees-to-angle
+  factor. The raw code loads them from 0x80096A00..0x80096A0C (HI16/LO16 at
+  raw 0x1502182C/0x15021830 for the first and 0x15021B34/0x15021B9C for the
+  last); the checksum-validated ROM holds `C61C3C00 C61C4000 3C23D70A
+  43360B61` there. They land at object offset 0x18, between the
+  `func_15020388` and `func_15022024` words, so they become sub-pool
+  `.rodata.49d30_18` (0x10 bytes) at 0x80096A00 and the `func_15022024` word
+  moves to `.rodata.49d30_28` at 0x80096A14 with an unchanged ROM address.
+  The word 0x80096A10 stays an extern read of another member. The object
+  `.rodata` is 0x30 bytes: 0x2C of payload and 4 zero alignment bytes.
 - **game_1F2730:** `func_151C577C` hoists eight literals out of loops that
   contain calls; as `extern` symbols IDO reloads them and the function does
   not match. The checksum-validated ROM holds the nine words `3DCCCCCD
