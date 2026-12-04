@@ -9,7 +9,6 @@
  * - func_1502C408
  * - func_1502DB84
  * - func_1502DF38
- * - func_1502E4C4
  * - func_1502F9FC
  *
  * Unmatched members use generated GLOBAL_ASM placeholders below.
@@ -490,7 +489,9 @@ typedef struct Game58F80LodView {
     f32 x;
     f32 y;
     f32 z;
-    u8 pad304[0x69C];
+    u8 pad304[0xD0];
+    struct Game58F80Rider *rider;
+    u8 pad3D8[0x5C8];
 } Game58F80LodView;
 
 extern Game58F80LodView *D_800DBFF0;
@@ -1038,6 +1039,68 @@ s32 func_1502DB20(s32 arg0) {
     }
 }
 #pragma GLOBAL_ASM("asm/nonmatchings/game_58F80/func_1502DB84.s")
+typedef struct Game58F80Rider {
+    u8 unk_0[0x197];
+    u8 unk_197;
+} Game58F80Rider;
+
+typedef struct Game58F80PoseActor {
+    u8 unk_0[4];
+    u8 model;
+    u8 kind;
+    u8 unk_6;
+    u8 unk_7;
+    u8 unk_8[7];
+    u8 unk_F;
+    u16 unk_10;
+    u8 unk_12[2];
+    f32 x;
+    f32 y;
+    f32 z;
+    u8 unk_20[0x20];
+    f32 unk_40;
+    u8 unk_44[0x18];
+    s32 bone;
+    u8 unk_60[5];
+    u8 owner;
+    u8 flags66;
+    u8 unk_67[0xD];
+    u8 hiddenViews;
+    u8 unk_75[0x43];
+    f32 unk_B8;
+    u8 unk_BC[8];
+    f32 unk_C4;
+    f32 unk_C8;
+    s16 unk_CC;
+    u8 unk_CE[0x16];
+    s16 unk_E4;
+    u8 unk_E6[0x12];
+    s32 unk_F8;
+    u8 unk_FC[5];
+    u8 flags101;
+    u8 unk_102[0x25];
+    u8 unk_127;
+    u8 unk_128[0x24];
+    f32 scaleXZ;
+    f32 scaleY;
+    f32 unk_154;
+    f32 unk_158;
+    u8 unk_15C[0x78];
+    f32 (*matrices)[4][4];
+    u8 unk_1D8[0x98];
+    f32 unk_270;
+    u8 unk_274[0x5C];
+    Game58F80Anim *anim;
+    u8 unk_2D4[0x28];
+    u8 unk_2FC;
+    u8 unk_2FD[0x1B];
+    Game58F80RenderChild *child;
+    Game58F80Rider *rider;
+    u8 unk_320[0xC];
+} Game58F80PoseActor;
+
+#define POSE_ACTORS ((Game58F80PoseActor *)&D_800CC2D0)
+
 #pragma GLOBAL_ASM("asm/nonmatchings/game_58F80/func_1502DF38.s")
 extern s8 D_800C3E90;
 
@@ -1047,7 +1110,159 @@ void func_1502E474(void) {
     }
     D_800C3E90 = 1;
 }
-#pragma GLOBAL_ASM("asm/nonmatchings/game_58F80/func_1502E4C4.s")
+typedef struct Game58F80SkinTable {
+    u8 pad0[8];
+    u8 choices[2][3];
+    u16 unk_E;
+    s16 unk_10;
+    u8 unk_12[0x2C];
+    u16 unk_3E;
+} Game58F80SkinTable;
+
+extern Game58F80SkinTable *D_800D1C90[];
+
+void func_1502E9FC(s32, s32);
+extern u16 D_800D2340;
+extern u8 D_800C3660;
+extern s32 D_800BE628;
+extern u8 D_800D9C10[];
+s32 func_150A6360(void *, void *, f32, f32, f32, f32, f32, f32);
+s32 func_1503F904(void *, s32, s32);
+void func_1506160C(u8 *, u8, u8, u8, u8);
+
+void func_1502E4C4(s32 arg0) {
+    Game58F80PoseActor *actor;
+    s32 i;
+    s32 bit;
+    s32 max;
+    f32 width;
+    f32 offset;
+    f32 limit;
+    f32 base;
+    Game58F80SkinTable **slot;
+    u16 value;
+    s32 failed;
+    s32 dist;
+    s32 range;
+    s32 state;
+    s32 prev;
+    s32 type;
+    u8 *viewport;
+
+    bit = 1;
+    actor = &POSE_ACTORS[arg0];
+    type = actor->model;
+    if (actor->kind == 7) {
+        actor->hiddenViews &= ~0xF;
+        return;
+    }
+    prev = actor->hiddenViews;
+    actor->hiddenViews |= 0xF;
+    if (D_800C3638 != 0 && D_800C3656 == 0 && func_150229E4(actor) == 0) {
+        return;
+    }
+    if (actor->unk_127 != 0xFF && !(D_800D2340 & (1 << actor->unk_127))) {
+        return;
+    }
+    if ((actor->flags101 & 1) == 1) {
+        return;
+    }
+    if (actor->unk_7 == 0) {
+        return;
+    }
+    if (actor->owner != 0) {
+        actor->hiddenViews = POSE_ACTORS[actor->owner - 1].hiddenViews;
+        return;
+    }
+    slot = &D_800D1C90[type];
+    width = (f32)(*slot)->unk_E * actor->scaleXZ;
+    offset = (f32)(*slot)->unk_E * actor->scaleY;
+    limit = (f32)((*slot)->unk_10 + actor->unk_CC) * actor->scaleY;
+    actor->unk_270 = width;
+    range = actor->unk_10;
+    if (D_800C35EA == 1 && D_800C3660 == 0) {
+        range = 0;
+    }
+    max = 0;
+    if (actor->flags101 & 0x80) {
+        base = 0.0f;
+    } else {
+        value = (*slot)->unk_3E;
+        if (value == 0) {
+            base = actor->unk_E4;
+        } else if (value == 1) {
+            base = 0.0f;
+        } else {
+            base = value * actor->scaleXZ;
+        }
+    }
+    for (i = 0; i <= D_80082FA0; i++) {
+        void *view;
+        s32 reach;
+        view = (void *)(i * 0x180 + D_800BE628);
+        viewport = &D_800D9C10[i * 0x40];
+        failed = 0;
+        if (D_800DBFF0[i].rider->unk_197 != 0) {
+            reach = 100000;
+        } else {
+            reach = range;
+        }
+        dist = func_150A6360(view, viewport, actor->x, actor->y + limit, actor->z, width, offset, 20000.0f);
+        if (dist == 0) {
+            failed = 1;
+        } else {
+            if (dist < 0) {
+                dist = -dist;
+            }
+            if (max < dist) {
+                max = dist;
+            }
+            if ((actor->flags66 & 0x80) != 0x80 && dist <= base && D_800C35EA != 1) {
+                failed = 1;
+            }
+        }
+        if (failed == 0) {
+            if (reach != 0 && i != arg0) {
+                if (reach < dist) {
+                    state = 8;
+                } else {
+                    state = 9;
+                }
+                func_1506160C((u8 *)actor, state, 0, 0, i);
+            } else {
+                actor->unk_F |= (1 << i) << 4;
+                func_1506160C((u8 *)actor, 9, 0, 0, i);
+                state = -1;
+            }
+            if ((actor->unk_F8 & 0x800000) && state != 8 && D_800C35EA != 1) {
+                if (func_1503F904(actor, i, prev) != 0) {
+                    failed = 1;
+                }
+            }
+        } else {
+            state = 10;
+        }
+        if (state != -1) {
+            func_1506160C((u8 *)actor, state, 1, 0, i);
+        }
+        if (failed == 0) {
+            actor->hiddenViews &= ~bit;
+        }
+        if (func_1506196C((u8 *)actor, i) == 0) {
+            actor->hiddenViews |= bit;
+        }
+        bit <<= 1;
+    }
+    func_1502E9FC((s32)actor, max);
+    if (actor->child != NULL && (actor->child->kind == 0x10000 || actor->rider->unk_197 != 0)) {
+        actor->hiddenViews |= 1 << arg0;
+    }
+    if (D_800C35EA != 1) {
+        if (actor->unk_2FC != 0) {
+            actor->hiddenViews |= actor->unk_2FC;
+        }
+    }
+}
 void func_1502E9FC(s32 arg0, s32 arg1) {
 }
 void func_1502EA0C(u8 *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5) {
@@ -1249,12 +1464,6 @@ typedef struct Game58F80TileCommand {
 extern Game58F80TileExtent *D_800C5338[];
 
 u8 *func_1507E908(void *, s32);
-typedef struct Game58F80SkinTable {
-    u8 pad0[8];
-    u8 choices[2][3];
-} Game58F80SkinTable;
-
-extern Game58F80SkinTable *D_800D1C90[];
 
 void *func_1502F01C(Game58F80Command *arg0, s32 arg1) {
     Game58F80TileExtent *tiles;

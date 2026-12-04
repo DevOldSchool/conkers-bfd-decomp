@@ -6,7 +6,6 @@
  * Boundary evidence: docs/evidence/boundaries/game/mapping/game_2DF70.md
  *
  * TODO: Implement these source-unit functions:
- * - func_15001460
  * - func_15001A08
  * - func_15002248
  * - func_150028BC
@@ -314,9 +313,118 @@ void func_15000AD0(s32 arg0) {
         D_800DBEAC = 0;
     }
 }
-#pragma GLOBAL_ASM("asm/nonmatchings/game_2DF70/func_15001460.s")
+extern s32 D_800DBE38;
+extern s16 *(*D_800DBE3C)[3];
+extern s16 (*D_800DBE40)[4];
+extern s16 (*D_800DBE44)[2];
+extern u8 D_800DBE63;
+extern u32 D_800D2C28[];
+extern u8 D_800D2C68;
+
+void func_15001460(s8 *arg0) {
+    s32 i;
+    s32 n;
+    s32 t;
+    s32 j;
+    s32 k;
+    s32 count;
+    s32 v;
+    s8 *cmd;
+    u32 addr;
+    s16 *verts[32];
+    s32 op;
+    s16 tri[4][3];
+    s16 num;
+    s16 min[3];
+    s16 first;
+    s16 max[3];
+
+    if (arg0 == NULL) {
+        return;
+    }
+    n = D_800DBE38;
+    for (i = 0; arg0[i << 3] != -0x21; i++) {
+        cmd = arg0 + (i << 3);
+        count = 0;
+        op = *cmd;
+        if ((op >> 4) == 1) {
+            tri[0][0] = (((u32 *)cmd)[1] >> 25) & 0x1F;
+            tri[0][1] = (((u32 *)cmd)[1] >> 20) & 0x1F;
+            tri[0][2] = (((u32 *)cmd)[1] >> 15) & 0x1F;
+            tri[1][0] = (((u32 *)cmd)[1] >> 10) & 0x1F;
+            tri[1][1] = (((u32 *)cmd)[1] >> 5) & 0x1F;
+            tri[1][2] = ((u32 *)cmd)[1] & 0x1F;
+            tri[2][0] = (((u32 *)cmd)[0] >> 10) & 0x1F;
+            tri[2][1] = (((u32 *)cmd)[0] >> 5) & 0x1F;
+            tri[2][2] = ((u32 *)cmd)[0] & 0x1F;
+            tri[3][0] = (((u32 *)cmd)[0] >> 23) & 0x1F;
+            tri[3][1] = (((u32 *)cmd)[0] >> 18) & 0x1F;
+            tri[3][2] = ((((u32 *)cmd)[0] >> 13) & 0x1C) | ((((u32 *)cmd)[1] >> 30) & 3);
+            count = 4;
+        } else if (op == 6) {
+            tri[0][0] = (((u32 *)cmd)[0] >> 17) & 0x1F;
+            tri[0][1] = (((u32 *)cmd)[0] >> 9) & 0x1F;
+            tri[0][2] = (((u32 *)cmd)[0] >> 1) & 0x1F;
+            tri[1][0] = (((u32 *)cmd)[1] >> 17) & 0x1F;
+            tri[1][1] = (((u32 *)cmd)[1] >> 9) & 0x1F;
+            tri[1][2] = (((u32 *)cmd)[1] >> 1) & 0x1F;
+            count = 2;
+        } else if (op == 1) {
+            addr = ((u32 *)cmd)[1];
+            if ((addr >> 24) & 0xF) {
+                addr = D_800D2C28[(addr >> 24) & 0xF] + addr - (D_800D2C68 << 24);
+            }
+            num = (((s32 *)cmd)[0] >> 12) & 0xFF;
+            first = (((s32 *)cmd)[0] >> 1) & 0x7F;
+            first -= num;
+            for (v = first; v < num; v++) {
+                verts[v] = (s16 *)addr;
+                addr += 16;
+            }
+        } else if (op == 5) {
+            for (k = 0; k < 3; k++) {
+                tri[0][k] = ((u8 *)cmd)[k + 1] >> 1;
+            }
+            count = 1;
+        }
+        for (t = 0; t < count; t++) {
+            if ((u32)verts[0] > 0x100000) {
+                for (j = 0; j < 3; j++) {
+                    if (D_800DBE63 == 0) {
+                        min[j] = max[j] = verts[tri[t][0]][j];
+                        for (k = 1; k < 3; k++) {
+                            if (verts[tri[t][k]][j] < min[j]) {
+                                min[j] = verts[tri[t][k]][j];
+                            } else if (max[j] < verts[tri[t][k]][j]) {
+                                max[j] = verts[tri[t][k]][j];
+                            }
+                            if (verts[tri[t][k]][j] < min[j]) {
+                                min[j] = verts[tri[t][k]][j];
+                            } else if (max[j] < verts[tri[t][k]][j]) {
+                                max[j] = verts[tri[t][k]][j];
+                            }
+                        }
+                    } else {
+                        min[j] = -0x8000;
+                        max[j] = 0x7FFF;
+                    }
+                }
+            }
+            for (j = 0; j < 3; j++) {
+                D_800DBE3C[n][j] = verts[tri[t][j]];
+            }
+            D_800DBE40[n][0] = min[0];
+            D_800DBE40[n][2] = max[0];
+            D_800DBE40[n][1] = min[2];
+            D_800DBE40[n][3] = max[2];
+            D_800DBE44[n][0] = min[1];
+            D_800DBE44[n][1] = max[1];
+            n++;
+        }
+    }
+    D_800DBE38 = n;
+}
 extern s32 D_800B0DE4;
-extern s8 D_800DBE63;
 extern s32 D_800BE9F0;
 extern s32 D_800DBE18[];
 extern s32 D_800DBE1C[3];
@@ -559,7 +667,6 @@ typedef struct Game76710CallArgs {
 
 s32 func_15049260(Game76710CallArgs);
 void func_150492CC(f32, f32, f32);
-extern s16 **D_800DBE3C;
 
 void func_15002008(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s16 *arg4) {
     s32 i;
@@ -604,7 +711,6 @@ void func_15002008(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s16 *arg4) {
 }
 
 extern s32 D_80082FA0;
-extern s16 *D_800DBE44;
 
 #if 0 /* CONKER_DEFERRED_CANDIDATE func_15002248 CURRENT (3769) */
 s32 func_15002248(s32 arg0, s32 arg1, s32 arg2, s32 arg3,

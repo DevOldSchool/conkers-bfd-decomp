@@ -95,7 +95,12 @@
       "overlay": "game",
       "regions": {
         "us": {
-          "state": "raw_asm",
+          "evidence": {
+            "current_differences": 0,
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "verified_revision": "working-tree"
+          },
+          "state": "matched",
           "symbol": "func_15001460",
           "vram": "0x15001460"
         }
@@ -8730,8 +8735,13 @@
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "current_differences": 0,
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 2348,
-          "state": "raw_asm",
+          "state": "matched",
           "symbol": "func_151C756C",
           "vram": "0x151C756C"
         }
@@ -18975,17 +18985,16 @@
       "symbol": "func_1506B3B0"
     },
     {
-      "deferred": {
-        "candidate_preserved": true,
-        "current_score": 1259,
-        "reason": "Recovered the signed-angle calculation, directional threshold classification, table-index wrap, and D_800D154C state writes; three bounded local-layout/register variants plateaued at CURRENT (1259), with remaining frame and IDO register-scheduling differences.",
-        "recorded_revision": "working-tree"
-      },
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "current_differences": 0,
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 308,
-          "state": "raw_asm",
+          "state": "matched",
           "symbol": "func_1506B3B8",
           "vram": "0x1506B3B8"
         }
@@ -40661,8 +40670,13 @@
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "current_differences": 0,
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 1336,
-          "state": "raw_asm",
+          "state": "matched",
           "symbol": "func_1502E4C4",
           "vram": "0x1502E4C4"
         }
@@ -42611,8 +42625,13 @@
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "current_differences": 0,
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 2152,
-          "state": "raw_asm",
+          "state": "matched",
           "symbol": "func_15082A44",
           "vram": "0x15082A44"
         }
@@ -52714,8 +52733,13 @@
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "current_differences": 0,
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 1036,
-          "state": "raw_asm",
+          "state": "matched",
           "symbol": "func_15150400",
           "vram": "0x15150400"
         }
@@ -57206,8 +57230,13 @@
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "current_differences": 0,
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 1796,
-          "state": "raw_asm",
+          "state": "matched",
           "symbol": "func_15190898",
           "vram": "0x15190898"
         }
@@ -63868,17 +63897,16 @@
       "symbol": "func_150A34B0"
     },
     {
-      "deferred": {
-        "candidate_preserved": true,
-        "current_score": 16606,
-        "reason": "CURRENT (16606) first compiling manual reconstruction: recovered six-float local array for raw sp88..9C, corrected 12-byte stride, canonical one-float trig ABI. Raw frame0xB0 versus candidate0x100 with extra saved f20; broad FP expression/register, branch, and stack-home differences (114 register/60 operand/41 control/72 missing-extra rows). Flat-array correction compiled identically. No shared dependency.",
-        "recorded_revision": "working-tree"
-      },
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "current_differences": 0,
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 1388,
-          "state": "raw_asm",
+          "state": "matched",
           "symbol": "func_150A3504",
           "vram": "0x150A3504"
         }

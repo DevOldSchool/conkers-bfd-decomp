@@ -3,11 +3,6 @@
 /*
  * Reviewed source unit: src/game/game_D0960.c
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_parser_actor_state_groups.md
- *
- * TODO: Implement these source-unit functions:
- * - func_150A3504
- *
- * Unmatched members use generated GLOBAL_ASM placeholders below.
  */
 
 s32 func_150A3504();                                /* extern */
@@ -34,171 +29,143 @@ f32 func_150AD78C(f32);
 extern f32 D_8009F674;
 extern f32 D_8009F678;
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_150A3504 CURRENT (16606) */
-s32 func_150A3504(void *arg0, void *arg1, void *arg2, void *arg3) {
-    f32 spA4;
-    f32 spA0;
-    f32 points[6];
-    f32 sp84;
-    f32 sp7C;
-    f32 sp6C;
-    f32 sp68;
-    f32 sp64;
-    f32 sp60;
-    f32 sp5C;
-    f32 sp58;
-    f32 sp54;
-    f32 sp30;
-    f32 sp2C;
-    f32 sp28;
-    f32 sp20;
-    f32 sp1C;
-    f32 sp18;
-    f32 *var_v0;
-    f32 temp_fa0;
-    f32 temp_fa0_2;
-    f32 temp_fa0_3;
-    f32 temp_fa0_4;
-    f32 temp_fa1;
-    f32 temp_ft0;
-    f32 temp_ft2;
-    f32 temp_ft5;
-    f32 temp_fv0;
-    f32 temp_fv0_2;
-    f32 temp_fv0_3;
-    f32 temp_fv0_4;
-    f32 temp_fv0_5;
-    f32 temp_fv0_6;
-    f32 temp_fv0_7;
-    f32 temp_fv1;
-    f32 temp_fv1_2;
-    f32 temp_fv1_3;
-    f32 temp_fv1_4;
-    f32 var_fa0;
-    f32 var_fa1;
-    f32 var_ft4;
-    f32 var_ft4_2;
-    f32 var_ft4_3;
-    f32 var_ft5;
-    f32 var_fv0;
-    s16 temp_v0;
+typedef struct Game0D0960Cylinder {
+    s16 position[3];
+    s16 radius;
+    s16 height;
+    u8 unk_A[2];
+    f32 rotationX;
+    f32 rotationY;
+    u8 unk_14[0x10];
+    f32 sinY, cosY;
+    f32 sinX, cosX;
+} Game0D0960Cylinder;
 
-    var_v0 = points;
-    var_fa1 = (*(f32 *)((u8 *)arg1 + 0)) - (f32) (*(s16 *)((u8 *)arg0 + 0));
-    var_ft4 = (*(f32 *)((u8 *)arg1 + 4)) - (f32) (*(s16 *)((u8 *)arg0 + 2));
-    var_fa0 = (*(f32 *)((u8 *)arg1 + 8)) - (f32) (*(s16 *)((u8 *)arg0 + 4));
-    do {
-        temp_fv0 = (*(f32 *)((u8 *)arg0 + 0x30));
-        temp_fv1 = (*(f32 *)((u8 *)arg0 + 0x2C));
-        (*(f32 *)((u8 *)var_v0 + 0)) = (var_fa1 * temp_fv0) - (var_fa0 * temp_fv1);
-        temp_fv0_2 = (*(f32 *)((u8 *)arg0 + 0x28));
-        temp_fv1_2 = (*(f32 *)((u8 *)arg0 + 0x24));
-        var_fa0 = (var_fa0 * temp_fv0) + (var_fa1 * temp_fv1);
-        (*(f32 *)((u8 *)var_v0 + 8)) = (f32) ((var_fa0 * temp_fv0_2) - (var_ft4 * temp_fv1_2));
-        (*(f32 *)((u8 *)var_v0 + 4)) = (f32) ((var_ft4 * temp_fv0_2) + (var_fa0 * temp_fv1_2));
-        if (var_v0 == points) {
-            var_fa1 = (*(f32 *)((u8 *)arg2 + 0)) - (f32) (*(s16 *)((u8 *)arg0 + 0));
-            var_ft4 = (*(f32 *)((u8 *)arg2 + 4)) - (f32) (*(s16 *)((u8 *)arg0 + 2));
-            var_fa0 = (*(f32 *)((u8 *)arg2 + 8)) - (f32) (*(s16 *)((u8 *)arg0 + 4));
+s32 func_150A3504(Game0D0960Cylinder *arg0, f32 *arg1, f32 *arg2, f32 *arg3) {
+    s32 i;
+    f32 t;
+    f32 tmin;
+    f32 tmax;
+    f32 points[2][3];
+    f32 s;
+    f32 c;
+    f32 angle;
+    f32 dx, dy, dz;
+    f32 dir[3];
+    f32 start[3];
+    f32 discriminant;
+    f32 b;
+    f32 a;
+    f32 sq;
+    f32 near;
+    f32 far;
+    f32 scale;
+
+    dx = arg1[0] - arg0->position[0];
+    dy = arg1[1] - arg0->position[1];
+    dz = arg1[2] - arg0->position[2];
+    for (i = 0; i < 2; i++) {
+        c = arg0->cosX;
+        s = arg0->sinX;
+        points[i][0] = dx * c - dz * s;
+        dz = dz * c + dx * s;
+        c = arg0->cosY;
+        s = arg0->sinY;
+        points[i][2] = dz * c - dy * s;
+        points[i][1] = dy * c + dz * s;
+        if (i == 0) {
+            dx = arg2[0] - arg0->position[0];
+            dy = arg2[1] - arg0->position[1];
+            dz = arg2[2] - arg0->position[2];
         }
-        var_v0 += 3;
-    } while (var_v0 != points + 6);
-    sp58 = points[0];
-    temp_fv0_3 = points[4] - points[1];
-    sp64 = points[3] - points[0];
-    sp5C = points[1];
-    sp68 = temp_fv0_3;
-    sp60 = points[2];
-    sp6C = points[5] - points[2];
-    if (temp_fv0_3 != 0.0f) {
-        temp_fv0_4 = 1.0f / sp68;
-        temp_fv1_3 = -points[1] * temp_fv0_4;
-        spA4 = temp_fv1_3;
-        var_ft4_2 = ((f32) (*(s16 *)((u8 *)arg0 + 8)) - points[1]) * temp_fv0_4;
-        if (var_ft4_2 < spA4) {
-            spA4 = var_ft4_2;
-            var_ft4_2 = temp_fv1_3;
+    }
+    start[0] = points[0][0];
+    start[2] = points[0][2];
+    dir[0] = points[1][0] - points[0][0];
+    dir[1] = points[1][1] - points[0][1];
+    dir[2] = points[1][2] - points[0][2];
+    start[1] = points[0][1];
+    if (dir[1] != 0.0f) {
+        f32 inverse = 1.0f / dir[1];
+
+        tmin = -start[1] * inverse;
+        tmax = (arg0->height - points[0][1]) * inverse;
+        if (tmax < tmin) {
+            t = tmin;
+            tmin = tmax;
+            tmax = t;
         }
-        if ((var_ft4_2 < 0.0f) || (spA4 > 1.0f)) {
+        if (tmax < 0.0f || tmin > 1.0f) {
             return 0;
         }
-        if (spA4 < 0.0f) {
-            spA4 = 0.0f;
+        if (tmin < 0.0f) {
+            tmin = 0.0f;
         }
-        if (var_ft4_2 > 1.0f) {
-            var_ft4_2 = 1.0f;
+        if (tmax > 1.0f) {
+            tmax = 1.0f;
         }
-        goto block_18;
-    }
-    if ((points[1] < 0.0f) || ((f32) (*(s16 *)((u8 *)arg0 + 8)) < points[1])) {
-        return 0;
-    }
-    var_ft4_2 = 1.0f;
-    spA4 = 0.0f;
-    spA0 = 1.0f;
-block_18:
-    temp_fa1 = (sp6C * sp6C) + (sp64 * sp64);
-    if (temp_fa1 == 0.0f) {
-        return 0;
-    }
-    sp20 = 2.0f * ((points[2] * sp6C) + (sp64 * points[0]));
-    temp_v0 = (*(s16 *)((u8 *)arg0 + 6));
-    spA0 = var_ft4_2;
-    temp_ft5 = (sp20 * sp20) - ((((points[2] * points[2]) + (points[0] * points[0])) - (f32) (temp_v0 * temp_v0)) * (4.0f * temp_fa1));
-    sp54 = temp_ft5;
-    if (temp_ft5 < 0.0f) {
-        return 0;
-    }
-    temp_fv0_5 = sqrtf(sp54);
-    temp_fa0 = 0.5f / temp_fa1;
-    temp_fv1_4 = -sp20;
-    temp_ft2 = (temp_fv1_4 + temp_fv0_5) * temp_fa0;
-    temp_ft0 = (temp_fv1_4 - temp_fv0_5) * temp_fa0;
-    sp1C = temp_ft2;
-    var_ft4_3 = temp_ft2;
-    sp18 = temp_ft0;
-    var_ft5 = temp_ft0;
-    if (temp_ft0 < temp_ft2) {
-        var_ft4_3 = temp_ft0;
-        var_ft5 = temp_ft2;
-    }
-    if ((var_ft5 < 0.0f) || (var_ft4_3 > 1.0f)) {
-        return 0;
-    }
-    if (var_ft4_3 < 0.0f) {
-        var_ft4_3 = 0.0f;
-    }
-    if (var_ft5 > 1.0f) {
-        var_ft5 = 1.0f;
-    }
-    if ((var_ft5 < spA4) || (spA0 < var_ft4_3)) {
-        return 0;
-    }
-    if (var_ft4_3 < spA4) {
-        var_fv0 = spA4;
     } else {
-        var_fv0 = var_ft4_3;
+        if (points[0][1] < 0.0f || arg0->height < points[0][1]) {
+            return 0;
+        }
+        tmax = 1.0f;
+        tmin = 0.0f;
     }
-    sp28 = (sp64 * var_fv0) + sp58;
-    sp2C = (sp68 * var_fv0) + sp5C;
-    sp30 = (sp6C * var_fv0) + sp60;
-    temp_fa0_2 = -((*(f32 *)((u8 *)arg0 + 0xC)) * D_8009F674);
-    sp7C = temp_fa0_2;
-    sp84 = func_150AD78C(temp_fa0_2);
-    temp_fv0_6 = func_150AD780(temp_fa0_2);
-    (*(f32 *)((u8 *)arg3 + 8)) = (f32) ((sp30 * temp_fv0_6) - (sp2C * sp84));
-    (*(f32 *)((u8 *)arg3 + 4)) = (f32) ((sp2C * temp_fv0_6) + (sp30 * sp84));
-    temp_fa0_3 = -((*(f32 *)((u8 *)arg0 + 0x10)) * D_8009F678);
-    sp7C = temp_fa0_3;
-    sp84 = func_150AD78C(temp_fa0_3);
-    temp_fv0_7 = func_150AD780(temp_fa0_3);
-    temp_fa0_4 = (*(f32 *)((u8 *)arg3 + 8));
-    (*(f32 *)((u8 *)arg3 + 0)) = (f32) ((sp28 * temp_fv0_7) - (temp_fa0_4 * sp84));
-    (*(f32 *)((u8 *)arg3 + 8)) = (f32) ((temp_fa0_4 * temp_fv0_7) + (sp28 * sp84));
-    (*(f32 *)((u8 *)arg3 + 0)) = (f32) ((*(f32 *)((u8 *)arg3 + 0)) + (f32) (*(s16 *)((u8 *)arg0 + 0)));
-    (*(f32 *)((u8 *)arg3 + 4)) = (f32) ((*(f32 *)((u8 *)arg3 + 4)) + (f32) (*(s16 *)((u8 *)arg0 + 2)));
-    (*(f32 *)((u8 *)arg3 + 8)) = (f32) ((*(f32 *)((u8 *)arg3 + 8)) + (f32) (*(s16 *)((u8 *)arg0 + 4)));
+    a = dir[0] * dir[0] + dir[2] * dir[2];
+    if (a == 0.0f) {
+        return 0;
+    }
+    b = 2.0f * (dir[0] * start[0] + dir[2] * start[2]);
+    discriminant = b * b - ((points[0][0] * points[0][0] + points[0][2] * points[0][2]) - arg0->radius * arg0->radius) * (4.0f * a);
+    if (discriminant < 0.0f) {
+        return 0;
+    }
+    sq = sqrtf(discriminant);
+    scale = 0.5f / a;
+    near = (-b + sq) * scale;
+    far = (-b - sq) * scale;
+    if (far < near) {
+        t = near;
+        near = far;
+        far = t;
+    }
+    if (far < 0.0f || near > 1.0f) {
+        return 0;
+    }
+    if (near < 0.0f) {
+        near = 0.0f;
+    }
+    if (far > 1.0f) {
+        far = 1.0f;
+    }
+    if (far < tmin || tmax < near) {
+        return 0;
+    }
+    {
+        f32 param;
+        f32 hz, hy, hx;
+
+        if (near < tmin) {
+            param = tmin;
+        } else {
+            param = near;
+        }
+        hx = start[0] + dir[0] * param;
+        hy = start[1] + dir[1] * param;
+        hz = start[2] + dir[2] * param;
+        angle = -(arg0->rotationX * D_8009F674);
+        s = func_150AD78C(angle);
+        c = func_150AD780(angle);
+        arg3[2] = hz * c - hy * s;
+        arg3[1] = hy * c + hz * s;
+        angle = -(arg0->rotationY * D_8009F678);
+        s = func_150AD78C(angle);
+        c = func_150AD780(angle);
+        arg3[0] = hx * c - arg3[2] * s;
+        arg3[2] = arg3[2] * c + hx * s;
+        arg3[0] += arg0->position[0];
+        arg3[1] += arg0->position[1];
+        arg3[2] += arg0->position[2];
+    }
     return 1;
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_150A3504 */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_D0960/func_150A3504.s")
