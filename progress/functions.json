@@ -32029,17 +32029,16 @@
       "symbol": "func_150C3160"
     },
     {
-      "deferred": {
-        "candidate_preserved": true,
-        "current_score": 1830,
-        "reason": "Best CURRENT 1830 has exact frame60 and release packet3C; remaining pointer allocation, folded linked-object offsets, branch duplication and packet-address scheduling persist after two bounded probe batches.",
-        "recorded_revision": "working-tree"
-      },
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "current_differences": 0,
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 836,
-          "state": "raw_asm",
+          "state": "matched",
           "symbol": "func_150C3230",
           "vram": "0x150C3230"
         }
@@ -73811,8 +73810,13 @@
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "current_differences": 0,
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 3572,
-          "state": "raw_asm",
+          "state": "matched",
           "symbol": "func_150F892C",
           "vram": "0x150F892C"
         }
@@ -75118,17 +75122,16 @@
       "symbol": "func_15115EDC"
     },
     {
-      "deferred": {
-        "candidate_preserved": true,
-        "current_score": 1730,
-        "reason": "Manual 3410->1730: corrected full-word timestep and signed-byte increment, compound float adds and separate clamp stores. Remaining packed-byte normalization lifetimes and GPR roles need new evidence.",
-        "recorded_revision": "working-tree"
-      },
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "current_differences": 0,
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 240,
-          "state": "raw_asm",
+          "state": "matched",
           "symbol": "func_15115F68",
           "vram": "0x15115F68"
         }
@@ -83106,17 +83109,16 @@
       "symbol": "func_151B8908"
     },
     {
-      "deferred": {
-        "candidate_preserved": true,
-        "current_score": 17614,
-        "reason": "Validity-corrected final-context remeasurement CURRENT 17614; s32 public word parameters with explicit value casts at observed byte uses. All selected bodies and declarations preserved; no artificial homes/storage, padding-only locals, volatile invention or permutation. Earlier narrowed-formal or earlier-context scores are superseded.",
-        "recorded_revision": "working-tree"
-      },
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "current_differences": 0,
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 2256,
-          "state": "raw_asm",
+          "state": "matched",
           "symbol": "func_151D3480",
           "vram": "0x151D3480"
         }

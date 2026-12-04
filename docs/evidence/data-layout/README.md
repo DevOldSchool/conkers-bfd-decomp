@@ -114,6 +114,7 @@ Jump tables, literal pools and private storage have their own proof requirements
 - [US game_12BD10 trail float constants](game_12bd10_float_constants.md)
 - [US game_13D350 angle float constants](game_13d350_float_constants.md)
 - [US game_121A20 streak float constants](game_121a20_float_constants.md)
+- [US game_125A50 debris and smoke float constants](game_125a50_float_constants.md)
 - [US game_127060 burst and transform float constants](game_127060_float_constants.md)
 - [US game_1C1150 jump tables and literal pool](game_1c1150_jump_tables.md)
 - [US game_FFBA0 particle colour table and constants](game_ffba0_literal_pool.md)

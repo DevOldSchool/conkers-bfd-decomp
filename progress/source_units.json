@@ -5076,7 +5076,7 @@
         "us": {
           "end": "0xC4120",
           "start": "0xC1F60",
-          "state": "in_progress"
+          "state": "candidate"
         }
       },
       "source": "src/game/game_EF410.c"
@@ -14227,7 +14227,7 @@
         "us": {
           "end": "0xF9720",
           "start": "0xF85A0",
-          "state": "in_progress"
+          "state": "candidate"
         }
       },
       "source": "src/game/game_125A50.c"
