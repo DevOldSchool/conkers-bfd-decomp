@@ -9,7 +9,6 @@
  * - func_15188F84
  * - func_15189118
  * - func_151895F4
- * - func_151897A4
  *
  * Unmatched members use generated GLOBAL_ASM placeholders below.
  */
@@ -173,14 +172,22 @@ void func_15188AD0(s32 arg0) {
         } while (temp_s0 != 0);
     }
 }
+typedef struct Game1B5CC0Model {
+    u8 unk_0[0x8A];
+    u8 unk_8A;
+    u8 unk_8B[0x15];
+} Game1B5CC0Model;
+
 typedef struct Game1B5CC0Item {
     u8 type;
-    u8 pad1[2];
+    u8 length;
+    u8 filled;
     u8 fade;
     u8 pad4[2];
     s16 timer;
-    u8 pad8[4];
+    s32 buffer;
     struct Game1B5CC0Item *next;
+    Game1B5CC0Model *owner;
 } Game1B5CC0Item;
 
 extern void (*D_8008D580[])(Game1B5CC0Item *);
@@ -431,42 +438,35 @@ s32 func_151895F4(s32 arg0, u8 *arg1, s16 arg2) {
 #pragma GLOBAL_ASM("asm/nonmatchings/game_1B5CC0/func_151895F4.s")
 s32 func_151137D4(s32, void *, s32, s32, s32, s32);
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_151897A4 CURRENT (677) */
-s32 func_151897A4(s32 arg0, u8 *arg1, s16 arg2) {
-    s32 saved;
-    register s32 var_s0;
-    register s32 var_s1;
-    register s32 var_s2;
-    register s32 var_s5;
-    u8 temp_a0;
-    u8 temp_a3;
+s32 func_151897A4(s32 arg0, Game1B5CC0Item *arg1, s16 arg2) {
+    s32 stride;
+    s32 phase;
+    s32 count;
+    s32 channel;
+    s32 total;
+    s32 scale;
+    s32 step;
+    Game1B5CC0Model *actor;
+    s32 previous;
 
-    temp_a3 = arg1[2];
-    if (temp_a3 == 0) {
+    if (arg1->filled == 0) {
         return arg0;
     }
-    temp_a0 = arg1[3];
-    var_s1 = temp_a0 * 0x60;
-    var_s0 = 0;
-    var_s5 = temp_a3;
-    var_s2 = D_800BE9C0 * arg1[1];
-    saved = (*(u8 **)(arg1 + 0x10))[0x8A];
-    if (temp_a3 > 0) {
-        do {
-            (*(u8 **)(arg1 + 0x10))[0x8A] = var_s1 >> 8;
-            arg0 = func_151137D4(
-                arg0, *(void **)(arg1 + 0x10),
-                *(s32 *)(arg1 + 8) + (var_s2 << 6), arg2, 0, 0);
-            var_s0++;
-            var_s1 += temp_a0 << 5;
-            var_s2++;
-        } while (var_s0 != var_s5);
+    scale = arg1->length;
+    step = arg1->fade;
+    actor = arg1->owner;
+    stride = D_800BE9C0 * scale;
+    total = arg1->filled;
+    previous = actor->unk_8A;
+    for (count = 0, phase = step * 0x60; count < total; phase += step << 5, count++) {
+        channel = stride + count;
+        arg1->owner->unk_8A = phase >> 8;
+        arg0 = func_151137D4(arg0, arg1->owner, arg1->buffer + (channel << 6), arg2, 0, 0);
     }
-    (*(u8 **)(arg1 + 0x10))[0x8A] = saved;
+    actor = arg1->owner;
+    actor->unk_8A = previous;
     return arg0;
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_151897A4 */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_1B5CC0/func_151897A4.s")
 void func_151898C0(s32 arg0, s32 arg1) {
     void *node;
 
@@ -477,3 +477,24 @@ void func_151898C0(s32 arg0, s32 arg1) {
         }
     }
 }
+
+/*
+ * This unit's complete .data section, 0x8008D580-0x8008D598 plus end-of-object padding to 0x8008D5A0.
+ * Evidence: docs/evidence/data-layout/game_unit_data.md
+ */
+void func_15188F84(u8 *);
+s32 func_151895F4(s32, u8 *, s16);
+s32 func_151897A4(s32, Game1B5CC0Item *, s16);
+
+void (*D_8008D580[])(Game1B5CC0Item *) = {
+    (void (*)(Game1B5CC0Item *))func_15188E48,
+    (void (*)(Game1B5CC0Item *))func_15188F84,
+};
+void (*D_8008D588[])(Game1B5CC0Item *) = {
+    (void (*)(Game1B5CC0Item *))func_151895A4,
+    (void (*)(Game1B5CC0Item *))func_151895CC,
+};
+void *(*D_8008D590[])(void *, void *, s16) = {
+    (void *(*)(void *, void *, s16))func_151895F4,
+    (void *(*)(void *, void *, s16))func_151897A4,
+};

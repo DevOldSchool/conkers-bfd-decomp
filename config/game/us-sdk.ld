@@ -86,10 +86,10 @@ SECTIONS
 {
     /* The initialized seed lives in the separately preserved RZIP game-data
      * payload at offset 0xEE50. All 16 bytes match random.o .data. INFO binds
-     * its section-relative relocations and retains the linked bytes for the
-     * GAME data image (scripts/link_game_data.py) without adding data to the
-     * code image. Placements inside that image are INFO; the main-bound
-     * sections below stay NOLOAD.
+     * its section-relative relocations in the code link without adding data
+     * to the code image; the GAME data link (scripts/game_data_link.py)
+     * allocates it in the GAME data image. Placements inside that image are
+     * INFO; the main-bound sections below stay NOLOAD.
      */
     .sdk_random_data 0x80091970 (INFO) :
     {

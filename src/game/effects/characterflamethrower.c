@@ -11,11 +11,9 @@
  * Boundary evidence: docs/evidence/boundaries/effects/effects_characterflamethrower.md
  *
  * TODO: Implement these source-unit functions:
- * - func_15195868
  * - func_15195AA8
  * - func_15195DD4
  * - func_15195FF0
- * - func_15196748
  * - func_15196B4C
  * - func_15198110
  * - func_1519897C
@@ -180,59 +178,44 @@ void func_1519582C(void) {
 }
 extern u32 D_800B0E58[];
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_15195868 CURRENT (5715) */
-s32 func_15195868(s32 commands, s32 texture, s32 occurrence, s32 *count) {
-    s32 first;
-    s32 remaining;
-    s32 scan;
+s32 func_15195868(Gfx *commands, s32 texture, s32 occurrence, s32 *count) {
     s32 index;
-    s8 tile;
+    s32 scan;
     s8 opcode;
+    s8 tile;
+    s8 next;
 
-    remaining = occurrence;
     *count = 0;
     index = -1;
-scan_image:
-    index++;
-    opcode = *(s8 *)(index * 8 + commands);
-    if (opcode != -3 && opcode != -0x21) {
-scan_command:
+    for (;;) {
         index++;
-        opcode = *(s8 *)(index * 8 + commands);
-        if (opcode != -3) {
-            if (opcode != -0x21) {
-                goto scan_command;
+        while (*(s8 *)&commands[index] != -3 && *(s8 *)&commands[index] != -0x21) {
+            index++;
+        }
+        if (*(s8 *)&commands[index] == -0x21) {
+            return -1;
+        }
+        if (commands[index].words.w1 == D_800B0E58[texture] || texture == 0) {
+            if (occurrence-- < 1) {
+                break;
             }
         }
     }
-    if (opcode == -0x21) {
-        return -1;
+    opcode = *(s8 *)&commands[index];
+    while (opcode != -0xE) {
+        index++;
+        opcode = *(s8 *)&commands[index];
     }
-    if (*(u32 *)(commands + index * 8 + 4) == D_800B0E58[texture] || texture == 0) {
-        if (remaining-- < 1) {
-            if (opcode != -0xE) {
-        do {
-                    index++;
-                } while (*(s8 *)(index * 8 + commands) != -0xE);
-            }
-            scan = index;
-scan_tile:
-            first = scan + 1;
-            (*count)++;
-            tile = *(s8 *)(first * 8 + commands);
-            scan = first + 1;
-            if (tile == -0xB) {
-                if (*(s8 *)(scan * 8 + commands) == -0xE) {
-                    goto scan_tile;
-                }
-            }
-            return index;
-        }
-    }
-    goto scan_image;
+    scan = index;
+    do {
+        (*count)++;
+        scan++;
+        tile = *(s8 *)&commands[scan];
+        scan++;
+        next = *(s8 *)&commands[scan];
+    } while (tile == -0xB && next == -0xE);
+    return index;
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_15195868 */
-#pragma GLOBAL_ASM("asm/nonmatchings/effects/characterflamethrower/func_15195868.s")
 typedef struct CharacterFlamethrowerPanel {
     CharacterFlamethrowerListNode links;
     s16 identity;
@@ -290,7 +273,7 @@ CharacterFlamethrowerPanel *func_15195984(s32 identity, s32 dimensions, s32 posi
 s16 func_15195A84(s16 arg0, s32 arg1, s32 arg2, s32 arg3) {
     return arg0;
 }
-s32 func_15195868(s32, s32, s32, s32 *);
+s32 func_15195868(Gfx *, s32, s32, s32 *);
 
 #if 0 /* CONKER_DEFERRED_CANDIDATE func_15195AA8 CURRENT (1786) */
 s32 func_15195AA8(s32 arg0, s32 arg1, s32 arg2, s32 arg3,
@@ -417,7 +400,7 @@ void func_15195D00(CharacterFlamethrowerDispatch *owner, s32 identity, s32 kind,
     node->next = 0;
 }
 extern u8 D_800BEAC0;
-s32 func_15195868(s32, s32, s32, s32 *);
+s32 func_15195868(Gfx *, s32, s32, s32 *);
 
 #if 0 /* CONKER_DEFERRED_CANDIDATE func_15195DD4 CURRENT (1720) */
 CharacterFlamethrowerPanel *func_15195DD4(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6) {
@@ -685,7 +668,7 @@ typedef struct CharacterFlamethrowerJet {
     void *owner;
     u8 unk4;
     u8 unk5;
-    s8 unk6;
+    u8 unk6;
     s8 unk7;
     Vec3f unk8;
     Vec3f unk14;
@@ -833,7 +816,107 @@ void *func_15196438(void *arg0, s32 arg1, u8 arg2, s32 arg3) {
     }
     return result;
 }
-#pragma GLOBAL_ASM("asm/nonmatchings/effects/characterflamethrower/func_15196748.s")
+typedef struct CharacterFlamethrowerRibbonNode {
+    Vec3f position;
+    Vec3f velocity;
+    f32 width;
+    s16 intensity;
+    s8 delay;
+    u8 alpha;
+    u8 texture;
+    u8 emitted;
+    u8 pad22[2];
+} CharacterFlamethrowerRibbonNode;
+
+// RULE-EXCEPTION: layout, func_15196748 needs each ring advance on one source line (120 when expanded over lines).
+#define CHARACTER_FLAMETHROWER_NEXT_POINT(index, capacity) (index)++; if ((index) == (capacity)) (index) = 0
+#define CHARACTER_FLAMETHROWER_PREVIOUS_POINT(index, capacity) (index)--; if ((index) < 0) (index) = (capacity) - 1
+
+extern f32 D_800BE9A4;
+void func_15198110(CharacterFlamethrowerActor *, s32);
+extern void (*D_8008F894[])(CharacterFlamethrowerActor *);
+extern void (*D_8008F89C[])(CharacterFlamethrowerActor *);
+extern s32 (*D_8008F880[])(CharacterFlamethrowerActor *);
+
+s32 func_15196748(CharacterFlamethrowerActor *arg0) {
+    CharacterFlamethrowerJet *state;
+    CharacterFlamethrowerRibbonNode *points;
+    s32 index;
+
+    state = (CharacterFlamethrowerJet *)arg0->state;
+    points = arg0->points;
+    if (arg0->unk2C < 2 && (state->unk6 & 1)) {
+        return 0;
+    }
+    index = arg0->point_end;
+    while (index != arg0->point_index) {
+        CHARACTER_FLAMETHROWER_PREVIOUS_POINT(index, arg0->point_capacity);
+        points[index].velocity.y += state->unk40 * D_800BE9A4;
+        points[index].position.x += points[index].velocity.x * D_800BE9A4;
+        points[index].position.y += points[index].velocity.y * D_800BE9A4;
+        points[index].position.z += points[index].velocity.z * D_800BE9A4;
+        points[index].alpha = 0xFF;
+        if (points[index].delay > 0) {
+            points[index].delay -= D_800BE9E4;
+        } else {
+            points[index].intensity -= state->unk52 * D_800BE9E4;
+        }
+        if (points[index].intensity < state->unk6A && points[index].emitted == 0) {
+            func_15198110(arg0, index);
+        }
+        points[index].width += state->unk58 * D_800BE9A4;
+        if (points[index].intensity < 0) {
+            state->unk6 &= ~2;
+            while (index != arg0->point_index) {
+                CHARACTER_FLAMETHROWER_NEXT_POINT(arg0->point_index, arg0->point_capacity);
+                arg0->unk2C--;
+            }
+            points[arg0->point_index].intensity = 0;
+        }
+    }
+    if (state->unk6 & 2) {
+        u8 alpha = 0;
+        s16 count;
+
+        index = arg0->point_index;
+        count = state->unk8C;
+        do {
+            points[index].alpha = alpha;
+            alpha += state->unk8D;
+            CHARACTER_FLAMETHROWER_NEXT_POINT(index, arg0->point_capacity);
+        } while (--count != 0 && index != arg0->point_end);
+    }
+    if (state->unk6 & 4) {
+        u8 fade = 0;
+        s16 count;
+
+        count = state->unk8E;
+        index = arg0->point_end;
+        CHARACTER_FLAMETHROWER_PREVIOUS_POINT(index, arg0->point_capacity);
+        do {
+            points[index].alpha = (points[index].alpha * fade) >> 8;
+            fade += state->unk8F;
+            CHARACTER_FLAMETHROWER_PREVIOUS_POINT(index, arg0->point_capacity);
+        } while (--count != 0 && index != arg0->point_end);
+    }
+    if (state->unk64 != -1) {
+        D_8008F894[state->unk64](arg0);
+    }
+    if (state->unk68 != -1) {
+        D_8008F89C[state->unk68](arg0);
+    }
+    if (state->unk61 != -1 && D_8008F880[state->unk61](arg0) == 0) {
+        return 0;
+    }
+    if (arg0->unk2C > 0) {
+        arg0->last_position = points[arg0->point_index].position;
+    } else {
+        arg0->last_position.x = 0.0f;
+        arg0->last_position.y = 0.0f;
+        arg0->last_position.z = 0.0f;
+    }
+    return 1;
+}
 #pragma GLOBAL_ASM("asm/nonmatchings/effects/characterflamethrower/func_15196B4C.s")
 typedef struct CharacterFlamethrowerBeamCamera {
     u8 unknown0[0x2F8];
@@ -841,17 +924,6 @@ typedef struct CharacterFlamethrowerBeamCamera {
     u8 unknown304[0x69C];
 } CharacterFlamethrowerBeamCamera;
 extern CharacterFlamethrowerBeamCamera *D_800DBFF0;
-typedef struct CharacterFlamethrowerRibbonNode {
-    Vec3f position;
-    u8 padC[0xC];
-    f32 width;
-    s16 intensity;
-    u8 pad1E;
-    u8 alpha;
-    u8 texture;
-    u8 pad21[3];
-} CharacterFlamethrowerRibbonNode;
-
 typedef struct CharacterFlamethrowerRibbonStyle {
     u8 pad0[0x51];
     u8 shade;
@@ -1097,7 +1169,6 @@ void func_15197A7C(CharacterFlamethrowerActor *arg0) {
         func_15147D64(&sp18, 8, arg0);
     }
 }
-extern f32 D_800BE9A4;
 
 s32 func_15197AB4(void *arg0) {
     f32 damp1;
@@ -2786,16 +2857,16 @@ s32 func_1519C910(CharacterFlamethrowerActor *arg0) {
     }
     return 1;
 }
-s32 func_1519C948(s32 arg0) {
-    func_1519CDB0((CharacterFlamethrowerActor *)arg0, 0.25f, 0x1C);
+s32 func_1519C948(CharacterFlamethrowerActor *arg0) {
+    func_1519CDB0(arg0, 0.25f, 0x1C);
     return 0;
 }
-s32 func_1519C970(s32 arg0) {
-    func_1519CDB0((CharacterFlamethrowerActor *)arg0, 0.5f, 0x1D);
+s32 func_1519C970(CharacterFlamethrowerActor *arg0) {
+    func_1519CDB0(arg0, 0.5f, 0x1D);
     return 0;
 }
-s32 func_1519C998(s32 arg0) {
-    func_1519CDB0((CharacterFlamethrowerActor *)arg0, 0.2f, 0x1D);
+s32 func_1519C998(CharacterFlamethrowerActor *arg0) {
+    func_1519CDB0(arg0, 0.2f, 0x1D);
     return 0;
 }
 typedef union {
@@ -3096,3 +3167,30 @@ void func_1519CDB0(CharacterFlamethrowerActor *arg0, f32 arg1, s32 arg2) {
         } while (index != arg0->point_index);
     }
 }
+
+/*
+ * This unit's complete .data section, 0x8008F870-0x8008F8C8 plus end-of-object padding to 0x8008F8D0.
+ * Evidence: docs/evidence/data-layout/game_unit_data.md
+ */
+s32 func_1519897C(CharacterFlamethrowerActor *);
+
+f32 (*D_8008F870[])(void *, s32) = {
+    (f32 (*)(void *, s32))func_151979F8,
+    (f32 (*)(void *, s32))func_15197A0C,
+    (f32 (*)(void *, s32))func_15197A68,
+};
+void (*D_8008F87C[])(void *) = { (void (*)(void *))func_151993E4 };
+s32 (*D_8008F880[])(CharacterFlamethrowerActor *) = { func_15198570, func_1519897C, func_151987CC };
+void (*D_8008F88C[])(void *) = { (void (*)(void *))func_1519944C };
+s16 (*D_8008F890[])(void) = { (s16 (*)(void))func_15198C60 };
+void (*D_8008F894[])(CharacterFlamethrowerActor *) = { func_15198C90 };
+void (*D_8008F898[])(void *) = { (void (*)(void *))func_15198D40 };
+void (*D_8008F89C[])(CharacterFlamethrowerActor *) = { (void (*)(CharacterFlamethrowerActor *))func_15198D7C };
+CharacterFlamethrowerGroups D_8008F8A0 = { { 21, 22, 23 } };
+void (*D_8008F8A4[])(void *) = { (void (*)(void *))func_1519BEB8 };
+s32 (*D_8008F8A8[])(CharacterFlamethrowerActor *) = { func_1519C948, func_1519C970, func_1519C998 };
+void (*D_8008F8B4[])(void *) = { (void (*)(void *))func_1519BF20 };
+s16 (*D_8008F8B8[])(void) = { (s16 (*)(void))func_1519BF8C };
+void (*D_8008F8BC[])(CharacterFlamethrowerActor *) = { func_1519BFBC };
+void (*D_8008F8C0[])(void) = { (void (*)(void))func_1519C06C };
+s32 (*D_8008F8C4[])(CharacterFlamethrowerActor *) = { func_1519C910 };

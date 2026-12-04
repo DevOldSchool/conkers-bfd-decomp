@@ -6,7 +6,6 @@
  * Boundary evidence: docs/evidence/boundaries/game/mapping/game_2DF70.md
  *
  * TODO: Implement these source-unit functions:
- * - func_15000AD0
  * - func_15001460
  * - func_15001A08
  * - func_15002248
@@ -28,7 +27,293 @@ void func_15000AC0(void) {
     D_800D9E64 = 0;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/game_2DF70/func_15000AD0.s")
+typedef struct Game2DF70State {
+    u8 unk_0[5];
+    u8 color[3];
+    u8 mode;
+    u8 selection;
+} Game2DF70State;
+typedef struct Game2DF70Vertex {
+    s16 position[3];
+    u16 flag;
+    s16 texcoord[2];
+    u8 color[4];
+} Game2DF70Vertex;
+typedef struct Game2DF70Config {
+    u8 unk_0[0x14];
+    u8 unk_14;
+} Game2DF70Config;
+
+s32 func_10003C40(s32, s32, s32, s32);
+s32 func_1510D0EC(s32, s32 *, s32, s32);
+void func_15111858(void);
+void func_1502B7F0(void **, s32, s32, u8);
+extern u8 D_800BE616;
+extern s32 D_80082FA0;
+extern s32 D_800BE9F0;
+extern u8 D_80038080;
+extern s32 *D_800891BC[];
+extern Game2DF70Config *D_800D2E4C;
+extern Game2DF70State *D_800B0DF0;
+extern void *D_800DBE80;
+extern Game2DF70Vertex *D_800DBE88[][2];
+extern u8 D_800DBEA8[];
+extern u8 D_800DBEAB;
+extern u8 D_800DBEAC;
+extern u8 *D_800DBEB0;
+
+void func_15000AD0(s32 arg0) {
+    s32 mode;
+    s32 i;
+    s32 k;
+    s32 start;
+    s32 end;
+    s32 from[3];
+    s32 to[3];
+    s32 cur[3];
+    u32 color;
+    u32 *table;
+    s32 count;
+
+    D_800DBEA8[0] = D_800B0DF0->color[0];
+    D_800DBEA8[1] = D_800B0DF0->color[1];
+    D_800DBEA8[2] = D_800B0DF0->color[2];
+    if (D_800BE616 != 0 && D_800B0DF0->mode == 4) {
+        D_800B0DF0->mode = 2;
+    }
+    mode = D_800B0DF0->mode;
+    if (mode == 4) {
+        if (D_80082FA0 != 1) {
+            count = 0x130;
+        } else {
+            count = 0x1C0;
+        }
+        for (i = 0; i <= D_80082FA0; i++) {
+            D_800DBE88[i][0] = (Game2DF70Vertex *) func_10003C40(count * 32, 1, 2, 0);
+            D_800DBE88[i][1] = D_800DBE88[i][0] + count;
+        }
+        func_1502B7F0(&D_800DBE80, 2, 0xD, D_800B0DF0->selection);
+        if (D_80038080 != 0) {
+            for (i = 0; i < 0x168; i++) {
+                func_1510D0EC(*D_800891BC[D_800B0DF0->selection] + i, NULL, 0x3F, 0);
+            }
+        }
+        D_800DBEB0 = (u8 *) func_10003C40((D_80082FA0 + 1) * 0x80, 1, 2, 0);
+        if (D_800BE9F0 == 0x3C) {
+            D_800DBEAB = 1;
+        } else {
+            D_800DBEAB = 0;
+        }
+    } else if (mode == 2) {
+        D_800DBE80 = (void *) func_10003C40(0x1000, 1, 1, 0);
+        table = D_800DBE80;
+        switch (D_800BE9F0) {
+            case 0:
+            case 41:
+            case 45:
+            case 48:
+                from[0] = 0;
+                from[1] = 0;
+                from[2] = 0xBF;
+                end = 0xA7;
+                to[0] = 0xD0;
+                to[1] = 0xD5;
+                to[2] = 0xFF;
+                break;
+            case 43:
+                from[0] = 0;
+                from[1] = 0;
+                from[2] = 0;
+                end = 0x85;
+                to[0] = 0;
+                to[1] = 0;
+                to[2] = 0x5D;
+                break;
+            case 36:
+                from[0] = 0;
+                from[1] = 0;
+                from[2] = 0;
+                end = 0x7B;
+                to[0] = 0;
+                to[1] = 0;
+                to[2] = 0x1F;
+                break;
+            default:
+                from[0] = 0;
+                from[1] = 0x67;
+                from[2] = 0x38;
+                end = 0x23;
+                to[0] = 0xC8;
+                to[1] = 0xD5;
+                to[2] = 0x2E;
+                break;
+        }
+        for (i = 0; i < end; i++) {
+            for (k = 0; k < 3; k++) {
+                cur[k] = ((to[k] - from[k]) * i) / end + from[k];
+            }
+            color = (cur[0] << 24) | (cur[1] << 16) | (cur[2] << 8);
+            table[i * 4 + 3] = color;
+            table[i * 4 + 2] = color;
+            table[i * 4 + 1] = color;
+            table[i * 4] = color;
+        }
+        switch (D_800BE9F0) {
+            case 0:
+            case 41:
+            case 45:
+            case 48:
+                from[0] = to[0];
+                from[1] = to[1];
+                from[2] = to[2];
+                start = end;
+                end = 0xB1;
+                to[0] = 0x12;
+                to[1] = 0x4E;
+                to[2] = 0x19;
+                break;
+            case 43:
+                from[0] = to[0];
+                from[1] = to[1];
+                from[2] = to[2];
+                start = end;
+                end = 0x9C;
+                to[0] = 0x1C;
+                to[1] = 0x15;
+                to[2] = 0x93;
+                break;
+            case 36:
+                from[0] = to[0];
+                from[1] = to[1];
+                from[2] = to[2];
+                start = end;
+                end = 0xA2;
+                to[0] = 3;
+                to[1] = 0x1C;
+                to[2] = 0x36;
+                break;
+            default:
+                from[0] = to[0];
+                from[1] = to[1];
+                from[2] = to[2];
+                start = end;
+                end = 0x63;
+                to[0] = 0xFF;
+                to[1] = 0x3E;
+                to[2] = 0x12;
+                break;
+        }
+        for (i = start; i < end; i++) {
+            for (k = 0; k < 3; k++) {
+                cur[k] = ((to[k] - from[k]) * (i - start)) / (end - start) + from[k];
+            }
+            color = (cur[0] << 24) | (cur[1] << 16) | (cur[2] << 8);
+            table[i * 4 + 3] = color;
+            table[i * 4 + 2] = color;
+            table[i * 4 + 1] = color;
+            table[i * 4] = color;
+        }
+        switch (D_800BE9F0) {
+            case 0:
+            case 41:
+            case 45:
+            case 48:
+                from[0] = to[0];
+                from[1] = to[1];
+                from[2] = to[2];
+                start = end;
+                end = 0xDD;
+                to[0] = 0;
+                to[1] = 0xC7;
+                to[2] = 0;
+                break;
+            case 43:
+                from[0] = to[0];
+                from[1] = to[1];
+                from[2] = to[2];
+                start = end;
+                end = 0xB4;
+                to[0] = 0xA;
+                to[1] = 0x22;
+                to[2] = 0xFF;
+                break;
+            case 36:
+                from[0] = to[0];
+                from[1] = to[1];
+                from[2] = to[2];
+                start = end;
+                end = 0xB7;
+                to[0] = 0x21;
+                to[1] = 0x24;
+                to[2] = 0x31;
+                break;
+            default:
+                from[0] = to[0];
+                from[1] = to[1];
+                from[2] = to[2];
+                start = end;
+                end = 0xC8;
+                to[0] = 0;
+                to[1] = 0;
+                to[2] = 0;
+                break;
+        }
+        for (i = start; i < end; i++) {
+            for (k = 0; k < 3; k++) {
+                cur[k] = ((to[k] - from[k]) * (i - start)) / (end - start) + from[k];
+            }
+            color = (cur[0] << 24) | (cur[1] << 16) | (cur[2] << 8);
+            table[i * 4 + 3] = color;
+            table[i * 4 + 2] = color;
+            table[i * 4 + 1] = color;
+            table[i * 4] = color;
+        }
+        for (i = end; i < 0x100; i++) {
+            for (k = 0; k < 3; k++) {
+                cur[k] = to[k];
+            }
+            color = (cur[0] << 24) | (cur[1] << 16) | (cur[2] << 8);
+            table[i * 4 + 3] = color;
+            table[i * 4 + 2] = color;
+            table[i * 4 + 1] = color;
+            table[i * 4] = color;
+        }
+        D_800DBEB0 = (u8 *) func_10003C40((D_80082FA0 + 1) * 0x80, 1, 1, 0);
+        for (i = 0; i <= D_80082FA0; i++) {
+            D_800DBE88[i][0] = (Game2DF70Vertex *) func_10003C40(8 * sizeof(Game2DF70Vertex), 1, 1, 0);
+            D_800DBE88[i][1] = D_800DBE88[i][0] + 4;
+            for (k = 0; k < 2; k++) {
+                D_800DBE88[i][k][0].position[0] = -0x6D6;
+                D_800DBE88[i][k][0].position[1] = 0x6D6;
+                D_800DBE88[i][k][0].position[2] = -1000;
+                D_800DBE88[i][k][0].flag = 0;
+                D_800DBE88[i][k][0].texcoord[0] = 0x2000;
+                D_800DBE88[i][k][1].position[0] = 0x6D6;
+                D_800DBE88[i][k][1].position[1] = 0x6D6;
+                D_800DBE88[i][k][1].position[2] = -1000;
+                D_800DBE88[i][k][1].flag = 0;
+                D_800DBE88[i][k][1].texcoord[0] = 0x2000;
+                D_800DBE88[i][k][2].position[0] = 0x6D6;
+                D_800DBE88[i][k][2].position[1] = -0x6D6;
+                D_800DBE88[i][k][2].position[2] = -1000;
+                D_800DBE88[i][k][2].flag = 0;
+                D_800DBE88[i][k][2].texcoord[0] = 0x2000;
+                D_800DBE88[i][k][3].position[0] = -0x6D6;
+                D_800DBE88[i][k][3].position[1] = -0x6D6;
+                D_800DBE88[i][k][3].position[2] = -1000;
+                D_800DBE88[i][k][3].flag = 0;
+                D_800DBE88[i][k][3].texcoord[0] = 0x2000;
+            }
+        }
+    } else if (mode == 1) {
+        func_15111858();
+    }
+    if (D_800D2E4C->unk_14 & 1) {
+        D_800DBEAC = 1;
+    } else {
+        D_800DBEAC = 0;
+    }
+}
 #pragma GLOBAL_ASM("asm/nonmatchings/game_2DF70/func_15001460.s")
 extern s32 D_800B0DE4;
 extern s8 D_800DBE63;
@@ -553,7 +838,7 @@ s32 func_15002FA0(s32 arg0) {
 
 extern s32 D_8003C8E0;
 extern s8 D_8008FD90;
-extern void *D_800B0DF0;
+extern Game2DF70State *D_800B0DF0;
 extern u8 D_800D2F3C;
 extern s32 D_800D2F40;
 s32 func_1502B6BC(u32 *, s32, s32 *, s32, s32, s32);

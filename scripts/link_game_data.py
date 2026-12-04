@@ -1,19 +1,20 @@
 #!/usr/bin/env python3
-"""Compose the GAME initialized-data image from the integrated link.
+"""Verify the linked GAME initialized-data image and record its provenance.
 
-The integrated game ELF already places every reviewed unit and SDK data
-section at its original address (INFO output sections in
-config/game/us-rodata.ld and config/game/us-sdk.ld). Those section contents
-are actual linker output: emitted by the compiled or archived input object,
-with relocations resolved against the integrated game code.
+The GAME data link (scripts/game_data_link.py, `make game-data-link`) emits
+the whole image as link output: every reviewed unit and SDK placement in
+config/game/us-rodata.ld and config/game/us-sdk.ld is an allocated section at
+its original address, and every range no object owns yet is a gap section of
+preserved ROM bytes. `objcopy -O binary` of those sections is the image.
 
-This step writes the full GAME data image the way the integrated build writes
-game.code.bin: every reviewed placement contributes its linked payload, and
-only bytes no source or SDK object owns yet are preserved from the
-checksum-validated ROM. The image must equal the original decoded GAME data
-byte for byte. The manifest records, per range, whether the bytes were
-linked or preserved and which actual link input supplied them, so reports can
-credit linked data without trusting placement alone.
+This step checks that image against the checksum-validated ROM before it is
+used: each placement's section holds its reviewed extent at its address, its
+payload equals the ROM and its compiler padding is zero; each gap holds the
+ROM bytes; the sections tile the image with no hole; and the image is their
+contents in address order and equals the original decoded GAME data byte for
+byte. The manifest records, per range, whether the bytes are a linked payload,
+compiler padding or preserved, and which actual link input supplied them, so
+reports can credit linked data without trusting placement alone.
 """
 
 from __future__ import annotations
@@ -32,7 +33,9 @@ import rom_span
 ROOT = Path(__file__).resolve().parent.parent
 PLACEMENT_SCRIPTS = ("config/game/us-rodata.ld", "config/game/us-sdk.ld")
 BUILD_DIR = "build/game-integrated/us"
-SCHEMA = 1
+SCHEMA = 2
+GAP_PREFIX = ".game_data_gap_"
+SHF_ALLOC = 2
 
 
 def sha256(data: bytes) -> str:
@@ -53,7 +56,7 @@ def placements(root: Path, base: int, size: int) -> list[dict]:
                 continue  # e.g. SDK objects bound to main's initialized storage
             if mapping["linker_mode"] != "INFO":
                 raise ValueError(f"{mapping['output']}: GAME data placements must be INFO "
-                                 "so the integrated ELF retains linked bytes")
+                                 "in the code link; the data link allocates them")
             result.append(mapping)
     result.sort(key=lambda item: item["start"])
     for left, right in zip(result, result[1:]):
@@ -95,41 +98,56 @@ def link_input(root: Path, mapping: dict, objects: dict[str, Path]) -> dict:
     raise ValueError(f"{mapping['output']}: unsupported selector {selector}")
 
 
-def compose(elf: bytes, original: bytes, base: int, mappings: list[dict],
-            inputs: list[dict]) -> tuple[bytes, list[dict]]:
-    """Overlay linked payloads on preserved bytes and verify the whole image."""
+def verify(elf: bytes, image: bytes, original: bytes, base: int, mappings: list[dict],
+           inputs: list[dict]) -> list[dict]:
+    """Check the linked image section by section and return its ranges."""
     linked = sections(elf, 2)
-    image = bytearray(original)
-    ranges = []
-    cursor = base
-    for mapping, origin in zip(mappings, inputs, strict=True):
-        name = mapping["output"]
+    expected = [(m["start"], m["start"] + m["emitted_size"], m["output"], m, origin)
+                for m, origin in zip(mappings, inputs, strict=True)]
+    for name, (header, _) in linked.items():
+        if name.startswith(GAP_PREFIX):
+            expected.append((header[3], header[3] + header[5], name, None, None))
+    expected.sort(key=lambda item: item[0])
+    ranges, contents, cursor = [], [], base
+    for start, end, name, mapping, origin in expected:
+        if start < cursor:
+            raise ValueError(f"{name}: overlaps the previous linked section")
+        if start > cursor:
+            raise ValueError(f"{name}: no linked section covers 0x{cursor:X}-0x{start:X}")
         if name not in linked:
-            raise ValueError(f"{name}: placement is missing from the integrated ELF")
+            raise ValueError(f"{name}: placement is missing from the GAME data link")
         header, payload = linked[name]
-        # Section type 1 (PROGBITS): INFO keeps contents without allocation.
-        if header[1] != 1 or header[3] != mapping["start"] or header[5] != mapping["emitted_size"]:
+        # PROGBITS and allocated: the bytes are part of the linked image.
+        if (header[1] != 1 or not header[2] & SHF_ALLOC or header[3] != start
+                or header[5] != end - start):
             raise ValueError(f"{name}: linked section differs from its reviewed address, type or extent")
-        size = mapping["end"] - mapping["start"]
-        if any(payload[size:]):
-            raise ValueError(f"{name}: compiler padding beyond the payload is not zero")
-        offset = mapping["start"] - base
-        expected = original[offset:offset + size]
-        if payload[:size] != expected:
-            raise ValueError(f"{name}: linked payload differs from US ROM GAME data at 0x{mapping['start']:X}")
-        if cursor < mapping["start"]:
-            ranges.append(preserved(original, base, cursor, mapping["start"]))
-        image[offset:offset + size] = payload[:size]
-        ranges.append({"start": mapping["start"], "end": mapping["end"], "size": size,
-                       "provenance": "linked", "output": name, "input": mapping["input"],
-                       "input_selector": mapping["input_selector"], **origin,
-                       "sha256": sha256(payload[:size])})
-        cursor = mapping["end"]
-    if cursor < base + len(original):
-        ranges.append(preserved(original, base, cursor, base + len(original)))
-    if bytes(image) != original:
-        raise ValueError("composed GAME data image differs from the US ROM")
-    return bytes(image), ranges
+        rom = original[start - base:end - base]
+        if mapping is None:
+            if payload != rom:
+                raise ValueError(f"{name}: gap bytes differ from US ROM GAME data")
+            ranges.append(preserved(original, base, start, end) | {"output": name})
+        else:
+            size = mapping["end"] - start
+            if payload[:size] != rom[:size]:
+                raise ValueError(f"{name}: linked payload differs from US ROM GAME data at 0x{start:X}")
+            if any(payload[size:]):
+                raise ValueError(f"{name}: compiler padding beyond the payload is not zero")
+            ranges.append({"start": start, "end": mapping["end"], "size": size,
+                           "provenance": "linked", "output": name, "input": mapping["input"],
+                           "input_selector": mapping["input_selector"], **origin,
+                           "sha256": sha256(payload[:size])})
+            if end > mapping["end"]:
+                ranges.append({"start": mapping["end"], "end": end, "size": end - mapping["end"],
+                               "provenance": "padding", "output": name})
+        contents.append(payload)
+        cursor = end
+    if cursor != base + len(original):
+        raise ValueError(f"linked sections end at 0x{cursor:X}, not at the GAME data image end")
+    if image != b"".join(contents):
+        raise ValueError("GAME data image is not the linked sections in address order")
+    if image != original:
+        raise ValueError("linked GAME data image differs from the US ROM")
+    return ranges
 
 
 def preserved(original: bytes, base: int, start: int, end: int) -> dict:
@@ -138,8 +156,8 @@ def preserved(original: bytes, base: int, start: int, end: int) -> dict:
             "sha256": sha256(payload)}
 
 
-def build(elf_path: Path, output: Path, manifest_path: Path, *, root: Path = ROOT,
-          sources: list[str] | None = None) -> dict:
+def build(elf_path: Path, image_path: Path, output: Path, manifest_path: Path, *,
+          root: Path = ROOT, sources: list[str] | None = None) -> dict:
     original, base, digest = rom_span.game_data(root)
     if sources is None:
         import list_integrated_sources
@@ -148,24 +166,26 @@ def build(elf_path: Path, output: Path, manifest_path: Path, *, root: Path = ROO
     objects = linked_objects(root, sources)
     inputs = [link_input(root, mapping, objects) for mapping in mappings]
     elf = elf_path.read_bytes()
-    image, ranges = compose(elf, original, base, mappings, inputs)
-    linked = sum(r["size"] for r in ranges if r["provenance"] == "linked")
+    image = image_path.read_bytes()
+    ranges = verify(elf, image, original, base, mappings, inputs)
+    totals = {kind: sum(r["size"] for r in ranges if r["provenance"] == kind)
+              for kind in ("linked", "padding", "preserved")}
     manifest = {
         "schema": SCHEMA,
         "rom_sha1": digest,
-        "elf": elf_path.resolve().relative_to(root).as_posix(),
+        "elf": elf_path.resolve().relative_to(root.resolve()).as_posix(),
         "elf_sha256": sha256(elf),
         "image": {"vram_start": base, "vram_end": base + len(image), "size": len(image),
                   "sha256": sha256(image), "matches_rom": True},
-        "linked_bytes": linked,
-        "preserved_bytes": len(image) - linked,
+        "linked_bytes": totals["linked"],
+        "padding_bytes": totals["padding"],
+        "preserved_bytes": totals["preserved"],
         "ranges": ranges,
     }
     output.parent.mkdir(parents=True, exist_ok=True)
-    temporary = output.with_suffix(output.suffix + ".tmp")
-    temporary.write_bytes(image)
-    temporary.replace(output)
-    manifest["image"]["path"] = output.resolve().relative_to(root).as_posix()
+    if image_path.resolve() != output.resolve():
+        image_path.replace(output)
+    manifest["image"]["path"] = output.resolve().relative_to(root.resolve()).as_posix()
     text = json.dumps(manifest, indent=2) + "\n"
     temporary = manifest_path.with_suffix(manifest_path.suffix + ".tmp")
     temporary.write_text(text)
@@ -180,7 +200,7 @@ def load_manifest(root: Path = ROOT) -> dict:
     if manifest.get("schema") != SCHEMA or manifest["image"].get("matches_rom") is not True:
         raise ValueError("GAME data image manifest has an unsupported schema or failed proof")
     if sha256((root / manifest["elf"]).read_bytes()) != manifest["elf_sha256"]:
-        raise ValueError("GAME data image manifest is stale: the integrated ELF changed")
+        raise ValueError("GAME data image manifest is stale: the GAME data link ELF changed")
     if sha256((root / manifest["image"]["path"]).read_bytes()) != manifest["image"]["sha256"]:
         raise ValueError("GAME data image changed after its proof")
     return manifest
@@ -188,17 +208,20 @@ def load_manifest(root: Path = ROOT) -> dict:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("elf", type=Path)
+    parser.add_argument("elf", type=Path, help="the GAME data link ELF")
+    parser.add_argument("--image", type=Path, required=True,
+                        help="objcopy output of the linked sections; moved to --output once verified")
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--manifest", type=Path, required=True)
     arguments = parser.parse_args()
     try:
-        manifest = build(arguments.elf, arguments.output, arguments.manifest)
+        manifest = build(arguments.elf, arguments.image, arguments.output, arguments.manifest)
     except (ValueError, OSError) as error:
         print(f"error: {error}", file=sys.stderr)
         return 1
-    print(f"{arguments.output}: GAME data image matches US ROM; "
-          f"{manifest['linked_bytes']} linked bytes, {manifest['preserved_bytes']} preserved")
+    print(f"{arguments.output}: linked GAME data image matches US ROM; "
+          f"{manifest['linked_bytes']} linked payload bytes, {manifest['padding_bytes']} padding, "
+          f"{manifest['preserved_bytes']} preserved")
     return 0
 
 

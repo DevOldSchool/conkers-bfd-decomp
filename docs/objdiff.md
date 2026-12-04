@@ -278,17 +278,23 @@ GAME placements qualify through the [linked GAME data image](#linked-game-data-i
 ### Linked GAME data image
 
 The integrated game build writes `build/game-integrated/us/game.data.bin`
-beside `game.code.bin`, with [`link_game_data.py`](../scripts/link_game_data.py).
-Every reviewed INFO placement in `config/game/us-rodata.ld` and
-`config/game/us-sdk.ld` inside the GAME data image contributes its linked
-section payload: bytes the integrated link took from the actual C object or
-SDK archive member, with relocations resolved against the integrated game
-code. Only bytes no placement owns are preserved from the checksum-validated
-ROM, as `GLOBAL_ASM` still supplies unmatched code. The build fails unless the
-whole image equals the decoded ROM GAME data. Placements inside the image must
-be INFO (NOLOAD keeps no bytes) and may not overlap; compiler padding beyond a
-payload must be zero. `game.data.json` records each range as `linked` or
-`preserved`, with the link input and its hash and the hashes of the ELF and
+beside `game.code.bin` as link output. A second link of the same integrated
+objects ([`game_data_link.py`](../scripts/game_data_link.py)) turns every
+reviewed INFO placement in `config/game/us-rodata.ld` and
+`config/game/us-sdk.ld` inside the GAME data image into an allocated section
+at its address: bytes the linker takes from the actual C object or SDK archive
+member, with relocations resolved against the integrated game code. Each range
+no placement owns yet becomes a gap section of bytes preserved from the
+checksum-validated ROM, as `GLOBAL_ASM` still supplies unmatched code, and
+`objcopy` writes the sections in address order.
+[`link_game_data.py`](../scripts/link_game_data.py) then verifies the image:
+the build fails unless every placement sits at its reviewed address with its
+reviewed extent, its compiler padding is zero, the sections tile the image and
+the whole image equals the decoded ROM GAME data. Placements inside the image
+must be INFO in the code link (NOLOAD keeps no bytes) and may not overlap or
+run into each other. `game.data.json` records each range as `linked`,
+`padding` or `preserved`, with the link input and its hash and the hashes of
+the data-link ELF and
 image. The ROM itself still ships the preserved compressed streams, for code and
 data alike: the bounded DEFLATE encoder does not reproduce the original game
 streams.
@@ -344,12 +350,41 @@ after full-span candidate and runtime-image verification. Native matched code
 includes assembly source; the separate C-only inventory still excludes TLB.
 Generated fallback assembly remains ineligible for native source credit.
 
+The [bank-07 save layout](evidence/data-layout/us_save_field_widths.md) reconstructs
+69 field widths consumed by both native save and load loops. Its range is
+separate from the asset directory, and three trailing bytes remain uncredited.
+
+The [bank-1B camera tracks](evidence/data-layout/us_camera_tracks.md) reconstruct
+5,293 compressed bytes from native six-float frame deltas. The directory has
+separate credit, and eleven gap bytes remain uncredited.
+
 Known SDK data names and payload sizes come from `config/symbols/us.txt`.
 Declaration-backed zero alignment padding stays anonymous in the reference,
 while every byte remains in the section and ROM checks. This avoids treating
 splat's generated padding labels as missing SDK variables. See the
-[SDK symbol evidence](evidence/data-layout/us_sdk_data_symbols.md) for remaining
-anonymous pools and incorrect SDK symbol extents.
+[SDK symbol evidence](evidence/data-layout/us_sdk_data_symbols.md) for the original
+metadata audit. The later [SDK literal and VI correction](evidence/data-layout/us_sdk_literal_symbols.md)
+uses candidate loads to name 23 anonymous literals and a compiled ABI probe to
+correct three 78-byte ELF symbol sizes to their true 80-byte extent. The explicit
+owner list, whole-section ROM proof and archive identity gate each comparison
+copy. Runtime archives, original candidates, bytes and relocations are unchanged.
+The [SDK runtime pointer correction](evidence/data-layout/us_sdk_pointer_symbols.md)
+separately compares reviewed main SDK owners. Candidate dispatches establish
+222 table entries; comparison copies express their actual runtime destinations
+with absolute labels. A semantic verifier and two independent whole-object links
+preserve every pointer value and all other bytes, with code/data checked against
+the original ROM. Reference context uses the documented main execution alias;
+array lengths and 18 callback names have source and existing linker evidence.
+The [sound-player follow-up](evidence/data-layout/us_sdk_sound_symbols.md) adds
+two format strings proved by a retained first argument to `osSyncPrintf`, its
+16-entry switch, and source-declared sound/timer/thread globals. Two explicit
+main-only pointer declarations preserve references to BSS outside the analyzed
+initialized-data image. Every original stored pointer value remains checked.
+The [GAME decoder correction](evidence/data-layout/us_decoder_rodata_symbols.md)
+adds source-declared scalar array names in `config/symbols/game-us.txt` and
+derives anonymous initializer/literal sizes from the candidate's instructions.
+Its comparison copy preserves all original bytes and relocations. The complete
+read-only section must independently match ROM, and NOLOAD backing stays incomplete.
 Native comparisons determine perfect-match credit. Fully linked data credit
 rests on the linked-input and ROM proofs above, not on native matching, so a
 unit's `complete_data` may exceed its `matched_data`. Stock objdiff gives IDO's
@@ -594,6 +629,13 @@ unmatched raw remainder. [Bounded compression](evidence/data-layout/us_bounded_c
 resolves the five previous compression mismatches.
 
 
+### Native asset directories
+
+[Eighteen native asset directories](evidence/data-layout/us_asset_directory_reconstruction.md)
+rebuild 13,432 bytes from typed offsets, sizes and flags. Actual canonical linker
+objects are checked in full; only the generated directory prefixes receive
+credit. Unknown payloads and gaps remain in the unreconstructed remainder.
+
 ### Visibility codebooks
 
 [Reviewed bank-05 visibility codebooks](evidence/data-layout/us_visibility_reconstruction.md)
@@ -628,3 +670,77 @@ for unproved fields or directory/padding bytes.
 [MPEG partial-frame fields](evidence/data-layout/us_mp3_partial_frames.md) extend
 the spectral units to final typed headers and complete coefficient bytes.
 Incomplete reservoir bytes, cues and arbitrary stream tails stay uncredited.
+
+[MP3 source metadata fields](evidence/data-layout/us_mp3_metadata_fields.md)
+add 14,532 bytes from 156 ID3v1-shaped tags at the audio boundary. Only printable
+text, its explicit terminators, the marker and genre are regenerated. Bytes
+after a field terminator and storage after the tag remain excluded.
+
+[Collision-control records](evidence/data-layout/us_collision_controls.md)
+add a separate bounded family for 16 bank-0F entries. The existing animation
+control inputs remain intact, and the two families share the actual linked
+bank object while claiming disjoint ranges.
+
+[MP3 directory and alignment](evidence/data-layout/us_mp3_layout.md) reconstructs
+462 index records and 368 minimal zero-fill spans through the actual index and
+padding linker objects. Encoded stream bytes receive no credit from this family.
+
+[Menu text](evidence/data-layout/us_menu_text.md) reconstructs bank `1C` text and
+its nested directory as five disjoint ranges in the actual linked bank object.
+The outer directory has its own unit; thirteen inter-stream bytes remain raw.
+
+[Dialogue](evidence/data-layout/us_dialogue.md) reconstructs bank `1A` language
+directories and text/audio-ID payloads as 23 ranges in the actual linked bank
+object. The outer directory retains its own unit; 15 external gap bytes stay raw.
+
+The [flat-resource stored-length table](evidence/data-layout/us_flat_asset_sizes.md)
+reconstructs 7,762 halfwords in a separate data-only C owner. The actual GAME
+linker verifies its 15,524-byte payload; twelve compiler-padding bytes receive
+no credit. Its INFO placement can add matched data, but the original GAME
+archive still supplies runtime storage, so complete data is unchanged.
+
+[Resource descriptors](evidence/data-layout/us_resource_descriptors.md) use
+five data-only reconstruction owners for the records, names and dependency
+lists. GAME data references declare the packed scalar fields as non-relocations;
+the 524 real pointers retain symbolic references. Exact byte-array extents keep
+string alignment outside the string symbols. INFO placements preserve the
+original runtime backing and leave complete data unchanged.
+
+MP3 stream comparisons also include seven reconstructed bytes
+per reviewed animation cue, composed with the existing spectral and metadata spans.
+Editable `build/assets/mp3-cues/us/<entry>/commands.json` files store typed
+actions and duration numerators. Two unconsumed header bytes remain excluded;
+missing or edited sources fail without overwrite. Explicit
+`./conker mp3-assets recover-cues --entry <id>` backs up that cue child before
+restoring it. See [the native path and boundaries](evidence/data-layout/us_mp3_cue_fields.md).
+
+
+[Standalone model alignment](evidence/data-layout/us_model_alignment.md)
+regenerates complete short raw objects between native model directory entries.
+Lengths follow minimum absolute eight-byte alignment; the actual linked objects
+and independent ROM references are compared in full. Mixed raw objects remain
+unreconstructed. The builder reuses the existing typed directory inputs and
+rejects edited or missing sources without replacing them.
+
+
+[Scene headers](evidence/data-layout/us_scene_headers.md) reconstruct bank `15`
+containers from typed header fields and counted lookup IDs. Nested indexes and
+minimum alignment are generated; twelve unexplained bytes per header stay
+uncredited backing. Whole linked-bank verification precedes comparison of the
+owned ranges, with editable inputs preserved on failure.
+
+[Spawn records](evidence/data-layout/us_spawn_records.md) reconstruct 68 bank
+`0E` scene lists from typed 48-byte records. The unresolved nonzero byte `12`
+keeps entry 14 excluded; outer alignment remains backing. Source preservation
+and complete linked-object checks apply before the selected stream comparison.
+
+[Model placements](evidence/data-layout/us_model_placements.md) reconstruct
+bank `0B` compressed lists and additional bank-`0C` child-2 parameters through
+the shared native 68-byte schema. Separate child inputs preserve the previous
+scene-field sources. Each report unit verifies the complete linked bank before
+comparing its disjoint reconstructed ranges.
+
+Scene directory/alignment and cylinder-group units use preserved source children
+under `build/assets/scene-fields/us/`. They compare disjoint regenerated ranges
+after verifying the entire actual linked scene bank. See the
+[scene structure evidence](evidence/data-layout/us_scene_structures.md).

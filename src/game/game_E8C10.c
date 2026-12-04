@@ -6,7 +6,6 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_dense_pointer_families_continued.md
  *
  * TODO: Implement these source-unit functions:
- * - func_150BBB5C
  * - func_150BD070
  *
  * Unmatched members use generated GLOBAL_ASM placeholders below.
@@ -158,7 +157,266 @@ s32 func_150BB760(u8 *arg0) {
         }
     }
 }
-#pragma GLOBAL_ASM("asm/nonmatchings/game_E8C10/func_150BBB5C.s")
+typedef struct GameE8C10Object {
+    s32 unk_00;
+    u8 unk_04;
+    u8 unk_05[0xF];
+    f32 unk_14;
+    f32 unk_18;
+    f32 unk_1C;
+    u8 unk_20[0x1C];
+    f32 unk_3C;
+    f32 unk_40;
+    u8 unk_44[0x32];
+    u16 unk_76;
+    u8 unk_78[0x40];
+    f32 unk_B8;
+    u8 unk_BC[0x8];
+    f32 unk_C4;
+    u8 unk_C8[0x1C];
+    s16 unk_E4;
+    s16 unk_E6;
+    u8 unk_E8[0x64];
+    f32 unk_14C;
+    f32 unk_150;
+    u8 unk_154[0x2C];
+    f32 unk_180;
+    u32 unk_184;
+    u8 unk_188[0x4C];
+    s32 unk_1D4;
+} GameE8C10Object;
+
+typedef struct GameE8C10EffectPacket {
+    u8 pad0[0x80];
+    s32 field80;
+    u8 pad84[4];
+    s16 field88;
+    s16 field8A;
+    s16 field8C;
+    s16 field8E;
+    s16 field90;
+    s16 field92;
+    s16 field94;
+    s16 field96;
+    s16 field98;
+    u8 pad9A[6];
+    s8 fieldA0;
+    s8 fieldA1;
+    s8 fieldA2;
+    u8 padA3[5];
+} GameE8C10EffectPacket;
+
+void func_1516865C(u8 *, u8, u8, u8, u8);
+s32 func_10010F88(s32, u16, s32, s32, s32, s32, s32, s32, s32, s32);
+void *func_151DA6F8(f32 *, f32 *, f32, s16, u8, f32, s32, u8, f32, f32, u8, u8, s32, s16, s16, s32, u8, s32);
+
+s32 func_150BBB5C(GameE8C10Object *arg0) {
+    GameE8C10Particle particle;
+    s32 count;
+    GameE8C10EffectPacket packet;
+    f32 width;
+    f32 height;
+    s32 total;
+    f32 sine;
+    f32 cosine;
+    s32 alpha;
+    s8 j;
+    f32 offsetX;
+    f32 offsetZ;
+
+    if (arg0->unk_04 != 0x20) {
+        return 1;
+    }
+    if (arg0 != NULL && arg0->unk_00 != 0) {
+        width = arg0->unk_E4;
+        height = arg0->unk_E6;
+        count = (func_150ADA20() & 3) + 6;
+        total = (func_150ADA20() & 3) + 0xA;
+        sine = func_151423D8(arg0->unk_76 >> 8);
+        cosine = func_151423D8((arg0->unk_76 >> 8) + 0x40);
+        offsetX = arg0->unk_3C * sine * 0.5f;
+        offsetZ = arg0->unk_3C * cosine * 0.5f;
+        if (arg0->unk_1D4 != 0) {
+            alpha = (u8)(0xFF - ((u8)(arg0->unk_184 >> 5) << 6));
+        } else {
+            alpha = 0xFF;
+        }
+        packet.field8A = 0x80;
+        packet.field88 = 0;
+        packet.field8C = arg0->unk_14;
+        packet.field8E = arg0->unk_180 + 60.0f;
+        packet.field90 = arg0->unk_1C;
+        packet.field92 = width;
+        packet.field94 = height;
+        packet.field96 = arg0->unk_180;
+        packet.fieldA2 = -1;
+        packet.fieldA0 = 0x2E;
+        packet.field98 = 0x34;
+        packet.field80 = alpha;
+        packet.fieldA1 = 0;
+        func_1516865C((u8 *)&packet, 0xFF, 0xFF, 0xFF, 0xFF);
+        func_15168800(&packet, 0xFF, 0);
+        particle.field56 = 1;
+        particle.field54 = 0x78;
+        particle.field50 = 0x29E9;
+        particle.field58 = 0;
+        particle.field5C = 0;
+        particle.field60 = 0xFF;
+        particle.field61 = 1;
+        particle.field62 = 0;
+        particle.field63 = 2;
+        particle.field64 = 0;
+        particle.field65 = 0;
+        particle.field66 = 0;
+        particle.field67 = 0;
+        particle.field68 = 0;
+        particle.field6A = 0;
+        particle.field6C = 0;
+        particle.field70 = 0;
+        particle.field72 = 0x20;
+        particle.field74 = 7;
+        particle.field4 = 0.4f;
+        particle.field1C = 1.0f;
+        particle.field20 = 1.0f;
+        particle.field24 = 1.0f;
+        particle.field48 = 0.0f;
+        particle.field4C = -1.5f;
+        while (count > 0) {
+            u8 angle;
+            f32 spreadSine;
+            f32 spreadCosine;
+            f32 distance;
+            f32 spreadX;
+            f32 spreadZ;
+            u8 heading;
+            f32 headingSine;
+            f32 headingCosine;
+            f32 speed;
+            f32 velocityX;
+            f32 velocityZ;
+            f32 sizeA;
+            f32 sizeB;
+
+            angle = func_150ADA20();
+            spreadSine = func_151423D8(angle);
+            spreadCosine = func_151423D8(angle - 0x40);
+            distance = func_150ADA68() * width;
+            spreadX = spreadSine * distance;
+            spreadZ = -spreadCosine * distance;
+            heading = func_150ADA20();
+            headingSine = func_151423D8(heading);
+            headingCosine = func_151423D8(heading - 0x40);
+            speed = func_150ADA68() * 4.0f + 2.0f;
+            velocityX = headingCosine * speed;
+            velocityZ = headingSine * speed;
+            sizeA = func_150ADA68() * 0.03f + 0.03f;
+            sizeB = func_150ADA68() * 0.03f + 0.03f;
+            particle.field8 = sizeA;
+            particle.fieldC = sizeB;
+            particle.field0 = (sizeA + sizeB) * 0.5f;
+            particle.field10 = func_150ADA68() * 360.0f;
+            particle.field14 = func_150ADA68() * 360.0f;
+            particle.field18 = func_150ADA68() * 360.0f;
+            particle.field28 = arg0->unk_14 + spreadX;
+            particle.field2C = arg0->unk_18 + func_150ADA68() * height + 5.0f;
+            particle.field30 = arg0->unk_1C + spreadZ;
+            particle.field34 = offsetX + velocityX;
+            particle.field38 = func_150ADA68() * 7.0f + 13.0f;
+            particle.field3C = offsetZ + velocityZ;
+            particle.field40 = 25.0f - func_150ADA68() * 50.0f;
+            particle.field44 = 25.0f - func_150ADA68() * 50.0f;
+            func_15132A4C(&particle, 3, 0xFF, 0, 0xFF, 0);
+            count--;
+        }
+        while (total > 0) {
+            f32 position[3];
+            f32 velocity[3];
+            f32 distance;
+            f32 speed;
+            s16 angle;
+            f32 sine2;
+            f32 cosine2;
+
+            distance = func_150ADA68() * width;
+            speed = func_150ADA68() * 7.0f + 7.0f;
+            angle = func_150ADA20() & 0xFF;
+            sine2 = func_151423D8(angle);
+            cosine2 = func_151423D8(angle - 0x40);
+            position[0] = arg0->unk_14 + sine2 * distance;
+            position[1] = arg0->unk_18 + func_150ADA68() * height + 5.0f;
+            position[2] = arg0->unk_1C - cosine2 * distance;
+            velocity[0] = cosine2 * speed + offsetX;
+            velocity[1] = func_150ADA68() * 9.0f + 15.0f;
+            velocity[2] = sine2 * speed + offsetZ;
+            func_151DA6F8(position, velocity, 1.6f, (func_150ADA20() & 7) + 0x19,
+                          (func_150ADA20() & 0x7F) + 0x80,
+                          func_150ADA68() * 0.2f * width + 13.0f, (func_150ADA20() & 3) + 2, 0,
+                          1.0f, 1.0f, 1, 1, 0, 0x10, 0xF, 0, 0xFF, 0);
+            total--;
+        }
+        particle.field56 = 0;
+        particle.field54 = (func_150ADA20() & 0xF) + 0x10;
+        particle.field4 = 0.6f;
+        particle.field10 = arg0->unk_B8;
+        particle.field14 = arg0->unk_40;
+        particle.field18 = arg0->unk_C4;
+        particle.field50 = 0x39E8;
+        particle.field1C = 1.0f;
+        particle.field20 = 1.0f;
+        particle.field24 = 1.0f;
+        particle.field48 = 0.0f;
+        particle.field4C = -1.6f;
+        particle.field28 = arg0->unk_14;
+        particle.field2C = arg0->unk_18;
+        particle.field30 = arg0->unk_1C;
+        particle.field0 = arg0->unk_14C * 20.0f;
+        particle.field8 = arg0->unk_14C * 2.0f;
+        particle.field58 = 0;
+        particle.field5C = 0;
+        particle.field60 = 0xFF;
+        particle.field61 = 1;
+        particle.field62 = 0;
+        particle.fieldC = particle.field8;
+        particle.field63 = 0;
+        particle.field64 = 0;
+        particle.field65 = 0;
+        particle.field66 = 0;
+        particle.field67 = 0;
+        particle.field68 = 0;
+        particle.field6A = 0;
+        particle.field6C = 0;
+        particle.field70 = 0;
+        particle.field72 = 0x10;
+        particle.field74 = 0xF;
+        for (j = 0; j < 2; j++) {
+            f32 speed;
+            s16 heading;
+            s16 pitch;
+            f32 headingSine;
+            f32 headingCosine;
+            f32 pitchSine;
+            f32 pitchCosine;
+            f32 horizontal;
+
+            speed = arg0->unk_150 * (func_150ADA68() * 30.0f) + 10.0f;
+            heading = func_150ADA20() & 0x7F;
+            pitch = -0x20 - (func_150ADA20() & 0x1F);
+            headingSine = func_151423D8(heading);
+            headingCosine = func_151423D8(heading - 0x40);
+            pitchSine = func_151423D8(pitch);
+            pitchCosine = func_151423D8(pitch - 0x40);
+            horizontal = speed * pitchSine;
+            particle.field34 = horizontal * headingCosine + offsetX;
+            particle.field38 = -speed * pitchCosine;
+            particle.field3C = horizontal * headingSine + offsetZ;
+            particle.field40 = 30.0f - func_150ADA68() * 60.0f;
+            particle.field44 = 30.0f - func_150ADA68() * 60.0f;
+            func_15132A4C(&particle, 3, 0xFF, 0, 0xFF, 0);
+        }
+        func_10010F88(0xAA, 0x6590, 0, 0, 0, arg0->unk_14, arg0->unk_18,
+                      arg0->unk_1C, 0xC8, 0x7D0);
+    }
+}
 void *func_151DA6F8(f32 *, f32 *, f32, s16, u8, f32, s32, u8, f32, f32, u8, u8, s32, s16, s16, s32, u8, s32);
 
 s32 func_150BC488(u8 *arg0) {

@@ -1,5 +1,6 @@
 #include "types.h"
 #include "game_functions.h"
+#include "game_vec.h"
 
 /*
  * Reviewed source unit: src/game/game_1B1600.c
@@ -7,7 +8,6 @@
  *
  * TODO: Implement these source-unit functions:
  * - func_15184150
- * - func_15184368
  * - func_15185F24
  * - func_15186794
  *
@@ -23,7 +23,9 @@ typedef struct Game184DF0Actor {
     f32 x;
     f32 y;
     f32 z;
-    u8 pad20[0x103];
+    u8 pad20[0xAC];
+    s16 field_CC;
+    u8 padCE[0x55];
     u8 field_123;
     u8 pad124[3];
     u8 field_127;
@@ -34,7 +36,9 @@ typedef struct Game184DF0Actor {
     u8 field_1C8;
     u8 pad1C9[0xB];
     Game184150Matrix *matrices;
-    u8 pad1D8[0x154];
+    u8 pad1D8[5];
+    u8 field_1DD;
+    u8 pad1DE[0x14E];
 } Game184DF0Actor;
 
 extern Game184DF0Actor D_800CC2D0[];
@@ -97,7 +101,252 @@ void func_15184150(s32 arg0, f32 *arg1, f32 *arg2, f32 *arg3) {
 }
 #endif /* CONKER_DEFERRED_CANDIDATE func_15184150 */
 #pragma GLOBAL_ASM("asm/nonmatchings/game_1B1600/func_15184150.s")
-#pragma GLOBAL_ASM("asm/nonmatchings/game_1B1600/func_15184368.s")
+typedef struct Game184368Light {
+    struct Game184368Light *next;
+    u8 unk_4;
+    u8 unk_5[4];
+    u8 unk_9;
+    u8 unk_A[4];
+    s16 x;
+    s16 y;
+    s16 z;
+    u8 unk_14[0x20];
+} Game184368Light;
+
+f32 sqrtf(f32);
+#pragma intrinsic(sqrtf)
+void func_15047390(f32 *, f32, f32, f32, f32, f32, f32, f32, f32, f32);
+void func_15047F00(void *, void *, f32, f32, f32, f32, f32);
+f32 func_150484A0(f32, f32);
+void func_150A7790(void *, s32);
+void func_150A7960(void *, f32, f32, f32, f32 *, f32 *, f32 *);
+void func_150A7A48(void *, void *, void *);
+void func_150A7CB0(void *, f32, f32, f32);
+f32 func_150AD930(void *);
+s32 func_150AD9A0(s32, s32, s32);
+extern s8 D_8008D3F8[8][3];
+extern u8 D_800BE9C0;
+extern f32 D_800D3680;
+extern f32 D_800D3684;
+extern f32 D_800D3688;
+extern f32 D_800D368C;
+extern s32 D_800DBFF4;
+extern Game184368Light *D_800DCD78;
+extern f32 D_800DDFB0[][3];
+extern f32 D_800DE010[3];
+extern f32 D_800DE028;
+extern f32 D_800DE02C;
+extern s32 D_800DE034;
+extern s32 D_800DE038;
+extern f32 D_800DE03C;
+extern u8 D_800DE040;
+extern u8 D_800DE048[];
+extern s32 D_800DF088;
+extern u16 D_800DF0D0[];
+extern u8 D_800DF0E1;
+extern Game184150Matrix D_800DF0F8[];
+extern u8 D_800DF2F8[];
+extern f32 D_800DF6F8;
+
+f32 func_15184368(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5) {
+    Vec3f delta;
+    f32 pos[3];
+    f32 target[3];
+    f32 sx;
+    f32 sy;
+    f32 sz;
+    f32 maxX;
+    f32 maxY;
+    f32 maxZ;
+    f32 best;
+    f32 scale;
+    s32 i;
+    f32 m[16];
+    f32 m2[16];
+    f32 minY;
+    s32 done;
+    f32 dist;
+    Game184368Light *light;
+    f32 lp[3];
+    s32 count;
+    f32 s;
+    f32 ratio;
+    f32 elem;
+
+    done = 0;
+    best = 5000.0f;
+    pos[0] = D_800CC2D0[arg0].x;
+    pos[1] = D_800CC2D0[arg0].y;
+    pos[2] = D_800CC2D0[arg0].z;
+    scale = 2.0f;
+    count = 0;
+    if (D_800DE034 == 0) {
+        for (light = D_800DCD78; light != NULL; light = light->next) {
+            if (light->unk_4 == 0 && light->unk_9 == 0) {
+                lp[0] = light->x;
+                lp[1] = light->y;
+                lp[2] = light->z;
+                dist = func_150AD9A0(lp[0] - pos[0], lp[1] - pos[1], lp[2] - pos[2]);
+                if (dist < best && arg5 < dist) {
+                    best = dist;
+                    count++;
+                    target[0] = lp[0];
+                    target[1] = lp[1];
+                    target[2] = lp[2];
+                }
+            }
+        }
+    }
+    if (count == 0) {
+        if (arg5 != 0.0f) {
+            return 0.0f;
+        }
+        if (D_800DE010[1] <= 0.0f) {
+            D_800DE010[0] = 100.0f;
+            D_800DE010[1] = 600.0f;
+            D_800DE010[2] = -200.0f;
+        }
+        best = 1.0f;
+        target[0] = pos[0] + D_800DE010[0] * D_800DE03C;
+        target[1] = pos[1] + D_800DE010[1] * D_800DE03C;
+        target[2] = pos[2] + D_800DE010[2] * D_800DE03C;
+    }
+    if (D_800DBFF4 != 0 || D_800DE038 >= 2) {
+        D_800DDFB0[arg1][0] = target[0];
+        D_800DDFB0[arg1][1] = target[1];
+        D_800DDFB0[arg1][2] = target[2];
+    } else {
+        D_800DDFB0[arg1][0] += (target[0] - D_800DDFB0[arg1][0]) * 0.3f;
+        D_800DDFB0[arg1][1] += (target[1] - D_800DDFB0[arg1][1]) * 0.3f;
+        D_800DDFB0[arg1][2] += (target[2] - D_800DDFB0[arg1][2]) * 0.3f;
+    }
+    func_15048F90(pos, D_800DDFB0[arg1], &delta);
+    D_800DF6F8 = func_150AD930(&delta);
+    if (D_800DF6F8 < 200.0f) {
+        f32 x;
+
+        s = 200.0f / D_800DF6F8;
+        D_800DF6F8 = 200.0f;
+        x = delta.x * s;
+        D_800DDFB0[arg1][0] += x - delta.x;
+        delta.x = x;
+        D_800DDFB0[arg1][1] += delta.y * s - delta.y;
+        delta.y *= s;
+        D_800DDFB0[arg1][2] += delta.z * s - delta.z;
+        delta.z *= s;
+    }
+    if (D_800DE040 != 0) {
+        minY = sqrtf(delta.x * delta.x + delta.z * delta.z) * 0.57735f;
+        if (minY < 10.0f) {
+            minY = 10.0f;
+        }
+    } else {
+        minY = 10.0f;
+    }
+    if (delta.y < minY) {
+        D_800DDFB0[arg1][1] += minY - delta.y;
+        delta.y = minY;
+        dist = func_150AD9A0(delta.x, delta.y, delta.z);
+        ratio = D_800DF6F8 / dist;
+        D_800DF6F8 = dist;
+        D_800DDFB0[arg1][0] += delta.x * ratio - delta.x;
+        D_800DDFB0[arg1][1] += delta.y * ratio - delta.y;
+        D_800DDFB0[arg1][2] += delta.z * ratio - delta.z;
+    }
+    if (5000.0f * D_800DE03C < D_800DF6F8) {
+        D_800D3688 = 0.0f;
+        D_800D368C = D_800D3688;
+        return 0.0f;
+    }
+    if (D_800DF0E1 != 0) {
+        arg3 *= 0.25f;
+        D_800D3688 = -(D_800DE028 * D_800DE03C * 0.5f) - D_800DF6F8;
+    } else {
+        D_800D3688 = -D_800DE028 * D_800DE03C - D_800DF6F8;
+    }
+    func_15047390(D_800DF0F8[arg1].values, D_800DDFB0[arg1][0], D_800DDFB0[arg1][1], D_800DDFB0[arg1][2], pos[0], pos[1], pos[2], 0.0f, 1.0f, 0.0f);
+    maxY = 0.0f;
+    maxX = 0.0f;
+    maxZ = -1000000.0f;
+    for (i = 0; i < 8; i++) {
+        func_150A7960(&D_800DF0F8[arg1], pos[0] + D_8008D3F8[i][0] * arg2, pos[1] + D_8008D3F8[i][1] * arg3, pos[2] + D_8008D3F8[i][2] * arg4, &sx, &sy, &sz);
+        if (sz == 0.0f) {
+            sz = 0.0001f;
+        }
+        sx /= sz;
+        sy /= sz;
+        if (sx < 0.0f) {
+            sx = -sx;
+        }
+        if (maxX < sx) {
+            maxX = sx;
+        }
+        if (sy < 0.0f) {
+            sy = -sy;
+        }
+        if (maxY < sy) {
+            maxY = sy;
+        }
+        if (maxZ < sz) {
+            maxZ = sz;
+        }
+    }
+    if (maxX < 0.01f || maxY < 0.01f) {
+        D_800D3688 = 0.0f;
+        D_800D368C = D_800D3688;
+        return 0.0f;
+    }
+    D_800D3680 = 1.0f / maxX;
+    D_800D3684 = 1.0f / maxY;
+    if (D_800D3680 < 1.0f) {
+        D_800D3680 = 1.0f;
+    }
+    if (D_800D3684 < 1.0f) {
+        D_800D3684 = 1.0f;
+    }
+    if (maxZ < -1.0f) {
+        D_800D368C = maxZ;
+        do {
+            f32 v = 1.0f;
+
+            func_15047F00(m, &D_800DF0D0[arg1], func_150484A0(1.0f, D_800D3684) * 57.295776f, func_150484A0(1.0f, D_800D3680) * 57.295776f, -D_800D368C, -D_800D3688, scale);
+            func_150A7A48(&D_800DF0F8[arg1], m, m);
+            for (i = 0; i < 16; i++) {
+                elem = m[i];
+                if (elem < 0.0f) {
+                    elem = -elem;
+                }
+                if (v < elem) {
+                    v = elem;
+                }
+            }
+            if (v < 32767.0f) {
+                done = 1;
+            } else {
+                scale *= 0.5f;
+            }
+        } while (done == 0);
+        func_150A7CB0(m2, 0.5f, 0.5f, 1.0f);
+        func_150A7A48(m, m2, m);
+        func_150A7790(m, (s32)(D_800DF2F8 + (arg1 << 7) + (D_800BE9C0 << 6)));
+    } else {
+        D_800D3688 = 0.0f;
+        D_800D368C = D_800D3688;
+        return 0.0f;
+    }
+    D_800DF088 = ((s32)D_800DE048 + 0x3F) & ~0x3F;
+    D_800DE02C = 0xFF - (D_800CC2D0[arg0].field_1DD >> 1);
+    if (D_800DE02C > 185.0f) {
+        D_800DE02C = 185.0f;
+    }
+    if (D_800CC2D0[arg0].field_CC < -10.0f) {
+        D_800DE02C += D_800DE02C * (D_800CC2D0[arg0].field_CC + 10.0f) * 0.02f;
+        if (D_800DE02C <= 5.0f) {
+            return 0.0f;
+        }
+    }
+    return best;
+}
 
 typedef struct Game184DF0Camera {
     u8 pad0[0x2F8];
