@@ -167,7 +167,7 @@ void func_15160274(s32 arg0, u8 arg1) {
 s32 func_151600D8(u8 *);
 s32 func_150CE200(void *);
 void func_150CE450(void *, s32);
-void func_151CB110(u8 *, u16 *);
+void func_151CB110(void *, void *);
 void func_150AF790(s32, s32);
 void func_151CB49C(void *, void *, u8);
 void func_150CE694(void *, void *, u8);

@@ -12,6 +12,16 @@ which are read through externs by other members of this unit and are still suppl
 words below `0x800AB49C` are likewise extern reads of other members and are not part of this mapping. No reference
 assembly, compiler flag or verifier change is involved.
 
+## func_151DB5D0 sub-pool (round-35)
+
+`func_151DB5D0` seeds a timed effect's wobble amplitudes with `(func_150ADA68() * k + k) * arg3`
+for k = 0.05f, 0.03f, 0.05f. Its raw HI16/LO16 pairs address the three words 0x800AB4B4..0x800AB4BF,
+which the checksum-validated archive holds as `3D4CCCCD 3CF5C28F 3D4CCCCD`: exactly those literals.
+With extern symbols the body scores CURRENT 621; as literals it is `CURRENT (0)`. IDO appends the
+three words after the `3F8CCCCD` constant at object offset 0x2C; 0x800AB4A0..0x800AB4B3 stay extern
+reads of other members, so `scripts/split_game_rodata.py` maps the new range as `.rodata.2062d0_2c`
+(0xC at 0x800AB4B4) with an exact linker size assertion.
+
 ## func_151DA368 sub-pool (nov14)
 
 `func_151DA368` emits a ring of drifting particles. Its raw HI16/LO16 pairs address the six

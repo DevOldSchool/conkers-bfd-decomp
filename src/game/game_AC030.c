@@ -6,7 +6,6 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_resource_helper_groups.md
  *
  * TODO: Implement these source-unit functions:
- * - func_1507EFD0
  * - func_1507F640
  *
  * Unmatched members use generated GLOBAL_ASM placeholders below.
@@ -29,13 +28,13 @@ void func_10023A10(void *, void *, s32);
 extern void *D_80086C24[];
 extern u8 D_8009BBF0[];
 
-void func_1507EBB8(s32 arg0, s32 *arg1, s32 arg2) {
+void func_1507EBB8(u8 *arg0, s32 *arg1, s32 arg2) {
     struct { s32 count; void *source; } copy;
 
     copy.source = D_80086C24[arg2];
     copy.count = D_8009BBF0[arg2];
     if ((*arg1 + copy.count) < 0x28) {
-        func_10023A10(copy.source, (void *)(*arg1 + arg0), (s32) copy.count);
+        func_10023A10(copy.source, arg0 + *arg1, (s32) copy.count);
         *arg1 += copy.count;
     }
 }
@@ -132,7 +131,7 @@ void func_1507EEB8(u8 arg0, u8 *arg1) {
 }
 extern void *D_800D154C;
 
-void func_1507EEF4(u32 arg0) {
+void func_1507EEF4(void) {
     u8 *temp_v1;
     s32 temp_v0;
 
@@ -145,14 +144,14 @@ void func_1507EEF4(u32 arg0) {
         return;
     }
     if (temp_v0 == 1) {
-        func_150ADA20(arg0);
+        func_150ADA20();
         if ((s32) *(u8 *)((u8 *)temp_v1 + 0xD) >= 3) {
             *(s8 *)((u8 *)temp_v1 + 0xC) = 2;
             *(u8 *)((u8 *)temp_v1 + 0xD) = 0;
             return;
         }
     } else {
-        if ((s32) *(u8 *)((u8 *)temp_v1 + 0xD) >= ((s32)(func_150ADA20(arg0) & 3) + 8)) {
+        if ((s32) *(u8 *)((u8 *)temp_v1 + 0xD) >= ((s32)(func_150ADA20() & 3) + 8)) {
             *(s8 *)((u8 *)temp_v1 + 0xC) = 1;
             *(u8 *)((u8 *)temp_v1 + 0xD) = 0U;
         }
@@ -168,7 +167,7 @@ void func_1507EFA0(s32 arg0, u8 *arg1) {
         }
     }
 }
-s32 func_1503195C(void *, s32, s32, s32);
+void *func_1503195C(void *, s32, s32);
 u8 func_1515942C(void *, s16, s16, s16, s16, s16);
 s32 func_1507FFD8(void *);
 s32 func_1507F4C0(s32);
@@ -177,55 +176,92 @@ extern u8 D_800C3E78;
 extern u8 D_800D18C0;
 extern u8 D_800CC2D0[];
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_1507EFD0 CURRENT (6886) */
+typedef struct GameAC030AnimationState {
+    u8 mode;
+    u8 pad1;
+    u16 timer;
+    u8 sequence;
+    u8 frame;
+    u8 unk_6;
+    u8 history[5];
+    u8 field_C;
+    u8 field_D;
+    s16 delay;
+} GameAC030AnimationState;
+
+typedef struct GameAC030NestedState {
+    u8 pad0[0x58];
+    GameAC030AnimationState animation;
+    u8 unk_68[0x10];
+    u8 unk_78;
+} GameAC030NestedState;
+
+typedef struct GameAC030RootState {
+    u8 unk_0[4];
+    u8 unk_4;
+    u8 unk_5[0x122];
+    u8 field_127;
+    u8 unk_128[0x11];
+    u8 unk_139;
+    u8 cooldown;
+    u8 unk_13B[0x8F];
+    u8 unk_1CA;
+    u8 unk_1CB[0x12D];
+    u16 unk_2F8;
+    u8 unk_2FA[0x22];
+    GameAC030NestedState *nested;
+    u8 unk_320[0xC];
+} GameAC030RootState;
+
 void func_1507EFD0(void) {
-    u8 *state;
+    GameAC030AnimationState *state;
     u8 candidates[40];
     u8 output[40];
     s32 count;
     s32 output_count;
     s32 index;
+    u8 *history;
     s32 choice;
     s32 found;
     s32 id;
-    u8 *history;
 
+    state = &((GameAC030RootState *)D_800D154C)->nested->animation;
     count = 0;
-    state = (u8 *)*(void **)((u8 *)D_800D154C + 0x31C) + 0x58;
-    if (*((u8 *)D_800D154C + 0x13A) != 0) {
-        if (*((u8 *)D_800D154C + 0x139) < 0x21) {
-            func_1507EB80(candidates, &count, *((u8 *)D_800D154C + 0x139));
+    if (((GameAC030RootState *)D_800D154C)->cooldown != 0) {
+        if (((GameAC030RootState *)D_800D154C)->unk_139 < 0x21) {
+            func_1507EB80(candidates, &count, ((GameAC030RootState *)D_800D154C)->unk_139);
         }
     } else if (D_800D18C0 & 2) {
         func_1507EB80(candidates, &count, 3);
         D_800D18C0 = 0;
-    } else if (*(s16 *)(*(u8 **)((u8 *)D_800D154C + 0x31C) + 0x66) != 0 &&
-               *(*(u8 **)((u8 *)D_800D154C + 0x31C) + 0x78) == 0) {
-        id = 0xB;
-        if (*(u16 *)(state + 2) >= 0x79) {
-            *(s16 *)(*(u8 **)((u8 *)D_800D154C + 0x31C) + 0x66) = 0;
-            *(u16 *)(state + 2) = 0;
-            state[0xC] = 0;
+    } else if (((GameAC030RootState *)D_800D154C)->nested->animation.delay != 0 &&
+               ((GameAC030RootState *)D_800D154C)->nested->unk_78 == 0) {
+        if (state->timer >= 0x79) {
+            ((GameAC030RootState *)D_800D154C)->nested->animation.delay = 0;
+            state->timer = 0;
+            state->field_C = 0;
             id = 0xC;
             func_1507FF94(D_800D154C);
+        } else {
+            id = 0xB;
         }
         func_1507EB80(candidates, &count, id);
-    } else if (*((u8 *)D_800D154C + 0x1CA) < 2) {
+    } else if (((GameAC030RootState *)D_800D154C)->unk_1CA < 2) {
         func_1507EB80(candidates, &count, 0);
-    } else if (func_1515942C(D_800CC2D0 + D_800C3E78 * 0x32C, 0, 0, -1, -1, -1) != 0) {
+    } else if (func_1515942C(&((GameAC030RootState *)D_800CC2D0)[D_800C3E78], 0, 0, -1, -1, -1) != 0) {
         func_1507EB80(candidates, &count, 0);
-    } else if (*(u16 *)(state + 2) >= func_1507F4C0(state[0xC])) {
-        func_1507EEF4((u32)candidates);
+    } else if (state->timer >= func_1507F4C0(state->field_C)) {
+        func_1507EEF4();
         choice = -1;
-        if (*(u16 *)((u8 *)D_800D154C + 0x2F8) & 0x200) {
+        if (((GameAC030RootState *)D_800D154C)->unk_2F8 & 0x200) {
             choice = 2;
-        } else if (*(*(u8 **)((u8 *)D_800D154C + 0x31C) + 0x78) == 9) {
+        } else if (((GameAC030RootState *)D_800D154C)->nested->unk_78 == 9) {
             choice = 5;
-        } else if (*(*(u8 **)((u8 *)D_800D154C + 0x31C) + 0x78) == 0x23) {
+        } else if (((GameAC030RootState *)D_800D154C)->nested->unk_78 == 0x23) {
             choice = 9;
-        } else if (*(*(u8 **)((u8 *)D_800D154C + 0x31C) + 0x78) == 0x16) {
+        } else if (((GameAC030RootState *)D_800D154C)->nested->unk_78 == 0x16) {
             choice = 0xA;
-        } else if (func_1503195C(D_800D154C, 0x17, 0, -1) != 0) {
+        } else if (func_1503195C(D_800D154C, 0x17, 0) != 0) {
             choice = 6;
         } else if (D_800BE9F0 == 0x31) {
             if (D_800D18C0 & 4) {
@@ -233,7 +269,7 @@ void func_1507EFD0(void) {
             } else {
                 choice = 7;
             }
-        } else if (*((u8 *)D_800D154C + 4) == 0x96 || D_800BE9F0 == 0x10 ||
+        } else if (((GameAC030RootState *)D_800D154C)->unk_4 == 0x96 || D_800BE9F0 == 0x10 ||
                    D_800BE9F0 == 0x1B || D_800BE9F0 == 0x1E || D_800BE9F0 == 0x26 ||
                    D_800BE9F0 == 0x2F || D_800BE9F0 == 0xE || D_800BE9F0 == 0x28 ||
                    D_800BE9F0 == 0x23 || D_800BE9F0 == 0x1C || D_800BE9F0 == 0x36 ||
@@ -247,62 +283,36 @@ void func_1507EFD0(void) {
         }
         if (choice != -1) {
             count = 0;
-            func_1507EBB8((s32)candidates, &count, choice);
-        } else if (state[0xC] == 1) {
-            func_1507EBB8((s32)candidates, &count, 0);
+            func_1507EBB8(candidates, &count, choice);
+        } else if (state->field_C == 1) {
+            func_1507EBB8(candidates, &count, 0);
         } else {
-            func_1507EBB8((s32)candidates, &count, 1);
-            if (state[0xC] == 2 && state[0xD] >= 4 && func_1507FFD8(D_800D154C) != 0) {
-                func_1507EBB8((s32)candidates, &count, 3);
+            func_1507EBB8(candidates, &count, 1);
+            if (state->field_C == 2 && state->field_D >= 4 && func_1507FFD8(D_800D154C) != 0) {
+                func_1507EBB8(candidates, &count, 3);
             }
         }
     } else {
         func_1507EB80(candidates, &count, 0);
     }
-    history = state + 7;
+    history = state->history;
     found = func_1507EC38(candidates, count, output, &output_count, history);
-    index = 0;
     if (output_count >= 2) {
         index = func_150ADA20() % output_count;
+    } else {
+        index = 0;
     }
-    state[5] = 0;
-    state[0xD]++;
-    state[4] = output[index];
-    if (state[0xC] != 0) {
-        *(u16 *)(state + 2) = 0;
+    state->sequence = output[index];
+    state->frame = 0;
+    state->field_D++;
+    if (state->field_C != 0) {
+        state->timer = 0;
     }
     if (found) {
-        func_1507EFA0(state[4], history);
+        func_1507EFA0(state->sequence, history);
     }
-    func_1507EE58(state[4], history);
+    func_1507EE58(state->sequence, history);
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_1507EFD0 */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_AC030/func_1507EFD0.s")
-typedef struct GameAC030AnimationState {
-    u8 mode;
-    u8 pad1;
-    u16 timer;
-    u8 sequence;
-    u8 frame;
-    u8 pad6[6];
-    u8 field_C;
-    u8 field_D;
-    s16 delay;
-} GameAC030AnimationState;
-
-typedef struct GameAC030NestedState {
-    u8 pad0[0x58];
-    GameAC030AnimationState animation;
-} GameAC030NestedState;
-
-typedef struct GameAC030RootState {
-    u8 pad0[0x127];
-    u8 field_127;
-    u8 pad128[0x12];
-    u8 cooldown;
-    u8 pad13B[0x1E1];
-    GameAC030NestedState *nested;
-} GameAC030RootState;
 
 extern u8 *D_80086BA0[];
 

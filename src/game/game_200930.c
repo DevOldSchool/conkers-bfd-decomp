@@ -7,7 +7,6 @@
  *
  * TODO: Implement these source-unit functions:
  * - func_151D40D4
- * - func_151D5334
  *
  * Unmatched members use generated GLOBAL_ASM placeholders below.
  */
@@ -926,37 +925,27 @@ void func_151D5174(void *arg0, void *arg1, void *arg2, void *arg3, void *arg4,
 void func_15164F0C(u8, u8, void *, u8, s32);
 extern s32 D_80082FA0;
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_151D5334 CURRENT (928) */
-void func_151D5334(void *arg0, f32 arg1, f32 arg2, f32 arg3, u8 arg4,
-                   u8 arg5, s32 arg6) {
-    typedef struct {
-        s32 x;
-        s32 y;
-        s32 z;
-    } Position;
-    struct {
-        Position position;
-        f32 value1;
-        f32 value2;
-        f32 value3;
-        u32 pad_18;
-    } data;
-    s32 i;
+typedef struct Game200930Spawn {
+    Vec3f position;
+    f32 value1;
+    f32 value2;
+    f32 value3;
+} Game200930Spawn;
 
-    i = 0;
-    data.position = *(Position *)arg0;
+void func_151D5334(Vec3f *arg0, f32 arg1, f32 arg2, f32 arg3, u8 arg4,
+                   u8 arg5, s32 arg6) {
+    s32 i;
+    Game200930Spawn data;
+
+    data.position = *arg0;
     data.value1 = arg1;
     data.value2 = arg2;
     data.value3 = arg3;
-    if ((D_80082FA0 + 1) > 0) {
-        do {
-            func_15164F0C(arg4, i, &data, arg5, arg6);
-            i++;
-        } while (D_80082FA0 >= i);
+    for (i = 0; i < D_80082FA0 + 1; i++) {
+        // RULE-EXCEPTION: value-neutral cast, the (s32) round trip keeps the copy on its own address (0x151D536C addiu t6,sp,0x3C) apart from the call's (0x151D537C addiu s1,sp,0x3C); plain &data scores 928, the cast on the copy target 728, (u32) also 0
+        func_15164F0C(arg4, i, (void *)(s32)&data, arg5, arg6);
     }
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_151D5334 */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_200930/func_151D5334.s")
 u8 *func_151D8868(s8 *, s32, u8, s32);
 
 typedef struct {

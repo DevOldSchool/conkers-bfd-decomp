@@ -137,48 +137,48 @@ void func_15171D4C(f32, f32, f32, s32, s32, s32, f32, s32, s32, s32, s32, s32, s
 extern s32 D_800BE9E4;
 extern f32 D_800AA584, D_800AA588, D_800AA58C;
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_151B9964 CURRENT (860) */
+#if 0 /* CONKER_DEFERRED_CANDIDATE func_151B9964 CURRENT (34) */
 void func_151B9964(Game1E6B40Pulse *arg0) {
+    s32 target;
+    s32 value;
+    s32 diff;
     f32 decay;
-    volatile s16 height;
-    s32 packed;
+    s16 height;
     s32 mode;
     u8 phase;
-    s16 scale;
-    register s16 y;
-    register s32 target;
-    register s32 value;
+    s32 scale;
 
     mode = arg0->mode;
     if (mode == 1) {
-        target = arg0->phase;
-        phase = (u8)((u32)target + (u32)D_800BE9E4 * 4U + (u32)D_800BE9E4 * 2U);
+        // RULE-EXCEPTION: in-place update, the reference loads the phase byte into the variable's register (lbu $a0,0x3B($s0) at 0x151B9990) before adding; `phase = arg0->phase + ...` scores 350
+        phase = arg0->phase;
+        phase += D_800BE9E4 * 4 + D_800BE9E4 * 2;
         arg0->phase = phase;
-        arg0->decay = (s16)(s32)((f32)arg0->decay * D_800AA584);
-        decay = (f32)arg0->decay;
-        arg0->scaleX = (s16)(s32)((func_15048A40(phase) + 3.0f) * decay * D_800AA588);
-        arg0->scaleZ = (s16)(s32)((func_150489B0(phase) + 3.0f) * decay * D_800AA58C);
+        arg0->decay = arg0->decay * D_800AA584;
+        decay = arg0->decay;
+        arg0->scaleX = (func_15048A40(phase) + 3.0f) * decay * D_800AA588;
+        arg0->scaleZ = (func_150489B0(phase) + 3.0f) * decay * D_800AA58C;
     } else {
         scale = arg0->scaleX;
         target = arg0->packed >> 16;
         if (target != scale) {
-            value = (s32)((u32)scale - (u32)D_800BE9E4 * 4U);
+            value = scale - D_800BE9E4 * 4;
             if (value < target) {
                 value = target;
             }
-            arg0->scaleZ = (s16)value;
-            arg0->scaleX = (s16)value;
+            arg0->scaleZ = value;
+            arg0->scaleX = value;
         }
     }
-    packed = arg0->packed;
-    y = arg0->y;
-    if ((s16)packed >= y) {
+    // RULE-EXCEPTION: value-neutral mask, the reference copies the word before narrowing it (move $a0,$v1 at 0x151B9AAC); `height = arg0->packed` scores 420
+    height = (s16)(arg0->packed & 0xFFFF);
+    // RULE-EXCEPTION: reuse, value holds the height limit (lh $v0,0x22($s0) at 0x151B9A7C/0x151B9AA8 loads into the clamp's register); reading arg0->y directly scores 95, a separate y local 95
+    value = arg0->y;
+    if (height >= value) {
         arg0->contact = 0;
         if (mode == 0) {
-            height = (s16)packed;
             if ((s32)(func_150ADA20() & 0xFF) < 0x40) {
-                y = height;
-                func_15171D4C((f32)arg0->x, (f32)y, (f32)arg0->z,
+                func_15171D4C((f32)arg0->x, (f32)height, (f32)arg0->z,
                     0xA, 0, 0x13, 0.0f, 0, 0x32, 0xF, 0x100, 0,
                     arg0->owner, arg0->kind);
             }
@@ -188,9 +188,9 @@ void func_151B9964(Game1E6B40Pulse *arg0) {
             }
         }
     } else {
-        value = y - (s16)packed;
-        if (arg0->fall < 0 && value < 0x40) {
-            arg0->alpha = value * 4;
+        diff = value - height;
+        if (arg0->fall < 0 && diff < 0x40) {
+            arg0->alpha = diff * 4;
         }
     }
 }

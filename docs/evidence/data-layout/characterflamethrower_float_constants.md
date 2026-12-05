@@ -93,3 +93,22 @@ each with an exact linker payload assertion and a matching
 The match also types `func_1513D2F0`'s packet and texture arguments as
 `void *` in its definition (`src/game/game_169510.c`), as its body already
 uses them; that change is byte-neutral for `game_169510.c`.
+
+## func_15198110 pool (round-35)
+
+`func_15198110` spawns one flame particle packet per unit of accumulated
+emission and copies its motion template into the new particle. Its raw
+HI16/LO16 pairs load the eleven words 0x800A8AB0..0x800A8AD8, which the
+checksum-validated archive holds as `46C46200 45D26800 3F53F7CF 3F40C49C
+BC449BA6 41F0B96F 4192D784 407D8D26 403AD3CC 4101DD62 3F4CCCCD` (25137.0,
+6733.0, 0.828, 0.753, -0.012, 30.090544, 18.355232, 3.96174, 2.919177,
+8.116549, 0.8). No other reference function loads them; the `1.0f`, `0.5f`
+and `0.0f` operands are built with `lui` or `$zero`.
+
+`func_15198110` precedes `func_151987CC` in the source, and its pool ends at
+0x800A8ADC, where the `func_151987CC` word starts. The first sub-pool therefore
+grows to `.rodata.characterflamethrower_0` (0x30 at 0x800A8AB0), and the later
+pools move to object offsets 0x30, 0x3C and 0x40
+(`.rodata.characterflamethrower_30`, `_3c`, `_40`) at unchanged addresses. The
+object's `.rodata` is 0x50 bytes (0x4C payload). `config/data/us.json` and
+the linker size assertions follow the new section names.

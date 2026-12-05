@@ -1,4 +1,5 @@
 #include "types.h"
+#include "game_path.h"
 #include "game_functions.h"
 
 /*
@@ -10,7 +11,6 @@
  * - func_150562FC
  * - func_15058898
  * - func_15058F24
- * - func_1505A3A8
  * - func_1505A9AC
  * - func_1505C1E4
  * - func_1505C7D8
@@ -19,7 +19,6 @@
  * - func_1505E874
  * - func_1505F298
  * - func_15060F28
- * - func_150611E8
  * - func_150619A8
  * - func_15062800
  * - func_15062D10
@@ -29,7 +28,6 @@
 
 #pragma GLOBAL_ASM("asm/nonmatchings/game_83300/func_15055E50.s")
 extern f32 D_80099440;
-extern s32 D_800D2104;
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
 
@@ -91,7 +89,6 @@ void func_15056258(void *arg) {
     arg0[0x18 / 4] += scale * delta * D_80099444;
 }
 #pragma GLOBAL_ASM("asm/nonmatchings/game_83300/func_150562FC.s")
-extern s32 D_800D2104;
 extern u8 D_800CC2D0[];
 
 s32 func_1505693C(void *arg0, s32 arg1) {
@@ -963,9 +960,12 @@ typedef struct Game83300State585F0 {
     u16 angle76, angle78, angle7A;
     u8 pad7C[4];
     u8 field80, field81, pad82, field83;
-    u8 pad84[0x29];
+    u8 pad84[0x24];
+    u8 unk_A8;
+    u8 unk_A9[4];
     u8 modeAD;
-    u8 padAE[0xA];
+    u8 unk_AE;
+    u8 padAF[9];
     f32 fieldB8;
     u8 padBC[0x38];
     s32 flagsF4, flagsF8;
@@ -1278,7 +1278,7 @@ void func_150593C4(s32 arg0, u16 arg1, f32 arg2, f32 arg3) {
 }
 void func_150593C4(s32, u16, f32, f32);
 s32 func_15083E0C(s32);
-s32 func_150A29C8(s32, s32);
+s32 func_150A29C8(u32, u32);
 void func_150611E8(u8 *, s32);
 extern s32 D_800BE9F0;
 extern u8 D_800C3E78;
@@ -1736,24 +1736,26 @@ extern f32 D_800994CC;
 extern f32 D_800994D0;
 extern u8 D_800CC27C;
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_1505A3A8 CURRENT (20) */
 void func_1505A3A8(f32 arg0, void *arg1, f32 arg2, f32 arg3, u8 arg4) {
+    Game83300State585F0 *actor = arg1;
     u8 temp_v0;
+    // RULE-EXCEPTION: once-used copy, the reference scales arg2 in $f20 (0x1505A3C8 mul.s $f20) before arg3 in $f14 (0x1505A3D0 mul.s $f14); scaling both in place scores 165 (20 with arg3 first), an unused decel 165, copying arg2 instead 165
+    f32 decel = arg3;
 
-    arg3 *= D_800D1550;
     arg2 *= D_800D1550;
-    if ((D_800CC27C != 0) && (*(f32 *)((u8 *)arg1 + 0x28) < 5.0f) && (*(s32 *)((u8 *)arg1 + 0) != 0x1E)) {
+    arg3 = decel * D_800D1550;
+    if ((D_800CC27C != 0) && (actor->field28 < 5.0f) && (actor->kind != 0x1E)) {
         arg2 = 0.0f;
     }
-    if (*(s32 *)((u8 *)arg1 + 0) == 1) {
-        if (*(u8 *)((u8 *)arg1 + 0xAD) != 0) {
+    if (actor->kind == 1) {
+        if (actor->modeAD != 0) {
             arg3 *= D_800994C0;
             arg2 = 2.0f;
         }
-        if (*(u8 *)((u8 *)arg1 + 0xA8) != 0) {
+        if (actor->unk_A8 != 0) {
             arg3 *= 0.25f;
         }
-        temp_v0 = *(u8 *)((u8 *)arg1 + 0x81);
+        temp_v0 = actor->field81;
         if (temp_v0 != 0) {
             if (temp_v0 & 0x40) {
                 if (temp_v0 & 0x20) {
@@ -1771,37 +1773,34 @@ void func_1505A3A8(f32 arg0, void *arg1, f32 arg2, f32 arg3, u8 arg4) {
                 }
             }
         }
-        if (*(u8 *)((u8 *)arg1 + 0xAE) != 0) {
+        if (actor->unk_AE != 0) {
             arg3 *= D_800994CC;
         }
     }
     if (arg0 < 0.0f) {
-        if (*(f32 *)((u8 *)arg1 + 0x3C) > 0.0f) {
+        if (actor->field3C > 0.0f) {
             arg3 += arg2;
         } else {
             arg3 = arg2;
         }
-    } else if (*(f32 *)((u8 *)arg1 + 0x3C) < 0.0f) {
+    } else if (actor->field3C < 0.0f) {
         arg2 += arg3;
     }
-    if (arg0 < *(f32 *)((u8 *)arg1 + 0x3C)) {
-        *(f32 *)((u8 *)arg1 + 0x3C) = (f32) (*(f32 *)((u8 *)arg1 + 0x3C) - arg3);
-        if (*(f32 *)((u8 *)arg1 + 0x3C) < arg0) {
-            goto block_32;
+    if (arg0 < actor->field3C) {
+        actor->field3C -= arg3;
+        if (actor->field3C < arg0) {
+            actor->field3C = arg0;
         }
     } else {
-        if ((arg0 - 1.0f) < *(f32 *)((u8 *)arg1 + 0x3C)) {
+        if ((arg0 - 1.0f) < actor->field3C) {
             arg2 *= D_800994D0;
         }
-        *(f32 *)((u8 *)arg1 + 0x3C) = (f32) (*(f32 *)((u8 *)arg1 + 0x3C) + arg2);
-        if (arg0 < *(f32 *)((u8 *)arg1 + 0x3C)) {
-block_32:
-            *(f32 *)((u8 *)arg1 + 0x3C) = arg0;
+        actor->field3C += arg2;
+        if (arg0 < actor->field3C) {
+            actor->field3C = arg0;
         }
     }
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_1505A3A8 */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_83300/func_1505A3A8.s")
 extern f32 D_800994D4;
 
 f32 func_1505A5CC(void *arg0) {
@@ -3604,103 +3603,83 @@ clear_entry:
 #pragma GLOBAL_ASM("asm/nonmatchings/game_83300/func_15060F28.s")
 
 /* Call context: func_1505A630: unique active declaration in the allowed source */
-extern f32 D_8009968C;
-extern s32 D_800D2104;
 extern s32 D_800D2108;
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_150611E8 CURRENT (10964) */
-void func_150611E8(u8 *arg0, s32 arg1) {
-    s32 sp30;
-    f32 sp1C;
-    f32 sp18;
-    f32 var_ft4;
-    f32 var_fv1;
-    s32 temp_a0;
-    s32 temp_a0_2;
-    s32 temp_a0_3;
-    s32 temp_a0_4;
-    s32 temp_a0_5;
-    s32 temp_a1;
-    s32 temp_a1_2;
-    u8 *temp_a2;
-    s16 temp_ft1;
-    s16 temp_ft3;
-    s32 temp_v0;
-    s32 temp_v0_2;
-    s32 temp_v0_3;
-    s32 temp_v0_4;
-    s32 temp_v0_5;
-    s32 temp_v0_6;
-    s32 temp_v0_8;
-    s32 temp_v1;
-    s32 temp_v1_2;
-    s32 temp_v1_3;
-    s32 temp_v1_4;
-    s32 temp_v1_5;
-    s32 var_a3;
-    s32 var_t0;
-    s32 var_t4;
-    s32 var_t4_2;
-    u16 temp_v0_7;
-    u8 temp_t5;
-    u8 *temp_a0_6;
-    u8 *temp_a0_7;
-    u8 *temp_v1_6;
-    u8 *var_a2;
-    u8 *var_a2_2;
+typedef struct Game83300PathRider {
+    u8 unk_0[0x68];
+    s16 angle;
+} Game83300PathRider;
 
-    temp_t5 = *(u8 *)(D_800D2108 + arg1);
-    if ((s32) temp_t5 >= 3) {
-        temp_ft1 = (s32) *(f32 *)((u8 *)arg0 + 0x14);
-        var_t0 = 0x7FFFFFFF;
-        var_a3 = 0;
-        temp_ft3 = (s32) *(f32 *)((u8 *)arg0 + 0x1C);
-        for (var_a3 = 0; var_a3 < temp_t5; var_a3++) {
-            var_a2 = *(u8 **)(D_800D2104 + arg1 * 4) + var_a3 * 8;
-            temp_a0 = temp_ft1 - *(s16 *)(var_a2 + 0);
-            temp_a1 = temp_ft3 - *(s16 *)(var_a2 + 4);
-            if (temp_a0 * temp_a0 + temp_a1 * temp_a1 < var_t0) {
-                sp30 = var_a3;
-                var_t0 = temp_a0 * temp_a0 + temp_a1 * temp_a1;
+typedef struct Game83300PathActor {
+    u8 unk_0[0x14];
+    f32 x;
+    f32 y;
+    f32 z;
+    u8 unk_20[0x2FC];
+    Game83300PathRider *rider;
+} Game83300PathActor;
+
+void func_150611E8(u8 *arg0, s32 arg1) {
+    s32 count;
+    // RULE-EXCEPTION: uninitialised read, the reference loads best's home before any store (0x1506127C lw $t4,0x30($sp) ahead of the loop; 0x15061444 lw $t4,0x30($sp) on the blez path); initialising it scores 1085
+    s32 best;
+    s32 i;
+    s32 bestDist;
+    s16 x;
+    s16 z;
+    s32 angle;
+    f32 speed;
+    f32 scale;
+    s32 dx;
+    s32 dz;
+    // RULE-EXCEPTION: once-used copy, the u16 argument is narrowed before the rider test (0x150615A0 andi $a1,$v0,0xFFFF in the beqz delay slot) while the rider store ors the raw result (0x150615AC ori $t9,$v0,0x1); passing angle directly scores 400
+    u16 heading;
+
+    count = ((u8 *)D_800D2108)[arg1];
+    if (count >= 3) {
+        x = ((Game83300PathActor *)arg0)->x;
+        z = ((Game83300PathActor *)arg0)->z;
+        bestDist = 0x7FFFFFFF;
+        for (i = 0; i < count; i++) {
+            dx = x - D_800D2104[arg1][i].x;
+            dz = z - D_800D2104[arg1][i].z;
+            if (dx * dx + dz * dz < bestDist) {
+                best = i;
+                bestDist = dx * dx + dz * dz;
             }
         }
-        var_t4_2 = sp30;
-        if ((var_t4_2 != 0) && (temp_t5 != (var_t4_2 + 1))) {
-            temp_a2 = (void *)(*(u8 **)(D_800D2104 + (arg1 * 4)));
-            if (var_t0 >= 0x6D61) {
-                temp_a0_6 = (void *)(temp_a2 + (var_t4_2 * 8));
-                temp_v0_5 = (s16) temp_ft1 - *(s16 *)((u8 *)temp_a0_6 + 8);
-                temp_v1_4 = (s16) temp_ft3 - *(s16 *)((u8 *)temp_a0_6 + 0xC);
-                temp_v0_6 = (s16) temp_ft1 - *(s16 *)((u8 *)temp_a0_6 + -8);
-                temp_v1_5 = (s16) temp_ft3 - *(s16 *)((u8 *)temp_a0_6 + -4);
-                if (((temp_v0_6 * temp_v0_6) + (temp_v1_5 * temp_v1_5)) < ((temp_v0_5 * temp_v0_5) + (temp_v1_4 * temp_v1_4))) {
-                    var_t4_2 -= 1;
+        if (best != 0 && best != count - 1) {
+            if (bestDist > 0x6D60) {
+                s32 nextDist;
+
+                dx = x - D_800D2104[arg1][best + 1].x;
+                dz = z - D_800D2104[arg1][best + 1].z;
+                nextDist = dx * dx + dz * dz;
+                dx = x - D_800D2104[arg1][best - 1].x;
+                dz = z - D_800D2104[arg1][best - 1].z;
+                if (dx * dx + dz * dz < nextDist) {
+                    best--;
                 }
             }
-            temp_a0_7 = (void *)(temp_a2 + (var_t4_2 * 8));
-            temp_v0_7 = *(u16 *)((u8 *)temp_a0_7 + 0xE);
-            if (temp_v0_7 == 0) {
-                var_fv1 = 8.0f;
+            if (D_800D2104[arg1][best + 1].unk_6 == 0) {
+                speed = 8.0f;
             } else {
-                var_fv1 = (f32)(u32)temp_v0_7;
+                speed = D_800D2104[arg1][best + 1].unk_6;
             }
-            var_ft4 = var_fv1 * D_8009968C;
-            if (var_ft4 > 1.0f) {
-                var_ft4 = 1.0f;
+            scale = speed * 0.0025f;
+            if (scale > 1.0f) {
+                scale = 1.0f;
             }
-            sp18 = var_ft4;
-            sp1C = var_fv1;
-            temp_v0_8 = func_1505A630((f32) (*(s16 *)((u8 *)temp_a0_7 + 8) - *(s16 *)((u8 *)temp_a0_7 + 0)), (f32) (*(s16 *)((u8 *)temp_a0_7 + 4) - *(s16 *)((u8 *)temp_a0_7 + 0xC)), 0);
-            temp_v1_6 = (void *)(*(void **)((u8 *)arg0 + 0x31C));
-            if ((temp_v1_6 != 0) && (var_fv1 > 20.0f)) {
-                *(s16 *)((u8 *)temp_v1_6 + 0x68) = (s16) (temp_v0_8 | 1);
+            angle = func_1505A630(D_800D2104[arg1][best + 1].x - D_800D2104[arg1][best].x,
+                                  D_800D2104[arg1][best].z - D_800D2104[arg1][best + 1].z, 0);
+            heading = angle;
+            if (((Game83300PathActor *)arg0)->rider != NULL && speed > 20.0f) {
+                ((Game83300PathActor *)arg0)->rider->angle = angle | 1;
             }
-            func_150593C4((s32) arg0, temp_v0_8 & 0xFFFF, var_fv1, var_ft4);
+            func_150593C4((s32)arg0, heading, speed, scale);
         }
     }
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_150611E8 */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_83300/func_150611E8.s")
 void func_150615DC(void *arg0) {
     u8 *p = arg0;
 

@@ -13,7 +13,6 @@
  * - func_151CF380
  * - func_151CFA4C
  * - func_151D014C
- * - func_151D09A8
  * - func_151D10E4
  *
  * Unmatched members use generated GLOBAL_ASM placeholders below.
@@ -268,7 +267,244 @@ void func_151D08F0(void *arg0, u8 *arg1, u8 arg2) {
         }
     }
 }
-#pragma GLOBAL_ASM("asm/nonmatchings/game_1FC830/func_151D09A8.s")
+typedef struct Game1FC830Emitter {
+    u8 flags;
+    u8 unk_01[3];
+    Vec3f direction;
+    Vec3i origin;
+    Vec3i target;
+    f32 range;
+} Game1FC830Emitter;
+
+typedef struct Game1FC830BurstConfig {
+    Vec3f position;
+    s16 countBase;
+    s16 countRange;
+    f32 directionBase;
+    f32 directionRange;
+    s16 lifeBase;
+    s16 lifeRange;
+    f32 speedBase;
+    f32 speedRange;
+    u8 alphaBase;
+    u8 alphaRange;
+    u8 unk_26[2];
+    f32 sizeBase;
+    f32 sizeRange;
+    u8 mode;
+    u8 kind;
+    u8 unk_32[2];
+    f32 variantChance;
+    u8 flag;
+    u8 unk_39[3];
+    f32 flagChance;
+} Game1FC830BurstConfig;
+
+typedef struct Game1FC830SprayConfig {
+    Vec3f position;
+    f32 magnitudeBase, magnitudeRange;
+    f32 scaleBase, scaleRange;
+    f32 directionBase, directionRange;
+    s16 countBase, countRange;
+    s16 variantBase, variantRange;
+    s16 lifeBase, lifeRange;
+    s16 modeBase, modeRange;
+    u8 kind;
+    u8 unk_35[3];
+    f32 chance;
+    s16 field3C, field3E;
+    s32 field40;
+} Game1FC830SprayConfig;
+
+typedef struct Game1FC830SparkPacket {
+    s32 flags;
+    s32 unk_04;
+    s16 unk_08;
+    s16 unk_0A;
+    s32 unk_0C;
+    s32 unk_10;
+    u8 unk_14;
+    u8 unk_15;
+    u8 unk_16;
+    u8 unk_17;
+    u8 unk_18;
+    u8 unk_19;
+    u8 unk_1A;
+    u8 unk_1B;
+    u8 unk_1C;
+    u8 unk_1D;
+    s16 unk_1E;
+    s16 unk_20;
+    s16 unk_22;
+    f32 unk_24;
+    f32 unk_28;
+    f32 unk_2C;
+    Vec3f position;
+    Vec3i origin;
+    Vec3f direction;
+    f32 speed;
+    s32 unk_58;
+    s32 unk_5C;
+    s8 unk_60;
+    s8 unk_61;
+    s8 unk_62;
+    s8 unk_63;
+    s8 unk_64;
+    s8 unk_65;
+    u8 unk_66;
+    u8 unk_67;
+    s16 unk_68;
+    u8 unk_6A[2];
+    f32 unk_6C;
+} Game1FC830SparkPacket;
+
+typedef struct Game1FC830Spark {
+    u8 unk_00[0xA8];
+    void *unk_A8;
+} Game1FC830Spark;
+
+void func_15145EA4(f32 **, f32 **, s32, s32);
+void func_1504715C(Game71820Hit *, void *);
+void func_1514FF44(void *, Game1FC830BurstConfig *, s32, u8, s32);
+void func_15153CCC(void *, Game1FC830SprayConfig *, void *, u8, s32);
+s32 func_1514F6E8(void *);
+void func_1514F808(u8 *, f32, f32 *);
+void *func_151CEAAC(void *, s32, u8, u8, s32);
+extern Vec3f D_800AAF84;
+extern Vec3f D_800AAF90;
+extern Vec3i D_800A5480;
+
+void func_151D09A8(Game1FC830RibbonTarget *arg0, u8 arg1, s32 arg2) {
+    Vec3f position;
+    Vec3f offset;
+    Game71820Hit frame;
+    Game1FC830Emitter emitter;
+
+    if (arg0->active != 0) {
+        {
+            f32 *sources[2];
+            f32 *outputs[2];
+
+            sources[0] = &D_800AAF84.x;
+            sources[1] = &D_800AAF90.x;
+            outputs[0] = &position.x;
+            outputs[1] = &offset.x;
+            func_15145EA4(sources, outputs, arg0->active + 0x80, 2);
+            offset.x -= position.x;
+            offset.y -= position.y;
+            offset.z -= position.z;
+        }
+        func_1504715C(&frame, arg0);
+        emitter.flags = 0;
+        emitter.direction = offset;
+        emitter.origin = emitter.target = D_800A5480;
+        {
+            Game1FC830BurstConfig burst;
+
+            burst.position = position;
+            burst.countBase = 6;
+            burst.countRange = 8;
+            burst.directionBase = 0.04f;
+            burst.directionRange = 0.03f;
+            burst.lifeBase = 0x1E;
+            burst.lifeRange = 0x1E;
+            burst.speedBase = -1.4670001f;
+            burst.speedRange = 0.75600004f;
+            burst.alphaBase = 0x9B;
+            burst.alphaRange = 0x64;
+            burst.sizeBase = 403.0f;
+            burst.sizeRange = 455.0f;
+            burst.mode = 1;
+            burst.kind = 2;
+            burst.variantChance = 0.0f;
+            burst.flag = 1;
+            burst.flagChance = 0.0f;
+            emitter.range = 750.0f;
+            func_1514FF44(&emitter, &burst, (s32)&frame, arg1, arg2);
+        }
+        {
+            Game1FC830SprayConfig spray;
+
+            spray.position = position;
+            spray.countBase = 0xF;
+            spray.countRange = 8;
+            spray.variantBase = 3;
+            spray.variantRange = 2;
+            spray.lifeBase = 0x1E;
+            spray.lifeRange = 0x19;
+            spray.modeBase = 0x9B;
+            spray.modeRange = 0x64;
+            spray.chance = 0.0f;
+            spray.field3C = 0x10;
+            spray.field3E = 0xF;
+            spray.field40 = 0;
+            spray.kind = 2;
+            /* RULE-EXCEPTION: same-value store, the reference stores 750.0f to emitter.range again at 0x151D0C78 (swc1 $fs1,0x1A8($sp)); dropping it scores 1021 */
+            emitter.range = 750.0f;
+            spray.magnitudeBase = 10.0f;
+            spray.magnitudeRange = 25.0f;
+            spray.scaleBase = 1.253f;
+            spray.scaleRange = 0.823f;
+            spray.directionBase = 0.035f;
+            spray.directionRange = 0.031999998f;
+            func_15153CCC(&emitter, &spray, &frame, arg1, arg2);
+        }
+        if (func_1514F6E8(&emitter) != 0) {
+            s32 count;
+            Game1FC830SparkPacket packet;
+            f32 spread;
+            Game1FC830Spark *result;
+
+            emitter.range = 1000.0f;
+            count = func_150ADA20() % 6U + 5;
+            packet.unk_1D = 0x3E;
+            packet.unk_08 = 0x2203;
+            packet.flags = 0x200005;
+            packet.unk_04 = 0;
+            packet.unk_0C = 0;
+            packet.unk_10 = 0;
+            packet.unk_14 = 0;
+            packet.unk_15 = 0;
+            packet.unk_16 = 0;
+            packet.unk_17 = 0xFF;
+            packet.unk_18 = 0;
+            packet.unk_19 = 0;
+            packet.unk_1A = 0;
+            packet.unk_1B = 0;
+            packet.unk_1C = 0xFF;
+            packet.position = position;
+            packet.origin = D_800A5480;
+            packet.unk_22 = 1;
+            packet.unk_58 = 0xC007;
+            packet.unk_24 = 1.0f;
+            packet.unk_0A = func_150ADA20() % 11U + 0x28;
+            packet.unk_1E = 1;
+            packet.unk_20 = 0xFF;
+            packet.unk_60 = 6;
+            packet.unk_61 = 8;
+            packet.unk_64 = -1;
+            packet.unk_62 = -1;
+            packet.unk_63 = -1;
+            packet.unk_65 = 0xB;
+            packet.unk_5C = 0;
+            packet.unk_66 = 0xFF;
+            packet.unk_68 = 0;
+            packet.unk_2C = 0.0f;
+            packet.unk_28 = 0.0f;
+            packet.unk_6C = 10000.0f;
+            while (count != 0) {
+                spread = func_150ADA68() * 0.04f + 0.049999997f;
+                func_1514F808((u8 *)&emitter, spread, &packet.direction.x);
+                packet.speed = func_150ADA68() * 1.34f + -2.329f;
+                result = func_15130280(&packet, 1, NULL, 4, arg1, arg2);
+                if (result != NULL) {
+                    result->unk_A8 = func_151CEAAC(NULL, (s32)result, 0, arg1, arg2);
+                }
+                count--;
+            }
+        }
+    }
+}
 void func_151D0ED8(void *arg0) {
     void **field_A8 = (void **)((u8 *)arg0 + 0xA8);
 
