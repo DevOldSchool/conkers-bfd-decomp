@@ -549,7 +549,7 @@ segments:
       - [0x12E140, c, game/game_15B5F0]
       - [0x12E4B0, c, done/game/game_15B960]
       - [0x12E5F0, c, done/game/game_15BAA0]
-      - [0x12E8E0, c, game/game_15BD90]
+      - [0x12E8E0, c, done/game/game_15BD90]
       - [0x130230, c, done/game/game_15D6E0]
       - [0x130280, c, game/game_15D730]
       - [0x1321D0, c, game/game_15F680]

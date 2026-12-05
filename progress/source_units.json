@@ -9938,15 +9938,15 @@
         "func_1512E8E0",
         "func_1512FE00"
       ],
-      "integration": "mixed",
+      "integration": "c",
       "regions": {
         "us": {
           "end": "0x130230",
           "start": "0x12E8E0",
-          "state": "candidate"
+          "state": "complete"
         }
       },
-      "source": "src/game/game_15BD90.c"
+      "source": "src/done/game/game_15BD90.c"
     },
     {
       "boundary_evidence": {

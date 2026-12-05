@@ -64001,7 +64001,7 @@
           "vram": "0x1512E8E0"
         }
       },
-      "source": "src/game/game_15BD90.c",
+      "source": "src/done/game/game_15BD90.c",
       "symbol": "func_1512E8E0"
     },
     {
@@ -64019,7 +64019,7 @@
           "vram": "0x1512FE00"
         }
       },
-      "source": "src/game/game_15BD90.c",
+      "source": "src/done/game/game_15BD90.c",
       "symbol": "func_1512FE00"
     },
     {
