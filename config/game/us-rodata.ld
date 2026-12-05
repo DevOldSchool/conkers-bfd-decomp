@@ -1364,8 +1364,8 @@ ASSERT(SIZEOF(.game_rodata_49d30_c) == 0xC,
        "game_49D30 func_15020388 literal extent changed")
 ASSERT(SIZEOF(.game_rodata_49d30_18) == 0x10,
        "game_49D30 func_1502178C literal extent changed")
-ASSERT(SIZEOF(.game_rodata_49d30_28) == 0x4,
-       "game_49D30 func_15022024 literal extent changed")
+ASSERT(SIZEOF(.game_rodata_49d30_28) == 0x8,
+       "game_49D30 func_15022024/func_15022BA4 literal extent changed")
 ASSERT(SIZEOF(.game_rodata_197f20_0) == 0x8, "game_197F20 func_1516CC58 float literal extent changed")
 ASSERT(SIZEOF(.game_rodata_197f20_8) == 0x24, "game_197F20 func_1516CC58/func_1516D0CC literal extent changed")
 ASSERT(SIZEOF(.game_rodata_40490) == 0x2C,

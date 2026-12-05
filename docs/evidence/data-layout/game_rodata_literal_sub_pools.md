@@ -136,7 +136,7 @@ ROM SHA1 `4cbadd3c4e0729dec46af64ad018050eada4f47a`, game-data base
 | game_49D30 | 0x8 | 0x4 | 0x800969D0 | pool (func_1501F72C) | `3C23D70A` (0.01) |
 | game_49D30 | 0xC | 0xC | 0x800969E0 | pool (func_15020388) | `3C23D70A 3C23D70A 3C23D70A` (0.01 ×3; round-32) |
 | game_49D30 | 0x18 | 0x10 | 0x80096A00 | pool (func_1502178C) | `C61C3C00 C61C4000 3C23D70A 43360B61` (-9999.0, -10000.0, 0.01, 182.04445; round-33) |
-| game_49D30 | 0x28 | 0x4 | 0x80096A14 | pool (func_15022024) | `C61C3C00` (-9999.0; round-24) |
+| game_49D30 | 0x28 | 0x8 | 0x80096A14 | pool (func_15022024, func_15022BA4) | `C61C3C00 3C8EFA35` (-9999.0; round-24; 0.017453292 degrees-to-radians; round-36) |
 | game_1865D0 | 0x0 | 0x20 | 0x800A63C4 | pool (func_15159C08) | 8 words ([record](game_1865d0_float_constants.md); round-23) |
 | game_1865D0 | 0x20 | 0xC | 0x800A6414 | pool (func_1515AB88) | `3DA3D70A 3DCCCCCD 3E19999A` (unchanged) |
 | game_197F20 | 0x0 | 0x8 | 0x800A6DBC | pool (func_1516CC58) | `3C23D70A 3C8EFA35` (0.01, 0.017453292; round-23) |
@@ -406,6 +406,14 @@ keep their runtime addresses.
   moves to `.rodata.49d30_28` at 0x80096A14 with an unchanged ROM address.
   The word 0x80096A10 stays an extern read of another member. The object
   `.rodata` is 0x30 bytes: 0x2C of payload and 4 zero alignment bytes.
+  Round-36: `func_15022BA4` converts its rotation angle to radians with the
+  `0.017453292f` literal before its sine/cosine calls. The raw code loads it
+  from 0x80096A18 (HI16/LO16 at raw 0x15022FA0/0x15022FA4); the
+  checksum-validated ROM holds `3C8EFA35` there. It lands at object offset
+  0x2C, directly after the `func_15022024` word, so `.rodata.49d30_28` grows
+  to 8 bytes at 0x80096A14 with an unchanged ROM address. The word 0x80096A1C
+  stays an extern read of `func_150235DC`. The object `.rodata` is 0x30 bytes
+  of payload.
 - **game_1F2730:** `func_151C577C` hoists eight literals out of loops that
   contain calls; as `extern` symbols IDO reloads them and the function does
   not match. The checksum-validated ROM holds the nine words `3DCCCCCD

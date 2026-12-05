@@ -380,7 +380,7 @@ void func_15008230(void) {
     D_800C3C88 = 0;
 }
 extern s8 D_800C3638;
-extern s8 D_800C3663;
+extern u8 D_800C3663;
 extern s8 D_800C3670;
 extern s8 D_800C3671;
 extern s8 D_800C3681;
