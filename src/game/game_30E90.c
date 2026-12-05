@@ -6,7 +6,6 @@
  *
  * TODO: Implement these source-unit functions:
  * - func_150039E0
- * - func_150049A4
  *
  * Unmatched members use generated GLOBAL_ASM placeholders below.
  */
@@ -36,7 +35,7 @@ void func_150A7790(void *, s32);
 void func_150A7960(void *, f32, f32, f32, f32 *, f32 *, f32 *);
 void func_150A7BC0(void *);
 void func_1511490C(void *, void *);
-void func_1510E7A4(s32, s32, s32, s32, s32, s32, f32, f32, f32, f32, u16, s32, f32, f32);
+void func_1510E7A4(s32, s32, f32 *, s32, s32, s32, f32, f32, f32, f32, u16, s32, f32, f32);
 void func_1510F800(s32);
 void func_151150B0(s32);
 void func_15116058(void *);
@@ -136,7 +135,7 @@ void func_150045C4(s32 arg0) {
             continue;
         }
         if ((object->unk_6F & 0x20) == 0x20) {
-            func_1510E7A4((s32)&hit, 0, (s32)&height, 0, (s32)&flags, 0,
+            func_1510E7A4((s32)&hit, 0, &height, 0, (s32)&flags, 0,
                           object->x, object->y, object->z, object->y,
                           index + 1, 0, -10000.0f, 20000.0f);
             object->hit = hit;
@@ -146,40 +145,34 @@ void func_150045C4(s32 arg0) {
 }
 
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_150049A4 CURRENT (1375) */
-void func_150049A4(s8 *arg0, s32 arg1, s32 arg2) {
-    s32 offset1;
-    s32 offset2;
-    s32 index;
+typedef struct Game30E90DlCommand {
+    s8 cmd;
+    u8 unk_1[2];
+    u8 unk_3;
+    s32 unk_4;
+} Game30E90DlCommand;
 
-    index = 0;
-    offset1 = arg1;
-    offset2 = arg2;
-    arg1 = (s32)arg0;
-    if (*(volatile s8 *)arg0 != -0x21) {
-        arg2 = *arg0;
-        do {
-            index++;
-            switch (arg2) {
-            case 0xDE:
-                *(s32 *)(arg1 + 4) += offset1;
-                break;
-            case 1:
-                *(s32 *)(arg1 + 4) += offset1;
-                break;
-            case -0x24:
-                if (*(u8 *)(arg1 + 3) == 0xE) {
-                    *(s32 *)(arg1 + 4) += offset2;
-                }
-                break;
+#define GAME30E90_DL_COMMAND(dl, i) ((Game30E90DlCommand *)((dl) + ((i) << 3)))
+
+void func_150049A4(s8 *arg0, s32 arg1, s32 arg2) {
+    s32 i;
+
+    for (i = 0; GAME30E90_DL_COMMAND(arg0, i)->cmd != -0x21; i++) {
+        switch (GAME30E90_DL_COMMAND(arg0, i)->cmd) {
+        case 0xDE:
+            GAME30E90_DL_COMMAND(arg0, i)->unk_4 += arg1;
+            break;
+        case 1:
+            GAME30E90_DL_COMMAND(arg0, i)->unk_4 += arg1;
+            break;
+        case -0x24:
+            if (GAME30E90_DL_COMMAND(arg0, i)->unk_3 == 0xE) {
+                GAME30E90_DL_COMMAND(arg0, i)->unk_4 += arg2;
             }
-            arg1 = (s32)arg0 + (index << 3);
-            arg2 = *(s8 *)arg1;
-        } while (arg2 != -0x21);
+            break;
+        }
     }
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_150049A4 */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_30E90/func_150049A4.s")
 extern s32 D_800DBEF0;
 extern s32 D_800DBEF8;
 extern s32 D_800DBEFC;

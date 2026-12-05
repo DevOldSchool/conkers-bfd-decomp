@@ -41,7 +41,7 @@ void func_15042D78(u8 flagsRaw) {
     D_800CBD74 = flagsRaw;
 }
 /* hud_queue_layout_at: set position/flags and pass sixteen argument words to the parser. */
-void func_15042D94(s32 x, s32 y, u8 flagsRaw, s32 format, ...) {
+void func_15042D94(s32 x, s32 y, u8 flagsRaw, u8 *format, ...) {
     Game70200VaList args;
     s32 argumentWords[16];
     s32 argumentIndex;
@@ -58,7 +58,7 @@ void func_15042D94(s32 x, s32 y, u8 flagsRaw, s32 format, ...) {
 }
 
 /* hud_queue_layout_at_current_position: pass sixteen argument words to the parser. */
-void func_15042E3C(s32 format, ...) {
+void func_15042E3C(u8 *format, ...) {
     Game70200VaList args;
     s32 argumentWords[16];
     s32 argumentIndex;

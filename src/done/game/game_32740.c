@@ -248,7 +248,7 @@ void func_150054C4(u8 *view, u32 index, s16 resource, s32 mode) {
 
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
-void func_1510E7A4(s32, s32, s32, s32, s32, s32, f32, f32, f32, f32, u16, s32, f32, f32);
+void func_1510E7A4(s32, s32, f32 *, s32, s32, s32, f32, f32, f32, f32, u16, s32, f32, f32);
 void func_1512523C(void *);
 void func_15125330(void *);
 void func_1512D560(void *, s32, void *);
@@ -271,7 +271,7 @@ void func_15005818(Game32740View *view, struct127 *actor, Vec3f *position) {
     view->field2F8.z = position->z;
     view->unk_27C = view->field2F8;
     view->unk_304 = view->field2F8;
-    func_1510E7A4((s32)&view->unk_644, (s32)&view->unk_648, (s32)&view->unk_354, (s32)&view->unk_360,
+    func_1510E7A4((s32)&view->unk_644, (s32)&view->unk_648, &view->unk_354, (s32)&view->unk_360,
                   (s32)&view->unk_640, 0, view->field2F8.x, view->field2F8.y, view->field2F8.z,
                   view->field2F8.y, 0, 0, -10000.0f, view->field2F8.y);
     view->unk_358 = view->unk_354;

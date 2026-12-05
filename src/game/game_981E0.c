@@ -6,7 +6,6 @@
  * Boundary evidence: docs/evidence/boundaries/game/mapping/game_dispatcher_callback_groups.md
  *
  * TODO: Implement these source-unit functions:
- * - func_1506B3B8
  * - func_1506BF5C
  * - func_1506C460
  * - func_1506CE6C
@@ -178,21 +177,34 @@ void func_1506B268(void) {
     func_1505E650(D_800D154C, 0xF, 1.0f, 6.0f, 0.0f, 0.0f, 0);
 }
 typedef struct Game981E0ActorRecord {
-    u8 pad0[0x65];
+    u8 pad0[0x14];
+    f32 field_14;
+    u8 pad18[0x4];
+    f32 field_1C;
+    u8 pad20[0x45];
     u8 field_65;
     u8 pad66[0xA];
     u8 field_70;
     u8 pad71[0x5];
     s16 field_76;
-    u8 pad78[0xAD];
+    u8 pad78[0x2];
+    u16 field_7A;
+    u8 pad7C[0xA9];
     u8 field_125;
-    u8 pad126[0xA6];
+    u8 pad126[0x12];
+    u8 field_138;
+    u8 pad139[0x93];
     f32 field_1CC;
-    u8 pad1D0[0x48];
+    u8 pad1D0[0x2D];
+    u8 field_1FD;
+    u8 pad1FE[0x1A];
     s32 field_218;
-    u8 pad21C[0x16];
+    s16 field_21C;
+    u8 pad21E[0x14];
     u8 field_232;
-    u8 pad233[0x41];
+    u8 pad233[0x11];
+    s16 field_244;
+    u8 pad246[0x2E];
     u8 field_274;
     u8 pad275[0x5B];
     struct197 *field_2D0;
@@ -234,45 +246,38 @@ extern u8 D_80099A3C;
 extern u8 D_80099A3E;
 extern u8 D_80099A43;
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_1506B3B8 CURRENT (1259) */
 void func_1506B3B8(void) {
-    u8 sp19;
-    s16 temp_t0;
-    s32 temp_a3;
-    s32 temp_v1;
-    s32 var_a2;
-    s32 var_a0_2;
-    u8 var_a0;
+    s32 heading;
+    s16 diff;
+    u8 index;
+    u8 angle;
 
-    sp19 = 0;
-    var_a0 = sp19;
-    temp_t0 = (*(u16 *)((u8 *)D_800D154C + 0x7A) + (*(u8 *)((u8 *)D_800D154C + 0x1FD) << 8)) - func_1505A630(*(f32 *)((u8 *)&D_800CC2D0 + 0x14) - *(f32 *)((u8 *)D_800D154C + 0x14), *(f32 *)((u8 *)D_800D154C + 0x1C) - *(f32 *)((u8 *)&D_800CC2D0 + 0x1C), 0);
-    temp_v1 = temp_t0 >> 8;
-    temp_a3 = temp_v1 & 0xFF;
-    var_a2 = temp_v1 & 0xFF;
-    if (temp_a3 & 0x80) {
-        var_a2 = -temp_a3 & 0xFF;
+    index = 0;
+    heading = func_1505A630(((Game981E0ActorRecord *)&D_800CC2D0)->field_14 - ((Game981E0ActorRecord *)D_800D154C)->field_14, ((Game981E0ActorRecord *)D_800D154C)->field_1C - ((Game981E0ActorRecord *)&D_800CC2D0)->field_1C, 0);
+    diff = ((Game981E0ActorRecord *)D_800D154C)->field_7A + (((Game981E0ActorRecord *)D_800D154C)->field_1FD << 8) - heading;
+    angle = diff >> 8;
+    if (angle & 0x80) {
+        angle = -angle;
     }
-    if (var_a2 < (s32) D_80099A3C) {
-        var_a0_2 = 1;
+    if (angle < D_80099A3C) {
+        index = 1;
     } else {
-        if ((s32) D_80099A43 < var_a2) {
-            var_a0 = 5;
-        } else if ((s32) D_80099A3E < var_a2) {
-            var_a0 = 2;
+        if (D_80099A43 < angle) {
+            index = 5;
+        } else if (D_80099A3E < angle) {
+            index = 2;
         }
-        if (temp_t0 < 0) {
-            var_a0_2 = (var_a0 + 4) & 0xFF;
+        if (diff < 0) {
+            index += 4;
         } else {
-            var_a0_2 = (var_a0 + 3) & 0xFF;
+            index += 3;
         }
     }
-    *(s8 *)((u8 *)D_800D154C + 0x138) = 0;
-    *(s16 *)((u8 *)D_800D154C + 0x244) = (s16) (&D_80099A3C)[var_a0_2];
-    *(s16 *)((u8 *)D_800D154C + 0x21C) = 0x4E20;
+    ((Game981E0ActorRecord *)D_800D154C)->field_138 = 0;
+    ((Game981E0ActorRecord *)D_800D154C)->field_244 = D_80099A30[index + 12];
+    ((Game981E0ActorRecord *)D_800D154C)->field_21C = 20000;
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_1506B3B8 */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_981E0/func_1506B3B8.s")
+
 void func_1506B4EC(void) {
     func_1506B3B8();
 }
@@ -3003,7 +3008,7 @@ typedef struct {
     u8 pad233[0xF9];
 } Game72420Actor;
 
-void func_1505F188(u32);
+void func_1505F188(u8 *);
 s32 func_15082A44(Game72420Entry *, s32, s32, s32, s32);
 extern Game72420Entry *D_800D20FC;
 extern u8 *D_800D210C;
@@ -3030,7 +3035,7 @@ void func_15072420(void) {
             object = func_1505EEF4(result);
             if (object != 0) {
                 func_15060F28(object, 0);
-                func_1505F188((u32)object);
+                func_1505F188(object);
             }
         }
         D_800D20FC[index].field2 = 0;

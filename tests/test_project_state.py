@@ -424,7 +424,7 @@ class ProjectStateTests(unittest.TestCase):
         with redirect_stdout(output):
             project_state.next_function()
         self.assertIn(
-            "func_15001460 (src/game/game_2DF70.c; us=func_15001460; size=1296 bytes)\n",
+            "func_150028BC (src/game/game_2DF70.c; us=func_150028BC; size=1668 bytes)\n",
             output.getvalue(),
         )
 

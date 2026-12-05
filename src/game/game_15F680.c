@@ -8,10 +8,14 @@
  * TODO: Implement these source-unit functions:
  * - func_151321D0
  * - func_15132B80
- * - func_15133894
  *
  * Unmatched members use generated GLOBAL_ASM placeholders below.
  */
+
+typedef struct Game15F680HitObject {
+    u8 unk_00[0x4F];
+    u8 unk_4F;
+} Game15F680HitObject;
 
 typedef struct Game15F680TransformState {
     u8 pad0[0x10];
@@ -40,14 +44,18 @@ typedef struct Game15F680TransformState {
     u8 alpha70;
     u8 update71;
     u8 secondary72;
-    u8 pad73[3];
+    u8 collide73;
+    u8 pad74[2];
     u8 cleanup76;
     u8 special77;
     u8 field78;
     u8 pad79[9];
     s16 threshold82;
     s16 rate84;
-    u8 pad86[0xAE];
+    u8 pad86[0x8A];
+    f32 hitHeight110;
+    u8 hitSurface114[0x1C];
+    struct Game15F680HitObject *hitObject130;
     f32 origin[3];
     u8 pad140[4];
     f32 field144;
@@ -67,14 +75,15 @@ extern Game15F680Cleanup D_8008997C[];
 extern s32 D_800BE9E4;
 s32 func_1514672C(f32 *);
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_151321D0 CURRENT (260) */
+#if 0 /* CONKER_DEFERRED_CANDIDATE func_151321D0 */
 void func_151321D0(Game15F680TransformState *arg0) {
     s32 alpha;
     u8 dead;
     s16 remaining;
 
     dead = 0;
-    if (((arg0->flags60 &= 0xFFDFFFFF) & 0x10) && (arg0->flags148 & 0x18)) {
+    arg0->flags60 &= ~0x200000;
+    if ((arg0->flags60 & 0x10) && (arg0->flags148 & 0x18)) {
         if (D_80089988[arg0->special77](arg0) == 0) {
             dead = 1;
         }
@@ -83,30 +92,30 @@ void func_151321D0(Game15F680TransformState *arg0) {
             dead = 1;
         }
     }
-    if (arg0->secondary72 != 0 && dead == 0) {
+    if (arg0->secondary72 != 0 && !dead) {
         if (D_80089914[arg0->secondary72](arg0) == 0) {
             dead = 1;
         }
     }
-    if ((arg0->flags60 & 0x80) && dead == 0) {
-        arg0->lifetime64 = (u32)arg0->lifetime64 - (u32)D_800BE9E4;
+    if ((arg0->flags60 & 0x80) && !dead) {
+        arg0->lifetime64 -= D_800BE9E4;
         if (arg0->lifetime64 < 0) {
             dead = 1;
         }
     }
-    if ((arg0->flags60 & 0x2000) && dead == 0) {
+    if ((arg0->flags60 & 0x2000) && !dead) {
         remaining = arg0->lifetime64;
         if (remaining < arg0->threshold82) {
             alpha = remaining * arg0->rate84;
-            if (alpha < arg0->alpha70) {
+            if (remaining * arg0->rate84 < arg0->alpha70) {
                 arg0->alpha70 = alpha;
             }
         }
     }
-    if (dead == 0 && !(arg0->flags60 & 0x80000)) {
-        dead = func_1514672C(&arg0->field38) == 0;
+    if (!dead && !(arg0->flags60 & 0x80000)) {
+        dead = !func_1514672C(&arg0->field38);
     }
-    if (dead != 0) {
+    if (dead) {
         if (arg0->cleanup76 != 0) {
             D_8008997C[arg0->cleanup76](arg0);
         }
@@ -770,43 +779,36 @@ s32 func_15046C80(f32 *, u16, f32, void *);
 typedef s32 (*Game15F680MotionCallback)(void *, f32, f32, f32, f32, void *);
 extern Game15F680MotionCallback D_80089934[];
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_15133894 CURRENT (15) */
-s8 func_15133894(void *arg0) {
+s8 func_15133894(Game15F680TransformState *state) {
     s8 result;
     Vec3f prior;
     Vec3f test;
-    s32 var_v1;
-    u8 *temp_a0;
-    u8 *state;
+    s32 blocked;
+    Game15F680HitObject *object;
 
-    state = arg0;
     result = 1;
-    prior = *(Vec3f *)(state + 0x38);
-    func_151337C0(arg0);
-    if ((*(s32 *)(state + 0x60) & 1) && state[0x73] &&
-        (*(f32 *)(state + 0x3C) < prior.y)) {
-        test.x = *(f32 *)(state + 0x38);
-        test.y = *(f32 *)(state + 0x10) + prior.y;
-        test.z = *(f32 *)(state + 0x40);
-        if (func_15046C80(&test.x, 0,
-                          *(f32 *)(state + 0x3C) - *(f32 *)(state + 0x10),
-                          state + 0x110) != 0) {
-            temp_a0 = *(u8 **)(state + 0x130);
-            var_v1 = 0;
-            if ((temp_a0 != 0) && ((temp_a0[0x4F] & 0x60) == 0x40)) {
-                var_v1 = 1;
+    prior = *(Vec3f *)&state->field38;
+    func_151337C0(state);
+    if ((state->flags60 & 1) && state->collide73 && (state->field3C < prior.y)) {
+        test.x = state->field38;
+        test.y = state->field10 + prior.y;
+        test.z = state->field40;
+        if (func_15046C80(&test.x, 0, state->field3C - state->field10, &state->hitHeight110) != 0) {
+            blocked = 0;
+            if (state->hitObject130 != NULL) {
+                object = state->hitObject130;
+                if ((object->unk_4F & 0x60) == 0x40) {
+                    blocked = 1;
+                }
             }
-            if (var_v1 == 0) {
-                result = D_80089934[state[0x73]](
-                    arg0, prior.x, prior.y, prior.z,
-                    *(f32 *)(state + 0x110), state + 0x114);
+            if (blocked == 0) {
+                result = D_80089934[state->collide73](state, prior.x, prior.y, prior.z,
+                                                      state->hitHeight110, state->hitSurface114);
             }
         }
     }
     return result;
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_15133894 */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_15F680/func_15133894.s")
 s32 func_151339D4(void *arg0, s32 arg1, s32 arg2, s32 arg3, f32 arg4) {
     f32 temp_fv0;
 

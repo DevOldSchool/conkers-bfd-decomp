@@ -28,3 +28,22 @@ alignment bytes). `game_1AC2F0.o` joins `GAME_SPLIT_RODATA_OBJS`, and
 linker size assertion and a base symbol, replacing the single 0x10 placement
 and its payload symbol. `config/data/us.json` names both sections. See
 [literal sub-pools](game_rodata_literal_sub_pools.md).
+
+## func_15180580 rejoins the pools (round-33)
+
+`func_15180580` draws the letterbox and scope overlay. Its raw HI16/LO16 pairs
+address `0x800A728C` and `0x800A7290`, where the ROM holds `3C23D70A C3C78000`
+(`0.01f` and `-399.0f`). The matched C writes them as literals, and IDO emits
+them between `func_1517F814`'s three words and `func_151814FC`'s six, in
+function order. The object `.rodata` is now one contiguous 0x2C payload
+(`461C4000 C61C4000 C61C4000 3C23D70A C3C78000 3F666666 3C23D70A 3C1374BC
+3B83126F 3D4CCCCD BC1374BC`) plus four zero alignment bytes, at the ROM
+addresses `0x800A7280..0x800A72AB`.
+
+The split is no longer needed. `game_1AC2F0.o` leaves `GAME_SPLIT_RODATA_OBJS`
+and `scripts/split_game_rodata.py` `LAYOUTS`; `config/game/us-rodata.ld` places
+the whole object `.rodata` at `0x800A7280` and asserts its 0x2C payload, and
+`scripts/trim_game_rodata.py` drops the zero tail. The two base symbols and
+the per-pool assertions are gone, and `config/data/us.json` names the single
+`.rodata` owner again. The words at `0x800A72B8..0x800A72C0` still belong to
+the assembly member `func_15181EE0`.

@@ -11,9 +11,7 @@
  * - func_150883B0
  * - func_1508907C
  * - func_150891E8
- * - func_1508A1BC
  * - func_1508A6FC
- * - func_1508B2A8
  * - func_1508B3F8
  * - func_1508BC20
  * - func_1508BF14
@@ -1197,7 +1195,27 @@ typedef struct {
 } GameB4080Entry;
 
 typedef struct {
-    u8 pad0[0x1745];
+    u8 unk_00[0x10];
+    s32 unk_10;
+    s32 unk_14;
+    u8 unk_18[0x84];
+    s32 unk_9C[32];
+    s32 unk_11C[16];
+    s32 unk_15C[144];
+    s32 unk_39C[96];
+    s32 unk_51C[48];
+    s32 unk_5DC[256];
+    s32 unk_9DC[256];
+    u8 unk_DDC[0x88];
+    s32 unk_E64[468];
+    u8 unk_15B4[0x104];
+    f32 unk_16B8;
+    s16 unk_16BC;
+    u8 unk_16BE[2];
+    s32 unk_16C0[16];
+    u8 unk_1700[4];
+    s8 unk_1704;
+    u8 unk_1705[0x40];
     s8 count;
     u8 pad1746[2];
     GameB4080Entry entries[8];
@@ -1329,7 +1347,128 @@ s32 func_15089F9C(s32 arg0) {
     }
     return result;
 }
-#pragma GLOBAL_ASM("asm/nonmatchings/game_B4080/func_1508A1BC.s")
+s32 func_150859AC(s16, s16);
+
+s32 func_1508A1BC(void) {
+    s32 i;
+    s32 j;
+    s32 k;
+    s32 raw;
+    s32 n;
+    s32 dist;
+    s32 mine;
+    s32 idx;
+    s32 flags;
+    s32 best;
+    s32 *active;
+    s32 *cursor;
+    s32 *teams;
+    s32 count;
+    s32 mask;
+    s32 row;
+    s32 *states;
+    s32 *links;
+    s32 *costs;
+    f32 dx;
+    struct127 *other;
+    struct127 *me;
+
+    cursor = D_800D23B0->unk_E64;
+    mask = D_800D23B0->unk_14;
+    count = D_800D23B0->unk_10;
+    states = D_800D23B0->unk_15C;
+    active = D_800D23B0->unk_39C;
+    teams = D_800D23B0->unk_9C;
+    links = D_800D23B0->unk_5DC;
+    costs = D_800D23B0->unk_9DC;
+    D_800D23B0->unk_1704++;
+    if (D_800D23B0->unk_1704 == D_800D23B0->unk_10) {
+        D_800D23B0->unk_1704 = 0;
+    }
+    idx = D_800D23B0->unk_1704;
+    row = idx << 4;
+    if (!((1 << idx) & mask)) {
+        i = 0;
+        while (i < 16) {
+            links[row + i] = -1;
+            i++;
+        }
+        return 0;
+    }
+    n = 0;
+    best = 32000;
+    mine = cursor[idx];
+    flags = D_800D23B0->unk_16C0[idx];
+    me = &((struct127 *)&D_800CC2D0)[idx];
+    for (i = 0; i < count; i++) {
+        if (active[i] > 0 && mine != cursor[i]) {
+            other = &((struct127 *)&D_800CC2D0)[i];
+            // RULE-EXCEPTION: always-true test on &array[i], asm 1508A344 beqz $v1 tests the element address
+            if (other != NULL) {
+                dx = me->x_position - other->x_position;
+                dist = sqrtf(dx * dx + (me->z_position - other->z_position) * (me->z_position - other->z_position));
+            } else {
+                dist = 32000;
+            }
+            raw = dist;
+            if (teams[idx] != teams[i]) {
+                dist += 500;
+            }
+            if ((0x10000 << i) & flags) {
+                if (dist > 3000 && other->unk65 != 0) {
+                    dist = -1;
+                }
+            } else {
+                if (i >= D_8008FD90) {
+                    dist *= 2;
+                }
+                if (D_800D23B0->unk_16BC != 0xB8 && (states[i] == 2 || states[i] == 3)) {
+                    dist = -1;
+                }
+            }
+            if (D_800D23B0->unk_16BC == 0xB7) {
+                if (dist == -1) {
+                    dist = raw;
+                }
+                if (other->unk13C != 0) {
+                    if (i >= D_8008FD90) {
+                        dist *= 2;
+                    }
+                    dist = dist / (func_150859AC(i, 6) + 2);
+                }
+            }
+            if (i < D_8008FD90 && dist != -1) {
+                dist = dist * D_800D23B0->unk_16B8;
+            }
+            if (dist >= 0) {
+                j = 0;
+                while (j < n && costs[row + j] < dist) {
+                    j++;
+                }
+                for (k = n; k > j; k--) {
+                    links[row + k] = links[row + k - 1];
+                    costs[row + k] = costs[row + k - 1];
+                }
+                links[row + j] = i;
+                n++;
+                costs[row + j] = dist;
+            }
+            if (raw < best) {
+                best = raw;
+            }
+        }
+    }
+    i = n;
+    while (i < 16) {
+        links[row + i] = -1;
+        i++;
+    }
+    // RULE-EXCEPTION: always-true test on inline array unk_51C, asm 1508A6C0 beqz $t6 tests its address
+    if (D_800D23B0->unk_51C) {
+        D_800D23B0->unk_51C[idx] = best;
+    }
+    return 0;
+}
 #pragma GLOBAL_ASM("asm/nonmatchings/game_B4080/func_1508A6FC.s")
 extern s8 D_8008FD90;
 extern s32 D_8008FDD4;
@@ -1364,44 +1503,48 @@ void func_1508B20C(f32 arg0, f32 arg1, f32 arg2, f32 arg3) {
         }
     }
 }
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_1508B2A8 CURRENT (15) */
-void func_1508B2A8(u8 arg0, u8 *state) {
-    u8 *entry;
+typedef struct GameB4080FloodState {
+    /* 0x00 */ f32 x;
+    /* 0x04 */ f32 z;
+    /* 0x08 */ f32 radiusSq;
+    /* 0x0C */ f32 distSq[8];
+    /* 0x2C */ s16 count;
+    /* 0x2E */ u8 nodes[8];
+    /* 0x36 */ u8 visited[0x20];
+} GameB4080FloodState;
+
+void func_1508B2A8(u8 arg0, GameB4080FloodState *state) {
+    GameB4080PathNode *node;
     s32 i;
-    s32 neighborIndex;
-    u8 neighbor;
-    u8 *mark;
+    u8 link;
     f32 dx;
     f32 dz;
 
-    mark = (u8 *)state + (arg0 >> 3);
-    mark[0x36] |= 1 << (arg0 & 3);
-    entry = D_800D2350 + arg0 * 0x10;
-    dx = (f32)*(s16 *)entry - *(f32 *)state;
-    dz = (f32)*(s16 *)(entry + 4) - *(f32 *)(state + 4);
+    state->visited[arg0 >> 3] |= 1 << (arg0 & 3);
+    node = (GameB4080PathNode *)(D_800D2350 + arg0 * 0x10);
+    dx = (f32)node->pos[0] - state->x;
+    dz = (f32)node->pos[2] - state->z;
+    // RULE-EXCEPTION: reused local dz, the reference sums into dz's register (1508B34C add.s $fv1, $ft0, $ft1)
     dz = dx * dx + dz * dz;
-    if (*(f32 *)(state + 8) < dz) {
-        if (*(s16 *)(state + 0x2C) < 8) {
-            state[0x2E + *(s16 *)(state + 0x2C)] = arg0;
-            *(f32 *)(state + 0xC + *(s16 *)(state + 0x2C) * 4) = dz;
-            *(s16 *)(state + 0x2C) += 1;
+    if (state->radiusSq < dz) {
+        if (state->count < 8) {
+            state->nodes[state->count] = arg0;
+            state->distSq[state->count] = dz;
+            state->count++;
         }
     } else {
         for (i = 0; i < 5; i++) {
-            neighbor = entry[9 + i];
-            neighborIndex = neighbor & 0xFF;
-            if (neighbor != 0xFF &&
-                !(((u8 *)state + (neighborIndex >> 3))[0x36] & (1 << (neighborIndex & 3)))) {
-                func_1508B2A8(neighbor, state);
+            if (node->links[i] != 0xFF) {
+                link = node->links[i];
+                if (!(state->visited[link >> 3] & (1 << (link & 3)))) {
+                    func_1508B2A8(node->links[i], state);
+                }
             }
         }
     }
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_1508B2A8 */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_B4080/func_1508B2A8.s")
 #pragma GLOBAL_ASM("asm/nonmatchings/game_B4080/func_1508B3F8.s")
 s32 func_1508C5B8(s32, s32);
-void func_1508A1BC(void);
 
 s32 func_1508B9BC(void) {
     s32 mode;

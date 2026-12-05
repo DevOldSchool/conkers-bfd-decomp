@@ -682,12 +682,12 @@ GameBC510Command *func_15091534(GameBC510Command *arg0, s32 arg1, s8 *arg2) {
     }
     return arg0;
 }
-extern char D_8009DCC0[];
-extern char D_8009DCC4[];
-extern char D_8009DCCC[];
-extern char D_8009DCD4[];
-extern char D_8009DCD8[];
-extern char D_8009DCE0[];
+extern u8 D_8009DCC0[];
+extern u8 D_8009DCC4[];
+extern u8 D_8009DCCC[];
+extern u8 D_8009DCD4[];
+extern u8 D_8009DCD8[];
+extern u8 D_8009DCE0[];
 
 void func_150916B4(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     s32 seconds;
@@ -712,14 +712,14 @@ void func_150916B4(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
         } else {
             shift = 0;
         }
-        func_15042D94(arg0 - shift - 8, arg1, arg3, (s32)D_8009DCC0, minutes);
+        func_15042D94(arg0 - shift - 8, arg1, arg3, D_8009DCC0, minutes);
         rem = seconds % 60;
-        func_15042D94(arg0, arg1, arg3, (s32)D_8009DCC4, rem);
-        func_15042D94(arg0 + 0x10, arg1, arg3, (s32)D_8009DCCC, hundredths);
+        func_15042D94(arg0, arg1, arg3, D_8009DCC4, rem);
+        func_15042D94(arg0 + 0x10, arg1, arg3, D_8009DCCC, hundredths);
     } else {
-        func_15042D94(arg0 - 8, arg1, arg3, (s32)D_8009DCD4);
-        func_15042D94(arg0, arg1, arg3, (s32)D_8009DCD8);
-        func_15042D94(arg0 + 0x10, arg1, arg3, (s32)D_8009DCE0);
+        func_15042D94(arg0 - 8, arg1, arg3, D_8009DCD4);
+        func_15042D94(arg0, arg1, arg3, D_8009DCD8);
+        func_15042D94(arg0 + 0x10, arg1, arg3, D_8009DCE0);
     }
 }
 #pragma GLOBAL_ASM("asm/nonmatchings/game_BC510/func_150918EC.s")

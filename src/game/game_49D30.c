@@ -12,7 +12,6 @@
  * - func_1501E81C
  * - func_15020878
  * - func_15020EC4
- * - func_1502178C
  * - func_15022BA4
  *
  * Unmatched members use generated GLOBAL_ASM placeholders below.
@@ -1613,13 +1612,193 @@ void func_15020388(s32 arg0, s32 arg1) {
 }
 #pragma GLOBAL_ASM("asm/nonmatchings/game_49D30/func_15020878.s")
 #pragma GLOBAL_ASM("asm/nonmatchings/game_49D30/func_15020EC4.s")
-#pragma GLOBAL_ASM("asm/nonmatchings/game_49D30/func_1502178C.s")
 typedef struct {
     u16 kind;
     u8 actor, pad3[2];
     s8 index;
     s16 height;
 } Game49D30Selection;
+
+
+typedef struct Game49D30PlacedActor {
+    s32 kind;
+    u8 unk_4[0x10];
+    f32 x;
+    f32 y;
+    f32 z;
+    u8 unk_20[0x8];
+    f32 field28;
+    f32 prevX;
+    f32 prevY;
+    f32 prevZ;
+    u8 unk_38[0x4];
+    f32 speed;
+    f32 yaw;
+    u8 unk_44[0x10];
+    f32 field54;
+    u8 unk_58[0x1E];
+    u16 rotY;
+    u16 rotX;
+    u16 rotZ;
+    u8 unk_7C[0x31];
+    u8 fieldAD;
+    u8 unk_AE[0x4];
+    s16 fieldB2;
+    u8 unk_B4[0x4];
+    f32 fieldB8;
+    u8 unk_BC[0x8];
+    f32 fieldC4;
+    u8 unk_C8[0x4];
+    s16 fieldCC;
+    u8 unk_CE[0x2];
+    u8 fieldD0;
+    u8 unk_D1[0x47];
+    f32 floorY;
+    u8 unk_11C[0x30];
+    f32 scaleX;
+    f32 scaleZ;
+    f32 scaleX2;
+    f32 scaleZ2;
+    u8 unk_15C[0x24];
+    f32 groundY;
+    u8 field184[4];
+    u8 field188[4];
+    u8 field18C[0x16];
+    u8 field1A2[0x2A];
+    f32 field1CC;
+    u8 unk_1D0[0x14C];
+    f32 *speedOut;
+} Game49D30PlacedActor;
+
+typedef struct Game49D30Placement {
+    f32 x;
+    f32 y;
+    f32 z;
+    f32 fieldC;
+    f32 yaw;
+    f32 field14;
+    f32 scaleX;
+    f32 scaleZ;
+    u8 unk_20[0x14];
+    f32 alpha;
+    f32 height;
+    u8 unk_3C[0x8];
+} Game49D30Placement;
+
+void func_1510E7A4(s32, s32, f32 *, s32, s32, s32, f32, f32, f32, f32, u16, s32, f32, f32);
+void func_1506160C(u8 *, u8, u8, u8, u8);
+extern u8 D_800D35DC;
+
+void func_1502178C(void *arg0, s32 arg1, s32 arg2) {
+    s32 i;
+    f32 ground;
+    s32 start;
+    s32 end;
+    Game49D30PlacedActor *actor;
+    s16 angle;
+    f32 old[3];
+    s32 slot;
+    s32 scaled;
+    f32 yaw;
+
+    if (D_800C35EA[arg1] == 1) {
+        D_800C3638 = 0;
+        if (arg2 != -1) {
+            start = arg2;
+            end = arg2 + 1;
+        } else {
+            start = 0;
+            end = D_800C363A[arg1];
+        }
+        for (i = start; i < end; i++) {
+            if (((u16 *)D_800C35C8[arg1])[i] == 0) {
+                continue;
+            }
+            if (((Game49D30Selection *)D_800C35F0[arg1])[i].kind != 2) {
+                continue;
+            }
+            actor = func_15083E90(((Game49D30Selection *)D_800C35F0[arg1])[i].actor);
+            if (actor == NULL || actor != arg0) {
+                continue;
+            }
+            slot = ((u8 *)arg0 - &D_800CC2D0) / 0x32C;
+            old[0] = actor->x;
+            old[1] = actor->y;
+            old[2] = actor->z;
+            actor->x = ((Game49D30Placement *)D_800C3958[arg1])[i].x;
+            actor->y = ((Game49D30Placement *)D_800C3958[arg1])[i].y + ((Game49D30Placement *)D_800C3958[arg1])[i].height;
+            actor->z = ((Game49D30Placement *)D_800C3958[arg1])[i].z;
+            actor->field1CC = actor->y;
+            if (D_800C3C88 == 0) {
+                actor->speed = (actor->x - old[0]) * (actor->x - old[0]) + (actor->z - old[2]) * (actor->z - old[2]);
+                if (actor->speed != 0) {
+                    actor->speed = sqrtf(actor->speed) * 2.0f;
+                }
+            } else {
+                actor->speed = 0.0f;
+            }
+            if (actor->speedOut != NULL) {
+                *actor->speedOut = actor->speed + actor->speed;
+            }
+            actor->field54 = 0.0f;
+            actor->fieldCC = 0;
+            D_800D35DC = slot + 1;
+            func_1510E7A4((s32)actor->field188, (s32)actor->field18C, &ground, (s32)&actor->floorY,
+                          (s32)actor->field184, (s32)actor->field1A2, actor->x, actor->y, actor->z, actor->y, 0,
+                          (s32)actor, -10000.0f, ((Game49D30PlacedActor *)arg0)->y);
+            D_800D35DC = 0;
+            actor->groundY = ground;
+            actor->fieldD0 = 0;
+            actor->field28 = actor->y - actor->groundY;
+            if (actor->kind == 1) {
+                if (actor->floorY != -10000.0f && actor->y < actor->floorY) {
+                    actor->fieldAD = 1;
+                } else {
+                    actor->fieldAD = 0;
+                    actor->fieldB2 = 0;
+                }
+            }
+            scaled = 0;
+            if (((Game49D30Placement *)D_800C3958[arg1])[i].scaleX != -9999.0f) {
+                actor->scaleX = ((Game49D30Placement *)D_800C3958[arg1])[i].scaleX * 0.01f;
+                actor->scaleX2 = ((Game49D30Placement *)D_800C3958[arg1])[i].scaleX * 0.01f;
+                scaled = 1;
+            }
+            if (((Game49D30Placement *)D_800C3958[arg1])[i].scaleZ != -9999.0f) {
+                actor->scaleZ = ((Game49D30Placement *)D_800C3958[arg1])[i].scaleZ * 0.01f;
+                actor->scaleZ2 = ((Game49D30Placement *)D_800C3958[arg1])[i].scaleZ * 0.01f;
+                scaled = 1;
+            }
+            if (scaled) {
+                func_15062BDC((u8 *)actor, actor->scaleX, actor->scaleZ);
+            }
+            actor->fieldB8 = ((Game49D30Placement *)D_800C3958[arg1])[i].fieldC;
+            yaw = ((Game49D30Placement *)D_800C3958[arg1])[i].yaw + 180.0f;
+            while (yaw >= 360.0f) {
+                yaw -= 360.0f;
+            }
+            while (yaw < 0.0f) {
+                yaw += 360.0f;
+            }
+            angle = (u32)(yaw * 182.04445f) - 0x4000;
+            actor->rotX = angle;
+            actor->rotZ = angle;
+            actor->rotY = angle;
+            actor->yaw = yaw;
+            actor->fieldC4 = ((Game49D30Placement *)D_800C3958[arg1])[i].field14;
+            ((Game49D30Placement *)D_800C3958[arg1])[i].alpha =
+                ((Game49D30Placement *)D_800C3958[arg1])[i].alpha < 0.0f ? 0.0f
+                : ((Game49D30Placement *)D_800C3958[arg1])[i].alpha > 255.0f ? 255.0f
+                : ((Game49D30Placement *)D_800C3958[arg1])[i].alpha;
+            func_1506160C((u8 *)actor, 1, (u8)((Game49D30Placement *)D_800C3958[arg1])[i].alpha, 0, 0);
+            actor->prevX = actor->x;
+            actor->prevY = actor->y;
+            actor->prevZ = actor->z;
+        }
+        D_800C3638 = 1;
+    }
+}
+
 
 extern u8 D_800C35EA[];
 extern void *D_800C35F0[];
