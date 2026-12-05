@@ -17025,8 +17025,13 @@
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "current_differences": 0,
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 1156,
-          "state": "raw_asm",
+          "state": "matched",
           "symbol": "func_15017B20",
           "vram": "0x15017B20"
         }
@@ -76794,17 +76799,16 @@
       "symbol": "func_151E5FAC"
     },
     {
-      "deferred": {
-        "candidate_preserved": true,
-        "current_score": 210,
-        "reason": "zero needs a duplicated index < count test (reference compares twice at 0x151E60A4/0x151E60AC); user keep-parked decision round-33",
-        "recorded_revision": "working-tree"
-      },
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "current_differences": 0,
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 2416,
-          "state": "raw_asm",
+          "state": "matched",
           "symbol": "func_151E5FF4",
           "vram": "0x151E5FF4"
         }

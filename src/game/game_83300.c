@@ -3605,13 +3605,6 @@ clear_entry:
 /* Call context: func_1505A630: unique active declaration in the allowed source */
 extern s32 D_800D2108;
 
-typedef struct Game83300PathNode {
-    s16 x;
-    s16 y;
-    s16 z;
-    u16 speed;
-} Game83300PathNode;
-
 typedef struct Game83300PathRider {
     u8 unk_0[0x68];
     s16 angle;
@@ -3626,7 +3619,6 @@ typedef struct Game83300PathActor {
     Game83300PathRider *rider;
 } Game83300PathActor;
 
-#define PATH_NODES(path) (((Game83300PathNode **)D_800D2104)[path])
 
 void func_150611E8(u8 *arg0, s32 arg1) {
     s32 count;
@@ -3650,8 +3642,8 @@ void func_150611E8(u8 *arg0, s32 arg1) {
         z = ((Game83300PathActor *)arg0)->z;
         bestDist = 0x7FFFFFFF;
         for (i = 0; i < count; i++) {
-            dx = x - PATH_NODES(arg1)[i].x;
-            dz = z - PATH_NODES(arg1)[i].z;
+            dx = x - D_800D2104[arg1][i].x;
+            dz = z - D_800D2104[arg1][i].z;
             if (dx * dx + dz * dz < bestDist) {
                 best = i;
                 bestDist = dx * dx + dz * dz;
@@ -3661,26 +3653,26 @@ void func_150611E8(u8 *arg0, s32 arg1) {
             if (bestDist > 0x6D60) {
                 s32 nextDist;
 
-                dx = x - PATH_NODES(arg1)[best + 1].x;
-                dz = z - PATH_NODES(arg1)[best + 1].z;
+                dx = x - D_800D2104[arg1][best + 1].x;
+                dz = z - D_800D2104[arg1][best + 1].z;
                 nextDist = dx * dx + dz * dz;
-                dx = x - PATH_NODES(arg1)[best - 1].x;
-                dz = z - PATH_NODES(arg1)[best - 1].z;
+                dx = x - D_800D2104[arg1][best - 1].x;
+                dz = z - D_800D2104[arg1][best - 1].z;
                 if (dx * dx + dz * dz < nextDist) {
                     best--;
                 }
             }
-            if (PATH_NODES(arg1)[best + 1].speed == 0) {
+            if (D_800D2104[arg1][best + 1].unk_6 == 0) {
                 speed = 8.0f;
             } else {
-                speed = PATH_NODES(arg1)[best + 1].speed;
+                speed = D_800D2104[arg1][best + 1].unk_6;
             }
             scale = speed * 0.0025f;
             if (scale > 1.0f) {
                 scale = 1.0f;
             }
-            angle = func_1505A630(PATH_NODES(arg1)[best + 1].x - PATH_NODES(arg1)[best].x,
-                                  PATH_NODES(arg1)[best].z - PATH_NODES(arg1)[best + 1].z, 0);
+            angle = func_1505A630(D_800D2104[arg1][best + 1].x - D_800D2104[arg1][best].x,
+                                  D_800D2104[arg1][best].z - D_800D2104[arg1][best + 1].z, 0);
             heading = angle;
             if (((Game83300PathActor *)arg0)->rider != NULL && speed > 20.0f) {
                 ((Game83300PathActor *)arg0)->rider->angle = angle | 1;

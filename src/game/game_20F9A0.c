@@ -11,7 +11,6 @@
  * - func_151E43DC
  * - func_151E50C8
  * - func_151E565C
- * - func_151E5FF4
  * - func_151E6C1C
  * - func_151E81EC
  *
@@ -740,7 +739,6 @@ void func_10010558(u16, void *, s32, s32, s32, s32);
 void func_10010630(u16, void *, s32, s32, s32);
 extern u8 D_800E0BB8[];
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_151E5FF4 CURRENT (210) */
 void func_151E5FF4(Game20F9A0Actor *arg0, Game20F9A0Actor *arg1, s32 arg2) {
     Game20F9A0Actor *source;
     s32 count;
@@ -762,7 +760,8 @@ void func_151E5FF4(Game20F9A0Actor *arg0, Game20F9A0Actor *arg1, s32 arg2) {
             source = &((Game20F9A0Actor *)D_800CC2D0)[index];
         }
     }
-    if (index >= 0 && index < count) {
+    // RULE-EXCEPTION: redundant test, the reference compares index < count twice (0x151E60A4/0x151E60AC slt $at,$a3,$v1; 0x151E60A8/0x151E60B0 beqz); a single test scores 410
+    if (index >= 0 && index < count && index < count) {
         victim = arg1 - (Game20F9A0Actor *)D_800CC2D0;
         D_800E0BB8[victim] = index | 0x80;
         if (index < D_8008FD90) {
@@ -943,8 +942,6 @@ void func_151E5FF4(Game20F9A0Actor *arg0, Game20F9A0Actor *arg1, s32 arg2) {
         }
     }
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_151E5FF4 */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_20F9A0/func_151E5FF4.s")
 void *func_10003C40(s32, s32, s32, s32);
 void func_10004074(s32);
 s32 func_1502B5C8(u32 *, s32, ...);

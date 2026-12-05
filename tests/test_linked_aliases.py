@@ -141,3 +141,71 @@ class LinkedAliasToolchainTests(unittest.TestCase):
                 self.assertTrue(linked_aliases.game_eligible(candidate, reference, "func_15000000", 16))
                 self.assertTrue(linked_aliases.address_alias_present(
                     current, raw, "func_15000000", 16, literals=True))
+
+
+class CompilerRuntimeNameTests(unittest.TestCase):
+    def test_helper_pairs_only_with_the_function_at_its_address(self):
+        self.assertTrue(linked_aliases.runtime_alias("__ll_lshift", "func_100268A4"))
+        self.assertTrue(linked_aliases.runtime_alias("func_10026800", "__ull_rshift"))
+        for left, right in (("__ll_lshift", "func_10026800"), ("__ll_lshift", "D_100268A4"),
+                            ("__ll_lshift", "__ll_lshift"), ("__ll_rshift", "func_100268A4"),
+                            ("func_100268A4", "func_100268A4")):
+            self.assertFalse(linked_aliases.runtime_alias(left, right), (left, right))
+
+
+@unittest.skipUnless(shutil.which("mips-linux-gnu-as") and shutil.which("mips-linux-gnu-ld"),
+                     "requires pinned MIPS binutils")
+class CompilerRuntimeAliasToolchainTests(unittest.TestCase):
+    START = 0x15000000
+
+    def assemble(self, root, name, body):
+        path = root / (name + ".s")
+        path.write_text(".text\n.set noreorder\n.globl func_15000000\nfunc_15000000:\n"
+                        f"{body}\njr $ra\nnop\n.size func_15000000,16\n")
+        output = path.with_suffix(".o")
+        subprocess.run(["mips-linux-gnu-as", "-EB", "-mabi=32", "-march=vr4300",
+                        "-o", str(output), str(path)], check=True, capture_output=True)
+        return output
+
+    def prepare(self, root, candidate, reference, target):
+        words = [0x0C000000 | ((target >> 2) & 0x03FFFFFF), 0, 0x03E00008, 0]
+        code = struct.pack(">4I", *words)
+        raw = root / "raw.s"
+        raw.write_text("".join(f"/* {i*4:X} {self.START+i*4:08X} {word:08X} */ instruction\n"
+                               for i, word in enumerate(words)))
+        with patch.object(rom_span, "game_code", return_value=(code, self.START, "rom")):
+            return linked_aliases.prepare(root, candidate, reference, raw, "func_15000000",
+                                          self.START, 16)
+
+    def test_shift_helpers_link_to_the_address_named_by_the_reference(self):
+        for helper, address in (("__ll_lshift", 0x100268A4), ("__ull_rshift", 0x10026800)):
+            with self.subTest(helper=helper), tempfile.TemporaryDirectory() as temporary:
+                root = Path(temporary)
+                candidate = self.assemble(root, "candidate", f"jal {helper}\nnop")
+                reference = self.assemble(root, "reference", f"jal func_{address:08X}\nnop")
+                pair = self.prepare(root, candidate, reference, address)
+                self.assertIsNotNone(pair)
+                self.assertEqual(pair[0].read_bytes(), pair[1].read_bytes())
+
+    def test_helper_against_another_function_stays_a_symbolic_mismatch(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            candidate = self.assemble(root, "candidate", "jal __ll_lshift\nnop")
+            reference = self.assemble(root, "reference", "jal func_10026800\nnop")
+            self.assertIsNone(self.prepare(root, candidate, reference, 0x10026800))
+
+    def test_unlisted_runtime_name_is_not_resolved(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            candidate = self.assemble(root, "candidate", "jal __ll_rshift\nnop")
+            reference = self.assemble(root, "reference", "jal func_100268A4\nnop")
+            self.assertIsNone(self.prepare(root, candidate, reference, 0x100268A4))
+
+    def test_helper_is_only_ever_a_call_target(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            body = "lui $v0,%hi(__ll_lshift)\naddiu $v0,$v0,%lo(__ll_lshift)"
+            candidate = Object32(self.assemble(root, "candidate", body).read_bytes())
+            self.assertIsNone(linked_aliases.definitions(candidate))
+            call = Object32(self.assemble(root, "call", "jal __ll_lshift\nnop").read_bytes())
+            self.assertEqual({"__ll_lshift": 0x100268A4}, linked_aliases.definitions(call))

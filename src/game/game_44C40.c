@@ -3,11 +3,6 @@
 /*
  * Reviewed source unit: src/game/game_44C40.c
  * Boundary evidence: docs/evidence/boundaries/game/mapping/game_early_callback_state_groups.md
- *
- * TODO: Implement these source-unit functions:
- * - func_15017B20
- *
- * Unmatched members use generated GLOBAL_ASM placeholders below.
  */
 
 void func_100226F0(void *, s32);
@@ -86,7 +81,7 @@ typedef struct Game44C40Entry {
 } Game44C40Entry;
 
 void *func_10003C40(s32, s32, s32, s32);
-void func_15017B20(s32, u32);
+void func_15017B20(s32, s32);
 s32 func_1502B7F0(s32 *, s32, ...);
 extern u32 D_800D3094;
 extern s32 D_800D3098;
@@ -149,17 +144,20 @@ void func_15017930(s32 arg0) {
     func_100226F0(D_800D30D0, 0x20);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/game_44C40/func_15017B20.s")
 typedef struct {
     s16 x, y, z;
     s16 sizeX, sizeY, sizeZ;
     f32 angleX, angleY;
     u8 pad14;
     u8 flags;
+    u8 flags16;
+    u8 unk_17[0x1D];
 } Game15017FA4Shape;
 
 typedef struct {
-    u8 pad00[0x1A];
+    u64 mask[3];
+    u8 count;
+    u8 unk_19;
     s16 minX, maxX, minY, maxY, minZ, maxZ;
 } Game15017FA4Bounds;
 
@@ -168,6 +166,77 @@ void func_150A7A48(void *, void *, void *);
 void func_150A7CB0(void *, f32, f32, f32);
 void func_150A7DA0(void *, f32, f32, f32);
 void func_150A8050(void *, f32, f32, f32);
+
+void func_150A0D14(void *);
+void func_15017FA4(Game15017FA4Shape *arg0, Game15017FA4Bounds *arg1);
+extern Game15017FA4Bounds *D_800D309C;
+extern u64 D_800D30A0[];
+extern u64 D_800D30B8[];
+void func_15017B20(s32 arg0, s32 arg1) {
+    s32 i;
+    s32 j;
+    Game15017FA4Shape *entry;
+    u64 *outerBits;
+    u64 *innerBits;
+    u64 *dest;
+    u64 outerMask;
+    u64 innerMask;
+
+    D_800D309C = func_10003C40(arg1 * sizeof(Game15017FA4Bounds), 1, 1, 0);
+    for (i = 0; i < arg1; i++) {
+        func_150A0D14((Game15017FA4Shape *) arg0 + i);
+        func_15017FA4((Game15017FA4Shape *) arg0 + i, &D_800D309C[i]);
+    }
+    func_100226F0(D_800D30A0, 0x18);
+    for (i = 0; i < arg1; i++) {
+        entry = (Game15017FA4Shape *) arg0 + i;
+        if (((entry->flags & 3) == 3 || (entry->flags16 & 8)) && !(entry->flags16 & 4)) {
+            D_800D30A0[i >> 6] |= (u64)1 << (i & 0x3F);
+        }
+    }
+    func_100226F0(D_800D30B8, 0x18);
+    for (i = 0; i < arg1; i++) {
+        entry = (Game15017FA4Shape *) arg0 + i;
+        if ((entry->flags & 3) != 3 && !(entry->flags16 & 8) && !(entry->flags16 & 4)) {
+            D_800D30B8[i >> 6] |= (u64)1 << (i & 0x3F);
+        }
+    }
+    outerBits = D_800D30B8;
+    outerMask = 1;
+    for (i = 0; i < arg1; i++) {
+        innerBits = D_800D30B8;
+        D_800D309C[i].count = 0;
+        if (*outerBits & outerMask) {
+            innerMask = 1;
+            dest = &D_800D309C[i].mask[0];
+            func_100226F0(D_800D309C[i].mask, 0x18);
+            for (j = 0; j < arg1; j++) {
+                if (*innerBits & innerMask) {
+                    if (((D_800D309C[j].minX >= D_800D309C[i].minX && D_800D309C[j].minX < D_800D309C[i].maxX) || (D_800D309C[j].minX < D_800D309C[i].minX && D_800D309C[i].minX < D_800D309C[j].maxX) ||
+                         (D_800D309C[i].minX < D_800D309C[j].maxX && D_800D309C[j].maxX < D_800D309C[i].maxX)) &&
+                        ((D_800D309C[j].minY >= D_800D309C[i].minY && D_800D309C[j].minY < D_800D309C[i].maxY) || (D_800D309C[j].minY < D_800D309C[i].minY && D_800D309C[i].minY < D_800D309C[j].maxY) ||
+                         (D_800D309C[i].minY < D_800D309C[j].maxY && D_800D309C[j].maxY < D_800D309C[i].maxY)) &&
+                        ((D_800D309C[j].minZ >= D_800D309C[i].minZ && D_800D309C[j].minZ < D_800D309C[i].maxZ) || (D_800D309C[j].minZ < D_800D309C[i].minZ && D_800D309C[i].minZ < D_800D309C[j].maxZ) ||
+                         (D_800D309C[i].minZ < D_800D309C[j].maxZ && D_800D309C[j].maxZ < D_800D309C[i].maxZ))) {
+                        *dest |= innerMask;
+                        D_800D309C[i].count++;
+                    }
+                }
+                innerMask <<= 1;
+                if (innerMask == 0) {
+                    innerBits++;
+                    dest++;
+                    innerMask = 1;
+                }
+            }
+        }
+        outerMask <<= 1;
+        if (outerMask == 0) {
+            outerBits++;
+            outerMask = 1;
+        }
+    }
+}
 
 void func_15017FA4(Game15017FA4Shape *arg0, Game15017FA4Bounds *arg1) {
     s32 i;

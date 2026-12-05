@@ -31,6 +31,22 @@ DATA_ADDRESS = re.compile(r"D_([0-9A-Fa-f]{8})")
 # Raw GAME switch dispatches name external original tables by address; the
 # integrated build provides each at exactly that address.
 GAME_TABLE = re.compile(r"jtbl_([0-9A-Fa-f]{8})_game")
+# IDO calls its 64-bit runtime for a u64 shift written with the operator; the
+# raw reference names the same libultra ll.o helper by address. The addresses
+# follow from ll.o's fixed function order and the reviewed __ull_div/__ll_mul
+# entries in config/game/us-sdk.ld. A helper is only ever a jal target, and the
+# linked bytes still have to equal the ROM.
+COMPILER_RUNTIME = {"__ull_rshift": 0x10026800, "__ll_lshift": 0x100268A4}
+
+
+def runtime_alias(left: str, right: str) -> bool:
+    """One name is a compiler runtime helper and the other states its address."""
+    for helper, other in ((left, right), (right, left)):
+        match = ADDRESS.fullmatch(other)
+        if (helper in COMPILER_RUNTIME and other.startswith("func_") and match
+                and int(match[1], 16) == COMPILER_RUNTIME[helper]):
+            return True
+    return False
 
 
 def reviewed_empty_companion(obj: Object32, symbol: str, size: int) -> bool:
@@ -120,6 +136,9 @@ def address_alias_present(candidate: Object32, reference: Object32, symbol: str,
                 and DATA_ADDRESS.fullmatch(left[1][0]) and DATA_ADDRESS.fullmatch(right[1][0])
                 and left[1][0] != right[1][0]):
             return True
+        if (left and right and left[0] == right[0] == 4
+                and runtime_alias(left[1][0], right[1][0])):
+            return True
         # A literal address has no relocation at all. Eligibility is only a
         # reason to attempt the independent linked-byte proof, never equality.
         if literals and ((left is None) != (right is None)):
@@ -146,6 +165,11 @@ def definitions(obj: Object32, *, text_addresses: dict[str, int] | None = None,
                 return None
             continue
         match = ADDRESS.fullmatch(name)
+        if match is None and kind == 4 and not section and name in COMPILER_RUNTIME:
+            if value != 0:
+                return None
+            result[name] = COMPILER_RUNTIME[name]
+            continue
         if match is None and game_tables and kind in (5, 6) and not section:
             match = GAME_TABLE.fullmatch(name)
         if kind not in (2, 4, 5, 6) or match is None:
