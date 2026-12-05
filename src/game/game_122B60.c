@@ -106,7 +106,7 @@ s32 func_150F5A54(Game122B60CommandOwner *arg0, Game122B60ActorPrefix *arg1) {
     Game122B60Command *commands;
     s32 remaining;
     s32 flag;
-    // RULE-EXCEPTION: uninitialised read, the reference loads weight's slot 0x4($sp) without a store at 0x150F5A94 (switch default) and 0x150F5AD0 (case 0, flag path); initialising it scores 2025
+    // RULE-EXCEPTION: uninitialised read, the reference loads weight's slot 0x4($sp) without a store at 0x150F5A94 (switch default) and 0x150F5AD0 (case 0, flag path); initialising it (f32 weight = 0.0f) scores 1955
     f32 weight;
     s32 index;
     s32 value;

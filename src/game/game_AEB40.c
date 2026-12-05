@@ -33,7 +33,7 @@ typedef struct GameAEB40NestedState {
 
 typedef struct GameAEB40Config {
     u16 unk_00;
-    u8 pad02;
+    u8 unk_02;
     u8 unk_03;
     u8 unk_04;
     u8 pad05;
@@ -590,22 +590,15 @@ s32 func_15081E78(GameAEB40State *arg0, HitAEB40 *arg1, u32 arg2) {
     return 2;
 }
 typedef struct GameAEB40Slot {
-    u8 unk_00;
-    u8 unk_01;
-    u8 unk_02;
-    u8 unk_03[3];
-    s16 unk_06;
-    s16 unk_08;
-    s16 unk_0A;
-    u8 unk_0C[0x1C];
+    u8 pad0[0x28];
     u8 id;
     u8 pad29[7];
 } GameAEB40Slot;
 
-typedef struct GameAEB40Players {
+typedef struct GameAEB40Block2138 {
     u8 unk_000[0x208];
     u16 unk_208;
-} GameAEB40Players;
+} GameAEB40Block2138;
 
 s32 func_150A6360(void *, void *, f32, f32, f32, f32, f32, f32);
 s32 func_15082A44(GameAEB40Config *, s32, s32, s32, s32);
@@ -615,9 +608,9 @@ extern GameRenderView *D_800BE628;
 extern u8 D_800BE9A0;
 extern u8 *D_800D210C;
 extern u16 *D_800D2110;
-extern GameAEB40Players D_800D2138;
+extern GameAEB40Block2138 D_800D2138;
 extern u8 D_800D9C10[];
-extern GameAEB40Slot *D_800D20FC;
+extern GameAEB40Config *D_800D20FC;
 extern s32 D_800CC2D0;
 extern s32 D_80082FA0;
 
@@ -626,7 +619,7 @@ s32 func_150825C0(s32 arg0, s32 arg1) {
     s32 i;
     u8 flags;
     u8 mode;
-    u8 visible;
+    u8 allowed;
     u8 blocked;
     f32 dx;
     f32 dz;
@@ -644,7 +637,7 @@ s32 func_150825C0(s32 arg0, s32 arg1) {
         D_800D2110[arg0] = (D_800BE9A0 >= D_800D2110[arg0]) ? 0 : D_800D2110[arg0] - D_800BE9A0;
         return 0;
     }
-    flags = D_800D20FC[arg0].unk_01;
+    flags = D_800D20FC[arg0].unk_00;
     if (arg0 >= 5) {
         mode = flags & 6;
         if (mode != 0) {
@@ -681,19 +674,19 @@ s32 func_150825C0(s32 arg0, s32 arg1) {
         }
     }
     if (flags & 8) {
-        visible = 1;
+        allowed = 1;
         for (i = 0; i <= D_80082FA0; i++) {
             if (func_150A6360(&D_800BE628[i], D_800D9C10 + i * 0x40, D_800D20FC[arg0].unk_06,
                               D_800D20FC[arg0].unk_08 + 150, D_800D20FC[arg0].unk_0A, 150.0f, 150.0f,
                               D_8009CC3C) != 0) {
-                visible = 0;
+                allowed = 0;
             }
         }
-        if (visible == 0) {
+        if (allowed == 0) {
             return 0;
         }
     }
-    return func_15082A44((GameAEB40Config *)&D_800D20FC[arg0], arg0, 0, 0, 0);
+    return func_15082A44(&D_800D20FC[arg0], arg0, 0, 0, 0);
 }
 s32 func_150825C0(s32, s32);
 
@@ -1354,7 +1347,7 @@ s32 func_15083AC8(s32 arg0, u8 arg1, u8 arg2, s32 arg3,
 }
 #endif /* CONKER_DEFERRED_CANDIDATE func_15083AC8 */
 #pragma GLOBAL_ASM("asm/nonmatchings/game_AEB40/func_15083AC8.s")
-extern GameAEB40Slot *D_800D20FC;
+extern GameAEB40Config *D_800D20FC;
 extern u8 D_800D2100;
 
 s32 func_15083DA0(void) {

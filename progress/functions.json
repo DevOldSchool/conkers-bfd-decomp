@@ -8068,16 +8068,17 @@
       "symbol": "func_15127520"
     },
     {
+      "deferred": {
+        "candidate_preserved": true,
+        "current_score": 280,
+        "reason": "natural (bare unsigned difference) CURRENT 280; hint: CAMERA_ABS(previous - current) or any folded ternary wrapper reaches 0 but adds an always-false test the reference never performs (rejected in round-34 review, not determined)",
+        "recorded_revision": "working-tree"
+      },
       "overlay": "game",
       "regions": {
         "us": {
-          "evidence": {
-            "current_differences": 0,
-            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
-            "verified_revision": "working-tree"
-          },
           "size_bytes": 496,
-          "state": "matched",
+          "state": "raw_asm",
           "symbol": "func_151277B0",
           "vram": "0x151277B0"
         }
@@ -62911,16 +62912,17 @@
       "symbol": "func_1510E634"
     },
     {
+      "deferred": {
+        "candidate_preserved": true,
+        "current_score": 84,
+        "reason": "natural (arg1 read directly) CURRENT 84, frame 0x90 vs 0x98; hint: a once-used copy address = arg1 reaches 0 but copies of arg2/arg3/height/arg0 also do (write-only frame filler, rejected in round-34 review)",
+        "recorded_revision": "working-tree"
+      },
       "overlay": "game",
       "regions": {
         "us": {
-          "evidence": {
-            "current_differences": 0,
-            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
-            "verified_revision": "working-tree"
-          },
           "size_bytes": 800,
-          "state": "matched",
+          "state": "raw_asm",
           "symbol": "func_151D5E90",
           "vram": "0x151D5E90"
         }

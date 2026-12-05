@@ -6,18 +6,6 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_secondary_stream_families.md
  */
 
-typedef struct Game121A20NestedState {
-    u8 pad0[0x24];
-    u8 flags;
-} Game121A20NestedState;
-
-typedef struct Game121A20State {
-    u8 pad0[0x71];
-    u8 field71;
-    u8 pad72[0xFE];
-    Game121A20NestedState nested170;
-} Game121A20State;
-
 void *func_10022EC0(void *, const void *, u32);
 
 typedef struct {
@@ -46,6 +34,22 @@ typedef struct {
     f32 angle, rate, cosine, sine, radius;
     u8 flags;
 } Game121A20Motion;
+
+typedef struct Game121A20Actor {
+    u8 unk_00[0x20];
+    Vec3f rot;
+    u8 unk_2C[0xC];
+    Vec3f pos;
+    Vec3f vel;
+    Vec3f rotVel;
+    u8 unk_5C[0x14];
+    u8 opacity;
+    u8 field71;
+    u8 unk_72[0x16];
+    u32 sound;
+    u8 unk_8C[0xE4];
+    Game121A20Motion motion;
+} Game121A20Actor;
 
 f32 func_150ADA68(void);
 f32 func_15047C00(f32);
@@ -130,24 +134,14 @@ void func_150F4570(Vec3f *arg0, Vec3f *arg1, u8 arg2,
 void func_1514373C(f32, f32, f32 *, f32 *);
 extern f32 D_800BE9A4;
 
-typedef struct GameF48D0Actor {
-    u8 unk_00[0x20];
-    Vec3f rot;
-    u8 unk_2C[0xC];
-    Vec3f pos;
-    Vec3f vel;
-    Vec3f rotVel;
-    u8 unk_5C[0x114];
-    Game121A20Motion motion;
-} GameF48D0Actor;
-
-s32 func_150F48D0(GameF48D0Actor *arg0) {
+s32 func_150F48D0(Game121A20Actor *arg0) {
     Game121A20Motion *motion = &arg0->motion;
 
     motion->duration -= D_800BE9A4;
     if (motion->duration <= 0.0f) {
         return 0;
     }
+    // RULE-EXCEPTION: block, its end keeps lwc1 $f6,0x50($a0) and lwc1 $f18,0x20($a0) after the pos.z store at 0x150F49DC; function-scope locals score 285
     {
         f32 vertical;
         f32 horizontal;
@@ -167,24 +161,13 @@ s32 func_150F48D0(GameF48D0Actor *arg0) {
     // RULE-EXCEPTION: falls off the end, the reference sets no return value on the update path ($v0 still holds motion, reloaded at 0x150F4930); return 1 inserts li v0,1 at 0x150F49F4 (scores 200)
 }
 
-typedef struct GameF4A38Actor {
-    u8 pad0[0x38];
-    Vec3f position;
-    u8 pad44[0x2C];
-    u8 opacity;
-    u8 pad71[0x17];
-    u32 sound;
-    u8 pad8C[0xE4];
-    Game121A20NestedState nested;
-} GameF4A38Actor;
-
 s32 func_15144B34(s32);
 void func_1000F9D4(s32, s32, s32, s32);
 s32 func_10010F88(s32, u16, s32, s32, s32, s32, s32, s32, s32, s32);
 extern f64 D_800A1A88, D_800A1A90;
 
-s32 func_150F4A38(GameF4A38Actor *arg0) {
-    Game121A20NestedState *nested = &arg0->nested;
+s32 func_150F4A38(Game121A20Actor *arg0) {
+    Game121A20Motion *nested = &arg0->motion;
     f32 distance;
     u32 handle;
 
@@ -193,9 +176,9 @@ s32 func_150F4A38(GameF4A38Actor *arg0) {
         Vec3f *camera;
 
         camera = (Vec3f *) func_15144B34(0);
-        delta.x = arg0->position.x - camera->x;
-        delta.y = arg0->position.y - camera->y;
-        delta.z = arg0->position.z - camera->z;
+        delta.x = arg0->pos.x - camera->x;
+        delta.y = arg0->pos.y - camera->y;
+        delta.z = arg0->pos.z - camera->z;
         distance = func_15143E64(&delta);
     }
     if (nested->flags & 1) {
@@ -210,12 +193,12 @@ s32 func_150F4A38(GameF4A38Actor *arg0) {
     if ((nested->flags & 2) && !(nested->flags & 4)) {
         handle = arg0->sound >> 16;
         if (handle != 0) {
-            func_1000F9D4(handle & 0xFFFF, (s16) (s32) arg0->position.x,
-                         (s16) (s32) arg0->position.y, (s16) (s32) arg0->position.z);
+            func_1000F9D4(handle & 0xFFFF, (s16) (s32) arg0->pos.x,
+                         (s16) (s32) arg0->pos.y, (s16) (s32) arg0->pos.z);
         } else if (distance < 200.0f) {
             handle = func_10010F88(arg0->sound & 0xFFFF,
                 (u16) ((func_150ADA20() & 0x3FFF) + 0x4000), 0, 0, -1,
-                (s32) arg0->position.x, (s32) arg0->position.y, (s32) arg0->position.z,
+                (s32) arg0->pos.x, (s32) arg0->pos.y, (s32) arg0->pos.z,
                 10000, 20000);
             arg0->sound |= handle << 16;
         }
@@ -224,8 +207,8 @@ s32 func_150F4A38(GameF4A38Actor *arg0) {
 }
 
 
-void func_150F4CFC(Game121A20State *arg0, u8 arg1, u8 arg2) {
-    Game121A20NestedState *nested = &arg0->nested170;
+void func_150F4CFC(Game121A20Actor *arg0, u8 arg1, u8 arg2) {
+    Game121A20Motion *nested = &arg0->motion;
 
     if (arg2 == 0x4E) {
         arg0->field71 = 0;

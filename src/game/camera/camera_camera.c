@@ -8,6 +8,7 @@
  *
  * TODO: Implement these source-unit functions:
  * - func_15126378
+ * - func_151277B0
  * - func_151279A0
  * - func_15128030
  *
@@ -2176,8 +2177,7 @@ s32 func_15127520(u8 *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, u1
 }
 void func_100111C8(u16);
 
-#define CAMERA_ABS(x) ((x) < 0 ? -(x) : (x))
-
+#if 0 /* CONKER_DEFERRED_CANDIDATE func_151277B0 CURRENT (280) */
 s32 func_151277B0(CameraCameraSoundRecord *arg0, s32 arg1, s32 arg2, s32 arg3,
                    s32 arg4, s32 arg5, u16 *arg6) {
     u32 previous;
@@ -2186,14 +2186,12 @@ s32 func_151277B0(CameraCameraSoundRecord *arg0, s32 arg1, s32 arg2, s32 arg3,
     u32 current;
     s32 changed;
     union { f32 value; u32 bits; } product;
-    CameraCameraPlayerState *state;
 
     owner = arg0->unk_18;
     changed = 0;
     previous = arg0->unk_1C & 0xFFFFFF;
     timer = arg0->unk_1C >> 24;
-    state = owner->unk_3D4;
-    product.value = state->unk_174 * state->unk_178;
+    product.value = owner->unk_3D4->unk_174 * owner->unk_3D4->unk_178;
     current = product.bits & 0xFFFFFF;
     if (*arg6 == 0x622) {
         *arg6 = 0;
@@ -2204,8 +2202,7 @@ s32 func_151277B0(CameraCameraSoundRecord *arg0, s32 arg1, s32 arg2, s32 arg3,
     if (owner->unk_3D4->unk_197 == 2) {
         if (previous != current) {
             if (timer < 10U) {
-                // RULE-EXCEPTION: ABS of an unsigned difference (always-false < 0 test), reference subu v0,t0,t2 at 0x15127880 keeps the difference in v0; the bare difference scores 280
-                if (CAMERA_ABS(previous - current) > 100) {
+                if (previous - current > 100) {
                     timer += D_800BE9E4;
                 }
             } else {
@@ -2240,6 +2237,8 @@ s32 func_151277B0(CameraCameraSoundRecord *arg0, s32 arg1, s32 arg2, s32 arg3,
     }
     return 0;
 }
+#endif /* CONKER_DEFERRED_CANDIDATE func_151277B0 */
+#pragma GLOBAL_ASM("asm/nonmatchings/camera/camera_camera/func_151277B0.s")
 void func_15048758(f32 *);
 void func_15049688(void *, f32, void *, f32, f32, f32);
 void func_150627D4(void *);

@@ -152,7 +152,7 @@ void func_15036CE8(void) {
             }
             break;
         }
-        if (D_800C35EA == 1 && D_800C3FFA == 0) {
+        if (D_800C35EA[0] == 1 && D_800C3FFA == 0) {
             D_800C3FFA = 1;
             return;
         }
@@ -672,6 +672,7 @@ s32 func_150380C0(f32 *output, s32 arg1, s32 arg2, s32 ownerIndex, f32 arg4,
         output[2] = -99999.0f;
         return 0;
     }
+    // RULE-EXCEPTION: once-used hoisted value, the reference computes ownerIndex + 1 before the loop and keeps it in its own home (0x1503815C addiu $t8,$s1,0x1; 0x15038168 sw $t8,0x5C($sp); 0x15038214 lw $t7,0x5C($sp)); comparing with ownerIndex + 1 in the loop scores 2113 with frame 0x78, an unused declaration in its place 1900
     ownerLink = ownerIndex + 1;
     type = D_800CC2D0[ownerIndex].unk_04;
     if (type == 5 || type == 0xAD || type == 0xAE || type == 0xAF) {

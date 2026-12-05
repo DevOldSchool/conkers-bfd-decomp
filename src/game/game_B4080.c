@@ -116,6 +116,7 @@ f32 func_15086D94(f32 x, f32 arg1, f32 z, f32 dx, f32 dz) {
     group = func_15085DA8(arg1);
     best = 100.0f;
     for (i = 0; i < D_80087290; i++) {
+        // RULE-EXCEPTION: shift spelling, the reference recomputes the offset from the index on every pass (0x15086E08 and 0x15087050 sll $t6,$t3,4); i * 0x10 becomes a stepped offset and scores 2000 with frame 0x98
         node = (GameB4080PathNode *)(D_800D2350 + (i << 4));
         if (node->type != 1) {
             continue;
@@ -128,13 +129,13 @@ f32 func_15086D94(f32 x, f32 arg1, f32 z, f32 dx, f32 dz) {
             if (n == 0xFF || i >= n) {
                 continue;
             }
-            other = (GameB4080PathNode *)(D_800D2350 + (n << 4));
+            other = (GameB4080PathNode *)(D_800D2350 + n * 0x10);
             if (other->type != 1) {
                 continue;
             }
             nx = other->pos[2] - node->pos[2];
             nz = -(f32)(other->pos[0] - node->pos[0]);
-            d = -(nz * (f32)node->pos[2] + nx * (f32)node->pos[0]);
+            d = -(nz * node->pos[2] + nx * node->pos[0]);
             s0 = x * nx + z * nz + d;
             s1 = (x + dx) * nx + (z + dz) * nz + d;
             if ((s1 < 0.0f && s0 >= 0.0f) || (s0 < 0.0f && s1 >= 0.0f)) {
@@ -145,15 +146,15 @@ f32 func_15086D94(f32 x, f32 arg1, f32 z, f32 dx, f32 dz) {
                     s0 = -s0;
                 }
                 t = s0 / (s0 + s1);
-                // RULE-EXCEPTION: reuse, d holds the swap temporary before the second plane constant; a separate f32 swap local scores 725 (0x15086DEC lui $t4 becomes $t5, registers rotate from the loop setup) and swapping through hx, hz, len, s0 or s1 scores 600-800
+                // RULE-EXCEPTION: reuse, the swap temporary shares d's register (0x15086F4C mov.s $f0,$f12; 0x15086F5C mov.s $f14,$f0; 0x15086F6C add.s $f0,$f6,$f8 computes the second plane constant into it); a separate f32 swap local scores 725 and swapping through hx, hz, len, s0 or s1 scores 600-800
                 d = nx;
                 nx = -nz;
                 nz = d;
-                d = -(nz * (f32)node->pos[2] + nx * (f32)node->pos[0]);
+                d = -(nz * node->pos[2] + nx * node->pos[0]);
                 hx = t * dx + x;
                 hz = t * dz + z;
                 s0 = hx * nx + hz * nz + d;
-                s1 = nz * (f32)other->pos[2] + nx * (f32)other->pos[0] + d;
+                s1 = nz * other->pos[2] + nx * other->pos[0] + d;
                 if (((s1 > 0.0f && s0 > 0.0f && s0 <= s1) || (s1 < 0.0f && s0 < 0.0f && s1 <= s0)) && t < best) {
                     best = t;
                 }
@@ -162,6 +163,7 @@ f32 func_15086D94(f32 x, f32 arg1, f32 z, f32 dx, f32 dz) {
     }
     if (best <= 1.0f) {
         len = sqrtf(dx * dx + dz * dz);
+        // RULE-EXCEPTION: uninitialised read, the reference returns the last crossing's t, not best, and loads t's home before any store (0x15086DF8 lwc1 $f28,0x54($sp); 0x150870A0 mul.s $f0,$f0,$f28); len * best scores 2559 and initialising t = 0.0f scores 1279
         return len * t;
     }
     return -1.0f;

@@ -270,7 +270,9 @@ typedef struct CharacterFlamethrowerPanel {
     struct CharacterFlamethrowerBinding *bindings;
     s16 first[5];
     s16 second[5];
-    u8 pad30[0xC];
+    u8 unk_30[5];
+    u8 unk_35[5];
+    u8 unk_3A[2];
 } CharacterFlamethrowerPanel;
 
 CharacterFlamethrowerPanel *func_15195984(s32 identity, s32 dimensions, s32 position, s32 doubled) {
@@ -381,7 +383,7 @@ s32 func_15195AA8(s32 arg0, s32 arg1, s32 arg2, s32 arg3,
                 }
                 if (first_slot < 5) {
                     panel->first[first_slot] = index;
-                    panel->pad30[first_slot] = count;
+                    panel->unk_30[first_slot] = count;
                 }
             } else {
                 second_slot = 0;
@@ -390,7 +392,7 @@ s32 func_15195AA8(s32 arg0, s32 arg1, s32 arg2, s32 arg3,
                 }
                 if (second_slot < 5) {
                     panel->second[second_slot] = index;
-                    panel->pad30[second_slot + 5] = count;
+                    panel->unk_35[second_slot] = count;
                 }
             }
         }
@@ -523,7 +525,7 @@ CharacterFlamethrowerPanel *func_15195FB0(
 
 extern s32 D_800BE9E4;
 
-void func_15195FF0(u8 *arg0, u8 *arg1) {
+void func_15195FF0(s32 arg0, s32 arg1) {
     s32 index;
     u32 commands[8];
     CharacterFlamethrowerPanel *panel;
@@ -538,64 +540,68 @@ void func_15195FF0(u8 *arg0, u8 *arg1) {
     CharacterFlamethrowerBinding *binding;
 
     panel = (CharacterFlamethrowerPanel *)D_800E08E8;
-    if (panel != 0) {
-        do {
-            width = panel->width;
-            height = panel->height;
-            x = panel->position[0];
-            y = panel->position[1];
-            tileX = x / 8 + 2;
-            tileY = y / 8 + 2;
-            if (tileX >= width) {
-                tileX -= width;
+    while (panel != 0) {
+        width = panel->width;
+        height = panel->height;
+        x = panel->position[0];
+        y = panel->position[1];
+        tileX = x / 8 + 2;
+        tileY = y / 8 + 2;
+        if (tileX >= width) {
+            tileX -= width;
+        }
+        if (tileY >= height) {
+            tileY -= height;
+        }
+        for (count = 0; count < 8 && count < panel->active; count++) {
+            commands[count] = ((tileX & 0xFFF) << 12) | 0xF2000000 | (tileY & 0xFFF);
+            tileX /= 2;
+            tileY /= 2;
+        }
+        width *= 8;
+        height *= 8;
+        if (D_800BEAC0 == 0) {
+            x += (s8)panel->control12 * D_800BE9E4;
+            y += (s8)panel->control13 * D_800BE9E4;
+        }
+        if (x < 0) {
+            x += width;
+        } else if (x >= width) {
+            x -= width;
+        }
+        if (y < 0) {
+            y += height;
+        } else if (y >= height) {
+            y -= height;
+        }
+        panel->position[0] = x;
+        panel->position[1] = y;
+        for (slot = 0; slot < 5 && panel->first[slot] != -1; slot++) {
+            index = panel->first[slot];
+            for (count = 0; count < panel->unk_30[slot]; count++) {
+                *(u32 *)(arg0 + (index + count * 2) * 8) = commands[count];
             }
-            if (tileY >= height) {
-                tileY -= height;
+        }
+        for (slot = 0; slot < 5 && panel->second[slot] != -1; slot++) {
+            index = panel->second[slot];
+            for (count = 0; count < panel->unk_35[slot]; count++) {
+                *(u32 *)(arg1 + (index + count * 2) * 8) = commands[count];
             }
-            for (count = 0; count < 8 && count < panel->active; count++) {
-                commands[count] = ((tileX & 0xFFF) << 12) | 0xF2000000 | (tileY & 0xFFF);
-                tileX /= 2;
-                tileY /= 2;
+        }
+        binding = panel->bindings;
+        while (binding != 0) {
+            index = binding->kind;
+            for (count = 0; count < binding->flags; count++) {
+                *(u32 *)(binding->identity + (index + count * 2) * 8) = commands[count];
             }
-            width *= 8;
-            height *= 8;
-            if (D_800BEAC0 == 0) {
-                x += (s8)panel->control12 * D_800BE9E4;
-                y += (s8)panel->control13 * D_800BE9E4;
+            // RULE-EXCEPTION: redundant test, the reference tests next before copying it (0x151962D8 beqz $v0, or $t3,$zero,$zero then or $t3,$v0,$zero); binding = binding->next scores 920
+            if (binding->next != 0) {
+                binding = binding->next;
+            } else {
+                binding = 0;
             }
-            if (x < 0) x += width;
-            else if (x >= width) x -= width;
-            if (y < 0) y += height;
-            else if (y >= height) y -= height;
-            panel->position[0] = x;
-            panel->position[1] = y;
-            for (slot = 0; slot < 5 && panel->first[slot] != -1; slot++) {
-                index = panel->first[slot];
-                for (count = 0; count < panel->pad30[slot]; count++) {
-                    *(u32 *)(arg0 + (index + count * 2) * 8) = commands[count];
-                }
-            }
-            for (slot = 0; slot < 5 && panel->second[slot] != -1; slot++) {
-                index = panel->second[slot];
-                for (count = 0; count < panel->pad30[slot + 5]; count++) {
-                    *(u32 *)(arg1 + (index + count * 2) * 8) = commands[count];
-                }
-            }
-            binding = panel->bindings;
-            while (binding != 0) {
-                index = binding->kind;
-                for (count = 0; count < binding->flags; count++) {
-                    *(u32 *)(binding->identity + (index + count * 2) * 8) = commands[count];
-                }
-                // RULE-EXCEPTION: redundant test, the reference tests next before copying it (0x151962D8 beqz $v0, or $t3,$zero,$zero then or $t3,$v0,$zero); binding = binding->next scores 920
-                if (binding->next != 0) {
-                    binding = binding->next;
-                } else {
-                    binding = 0;
-                }
-            }
-            panel = (CharacterFlamethrowerPanel *)panel->links.previous;
-        } while (panel != 0);
+        }
+        panel = (CharacterFlamethrowerPanel *)panel->links.previous;
     }
 }
 

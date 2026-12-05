@@ -340,9 +340,9 @@ f32 func_151065EC(f32 arg0) {
 }
 typedef struct Game133190CurveObject {
     u8 pad0[0x14];
-    Vec3i first;
+    Vec3f first;
     u8 pad20[0x18];
-    Vec3i last;
+    Vec3f last;
     u8 pad44[4];
     s32 count;
     f32 scale;
@@ -363,8 +363,8 @@ void func_15106610(void *arg0) {
 
     control = (Game133190CurvePoint *)func_151061E0((s32)arg0);
     output = func_151061EC((u8 *)arg0);
-    *(Vec3i *)output = ((Game133190CurveObject *)arg0)->first;
-    ((Vec3i *)output)[((Game133190CurveObject *)arg0)->count + 1] = ((Game133190CurveObject *)arg0)->last;
+    *(Vec3f *)output = ((Game133190CurveObject *)arg0)->first;
+    ((Vec3f *)output)[((Game133190CurveObject *)arg0)->count + 1] = ((Game133190CurveObject *)arg0)->last;
     for (i = 1, curOutput = output + 3, curControl = control; i < ((Game133190CurveObject *)arg0)->count + 1; i++) {
         // RULE-EXCEPTION: block, without it the cursor increments move into the first row at 0x15106710 (addiu $s3,$s3,12 inserted); score 520
         {

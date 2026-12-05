@@ -24,19 +24,19 @@ s32 func_1509C440(s32 arg0, s32 arg1, s32 *arg2) {
     switch (arg1) {
     case 1:
         if (D_800C35EA == 0) {
-            s32 sound;
+            s32 value;
 
-            sound = D_800BE9F0;
+            value = D_800BE9F0;
             if (D_800D3840 == 6) {
                 func_15022190(arg2[2], arg2[3], arg2[4], arg2[5] * (1.0f / 65536.0f));
             } else if (D_800D3840 == 3) {
                 if ((arg2[2] & 0xF000) == 0x2000) {
                     func_1509C8FC(arg2[2], 0);
                 } else {
-                    sound = arg2[2];
+                    value = arg2[2];
                 }
             }
-            func_1501D348(sound, arg0, 0, 0, 0);
+            func_1501D348(value, arg0, 0, 0, 0);
             return 1;
         }
         return 0;
@@ -56,29 +56,30 @@ s32 func_1509C440(s32 arg0, s32 arg1, s32 *arg2) {
         return 0;
     case 3:
         if (D_800C35EA == 0) {
-            s32 sound;
+            s32 value;
             s32 flags;
             s32 extra;
 
+            // RULE-EXCEPTION: once-used copies, the reference reads arg2[2] and arg2[3] before the func_15022190 call and keeps them across it (0x1509C5E8 lw $t7,0x8($s0); 0x1509C5F4 sw $t7,0x30($sp); 0x1509C5F8 lw $v1,0xC($s0); 0x1509C664 lw $a3,0x30($sp)); passing arg2[2] and arg2[3] directly scores 1120
             flags = arg2[2];
             extra = arg2[3];
-            sound = D_800BE9F0;
+            value = D_800BE9F0;
             if (D_800D3840 == 8) {
                 func_15022190(arg2[4], arg2[5], arg2[6], arg2[7] * (1.0f / 65536.0f));
             } else if (D_800D3840 == 5) {
-                sound = arg2[4];
+                value = arg2[4];
             }
-            func_1501D348(sound, arg0, 0, flags, extra);
+            func_1501D348(value, arg0, 0, flags, extra);
             return 1;
         }
         return 0;
     case 2: {
-        s32 sound;
+        s32 value;
 
         // RULE-EXCEPTION: once-used copy, D_800BE9F0 loads into $v1 at 0x1509C694 before the D_800C35C2 store; a direct read scores 415
-        sound = D_800BE9F0;
+        value = D_800BE9F0;
         D_800C35C2 = arg0 + 1;
-        D_800C35C3 = sound;
+        D_800C35C3 = value;
         D_800C3C99 = 1;
         if (D_800D3840 == 6) {
             func_150221E8(arg2[2], arg2[3], arg2[4], arg2[5] * (1.0f / 65536.0f));

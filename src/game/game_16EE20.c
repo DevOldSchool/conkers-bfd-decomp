@@ -106,7 +106,7 @@ typedef struct Game15141A7CObject {
 typedef struct Game15141A7CLink {
     u8 unk_00[0x10];
     Game15141A7CObject *unk_10;
-    void *unk_14;
+    struct Game15141A7CLink *unk_14;
 } Game15141A7CLink;
 void func_15141A7C(Game15141A7CActor *arg0, s32 arg1) {
     s32 result;
@@ -116,6 +116,7 @@ void func_15141A7C(Game15141A7CActor *arg0, s32 arg1) {
     if (D_800BE616 != 0) {
         return;
     }
+    // RULE-EXCEPTION: block, a block-scoped local keeps lw $a0,0x2F4($s2) out of the delay slots the reference leaves as nop (0x15141AD0, 0x15141B24, 0x15141B48); function-scope index scores 1179 (which local the block declares is not determined: result or entry there also score 0)
     {
         s32 index = func_15141C0C(arg0);
 
@@ -124,6 +125,7 @@ void func_15141A7C(Game15141A7CActor *arg0, s32 arg1) {
                 func_15141CC0(func_1510F8CC(arg0->unk_184)), arg0);
 
             if (result != -1) {
+                // RULE-EXCEPTION: cast, D_8008A0B4 is indexed as s32[2] rows here and in the loop; &D_8008A0B4[result * 2] scores 165 and D_8008A0B4[x * 2] in the loop scores 100
                 entry = ((s32 (*)[2])D_8008A0B4)[result];
                 if (entry[0] != 0) {
                     if (entry[1] > 0) {
@@ -139,7 +141,7 @@ void func_15141A7C(Game15141A7CActor *arg0, s32 arg1) {
     while (func_1514ECE0(current, 0x1A, (void **)&current) != 0) {
         Game15141A7CObject *obj = current->unk_10;
 
-        // RULE-EXCEPTION: two names, the test reads current->unk_10 directly so the call reloads obj->unk_28 at 0x15141BA8 (lw $t4,0x28($v0)); testing obj->unk_28 scores 1643
+        // RULE-EXCEPTION: two names, the test reads current->unk_10 directly so the call reloads obj->unk_28 at 0x15141BA8 (lw $t4,0x28($v0)); testing obj->unk_28 scores 1643; direct read at the call index instead (test through obj) scores 20, an unused obj 1706; obj->unk_0E may equally be read directly
         if (((s32 (*)[2])D_8008A0B4)[current->unk_10->unk_28][0] != 0) {
             ((void (*)(void *, s32, s16))((s32 (*)[2])D_8008A0B4)[obj->unk_28][0])(arg0, arg1, obj->unk_0E);
         }
