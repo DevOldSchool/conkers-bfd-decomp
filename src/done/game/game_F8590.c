@@ -172,6 +172,7 @@ void func_150CB1F4(struct127 *arg0, s32 arg1, s32 arg2) {
     tail.scale = ((func_150ADA68() * 30.0f) + 30.0f) * packet.size0 * D_800A0600;
     packet.field46 = 0;
     packet.field47 = 6;
+    // RULE-EXCEPTION: R17, unused arg2 reused as the offset; a new local grows the frame from 0x130 (addiu sp,sp,-0x130 at 0x150CB1F4) to 0x138
     arg2 = (arg1 == 1) ? -8 : 8;
     result = func_1513D668(
         (s32)&packet, (s32)colors, 0, 0x17, 0, 0,

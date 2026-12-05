@@ -47,6 +47,7 @@ GameCommand *func_15034860(GameCommand *cmd, Game61D10Actor *actor, s32 arg2, s3
     s32 flip;
     s16 limit;
 
+    // RULE-EXCEPTION: R17, constant-only local; literal 0xFF bounds swap t2/v0 at 0x15034D4C (bne t2,v0)
     limit = 0xFF;
     skip = (actor->type == 0x70) ? 1 : 0;
     if (actor->type == 0x7C) {
@@ -107,6 +108,7 @@ GameCommand *func_15034860(GameCommand *cmd, Game61D10Actor *actor, s32 arg2, s3
             }
         }
         mode = actor->unk_1FF;
+        // RULE-EXCEPTION: R17, value-neutral (u16) cast; without it the temps from 0x150348DC shift and addu v0,v1,t5 at 0x15034B8C moves
         value = (s16)(actor->unk_1FE + (u16)actor->unk_203);
         value = (value < 0) ? 0 : (s16)((value > limit) ? limit : value);
         actor->unk_1FE = value;
@@ -131,6 +133,7 @@ GameCommand *func_15034860(GameCommand *cmd, Game61D10Actor *actor, s32 arg2, s3
             dir = 1;
         }
         scale = fabsf(scale);
+        // RULE-EXCEPTION: R17, reroll reused before its flag role; any other local moves lbu v0,0x206(a1) at 0x15034CB4 to v1
         reroll = (s16)(actor->unk_204 * scale * (1.0f / 255.0f));
         cmd->opcode = arg3 * 6 + offsetA;
         cmd->value = -reroll;
