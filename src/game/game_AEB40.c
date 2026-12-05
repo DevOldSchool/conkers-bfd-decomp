@@ -862,6 +862,7 @@ s32 func_15082A44(GameAEB40Config *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4)
     actor->unk_30 = actor->y;
     actor->unk_1CC = actor->y;
     actor->unk_34 = actor->z;
+    // RULE-EXCEPTION: redundant condition; the reference tests the flags three times (andi 0x6 at 0x15082D48, andi 0x4 at 0x15082D50, andi 0x2 at 0x15082D58), cf. game_215960.c
     if ((arg0->unk_00 & 6) || (arg0->unk_00 & 4) || (arg0->unk_00 & 2)) {
         func_1506160C((u8 *)actor, 4, 0, 0, 0);
     }

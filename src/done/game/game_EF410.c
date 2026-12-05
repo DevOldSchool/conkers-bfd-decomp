@@ -694,7 +694,7 @@ void func_15059C84(void *);
 void func_1505A770(void *);
 void func_15058898(u8 *, f32);
 void func_1505B5F8(u8 *, f32);
-void func_1505E650(void *, s32, f32, f32, f32, f32, s32);
+void func_1505E650(void *, u16, f32, f32, f32, f32, s32);
 void func_1507C324(void *, void *);
 void func_1508B20C(f32, f32, f32, f32);
 void func_15060F28(u8 *, s32);
@@ -779,7 +779,7 @@ void func_150C3230(GameEF410Actor *arg0) {
     } else {
         mode = 0;
     }
-    func_1505E650(arg0, mode & 0xFFFF, 0.0f, 0.0f, 0.0f, 0.0f, 0);
+    func_1505E650(arg0, mode, 0.0f, 0.0f, 0.0f, 0.0f, 0);
     if (arg0->linkIndex != 0) {
         func_1507C324(arg0, &((GameEF410Actor *)D_800CC2D0)[arg0->linkIndex - 1]);
     }

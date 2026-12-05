@@ -52,7 +52,10 @@ typedef struct Game64120Output {
 } Game64120Output;
 
 typedef struct Game64120Record {
-    u8 pad0[0x18];
+    u8 pad0[4];
+    u8 unk_04;
+    u8 unk_05;
+    u8 pad6[0x12];
     f32 y;
     u8 pad1C[0x68];
     u16 unk_84;
@@ -109,7 +112,7 @@ void func_15036CE8(void) {
     record = &D_800CC2D0[D_800C3E78];
     block = record->block324;
     if (block != 0) {
-        switch (record->pad0[4]) {
+        switch (record->unk_04) {
         case 0x3B:
         case 0x75:
         case 0x80:
@@ -216,7 +219,7 @@ void func_15036F34(void) {
     yOffset = 0.0f;
     reset = 0;
     range = 1600000000.0f;
-    switch (D_800CC2D0[D_800C3E78].pad0[4]) {
+    switch (D_800CC2D0[D_800C3E78].unk_04) {
     case 0x82:
         modeA = 0xC;
         modeB = 1;
@@ -540,7 +543,6 @@ void func_15036F34(void) {
                   snap, 0, hold, blend);
     D_800C3FFA++;
 }
-extern s32 D_800CC4A4;
 void func_15038468(f32 *, f32 *, f32, f32, f32, s32);
 
 s32 func_15037698(s32 arg0, s32 arg1, s32 arg2, f32 arg3, f32 arg4,
@@ -563,10 +565,10 @@ s32 func_15037698(s32 arg0, s32 arg1, s32 arg2, f32 arg3, f32 arg4,
         return 1;
     }
     record = &D_800CC2D0[arg0];
-    first = (f32 *)((u8 *)record->output + (arg1 << 6));
     if (record->output == NULL) {
         return 0;
     }
+    first = (f32 *)((u8 *)record->output + (arg1 << 6));
     second = (f32 *)((u8 *)record->output + (arg2 << 6));
     first[3] = second[3] = second[7] = second[11] = 0.0f;
     first[7] = first[11] = 0.0f;
@@ -608,7 +610,7 @@ s32 func_15037880(s32 arg0, f32 *arg1) {
         return 1;
     }
     if (temp_t8 == 2) {
-        if (temp_v0->pad0[5] == 4) {
+        if (temp_v0->unk_05 == 4) {
             temp_fv0 = *(f32 *)((u8 *)temp_v0 + 0x14) - (f32)D_800C3FF4[0];
             temp_fv1 = *(f32 *)((u8 *)temp_v0 + 0x1C) - (f32)D_800C3FF4[2];
             if (D_8009862C < ((temp_fv0 * temp_fv0) + (temp_fv1 * temp_fv1))) {
@@ -662,7 +664,7 @@ s32 func_150380C0(f32 *output, s32 arg1, s32 arg2, s32 ownerIndex, f32 arg4,
         return 0;
     }
     owner = &D_800CC2D0[ownerIndex];
-    type = owner->pad0[4];
+    type = owner->unk_04;
     ownerLink = ownerIndex + 1;
     if (type == 5 || type == 0xAD || type == 0xAE || type == 0xAF) {
         includeSameType = 0;
@@ -681,7 +683,7 @@ s32 func_150380C0(f32 *output, s32 arg1, s32 arg2, s32 ownerIndex, f32 arg4,
         if (*(s32 *)record == 0) {
             continue;
         }
-        candidateType = record->pad0[4];
+        candidateType = record->unk_04;
         if (candidateType == 0xFF) {
             continue;
         }
@@ -715,7 +717,7 @@ s32 func_150380C0(f32 *output, s32 arg1, s32 arg2, s32 ownerIndex, f32 arg4,
                                   output, arg4, arg7, arg10) != 0) {
                     *bestDistance = distance;
                     found = index;
-                    if (preferredType == record->pad0[4]) {
+                    if (preferredType == record->unk_04) {
                         break;
                     }
                 }
@@ -963,7 +965,7 @@ void func_1503A678(void) {
     f32 factor;
 
     record = &D_800CC2D0[D_800C3E78];
-    if (record->pad0[4] != 0x22) {
+    if (record->unk_04 != 0x22) {
         return;
     }
     factor = (f32)(u32)record->pad1D8[0x32] * 0.015625f + 1.0f;

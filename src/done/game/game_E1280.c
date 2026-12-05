@@ -328,6 +328,7 @@ Gfx *func_150B4710(GameE1280TimedObject *arg0, Gfx *arg1, s16 arg2) {
                     do {
                         records[cursor].state1C = value;
                         value += settings->fadeInStep33;
+                        // RULE-EXCEPTION: layout, splitting the statement changes the bytes
                         if (++cursor == arg0->capacity) { cursor = 0; }
                     } while (--remaining != 0 && cursor != arg0->head);
                 }
@@ -344,6 +345,7 @@ Gfx *func_150B4710(GameE1280TimedObject *arg0, Gfx *arg1, s16 arg2) {
                     do {
                         records[cursor].state1C = value;
                         value += settings->fadeOutStep35;
+                        // RULE-EXCEPTION: layout, splitting the statement changes the bytes
                         if (--cursor < 0) { cursor = arg0->capacity - 1; }
                     } while (--remaining != 0 && cursor != arg0->head);
                 }

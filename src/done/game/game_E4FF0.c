@@ -157,7 +157,7 @@ void func_150B7B40(GameE4FF0Owner *arg0, u8 arg1, s32 arg2) {
             func_1515C244(arg0, &pos, &radius, &height);
         }
     }
-    if (radius != 0) {
+    if (radius) {
         ratio = height / radius;
     } else {
         ratio = 1.0f;

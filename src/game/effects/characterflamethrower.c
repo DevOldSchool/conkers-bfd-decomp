@@ -2541,17 +2541,18 @@ s32 func_1519A9A4(CharacterFlamethrowerActor *arg0) {
         } while (i != arg0->point_index);
     }
     if (arg0->unk2C >= 2) {
-        f32 wrap = 16383.0f;
+        f32 coordinate;
 
         state->texture144 += state->unk40 * D_800BE9A4;
-        state->texture144 = func_15144528(state->texture144, wrap, -16384.0f);
+        state->texture144 = func_15144528(state->texture144, 16383.0f, -16384.0f);
         textureIndex = arg0->point_end;
         textureSum = 0.0f;
         do {
             CHARACTER_FLAMETHROWER_PREVIOUS_POINT(textureIndex, arg0->point_capacity);
             texturePoint = &points[textureIndex];
             textureSum += texturePoint->length;
-            texturePoint->texture = func_15144528(state->texture144 + textureSum * state->unk44, wrap, -16384.0f);
+            coordinate = state->texture144 + textureSum * state->unk44;
+            texturePoint->texture = func_15144528(coordinate, 16383.0f, -16384.0f);
         } while (textureIndex != arg0->point_index);
     }
     if ((arg0->unk2C >= 3) && (!(state->flags150 & 0x20) || !(state->flags150 & 0x10)) && (limit <= state->spacing)) {

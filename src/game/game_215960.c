@@ -552,6 +552,7 @@ Game215960Command *func_151EA15C(Game215960Command *arg0, s32 arg1, s32 arg2, s3
         }
     }
     if (D_8008FDC0 & 0x6340) {
+        // RULE-EXCEPTION: layout, splitting the statement changes the bytes
         { Game215960Command *command = arg0++; command->w0 = 0xDE000000; command->w1 = (u32)D_80090028; }
         gDPSetCombine(arg0++, 0x12FE25, 0xFFFFF3F9);
         arg0 = func_151E9D18(arg0, 0x320, teams);

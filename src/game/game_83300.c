@@ -839,7 +839,7 @@ typedef struct Game83300Actor {
     u8 pad66[0x10];
     u16 unk_76;
     u8 pad78[0xC];
-    s16 field_84;
+    u16 field_84;
     u8 pad86[0x4A];
     u8 unk_D0;
     u8 padD1[0x27];
@@ -1170,7 +1170,7 @@ void func_150511E8(u8 *);
 void func_15055E50(u8 *, u8);
 void func_15056150(void *);
 void func_15056258(void *);
-void func_15058898(u8 *, s32);
+void func_15058898(u8 *, f32);
 /* Raw caller supplies an unused third float in a2. */
 void func_15058F24(void *, f32, f32);
 void func_15059444(s32);
@@ -1207,7 +1207,7 @@ void func_15059140(u8 *arg0) {
         func_15056150(arg0);
     }
     if (arg0[0x13D] < 100) {
-        func_15058898(arg0, *(s32 *)(arg0 + 0x30));
+        func_15058898(arg0, *(f32 *)(arg0 + 0x30));
     }
     flags = *(s32 *)(arg0 + 0xF4);
     if ((flags & 0x40000) && ((flags & 0x12000) || D_800CC268 != 0)) {
@@ -2179,7 +2179,7 @@ void func_1505B9C4(Game83300Actor *arg0, Game83300Actor *arg1, Game83300Move *ar
             arg1->unk_104 = 0xFE;
             arg1->unk_105 = 0;
             arg1->unk_106 = func_1505E7CC(action, arg1);
-            *(u16 *)&arg1->field_84 = 0xFFFF;
+            arg1->field_84 = 0xFFFF;
             func_1505E874(index, arg1);
             if (arg2[arg4].traits & 0x200) {
                 arg1->unk_10B |= 0x20;
@@ -2735,7 +2735,7 @@ void func_1505DFDC(Game83300Actor *arg0) {
     u16 *temp_v1;
 
     sp18 = arg0->field_2D0;
-    *(u16 *)&arg0->field_84 = 0xFFFF;
+    arg0->field_84 = 0xFFFF;
     if (sp18 != 0) {
         sp1C = arg0->modelIndex;
         sp18->field_28 = 0;

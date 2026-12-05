@@ -1740,7 +1740,6 @@ void func_1502178C(void *arg0, s32 arg1, s32 arg2) {
             if (actor->speedOut != NULL) {
                 *actor->speedOut = actor->speed + actor->speed;
             }
-            scaled = 0;
             actor->field54 = 0.0f;
             actor->fieldCC = 0;
             D_800D35DC = slot + 1;
@@ -1759,15 +1758,16 @@ void func_1502178C(void *arg0, s32 arg1, s32 arg2) {
                     actor->fieldB2 = 0;
                 }
             }
+            scaled = 0;
             if (((Game49D30Placement *)D_800C3958[arg1])[i].scaleX != -9999.0f) {
                 actor->scaleX = ((Game49D30Placement *)D_800C3958[arg1])[i].scaleX * 0.01f;
-                scaled = 1;
                 actor->scaleX2 = ((Game49D30Placement *)D_800C3958[arg1])[i].scaleX * 0.01f;
+                scaled = 1;
             }
             if (((Game49D30Placement *)D_800C3958[arg1])[i].scaleZ != -9999.0f) {
                 actor->scaleZ = ((Game49D30Placement *)D_800C3958[arg1])[i].scaleZ * 0.01f;
-                scaled = 1;
                 actor->scaleZ2 = ((Game49D30Placement *)D_800C3958[arg1])[i].scaleZ * 0.01f;
+                scaled = 1;
             }
             if (scaled) {
                 func_15062BDC((u8 *)actor, actor->scaleX, actor->scaleZ);

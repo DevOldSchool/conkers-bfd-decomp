@@ -129,6 +129,7 @@ typedef struct PackedClampValue {
 } PackedClampValue;
 
 void func_15115F68(PackedClampValue *arg0) {
+    // RULE-EXCEPTION: layout, one declarator per line changes the bytes
     s8 divisor = arg0->packed, increment = arg0->packed >> 16;
     s8 upper = arg0->packed >> 8, lower = arg0->packed >> 24;
 

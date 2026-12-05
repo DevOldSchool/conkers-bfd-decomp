@@ -81,13 +81,11 @@ void func_150B67E0(ScriptCameraActor *arg0) {
         if (D_80088710 != 999) {
             func_1509BFB0(5, 0x4000, 4, 2, 0, D_80088710 & 0xFFF, 0, 0);
         }
-        i = 0;
-        do {
+        for (i = 0; i < 3; i++) {
             if (func_1509BE40(1, i + 0x400C, 6, 0x2000) != 0 || func_1509BE40(1, 0x4014, 6, 0x2000) != 0) {
                 func_1509BFB0(1, 0x2000, 0x3B, 2);
             }
-            i++;
-        } while (i != 3);
+        }
         if (func_1509BE40(1, 0x4000, 6, 0x2000) != 0) {
             func_1509BFB0(2, 0x9000, 6, 1, 0x80000);
             func_1509BFB0(1, 0x9000, 0x10, 0x55);
@@ -115,12 +113,10 @@ void func_150B67E0(ScriptCameraActor *arg0) {
         arg0->heightA = 450.0f;
         if (*arg0->settings & 4) {
             arg0->angle = 0.0f;
-            return;
+        } else {
+            arg0->angle = 135.0f;
         }
-        arg0->angle = 135.0f;
-        return;
-    }
-    if (func_151239CC(arg0, 3) != 0) {
+    } else if (func_151239CC(arg0, 3) != 0) {
         func_151254F4(arg0, arg0->camera);
         arg0->field674 = 0.0f;
         arg0->angle = 0.0f;

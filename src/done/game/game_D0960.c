@@ -5,9 +5,21 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_parser_actor_state_groups.md
  */
 
-s32 func_150A3504();                                /* extern */
+typedef struct Game0D0960Cylinder {
+    s16 position[3];
+    s16 radius;
+    s16 height;
+    u8 unk_A[2];
+    f32 rotationX;
+    f32 rotationY;
+    u8 unk_14[0x10];
+    f32 sinY, cosY;
+    f32 sinX, cosX;
+} Game0D0960Cylinder;
 
-s32 func_150A34B0(void *arg0) {
+s32 func_150A3504(Game0D0960Cylinder *arg0, f32 *arg1, f32 *arg2, f32 *arg3);
+
+s32 func_150A34B0(void *arg0, f32 *arg1, f32 *arg2, f32 *arg3) {
     s32 var_v0;
 
     if (*(u8 *)((u8 *)arg0 + 0x14) == 1) {
@@ -15,7 +27,7 @@ s32 func_150A34B0(void *arg0) {
     }
     var_v0 = 0;
     if (!(*(u8 *)((u8 *)arg0 + 0x15) & 3)) {
-        return func_150A3504();
+        return func_150A3504(arg0, arg1, arg2, arg3);
     }
     return var_v0;
 }
@@ -28,18 +40,6 @@ f32 func_150AD78C(f32);
 
 extern f32 D_8009F674;
 extern f32 D_8009F678;
-
-typedef struct Game0D0960Cylinder {
-    s16 position[3];
-    s16 radius;
-    s16 height;
-    u8 unk_A[2];
-    f32 rotationX;
-    f32 rotationY;
-    u8 unk_14[0x10];
-    f32 sinY, cosY;
-    f32 sinX, cosX;
-} Game0D0960Cylinder;
 
 s32 func_150A3504(Game0D0960Cylinder *arg0, f32 *arg1, f32 *arg2, f32 *arg3) {
     s32 i;
@@ -80,16 +80,16 @@ s32 func_150A3504(Game0D0960Cylinder *arg0, f32 *arg1, f32 *arg2, f32 *arg3) {
         }
     }
     start[0] = points[0][0];
+    start[1] = points[0][1];
     start[2] = points[0][2];
     dir[0] = points[1][0] - points[0][0];
     dir[1] = points[1][1] - points[0][1];
     dir[2] = points[1][2] - points[0][2];
-    start[1] = points[0][1];
     if (dir[1] != 0.0f) {
         f32 inverse = 1.0f / dir[1];
 
         tmin = -start[1] * inverse;
-        tmax = (arg0->height - points[0][1]) * inverse;
+        tmax = (arg0->height - start[1]) * inverse;
         if (tmax < tmin) {
             t = tmin;
             tmin = tmax;
@@ -105,7 +105,7 @@ s32 func_150A3504(Game0D0960Cylinder *arg0, f32 *arg1, f32 *arg2, f32 *arg3) {
             tmax = 1.0f;
         }
     } else {
-        if (points[0][1] < 0.0f || arg0->height < points[0][1]) {
+        if (start[1] < 0.0f || arg0->height < start[1]) {
             return 0;
         }
         tmax = 1.0f;
@@ -116,7 +116,7 @@ s32 func_150A3504(Game0D0960Cylinder *arg0, f32 *arg1, f32 *arg2, f32 *arg3) {
         return 0;
     }
     b = 2.0f * (dir[0] * start[0] + dir[2] * start[2]);
-    discriminant = b * b - ((points[0][0] * points[0][0] + points[0][2] * points[0][2]) - arg0->radius * arg0->radius) * (4.0f * a);
+    discriminant = b * b - ((start[0] * start[0] + start[2] * start[2]) - arg0->radius * arg0->radius) * (4.0f * a);
     if (discriminant < 0.0f) {
         return 0;
     }

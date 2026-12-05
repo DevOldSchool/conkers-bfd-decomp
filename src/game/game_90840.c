@@ -725,6 +725,7 @@ void func_150642AC(Game90840Actor *arg0, s32 arg1, f32 arg2, s32 arg3, s32 arg4)
                     if (arg0->field_31C->field_84 == 0 && arg0->field_31C->field_4E == 0) {
                         arg0->field_89 = 0xFF;
                         arg0->field_20 = -4.0f;
+                        // RULE-EXCEPTION: int 1 for f32 speed, reference re-materialises 1.0f at +0x684 (lui at,0x3f80; mtc1 at,$f16)
                         speed = 1;
                         anim = 0x46;
                         arg0->field_76 = arg0->field_31C->field_4C;

@@ -586,6 +586,7 @@ void func_15117F3C(Game144C70MotionState *arg0) {
     arg0->unk80 = accel;
     arg0->unk84 = speed;
     arg0->flags &= ~0x60;
+    // RULE-EXCEPTION: self-assigning ternary; the reference reloads and stores flags on the false path (+0xa14 lbu t6,79(s0) / +0xa18 sb t6,79(s0)); likewise f32 open keeps its int literals (open = 40 etc.), float literals change the bytes
     arg0->flags = (state == 2 || (state == 0 && timer != 0)) ? arg0->flags | 0x20 : arg0->flags;
 }
 void func_151189AC(void *arg0, s32 arg1);

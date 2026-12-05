@@ -346,7 +346,6 @@ void func_1512E8E0(Game15BD90Actor *arg0) {
             }
             if (command->unk8 == 5 || command->unk8 == 0x11) {
                 if (arg0->unk272 != command->unk1C) {
-
                     arg0->unk272 = command->unk1C;
                     D_800DC024 = D_800DC020;
                     D_800DC024 = &D_800DC024[arg0->unk272];
@@ -500,7 +499,6 @@ void func_1512E8E0(Game15BD90Actor *arg0) {
                     if (command->type == 0) {
                         arg0->unk734 = command->unk4 | 0x4000;
                         arg0->unk738 = 1;
-
                     }
                 }
             }
@@ -542,7 +540,6 @@ void func_1512E8E0(Game15BD90Actor *arg0) {
         state->unk18 = arg0->unk2A4.x + (state->unk18 - arg0->unk2A4.x) * 0.5f;
         state->unk20 = arg0->unk2A4.z + (state->unk20 - arg0->unk2A4.z) * 0.5f;
         state->unk14 = 0.0f;
-
     }
     if (arg0->mode == 0x40) {
         arg0->unk272 = -1;
