@@ -50,9 +50,9 @@ s32 func_1503F800(void *arg0, s16 arg1, s16 arg2, s32 arg3, s32 arg4) {
 }
 extern s32 func_1503F800(void *, s16, s16, s32, s32);
 
-void func_1503F904(void *arg0, s32 arg1, s32 arg2) {
-    func_1503F800((u8 *)arg0 + 0x320, (s16)*(f32 *)((u8 *)arg0 + 0x14),
-                  (s16)*(f32 *)((u8 *)arg0 + 0x1C), arg1, 1);
+s32 func_1503F904(void *arg0, s32 arg1, s32 arg2) {
+    return func_1503F800((u8 *)arg0 + 0x320, (s16)*(f32 *)((u8 *)arg0 + 0x14),
+                         (s16)*(f32 *)((u8 *)arg0 + 0x1C), arg1, 1);
 }
 extern u8 D_800C67F0;
 extern u8 D_800C67F1;

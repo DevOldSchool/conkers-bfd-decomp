@@ -18,7 +18,6 @@
  * - func_15198110
  * - func_1519897C
  * - func_15199C34
- * - func_1519A9A4
  *
  * Unmatched members use generated GLOBAL_ASM placeholders below.
  */
@@ -49,7 +48,9 @@ typedef struct CharacterFlamethrowerDispatch {
 } CharacterFlamethrowerDispatch;
 
 typedef struct CharacterFlamethrowerIdentity {
-    char pad0[0x3B];
+    char pad0[0x14];
+    Vec3f position;
+    char pad20[0x1B];
     u8 unk3B;
     char pad3C[0x3A];
     u16 unk76;
@@ -62,6 +63,30 @@ typedef struct CharacterFlamethrowerSlot {
     u8 active;
 } CharacterFlamethrowerSlot;
 
+typedef struct CharacterFlamethrowerEmitter {
+    f32 rate;
+    f32 rate_range;
+    s16 life;
+    s16 life_range;
+    f32 unk58;
+    f32 unk5C;
+    f32 unk60;
+    f32 unk64;
+    f32 unk68;
+    f32 unk6C;
+    f32 unk70;
+    f32 unk74;
+    f32 unk78;
+    f32 unk7C;
+    s16 unk80;
+    s16 unk82;
+    f32 unk84;
+    u8 unk88;
+    u8 unk89;
+    char pad8A[2];
+    f32 unk8C;
+} CharacterFlamethrowerEmitter;
+
 typedef struct CharacterFlamethrowerState {
     CharacterFlamethrowerIdentity *identity;
     u8 generation;
@@ -69,22 +94,36 @@ typedef struct CharacterFlamethrowerState {
     u8 flags6;
     char pad7[0x19];
     f32 gravity;
-    char pad24[0x8];
+    char pad24[0x4];
+    f32 unk28;
     f32 width;
     f32 size_rate;
-    char pad34[2];
+    char pad34;
+    s8 unk35;
     s8 unk36;
     char pad37;
     s8 callback38;
     s8 unk39;
     u8 alpha3A;
-    char pad3B[0xD];
+    char pad3B;
+    f32 unk3C;
+    f32 unk40;
+    f32 unk44;
     s8 callback48;
-    char pad49[0x1D];
-    u16 unk66;
-    char pad68[0xC8];
+    char pad49[3];
+    union {
+        CharacterFlamethrowerEmitter emitter;
+        struct {
+            char pad4C[0x1A];
+            u16 unk66;
+        } jet;
+    } kind;
+    char pad90[0xA0];
     u16 unk130;
-    char pad132[0x12];
+    char pad132[2];
+    f32 unk134;
+    char pad138[8];
+    f32 unk140;
     f32 texture144;
     void *unk148;
     f32 spacing;
@@ -95,7 +134,11 @@ typedef struct CharacterFlamethrowerState {
 } CharacterFlamethrowerState;
 
 typedef struct CharacterFlamethrowerActor {
-    char pad0[0x10];
+    char pad0;
+    u8 unk1;
+    char pad2[0xA];
+    u8 unkC;
+    char padD[3];
     f32 position[3];
     char pad1C[0x2];
     u16 flags1E;
@@ -1778,7 +1821,7 @@ void func_15198C90(CharacterFlamethrowerActor *actor) {
     u16 sound;
 
     if (actor->unk2C != 0) {
-        sound = state->unk66;
+        sound = state->kind.jet.unk66;
         if (sound != 0) {
             func_1000F91C(sound, 0x7FFF, 0, 0, 0,
                          (s32)points[actor->point_index][0], (s32)points[actor->point_index][1], (s32)points[actor->point_index][2],
@@ -1791,7 +1834,7 @@ void func_15198D40(CharacterFlamethrowerActor *arg0) {
     u16 temp_a0;
 
     if (arg0->unk2C != 0) {
-        temp_a0 = temp_v0->unk66;
+        temp_a0 = temp_v0->kind.jet.unk66;
         if (temp_a0 != 0) {
             func_100111C8(temp_a0);
         }
@@ -2241,7 +2284,7 @@ typedef struct CharacterFlamethrowerMovingPoint {
     Vec3f position;
     Vec3f velocity;
     f32 size;
-    u8 pad1C[4];
+    f32 length;
     u8 alpha;
     u8 pad21[3];
     f32 texture;
@@ -2317,7 +2360,321 @@ s32 func_15199A10(CharacterFlamethrowerActor *arg0) {
     return 1;
 }
 #pragma GLOBAL_ASM("asm/nonmatchings/effects/characterflamethrower/func_15199C34.s")
-#pragma GLOBAL_ASM("asm/nonmatchings/effects/characterflamethrower/func_1519A9A4.s")
+s32 func_150AC9C0(f32, f32, f32, f32, f32, f32, void *, s16 *, f32 *, f32 *, f32 *, f32 *, s32 *, void *, f32);
+f32 func_15144528(f32, f32, f32);
+void func_15143794(s16, s16, f32, void *);
+void *func_1513D2F0(void *, void *, u8, u8, u8, u8, u8, s32, s32, s32, u8, s32);
+void func_1508B20C(f32, f32, f32, f32);
+extern s32 (*D_8008F8A8[])(CharacterFlamethrowerActor *);
+extern u8 D_800A4AA0[];
+
+typedef struct CharacterFlamethrowerSparkMotion {
+    Vec3f velocity;
+    Vec3f origin_velocity;
+    f32 unk18;
+    f32 unk1C;
+    f32 unk20;
+    f32 unk24;
+    s16 unk28;
+    s16 unk2A;
+} CharacterFlamethrowerSparkMotion;
+
+typedef struct CharacterFlamethrowerSpark {
+    u8 pad0[0x110];
+    CharacterFlamethrowerSparkMotion motion;
+} CharacterFlamethrowerSpark;
+
+typedef struct CharacterFlamethrowerSparkPacket {
+    u8 kind;
+    u8 mode;
+    s16 flags;
+    s16 lifetime;
+    u8 pad06[2];
+    s32 unk08;
+    s32 unk0C;
+    u8 color[4];
+    f32 unk14;
+    f32 unk18;
+    Vec3f start;
+    Vec3f end;
+    f32 unk34;
+    f32 unk38;
+    f32 unk3C;
+    s32 unk40;
+    u8 unk44;
+    u8 unk45;
+    u8 unk46;
+    u8 unk47;
+    s32 unk48;
+} CharacterFlamethrowerSparkPacket;
+
+s32 func_1519A9A4(CharacterFlamethrowerActor *arg0) {
+    CharacterFlamethrowerState *state;
+    CharacterFlamethrowerMovingPoint *points;
+    f32 limit;
+    CharacterFlamethrowerIdentity *identity;
+    Vec3f *end;
+    s32 last;
+    Vec3f hit;
+    f32 x;
+    f32 y;
+    f32 z;
+    f32 dx;
+    f32 dy;
+    f32 distance;
+    f32 dz;
+    Vec3f *previous;
+    s32 index;
+    Vec3f delta;
+    s32 tailIndex;
+    f32 t;
+    f32 fade;
+    f32 range;
+    f32 inverse;
+    f32 total;
+    s32 i;
+    CharacterFlamethrowerMovingPoint *record;
+    s32 hitFound;
+    s32 textureIndex;
+    f32 textureSum;
+    u8 mode;
+    CharacterFlamethrowerMovingPoint *texturePoint;
+    s32 head;
+    s32 next;
+    CharacterFlamethrowerSparkPacket packet;
+    CharacterFlamethrowerSparkMotion motion;
+    f32 size;
+    f32 sum;
+    s32 found;
+    CharacterFlamethrowerMovingPoint *prior;
+    Vec3f position;
+    s32 j;
+    Vec3f direction;
+    Vec3f *first;
+    f32 threshold;
+    f32 fraction;
+    CharacterFlamethrowerMovingPoint *headPoint;
+    CharacterFlamethrowerMovingPoint *nextPoint;
+    f32 a;
+    f32 speed;
+    f32 b;
+    CharacterFlamethrowerSpark *spark;
+    Vec3f *tail;
+    Vec3f offset;
+
+    state = arg0->state;
+    points = arg0->points;
+    limit = state->unk28;
+    if ((state->flags150 & 4) && (arg0->unk2C >= 2)) {
+        identity = state->identity;
+        if (arg0->flags1E & 2) {
+            end = (Vec3f *)arg0->position;
+        } else {
+            last = arg0->point_end;
+            CHARACTER_FLAMETHROWER_PREVIOUS_POINT(last, arg0->point_capacity);
+            end = &points[last].position;
+        }
+        x = identity->position.x;
+        y = identity->position.y + 48.0f;
+        z = identity->position.z;
+        dx = end->x - x;
+        dy = end->y - y;
+        dz = end->z - z;
+        hitFound = func_150AC9C0(x, y, z, dx, dy, dz, NULL, NULL, &hit.x, &hit.y, &hit.z, &distance, NULL, NULL, 0.0f);
+        if (hitFound != 0 && distance < limit) {
+            limit = distance;
+        }
+    }
+    if (arg0->unk2C >= 2) {
+        index = arg0->point_end;
+        state->spacing = 0.0f;
+        if (arg0->flags1E & 2) {
+            previous = (Vec3f *)arg0->position;
+        } else {
+            CHARACTER_FLAMETHROWER_PREVIOUS_POINT(index, arg0->point_capacity);
+            previous = &points[index].position;
+        }
+        do {
+            CharacterFlamethrowerMovingPoint *point;
+
+            CHARACTER_FLAMETHROWER_PREVIOUS_POINT(index, arg0->point_capacity);
+            point = &points[index];
+            delta.x = point->position.x - previous->x;
+            delta.y = point->position.y - previous->y;
+            delta.z = point->position.z - previous->z;
+            point->length = func_15143E64(&delta);
+            state->spacing += point->length;
+            if (limit < state->spacing) {
+                if (point->length != 0) {
+                    t = (state->spacing - limit) / point->length;
+                    point->position.x -= delta.x * t;
+                    point->position.y -= delta.y * t;
+                    point->position.z -= delta.z * t;
+                    point->length *= 1.0f - t;
+                }
+                while (index != arg0->point_index) {
+                    CHARACTER_FLAMETHROWER_NEXT_POINT(arg0->point_index, arg0->point_capacity);
+                    arg0->unk2C--;
+                }
+                state->spacing = limit;
+            }
+            previous = &point->position;
+        } while (index != arg0->point_index);
+    }
+    if (arg0->unk2C >= 2) {
+        fade = state->spacing * state->unk3C;
+        range = state->spacing - fade;
+        inverse = 1.0f / range;
+        total = 0.0f;
+        i = arg0->point_end;
+        do {
+            CHARACTER_FLAMETHROWER_PREVIOUS_POINT(i, arg0->point_capacity);
+            record = &points[i];
+            total += record->length;
+            if (fade < total) {
+                f32 excess = total - fade;
+
+                record->alpha = state->unk140 * ((range - excess) * inverse);
+            } else {
+                record->alpha = state->alpha3A;
+            }
+        } while (i != arg0->point_index);
+    }
+    if (arg0->unk2C >= 2) {
+        f32 coordinate;
+
+        state->texture144 += state->unk40 * D_800BE9A4;
+        state->texture144 = func_15144528(state->texture144, 16383.0f, -16384.0f);
+        textureIndex = arg0->point_end;
+        textureSum = 0.0f;
+        do {
+            CHARACTER_FLAMETHROWER_PREVIOUS_POINT(textureIndex, arg0->point_capacity);
+            texturePoint = &points[textureIndex];
+            textureSum += texturePoint->length;
+            coordinate = state->texture144 + textureSum * state->unk44;
+            texturePoint->texture = func_15144528(coordinate, 16383.0f, -16384.0f);
+        } while (textureIndex != arg0->point_index);
+    }
+    if ((arg0->unk2C >= 3) && (!(state->flags150 & 0x20) || !(state->flags150 & 0x10)) && (limit <= state->spacing)) {
+        state->unk134 += (state->kind.emitter.rate + func_150ADA68() * state->kind.emitter.rate_range) *
+                         points[arg0->point_index].size * D_800BE9A4;
+        if (state->unk134 > 1.0f) {
+            head = arg0->point_index;
+            size = 0.0f;
+            next = head + 1;
+            if (next == arg0->point_capacity) {
+                next = 0;
+            }
+            sum = 0.0f;
+            found = 0;
+            prior = NULL;
+            threshold = state->spacing * state->kind.emitter.unk84;
+            j = arg0->point_end;
+            do {
+                CharacterFlamethrowerMovingPoint *current;
+
+                CHARACTER_FLAMETHROWER_PREVIOUS_POINT(j, arg0->point_capacity);
+                current = &points[j];
+                sum += current->length;
+                if (threshold <= sum) {
+                    found = 1;
+                    if ((prior != NULL) && (current->length != 0)) {
+                        fraction = (sum - threshold) / current->length;
+                        position.x = current->position.x + (prior->position.x - current->position.x) * fraction;
+                        position.y = current->position.y + (prior->position.y - current->position.y) * fraction;
+                        position.z = current->position.z + (prior->position.z - current->position.z) * fraction;
+                        size = current->size + (prior->size - current->size) * fraction;
+                        direction.x = current->position.x - prior->position.x;
+                        direction.y = current->position.y - prior->position.y;
+                        direction.z = current->position.z - prior->position.z;
+                    } else {
+                        position = current->position;
+                        size = current->size;
+                        direction.x = 0.0f;
+                        direction.y = 0.0f;
+                        direction.z = 0.0f;
+                    }
+                }
+                prior = current;
+            } while ((j != arg0->point_index) && (found == 0));
+            packet.unk08 = 0;
+            packet.unk0C = 0;
+            motion.unk1C = state->kind.emitter.unk78;
+            motion.unk20 = state->kind.emitter.unk7C;
+            motion.unk24 = state->kind.emitter.unk8C;
+            motion.unk28 = state->kind.emitter.unk80;
+            motion.unk2A = state->kind.emitter.unk82;
+            packet.flags = 0x2203;
+            packet.color[0] = 0xFF;
+            packet.unk38 = 0.0f;
+            packet.mode = 0;
+            packet.color[1] = 0xFF;
+            packet.color[2] = 0xFF;
+            packet.color[3] = 0xFF;
+            packet.unk34 = 1.0f;
+            packet.unk3C = 1.0f;
+            packet.unk40 = 0x40CC05E1;
+            packet.unk45 = 0xFF;
+            packet.unk46 = 0;
+            packet.unk47 = 7;
+            packet.unk48 = 0;
+            headPoint = &points[head];
+            nextPoint = &points[next];
+            do {
+                a = func_150ADA68() * state->kind.emitter.unk60 + state->kind.emitter.unk58;
+                b = func_150ADA68() * state->kind.emitter.unk64 + state->kind.emitter.unk5C;
+                speed = func_150ADA68() * state->kind.emitter.unk6C + state->kind.emitter.unk68;
+                packet.unk14 = 24.222889f * a;
+                packet.unk18 = 3.4404585f * b;
+                motion.velocity.x = nextPoint->velocity.x * speed;
+                motion.velocity.y = nextPoint->velocity.y * speed;
+                motion.velocity.z = nextPoint->velocity.z * speed;
+                motion.origin_velocity.x = headPoint->velocity.x * speed;
+                motion.origin_velocity.y = headPoint->velocity.y * speed;
+                motion.origin_velocity.z = headPoint->velocity.z * speed;
+                motion.unk18 = func_150ADA68() * state->kind.emitter.unk74 + state->kind.emitter.unk70;
+                if (func_150ADA20() & 1) {
+                    packet.kind = 0x13;
+                } else {
+                    packet.kind = 0x14;
+                }
+                packet.lifetime = func_150ADA20() % (state->kind.emitter.life_range + 1) + state->kind.emitter.life;
+                func_15143794(func_150ADA20() & 0xFF, (func_150ADA20() & 0x7F) - 0x3F, size, &offset);
+                packet.start.x = position.x + offset.x;
+                packet.start.y = position.y + offset.y;
+                packet.start.z = position.z + offset.z;
+                packet.end.x = packet.start.x + direction.x;
+                packet.end.y = packet.start.y + direction.y;
+                packet.end.z = packet.start.z + direction.z;
+                packet.unk44 = func_150ADA20() % (state->kind.emitter.unk89 + 1) + state->kind.emitter.unk88;
+                mode = ((func_150ADA20() & 1) ? 1 : 0) | 2;
+                spark = func_1513D2F0(&packet, D_800A4AA0, 0x1F, 0x22, 0, 0x1A, mode, 0, 0, 0x2C, arg0->unkC, arg0->unk1);
+                if (spark != NULL) {
+                    func_10022EC0(&spark->motion, &motion, sizeof(motion));
+                }
+                state->unk134 -= 1.0f;
+            } while (state->unk134 > 1.0f);
+        }
+    }
+    if (state->unk35 != -1) {
+        D_8008F8A8[state->unk35](arg0);
+    }
+    if ((state->flags150 & 2) && (arg0->unk2C >= 2)) {
+        if (arg0->flags1E & 2) {
+            tail = (Vec3f *)arg0->position;
+        } else {
+            tailIndex = arg0->point_end - 1;
+            if (tailIndex < 0) {
+                tailIndex = arg0->point_capacity - 1;
+            }
+            tail = &points[tailIndex].position;
+        }
+        first = &points[arg0->point_index].position;
+        func_1508B20C((first->x + tail->x) * 0.5f, (first->y + tail->y) * 0.5f, (first->z + tail->z) * 0.5f,
+                      state->spacing * 0.5f);
+    }
+    return 1;
+}
 f32 fabsf(f32);
 #pragma intrinsic(fabsf)
 s32 func_15144B34(s32);

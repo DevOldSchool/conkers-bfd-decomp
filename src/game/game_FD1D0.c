@@ -317,7 +317,7 @@ s32 func_150D032C(GameFD1D0State *arg0) {
     text[5 + state->field_4] = 0xBB;
     text[6 + state->field_4] = 0;
     func_1504332C(0, 0xFF, 0, 0x96);
-    func_15042D94(0xF, 0xBE, 0x80, (s32)text);
+    func_15042D94(0xF, 0xBE, 0x80, text);
     return 1;
 }
 void func_150D04C4(u8 arg0, u8 *arg1, s16 arg2, u8 arg3, s32 arg4) {

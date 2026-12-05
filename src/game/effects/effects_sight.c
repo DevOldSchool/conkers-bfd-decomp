@@ -7,7 +7,6 @@
  * Boundary evidence: docs/evidence/boundaries/game/mapping/game_beta_sight.md
  *
  * TODO: Implement these source-unit functions:
- * - func_151C756C
  * - func_151C9F38
  * - func_151CA6A0
  * - func_151CAD28
@@ -34,9 +33,69 @@ void func_150A8050(void *, f32, f32, f32);
 void func_150A7960(void *, f32, f32, f32, f32 *, f32 *, f32 *);
 s32 func_150AC9C0(f32, f32, f32, f32, f32, f32, void *, s16 *,
                   f32 *, f32 *, f32 *, f32 *, s32 *, void *, f32);
-s32 func_151C756C(f32 *, s16 *, f32 *, s16 *, void *, void *,
-                  s32, s32, s32, s32, s32, s32, s32, s32, s32, s32,
-                  s32, s32, s32, f32, f32, s32, s32, s32);
+typedef struct Sight8FCCVector { s32 words[3]; } Sight8FCCVector;
+typedef struct Sight8FCCDescriptor {
+    u8 kind, mode;
+    u16 flags;
+    s16 lifetime;
+    u8 pad6[2];
+    s32 callback0, callback1;
+    u8 colors[4];
+    f32 field14, field18;
+    Sight8FCCVector position, direction;
+    f32 scales[3];
+    u32 options;
+    u8 channels[4];
+    s32 parameter;
+    u8 pad4C[0xC];
+} Sight8FCCDescriptor;
+typedef struct SightBeamTriangle {
+    s16 values[9];
+} SightBeamTriangle;
+
+typedef struct SightBeamState {
+    f32 field00;
+    f32 field04;
+    f32 field08;
+    f32 field0C;
+    f32 field10;
+    f32 field14;
+    f32 field18;
+    f32 field1C;
+    f32 field20;
+    f32 field24;
+    Sight71Parameters *target;
+    s32 light;
+    u8 unk_30[4];
+    s32 field34;
+    s32 field38;
+    struct SightSpawnedEffect *effects0[3];
+    struct SightSpawnedEffect *effects1[3];
+    f32 field54;
+    u8 field58;
+    SightBeamTriangle triangle0;
+    SightBeamTriangle triangle1;
+    s16 field7E;
+    s16 field80;
+    s16 field82;
+    s16 field84;
+    u8 flags;
+    Sight71Parameters *owner;
+    void *area0;
+    void *area1;
+    u8 field94;
+    f32 field98;
+    f32 field9C;
+} SightBeamState;
+
+typedef struct SightBeamEffect {
+    u8 unk_0[0x110];
+    SightBeamState beam;
+} SightBeamEffect;
+
+SightBeamEffect *func_151C756C(f32 *, s16 *, f32 *, s16 *, Sight71Parameters *, Sight71Parameters *,
+                  u8, u8, u8, u8, s16, s16, s16, u8, u8, u8,
+                  u8, u8, u8, f32, f32, u8, u8, s32);
 extern f32 D_800AAC38, D_800AAC3C;
 
 s32 func_151C71A0(Sight71Parameters *arg0) {
@@ -105,7 +164,186 @@ s32 func_151C71A0(Sight71Parameters *arg0) {
     return 1;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/effects/effects_sight/func_151C756C.s")
+
+typedef struct SightBeamLight {
+    u8 field0;
+    u8 field1;
+    s16 field2;
+    u8 field4;
+} SightBeamLight;
+
+void func_1510F800(s32);
+void *func_1510FD20(s32, s32);
+f32 func_150ADA68(void);
+void func_151C9198(struct SightSpawnedEffect **, Sight8FCCVector *, void *, s32, s32, u8, u8, u8, s32);
+s32 func_1516284C(u8 *, s32 *, s32, s32, s32, u8, u8, s32, u8, u8, s32);
+void *func_1513D4B8(s32, s32, u8, u8, u8, u8, u8, s32, u8, s32);
+void *func_10022EC0(void *, const void *, u32);
+s32 func_15145128(f32 *, f32 *, f32 *, f32 *);
+s32 func_151C8FCC(s32, Sight8FCCVector *, Sight8FCCVector *, u8, u8, u8, s32, u8, u8, s32);
+s32 func_151C87AC(void *, s32, s32, s32, s32, s32, s16 *);
+extern s32 D_800BE9F0;
+extern u8 D_800A4AA0;
+
+SightBeamEffect *func_151C756C(f32 *start, s16 *triangle0, f32 *end, s16 *triangle1,
+                               Sight71Parameters *owner, Sight71Parameters *target, u8 red, u8 green,
+                               u8 blue, u8 light, s16 arg10, s16 arg11, s16 arg12, u8 arg13, u8 arg14,
+                               u8 arg15, u8 arg16, u8 arg17, u8 arg18, f32 arg19, f32 arg20, u8 arg21,
+                               u8 arg22, s32 arg23) {
+    SightBeamEffect *effect;
+    Sight8FCCDescriptor descriptor;
+    SightBeamState beam;
+    s32 position[3];
+
+    func_1510F800(0);
+    beam.area0 = func_1510FD20((s32)start[0], (s32)start[2]);
+    beam.area1 = func_1510FD20((s32)end[0], (s32)end[2]);
+    if (beam.area0 == NULL || beam.area1 == NULL) {
+        return NULL;
+    }
+    beam.owner = owner;
+    beam.flags = (arg13 ? 1 : 0) | (arg14 ? 0 : 2) | (arg15 ? 4 : 0) | (arg18 ? 8 : 0) |
+                 (arg21 ? 0x10 : 0);
+    if (!arg21) {
+        owner->disabled = 1;
+    }
+    beam.field98 = arg19;
+    beam.field9C = arg20;
+    beam.field94 = arg17;
+    beam.triangle0 = *(SightBeamTriangle *)triangle0;
+    beam.triangle1 = *(SightBeamTriangle *)triangle1;
+    beam.field7E = arg10;
+    beam.field80 = arg11;
+    beam.field82 = arg12;
+    beam.field84 = arg10 + arg11;
+    beam.field00 = beam.field08 = func_150ADA68() * 1024.0f + -2560.0f + 2048.0f;
+    beam.field04 = beam.field0C = func_150ADA68() * 1024.0f + 1536.0f + 2048.0f;
+    beam.field10 = func_150ADA68() * 768.0f + 768.0f;
+    beam.field14 = func_150ADA68() * 768.0f + 768.0f;
+    beam.field18 = func_150ADA68() * 6.2831855f;
+    beam.field1C = func_150ADA68() * 6.2831855f;
+    beam.field20 = (func_150ADA68() * 80.0f + 50.0f) * 0.001f;
+    beam.field24 = (func_150ADA68() * 80.0f + 50.0f) * 0.001f;
+    {
+        f32 back[3];
+
+        descriptor.scales[0] = end[0] - start[0];
+        descriptor.scales[1] = end[1] - start[1];
+        descriptor.scales[2] = end[2] - start[2];
+        back[0] = -descriptor.scales[0];
+        back[1] = -descriptor.scales[1];
+        back[2] = -descriptor.scales[2];
+        func_151C9198(beam.effects0, (Sight8FCCVector *)start, triangle0, (s32)back, (s32)beam.area0,
+                      red < blue, arg15, arg22, 0);
+        func_151C9198(beam.effects1, (Sight8FCCVector *)end, triangle1, (s32)descriptor.scales,
+                      (s32)beam.area1, red < blue, arg15, arg22, 0);
+        if (beam.effects0[0] == NULL || beam.effects0[1] == NULL || beam.effects0[2] == NULL ||
+            beam.effects1[0] == NULL || beam.effects1[1] == NULL || beam.effects1[2] == NULL) {
+            if (beam.effects0[0] != NULL) {
+                func_1516972C(beam.effects0[0]);
+            }
+            if (beam.effects0[1] != NULL) {
+                func_1516972C(beam.effects0[1]);
+            }
+            if (beam.effects0[2] != NULL) {
+                func_1516972C(beam.effects0[2]);
+            }
+            if (beam.effects1[0] != NULL) {
+                func_1516972C(beam.effects1[0]);
+            }
+            if (beam.effects1[1] != NULL) {
+                func_1516972C(beam.effects1[1]);
+            }
+            if (beam.effects1[2] != NULL) {
+                func_1516972C(beam.effects1[2]);
+            }
+            return NULL;
+        }
+    }
+    beam.field58 = 0;
+    beam.field54 = 0.0f;
+    beam.target = target;
+    if (light) {
+        SightBeamLight lightDesc;
+
+        position[0] = descriptor.scales[0] * 0.5f + start[0];
+        position[1] = descriptor.scales[1] * 0.5f + start[1];
+        position[2] = descriptor.scales[2] * 0.5f + start[2];
+        lightDesc.field0 = 2;
+        lightDesc.field1 = 2;
+        lightDesc.field2 = 300;
+        lightDesc.field4 = 0;
+        beam.light = func_1516284C((u8 *)&lightDesc, position, red, green, blue, 0xFF, 0, 0, 0x10,
+                                   arg22, arg23);
+    } else {
+        beam.light = 0;
+    }
+    descriptor.kind = 0x59;
+    descriptor.mode = 6;
+    descriptor.flags = 0x5A03;
+    descriptor.lifetime = 300;
+    descriptor.callback0 = 0;
+    descriptor.callback1 = 0;
+    descriptor.colors[0] = red;
+    descriptor.colors[1] = green;
+    descriptor.colors[2] = blue;
+    descriptor.colors[3] = 0xFF;
+    descriptor.field14 = 0.0f;
+    descriptor.field18 = 20.0f;
+    descriptor.position = *(Sight8FCCVector *)start;
+    descriptor.direction = *(Sight8FCCVector *)end;
+    descriptor.options = (D_800BE9F0 == 0x36 ? 0 : 0x02000000) | 0x6C0000 | 0x40000000;
+    descriptor.channels[0] = 0xFF;
+    descriptor.channels[1] = 0xFF;
+    descriptor.channels[2] = 0;
+    descriptor.channels[3] = 6;
+    effect = func_1513D4B8((s32)&descriptor, (s32)&D_800A4AA0, 0x1A, 0, 0, 0x18, 0, 0xA0, arg22, arg23);
+    if (effect != NULL) {
+        SightBeamState *state;
+
+        state = &effect->beam;
+        func_10022EC0(state, &beam, sizeof(SightBeamState));
+        {
+            Vec3f direction;
+            f32 length;
+            f32 inverse;
+            Vec3f from0;
+            Vec3f to0;
+            Vec3f from1;
+            Vec3f to1;
+
+            direction = *(Vec3f *)descriptor.scales;
+            if (func_15145128(&direction.x, &direction.x, &length, &inverse) != 0 && arg16) {
+                from0.x = direction.x * 20.0f + start[0];
+                from0.y = direction.y * 20.0f + start[1];
+                from0.z = direction.z * 20.0f + start[2];
+                to0.x = from0.x + direction.x * 500.0f;
+                to0.y = from0.y + direction.y * 500.0f;
+                to0.z = from0.z + direction.z * 500.0f;
+                from1.x = end[0] - direction.x * 20.0f;
+                from1.y = end[1] - direction.y * 20.0f;
+                from1.z = end[2] - direction.z * 20.0f;
+                to1.x = from1.x - direction.x * 500.0f;
+                to1.y = from1.y - direction.y * 500.0f;
+                to1.z = from1.z - direction.z * 500.0f;
+                state->field34 = func_151C8FCC((s32)effect, (Sight8FCCVector *)&from0,
+                                               (Sight8FCCVector *)&to0, red, green, blue,
+                                               (s32)beam.area0, arg15, arg22, arg23);
+                state->field38 = func_151C8FCC((s32)effect, (Sight8FCCVector *)&from1,
+                                               (Sight8FCCVector *)&to1, red, green, blue,
+                                               (s32)beam.area1, arg15, arg22, arg23);
+            } else {
+                state->field34 = 0;
+                state->field38 = 0;
+            }
+        }
+        if (state->light != 0) {
+            func_1000FA64(0x4D0, position[0], position[1], position[2], 0x1F40, 0xFA, 0x64,
+                          func_151C87AC, (s32)state, 0, 8, func_150ADA20() & 0xFF);
+        }
+    }
+    return effect;
+}
 void *func_10022EC0(void *, const void *, u32);
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
@@ -548,22 +786,6 @@ void func_151C899C(void *arg0, void *arg1) {
 void *func_10022EC0(void *, const void *, u32);
 s32 func_151407D0();
 
-typedef struct Sight8FCCVector { s32 words[3]; } Sight8FCCVector;
-typedef struct Sight8FCCDescriptor {
-    u8 kind, mode;
-    u16 flags;
-    s16 lifetime;
-    u8 pad6[2];
-    s32 callback0, callback1;
-    u8 colors[4];
-    f32 field14, field18;
-    Sight8FCCVector position, direction;
-    f32 scales[3];
-    u32 options;
-    u8 channels[4];
-    s32 parameter;
-    u8 pad4C[0xC];
-} Sight8FCCDescriptor;
 
 typedef struct Sight8FCCParameters {
     f32 values[9];

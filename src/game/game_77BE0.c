@@ -6,14 +6,286 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_dense_pointer_families_continued.md
  *
  * TODO: Implement these source-unit functions:
- * - func_1504A730
  * - func_1504B0FC
  * - func_1504BE2C
  *
  * Unmatched members use generated GLOBAL_ASM placeholders below.
  */
 
-#pragma GLOBAL_ASM("asm/nonmatchings/game_77BE0/func_1504A730.s")
+typedef struct Game77BE0AttachmentActor {
+    u8 pad0[0x14];
+    f32 position[3];
+    u8 pad20[0x70];
+    s16 height;
+    u16 attachment;
+} Game77BE0AttachmentActor;
+
+typedef struct Game77BE0Attachment {
+    u8 pad0[0x10];
+    s16 position[3];
+    u8 pad16[0x38];
+    s8 owner;
+    u8 flags;
+    u8 pad50[0x50];
+} Game77BE0Attachment;
+
+typedef struct Game77BE0Target {
+    u8 unk_0[0x37C];
+    f32 unk_37C;
+    f32 unk_380;
+    f32 unk_384;
+} Game77BE0Target;
+
+typedef struct Game77BE0Inner {
+    u8 unk_0[0x56];
+    u8 unk_56;
+    u8 unk_57;
+    u8 unk_58[0x13D];
+    s8 unk_195;
+} Game77BE0Inner;
+
+typedef struct Game77BE0Actor {
+    s32 kind;
+    u8 unk_4[0xE];
+    u16 unk_12;
+    f32 position[3];
+    u8 unk_20[0xC];
+    f32 lastPosition[3];
+    s16 unk_38;
+    u8 unk_3A[0xE];
+    f32 unk_48;
+    u8 unk_4C[0xA8];
+    s32 unk_F4;
+    s32 unk_F8;
+    u8 unk_FC[0x2B];
+    u8 unk_127;
+    u8 unk_128[0xF];
+    u8 unk_137;
+    u8 unk_138[0x4C];
+    u32 unk_184;
+    u8 unk_188[0x42];
+    u8 unk_1CA;
+    u8 unk_1CB[0x91];
+    s32 unk_25C;
+    u8 unk_260[0x14];
+    u8 unk_274;
+    u8 unk_275[0x85];
+    u8 unk_2FA;
+    u8 unk_2FB[0x4];
+    u8 unk_2FF;
+    u8 unk_300;
+    u8 unk_301[0x17];
+    Game77BE0Target *unk_318;
+    Game77BE0Inner *unk_31C;
+    u8 unk_320[0xC];
+} Game77BE0Actor;
+
+typedef struct Game77BE0Config {
+    u8 unk_0[0x49];
+    u8 unk_49;
+    u8 unk_4A;
+} Game77BE0Config;
+
+void func_100226F0(void *, s32);
+s32 func_1504C8BC(void *);
+void func_1504AF10(Game77BE0AttachmentActor *, s32, s32);
+void func_15060F28(u8 *, s32);
+void func_15061B4C(void);
+void func_1507D4F8(s32);
+void func_1507E73C(void *);
+void func_15080C64(void);
+void func_1508295C(s32, s32, s32);
+void func_15085710(s32, s32, s32);
+void func_150A11C4(void *);
+void func_150A278C(void *);
+extern void (*D_80086004[])(void *);
+extern void (*D_8008600C[])(void *);
+extern void (*D_80086014[])(void *);
+extern s8 D_8008FD8C;
+extern u16 D_8008FDBC;
+extern Game77BE0Config *D_800B0DF0;
+extern u8 D_800BE616;
+extern void **D_800BE728;
+extern u8 D_800BE9A0;
+extern f32 D_800BE9A4;
+extern f32 D_800BE9A8;
+extern s32 D_800BE9E4;
+extern u8 D_800BE9EC;
+extern s32 D_800BE9F0;
+extern s8 D_800C3E78;
+extern u16 D_800CBDA0[];
+extern s32 D_800CC250;
+extern s16 D_800CC264;
+extern u8 D_800CC27C;
+extern s32 D_800CC280;
+extern void *D_800CC284;
+extern u8 D_800CC2B8;
+extern s16 D_800CC2BA;
+extern s32 D_800CC2BC;
+extern u8 D_800CC2D0[];
+extern s32 D_800D1548;
+extern void *D_800D154C;
+extern f32 D_800D1550;
+extern u8 D_800D18A8;
+extern u8 D_800D35DC;
+extern s32 D_800DBEF4;
+extern u32 *D_800DBF94;
+
+void func_1504A730(void) {
+    s32 i;
+    Game77BE0Actor *p;
+    s32 result;
+    u8 sp5C[6];
+    f32 limit;
+
+    D_800BE9EC = 0;
+    D_800D1548++;
+    D_800CC250 += D_800BE9A0;
+    D_800C3E78 = 0;
+    D_800CC2BC = 0;
+    func_1508295C(D_800BE9F0, 0, 0);
+    D_800CC2B8 ^= 1;
+    for (i = 0; i < 25; i++) {
+        p = &((Game77BE0Actor *)D_800CC2D0)[i];
+        if (p->kind == 0) {
+            continue;
+        }
+        p->unk_274 = 0;
+        p->unk_300 = 0;
+        p->unk_F4 &= 0xFFEE5FFF;
+        D_800C3E78 = i;
+        if (p->position[1] <= p->unk_38) {
+            if (p->unk_127 == 0xFF) {
+                func_15060F28((u8 *)p, 0);
+                continue;
+            }
+            if (D_800BE616 == 0) {
+                func_1507D4F8(i);
+                continue;
+            }
+        }
+        if (p->unk_2FA == 0) {
+            continue;
+        }
+        D_800D154C = p;
+        p->unk_12 += 1;
+        D_800D35DC = i + 1;
+        D_800CC2BA = 0;
+        result = 0;
+        if (D_800BE616 != 0) {
+            result = func_1504C8BC(p);
+            if (result == 0) {
+                continue;
+            }
+        }
+        limit = 2.0f;
+        if (i < D_8008FD8C) {
+            p->unk_31C->unk_195 -= D_800BE9E4;
+            if (p->unk_31C->unk_195 < 0) {
+                p->unk_31C->unk_195 = 0;
+            }
+            p->unk_31C->unk_57 = 0;
+            if (i < 4) {
+                D_800CC284 = D_800BE728[i];
+            } else {
+                func_100226F0(sp5C, 6);
+                D_800CC284 = sp5C;
+            }
+        }
+        if (p->unk_318 != NULL) {
+            if (p->unk_318->unk_384 == 999.0f) {
+                D_800CC280 = p->unk_318->unk_37C * 182.04445f;
+            } else {
+                D_800CC280 = p->unk_318->unk_384 * 182.04445f;
+            }
+        } else {
+            D_800CC280 = 0;
+        }
+        if (p->unk_127 != 0xFF) {
+            func_150A11C4(p);
+        } else if (p->unk_F8 & 0x400000) {
+            func_150A278C(p);
+        }
+        p->lastPosition[0] = p->position[0];
+        p->lastPosition[1] = p->position[1];
+        p->lastPosition[2] = p->position[2];
+        D_800CC27C = (p->unk_184 >> 28) & 7;
+        {
+            f32 speed = D_800BE9A4;
+
+            if (D_800BE616 != 0 && (D_8008FDBC & 0x100)) {
+                limit = 5.0f;
+            }
+            if (limit < speed) {
+                speed = limit;
+            }
+            D_800D1550 = p->unk_48 * speed;
+            D_800CC264 = D_800D1550 * 100.0f;
+        }
+        if (D_800CC27C >= 6) {
+            D_800CC27C = 0;
+        }
+        if (D_800B0DF0->unk_49 != 0) {
+            D_80086004[D_800B0DF0->unk_49](p);
+        }
+        if (!(p->unk_25C & 0x200)) {
+            if (D_80086014[p->kind] != NULL) {
+                D_80086014[p->kind](p);
+            }
+        }
+        if (p->kind != 0) {
+            func_1507E73C(p);
+            func_1504AF10((Game77BE0AttachmentActor *)p, 0, 0);
+            if (i < D_8008FD8C && D_800D18A8 == 0) {
+                func_15085710(p->unk_127, 5, p->unk_1CA);
+            }
+        }
+        p->unk_2FF = 1;
+        if (result == 2) {
+            D_800BE9E4 = (u16)D_800CC2BA;
+            D_800BE9A4 = D_800BE9E4 * 0.5f;
+            if (D_800BE9A4 != 0.0f) {
+                D_800BE9A8 = 1.0f / D_800BE9A4;
+            } else {
+                D_800BE9A8 = 0.0f;
+            }
+        }
+        if (p->position[0] != p->lastPosition[0] || p->position[1] != p->lastPosition[1] ||
+            p->position[2] != p->lastPosition[2]) {
+            p->unk_300 = 1;
+        }
+        if (D_800B0DF0->unk_4A != 0) {
+            D_8008600C[D_800B0DF0->unk_4A](p);
+        }
+    }
+    {
+        s32 j;
+
+        for (j = 0; j < D_8008FD8C; j++) {
+            p = &((Game77BE0Actor *)D_800CC2D0)[j];
+            if (p->kind == 0) {
+                continue;
+            }
+            if (p->unk_31C == NULL) {
+                continue;
+            }
+            if (p->unk_137 != 0) {
+                if (D_800CBDA0[j] != 0) {
+                    ((Game77BE0Attachment *)D_800DBEF4)[D_800CBDA0[j] - 1].flags |= 0x84;
+                    D_800DBF94[D_800CBDA0[j] - 1] |= 1 << j;
+                }
+                p->unk_31C->unk_56 = 5;
+            } else if (p->unk_31C->unk_56 != 0) {
+                p->unk_31C->unk_56--;
+            }
+        }
+    }
+    func_15061B4C();
+    func_15080C64();
+    D_800D154C = D_800CC2D0;
+    D_800C3E78 = 0;
+    D_800D35DC = 0;
+}
 void func_100226F0(void *, s32);
 void func_150ED578(void *);
 extern s8 D_8008FD8C;
@@ -60,22 +332,6 @@ s32 func_1504AEF4(s32 arg0, s32 arg1) {
     }
     return 0;
 }
-typedef struct Game77BE0AttachmentActor {
-    u8 pad0[0x14];
-    f32 position[3];
-    u8 pad20[0x70];
-    s16 height;
-    u16 attachment;
-} Game77BE0AttachmentActor;
-
-typedef struct Game77BE0Attachment {
-    u8 pad0[0x10];
-    s16 position[3];
-    u8 pad16[0x38];
-    s8 owner;
-    u8 flags;
-    u8 pad50[0x50];
-} Game77BE0Attachment;
 
 extern s32 D_800DBEF4;
 

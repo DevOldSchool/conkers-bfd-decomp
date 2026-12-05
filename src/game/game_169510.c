@@ -177,13 +177,13 @@ void *func_1513C4EC(s32 arg0, s32 arg1, register u8 arg2, register u8 arg3, f32 
     return temp_v0;
 }
 
-void *func_1513C5B0(s32 arg0, s32 arg1, u8 arg2, u8 arg3, f32 arg4,
+void *func_1513C5B0(void *arg0, s32 arg1, u8 arg2, u8 arg3, f32 arg4,
     f32 arg5, f32 arg6, f32 arg7, f32 arg8, u8 arg9, u8 arg10,
     s32 arg11, u8 arg12, s32 arg13) {
     void *temp_v0;
     void *sp3C;
 
-    temp_v0 = func_1513C350(arg0, arg1, arg2, arg3, (s32)arg10,
+    temp_v0 = func_1513C350((s32)arg0, arg1, arg2, arg3, (s32)arg10,
                             0, 0, 0, arg11, (s32)arg12, arg13);
     if (temp_v0 == 0) {
         return 0;
@@ -615,7 +615,7 @@ typedef struct Game169510Effect {
 void func_100226F0(void *, s32);
 extern f32 D_800A5184;
 
-void *func_1513D2F0(s32 arg0, s32 arg1, u8 arg2, u8 arg3, u8 arg4,
+void *func_1513D2F0(void *arg0, void *arg1, u8 arg2, u8 arg3, u8 arg4,
     u8 arg5, u8 arg6, s32 arg7, s32 arg8, s32 arg9, u8 arg10, s32 arg11) {
     Game169510Effect *effect;
     u8 *cursor;
@@ -625,7 +625,7 @@ void *func_1513D2F0(s32 arg0, s32 arg1, u8 arg2, u8 arg3, u8 arg4,
     s32 count;
     void *allocation;
 
-    flags = *(s32 *)(arg0 + 0x40);
+    flags = ((Game169510EffectDescriptor *)arg0)->flags;
     if (flags & 0x800000) {
         kind = 0x56;
     } else if (flags & 0x02000000) {
@@ -643,7 +643,7 @@ void *func_1513D2F0(s32 arg0, s32 arg1, u8 arg2, u8 arg3, u8 arg4,
     if (effect == 0) {
         return 0;
     }
-    func_10022EC0(&effect->descriptor, (void *)arg0, 0x58);
+    func_10022EC0(&effect->descriptor, arg0, 0x58);
     effect->type = arg2;
     effect->variant = arg3;
     effect->flag72 = arg4;
@@ -652,7 +652,7 @@ void *func_1513D2F0(s32 arg0, s32 arg1, u8 arg2, u8 arg3, u8 arg4,
     func_100226F0(effect->instances, 0x10);
     cursor = effect->transform;
     func_1513FFF4(cursor, effect->descriptor.texture, arg6);
-    func_151400D0(cursor, (void *)arg1);
+    func_151400D0(cursor, arg1);
     effect->active = 1;
     effect->state = 0;
     effect->scale = D_800A5184;
@@ -686,13 +686,13 @@ void *func_1513D2F0(s32 arg0, s32 arg1, u8 arg2, u8 arg3, u8 arg4,
     return effect;
 }
 
-void func_1513D4B8(s32 arg0, s32 arg1, u8 arg2, u8 arg3, u8 arg4, u8 arg5, u8 arg6, s32 arg7, u8 arg8, s32 arg9) {
-    func_1513D2F0(arg0, arg1, arg2, arg3, arg4, arg5, arg6, 0, 0, arg7, arg8, arg9);
+void *func_1513D4B8(s32 arg0, s32 arg1, u8 arg2, u8 arg3, u8 arg4, u8 arg5, u8 arg6, s32 arg7, u8 arg8, s32 arg9) {
+    return func_1513D2F0((void *)arg0, (void *)arg1, arg2, arg3, arg4, arg5, arg6, 0, 0, arg7, arg8, arg9);
 }
 extern u8 D_800A4AA0;
 
 void *func_1513D524(void *arg0, u8 arg1, u8 arg2, u8 arg3, u8 arg4, u8 arg5, s32 arg6, u8 arg7, s32 arg8) {
-    return func_1513D2F0((s32)arg0, (s32)&D_800A4AA0, arg1, arg2, arg3, arg4, arg5,
+    return func_1513D2F0(arg0, &D_800A4AA0, arg1, arg2, arg3, arg4, arg5,
                   0, 0, arg6, arg7, arg8);
 }
 s32 func_1513D6FC(void *, s16, f32, f32, s32, s32, s32);
@@ -707,7 +707,7 @@ void *func_1513D594(s32 arg0, s32 arg1, u8 arg2, u8 arg3, u8 arg4,
     if (arg1 == 0) {
         arg1 = (s32)&D_800A4AA0;
     }
-    temp_v0 = func_1513D2F0(arg0, arg1, arg2, arg3, arg4, 0xC, arg5,
+    temp_v0 = func_1513D2F0((void *)arg0, (void *)arg1, arg2, arg3, arg4, 0xC, arg5,
                             arg11, arg12, arg14 + 0x18, arg15, arg16);
     sp3C = temp_v0;
     if ((temp_v0 != 0) &&

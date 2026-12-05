@@ -6,7 +6,6 @@
  *
  * TODO: Implement these source-unit functions:
  * - func_1511575C
- * - func_15115F68
  * - func_15116058
  *
  * Unmatched members use generated GLOBAL_ASM placeholders below.
@@ -120,45 +119,33 @@ void func_15115EDC(void *arg0, void *arg1) {
 }
 extern s32 D_800BE9E4;
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_15115F68 CURRENT (1730) */
-void func_15115F68(void *arg0) {
-    f32 temp_fv0;
-    f32 var_fv1;
-    s32 divisor;
-    s32 packed;
-    s32 increment;
-    s32 upper;
-    s32 lower;
+typedef struct PackedClampValue {
+    /* 0x00 */ f32 value;
+    /* 0x04 */ u8 unk_04[0x38];
+    /* 0x3C */ s32 packed;
+    /* 0x40 */ u8 unk_40[0x3C];
+    /* 0x7C */ f32 unk_7C;
+    /* 0x80 */ f32 unk_80;
+} PackedClampValue;
 
-    packed = *(s32 *)((u8 *)arg0 + 0x3C);
-    divisor = packed;
-    increment = packed >> 16;
-    upper = packed >> 8;
-    lower = packed >> 24;
-    divisor = (s8)divisor;
-    increment = (s8)increment;
-    upper = (s8)upper;
-    lower = (s8)lower;
-    if ((s8)packed != 0) {
-        *(f32 *)arg0 += *(f32 *)((u8 *)arg0 + 0x7C) / (f32)divisor + (f32)increment;
+void func_15115F68(PackedClampValue *arg0) {
+    // RULE-EXCEPTION: layout, one declarator per line changes the bytes
+    s8 divisor = arg0->packed, increment = arg0->packed >> 16;
+    s8 upper = arg0->packed >> 8, lower = arg0->packed >> 24;
+
+    if (divisor != 0) {
+        arg0->value += arg0->unk_7C / (f32)divisor + (f32)increment;
     } else {
-        *(f32 *)arg0 += (f32)(increment * D_800BE9E4);
+        arg0->value += (f32)(increment * D_800BE9E4);
     }
-    temp_fv0 = *(f32 *)arg0;
-    var_fv1 = (f32)upper;
-    if (var_fv1 < temp_fv0) {
-        *(f32 *)arg0 = var_fv1;
-    } else {
-        var_fv1 = (f32)lower;
-        if (temp_fv0 < var_fv1) {
-            *(f32 *)arg0 = var_fv1;
-        }
+    if (arg0->value > upper) {
+        arg0->value = upper;
+    } else if (arg0->value < lower) {
+        arg0->value = lower;
     }
-    *(f32 *)((u8 *)arg0 + 0x80) = 0.0f;
-    *(f32 *)((u8 *)arg0 + 0x7C) = 0.0f;
+    arg0->unk_80 = 0.0f;
+    arg0->unk_7C = 0.0f;
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_15115F68 */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_142A70/func_15115F68.s")
 extern u8 D_800BE9C0;
 
 #if 0 /* CONKER_DEFERRED_CANDIDATE func_15116058 CURRENT (1165) */

@@ -81,5 +81,29 @@ class TrimGameRodataTests(unittest.TestCase):
             self.assertEqual(rodata_header(base.read_bytes()), (0x4, 4))
 
 
+def elf_with_section_symbol(payload: bytes) -> bytes:
+    """elf_with_rodata plus a .symtab holding the .rodata section symbol."""
+    base = bytearray(elf_with_rodata(payload))
+    shoff, = struct.unpack_from(">I", base, 0x20)
+    sections = [list(struct.unpack_from(">10I", base, shoff + i * 40)) for i in range(3)]
+    symtab_offset = shoff
+    symbols = bytes(16) + struct.pack(">IIIBBH", 0, 0, len(payload), 3, 0, 1)
+    sections.append([0, 2, 0, 0, symtab_offset, len(symbols), 0, 1, 4, 16])
+    body = bytes(base[:shoff]) + symbols
+    struct.pack_into(">I", (body := bytearray(body)), 0x20, len(body))
+    struct.pack_into(">H", body, 0x30, 4)
+    return bytes(body) + b"".join(struct.pack(">10I", *section) for section in sections)
+
+
+class SectionSymbolTests(unittest.TestCase):
+    def test_section_symbol_extent_follows_the_trim(self):
+        trimmed = trim_game_rodata.trim_rodata(elf_with_section_symbol(bytes(range(1, 57)) + bytes(8)), 0x38)
+        self.assertEqual(rodata_header(trimmed), (0x38, 4))
+        shoff, = struct.unpack_from(">I", trimmed, 0x20)
+        symtab = struct.unpack_from(">10I", trimmed, shoff + 3 * 40)
+        _, value, extent, _, _, shndx = struct.unpack_from(">IIIBBH", trimmed, symtab[4] + 16)
+        self.assertEqual((value, extent, shndx), (0, 0x38, 1))
+
+
 if __name__ == "__main__":
     unittest.main()

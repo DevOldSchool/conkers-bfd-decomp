@@ -9,7 +9,6 @@
  * TODO: Implement these source-unit functions:
  * - func_151E89A0
  * - func_151E966C
- * - func_151EA15C
  * - func_151EB06C
  * - func_151EC3E8
  * - func_151EC648
@@ -22,7 +21,7 @@
 typedef void *(*Game215960Dispatch)(void *);
 typedef struct {
     u8 pad0[0x1D0];
-    s32 field_1D0;
+    u8 *field_1D0;
 } Game215960State;
 
 typedef struct Game215960Command Game215960Command;
@@ -77,7 +76,7 @@ void *func_151E84B0(void *arg0) {
     }
     if (effect != 0) {
         func_1504332C(0xFF, 0xFF, 0xFF, 0xFF);
-        func_15042D94(0x94, 0xC8, 0x81, ((s32 *)D_800E0BD8)[effect]);
+        func_15042D94(0x94, 0xC8, 0x81, ((u8 **)D_800E0BD8)[effect]);
     }
     D_8003C8E0 = 0;
     return arg0;
@@ -241,6 +240,25 @@ Game215960Command *func_151E966C(Game215960Command *arg0, s32 arg1, s32 arg2, s8
 }
 #endif /* CONKER_DEFERRED_CANDIDATE func_151E966C */
 #pragma GLOBAL_ASM("asm/nonmatchings/game_215960/func_151E966C.s")
+typedef struct Game215960PlayerStats {
+    u8 unk_0[0x1AA];
+    s16 unk_1AA;
+} Game215960PlayerStats;
+
+typedef struct Game215960PlayerSlot {
+    Game215960PlayerStats *stats;
+    u8 unk_4[0x328];
+} Game215960PlayerSlot;
+
+typedef struct Game215960MenuPlayer {
+    s16 unk_0;
+    s16 unk_2;
+    s16 unk_4;
+    s16 unk_6;
+    s16 unk_8;
+    s16 unk_A;
+} Game215960MenuPlayer;
+
 typedef struct {
     f32 amount;
     u8 pad04[4];
@@ -253,6 +271,8 @@ typedef struct {
     s8 rules;
     u8 pad43[3];
     s16 scores[4];
+    u8 pad4E[0x16];
+    Game215960MenuPlayer players[4];
 } Game215960Menu;
 
 extern Game215960Menu *D_8008FDD4;
@@ -262,7 +282,7 @@ extern u8 D_D10[];
 extern s16 D_800E0AA0[];
 extern s8 D_800E0C00[];
 extern u8 D_800CC2D0[];
-extern char D_800ABAA0[], D_800ABAA4[];
+extern u8 D_800ABAA0[], D_800ABAA4[];
 s32 func_150859AC(s16, s16);
 s32 func_1510D0EC(s32, s32 *, s32, s32);
 Game215960Command *func_151E86E4(Game215960Command *, s32, s32, s32, s32, s32, s32, s32, s32, s32);
@@ -352,11 +372,196 @@ Game215960Command *func_151E9D18(Game215960Command *arg0, s32 arg1, s32 arg2) {
     arg0 = func_151E86E4(arg0, 0x108, y, 0x148, y + 0x40, 0, leftS, t, 0x400, 0x400);
     arg0 = func_151E86E4(arg0, 0x318, y, 0x358, y + 0x40, 0, 0, t + rightS, 0x400, 0x400);
     func_1504332C(0xC0, 0xC0, 0xC0, 0xFF);
-    func_15042D94(0x4F, (y >> 2) + 1, 0x80, (s32)D_800ABAA0, blue);
-    func_15042D94(0xD3, (y >> 2) + 1, 0x80, (s32)D_800ABAA4, red);
+    func_15042D94(0x4F, (y >> 2) + 1, 0x80, D_800ABAA0, blue);
+    func_15042D94(0xD3, (y >> 2) + 1, 0x80, D_800ABAA4, red);
     return arg0;
 }
-#pragma GLOBAL_ASM("asm/nonmatchings/game_215960/func_151EA15C.s")
+Game215960Command *func_151E966C(Game215960Command *, s32, s32, s8, u8);
+extern s8 D_80087270[];
+extern s8 D_8008FD7C;
+extern s8 D_8008FDC8;
+extern s8 D_8008FE44[];
+extern u8 D_800ABAA8[], D_800ABAAC[], D_800ABAB0[], D_800ABAB8[], D_800ABABC[], D_800ABAC0[], D_800ABAC4[];
+extern Game215960PlayerSlot D_800CC5EC[];
+extern s8 D_800E0AC0[];
+extern s16 D_800E0AD0[];
+extern u8 D_843[], D_887[], D_888[];
+extern u8 D_80090028[];
+
+Game215960Command *func_151EA15C(Game215960Command *arg0, s32 arg1, s32 arg2, s32 arg3) {
+    s32 texture;
+    s32 i;
+    s32 y;
+    s32 frame;
+    u8 alpha;
+    s32 x;
+    s32 left;
+    s32 top;
+    s32 base;
+    s32 percent;
+    s32 total;
+    s32 column;
+    s32 team;
+    s8 showZero;
+    s8 loaded;
+    s8 teams;
+    s8 rank;
+
+    if (D_8008FDD4->rules == 11 || D_8008FDD4->rules == 12) {
+        if (arg3 != 0) {
+            return arg0;
+        }
+        gDPPipeSync(arg0++);
+        gDPSetEnvColor(arg0++, 0xFF, 0xFF, 0xFF, arg2);
+        gDPSetCombine(arg0++, 0x12D225, 0xFFA7FFFF);
+        texture = func_1510D0EC((s32)D_843, NULL, 3, 0);
+        if (texture == (s32)0x80000000) {
+            return arg0;
+        }
+        gDPLoadTextureBlockS(arg0++, texture, G_IM_FMT_RGBA, G_IM_SIZ_32b, 32, 32, 0, G_TX_CLAMP, G_TX_CLAMP, 5, 5, G_TX_NOLOD, G_TX_NOLOD);
+        gDPSetOtherMode(arg0++, 0x2C3F, 0x504244);
+        y = 0x48;
+        for (i = 0; i < 4; i++) {
+            if (D_8008FE44[i] >= 0) {
+                frame = D_8008FE44[i] & 3;
+                arg0 = func_151E86E4(arg0, 0x120, (y - 2) << 2, 0x160, (y + 0xE) << 2, 0, (frame & 1) << 9, (frame >> 1) << 9, 0x400, 0x400);
+                y += 0x12;
+            }
+        }
+        return arg0;
+    }
+    y = arg1;
+    if (D_8008FDC0 & 1) {
+        x = 0x1A;
+    } else {
+        x = 0x34;
+    }
+    if (D_800E0B94 != 0 && D_8008FDC8 != 0) {
+        y = arg1 - 0x28;
+    }
+    alpha = arg2;
+    func_1504332C(0xFF, 0xFF, 0xFF, alpha);
+    if (D_800E0BD3 == 2) {
+        base = 9;
+        teams = 1;
+    } else {
+        base = 0x5E;
+        teams = 0;
+    }
+    if (D_8008FDD4->rules == 8) {
+        showZero = 0;
+    } else {
+        showZero = 1;
+    }
+    gDPPipeSync(arg0++);
+    gDPSetEnvColor(arg0++, 0xFF, 0xFF, 0xFF, arg2);
+    gDPSetCombine(arg0++, 0x12D225, 0xFFA7FFFF);
+    loaded = 0;
+    for (i = 0; i < 4; i++) {
+        if (D_8008FE44[i] >= 0 && D_80087270[i] != 10) {
+            team = D_800E0C00[i];
+            if (team != 0 || (team == 0 && showZero != 0)) { // RULE-EXCEPTION: redundant condition; the reference tests team twice (bnez s6 at 0x1EA4E8 and 0x1EA4F0), cf. game_50D80.c
+                if (!loaded) {
+                    texture = func_1510D0EC((s32)D_887, NULL, 3, 0);
+                    if (texture == (s32)0x80000000) {
+                        return arg0;
+                    }
+                    gDPLoadTextureBlockS(arg0++, texture, G_IM_FMT_RGBA, G_IM_SIZ_32b, 32, 32, 0, G_TX_CLAMP, G_TX_CLAMP, 5, 5, G_TX_NOLOD, G_TX_NOLOD);
+                    gDPSetOtherMode(arg0++, 0xC3F, 0x504244);
+                    left = (x - 0x28) << 2;
+                    if (D_8008FDC0 & 1) {
+                        top = (y - 0x11) << 2;
+                        arg0 = func_151E86E4(arg0, left + 0x1D4, top, left + 0x214, top + 0x40, 0, 0x200, 0, 0x400, 0x400);
+                        left += 0x78;
+                    }
+                    top = (y - 0x11) << 2;
+                    left += 0x1D4;
+                    if (D_8008FDD4->rules == 1) {
+                        left -= 0x78;
+                    }
+                    arg0 = func_151E86E4(arg0, left + 0x164, top, left + 0x1A4, top + 0x3C, 0, 0, 0x200, 0x400, 0x400);
+                    if (D_8008FDD4->rules == 1) {
+                        left += 0x78;
+                    }
+                    gDPPipeSync(arg0++);
+                    texture = func_1510D0EC((s32)D_888, NULL, 3, 0);
+                    if (texture == (s32)0x80000000) {
+                        return arg0;
+                    }
+                    gDPLoadTextureBlockS(arg0++, texture, G_IM_FMT_RGBA, G_IM_SIZ_32b, 32, 32, 0, G_TX_CLAMP, G_TX_CLAMP, 5, 5, G_TX_NOLOD, G_TX_NOLOD);
+                    arg0 = func_151E86E4(arg0, left, top, left + 0x40, top + 0x40, 0, 0x200, 0, 0x400, 0x400);
+                    left += 0x74;
+                    arg0 = func_151E86E4(arg0, left, top, left + 0x40, top + 0x40, 0, 0, 0, 0x400, 0x400);
+                    if (D_8008FDD4->rules != 1) {
+                        left += 0x4C;
+                        arg0 = func_151E86E4(arg0, left, top, left + 0x80, top + 0x40, 0, 0, 0x200, 0x400, 0x400);
+                    }
+                    gDPPipeSync(arg0++);
+                    texture = func_1510D0EC((s32)D_843, NULL, 3, 0);
+                    if (texture == (s32)0x80000000) {
+                        return arg0;
+                    }
+                    gDPLoadTextureBlockS(arg0++, texture, G_IM_FMT_RGBA, G_IM_SIZ_32b, 32, 32, 0, G_TX_CLAMP, G_TX_CLAMP, 5, 5, G_TX_NOLOD, G_TX_NOLOD);
+                    gDPSetOtherMode(arg0++, 0x2C3F, 0x504244);
+                    loaded = 1;
+                }
+                func_1504332C(D_800ABA90[team][0], D_800ABA90[team][1], D_800ABA90[team][2], alpha);
+                percent = 0;
+                frame = D_8008FE44[i] & 3;
+                arg0 = func_151E86E4(arg0, (x + 8) << 2, (y - 2) << 2, (x + 0x18) << 2, (y + 0xE) << 2, 0, (frame & 1) << 9, (frame >> 1) << 9, 0x400, 0x400);
+                if (arg3 != 0) {
+                    total = D_800CC5EC[i].stats->unk_1AA;
+                } else {
+                    total = D_8008FDD4->players[i].unk_8;
+                }
+                if (total > 0) {
+                    percent = D_8008FDD4->players[i].unk_2 * 100 / total;
+                }
+                if (percent >= 10000) {
+                    percent = 9999;
+                }
+                if (D_8008FDC8 != 0) {
+                    team = i;
+                }
+                column = x;
+                rank = D_800E0AC0[team] - 1;
+                if (rank < 0) {
+                    rank = 0;
+                }
+                func_15042D94(column + 0x3C, y, 0x81, D_800ABAA8, ((u8 **)D_800E0BD8)[rank + base]);
+                if (D_8008FDC0 & 1) {
+                    func_15042D94(column + 0x54, y, 0x81, D_800ABAAC, D_800E0AA0[team]);
+                    column = x + 0x1E;
+                }
+                column += 0x58;
+                func_15042D94(column, y, 0x81, D_800ABAB0, percent);
+                column += 0x1A;
+                func_15042D94(column, y, 0x81, D_800ABAB8, D_8008FDD4->scores[i]);
+                column += 0x1E;
+                if (D_8008FDD4->rules != 1) {
+                    if (D_80087270[i] == 9 || (i == 0 && D_8008FD7C == 9)) {
+                        func_15042D94(column, y, 0x81, D_800ABABC);
+                    } else {
+                        func_15042D94(column, y, 0x81, D_800ABAC0, D_8008FDD4->players[i].unk_6);
+                    }
+                    column += 0x1E;
+                }
+                func_15042D94(column, y, 0x81, D_800ABAC4, D_800E0AD0[i]);
+                y += 0xF;
+            }
+        }
+    }
+    if (D_8008FDC0 & 0x6340) {
+        // RULE-EXCEPTION: layout, splitting the statement changes the bytes
+        { Game215960Command *command = arg0++; command->w0 = 0xDE000000; command->w1 = (u32)D_80090028; }
+        gDPSetCombine(arg0++, 0x12FE25, 0xFFFFF3F9);
+        arg0 = func_151E9D18(arg0, 0x320, teams);
+    }
+    if (arg3 != 0 && (D_8008FDC0 & 1)) {
+        arg0 = func_151E966C(arg0, 0x320, -1, 1, teams);
+    }
+    return arg0;
+}
 typedef struct GameEADFCPowers { s32 value[7]; } GameEADFCPowers;
 extern GameEADFCPowers D_8009009C;
 extern s32 D_80090074[];
@@ -397,9 +602,8 @@ Game215960Command *func_151EADFC(Game215960Command *arg0, s32 arg1, s32 arg2, s3
 
 #pragma GLOBAL_ASM("asm/nonmatchings/game_215960/func_151EB06C.s")
 extern s16 D_8008FDCC;
-extern s32 func_151EA15C(s32, s32, s16, s32);
 
-s32 func_151EB930(s32 arg0) {
+Game215960Command *func_151EB930(Game215960Command *arg0) {
     if (D_8008FDCC != 0) {
         arg0 = func_151EA15C(arg0, 0x6A, D_8008FDCC, 0);
     }
@@ -454,7 +658,7 @@ s32 func_151EB96C(s32 arg0) {
     firstX = x;
     text = ((u8 **)D_800E0BD8)[index];
     while (text[0] != 0x2A) {
-        func_15042D94(0x94, x, 1, (s32)text);
+        func_15042D94(0x94, x, 1, text);
         func_1504332C(0xFF, 0xFF, 0xFF, opacity);
         if (x == firstX) {
             x += 0xC;
@@ -513,7 +717,7 @@ Game215960Command *func_151EBB50(Game215960Command *arg0) {
         }
         func_150432BC(scale);
         func_1504332C(0xFF, 0, 0, alpha);
-        func_15042D94(0x94, 0x69, 1, ((s32 *)D_800E0BD8)[0x238 / 4]);
+        func_15042D94(0x94, 0x69, 1, ((u8 **)D_800E0BD8)[0x238 / 4]);
         func_150432BC(1.0f);
     } else if (D_800E0A90 < 0x21C) {
         if (D_800E0A90 < 0x12C) {
@@ -537,20 +741,20 @@ Game215960Command *func_151EBB50(Game215960Command *arg0) {
         { Game215960Command *command = arg0++; command->w0 = 0xFB000000; command->w1 = _SHIFTL(255, 24, 8) | _SHIFTL(255, 16, 8) | _SHIFTL(255, 8, 8) | _SHIFTL(alpha, 0, 8); }
         arg0 = func_151ED430(arg0, D_800917EC, 0x92, 0x1C, 2, 1, 1.0f, 0);
         func_1504332C(0xFF, 0xFF, 0xFF, alpha);
-        func_15042D94(0x94, 0x9D, 1, ((s32 *)D_800E0BD8)[0x204 / 4]);
-        func_15042D94(0x94, 0xAA, 1, ((s32 *)D_800E0BD8)[0x208 / 4]);
-        func_15042D94(0x94, 0xBC, 1, ((s32 *)D_800E0BD8)[0x20C / 4]);
+        func_15042D94(0x94, 0x9D, 1, ((u8 **)D_800E0BD8)[0x204 / 4]);
+        func_15042D94(0x94, 0xAA, 1, ((u8 **)D_800E0BD8)[0x208 / 4]);
+        func_15042D94(0x94, 0xBC, 1, ((u8 **)D_800E0BD8)[0x20C / 4]);
         func_150432BC(D_800ABAE8);
-        func_15042D94(0x94, 0x2D, 1, ((s32 *)D_800E0BD8)[0x210 / 4]);
-        func_15042D94(0x94, 0x37, 1, ((s32 *)D_800E0BD8)[0x214 / 4]);
-        func_15042D94(0x94, 0x41, 1, ((s32 *)D_800E0BD8)[0x218 / 4]);
-        func_15042D94(0x94, 0x4B, 1, ((s32 *)D_800E0BD8)[0x21C / 4]);
-        func_15042D94(0x94, 0x55, 1, ((s32 *)D_800E0BD8)[0x220 / 4]);
-        func_15042D94(0x94, 0x5F, 1, ((s32 *)D_800E0BD8)[0x224 / 4]);
-        func_15042D94(0x94, 0x69, 1, ((s32 *)D_800E0BD8)[0x228 / 4]);
-        func_15042D94(0x94, 0x73, 1, ((s32 *)D_800E0BD8)[0x22C / 4]);
-        func_15042D94(0x94, 0x7D, 1, ((s32 *)D_800E0BD8)[0x230 / 4]);
-        func_15042D94(0x94, 0x87, 1, ((s32 *)D_800E0BD8)[0x234 / 4]);
+        func_15042D94(0x94, 0x2D, 1, ((u8 **)D_800E0BD8)[0x210 / 4]);
+        func_15042D94(0x94, 0x37, 1, ((u8 **)D_800E0BD8)[0x214 / 4]);
+        func_15042D94(0x94, 0x41, 1, ((u8 **)D_800E0BD8)[0x218 / 4]);
+        func_15042D94(0x94, 0x4B, 1, ((u8 **)D_800E0BD8)[0x21C / 4]);
+        func_15042D94(0x94, 0x55, 1, ((u8 **)D_800E0BD8)[0x220 / 4]);
+        func_15042D94(0x94, 0x5F, 1, ((u8 **)D_800E0BD8)[0x224 / 4]);
+        func_15042D94(0x94, 0x69, 1, ((u8 **)D_800E0BD8)[0x228 / 4]);
+        func_15042D94(0x94, 0x73, 1, ((u8 **)D_800E0BD8)[0x22C / 4]);
+        func_15042D94(0x94, 0x7D, 1, ((u8 **)D_800E0BD8)[0x230 / 4]);
+        func_15042D94(0x94, 0x87, 1, ((u8 **)D_800E0BD8)[0x234 / 4]);
         func_150432BC(1.0f);
         { Game215960Command *command = arg0++; command->w0 = 0xE7000000; command->w1 = 0; }
         { Game215960Command *command = arg0++; command->w0 = 0xFB000000; command->w1 = _SHIFTL(255, 24, 8) | _SHIFTL(255, 16, 8) | _SHIFTL(255, 8, 8) | _SHIFTL(alpha, 0, 8); }

@@ -67,3 +67,29 @@ The match also names three fields that the trail reads and that were padding:
 `CharacterFlamethrowerState.width` (+0x2C), `alpha3A` (+0x3A) and `texture144`
 (+0x144), and the moving point's `alpha` (+0x20) and `texture` (+0x24). The
 record sizes do not change.
+
+## func_1519A9A4 sub-pool (round-33)
+
+`func_1519A9A4` advances the flame jet, wraps its phase with `16383.0f` and
+spawns sparks whose packet scales are `24.222889f` and `3.4404585f`. Its raw
+HI16/LO16 pairs (`0x1519ADBC`/`0x1519ADC0`, `0x1519B0B8`/`0x1519B128`,
+`0x1519B168`/`0x1519B170`) load `0x800A8AE8`, `0x800A8AEC` and `0x800A8AF0`,
+which the checksum-validated archive holds as `467FFC00`, `41C1C87A` and
+`405C3079`. No other reference function loads those words. The words
+`0x800A8AE0` (`3D03126F`, 0.032) and `0x800A8AE4` (`C61C4000`, -10000.0) stay
+extern reads of the still-raw `func_15199C34`, and `0x800A8AF8` stays an extern
+read of `func_1519C9C4`.
+
+`func_1519A9A4` lies between `func_151987CC` and `func_1519B4B8`, so the
+object's `.rodata` is now `451c4000 467ffc00 41c1c87a 405c3079 469c4000
+3dcccccd 3d4ccccd 00000000` (0x20 bytes, 0x1C payload, no data relocations).
+The splitter layout becomes four pools: `.rodata.characterflamethrower_0`
+(0x4 at 0x800A8ADC), `.rodata.characterflamethrower_4` (0xC at 0x800A8AE8,
+new), `.rodata.characterflamethrower_10` (0x4 at 0x800A8AF4, formerly `_4`)
+and `.rodata.characterflamethrower_14` (0x8 at 0x800A8AFC, formerly `_8`),
+each with an exact linker payload assertion and a matching
+`config/data/us.json` record; the zero tail is dropped by the game data link.
+
+The match also types `func_1513D2F0`'s packet and texture arguments as
+`void *` in its definition (`src/game/game_169510.c`), as its body already
+uses them; that change is byte-neutral for `game_169510.c`.

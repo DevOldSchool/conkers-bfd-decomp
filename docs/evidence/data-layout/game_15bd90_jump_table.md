@@ -32,3 +32,20 @@ trip the size assertion and require the mapping to move to `0x800A3740`.
 
 Focused matching, source-unit integration and clean batch verification remain
 separate required checks.
+
+## func_1512E8E0 literals (round-33)
+
+`func_1512E8E0` is now matched in C with its eleven float literals written in
+place. Read from the checksum-validated US game-data archive with
+`rom_game_data`, `0x800A3740` through `0x800A3768` hold `56B5E621` (1e14f),
+`3C8EFA35` (0.017453292f) twice, `3D23D70A` (0.04f), `3D23D70A`, `3BA3D70A`
+(0.005f), `3D23D70A`, `3B23D70A` (0.0025f), `3D23D70A`, `3C23D70A` (0.01f) and
+`3C75C28F` (0.015f), in the order the function emits them.
+
+As predicted above, the literals now open the object's `.rodata` at offsets
+0x0 through 0x28 and the thirty-word table follows at offset 0x2C. The mapping
+in `config/game/us-rodata.ld` therefore moves to `0x800A3740` and the size
+assertion grows from the 0x78 table payload to the 0xA4 literal and table
+payload; `scripts/trim_game_rodata.py` drops the zero alignment tail. The table
+still links at `0x800A376C`, the section still ends at `0x800A37E4`, and
+`config/data/us.json` records the owner at the new start address.

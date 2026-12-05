@@ -6,7 +6,6 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_emission_descriptor_groups.md
  *
  * TODO: Implement these source-unit functions:
- * - func_15150400
  * - func_1515080C
  * - func_15152520
  *
@@ -314,7 +313,124 @@ void func_15150178(s16 *arg0, Game17CAF0ParticleConfig *config, s32 arg2, u8 arg
         } while (count != 0);
     }
 }
-#pragma GLOBAL_ASM("asm/nonmatchings/game_17CAF0/func_15150400.s")
+void *func_1513264C(void *, s32, s32, s32, s32, u8, s32);
+void *func_10022EC0(void *, const void *, u32);
+
+typedef struct Game150400Config {
+    s32 countBase, countRange;
+    f32 position[3];
+    f32 distanceBase, distanceRange;
+    f32 field1C, field20;
+    s16 lifeBase, lifeRange;
+    f32 sizeBase, sizeRange;
+    f32 jitter;
+    s32 field34;
+    f32 chance;
+    f32 speedBase, speedRange;
+    f32 field44;
+    s32 *kinds;
+    f32 *scales;
+    u32 kindCount;
+    f32 offset;
+    u8 flags;
+    u8 field59;
+    u32 copySize;
+    void *copySource;
+} Game150400Config;
+
+typedef struct Game150400Particle {
+    f32 field00, speed, field08, size;
+    f32 angles[3];
+    f32 scale[3];
+    f32 position[3];
+    f32 direction[3];
+    f32 jitter[3];
+    f32 field4C;
+    s32 flags;
+    s16 life, kind;
+    u8 field58;
+    s32 field5C;
+    u8 field60, field61, field62, field63;
+    u8 field64, field65, field66, field67;
+    u8 field68;
+    s8 field69;
+    u8 field6A;
+    s32 field6C;
+    u8 field70;
+    s16 field72, field74;
+    s32 field78;
+} Game150400Particle;
+
+void func_15150400(Game150400Config *arg0, s16 *arg1, u8 arg2, s32 arg3) {
+    u8 *result;
+    Game150400Particle particle;
+    s32 count;
+    s16 angle;
+    s16 pitch;
+
+    particle.scale[0] = 1.0f;
+    particle.scale[1] = 1.0f;
+    particle.scale[2] = 1.0f;
+    particle.jitter[1] = 0.0f;
+    particle.flags = ((arg0->flags & 1) ? 0x800 : 0) | 0x21E8 | 1 | 0x10000;
+    particle.field58 = 0;
+    particle.field5C = 0;
+    particle.field60 = 0xFF;
+    particle.field62 = 0;
+    particle.field64 = 0;
+    particle.field65 = 0;
+    particle.field66 = 0;
+    particle.field67 = 0;
+    particle.field68 = 2;
+    particle.field69 = -1;
+    particle.field6A = 0;
+    particle.field6C = 0;
+    particle.field70 = 0;
+    particle.field72 = 0xC;
+    particle.field74 = 0x15;
+    particle.field78 = 0;
+    count = (func_150ADA20() % (arg0->countRange + 1)) + arg0->countBase;
+    if (count != 0) {
+        do {
+            angle = arg1[0] + func_150ADA20() % (arg1[1] + 1);
+            pitch = arg1[2] + func_150ADA20() % (arg1[3] + 1);
+            if (func_150ADA68() < arg0->chance) {
+                particle.field61 = 0xD;
+                particle.field63 = arg0->field59;
+            } else {
+                particle.field61 = 8;
+                particle.field63 = 0;
+            }
+            particle.speed = func_150ADA68() * arg0->speedRange + arg0->speedBase;
+            particle.angles[0] = func_150ADA68() * 360.0f;
+            particle.angles[1] = func_150ADA68() * 360.0f;
+            particle.angles[2] = func_150ADA68() * 360.0f;
+            func_15143794(angle, pitch, func_150ADA68() * arg0->distanceRange + arg0->distanceBase, particle.direction);
+            particle.jitter[0] = func_150ADA68() * (arg0->jitter + arg0->jitter) - arg0->jitter;
+            particle.jitter[2] = func_150ADA68() * (arg0->jitter + arg0->jitter) - arg0->jitter;
+            particle.field4C = func_150ADA68() * arg0->field20 + arg0->field1C;
+            particle.life = (func_150ADA20() % (arg0->lifeRange + 1)) + arg0->lifeBase;
+            func_15143794(angle, pitch, arg0->offset, particle.position);
+            particle.position[0] += arg0->position[0];
+            particle.position[1] += arg0->position[1];
+            particle.position[2] += arg0->position[2];
+            {
+                s32 index;
+
+                index = func_150ADA20() % arg0->kindCount;
+                particle.kind = arg0->kinds[index];
+                particle.size = (arg0->sizeBase + func_150ADA68() * arg0->sizeRange) * arg0->scales[index];
+                particle.field08 = particle.size;
+                particle.field00 = arg0->field44 * particle.field08;
+                result = func_1513264C(&particle, (arg0->flags & 1) ? 3 : 0, 0xFF, arg0->field34, arg0->copySize, arg2, arg3);
+                if ((s32)arg0->copySize > 0 && result != NULL) {
+                    func_10022EC0(result + 0x170, arg0->copySource, arg0->copySize);
+                }
+            }
+            count--;
+        } while (count != 0);
+    }
+}
 #pragma GLOBAL_ASM("asm/nonmatchings/game_17CAF0/func_1515080C.s")
 typedef struct Game150D1CConfig {
     s32 countBase, countRange;
@@ -1561,11 +1677,11 @@ typedef struct {
 
 void func_15153CCC(void *, Game153CCCConfig *, void *, u8, s32);
 
-void func_15153C84(s32 arg0, s32 arg1, s32 arg2, u8 arg3, s32 arg4) {
+void func_15153C84(s32 arg0, Game153CCCConfig *arg1, void *arg2, u8 arg3, s32 arg4) {
     u8 sp24[0x30];
 
     func_1514F640(arg0, sp24 + 4);
-    func_15153CCC(sp24 + 4, (Game153CCCConfig *)arg1, (void *)arg2, arg3, arg4);
+    func_15153CCC(sp24 + 4, arg1, arg2, arg3, arg4);
 }
 
 void *func_151DA6F8(f32 *, f32 *, f32, s16, u8, f32, s32, u8, f32, f32, u8, u8, void *, s16, s16, s32, u8, s32);

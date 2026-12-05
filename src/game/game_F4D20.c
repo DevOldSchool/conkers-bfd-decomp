@@ -7,7 +7,6 @@
  *
  * TODO: Implement these source-unit functions:
  * - func_150C79BC
- * - func_150C7C90
  *
  * Unmatched members use generated GLOBAL_ASM placeholders below.
  */
@@ -133,8 +132,11 @@ void func_150C79BC(s32 arg0) {
 #endif /* CONKER_DEFERRED_CANDIDATE func_150C79BC */
 #pragma GLOBAL_ASM("asm/nonmatchings/game_F4D20/func_150C79BC.s")
 typedef struct GameF4D20Entry7C90 {
-    s8 marker;
-    u8 pad1[7];
+    union {
+        s8 marker;
+        s32 bits;
+    } head;
+    u8 unk_4[4];
 } GameF4D20Entry7C90;
 
 typedef struct GameF4D20State7C90 {
@@ -151,24 +153,24 @@ typedef struct GameF4D20Object7C90 {
     s16 angle;
 } GameF4D20Object7C90;
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_150C7C90 */
 void func_150C7C90(GameF4D20State7C90 *arg0) {
     s32 angle;
-    s32 *entry;
+    GameF4D20Entry7C90 *entry;
     s32 index;
     s32 current;
 
     current = arg0->index;
     if (current == 0) {
-        entry = (s32 *)arg0->entries;
+        // RULE-EXCEPTION: pointer local reused for array base then selected element, 150C7CA8 lw a1,0x1C(a2) scan base and 150C7CEC addu a1,t0,t1 element share one variable
+        entry = arg0->entries;
         index = 0;
-        while (*(s8 *)((index << 3) + (s32)entry) != -14) {
+        while ((entry + index)->head.marker != -14) {
             index++;
         }
         arg0->index = index;
         current = index;
     }
-    entry = (s32 *)&arg0->entries[current];
+    entry = &arg0->entries[current];
     angle = -0x29D - ((GameF4D20Object7C90 *)func_151149AC(arg0->flags & 0xFF))->angle;
     if (arg0->flags & 0x8000) {
         angle = 0x344 - angle;
@@ -179,11 +181,9 @@ void func_150C7C90(GameF4D20State7C90 *arg0) {
     while (angle >= 0x400) {
         angle -= 0x400;
     }
-    *entry &= ~0xFFF;
-    *entry |= angle;
+    entry->head.bits &= ~0xFFF;
+    entry->head.bits |= angle;
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_150C7C90 */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_F4D20/func_150C7C90.s")
 /* Call context: func_15083E90: unique active project prototype */
 void * func_15083E90(u8);
 

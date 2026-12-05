@@ -1,14 +1,14 @@
 #include "types.h"
+#ifndef F3DEX_GBI_2
+#define F3DEX_GBI_2
+#endif
+#include <PR/mbi.h>
+#include "game_view.h"
 #include "game_functions.h"
 
 /*
  * Reviewed source unit: src/game/game_E1280.c
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_audio_owner_emitters.md
- *
- * TODO: Implement these source-unit functions:
- * - func_150B4710
- *
- * Unmatched members use generated GLOBAL_ASM placeholders below.
  */
 
 typedef struct GameE1280State {
@@ -104,7 +104,7 @@ typedef struct GameE1280TimedEntry {
     f32 velocity10;
     f32 velocity14;
     f32 velocity18;
-    s16 state1C;
+    u16 state1C;
     s16 life1E;
     u8 alpha20;
     u8 pad21[3];
@@ -120,12 +120,17 @@ typedef struct GameE1280TimedState {
     u8 flags1C;
     u8 pad1D[3];
     f32 rate20;
-    u8 pad24[4];
+    u8 color24;
+    u8 pad25;
+    s16 alpha26;
     f32 speed28;
     f32 width2C;
     u8 alphaBase30;
     u8 alphaRange31;
-    u8 pad32[4];
+    u8 fadeInCount32;
+    u8 fadeInStep33;
+    u8 fadeOutCount34;
+    u8 fadeOutStep35;
     s16 life36;
     u8 pad38[4];
     f32 spawnRate3C;
@@ -142,7 +147,9 @@ typedef struct GameE1280TimedState {
 typedef struct GameE1280TimedObject {
     u8 pad0[0x10];
     Vec3f position;
-    u8 pad1C[9];
+    u8 pad1C[2];
+    u16 flags1E;
+    u8 pad20[5];
     u8 capacity;
     u8 pad26[6];
     s8 count;
@@ -150,7 +157,8 @@ typedef struct GameE1280TimedObject {
     s8 head;
     u8 pad2F[0x25];
     Vec3f output;
-    u8 pad60[0x34];
+    u8 pad60[0x24];
+    void *buffers[4];
     GameE1280TimedEntry *entries;
     GameE1280TimedState *state;
 } GameE1280TimedObject;
@@ -270,7 +278,217 @@ s32 func_150B4294(GameE1280TimedObject *arg0) {
     }
     return 1;
 }
-#pragma GLOBAL_ASM("asm/nonmatchings/game_E1280/func_150B4710.s")
+f32 sqrtf(f32);
+#pragma intrinsic(sqrtf)
+void func_151D5D60(void **, s16, s32, void **, u8 *);
+s32 func_15142E24(s32, s32, s32, s32, s32, s32, s32, u8, s32, u8 *, s32);
+Gfx *func_15142C10(Gfx *, s32, s32, s32, s32, u8 *);
+Gfx *func_1513F4E4(Gfx *, u8, u8 *);
+Gfx *func_15142B7C(Gfx *, s32, s32);
+Gfx *func_15142FBC(Gfx *, s32, s32, u8 *);
+extern u8 D_80091238[];
+extern s32 D_800D2C9C;
+
+Gfx *func_150B4710(GameE1280TimedObject *arg0, Gfx *arg1, s16 arg2) {
+    Vtx_t *vtx;
+    GameE1280TimedEntry *records;
+    Vec3f next;
+    Vec3f cur;
+    s32 index;
+    s32 previous;
+    GameE1280TimedState *settings;
+    Vec3f *camera;
+    Vec3f toCamera;
+    Vec3f delta;
+    Vec3f normal;
+    f32 lengthSquared;
+    u8 nextTexture;
+    u8 curTexture;
+    s16 nextAlpha;
+    s16 curAlpha;
+    u8 flag;
+
+    if (arg0->count >= 2) {
+        func_151D5D60(arg0->buffers, arg2, (arg0->capacity * 2 + 10) * sizeof(Vtx_t), (void **)&vtx, NULL);
+        if (vtx != NULL) {
+            camera = (Vec3f *)&D_800DBFF0[arg2].unk2F8;
+            settings = arg0->state;
+            records = arg0->entries;
+            flag = 1;
+            {
+                s32 cursor;
+
+                if (settings->flags1C & 2) {
+                    s16 remaining;
+                    u8 value;
+
+                    value = 0;
+                    remaining = settings->fadeInCount32;
+                    cursor = arg0->tail;
+                    do {
+                        records[cursor].state1C = value;
+                        value += settings->fadeInStep33;
+                        // RULE-EXCEPTION: layout, splitting the statement changes the bytes
+                        if (++cursor == arg0->capacity) { cursor = 0; }
+                    } while (--remaining != 0 && cursor != arg0->head);
+                }
+                if (settings->flags1C & 4) {
+                    s16 remaining;
+                    u8 value;
+
+                    value = 0;
+                    remaining = settings->fadeOutCount34;
+                    cursor = arg0->head - 1;
+                    if (cursor < 0) {
+                        cursor = arg0->capacity - 1;
+                    }
+                    do {
+                        records[cursor].state1C = value;
+                        value += settings->fadeOutStep35;
+                        // RULE-EXCEPTION: layout, splitting the statement changes the bytes
+                        if (--cursor < 0) { cursor = arg0->capacity - 1; }
+                    } while (--remaining != 0 && cursor != arg0->head);
+                }
+            }
+            arg1 = (Gfx *)func_15142E24((s32)arg1, (s32)D_80091238, 0, 0, 0, 0, 0x92, 0, 0, &flag, 3);
+            arg1 = func_15142B7C(arg1, 1, 0x160600);
+            arg1 = func_1513F4E4(arg1, 0x4D, &flag);
+            arg1 = func_15142C10(arg1, settings->color24, settings->color24, settings->color24, 0xFF, &flag);
+            arg1 = func_15142FBC(arg1, D_800D2C9C | 0x80000 | 0x2000 | 0xC00 | 0x80 | 0x20, 0x5049D8, &flag);
+            if (arg0->flags1E & 2) {
+                index = arg0->head - 1;
+                if (index < 0) {
+                    index = arg0->capacity - 1;
+                }
+                cur = arg0->position;
+                curTexture = records[index].alpha20;
+                curAlpha = (records[index].state1C * settings->alpha26) >> 8;
+            } else {
+                previous = arg0->head - 1;
+                if (previous < 0) {
+                    previous = arg0->capacity - 1;
+                }
+                index = previous - 1;
+                if (index < 0) {
+                    index = arg0->capacity - 1;
+                }
+                cur = records[previous].position;
+                curTexture = records[previous].alpha20;
+                curAlpha = (records[previous].state1C * settings->alpha26) >> 8;
+            }
+            next = records[index].position;
+            nextTexture = records[index].alpha20;
+            nextAlpha = (records[index].state1C * settings->alpha26) >> 8;
+            delta.x = cur.x - next.x;
+            delta.y = cur.y - next.y;
+            delta.z = cur.z - next.z;
+            toCamera.x = cur.x - camera->x;
+            toCamera.y = cur.y - camera->y;
+            toCamera.z = cur.z - camera->z;
+            normal.x = delta.y * toCamera.z - toCamera.y * delta.z;
+            normal.y = delta.z * toCamera.x - toCamera.z * delta.x;
+            normal.z = delta.x * toCamera.y - toCamera.x * delta.y;
+            lengthSquared = normal.x * normal.x + normal.y * normal.y + normal.z * normal.z;
+            if (lengthSquared == 0.0f) {
+                normal.x = 0.0f;
+                normal.y = 0.0f;
+                normal.z = 0.0f;
+            } else {
+                f32 scale = records[index].velocity18 / sqrtf(lengthSquared);
+                normal.x *= scale;
+                normal.y *= scale;
+                normal.z *= scale;
+            }
+            vtx->ob[0] = cur.x + normal.x;
+            vtx->ob[1] = cur.y + normal.y;
+            vtx->ob[2] = cur.z + normal.z;
+            vtx->tc[0] = records[index].alpha20 << 6;
+            vtx->tc[1] = 0x43C0;
+            vtx->cn[0] = 0xFF;
+            vtx->cn[1] = 0xFF;
+            vtx->cn[2] = 0xFF;
+            vtx->cn[3] = curAlpha;
+            vtx->flag = 0;
+            vtx++;
+            vtx->ob[0] = cur.x - normal.x;
+            vtx->ob[1] = cur.y - normal.y;
+            vtx->ob[2] = cur.z - normal.z;
+            vtx->tc[0] = records[index].alpha20 << 6;
+            vtx->tc[1] = 0x4000;
+            vtx->cn[0] = 0xFF;
+            vtx->cn[1] = 0xFF;
+            vtx->cn[2] = 0xFF;
+            vtx->cn[3] = curAlpha;
+            vtx->flag = 0;
+            vtx++;
+            do {
+                delta.x = cur.x - next.x;
+                delta.y = cur.y - next.y;
+                delta.z = cur.z - next.z;
+                toCamera.x = next.x - camera->x;
+                toCamera.y = next.y - camera->y;
+                toCamera.z = next.z - camera->z;
+                normal.x = delta.y * toCamera.z - toCamera.y * delta.z;
+                normal.y = delta.z * toCamera.x - toCamera.z * delta.x;
+                normal.z = delta.x * toCamera.y - toCamera.x * delta.y;
+                lengthSquared = normal.x * normal.x + normal.y * normal.y + normal.z * normal.z;
+                if (lengthSquared == 0.0f) {
+                    normal.x = 0.0f;
+                    normal.y = 0.0f;
+                    normal.z = 0.0f;
+                } else {
+                    f32 scale = records[index].velocity18 / sqrtf(lengthSquared);
+                    normal.x *= scale;
+                    normal.y *= scale;
+                    normal.z *= scale;
+                }
+                vtx->ob[0] = next.x + normal.x;
+                vtx->ob[1] = next.y + normal.y;
+                vtx->ob[2] = next.z + normal.z;
+                vtx->tc[0] = records[index].alpha20 << 6;
+                vtx->tc[1] = 0x43C0;
+                vtx->cn[0] = 0xFF;
+                vtx->cn[1] = 0xFF;
+                vtx->cn[2] = 0xFF;
+                vtx->cn[3] = nextAlpha;
+                vtx->flag = 0;
+                vtx++;
+                vtx->ob[0] = next.x - normal.x;
+                vtx->ob[1] = next.y - normal.y;
+                vtx->ob[2] = next.z - normal.z;
+                vtx->tc[0] = records[index].alpha20 << 6;
+                vtx->tc[1] = 0x4000;
+                vtx->cn[0] = 0xFF;
+                vtx->cn[1] = 0xFF;
+                vtx->cn[2] = 0xFF;
+                vtx->cn[3] = nextAlpha;
+                vtx->flag = 0;
+                vtx++;
+                gSPVertex(arg1++, vtx - 4, 4, 0);
+                gSP1Triangle(arg1++, 0, 1, 2, 0);
+                gSP1Triangle(arg1++, 1, 3, 2, 0);
+                if (curTexture < nextTexture) {
+                    func_10022EC0(vtx, vtx - 2, 0x20);
+                    vtx[-2].tc[0] -= 0x4000;
+                    vtx++;
+                    vtx[-2].tc[0] -= 0x4000;
+                    vtx++;
+                }
+                previous = index;
+                index--;
+                if (index < 0) {
+                    index = arg0->capacity - 1;
+                }
+                cur = records[previous].position;
+                next = records[index].position;
+                curTexture = nextTexture;
+                nextTexture = records[index].alpha20;
+                nextAlpha = (records[index].state1C * settings->alpha26) >> 8;
+            } while (previous != arg0->tail);
+        }
+    }
+    return arg1;
+}
 void func_150B5060(void *arg0) {
     void *temp_v0;
 
