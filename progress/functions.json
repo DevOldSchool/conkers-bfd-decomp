@@ -75735,8 +75735,8 @@
     {
       "deferred": {
         "candidate_preserved": true,
-        "current_score": 6045,
-        "reason": "First pass from matched sibling func_151A1FB4 (same file): emit record plus Game1CE2F0RampSet fade, natural statement order. Best natural CURRENT as recorded: residual is division scheduling around life/scale and x/y FP register choice (fs4/fs5 swapped); a statement-order search reached lower diff counts only with scrambled, unnatural orders, which were not kept.",
+        "current_score": 1747,
+        "reason": "Pass 2: randomized permuter (1500 s, seed 31) found a named s16 scale local (scale = emit.scale, used for the fade ramp): 6045 -> 1747, natural form kept. Remaining: division scheduling and x/y FP register choice.",
         "recorded_revision": "working-tree"
       },
       "overlay": "game",

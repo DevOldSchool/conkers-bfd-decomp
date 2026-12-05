@@ -322,7 +322,7 @@ void func_151A18DC(void *arg0) {
         func_10022EC0((u8 *)result + 0x28, &packet, 0x20);
     }
 }
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_151A1998 CURRENT (6045) */
+#if 0 /* CONKER_DEFERRED_CANDIDATE func_151A1998 CURRENT (1747) */
 void func_151A1998(Game1CE2F0SparkOwner *arg0) {
     Game1CE2F0SparkSource *src;
     Game1CE2F0SparkEmit emit;
@@ -333,6 +333,7 @@ void func_151A1998(Game1CE2F0SparkOwner *arg0) {
     f32 r;
     f32 x, y, z;
     s16 life;
+    s16 scale;
     u8 *result;
 
     arg0->source.pending += arg0->source.rate * D_800BE9A4;
@@ -377,15 +378,16 @@ void func_151A1998(Game1CE2F0SparkOwner *arg0) {
             emit.delay = func_150ADA20() % (src->delayRange + 1) + src->delayBase;
             life = func_150ADA20() % (src->lifeRange + 1) + src->lifeBase;
             emit.scale = D_80090B60[0x1D8] * (0x100 / emit.delay);
-            ramp.b.lim = emit.scale >> 1;
-            ramp.a.base = emit.scale;
-            ramp.b.base = emit.scale;
-            ramp.a.lim = emit.scale - (emit.scale >> 2);
-            ramp.a.mul = 0xFF / (emit.scale - ramp.a.lim);
-            ramp.b.mul = life / (emit.scale - ramp.b.lim);
-            ramp.c.lim = emit.scale >> 2;
+            scale = emit.scale;
+            ramp.b.lim = scale >> 1;
+            ramp.a.base = scale;
+            ramp.b.base = scale;
+            ramp.a.lim = scale - (scale >> 2);
+            ramp.a.mul = 0xFF / (scale - ramp.a.lim);
+            ramp.b.mul = life / (scale - ramp.b.lim);
+            ramp.c.lim = scale >> 2;
             ramp.c.mul = 0xFF / ramp.c.lim;
-            ramp.d.lim = emit.scale >> 1;
+            ramp.d.lim = scale >> 1;
             ramp.d.mul = life / ramp.d.lim;
             emit.pos[0] = x;
             emit.pos[1] = y;
