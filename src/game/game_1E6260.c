@@ -147,7 +147,7 @@ void func_151B8DB0(s32 arg0, u8 arg1, u8 arg2, s32 arg3) {
     particle.field48 = 0.0f;
     particle.field4C = 0.0f;
     func_1510F800(0);
-    particle.owner = func_1510FD20(particle.position.x, particle.position.z);
+    particle.owner = func_1510FD20((s32)particle.position.x, (s32)particle.position.z);
     if (particle.owner) {
         flags = 0x400;
     } else {
@@ -172,6 +172,7 @@ void func_151B8DB0(s32 arg0, u8 arg1, u8 arg2, s32 arg3) {
     result = func_15132A4C(&particle, 3, 0xFF, 0x24, arg2, arg3);
     if (result != 0) {
         func_10022EC0(&result->osc, &osc, sizeof(osc));
+        // RULE-EXCEPTION: block, link is scoped after the osc copy so sw $zero,268($sp) stays after sw $v1,264($sp) (0x151B8FA8); declared in the if body scores 18 (both blocks removed 138)
         {
             Game1E6260Link link;
             Game1E6260Linked *object;
@@ -186,6 +187,7 @@ void func_151B8DB0(s32 arg0, u8 arg1, u8 arg2, s32 arg3) {
             object = func_1516037C(&desc, arg0, 0xC, arg2, arg3);
             if (object != 0) {
                 func_10022EC0(&object->link, &link, sizeof(link));
+                // RULE-EXCEPTION: block, light/beam/target scoped after the link copy (0x151B9010 lw $t4,68($sp)); declared in the if body scores 120
                 {
                     Game1E6260Light light;
                     Game1E6260Beam beam;

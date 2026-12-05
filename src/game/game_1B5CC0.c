@@ -318,7 +318,7 @@ extern u16 D_800DBEE8[];
 extern Game1B5CC0Model *D_800DBEF4;
 
 void func_15188F84(u8 *arg0) {
-    // RULE-EXCEPTION: once-used copy, the handler views its u8 * argument as the item; a Game1B5CC0Item * parameter used directly scores 113 (0x15188F88 sw $s2,0x1C($sp) and 0x15188F94 or $s2,$a0,$zero put the item in $s3 and count in $s2)
+    // RULE-EXCEPTION: once-used copy, the handler views its u8 * argument as the item; a Game1B5CC0Item * parameter used directly scores 113 (the reference keeps the item in $s2 from 0x15188F94 or $s2,$a0,$zero and count in $s3; the typed parameter swaps them; an unused declaration also 113)
     Game1B5CC0Item *item = (Game1B5CC0Item *)arg0;
     s32 cur;
     s32 other;
@@ -345,6 +345,7 @@ void func_15188F84(u8 *arg0) {
     }
     last = *D_80089250[D_800BE9C0] + (D_80089240[view][i].index << 6);
     for (i = 0; i < count; i++) {
+        // RULE-EXCEPTION: once-used local, j is i + 1 in its own register (0x1518909C addiu $s0,$v1,1, reused as the next i at 0x151890D4); i + 1 inline scores 2133 (frame 0x38)
         j = i + 1;
         if (count == j) {
             dst = last;

@@ -102,6 +102,7 @@ void func_151094FC(Game1368C0Effect *arg0) {
     if (state->field_11 != -1 && source->unk_1D4 != 0) {
         if (state->zero > 1.0f) {
             do {
+                // RULE-EXCEPTION: reuse, random holds each of the three draws; a separate local per draw scores 215 (frame 0xd0), multiplying the call directly 20 (mul.s operand order)
                 random = func_150ADA68();
                 remaining = D_800A2504[6] * random;
                 for (index = 0; D_800A2504[index] < remaining; index++) {
@@ -476,6 +477,7 @@ void func_15109FB8(Game1368C0Owner9FB8 *arg0) {
                 f32 remaining;
 
                 func_1511490C(matrix, state->source);
+                // RULE-EXCEPTION: reuse, random holds each of the three draws; a separate local per draw scores 215 (frame 0x118), multiplying the call directly 20 (mul.s operand order)
                 random = func_150ADA68();
                 remaining = D_800A2504[6] * random;
                 for (index = 0; D_800A2504[index] < remaining; index++) {

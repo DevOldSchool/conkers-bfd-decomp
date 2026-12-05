@@ -8,11 +8,6 @@
 /*
  * Reviewed source unit: src/game/game_1E9A30.c
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_dense_pointer_families.md
- *
- * TODO: Implement these source-unit functions:
- * - func_151BC794
- *
- * Unmatched members use generated GLOBAL_ASM placeholders below.
  */
 
 s32 func_151BC580(void *arg0) {
@@ -109,101 +104,121 @@ extern f32 D_800AA848;
 extern f32 D_800AA84C;
 extern f32 D_800BE9A4;
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_151BC794 CURRENT (2670) */
-s32 func_151BC794(u8 *arg0) {
-    u8 *sp9C;
-    s32 sp98;
-    typedef struct { f32 x, y, z; } Point;
-    Point delta;
-    Point position;
-    volatile f32 sp4C;
-    f32 stepX;
-    f32 stepY;
-    f32 stepZ;
-    f32 stepAngle;
-    f32 temp_fs0;
-    f32 temp_fv0;
-    f32 temp_fv0_2;
-    f32 temp_fv1;
-    f32 temp_fv1_2;
-    f32 var_fa1;
-    f32 var_ft4;
-    s8 temp_v1;
-    u8 *temp_a2;
-    u8 *temp_t3;
-    u8 *temp_v0;
-    u8 *temp_v0_2;
+typedef struct Game1E9A30TrailSource {
+    s32 unk_0;
+    u8 unk_4[0x10];
+    Vec3f unk_14;
+    u8 unk_20[0x1B];
+    u8 unk_3B;
+} Game1E9A30TrailSource;
+typedef struct Game1E9A30TrailPart {
+    Game1E9A30TrailSource *unk_0;
+    u8 unk_4;
+    u8 unk_5[3];
+    Vec3f unk_8;
+    f32 unk_14;
+    f32 unk_18;
+    f32 unk_1C;
+    f32 unk_20;
+} Game1E9A30TrailPart;
+typedef struct Game1E9A30TrailOwner {
+    u8 unk_0[0x10];
+    Vec3f unk_10;
+    u8 unk_1C[2];
+    u16 unk_1E;
+    u8 unk_20[5];
+    u8 unk_25;
+    u8 unk_26[6];
+    s8 unk_2C;
+    s8 unk_2D;
+    s8 unk_2E;
+    u8 unk_2F[0x65];
+    Game1E9A30Trail *unk_94;
+    Game1E9A30TrailPart *unk_98;
+} Game1E9A30TrailOwner;
 
-    temp_a2 = (void *)(*(void **)((u8 *)arg0 + 0x98));
-    sp98 = *(s32 *)((u8 *)arg0 + 0x94);
-    temp_v0 = (void *)(*(void **)((u8 *)temp_a2 + 0));
-    if ((*(s32 *)((u8 *)temp_v0 + 0) == 0) || (*(u8 *)((u8 *)temp_a2 + 4) != *(u8 *)((u8 *)temp_v0 + 0x3B))) {
-        *(u16 *)((u8 *)arg0 + 0x1E) = (u16) (*(u16 *)((u8 *)arg0 + 0x1E) | 8);
+s32 func_151BC794(Game1E9A30TrailOwner *arg0) {
+    Game1E9A30TrailPart *part;
+    Game1E9A30Trail *entries;
+    Game1E9A30TrailSource *header;
+    Vec3f delta;
+    f32 distance;
+
+    part = arg0->unk_98;
+    entries = arg0->unk_94;
+    header = part->unk_0;
+    if ((header->unk_0 == 0) || (header->unk_3B != part->unk_4)) {
+        arg0->unk_1E |= 8;
         return 1;
     }
-    *(f32 *)((u8 *)arg0 + 0x10) = (f32) *(f32 *)((u8 *)temp_v0 + 0x14);
-    *(f32 *)((u8 *)arg0 + 0x14) = (f32) *(f32 *)((u8 *)temp_v0 + 0x18);
-    *(f32 *)((u8 *)arg0 + 0x18) = (f32) *(f32 *)((u8 *)temp_v0 + 0x1C);
-    delta.x = *(f32 *)((u8 *)arg0 + 0x10) - *(f32 *)((u8 *)temp_a2 + 8);
-    delta.y = *(f32 *)((u8 *)arg0 + 0x14) - *(f32 *)((u8 *)temp_a2 + 0xC);
-    sp9C = temp_a2;
-    delta.z = *(f32 *)((u8 *)arg0 + 0x18) - *(f32 *)((u8 *)temp_a2 + 0x10);
-    temp_fv0 = func_15143E64(&delta);
-    *(f32 *)((u8 *)sp9C + 0x14) = (f32) (*(f32 *)((u8 *)sp9C + 0x14) + (temp_fv0 * D_800AA848 * D_800BE9A4));
-    temp_fv1 = *(f32 *)((u8 *)sp9C + 0x14);
-    *(f32 *)((u8 *)sp9C + 0x1C) = (f32) (*(f32 *)((u8 *)sp9C + 0x1C) + (temp_fv0 * D_800AA84C));
-    sp4C = temp_fv1;
-    if (temp_fv1 > 1.0f) {
-        temp_t3 = (void *)(sp9C + 8);
-        temp_fv0_2 = 1.0f / sp4C;
-        position = *(Point *)temp_t3;
-        var_ft4 = *(f32 *)((u8 *)sp9C + 0x18) + D_800BE9A4;
-        temp_fv1_2 = *(f32 *)((u8 *)sp9C + 0x20);
-        var_fa1 = temp_fv1_2;
-        temp_fs0 = -(var_ft4 * temp_fv0_2);
-        stepX = delta.x * temp_fv0_2;
-        stepY = delta.y * temp_fv0_2;
-        stepZ = delta.z * temp_fv0_2;
-        stepAngle = (*(f32 *)((u8 *)sp9C + 0x1C) - temp_fv1_2) * temp_fv0_2;
+    arg0->unk_10.x = header->unk_14.x;
+    arg0->unk_10.y = header->unk_14.y;
+    arg0->unk_10.z = header->unk_14.z;
+    delta.x = arg0->unk_10.x - part->unk_8.x;
+    delta.y = arg0->unk_10.y - part->unk_8.y;
+    delta.z = arg0->unk_10.z - part->unk_8.z;
+    distance = func_15143E64(&delta);
+    part->unk_14 += distance * D_800AA848 * D_800BE9A4;
+    part->unk_1C += distance * D_800AA84C;
+    if (part->unk_14 > 1.0f) {
+        f32 scale;
+        f32 height;
+        f32 heightStep;
+        Vec3f position;
+        f32 stepX;
+        f32 stepY;
+        f32 stepZ;
+        f32 angle;
+        f32 angleStep;
+        Game1E9A30Trail *entry;
+        f32 turn;
+
+        scale = 1.0f / part->unk_14;
+        height = part->unk_18 + D_800BE9A4;
+        position = part->unk_8;
+        angle = part->unk_20;
+        heightStep = -(height * scale);
+        stepX = delta.x * scale;
+        stepY = delta.y * scale;
+        stepZ = delta.z * scale;
+        turn = part->unk_1C - part->unk_20;
+        angleStep = turn * scale;
         do {
-            temp_v0_2 = (void *)((*(s8 *)((u8 *)arg0 + 0x2E) * 0x14) + sp98);
-            *(Point *)temp_v0_2 = position;
-            *(s16 *)((u8 *)temp_v0_2 + 0xC) = 0xC;
-            *(s8 *)((u8 *)temp_v0_2 + 0xE) = 0x64;
-            *(f32 *)((u8 *)temp_v0_2 + 0x10) = var_fa1;
-            if (var_fa1 > 16384.0f) {
+            entry = &entries[arg0->unk_2E];
+            entry->position = position;
+            entry->lifetime = 0xC;
+            entry->alpha = 0x64;
+            entry->texture = angle;
+            if (angle > 16384.0f) {
                 do {
-                    *(f32 *)((u8 *)temp_v0_2 + 0x10) = (f32) (*(f32 *)((u8 *)temp_v0_2 + 0x10) - 32768.0f);
-                } while (*(f32 *)((u8 *)temp_v0_2 + 0x10) > 16384.0f);
+                    entry->texture -= 32768.0f;
+                } while (entry->texture > 16384.0f);
             }
-            *(s8 *)((u8 *)arg0 + 0x2E) = (s8) (*(s8 *)((u8 *)arg0 + 0x2E) + 1);
-            if (*(u8 *)((u8 *)arg0 + 0x25) == *(s8 *)((u8 *)arg0 + 0x2E)) {
-                *(s8 *)((u8 *)arg0 + 0x2E) = 0;
+            arg0->unk_2E += 1;
+            if (arg0->unk_2E == arg0->unk_25) {
+                arg0->unk_2E = 0;
             }
-            temp_v1 = *(s8 *)((u8 *)arg0 + 0x2D);
-            *(s8 *)((u8 *)arg0 + 0x2C) = (s8) (*(s8 *)((u8 *)arg0 + 0x2C) + 1);
-            if (temp_v1 == *(s8 *)((u8 *)arg0 + 0x2E)) {
-                *(s8 *)((u8 *)arg0 + 0x2D) = (s8) (temp_v1 + 1);
-                if (*(u8 *)((u8 *)arg0 + 0x25) == *(s8 *)((u8 *)arg0 + 0x2D)) {
-                    *(s8 *)((u8 *)arg0 + 0x2D) = 0;
+            arg0->unk_2C += 1;
+            if (arg0->unk_2E == arg0->unk_2D) {
+                arg0->unk_2D += 1;
+                if (arg0->unk_2D == arg0->unk_25) {
+                    arg0->unk_2D = 0;
                 }
-                *(s8 *)((u8 *)arg0 + 0x2C) = (s8) (*(s8 *)((u8 *)arg0 + 0x2C) - 1);
+                arg0->unk_2C -= 1;
             }
-            var_fa1 += stepAngle;
+            angle += angleStep;
             position.x += stepX;
             position.y += stepY;
-            var_ft4 += temp_fs0;
+            height += heightStep;
             position.z += stepZ;
-            *(f32 *)((u8 *)sp9C + 0x14) = (f32) (*(f32 *)((u8 *)sp9C + 0x14) - 1.0f);
-        } while (*(f32 *)((u8 *)sp9C + 0x14) > 1.0f);
-        *(Point *)temp_t3 = position;
-        *(f32 *)((u8 *)sp9C + 0x20) = var_fa1;
-        *(f32 *)((u8 *)sp9C + 0x18) = var_ft4;
+            part->unk_14 -= 1.0f;
+        } while (part->unk_14 > 1.0f);
+        part->unk_8 = position;
+        part->unk_20 = angle;
+        part->unk_18 = height;
     }
     return 1;
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_151BC794 */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_1E9A30/func_151BC794.s")
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
 void func_151D5D60(void *, s16, s32, void **, u8 *);

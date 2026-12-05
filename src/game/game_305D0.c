@@ -122,6 +122,7 @@ void func_150031EC(s32 level) {
                 func_15003120(index, (s32)asset, asset->field20);
                 if (index < 4) {
                     D_800B0E00[index] = asset->commands;
+                    // RULE-EXCEPTION: re-read, commands is reloaded from the slot just stored (register-only: storing a commands local first scores 190, temporaries from 0x15003374 lui $t5,%hi(D_800B0E10) shift down one)
                     commands = D_800B0E00[index];
                     D_800B0E10[index] = (s32)(asset + 1);
                     D_800B0E40[index] = ((u32)commands - (u32)(asset + 1)) >> 4;

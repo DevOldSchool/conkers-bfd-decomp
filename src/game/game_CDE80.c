@@ -79,6 +79,7 @@ typedef struct GameCDE80Listener {
     u8 unk_94A[0x56];
 } GameCDE80Listener;
 
+// ZONE is the zone the loop's index selects (it reads index from the enclosing scope)
 #define ZONE (&((GameCDE80Zone *)D_800D3098)[index])
 void func_150A09D0(s32 arg0) {
     u32 index;

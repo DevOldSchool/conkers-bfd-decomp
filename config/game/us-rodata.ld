@@ -110,6 +110,8 @@ SECTIONS
     {
         *game_1E9820.o(.rodata)
     }
+    /* Beam literals: docs/evidence/data-layout/game_11c2b0_float_constants.md. */
+    .game_rodata_11c2b0 0x800A1814 (INFO) : SUBALIGN(4) { *game_11C2B0.o(.rodata) }
     /* ROM-verified constants: docs/evidence/data-layout/game_11d830_float_constant.md
        and docs/evidence/data-layout/game_rodata_literal_sub_pools.md. */
     .game_rodata_11d830_0 0x800A1854 (INFO) : SUBALIGN(4) { *game_11D830.o(.rodata.11d830_0) }
@@ -511,6 +513,8 @@ SECTIONS
     {
         *game_123D40.o(.rodata)
     }
+    /* Spawn scale literal: docs/evidence/data-layout/game_124260_float_constant.md. */
+    .game_rodata_124260 0x800A1BB0 (INFO) : SUBALIGN(4) { *game_124260.o(.rodata) }
     /* ROM-verified constants: docs/evidence/data-layout/game_1dbd40_float_constants.md. */
     .game_rodata_1dbd40 0x800A9D8C (INFO) : SUBALIGN(4)
     {
@@ -674,6 +678,8 @@ SECTIONS
     .game_rodata_1bfcb0 0x800A8160 (INFO) : SUBALIGN(4) { *game_1BFCB0.o(.rodata) }
     /* Emitter literals: docs/evidence/data-layout/game_1bfdd0_float_constants.md. */
     .game_rodata_1bfdd0 0x800A8180 (INFO) : SUBALIGN(4) { *game_1BFDD0.o(.rodata) }
+    /* Smoke packet literals: docs/evidence/data-layout/game_1c0b10_float_constants.md. */
+    .game_rodata_1c0b10 0x800A81C0 (INFO) : SUBALIGN(4) { *game_1C0B10.o(.rodata) }
     /* Four switches and two literals: docs/evidence/data-layout/game_a9d90_jump_table.md. */
     .game_rodata_a9d90 0x8009B690 (INFO) : SUBALIGN(4) { *game_A9D90.o(.rodata) }
     /* Eighteen switch targets: docs/evidence/data-layout/game_1ba670_jump_table.md. */
@@ -1080,6 +1086,7 @@ ASSERT(SIZEOF(.game_rodata_e4070) == 0x28, "game_E4070 table extent changed")
 ASSERT(SIZEOF(.game_rodata_e3c90) == 0x8, "game_E3C90 camera literal extent changed")
 ASSERT(SIZEOF(.game_rodata_1bfcb0) == 0x14, "game_1BFCB0 table extent changed")
 ASSERT(SIZEOF(.game_rodata_1bfdd0) == 0x14, "game_1BFDD0 emitter literal extent changed")
+ASSERT(SIZEOF(.game_rodata_1c0b10) == 0x24, "game_1C0B10 smoke packet literal extent changed")
 ASSERT(SIZEOF(.game_rodata_12e540) == 0x4, "game_12E540 func_151019C4 literal extent changed")
 ASSERT(SIZEOF(.game_rodata_12f400) == 0xB0, "game_12F400 literal and table extent changed")
 ASSERT(SIZEOF(.game_rodata_ca630) == 0x148, "game_CA630 table extent changed")
@@ -1099,6 +1106,7 @@ ASSERT(SIZEOF(.game_rodata_1e73b0_0) == 0x48,
        "game_1E73B0 func_151BB61C template extent changed")
 ASSERT(SIZEOF(.game_rodata_1e73b0_48) == 0x4,
        "game_1E73B0 func_151BB61C literal extent changed")
+ASSERT(SIZEOF(.game_rodata_11c2b0) == 0x8, "game_11C2B0 beam literal extent changed")
 ASSERT(SIZEOF(.game_rodata_11d830_0) == 0x4,
        "game_11D830 func_150F0A24 literal extent changed")
 ASSERT(SIZEOF(.game_rodata_11d830_4) == 0x20,
@@ -1300,6 +1308,7 @@ ASSERT(SIZEOF(.game_rodata_fb600) == 0x4,
        "game_FB600 remap bound literal extent changed")
 ASSERT(SIZEOF(.game_rodata_123d40) == 0xC,
        "game_123D40 spawn literal extent changed")
+ASSERT(SIZEOF(.game_rodata_124260) == 0x4, "game_124260 spawn scale literal extent changed")
 ASSERT(SIZEOF(.game_rodata_1dbd40) == 0xC,
        "game_1DBD40 emission literal extent changed")
 ASSERT(SIZEOF(.game_rodata_200930_0) == 0x18,

@@ -61685,17 +61685,16 @@
       "symbol": "func_150F6DB0"
     },
     {
-      "deferred": {
-        "candidate_preserved": true,
-        "current_score": 1758,
-        "reason": "Best1758 retained after explicit packet cursor/child alias worsened2916. Complete120/112byte objects; frame138 vs130, descriptor50 vs3C, spawnC0 vsB8, target40 vs38 and scheduling remain structural; no guessed frame padding or shared edits.",
-        "recorded_revision": "working-tree"
-      },
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "current_differences": 0,
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 648,
-          "state": "raw_asm",
+          "state": "matched",
           "symbol": "func_150F6DE4",
           "vram": "0x150F6DE4"
         }
@@ -67931,17 +67930,16 @@
       "symbol": "func_150C7968"
     },
     {
-      "deferred": {
-        "candidate_preserved": true,
-        "current_score": 983,
-        "reason": "Best valid CURRENT (983); three manual comparisons exhausted; frame, scalar homes and register allocation remain.",
-        "recorded_revision": "working-tree"
-      },
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "current_differences": 0,
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 724,
-          "state": "raw_asm",
+          "state": "matched",
           "symbol": "func_150C79BC",
           "vram": "0x150C79BC"
         }
@@ -78336,17 +78334,16 @@
       "symbol": "func_150C522C"
     },
     {
-      "deferred": {
-        "candidate_preserved": true,
-        "current_score": 1021,
-        "reason": "CURRENT (1021): corrected raw three-argument call ABI and packed source-local packet align the full frame; remaining constant preload/register order and initializer scheduling differ after bounded manual revisions.",
-        "recorded_revision": "working-tree"
-      },
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "current_differences": 0,
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 404,
-          "state": "raw_asm",
+          "state": "matched",
           "symbol": "func_15193660",
           "vram": "0x15193660"
         }
@@ -78826,8 +78823,13 @@
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "current_differences": 0,
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 1036,
-          "state": "raw_asm",
+          "state": "matched",
           "symbol": "func_150EEF80",
           "vram": "0x150EEF80"
         }
@@ -81478,17 +81480,16 @@
       "symbol": "func_151BC64C"
     },
     {
-      "deferred": {
-        "candidate_preserved": true,
-        "current_score": 2670,
-        "reason": "Invalid scalar-as-vector starter and conflicting local three-argument vector-length prototype repaired to canonical one-pointer ABI. First valid6246; raw pre-loop step products/divisor home improve to2670. FrameB0/rawA0, local homes and FP scheduling remain; two revisions exhausted; no shared changes.",
-        "recorded_revision": "working-tree"
-      },
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "current_differences": 0,
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 764,
-          "state": "raw_asm",
+          "state": "matched",
           "symbol": "func_151BC794",
           "vram": "0x151BC794"
         }
