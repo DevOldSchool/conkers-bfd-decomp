@@ -7620,17 +7620,16 @@
       "symbol": "func_151239CC"
     },
     {
-      "deferred": {
-        "candidate_preserved": true,
-        "current_score": 5742,
-        "reason": "CURRENT5742 preserved. Beta-supported retail-only old_distance scope was neutral5742 with unchanged frame130vs118; original restored. Collision buffers are genuine and debug agrees with raw118 layout; no extra storage justified. Prior six lifetime revisions and final two neutral probes remain exhausted. Evidence camera-completion-20261003.",
-        "recorded_revision": "working-tree"
-      },
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "current_differences": 0,
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 3356,
-          "state": "raw_asm",
+          "state": "matched",
           "symbol": "func_15123A54",
           "vram": "0x15123A54"
         }
@@ -37272,8 +37271,13 @@
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "current_differences": 0,
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 3964,
-          "state": "raw_asm",
+          "state": "matched",
           "symbol": "func_15180580",
           "vram": "0x15180580"
         }
@@ -63986,8 +63990,13 @@
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "current_differences": 0,
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 5408,
-          "state": "raw_asm",
+          "state": "matched",
           "symbol": "func_1512E8E0",
           "vram": "0x1512E8E0"
         }
@@ -67881,16 +67890,16 @@
       "symbol": "func_150C79BC"
     },
     {
-      "deferred": {
-        "candidate_preserved": true,
-        "reason": "round-24 review: index-first int-cast scan spelling is a mixed operand-order steer (nov12 precedent cut); natural entries[index].marker form scores 10",
-        "recorded_revision": "working-tree"
-      },
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "current_differences": 0,
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 236,
-          "state": "raw_asm",
+          "state": "matched",
           "symbol": "func_150C7C90",
           "vram": "0x150C7C90"
         }
@@ -90491,8 +90500,13 @@
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "current_differences": 0,
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 1344,
-          "state": "raw_asm",
+          "state": "matched",
           "symbol": "func_1508A1BC",
           "vram": "0x1508A1BC"
         }
@@ -90568,17 +90582,16 @@
       "symbol": "func_1508B20C"
     },
     {
-      "deferred": {
-        "candidate_preserved": true,
-        "current_score": 15,
-        "reason": "CURRENT (15): masked neighbor index uses v0 instead of v1. Width/inline probes score 85/490/15; no improvement. Search: seed=181035; iterations=3207; elapsed_seconds=60.5. Historical main evidence: Round2 2026-10-17: CURRENT (230)->15. (u8 *)state + (x >> 3) restores both addu s2,t operand orders; u8 neighbor with neighborIndex = neighbor & 0xFF restores the a0 argument and the andi copy. Remaining three rows: neighborIndex in v0 versus raw v1. Declaration orders and u32 index neutral/worse; randomized permute 120 s (seed=20261017, 6687 iterations) found nothing. Ledger: build/us/manual-attempts/deferred-20261018/ledger.md; review ledger: build/us/manual-attempts/pr149-review/ledger.md; durable review: docs/evidence/matching/pr149-review.md.",
-        "recorded_revision": "working-tree"
-      },
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "current_differences": 0,
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 336,
-          "state": "raw_asm",
+          "state": "matched",
           "symbol": "func_1508B2A8",
           "vram": "0x1508B2A8"
         }
