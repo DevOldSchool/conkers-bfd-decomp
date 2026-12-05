@@ -15528,7 +15528,7 @@
         "us": {
           "end": "0x10A870",
           "start": "0x109410",
-          "state": "in_progress"
+          "state": "candidate"
         }
       },
       "source": "src/game/game_1368C0.c"
@@ -17343,7 +17343,7 @@
         "us": {
           "end": "0x1B9310",
           "start": "0x1B8DB0",
-          "state": "in_progress"
+          "state": "candidate"
         }
       },
       "source": "src/game/game_1E6260.c"

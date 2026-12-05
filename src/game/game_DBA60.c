@@ -262,6 +262,7 @@ void func_150AEB9C(void *arg0) {
                 link->ownerId = ((GameDBA60Owner *)arg0)->field3B;
                 link->attachPoint = D_800886E0[set].entries[i].field_0;
             } else {
+                // RULE-EXCEPTION: branch order, the stores sit in the taken arm; if (effect == NULL) return; scores 1420 (s3 for set is dropped, sw s2,44(sp) at 0x150AEBA0 moves)
                 return;
             }
         }

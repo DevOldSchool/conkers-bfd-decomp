@@ -4,12 +4,6 @@
 /*
  * Reviewed source unit: src/game/game_1368C0.c
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_pointer_selected_segments_extended.md
- *
- * TODO: Implement these source-unit functions:
- * - func_151094FC
- * - func_15109FB8
- *
- * Unmatched members use generated GLOBAL_ASM placeholders below.
  */
 
 void *func_10022EC0(void *, const void *, u32);
@@ -64,61 +58,69 @@ extern void (*D_80088C64[])(void *, Vec3f *,
     Vec3f *, Vec3f *,
     Vec3f *, Vec3f *);
 extern Vec3f D_800A24B0[], D_800A2520[];
-extern struct { f32 weights[6]; f32 total; } D_800A2504;
-extern f32 D_800A251C, D_800BE9A4;
+extern f32 D_800A2504[7]; /* six segment weights, then their total */
+extern f32 D_800BE9A4;
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_151094FC CURRENT (1575) */
-void func_151094FC(void *arg0) {
-    void *source;
-    void *savedSource;
+typedef struct Game1368C0Source {
+    s32 unk_00;
+    u8 unk_04[0x37];
+    u8 unk_3B;
+    u8 unk_3C[0x198];
+    s32 unk_1D4;
+} Game1368C0Source;
+
+typedef struct Game1368C0Effect {
+    u8 unk_00[0xE];
+    s16 unk_0E;
+    u8 unk_10[0x18];
+    Game1368C0Spawn9410 state;
+} Game1368C0Effect;
+
+void func_151094FC(Game1368C0Effect *arg0) {
+    s32 callback;
+    Game1368C0Source *source;
     Vec3f position;
     Vec3f first;
     Vec3f second;
     Vec3f third;
     Vec3f direction;
     Vec3f local;
-    register Vec3f *segment;
-    f32 remaining;
+    f32 random;
+    s32 index;
+    Vec3f *segment;
     s32 transform;
-    s32 offset;
-    register s32 index;
     Game1368C0Spawn9410 *state;
+    f32 remaining;
 
-    source = *(void **)((u8 *)arg0 + 0x28);
-    state = (Game1368C0Spawn9410 *)((u8 *)arg0 + 0x28);
-    if ((*(s32 *)source == 0) || (state->type != *(u8 *)((u8 *)source + 0x3B))) {
-        *(s16 *)((u8 *)arg0 + 0xE) = -1;
+    source = arg0->state.source;
+    state = &arg0->state;
+    if (source->unk_00 == 0 || source->unk_3B != state->type) {
+        arg0->unk_0E = -1;
         return;
     }
-    state->zero += state->value * D_800A251C * D_800BE9A4;
-    if ((state->field_11 != -1) && (*(s32 *)((u8 *)source + 0x1D4) != 0)) {
+    state->zero += state->value * D_800A2504[6] * D_800BE9A4;
+    if (state->field_11 != -1 && source->unk_1D4 != 0) {
         if (state->zero > 1.0f) {
-            savedSource = source;
             do {
-                index = 0;
-                remaining = func_150ADA68();
-                remaining = D_800A2504.total * remaining;
-                source = D_800A2504.weights;
-                while (*(f32 *)source < remaining) {
-                    remaining -= *(f32 *)source;
-                    index++;
-                    source = (u8 *)source + 4;
+                random = func_150ADA68();
+                remaining = D_800A2504[6] * random;
+                for (index = 0; D_800A2504[index] < remaining; index++) {
+                    remaining -= D_800A2504[index];
                 }
-                remaining = func_150ADA68();
-                offset = index * 0xC;
-                segment = (Vec3f *)((u8 *)D_800A24B0 + offset);
-                local.x = ((segment[1].x - segment->x) * remaining) + segment->x;
-                local.y = ((segment[1].y - segment->y) * remaining) + segment->y;
-                local.z = ((segment[1].z - segment->z) * remaining) + segment->z;
-                transform = *(s32 *)((u8 *)savedSource + 0x1D4) + 0x240;
+                random = func_150ADA68();
+                segment = &D_800A24B0[index];
+                local.x = ((segment[1].x - segment->x) * random) + segment->x;
+                local.y = ((segment[1].y - segment->y) * random) + segment->y;
+                local.z = ((segment[1].z - segment->z) * random) + segment->z;
+                transform = source->unk_1D4 + 0x240;
                 func_15143134(&local.x, &position.x, transform);
                 func_15143134(&segment->x, &first.x, transform);
                 func_15143134(&segment[1].x, &second.x, transform);
-                func_15143134((f32 *)((u8 *)D_800A2520 + offset), &third.x, transform);
-                remaining = func_150ADA68();
-                direction.x = (((third.x - second.x) * remaining) + second.x) - first.x;
-                direction.y = (((third.y - second.y) * remaining) + second.y) - first.y;
-                direction.z = (((third.z - second.z) * remaining) + second.z) - first.z;
+                func_15143134(&D_800A2520[index].x, &third.x, transform);
+                random = func_150ADA68();
+                direction.x = (((third.x - second.x) * random) + second.x) - first.x;
+                direction.y = (((third.y - second.y) * random) + second.y) - first.y;
+                direction.z = (((third.z - second.z) * random) + second.z) - first.z;
                 func_15145128(&direction, &direction, NULL, NULL);
                 D_80088C64[state->field_11](arg0, &position, &first, &second, &third, &direction);
                 state->zero -= 1.0f;
@@ -129,12 +131,11 @@ void func_151094FC(void *arg0) {
             state->zero -= 1.0f;
         } while (state->zero > 1.0f);
     }
-    if (state->field_10 != -1) {
-        D_80088C60[state->field_10](arg0);
+    callback = state->field_10;
+    if (callback != -1) {
+        D_80088C60[callback](arg0);
     }
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_151094FC */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_1368C0/func_151094FC.s")
 
 
 typedef struct Game1368C0EmitterParticle {
@@ -446,8 +447,12 @@ void func_150A7960(void *, f32, f32, f32, f32 *, f32 *, f32 *);
 void func_1511490C(void *, void *);
 extern Vec3f D_800A2568[], D_800A25BC[];
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_15109FB8 CURRENT (5111) */
-void func_15109FB8(u8 *arg0) {
+typedef struct Game1368C0Owner9FB8 {
+    u8 unk_00[0x28];
+    Game1368C0Spawn spawn;
+} Game1368C0Owner9FB8;
+
+void func_15109FB8(Game1368C0Owner9FB8 *arg0) {
     s32 callback;
     f32 matrix[16];
     Vec3f position;
@@ -459,46 +464,34 @@ void func_15109FB8(u8 *arg0) {
     f32 y;
     f32 z;
     f32 random;
-    f32 remaining;
-    f32 *weight;
     s32 index;
-    s32 offset;
     Vec3f *segment;
-    Vec3f *thirdPoint;
     Game1368C0Spawn *state;
 
-    state = (Game1368C0Spawn *)(arg0 + 0x28);
-    state->zero += state->value * D_800A251C * D_800BE9A4;
+    state = &arg0->spawn;
+    state->zero += state->value * D_800A2504[6] * D_800BE9A4;
     if (state->field_D != -1) {
-        state = (Game1368C0Spawn *)(arg0 + 0x28);
         if (state->zero > 1.0f) {
             do {
-                index = 0;
+                f32 remaining;
+
                 func_1511490C(matrix, state->source);
-                remaining = func_150ADA68();
-                remaining = D_800A2504.total * remaining;
-                weight = D_800A2504.weights;
-                while (*weight < remaining) {
-                    remaining -= *weight;
-                    index++;
-                    weight++;
+                random = func_150ADA68();
+                remaining = D_800A2504[6] * random;
+                for (index = 0; D_800A2504[index] < remaining; index++) {
+                    remaining -= D_800A2504[index];
                 }
                 random = func_150ADA68();
-                offset = index * 0xC;
-                segment = (Vec3f *)((u8 *)D_800A2568 + offset);
-                x = segment->x;
-                y = segment->y;
-                z = segment->z;
-                func_150A7960(matrix, ((segment[1].x - x) * random) + x,
-                    ((segment[1].y - y) * random) + y,
-                    ((segment[1].z - z) * random) + z,
-                    &position.x, &position.y, &position.z);
+                segment = &D_800A2568[index];
+                x = ((segment[1].x - segment->x) * random) + segment->x;
+                y = ((segment[1].y - segment->y) * random) + segment->y;
+                z = ((segment[1].z - segment->z) * random) + segment->z;
+                func_150A7960(matrix, x, y, z, &position.x, &position.y, &position.z);
                 func_150A7960(matrix, segment->x, segment->y, segment->z,
                     &first.x, &first.y, &first.z);
                 func_150A7960(matrix, segment[1].x, segment[1].y, segment[1].z,
                     &second.x, &second.y, &second.z);
-                thirdPoint = (Vec3f *)((u8 *)D_800A25BC + offset);
-                func_150A7960(matrix, thirdPoint->x, thirdPoint->y, thirdPoint->z,
+                func_150A7960(matrix, D_800A25BC[index].x, D_800A25BC[index].y, D_800A25BC[index].z,
                     &third.x, &third.y, &third.z);
                 random = func_150ADA68();
                 direction.x = (((third.x - second.x) * random) + second.x) - first.x;
@@ -519,8 +512,6 @@ void func_15109FB8(u8 *arg0) {
         D_80088C60[callback](arg0);
     }
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_15109FB8 */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_1368C0/func_15109FB8.s")
 extern f32 D_800A2684;
 extern f32 D_800A2688;
 

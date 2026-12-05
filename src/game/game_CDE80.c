@@ -79,7 +79,7 @@ typedef struct GameCDE80Listener {
     u8 unk_94A[0x56];
 } GameCDE80Listener;
 
-#define ZONE ((GameCDE80Zone *)(D_800D3098 + index * 0x34))
+#define ZONE (&((GameCDE80Zone *)D_800D3098)[index])
 void func_150A09D0(s32 arg0) {
     u32 index;
     s32 remaining;
@@ -121,7 +121,7 @@ void func_150A09D0(s32 arg0) {
                     }
                     ZONE->packed.word = (ZONE->packed.word & ~0xFF) | remaining;
                     if (remaining == 0) {
-                        // RULE-EXCEPTION: once-used local, packed holds the reloaded word (0x150A0BD4 lw $v1,0x1C($v0)); the inline expression scores 275 and an unused u32 declaration also 275
+                        // RULE-EXCEPTION: once-used local, packed holds the reloaded word (0x150A0BD4 lw $v1,0x1C($v0)); inline and an unused declaration score 275; a function-scope copy or reusing remaining as (u32) also score 0 (plain s32 reuse 200)
                         u32 packed = ZONE->packed.word;
 
                         D_800DDF5C[(packed >> 8) & 0xFF] = 0;
