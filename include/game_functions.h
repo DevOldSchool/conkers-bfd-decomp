@@ -12,6 +12,7 @@ struct CameraCameraTarget;
 struct CameraCameraTargetState;
 struct Game1D9F10Record;
 struct Game1D3FC0Actor;
+struct Game204310Actor;
 struct Game1BB950State;
 struct EffectsSightActor;
 struct CharacterFlamethrowerControl;
@@ -263,7 +264,7 @@ void func_15011FA0(s32);
 void func_150120B0(s32);
 void func_15162110(s32);
 s32 func_151C9B64(void *, s8 *);
-s32 func_151D7000(u8 *);
+s32 func_151D7000(struct Game204310Actor *);
 void func_151D70CC(void *, s32, u8);
 /* Game RNG. The raw callee overwrites $a0 at 0x150ADA20 and takes no input.
  * Most callers pass nothing, but some matched callers pass a value, and

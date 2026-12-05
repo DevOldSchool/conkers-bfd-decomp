@@ -68,7 +68,7 @@ typedef struct Game1897A0Trail {
     Game1897A0TrailSettings *settings;
 } Game1897A0Trail;
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_1515C388 */
+#if 0 /* CONKER_DEFERRED_CANDIDATE func_1515C388 CURRENT (47) */
 s32 func_1515C388(Game1897A0Trail *arg0) {
     Game1897A0TrailSettings *settings = arg0->settings;
     u8 callbackFailed = 0;
@@ -77,6 +77,7 @@ s32 func_1515C388(Game1897A0Trail *arg0) {
     s32 index;
 
     if (arg0->count) {
+        // RULE-EXCEPTION: write-only copy initial, the reference stores the tail point to 0x28($sp) (0x1515C3BC..0x1515C3D0)
         initial = points[arg0->tail].position;
         index = arg0->tail;
         if (index != arg0->head) {
@@ -98,11 +99,9 @@ s32 func_1515C388(Game1897A0Trail *arg0) {
     if (arg0->count > 0) {
         arg0->unk_54 = points[arg0->tail].position;
     } else {
-        Vec3f *dest = &arg0->unk_54;
-
-        dest->x = 0.0f;
-        dest->y = 0.0f;
-        dest->z = 0.0f;
+        arg0->unk_54.x = 0.0f;
+        arg0->unk_54.y = 0.0f;
+        arg0->unk_54.z = 0.0f;
     }
     if (callbackFailed != 0) {
         return 0;

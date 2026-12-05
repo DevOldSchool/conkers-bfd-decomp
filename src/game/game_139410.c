@@ -6,7 +6,6 @@
  *
  * TODO: Implement these source-unit functions:
  * - func_1510BF60
- * - func_1510C8A8
  *
  * Unmatched members use generated GLOBAL_ASM placeholders below.
  */
@@ -32,7 +31,6 @@ extern Game139410Record *D_800D9E60[];
 extern u8 D_800D9E64;
 extern Game139410Buffers D_800B0E10;
 extern s32 D_800BE9E4;
-extern f32 D_800A2CC0;
 void *func_10003C40(s32, s32, s32, s32);
 u8 func_1510BF60(s32, s32, Game139410Vertex **, s32);
 extern s32 D_800B0E00;
@@ -84,74 +82,44 @@ Game139410Record *func_1510C4AC(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
 f32 func_15047D60(f32);
 f32 func_15047C00(f32);
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_1510C8A8 CURRENT (2898) */
 void func_1510C8A8(void) {
-    volatile s16 carryX;
-    volatile s16 carryY;
-    s32 offsetX, offsetY;
-    Game139410Record **cursor;
+    s32 entry;
+    s32 index;
     Game139410Record *record;
-    Game139410Vertex *buffer, *vertex;
-    s32 entry, index;
-    s32 sourceOffset;
-    u16 phase;
-    f32 angle, cosine, sine, scale;
-    f32 amplitude;
+    Game139410Vertex *buffer;
+    f32 angle;
+    s16 offsetX;
+    s16 offsetY;
+    f32 cosine;
+    f32 sine;
 
-    cursor = D_800D9E60;
-    entry = 0;
-    if ((s32)D_800D9E64 > 0) {
-        scale = D_800A2CC0;
-        offsetY = carryY;
-        offsetX = carryX;
-        do {
-            record = *cursor;
-            if (record->disabled == 0) {
-                if (record->primary != 0) {
-                    phase = record->phase + record->rate * (u32)D_800BE9E4;
-                    record->phase = phase;
-                    buffer = D_800B0E10.primary + record->primaryIndex;
-                    angle = (f32)(u32)phase * scale;
-                    index = 0;
-                    cosine = func_15047D60(angle);
-                    sine = func_15047C00(angle);
-                    vertex = buffer;
-                    sourceOffset = 0;
-                    amplitude = (f32)(u32)record->amplitude;
-                    offsetX = (s16)(s32)(amplitude * cosine);
-                    offsetY = (s16)(s32)(amplitude * sine);
-                    if ((s32)record->primaryCount > 0) {
-                        do {
-                            index++;
-                            vertex++;
-                            vertex[-1].x = ((Game139410Point *)((u8 *)record->primary + sourceOffset))->x + offsetX;
-                            vertex[-1].y = ((Game139410Point *)((u8 *)record->primary + sourceOffset))->y + offsetY;
-                            sourceOffset += 4;
-                        } while (index < (s32)record->primaryCount);
-                    }
-                }
-                index = 0;
-                if (record->secondary != 0) {
-                    buffer = D_800B0E10.secondary + record->secondaryIndex;
-                    if ((s32)record->secondaryCount > 0) {
-                        vertex = buffer;
-                        sourceOffset = 0;
-                        do {
-                            index++;
-                            vertex++;
-                            vertex[-1].x = ((Game139410Point *)((u8 *)record->secondary + sourceOffset))->x + offsetX;
-                            vertex[-1].y = ((Game139410Point *)((u8 *)record->secondary + sourceOffset))->y + offsetY;
-                            sourceOffset += 4;
-                        } while (index < (s32)record->secondaryCount);
-                    }
+    for (entry = 0; entry < D_800D9E64; entry++) {
+        record = D_800D9E60[entry];
+        if (record->disabled == 0) {
+            if (record->primary != NULL) {
+                record->phase += record->rate * D_800BE9E4;
+                // RULE-EXCEPTION: in-place update, the reference loads the base then adds the index into the same register (0x1510C960 lw $s2,0x0($s5); 0x1510C968 addu $s2,$s2,$t5; secondary 0x1510CA50/0x1510CA5C); the one-expression form scores 340
+                buffer = D_800B0E10.primary;
+                buffer += record->primaryIndex;
+                angle = record->phase * 0.0000958738f;
+                cosine = func_15047D60(angle);
+                sine = func_15047C00(angle);
+                offsetX = record->amplitude * cosine;
+                offsetY = record->amplitude * sine;
+                for (index = 0; index < record->primaryCount; index++) {
+                    buffer[index].x = record->primary[index].x + offsetX;
+                    buffer[index].y = record->primary[index].y + offsetY;
                 }
             }
-            entry++;
-            cursor++;
-        } while (entry < (s32)D_800D9E64);
-        carryY = offsetY;
-        carryX = offsetX;
+            // RULE-EXCEPTION: uninitialised read, a record without primary points reuses offsetX/offsetY, which the reference loads from slots never stored on entry (0x1510C910 lh $a1,0x50($sp), 0x1510C914 lh $a0,0x52($sp)); initialising them scores 1195 (frame 0x50)
+            if (record->secondary != NULL) {
+                buffer = D_800B0E10.secondary;
+                buffer += record->secondaryIndex;
+                for (index = 0; index < record->secondaryCount; index++) {
+                    buffer[index].x = record->secondary[index].x + offsetX;
+                    buffer[index].y = record->secondary[index].y + offsetY;
+                }
+            }
+        }
     }
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_1510C8A8 */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_139410/func_1510C8A8.s")

@@ -4,11 +4,6 @@
 /*
  * Reviewed source unit: src/game/game_143870.c
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_recovered_pointer_helper_groups_continued.md
- *
- * TODO: Implement these source-unit functions:
- * - func_1511650C
- *
- * Unmatched members use generated GLOBAL_ASM placeholders below.
  */
 
 f32 func_15047C00(f32);
@@ -44,48 +39,63 @@ s32 func_10010F88(s32, u16, s32, s32, s32, s32, s32, s32, s32, s32);
 s32 func_15116888(s32, s32, s32, void *);
 void func_100111C8(u16);
 void func_1511515C(void *);
-extern f64 D_800A2FB8;
-extern f32 D_800A2FC0, D_800A2FC4, D_800A2FC8, D_800A2FCC, D_800A2FD0;
 extern u8 D_800CC2D0[];
 f32 fabsf(f32);
 #pragma intrinsic(fabsf)
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_1511650C CURRENT (1005) */
-void func_1511650C(void *arg0, s32 arg1, s32 arg2, f32 arg3) {
-    register s32 value;
-    register s32 timer;
-    register s32 push;
+typedef struct Game143870Spinner {
+    u8 unk_00[0x10];
+    s16 x;
+    s16 y;
+    s16 z;
+    u8 unk_16[0x26];
+    union {
+        s32 packed;
+        s16 speed;
+    } unk_3C;
+    u8 unk_40[0xF];
+    u8 flags;
+    u8 unk_50[0x14];
+    f32 velocity;
+    u8 unk_68[0xC];
+    u16 sound;
+    u8 unk_76[0x6];
+    s32 unk_7C;
+    s32 timer;
+} Game143870Spinner;
+void func_1511650C(Game143870Spinner *arg0, s32 arg1, s32 arg2, f32 arg3) {
+    s32 push;
+    s32 value;
+    s32 timer;
     s32 adjustment;
-    register f32 velocity;
-    register f32 amount;
-    register u16 sound;
 
-    if (!(*(u8 *)((u8 *)arg0 + 0x4F) & 4)) {
+    if (!(arg0->flags & 4)) {
         push = 0;
     } else {
-        push = func_15116888(*(s16 *)((u8 *)arg0 + 0x10),
-                             *(s16 *)((u8 *)arg0 + 0x14),
-                             (s32)((u8 *)arg0 + 0x7C), D_800CC2D0) >> 3;
+        push = func_15116888(arg0->x, arg0->z, (s32)&arg0->unk_7C, D_800CC2D0) >> 3;
     }
-    if ((arg1 & 1) && (push < 0)) {
+    if ((arg1 & 1) && push < 0) {
         push = 0;
     }
-    value = *(s16 *)((u8 *)arg0 + 0x3C) + push;
+    value = arg0->unk_3C.speed;
+    // RULE-EXCEPTION: in-place update, speed loads into $v0 and addu $v0,$v0,$a0 at 0x1511657C sums in place; value = speed + push scores 350
+    value += push;
     if (push != 0) {
-        *(s32 *)((u8 *)arg0 + 0x80) = 0;
+        arg0->timer = 0;
     }
-    timer = *(s32 *)((u8 *)arg0 + 0x80);
-    adjustment = (s32) ((f64) value * D_800A2FB8);
+    timer = arg0->timer;
+    // RULE-EXCEPTION: early computation, mul.d/trunc.w.d at 0x15116598 run before bgtz $v1 at 0x151165A4 on both paths; computing it inside the block scores 665
+    adjustment = value * -0.0032;
     if (timer <= 0) {
         value += adjustment;
         if (value > 0) {
-            value -= 1;
+            value--;
             if (value <= 0) {
                 if (push == 0) {
                     if (timer == 0) {
-                        *(s32 *)((u8 *)arg0 + 0x80) = 0x14;
+                        arg0->timer = 20;
                     } else {
-                        *(s32 *)((u8 *)arg0 + 0x80) = 0;
+                        arg0->timer = 0;
                         value = 0;
                     }
                 } else {
@@ -93,13 +103,13 @@ void func_1511650C(void *arg0, s32 arg1, s32 arg2, f32 arg3) {
                 }
             }
         } else if (value < 0) {
-            value += 1;
+            value++;
             if (value >= 0) {
                 if (push == 0) {
                     if (timer == 0) {
-                        *(s32 *)((u8 *)arg0 + 0x80) = 0x14;
+                        arg0->timer = 20;
                     } else {
-                        *(s32 *)((u8 *)arg0 + 0x80) = 0;
+                        arg0->timer = 0;
                         value = 0;
                     }
                 } else {
@@ -107,54 +117,53 @@ void func_1511650C(void *arg0, s32 arg1, s32 arg2, f32 arg3) {
                 }
             }
         }
+    // RULE-EXCEPTION: redundant test, the reference re-tests timer with blezl $v1 at 0x15116630; a plain else scores 475
     } else if (timer > 0) {
         if (value > 0) {
-            value += 1;
-            if ((*(s32 *)((u8 *)arg0 + 0x80) = timer - D_800BE9E4) <= 0) {
-                *(s32 *)((u8 *)arg0 + 0x80) = -1;
+            value++;
+            arg0->timer = timer - D_800BE9E4;
+            if (arg0->timer <= 0) {
+                arg0->timer = -1;
             }
         } else {
-            value -= 1;
-            if ((*(s32 *)((u8 *)arg0 + 0x80) = timer - D_800BE9E4) <= 0) {
-                *(s32 *)((u8 *)arg0 + 0x80) = -1;
+            value--;
+            arg0->timer = timer - D_800BE9E4;
+            if (arg0->timer <= 0) {
+                arg0->timer = -1;
             }
         }
     }
-    *(s32 *)((u8 *)arg0 + 0x3C) =
-        (*(s32 *)((u8 *)arg0 + 0x3C) & 0xFFFF) | ((u32)value << 0x10);
+    // RULE-EXCEPTION: in-place update, sll $t1,$v0,16 at 0x15116684 is allocated before the lw $t2 of the packed word; | (value << 16) scores 50
+    value <<= 16;
+    arg0->unk_3C.packed = (arg0->unk_3C.packed & 0xFFFF) | value;
     func_1511515C(arg0);
     if (arg2 != 0) {
-        velocity = *(f32 *)((u8 *)arg0 + 0x64);
-        amount = fabsf(velocity) * D_800A2FC0;
+        f32 velocity;
+        f32 amount;
+        u32 pitch;
+        u16 sound;
+
+        velocity = arg0->velocity;
+        amount = fabsf(velocity) * 0.1f;
         if (amount > 1.0f) {
             amount = 1.0f;
         }
-        value = (u32) ((D_800A2FC4 * amount) + D_800A2FC8);
-        sound = *(u16 *)((u8 *)arg0 + 0x74);
-        amount = (amount * arg3) - 500.0f;
+        pitch = 12767.0f * amount + 20000.0f;
+        sound = arg0->sound;
+        // RULE-EXCEPTION: reuse, sub.s $fa0 at 0x15116794 writes the volume over amount's register; a separate volume local scores 9628
+        amount = amount * arg3 - 500.0f;
         if (sound == 0) {
-            if (D_800A2FCC < velocity) {
-                *(u16 *)((u8 *)arg0 + 0x74) = func_10010F88(
-                    arg2, (u16)value, (s32)(s16)(s32)amount, 0, -1,
-                    *(s16 *)((u8 *)arg0 + 0x10), *(s16 *)((u8 *)arg0 + 0x12),
-                    *(s16 *)((u8 *)arg0 + 0x14), 0x3E8, 0x1770);
+            if (velocity > 0.01f) {
+                arg0->sound = func_10010F88(arg2, pitch, (s16)amount, 0, -1, arg0->x, arg0->y, arg0->z, 1000, 6000);
             }
+        } else if (velocity > 0.01f) {
+            func_1000F91C(sound, (u16)pitch, amount, 0, -1, arg0->x, arg0->y, arg0->z, 200, 2000);
         } else {
-            adjustment = value & 0xFFFF;
-            if (D_800A2FD0 < velocity) {
-                func_1000F91C(sound, adjustment, (s16)(s32)amount, 0, -1,
-                              *(s16 *)((u8 *)arg0 + 0x10),
-                              *(s16 *)((u8 *)arg0 + 0x12),
-                              *(s16 *)((u8 *)arg0 + 0x14), 0xC8, 0x7D0);
-                return;
-            }
             func_100111C8(sound);
-            *(u16 *)((u8 *)arg0 + 0x74) = 0U;
+            arg0->sound = 0;
         }
     }
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_1511650C */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_143870/func_1511650C.s")
 
 s32 func_15116888(s32 arg0, s32 arg1, s32 arg2, void *arg3) {
     s32 x;

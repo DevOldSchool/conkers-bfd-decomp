@@ -5,7 +5,6 @@
  * Boundary evidence: docs/evidence/boundaries/game/mapping/game_early_callback_state_groups.md
  *
  * TODO: Implement these source-unit functions:
- * - func_15017930
  * - func_15017B20
  *
  * Unmatched members use generated GLOBAL_ASM placeholders below.
@@ -96,18 +95,17 @@ extern u8 D_800D30F0[];
 extern s32 *D_800D3270;
 extern s32 D_800D3274;
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_15017930 */
 void func_15017930(s32 arg0) {
     s32 offset;
     u32 index;
     s32 type;
     Game44C40Entry *entry;
-    u32 size;
+    u32 count;
 
     D_800D3094 = func_1502B7F0(&D_800D3098, 3, 12, arg0, 5);
-    size = D_800D3094;
-    D_800D3094 = size / sizeof(Game44C40Entry);
-    func_15017B20(D_800D3098, D_800D3094);
+    count = D_800D3094 / sizeof(Game44C40Entry);
+    D_800D3094 = count;
+    func_15017B20(D_800D3098, count);
     D_800D3274 = 0;
     D_800D3270 = 0;
     index = 0;
@@ -119,6 +117,7 @@ void func_15017930(s32 arg0) {
             if ((entry->type >> 2) == 1 && (entry->mode == 2 || entry->mode == 0 || entry->mode == 6)) {
                 D_800D3274++;
             }
+            // RULE-EXCEPTION: direct read beside its copy, the reference loads entry->type again after the D_800D3274 store (0x15017A08 lbu $a0,0x15($v1)); assigning type before the first test scores 650 and testing without the local scores 20
             type = entry->type >> 2;
             if (type == 2 || type == 7) {
                 entry->state = 0;
@@ -149,8 +148,6 @@ void func_15017930(s32 arg0) {
     func_100226F0(D_800D30F0, 0x180);
     func_100226F0(D_800D30D0, 0x20);
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_15017930 */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_44C40/func_15017930.s")
 
 #pragma GLOBAL_ASM("asm/nonmatchings/game_44C40/func_15017B20.s")
 typedef struct {

@@ -11,7 +11,6 @@
  *
  * TODO: Implement these source-unit functions:
  * - func_15105CE0
- * - func_15106610
  * - func_151070F8
  *
  * Unmatched members use generated GLOBAL_ASM placeholders below.
@@ -341,9 +340,9 @@ f32 func_151065EC(f32 arg0) {
 }
 typedef struct Game133190CurveObject {
     u8 pad0[0x14];
-    Vec3i first;
+    Vec3f first;
     u8 pad20[0x18];
-    Vec3i last;
+    Vec3f last;
     u8 pad44[4];
     s32 count;
     f32 scale;
@@ -352,7 +351,6 @@ typedef struct Game133190CurveObject {
 void *func_151061EC(u8 *);
 f32 func_150ADA68(void);
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_15106610 */
 void func_15106610(void *arg0) {
     Game133190CurvePoint *control;
     f32 *output;
@@ -365,25 +363,26 @@ void func_15106610(void *arg0) {
 
     control = (Game133190CurvePoint *)func_151061E0((s32)arg0);
     output = func_151061EC((u8 *)arg0);
-    *(Vec3i *)output = ((Game133190CurveObject *)arg0)->first;
-    ((Vec3i *)output)[((Game133190CurveObject *)arg0)->count + 1] = ((Game133190CurveObject *)arg0)->last;
+    *(Vec3f *)output = ((Game133190CurveObject *)arg0)->first;
+    ((Vec3f *)output)[((Game133190CurveObject *)arg0)->count + 1] = ((Game133190CurveObject *)arg0)->last;
     for (i = 1, curOutput = output + 3, curControl = control; i < ((Game133190CurveObject *)arg0)->count + 1; i++) {
+        // RULE-EXCEPTION: block, without it the cursor increments move into the first row at 0x15106710 (addiu $s3,$s3,12 inserted); score 520
         {
+            // RULE-EXCEPTION: cursor copies, the reference copies them at 0x151066BC (or $s1,$s3,$zero) and 0x151066C4 (or $s0,$s4,$zero); using curOutput/curControl directly scores 2503
             f32 *dst = curOutput;
             Game133190CurvePoint *src = curControl;
 
             random = func_150ADA20();
-            func_15143874((s16)(random & 0xFF), func_150ADA68() * ((Game133190CurveObject *)arg0)->scale, &sp50, &sp54);
-            dst[0] = src->pos[0] + ((src->v28[0] * sp54) + (src->v1C[0] * sp50));
-            dst[1] = src->pos[1] + ((src->v28[1] * sp54) + (src->v1C[1] * sp50));
-            dst[2] = src->pos[2] + ((src->v28[2] * sp54) + (src->v1C[2] * sp50));
+            func_15143874(random & 0xFF, func_150ADA68() * ((Game133190CurveObject *)arg0)->scale, &sp50, &sp54);
+            // RULE-EXCEPTION: operand order, v1C * sp50 first loads 0x28($s0) before 0x1C($s0) at 0x151066F8 (score 54); sum + pos swaps add.s operands (score 169)
+            dst[0] = src->pos[0] + (src->v28[0] * sp54 + src->v1C[0] * sp50);
+            dst[1] = src->pos[1] + (src->v28[1] * sp54 + src->v1C[1] * sp50);
+            dst[2] = src->pos[2] + (src->v28[2] * sp54 + src->v1C[2] * sp50);
         }
         curOutput += 3;
         curControl++;
     }
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_15106610 */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_133190/func_15106610.s")
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
 void func_151D5D60(void *, s16, s32, void **, u8 *);

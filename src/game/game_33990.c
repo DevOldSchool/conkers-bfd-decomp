@@ -9,7 +9,6 @@
  * - func_15006590
  * - func_15006BEC
  * - func_1500707C
- * - func_15007168
  * - func_15007360
  * - func_15007558
  * - func_15007778
@@ -105,7 +104,6 @@ typedef struct Game33990Slot {
 } Game33990Slot;
 extern u8 D_800BE2F0[];
 extern Game33990Slot *D_80082BBC;
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_15007168 CURRENT (10) */
 void func_15007168(void) {
     s32 i;
 
@@ -140,8 +138,6 @@ void func_15007168(void) {
         D_80082BBC[i].f9 = 0;
     }
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_15007168 */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_33990/func_15007168.s")
 void func_15007168(void);
 void func_151DD3A0(u8 *, s32, s16 *, s32);
 extern u8 D_800BE900[];

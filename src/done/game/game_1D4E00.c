@@ -8,12 +8,6 @@
 /*
  * Reviewed source unit: src/game/game_1D4E00.c
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_model_owner_mode_cores.md
- *
- * TODO: Implement these source-unit functions:
- * - func_151A7A90
- * - func_151A8624
- *
- * Unmatched members use generated GLOBAL_ASM placeholders below.
  */
 
 void *func_10022EC0(void *, const void *, u32);
@@ -81,43 +75,42 @@ extern s32 (*D_8008F948[])(Game1D4E00Curve *);
 extern f32 D_800BE9A4;
 extern s32 D_800BE9E4;
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_151A7A90 */
-void func_151A7A90(Game1D4E00Curve *arg0) {
+void func_151A7A90(void *arg0) {
     Game1D4E00Curve *self = arg0;
     u8 expired;
     s8 mode;
     s8 type;
 
     expired = 0;
-    if (arg0->descriptor.timed & 1) {
-        arg0->descriptor.lifetime -= D_800BE9E4;
-        if (arg0->descriptor.lifetime < 0) {
+    if (self->descriptor.timed & 1) {
+        self->descriptor.lifetime -= D_800BE9E4;
+        if (self->descriptor.lifetime < 0) {
             expired = 1;
         }
     }
-    mode = arg0->descriptor.mode;
+    mode = self->descriptor.mode;
     if (mode != -1 && !expired) {
-        expired = D_8008F940[mode](arg0) == 0;
+        expired = D_8008F940[mode](self) == 0;
     }
-    type = arg0->descriptor.type;
+    type = self->descriptor.type;
     if (type != -1 && !expired) {
-        expired = D_8008F948[type](arg0) == 0;
+        expired = D_8008F948[type](self) == 0;
     }
     if (!expired) {
-        arg0->unk_68 -= D_800BE9A4;
-        if (arg0->unk_68 < 0.0f) {
-            func_151A8340(arg0, 0, arg0->descriptor.count - 1, arg0->descriptor.field10, 100);
-            arg0->unk_68 = func_150ADA68() * arg0->descriptor.field08 + arg0->descriptor.field04;
+        self->unk_68 -= D_800BE9A4;
+        if (self->unk_68 < 0.0f) {
+            func_151A8340(self, 0, self->descriptor.count - 1, self->descriptor.field10, 100);
+            self->unk_68 = func_150ADA68() * self->descriptor.field08 + self->descriptor.field04;
         }
-        if (arg0->descriptor.timed & 2) {
+        if (self->descriptor.timed & 2) {
             Vec3f cross;
             Vec3f axis;
             Vec3f delta;
 
-            delta.x = arg0->descriptor.end.x - arg0->descriptor.start.x;
-            delta.y = arg0->descriptor.end.y - arg0->descriptor.start.y;
-            delta.z = arg0->descriptor.end.z - arg0->descriptor.start.z;
-            axis = arg0->descriptor.axis;
+            delta.x = self->descriptor.end.x - self->descriptor.start.x;
+            delta.y = self->descriptor.end.y - self->descriptor.start.y;
+            delta.z = self->descriptor.end.z - self->descriptor.start.z;
+            axis = self->descriptor.axis;
             func_151450B4(&delta, &axis, &cross);
             {
                 f32 (*point)[6];
@@ -126,28 +119,26 @@ void func_151A7A90(Game1D4E00Curve *arg0) {
                 f32 z;
                 s32 i;
 
-                cross.x *= arg0->descriptor.field48;
-                cross.y *= arg0->descriptor.field48;
-                cross.z *= arg0->descriptor.field48;
-                point = arg0->points;
+                cross.x *= self->descriptor.field48;
+                cross.y *= self->descriptor.field48;
+                cross.z *= self->descriptor.field48;
+                point = self->points;
                 for (i = 0; i < self->descriptor.count; i++) {
                     x = (*point)[0];
                     y = (*point)[1];
                     z = (*point)[2];
-                    (*point)[3] = arg0->descriptor.start.x + x * cross.x + y * axis.x + z * delta.x;
-                    (*point)[4] = arg0->descriptor.start.y + x * cross.y + y * axis.y + z * delta.y;
-                    (*point)[5] = arg0->descriptor.start.z + x * cross.z + y * axis.z + z * delta.z;
+                    (*point)[3] = self->descriptor.start.x + x * cross.x + y * axis.x + z * delta.x;
+                    (*point)[4] = self->descriptor.start.y + x * cross.y + y * axis.y + z * delta.y;
+                    (*point)[5] = self->descriptor.start.z + x * cross.z + y * axis.z + z * delta.z;
                     point++;
                 }
             }
         }
     }
     if (expired) {
-        func_1516972C(arg0);
+        func_1516972C(self);
     }
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_151A7A90 */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_1D4E00/func_151A7A90.s")
 
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
@@ -382,24 +373,20 @@ typedef struct {
 
 extern f32 D_800A8DE0;
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_151A8624 CURRENT (1828) */
-void *func_151A8624(u8 *arg0, Vec3f *arg1, s32 arg2, s32 arg3,
+void *func_151A8624(u8 *arg0, Vec3f *arg1, u8 arg2, s16 arg3,
                    f32 arg4, f32 arg5, Game1D4E00Colour *arg6, f32 arg7,
-                   Vec3f *arg8, s32 arg9, s32 arg10, s32 arg11,
-                   s32 arg12, s32 arg13, s32 arg14) {
-    void *result;
+                   Vec3f *arg8, u8 arg9, u8 arg10, s8 arg11,
+                   s32 arg12, u8 arg13, s32 arg14) {
+    Game1D4E00Curve *result;
     Game1D4E00Descriptor descriptor;
     Game1D4E00OwnerData owner;
-    u8 mode;
+    s32 timed;
 
-    arg2 = (u8)arg2;
-    arg3 = (s16)arg3;
-    mode = arg9;
     if (arg0 == 0) {
         return 0;
     }
-    if (mode >= 2) {
-        mode = 0;
+    if (arg9 >= 2) {
+        arg9 = 0;
     }
     owner.position = *arg1;
     owner.style = arg2;
@@ -423,17 +410,23 @@ void *func_151A8624(u8 *arg0, Vec3f *arg1, s32 arg2, s32 arg3,
     descriptor.field04 = arg4;
     descriptor.field08 = arg5;
     if (arg3 == -1) {
-        descriptor.timed = 0;
+        timed = 0;
     } else {
-        descriptor.timed = 1;
+        timed = 1;
     }
+    descriptor.timed = timed;
     descriptor.field10 = D_800A8DE0;
     descriptor.colour = *arg6;
     descriptor.field18 = arg7;
-    if (mode != 0 && mode == 1) {
+    // RULE-EXCEPTION: identical arms with a case 0 label, the reference tests both values (beqz $v1 at 0x151A8750, bne $v1,$at at 0x151A8758) before storing 1 on each path; without case 0 the beqz is missing (scores 400), a single store scores 3563
+    switch (arg9) {
+    case 1:
         descriptor.mode = 1;
-    } else {
+        break;
+    case 0:
+    default:
         descriptor.mode = 1;
+        break;
     }
     descriptor.start.x = 0.0f;
     descriptor.start.y = 0.0f;
@@ -445,17 +438,15 @@ void *func_151A8624(u8 *arg0, Vec3f *arg1, s32 arg2, s32 arg3,
     descriptor.axis.y = 0.0f;
     descriptor.axis.z = 0.0f;
     descriptor.field44 = 0.0f;
-    descriptor.field4C = 2;
     descriptor.type = arg11;
     descriptor.field48 = 1.0f;
-    result = func_151A7950((u8 *)&descriptor, arg12 + 0x28, arg13, arg14);
+    descriptor.field4C = 2;
+    result = func_151A7950(&descriptor, arg12 + 0x28, arg13, arg14);
     if (result != 0) {
-        func_10022EC0(*(void **)((u8 *)result + 0x60), &owner, sizeof(owner));
+        func_10022EC0(result->unk_60, &owner, sizeof(owner));
     }
     return result;
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_151A8624 */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_1D4E00/func_151A8624.s")
 typedef struct Game1D4E00Owner {
     s32 active;
     u8 type;

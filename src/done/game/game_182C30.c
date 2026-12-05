@@ -9,11 +9,6 @@
 /*
  * Reviewed source unit: src/game/game_182C30.c
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_indexed_controller_view_worklist.md
- *
- * TODO: Implement these source-unit functions:
- * - func_15155CFC
- *
- * Unmatched members use generated GLOBAL_ASM placeholders below.
  */
 
 typedef struct Game182C30Effect {
@@ -24,7 +19,7 @@ typedef struct Game182C30Effect {
     u8 field12;
     u8 pad13;
     struct Game18A8F0ListNode *field14;
-    u8 pad18[0x80];
+    Mtx matrices[2];
     f32 field98;
 } Game182C30Effect;
 
@@ -159,10 +154,24 @@ extern u8 D_800BE9C0;
 extern u8 D_800CC2D0[];
 extern s32 *D_800E03E0;
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_15155CFC */
+typedef struct Game182C30Owner {
+    u8 pad0[0x75];
+    u8 kind;
+} Game182C30Owner;
+
+typedef struct Game182C30Actor {
+    u8 pad0[0x14];
+    f32 x;
+    f32 y;
+    f32 z;
+    u8 pad20[0x2FC];
+    Game182C30Owner *owner;
+    u8 pad320[0xC];
+} Game182C30Actor;
+
 Gfx *func_15155CFC(Gfx *gdl, Game182C30Effect *arg1, s16 arg2) {
     u8 state;
-    f32 scale;
+    Game182C30Actor *actor;
     f32 angle;
     u8 index;
     f32 height;
@@ -170,28 +179,26 @@ Gfx *func_15155CFC(Gfx *gdl, Game182C30Effect *arg1, s16 arg2) {
     state = arg1->field11;
     index = arg1->field10;
     if (state == 1 || state == 3) {
-        if ((*(u8 **)(D_800CC2D0 + index * 0x32C + 0x31C))[0x75] == 5) {
+        actor = &((Game182C30Actor *)D_800CC2D0)[index];
+        if (actor->owner->kind == 5) {
             height = 85.0f;
         } else {
             height = 0.0f;
         }
-        scale = 2.25f;
         angle = D_800DBFF0[arg2].unk380;
         gdl = func_15096934(gdl);
-        func_15043D90((s32)((u8 *)arg1 + (D_800BE9C0 << 6) + 0x18),
-            0.0f, angle, 0.0f, scale, scale, scale,
-            *(f32 *)(D_800CC2D0 + index * 0x32C + 0x14),
-            (*(f32 *)(D_800CC2D0 + index * 0x32C + 0x18) + 160.0f + height + arg1->field98) + func_15048A40(arg1->field12) * 15.0f,
-            *(f32 *)(D_800CC2D0 + index * 0x32C + 0x1C));
-        gSPMatrix(gdl++, (u8 *)arg1 + (D_800BE9C0 << 6) + 0x18, G_MTX_MODELVIEW | G_MTX_LOAD | G_MTX_NOPUSH);
+        func_15043D90((s32)&arg1->matrices[D_800BE9C0],
+            0.0f, angle, 0.0f, 2.25f, 2.25f, 2.25f,
+            actor->x,
+            (actor->y + 160.0f + height + arg1->field98) + func_15048A40(arg1->field12) * 15.0f,
+            actor->z);
+        gSPMatrix(gdl++, &arg1->matrices[D_800BE9C0], G_MTX_MODELVIEW | G_MTX_LOAD | G_MTX_NOPUSH);
         gSPClearGeometryMode(gdl++, G_ZBUFFER);
         gSPDisplayList(gdl++, *D_800E03E0);
         gSPSetGeometryMode(gdl++, G_ZBUFFER);
     }
     return gdl;
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_15155CFC */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_182C30/func_15155CFC.s")
 
 extern void func_1518CA04(s32 arg0);
 

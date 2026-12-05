@@ -11,7 +11,6 @@
  * - func_151E0424
  * - func_151E0B70
  * - func_151E1744
- * - func_151E22BC
  *
  * Unmatched members use generated GLOBAL_ASM placeholders below.
  */
@@ -437,74 +436,77 @@ void func_151E2284(void) {
     func_151E43DC();
     D_8008FD80 = 0;
 }
-extern volatile s8 D_800E0BE0[];
+extern s8 D_800E0BE0[];
 extern u8 *D_8008FDD4;
 extern s8 D_800AB690[];
 extern s8 *D_80082BBC;
 void func_151DD9E4();
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_151E22BC CURRENT (4755) */
+typedef struct Game20BDA0Profile {
+    u8 unk_0;
+    s8 unk_1;
+    s8 unk_2;
+    u8 unk_3;
+    u8 unk_4;
+    u8 unk_5;
+    u8 unk_6;
+    u8 unk_7;
+    u8 unk_8;
+    u8 unk_9;
+} Game20BDA0Profile;
+
 void func_151E22BC(void) {
+    Game20BDA0Profile *record;
     s32 index;
-    u8 *record;
-    volatile s8 *state;
-    s32 value;
 
     index = D_800AB690[*(s8 *)(D_8008FDD4 + 0x42) * 10];
-    record = (u8 *)D_80082BBC + index * 10;
-    value = record[3];
-    if (value >= 5) {
-        record[3] = 4;
-        value = 4;
+    record = (Game20BDA0Profile *)(D_80082BBC + index * 10);
+    if (record->unk_3 >= 5) {
+        record->unk_3 = 4;
     }
-    if (value < 0) {
-        record[3] = 0;
+    // RULE-EXCEPTION: always-false test, unk_3 is unsigned but the reference tests its sign (0x151E2308 lbu $v1,0x3($v0); 0x151E2320 bgezl $v1; 0x151E2328 sb $zero,0x3($v0))
+    if (record->unk_3 < 0) {
+        record->unk_3 = 0;
     }
-    value = *(s8 *)(record + 1);
-    state = D_800E0BE0;
-    if (value <= 0) {
-        record[1] = 1;
-        value = *(s8 *)(record + 1);
+    if (record->unk_1 <= 0) {
+        record->unk_1 = 1;
     }
-    state[2] = value;
-    state[0xB] = 0;
-    state[3] = *(s8 *)(record + 2);
-    state[0x10] = record[3];
-    state[0x11] = record[4];
+    D_800E0BE0[2] = record->unk_1;
+    D_800E0BE0[3] = record->unk_2;
+    D_800E0BE0[0xB] = 0;
+    D_800E0BE0[0x10] = record->unk_3;
+    D_800E0BE0[0x11] = record->unk_4;
     switch (index) {
         case 0:
-            state[4] = record[5];
+            D_800E0BE0[4] = record->unk_5;
             break;
         case 1:
-            state[0xD] = record[5];
-            state[0xE] = record[6];
-            break;
         case 2:
-            state[0x12] = record[5];
+            D_800E0BE0[0xD] = record->unk_5;
+            D_800E0BE0[0xE] = record->unk_6;
             break;
-        case 3:
-            state[0x11] = 0;
-            state[0x12] = record[5];
-            break;
-        case 4:
-        case 5:
-        case 6:
         case 7:
+            D_800E0BE0[0x12] = record->unk_5;
+            break;
+        case 5:
+            D_800E0BE0[0x11] = 0;
+            D_800E0BE0[0x12] = record->unk_5;
+            break;
         case 8:
         case 9:
-            state[7] = record[5];
-            state[0x11] = 1;
-            state[3] = 2;
-            state[0x13] = record[6];
+            D_800E0BE0[7] = record->unk_5;
+            D_800E0BE0[0x13] = record->unk_6;
+            D_800E0BE0[0x11] = 1;
+            D_800E0BE0[3] = 2;
+            break;
+        default:
             break;
     }
-    state[0x16] = record[8];
-    state[6] = record[9];
+    D_800E0BE0[0x16] = record->unk_8;
+    D_800E0BE0[6] = record->unk_9;
     func_151DD9E4();
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_151E22BC */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_20BDA0/func_151E22BC.s")
-extern volatile s8 D_800E0BE0[];
+extern s8 D_800E0BE0[];
 extern u8 *D_8008FDD4;
 extern s8 D_800AB690[];
 extern s8 *D_80082BBC;

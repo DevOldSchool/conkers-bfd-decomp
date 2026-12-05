@@ -30,6 +30,7 @@ Bytes between the last object and the end are zero (object alignment).
 | `game_35D20` | `0x80082BD0`-`0x80082BE0` | 8 | two `func_150089D0` callbacks |
 | `game_36680` (partial) | `0x80082BE0`-`0x80082D90` | 428 | four packed index groups, an 89-entry callback table, an 8-entry callback table and three `f32` table pointers into later `.rodata` |
 | `game_42DD0` | `0x80082F80`-`0x80082F90` | 8 | one ROM range |
+| `game_6CEA0` (partial) | `0x80084480`-`0x800844B0` | 34 (36) | `s16` flag, `func_1503F9F0`'s static `s16` countdown 5, two `s32` and three byte state words, the string `"ERROR"` |
 | `game_90840` (partial) | `0x80086100`-`0x80086110` | 8 | `s32[2]` `{57, 53}`: the initializer of a local array in `func_15065A5C` |
 | `game_BC510` (partial) | `0x80087390`-`0x800873D0` | 60 | one display list and five byte tables |
 | `game_E3C90` (partial) | `0x80088710`-`0x80088720` | 4 | `s32` 999 |
@@ -52,6 +53,7 @@ Bytes between the last object and the end are zero (object alignment).
 | `game_1897A0` (partial) | `0x8008B080`-`0x8008B090` | 12 | update and action callback tables |
 | `game_18A8F0` (partial) | `0x8008B090`-`0x8008B0D0` | 60 | 12-entry and 3-entry callback tables |
 | `effects/colourframebuffer` | `0x8008B0D0`-`0x8008B0F0` | 32 | three callback tables |
+| `game_19EDA0` | `0x8008CC20`-`0x8008CC30` | 3 (4) | `u8[3]` `{0x45, 0x53, 0x68}`: the initializer of the local `colors` array in `func_151718F0` |
 | `game_1B5CC0` (partial) | `0x8008D580`-`0x8008D5A0` | 24 | three two-entry callback tables |
 | `game_1B74A0` (partial) | `0x8008D5A0`-`0x8008D5B0` | 16 | four-entry callback table |
 | `game_1B7870` | `0x8008D5B0`-`0x8008D5C0` | 16 | two index pairs |
@@ -73,6 +75,36 @@ unit's own rule arrays at `0x800A62E0`-`0x800A6350` and fills the extent to
 Payload sizes are rounded up to whole words, as the linker scripts require.
 Trailing zeros inside a table (for example the last word of `game_1B7EC0`)
 are counted as alignment.
+
+`game_6CEA0` does not meet the start rule on references alone; ownership fixes
+it. `func_1503EF4C` (`game_6B320`) reads `D_8008446C[2]` = `0x80084474`
+(`lw %lo(D_8008446C)($v0)` with `$v0` = hi + `a0`*4; `li a0,2` at `0x1503F190`
+and `0x1503F300`). The ROM words there are {0, 0, `0x800988FC`}, the sixth of
+six 12-byte tables at stride `0xC` from `0x80084430`, so the 16-byte block at
+`0x80084470` belongs to `game_6B320` and cannot start this unit.
+`func_1503F9F0` reads its countdown at `0x80084484` as a function-scope static
+(score 0; the `extern` and file-scope forms score 1785), and `D_80084480`
+shares that 16-byte block, so the half-word at `0x80084480` that `game_45B80`
+and `camera_camera` test is defined by the same object file, as its first
+definition. The end is fixed by content: `"ERROR\0"` occupies
+`0x8008449C`-`0x800844A1` and `game_6D800`'s callback table starts at
+`0x800844B0`.
+
+`game_19EDA0` is placed by its one reference and its object size: IDO emits the
+three-byte initializer of `func_151718F0`'s local `Game19EDA0Color colors[]` as
+the unit's whole `.data` (0x10 bytes with alignment). `func_151700D8`
+(`game_19A8B0`) copies one 9-byte object from `D_8008CC0C` (`lw 0x0($t9)`,
+`lw 0x4($t9)`, `lbu 0x8($t9)` at `0x15170188`-`0x15170194`) and indexes the copy
+as `u8[3][3]` (row address `index * 3 + sp 0x114` at `0x15170244`-`0x15170258`;
+`lbu 0/1/2($s1)` at `0x1517039C`-`0x151703C8`), so `game_19A8B0`'s `.data` runs
+through `0x8008CC14`, and the only 16-byte boundary in
+(`0x8008CC14`, `0x8008CC20`] is `0x8008CC20`. `game_19E040` and `game_19EAB0`,
+which lie between the two units, are fully matched C without `.data`.
+`0x8008CC23`-`0x8008CC2F` are zero. The display list at `0x8008CC30` belongs to
+the next unit: the data pointers at `0x8008B7C4` and `0x8008C254` reference
+`0x8008CC30` (and `0x8008B7D8`/`0x8008C268` reference `0x8008CC58`), and those
+table entries carry the callbacks `0x15171FC0`/`0x151720C4`, which are
+`game_19F150` functions.
 
 `game_1897A0` and `game_188F90` each index an update and an action table with
 the byte fields at `0x38` and `0x39` of their state; `game_188F90`'s pair ends

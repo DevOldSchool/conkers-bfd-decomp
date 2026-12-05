@@ -13,10 +13,7 @@
  * Boundary evidence: docs/evidence/boundaries/game/mapping/game_state_callback_helper_groups.md
  *
  * TODO: Implement these source-unit functions:
- * - func_15141A7C
- * - func_1514306C
  * - func_15145740
- * - func_15145AD8
  *
  * Unmatched members use generated GLOBAL_ASM placeholders below.
  */
@@ -94,51 +91,63 @@ extern u8 D_800BE616;
 extern s32 D_8008A084[];
 extern s32 D_8008A0B4[];
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_15141A7C CURRENT (3828) */
-void func_15141A7C(void *arg0, s32 arg1) {
-    void *current;
-    u8 *actor = arg0;
-    s32 index;
+typedef struct Game15141A7CActor {
+    u8 unk_000[0x184];
+    s32 unk_184;
+    u8 unk_188[0x16C];
+    void *unk_2F4;
+} Game15141A7CActor;
+typedef struct Game15141A7CObject {
+    u8 unk_00[0xE];
+    s16 unk_0E;
+    u8 unk_10[0x18];
+    s32 unk_28;
+} Game15141A7CObject;
+typedef struct Game15141A7CLink {
+    u8 unk_00[0x10];
+    Game15141A7CObject *unk_10;
+    struct Game15141A7CLink *unk_14;
+} Game15141A7CLink;
+void func_15141A7C(Game15141A7CActor *arg0, s32 arg1) {
     s32 result;
     s32 *entry;
-    u8 *object;
-    void *next;
+    Game15141A7CLink *current;
 
     if (D_800BE616 != 0) {
         return;
     }
-    index = func_15141C0C(arg0);
-    if (D_8008A084[index] != 0) {
-        result = ((s32 (*)(s32, void *))D_8008A084[index])(
-            func_15141CC0(func_1510F8CC(*(s32 *)(actor + 0x184))), arg0);
-        if (result != -1) {
-            entry = &D_8008A0B4[result * 2];
-            if (entry[0] != 0) {
-                if (entry[1] > 0) {
-                    func_15141E38(arg0, result);
-                } else {
-                    ((void (*)(void *, s32, s32, s32))entry[0])(
-                        arg0, arg1, 0, result);
+    // RULE-EXCEPTION: block, a block-scoped local keeps lw $a0,0x2F4($s2) out of the delay slots the reference leaves as nop (0x15141AD0, 0x15141B24, 0x15141B48); function-scope index scores 1179 (which local the block declares is not determined: result or entry there also score 0)
+    {
+        s32 index = func_15141C0C(arg0);
+
+        if (D_8008A084[index] != 0) {
+            result = ((s32 (*)(s32, void *))D_8008A084[index])(
+                func_15141CC0(func_1510F8CC(arg0->unk_184)), arg0);
+
+            if (result != -1) {
+                // RULE-EXCEPTION: cast, D_8008A0B4 is indexed as s32[2] rows here and in the loop; &D_8008A0B4[result * 2] scores 165 and D_8008A0B4[x * 2] in the loop scores 100
+                entry = ((s32 (*)[2])D_8008A0B4)[result];
+                if (entry[0] != 0) {
+                    if (entry[1] > 0) {
+                        func_15141E38(arg0, result);
+                    } else {
+                        ((void (*)(void *, s32, s32, s32))entry[0])(arg0, arg1, 0, result);
+                    }
                 }
             }
         }
     }
-    current = *(void **)(actor + 0x2F4);
-    if (func_1514ECE0(current, 0x1A, &current) != 0) {
-        do {
-            object = *(u8 **)((u8 *)current + 0x10);
-            entry = &D_8008A0B4[*(s32 *)(object + 0x28) * 2];
-            if (entry[0] != 0) {
-                ((void (*)(void *, s32, s16))entry[0])(
-                    arg0, arg1, *(s16 *)(object + 0xE));
-            }
-            next = *(void **)((u8 *)current + 0x14);
-            current = next;
-        } while (func_1514ECE0(next, 0x1A, &current) != 0);
+    current = arg0->unk_2F4;
+    while (func_1514ECE0(current, 0x1A, (void **)&current) != 0) {
+        Game15141A7CObject *obj = current->unk_10;
+
+        // RULE-EXCEPTION: two names, the test reads current->unk_10 directly so the call reloads obj->unk_28 at 0x15141BA8 (lw $t4,0x28($v0)); testing obj->unk_28 scores 1643; direct read at the call index instead (test through obj) scores 20, an unused obj 1706; obj->unk_0E may equally be read directly
+        if (((s32 (*)[2])D_8008A0B4)[current->unk_10->unk_28][0] != 0) {
+            ((void (*)(void *, s32, s16))((s32 (*)[2])D_8008A0B4)[obj->unk_28][0])(arg0, arg1, obj->unk_0E);
+        }
+        current = current->unk_14;
     }
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_15141A7C */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_16EE20/func_15141A7C.s")
 /*
  * Descriptive role: actor_get_effect_selector_callback_index.
  * Actor model byte +0x04 selects one of 12 callbacks in D_8008A084;
@@ -764,33 +773,38 @@ typedef struct {
 } Game16EE20PointerGroup;
 extern Game16EE20PointerGroup D_80090B60[];
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_1514306C CURRENT (20) */
+typedef union Game16EE20Slot {
+    s32 *table;
+    u32 raw;
+} Game16EE20Slot;
+
 s32 func_1514306C(s32 arg0, s32 arg1, s32 arg2, u8 arg3) {
     s32 value;
-    u32 address;
+    s32 *table;
 
     switch (arg3) {
-    case 1:
+    case 4:
         value = D_800915B0;
         break;
-    case 2:
+    case 3:
         value = D_80091514;
         break;
-    case 3:
+    case 1:
         value = 0;
         break;
-    case 4:
+    case 2:
         value = D_80091564[arg1];
         break;
     case 5:
         value = arg1;
         break;
     case 6:
-        address = *(u32 *)arg0;
-        if (address >= 0x10000000U) {
-            value = ((s32 *)address)[arg2];
+        // RULE-EXCEPTION: once-used copy, the reference copies the slot word (0x151430DC lw $v0,0($a0); 0x151430F0 or $a1,$v0,$zero); slot->table[arg2] directly scores 565
+        table = ((Game16EE20Slot *)arg0)->table;
+        if (((Game16EE20Slot *)arg0)->raw >= 0x10000000U) {
+            value = table[arg2];
         } else {
-            value = (*(u32 *)arg0);
+            value = ((Game16EE20Slot *)arg0)->raw;
         }
         break;
     default:
@@ -799,8 +813,6 @@ s32 func_1514306C(s32 arg0, s32 arg1, s32 arg2, u8 arg3) {
     }
     return value;
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_1514306C */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_16EE20/func_1514306C.s")
 void func_150A7960(void *, f32, f32, f32, f32 *, f32 *, f32 *);
 void func_151EFEB8(void *, s32);
 extern s32 D_800DCA00;
@@ -2080,47 +2092,32 @@ void func_15145A50(u8 *arg0) {
         }
     }
 }
-typedef struct Game145AD8Locals {
-    f32 sp38;
-    f32 sp3C;
-    f32 sp40;
-    f32 sp44;
-    f32 sp48;
-    f32 sp4C;
-    Vec3f third;
-    Vec3f second;
-    Vec3f first;
-    f32 sp74;
-    f32 sp78;
-} Game145AD8Locals;
 
 void func_1515C1A0(void *, void *, f32 *, f32 *);
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_15145AD8 CURRENT (787) */
-s32 func_15145AD8(Vec3f *arg0, Vec3f *arg1,
-                   u8 *arg2, f32 *arg3, f32 *arg4, f32 *arg5,
-                   f32 *arg6, Vec3f *arg7) {
-    Vec3f sp7C;
-    f32 sp78;
-    f32 sp74;
-    Vec3f first;
-    Vec3f second;
-    Vec3f thirdVector;
-    f32 sp4C;
-    f32 sp48;
-    f32 sp44;
-    f32 scale;
-    f32 sp3C;
-    f32 sp38;
+typedef struct Game145AD8Actor {
+    u8 unk_00[0xDC];
+    f32 unk_DC;
+    f32 unk_E0;
+} Game145AD8Actor;
 
-    if (arg5 != 0) {
-        arg5 = &sp78;
+s32 func_15145AD8(Vec3f *arg0, Vec3f *arg1, Game145AD8Actor *arg2, Vec3f *arg3, Vec3f *arg4, f32 *arg5, f32 *arg6,
+                  Vec3f *arg7) {
+    Vec3f position;
+    f32 radius;
+    f32 height;
+
+    // RULE-EXCEPTION: reuse, arg5 takes &radius in its own home (0x15145B04 sw $t7,0x9C($sp)); a separate pointer local scores 2675
+    if (arg5 != NULL) {
+        arg5 = &radius;
     }
-    if (arg6 != 0) {
-        arg6 = &sp74;
+    // RULE-EXCEPTION: reuse, arg6 takes &height in its own home (0x15145B34 sw $a3,0xA0($sp)); a separate pointer local scores 1609
+    if (arg6 != NULL) {
+        arg6 = &height;
     }
-    if (arg7 != 0) {
-        arg7 = &sp7C;
+    // RULE-EXCEPTION: reuse, arg7 takes &position in $s0 loaded from its home (0x15145B28 addiu $s0,$sp,0x7C); a separate pointer local scores 587
+    if (arg7 != NULL) {
+        arg7 = &position;
     }
     func_1515C1A0(arg2, arg7, arg5, arg6);
     if (*arg6 == 0.0f) {
@@ -2129,32 +2126,42 @@ s32 func_15145AD8(Vec3f *arg0, Vec3f *arg1,
     if (*arg5 == 0.0f) {
         return 0;
     }
-    scale = *(f32 *)(arg2 + 0xDC);
-    sp3C = *(f32 *)(arg2 + 0xE0);
-    first.x = arg0->x;
-    first.y = arg0->y * scale;
-    first.z = arg0->z;
-    second.x = arg1->x;
-    second.y = arg1->y * scale;
-    second.z = arg1->z;
-    if (func_15145128(&second, &second,
-                      &sp4C, &sp38) == 0) {
-        return 0;
+    {
+        Vec3f start;
+        Vec3f direction;
+        Vec3f center;
+        f32 length;
+        f32 nearHit;
+        f32 farHit;
+        f32 scale;
+        f32 unscale;
+
+        scale = arg2->unk_DC;
+        unscale = arg2->unk_E0;
+        start.x = arg0->x;
+        start.y = arg0->y * scale;
+        start.z = arg0->z;
+        direction.x = arg1->x;
+        direction.y = arg1->y * scale;
+        direction.z = arg1->z;
+        {
+            f32 inverse;
+
+            if (func_15145128(&direction, &direction, &length, &inverse) == 0) {
+                return 0;
+            }
+            center.x = arg7->x;
+            center.y = arg7->y * scale;
+            center.z = arg7->z;
+            if (func_151451F0(&start, &direction, &center, *arg5, length, arg3, arg4, &nearHit, &farHit) == 0) {
+                return 0;
+            }
+            arg3->y *= unscale;
+            arg4->y *= unscale;
+            return 1;
+        }
     }
-    thirdVector.x = arg7->x;
-    thirdVector.y = arg7->y * scale;
-    thirdVector.z = arg7->z;
-    if (func_151451F0(&first, &second, &thirdVector,
-                      *arg5, sp4C, (Vec3f *)arg3, (Vec3f *)arg4,
-                      &sp48, &sp44) == 0) {
-        return 0;
-    }
-    arg3[1] *= sp3C;
-    arg4[1] *= sp3C;
-    return 1;
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_15145AD8 */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_16EE20/func_15145AD8.s")
 extern s32 D_800DBEF4;
 
 s32 func_15145C90(s32 arg0) {

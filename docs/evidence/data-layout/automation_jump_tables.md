@@ -106,6 +106,34 @@ complete relocation coverage, exact instruction addends and reviewed references.
 Each linker section retains an exact size assertion. Clean batch verification
 remains required after applying the mapping.
 
+## Round-34 table from func_1514306C
+
+The raw dispatch of `func_1514306C` subtracts 1 from its `u8` selector,
+checks the unsigned index against six and loads `jtbl_800A562C_game` at unit
+text offsets 0x171C/0x1724 (0x1514308C/0x15143094). The ROM entries at
+0x800A562C are 0x151430B8, 0x151430C0, 0x151430AC, 0x151430A0, 0x151430D4 and
+0x151430DC, so selectors 1-4 reach the zero, `D_80091564[arg1]`, `D_80091514`
+and `D_800915B0` blocks; the C lists the cases in body order (4, 3, 1, 2, 5, 6).
+The word at 0x800A5644 is not part of this object.
+
+The compiler places the new six-entry table between the `func_15141CC0` and
+`func_151441A4` tables. The object `.rodata` is 0x2C0 bytes of payload with no
+alignment bytes:
+
+| Object offset | Size | Runtime address | HI16 / LO16 instruction sites |
+| --- | --- | --- | --- |
+| 0x0 | 0xB4 | 0x800A5218 | 0x2B8 / 0x2C0 |
+| 0xB4 | 0x164 | 0x800A52CC | 0x2D8 / 0x2E0 |
+| 0x218 | 0x40 | 0x800A5430 | 0x3B4 / 0x3BC |
+| 0x258 | 0x18 | 0x800A562C | 0x171C / 0x1724 |
+| 0x270 | 0x14 | 0x800A5648 | 0x284C / 0x2854 |
+| 0x284 | 0x38 | 0x800A565C | 0x29A0 / 0x29A8 |
+| 0x2BC | 0x4 | 0x800A56A0 | `func_1514470C` literal pool |
+
+Existing runtime addresses are unchanged; the last three ranges move from
+object offsets 0x258, 0x26C and 0x2A4. Each linker section keeps an exact size
+assertion.
+
 ## October 18 game_B4080 switch recovery
 
 Activating `func_15089BC0` adds its eight-entry table before the two existing

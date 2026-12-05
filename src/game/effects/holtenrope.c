@@ -20,6 +20,16 @@ typedef struct HoltenRopePoint {
     Vec3f velocity;
 } HoltenRopePoint;
 
+typedef struct HoltenRopeTarget {
+    u8 unk_00[0xA4];
+    u8 mode;
+} HoltenRopeTarget;
+
+typedef struct HoltenRopeLink {
+    HoltenRopeTarget *target;
+    u8 id;
+} HoltenRopeLink;
+
 typedef struct HoltenRopeEffect {
     u8 pad0[0x10];
     u8 flags;
@@ -39,7 +49,8 @@ typedef struct HoltenRopeEffect {
     HoltenRopePoint points[10];
     f32 doubledRadiusSquared;
     s32 scaledRadius;
-    u8 resetState[1];
+    u8 resetState[0x10];
+    HoltenRopeLink link;
 } HoltenRopeEffect;
 
 typedef s32 (*HoltenRopeStateCallback)(HoltenRopeEffect *, void *, s32);
@@ -235,130 +246,82 @@ s32 func_151B3A7C(u8 *);
 extern f32 D_800AA3B0;
 extern f32 D_800AA3B4;
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_151B3FDC CURRENT (8437) */
-s32 func_151B3FDC(u8 *arg0) {
-    volatile f32 sp110;
-    volatile f32 sp108;
-    volatile f32 sp104;
-    volatile f32 sp100;
-    volatile f32 spFC;
-    volatile f32 spF8;
-    volatile f32 spF4;
-    volatile f32 spF0;
-    volatile f32 spEC;
-    volatile f32 spE8;
-    volatile f32 spD0;
-    volatile f32 spAC;
-    volatile f32 spA4;
-    volatile f32 sp98;
-    volatile f32 sp6C;
-    volatile f32 sp68;
-    volatile f32 sp64;
-    volatile f32 sp5C;
-    f32 temp_fa0;
-    f32 temp_fa0_2;
-    f32 temp_fa1;
-    f32 temp_fa1_2;
-    f32 temp_fs0;
-    f32 temp_fs1;
-    f32 temp_fs1_2;
-    f32 temp_fs2;
-    f32 temp_fs3;
-    f32 temp_fs3_2;
-    f32 temp_fs4;
-    f32 temp_fs4_2;
-    f32 temp_fs5;
-    f32 temp_fs5_2;
-    f32 temp_ft0;
-    f32 temp_ft1;
-    f32 temp_ft3;
-    f32 temp_ft3_2;
-    f32 temp_ft4;
-    f32 temp_ft4_2;
-    f32 temp_ft4_3;
-    f32 temp_ft5;
-    f32 temp_ft5_2;
-    f32 temp_fv0;
-    f32 temp_fv0_2;
-    f32 temp_fv0_3;
-    f32 temp_fv1;
-    f32 temp_fv1_2;
-    f32 temp_fv1_3;
-    f32 temp_fv1_4;
-    f32 var_fs0;
-    s32 var_s1;
-    u8 *var_s2;
-    u8 *node;
-    f32 threshold;
+#if 0 /* CONKER_DEFERRED_CANDIDATE func_151B3FDC CURRENT (178) */
+s32 func_151B3FDC(HoltenRopeEffect *arg0) {
+    Vec3f delta;
+    Vec3f mid;
+    Vec3f a;
+    Vec3f b;
 
-    threshold = D_800AA3B0;
-    temp_fs4 = *(f32 *)((u8 *)arg0 + 0x20);
-    temp_fv1 = *(f32 *)((u8 *)arg0 + 0x14);
-    temp_fs5 = *(f32 *)((u8 *)arg0 + 0x24);
-    temp_fa0 = *(f32 *)((u8 *)arg0 + 0x18);
-    temp_fs0 = temp_fs4 - temp_fv1;
-    temp_fv0 = fabsf(temp_fs0);
-    sp110 = temp_fs5 - temp_fa0;
-    temp_ft4 = *(f32 *)((u8 *)arg0 + 0x28);
-    temp_fa1 = *(f32 *)((u8 *)arg0 + 0x1C);
-    sp5C = temp_ft4;
-    temp_fs3 = temp_ft4 - temp_fa1;
-    if ((threshold < temp_fv0) || (threshold < fabsf(temp_fs3))) {
-        temp_ft4_2 = temp_fv1 + (temp_fs0 * 0.5f);
-        sp100 = temp_ft4_2;
-        temp_ft5 = temp_fa0 + (sp110 * 0.5f);
-        spF4 = temp_fv1 - temp_ft4_2;
-        temp_fs1 = temp_fa1 + (temp_fs3 * 0.5f);
-        sp104 = temp_ft5;
-        sp108 = temp_fs1;
-        spE8 = temp_fs4 - temp_ft4_2;
-        spEC = temp_fs5 - temp_ft5;
-        spF8 = temp_fa0 - temp_ft5;
-        spFC = temp_fa1 - temp_fs1;
-        temp_ft3 = sp5C - temp_fs1;
-        temp_fv0_2 = sqrtf((temp_fs0 * temp_fs0) + (temp_fs3 * temp_fs3));
-        spF0 = temp_ft3;
-        temp_fv1_2 = 1.0f / temp_fv0_2;
-        temp_fs4_2 = temp_fs3 * temp_fv1_2;
-        temp_fs5_2 = temp_fs0 * temp_fv1_2;
-        temp_ft4_3 = ((temp_ft3 * temp_fs4_2) + (spE8 * temp_fs5_2)) - ((spFC * temp_fs4_2) + (spF4 * temp_fs5_2));
-        temp_ft5_2 = spEC - spF8;
-        spD0 = temp_ft4_3;
-        temp_ft0 = (temp_ft4_3 * temp_ft4_3) + (temp_ft5_2 * temp_ft5_2);
-        temp_fv0_3 = sqrtf(temp_ft0);
-        sp64 = temp_ft0;
-        spA4 = temp_ft0;
-        temp_fv1_3 = 1.0f / temp_fv0_3;
-        spAC = temp_fv0_3 * 0.5f;
-        temp_ft3_2 = *(f32 *)((u8 *)arg0 + 0x138);
-        sp68 = temp_ft3_2;
-        temp_fs1_2 = spD0 * temp_fv1_3;
-        temp_fs2 = temp_ft5_2 * temp_fv1_3;
-        temp_ft1 = temp_ft0 * 0.25f;
-        sp6C = temp_ft1;
-        if (sp68 < sp6C) {
-            return func_151B3A7C(arg0);
+    delta.x = ((Vec3f *)arg0->secondaryState)->x - ((Vec3f *)arg0->primaryState)->x;
+    delta.y = ((Vec3f *)arg0->secondaryState)->y - ((Vec3f *)arg0->primaryState)->y;
+    delta.z = ((Vec3f *)arg0->secondaryState)->z - ((Vec3f *)arg0->primaryState)->z;
+    if ((0.0001f < fabsf(delta.x)) || (0.0001f < fabsf(delta.z))) {
+        f32 dist;
+        f32 inv;
+        f32 nx;
+        f32 nz;
+        f32 ax;
+        f32 px;
+        f32 bx;
+        f32 py;
+        f32 len;
+        f32 invLen;
+        f32 ux;
+        f32 uy;
+        f32 r;
+        f32 q;
+        f32 lenSq;
+        f32 angle;
+        s32 i;
+        f32 h;
+
+        mid.x = ((Vec3f *)arg0->primaryState)->x + (delta.x * 0.5f);
+        mid.y = ((Vec3f *)arg0->primaryState)->y + (delta.y * 0.5f);
+        mid.z = ((Vec3f *)arg0->primaryState)->z + (delta.z * 0.5f);
+        a.x = ((Vec3f *)arg0->primaryState)->x - mid.x;
+        a.y = ((Vec3f *)arg0->primaryState)->y - mid.y;
+        a.z = ((Vec3f *)arg0->primaryState)->z - mid.z;
+        b.x = ((Vec3f *)arg0->secondaryState)->x - mid.x;
+        b.y = ((Vec3f *)arg0->secondaryState)->y - mid.y;
+        b.z = ((Vec3f *)arg0->secondaryState)->z - mid.z;
+        dist = sqrtf((delta.x * delta.x) + (delta.z * delta.z));
+        inv = 1.0f / dist;
+        nx = delta.z * inv;
+        nz = delta.x * inv;
+        ax = (a.z * nx) + (a.x * nz);
+        bx = (b.z * nx) + (b.x * nz);
+        px = bx - ax;
+        py = b.y - a.y;
+        lenSq = (px * px) + (py * py);
+        len = sqrtf(lenSq);
+        invLen = 1.0f / len;
+        r = len * 0.5f;
+        ux = px * invLen;
+        uy = py * invLen;
+        q = lenSq * 0.25f;
+        if (arg0->doubledRadiusSquared < q) {
+            return func_151B3A7C((u8 *)arg0);
         }
-        var_fs0 = 0.0f;
-        var_s1 = 0;
-        var_s2 = (void *)(arg0 + 0x48);
-        sp98 = sqrtf(sp68 - sp6C);
-        do {
-            node = var_s2;
-            temp_fs3_2 = func_15047D60(var_fs0);
-            var_s1 += 0x18;
-            temp_fv1_4 = spAC * func_15047C00(var_fs0);
-            var_s2 += 0x18;
-            temp_fa0_2 = sp98 * temp_fs3_2;
-            temp_fa1_2 = (temp_fv1_4 * temp_fs1_2) - (temp_fa0_2 * temp_fs2);
-            *(f32 *)((u8 *)node + 0) = (f32) ((temp_fa1_2 * temp_fs5_2) + sp100);
-            *(f32 *)((u8 *)node + 4) = (f32) (((temp_fv1_4 * temp_fs2) - (temp_fa0_2 * temp_fs1_2)) + sp104);
-            *(f32 *)((u8 *)node + 8) = (f32) ((temp_fa1_2 * temp_fs4_2) + sp108);
-            var_fs0 += D_800AA3B4;
-        } while (var_s1 != 0xF0);
-        goto block_6;
+        h = sqrtf(arg0->doubledRadiusSquared - q);
+        angle = 0.0f;
+        for (i = 0; i < 10; i++, angle += 0.34906587f) {
+            HoltenRopePoint *point = &arg0->points[i];
+            f32 sinA = func_15047D60(angle);
+            f32 cosA = func_15047C00(angle);
+            f32 c = r * cosA;
+            f32 s = h * sinA;
+            f32 t = (c * ux) - (s * uy);
+            f32 u = (c * uy) - (s * ux);
+            f32 x = (t * nz) + mid.x;
+            f32 y = u + mid.y;
+            f32 z = (t * nx) + mid.z;
+
+            point->x = x;
+            point->y = y;
+            point->z = z;
+        }
     }
-block_6:
     return 1;
 }
 #endif /* CONKER_DEFERRED_CANDIDATE func_151B3FDC */
@@ -602,25 +565,22 @@ s32 func_151B498C(s32 arg0, u32 *arg1, u32 *arg2, u32 *arg3, u32 *arg4, u32 *arg
 }
 void func_1502EC34(u8 *, s32 *, s32 *, s32 *, s32 *);
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_151B4A14 */
+#if 0 /* CONKER_DEFERRED_CANDIDATE func_151B4A14 CURRENT (44) */
 u8 func_151B4A14(void *arg0, u32 *arg1, u32 *arg2, u32 *arg3,
                  u32 *arg4, u32 *arg5, u32 *arg6, u32 *arg7,
                  u32 *arg8, u32 *arg9, u32 *arg10, u32 *arg11,
                  s8 *arg12, s8 *arg13) {
     u8 result;
     HoltenRopeEffect *effect = (HoltenRopeEffect *)arg0;
-    u8 *base;
-    u8 *data;
+    HoltenRopeTarget *target = effect->link.target;
     s32 value0;
     s32 value1;
     s32 value2;
     s32 value3;
 
-    base = (u8 *)effect + 0x150;
-    data = *(u8 **)base;
     result = 1;
-    func_1502EC34(data, &value0, &value1, &value2, &value3);
-    if (data[0xA4] & 1) {
+    func_1502EC34((u8 *)target, &value0, &value1, &value2, &value3);
+    if (target->mode & 1) {
         *arg1 = 0x200005;
         *arg2 = 0x60600;
         *arg3 = value0;
