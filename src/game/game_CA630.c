@@ -230,6 +230,7 @@ s32 func_1509DBBC(s32 arg0, s32 arg1, s32 arg2) {
                 for (inner = 0; inner < 3; inner++) {
                     node = D_800DCE50[outer][D_800A6060[inner]];
                     while (node != 0) {
+                        // RULE-EXCEPTION: once-used copy, the reference loads node->next before the kind test (0x1509DC70 lw v1,8(v0)); node = node->next after the test scores 1014 (frame 0x40 -> 0x38)
                         GameCA630Node *next = node->next;
                         if (node->kind == 2) {
                             return 0;
@@ -255,5 +256,5 @@ s32 func_1509DBBC(s32 arg0, s32 arg1, s32 arg2) {
         }
         break;
     }
-    // RULE-EXCEPTION: falls off the end, the reference reaches its epilogue at 0x1509DCFC with $v0 still holding the 4 from 0x1509DBD4 (bne at 0x1509DBFC); return 4 adds li v0,4 (425), a result local adds move v0,v1 (485)
+    // RULE-EXCEPTION: falls off the end, the reference reaches its epilogue at 0x1509DCFC with $v0 still holding the 4 from 0x1509DBD4 (bne at 0x1509DBFC); return 4 adds li v0,4 (425), a result local also scores 425
 }

@@ -138,6 +138,7 @@ void func_150C8A68(GameF5D80RadialEffect *arg0) {
         oldRadius = arg0->radius;
         arg0->radius += arg0->speed * D_800BE9A4;
         if (arg0->growUntil < arg0->remaining) {
+            // RULE-EXCEPTION: once-used local, the (s16) difference as an expression scores 220 (register choice from 0x150C8AB0 lui a0,%hi(D_800BE9A4))
             s16 elapsed = arg0->duration - arg0->remaining;
 
             arg0->size = elapsed * arg0->growRate;

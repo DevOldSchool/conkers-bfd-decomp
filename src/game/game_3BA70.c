@@ -4,11 +4,6 @@
 /*
  * Reviewed source unit: src/game/game_3BA70.c
  * Boundary evidence: docs/evidence/boundaries/game/mapping/game_early_callback_state_groups.md
- *
- * TODO: Implement these source-unit functions:
- * - func_1500E8C0
- *
- * Unmatched members use generated GLOBAL_ASM placeholders below.
  */
 
 void func_15012470(void);
@@ -158,45 +153,41 @@ extern u8 D_1000EF40;
 extern s32 D_800B0E00, D_800B0E04, D_800902E8, D_800BE9F0;
 extern f32 D_80096210, D_80096214, D_80096218, D_8009621C;
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_1500E8C0 CURRENT (1600) */
 void func_1500E8C0(void) {
-    Game3BA70Descriptor descriptor;
-    s16 index;
-
     func_15195AA8(D_800B0E00, D_800902E8, 0, -1, 0, 0, 0, -6);
     func_15195AA8(D_800B0E04, D_800902E8, 0, -1, 0, 1, 0, -6);
-    descriptor.field28 = D_80096210;
-    descriptor.field30 = 5.0f;
-    descriptor.field34 = 6.0f;
-    descriptor.field20 = 8.0f;
-    descriptor.field24 = 7.0f;
-    descriptor.field2C = descriptor.width = descriptor.field18 = 0.0f;
-    descriptor.field48 = 3;
-    descriptor.field4C = 2;
-    descriptor.angle = 0x34;
-    descriptor.field2 = 0x12;
-    descriptor.field4 = -0x28;
-    descriptor.field6 = 0xF;
-    descriptor.field38 = 0x9B;
-    descriptor.field3A = 0x64;
-    descriptor.field44 = 0x29;
-    descriptor.field46 = 0x29;
-    descriptor.z = 400.0f;
-    descriptor.field3C = D_80096214;
-    descriptor.field40 = D_80096218;
-    descriptor.x = 800.0f;
-    descriptor.y = D_8009621C;
-    descriptor.depth = 900.0f - descriptor.z;
-    func_15189900(&descriptor, 1);
-    if (D_800BE9F0 == 6) {
-        index = 0x34;
-    } else {
-        index = 7;
+    // RULE-EXCEPTION: block, descriptor is block-scoped after the two func_15195AA8 calls (tier B); at function scope, or with the calls inside the block, mtc1 $zero,$f0 at 0x1500E934 moves below the field stores and scores 885
+    {
+        Game3BA70Descriptor descriptor;
+
+        descriptor.field28 = D_80096210;
+        descriptor.field30 = 5.0f;
+        descriptor.field34 = 6.0f;
+        descriptor.field20 = 8.0f;
+        descriptor.field24 = 7.0f;
+        descriptor.field2C = 0.0f;
+        descriptor.field48 = 3;
+        descriptor.field4C = 2;
+        descriptor.angle = 0x34;
+        descriptor.field2 = 0x12;
+        descriptor.field4 = -0x28;
+        descriptor.field6 = 0xF;
+        descriptor.field38 = 0x9B;
+        descriptor.field3A = 0x64;
+        descriptor.field44 = 0x29;
+        descriptor.field46 = 0x29;
+        descriptor.z = 400.0f;
+        descriptor.width = 0.0f;
+        descriptor.field18 = 0.0f;
+        descriptor.field3C = D_80096214;
+        descriptor.field40 = D_80096218;
+        descriptor.x = 800.0f;
+        descriptor.y = D_8009621C;
+        descriptor.depth = 900.0f - descriptor.z;
+        func_15189900(&descriptor, 1);
     }
-    func_1000FA64(0x61F, index, 0, 0, 0x2EE0, 0x3E8, 0x190, &D_1000EF40, 0, 0, 0x48, 0);
+    func_1000FA64(0x61F, (D_800BE9F0 == 6) ? 0x34 : 7, 0, 0, 0x2EE0, 0x3E8, 0x190, &D_1000EF40, 0, 0, 0x48, 0);
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_1500E8C0 */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_3BA70/func_1500E8C0.s")
 /* Call context: func_15195AA8: unique active project prototype */
 void func_15195AA8(s32, s32, s32, s32, s32, s32, s32, s32);
 extern s32 D_80090320;

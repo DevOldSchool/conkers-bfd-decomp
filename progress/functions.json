@@ -8144,17 +8144,16 @@
       "symbol": "func_15127FEC"
     },
     {
-      "deferred": {
-        "candidate_preserved": true,
-        "current_score": 2548,
-        "reason": "Fresh owned-ROM-derived candidate3498 to2548; real disjoint locals restore exact frame30, unsigned timer subtraction preserves raw wrapping. Completion returns target pointer proven preserved through FP helper chain; defined C reloads it. Return/control, FP/GPR scheduling and NaN operand order unresolved. No undefined return/invented ABI. Evidence camera-completion-20261003.",
-        "recorded_revision": "working-tree"
-      },
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "current_differences": 0,
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 904,
-          "state": "raw_asm",
+          "state": "matched",
           "symbol": "func_15128030",
           "vram": "0x15128030"
         }
@@ -16325,17 +16324,16 @@
       "symbol": "func_1500E890"
     },
     {
-      "deferred": {
-        "candidate_preserved": true,
-        "current_score": 1600,
-        "reason": "Timed pilot3 candidates2500->2217->1600. Reused80-byte descriptor, retained floating subtraction via field and grouped zero writes. Frame/layout slots agree; initialization scheduling and registers remain. Trial cap reached; no further probes.",
-        "recorded_revision": "working-tree"
-      },
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "current_differences": 0,
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 480,
-          "state": "raw_asm",
+          "state": "matched",
           "symbol": "func_1500E8C0",
           "vram": "0x1500E8C0"
         }
@@ -54214,16 +54212,17 @@
       "symbol": "func_1510C8A8"
     },
     {
+      "deferred": {
+        "candidate_preserved": true,
+        "current_score": 61,
+        "reason": "zero needs an f32 roll local that is frame padding (unused declaration also 0); review cut round-35",
+        "recorded_revision": "working-tree"
+      },
       "overlay": "game",
       "regions": {
         "us": {
-          "evidence": {
-            "current_differences": 0,
-            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
-            "verified_revision": "working-tree"
-          },
           "size_bytes": 236,
-          "state": "matched",
+          "state": "raw_asm",
           "symbol": "func_150B5950",
           "vram": "0x150B5950"
         }

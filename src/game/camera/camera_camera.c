@@ -9,7 +9,6 @@
  * TODO: Implement these source-unit functions:
  * - func_15126378
  * - func_151277B0
- * - func_15128030
  *
  * Unmatched members use generated GLOBAL_ASM placeholders below.
  */
@@ -132,6 +131,23 @@ typedef struct CameraCameraTarget {
     f32 field_118;
 } CameraCameraTarget;
 
+typedef struct CameraCameraBlend {
+    u16 unk_0;
+    Vec3f unk_4;
+    Vec3f unk_10;
+    f32 unk_1C;
+    f32 unk_20;
+    u8 unk_24[0x4];
+    f32 unk_28;
+    f32 unk_2C;
+    u8 unk_30[0x4];
+    f32 unk_34;
+    f32 unk_38;
+    f32 unk_3C;
+    u16 unk_40;
+    u8 unk_42[0x2];
+} CameraCameraBlend;
+
 struct CameraCameraControl {
     u8 unk_0[0x2C];
     s32 unk_2C;
@@ -185,9 +201,13 @@ struct CameraCameraControl {
     f32 unk_374;
     u8 unk_378[0x4];
     f32 unk_37C;
-    u8 unk_380[0x1C];
+    u8 unk_380[0x10];
+    f32 unk_390;
+    u8 unk_394[0x8];
     f32 unk_39C;
-    u8 unk_3A0[0x14];
+    u8 unk_3A0[0x8];
+    f32 unk_3A8;
+    u8 unk_3AC[0x8];
     f32 unk_3B4;
     f32 unk_3B8;
     u8 unk_3BC[0x14];
@@ -195,7 +215,9 @@ struct CameraCameraControl {
     CameraCameraPlayerState *unk_3D4;
     u8 unk_3D8[0x10];
     u8 unk_3E8;
-    u8 unk_3E9[0x207];
+    u8 unk_3E9[0x1FF];
+    f32 unk_5E8;
+    u8 unk_5EC[0x4];
     s32 unk_5F0;
     u8 unk_5F4[0x8];
     s16 unk_5FC;
@@ -203,7 +225,10 @@ struct CameraCameraControl {
     u8 unk_600;
     u8 unk_601[0x3];
     f32 unk_604;
-    u8 unk_608[0xC0];
+    u8 unk_608[0x54];
+    f32 unk_65C;
+    f32 unk_660;
+    u8 unk_664[0x64];
     s32 unk_6C8;
     u8 unk_6CC[0x2C];
     f32 unk_6F8;
@@ -218,8 +243,11 @@ struct CameraCameraControl {
     u8 unk_7C4[0x1C];
     f32 unk_7E0;
     u8 unk_7E4[0x10];
-    u16 unk_7F4;
-    u8 unk_7F6[0x4E];
+    CameraCameraBlend unk_7F4;
+    f32 unk_838;
+    f32 unk_83C;
+    s16 unk_840;
+    u8 unk_842[0x2];
     f32 unk_844;
     u8 unk_848[0x2];
     s16 unk_84A;
@@ -337,7 +365,7 @@ void func_15122C5C(CameraCameraControl *arg0) {
         }
         func_15125594(arg0);
         func_15123070((struct108 *)arg0);
-        if (arg0->unk_7F4 == 0) {
+        if (arg0->unk_7F4.unk_0 == 0) {
             func_151287E0(arg0, NULL, NULL);
         }
         func_1512C150(arg0);
@@ -764,7 +792,7 @@ void func_15123A54(CameraCameraControl *arg0) {
                     }
                 }
             }
-            if (arg0->unk_7F4 != 0) {
+            if (arg0->unk_7F4.unk_0 != 0) {
                 arg0->unk_374 = D_800DC000;
             }
             if (arg0->unk_23C != 0) {
@@ -2393,116 +2421,93 @@ extern f32 D_800A35A4;
 extern f32 D_800A35A8;
 extern f32 D_800DC004;
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_15128030 CURRENT (2548) */
-s32 func_15128030(u8 *arg0) {
-    s32 var_a1;
-    f32 temp_fa0;
-    f32 temp_fv0;
-    f32 temp_fv1;
-    s32 temp_v0;
-    u8 mode;
-    u8 *temp_s1;
-    void *temp_v0_2;
+s32 func_15128030(CameraCameraControl *arg0) {
+    CameraCameraBlend *state;
+    s32 done;
+    f32 dx;
+    f32 dz;
 
-    temp_s1 = arg0 + 0x7F4;
-    mode = arg0[0x23C];
-    if (mode != 0) {
-        (*(s16 *)((u8 *)(arg0) + 0x834)) = 0;
-        (*(u16 *)((u8 *)(arg0) + 0x7F4)) = 0U;
-        (*(f32 *)((u8 *)(arg0) + 0x820)) = (f32) D_800A35A0;
+    state = &arg0->unk_7F4;
+    if (arg0->unk_23C) {
+        // RULE-EXCEPTION: arg0-based reset beside state, the reference stores these through $s0 (0x15128060 sh $zero,0x834($s0); 0x15128064 sh $zero,0x7F4($s0)); state-> stores score 820
+        arg0->unk_7F4.unk_2C = D_800A35A0;
+        arg0->unk_7F4.unk_40 = 0;
+        arg0->unk_7F4.unk_0 = 0;
         return 0;
-    } else {
-        temp_v0 = *(u16 *)temp_s1;
-        switch (temp_v0) {                              /* irregular */
-        case 0:
-            return 0;
-        case 1:
-            temp_v0_2 = (*(void **)((u8 *)(arg0) + 0x3D0));
-            temp_fv1 = (*(f32 *)((u8 *)(arg0) + 0x2F8)) - (*(f32 *)((u8 *)(temp_v0_2) + 0x14));
-            temp_fa0 = (*(f32 *)((u8 *)(arg0) + 0x300)) - (*(f32 *)((u8 *)(temp_v0_2) + 0x1C));
-            (*(f32 *)((u8 *)(temp_s1) + 0x1C)) = sqrtf((temp_fv1 * temp_fv1) + (temp_fa0 * temp_fa0));
-            (*(f32 *)((u8 *)(arg0) + 0x5E8)) = 0.0f;
-            (*(f32 *)((u8 *)(arg0) + 0x660)) = 0.0f;
-            (*(f32 *)((u8 *)(arg0) + 0x3A8)) = 0.0f;
-            (*(f32 *)((u8 *)(arg0) + 0x65C)) = 0.0f;
-            (*(f32 *)((u8 *)(arg0) + 0x83C)) = (f32) ((*(f32 *)((u8 *)(arg0) + 0x2FC)) - (*(f32 *)((u8 *)(arg0) + 0x35C)));
-            func_15125594(arg0);
-            (*(f32 *)((u8 *)(temp_s1) + 0x20)) = (f32) (*(f32 *)((u8 *)(arg0) + 0x37C));
-            func_151287E0(arg0, temp_s1 + 0x34, temp_s1 + 0x38);
-            (*(u16 *)((u8 *)(arg0) + 0x840)) = (u16) (*(u16 *)((u8 *)(temp_s1) + 0x40));
-            (*(f32 *)((u8 *)(temp_s1) + 0x3C)) = 0.0f;
-            *(u16 *)temp_s1 = 2U;
-            /* fallthrough */
-        case 2:
-            mode = arg0[0x23C];
-            temp_v0 = (s16) (*(u16 *)((u8 *)(arg0) + 0x840));
-            var_a1 = temp_v0 == 0;
-            if (mode != 0) {
-                var_a1 = 1;
-                (*(f32 *)((u8 *)(temp_s1) + 0x3C)) = 1.0f;
-                (*(u16 *)((u8 *)(arg0) + 0x840)) = 0U;
-            } else {
-                (*(f32 *)((u8 *)(temp_s1) + 0x3C)) = (f32) (1.0f - ((f32) temp_v0 / (f32)(u32)*(u16 *)(temp_s1 + 0x40)));
-            }
-            func_15123568((CameraCameraControl *)arg0);
-            (*(f32 *)((u8 *)(temp_s1) + 0x28)) = (f32) (*(f32 *)((u8 *)(arg0) + 0x374));
-            (*(f32 *)((u8 *)(arg0) + 0x838)) = (f32) (*(f32 *)((u8 *)(arg0) + 0x348));
-            (*(f32 *)((u8 *)(temp_s1) + 0x10)) = (f32) (*(f32 *)((u8 *)((*(void **)((u8 *)(arg0) + 0x3D0))) + 0x14));
-            func_15124C38(arg0, (f32 *) (temp_s1 + 0x14));
-            temp_fv0 = (*(f32 *)((u8 *)(temp_s1) + 0x2C));
-            (*(f32 *)((u8 *)(temp_s1) + 0x18)) = (f32) (*(f32 *)((u8 *)((*(void **)((u8 *)(arg0) + 0x3D0))) + 0x1C));
-            if (temp_fv0 < 0.0f) {
-                do {
-                    temp_fv0 += 360.0f;
-                } while (temp_fv0 < 0.0f);
-            }
-            temp_v0_2 = (*(void **)((u8 *)(arg0) + 0x3D0));
-            (*(f32 *)((u8 *)(arg0) + 0x2A4)) = (f32) (*(f32 *)((u8 *)(temp_v0_2) + 0x14));
-            (*(f32 *)((u8 *)(arg0) + 0x2A8)) = (f32) (*(f32 *)((u8 *)(temp_v0_2) + 0x18));
-            (*(f32 *)((u8 *)(arg0) + 0x390)) = temp_fv0;
-            (*(f32 *)((u8 *)(arg0) + 0x2AC)) = (f32) (*(f32 *)((u8 *)(temp_v0_2) + 0x1C));
-            if (temp_fv0 < -360.0f) {
-                do {
-                    (*(f32 *)((u8 *)(arg0) + 0x390)) = (f32) ((*(f32 *)((u8 *)(arg0) + 0x390)) + 360.0f);
-                } while ((*(f32 *)((u8 *)(arg0) + 0x390)) < -360.0f);
-            }
-            temp_fv0 = (*(f32 *)((u8 *)(temp_s1) + 4));
-            (*(f32 *)((u8 *)(arg0) + 0x2BC)) = (f32) (((*(f32 *)((u8 *)(temp_s1) + 0x3C)) * ((*(f32 *)((u8 *)(temp_s1) + 0x10)) - temp_fv0)) + temp_fv0);
-            temp_fv1 = (*(f32 *)((u8 *)(temp_s1) + 8));
-            (*(f32 *)((u8 *)(arg0) + 0x2C0)) = (f32) (((*(f32 *)((u8 *)(temp_s1) + 0x3C)) * ((*(f32 *)((u8 *)(temp_s1) + 0x14)) - temp_fv1)) + temp_fv1);
-            temp_fa0 = (*(f32 *)((u8 *)(temp_s1) + 0xC));
-            (*(f32 *)((u8 *)(arg0) + 0x2C4)) = (f32) (((*(f32 *)((u8 *)(temp_s1) + 0x3C)) * ((*(f32 *)((u8 *)(temp_s1) + 0x18)) - temp_fa0)) + temp_fa0);
-            if ((*(s32 *)((u8 *)(arg0) + 0x2C)) != 0x40) {
-                temp_fv0 = func_15048720((*(f32 *)((u8 *)(temp_s1) + 0x3C)), (*(f32 *)((u8 *)(temp_s1) + 0x20)), (*(f32 *)((u8 *)(temp_s1) + 0x2C)));
-                (*(f32 *)((u8 *)(arg0) + 0x37C)) = temp_fv0;
-                (*(f32 *)((u8 *)(arg0) + 0x39C)) = (f32) (temp_fv0 * D_800A35A4);
-            }
-            temp_fv1 = (*(f32 *)((u8 *)(temp_s1) + 0x1C));
-            D_800DC000 = ((*(f32 *)((u8 *)(temp_s1) + 0x3C)) * ((*(f32 *)((u8 *)(temp_s1) + 0x28)) - temp_fv1)) + temp_fv1;
-            temp_fv0 = (*(f32 *)((u8 *)(arg0) + 0x83C));
-            D_800DC004 = ((*(f32 *)((u8 *)(temp_s1) + 0x3C)) * ((*(f32 *)((u8 *)(arg0) + 0x838)) - temp_fv0)) + temp_fv0;
-            (*(f32 *)((u8 *)(arg0) + 0x5E8)) = func_15048720((*(f32 *)((u8 *)(temp_s1) + 0x3C)), 0.0f, (*(f32 *)((u8 *)(temp_s1) + 0x34)));
-            temp_fv0 = func_15048720((*(f32 *)((u8 *)(temp_s1) + 0x3C)), 0.0f, (*(f32 *)((u8 *)(temp_s1) + 0x38)));
-            (*(f32 *)((u8 *)(arg0) + 0x3A8)) = temp_fv0;
-            if (var_a1 != 0) {
-                (*(s16 *)((u8 *)(arg0) + 0x834)) = 0;
-                (*(u16 *)((u8 *)(arg0) + 0x7F4)) = 0U;
-                (*(s32 *)((u8 *)(arg0) + 0x84)) = (s32) ((*(s32 *)((u8 *)(arg0) + 0x84)) | 8);
-                (*(f32 *)((u8 *)(arg0) + 0x820)) = (f32) D_800A35A8;
-                return (s32)*(u8 **)(arg0 + 0x3D0);
-            }
-            (*(u16 *)((u8 *)(arg0) + 0x840)) = (u16) ((u32) (s32) (s16) (*(u16 *)((u8 *)(arg0) + 0x840)) - (u32) D_800BE9E4);
-            if ((s16) (*(u16 *)((u8 *)(arg0) + 0x840)) < 0) {
-                (*(u16 *)((u8 *)(arg0) + 0x840)) = 0U;
-            }
-            return 1;
-        default:
-            return (s32) temp_v0;
-        }
     }
+    switch (state->unk_0) {
+    case 0:
+        return 0;
+    case 1:
+        dx = arg0->unk_2F8.x - arg0->unk_3D0->field_14;
+        dz = arg0->unk_2F8.z - arg0->unk_3D0->field_1C;
+        state->unk_1C = sqrtf(dx * dx + dz * dz);
+        arg0->unk_5E8 = 0.0f;
+        arg0->unk_660 = 0.0f;
+        arg0->unk_3A8 = 0.0f;
+        arg0->unk_65C = 0.0f;
+        arg0->unk_83C = arg0->unk_2F8.y - arg0->unk_35C;
+        func_15125594(arg0);
+        state->unk_20 = arg0->unk_37C;
+        func_151287E0(arg0, &state->unk_34, &state->unk_38);
+        arg0->unk_840 = state->unk_40;
+        state->unk_3C = 0.0f;
+        state->unk_0 = 2;
+    case 2: {
+        f32 angle;
+
+        done = arg0->unk_840 == 0;
+        if (arg0->unk_23C) {
+            done = 1;
+            state->unk_3C = 1.0f;
+            arg0->unk_840 = 0;
+        } else {
+            state->unk_3C = 1.0f - (f32)arg0->unk_840 / state->unk_40;
+        }
+        func_15123568(arg0);
+        state->unk_28 = arg0->unk_374;
+        arg0->unk_838 = arg0->unk_348;
+        state->unk_10.x = arg0->unk_3D0->field_14;
+        func_15124C38(arg0, &state->unk_10.y);
+        state->unk_10.z = arg0->unk_3D0->field_1C;
+        angle = state->unk_2C;
+        while (angle < 0.0f) {
+            angle += 360.0f;
+        }
+        arg0->unk_2A4 = arg0->unk_3D0->field_14;
+        arg0->unk_2A8 = arg0->unk_3D0->field_18;
+        arg0->unk_2AC = arg0->unk_3D0->field_1C;
+        arg0->unk_390 = angle;
+        while (arg0->unk_390 < -360.0f) {
+            arg0->unk_390 += 360.0f;
+        }
+        arg0->unk_2BC.x = state->unk_4.x + (state->unk_10.x - state->unk_4.x) * state->unk_3C;
+        arg0->unk_2BC.y = state->unk_4.y + (state->unk_10.y - state->unk_4.y) * state->unk_3C;
+        arg0->unk_2BC.z = state->unk_4.z + (state->unk_10.z - state->unk_4.z) * state->unk_3C;
+        if (arg0->unk_2C != 0x40) {
+            arg0->unk_37C = func_15048720(state->unk_3C, state->unk_20, state->unk_2C);
+            arg0->unk_39C = arg0->unk_37C * D_800A35A4;
+        }
+        D_800DC000 = state->unk_1C + (state->unk_28 - state->unk_1C) * state->unk_3C;
+        D_800DC004 = arg0->unk_83C + (arg0->unk_838 - arg0->unk_83C) * state->unk_3C;
+        arg0->unk_5E8 = func_15048720(state->unk_3C, 0.0f, state->unk_34);
+        arg0->unk_3A8 = func_15048720(state->unk_3C, 0.0f, state->unk_38);
+        if (done) {
+            arg0->unk_7F4.unk_2C = D_800A35A8;
+            arg0->unk_7F4.unk_40 = 0;
+            arg0->unk_7F4.unk_0 = 0;
+            arg0->unk_84 |= 8;
+            break;
+        }
+        arg0->unk_840 -= D_800BE9E4;
+        if (arg0->unk_840 < 0) {
+            arg0->unk_840 = 0;
+        }
+        return 1;
+    }
+    }
+    // RULE-EXCEPTION: falling off the end, the reference leaves $v0 unset on the finished blend and for other states (0x15128374 b .L151283A0; 0x15128090 b .L151283A4); return 0 scores 675
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_15128030 */
-#pragma GLOBAL_ASM("asm/nonmatchings/camera/camera_camera/func_15128030.s")
 void func_15120158();
 void func_15122170();
 void func_15122440();
@@ -2562,7 +2567,7 @@ void func_151284C4(CameraCameraTargetState *arg0) {
     }
 }
 s32 func_151253CC(u8 *);
-s32 func_15128030(u8 *);
+s32 func_15128030(CameraCameraControl *);
 void func_1512A360(void *);
 void func_151256BC(u8 *);
 void func_151236D0(u8 *);
@@ -2577,7 +2582,7 @@ s32 func_15128540(u8 *arg0) {
     if (func_151253CC(arg0) != 0) {
         return 1;
     }
-    if (func_15128030(arg0) != 0) {
+    if (func_15128030((CameraCameraControl *)arg0) != 0) {
         return 0;
     }
     temp_v0 = *(s32 *)(arg0 + 0x2C);

@@ -24,7 +24,7 @@ typedef struct Game193660Packet {
     u8 pad96[2];
 } Game193660Packet;
 
-void func_15152520(s32 *, u8, s32);
+void func_15152520(void *, u8, s32);
 extern f32 D_800A81C0;
 extern f32 D_800A81C4;
 extern f32 D_800A81C8;

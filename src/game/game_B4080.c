@@ -1713,7 +1713,7 @@ s32 func_1508BF14(void) {
     }
     for (pass = 0; pass < 2; pass++) {
         for (i = 0; i < count; i++) {
-            // RULE-EXCEPTION: reuse, k holds the mode flag before the row scan (0x1508C004 or a0,zero,zero / 0x1508C018 li a0,1 share the scan index's $a0); a separate flag local scores 160 (first diff 0x1508BFE8 li v1,2)
+            // RULE-EXCEPTION: reuse, k holds the mode flag before the row scan (0x1508C004 or a0,zero,zero / 0x1508C018 li a0,1 share the scan index's $a0); a separate flag local scores 289 (frame 0xb0 -> 0xb8); reusing end/weight instead scores 160/125
             k = 0;
             if (modes[i] == 2 || modes[i] == 3) {
                 k = 1;

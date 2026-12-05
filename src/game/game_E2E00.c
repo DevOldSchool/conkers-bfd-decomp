@@ -4,6 +4,11 @@
 /*
  * Reviewed source unit: src/game/game_E2E00.c
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_owner_particle_cores.md
+ *
+ * TODO: Implement these source-unit functions:
+ * - func_150B5950
+ *
+ * Unmatched members use generated GLOBAL_ASM placeholders below.
  */
 
 typedef struct GameE2E00Target5950 {
@@ -34,8 +39,8 @@ void func_150B60E0(void *, f32 *);
 extern f32 D_8009FC98;
 extern f32 D_8009FC9C;
 
+#if 0 /* CONKER_DEFERRED_CANDIDATE func_150B5950 CURRENT (61) */
 void func_150B5950(GameE2E00Owner5950 *arg0) {
-    f32 roll;
     f32 position[3];
     GameE2E00Target5950 *target;
 
@@ -45,20 +50,20 @@ void func_150B5950(GameE2E00Owner5950 *arg0) {
         return;
     }
     if (target->field_1D4 != 0) {
-        roll = func_150ADA68();
-        if (roll < D_8009FC98) {
+        if (func_150ADA68() < D_8009FC98) {
             position[0] = target->position[0];
             position[1] = target->position[1];
             position[2] = target->position[2];
             func_150B5A3C(position, arg0->field_C, arg0->field_1);
         }
-        roll = func_150ADA68();
-        if (roll < D_8009FC9C) {
+        if (func_150ADA68() < D_8009FC9C) {
             func_150B60E0(target, position);
             func_150B5A3C(position, arg0->field_C, arg0->field_1);
         }
     }
 }
+#endif /* CONKER_DEFERRED_CANDIDATE func_150B5950 */
+#pragma GLOBAL_ASM("asm/nonmatchings/game_E2E00/func_150B5950.s")
 
 typedef struct GameE2E00Particle {
     s32 field0;

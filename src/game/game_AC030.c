@@ -220,7 +220,7 @@ void func_1507EFD0(void) {
     s32 count;
     s32 output_count;
     s32 index;
-    u32 random;
+    u8 *history;
     s32 choice;
     s32 found;
     s32 id;
@@ -295,10 +295,10 @@ void func_1507EFD0(void) {
     } else {
         func_1507EB80(candidates, &count, 0);
     }
-    found = func_1507EC38(candidates, count, output, &output_count, state->history);
+    history = state->history;
+    found = func_1507EC38(candidates, count, output, &output_count, history);
     if (output_count >= 2) {
-        random = func_150ADA20();
-        index = random % output_count;
+        index = func_150ADA20() % output_count;
     } else {
         index = 0;
     }
@@ -309,9 +309,9 @@ void func_1507EFD0(void) {
         state->timer = 0;
     }
     if (found) {
-        func_1507EFA0(state->sequence, state->history);
+        func_1507EFA0(state->sequence, history);
     }
-    func_1507EE58(state->sequence, state->history);
+    func_1507EE58(state->sequence, history);
 }
 
 extern u8 *D_80086BA0[];

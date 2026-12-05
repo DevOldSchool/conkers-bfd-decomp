@@ -670,7 +670,7 @@ s32 func_150E5810(Game111670Motion *motion, s32 unused1, s32 unused2, s32 unused
             normal.y = -D_800CC214;
             normal.z = -D_800CC218;
             mag = func_150AD930(&normal);
-            if (0.00001f < mag) {
+            if (mag > 0.00001f) {
                 func_15049148(&normal, 1.0f / mag, unit);
                 velocity[0] = motion->velocity[0];
                 velocity[1] = motion->velocity[1];

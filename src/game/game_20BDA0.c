@@ -361,6 +361,7 @@ void func_151E0424(void) {
         func_1504332C(0xFF, 0xFF, 0xFF, alpha);
         func_15042D94(0xD5, 0x7E, 1, D_800AB848, (D_8008FE2C == 1) + 0x1B);
         if (alpha == 0xFF && D_8008FE2C == 0) {
+            // RULE-EXCEPTION: redundant test, the reference tests count == 5 twice (0x151E066C and 0x151E0674 bne s3,s1); count != 5 || D_8008FDE8 == 0.0f scores 870
             if (count != 5 || (count == 5 && D_8008FDE8 == 0.0f)) {
                 if (((Game20BDA0Menu *)D_8008FDD4)->buttons & 1) {
                     D_8008FDE8 = 1.0f;
@@ -421,6 +422,7 @@ void func_151E0424(void) {
                 D_800E0BE0[0] = ((Game20BDA0Menu *)D_8008FDD4)->cursor;
                 team = D_800AB691[((Game20BDA0Menu *)D_8008FDD4)->selection * 10];
                 if (team < 0) {
+                    // RULE-EXCEPTION: shift stride, (-team - 1) * 4 moves li t7,2 (reference 0x151E092C) and scores 960; (-1 - team) * 4 scores 1150
                     D_800E0B90 = D_8008FEC4[(-team - 1) << 2];
                 } else {
                     D_800E0B90 = 0;
@@ -428,6 +430,7 @@ void func_151E0424(void) {
                 D_8008FE40 = 1;
             } else {
                 D_800E0A96 = 2;
+                // RULE-EXCEPTION: same-value store, the reference repeats the 0xFFDF store (0x151E09B0..0x151E09BC lw/lhu/andi/sh); without it scores 898
                 ((Game20BDA0Menu *)D_8008FDD4)->buttons &= 0xFFDF;
             }
         }

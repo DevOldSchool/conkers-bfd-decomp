@@ -926,13 +926,13 @@ void func_15164F0C(u8, u8, void *, u8, s32);
 extern s32 D_80082FA0;
 
 typedef struct Game200930Spawn {
-    Vec3i position;
+    Vec3f position;
     f32 value1;
     f32 value2;
     f32 value3;
 } Game200930Spawn;
 
-void func_151D5334(Vec3i *arg0, f32 arg1, f32 arg2, f32 arg3, u8 arg4,
+void func_151D5334(Vec3f *arg0, f32 arg1, f32 arg2, f32 arg3, u8 arg4,
                    u8 arg5, s32 arg6) {
     s32 i;
     Game200930Spawn data;

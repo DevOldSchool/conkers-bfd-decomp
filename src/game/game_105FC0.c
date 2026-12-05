@@ -237,6 +237,7 @@ s32 func_150D8FAC(Game105FC0State *arg0) {
     Vec3f position;
     Vec3f velocity;
 
+    // RULE-EXCEPTION: redundant test, u8 <= 0 is the reference's bgtzl at 0x150D900C; == 0 scores 200 (bnezl)
     if (owner->sub->unk_78 != 3 || owner->unk_1CA <= 0) {
         func_150D8E1C(arg0);
     }
@@ -248,6 +249,7 @@ s32 func_150D8FAC(Game105FC0State *arg0) {
     func_150D8B3C(owner, &velocity);
     arg0->origin = position;
     if (data->flags & 1) {
+        // RULE-EXCEPTION: once-used copy, flags shifts temporaries from 0x150D8FF8 (lw t6,0x31C(s2)); the inline test scores 704, an unused u16 565
         u16 flags = owner->sub->unk_8A;
 
         if (flags & 0x2000) {

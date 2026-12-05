@@ -1461,7 +1461,7 @@ void func_15198110(CharacterFlamethrowerActor *arg0, s32 arg1) {
     state->unk70 += state->unk6C;
     style = &D_800A8710[state->unk69];
     // RULE-EXCEPTION: byte stride, the reference adds points first (0x15198180 addu $s4,$s1,$t9); &points[arg1] scores 10
-    current = (CharacterFlamethrowerFlamePoint *)((u8 *)points + arg1 * 0x24);
+    current = (CharacterFlamethrowerFlamePoint *)((u8 *)points + arg1 * sizeof(*points));
     current->emitted = 1;
     if ((nextIndex = arg1 + 1) == arg0->point_capacity) {
         nextIndex = 0;
@@ -1507,7 +1507,7 @@ void func_15198110(CharacterFlamethrowerActor *arg0, s32 arg1) {
         packet.color[3] = 0x68;
         packet.flags = 0x301;
         // RULE-EXCEPTION: byte stride, the reference adds points first (0x1519836C addu $s2,$s1,$t6); &points[nextIndex] scores 10
-        next = (CharacterFlamethrowerFlamePoint *)((u8 *)points + nextIndex * 0x24);
+        next = (CharacterFlamethrowerFlamePoint *)((u8 *)points + nextIndex * sizeof(*points));
         motion.end = next->origin;
         motion.start = current->origin;
         do {

@@ -56,9 +56,9 @@ void func_151082D0(Game135780Emitter *arg0) {
     Game135780SpawnPacket packet;
     f32 extra[5];
     Game135780EmitterState *state;
-    f32 angle;
 
     state = &arg0->state;
+    // RULE-EXCEPTION: once-used copy, random is read before the 0.03f/0.01f literal loads at 0x1510831C; inline scores 563, an unused f32 355
     random = func_150ADA68();
     state->accumulator = state->accumulator + (0.030000001f + random * 0.010000001f) * D_800BE9A4;
     if (state->accumulator > 1.0f) {
@@ -106,11 +106,11 @@ void func_151082D0(Game135780Emitter *arg0) {
                 extra[3] = extra[2] * 0.5f;
                 packet.width = (func_150ADA68() * 500.0f) + 600.0f;
                 packet.height = packet.width * 0.5f;
-                angle = func_150ADA68();
-                func_1514373C(2.0f * (angle * 3.1415927f), state->configuration[3], &packet.x, &packet.z);
+                func_1514373C(2.0f * (func_150ADA68() * 3.1415927f), state->configuration[3], &packet.x, &packet.z);
                 packet.x += state->configuration[0];
                 packet.z += state->configuration[2];
                 packet.y = state->configuration[1] + (state->configuration[4] * func_150ADA68());
+                // RULE-EXCEPTION: split flag bits, the reference's temporaries from 0x15108588 (ori t9,v0,0xc000) need the two constants; | 0xC000 scores 50
                 packet.flags58 = ((func_150ADA20() & 1) ? 0x40 : 0) | 0x8000 | 0x4000;
                 packet.byte1B = (func_150ADA20() & 0x7F) + 0x80;
                 spawned = func_15130280(&packet, 2, 0, 0x14, arg0->unk_C, arg0->unk_1);
