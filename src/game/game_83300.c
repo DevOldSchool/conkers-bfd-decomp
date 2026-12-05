@@ -18,7 +18,6 @@
  * - func_1505E650
  * - func_1505E874
  * - func_1505F298
- * - func_15060F28
  * - func_150619A8
  * - func_15062800
  * - func_15062D10
@@ -3484,12 +3483,14 @@ typedef struct Game83300CleanupActor {
     u8 pad148[0x90];
     s32 allocation1D8;
     u8 pad1DC[0x84];
-    s32 allocations[4];
+    s32 allocation260;
+    void *allocations[3];
     u8 pad270[0x60];
     s32 allocation2D0;
     u8 *effect;
     u8 pad2D8[0x2C];
-    s32 viewAllocations[4], allocation314;
+    s32 viewAllocations[4];
+    void *allocation314;
     u8 pad318[4];
     Game83300CleanupChild *child;
     u8 pad320[4];
@@ -3510,20 +3511,12 @@ void func_15060D54(Game83300ActorLink *);
 void func_15188AD0(s32);
 extern u8 *D_800D210C;
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_15060F28 CURRENT (2525) */
 void func_15060F28(u8 *arg0, s32 arg1) {
-    Game83300CleanupActor *actor;
-    Game83300CleanupHeader *header;
-    Game83300CleanupChild *child;
-    u8 *entry;
-    s32 slot, flags;
-    s32 allocation;
-    u8 *effect;
+    u8 i;
 
-    actor = (Game83300CleanupActor *)arg0;
     func_1514D310(arg0);
     func_151695F0(arg0, 0);
-    if (actor->kind != 2 && actor->kind != 3) {
+    if (((Game83300CleanupActor *)arg0)->kind != 2 && ((Game83300CleanupActor *)arg0)->kind != 3) {
         func_15084558(arg0);
         func_150626EC((s32)arg0, arg1);
     }
@@ -3531,76 +3524,72 @@ void func_15060F28(u8 *arg0, s32 arg1) {
         func_1504AF10(arg0, 1, 0);
         func_1503E260((arg0 - (u8 *)&D_800CC2D0) / 0x32C);
     }
-    slot = actor->slot;
-    if (slot != 0xFF) {
+    if (((Game83300CleanupActor *)arg0)->slot != 0xFF) {
         if (arg1 != 2) {
-            header = actor->header;
-            if (header != 0) {
-                flags = header->flags;
-                if (flags & 0x20) {
+            if (((Game83300CleanupActor *)arg0)->header != NULL) {
+                Game83300CleanupHeader *header;
+
+                header = ((Game83300CleanupActor *)arg0)->header;
+                if (header->flags & 0x20) {
                     header->released = 1;
-                    D_800D210C[actor->slot] = 0;
+                    D_800D210C[((Game83300CleanupActor *)arg0)->slot] = 0;
+                } else if (header->flags & 1) {
+                    D_800D210C[((Game83300CleanupActor *)arg0)->slot] = 0;
                 } else {
-                    if (flags & 1) {
-                        entry = D_800D210C + slot;
-                        goto clear_entry;
-                    }
                     header->released = 1;
-                    entry = actor->slot + D_800D210C;
-                    *entry &= 0x80;
+                    D_800D210C[((Game83300CleanupActor *)arg0)->slot] &= 0x80;
                 }
             } else {
-                entry = slot + D_800D210C;
-                *entry &= 0x80;
+                D_800D210C[((Game83300CleanupActor *)arg0)->slot] &= 0x80;
             }
         } else {
-            entry = D_800D210C + slot;
-clear_entry:
-            *entry = 0;
+            D_800D210C[((Game83300CleanupActor *)arg0)->slot] = 0;
         }
     }
-    allocation = actor->allocations[0];
-    if (allocation != 0) func_10004074(allocation);
-    allocation = actor->allocations[1];
-    if (allocation != 0) func_10004074(allocation);
-    allocation = actor->allocations[2];
-    if (allocation != 0) func_10004074(allocation);
-    allocation = actor->allocations[3];
-    if (allocation != 0) func_10004074(allocation);
-    allocation = actor->allocation1D8;
-    if (allocation != 0) func_10004074(allocation);
-    effect = actor->effect;
-    if (effect != 0) func_1516972C(effect);
-    if (actor->viewAllocations[0] != 0) {
-        arg1 = 0;
-        if (D_80082FA0 >= 0) {
-            do {
-                func_100043B4(actor->viewAllocations[arg1], 4);
-                arg1 = (arg1 + 1) & 0xFF;
-            } while (D_80082FA0 >= arg1);
+    if (((Game83300CleanupActor *)arg0)->allocation260 != 0) {
+        func_10004074(((Game83300CleanupActor *)arg0)->allocation260);
+    }
+    if (((Game83300CleanupActor *)arg0)->allocations[0] != 0) {
+        func_10004074((s32)((Game83300CleanupActor *)arg0)->allocations[0]);
+    }
+    if (((Game83300CleanupActor *)arg0)->allocations[1] != 0) {
+        func_10004074((s32)((Game83300CleanupActor *)arg0)->allocations[1]);
+    }
+    if (((Game83300CleanupActor *)arg0)->allocations[2] != 0) {
+        func_10004074((s32)((Game83300CleanupActor *)arg0)->allocations[2]);
+    }
+    if (((Game83300CleanupActor *)arg0)->allocation1D8 != 0) {
+        func_10004074(((Game83300CleanupActor *)arg0)->allocation1D8);
+    }
+    if (((Game83300CleanupActor *)arg0)->effect != 0) {
+        func_1516972C(((Game83300CleanupActor *)arg0)->effect);
+    }
+    if (((Game83300CleanupActor *)arg0)->viewAllocations[0] != 0) {
+        for (i = 0; i <= D_80082FA0; i++) {
+            func_100043B4(((Game83300CleanupActor *)arg0)->viewAllocations[i], 4);
         }
     }
-    allocation = actor->allocation314;
-    if (allocation != 0) func_100043B4(allocation, 4);
-    allocation = actor->allocation2D0;
-    if (allocation != 0) func_10004074(allocation);
-    allocation = actor->allocation324;
-    if (allocation != 0) func_10004074(allocation);
-    child = actor->child;
-    if (child != 0) {
-        allocation = child->allocation;
-        if (allocation != 0) func_10004074(allocation);
+    if (((Game83300CleanupActor *)arg0)->allocation314 != 0) {
+        func_100043B4((s32)((Game83300CleanupActor *)arg0)->allocation314, 4);
+    }
+    if (((Game83300CleanupActor *)arg0)->allocation2D0 != 0) {
+        func_10004074(((Game83300CleanupActor *)arg0)->allocation2D0);
+    }
+    if (((Game83300CleanupActor *)arg0)->allocation324 != 0) {
+        func_10004074(((Game83300CleanupActor *)arg0)->allocation324);
+    }
+    if (((Game83300CleanupActor *)arg0)->child != NULL && ((Game83300CleanupActor *)arg0)->child->allocation != 0) {
+        func_10004074(((Game83300CleanupActor *)arg0)->child->allocation);
     }
     func_10010AA8(arg0);
     func_150303E4(arg0);
     func_15060D54((Game83300ActorLink *)arg0);
     func_15188AD0((s32)arg0);
-    child = actor->child;
-    if (child != 0) func_10004074((s32)child);
-    func_1505F188((u8 *)arg0);
+    if (((Game83300CleanupActor *)arg0)->child != NULL) {
+        func_10004074((s32)((Game83300CleanupActor *)arg0)->child);
+    }
+    func_1505F188(arg0);
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_15060F28 */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_83300/func_15060F28.s")
 
 /* Call context: func_1505A630: unique active declaration in the allowed source */
 extern s32 D_800D2108;

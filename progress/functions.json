@@ -3897,7 +3897,12 @@
       "overlay": "game",
       "regions": {
         "us": {
-          "state": "raw_asm",
+          "evidence": {
+            "current_differences": 0,
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "verified_revision": "working-tree"
+          },
+          "state": "matched",
           "symbol": "func_15199C34",
           "vram": "0x15199C34"
         }
@@ -8309,8 +8314,13 @@
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "current_differences": 0,
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 1900,
-          "state": "raw_asm",
+          "state": "matched",
           "symbol": "func_151B32C8",
           "vram": "0x151B32C8"
         }
@@ -10713,17 +10723,16 @@
       "symbol": "func_15060D54"
     },
     {
-      "deferred": {
-        "candidate_preserved": true,
-        "current_score": 2525,
-        "reason": "Manual budget exhausted; restored simplest best CURRENT2525. Frame20 and opening sequence exact; pointer/resource ownership and clear-branch joins remain.",
-        "recorded_revision": "working-tree"
-      },
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "current_differences": 0,
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 704,
-          "state": "raw_asm",
+          "state": "matched",
           "symbol": "func_15060F28",
           "vram": "0x15060F28"
         }
@@ -34271,17 +34280,16 @@
       "symbol": "func_151DC484"
     },
     {
-      "deferred": {
-        "candidate_preserved": true,
-        "current_score": 5420,
-        "reason": "CURRENT5420 after three finishes and two bounded probe batches. Original0xD8 frame and descriptor0x58 recovered; count/product promotion, register allocation and descriptor/loop scheduling remain. Preserve best; original assembly stays active.",
-        "recorded_revision": "working-tree"
-      },
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "current_differences": 0,
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 940,
-          "state": "raw_asm",
+          "state": "matched",
           "symbol": "func_15105CE0",
           "vram": "0x15105CE0"
         }
@@ -65074,8 +65082,13 @@
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "current_differences": 0,
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 8584,
-          "state": "raw_asm",
+          "state": "matched",
           "symbol": "func_15097A8C",
           "vram": "0x15097A8C"
         }
@@ -83917,17 +83930,16 @@
       "symbol": "func_15054A94"
     },
     {
-      "deferred": {
-        "candidate_preserved": true,
-        "current_score": 989,
-        "reason": "Best CURRENT989 restored after1209/989/2590; native counter reloads and yaw/count phase reuse preserved. Frame60 versus58, scalar output offsets54/58/5C versus48/4C/50, mode/base colors and epilogue scheduling remain; manual budget exhausted, no shared changes.",
-        "recorded_revision": "working-tree"
-      },
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "current_differences": 0,
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 748,
-          "state": "raw_asm",
+          "state": "matched",
           "symbol": "func_15054F74",
           "vram": "0x15054F74"
         }
@@ -88612,8 +88624,13 @@
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "current_differences": 0,
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 1652,
-          "state": "raw_asm",
+          "state": "matched",
           "symbol": "func_150DECC0",
           "vram": "0x150DECC0"
         }

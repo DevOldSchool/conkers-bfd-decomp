@@ -1,4 +1,9 @@
 #include "types.h"
+#ifndef F3DEX_GBI_2
+#define F3DEX_GBI_2
+#endif
+#include <PR/mbi.h>
+#include "game_view.h"
 #include "game_functions.h"
 
 /*
@@ -6,7 +11,6 @@
  * Boundary evidence: docs/evidence/boundaries/game/mapping/game_beta_camera_rope_bee.md
  *
  * TODO: Implement these source-unit functions:
- * - func_151B32C8
  * - func_151B3FDC
  * - func_151B4A14
  *
@@ -39,7 +43,9 @@ typedef struct HoltenRopeEffect {
     u8 secondaryState[0xC];
     s8 primaryCallback;
     s8 secondaryCallback;
-    u8 pad2E[6];
+    u8 renderCallback;
+    u8 pad2F;
+    f32 width;
     s8 updateCallback;
     u8 pad35[3];
     f32 radius;
@@ -118,7 +124,176 @@ void func_151B3184(HoltenRopeEffect *arg0) {
         func_1516972C(arg0);
     }
 }
-#pragma GLOBAL_ASM("asm/nonmatchings/effects/holtenrope/func_151B32C8.s")
+typedef s32 (*HoltenRopeRenderCallback)(HoltenRopeEffect *, u32 *, u32 *, u32 *, u32 *, u32 *, u32 *, u32 *, u32 *, u32 *,
+                                        u32 *, u32 *, u8 *, u8 *);
+
+f32 sqrtf(f32);
+#pragma intrinsic(sqrtf)
+void func_151D5D60(void *, s16, s32, void **, u8 *);
+s32 func_15142E24(s32, s32, s32, s32, s32, s32, s32, u8, s32, u8 *, s32);
+Gfx *func_15142C10(Gfx *, s32, s32, s32, s32, u8 *);
+Gfx *func_15142CF0(Gfx *, s32, s32, s32, s32, s32, s32, u8 *);
+Gfx *func_1513F4E4(Gfx *, u8, u8 *);
+Gfx *func_15142B7C(Gfx *, s32, s32);
+Gfx *func_15142FBC(Gfx *, s32, s32, u8 *);
+extern HoltenRopeRenderCallback D_8008FB10[];
+extern u8 D_80090DE8[];
+extern s32 D_800A4AC8[][2];
+extern s32 D_800D2C9C;
+
+Gfx *func_151B32C8(Gfx *arg0, HoltenRopeEffect *arg1, s16 arg2) {
+    s32 flags;
+    Vtx_t *vtx;
+    Vec3f cur;
+    Vec3f next;
+    HoltenRopePoint *point;
+    Vec3f *camera;
+    Vec3f toCamera;
+    Vec3f delta;
+    Vec3f normal;
+    f32 lengthSquared;
+    s32 texture;
+    s32 i;
+    u8 flag;
+
+    flags = arg1->flags;
+    if (flags & 4) {
+        return arg0;
+    }
+    if (flags & 8) {
+        return arg0;
+    }
+    if (flags & 2) {
+        return arg0;
+    }
+    func_151D5D60(arg1->resetState, arg2, 25 * sizeof(Vtx_t), (void **)&vtx, NULL);
+    if (vtx != NULL) {
+        point = arg1->points;
+        camera = (Vec3f *)&D_800DBFF0[arg2].unk2F8;
+        flag = 1;
+        {
+            u32 mode1;
+            u32 mode2;
+            u32 envR;
+            u32 envG;
+            u32 envB;
+            u32 envA;
+            u32 primR;
+            u32 primG;
+            u32 primB;
+            u32 primA;
+            u32 renderFlags;
+            u8 blend;
+            u8 combine;
+
+            if (D_8008FB10[arg1->renderCallback](arg1, &mode1, &mode2, &envR, &envG, &envB, &envA, &primR, &primG, &primB,
+                                                 &primA, &renderFlags, &blend, &combine) == 0) {
+                return arg0;
+            }
+            arg0 = func_15142B7C(arg0, mode1, mode2);
+            arg0 = func_15142C10(arg0, primR, primG, primB, primA, &flag);
+            arg0 = func_15142CF0(arg0, 0, 0, envR, envG, envB, envA, &flag);
+            arg0 = func_1513F4E4(arg0, combine, &flag);
+            arg0 = (Gfx *)func_15142E24((s32)arg0, (s32)D_80090DE8, 0, 0, 0, 0, 0x36, 0, 0, &flag, 3);
+            arg0 = func_15142FBC(arg0, renderFlags | 0x80000 | D_800D2C9C | 0x2000 | 0xC00 | 0x80 | 0x20,
+                                 D_800A4AC8[blend][0] | D_800A4AC8[blend][1], &flag);
+        }
+        cur = *(Vec3f *)&point[0];
+        next = *(Vec3f *)&point[1];
+        delta.x = next.x - cur.x;
+        delta.y = next.y - cur.y;
+        delta.z = next.z - cur.z;
+        toCamera.x = cur.x - camera->x;
+        toCamera.y = cur.y - camera->y;
+        toCamera.z = cur.z - camera->z;
+        normal.x = delta.y * toCamera.z - toCamera.y * delta.z;
+        normal.y = delta.z * toCamera.x - toCamera.z * delta.x;
+        normal.z = delta.x * toCamera.y - toCamera.x * delta.y;
+        lengthSquared = normal.x * normal.x + normal.y * normal.y + normal.z * normal.z;
+        if (lengthSquared == 0.0f) {
+            normal.x = 0.0f;
+            normal.y = 0.0f;
+            normal.z = 0.0f;
+        } else {
+            f32 scale = arg1->width / sqrtf(lengthSquared);
+
+            normal.x *= scale;
+            normal.y *= scale;
+            normal.z *= scale;
+        }
+        vtx->ob[0] = cur.x + normal.x;
+        vtx->ob[1] = cur.y + normal.y;
+        vtx->ob[2] = cur.z + normal.z;
+        vtx->tc[0] = 0;
+        vtx->tc[1] = 0;
+        vtx->cn[0] = 0xFF;
+        vtx->cn[1] = 0x64;
+        vtx->cn[2] = 0x64;
+        vtx->cn[3] = 0xFF;
+        vtx++;
+        vtx->ob[0] = cur.x - normal.x;
+        vtx->ob[1] = cur.y - normal.y;
+        vtx->ob[2] = cur.z - normal.z;
+        vtx->tc[0] = 0x3C0;
+        vtx->tc[1] = 0;
+        vtx->cn[0] = 0xFF;
+        vtx->cn[1] = 0x64;
+        vtx->cn[2] = 0x64;
+        vtx->cn[3] = 0xFF;
+        vtx++;
+        texture = arg1->scaledRadius;
+        for (i = 1; i < 10; i++) {
+            cur = *(Vec3f *)&point[i - 1];
+            next = *(Vec3f *)&point[i];
+            delta.x = next.x - cur.x;
+            delta.y = next.y - cur.y;
+            delta.z = next.z - cur.z;
+            toCamera.x = next.x - camera->x;
+            toCamera.y = next.y - camera->y;
+            toCamera.z = next.z - camera->z;
+            normal.x = delta.y * toCamera.z - toCamera.y * delta.z;
+            normal.y = delta.z * toCamera.x - toCamera.z * delta.x;
+            normal.z = delta.x * toCamera.y - toCamera.x * delta.y;
+            lengthSquared = normal.x * normal.x + normal.y * normal.y + normal.z * normal.z;
+            if (lengthSquared == 0.0f) {
+                normal.x = 0.0f;
+                normal.y = 0.0f;
+                normal.z = 0.0f;
+            } else {
+                f32 scale = arg1->width / sqrtf(lengthSquared);
+
+                normal.x *= scale;
+                normal.y *= scale;
+                normal.z *= scale;
+            }
+            vtx->ob[0] = next.x + normal.x;
+            vtx->ob[1] = next.y + normal.y;
+            vtx->ob[2] = next.z + normal.z;
+            vtx->tc[0] = 0;
+            vtx->tc[1] = texture;
+            vtx->cn[0] = 0xFF;
+            vtx->cn[1] = 0x64;
+            vtx->cn[2] = 0x64;
+            vtx->cn[3] = 0xFF;
+            vtx++;
+            vtx->ob[0] = next.x - normal.x;
+            vtx->ob[1] = next.y - normal.y;
+            vtx->ob[2] = next.z - normal.z;
+            vtx->tc[0] = 0x3C0;
+            vtx->tc[1] = texture;
+            vtx->cn[0] = 0xFF;
+            vtx->cn[1] = 0x64;
+            vtx->cn[2] = 0x64;
+            vtx->cn[3] = 0xFF;
+            vtx++;
+            texture += arg1->scaledRadius;
+            gSPVertex(arg0++, vtx - 4, 4, 0);
+            gSP1Triangle(arg0++, 0, 1, 2, 0);
+            gSP1Triangle(arg0++, 1, 3, 2, 0);
+        }
+    }
+    return arg0;
+}
 extern void (*D_8008FB68[])(void *, s32, u8);
 
 void func_151B3A34(void *arg0, s32 arg1, u8 arg2) {
