@@ -317,7 +317,7 @@ segments:
       - [0xBEEB0, c, done/game/game_EC360]
       - [0xBEF70, c, game/game_EC420]
       - [0xC09B0, c, done/game/game_EDE60]
-      - [0xC1260, c, game/game_EE710]
+      - [0xC1260, c, done/game/game_EE710]
       - [0xC1660, c, done/game/game_EEB10]
       - [0xC16C0, c, done/game/game_EEB70]
       - [0xC19C0, c, done/game/game_EEE70]

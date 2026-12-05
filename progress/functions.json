@@ -91540,22 +91540,21 @@
       "symbol": "func_151ABE00"
     },
     {
-      "deferred": {
-        "candidate_preserved": true,
-        "current_score": 6057,
-        "reason": "Useful typed foot-effect candidate CURRENT 6057 after fixing NULL compile error. Corrected starter loop to test old count before decrement, as raw C161C/C1620 requires. Raw callers 1506F0C4 and 1506F0F0 pass selector 0/1. Frame 0x158 vs 0x138, extra saved registers, hoisted constant pointer, aggregate/scalar homes and redundant byte conversions remain. Next hypothesis: simplify typed byte uses and align local lifetimes; no further first-pass revision.",
-        "recorded_revision": "working-tree"
-      },
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "current_differences": 0,
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 1024,
-          "state": "raw_asm",
+          "state": "matched",
           "symbol": "func_150C1260",
           "vram": "0x150C1260"
         }
       },
-      "source": "src/game/game_EE710.c",
+      "source": "src/done/game/game_EE710.c",
       "symbol": "func_150C1260"
     },
     {

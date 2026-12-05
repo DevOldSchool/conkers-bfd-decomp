@@ -18230,15 +18230,15 @@
       "functions": [
         "func_150C1260"
       ],
-      "integration": "mixed",
+      "integration": "c",
       "regions": {
         "us": {
           "end": "0xC1660",
           "start": "0xC1260",
-          "state": "raw_asm"
+          "state": "complete"
         }
       },
-      "source": "src/game/game_EE710.c"
+      "source": "src/done/game/game_EE710.c"
     },
     {
       "boundary_evidence": {
