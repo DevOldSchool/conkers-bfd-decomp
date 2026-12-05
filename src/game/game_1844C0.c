@@ -308,18 +308,18 @@ extern u8 D_800A6060;
 void *func_10022EC0(void *, const void *, u32);
 s32 func_15157010(s32, s32, f32, s32, s32, s32, s32, s32);
 
-s32 func_15157898(s32 arg0, s32 arg1, s32 arg2, f32 arg3, s32 arg4,
+s32 func_15157898(void *arg0, void *arg1, s32 arg2, f32 arg3, s32 arg4,
                   s32 arg5, s32 arg6, u8 arg7, s32 arg8) {
     s32 temp_v0;
 
-    temp_v0 = func_15157010(arg0, arg2, arg3, arg4, arg5, arg6 + 0x38,
+    temp_v0 = func_15157010((s32)arg0, arg2, arg3, arg4, arg5, arg6 + 0x38,
                             (s32)arg7, arg8);
     if (temp_v0 == 0) {
         return 0;
     }
     {
         s32 sp2C = temp_v0;
-    func_10022EC0((void *)(temp_v0 + 0x120), (void *)arg1, 0x38);
+    func_10022EC0((void *)(temp_v0 + 0x120), arg1, 0x38);
     return sp2C;
     }
 }

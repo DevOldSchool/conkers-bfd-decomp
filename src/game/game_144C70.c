@@ -51,6 +51,7 @@ void func_151177C0(Game144C70Object *arg0) {
     if (arg0->unk_7C == 0) {
         arg0->unk_7C = arg0->unk_10[1] | 0x80000000;
     }
+    // RULE-EXCEPTION: value-neutral mask, the reference copies the word before sll/sra 16 (move $v1,$v0 at 0x15117880 / 0x15117894); base = arg0->unk_7C or a (s16)/(u16) cast scores 690
     base = arg0->unk_7C & 0xFFFF;
     if (state == 3) {
         target = base - step;

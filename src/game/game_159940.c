@@ -172,6 +172,7 @@ void func_1512C490(Game159940Motion *arg0) {
     Game159940Resource *frame;
 
 
+    // RULE-EXCEPTION: in-place update, the reference stores scale's home twice (swc1 $f4,0xC4($sp) at 0x1512C4C8, swc1 $f10,0xC4($sp) at 0x1512C4E4); one expression scores 2090
     scale = D_800BE628[arg0->matrixIndex].field84;
     scale = (1.0f - scale) * 0.5f + scale;
     if (arg0->target->unk_120 != 0) {
@@ -250,7 +251,7 @@ void func_1512C490(Game159940Motion *arg0) {
         if (arg0->target->unk_197 != 0) {
             if (arg0->unk_84D == 2) {
                 // RULE-EXCEPTION: block, declaration-only: its end keeps the last rotation store out of the delay slot (0x1512CA64 b, nop at 0x1512CA68); without it scores 270, and frame or frames declared here takes a home below roll (26 / 226)
-                extern Game159940Resource *D_800DC280[];
+                void func_1512D2F8(Game159940Object *);
 
                 frames = D_800DC280[arg0->unk_850];
                 frame = &frames[arg0->unk_84E];

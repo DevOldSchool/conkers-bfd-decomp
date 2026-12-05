@@ -161,8 +161,8 @@ void func_15104C44(Game104C44Actor *arg0) {
                     point.x += state->position.x;
                     point.z += state->position.z;
                     if (func_15046C80(&point.x, 0, state->position.y, &state->contactHeight) != 0) {
-                            func_15143874(func_150ADA20() & 0xFF, func_150ADA68() * 220.0f, &first.x, &first.z);
-                            func_15143874(func_150ADA20() & 0xFF, func_150ADA68() * 220.0f, &second.x, &second.z);
+                        func_15143874(func_150ADA20() & 0xFF, func_150ADA68() * 220.0f, &first.x, &first.z);
+                        func_15143874(func_150ADA20() & 0xFF, func_150ADA68() * 220.0f, &second.x, &second.z);
                         beam.axis0.x = state->position.x + first.x;
                         beam.axis0.z = state->position.z + first.z;
                         beam.contact.x = point.x;

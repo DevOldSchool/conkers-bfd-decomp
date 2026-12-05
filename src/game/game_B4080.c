@@ -12,7 +12,6 @@
  * - func_1508A6FC
  * - func_1508B3F8
  * - func_1508CAD8
- * - func_1508D850
  * - func_1508DC24
  * - func_1508E89C
  *
@@ -1170,7 +1169,8 @@ typedef struct {
     u8 unk_18[0x84];
     s32 unk_9C[32];
     s32 unk_11C[16];
-    s32 unk_15C[144];
+    s32 unk_15C[80];
+    s32 unk_29C[64];
     s32 unk_39C[48];
     s32 unk_45C[16];
     s32 unk_49C[16];
@@ -2015,61 +2015,57 @@ typedef struct GameB4080TargetActor {
 void func_1508EB90(s32, s32, s32);
 f32 func_150ADA68(void);
 extern s8 D_800872E8[];
-extern s16 D_80087320[][3];
+extern s16 D_80087320[];
+extern f32 D_8009DA8C;
 extern s8 D_800E0BD0;
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_1508D850 CURRENT (1752) */
+// RULE-EXCEPTION: falling off the end, s32 matches the game_CB3D0.c caller prototype and the reference leaves $v0 unset after 0x1508D9AC; return 0 at the end scores 610
 s32 func_1508D850(s32 arg0) {
-    s32 *target_base;
-    s32 *timer_base;
-    f32 temp_fa0;
-    f32 temp_fv0;
-    f32 temp_fv1;
-    s32 *temp_a3;
-    s32 *temp_t0;
-    s32 temp_a1;
-    s32 temp_a2;
-    s32 var_v0;
-    GameB4080TargetActor *temp_t1;
-    GameB4080TargetActor *temp_v0;
+    s32 *targets;
+    s32 *timers;
+    s32 index;
+    GameB4080TargetActor *other;
+    f32 dx;
+    f32 dz;
+    f32 dist;
+    s32 range;
+    s16 limit;
+    GameB4080TargetActor *self;
 
-    target_base = (s32 *)((u8 *)D_800D23B0 + 0x11C);
-    timer_base = (s32 *)((u8 *)D_800D23B0 + 0x29C);
-    temp_a2 = arg0 * 4;
-    temp_t0 = (s32 *)((u8 *)target_base + temp_a2);
-    temp_t1 = (GameB4080TargetActor *)(&D_800CC2D0 + arg0 * 0x32C);
-    temp_t1->state31C->target129 = (s8)*temp_t0;
-    temp_a1 = *temp_t0;
-    if (temp_a1 < 0) {
+    targets = D_800D23B0->unk_11C;
+    timers = D_800D23B0->unk_29C;
+    self = (GameB4080TargetActor *)(&D_800CC2D0 + arg0 * 0x32C);
+    self->state31C->target129 = targets[arg0];
+    index = targets[arg0];
+    if (index < 0) {
         return 0;
     }
-    temp_v0 = (GameB4080TargetActor *)(&D_800CC2D0 + temp_a1 * 0x32C);
-    temp_fv1 = temp_v0->x14 - temp_t1->x14;
-    temp_fa0 = temp_v0->z1C - temp_t1->z1C;
-    temp_fv0 = sqrtf(temp_fv1 * temp_fv1 + temp_fa0 * temp_fa0);
-    if (5000.0f < temp_fv0) {
-        var_v0 = 0;
-    } else if (temp_fv0 > 2000.0f) {
-        var_v0 = 1;
+    other = (GameB4080TargetActor *)(&D_800CC2D0 + index * 0x32C);
+    dx = other->x14 - self->x14;
+    dz = other->z1C - self->z1C;
+    dist = sqrtf(dx * dx + dz * dz);
+    if (D_8009DA8C < dist) {
+        range = 0;
+    } else if (dist > 2000.0f) {
+        range = 1;
     } else {
-        var_v0 = 2;
+        range = 2;
     }
-    temp_a3 = (s32 *)((u8 *)timer_base + temp_a2);
-    if (D_80087320[D_800E0BD0][var_v0] < *temp_a3) {
-        *temp_a3 = 0;
-        if ((0x10000 << *temp_t0) & *(s32 *)((u8 *)D_800D23B0 + temp_a2 + 0x16C0)) {
+    // RULE-EXCEPTION: once-used copy, limit takes $v1 for lh v1 at 0x1508D950 (and lui v1 at 0x1508D888); the inline lookup scores 584 (first diff 0x1508D854 lui a3)
+    limit = D_80087320[D_800E0BD0 * 3 + range];
+    if (limit < timers[arg0]) {
+        timers[arg0] = 0;
+        if (D_800D23B0->unk_16C0[arg0] & (0x10000 << targets[arg0])) {
             func_1508EB90(arg0, 0x61, 0x2000);
         }
     }
-    if (*temp_a3 == 0) {
-        temp_t1->state31C->active12A = 0;
+    if (timers[arg0] == 0) {
+        self->state31C->active12A = 0;
         if (D_800872E8[D_800E0BD0] < (s32)(func_150ADA68() * 100.0f)) {
-            temp_t1->state31C->active12A = 1;
+            self->state31C->active12A = 1;
         }
     }
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_1508D850 */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_B4080/func_1508D850.s")
 // RULE-EXCEPTION: falling off the end, s32 matches the game_CB3D0.c caller prototype and the reference leaves $v0 unset; void moves or $v0,$a0,$zero (0x1508DA94) into the blez delay slot (scores 290)
 s32 func_1508DA1C(void) {
     s32 *first = D_800D23B0->unk_EB0;

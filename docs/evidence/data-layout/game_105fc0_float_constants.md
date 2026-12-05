@@ -1,5 +1,24 @@
 # US game_105FC0 trail float constants
 
+## func_150D8FAC trail emission constants
+
+`func_150D8FAC` grows or shrinks the trail's emission scale and emits interpolated samples. Its raw HI16/LO16 pairs in
+`asm/nonmatchings/game_105FC0/func_150D8FAC.s` address the five words directly before the trail pool, in IDO's
+per-function literal order:
+
+| Address | Word | Literal | Use |
+| --- | --- | --- | --- |
+| `0x800A0B54` | `3D2FD86B` | 0.042931f | emission scale upper bound |
+| `0x800A0B58` | `3AB4BF90` | 0.001379f | emission scale growth rate |
+| `0x800A0B5C` | `3C8D3CFF` | 0.017241f | emission scale lower bound |
+| `0x800A0B60` | `3AB4BF90` | 0.001379f | emission scale decay rate |
+| `0x800A0B64` | `3EC28F5D` | 0.38000003f | sample accumulator rate |
+
+Each bound is loaded once and reused for the comparison and the clamp store, which only a literal (not an extern
+float that the store could alias) allows. The 1.0f operands are built with `lui`.
+
+## func_150D942C trail constants
+
 `func_150D942C` walks a trail's sample ring, clamps the trail to a maximum length, casts each segment against the
 world, applies hit reactions to struck actors, then advances the trail's texture phase and fades its tail. Its raw
 HI16/LO16 pairs in `asm/nonmatchings/game_105FC0/func_150D942C.s` address fourteen consecutive words in IDO's
@@ -56,8 +75,8 @@ per-function literal order:
 
 ## Placement
 
-The generated `game_105FC0.o` has 0x78 bytes of `.rodata` and no data relocations: the fourteen trail constants
-followed by the sixteen `func_150DA67C` constants, in ROM order. `config/game/us-rodata.ld` maps it as an INFO
-section at `0x800A0B68` and asserts the 0x78 extent, so the linked section ends at `0x800A0BE0`, where the
-[game_108320 beam constants](game_108320_float_constants.md) start; `config/data/us.json` records the owner. No
-reference assembly, compiler flag or verifier change is involved.
+The generated `game_105FC0.o` has 0x8C bytes of `.rodata` and no data relocations: the five `func_150D8FAC`
+constants, the fourteen trail constants and the sixteen `func_150DA67C` constants, in ROM order.
+`config/game/us-rodata.ld` maps it as an INFO section at `0x800A0B54` and asserts the 0x8C extent, so the linked
+section ends at `0x800A0BE0`, where the [game_108320 beam constants](game_108320_float_constants.md) start;
+`config/data/us.json` records the owner. No reference assembly, compiler flag or verifier change is involved.

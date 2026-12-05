@@ -4,11 +4,6 @@
 /*
  * Reviewed source unit: src/game/game_17CAF0.c
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_emission_descriptor_groups.md
- *
- * TODO: Implement these source-unit functions:
- * - func_15152520
- *
- * Unmatched members use generated GLOBAL_ASM placeholders below.
  */
 
 f32 func_15144A74(void *, void *);                  /* extern */
@@ -1199,75 +1194,66 @@ typedef struct {
     u8 mode, pad31[3];
 } Game152520Motion;
 
-s32 func_15157898(s32, s32, s32, f32, s32, s32, s32, u8, s32);
+s32 func_15157898(void *, void *, s32, f32, s32, s32, s32, u8, s32);
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_15152520 CURRENT (1067) */
-void func_15152520(Game152520Config *arg0, s32 arg1, s32 arg2) {
-    u8 priority;
-    /* The 0x38-byte motion copy includes the descriptor's first four bytes. */
-    struct {
-        Game152520Motion motion;
-        Game152520Descriptor descriptor;
-    } packet;
+void func_15152520(Game152520Config *arg0, u8 arg1, s32 arg2) {
     s32 count;
-    u32 randomPitch;
+    Game152520Descriptor descriptor;
+    Game152520Motion motion;
+    u32 yaw;
+    u32 pitch;
 
-    priority = arg1;
-    packet.descriptor.field38 = 0;
-    packet.descriptor.flags = arg0->flags | 2;
-    packet.descriptor.field01 = 0;
-    packet.descriptor.field02 = 1;
-    packet.descriptor.field03 = -1;
-    packet.descriptor.field04 = -1;
-    packet.descriptor.field08 = arg0->field34;
-    packet.descriptor.field0C = arg0->field38;
-    packet.descriptor.field24 = 0x80;
-    packet.descriptor.field28 = 0x20;
-    packet.descriptor.field10 = 0;
-    packet.descriptor.field14 = 0x220405;
-    packet.descriptor.field18 = 0x40200;
-    packet.descriptor.field2C = 0;
-    packet.descriptor.field2D = 8;
-    packet.descriptor.field1C = 1;
-    packet.descriptor.field20 = 0x38;
-    packet.descriptor.field3C = 0;
-    packet.descriptor.field40 = 0;
-    packet.descriptor.field41 = 2;
-    packet.descriptor.position = arg0->position;
-    packet.motion.jitter = arg0->jitter;
-    packet.descriptor.firstColor = arg0->firstColor;
-    packet.descriptor.secondColor = arg0->secondColor;
-    packet.descriptor.field54 = arg0->field72;
-    packet.descriptor.field56 = arg0->field74;
-    packet.motion.mode = arg0->mode;
+    descriptor.field38 = 0;
+    descriptor.flags = arg0->flags | 2;
+    descriptor.field01 = 0;
+    descriptor.field02 = 1;
+    descriptor.field03 = -1;
+    descriptor.field04 = -1;
+    descriptor.field08 = arg0->field34;
+    descriptor.field0C = arg0->field38;
+    descriptor.field24 = 0x80;
+    descriptor.field28 = 0x20;
+    descriptor.field10 = 0;
+    descriptor.field14 = 0x220405;
+    descriptor.field18 = 0x40200;
+    descriptor.field2C = 0;
+    descriptor.field2D = 8;
+    descriptor.field1C = 1;
+    descriptor.field20 = 0x38;
+    descriptor.field3C = 0;
+    descriptor.field40 = 0;
+    descriptor.field41 = 2;
+    descriptor.position = arg0->position;
+    motion.jitter = arg0->jitter;
+    descriptor.firstColor = arg0->firstColor;
+    descriptor.secondColor = arg0->secondColor;
+    descriptor.field54 = arg0->field72;
+    descriptor.field56 = arg0->field74;
+    motion.mode = arg0->mode;
     count = func_150ADA20() % (u32)(arg0->countRange + 1) + arg0->countBase;
     if (count != 0) {
         do {
-            packet.descriptor.life = func_150ADA20() % (u32)(arg0->lifeRange + 1) + arg0->lifeBase;
-            packet.motion.angles.x = func_150ADA68() * 360.0f;
-            packet.motion.angles.y = func_150ADA68() * 360.0f;
-            packet.motion.angles.z = func_150ADA68() * 360.0f;
-            packet.motion.scale = func_150ADA68() * arg0->scaleRange + arg0->scaleBase;
-            arg1 = func_150ADA20();
-            randomPitch = func_150ADA20();
-            func_15143794(
-                (s16)((u32)arg1 % (u32)(arg0->yawRange + 1) + arg0->yawBase),
-                (s16)(randomPitch % (u32)(arg0->pitchRange + 1) + arg0->pitchBase),
-                func_150ADA68() * arg0->speedRange + arg0->speedBase,
-                &packet.motion.direction);
-            packet.motion.velocity.x = func_150ADA68() * arg0->velocityRange.x + arg0->velocityBase.x;
-            packet.motion.velocity.y = func_150ADA68() * arg0->velocityRange.y + arg0->velocityBase.y;
-            packet.motion.velocity.z = func_150ADA68() * arg0->velocityRange.z + arg0->velocityBase.z;
-            packet.motion.size = func_150ADA68() * arg0->sizeRange + arg0->sizeBase;
-            func_15157898((s32)&packet.descriptor, (s32)&packet, arg0->field3C,
+            descriptor.life = func_150ADA20() % (u32)(arg0->lifeRange + 1) + arg0->lifeBase;
+            motion.angles.x = func_150ADA68() * 360.0f;
+            motion.angles.y = func_150ADA68() * 360.0f;
+            motion.angles.z = func_150ADA68() * 360.0f;
+            motion.scale = func_150ADA68() * arg0->scaleRange + arg0->scaleBase;
+            yaw = func_150ADA20();
+            pitch = func_150ADA20();
+            func_15143794(yaw % (arg0->yawRange + 1) + arg0->yawBase,
+                          pitch % (arg0->pitchRange + 1) + arg0->pitchBase,
+                          func_150ADA68() * arg0->speedRange + arg0->speedBase, &motion.direction);
+            motion.velocity.x = func_150ADA68() * arg0->velocityRange.x + arg0->velocityBase.x;
+            motion.velocity.y = func_150ADA68() * arg0->velocityRange.y + arg0->velocityBase.y;
+            motion.velocity.z = func_150ADA68() * arg0->velocityRange.z + arg0->velocityBase.z;
+            motion.size = func_150ADA68() * arg0->sizeRange + arg0->sizeBase;
+            func_15157898(&descriptor, &motion, arg0->field3C,
                 func_150ADA68() * arg0->field44 + arg0->field40,
-                0, 0, 0, priority, arg2);
+                0, 0, 0, arg1, arg2);
             count--;
         } while (count != 0);
     }
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_15152520 */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_17CAF0/func_15152520.s")
 
 typedef struct {
     s32 countBase, countRange;

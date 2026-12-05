@@ -8,11 +8,6 @@
 /*
  * Reviewed source unit: src/game/game_105FC0.c
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_particle_emitter_groups.md
- *
- * TODO: Implement these source-unit functions:
- * - func_150D8FAC
- *
- * Unmatched members use generated GLOBAL_ASM placeholders below.
  */
 
 void func_150DA484(void *arg0);
@@ -132,14 +127,23 @@ void func_150D8E1C(void *arg0) {
     *(s16 *)((u8 *)arg0 + 0x1C) = 0x28;
 }
 typedef struct Game105FC0Sub {
-    u8 pad0[0x1AA];
+    u8 unk_0[0x78];
+    u8 unk_78;
+    u8 unk_79[0x11];
+    u16 unk_8A;
+    u8 unk_8C[0x11E];
     s16 count;
 } Game105FC0Sub;
 
 typedef struct Game105FC0Owner {
-    u8 pad0[0x14];
+    s32 unk_0;
+    u8 unk_4[0x10];
     Vec3f position;
-    u8 pad20[0x2FC];
+    u8 unk_20[0x1B];
+    u8 unk_3B;
+    u8 unk_3C[0x18E];
+    u8 unk_1CA;
+    u8 unk_1CB[0x151];
     Game105FC0Sub *sub;
 } Game105FC0Owner;
 
@@ -226,7 +230,105 @@ s32 func_150D8E4C(Game105FC0State *arg0) {
     }
     return 1;
 }
-#pragma GLOBAL_ASM("asm/nonmatchings/game_105FC0/func_150D8FAC.s")
+s32 func_150D8FAC(Game105FC0State *arg0) {
+    Game105FC0Payload *data = (Game105FC0Payload *)arg0->timer;
+    Game105FC0TrailRecord *samples = (Game105FC0TrailRecord *)arg0->samples;
+    Game105FC0Owner *owner = data->owner;
+    Vec3f position;
+    Vec3f velocity;
+
+    if (owner->sub->unk_78 != 3 || owner->unk_1CA <= 0) {
+        func_150D8E1C(arg0);
+    }
+    // RULE-EXCEPTION: operand order, 0x150D9028 lbu t8,0x4(s1) loads data->kind before owner->unk_3B; data->kind first scores 20
+    if (owner->unk_0 == 0 || owner->unk_3B != data->kind) {
+        return 0;
+    }
+    func_150D8B10(owner, &position);
+    func_150D8B3C(owner, &velocity);
+    arg0->origin = position;
+    if (data->flags & 1) {
+        u16 flags = owner->sub->unk_8A;
+
+        if (flags & 0x2000) {
+            data->value3C += 0.001379f * D_800BE9A4;
+            if (data->value3C > 0.042931f) {
+                data->value3C = 0.042931f;
+            }
+        } else {
+            data->value3C -= 0.001379f * D_800BE9A4;
+            if (data->value3C < 0.017241f) {
+                data->value3C = 0.017241f;
+            }
+        }
+    }
+    data->value34 += 0.38000003f * D_800BE9A4;
+    if (data->value34 > 1.0f) {
+        f32 time;
+        f32 inv;
+        f32 step;
+        Vec3f deltaPos;
+        Vec3f deltaVel;
+        Vec3f curPos;
+        Vec3f curVel;
+        Vec3f posStep;
+        Vec3f velStep;
+
+        time = data->value2C + D_800BE9A4;
+        inv = 1.0f / data->value34;
+        curPos = data->second;
+        curVel = data->velocity;
+        step = time * inv;
+        deltaPos.x = position.x - data->second.x;
+        deltaPos.y = position.y - data->second.y;
+        deltaPos.z = position.z - data->second.z;
+        deltaVel.x = velocity.x - data->velocity.x;
+        deltaVel.y = velocity.y - data->velocity.y;
+        deltaVel.z = velocity.z - data->velocity.z;
+        posStep.x = deltaPos.x * inv;
+        posStep.y = deltaPos.y * inv;
+        posStep.z = deltaPos.z * inv;
+        velStep.x = deltaVel.x * inv;
+        velStep.y = deltaVel.y * inv;
+        velStep.z = deltaVel.z * inv;
+        do {
+            Game105FC0TrailRecord *sample = &samples[arg0->current];
+
+            sample->position = curPos;
+            sample->velocity.x = data->value3C * curVel.x;
+            sample->velocity.y = data->value3C * curVel.y;
+            sample->velocity.z = data->value3C * curVel.z;
+            sample->length = 0.0f;
+            sample->alpha = 0xFF;
+            sample->texture = 0.0f;
+            func_150D8D84(&sample->position, &sample->velocity, time);
+            arg0->current++;
+            time -= step;
+            if (arg0->current == arg0->capacity) {
+                arg0->current = 0;
+            }
+            arg0->mode++;
+            if (arg0->current == arg0->stop) {
+                arg0->stop++;
+                if (arg0->stop == arg0->capacity) {
+                    arg0->stop = 0;
+                }
+                arg0->mode--;
+            }
+            curPos.x += posStep.x;
+            curPos.y += posStep.y;
+            curPos.z += posStep.z;
+            curVel.x += velStep.x;
+            curVel.y += velStep.y;
+            curVel.z += velStep.z;
+            data->value34 -= 1.0f;
+        } while (data->value34 > 1.0f);
+        data->second = curPos;
+        data->velocity = curVel;
+        data->value2C = time;
+    }
+    return 1;
+}
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
 typedef struct Game105FC0Target {

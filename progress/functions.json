@@ -3553,16 +3553,15 @@
       "symbol": "func_15198054"
     },
     {
-      "deferred": {
-        "candidate_preserved": true,
-        "current_score": 8109,
-        "reason": "locals/homes match (state, points, current, style first; next after motion); residual: candidate keeps &D_800A8AD8 in s6 and needs s8 (frame 0x188) where raw hoists &packet/&motion into s6/s7; permuter 90s 7217",
-        "recorded_revision": "working-tree"
-      },
       "overlay": "game",
       "regions": {
         "us": {
-          "state": "raw_asm",
+          "evidence": {
+            "current_differences": 0,
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "verified_revision": "working-tree"
+          },
+          "state": "matched",
           "symbol": "func_15198110",
           "vram": "0x15198110"
         }
@@ -9200,17 +9199,16 @@
       "symbol": "func_151CAD28"
     },
     {
-      "deferred": {
-        "candidate_preserved": true,
-        "current_score": 8774,
-        "reason": "Three focused finishes and two bounded probe batches reduced CURRENT 13952 to 8774. Real coordinate snapshots and copy counters improve code generation, but the frame remains 0xB8 versus 0xB0 with integer/FP allocation and address scheduling differences; original assembly retained.",
-        "recorded_revision": "working-tree"
-      },
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "current_differences": 0,
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 908,
-          "state": "raw_asm",
+          "state": "matched",
           "symbol": "func_151CB110",
           "vram": "0x151CB110"
         }
@@ -38579,17 +38577,16 @@
       "symbol": "func_1507EFA0"
     },
     {
-      "deferred": {
-        "candidate_preserved": true,
-        "current_score": 6886,
-        "reason": "unstarted first candidate: control flow and frame exact; choice is memory-resident (stored at every assignment) where raw keeps it in a3 with a home spill only across func_1503195C; passing choice as the 4th arg, register, block scope did not change it",
-        "recorded_revision": "working-tree"
-      },
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "current_differences": 0,
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 1156,
-          "state": "raw_asm",
+          "state": "matched",
           "symbol": "func_1507EFD0",
           "vram": "0x1507EFD0"
         }
@@ -40254,17 +40251,16 @@
       "symbol": "func_15024130"
     },
     {
-      "deferred": {
-        "candidate_preserved": true,
-        "current_score": 865,
-        "reason": "Manual 1735->865: corrected 12-byte stride and aggregate shift, reused cursor/index. Typed Entry890 and structured for/break1100 exhausted. Best865; scan signed slt vs bne and allocation/scheduling remain. See deferred-manual-20260927 ledger.",
-        "recorded_revision": "working-tree"
-      },
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "current_differences": 0,
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 324,
-          "state": "raw_asm",
+          "state": "matched",
           "symbol": "func_150241B4",
           "vram": "0x150241B4"
         }
@@ -52354,8 +52350,13 @@
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "current_differences": 0,
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 1152,
-          "state": "raw_asm",
+          "state": "matched",
           "symbol": "func_150D8FAC",
           "vram": "0x150D8FAC"
         }
@@ -52940,17 +52941,16 @@
       "symbol": "func_15152190"
     },
     {
-      "deferred": {
-        "candidate_preserved": true,
-        "current_score": 1067,
-        "reason": "CURRENT 1067 after three focused checks and two probe batches. Contiguous payload preserves the raw 0x38-byte motion copy across the descriptor boundary; remaining frame 0x108 versus 0x100, packet offsets and setup register order differ. No shared declaration changes.",
-        "recorded_revision": "working-tree"
-      },
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "current_differences": 0,
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 852,
-          "state": "raw_asm",
+          "state": "matched",
           "symbol": "func_15152520",
           "vram": "0x15152520"
         }
@@ -63455,16 +63455,17 @@
       "symbol": "func_151B9690"
     },
     {
+      "deferred": {
+        "candidate_preserved": true,
+        "current_score": 34,
+        "reason": "zero needs rnd/chance locals that are frame padding (unused declarations also 0); review cut round-35",
+        "recorded_revision": "working-tree"
+      },
       "overlay": "game",
       "regions": {
         "us": {
-          "evidence": {
-            "current_differences": 0,
-            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
-            "verified_revision": "working-tree"
-          },
           "size_bytes": 652,
-          "state": "matched",
+          "state": "raw_asm",
           "symbol": "func_151B9964",
           "vram": "0x151B9964"
         }
@@ -68589,17 +68590,16 @@
       "symbol": "func_150FEC28"
     },
     {
-      "deferred": {
-        "candidate_preserved": true,
-        "current_score": 4162,
-        "reason": "Three focused attempts and two bounded probe batches reduced CURRENT 6288 to 4162; frame 0x110 versus raw 0x108, promoted global addresses and floating-point initialization/register scheduling remain. Original assembly retained.",
-        "recorded_revision": "working-tree"
-      },
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "current_differences": 0,
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 904,
-          "state": "raw_asm",
+          "state": "matched",
           "symbol": "func_151082D0",
           "vram": "0x151082D0"
         }
@@ -75968,8 +75968,13 @@
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "current_differences": 0,
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 1464,
-          "state": "raw_asm",
+          "state": "matched",
           "symbol": "func_151E0424",
           "vram": "0x151E0424"
         }
@@ -83536,17 +83541,16 @@
       "symbol": "func_151D5174"
     },
     {
-      "deferred": {
-        "candidate_preserved": true,
-        "current_score": 928,
-        "reason": "CURRENT (928) best verified candidate; aggregate layout and loop bounds match, but local-pointer and saved-register allocation plus scheduling remain after two bounded revisions",
-        "recorded_revision": "working-tree"
-      },
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "current_differences": 0,
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 208,
-          "state": "raw_asm",
+          "state": "matched",
           "symbol": "func_151D5334",
           "vram": "0x151D5334"
         }
@@ -90873,17 +90877,16 @@
       "symbol": "func_1508CAD8"
     },
     {
-      "deferred": {
-        "candidate_preserved": true,
-        "current_score": 1752,
-        "reason": "CURRENT (1752): typed actor/state and byte/halfword tables, ROM-backed5000 literal. Early return0 and cached pre-write array bases improved2982 to1932; removing pseudo-spill locals and explicit distance cases improved1752. Frame58 vs50 and register/scheduling differences remain; two manual revisions, no permutation.",
-        "recorded_revision": "working-tree"
-      },
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "current_differences": 0,
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 460,
-          "state": "raw_asm",
+          "state": "matched",
           "symbol": "func_1508D850",
           "vram": "0x1508D850"
         }

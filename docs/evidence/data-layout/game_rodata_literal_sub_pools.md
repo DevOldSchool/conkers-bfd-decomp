@@ -117,10 +117,10 @@ ROM SHA1 `4cbadd3c4e0729dec46af64ad018050eada4f47a`, game-data base
 | holtenrope | 0xC | 0xC | 0x800AA3A0 | pool (func_151B3CF0) | `38D1B717 40490FDB 3EB2B8C3` |
 | holtenrope | 0x18 | 0xC | 0x800AA3B8 | pool (func_151B42A4) | `38D1B717 3EB2B8C3 3EB2B8C3` (0.0001, pi/9 ×2; round-23) |
 | holtenrope | 0x24 | 0x8 | 0x800AA3C4 | pool | `3DCCCCCD 435E38E4` ([record](holtenrope_float_constants.md)) |
-| characterflamethrower | 0x0 | 0x4 | 0x800A8ADC | pool (func_151987CC) | `451C4000` (2500.0, [record](characterflamethrower_float_constants.md); round-24) |
-| characterflamethrower | 0x4 | 0xC | 0x800A8AE8 | pool (func_1519A9A4) | `467FFC00 41C1C87A 405C3079` (16383.0, 24.222889, 3.4404585, [record](characterflamethrower_float_constants.md); round-33) |
-| characterflamethrower | 0x10 | 0x4 | 0x800A8AF4 | pool (func_1519B4B8) | `469C4000` (20000.0, [record](characterflamethrower_float_constants.md); round-27) |
-| characterflamethrower | 0x14 | 0x8 | 0x800A8AFC | pool (func_1519C9C4) | `3DCCCCCD 3D4CCCCD` ([record](characterflamethrower_float_constants.md)) |
+| characterflamethrower | 0x0 | 0x30 | 0x800A8AB0 | pool (func_15198110, func_151987CC) | `46C46200 45D26800 3F53F7CF 3F40C49C BC449BA6 41F0B96F 4192D784 407D8D26 403AD3CC 4101DD62 3F4CCCCD 451C4000` (11 func_15198110 flame constants, then 2500.0; [record](characterflamethrower_float_constants.md); round-24, grown round-35) |
+| characterflamethrower | 0x30 | 0xC | 0x800A8AE8 | pool (func_1519A9A4) | `467FFC00 41C1C87A 405C3079` (16383.0, 24.222889, 3.4404585, [record](characterflamethrower_float_constants.md); round-33) |
+| characterflamethrower | 0x3C | 0x4 | 0x800A8AF4 | pool (func_1519B4B8) | `469C4000` (20000.0, [record](characterflamethrower_float_constants.md); round-27) |
+| characterflamethrower | 0x40 | 0x8 | 0x800A8AFC | pool (func_1519C9C4) | `3DCCCCCD 3D4CCCCD` ([record](characterflamethrower_float_constants.md)) |
 | game_179F30 | 0x0 | 0x2EC | 0x800A59AC | table, sites 0x14 / 0x1C | 187 targets (func_1514CA80, [record](game_179f30_jump_tables.md); round-23) |
 | game_179F30 | 0x2EC | 0xD8 | 0x800A5C98 | table, sites 0x200 / 0x208 | 54 targets (func_1514CA80; round-23) |
 | game_179F30 | 0x3C4 | 0x4C | 0x800A5D70 | table, sites 0x518 / 0x520 | 19 targets (func_1514CA80; round-23) |
@@ -187,7 +187,8 @@ ROM SHA1 `4cbadd3c4e0729dec46af64ad018050eada4f47a`, game-data base
 | effects_sight | 0x0 | 0x10 | 0x800AAC40 | pool (func_151C756C) | `40C90FDB 40C90FDB 3A83126F 3A83126F` (6.2831855, 6.2831855, 0.001, 0.001; round-33). 0x800AAC50/54 belong to other members and stay extern reads. |
 | effects_sight | 0x10 | 0x24 | 0x800AAC58 | pool (func_151C899C, func_151C8FCC) | `43F58000 3D77CED9 3D563886 3F32B021 BEE3D70B 3EE1CAC1` (491.0, 0.0605, 0.0523, 0.698, -0.44500002, 0.441; round-23) then `41F0CCCD 3E99999A 358637BD` (30.1, 0.3, 0.000001; round-29) |
 | effects_sight | 0x34 | 0xCC | 0x800AADBC | table, sites 0x2A84 / 0x2A8C | func_151C9BA0 cases 9..0x3B ([record](effects_sight_float_constant.md); round-23) |
-| effects_sight | 0x100 | 0x18 | 0x800AAEBC | pool (func_151CBC60, func_151CC1D4, func_151CC524) | `3CEA0EA1` (0.028571429), then `3C23D70A` (0.01, func_151CC1D4; former extern `D_800AAEC0`) and `3E4CCCCD 40866666 3E4CCCCD 40866666` (0.2, 4.2, 0.2, 4.2, func_151CC524; former externs `D_800AAEC4..D0`; round-30). The next word 0x800AAED4 stays an extern read. |
+| effects_sight | 0x100 | 0xC | 0x800AAE9C | pool (func_151CB110) | `3F2B580B 3DAAAAAB 3DAAAAAB` (0.6693122, 0.083333336, 0.083333336; former externs `D_800AAE9C..A4`; round-35). 0x800AAEA8..BB belong to other members and stay extern reads. |
+| effects_sight | 0x10C | 0x18 | 0x800AAEBC | pool (func_151CBC60, func_151CC1D4, func_151CC524) | `3CEA0EA1` (0.028571429), then `3C23D70A` (0.01, func_151CC1D4; former extern `D_800AAEC0`) and `3E4CCCCD 40866666 3E4CCCCD 40866666` (0.2, 4.2, 0.2, 4.2, func_151CC524; former externs `D_800AAEC4..D0`; round-30). The next word 0x800AAED4 stays an extern read. |
 | game_1E37D0 | 0x0 | 0x4 | 0x800AA470 | pool (func_151B6420) | `3EFCED92` (0.49400002; [record](game_1e37d0_float_constant.md)) |
 | game_1E37D0 | 0x4 | 0x4 | 0x800AA484 | pool (func_151B7998) | `4495C000` (1198.0; round-29) |
 | game_58F80 | 0x0 | 0x100 | 0x80096DF8 | table, sites 0x2068 / 0x2070 | unchanged (func_1502DB20) |

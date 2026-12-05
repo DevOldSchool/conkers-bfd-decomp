@@ -8,7 +8,6 @@
  *
  * TODO: Implement these source-unit functions:
  * - func_151CA6A0
- * - func_151CB110
  *
  * Unmatched members use generated GLOBAL_ASM placeholders below.
  */
@@ -1662,107 +1661,88 @@ void func_151CAD28(u8 *arg0, u8 arg1) {
 }
 
 typedef struct SightWarpState {
-    s32 field0;
-    u8 *center;
+    u8 *owner;
+    GameRenderView *screen;
     u16 *pixels;
     s32 rowOffset;
     s32 columnOffset;
 } SightWarpState;
 
+typedef struct SightWarpObject {
+    u8 unk_00[0x18];
+    SightWarpState warp;
+} SightWarpObject;
+
 f32 func_15145A0C(f32, f32, f32);
 f32 fabsf(f32);
 #pragma intrinsic(fabsf)
-extern f32 D_800AAE9C, D_800AAEA0, D_800AAEA4;
 extern s32 D_800BE620;
 extern u8 D_800BEAC0, D_800BEAC1, D_800BEAC2;
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_151CB110 CURRENT (8774) */
-void func_151CB110(u8 *arg0, u16 *arg1) {
+void func_151CB110(SightWarpObject *arg0, void *arg1) {
     SightWarpState *state;
-    u8 *center;
-    s32 copyRow;
-    s32 copyDestination;
-    s32 copySource;
-    volatile f32 savedY;
-    register f32 radius;
-    f32 scale;
-    f32 offset;
-    volatile s32 savedBottom;
-    volatile s32 savedRight;
-    volatile s32 savedTop;
-    volatile s32 savedLeft;
-    f32 blend;
-    volatile s32 savedSourceBottom;
-    volatile s32 savedSourceRight;
-    volatile s32 savedSourceTop;
-    volatile s32 savedSourceLeft;
-    f32 y;
-    f32 x;
-    f32 sampleX;
-    f32 sampleY;
-    s32 bottom;
-    s32 right;
-    s32 top;
-    s32 left;
-    s32 sourceBottom;
-    s32 sourceRight;
-    s32 sourceTop;
-    s32 sourceLeft;
+    GameRenderView *screen;
 
-    if ((D_800BEAC0 == 0) && (D_800BEAC1 == 0)) {
-        copyRow = 0;
-        copyDestination = 0;
-        state = (SightWarpState *)(arg0 + 0x18);
-        if (D_800BEAC2 == 0) {
-            center = state->center;
-            copySource = state->rowOffset + state->columnOffset;
-            do {
-                func_10022EC0(state->pixels + copyDestination, arg1 + copySource, 0x30U);
-                copyRow++;
-                copyDestination += 0x18;
-                copySource += D_800BE620;
-            } while (copyRow != 0x18);
-            for (y = -1.0f; y < 0.0f; y += D_800AAEA4) {
-                savedY = y;
-                radius = func_15145A0C(fabsf(y), 1.0f, 1.0f);
-                y = savedY;
-                if (radius != 0.0f) {
-                    offset = y * 12.0f;
-                    x = -radius;
-                    savedTop = top = (s32)(*(f32 *)(center + 0x38) + offset) * D_800BE620;
-                    savedBottom = bottom = (s32)(*(f32 *)(center + 0x38) - offset) * D_800BE620;
-                    if (x < 0.0f) {
-                        scale = 1.0f - (1.0f - radius * D_800AAE9C);
-                        do {
-                            savedY = y;
-                            blend = func_15145A0C(fabsf(x), radius, 1.0f / radius) * scale;
-                            y = savedY;
-                            offset = x * 12.0f;
-                            savedLeft = left = (s32)(*(f32 *)(center + 0x34) + offset);
-                            savedRight = right = (s32)(*(f32 *)(center + 0x34) - offset);
-                            blend = 1.0f - blend;
-                            sampleX = x * blend * 12.0f;
-                            sampleY = y * blend * 12.0f;
-                            savedSourceLeft = sourceLeft = (s32)(sampleX + 12.0f);
-                            savedSourceRight = sourceRight = (s32)(12.0f - sampleX);
-                            savedSourceTop = sourceTop = (s32)(sampleY + 12.0f) * 0x18;
-                            savedSourceBottom = sourceBottom = (s32)(12.0f - sampleY) * 0x18;
-                            top = savedTop;
-                            bottom = savedBottom;
-                            *(arg1 + top + left) = *(state->pixels + sourceLeft + sourceTop);
-                            *(arg1 + top + right) = *(state->pixels + sourceRight + sourceTop);
-                            *(arg1 + bottom + right) = *(state->pixels + sourceRight + sourceBottom);
-                            *(arg1 + bottom + left) = *(state->pixels + sourceLeft + sourceBottom);
-                            x += D_800AAEA0;
-                        } while (x < 0.0f);
-                    }
+    if (D_800BEAC0 != 0 || D_800BEAC1 != 0) {
+        return;
+    }
+    if (D_800BEAC2 != 0) {
+        return;
+    }
+    state = &arg0->warp;
+    screen = state->screen;
+    {
+        s32 row;
+        s32 destination;
+        s32 source;
+
+        row = 0;
+        source = state->rowOffset + state->columnOffset;
+        destination = 0;
+        do {
+            func_10022EC0(state->pixels + destination, (u16 *)arg1 + source, 0x30);
+            row++;
+            destination += 0x18;
+            source += D_800BE620;
+        } while (row != 0x18);
+    }
+    {
+        f32 y;
+        f32 x;
+        f32 radius;
+        f32 inverse;
+        s32 dst[4];
+        f32 blend;
+
+        for (y = -1.0f; y < 0.0f; y += 0.083333336f) {
+            radius = func_15145A0C(fabsf(y), 1.0f, 1.0f);
+            if (radius) {
+                dst[1] = (s32)(screen->center_y + y * 12.0f) * D_800BE620;
+                dst[3] = (s32)(screen->center_y - y * 12.0f) * D_800BE620;
+                inverse = 1.0f / radius;
+                x = -radius;
+                while (x < 0.0f) {
+                    s32 src[4];
+                    f32 weight;
+
+                    blend = func_15145A0C(fabsf(x), radius, inverse) * (1.0f - (1.0f - radius * 0.6693122f));
+                    dst[0] = (s32)(screen->center_x + x * 12.0f);
+                    dst[2] = (s32)(screen->center_x - x * 12.0f);
+                    weight = 1.0f - blend;
+                    src[0] = (s32)(x * weight * 12.0f + 12.0f);
+                    src[1] = (s32)(y * weight * 12.0f + 12.0f) * 0x18;
+                    src[2] = (s32)(12.0f - x * weight * 12.0f);
+                    src[3] = (s32)(12.0f - y * weight * 12.0f) * 0x18;
+                    *((u16 *)arg1 + dst[1] + dst[0]) = *(state->pixels + src[0] + src[1]);
+                    *((u16 *)arg1 + dst[1] + dst[2]) = *(state->pixels + src[2] + src[1]);
+                    *((u16 *)arg1 + dst[3] + dst[2]) = *(state->pixels + src[2] + src[3]);
+                    *((u16 *)arg1 + dst[3] + dst[0]) = *(state->pixels + src[0] + src[3]);
+                    x += 0.083333336f;
                 }
             }
         }
     }
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_151CB110 */
-#pragma GLOBAL_ASM("asm/nonmatchings/effects/effects_sight/func_151CB110.s")
 
 typedef struct SightActor {
     u8 pad0[0x318];

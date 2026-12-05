@@ -203,6 +203,7 @@ void *func_151D9014(f32 *arg0, f32 *arg1, u8 arg2, f32 arg3,
     else timed = 1;
     if (D_800AB330[arg2] != 0) mode = 0x800000;
     else mode = 0;
+    // RULE-EXCEPTION: split flag bits, the reference ORs each bit as its own constant; 6 | 0xC200 scores 300, 4 | 2 with 0xC200 scores 270
     packet.flags = mode | timed | 4 | 2 | random2 | random1 | 0x8000 | 0x4000 | 0x200 | mask;
     if (arg4 == -0x63) {
         packet.field0A = 0x12C;

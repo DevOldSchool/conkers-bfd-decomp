@@ -4,6 +4,11 @@
 /*
  * Reviewed source unit: src/game/game_1E6B40.c
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_scene_setup_emission_controller.md
+ *
+ * TODO: Implement these source-unit functions:
+ * - func_151B9964
+ *
+ * Unmatched members use generated GLOBAL_ASM placeholders below.
  */
 
 typedef struct Game1E6B40Packet {
@@ -130,15 +135,15 @@ typedef struct Game1E6B40Pulse {
 s32 func_10010F88(s32, u16, s32, s32, s32, s32, s32, s32, s32, s32);
 void func_15171D4C(f32, f32, f32, s32, s32, s32, f32, s32, s32, s32, s32, s32, s32, s32);
 extern s32 D_800BE9E4;
+extern f32 D_800AA584, D_800AA588, D_800AA58C;
 
+#if 0 /* CONKER_DEFERRED_CANDIDATE func_151B9964 CURRENT (34) */
 void func_151B9964(Game1E6B40Pulse *arg0) {
     s32 target;
     s32 value;
     s32 diff;
-    s32 chance;
     f32 decay;
     s16 height;
-    s32 rnd;
     s32 mode;
     u8 phase;
     s32 scale;
@@ -149,10 +154,10 @@ void func_151B9964(Game1E6B40Pulse *arg0) {
         phase = arg0->phase;
         phase += D_800BE9E4 * 4 + D_800BE9E4 * 2;
         arg0->phase = phase;
-        arg0->decay = arg0->decay * 0.99f;
+        arg0->decay = arg0->decay * D_800AA584;
         decay = arg0->decay;
-        arg0->scaleX = (func_15048A40(phase) + 3.0f) * decay * 0.33333334f;
-        arg0->scaleZ = (func_150489B0(phase) + 3.0f) * decay * 0.33333334f;
+        arg0->scaleX = (func_15048A40(phase) + 3.0f) * decay * D_800AA588;
+        arg0->scaleZ = (func_150489B0(phase) + 3.0f) * decay * D_800AA58C;
     } else {
         scale = arg0->scaleX;
         target = arg0->packed >> 16;
@@ -172,14 +177,12 @@ void func_151B9964(Game1E6B40Pulse *arg0) {
     if (height >= value) {
         arg0->contact = 0;
         if (mode == 0) {
-            rnd = func_150ADA20() & 0xFF;
-            if (rnd < 0x40) {
+            if ((s32)(func_150ADA20() & 0xFF) < 0x40) {
                 func_15171D4C((f32)arg0->x, (f32)height, (f32)arg0->z,
                     0xA, 0, 0x13, 0.0f, 0, 0x32, 0xF, 0x100, 0,
                     arg0->owner, arg0->kind);
             }
-            chance = func_150ADA20() & 0xFF;
-            if (chance < 0xF) {
+            if ((s32)(func_150ADA20() & 0xFF) < 0xF) {
                 func_150ADA20();
                 func_10010F88(0x70, 0x1388, 0, 0, 0, arg0->x, height, arg0->z, 0x1F4, 0x7D0);
             }
@@ -191,6 +194,8 @@ void func_151B9964(Game1E6B40Pulse *arg0) {
         }
     }
 }
+#endif /* CONKER_DEFERRED_CANDIDATE func_151B9964 */
+#pragma GLOBAL_ASM("asm/nonmatchings/game_1E6B40/func_151B9964.s")
 
 void func_151B9BF0(s32 arg0, s32 arg1, s16 arg2, s16 arg3, s16 arg4,
     s16 arg5, s16 arg6, s16 arg7, s16 arg8, s16 arg9, s16 arg10, s16 arg11,

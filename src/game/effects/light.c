@@ -1093,6 +1093,7 @@ void *func_1516295C(s32 arg0, u8 arg1, u8 arg2, u8 arg3, s16 arg4,
     payload.values[5] = D_800A68BC[arg1] + D_800A68D0[arg1];
     payload.values[6] = D_800A68BC[arg1] + D_800A68D0[arg1] + D_800A68E4[arg1];
     payload.values[7] = D_800A68BC[arg1] + D_800A68D0[arg1] + D_800A68E4[arg1] + D_800A68D0[arg1];
+    // RULE-EXCEPTION: mixed spelling, the reference compares against the D_800A68BC load still in $f0 (c.lt.s at 0x151629FC) and reloads only values[3]; payload.values[4] scores 1194, a local grows the frame (1457)
     if (payload.values[3] < D_800A68BC[arg1]) {
         payload.phase = 0;
     } else if (payload.values[3] < payload.values[5]) {
