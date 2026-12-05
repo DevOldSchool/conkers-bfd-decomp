@@ -57367,17 +57367,16 @@
       "symbol": "func_15191400"
     },
     {
-      "deferred": {
-        "candidate_preserved": true,
-        "current_score": 5362,
-        "reason": "Two finishes and two bounded probe batches; best CURRENT 5362 (b69b10f91604463da646ffc7dbc1ca82), frame 0x88 versus raw 0x80. Snapshot spills improve initial 6916, but broad FP register/scheduling differences and stack offsets remain. Final escaped-aggregate/dead-damping reuse hypotheses regressed to 6402 or worse and were not applied. Correct canonical one-pointer func_1514672C call; no shared declarations changed. Manual revision budget exhausted.",
-        "recorded_revision": "working-tree"
-      },
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "current_differences": 0,
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 860,
-          "state": "raw_asm",
+          "state": "matched",
           "symbol": "func_15191520",
           "vram": "0x15191520"
         }
@@ -85284,17 +85283,16 @@
       "symbol": "func_151B0B88"
     },
     {
-      "deferred": {
-        "candidate_preserved": true,
-        "current_score": 5955,
-        "reason": "Best CURRENT5955 restored after7938/5955/7248. Complete collision/effect positions, native zero-angle four-slot collision ABI and existing effect prototypes preserved. Shared blend snapshot helps; native98 versusA8 frame, missing native velocity spills, FP colors and collision/effect stack offsets remain. Manual budget exhausted; no shared edits.",
-        "recorded_revision": "working-tree"
-      },
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "current_differences": 0,
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 748,
-          "state": "raw_asm",
+          "state": "matched",
           "symbol": "func_151B118C",
           "vram": "0x151B118C"
         }
