@@ -141,7 +141,7 @@ typedef struct Game1CE2F0SparkTrail {
     Game1CE2F0Ramp2 d;
 } Game1CE2F0SparkTrail;
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_151A11E4 CURRENT (1065) */
+#if 0 /* CONKER_DEFERRED_CANDIDATE func_151A11E4 CURRENT (654) */
 void func_151A11E4(Game1CE2F0SparkOwner *arg0) {
     Game1CE2F0SparkSource *src;
     Game1CE2F0SparkEmit emit;
@@ -197,10 +197,8 @@ void func_151A11E4(Game1CE2F0SparkOwner *arg0) {
             }
             emit.delay = func_150ADA20() % (src->delayRange + 1) + src->delayBase;
             life = func_150ADA20() % (src->lifeRange + 1) + src->lifeBase;
-            emit.scale = D_80090B60[0x1D8] * (0x100 / emit.delay);
+            emit.scale = trail.a.base = trail.b.base = D_80090B60[0x1D8] * (0x100 / emit.delay);
             trail.b.lim = emit.scale >> 1;
-            trail.a.base = emit.scale;
-            trail.b.base = emit.scale;
             trail.a.lim = emit.scale - (emit.scale >> 2);
             trail.a.mul = 0xFF / (emit.scale - trail.a.lim);
             trail.b.mul = life / (emit.scale - trail.b.lim);

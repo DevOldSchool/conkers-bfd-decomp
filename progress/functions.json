@@ -75680,8 +75680,8 @@
     {
       "deferred": {
         "candidate_preserved": true,
-        "current_score": 1065,
-        "reason": "First pass from matched sibling func_151A1FB4 (same file): emit/trail records, x,z,y named order for 0x8C/0x90 homes, b.lim before a.lim. Best CURRENT 1065: the d.mul divisor (s16)(scale>>1) is computed early in a2 and reused for the 1/steps cvt in the ROM; no tested steps/inverse/d.lim form keeps that CSE (emit stores kill it), and dx/dy/dz FP registers rotate from it. Statement-order search 4x1500 found nothing better.",
+        "current_score": 654,
+        "reason": "Pass 2: randomized permuter (1500 s, seed 21) pointed at chaining the scale store; natural chained form emit.scale = trail.a.base = trail.b.base = ... gives CURRENT 854 (from 1065/1365). Residual unchanged in kind: early (s16)(scale>>1) divisor reuse for the 1/steps cvt and dx/dy/dz FP register rotation.",
         "recorded_revision": "working-tree"
       },
       "overlay": "game",
