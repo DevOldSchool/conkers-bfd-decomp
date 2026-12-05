@@ -1677,10 +1677,10 @@ typedef struct {
 
 void func_15153CCC(void *, Game153CCCConfig *, void *, u8, s32);
 
-void func_15153C84(s32 arg0, Game153CCCConfig *arg1, void *arg2, u8 arg3, s32 arg4) {
+void func_15153C84(void *arg0, Game153CCCConfig *arg1, void *arg2, u8 arg3, s32 arg4) {
     u8 sp24[0x30];
 
-    func_1514F640(arg0, sp24 + 4);
+    func_1514F640((s32)arg0, sp24 + 4);
     func_15153CCC(sp24 + 4, arg1, arg2, arg3, arg4);
 }
 

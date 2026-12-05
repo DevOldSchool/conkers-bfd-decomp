@@ -9,7 +9,6 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_core_state_groups.md
  *
  * TODO: Implement these source-unit functions:
- * - func_1501E81C
  * - func_15020878
  * - func_15020EC4
  * - func_15022BA4
@@ -913,19 +912,20 @@ extern u8 D_800C3C90;
 extern s32 D_800C3C94;
 extern void *D_800DBFF0;
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_1501E81C CURRENT (1278) */
+void func_150235DC(s32);
 void func_1501E81C(s32 arg0, s32 arg1) {
     Game49D30TransitionView *view;
-    u8 event;
-    s32 code;
-    s32 previousMode;
-    u8 mode;
 
     view = D_800DBFF0;
     if (D_800C35EA[arg1] != 0) {
-        event = (&D_800C35E8)[arg1];
-        code = arg0 != 0 ? 0xF : 0x10;
-        func_15169040((s32)&event, (u8)code);
+        {
+            u8 event[1];
+            s32 code;
+
+            event[0] = (&D_800C35E8)[arg1];
+            code = arg0 != 0 ? 0xF : 0x10;
+            func_15169040((s32)event, code);
+        }
         D_800C35B8[arg1] = -0x64;
         D_800C35B0[arg1] = D_800C3C8E;
         func_1501D258(D_800BE9F0, (&D_800C35E8)[arg1]);
@@ -943,31 +943,33 @@ void func_1501E81C(s32 arg0, s32 arg1) {
         D_800C3650 = 0.0f;
         func_1510B32C(0, view->field19C, view->field1A0, 1.0f);
         if (D_800C35C2 != 0) {
+            // RULE-EXCEPTION: uninitialised read on the non-0x25 path, the reference stores 0x38($sp) only at 0x1501E984 yet loads it at 0x1501E9B0; initialising it scores 645
+            s32 previousMode;
+            s32 mode;
+
             D_800C35EA[arg1] = 2;
             mode = D_800C35C3;
-            if (mode == 0x25) {
+            if (D_800C35C3 == 0x25) {
                 previousMode = D_800BE9F0;
                 D_800BE9F0 = 0x25;
+                // RULE-EXCEPTION: same-value store, the reference copies 0x25 into $a0 at 0x1501E980 (move a0,t0); without it scores 200
                 mode = 0x25;
             }
             D_800C3671 = 0;
-            func_1501D348(mode, D_800C35C2 - 1, arg1,
-                         D_800C3C90, D_800C3C94);
+            func_1501D348(mode, D_800C35C2 - 1, arg1, D_800C3C90, D_800C3C94);
             if (D_800C35C3 == 0x25) {
                 D_800BE9F0 = previousMode;
             }
-        } else {
-            if (D_800C3C8B != 0) {
-                func_1517EE40(0, 0, 0, 0x1E, 0, 0);
-            }
-            D_8008FD84 = 0;
-            D_800C3670 = 0;
-            D_800C3671 = 0;
+            return;
         }
+        if (D_800C3C8B != 0) {
+            func_1517EE40(0, 0, 0, 0x1E, 0, 0);
+        }
+        D_8008FD84 = 0;
+        D_800C3670 = 0;
+        D_800C3671 = 0;
     }
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_1501E81C */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_49D30/func_1501E81C.s")
 typedef struct {
     s16 field_0;
     s16 field_2;

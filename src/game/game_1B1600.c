@@ -7,7 +7,6 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_clipping_resource_families.md
  *
  * TODO: Implement these source-unit functions:
- * - func_15184150
  * - func_15185F24
  * - func_15186794
  *
@@ -19,7 +18,9 @@ typedef struct Game184150Matrix {
 } Game184150Matrix;
 
 typedef struct Game184DF0Actor {
-    u8 pad0[0x14];
+    u8 unk_0[4];
+    u8 unk_4;
+    u8 unk_5[0xF];
     f32 x;
     f32 y;
     f32 z;
@@ -43,35 +44,46 @@ typedef struct Game184DF0Actor {
 
 extern Game184DF0Actor D_800CC2D0[];
 extern u8 D_800C3E90;
-extern u8 *D_800D1C90[];
+typedef struct Game1B1600Model {
+    u8 unk_0[0xE];
+    u16 radius;
+    s16 height;
+    u8 unk_12[8];
+    s16 unk_1A;
+    s16 unk_1C;
+    s16 unk_1E;
+} Game1B1600Model;
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_15184150 CURRENT (1794) */
-void func_15184150(s32 arg0, f32 *arg1, f32 *arg2, f32 *arg3) {
+extern Game1B1600Model *D_800D1C90[];
+
+s32 func_15184150(s32 arg0, f32 *arg1, f32 *arg2, f32 *arg3) {
     s32 kind;
     Game184DF0Actor *actor;
-    Game184150Matrix *matrix;
-    u8 *model;
     s32 count;
     s32 i;
     f32 x;
     f32 y;
     f32 z;
-    f32 radius;
 
     actor = &D_800CC2D0[arg0];
-    kind = actor->pad0[4];
+    kind = actor->unk_4;
     *arg3 = 0.0f;
     *arg2 = 0.0f;
     *arg1 = 0.0f;
-    if (actor->matrices == 0 || D_800C3E90 != 0) {
-        return;
+    if (actor->matrices == NULL || D_800C3E90 != 0) {
+        return 0;
     }
     count = func_1502DB20(kind);
-    for (i = 0; i < count * 0x40; i += 0x40) {
-        matrix = (Game184150Matrix *) ((u8 *) actor->matrices + i);
-        x = matrix->values[12] - actor->x;
-        y = matrix->values[13] - actor->y;
-        z = matrix->values[14] - actor->z;
+    for (i = 0; i < count; i++) {
+        // RULE-EXCEPTION: copy of actor->matrices, the reference reloads lw $v1,0x1D4($t0) once per iteration (0x15184200, 0x151842AC) and indexes from it; indexing actor->matrices directly scores 220 with frame 0x38
+        Game184150Matrix *matrices = actor->matrices;
+
+        x = matrices[i].values[12];
+        y = matrices[i].values[13];
+        z = matrices[i].values[14];
+        x -= actor->x;
+        y -= actor->y;
+        z -= actor->z;
         if (x < 0.0f) {
             x = -x;
         }
@@ -92,15 +104,16 @@ void func_15184150(s32 arg0, f32 *arg1, f32 *arg2, f32 *arg3) {
         }
     }
     if (*arg1 == 0.0f || *arg2 == 0.0f || *arg3 == 0.0f) {
-        radius = actor->scaleXZ * (f32) *(s16 *)(D_800D1C90[actor->pad0[4]] + 0x1A);
-        *arg3 = radius;
-        *arg1 = radius;
-        model = D_800D1C90[actor->pad0[4]];
-        *arg2 = actor->scaleY * (f32) (*(s16 *)(model + 0x1E) + *(s16 *)(model + 0x1C));
+        // RULE-EXCEPTION: reuse, x and y (loop distances) hold the converted size and the radius (0x15184314 cvt.s.w $fv0; 0x15184318 mul.s $fv1; 0x1518434C cvt.s.w $fv0 again); fresh locals score 125, the 17 other x/y/z assignments 10-35
+        x = D_800D1C90[actor->unk_4]->unk_1A;
+        y = actor->scaleXZ * x;
+        *arg3 = y;
+        *arg1 = y;
+        x = D_800D1C90[actor->unk_4]->unk_1C + D_800D1C90[actor->unk_4]->unk_1E;
+        *arg2 = actor->scaleY * x;
     }
+    // RULE-EXCEPTION: falling off the end, the reference leaves $v0 unset on this path (0x151842E4 bc1fl to the epilogue) while the early exit sets it (0x151841C4 or $v0,$zero,$zero); the void form scores 1465
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_15184150 */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_1B1600/func_15184150.s")
 typedef struct Game184368Light {
     struct Game184368Light *next;
     u8 unk_4;
@@ -357,7 +370,7 @@ typedef struct Game184DF0Camera {
 } Game184DF0Camera;
 
 s32 func_150AD9A0(s32, s32, s32);
-void func_15184150(s32, f32 *, f32 *, f32 *);
+s32 func_15184150(s32, f32 *, f32 *, f32 *);
 extern Game184DF0Camera *D_800DBFF0;
 extern f32 D_800A7378;
 extern f32 D_800D3688;

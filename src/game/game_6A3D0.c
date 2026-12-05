@@ -3,19 +3,152 @@
 /*
  * Reviewed source unit: src/game/game_6A3D0.c
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_resource_helper_groups.md
- *
- * TODO: Implement these source-unit functions:
- * - func_1503CF20
- *
- * Unmatched members use generated GLOBAL_ASM placeholders below.
  */
+
+s32 *func_1502B6BC(u32 *, s32, s32, s32, s32, s32);
+void func_1503D368(s8 *, s32);
+s32 func_150028BC(s32);
+s32 func_1503DC3C(s32);
+void func_1510CE60(s32, s32, s32, s32, void *);
+void func_1503D984(s32);
+s32 func_1503D804(s32);
+s32 func_1503D774(s32, void *);
+s32 func_1503D660(s32, s32);
+void func_10004074(void *);
+void func_1503DD1C(s32);
+extern s32 D_800D19A0[];
+extern void *D_800C4020[];
+extern u32 **D_800C4488[];
+extern u32 **D_800C48F0[];
+extern s32 D_800C4BE0[];
+extern u8 *D_800C5338[];
+extern s32 D_800C5048[];
+extern u16 D_800C4310[];
+extern u16 D_800C57A0[];
+extern u16 D_800C4778[];
+extern u16 D_800C5628[];
+extern u16 D_800C4ED0[];
+extern void *D_800C6360[];
+extern s32 D_800C5C08[];
+extern s32 D_800C6070[];
+
+/* Bank-01 model header: seven relocated offset/size regions, data follows. */
+typedef struct Game6A3D0StreamHeader {
+    void *vertices;
+    u32 vertexSize;
+    u32 **displayLists;
+    u32 displayListSize;
+    s32 joints;
+    u32 jointSize;
+    u8 *textures;
+    u32 textureSize;
+    s32 normals;
+    u32 normalSize;
+    u32 **altDisplayLists;
+    u32 altDisplayListSize;
+    s32 data_address;
+    u32 length;
+} Game6A3D0StreamHeader;
+
+/* Only the flags word of the caller's render node is read here. */
+typedef struct Game6A3D0Node {
+    u8 unk_0[0x18];
+    s32 flags;
+} Game6A3D0Node;
+
+void func_1503D438(s32 *, s32);
 
 /* Semantic role: model_load_bank01_resources.
  * Install model-indexed geometry/draw/texture tables; this is a shared loader.
  * See docs/evidence/assets/naming/actor_representation_asset_semantics.md.
  */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_6A3D0/func_1503CF20.s")
-void func_1503D438(s32 *, s32);
+s32 func_1503CF20(s32 arg0, s32 arg1, void *arg2, s32 arg3, s32 arg4) {
+    Game6A3D0StreamHeader *header;
+    s32 i;
+    u32 size;
+    u32 count;
+    s32 result;
+
+    if (arg0 == 0xFF) {
+        return 0;
+    }
+    if (arg0 >= 0xBB) {
+        return 0;
+    }
+    result = 0;
+    if (D_800D19A0[arg0] != 0) {
+        return 0;
+    }
+    header = (Game6A3D0StreamHeader *)func_1502B6BC(&size, 7, 0, 2, 1, arg0);
+    if (header == NULL) {
+        return 1;
+    }
+    D_800D19A0[arg0] = (s32)(header + 1);
+    D_800C4020[arg0] = header->vertices;
+    D_800C4488[arg0] = header->displayLists;
+    D_800C48F0[arg0] = header->altDisplayLists;
+    D_800C4BE0[arg0] = header->joints;
+    D_800C5338[arg0] = header->textures;
+    D_800C5048[arg0] = header->normals;
+    D_800C4310[arg0] = header->vertexSize >> 2;
+    // RULE-EXCEPTION: reuse, count holds the data end then the alt list count; both share home 0x68(sp) (sw 0x1503D09C, sw 0x1503D140); a separate local scores 1927
+    count = D_800C4020[arg0] != NULL ? (u32)D_800C4020[arg0] : (u32)D_800C4488[arg0];
+    D_800C57A0[arg0] = (count - (u32)header - 0x38) >> 4;
+    D_800C4778[arg0] = header->displayListSize >> 2;
+    for (i = 0; i < D_800C4778[arg0]; i++) {
+        func_1503D438((s32 *)&D_800C4488[arg0][i], (s32)header);
+        func_1503D368((s8 *)D_800C4488[arg0][i], (s32)header);
+    }
+    count = header->altDisplayListSize >> 2;
+    for (i = 0; i < count; i++) {
+        func_1503D438((s32 *)&D_800C48F0[arg0][i], (s32)header);
+        func_1503D368((s8 *)D_800C48F0[arg0][i], (s32)header);
+    }
+    D_800C5628[arg0] = header->textureSize / 12;
+    D_800C4ED0[arg0] = header->jointSize >> 4;
+    if (arg3 != 0) {
+        result |= func_1503DC3C(arg0);
+        if (result == 0) {
+            for (i = 0; i < D_800C4778[arg0]; i++) {
+                func_1510CE60((s32)D_800C4488[arg0][i], 0, 0, 0x3E, NULL);
+            }
+        }
+    }
+    if (result == 0) {
+        func_1503D984(arg0);
+        result |= func_1503D804(arg0);
+    }
+    if (result == 0 && ((arg2 != NULL && (((Game6A3D0Node *)arg2)->flags & 0x4000)) || (arg4 & 1))) {
+        if (func_150028BC(arg0) != 0) {
+            result |= 8;
+        }
+    }
+    if (result == 0) {
+        result |= func_1503D774(arg0, NULL);
+        if (result == 0) {
+            result |= func_1503D660(arg0, 0);
+        }
+    }
+    if (result != 0) {
+        if (D_800C6360[arg0] != NULL) {
+            func_10004074(D_800C6360[arg0]);
+        }
+        func_1503DD1C(arg0);
+        if (D_800C5C08[arg0] != 0) {
+            func_10004074((void *)D_800C5C08[arg0]);
+            D_800C5C08[arg0] = 0;
+        }
+        if (D_800C6070[arg0] != 0) {
+            func_10004074((void *)D_800C6070[arg0]);
+            D_800C6070[arg0] = 0;
+        }
+        if (D_800D19A0[arg0] != 0) {
+            func_10004074((void *)(D_800D19A0[arg0] - 0x38));
+            D_800D19A0[arg0] = 0;
+        }
+    }
+    return result;
+}
 
 void func_1503D368(s8 *arg0, s32 arg1) {
     s32 i;
@@ -253,13 +386,6 @@ void func_1503D984(s32 model) {
 }
 extern s32 D_800D19A0[];
 
-/* Partial header at stream address - 0x38; the preceding bytes are opaque. */
-typedef struct Game6A3D0StreamHeader {
-    u8 pad0[0x30];
-    s32 data_address;
-    u32 length;
-} Game6A3D0StreamHeader;
-
 s32 func_1503DA3C(s32 arg0, s32 arg1) {
     s32 temp_v0;
     s32 temp_v0_2;
@@ -283,7 +409,7 @@ s32 func_1503DA3C(s32 arg0, s32 arg1) {
     return var_v1;
 }
 s32 func_1503CF20(s32, s32, void *, s32, s32);
-void func_150028BC(s32);
+s32 func_150028BC(s32);
 s32 func_1503DC3C(s32);
 s32 func_15084044(void *, s32);
 void func_1510CE60(s32, s32, s32, s32, void *);

@@ -10,7 +10,6 @@
  * - func_150562FC
  * - func_15058898
  * - func_15058F24
- * - func_1505A3A8
  * - func_1505A9AC
  * - func_1505C1E4
  * - func_1505C7D8
@@ -963,9 +962,12 @@ typedef struct Game83300State585F0 {
     u16 angle76, angle78, angle7A;
     u8 pad7C[4];
     u8 field80, field81, pad82, field83;
-    u8 pad84[0x29];
+    u8 pad84[0x24];
+    u8 unk_A8;
+    u8 unk_A9[4];
     u8 modeAD;
-    u8 padAE[0xA];
+    u8 unk_AE;
+    u8 padAF[9];
     f32 fieldB8;
     u8 padBC[0x38];
     s32 flagsF4, flagsF8;
@@ -1736,24 +1738,26 @@ extern f32 D_800994CC;
 extern f32 D_800994D0;
 extern u8 D_800CC27C;
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_1505A3A8 CURRENT (20) */
 void func_1505A3A8(f32 arg0, void *arg1, f32 arg2, f32 arg3, u8 arg4) {
+    Game83300State585F0 *actor = arg1;
     u8 temp_v0;
+    // RULE-EXCEPTION: once-used copy, the reference multiplies arg2 (0x1505A3C8 mul.s $f20) before arg3 (0x1505A3D0 mul.s $f14); scaling both in place scores 20 (arg3 first), an unused decel scores 20, copying arg2 instead scores 145
+    f32 decel = arg3;
 
-    arg3 *= D_800D1550;
     arg2 *= D_800D1550;
-    if ((D_800CC27C != 0) && (*(f32 *)((u8 *)arg1 + 0x28) < 5.0f) && (*(s32 *)((u8 *)arg1 + 0) != 0x1E)) {
+    arg3 = decel * D_800D1550;
+    if ((D_800CC27C != 0) && (actor->field28 < 5.0f) && (actor->kind != 0x1E)) {
         arg2 = 0.0f;
     }
-    if (*(s32 *)((u8 *)arg1 + 0) == 1) {
-        if (*(u8 *)((u8 *)arg1 + 0xAD) != 0) {
+    if (actor->kind == 1) {
+        if (actor->modeAD != 0) {
             arg3 *= D_800994C0;
             arg2 = 2.0f;
         }
-        if (*(u8 *)((u8 *)arg1 + 0xA8) != 0) {
+        if (actor->unk_A8 != 0) {
             arg3 *= 0.25f;
         }
-        temp_v0 = *(u8 *)((u8 *)arg1 + 0x81);
+        temp_v0 = actor->field81;
         if (temp_v0 != 0) {
             if (temp_v0 & 0x40) {
                 if (temp_v0 & 0x20) {
@@ -1771,37 +1775,35 @@ void func_1505A3A8(f32 arg0, void *arg1, f32 arg2, f32 arg3, u8 arg4) {
                 }
             }
         }
-        if (*(u8 *)((u8 *)arg1 + 0xAE) != 0) {
+        if (actor->unk_AE != 0) {
             arg3 *= D_800994CC;
         }
     }
     if (arg0 < 0.0f) {
-        if (*(f32 *)((u8 *)arg1 + 0x3C) > 0.0f) {
+        if (actor->field3C > 0.0f) {
             arg3 += arg2;
         } else {
             arg3 = arg2;
         }
-    } else if (*(f32 *)((u8 *)arg1 + 0x3C) < 0.0f) {
+    } else if (actor->field3C < 0.0f) {
         arg2 += arg3;
     }
-    if (arg0 < *(f32 *)((u8 *)arg1 + 0x3C)) {
-        *(f32 *)((u8 *)arg1 + 0x3C) = (f32) (*(f32 *)((u8 *)arg1 + 0x3C) - arg3);
-        if (*(f32 *)((u8 *)arg1 + 0x3C) < arg0) {
+    if (arg0 < actor->field3C) {
+        actor->field3C = (f32) (actor->field3C - arg3);
+        if (actor->field3C < arg0) {
             goto block_32;
         }
     } else {
-        if ((arg0 - 1.0f) < *(f32 *)((u8 *)arg1 + 0x3C)) {
+        if ((arg0 - 1.0f) < actor->field3C) {
             arg2 *= D_800994D0;
         }
-        *(f32 *)((u8 *)arg1 + 0x3C) = (f32) (*(f32 *)((u8 *)arg1 + 0x3C) + arg2);
-        if (arg0 < *(f32 *)((u8 *)arg1 + 0x3C)) {
+        actor->field3C = (f32) (actor->field3C + arg2);
+        if (arg0 < actor->field3C) {
 block_32:
-            *(f32 *)((u8 *)arg1 + 0x3C) = arg0;
+            actor->field3C = arg0;
         }
     }
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_1505A3A8 */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_83300/func_1505A3A8.s")
 extern f32 D_800994D4;
 
 f32 func_1505A5CC(void *arg0) {

@@ -6,7 +6,6 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_dense_pointer_families_continued.md
  *
  * TODO: Implement these source-unit functions:
- * - func_151C3B0C
  *
  * Unmatched members use generated GLOBAL_ASM placeholders below.
  */
@@ -127,9 +126,11 @@ typedef struct Game1EF500TrailSpawn {
     u8 field45;
     u8 field46;
     u8 field47;
-    u8 pad48[4];
+    s32 field48;
     u8 field4C;
-    u8 pad4D[0xB];
+    u8 pad4D[7];
+    s16 field54;
+    s16 field56;
 } Game1EF500TrailSpawn;
 
 void *func_151C229C(Vec3f *arg0, Vec3f *arg1, s32 arg2, Vec3f *arg3, u8 arg4, s32 arg5,
@@ -541,7 +542,8 @@ typedef struct Game1EF500EmitterLight {
 typedef struct Game1EF500EmitterState {
     u8 pad0[0x30];
     Vec3f position30;
-    u8 pad3C[0x30];
+    u8 pad3C[0x24];
+    Vec3f position60;
     Vec3f vector6C;
     u8 pad78[0x10];
     s32 field88;
@@ -895,7 +897,219 @@ void func_151C36D8(Vec3f *arg0, u8 arg1, s32 arg2) {
     func_151602C0((u8 *)&light, coordinates, (func_150ADA20() & 1) + 5,
                  0xFF, 0xFF, 0xFF, 0xFF, 0, 0, (s32)arg1, arg2);
 }
-#pragma GLOBAL_ASM("asm/nonmatchings/game_1EF500/func_151C3B0C.s")
+typedef struct Game1EF500ImpactEffect {
+    s32 flags;
+    s16 duration;
+    u8 kind;
+    u8 field7;
+    s32 field8;
+    s32 fieldC;
+    u8 field10, field11, field12, field13;
+    u8 field14, field15, field16, field17;
+    s32 field18;
+    u8 unk_1C[4];
+    u8 field20;
+    u8 unk_21;
+    s16 field22;
+    s16 field24;
+    u8 unk_26[2];
+} Game1EF500ImpactEffect;
+
+typedef struct Game1EF500ImpactBurst {
+    s16 count, countRange;
+    u8 kind, unk_5;
+    u16 field6;
+    s32 flags, fieldC;
+    s16 timer, timerRange;
+    s32 field14, field18;
+    u8 field1C, field1D, field1E, field1F, field20;
+    u8 field21, field22, field23, field24, field25;
+    s16 field26, field28, field2A;
+    f32 field2C, field30, field34;
+    Vec3f position;
+    s16 yaw, pitch, yawRange, pitchRange;
+    f32 speed, speedRange, field54, field58;
+    u32 field5C;
+    s8 field60, field61;
+    u8 field62, field63, field64;
+    u8 unk_65[3];
+    f32 field68;
+} Game1EF500ImpactBurst;
+
+void *func_1513C650(s32, u8, u8, s32, f32, f32, f32, f32, f32, u8, u8, s32, s32, s32, u8, s32);
+void func_15153634(Game1EF500ImpactBurst *, u8, u8, s32);
+extern s32 D_800BE9F0;
+
+void func_151C3B0C(Game1EF500EmitterOwner *arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, u8 arg5, u8 arg6, u8 arg7) {
+    Game1EF500EmitterState *state;
+    s32 kind;
+    s32 type;
+
+    kind = arg0->state110.field88 & 0x1F;
+    if (D_800BE9F0 == 0x2B || D_800BE9F0 == 0x30) {
+        switch (kind) {
+        case 1:
+            type = 3;
+            break;
+        case 0: // RULE-EXCEPTION: redundant case label, the reference tests kind 0 before default (0x151C3B50 beqz $v0); without it scores 1205
+        case 5: // RULE-EXCEPTION: redundant case label, the reference tests kind 5 before default (0x151C3B60 addiu $at,$zero,0x5; 0x151C3B64 beql $v0,$at); without it scores 1210
+        default:
+            type = 4;
+            break;
+        }
+    } else if (kind == 0xB && D_800BE9F0 == 4) {
+        type = 1;
+    } else if ((kind == 1 || kind == 0xA) && D_800BE9F0 == 0xE) {
+        type = 2;
+    } else if (D_800BE9F0 == 0x34) {
+        type = 3;
+    } else if (D_800BE9F0 == 0x27) {
+        type = 5;
+    } else {
+        type = 0;
+        arg1 = 0.0f;
+        arg2 = 0.0f;
+        arg3 = 0.0f;
+    }
+    state = &arg0->state110;
+    if (func_150ADA68() < arg1) {
+        Game1EF500ImpactEffect effect;
+        f32 scale;
+        const s32 kinds[6] = { 0x6F, 0x6F, 0x70, 0x70, 0x4F, 0x76 };
+        u8 isLarge;
+
+        scale = func_150ADA68() * 15.0f + 15.0f;
+        effect.kind = kinds[type];
+        effect.field7 = 0;
+        effect.flags = (D_800BE616 ? 0x20000 : 0) | 0xBF01;
+        effect.duration = (func_150ADA20() % 61U) + 0x3C;
+        effect.field8 = 0;
+        effect.fieldC = 0;
+        effect.field10 = (func_150ADA20() % 56U) + 0xC8;
+        isLarge = (type == 4);
+        effect.field11 = 0xFF;
+        effect.field12 = 0;
+        effect.field13 = 0;
+        effect.field14 = 0;
+        effect.field15 = 0xFF;
+        effect.field18 = ((isLarge ? 0x48 : 0x3B) << 16) + 2;
+        effect.field16 = 0;
+        effect.field17 = isLarge ? 6 : 7;
+        effect.field20 = arg5;
+        effect.field22 = 0x20;
+        effect.field24 = 7;
+        func_1513C650((s32)&effect, 0, 0, (s32)&state->vector6C,
+                      state->position30.x, state->position30.y, state->position30.z,
+                      scale, scale, func_150ADA20() & 0xFF, 0, 0, 0, 0, arg0->fieldC, arg0->field1);
+    }
+    if (func_150ADA68() < arg2) {
+        Game1EF500TrailSpawn spawn;
+        const s32 kinds[6] = { 0x6D, 0x6D, 0x6E, 0x6E, 0x6D, 0x6D };
+
+        spawn.field00 = kinds[type];
+        spawn.field01 = 0;
+        spawn.field02 = 0x3B03;
+        spawn.field04 = (func_150ADA20() % 6U) + 0xD;
+        spawn.field08 = 0;
+        spawn.field0C = 0;
+        spawn.field10 = 0xFF;
+        spawn.field11 = 0xFF;
+        spawn.field12 = 0xFF;
+        spawn.field13 = 0xFF;
+        spawn.field14 = func_150ADA68() * 5.0f + 7.0f;
+        spawn.field18 = func_150ADA68() * 40.0f + 10.0f;
+        spawn.position = state->position30;
+        spawn.field28[0] = state->position30.x - state->position60.x;
+        spawn.field28[1] = state->position30.y - state->position60.y;
+        spawn.field28[2] = state->position30.z - state->position60.z;
+        spawn.field28[3] = 1.27f;
+        spawn.field28[4] = 1.0f;
+        spawn.field28[5] = 56.82f;
+        spawn.flags = (D_800BE616 ? 0x40000000 : 0) | 0x08DC0009;
+        spawn.field44 = (func_150ADA20() % 76U) + 0xB4;
+        spawn.field45 = 0xFF;
+        spawn.field46 = 0;
+        spawn.field47 = 7;
+        spawn.field48 = 0;
+        spawn.field4C = arg7;
+        spawn.field54 = 8;
+        spawn.field56 = 0x1F;
+        func_1513D2F0((s32)&spawn, (s32)D_800A4AA0, 0x22, 0, 0, 0x1C, 2, 0, 0, 0, arg0->fieldC, arg0->field1);
+    }
+    if (func_150ADA68() < arg3) {
+        Game1EF500ImpactBurst burst;
+        const u8 bodyColors[6][3] = {
+            { 0xB7, 0x77, 0x34 }, { 0xB7, 0x77, 0x34 }, { 0xAA, 0x52, 0x1E },
+            { 0xAA, 0x52, 0x1E }, { 0x98, 0x92, 0x79 }, { 0xFF, 0xC0, 0x00 },
+        };
+        const u8 fadeColors[6][3] = {
+            { 0x5C, 0x30, 0x00 }, { 0x5C, 0x30, 0x00 }, { 0x00, 0x00, 0x00 },
+            { 0x00, 0x00, 0x00 }, { 0x00, 0x00, 0x00 }, { 0x8D, 0x8D, 0x00 },
+        };
+
+        burst.count = 5;
+        burst.countRange = 0xF;
+        burst.kind = 0x6C;
+        burst.field6 = 0x5103;
+        burst.flags = 0x200005;
+        burst.fieldC = 0;
+        burst.timer = 0x14;
+        burst.timerRange = 0xF;
+        burst.field14 = 0;
+        burst.field18 = 0;
+        burst.field1F = 0xFF;
+        burst.field1C = bodyColors[type][0];
+        burst.field1D = bodyColors[type][1];
+        burst.field1E = bodyColors[type][2];
+        burst.field20 = fadeColors[type][0];
+        burst.field21 = fadeColors[type][1];
+        burst.field22 = fadeColors[type][2];
+        burst.field23 = 0xE6;
+        burst.field24 = 0x14;
+        burst.field25 = 0xFF;
+        burst.field26 = 0x19;
+        burst.field28 = 0xA;
+        burst.field2A = 0x1E;
+        burst.field2C = 1.05f;
+        burst.field30 = 60.0f;
+        burst.field34 = 65.0f;
+        burst.position = state->position30;
+        burst.yaw = 0;
+        burst.pitch = -0x28;
+        burst.yawRange = 0xFF;
+        burst.pitchRange = 0x28;
+        burst.speed = 9.0f;
+        burst.speedRange = 17.0f;
+        burst.field54 = 0.008f;
+        burst.field58 = 0.261f;
+        burst.field5C = (D_800BE616 ? 0x800000 : 0) | 0x40E07;
+        burst.field60 = 0x10;
+        burst.field61 = -1;
+        burst.field62 = 8;
+        burst.field63 = 6;
+        burst.field64 = 1;
+        burst.field68 = 0.870207f;
+        func_15153634(&burst, arg6, arg0->fieldC, arg0->field1);
+    }
+    if (func_150ADA68() < arg4) {
+        Game1EF500EmitterLight light;
+        s32 coordinates[3];
+        const u8 colors[2][3] = { { 0xFF, 0xFF, 0xFF }, { 0xFF, 0xA7, 0xA7 } };
+        u8 choice;
+
+        light.field0 = 3;
+        light.field1 = -1;
+        light.field2 = (func_150ADA20() % 6U) + 3;
+        light.field4 = 0;
+        coordinates[0] = (s32)state->position30.x;
+        coordinates[1] = (s32)state->position30.y;
+        coordinates[2] = (s32)state->position30.z;
+        choice = func_150ADA20() & 1;
+        func_151602C0((u8 *)&light, coordinates, (func_150ADA20() % 6U) + 0xA,
+                      colors[choice][0], colors[choice][1], colors[choice][2], 0xFF, 0, 0,
+                      arg0->fieldC, arg0->field1);
+    }
+}
 
 void func_151C436C(s32 arg0, void *arg1, s32 arg2) {
     while (arg2 > 0) {

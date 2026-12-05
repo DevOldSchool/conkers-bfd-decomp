@@ -4,11 +4,6 @@
 /*
  * Reviewed source unit: src/game/game_36680.c
  * Boundary evidence: docs/evidence/boundaries/game/mapping/game_early_callback_state_groups.md
- *
- * TODO: Implement these source-unit functions:
- * - func_1500AF08
- *
- * Unmatched members use generated GLOBAL_ASM placeholders below.
  */
 
 void func_100226F0(void *, s32);
@@ -758,7 +753,6 @@ extern Game36680RecordHeader *D_800B0DF0;
 extern Game36680Record *D_800DDD18;
 s32 func_151EF610(void);
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_1500AF08 */
 u32 func_1500AF08(u32 arg0, s32 arg1, s32 arg2, s16 arg3, s16 arg4,
                   s16 arg5, s32 arg6, u8 arg7, s32 arg8) {
     s16 scale;
@@ -773,6 +767,7 @@ u32 func_1500AF08(u32 arg0, s32 arg1, s32 arg2, s16 arg3, s16 arg4,
         if ((1 << arg1) & D_800DDC00) {
             D_800DDD18[arg0].frame = (arg1 << 2) + (arg8 & 1);
         } else {
+            // RULE-EXCEPTION: operand order, 0x1500AFE8 addu $t6,$t3,$t5 adds arg0 & 3 first; (arg1 << 2) + (arg0 & 3) scores 400
             D_800DDD18[arg0].frame = (arg0 & 3) + (arg1 << 2);
         }
     } else {
@@ -782,6 +777,7 @@ u32 func_1500AF08(u32 arg0, s32 arg1, s32 arg2, s16 arg3, s16 arg4,
     D_800DDD18[arg0].alpha = arg7;
     D_800DDD18[arg0].resource = D_800DDBC0[arg1];
     if (arg6 != 0) {
+        // RULE-EXCEPTION: redundant + arg6 - arg6, reference performs it (0x1500B07C addu $t2,$t8,$a3; 0x1500B084 subu $a0,$t2,$a3); without it scores 4635
         scale = func_151EF610() % arg6 + arg6 - arg6 + 0x100;
         D_800DDD18[arg0].scaleX = (D_800BE438[arg1][0] * scale) >> 10;
         if (D_80095CE0[D_800DDBC0[arg1]].flags & 4) {
@@ -794,8 +790,6 @@ u32 func_1500AF08(u32 arg0, s32 arg1, s32 arg2, s16 arg3, s16 arg4,
     }
     return arg0 + 1;
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_1500AF08 */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_36680/func_1500AF08.s")
 extern f32 D_80095C64[][2];
 u32 func_1500AF08(u32, s32, s32, s16, s16, s16, s32, u8, s32);
 

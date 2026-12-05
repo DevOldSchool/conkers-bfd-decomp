@@ -7,7 +7,6 @@
  *
  * TODO: Implement these source-unit functions:
  * - func_1518BD60
- * - func_1518C0B8
  *
  * Unmatched members use generated GLOBAL_ASM placeholders below.
  */
@@ -113,7 +112,175 @@ void func_1518BD60(u8 *arg0) {
 }
 #endif /* CONKER_DEFERRED_CANDIDATE func_1518BD60 */
 #pragma GLOBAL_ASM("asm/nonmatchings/game_1B9210/func_1518BD60.s")
-#pragma GLOBAL_ASM("asm/nonmatchings/game_1B9210/func_1518C0B8.s")
+extern f32 D_800BE9A4;
+f32 sqrtf(f32);
+#pragma intrinsic(sqrtf)
+
+typedef struct Game1B9210Model {
+    s32 unk_0;
+    u8 unk_4[0x37];
+    u8 unk_3B;
+    u8 unk_3C[0x170];
+    s16 joints[2][3];
+    s8 unk_1B8;
+    u8 unk_1B9;
+    s8 unk_1BA;
+    u8 unk_1BB[0x19];
+    s32 unk_1D4;
+} Game1B9210Model;
+
+typedef struct Game1B9210Emitter {
+    u8 unk_0[0x24];
+    Game1B9210Model *model;
+    u8 unk_28;
+    u8 unk_29[3];
+    s32 timers[2];
+    f32 x[2];
+    f32 z[2];
+} Game1B9210Emitter;
+
+typedef struct Game1B9210TrailPoint {
+    Vec3f position;
+    f32 velocity;
+    u16 angle;
+    u8 unk_12[2];
+} Game1B9210TrailPoint;
+
+typedef struct Game1B9210TrailLink {
+    Game1B9210Emitter *owner;
+    s8 index;
+} Game1B9210TrailLink;
+
+typedef struct Game1B9210TrailEffect {
+    u8 unk_0[4];
+    f32 x;
+    u8 unk_8[4];
+    f32 z;
+    f32 gravity;
+    u8 unk_14[4];
+    u8 flags;
+    u8 unk_19[7];
+    u8 state;
+    u8 unk_21[0x27];
+    Game1B9210TrailLink link;
+    Vec3f velocities[1];
+} Game1B9210TrailEffect;
+
+typedef struct Game1B9210Trail {
+    u8 unk_0[0x25];
+    u8 length;
+    u8 unk_26[6];
+    s8 count;
+    s8 tail;
+    s8 head;
+    u8 unk_2F[0x65];
+    Game1B9210TrailPoint *points;
+    Game1B9210TrailEffect *effect;
+} Game1B9210Trail;
+
+s32 func_1518C0B8(Game1B9210Trail *arg0) {
+    Game1B9210TrailEffect *effect;
+    Game1B9210TrailPoint *points;
+    Game1B9210TrailLink *link;
+    Vec3f *velocities;
+    s32 i;
+    Vec3f base;
+    f32 sine;
+    f32 cosine;
+    f32 dx;
+    f32 dz;
+    f32 inverse;
+    f32 rate;
+    f32 rotatedX;
+    f32 offsetX;
+    f32 offsetZ;
+    Vec3f *velocity;
+    u16 angle;
+    u16 step;
+    f32 rotatedZ;
+
+    points = arg0->points;
+    effect = arg0->effect;
+    link = &effect->link;
+    velocities = effect->velocities;
+    i = arg0->tail;
+    if (link->owner->model == NULL || link->owner->model->unk_0 == 0 ||
+        link->owner->model->unk_1D4 == 0 || link->owner->model->unk_3B != link->owner->unk_28) {
+        return 0;
+    }
+    base.x = link->owner->model->joints[link->index][0];
+    base.y = link->owner->model->joints[link->index][1];
+    base.z = link->owner->model->joints[link->index][2];
+    dx = link->owner->model->unk_1B8 * 0.00390625f;
+    dz = link->owner->model->unk_1BA * 0.00390625f;
+    if (dx * dx + dz * dz != 0.0f) {
+        // RULE-EXCEPTION: declaration-only -g3 block, the block boundary schedules the nop at 0x1518C224 before b .L4; without it 200, a real block local (inverse) 20 or frame 0x68 (length) 123
+        f32 sqrtf(f32);
+
+        inverse = 1.0f / sqrtf(dx * dx + dz * dz);
+        sine = dx * inverse;
+        cosine = dz * inverse;
+    } else {
+        // RULE-EXCEPTION: int zero for floats (as in the stores below), one mtc1 zero,$f0 at 0x1518C230 copied by mov.s; 0.0f scores 465
+        cosine = sine = 0;
+    }
+    while (i != arg0->head) {
+        // RULE-EXCEPTION: in-place update, keeps addu t1,a2,t8 (base first) at 0x1518C288; &velocities[i] or velocities + i scores 10
+        velocity = velocities;
+        velocity += i;
+        points[i].velocity -= effect->gravity * D_800BE9A4;
+        velocity->x += effect->x * D_800BE9A4;
+        velocity->y += points[i].velocity;
+        velocity->z += effect->z * D_800BE9A4;
+        points[i].position.x = velocity->z * sine + (base.x + velocity->x * cosine);
+        points[i].position.y = velocity->y + base.y;
+        points[i].position.z = -(velocity->x * sine) + (base.z + velocity->z * cosine);
+        i++;
+        if (i == arg0->length) {
+            i = 0;
+        }
+    }
+    if (arg0->count < arg0->length - 1) {
+        angle = 0;
+        step = 0;
+        if (arg0->count != 0) {
+            step = 0x1000 / arg0->count;
+        }
+        points[arg0->head].position = base;
+        points[arg0->head].velocity = 0;
+        velocities[arg0->head].x = 0;
+        velocities[arg0->head].y = 0;
+        velocities[arg0->head].z = 0;
+        arg0->count++;
+        arg0->head++;
+        if (arg0->head == arg0->length) {
+            arg0->head = 0;
+        }
+        i = arg0->tail;
+        while (i != arg0->head) {
+            points[i].angle = angle;
+            i++;
+            angle += step;
+            if (i == arg0->length) {
+                i = 0;
+            }
+        }
+    } else {
+        rate = 1.0f / D_800BE9A4;
+        rotatedX = effect->x * cosine + effect->z * sine;
+        rotatedZ = effect->z * cosine - effect->x * sine;
+        offsetX = (base.x - link->owner->x[link->index]) * rate;
+        offsetZ = (base.z - link->owner->z[link->index]) * rate;
+        effect->x = rotatedX + offsetX;
+        effect->z = rotatedZ + offsetZ;
+        if (effect->flags & 0x17) {
+            effect->state = 3;
+        } else {
+            effect->state = 2;
+        }
+    }
+    return 1;
+}
 s32 func_1518C540(void *arg0) {
     s32 var_v1;
     void *temp_v0;

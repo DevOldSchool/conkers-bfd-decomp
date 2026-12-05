@@ -15,7 +15,6 @@
  * - func_1509093C
  * - func_150911F4
  * - func_150918EC
- * - func_150938BC
  * - func_15093B58
  *
  * Unmatched members use generated GLOBAL_ASM placeholders below.
@@ -757,7 +756,6 @@ extern u8 D_11AD;
 extern s32 D_800D2450;
 
 #define _SHIFTL(v, s, w) ((u32)(((u32)(v) & ((0x01 << (w)) - 1)) << (s)))
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_150938BC */
 GameBC510Command *func_150938BC(GameBC510Command *dl) {
     s32 x = 0x78;
     s32 y = 0x81;
@@ -786,8 +784,6 @@ GameBC510Command *func_150938BC(GameBC510Command *dl) {
     { GameBC510Command *packet = dl++; packet->w0 = 0xDE000000; packet->w1 = D_800D2448; }
     return dl;
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_150938BC */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_BC510/func_150938BC.s")
 #pragma GLOBAL_ASM("asm/nonmatchings/game_BC510/func_15093B58.s")
 
 /*

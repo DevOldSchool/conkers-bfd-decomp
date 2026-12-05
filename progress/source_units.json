@@ -3725,7 +3725,7 @@
         "us": {
           "end": "0xC1E0",
           "start": "0x91D0",
-          "state": "in_progress"
+          "state": "candidate"
         }
       },
       "source": "src/game/game_36680.c"
@@ -5673,7 +5673,7 @@
         "us": {
           "end": "0x3DDD0",
           "start": "0x3CF20",
-          "state": "in_progress"
+          "state": "candidate"
         }
       },
       "source": "src/game/game_6A3D0.c"
@@ -9103,7 +9103,7 @@
         "us": {
           "end": "0x149130",
           "start": "0x147DA0",
-          "state": "in_progress"
+          "state": "candidate"
         }
       },
       "source": "src/game/game_175250.c"
@@ -9829,7 +9829,7 @@
         "us": {
           "end": "0x36C70",
           "start": "0x36570",
-          "state": "in_progress"
+          "state": "candidate"
         }
       },
       "source": "src/game/game_63A20.c"
@@ -10898,7 +10898,7 @@
         "us": {
           "end": "0xDFBD0",
           "start": "0xDF8C0",
-          "state": "in_progress"
+          "state": "candidate"
         }
       },
       "source": "src/game/game_10CD70.c"
@@ -15238,7 +15238,7 @@
         "us": {
           "end": "0xCFC60",
           "start": "0xCF530",
-          "state": "in_progress"
+          "state": "candidate"
         }
       },
       "source": "src/game/game_FC9E0.c"
@@ -16161,7 +16161,7 @@
         "us": {
           "end": "0x1C4820",
           "start": "0x1C2050",
-          "state": "in_progress"
+          "state": "candidate"
         }
       },
       "source": "src/game/game_1EF500.c"
@@ -18235,7 +18235,7 @@
         "us": {
           "end": "0xC1660",
           "start": "0xC1260",
-          "state": "raw_asm"
+          "state": "candidate"
         }
       },
       "source": "src/game/game_EE710.c"

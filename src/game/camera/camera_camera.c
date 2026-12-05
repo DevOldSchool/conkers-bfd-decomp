@@ -9,7 +9,6 @@
  * TODO: Implement these source-unit functions:
  * - func_15126378
  * - func_151277B0
- * - func_151279A0
  * - func_15128030
  *
  * Unmatched members use generated GLOBAL_ASM placeholders below.
@@ -95,12 +94,22 @@ typedef struct CameraCameraPlayerState {
     u8 unk_7D;
     u8 unk_7E[0x17];
     u8 unk_95;
-    u8 unk_96[0x8A];
+    u8 unk_96[0x7E];
+    s16 unk_114;
+    u8 unk_116[0xA];
     u8 unk_120;
-    u8 unk_121[0x53];
+    u8 unk_121[0xF];
+    Vec3f unk_130;
+    Vec3f unk_13C;
+    Vec3f unk_148;
+    u8 unk_154[0x18];
+    f32 unk_16C;
+    f32 unk_170;
     f32 unk_174;
     f32 unk_178;
-    u8 unk_17C[0x1B];
+    f32 unk_17C;
+    f32 unk_180;
+    u8 unk_184[0x13];
     u8 unk_197;
     u8 unk_198[0x14];
     u8 unk_1AC;
@@ -2242,101 +2251,94 @@ s32 func_151277B0(CameraCameraSoundRecord *arg0, s32 arg1, s32 arg2, s32 arg3,
 void func_15048758(f32 *);
 void func_15049688(void *, f32, void *, f32, f32, f32);
 void func_150627D4(void *);
-extern f32 D_800A3584;
-extern f32 D_800A3588;
-extern f32 D_800A358C;
-extern f32 D_800A3590;
-extern f32 D_800A3594;
-extern f32 D_800A3598;
-extern f32 D_800A359C;
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_151279A0 CURRENT (2861) */
-s32 func_151279A0(u8 *arg0, u16 *arg1) {
+typedef struct CameraCameraPad {
+    u16 buttons;
+    s8 stick_x;
+    s8 stick_y;
+} CameraCameraPad;
+
+s32 func_151279A0(struct127 *arg0, CameraCameraPad *arg1) {
+    CameraCameraPlayerState *target;
     s32 mode;
     Vec3f point;
     Vec3f origin;
     f32 scale;
     Vec3f direction;
     f32 horizontal;
+    s32 state;
     s32 buttons;
     f32 angle;
-    Vec3f *destination;
-    s32 state;
-    u8 *target;
 
-    target = *(u8 **)(arg0 + 0x31C);
-    mode = target[0x78];
-    scale = (f32)D_800BE9E4 * D_800A3584;
+    target = (CameraCameraPlayerState *)arg0->unk31C;
+    mode = target->unk_78;
+    scale = (f32)D_800BE9E4 * 0.016666668f;
     if (mode == 0xC || mode == 0x1B) {
-        *arg1 |= 0x10;
+        arg1->buttons |= 0x10;
     }
     if ((mode == 0x23 || mode == 0x24 || mode == 0x16 || mode == 0x12 ||
          mode == 0x18 || mode == 0x41 || mode == 0xC || mode == 0x14 ||
          mode == 0x3F || mode == 0x1B || mode == 0x1F || mode == 0x29) &&
-        (*arg1 & 0x10) && target[0x197] == 0) {
-        target[0x197] = 2;
-        *(Vec3f *)(target + 0x13C) = origin;
-        *(f32 *)(target + 0x178) = 0.0f;
-        *(f32 *)(target + 0x170) = 0.0f;
-        *(f32 *)(target + 0x17C) = 0.0f;
-        *(f32 *)(target + 0x180) = 0.0f;
-        *(f32 *)(target + 0x174) = *(f32 *)(arg0 + 0x40) - 90.0f;
-        *(f32 *)(target + 0x16C) = *(f32 *)(target + 0x174);
+        (arg1->buttons & 0x10) && target->unk_197 == 0) {
+        target->unk_197 = 2;
+        // RULE-EXCEPTION: uninitialised read, the reference copies origin's home before any store on this path (0x15127A70 addiu $t3,$sp,0x58; 0x15127A80 lw $at,0x0($t3); 0x15127A88 sw $at,0x13C($s0)); dropping the copy scores 3161 with frame 0x70
+        target->unk_13C = origin;
+        target->unk_174 = arg0->unk40 - 90.0f;
+        target->unk_178 = 0.0f;
+        target->unk_170 = 0.0f;
+        target->unk_17C = 0.0f;
+        target->unk_180 = 0.0f;
+        target->unk_16C = target->unk_174;
         func_150627D4(arg0);
     }
-    state = target[0x197];
+    state = target->unk_197;
     if (state == 0) {
         return 0;
     }
     if (state == 2) {
-        buttons = *arg1;
-        point.x = *(f32 *)(arg0 + 0x14);
-        angle = (*(f32 *)(arg0 + 0x40) - 90.0f) * D_800A3588;
-        point.y = *(f32 *)(arg0 + 0x18) + (f32)*(s16 *)(target + 0x114) * 0.75f;
-        point.z = *(f32 *)(arg0 + 0x1C);
+        buttons = arg1->buttons;
+        angle = (arg0->unk40 - 90.0f) * 0.017453292f;
+        point.x = arg0->x_position;
+        point.y = arg0->y_position + (f32)target->unk_114 * 0.75f;
+        point.z = arg0->z_position;
         origin = point;
+        // RULE-EXCEPTION: reuse and dead stores, point's home holds the eye and then these two values, overwritten before any read (0x15127B20 swc1 $ft0,0x64($sp); 0x15127BAC swc1 $ft4,0x64($sp); 0x15127BDC swc1 $ft3,0x6C($sp)); a separate eye Vec3f scores 328 with frame 0x80
         point.x = func_15047D60(angle) * 100.0f + origin.x;
         point.z = func_15047C00(angle) * 100.0f + origin.z;
-        origin.y += *(f32 *)(arg0 + 0x18) - *(f32 *)(arg0 + 0x30);
+        origin.y += arg0->y_position - arg0->old_y_position;
         if (!(buttons & 0x10) || mode == 0) {
-            target[0x197] = 0;
+            target->unk_197 = 0;
             func_150627D4(arg0);
             return 0;
         }
-        angle = D_800A358C;
-        *(f32 *)(target + 0x174) -= (f32)((s8 *)arg1)[2] * angle;
-        *(f32 *)(target + 0x178) += (f32)((s8 *)arg1)[3] * angle;
-        destination = (Vec3f *)(target + 0x13C);
-        func_15048758((f32 *)(target + 0x174));
+        target->unk_174 -= (f32)arg1->stick_x * 0.025f;
+        target->unk_178 += (f32)arg1->stick_y * 0.025f;
+        func_15048758(&target->unk_174);
         if (mode == 0x1F || mode == 0x29) {
-            angle = *(f32 *)(target + 0x178);
-            *(f32 *)(target + 0x178) = angle < -20.0f ? -20.0f : angle > 80.0f ? 80.0f : angle;
+            target->unk_178 = target->unk_178 < -20.0f ? -20.0f : target->unk_178 > 80.0f ? 80.0f : target->unk_178;
         } else {
-            angle = *(f32 *)(target + 0x178);
-            *(f32 *)(target + 0x178) = angle < -80.0f ? -80.0f : angle > 80.0f ? 80.0f : angle;
+            target->unk_178 = target->unk_178 < -80.0f ? -80.0f : target->unk_178 > 80.0f ? 80.0f : target->unk_178;
         }
-        func_15049688(target + 0x16C, *(f32 *)(target + 0x174), target + 0x17C, 6.0f, 8.0f, scale);
-        func_15049688(target + 0x170, *(f32 *)(target + 0x178), target + 0x180, 6.0f, 8.0f, scale);
+        func_15049688(&target->unk_16C, target->unk_174, &target->unk_17C, 6.0f, 8.0f, scale);
+        func_15049688(&target->unk_170, target->unk_178, &target->unk_180, 6.0f, 8.0f, scale);
+        // RULE-EXCEPTION: in-place update, direction.x holds 1.0f and is then rotated in place (0x15127D80 swc1 $ft3,0x48($sp); 0x15127D94 lwc1 $ft5,0x48($sp); 0x15127DC8 swc1 $fv1,0x48($sp)); the 1.0f literal form scores 2029
         direction.x = 1.0f;
-        horizontal = func_15047C00(*(f32 *)(target + 0x170) * D_800A3590) * direction.x;
-        direction.y = func_15047D60(*(f32 *)(target + 0x170) * D_800A3594) * direction.x;
+        horizontal = func_15047C00(target->unk_170 * -0.017453292f) * direction.x;
+        direction.y = func_15047D60(target->unk_170 * -0.017453292f) * direction.x;
         direction.x = horizontal;
-        horizontal = func_15047C00(*(f32 *)(target + 0x16C) * D_800A3598) * direction.x;
-        direction.z = func_15047D60(*(f32 *)(target + 0x16C) * D_800A359C) * direction.x;
+        horizontal = func_15047C00(target->unk_16C * -0.017453292f) * direction.x;
+        direction.z = func_15047D60(target->unk_16C * -0.017453292f) * direction.x;
         direction.x = horizontal;
         point.x = origin.x + horizontal;
         point.y = origin.y + direction.y;
-        mode = 1;
         point.z = origin.z + direction.z;
-        *(Vec3f *)(target + 0x148) = point;
-        *destination = origin;
-        *(Vec3f *)(target + 0x130) = direction;
-        return mode;
+        target->unk_148 = point;
+        target->unk_13C = origin;
+        target->unk_130 = direction;
+        return 1;
     }
-    return mode;
+    // RULE-EXCEPTION: falling off the end, the reference leaves $v0 unset when the state is neither 0 nor 2 (0x15127AFC bnel $v1,$at,.L15127EA8 to the epilogue); return mode scores 770, return 0 or return state 605
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_151279A0 */
-#pragma GLOBAL_ASM("asm/nonmatchings/camera/camera_camera/func_151279A0.s")
 
 void func_150627D4(void *);
 void func_1510B32C(s32, f32, f32, f32);

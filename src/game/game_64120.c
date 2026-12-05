@@ -9,7 +9,6 @@
  * - func_15036CE8
  * - func_150379DC
  * - func_15038620
- * - func_1503A08C
  * - func_1503A830
  *
  * Unmatched members use generated GLOBAL_ASM placeholders below.
@@ -65,22 +64,33 @@ typedef struct Game64120Record {
     u8 unk_127;
     u8 unk_128[0x13];
     u8 unk_13B;
-    u8 unk_13C[0x38];
+    u8 unk_13C[0x14];
+    f32 unk_150;
+    u8 unk_154[0x20];
     f32 x;
     f32 z;
     u8 pad17C[0x28];
     s16 unk_1A4;
-    u8 unk_1A6[2];
+    s16 unk_1A6;
     s16 unk_1A8;
     s16 unk_1AA;
-    u8 unk_1AC[0x28];
+    s16 unk_1AC;
+    s16 unk_1AE;
+    s16 unk_1B0;
+    s16 unk_1B2;
+    s16 unk_1B4;
+    s16 unk_1B6;
+    s8 unk_1B8[3];
+    u8 unk_1BB[0x19];
     Game64120Output *output;
     u8 pad1D8[0x4A];
     u8 unk_222;
     u8 unk_223;
     u8 unk_224[0x19];
     u8 unk_23D;
-    u8 unk_23E[0xAA];
+    u8 unk_23E[0x8C];
+    u8 unk_2CA;
+    u8 unk_2CB[0x1D];
     s32 unk_2E8;
     u8 pad2EC[0xC];
     u16 unk_2F8;
@@ -925,7 +935,157 @@ void func_15039ED0(s32 arg0, f32 *arg1, f32 *arg2, f32 *arg3,
         }
     }
 }
-#pragma GLOBAL_ASM("asm/nonmatchings/game_64120/func_1503A08C.s")
+typedef struct Game64120Motion {
+    f32 a[3];
+    f32 zero0;
+    f32 b[3];
+    f32 zero1;
+    f32 c[3];
+    f32 zero2;
+    f32 x;
+    f32 y;
+    f32 z;
+    f32 one;
+} Game64120Motion;
+typedef struct Game64120ModelDesc {
+    s16 height;
+    u8 unk_02[0x24];
+    u8 block;
+    u8 unk_27[9];
+    s8 radius;
+    u8 unk_31[9];
+    u8 width;
+} Game64120ModelDesc;
+
+extern Game64120ModelDesc *D_800D1C90[];
+s32 func_1503D774(s32 arg0, void *arg1);
+void func_1507C3E0(void *, s16 *, s16 *, s16 *);
+
+void func_1503A08C(Game64120Record *arg0) {
+    f32 inv;
+    Game64120Motion *v;
+    f32 x;
+    f32 y;
+    f32 z;
+    f32 m;
+    f32 ax;
+    f32 ay;
+    f32 az;
+    f32 len;
+    f32 bx;
+    f32 by;
+    f32 bz;
+    f32 k;
+    s16 h;
+    s16 u1;
+    s16 u2;
+    s32 height;
+
+    if (arg0->unk_04 == 0xFF) {
+        return;
+    }
+    if (arg0->output != NULL && D_800D1C90[arg0->unk_04] != NULL) {
+        if (func_1503D774(arg0->unk_04, NULL) != 0) {
+            return;
+        }
+        v = (Game64120Motion *)arg0->output;
+        v += D_800D1C90[arg0->unk_04]->block;
+        len = D_800D1C90[arg0->unk_04]->width * arg0->unk_150;
+        if (len) {
+            x = v->a[0];
+            y = v->a[1];
+            z = v->a[2];
+            // RULE-EXCEPTION: in-place update, m holds the squared length and the reference tests it before the square root (0x1503A17C c.eq.s $ft2,$ft5; 0x1503A18C sqrt.s $fv1,$ft5); sqrtf of the sum directly scores 2635
+            m = x * x + y * y + z * z;
+            if (m) {
+                m = sqrtf(m);
+            }
+            // RULE-EXCEPTION: reuse, m turns from the length into the scale factor in its own register here and in the blocks below (0x1503A180 mov.s $fv1,$ft5; 0x1503A1A0 div.s $fv1,$ft1,$fv1); a separate factor local scores 2106 with frame 0x78, holding the factor in k scores 1055
+            if (m) {
+                m = len / m;
+            }
+            ax = x * m;
+            ay = y * m;
+            az = z * m;
+        } else {
+            az = 0.0f;
+            ay = 0.0f;
+            ax = 0.0f;
+        }
+        k = D_800D1C90[arg0->unk_04]->height * arg0->unk_150;
+        if (k) {
+            // RULE-EXCEPTION: reuse, x/y/z hold each axis vector in turn; separate components for this vector grow the frame to 0x80 (addiu sp,sp,-0x70 at 0x1503A08C) and score 1235
+            x = v->b[0];
+            y = v->b[1];
+            z = v->b[2];
+            m = sqrtf(x * x + y * y + z * z);
+            if (m) {
+                m = k / m;
+            }
+            bx = x * m;
+            by = y * m;
+            bz = z * m;
+        } else {
+            bz = 0.0f;
+            by = 0.0f;
+            bx = 0.0f;
+        }
+        // RULE-EXCEPTION: reuse and in-place update, x/y/z hold the third vector and then the scaled offset added below; separate components score 1578 and separate offset locals 9059, both with frame 0x80
+        x = v->c[0];
+        y = v->c[1];
+        z = v->c[2];
+        // RULE-EXCEPTION: reuse, k holds the radius length after the height length; a separate local grows the frame to 0x78 (addiu sp,sp,-0x70 at 0x1503A08C) and scores 261, holding it in len scores 1350 and in inv 1500
+        k = D_800D1C90[arg0->unk_04]->radius * arg0->unk_150;
+        if (k) {
+            m = sqrtf(x * x + y * y + z * z);
+            if (m) {
+                m = k / m;
+            }
+            x *= m;
+            y *= m;
+            z *= m;
+            inv = 127.0f / k;
+            arg0->unk_1B8[0] = x * inv;
+            arg0->unk_1B8[1] = y * inv;
+            arg0->unk_1B8[2] = z * inv;
+        } else {
+            m = sqrtf(x * x + y * y + z * z);
+            if (m) {
+                m = 127.0f / m;
+            }
+            arg0->unk_1B8[0] = x * m;
+            arg0->unk_1B8[1] = y * m;
+            arg0->unk_1B8[2] = z * m;
+            z = 0.0f;
+            y = 0.0f;
+            x = 0.0f;
+        }
+        arg0->unk_1A4 = v->x + x;
+        arg0->unk_1A6 = v->y + y;
+        arg0->unk_1A8 = v->z + z;
+        arg0->unk_1AA = v->y + by;
+        arg0->unk_1AC = arg0->unk_1A4 + ax + bx;
+        arg0->unk_1AE = arg0->unk_1A6 + ay + by;
+        arg0->unk_1B0 = arg0->unk_1A8 + az + bz;
+        arg0->unk_1B2 = arg0->unk_1A4 - ax + bx;
+        arg0->unk_1B4 = arg0->unk_1A6 - ay + by;
+        arg0->unk_1B6 = arg0->unk_1A8 - az + bz;
+    } else {
+        height = (D_800D1C90[arg0->unk_04] != NULL) ? D_800D1C90[arg0->unk_04]->height : 0;
+        func_1507C3E0(arg0, &h, &u1, &u2);
+        arg0->unk_1A4 = arg0->unk_14;
+        arg0->unk_1A6 = arg0->y + (h * 7) / 8;
+        arg0->unk_1A8 = arg0->unk_1C;
+        arg0->unk_1AA = arg0->unk_1A6 + height * arg0->unk_150;
+        arg0->unk_1AC = arg0->unk_1A4;
+        arg0->unk_1AE = arg0->unk_1AA;
+        arg0->unk_1B0 = arg0->unk_1A8;
+        arg0->unk_1B2 = arg0->unk_1A4;
+        arg0->unk_1B4 = arg0->unk_1AA;
+        arg0->unk_1B6 = arg0->unk_1A8;
+        arg0->unk_2CA = 0;
+    }
+}
 extern u8 D_800C3E78;
 
 void func_1503A60C(void) {
@@ -938,18 +1098,6 @@ void func_1503A60C(void) {
     temp_v0->y = D_800CC2D0[D_800C3E78].y;
     temp_v0->z = D_800CC2D0[D_800C3E78].z;
 }
-typedef struct Game64120Motion {
-    u8 pad0[0xC];
-    f32 zero0;
-    u8 pad10[0xC];
-    f32 zero1;
-    u8 pad20[0xC];
-    f32 zero2;
-    f32 x;
-    f32 y;
-    f32 z;
-    f32 one;
-} Game64120Motion;
 
 void func_150A7BC0(void *);
 void func_150A7CB0(void *, f32, f32, f32);

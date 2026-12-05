@@ -11,7 +11,6 @@
  *
  * TODO: Implement these source-unit functions:
  * - func_150D8FAC
- * - func_150DA67C
  *
  * Unmatched members use generated GLOBAL_ASM placeholders below.
  */
@@ -150,12 +149,20 @@ typedef struct Game105FC0Timer {
     u16 sound;
     u8 pad32[6];
     f32 phase;
-    u8 pad3C[0x11];
+    u8 unk_3C[4];
+    f32 unk_40;
+    f32 unk_44;
+    f32 unk_48;
+    u8 unk_4C;
     s8 count;
 } Game105FC0Timer;
 
 typedef struct Game105FC0State {
-    u8 pad0[0x10];
+    u8 unk_0;
+    u8 unk_1;
+    u8 unk_2[0xA];
+    u8 unk_C;
+    u8 unk_D[3];
     Vec3f origin;
     u8 pad1C[2];
     u16 flags;
@@ -244,11 +251,17 @@ typedef struct Game105FC0Target {
     s32 hit;
 } Game105FC0Target;
 
+typedef struct Game105FC0Blob {
+    s16 v[9];
+} Game105FC0Blob;
+
 typedef struct Game105FC0Hit {
     Game105FC0Target *object;
     f32 distance;
     Vec3f position;
-    u8 pad14[0x45];
+    u8 unk_14[0x30];
+    Game105FC0Blob unk_44;
+    u8 unk_56[3];
     u8 count;
     u8 pad5A[0xA];
 } Game105FC0Hit;
@@ -707,4 +720,197 @@ s32 func_150DA628(s32 arg0, s32 arg1) {
     func_15131958((void *)(arg0 + 0x58), *(f32 *)(locals.state + 0xC), locals.state);
     return 1;
 }
-#pragma GLOBAL_ASM("asm/nonmatchings/game_105FC0/func_150DA67C.s")
+f32 func_150ADA68(void);
+void func_150472C0(void *, void *);
+void func_15153C84(void *, void *, void *, u8, s32);
+void func_15153CCC(void *, void *, void *, u8, s32);
+void func_151D9B8C(u8, f32, u8, void *, f32 *, s16, u8, u8, u8, u8, s32);
+extern Vec3f D_800A5480;
+
+typedef struct Game105FC0SparkDescriptor {
+    s32 field00, field04;
+    s16 field08, field0A;
+    s32 field0C, field10;
+    u8 field14, field15, field16, field17;
+    u8 field18, field19, field1A, field1B, field1C, field1D;
+    s16 field1E, field20, field22;
+    f32 field24, scaleX, scaleY;
+    Vec3f position;
+    f32 field3C, field40, field44;
+    Vec3f field48;
+    f32 speed;
+    u32 flags;
+    u8 unk_5C[4];
+    s8 field60, field61, field62, field63, field64, field65;
+    u8 unk_66[0xA];
+} Game105FC0SparkDescriptor;
+
+typedef struct Game105FC0SparkAux {
+    u8 field0, field1, field2, field3;
+    f32 x, y, z;
+} Game105FC0SparkAux;
+
+typedef struct Game105FC0SparkEffect {
+    u8 unk_0[0xA8];
+    Game105FC0SparkAux aux;
+} Game105FC0SparkEffect;
+
+typedef struct Game105FC0DebrisConfig {
+    Vec3f position;
+    f32 f0C, f10, f14, f18, f1C, f20;
+    s16 s24, s26, s28, s2A, s2C, s2E, s30, s32;
+    u8 kind;
+    u8 unk_35[3];
+    f32 chance;
+    s16 field3C, field3E;
+    s32 field40;
+} Game105FC0DebrisConfig;
+
+typedef struct Game105FC0DebrisBurst {
+    s8 flag;
+    f32 x, y, z;
+    Vec3f a, b;
+    f32 range;
+} Game105FC0DebrisBurst;
+
+typedef struct Game105FC0DebrisSpray {
+    f32 x, y, z;
+    Game105FC0Blob blob;
+    f32 range;
+} Game105FC0DebrisSpray;
+
+void func_150DA67C(Game105FC0State *arg0, Game105FC0Hit *arg1, Vec3f *arg2) {
+    Game105FC0Target *target;
+    Game105FC0Timer *timer;
+    Game105FC0SparkDescriptor packet;
+    Game105FC0SparkAux aux;
+
+    timer = arg0->timer;
+    target = arg1->object;
+    if (arg1->count != 0) {
+        if (arg1->count >= 2 && (target->kind == 0x33 || target->kind == 0x3A)) {
+            timer->unk_48 += (0.19900002f + func_150ADA68() * 0.15400001f) * D_800BE9A4;
+            if (timer->unk_48 > 1.0f) {
+                Game105FC0SparkEffect *result;
+
+                aux.z = 0.993627f;
+                packet.field1D = 0x6C;
+                packet.field08 = 0x5103;
+                packet.field00 = 0x200005;
+                packet.field1E = 0x2E;
+                packet.field20 = 5;
+                packet.flags = 0x90DE07;
+                packet.field60 = 8;
+                packet.field61 = 6;
+                packet.field62 = 0x24;
+                packet.field63 = -1;
+                packet.field04 = 0;
+                packet.field0C = 0;
+                packet.field10 = 0;
+                packet.field64 = -1;
+                packet.field65 = 0;
+                packet.field22 = 0x2E;
+                packet.field14 = 0xDD;
+                packet.field15 = 0xD3;
+                packet.field16 = 0xCD;
+                packet.field17 = 0xFF;
+                packet.field18 = 0x57;
+                packet.field19 = 0x55;
+                packet.field1A = 0x5A;
+                packet.field1C = 0xFF;
+                packet.field24 = 1.038235f;
+                packet.field3C = 0.0f;
+                packet.field40 = 0.0f;
+                packet.field44 = 0.0f;
+                packet.position = arg1->position;
+                packet.field48 = D_800A5480;
+                do {
+                    aux.field0 = func_150ADA20();
+                    // RULE-EXCEPTION: value-neutral cast, (s16) makes the reference's move t9,v0 at 0x150DA884; without it 975
+                    aux.field1 = (s16)func_150ADA20();
+                    aux.field2 = func_150ADA20() % 5U + 4;
+                    aux.field3 = func_150ADA20() % 5U + 4;
+                    aux.x = func_150ADA68() * 10.0f;
+                    aux.y = func_150ADA68() * 10.0f;
+                    packet.speed = func_150ADA68() * 0.091000006f + 0.101f;
+                    packet.flags &= ~0xC0;
+                    packet.flags |= (func_150ADA20() & 1 ? 0x40 : 0) | (func_150ADA20() & 1 ? 0x80 : 0);
+                    packet.field1B = func_150ADA20() % 101U + 0x64;
+                    packet.field0A = func_150ADA20() % 11U + 0x46;
+                    packet.scaleX = packet.scaleY = func_150ADA68() * 116.0f + 131.0f;
+                    result = func_15130280(&packet, 1, NULL, 0x10, arg0->unk_C, arg0->unk_1);
+                    if (result != NULL) {
+                        func_10022EC0(&result->aux, &aux, 0x10);
+                    }
+                    timer->unk_48 -= 1.0f;
+                } while (timer->unk_48 > 1.0f);
+            }
+        } else {
+            timer->unk_44 += (0.060000002f + func_150ADA68() * 0.060000002f) * D_800BE9A4;
+            if (timer->unk_44 > 1.0f) {
+                Game105FC0DebrisConfig config;
+                u8 out[0x24];
+
+                func_150472C0(out, arg1);
+                config.position = arg1->position;
+                config.f0C = 3.48f;
+                config.s24 = 1;
+                config.s26 = 2;
+                config.s28 = 3;
+                config.s2A = 1;
+                config.s2C = 0x14;
+                config.s2E = 0xA;
+                config.s30 = 0xC8;
+                config.s32 = 0x37;
+                config.field3C = 0x10;
+                config.field3E = 0xF;
+                config.field40 = 0;
+                config.kind = 3;
+                config.f10 = 2.6599998f;
+                config.f14 = 1.3310001f;
+                config.f18 = 1.1600001f;
+                config.f1C = 0.015f;
+                config.f20 = 0.0069999998f;
+                config.chance = 0.2f;
+                if (arg1->count >= 2) {
+                    Game105FC0DebrisBurst burst;
+
+                    burst.flag = 1;
+                    burst.x = -arg2->x;
+                    burst.y = -arg2->y;
+                    burst.z = -arg2->z;
+                    burst.a = burst.b = D_800A5480;
+                    burst.range = 300.0f;
+                    do {
+                        func_15153CCC(&burst, &config, out, arg0->unk_C, arg0->unk_1);
+                        timer->unk_44 -= 1.0f;
+                    } while (timer->unk_44 > 1.0f);
+                } else {
+                    Game105FC0DebrisSpray spray;
+
+                    spray.x = -arg2->x;
+                    spray.y = -arg2->y;
+                    spray.z = -arg2->z;
+                    spray.blob = arg1->unk_44;
+                    spray.range = 300.0f;
+                    do {
+                        func_15153C84(&spray, &config, out, arg0->unk_C, arg0->unk_1);
+                        timer->unk_44 -= 1.0f;
+                    } while (timer->unk_44 > 1.0f);
+                }
+            }
+        }
+        if (arg1->count == 1) {
+            timer->unk_40 += (0.2f + func_150ADA68() * 0.104f) * D_800BE9A4;
+            if (timer->unk_40 > 1.0f) {
+                do {
+                    func_151D9B8C(3, func_150ADA68() * 30.0f + 15.0f,
+                                  func_150ADA20() % 101U + 0x64, &arg1->unk_44,
+                                  &arg1->position.x, func_150ADA20() % 81U + 0x3C,
+                                  1, 1, 1, arg0->unk_C, arg0->unk_1);
+                    timer->unk_40 -= 1.0f;
+                } while (timer->unk_40 > 1.0f);
+            }
+        }
+    }
+}

@@ -1,13 +1,9 @@
 #include "types.h"
+#include <PR/gbi.h>
 
 /*
  * Reviewed source unit: src/game/game_63A20.c
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_parser_actor_state_groups.md
- *
- * TODO: Implement these source-unit functions:
- * - func_15036570
- *
- * Unmatched members use generated GLOBAL_ASM placeholders below.
  */
 
 void func_150A7960(void *, f32, f32, f32, f32 *, f32 *, f32 *);
@@ -16,7 +12,26 @@ extern u8 D_800C3FC0[];
 extern u8 D_800C3FC4[];
 extern u8 D_800CC2D0[];
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_15036570 */
+typedef struct Game368C4State {
+    u8 pad0[0x66];
+    u8 mode;
+    u8 pad67[0x1D];
+    u16 unk_84;
+    u8 unk_86[0x14E];
+    u8 *transforms;
+    u8 pad1D8[0xF8];
+    struct197 *unk_2D0;
+    u8 unk_2D4[0x2D];
+    u8 lighting0, lighting1;
+    u8 pad303;
+    s32 lights[4];
+    u8 *lightData;
+    u8 pad318[4];
+    u8 *model;
+} Game368C4State;
+
+#define GAME63A20_STATE(index) ((Game368C4State *)(D_800CC2D0 + (index) * 0x32C))
+
 void func_15036570(s32 index, void *firstTransform, void *secondTransform) {
     f32 x;
     f32 y;
@@ -24,16 +39,17 @@ void func_15036570(s32 index, void *firstTransform, void *secondTransform) {
     f32 targetX;
     f32 targetY;
     f32 targetZ;
-    u8 *model;
+    Vtx *model;
     f32 frame;
     s16 *position;
     s32 anim;
+    // RULE-EXCEPTION: reuse, delta holds each axis difference in turn (sub.s $fv0 at 0x150367E4/0x1503680C/0x15036830, frame 0x60); no local scores 779 (frame 0x58), per-axis locals 2136 (frame 0x68)
     f32 delta;
     f32 blend;
 
-    model = *(u8 **)(D_800C3FC0 + index * 4);
-    anim = *(u16 *)(D_800CC2D0 + index * 0x32C + 0x84);
-    frame = *(f32 *)(*(u8 **)(D_800CC2D0 + index * 0x32C + 0x2D0) + 8);
+    model = *(Vtx **)(D_800C3FC0 + index * 4);
+    anim = GAME63A20_STATE(index)->unk_84;
+    frame = GAME63A20_STATE(index)->unk_2D0->unk8;
     position = (s16 *)(D_800C3FC4 + index * 6);
     if (anim == 0x3E || anim == 0x41 ||
         (anim == 0x138 && frame >= 36.0f) ||
@@ -49,9 +65,10 @@ void func_15036570(s32 index, void *firstTransform, void *secondTransform) {
         } else {
             blend = D_80097D80;
         }
-        x = (*(s16 *)(model + 0x20) + *(s16 *)(model + 0x30)) * 0.5f;
-        y = (*(s16 *)(model + 0x22) + *(s16 *)(model + 0x32)) * 0.5f;
-        z = (*(s16 *)(model + 0x24) + *(s16 *)(model + 0x34)) * 0.5f;
+        // RULE-EXCEPTION: reuse, x/y/z hold the centre and then the final position (swc1 to 0x5C/0x58/0x54 at 0x15036738 and 0x15036850); separate centre locals score 4219 (frame 0x68)
+        x = (model[2].v.ob[0] + model[3].v.ob[0]) * 0.5f;
+        y = (model[2].v.ob[1] + model[3].v.ob[1]) * 0.5f;
+        z = (model[2].v.ob[2] + model[3].v.ob[2]) * 0.5f;
         func_150A7960(secondTransform, x, y, z, &targetX, &targetY, &targetZ);
         delta = targetX - position[0];
         position[0] += delta * blend;
@@ -63,25 +80,10 @@ void func_15036570(s32 index, void *firstTransform, void *secondTransform) {
         y = position[1];
         z = position[2];
     }
-    *(s16 *)(model + 0x0) = x;
-    *(s16 *)(model + 0x2) = y;
-    *(s16 *)(model + 0x4) = z;
+    model[0].v.ob[0] = x;
+    model[0].v.ob[1] = y;
+    model[0].v.ob[2] = z;
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_15036570 */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_63A20/func_15036570.s")
-typedef struct Game368C4State {
-    u8 pad0[0x66];
-    u8 mode;
-    u8 pad67[0x16D];
-    u8 *transforms;
-    u8 pad1D8[0x129];
-    u8 lighting0, lighting1;
-    u8 pad303;
-    s32 lights[4];
-    u8 *lightData;
-    u8 pad318[4];
-    u8 *model;
-} Game368C4State;
 
 void *func_1503195C(void *, s32, s32);
 void func_15036570(s32, void *, void *);
@@ -97,8 +99,6 @@ typedef struct Game63A20Command {
     u32 w0;
     u32 w1;
 } Game63A20Command;
-
-#define GAME63A20_STATE(index) ((Game368C4State *)(D_800CC2D0 + (index) * 0x32C))
 
 Game63A20Command *func_150368C4(Game63A20Command *arg0, s32 arg1, s32 arg2) {
     u8 *transform;

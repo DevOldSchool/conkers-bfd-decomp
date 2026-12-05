@@ -1,14 +1,13 @@
 #include "types.h"
 #include "game_functions.h"
+#ifndef F3DEX_GBI_2
+#define F3DEX_GBI_2
+#endif
+#include <PR/mbi.h>
 
 /*
  * Reviewed source unit: src/game/game_175250.c
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_parametric_elements.md
- *
- * TODO: Implement these source-unit functions:
- * - func_1514803C
- *
- * Unmatched members use generated GLOBAL_ASM placeholders below.
  */
 
 void *func_10022EC0(void *, const void *, u32);
@@ -62,7 +61,8 @@ typedef struct {
     f32 gravity;
     u8 pad14[4];
     u8 flags;
-    u8 pad19[2];
+    u8 texture;
+    u8 alpha1A;
     u8 unk_1B;
     s16 unk_1C;
     s16 unk_1E;
@@ -72,13 +72,24 @@ typedef struct {
     u8 callback23;
     u8 callback24;
     u8 pad25[3];
+    s32 renderState;
+    s32 geometry0;
+    s32 geometry1;
+    s32 presetIndex;
+    u8 unk_38[3];
+    u8 combine;
+    s32 flags3C;
+    s32 flags40;
+    s8 colorMode0;
+    s8 colorMode1;
+    u8 unk_46[2];
 } Game175250Motion;
 
 typedef struct {
     f32 height;
     u8 data[0x19];
     u8 kind;
-    u8 pad1E[0x16];
+    u8 unk_1E[6];
 } Game175250Collision;
 
 typedef struct {
@@ -94,6 +105,7 @@ typedef struct {
     u8 pad2F[0x25];
     Vec3f unk_54;
     Game175250Collision collision;
+    void *buffers[4];
     Game175250Point *points;
     Game175250Motion *motion;
 } Game175250Trail;
@@ -146,7 +158,200 @@ s8 func_15147EB8(Game175250Trail *arg0) {
     }
     return state == 0;
 }
-#pragma GLOBAL_ASM("asm/nonmatchings/game_175250/func_1514803C.s")
+f32 sqrtf(f32);
+#pragma intrinsic(sqrtf)
+typedef struct Game175250Vertex {
+    s16 x, y, z;
+    s16 flag;
+    s16 s, t;
+    u8 r, g, b, a;
+} Game175250Vertex;
+
+typedef struct Game175250Color {
+    s16 alpha, blue, green, red;
+} Game175250Color;
+
+void func_151D5D60(void **, s16, s32, void **, u8 *);
+s32 func_15144B34(s32);
+s32 func_1514306C(s32, s32, s32, u8);
+s32 func_150950D4(Gfx *, void *, s32, s32, s32, s32, s32, s32, s32, s32);
+void func_151441A4(s16 *, s16 *, s16 *, s16 *, u8, u8, u8, s32, u8, u8, u8, u8, u8, u8);
+void func_151442FC(s16 *, s16 *, s16 *, s16 *, u8, u8, u8, u8, u8, u8, u8, u8, u8, u8);
+Gfx *func_15142B7C(Gfx *, s32, s32);
+Gfx *func_15142C10(Gfx *, s32, s32, s32, s32, u8 *);
+Gfx *func_15142CF0(Gfx *, s32, s32, s32, s32, s32, s32, u8 *);
+Gfx *func_1513F4E4(Gfx *, u8, u8 *);
+Gfx *func_15142FBC(Gfx *, s32, s32, u8 *);
+extern s32 D_80091564[];
+extern s32 D_800915A4;
+extern s32 D_800A4AC8[][2];
+extern u8 D_800BE9C0;
+extern s32 D_800D2C9C;
+extern s32 D_800DD1B0;
+
+Gfx *func_1514803C(Game175250Trail *arg0, Gfx *arg1, s16 arg2) {
+    Game175250Motion *motion;
+    Game175250Vertex *vtx;
+    u8 flag;
+    Vec3f next;
+    Vec3f cur;
+    s32 index;
+    s32 previous;
+    Vec3f *camera;
+    Game175250Point *points;
+    Vec3f toCamera;
+    Vec3f delta;
+    Vec3f normal;
+    f32 length;
+    Game175250Color first;
+    Game175250Color second;
+    s32 texture;
+
+    motion = arg0->motion;
+    if (arg0->count >= 2) {
+        func_151D5D60(arg0->buffers, arg2, (arg0->capacity * 2 - 2) * sizeof(Game175250Vertex), (void **)&vtx, NULL);
+        if (vtx == NULL) {
+            return arg1;
+        }
+        // RULE-EXCEPTION: redundant test, the reference tests vtx again after the early return (0x151480CC beqz $v0); without it scores 1840
+        if (vtx != NULL) {
+            if (D_800BE9C0 != 0) {
+                vtx += arg0->capacity * 2 - 2;
+            }
+            flag = 1;
+            camera = (Vec3f *)func_15144B34(arg2);
+            points = arg0->points;
+            texture = func_1514306C(0, motion->texture, 0, 2);
+            if (texture != D_800DD1B0) {
+                D_800915A4 = D_80091564[motion->texture];
+                arg1 = (Gfx *)func_150950D4(arg1, &D_800915A4, 0, 0, 0, 0, 2, 0x100, 0x100, (motion->flags & 0x80) ? 0x3E : 3);
+                D_800DD1B0 = texture;
+            }
+            func_151441A4(&first.red, &first.green, &first.blue, &first.alpha, 0, 0, 0, 0, 0, 0, 0,
+                          motion->unk_1B, motion->alpha1A, motion->colorMode0);
+            func_151442FC(&second.red, &second.green, &second.blue, &second.alpha, 0, 0, 0, 0, 0, 0, 0,
+                          motion->unk_1B, motion->alpha1A, motion->colorMode1);
+            arg1 = func_15142B7C(arg1, motion->geometry0, motion->geometry1);
+            arg1 = func_15142C10(arg1, second.red, second.green, second.blue, second.alpha, &flag);
+            arg1 = func_15142CF0(arg1, 0, 0, first.red, first.green, first.blue, first.alpha, &flag);
+            arg1 = func_1513F4E4(arg1, motion->combine, &flag);
+            arg1 = func_15142FBC(arg1, motion->renderState | 0x80000 | D_800D2C9C | 0x2000 | 0xC00 | motion->flags3C | motion->flags40,
+                                 D_800A4AC8[motion->presetIndex][0] | D_800A4AC8[motion->presetIndex][1], &flag);
+            previous = arg0->end - 1;
+            if (previous < 0) {
+                previous = arg0->capacity - 1;
+            }
+            index = previous - 1;
+            if (index < 0) {
+                index = arg0->capacity - 1;
+            }
+            // RULE-EXCEPTION: byte arithmetic on points as in func_15147EB8; &points[i] swaps addu v0,t5,t9 at 0x15148378 (scores 40)
+            cur = *(Vec3f *)((u8 *)points + previous * 0x14);
+            next = *(Vec3f *)((u8 *)points + index * 0x14);
+            delta.x = cur.x - next.x;
+            delta.y = cur.y - next.y;
+            delta.z = cur.z - next.z;
+            toCamera.x = cur.x - camera->x;
+            toCamera.y = cur.y - camera->y;
+            toCamera.z = cur.z - camera->z;
+            normal.x = delta.y * toCamera.z - toCamera.y * delta.z;
+            normal.y = delta.z * toCamera.x - toCamera.z * delta.x;
+            normal.z = delta.x * toCamera.y - toCamera.x * delta.y;
+            length = sqrtf(normal.x * normal.x + normal.y * normal.y + normal.z * normal.z);
+            if (length == 0.0f) {
+                normal.x = 0.0f;
+                normal.y = 0.0f;
+                normal.z = 0.0f;
+            } else {
+                f32 scale = motion->field0 / length;
+
+                normal.x *= scale;
+                normal.y *= scale;
+                normal.z *= scale;
+            }
+            vtx->x = cur.x + normal.x;
+            vtx->y = cur.y + normal.y;
+            vtx->z = cur.z + normal.z;
+            // RULE-EXCEPTION: byte-arithmetic phase reads share the address with the copies above; points[i].phase grows the frame to 0x128 (0x1514803C addiu sp,sp,-296, scores 3156)
+            vtx->t = ((Game175250Point *)((u8 *)points + previous * 0x14))->phase + 0x4000;
+            vtx->s = 0x43C0;
+            vtx->r = 0xFF;
+            vtx->g = 0xFF;
+            vtx->b = 0xFF;
+            vtx->a = 0xFF;
+            vtx->flag = 0;
+            vtx++;
+            vtx->x = cur.x - normal.x;
+            vtx->y = cur.y - normal.y;
+            vtx->z = cur.z - normal.z;
+            vtx->t = ((Game175250Point *)((u8 *)points + previous * 0x14))->phase + 0x4000;
+            vtx->s = 0x4000;
+            vtx->r = 0xFF;
+            vtx->g = 0xFF;
+            vtx->b = 0xFF;
+            vtx->a = 0xFF;
+            vtx->flag = 0;
+            vtx++;
+            do {
+                delta.x = cur.x - next.x;
+                delta.y = cur.y - next.y;
+                delta.z = cur.z - next.z;
+                toCamera.x = next.x - camera->x;
+                toCamera.y = next.y - camera->y;
+                toCamera.z = next.z - camera->z;
+                normal.x = delta.y * toCamera.z - toCamera.y * delta.z;
+                normal.y = delta.z * toCamera.x - toCamera.z * delta.x;
+                normal.z = delta.x * toCamera.y - toCamera.x * delta.y;
+                length = sqrtf(normal.x * normal.x + normal.y * normal.y + normal.z * normal.z);
+                if (length == 0.0f) {
+                    normal.x = 0.0f;
+                    normal.y = 0.0f;
+                    normal.z = 0.0f;
+                } else {
+                    f32 scale = motion->field0 / length;
+
+                    normal.x *= scale;
+                    normal.y *= scale;
+                    normal.z *= scale;
+                }
+                vtx->x = next.x + normal.x;
+                vtx->y = next.y + normal.y;
+                vtx->z = next.z + normal.z;
+                vtx->t = ((Game175250Point *)((u8 *)points + index * 0x14))->phase + 0x4000;
+                vtx->s = 0x43C0;
+                vtx->r = 0xFF;
+                vtx->g = 0xFF;
+                vtx->b = 0xFF;
+                vtx->a = 0xFF;
+                vtx->flag = 0;
+                vtx++;
+                vtx->x = next.x - normal.x;
+                vtx->y = next.y - normal.y;
+                vtx->z = next.z - normal.z;
+                vtx->t = ((Game175250Point *)((u8 *)points + index * 0x14))->phase + 0x4000;
+                vtx->s = 0x4000;
+                vtx->r = 0xFF;
+                vtx->g = 0xFF;
+                vtx->b = 0xFF;
+                vtx->a = 0xFF;
+                vtx->flag = 0;
+                vtx++;
+                gSPVertex(arg1++, vtx - 4, 4, 0);
+                gSP1Triangle(arg1++, 0, 1, 2, 0);
+                gSP1Triangle(arg1++, 1, 3, 2, 0);
+                previous = index;
+                index--;
+                if (index < 0) {
+                    index = arg0->capacity - 1;
+                }
+                cur = *(Vec3f *)((u8 *)points + previous * 0x14);
+                next = *(Vec3f *)((u8 *)points + index * 0x14);
+            } while (previous != arg0->start);
+        }
+    }
+    return arg1;
+}
+
 extern f32 D_800BE9A4;
 
 s32 func_151488C4(Game175250Trail *arg0) {

@@ -3,11 +3,6 @@
 /*
  * Reviewed source unit: src/game/game_10CD70.c
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_internal_call_callback_clusters.md
- *
- * TODO: Implement these source-unit functions:
- * - func_150DF920
- *
- * Unmatched members use generated GLOBAL_ASM placeholders below.
  */
 
 typedef struct Game10CD70Indices {
@@ -46,20 +41,19 @@ extern Game10CD70Command *D_800B0E00;
 extern s32 D_800BE9E4;
 extern u8 D_800D9950[];
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_150DF920 CURRENT (5) */
 void func_150DF920(s32 arg0) {
     Game10CD70Actor *actor;
     s32 actorId;
     s32 slot;
-    s32 oldSlot;
     s32 iteration;
     f32 x;
     f32 y;
     f32 z;
     s32 active;
-    Game10CD70Command *commands;
     s32 index;
+    Game10CD70Command *commands;
     s32 opcode;
+    s32 horizontal;
     s32 vertical;
     u8 *scroll;
 
@@ -69,20 +63,17 @@ void func_150DF920(s32 arg0) {
         slot = 3;
         for (iteration = 0; iteration < 2; iteration++) {
             actor = func_15083E90(actorId);
-            actorId = 7;
             if (actor != NULL) {
                 func_150A2864(slot, 0);
-                oldSlot = slot;
-                slot = 4;
                 x = actor->x;
                 y = actor->y + 200.0f;
                 z = actor->z;
-                func_150A3444(oldSlot, x, y, z);
+                func_150A3444(slot, x, y, z);
             } else {
-                oldSlot = slot;
-                slot = 4;
-                func_150A2864(oldSlot, 1);
+                func_150A2864(slot, 1);
             }
+            actorId = 7;
+            slot = 4;
         }
         commands = D_800B0E00;
         for (iteration = 0, scroll = D_800D9950; iteration != 3; iteration++, scroll++) {
@@ -114,20 +105,19 @@ void func_150DF920(s32 arg0) {
                     index++;
                     opcode = *(s8 *)&commands[index].first;
                 }
-            }
-            if (index != -1) {
-                if (active != 0) {
-                    opcode = commands[index].first & 0xFFF;
-                    vertical = (commands[index].first >> 12) & 0xFFF;
-                    opcode += (*scroll / 16) * D_800BE9E4;
-                } else {
-                    opcode = 2;
-                    vertical = 2;
+                // RULE-EXCEPTION: redundant test, the reference repeats it at 0x150DFB24 (beq $s0,$s5) after 0x150DFAF0 branches past it to the latch; sequential ifs score 5
+                if (index != -1) {
+                    if (active != 0) {
+                        horizontal = commands[index].first & 0xFFF;
+                        vertical = (commands[index].first >> 12) & 0xFFF;
+                        horizontal += (*scroll / 16) * D_800BE9E4;
+                    } else {
+                        horizontal = 2;
+                        vertical = 2;
+                    }
+                    commands[index].first = ((vertical & 0xFFF) << 12) | 0xF2000000 | (horizontal & 0xFFF);
                 }
-                commands[index].first = ((vertical & 0xFFF) << 12) | 0xF2000000 | (opcode & 0xFFF);
             }
         }
     }
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_150DF920 */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_10CD70/func_150DF920.s")
