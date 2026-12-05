@@ -79031,7 +79031,7 @@
           "vram": "0x150CCEB0"
         }
       },
-      "source": "src/game/game_FA360.c",
+      "source": "src/done/game/game_FA360.c",
       "symbol": "func_150CCEB0"
     },
     {
@@ -79049,25 +79049,25 @@
           "vram": "0x150CD17C"
         }
       },
-      "source": "src/game/game_FA360.c",
+      "source": "src/done/game/game_FA360.c",
       "symbol": "func_150CD17C"
     },
     {
-      "deferred": {
-        "candidate_preserved": true,
-        "reason": "round-24 review: constant-holding 'zero' local",
-        "recorded_revision": "working-tree"
-      },
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "current_differences": 0,
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 604,
-          "state": "raw_asm",
+          "state": "matched",
           "symbol": "func_150CD59C",
           "vram": "0x150CD59C"
         }
       },
-      "source": "src/game/game_FA360.c",
+      "source": "src/done/game/game_FA360.c",
       "symbol": "func_150CD59C"
     },
     {
@@ -79085,7 +79085,7 @@
           "vram": "0x150CD7F8"
         }
       },
-      "source": "src/game/game_FA360.c",
+      "source": "src/done/game/game_FA360.c",
       "symbol": "func_150CD7F8"
     },
     {
@@ -79103,7 +79103,7 @@
           "vram": "0x150CDB6C"
         }
       },
-      "source": "src/game/game_FA360.c",
+      "source": "src/done/game/game_FA360.c",
       "symbol": "func_150CDB6C"
     },
     {
