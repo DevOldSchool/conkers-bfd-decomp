@@ -1216,7 +1216,7 @@ typedef struct Game143E94Packet {
     s8 negative;
 } Game143E94Packet;
 
-s32 func_150A29C8(s32, s32);
+s32 func_150A29C8(u32, u32);
 void func_1512D748(void *, s32, s32);
 void *func_151D8868(Game143E94Packet *, s32, u8, s32);
 

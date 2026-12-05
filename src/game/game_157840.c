@@ -9,7 +9,6 @@
  * TODO: Implement these source-unit functions:
  * - func_1512A390
  * - func_1512AD54
- * - func_1512B730
  *
  * Unmatched members use generated GLOBAL_ASM placeholders below.
  */
@@ -93,12 +92,41 @@ typedef struct Game157840DepthEncoding {
     s32 base;
 } Game157840DepthEncoding;
 
+typedef struct Game157840ModeInfo {
+    u8 unk_00[0xAD];
+    u8 unk_AD;
+} Game157840ModeInfo;
+
+typedef struct Game157840Controller {
+    u8 unk_000[0x120];
+    u8 unk_120;
+} Game157840Controller;
+
 typedef struct Game157840Owner {
-    u8 unk_000[0x1B4];
+    u8 unk_000[0x2C];
+    s32 unk_02C;
+    u8 unk_030[0x184];
     s16 unk_1B4;
-    u8 unk_1B6[0x87];
+    u8 unk_1B6[0x86];
+    u8 unk_23C;
     u8 unk_23D;
-    u8 unk_23E[0x3CE];
+    u8 unk_23E[0x2E];
+    f32 unk_26C;
+    u8 unk_270[0xD8];
+    f32 unk_348;
+    u8 unk_34C[0x28];
+    f32 unk_374;
+    u8 unk_378[0x58];
+    Game157840ModeInfo *unk_3D0;
+    Game157840Controller *unk_3D4;
+    u8 unk_3D8[0x18];
+    s16 unk_3F0;
+    u8 unk_3F2[2];
+    f32 unk_3F4;
+    f32 unk_3F8;
+    u8 unk_3FC[0x202];
+    s16 unk_5FE;
+    u8 unk_600[0xC];
     f32 unk_60C;
     f32 unk_610;
     u8 unk_614[0x2A8];
@@ -213,9 +241,7 @@ s32 func_1512B630(void *arg0, u8 *arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5) 
 extern f32 D_800A367C, D_800A3680, D_800A3684;
 extern s32 D_800BE9E4;
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_1512B730 */
-s32 func_1512B730(u8 *arg0, f32 *arg1, s32 arg2) {
-    Game1512B730Entry *table = (Game1512B730Entry *)&D_800DC0C0;
+s32 func_1512B730(Game157840Owner *arg0, f32 *arg1, s32 arg2) {
     s32 result;
     u8 first;
     u8 second;
@@ -223,93 +249,91 @@ s32 func_1512B730(u8 *arg0, f32 *arg1, s32 arg2) {
     u8 fourth;
     f32 low;
     f32 high;
-    s32 timer;
 
     result = 0;
-    first = table[arg0[0x23D]].slots[0].state;
-    second = table[arg0[0x23D]].slots[1].state;
-    third = table[arg0[0x23D]].slots[2].state;
-    fourth = table[arg0[0x23D]].slots[3].state;
-    low = (f32)table[arg0[0x23D]].slots[0].value + 1.0f;
-    high = (f32)table[arg0[0x23D]].slots[1].value + 1.0f;
+    first = D_800DC0C0[arg0->unk_23D].slots[0].state;
+    second = D_800DC0C0[arg0->unk_23D].slots[1].state;
+    third = D_800DC0C0[arg0->unk_23D].slots[2].state;
+    fourth = D_800DC0C0[arg0->unk_23D].slots[3].state;
+    low = (f32)D_800DC0C0[arg0->unk_23D].slots[0].value + 1.0f;
+    high = (f32)D_800DC0C0[arg0->unk_23D].slots[1].value + 1.0f;
     if ((first == 2) && (second != 2)) {
-        table[arg0[0x23D]].side = 0;
+        D_800DC0C0[arg0->unk_23D].side = 0;
     } else if ((first != 2) && (second == 2)) {
-        table[arg0[0x23D]].side = 1;
+        D_800DC0C0[arg0->unk_23D].side = 1;
     }
     if ((third == 2) && (fourth != 2)) {
-        table[arg0[0x23D]].side = 2;
+        D_800DC0C0[arg0->unk_23D].side = 2;
     } else if ((third != 2) && (fourth == 2)) {
-        table[arg0[0x23D]].side = 3;
+        D_800DC0C0[arg0->unk_23D].side = 3;
     }
     if ((first == 2) || (second == 2)) {
-        f32 base = (f32)(*(s16 *)D_800DC200[arg0[0x23D]][*(s16 *)(arg0 + 0x1B4)].bytes + 1);
+        f32 base = (f32)(*(s16 *)&D_800DC200[arg0->unk_23D][arg0->unk_1B4].bytes[0] + 1);
         if ((first == 2) && (second == 2)) {
-            if ((*(u8 **)(arg0 + 0x3D0))[0xAD] != 1) {
-                if ((*(u8 **)(arg0 + 0x3D4))[0x120] == 0) {
-                    *(s16 *)(arg0 + 0x5FE) -= D_800BE9E4;
-                    if (*(s16 *)(arg0 + 0x5FE) < 0) {
-                        *(s16 *)(arg0 + 0x5FE) = 0;
+            if (arg0->unk_3D0->unk_AD != 1) {
+                if (arg0->unk_3D4->unk_120 == 0) {
+                    arg0->unk_5FE -= D_800BE9E4;
+                    if (arg0->unk_5FE < 0) {
+                        arg0->unk_5FE = 0;
                     }
                 }
             }
-            if (*(s32 *)(arg0 + 0x2C) != 0x80) {
-                *(s16 *)(arg0 + 0x3F0) = 0x1E;
+            if (arg0->unk_02C != 0x80) {
+                arg0->unk_3F0 = 0x1E;
             }
-            if (table[arg0[0x23D]].slots[1].value < table[arg0[0x23D]].slots[0].value) {
+            if (D_800DC0C0[arg0->unk_23D].slots[1].value < D_800DC0C0[arg0->unk_23D].slots[0].value) {
                 *arg1 = base - low;
-            } else if (table[arg0[0x23D]].slots[0].value < table[arg0[0x23D]].slots[1].value) {
+            } else if (D_800DC0C0[arg0->unk_23D].slots[0].value < D_800DC0C0[arg0->unk_23D].slots[1].value) {
                 *arg1 = high - base;
-            } else if (table[arg0[0x23D]].side == 0) {
+            } else if (D_800DC0C0[arg0->unk_23D].side == 0) {
                 *arg1 = base - low;
             } else {
                 *arg1 = high - base;
             }
         } else {
-            *(s16 *)(arg0 + 0x3F0) = 0;
-            *(s16 *)(arg0 + 0x5FE) = 0x3C;
-            if (table[arg0[0x23D]].slots[0].state == 2) {
-                if (arg0[0x23C] != 0) {
-                    *arg1 = base - ((f32)table[arg0[0x23D]].slots[0].value + 1.0f);
+            arg0->unk_3F0 = 0;
+            arg0->unk_5FE = 0x3C;
+            if (D_800DC0C0[arg0->unk_23D].slots[0].state == 2) {
+                // RULE-EXCEPTION: redundant test, the reference tests unk_23C (0x1512B96C lbu $t9,0x23C($a0); 0x1512B970 beql $t9,$zero) and both arms compute base - (value + 1.0f); one plain assignment scores 6588 with an 8-byte frame
+                if (arg0->unk_23C != 0) {
+                    *arg1 = base - ((f32)D_800DC0C0[arg0->unk_23D].slots[0].value + 1.0f);
                 } else {
-                    *arg1 = base - ((f32)table[arg0[0x23D]].slots[0].value + 1.0f);
+                    *arg1 = base - ((f32)D_800DC0C0[arg0->unk_23D].slots[0].value + 1.0f);
                 }
-            } else if (arg0[0x23C] != 0) {
-                *arg1 = ((f32)table[arg0[0x23D]].slots[1].value + 1.0f) - base;
+            // RULE-EXCEPTION: redundant test, the reference tests unk_23C again (0x1512B9B8 lbu $t8,0x23C($a0); 0x1512B9BC beql $t8,$zero) and both arms compute (value + 1.0f) - base; a plain else scores 2620
+            } else if (arg0->unk_23C != 0) {
+                *arg1 = ((f32)D_800DC0C0[arg0->unk_23D].slots[1].value + 1.0f) - base;
             } else {
-                *arg1 = ((f32)table[arg0[0x23D]].slots[1].value + 1.0f) - base;
+                *arg1 = ((f32)D_800DC0C0[arg0->unk_23D].slots[1].value + 1.0f) - base;
             }
         }
         result = 1;
-        *(f32 *)(arg0 + 0x26C) = D_800A367C;
+        arg0->unk_26C = D_800A367C;
     } else {
-        table[arg0[0x23D]].slots[0].state = 4;
-        table[arg0[0x23D]].slots[1].state = 4;
+        D_800DC0C0[arg0->unk_23D].slots[0].state = 4;
+        D_800DC0C0[arg0->unk_23D].slots[1].state = 4;
         *arg1 = *arg1 - *arg1 * D_800A3680;
-        *(s16 *)(arg0 + 0x5FE) = 0x3C;
+        arg0->unk_5FE = 0x3C;
     }
-    timer = *(s16 *)(arg0 + 0x3F0);
-    if (timer != 0) {
-        *(s16 *)(arg0 + 0x3F0) = timer - D_800BE9E4;
-        if (*(s16 *)(arg0 + 0x3F0) < 0) {
-            *(s16 *)(arg0 + 0x3F0) = 0;
+    if (arg0->unk_3F0 != 0) {
+        arg0->unk_3F0 -= D_800BE9E4;
+        if (arg0->unk_3F0 < 0) {
+            arg0->unk_3F0 = 0;
         }
-        if (*(f32 *)(arg0 + 0x3F4) == -1.0f) {
-            *(f32 *)(arg0 + 0x3F4) = *(f32 *)(arg0 + 0x374);
-            *(f32 *)(arg0 + 0x3F8) = *(f32 *)(arg0 + 0x348);
-            *(f32 *)(arg0 + 0x374) = 150.0f;
-            *(f32 *)(arg0 + 0x348) = D_800A3684;
+        if (arg0->unk_3F4 == -1.0f) {
+            arg0->unk_3F4 = arg0->unk_374;
+            arg0->unk_3F8 = arg0->unk_348;
+            arg0->unk_374 = 150.0f;
+            arg0->unk_348 = D_800A3684;
         }
-    } else if (*(f32 *)(arg0 + 0x3F4) != -1.0f) {
-        *(f32 *)(arg0 + 0x374) = *(f32 *)(arg0 + 0x3F4);
-        *(f32 *)(arg0 + 0x348) = *(f32 *)(arg0 + 0x3F8);
-        *(f32 *)(arg0 + 0x3F4) = -1.0f;
-        *(f32 *)(arg0 + 0x3F8) = -1.0f;
+    } else if (arg0->unk_3F4 != -1.0f) {
+        arg0->unk_374 = arg0->unk_3F4;
+        arg0->unk_348 = arg0->unk_3F8;
+        arg0->unk_3F4 = -1.0f;
+        arg0->unk_3F8 = -1.0f;
     }
     return result;
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_1512B730 */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_157840/func_1512B730.s")
 
 typedef struct Game1512BB10Probe {
     s32 type;

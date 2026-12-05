@@ -24,7 +24,7 @@ typedef struct Game193660Packet {
     u8 pad96[2];
 } Game193660Packet;
 
-void func_15152520(s32 *, u8, s32);
+void func_15152520(void *, u8, s32);
 extern f32 D_800A81C0;
 extern f32 D_800A81C4;
 extern f32 D_800A81C8;
@@ -175,7 +175,7 @@ typedef struct Game1938FCMotion {
     u8 pad31[3];
 } Game1938FCMotion;
 
-s32 func_15157898(s32, s32, s32, f32, s32, s32, s32, u8, s32);
+s32 func_15157898(void *, void *, s32, f32, s32, s32, s32, u8, s32);
 f32 func_150ADA68(void);
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
@@ -263,7 +263,7 @@ void func_151938FC(Vec3f *arg0, Vec3f *arg1, s32 arg2, s32 arg3, f32 arg4, Game1
                 motion.flags = 0xF;
                 motion.field28 = random * D_800A81FC;
                 motion.field2C = D_800A8200;
-                func_15157898((s32)&descriptor, (s32)&motion, 0, func_150ADA68() * D_800A8204 * D_800A8208,
+                func_15157898(&descriptor, &motion, 0, func_150ADA68() * D_800A8204 * D_800A8208,
                     0, 0, 0, arg5->field0C, arg5->field01);
             }
         }

@@ -268,7 +268,7 @@ s32 func_151D7000(struct Game204310Actor *);
 void func_151D70CC(void *, s32, u8);
 /* Game RNG. The raw callee overwrites $a0 at 0x150ADA20 and takes no input.
  * Most callers pass nothing, but some matched callers pass a value, and
- * func_1507EEF4 and func_1507F4C0 (game_AC030.c) match only with it, so this
+ * func_1507F4C0 (game_AC030.c) matches only with it, so this
  * declaration is deliberately unprototyped to fit that call contract. A (void)
  * prototype was rejected: docs/evidence/matching/rng_shared_prototype.md.
  */

@@ -128,7 +128,7 @@ void func_150C4120(u8 *arg0, s16 arg1, u8 arg2, s32 arg3) {
         }
     }
 }
-s32 func_150A29C8(u32, s32);
+s32 func_150A29C8(u32, u32);
 void func_15143134(f32 *, f32 *, s32);
 void func_15143794(s16, s16, f32, void *);
 s32 func_1514654C(void *, void *, s32, void **, void **, s32);

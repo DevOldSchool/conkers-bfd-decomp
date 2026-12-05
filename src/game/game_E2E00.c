@@ -34,18 +34,15 @@ typedef struct GameE2E00Owner5950 {
 } GameE2E00Owner5950;
 
 f32 func_150ADA68(void);
-void func_150B5A3C(void *, u8, s32, void *);
+void func_150B5A3C(void *, u8, s32);
 void func_150B60E0(void *, f32 *);
 extern f32 D_8009FC98;
 extern f32 D_8009FC9C;
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_150B5950 CURRENT (1999) */
+#if 0 /* CONKER_DEFERRED_CANDIDATE func_150B5950 CURRENT (61) */
 void func_150B5950(GameE2E00Owner5950 *arg0) {
+    f32 position[3];
     GameE2E00Target5950 *target;
-    struct {
-        u8 pad[8];
-        f32 position[3];
-    } local;
 
     target = arg0->target;
     if ((target->active == 0) || (target->type != arg0->field_2C)) {
@@ -54,14 +51,14 @@ void func_150B5950(GameE2E00Owner5950 *arg0) {
     }
     if (target->field_1D4 != 0) {
         if (func_150ADA68() < D_8009FC98) {
-            local.position[0] = target->position[0];
-            local.position[1] = target->position[1];
-            local.position[2] = target->position[2];
-            func_150B5A3C(local.position, arg0->field_C, arg0->field_1, target);
+            position[0] = target->position[0];
+            position[1] = target->position[1];
+            position[2] = target->position[2];
+            func_150B5A3C(position, arg0->field_C, arg0->field_1);
         }
         if (func_150ADA68() < D_8009FC9C) {
-            func_150B60E0(target, local.position);
-            func_150B5A3C(local.position, arg0->field_C, arg0->field_1, target);
+            func_150B60E0(target, position);
+            func_150B5A3C(position, arg0->field_C, arg0->field_1);
         }
     }
 }
@@ -100,12 +97,12 @@ typedef struct GameE2E00Particle {
 
 void func_150B5E34(void *, u8, s32);
 void func_150B6000(void *, u8, s32);
-void func_15152B38(void *, s32, s32, void *);
+void func_15152B38(void *, u8, s32);
 extern f32 D_8009FCA0;
 extern f32 D_8009FCA4;
 extern f32 D_8009FCA8;
 
-void func_150B5A3C(void *arg0, u8 arg1, s32 arg2, void *arg3) {
+void func_150B5A3C(void *arg0, u8 arg1, s32 arg2) {
     GameE2E00Particle descriptor;
 
     descriptor.field0 = 5;
@@ -160,7 +157,7 @@ void func_150B5A3C(void *arg0, u8 arg1, s32 arg2, void *arg3) {
     descriptor.fields70[1] = 0;
     descriptor.fields70[2] = -1;
     descriptor.fields70[3] = -1;
-    func_15152B38(&descriptor, (s32) arg1, arg2, arg3);
+    func_15152B38(&descriptor, arg1, arg2);
     func_150B5E34(arg0, arg1, arg2);
     func_150B6000(arg0, arg1, arg2);
 }
@@ -169,7 +166,7 @@ extern f32 D_8009FCB0;
 extern f32 D_8009FCB4;
 extern f32 D_8009FCB8;
 
-void func_150B5C38(void *arg0, u8 arg1, s32 arg2, void *arg3) {
+void func_150B5C38(void *arg0, u8 arg1, s32 arg2) {
     GameE2E00Particle descriptor;
 
     descriptor.field0 = 0xD;
@@ -224,7 +221,7 @@ void func_150B5C38(void *arg0, u8 arg1, s32 arg2, void *arg3) {
     descriptor.fields70[1] = 0;
     descriptor.fields70[2] = -1;
     descriptor.fields70[3] = -1;
-    func_15152B38(&descriptor, (s32) arg1, arg2, arg3);
+    func_15152B38(&descriptor, arg1, arg2);
     func_150B5E34(arg0, arg1, arg2);
     func_150B6000(arg0, arg1, arg2);
 }

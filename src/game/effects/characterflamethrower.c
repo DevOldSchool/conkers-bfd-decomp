@@ -13,7 +13,6 @@
  * TODO: Implement these source-unit functions:
  * - func_15195AA8
  * - func_15196B4C
- * - func_15198110
  * - func_1519897C
  * - func_15199C34
  *
@@ -1433,76 +1432,70 @@ typedef struct CharacterFlamethrowerFlameMotion {
 
 void *func_1513D524(void *, u8, u8, u8, u8, u8, s32, u8, s32);
 extern CharacterFlamethrowerFlameStyle D_800A8710[];
-extern f32 D_800A8AB0;
-extern f32 D_800A8AB4;
-extern f32 D_800A8AB8;
-extern f32 D_800A8ABC;
-extern f32 D_800A8AC0;
-extern f32 D_800A8AC4;
-extern f32 D_800A8AC8;
-extern f32 D_800A8ACC;
-extern f32 D_800A8AD0;
-extern f32 D_800A8AD4;
-extern f32 D_800A8AD8;
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_15198110 CURRENT (8109) */
+typedef struct CharacterFlamethrowerFlameObject {
+    u8 unk_000[0x110];
+    CharacterFlamethrowerFlameMotion motion;
+} CharacterFlamethrowerFlameObject;
+
 void func_15198110(CharacterFlamethrowerActor *arg0, s32 arg1) {
-    u8 *state;
+    CharacterFlamethrowerJet *state;
     CharacterFlamethrowerFlamePoint *points;
     CharacterFlamethrowerFlamePoint *current;
     CharacterFlamethrowerFlameStyle *style;
     CharacterFlamethrowerFlamePacket packet;
     CharacterFlamethrowerFlameMotion motion;
-    CharacterFlamethrowerFlamePoint *next;
     s32 nextIndex;
-    u8 angleA;
-    u8 angleB;
+    u16 angleA;
+    u16 angleB;
     f32 cosA;
     f32 sinA;
     f32 cosB;
     f32 sinB;
     f32 radius;
-    void *result;
+    CharacterFlamethrowerFlameObject *result;
+    Vec3f offset;
 
-    state = (u8 *)arg0->state;
+    state = (CharacterFlamethrowerJet *)arg0->state;
     points = arg0->points;
-    *(f32 *)(state + 0x70) += *(f32 *)(state + 0x6C);
-    current = &points[arg1];
+    state->unk70 += state->unk6C;
+    style = &D_800A8710[state->unk69];
+    // RULE-EXCEPTION: byte stride, the reference adds points first (0x15198180 addu $s4,$s1,$t9); &points[arg1] scores 10
+    current = (CharacterFlamethrowerFlamePoint *)((u8 *)points + arg1 * sizeof(*points));
     current->emitted = 1;
-    style = &D_800A8710[state[0x69]];
-    nextIndex = arg1 + 1;
-    if (nextIndex == arg0->point_capacity) {
+    if ((nextIndex = arg1 + 1) == arg0->point_capacity) {
         nextIndex = 0;
     }
-    if (*(f32 *)(state + 0x70) > 1.0f && nextIndex != arg0->point_end) {
+    if (state->unk70 > 1.0f && nextIndex != arg0->point_end) {
+        CharacterFlamethrowerFlamePoint *next;
         packet.field8 = 0;
-        motion.field20 = D_800A8AB0;
-        motion.field24 = D_800A8AB4;
-        motion.field2C = 0;
+        motion.field20 = 25137.0f;
+        motion.field24 = 6733.0f;
         packet.fieldC = (motion.field20 + motion.field24) * 0.5f;
+        motion.field2C = 0;
+        motion.field48 = state->unk40;
+        motion.field4C = 0.828f;
+        motion.field50 = 0.753f;
+        motion.field54 = -0.012f;
         motion.field58 = 8;
         motion.field5A = 0x20;
-        motion.field4C = D_800A8AB8;
-        motion.field50 = D_800A8ABC;
-        motion.field54 = D_800A8AC0;
-        motion.field48 = *(f32 *)(state + 0x40);
-        motion.field0 = style->width * D_800A8AC4;
-        motion.field4 = style->width * D_800A8AC8;
+        motion.field0 = style->width * 30.090544f;
+        motion.field4 = style->width * 18.355232f;
         motion.field1C = 0;
         packet.field14 = (motion.field0 + motion.field4) * 0.5f;
         motion.field8 = packet.field14;
-        motion.fieldC = style->height * D_800A8ACC;
-        motion.field10 = style->height * D_800A8AD0;
-        motion.field14 = style->height * D_800A8AD4;
+        motion.fieldC = style->height * 3.96174f;
+        motion.field10 = style->height * 2.919177f;
+        motion.field14 = style->height * 8.116549f;
         motion.field1E = 0;
         packet.scale.x = 1.0f;
         packet.scale.z = 1.0f;
         packet.mode = 0x40000001;
         packet.field44 = 0xFF;
         packet.field45 = 0xFF;
-        packet.scale.y = 0.0f;
         packet.field18 = (motion.fieldC + motion.field10) * 0.5f;
         motion.field18 = packet.field18;
+        packet.scale.y = 0.0f;
         if (func_150ADA20() & 1) {
             packet.kind = 0x13;
         } else {
@@ -1513,34 +1506,36 @@ void func_15198110(CharacterFlamethrowerActor *arg0, s32 arg1) {
         packet.color[2] = 0;
         packet.color[3] = 0x68;
         packet.flags = 0x301;
-        next = &points[nextIndex];
+        // RULE-EXCEPTION: byte stride, the reference adds points first (0x1519836C addu $s2,$s1,$t6); &points[nextIndex] scores 10
+        next = (CharacterFlamethrowerFlamePoint *)((u8 *)points + nextIndex * sizeof(*points));
         motion.end = next->origin;
         motion.start = current->origin;
         do {
-            angleA = func_150ADA20();
-            angleB = func_150ADA20();
+            angleA = func_150ADA20() & 0xFF;
+            angleB = func_150ADA20() & 0xFF;
             cosA = func_151423D8(angleA - 0x40);
             sinA = func_151423D8(angleA);
             cosB = func_151423D8(angleB - 0x40);
             sinB = func_151423D8(angleB);
-            radius = next->radius * D_800A8AD8;
+            radius = next->radius * 0.8f;
             packet.life = func_150ADA20() % (style->lifeRange + 1) + style->life;
-            packet.start.x = next->position.x + radius * sinB * cosA;
-            packet.start.y = next->position.y + -radius * cosB;
-            packet.start.z = next->position.z + radius * sinB * sinA;
-            packet.end.x = current->position.x + radius * sinB * cosA;
-            packet.end.y = current->position.y + -radius * cosB;
-            packet.end.z = current->position.z + radius * sinB * sinA;
+            offset.x = radius * sinB * cosA;
+            offset.y = -radius * cosB;
+            offset.z = radius * sinB * sinA;
+            packet.start.x = next->position.x + offset.x;
+            packet.start.y = next->position.y + offset.y;
+            packet.start.z = next->position.z + offset.z;
+            packet.end.x = current->position.x + offset.x;
+            packet.end.y = current->position.y + offset.y;
+            packet.end.z = current->position.z + offset.z;
             result = func_1513D524(&packet, 0xA, 0xB, 0, 9, ((func_150ADA20() & 1) ? 1 : 0) | 2, 0x5C, 0xFF, 0);
             if (result != NULL) {
-                func_10022EC0((u8 *)result + 0x110, &motion, sizeof(motion));
+                func_10022EC0(&result->motion, &motion, sizeof(motion));
             }
-            *(f32 *)(state + 0x70) -= 1.0f;
-        } while (*(f32 *)(state + 0x70) > 1.0f);
+            state->unk70 -= 1.0f;
+        } while (state->unk70 > 1.0f);
     }
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_15198110 */
-#pragma GLOBAL_ASM("asm/nonmatchings/effects/characterflamethrower/func_15198110.s")
 
 typedef struct CharacterFlamethrowerPoint {
     Vec3f position;

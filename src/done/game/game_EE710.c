@@ -64,96 +64,99 @@ typedef struct {
     s32 transform;
 } FootActor;
 
-typedef struct {
-    u8 unk_0[0x170];
-    f32 groundHeight;
-} FootDust;
-
 void *func_15132A4C(void *, s32, s32, s32, u8, s32);
 void func_1514C2F0(f32, f32, f32, f32, u8, s8, s16, u8, s32, f32, s32, u8);
 f32 func_150ADA68(void);
 
+typedef struct FootSpawned {
+    u8 unk_0[0x170];
+    f32 height;
+} FootSpawned;
+
 /* Raw callers select foot 0 or 1 and supply the active actor. */
 void func_150C1260(FootActor *arg0, u8 arg1) {
     Vec3f position;
-    s32 index;
-    f32 average;
+    s32 joint;
+    f32 scale;
     FootParticle particle;
     f32 speed;
-    f32 cosine;
-    f32 sine;
+    f32 cosv;
+    f32 sinv;
     f32 size;
-    s32 count;
-    s32 direction;
-    FootDust *result;
     u8 angle;
+    s32 count;
+    FootSpawned *spawned;
+    f32 radius;
 
-    average = (arg0->scaleX + arg0->scaleY) * 0.5f;
-    if (arg0 != NULL && arg0->transform != 0) {
-        switch (arg1) {
-        case 0:
-            index = 0xD;
-            break;
-        case 1:
-            index = 0x11;
-            break;
-        }
-        func_15142314((void *)arg0->transform, index, &position.x);
-        func_1514C2F0(position.x, arg0->height, position.z, average * 80.0f, 0, 0x10, 0x10, 0, 0, average * 80.0f * 4.0f, 0, 0xFF);
-        func_15165F80(-1, (s32)position.x, (s32)((f32)(s32)arg0->height + 2.0f), (s32)position.z, 0xB, 0x13, 0, 0xFF, 0);
-        particle.field56 = 5;
-        particle.field50 = 0x29E8;
-        particle.field58 = 0;
-        particle.field5C = 0;
-        particle.field60 = 0xFF;
-        particle.field61 = 1;
-        particle.field62 = 0;
-        particle.field63 = 0;
-        particle.field64 = 0;
-        particle.field65 = 0;
-        particle.field66 = 0;
-        particle.field67 = 0;
-        particle.field68 = 0;
-        particle.field6A = 1;
-        particle.owner = arg0;
-        particle.field1C = 1.0f;
-        particle.field20 = 1.0f;
-        particle.field24 = 1.0f;
-        particle.field4 = 0.4f;
-        particle.field48 = 0.0f;
-        particle.field4C = -0.9f;
-        particle.field70 = arg0->channel;
-        particle.field72 = 0x10;
-        particle.field74 = 0xF;
-        count = (func_150ADA20() & 7) + 5;
-        direction = count - 1;
-        if (count != 0) {
-            do {
-                angle = func_150ADA20() & 0xFF;
-                speed = (func_150ADA68() * 0.9f + 0.1f) * 18.0f * average;
-                cosine = func_151423D8(angle - 0x40);
-                sine = func_151423D8(angle);
-                particle.field54 = (func_150ADA20() & 0x1F) + 0xF;
-                particle.field28 = average * 80.0f * cosine + position.x;
-                particle.field2C = arg0->height + 2.0f;
-                particle.field30 = average * 80.0f * sine + position.z;
-                particle.field34 = speed * cosine;
-                particle.field38 = speed;
-                particle.field3C = speed * sine;
-                size = (func_150ADA68() * 0.9f + 0.1f) * average * 2.23f;
-                particle.field8 = size;
-                particle.fieldC = size;
-                particle.field0 = size;
-                particle.field10 = func_150ADA68() * 360.0f;
-                particle.field14 = func_150ADA68() * 360.0f;
-                particle.field18 = func_150ADA68() * 360.0f;
-                particle.field40 = 25.0f - func_150ADA68() * 50.0f;
-                particle.field44 = 25.0f - func_150ADA68() * 50.0f;
-                result = func_15132A4C(&particle, 3, 0xFF, 4, 0xFF, 0);
-                if (result != NULL) {
-                    result->groundHeight = arg0->height;
-                }
-            } while (direction--);
+    scale = (arg0->scaleX + arg0->scaleY) * 0.5f;
+    if (arg0 == NULL) {
+        return;
+    }
+    if (arg0->transform == 0) {
+        return;
+    }
+    // RULE-EXCEPTION: uninitialised read, the reference stores joint only for feet 0 and 1 (0x150C12F0, 0x150C12F4) and loads its slot for every foot at 0x150C12FC
+    switch (arg1) {
+    case 0:
+        joint = 0xD;
+        break;
+    case 1:
+        joint = 0x11;
+        break;
+    }
+    func_15142314((void *)arg0->transform, joint, &position.x);
+    radius = scale * 80.0f;
+    func_1514C2F0(position.x, arg0->height, position.z, radius, 0, 0x10, 0x10, 0, 0, radius * 4.0f, 0, 0xFF);
+    func_15165F80(-1, (s32)position.x, (s32)((f32)(s32)arg0->height + 2.0f), (s32)position.z, 0xB, 0x13, 0, 0xFF, 0);
+    particle.field56 = 5;
+    particle.field50 = 0x29E8;
+    particle.field58 = 0;
+    particle.field5C = 0;
+    particle.field60 = 0xFF;
+    particle.field61 = 1;
+    particle.field62 = 0;
+    particle.field63 = 0;
+    particle.field64 = 0;
+    particle.field65 = 0;
+    particle.field66 = 0;
+    particle.field67 = 0;
+    particle.field68 = 0;
+    particle.field6A = 1;
+    particle.owner = arg0;
+    particle.field1C = 1.0f;
+    particle.field20 = 1.0f;
+    particle.field24 = 1.0f;
+    particle.field4 = 0.4f;
+    particle.field48 = 0.0f;
+    particle.field4C = -0.9f;
+    particle.field70 = arg0->channel;
+    particle.field72 = 0x10;
+    particle.field74 = 0xF;
+    count = (func_150ADA20() & 7) + 5;
+    while (count--) {
+        angle = func_150ADA20() & 0xFF;
+        speed = ((func_150ADA68() * 0.9f) + 0.1f) * 18.0f * scale;
+        cosv = func_151423D8(angle - 0x40);
+        sinv = func_151423D8(angle);
+        particle.field54 = (func_150ADA20() & 0x1F) + 0xF;
+        particle.field28 = (radius * cosv) + position.x;
+        particle.field2C = arg0->height + 2.0f;
+        particle.field38 = speed;
+        particle.field30 = (radius * sinv) + position.z;
+        particle.field34 = speed * cosv;
+        particle.field3C = speed * sinv;
+        size = ((func_150ADA68() * 0.9f) + 0.1f) * scale * 2.23f;
+        particle.field8 = size;
+        particle.fieldC = size;
+        particle.field0 = size;
+        particle.field10 = func_150ADA68() * 360.0f;
+        particle.field14 = func_150ADA68() * 360.0f;
+        particle.field18 = func_150ADA68() * 360.0f;
+        particle.field40 = 25.0f - (func_150ADA68() * 50.0f);
+        particle.field44 = 25.0f - (func_150ADA68() * 50.0f);
+        spawned = func_15132A4C(&particle, 3, 0xFF, 4, 0xFF, 0);
+        if (spawned != NULL) {
+            spawned->height = arg0->height;
         }
     }
 }

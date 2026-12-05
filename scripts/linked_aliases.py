@@ -31,6 +31,22 @@ DATA_ADDRESS = re.compile(r"D_([0-9A-Fa-f]{8})")
 # Raw GAME switch dispatches name external original tables by address; the
 # integrated build provides each at exactly that address.
 GAME_TABLE = re.compile(r"jtbl_([0-9A-Fa-f]{8})_game")
+# IDO calls its 64-bit runtime for a u64 shift written with the operator; the
+# raw reference names the same libultra ll.o helper by address. The addresses
+# follow from ll.o's fixed function order and the reviewed __ull_div/__ll_mul
+# entries in config/game/us-sdk.ld. A helper is only ever a jal target of a GAME
+# candidate, and the linked bytes still have to equal the ROM.
+COMPILER_RUNTIME = {"__ull_rshift": 0x10026800, "__ll_lshift": 0x100268A4}
+
+
+def runtime_alias(left: str, right: str) -> bool:
+    """One name is a compiler runtime helper and the other states its address."""
+    for helper, other in ((left, right), (right, left)):
+        match = ADDRESS.fullmatch(other)
+        if (helper in COMPILER_RUNTIME and other.startswith("func_") and match
+                and int(match[1], 16) == COMPILER_RUNTIME[helper]):
+            return True
+    return False
 
 
 def reviewed_empty_companion(obj: Object32, symbol: str, size: int) -> bool:
@@ -120,6 +136,9 @@ def address_alias_present(candidate: Object32, reference: Object32, symbol: str,
                 and DATA_ADDRESS.fullmatch(left[1][0]) and DATA_ADDRESS.fullmatch(right[1][0])
                 and left[1][0] != right[1][0]):
             return True
+        if (left and right and left[0] == right[0] == 4
+                and runtime_alias(left[1][0], right[1][0])):
+            return True
         # A literal address has no relocation at all. Eligibility is only a
         # reason to attempt the independent linked-byte proof, never equality.
         if literals and ((left is None) != (right is None)):
@@ -133,7 +152,7 @@ def definitions(obj: Object32, *, text_addresses: dict[str, int] | None = None,
                 text_section: int | None = None, text_base: int = 0,
                 private_sections: frozenset[int] = frozenset(),
                 game_tables: bool = False, function_addresses: bool = False,
-                relocations=None) -> dict[str, int] | None:
+                relocations=None, runtime_helpers: bool = False) -> dict[str, int] | None:
     result = {}
     for kind, (name, value, extent, section) in (obj.relocations.values()
                                                  if relocations is None else relocations):
@@ -146,6 +165,12 @@ def definitions(obj: Object32, *, text_addresses: dict[str, int] | None = None,
                 return None
             continue
         match = ADDRESS.fullmatch(name)
+        if (runtime_helpers and match is None and kind == 4 and not section
+                and name in COMPILER_RUNTIME):
+            if value != 0:
+                return None
+            result[name] = COMPILER_RUNTIME[name]
+            continue
         if match is None and game_tables and kind in (5, 6) and not section:
             match = GAME_TABLE.fullmatch(name)
         if kind not in (2, 4, 5, 6) or match is None:
@@ -331,7 +356,9 @@ def prepare(root: Path, candidate: Path, reference: Path, assembly: Path,
         eligible = address_alias_present(current, raw, symbol, size, empty_companion=empty_companion)
         if eligible and overlay != "debugger":
             # Preserve the existing game path and its restrictions unchanged.
-            current_symbols, raw_symbols = definitions(current), definitions(raw)
+            # Compiler runtime helpers are resolved for GAME candidates only.
+            current_symbols = definitions(current, runtime_helpers=True)
+            raw_symbols = definitions(raw)
         elif overlay == "debugger" and (eligible or si_literal_equivalent(
                 current, raw, symbol, size, empty_companion=empty_companion)):
             import linked_debugger_data
@@ -706,7 +733,8 @@ def game_definitions(obj: Object32, addresses: dict[str, int], section: int,
         return None
     return definitions(obj, text_addresses=addresses, text_section=section, text_base=base,
                        private_sections=frozenset() if rodata is None else frozenset({rodata}),
-                       game_tables=True, function_addresses=True, relocations=text_relocations)
+                       game_tables=True, function_addresses=True, relocations=text_relocations,
+                       runtime_helpers=True)
 
 
 def game_rodata_matches(root: Path, elf: Path, obj: Object32, rodata: int,

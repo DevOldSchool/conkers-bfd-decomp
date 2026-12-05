@@ -8,7 +8,6 @@
  * TODO: Implement these source-unit functions:
  * - func_150F03F8
  * - func_150F16DC
- * - func_150F1D10
  *
  * Unmatched members use generated GLOBAL_ASM placeholders below.
  */
@@ -820,16 +819,23 @@ extern u8 D_800A18D8[], D_800A18E0[];
 extern f32 D_800A18FC, D_800A1900, D_800A1904, D_800A1908;
 extern f32 D_800A190C, D_800A1910, D_800A1914, D_800A1918;
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_150F1D10 */
-void func_150F1D10(u8 *arg0, u8 arg1, s32 arg2) {
+typedef struct GameF1D10Actor {
+    u8 unk_0[0x14];
+    Vec3f position;
+    u8 unk_20[0x12C];
+    f32 unk_14C;
+    f32 unk_150;
+} GameF1D10Actor;
+
+void func_150F1D10(GameF1D10Actor *arg0, u8 arg1, s32 arg2) {
     Vec3f position;
     f32 scale;
 
     if (arg0 != NULL) {
-        position.x = *(f32 *)(arg0 + 0x14);
-        position.y = *(f32 *)(arg0 + 0x18) + 20.0f;
-        position.z = *(f32 *)(arg0 + 0x1C);
-        scale = (*(f32 *)(arg0 + 0x150) + *(f32 *)(arg0 + 0x14C)) * 0.5f;
+        position.x = arg0->position.x;
+        position.y = arg0->position.y + 20.0f;
+        position.z = arg0->position.z;
+        scale = (arg0->unk_14C + arg0->unk_150) * 0.5f;
         func_151D5404(&position, 506.0f, 1013.0f, 0.0009871669f, 15, 20, arg1, arg2);
         func_151D5334(&position, 506.0f, 1013.0f, 0.0009871669f, 5, arg1, arg2);
         func_151D5514(&position, arg1, arg2);
@@ -854,7 +860,9 @@ void func_150F1D10(u8 *arg0, u8 arg1, s32 arg2) {
             first.base.pitchRange = 0x2C;
             first.base.lifetime = 60;
             first.base.lifetimeRange = 20;
+            // RULE-EXCEPTION: * 1, the reference multiplies by 1.0 (0x150F1F4C lui $at,0x3F80; 0x150F1F5C mul.s $ft5,$ft4,$fv1); 1.0f * scale folds away and scores 1863
             first.base.field30 = 1 * scale;
+            // RULE-EXCEPTION: * 0, the reference multiplies by zero (0x150F1F58 mtc1 $zero,$ft0; 0x150F1F68 mul.s $ft1,$ft0,$fv1); 0.0f * scale folds away and scores 1492
             first.base.field34 = 0 * scale;
             first.field3C = 0.0f;
             first.field40 = 12;
@@ -884,5 +892,3 @@ void func_150F1D10(u8 *arg0, u8 arg1, s32 arg2) {
         }
     }
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_150F1D10 */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_11D830/func_150F1D10.s")

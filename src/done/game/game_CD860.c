@@ -52,7 +52,7 @@ extern u8 D_800C35EA;
 extern s8 D_8008FD90;
 extern s32 D_800D3840;
 GameCD860Actor *func_1505EEF4(s32);
-s32 func_150A29C8(s32, s32);
+s32 func_150A29C8(u32, u32);
 s32 func_150A2D84(s32, s32);
 s32 func_150A2EE4(s32, s32);
 s32 func_150A2FA4(s32, s32);

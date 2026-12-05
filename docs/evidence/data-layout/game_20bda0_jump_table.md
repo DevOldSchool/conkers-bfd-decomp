@@ -1,8 +1,9 @@
 # US switch tables for game_20BDA0
 
-The unit's `.rodata` holds two consecutive ten-entry word tables at
+The unit's `.rodata` holds the `func_151E0424` constant `0.05f` at
+`0x800AB990`, followed by two consecutive ten-entry word tables at
 `0x800AB994` (`jtbl_800AB994_game`, `func_151E22BC`) and `0x800AB9BC`
-(`func_151E2404`), 80 bytes in all.
+(`func_151E2404`), 84 bytes in all.
 
 ## func_151E22BC
 
@@ -35,15 +36,18 @@ through 9 through ten word-sized jump targets. The raw HI16/LO16 address pair
 ## Placement
 
 All twenty relocated words were compared with the checksum-validated US ROM
-(game-data base `0x80082B20`). The object's `.rodata` is 80 bytes of payload
-with no alignment tail. The ROM words after the second table
+(game-data base `0x80082B20`). The word at `0x800AB990` is `0x3D4CCCCD`
+(`0.05f`), the step factor `func_151E0424` multiplies by `D_800BE9E4`
+(`lwc1` at `0x151E085C`); the compiler emits it ahead of the two tables,
+which follow in source order. The object's `.rodata` is 84 bytes of payload;
+the compiled section is 96 bytes and its zero tail is trimmed. The ROM words after the second table
 (`0x40490FD0 0x3FC90FD0` at `0x800AB9E4`) belong to the following unit.
 
-The mapping in `config/game/us-rodata.ld` places this section at `0x800AB994`
-as informational data with `SUBALIGN(4)` and an exact 0x50-byte payload
-assertion; `config/data/us.json` records the owner at `0x800AB994`. The
+The mapping in `config/game/us-rodata.ld` places this section at `0x800AB990`
+as informational data with `SUBALIGN(4)` and an exact 0x54-byte payload
+assertion; `config/data/us.json` records the owner at `0x800AB990`. The
 remaining `GLOBAL_ASM` members emit no `.rodata`; their tables
-(`jtbl_800AB960`, `jtbl_800AB978`) and literals precede these tables in ROM.
+(`jtbl_800AB960`, `jtbl_800AB978`) precede the constant in ROM.
 Matching one of them grows the object's `.rodata`, which fails the exact size
 assertion, so the unit then needs a `scripts/split_game_rodata.py` layout as
 described in the [sub-pool record](game_rodata_literal_sub_pools.md).
