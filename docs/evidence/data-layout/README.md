@@ -30,7 +30,6 @@ Jump tables, literal pools and private storage have their own proof requirements
 - [US game_71820 look-at epsilon constants](game_71820_float_constants.md)
 - [US game_1B0740 slot-type switch and scale constants](game_1b0740_jump_table_constants.md)
 - [US game_20BDA0 record-index switch tables](game_20bda0_jump_table.md)
-- [US game_C4DC0 command switch tables and constants](game_c4dc0_jump_tables.md)
 - [US game_1B1600 shadow projection float constants](game_1b1600_float_constants.md)
 - [US game_1AC2F0 camera clamp, letterbox and fade constants](game_1ac2f0_float_constants.md)
 - [US game_17CAF0 particle float constants](game_17caf0_float_constants.md)

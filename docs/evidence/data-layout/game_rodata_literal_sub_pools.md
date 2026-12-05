@@ -164,9 +164,10 @@ ROM SHA1 `4cbadd3c4e0729dec46af64ad018050eada4f47a`, game-data base
 | game_AEB40 | 0x15C | 0x78 | 0x8009CD54 | table, sites 0x1D14 / 0x1D1C | unchanged (func_15083384) |
 | game_1483E0 | 0x0 | 0x20 | 0x800A3198 | table, sites 0x278 / 0x280 | func_1511B07C hatch modes 0..7 `1511B1BC 1511B1D8 1511B1E8 1511B1FC 1511B204 1511B228 1511B23C 1511B244` (round-35) |
 | game_1483E0 | 0x20 | 0x4 | 0x800A31B8 | pool (func_1511B07C) | `3CF5C28F` (0.03; former extern `D_800A31B8`; round-35) |
-| game_1483E0 | 0x24 | 0x10 | 0x800A31F8 | pool (func_1511CB44) | `3EE7EF9E 3DCCCCCD 3F4F5C29 463B8000` (0.453, 0.1, 0.81, 12000.0; round-32) |
-| game_1483E0 | 0x34 | 0xD8 | 0x800A3218 | table, sites 0x2EAC / 0x2EB4 | 54 sound-event targets ([record](game_1483e0_jump_table.md); unchanged) |
-| game_1483E0 | 0x10C | 0x2C | 0x800A32F0 | pool (func_1511DF6C) | `3FC28F5C 38C90FDB 38C90FDB 43FD8000 43D18000 3FB33333 3E851EB8 3E99999A 3CA3D70A 38C90FDB 3E851EB8` (1.52, 2pi/65536 ×2, 507.0, 419.0, 1.4, 0.26, 0.3, 0.02, 2pi/65536, 0.26; round-35) |
+| game_1483E0 | 0x24 | 0x4 | 0x800A31CC | pool (func_1511B7D4) | `3C8EFA35` (0.017453292, pi/180; former extern `D_800A31CC`; round-36) |
+| game_1483E0 | 0x28 | 0x10 | 0x800A31F8 | pool (func_1511CB44) | `3EE7EF9E 3DCCCCCD 3F4F5C29 463B8000` (0.453, 0.1, 0.81, 12000.0; round-32) |
+| game_1483E0 | 0x38 | 0xD8 | 0x800A3218 | table, sites 0x2EAC / 0x2EB4 | 54 sound-event targets ([record](game_1483e0_jump_table.md); unchanged) |
+| game_1483E0 | 0x110 | 0x2C | 0x800A32F0 | pool (func_1511DF6C) | `3FC28F5C 38C90FDB 38C90FDB 43FD8000 43D18000 3FB33333 3E851EB8 3E99999A 3CA3D70A 38C90FDB 3E851EB8` (1.52, 2pi/65536 ×2, 507.0, 419.0, 1.4, 0.26, 0.3, 0.02, 2pi/65536, 0.26; round-35) |
 | game_B4080 | 0x0 | 0x8 | 0x8009DA18 | pool (func_150896EC) | `3F91DE69 AD42C3CA` (f64 0.01745) |
 | game_B4080 | 0x8 | 0x20 | 0x8009DA24 | table, sites 0x3028 / 0x3030 | unchanged |
 | game_B4080 | 0x28 | 0x18 | 0x8009DA44 | pool (func_15089F9C) | `443B8000 455AC000 44BB8000 C9742400 BFC90FDB 40C90FDB` (round-24) |

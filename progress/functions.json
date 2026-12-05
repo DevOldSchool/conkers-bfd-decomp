@@ -10831,17 +10831,16 @@
       "symbol": "func_1506196C"
     },
     {
-      "deferred": {
-        "candidate_preserved": true,
-        "current_score": 3880,
-        "reason": "Corrected two actor byte-strides from CB0 to32C and actual25byte index buffer; fullwidth boundedindex matches raw unmasked increment. Score3555->3880, semantic fixes retained. Remaining global-base/stride hoisting adds saved registers and frame88vs80; no useful new hypothesis.",
-        "recorded_revision": "working-tree"
-      },
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "current_differences": 0,
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 420,
-          "state": "raw_asm",
+          "state": "matched",
           "symbol": "func_150619A8",
           "vram": "0x150619A8"
         }
@@ -65079,16 +65078,16 @@
       "symbol": "func_150979CC"
     },
     {
+      "deferred": {
+        "candidate_preserved": true,
+        "reason": "round-36 review CUT: zero needed two block-local frame-filler temps (index in 0x4E, id in 0x8D) that fail the padding/interchangeability tests; natural form CURRENT (266), frame 0x120 vs 0x128. Hint: two block-local frame words between 0x4E and 0x8D; any real local in 0x4E/0x55 + 0x85/0x8D closes it; zero variant build/us/manual-attempts/round-36/fA/func_15097A8C/hint_zero_full.c",
+        "recorded_revision": "working-tree"
+      },
       "overlay": "game",
       "regions": {
         "us": {
-          "evidence": {
-            "current_differences": 0,
-            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
-            "verified_revision": "working-tree"
-          },
           "size_bytes": 8584,
-          "state": "matched",
+          "state": "raw_asm",
           "symbol": "func_15097A8C",
           "vram": "0x15097A8C"
         }
@@ -80996,17 +80995,16 @@
       "symbol": "func_1511B51C"
     },
     {
-      "deferred": {
-        "candidate_preserved": true,
-        "current_score": 3548,
-        "reason": "New manual candidate, best reviewed CURRENT 3548 after initial plus two revisions (5465 invalid countdown, 4547, 3548). Typed mesh and valid two-entry neighbor array; correct old-value countdown. Pre-store rotated-coordinate snapshots improved scheduling; frame and register/scheduling mismatches remain. Requires flags == 0 as in raw stack-initialization path. Manual budget exhausted; preserve best candidate.",
-        "recorded_revision": "working-tree"
-      },
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "current_differences": 0,
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 592,
-          "state": "raw_asm",
+          "state": "matched",
           "symbol": "func_1511B7D4",
           "vram": "0x1511B7D4"
         }
@@ -91702,17 +91700,16 @@
       "symbol": "func_15103E40"
     },
     {
-      "deferred": {
-        "candidate_preserved": true,
-        "current_score": 4070,
-        "reason": "Fresh after unblock 2026-10-30: typed candidate CURRENT 3921/4070; this one has the exact reference frame (result/surface/bits above a 0x54-byte packet at 0x68, trail 0x54, 3-byte shades copy 0x50, offset 0x44, scale/shade homes). Residuals: raw keeps arg4 in a0 and copies to v1 (candidate loads v1), and the packet/trail store schedule differs throughout. Needs game_functions.h (added to the file) and s32 func_151BEEE0 return.",
-        "recorded_revision": "working-tree"
-      },
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "current_differences": 0,
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 720,
-          "state": "raw_asm",
+          "state": "matched",
           "symbol": "func_151BE850",
           "vram": "0x151BE850"
         }

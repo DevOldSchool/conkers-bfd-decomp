@@ -7,7 +7,6 @@
  *
  * TODO: Implement these source-unit functions:
  * - func_1511B51C
- * - func_1511B7D4
  * - func_1511BEBC
  * - func_1511D394
  *
@@ -314,7 +313,6 @@ f32 func_15047C00(f32);
 f32 func_15047D60(f32);
 extern u8 D_800A2F70;
 extern u8 D_800A2F71[];
-extern f32 D_800A31CC;
 extern u8 D_800BE9C0;
 
 typedef struct Game1483E0RotateVertex {
@@ -335,68 +333,62 @@ typedef struct Game1483E0RotateMesh {
     u8 pad40[0x3C];
     s32 updates;
     f32 previous[2];
+    u8 unk_88[0x18];
 } Game1483E0RotateMesh;
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_1511B7D4 CURRENT (3548) */
 void func_1511B7D4(Game1483E0RotateMesh *mesh) {
-    u8 *saved_pairs;
-    Game1483E0RotateMesh *neighbors[2];
     u8 *pairs;
     s32 count;
     s32 dx, dy;
-    f32 angle, sine, cosine, scale;
-    f32 x, y;
-    Game1483E0RotateMesh *neighbor;
-    Game1483E0RotateVertex *source;
-    Game1483E0RotateVertex *output;
-    s32 offset;
-    s16 z;
-    s32 rotated_x, rotated_y;
+    f32 angle, sine, cosine;
+    s32 x, y;
+    s32 rotated_y;
+    s32 z;
+    Game1483E0RotateMesh *neighbors[2];
 
     count = 0;
+    // RULE-EXCEPTION: uninitialised read, pairs and neighbors are set only when flags == 0 and the reference reloads their homes on both paths (0x1511B838 lw $t9,0x5C($sp); 0x1511B840 lw $s4,0x8C($sp); 0x1511B848 lw $t0,0x60($sp)); setting them unconditionally scores 1259
     if (mesh->flags == 0) {
+        pairs = D_800A2F71;
         count = D_800A2F70;
-        neighbors[0] = (Game1483E0RotateMesh *)((u8 *)mesh - 0xA0);
-        neighbors[1] = (Game1483E0RotateMesh *)((u8 *)mesh - 0x140);
-        saved_pairs = D_800A2F71;
+        neighbors[0] = mesh - 1;
+        neighbors[1] = mesh - 2;
     }
-    pairs = saved_pairs;
     if (mesh->previous[0] != neighbors[0]->angle ||
         mesh->previous[1] != neighbors[1]->angle) {
         mesh->previous[0] = neighbors[0]->angle;
-        mesh->updates = 2;
         mesh->previous[1] = neighbors[1]->angle;
+        mesh->updates = 2;
     }
     if (mesh->updates != 0) {
         mesh->updates--;
-        if (count != 0) {
-            count--;
-            scale = D_800A31CC;
-            do {
-                neighbor = neighbors[pairs[1]];
-                dx = neighbor->x - mesh->x;
-                angle = -neighbor->angle * scale;
-                dy = neighbor->y - mesh->y;
-                sine = func_15047D60(angle);
-                cosine = func_15047C00(angle);
-                offset = pairs[0] * 0x10;
-                source = (Game1483E0RotateVertex *)((u8 *)mesh->source + offset);
-                y = (f32)(source->y - dy);
-                x = (f32)(source->x - dx);
-                output = (Game1483E0RotateVertex *)((u8 *)mesh->buffers[D_800BE9C0] + offset);
-                z = source->z + mesh->z;
-                rotated_y = (s32)(y * cosine - x * sine) + dy + mesh->y;
-                rotated_x = (s32)(y * sine + x * cosine) + dx + mesh->x;
-                pairs += 2;
-                output->x = rotated_x;
-                mesh->buffers[D_800BE9C0][pairs[-2]].y = rotated_y;
-                mesh->buffers[D_800BE9C0][pairs[-2]].z = z;
-            } while (count-- != 0);
+        while (count--) {
+            dx = neighbors[pairs[1]]->x - mesh->x;
+            angle = -neighbors[pairs[1]]->angle * 0.017453292f;
+            dy = neighbors[pairs[1]]->y - mesh->y;
+            sine = func_15047D60(angle);
+            cosine = func_15047C00(angle);
+            // RULE-EXCEPTION: reuse, x, y and z hold the vertex while it is moved to the pivot, rotated and moved back (0x1511B924 subu $v1,$v1,$s2; 0x1511B92C subu $v0,$v0,$s1; 0x1511B964 addu $a1,$a1,$t7; 0x1511B99C addu $v0,$v0,$s1 update in place); one expression per coordinate scores 845 (x), 835 (y), 1511 (z), 590 (rotated x), 695 (rotated y)
+            x = mesh->source[pairs[0]].x;
+            y = mesh->source[pairs[0]].y;
+            z = mesh->source[pairs[0]].z;
+            x -= dx;
+            y -= dy;
+            rotated_y = (f32)y * cosine - (f32)x * sine;
+            x = (f32)y * sine + (f32)x * cosine;
+            y = rotated_y;
+            x += dx;
+            y += dy;
+            x += mesh->x;
+            y += mesh->y;
+            z += mesh->z;
+            mesh->buffers[D_800BE9C0][pairs[0]].x = x;
+            mesh->buffers[D_800BE9C0][pairs[0]].y = y;
+            mesh->buffers[D_800BE9C0][pairs[0]].z = z;
+            pairs += 2;
         }
     }
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_1511B7D4 */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_1483E0/func_1511B7D4.s")
 
 /* Call context: func_15188010: unique active project prototype */
 void func_15188010(s32, f32 *);

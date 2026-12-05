@@ -18,7 +18,6 @@
  * - func_1505E650
  * - func_1505E874
  * - func_1505F298
- * - func_150619A8
  * - func_15062800
  * - func_15062D10
  *
@@ -225,7 +224,9 @@ typedef struct Game83300AiActor {
     f32 unk_1F4;
     u8 unk_1F8[0x4];
     u8 unk_1FC;
-    u8 unk_1FD[0x1B];
+    u8 unk_1FD[0xE];
+    u8 unk_20B[4];
+    u8 unk_20F[0x9];
     s32 unk_218;
     u16 unk_21C;
     u8 unk_21E;
@@ -278,7 +279,9 @@ typedef struct Game83300AiActor {
     s32 unk_2E4;
     u8 unk_2E8[0x12];
     u8 unk_2FA;
-    u8 unk_2FB[0x21];
+    u8 unk_2FB[0x2];
+    u8 unk_2FD;
+    u8 unk_2FE[0x1E];
     Game83300AiTeam *team;
     u8 unk_320[0xC];
 } Game83300AiActor;
@@ -3484,6 +3487,7 @@ typedef struct Game83300CleanupActor {
     s32 allocation1D8;
     u8 pad1DC[0x84];
     s32 allocation260;
+    // RULE-EXCEPTION: value-neutral cast, pointer member converted at the call (move a0,v0 at +0x214); s32 members score 405/645
     void *allocations[3];
     u8 pad270[0x60];
     s32 allocation2D0;
@@ -3529,6 +3533,7 @@ void func_15060F28(u8 *arg0, s32 arg1) {
             if (((Game83300CleanupActor *)arg0)->header != NULL) {
                 Game83300CleanupHeader *header;
 
+                // RULE-EXCEPTION: once-used copy, header is re-read into a second register (move v1,v0 at +0xBC); a single read scores 610
                 header = ((Game83300CleanupActor *)arg0)->header;
                 if (header->flags & 0x20) {
                     header->released = 1;
@@ -3818,71 +3823,52 @@ s32 func_1506196C(u8 *arg0, s32 arg1) {
 s32 func_150623F4(u8 *);                            /* extern */
 void *func_15083E90(u8);                            /* extern */
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_150619A8 CURRENT (3880) */
 void func_150619A8(void) {
-    u8 sp5C[25];
-    s32 *var_s0;
-    s32 var_s0_2;
-    s32 var_s4_2;
-    s32 var_s6;
-    u8 *var_s5;
-    u8 temp_a0;
-    u8 temp_v0;
-    s32 var_s4;
-    u8 *temp_s3;
-    u8 *temp_v0_2;
-    u8 *var_s1;
+    s32 count;
+    s32 i;
+    u8 indices[25];
+    s32 j;
+    Game83300AiActor *other;
 
-    var_s6 = 0;
-    var_s0 = &D_800CC2D0;
-    var_s4 = 0;
-    do {
-        if (*(s32 *)((u8 *)var_s0 + 0) != 0) {
-            temp_v0 = *(u8 *)((u8 *)var_s0 + 0x2FD);
-            if (temp_v0 != 0) {
-                *(u8 *)((u8 *)var_s0 + 0x2FD) = (u8) (temp_v0 - 1);
-            }
-            func_150617BC((u8 *) var_s0);
-            if (func_150623F4((u8 *) var_s0) != 0) {
-                *(u8 *)((u8 *)var_s0 + 0x2FA) = (u8) (*(u8 *)((u8 *)var_s0 + 0x2FA) | 1);
-            } else {
-                *(u8 *)((u8 *)var_s0 + 0x2FA) = (u8) (*(u8 *)((u8 *)var_s0 + 0x2FA) & ~1);
-                if ((*(u8 *)((u8 *)var_s0 + 0x20B) != 0) || (*(u8 *)((u8 *)var_s0 + 0x20C) != 0) || (*(u8 *)((u8 *)var_s0 + 0x20D) != 0) || (*(u8 *)((u8 *)var_s0 + 0x20E) != 0)) {
-                    sp5C[var_s6] = var_s4;
-                    var_s6 += 1;
-                }
+    count = 0;
+    for (i = 0; i < 25; i++) {
+        Game83300AiActor *actor = &AI_ACTORS[i];
+
+        if (actor->kind == 0) {
+            continue;
+        }
+        if (actor->unk_2FD != 0) {
+            actor->unk_2FD--;
+        }
+        func_150617BC((u8 *)actor);
+        if (func_150623F4((u8 *)actor) != 0) {
+            actor->unk_2FA |= 1;
+        } else {
+            actor->unk_2FA &= ~1;
+            if (actor->unk_20B[0] != 0 || actor->unk_20B[1] != 0 || actor->unk_20B[2] != 0 || actor->unk_20B[3] != 0) {
+                indices[count] = i;
+                count++;
             }
         }
-        var_s4 += 1;
-        var_s0 = (s32 *)((u8 *)var_s0 + 0x32C);
-    } while ((s32) var_s4 < 0x19);
-    if (var_s6 != 0) {
-        var_s4_2 = 0;
-        if (var_s6 > 0) {
-            var_s5 = sp5C;
-            do {
-                temp_s3 = (void *)((*var_s5 * 0x32C) + (u8 *)&D_800CC2D0);
-                var_s1 = temp_s3;
-                var_s0_2 = 0;
-loop_16:
-                temp_a0 = *(u8 *)((u8 *)var_s1 + 0x20B);
-                if ((temp_a0 != 0) && (temp_v0_2 = func_15083E90(temp_a0), (temp_v0_2 != 0)) && (*(u8 *)((u8 *)temp_v0_2 + 0x2FA) & 1)) {
-                    *(u8 *)((u8 *)temp_s3 + 0x2FA) = (u8) (*(u8 *)((u8 *)temp_s3 + 0x2FA) | 1);
-                } else {
-                    var_s0_2 += 1;
-                    var_s1 += 1;
-                    if (var_s0_2 != 4) {
-                        goto loop_16;
+    }
+    if (count != 0) {
+        for (i = 0; i < count; i++) {
+            // RULE-EXCEPTION: once-used index copy, without it IDO hoists the 0x32C multiply (li s7,812 + multu replace the sll/subu chain at 0x15061A94); AI_ACTORS[indices[i]] scores 2325
+            s32 index = indices[i];
+            Game83300AiActor *target = &AI_ACTORS[index];
+
+            for (j = 0; j < 4; j++) {
+                if (target->unk_20B[j] != 0) {
+                    other = func_15083E90(target->unk_20B[j]);
+                    if (other != NULL && (other->unk_2FA & 1)) {
+                        target->unk_2FA |= 1;
+                        break;
                     }
                 }
-                var_s4_2 += 1;
-                var_s5 += 1;
-            } while (var_s4_2 != var_s6);
+            }
         }
     }
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_150619A8 */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_83300/func_150619A8.s")
 /* Shared model-specific updates. The 0x15061FA8..0x1506208C branch selects
  * model 75 (Haybot); within that branch +0x69 is its selector phase.
  * Do not name this entire routine or the shared actor field after Haybot.

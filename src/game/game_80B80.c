@@ -313,6 +313,7 @@ void func_15054F74(Game80B80Actor *arg0) {
             target = arg0->yaw - 0x800;
         }
         yaw = arg0->yaw;
+        // RULE-EXCEPTION: reuse, target holds the yaw delta; a separate s16 delta grows the frame 0x58->0x60 (score 191)
         target -= yaw;
         target /= 3;
         arg0->yaw = yaw + target;
