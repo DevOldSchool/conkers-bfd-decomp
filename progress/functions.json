@@ -73715,7 +73715,7 @@
           "vram": "0x151BEB20"
         }
       },
-      "source": "src/game/game_1EBFD0.c",
+      "source": "src/done/game/game_1EBFD0.c",
       "symbol": "func_151BEB20"
     },
     {
@@ -73733,26 +73733,25 @@
           "vram": "0x151BEC94"
         }
       },
-      "source": "src/game/game_1EBFD0.c",
+      "source": "src/done/game/game_1EBFD0.c",
       "symbol": "func_151BEC94"
     },
     {
-      "deferred": {
-        "candidate_preserved": true,
-        "current_score": 86,
-        "reason": "natural CURRENT (86), frame 0xA8 vs 0xB0; hint: a once-used copy origin = arg0->position (or any unused declaration) reaches 0 by padding the frame 8 bytes; rejected in round-34 review as frame padding",
-        "recorded_revision": "working-tree"
-      },
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "current_differences": 0,
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 476,
-          "state": "raw_asm",
+          "state": "matched",
           "symbol": "func_151BECB8",
           "vram": "0x151BECB8"
         }
       },
-      "source": "src/game/game_1EBFD0.c",
+      "source": "src/done/game/game_1EBFD0.c",
       "symbol": "func_151BECB8"
     },
     {
@@ -73770,7 +73769,7 @@
           "vram": "0x151BEE94"
         }
       },
-      "source": "src/game/game_1EBFD0.c",
+      "source": "src/done/game/game_1EBFD0.c",
       "symbol": "func_151BEE94"
     },
     {
