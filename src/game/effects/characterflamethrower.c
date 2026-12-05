@@ -12,8 +12,6 @@
  *
  * TODO: Implement these source-unit functions:
  * - func_15195AA8
- * - func_15195DD4
- * - func_15195FF0
  * - func_15196B4C
  * - func_15198110
  * - func_1519897C
@@ -272,7 +270,9 @@ typedef struct CharacterFlamethrowerPanel {
     struct CharacterFlamethrowerBinding *bindings;
     s16 first[5];
     s16 second[5];
-    u8 pad30[0xC];
+    u8 unk_30[5];
+    u8 unk_35[5];
+    u8 unk_3A[2];
 } CharacterFlamethrowerPanel;
 
 CharacterFlamethrowerPanel *func_15195984(s32 identity, s32 dimensions, s32 position, s32 doubled) {
@@ -383,7 +383,7 @@ s32 func_15195AA8(s32 arg0, s32 arg1, s32 arg2, s32 arg3,
                 }
                 if (first_slot < 5) {
                     panel->first[first_slot] = index;
-                    panel->pad30[first_slot] = count;
+                    panel->unk_30[first_slot] = count;
                 }
             } else {
                 second_slot = 0;
@@ -392,7 +392,7 @@ s32 func_15195AA8(s32 arg0, s32 arg1, s32 arg2, s32 arg3,
                 }
                 if (second_slot < 5) {
                     panel->second[second_slot] = index;
-                    panel->pad30[second_slot + 5] = count;
+                    panel->unk_35[second_slot] = count;
                 }
             }
         }
@@ -445,14 +445,14 @@ void func_15195D00(CharacterFlamethrowerDispatch *owner, s32 identity, s32 kind,
 extern u8 D_800BEAC0;
 s32 func_15195868(Gfx *, s32, s32, s32 *);
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_15195DD4 CURRENT (1720) */
 CharacterFlamethrowerPanel *func_15195DD4(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6) {
-    s32 dimensions;
-    s32 index;
-    s16 short_index;
-    s32 count;
     s32 occurrence;
+    s32 index;
+    s32 dimensions;
+    s32 count;
     s32 key;
+    s32 position;
+    // RULE-EXCEPTION: uninitialised read, panel is returned unset when the first lookup fails; the reference loads its never-stored home (lw $s0,0x44($sp) at 0x15195E34), panel = 0 adds move $s0,$zero (scores 400)
     CharacterFlamethrowerPanel *panel;
 
     occurrence = arg3;
@@ -465,63 +465,50 @@ CharacterFlamethrowerPanel *func_15195DD4(s32 arg0, s32 arg1, s32 arg2, s32 arg3
     if (arg3 == -1) {
         occurrence = 0;
     }
-scan:
-    index = func_15195868(arg0, arg1, occurrence, &count);
-    if (index == -1) {
-        arg3 = 0;
-        goto next;
-    }
-    if (arg1 == 0) {
-        arg1 = D_800E08F0;
-    }
-    if (arg4 != 0) {
-        key = -1;
-    } else {
-        key = arg1;
-    }
-    panel = (CharacterFlamethrowerPanel *)D_800E08E8;
-    short_index = index;
-    if (panel != 0 && key != panel->identity) {
-search:
-        panel = (CharacterFlamethrowerPanel *)panel->links.previous;
-        if (panel != 0) {
-            if (key != panel->identity) {
-                goto search;
+    do {
+        index = func_15195868((Gfx *)arg0, arg1, occurrence, &count);
+        if (index == -1) {
+            arg3 = 0;
+            continue;
+        }
+        if (arg1 == 0) {
+            arg1 = D_800E08F0;
+        }
+        if (arg4 != 0) {
+            key = -1;
+        } else {
+            key = arg1;
+        }
+        panel = (CharacterFlamethrowerPanel *)D_800E08E8;
+        while (panel != 0 && key != panel->identity) {
+            panel = (CharacterFlamethrowerPanel *)panel->links.previous;
+        }
+        dimensions = ((Gfx *)arg0)[index].words.w1;
+        position = ((Gfx *)arg0)[index].words.w0;
+        if (panel == 0) {
+            panel = func_15195984(arg1, dimensions, position, arg2);
+            if (panel != 0) {
+                arg4 = 0;
+                panel->control12 = arg5;
+                panel->control13 = arg6;
+            } else {
+                return 0;
             }
-        }
-    }
-    key = arg0 + index * 8;
-    dimensions = *(s32 *)(key + 4);
-    key = *(s32 *)key;
-    if (panel == 0) {
-        panel = func_15195984(arg1, dimensions, key, arg2);
-        if (panel != 0) {
+        } else {
+            index = func_15195A84(index, (s32)panel, dimensions, arg2);
             arg4 = 0;
-            panel->control12 = arg5;
-            panel->control13 = arg6;
-            goto bind;
         }
-        return 0;
-    }
-    arg4 = 0;
-    index = func_15195A84(short_index, (s32)panel, dimensions, arg2);
-bind:
-    if (panel->active < count) {
-        panel->active = count;
-    }
-    func_15195D00((CharacterFlamethrowerDispatch *)panel, arg0, index, count);
-    occurrence++;
-next:
-    if (arg3 != -1) {
-        if (arg1 == D_800E08F0) {
-            D_800E08F0--;
+        if (panel->active < count) {
+            panel->active = count;
         }
-        return panel;
+        func_15195D00((CharacterFlamethrowerDispatch *)panel, arg0, index, count);
+        occurrence++;
+    } while (arg3 == -1);
+    if (arg1 == D_800E08F0) {
+        D_800E08F0--;
     }
-    goto scan;
+    return panel;
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_15195DD4 */
-#pragma GLOBAL_ASM("asm/nonmatchings/effects/characterflamethrower/func_15195DD4.s")
 
 
 CharacterFlamethrowerPanel *func_15195FB0(
@@ -538,8 +525,7 @@ CharacterFlamethrowerPanel *func_15195FB0(
 
 extern s32 D_800BE9E4;
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_15195FF0 CURRENT (2081) */
-void func_15195FF0(u8 *arg0, u8 *arg1) {
+void func_15195FF0(s32 arg0, s32 arg1) {
     s32 index;
     u32 commands[8];
     CharacterFlamethrowerPanel *panel;
@@ -551,87 +537,73 @@ void func_15195FF0(u8 *arg0, u8 *arg1) {
     s32 tileY;
     s32 count;
     s32 slot;
-    s32 offset;
-    u32 *destination;
     CharacterFlamethrowerBinding *binding;
-    CharacterFlamethrowerBinding *next;
 
     panel = (CharacterFlamethrowerPanel *)D_800E08E8;
-    if (panel != 0) {
-        do {
-            x = panel->position[0];
-            y = panel->position[1];
-            width = panel->width;
-            height = panel->height;
-            tileX = x / 8 + 2;
-            tileY = y / 8 + 2;
-            if (tileX >= width) {
-                tileX -= width;
+    while (panel != 0) {
+        width = panel->width;
+        height = panel->height;
+        x = panel->position[0];
+        y = panel->position[1];
+        tileX = x / 8 + 2;
+        tileY = y / 8 + 2;
+        if (tileX >= width) {
+            tileX -= width;
+        }
+        if (tileY >= height) {
+            tileY -= height;
+        }
+        for (count = 0; count < 8 && count < panel->active; count++) {
+            commands[count] = ((tileX & 0xFFF) << 12) | 0xF2000000 | (tileY & 0xFFF);
+            tileX /= 2;
+            tileY /= 2;
+        }
+        width *= 8;
+        height *= 8;
+        if (D_800BEAC0 == 0) {
+            x += (s8)panel->control12 * D_800BE9E4;
+            y += (s8)panel->control13 * D_800BE9E4;
+        }
+        if (x < 0) {
+            x += width;
+        } else if (x >= width) {
+            x -= width;
+        }
+        if (y < 0) {
+            y += height;
+        } else if (y >= height) {
+            y -= height;
+        }
+        panel->position[0] = x;
+        panel->position[1] = y;
+        for (slot = 0; slot < 5 && panel->first[slot] != -1; slot++) {
+            index = panel->first[slot];
+            for (count = 0; count < panel->unk_30[slot]; count++) {
+                *(u32 *)(arg0 + (index + count * 2) * 8) = commands[count];
             }
-            if (tileY >= height) {
-                tileY -= height;
+        }
+        for (slot = 0; slot < 5 && panel->second[slot] != -1; slot++) {
+            index = panel->second[slot];
+            for (count = 0; count < panel->unk_35[slot]; count++) {
+                *(u32 *)(arg1 + (index + count * 2) * 8) = commands[count];
             }
-            for (count = 0; count < 8 && count < panel->active;) {
-                commands[count++] = ((tileX & 0xFFF) << 12) | 0xF2000000 | (tileY & 0xFFF);
-                tileX /= 2;
-                tileY /= 2;
+        }
+        binding = panel->bindings;
+        while (binding != 0) {
+            index = binding->kind;
+            for (count = 0; count < binding->flags; count++) {
+                *(u32 *)(binding->identity + (index + count * 2) * 8) = commands[count];
             }
-            width *= 8;
-            height *= 8;
-            if (D_800BEAC0 == 0) {
-                x += (s8)panel->control12 * D_800BE9E4;
-                y += (s8)panel->control13 * D_800BE9E4;
+            // RULE-EXCEPTION: redundant test, the reference tests next before copying it (0x151962D8 beqz $v0, or $t3,$zero,$zero then or $t3,$v0,$zero); binding = binding->next scores 920
+            if (binding->next != 0) {
+                binding = binding->next;
+            } else {
+                binding = 0;
             }
-            if (x < 0) x += width;
-            else if (x >= width) x -= width;
-            if (y < 0) y += height;
-            else if (y >= height) y -= height;
-            panel->position[0] = x;
-            panel->position[1] = y;
-            for (slot = 0; slot < 5 && panel->first[slot] != -1; slot++) {
-                index = panel->first[slot];
-                count = 0;
-                if (panel->pad30[slot] > 0) {
-                    destination = (u32 *)(arg0 + index * 8);
-                    do {
-                        *destination = commands[count];
-                        count++;
-                        destination += 4;
-                    } while (count < panel->pad30[slot]);
-                }
-            }
-            for (slot = 0; slot < 5 && panel->second[slot] != -1; slot++) {
-                index = panel->second[slot];
-                count = 0;
-                if (panel->pad30[slot + 5] > 0) {
-                    destination = (u32 *)(arg1 + index * 8);
-                    do {
-                        *destination = commands[count];
-                        count++;
-                        destination += 4;
-                    } while (count < panel->pad30[slot + 5]);
-                }
-            }
-            binding = panel->bindings;
-            if (binding != 0) {
-                do {
-                    index = binding->kind;
-                    offset = index * 8;
-                    for (count = 0; count < binding->flags; count++) {
-                        *(u32 *)(binding->identity + offset) = commands[count];
-                        offset += 16;
-                    }
-                    next = binding->next;
-                    binding = 0;
-                    if (next != 0) binding = next;
-                } while (binding != 0);
-            }
-            panel = (CharacterFlamethrowerPanel *)panel->links.previous;
-        } while (panel != 0);
+        }
+        panel = (CharacterFlamethrowerPanel *)panel->links.previous;
     }
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_15195FF0 */
-#pragma GLOBAL_ASM("asm/nonmatchings/effects/characterflamethrower/func_15195FF0.s")
 
 void func_15196318(CharacterFlamethrowerControl *arg0, s32 arg1, s32 arg2) {
     if (arg0 != 0) {

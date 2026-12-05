@@ -1,9 +1,28 @@
-# US switch table for game_20BDA0
+# US switch tables for game_20BDA0
+
+The unit's `.rodata` holds two consecutive ten-entry word tables at
+`0x800AB994` (`jtbl_800AB994_game`, `func_151E22BC`) and `0x800AB9BC`
+(`func_151E2404`), 80 bytes in all.
+
+## func_151E22BC
+
+`func_151E22BC` copies a ten-byte profile record into `D_800E0BE0` and
+dispatches the record index 0 through 9 through `jtbl_800AB994_game`.
+
+| Selector | Target | Body |
+| --- | --- | --- |
+| 0 | `0x151E2384` | `state[4] = record[5]` |
+| 1, 2 | `0x151E2390` | `state[0xD..0xE] = record[5..6]` |
+| 3, 4, 6 | `0x151E23E0` | none (shared tail) |
+| 5 | `0x151E23B0` | `state[0x11] = 0`, `state[0x12] = record[5]` |
+| 7 | `0x151E23A4` | `state[0x12] = record[5]` |
+| 8, 9 | `0x151E23C0` | `state[7]`, `state[0x13]`, `state[0x11]`, `state[3]` |
+
+## func_151E2404
 
 `func_151E2404` copies a ten-byte record and dispatches the record index 0
 through 9 through ten word-sized jump targets. The raw HI16/LO16 address pair
-(`0x151E247C`/`0x151E2484`) identifies the table at `0x800AB9BC` in the
-separately loaded US game-data archive.
+(`0x151E247C`/`0x151E2484`) identifies the table at `0x800AB9BC`.
 
 | Selector | Target | Body |
 | --- | --- | --- |
@@ -13,21 +32,21 @@ separately loaded US game-data archive.
 | 5, 7 | `0x151E24B0` | `record[5] = source[0x12]` |
 | 8, 9 | `0x151E24BC` | `record[5] = source[7]`, `record[6] = source[0x13]` |
 
-All ten relocated words were independently compared with the checksum-validated
-US ROM using `rom_game_data` from `scripts/verify_game_rodata.py` (game-data base
-`0x80082B20`). The object contains a 48-byte `.rodata` section, ten word
-relocations against `.text`, 40 payload bytes and eight zero alignment bytes.
-The ROM words after the table (`0x40490FD0 0x3FC90FD0` at `0x800AB9E4`) belong
-to the following unit, so the alignment bytes are checked in the object only.
+## Placement
 
-The mapping in `config/game/us-rodata.ld` places this section at `0x800AB9BC`
-as informational data with `SUBALIGN(4)`, an exact 48-byte size assertion and a
-40-byte payload-size symbol. The other `game_20BDA0` members are `GLOBAL_ASM`
-and emit no `.rodata`; their tables (`jtbl_800AB960`, `jtbl_800AB978`,
-`jtbl_800AB994`) and literals precede this table in ROM. Matching one of them
-grows the object's `.rodata`, which fails the exact size assertion, so the
-unit then needs a `scripts/split_game_rodata.py` layout as described in the
-[sub-pool record](game_rodata_literal_sub_pools.md).
+All twenty relocated words were compared with the checksum-validated US ROM
+(game-data base `0x80082B20`). The object's `.rodata` is 80 bytes of payload
+with no alignment tail. The ROM words after the second table
+(`0x40490FD0 0x3FC90FD0` at `0x800AB9E4`) belong to the following unit.
+
+The mapping in `config/game/us-rodata.ld` places this section at `0x800AB994`
+as informational data with `SUBALIGN(4)` and an exact 0x50-byte payload
+assertion; `config/data/us.json` records the owner at `0x800AB994`. The
+remaining `GLOBAL_ASM` members emit no `.rodata`; their tables
+(`jtbl_800AB960`, `jtbl_800AB978`) and literals precede these tables in ROM.
+Matching one of them grows the object's `.rodata`, which fails the exact size
+assertion, so the unit then needs a `scripts/split_game_rodata.py` layout as
+described in the [sub-pool record](game_rodata_literal_sub_pools.md).
 
 ## Dispatch shape
 

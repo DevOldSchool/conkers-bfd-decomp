@@ -1957,7 +1957,7 @@ typedef struct Game49D30Object {
     u16 field_282;
 } Game49D30Object;
 
-void func_1507E7E4(void *, u8, u8, s32, s32);
+void func_1507E7E4(void *, u8, u8, u16, s32);
 void *func_15083E90(u8);
 extern void *D_800C35C8[];
 extern void *D_800C35F0[];

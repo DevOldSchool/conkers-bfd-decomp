@@ -325,7 +325,7 @@ typedef struct {
     u8 pad0[0x34];
     Vec3f position, direction;
     u8 pad4C[0xC];
-    volatile u32 flags;
+    u32 flags;
     u8 pad5C[0x114];
     Game127060SecondParams params;
 } Game127060Second;
@@ -351,25 +351,17 @@ typedef struct {
     Game127060Group group;
 } Game127060Effect;
 
-void func_15145EA4(s32 *, s32 *, s32, s32);
+void func_15145EA4(f32 **, f32 **, s32, s32);
 extern Vec3f D_800A1CCC, D_800A1CD8, D_800A1CE4, D_800A1CF0;
 extern f32 D_800A1D94;
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_150FA1B8 CURRENT (2446) */
+#if 0 /* CONKER_DEFERRED_CANDIDATE func_150FA1B8 CURRENT (8) */
 void func_150FA1B8(Game127060Effect *effect) {
+    Game127060Owner *owner;
+    Game127060Group *group;
     Vec3f first[2];
     Vec3f second[2];
-    Vec3f *inputs[4];
-    Vec3f *outputs[4];
-    Game127060Group *group;
-    Game127060Owner *owner;
-    void *object;
-    s32 i;
-    u32 next;
-    Game127060Group *cursor;
-    Game127060FirstParams *firstParams;
-    Game127060SecondParams *secondParams;
-    f32 width, height, size;
+    u8 k;
 
     owner = effect->group.owner;
     group = &effect->group;
@@ -378,76 +370,72 @@ void func_150FA1B8(Game127060Effect *effect) {
         return;
     }
     if (owner->transform) {
-        inputs[0] = &D_800A1CCC;
-        inputs[1] = &D_800A1CD8;
-        inputs[2] = &D_800A1CE4;
-        inputs[3] = &D_800A1CF0;
-        outputs[0] = &first[0];
-        outputs[1] = &first[1];
-        outputs[2] = &second[0];
-        outputs[3] = &second[1];
-        func_15145EA4((s32 *)inputs, (s32 *)outputs, (s32)&owner->transform[1], 4);
-        i = 0;
-        do {
-            cursor = (Game127060Group *)((u8 *)group + i * 4);
-            object = cursor->first[0];
-            if (object) {
-                ((Game127060First *)object)->params.flags |= 1;
-                ((Game127060First *)object)->position = first[i];
-                ((Game127060First *)object)->direction = second[i];
+        f32 *inputs[4];
+        f32 *outputs[4];
+        u8 i;
+
+        inputs[0] = &D_800A1CCC.x;
+        inputs[1] = &D_800A1CD8.x;
+        inputs[2] = &D_800A1CE4.x;
+        inputs[3] = &D_800A1CF0.x;
+        outputs[0] = &first[0].x;
+        outputs[1] = &first[1].x;
+        outputs[2] = &second[0].x;
+        outputs[3] = &second[1].x;
+        func_15145EA4(inputs, outputs, (s32)&owner->transform[1], 4);
+        for (i = 0; i < 2; i++) {
+            if (group->first[i] != NULL) {
+                Game127060First *firstObject = group->first[i];
+
+                firstObject->params.flags |= 1;
+                firstObject->position = first[i];
+                firstObject->direction = second[i];
             }
-            object = cursor->second[0];
-            if (object) {
-                next = ((Game127060Second *)object)->flags | 2;
-                ((Game127060Second *)object)->flags = next;
-                ((Game127060Second *)object)->flags = next & ~4;
-                ((Game127060Second *)object)->position = first[i];
-                ((Game127060Second *)object)->direction = second[i];
+            if (group->second[i] != NULL) {
+                Game127060Second *secondObject = group->second[i];
+
+                secondObject->flags |= 2;
+                secondObject->flags &= ~4;
+                secondObject->position = first[i];
+                secondObject->direction = second[i];
             }
-            next = (i + 1) & 0xFF;
-            i = next;
-        } while (i < 2);
+        }
     } else {
-        i = 0;
-        do {
-            cursor = (Game127060Group *)((u8 *)group + i * 4);
-            object = cursor->first[0];
-            if (object) {
-                firstParams = &((Game127060First *)object)->params;
+        u8 j;
+
+        for (j = 0; j < 2; j++) {
+            if (group->first[j] != NULL) {
+                Game127060FirstParams *firstParams = &group->first[j]->params;
+
                 firstParams->flags &= ~1;
             }
-            object = cursor->second[0];
-            if (object) ((Game127060Second *)object)->flags &= ~2;
-            next = (i + 1) & 0xFF;
-            i = next;
-        } while (i < 2);
+            if (group->second[j] != NULL) {
+                group->second[j]->flags &= ~2;
+            }
+        }
     }
-    height = 15.0f;
-    width = 6.0f;
-    size = D_800A1D94;
-    i = 0;
-    do {
-        cursor = (Game127060Group *)((u8 *)group + i * 4);
-        object = cursor->first[0];
-        if (object) {
-            firstParams = &((Game127060First *)object)->params;
+    for (k = 0; k < 2; k++) {
+        if (group->first[k] != NULL) {
+            Game127060FirstParams *firstParams = &group->first[k]->params;
+
             if (effect->age < 10) {
                 firstParams->width = 0.0f;
                 firstParams->height = 0.0f;
             } else {
-                firstParams->width = width;
-                firstParams->height = height;
+                firstParams->width = 6.0f;
+                firstParams->height = 15.0f;
             }
         }
-        object = cursor->second[0];
-        if (object) {
-            secondParams = &((Game127060Second *)object)->params;
-            if (effect->age < 10) secondParams->size = 0.0f;
-            else secondParams->size = size;
+        if (group->second[k] != NULL) {
+            Game127060SecondParams *secondParams = &group->second[k]->params;
+
+            if (effect->age < 10) {
+                secondParams->size = 0.0f;
+            } else {
+                secondParams->size = 1.3060001f;
+            }
         }
-        next = (i + 1) & 0xFF;
-        i = next;
-    } while (i < 2);
+    }
 }
 #endif /* CONKER_DEFERRED_CANDIDATE func_150FA1B8 */
 #pragma GLOBAL_ASM("asm/nonmatchings/game_127060/func_150FA1B8.s")

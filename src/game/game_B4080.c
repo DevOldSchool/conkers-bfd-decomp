@@ -6,19 +6,16 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_reconciled_empty_stub_splits.md
  *
  * TODO: Implement these source-unit functions:
- * - func_15086D94
  * - func_15087350
  * - func_150883B0
  * - func_1508907C
  * - func_150891E8
  * - func_1508A6FC
  * - func_1508B3F8
- * - func_1508BC20
  * - func_1508BF14
  * - func_1508C5B8
  * - func_1508CAD8
  * - func_1508D850
- * - func_1508DA1C
  * - func_1508DC24
  * - func_1508E89C
  *
@@ -90,104 +87,87 @@ s32 func_15086D48(s32 arg0) {
 }
 u8 func_15085DA8(f32);
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_15086D94 CURRENT (7578) */
-f32 func_15086D94(f32 arg0, f32 arg1, volatile f32 arg2, volatile f32 arg3, f32 arg4) {
-    volatile f32 sp54;
-    volatile f32 sp50;
-    f32 temp_fa0;
-    f32 temp_fa0_2;
-    f32 temp_fa1;
-    f32 temp_fs0;
-    f32 temp_fs2;
-    f32 temp_fs3;
-    f32 temp_ft4;
-    f32 temp_ft5;
-    f32 temp_fv0;
-    f32 temp_fv0_2;
-    f32 temp_fv1;
-    f32 temp_fv1_2;
-    f32 var_fs0;
-    f32 var_fs4;
-    f32 var_ft4;
-    s16 temp_a0;
-    s16 temp_a2;
-    s16 temp_a3;
-    s16 temp_v1_2;
-    s32 temp_v0;
-    s32 var_t0;
-    s32 var_t3;
-    u8 temp_v1;
-    u8 *temp_a1;
-    u8 *temp_t2;
-    u8 *var_t1;
+typedef struct GameB4080PathNode {
+    /* 0x0 */ s16 pos[3];
+    /* 0x6 */ u8 unk_06[3];
+    /* 0x9 */ u8 links[5];
+    /* 0xE */ u8 type;
+    /* 0xF */ u8 unk_0F;
+} GameB4080PathNode;
 
-    temp_v0 = func_15085DA8(arg1);
-    var_t3 = 0;
-    sp50 = 100.0f;
-    if (D_80087290 > 0) {
-        var_fs4 = sp54;
-        do {
-            temp_t2 = (void *)((var_t3 * 0x10) + D_800D2350);
-            if (*(u8 *)((u8 *)temp_t2 + 0xE) == 1) {
-                var_t0 = 0;
-                var_t1 = temp_t2;
-                if (temp_v0 == *(u8 *)((u8 *)temp_t2 + 6)) {
-                    do {
-                        temp_v1 = *(u8 *)((u8 *)var_t1 + 9);
-                        var_t0 += 1;
-                        if ((temp_v1 != 0xFF) && (var_t3 < (s32) temp_v1)) {
-                            temp_a1 = (void *)((temp_v1 * 0x10) + D_800D2350);
-                            if (*(u8 *)(temp_a1 + 0xE) == 1) {
-                                temp_a2 = *(s16 *)(temp_a1 + 4);
-                                temp_v1_2 = *(s16 *)(temp_t2 + 4);
-                                temp_a0 = *(s16 *)(temp_t2 + 0);
-                                temp_a3 = *(s16 *)(temp_a1 + 0);
-                                temp_fa0 = (f32)(temp_a2 - temp_v1_2);
-                                temp_fs2 = (f32)temp_a0;
-                                temp_fs3 = (f32)temp_v1_2;
-                                temp_fa1 = -(f32)(temp_a3 - temp_a0);
-                                temp_fv0 = -((temp_fs2 * temp_fa0) + (temp_fa1 * temp_fs3));
-                                temp_ft5 = (arg0 * temp_fa0) + (arg2 * temp_fa1) + temp_fv0;
-                                var_ft4 = temp_ft5;
-                                temp_fv1 = ((arg0 + arg3) * temp_fa0) + ((arg2 + arg4) * temp_fa1) + temp_fv0;
-                                var_fs0 = temp_fv1;
-                                if (((temp_fv1 < 0.0f) && (temp_ft5 >= 0.0f)) ||
-                                    ((temp_ft5 < 0.0f) && (temp_fv1 >= 0.0f))) {
-                                    if (temp_fv1 < 0.0f) {
-                                        var_fs0 = -temp_fv1;
-                                    }
-                                    if (temp_ft5 < 0.0f) {
-                                        var_ft4 = -temp_ft5;
-                                    }
-                                    temp_fa0_2 = -temp_fa1;
-                                    temp_fv1_2 = var_ft4 / (var_ft4 + var_fs0);
-                                    var_fs4 = temp_fv1_2;
-                                    temp_fa1 = temp_fa0;
-                                    temp_fa0 = temp_fa0_2;
-                                    temp_fv0_2 = -((temp_fs2 * temp_fa0) + (temp_fa1 * temp_fs3));
-                                    temp_ft4 = (((temp_fv1_2 * arg3) + arg0) * temp_fa0) + (((temp_fv1_2 * arg4) + arg2) * temp_fa1) + temp_fv0_2;
-                                    temp_fs0 = ((f32) temp_a3 * temp_fa0) + (temp_fa1 * (f32) temp_a2) + temp_fv0_2;
-                                    if ((((temp_fs0 > 0.0f) && (temp_ft4 > 0.0f) && (temp_ft4 <= temp_fs0)) || ((temp_fs0 < 0.0f) && (temp_ft4 < 0.0f) && (temp_fs0 <= temp_ft4))) && (var_fs4 < sp50)) {
-                                        sp50 = var_fs4;
-                                    }
-                                }
-                            }
-                        }
-                        var_t1 += 1;
-                    } while (var_t0 != 5);
+f32 func_15086D94(f32 x, f32 arg1, f32 z, f32 dx, f32 dz) {
+    s32 group;
+    s32 i;
+    s32 j;
+    u8 n;
+    GameB4080PathNode *node;
+    GameB4080PathNode *other;
+    f32 nx;
+    f32 nz;
+    f32 d;
+    f32 s0;
+    f32 s1;
+    f32 hx;
+    f32 hz;
+    f32 len;
+    f32 t;
+    f32 best;
+
+    group = func_15085DA8(arg1);
+    best = 100.0f;
+    for (i = 0; i < D_80087290; i++) {
+        // RULE-EXCEPTION: shift spelling, the reference recomputes the offset from the index on every pass (0x15086E08 and 0x15087050 sll $t6,$t3,4); i * 0x10 becomes a stepped offset and scores 2000 with frame 0x98
+        node = (GameB4080PathNode *)(D_800D2350 + (i << 4));
+        if (node->type != 1) {
+            continue;
+        }
+        if (group != node->unk_06[0]) {
+            continue;
+        }
+        for (j = 0; j < 5; j++) {
+            n = node->links[j];
+            if (n == 0xFF || i >= n) {
+                continue;
+            }
+            other = (GameB4080PathNode *)(D_800D2350 + n * 0x10);
+            if (other->type != 1) {
+                continue;
+            }
+            nx = other->pos[2] - node->pos[2];
+            nz = -(f32)(other->pos[0] - node->pos[0]);
+            d = -(nz * node->pos[2] + nx * node->pos[0]);
+            s0 = x * nx + z * nz + d;
+            s1 = (x + dx) * nx + (z + dz) * nz + d;
+            if ((s1 < 0.0f && s0 >= 0.0f) || (s0 < 0.0f && s1 >= 0.0f)) {
+                if (s1 < 0.0f) {
+                    s1 = -s1;
+                }
+                if (s0 < 0.0f) {
+                    s0 = -s0;
+                }
+                t = s0 / (s0 + s1);
+                // RULE-EXCEPTION: reuse, the swap temporary shares d's register (0x15086F4C mov.s $f0,$f12; 0x15086F5C mov.s $f14,$f0; 0x15086F6C add.s $f0,$f6,$f8 computes the second plane constant into it); a separate f32 swap local scores 725 and swapping through hx, hz, len, s0 or s1 scores 600-800
+                d = nx;
+                nx = -nz;
+                nz = d;
+                d = -(nz * node->pos[2] + nx * node->pos[0]);
+                hx = t * dx + x;
+                hz = t * dz + z;
+                s0 = hx * nx + hz * nz + d;
+                s1 = nz * other->pos[2] + nx * other->pos[0] + d;
+                if (((s1 > 0.0f && s0 > 0.0f && s0 <= s1) || (s1 < 0.0f && s0 < 0.0f && s1 <= s0)) && t < best) {
+                    best = t;
                 }
             }
-            var_t3 += 1;
-        } while (var_t3 < D_80087290);
-        sp54 = var_fs4;
+        }
     }
-    if (sp50 <= 1.0f) {
-        return sqrtf((arg3 * arg3) + (arg4 * arg4)) * sp54;
+    if (best <= 1.0f) {
+        len = sqrtf(dx * dx + dz * dz);
+        // RULE-EXCEPTION: uninitialised read, the reference returns the last crossing's t, not best, and loads t's home before any store (0x15086DF8 lwc1 $f28,0x54($sp); 0x150870A0 mul.s $f0,$f0,$f28); len * best scores 2559 and initialising t = 0.0f scores 1279
+        return len * t;
     }
     return -1.0f;
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_15086D94 */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_B4080/func_15086D94.s")
 
 s32 func_15086D48(s32);
 u8 func_150888A8(u8, u8, s8);
@@ -726,13 +706,6 @@ void func_15088824(void *arg0) {
     *(s8 *)((u8 *)arg0 + 0x49) = 0;
     *(f32 *)((u8 *)arg0 + 0x10) = 1.0f;
 }
-typedef struct GameB4080PathNode {
-    /* 0x0 */ s16 pos[3];
-    /* 0x6 */ u8 unk_06[3];
-    /* 0x9 */ u8 links[5];
-    /* 0xE */ u8 type;
-    /* 0xF */ u8 unk_0F;
-} GameB4080PathNode;
 
 u8 func_150888A8(u8 arg0, u8 arg1, s8 arg2) {
     u8 best;
@@ -1207,7 +1180,17 @@ typedef struct {
     s32 unk_5DC[256];
     s32 unk_9DC[256];
     u8 unk_DDC[0x88];
-    s32 unk_E64[468];
+    s32 unk_E64[16];
+    s32 unk_EA4;
+    u8 unk_EA8[8];
+    s32 unk_EB0[48];
+    s32 unk_F70[32];
+    s32 unk_FF0[32];
+    s32 unk_1070[32];
+    s32 unk_10F0[32];
+    u8 unk_1170[0x184];
+    s32 unk_12F4[32];
+    u8 unk_1374[0x240];
     u8 unk_15B4[0x104];
     f32 unk_16B8;
     s16 unk_16BC;
@@ -1633,59 +1616,66 @@ s32 func_1508B9BC(void) {
 f32 func_150ADA68(void);
 extern s8 D_8008FD8C;
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_1508BC20 CURRENT (3749) */
 void func_1508BC20(void) {
+    s32 row;
+    s32 count;
+    s32 index;
+    s32 direction;
+    s32 brightness;
+    f32 scale;
+    s32 baseStep;
+    s32 step;
+    u8 *output;
+    s32 i;
     s8 used[16];
-    f32 countFloat;
-    s32 count, divisor, baseStep, row;
-    s32 index, direction, brightness, step, written;
-    s8 *output, *cursor, *mark;
 
     count = D_8008FD8C;
-    output = (s8 *)D_800D23B0 + 0x15B4;
-    divisor = count >> 1;
-    if (divisor < 2) divisor = 2;
-    baseStep = 0xAA / divisor;
-    row = 0;
-    if (count > 0) {
-        countFloat = count;
-        do {
-            cursor = used;
-            direction = -1;
-            brightness = 0x55;
-            step = baseStep;
-            do {
-                *cursor++ = 0;
-            } while (cursor != used + 16);
-            index = (s32)(func_150ADA68() * countFloat);
-            if (func_150ADA68() > 0.5f) direction = 1;
-            mark = used + index;
-            written = 0;
-            row++;
-            while (*mark != 0) {
-                index += direction;
-                if (index < 0) index = count - 1;
-                if (index >= count) index = 0;
-                mark = used + index;
+    scale = count;
+    output = D_800D23B0->unk_15B4;
+    // RULE-EXCEPTION: reuse, i holds the halved count before the loops (0x1508BC5C sra $v0,$s3,1); a separate local grows the frame 0x88 -> 0x90 and scores 1532
+    i = count >> 1;
+    if (i < 2) {
+        i = 2;
+    }
+    baseStep = 0xAA / i;
+    for (row = 0; row < count; row++) {
+        // RULE-EXCEPTION: layout, the clear loop and its body share a line; split, sb zero,-4($v0) leaves 0x1508BCE0 for the delay slot at 0x1508BCF0 (scores 20)
+        for (i = 0; i < 16; i++) used[i] = 0;
+        direction = -1;
+        brightness = 0x55;
+        step = baseStep;
+        index = func_150ADA68() * scale;
+        if (func_150ADA68() > 0.5f) {
+            direction = 1;
+        }
+        while (used[index] != 0) {
+            index += direction;
+            if (index < 0) {
+                index = count - 1;
             }
-            *mark = 1;
-            if (count > 0) {
-                do {
-                    if (brightness < 0x100) output[index] = brightness;
-                    else output[index] = 0xFF;
-                    index++;
-                    brightness += step;
-                    if (index >= count) index = 0;
-                    written++;
-                    if (brightness >= 0x100) step = -step;
-                } while (written != count);
+            if (index >= count) {
+                index = 0;
             }
-            output += 0x10;
-        } while (row != count);
+        }
+        used[index] = 1;
+        for (i = 0; i < count; i++) {
+            if (brightness < 0x100) {
+                output[index] = brightness;
+            } else {
+                output[index] = 0xFF;
+            }
+            index++;
+            if (index >= count) {
+                index = 0;
+            }
+            brightness += step;
+            if (brightness >= 0x100) {
+                step = -step;
+            }
+        }
+        output += 0x10;
     }
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_1508BC20 */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_B4080/func_1508BC20.s")
 
 #if 0 /* CONKER_DEFERRED_CANDIDATE func_1508BF14 CURRENT (4799) */
 s32 func_1508BF14(void) {
@@ -2046,61 +2036,27 @@ s32 func_1508D850(s32 arg0) {
 }
 #endif /* CONKER_DEFERRED_CANDIDATE func_1508D850 */
 #pragma GLOBAL_ASM("asm/nonmatchings/game_B4080/func_1508D850.s")
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_1508DA1C CURRENT (1090) */
-void func_1508DA1C(void) {
-    s32 *var_t2;
-    s32 *var_t2_2;
-    s32 *var_t3;
-    s32 *var_t4;
-    s32 *var_v0;
-    s32 *var_v1;
-    s32 var_t1;
-    s32 *first;
-    s32 *second;
-    s32 *third;
-    s32 *fourth;
-    s32 *fifth;
-    s32 *sixth;
+// RULE-EXCEPTION: falling off the end, s32 matches the game_CB3D0.c caller prototype and the reference leaves $v0 unset; void moves or $v0,$a0,$zero (0x1508DA94) into the blez delay slot (scores 290)
+s32 func_1508DA1C(void) {
+    s32 *first = D_800D23B0->unk_EB0;
+    s32 *second = D_800D23B0->unk_F70;
+    s32 *third = D_800D23B0->unk_FF0;
+    s32 *fourth = D_800D23B0->unk_1070;
+    s32 *fifth = D_800D23B0->unk_10F0;
+    s32 *sixth = D_800D23B0->unk_12F4;
+    s32 i;
 
-    first = (s32 *)((u8 *)D_800D23B0 + 0xEB0);
-    second = (s32 *)((u8 *)D_800D23B0 + 0xF70);
-    third = (s32 *)((u8 *)D_800D23B0 + 0xFF0);
-    fourth = (s32 *)((u8 *)D_800D23B0 + 0x1070);
-    fifth = (s32 *)((u8 *)D_800D23B0 + 0x10F0);
-    sixth = (s32 *)((u8 *)D_800D23B0 + 0x12F4);
-    var_t1 = 0;
-    if (*(s32 *)((u8 *)D_800D23B0 + 0x10) > 0) {
-        var_t2 = first;
-        do {
-            *var_t2 = -1;
-            var_t1 += 1;
-            var_t2 += 1;
-        } while (var_t1 < *(s32 *)((u8 *)D_800D23B0 + 0x10));
-        var_t1 = 0;
+    for (i = 0; i < D_800D23B0->unk_10; i++) {
+        first[i] = -1;
     }
-    var_v1 = third;
-    var_t2_2 = fifth;
-    if (*(s32 *)((u8 *)D_800D23B0 + 0xEA4) > 0) {
-        var_v0 = second;
-        var_t3 = fourth;
-        var_t4 = sixth;
-        do {
-            *var_v0 = -1;
-            *var_v1 = 0;
-            *var_t2_2 = -1;
-            *var_t3 = 1;
-            *var_t4 = 0;
-            var_t1 += 1;
-            var_v0 += 1;
-            var_v1 += 1;
-            var_t2_2 += 1;
-            var_t3 += 1;
-            var_t4 += 1;
-        } while (var_t1 < *(s32 *)((u8 *)D_800D23B0 + 0xEA4));
+    for (i = 0; i < D_800D23B0->unk_EA4; i++) {
+        second[i] = -1;
+        third[i] = 0;
+        fifth[i] = -1;
+        fourth[i] = 1;
+        sixth[i] = 0;
     }
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_1508DA1C */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_B4080/func_1508DA1C.s")
 s32 func_1508DAEC(s32 arg0, s32 arg1) {
     s32 *base;
     u8 *entry;

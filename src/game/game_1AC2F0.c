@@ -6,7 +6,6 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_callback_state_groups.md
  *
  * TODO: Implement these source-unit functions:
- * - func_1517F564
  * - func_1517FB9C
  * - func_15181EE0
  *
@@ -180,18 +179,15 @@ extern s8 D_800DDD8C;
 extern s16 D_800DDE08;
 extern u8 D_8008D010[][6];
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_1517F564 CURRENT (3177) */
 s32 func_1517F564(s32 arg0) {
-    f32 fraction;
-    f32 scale;
-    f32 red;
-    f32 green;
-    f32 blue;
     s32 intensity;
     u8 *colors;
-    u8 red0;
-    u8 green0;
-    u8 blue0;
+    f32 scale;
+    // RULE-EXCEPTION: uninitialised read, fraction is loaded from a slot never stored when D_800DDD8C is 0 (0x1517F5B4 lwc1 $fv1,0x20($sp)); initialising it scores 6224 (frame 0x20)
+    f32 fraction;
+    s32 red;
+    s32 green;
+    s32 blue;
 
     if ((u16)D_800DDE08 == 0) {
         return arg0;
@@ -199,23 +195,19 @@ s32 func_1517F564(s32 arg0) {
     if ((u8)D_800DDD8B == 0) {
         return arg0;
     }
-    intensity = (u8)D_800DDD8B;
     if ((u8)D_800DDD8C != 0) {
-        scale = (func_15048A40((u8)D_800DDD89, intensity) + 1.0f) * 0.5f;
-        intensity = (s32)((f32)(u8)D_800DDD8B * scale);
+        scale = (func_15048A40(D_800DDD89) + 1.0f) * 0.5f;
+        intensity = (u8)D_800DDD8B * scale;
         fraction = 0.0f;
+    } else {
+        intensity = (u8)D_800DDD8B;
     }
     colors = D_8008D010[(u8)D_800DDD8A];
-    red0 = colors[0];
-    red = (f32)red0 + (f32)(colors[3] - red0) * fraction;
-    green0 = colors[1];
-    green = (f32)green0 + (f32)(colors[4] - green0) * fraction;
-    blue0 = colors[2];
-    blue = (f32)blue0 + (f32)(colors[5] - blue0) * fraction;
-    return func_1517F08C(arg0, intensity, (s32)red, (s32)green, (s32)blue, 0);
+    red = colors[0] + (colors[3] - colors[0]) * fraction;
+    green = colors[1] + (colors[4] - colors[1]) * fraction;
+    blue = colors[2] + (colors[5] - colors[2]) * fraction;
+    return func_1517F08C(arg0, intensity, red, green, blue, 0);
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_1517F564 */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_1AC2F0/func_1517F564.s")
 
 void func_1517F720(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     D_800DDE08 = arg1;

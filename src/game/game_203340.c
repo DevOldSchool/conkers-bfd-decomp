@@ -21,13 +21,13 @@ typedef struct Game203340Command { u32 first, second; } Game203340Command;
 #define MAX(a, b) (((a) > (b)) ? (a) : (b))
 #define TXL2WORDS(txls, b_txl) MAX(1, ((txls) * (b_txl) / 8))
 #define CALC_DXT(width, b_txl) (((1 << 11) + TXL2WORDS(width, b_txl) - 1) / TXL2WORDS(width, b_txl))
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_151D5E90 CURRENT (92) */
+#if 0 /* CONKER_DEFERRED_CANDIDATE func_151D5E90 CURRENT (84) */
 Game203340Command *func_151D5E90(Game203340Command *arg0, s32 arg1, s32 arg2, s32 arg3) {
     u32 width;
-    u32 height;
     u32 y;
-    u32 x;
+    u32 height;
     u32 rows;
+    u32 x;
     u32 cols;
 
     width = D_800BE620;

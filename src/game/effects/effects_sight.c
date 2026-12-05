@@ -11,7 +11,6 @@
  * - func_151CA6A0
  * - func_151CAD28
  * - func_151CB110
- * - func_151CB5FC
  * - func_151CC840
  * - func_151CCF08
  *
@@ -1767,53 +1766,58 @@ typedef struct SightCrosshairSpawn {
     u8 pad42[2];
     u8 field44;
     u8 pad45[3];
+    f32 field48;
+    f32 field4C;
+    f32 field50;
+    f32 field54;
 } SightCrosshairSpawn;
 
 extern f32 D_800AAD84[];
 extern f32 D_800AADAC[];
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_151CB5FC CURRENT (6057) */
-void func_151CB5FC(s32 arg0, u8 arg1, u8 arg2, s8 arg3, u8 arg4) {
-    f32 alpha;
-    s32 mode;
-    s32 bits;
-    s32 index;
-    SightCrosshairSpawn spawn;
-    void *object;
+typedef struct SightCrosshairObject {
+    u8 unk_00[0x70];
     SightCrosshairPayload payload;
+} SightCrosshairObject;
 
-    alpha = 255.0f;
-    payload.unk4 = alpha;
-    payload.unk8 = alpha;
+void func_151CB5FC(s32 arg0, u8 arg1, u8 arg2, s8 arg3, u8 arg4) {
+    SightCrosshairSpawn spawn;
+    SightCrosshairObject *object;
+    SightCrosshairPayload payload;
+    s32 flags;
+
+    payload.unk4 = 255.0f;
+    payload.unk8 = 255.0f;
     payload.arg1 = arg1;
     payload.owner = (u8 *)arg0;
     if (arg3 == -1) {
-        mode = 0;
+        flags = 0;
     } else {
-        mode = 4;
+        flags = 4;
     }
-    payload.mode = mode;
+    payload.mode = flags;
     payload.unk54 = arg3;
-    payload.unk14 = alpha;
+    payload.unk14 = 255.0f;
     spawn.angle = 300;
     spawn.width = 49.0f;
     payload.unk10 = 0.0f;
     spawn.height = 18.0f;
+    // RULE-EXCEPTION: reuse, flags holds the payload mode and then the spawn bits so the mode lives in $v1 (0x151CB654 move $v1,$zero); a separate mode local takes $v0 and scores 15
     if (arg2) {
-        bits = 0x40;
+        flags = 0x40;
     } else {
-        bits = 0;
+        flags = 0;
     }
-    spawn.flags = bits | 0x32 | (1 << (((u8 *)arg0)[0x23D] + 11));
+    spawn.flags = flags | 0x32 | (1 << (((struct127 *)arg0)->unk23D + 11));
+    spawn.count = 1;
+    spawn.color = 255;
     spawn.mode = 7;
     spawn.arg1 = 255;
-    spawn.count = 1;
     spawn.arg2 = 255;
     spawn.arg3 = 255;
     spawn.color0 = 255;
     spawn.color1 = 255;
     spawn.color2 = 255;
-    spawn.color = 255;
     spawn.color3 = 255;
     spawn.color4 = 255;
     spawn.field24 = 0;
@@ -1825,24 +1829,24 @@ void func_151CB5FC(s32 arg0, u8 arg1, u8 arg2, s8 arg3, u8 arg4) {
     spawn.field3C = 0x20;
     spawn.field40 = 0;
     spawn.field41 = 7;
+    spawn.field44 = ((struct127 *)arg0)->unk23D;
     payload.side = 0;
     spawn.time = 255;
     spawn.type = 0x7B;
     payload.unk1C = 0.0f;
-    spawn.field44 = ((u8 *)arg0)[0x23D];
     spawn.x = 88.0f;
     spawn.y = 91.0f;
     payload.unk18 = D_800AAD84[D_80082FA0 == 1];
     payload.unk20 = D_800AADAC[D_80082FA0 == 1];
     object = func_1515548C(&spawn, 5, 0, 0, 0x58, arg4, 0);
     if (object != NULL) {
-        func_10022EC0((u8 *)object + 0x70, &payload, 0x58);
+        func_10022EC0(&object->payload, &payload, 0x58);
     }
     spawn.time = 0;
     spawn.type = 0x7C;
     object = func_1515548C(&spawn, 5, 0, 0, 0x58, arg4, 0);
     if (object != NULL) {
-        func_10022EC0((u8 *)object + 0x70, &payload, 0x58);
+        func_10022EC0(&object->payload, &payload, 0x58);
     }
     spawn.flags &= 0xFFFD;
     spawn.time = 255;
@@ -1852,17 +1856,15 @@ void func_151CB5FC(s32 arg0, u8 arg1, u8 arg2, s8 arg3, u8 arg4) {
     spawn.y = 91.0f;
     object = func_1515548C(&spawn, 5, 0, 0, 0x58, arg4, 0);
     if (object != NULL) {
-        func_10022EC0((u8 *)object + 0x70, &payload, 0x58);
+        func_10022EC0(&object->payload, &payload, 0x58);
     }
     spawn.time = 0;
     spawn.type = 0x7C;
     object = func_1515548C(&spawn, 5, 0, 0, 0x58, arg4, 0);
     if (object != NULL) {
-        func_10022EC0((u8 *)object + 0x70, &payload, 0x58);
+        func_10022EC0(&object->payload, &payload, 0x58);
     }
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_151CB5FC */
-#pragma GLOBAL_ASM("asm/nonmatchings/effects/effects_sight/func_151CB5FC.s")
 void func_151CB918(u8 *arg0, u8 *arg1, u8 arg2) {
     u8 *temp_v0;
 

@@ -4,11 +4,6 @@
 /*
  * Reviewed source unit: src/game/game_71820.c
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_core_state_groups.md
- *
- * TODO: Implement these source-unit functions:
- * - func_15044660
- *
- * Unmatched members use generated GLOBAL_ASM placeholders below.
  */
 
 extern s32 D_800CBD9C;
@@ -42,11 +37,18 @@ typedef struct Game71820Bounds {
 } Game71820Bounds;
 
 typedef struct Game71820Global {
-    u8 pad0[0x14];
+    s32 unk_0;
+    u8 unk_4;
+    u8 unk_5;
+    u8 unk_6[0xE];
     f32 x;
     f32 y;
     f32 z;
-    u8 pad20[0xD8];
+    u8 pad20[8];
+    f32 unk_28;
+    u8 unk_2C[0x81];
+    u8 unk_AD;
+    u8 unk_AE[0x4A];
     u32 flagsF8;
     u8 padFC[0x179];
     u8 status275;
@@ -146,65 +148,48 @@ extern s8 D_8008FD8C;
 extern f32 D_800CBDD8;
 extern f32 D_800CBDDC;
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_15044660 CURRENT (1370) */
 void func_15044660(Game71820Global *arg0, f32 arg1, f32 arg2, f32 arg3) {
-    struct {
-        volatile s32 prior_index;
-        u8 pad4[6];
-        s16 depth;
-        s16 width;
-        s16 height;
-    } work;
+    s16 height;
+    s16 width;
+    s16 depth;
+    s32 offset;
     s32 index;
-    s32 kind;
 
-    func_1507C3E0(arg0, &work.height, &work.width, &work.depth);
-    kind = *(s32 *)arg0;
-    if (kind == 0x2D || kind == 0x2E || kind == 0x2C) {
-        index = work.prior_index;
+    func_1507C3E0(arg0, &height, &width, &depth);
+    // RULE-EXCEPTION: uninitialised read, index is left unset for kinds 0x2C-0x2E and the reference loads it from a slot it never stores (0x150446CC lw $a3,0x20($sp)); initialising it scores 805
+    if (arg0->unk_0 == 0x2D || arg0->unk_0 == 0x2E || arg0->unk_0 == 0x2C) {
         D_800CBDDC = 0.0f;
-        D_800CBDD8 = (f32)work.height;
+        D_800CBDD8 = height;
     } else {
+        height += fabsf(arg2 - arg0->y);
         index = ((u8 *)arg0 - D_800CC2D0) / 0x32C;
-        work.height = (s16)(s32)((f32)work.height + fabsf(arg2 - arg0->y));
     }
-    if (arg0->pad0[5] == 5) {
+    if (arg0->unk_5 == 5) {
         D_800CBDDC = 0.0f;
-        D_800CBDD8 = (f32)work.height;
-        return;
+        D_800CBDD8 = height;
+    } else if (arg0->unk_AD != 0) {
+        D_800CBDD8 = height;
+        D_800CBDDC = height >> 1;
+    } else if (arg0->unk_4 == 0x53) {
+        D_800CBDD8 = height;
+        D_800CBDDC = height >> 1;
+    } else if (arg0->unk_4 == 0x28) {
+        // RULE-EXCEPTION: constant-only local, offset = 20 mirrors the 0x25 branch; the literal form swaps $f16/$f18 from 0x150447F0 (add.s $f4,$f18,$f16) and scores 60
+        offset = 20;
+        D_800CBDD8 = height - offset;
+        D_800CBDDC = offset + D_800CBDD8 * 0.5f;
+    } else if (index >= 0 && index < D_8008FD8C && arg0->unk_28 != 0.0f) {
+        D_800CBDD8 = height;
+        D_800CBDDC = height >> 1;
+    } else if (arg0->unk_4 == 0x25) {
+        offset = height / 2;
+        D_800CBDD8 = height - offset;
+        D_800CBDDC = offset + D_800CBDD8 * 0.5f;
+    } else {
+        D_800CBDD8 = height;
+        D_800CBDDC = height >> 1;
     }
-    if (arg0->pad20[0x8D] != 0) {
-        D_800CBDD8 = (f32)work.height;
-        D_800CBDDC = (f32)(work.height >> 1);
-        return;
-    }
-    kind = arg0->pad0[4];
-    if (kind == 0x53) {
-        D_800CBDD8 = (f32)work.height;
-        D_800CBDDC = (f32)(work.height >> 1);
-        return;
-    }
-    if (kind == 0x28) {
-        D_800CBDD8 = (f32)(work.height - 20);
-        D_800CBDDC = 20.0f + D_800CBDD8 * 0.5f;
-        return;
-    }
-    if (index >= 0 && index < D_8008FD8C && *(f32 *)((u8 *)arg0 + 0x28) != 0.0f) {
-        D_800CBDD8 = (f32)work.height;
-        D_800CBDDC = (f32)(work.height >> 1);
-        return;
-    }
-    if (kind == 0x25) {
-        kind = work.height / 2;
-        D_800CBDD8 = (f32)(work.height - kind);
-        D_800CBDDC = (f32)kind + D_800CBDD8 * 0.5f;
-        return;
-    }
-    D_800CBDD8 = (f32)work.height;
-    D_800CBDDC = (f32)(work.height >> 1);
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_15044660 */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_71820/func_15044660.s")
 
 void *func_15044964(s32, s32, s32, void *, s32, s32, s32, s32);
 
