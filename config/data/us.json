@@ -1806,6 +1806,16 @@
         }
       },
       {
+        "address": "0x800A01D0",
+        "section": ".rodata",
+        "owner": {
+          "sources": [
+            "src/game/game_EE710.c",
+            "src/done/game/game_EE710.c"
+          ]
+        }
+      },
+      {
         "address": "0x800A01F0",
         "section": ".rodata",
         "owner": {

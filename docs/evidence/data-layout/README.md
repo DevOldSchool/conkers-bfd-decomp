@@ -153,6 +153,7 @@ Jump tables, literal pools and private storage have their own proof requirements
 - [US sound-event selector table](game_1483e0_jump_table.md)
 - [US switch table for game_138B40](game_138b40_jump_table.md)
 - [US game_10E510 emitter constants](game_10e510_float_constants.md)
+- [US game_EE710 foot-effect constants](game_ee710_float_constants.md)
 - [US game_108320 beam scale constants](game_108320_float_constants.md)
 - [US game_109220 switch table and constants](game_109220_rodata.md)
 - [US game_EC420 func_150BF21C constants](game_ec420_float_constants.md)

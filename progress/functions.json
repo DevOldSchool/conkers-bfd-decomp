@@ -71086,7 +71086,7 @@
           "vram": "0x15149FD0"
         }
       },
-      "source": "src/game/game_177480.c",
+      "source": "src/done/game/game_177480.c",
       "symbol": "func_15149FD0"
     },
     {
@@ -71104,7 +71104,7 @@
           "vram": "0x1514A19C"
         }
       },
-      "source": "src/game/game_177480.c",
+      "source": "src/done/game/game_177480.c",
       "symbol": "func_1514A19C"
     },
     {
@@ -71122,7 +71122,7 @@
           "vram": "0x1514A380"
         }
       },
-      "source": "src/game/game_177480.c",
+      "source": "src/done/game/game_177480.c",
       "symbol": "func_1514A380"
     },
     {
@@ -71140,7 +71140,7 @@
           "vram": "0x1514A498"
         }
       },
-      "source": "src/game/game_177480.c",
+      "source": "src/done/game/game_177480.c",
       "symbol": "func_1514A498"
     },
     {
@@ -71158,26 +71158,25 @@
           "vram": "0x1514A4EC"
         }
       },
-      "source": "src/game/game_177480.c",
+      "source": "src/done/game/game_177480.c",
       "symbol": "func_1514A4EC"
     },
     {
-      "deferred": {
-        "candidate_preserved": true,
-        "current_score": 30,
-        "reason": "CURRENT30 independently confirmed after worker factor-home ordering and currentX snapshot. Full span exact except3commuted final add.s operand pairs; frame18/stack/instruction order exact. Existing dead delta-local reuse335/520 regressed, as did worker new-product/base-update families. Manual-only, preserve best.",
-        "recorded_revision": "working-tree"
-      },
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "current_differences": 0,
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 268,
-          "state": "raw_asm",
+          "state": "matched",
           "symbol": "func_1514A594",
           "vram": "0x1514A594"
         }
       },
-      "source": "src/game/game_177480.c",
+      "source": "src/done/game/game_177480.c",
       "symbol": "func_1514A594"
     },
     {
@@ -79129,7 +79128,7 @@
           "vram": "0x150CCEB0"
         }
       },
-      "source": "src/game/game_FA360.c",
+      "source": "src/done/game/game_FA360.c",
       "symbol": "func_150CCEB0"
     },
     {
@@ -79147,25 +79146,25 @@
           "vram": "0x150CD17C"
         }
       },
-      "source": "src/game/game_FA360.c",
+      "source": "src/done/game/game_FA360.c",
       "symbol": "func_150CD17C"
     },
     {
-      "deferred": {
-        "candidate_preserved": true,
-        "reason": "round-24 review: constant-holding 'zero' local",
-        "recorded_revision": "working-tree"
-      },
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "current_differences": 0,
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 604,
-          "state": "raw_asm",
+          "state": "matched",
           "symbol": "func_150CD59C",
           "vram": "0x150CD59C"
         }
       },
-      "source": "src/game/game_FA360.c",
+      "source": "src/done/game/game_FA360.c",
       "symbol": "func_150CD59C"
     },
     {
@@ -79183,7 +79182,7 @@
           "vram": "0x150CD7F8"
         }
       },
-      "source": "src/game/game_FA360.c",
+      "source": "src/done/game/game_FA360.c",
       "symbol": "func_150CD7F8"
     },
     {
@@ -79201,7 +79200,7 @@
           "vram": "0x150CDB6C"
         }
       },
-      "source": "src/game/game_FA360.c",
+      "source": "src/done/game/game_FA360.c",
       "symbol": "func_150CDB6C"
     },
     {
@@ -91638,22 +91637,21 @@
       "symbol": "func_151ABE00"
     },
     {
-      "deferred": {
-        "candidate_preserved": true,
-        "current_score": 6057,
-        "reason": "Useful typed foot-effect candidate CURRENT 6057 after fixing NULL compile error. Corrected starter loop to test old count before decrement, as raw C161C/C1620 requires. Raw callers 1506F0C4 and 1506F0F0 pass selector 0/1. Frame 0x158 vs 0x138, extra saved registers, hoisted constant pointer, aggregate/scalar homes and redundant byte conversions remain. Next hypothesis: simplify typed byte uses and align local lifetimes; no further first-pass revision.",
-        "recorded_revision": "working-tree"
-      },
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "current_differences": 0,
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 1024,
-          "state": "raw_asm",
+          "state": "matched",
           "symbol": "func_150C1260",
           "vram": "0x150C1260"
         }
       },
-      "source": "src/game/game_EE710.c",
+      "source": "src/done/game/game_EE710.c",
       "symbol": "func_150C1260"
     },
     {
