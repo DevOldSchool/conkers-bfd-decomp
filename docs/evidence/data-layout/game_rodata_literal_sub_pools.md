@@ -101,6 +101,8 @@ ROM SHA1 `4cbadd3c4e0729dec46af64ad018050eada4f47a`, game-data base
 | game_1A20A0 | 0x4 | 0x10 | 0x800A71AC | pool (func_1517725C) | `3C8EFA35` ×4 ([record](game_1a20a0_float_constants.md)) |
 | game_1FA770 | 0x0 | 0x8 | 0x800AAFC0 | pool (func_151CD674) | `BE828F5D BE028F5D` |
 | game_1FA770 | 0x8 | 0xC | 0x800AAFE4 | pool (func_151CDB94) | `3E49BA5F 3DCCCCCD 40A26FC1` (0.197, 0.1, 5.076142) |
+| game_1FC830 | 0x0 | 0x28 | 0x800AB028 | pool (func_151CFA4C) | `3F2624DE BFC4FDF4 3F049BA6 418770A4 41373333 C11E0419 419E0419 3F4CCCCD 3ECCCCCD 43BB8000` ([record](game_1fc830_float_constants.md); round-36) |
+| game_1FC830 | 0x28 | 0x3C | 0x800AB06C | pool (func_151D09A8) | fifteen words, unchanged ([record](game_1fc830_float_constants.md)) |
 | game_F3270 | 0x0 | 0x4 | 0x800A041C | pool (func_150C60D8) | `3E4CCCCD` (0.2, [record](game_burst_velocity_literals.md)) |
 | game_F3270 | 0x4 | 0x8 | 0x800A043C | pool (func_150C6460) | `46CCCCCD 3E6C8B44` (26214.4, 0.231) |
 | game_F3BA0 | 0x0 | 0x4 | 0x800A045C | pool (func_150C6A08) | `3E4CCCCD` (0.2) |

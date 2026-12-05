@@ -4,11 +4,6 @@
 /*
  * Reviewed source unit: src/game/game_1BB950.c
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_recovered_pointer_helper_groups.md
- *
- * TODO: Implement these source-unit functions:
- * - func_1518E73C
- *
- * Unmatched members use generated GLOBAL_ASM placeholders below.
  */
 
 
@@ -102,94 +97,91 @@ f32 sqrtf(f32);
 void *func_10022EC0(void *, const void *, u32);
 void func_151D5D60(void *, s16, s32, void **, u8 *);
 
-extern f32 D_800A7B60;
-extern f32 D_800A7B64;
 extern f32 D_800BE9A8;
 extern f32 D_800DD1D8[];
 extern f32 D_800DD1E8[];
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_1518E73C CURRENT (5356) */
-void *func_1518E73C(void *arg0, s16 arg1) {
-    void *sp74;
-    void *sp70;
-    f32 sp68;
-    f32 sp60;
-    f32 sp50;
-    f32 sp4C;
-    u8 sp3F;
-    volatile f32 negative;
-    f32 temp_fa0;
-    f32 temp_fa1;
-    register f32 temp_fs0;
-    f32 temp_ft2;
-    f32 temp_ft4;
-    f32 temp_ft5;
-    f32 temp_fv0;
-    f32 temp_fv0_2;
-    f32 temp_fv0_3;
-    f32 temp_fv1;
-    f32 var_fa0;
-    f32 var_fv1;
-    s32 temp_t0;
-    s32 temp_t2;
-    s32 var_v1;
-    void *temp_a1;
-    void *temp_v0;
+typedef struct Game1BB950Strip {
+    u8 unk_0[0x2C];
+    f32 width;
+    f32 height;
+    Vec3f position;
+    Vec3f target;
+    u8 unk_4C[0x74];
+    u8 vertexTemplate[0x40];
+    void *buffers[4];
+    u8 unk_110[0x50];
+    f32 swing;
+} Game1BB950Strip;
 
-    func_151D5D60((u8 *)arg0 + 0x100, arg1, 0x40, &sp74, &sp3F);
-    sp70 = sp74;
-    if (sp74 != 0) {
-        if (sp3F != 0) {
-            temp_v0 = (u8 *)arg0 + (arg1 * 4);
-            temp_a1 = (u8 *)arg0 + 0xC0;
-            func_10022EC0((*(void **)((u8 *)temp_v0 + 0x100)), temp_a1, 0x40U);
-            func_10022EC0((*(u8 **)((u8 *)temp_v0 + 0x100)) + 0x40, temp_a1, 0x40U);
+typedef struct Game1BB950Vertex {
+    s16 x, y, z, flag;
+    u8 unk_8[8];
+} Game1BB950Vertex;
+
+void *func_1518E73C(Game1BB950Strip *arg0, s16 arg1) {
+    Game1BB950Vertex *verts;
+    void *result;
+    f32 sinY;
+    f32 cosY;
+    f32 c;
+    f32 s;
+    f32 dist;
+    f32 speed;
+    f32 ac;
+    f32 bs;
+    f32 bc;
+    f32 as;
+
+    {
+        u8 angle;
+        s32 sign;
+        u8 fresh;
+
+        func_151D5D60(arg0->buffers, arg1, 0x40, (void **)&verts, &fresh);
+        result = verts;
+        if (verts != NULL) {
+            if (fresh) {
+                func_10022EC0(arg0->buffers[arg1], arg0->vertexTemplate, 0x40);
+                func_10022EC0((Game1BB950Vertex *)arg0->buffers[arg1] + 4, arg0->vertexTemplate, 0x40);
+            }
+        } else {
+            return NULL;
         }
-        temp_t0 = arg1 * 4;
-        temp_ft5 = *(f32 *)((u8 *)D_800DD1D8 + temp_t0);
-        temp_fs0 = *(f32 *)((u8 *)D_800DD1E8 + temp_t0);
-        var_v1 = -1;
-        var_fa0 = ((((*(f32 *)((u8 *)arg0 + 0x40)) - (*(f32 *)((u8 *)arg0 + 0x34))) * temp_fs0) - (temp_ft5 * ((*(f32 *)((u8 *)arg0 + 0x48)) - (*(f32 *)((u8 *)arg0 + 0x3C))))) * D_800BE9A8;
-        if (var_fa0 < 0.0f) {
-            var_fa0 = -var_fa0;
-            var_v1 = 0;
+        cosY = D_800DD1D8[arg1];
+        sinY = D_800DD1E8[arg1];
+        sign = -1;
+        dist = ((arg0->target.x - arg0->position.x) * sinY - cosY * (arg0->target.z - arg0->position.z)) * D_800BE9A8;
+        if (dist < 0.0f) {
+            dist = -dist;
+            sign = 0;
         }
-        var_fv1 = sqrtf(var_fa0) * (*(f32 *)((u8 *)arg0 + 0x160));
-        if (D_800A7B60 < var_fv1) {
-            var_fv1 = D_800A7B60;
+        speed = arg0->swing * sqrtf(dist);
+        if (1.5707964f < speed) {
+            speed = 1.5707964f;
         }
-        if (var_v1 != 0) {
-            var_fv1 = -var_fv1;
+        if (sign) {
+            speed = -speed;
         }
-        temp_t2 = (u32) (var_fv1 * D_800A7B64) & 0xFF;
-        sp68 = temp_ft5;
-        sp60 = func_15048A40(temp_t2);
-        temp_fv0 = func_150489B0(temp_t2);
-        temp_fa0 = (*(f32 *)((u8 *)arg0 + 0x2C));
-        temp_fa1 = (*(f32 *)((u8 *)arg0 + 0x30));
-        temp_fv1 = temp_fa0 * temp_fv0;
-        temp_ft4 = temp_fa0 * sp60;
-        temp_ft2 = temp_fa1 * temp_fv0;
-        sp50 = temp_fa1 * sp60;
-        sp4C = temp_ft2;
-        (*(s16 *)((u8 *)sp74 + 0)) = (s16) (s32) ((*(f32 *)((u8 *)arg0 + 0x34)) + (temp_fv1 * temp_fs0));
-        (*(s16 *)((u8 *)sp74 + 2)) = (s16) (s32) ((*(f32 *)((u8 *)arg0 + 0x38)) + temp_ft4);
-        (*(s16 *)((u8 *)sp74 + 4)) = (s16) (s32) ((*(f32 *)((u8 *)arg0 + 0x3C)) - (temp_fv1 * temp_ft5));
-        negative = -temp_fv1;
-        (*(s16 *)((u8 *)sp74 + 0x10)) = (s16) (s32) ((*(f32 *)((u8 *)arg0 + 0x34)) + (negative * temp_fs0));
-        (*(s16 *)((u8 *)sp74 + 0x12)) = (s16) (s32) ((*(f32 *)((u8 *)arg0 + 0x38)) - temp_ft4);
-        (*(s16 *)((u8 *)sp74 + 0x14)) = (s16) (s32) ((*(f32 *)((u8 *)arg0 + 0x3C)) - (negative * temp_ft5));
-        temp_fv0_2 = -(temp_fv1 + sp50);
-        (*(s16 *)((u8 *)sp74 + 0x20)) = (s16) (s32) ((*(f32 *)((u8 *)arg0 + 0x34)) + (temp_fv0_2 * temp_fs0));
-        (*(s16 *)((u8 *)sp74 + 0x22)) = (s16) (s32) (((*(f32 *)((u8 *)arg0 + 0x38)) + temp_ft2) - temp_ft4);
-        (*(s16 *)((u8 *)sp74 + 0x24)) = (s16) (s32) ((*(f32 *)((u8 *)arg0 + 0x3C)) - (temp_fv0_2 * temp_ft5));
-        temp_fv0_3 = temp_fv1 - sp50;
-        (*(s16 *)((u8 *)sp74 + 0x30)) = (s16) (s32) ((*(f32 *)((u8 *)arg0 + 0x34)) + (temp_fv0_3 * temp_fs0));
-        (*(s16 *)((u8 *)sp74 + 0x32)) = (s16) (s32) ((*(f32 *)((u8 *)arg0 + 0x38)) + sp4C + temp_ft4);
-        (*(s16 *)((u8 *)sp74 + 0x34)) = (s16) (s32) ((*(f32 *)((u8 *)arg0 + 0x3C)) - (temp_fv0_3 * temp_ft5));
-        return sp70;
+        angle = speed * 40.743664f;
+        s = func_15048A40(angle);
+        c = func_150489B0(angle);
     }
-    return 0;
+    ac = arg0->width * c;
+    as = arg0->width * s;
+    bs = arg0->height * s;
+    bc = arg0->height * c;
+    verts[0].x = arg0->position.x + ac * sinY;
+    verts[0].y = arg0->position.y + as;
+    verts[0].z = arg0->position.z - ac * cosY;
+    verts[1].x = arg0->position.x + -ac * sinY;
+    verts[1].y = arg0->position.y - as;
+    verts[1].z = arg0->position.z - -ac * cosY;
+    verts[2].x = arg0->position.x + -(ac + bs) * sinY;
+    verts[2].y = arg0->position.y + bc - as;
+    verts[2].z = arg0->position.z - -(ac + bs) * cosY;
+    verts[3].x = arg0->position.x + (ac - bs) * sinY;
+    verts[3].y = arg0->position.y + bc + as;
+    verts[3].z = arg0->position.z - (ac - bs) * cosY;
+    return result;
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_1518E73C */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_1BB950/func_1518E73C.s")

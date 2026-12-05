@@ -60410,17 +60410,16 @@
       "symbol": "func_15175958"
     },
     {
-      "deferred": {
-        "candidate_preserved": true,
-        "current_score": 700,
-        "reason": "CURRENT 700, exact frame 0x20, zero stack rows; corrected wide distance-helper ABI and signed RNG conversions. Three finishes/three probe batches; final scalar-type and branch-join probes regressed. Residual shared constant1, float-zero comparison/scheduling, branch joins and register allocation.",
-        "recorded_revision": "working-tree"
-      },
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "current_differences": 0,
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 808,
-          "state": "raw_asm",
+          "state": "matched",
           "symbol": "func_1517685C",
           "vram": "0x1517685C"
         }
@@ -73617,17 +73616,16 @@
       "symbol": "func_1518E6D4"
     },
     {
-      "deferred": {
-        "candidate_preserved": true,
-        "current_score": 5356,
-        "reason": "New manual candidate CURRENT (5356): raw 0x78 frame with saved f20; candidate 0xA0 frame and spills table coefficient rather than keeping f20; 67 register, 46 operand, 6 control and 28 missing/extra rows. Initial void-pointer arithmetic errors corrected. Typed fields and integer trig calls recovered. No shared dependency.",
-        "recorded_revision": "working-tree"
-      },
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "current_differences": 0,
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 980,
-          "state": "raw_asm",
+          "state": "matched",
           "symbol": "func_1518E73C",
           "vram": "0x1518E73C"
         }
@@ -77066,17 +77064,16 @@
       "symbol": "func_150EB614"
     },
     {
-      "deferred": {
-        "candidate_preserved": true,
-        "current_score": 1813,
-        "reason": "CURRENT1813 after two bounded probe batches: full 0x7C constructor descriptor retained; frame120 versus110, packet16 bytes high, float snapshot allocation and initialization scheduling unresolved. Register locals and pointer indexing did not improve; direct globals lost raw snapshots and worsened to6241. Warning-only pointer repair rechecked.",
-        "recorded_revision": "working-tree"
-      },
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "current_differences": 0,
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 956,
-          "state": "raw_asm",
+          "state": "matched",
           "symbol": "func_150EB8C4",
           "vram": "0x150EB8C4"
         }
@@ -81825,8 +81822,13 @@
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "current_differences": 0,
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 1496,
-          "state": "raw_asm",
+          "state": "matched",
           "symbol": "func_151CFA4C",
           "vram": "0x151CFA4C"
         }
@@ -82064,17 +82066,16 @@
       "symbol": "func_151D10C4"
     },
     {
-      "deferred": {
-        "candidate_preserved": true,
-        "current_score": 845,
-        "reason": "Improved live1250 to845 with u8 third parameter/local prototype. Explicit index offset and pointer first formal neutral; restored845 without new pointer warnings. Index reload/branch schedule remain.",
-        "recorded_revision": "working-tree"
-      },
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "current_differences": 0,
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 84,
-          "state": "raw_asm",
+          "state": "matched",
           "symbol": "func_151D10E4",
           "vram": "0x151D10E4"
         }

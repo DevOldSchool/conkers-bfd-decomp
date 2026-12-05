@@ -57,7 +57,7 @@ SECTIONS
     {
         *game_10D7B0.o(.rodata)
     }
-    .game_rodata_1188e0 0x800A14FC (INFO) : SUBALIGN(4)
+    .game_rodata_1188e0 0x800A14E8 (INFO) : SUBALIGN(4)
     {
         *game_1188E0.o(.rodata)
     }
@@ -161,7 +161,8 @@ SECTIONS
     /* Gust literals: docs/evidence/data-layout/game_1fc5d0_float_constants.md. */
     .game_rodata_1fc5d0 0x800AB014 (INFO) : SUBALIGN(4) { *game_1FC5D0.o(.rodata) }
     /* Impact burst literals: docs/evidence/data-layout/game_1fc830_float_constants.md. */
-    .game_rodata_1fc830 0x800AB06C (INFO) : SUBALIGN(4) { *game_1FC830.o(.rodata) }
+    .game_rodata_1fc830_0 0x800AB028 (INFO) : SUBALIGN(4) { *game_1FC830.o(.rodata.1fc830_0) }
+    .game_rodata_1fc830_28 0x800AB06C (INFO) : SUBALIGN(4) { *game_1FC830.o(.rodata.1fc830_28) }
     /* Smoke emitter literals: docs/evidence/data-layout/game_188440_float_constants.md. */
     .game_rodata_188440 0x800A6438 (INFO) : SUBALIGN(4) { *game_188440.o(.rodata) }
     /* Particle literals: docs/evidence/data-layout/game_1b8b60_float_constants.md. */
@@ -563,6 +564,8 @@ SECTIONS
     {
         *game_1D3AB0.o(.rodata)
     }
+    /* ROM-verified constants: docs/evidence/data-layout/game_1bb950_float_constants.md. */
+    .game_rodata_1bb950 0x800A7B60 (INFO) : SUBALIGN(4) { *game_1BB950.o(.rodata) }
     /* Reviewed tables: docs/evidence/data-layout/game_1bc650_jump_tables.md. */
     .game_rodata_1bc650 0x800A7B7C (INFO) : SUBALIGN(4)
     {
@@ -918,6 +921,8 @@ __game_rodata_1a20a0_0_base = ADDR(.game_rodata_1a20a0_0);
 __game_rodata_1a20a0_4_base = ADDR(.game_rodata_1a20a0_4) - 0x4;
 __game_rodata_1fa770_0_base = ADDR(.game_rodata_1fa770_0);
 __game_rodata_1fa770_8_base = ADDR(.game_rodata_1fa770_8) - 0x8;
+__game_rodata_1fc830_0_base = ADDR(.game_rodata_1fc830_0);
+__game_rodata_1fc830_28_base = ADDR(.game_rodata_1fc830_28) - 0x28;
 __game_rodata_camera_camera_0_base = ADDR(.game_rodata_camera_camera_0);
 __game_rodata_camera_camera_4_base = ADDR(.game_rodata_camera_camera_4) - 0x4;
 __game_rodata_holtenrope_0_base = ADDR(.game_rodata_holtenrope_0);
@@ -1203,7 +1208,8 @@ ASSERT(SIZEOF(.game_rodata_1d6e80_c) == 0x4,
 ASSERT(SIZEOF(.game_rodata_1d8de0) == 0x8, "game_1D8DE0 particle speed literal extent changed")
 ASSERT(SIZEOF(.game_rodata_1fbb80) == 0x18, "game_1FBB80 rain emitter literal extent changed")
 ASSERT(SIZEOF(.game_rodata_1fc5d0) == 0xC, "game_1FC5D0 func_151CF120 literal extent changed")
-ASSERT(SIZEOF(.game_rodata_1fc830) == 0x3C, "game_1FC830 func_151D09A8 literal extent changed")
+ASSERT(SIZEOF(.game_rodata_1fc830_0) == 0x28, "game_1FC830 func_151CFA4C literal extent changed")
+ASSERT(SIZEOF(.game_rodata_1fc830_28) == 0x3C, "game_1FC830 func_151D09A8 literal extent changed")
 ASSERT(SIZEOF(.game_rodata_188440) == 0x34, "game_188440 literal extent changed")
 ASSERT(SIZEOF(.game_rodata_1b8b60) == 0x10, "game_1B8B60 literal extent changed")
 ASSERT(SIZEOF(.game_rodata_e4ff0) == 0x20, "game_E4FF0 literal extent changed")
@@ -1453,7 +1459,7 @@ ASSERT(SIZEOF(.game_rodata_116d40) == 0x20, "game_116D40 constant pool extent ch
 
 ASSERT(SIZEOF(.game_rodata_10d7b0) == 0x18, "game_10D7B0 constant pool extent changed")
 
-ASSERT(SIZEOF(.game_rodata_1188e0) == 0x4, "game_1188E0 constant pool extent changed")
+ASSERT(SIZEOF(.game_rodata_1188e0) == 0x18, "game_1188E0 constant pool extent changed")
 
 ASSERT(SIZEOF(.game_rodata_97aa0) == 0x18, "game_97AA0 constant pool extent changed")
 
@@ -1470,6 +1476,7 @@ ASSERT(SIZEOF(.game_rodata_191c30) == 0x144, "game_191C30 constant pool extent c
 ASSERT(SIZEOF(.game_rodata_193130) == 0x4, "game_193130 constant pool extent changed")
 ASSERT(SIZEOF(.game_rodata_197120) == 0x1C, "game_197120 constant pool extent changed")
 
+ASSERT(SIZEOF(.game_rodata_1bb950) == 0x8, "game_1BB950 func_1518E73C literal extent changed")
 ASSERT(SIZEOF(.game_rodata_1d4ac0) == 0xC, "game_1D4AC0 constant pool extent changed")
 
 ASSERT(SIZEOF(.game_rodata_1e58b0) == 0x10, "game_1E58B0 constant pool extent changed")
