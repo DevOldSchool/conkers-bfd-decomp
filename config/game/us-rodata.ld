@@ -440,6 +440,8 @@ SECTIONS
     .game_rodata_14ee80 0x800A3420 (INFO) : SUBALIGN(4) { *game_14EE80.o(.rodata) }
     /* ROM-verified constant: docs/evidence/data-layout/game_ac030_float_constant.md. */
     .game_rodata_ac030 0x8009BD04 (INFO) : SUBALIGN(4) { *game_AC030.o(.rodata) }
+    /* Actor update loop literals: docs/evidence/data-layout/game_77be0_float_constants.md. */
+    .game_rodata_77be0 0x800991A8 (INFO) : SUBALIGN(4) { *game_77BE0.o(.rodata) }
     /* ROM-verified constant: docs/evidence/data-layout/game_1b5370_float_constant.md. */
     .game_rodata_1b5370 0x800A7398 (INFO) : SUBALIGN(4)
     {
@@ -1178,6 +1180,7 @@ ASSERT(SIZEOF(.game_rodata_eee70) == 0x14, "game_EEE70 constant pool extent chan
 ASSERT(SIZEOF(.game_rodata_ef410) == 0x50, "game_EF410 func_150C2C00 literal extent changed")
 ASSERT(SIZEOF(.game_rodata_1ac2f0) == 0x2C, "game_1AC2F0 literal extent changed")
 ASSERT(SIZEOF(.game_rodata_ac030) == 0x4, "game_AC030 constant pool extent changed")
+ASSERT(SIZEOF(.game_rodata_77be0) == 0xC, "game_77BE0 func_1504A730 literal extent changed")
 ASSERT(SIZEOF(.game_rodata_14ee80) == 0x8, "game_14EE80 constant pool extent changed")
 ASSERT(SIZEOF(.game_rodata_1b5370) == 0x4, "game_1B5370 constant pool extent changed")
 ASSERT(SIZEOF(.game_rodata_1b81d0) == 0x14,

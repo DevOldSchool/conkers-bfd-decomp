@@ -1216,6 +1216,16 @@
         }
       },
       {
+        "address": "0x800991A8",
+        "section": ".rodata",
+        "owner": {
+          "sources": [
+            "src/game/game_77BE0.c",
+            "src/done/game/game_77BE0.c"
+          ]
+        }
+      },
+      {
         "address": "0x800994DC",
         "section": ".rodata.83300_0",
         "owner": {
