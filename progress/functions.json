@@ -32683,12 +32683,6 @@
       "symbol": "func_1515C2F0"
     },
     {
-      "deferred": {
-        "candidate_preserved": true,
-        "current_score": 47,
-        "reason": "natural points[index] loop with 0.0f stores scores 47 (frame 0x38 vs 0x40); hint: one extra f32/pointer frame word (constant-only zero local, point cursor, or unused local) reaches 0 but fails the round-34 padding test, rejected in review",
-        "recorded_revision": "working-tree"
-      },
       "overlay": "game",
       "regions": {
         "us": {
@@ -75679,6 +75673,12 @@
       "symbol": "func_151A11CC"
     },
     {
+      "deferred": {
+        "candidate_preserved": true,
+        "current_score": 1065,
+        "reason": "First pass from matched sibling func_151A1FB4 (same file): emit/trail records, x,z,y named order for 0x8C/0x90 homes, b.lim before a.lim. Best CURRENT 1065: the d.mul divisor (s16)(scale>>1) is computed early in a2 and reused for the 1/steps cvt in the ROM; no tested steps/inverse/d.lim form keeps that CSE (emit stores kill it), and dx/dy/dz FP registers rotate from it. Statement-order search 4x1500 found nothing better.",
+        "recorded_revision": "working-tree"
+      },
       "overlay": "game",
       "regions": {
         "us": {
@@ -75728,6 +75728,12 @@
       "symbol": "func_151A18DC"
     },
     {
+      "deferred": {
+        "candidate_preserved": true,
+        "current_score": 6045,
+        "reason": "First pass from matched sibling func_151A1FB4 (same file): emit record plus Game1CE2F0RampSet fade, natural statement order. Best natural CURRENT as recorded: residual is division scheduling around life/scale and x/y FP register choice (fs4/fs5 swapped); a statement-order search reached lower diff counts only with scrambled, unnatural orders, which were not kept.",
+        "recorded_revision": "working-tree"
+      },
       "overlay": "game",
       "regions": {
         "us": {
