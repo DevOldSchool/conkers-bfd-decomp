@@ -12,7 +12,6 @@
  *
  * TODO: Implement these source-unit functions:
  * - func_15195AA8
- * - func_15195FF0
  * - func_15196B4C
  * - func_15198110
  * - func_1519897C
@@ -451,7 +450,7 @@ CharacterFlamethrowerPanel *func_15195DD4(s32 arg0, s32 arg1, s32 arg2, s32 arg3
     s32 count;
     s32 key;
     s32 position;
-    // RULE-EXCEPTION: uninitialised read, panel is returned unset when the first lookup fails; the reference loads its never-stored home (lw $s0,0x44($sp) at 0x15195E34), panel = 0 adds move $s0,$zero (scores 410)
+    // RULE-EXCEPTION: uninitialised read, panel is returned unset when the first lookup fails; the reference loads its never-stored home (lw $s0,0x44($sp) at 0x15195E34), panel = 0 adds move $s0,$zero (scores 400)
     CharacterFlamethrowerPanel *panel;
 
     occurrence = arg3;
@@ -524,7 +523,6 @@ CharacterFlamethrowerPanel *func_15195FB0(
 
 extern s32 D_800BE9E4;
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_15195FF0 CURRENT (2081) */
 void func_15195FF0(u8 *arg0, u8 *arg1) {
     s32 index;
     u32 commands[8];
@@ -537,18 +535,15 @@ void func_15195FF0(u8 *arg0, u8 *arg1) {
     s32 tileY;
     s32 count;
     s32 slot;
-    s32 offset;
-    u32 *destination;
     CharacterFlamethrowerBinding *binding;
-    CharacterFlamethrowerBinding *next;
 
     panel = (CharacterFlamethrowerPanel *)D_800E08E8;
     if (panel != 0) {
         do {
-            x = panel->position[0];
-            y = panel->position[1];
             width = panel->width;
             height = panel->height;
+            x = panel->position[0];
+            y = panel->position[1];
             tileX = x / 8 + 2;
             tileY = y / 8 + 2;
             if (tileX >= width) {
@@ -557,8 +552,8 @@ void func_15195FF0(u8 *arg0, u8 *arg1) {
             if (tileY >= height) {
                 tileY -= height;
             }
-            for (count = 0; count < 8 && count < panel->active;) {
-                commands[count++] = ((tileX & 0xFFF) << 12) | 0xF2000000 | (tileY & 0xFFF);
+            for (count = 0; count < 8 && count < panel->active; count++) {
+                commands[count] = ((tileX & 0xFFF) << 12) | 0xF2000000 | (tileY & 0xFFF);
                 tileX /= 2;
                 tileY /= 2;
             }
@@ -576,48 +571,33 @@ void func_15195FF0(u8 *arg0, u8 *arg1) {
             panel->position[1] = y;
             for (slot = 0; slot < 5 && panel->first[slot] != -1; slot++) {
                 index = panel->first[slot];
-                count = 0;
-                if (panel->pad30[slot] > 0) {
-                    destination = (u32 *)(arg0 + index * 8);
-                    do {
-                        *destination = commands[count];
-                        count++;
-                        destination += 4;
-                    } while (count < panel->pad30[slot]);
+                for (count = 0; count < panel->pad30[slot]; count++) {
+                    *(u32 *)(arg0 + (index + count * 2) * 8) = commands[count];
                 }
             }
             for (slot = 0; slot < 5 && panel->second[slot] != -1; slot++) {
                 index = panel->second[slot];
-                count = 0;
-                if (panel->pad30[slot + 5] > 0) {
-                    destination = (u32 *)(arg1 + index * 8);
-                    do {
-                        *destination = commands[count];
-                        count++;
-                        destination += 4;
-                    } while (count < panel->pad30[slot + 5]);
+                for (count = 0; count < panel->pad30[slot + 5]; count++) {
+                    *(u32 *)(arg1 + (index + count * 2) * 8) = commands[count];
                 }
             }
             binding = panel->bindings;
-            if (binding != 0) {
-                do {
-                    index = binding->kind;
-                    offset = index * 8;
-                    for (count = 0; count < binding->flags; count++) {
-                        *(u32 *)(binding->identity + offset) = commands[count];
-                        offset += 16;
-                    }
-                    next = binding->next;
+            while (binding != 0) {
+                index = binding->kind;
+                for (count = 0; count < binding->flags; count++) {
+                    *(u32 *)(binding->identity + (index + count * 2) * 8) = commands[count];
+                }
+                // RULE-EXCEPTION: redundant test, the reference tests next before copying it (0x151962D8 beqz $v0, or $t3,$zero,$zero then or $t3,$v0,$zero); binding = binding->next scores 920
+                if (binding->next != 0) {
+                    binding = binding->next;
+                } else {
                     binding = 0;
-                    if (next != 0) binding = next;
-                } while (binding != 0);
+                }
             }
             panel = (CharacterFlamethrowerPanel *)panel->links.previous;
         } while (panel != 0);
     }
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_15195FF0 */
-#pragma GLOBAL_ASM("asm/nonmatchings/effects/characterflamethrower/func_15195FF0.s")
 
 void func_15196318(CharacterFlamethrowerControl *arg0, s32 arg1, s32 arg2) {
     if (arg0 != 0) {

@@ -8,6 +8,7 @@
  * TODO: Implement these source-unit functions:
  * - func_150403C8
  * - func_15040A78
+ * - func_15040CC8
  *
  * Unmatched members use generated GLOBAL_ASM placeholders below.
  */
@@ -293,6 +294,7 @@ void func_15040A78(u32 arg0, u32 arg1, u32 arg2) {
 #endif /* CONKER_DEFERRED_CANDIDATE func_15040A78 */
 #pragma GLOBAL_ASM("asm/nonmatchings/game_6D800/func_15040A78.s")
 
+#if 0 /* CONKER_DEFERRED_CANDIDATE func_15040CC8 CURRENT (837) */
 void func_15040CC8(Game6D800Command *arg0) {
     s32 i;
 
@@ -301,13 +303,12 @@ void func_15040CC8(Game6D800Command *arg0) {
     for (i = -20; i < 10; i++) {
         D_800844B0[*(u8 *)&arg0[i]](&arg0[i]);
     }
-    // RULE-EXCEPTION: reuse, i keeps the loop exit at 0x15040D24 (slti $at,$s0,0xA); without it the loop tests bne against a held 10 and scores 837
-    i = 0;
-    // RULE-EXCEPTION: mixed index spelling, 0x15040D30 loads D_800848B0 straight into $a0; D_800848B0[i] for the argument too scores 220
-    if (D_800848B0[i] != 0) {
+    if (D_800848B0[0] != 0) {
         func_1500390C(D_800848B0[0]);
     }
 }
+#endif /* CONKER_DEFERRED_CANDIDATE func_15040CC8 */
+#pragma GLOBAL_ASM("asm/nonmatchings/game_6D800/func_15040CC8.s")
 void func_15040D60(s32 arg0) {
 
 }

@@ -40,15 +40,15 @@ typedef struct Game71820Global {
     s32 unk_0;
     u8 unk_4;
     u8 unk_5;
-    u8 pad6[0xE];
+    u8 unk_6[0xE];
     f32 x;
     f32 y;
     f32 z;
     u8 pad20[8];
     f32 unk_28;
-    u8 pad2C[0x81];
+    u8 unk_2C[0x81];
     u8 unk_AD;
-    u8 padAE[0x4A];
+    u8 unk_AE[0x4A];
     u32 flagsF8;
     u8 padFC[0x179];
     u8 status275;
@@ -174,6 +174,7 @@ void func_15044660(Game71820Global *arg0, f32 arg1, f32 arg2, f32 arg3) {
         D_800CBDD8 = height;
         D_800CBDDC = height >> 1;
     } else if (arg0->unk_4 == 0x28) {
+        // RULE-EXCEPTION: constant-only local, offset = 20 mirrors the 0x25 branch; the literal form swaps $f16/$f18 from 0x150447F0 (add.s $f4,$f18,$f16) and scores 60
         offset = 20;
         D_800CBDD8 = height - offset;
         D_800CBDDC = offset + D_800CBDD8 * 0.5f;

@@ -8,7 +8,6 @@
  *
  * TODO: Implement these source-unit functions:
  * - func_15126378
- * - func_151277B0
  * - func_151279A0
  * - func_15128030
  *
@@ -97,7 +96,10 @@ typedef struct CameraCameraPlayerState {
     u8 unk_95;
     u8 unk_96[0x8A];
     u8 unk_120;
-    u8 unk_121[0x76];
+    u8 unk_121[0x53];
+    f32 unk_174;
+    f32 unk_178;
+    u8 unk_17C[0x1B];
     u8 unk_197;
     u8 unk_198[0x14];
     u8 unk_1AC;
@@ -204,7 +206,6 @@ struct CameraCameraControl {
     u8 unk_7BC[0x4];
     f32 unk_7C0;
     u8 unk_7C4[0x1C];
-
     f32 unk_7E0;
     u8 unk_7E4[0x10];
     u16 unk_7F4;
@@ -449,8 +450,9 @@ void func_15123568(CameraCameraControl *arg0) {
         }
     } else if ((arg0->unk_84 & 4) && (arg0->unk_36A & 8) && arg0->unk_DC != 4 &&
                (arg0->unk_6C8 == 0 || arg0->unk_6FC == 4) &&
+               // RULE-EXCEPTION: redundant test, the reference tests unk_1B4 != 1 after the field_AD test and again before the loop (0x15123650, 0x1512365C, 0x1512366C)
                (arg0->unk_3D0->field_AD != 1 || arg0->unk_1B4 != 1)) {
-        // RULE-EXCEPTION: once-used flag, testing arg0->unk_1B4 directly moves the constant 1 from $a1 to $v1 at 0x151235A8 (li a1,1) and scores 230; a block-scoped index local scores 40
+        // RULE-EXCEPTION: once-used flag, register-only (tier B; an inverted flag `atFirst = arg0->unk_1B4 == 1; if (!atFirst)` also scores 0): testing arg0->unk_1B4 directly moves the constant 1 from $a1 to $v1 at 0x151235A8 (li a1,1) and scores 230; a block-scoped index local scores 40
         s32 canCycle = arg0->unk_1B4 != 1;
 
         if (canCycle) {
@@ -1680,7 +1682,20 @@ void func_150627D4(void *);
 void func_1510B32C(s32, f32, f32, f32);
 void func_151C9BA0(u8 *, s32);
 s32 func_15127520(u8 *, s32, s32, s32, s32, s32, u16 *);
-s32 func_151277B0(u8 *, s32, s32, s32, s32, s32, u16 *);
+typedef struct CameraCameraSoundRecord {
+    u8 unk_0[0x2];
+    s16 unk_2;
+    s16 unk_4;
+    s16 unk_6;
+    u8 unk_8[0x8];
+    s32 unk_10;
+    u8 unk_14[0x4];
+    CameraCameraControl *unk_18;
+    u32 unk_1C;
+    u8 unk_20[0x4];
+    u16 unk_24;
+} CameraCameraSoundRecord;
+s32 func_151277B0(CameraCameraSoundRecord *, s32, s32, s32, s32, s32, u16 *);
 extern f32 D_800A3558;
 extern f32 D_800A355C;
 extern f32 D_800A3560;
@@ -2161,34 +2176,36 @@ s32 func_15127520(u8 *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, u1
 }
 void func_100111C8(u16);
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_151277B0 CURRENT (280) */
-s32 func_151277B0(u8 *arg0, s32 arg1, s32 arg2, s32 arg3,
+#define CAMERA_ABS(x) ((x) < 0 ? -(x) : (x))
+
+s32 func_151277B0(CameraCameraSoundRecord *arg0, s32 arg1, s32 arg2, s32 arg3,
                    s32 arg4, s32 arg5, u16 *arg6) {
     u32 previous;
-    u8 *owner;
+    CameraCameraControl *owner;
     u32 timer;
     u32 current;
     s32 changed;
-    f32 product;
-    u8 *state;
+    union { f32 value; u32 bits; } product;
+    CameraCameraPlayerState *state;
 
-    owner = *(u8 **)(arg0 + 0x18);
+    owner = arg0->unk_18;
     changed = 0;
-    previous = *(u32 *)(arg0 + 0x1C) & 0xFFFFFF;
-    timer = *(u32 *)(arg0 + 0x1C) >> 24;
-    state = *(u8 **)(owner + 0x3D4);
-    product = *(f32 *)(state + 0x178) * *(f32 *)(state + 0x174);
-    current = *(u32 *)&product & 0xFFFFFF;
+    previous = arg0->unk_1C & 0xFFFFFF;
+    timer = arg0->unk_1C >> 24;
+    state = owner->unk_3D4;
+    product.value = state->unk_174 * state->unk_178;
+    current = product.bits & 0xFFFFFF;
     if (*arg6 == 0x622) {
         *arg6 = 0;
     }
-    *(s16 *)(arg0 + 2) = (s32)*(f32 *)(*(u8 **)(owner + 0x3D0) + 0x14);
-    *(s16 *)(arg0 + 4) = (s32)*(f32 *)(*(u8 **)(owner + 0x3D0) + 0x18);
-    *(s16 *)(arg0 + 6) = (s32)*(f32 *)(*(u8 **)(owner + 0x3D0) + 0x1C);
-    if ((*(u8 **)(owner + 0x3D4))[0x197] == 2) {
+    arg0->unk_2 = owner->unk_3D0->field_14;
+    arg0->unk_4 = owner->unk_3D0->field_18;
+    arg0->unk_6 = owner->unk_3D0->field_1C;
+    if (owner->unk_3D4->unk_197 == 2) {
         if (previous != current) {
             if (timer < 10U) {
-                if ((previous - current) > 100) {
+                // RULE-EXCEPTION: ABS of an unsigned difference (always-false < 0 test), reference subu v0,t0,t2 at 0x15127880 keeps the difference in v0; the bare difference scores 280
+                if (CAMERA_ABS(previous - current) > 100) {
                     timer += D_800BE9E4;
                 }
             } else {
@@ -2197,34 +2214,32 @@ s32 func_151277B0(u8 *arg0, s32 arg1, s32 arg2, s32 arg3,
         } else {
             timer = 0;
         }
-        *(u32 *)(arg0 + 0x1C) = (timer << 24) | current;
+        arg0->unk_1C = (timer << 24) | current;
         if (changed != 0) {
             if (*arg6 != 0x61C) {
-                if (*(u16 *)(arg0 + 0x24) != 0) {
-                    func_100111C8(*(u16 *)(arg0 + 0x24));
+                if (arg0->unk_24 != 0) {
+                    func_100111C8(arg0->unk_24);
                 }
-                *(u16 *)(arg0 + 0x24) = 0;
-                *(s32 *)(arg0 + 0x10) &= ~0x80;
+                arg0->unk_24 = 0;
+                arg0->unk_10 &= ~0x80;
                 *arg6 = 0x61C;
             }
         } else if (*arg6 == 0x61C) {
-            if (*(u16 *)(arg0 + 0x24) != 0) {
-                func_100111C8(*(u16 *)(arg0 + 0x24));
+            if (arg0->unk_24 != 0) {
+                func_100111C8(arg0->unk_24);
             }
-            *(u16 *)(arg0 + 0x24) = 0;
+            arg0->unk_24 = 0;
             *arg6 = 0x61D;
-            *(s32 *)(arg0 + 0x10) &= ~0x80;
+            arg0->unk_10 &= ~0x80;
         }
     } else {
         return 1;
     }
-    if (*(u16 *)(arg0 + 0x24) == 0 && *arg6 == 0) {
-        *(s32 *)(arg0 + 0x10) &= ~0x80;
+    if (arg0->unk_24 == 0 && *arg6 == 0) {
+        arg0->unk_10 &= ~0x80;
     }
     return 0;
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_151277B0 */
-#pragma GLOBAL_ASM("asm/nonmatchings/camera/camera_camera/func_151277B0.s")
 void func_15048758(f32 *);
 void func_15049688(void *, f32, void *, f32, f32, f32);
 void func_150627D4(void *);

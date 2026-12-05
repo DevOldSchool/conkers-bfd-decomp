@@ -1765,7 +1765,11 @@ typedef struct SightCrosshairSpawn {
     u8 field41;
     u8 pad42[2];
     u8 field44;
-    u8 pad45[0x13];
+    u8 pad45[3];
+    f32 field48;
+    f32 field4C;
+    f32 field50;
+    f32 field54;
 } SightCrosshairSpawn;
 
 extern f32 D_800AAD84[];

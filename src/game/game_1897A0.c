@@ -6,6 +6,7 @@
  * Boundary evidence: docs/evidence/boundaries/game/mapping/game_remaining_upstream_c_groups.md
  *
  * TODO: Implement these source-unit functions:
+ * - func_1515C388
  * - func_1515C6F4
  *
  * Unmatched members use generated GLOBAL_ASM placeholders below.
@@ -67,14 +68,13 @@ typedef struct Game1897A0Trail {
     Game1897A0TrailSettings *settings;
 } Game1897A0Trail;
 
+#if 0 /* CONKER_DEFERRED_CANDIDATE func_1515C388 CURRENT (47) */
 s32 func_1515C388(Game1897A0Trail *arg0) {
     Game1897A0TrailSettings *settings = arg0->settings;
     u8 callbackFailed = 0;
     Game1897A0TrailPoint *points = arg0->points;
     Vec3f initial;
     s32 index;
-    // RULE-EXCEPTION: constant-only local zero; with 0.0f literals the frame shrinks from 0x40 to 0x38 (addiu sp,sp,-0x40 at 0x1515C388) and the initial copy moves off 0x28($sp)
-    f32 zero;
 
     if (arg0->count) {
         // RULE-EXCEPTION: write-only copy initial, the reference stores the tail point to 0x28($sp) (0x1515C3BC..0x1515C3D0)
@@ -99,16 +99,17 @@ s32 func_1515C388(Game1897A0Trail *arg0) {
     if (arg0->count > 0) {
         arg0->unk_54 = points[arg0->tail].position;
     } else {
-        zero = 0.0f;
-        arg0->unk_54.x = zero;
-        arg0->unk_54.y = zero;
-        arg0->unk_54.z = zero;
+        arg0->unk_54.x = 0.0f;
+        arg0->unk_54.y = 0.0f;
+        arg0->unk_54.z = 0.0f;
     }
     if (callbackFailed != 0) {
         return 0;
     }
     return 1;
 }
+#endif /* CONKER_DEFERRED_CANDIDATE func_1515C388 */
+#pragma GLOBAL_ASM("asm/nonmatchings/game_1897A0/func_1515C388.s")
 extern s32 D_800BE9E4;
 typedef s32 (*Game1897A0ActionCallback)(void *, void *);
 extern Game1897A0ActionCallback D_8008B084[];

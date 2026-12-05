@@ -464,6 +464,7 @@ void func_151E22BC(void) {
     if (record->unk_3 >= 5) {
         record->unk_3 = 4;
     }
+    // RULE-EXCEPTION: always-false test, unk_3 is unsigned but the reference tests its sign (0x151E2308 lbu $v1,0x3($v0); 0x151E2320 bgezl $v1; 0x151E2328 sb $zero,0x3($v0))
     if (record->unk_3 < 0) {
         record->unk_3 = 0;
     }

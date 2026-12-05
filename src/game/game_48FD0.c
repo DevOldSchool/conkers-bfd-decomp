@@ -383,6 +383,7 @@ void func_1501C57C(void) {
                 case 7:
                     break;
             }
+            // RULE-EXCEPTION: loop form, the reference keeps the blez pre-test on the constant 19 (0x1501C608 blez $v0); a while (count > 0) loop scores 670
             count = 19;
             while (1) {
                 if (count <= 0) {

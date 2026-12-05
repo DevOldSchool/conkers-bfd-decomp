@@ -6,7 +6,6 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_reconciled_empty_stub_splits.md
  *
  * TODO: Implement these source-unit functions:
- * - func_15086D94
  * - func_15087350
  * - func_150883B0
  * - func_1508907C
@@ -88,104 +87,85 @@ s32 func_15086D48(s32 arg0) {
 }
 u8 func_15085DA8(f32);
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_15086D94 CURRENT (7578) */
-f32 func_15086D94(f32 arg0, f32 arg1, volatile f32 arg2, volatile f32 arg3, f32 arg4) {
-    volatile f32 sp54;
-    volatile f32 sp50;
-    f32 temp_fa0;
-    f32 temp_fa0_2;
-    f32 temp_fa1;
-    f32 temp_fs0;
-    f32 temp_fs2;
-    f32 temp_fs3;
-    f32 temp_ft4;
-    f32 temp_ft5;
-    f32 temp_fv0;
-    f32 temp_fv0_2;
-    f32 temp_fv1;
-    f32 temp_fv1_2;
-    f32 var_fs0;
-    f32 var_fs4;
-    f32 var_ft4;
-    s16 temp_a0;
-    s16 temp_a2;
-    s16 temp_a3;
-    s16 temp_v1_2;
-    s32 temp_v0;
-    s32 var_t0;
-    s32 var_t3;
-    u8 temp_v1;
-    u8 *temp_a1;
-    u8 *temp_t2;
-    u8 *var_t1;
+typedef struct GameB4080PathNode {
+    /* 0x0 */ s16 pos[3];
+    /* 0x6 */ u8 unk_06[3];
+    /* 0x9 */ u8 links[5];
+    /* 0xE */ u8 type;
+    /* 0xF */ u8 unk_0F;
+} GameB4080PathNode;
 
-    temp_v0 = func_15085DA8(arg1);
-    var_t3 = 0;
-    sp50 = 100.0f;
-    if (D_80087290 > 0) {
-        var_fs4 = sp54;
-        do {
-            temp_t2 = (void *)((var_t3 * 0x10) + D_800D2350);
-            if (*(u8 *)((u8 *)temp_t2 + 0xE) == 1) {
-                var_t0 = 0;
-                var_t1 = temp_t2;
-                if (temp_v0 == *(u8 *)((u8 *)temp_t2 + 6)) {
-                    do {
-                        temp_v1 = *(u8 *)((u8 *)var_t1 + 9);
-                        var_t0 += 1;
-                        if ((temp_v1 != 0xFF) && (var_t3 < (s32) temp_v1)) {
-                            temp_a1 = (void *)((temp_v1 * 0x10) + D_800D2350);
-                            if (*(u8 *)(temp_a1 + 0xE) == 1) {
-                                temp_a2 = *(s16 *)(temp_a1 + 4);
-                                temp_v1_2 = *(s16 *)(temp_t2 + 4);
-                                temp_a0 = *(s16 *)(temp_t2 + 0);
-                                temp_a3 = *(s16 *)(temp_a1 + 0);
-                                temp_fa0 = (f32)(temp_a2 - temp_v1_2);
-                                temp_fs2 = (f32)temp_a0;
-                                temp_fs3 = (f32)temp_v1_2;
-                                temp_fa1 = -(f32)(temp_a3 - temp_a0);
-                                temp_fv0 = -((temp_fs2 * temp_fa0) + (temp_fa1 * temp_fs3));
-                                temp_ft5 = (arg0 * temp_fa0) + (arg2 * temp_fa1) + temp_fv0;
-                                var_ft4 = temp_ft5;
-                                temp_fv1 = ((arg0 + arg3) * temp_fa0) + ((arg2 + arg4) * temp_fa1) + temp_fv0;
-                                var_fs0 = temp_fv1;
-                                if (((temp_fv1 < 0.0f) && (temp_ft5 >= 0.0f)) ||
-                                    ((temp_ft5 < 0.0f) && (temp_fv1 >= 0.0f))) {
-                                    if (temp_fv1 < 0.0f) {
-                                        var_fs0 = -temp_fv1;
-                                    }
-                                    if (temp_ft5 < 0.0f) {
-                                        var_ft4 = -temp_ft5;
-                                    }
-                                    temp_fa0_2 = -temp_fa1;
-                                    temp_fv1_2 = var_ft4 / (var_ft4 + var_fs0);
-                                    var_fs4 = temp_fv1_2;
-                                    temp_fa1 = temp_fa0;
-                                    temp_fa0 = temp_fa0_2;
-                                    temp_fv0_2 = -((temp_fs2 * temp_fa0) + (temp_fa1 * temp_fs3));
-                                    temp_ft4 = (((temp_fv1_2 * arg3) + arg0) * temp_fa0) + (((temp_fv1_2 * arg4) + arg2) * temp_fa1) + temp_fv0_2;
-                                    temp_fs0 = ((f32) temp_a3 * temp_fa0) + (temp_fa1 * (f32) temp_a2) + temp_fv0_2;
-                                    if ((((temp_fs0 > 0.0f) && (temp_ft4 > 0.0f) && (temp_ft4 <= temp_fs0)) || ((temp_fs0 < 0.0f) && (temp_ft4 < 0.0f) && (temp_fs0 <= temp_ft4))) && (var_fs4 < sp50)) {
-                                        sp50 = var_fs4;
-                                    }
-                                }
-                            }
-                        }
-                        var_t1 += 1;
-                    } while (var_t0 != 5);
+f32 func_15086D94(f32 x, f32 arg1, f32 z, f32 dx, f32 dz) {
+    s32 group;
+    s32 i;
+    s32 j;
+    u8 n;
+    GameB4080PathNode *node;
+    GameB4080PathNode *other;
+    f32 nx;
+    f32 nz;
+    f32 d;
+    f32 s0;
+    f32 s1;
+    f32 hx;
+    f32 hz;
+    f32 len;
+    f32 t;
+    f32 best;
+
+    group = func_15085DA8(arg1);
+    best = 100.0f;
+    for (i = 0; i < D_80087290; i++) {
+        node = (GameB4080PathNode *)(D_800D2350 + (i << 4));
+        if (node->type != 1) {
+            continue;
+        }
+        if (group != node->unk_06[0]) {
+            continue;
+        }
+        for (j = 0; j < 5; j++) {
+            n = node->links[j];
+            if (n == 0xFF || i >= n) {
+                continue;
+            }
+            other = (GameB4080PathNode *)(D_800D2350 + (n << 4));
+            if (other->type != 1) {
+                continue;
+            }
+            nx = other->pos[2] - node->pos[2];
+            nz = -(f32)(other->pos[0] - node->pos[0]);
+            d = -(nz * (f32)node->pos[2] + nx * (f32)node->pos[0]);
+            s0 = x * nx + z * nz + d;
+            s1 = (x + dx) * nx + (z + dz) * nz + d;
+            if ((s1 < 0.0f && s0 >= 0.0f) || (s0 < 0.0f && s1 >= 0.0f)) {
+                if (s1 < 0.0f) {
+                    s1 = -s1;
+                }
+                if (s0 < 0.0f) {
+                    s0 = -s0;
+                }
+                t = s0 / (s0 + s1);
+                // RULE-EXCEPTION: reuse, d holds the swap temporary before the second plane constant; a separate f32 swap local scores 725 (0x15086DEC lui $t4 becomes $t5, registers rotate from the loop setup) and swapping through hx, hz, len, s0 or s1 scores 600-800
+                d = nx;
+                nx = -nz;
+                nz = d;
+                d = -(nz * (f32)node->pos[2] + nx * (f32)node->pos[0]);
+                hx = t * dx + x;
+                hz = t * dz + z;
+                s0 = hx * nx + hz * nz + d;
+                s1 = nz * (f32)other->pos[2] + nx * (f32)other->pos[0] + d;
+                if (((s1 > 0.0f && s0 > 0.0f && s0 <= s1) || (s1 < 0.0f && s0 < 0.0f && s1 <= s0)) && t < best) {
+                    best = t;
                 }
             }
-            var_t3 += 1;
-        } while (var_t3 < D_80087290);
-        sp54 = var_fs4;
+        }
     }
-    if (sp50 <= 1.0f) {
-        return sqrtf((arg3 * arg3) + (arg4 * arg4)) * sp54;
+    if (best <= 1.0f) {
+        len = sqrtf(dx * dx + dz * dz);
+        return len * t;
     }
     return -1.0f;
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_15086D94 */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_B4080/func_15086D94.s")
 
 s32 func_15086D48(s32);
 u8 func_150888A8(u8, u8, s8);
@@ -724,13 +704,6 @@ void func_15088824(void *arg0) {
     *(s8 *)((u8 *)arg0 + 0x49) = 0;
     *(f32 *)((u8 *)arg0 + 0x10) = 1.0f;
 }
-typedef struct GameB4080PathNode {
-    /* 0x0 */ s16 pos[3];
-    /* 0x6 */ u8 unk_06[3];
-    /* 0x9 */ u8 links[5];
-    /* 0xE */ u8 type;
-    /* 0xF */ u8 unk_0F;
-} GameB4080PathNode;
 
 u8 func_150888A8(u8 arg0, u8 arg1, s8 arg2) {
     u8 best;

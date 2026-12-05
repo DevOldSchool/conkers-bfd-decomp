@@ -9,6 +9,7 @@
  * TODO: Implement these source-unit functions:
  * - func_1515D914
  * - func_1515E888
+ * - func_1515FB70
  *
  * Unmatched members use generated GLOBAL_ASM placeholders below.
  */
@@ -442,6 +443,7 @@ void func_1515EC78(Game18A8F0Light *light, s32 slot, Game18A8F0LightOutput *outp
         dz = position[2] - z;
         distance = sqrtf(dx * dx + dy * dy + dz * dz);
         if (distance) {
+            // RULE-EXCEPTION: reuse, distance becomes the scale; the reference has exactly four words (0x6C..0x60) between transformed (0x70) and normal (0x54), a separate scale local grows the frame to 0x88 (scores 2341)
             distance = 127.0f / distance;
             dx *= distance;
             dy *= distance;
@@ -719,17 +721,11 @@ void func_1515F850(s32 arg0, s32 arg1) {
     }
     func_1515D4D4((s32) color[0], (s32) color[1], (s32) color[2], 0);
 }
+#if 0 /* CONKER_DEFERRED_CANDIDATE func_1515FB70 CURRENT (1460) */
 void func_1515FB70(Game18A8F0State *arg0, Game18A8F0Selection *arg1) {
-    s32 index;
-
-    if (arg0->field_3B == 1) {
-        index = arg1->field_1C;
-        // RULE-EXCEPTION: no-op bounds guard; the reference performs the test (0x1515FB80 lw v0,0x1C(a1); 0x1515FB84 bltz v0) with nothing guarded, and without the dropped `< 3` term both vanish (725)
-        if ((index >= 0) && (index < 3)) {
-            return;
-        }
-    }
 }
+#endif /* CONKER_DEFERRED_CANDIDATE func_1515FB70 */
+#pragma GLOBAL_ASM("asm/nonmatchings/game_18A8F0/func_1515FB70.s")
 void func_1515FB94(void *arg0, s32 arg1) {
     func_1505D024(arg0, 0x6002D, *(u16 *)((u8 *)arg0 + 0x7A), -1);
 }
@@ -802,12 +798,12 @@ void func_1515FC60(u8 *arg0, u8 *arg1) {
  * This unit's complete .data section, 0x8008B090-0x8008B0CC plus end-of-object padding to 0x8008B0D0.
  * Evidence: docs/evidence/data-layout/game_unit_data.md
  */
-void func_1515FB70(Game18A8F0State *, Game18A8F0Selection *);
+void func_1515FB70(void *, void *);
 
 void (*D_8008B090[])(void *, void *) = {
     (void (*)(void *, void *))func_1515F2B8,
     (void (*)(void *, void *))func_1515F2E8,
-    (void (*)(void *, void *))func_1515FB70,
+    func_1515FB70,
     func_150AF2E0,
     (void (*)(void *, void *))func_151A6B68,
     (void (*)(void *, void *))func_1515FB94,

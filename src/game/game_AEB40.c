@@ -1,12 +1,12 @@
 #include "types.h"
 #include "game_functions.h"
+#include "game_render_view.h"
 
 /*
  * Reviewed source unit: src/game/game_AEB40.c
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_core_state_groups.md
  *
  * TODO: Implement these source-unit functions:
- * - func_150825C0
  * - func_15083AC8
  * - func_15084558
  *
@@ -589,62 +589,62 @@ s32 func_15081E78(GameAEB40State *arg0, HitAEB40 *arg1, u32 arg2) {
     }
     return 2;
 }
+typedef struct GameAEB40Slot {
+    u8 unk_00;
+    u8 unk_01;
+    u8 unk_02;
+    u8 unk_03[3];
+    s16 unk_06;
+    s16 unk_08;
+    s16 unk_0A;
+    u8 unk_0C[0x1C];
+    u8 id;
+    u8 pad29[7];
+} GameAEB40Slot;
+
+typedef struct GameAEB40Players {
+    u8 unk_000[0x208];
+    u16 unk_208;
+} GameAEB40Players;
+
 s32 func_150A6360(void *, void *, f32, f32, f32, f32, f32, f32);
 s32 func_15082A44(GameAEB40Config *, s32, s32, s32, s32);
 extern s8 D_8008FD8C;
 extern f32 D_8009CC30, D_8009CC34, D_8009CC38, D_8009CC3C;
-extern s32 D_800BE628;
+extern GameRenderView *D_800BE628;
 extern u8 D_800BE9A0;
 extern u8 *D_800D210C;
-extern s16 *D_800D2110;
-extern u8 D_800D2138[];
+extern u16 *D_800D2110;
+extern GameAEB40Players D_800D2138;
 extern u8 D_800D9C10[];
-extern u8 *D_800D20FC;
+extern GameAEB40Slot *D_800D20FC;
 extern s32 D_800CC2D0;
 extern s32 D_80082FA0;
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_150825C0 CURRENT (1876) */
 s32 func_150825C0(s32 arg0, s32 arg1) {
-    s32 objectOffset;
-    s32 index;
+    f32 radius;
+    s32 i;
     u8 flags;
     u8 mode;
-    u8 allowed;
-    u8 *matrix;
-    f32 dx, dz, radius;
-    GameAEB40State *actor;
-    u32 end;
-    s32 count, x, offset, id;
-    s32 rejected;
-    u16 *timer;
-    u16 remaining;
-    s32 decrement;
-    u8 *record;
+    u8 visible;
+    u8 blocked;
+    f32 dx;
+    f32 dz;
 
     if (D_800D210C[arg0] != 0) {
         return 0;
     }
-    offset = arg0 * 0x30;
-    record = D_800D20FC + offset;
-    if (record[2] == 1) {
+    if (D_800D20FC[arg0].unk_02 == 1) {
         return 0;
     }
-    x = *(s16 *)(record + 6);
-    if (x == 0x7FFF) {
+    if (D_800D20FC[arg0].unk_06 == 0x7FFF) {
         return 0;
     }
-    timer = (u16 *)D_800D2110 + arg0;
-    remaining = *timer;
-    if (remaining != 0) {
-        decrement = D_800BE9A0;
-        if (decrement >= remaining) {
-            *timer = 0;
-            return 0;
-        }
-        *timer = remaining - decrement;
+    if (D_800D2110[arg0]) {
+        D_800D2110[arg0] = (D_800BE9A0 >= D_800D2110[arg0]) ? 0 : D_800D2110[arg0] - D_800BE9A0;
         return 0;
     }
-    flags = record[1];
+    flags = D_800D20FC[arg0].unk_01;
     if (arg0 >= 5) {
         mode = flags & 6;
         if (mode != 0) {
@@ -655,67 +655,46 @@ s32 func_150825C0(s32 arg0, s32 arg1) {
             } else {
                 radius = D_8009CC38;
             }
-            count = D_8008FD8C;
-            rejected = 1;
-            actor = (GameAEB40State *)&D_800CC2D0;
-            if (count > 0) {
-scan_actor:
-                if (*(s32 *)actor == 0) {
-                    end = count * 0x32C + (u32)&D_800CC2D0;
-                    goto advance_actor;
+            blocked = 1;
+            for (i = 0; i < D_8008FD8C; i++) {
+                if (((GameAEB40State *)&D_800CC2D0)[i].unk_00 == 0) {
+                    continue;
                 }
-                id = *(u8 *)((u32)actor + 0x127);
-                if (id == 0xFF) {
-                    end = count * 0x32C + (u32)&D_800CC2D0;
-                    goto advance_actor;
+                if (((GameAEB40State *)&D_800CC2D0)[i].unk_127 == 0xFF) {
+                    continue;
                 }
-                if (((1U << (id & 31)) & *(u16 *)(D_800D2138 + 0x208)) &&
-                    (dx = actor->x - (f32)x,
-                     dz = actor->z - (f32)*(s16 *)(record + 0xA),
-                     (dx *= dx, dz *= dz, dx + dz <= radius))) {
-                    rejected = 0;
-                } else {
-                    end = count * 0x32C + (u32)&D_800CC2D0;
-advance_actor:
-                    actor = (GameAEB40State *)((u32)actor + 0x32C);
-                    if ((u32)actor < end) {
-                        goto scan_actor;
+                if ((1 << ((GameAEB40State *)&D_800CC2D0)[i].unk_127) & D_800D2138.unk_208) {
+                    dx = ((GameAEB40State *)&D_800CC2D0)[i].x - D_800D20FC[arg0].unk_06;
+                    dz = ((GameAEB40State *)&D_800CC2D0)[i].z - D_800D20FC[arg0].unk_0A;
+                    // RULE-EXCEPTION: in-place update, the reference squares dx and dz in their own registers (0x150827C8 mul.s $f0,$f0,$f0); dx * dx + dz * dz scores 30
+                    dx *= dx;
+                    dz *= dz;
+                    if (dx + dz <= radius) {
+                        blocked = 0;
+                        break;
                     }
                 }
             }
-            if (rejected != 0) {
+            if (blocked) {
                 return 0;
             }
         }
     }
     if (flags & 8) {
-        allowed = 1;
-        index = 0;
-        objectOffset = 0;
-        if (D_80082FA0 >= 0) {
-            matrix = D_800D9C10;
-            do {
-                record = D_800D20FC + offset;
-                if (func_150A6360((void *)(objectOffset + D_800BE628), matrix,
-                        (f32)*(s16 *)(record + 6),
-                        (f32)(*(s16 *)(record + 8) + 150),
-                        (f32)*(s16 *)(record + 0xA),
-                        150.0f, 150.0f, D_8009CC3C) != 0) {
-                    allowed = 0;
-                }
-                index++;
-                objectOffset += 0x180;
-                matrix += 0x40;
-            } while (D_80082FA0 >= index);
+        visible = 1;
+        for (i = 0; i <= D_80082FA0; i++) {
+            if (func_150A6360(&D_800BE628[i], D_800D9C10 + i * 0x40, D_800D20FC[arg0].unk_06,
+                              D_800D20FC[arg0].unk_08 + 150, D_800D20FC[arg0].unk_0A, 150.0f, 150.0f,
+                              D_8009CC3C) != 0) {
+                visible = 0;
+            }
         }
-        if (allowed == 0) {
+        if (visible == 0) {
             return 0;
         }
     }
-    return func_15082A44(offset + D_800D20FC, arg0, 0, 0, 0);
+    return func_15082A44((GameAEB40Config *)&D_800D20FC[arg0], arg0, 0, 0, 0);
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_150825C0 */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_AEB40/func_150825C0.s")
 s32 func_150825C0(s32, s32);
 
 extern u8 D_800D2100;
@@ -1375,7 +1354,7 @@ s32 func_15083AC8(s32 arg0, u8 arg1, u8 arg2, s32 arg3,
 }
 #endif /* CONKER_DEFERRED_CANDIDATE func_15083AC8 */
 #pragma GLOBAL_ASM("asm/nonmatchings/game_AEB40/func_15083AC8.s")
-extern u8 *D_800D20FC;
+extern GameAEB40Slot *D_800D20FC;
 extern u8 D_800D2100;
 
 s32 func_15083DA0(void) {
@@ -1399,12 +1378,6 @@ s32 func_15083DA0(void) {
     }
     return var_v1;
 }
-typedef struct GameAEB40Slot {
-    u8 pad0[0x28];
-    u8 id;
-    u8 pad29[7];
-} GameAEB40Slot;
-
 s32 func_15083E0C(u8 arg0) {
     s32 i;
 

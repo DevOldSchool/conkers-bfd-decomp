@@ -72,7 +72,7 @@ void *func_150CE150(GameFB600LinkedObject *arg0, s16 arg1, u8 arg2, s32 arg3) {
     if (effect != NULL) {
         return func_10022EC0(effect + 1, &payload, 0x8F0);
     }
-    // RULE-EXCEPTION: falling off the end, the effect == NULL path (beqz $v0 at 0x150CE1D8) reaches jr $ra with no move to $v0; return effect scores 410
+    // RULE-EXCEPTION: falling off the end, the effect == NULL path (beqz $v0 at 0x150CE1D8) reaches jr $ra with no move to $v0; `effect = func_10022EC0(...); return effect;` scores 410 and a plain appended `return effect;` scores 615
 }
 
 typedef struct GameFB600Remap {

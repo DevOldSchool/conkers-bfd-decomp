@@ -62,7 +62,7 @@ typedef struct Game204310Actor {
 
 // RULE-EXCEPTION: falling off the end, the reference leaves $v0 unset after jal func_15042E3C (0x151D70B4); return 1 inserts li $v0,1 (scores 200)
 s32 func_151D7000(Game204310Actor *arg0) {
-    s32 amount;
+    s16 limit;
     Game204310Entry *entry;
     Game204310Object *object;
     s16 value;
@@ -72,8 +72,9 @@ s32 func_151D7000(Game204310Actor *arg0) {
     if (object->unk_00 == 0 || object->unk_3B != entry->unk_04) {
         return 0;
     }
-    if (arg0->unk_0E < entry->unk_0C) {
-        value = arg0->unk_0E * entry->unk_0E;
+    limit = arg0->unk_0E;
+    if (limit < entry->unk_0C) {
+        value = limit * entry->unk_0E;
         if (value < 0) {
             value = 0;
         }
@@ -83,9 +84,7 @@ s32 func_151D7000(Game204310Actor *arg0) {
     func_150432CC((s32)object, 0x109);
     func_1504332C(0x32, 0x7D, 0x1C, value);
     func_15042D78(0x81);
-    // RULE-EXCEPTION: once-used copy, its slot puts value at 0x1A($sp) (0x151D707C sh $v0,0x1A($sp)); passing entry->unk_08 directly moves it to 0x1E (scores 8)
-    amount = entry->unk_08;
-    func_15042E3C(D_800AB254, amount);
+    func_15042E3C(D_800AB254, entry->unk_08);
 }
 void func_15169850(s32 arg0, u8 arg1, s32 arg2, s32 arg3, s32 arg4);
 

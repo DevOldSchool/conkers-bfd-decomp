@@ -893,6 +893,7 @@ void func_151193F4(Game144C70Mover *arg0) {
     }
     speed = arg0->speed;
     if (speed != 0) {
+        // RULE-EXCEPTION: once-used copies rate/scale/base, each is needed (folding rate, scale or base into the target expression scores 175, 345, 830) and register-visible (lw $a1 at 0x15119420; move $a2,$t2 at 0x15119448; move $a3,$t4 at 0x15119450)
         rate = arg0->rate;
         // RULE-EXCEPTION: value-neutral mask, 0x15119424 lw $t9,0x84($a0) + sll/sra 16 needs the word read; (s16)arg0->home loads lh 0x86 and scores 940
         base = (s16)(arg0->home & 0xFFFF);
@@ -913,7 +914,7 @@ void func_151193F4(Game144C70Mover *arg0) {
             } else {
                 arg0->pos -= speed;
             }
-            // RULE-EXCEPTION: same-value store, reference rereads and stores state at 0x151194B4 lbu $t3,0x73($a0) / sb $t3,0x73($a0); without it scores 1085
+            // RULE-EXCEPTION: same-value store, the unit's state idiom clears then ors the new state (`arg0->motion &= ~3; arg0->motion |= state;` in this file; here states 0 and 3); reference rereads and stores state at 0x151194B4 lbu $t3,0x73($a0) / sb $t3,0x73($a0); without it scores 1085
             arg0->state |= 0;
             return;
         }

@@ -4,11 +4,6 @@
 /*
  * Reviewed source unit: src/game/game_115F30.c
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_dense_pointer_families_continued.md
- *
- * TODO: Implement these source-unit functions:
- * - func_150E93DC
- *
- * Unmatched members use generated GLOBAL_ASM placeholders below.
  */
 
 void *func_10022EC0(void *, const void *, u32);
@@ -246,8 +241,6 @@ void func_150E9178(u8 *arg0) {
 void *func_15132A4C(void *, s32, s32, s32, u8, s32);
 extern u8 D_800A12F0[];
 extern f32 D_800A12F4[];
-extern f32 D_800A13C8, D_800A13CC, D_800A13D0, D_800A13D4;
-extern f32 D_800A13D8, D_800A13DC, D_800A13E0, D_800A13E4;
 
 /* The spawn helper copies the full 0x7C-byte descriptor. */
 typedef struct Game115F30Particle {
@@ -266,22 +259,28 @@ typedef struct Game115F30Particle {
     u8 pad76[6];
 } Game115F30Particle;
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_150E93DC CURRENT (6200) */
-void func_150E93DC(u8 *arg0) {
-    f32 *state;
-    Game115F30Particle particle;
-    u8 *result;
-    f32 extra[7];
-    f32 random0, random1;
-    f32 size;
-    f32 scale;
-    f32 range;
-    s32 index;
+typedef struct Game115F30Emitter {
+    u8 unk_0;
+    u8 unk_1;
+    u8 unk_2[0xA];
+    u8 unk_C;
+    u8 unk_D[0x1B];
+    f32 unk_28[6];
+} Game115F30Emitter;
 
-    state = (f32 *)(arg0 + 0x28);
-    *(volatile f32 *)&state[5] += (state[3] + func_150ADA68() * state[4]) * D_800BE9A4;
-    if (*(volatile f32 *)&state[5] > 1.0f) {
-        range = D_800A13C8;
+void func_150E93DC(Game115F30Emitter *arg0) {
+    f32 *state;
+
+    state = arg0->unk_28;
+    state[5] += (state[3] + func_150ADA68() * state[4]) * D_800BE9A4;
+    if (state[5] > 1.0f) {
+        Game115F30Particle particle;
+        u8 *result;
+        // RULE-EXCEPTION: uninitialised read, the reference passes sp+0x88 to func_10022EC0 (0x150E9484 addiu $s7,$sp,0x88; 0x150E96AC or $a1,$s7) and never stores 0x88..0xA3; zeroing it scores 2122
+        f32 extra[7];
+        f32 random0, random1;
+        s32 index;
+
         particle.field00 = 0.0f;
         particle.field04 = 1.0f;
         particle.scale[0] = 1.0f;
@@ -307,38 +306,35 @@ void func_150E93DC(u8 *arg0) {
         particle.field70 = 0;
         particle.field72 = 1;
         particle.field74 = 0xFF;
-        scale = D_800A13CC;
         do {
+            // RULE-EXCEPTION: % 1U, the reference keeps the zero index in a register (0x150E9534 or $s1,$zero,$zero; 0x150E9554 sll $t4,$s1,2); index = 0 after the call scores 3148
             index = func_150ADA20() % 1U;
-            particle.kind = *(D_800A12F0 + index);
-            size = ((func_150ADA68() * D_800A13D0) + 400.0f) * *(D_800A12F4 + index) * scale;
-            particle.field08 = size;
-            particle.field0C = size;
+            particle.kind = D_800A12F0[index];
+            particle.field08 = particle.field0C = D_800A12F4[index] * ((func_150ADA68() * 351.0f) + 400.0f) * 0.001f;
             particle.rotation[0] = func_150ADA68() * 360.0f;
             particle.rotation[1] = func_150ADA68() * 360.0f;
             particle.rotation[2] = func_150ADA68() * 360.0f;
-            particle.field4C = ((func_150ADA68() * D_800A13D4) + D_800A13D8) * scale;
-            particle.lifetime = (func_150ADA20() % 1U) + 100;
-            particle.field40 = ((func_150ADA68() * range) + D_800A13DC) * scale;
-            particle.field48 = ((func_150ADA68() * range) + D_800A13E0) * scale;
+            particle.field4C = ((func_150ADA68() * 423.0f) + -1401.0f) * 0.001f;
+            func_150ADA20();
+            particle.lifetime = 100;
+            particle.field40 = ((func_150ADA68() * 27374.0f) + -13687.0f) * 0.001f;
+            particle.field48 = ((func_150ADA68() * 27374.0f) + -13687.0f) * 0.001f;
             random0 = func_150ADA68();
             random1 = func_150ADA68();
-            func_151436B4(random0 * D_800A13E4, random1 * D_800A13E4,
+            func_151436B4(random0 * 6.2831855f, random1 * 6.2831855f,
                           func_150ADA68() * 50.0f, particle.position);
             particle.position[0] += state[0];
             particle.position[1] += state[1];
-            particle.channels[1] = 8;
             particle.position[2] += state[2];
-            result = func_15132A4C(&particle, 3, 0xFF, 0x1C, arg0[0xC], arg0[1]);
-            if (result != 0) {
+            particle.channels[1] = 8;
+            result = func_15132A4C(&particle, 3, 0xFF, 0x1C, arg0->unk_C, arg0->unk_1);
+            if (result != NULL) {
                 func_10022EC0(result + 0x170, extra, 0x1C);
             }
-            *(volatile f32 *)&state[5] -= 1.0f;
-        } while (*(volatile f32 *)&state[5] > 1.0f);
+            state[5] -= 1.0f;
+        } while (state[5] > 1.0f);
     }
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_150E93DC */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_115F30/func_150E93DC.s")
 typedef struct Game115F30Owner {
     u8 pad0;
     u8 field1;

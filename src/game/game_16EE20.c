@@ -13,7 +13,6 @@
  * Boundary evidence: docs/evidence/boundaries/game/mapping/game_state_callback_helper_groups.md
  *
  * TODO: Implement these source-unit functions:
- * - func_15141A7C
  * - func_15145740
  *
  * Unmatched members use generated GLOBAL_ASM placeholders below.
@@ -92,51 +91,61 @@ extern u8 D_800BE616;
 extern s32 D_8008A084[];
 extern s32 D_8008A0B4[];
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_15141A7C CURRENT (3828) */
-void func_15141A7C(void *arg0, s32 arg1) {
-    void *current;
-    u8 *actor = arg0;
-    s32 index;
+typedef struct Game15141A7CActor {
+    u8 unk_000[0x184];
+    s32 unk_184;
+    u8 unk_188[0x16C];
+    void *unk_2F4;
+} Game15141A7CActor;
+typedef struct Game15141A7CObject {
+    u8 unk_00[0xE];
+    s16 unk_0E;
+    u8 unk_10[0x18];
+    s32 unk_28;
+} Game15141A7CObject;
+typedef struct Game15141A7CLink {
+    u8 unk_00[0x10];
+    Game15141A7CObject *unk_10;
+    void *unk_14;
+} Game15141A7CLink;
+void func_15141A7C(Game15141A7CActor *arg0, s32 arg1) {
     s32 result;
     s32 *entry;
-    u8 *object;
-    void *next;
+    Game15141A7CLink *current;
 
     if (D_800BE616 != 0) {
         return;
     }
-    index = func_15141C0C(arg0);
-    if (D_8008A084[index] != 0) {
-        result = ((s32 (*)(s32, void *))D_8008A084[index])(
-            func_15141CC0(func_1510F8CC(*(s32 *)(actor + 0x184))), arg0);
-        if (result != -1) {
-            entry = &D_8008A0B4[result * 2];
-            if (entry[0] != 0) {
-                if (entry[1] > 0) {
-                    func_15141E38(arg0, result);
-                } else {
-                    ((void (*)(void *, s32, s32, s32))entry[0])(
-                        arg0, arg1, 0, result);
+    {
+        s32 index = func_15141C0C(arg0);
+
+        if (D_8008A084[index] != 0) {
+            result = ((s32 (*)(s32, void *))D_8008A084[index])(
+                func_15141CC0(func_1510F8CC(arg0->unk_184)), arg0);
+
+            if (result != -1) {
+                entry = ((s32 (*)[2])D_8008A0B4)[result];
+                if (entry[0] != 0) {
+                    if (entry[1] > 0) {
+                        func_15141E38(arg0, result);
+                    } else {
+                        ((void (*)(void *, s32, s32, s32))entry[0])(arg0, arg1, 0, result);
+                    }
                 }
             }
         }
     }
-    current = *(void **)(actor + 0x2F4);
-    if (func_1514ECE0(current, 0x1A, &current) != 0) {
-        do {
-            object = *(u8 **)((u8 *)current + 0x10);
-            entry = &D_8008A0B4[*(s32 *)(object + 0x28) * 2];
-            if (entry[0] != 0) {
-                ((void (*)(void *, s32, s16))entry[0])(
-                    arg0, arg1, *(s16 *)(object + 0xE));
-            }
-            next = *(void **)((u8 *)current + 0x14);
-            current = next;
-        } while (func_1514ECE0(next, 0x1A, &current) != 0);
+    current = arg0->unk_2F4;
+    while (func_1514ECE0(current, 0x1A, (void **)&current) != 0) {
+        Game15141A7CObject *obj = current->unk_10;
+
+        // RULE-EXCEPTION: two names, the test reads current->unk_10 directly so the call reloads obj->unk_28 at 0x15141BA8 (lw $t4,0x28($v0)); testing obj->unk_28 scores 1643
+        if (((s32 (*)[2])D_8008A0B4)[current->unk_10->unk_28][0] != 0) {
+            ((void (*)(void *, s32, s16))((s32 (*)[2])D_8008A0B4)[obj->unk_28][0])(arg0, arg1, obj->unk_0E);
+        }
+        current = current->unk_14;
     }
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_15141A7C */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_16EE20/func_15141A7C.s")
 /*
  * Descriptive role: actor_get_effect_selector_callback_index.
  * Actor model byte +0x04 selects one of 12 callbacks in D_8008A084;
@@ -788,6 +797,7 @@ s32 func_1514306C(s32 arg0, s32 arg1, s32 arg2, u8 arg3) {
         value = arg1;
         break;
     case 6:
+        // RULE-EXCEPTION: once-used copy, the reference copies the slot word (0x151430DC lw $v0,0($a0); 0x151430F0 or $a1,$v0,$zero); slot->table[arg2] directly scores 565
         table = ((Game16EE20Slot *)arg0)->table;
         if (((Game16EE20Slot *)arg0)->raw >= 0x10000000U) {
             value = table[arg2];
@@ -2080,19 +2090,6 @@ void func_15145A50(u8 *arg0) {
         }
     }
 }
-typedef struct Game145AD8Locals {
-    f32 sp38;
-    f32 sp3C;
-    f32 sp40;
-    f32 sp44;
-    f32 sp48;
-    f32 sp4C;
-    Vec3f third;
-    Vec3f second;
-    Vec3f first;
-    f32 sp74;
-    f32 sp78;
-} Game145AD8Locals;
 
 void func_1515C1A0(void *, void *, f32 *, f32 *);
 

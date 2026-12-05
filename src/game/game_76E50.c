@@ -8,6 +8,7 @@
 void func_150499A0(f32 input[4][4], f32 output[4][4]) {
     f32 det;
 
+    // Accumulating from 0.0f is needed: starting det with the first product scores 75.
     det = 0.0f;
     det += input[0][0] * input[1][1] * input[2][2];
     det += input[0][1] * input[1][2] * input[2][0];

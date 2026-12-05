@@ -58,7 +58,7 @@ void func_151B9690(s32 arg0, s32 arg1, s16 arg2, s16 arg3, s16 arg4, s32 arg5, f
         arg11 = 1;
     }
     speed += (s32)(func_150ADA20() % arg11 - (arg11 >> 1));
-    // RULE-EXCEPTION: once-used copy, magnitude holds its own slot of the reference frame (addiu sp,sp,-144); using speed directly gives frame 0x88 and scores 3981
+    // RULE-EXCEPTION: once-used copy, magnitude holds its own slot of the reference frame (addiu sp,sp,-144); using speed directly gives frame 0x88 and scores 3981; an unused local in its place restores the frame but scores 3206; `magnitude = speed + (s32)(...)` scores 3194
     magnitude = speed;
     radius = arg12;
     deltaX = arg2 + radius * sine;
@@ -75,6 +75,7 @@ void func_151B9690(s32 arg0, s32 arg1, s16 arg2, s16 arg3, s16 arg4, s32 arg5, f
             green = 0x38;
             blue = 0x10;
             break;
+        // RULE-EXCEPTION: redundant case labels, the reference tests 0, 1, 2 and 3 in turn (0x151B9808, 0x151B9814, 0x151B981C, 0x151B9828); without the labels scores 2075
         case 0:
         case 1:
         case 3:

@@ -146,6 +146,19 @@ class CandidateTableTests(unittest.TestCase):
                     verify_object(object_fixture(origin=8, **options),
                                   'func_test', raw_start, self.tables, expected_size)
 
+    def test_object_final_alignment_longer_than_the_registered_tail(self):
+        # The registered span ends four bytes after the function at the
+        # reference's 16-byte boundary; the object places the function at
+        # origin 12, so its own zero alignment is twelve bytes.
+        tables = [Table(0, 8, (0x15000014, 0x15000018))]
+        verify_object(object_fixture(origin=12, function_size=24, text_size=36),
+                      'func_test', 0x15000004, tables, 28)
+        for options in ({'tail_word': 0x03E00008}, {'tail_symbol': True},
+                        {'tail_relocation': True}):
+            with self.subTest(options=options), self.assertRaisesRegex(TableEvidenceError, 'extent'):
+                verify_object(object_fixture(origin=12, function_size=24, text_size=36, **options),
+                              'func_test', 0x15000004, tables, 28)
+
     def test_truncated_or_foreign_objects_fail_closed(self):
         for data in (b'', object_fixture()[:80], b'not ELF' + object_fixture()[7:]):
             with self.assertRaises(TableEvidenceError):
@@ -790,6 +803,27 @@ class EarlyShiftDispatchTests(unittest.TestCase):
             with self.subTest(position=position, bad=hex(bad)):
                 self.reject(position, bad)
 
+    def test_floating_point_branch_cannot_skip_the_check(self):
+        # bc1t from position 24 past the check (38): after it, to the
+        # bounds branch, into the dispatch and to the tail.
+        for target_index in (39, 43, 45, 56):
+            with self.subTest(target=target_index):
+                self.reject(24, 0x45010000 | (target_index - 25))
+        # A bc1t that stays between the shift and the check is chain work.
+        words = self.words.copy()
+        words[24] = 0x45010000 | (30 - 25)
+        self.assertEqual(self.verify(words), (self.start, [Table(0xB4, 0xBC, self.targets)]))
+
+    def test_back_edge_cannot_reach_above_the_shift(self):
+        # bnez at from position 24 back to before the shift (16).
+        for target_index in (0, 10, 15):
+            with self.subTest(target=target_index):
+                self.reject(24, 0x14200000 | ((target_index - 25) & 0xFFFF))
+        # A back edge that stays between the shift and the check is accepted.
+        words = self.words.copy()
+        words[24] = 0x14200000 | ((20 - 25) & 0xFFFF)
+        self.assertEqual(self.verify(words), (self.start, [Table(0xB4, 0xBC, self.targets)]))
+
 
 class DelaySlotShiftDispatchTests(unittest.TestCase):
     # func_1514306C: sltiu at,t7,6; beqz at with sll t1,a1,2 (the default
@@ -832,6 +866,30 @@ class DelaySlotShiftDispatchTests(unittest.TestCase):
         words[20] = 0x1000FFF1  # b back to the delay slot (index 6)
         with self.assertRaises(TableEvidenceError):
             self.verify(words)
+
+    def test_hoisted_exit_delay_shift_must_leave_protected_registers(self):
+        # func_151604A0's hoisted shape (sltiu at,v0,2; sll t0,v0,2; bnel;
+        # delay; beqz at; lui delay; addu; lw; jr) with an unrelated sll in
+        # the exit's delay slot: accepted into t1, rejected into the guard
+        # result, the index or the shift's destination.
+        start = 0x15000000
+        base = [0x2C410002, 0x00024080, 0x57190008, 0x00054880, 0x10200006, 0x3C018009,
+                0x00280821, 0x8C280000, 0x01000008, 0, 0, 0, 0]
+
+        def verify(delay):
+            words = base.copy()
+            words[3] = delay
+            raw = ''.join(f'/* {i*4:06X} {start+i*4:08X} {word:08X} */ '
+                          + ('lw $t0,%lo(jtbl_80090000)($at)' if i == 7 else 'instruction')
+                          + '\n' for i, word in enumerate(words))
+            code = b''.join(word.to_bytes(4, 'big') for word in words)
+            data = struct.pack('>II', start + 40, start + 44)
+            return reference_tables(raw, code, data, start, 0x80090000)
+
+        self.assertEqual(verify(0x00054880), (start, [Table(20, 28, (start + 40, start + 44))]))
+        for register in (1, 2, 8):
+            with self.subTest(register=register), self.assertRaises(TableEvidenceError):
+                verify(0x00050080 | register << 11)
 
 
 class GuardAheadOfShiftDispatchTests(unittest.TestCase):
@@ -894,3 +952,14 @@ class GuardAheadOfShiftDispatchTests(unittest.TestCase):
                 with self.assertRaises(TableEvidenceError):
                     self.verify(targets=(self.start + target_index * 4,) * 10)
         self.reject(65, 0x1448FFD4)  # the loop back edge lands after the guard
+
+    def test_nearer_check_on_the_same_result_replaces_the_bound(self):
+        # sltiu at,v0,5 at position 24 sits nearer the shift (27) than the
+        # guard (20); at holds its result at beqz, so its bound is the one.
+        words = self.words.copy()
+        words[24] = 0x2C410005
+        start, tables = self.verify(words)
+        self.assertEqual((start, tables[0].upper, tables[0].load, tables[0].targets),
+                         (self.start, 0x88, 0x90, (self.start + 39 * 4,) * 5))
+        self.reject(24, 0x2C480005)  # sltiu t0,v0,5: the branch tests another register
+        self.reject(24, 0x2C610005)  # sltiu at,v1,5: overwrites the guard on another index

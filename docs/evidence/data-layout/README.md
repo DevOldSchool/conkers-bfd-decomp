@@ -122,6 +122,7 @@ Jump tables, literal pools and private storage have their own proof requirements
 - [US game_13D350 angle float constants](game_13d350_float_constants.md)
 - [US game_139410 phase-angle float constant](game_139410_float_constants.md)
 - [US game_142560 sway and return-distance float constants](game_142560_float_constants.md)
+- [US game_143870 spinner damping and sound float constants](game_143870_float_constants.md)
 - [US game_121A20 streak float constants](game_121a20_float_constants.md)
 - [US game_125A50 debris and smoke float constants](game_125a50_float_constants.md)
 - [US game_127060 burst and transform float constants](game_127060_float_constants.md)

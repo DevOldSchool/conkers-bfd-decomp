@@ -8,7 +8,6 @@
  * TODO: Implement these source-unit functions:
  * - func_15036CE8
  * - func_150379DC
- * - func_150380C0
  * - func_15038620
  * - func_1503A08C
  * - func_1503A830
@@ -51,21 +50,41 @@ typedef struct Game64120Output {
 } Game64120Output;
 
 typedef struct Game64120Record {
-    u8 pad0[4];
+    s32 unk_00;
     u8 unk_04;
     u8 unk_05;
-    u8 pad6[0x12];
+    u8 pad6[0xE];
+    f32 unk_14;
     f32 y;
-    u8 pad1C[0x68];
+    f32 unk_1C;
+    u8 unk_20[0x45];
+    u8 unk_65;
+    u8 unk_66[0x1E];
     u16 unk_84;
-    u8 pad86[0xEE];
+    u8 pad86[0xA1];
+    u8 unk_127;
+    u8 unk_128[0x13];
+    u8 unk_13B;
+    u8 unk_13C[0x38];
     f32 x;
     f32 z;
-    u8 pad17C[0x58];
+    u8 pad17C[0x28];
+    s16 unk_1A4;
+    u8 unk_1A6[2];
+    s16 unk_1A8;
+    s16 unk_1AA;
+    u8 unk_1AC[0x28];
     Game64120Output *output;
-    u8 pad1D8[0x110];
+    u8 pad1D8[0x4A];
+    u8 unk_222;
+    u8 unk_223;
+    u8 unk_224[0x19];
+    u8 unk_23D;
+    u8 unk_23E[0xAA];
     s32 unk_2E8;
-    u8 pad2EC[0x38];
+    u8 pad2EC[0xC];
+    u16 unk_2F8;
+    u8 unk_2FA[0x2A];
     Game64120InitBlock *block324;
     u8 pad328[4];
 } Game64120Record;
@@ -93,7 +112,7 @@ void func_15038620(s32, s32, f32 *, s32, s32, s32, s32, s32, s32, s32, s32, s32,
 extern f32 D_80098354;
 extern f32 D_80098358;
 extern f32 D_8009835C;
-extern u8 D_800C35EA;
+extern u8 D_800C35EA[];
 extern f32 D_800C3FE8[3];
 extern void *D_800D154C;
 extern u8 D_800C3E78;
@@ -628,12 +647,7 @@ s32 func_15037880(s32 arg0, f32 *arg1) {
 }
 #pragma GLOBAL_ASM("asm/nonmatchings/game_64120/func_150379DC.s")
 s32 func_15037698(s32, s32, s32, f32, f32, f32, f32 *, f32, s32, s32);
-extern f32 D_8009863C;
-extern f32 D_80098640;
-extern f32 D_80098644;
-extern u8 D_800CC40B[];
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_150380C0 CURRENT (5123) */
 s32 func_150380C0(f32 *output, s32 arg1, s32 arg2, s32 ownerIndex, f32 arg4,
                    s32 preferredType, f32 *bestDistance, s32 arg7,
                    s32 arg8, s32 arg9, s32 arg10) {
@@ -648,92 +662,89 @@ s32 func_150380C0(f32 *output, s32 arg1, s32 arg2, s32 ownerIndex, f32 arg4,
     s32 ownerLink;
     s32 includeSameType;
     s32 excludedType;
-    Game64120Record *owner;
-    Game64120Record *record;
-    s32 candidateType;
 
     found = -1;
     includeSameType = 1;
     excludedType = -1;
-    if (D_800C35EA == 1 || *((u8 *)&D_800C35EA + 1) == 1) {
-        dx = D_8009863C;
-        output[0] = dx;
-        output[1] = dx;
-        output[2] = dx;
+    if (D_800C35EA[0] == 1 || D_800C35EA[1] == 1) {
+        output[0] = -99999.0f;
+        output[1] = -99999.0f;
+        output[2] = -99999.0f;
         return 0;
     }
-    owner = &D_800CC2D0[ownerIndex];
-    type = owner->unk_04;
     ownerLink = ownerIndex + 1;
+    type = D_800CC2D0[ownerIndex].unk_04;
     if (type == 5 || type == 0xAD || type == 0xAE || type == 0xAF) {
         includeSameType = 0;
     }
     if (type == 0x2D) {
         excludedType = 0x2C;
     }
-    index = 0;
     if (arg9 == 0) {
-        radius = (f32)(owner->pad1D8[0x65] * 8);
-        radius = radius * radius;
+        radius = D_800CC2D0[ownerIndex].unk_23D * 8;
+        // RULE-EXCEPTION: in-place update, the reference squares the converted radius in its own register (0x150381B8 mul.s $ft4,$ft4,$ft4); (f32)(r * 8) * (f32)(r * 8) scores 25
+        radius *= radius;
     } else {
-        radius = D_80098640;
+        radius = 1600000000.0f;
     }
-    for (record = D_800CC2D0; index != 0x19; index++, record++) {
-        if (*(s32 *)record == 0) {
+    for (index = 0; index != 25; index++) {
+        if (D_800CC2D0[index].unk_00 == 0) {
             continue;
         }
-        candidateType = record->unk_04;
-        if (candidateType == 0xFF) {
+        if (D_800CC2D0[index].unk_04 == 0xFF) {
             continue;
         }
         if (index == ownerIndex) {
             continue;
         }
-        if (ownerLink == record->pad1C[0x49]) {
+        if (ownerLink == D_800CC2D0[index].unk_65) {
             continue;
         }
-        if (index + 1 != owner->pad1C[0x49] &&
-            (includeSameType != 0 || type != candidateType) &&
-            excludedType != candidateType &&
-            ((arg8 == 0 && (*(u16 *)((u8 *)owner + 0x2F8) & 7) != 4) ||
-             record->pad1C[0x10B] != 0xFF) &&
-            ((*(u16 *)((u8 *)owner + 0x2F8) & 7) != 5 ||
-             record->pad1C[0x10B] == 0xFF)) {
-            dx = *(f32 *)((u8 *)owner + 0x14) - *(f32 *)((u8 *)record + 0x14);
-            dz = *(f32 *)((u8 *)owner + 0x1C) - *(f32 *)((u8 *)record + 0x1C);
-            dy = owner->y - record->y;
-            distance = (dx * dx) + (dz * dz) + (dy * dy);
-            if (index == owner->pad1D8[0x4A] &&
-                (owner->pad1D8[0x4B] == 1 || owner->pad1D8[0x4B] == 0xC)) {
-                distance = 0.0f;
-            }
-            if ((distance < radius && distance < *bestDistance) ||
-                preferredType == candidateType) {
-                if (func_15037698(ownerIndex, arg1, arg2,
-                                  (f32)*(s16 *)((u8 *)record + 0x1A4),
-                                  (f32)*(s16 *)((u8 *)record + 0x1AA),
-                                  (f32)*(s16 *)((u8 *)record + 0x1A8),
-                                  output, arg4, arg7, arg10) != 0) {
-                    *bestDistance = distance;
-                    found = index;
-                    if (preferredType == record->unk_04) {
-                        break;
-                    }
+        if (D_800CC2D0[ownerIndex].unk_65 == index + 1) {
+            continue;
+        }
+        if (includeSameType == 0 && type == D_800CC2D0[index].unk_04) {
+            continue;
+        }
+        if (excludedType == D_800CC2D0[index].unk_04) {
+            continue;
+        }
+        if ((arg8 != 0 || (D_800CC2D0[ownerIndex].unk_2F8 & 7) == 4) && D_800CC2D0[index].unk_127 == 0xFF) {
+            continue;
+        }
+        if ((D_800CC2D0[ownerIndex].unk_2F8 & 7) == 5 && D_800CC2D0[index].unk_127 != 0xFF) {
+            continue;
+        }
+        dx = D_800CC2D0[ownerIndex].unk_14 - D_800CC2D0[index].unk_14;
+        dz = D_800CC2D0[ownerIndex].unk_1C - D_800CC2D0[index].unk_1C;
+        dy = D_800CC2D0[ownerIndex].y - D_800CC2D0[index].y;
+        // RULE-EXCEPTION: in-place update, the reference squares dx, dz and dy in their own registers (0x150382C8 mul.s $fv0,$fv0,$fv0); dx * dx + dz * dz + dy * dy scores 130
+        dx *= dx;
+        dz *= dz;
+        dy *= dy;
+        distance = dx + dz + dy;
+        if (index == D_800CC2D0[ownerIndex].unk_222 && (D_800CC2D0[ownerIndex].unk_223 == 1 || D_800CC2D0[ownerIndex].unk_223 == 0xC)) {
+            distance = 0.0f;
+        }
+        if ((distance < radius && distance < *bestDistance) || preferredType == D_800CC2D0[index].unk_04) {
+            if (func_15037698(ownerIndex, arg1, arg2, D_800CC2D0[index].unk_1A4, D_800CC2D0[index].unk_1AA, D_800CC2D0[index].unk_1A8,
+                              output, arg4, arg7, arg10) != 0) {
+                *bestDistance = distance;
+                found = index;
+                if (preferredType == D_800CC2D0[index].unk_04) {
+                    break;
                 }
             }
         }
     }
     if (found != -1) {
-        return D_800CC40B[found * sizeof(Game64120Record)] + 1;
+        return D_800CC2D0[found].unk_13B + 1;
     }
-    dx = D_80098644;
-    output[0] = dx;
-    output[1] = dx;
-    output[2] = dx;
+    output[0] = -99999.0f;
+    output[1] = -99999.0f;
+    output[2] = -99999.0f;
     return 0;
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_150380C0 */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_64120/func_150380C0.s")
 /* Call context: func_150484A0: unique active project prototype */
 f32 func_150484A0(f32, f32);
 f32 sqrtf(f32);
@@ -961,7 +972,7 @@ void func_1503A678(void) {
     if (record->unk_04 != 0x22) {
         return;
     }
-    factor = (u32)D_800CC2D0[D_800C3E78].pad1D8[0x32];
+    factor = D_800CC2D0[D_800C3E78].pad1D8[0x32];
     factor *= 0.015625f;
     factor += 1.0f;
     if (D_800C3FFA == 0) {

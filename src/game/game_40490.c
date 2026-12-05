@@ -437,9 +437,9 @@ typedef struct Game4049014094Packet {
     f32 value;
     f32 zero;
     s32 region;
-    u8 pad10[0x1C];
+    u8 unk_10[0x1C];
     s8 flag;
-    u8 pad2D[7];
+    u8 unk_2D[7];
 } Game4049014094Packet;
 
 s32 func_15014094(Game40490CallbackState *arg0) {
@@ -457,7 +457,7 @@ s32 func_15014094(Game40490CallbackState *arg0) {
     if (temp_v0 != NULL) {
         func_10022EC0(temp_v0 + 0x28, &packet, 0x34);
     }
-    // RULE-EXCEPTION: falling off the end, the reference never sets $v0 (beqz $v0 at 0x1501411C reaches jr $ra) yet keeps the s32 return copy (or $v1,$v0 at 0x15014120); the void form scores 205
+    // RULE-EXCEPTION: falling off the end, the reference never sets $v0 on the path from beqz $v0 at 0x1501411C to jr $ra; the visible trace is the s32 return copy or $v1,$v0 at 0x15014120 (register-level, tier B), and sibling callbacks return s32; the void form scores 205
 }
 s32 func_151A9390(s32, u8, void *, s32, f32, f32, s32, s32, s32);
 extern f32 D_8009667C;

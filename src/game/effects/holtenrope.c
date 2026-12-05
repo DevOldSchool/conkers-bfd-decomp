@@ -7,6 +7,8 @@
  *
  * TODO: Implement these source-unit functions:
  * - func_151B32C8
+ * - func_151B3FDC
+ * - func_151B4A14
  *
  * Unmatched members use generated GLOBAL_ASM placeholders below.
  */
@@ -241,7 +243,10 @@ s32 func_151B3F28(void *arg0, f32 *arg1, u8 arg2) {
 }
 /* Call context: func_15047D60: unique active project prototype */
 s32 func_151B3A7C(u8 *);
+extern f32 D_800AA3B0;
+extern f32 D_800AA3B4;
 
+#if 0 /* CONKER_DEFERRED_CANDIDATE func_151B3FDC CURRENT (178) */
 s32 func_151B3FDC(HoltenRopeEffect *arg0) {
     Vec3f delta;
     Vec3f mid;
@@ -258,9 +263,7 @@ s32 func_151B3FDC(HoltenRopeEffect *arg0) {
         f32 nz;
         f32 ax;
         f32 px;
-        f32 ay;
         f32 bx;
-        f32 by;
         f32 py;
         f32 len;
         f32 invLen;
@@ -287,13 +290,9 @@ s32 func_151B3FDC(HoltenRopeEffect *arg0) {
         nx = delta.z * inv;
         nz = delta.x * inv;
         ax = (a.z * nx) + (a.x * nz);
-        // RULE-EXCEPTION: once-used copy, ay holds a slot of the reference frame (addiu sp,sp,-280); reading a.y directly gives frame 0x110 and scores 234
-        ay = a.y;
         bx = (b.z * nx) + (b.x * nz);
-        // RULE-EXCEPTION: once-used copy, by holds a slot of the reference frame (addiu sp,sp,-280); reading b.y directly gives frame 0x110 and scores 234
-        by = b.y;
         px = bx - ax;
-        py = by - ay;
+        py = b.y - a.y;
         lenSq = (px * px) + (py * py);
         len = sqrtf(lenSq);
         invLen = 1.0f / len;
@@ -325,6 +324,8 @@ s32 func_151B3FDC(HoltenRopeEffect *arg0) {
     }
     return 1;
 }
+#endif /* CONKER_DEFERRED_CANDIDATE func_151B3FDC */
+#pragma GLOBAL_ASM("asm/nonmatchings/effects/holtenrope/func_151B3FDC.s")
 extern f32 D_800BE9A4;
 extern s32 D_800DBFF4;
 extern Vec3f D_800A5480;
@@ -564,15 +565,14 @@ s32 func_151B498C(s32 arg0, u32 *arg1, u32 *arg2, u32 *arg3, u32 *arg4, u32 *arg
 }
 void func_1502EC34(u8 *, s32 *, s32 *, s32 *, s32 *);
 
+#if 0 /* CONKER_DEFERRED_CANDIDATE func_151B4A14 CURRENT (44) */
 u8 func_151B4A14(void *arg0, u32 *arg1, u32 *arg2, u32 *arg3,
                  u32 *arg4, u32 *arg5, u32 *arg6, u32 *arg7,
                  u32 *arg8, u32 *arg9, u32 *arg10, u32 *arg11,
                  s8 *arg12, s8 *arg13) {
     u8 result;
     HoltenRopeEffect *effect = (HoltenRopeEffect *)arg0;
-    // RULE-EXCEPTION: once-used local, link holds the 0x5C frame slot the reference reserves (target stored at 0x58 by 0x151B4A54); reading effect->link.target directly scores 44
-    HoltenRopeLink *link = &effect->link;
-    HoltenRopeTarget *target = link->target;
+    HoltenRopeTarget *target = effect->link.target;
     s32 value0;
     s32 value1;
     s32 value2;
@@ -599,6 +599,8 @@ u8 func_151B4A14(void *arg0, u32 *arg1, u32 *arg2, u32 *arg3,
     }
     return result;
 }
+#endif /* CONKER_DEFERRED_CANDIDATE func_151B4A14 */
+#pragma GLOBAL_ASM("asm/nonmatchings/effects/holtenrope/func_151B4A14.s")
 
 s32 func_151B4B78(HoltenRopeEffect *arg0) {
     f32 x;

@@ -11,10 +11,10 @@ typedef struct Game6B280Entry {
     s16 z;
     u16 flags;
     u32 rsq;
-    s16 unkC;
+    s16 unk_C;
     s16 xmax;
     s16 xmin;
-    s16 unk12;
+    s16 unk_12;
 } Game6B280Entry;
 
 extern Game6B280Entry *D_800C6650;

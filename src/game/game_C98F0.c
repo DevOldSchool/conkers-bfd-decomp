@@ -3,19 +3,15 @@
 /*
  * Reviewed source unit: src/game/game_C98F0.c
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_descriptor_callback_families.md
- *
- * TODO: Implement these source-unit functions:
- * - func_1509C440
- *
- * Unmatched members use generated GLOBAL_ASM placeholders below.
  */
 
 /* Call context: func_1501D348: unique active project prototype */
 /* Call context: func_15022190: unique active declaration in the allowed source */
 /* Call context: func_150221E8: unique active declaration in the allowed source */
-void func_1501D348(s32, s32, s32, u8, s32);
+void func_1501D348(s32, s32, s32, s32, s32);
 void func_15022190(s16, s16, s16, f32);
 void func_150221E8(s16, s16, s16, f32);
+void func_1509C8FC(s32, s32);
 extern s32 D_800BE9F0;
 extern s8 D_800C35C2;
 extern s8 D_800C35C3;
@@ -24,96 +20,93 @@ extern s8 D_800C3C9C;
 extern s32 D_800D3840;
 extern u8 D_800C35EA;
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_1509C440 CURRENT (3026) */
-s32 func_1509C440(s32 arg0, s32 arg1, void *arg2) {
-    s32 sp3C;
-    s32 sp34;
-    s32 sp30;
-    s32 sp2C;
-    s32 temp_v1;
-    s32 temp_a0;
-    s32 temp_a0_2;
-    s32 temp_s0;
-
+s32 func_1509C440(s32 arg0, s32 arg1, s32 *arg2) {
     switch (arg1) {
     case 1:
         if (D_800C35EA == 0) {
-            sp3C = D_800BE9F0;
+            s32 sound;
+
+            sound = D_800BE9F0;
             if (D_800D3840 == 6) {
-                func_15022190(*(s16 *)((u8 *)arg2 + 0xA), *(s16 *)((u8 *)arg2 + 0xE), *(s16 *)((u8 *)arg2 + 0x12), (f32) *(s32 *)((u8 *)arg2 + 0x14) * 0.000015258789f);
+                func_15022190(arg2[2], arg2[3], arg2[4], arg2[5] * (1.0f / 65536.0f));
             } else if (D_800D3840 == 3) {
-                temp_a0 = *(s32 *)((u8 *)arg2 + 8);
-                if ((temp_a0 & 0xF000) == 0x2000) {
-                    func_1509C8FC(temp_a0, 0);
+                if ((arg2[2] & 0xF000) == 0x2000) {
+                    func_1509C8FC(arg2[2], 0);
                 } else {
-                    sp3C = temp_a0;
+                    sound = arg2[2];
                 }
             }
-            func_1501D348(sp3C, arg0, 0, 0U, 0);
+            func_1501D348(sound, arg0, 0, 0, 0);
             return 1;
         }
         return 0;
     case 4:
         if (D_800C35EA == 0) {
+            s32 saved;
+
             if (D_800D3840 == 6) {
-                func_15022190(*(s16 *)((u8 *)arg2 + 0xA), *(s16 *)((u8 *)arg2 + 0xE), *(s16 *)((u8 *)arg2 + 0x12), (f32) *(s32 *)((u8 *)arg2 + 0x14) * 0.000015258789f);
+                func_15022190(arg2[2], arg2[3], arg2[4], arg2[5] * (1.0f / 65536.0f));
             }
-            temp_s0 = D_800BE9F0;
+            saved = D_800BE9F0;
             D_800BE9F0 = 0x25;
-            func_1501D348(0x25, arg0, 0, 0U, 0);
-            D_800BE9F0 = temp_s0;
+            func_1501D348(D_800BE9F0, arg0, 0, 0, 0);
+            D_800BE9F0 = saved;
             return 1;
         }
         return 0;
     case 3:
         if (D_800C35EA == 0) {
-            sp30 = *(s32 *)((u8 *)arg2 + 8);
-            temp_v1 = *(s32 *)((u8 *)arg2 + 0xC);
-            sp34 = D_800BE9F0;
+            s32 sound;
+            s32 flags;
+            s32 extra;
+
+            flags = arg2[2];
+            extra = arg2[3];
+            sound = D_800BE9F0;
             if (D_800D3840 == 8) {
-                sp2C = temp_v1;
-                func_15022190(*(s16 *)((u8 *)arg2 + 0x12), *(s16 *)((u8 *)arg2 + 0x16), *(s16 *)((u8 *)arg2 + 0x1A), (f32) *(s32 *)((u8 *)arg2 + 0x1C) * 0.000015258789f);
+                func_15022190(arg2[4], arg2[5], arg2[6], arg2[7] * (1.0f / 65536.0f));
             } else if (D_800D3840 == 5) {
-                sp34 = *(s32 *)((u8 *)arg2 + 0x10);
+                sound = arg2[4];
             }
-            func_1501D348(sp34, arg0, 0, (u8) sp30, temp_v1);
+            func_1501D348(sound, arg0, 0, flags, extra);
             return 1;
         }
         return 0;
-    case 2:
+    case 2: {
+        s32 sound;
+
+        // RULE-EXCEPTION: once-used copy, D_800BE9F0 loads into $v1 at 0x1509C694 before the D_800C35C2 store; a direct read scores 415
+        sound = D_800BE9F0;
         D_800C35C2 = arg0 + 1;
-        D_800C35C3 = (s8) D_800BE9F0;
+        D_800C35C3 = sound;
         D_800C3C99 = 1;
         if (D_800D3840 == 6) {
-            func_150221E8(*(s16 *)((u8 *)arg2 + 0xA), *(s16 *)((u8 *)arg2 + 0xE), *(s16 *)((u8 *)arg2 + 0x12), (f32) *(s32 *)((u8 *)arg2 + 0x14) * 0.000015258789f);
-            return;
-        }
-        if (D_800D3840 == 3) {
-            temp_a0_2 = *(s32 *)((u8 *)arg2 + 8);
-            if ((temp_a0_2 & 0xF000) == 0x2000) {
-                func_1509C8FC(temp_a0_2, 1);
-                return;
+            func_150221E8(arg2[2], arg2[3], arg2[4], arg2[5] * (1.0f / 65536.0f));
+        } else if (D_800D3840 == 3) {
+            s32 id;
+
+            id = arg2[2];
+            if ((id & 0xF000) == 0x2000) {
+                func_1509C8FC(id, 1);
+            } else {
+                D_800C35C3 = id;
             }
-            D_800C35C3 = (s8) temp_a0_2;
-            return;
         }
-    default:
-        return;
+        break;
+    }
     case 5:
         D_800C35C2 = arg0 + 1;
         D_800C35C3 = 0x25;
         if (D_800D3840 == 6) {
-            func_150221E8(*(s16 *)((u8 *)arg2 + 0xA), *(s16 *)((u8 *)arg2 + 0xE), *(s16 *)((u8 *)arg2 + 0x12), (f32) *(s32 *)((u8 *)arg2 + 0x14) * 0.000015258789f);
-            return;
+            func_150221E8(arg2[2], arg2[3], arg2[4], arg2[5] * (1.0f / 65536.0f));
         }
         break;
     case 6:
         D_800C3C9C = 1;
         break;
     }
+    // RULE-EXCEPTION: fall-off, cases 2/5/6/default reach 0x1509C7B4 with $v0 unset; a final return 0 adds move $v0,$zero and scores 1435
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_1509C440 */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_C98F0/func_1509C440.s")
 extern u8 D_800C35C4;
 extern u8 D_800C35E8;
 extern u8 D_800C35EA;

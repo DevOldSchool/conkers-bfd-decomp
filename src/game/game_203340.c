@@ -5,7 +5,6 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_type4b_framebuffer_groups.md
  *
  * TODO: Implement these source-unit functions:
- * - func_151D5E90
  * - func_151D61B0
  *
  * Unmatched members use generated GLOBAL_ASM placeholders below.
@@ -21,17 +20,19 @@ typedef struct Game203340Command { u32 first, second; } Game203340Command;
 #define MAX(a, b) (((a) > (b)) ? (a) : (b))
 #define TXL2WORDS(txls, b_txl) MAX(1, ((txls) * (b_txl) / 8))
 #define CALC_DXT(width, b_txl) (((1 << 11) + TXL2WORDS(width, b_txl) - 1) / TXL2WORDS(width, b_txl))
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_151D5E90 CURRENT (92) */
 Game203340Command *func_151D5E90(Game203340Command *arg0, s32 arg1, s32 arg2, s32 arg3) {
     u32 width;
-    u32 height;
     u32 y;
-    u32 x;
+    u32 height;
+    s32 address;
     u32 rows;
+    u32 x;
     u32 cols;
 
     width = D_800BE620;
     height = D_800BE624;
+    // RULE-EXCEPTION: once-used copy of arg1, it sizes the frame to 0x98 (addiu sp,sp,-0x98 at 0x151D5E90) and orders the loop spills (sw a1,0x84(sp) at 0x151D5FD4); arg1 read directly gives frame 0x90 (scores 92), an unused s32 local 26, the copy placed after the header commands 26
+    address = arg1;
     { Game203340Command *command = arg0++; command->first = _SHIFTL(0xE7, 24, 8); command->second = 0; }
     { Game203340Command *command = arg0++; command->first = 0xFCFFFFFF; command->second = 0xFFFCF279; }
     { Game203340Command *command = arg0++; command->first = 0xEF000CFF; command->second = 0x0F0A4000; }
@@ -42,7 +43,7 @@ Game203340Command *func_151D5E90(Game203340Command *arg0, s32 arg1, s32 arg2, s3
         if (y + rows > height) rows = height - y;
         for (x = 0, cols = 128; x < width; x += cols) {
             if (x + cols > width) cols = width - x;
-            { Game203340Command *command = arg0++; command->first = _SHIFTL(0xFD, 24, 8) | _SHIFTL(0, 21, 3) | _SHIFTL(2, 19, 2) | _SHIFTL(width - 1, 0, 12); command->second = arg1; } { Game203340Command *command = arg0++; command->first = _SHIFTL(0xF5, 24, 8) | _SHIFTL(0, 21, 3) | _SHIFTL(2, 19, 2) | _SHIFTL(((((x + cols - 1) - x + 1) * 2) + 7) >> 3, 9, 9) | _SHIFTL(0, 0, 9); command->second = _SHIFTL(7, 24, 3) | _SHIFTL(0, 20, 4) | _SHIFTL(0, 18, 2) | _SHIFTL(0, 14, 4) | _SHIFTL(0, 10, 4) | _SHIFTL(0, 8, 2) | _SHIFTL(0, 4, 4) | _SHIFTL(0, 0, 4); } { Game203340Command *command = arg0++; command->first = _SHIFTL(0xE6, 24, 8); command->second = 0; } { Game203340Command *command = arg0++; command->first = _SHIFTL(0xF4, 24, 8) | _SHIFTL(x << 2, 12, 12) | _SHIFTL(y << 2, 0, 12); command->second = _SHIFTL(7, 24, 3) | _SHIFTL((x + cols - 1) << 2, 12, 12) | _SHIFTL((y + rows - 1) << 2, 0, 12); } { Game203340Command *command = arg0++; command->first = _SHIFTL(0xE7, 24, 8); command->second = 0; } { Game203340Command *command = arg0++; command->first = _SHIFTL(0xF5, 24, 8) | _SHIFTL(0, 21, 3) | _SHIFTL(2, 19, 2) | _SHIFTL(((((x + cols - 1) - x + 1) * 2) + 7) >> 3, 9, 9) | _SHIFTL(0, 0, 9); command->second = _SHIFTL(0, 24, 3) | _SHIFTL(0, 20, 4) | _SHIFTL(0, 18, 2) | _SHIFTL(0, 14, 4) | _SHIFTL(0, 10, 4) | _SHIFTL(0, 8, 2) | _SHIFTL(0, 4, 4) | _SHIFTL(0, 0, 4); } { Game203340Command *command = arg0++; command->first = _SHIFTL(0xF2, 24, 8) | _SHIFTL(x << 2, 12, 12) | _SHIFTL(y << 2, 0, 12); command->second = _SHIFTL(0, 24, 3) | _SHIFTL((x + cols - 1) << 2, 12, 12) | _SHIFTL((y + rows - 1) << 2, 0, 12); }
+            { Game203340Command *command = arg0++; command->first = _SHIFTL(0xFD, 24, 8) | _SHIFTL(0, 21, 3) | _SHIFTL(2, 19, 2) | _SHIFTL(width - 1, 0, 12); command->second = address; } { Game203340Command *command = arg0++; command->first = _SHIFTL(0xF5, 24, 8) | _SHIFTL(0, 21, 3) | _SHIFTL(2, 19, 2) | _SHIFTL(((((x + cols - 1) - x + 1) * 2) + 7) >> 3, 9, 9) | _SHIFTL(0, 0, 9); command->second = _SHIFTL(7, 24, 3) | _SHIFTL(0, 20, 4) | _SHIFTL(0, 18, 2) | _SHIFTL(0, 14, 4) | _SHIFTL(0, 10, 4) | _SHIFTL(0, 8, 2) | _SHIFTL(0, 4, 4) | _SHIFTL(0, 0, 4); } { Game203340Command *command = arg0++; command->first = _SHIFTL(0xE6, 24, 8); command->second = 0; } { Game203340Command *command = arg0++; command->first = _SHIFTL(0xF4, 24, 8) | _SHIFTL(x << 2, 12, 12) | _SHIFTL(y << 2, 0, 12); command->second = _SHIFTL(7, 24, 3) | _SHIFTL((x + cols - 1) << 2, 12, 12) | _SHIFTL((y + rows - 1) << 2, 0, 12); } { Game203340Command *command = arg0++; command->first = _SHIFTL(0xE7, 24, 8); command->second = 0; } { Game203340Command *command = arg0++; command->first = _SHIFTL(0xF5, 24, 8) | _SHIFTL(0, 21, 3) | _SHIFTL(2, 19, 2) | _SHIFTL(((((x + cols - 1) - x + 1) * 2) + 7) >> 3, 9, 9) | _SHIFTL(0, 0, 9); command->second = _SHIFTL(0, 24, 3) | _SHIFTL(0, 20, 4) | _SHIFTL(0, 18, 2) | _SHIFTL(0, 14, 4) | _SHIFTL(0, 10, 4) | _SHIFTL(0, 8, 2) | _SHIFTL(0, 4, 4) | _SHIFTL(0, 0, 4); } { Game203340Command *command = arg0++; command->first = _SHIFTL(0xF2, 24, 8) | _SHIFTL(x << 2, 12, 12) | _SHIFTL(y << 2, 0, 12); command->second = _SHIFTL(0, 24, 3) | _SHIFTL((x + cols - 1) << 2, 12, 12) | _SHIFTL((y + rows - 1) << 2, 0, 12); }
             { Game203340Command *command = arg0++; command->first = _SHIFTL(0xE4, 24, 8) | _SHIFTL((x + cols) << 2, 12, 12) | _SHIFTL((y + rows) << 2, 0, 12); command->second = _SHIFTL(0, 24, 3) | _SHIFTL(x << 2, 12, 12) | _SHIFTL(y << 2, 0, 12); } { Game203340Command *command = arg0++; command->first = _SHIFTL(0xE1, 24, 8); command->second = _SHIFTL(x << 5, 16, 16) | _SHIFTL(y << 5, 0, 16); } { Game203340Command *command = arg0++; command->first = _SHIFTL(0xF1, 24, 8); command->second = _SHIFTL(1 << 10, 16, 16) | _SHIFTL(1 << 10, 0, 16); }
             { Game203340Command *command = arg0++; command->first = _SHIFTL(0xE7, 24, 8); command->second = 0; }
         }
@@ -50,8 +51,6 @@ Game203340Command *func_151D5E90(Game203340Command *arg0, s32 arg1, s32 arg2, s3
     { Game203340Command *command = arg0++; command->first = 0xEF080C3F; command->second = 0x0F0A4000; }
     return arg0;
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_151D5E90 */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_203340/func_151D5E90.s")
 
 extern s32 D_800BE620;
 extern s32 D_800BE624;

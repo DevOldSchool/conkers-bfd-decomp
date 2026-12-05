@@ -4,11 +4,6 @@
 /*
  * Reviewed source unit: src/game/game_121A20.c
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_secondary_stream_families.md
- *
- * TODO: Implement these source-unit functions:
- * - func_150F48D0
- *
- * Unmatched members use generated GLOBAL_ASM placeholders below.
  */
 
 typedef struct Game121A20NestedState {
@@ -135,32 +130,42 @@ void func_150F4570(Vec3f *arg0, Vec3f *arg1, u8 arg2,
 void func_1514373C(f32, f32, f32 *, f32 *);
 extern f32 D_800BE9A4;
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_150F48D0 CURRENT (590) */
-void *func_150F48D0(u8 *arg0) {
-    u8 *temp_v0;
-    f32 sp20;
-    f32 sp1C;
+typedef struct GameF48D0Actor {
+    u8 unk_00[0x20];
+    Vec3f rot;
+    u8 unk_2C[0xC];
+    Vec3f pos;
+    Vec3f vel;
+    Vec3f rotVel;
+    u8 unk_5C[0x114];
+    Game121A20Motion motion;
+} GameF48D0Actor;
 
-    temp_v0 = (void *)(arg0 + 0x170);
-    *(f32 *)((u8 *)arg0 + 0x170) = (f32) (*(f32 *)((u8 *)arg0 + 0x170) - D_800BE9A4);
-    if (*(f32 *)((u8 *)arg0 + 0x170) <= 0.0f) {
+s32 func_150F48D0(GameF48D0Actor *arg0) {
+    Game121A20Motion *motion = &arg0->motion;
+
+    motion->duration -= D_800BE9A4;
+    if (motion->duration <= 0.0f) {
         return 0;
     }
-    func_1514373C(*(f32 *)((u8 *)temp_v0 + 0x10), *(f32 *)((u8 *)temp_v0 + 0x20), &sp1C, &sp20);
-    *(f32 *)((u8 *)temp_v0 + 0x10) += *(f32 *)((u8 *)temp_v0 + 0x14) * D_800BE9A4;
-    *(f32 *)((u8 *)temp_v0 + 4) += *(f32 *)((u8 *)arg0 + 0x44) * D_800BE9A4;
-    *(f32 *)((u8 *)temp_v0 + 8) += *(f32 *)((u8 *)arg0 + 0x48) * D_800BE9A4;
-    *(f32 *)((u8 *)temp_v0 + 0xC) += *(f32 *)((u8 *)arg0 + 0x4C) * D_800BE9A4;
-    *(f32 *)((u8 *)arg0 + 0x38) = (f32) ((*(f32 *)((u8 *)temp_v0 + 0x18) * sp1C) + *(f32 *)((u8 *)temp_v0 + 4));
-    *(f32 *)((u8 *)arg0 + 0x3C) = (f32) (*(f32 *)((u8 *)temp_v0 + 8) + sp20);
-    *(f32 *)((u8 *)arg0 + 0x40) = (f32) (*(f32 *)((u8 *)temp_v0 + 0xC) - (*(f32 *)((u8 *)temp_v0 + 0x1C) * sp1C));
-    *(f32 *)((u8 *)arg0 + 0x20) += *(f32 *)((u8 *)arg0 + 0x50) * D_800BE9A4;
-    *(f32 *)((u8 *)arg0 + 0x24) += *(f32 *)((u8 *)arg0 + 0x54) * D_800BE9A4;
-    *(f32 *)((u8 *)arg0 + 0x28) += *(f32 *)((u8 *)arg0 + 0x58) * D_800BE9A4;
-    return temp_v0;
+    {
+        f32 vertical;
+        f32 horizontal;
+
+        func_1514373C(motion->angle, motion->radius, &horizontal, &vertical);
+        motion->angle += motion->rate * D_800BE9A4;
+        motion->position.x += arg0->vel.x * D_800BE9A4;
+        motion->position.y += arg0->vel.y * D_800BE9A4;
+        motion->position.z += arg0->vel.z * D_800BE9A4;
+        arg0->pos.x = motion->position.x + horizontal * motion->cosine;
+        arg0->pos.y = motion->position.y + vertical;
+        arg0->pos.z = motion->position.z - horizontal * motion->sine;
+    }
+    arg0->rot.x += arg0->rotVel.x * D_800BE9A4;
+    arg0->rot.y += arg0->rotVel.y * D_800BE9A4;
+    arg0->rot.z += arg0->rotVel.z * D_800BE9A4;
+    // RULE-EXCEPTION: falls off the end, the reference sets no return value on the update path ($v0 still holds motion, reloaded at 0x150F4930); return 1 inserts li v0,1 at 0x150F49F4 (scores 200)
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_150F48D0 */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_121A20/func_150F48D0.s")
 
 typedef struct GameF4A38Actor {
     u8 pad0[0x38];

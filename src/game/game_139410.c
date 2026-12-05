@@ -98,6 +98,7 @@ void func_1510C8A8(void) {
         if (record->disabled == 0) {
             if (record->primary != NULL) {
                 record->phase += record->rate * D_800BE9E4;
+                // RULE-EXCEPTION: in-place update, the reference loads the base then adds the index into the same register (0x1510C960 lw $s2,0x0($s5); 0x1510C968 addu $s2,$s2,$t5; secondary 0x1510CA50/0x1510CA5C); the one-expression form scores 340
                 buffer = D_800B0E10.primary;
                 buffer += record->primaryIndex;
                 angle = record->phase * 0.0000958738f;
