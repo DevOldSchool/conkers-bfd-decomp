@@ -9,7 +9,6 @@
  * - func_15006590
  * - func_15006BEC
  * - func_1500707C
- * - func_15007360
  * - func_15007558
  * - func_15007778
  *
@@ -162,11 +161,10 @@ extern u8 D_8002AC5C;
 extern u8 D_800BE2F0[];
 extern u8 D_800BE900[];
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_15007360 CURRENT (140) */
 void func_15007360(void) {
     s32 i;
+    volatile s32 result; // volatile: the ROM stores this unused call result to its stack home at 0x18(sp)
     u16 sum;
-    s32 result;
 
     sum = 0xCC;
     i = 2;
@@ -179,8 +177,6 @@ void func_15007360(void) {
         result = func_151DCEF0(D_800BE900, 0x44, D_800BE2F0, 0x70);
     }
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_15007360 */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_33990/func_15007360.s")
 extern u8 D_800BE35A;
 extern s8 D_800E0BE0[];
 extern s8 D_800E0BFC;

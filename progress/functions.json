@@ -14305,17 +14305,16 @@
       "symbol": "func_1500727C"
     },
     {
-      "deferred": {
-        "candidate_preserved": true,
-        "current_score": 140,
-        "reason": "natural checksum loop; reference stores the unused func_151DCEF0 result to 0x18(sp), which plain C drops",
-        "recorded_revision": "working-tree"
-      },
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "current_differences": 0,
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 224,
-          "state": "raw_asm",
+          "state": "matched",
           "symbol": "func_15007360",
           "vram": "0x15007360"
         }
@@ -32692,8 +32691,8 @@
     {
       "deferred": {
         "candidate_preserved": true,
-        "current_score": 47,
-        "reason": "natural points[index] loop with 0.0f stores scores 47 (frame 0x38 vs 0x40); hint: one extra f32/pointer frame word (constant-only zero local, point cursor, or unused local) reaches 0 but fails the round-34 padding test, rejected in review",
+        "current_score": 10,
+        "reason": "Block-scoped point = points + index cursor in the loop fixes the frame (0x40) and every stack slot: CURRENT 47 -> 10. Only residual: the loop address is emitted as addu t6,a3 (index*16 + points) instead of the ROM's addu a3,t6; &points[index], points + index, index + points, index types s32/int/u32 and statement forms all keep it. Candidate for a permute run if approved.",
         "recorded_revision": "working-tree"
       },
       "overlay": "game",
@@ -73775,7 +73774,7 @@
           "vram": "0x151BEB20"
         }
       },
-      "source": "src/game/game_1EBFD0.c",
+      "source": "src/done/game/game_1EBFD0.c",
       "symbol": "func_151BEB20"
     },
     {
@@ -73793,26 +73792,25 @@
           "vram": "0x151BEC94"
         }
       },
-      "source": "src/game/game_1EBFD0.c",
+      "source": "src/done/game/game_1EBFD0.c",
       "symbol": "func_151BEC94"
     },
     {
-      "deferred": {
-        "candidate_preserved": true,
-        "current_score": 86,
-        "reason": "natural CURRENT (86), frame 0xA8 vs 0xB0; hint: a once-used copy origin = arg0->position (or any unused declaration) reaches 0 by padding the frame 8 bytes; rejected in round-34 review as frame padding",
-        "recorded_revision": "working-tree"
-      },
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "current_differences": 0,
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 476,
-          "state": "raw_asm",
+          "state": "matched",
           "symbol": "func_151BECB8",
           "vram": "0x151BECB8"
         }
       },
-      "source": "src/game/game_1EBFD0.c",
+      "source": "src/done/game/game_1EBFD0.c",
       "symbol": "func_151BECB8"
     },
     {
@@ -73830,7 +73828,7 @@
           "vram": "0x151BEE94"
         }
       },
-      "source": "src/game/game_1EBFD0.c",
+      "source": "src/done/game/game_1EBFD0.c",
       "symbol": "func_151BEE94"
     },
     {
@@ -75738,6 +75736,12 @@
       "symbol": "func_151A11CC"
     },
     {
+      "deferred": {
+        "candidate_preserved": true,
+        "current_score": 654,
+        "reason": "Pass 2: randomized permuter (1500 s, seed 21) pointed at chaining the scale store; natural chained form emit.scale = trail.a.base = trail.b.base = ... gives CURRENT 854 (from 1065/1365). Residual unchanged in kind: early (s16)(scale>>1) divisor reuse for the 1/steps cvt and dx/dy/dz FP register rotation.",
+        "recorded_revision": "working-tree"
+      },
       "overlay": "game",
       "regions": {
         "us": {
@@ -75787,6 +75791,12 @@
       "symbol": "func_151A18DC"
     },
     {
+      "deferred": {
+        "candidate_preserved": true,
+        "current_score": 1747,
+        "reason": "Pass 2: randomized permuter (1500 s, seed 31) found a named s16 scale local (scale = emit.scale, used for the fade ramp): 6045 -> 1747, natural form kept. Remaining: division scheduling and x/y FP register choice.",
+        "recorded_revision": "working-tree"
+      },
       "overlay": "game",
       "regions": {
         "us": {
@@ -82890,26 +82900,25 @@
           "vram": "0x150F9BB0"
         }
       },
-      "source": "src/game/game_127060.c",
+      "source": "src/done/game/game_127060.c",
       "symbol": "func_150F9BB0"
     },
     {
-      "deferred": {
-        "candidate_preserved": true,
-        "current_score": 8,
-        "reason": "natural CURRENT (8), spill at 0x150FA260 lands at 0x2C instead of 0x28; hint: a constant-only local (size = 1.3060001f, or equally width = 6.0f / height = 15.0f) reaches 0 by adding one frame word; rejected in round-34 review as interchangeable frame filler. The literal needs the game_127060 rodata re-split (0x800A1D94 in the 127060_0 range; reverted with the cut)",
-        "recorded_revision": "working-tree"
-      },
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "current_differences": 0,
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 688,
-          "state": "raw_asm",
+          "state": "matched",
           "symbol": "func_150FA1B8",
           "vram": "0x150FA1B8"
         }
       },
-      "source": "src/game/game_127060.c",
+      "source": "src/done/game/game_127060.c",
       "symbol": "func_150FA1B8"
     },
     {
@@ -82927,7 +82936,7 @@
           "vram": "0x150FA468"
         }
       },
-      "source": "src/game/game_127060.c",
+      "source": "src/done/game/game_127060.c",
       "symbol": "func_150FA468"
     },
     {
@@ -82945,7 +82954,7 @@
           "vram": "0x150FA520"
         }
       },
-      "source": "src/game/game_127060.c",
+      "source": "src/done/game/game_127060.c",
       "symbol": "func_150FA520"
     },
     {
@@ -82963,7 +82972,7 @@
           "vram": "0x150FAA40"
         }
       },
-      "source": "src/game/game_127060.c",
+      "source": "src/done/game/game_127060.c",
       "symbol": "func_150FAA40"
     },
     {
@@ -82981,7 +82990,7 @@
           "vram": "0x150FAAEC"
         }
       },
-      "source": "src/game/game_127060.c",
+      "source": "src/done/game/game_127060.c",
       "symbol": "func_150FAAEC"
     },
     {
@@ -82999,7 +83008,7 @@
           "vram": "0x150FACE4"
         }
       },
-      "source": "src/game/game_127060.c",
+      "source": "src/done/game/game_127060.c",
       "symbol": "func_150FACE4"
     },
     {
@@ -83017,7 +83026,7 @@
           "vram": "0x150FAD28"
         }
       },
-      "source": "src/game/game_127060.c",
+      "source": "src/done/game/game_127060.c",
       "symbol": "func_150FAD28"
     },
     {
@@ -83035,7 +83044,7 @@
           "vram": "0x150FAD78"
         }
       },
-      "source": "src/game/game_127060.c",
+      "source": "src/done/game/game_127060.c",
       "symbol": "func_150FAD78"
     },
     {
@@ -83053,7 +83062,7 @@
           "vram": "0x150FADC8"
         }
       },
-      "source": "src/game/game_127060.c",
+      "source": "src/done/game/game_127060.c",
       "symbol": "func_150FADC8"
     },
     {
@@ -83071,7 +83080,7 @@
           "vram": "0x150FAE18"
         }
       },
-      "source": "src/game/game_127060.c",
+      "source": "src/done/game/game_127060.c",
       "symbol": "func_150FAE18"
     },
     {
@@ -83089,7 +83098,7 @@
           "vram": "0x150FB188"
         }
       },
-      "source": "src/game/game_127060.c",
+      "source": "src/done/game/game_127060.c",
       "symbol": "func_150FB188"
     },
     {
@@ -83107,7 +83116,7 @@
           "vram": "0x150FB1E8"
         }
       },
-      "source": "src/game/game_127060.c",
+      "source": "src/done/game/game_127060.c",
       "symbol": "func_150FB1E8"
     },
     {
