@@ -91698,16 +91698,16 @@
       "symbol": "func_15103E40"
     },
     {
+      "deferred": {
+        "candidate_preserved": true,
+        "reason": "one extra temp in the flags expression; (u8)/(u16) cast or constant split gives 0 - policy",
+        "recorded_revision": "working-tree"
+      },
       "overlay": "game",
       "regions": {
         "us": {
-          "evidence": {
-            "current_differences": 0,
-            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
-            "verified_revision": "working-tree"
-          },
           "size_bytes": 720,
-          "state": "matched",
+          "state": "raw_asm",
           "symbol": "func_151BE850",
           "vram": "0x151BE850"
         }

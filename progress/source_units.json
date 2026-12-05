@@ -18172,7 +18172,7 @@
         "us": {
           "end": "0x1BEB20",
           "start": "0x1BE850",
-          "state": "candidate"
+          "state": "raw_asm"
         }
       },
       "source": "src/game/game_1EBD00.c"

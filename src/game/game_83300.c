@@ -3853,7 +3853,7 @@ void func_150619A8(void) {
     }
     if (count != 0) {
         for (i = 0; i < count; i++) {
-            // RULE-EXCEPTION: once-used index copy, without it IDO hoists the 0x32C multiply (li s7,812 + multu replace the sll/subu chain at 0x15061A94); AI_ACTORS[indices[i]] scores 2325
+            // RULE-EXCEPTION: once-used index copy, without it IDO hoists the 0x32C multiply (li s7,812 + multu replace the sll/subu chain at 0x15061AA0); AI_ACTORS[indices[i]] scores 2325
             s32 index = indices[i];
             Game83300AiActor *target = &AI_ACTORS[index];
 

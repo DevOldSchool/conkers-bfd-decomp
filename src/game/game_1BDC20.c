@@ -74,6 +74,13 @@ typedef struct Game1BDC20Emitter {
     s16 lifeRange;
 } Game1BDC20Emitter;
 
+typedef struct Game1BDC20Contact {
+    f32 groundY;
+    u8 unk_4[0x19];
+    u8 surface;
+    u8 unk_1E[6];
+} Game1BDC20Contact;
+
 typedef struct Game1BDC20Motion {
     f32 velocity[3];
     f32 gravity;
@@ -90,7 +97,7 @@ typedef struct Game1BDC20Motion {
     u8 unk_25[3];
     Game1BDC20Pair low;
     Game1BDC20Pair high;
-    u8 orientation[0x24];
+    Game1BDC20Contact contact;
     u8 owner;
     u8 unk_5D[3];
 } Game1BDC20Motion;
@@ -286,7 +293,7 @@ void func_15190898(void *arg0) {
                         motion.spin = 0.0f;
                         motion.dragB = drag;
                         motion.shape = emitter->shape;
-                        func_1504715C(motion.orientation, self->spawn.actor);
+                        func_1504715C(&motion.contact, self->spawn.actor);
                         motion.owner = self->owner;
                         packet.kind = D_800AB310[self->owner];
                         packet.flags = 0x1001;
@@ -477,12 +484,6 @@ void func_151DBCBC(u8, f32, s16, s32, f32 *, u8, s32);
 void func_151D9B8C(u8, f32, s32, s32, f32 *, s32, s32, s32, s32, s32, s32);
 extern f32 D_800BE9A4, D_800A801C, D_800A8020;
 
-typedef struct Game1BDC20Contact {
-    f32 groundY;
-    u8 unk_4[0x19];
-    u8 surface;
-} Game1BDC20Contact;
-
 s32 func_15191520(Game1BDC20Particle *arg0) {
     f32 dx;
     f32 dz;
@@ -522,14 +523,14 @@ s32 func_15191520(Game1BDC20Particle *arg0) {
         if (func_1514672C(position) == 0) {
             return 0;
         }
-        if (func_15046C80(position, 0, arg0->position.y - arg0->height, &((Game1BDC20Contact *)motion->orientation)->groundY) != 0) {
-            position[1] = ((Game1BDC20Contact *)motion->orientation)->groundY;
-            if (((Game1BDC20Contact *)motion->orientation)->surface == 3) {
+        if (func_15046C80(position, 0, arg0->position.y - arg0->height, &motion->contact.groundY) != 0) {
+            position[1] = motion->contact.groundY;
+            if (motion->contact.surface == 3) {
                 func_151DBCBC(motion->owner, arg0->width * arg0->height * 0.25f,
-                             arg0->alpha, (s32)((Game1BDC20Contact *)motion->orientation)->unk_4, position, arg0->unk_C, arg0->unk_1);
+                             arg0->alpha, (s32)motion->contact.unk_4, position, arg0->unk_C, arg0->unk_1);
             } else if (func_150ADA20() & 1) {
                 func_151D9B8C(motion->owner, arg0->width * arg0->height * D_800A801C,
-                             arg0->alpha, (s32)((Game1BDC20Contact *)motion->orientation)->unk_4, position, func_150ADA20() % 41U + 0x50,
+                             arg0->alpha, (s32)motion->contact.unk_4, position, func_150ADA20() % 41U + 0x50,
                              1, 1, 0, arg0->unk_C, arg0->unk_1);
             } else {
                 func_151DAB58(motion->owner, arg0->width * arg0->height * D_800A8020,

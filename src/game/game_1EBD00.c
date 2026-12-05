@@ -4,6 +4,11 @@
 /*
  * Reviewed source unit: src/game/game_1EBD00.c
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_directly_called_families.md
+ *
+ * TODO: Implement these source-unit functions:
+ * - func_151BE850
+ *
+ * Unmatched members use generated GLOBAL_ASM placeholders below.
  */
 
 typedef struct Game1EBD00Shades {
@@ -58,6 +63,7 @@ extern f32 D_800AA8DC;
 extern s32 D_800BE9F0;
 extern Game1EBD00Settings *D_800D2E4C;
 
+#if 0 /* CONKER_DEFERRED_CANDIDATE func_151BE850 */
 s32 func_151BE850(Vec3f *arg0, f32 arg1, u8 arg2, u8 arg3, u8 arg4) {
     s32 result;
     s32 surface;
@@ -88,8 +94,7 @@ s32 func_151BE850(Vec3f *arg0, f32 arg1, u8 arg2, u8 arg3, u8 arg4) {
             trail.position.z = arg0->z + offset.z;
         }
         packet.shade = shades.value[arg4];
-        // RULE-EXCEPTION: value-neutral cast, the u8 narrowing takes two temporaries so the constants rotate from addiu $t8,$zero,0x1 at 0x151BE974; without the cast it scores 535
-        packet.flags = (u8)(arg3 ? 0x10 : 0) | 0xE;
+        packet.flags = (arg3 ? 0x10 : 0) | 0xE;
         packet.field01 = 1;
         if (D_800BE9F0 == 7) {
             packet.field02 = 6;
@@ -128,3 +133,5 @@ s32 func_151BE850(Vec3f *arg0, f32 arg1, u8 arg2, u8 arg3, u8 arg4) {
     }
     return result;
 }
+#endif /* CONKER_DEFERRED_CANDIDATE func_151BE850 */
+#pragma GLOBAL_ASM("asm/nonmatchings/game_1EBD00/func_151BE850.s")
