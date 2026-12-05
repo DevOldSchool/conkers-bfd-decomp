@@ -102,19 +102,21 @@ def written_gprs(word: int) -> set[int] | None:
     """
     op, rs, rt, rd, funct = word >> 26, (word >> 21) & 31, (word >> 16) & 31, (word >> 11) & 31, word & 63
     if op == 0:
-        if funct in (8, 9, 12, 13) or funct in (0x18, 0x19, 0x1A, 0x1B) and rd:
+        # jr, jalr, syscall, break, traps; mult/div with a nonzero rd field.
+        if funct in (8, 9, 12, 13) or 0x30 <= funct <= 0x36 or (funct in (0x18, 0x19, 0x1A, 0x1B) and rd):
             return None
         if funct in (0x18, 0x19, 0x1A, 0x1B):
             return set()
         return {rd} - {0}
     if op == 1:
-        return None if rt in (16, 17, 18, 19) else set()
+        # bltzal-family links and the trap-immediate forms are not decoded.
+        return None if rt in (16, 17, 18, 19) or 8 <= rt <= 14 else set()
     if op in (4, 5, 6, 7, 20, 21, 22, 23):
         return set()
     if 8 <= op <= 15 or 0x20 <= op <= 0x26:
         return {rt} - {0}
     if op == 0x11:
-        if rs in (0, 2):  # mfc1, cfc1
+        if rs in (0, 1, 2):  # mfc1, dmfc1, cfc1
             return {rt} - {0}
         return set()
     if op in (0x28, 0x29, 0x2B, 0x31, 0x35, 0x39, 0x3D):
@@ -164,7 +166,7 @@ def reference_tables(assembly: str, code: bytes, data: bytes,
             hoisted = False
             region_end = index - 4  # the guard
             shift_index = None
-            for i in range(region_end - 1, max(0, region_end - 1 - JOINED_LIMIT), -1):
+            for i in range(region_end - 1, max(-1, region_end - 1 - JOINED_LIMIT), -1):
                 if (is_index_shift(words[i]) and rt(words[i]) == rs(words[index - 4])
                         and rd(words[i]) in (rs(words[index - 1]), rt(words[index - 1]))):
                     shift_index = i

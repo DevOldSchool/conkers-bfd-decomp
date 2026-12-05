@@ -577,14 +577,15 @@ class JoinedGuardDispatchTests(unittest.TestCase):
                0x1511EA48, 0x1511EA48, 0x1511E9E0, 0x1511EC24, 0x1511EAB0, 0x1511EAD8,
                0x1511EBA8, 0x1511EBD0)
 
-    def verify(self, words=None):
+    def verify(self, words=None, start=None):
         words = self.words.copy() if words is None else words
-        raw = ''.join(f'/* {i*4:06X} {self.start+i*4:08X} {word:08X} */ '
-                      + ('lw $t5,%lo(jtbl_800A331C_game)($at)' if i == 32 else 'instruction')
+        start = self.start if start is None else start
+        raw = ''.join(f'/* {i*4:06X} {start+i*4:08X} {word:08X} */ '
+                      + ('lw $t5,%lo(jtbl_800A331C_game)($at)' if word == 0x8C2D331C else 'instruction')
                       + '\n' for i, word in enumerate(words))
         code = b''.join(word.to_bytes(4, 'big') for word in words)
         data = struct.pack('>14I', *self.targets)
-        return reference_tables(raw, code, data, self.start, 0x800A331C)
+        return reference_tables(raw, code, data, start, 0x800A331C)
 
     def reject(self, words):
         with self.assertRaises(TableEvidenceError):
@@ -608,12 +609,15 @@ class JoinedGuardDispatchTests(unittest.TestCase):
         for position in (13, 15, 19, 22, 24, 27):
             for register in (3, 13):
                 for word in (0x24000001 | register << 16, 0x8C800000 | register << 16,
-                             0x00000025 | register << 11, 0x44000000 | register << 16):
+                             0x00000025 | register << 11, 0x44000000 | register << 16,
+                             0x44200000 | register << 16):
                     with self.subTest(position=position, register=register, word=hex(word)):
                         self.reject(self.replaced(**{f'p{position}': word}))
 
-    def test_calls_jumps_and_undecoded_words_are_rejected(self):
-        for word in (0x0C000000, 0x08000000, 0x03E00008, 0x0060F809, 0x04110001, 0x7C000000):
+    def test_calls_jumps_traps_and_undecoded_words_are_rejected(self):
+        # jal, j, jr ra, jalr v1, bgezal, teq v1,zero, tgei v1,0, an unlisted opcode.
+        for word in (0x0C000000, 0x08000000, 0x03E00008, 0x0060F809, 0x04110001,
+                     0x00600034, 0x04680000, 0x7C000000):
             with self.subTest(word=hex(word)):
                 self.reject(self.replaced(p20=word))
 
@@ -631,3 +635,9 @@ class JoinedGuardDispatchTests(unittest.TestCase):
         for word in (0, 0x00036840, 0x00046880, 0x00037080):
             with self.subTest(word=hex(word)):
                 self.reject(self.replaced(p12=word))
+
+    def test_shift_may_be_the_first_word_of_the_span(self):
+        # Drop the words before the shift so it sits at word 0.
+        start = self.start + 12 * 4
+        self.assertEqual(self.verify(self.words[12:], start),
+                         (start, [Table(0x78 - 0x30, 0x80 - 0x30, self.targets)]))
