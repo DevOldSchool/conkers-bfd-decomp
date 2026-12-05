@@ -7,7 +7,6 @@
  *
  * TODO: Implement these source-unit functions:
  * - func_150238D8
- * - func_150241B4
  * - func_150242F8
  * - func_1502460C
  * - func_150265CC
@@ -269,57 +268,41 @@ void func_15024130(s32 arg0, s32 arg1) {
 }
 extern u16 D_800C3C9A;
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_150241B4 CURRENT (865) */
-void func_150241B4(u8 *arg0, s32 *arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6) {
-    typedef struct { s32 words[3]; } Copy3;
-    s32 temp_s0;
-    s32 var_a0;
-    s32 var_a2;
-    u8 *var_v0;
-    u8 *var_v1;
+typedef struct Game50D80QueueEntry {
+    s32 record;
+    s32 time;
+    u8 track;
+    u8 unk_9;
+    s16 offset;
+} Game50D80QueueEntry;
 
-    temp_s0 = *arg1;
-    var_a2 = temp_s0;
-    if (temp_s0 >= (s32) D_800C3C9A) {
-        func_15024130(temp_s0, arg6);
-        *arg1 = 0;
+void func_150241B4(Game50D80QueueEntry *queue, s32 *count, s32 record, s32 track, s32 offset, s32 time, s32 owner) {
+    s32 i;
+    s32 pos;
+
+    if (*count >= D_800C3C9A) {
+        func_15024130(*count, owner);
+        *count = 0;
         return;
     }
-    var_a0 = 0;
-    if (temp_s0 > 0) {
-        var_v0 = arg0;
-loop_4:
-        if (*(s32 *)((u8 *)var_v0 + 4) >= arg5) {
-            var_a2 = var_a0;
-        } else {
-            var_a0 += 1;
-            var_v0 += 0xC;
-            if (var_a0 < temp_s0) {
-                goto loop_4;
-            }
+    pos = *count;
+    for (i = 0; i < *count; i++) {
+        if (queue[i].time >= time) {
+            pos = i;
+            break;
         }
     }
-    var_a0 = temp_s0 - 1;
-    if (var_a0 >= var_a2) {
-        var_v0 = (void *)(arg0 + (var_a0 * 0xC));
-        var_v1 = (void *)(var_v0 + 0xC);
-        do {
-            *(Copy3 *)var_v1 = *(Copy3 *)var_v0;
-            var_v1 -= 0xC;
-            var_v0 -= 0xC;
-        } while ((u32) var_v1 >= (u32) ((var_a2 * 0xC) + arg0 + 0xC));
+    for (i = *count - 1; i >= pos; i--) {
+        queue[i + 1] = queue[i];
     }
-    var_v0 = (void *)(arg0 + (var_a2 * 0xC));
-    *(s32 *)((u8 *)var_v0 + 0) = arg2;
-    *(s8 *)((u8 *)var_v0 + 8) = (s8) arg3;
-    *(s32 *)((u8 *)var_v0 + 4) = arg5;
-    *(s16 *)((u8 *)var_v0 + 0xA) = (s16) arg4;
-    *arg1 += 1;
+    queue[pos].record = record;
+    queue[pos].track = track;
+    queue[pos].offset = offset;
+    queue[pos].time = time;
+    *count += 1;
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_150241B4 */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_50D80/func_150241B4.s")
 void func_15024130(s32, s32);
-void func_150241B4(u8 *, s32 *, s32, s32, s32, s32, s32);
+void func_150241B4(Game50D80QueueEntry *, s32 *, s32, s32, s32, s32, s32);
 extern s32 D_800C35B8[];
 extern u8 D_800C35C0[], D_800C35EA[], D_800C363A[], D_800C3C8C;
 extern s8 D_800C3638;
@@ -347,7 +330,7 @@ void func_150242F8(s32 mode, s32 owner) {
                             while (1) {
                                 if ((u32)(((s32)(record - *(u8 **)(D_800C3688 + owner * 0x78 + track * 4)) >> 3)) >= D_800C35D8[owner][track]) break;
                                 if ((mode == 0 && ((Game50D80Record *)record)->kind != 0x11) || (mode == 1 && ((Game50D80Record *)record)->kind == 0x11)) {
-                                    func_150241B4((u8 *)D_800C3D50, &queued, (s32)record, track,
+                                    func_150241B4((Game50D80QueueEntry *)D_800C3D50, &queued, (s32)record, track,
                                         ((s32)(record - *(u8 **)(D_800C3688 + owner * 0x78 + track * 4)) >> 3), time, owner);
                                 }
                                 if (((Game50D80Record *)record)->step != 0 || (((Game50D80Record *)record)->step == 0 && ((Game50D80Record *)record)->kind == 0)) break;

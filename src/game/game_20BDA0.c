@@ -8,7 +8,6 @@
  * TODO: Implement these source-unit functions:
  * - func_151DE8F0
  * - func_151DF574
- * - func_151E0424
  * - func_151E0B70
  * - func_151E1744
  *
@@ -275,7 +274,168 @@ void func_151DFF38(void) {
         func_10010F30(sound, 0x4650, 0x40, 0, 0);
     }
 }
-#pragma GLOBAL_ASM("asm/nonmatchings/game_20BDA0/func_151E0424.s")
+typedef struct Game20BDA0Menu {
+    u8 unk_0[0x20];
+    u16 buttons;
+    u8 unk_22[0xA];
+    s8 page;
+    u8 unk_2D[0x12];
+    s8 unk_3F;
+    u8 unk_40;
+    s8 cursor;
+    s8 selection;
+} Game20BDA0Menu;
+
+void func_151E22BC(void);
+extern s8 D_8008FDA0;
+extern s8 D_8008FDC4;
+extern s8 D_8008FDDC;
+extern s8 D_8008FDE0;
+extern s8 D_8008FE40;
+extern s8 D_8008FE9C[];
+extern s8 D_8008FEC4[];
+extern s16 D_800AB68C[][5];
+extern s8 D_800AB691[];
+extern u8 D_800AB844[];
+extern u8 D_800AB848[];
+extern u8 D_800AB84C[];
+extern s8 D_800E0B8C;
+extern s8 D_800E0B90;
+extern s8 D_800E0BE0[];
+
+void func_151E0424(void) {
+    s32 fade;
+    s32 count;
+    s32 i;
+    s32 sel;
+    s32 sum;
+    s32 x;
+    s32 v;
+    s32 alpha;
+    f32 step;
+    s32 team;
+
+    alpha = D_800E0A94;
+    if (((Game20BDA0Menu *)D_8008FDD4)->page != 0) {
+        fade = alpha;
+        if (D_800E0A96 != -1) {
+            ((Game20BDA0Menu *)D_8008FDD4)->buttons &= 0xFFDF;
+            i = D_800E0A95 - (D_800BE9E4 << 5);
+            if (i <= 0) {
+                D_800E0A95 = 0;
+                ((Game20BDA0Menu *)D_8008FDD4)->unk_3F = D_800E0A96;
+                if (D_800E0A96 == 2) {
+                    D_8008FDE0 = 0;
+                    D_8008FDDC = 1;
+                    D_8008FE34 = 0;
+                }
+                func_151E22BC();
+                D_800E0A96 = -1;
+                return;
+            }
+            alpha = D_800E0A95 = i;
+            if (D_800E0A96 != 2) {
+                fade = alpha;
+            }
+        } else {
+            i = D_800E0A95 + (D_800BE9E4 << 5);
+            if (i >= 0x100) {
+                i = 0xFF;
+            }
+            D_800E0A95 = i;
+            alpha = (alpha * i) >> 8;
+            if (alpha >= 0xFE) {
+                alpha = 0xFF;
+            }
+        }
+        count = D_8008FE9C[((Game20BDA0Menu *)D_8008FDD4)->page - 1];
+        D_8008FDA0 = 0;
+        D_8008FDC4 = 0;
+        D_800E0B8C = 0;
+        if (((Game20BDA0Menu *)D_8008FDD4)->buttons & 0xC) {
+            D_8008FE2C = 1 - D_8008FE2C;
+            func_10010F30(0x62D, 0x4650, 0x40, 0, 0);
+        }
+        func_1504332C(0xFF, 0xFF, 0xFF, fade);
+        func_15042D94(0x94, 0x7E, 1, D_800AB844, 0x1A);
+        func_1504332C(0xFF, 0xFF, 0xFF, alpha);
+        func_15042D94(0xD5, 0x7E, 1, D_800AB848, (D_8008FE2C == 1) + 0x1B);
+        if (alpha == 0xFF && D_8008FE2C == 0) {
+            // RULE-EXCEPTION: redundant test, the reference tests count == 5 twice (0x151E066C and 0x151E0674 bne s3,s1); count != 5 || D_8008FDE8 == 0.0f scores 870
+            if (count != 5 || (count == 5 && D_8008FDE8 == 0.0f)) {
+                if (((Game20BDA0Menu *)D_8008FDD4)->buttons & 1) {
+                    D_8008FDE8 = 1.0f;
+                    ((Game20BDA0Menu *)D_8008FDD4)->cursor--;
+                    func_10010F30(0x62D, 0x4650, 0x40, 0, 0);
+                } else if (((Game20BDA0Menu *)D_8008FDD4)->buttons & 2) {
+                    D_8008FDE8 = -1.0f;
+                    ((Game20BDA0Menu *)D_8008FDD4)->cursor++;
+                    func_10010F30(0x62D, 0x4650, 0x40, 0, 0);
+                }
+            }
+        }
+        if (((Game20BDA0Menu *)D_8008FDD4)->cursor < 0) {
+            ((Game20BDA0Menu *)D_8008FDD4)->cursor += count;
+        }
+        if (((Game20BDA0Menu *)D_8008FDD4)->cursor >= count) {
+            ((Game20BDA0Menu *)D_8008FDD4)->cursor -= count;
+        }
+        sel = ((Game20BDA0Menu *)D_8008FDD4)->cursor;
+        sum = 0;
+        for (i = 0; i < ((Game20BDA0Menu *)D_8008FDD4)->page - 1; i++) {
+            sum += D_8008FE9C[i];
+        }
+        ((Game20BDA0Menu *)D_8008FDD4)->selection = ((Game20BDA0Menu *)D_8008FDD4)->cursor + sum;
+        if (count != 5) {
+            x = 0x8C - ((count * 28) >> 1);
+            for (i = 0; i < count; i++) {
+                func_150432FC(0x53, x);
+                v = D_800AB68C[sum + i][0];
+                if (i == sel && D_8008FE2C == 0) {
+                    v++;
+                }
+                func_15042E3C(D_800AB84C, v);
+                x += 0x1C;
+            }
+        } else {
+            step = D_800BE9E4 * 0.05f;
+
+            if (D_8008FDE8 < 0.0f) {
+                D_8008FDE8 += step;
+                if (D_8008FDE8 > 0.0f) {
+                    D_8008FDE8 = 0.0f;
+                }
+            } else if (D_8008FDE8 > 0.0f) {
+                D_8008FDE8 -= step;
+                if (D_8008FDE8 < 0.0f) {
+                    D_8008FDE8 = 0.0f;
+                }
+            }
+            if (D_8008FE2C == 0 && D_8008FDE8 != 0.0f) {
+                ((Game20BDA0Menu *)D_8008FDD4)->buttons &= 0xFFEF;
+            }
+        }
+        if (alpha == 0xFF && (((Game20BDA0Menu *)D_8008FDD4)->buttons & 0x10)) {
+            ((Game20BDA0Menu *)D_8008FDD4)->buttons &= 0xFFDF;
+            if (D_8008FE2C == 0) {
+                D_800E0A96 = 4;
+                D_800E0BE0[0] = ((Game20BDA0Menu *)D_8008FDD4)->cursor;
+                team = D_800AB691[((Game20BDA0Menu *)D_8008FDD4)->selection * 10];
+                if (team < 0) {
+                    // RULE-EXCEPTION: shift stride, (-team - 1) * 4 moves li t7,2 (reference 0x151E092C) and scores 960; (-1 - team) * 4 scores 1150
+                    D_800E0B90 = D_8008FEC4[(-team - 1) << 2];
+                } else {
+                    D_800E0B90 = 0;
+                }
+                D_8008FE40 = 1;
+            } else {
+                D_800E0A96 = 2;
+                // RULE-EXCEPTION: same-value store, the reference repeats the 0xFFDF store (0x151E09B0..0x151E09BC lw/lhu/andi/sh); without it scores 898
+                ((Game20BDA0Menu *)D_8008FDD4)->buttons &= 0xFFDF;
+            }
+        }
+    }
+}
 void func_15042D78(u8);
 void func_151E2404(void);
 extern s8 D_8008FDE0;

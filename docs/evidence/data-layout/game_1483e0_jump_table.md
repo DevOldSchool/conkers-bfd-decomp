@@ -46,3 +46,15 @@ the original table address, with the dispatch HI16/LO16 sites at text offsets
 `0x2EAC` / `0x2EB4` (`0x1511DDDC` / `0x1511DDE4`). The ROM words between the
 two placements (`0x800A3208..0x800A3217`) stay unowned. See
 `game_rodata_literal_sub_pools.md`.
+
+## Round-35 hatch switch
+
+Matching `func_1511B07C` puts its eight-entry mode table (`0x800A3198`,
+targets `0x1511B1BC..0x1511B244`, dispatch HI16/LO16 at text offsets
+`0x278` / `0x280`) and its `0.03f` literal (`3CF5C28F` at `0x800A31B8`)
+ahead of the flame literals, so the object `.rodata` grows to `0x110`
+(0x20 table, 0x4 literal, 0x10 flame literals, 0xD8 table, four zero
+alignment bytes). The split sections are now `.rodata.1483e0_0`
+(`0x800A3198`), `_20` (`0x800A31B8`), `_24` (`0x800A31F8`) and `_34`
+(`0x800A3218`). ROM words `0x800A31BC..0x800A31F7` and
+`0x800A3208..0x800A3217` belong to other members and stay extern reads or unowned.

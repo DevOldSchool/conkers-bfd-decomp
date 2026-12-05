@@ -29,6 +29,10 @@ literal references to the original addresses and is compared independently.
 only those four bytes against ROM and requires the remaining twelve ELF bytes
 to be zero. `config/data/us.json` records the source owner alternatives for the
 section/payload; it does not grant ownership of the zero alignment envelope.
+Round-35 split camera_camera's `.rodata` (see
+[game_rodata_literal_sub_pools.md](game_rodata_literal_sub_pools.md)): this word
+is now `.rodata.camera_camera_0`, and func_151279A0's seven literals map to
+`.rodata.camera_camera_4` at `0x800A3584`.
 The next constants at `0x800A3530` and `0x800A6524` remain external ROM data,
 including their existing users in these source files. The envelope overlaps
 those numeric addresses in the ELF metadata, not in loaded output ownership.
