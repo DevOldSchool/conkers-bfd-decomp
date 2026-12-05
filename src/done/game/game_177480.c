@@ -4,11 +4,6 @@
 /*
  * Reviewed source unit: src/game/game_177480.c
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_pointer_table_runs.md
- *
- * TODO: Implement these source-unit functions:
- * - func_1514A594
- *
- * Unmatched members use generated GLOBAL_ASM placeholders below.
  */
 
 void *func_10022EC0(void *, const void *, u32);
@@ -190,38 +185,43 @@ s32 func_1514A4EC(void *arg0) {
     body->pos.z += body->vel[2] * D_800BE9A4;
     return 1;
 }
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_1514A594 CURRENT (30) */
-s32 func_1514A594(void *arg0) {
-    f32 temp_fa0;
-    f32 temp_fa1;
-    f32 temp_fv1;
-    f32 temp_ft4;
-    volatile f32 sp4;
-    f32 temp_fv0;
-    f32 currentX;
+typedef struct Game177480Motion {
+    u8 unknown0[0x30];
+    Vec3f velocity;
+    f32 gravity;
+    f32 drag;
+} Game177480Motion;
 
-    temp_fv0 = *(f32 *)((u8 *)arg0 + 0x140);
-    *(f32 *)((u8 *)arg0 + 0x130) = (f32) (*(f32 *)((u8 *)arg0 + 0x130) * temp_fv0);
-    *(f32 *)((u8 *)arg0 + 0x134) = (f32) ((*(f32 *)((u8 *)arg0 + 0x13C) * D_800BE9A4) + *(f32 *)((u8 *)arg0 + 0x134));
-    *(f32 *)((u8 *)arg0 + 0x138) = (f32) (*(f32 *)((u8 *)arg0 + 0x138) * temp_fv0);
-    temp_fv1 = D_800BE9A4;
-    temp_fa0 = *(f32 *)((u8 *)arg0 + 0x130) * temp_fv1;
-    temp_fa1 = *(f32 *)((u8 *)arg0 + 0x134) * temp_fv1;
-    temp_ft4 = *(f32 *)((u8 *)arg0 + 0x138) * temp_fv1;
-    *(f32 *)((u8 *)arg0 + 0x34) = (f32) (*(f32 *)((u8 *)arg0 + 0x34) + temp_fa0);
-    *(f32 *)((u8 *)arg0 + 0x38) = (f32) (*(f32 *)((u8 *)arg0 + 0x38) + temp_fa1);
-    *(f32 *)((u8 *)arg0 + 0x3C) = (f32) (*(f32 *)((u8 *)arg0 + 0x3C) + temp_ft4);
-    *(f32 *)((u8 *)arg0 + 0x40) = (f32) (*(f32 *)((u8 *)arg0 + 0x40) + temp_fa0);
-    currentX = *(f32 *)((u8 *)arg0 + 0x34);
-    *(f32 *)((u8 *)arg0 + 0x44) = (f32) (*(f32 *)((u8 *)arg0 + 0x44) + temp_fa1);
-    *(f32 *)((u8 *)arg0 + 0x48) = (f32) (*(f32 *)((u8 *)arg0 + 0x48) + temp_ft4);
-    sp4 = *(f32 *)((u8 *)arg0 + 0x54);
-    temp_fv0 = *(f32 *)((u8 *)arg0 + 0x38);
-    temp_fv1 = *(f32 *)((u8 *)arg0 + 0x3C);
-    *(f32 *)((u8 *)arg0 + 0x40) = (f32) (currentX + ((*(f32 *)((u8 *)arg0 + 0x40) - currentX) * sp4));
-    *(f32 *)((u8 *)arg0 + 0x44) = (f32) (temp_fv0 + ((*(f32 *)((u8 *)arg0 + 0x44) - temp_fv0) * sp4));
-    *(f32 *)((u8 *)arg0 + 0x48) = (f32) (temp_fv1 + ((*(f32 *)((u8 *)arg0 + 0x48) - temp_fv1) * sp4));
+typedef struct Game177480Beam {
+    u8 unknown0[0x34];
+    Vec3f start;
+    Vec3f end;
+    u8 unknown4C[8];
+    f32 blend;
+    u8 unknown58[0xA8];
+    Game177480Motion motion;
+} Game177480Beam;
+
+s32 func_1514A594(Game177480Beam *arg0) {
+    Game177480Motion *motion = &arg0->motion;
+    f32 dx;
+    f32 dy;
+    f32 dz;
+
+    motion->velocity.x *= motion->drag;
+    motion->velocity.y += motion->gravity * D_800BE9A4;
+    motion->velocity.z *= motion->drag;
+    dx = motion->velocity.x * D_800BE9A4;
+    dy = motion->velocity.y * D_800BE9A4;
+    dz = motion->velocity.z * D_800BE9A4;
+    arg0->start.x += dx;
+    arg0->start.y += dy;
+    arg0->start.z += dz;
+    arg0->end.x += dx;
+    arg0->end.y += dy;
+    arg0->end.z += dz;
+    arg0->end.x = arg0->start.x + (arg0->end.x - arg0->start.x) * arg0->blend;
+    arg0->end.y = arg0->start.y + (arg0->end.y - arg0->start.y) * arg0->blend;
+    arg0->end.z = arg0->start.z + (arg0->end.z - arg0->start.z) * arg0->blend;
     return 1;
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_1514A594 */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_177480/func_1514A594.s")

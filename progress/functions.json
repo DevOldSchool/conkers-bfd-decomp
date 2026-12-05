@@ -70998,7 +70998,7 @@
           "vram": "0x15149FD0"
         }
       },
-      "source": "src/game/game_177480.c",
+      "source": "src/done/game/game_177480.c",
       "symbol": "func_15149FD0"
     },
     {
@@ -71016,7 +71016,7 @@
           "vram": "0x1514A19C"
         }
       },
-      "source": "src/game/game_177480.c",
+      "source": "src/done/game/game_177480.c",
       "symbol": "func_1514A19C"
     },
     {
@@ -71034,7 +71034,7 @@
           "vram": "0x1514A380"
         }
       },
-      "source": "src/game/game_177480.c",
+      "source": "src/done/game/game_177480.c",
       "symbol": "func_1514A380"
     },
     {
@@ -71052,7 +71052,7 @@
           "vram": "0x1514A498"
         }
       },
-      "source": "src/game/game_177480.c",
+      "source": "src/done/game/game_177480.c",
       "symbol": "func_1514A498"
     },
     {
@@ -71070,26 +71070,25 @@
           "vram": "0x1514A4EC"
         }
       },
-      "source": "src/game/game_177480.c",
+      "source": "src/done/game/game_177480.c",
       "symbol": "func_1514A4EC"
     },
     {
-      "deferred": {
-        "candidate_preserved": true,
-        "current_score": 30,
-        "reason": "CURRENT30 independently confirmed after worker factor-home ordering and currentX snapshot. Full span exact except3commuted final add.s operand pairs; frame18/stack/instruction order exact. Existing dead delta-local reuse335/520 regressed, as did worker new-product/base-update families. Manual-only, preserve best.",
-        "recorded_revision": "working-tree"
-      },
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "current_differences": 0,
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 268,
-          "state": "raw_asm",
+          "state": "matched",
           "symbol": "func_1514A594",
           "vram": "0x1514A594"
         }
       },
-      "source": "src/game/game_177480.c",
+      "source": "src/done/game/game_177480.c",
       "symbol": "func_1514A594"
     },
     {
