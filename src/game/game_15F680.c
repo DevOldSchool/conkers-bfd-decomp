@@ -6,6 +6,7 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_clipping_resource_families.md
  *
  * TODO: Implement these source-unit functions:
+ * - func_151321D0
  * - func_15132B80
  *
  * Unmatched members use generated GLOBAL_ASM placeholders below.
@@ -74,6 +75,7 @@ extern Game15F680Cleanup D_8008997C[];
 extern s32 D_800BE9E4;
 s32 func_1514672C(f32 *);
 
+#if 0 /* CONKER_DEFERRED_CANDIDATE func_151321D0 */
 void func_151321D0(Game15F680TransformState *arg0) {
     s32 alpha;
     u8 dead;
@@ -120,6 +122,8 @@ void func_151321D0(Game15F680TransformState *arg0) {
         func_1516972C(arg0);
     }
 }
+#endif /* CONKER_DEFERRED_CANDIDATE func_151321D0 */
+#pragma GLOBAL_ASM("asm/nonmatchings/game_15F680/func_151321D0.s")
 extern void (*D_800899B0[])(void);
 
 void func_151323AC(void *arg0) {

@@ -51659,16 +51659,16 @@
       "symbol": "func_15187D6C"
     },
     {
+      "deferred": {
+        "candidate_preserved": true,
+        "reason": "round-33 review: duplicated product (remaining * rate84) only steers v0/v1; reference computes it once; no natural form found (17 tried, 30-880)",
+        "recorded_revision": "working-tree"
+      },
       "overlay": "game",
       "regions": {
         "us": {
-          "evidence": {
-            "current_differences": 0,
-            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
-            "verified_revision": "working-tree"
-          },
           "size_bytes": 476,
-          "state": "matched",
+          "state": "raw_asm",
           "symbol": "func_151321D0",
           "vram": "0x151321D0"
         }
