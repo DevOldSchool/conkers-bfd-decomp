@@ -20,6 +20,6 @@ The order and bodies are those of libultra `ll.c`
 `config/game/us-sdk.ld` binds `__ull_rshift` and `__ll_lshift` at these
 addresses. `scripts/linked_aliases.py` (`COMPILER_RUNTIME`) lets the linked
 proof treat `jal __ll_lshift` and the reference's `jal func_100268A4` as the
-same call: only for a `jal`, only when the reference names exactly that
+same call: only for a GAME candidate, only for a `jal`, only when the reference names exactly that
 address, and only if the linked bytes equal the ROM. First user:
 `func_15017B20` (`src/game/game_44C40.c`).

@@ -150,7 +150,7 @@ typedef struct {
     f32 angleX, angleY;
     u8 pad14;
     u8 flags;
-    u8 flags16;
+    u8 unk_16;
     u8 unk_17[0x1D];
 } Game15017FA4Shape;
 
@@ -190,14 +190,14 @@ void func_15017B20(s32 arg0, s32 arg1) {
     func_100226F0(D_800D30A0, 0x18);
     for (i = 0; i < arg1; i++) {
         entry = (Game15017FA4Shape *) arg0 + i;
-        if (((entry->flags & 3) == 3 || (entry->flags16 & 8)) && !(entry->flags16 & 4)) {
+        if (((entry->flags & 3) == 3 || (entry->unk_16 & 8)) && !(entry->unk_16 & 4)) {
             D_800D30A0[i >> 6] |= (u64)1 << (i & 0x3F);
         }
     }
     func_100226F0(D_800D30B8, 0x18);
     for (i = 0; i < arg1; i++) {
         entry = (Game15017FA4Shape *) arg0 + i;
-        if ((entry->flags & 3) != 3 && !(entry->flags16 & 8) && !(entry->flags16 & 4)) {
+        if ((entry->flags & 3) != 3 && !(entry->unk_16 & 8) && !(entry->unk_16 & 4)) {
             D_800D30B8[i >> 6] |= (u64)1 << (i & 0x3F);
         }
     }

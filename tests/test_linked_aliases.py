@@ -206,6 +206,39 @@ class CompilerRuntimeAliasToolchainTests(unittest.TestCase):
             root = Path(temporary)
             body = "lui $v0,%hi(__ll_lshift)\naddiu $v0,$v0,%lo(__ll_lshift)"
             candidate = Object32(self.assemble(root, "candidate", body).read_bytes())
-            self.assertIsNone(linked_aliases.definitions(candidate))
+            self.assertIsNone(linked_aliases.definitions(candidate, runtime_helpers=True))
+            word = Object32(self.assemble(root, "word", ".word __ll_lshift\nnop").read_bytes())
+            self.assertIsNone(linked_aliases.definitions(word, runtime_helpers=True))
             call = Object32(self.assemble(root, "call", "jal __ll_lshift\nnop").read_bytes())
-            self.assertEqual({"__ll_lshift": 0x100268A4}, linked_aliases.definitions(call))
+            self.assertEqual({"__ll_lshift": 0x100268A4},
+                             linked_aliases.definitions(call, runtime_helpers=True))
+
+    def test_helpers_are_resolved_only_when_the_game_path_asks(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            call = Object32(self.assemble(root, "call", "jal __ll_lshift\nnop").read_bytes())
+            # Main and main-private-data proofs call definitions() without the flag.
+            self.assertIsNone(linked_aliases.definitions(call))
+
+    def test_locally_defined_helper_name_is_rejected(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            path = root / "local.s"
+            path.write_text(".text\n.set noreorder\n.globl func_15000000\nfunc_15000000:\n"
+                            "jal __ll_lshift\nnop\njr $ra\nnop\n.size func_15000000,16\n"
+                            ".globl __ll_lshift\n__ll_lshift:\njr $ra\nnop\n")
+            output = path.with_suffix(".o")
+            subprocess.run(["mips-linux-gnu-as", "-EB", "-mabi=32", "-march=vr4300",
+                            "-o", str(output), str(path)], check=True, capture_output=True)
+            self.assertIsNone(linked_aliases.definitions(Object32(output.read_bytes()),
+                                                         runtime_helpers=True))
+
+    def test_helper_with_an_addend_or_the_other_helper_never_becomes_zero(self):
+        for body, name, target in (("jal __ll_lshift+4\nnop", "func_100268A4", 0x100268A4),
+                                   ("jal __ull_rshift\nnop", "func_100268A4", 0x100268A4),
+                                   ("jal __ll_lshift\nnop", "func_100268A8", 0x100268A8)):
+            with self.subTest(body=body, name=name), tempfile.TemporaryDirectory() as temporary:
+                root = Path(temporary)
+                candidate = self.assemble(root, "candidate", body)
+                reference = self.assemble(root, "reference", f"jal {name}\nnop")
+                self.assertIsNone(self.prepare(root, candidate, reference, target))

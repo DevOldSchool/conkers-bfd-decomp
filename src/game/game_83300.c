@@ -3619,7 +3619,6 @@ typedef struct Game83300PathActor {
     Game83300PathRider *rider;
 } Game83300PathActor;
 
-
 void func_150611E8(u8 *arg0, s32 arg1) {
     s32 count;
     // RULE-EXCEPTION: uninitialised read, the reference loads best's home before any store (0x1506127C lw $t4,0x30($sp) ahead of the loop; 0x15061444 lw $t4,0x30($sp) on the blez path); initialising it scores 1085
