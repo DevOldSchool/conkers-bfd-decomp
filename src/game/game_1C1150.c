@@ -25,8 +25,8 @@ extern s32 D_80043B40[];
 extern f32 D_800CC2C0;
 extern f32 D_800CC2C4;
 extern f32 D_800CC2C8;
-extern s32 func_150A11C4[];
-extern s32 func_150A1DA0[];
+void func_150A11C4(void *);
+s32 func_150A1DA0(void *, s32, s32);
 
 void func_15193CA0(Game1C1150Event *arg0, u8 arg1, u8 arg2, s32 arg3) {
     f32 pos[3];

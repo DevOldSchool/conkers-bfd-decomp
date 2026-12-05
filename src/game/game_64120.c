@@ -988,6 +988,7 @@ void func_1503A08C(Game64120Record *arg0) {
         if (func_1503D774(arg0->unk_04, NULL) != 0) {
             return;
         }
+        // RULE-EXCEPTION: in-place update, v takes output and then steps by block; one expression scores 365 (register-only from 0x1503A0CC sll $t6,$v0,2; 0x1503A0F8 lw $v0,0x1D4($s0) loads output into $t4)
         v = (Game64120Motion *)arg0->output;
         v += D_800D1C90[arg0->unk_04]->block;
         len = D_800D1C90[arg0->unk_04]->width * arg0->unk_150;
@@ -1008,9 +1009,7 @@ void func_1503A08C(Game64120Record *arg0) {
             ay = y * m;
             az = z * m;
         } else {
-            az = 0.0f;
-            ay = 0.0f;
-            ax = 0.0f;
+            ax = ay = az = 0.0f;
         }
         k = D_800D1C90[arg0->unk_04]->height * arg0->unk_150;
         if (k) {
@@ -1026,9 +1025,7 @@ void func_1503A08C(Game64120Record *arg0) {
             by = y * m;
             bz = z * m;
         } else {
-            bz = 0.0f;
-            by = 0.0f;
-            bx = 0.0f;
+            bx = by = bz = 0.0f;
         }
         // RULE-EXCEPTION: reuse and in-place update, x/y/z hold the third vector and then the scaled offset added below; separate components score 1578 and separate offset locals 9059, both with frame 0x80
         x = v->c[0];
@@ -1056,9 +1053,7 @@ void func_1503A08C(Game64120Record *arg0) {
             arg0->unk_1B8[0] = x * m;
             arg0->unk_1B8[1] = y * m;
             arg0->unk_1B8[2] = z * m;
-            z = 0.0f;
-            y = 0.0f;
-            x = 0.0f;
+            x = y = z = 0.0f;
         }
         arg0->unk_1A4 = v->x + x;
         arg0->unk_1A6 = v->y + y;

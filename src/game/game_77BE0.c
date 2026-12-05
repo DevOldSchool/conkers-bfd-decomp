@@ -6,7 +6,6 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_dense_pointer_families_continued.md
  *
  * TODO: Implement these source-unit functions:
- * - func_1504B0FC
  * - func_1504BE2C
  *
  * Unmatched members use generated GLOBAL_ASM placeholders below.
@@ -37,11 +36,24 @@ typedef struct Game77BE0Target {
 } Game77BE0Target;
 
 typedef struct Game77BE0Inner {
-    u8 unk_0[0x56];
+    u8 unk_0[0x1C];
+    f32 unk_1C;
+    u8 unk_20;
+    u8 unk_21;
+    s8 unk_22;
+    u8 unk_23[0x33];
     u8 unk_56;
     u8 unk_57;
-    u8 unk_58[0x13D];
+    u8 unk_58[0x10];
+    s16 unk_68;
+    u8 unk_6A[0x2B];
+    u8 unk_95;
+    u8 unk_96[0x8A];
+    u8 unk_120;
+    u8 unk_121[0x74];
     s8 unk_195;
+    u8 unk_196[2];
+    u8 unk_198;
 } Game77BE0Inner;
 
 typedef struct Game77BE0Actor {
@@ -49,23 +61,54 @@ typedef struct Game77BE0Actor {
     u8 unk_4[0xE];
     u16 unk_12;
     f32 position[3];
-    u8 unk_20[0xC];
+    f32 unk_20;
+    f32 unk_24;
+    f32 unk_28;
     f32 lastPosition[3];
     s16 unk_38;
-    u8 unk_3A[0xE];
+    u8 unk_3A[2];
+    f32 unk_3C;
+    u8 unk_40[8];
     f32 unk_48;
-    u8 unk_4C[0xA8];
+    u8 unk_4C[0x2A];
+    u16 unk_76;
+    u8 unk_78[6];
+    s8 unk_7E;
+    u8 unk_7F;
+    s8 unk_80;
+    u8 unk_81[3];
+    u16 unk_84;
+    u8 unk_86[0x27];
+    u32 unk_AD : 8;
+    u8 unk_AE[4];
+    u16 unk_B2;
+    u8 unk_B4[4];
+    f32 unk_B8;
+    f32 unk_BC;
+    f32 unk_C0;
+    u8 unk_C4[0x30];
     s32 unk_F4;
     s32 unk_F8;
-    u8 unk_FC[0x2B];
+    u8 unk_FC[8];
+    u8 unk_104;
+    u8 unk_105[0xB];
+    u8 unk_110;
+    u8 unk_111[7];
+    f32 unk_118;
+    u8 unk_11C[0xB];
     u8 unk_127;
     u8 unk_128[0xF];
     u8 unk_137;
     u8 unk_138[0x4C];
     u32 unk_184;
-    u8 unk_188[0x42];
+    void *unk_188;
+    u8 unk_18C[0x1A];
+    s16 unk_1A6;
+    u8 unk_1A8[0x22];
     u8 unk_1CA;
-    u8 unk_1CB[0x91];
+    u8 unk_1CB;
+    f32 unk_1CC;
+    u8 unk_1D0[0x8C];
     s32 unk_25C;
     u8 unk_260[0x14];
     u8 unk_274;
@@ -373,7 +416,205 @@ void func_1504AF10(Game77BE0AttachmentActor *arg0, s32 arg1, s32 arg2) {
         }
     }
 }
-#pragma GLOBAL_ASM("asm/nonmatchings/game_77BE0/func_1504B0FC.s")
+void func_15052408(void *);
+void func_15059444(s32);
+void func_15060A30(s32, void *);
+void func_1507CD64(void *, s32);
+f32 func_1505210C(void *, f32, f32, f32 *, f32);
+void func_1510F820(void *, void *, f32 *, f32 *, s32, f32 *, f32 *);
+f32 fabsf(f32);
+#pragma intrinsic(fabsf)
+
+typedef struct Game77BE0Input {
+    u16 buttons;
+    s8 stickX;
+    s8 stickY;
+} Game77BE0Input;
+
+f32 func_1504B0FC(Game77BE0Actor *arg0, f32 arg1) {
+    s8 boost;
+    // RULE-EXCEPTION: uninitialised read, target is stored only in the unk_AD == 1 branch (0x1504B2B4-0x1504B2D4 swc1 0x70($sp)) but 0x1504B80C lwc1 $ft5,0x70($sp) reads it on the other path too; target = 0.0f scores 6147
+    f32 target;
+    f32 depth;
+    f32 result;
+    s8 stick;
+    f32 step;
+    f32 excess;
+    f32 normalX;
+    f32 normalZ;
+    s32 type;
+    f32 x;
+    f32 pitch;
+
+    result = 0.0f;
+    arg0->unk_31C->unk_68 = 0;
+    arg0->unk_110 = 0;
+    if (arg0->unk_104 == 0 && arg0->unk_1CA != 0 && arg0->unk_31C->unk_198 == 0) {
+        stick = ((Game77BE0Input *)D_800CC284)->stickX;
+        boost = ((Game77BE0Input *)D_800CC284)->stickY;
+    } else {
+        stick = 0;
+        boost = 0;
+    }
+    if (arg0->unk_31C->unk_22 > 100) {
+        boost = 80;
+    }
+    depth = (arg0->position[1] - ((arg0->unk_118 - 60.0f) - 170.0f)) * 2.0f;
+    if ((arg0->unk_31C->unk_20 & 1) || arg0->unk_31C->unk_21 != 0) {
+        arg0->unk_B2 = 0;
+        if (depth < 400.0f) {
+            step = 8.0f * D_800D1550;
+            if (boost > 10) {
+                boost = 10;
+            }
+            if (depth + step > 400.0f) {
+                step = 400.0f - depth;
+            }
+            arg0->position[1] += step;
+        }
+    }
+    if (arg0->unk_AD == 1) {
+        arg0->unk_1CC = arg0->position[1];
+        if (arg0->unk_118 == -10000.0f) {
+            func_15052408(arg0);
+            return 0.0f;
+        }
+        if (boost != 0 || ((arg0->unk_118 - 60.0f) - 175.0f) < arg0->position[1]) {
+            target = boost * 2.25f;
+        } else {
+            target = arg0->unk_B8;
+        }
+        if (arg0->unk_31C->unk_21 != 0) {
+            target = 0.0f;
+        }
+        func_15059444((s32)arg0);
+        if ((arg0->unk_104 != 0 && (arg0->unk_1CA != 0 || arg0->unk_20 >= 60.0f)) ||
+            arg0->unk_84 == 0x262) {
+            return 0.0f;
+        }
+        if (depth > 0.0f && arg0->unk_84 != 0x22) {
+            if (depth > 300.0f) {
+                depth = 300.0f;
+            }
+            arg0->position[1] += depth * arg1 * 0.002997f;
+        }
+    } else if ((arg0->unk_24 < 0.0f && arg0->unk_20 > 0.0f) ||
+               (arg0->unk_24 > 0.0f && arg0->unk_20 < 0.0f)) {
+        arg0->unk_24 = 0.0f;
+        arg0->unk_20 = 0.0f;
+    }
+    if (arg0->unk_AD != 1 || arg0->unk_28 >= 10.0f ||
+        arg0->position[1] < (arg0->unk_118 - 60.0f) + 20.0f) {
+        if (arg0->unk_AD == 1) {
+            if ((((arg0->unk_118 - 50.0f) < arg0->unk_1A6) || (arg0->unk_31C->unk_20 & 1)) &&
+                arg0->unk_1CA != 0) {
+                if (arg0->unk_B2 > 30) {
+                    if (arg0->unk_B2 > 1500) {
+                        func_15060A30(0x1A7, arg0);
+                    } else if (arg0->unk_B2 > 720) {
+                        func_15060A30(0x168, arg0);
+                    }
+                }
+                arg0->unk_B2 = 0;
+            } else {
+                arg0->unk_B2 += D_800BE9E4;
+                if (arg0->unk_B2 > 1560 || (arg0->unk_1CA == 0 && arg0->unk_31C->unk_120 == 0)) {
+                    arg0->unk_B2 -= 60;
+                    if (arg0->unk_1CA >= 2) {
+                        if (arg0->unk_1CA == 4) {
+                            func_15060A30(0x499, arg0);
+                        }
+                        arg0->unk_1CA--;
+                    } else {
+                        arg0->unk_1CA = 0;
+                        if (arg0->unk_104 != 0) {
+                            arg0->unk_24 = 0.0f;
+                            func_1507CD64(arg0, 4);
+                        } else {
+                            func_1507CD64(arg0, 3);
+                        }
+                    }
+                } else if (arg0->unk_B2 > 1440 && arg0->unk_B2 < 1500) {
+                    arg0->unk_B2 += 120;
+                    if (arg0->unk_1CA < 4) {
+                        func_15060A30(0x499, arg0);
+                    }
+                }
+            }
+            if ((arg0->unk_20 != 0.0f || arg0->unk_24 != 0.0f) && arg0->unk_24 < 0.0f &&
+                arg0->unk_20 > 0.0f) {
+                arg0->unk_24 = 0.0f;
+                arg0->unk_20 = 0.0f;
+            }
+            if (((arg0->unk_118 - 60.0f) - 175.0f) < arg0->position[1] && arg0->unk_84 != 0x28) {
+                if (arg0->unk_31C->unk_1C < 2.5f) {
+                    arg0->unk_31C->unk_1C += 0.05f;
+                }
+            } else {
+                arg0->unk_31C->unk_1C = 0.0f;
+            }
+            arg0->position[1] += arg0->unk_31C->unk_1C * D_800D1550;
+            excess = arg0->position[1] - ((arg0->unk_118 - 60.0f) + 14.0f);
+            if (excess > 0.0f) {
+                excess *= 0.65f;
+                arg0->position[1] -= excess;
+                arg0->unk_31C->unk_1C = 0.0f;
+            }
+            if (((arg0->unk_118 - 60.0f) - 75.0f) < arg0->position[1]) {
+                target -= 30.0f;
+            }
+        }
+        if (arg0->unk_84 == 0x22 && target < -20.0f) {
+            target = -20.0f;
+        }
+        if (arg0->unk_28 < 40.0f) {
+            func_1510F820(arg0->unk_188, arg0->unk_18C, &normalX, &normalZ, (s32)&type, &x, &pitch);
+            x = func_1505210C(arg0, x, pitch, &pitch, 180.0f);
+            if (pitch < arg0->unk_B8) {
+                arg0->unk_B8 += (pitch - arg0->unk_B8) * 0.2f;
+            }
+        }
+        arg0->unk_BC = target - arg0->unk_B8;
+        if (fabsf(arg0->unk_BC) < 2.7f * D_800D1550) {
+            arg0->unk_B8 = target;
+        } else {
+            if (arg0->unk_BC > 2.7f) {
+                arg0->unk_BC = 2.7f;
+            }
+            if (arg0->unk_BC < -2.7f) {
+                arg0->unk_BC = -2.7f;
+            }
+            arg0->unk_B8 += arg0->unk_BC * D_800D1550;
+        }
+        if (arg0->unk_B8 < -90.0f) {
+            arg0->unk_B8 = -90.0f;
+        }
+        if (arg0->unk_B8 > 90.0f) {
+            arg0->unk_B8 = 90.0f;
+        }
+        if (arg0->unk_31C->unk_21 == 0) {
+            if ((stick + 8) / 18 != 0) {
+                arg0->unk_76 -= ((stick + 8) / 18 * D_800CC264 << 8) / 100;
+                arg0->unk_7E = 23;
+            }
+            result = arg0->unk_C0;
+        }
+        arg0->unk_80 = 1;
+    } else {
+        func_15052408(arg0);
+        if (arg0->unk_3C > 16.0f) {
+            arg0->unk_3C = 16.0f;
+        }
+        result = arg0->unk_3C;
+    }
+    if (arg0->unk_31C->unk_95 != 0) {
+        arg0->position[1] = arg0->lastPosition[1];
+        if ((arg0->unk_118 != -10000.0f && arg0->position[1] < arg0->unk_118 - 60.0f) == 0) {
+            arg0->unk_AD = 0;
+        }
+    }
+    return result;
+}
 extern s8 D_80099140[];
 extern f32 D_800991D4;
 

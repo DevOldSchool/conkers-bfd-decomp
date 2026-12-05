@@ -18,15 +18,7 @@
 
 typedef struct Game19F150Object {
     u8 pad0[0x10];
-    s16 unk_10[3];
-    s16 field_16;
-    u8 pad18[0x0E];
-    s16 field_26;
-    u8 pad28[0x0E];
-    s16 field_36;
-    u8 pad38[0x0E];
-    s16 field_46;
-    u8 pad48[8];
+    Vtx unk_10[4];
     s16 field_50;
     s16 field_52;
     s16 field_54;
@@ -48,10 +40,10 @@ Game19F150Object *func_15171CA0(s16 arg0, u16 arg1, u8 arg2, s32 arg3, s32 arg4,
     var_v1->field_56 = arg1;
     var_v1->field_58 = arg2;
     var_v1->field_59 = arg3;
-    var_v1->field_16 = 0;
-    var_v1->field_26 = 0;
-    var_v1->field_36 = 0;
-    var_v1->field_46 = 0;
+    var_v1->unk_10[0].v.flag = 0;
+    var_v1->unk_10[1].v.flag = 0;
+    var_v1->unk_10[2].v.flag = 0;
+    var_v1->unk_10[3].v.flag = 0;
     return var_v1;
 }
 typedef struct Game171D4CGeometry {
@@ -171,7 +163,7 @@ void func_15171FC0(Game19F150Object *arg0) {
             return;
         }
         if (temp_v0 != -1) {
-            if (!((u8) arg0->field_59 & 4)) {
+            if (!(arg0->field_59 & 4)) {
                 if (D_800BE9E4 < temp_v0) {
                     arg0->field_50 = temp_v0 - D_800BE9E4;
                 } else {
@@ -181,7 +173,7 @@ void func_15171FC0(Game19F150Object *arg0) {
             arg0->field_52 += arg0->field_54;
             temp_v0_2 = D_8008CA4C[arg0->field_58][4];
             if (((s16) arg0->field_52 / 256) >= (s32) temp_v0_2) {
-                if ((u8) arg0->field_59 & 4) {
+                if (arg0->field_59 & 4) {
                     arg0->field_50 = -3;
                     return;
                 }

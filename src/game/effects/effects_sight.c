@@ -10,7 +10,6 @@
  * - func_151CA6A0
  * - func_151CAD28
  * - func_151CB110
- * - func_151CCF08
  *
  * Unmatched members use generated GLOBAL_ASM placeholders below.
  */
@@ -1363,7 +1362,7 @@ void func_151C9F38(s32 arg0, u8 arg1, u8 arg2, s8 arg3, u8 arg4) {
     SightTwinSpawn spawn;
     SightTwinObject *object;
     SightTwinPayload payload;
-    s32 mode;
+    s32 flags;
 
     payload.color_2C = D_800AAC80;
     payload.color_3C = D_800AAC90[arg1];
@@ -1372,8 +1371,8 @@ void func_151C9F38(s32 arg0, u8 arg1, u8 arg2, s8 arg3, u8 arg4) {
     payload.selector = 0;
     payload.value_08 = 130.0f;
     payload.owner = (u8 *)arg0;
-    mode = arg3 == -1 ? 0 : 4;
-    payload.flags = mode;
+    flags = arg3 == -1 ? 0 : 4;
+    payload.flags = flags;
     spawn.lifetime = 300;
     spawn.value_16 = 1;
     spawn.value_18 = 0xFF;
@@ -1397,9 +1396,9 @@ void func_151C9F38(s32 arg0, u8 arg1, u8 arg2, s8 arg3, u8 arg4) {
     spawn.y = 0.0f;
     spawn.value_0C = D_800AAD44[arg1];
     spawn.kind = 0xFF;
-    // RULE-EXCEPTION: reuse, mode holds the payload flags then the spawn flag bit, both selects build in $t0 (0x151CA02C/0x151CA030, 0x151CA0FC/0x151CA100); a separate bits local grows the frame 0xF8 -> 0x100 and scores 983, an unused extra s32 scores 935, reusing arg2/arg3 scores 280/6812
-    mode = arg2 ? 0x40 : 0;
-    spawn.flags = mode | 0x10 | (1 << (((SightSpawnOwner *)arg0)->type + 0xB));
+    // RULE-EXCEPTION: reuse, flags holds the payload flags then the spawn flag bit, both selects build in $t0 (0x151CA02C/0x151CA030, 0x151CA0FC/0x151CA100); a separate bits local grows the frame 0xF8 -> 0x100 and scores 983 (935 with the spawn select inline plus an unused s32), reusing arg2 scores 280; no local with a value-neutral (u32) or (s32) cast on the first select also scores 0 (interchangeable cast spellings), without the cast 1980
+    flags = arg2 ? 0x40 : 0;
+    spawn.flags = flags | 0x10 | (1 << (((SightSpawnOwner *)arg0)->type + 0xB));
     spawn.value_30 = 8;
     spawn.value_34 = 0x54;
     payload.value_28 = D_800AAE88;
@@ -2552,20 +2551,23 @@ typedef struct SightPanelSpawn {
     f32 field54;
 } SightPanelSpawn;
 
+typedef struct SightPanelObject {
+    u8 unk_00[0x70];
+    SightPanelPayload payload;
+} SightPanelObject;
+
 extern SightPanelColors D_8008FC28;
 extern f32 D_800AAD8C[];
 extern f32 D_800AADB4[];
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_151CCF08 */
 void func_151CCF08(s32 arg0, u8 arg1, s8 arg2, u8 arg3) {
     SightPanelSpawn spawn;
-    void *object;
+    SightPanelObject *object;
     SightPanelPayload payload;
     s32 mode;
     SightPanelColors colors;
     u8 side;
     u8 slot;
-    s32 bits;
 
     payload.unk1C = 0.0f;
     payload.owner = (u8 *)arg0;
@@ -2573,20 +2575,11 @@ void func_151CCF08(s32 arg0, u8 arg1, s8 arg2, u8 arg3) {
     payload.unk18 = D_800AAD8C[D_80082FA0 == 1];
     payload.unk20 = D_800AADB4[D_80082FA0 == 1];
     payload.unk8 = 130.0f;
-    if (arg2 == -1) {
-        mode = 0;
-    } else {
-        mode = 4;
-    }
+    mode = (arg2 == -1) ? 0 : 4;
     payload.mode = mode;
     payload.unk54 = arg2;
     spawn.angle = 300;
-    if (arg1) {
-        bits = 0x40;
-    } else {
-        bits = 0;
-    }
-    spawn.flags = bits | 0x20 | 0x10;
+    spawn.flags = (arg1 ? 0x40 : 0) | 0x20 | 0x10;
     spawn.count = 1;
     spawn.color = 255;
     spawn.mode = 7;
@@ -2608,7 +2601,7 @@ void func_151CCF08(s32 arg0, u8 arg1, s8 arg2, u8 arg3) {
     spawn.field3C = 0x20;
     spawn.field40 = 0;
     spawn.field41 = 0;
-    spawn.field44 = ((u8 *)arg0)[0x23D];
+    spawn.field44 = ((SightSpawnOwner *)arg0)->type;
     spawn.field48 = 1.0f;
     spawn.field4C = 1.0f;
     spawn.field50 = 0.0f;
@@ -2622,12 +2615,7 @@ void func_151CCF08(s32 arg0, u8 arg1, s8 arg2, u8 arg3) {
         } else {
             spawn.y = -90.0f;
         }
-        if (side) {
-            bits = 4;
-        } else {
-            bits = 0;
-        }
-        spawn.flags |= bits;
+        spawn.flags |= side ? 4 : 0;
         if (side) {
             payload.side = 5;
         } else {
@@ -2638,13 +2626,11 @@ void func_151CCF08(s32 arg0, u8 arg1, s8 arg2, u8 arg3) {
             spawn.type = colors.values[slot];
             object = func_1515548C(&spawn, 0xB, 0, 0, 0x58, arg3, 1);
             if (object != NULL) {
-                func_10022EC0((u8 *)object + 0x70, &payload, 0x58);
+                func_10022EC0(&object->payload, &payload, 0x58);
             }
         }
     }
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_151CCF08 */
-#pragma GLOBAL_ASM("asm/nonmatchings/effects/effects_sight/func_151CCF08.s")
 f32 func_151CC1D4(void *);                          /* extern */
 
 typedef struct SightUpdateFields {

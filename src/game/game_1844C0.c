@@ -8,11 +8,6 @@
 /*
  * Reviewed source unit: src/game/game_1844C0.c
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_render_effect_lifecycles.md
- *
- * TODO: Implement these source-unit functions:
- * - func_151572D0
- *
- * Unmatched members use generated GLOBAL_ASM placeholders below.
  */
 
 /* Raw identity-matrix entry reads only a0. Legacy callers also forward
@@ -109,58 +104,69 @@ void func_1515728C(void *arg0) {
     func_15169824(arg0);
 }
 extern s32 D_800BE9E4;
-extern s32 (*D_8008AD90[])(u8 *);
-extern s32 (*D_8008ADA0[])(u8 *);
 void func_1503F4B0(void *);
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_151572D0 CURRENT (2291) */
-void func_151572D0(u8 *arg0) {
-    u8 stopped = 0;
-    s8 index;
-    s16 count;
-    s32 product;
-    s32 callback_result;
+typedef struct Game1844C0Effect {
+    u8 unk_0[0x10];
+    u8 flags;
+    s8 updateCallback;
+    s8 drawCallback;
+    u8 unk_13[3];
+    s16 timer;
+    u8 unk_18[0x43 - 0x18];
+    u8 alpha;
+    u8 unk_44[0x64 - 0x44];
+    s16 fadeTime;
+    s16 fadeStep;
+    void *model;
+} Game1844C0Effect;
 
-    if (*(u8 *)(arg0 + 0x10) & 1) {
-        *(s16 *)(arg0 + 0x16) = (s16)((u32)(s32)*(s16 *)(arg0 + 0x16) - (u32)D_800BE9E4);
-        if (*(s16 *)(arg0 + 0x16) < 0) {
+extern s32 (*D_8008AD90[])(Game1844C0Effect *);
+extern s32 (*D_8008ADA0[])(Game1844C0Effect *);
+
+void func_151572D0(Game1844C0Effect *effect) {
+    s32 result;
+    u8 stopped;
+
+    stopped = 0;
+    if (effect->flags & 1) {
+        effect->timer -= D_800BE9E4;
+        if (effect->timer < 0) {
             stopped = 1;
         }
     }
-    if (stopped == 0) {
-        index = *(s8 *)(arg0 + 0x11);
-        if (index != -1) {
-            callback_result = D_8008AD90[index](arg0);
-            if (callback_result == 0) {
+    if (!stopped) {
+        if (effect->updateCallback != -1) {
+            result = D_8008AD90[effect->updateCallback](effect);
+            if (result == 0) {
                 stopped = 1;
             }
         }
-        index = *(s8 *)(arg0 + 0x12);
-        if (index != -1) {
-            callback_result = D_8008ADA0[index](arg0);
-            if (callback_result == 0) {
+        if (effect->drawCallback != -1) {
+            result = D_8008ADA0[effect->drawCallback](effect);
+            if (result == 0) {
                 stopped = 1;
             }
         }
     }
-    if (stopped == 0) {
-        func_1503F4B0(*(void **)(arg0 + 0x68));
+    if (!stopped) {
+        func_1503F4B0(effect->model);
     }
-    if (stopped == 0 && (*(u8 *)(arg0 + 0x10) & 0x20)) {
-        count = *(s16 *)(arg0 + 0x16);
-        if (count < *(s16 *)(arg0 + 0x64)) {
-            product = count * *(s16 *)(arg0 + 0x66);
-            if (product < *(u8 *)(arg0 + 0x43)) {
-                *(u8 *)(arg0 + 0x43) = product;
+    if (!stopped && (effect->flags & 0x20)) {
+        s16 timer = effect->timer;
+
+        if (timer < effect->fadeTime) {
+            // RULE-EXCEPTION: reuse, result holds the callback status then the fade alpha; the reference computes the alpha into $v0 (0x151573EC mflo $v0) with the timer in $v1; a separate alpha local scores 30 (v0/v1 swapped)
+            result = timer * effect->fadeStep;
+            if (result < effect->alpha) {
+                effect->alpha = result;
             }
         }
     }
-    if (stopped != 0) {
-        func_1516972C(arg0);
+    if (stopped) {
+        func_1516972C(effect);
     }
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_151572D0 */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_1844C0/func_151572D0.s")
 typedef struct Game1844C0Mask {
     s16 pad0;
     s16 bits;

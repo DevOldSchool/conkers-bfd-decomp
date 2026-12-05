@@ -189,15 +189,13 @@ s32 func_1518C0B8(Game1B9210Trail *arg0) {
     f32 cosine;
     f32 dx;
     f32 dz;
-    f32 inverse;
     f32 rate;
     f32 rotatedX;
+    Vec3f *velocity;
     f32 offsetX;
     f32 offsetZ;
-    Vec3f *velocity;
     u16 angle;
     u16 step;
-    f32 rotatedZ;
 
     points = arg0->points;
     effect = arg0->effect;
@@ -214,8 +212,7 @@ s32 func_1518C0B8(Game1B9210Trail *arg0) {
     dx = link->owner->model->unk_1B8 * 0.00390625f;
     dz = link->owner->model->unk_1BA * 0.00390625f;
     if (dx * dx + dz * dz != 0.0f) {
-        // RULE-EXCEPTION: declaration-only -g3 block, the block boundary schedules the nop at 0x1518C224 before b .L4; without it 200, a real block local (inverse) 20 or frame 0x68 (length) 123
-        f32 sqrtf(f32);
+        f32 inverse;
 
         inverse = 1.0f / sqrtf(dx * dx + dz * dz);
         sine = dx * inverse;
@@ -266,6 +263,8 @@ s32 func_1518C0B8(Game1B9210Trail *arg0) {
             }
         }
     } else {
+        f32 rotatedZ;
+
         rate = 1.0f / D_800BE9A4;
         rotatedX = effect->x * cosine + effect->z * sine;
         rotatedZ = effect->z * cosine - effect->x * sine;

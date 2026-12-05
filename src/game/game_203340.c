@@ -6,7 +6,6 @@
  *
  * TODO: Implement these source-unit functions:
  * - func_151D5E90
- * - func_151D61B0
  *
  * Unmatched members use generated GLOBAL_ASM placeholders below.
  */
@@ -56,7 +55,6 @@ Game203340Command *func_151D5E90(Game203340Command *arg0, s32 arg1, s32 arg2, s3
 extern s32 D_800BE620;
 extern s32 D_800BE624;
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_151D61B0 CURRENT (90) */
 void func_151D61B0(void *arg0) {
     s32 height;
     s32 width;
@@ -91,14 +89,13 @@ void func_151D61B0(void *arg0) {
             blue = (current >> 1) & 31;
             blue += (previous >> 2) & 15;
             blue = (blue + ((next >> 2) & 15)) & 0x3E;
-            cursor[1] = ((red & 0x3E) << 10) | ((green & 0x3E) << 5) | blue | 1;
+            // RULE-EXCEPTION: dead store, the reference builds the packed pixel in previous's register (0x151D629C or $t4,$t6,$t8; $t4 is previous, reloaded by move $t4,$t0 at 0x151D6348) before the next iteration overwrites it; plain cursor[1] = ... scores 90, an unused u16 local scores 90, chaining through red/green/blue/next instead scores 455-1200
+            cursor[1] = previous = ((red & 0x3E) << 10) | ((green & 0x3E) << 5) | blue | 1;
             cursor++;
         }
         row += width;
     }
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_151D61B0 */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_203340/func_151D61B0.s")
 Game203340Command *func_151D6418(Game203340Command *arg0, s32 arg1, s32 arg2, s32 arg3) {
     u32 width;
     u32 y;

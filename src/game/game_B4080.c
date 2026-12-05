@@ -7,13 +7,11 @@
  *
  * TODO: Implement these source-unit functions:
  * - func_15087350
- * - func_150883B0
  * - func_1508907C
  * - func_150891E8
  * - func_1508A6FC
  * - func_1508B3F8
  * - func_1508BF14
- * - func_1508C5B8
  * - func_1508CAD8
  * - func_1508D850
  * - func_1508DC24
@@ -534,16 +532,15 @@ typedef struct GameB4080SearchActor {
     s16 rotation7A;
     u8 pad7C[0xA8];
     u8 field124;
+    u8 unk_125[3];
+    u8 unk_128;
+    u8 unk_129[0x203];
 } GameB4080SearchActor;
 
 extern f32 D_8009DA00;
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_150883B0 CURRENT (1234) */
 void *func_150883B0(s32 arg0, s32 arg1, f32 *arg2, s32 *arg3) {
     GameB4080SearchEntry *entry;
-    GameB4080SearchEntry *other;
-    GameB4080SearchActor *actor;
-    GameB4080SearchActor *otherActor;
     GameB4080SearchActor *winner;
     f32 best;
     f32 baseline;
@@ -551,13 +548,14 @@ void *func_150883B0(s32 arg0, s32 arg1, f32 *arg2, s32 *arg3) {
     f32 dx;
     f32 sign;
     f32 distance;
-    s32 index;
-    s32 byteOffset;
+    f32 x;
+    f32 z;
+    s32 i;
     s8 group;
-    s8 actorIndex;
+    s8 self;
 
     if (D_800872A0 == 0) {
-        return 0;
+        return NULL;
     }
     entry = (GameB4080SearchEntry *)(D_800872A0 + arg0 * 0x84);
     if (arg1 >= 0) {
@@ -565,38 +563,35 @@ void *func_150883B0(s32 arg0, s32 arg1, f32 *arg2, s32 *arg3) {
     } else {
         sign = 1.0f;
     }
+    // RULE-EXCEPTION: reuse, arg0 holds the own actor's address after the entry index is consumed (0x1508844C addu $a0,$t4,$t8 builds it in arg0's register); a separate actor pointer scores 20, reusing arg1 190, i 145
+    arg0 = (s32)((u8 *)&D_800CC2D0 + entry->actor31 * 0x32C);
+    group = entry->group2F;
+    self = ((GameB4080SearchActor *)arg0)->field124 - 1;
+    // RULE-EXCEPTION: reuse, x and z hold the own actor's position here and each candidate's in the loop (0x15088450/0x150884C8 lwc1 $fv1 and 0x15088454/0x150884CC lwc1 $fa0 share registers); separate candidate locals change the frame to 0x28 and score 2373
+    x = ((GameB4080SearchActor *)arg0)->field14;
+    z = ((GameB4080SearchActor *)arg0)->field1C;
     dx = entry->directionC * sign;
     dz = entry->direction10 * sign;
-    group = entry->group2F;
-    actor = (GameB4080SearchActor *)((u8 *)&D_800CC2D0 + entry->actor31 * 0x32C);
-    actorIndex = (s8)(actor->field124 - 1);
-    baseline = -((dx * actor->field14) + (dz * actor->field1C));
-    winner = 0;
+    baseline = -(dx * x + dz * z);
+    winner = NULL;
     best = D_8009DA00;
-    index = 0;
-    if (D_800D2398 > 0) {
-        byteOffset = 0;
-        do {
-            other = (GameB4080SearchEntry *)(byteOffset + D_800872A0);
-            index++;
-            if (actorIndex != other->actor31 &&
-                (group == 0 || group == other->group2F)) {
-                otherActor = (GameB4080SearchActor *)((u8 *)&D_800CC2D0 + other->actor31 * 0x32C);
-                distance = (dx * otherActor->field14) + (dz * otherActor->field1C) + baseline;
-                if (distance > 0.0f && distance < best) {
-                    best = distance;
-                    *arg2 = other->value0;
-                    *arg3 = other->group2F;
-                    winner = (GameB4080SearchActor *)((u8 *)&D_800CC2D0 + other->actor31 * 0x32C);
-                }
+    for (i = 0; i < D_800D2398; i++) {
+        // RULE-EXCEPTION: reuse, entry moves from the caller's entry to each candidate (0x15088498 addu $v1,$t2,$t7 rebuilds it in the prologue entry's register); a separate candidate pointer scores 200
+        entry = (GameB4080SearchEntry *)(i * 0x84 + D_800872A0);
+        if (self != entry->actor31 && (group == 0 || group == entry->group2F)) {
+            x = ((GameB4080SearchActor *)((u8 *)&D_800CC2D0 + entry->actor31 * 0x32C))->field14;
+            z = ((GameB4080SearchActor *)((u8 *)&D_800CC2D0 + entry->actor31 * 0x32C))->field1C;
+            distance = dx * x + dz * z + baseline;
+            if (distance > 0.0f && distance < best) {
+                best = distance;
+                *arg2 = entry->value0;
+                *arg3 = entry->group2F;
+                winner = (GameB4080SearchActor *)((u8 *)&D_800CC2D0 + entry->actor31 * 0x32C);
             }
-            byteOffset += 0x84;
-        } while (index < D_800D2398);
+        }
     }
     return winner;
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_150883B0 */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_B4080/func_150883B0.s")
 extern u8 D_800CC2D0;
 extern s8 D_800D2399;
 
@@ -1918,7 +1913,92 @@ void func_1508C1A4(s32 arg0, s32 arg1) {
         *(s32 *)((u8 *)D_800D23B0 + arg1 * 4 + 0x16C0) |= 0x10000 << arg0;
     }
 }
-#pragma GLOBAL_ASM("asm/nonmatchings/game_B4080/func_1508C5B8.s")
+s32 func_1508C5B8(s32 arg0, s32 arg1) {
+    u8 a;
+    u8 b;
+    u8 team;
+    s32 i;
+    s32 j;
+    s32 m;
+    f32 ox;
+    f32 oz;
+    f32 dx;
+    f32 dz;
+    s32 count;
+    s32 other;
+    s32 bits;
+    s8 best[4];
+    f32 dist[4];
+    s32 *ids;
+
+    a = D_800D23B0->unk_1700[0];
+    b = D_800D23B0->unk_1700[1];
+    ids = D_800D23B0->unk_E64;
+    if (arg1 != 0) {
+        for (i = 0; i < D_8008FD90; i++) {
+            ox = ((GameB4080SearchActor *)&D_800CC2D0)[i].field14;
+            // The reference copies the 0x14 load for both (0x1508C664/0x1508C668 mov.s).
+            oz = ((GameB4080SearchActor *)&D_800CC2D0)[i].field14;
+            for (j = 0; j < 3; j++) {
+                best[j] = -1;
+                dist[j] = 900000000.0f;
+            }
+            for (j = D_8008FD90; j < D_8008FD8C; j++) {
+                if (ids[i] != ids[j] && !(D_800D23B0->unk_16C0[i] & (0x10001 << j))) {
+                    dx = ox - ((GameB4080SearchActor *)&D_800CC2D0)[i].field14;
+                    dz = oz - ((GameB4080SearchActor *)&D_800CC2D0)[i].field1C;
+                    if (i == D_800D23B0->unk_11C[j]) {
+                        dx *= 0.5f;
+                        dz *= 0.5f;
+                    }
+                    // RULE-EXCEPTION: reuse, dx holds the squared distance (0x1508C724 add.s $fv1 sums into dx's register); a separate local grows the frame to 0xD0 and scores 1101
+                    dx = dx * dx + dz * dz;
+                    m = 2;
+                    while (m >= 0 && dx < dist[m]) {
+                        dist[m + 1] = dist[m];
+                        best[m + 1] = best[m];
+                        best[m] = j;
+                        dist[m] = dx;
+                        m--;
+                    }
+                }
+            }
+            for (j = 0; j < 3; j++) {
+                if (best[j] != -1) {
+                    other = best[j];
+                    D_800D23B0->unk_16C0[i] &= ~(0x10001 << other);
+                    D_800D23B0->unk_16C0[other] &= ~(0x10001 << i);
+                    func_1508C1A4(i, other);
+                }
+            }
+        }
+    }
+    while (arg1 != 0) {
+        team = ((GameB4080SearchActor *)&D_800CC2D0)[a].unk_128;
+        count = 0;
+        do {
+            b++;
+            if (b >= D_8008FD8C) {
+                a++;
+                if (a >= D_8008FD8C - 1) {
+                    a = 0;
+                }
+                team = ((GameB4080SearchActor *)&D_800CC2D0)[a].unk_128;
+                b = a + 1;
+            }
+            D_800D23B0->unk_16C0[a] &= ~(0x10001 << b);
+            D_800D23B0->unk_16C0[b] &= ~(0x10001 << a);
+            bits = (1 << a) | (1 << b);
+            count++;
+        } while (count < 64 && ((D_800D18A0 & bits) ||
+                                team == ((GameB4080SearchActor *)&D_800CC2D0)[b].unk_128));
+        func_1508C1A4(a, b);
+        arg1--;
+    }
+    D_800D23B0->unk_1700[0] = a;
+    D_800D23B0->unk_1700[1] = b;
+    return D_800D23B0->unk_16C0[arg0];
+}
 extern s8 D_8008FD8C;
 extern u16 D_800D18A0;
 extern GameB4080Table *D_800D23B0;

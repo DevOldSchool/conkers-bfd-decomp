@@ -118,7 +118,7 @@ extern s8 D_8008FD94;
 extern s8 D_8008FDA8;
 extern s16 D_8008FDAC;
 extern u8 D_8008FDB4;
-extern s16 D_8008FDBC;
+extern u16 D_8008FDBC;
 extern s8 D_8008FF00;
 extern u8 D_8008FF04;
 extern s32 D_800BE3E4;
@@ -183,7 +183,7 @@ void func_1501C730(s32, s32, s32, s32, s32);
 extern s8 D_80087260;
 extern s8 D_80087270;
 extern s8 D_8008FD94;
-extern s16 D_8008FDBC;
+extern u16 D_8008FDBC;
 extern s8 D_800BE3DF;
 extern u8 D_800BE3E0;
 extern s8 D_800BE618;
@@ -688,6 +688,262 @@ s8 func_151E5FAC(void) {
     }
     return D_8008FD90;
 }
+typedef struct Game20F9A0Actor {
+    s32 unk_00;
+    u8 unk_04;
+    u8 unk_05;
+    u8 unk_06[0x62];
+    u8 unk_68;
+    u8 unk_69[0xBB];
+    u8 unk_124;
+    u8 unk_125[0x27];
+    f32 unk_14C;
+    f32 unk_150;
+    u8 unk_154[0x76];
+    u8 unk_1CA;
+    u8 unk_1CB[0xAD];
+    u16 unk_278;
+    u8 unk_27A[0x7E];
+    u16 unk_2F8;
+    u8 unk_2FA[0x22];
+    void *unk_31C;
+    u8 unk_320[0xC];
+} Game20F9A0Actor;
+
+typedef struct Game20F9A0ActorState {
+    u8 unk_00[0x78];
+    u8 unk_78;
+    u8 unk_79[0x36];
+    s8 unk_AF;
+    u8 unk_B0[0xFC];
+    u8 unk_1AC;
+} Game20F9A0ActorState;
+
+typedef struct Game20F9A0PlayerStats {
+    s16 unk_00;
+    s16 unk_02;
+    s16 unk_04;
+    s16 unk_06;
+    s16 unk_08;
+    s16 unk_0A;
+} Game20F9A0PlayerStats;
+
+typedef struct Game20F9A0Stats {
+    u8 unk_00[0x46];
+    s16 unk_46[4];
+    u8 unk_4E[0x18];
+    Game20F9A0PlayerStats unk_66[4];
+} Game20F9A0Stats;
+
+s32 func_1000F568(s32, s32);
+void func_10010558(u16, void *, s32, s32, s32, s32);
+void func_10010630(u16, void *, s32, s32, s32);
+extern u8 D_800E0BB8[];
+
+#if 0 /* CONKER_DEFERRED_CANDIDATE func_151E5FF4 CURRENT (210) */
+void func_151E5FF4(Game20F9A0Actor *arg0, Game20F9A0Actor *arg1, s32 arg2) {
+    Game20F9A0Actor *source;
+    s32 count;
+    s32 index;
+    s32 victim;
+    s32 sound;
+    s32 delay;
+    s32 variant;
+    s32 kind;
+    s32 pick;
+    s32 health;
+
+    count = D_8008FD8C;
+    source = arg0;
+    index = arg0 - (Game20F9A0Actor *)D_800CC2D0;
+    if (index >= count) {
+        index = arg0->unk_124 - 1;
+        if (index >= 0) {
+            source = &((Game20F9A0Actor *)D_800CC2D0)[index];
+        }
+    }
+    if (index >= 0 && index < count) {
+        victim = arg1 - (Game20F9A0Actor *)D_800CC2D0;
+        D_800E0BB8[victim] = index | 0x80;
+        if (index < D_8008FD90) {
+            if (D_800E0C00[index] != D_800E0C00[victim]) {
+                ((Game20F9A0Stats *)D_8008FDD4)->unk_66[index].unk_00++;
+                if (arg2 == 0x2E) {
+                    ((Game20F9A0Stats *)D_8008FDD4)->unk_66[index].unk_04++;
+                }
+            }
+            if (arg1->unk_1CA <= 0 && D_800E0C00[index] == D_800E0C00[victim] && arg2 != 0x2D) {
+                ((Game20F9A0Stats *)D_8008FDD4)->unk_66[index].unk_0A++;
+            }
+        }
+        if (arg1->unk_1CA <= 0) {
+            if (((Game20F9A0Stats *)D_8008FDD4)->unk_46[index] < 9999 && D_800E0C00[index] != D_800E0C00[victim]) {
+                ((Game20F9A0Stats *)D_8008FDD4)->unk_46[index]++;
+                if (D_8008FDBC & 0x200) {
+                    func_15085710(D_800E0C00[index] != 0, 10, 1);
+                }
+            }
+        }
+        if (victim < D_8008FD90) {
+            ((Game20F9A0Stats *)D_8008FDD4)->unk_66[victim].unk_08++;
+        }
+        if (source != arg1 && arg1->unk_31C != NULL && source->unk_1CA != 0) {
+            sound = 0;
+            delay = 0;
+            ((Game20F9A0ActorState *)source->unk_31C)->unk_AF = 0;
+            variant = 0;
+            if (arg2 == 0x33) {
+                kind = ((Game20F9A0ActorState *)arg1->unk_31C)->unk_78;
+                if (kind == 0x21 || kind == 0x22) {
+                    func_10010630(0x510, arg1, 25000, 300, 400);
+                }
+            } else {
+                if (source->unk_04 == 0x75 && arg1->unk_1CA <= 0) {
+                    if (source->unk_04 == arg1->unk_04) {
+                        if (victim < D_8008FD90 && ((Game20F9A0Stats *)D_8008FDD4)->unk_66[victim].unk_0A >= 4) {
+                            sound = 0x665;
+                            variant = 4;
+                        }
+                    } else if (arg2 == 0x34) {
+                        if ((func_150ADA20() & 3) == 3) {
+                            sound = 0x52A;
+                        }
+                    } else {
+                        sound = 0x4D1;
+                        variant = 3;
+                    }
+                    if (sound != 0) {
+                        if (variant != 0) {
+                            sound = func_1000F568(sound, variant);
+                        }
+                        func_10010558(sound, source, 0x6D60, 0x320, 0xBB8, 0);
+                    }
+                } else if (source->unk_04 == 0x80) {
+                    s32 mode = -1;
+
+                    if (arg0 != source && arg0->unk_00 == 4) {
+                        mode = arg0->unk_278;
+                    }
+                    if (source->unk_04 == arg1->unk_04) {
+                        if (victim < D_8008FD90 && ((Game20F9A0Stats *)D_8008FDD4)->unk_66[victim].unk_0A >= 4) {
+                            variant = 8;
+                            sound = 0x65A;
+                        }
+                    } else if (mode == 2) {
+                        if (arg1->unk_1CA <= 0 || (func_150ADA20() & 7) == 0) {
+                            variant = 3;
+                            sound = 0x571;
+                        }
+                    } else if (((Game20F9A0ActorState *)arg1->unk_31C)->unk_1AC != 0) {
+                        if (arg2 != 0x21 && (arg1->unk_1CA <= 0 || (func_150ADA20() & 3) == 3)) {
+                            variant = 4;
+                            sound = 0x582;
+                            delay = 30;
+                        }
+                    } else if (arg2 == 0x2E) {
+                        delay = 30;
+                        if (((Game20F9A0ActorState *)source->unk_31C)->unk_78 == 0x23 && (func_150ADA20() & 3) == 0) {
+                            sound = 0x587;
+                        } else {
+                            sound = 0x579;
+                            variant = 3;
+                        }
+                    } else if (arg2 == 0x2F) {
+                        if (func_150ADA20() & 1) {
+                            sound = 0x588;
+                            delay = 30;
+                        }
+                    } else if (arg2 == 0x2C) {
+                        sound = 0x56D;
+                        variant = 7;
+                        delay = 60;
+                    } else if ((arg2 == 0x21 || arg2 == 0x20 || arg2 == 0x31) &&
+                               (arg1->unk_1CA <= 0 || (func_150ADA20() & 7) == 3)) {
+                        sound = 0x571;
+                        variant = 3;
+                        delay = 30;
+                    }
+                    if (sound != 0) {
+                        if (variant != 0) {
+                            sound = func_1000F568(sound, variant);
+                        }
+                        func_10010558(sound, source, 0x7D00, 0x258, 0x7D0, delay);
+                    }
+                } else if (source->unk_04 == 0x3B) {
+                    s32 mode = -1;
+
+                    if (arg0 != source && arg0->unk_00 == 4) {
+                        mode = arg0->unk_278;
+                    }
+                    if (mode == 2) {
+                        if (arg1->unk_1CA <= 0 || (func_150ADA20() & 7) == 7) {
+                            sound = 0x538;
+                            variant = 3;
+                        }
+                    } else if (arg2 == 0x2E) {
+                        sound = 0x52F;
+                        variant = 3;
+                        delay = 30;
+                    } else if (arg2 == 0x2C || arg2 == 0x2F) {
+                        sound = 0x540;
+                        variant = 2;
+                        delay = 60;
+                    } else if (arg2 == 0x25 || arg2 == 0x26) {
+                        health = arg1->unk_1CA;
+                        if (index & 1) {
+                            if (health >= 2) {
+                                sound = 0x55F - health;
+                                delay = 30;
+                            }
+                        } else {
+                            sound = 0x565 - health;
+                            delay = 30;
+                        }
+                    } else if (arg2 == 0x21) {
+                        if ((func_150ADA20() & 3) == 3) {
+                            sound = 0x52C;
+                            delay = 30;
+                        }
+                    } else if (arg2 == 0x20) {
+                        pick = func_150ADA20() & 0xF;
+                        if (pick != 0) {
+                            pick++;
+                        }
+                        if (pick < 4) {
+                            sound = pick + 0x52B;
+                            delay = 30;
+                        }
+                    }
+                    if (sound != 0) {
+                        if (variant != 0) {
+                            sound = func_1000F568(sound, variant);
+                        }
+                        func_10010558(sound, source, 0x7D00, 0x258, 0x7D0, delay);
+                    }
+                } else if (source->unk_04 == 0x88 && arg1->unk_1CA <= 0) {
+                    if (arg2 == 0x34) {
+                        if ((func_150ADA20() & 3) == 3) {
+                            sound = 0x52A;
+                        }
+                    } else if (arg2 == 0x21) {
+                        sound = 0x41A;
+                    } else {
+                        sound = 0x415;
+                        delay = 30;
+                        variant = 5;
+                    }
+                    if (sound != 0) {
+                        if (variant != 0) {
+                            sound = func_1000F568(sound, variant);
+                        }
+                        func_10010558(sound, source, 0x6D60, 0x320, 0xBB8, delay);
+                    }
+                }
+            }
+        }
+    }
+}
+#endif /* CONKER_DEFERRED_CANDIDATE func_151E5FF4 */
 #pragma GLOBAL_ASM("asm/nonmatchings/game_20F9A0/func_151E5FF4.s")
 void *func_10003C40(s32, s32, s32, s32);
 void func_10004074(s32);
@@ -860,22 +1116,6 @@ typedef struct Game20F9A0Descriptor {
     u8 unk_0D;
     u8 unk_0E[0x22];
 } Game20F9A0Descriptor;
-
-typedef struct Game20F9A0Actor {
-    u8 unk_00[4];
-    u8 unk_04;
-    u8 unk_05;
-    u8 unk_06[0x62];
-    u8 unk_68;
-    u8 unk_69[0xE3];
-    f32 unk_14C;
-    f32 unk_150;
-    u8 unk_154[0x1A4];
-    u16 unk_2F8;
-    u8 unk_2FA[0x22];
-    void *unk_31C;
-    u8 unk_320[0xC];
-} Game20F9A0Actor;
 
 typedef struct Game20F9A0Menu {
     u8 unk_00[0x2C];

@@ -12,7 +12,7 @@
  * Unmatched members use generated GLOBAL_ASM placeholders below.
  */
 
-s32 func_150A29C8(s32 arg0, s32 arg1);
+s32 func_150A29C8(u32, u32);
 extern s32 D_800BE9F0;
 extern u8 D_800E0A10;
 typedef struct {
@@ -1371,9 +1371,10 @@ void *func_151DB5D0(u8 arg0, f32 *arg1, f32 *arg2, f32 arg3, f32 arg4,
     packet.field24 = arg4;
     random1 = (func_150ADA20() & 1) ? 0x80 : 0;
     random2 = (func_150ADA20() & 1) ? 0x40 : 0;
-    // RULE-EXCEPTION: reuse, timed and mode take the packet's timed and mode bits after the extension's; separate locals grow the frame (addiu sp,sp,-192 at 0x151DB5D0 becomes -200) and score 686, swapped names score 35
+    // RULE-EXCEPTION: reuse, timed and mode take the packet's timed and mode bits after the extension's; separate locals grow the frame (addiu sp,sp,-192 at 0x151DB5D0 becomes -200) and score 686, swapped names score 45
     timed = arg7 == -1 ? 0 : 1;
     mode = arg11 ? 0x1000 : 0;
+    // RULE-EXCEPTION: split flag bits, the reference ORs 0x6 and 0xCE00 with the temps of the split form (0x151DB8B4 or $t9,$v0,$v1; 0x151DB8B8 ori $t4,$t9,0x6); 6 | 0xCE00 renumbers them and scores 160, the folded 0x84CE06 scores 655
     packet.flags = mode | timed | 2 | 4 | random2 | random1 | 0x8000 | 0x4000 | 0x800 | 0x400 | 0x200 | 0x40000 | 0x800000;
     packet.field60 = 8;
     packet.field61 = 6;

@@ -4,11 +4,6 @@
 /*
  * Reviewed source unit: src/game/game_1B74A0.c
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_preserved_helper_groups.md
- *
- * TODO: Implement these source-unit functions:
- * - func_1518A094
- *
- * Unmatched members use generated GLOBAL_ASM placeholders below.
  */
 
 void *func_10022EC0(void *, const void *, u32);
@@ -33,59 +28,71 @@ extern Game18A094Callback D_8008D5A0[];
 void *func_15083E90(u8);
 void func_150A7960(void *, f32, f32, f32, f32 *, f32 *, f32 *);
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_1518A094 CURRENT (2483) */
-s32 func_1518A094(void *arg0) {
-    u8 *inner = (u8 *)arg0 + 0x170;
-    u8 *target;
-    struct {
-        u8 padding[4];
-        u8 value;
-    } callback_result;
-    s8 callback_index;
-    void *frame;
-    s32 flags;
+typedef struct Game18A094Target {
+    /* 0x000 */ s32 unk_000;
+    /* 0x004 */ u8 unk_004[0x37];
+    /* 0x03B */ u8 id;
+    /* 0x03C */ u8 unk_03C[0x198];
+    /* 0x1D4 */ u8 *frames;
+} Game18A094Target;
 
-    if (*(void **)((u8 *)arg0 + 0x188) == 0) {
-        target = (u8 *)func_15083E90(inner[0x1D]);
-        *(u8 **)(inner + 0x18) = target;
-        if (target == 0) {
+typedef struct Game18A094Inner {
+    /* 0x00 */ f32 posA[3];
+    /* 0x0C */ f32 posB[3];
+    /* 0x18 */ Game18A094Target *target;
+    /* 0x1C */ u8 frameIndex;
+    /* 0x1D */ u8 id;
+    /* 0x1E */ s8 callback;
+    /* 0x1F */ u8 unk_1F;
+} Game18A094Inner;
+
+typedef struct Game18A094Actor {
+    /* 0x000 */ u8 unk_000[0x34];
+    /* 0x034 */ f32 posA[3];
+    /* 0x040 */ f32 posB[3];
+    /* 0x04C */ u8 unk_04C[0xC];
+    /* 0x058 */ s32 flags;
+    /* 0x05C */ u8 unk_05C[0x114];
+    /* 0x170 */ Game18A094Inner inner;
+} Game18A094Actor;
+
+s32 func_1518A094(Game18A094Actor *arg0) {
+    Game18A094Inner *inner = &arg0->inner;
+
+    if (inner->target == NULL) {
+        if ((inner->target = func_15083E90(inner->id)) == NULL) {
             return 0;
         }
     }
-    inner = (u8 *)arg0 + 0x170;
-    target = *(u8 **)(inner + 0x18);
-    if (*(s32 *)target == 0 || inner[0x1D] != target[0x3B]) {
-        return 0;
-    }
-    callback_index = *(s8 *)(inner + 0x1E);
-    if (callback_index != -1) {
-        if (D_8008D5A0[callback_index](arg0, &callback_result.value) == 0) {
-            return 0;
+    if (inner->target->unk_000 != 0 && inner->target->id == inner->id) {
+        if (inner->callback != -1) {
+            u8 value;
+
+            if (D_8008D5A0[inner->callback](arg0, &value) != 0) {
+                if (value == 0) {
+                    return 1;
+                }
+            } else {
+                return 0;
+            }
         }
-        if (callback_result.value == 0) {
-            return 1;
+        if (inner->target->frames != NULL) {
+            u8 *frame = inner->target->frames + (inner->frameIndex << 6);
+
+            func_150A7960(frame, inner->posA[0], inner->posA[1], inner->posA[2],
+                          &arg0->posA[0], &arg0->posA[1], &arg0->posA[2]);
+            func_150A7960(frame, inner->posB[0], inner->posB[1], inner->posB[2],
+                          &arg0->posB[0], &arg0->posB[1], &arg0->posB[2]);
+            arg0->flags |= 2;
+            arg0->flags &= ~4;
+        } else {
+            arg0->flags &= ~2;
         }
-        target = *(u8 **)(inner + 0x18);
-    }
-    frame = *(void **)(target + 0x1D4);
-    if (frame != 0) {
-        frame = (u8 *)frame + (inner[0x1C] << 6);
-        func_150A7960(frame, *(f32 *)(inner + 0), *(f32 *)(inner + 4),
-                       *(f32 *)(inner + 8), (f32 *)((u8 *)arg0 + 0x34),
-                       (f32 *)((u8 *)arg0 + 0x38), (f32 *)((u8 *)arg0 + 0x3C));
-        func_150A7960(frame, *(f32 *)(inner + 0xC), *(f32 *)(inner + 0x10),
-                       *(f32 *)(inner + 0x14), (f32 *)((u8 *)arg0 + 0x40),
-                       (f32 *)((u8 *)arg0 + 0x44), (f32 *)((u8 *)arg0 + 0x48));
-        flags = *(s32 *)((u8 *)arg0 + 0x58) | 2;
-        *(s32 *)((u8 *)arg0 + 0x58) = flags;
-        *(s32 *)((u8 *)arg0 + 0x58) = flags & ~4;
     } else {
-        *(s32 *)((u8 *)arg0 + 0x58) &= ~2;
+        return 0;
     }
     return 1;
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_1518A094 */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_1B74A0/func_1518A094.s")
 extern f32 D_800A73C0;
 extern f32 D_800A73C4;
 extern f32 D_800A73C8;

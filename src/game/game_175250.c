@@ -272,8 +272,7 @@ Gfx *func_1514803C(Game175250Trail *arg0, Gfx *arg1, s16 arg2) {
             vtx->x = cur.x + normal.x;
             vtx->y = cur.y + normal.y;
             vtx->z = cur.z + normal.z;
-            // RULE-EXCEPTION: byte-arithmetic phase reads share the address with the copies above; points[i].phase grows the frame to 0x128 (0x1514803C addiu sp,sp,-296, scores 3156)
-            vtx->t = ((Game175250Point *)((u8 *)points + previous * 0x14))->phase + 0x4000;
+            vtx->t = (points + previous)->phase + 0x4000;
             vtx->s = 0x43C0;
             vtx->r = 0xFF;
             vtx->g = 0xFF;
@@ -284,7 +283,7 @@ Gfx *func_1514803C(Game175250Trail *arg0, Gfx *arg1, s16 arg2) {
             vtx->x = cur.x - normal.x;
             vtx->y = cur.y - normal.y;
             vtx->z = cur.z - normal.z;
-            vtx->t = ((Game175250Point *)((u8 *)points + previous * 0x14))->phase + 0x4000;
+            vtx->t = (points + previous)->phase + 0x4000;
             vtx->s = 0x4000;
             vtx->r = 0xFF;
             vtx->g = 0xFF;
@@ -317,7 +316,7 @@ Gfx *func_1514803C(Game175250Trail *arg0, Gfx *arg1, s16 arg2) {
                 vtx->x = next.x + normal.x;
                 vtx->y = next.y + normal.y;
                 vtx->z = next.z + normal.z;
-                vtx->t = ((Game175250Point *)((u8 *)points + index * 0x14))->phase + 0x4000;
+                vtx->t = (points + index)->phase + 0x4000;
                 vtx->s = 0x43C0;
                 vtx->r = 0xFF;
                 vtx->g = 0xFF;
@@ -328,7 +327,7 @@ Gfx *func_1514803C(Game175250Trail *arg0, Gfx *arg1, s16 arg2) {
                 vtx->x = next.x - normal.x;
                 vtx->y = next.y - normal.y;
                 vtx->z = next.z - normal.z;
-                vtx->t = ((Game175250Point *)((u8 *)points + index * 0x14))->phase + 0x4000;
+                vtx->t = (points + index)->phase + 0x4000;
                 vtx->s = 0x4000;
                 vtx->r = 0xFF;
                 vtx->g = 0xFF;

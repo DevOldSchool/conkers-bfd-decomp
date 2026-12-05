@@ -919,6 +919,7 @@ void func_1501E81C(s32 arg0, s32 arg1) {
     view = D_800DBFF0;
     if (D_800C35EA[arg1] != 0) {
         {
+            // RULE-EXCEPTION: one-byte buffer, the reference stores the event byte at word-aligned 0x40($sp) (0x1501E870 addiu $a0,$sp,0x40); a scalar u8 sits at 0x43 and scores 8
             u8 event[1];
             s32 code;
 

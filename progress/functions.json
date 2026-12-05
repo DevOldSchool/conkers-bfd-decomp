@@ -9504,16 +9504,16 @@
       "symbol": "func_151CCE94"
     },
     {
-      "deferred": {
-        "candidate_preserved": true,
-        "reason": "round-25 review: local bits reused for two flag meanings",
-        "recorded_revision": "working-tree"
-      },
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "current_differences": 0,
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 796,
-          "state": "raw_asm",
+          "state": "matched",
           "symbol": "func_151CCF08",
           "vram": "0x151CCF08"
         }
@@ -10732,17 +10732,16 @@
       "symbol": "func_15060F28"
     },
     {
-      "deferred": {
-        "candidate_preserved": true,
-        "current_score": 10964,
-        "reason": "Baseline plus two manual revisions exhausted. Best valid CURRENT (10964), repaired 32-bit path loads and raw unsigned conversion; recovered frame38 and four-way unroll, residual pointer induction/input reloads and saved-index homes.",
-        "recorded_revision": "working-tree"
-      },
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "current_differences": 0,
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 1012,
-          "state": "raw_asm",
+          "state": "matched",
           "symbol": "func_150611E8",
           "vram": "0x150611E8"
         }
@@ -27634,17 +27633,16 @@
       "symbol": "func_1507A984"
     },
     {
-      "deferred": {
-        "candidate_preserved": true,
-        "current_score": 620,
-        "reason": "Nine-case switch recovered from checksum-validated ROM jump table. Best CURRENT (620): remaining unsigned-conversion branch scheduling plus numeric/address alias formatting.",
-        "recorded_revision": "working-tree"
-      },
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "current_differences": 0,
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 616,
-          "state": "raw_asm",
+          "state": "matched",
           "symbol": "func_1507AA48",
           "vram": "0x1507AA48"
         }
@@ -43473,17 +43471,16 @@
       "symbol": "func_15189FF0"
     },
     {
-      "deferred": {
-        "candidate_preserved": true,
-        "current_score": 2483,
-        "reason": "CURRENT (2483): frame 0x50 and primary calls align; saved inner/frame/output local offsets, opening target reload, branch scheduling and flag-store tail still differ after two layout probes",
-        "recorded_revision": "working-tree"
-      },
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "current_differences": 0,
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 384,
-          "state": "raw_asm",
+          "state": "matched",
           "symbol": "func_1518A094",
           "vram": "0x1518A094"
         }
@@ -46876,16 +46873,16 @@
       "symbol": "func_150A2940"
     },
     {
-      "deferred": {
-        "candidate_preserved": true,
-        "reason": "review: alias local index=arg1 after arg1&=0xFFF; natural u32 param form scores 10",
-        "recorded_revision": "working-tree"
-      },
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "current_differences": 0,
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 292,
-          "state": "raw_asm",
+          "state": "matched",
           "symbol": "func_150A29C8",
           "vram": "0x150A29C8"
         }
@@ -47377,17 +47374,16 @@
       "symbol": "func_1516F2F8"
     },
     {
-      "deferred": {
-        "candidate_preserved": true,
-        "current_score": 5360,
-        "reason": "Manual paired-emitter and sound wrapper recovered, including all 17 arguments and stack-copy halfword reads. Best CURRENT (5360); cached argument lifetimes and stack layout remain.",
-        "recorded_revision": "working-tree"
-      },
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "current_differences": 0,
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 796,
-          "state": "raw_asm",
+          "state": "matched",
           "symbol": "func_1516F548",
           "vram": "0x1516F548"
         }
@@ -48902,8 +48898,13 @@
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "current_differences": 0,
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 1820,
-          "state": "raw_asm",
+          "state": "matched",
           "symbol": "func_15164F0C",
           "vram": "0x15164F0C"
         }
@@ -50314,17 +50315,16 @@
       "symbol": "func_1515728C"
     },
     {
-      "deferred": {
-        "candidate_preserved": true,
-        "current_score": 2291,
-        "reason": "Valid wrapping duration subtraction before s16 narrowing: CURRENT2291 neutral correctness repair. Prior one-argument callback/helper and result/suffix-local scheduling work carried; no supported new frame hypothesis. Keep corrected best candidate.",
-        "recorded_revision": "working-tree"
-      },
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "current_differences": 0,
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 336,
-          "state": "raw_asm",
+          "state": "matched",
           "symbol": "func_151572D0",
           "vram": "0x151572D0"
         }
@@ -53930,17 +53930,16 @@
       "symbol": "func_150E4550"
     },
     {
-      "deferred": {
-        "candidate_preserved": true,
-        "current_score": 3705,
-        "reason": "Two focused finishes and two bounded probe batches improved CURRENT 4288 to 3705. Real scalar and cursor lifetimes reduce the frame from 0x130 to 0x128, versus reference 0x120; register allocation, saved snapshots and scheduling remain. Rejected probes are excluded; original assembly retained.",
-        "recorded_revision": "working-tree"
-      },
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "current_differences": 0,
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 916,
-          "state": "raw_asm",
+          "state": "matched",
           "symbol": "func_150E4928",
           "vram": "0x150E4928"
         }
@@ -62970,17 +62969,16 @@
       "symbol": "func_151D5E90"
     },
     {
-      "deferred": {
-        "candidate_preserved": true,
-        "current_score": 90,
-        "reason": "Full6523 to90: cached dimensions, reconstructed singlepixel loop with exact original boundaries, u16 channel accumulators and maskedblue lifetime recover raw2xunrolling/frame/control/operands. Eight revisions; finalnewpackedlocal regressedunrolling, previousreuse alreadyneutral. Remainingthree finalORdestination registers and one previous-copy schedule. Best90 preserved deferred-broad-manual-20260930.",
-        "recorded_revision": "working-tree"
-      },
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "current_differences": 0,
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 616,
-          "state": "raw_asm",
+          "state": "matched",
           "symbol": "func_151D61B0",
           "vram": "0x151D61B0"
         }
@@ -67427,17 +67425,16 @@
       "symbol": "func_151AABA0"
     },
     {
-      "deferred": {
-        "candidate_preserved": true,
-        "current_score": 746,
-        "reason": "Related impact-packet followup776\u2192746/746. Query x-first recovers all initialFPregisters; dimensionpair fixeshalfwordhome pairing. Preserve second746, exactframe; remaining independent aggregate/constant scheduling not guessed.",
-        "recorded_revision": "working-tree"
-      },
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "current_differences": 0,
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 504,
-          "state": "raw_asm",
+          "state": "matched",
           "symbol": "func_151AABC4",
           "vram": "0x151AABC4"
         }
@@ -70411,17 +70408,16 @@
       "symbol": "func_150EFA4C"
     },
     {
-      "deferred": {
-        "candidate_preserved": true,
-        "current_score": 3125,
-        "reason": "CURRENT3125 after three distinct manual candidates. Raw ABI audited; frame40 and scalar quotient lifetime recovered, but duplicate active pointer read, signed loop bound, actor-base lifetime and temporary scheduling still differ.",
-        "recorded_revision": "working-tree"
-      },
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "current_differences": 0,
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 556,
-          "state": "raw_asm",
+          "state": "matched",
           "symbol": "func_150F2A60",
           "vram": "0x150F2A60"
         }
@@ -76779,6 +76775,12 @@
       "symbol": "func_151E5FAC"
     },
     {
+      "deferred": {
+        "candidate_preserved": true,
+        "current_score": 210,
+        "reason": "zero needs a duplicated index < count test (reference compares twice at 0x151E60A4/0x151E60AC); user keep-parked decision round-33",
+        "recorded_revision": "working-tree"
+      },
       "overlay": "game",
       "regions": {
         "us": {
@@ -85465,8 +85467,13 @@
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "current_differences": 0,
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 2364,
-          "state": "raw_asm",
+          "state": "matched",
           "symbol": "func_1504B0FC",
           "vram": "0x1504B0FC"
         }
@@ -90267,17 +90274,16 @@
       "symbol": "func_150882E4"
     },
     {
-      "deferred": {
-        "candidate_preserved": true,
-        "current_score": 1234,
-        "reason": "CURRENT (1234): byte-offset loop yields exact control-flow and zero opcode mismatches; remaining FP register allocation differs (candidate f16/f18, raw callee-saved f20/f22), producing 0x10 versus 0x20 frame and 50 register rows. FP declaration reorder compiled identically.",
-        "recorded_revision": "working-tree"
-      },
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "current_differences": 0,
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 428,
-          "state": "raw_asm",
+          "state": "matched",
           "symbol": "func_150883B0",
           "vram": "0x150883B0"
         }
@@ -90780,8 +90786,13 @@
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "current_differences": 0,
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 1044,
-          "state": "raw_asm",
+          "state": "matched",
           "symbol": "func_1508C5B8",
           "vram": "0x1508C5B8"
         }

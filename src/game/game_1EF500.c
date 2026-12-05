@@ -945,14 +945,15 @@ void func_151C3B0C(Game1EF500EmitterOwner *arg0, f32 arg1, f32 arg2, f32 arg3, f
     s32 kind;
     s32 type;
 
-    kind = arg0->state110.field88 & 0x1F;
+    state = &arg0->state110;
+    kind = state->field88 & 0x1F;
     if (D_800BE9F0 == 0x2B || D_800BE9F0 == 0x30) {
         switch (kind) {
         case 1:
             type = 3;
             break;
-        case 0: // RULE-EXCEPTION: redundant case label, the reference tests kind 0 before default (0x151C3B50 beqz $v0); without it scores 1205
-        case 5: // RULE-EXCEPTION: redundant case label, the reference tests kind 5 before default (0x151C3B60 addiu $at,$zero,0x5; 0x151C3B64 beql $v0,$at); without it scores 1210
+        case 0: // RULE-EXCEPTION: redundant case label, the reference tests kind 0 before default (0x151C3B50 beqz $v0); without it scores 1210
+        case 5: // RULE-EXCEPTION: redundant case label, the reference tests kind 5 before default (0x151C3B60 addiu $at,$zero,0x5; 0x151C3B64 beql $v0,$at); without it scores 1205
         default:
             type = 4;
             break;
@@ -971,7 +972,6 @@ void func_151C3B0C(Game1EF500EmitterOwner *arg0, f32 arg1, f32 arg2, f32 arg3, f
         arg2 = 0.0f;
         arg3 = 0.0f;
     }
-    state = &arg0->state110;
     if (func_150ADA68() < arg1) {
         Game1EF500ImpactEffect effect;
         f32 scale;

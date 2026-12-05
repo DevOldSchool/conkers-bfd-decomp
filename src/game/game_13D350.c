@@ -277,7 +277,7 @@ Game13D350Command *func_151106A8(Game13D350Command *arg0) {
     return arg0;
 }
 extern u8 D_800C35E8;
-s32 func_150A29C8(s32, s32);
+s32 func_150A29C8(u32, u32);
 
 s32 func_151108C4(f32 arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4) {
     s32 result;

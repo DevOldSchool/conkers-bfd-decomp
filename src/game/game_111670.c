@@ -6,7 +6,6 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_state_resource_helpers.md
  *
  * TODO: Implement these source-unit functions:
- * - func_150E4928
  * - func_150E5810
  *
  * Unmatched members use generated GLOBAL_ASM placeholders below.
@@ -215,107 +214,103 @@ s32 func_151EF610(void);
 void func_1511490C(void *, void *);
 extern f32 D_800A1128;
 extern u8 D_800BE9C0;
-extern u8 D_800D3300[];
+typedef struct GameE4928Surface {
+    s32 height;
+    u32 *vertexOffsets;
+    u8 *vertices;
+    s32 owner;
+} GameE4928Surface;
+
+extern GameE4928Surface D_800D3300[];
 extern s32 D_800DBEF0, D_800DBEF4;
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_150E4928 CURRENT (3705) */
 void func_150E4928(GameE4928State *arg0) {
     s16 selectedIndex;
     s32 attempts;
-    volatile s32 queryState;
+    s32 count;
     s32 bestHeight;
     GameE4928Vertex *vertices[3];
+    // RULE-EXCEPTION: uninitialised read, selected stays unset when no surface beats -0x800000; the reference reads $s2 (beqz at 0x150E4B5C) and initialising it inserts move $s2,$zero at 0x150E4A88 (scores 200)
     u32 *selected;
     s32 x;
-    s32 hits;
+    s32 index;
     s32 z;
-    u32 scan;
-    volatile s32 material;
-    s32 recordHeight;
+    s32 i;
+    s32 material;
+    f32 height;
     GameE4928Vertex transformed[3];
     f32 outX, outY, outZ;
     f32 matrix[16];
-    GameE4928Vertex *output;
-    GameE4928Vertex **vertex;
-    f32 height;
 
     height = D_800A1128;
-    hits = (s32)((u32)arg0 - (u32)D_800DBEF4) / 160;
+    index = (s32)((u32)arg0 - (u32)D_800DBEF4) / 160;
     attempts = 5;
-    if (hits < D_800DBEF0 && hits >= 0) {
-        selectedIndex = hits;
-        queryState = 0;
+    if (index < D_800DBEF0 && index >= 0) {
+        selectedIndex = index;
+        count = 0;
         func_1510F800(2);
         func_150A44F0(1, &selectedIndex, 0);
-        do {
+        while (attempts != 0) {
             x = arg0->x;
             z = arg0->z;
             if (arg0->radius != 0) {
-                hits = func_151EF610();
-                bestHeight = arg0->radius;
-                x = (hits % bestHeight) * 2 + x - bestHeight;
-                hits = func_151EF610();
-                bestHeight = arg0->radius;
-                z = (hits % bestHeight) * 2 + z - bestHeight;
+                x += (func_151EF610() % arg0->radius) * 2 - arg0->radius;
+                z += (func_151EF610() % arg0->radius) * 2 - arg0->radius;
             }
-            hits = func_150A43E0(x, z, 1, &selectedIndex);
-            if (hits != 0) {
+            count = func_150A43E0(x, z, 1, &selectedIndex);
+            if (count != 0) {
                 bestHeight = -0x800000;
-                hits--;
-                attempts = 0;
-                if (hits + 1 != 0) {
-                    scan = hits * 0x10 + (u32)D_800D3300;
-                    do {
-                        recordHeight = *(s32 *)scan;
-                        if (bestHeight < recordHeight) {
-                            bestHeight = recordHeight;
-                            selected = *(u32 **)(scan + 4);
-                            height = (f32)bestHeight * 0.00390625f;
-                        }
-                        scan -= 0x10;
-                        recordHeight = hits;
-                        hits--;
-                    } while (recordHeight != 0);
+                while (count--) {
+                    if (bestHeight < D_800D3300[count].height) {
+                        bestHeight = D_800D3300[count].height;
+                        selected = D_800D3300[count].vertexOffsets;
+                        height = (f32)bestHeight * 0.00390625f;
+                    }
                 }
-                hits = 1;
+                attempts = 0;
+                // RULE-EXCEPTION: same-value store, the reference sets count to 1 (li $a3,1 at 0x150E4AE0) although count is already non-zero; dropping it scores 205
+                count = 1;
             } else {
                 attempts--;
             }
-        } while (attempts != 0);
-        if (hits != 0) {
+        }
+        if (count != 0) {
+            s32 offset;
+
             if (arg0->materials != NULL) {
-                material = *(s32 *)((u32)arg0->materials +
-                    ((s32)((u32)selected - (u32)D_800DBE3C) / 12) * 4 -
-                    arg0->firstSurface * 4);
+                // RULE-EXCEPTION: reuse, index holds the actor index and then the surface index (as in func_150E42F8); a separate surface local scores 180 (frame 0x128)
+                index = (s32)((u32)selected - D_800DBE3C) / 12;
+                material = arg0->materials[index - arg0->firstSurface];
             } else {
                 material = arg0->material;
             }
             func_1511490C(matrix, arg0);
             if (selected != NULL) {
-                vertex = vertices;
-                output = transformed;
-                scan = (u32)(transformed + 3);
-                vertices[0] = (GameE4928Vertex *)(selected[0] + (u32)arg0->buffers[D_800BE9C0]);
-                vertices[1] = (GameE4928Vertex *)(selected[1] + (u32)arg0->buffers[D_800BE9C0]);
-                vertices[2] = (GameE4928Vertex *)(selected[2] + (u32)arg0->buffers[D_800BE9C0]);
-                do {
-                    func_150A7960(matrix, (f32)(*vertex)->x, (f32)(*vertex)->y,
-                                  (f32)(*vertex)->z, &outX, &outY, &outZ);
-                    vertex++;
-                    output->x = (s32)outX;
-                    output->y = (s32)outY;
-                    vertex[-1] = output;
-                    output++;
-                    output[-1].z = (s32)outZ;
-                } while ((u32)output != scan);
+                // RULE-EXCEPTION: in-place update, offset holds each vertex address in turn (addu $v0,$v0,$t0 at 0x150E4B84); vertices[n] = (GameE4928Vertex *)(arg0->buffers[D_800BE9C0] + selected[n]) scores 200
+                offset = selected[0];
+                offset += (u32)arg0->buffers[D_800BE9C0];
+                vertices[0] = (GameE4928Vertex *)offset;
+                offset = selected[1];
+                offset += (u32)arg0->buffers[D_800BE9C0];
+                vertices[1] = (GameE4928Vertex *)offset;
+                offset = selected[2];
+                offset += (u32)arg0->buffers[D_800BE9C0];
+                vertices[2] = (GameE4928Vertex *)offset;
+                for (i = 0; i < 3; i++) {
+                    func_150A7960(matrix, vertices[i]->x, vertices[i]->y,
+                                  vertices[i]->z, &outX, &outY, &outZ);
+                    transformed[i].x = outX;
+                    transformed[i].y = outY;
+                    transformed[i].z = outZ;
+                    vertices[i] = &transformed[i];
+                }
+                // RULE-EXCEPTION: reuse, selected switches to the transformed triangle passed to func_150E4550; a separate surface local scores 353 (frame 0x128)
                 selected = (u32 *)vertices;
             }
             func_150E4550((f32)x, height, (f32)z, 1, func_1510F8CC(material), (s32)selected, 0);
         }
     }
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_150E4928 */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_111670/func_150E4928.s")
 
 extern s32 D_800BE9E4;
 

@@ -78,6 +78,7 @@ s32 func_15184150(s32 arg0, f32 *arg1, f32 *arg2, f32 *arg3) {
         // RULE-EXCEPTION: copy of actor->matrices, the reference reloads lw $v1,0x1D4($t0) once per iteration (0x15184200, 0x151842AC) and indexes from it; indexing actor->matrices directly scores 220 with frame 0x38
         Game184150Matrix *matrices = actor->matrices;
 
+        // RULE-EXCEPTION: in-place update, x/y/z hold the matrix translation and are then reduced in place (0x1518421C sub.s $f0,$f0,$f4 subtracts into the loaded register); the joined subtraction scores 140
         x = matrices[i].values[12];
         y = matrices[i].values[13];
         z = matrices[i].values[14];

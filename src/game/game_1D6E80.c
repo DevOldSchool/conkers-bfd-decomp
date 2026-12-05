@@ -4,11 +4,6 @@
 /*
  * Reviewed source unit: src/game/game_1D6E80.c
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_callback_table_runs.md
- *
- * TODO: Implement these source-unit functions:
- * - func_151AABC4
- *
- * Unmatched members use generated GLOBAL_ASM placeholders below.
  */
 
 s32 func_15045800(Vec3f *, u16, f32, void *);
@@ -622,12 +617,17 @@ typedef struct Game1D6E80ImpactPacket {
     s32 value48;
 } Game1D6E80ImpactPacket;
 
+typedef struct Game1D6E80ImpactOwner {
+    u8 unk_0[0x1D4];
+    void *unk_1D4;
+} Game1D6E80ImpactOwner;
+
 typedef struct Game1D6E80ImpactHit {
     f32 height;
     u8 geometry[0x20];
 } Game1D6E80ImpactHit;
 
-void func_15153F18(s16 *, void *, s32, u8, s32);
+void func_15153F18(s16 *, void *, void *, u8, s32);
 u8 func_151D8E20(void);
 s32 func_1504697C(void *, u16, f32, void *);
 void func_1504715C(void *, void *);
@@ -639,19 +639,17 @@ extern f32 D_800A8FD4;
 extern f32 D_800A8FD8;
 extern f32 D_800A8FDC;
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_151AABC4 CURRENT (746) */
-void func_151AABC4(u8 *arg0, s32 arg1) {
+void func_151AABC4(Game1D6E80ImpactOwner *arg0, s32 arg1) {
     Vec3f joint;
     Game1D6E80ImpactHit hit;
     f32 height;
     Vec3f query;
     u8 color;
     Vec3f position;
-    Game1D6E80ImpactPacket packet;
 
-    if (arg0 != 0 && *(s32 *)(arg0 + 0x1D4) != 0) {
+    if (arg0 != 0 && arg0->unk_1D4 != 0) {
         color = func_151D8E20();
-        func_15142314(*(s32 *)(arg0 + 0x1D4), D_800A8F70[(u8)arg1], &joint);
+        func_15142314(arg0->unk_1D4, D_800A8F70[(u8)arg1], &joint);
         func_1504715C(&hit, arg0);
         query.x = joint.x;
         height = joint.y + 50.0f;
@@ -662,36 +660,38 @@ void func_151AABC4(u8 *arg0, s32 arg1) {
             position.y = hit.height;
             position.z = joint.z;
             func_151DBCBC(color, 40.0f, 150, (s32)hit.geometry, &position.x, 255, 1);
-            packet.position = position;
-            packet.value2C = 3;
-            packet.value2E = 3;
-            packet.scale = 2.5f;
-            packet.alpha = 255;
-            packet.angle = -64;
-            packet.variant = 26;
-            packet.type = 0;
-            packet.value30 = 3;
-            packet.value32 = 1;
-            packet.value34 = 30;
-            packet.value36 = 20;
-            packet.value38 = 155;
-            packet.value3A = 100;
-            packet.value44 = 16;
-            packet.value46 = 15;
-            packet.value48 = 0;
-            packet.value18 = D_800A8FCC;
-            packet.value1C = D_800A8FD0;
-            packet.value20 = D_800A8FD4;
-            packet.value24 = D_800A8FD8;
-            packet.value28 = D_800A8FDC;
-            packet.color = color;
-            packet.value40 = 0.0f;
-            func_15153F18(&packet.type, &packet.position, (s32)&hit, 255, 1);
+            {
+                Game1D6E80ImpactPacket packet;
+
+                packet.position = position;
+                packet.scale = 2.5f;
+                packet.value18 = D_800A8FCC;
+                packet.value1C = D_800A8FD0;
+                packet.value20 = D_800A8FD4;
+                packet.value24 = D_800A8FD8;
+                packet.value28 = D_800A8FDC;
+                packet.value2C = 3;
+                packet.value2E = 3;
+                packet.alpha = 255;
+                packet.angle = -64;
+                packet.variant = 26;
+                packet.type = 0;
+                packet.value30 = 3;
+                packet.value32 = 1;
+                packet.value34 = 30;
+                packet.value36 = 20;
+                packet.value38 = 155;
+                packet.value3A = 100;
+                packet.color = color;
+                packet.value40 = 0.0f;
+                packet.value44 = 16;
+                packet.value46 = 15;
+                packet.value48 = 0;
+                func_15153F18(&packet.type, &packet.position, &hit, 255, 1);
+            }
         }
     }
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_151AABC4 */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_1D6E80/func_151AABC4.s")
 
 s32 func_151AADBC(void *arg0) {
     s32 var_v1;

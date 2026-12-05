@@ -1300,7 +1300,7 @@ void func_1511DF6C(Game1483E0Sway *arg0) {
         arg0->unk_34 = func_15047C00(state->phase * 0.0000958738f) * state->amplitude + state->scale;
         arg0->unk_2C = arg0->unk_30 = arg0->unk_34;
         state->phase += D_800BE9E4 * 0x1613;
-    } else if (state->mode != 2 && state->mode == 3) { // RULE-EXCEPTION: redundant test, the reference tests mode 2 before mode 3 (0x1511E6FC addiu $at,$zero,0x2; 0x1511E700 beq $v0,$at); without it scores 405
+    } else if (state->mode != 2 && state->mode == 3) { // RULE-EXCEPTION: redundant test, the reference compares mode with 2 before 3 (0x1511E6FC li $at,2; 0x1511E700 beq $v0,$at); the alternative is an empty mode-2 branch (also 0); mode == 3 alone scores 405
         arg0->unk_34 -= 0.26f * state->scale;
         if (arg0->unk_34 <= 0.0f) {
             state->mode = 0;

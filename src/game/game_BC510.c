@@ -742,7 +742,7 @@ void func_15093818(s32 enabled) {
 extern void *func_10003C40(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 extern s32 func_1518C900(s32 arg0);
 extern s32 D_800D2448;
-extern void *D_800D244C;
+extern Mtx *D_800D244C;
 
 /* Descriptive role: timer_display_init.
  * Evidence: docs/evidence/assets/naming/model_resource_role_names.md.
@@ -757,6 +757,7 @@ extern s32 D_800D2450;
 
 #define _SHIFTL(v, s, w) ((u32)(((u32)(v) & ((0x01 << (w)) - 1)) << (s)))
 GameBC510Command *func_150938BC(GameBC510Command *dl) {
+    // RULE-EXCEPTION: constant-only locals, the reference converts them at run time (0x15093A88 li $t7,0x78 ... cvt.s.w); literal arguments score 1810
     s32 x = 0x78;
     s32 y = 0x81;
     s32 z = -0x12F;
@@ -779,8 +780,8 @@ GameBC510Command *func_150938BC(GameBC510Command *dl) {
         }
         digit--;
     } while (digit != 0);
-    func_150A7D00((volatile s64 *)((D_800BE9C0 << 6) + (u8 *)D_800D244C), x, y, z);
-    { GameBC510Command *packet = dl++; packet->w0 = 0xDA380003; packet->w1 = (u32)((D_800BE9C0 << 6) + (u8 *)D_800D244C); }
+    func_150A7D00((s64 *)&D_800D244C[D_800BE9C0], x, y, z);
+    { GameBC510Command *packet = dl++; packet->w0 = 0xDA380003; packet->w1 = (u32)&D_800D244C[D_800BE9C0]; }
     { GameBC510Command *packet = dl++; packet->w0 = 0xDE000000; packet->w1 = D_800D2448; }
     return dl;
 }

@@ -9,7 +9,6 @@
  * - func_150768DC
  * - func_15077508
  * - func_15079B30
- * - func_1507AA48
  *
  * Unmatched members use generated GLOBAL_ASM placeholders below.
  */
@@ -1354,6 +1353,7 @@ s32 func_15078A60(s32 arg0) {
         s32 difference;
 
         other = &((GameA28B0State *)&D_800CC2D0)[arg0];
+        // RULE-EXCEPTION: in-place update, heading -= 0x40 as its own statement; (field_7A >> 8) - 0x40 in one expression scores 2420 against the 170 relocation-only baseline (0x15078AC4 mfc1 $a2 becomes $a1)
         heading = other->field_7A >> 8;
         heading -= 0x40;
         dx = other->position_x - D_800D154C->position_x;
@@ -2065,15 +2065,11 @@ void func_1507A984(void) {
         D_800D154C->unk_65 = 0;
     }
 }
-extern f32 D_8009A20C;
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_1507AA48 CURRENT (620) */
 void func_1507AA48(void) {
     u16 angle;
     s32 rotation;
     GameA28B0ValueGrid *points;
-    s16 *second;
-    s16 *first;
 
     angle = (D_800D1890 << 8) | D_800D1891;
     switch (D_800D1892) {
@@ -2089,12 +2085,12 @@ void func_1507AA48(void) {
     case 3:
         D_800D154C->field_76 = D_800D154C->field_78;
         D_800D154C->field_7A = D_800D154C->field_78;
+    // RULE-EXCEPTION: mid-switch default, case 3 falls into it; without it case 4's f32->u16 conversion loses the hoisted 0x1507AB7C lui $at,0x4F00 and 0x1507ABA0 beql $t0,$zero (case 3 with break scores 620, default after any other case scores 620)
+    default:
         break;
     case 4:
         points = D_800D2104[D_800D154C->pad10F[0x30]];
-        second = (s16 *)((u8 *)points + D_800D1891 * 8);
-        first = (s16 *)((u8 *)points + D_800D1890 * 8);
-        rotation = (u16)(func_150484A0(second[4] - first[4], second[6] - first[6]) * D_8009A20C) + (D_800D1893 << 8);
+        rotation = (u16)(func_150484A0(points->values[D_800D1891][0] - points->values[D_800D1890][0], points->values[D_800D1891][2] - points->values[D_800D1890][2]) * 10430.378f) + (D_800D1893 << 8);
         D_800D154C->field_78 = rotation + 0x4000;
         break;
     case 5:
@@ -2111,8 +2107,6 @@ void func_1507AA48(void) {
         break;
     }
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_1507AA48 */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_A28B0/func_1507AA48.s")
 void func_1507ACB0(void) {
     D_800D154C->pad21F[1] = D_800D1890;
     D_800D154C->pad21F[0] = D_800D1891;

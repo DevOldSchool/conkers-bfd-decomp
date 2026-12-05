@@ -8,7 +8,6 @@
  * TODO: Implement these source-unit functions:
  * - func_1516D738
  * - func_1516DB90
- * - func_1516F548
  * - func_1516FE1C
  * - func_151700D8
  *
@@ -46,7 +45,7 @@ typedef struct Game19A8B0Motion {
     struct Game19A8B0Link *link;
 } Game19A8B0Motion;
 
-void func_1516D99C(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, u8, s32);
+void func_1516D99C(s16, s16, s16, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, u8, s32);
 
 void func_1516D4E8(s16 arg0, s16 arg1, s16 arg2, u8 arg3, u8 arg4, u8 arg5, u8 arg6, u8 arg7, u8 arg8, u8 arg9, u8 arg10, u8 arg11, u8 arg12, u8 arg13, u8 arg14, u8 arg15, u8 arg16, u8 arg17, u8 arg18, u8 arg19, u8 arg20, u8 arg21, u8 arg22, s16 arg23, s16 arg24, u8 arg25, s16 arg26, s32 arg27, s32 arg28, u8 arg29, s32 arg30);
 
@@ -266,7 +265,7 @@ typedef struct Game19A8B0Emitter {
     u8 pad49[3];
 } Game19A8B0Emitter;
 
-void func_1516D99C(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6, s32 arg7, s32 arg8, s32 arg9, s32 arg10, s32 arg11, s32 arg12, s32 arg13, s32 arg14, s32 arg15, s32 arg16, s32 arg17, s32 arg18, s32 arg19, s32 arg20, s32 arg21, s32 arg22, s32 arg23, s32 arg24, s32 arg25, s32 arg26, s32 arg27, s32 arg28, s32 arg29, s32 arg30, s32 arg31, s32 arg32, s32 arg33, s32 arg34, s32 arg35, s32 arg36, s32 arg37, s32 arg38, s32 arg39, s32 arg40, s32 arg41, s32 arg42, s32 arg43, s32 arg44, s32 arg45, s32 arg46, u8 arg47, s32 arg48) {
+void func_1516D99C(s16 arg0, s16 arg1, s16 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6, s32 arg7, s32 arg8, s32 arg9, s32 arg10, s32 arg11, s32 arg12, s32 arg13, s32 arg14, s32 arg15, s32 arg16, s32 arg17, s32 arg18, s32 arg19, s32 arg20, s32 arg21, s32 arg22, s32 arg23, s32 arg24, s32 arg25, s32 arg26, s32 arg27, s32 arg28, s32 arg29, s32 arg30, s32 arg31, s32 arg32, s32 arg33, s32 arg34, s32 arg35, s32 arg36, s32 arg37, s32 arg38, s32 arg39, s32 arg40, s32 arg41, s32 arg42, s32 arg43, s32 arg44, s32 arg45, s32 arg46, u8 arg47, s32 arg48) {
     s32 var_a0;
     u16 timer;
     Game19A8B0Emitter *temp_v0;
@@ -278,9 +277,9 @@ void func_1516D99C(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s
     }
     temp_v0 = func_15167A68(var_a0, arg48, 0x4C, 0, (u8) (s32) arg47, 1U);
     if (temp_v0 != 0) {
-        temp_v0->x = ((s16 *)&arg0)[1];
-        temp_v0->y = ((s16 *)&arg1)[1];
-        temp_v0->z = ((s16 *)&arg2)[1];
+        temp_v0->x = arg0;
+        temp_v0->y = arg1;
+        temp_v0->z = arg2;
         temp_v0->scaleX = ((s16 *)&arg27)[1];
         temp_v0->scaleY = ((s16 *)&arg28)[1];
         temp_v0->scaleTargetX = ((s16 *)&arg29)[1];
@@ -546,38 +545,22 @@ void func_1516F2F8(u8 arg0, s32 arg1, s32 arg2, s32 arg3, u8 arg4, s32 arg5) {
 }
 extern u8 D_1000EBC4;
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_1516F548 CURRENT (5360) */
-void func_1516F548(s32 arg0, s32 arg1, s32 arg2, s32 arg3, u8 arg4, s16 arg5, u8 arg6, s32 arg7, s32 arg8, u8 arg9, s32 arg10, s32 arg11, s32 arg12, s32 arg13, s32 arg14, u8 arg15, s32 arg16) {
-    s32 x;
-    s32 y;
-    s32 z;
-    s32 scaleX;
-    s32 scaleY;
-    s32 timer;
-
-    scaleX = (arg7 << 12) / 4096;
-    scaleY = (arg8 << 12) / 4096;
-    x = ((s16 *)&arg0)[1];
-    y = ((s16 *)&arg1)[1];
-    z = ((s16 *)&arg2)[1];
-    timer = ((u16 *)&arg3)[1];
-    func_1516D99C(x, y, z, 0xD, 0, 0x67, 0x17, 0xD,
+void func_1516F548(s32 arg0, s32 arg1, s32 arg2, s32 arg3, u8 arg4, s32 arg5, u8 arg6, s32 arg7, s32 arg8, u8 arg9, s32 arg10, s32 arg11, s32 arg12, s32 arg13, s32 arg14, u8 arg15, s32 arg16) {
+    func_1516D99C(arg0, arg1, arg2, 0xD, 0, 0x67, 0x17, 0xD,
         0, 0, 0x12, 0, 2, arg4, 0, arg6, 0, 0, 0, arg10,
-        0, 0, 0, 0, 0, 0, 0, (s16)scaleX, (s16)scaleX,
-        (s16)scaleY, (s16)scaleY, timer, arg9,
-        0x14, 0xFF, 0x10, arg5, 0xC8, 1, 0, 0, 1,
+        0, 0, 0, 0, 0, 0, 0, (s16)((arg7 << 12) / 4096), (s16)((arg7 << 12) / 4096),
+        (s16)((arg8 << 12) / 4096), (s16)((arg8 << 12) / 4096), (u16)arg3, arg9,
+        0x14, 0xFF, 0x10, (s16)arg5, 0xC8, 1, 0, 0, 1,
         0, 0, 0, 0, 0, arg15, arg16);
-    func_1516D99C(((s16 *)&x)[1], ((s16 *)&y)[1], ((s16 *)&z)[1],
+    func_1516D99C(arg0, arg1, arg2,
         0xD, 0, 0x67, 0x17, 0xD, 0, 0, 0x12, 0, 2,
         arg4, 0, arg6, 0, 0, 0, arg11, 0, 0, 0, 0, 0, 0, 0,
-        (s16)scaleX, (s16)scaleX, (s16)scaleY, (s16)scaleY,
-        timer, arg9, 0x14, 0xFF, 0x10, arg5,
+        (s16)((arg7 << 12) / 4096), (s16)((arg7 << 12) / 4096), (s16)((arg8 << 12) / 4096), (s16)((arg8 << 12) / 4096),
+        (u16)arg3, arg9, 0x14, 0xFF, 0x10, (s16)arg5,
         0xC8, 1, 6, 0, 1, 0, 0, 0, 0, 0, arg15, arg16);
-    func_1000FA64(7, ((s16 *)&x)[1], ((s16 *)&y)[1], ((s16 *)&z)[1],
+    func_1000FA64(7, arg0, arg1, arg2,
         0x36B0, 0x3E8, 0x64, &D_1000EBC4, arg3, 0, 0, 0);
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_1516F548 */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_19A8B0/func_1516F548.s")
 
 extern s32 D_800BE9E4;
 

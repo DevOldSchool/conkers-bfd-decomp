@@ -1,4 +1,5 @@
 #include "types.h"
+#include "game_path.h"
 #include "game_functions.h"
 
 /*
@@ -18,7 +19,6 @@
  * - func_1505E874
  * - func_1505F298
  * - func_15060F28
- * - func_150611E8
  * - func_150619A8
  * - func_15062800
  * - func_15062D10
@@ -28,7 +28,6 @@
 
 #pragma GLOBAL_ASM("asm/nonmatchings/game_83300/func_15055E50.s")
 extern f32 D_80099440;
-extern s32 D_800D2104;
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
 
@@ -90,7 +89,6 @@ void func_15056258(void *arg) {
     arg0[0x18 / 4] += scale * delta * D_80099444;
 }
 #pragma GLOBAL_ASM("asm/nonmatchings/game_83300/func_150562FC.s")
-extern s32 D_800D2104;
 extern u8 D_800CC2D0[];
 
 s32 func_1505693C(void *arg0, s32 arg1) {
@@ -1280,7 +1278,7 @@ void func_150593C4(s32 arg0, u16 arg1, f32 arg2, f32 arg3) {
 }
 void func_150593C4(s32, u16, f32, f32);
 s32 func_15083E0C(s32);
-s32 func_150A29C8(s32, s32);
+s32 func_150A29C8(u32, u32);
 void func_150611E8(u8 *, s32);
 extern s32 D_800BE9F0;
 extern u8 D_800C3E78;
@@ -1741,7 +1739,7 @@ extern u8 D_800CC27C;
 void func_1505A3A8(f32 arg0, void *arg1, f32 arg2, f32 arg3, u8 arg4) {
     Game83300State585F0 *actor = arg1;
     u8 temp_v0;
-    // RULE-EXCEPTION: once-used copy, the reference multiplies arg2 (0x1505A3C8 mul.s $f20) before arg3 (0x1505A3D0 mul.s $f14); scaling both in place scores 20 (arg3 first), an unused decel scores 20, copying arg2 instead scores 145
+    // RULE-EXCEPTION: once-used copy, the reference scales arg2 in $f20 (0x1505A3C8 mul.s $f20) before arg3 in $f14 (0x1505A3D0 mul.s $f14); scaling both in place scores 165 (20 with arg3 first), an unused decel 165, copying arg2 instead 165
     f32 decel = arg3;
 
     arg2 *= D_800D1550;
@@ -1789,17 +1787,16 @@ void func_1505A3A8(f32 arg0, void *arg1, f32 arg2, f32 arg3, u8 arg4) {
         arg2 += arg3;
     }
     if (arg0 < actor->field3C) {
-        actor->field3C = (f32) (actor->field3C - arg3);
+        actor->field3C -= arg3;
         if (actor->field3C < arg0) {
-            goto block_32;
+            actor->field3C = arg0;
         }
     } else {
         if ((arg0 - 1.0f) < actor->field3C) {
             arg2 *= D_800994D0;
         }
-        actor->field3C = (f32) (actor->field3C + arg2);
+        actor->field3C += arg2;
         if (arg0 < actor->field3C) {
-block_32:
             actor->field3C = arg0;
         }
     }
@@ -3606,103 +3603,92 @@ clear_entry:
 #pragma GLOBAL_ASM("asm/nonmatchings/game_83300/func_15060F28.s")
 
 /* Call context: func_1505A630: unique active declaration in the allowed source */
-extern f32 D_8009968C;
-extern s32 D_800D2104;
 extern s32 D_800D2108;
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_150611E8 CURRENT (10964) */
-void func_150611E8(u8 *arg0, s32 arg1) {
-    s32 sp30;
-    f32 sp1C;
-    f32 sp18;
-    f32 var_ft4;
-    f32 var_fv1;
-    s32 temp_a0;
-    s32 temp_a0_2;
-    s32 temp_a0_3;
-    s32 temp_a0_4;
-    s32 temp_a0_5;
-    s32 temp_a1;
-    s32 temp_a1_2;
-    u8 *temp_a2;
-    s16 temp_ft1;
-    s16 temp_ft3;
-    s32 temp_v0;
-    s32 temp_v0_2;
-    s32 temp_v0_3;
-    s32 temp_v0_4;
-    s32 temp_v0_5;
-    s32 temp_v0_6;
-    s32 temp_v0_8;
-    s32 temp_v1;
-    s32 temp_v1_2;
-    s32 temp_v1_3;
-    s32 temp_v1_4;
-    s32 temp_v1_5;
-    s32 var_a3;
-    s32 var_t0;
-    s32 var_t4;
-    s32 var_t4_2;
-    u16 temp_v0_7;
-    u8 temp_t5;
-    u8 *temp_a0_6;
-    u8 *temp_a0_7;
-    u8 *temp_v1_6;
-    u8 *var_a2;
-    u8 *var_a2_2;
+typedef struct Game83300PathNode {
+    s16 x;
+    s16 y;
+    s16 z;
+    u16 speed;
+} Game83300PathNode;
 
-    temp_t5 = *(u8 *)(D_800D2108 + arg1);
-    if ((s32) temp_t5 >= 3) {
-        temp_ft1 = (s32) *(f32 *)((u8 *)arg0 + 0x14);
-        var_t0 = 0x7FFFFFFF;
-        var_a3 = 0;
-        temp_ft3 = (s32) *(f32 *)((u8 *)arg0 + 0x1C);
-        for (var_a3 = 0; var_a3 < temp_t5; var_a3++) {
-            var_a2 = *(u8 **)(D_800D2104 + arg1 * 4) + var_a3 * 8;
-            temp_a0 = temp_ft1 - *(s16 *)(var_a2 + 0);
-            temp_a1 = temp_ft3 - *(s16 *)(var_a2 + 4);
-            if (temp_a0 * temp_a0 + temp_a1 * temp_a1 < var_t0) {
-                sp30 = var_a3;
-                var_t0 = temp_a0 * temp_a0 + temp_a1 * temp_a1;
+typedef struct Game83300PathRider {
+    u8 unk_0[0x68];
+    s16 angle;
+} Game83300PathRider;
+
+typedef struct Game83300PathActor {
+    u8 unk_0[0x14];
+    f32 x;
+    f32 y;
+    f32 z;
+    u8 unk_20[0x2FC];
+    Game83300PathRider *rider;
+} Game83300PathActor;
+
+#define PATH_NODES(path) (((Game83300PathNode **)D_800D2104)[path])
+
+void func_150611E8(u8 *arg0, s32 arg1) {
+    s32 count;
+    // RULE-EXCEPTION: uninitialised read, the reference loads best's home before any store (0x1506127C lw $t4,0x30($sp) ahead of the loop; 0x15061444 lw $t4,0x30($sp) on the blez path); initialising it scores 1085
+    s32 best;
+    s32 i;
+    s32 bestDist;
+    s16 x;
+    s16 z;
+    s32 angle;
+    f32 speed;
+    f32 scale;
+    s32 dx;
+    s32 dz;
+    // RULE-EXCEPTION: once-used copy, the u16 argument is narrowed before the rider test (0x150615A0 andi $a1,$v0,0xFFFF in the beqz delay slot) while the rider store ors the raw result (0x150615AC ori $t9,$v0,0x1); passing angle directly scores 400
+    u16 heading;
+
+    count = ((u8 *)D_800D2108)[arg1];
+    if (count >= 3) {
+        x = ((Game83300PathActor *)arg0)->x;
+        z = ((Game83300PathActor *)arg0)->z;
+        bestDist = 0x7FFFFFFF;
+        for (i = 0; i < count; i++) {
+            dx = x - PATH_NODES(arg1)[i].x;
+            dz = z - PATH_NODES(arg1)[i].z;
+            if (dx * dx + dz * dz < bestDist) {
+                best = i;
+                bestDist = dx * dx + dz * dz;
             }
         }
-        var_t4_2 = sp30;
-        if ((var_t4_2 != 0) && (temp_t5 != (var_t4_2 + 1))) {
-            temp_a2 = (void *)(*(u8 **)(D_800D2104 + (arg1 * 4)));
-            if (var_t0 >= 0x6D61) {
-                temp_a0_6 = (void *)(temp_a2 + (var_t4_2 * 8));
-                temp_v0_5 = (s16) temp_ft1 - *(s16 *)((u8 *)temp_a0_6 + 8);
-                temp_v1_4 = (s16) temp_ft3 - *(s16 *)((u8 *)temp_a0_6 + 0xC);
-                temp_v0_6 = (s16) temp_ft1 - *(s16 *)((u8 *)temp_a0_6 + -8);
-                temp_v1_5 = (s16) temp_ft3 - *(s16 *)((u8 *)temp_a0_6 + -4);
-                if (((temp_v0_6 * temp_v0_6) + (temp_v1_5 * temp_v1_5)) < ((temp_v0_5 * temp_v0_5) + (temp_v1_4 * temp_v1_4))) {
-                    var_t4_2 -= 1;
+        if (best != 0 && best != count - 1) {
+            if (bestDist > 0x6D60) {
+                s32 nextDist;
+
+                dx = x - PATH_NODES(arg1)[best + 1].x;
+                dz = z - PATH_NODES(arg1)[best + 1].z;
+                nextDist = dx * dx + dz * dz;
+                dx = x - PATH_NODES(arg1)[best - 1].x;
+                dz = z - PATH_NODES(arg1)[best - 1].z;
+                if (dx * dx + dz * dz < nextDist) {
+                    best--;
                 }
             }
-            temp_a0_7 = (void *)(temp_a2 + (var_t4_2 * 8));
-            temp_v0_7 = *(u16 *)((u8 *)temp_a0_7 + 0xE);
-            if (temp_v0_7 == 0) {
-                var_fv1 = 8.0f;
+            if (PATH_NODES(arg1)[best + 1].speed == 0) {
+                speed = 8.0f;
             } else {
-                var_fv1 = (f32)(u32)temp_v0_7;
+                speed = PATH_NODES(arg1)[best + 1].speed;
             }
-            var_ft4 = var_fv1 * D_8009968C;
-            if (var_ft4 > 1.0f) {
-                var_ft4 = 1.0f;
+            scale = speed * 0.0025f;
+            if (scale > 1.0f) {
+                scale = 1.0f;
             }
-            sp18 = var_ft4;
-            sp1C = var_fv1;
-            temp_v0_8 = func_1505A630((f32) (*(s16 *)((u8 *)temp_a0_7 + 8) - *(s16 *)((u8 *)temp_a0_7 + 0)), (f32) (*(s16 *)((u8 *)temp_a0_7 + 4) - *(s16 *)((u8 *)temp_a0_7 + 0xC)), 0);
-            temp_v1_6 = (void *)(*(void **)((u8 *)arg0 + 0x31C));
-            if ((temp_v1_6 != 0) && (var_fv1 > 20.0f)) {
-                *(s16 *)((u8 *)temp_v1_6 + 0x68) = (s16) (temp_v0_8 | 1);
+            angle = func_1505A630(PATH_NODES(arg1)[best + 1].x - PATH_NODES(arg1)[best].x,
+                                  PATH_NODES(arg1)[best].z - PATH_NODES(arg1)[best + 1].z, 0);
+            heading = angle;
+            if (((Game83300PathActor *)arg0)->rider != NULL && speed > 20.0f) {
+                ((Game83300PathActor *)arg0)->rider->angle = angle | 1;
             }
-            func_150593C4((s32) arg0, temp_v0_8 & 0xFFFF, var_fv1, var_ft4);
+            func_150593C4((s32)arg0, heading, speed, scale);
         }
     }
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_150611E8 */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_83300/func_150611E8.s")
 void func_150615DC(void *arg0) {
     u8 *p = arg0;
 
