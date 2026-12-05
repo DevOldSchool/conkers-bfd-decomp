@@ -66350,25 +66350,20 @@
           "vram": "0x1507C370"
         }
       },
-      "source": "src/done/game/game_A9820.c",
+      "source": "src/game/game_A9820.c",
       "symbol": "func_1507C370"
     },
     {
       "overlay": "game",
       "regions": {
         "us": {
-          "evidence": {
-            "current_differences": 0,
-            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
-            "verified_revision": "working-tree"
-          },
           "size_bytes": 1280,
-          "state": "matched",
+          "state": "raw_asm",
           "symbol": "func_1507C3E0",
           "vram": "0x1507C3E0"
         }
       },
-      "source": "src/done/game/game_A9820.c",
+      "source": "src/game/game_A9820.c",
       "symbol": "func_1507C3E0"
     },
     {
