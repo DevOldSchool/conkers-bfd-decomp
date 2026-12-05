@@ -1,5 +1,7 @@
 #include "types.h"
 #include "game_functions.h"
+#include "game_view.h"
+#include "game_render_view.h"
 
 /*
  * Reviewed source unit: src/game/game_13F9D0.c
@@ -7,7 +9,6 @@
  *
  * TODO: Implement these source-unit functions:
  * - func_15112520
- * - func_15112A80
  * - func_15113218
  * - func_15114A1C
  *
@@ -15,7 +16,160 @@
  */
 
 #pragma GLOBAL_ASM("asm/nonmatchings/game_13F9D0/func_15112520.s")
-#pragma GLOBAL_ASM("asm/nonmatchings/game_13F9D0/func_15112A80.s")
+typedef struct Game13F9D0VisibleEntry {
+    u8 unk_0[0x10];
+    s16 x;
+    s16 y;
+    s16 z;
+    u8 unk_16[2];
+    f32 yOffset;
+    u8 unk_1C[0x33];
+    u8 flags4F;
+    u16 sizeX;
+    u16 sizeY;
+    u8 unk_54[0x18];
+    u16 flags6C;
+    u8 kind6E;
+    u8 viewMask;
+    u8 flags70;
+    u8 unk_71[0x17];
+    u16 fadeRange;
+    u8 enabled8A;
+    u8 alpha[5];
+    u16 range;
+    u8 unk_92[6];
+    u8 bounds[8];
+} Game13F9D0VisibleEntry;
+
+typedef struct Game13F9D0DrawEntry {
+    u16 index;
+    u16 value;
+} Game13F9D0DrawEntry;
+
+s32 func_15022B08(s32, s32);
+s32 func_1503F800(void *, s16, s16, s32, s32);
+s32 func_150859AC(s16, s16);
+s32 func_150A6360(void *, void *, f32, f32, f32, f32, f32, f32);
+extern s32 D_800BE9E4;
+extern f32 D_800D9B1C;
+extern s32 D_80082FA0;
+extern u8 D_800C35EA;
+extern u8 D_800C3658;
+extern u8 D_800D9C10[];
+extern s32 D_800DBEF0;
+extern u8 *D_800DBEF4;
+extern u8 **D_80089240;
+extern u16 D_800DBEE8[];
+
+void func_15112A80(s32 arg0) {
+    s32 bit;
+    u16 *drawCount;
+    Game13F9D0VisibleEntry *entry;
+    s32 slot;
+    s32 distances[16];
+    s32 view;
+    s32 mask;
+    s32 end;
+    s32 start;
+    s32 index;
+    s32 range;
+    s32 alpha;
+    s32 count;
+
+    for (view = 0; view <= D_80082FA0; view++) {
+        GameRenderView *record;
+
+        bit = 1 << view;
+        record = &D_800BE628[view];
+        if (func_150859AC(view, 0) == 0) {
+            continue;
+        }
+        drawCount = &D_800DBEE8[view];
+        *drawCount = 0;
+        for (index = 0; index < D_800DBEF0;) {
+            count = ((Game13F9D0VisibleEntry *)D_800DBEF4)[index].flags70 >> 4;
+            end = index + count;
+            mask = 0;
+            start = index;
+            for (; index <= end; index++) {
+                entry = (Game13F9D0VisibleEntry *)(D_800DBEF4 + index * 0xA0);
+                // RULE-EXCEPTION: two spellings of the view bit, ~(1 << view) here keeps the ~bit temp at 0x60(sp) (0x15112B60 sw $t7,0x60($sp)); ~bit scores 24
+                entry->viewMask &= ~(1 << view);
+                if (entry->kind6E == 1 || (entry->flags70 & 8) || !(entry->flags4F & 1) || entry->enabled8A == 0) {
+                    continue;
+                }
+                if ((&D_800C3658)[arg0] == 0 && (&D_800C35EA)[arg0] == 1 && func_15022B08(index, arg0) == 0) {
+                    continue;
+                }
+                if ((&D_800C35EA)[arg0] != 1 || func_15022B08(index, arg0) == 0) {
+                    if ((entry->flags6C & 0x100) && func_1503F800(entry->bounds, entry->x, entry->z, view, 0) != 0) {
+                        continue;
+                    }
+                }
+                slot = index - start;
+                if (D_800DBFF0[view].unk3D4->unk197 != 0) {
+                    range = D_800D9B1C;
+                } else if (entry->range == 0) {
+                    range = D_800D9B1C;
+                } else if (entry->range == 1) {
+                    range = 40000;
+                } else {
+                    range = entry->range;
+                }
+                distances[slot] = func_150A6360(record, &D_800D9C10[view << 6], entry->x, entry->y + entry->yOffset,
+                                                         entry->z, entry->sizeX, entry->sizeY, range);
+                if (distances[slot] < 0) {
+                    distances[slot] = -distances[slot];
+                }
+                if (distances[slot] == 0) {
+                    entry->alpha[view] = 0;
+                    continue;
+                }
+                if (range < distances[slot]) {
+                    entry->alpha[view] = 0;
+                    continue;
+                }
+                if (distances[slot] < range - 200) {
+                    s32 step = D_800BE9E4 * 10;
+                    if (entry->fadeRange != 0) {
+                        if (distances[slot] < entry->fadeRange) {
+                            if (step < entry->alpha[view]) {
+                                entry->alpha[view] -= step;
+                            } else {
+                                entry->alpha[view] = 0;
+                            }
+                        } else if (entry->alpha[view] < 255 - step) {
+                            entry->alpha[view] += step;
+                        } else {
+                            entry->alpha[view] = 255;
+                        }
+                        if (entry->alpha[view] == 0) {
+                            continue;
+                        }
+                    } else {
+                        entry->alpha[view] = 255;
+                    }
+                } else {
+                    alpha = (range - distances[slot]) * 255 / 200;
+                    if (alpha > 255) {
+                        alpha = 255;
+                    }
+                    entry->alpha[view] = alpha;
+                }
+                mask |= bit;
+            }
+            if (mask != 0) {
+                for (index = start; index <= end; index++) {
+                    slot = index - start;
+                    ((Game13F9D0VisibleEntry *)D_800DBEF4)[index].viewMask |= bit;
+                    ((Game13F9D0DrawEntry *)*(&D_80089240)[view])[*drawCount].index = index;
+                    ((Game13F9D0DrawEntry *)*(&D_80089240)[view])[*drawCount].value = distances[slot];
+                    (*drawCount)++;
+                }
+            }
+        }
+    }
+}
 extern s32 D_800DBEF0;
 extern u8 *D_800DBEF4;
 
@@ -90,11 +244,6 @@ typedef struct {
     u8 pad_4F[0x21];
     u8 flags70;
 } Game13F9D0MotionArgs;
-
-typedef struct Game13F9D0DrawEntry {
-    u16 index;
-    u16 value;
-} Game13F9D0DrawEntry;
 
 void *func_151733D8(void *, s32);
 struct Game13F9D0Model;

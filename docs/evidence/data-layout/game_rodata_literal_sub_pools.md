@@ -84,8 +84,6 @@ ROM SHA1 `4cbadd3c4e0729dec46af64ad018050eada4f47a`, game-data base
 | game_EC420 | 0x14 | 0x24 | 0x800A014C | pool (func_150C01DC) | nine words, 0.26200002 once ([record](game_ec420_float_constants.md); round-24) |
 | game_115F30 | 0x0 | 0x2C | 0x800A1384 | pool (func_150E8B1C, func_150E8D5C) | 3 + 8 words ([record](game_115f30_float_constants.md); grown in round-25) |
 | game_115F30 | 0x2C | 0x30 | 0x800A13B8 | pool (func_150E9178, func_150E93DC) | 4 + 8 words ([record](game_115f30_float_constants.md); grown in round-34) |
-| game_17CAF0 | 0x0 | 0x8 | 0x800A5FF0 | pool (func_1514FF44, func_15150178) | `3FB33333` ×2 (1.4; round-25, [record](game_17caf0_float_constants.md)) |
-| game_17CAF0 | 0x8 | 0x8 | 0x800A5FFC | pool (func_15153CCC, func_15153F18) | `3FD9999A` ×2 (1.7) |
 | game_121A20 | 0x0 | 0x20 | 0x800A1A64 | pool (func_150F4570) | eight words, 6.2831855 twice ([record](game_121a20_float_constants.md); round-25) |
 | game_121A20 | 0x20 | 0x14 | 0x800A1A98 | pool (func_150F4DEC) | `3D50E561 3E1CAC09 3F360B61 43BE8000 3D99999A` |
 | game_100810 | 0x0 | 0x1C | 0x800A09E8 | pool (func_150D3360) | seven words ([record](game_100810_float_constants.md); round-27) |
@@ -549,6 +547,12 @@ byte.
   literals fill the gap, so the object `.rodata` is one contiguous 0x2C
   payload and the unit returned to a single whole-object placement (see
   [record](game_1ac2f0_float_constants.md)).
+
+- **game_17CAF0 (no longer split, round-35):** its two pools (`3FB33333` ×2 at 0x800A5FF0 for
+  `func_1514FF44`/`func_15150178`, `3FD9999A` ×2 at 0x800A5FFC for `func_15153CCC`/`func_15153F18`) were
+  separated by the word 0x800A5FF8 (`3F0F9DB3`, 0.561) of `func_1515080C`. Once that function matched with the
+  literal `0.56100005f`, the object `.rodata` is one contiguous 0x14 payload and the unit returned to a single
+  whole-object placement (see [record](game_17caf0_float_constants.md)).
 
 - **game_13D350 (round-35):** `func_151108C4` adds its 66-entry switch table at `0x800A2E00` and six
   literals at `0x800A2F08`; `func_15110CFC`'s unmatched 20000.0f word at `0x800A2F20` separates them from the

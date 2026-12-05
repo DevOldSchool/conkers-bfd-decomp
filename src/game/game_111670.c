@@ -278,7 +278,7 @@ void func_150E4928(GameE4928State *arg0) {
             s32 offset;
 
             if (arg0->materials != NULL) {
-                // RULE-EXCEPTION: reuse, index holds the actor index and then the surface index (as in func_150E42F8); a separate surface local scores 180 (frame 0x128)
+                // RULE-EXCEPTION: reuse, index holds the actor index and then the surface index (as in func_150E42F8); a separate surface local scores 152 (frame 0x128)
                 index = (s32)((u32)selected - D_800DBE3C) / 12;
                 material = arg0->materials[index - arg0->firstSurface];
             } else {

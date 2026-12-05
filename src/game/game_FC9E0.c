@@ -161,7 +161,7 @@ s32 func_150CF800(GameFC9E0Actor *arg0) {
     GameFC9E0SpawnPacket packet;
     GameFC9E0Motion motion;
     GameFC9E0State *state;
-    u8 *result;
+    GameFC9E0Actor *result;
     s8 i;
     u8 flags;
     u32 random;
@@ -205,6 +205,7 @@ s32 func_150CF800(GameFC9E0Actor *arg0) {
                 packet.color4 = func_150ADA20() % 101U + 0x9B;
                 packet.selector = D_8008FCD0[2]();
                 random = func_150ADA20();
+                // RULE-EXCEPTION: int literal, the reference keeps 2.0f live in $f20 (0x150CF9DC lui $at,0x4000; mtc1 $at,$f20); 2.0f scores 2105 with frame 0x100
                 func_15143874((random % 65U) - 0xA0, func_150ADA68() * 2 + 2.5f, &motion.x, &motion.y);
                 motion.z = func_150ADA68() * 0.333f + 0.404f;
                 packet.scaleX = packet.scaleY = func_150ADA68() * 1.79f + 1.6999999f;
@@ -212,10 +213,11 @@ s32 func_150CF800(GameFC9E0Actor *arg0) {
                 flags = (func_150ADA20() & 1) ? 2 : 0;
                 // RULE-EXCEPTION: reuse, the reference keeps the raw random and the 4/0 flag in $s0 (0x150CFA38 or s0,v0; 0x150CFAE8 addiu s0,zero,4); a separate u32 local scores 1707 with frame 0x110
                 random = (func_150ADA20() & 1) ? 4 : 0;
+                // RULE-EXCEPTION: flag spelling, | 0x38 renumbers the temporaries from 0x150CFAF4 (or t9,t4,s1; ori t7,t9,0x38) and scores 60; | 8 | 0x30 and | 0x18 | 0x20 also 60
                 packet.flags = random | 1 | flags | 8 | 0x10 | 0x20;
                 result = func_1515548C(&packet, 0xD, 0, 0, 0x10, arg0->unk_C, arg0->unk_1);
                 if (result != NULL) {
-                    func_10022EC0(result + 0x70, &motion, 0x10);
+                    func_10022EC0(&result->state, &motion, 0x10);
                 }
             }
             phase = state->phase;

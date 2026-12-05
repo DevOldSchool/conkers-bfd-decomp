@@ -6,7 +6,6 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_emission_descriptor_groups.md
  *
  * TODO: Implement these source-unit functions:
- * - func_1515080C
  * - func_15152520
  *
  * Unmatched members use generated GLOBAL_ASM placeholders below.
@@ -431,7 +430,133 @@ void func_15150400(Game150400Config *arg0, s16 *arg1, u8 arg2, s32 arg3) {
         } while (count != 0);
     }
 }
-#pragma GLOBAL_ASM("asm/nonmatchings/game_17CAF0/func_1515080C.s")
+typedef struct Game15080CConfig {
+    s32 countBase, countRange;
+    Vec3f position;
+    s16 yawBase, yawRange;
+    s16 pitchBase, pitchRange;
+    f32 speedBase, speedRange;
+    f32 field24, field28;
+    s16 field2C, field2E;
+    f32 field30, field34;
+    f32 field38, field3C;
+    u8 field40;
+} Game15080CConfig;
+
+void *func_10003C40(s32, s32, s32, s32);
+
+void func_1515080C(Game15080CConfig *arg0, s32 *arg1, f32 *arg2, s32 arg3, void *arg4, u32 arg5, u8 arg6, u8 arg7,
+                   s8 arg8, s32 arg9, f32 arg10, u8 arg11, u8 arg12, u8 arg13, s32 arg14) {
+    s32 j;
+    Game150400Particle desc;
+    u8 *used;
+    u8 *result;
+    s32 i;
+    s32 done;
+    s32 count;
+    s32 remaining;
+    s16 yaw;
+    s16 pitch;
+
+    used = func_10003C40(arg3, 2, 2, 1);
+    if (used == NULL) {
+        return;
+    }
+    for (j = 0; j < arg3; j++) {
+        used[j] = 0;
+    }
+    {
+        s32 flagA;
+        s32 flagB;
+        s32 flagC;
+
+        remaining = arg3;
+        desc.field00 = 1.0f;
+        desc.scale[0] = 1.0f;
+        desc.scale[1] = 1.0f;
+        desc.scale[2] = 1.0f;
+        desc.speed = 0.56100005f;
+        desc.jitter[1] = 0.0f;
+        flagA = arg11 ? 0x4000 : 0;
+        // RULE-EXCEPTION: layout, flagB, flagC and the flags store must share a line; split, lui $at,0x1 at 0x15150904 drops into the beqz delay slot at 0x15150908 (120 split, 120 with any two of the three joined)
+        flagB = arg7 ? 0x80 : 0; flagC = arg12 ? 0x100000 : 0; desc.flags = flagC | 0x68 | flagB | (1 << 13) | (1 << 12) | (1 << 11) | (1 << 8) | 0x10000 | flagA;
+        count = func_150ADA20() % (arg0->countRange + 1) + arg0->countBase;
+        if (arg3 < count) {
+            count = arg3;
+        }
+    }
+    desc.field58 = arg6;
+    desc.field5C = 0;
+    desc.field60 = 0xFF;
+    desc.field62 = 0;
+    desc.field64 = 0;
+    desc.field65 = 0;
+    desc.field66 = 0;
+    desc.field67 = 0;
+    desc.field68 = 2;
+    desc.field6A = 0;
+    desc.field6C = 0;
+    desc.field70 = 0;
+    desc.field72 = 0xC;
+    desc.field74 = 0x15;
+    desc.field69 = arg8;
+    while (count != 0) {
+        yaw = func_150ADA20() % (arg0->yawRange + 1) + arg0->yawBase;
+        pitch = func_150ADA20() % (arg0->pitchRange + 1) + arg0->pitchBase;
+        func_15143794(yaw, pitch, func_150ADA68() * arg0->speedRange + arg0->speedBase, desc.direction);
+        func_15143794(yaw, pitch, arg10, desc.position);
+        desc.position[0] += arg0->position.x;
+        desc.position[1] += arg0->position.y;
+        desc.position[2] += arg0->position.z;
+        desc.angles[0] = func_150ADA68() * 360.0f;
+        desc.angles[1] = func_150ADA68() * 360.0f;
+        desc.angles[2] = func_150ADA68() * 360.0f;
+        desc.jitter[0] = func_150ADA68() * (arg0->field38 + arg0->field38) - arg0->field38;
+        desc.jitter[2] = func_150ADA68() * (arg0->field38 + arg0->field38) - arg0->field38;
+        desc.field4C = func_150ADA68() * arg0->field28 + arg0->field24;
+        desc.life = func_150ADA20() % (arg0->field2E + 1) + arg0->field2C;
+        {
+            s32 skip;
+
+            skip = func_150ADA20() % remaining;
+            i = 0;
+            done = 0;
+
+            do {
+                while (used[i] != 0) {
+                    i++;
+                }
+                if (skip != 0) {
+                    skip--;
+                    i++;
+                    if (i >= arg3) {
+                        i = 0;
+                    }
+                } else {
+                    done = 1;
+                }
+            } while (done == 0);
+            desc.kind = arg1[i];
+            desc.field08 = desc.size = (arg0->field30 + func_150ADA68() * arg0->field34) * arg2[i];
+            remaining--;
+            used[i] = 1;
+        }
+        if (func_150ADA68() < arg0->field3C) {
+            desc.flags |= 1;
+            desc.field63 = arg0->field40;
+            desc.field61 = 0xD;
+        } else {
+            desc.flags &= ~1;
+            desc.field63 = 0;
+            desc.field61 = 8;
+        }
+        result = func_1513264C(&desc, 3, 0xFF, arg9, arg5, arg13, arg14);
+        if (arg4 != NULL && result != NULL) {
+            func_10022EC0(result + 0x170, arg4, arg5);
+        }
+        count--;
+    }
+}
 typedef struct Game150D1CConfig {
     s32 countBase, countRange;
     Vec3f origin;

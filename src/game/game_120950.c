@@ -4,11 +4,6 @@
 /*
  * Reviewed source unit: src/game/game_120950.c
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_direct_helper_pairs.md
- *
- * TODO: Implement these source-unit functions:
- * - func_150F34F4
- *
- * Unmatched members use generated GLOBAL_ASM placeholders below.
  */
 
 extern f32 D_800A1980;
@@ -40,7 +35,7 @@ typedef struct Game120950Actor {
     u8 pad48[0x2E];
     u16 field_76;
     u16 field_78;
-    s16 field_7A;
+    u16 field_7A;
     u8 pad7C[0x2];
     u8 field_7E;
     u8 pad7F[0x1];
@@ -130,11 +125,10 @@ extern u8 D_800C3E78;
 extern s8 D_800CBDD3;
 extern u8 D_800CC26D;
 extern s32 D_800CC280;
-extern void *D_800CC284;
+extern Game120950Input *D_800CC284;
 extern s32 D_800CC288;
-extern u8 D_800CC2D0[];                             /* unknown layout; byte-addressed storage */
-extern u8 D_800CC5FC[];                             /* unknown layout; byte-addressed storage */
-extern u8 D_800D121C[];                             /* unknown layout; byte-addressed storage */
+extern Game120950Actor D_800CC2D0[];
+extern Game120950Actor D_800CC5FC[];
 extern void *D_800D154C;
 extern f32 D_800D1550;
 extern s32 D_800D1580;
@@ -142,375 +136,316 @@ extern f32 D_800DDDC8[];                             /* unknown layout; byte-add
 extern u8 D_800DDE3C[];                             /* unknown layout; byte-addressed storage */
 extern u8 D_800E0B94;
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_150F34F4 CURRENT (17895) */
-void func_150F34F4(u8 *arg0) {
-    u16 sp7E;
-    f32 sp6C;
-    f32 sp68;
-    f32 sp58;
-    s32 sp50;
-    f32 sp48;
-    u8 *sp34;
-    u8 *var_a1;
-    u8 *var_v0_2;
-    f32 temp_ft0;
-    f32 temp_fv0;
-    f32 temp_fv0_2;
-    f32 temp_fv0_3;
-    f32 temp_fv0_4;
-    f32 temp_fv0_5;
-    f32 temp_fv0_6;
-    f32 temp_fv0_7;
-    f32 temp_fv1;
-    f32 temp_fv1_2;
-    f32 temp_fv1_3;
-    f32 var_fa0;
-    f32 var_fv0;
-    f32 var_fv1;
-    f32 var_fv1_2;
-    f32 var_fv1_3;
-    s32 temp_a1;
-    s32 temp_cond;
-    s32 temp_t4;
-    s32 temp_t6;
-    s32 temp_t9_2;
-    s32 temp_v0;
-    s32 temp_v0_2;
-    s32 temp_v0_4;
-    s32 temp_v0_5;
-    s32 temp_v1;
-    s32 temp_v1_2;
-    s32 var_v0_3;
-    s32 var_v1;
-    s32 var_v1_2;
-    u16 temp_t9;
-    u16 var_v0;
-    void *temp_a2;
-    void *temp_t2;
-    void *temp_v0_3;
-    void *temp_v0_6;
+void func_150F34F4(Game120950Actor *arg0) {
+    u16 angle;
+    f32 magnitude;
+    Game120950Actor *rider;
+    s32 index;
+    f32 pitch;
+    f32 speed;
+    f32 accel;
+    f32 limit;
+    f32 dist;
+    f32 floor;
+    s32 buttons;
+    s32 i;
+    s32 count;
+    f32 best;
+    s32 anim;
+    f32 animSpeed;
 
-    sp58 = 0.0f;
-    ((Game120950Actor *) arg0)->field_AB = 1;
-    ((Game120950Actor *) arg0)->field_80 = 1;
-    ((Game120950Actor *) arg0)->field_222 = 0;
-    D_800CC288 = (s32) D_800BE710;
-    temp_t2 = *D_800BE728;
-    temp_v0 = D_800C3E78;
-    D_800CC284 = temp_t2;
-    if ((D_80082FA0 >= (s32) temp_v0) && (*(((u8 *) D_800DDE3C) + temp_v0) != 0) && (D_800DDDC8[temp_v0] > 0.75f) && (D_800E0B94 != 2)) {
-        ((Game120950Input *) temp_t2)->stickX = 0;
-        ((Game120950Input *) D_800CC284)->stickY = 0;
-        ((Game120950Input *) D_800CC284)->buttons = 0U;
+    floor = 0.0f;
+    arg0->field_AB = 1;
+    arg0->field_80 = 1;
+    arg0->field_222 = 0;
+    D_800CC288 = D_800BE710;
+    D_800CC284 = *D_800BE728;
+    if ((D_80082FA0 >= D_800C3E78) && (D_800DDE3C[D_800C3E78] != 0) && (D_800DDDC8[D_800C3E78] > 0.75f) && (D_800E0B94 != 2)) {
+        D_800CC284->stickX = 0;
+        D_800CC284->stickY = 0;
+        D_800CC284->buttons = 0;
         D_800CC288 = 0;
     }
-    temp_v0_2 = ((Game120950Actor *) arg0)->field_103;
-    ((Game120950Actor *) arg0)->field_F8 = (s32) (((Game120950Actor *) arg0)->field_F8 | 0x40);
-    ((Game120950Actor *) arg0)->field_1CC = (f32) ((Game120950Actor *) arg0)->field_18;
-    if (temp_v0_2 != 0) {
-        ((Game120950Actor *) arg0)->field_103 = (u8) (temp_v0_2 - 1);
+    arg0->field_F8 |= 0x40;
+    arg0->field_1CC = arg0->field_18;
+    if (arg0->field_103 != 0) {
+        arg0->field_103--;
     }
-    if (((Game120950Actor *) arg0)->field_104 != 0) {
-        func_150585F0(arg0, 0.25f);
-        func_15059140(arg0);
-        temp_v1 = ((Game120950Actor *) arg0)->field_13C;
-        ((Game120950Actor *) arg0)->field_40 = (f32) ((f32) (((Game120950Actor *) arg0)->field_7A + 0x4000) * 0.005493164f);
-        if (temp_v1 != 0) {
-            temp_v0_3 = ((temp_v1 - 0x64) * 0x32C) + ((u8 *) D_800CC2D0);
-            ((Game120950Actor *) temp_v0_3)->field_13D = 0;
-            temp_t4 = ((Game120950Actor *) temp_v0_3)->field_F8 & ~0x400;
-            ((Game120950Actor *) temp_v0_3)->field_232 = 0x21;
-            ((Game120950Actor *) temp_v0_3)->field_218 = 0;
-            ((Game120950Actor *) temp_v0_3)->field_104 = 0;
-            ((Game120950Actor *) temp_v0_3)->field_F8 = temp_t4;
-            ((Game120950Actor *) temp_v0_3)->field_3C = (f32) ((Game120950Actor *) arg0)->field_3C;
-            ((Game120950Actor *) arg0)->field_13C = 0U;
+    if (arg0->field_104 != 0) {
+        func_150585F0((u8 *) arg0, 0.25f);
+        func_15059140((u8 *) arg0);
+        arg0->field_40 = ((s16) arg0->field_7A + 0x4000) * 0.005493164f;
+        if (arg0->field_13C != 0) {
+            s32 slot;
+
+            slot = arg0->field_13C - 100;
+            rider = &D_800CC2D0[slot];
+            rider->field_13D = 0;
+            rider->field_3C = arg0->field_3C;
+            rider->field_232 = 0x21;
+            rider->field_218 = 0;
+            rider->field_104 = 0;
+            rider->field_F8 &= ~0x400;
+            arg0->field_13C = 0;
         }
-    } else if (((Game120950Actor *) arg0)->field_102 == 0) {
-        ((Game120950Actor *) arg0)->field_AD = 0;
-        sp7E = func_1505A630((f32) ((Game120950Input *) D_800CC284)->stickX, (f32) ((Game120950Input *) D_800CC284)->stickY, 0);
-        var_fv1 = func_1505A5CC(D_800CC284);
-        if (((Game120950Input *) D_800CC284)->buttons & 0x10) {
-            var_fv1 = 0.0f;
+    } else if (arg0->field_102 == 0) {
+        arg0->field_AD = 0;
+        angle = func_1505A630(D_800CC284->stickX, D_800CC284->stickY, 0);
+        magnitude = func_1505A5CC(D_800CC284);
+        if (D_800CC284->buttons & 0x10) {
+            magnitude = 0.0f;
         }
-        ((Game120950Actor *) arg0)->field_78 = (u16) ((Game120950Actor *) arg0)->field_7A;
-        if (var_fv1 > 1.0f) {
-            ((Game120950Actor *) arg0)->field_78 = (u16) ((sp7E + D_800CC280) & 0xFFFF);
+        angle += D_800CC280;
+        arg0->field_78 = arg0->field_7A;
+        if (magnitude > 1.0f) {
+            arg0->field_78 = angle;
         }
-        ((Game120950Actor *) arg0)->field_232 = 7;
-        ((Game120950Actor *) arg0)->field_218 = 0;
-        ((Game120950Actor *) arg0)->field_44 = (f32) (var_fv1 * D_800A1988);
-        if ((D_800CC288 & 0xC000) || (((Game120950Actor *) arg0)->field_28 > 100.0f)) {
-            ((Game120950Actor *) arg0)->field_232 = 8;
-            ((Game120950Actor *) arg0)->field_102 = 1U;
+        arg0->field_44 = magnitude * D_800A1988;
+        arg0->field_232 = 7;
+        arg0->field_218 = 0;
+        if ((D_800CC288 & 0xC000) || (arg0->field_28 > 100.0f)) {
+            arg0->field_232 = 8;
+            arg0->field_102 = 1;
         }
         func_15052590(arg0);
         if (D_800CC26D != 0) {
-            if (((Game120950Actor *) arg0)->field_28 > 30.0f) {
+            if (arg0->field_28 > 30.0f) {
                 D_800D1580 = 0xFF010074;
                 func_1506E8D8();
-                func_1505959C(D_800CC2D0 + ((D_800CC26D - 100) * 0x32C), (s32) D_800C3E78);
-                ((Game120950Actor *) arg0)->field_102 = 1U;
-                ((Game120950Actor *) arg0)->field_13C = (u8) D_800CC26D;
+                func_1505959C(&D_800CC2D0[D_800CC26D - 100], D_800C3E78);
+                arg0->field_13C = D_800CC26D;
+                arg0->field_102 = 1;
             }
-            ((Game120950Actor *) arg0)->field_20 = 23.0f;
+            arg0->field_20 = 23.0f;
         }
-        if (((Game120950Actor *) arg0)->field_18 < ((Game120950Actor *) arg0)->field_118) {
-            ((Game120950Actor *) arg0)->field_102 = 1U;
-            ((Game120950Actor *) arg0)->field_86 = 1U;
-            ((Game120950Actor *) arg0)->field_20 = -6.0f;
+        if (arg0->field_18 < arg0->field_118) {
+            arg0->field_102 = 1;
+            arg0->field_86 = 1;
+            arg0->field_20 = -6.0f;
         }
     } else {
-        sp68 = ((Game120950Actor *) arg0)->field_3C;
-        if (sp68 > 60.0f) {
-            sp68 = 60.0f;
+        speed = arg0->field_3C;
+        if (speed > 60.0f) {
+            speed = 60.0f;
         }
-        sp6C = (f32) ((Game120950Input *) D_800CC284)->stickY * 1.25f;
-        temp_t6 = ((Game120950Input *) D_800CC284)->buttons & 0x10;
-        if (temp_t6 != 0) {
-            sp6C = 0.0f;
+        pitch = D_800CC284->stickY * 1.25f;
+        if (D_800CC284->buttons & 0x10) {
+            pitch = 0.0f;
         }
-        if (((Game120950Actor *) arg0)->field_13C != 0) {
-            if (temp_t6 == 0) {
-                ((Game120950Actor *) arg0)->field_18 = (f32) (((Game120950Actor *) arg0)->field_18 - (16.0f * D_800D1550));
+        if (arg0->field_13C != 0) {
+            if (!(D_800CC284->buttons & 0x10)) {
+                arg0->field_18 -= 16.0f * D_800D1550;
             }
         } else {
-            var_fv1_2 = 1000.0f;
-            var_a1 = (u8 *) D_800CC2D0;
-            var_v1 = 0;
-            do {
-                if ((((Game120950Actor *) var_a1)->field_0 != 0) && (((Game120950Actor *) var_a1)->field_1CA != 0) && (((Game120950Actor *) var_a1)->field_28 == 0.0f) && (((Game120950Actor *) var_a1)->field_232 != 0x21) && ((temp_v0_4 = ((Game120950Actor *) var_a1)->field_4, (temp_v0_4 == 0x9C)) || (temp_v0_4 == 0x9D))) {
-                    sp50 = var_v1;
-                    sp34 = var_a1;
-                    sp48 = var_fv1_2;
-                    temp_fv0 = func_1505A6F8(D_800D154C, var_a1);
-                    temp_cond = temp_fv0 < var_fv1_2;
-                    if (temp_cond) {
-                        ((Game120950Actor *) arg0)->field_222 = (s8) var_v1;
-                        var_fv1_2 = temp_fv0;
+            best = 1000.0f;
+            for (i = 0; i < 25; i++) {
+                if ((D_800CC2D0[i].field_0 != 0) && (D_800CC2D0[i].field_1CA != 0) && (D_800CC2D0[i].field_28 == 0.0f) && (D_800CC2D0[i].field_232 != 0x21) && ((D_800CC2D0[i].field_4 == 0x9C) || (D_800CC2D0[i].field_4 == 0x9D))) {
+                    dist = func_1505A6F8(D_800D154C, &D_800CC2D0[i]);
+                    if (dist < best) {
+                        arg0->field_222 = i;
+                        best = dist;
                     }
                 }
-                var_v1 += 1;
-                var_a1 += 0x32C;
-            } while (var_v1 != 0x19);
-        }
-        if (sp6C < -90.0f) {
-            sp6C = -90.0f;
-        }
-        if (sp6C > 90.0f) {
-            sp6C = 90.0f;
-        }
-        if (D_800A198C < ((Game120950Actor *) arg0)->field_18) {
-            temp_fv1 = ((Game120950Actor *) arg0)->field_20;
-            if (temp_fv1 > -30.0f) {
-                ((Game120950Actor *) arg0)->field_20 = (f32) (temp_fv1 - 1.5f);
             }
-            sp6C = 40.0f;
         }
-        temp_fv0_2 = ((Game120950Actor *) arg0)->field_C4;
-        ((Game120950Actor *) arg0)->field_C4 = (f32) (temp_fv0_2 + (((f32) ((Game120950Input *) D_800CC284)->stickX - temp_fv0_2) * (D_800A1990 * D_800D1550)));
-        temp_ft0 = ((Game120950Actor *) arg0)->field_C4 * D_800D1550 * D_800A1994;
-        ((Game120950Actor *) arg0)->field_7E = 0x19;
-        temp_t9 = ((Game120950Actor *) arg0)->field_76 - (s32) (temp_ft0 * ((100.0f - sp68) * D_800A1998) * 220.0f);
-        ((Game120950Actor *) arg0)->field_76 = temp_t9;
-        func_150599C8(arg0, 8, temp_t9 & 0xFFFF);
-        ((Game120950Actor *) arg0)->field_C0 = 0.0f;
-        sp68 = 0.0f;
-        var_fv0 = D_800A199C;
-        if (((Game120950Actor *) arg0)->field_18 < ((Game120950Actor *) arg0)->field_118) {
-            if (((Game120950Actor *) arg0)->field_86 == 0) {
-                ((Game120950Actor *) arg0)->field_86 = 1U;
-                ((Game120950Actor *) arg0)->field_3C = 0.0f;
-                ((Game120950Actor *) arg0)->field_20 = -6.0f;
-            }
-        } else if (((Game120950Actor *) arg0)->field_86 != 0) {
-            ((Game120950Actor *) arg0)->field_86 = 0U;
-            ((Game120950Actor *) arg0)->field_20 = 9.0f;
+        if (pitch < -90.0f) {
+            pitch = -90.0f;
         }
-        var_v0 = ((Game120950Input *) D_800CC284)->buttons;
-        if (!(var_v0 & 0x10)) {
-            if (var_v0 & 0x8000) {
-                ((Game120950Actor *) arg0)->field_C0 = -22.0f;
-                sp68 = 1.0f;
-                var_fv0 = D_800A19A0;
-                var_v0 = ((Game120950Input *) D_800CC284)->buttons;
+        if (pitch > 90.0f) {
+            pitch = 90.0f;
+        }
+        if (D_800A198C < arg0->field_18) {
+            if (arg0->field_20 > -30.0f) {
+                arg0->field_20 -= 1.5f;
             }
-            if (var_v0 & 0x4000) {
-                temp_fv1_2 = ((Game120950Actor *) arg0)->field_20;
-                ((Game120950Actor *) arg0)->field_C0 = 30.0f;
-                if (temp_fv1_2 < 0.0f) {
-                    ((Game120950Actor *) arg0)->field_C0 = (f32) (((Game120950Actor *) arg0)->field_C0 - (temp_fv1_2 * D_800A19A4));
+            pitch = 40.0f;
+        }
+        // RULE-EXCEPTION: reuse, limit holds the stick value before its fabsf clamp (reference 0x150F3AA8 cvt.s.w $f12 shares limit's $f12 at 0x150F3D14); a separate stick local scores 28
+        limit = D_800CC284->stickX;
+        arg0->field_C4 += (limit - arg0->field_C4) * (D_800A1990 * D_800D1550);
+        arg0->field_76 -= (s16) (arg0->field_C4 * D_800D1550 * D_800A1994 * ((100.0f - speed) * D_800A1998) * 220.0f);
+        arg0->field_7E = 0x19;
+        func_150599C8((u8 *) arg0, 8, arg0->field_76);
+        arg0->field_C0 = 0.0f;
+        speed = 0.0f;
+        accel = D_800A199C;
+        if (arg0->field_18 < arg0->field_118) {
+            if (arg0->field_86 == 0) {
+                arg0->field_86 = 1;
+                arg0->field_3C = 0.0f;
+                arg0->field_20 = -6.0f;
+            }
+        } else if (arg0->field_86 != 0) {
+            arg0->field_86 = 0;
+            arg0->field_20 = 9.0f;
+        }
+        buttons = D_800CC284->buttons;
+        if (!(buttons & 0x10)) {
+            if (buttons & 0x8000) {
+                arg0->field_C0 = -22.0f;
+                speed = 1.0f;
+                accel = D_800A19A0;
+                buttons = D_800CC284->buttons;
+            }
+            if (buttons & 0x4000) {
+                arg0->field_C0 = 30.0f;
+                if (arg0->field_20 < 0.0f) {
+                    arg0->field_C0 -= arg0->field_20 * D_800A19A4;
                 }
-                sp68 = 1.5f;
-                var_fv0 = D_800A19A8;
+                speed = 1.5f;
+                accel = D_800A19A8;
             }
         }
-        func_1505A3A8(((Game120950Actor *) arg0)->field_C0, arg0, sp68, var_fv0, 1U);
-        ((Game120950Actor *) arg0)->field_40 = (f32) ((f32) (((Game120950Actor *) arg0)->field_7A + 0x4000) * 0.005493164f);
-        ((Game120950Actor *) arg0)->field_24 = (f32) (sp6C * D_800A19AC * (200.0f - ((Game120950Actor *) arg0)->field_3C));
-        if (((Game120950Actor *) arg0)->field_13C == 0) {
-            if (((Game120950Actor *) arg0)->field_20 > 26.0f) {
-                ((Game120950Actor *) arg0)->field_20 = 26.0f;
+        func_1505A3A8(arg0->field_C0, arg0, speed, accel, 1);
+        arg0->field_40 = ((s16) arg0->field_7A + 0x4000) * 0.005493164f;
+        arg0->field_24 = pitch * D_800A19AC * (200.0f - arg0->field_3C);
+        if (arg0->field_13C == 0) {
+            if (arg0->field_20 > 26.0f) {
+                arg0->field_20 = 26.0f;
             }
-            if (((Game120950Actor *) arg0)->field_20 < -34.0f) {
-                ((Game120950Actor *) arg0)->field_20 = -34.0f;
+            if (arg0->field_20 < -34.0f) {
+                arg0->field_20 = -34.0f;
             }
         }
-        temp_fv0_3 = fabsf(sp6C * 0.5f);
-        var_fa0 = temp_fv0_3;
-        if (((Game120950Actor *) arg0)->field_86 != 0) {
-            var_fa0 = temp_fv0_3 * D_800A19B0;
-            ((Game120950Actor *) arg0)->field_24 = (f32) (((Game120950Actor *) arg0)->field_24 * D_800A19B4);
+        limit = fabsf(pitch * 0.5f);
+        if (arg0->field_86 != 0) {
+            limit *= D_800A19B0;
+            arg0->field_24 *= D_800A19B4;
         }
-        temp_fv0_4 = ((Game120950Actor *) arg0)->field_24;
-        temp_fv1_3 = ((Game120950Actor *) arg0)->field_20;
-        if (temp_fv0_4 == 0.0f) {
-            if (fabsf(temp_fv1_3) < 1.5f) {
-                ((Game120950Actor *) arg0)->field_20 = 0.0f;
-            } else if (temp_fv1_3 > 0.0f) {
-                ((Game120950Actor *) arg0)->field_24 = (f32) D_800A19B8;
+        if (arg0->field_24 == 0.0f) {
+            if (fabsf(arg0->field_20) < 1.5f) {
+                arg0->field_20 = 0.0f;
+            } else if (arg0->field_20 > 0.0f) {
+                arg0->field_24 = D_800A19B8;
             } else {
-                ((Game120950Actor *) arg0)->field_24 = (f32) D_800A19BC;
+                arg0->field_24 = D_800A19BC;
             }
+        } else if ((limit * D_800A19C0 < arg0->field_20) && (arg0->field_24 < 0.0f)) {
+            arg0->field_24 = 0.0f;
+        } else if ((arg0->field_20 < -limit * 1.5f) && (arg0->field_24 > 0.0f)) {
+            arg0->field_24 = 0.0f;
+        }
+        arg0->field_AD = 0xA;
+        if (D_800CC284->buttons & 0x10) {
+            arg0->field_B8 += (D_800CC284->stickY - arg0->field_B8) * D_800A19C4;
+            arg0->field_20 = 0.0f;
+            arg0->field_24 = 0.0f;
         } else {
-            if (((var_fa0 * D_800A19C0) < temp_fv1_3) && (temp_fv0_4 < 0.0f)) {
-                goto block_80;
-            }
-            if ((temp_fv1_3 < (-var_fa0 * 1.5f)) && (temp_fv0_4 > 0.0f)) {
-block_80:
-                ((Game120950Actor *) arg0)->field_24 = 0.0f;
+            arg0->field_B8 = (arg0->field_20 - floor) * -2.0f;
+            if (arg0->field_B8 > 40.0f) {
+                arg0->field_B8 = 40.0f;
+            } else if (arg0->field_B8 < -55.0f) {
+                arg0->field_B8 = -55.0f;
             }
         }
-        ((Game120950Actor *) arg0)->field_AD = 0xA;
-        if (((Game120950Input *) D_800CC284)->buttons & 0x10) {
-            temp_fv0_5 = ((Game120950Actor *) arg0)->field_B8;
-            ((Game120950Actor *) arg0)->field_20 = 0.0f;
-            ((Game120950Actor *) arg0)->field_24 = 0.0f;
-            ((Game120950Actor *) arg0)->field_B8 = (f32) (temp_fv0_5 + (((f32) ((Game120950Input *) D_800CC284)->stickY - temp_fv0_5) * D_800A19C4));
-        } else {
-            temp_fv0_6 = (((Game120950Actor *) arg0)->field_20 - 0.0f) * -2.0f;
-            ((Game120950Actor *) arg0)->field_B8 = temp_fv0_6;
-            if (temp_fv0_6 > 40.0f) {
-                ((Game120950Actor *) arg0)->field_B8 = 40.0f;
-            } else if (((Game120950Actor *) arg0)->field_B8 < -55.0f) {
-                ((Game120950Actor *) arg0)->field_B8 = -55.0f;
-            }
-        }
-        sp68 = ((Game120950Actor *) arg0)->field_20;
+        speed = arg0->field_20;
         D_800CBDD3 = 1;
-        func_15059140(arg0);
+        func_15059140((u8 *) arg0);
         D_800CBDD3 = 0;
-        temp_v1_2 = ((Game120950Actor *) arg0)->field_13C;
-        if ((temp_v1_2 != 0) && (((Game120950Actor *) arg0)->field_28 < 50.0f)) {
-            sp58 = 50.0f;
+        if ((arg0->field_13C != 0) && (arg0->field_28 < 50.0f)) {
+            floor = 50.0f;
         }
-        if (!(((Game120950Input *) D_800CC284)->buttons & 0x10)) {
-            temp_v0_5 = D_800CC26D;
-            if ((temp_v0_5 != 0) && (temp_v1_2 == 0)) {
-                temp_a2 = D_800CC2D0 + ((temp_v0_5 - 100) * 0x32C);
-                if (((Game120950Actor *) temp_a2)->field_28 == 0.0f) {
-                    ((Game120950Actor *) arg0)->field_20 = 20.0f;
-                    ((Game120950Actor *) arg0)->field_18 = (f32) (((Game120950Actor *) temp_a2)->field_18 + 70.0f);
-                    func_1505959C(D_800CC2D0 + ((D_800CC26D - 100) * 0x32C), (s32) D_800C3E78);
-                    ((Game120950Actor *) arg0)->field_13C = (u8) D_800CC26D;
+        if (!(D_800CC284->buttons & 0x10)) {
+            if ((D_800CC26D != 0) && (arg0->field_13C == 0)) {
+                if (D_800CC2D0[D_800CC26D - 100].field_28 == 0.0f) {
+                    arg0->field_18 = D_800CC2D0[D_800CC26D - 100].field_18 + 70.0f;
+                    arg0->field_20 = 20.0f;
+                    func_1505959C(&D_800CC2D0[D_800CC26D - 100], D_800C3E78);
+                    arg0->field_13C = D_800CC26D;
                     D_800D1580 = 0xFF010074;
                     func_1506E8D8();
                 }
             }
-            if (((Game120950Actor *) arg0)->field_13C != 0) {
-                temp_a1 = ((Game120950Actor *) arg0)->field_25C;
-                if (temp_a1 & 2) {
-                    ((Game120950Actor *) arg0)->field_25C = (s32) (temp_a1 & ~2);
-                    temp_v0_6 = ((u8 *) D_800CC2D0) + ((((Game120950Actor *) arg0)->field_13C - 0x64) * 0x32C);
-                    ((Game120950Actor *) temp_v0_6)->field_13D = 0;
-                    temp_t9_2 = ((Game120950Actor *) temp_v0_6)->field_F8;
-                    ((Game120950Actor *) temp_v0_6)->field_232 = 0x21;
-                    ((Game120950Actor *) temp_v0_6)->field_218 = 0;
-                    ((Game120950Actor *) temp_v0_6)->field_104 = 0;
-                    ((Game120950Actor *) temp_v0_6)->field_F8 = (s32) (temp_t9_2 & ~0x400);
-                    ((Game120950Actor *) temp_v0_6)->field_3C = (f32) ((Game120950Actor *) arg0)->field_3C;
-                    ((Game120950Actor *) arg0)->field_13C = 0U;
-                    ((Game120950Actor *) arg0)->field_20 = 0.0f;
+            if (arg0->field_13C != 0) {
+                if (arg0->field_25C & 2) {
+                    s32 slot;
+
+                    arg0->field_25C &= ~2;
+                    slot = arg0->field_13C - 100;
+                    rider = &D_800CC2D0[slot];
+                    rider->field_13D = 0;
+                    rider->field_3C = arg0->field_3C;
+                    rider->field_232 = 0x21;
+                    rider->field_218 = 0;
+                    rider->field_104 = 0;
+                    rider->field_F8 &= ~0x400;
+                    arg0->field_13C = 0;
+                    arg0->field_20 = 0.0f;
                     D_800D1580 = 0x76;
                     func_1506E8D8();
                 }
-            } else if ((D_800CC288 & 0x2000) && (((Game120950Actor *) arg0)->field_103 == 0)) {
-                var_v1_2 = 0;
+            } else if ((D_800CC288 & 0x2000) && (arg0->field_103 == 0)) {
+                count = 0;
                 if (D_800BE9F0 == 0x3C) {
-                    var_v0_2 = (u8 *) D_800CC5FC;
-                    do {
-                        if ((((Game120950Actor *) var_v0_2)->field_0 != 0) && (((Game120950Actor *) var_v0_2)->field_4 == 0x25)) {
-                            var_v1_2 += 1;
+                    for (index = 0; index < 24; index++) {
+                        if ((D_800CC5FC[index].field_0 != 0) && (D_800CC5FC[index].field_4 == 0x25)) {
+                            count++;
                         }
-                        var_v0_2 += 0x32C;
-                    } while (var_v0_2 != ((u8 *) D_800D121C));
-                    if (var_v1_2 < 5) {
+                    }
+                    if (count < 5) {
                         D_800D1580 = 6;
-                        ((Game120950Actor *) arg0)->field_103 = 4U;
+                        arg0->field_103 = 4;
                         func_15073FA0();
                     }
                 }
             }
         }
-        if (((Game120950Actor *) arg0)->field_28 <= sp58) {
-            ((Game120950Actor *) arg0)->field_3C = (f32) (((Game120950Actor *) arg0)->field_3C * D_800A19C8);
-            if ((((Game120950Input *) D_800CC284)->buttons & 0x4000) || (((Game120950Actor *) arg0)->field_86 != 0) || (((Game120950Actor *) arg0)->field_13C != 0)) {
-                if (((Game120950Actor *) arg0)->field_13C != 0) {
-                    if (((Game120950Actor *) arg0)->field_20 < -10.0f) {
+        if (arg0->field_28 <= floor) {
+            arg0->field_3C *= D_800A19C8;
+            if ((D_800CC284->buttons & 0x4000) || (arg0->field_86 != 0) || (arg0->field_13C != 0)) {
+                if (arg0->field_13C != 0) {
+                    if (arg0->field_20 < -10.0f) {
                         D_800D1580 = 0xFF0100A7;
                         func_1506E5FC();
                         D_800D1580 = 0xFF060372;
                         func_1506E8D8();
                     }
-                } else if (((Game120950Actor *) arg0)->field_18 < 0.0f) {
+                } else if (arg0->field_18 < 0.0f) {
                     D_800D1580 = 0xFF010072;
                     func_1506E8D8();
                 }
-                if (((Game120950Actor *) arg0)->field_13C == 0) {
-                    ((Game120950Actor *) arg0)->field_20 = 20.0f;
-                } else if (((Game120950Actor *) arg0)->field_86 == 0) {
-                    ((Game120950Actor *) arg0)->field_20 = 38.0f;
+                if (arg0->field_13C == 0) {
+                    arg0->field_20 = 20.0f;
+                } else if (arg0->field_86 == 0) {
+                    arg0->field_20 = 38.0f;
                 }
-                sp6C = -80.0f;
+                pitch = -80.0f;
             } else {
-                ((Game120950Actor *) arg0)->field_102 = 0U;
-                ((Game120950Actor *) arg0)->field_20 = (f32) (sp68 * -1.0f);
-                ((Game120950Actor *) arg0)->field_B8 = 0.0f;
-                ((Game120950Actor *) arg0)->field_28 = (f32) D_800A19CC;
+                arg0->field_20 = speed * -1.0f;
+                arg0->field_102 = 0;
+                arg0->field_28 = D_800A19CC;
+                arg0->field_B8 = 0.0f;
             }
         }
-        if (!(((Game120950Input *) D_800CC284)->buttons & 0x10)) {
-            ((Game120950Actor *) arg0)->field_B8 = (f32) (((Game120950Actor *) arg0)->field_B8 + 20.0f);
+        if (!(D_800CC284->buttons & 0x10)) {
+            arg0->field_B8 += 20.0f;
         } else {
-            ((Game120950Actor *) arg0)->field_20 = (f32) (((Game120950Actor *) arg0)->field_B8 * D_800A19D0);
+            arg0->field_20 = arg0->field_B8 * D_800A19D0;
         }
-        if (((Game120950Actor *) arg0)->field_86 != 0) {
-            ((Game120950Actor *) arg0)->field_83 = 0;
-            if ((fabsf(sp6C) > 8.0f) || (((Game120950Actor *) arg0)->field_C0 > 7.0f)) {
-                var_fv1_3 = 1.0f;
+        if (arg0->field_86 != 0) {
+            arg0->field_83 = 0;
+            if ((fabsf(pitch) > 8.0f) || (arg0->field_C0 > 7.0f)) {
+                animSpeed = 1.0f;
             } else {
-                var_fv1_3 = 0.5f;
+                animSpeed = 0.5f;
             }
         } else {
-            var_fv1_3 = func_150F34A0((s32) arg0, sp6C);
+            animSpeed = func_150F34A0((s32) arg0, pitch);
         }
-        var_v0_3 = 0xF;
-        if ((((Game120950Actor *) arg0)->field_B8 > 40.0f) && (sp6C > 20.0f)) {
-            var_v0_3 = 0x11;
+        anim = 0xF;
+        if ((arg0->field_B8 > 40.0f) && (pitch > 20.0f)) {
+            anim = 0x11;
         }
-        temp_fv0_7 = ((Game120950Actor *) arg0)->field_3C;
-        if ((temp_fv0_7 < 20.0f) && (((Game120950Actor *) arg0)->field_C0 <= 0.0f) && (sp6C == 0.0f)) {
-            var_v0_3 = 0x18;
+        if ((arg0->field_3C < 20.0f) && (arg0->field_C0 <= 0.0f) && (pitch == 0.0f)) {
+            anim = 0x18;
         }
-        if (temp_fv0_7 < 0.0f) {
-            var_v0_3 = 0x1F;
+        if (arg0->field_3C < 0) {
+            anim = 0x1F;
         }
-        if (((Game120950Actor *) arg0)->field_13C != 0) {
-            var_v0_3 = 0x17;
-            var_fv1_3 += D_800A19D4;
+        if (arg0->field_13C != 0) {
+            anim = 0x17;
+            animSpeed += D_800A19D4;
         }
-        func_1505E650(arg0, var_v0_3 & 0xFFFF, var_fv1_3, 9.0f, 0.0f, 0.0f, 0);
+        func_1505E650(arg0, anim & 0xFFFF, animSpeed, 9.0f, 0.0f, 0.0f, 0);
     }
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_150F34F4 */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_120950/func_150F34F4.s")

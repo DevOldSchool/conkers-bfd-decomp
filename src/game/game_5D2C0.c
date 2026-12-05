@@ -6,7 +6,6 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_core_state_groups.md
  *
  * TODO: Implement these source-unit functions:
- * - func_15030468
  * - func_15031FC8
  *
  * Unmatched members use generated GLOBAL_ASM placeholders below.
@@ -223,7 +222,15 @@ s32 func_150303E4(void *arg0) {
     }
     return var_s1;
 }
-#pragma GLOBAL_ASM("asm/nonmatchings/game_5D2C0/func_15030468.s")
+typedef struct GameCoreNodeOffset {
+    f32 unk_0;
+    f32 unk_4;
+    f32 unk_8;
+    f32 unk_C;
+    f32 unk_10;
+    s32 unk_14;
+} GameCoreNodeOffset;
+
 typedef struct GameCoreNode {
     u8 owner;
     u8 type;
@@ -235,9 +242,7 @@ typedef struct GameCoreNode {
     u8 callback;
     u8 allocated;
     u8 loaded;
-    u16 x;
-    u16 y;
-    u16 z;
+    u16 keys[3];
     u8 pad_10[3];
     u8 field_13;
     u8 field_14;
@@ -249,7 +254,7 @@ typedef struct GameCoreNode {
     u16 field_1C;
     u16 child;
     u16 childOffset;
-    u16 field_22;
+    s16 field_22;
     void *field_24;
     void *field_28;
     void *field_2C;
@@ -258,13 +263,232 @@ typedef struct GameCoreNode {
     s32 field_38;
     s32 field_3C;
     f32 scale;
-    void *field_44;
-    void *field_48;
+    struct GameCoreNodeOffset *field_44;
+    struct GameCoreNodeLink *field_48;
     void *field_4C;
     void *field_50;
     struct GameCoreNode *next;
     struct GameCoreNode *previous;
 } GameCoreNode;
+
+typedef struct GameCoreNodeObject {
+    u8 unk_0[0x84];
+    u16 unk_84;
+    u8 unk_86[0x14E];
+    f32 (*unk_1D4)[16];
+} GameCoreNodeObject;
+
+typedef struct GameCoreNodeLink {
+    u8 unk_0[0x3E0];
+    s32 unk_3E0[2];
+} GameCoreNodeLink;
+
+f32 sqrtf(f32);
+#pragma intrinsic(sqrtf)
+void *func_15083E90(u8);
+void *func_1503195C(void *, s32, s32);
+s32 func_15031070(void *, void *, s32 *, s32 *);
+void func_151EFEB8(void *, s32);
+void func_150A9B0C(void *, f32, f32, s32, f32, f32, f32);
+void func_150A7A48(void *, void *, void *);
+void func_150A7790(void *, s32);
+void func_150A8050(void *, f32, f32, f32);
+void func_1503F4B0(void *);
+extern s32 (*D_800841C0[])(GameCoreNode *, GameCoreNodeObject *);
+extern u8 D_800BE9C0;
+extern s32 D_800BE9E4;
+
+void func_15030468(void) {
+    GameCoreNode *node;
+    GameCoreNode *next;
+    GameCoreNodeObject *object;
+    GameCoreNode *parent;
+    s32 result;
+    s32 i;
+    s32 j;
+    f32 scaled[4][4];
+    f32 transform[4][4];
+    f32 combined[4][4];
+    f32 *matrix;
+    s32 dest;
+    f32 inv;
+    f32 local[4][4];
+    s32 pass;
+    s32 found;
+    u16 timer;
+    u8 keep;
+    s32 offset;
+    s32 parentMatrix;
+    f32 rotA[4][4];
+    f32 outA[4][4];
+    f32 rotB[4][4];
+    f32 outB[4][4];
+
+    found = 0;
+    for (pass = 0; pass < 2; pass++) {
+        if (pass == 1 && found == 0) {
+            break;
+        }
+        node = D_800C3EE0;
+        while (node != NULL) {
+            next = node->next;
+            result = 0;
+            if (pass == 0) {
+                if (node->child != 0) {
+                    found = 1;
+                    node = next;
+                    continue;
+                }
+            } else if (node->child == 0) {
+                node = next;
+                continue;
+            }
+            object = func_15083E90(node->owner);
+            node->field_5 = 1;
+            if (object == NULL) {
+                func_15030158((u8 *)node, 0);
+                node = next;
+                continue;
+            }
+            if (node->callback != 0) {
+                result = D_800841C0[node->callback](node, object);
+            }
+            if (result != 0) {
+                func_15030158((u8 *)node, 0);
+                node = next;
+                continue;
+            }
+            if (node->field_34 != NULL || node->field_48 != NULL) {
+                if (object->unk_1D4 != NULL) {
+                    if (node->child) {
+                        parent = func_1503195C(object, node->child, 0);
+                        if (parent == NULL) {
+                            func_15030158((u8 *)node, 0);
+                            node = next;
+                            continue;
+                        }
+                        if (func_15031070(parent, object, &offset, &parentMatrix) == 0) {
+                            func_15030158((u8 *)node, 0);
+                            node = next;
+                            continue;
+                        }
+                        matrix = local[0];
+                        if (parent->field_48 != NULL) {
+                            offset += node->childOffset << 6;
+                            func_151EFEB8(local, offset);
+                            // RULE-EXCEPTION: dead store, the reference copies local into dest here (0x15030670 or $s5,$t7,$zero) although dest is rewritten or unused below
+                            dest = (s32)local;
+                        } else {
+                            func_151EFEB8(local, offset);
+                        }
+                    } else {
+                        matrix = object->unk_1D4[node->index];
+                    }
+                    if (node->field_34 != NULL) {
+                        // RULE-EXCEPTION: in-place update, dest takes field_34 and then adds the buffer offset (0x150306B4 addu $s5,$v1,$t3); one expression scores 4593 and moves dest out of $s5
+                        dest = (s32)node->field_34;
+                        dest += D_800BE9C0 << 6;
+                        if (node->field_44 != NULL) {
+                            for (i = 0; i < 3; i++) {
+                                inv = 1.0f / sqrtf(matrix[i * 4 + 0] * matrix[i * 4 + 0] + matrix[i * 4 + 1] * matrix[i * 4 + 1] + matrix[i * 4 + 2] * matrix[i * 4 + 2]);
+                                for (j = 0; j < 3; j++) {
+                                    scaled[i][j] = matrix[i * 4 + j] * inv;
+                                }
+                                scaled[i][3] = 0.0f;
+                                scaled[3][i] = matrix[12 + i];
+                            }
+                            scaled[3][3] = 1.0f;
+                            func_150A9B0C(transform, node->field_44->unk_C, node->field_44->unk_10, node->field_44->unk_14, node->scale, node->scale, node->scale);
+                            transform[3][0] = node->field_44->unk_0;
+                            transform[3][1] = node->field_44->unk_4;
+                            transform[3][2] = node->field_44->unk_8;
+                            transform[0][3] = 0.0f;
+                            transform[1][3] = 0.0f;
+                            transform[2][3] = 0.0f;
+                            transform[3][3] = 1.0f;
+                            func_150A7A48(transform, scaled, combined);
+                            func_150A7790(combined, dest);
+                        } else if (node->field_16 == 4) {
+                            for (i = 0; i < 3; i++) {
+                                // RULE-EXCEPTION: reuse, inv holds the row length before the scale (0x1503083C sqrt.s $fv0 feeds div.s $fv1); a separate len local scores 358 with a 0x2d8 frame
+                                inv = sqrtf(matrix[i * 4 + 0] * matrix[i * 4 + 0] + matrix[i * 4 + 1] * matrix[i * 4 + 1] + matrix[i * 4 + 2] * matrix[i * 4 + 2]);
+                                // RULE-EXCEPTION: redundant test, the reference compares the row against 1 (0x15030838 bne $a2,$fp) and both arms divide scale by the length
+                                if (i == 1) {
+                                    inv = node->scale / inv;
+                                } else {
+                                    inv = node->scale / inv;
+                                }
+                                for (j = 0; j < 3; j++) {
+                                    scaled[i][j] = matrix[i * 4 + j] * inv;
+                                }
+                                scaled[i][3] = 0.0f;
+                                scaled[3][i] = matrix[12 + i];
+                            }
+                            scaled[3][3] = 1.0f;
+                            if (node->field_22 != 0) {
+                                func_150A8050(rotA, 0.0f, 0.0f, node->field_22 * 0.0054931640625f);
+                                func_150A7A48(rotA, scaled, outA);
+                                func_150A7790(outA, dest);
+                            } else {
+                                func_150A7790(scaled, dest);
+                            }
+                        } else {
+                            matrix[3] = 0.0f;
+                            matrix[7] = 0.0f;
+                            matrix[11] = 0.0f;
+                            matrix[15] = 1.0f;
+                            if (node->field_22 != 0) {
+                                func_150A8050(rotB, 0.0f, 0.0f, node->field_22 * 0.0054931640625f);
+                                func_150A7A48(rotB, matrix, outB);
+                                func_150A7790(outB, dest);
+                            } else {
+                                func_150A7790(matrix, dest);
+                            }
+                        }
+                    }
+                } else {
+                    matrix = NULL;
+                    dest = 0;
+                }
+            }
+            if (node->field_48 != NULL) {
+                if (node->field_34 != NULL) {
+                    node->field_48->unk_3E0[D_800BE9C0] = dest;
+                } else {
+                    node->field_48->unk_3E0[D_800BE9C0] = (s32)matrix;
+                }
+                func_1503F4B0(node->field_48);
+            }
+            if (node->keys[0] != 0) {
+                keep = 1;
+                for (i = 0; i < 3; i++) {
+                    if (node->keys[i] != 0 && object->unk_84 == node->keys[i]) {
+                        keep = 0;
+                        break;
+                    }
+                }
+                if (keep) {
+                    func_15030158((u8 *)node, 0);
+                    node = next;
+                    continue;
+                }
+            }
+            timer = node->field_1C;
+            if (timer != 0xFFFF) {
+                if (timer != 0) {
+                    if (timer > D_800BE9E4) {
+                        node->field_1C = timer - D_800BE9E4;
+                    } else {
+                        node->field_1C = 0;
+                    }
+                } else {
+                    func_15030158((u8 *)node, 0);
+                }
+            }
+            node = next;
+        }
+    }
+}
 
 s32 func_1502FFD8(u8 *, u8 *);
 void func_15031A50(u8 *, u8 *);
@@ -323,9 +547,9 @@ GameCoreNode *func_15030AF4(u8 *arg0, s32 arg1, s32 arg2, s32 arg3,
     node->loaded = 0;
     node->field_18 = 0;
     node->field_1A = 0;
-    node->x = arg9[0];
-    node->y = arg9[1];
-    node->z = arg9[2];
+    node->keys[0] = arg9[0];
+    node->keys[1] = arg9[1];
+    node->keys[2] = arg9[2];
     node->mode = arg10;
     node->field_48 = 0;
     node->field_15 = arg4;

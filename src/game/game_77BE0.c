@@ -1,4 +1,5 @@
 #include "types.h"
+#include <PR/os_cont.h>
 #include "game_functions.h"
 
 /*
@@ -79,7 +80,7 @@ typedef struct Game77BE0Actor {
     u8 unk_81[3];
     u16 unk_84;
     u8 unk_86[0x27];
-    u32 unk_AD : 8;
+    u8 unk_AD;
     u8 unk_AE[4];
     u16 unk_B2;
     u8 unk_B4[4];
@@ -421,15 +422,10 @@ void func_15059444(s32);
 void func_15060A30(s32, void *);
 void func_1507CD64(void *, s32);
 f32 func_1505210C(void *, f32, f32, f32 *, f32);
-void func_1510F820(void *, void *, f32 *, f32 *, s32, f32 *, f32 *);
+void func_1510F820(void *, void *, f32 *, f32 *, f32 *, f32 *, f32 *);
 f32 fabsf(f32);
 #pragma intrinsic(fabsf)
 
-typedef struct Game77BE0Input {
-    u16 buttons;
-    s8 stickX;
-    s8 stickY;
-} Game77BE0Input;
 
 f32 func_1504B0FC(Game77BE0Actor *arg0, f32 arg1) {
     s8 boost;
@@ -442,7 +438,7 @@ f32 func_1504B0FC(Game77BE0Actor *arg0, f32 arg1) {
     f32 excess;
     f32 normalX;
     f32 normalZ;
-    s32 type;
+    f32 length;
     f32 x;
     f32 pitch;
 
@@ -450,8 +446,8 @@ f32 func_1504B0FC(Game77BE0Actor *arg0, f32 arg1) {
     arg0->unk_31C->unk_68 = 0;
     arg0->unk_110 = 0;
     if (arg0->unk_104 == 0 && arg0->unk_1CA != 0 && arg0->unk_31C->unk_198 == 0) {
-        stick = ((Game77BE0Input *)D_800CC284)->stickX;
-        boost = ((Game77BE0Input *)D_800CC284)->stickY;
+        stick = ((OSContPad *)D_800CC284)->stick_x;
+        boost = ((OSContPad *)D_800CC284)->stick_y;
     } else {
         stick = 0;
         boost = 0;
@@ -473,7 +469,8 @@ f32 func_1504B0FC(Game77BE0Actor *arg0, f32 arg1) {
             arg0->position[1] += step;
         }
     }
-    if (arg0->unk_AD == 1) {
+    // RULE-EXCEPTION: constant spelling, 1U keeps the constant in $v1 across the unk_AD tests (0x1504B22C li $v1,1); plain 1 scores 2735
+    if (arg0->unk_AD == 1U) {
         arg0->unk_1CC = arg0->position[1];
         if (arg0->unk_118 == -10000.0f) {
             func_15052408(arg0);
@@ -503,9 +500,9 @@ f32 func_1504B0FC(Game77BE0Actor *arg0, f32 arg1) {
         arg0->unk_24 = 0.0f;
         arg0->unk_20 = 0.0f;
     }
-    if (arg0->unk_AD != 1 || arg0->unk_28 >= 10.0f ||
+    if (arg0->unk_AD != 1U || arg0->unk_28 >= 10.0f ||
         arg0->position[1] < (arg0->unk_118 - 60.0f) + 20.0f) {
-        if (arg0->unk_AD == 1) {
+        if (arg0->unk_AD == 1U) {
             if ((((arg0->unk_118 - 50.0f) < arg0->unk_1A6) || (arg0->unk_31C->unk_20 & 1)) &&
                 arg0->unk_1CA != 0) {
                 if (arg0->unk_B2 > 30) {
@@ -568,7 +565,8 @@ f32 func_1504B0FC(Game77BE0Actor *arg0, f32 arg1) {
             target = -20.0f;
         }
         if (arg0->unk_28 < 40.0f) {
-            func_1510F820(arg0->unk_188, arg0->unk_18C, &normalX, &normalZ, (s32)&type, &x, &pitch);
+            func_1510F820(arg0->unk_188, arg0->unk_18C, &normalX, &normalZ, &length, &x, &pitch);
+            // RULE-EXCEPTION: dead store, the reference stores the result to x's home (0x1504B7F0 swc1 $fv0,0x4C($sp))
             x = func_1505210C(arg0, x, pitch, &pitch, 180.0f);
             if (pitch < arg0->unk_B8) {
                 arg0->unk_B8 += (pitch - arg0->unk_B8) * 0.2f;

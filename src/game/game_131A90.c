@@ -3,11 +3,6 @@
 /*
  * Reviewed source unit: src/game/game_131A90.c
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_structural_families_continued.md
- *
- * TODO: Implement these source-unit functions:
- * - func_15104634
- *
- * Unmatched members use generated GLOBAL_ASM placeholders below.
  */
 
 void func_151045E0(s32 arg0, s32 arg1, s32 arg2) {
@@ -32,41 +27,45 @@ void func_1510F800(s32);
 extern f32 D_800A2370;
 extern Game131A90Surface D_800D3300[];
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_15104634 CURRENT (5352) */
 s32 func_15104634(f32 arg0, f32 arg1, f32 arg2, f32 *arg3) {
-    s32 selected[40];
+    s32 count;
+    s32 selectedCount;
+    s32 i;
+    s32 j;
+    s32 k;
+    s32 best;
+    s32 selected[20];
     f32 x[3];
     f32 z[3];
-    Game131A90Surface *surface;
-    s32 *offset;
+    s32 *offsets;
+    u8 *vertices;
     s16 *vertex;
     f32 dx;
     f32 dz;
+    f32 d;
+    f32 side;
     f32 distance;
     f32 nearest;
-    s32 count;
-    s32 selectedCount;
-    s32 best;
-    s32 i;
-    s32 j;
 
     func_1510F800(0);
-    count = func_150A3A70((s32) arg0, (s32) arg1);
+    count = func_150A3A70(arg0, arg1);
     if (count == 0) {
         return 0;
     }
     selectedCount = 0;
-    surface = D_800D3300;
-    for (i = 0; i < count; i++, surface++) {
-        offset = surface->vertexOffsets;
-        for (j = 0; j < 3; j++, offset++) {
-            vertex = (s16 *) (surface->vertices + *offset);
-            x[j] = (f32) vertex[0];
-            z[j] = (f32) vertex[2];
+    for (i = 0; i < count; i++) {
+        offsets = D_800D3300[i].vertexOffsets;
+        vertices = D_800D3300[i].vertices;
+        for (j = 0; j < 3; j++) {
+            vertex = (s16 *)(vertices + offsets[j]);
+            x[j] = vertex[0];
+            z[j] = vertex[2];
         }
-        dx = x[0] - x[1];
         dz = z[1] - z[0];
-        if ((z[2] * dx + dz * x[2] + -(z[0] * dx + dz * x[0])) > 0.0f) {
+        dx = x[0] - x[1];
+        d = -(dz * x[0] + dx * z[0]);
+        side = dz * x[2] + dx * z[2] + d;
+        if (side > 0.0f) {
             selected[selectedCount++] = i;
         }
     }
@@ -75,19 +74,17 @@ s32 func_15104634(f32 arg0, f32 arg1, f32 arg2, f32 *arg3) {
         return 0;
     }
     nearest = D_800A2370;
-    for (i = 0; i < selectedCount; i++) {
-        j = selected[i];
-        distance = (f32) D_800D3300[j].height * 0.00390625f - arg2;
+    for (k = 0; k < selectedCount; k++) {
+        i = selected[k];
+        distance = D_800D3300[i].height * 0.00390625f - arg2;
         if (distance < 0.0f) {
-            distance = -((f32) D_800D3300[j].height * 0.00390625f - arg2);
+            distance = -distance;
         }
         if (distance < nearest || best == -1) {
             nearest = distance;
-            best = j;
+            best = i;
         }
     }
-    *arg3 = (f32) D_800D3300[best].height * 0.00390625f;
+    *arg3 = D_800D3300[best].height * 0.00390625f;
     return 1;
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_15104634 */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_131A90/func_15104634.s")

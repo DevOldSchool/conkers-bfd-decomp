@@ -4,11 +4,6 @@
 /*
  * Reviewed source unit: src/game/game_15ABA0.c
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_parser_actor_state_groups.md
- *
- * TODO: Implement these source-unit functions:
- * - func_1512D980
- *
- * Unmatched members use generated GLOBAL_ASM placeholders below.
  */
 
 extern u8 D_800DC2C0[];
@@ -26,7 +21,16 @@ void func_1512D6F0(void *arg0) {
     *(f32 *)((u8 *)temp_v0 + 0x28) = -1.0f;
 }
 typedef struct Game15ABA0Envelope {
-    f32 preset[10];
+    f32 frequency0;
+    f32 frequency1;
+    f32 frequency2;
+    f32 frequency3;
+    f32 rise_time;
+    f32 fall_time;
+    f32 hold_time;
+    f32 release_time;
+    f32 peak_level;
+    f32 sustain_level;
     f32 elapsed;
     f32 amplitude;
     f32 threshold[4];
@@ -54,22 +58,22 @@ void func_1512D748(void *view, s32 preset_index, s32 mode) {
         (*(u8 *)((u8 *)view + 0x23D) * 0x68));
     if (*(u8 *)((u8 *)*(void **)((u8 *)view + 0x3D4) + 0x120) == 0) {
         preset = D_800895D0 + preset_index * 10;
-        envelope->preset[0] = (f32)(u32)preset[0];
-        envelope->preset[1] = (f32)(u32)preset[1];
-        envelope->preset[2] = (f32)(u32)preset[2];
-        envelope->preset[3] = (f32)(u32)preset[3];
-        envelope->preset[4] = (f32)(u32)preset[4];
-        envelope->preset[5] = (f32)(u32)preset[5];
-        envelope->preset[6] = (f32)(u32)preset[6];
-        envelope->preset[7] = (f32)(u32)preset[7];
-        envelope->preset[8] = (f32)(u32)preset[8];
-        envelope->preset[9] = (f32)(u32)preset[9];
-        rise = envelope->preset[4];
-        fall = envelope->preset[5];
+        envelope->frequency0 = (f32)(u32)preset[0];
+        envelope->frequency1 = (f32)(u32)preset[1];
+        envelope->frequency2 = (f32)(u32)preset[2];
+        envelope->frequency3 = (f32)(u32)preset[3];
+        envelope->rise_time = (f32)(u32)preset[4];
+        envelope->fall_time = (f32)(u32)preset[5];
+        envelope->hold_time = (f32)(u32)preset[6];
+        envelope->release_time = (f32)(u32)preset[7];
+        envelope->peak_level = (f32)(u32)preset[8];
+        envelope->sustain_level = (f32)(u32)preset[9];
+        rise = envelope->rise_time;
+        fall = envelope->fall_time;
         fall_end = fall + rise;
-        sustain_end = envelope->preset[6] + fall_end;
-        release = envelope->preset[7];
-        peak = envelope->preset[8];
+        sustain_end = envelope->hold_time + fall_end;
+        release = envelope->release_time;
+        peak = envelope->peak_level;
         release_end = release + sustain_end;
         envelope->threshold[3] = release_end;
         envelope->threshold[1] = fall_end;
@@ -78,7 +82,7 @@ void func_1512D748(void *view, s32 preset_index, s32 mode) {
         envelope->elapsed = 0.0f;
         envelope->amplitude = 0.0f;
         envelope->rate[0] = peak / rise;
-        sustain = envelope->preset[9];
+        sustain = envelope->sustain_level;
         envelope->rate[1] = (peak - sustain) / fall;
         envelope->rate[2] = 0.0f;
         envelope->rate[3] = sustain / release;
@@ -89,98 +93,66 @@ void func_1512D748(void *view, s32 preset_index, s32 mode) {
 /* Call context: func_15047D60: unique active project prototype */
 /* Call context: func_1512D6F0: unique active declaration in the allowed source */
 f32 func_15047D60(f32);
-extern f32 D_800A36F0;
-extern f32 D_800A36F4;
-extern f32 D_800A36F8;
-extern f32 D_800A36FC;
-extern f32 D_800A3700;
-extern f32 D_800A3704;
-extern f32 D_800A3708;
-extern f32 D_800A370C;
 extern u8 D_800BE9A0;
 extern f32 D_800BE9A4;
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_1512D980 CURRENT (2045) */
-void func_1512D980(void *arg0) {
-    f32 result;
-    volatile f32 sp20;
-    f32 temp_fa0;
-    f32 temp_fa1;
-    f32 temp_fv1_2;
-    f32 temp_fv1;
-    f32 var_fa1;
-    f32 var_ft3;
-    void *temp_s0;
+typedef struct Game15ABA0View {
+    u8 unk_0[0x84];
+    s32 unk_84;
+    u8 unk_88[0x1B5];
+    u8 unk_23D;
+} Game15ABA0View;
 
-    temp_s0 = (*(u8 *)((u8 *)arg0 + 0x23D) * 0x68) + D_800DC2C0;
+void func_1512D980(void *view) {
+    Game15ABA0Envelope *envelope;
+    f32 sign;
+
+    envelope = (Game15ABA0Envelope *)(D_800DC2C0 + ((Game15ABA0View *)view)->unk_23D * 0x68);
     if (func_150ADA20() & 1) {
-        var_fa1 = 1.0f;
+        sign = 1.0f;
     } else {
-        var_fa1 = -1.0f;
+        sign = -1.0f;
     }
-    temp_fv1 = *(f32 *)((u8 *)temp_s0 + 0x28);
-    if ((-1.0f != temp_fv1) && (*(s32 *)((u8 *)temp_s0 + 0x50) != 5) && !(*(s32 *)((u8 *)arg0 + 0x84) & 0x80000)) {
-        sp20 = var_fa1;
-        temp_fa0 = temp_fv1 * D_800A36F0;
-        temp_fa0 *= *(f32 *)((u8 *)temp_s0 + 0x0);
-        temp_fa0 *= 360.0f;
-        temp_fa0 *= D_800A36F4;
-        result = func_15047D60(temp_fa0);
-        var_fa1 = sp20;
-        temp_fa0 = var_fa1 * *(f32 *)((u8 *)temp_s0 + 0x2C);
-        *(f32 *)((u8 *)temp_s0 + 0x54) = result * temp_fa0;
-        temp_fa0 = *(f32 *)((u8 *)temp_s0 + 0x28) * D_800A36F8;
-        temp_fa0 *= *(f32 *)((u8 *)temp_s0 + 0x4);
-        temp_fa0 *= 360.0f;
-        temp_fa0 *= D_800A36FC;
-        result = func_15047D60(temp_fa0);
-        temp_fa0 = 1.0f * *(f32 *)((u8 *)temp_s0 + 0x2C);
-        *(f32 *)((u8 *)temp_s0 + 0x58) = result * temp_fa0;
-        temp_fa0 = *(f32 *)((u8 *)temp_s0 + 0x28) * D_800A3700;
-        temp_fa0 *= *(f32 *)((u8 *)temp_s0 + 0x8);
-        temp_fa0 *= 360.0f;
-        temp_fa0 *= D_800A3704;
-        result = func_15047D60(temp_fa0);
-        temp_fa0 = -1.0f * *(f32 *)((u8 *)temp_s0 + 0x2C);
-        *(f32 *)((u8 *)temp_s0 + 0x5C) = result * temp_fa0;
-        temp_fa0 = *(f32 *)((u8 *)temp_s0 + 0x28) * D_800A3708;
-        temp_fa0 *= *(f32 *)((u8 *)temp_s0 + 0xc);
-        temp_fa0 *= 360.0f;
-        temp_fa0 *= D_800A370C;
-        result = func_15047D60(temp_fa0);
-        temp_fa0 = *(f32 *)((u8 *)temp_s0 + 0x2C);
-        temp_fa1 = *(f32 *)((u8 *)temp_s0 + 0x3C);
-        temp_fv1_2 = *(f32 *)((u8 *)temp_s0 + 0x28);
-        *(f32 *)((u8 *)temp_s0 + 0x60) = result * (-1.0f * temp_fa0);
-        if ((temp_fv1_2 <= temp_fa1) && (temp_fa0 >= 0.0f)) {
-            if (temp_fv1_2 <= *(f32 *)((u8 *)temp_s0 + 0x30)) {
-                if ((*(s32 *)((u8 *)temp_s0 + 0x50) == 0) && (*(s32 *)((u8 *)temp_s0 + 0x64) != 0)) {
-                    *(s32 *)((u8 *)temp_s0 + 0x50) = 1;
-                }
-                *(f32 *)((u8 *)temp_s0 + 0x2C) = (f32) (*(f32 *)((u8 *)temp_s0 + 0x2C) + (*(f32 *)((u8 *)temp_s0 + 0x40) * D_800BE9A4));
-            } else if (temp_fv1_2 <= *(f32 *)((u8 *)temp_s0 + 0x34)) {
-                if ((*(s32 *)((u8 *)temp_s0 + 0x50) == 1) && (*(s32 *)((u8 *)temp_s0 + 0x64) != 0)) {
-                    *(s32 *)((u8 *)temp_s0 + 0x50) = 2;
-                }
-                *(f32 *)((u8 *)temp_s0 + 0x2C) = (f32) (*(f32 *)((u8 *)temp_s0 + 0x2C) - (*(f32 *)((u8 *)temp_s0 + 0x44) * D_800BE9A4));
-            } else if (temp_fv1_2 <= *(f32 *)((u8 *)temp_s0 + 0x38)) {
-                if ((*(s32 *)((u8 *)temp_s0 + 0x50) == 2) && (*(s32 *)((u8 *)temp_s0 + 0x64) != 0)) {
-                    *(s32 *)((u8 *)temp_s0 + 0x50) = 3;
-                }
-            } else if (temp_fv1_2 < temp_fa1) {
-                if ((*(s32 *)((u8 *)temp_s0 + 0x50) == 3) && (*(s32 *)((u8 *)temp_s0 + 0x64) != 0)) {
-                    *(s32 *)((u8 *)temp_s0 + 0x50) = 4;
-                }
-                *(f32 *)((u8 *)temp_s0 + 0x2C) = (f32) (*(f32 *)((u8 *)temp_s0 + 0x2C) - (*(f32 *)((u8 *)temp_s0 + 0x4C) * D_800BE9A4));
-            } else {
-                func_1512D6F0(arg0);
+    if (envelope->elapsed == -1.0f) {
+        return;
+    }
+    if (envelope->state == 5) {
+        return;
+    }
+    if (((Game15ABA0View *)view)->unk_84 & 0x80000) {
+        return;
+    }
+    envelope->output[0] = func_15047D60(envelope->elapsed * 0.033333335f * envelope->frequency0 * 360.0f * 0.017453292f) * (sign * envelope->amplitude);
+    // RULE-EXCEPTION: reuse, sign holds 1.0f for the second wave (0x1512DAB4 lui at,0x3F80; 0x1512DAC8 mul.s $f10,$f6,$f8); a literal 1.0f * amplitude is folded away and scores 885
+    sign = 1.0f;
+    envelope->output[1] = func_15047D60(envelope->elapsed * 0.033333335f * envelope->frequency1 * 360.0f * 0.017453292f) * (sign * envelope->amplitude);
+    envelope->output[2] = func_15047D60(envelope->elapsed * 0.033333335f * envelope->frequency2 * 360.0f * 0.017453292f) * (-1.0f * envelope->amplitude);
+    envelope->output[3] = func_15047D60(envelope->elapsed * 0.033333335f * envelope->frequency3 * 360.0f * 0.017453292f) * (-1.0f * envelope->amplitude);
+    if (envelope->elapsed <= envelope->threshold[3] && envelope->amplitude >= 0.0f) {
+        if (envelope->elapsed <= envelope->threshold[0]) {
+            if (envelope->state == 0 && envelope->mode != 0) {
+                envelope->state = 1;
             }
-            var_ft3 = (f32)(u32)D_800BE9A0;
-            *(f32 *)((u8 *)temp_s0 + 0x28) = (f32) (*(f32 *)((u8 *)temp_s0 + 0x28) + var_ft3);
-            return;
+            envelope->amplitude += envelope->rate[0] * D_800BE9A4;
+        } else if (envelope->elapsed <= envelope->threshold[1]) {
+            if (envelope->state == 1 && envelope->mode != 0) {
+                envelope->state = 2;
+            }
+            envelope->amplitude -= envelope->rate[1] * D_800BE9A4;
+        } else if (envelope->elapsed <= envelope->threshold[2]) {
+            if (envelope->state == 2 && envelope->mode != 0) {
+                envelope->state = 3;
+            }
+        } else if (envelope->elapsed < envelope->threshold[3]) {
+            if (envelope->state == 3 && envelope->mode != 0) {
+                envelope->state = 4;
+            }
+            envelope->amplitude -= envelope->rate[3] * D_800BE9A4;
+        } else {
+            func_1512D6F0(view);
         }
-        *(s32 *)((u8 *)temp_s0 + 0x50) = 5;
+        envelope->elapsed += (f32)(u32)D_800BE9A0;
+    } else {
+        envelope->state = 5;
     }
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_1512D980 */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_15ABA0/func_1512D980.s")

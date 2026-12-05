@@ -9178,17 +9178,16 @@
       "symbol": "func_151CAB78"
     },
     {
-      "deferred": {
-        "candidate_preserved": true,
-        "current_score": 5806,
-        "reason": "PR171 review on main93daef1a: canonical GameRenderView header, indexed owner and center_x/center_y fields replace the scalar global/raw stride. Full-span CURRENT5806 unchanged; frame100 exact. Existing control/data, flag-store, register and tail-schedule residuals remain. Prior snapshot, volatile, direct-member, signed-byte and union hypotheses exhausted; no further search in this review.",
-        "recorded_revision": "working-tree"
-      },
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "current_differences": 0,
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 1000,
-          "state": "raw_asm",
+          "state": "matched",
           "symbol": "func_151CAD28",
           "vram": "0x151CAD28"
         }
@@ -32144,17 +32143,16 @@
       "symbol": "func_15103800"
     },
     {
-      "deferred": {
-        "candidate_preserved": true,
-        "current_score": 2160,
-        "reason": "CURRENT (2160): value registers aligned, but compiler coalesces adjacent timer globals into a retained base and branch-likely chain",
-        "recorded_revision": "working-tree"
-      },
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "current_differences": 0,
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 232,
-          "state": "raw_asm",
+          "state": "matched",
           "symbol": "func_15103828",
           "vram": "0x15103828"
         }
@@ -41141,8 +41139,13 @@
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "current_differences": 0,
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 1676,
-          "state": "raw_asm",
+          "state": "matched",
           "symbol": "func_15030468",
           "vram": "0x15030468"
         }
@@ -47202,8 +47205,13 @@
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "current_differences": 0,
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 3048,
-          "state": "raw_asm",
+          "state": "matched",
           "symbol": "func_1516DB90",
           "vram": "0x1516DB90"
         }
@@ -52790,8 +52798,13 @@
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "current_differences": 0,
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 1296,
-          "state": "raw_asm",
+          "state": "matched",
           "symbol": "func_1515080C",
           "vram": "0x1515080C"
         }
@@ -63988,17 +64001,16 @@
       "symbol": "func_1512D748"
     },
     {
-      "deferred": {
-        "candidate_preserved": true,
-        "current_score": 2045,
-        "reason": "Manual limit: fourth-call snapshots repaired and one unsigned conversion retained; in-place phase chain and actual sign home improve valid3944 to2045. Raw28 frame and stack rows exact; FP schedule/unity multiply and12 missing/extra rows remain. Invalid baseline5244 rejected.",
-        "recorded_revision": "working-tree"
-      },
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "current_differences": 0,
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 976,
-          "state": "raw_asm",
+          "state": "matched",
           "symbol": "func_1512D980",
           "vram": "0x1512D980"
         }
@@ -65375,17 +65387,16 @@
       "symbol": "func_1509F850"
     },
     {
-      "deferred": {
-        "candidate_preserved": true,
-        "current_score": 1193,
-        "reason": "Best CURRENT 1193; all ROM-proven switch cases recovered, extra cursor spill removed, but frame/homes, scheduling and table relocation remain; bounded manual revisions exhausted.",
-        "recorded_revision": "working-tree"
-      },
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "current_differences": 0,
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 740,
-          "state": "raw_asm",
+          "state": "matched",
           "symbol": "func_1509FE0C",
           "vram": "0x1509FE0C"
         }
@@ -66631,17 +66642,16 @@
       "symbol": "func_150F34A0"
     },
     {
-      "deferred": {
-        "candidate_preserved": true,
-        "current_score": 17895,
-        "reason": "Useful compilable first-pass candidate; latest CURRENT (17895), frame 0xC8 versus 0x80 and 554 differing rows (351 register, 92 operand, 39 opcode/control, 72 missing/extra; 33 stack rows). Raw callee audits fixed spurious 1505959C a2 and 15073FA0 arguments; typed actor/input views and float table preserve observed access widths. Broad scheduling and lifetime mismatch gives no narrow likely-success revision. Next hypothesis: remove synthetic spill copies and simplify one-use temporary lifetimes before actor-index expression tuning. One finish, zero manual revisions; no shared dependency changes.",
-        "recorded_revision": "working-tree"
-      },
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "current_differences": 0,
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 3836,
-          "state": "raw_asm",
+          "state": "matched",
           "symbol": "func_150F34F4",
           "vram": "0x150F34F4"
         }
@@ -70235,8 +70245,13 @@
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "current_differences": 0,
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 2192,
-          "state": "raw_asm",
+          "state": "matched",
           "symbol": "func_150DD640",
           "vram": "0x150DD640"
         }
@@ -77095,8 +77110,13 @@
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "current_differences": 0,
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 1792,
-          "state": "raw_asm",
+          "state": "matched",
           "symbol": "func_15112A80",
           "vram": "0x15112A80"
         }
@@ -88269,17 +88289,16 @@
       "symbol": "func_15104620"
     },
     {
-      "deferred": {
-        "candidate_preserved": true,
-        "current_score": 5352,
-        "reason": "CURRENT (5352), initial valid candidate. Corrected m2c word-height and offset pointer stride, reconstructed vertex arrays and nearest-height loop. Producer caps count at 39; selected[40] covers that domain rather than guessing original smaller local bound. Remaining frame 0x118 vs 0xE0 plus register allocation/loop scheduling. Next: prove original selected-array extent and pointer loop lifetimes. No shared dependencies changed.",
-        "recorded_revision": "working-tree"
-      },
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "current_differences": 0,
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 1100,
-          "state": "raw_asm",
+          "state": "matched",
           "symbol": "func_15104634",
           "vram": "0x15104634"
         }
