@@ -7,8 +7,6 @@
  *
  * TODO: Implement these source-unit functions:
  * - func_151177C0
- * - func_151193F4
- * - func_151196D4
  *
  * Unmatched members use generated GLOBAL_ASM placeholders below.
  */
@@ -870,43 +868,58 @@ void func_151193AC(void *arg0, void *arg1) {
         }
     }
 }
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_151193F4 CURRENT (1610) */
-void func_151193F4(void *arg0) {
-    s32 temp_t0;
-    s16 temp_v0;
-    s32 temp_v1;
+typedef struct Game144C70Mover {
+    u8 pad0[0x12];
+    s16 pos;
+    u8 pad14[0x28];
+    s32 packed;
+    u8 pad40[0x33];
+    u8 state;
+    u8 pad74[8];
+    s32 speed;
+    s32 rate;
+    s32 home;
+} Game144C70Mover;
 
-    if (*(s32 *)((u8 *)arg0 + 0x84) == 0) {
-        *(s32 *)((u8 *)arg0 + 0x84) = (s32) (*(s16 *)((u8 *)arg0 + 0x12) | 0x80000000);
+void func_151193F4(Game144C70Mover *arg0) {
+    s32 speed;
+    s32 target;
+    s32 scale;
+    s32 rate;
+    s32 base;
+
+    if (arg0->home == 0) {
+        arg0->home = arg0->pos | 0x80000000;
     }
-    temp_v1 = *(s32 *)((u8 *)arg0 + 0x7C);
-    if (temp_v1 != 0) {
-        temp_v0 = *(s16 *)((u8 *)arg0 + 0x12);
-        *(u8 *)((u8 *)arg0 + 0x73) = (u8) (*(u8 *)((u8 *)arg0 + 0x73) & 0xFFFC);
-        temp_t0 = ((s32) ((((s32) *(s32 *)((u8 *)arg0 + 0x3C) >> 0x10) & 0xFFFF) * *(s32 *)((u8 *)arg0 + 0x80)) / 256) + (s16) *(volatile s32 *)((u8 *)arg0 + 0x84);
-        {
-            s32 temp_a1 = temp_v0 - temp_t0;
-        if (temp_t0 != temp_v0) {
-            if (temp_a1 < 0) {
-                if (-temp_a1 < temp_v1) {
-                    *(s16 *)((u8 *)arg0 + 0x12) = temp_t0;
+    speed = arg0->speed;
+    if (speed != 0) {
+        rate = arg0->rate;
+        // RULE-EXCEPTION: value-neutral mask, 0x15119424 lw $t9,0x84($a0) + sll/sra 16 needs the word read; (s16)arg0->home loads lh 0x86 and scores 940
+        base = (s16)(arg0->home & 0xFFFF);
+        scale = (arg0->packed >> 16) & 0xFFFF;
+        arg0->state &= ~3;
+        target = scale * rate / 256 + base;
+        if (target != arg0->pos) {
+            s32 diff = arg0->pos - target;
+
+            if (diff < 0) {
+                if (-diff < speed) {
+                    arg0->pos = target;
                 } else {
-                    *(s16 *)((u8 *)arg0 + 0x12) = (s16) (temp_v0 + temp_v1);
+                    arg0->pos += speed;
                 }
-            } else if (temp_a1 < temp_v1) {
-                *(s16 *)((u8 *)arg0 + 0x12) = temp_t0;
+            } else if (diff < speed) {
+                arg0->pos = target;
             } else {
-                *(s16 *)((u8 *)arg0 + 0x12) = (s16) (temp_v0 - temp_v1);
+                arg0->pos -= speed;
             }
-            *(u8 *)((u8 *)arg0 + 0x73) = (u8) *(u8 *)((u8 *)arg0 + 0x73);
+            // RULE-EXCEPTION: same-value store, reference rereads and stores state at 0x151194B4 lbu $t3,0x73($a0) / sb $t3,0x73($a0); without it scores 1085
+            arg0->state |= 0;
             return;
         }
-        *(u8 *)((u8 *)arg0 + 0x73) = (u8) (*(u8 *)((u8 *)arg0 + 0x73) | 3);
+        arg0->state |= 3;
     }
-        }
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_151193F4 */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_144C70/func_151193F4.s")
 void func_151194D4(void *arg0, void *arg1, s32 arg2, s32 arg3) {
     s8 *cmd;
     u32 word;
@@ -982,94 +995,69 @@ void func_151194D4(void *, void *, s32, s32);
 f32 func_150484A0(f32, f32);
 extern f32 D_800A315C;
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_151196D4 CURRENT (970) */
 void func_151196D4(Game144C70VertexState *arg0) {
     Game144C70Vertex *vertex;
     Game144C70Vertex *base;
     s32 threshold;
     s32 group;
     s32 index;
-    s32 count;
-    s32 more;
     s32 sumX, sumZ;
     s32 angle;
     u8 inverse;
     s32 z;
+    s32 x;
+    s32 distance;
     f32 scale, cosine, sine;
-    f32 originalX, originalZ;
+    f32 originalZ;
 
-    sumX = arg0->kind;
     vertex = arg0->vertices;
     threshold = 100;
-    if (sumX == 0x21 || sumX == 0x22) {
+    if (arg0->kind == 0x21 || arg0->kind == 0x22) {
         threshold = 400;
     }
-    count = arg0->count;
     arg0->active = 1;
     group = 0;
-    index = 0;
-    if (count > 0) {
-        do {
-            if (vertex->group == 0) {
-                z = vertex->z;
-                sumX = vertex->x;
-                sumX = (s32)((u32)(z * z) + (u32)(sumX * sumX));
-                if (threshold < sumX) {
-                    group++;
-                    vertex->group = group;
-                    func_151194D4(arg0, vertex, threshold, group);
-                    count = arg0->count;
-                }
+    for (index = 0; index < arg0->count; index++, vertex++) {
+        if (vertex->group == 0) {
+            z = vertex->z;
+            // RULE-EXCEPTION: reuse, distance holds vertex->x before the squared sum (0x15119774 addu $v0,$t8,$t9 sums into the register that held x); a separate x local scores 155
+            distance = vertex->x;
+            distance = z * z + distance * distance;
+            if (threshold < distance) {
+                group++;
+                vertex->group = group;
+                func_151194D4(arg0, vertex, threshold, group);
             }
-            index++;
-            vertex++;
-        } while (index < count);
+        }
     }
     if (group != 0) {
         scale = D_800A315C;
         do {
-            count = arg0->count;
             base = arg0->vertices;
             sumX = 0;
             sumZ = 0;
-            index = 0;
             vertex = base;
-            if (count > 0) {
-sum_vertices:
-                index++;
-                more = index < count;
+            for (index = 0; index < arg0->count; index++, vertex++) {
                 if (group == vertex->group) {
                     sumX += vertex->x;
                     sumZ += vertex->z;
                 }
-                vertex++;
-                if (more) {
-                    goto sum_vertices;
-                }
             }
             if (sumX != 0 || sumZ != 0) {
-                vertex = base;
                 angle = (s32)(func_150484A0((f32)sumX, (f32)sumZ) * scale) & 0xFF;
-                index = 0;
+                vertex = base;
                 if (group < angle) {
                     inverse = -angle;
-                    cosine = func_15048A40(inverse & 0xFF);
-                    sine = func_150489B0(inverse & 0xFF);
-                    count = arg0->count;
-                    if (count > 0) {
-                        do {
-                            index++;
-                            if (group == vertex->group) {
-                                originalZ = (f32)vertex->z;
-                                sumX = vertex->x;
-                                originalX = (f32)sumX;
-                                vertex->group = (((group - 1) & 3) << 8) | angle;
-                                vertex->x = (s32)(originalZ * cosine + originalX * sine);
-                                vertex->z = (s32)(originalZ * sine - originalX * cosine);
-                                count = arg0->count;
-                            }
-                            vertex++;
-                        } while (index < count);
+                    cosine = func_15048A40(inverse);
+                    sine = func_150489B0(inverse);
+                    for (index = 0; index < arg0->count; index++, vertex++) {
+                        if (group == vertex->group) {
+                            vertex->group = (((group - 1) & 3) << 8) | angle;
+                            originalZ = vertex->z;
+                            x = vertex->x;
+                            vertex->x = (s32)(originalZ * cosine + x * sine);
+                            vertex->z = (s32)(originalZ * sine - x * cosine);
+                        }
                     }
                 }
             }
@@ -1077,8 +1065,6 @@ sum_vertices:
         } while (group != 0);
     }
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_151196D4 */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_144C70/func_151196D4.s")
 s32 func_151EF610(void);
 struct127 *func_1505EFD0(s32);
 extern f32 D_800A3160;

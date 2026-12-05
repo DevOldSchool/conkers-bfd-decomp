@@ -121,6 +121,31 @@ class CandidateTableTests(unittest.TestCase):
                     verify_object(object_fixture(function_size=function_size, text_size=text_size),
                                   'func_test', 0x15000000, self.tables, expected_size)
 
+    def test_final_alignment_of_an_object_without_its_global_asm_neighbours(self):
+        # func_1501C57C: the object omits an earlier GLOBAL_ASM function, so the
+        # function sits at another offset modulo 16 and the section's final
+        # alignment is shorter (or longer) than the registered one.
+        for origin, function_size, text_size, expected_size in ((8, 24, 24, 32), (8, 20, 24, 32),
+                                                                (4, 28, 28, 32)):
+            with self.subTest(origin=origin, size=function_size):
+                verify_object(object_fixture(origin=origin, function_size=function_size,
+                                             text_size=text_size),
+                              'func_test', 0x15000000, self.tables, expected_size)
+        # The registered span must end on the reference's 16-byte boundary,
+        # exceed the function by less than one alignment, and the object must
+        # end at its own zero-filled final alignment.
+        for raw_start, options, expected_size in (
+                (0x15000004, {'function_size': 24, 'text_size': 24}, 32),
+                (0x15000000, {'function_size': 24, 'text_size': 24}, 48),
+                (0x15000000, {'function_size': 24, 'text_size': 40}, 32),
+                (0x15000000, {'function_size': 20, 'text_size': 24, 'tail_word': 0x03E00008}, 32),
+                (0x15000000, {'function_size': 20, 'text_size': 24, 'tail_symbol': True}, 32),
+                (0x15000000, {'function_size': 20, 'text_size': 24, 'tail_relocation': True}, 32)):
+            with self.subTest(raw_start=hex(raw_start), options=options, expected=expected_size):
+                with self.assertRaisesRegex(TableEvidenceError, 'extent'):
+                    verify_object(object_fixture(origin=8, **options),
+                                  'func_test', raw_start, self.tables, expected_size)
+
     def test_truncated_or_foreign_objects_fail_closed(self):
         for data in (b'', object_fixture()[:80], b'not ELF' + object_fixture()[7:]):
             with self.assertRaises(TableEvidenceError):
@@ -674,3 +699,198 @@ class JoinedGuardDispatchTests(unittest.TestCase):
         start = self.start + 12 * 4
         self.assertEqual(self.verify(self.words[12:], start),
                          (start, [Table(0x78 - 0x30, 0x80 - 0x30, self.targets)]))
+
+
+class EarlyShiftDispatchTests(unittest.TestCase):
+    # func_151E22BC: sll t6,a1,2 is scheduled above a forward if-chain, the
+    # bound check sltiu at,a1,10 follows the chain, and four record-copy
+    # instructions separate it from beqz at. These are the US ROM words of
+    # the whole function; the table holds the US ROM targets.
+    start = 0x151E22BC
+    words = [
+        0x27BDFFE8, 0xAFBF0014, 0x2404000A, 0x3C0E8009, 0x8DCEFDD4, 0x3C05800B, 0x3C088008,
+        0x81CF0042, 0x8D082BBC, 0x24090004, 0x01E40019, 0x240A0001, 0x0000C012, 0x00B82821,
+        0x80A5B690, 0x00A40019, 0x00057080, 0x0000C812, 0x03281021, 0x90430003, 0x28610005,
+        0x14200003, 0x00000000, 0xA0490003, 0x312300FF, 0x04630003, 0x80440001, 0xA0400003,
+        0x80440001, 0x3C03800E, 0x24630BE0, 0x5C800004, 0xA0640002, 0xA04A0001, 0x80440001,
+        0xA0640002, 0x804B0002, 0xA060000B, 0x2CA1000A, 0xA06B0003, 0x904C0003, 0xA06C0010,
+        0x904D0004, 0x1020001D, 0xA06D0011, 0x3C01800B, 0x002E0821, 0x8C2EB994, 0x01C00008,
+        0x00000000, 0x904F0005, 0x10000015, 0xA06F0004, 0x90580005, 0xA078000D, 0x90590006,
+        0x10000010, 0xA079000E, 0x90480005, 0x1000000D, 0xA0680012, 0xA0600011, 0x90490005,
+        0x10000009, 0xA0690012, 0x904A0005, 0x240C0001, 0x240D0002, 0xA06A0007, 0x904B0006,
+        0xA06C0011, 0xA06D0003, 0xA06B0013, 0x904E0008, 0xA06E0016, 0x904F0009, 0x0D477679,
+        0xA06F0006, 0x8FBF0014, 0x27BD0018, 0x03E00008, 0x00000000,
+    ]
+    targets = (0x151E2384, 0x151E2390, 0x151E2390, 0x151E23E0, 0x151E23E0,
+               0x151E23B0, 0x151E23E0, 0x151E23A4, 0x151E23C0, 0x151E23C0)
+
+    def verify(self, words=None, targets=None):
+        words = self.words.copy() if words is None else words
+        raw = ''.join(f'/* {i*4:06X} {self.start+i*4:08X} {word:08X} */ '
+                      + ('lw $t6,%lo(jtbl_800AB994_game)($at)' if word == 0x8C2EB994 else 'instruction')
+                      + '\n' for i, word in enumerate(words))
+        code = b''.join(word.to_bytes(4, 'big') for word in words)
+        data = struct.pack('>10I', *(targets or self.targets))
+        return reference_tables(raw, code, data, self.start, 0x800AB994)
+
+    def reject(self, position, word):
+        words = self.words.copy()
+        words[position] = word
+        with self.assertRaises(TableEvidenceError):
+            self.verify(words)
+
+    def test_real_early_shift_dispatch(self):
+        self.assertEqual(self.verify(), (self.start, [Table(0xB4, 0xBC, self.targets)]))
+
+    def test_writes_to_index_or_shift_before_the_check_are_rejected(self):
+        # Positions 17..37 lie between the shift (16) and the check (38).
+        for position in (17, 20, 24, 30, 37):
+            for register in (5, 14):
+                for word in (0x24000001 | register << 16, 0x8C800000 | register << 16,
+                             0x00000025 | register << 11):
+                    with self.subTest(position=position, register=register, word=hex(word)):
+                        self.reject(position, word)
+
+    def test_only_straight_line_work_follows_the_check(self):
+        # Positions 39..42 lie between the check and its branch; 44 is the delay slot.
+        for position in (39, 42, 44):
+            for register in (1, 5, 14):
+                with self.subTest(position=position, register=register):
+                    self.reject(position, 0x80800002 | register << 16)
+            for word in (0x24420001, 0x0C000000, 0x08000000, 0x10000001, 0x03E00008):
+                with self.subTest(position=position, word=hex(word)):
+                    self.reject(position, word)
+
+    def test_calls_jumps_and_undecoded_words_before_the_check_are_rejected(self):
+        for word in (0x0C000000, 0x08000000, 0x03E00008, 0x0060F809, 0x04110001, 0x7C000000):
+            with self.subTest(word=hex(word)):
+                self.reject(22, word)
+
+    def test_chain_branch_cannot_skip_the_check_or_leave(self):
+        # bnez at from position 21 to the word after the check, the dispatch, a case and the tail.
+        for offset in (17, 23, 28, 56):
+            with self.subTest(offset=offset):
+                self.reject(21, 0x14200000 | offset)
+
+    def test_shift_and_check_cannot_sit_in_delay_slots(self):
+        self.reject(37, 0x50800001)  # beqzl before the check
+        self.reject(15, 0x50800001)  # beqzl before the shift
+
+    def test_entries_from_outside_are_rejected(self):
+        self.reject(51, 0x1000FFEA)  # a case branches back into the chain
+        for target_index in range(17, 49):
+            with self.subTest(target=target_index):
+                with self.assertRaises(TableEvidenceError):
+                    self.verify(targets=(self.start + target_index * 4,) + self.targets[1:])
+
+    def test_check_shift_and_branch_must_agree(self):
+        for position, bad in ((38, 0x2C81000A), (38, 0x2CAE000A), (38, 0x2CA10000), (38, 0x2CA10401),
+                              (16, 0), (16, 0x00057040), (16, 0x00047080), (16, 0x00056880),
+                              (43, 0x1420001D), (43, 0x10A0001D)):
+            with self.subTest(position=position, bad=hex(bad)):
+                self.reject(position, bad)
+
+
+class DelaySlotShiftDispatchTests(unittest.TestCase):
+    # func_1514306C: sltiu at,t7,6; beqz at with sll t1,a1,2 (the default
+    # case's own index) in its delay slot; sll t7,t7,2; lui/addu/lw/jr.
+    start = 0x1514306C
+    words = [0xAFA7000C, 0x30EE00FF, 0x01C03825, 0x24EFFFFF, 0x2DE10006, 0x10200021, 0x00054880,
+             0x000F7880, 0x3C01800A, 0x002F0821, 0x8C2F562C, 0x01E00008, 0x00000000] + [0] * 40
+    targets = (0x151430B8, 0x151430C0, 0x151430AC, 0x151430A0, 0x151430D4, 0x151430DC)
+
+    def verify(self, words=None):
+        words = self.words.copy() if words is None else words
+        raw = ''.join(f'/* {i*4:06X} {self.start+i*4:08X} {word:08X} */ '
+                      + ('lw $t7,%lo(jtbl_800A562C_game)($at)' if word == 0x8C2F562C else 'instruction')
+                      + '\n' for i, word in enumerate(words))
+        code = b''.join(word.to_bytes(4, 'big') for word in words)
+        return reference_tables(raw, code, struct.pack('>6I', *self.targets), self.start, 0x800A562C)
+
+    def test_real_delay_slot_shift_dispatch(self):
+        self.assertEqual(self.verify(), (self.start, [Table(0x20, 0x28, self.targets)]))
+
+    def test_shift_into_index_or_guard_is_rejected(self):
+        for register in (1, 15):
+            with self.subTest(register=register):
+                words = self.words.copy()
+                words[6] = 0x00050080 | register << 11
+                with self.assertRaises(TableEvidenceError):
+                    self.verify(words)
+
+    def test_other_shifts_and_alu_words_stay_rejected(self):
+        # srl, sra, sllv, addu, addiu into t1.
+        for word in (0x00054882, 0x00054883, 0x00A54804, 0x00A54821, 0x24A90001):
+            with self.subTest(word=hex(word)):
+                words = self.words.copy()
+                words[6] = word
+                with self.assertRaises(TableEvidenceError):
+                    self.verify(words)
+
+    def test_direct_entry_after_the_guard_is_rejected(self):
+        words = self.words.copy()
+        words[20] = 0x1000FFF1  # b back to the delay slot (index 6)
+        with self.assertRaises(TableEvidenceError):
+            self.verify(words)
+
+
+class GuardAheadOfShiftDispatchTests(unittest.TestCase):
+    # func_15007168: sltiu at,v0,10 is followed by six record-store
+    # instructions, then sll t8,v0,2, four more, and beqz at with an sb delay
+    # slot. One of the six loads t8 before the shift overwrites it. These are
+    # the US ROM words of the whole function.
+    start = 0x15007168
+    words = [
+        0x3C03800C, 0x3C02800C, 0x2442E358, 0x2463E2F0, 0x24630001, 0x0062082B, 0x1420FFFD,
+        0xA060FFFF, 0x3C048008, 0x24842BBC, 0x00001025, 0x00001825, 0x240B0005, 0x240A0014,
+        0x24090003, 0x2408000A, 0x24070001, 0x24060002, 0x24050003, 0x8C8E0000, 0x2C41000A,
+        0x01C37821, 0xA1E50001, 0x8C980000, 0x0303C821, 0xA3260003, 0x8C8C0000, 0x0002C080,
+        0x01836821, 0xA1A70004, 0x8C8E0000, 0x01C37821, 0x1020001C, 0xA1E80002, 0x3C018009,
+        0x00380821, 0x8C385A00, 0x03000008, 0x00000000, 0x8C990000, 0x03236021, 0x10000013,
+        0xA1890005, 0x8C8D0000, 0x01A37021, 0x1000000F, 0xA1CB0005, 0x8C8F0000, 0x01E3C021,
+        0x1000000B, 0xA30A0005, 0x8C990000, 0x03236021, 0xA18A0005, 0x8C8D0000, 0x01A37021,
+        0x10000004, 0xA1C00002, 0x8C8F0000, 0x01E3C021, 0xA3090005, 0x8C990000, 0x24420001,
+        0x03236021, 0x2463000A, 0x1448FFD1, 0xA1800009, 0x03E00008, 0x00000000,
+    ]
+
+    def verify(self, words=None, targets=None):
+        words = self.words.copy() if words is None else words
+        raw = ''.join(f'/* {i*4:06X} {self.start+i*4:08X} {word:08X} */ '
+                      + ('lw $t8,%lo(jtbl_80095A00_game)($at)' if word == 0x8C385A00 else 'instruction')
+                      + '\n' for i, word in enumerate(words))
+        code = b''.join(word.to_bytes(4, 'big') for word in words)
+        targets = targets or (self.start + 39 * 4,) * 10
+        return reference_tables(raw, code, struct.pack('>10I', *targets), self.start, 0x80095A00)
+
+    def reject(self, position, word):
+        words = self.words.copy()
+        words[position] = word
+        with self.assertRaises(TableEvidenceError):
+            self.verify(words)
+
+    def test_real_guard_ahead_of_shift_dispatch(self):
+        start, tables = self.verify()
+        self.assertEqual((start, tables[0].upper, tables[0].load), (self.start, 0x88, 0x90))
+
+    def test_writes_to_index_or_guard_before_the_shift_are_rejected(self):
+        # Positions 21..26 lie between the guard (20) and the shift (27).
+        for position in (21, 23, 26):
+            for register in (1, 2):
+                for word in (0x8C800000 | register << 16, 0x03230021 | register << 11):
+                    with self.subTest(position=position, register=register, word=hex(word)):
+                        self.reject(position, word)
+
+    def test_only_straight_line_work_separates_guard_and_shift(self):
+        for word in (0x24420001, 0x0C000000, 0x08000000, 0x10000001, 0x03E00008, 0x00021080):
+            with self.subTest(word=hex(word)):
+                self.reject(23, word)
+
+    def test_writes_to_the_shift_after_it_are_rejected(self):
+        self.reject(30, 0x8C980000)
+
+    def test_entries_after_the_guard_are_rejected(self):
+        for target_index in range(21, 39):
+            with self.subTest(target=target_index):
+                with self.assertRaises(TableEvidenceError):
+                    self.verify(targets=(self.start + target_index * 4,) * 10)
+        self.reject(65, 0x1448FFD4)  # the loop back edge lands after the guard

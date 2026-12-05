@@ -7,7 +7,6 @@
  *
  * TODO: Implement these source-unit functions:
  * - func_150130B4
- * - func_15014094
  *
  * Unmatched members use generated GLOBAL_ASM placeholders below.
  */
@@ -242,7 +241,10 @@ s32 func_150139AC(u8 *arg0) {
     return 1;
 }
 typedef struct Game40490CallbackState {
-    u8 pad0[0x16];
+    s16 x;
+    s16 unk_02;
+    s16 z;
+    u8 unk_06[0x10];
     u8 flags;
     u8 pad17;
     s32 callback_index;
@@ -430,29 +432,33 @@ f32 func_15144598();
 extern void func_1510F800(s32 arg0);
 void *func_10022EC0(void *, const void *, u32);
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_15014094 CURRENT (1394) */
-void func_15014094(void *arg0) {
-    s8 sp60;
-    s32 sp40;
-    f32 sp3C;
-    f32 sp38;
-    void *sp34;
-    s32 temp_v0;
+typedef struct Game4049014094Packet {
+    void *owner;
+    f32 value;
+    f32 zero;
+    s32 region;
+    u8 pad10[0x1C];
+    s8 flag;
+    u8 pad2D[7];
+} Game4049014094Packet;
 
-    *(u8 *)((u8 *)arg0 + 0x16) |= 4;
-    sp34 = arg0;
-    sp38 = func_15144598(arg0);
-    sp3C = 0.0f;
+s32 func_15014094(Game40490CallbackState *arg0) {
+    Game4049014094Packet packet;
+    u8 *temp_v0;
+
+    arg0->flags |= 4;
+    packet.owner = arg0;
+    packet.value = func_15144598(arg0);
+    packet.zero = 0.0f;
     func_1510F800(0);
-    sp40 = func_1510FD20(*(s16 *)((u8 *)arg0 + 0), *(s16 *)((u8 *)arg0 + 4), arg0);
-    sp60 = 0;
+    packet.region = func_1510FD20(arg0->x, arg0->z);
+    packet.flag = 0;
     temp_v0 = func_15149130(0x12C, -1, 0x21, -1, 0, 0, 0x34, 0xFF, 1);
-    if (temp_v0 != 0) {
-        func_10022EC0((void *)(temp_v0 + 0x28), &sp34, 0x34);
+    if (temp_v0 != NULL) {
+        func_10022EC0(temp_v0 + 0x28, &packet, 0x34);
     }
+    // RULE-EXCEPTION: falling off the end, the reference never sets $v0 (beqz $v0 at 0x1501411C reaches jr $ra) yet keeps the s32 return copy (or $v1,$v0 at 0x15014120); the void form scores 205
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_15014094 */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_40490/func_15014094.s")
 s32 func_151A9390(s32, u8, void *, s32, f32, f32, s32, s32, s32);
 extern f32 D_8009667C;
 

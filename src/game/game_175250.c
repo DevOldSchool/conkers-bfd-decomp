@@ -6,7 +6,6 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_parametric_elements.md
  *
  * TODO: Implement these source-unit functions:
- * - func_15147EB8
  * - func_1514803C
  *
  * Unmatched members use generated GLOBAL_ASM placeholders below.
@@ -48,57 +47,6 @@ extern Game175250Callback D_8008A3E0[];
 extern Game175250Callback D_8008A3F8[];
 extern Game175250Callback D_8008A42C[];
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_15147EB8 CURRENT (2122) */
-s8 func_15147EB8(void *arg0) {
-    u8 *entry = *(u8 **)((u8 *)arg0 + 0x98);
-    s8 state = 0;
-    u8 index;
-    s16 count;
-    s32 product;
-    u8 *list;
-    Vec3i *position;
-
-    index = entry[0x20];
-    if (index != 0) {
-        if (D_8008A3E0[index](arg0) == 0) {
-            state = 1;
-        }
-    }
-    index = entry[0x21];
-    if (index != 0 && state == 0) {
-        if (D_8008A3F8[index](arg0) == 0) {
-            state = 1;
-        }
-    }
-    if ((entry[0x18] & 0x40) && state == 0) {
-        count = *(s16 *)((u8 *)arg0 + 0x1C);
-        if (count < *(s16 *)(entry + 0x1C)) {
-            product = *(s16 *)(entry + 0x1E) * count;
-            if (product < entry[0x1B]) {
-                entry[0x1B] = product;
-            }
-        }
-    }
-    if (state != 0) {
-        index = entry[0x22];
-        if (index != 0) {
-            D_8008A42C[index](arg0, (s32)(state == 0), (s32)state);
-        }
-    }
-    list = *(u8 **)((u8 *)arg0 + 0x94);
-    if (*(s8 *)((u8 *)arg0 + 0x2C) > 0) {
-        position = (Vec3i *)((u32)list + (u32)(s32)*(s8 *)((u8 *)arg0 + 0x2D) * 0x14U);
-        *(Vec3i *)((u8 *)arg0 + 0x54) = *position;
-    } else {
-        *(f32 *)((u8 *)arg0 + 0x54) = 0.0f;
-        *(f32 *)((u8 *)arg0 + 0x58) = 0.0f;
-        *(f32 *)((u8 *)arg0 + 0x5C) = 0.0f;
-    }
-    return (s8)(state == 0);
-}
-#endif /* CONKER_DEFERRED_CANDIDATE func_15147EB8 */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_175250/func_15147EB8.s")
-#pragma GLOBAL_ASM("asm/nonmatchings/game_175250/func_1514803C.s")
 typedef struct {
     f32 x, y, z;
     f32 velocity;
@@ -114,9 +62,13 @@ typedef struct {
     f32 gravity;
     u8 pad14[4];
     u8 flags;
-    u8 pad19[7];
-    s8 state;
-    u8 pad21[2];
+    u8 pad19[2];
+    u8 unk_1B;
+    s16 unk_1C;
+    s16 unk_1E;
+    u8 state;
+    u8 unk_21;
+    u8 unk_22;
     u8 callback23;
     u8 callback24;
     u8 pad25[3];
@@ -132,18 +84,69 @@ typedef struct {
 typedef struct {
     u8 pad0[0x10];
     Vec3i position;
-    u8 pad1C[9];
+    s16 unk_1C;
+    u8 pad1E[7];
     u8 capacity;
     u8 pad26[6];
     s8 count;
     s8 start;
     s8 end;
-    u8 pad2F[0x31];
+    u8 pad2F[0x25];
+    Vec3f unk_54;
     Game175250Collision collision;
     Game175250Point *points;
     Game175250Motion *motion;
 } Game175250Trail;
 
+s8 func_15147EB8(Game175250Trail *arg0) {
+    Game175250Motion *motion = arg0->motion;
+    s8 state = 0;
+    u8 index;
+    Game175250Point *points;
+
+    index = motion->state;
+    if (index != 0) {
+        if (D_8008A3E0[index](arg0) == 0) {
+            state = 1;
+        }
+    }
+    index = motion->unk_21;
+    // RULE-EXCEPTION: mixed zero spellings, !state here and state == 0 below keep IDO from sharing one sltiu; one spelling hoists sltiu a3,a2,1 above the flags test (reference bnez a2 at 0x15147F58) and scores 1244
+    if (index != 0 && !state) {
+        if (D_8008A3F8[index](arg0) == 0) {
+            state = 1;
+        }
+    }
+    if ((motion->flags & 0x40) && state == 0) {
+        s16 count;
+        s32 product;
+
+        count = arg0->unk_1C;
+        if (count < motion->unk_1C) {
+            product = count * motion->unk_1E;
+            if (product < motion->unk_1B) {
+                motion->unk_1B = product;
+            }
+        }
+    }
+    if (state != 0) {
+        index = motion->unk_22;
+        if (index != 0) {
+            D_8008A42C[index](arg0, state == 0, state);
+        }
+    }
+    points = arg0->points;
+    if (arg0->count > 0) {
+        // RULE-EXCEPTION: (u32) byte arithmetic as in func_151488C4; points + arg0->start swaps addu t8,v0,t7 at 0x15147FEC (scores 10)
+        arg0->unk_54 = *(Vec3f *)((u32)points + arg0->start * 0x14);
+    } else {
+        arg0->unk_54.x = 0.0f;
+        arg0->unk_54.y = 0.0f;
+        arg0->unk_54.z = 0.0f;
+    }
+    return state == 0;
+}
+#pragma GLOBAL_ASM("asm/nonmatchings/game_175250/func_1514803C.s")
 extern f32 D_800BE9A4;
 
 s32 func_151488C4(Game175250Trail *arg0) {

@@ -81,3 +81,21 @@ into four ranges, each with an exact linker size assertion:
 - `.rodata.holtenrope_c`: 0xC bytes at 0x800AA3A0, renamed from `_0`.
 - `.rodata.holtenrope_18`: 0xC bytes at 0x800AA3B8, renamed from `_c`.
 - `.rodata.holtenrope_24`: 0x8 bytes at 0x800AA3C4, renamed from `_18`.
+
+## func_151B3FDC sub-pool (round-34)
+
+`func_151B3FDC` lays the ten rope points on an ellipse in the vertical plane through
+both anchors. Its two non-`lui` literals are `0.0001f` and `0.34906587f` (pi/9); its
+raw HI16/LO16 pairs address 0x800AA3B0..0x800AA3B7, which the checksum-validated
+archive holds as `38D1B717 3EB2B8C3`. The deferred body read them as externs
+`D_800AA3B0`/`D_800AA3B4`; as literals it is `CURRENT (0)`. In object order the pool
+sits between the `func_151B3CF0` pool and the `func_151B42A4` pool, so the object
+`.rodata` grows from 0x30 to 0x40 bytes (0x34 payload). The new pool ends where the
+`func_151B42A4` pool begins, so 0x800AA3B0..0x800AA3CB is now one contiguous run;
+only 0x800AA3AC (`453B8000`, 3000.0f) stays an extern read of `func_151B3F28`.
+Holtenrope now splits into three ranges, each with an exact linker size assertion:
+
+- `.rodata.holtenrope_0`: 0xC bytes at 0x800AA394.
+- `.rodata.holtenrope_c`: 0xC bytes at 0x800AA3A0.
+- `.rodata.holtenrope_18`: 0x1C bytes at 0x800AA3B0 (the `func_151B3FDC`,
+  `func_151B42A4` and point pools; `.rodata.holtenrope_24` is merged into it).

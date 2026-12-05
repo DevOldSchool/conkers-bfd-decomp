@@ -9,8 +9,6 @@
  * TODO: Implement these source-unit functions:
  * - func_1515D914
  * - func_1515E888
- * - func_1515EC78
- * - func_1515FB70
  *
  * Unmatched members use generated GLOBAL_ASM placeholders below.
  */
@@ -388,96 +386,104 @@ f32 sqrtf(f32);
 #pragma intrinsic (sqrtf)
 extern u8 D_800D9C10[];
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_1515EC78 CURRENT (6744) */
-void func_1515EC78(u8 *light, s32 slot, u8 *output, s32 x, s32 y,
-                   s32 z, s32 flags) {
-    f32 transformed[3];
-    s32 position[3];
-    s32 normal[3];
-    u32 mask;
+typedef struct Game18A8F0Light {
+    u8 unk_0[0x4];
+    u8 unk_4;
+    u8 color[3];
+    u8 unk_8[0x4];
+    u8 unk_C;
+    u8 unk_D;
+    s16 position[3];
+    s16 cache[4][3];
+    u8 unk_2C[0x3];
+    u8 unk_2F;
+    u8 cacheMask;
+} Game18A8F0Light;
 
-    position[0] = *(s16 *)(light + 0xE);
+typedef struct Game18A8F0LightOutput {
+    u8 color[3];
+    u8 unk_3;
+    u8 colorCopy[3];
+    u8 unk_7;
+    s8 direction[3];
+    u8 unk_B;
+    u8 unk_C;
+    u8 unk_D[0x13];
+    s16 position[3];
+    u8 unk_26[0x2];
+    s16 positionCopy[3];
+} Game18A8F0LightOutput;
+
+void func_1515EC78(Game18A8F0Light *light, s32 slot, Game18A8F0LightOutput *output, s32 x, s32 y,
+                   s32 z, s32 flags) {
+    s32 i;
+    f32 transformed[3];
+    f32 dx;
+    f32 dy;
+    f32 dz;
+    f32 distance;
+    s32 normal[3];
+    s32 position[3];
+    f32 *source;
+
+    position[0] = light->position[0];
     if (position[0] != -0x8000) {
-        position[1] = *(s16 *)(light + 0x10);
-        position[2] = *(s16 *)(light + 0x12);
+        position[1] = light->position[1];
+        position[2] = light->position[2];
     } else {
-        f32 *source;
-        source = (f32 *)(((u32)*(s16 *)(light + 0x12) & 0xFFFFU) |
-                         ((u32)*(s16 *)(light + 0x10) << 16));
-        position[0] = (s32)source[0];
-        position[1] = (s32)source[1];
-        position[2] = (s32)source[2];
+        source = (f32 *)((light->position[1] << 16) | (light->position[2] & 0xFFFF));
+        position[0] = source[0];
+        position[1] = source[1];
+        position[2] = source[2];
     }
     if (flags & 2) {
-        f32 dx, dy, dz, distance, scale;
-        dx = (f32)(s32)((u32)position[0] - (u32)x);
-        dy = (f32)(s32)((u32)position[1] - (u32)y);
-        dz = (f32)(s32)((u32)position[2] - (u32)z);
-        distance = sqrtf((dx * dx + dy * dy) + dz * dz);
-        if (distance != 0.0f) {
-            scale = 127.0f / distance;
-            dx *= scale;
-            dy *= scale;
-            dz *= scale;
+        dx = position[0] - x;
+        dy = position[1] - y;
+        dz = position[2] - z;
+        distance = sqrtf(dx * dx + dy * dy + dz * dz);
+        if (distance) {
+            distance = 127.0f / distance;
+            dx *= distance;
+            dy *= distance;
+            dz *= distance;
         } else {
-            dz = 0.0f;
             dx = 127.0f;
             dy = 0.0f;
+            dz = 0.0f;
         }
-        normal[0] = (s32)dx;
-        normal[1] = (s32)dy;
-        normal[2] = (s32)dz;
+        normal[0] = dx;
+        normal[1] = dy;
+        normal[2] = dz;
     } else {
         normal[0] = 0;
         normal[1] = 0;
         normal[2] = 127;
     }
-    mask = 1U << slot;
-    if (light[0x30] & mask) {
-        u8 *cache;
-        cache = (u8 *)((u32)light + (u32)(slot * 6));
-        position[0] = *(s16 *)(cache + 0x14);
-        position[1] = *(s16 *)(cache + 0x16);
-        position[2] = *(s16 *)(cache + 0x18);
+    if (light->cacheMask & (1 << slot)) {
+        position[0] = light->cache[slot][0];
+        position[1] = light->cache[slot][1];
+        position[2] = light->cache[slot][2];
     } else {
-        u8 *cache;
         func_150A7960(D_800D9C10 + (slot << 6),
-                     (f32)position[0], (f32)position[1], (f32)position[2],
-                     transformed, transformed + 1, transformed + 2);
-        position[0] = (s32)transformed[0];
-        position[1] = (s32)transformed[1];
-        position[2] = (s32)transformed[2];
-        cache = (u8 *)((u32)light + (u32)(slot * 6));
-        *(s16 *)(cache + 0x14) = position[0];
-        *(s16 *)(cache + 0x16) = position[1];
-        *(s16 *)(cache + 0x18) = position[2];
-        light[0x30] |= mask;
+                     position[0], position[1], position[2],
+                     &transformed[0], &transformed[1], &transformed[2]);
+        position[0] = transformed[0];
+        position[1] = transformed[1];
+        position[2] = transformed[2];
+        light->cache[slot][0] = position[0];
+        light->cache[slot][1] = position[1];
+        light->cache[slot][2] = position[2];
+        light->cacheMask |= (1 << slot);
     }
-    {
-        u8 *half_output, *color, *byte_output;
-        s32 *direction, *point;
-        half_output = output;
-        color = light;
-        direction = normal;
-        point = position;
-        byte_output = output;
-        do {
-            point++;
-            byte_output++;
-            byte_output[-1] = color[5];
-            byte_output[3] = color[5];
-            color++;
-            direction++;
-            half_output += 2;
-            byte_output[7] = direction[-1];
-            *(s16 *)(half_output + 0x1E) = point[-1];
-            *(s16 *)(half_output + 0x26) = point[-1];
-        } while (point != position + 3);
+    for (i = 0; i < 3; i++) {
+        output->color[i] = light->color[i];
+        output->colorCopy[i] = light->color[i];
+        output->direction[i] = normal[i];
+        output->position[i] = position[i];
+        output->positionCopy[i] = position[i];
     }
-    output[0xC] = light[0x2F];
+    output->unk_C = light->unk_2F;
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_1515EC78 */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_18A8F0/func_1515EC78.s")
 
 f32 func_1515F008(s32, s32);
 void func_1515F040(f32, s32);
@@ -713,14 +719,17 @@ void func_1515F850(s32 arg0, s32 arg1) {
     }
     func_1515D4D4((s32) color[0], (s32) color[1], (s32) color[2], 0);
 }
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_1515FB70 CURRENT (725) */
-void func_1515FB70(void *arg0, void *arg1) {
-    if ((*(u8 *)((u8 *)arg0 + 0x3B) == 1) && (*(s32 *)((u8 *)arg1 + 0x1C) >= 0)) {
+void func_1515FB70(Game18A8F0State *arg0, Game18A8F0Selection *arg1) {
+    s32 index;
 
+    if (arg0->field_3B == 1) {
+        index = arg1->field_1C;
+        // RULE-EXCEPTION: no-op bounds guard; the reference performs the test (0x1515FB80 lw v0,0x1C(a1); 0x1515FB84 bltz v0) with nothing guarded, and without the dropped `< 3` term both vanish (725)
+        if ((index >= 0) && (index < 3)) {
+            return;
+        }
     }
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_1515FB70 */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_18A8F0/func_1515FB70.s")
 void func_1515FB94(void *arg0, s32 arg1) {
     func_1505D024(arg0, 0x6002D, *(u16 *)((u8 *)arg0 + 0x7A), -1);
 }
@@ -793,12 +802,12 @@ void func_1515FC60(u8 *arg0, u8 *arg1) {
  * This unit's complete .data section, 0x8008B090-0x8008B0CC plus end-of-object padding to 0x8008B0D0.
  * Evidence: docs/evidence/data-layout/game_unit_data.md
  */
-void func_1515FB70(void *, void *);
+void func_1515FB70(Game18A8F0State *, Game18A8F0Selection *);
 
 void (*D_8008B090[])(void *, void *) = {
     (void (*)(void *, void *))func_1515F2B8,
     (void (*)(void *, void *))func_1515F2E8,
-    func_1515FB70,
+    (void (*)(void *, void *))func_1515FB70,
     func_150AF2E0,
     (void (*)(void *, void *))func_151A6B68,
     (void (*)(void *, void *))func_1515FB94,

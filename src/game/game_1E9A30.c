@@ -11,7 +11,6 @@
  *
  * TODO: Implement these source-unit functions:
  * - func_151BC794
- * - func_151BD43C
  *
  * Unmatched members use generated GLOBAL_ASM placeholders below.
  */
@@ -515,26 +514,46 @@ void *func_15130374(void *, u8, s32, u8, s32);
 f32 func_150ADA68(void);
 extern f32 D_800AA854, D_800AA858, D_800AA85C;
 
+typedef struct Game1E9A30BurstActor {
+    s32 unk_00;
+    u8 unk_04[0x10];
+    Vec3f unk_14;
+    u8 unk_20[0x1B];
+    u8 unk_3B;
+    u8 unk_3C[0x38];
+    u8 unk_74;
+    u8 unk_75[0x15F];
+    s32 unk_1D4;
+    u8 unk_1D8[0x154];
+} Game1E9A30BurstActor;
+
 typedef struct Game1E9A30Emitter {
     u8 pad00;
     u8 field01;
     u8 pad02[0xA];
     u8 field0C;
     u8 pad0D[0xF];
-    u8 *owner;
+    Game1E9A30BurstActor *owner;
     u8 pad20[0x54];
     f32 scale;
 } Game1E9A30Emitter;
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_151BD43C */
+typedef struct Game1E9A30Spawned {
+    u8 unk_00[0xA8];
+    f32 unk_A8;
+    u8 unk_AC[4];
+    Game1E9A30Owner unk_B0;
+} Game1E9A30Spawned;
+
 void func_151BD43C(Vec3f *arg0, Vec3f *arg1, s32 arg2, s32 arg3, f32 arg4, Game1E9A30Emitter *arg5) {
     Game1E9A30Particle particle;
     f32 scale;
-    void *spawned;
+    Game1E9A30Spawned *spawned;
     Game1E9A30Owner owner;
-    u8 *obj = arg5->owner;
+    // RULE-EXCEPTION: once-used copy, obj holds arg5->owner in $v0 at 0x151BD460 (lw $v0,0x1C($s0)) and its home sizes the 0xB8 frame; reading arg5->owner directly scores 895 with frame 0xB0
+    Game1E9A30BurstActor *obj = arg5->owner;
 
-    if ((obj[0x74] & 0xF) != 0xF) {
+    if ((obj->unk_74 & 0xF) != 0xF) {
         particle.kind = 0x29;
         particle.texture = 0xE03;
         particle.flags = 0x200005;
@@ -567,27 +586,25 @@ void func_151BD43C(Vec3f *arg0, Vec3f *arg1, s32 arg2, s32 arg3, f32 arg4, Game1
         particle.vx = (arg1->x - arg0->x) * arg5->scale;
         particle.vy = (arg1->y - arg0->y) * arg5->scale;
         particle.vz = (arg1->z - arg0->z) * arg5->scale;
-        particle.x = arg0->x - *(f32 *)(arg5->owner + 0x14);
-        particle.y = arg0->y - *(f32 *)(arg5->owner + 0x18);
-        particle.z = arg0->z - *(f32 *)(arg5->owner + 0x1C);
+        particle.x = arg0->x - arg5->owner->unk_14.x;
+        particle.y = arg0->y - arg5->owner->unk_14.y;
+        particle.z = arg0->z - arg5->owner->unk_14.z;
         particle.x += particle.vx * arg4;
         particle.y += particle.vy * arg4;
         particle.z += particle.vz * arg4;
         owner.object = arg5->owner;
-        owner.id = arg5->owner[0x3B];
+        owner.id = arg5->owner->unk_3B;
         particle.field62 = 0x13;
-        particle.originX = *(f32 *)(arg5->owner + 0x14);
-        particle.originY = *(f32 *)(arg5->owner + 0x18);
-        particle.originZ = *(f32 *)(arg5->owner + 0x1C);
-        spawned = func_15130374((s32)&particle, 1, 0x10, arg5->field0C, arg5->field01);
+        particle.originX = arg5->owner->unk_14.x;
+        particle.originY = arg5->owner->unk_14.y;
+        particle.originZ = arg5->owner->unk_14.z;
+        spawned = func_15130374(&particle, 1, 0x10, arg5->field0C, arg5->field01);
         if (spawned != NULL) {
-            func_10022EC0((u8 *)spawned + 0xA8, &scale, 4);
-            func_10022EC0((u8 *)spawned + 0xB0, &owner, 8);
+            func_10022EC0(&spawned->unk_A8, &scale, 4);
+            func_10022EC0(&spawned->unk_B0, &owner, 8);
         }
     }
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_151BD43C */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_1E9A30/func_151BD43C.s")
 extern f32 D_800AA860;
 extern f32 D_800AA864;
 extern s32 D_800BE9E4;
@@ -884,16 +901,6 @@ void func_151BD828(u8 *arg0, u8 arg1, s32 arg2) {
         }
     }
 }
-typedef struct Game1E9A30BurstActor {
-    s32 unk_00;
-    u8 unk_04[0x37];
-    u8 unk_3B;
-    u8 unk_3C[0x38];
-    u8 unk_74;
-    u8 unk_75[0x15F];
-    s32 unk_1D4;
-    u8 unk_1D8[0x154];
-} Game1E9A30BurstActor;
 
 typedef struct Game1E9A30BurstObject {
     u8 unk_00[0xE];

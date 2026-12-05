@@ -16,7 +16,6 @@
  * - func_1513E2AC
  * - func_1513F114
  * - func_1513FAB4
- * - func_151406AC
  *
  * Unmatched members use generated GLOBAL_ASM placeholders below.
  */
@@ -589,7 +588,10 @@ typedef struct Game169510EffectAttachment {
 } Game169510EffectAttachment;
 
 typedef struct Game169510Effect {
-    u8 pad0[0x10];
+    u8 pad0[4];
+    struct Game169510Effect *prev;
+    struct Game169510Effect *next;
+    u8 padC[4];
     s32 active;
     s32 state;
     Game169510EffectDescriptor descriptor;
@@ -1556,45 +1558,34 @@ s32 func_15140410(s32 arg0, s32 arg1, s32 arg2, s16 arg3) {
     vertices[3].flag = 0;
     return (s32)result;
 }
-typedef struct Game169510Node {
-    u8 pad00[4];
-    struct Game169510Node *prev;
-    struct Game169510Node *next;
-    u8 pad0C[0xC];
-    u8 field18;
-    u8 pad19[7];
-    s32 field20;
-} Game169510Node;
+extern Game169510Effect *D_800DCE50[][0x68];
 
-extern Game169510Node *D_800DCE50[];
-
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_151406AC CURRENT (1037) */
 s32 func_151406AC(s32 arg0, s32 arg1, s32 arg2, s16 arg3) {
-    Game169510Node head;
-    Game169510Node **slot;
-    Game169510Node *it;
-    Game169510Node *node;
-    Game169510Node *next;
-    Game169510Node *prev;
+    Game169510Effect head;
+    Game169510Effect **slot;
+    Game169510Effect *it;
+    Game169510Effect *node;
+    Game169510Effect *next;
+    Game169510Effect *prev;
     s32 key;
     s32 other;
 
     if (arg3 != 0) {
         return arg0;
     }
-    slot = (Game169510Node **)((u8 *)D_800DCE50 + arg2 * 0x1A0 + arg1 * 4);
+    slot = &D_800DCE50[arg2][arg1];
     it = *slot;
-    head.field18 = 0;
-    head.field20 = 0;
+    head.descriptor.texture = 0;
+    head.descriptor.frame = 0;
     head.next = it;
     it->prev = &head;
     if (it != NULL) {
         for (node = it->next; node != NULL; node = next) {
             prev = node->prev;
             next = node->next;
-            key = (node->field18 << 8) + (node->field20 >> 16);
+            key = (node->descriptor.texture << 8) + (node->descriptor.frame >> 16);
             for (it = prev; it != NULL; it = it->prev) {
-                other = (it->field18 << 8) + (it->field20 >> 16);
+                other = (it->descriptor.texture << 8) + (it->descriptor.frame >> 16);
                 if (key >= other) {
                     if (it != prev) {
                         prev->next = node->next;
@@ -1617,5 +1608,3 @@ s32 func_151406AC(s32 arg0, s32 arg1, s32 arg2, s16 arg3) {
     head.next->prev = NULL;
     return arg0;
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_151406AC */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_169510/func_151406AC.s")

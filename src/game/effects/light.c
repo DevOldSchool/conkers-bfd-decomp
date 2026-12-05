@@ -6,7 +6,6 @@
  * Boundary evidence: docs/evidence/boundaries/effects/effects_light.md
  *
  * TODO: Implement these source-unit functions:
- * - func_15161F4C
  * - func_1516295C
  * - func_151630F4
  *
@@ -841,39 +840,51 @@ void func_15161F2C(s32 arg0) {
 }
 extern void (*D_8008B358[])(void *, void *, u8);
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_15161F4C */
-void func_15161F4C(void *arg0, void *arg1, u8 arg2) {
+typedef struct LightLink {
+    s32 id;
+    u8 value;
+    u8 kind;
+} LightLink;
+
+typedef struct LightLinkSwap {
+    s32 oldId;
+    s32 newId;
+    u8 oldValue;
+    u8 newValue;
+} LightLinkSwap;
+
+typedef struct LightLinkObject {
+    u8 pad0[0x18];
+    LightLink link;
+} LightLinkObject;
+
+void func_15161F4C(LightLinkObject *arg0, void *arg1, u8 arg2) {
     void (*callback)(void *, void *, u8);
-    s32 temp_t6;
-    u8 *temp_v0;
+    LightLink *link = &arg0->link;
 
-    temp_t6 = arg2;
-    temp_v0 = (u8 *)arg0 + 0x18;
-    if (temp_t6 == 0) {
-        u8 *src = arg1;
+    if (arg2 == 0) {
+        LightLink *other = arg1;
 
-        if ((*(s32 *)temp_v0 == *(s32 *)src) ||
-            (temp_v0[4] == src[4])) {
+        // RULE-EXCEPTION: operand order, 0x15161F70 lw $t7,0x0($v0) loads the link id before the event id; link-first order swaps t7/t8 and scores 20
+        if (other->id == link->id || other->value == link->value) {
             func_1516972C(arg0);
         }
-    } else if (temp_t6 == 0x2D) {
-        if (*(s32 *)arg1 == *(s32 *)temp_v0) {
-            *(s32 *)temp_v0 = *(s32 *)((u8 *)arg1 + 4);
-            *(u8 *)(temp_v0 + 4) = *(u8 *)((u8 *)arg1 + 9);
-        } else if (*(s32 *)((u8 *)arg1 + 4) == *(s32 *)temp_v0) {
-            u8 *dst = temp_v0;
+    } else if (arg2 == 0x2D) {
+        LightLinkSwap *swap = arg1;
 
-            *(s32 *)dst = *(s32 *)arg1;
-            *(u8 *)(dst + 4) = *(u8 *)((u8 *)arg1 + 8);
+        if (link->id == swap->oldId) {
+            link->id = swap->newId;
+            link->value = swap->newValue;
+        } else if (link->id == swap->newId) {
+            link->id = swap->oldId;
+            link->value = swap->oldValue;
         }
     }
-    callback = D_8008B358[*((u8 *)arg0 + 0x1D)];
+    callback = D_8008B358[arg0->link.kind];
     if (callback != 0) {
         callback(arg0, arg1, arg2);
     }
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_15161F4C */
-#pragma GLOBAL_ASM("asm/nonmatchings/effects/light/func_15161F4C.s")
 
 extern f32 D_800A6AF0;
 

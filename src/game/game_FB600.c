@@ -4,20 +4,37 @@
 /*
  * Reviewed source unit: src/game/game_FB600.c
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_buffer_stream_families.md
- *
- * TODO: Implement these source-unit functions:
- * - func_150CE150
- *
- * Unmatched members use generated GLOBAL_ASM placeholders below.
  */
 
 void *func_10022EC0(void *, const void *, u32);
-struct ColourFramebufferEffect;
-struct ColourFramebufferEffect *func_1515FF74();
 extern f32 D_800A07FC;
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_150CE150 CURRENT (6081) */
-void *func_150CE150(void *arg0, s16 arg1, u8 arg2) {
+typedef struct ColourFramebufferPayload {
+    u8 unk_00;
+    s8 unk_01;
+    s8 unk_02;
+    u8 unk_03[5];
+} ColourFramebufferPayload;
+
+typedef struct ColourFramebufferEffect {
+    u8 pad0[8];
+    struct ColourFramebufferEffect *next;
+    u8 padC[2];
+    ColourFramebufferPayload payload;
+    u8 pad16[2];
+} ColourFramebufferEffect;
+
+ColourFramebufferEffect *func_1515FF74(void *, s32, u8, s32);
+
+typedef struct {
+    s32 active;
+    u8 pad4[0x37];
+    u8 generation;
+    u8 pad3C[0x198];
+    s32 transform;
+} GameFB600LinkedObject;
+
+void *func_150CE150(GameFB600LinkedObject *arg0, s16 arg1, u8 arg2, s32 arg3) {
     struct {
         s8 field0;
         s8 field1;
@@ -35,37 +52,28 @@ void *func_150CE150(void *arg0, s16 arg1, u8 arg2) {
         s8 state;
         u8 pad15[0x8F0 - 0x15];
     } payload;
-    void *effect;
+    ColourFramebufferEffect *effect;
 
-    if (arg0 == 0) {
-        return 0;
+    if (arg0 == NULL) {
+        return NULL;
     }
+    payload.scale[0] = D_800A07FC;
+    payload.scale[1] = D_800A07FC;
     descriptor.field0 = 1;
     descriptor.field1 = 1;
     descriptor.field2 = 0;
+    descriptor.time = arg1;
     descriptor.mode = 2;
     payload.timer = 10000;
     payload.state = 0;
-    payload.scale[0] = D_800A07FC;
-    payload.scale[1] = D_800A07FC;
-    descriptor.time = arg1;
     payload.owner = arg0;
-    payload.type = *(u8 *)((u8 *)arg0 + 0x3B);
-    effect = func_1515FF74(&descriptor, 0x8F0, arg2);
-    if (effect != 0) {
-        effect = func_10022EC0((u8 *)effect + 0x18, &payload, 0x8F0);
+    payload.type = arg0->generation;
+    effect = func_1515FF74(&descriptor, 0x8F0, arg2, arg3);
+    if (effect != NULL) {
+        return func_10022EC0(effect + 1, &payload, 0x8F0);
     }
-    return effect;
+    // RULE-EXCEPTION: falling off the end, the effect == NULL path (beqz $v0 at 0x150CE1D8) reaches jr $ra with no move to $v0; return effect scores 410
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_150CE150 */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_FB600/func_150CE150.s")
-typedef struct {
-    s32 active;
-    u8 pad4[0x37];
-    u8 generation;
-    u8 pad3C[0x198];
-    s32 transform;
-} GameFB600LinkedObject;
 
 typedef struct GameFB600Remap {
     GameFB600LinkedObject *object;

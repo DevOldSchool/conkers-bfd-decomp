@@ -5,11 +5,6 @@
 /*
  * Reviewed source unit: src/game/game_1A8060.c
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_compact_display_resource_pairs.md
- *
- * TODO: Implement these source-unit functions:
- * - func_1517ABB0
- *
- * Unmatched members use generated GLOBAL_ASM placeholders below.
  */
 
 
@@ -60,54 +55,33 @@ extern u8 D_800A7230[];
 extern u16 D_800C4310[];
 void func_10004074(s32);
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_1517ABB0 CURRENT (2305) */
 void func_1517ABB0(void) {
-    u8 **groups = D_800DD460;
-    u8 *configs = D_800A7230;
-    u16 *counts = D_800C4310;
-    s32 groupIndex = 0;
+    s32 group;
 
-    do {
-        u8 *config = configs + groupIndex * 8;
-        if (*groups != 0) {
-            s32 setIndex = 0;
-            u16 setCount = counts[config[0]];
-            if (setCount > 0) {
-                do {
-                    s32 entryIndex = 0;
-                    u8 slotCount = config[1];
-                    if (slotCount > 0) {
-                        s32 setOffset = setIndex * 4;
-                        s32 entryOffset = 0;
-                        do {
-                            u8 *entry = *(u8 **)(*groups + setOffset) + entryOffset;
-                            s32 resource = *(s32 *)entry;
-                            if (resource != 0) {
-                                u8 timer = entry[4];
-                                if (timer != 0) {
-                                    entry[4] = timer - 1;
-                                    slotCount = config[1];
-                                } else {
-                                    func_10004074(resource);
-                                    *(s32 *)(*(u8 **)(*groups + setOffset) + entryOffset) = 0;
-                                    slotCount = config[1];
-                                }
-                            }
-                            entryIndex++;
-                            entryOffset += 8;
-                        } while (entryIndex < slotCount);
-                        setCount = counts[config[0]];
+    for (group = 0; group != 2; group++) {
+        Game1A8060Config *config = (Game1A8060Config *)&D_800A7230[group * 8];
+        if (D_800DD460[group] != NULL) {
+            s32 set;
+            s32 setCount = D_800C4310[config->set];
+            // RULE-EXCEPTION: refreshed bound copy, reference reloads the set count at the set-loop tail (lhu v0 at 0x1517ACAC) and keeps the group index (move s6,zero at 0x1517ABF4); testing D_800C4310[config->set] directly scores 1040
+            for (set = 0; set < setCount; set++, setCount = D_800C4310[config->set]) {
+                s32 slot;
+                s32 slotCount = config->slots;
+                // RULE-EXCEPTION: refreshed bound copy, reference reloads config->slots only after a store or call (lbu a1,1(s3) at 0x1517AC6C and 0x1517AC8C); testing config->slots directly scores 2370
+                for (slot = 0; slot < slotCount; slot++, slotCount = config->slots) {
+                    if (D_800DD460[group][set][slot].resource != 0) {
+                        if (D_800DD460[group][set][slot].timer != 0) {
+                            D_800DD460[group][set][slot].timer--;
+                        } else {
+                            func_10004074(D_800DD460[group][set][slot].resource);
+                            D_800DD460[group][set][slot].resource = 0;
+                        }
                     }
-                    setIndex++;
-                } while (setIndex < setCount);
+                }
             }
         }
-        groupIndex++;
-        groups++;
-    } while (groupIndex != 2);
+    }
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_1517ABB0 */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_1A8060/func_1517ABB0.s")
 s32 func_1517AD00(s32 arg0, s32 arg1, s32 arg2) {
     Game1A8060Blend *blend;
     Game1A8060Config *config;

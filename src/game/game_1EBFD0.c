@@ -4,11 +4,6 @@
 /*
  * Reviewed source unit: src/game/game_1EBFD0.c
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_recovered_pointer_helper_groups.md
- *
- * TODO: Implement these source-unit functions:
- * - func_151BECB8
- *
- * Unmatched members use generated GLOBAL_ASM placeholders below.
  */
 
 /* Call context: func_150A8050: unique active project prototype */
@@ -81,61 +76,63 @@ void func_151BEEE0(f32, f32 *, s32, u8, s32, s32, s32, s32, s32);
 extern Game1EBFD0Actor D_800CC2D0[];
 extern Game1EBFD0Actor D_800D1548;
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_151BECB8 CURRENT (436) */
 s32 func_151BECB8(Game1EBFD0Owner *arg0) {
-    Game1EBFD0Actor *actor;
-    Game1EBFD0Event *event;
-    f32 radius;
-    f32 height;
-    f32 position[3];
-    f32 delta[3];
     s32 ready;
-    s32 mode;
-
 
     ready = 1;
-    actor = D_800CC2D0;
-    do {
-        if (func_151BEE94(actor) != 0) {
-            event = &arg0->event;
-            func_1515C1A0(actor, position, &radius, &height);
-            delta[0] = position[0] - event->position[0];
-            delta[1] = position[1] - event->position[1];
-            delta[2] = position[2] - event->position[2];
-            if (func_15143E64(delta) - radius < 43.0f) {
-                func_15085710(actor->player, 3, event->value);
-                func_10010F30(0x511, 0x7D00, 0x40, 0, 0);
-                ready = 0;
-                func_151BF340(arg0->group, arg0->category);
-                func_151BF0C8(event->position);
-                switch (arg0->mode) {
-                case 0:
-                    mode = 0;
-                    break;
-                case 1:
-                    mode = 1;
-                    break;
-                case 2:
-                    mode = 2;
-                    break;
-                case 3:
-                    mode = 0;
-                    break;
-                default:
-                    mode = 0;
-                    break;
+    {
+        Game1EBFD0Actor *actor;
+        Game1EBFD0Event *event;
+        f32 distance;
+        f32 radius;
+        f32 height;
+        f32 position[3];
+        f32 delta[3];
+        f32 *target;
+        // RULE-EXCEPTION: once-used copy, origin sizes the frame to 0xb0 (151BECB8 addiu $sp,$sp,-0xB0); without it the frame is 0xa8 and scores 86
+        f32 *origin;
+        s32 mode;
+
+        actor = D_800CC2D0;
+        do {
+            if (func_151BEE94(actor) != 0) {
+                event = &arg0->event;
+                func_1515C1A0(actor, position, &radius, &height);
+                target = event->position;
+                origin = arg0->position;
+                delta[0] = position[0] - target[0];
+                delta[1] = position[1] - target[1];
+                delta[2] = position[2] - target[2];
+                distance = func_15143E64(delta) - radius;
+                if (distance < 43.0f) {
+                    func_15085710(actor->player, 3, event->value);
+                    func_10010F30(0x511, 0x7D00, 0x40, 0, 0);
+                    ready = 0;
+                    func_151BF340(arg0->group, arg0->category);
+                    func_151BF0C8(target);
+                    switch (arg0->mode) {
+                    case 1:
+                        mode = 1;
+                        break;
+                    case 2:
+                        mode = 2;
+                        break;
+                    case 0:
+                    case 3:
+                    default:
+                        mode = 0;
+                        break;
+                    }
+                    func_151BEEE0(event->scale, origin, arg0->fieldFC,
+                                  arg0->field11B, mode, arg0->flags & 0x10,
+                                  arg0->field60, arg0->group, arg0->category);
                 }
-                func_151BEEE0(event->scale, arg0->position, arg0->fieldFC,
-                              arg0->field11B, mode, arg0->flags & 0x10,
-                              arg0->field60, arg0->group, arg0->category);
             }
-        }
-        actor++;
-    } while (actor != &D_800D1548);
+            actor++;
+        } while (actor != &D_800D1548);
+    }
     return ready;
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_151BECB8 */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_1EBFD0/func_151BECB8.s")
 s32 func_151BEE94(void *arg0) {
     if (*(u8 *)((u8 *)arg0 + 0x127) == 0xFF) {
         return 0;

@@ -11,7 +11,6 @@
  * - func_150380C0
  * - func_15038620
  * - func_1503A08C
- * - func_1503A678
  * - func_1503A830
  *
  * Unmatched members use generated GLOBAL_ASM placeholders below.
@@ -940,45 +939,42 @@ typedef struct Game64120Motion {
     f32 one;
 } Game64120Motion;
 
-typedef union Game64120FloatBits {
-    f32 value;
-    u32 bits;
-} Game64120FloatBits;
-
 void func_150A7BC0(void *);
-void func_150A7CB0(void *, u32, u32, u32);
+void func_150A7CB0(void *, f32, f32, f32);
 void func_150A7A48(void *, void *, void *);
 void func_10023A10(void *, void *, s32);
 extern u8 D_80084404[];
 extern u8 D_800C3FFA;
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_1503A678 CURRENT (482) */
 void func_1503A678(void) {
-    Game64120FloatBits scaleZ;
-    Game64120FloatBits scaleY;
-    Game64120FloatBits scaleX;
+    f32 factor;
+    f32 inverse;
+    f32 scale[3];
+    Game64120Record *record;
+    Game64120Motion *motion;
     u8 transform[0x40];
     u8 transformed[0x40];
     f32 original[3];
-    Game64120Record *record;
-    Game64120Motion *motion;
-    f32 factor;
 
+    // RULE-EXCEPTION: once-used record pointer for the type test; indexing D_800CC2D0[D_800C3E78] there instead shrinks the frame from 0xD8 to 0xD0 (addiu sp,sp,-0xD8 at 0x1503A678) and swaps v1/v0 from 0x1503A6B8 (scores 176)
     record = &D_800CC2D0[D_800C3E78];
     if (record->unk_04 != 0x22) {
         return;
     }
-    factor = (f32)(u32)record->pad1D8[0x32] * 0.015625f + 1.0f;
+    factor = (u32)D_800CC2D0[D_800C3E78].pad1D8[0x32];
+    factor *= 0.015625f;
+    factor += 1.0f;
     if (D_800C3FFA == 0) {
-        scaleX.value = factor;
-        scaleY.value = 1.0f;
-        scaleZ.value = factor;
+        scale[0] = factor;
+        scale[1] = 1.0f;
+        scale[2] = factor;
     } else {
-        scaleX.value = 1.0f / factor;
-        scaleY.value = 1.0f;
-        scaleZ.value = scaleX.value;
+        inverse = 1.0f / factor;
+        scale[0] = inverse;
+        scale[1] = 1.0f;
+        scale[2] = inverse;
     }
-    motion = ((Game64120Motion *)record->output) + D_80084404[D_800C3FFA];
+    motion = ((Game64120Motion *)D_800CC2D0[D_800C3E78].output) + D_80084404[D_800C3FFA];
     motion->one = 1.0f;
     motion->zero0 = 0.0f;
     motion->zero1 = 0.0f;
@@ -987,7 +983,7 @@ void func_1503A678(void) {
     original[1] = motion->y;
     original[2] = motion->z;
     func_150A7BC0(transform);
-    func_150A7CB0(transform, scaleX.bits, scaleY.bits, scaleZ.bits);
+    func_150A7CB0(transform, scale[0], scale[1], scale[2]);
     func_150A7A48(motion, transform, transformed);
     func_10023A10(transformed, motion, 0x40);
     motion->x = original[0];
@@ -995,8 +991,6 @@ void func_1503A678(void) {
     motion->z = original[2];
     D_800C3FFA++;
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_1503A678 */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_64120/func_1503A678.s")
 void func_15036F34(void);
 void func_1503A678(void);
 extern u8 D_800C3FFA;

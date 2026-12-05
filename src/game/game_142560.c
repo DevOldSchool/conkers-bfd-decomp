@@ -4,11 +4,6 @@
 /*
  * Reviewed source unit: src/game/game_142560.c
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_pointer_table_runs.md
- *
- * TODO: Implement these source-unit functions:
- * - func_15115368
- *
- * Unmatched members use generated GLOBAL_ASM placeholders below.
  */
 
 void func_151150B0(s32 arg0) {
@@ -105,9 +100,14 @@ void func_151152A8(Game142560Actor *arg0) {
     }
 }
 f32 func_15047D60(f32);
-extern f32 D_800A2F90;
-extern f32 D_800A2F94;
-extern u8 D_800CC2D0[];
+typedef struct Game142560Player {
+    u8 pad0[0x14];
+    f32 x;
+    f32 y;
+    f32 z;
+} Game142560Player;
+
+extern Game142560Player D_800CC2D0;
 
 typedef struct Game142560Motion {
     f32 angle_x;
@@ -125,80 +125,72 @@ typedef struct Game142560Motion {
     s32 returning;
 } Game142560Motion;
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_15115368 CURRENT (5503) */
 void func_15115368(Game142560Motion *actor) {
-    f32 elapsed;
-    f32 phase;
-    f32 twice = 2.0f;
-    s32 packed;
     s32 start;
     s32 delay;
-    s32 end;
-    s32 timer;
-    s32 flags;
-    s32 saved_y;
-    u8 changed_flags;
+    f32 elapsed;
+    // RULE-EXCEPTION: constant-only local twice, the reference multiplies by a materialised 2.0f (lui at,0x4000 at 0x15115438, mul.s at 0x1511544C); the 2.0f literal folds to add.s and scores 1008
+    f32 twice = 2.0f;
 
-    packed = actor->packed;
-    delay = (s8)(packed >> 8);
-    flags = actor->flags & 4;
-    start = packed >> 24;
-    if (flags != 0) {
-        flags = actor->flags & 4;
+    start = actor->packed >> 24;
+    delay = (s8)(actor->packed >> 8);
+    if (actor->flags & 4) {
         actor->timer += D_800BE9E4;
     }
-    timer = actor->timer;
-    end = start + delay;
-    if (start >= timer) {
-        if (flags == 0 && timer != 0) {
+    if (actor->timer <= start) {
+        if (!(actor->flags & 4) && actor->timer != 0) {
             actor->timer = start;
         }
-    } else if (end >= timer) {
-        if (flags == 0) {
-            actor->timer = end;
+    } else if (actor->timer <= start + delay) {
+        if (!(actor->flags & 4)) {
+            actor->timer = start + delay;
         }
     } else {
-        if (flags == 0) {
-            timer += D_800BE9E4;
-            actor->timer = timer;
+        if (!(actor->flags & 4)) {
+            actor->timer += D_800BE9E4;
         }
-        elapsed = (f32)(timer - start - delay);
+        elapsed = actor->timer - start - delay;
         if (actor->returning == 0) {
-            phase = elapsed * D_800A2F90;
-            actor->angle_x = -3.0f * func_15047D60(phase * twice);
-            actor->angle_z = twice * func_15047D60(phase * 3.0f);
+            f32 sine;
+
+            sine = func_15047D60(elapsed * 0.628f * twice);
+            actor->angle_x = -3.0f * sine;
+            // RULE-EXCEPTION: reused local sine, the reference spills the shared phase to 0x1C($sp) (swc1 $fv1,0x1C($sp) at 0x15115454); separate sine_x/sine_z locals move it to 0x18 and score 8
+            sine = func_15047D60(elapsed * 0.628f * 3.0f);
+            actor->angle_z = twice * sine;
             if (elapsed > 10.0f) {
-                saved_y = actor->saved_y;
-                if (saved_y == 0) {
-                    saved_y = actor->y;
-                    actor->saved_y = saved_y;
+                if (actor->saved_y == 0) {
+                    actor->saved_y = actor->y;
                 }
-                packed = actor->packed;
-                actor->y -= (s8)(packed >> 16) * D_800BE9E4;
-                if ((packed & 0xFF) * 16 < saved_y - actor->y) {
+                actor->y -= (s8)(actor->packed >> 16) * D_800BE9E4;
+                if ((actor->packed & 0xFF) * 16 < actor->saved_y - actor->y) {
+                    actor->flags &= 0xFF9E;
+                    actor->flags |= 0x20;
                     actor->returning = 1;
-                    changed_flags = actor->flags & 0xFF9E;
-                    actor->flags = changed_flags;
-                    actor->flags = changed_flags | 0x20;
                 }
             }
         } else {
-            elapsed = *(f32 *)(D_800CC2D0 + 0x14) - (f32)actor->x;
-            phase = *(f32 *)(D_800CC2D0 + 0x1C) - (f32)actor->z;
-            elapsed *= elapsed;
-            phase *= phase;
-            if (D_800A2F94 < elapsed + phase) {
-                saved_y = actor->saved_y;
+            f32 dist;
+
+            {
+                f32 dx;
+                f32 dz;
+
+                dx = D_800CC2D0.x - actor->x;
+                dz = D_800CC2D0.z - actor->z;
+                // RULE-EXCEPTION: in-place square, the reference squares into the difference registers (mul.s $fv0,$fv0,$fv0 at 0x15115560); dist = dx * dx + dz * dz scores 230
+                dx *= dx;
+                dz *= dz;
+                dist = dx + dz;
+            }
+            if (250000.0f < dist) {
+                actor->flags &= 0xFF9E;
+                actor->flags |= 1;
+                actor->y = actor->saved_y;
                 actor->saved_y = 0;
-                changed_flags = actor->flags & 0xFF9E;
-                actor->flags = changed_flags;
-                actor->flags = changed_flags | 1;
                 actor->returning = 0;
                 actor->timer = 0;
-                actor->y = saved_y;
             }
         }
     }
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_15115368 */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_142560/func_15115368.s")

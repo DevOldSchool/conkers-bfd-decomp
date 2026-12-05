@@ -7,7 +7,6 @@
  *
  * TODO: Implement these source-unit functions:
  * - func_1507E2B0
- * - func_1507E7E4
  *
  * Unmatched members use generated GLOBAL_ASM placeholders below.
  */
@@ -210,7 +209,8 @@ typedef struct GameAB760State {
     u8 blinkControl1;
     u8 blinkCode0;
     u8 blinkCode1;
-    u8 pad6E[2];
+    u8 unk_6E;
+    u8 expression;
     u8 field_70;
     u8 expressionPriority;
     u16 expressionTimer;
@@ -239,35 +239,35 @@ void func_1507E73C(GameAB760State *arg0) {
         if (func_1507E6B8(arg0) != 0) {
             func_1507E2B0(arg0);
         }
-        if ((arg0->expressionTimer == 0) && (arg0->field_70 != arg0->pad6E[1])) {
+        if ((arg0->expressionTimer == 0) && (arg0->expression != arg0->field_70)) {
             func_1507EABC(arg0);
         }
     }
 }
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_1507E7E4 CURRENT (258) */
-void func_1507E7E4(GameAB760State *arg0, u8 arg1, u8 arg2, s32 arg3, s32 arg4) {
-    if (((arg1 != arg0->pad6E[1]) || (arg2 != arg0->expressionPriority) ||
-         (arg0->expressionTimer != (u16)arg3)) &&
-        ((arg2 == 3) || (arg0->pad6E[1] == arg0->field_70) ||
-         (arg0->pad6E[1] == arg1) || (arg0->expressionTimer == 0) ||
-         ((s32)arg0->expressionPriority < arg2))) {
-        if ((s32)arg1 < func_1507E968(arg0)) {
-            u8 *temp_v0 = func_1507E908(arg0, (s32)arg0->pad6E[1]);
-            if (temp_v0[4] != 0) {
-                u8 *temp_v0_2 = func_1507E9F8(arg0, 0);
-                if (temp_v0_2 != 0) {
-                    func_150302F0(arg0, (s32)temp_v0_2[temp_v0[4] - 1]);
+void func_1507E7E4(GameAB760State *actor, u8 expression, u8 priority, u16 timer, s32 morphDuration) {
+    u8 *previous;
+
+    if ((expression == actor->expression) && (priority == actor->expressionPriority) &&
+        (timer == actor->expressionTimer)) {
+        return;
+    }
+    if ((priority == 3) || (actor->expression == actor->field_70) || (actor->expression == expression) ||
+        (actor->expressionTimer == 0) || (actor->expressionPriority < priority)) {
+        if (expression < func_1507E968(actor)) {
+            previous = func_1507E908(actor, actor->expression);
+            if (previous[4] != 0) {
+                u8 *actionIds = func_1507E9F8(actor, 0);
+                if (actionIds != NULL) {
+                    func_150302F0(actor, actionIds[previous[4] - 1]);
                 }
             }
-            arg0->pad6E[1] = arg1;
-            arg0->expressionTimer = (u16)arg3;
-            arg0->expressionPriority = arg2;
-            func_1507E5C8(arg0->pad0, arg4);
+            actor->expression = expression;
+            actor->expressionTimer = timer;
+            actor->expressionPriority = priority;
+            func_1507E5C8(actor->pad0, morphDuration);
         }
     }
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_1507E7E4 */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_AB760/func_1507E7E4.s")
 
 /* Relocated eight-byte indexed-asset descriptor; field widths are unchanged. */
 typedef struct GameAB760ValueRecord {
@@ -350,7 +350,7 @@ void func_1507EA44(void *actor, s32 actionSelector, s32 actionParameterRaw) {
         }
     }
 }
-void func_1507E7E4(GameAB760State *, u8, u8, s32, s32);
+void func_1507E7E4(GameAB760State *, u8, u8, u16, s32);
 
 /* Descriptive role: actor_restore_default_expression.
  * Evidence: docs/evidence/assets/naming/character_expression_semantics.md.

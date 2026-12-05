@@ -4,11 +4,6 @@
 /*
  * Reviewed source unit: src/game/game_C9EC0.c
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_resource_dependency_core.md
- *
- * TODO: Implement these source-unit functions:
- * - func_1509CE64
- *
- * Unmatched members use generated GLOBAL_ASM placeholders below.
  */
 
 /* ROM-verified 0x14-byte records; names identify tasks/scenes when present. */
@@ -92,7 +87,7 @@ s32 func_1509CBD4(s32 arg0) {
     return 1;
 }
 extern s32 D_8008743C[];
-extern void func_1509CE64(s32 arg0, void (*arg1)(s32), s32 arg2);
+extern void func_1509CE64(s32 arg0, void (*arg1)(s32));
 void func_1509CCB4();
 
 void func_1509CC94(void) {
@@ -100,7 +95,7 @@ void func_1509CC94(void) {
 }
 
 void func_1509CCB4(s32 arg0) {
-    func_1509CE64(((ResourceDescriptorIdField *)D_8008743C)[arg0].packed_id, func_1509CCB4, arg0);
+    func_1509CE64(((ResourceDescriptorIdField *)D_8008743C)[arg0].packed_id, func_1509CCB4);
 }
 extern s32 D_80087440;
 extern u8 D_800D2E70[];
@@ -148,33 +143,15 @@ void func_1509CDDC(s32 arg0) {
         }
     } while (count != 0);
 }
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_1509CE64 CURRENT (640) */
-void func_1509CE64(s32 arg0, void (*arg1)(s32), s32 arg2) {
-    s32 var_s0;
-    u16 *var_s1;
-    u16 temp_s0;
-    u16 temp_t6;
-    u16 temp_t7;
-    u8 *temp_v0;
+void func_1509CE64(s32 arg0, void (*arg1)(s32)) {
+    u16 *deps = (u16 *)arg0;
 
-    temp_t6 = *(u16 *)arg0;
-    var_s1 = (u16 *)arg0;
-    var_s0 = temp_t6 & 0xFFFF;
-    if (temp_t6 != 0xFFFF) {
-        do {
-            arg1(var_s0);
-            temp_t7 = *var_s1;
-            var_s1 += 1;
-            *((u8 *)&D_800D2E70 + temp_t7) = 3;
-            temp_s0 = var_s1[-1];
-            temp_v0 = (u8 *)D_800D2E4C + ((s32)temp_s0 >> 3);
-            *temp_v0 |= (u8)(1 << (temp_s0 & 7));
-            var_s0 = *var_s1;
-        } while (var_s0 != 0xFFFF);
+    for (; *deps != 0xFFFF; deps++) {
+        arg1(*deps);
+        D_800D2E70[*deps] = 3;
+        ((u8 *)D_800D2E4C)[*deps >> 3] |= 1 << (*deps & 7);
     }
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_1509CE64 */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_C9EC0/func_1509CE64.s")
 s32 func_1502B6BC(u32 *, s32, u32 *, s32, s32, s32, s32);
 extern u8 *D_800D2FB0;
 

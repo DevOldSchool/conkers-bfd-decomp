@@ -8,7 +8,6 @@
  * TODO: Implement these source-unit functions:
  * - func_150B6C90
  * - func_150B6E3C
- * - func_150B7220
  *
  * Unmatched members use generated GLOBAL_ASM placeholders below.
  */
@@ -302,20 +301,18 @@ typedef struct {
 extern u8 D_80091924;
 extern s32 D_800BE638;
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_150B7220 CURRENT (4246) */
 void func_150B7220(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     GameE4070Descriptor descriptor;
-    s32 packed_x;
-    s32 packed_y;
+    s32 y;
     s32 extent;
-    s32 top, bottom, left, right;
+    s32 width;
 
-    packed_x = (u32)arg0 << 16;
-    packed_y = arg1 & 0xFFFF;
-    descriptor.field2A = 0x1000;
+    // RULE-EXCEPTION: copy of arg1, the reference keeps it in callee-saved $s2 (or $s2,$a1,$zero at 0x150B7230) and needs the 0x80 frame; using arg1 throughout gives frame 0x70 (scores 4018)
+    y = arg1;
     descriptor.resource = &D_80091924;
-    descriptor.field08 = packed_x | packed_y;
+    descriptor.field08 = (arg0 << 16) | (y & 0xFFFF);
     descriptor.field28 = 0x1000;
+    descriptor.field2A = 0x1000;
     descriptor.field0C = arg2;
     descriptor.position[0] = arg2;
     descriptor.position[2] = 0;
@@ -331,38 +328,34 @@ void func_150B7220(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     descriptor.field35 = 0xFF;
     descriptor.field36 = 7;
     descriptor.field37 = 0x11;
-    if (arg0 < (D_800BE638 >> 1)) {
-        extent = D_800BE638 - arg0;
+    width = D_800BE638;
+    if (arg0 < (width >> 1)) {
+        extent = width - arg0;
     } else {
         extent = arg0;
     }
-    top = arg1 - extent;
-    descriptor.field10 = packed_x | (top & 0xFFFF);
+    descriptor.field10 = (arg0 << 16) | ((y - extent) & 0xFFFF);
     descriptor.field39 = 0;
     descriptor.position[1] = 0;
     descriptor.scale_x = arg0;
-    descriptor.scale_y = top;
+    descriptor.scale_y = y - extent;
     func_15169900(&descriptor, arg3);
-    bottom = arg1 + extent;
-    descriptor.field10 = packed_x | (bottom & 0xFFFF);
+    descriptor.field10 = (arg0 << 16) | ((y + extent) & 0xFFFF);
     descriptor.field39 = 8;
-    descriptor.scale_y = bottom;
+    descriptor.scale_y = y + extent;
     func_15169900(&descriptor, arg3);
-    left = arg0 - extent;
-    descriptor.scale_x = left;
-    descriptor.field10 = ((u32)left << 16) | packed_y;
+    descriptor.scale_x = arg0 - extent;
+    // RULE-EXCEPTION: arg1 read directly beside its copy y, it lowers y's priority so extent takes $s1 (subu $s1,$v0,$s0 at 0x150B72E0); y here swaps $s1/$s2 (scores 73)
+    descriptor.field10 = ((arg0 - extent) << 16) | (arg1 & 0xFFFF);
     descriptor.field39 = 4;
     descriptor.position[1] = 0x100;
-    descriptor.scale_y = arg1;
+    descriptor.scale_y = y;
     func_15169900(&descriptor, arg3);
-    right = arg0 + extent;
-    descriptor.field10 = ((u32)right << 16) | packed_y;
+    descriptor.field10 = ((arg0 + extent) << 16) | (y & 0xFFFF);
     descriptor.field39 = 0;
-    descriptor.scale_x = right;
+    descriptor.scale_x = arg0 + extent;
     func_15169900(&descriptor, arg3);
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_150B7220 */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_E4070/func_150B7220.s")
 void func_150B73F0(void *arg0) {
     s16 target_y;
     s16 target_x;

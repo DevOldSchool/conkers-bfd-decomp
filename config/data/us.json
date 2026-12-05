@@ -366,6 +366,16 @@
         }
       },
       {
+        "address": "0x80084480",
+        "section": ".data",
+        "owner": {
+          "sources": [
+            "src/game/game_6CEA0.c",
+            "src/done/game/game_6CEA0.c"
+          ]
+        }
+      },
+      {
         "address": "0x80085EA0",
         "section": ".data",
         "owner": {
@@ -612,6 +622,16 @@
         }
       },
       {
+        "address": "0x8008CC20",
+        "section": ".data",
+        "owner": {
+          "sources": [
+            "src/game/game_19EDA0.c",
+            "src/done/game/game_19EDA0.c"
+          ]
+        }
+      },
+      {
         "address": "0x8008D580",
         "section": ".data",
         "owner": {
@@ -778,6 +798,16 @@
         }
       },
       {
+        "address": "0x80095A00",
+        "section": ".rodata",
+        "owner": {
+          "sources": [
+            "src/game/game_33990.c",
+            "src/done/game/game_33990.c"
+          ]
+        }
+      },
+      {
         "address": "0x80095A30",
         "section": ".rodata",
         "owner": {
@@ -904,6 +934,16 @@
           "sources": [
             "src/game/game_476D0.c",
             "src/done/game/game_476D0.c"
+          ]
+        }
+      },
+      {
+        "address": "0x80096964",
+        "section": ".rodata",
+        "owner": {
+          "sources": [
+            "src/game/game_48FD0.c",
+            "src/done/game/game_48FD0.c"
           ]
         }
       },
@@ -2267,7 +2307,7 @@
       },
       {
         "address": "0x800A1D98",
-        "section": ".rodata.127060_34",
+        "section": ".rodata.127060_38",
         "owner": {
           "sources": [
             "src/game/game_127060.c",
@@ -2277,7 +2317,7 @@
       },
       {
         "address": "0x800A1DC0",
-        "section": ".rodata.127060_54",
+        "section": ".rodata.127060_58",
         "owner": {
           "sources": [
             "src/game/game_127060.c",
@@ -2426,12 +2466,32 @@
         }
       },
       {
+        "address": "0x800A2CC0",
+        "section": ".rodata",
+        "owner": {
+          "sources": [
+            "src/game/game_139410.c",
+            "src/done/game/game_139410.c"
+          ]
+        }
+      },
+      {
         "address": "0x800A2F24",
         "section": ".rodata",
         "owner": {
           "sources": [
             "src/game/game_13D350.c",
             "src/done/game/game_13D350.c"
+          ]
+        }
+      },
+      {
+        "address": "0x800A2F90",
+        "section": ".rodata",
+        "owner": {
+          "sources": [
+            "src/game/game_142560.c",
+            "src/done/game/game_142560.c"
           ]
         }
       },
@@ -2716,7 +2776,7 @@
         }
       },
       {
-        "address": "0x800A5648",
+        "address": "0x800A562C",
         "section": ".rodata.16ee20_258",
         "owner": {
           "sources": [
@@ -2726,8 +2786,18 @@
         }
       },
       {
+        "address": "0x800A5648",
+        "section": ".rodata.16ee20_270",
+        "owner": {
+          "sources": [
+            "src/game/game_16EE20.c",
+            "src/done/game/game_16EE20.c"
+          ]
+        }
+      },
+      {
         "address": "0x800A565C",
-        "section": ".rodata.16ee20_26c",
+        "section": ".rodata.16ee20_284",
         "owner": {
           "sources": [
             "src/game/game_16EE20.c",
@@ -2737,7 +2807,7 @@
       },
       {
         "address": "0x800A56A0",
-        "section": ".rodata.16ee20_2a4",
+        "section": ".rodata.16ee20_2bc",
         "owner": {
           "sources": [
             "src/game/game_16EE20.c",
@@ -3486,18 +3556,8 @@
         }
       },
       {
-        "address": "0x800AA3B8",
+        "address": "0x800AA3B0",
         "section": ".rodata.holtenrope_18",
-        "owner": {
-          "sources": [
-            "src/game/effects/holtenrope.c",
-            "src/done/game/effects/holtenrope.c"
-          ]
-        }
-      },
-      {
-        "address": "0x800AA3C4",
-        "section": ".rodata.holtenrope_24",
         "owner": {
           "sources": [
             "src/game/effects/holtenrope.c",
@@ -3582,6 +3642,16 @@
           "sources": [
             "src/game/game_1E6260.c",
             "src/done/game/game_1E6260.c"
+          ]
+        }
+      },
+      {
+        "address": "0x800AA580",
+        "section": ".rodata",
+        "owner": {
+          "sources": [
+            "src/game/game_1E6B40.c",
+            "src/done/game/game_1E6B40.c"
           ]
         }
       },
@@ -3896,7 +3966,7 @@
         }
       },
       {
-        "address": "0x800AB9BC",
+        "address": "0x800AB994",
         "section": ".rodata",
         "owner": {
           "sources": [

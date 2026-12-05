@@ -14,9 +14,7 @@
  *
  * TODO: Implement these source-unit functions:
  * - func_15141A7C
- * - func_1514306C
  * - func_15145740
- * - func_15145AD8
  *
  * Unmatched members use generated GLOBAL_ASM placeholders below.
  */
@@ -764,33 +762,37 @@ typedef struct {
 } Game16EE20PointerGroup;
 extern Game16EE20PointerGroup D_80090B60[];
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_1514306C CURRENT (20) */
+typedef union Game16EE20Slot {
+    s32 *table;
+    u32 raw;
+} Game16EE20Slot;
+
 s32 func_1514306C(s32 arg0, s32 arg1, s32 arg2, u8 arg3) {
     s32 value;
-    u32 address;
+    s32 *table;
 
     switch (arg3) {
-    case 1:
+    case 4:
         value = D_800915B0;
         break;
-    case 2:
+    case 3:
         value = D_80091514;
         break;
-    case 3:
+    case 1:
         value = 0;
         break;
-    case 4:
+    case 2:
         value = D_80091564[arg1];
         break;
     case 5:
         value = arg1;
         break;
     case 6:
-        address = *(u32 *)arg0;
-        if (address >= 0x10000000U) {
-            value = ((s32 *)address)[arg2];
+        table = ((Game16EE20Slot *)arg0)->table;
+        if (((Game16EE20Slot *)arg0)->raw >= 0x10000000U) {
+            value = table[arg2];
         } else {
-            value = (*(u32 *)arg0);
+            value = ((Game16EE20Slot *)arg0)->raw;
         }
         break;
     default:
@@ -799,8 +801,6 @@ s32 func_1514306C(s32 arg0, s32 arg1, s32 arg2, u8 arg3) {
     }
     return value;
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_1514306C */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_16EE20/func_1514306C.s")
 void func_150A7960(void *, f32, f32, f32, f32 *, f32 *, f32 *);
 void func_151EFEB8(void *, s32);
 extern s32 D_800DCA00;
@@ -2096,31 +2096,29 @@ typedef struct Game145AD8Locals {
 
 void func_1515C1A0(void *, void *, f32 *, f32 *);
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_15145AD8 CURRENT (787) */
-s32 func_15145AD8(Vec3f *arg0, Vec3f *arg1,
-                   u8 *arg2, f32 *arg3, f32 *arg4, f32 *arg5,
-                   f32 *arg6, Vec3f *arg7) {
-    Vec3f sp7C;
-    f32 sp78;
-    f32 sp74;
-    Vec3f first;
-    Vec3f second;
-    Vec3f thirdVector;
-    f32 sp4C;
-    f32 sp48;
-    f32 sp44;
-    f32 scale;
-    f32 sp3C;
-    f32 sp38;
+typedef struct Game145AD8Actor {
+    u8 unk_00[0xDC];
+    f32 unk_DC;
+    f32 unk_E0;
+} Game145AD8Actor;
 
-    if (arg5 != 0) {
-        arg5 = &sp78;
+s32 func_15145AD8(Vec3f *arg0, Vec3f *arg1, Game145AD8Actor *arg2, Vec3f *arg3, Vec3f *arg4, f32 *arg5, f32 *arg6,
+                  Vec3f *arg7) {
+    Vec3f position;
+    f32 radius;
+    f32 height;
+
+    // RULE-EXCEPTION: reuse, arg5 takes &radius in its own home (0x15145B04 sw $t7,0x9C($sp)); a separate pointer local scores 2675
+    if (arg5 != NULL) {
+        arg5 = &radius;
     }
-    if (arg6 != 0) {
-        arg6 = &sp74;
+    // RULE-EXCEPTION: reuse, arg6 takes &height in its own home (0x15145B34 sw $a3,0xA0($sp)); a separate pointer local scores 1609
+    if (arg6 != NULL) {
+        arg6 = &height;
     }
-    if (arg7 != 0) {
-        arg7 = &sp7C;
+    // RULE-EXCEPTION: reuse, arg7 takes &position in $s0 loaded from its home (0x15145B28 addiu $s0,$sp,0x7C); a separate pointer local scores 587
+    if (arg7 != NULL) {
+        arg7 = &position;
     }
     func_1515C1A0(arg2, arg7, arg5, arg6);
     if (*arg6 == 0.0f) {
@@ -2129,32 +2127,42 @@ s32 func_15145AD8(Vec3f *arg0, Vec3f *arg1,
     if (*arg5 == 0.0f) {
         return 0;
     }
-    scale = *(f32 *)(arg2 + 0xDC);
-    sp3C = *(f32 *)(arg2 + 0xE0);
-    first.x = arg0->x;
-    first.y = arg0->y * scale;
-    first.z = arg0->z;
-    second.x = arg1->x;
-    second.y = arg1->y * scale;
-    second.z = arg1->z;
-    if (func_15145128(&second, &second,
-                      &sp4C, &sp38) == 0) {
-        return 0;
+    {
+        Vec3f start;
+        Vec3f direction;
+        Vec3f center;
+        f32 length;
+        f32 nearHit;
+        f32 farHit;
+        f32 scale;
+        f32 unscale;
+
+        scale = arg2->unk_DC;
+        unscale = arg2->unk_E0;
+        start.x = arg0->x;
+        start.y = arg0->y * scale;
+        start.z = arg0->z;
+        direction.x = arg1->x;
+        direction.y = arg1->y * scale;
+        direction.z = arg1->z;
+        {
+            f32 inverse;
+
+            if (func_15145128(&direction, &direction, &length, &inverse) == 0) {
+                return 0;
+            }
+            center.x = arg7->x;
+            center.y = arg7->y * scale;
+            center.z = arg7->z;
+            if (func_151451F0(&start, &direction, &center, *arg5, length, arg3, arg4, &nearHit, &farHit) == 0) {
+                return 0;
+            }
+            arg3->y *= unscale;
+            arg4->y *= unscale;
+            return 1;
+        }
     }
-    thirdVector.x = arg7->x;
-    thirdVector.y = arg7->y * scale;
-    thirdVector.z = arg7->z;
-    if (func_151451F0(&first, &second, &thirdVector,
-                      *arg5, sp4C, (Vec3f *)arg3, (Vec3f *)arg4,
-                      &sp48, &sp44) == 0) {
-        return 0;
-    }
-    arg3[1] *= sp3C;
-    arg4[1] *= sp3C;
-    return 1;
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_15145AD8 */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_16EE20/func_15145AD8.s")
 extern s32 D_800DBEF4;
 
 s32 func_15145C90(s32 arg0) {

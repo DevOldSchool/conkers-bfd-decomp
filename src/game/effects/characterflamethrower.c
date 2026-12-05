@@ -12,7 +12,6 @@
  *
  * TODO: Implement these source-unit functions:
  * - func_15195AA8
- * - func_15195DD4
  * - func_15195FF0
  * - func_15196B4C
  * - func_15198110
@@ -445,14 +444,14 @@ void func_15195D00(CharacterFlamethrowerDispatch *owner, s32 identity, s32 kind,
 extern u8 D_800BEAC0;
 s32 func_15195868(Gfx *, s32, s32, s32 *);
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_15195DD4 CURRENT (1720) */
 CharacterFlamethrowerPanel *func_15195DD4(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6) {
-    s32 dimensions;
-    s32 index;
-    s16 short_index;
-    s32 count;
     s32 occurrence;
+    s32 index;
+    s32 dimensions;
+    s32 count;
     s32 key;
+    s32 position;
+    // RULE-EXCEPTION: uninitialised read, panel is returned unset when the first lookup fails; the reference loads its never-stored home (lw $s0,0x44($sp) at 0x15195E34), panel = 0 adds move $s0,$zero (scores 410)
     CharacterFlamethrowerPanel *panel;
 
     occurrence = arg3;
@@ -465,63 +464,50 @@ CharacterFlamethrowerPanel *func_15195DD4(s32 arg0, s32 arg1, s32 arg2, s32 arg3
     if (arg3 == -1) {
         occurrence = 0;
     }
-scan:
-    index = func_15195868(arg0, arg1, occurrence, &count);
-    if (index == -1) {
-        arg3 = 0;
-        goto next;
-    }
-    if (arg1 == 0) {
-        arg1 = D_800E08F0;
-    }
-    if (arg4 != 0) {
-        key = -1;
-    } else {
-        key = arg1;
-    }
-    panel = (CharacterFlamethrowerPanel *)D_800E08E8;
-    short_index = index;
-    if (panel != 0 && key != panel->identity) {
-search:
-        panel = (CharacterFlamethrowerPanel *)panel->links.previous;
-        if (panel != 0) {
-            if (key != panel->identity) {
-                goto search;
+    do {
+        index = func_15195868((Gfx *)arg0, arg1, occurrence, &count);
+        if (index == -1) {
+            arg3 = 0;
+            continue;
+        }
+        if (arg1 == 0) {
+            arg1 = D_800E08F0;
+        }
+        if (arg4 != 0) {
+            key = -1;
+        } else {
+            key = arg1;
+        }
+        panel = (CharacterFlamethrowerPanel *)D_800E08E8;
+        while (panel != 0 && key != panel->identity) {
+            panel = (CharacterFlamethrowerPanel *)panel->links.previous;
+        }
+        dimensions = ((Gfx *)arg0)[index].words.w1;
+        position = ((Gfx *)arg0)[index].words.w0;
+        if (panel == 0) {
+            panel = func_15195984(arg1, dimensions, position, arg2);
+            if (panel != 0) {
+                arg4 = 0;
+                panel->control12 = arg5;
+                panel->control13 = arg6;
+            } else {
+                return 0;
             }
-        }
-    }
-    key = arg0 + index * 8;
-    dimensions = *(s32 *)(key + 4);
-    key = *(s32 *)key;
-    if (panel == 0) {
-        panel = func_15195984(arg1, dimensions, key, arg2);
-        if (panel != 0) {
+        } else {
+            index = func_15195A84(index, (s32)panel, dimensions, arg2);
             arg4 = 0;
-            panel->control12 = arg5;
-            panel->control13 = arg6;
-            goto bind;
         }
-        return 0;
-    }
-    arg4 = 0;
-    index = func_15195A84(short_index, (s32)panel, dimensions, arg2);
-bind:
-    if (panel->active < count) {
-        panel->active = count;
-    }
-    func_15195D00((CharacterFlamethrowerDispatch *)panel, arg0, index, count);
-    occurrence++;
-next:
-    if (arg3 != -1) {
-        if (arg1 == D_800E08F0) {
-            D_800E08F0--;
+        if (panel->active < count) {
+            panel->active = count;
         }
-        return panel;
+        func_15195D00((CharacterFlamethrowerDispatch *)panel, arg0, index, count);
+        occurrence++;
+    } while (arg3 == -1);
+    if (arg1 == D_800E08F0) {
+        D_800E08F0--;
     }
-    goto scan;
+    return panel;
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_15195DD4 */
-#pragma GLOBAL_ASM("asm/nonmatchings/effects/characterflamethrower/func_15195DD4.s")
 
 
 CharacterFlamethrowerPanel *func_15195FB0(

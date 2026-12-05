@@ -4,11 +4,6 @@
 /*
  * Reviewed source unit: src/game/game_204310.c
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_pointer_selected_subranges.md
- *
- * TODO: Implement these source-unit functions:
- * - func_151D7000
- *
- * Unmatched members use generated GLOBAL_ASM placeholders below.
  */
 
 f32 func_15144AA8(s32);
@@ -41,35 +36,57 @@ s32 func_151D6E60(u8 *arg0) {
 }
 void func_15042D78(u8);
 void func_150432CC(s32, s32);
-extern s32 D_800AB254;
+extern u8 D_800AB254[];
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_151D7000 CURRENT (626) */
-s32 func_151D7000(u8 *arg0) {
-    u8 *entry;
-    u8 *object;
+typedef struct Game204310Object {
+    s32 unk_00;
+    u8 unk_04[0x37];
+    u8 unk_3B;
+} Game204310Object;
+
+typedef struct Game204310Entry {
+    Game204310Object *object;
+    u8 unk_04;
+    u8 unk_05[3];
+    s32 unk_08;
+    s16 unk_0C;
+    s16 unk_0E;
+} Game204310Entry;
+
+typedef struct Game204310Actor {
+    u8 unk_00[0xE];
+    s16 unk_0E;
+    u8 unk_10[0x38];
+    Game204310Entry *unk_48;
+} Game204310Actor;
+
+// RULE-EXCEPTION: falling off the end, the reference leaves $v0 unset after jal func_15042E3C (0x151D70B4); return 1 inserts li $v0,1 (scores 200)
+s32 func_151D7000(Game204310Actor *arg0) {
+    s32 amount;
+    Game204310Entry *entry;
+    Game204310Object *object;
     s16 value;
-    s16 limit;
 
-    entry = *(u8 **)(arg0 + 0x48);
-    object = *(u8 **)entry;
-    if ((*(s32 *)object == 0) || (entry[4] != object[0x3B])) {
+    entry = arg0->unk_48;
+    object = entry->object;
+    if (object->unk_00 == 0 || object->unk_3B != entry->unk_04) {
         return 0;
     }
-    limit = *(s16 *)(arg0 + 0xE);
-    value = 0xFF;
-    if (limit < *(s16 *)(entry + 0xC)) {
-        value = *(s16 *)(entry + 0xE) * limit;
+    if (arg0->unk_0E < entry->unk_0C) {
+        value = arg0->unk_0E * entry->unk_0E;
         if (value < 0) {
             value = 0;
         }
+    } else {
+        value = 0xFF;
     }
     func_150432CC((s32)object, 0x109);
-    func_1504332C(0x32, 0x7D, 0x1C, (u8)value);
+    func_1504332C(0x32, 0x7D, 0x1C, value);
     func_15042D78(0x81);
-    func_15042E3C((s32)&D_800AB254, *(s32 *)(entry + 8));
+    // RULE-EXCEPTION: once-used copy, its slot puts value at 0x1A($sp) (0x151D707C sh $v0,0x1A($sp)); passing entry->unk_08 directly moves it to 0x1E (scores 8)
+    amount = entry->unk_08;
+    func_15042E3C(D_800AB254, amount);
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_151D7000 */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_204310/func_151D7000.s")
 void func_15169850(s32 arg0, u8 arg1, s32 arg2, s32 arg3, s32 arg4);
 
 void func_151D70CC(void *arg0, s32 arg1, u8 arg2) {
