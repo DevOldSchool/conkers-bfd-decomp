@@ -3872,15 +3872,15 @@
         "func_15017B20",
         "func_15017FA4"
       ],
-      "integration": "mixed",
+      "integration": "c",
       "regions": {
         "us": {
           "end": "0x183D0",
           "start": "0x17790",
-          "state": "candidate"
+          "state": "complete"
         }
       },
-      "source": "src/game/game_44C40.c"
+      "source": "src/done/game/game_44C40.c"
     },
     {
       "boundary_evidence": {

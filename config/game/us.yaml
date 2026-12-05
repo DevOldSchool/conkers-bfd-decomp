@@ -141,7 +141,7 @@ segments:
       - [0x16850, c, game/game_43D00]
       - [0x17300, c, done/game/game_447B0]
       - [0x175E0, c, done/game/game_44A90]
-      - [0x17790, c, game/game_44C40]
+      - [0x17790, c, done/game/game_44C40]
       - [0x183D0, c, game/game_45880]
       - [0x186D0, c, game/game_45B80]
       - [0x1A220, c, done/game/game_476D0]
