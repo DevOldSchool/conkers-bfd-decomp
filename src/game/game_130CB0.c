@@ -8,7 +8,6 @@
 
 void func_100226F0(void *arg0, s32 arg1);
 extern u16 D_800D9AB0[];
-extern u16 D_800D9AB4[];
 extern s32 D_800BE9E4;
 
 void func_15103800(void) {

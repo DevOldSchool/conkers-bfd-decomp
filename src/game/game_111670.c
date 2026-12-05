@@ -4,11 +4,6 @@
 /*
  * Reviewed source unit: src/game/game_111670.c
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_state_resource_helpers.md
- *
- * TODO: Implement these source-unit functions:
- * - func_150E5810
- *
- * Unmatched members use generated GLOBAL_ASM placeholders below.
  */
 
 f32 func_15047D60(f32);
@@ -642,59 +637,56 @@ void func_15049148(void *, f32, void *);
 f32 func_150AD900(f32 *, f32 *);
 f32 func_150AD930(void *);
 void func_15049350(Game111670Triangle);
-extern f32 D_800A1160, D_800A1164, D_800A1168;
 extern f32 D_800CC210, D_800CC214, D_800CC218;
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_150E5810 CURRENT (942) */
 s32 func_150E5810(Game111670Motion *motion, s32 unused1, s32 unused2, s32 unused3,
                   f32 height, Game111670PackedPoint *vertices) {
     Game111670Triangle triangle;
-    f32 value;
-    f32 vertical;
-    f32 factor;
-    register s32 i;
-    f32 velocity[3];
-    f32 normal[3];
-    f32 unit[3];
+    s32 i;
 
-    motion->height = motion->heightFactor * D_800A1160 + height;
-    vertical = motion->velocity[1];
-    if (vertical > -2.0f) {
+    motion->height = motion->heightFactor * 1.1f + height;
+    if (motion->velocity[1] > -2.0f) {
         motion->velocity[0] = 0.0f;
         motion->flags &= ~0x6FU;
         motion->velocity[1] = 0.0f;
         motion->velocity[2] = 0.0f;
     } else {
-        if (vertices != 0) {
-            for (i = 0; i != 3; i++) {
+        f32 value;
+
+        if (vertices != NULL) {
+            f32 mag;
+            f32 dot;
+            f32 velocity[3];
+            Vec3f normal;
+            f32 unit[3];
+
+            for (i = 0; i < 3; i++) {
                 triangle.vertices[i].values[0] = vertices[i].values[0];
                 triangle.vertices[i].values[1] = vertices[i].values[1];
                 triangle.vertices[i].values[2] = vertices[i].values[2];
             }
             func_15049350(triangle);
-            normal[0] = -D_800CC210;
-            normal[1] = -D_800CC214;
-            normal[2] = -D_800CC218;
-            value = func_150AD930(normal);
-            if (D_800A1164 < value) {
-                func_15049148(normal, 1.0f / value, unit);
+            normal.x = -D_800CC210;
+            normal.y = -D_800CC214;
+            normal.z = -D_800CC218;
+            mag = func_150AD930(&normal);
+            if (0.00001f < mag) {
+                func_15049148(&normal, 1.0f / mag, unit);
                 velocity[0] = motion->velocity[0];
                 velocity[1] = motion->velocity[1];
                 velocity[2] = motion->velocity[2];
-                func_15049148(unit,
-                              2.0f * func_150AD900(unit, velocity),
-                              normal);
-                func_15048F58(velocity, normal, normal);
+                dot = func_150AD900(unit, velocity);
+                func_15049148(unit, 2.0f * dot, &normal);
+                func_15048F58(velocity, &normal, &normal);
                 value = motion->bounce;
-                factor = D_800A1168;
-                motion->velocity[0] = value * normal[0] * factor;
-                motion->velocity[1] = value * normal[1];
-                motion->velocity[2] = value * normal[2] * factor;
+                motion->velocity[0] = value * normal.x * 0.8f;
+                motion->velocity[1] = value * normal.y;
+                motion->velocity[2] = value * normal.z * 0.8f;
             }
         } else {
             value = motion->bounce;
             motion->velocity[0] *= value;
-            motion->velocity[1] = -vertical * value;
+            motion->velocity[1] = -motion->velocity[1] * value;
             motion->velocity[2] *= value;
         }
         value = motion->bounce;
@@ -704,5 +696,3 @@ s32 func_150E5810(Game111670Motion *motion, s32 unused1, s32 unused2, s32 unused
     }
     return 1;
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_150E5810 */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_111670/func_150E5810.s")

@@ -1786,6 +1786,26 @@
         }
       },
       {
+        "address": "0x8009F950",
+        "section": ".rodata.pipeexplode_0",
+        "owner": {
+          "sources": [
+            "src/game/effects/pipeexplode.c",
+            "src/done/game/effects/pipeexplode.c"
+          ]
+        }
+      },
+      {
+        "address": "0x8009FB40",
+        "section": ".rodata.pipeexplode_18",
+        "owner": {
+          "sources": [
+            "src/game/effects/pipeexplode.c",
+            "src/done/game/effects/pipeexplode.c"
+          ]
+        }
+      },
+      {
         "address": "0x8009FCBC",
         "section": ".rodata",
         "owner": {
@@ -1982,6 +2002,16 @@
           "sources": [
             "src/game/game_F52B0.c",
             "src/done/game/game_F52B0.c"
+          ]
+        }
+      },
+      {
+        "address": "0x800A052C",
+        "section": ".rodata",
+        "owner": {
+          "sources": [
+            "src/game/game_F5D80.c",
+            "src/done/game/game_F5D80.c"
           ]
         }
       },
@@ -2782,6 +2812,16 @@
           "sources": [
             "src/game/game_157840.c",
             "src/done/game/game_157840.c"
+          ]
+        }
+      },
+      {
+        "address": "0x800A36A0",
+        "section": ".rodata",
+        "owner": {
+          "sources": [
+            "src/game/game_159940.c",
+            "src/done/game/game_159940.c"
           ]
         }
       },

@@ -34,6 +34,8 @@ s32 func_15104634(f32 arg0, f32 arg1, f32 arg2, f32 *arg3) {
     s32 j;
     s32 k;
     s32 best;
+    /* Frame evidence: the reference keeps &selected at sp+0x78 in a 0xE0 frame and only [20] scores 0,
+     * although func_150A3A70 caps the surface count at 40. */
     s32 selected[20];
     f32 x[3];
     f32 z[3];

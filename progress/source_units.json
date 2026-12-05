@@ -250,7 +250,7 @@
         "us": {
           "end": "0xB3AB0",
           "start": "0xB2740",
-          "state": "in_progress"
+          "state": "candidate"
         }
       },
       "source": "src/game/effects/pipeexplode.c"
@@ -6876,7 +6876,7 @@
         "us": {
           "end": "0xFF840",
           "start": "0xFED30",
-          "state": "in_progress"
+          "state": "candidate"
         }
       },
       "source": "src/game/game_12C1E0.c"
@@ -7605,7 +7605,7 @@
         "us": {
           "end": "0x12D380",
           "start": "0x12C490",
-          "state": "in_progress"
+          "state": "candidate"
         }
       },
       "source": "src/game/game_159940.c"
@@ -7662,7 +7662,7 @@
         "us": {
           "end": "0xE5AE0",
           "start": "0xE41C0",
-          "state": "in_progress"
+          "state": "candidate"
         }
       },
       "source": "src/game/game_111670.c"
@@ -7738,7 +7738,7 @@
         "us": {
           "end": "0xB6110",
           "start": "0xB5950",
-          "state": "in_progress"
+          "state": "candidate"
         }
       },
       "source": "src/game/game_E2E00.c"
@@ -9672,7 +9672,7 @@
         "us": {
           "end": "0x1B9F00",
           "start": "0x1B9690",
-          "state": "in_progress"
+          "state": "candidate"
         }
       },
       "source": "src/game/game_1E6B40.c"
@@ -14332,7 +14332,7 @@
         "us": {
           "end": "0x119FC0",
           "start": "0x1177C0",
-          "state": "in_progress"
+          "state": "candidate"
         }
       },
       "source": "src/game/game_144C70.c"
@@ -15937,7 +15937,7 @@
         "us": {
           "end": "0x1903D0",
           "start": "0x18F1A0",
-          "state": "in_progress"
+          "state": "candidate"
         }
       },
       "source": "src/game/game_1BC650.c"
@@ -16367,7 +16367,7 @@
         "us": {
           "end": "0xD6730",
           "start": "0xD5440",
-          "state": "in_progress"
+          "state": "candidate"
         }
       },
       "source": "src/game/game_1028F0.c"

@@ -6,7 +6,6 @@
  * Boundary evidence: docs/evidence/boundaries/game/mapping/game_remaining_upstream_c_groups.md
  *
  * TODO: Implement these source-unit functions:
- * - func_151D9014
  * - func_151D9B8C
  *
  * Unmatched members use generated GLOBAL_ASM placeholders below.
@@ -145,6 +144,11 @@ typedef struct Game1D9014Motion {
     u8 pad1A[2];
 } Game1D9014Motion;
 
+typedef struct Game1D9014Effect {
+    u8 unk_0[0xA8];
+    Game1D9014Motion motion;
+} Game1D9014Effect;
+
 extern s32 (*D_8008FCD0[])(void);
 extern u8 D_800AB330[];
 extern f32 D_800A5480;
@@ -152,22 +156,22 @@ extern f32 D_800AB43C, D_800AB440, D_800AB444, D_800AB448;
 void *func_10022EC0(void *, const void *, u32);
 f32 func_150ADA68(void);
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_151D9014 CURRENT (380) */
-void *func_151D9014(f32 *arg0, f32 *arg1, s32 arg2, f32 arg3,
-                   s32 arg4, s32 arg5, f32 arg6, s32 arg7, f32 arg8,
-                   f32 arg9, s32 arg10, s32 arg11, s32 arg12, s32 arg13,
-                   s32 arg14, s32 arg15) {
-    void *result;
+void *func_151D9014(f32 *arg0, f32 *arg1, u8 arg2, f32 arg3,
+                   s16 arg4, u8 arg5, f32 arg6, u8 arg7, f32 arg8,
+                   f32 arg9, u8 arg10, void *arg11, u8 arg12, u8 arg13,
+                   u8 arg14, s32 arg15) {
+    Game1D9014Effect *result;
     Game1DC034Packet packet;
     Game1D9014Motion motion;
+    // RULE-EXCEPTION: reuse, mode holds the blend, special and motion bits and timed the visible and motion enable bits in turn (as in func_151DB5D0); separate locals grow the frame (addiu sp,sp,-200 at 0x151D9014 becomes -208) and score 699-729, other pairings score 30-155
+    s32 timed;
     s32 mode;
-    s32 enabled;
     s32 random2;
     s32 random1;
     s32 mask;
 
-    packet.field1D = D_8008FCD0[((u8 *)&arg2)[3]]();
-    if (((u8 *)&arg10)[3] != 0) mode = 0x44;
+    packet.field1D = D_8008FCD0[arg2]();
+    if (arg10 != 0) mode = 0x44;
     else mode = 0x22;
     packet.field08 = (mode << 8) + 3;
     packet.field00 = 0x200005;
@@ -181,7 +185,7 @@ void *func_151D9014(f32 *arg0, f32 *arg1, s32 arg2, f32 arg3,
     packet.field18 = 0;
     packet.field19 = 0;
     packet.field1A = 0;
-    packet.field1B = ((u8 *)&arg5)[3];
+    packet.field1B = arg5;
     packet.field1C = 0xFF;
     packet.position = *(Game2062D0Vector3 *)arg0;
     packet.vector3C = *(Game2062D0Vector3 *)&D_800A5480;
@@ -189,30 +193,30 @@ void *func_151D9014(f32 *arg0, f32 *arg1, s32 arg2, f32 arg3,
     packet.field22 = 1;
     packet.field54 = arg3;
     packet.field24 = 1.0f;
-    if (((u8 *)&arg10)[3] != 0) mask = 0x10000;
+    if (arg10 != 0) mask = 0x10000;
     else mask = 0;
     if (func_150ADA20() & 1) random1 = 0x80;
     else random1 = 0;
     if (func_150ADA20() & 1) random2 = 0x40;
     else random2 = 0;
-    if (((s16 *)&arg4)[1] == -0x63) enabled = 0;
-    else enabled = 1;
-    if (D_800AB330[((u8 *)&arg2)[3]] != 0) mode = 0x800000;
+    if (arg4 == -0x63) timed = 0;
+    else timed = 1;
+    if (D_800AB330[arg2] != 0) mode = 0x800000;
     else mode = 0;
-    packet.flags = mode | enabled | 6 | random2 | random1 | 0xC200 | mask;
-    if (((s16 *)&arg4)[1] == -0x63) {
+    packet.flags = mode | timed | 4 | 2 | random2 | random1 | 0x8000 | 0x4000 | 0x200 | mask;
+    if (arg4 == -0x63) {
         packet.field0A = 0x12C;
         packet.field1E = 1;
         packet.field20 = 0xFF;
     } else {
-        packet.field0A = ((s16 *)&arg4)[1] + 0x12;
+        packet.field0A = arg4 + 0x12;
         packet.field1E = 0x12;
         packet.field20 = 0xE;
     }
     packet.field60 = 6;
     packet.field61 = 8;
     packet.field64 = -1;
-    if (((u8 *)&arg7)[3] != 0) packet.field62 = 0x21;
+    if (arg7 != 0) packet.field62 = 0x21;
     else packet.field62 = 0x22;
     packet.field63 = -1;
     packet.field65 = 0;
@@ -220,8 +224,9 @@ void *func_151D9014(f32 *arg0, f32 *arg1, s32 arg2, f32 arg3,
     packet.field66 = 0xFF;
     packet.field68 = 0;
     packet.field6C = D_800AB43C;
-    motion.angleX = func_150ADA20();
-    motion.angleY = func_150ADA20();
+    // RULE-EXCEPTION: value-neutral mask on both angles, without either & 0xFF (or with (u8) casts) the sb t1,0x3E($sp) in the delay slot of jal func_150ADA20 at 0x151D92E4 moves (scores 100)
+    motion.angleX = func_150ADA20() & 0xFF;
+    motion.angleY = func_150ADA20() & 0xFF;
     if (packet.field1D == 0x40 || packet.field1D == 0x67) {
         motion.size = packet.scaleY = packet.scaleX = arg6 * D_800AB440;
     } else {
@@ -232,20 +237,16 @@ void *func_151D9014(f32 *arg0, f32 *arg1, s32 arg2, f32 arg3,
     motion.amplitudeX = (func_150ADA68() * 0.25f + D_800AB444) * motion.size;
     motion.amplitudeY = (func_150ADA68() * 0.25f + D_800AB448) * motion.size;
     motion.scaleX = arg8;
-    motion.kind = ((u8 *)&arg2)[3];
+    motion.kind = arg2;
     motion.scaleY = arg9;
-    if (((u8 *)&arg12)[3] != 0) enabled = 0;
-    else enabled = 1;
-    if (((u8 *)&arg13)[3] != 0) mode = 2;
-    else mode = 0;
-    motion.flags = mode | enabled;
-    result = func_15130280(&packet, 1, (struct Game15D730CopyBlock *)arg11,
-                          0x1C, ((u8 *)&arg14)[3], arg15);
-    if (result != NULL) func_10022EC0((u8 *)result + 0xA8, &motion, 0x1C);
+    // RULE-EXCEPTION: layout, both motion bit tests share a line; split over lines, li $v1,1 at 0x151D9354 moves before lbu $t4,0xFF($sp) (scores 60)
+    if (arg12 != 0) timed = 0; else timed = 1; if (arg13 != 0) mode = 2; else mode = 0;
+    motion.flags = mode | timed;
+    result = func_15130280(&packet, 1, arg11,
+                          0x1C, arg14, arg15);
+    if (result != NULL) func_10022EC0(&result->motion, &motion, 0x1C);
     return result;
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_151D9014 */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_2062D0/func_151D9014.s")
 
 
 s32 func_151D9534(u8 *, s32);
@@ -593,8 +594,8 @@ void func_151D9B8C(u8 arg0, f32 arg1, s32 arg2, s32 arg3, f32 *arg4,
 #endif /* CONKER_DEFERRED_CANDIDATE func_151D9B8C */
 #pragma GLOBAL_ASM("asm/nonmatchings/game_2062D0/func_151D9B8C.s")
 f32 func_150ADA68(void);
-void *func_151D9014(f32 *, f32 *, s32, f32, s32, s32, f32, s32, f32,
-                   f32, s32, s32, s32, s32, s32, s32);
+void *func_151D9014(f32 *, f32 *, u8, f32, s16, u8, f32, u8, f32,
+                   f32, u8, void *, u8, u8, u8, s32);
 extern f32 D_800A5480;
 extern f32 D_800AB464;
 extern f32 D_800AB468;

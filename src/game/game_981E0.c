@@ -13,7 +13,6 @@
  * - func_15070300
  * - func_15072B44
  * - func_15072F10
- * - func_15073118
  * - func_15073FA0
  * - func_1507490C
  *
@@ -177,25 +176,53 @@ void func_1506B268(void) {
     func_1505E650(D_800D154C, 0xF, 1.0f, 6.0f, 0.0f, 0.0f, 0);
 }
 typedef struct Game981E0ActorRecord {
-    u8 pad0[0x14];
+    s32 field_0;
+    u8 pad4;
+    u8 field_5;
+    u8 pad6[0xE];
     f32 field_14;
-    u8 pad18[0x4];
+    f32 field_18;
     f32 field_1C;
-    u8 pad20[0x45];
+    f32 field_20;
+    f32 field_24;
+    u8 pad28[0x13];
+    u8 field_3B;
+    f32 field_3C;
+    u8 pad40[0x25];
     u8 field_65;
-    u8 pad66[0xA];
+    u8 field_66;
+    u8 pad67[0x9];
     u8 field_70;
     u8 pad71[0x5];
     s16 field_76;
     u8 pad78[0x2];
     u16 field_7A;
-    u8 pad7C[0xA9];
+    u8 pad7C[0x7];
+    u8 field_83;
+    u8 pad84[0x44];
+    f32 field_C8;
+    u8 padCC[0x10];
+    f32 field_DC;
+    f32 field_E0;
+    s16 field_E4;
+    s16 field_E6;
+    u8 padE8[0x4];
+    f32 field_EC;
+    f32 field_F0;
+    u8 padF4[0x4];
+    s32 field_F8;
+    u8 padFC[0x29];
     u8 field_125;
     u8 pad126[0x12];
     u8 field_138;
-    u8 pad139[0x93];
+    u8 pad139[0x13];
+    f32 field_14C;
+    f32 field_150;
+    u8 pad154[0x78];
     f32 field_1CC;
-    u8 pad1D0[0x2D];
+    u8 pad1D0[0x4];
+    f32 (*field_1D4)[4][4];
+    u8 pad1D8[0x25];
     u8 field_1FD;
     u8 pad1FE[0x1A];
     s32 field_218;
@@ -206,9 +233,16 @@ typedef struct Game981E0ActorRecord {
     s16 field_244;
     u8 pad246[0x2E];
     u8 field_274;
-    u8 pad275[0x5B];
+    u8 pad275[0x3];
+    s16 field_278;
+    u8 pad27A[0x56];
     struct197 *field_2D0;
-    u8 pad2D4[0x58];
+    u8 pad2D4[0x2D];
+    u8 field_301;
+    u8 pad302[0x2];
+    void *field_304[4];
+    void *field_314;
+    u8 pad318[0x14];
 } Game981E0ActorRecord;
 
 void *func_150721E8(void *);
@@ -3284,12 +3318,12 @@ void func_15072DA0(void) {
     *(u16 *)((u8 *)D_800D154C + 0x2F8) = (u16) (*(u16 *)((u8 *)D_800D154C + 0x2F8) | D_800D1580);
 }
 /* Call context: func_15083568: unique active project prototype */
-void func_15083568(void *, s32, s32, s32);
+s32 func_15083568(void *, s32, f32, s32);
 
 void func_15072DD8(void) {
     void *temp_v0;
 
-    func_15083568(D_800D154C, D_800D1580, 0x3F800000, 0);
+    func_15083568(D_800D154C, D_800D1580, 1.0f, 0);
     temp_v0 = *(void **)((u8 *)D_800D154C + 0x31C);
     if ((temp_v0 != 0) && (*(u8 *)((u8 *)temp_v0 + 0x11A) == 1)) {
         *(u8 *)((u8 *)temp_v0 + 0x11A) = 2U;
@@ -3395,67 +3429,72 @@ u8 *func_15158BD0(void *, u8, s32);
 extern f32 D_8009A098;
 extern u8 D_800C3E90;
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_15073118 CURRENT (510) */
 u8 *func_15073118(u8 *arg0, s32 arg1, s32 arg2, f32 arg3, f32 arg4,
                   f32 arg5, f32 arg6, f32 arg7, f32 arg8, f32 arg9, s32 arg10) {
-    u8 *actor;
+    Game981E0ActorRecord *actor;
     f32 matrix[4][4];
-    u8 *transform;
+    f32 (*transform)[4];
     f32 x, y, z;
     s32 i;
-    u32 angle;
+    u16 angle;
+    u32 index;
 
-    actor = func_1505ED34();
-    *(f32 *)(actor + 0x24) = arg9;
-    *(f32 *)(actor + 0x20) = arg8;
-    *(f32 *)(actor + 0x3C) = arg7;
-    actor[0x83] = arg10;
-    if (*(u8 **)(arg0 + 0x1D4) != NULL && arg1 != -1) {
-        transform = *(u8 **)(arg0 + 0x1D4) + (arg1 << 6);
+    actor = (Game981E0ActorRecord *)func_1505ED34();
+    actor->field_24 = arg9;
+    actor->field_20 = arg8;
+    actor->field_3C = arg7;
+    actor->field_83 = arg10;
+    if (((Game981E0ActorRecord *)arg0)->field_1D4 != NULL && arg1 != -1) {
+        transform = ((Game981E0ActorRecord *)arg0)->field_1D4[arg1];
         if (D_800C3E90 != 0) {
             func_151EFEB8(matrix, (s32)transform);
-            transform = (u8 *)matrix;
+            transform = matrix;
         }
         func_150A7960(transform, arg3, arg4, arg5, &x, &y, &z);
     } else {
-        x = *(f32 *)(arg0 + 0x14);
-        y = *(f32 *)(arg0 + 0x18);
-        z = *(f32 *)(arg0 + 0x1C);
+        x = ((Game981E0ActorRecord *)arg0)->field_14;
+        y = ((Game981E0ActorRecord *)arg0)->field_18;
+        z = ((Game981E0ActorRecord *)arg0)->field_1C;
     }
-    *(f32 *)(actor + 0x14) = x;
-    *(f32 *)(actor + 0x18) = y;
-    *(f32 *)(actor + 0x1C) = z;
-    angle = (u32)((f32)(u32)*(u16 *)(arg0 + 0x7A) + arg6 * D_8009A098);
-    *(s16 *)(actor + 0x7A) = angle;
-    *(s16 *)(actor + 0x76) = angle;
-    *(s32 *)actor = 0x21;
-    actor[0x125] = 0xFF;
-    *(s32 *)(actor + 0xF8) = 2;
-    if (arg2 != 0x42) *(s32 *)(actor + 0xF8) = 0x100E;
-    actor[0x66] = arg0[0x66] & 0xC;
-    *(s16 *)(actor + 0xE4) = 10;
-    *(s16 *)(actor + 0xE6) = 10;
-    *(f32 *)(actor + 0xEC) = 1.0f;
-    *(f32 *)(actor + 0xF0) = 1.0f;
-    *(f32 *)(actor + 0xDC) = 1.0f;
-    *(f32 *)(actor + 0xE0) = 1.0f;
-    *(f32 *)(actor + 0x14C) = 0.5f;
-    *(f32 *)(actor + 0x150) = 0.5f;
-    if (arg2 == 0x1F) *(f32 *)(actor + 0xC8) = 10.0f;
-    *(s16 *)(actor + 0x278) = arg2;
-    actor[5] = 5;
-    actor[0x3B] = 0xFF - ((s32)(actor - (u8 *)&D_800CC2D0) / 812);
-    func_15083568(actor, arg2, 0x3F800000, 0);
+    actor->field_14 = x;
+    actor->field_18 = y;
+    actor->field_1C = z;
+    angle = ((Game981E0ActorRecord *)arg0)->field_7A + arg6 * D_8009A098;
+    actor->field_7A = angle;
+    actor->field_76 = angle;
+    actor->field_0 = 0x21;
+    actor->field_125 = 0xFF;
+    actor->field_F8 = 2;
+    if (arg2 != 0x42) {
+        actor->field_F8 = 0x100E;
+    }
+    actor->field_66 = ((Game981E0ActorRecord *)arg0)->field_66 & 0xC;
+    actor->field_E4 = 10;
+    actor->field_E6 = 10;
+    actor->field_EC = 1.0f;
+    actor->field_F0 = 1.0f;
+    actor->field_DC = 1.0f;
+    actor->field_E0 = 1.0f;
+    actor->field_14C = 0.5f;
+    actor->field_150 = 0.5f;
+    if (arg2 == 0x1F) {
+        actor->field_C8 = 10.0f;
+    }
+    actor->field_278 = arg2;
+    actor->field_5 = 5;
+    index = actor - (Game981E0ActorRecord *)&D_800CC2D0;
+    actor->field_3B = 0xFF - index;
+    func_15083568(actor, arg2, 1.0f, 0);
     for (i = 0; i <= D_80082FA0; i++) {
-        *(s32 *)(actor + 0x304 + i * 4) = func_1515D480(1);
+        actor->field_304[i] = func_1515D480(1);
     }
-    if (*(s32 *)(actor + i * 4 + 0x300) != 0) actor[0x301] = 1;
-    *(void **)(actor + 0x314) = func_1515D440();
-    func_1514EC1C(func_15158BD0(actor, 1, 0), (s32)actor, 0x13);
-    return actor;
+    if (actor->field_304[i - 1] != NULL) {
+        actor->field_301 = 1;
+    }
+    actor->field_314 = func_1515D440();
+    func_1514EC1C((s32)func_15158BD0(actor, 1, 0), (s32)actor, 0x13);
+    return (u8 *)actor;
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_15073118 */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_981E0/func_15073118.s")
 s32 func_15037698(s32, s32, s32, f32, f32, f32, f32 *, f32, s32, s32);
 f32 func_150484A0(f32, f32);
 u8 *func_15073118(u8 *, s32, s32, f32, f32, f32, f32, f32, f32, f32, s32);

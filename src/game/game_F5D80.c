@@ -11,7 +11,6 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_radial_composite_effect.md
  *
  * TODO: Implement these source-unit functions:
- * - func_150C8A68
  * - func_150C8DB8
  * - func_150CA150
  *
@@ -114,23 +113,13 @@ void *func_150C88D0(GameF5D80RadialDesc *arg0, s32 arg1, u8 arg2, s32 arg3) {
 extern f32 D_800BE9A4;
 extern s32 D_800BE9E4;
 extern s32 D_80082FA4;
-extern f32 D_800A052C, D_800A0530, D_800A0534;
-extern void (*D_80088858[])(void *, f32 *, s32, f32, f32);
+extern void (*D_80088858[])(void *, f32 *, u8, f32, f32);
 extern s32 (*D_80088860[])(void *);
 extern void (*D_80088864[])(void *, f32);
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_150C8A68 CURRENT (2804) */
 void func_150C8A68(GameF5D80RadialEffect *arg0) {
-    volatile u8 expired;
-    f32 oldRadius;
-    f32 position[3];
-    f32 cosine;
-    register f32 angleScale;
-    f32 maxDistance;
-    f32 sine;
-    register s32 heading;
     s32 bias;
-    s32 angle;
+    u8 expired;
 
     expired = 0;
     if (arg0->flags & 1) {
@@ -139,50 +128,51 @@ void func_150C8A68(GameF5D80RadialEffect *arg0) {
             expired = 1;
         }
     }
-    if (expired == 0) {
+    if (!expired) {
+        f32 oldRadius;
+        u8 angle;
+        f32 cosine;
+        f32 sine;
+        f32 position[3];
+
         oldRadius = arg0->radius;
-        angle = arg0->remaining;
         arg0->radius += arg0->speed * D_800BE9A4;
-        if (arg0->growUntil < angle) {
-            arg0->size = (s16)(arg0->duration - angle) * arg0->growRate;
+        if (arg0->growUntil < arg0->remaining) {
+            s16 elapsed = arg0->duration - arg0->remaining;
+
+            arg0->size = elapsed * arg0->growRate;
         }
-        if (angle < arg0->shrinkFrom) {
-            arg0->size = angle * arg0->shrinkRate;
+        if (arg0->remaining < arg0->shrinkFrom) {
+            arg0->size = arg0->remaining * arg0->shrinkRate;
         }
         if (arg0->emitCallback != -1) {
-            arg0->pending += arg0->emissionRate * D_800BE9A4 * (D_800A052C * arg0->radius);
-            if (arg0->pending > 1.0f) {
-                maxDistance = D_800A0530;
-                angleScale = D_800A0534;
-                do {
-                    bias = (s32)(D_800DBFF0[D_80082FA4].unk380 * angleScale);
-                    angle = (func_150ADA20() % 81U + bias) - 0x28;
-                    heading = angle & 0xFF;
-                    cosine = func_151423D8((angle - 0x40) & 0xFF);
-                    sine = func_151423D8(heading);
-                    position[0] = arg0->x + cosine * arg0->radius;
-                    position[1] = arg0->y;
-                    position[2] = arg0->z + sine * arg0->radius;
-                    if (position[0] * position[0] + position[2] * position[2] < maxDistance) {
-                        D_80088858[arg0->emitCallback](arg0, position, heading & 0xFF, cosine, sine);
-                    }
-                    arg0->pending -= 1.0f;
-                } while (arg0->pending > 1.0f);
+            arg0->pending += arg0->emissionRate * D_800BE9A4 * (6.2831855f * arg0->radius);
+            while (arg0->pending > 1.0f) {
+                bias = D_800DBFF0[D_80082FA4].unk380 * 0.7111111f;
+                angle = func_150ADA20() % 81U + bias - 0x28;
+                cosine = func_151423D8(angle - 0x40);
+                sine = func_151423D8(angle);
+                position[0] = arg0->x + cosine * arg0->radius;
+                position[1] = arg0->y;
+                position[2] = arg0->z + sine * arg0->radius;
+                // RULE-EXCEPTION: operand order, z term first; x first scores 1020 (0x150C8C7C lwc1 $ft2,0x74($sp) reloads position[0] before the position[2] store)
+                if (position[2] * position[2] + position[0] * position[0] < 10894295.0f) {
+                    D_80088858[arg0->emitCallback](arg0, position, angle, cosine, sine);
+                }
+                arg0->pending -= 1.0f;
             }
         }
         if (arg0->updateCallback != -1) {
             D_80088864[arg0->updateCallback](arg0, oldRadius);
         }
-        if ((arg0->checkCallback != -1) && (D_80088860[arg0->checkCallback](arg0) == 0)) {
+        if (arg0->checkCallback != -1 && D_80088860[arg0->checkCallback](arg0) == 0) {
             expired = 1;
         }
     }
-    if (expired != 0) {
+    if (expired) {
         func_1516972C(arg0);
     }
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_150C8A68 */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_F5D80/func_150C8A68.s")
 #pragma GLOBAL_ASM("asm/nonmatchings/game_F5D80/func_150C8DB8.s")
 typedef struct GameF5D80Vector {
     f32 values[3];
@@ -670,9 +660,9 @@ Gfx D_80088848[] = {
     gsSPEndDisplayList(),
 };
 
-void (*D_80088858[])(void *, f32 *, s32, f32, f32) = {
-    (void (*)(void *, f32 *, s32, f32, f32))func_150C99B4,
-    (void (*)(void *, f32 *, s32, f32, f32))func_150C9DC4,
+void (*D_80088858[])(void *, f32 *, u8, f32, f32) = {
+    (void (*)(void *, f32 *, u8, f32, f32))func_150C99B4,
+    (void (*)(void *, f32 *, u8, f32, f32))func_150C9DC4,
 };
 s32 (*D_80088860[])(void *) = { NULL };
 void (*D_80088864[])(void *, f32) = { (void (*)(void *, f32))func_150C9BDC };

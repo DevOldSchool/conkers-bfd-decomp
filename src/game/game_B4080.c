@@ -11,7 +11,6 @@
  * - func_150891E8
  * - func_1508A6FC
  * - func_1508B3F8
- * - func_1508BF14
  * - func_1508CAD8
  * - func_1508D850
  * - func_1508DC24
@@ -1163,14 +1162,19 @@ typedef struct {
 } GameB4080Entry;
 
 typedef struct {
-    u8 unk_00[0x10];
+    u8 unk_00[4];
+    s32 unk_04;
+    u8 unk_08[8];
     s32 unk_10;
     s32 unk_14;
     u8 unk_18[0x84];
     s32 unk_9C[32];
     s32 unk_11C[16];
     s32 unk_15C[144];
-    s32 unk_39C[96];
+    s32 unk_39C[48];
+    s32 unk_45C[16];
+    s32 unk_49C[16];
+    s32 unk_4DC[16];
     s32 unk_51C[48];
     s32 unk_5DC[256];
     s32 unk_9DC[256];
@@ -1672,133 +1676,83 @@ void func_1508BC20(void) {
     }
 }
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_1508BF14 CURRENT (4799) */
 s32 func_1508BF14(void) {
-    s32 spA4;
+    s32 player;
+    s32 count;
+    s32 pass;
+    s32 team;
+    s32 *teams;
+    s32 *table;
+    s32 *weights;
+    s32 i;
+    s32 j;
     s8 counters[16];
-    s32 *sp6C;
-    s32 *sp68;
-    u8 *sp64;
-    u8 *sp60;
-    s32 *var_s7;
-    s32 *var_t5;
-    s32 temp_a1;
-    s32 temp_a2;
-    s32 temp_s3;
-    s32 temp_s5;
-    s32 temp_t6;
-    s32 temp_t8;
-    s32 temp_v0;
-    s32 temp_v0_2;
-    s32 var_a0;
-    s32 var_a0_2;
-    s32 var_a2;
-    s32 var_a3;
-    s32 var_s0;
-    s32 var_s1;
-    s32 var_s6;
-    s32 var_t1;
-    s32 var_t1_2;
-    s32 var_t4;
-    s32 var_v0_3;
-    s32 var_v1;
-    s8 *temp_v0_3;
-    u8 *temp_s4;
-    u8 *temp_t2;
-    u8 *weights;
+    s32 k;
+    s32 weight;
+    s32 end;
+    s32 *modes;
+    s32 *flags;
+    s32 *outValue;
+    s32 *outIndex;
+    s32 best;
+    s32 bestIndex;
 
-    var_t1 = 0;
-    temp_s3 = *(s32 *)((u8 *)D_800D23B0 + 0x10);
-    sp6C = (void *)((u8 *)D_800D23B0 + 0x15C);
-    sp68 = (void *)((u8 *)D_800D23B0 + 0x39C);
-    temp_s4 = (void *)((u8 *)D_800D23B0 + 0xE64);
-    sp64 = (void *)((u8 *)D_800D23B0 + 0x45C);
-    sp60 = (void *)((u8 *)D_800D23B0 + 0x49C);
-    temp_s5 = *(s32 *)(temp_s4 + (*(s32 *)((u8 *)D_800D23B0 + 4) * 4));
-    temp_t2 = (void *)((u8 *)D_800D23B0 + 0x5DC);
-    weights = (u8 *)((u8 *)D_800D23B0 + 0x9DC);
-    for (var_t1 = 0; var_t1 < temp_s3; var_t1++) {
-        counters[var_t1] = 0;
+    player = D_800D23B0->unk_04;
+    count = D_800D23B0->unk_10;
+    modes = D_800D23B0->unk_15C;
+    flags = D_800D23B0->unk_39C;
+    teams = D_800D23B0->unk_E64;
+    outValue = D_800D23B0->unk_45C;
+    outIndex = D_800D23B0->unk_49C;
+    team = teams[player];
+    table = D_800D23B0->unk_5DC;
+    weights = D_800D23B0->unk_9DC;
+    i = 0;
+    while (i < count) {
+        counters[i++] = 0;
     }
-    spA4 = 0;
-    do {
-        var_t1_2 = 0;
-        if (temp_s3 > 0) {
-            var_s6 = 0;
-            var_s7 = sp6C;
-            do {
-                temp_v0 = *var_s7;
-                var_s7 += 1;
-                var_a0 = 0;
-                if ((temp_v0 == 2) || (temp_v0 == 3)) {
-                    var_a0 = 1;
-                }
-                if (((var_a0 != 0) && (spA4 == 0)) || ((var_a0 == 0) && (spA4 != 0))) {
-                    var_s1 = -1;
-                    var_s0 = 0x989680;
-                    if (temp_s5 == *(s32 *)(temp_s4 + var_s6)) {
-                        var_a3 = 0;
-                        if (temp_s3 > 0) {
-                            var_t4 = 0;
-                            var_t5 = sp68;
-                            do {
-                                temp_t8 = *var_t5;
-                                var_t5 += 1;
-                                if (temp_t8 > 0) {
-                                    temp_v0_2 = var_a3 * 0x10;
-                                    var_a2 = -1;
-                                    temp_a1 = temp_v0_2 + 0x10;
-                                    if (temp_s5 != *(s32 *)(temp_s4 + var_t4)) {
-                                        var_a0_2 = temp_v0_2;
-                                        if (temp_v0_2 < temp_a1) {
-                                            var_v0_3 = temp_v0_2 * 4;
-                                            if (*(s32 *)(temp_t2 + (temp_v0_2 * 4)) != -1) {
-                                                var_v1 = *(s32 *)(temp_t2 + var_v0_3);
-loop_25:
-                                                var_a0_2 += 1;
-                                                if (var_t1_2 == var_v1) {
-                                                    var_a2 = *(s32 *)(weights + var_v0_3);
-                                                    var_a0_2 = temp_a1;
-                                                }
-                                                var_v0_3 = var_a0_2 * 4;
-                                                if (var_a0_2 < temp_a1) {
-                                                    var_v1 = *(s32 *)(temp_t2 + var_v0_3);
-                                                    if (var_v1 != -1) {
-                                                        goto loop_25;
-                                                    }
-                                                }
-                                            }
-                                        }
-                                        if (var_a2 != -1) {
-                                            temp_a2 = var_a2 << counters[var_a3];
-                                            if (temp_a2 < var_s0) {
-                                                var_s0 = temp_a2;
-                                                var_s1 = var_a3;
-                                            }
-                                        }
-                                    }
+    for (pass = 0; pass < 2; pass++) {
+        for (i = 0; i < count; i++) {
+            // RULE-EXCEPTION: reuse, k holds the mode flag before the row scan (0x1508C004 or a0,zero,zero / 0x1508C018 li a0,1 share the scan index's $a0); a separate flag local scores 160 (first diff 0x1508BFE8 li v1,2)
+            k = 0;
+            if (modes[i] == 2 || modes[i] == 3) {
+                k = 1;
+            }
+            if ((k && pass == 0) || (!k && pass != 0)) {
+                if (team == teams[i]) {
+                    bestIndex = -1;
+                    best = 10000000;
+                    for (j = 0; j < count; j++) {
+                        if (flags[j] > 0 && team != teams[j]) {
+                            weight = -1;
+                            k = j * 16;
+                            end = k + 16;
+                            while (k < end && table[k] != -1) {
+                                if (i == table[k]) {
+                                    weight = weights[k];
+                                    k = end;
+                                } else {
+                                    k++;
                                 }
-                                var_a3 += 1;
-                                var_t4 += 4;
-                            } while (var_a3 != temp_s3);
+                            }
+                            if (weight != -1) {
+                                weight <<= counters[j];
+                                if (weight < best) {
+                                    best = weight;
+                                    bestIndex = j;
+                                }
+                            }
                         }
-                        temp_v0_3 = &counters[var_s1];
-                        *temp_v0_3 += 1;
-                        *(s32 *)(sp64 + var_s6) = var_s0;
-                        *(s32 *)(sp60 + var_s6) = var_s1;
                     }
+                    counters[bestIndex]++;
+                    outValue[i] = best;
+                    outIndex[i] = bestIndex;
                 }
-                var_t1_2 += 1;
-                var_s6 += 4;
-            } while (var_t1_2 != temp_s3);
+            }
         }
-        temp_t6 = spA4 + 1;
-        spA4 = temp_t6;
-    } while (temp_t6 != 2);
+    }
     return 0;
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_1508BF14 */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_B4080/func_1508BF14.s")
 s32 func_1508C194(s32 arg0) {
     return 0;
 }

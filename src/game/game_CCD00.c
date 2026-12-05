@@ -1,4 +1,5 @@
 #include "types.h"
+#include <PR/os_cont.h>
 #include "game_functions.h"
 
 /*
@@ -205,14 +206,6 @@ s32 func_1509F850(s32 arg0, s32 arg1, s32 *arg2) {
     return 0;
 }
 
-/* SDK OSContPad layout: a six-byte record per controller channel. */
-typedef struct GameCCD00Pad {
-    u16 button;
-    s8 stickX;
-    s8 stickY;
-    u8 error;
-} GameCCD00Pad;
-
 GameCCD00Node *func_1509B704(s16);
 s32 func_151E5F64(s32);
 f32 func_150ADA68(void);
@@ -228,7 +221,7 @@ extern s8 D_8008FD90;
 extern s8 D_800E0BB1;
 extern u16 D_8008FDBC;
 extern u16 D_800BE930[];
-extern GameCCD00Pad D_800BE918[];
+extern OSContPad D_800BE918[];
 extern u8 D_800E0B94;
 extern s32 D_800E9D00;
 extern s32 D_800D3840;
@@ -259,6 +252,7 @@ s32 func_1509FE0C(s32 arg0, s32 arg1, s32 *arg2) {
                 player++;
             } while (i < D_8008FD8C);
         }
+        // RULE-EXCEPTION: in-place update, masking mask before the return keeps the operand order of 0x1509FEE4 and $v0,$a0,$t9; return mask & ~D_800D18A0 scores 10
         mask &= ~D_800D18A0;
         return mask;
     }

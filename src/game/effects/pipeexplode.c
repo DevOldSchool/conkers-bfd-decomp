@@ -1,14 +1,10 @@
 #include "types.h"
 #include "game_functions.h"
+#include "game_view.h"
 
 /*
  * Reviewed source unit: src/game/effects/pipeexplode.c
  * Boundary evidence: docs/evidence/boundaries/effects/effects_pipeexplode.md
- *
- * TODO: Implement these source-unit functions:
- * - func_150B2740
- *
- * Unmatched members use generated GLOBAL_ASM placeholders below.
  */
 
 typedef struct PipeExplodeState {
@@ -23,7 +19,262 @@ typedef struct PipeExplodeActor {
     PipeExplodeState *state;
 } PipeExplodeActor;
 
-#pragma GLOBAL_ASM("asm/nonmatchings/effects/pipeexplode/func_150B2740.s")
+typedef struct PipeExplodeOrigin {
+    Vec3f position;
+    u8 angle;
+    u8 unk_D[3];
+} PipeExplodeOrigin;
+
+typedef struct PipeExplodeSmoke {
+    s16 count;
+    u8 unk_2[2];
+    Vec3f position;
+    s16 unk_10;
+    u8 unk_12[2];
+    f32 radius;
+    s16 pitchBase, pitchRange;
+    s16 yawBase, yawRange;
+    f32 speedBase, speedRange;
+    f32 upBase, upRange;
+    Vec3f direction;
+    f32 sizeBase, sizeRange;
+    f32 spinBase, spinRange;
+    f32 rollBase, rollRange;
+    u8 spawn, alternate;
+    s16 first, last;
+} PipeExplodeSmoke;
+
+typedef struct PipeExplodeColor {
+    u8 red;
+    u8 green;
+    u8 blue;
+    u8 alpha;
+} PipeExplodeColor;
+
+typedef struct PipeExplodeBurst {
+    s16 countBase, countRange;
+    Vec3f position;
+    s16 yawBase, pitchBase, yawRange, pitchRange;
+    f32 speedBase, speedRange, sizeBase, sizeRange;
+    PipeExplodeColor firstColor, secondColor;
+    u8 flags;
+    s16 lifeBase, lifeRange;
+    u16 variant;
+    f32 scaleBase, scaleRange;
+    u8 modeBase, modeRange;
+    s16 fadeStart, fadeRate;
+    u8 kind;
+} PipeExplodeBurst;
+
+typedef struct PipeExplodeDebris {
+    Vec3f position;
+    f32 sizeBase, sizeRange, growthBase, growthRange, speedBase, speedRange;
+    s16 countBase, countRange, yawBase, yawRange, pitchBase, pitchRange;
+    s16 fadeBase, fadeRange, lifeBase, lifeRange;
+    u8 green, red, unk_3A[2];
+    s32 callbacks[6];
+    u8 blue, alpha;
+} PipeExplodeDebris;
+
+typedef struct PipeExplodeSpark {
+    Vec3f position;
+    f32 unk_C;
+    u8 unk_10;
+    u8 unk_11[3];
+    f32 unk_14;
+    f32 unk_18;
+    u8 unk_1C;
+    u8 unk_1D[3];
+    f32 unk_20;
+    u8 unk_24;
+    u8 unk_25;
+    s16 unk_26;
+    f32 unk_28;
+    f32 unk_2C;
+    u8 unk_30, unk_31, unk_32, unk_33, unk_34, unk_35;
+    s16 unk_36;
+    u8 unk_38;
+    u8 unk_39[3];
+    f32 unk_3C;
+} PipeExplodeSpark;
+
+typedef struct PipeExplodeMessage {
+    u8 id;
+    u8 unk_1[3];
+} PipeExplodeMessage;
+
+void func_1512D748(void *, s32, s32);
+void func_151A6F00(s16 *, u8, u8, s32);
+void func_1514C858(f32, f32, f32, f32, s16, s16, s16, s16, u8, s32, f32, s32, u8);
+void func_151539B4(void *, u8);
+void func_15152F70(void *, u8);
+void *func_150B3F5C(void *, Vec3f *, s16);
+s32 func_10010F88(s32, u16, s32, s32, s32, s32, s32, s32, s32, s32);
+f32 func_150ADA68(void);
+extern s32 D_800BE9E8;
+extern PipeExplodeOrigin D_8009F920[3];
+
+void func_150B2740(u8 arg0, u8 arg1) {
+    PipeExplodeSmoke smoke;
+    f32 size;
+    s16 count;
+    PipeExplodeBurst burst;
+
+    func_1512D748(&D_800DBFF0[D_800BE9E8], 7, 1);
+    smoke.count = (func_150ADA20() & 1) + 3;
+    smoke.position = D_8009F920[arg0].position;
+    smoke.radius = 170.0f;
+    smoke.speedBase = 16.2f;
+    smoke.speedRange = 17.6f;
+    smoke.upBase = 19.300001f;
+    smoke.upRange = 21.300001f;
+    smoke.unk_10 = 0x12C;
+    smoke.pitchBase = D_8009F920[arg0].angle - 0x20;
+    smoke.pitchRange = 0x41;
+    smoke.yawBase = -0x28;
+    smoke.yawRange = 0x50;
+    smoke.spawn = 1;
+    smoke.alternate = 0;
+    smoke.first = 0x32;
+    smoke.last = 0x19;
+    smoke.direction.x = 0.0f;
+    smoke.direction.y = 0.0f;
+    smoke.direction.z = 0.0f;
+    smoke.sizeBase = 0.467f;
+    smoke.sizeRange = 0.514f;
+    smoke.spinBase = -1.0f;
+    smoke.spinRange = -2.6000001f;
+    smoke.rollBase = -5.0f;
+    smoke.rollRange = 10.0f;
+    func_151A6F00(&smoke.count, 0, arg1, 1);
+    count = (func_150ADA20() & 1) + 1;
+    while (count--) {
+        size = func_150ADA68() * 73.0f + 31.0f;
+        func_1514C858(D_8009F920[arg0].position.x, D_8009F920[arg0].position.y, D_8009F920[arg0].position.z,
+                      size, D_8009F920[arg0].angle + 0x40, 0, 0xFF,
+                      func_150ADA20() % 3U + 4, 9, 0, 0.009615385f, 0, arg1);
+    }
+    burst.countBase = 0x1E;
+    burst.countRange = 0xF;
+    burst.position = D_8009F920[arg0].position;
+    burst.yawBase = D_8009F920[arg0].angle - 0x40;
+    burst.yawRange = 0x80;
+    burst.pitchBase = -0x2D;
+    burst.pitchRange = 0x5A;
+    burst.firstColor.red = 0xFF;
+    burst.firstColor.green = 0xFF;
+    burst.firstColor.blue = 0xFF;
+    burst.firstColor.alpha = 0xFF;
+    burst.secondColor.red = 0xFF;
+    burst.secondColor.green = 0xFF;
+    burst.secondColor.blue = 0xFF;
+    burst.secondColor.alpha = 0xFF;
+    burst.flags = 9;
+    burst.lifeBase = 0x10;
+    burst.lifeRange = 0x16;
+    burst.variant = 0x1601;
+    burst.modeBase = 0x7F;
+    burst.modeRange = 0x7F;
+    burst.fadeStart = 0xA;
+    burst.fadeRate = 0x19;
+    burst.kind = 0;
+    burst.speedBase = 6.0f;
+    burst.speedRange = 2.55f;
+    burst.sizeBase = 2.7f;
+    burst.sizeRange = 3.4199998f;
+    burst.scaleBase = 4.14f;
+    burst.scaleRange = 4.8599997f;
+    func_151539B4(&burst, arg1);
+    {
+        PipeExplodeDebris debris;
+
+        debris.position = D_8009F920[arg0].position;
+        debris.countBase = 0xF;
+        debris.countRange = 8;
+        debris.yawBase = D_8009F920[arg0].angle - 0x19;
+        debris.yawRange = 0x32;
+        debris.pitchBase = -0x32;
+        debris.pitchRange = 0x3C;
+        debris.fadeBase = 3;
+        debris.fadeRange = 2;
+        debris.lifeBase = 0x3C;
+        debris.lifeRange = 0x14;
+        debris.green = 6;
+        debris.red = 8;
+        debris.callbacks[0] = 1;
+        debris.callbacks[1] = 7;
+        debris.callbacks[2] = 0;
+        debris.callbacks[3] = 0;
+        debris.callbacks[4] = 0;
+        debris.callbacks[5] = 0;
+        debris.blue = 0xFF;
+        debris.alpha = 0xA0;
+        debris.speedBase = 20.0f;
+        debris.speedRange = 40.0f;
+        debris.sizeBase = 10.0f;
+        debris.sizeRange = 30.0f;
+        debris.growthBase = 1.5f;
+        debris.growthRange = 1.0f;
+        func_15152F70(&debris, arg1);
+        debris.countBase = 0xA;
+        debris.countRange = 6;
+        debris.lifeBase = 0x64;
+        debris.lifeRange = 0;
+        debris.red = 9;
+        debris.callbacks[3] = 5;
+        func_15152F70(&debris, arg1);
+    }
+    {
+        f32 sinYaw;
+        f32 cosYaw;
+        Vec3f position;
+        PipeExplodeSpark spark;
+        PipeExplodeMessage message;
+
+        cosYaw = func_151423D8(D_8009F920[arg0].angle);
+        sinYaw = func_151423D8(D_8009F920[arg0].angle - 0x40);
+        position.x = D_8009F920[arg0].position.x - 150.0f * sinYaw;
+        position.y = D_8009F920[arg0].position.y;
+        position.z = D_8009F920[arg0].position.z - 150.0f * cosYaw;
+        spark.unk_24 = 0x80;
+        spark.position.x = 10.0f * sinYaw;
+        spark.position.y = 3.0f;
+        spark.position.z = 10.0f * cosYaw;
+        spark.unk_C = -3.71f;
+        spark.unk_26 = 0xFF;
+        spark.unk_30 = 2;
+        spark.unk_31 = 5;
+        spark.unk_10 = 4;
+        spark.unk_38 = 0;
+        spark.unk_36 = 0x1E;
+        spark.unk_1C = 6;
+        spark.unk_32 = 5;
+        spark.unk_33 = 0x33;
+        spark.unk_34 = 3;
+        spark.unk_35 = 0x55;
+        spark.unk_20 = 0.4f;
+        spark.unk_2C = 47.0f;
+        spark.unk_28 = 1.84f;
+        spark.unk_14 = 3.3f;
+        spark.unk_18 = 0.7f;
+        spark.unk_3C = 0.3f;
+        {
+            const s32 firstIds[3] = { 0, 2, 4 };
+            const s32 secondIds[3] = { 1, 3, 5 };
+
+            message.id = firstIds[arg0];
+            // RULE-EXCEPTION: value-neutral cast, (s32) on both message addresses keeps the reference frame (0x150B2740 addiu sp,sp,-0x1F8); &message alone gives frame 0x1F0 and scores 1473
+            func_151494E0((void *)(s32)&message, 0x17);
+            message.id = secondIds[arg0];
+            func_151494E0((void *)(s32)&message, 0x17);
+        }
+        func_150B3F5C(&spark, &position, 0x14);
+        func_10010F88(0xE7, 0x7FFF, 0, 2, 0, D_8009F920[arg0].position.x, D_8009F920[arg0].position.y,
+                      D_8009F920[arg0].position.z, 0x3E8, 0xBB8);
+        func_10010F88(0x22, 0x7FFF, 0, 0, 0, D_8009F920[arg0].position.x, D_8009F920[arg0].position.y,
+                      D_8009F920[arg0].position.z, 0x3E8, 0xBB8);
+    }
+}
 typedef struct {
     f32 field0, field4, field8, fieldC;
     f32 angle[3], scale[3], position[3], velocity[3], acceleration[3];

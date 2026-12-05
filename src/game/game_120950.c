@@ -267,6 +267,7 @@ void func_150F34F4(Game120950Actor *arg0) {
         arg0->field_7E = 0x19;
         func_150599C8((u8 *) arg0, 8, arg0->field_76);
         arg0->field_C0 = 0.0f;
+        // RULE-EXCEPTION: reuse, speed carries the clamped forward speed and then the func_1505A3A8 move factor; a separate move local scores 2913 over the 10 alias baseline
         speed = 0.0f;
         accel = D_800A199C;
         if (arg0->field_18 < arg0->field_118) {
@@ -338,6 +339,7 @@ void func_150F34F4(Game120950Actor *arg0) {
                 arg0->field_B8 = -55.0f;
             }
         }
+        // RULE-EXCEPTION: reuse, speed saves field_20 in its home (0x150F3EB4 swc1 $fv1,0x68($sp)); a separate local scores 106
         speed = arg0->field_20;
         D_800CBDD3 = 1;
         func_15059140((u8 *) arg0);
@@ -411,6 +413,7 @@ void func_150F34F4(Game120950Actor *arg0) {
                 }
                 pitch = -80.0f;
             } else {
+                // RULE-EXCEPTION: multiply by -1.0f, the reference loads -1.0 (0x150F414C lui $at,0xBF80) and multiplies (0x150F4228 mul.s); -speed scores 1030
                 arg0->field_20 = speed * -1.0f;
                 arg0->field_102 = 0;
                 arg0->field_28 = D_800A19CC;
@@ -439,6 +442,7 @@ void func_150F34F4(Game120950Actor *arg0) {
         if ((arg0->field_3C < 20.0f) && (arg0->field_C0 <= 0.0f) && (pitch == 0.0f)) {
             anim = 0x18;
         }
+        // RULE-EXCEPTION: int zero, 0x150F4354 mtc1 $zero,$ft0 is scheduled ahead of the compare; 0.0f scores 240
         if (arg0->field_3C < 0) {
             anim = 0x1F;
         }
@@ -446,6 +450,7 @@ void func_150F34F4(Game120950Actor *arg0) {
             anim = 0x17;
             animSpeed += D_800A19D4;
         }
+        // RULE-EXCEPTION: value-neutral mask, plain anim scores 240 (0x150F430C li $v0,15 keeps anim out of $a1); most units and the callee draft declare arg1 s32
         func_1505E650(arg0, anim & 0xFFFF, animSpeed, 9.0f, 0.0f, 0.0f, 0);
     }
 }

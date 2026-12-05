@@ -9,6 +9,7 @@
  *
  * TODO: Implement these source-unit functions:
  * - func_15112520
+ * - func_15112A80
  * - func_15113218
  * - func_15114A1C
  *
@@ -61,6 +62,7 @@ extern u8 *D_800DBEF4;
 extern u8 **D_80089240;
 extern u16 D_800DBEE8[];
 
+#if 0 /* CONKER_DEFERRED_CANDIDATE func_15112A80 CURRENT (24) */
 void func_15112A80(s32 arg0) {
     s32 bit;
     u16 *drawCount;
@@ -93,8 +95,7 @@ void func_15112A80(s32 arg0) {
             start = index;
             for (; index <= end; index++) {
                 entry = (Game13F9D0VisibleEntry *)(D_800DBEF4 + index * 0xA0);
-                // RULE-EXCEPTION: two spellings of the view bit, ~(1 << view) here keeps the ~bit temp at 0x60(sp) (0x15112B60 sw $t7,0x60($sp)); ~bit scores 24
-                entry->viewMask &= ~(1 << view);
+                entry->viewMask &= ~bit;
                 if (entry->kind6E == 1 || (entry->flags70 & 8) || !(entry->flags4F & 1) || entry->enabled8A == 0) {
                     continue;
                 }
@@ -170,6 +171,8 @@ void func_15112A80(s32 arg0) {
         }
     }
 }
+#endif /* CONKER_DEFERRED_CANDIDATE func_15112A80 */
+#pragma GLOBAL_ASM("asm/nonmatchings/game_13F9D0/func_15112A80.s")
 extern s32 D_800DBEF0;
 extern u8 *D_800DBEF4;
 

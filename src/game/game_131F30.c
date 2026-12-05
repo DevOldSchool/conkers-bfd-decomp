@@ -7,7 +7,6 @@
  *
  * TODO: Implement these source-unit functions:
  * - func_15104A80
- * - func_15104C44
  *
  * Unmatched members use generated GLOBAL_ASM placeholders below.
  */
@@ -116,25 +115,35 @@ f32 func_150ADA68(void);
 extern f32 D_800A23AC, D_800A23B0, D_800BE9A4;
 extern s32 D_800BE9E4;
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_15104C44 CURRENT (2390) */
-void func_15104C44(u8 *arg0) {
-    u32 random;
-    Game104C44Beam beam;
-    Vec3f point;
-    Game104C44Pair first;
-    Game104C44Pair second;
+typedef struct Game104C44Actor {
+    u8 unk_0;
+    u8 unk_1;
+    u8 unk_2[0xA];
+    u8 unk_C;
+    u8 unk_D[0x1B];
+    Game104C44State state;
+} Game104C44Actor;
+
+void func_15104C44(Game104C44Actor *arg0) {
     Game104C44State *state;
 
-    state = (Game104C44State *)(arg0 + 0x28);
-    if (*(volatile s16 *)(arg0 + 0x30) >= 0) {
+    state = &arg0->state;
+    if (state->timer >= 0) {
         state->timer -= D_800BE9E4;
-        if (state->timer < 0) func_1000FD38(D_1000EF40, state->owner, 0);
+        if (state->timer < 0) {
+            func_1000FD38(D_1000EF40, state->owner, 0);
+        }
         if (func_151464B8(state->shape) == 0) {
             state->pending += (D_800A23AC + func_150ADA68() * D_800A23B0) * D_800BE9A4;
             if (state->pending > 1.0f) {
+                Game104C44Beam beam;
+                Vec3f point;
+                Game104C44Pair first;
+                Game104C44Pair second;
+
+                point.y = state->position.y + state->height;
                 beam.enabled = 1;
                 beam.flag = -1;
-                point.y = state->position.y + state->height;
                 beam.lower = 3;
                 beam.upper = 4;
                 beam.mode = 0;
@@ -143,32 +152,29 @@ void func_15104C44(u8 *arg0) {
                 beam.position.x = state->position.x;
                 beam.position.y = state->position.y + state->height;
                 beam.position.z = state->position.z;
+                beam.axis0.y = state->position.y + state->height - 180.0f;
                 beam.color[0] = 0x61;
                 beam.color[1] = 0xF2;
                 beam.color[2] = 0xFF;
-                beam.axis0.y = state->position.y + state->height - 180.0f;
                 do {
-                    random = func_150ADA20();
-                    func_15143874((s16)(random & 0xFF), (func_150ADA68() * 0.5f + 0.5f) * state->radius, &point.x, &point.z);
+                    func_15143874(func_150ADA20() & 0xFF, (func_150ADA68() * 0.5f + 0.5f) * state->radius, &point.x, &point.z);
                     point.x += state->position.x;
                     point.z += state->position.z;
                     if (func_15046C80(&point.x, 0, state->position.y, &state->contactHeight) != 0) {
-                        random = func_150ADA20();
-                        func_15143874((s16)(random & 0xFF), func_150ADA68() * 220.0f, &first.x, &first.z);
-                        random = func_150ADA20();
-                        func_15143874((s16)(random & 0xFF), func_150ADA68() * 220.0f, &second.x, &second.z);
+                            func_15143874(func_150ADA20() & 0xFF, func_150ADA68() * 220.0f, &first.x, &first.z);
+                            func_15143874(func_150ADA20() & 0xFF, func_150ADA68() * 220.0f, &second.x, &second.z);
                         beam.axis0.x = state->position.x + first.x;
-                        beam.contact.x = point.x;
                         beam.axis0.z = state->position.z + first.z;
+                        beam.contact.x = point.x;
                         beam.contact.y = state->contactHeight;
-                        beam.axis1.x = point.x + second.x;
                         beam.contact.z = point.z;
-                        beam.axis1.z = point.z + second.z;
+                        beam.axis1.x = point.x + second.x;
                         beam.axis1.y = beam.contact.y + 180.0f;
+                        beam.axis1.z = point.z + second.z;
                         beam.life = func_150ADA20() % 13U + 8;
                         beam.color[3] = func_150ADA20() % 156U + 0x64;
                         beam.count = func_150ADA20() % 3U + 5;
-                        func_15105CE0(&beam, 0, arg0[0xC], arg0[1]);
+                        func_15105CE0(&beam, 0, arg0->unk_C, arg0->unk_1);
                     }
                     state->pending -= 1.0f;
                 } while (state->pending > 1.0f);
@@ -176,8 +182,6 @@ void func_15104C44(u8 *arg0) {
         }
     }
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_15104C44 */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_131F30/func_15104C44.s")
 
 typedef struct struct205 { u8 pad0[0x14]; u8 unk14; } struct205;
 typedef struct struct206 { struct205 *unk0; u16 unk4; u8 pad6[0x6]; u8 unkC; u8 padD[0x63]; s32 *unk70; } struct206;

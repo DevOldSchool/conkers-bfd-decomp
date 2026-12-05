@@ -4,11 +4,6 @@
 /*
  * Reviewed source unit: src/game/game_1028F0.c
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_dense_pointer_families_continued.md
- *
- * TODO: Implement these source-unit functions:
- * - func_150D5A6C
- *
- * Unmatched members use generated GLOBAL_ASM placeholders below.
  */
 
 void *func_10022EC0(void *, const void *, u32);
@@ -37,13 +32,23 @@ typedef struct Game1028F0Owner {
     Vec3f position;
     u8 unk_20[8];
     f32 height;
-    u8 unk_2C[0xF];
+    Vec3f prevPosition;
+    u8 unk_38[3];
     u8 type;
     u8 unk_3C[4];
     f32 yaw;
-    u8 unk_44[0x13C];
+    u8 unk_44[0x30];
+    u8 unk_74;
+    u8 unk_75[0xD7];
+    f32 unk_14C;
+    f32 unk_150;
+    u8 unk_154[0x2C];
     f32 groundY;
     s32 flags;
+    u8 unk_188[0x4C];
+    s32 unk_1D4;
+    u8 unk_1D8[0x140];
+    struct Game1028F0Rider *rider;
 } Game1028F0Owner;
 
 typedef struct Game1028F0Effect {
@@ -210,7 +215,266 @@ void func_150D5A2C(void *arg0) {
 void func_150D5A4C(void *arg0) {
     func_15149368(arg0);
 }
-#pragma GLOBAL_ASM("asm/nonmatchings/game_1028F0/func_150D5A6C.s")
+typedef struct Game1028F0Rider {
+    u8 unk_000[0x23D];
+    u8 unk_23D;
+} Game1028F0Rider;
+
+typedef struct Game1028F0HitInfo {
+    s16 unk_00;
+    u8 unk_02[0x11];
+    u8 hit;
+} Game1028F0HitInfo;
+
+typedef struct Game1028F0FragmentKinds {
+    s32 kinds[3];
+} Game1028F0FragmentKinds;
+
+typedef struct Game1028F0Fragment {
+    f32 unk_00;
+    f32 unk_04;
+    f32 unk_08;
+    f32 unk_0C;
+    Vec3f angles;
+    Vec3f scale;
+    Vec3f position;
+    Vec3f velocity;
+    f32 unk_40;
+    f32 unk_44;
+    f32 unk_48;
+    f32 unk_4C;
+    s32 unk_50;
+    s16 unk_54;
+    s16 unk_56;
+    u8 unk_58;
+    s32 unk_5C;
+    u8 unk_60;
+    u8 unk_61;
+    u8 unk_62;
+    u8 unk_63;
+    u8 unk_64;
+    u8 unk_65;
+    u8 unk_66;
+    u8 unk_67;
+    u8 unk_68;
+    u8 unk_69;
+    u8 unk_6A;
+    u8 unk_6B;
+    void *owner;
+    u8 type;
+    s16 unk_72;
+    s16 unk_74;
+    s32 unk_78;
+} Game1028F0Fragment;
+
+s32 func_15134070(void *);
+void func_10010630(u16, void *, s32, s32, s32);
+void func_15145A50(u8 *);
+s32 func_15145128(Vec3f *, Vec3f *, f32 *, f32 *);
+s32 func_15144E80(void *, void *, void *, void *);
+s32 func_15146078(f32 *, Vec3f *, Vec3f *);
+void *func_15132A4C(void *, s32, s32, s32, u8, s32);
+void func_151C0360(s32, s32, u8, s32);
+void func_150D6388(f32 *, u8, s32);
+void func_150D6434(s32, u8, s32);
+void func_150D65F0(s32, s32, u8, s32);
+void func_150D66A4(u8, u8, s32);
+extern s32 *D_80089A20[];
+extern s32 D_800A3F14[];
+extern s32 D_80082FA0;
+extern const Game1028F0FragmentKinds D_800A0A30;
+
+void func_150D5A6C(Game1028F0Owner *arg0, u8 arg1, s32 arg2) {
+    Vec3f pos;
+    Vec3f delta;
+    Vec3f hitPos;
+    Game1028F0HitInfo info;
+    f32 magnitude;
+    f32 inverse;
+    s32 surface;
+    s32 kind;
+    f32 dist;
+    Vec3f normal;
+    Vec3f axisA;
+    Vec3f axisB;
+    s32 found;
+    Game1028F0Fragment spawn;
+    f32 magnitudeA;
+    f32 inverseA;
+    f32 magnitudeB;
+    f32 inverseB;
+    f32 magnitudeN;
+    f32 inverseN;
+    Game1028F0FragmentKinds types;
+
+    info.hit = 0;
+    pos.x = arg0->position.x;
+    pos.y = arg0->position.y + 50.0f;
+    pos.z = arg0->position.z;
+    delta.x = arg0->position.x - arg0->prevPosition.x;
+    delta.y = arg0->position.y - arg0->prevPosition.y;
+    delta.z = arg0->position.z - arg0->prevPosition.z;
+    kind = func_15134070(arg0);
+    if (kind == 0x63) {
+        return;
+    }
+    if ((arg0->flags & 0x1F) == 0xE) {
+        func_10010630(0x434, arg0, 0x7D00, 0x2BC, 0x7D0);
+    } else {
+        func_10010630(0x4C8, arg0, -0x7D00, 0x2BC, 0x7D0);
+    }
+    func_10010630((func_150ADA20() & 1) + 0x2B6, arg0, 0x7D00, 0x3E8, 0xBB8);
+    func_10010630((func_150ADA20() & 3) + 0x2B1, arg0, 0x7D00, 0x2BC, 0x7D0);
+    func_151C05A4(&pos.x, arg1, arg2);
+    func_151C05F0(&pos.x, arg1, arg2);
+    func_15145A50((u8 *)arg0);
+    if (arg0->unk_1D4 == 0) {
+        return;
+    }
+    if ((arg0->unk_74 & 0xF) == 0xF) {
+        return;
+    }
+    found = func_15145128(&delta, &delta, &magnitude, &inverse) ? 1 : 0;
+    if (found != 0) {
+        // RULE-EXCEPTION: block, declaring func_150AC9C0 here opens a -g3 block that keeps mtc1 $zero,$f20 at 0x150D5C34 ahead of the call; the file-scope prototype scores 589
+        s32 func_150AC9C0(f32, f32, f32, f32, f32, f32, void *, s16 *, f32 *, f32 *, f32 *, f32 *, s32 *, void *, f32);
+
+        if (func_150AC9C0(arg0->prevPosition.x, arg0->prevPosition.y, arg0->prevPosition.z,
+                          delta.x, delta.y, delta.z, NULL, &info.unk_00, &hitPos.x, &hitPos.y,
+                          &hitPos.z, &dist, NULL, &surface, 0.0f) != 0 && dist < 397.0f) {
+            info.hit = 1;
+        }
+    }
+    // RULE-EXCEPTION: block, fallback is block-scoped from here; a function-scope fallback scores 815 (0x150D5C30 mtc1 $zero,$f20 becomes lbu $t4,0x19B($sp))
+    {
+        s32 fallback;
+
+        fallback = 1;
+        if (info.hit != 0) {
+            fallback = 0;
+            if (func_15144E80(&info, &axisA, &axisB, &normal) != 0) {
+                // RULE-EXCEPTION: block, declaring func_15144A74 here closes a -g3 block after the negation, leaving the nop in the delay slot of b at 0x150D5D68; the file-scope prototype scores 265
+                f32 func_15144A74(void *, void *);
+
+                func_15145128(&axisA, &axisA, &magnitudeA, &inverseA);
+                func_15145128(&axisB, &axisB, &magnitudeB, &inverseB);
+                func_15145128(&normal, &normal, &magnitudeN, &inverseN);
+                if (func_15144A74(&normal, &delta) > 0.0f) {
+                    normal.x = -normal.x;
+                    normal.y = -normal.y;
+                    normal.z = -normal.z;
+                }
+            } else {
+                fallback = 1;
+            }
+        }
+        if (fallback != 0) {
+            if (found != 0) {
+                normal.x = -delta.x;
+                normal.y = -delta.y;
+                normal.z = -delta.z;
+                func_15146078(&normal.x, &axisA, &axisB);
+            } else {
+                normal.x = 0.0f;
+                normal.z = 0.0f;
+                axisA.y = 0.0f;
+                axisA.z = 0.0f;
+                axisB.x = 0.0f;
+                axisB.y = 0.0f;
+                normal.y = 1.0f;
+                axisA.x = 1.0f;
+                axisB.z = 1.0f;
+            }
+        }
+        spawn.unk_00 = 1.0f;
+        spawn.unk_04 = 1.0f;
+        normal.x *= 1000.0f;
+        normal.y *= 1000.0f;
+        normal.z *= 1000.0f;
+        spawn.unk_08 = arg0->unk_14C;
+        spawn.unk_0C = arg0->unk_150;
+        spawn.scale.x = 1.0f;
+        spawn.scale.y = 1.0f;
+        spawn.scale.z = 1.0f;
+        spawn.position = pos;
+        spawn.unk_50 = 0x21E8;
+        spawn.unk_58 = 0;
+        spawn.unk_5C = 0;
+        spawn.unk_60 = 0xFF;
+        spawn.unk_61 = 8;
+        spawn.unk_62 = 0;
+        spawn.unk_63 = 0;
+        spawn.unk_64 = 0;
+        spawn.unk_65 = 0;
+        spawn.unk_66 = 0;
+        spawn.unk_67 = 0;
+        spawn.unk_68 = 2;
+        spawn.unk_6A = 1;
+        spawn.owner = arg0;
+        spawn.type = arg0->type;
+        spawn.unk_78 = 0;
+        spawn.unk_44 = 0.0f;
+        // RULE-EXCEPTION: block, the loop locals' block starts at the types copy so lui $t5,%hi(D_800A0A30) stays after sb $t8,0x140($sp) at 0x150D5EC8; one block from fallback = 1 scores 120, starting it at spawn.unk_72 or the first loop scores 180/300
+        {
+            f32 second;
+            f32 first;
+            s32 j;
+            f32 speed;
+            f32 second2;
+            f32 first2;
+            s32 i;
+            types = D_800A0A30;
+            spawn.unk_72 = 12;
+            spawn.unk_74 = 21;
+            for (j = 0; j < 3; j++) {
+                speed = func_150ADA68() * 0.0132f + 0.0298f;
+                func_15143874(func_150ADA20() & 0xFF, func_150ADA68() * 759.0f, &first, &second);
+                spawn.velocity.x = (axisA.x * first + axisB.x * second + normal.x) * speed;
+                spawn.velocity.y = (axisA.y * first + axisB.y * second + normal.y) * speed;
+                spawn.velocity.z = (axisA.z * first + axisB.z * second + normal.z) * speed;
+                spawn.angles.x = func_150ADA68() * 360.0f;
+                spawn.angles.y = func_150ADA68() * 360.0f;
+                spawn.angles.z = func_150ADA68() * 360.0f;
+                spawn.unk_40 = func_150ADA68() * 38.444f + -19.222f;
+                spawn.unk_48 = func_150ADA68() * 38.444f + -19.222f;
+                spawn.unk_4C = func_150ADA68() * 0.648f + -1.3970001f;
+                spawn.unk_54 = func_150ADA20() % 21 + 30;
+                spawn.unk_56 = types.kinds[j];
+                func_15132A4C(&spawn, 0, 0, 0, arg1, arg2);
+            }
+            spawn.unk_72 = 12;
+            spawn.unk_74 = 21;
+            for (i = 2; i < D_800A3F14[kind]; i++) {
+                speed = func_150ADA68() * 0.02f + 0.0052f;
+                func_15143874(func_150ADA20() & 0xFF, func_150ADA68() * 723.0f, &first2, &second2);
+                spawn.velocity.x = (axisA.x * first2 + axisB.x * second2 + normal.x) * speed;
+                spawn.velocity.y = (axisA.y * first2 + axisB.y * second2 + normal.y) * speed;
+                spawn.velocity.z = (axisA.z * first2 + axisB.z * second2 + normal.z) * speed;
+                spawn.angles.x = func_150ADA68() * 360.0f;
+                spawn.angles.y = func_150ADA68() * 360.0f;
+                spawn.angles.z = func_150ADA68() * 360.0f;
+                spawn.unk_40 = func_150ADA68() * 40.45f + -20.225f;
+                spawn.unk_48 = func_150ADA68() * 40.45f + -20.225f;
+                spawn.unk_4C = func_150ADA68() * 0.62600005f + -1.0890001f;
+                spawn.unk_54 = func_150ADA20() % 41 + 40;
+                spawn.unk_56 = D_80089A20[kind][i];
+                func_15132A4C(&spawn, 0, 0, 0, arg1, arg2);
+            }
+            if (arg0->rider != NULL && D_80082FA0 <= 0) {
+                func_150D66A4(arg0->rider->unk_23D, arg1, arg2);
+            }
+            if (info.hit != 0 && arg0->rider != NULL) {
+                if ((surface & 0x1F) == 0xE) {
+                    func_150D65F0((s32)&info, (s32)&hitPos, arg1, arg2);
+                } else {
+                    func_151C0360((s32)&info, (s32)&hitPos, arg1, arg2);
+                }
+            }
+            func_150D6434((s32)&pos, arg1, arg2);
+            func_150D6388(&pos.x, arg1, arg2);
+        }
+    }
+}
 void *func_151541B8(void *, f32, f32, f32, f32, u8, s32);
 f32 func_150ADA68();
 

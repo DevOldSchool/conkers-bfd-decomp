@@ -67,7 +67,8 @@ typedef struct Game10A350State {
     f32 gravity;
     f32 rate;
     f32 count;
-    u8 pad24[5];
+    u8 pad24[4];
+    u8 ribbonColor;
     u8 alpha;
     u8 pad2A[2];
     f32 widthBase;
@@ -80,7 +81,11 @@ typedef struct Game10A350State {
     u8 pad3D;
     s16 colorStepRange;
     u8 color;
-    u8 pad41[0x23];
+    u8 textureIndex;
+    u8 modes;
+    u8 pad43[0x1D];
+    u8 orientation;
+    u8 pad61[3];
     f32 spawnRate;
     f32 spawnCount;
     f32 radius;
@@ -273,16 +278,6 @@ s32 func_150DCEA0(Game10A350Actor *arg0) {
     }
     return 1;
 }
-typedef struct Game10A350RibbonState {
-    u8 unk_0[0x28];
-    u8 color;
-    u8 unk_29[0x18];
-    u8 textureIndex;
-    u8 modes;
-    u8 unk_43[0x1D];
-    u8 orientation;
-} Game10A350RibbonState;
-
 typedef struct Game10A350TextureInfo {
     u8 unk_0[6];
     u16 width;
@@ -313,7 +308,7 @@ Gfx *func_150DD640(Game10A350Actor *arg0, Gfx *arg1, s16 arg2) {
     Vec3f cur;
     s32 index;
     s32 previous;
-    Game10A350RibbonState *state;
+    Game10A350State *state;
     u8 axis[2];
     u8 nextTexture;
     u8 curTexture;
@@ -326,7 +321,7 @@ Gfx *func_150DD640(Game10A350Actor *arg0, Gfx *arg1, s16 arg2) {
     if (arg0->count >= 2) {
         func_151D5D60(arg0->unk_84, arg2, (arg0->capacity * 2 + 10) * sizeof(Vtx_t), (void **)&vtx, NULL);
         if (vtx != NULL) {
-            state = (Game10A350RibbonState *)arg0->state;
+            state = arg0->state;
             points = arg0->records;
             flag = 1;
             blend = state->modes & 0xF;
@@ -341,7 +336,7 @@ Gfx *func_150DD640(Game10A350Actor *arg0, Gfx *arg1, s16 arg2) {
                 axis[1] = 1;
             }
             arg1 = (Gfx *)func_15142E24((s32)arg1, (s32)(D_80090B60 + state->textureIndex), 0, 0, 0, 0, state->textureIndex, 0, 0, &flag, 3);
-            arg1 = func_15142C10(arg1, state->color, state->color, state->color, 0xFF, &flag);
+            arg1 = func_15142C10(arg1, state->ribbonColor, state->ribbonColor, state->ribbonColor, 0xFF, &flag);
             arg1 = func_1513F4E4(arg1, combine, &flag);
             arg1 = func_15142B7C(arg1, 1, 0x160600);
             arg1 = func_15142FBC(arg1, D_800D2C9C | 0x80000 | 0x2000 | 0xC00 | 0x80 | 0x20, D_800A4AC8[blend][0] | D_800A4AC8[blend][1], &flag);

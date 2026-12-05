@@ -4,93 +4,86 @@
 /*
  * Reviewed source unit: src/game/game_144C70.c
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_recovered_pointer_helper_groups_continued.md
- *
- * TODO: Implement these source-unit functions:
- * - func_151177C0
- *
- * Unmatched members use generated GLOBAL_ASM placeholders below.
  */
 
 void func_15104A80(void *);
 extern s32 D_800BE9F0;
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_151177C0 CURRENT (2220) */
-void func_151177C0(void *arg0) {
-    void (*var_t0)(void *);
-    s16 temp_v0_2;
-    s16 temp_v0_3;
-    s32 var_a1;
-    s32 var_a2;
-    s32 var_a3;
-    s32 var_t1;
-    s32 var_v0;
-    u16 temp_v1;
-    u8 temp_t9;
-    u8 temp_v0;
+typedef struct Game144C70Object {
+    u8 unk_00[0x10];
+    s16 unk_10[3];
+    u8 unk_16[0x39];
+    u8 unk_4F;
+    u8 unk_50[4];
+    u16 unk_54;
+    u8 unk_56[0x1D];
+    u8 unk_73;
+    u8 unk_74[8];
+    s32 unk_7C;
+} Game144C70Object;
 
-    temp_v0 = *(u8 *)((u8 *)arg0 + 0x73);
-    temp_v1 = *(u16 *)((u8 *)arg0 + 0x54);
-    var_a1 = 0x28;
-    var_t1 = 3;
-    var_a2 = 0;
-    var_t0 = 0;
-    var_a3 = temp_v0 & 3;
-    if ((temp_v1 == 0x800B) && (D_800BE9F0 == 0xC)) {
-        var_a1 = 0x22;
+void func_151177C0(Game144C70Object *arg0) {
+    s32 step = 0x28;
+    s32 drop = 3;
+    s32 boost = 0;
+    void (*callback)(void *) = NULL;
+    s32 state = arg0->unk_73 & 3;
+    s32 locked = arg0->unk_73 & 4;
+    s16 base;
+    s16 target;
+
+    if (arg0->unk_54 == 0x800B && D_800BE9F0 == 0xC) {
+        step = 0x22;
     } else if (D_800BE9F0 == 0x31) {
-        var_a1 = 0x14;
-        var_a2 = 1;
+        step = 0x14;
+        boost = 1;
     } else if (D_800BE9F0 == 0xA) {
-        var_a1 = 0x14;
-        var_a2 = 1;
+        step = 0x14;
+        boost = 1;
     } else if (D_800BE9F0 == 0x34) {
-        var_a1 = 0xA;
-        var_a2 = 1;
-        var_t1 = 6;
-        var_t0 = func_15104A80;
-    } else if (temp_v1 == 4) {
-        var_a1 = 0xF;
+        step = 0xA;
+        boost = 1;
+        drop = 6;
+        callback = func_15104A80;
+    } else if (arg0->unk_54 == 4) {
+        step = 0xF;
     }
-    var_v0 = *(s32 *)((u8 *)arg0 + 0x7C);
-    if (var_v0 == 0) {
-        var_v0 = *(s16 *)((u8 *)arg0 + 0x12) | 0x80000000;
-        *(s32 *)((u8 *)arg0 + 0x7C) = var_v0;
+    if (arg0->unk_7C == 0) {
+        arg0->unk_7C = arg0->unk_10[1] | 0x80000000;
     }
-    if (var_a3 == 3) {
-        temp_v0_2 = (s16) var_v0 - var_a1;
-        if (temp_v0_2 != *(s16 *)((u8 *)arg0 + 0x12)) {
-            *(s16 *)((u8 *)arg0 + 0x12) = temp_v0_2;
+    base = arg0->unk_7C & 0xFFFF;
+    if (state == 3) {
+        target = base - step;
+        if (target != arg0->unk_10[1]) {
+            arg0->unk_10[1] = target;
         }
-        if ((var_a2 != 0) && !(*(u8 *)((u8 *)arg0 + 0x4F) & 4) && !(temp_v0 & 4)) {
-            var_a3 = 1;
+        if (boost != 0 && !(arg0->unk_4F & 4) && !locked) {
+            state = 1;
         }
-    } else if (var_a3 == 0) {
-        if ((s16) ((s16) var_v0 - var_a1) != *(s16 *)((u8 *)arg0 + 0x12)) {
-            *(s16 *)((u8 *)arg0 + 0x12) = (s16) var_v0;
+    } else if (state == 0) {
+        if ((s16)(base - step) != arg0->unk_10[1]) {
+            arg0->unk_10[1] = base;
         }
-    } else if (var_a3 == 2) {
-        temp_v0_3 = (s16) var_v0 - var_a1;
-        *(s16 *)((u8 *)arg0 + 0x12) = (s16) (*(s16 *)((u8 *)arg0 + 0x12) - var_t1);
-        if (temp_v0_3 >= *(s16 *)((u8 *)arg0 + 0x12)) {
-            *(s16 *)((u8 *)arg0 + 0x12) = temp_v0_3;
-            var_a3 = 3;
-            if (var_t0 != 0) {
-                var_t0(arg0);
+    } else if (state == 2) {
+        target = base - step;
+        arg0->unk_10[1] -= drop;
+        if (target >= arg0->unk_10[1]) {
+            arg0->unk_10[1] = target;
+            state = 3;
+            if (callback != NULL) {
+                callback(arg0);
             }
         }
-    } else if (var_a3 == 1) {
-        *(s16 *)((u8 *)arg0 + 0x12) = (s16) (*(s16 *)((u8 *)arg0 + 0x12) + 3);
-        if (*(s16 *)((u8 *)arg0 + 0x12) >= (s16) var_v0) {
-            *(s16 *)((u8 *)arg0 + 0x12) = (s16) var_v0;
-            var_a3 = 0;
+    } else if (state == 1) {
+        arg0->unk_10[1] += 3;
+        if (arg0->unk_10[1] >= base) {
+            arg0->unk_10[1] = base;
+            state = 0;
         }
     }
-    temp_t9 = *(u8 *)((u8 *)arg0 + 0x73) & 0xFFFC;
-    *(u8 *)((u8 *)arg0 + 0x73) = temp_t9;
-    *(u8 *)((u8 *)arg0 + 0x73) = (u8) (temp_t9 | var_a3);
+    arg0->unk_73 &= ~3;
+    arg0->unk_73 |= state;
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_151177C0 */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_144C70/func_151177C0.s")
 f32 func_15047C00(f32);                             /* extern */
 f32 func_15047D60(f32);                             /* extern */
 s32 func_150AD9A0(s32, s32, s32);              /* extern */

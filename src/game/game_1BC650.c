@@ -4,11 +4,6 @@
 /*
  * Reviewed source unit: src/game/game_1BC650.c
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_dense_pointer_families.md
- *
- * TODO: Implement these source-unit functions:
- * - func_1518FC84
- *
- * Unmatched members use generated GLOBAL_ASM placeholders below.
  */
 
 f32 func_150ADA68();                                /* extern */
@@ -354,44 +349,83 @@ s32 func_1518FC44(void *arg0, void *arg1) {
     func_1514BF50(temp_a0);
     return 1;
 }
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_1518FC84 CURRENT (153) */
-void func_1518FC84(u8 *arg0, f32 *arg1) {
-    u8 *object;
-    u8 *fields;
-    u8 *transform;
-    u8 *settings;
+typedef struct Game1BC650EmitterParams {
+    u8 unk_0[0x30];
+    f32 scale;
+    f32 base;
+    f32 range;
+    f32 height;
+    s16 unk_40;
+    s16 unk_42;
+    s16 minTime;
+    s16 timeRange;
+    u8 unk_48[4];
+    u8 flags;
+} Game1BC650EmitterParams;
 
-    settings = *(u8 **)(arg0 + 0x30);
-    object = *(u8 **)(arg0 + 0x2C);
-    if (settings == 0) {
-        func_1516972C((s32)object);
+typedef struct Game1BC650EmitterSettings {
+    u8 unk_0[0x30];
+    Game1BC650EmitterParams params;
+} Game1BC650EmitterSettings;
+
+typedef struct Game1BC650EmitterTransform {
+    u8 unk_0[0x38];
+    f32 velocity[3];
+    f32 value;
+    f32 height;
+} Game1BC650EmitterTransform;
+
+typedef struct Game1BC650EmitterObject {
+    u8 unk_0[0x1C];
+    s16 timer;
+    u8 unk_1E[0x3A];
+    s32 flags;
+    u8 unk_5C[0x10];
+    s16 unk_6C;
+    s16 unk_6E;
+    u8 unk_70;
+    u8 unk_71;
+    u8 unk_72[0x9E];
+    Game1BC650EmitterTransform transform;
+} Game1BC650EmitterObject;
+
+typedef struct Game1BC650Emitter {
+    u8 unk_0[0x2C];
+    Game1BC650EmitterObject *object;
+    Game1BC650EmitterSettings *settings;
+    f32 pos[3];
+} Game1BC650Emitter;
+
+void func_1518FC84(Game1BC650Emitter *arg0, f32 *arg1) {
+    Game1BC650EmitterObject *object;
+    Game1BC650EmitterParams *params;
+    Game1BC650EmitterTransform *transform;
+    Game1BC650EmitterSettings *settings;
+
+    object = arg0->object;
+    if (arg0->settings == NULL) {
+        func_1516972C(object);
         return;
     }
-    *(f32 *)(object + 0x148) = *(f32 *)(settings + 0x60) *
-                              (arg1[0] - *(f32 *)(arg0 + 0x34));
-    *(f32 *)(object + 0x14C) = *(f32 *)(settings + 0x60) *
-                              (arg1[1] - *(f32 *)(arg0 + 0x38));
-    *(f32 *)(object + 0x150) = *(f32 *)(settings + 0x60) *
-                              (arg1[2] - *(f32 *)(arg0 + 0x3C));
-    transform = object + 0x110;
-    fields = settings + 0x30;
-    *(f32 *)(transform + 0x44) = *(f32 *)(fields + 0x34) +
-                                  *(f32 *)(fields + 0x38) * func_150ADA68();
-    *(f32 *)(transform + 0x48) = *(f32 *)(fields + 0x3C);
-    *(s16 *)(object + 0x6C) = *(s16 *)(fields + 0x40);
-    *(s16 *)(object + 0x6E) = *(s16 *)(fields + 0x42);
-    *(s16 *)(object + 0x1C) = *(s16 *)(fields + 0x44) +
-                              func_150ADA20() % (u32)(*(s16 *)(fields + 0x46) + 1);
-    if (fields[0x4C] & 1) {
-        object[0x70] = 0x21;
+    settings = arg0->settings;
+    object->transform.velocity[0] = settings->params.scale * (arg1[0] - arg0->pos[0]);
+    object->transform.velocity[1] = settings->params.scale * (arg1[1] - arg0->pos[1]);
+    object->transform.velocity[2] = settings->params.scale * (arg1[2] - arg0->pos[2]);
+    transform = &object->transform;
+    params = &settings->params;
+    transform->value = params->base + params->range * func_150ADA68();
+    transform->height = params->height;
+    object->unk_6C = params->unk_40;
+    object->unk_6E = params->unk_42;
+    object->timer = params->minTime + func_150ADA20() % (u32)(params->timeRange + 1);
+    if (params->flags & 1) {
+        object->unk_70 = 0x21;
     } else {
-        object[0x70] = 0x20;
+        object->unk_70 = 0x20;
     }
-    object[0x71] = 0x24;
-    *(s32 *)(object + 0x58) |= 0x8000001;
+    object->unk_71 = 0x24;
+    object->flags |= 0x8000001;
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_1518FC84 */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_1BC650/func_1518FC84.s")
 s32 func_1518FDC4(void *arg0, s8 *arg1, u8 arg2) {
 
     switch ((s32)*((u8 *)arg0 + 4)) {
