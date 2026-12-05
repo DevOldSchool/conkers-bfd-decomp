@@ -6,7 +6,6 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_state_lifecycle_groups.md
  *
  * TODO: Implement these source-unit functions:
- * - func_150A09D0
  * - func_150A11C4
  * - func_150A1DA0
  * - func_150A25D4
@@ -55,7 +54,7 @@ typedef struct {
             u8 unk_1F;
         } part;
     } packed;
-    s32 state;
+    u32 state;
     u8 pad24[0x10];
 } GameCDE80Zone;
 extern u32 D_800D3094;
@@ -69,102 +68,88 @@ s32 func_1000E46C(s32, s32, s32, s32);
 void func_1000FC18(s32, s16, s16, s16, s32);
 void func_150A23E4(void *);
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_150A09D0 CURRENT (1885) */
-void func_150A09D0(s32 arg0) {
-    u32 count, index;
-    s32 offset, flags, state, remaining, actorIndex, actorOffset;
-    u32 packed;
-    GameCDE80Zone *zone;
-    u8 *actor;
+typedef struct GameCDE80Listener {
+    u8 unk_000[0x938];
+    f32 unk_938;
+    f32 unk_93C;
+    f32 unk_940;
+    f32 unk_944;
+    u8 unk_948;
+    s8 unk_949;
+    u8 unk_94A[0x56];
+} GameCDE80Listener;
 
-    count = D_800D3094;
-    index = 0;
-    offset = 0;
-    if (count != 0) {
-        do {
-            zone = (GameCDE80Zone *)(D_800D3098 + offset);
-            flags = zone->flags;
-            switch (flags >> 2) {
-            case 2:
-                state = zone->state;
-                if (1 == state) {
-                    zone->state = state ^ 3;
-                } else if (2 == state) {
-                    func_1000FC18((zone->packed.word >> 16) & 0xFFFF,
-                                   zone->x, zone->y, zone->z, zone->value.word);
-                    ((GameCDE80Zone *)(D_800D3098 + offset))->state = 0;
-                }
-                if (D_800C35EA == 1 &&
-                    func_150A1DA0((GameCDE80Actor *)&D_800CC2D0,
-                                   offset + D_800D3098, 0) == 0) {
-                    func_150A23E4((void *)(offset + D_800D3098));
-                }
-reload_count:
-                count = D_800D3094;
-                break;
-            case 7:
-                if ((flags & 3) == 3) {
-                    zone->state = 0;
-                } else {
-                    state = zone->state;
-                    if (1 == state) {
-                        zone->state = 2;
-                    } else if (2 == state &&
-                               func_1000E46C(zone->mode, 0, zone->value.word, 0) != 0) {
-                        zone = (GameCDE80Zone *)(D_800D3098 + offset);
-                        if (func_1000E46C(zone->mode, 100, zone->packed.word, 0) != 0) {
-                            ((GameCDE80Zone *)(D_800D3098 + offset))->state = 0;
-                        }
-                    }
-                }
-                goto reload_count;
-            case 4:
-                if (zone->mode != 9) {
-                    packed = zone->packed.word;
-                    remaining = packed & 0xFF;
-                    if (remaining != 0) {
-                        if (zone->disabled == 0) {
-                            remaining--;
-                        } else {
-                            remaining = 0;
-                        }
-                        zone->packed.word = (packed & ~0xFF) | remaining;
-                        if (remaining == 0) {
-                            zone = (GameCDE80Zone *)(D_800D3098 + offset);
-                            D_800DDF5C[(zone->packed.word >> 8) & 0xFF] = 0;
-                            zone->packed.word &= 0xFFFF0000;
-                        }
-                    }
-                }
-                zone = (GameCDE80Zone *)(D_800D3098 + offset);
-                /* fallthrough */
-            case 0:
-                if (zone->mode == 12 && zone->disabled == 0) {
-                    actorIndex = 0;
-                    actorOffset = 0;
-                    if (D_80082FA0 >= 0) {
-                        do {
-                            actor = (u8 *)(actorOffset + D_800DBFF0);
-                            *(f32 *)(actor + 0x93C) = ((GameCDE80Zone *)(D_800D3098 + offset))->x;
-                            *(f32 *)(actor + 0x940) = ((GameCDE80Zone *)(D_800D3098 + offset))->y;
-                            *(f32 *)(actor + 0x944) = ((GameCDE80Zone *)(D_800D3098 + offset))->z;
-                            *(f32 *)(actor + 0x938) = ((GameCDE80Zone *)(D_800D3098 + offset))->radius;
-                            *(s8 *)(actor + 0x948) = 1;
-                            *(s8 *)(actor + 0x949) = ((GameCDE80Zone *)(D_800D3098 + offset))->value.word;
-                            actorIndex++;
-                            actorOffset += 0x9A0;
-                        } while (D_80082FA0 >= actorIndex);
-                    }
-                }
-                goto reload_count;
+#define ZONE ((GameCDE80Zone *)(D_800D3098 + index * 0x34))
+void func_150A09D0(s32 arg0) {
+    u32 index;
+    s32 remaining;
+
+    for (index = 0; index < D_800D3094; index++) {
+        switch (ZONE->flags >> 2) {
+        case 2:
+            if (ZONE->state == 1) {
+                ZONE->state ^= 3;
+            } else if (ZONE->state == 2) {
+                func_1000FC18((ZONE->packed.word >> 16) & 0xFFFF, ZONE->x, ZONE->y, ZONE->z, ZONE->value.word);
+                ZONE->state = 0;
             }
-            index++;
-            offset += 0x34;
-        } while (index < count);
+            // RULE-EXCEPTION: operand order, the zone address arguments are index * 0x34 + D_800D3098 as in func_150A3058 (0x150A0AD8 addu $a1,$s0,$t4 and 0x150A0AEC addu $a0,$s0,$t5); the ZONE spelling scores 10 at each call, 20 at both
+            if (D_800C35EA == 1 &&
+                func_150A1DA0((GameCDE80Actor *)&D_800CC2D0, index * 0x34 + D_800D3098, 0) == 0) {
+                func_150A23E4((void *)(index * 0x34 + D_800D3098));
+            }
+            break;
+        case 7:
+            if ((ZONE->flags & 3) == 3) {
+                ZONE->state = 0;
+            } else if (ZONE->state == 1) {
+                ZONE->state = 2;
+            } else if (ZONE->state == 2 && func_1000E46C(ZONE->mode, 0, ZONE->value.word, 0) != 0) {
+                if (func_1000E46C(ZONE->mode, 100, ZONE->packed.word, 0) != 0) {
+                    ZONE->state = 0;
+                }
+            }
+            break;
+        case 4:
+            if (ZONE->mode != 9) {
+                remaining = ZONE->packed.word & 0xFF;
+                if (remaining != 0) {
+                    if (ZONE->disabled == 0) {
+                        remaining--;
+                    } else {
+                        remaining = 0;
+                    }
+                    ZONE->packed.word = (ZONE->packed.word & ~0xFF) | remaining;
+                    if (remaining == 0) {
+                        // RULE-EXCEPTION: once-used local, packed holds the reloaded word (0x150A0BD4 lw $v1,0x1C($v0)); the inline expression scores 275 and an unused u32 declaration also 275
+                        u32 packed = ZONE->packed.word;
+
+                        D_800DDF5C[(packed >> 8) & 0xFF] = 0;
+                        ZONE->packed.word &= 0xFFFF0000;
+                    }
+                }
+            }
+            /* fallthrough */
+        case 0:
+            if (ZONE->mode == 12 && ZONE->disabled == 0) {
+                s32 actorIndex;
+
+                for (actorIndex = 0; actorIndex <= D_80082FA0; actorIndex++) {
+                    GameCDE80Listener *actor = (GameCDE80Listener *)(D_800DBFF0 + actorIndex * 0x9A0);
+
+                    actor->unk_93C = ZONE->x;
+                    actor->unk_940 = ZONE->y;
+                    actor->unk_944 = ZONE->z;
+                    actor->unk_938 = ZONE->radius;
+                    actor->unk_949 = ZONE->value.word;
+                    actor->unk_948 = 1;
+                }
+            }
+            break;
+        }
     }
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_150A09D0 */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_CDE80/func_150A09D0.s")
+#undef ZONE
 
 f32 func_150AD780(f32);                             /* extern */
 f32 func_150AD78C(f32);                             /* extern */

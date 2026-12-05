@@ -10281,17 +10281,16 @@
       "symbol": "func_1505D6F0"
     },
     {
-      "deferred": {
-        "candidate_preserved": true,
-        "current_score": 3102,
-        "reason": "Manual budget exhausted: best CURRENT 3102; complete collision outputs and FP ownership recovered, frame and result spill remain",
-        "recorded_revision": "working-tree"
-      },
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "current_differences": 0,
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 716,
-          "state": "raw_asm",
+          "state": "matched",
           "symbol": "func_1505DADC",
           "vram": "0x1505DADC"
         }
@@ -31704,17 +31703,16 @@
       "symbol": "func_150AE790"
     },
     {
-      "deferred": {
-        "candidate_preserved": true,
-        "current_score": 2269,
-        "reason": "CURRENT (2269): checksum and effect population behavior preserved; compiler caches global count/list addresses in an extra saved register and lowers the loop/null branch differently after two bounded source-shape attempts",
-        "recorded_revision": "working-tree"
-      },
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "current_differences": 0,
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 304,
-          "state": "raw_asm",
+          "state": "matched",
           "symbol": "func_150AEB9C",
           "vram": "0x150AEB9C"
         }
@@ -46657,17 +46655,16 @@
       "symbol": "func_1503F404"
     },
     {
-      "deferred": {
-        "candidate_preserved": true,
-        "current_score": 1885,
-        "reason": "Best CURRENT 1885 has exact 0x40 frame but swapped offset/base registers, promoted switch constants, remaining-count branch scheduling and actor-loop scheduling differences; two bounded probe batches exhausted.",
-        "recorded_revision": "working-tree"
-      },
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "current_differences": 0,
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 836,
-          "state": "raw_asm",
+          "state": "matched",
           "symbol": "func_150A09D0",
           "vram": "0x150A09D0"
         }
@@ -54837,17 +54834,16 @@
       "symbol": "func_15171CA0"
     },
     {
-      "deferred": {
-        "candidate_preserved": true,
-        "current_score": 3005,
-        "reason": "Manual descriptor reload improvement 3135 to 3005 preserved; constant lifetime reuse neutral, remaining geometry/FP/control scheduling lacks new hypothesis.",
-        "recorded_revision": "working-tree"
-      },
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "current_differences": 0,
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 440,
-          "state": "raw_asm",
+          "state": "matched",
           "symbol": "func_15171D4C",
           "vram": "0x15171D4C"
         }
@@ -69591,17 +69587,16 @@
       "symbol": "func_150E6230"
     },
     {
-      "deferred": {
-        "candidate_preserved": true,
-        "current_score": 9860,
-        "reason": "Round20 2026-10-22: first C from the beam-quad family (func_1518EB10 matched; sibling deferred func_151C2AD0): Vec3f start = position (struct copy), memory Vec3f end = position - direction * length, midpoint (d * 0.5f + start - eye), cross product, width/sqrtf scale, four vertices with alpha byte 0xF; if/else return NULL shape. Frame 0xa0 and homes exact (start, end, 12 scalars, lengthSquared, scale, eye, vertices, result, fresh). Residual CURRENT (9860): raw stores end and reloads it from memory, rematerialises 0.5f from at per use and spills the cross product (0x30..0x38); ours forwards end and keeps 0.5f in one FPR. eye before start copy 11973 -> 9860.",
-        "recorded_revision": "working-tree"
-      },
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "current_differences": 0,
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 1020,
-          "state": "raw_asm",
+          "state": "matched",
           "symbol": "func_150E63A0",
           "vram": "0x150E63A0"
         }
@@ -86456,17 +86451,16 @@
       "symbol": "func_150F802C"
     },
     {
-      "deferred": {
-        "candidate_preserved": true,
-        "current_score": 5790,
-        "reason": "Manual budget exhausted after three finishes and two bounded revision probe batches: 7572 -> 7452 -> 5790. Concrete 0x58 object descriptor and 0x2C motion extension recovered. Scoped input pointer and hoisted X-step reduce register pressure, but frame remains 0x160 versus 0x150 with stack offsets, initial store scheduling and floating register lifetimes nonexact.",
-        "recorded_revision": "working-tree"
-      },
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "current_differences": 0,
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 996,
-          "state": "raw_asm",
+          "state": "matched",
           "symbol": "func_150F81BC",
           "vram": "0x150F81BC"
         }

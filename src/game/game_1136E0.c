@@ -4,11 +4,6 @@
 /*
  * Reviewed source unit: src/game/game_1136E0.c
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_pointer_selected_subranges.md
- *
- * TODO: Implement these source-unit functions:
- * - func_150E63A0
- *
- * Unmatched members use generated GLOBAL_ASM placeholders below.
  */
 
 typedef struct Game1136E0MotionState {
@@ -95,20 +90,20 @@ f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
 extern Game1136E0Camera *D_800DBFF0;
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_150E63A0 CURRENT (9860) */
 void *func_150E63A0(Game1136E0Strip *arg0, s16 arg1) {
     Vec3f start;
     Vec3f end;
     f32 dx, dy, dz;
-    f32 mx, my, mz;
-    f32 nx, ny, nz;
-    f32 ox, oy, oz;
+    f32 midX, midY, midZ;
+    f32 viewX, viewY, viewZ;
+    f32 sideX, sideY, sideZ;
     f32 lengthSquared;
     f32 scale;
     Vec3f *eye;
     Game1136E0StripVertex *vertices;
     void *result;
     u8 fresh;
+    f32 length;
 
     func_151D5D60(arg0->buffers, arg1, 0x40, (void **)&vertices, &fresh);
     result = vertices;
@@ -121,57 +116,60 @@ void *func_150E63A0(Game1136E0Strip *arg0, s16 arg1) {
         return NULL;
     }
     eye = &D_800DBFF0[arg1].position;
+    length = arg0->length;
     start = arg0->position;
-    end.x = arg0->position.x - arg0->direction.x * arg0->length;
-    end.y = arg0->position.y - arg0->direction.y * arg0->length;
-    end.z = arg0->position.z - arg0->direction.z * arg0->length;
+    end.x = arg0->position.x - arg0->direction.x * length;
+    end.y = arg0->position.y - arg0->direction.y * length;
+    end.z = arg0->position.z - arg0->direction.z * length;
     dx = end.x - start.x;
-    mx = dx * 0.5f + start.x - eye->x;
     dy = end.y - start.y;
-    my = dy * 0.5f + start.y - eye->y;
     dz = end.z - start.z;
-    mz = dz * 0.5f + start.z - eye->z;
-    nx = dy * mz - my * dz;
-    ny = dz * mx - mz * dx;
-    nz = dx * my - mx * dy;
-    lengthSquared = nx * nx + ny * ny + nz * nz;
+    midX = dx * 0.5f + start.x;
+    midY = dy * 0.5f + start.y;
+    midZ = dz * 0.5f + start.z;
+    viewX = midX - eye->x;
+    viewY = midY - eye->y;
+    viewZ = midZ - eye->z;
+    sideX = dy * viewZ - viewY * dz;
+    sideY = dz * viewX - viewZ * dx;
+    sideZ = dx * viewY - viewX * dy;
+    lengthSquared = sideX * sideX + sideY * sideY + sideZ * sideZ;
     if (lengthSquared == 0.0f) {
-        oz = 0.0f;
-        ox = 0.0f;
-        oy = 0.0f;
+        sideX = 0.0f;
+        sideY = 0.0f;
+        sideZ = 0.0f;
     } else {
         scale = arg0->width / sqrtf(lengthSquared);
-        ox = nx * scale;
-        oy = ny * scale;
-        oz = nz * scale;
+        // RULE-EXCEPTION: in-place update, sideX/Y/Z hold the cross product and then the scaled offset (0x150E65BC mul.s $fa0,$ft1,$fv1 scales into the offset register the zero path also sets); separate offset locals score 385 with a 0xa8 frame, reusing view or dx/dy/dz instead scores 2058 / 3946
+        sideX *= scale;
+        sideY *= scale;
+        sideZ *= scale;
     }
-    vertices->x = start.x - ox;
-    vertices->y = start.y - oy;
-    vertices->z = start.z - oz;
+    vertices->x = start.x - sideX;
+    vertices->y = start.y - sideY;
+    vertices->z = start.z - sideZ;
     vertices->alpha = arg0->alpha;
     vertices->flag = 0;
     vertices++;
-    vertices->x = end.x - ox;
-    vertices->y = end.y - oy;
-    vertices->z = end.z - oz;
+    vertices->x = end.x - sideX;
+    vertices->y = end.y - sideY;
+    vertices->z = end.z - sideZ;
     vertices->alpha = 0;
     vertices->flag = 0;
     vertices++;
-    vertices->x = end.x + ox;
-    vertices->y = end.y + oy;
-    vertices->z = end.z + oz;
+    vertices->x = end.x + sideX;
+    vertices->y = end.y + sideY;
+    vertices->z = end.z + sideZ;
     vertices->alpha = 0;
     vertices->flag = 0;
     vertices++;
-    vertices->x = start.x + ox;
-    vertices->y = start.y + oy;
-    vertices->z = start.z + oz;
+    vertices->x = start.x + sideX;
+    vertices->y = start.y + sideY;
+    vertices->z = start.z + sideZ;
     vertices->alpha = arg0->alpha;
     vertices->flag = 0;
     return result;
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_150E63A0 */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_1136E0/func_150E63A0.s")
 s32 func_150E679C(void *arg0) {
     s16 temp_v0;
     s32 temp_v1;
