@@ -23574,17 +23574,16 @@
       "symbol": "func_15072EF4"
     },
     {
-      "deferred": {
-        "candidate_preserved": true,
-        "current_score": 261,
-        "reason": "Approved float1505A184 contract and 2000.0f literal verified; baseline remains CURRENT261. New owner snapshot plus helper removal regresses1553: frame50 fixed but output values reload before finalcall and S0/V0 allocation changes. Scale already loaded once. Restored best261; prior helper-removal/register variants exhausted.",
-        "recorded_revision": "working-tree"
-      },
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "current_differences": 0,
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 316,
-          "state": "raw_asm",
+          "state": "matched",
           "symbol": "func_15072F10",
           "vram": "0x15072F10"
         }

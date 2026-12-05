@@ -113,6 +113,7 @@ void *func_150F6DE4(Game124260Owner *arg0) {
         Game124260Spawn *target = &result->state;
 
         func_10022EC0(target, &spawn, sizeof(spawn));
+        // RULE-EXCEPTION: block, descriptor is scoped after the spawn copy so addiu $s0,$sp,0x3C stays at 0x150F6E90; declared in the if body scores 600
         {
             Game124260Descriptor descriptor;
 

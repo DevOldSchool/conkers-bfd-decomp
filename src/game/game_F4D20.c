@@ -111,6 +111,7 @@ void func_150C79BC(s32 arg0) {
     if (dy < 0 && x * x + z * z < 0xC5C10 && (func_150ADA20() & 0xFFFF) < 0x2000) {
         distance = func_150ADA20() % 900U;
         angle = func_150ADA20();
+        // RULE-EXCEPTION: reuse, x and z hold the spawn position after 0x150C7BB4/0x150C7BD8 (mfc1 $s0,$ft2 / mfc1 $s1,$ft0 overwrite the offset registers); separate spawn locals score 5179
         x = func_150489B0(angle) * (f32)distance + D_800A04D0;
         z = func_15048A40(angle) * (f32)distance + D_800A04D4;
         yaw = (func_150ADA20() & 0xFFFF) * 2 * (1.0f / 65536.0f);

@@ -776,19 +776,14 @@ void func_151D10A4(s32 arg0, s32 arg1) {
 void func_151D10C4(s32 arg0, s32 arg1) {
     func_151D10E4(arg0, arg1, 1);
 }
-typedef struct {
-    u8 pad_0[0x1D4];
-    u32 field_1D4;
-} Game1FC830State;
-
 void func_15143134(f32 *, f32 *, s32);
 extern Vec3f D_800AAF9C[];
 
 s32 func_151D10E4(s32 arg0, s32 arg1, u8 arg2) {
-    if (((Game1FC830State *)arg0)->field_1D4 == 0) {
+    if (((Game1FC830ImpactOwner *)arg0)->unk_1D4 == NULL) {
         return 0;
     }
-    func_15143134(&D_800AAF9C[arg2].x, (f32 *)arg1, ((Game1FC830State *)arg0)->field_1D4);
+    func_15143134(&D_800AAF9C[arg2].x, (f32 *)arg1, (s32)((Game1FC830ImpactOwner *)arg0)->unk_1D4);
     return 1;
 }
 s32 func_1510F8CC(s32);

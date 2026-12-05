@@ -1,4 +1,5 @@
 #include "types.h"
+#include <PR/mbi.h>
 #include "game_functions.h"
 
 /*
@@ -114,13 +115,8 @@ typedef struct Game1BB950Strip {
     f32 swing;
 } Game1BB950Strip;
 
-typedef struct Game1BB950Vertex {
-    s16 x, y, z, flag;
-    u8 unk_8[8];
-} Game1BB950Vertex;
-
 void *func_1518E73C(Game1BB950Strip *arg0, s16 arg1) {
-    Game1BB950Vertex *verts;
+    Vtx *verts;
     void *result;
     f32 sinY;
     f32 cosY;
@@ -139,11 +135,12 @@ void *func_1518E73C(Game1BB950Strip *arg0, s16 arg1) {
         u8 fresh;
 
         func_151D5D60(arg0->buffers, arg1, 0x40, (void **)&verts, &fresh);
+        // RULE-EXCEPTION: once-used copy, the reference stores the returned copy to its own slot (0x1518E77C sw $v0,0x70($sp)); returning verts scores 755 (frame 0x70)
         result = verts;
         if (verts != NULL) {
             if (fresh) {
                 func_10022EC0(arg0->buffers[arg1], arg0->vertexTemplate, 0x40);
-                func_10022EC0((Game1BB950Vertex *)arg0->buffers[arg1] + 4, arg0->vertexTemplate, 0x40);
+                func_10022EC0((Vtx *)arg0->buffers[arg1] + 4, arg0->vertexTemplate, 0x40);
             }
         } else {
             return NULL;
@@ -171,17 +168,17 @@ void *func_1518E73C(Game1BB950Strip *arg0, s16 arg1) {
     as = arg0->width * s;
     bs = arg0->height * s;
     bc = arg0->height * c;
-    verts[0].x = arg0->position.x + ac * sinY;
-    verts[0].y = arg0->position.y + as;
-    verts[0].z = arg0->position.z - ac * cosY;
-    verts[1].x = arg0->position.x + -ac * sinY;
-    verts[1].y = arg0->position.y - as;
-    verts[1].z = arg0->position.z - -ac * cosY;
-    verts[2].x = arg0->position.x + -(ac + bs) * sinY;
-    verts[2].y = arg0->position.y + bc - as;
-    verts[2].z = arg0->position.z - -(ac + bs) * cosY;
-    verts[3].x = arg0->position.x + (ac - bs) * sinY;
-    verts[3].y = arg0->position.y + bc + as;
-    verts[3].z = arg0->position.z - (ac - bs) * cosY;
+    verts[0].v.ob[0] = arg0->position.x + ac * sinY;
+    verts[0].v.ob[1] = arg0->position.y + as;
+    verts[0].v.ob[2] = arg0->position.z - ac * cosY;
+    verts[1].v.ob[0] = arg0->position.x + -ac * sinY;
+    verts[1].v.ob[1] = arg0->position.y - as;
+    verts[1].v.ob[2] = arg0->position.z - -ac * cosY;
+    verts[2].v.ob[0] = arg0->position.x + -(ac + bs) * sinY;
+    verts[2].v.ob[1] = arg0->position.y + bc - as;
+    verts[2].v.ob[2] = arg0->position.z - -(ac + bs) * cosY;
+    verts[3].v.ob[0] = arg0->position.x + (ac - bs) * sinY;
+    verts[3].v.ob[1] = arg0->position.y + bc + as;
+    verts[3].v.ob[2] = arg0->position.z - (ac - bs) * cosY;
     return result;
 }

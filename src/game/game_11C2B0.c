@@ -238,6 +238,7 @@ void *func_150EEF80(Game11C2B0Actor *arg0, u8 arg1, u8 arg2, s32 arg3) {
     result = func_1513D2F0(&spawn, D_800A4AA0, 0x1D, 0, 0, 0x1C, 0, 0, 0, 0x44, arg2, arg3);
     if (result != NULL) {
         func_10022EC0(&result->link, &link, sizeof(link));
+        // RULE-EXCEPTION: block, opened after the link copy so the FP stores are not sunk past it (no block or a block opened before the copy scores 509); dest is declared inside it, reached first as &result->link (dest at function scope scores 13, pair's home moves from 0x64 to 0x60)
         {
             Game11C2B0Pair pair;
             Game11C2B0Link *dest;

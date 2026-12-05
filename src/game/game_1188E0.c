@@ -4,8 +4,6 @@
 /*
  * Reviewed source unit: src/game/game_1188E0.c
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_complete_code_selected_segments.md
- *
- * Unmatched members use generated GLOBAL_ASM placeholders below.
  */
 
 s32 func_150EB484(Vec3f *, f32 *, void *);

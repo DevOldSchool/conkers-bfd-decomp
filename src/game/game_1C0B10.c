@@ -49,7 +49,7 @@ void func_15193660(Game193660Actor *arg0, u8 arg1, s32 arg2) {
         packet.scaleRange = 0.0f;
         packet.velocityBase.z = -12.86f;
         packet.velocityBase.x = -12.86f;
-        // RULE-EXCEPTION: mixed zero spelling, the reference keeps a second zero register for the velocity y components (0x151936E8 mtc1 $zero,$fa0; stores 0x151937D4/0x151937D8); 0.0f here scores 354
+        // RULE-EXCEPTION: mixed zero spelling, the reference materialises zero twice (0x151936E4 mtc1 $zero,$fv0 for field40/scaleRange; 0x151936E8 mtc1 $zero,$fa0 for the velocity y stores 0x151937D4/D8); 0.0f here scores 354, regrouping the pairs 46; which pair takes the int spelling is not determined (swapped also 0)
         packet.velocityBase.y = 0;
         packet.velocityRange.y = 0;
         packet.velocityRange.z = 25.38f;

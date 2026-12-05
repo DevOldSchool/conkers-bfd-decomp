@@ -12,7 +12,6 @@
  * - func_1506E46C
  * - func_15070300
  * - func_15072B44
- * - func_15072F10
  * - func_15073FA0
  * - func_1507490C
  *
@@ -201,7 +200,9 @@ typedef struct Game981E0ActorRecord {
     u8 field_83;
     u8 pad84[0x44];
     f32 field_C8;
-    u8 padCC[0x10];
+    u8 padCC[0xA];
+    s16 unk_D6;
+    u8 unk_D8[0x4];
     f32 field_DC;
     f32 field_E0;
     s16 field_E4;
@@ -220,7 +221,9 @@ typedef struct Game981E0ActorRecord {
     f32 field_150;
     u8 pad154[0x78];
     f32 field_1CC;
-    u8 pad1D0[0x4];
+    u8 pad1D0[0x1];
+    s8 unk_1D1;
+    u8 unk_1D2[0x2];
     f32 (*field_1D4)[4][4];
     u8 pad1D8[0x25];
     u8 field_1FD;
@@ -242,7 +245,9 @@ typedef struct Game981E0ActorRecord {
     u8 pad302[0x2];
     void *field_304[4];
     void *field_314;
-    u8 pad318[0x14];
+    u8 pad318[0x4];
+    struct Game981E0NestedState *unk_31C;
+    u8 unk_320[0xC];
 } Game981E0ActorRecord;
 
 void *func_150721E8(void *);
@@ -3366,40 +3371,34 @@ void func_1505A184(u16, f32, f32, f32 *, f32 *, f32 *);
 s32 func_150E1570(u8 *, f32, f32, f32, f32, f32, f32, s32, s32);
 extern f32 D_8009A094;
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_15072F10 CURRENT (261) */
-void func_15072F10(void) {
-    f32 sp4C;
-    f32 sp48;
-    f32 sp44;
-    f32 temp_ft1;
-    f32 temp_ft4;
-    f32 temp_ft5;
-    register s32 angle;
-    void *temp_v0;
+typedef struct Game981E0NestedState {
+    u8 pad0[0x12];
+    s16 unk_12;
+    u8 unk_14[0x10];
+    s16 unk_24;
+    u8 unk_26[0xF4];
+    s8 field_11A;
+} Game981E0NestedState;
 
-    angle = (s16)(*(s8 *)(D_800D154C + 0x1D1) * 0xC8);
-    temp_v0 = *(void **)(D_800D154C + 0x31C);
-    *(s16 *)((u8 *)temp_v0 + 0x24) -= 1;
-    func_1505A184(
-        (*(u16 *)(D_800D154C + 0x7A) -
-         *(s16 *)(*(u8 **)(D_800D154C + 0x31C) + 0x12)) & 0xFFFF,
-        2000.0f, (f32)angle * 0.005493164f,
-        &sp4C, &sp48, &sp44);
-    temp_ft1 = (sp4C * D_8009A094) + *(f32 *)(D_800D154C + 0x14);
-    sp4C = temp_ft1;
-    temp_ft5 = (sp48 * D_8009A094) + *(f32 *)(D_800D154C + 0x1C);
-    sp48 = temp_ft5;
-    temp_ft4 = (sp44 * D_8009A094) + *(f32 *)(D_800D154C + 0x18);
-    sp44 = temp_ft4;
-    func_150E1570(D_800D154C,
-                  *(f32 *)(D_800D154C + 0x14),
-                  *(f32 *)(D_800D154C + 0x18) +
-                      (f32)*(s16 *)(D_800D154C + 0xD6),
-                  *(f32 *)(D_800D154C + 0x1C),
-                  temp_ft1, temp_ft4, temp_ft5, D_800C3E78, 0x12);
+void func_15072F10(void) {
+    f32 x;
+    f32 z;
+    f32 y;
+    s16 angle;
+
+    angle = ((Game981E0ActorRecord *)D_800D154C)->unk_1D1 * 200;
+    ((Game981E0ActorRecord *)D_800D154C)->unk_31C->unk_24--;
+    func_1505A184(((Game981E0ActorRecord *)D_800D154C)->field_7A -
+                      ((Game981E0ActorRecord *)D_800D154C)->unk_31C->unk_12,
+                  2000.0f, angle * 0.005493164f, &x, &z, &y);
+    x = x * D_8009A094 + ((Game981E0ActorRecord *)D_800D154C)->field_14;
+    z = z * D_8009A094 + ((Game981E0ActorRecord *)D_800D154C)->field_1C;
+    y = y * D_8009A094 + ((Game981E0ActorRecord *)D_800D154C)->field_18;
+    func_150E1570(D_800D154C, ((Game981E0ActorRecord *)D_800D154C)->field_14,
+                  ((Game981E0ActorRecord *)D_800D154C)->field_18 +
+                      ((Game981E0ActorRecord *)D_800D154C)->unk_D6,
+                  ((Game981E0ActorRecord *)D_800D154C)->field_1C, x, y, z, D_800C3E78, 0x12);
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_15072F10 */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_981E0/func_15072F10.s")
 void func_1507304C(void) {
 }
 void func_15073054(void) {
@@ -3746,11 +3745,6 @@ void func_15073F78(void) {
     *(u8 *)((u8 *)D_800D154C + 0x10B) = (u8) (*(u8 *)((u8 *)D_800D154C + 0x10B) & ~D_800D1580);
 }
 #pragma GLOBAL_ASM("asm/nonmatchings/game_981E0/func_15073FA0.s")
-typedef struct Game981E0NestedState {
-    u8 pad0[0x11A];
-    s8 field_11A;
-} Game981E0NestedState;
-
 void func_15074644(void) {
     (*(Game981E0NestedState **)(D_800D154C + 0x31C))->field_11A = (s8)D_800D1580;
 }
