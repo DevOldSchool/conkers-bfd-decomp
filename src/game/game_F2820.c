@@ -14,13 +14,6 @@
 
 void *func_10022EC0(void *, const void *, u32);
 
-typedef struct F2820Vertex {
-    s16 x, y, z;
-    s16 flag;
-    s16 s, t;
-    u8 r, g, b, a;
-} F2820Vertex;
-
 typedef struct F2820Obj {
     u8 pad00[0x10];
     s32 field10;
@@ -30,7 +23,7 @@ typedef struct F2820Obj {
     u8 unk_30[4];
     f32 field34;
     u8 unk_38[8];
-    F2820Vertex vtx[2][4];
+    Vtx_t vtx[2][4];
     f32 fieldC0;
 } F2820Obj;
 
@@ -160,7 +153,7 @@ extern u8 D_800D9B78[][3];
 Gfx *func_150C56A4(Gfx *gdl, void *arg1, s16 arg2) {
     F2820Obj *obj = arg1;
     u8 flag;
-    F2820Vertex *vtx;
+    Vtx_t *vtx;
     Vec3f *camera;
     Vec3f delta;
     Vec3f toCamera;
@@ -206,31 +199,31 @@ Gfx *func_150C56A4(Gfx *gdl, void *arg1, s16 arg2) {
             normal.z *= scale;
         }
         t = obj->fieldC0 * obj->field34 * 64.0f;
-        vtx->x = obj->prev[0] + normal.x;
-        vtx->y = obj->prev[1] + normal.y;
-        vtx->z = obj->prev[2] + normal.z;
-        vtx->s = 0;
-        vtx->t = 0;
+        vtx->ob[0] = obj->prev[0] + normal.x;
+        vtx->ob[1] = obj->prev[1] + normal.y;
+        vtx->ob[2] = obj->prev[2] + normal.z;
+        vtx->tc[0] = 0;
+        vtx->tc[1] = 0;
         vtx++;
-        vtx->x = obj->prev[0] - normal.x;
-        vtx->y = obj->prev[1] - normal.y;
-        vtx->z = obj->prev[2] - normal.z;
-        vtx->s = 0x3C0;
-        vtx->t = 0;
+        vtx->ob[0] = obj->prev[0] - normal.x;
+        vtx->ob[1] = obj->prev[1] - normal.y;
+        vtx->ob[2] = obj->prev[2] - normal.z;
+        vtx->tc[0] = 0x3C0;
+        vtx->tc[1] = 0;
         vtx++;
-        vtx->x = obj->pos[0] - normal.x;
-        vtx->y = obj->pos[1] - normal.y;
-        vtx->z = obj->pos[2] - normal.z;
-        vtx->s = 0x3C0;
-        vtx->t = t;
+        vtx->ob[0] = obj->pos[0] - normal.x;
+        vtx->ob[1] = obj->pos[1] - normal.y;
+        vtx->ob[2] = obj->pos[2] - normal.z;
+        vtx->tc[0] = 0x3C0;
+        vtx->tc[1] = t;
         vtx++;
-        vtx->x = obj->pos[0] + normal.x;
-        vtx->y = obj->pos[1] + normal.y;
-        vtx->z = obj->pos[2] + normal.z;
-        vtx->s = 0;
-        vtx->t = t;
+        vtx->ob[0] = obj->pos[0] + normal.x;
+        vtx->ob[1] = obj->pos[1] + normal.y;
+        vtx->ob[2] = obj->pos[2] + normal.z;
+        vtx->tc[0] = 0;
+        vtx->tc[1] = t;
         vtx++;
-        gSPVertex(gdl++, vtx - 4, 4, 0);
+        gSPVertex(gdl++, (Vtx *)(vtx - 4), 4, 0);
         gSP1Triangle(gdl++, 0, 1, 2, 0);
         gSP1Triangle(gdl++, 0, 2, 3, 0);
     }

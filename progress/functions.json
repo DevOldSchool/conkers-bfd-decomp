@@ -75272,8 +75272,13 @@
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "current_differences": 0,
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 3000,
-          "state": "raw_asm",
+          "state": "matched",
           "symbol": "func_1518D6E0",
           "vram": "0x1518D6E0"
         }

@@ -626,32 +626,13 @@ s32 func_1510F8CC(s32);
 extern u8 *D_80086CAC[], *D_800D1C90[];
 extern f32 D_80099C48;
 
-typedef struct Game981E0SoundActor {
-    u8 unk_0[4];
-    u8 unk_4;
-    u8 unk_5[0x13];
-    f32 unk_18;
-    u8 unk_1C[4];
-    f32 unk_20;
-    u8 unk_24[0x6A];
-    u16 unk_8E;
-    u8 unk_90[0x3C];
-    s16 unk_CC;
-    u8 unk_CE[0x4A];
-    f32 unk_118;
-    u8 unk_11C[0x68];
-    s32 unk_184;
-    u8 unk_188[0x194];
-    f32 *unk_31C;
-} Game981E0SoundActor;
-
 typedef struct Game981E0SoundDef {
     u8 unk_0[4];
     u8 unk_4;
     u8 unk_5;
 } Game981E0SoundDef;
 
-#define SOUND_ACTOR ((Game981E0SoundActor *)D_800D154C)
+#define SOUND_ACTOR ((struct127 *)D_800D154C)
 
 /* Quietest fraction of the full volume, reached at zero speed. */
 #define SOUND_MIN_SCALE 0.5f
@@ -668,7 +649,7 @@ void func_1506BF5C(void) {
     Game981E0SoundDef *definition;
 
     sound = D_800D1580 & 0x7FF;
-    type = SOUND_ACTOR->unk_4;
+    type = SOUND_ACTOR->id;
     definition = (Game981E0SoundDef *)D_800D1C90[type];
     requestedKind = (u32)D_800D1580 >> 24;
     kind = (definition->unk_4 != 0) ? *D_80086CAC[definition->unk_5] : type;
@@ -695,10 +676,10 @@ void func_1506BF5C(void) {
         if (D_80082FA0 >= 2) {
             return;
         }
-        material = func_1510F8CC(SOUND_ACTOR->unk_184);
-        if (material == 12 && SOUND_ACTOR->unk_CC > -17.0f) {
+        material = func_1510F8CC(SOUND_ACTOR->unk184);
+        if (material == 12 && SOUND_ACTOR->unkCC > -17.0f) {
             sound = func_1000F568(156, 2);
-        } else if (D_80099C48 != SOUND_ACTOR->unk_118 && SOUND_ACTOR->unk_18 <= SOUND_ACTOR->unk_118) {
+        } else if (D_80099C48 != SOUND_ACTOR->unk118 && SOUND_ACTOR->y_position <= SOUND_ACTOR->unk118) {
             sound = func_10011EB8(8, NULL, sound);
             material = 8;
         } else {
@@ -707,10 +688,10 @@ void func_1506BF5C(void) {
         if (sound == 0) {
             return;
         }
-        if (SOUND_ACTOR->unk_31C != NULL) {
-            speed = *SOUND_ACTOR->unk_31C;
+        if (SOUND_ACTOR->unk31C != NULL) {
+            speed = *(f32 *)SOUND_ACTOR->unk31C;
         } else {
-            speed = SOUND_ACTOR->unk_20;
+            speed = SOUND_ACTOR->y_velocity;
         }
         if (material == 12) {
             limit = 10.0f;
@@ -732,6 +713,7 @@ void func_1506BF5C(void) {
             func_10010630((u16)sound, D_800D154C, volume, 500, 2500);
             return;
         }
+        /* fallthrough */
     case 0:
         func_10010154((u16)sound, D_800D154C, volume, 500, 2500);
         return;
@@ -739,7 +721,7 @@ void func_1506BF5C(void) {
         func_10010344((u16)sound, D_800D154C, 32000, 500, 2500);
         return;
     case 0x3800:
-        if (func_1001147C(SOUND_ACTOR->unk_8E) != sound) {
+        if (func_1001147C(SOUND_ACTOR->unk8E) != sound) {
             func_10010154((u16)sound, D_800D154C, volume, 500, 2500);
             return;
         }
