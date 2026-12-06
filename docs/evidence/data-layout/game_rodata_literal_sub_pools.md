@@ -45,10 +45,11 @@ ROM SHA1 `4cbadd3c4e0729dec46af64ad018050eada4f47a`, game-data base
 
 | Unit | Object offset | Size | Runtime address | Kind | ROM words / SHA-256 |
 | --- | --- | --- | --- | --- | --- |
-| game_83300 | 0x0 | 0xC | 0x800994DC | pool (func_1505A770) | `3DCCCCCD 3D4CCCCD 3D4CCCCD` |
-| game_83300 | 0xC | 0x8 | 0x8009962C | pool (func_1505F188) | `C61C4000 40533333` (-10000.0, 3.3) |
-| game_83300 | 0x14 | 0x4 | 0x8009968C | pool (func_150611E8) | `3B23D70A` (0.0025) |
-| game_83300 | 0x18 | 0x4 | 0x80099694 | pool (func_150623F4) | `469C4000` (20000.0) |
+| game_83300 | 0x0 | 0x4 | 0x800994A4 | pool (func_15058F24) | `3F19999A` (0.6) |
+| game_83300 | 0x4 | 0xC | 0x800994DC | pool (func_1505A770) | `3DCCCCCD 3D4CCCCD 3D4CCCCD` |
+| game_83300 | 0x10 | 0x8 | 0x8009962C | pool (func_1505F188) | `C61C4000 40533333` (-10000.0, 3.3) |
+| game_83300 | 0x18 | 0x4 | 0x8009968C | pool (func_150611E8) | `3B23D70A` (0.0025) |
+| game_83300 | 0x1C | 0x4 | 0x80099694 | pool (func_150623F4) | `469C4000` (20000.0) |
 | blood | 0x0 | 0x204 | 0x800A4350 | table, sites 0x1C / 0x24 | `d321edfc…19b509` |
 | blood | 0x204 | 0x5C | 0x800A4554 | table, sites 0x3C / 0x44 | `5147d2f6…6188c3` |
 | blood | 0x260 | 0x64 | 0x800A45B8 | pool (func_151356D4, func_15135DD0, func_15136404) | 8 + 13 + 4 words (round-23, round-31, below) |
@@ -188,8 +189,8 @@ ROM SHA1 `4cbadd3c4e0729dec46af64ad018050eada4f47a`, game-data base
 | effects_sight | 0x0 | 0x10 | 0x800AAC40 | pool (func_151C756C) | `40C90FDB 40C90FDB 3A83126F 3A83126F` (6.2831855, 6.2831855, 0.001, 0.001; round-33). 0x800AAC50/54 belong to other members and stay extern reads. |
 | effects_sight | 0x10 | 0x24 | 0x800AAC58 | pool (func_151C899C, func_151C8FCC) | `43F58000 3D77CED9 3D563886 3F32B021 BEE3D70B 3EE1CAC1` (491.0, 0.0605, 0.0523, 0.698, -0.44500002, 0.441; round-23) then `41F0CCCD 3E99999A 358637BD` (30.1, 0.3, 0.000001; round-29) |
 | effects_sight | 0x34 | 0xCC | 0x800AADBC | table, sites 0x2A84 / 0x2A8C | func_151C9BA0 cases 9..0x3B ([record](effects_sight_float_constant.md); round-23) |
-| effects_sight | 0x100 | 0xC | 0x800AAE9C | pool (func_151CB110) | `3F2B580B 3DAAAAAB 3DAAAAAB` (0.6693122, 0.083333336, 0.083333336; former externs `D_800AAE9C..A4`; round-35). 0x800AAEA8..BB belong to other members and stay extern reads. |
-| effects_sight | 0x10C | 0x18 | 0x800AAEBC | pool (func_151CBC60, func_151CC1D4, func_151CC524) | `3CEA0EA1` (0.028571429), then `3C23D70A` (0.01, func_151CC1D4; former extern `D_800AAEC0`) and `3E4CCCCD 40866666 3E4CCCCD 40866666` (0.2, 4.2, 0.2, 4.2, func_151CC524; former externs `D_800AAEC4..D0`; round-30). The next word 0x800AAED4 stays an extern read. |
+| effects_sight | 0x100 | 0x1C | 0x800AAE8C | pool (func_151CA6A0, func_151CB110) | `47C34F80 3C842108 3CA3D70A 3F060A92` (99999.0, 0.016129032, 0.02, 0.5235988; func_151CA6A0; round-37) then `3F2B580B 3DAAAAAB 3DAAAAAB` (0.6693122, 0.083333336, 0.083333336; func_151CB110, former externs `D_800AAE9C..A4`; round-35). 0x800AAE88 (99999.0, `D_800AAE88`) belongs to func_151C9F38 and stays an extern read; 0x800AAEA8..BB belong to other members and stay extern reads. |
+| effects_sight | 0x11C | 0x18 | 0x800AAEBC | pool (func_151CBC60, func_151CC1D4, func_151CC524) | `3CEA0EA1` (0.028571429), then `3C23D70A` (0.01, func_151CC1D4; former extern `D_800AAEC0`) and `3E4CCCCD 40866666 3E4CCCCD 40866666` (0.2, 4.2, 0.2, 4.2, func_151CC524; former externs `D_800AAEC4..D0`; round-30). The next word 0x800AAED4 stays an extern read. |
 | game_1E37D0 | 0x0 | 0x4 | 0x800AA470 | pool (func_151B6420) | `3EFCED92` (0.49400002; [record](game_1e37d0_float_constant.md)) |
 | game_1E37D0 | 0x4 | 0x4 | 0x800AA484 | pool (func_151B7998) | `4495C000` (1198.0; round-29) |
 | game_58F80 | 0x0 | 0x100 | 0x80096DF8 | table, sites 0x2068 / 0x2070 | unchanged (func_1502DB20) |
@@ -231,6 +232,14 @@ keep their runtime addresses.
   0x20 bytes: 0x1C of payload and 4 zero alignment bytes. The word between
   them, 0x80099690 (`3B808081`, 1/255), belongs to another function and keeps
   its extern symbol.
+  Round-37: `func_15058F24` adds a fifth pool. Its `offset * 0.6f` loads the
+  former `D_800994A4` (`lui`/`lwc1` at `1505905C`/`15059070`); the ROM word at
+  0x800994A4 is `3F19999A` (0.6). The function precedes every other literal
+  owner, so its pool takes object offset 0 (`.rodata.83300_0`, now at
+  0x800994A4) and the later pools move to offsets 0x4, 0x10, 0x18 and 0x1C at
+  unchanged runtime addresses. The object `.rodata` stays 0x20 bytes, now all
+  payload. The words 0x800994A8..0x800994DB belong to other functions and keep
+  their extern symbols.
 - **blood:** `func_1513A48C` loads 0.07, -1.004, 0.254 and 23.446 from text
   offsets 0x6420..0x64A0. `func_1513A5E0` loads 0.0201, -0.43, 0.272 and
   20.187 from 0x657C..0x65EC, after its `scale` (4.0f, a `lui` immediate) and

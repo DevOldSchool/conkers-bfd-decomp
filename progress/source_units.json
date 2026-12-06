@@ -3137,7 +3137,7 @@
         "us": {
           "end": "0x1CD2C0",
           "start": "0x1C71A0",
-          "state": "in_progress"
+          "state": "candidate"
         }
       },
       "source": "src/game/effects/effects_sight.c"
@@ -5335,7 +5335,7 @@
         "us": {
           "end": "0x1DC6A0",
           "start": "0x1D8E20",
-          "state": "in_progress"
+          "state": "candidate"
         }
       },
       "source": "src/game/game_2062D0.c"
@@ -7738,7 +7738,7 @@
         "us": {
           "end": "0xB6110",
           "start": "0xB5950",
-          "state": "in_progress"
+          "state": "candidate"
         }
       },
       "source": "src/game/game_E2E00.c"

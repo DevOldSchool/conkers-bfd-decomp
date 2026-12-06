@@ -5,11 +5,6 @@
 /*
  * Reviewed source unit: src/game/effects/effects_sight.c
  * Boundary evidence: docs/evidence/boundaries/game/mapping/game_beta_sight.md
- *
- * TODO: Implement these source-unit functions:
- * - func_151CA6A0
- *
- * Unmatched members use generated GLOBAL_ASM placeholders below.
  */
 
 typedef struct Sight71Parameters {
@@ -1192,7 +1187,7 @@ s32 func_151C9B64(void *arg0, s8 *arg1) {
     return var_v0;
 }
 struct SightSpawnOwner;
-void func_151CA6A0(u8 *, s32);
+void func_151CA6A0(u8 *, u8);
 void func_151CAD28(u8 *, u8);
 void func_151CCE94(struct SightSpawnOwner *);
 void func_151CCD1C(void *, u8, u8, u8);
@@ -1306,7 +1301,7 @@ typedef struct SightTwinPayload {
     f32 value_18;
     f32 value_1C;
     f32 value_20;
-    u8 reserved_24[4];
+    f32 value_24;
     f32 value_28;
     SightTwinColor color_2C;
     SightTwinColor color_3C;
@@ -1424,7 +1419,115 @@ void func_151C9F38(s32 arg0, u8 arg1, u8 arg2, s8 arg3, u8 arg4) {
         func_10022EC0(&object->payload, &payload, 0x58);
     }
 }
-#pragma GLOBAL_ASM("asm/nonmatchings/effects/effects_sight/func_151CA6A0.s")
+/* Selects the sight corner sprite held in flag bits 1-2. */
+// RULE-EXCEPTION: |= 0 from SIGHT_SET_CORNER(..., 0), the or temporary numbers 0x151CC9DC (lbu $t7,0xF7($sp)); plain &= ~6 for corner 0 scores 390, ^=/+= macros score 1478/1893
+#define SIGHT_SET_CORNER(flags, corner) ((flags) &= ~6, (flags) |= (corner) << 1)
+
+void func_151CA6A0(u8 *arg0, u8 arg1) {
+    SightTwinSpawn spawn;
+    SightTwinObject *object;
+    SightTwinPayload payload;
+
+    payload.selector = 0;
+    payload.flags = 0;
+    spawn.value_0C = 25.0f;
+    spawn.z = 25.0f;
+    payload.owner = arg0;
+    payload.value_04 = 0.0f;
+    payload.value_08 = 130.0f;
+    if (D_80082FA0 > 0) {
+        spawn.kind = 0x73;
+    } else {
+        spawn.kind = 0x5D;
+    }
+    spawn.lifetime = 300;
+    spawn.flags = (1 << (arg0[0x23D] + 11)) | 0x50;
+    spawn.value_16 = 1;
+    spawn.value_18 = 255;
+    spawn.value_1A = 7;
+    spawn.red = 0;
+    spawn.green = 255;
+    spawn.blue = 0;
+    spawn.value_1E = 130;
+    spawn.value_1F = 255;
+    spawn.value_20 = 255;
+    spawn.value_21 = 255;
+    spawn.value_22 = 255;
+    spawn.value_23 = 255;
+    spawn.value_24 = 0;
+    spawn.value_28 = 0x200004;
+    spawn.value_2C = 0x1F0601;
+    spawn.value_30 = 8;
+    spawn.value_34 = 0x44;
+    spawn.value_38 = 0x80;
+    spawn.value_3C = 0x20;
+    spawn.value_40 = 0;
+    spawn.value_41 = 10;
+    spawn.value_44 = arg0[0x23D];
+    SIGHT_SET_CORNER(spawn.flags, 3);
+    spawn.x = 25.0f;
+    spawn.y = 25.0f;
+    object = func_1515548C(&spawn, arg1 ? 4 : 0, 0, 0, 0x58, 0xFF, 1);
+    if (object != NULL) {
+        func_10022EC0(&object->payload, &payload, 0x58);
+    }
+    SIGHT_SET_CORNER(spawn.flags, 2);
+    spawn.x = -25.0f;
+    spawn.y = 25.0f;
+    object = func_1515548C(&spawn, arg1 ? 4 : 0, 0, 0, 0x58, 0xFF, 1);
+    if (object != NULL) {
+        func_10022EC0(&object->payload, &payload, 0x58);
+    }
+    // RULE-EXCEPTION: |= 0 from SIGHT_SET_CORNER(..., 0), the or temporary numbers 0x151CA8C8 (andi $t7,$v0,0xFFF9); plain &= ~6 for corner 0 scores 210, ^=/+= corner updates score 600/835
+    SIGHT_SET_CORNER(spawn.flags, 0);
+    spawn.x = -25.0f;
+    spawn.y = -25.0f;
+    object = func_1515548C(&spawn, arg1 ? 4 : 0, 0, 0, 0x58, 0xFF, 1);
+    if (object != NULL) {
+        func_10022EC0(&object->payload, &payload, 0x58);
+    }
+    SIGHT_SET_CORNER(spawn.flags, 1);
+    spawn.x = 25.0f;
+    spawn.y = -25.0f;
+    object = func_1515548C(&spawn, arg1 ? 4 : 0, 0, 0, 0x58, 0xFF, 1);
+    if (object != NULL) {
+        func_10022EC0(&object->payload, &payload, 0x58);
+    }
+    {
+        s32 i;
+        // RULE-EXCEPTION: separate ring pointer, it takes the unaccessed frame word below payload (frame 0xF8); reusing object in the loop scores 608 (frame 0xF0)
+        SightTwinObject *ring;
+
+        spawn.x = 0.0f;
+        spawn.y = 0.0f;
+        spawn.value_0C = 3.0f;
+        spawn.z = 3.0f;
+        spawn.kind = 0x99;
+        spawn.flags = (1 << (arg0[0x23D] + 11)) | 0x50;
+        spawn.value_30 = 8;
+        spawn.value_34 = 0x44;
+        payload.value_28 = 99999.0f;
+        if (D_80082FA0 == 1) {
+            payload.value_18 = -62.0f;
+        } else {
+            payload.value_18 = -50.0f;
+        }
+        payload.value_1C = 0.0f;
+        if (D_80082FA0 == 1) {
+            payload.value_20 = 0.016129032f;
+        } else {
+            payload.value_20 = 0.02f;
+        }
+        // RULE-EXCEPTION: loop form, i = 0 comes before the angle store (0x151CAA50 or $s0,$zero,$zero ahead of swc1 0x68); payload.value_24 = 0.0f as its own statement before the for scores 65
+        for (i = 0, payload.value_24 = 0.0f; i < 12; i++) {
+            ring = func_1515548C(&spawn, 7, 0, 0, 0x58, 0xFF, 1);
+            if (ring != NULL) {
+                func_10022EC0(&ring->payload, &payload, 0x58);
+            }
+            payload.value_24 += 0.5235988f;
+        }
+    }
+}
 extern void (*D_8008FC10[])(void *, void **, u8);
 
 void func_151CAACC(void *arg0, void **arg1, volatile u8 arg2) {
@@ -1546,10 +1649,6 @@ void func_151CAB78(u8 *arg0, u8 arg1) {
 void *func_1515FF74(void *, s32, u8, s32);
 extern s32 D_800BE620;
 extern u8 D_800BE616;
-
-/* Selects the sight corner sprite held in flag bits 1-2. */
-// RULE-EXCEPTION: |= 0 from SIGHT_SET_CORNER(..., 0), the or temporary numbers 0x151CC9DC (lbu $t7,0xF7($sp)); plain &= ~6 for corner 0 scores 390, ^=/+= macros score 1478/1893
-#define SIGHT_SET_CORNER(flags, corner) ((flags) &= ~6, (flags) |= (corner) << 1)
 
 typedef struct SightWarpEffect {
     u8 unk_00[0x18];

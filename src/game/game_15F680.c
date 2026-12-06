@@ -6,7 +6,6 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_clipping_resource_families.md
  *
  * TODO: Implement these source-unit functions:
- * - func_151321D0
  * - func_15132B80
  *
  * Unmatched members use generated GLOBAL_ASM placeholders below.
@@ -75,25 +74,27 @@ extern Game15F680Cleanup D_8008997C[];
 extern s32 D_800BE9E4;
 s32 func_1514672C(f32 *);
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_151321D0 */
 void func_151321D0(Game15F680TransformState *arg0) {
-    s32 alpha;
+    s32 result;
     u8 dead;
     s16 remaining;
 
     dead = 0;
     arg0->flags60 &= ~0x200000;
     if ((arg0->flags60 & 0x10) && (arg0->flags148 & 0x18)) {
-        if (D_80089988[arg0->special77](arg0) == 0) {
+        result = D_80089988[arg0->special77](arg0);
+        if (result == 0) {
             dead = 1;
         }
     } else if (arg0->update71 != 0) {
-        if (D_800898B0[arg0->update71](arg0) == 0) {
+        result = D_800898B0[arg0->update71](arg0);
+        if (result == 0) {
             dead = 1;
         }
     }
     if (arg0->secondary72 != 0 && !dead) {
-        if (D_80089914[arg0->secondary72](arg0) == 0) {
+        result = D_80089914[arg0->secondary72](arg0);
+        if (result == 0) {
             dead = 1;
         }
     }
@@ -106,9 +107,10 @@ void func_151321D0(Game15F680TransformState *arg0) {
     if ((arg0->flags60 & 0x2000) && !dead) {
         remaining = arg0->lifetime64;
         if (remaining < arg0->threshold82) {
-            alpha = remaining * arg0->rate84;
-            if (remaining * arg0->rate84 < arg0->alpha70) {
-                arg0->alpha70 = alpha;
+            // RULE-EXCEPTION: reuse, result holds the fade alpha after the handler calls (0x15132324 mflo $v0 shares the handler-result register); a separate alpha local scores 30
+            result = remaining * arg0->rate84;
+            if (result < arg0->alpha70) {
+                arg0->alpha70 = result;
             }
         }
     }
@@ -122,8 +124,6 @@ void func_151321D0(Game15F680TransformState *arg0) {
         func_1516972C(arg0);
     }
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_151321D0 */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_15F680/func_151321D0.s")
 extern void (*D_800899B0[])(void);
 
 void func_151323AC(void *arg0) {

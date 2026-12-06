@@ -6,13 +6,216 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_structural_families_continued.md
  *
  * TODO: Implement these source-unit functions:
- * - func_1511FC60
  * - func_15120158
  *
  * Unmatched members use generated GLOBAL_ASM placeholders below.
  */
 
-#pragma GLOBAL_ASM("asm/nonmatchings/game_14D110/func_1511FC60.s")
+typedef struct {
+    u8 pad0[0x40];
+    f32 angle;
+    u8 pad44[0x36];
+    u16 unk_7A;
+} Game14D110Target;
+
+typedef struct {
+    u8 pad0[0x12];
+    s16 unk_12;
+    u8 pad14[0x158];
+    f32 unk_16C;
+} Game14D110Player;
+
+typedef struct {
+    u8 pad0[0x20];
+    f32 unk_20;
+    f32 unk_24;
+    f32 unk_28;
+    f32 field2C;
+    f32 unk_30;
+    f32 angle;
+    f32 unk_38;
+    f32 unk_3C;
+    u8 pad40[4];
+    f32 unk_44;
+    f32 unk_48;
+    u8 field4C;
+    u8 unk_4D;
+    s8 unk_4E;
+    u8 pad4F;
+    f32 unk_50;
+    f32 unk_54;
+    f32 unk_58;
+    u8 pad5C[8];
+    s32 unk_64;
+} Game14D110State;
+
+typedef struct {
+    u8 pad0[0x34];
+    s32 unk_34;
+    u8 pad38[0x4C];
+    s32 unk_84;
+    u8 pad88[0xAC];
+    s32 unk_134;
+    u8 pad138[0x54];
+    f32 unk_18C;
+    f32 unk_190;
+    f32 unk_194;
+    f32 unk_198;
+    u8 pad19C[0xA0];
+    u8 unk_23C;
+    u8 unk_23D;
+    u8 unk_23E;
+    u8 pad23F;
+    u8 pad240[0x7C];
+    Vec3f unk_2BC;
+    u8 pad2C8[0x30];
+    Vec3f unk_2F8;
+    u8 pad304[0x40];
+    f32 unk_344;
+    f32 unk_348;
+    u8 pad34C[8];
+    f32 unk_354;
+    u8 pad358[4];
+    f32 unk_35C;
+    u8 pad360[0x10];
+    f32 unk_370;
+    f32 unk_374;
+    u8 pad378[4];
+    f32 unk_37C;
+    u8 pad380[0x1C];
+    f32 unk_39C;
+    u8 pad3A0[0x30];
+    Game14D110Target *unk_3D0;
+    Game14D110Player *unk_3D4;
+    u8 pad3D8[0x218];
+    s32 unk_5F0;
+    u8 pad5F4[0x148];
+    s16 unk_73C;
+    u8 pad73E[2];
+    Game14D110State turn;
+    u8 pad7A8[0xA2];
+    s16 unk_84A;
+    u8 unk_84C;
+    u8 pad84D[0xDF];
+    u8 unk_92C;
+} Game14D110Camera;
+
+#define CAMERA_KIND_IS_SPECIAL(kind) \
+    ((kind) == 9 || (kind) == 0x38 || (kind) == 0x39 || (kind) == 0x37 || (kind) == 0x3B || \
+     (kind) == 0x15 || (kind) == 0x26 || (kind) == 0x3A)
+
+void func_15048758(f32 *);
+void func_151216F8(void *);
+void func_151C9BA0(u8 *, s32);
+extern f32 D_800A3380;
+extern f32 D_800A3384;
+extern f32 D_800A3388;
+extern u8 D_800D1940;
+f32 sqrtf(f32);
+#pragma intrinsic(sqrtf)
+
+void func_1511FC60(Game14D110Camera *arg0) {
+    Game14D110State *turn = &arg0->turn;
+    s32 kind;
+
+    kind = arg0->unk_23E;
+    arg0->unk_84A = 0x3C;
+    if ((arg0->unk_5F0 & 2) || arg0->unk_23E == 9 || arg0->unk_23E == 0x38 || arg0->unk_23E == 0x39 ||
+        arg0->unk_23E == 0x37 || arg0->unk_23E == 0x3B) {
+        // RULE-EXCEPTION: dead store, the reference stores 0 and then 1 (0x1511FCB8 sb $zero,0x4D($v1) before 0x1511FCC4 sb $t9,0x4D($v1)); without the if/else the 0x5F0/0x23E test chain at 0x1511FC6C-0x1511FCAC disappears (5380)
+        turn->unk_4D = 0;
+    } else {
+        turn->unk_4D = 1;
+    }
+    turn->unk_4D = 1;
+    arg0->unk_84C = 0;
+    if (arg0->unk_34 == 0x40) {
+        turn->angle = arg0->unk_37C;
+    } else if (turn->unk_4D != 0) {
+        if (CAMERA_KIND_IS_SPECIAL(arg0->unk_23E)) {
+            turn->angle = (f32)((arg0->unk_3D0->unk_7A - arg0->unk_3D4->unk_12) + 0xC000) * 0.005493164f;
+        } else if (D_800D1940 == 0x42 && kind == 0x1A) {
+            turn->angle = arg0->unk_3D0->angle;
+        } else {
+            turn->angle = arg0->unk_3D0->angle - 180.0f;
+        }
+    } else {
+        turn->angle = arg0->unk_37C;
+        arg0->unk_84 &= ~0x280;
+    }
+    if (CAMERA_KIND_IS_SPECIAL(kind)) {
+        turn->unk_38 = 0.0f;
+        turn->unk_3C = 0.0f;
+        func_151C9BA0((u8 *)arg0, kind);
+        arg0->unk_84C = 1;
+    } else if (kind == 2 || kind == 0x13) {
+        turn->unk_38 = 0.0f;
+        turn->unk_3C = 0.0f;
+    } else if (kind != 0x1C) {
+        if (kind == 0x34) {
+            turn->unk_38 = 0.0f;
+            turn->unk_3C = 0.0f;
+        } else if (kind == 0xF) {
+            turn->unk_38 = 27.0f;
+            turn->unk_3C = 27.0f;
+            turn->angle = arg0->unk_3D0->angle + 225.0f;
+        } else {
+            turn->unk_38 = 0.0f;
+            turn->unk_3C = 0.0f;
+        }
+    }
+    func_151216F8(arg0);
+    func_15048758(&turn->angle);
+    if (turn->field4C != 0) {
+        turn->unk_38 = turn->unk_50;
+        turn->unk_3C = turn->unk_50;
+        turn->unk_44 = turn->unk_58;
+        turn->angle += turn->unk_54;
+    }
+    turn->unk_20 = arg0->unk_37C;
+    turn->field2C = arg0->unk_134;
+    if (arg0->unk_92C != 0) {
+        turn->unk_24 = sqrtf((arg0->unk_2BC.x - arg0->unk_2F8.x) * (arg0->unk_2BC.x - arg0->unk_2F8.x) +
+                             (arg0->unk_2BC.z - arg0->unk_2F8.z) * (arg0->unk_2BC.z - arg0->unk_2F8.z));
+        turn->unk_28 = arg0->unk_344;
+        turn->unk_30 = arg0->unk_354;
+    } else {
+        turn->unk_24 = arg0->unk_374;
+        turn->unk_28 = arg0->unk_348;
+        turn->unk_30 = arg0->unk_354;
+    }
+    arg0->unk_35C = arg0->unk_2BC.y;
+    arg0->unk_354 = arg0->unk_2BC.y;
+    turn->unk_44 = 110.0f;
+    arg0->unk_348 = 30.0f;
+    arg0->unk_3D4->unk_16C = turn->angle;
+    if (kind == 0 || kind == 0xC || CAMERA_KIND_IS_SPECIAL(kind)) {
+        arg0->unk_348 += 30.0f;
+    }
+    turn->unk_64 = 0;
+    arg0->unk_73C = 1;
+    if (arg0->unk_23C != 0) {
+        turn->angle = arg0->unk_3D0->angle - 180.0f;
+        arg0->unk_37C = turn->angle;
+        arg0->unk_39C = arg0->unk_37C * D_800A3380;
+        arg0->unk_194 = arg0->unk_198;
+        arg0->unk_18C = arg0->unk_190;
+    }
+    if (turn->unk_44 < arg0->unk_370) {
+        turn->unk_48 = turn->unk_44 * D_800A3384;
+        turn->unk_4E = -1;
+    } else {
+        turn->unk_48 = turn->unk_44 * D_800A3388;
+        turn->unk_4E = 1;
+    }
+    if (kind == 0xA || kind == 2 || kind == 0x12 || kind == 3 || kind == 0x34) {
+        turn->unk_48 = arg0->unk_374;
+        turn->unk_4E = -1;
+    }
+    arg0->unk_84 &= ~0x280;
+    arg0->unk_374 = turn->unk_44;
+}
+
 #pragma GLOBAL_ASM("asm/nonmatchings/game_14D110/func_15120158.s")
 
 typedef struct {
@@ -141,13 +344,6 @@ void func_151216F8(void *arg0) {
 }
 void func_1506160C(u8 *, u8, u8, u8, u8);
 void func_151C9ED4(void *);
-
-typedef struct {
-    u8 pad0[0x2C];
-    f32 field2C;
-    u8 pad30[0x1C];
-    s8 field4C;
-} Game14D110State;
 
 void func_151218C4(void *arg0) {
     Game14D110State *temp_v0 = (Game14D110State *)((u8 *)arg0 + 0x740);

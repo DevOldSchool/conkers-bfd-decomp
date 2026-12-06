@@ -208,8 +208,8 @@ SECTIONS
     .game_rodata_effects_sight_0 0x800AAC40 (INFO) : SUBALIGN(4) { *effects_sight.o(.rodata.effects_sight_0) }
     .game_rodata_effects_sight_10 0x800AAC58 (INFO) : SUBALIGN(4) { *effects_sight.o(.rodata.effects_sight_10) }
     .game_rodata_effects_sight_34 0x800AADBC (INFO) : SUBALIGN(4) { *effects_sight.o(.rodata.effects_sight_34) }
-    .game_rodata_effects_sight_100 0x800AAE9C (INFO) : SUBALIGN(4) { *effects_sight.o(.rodata.effects_sight_100) }
-    .game_rodata_effects_sight_10c 0x800AAEBC (INFO) : SUBALIGN(4) { *effects_sight.o(.rodata.effects_sight_10c) }
+    .game_rodata_effects_sight_100 0x800AAE8C (INFO) : SUBALIGN(4) { *effects_sight.o(.rodata.effects_sight_100) }
+    .game_rodata_effects_sight_11c 0x800AAEBC (INFO) : SUBALIGN(4) { *effects_sight.o(.rodata.effects_sight_11c) }
     /* ROM-verified constants: docs/evidence/data-layout/game_e7970_float_constants.md. */
     .game_rodata_e7970 0x8009FE30 (INFO) : SUBALIGN(4)
     {
@@ -548,10 +548,11 @@ SECTIONS
     .game_rodata_183640 0x800A6040 (INFO) : SUBALIGN(4) { *game_183640.o(.rodata) }
     /* ROM-verified constants: docs/evidence/data-layout/game_83300_float_constants.md
      * and docs/evidence/data-layout/game_rodata_literal_sub_pools.md. */
-    .game_rodata_83300_0 0x800994DC (INFO) : SUBALIGN(4) { *game_83300.o(.rodata.83300_0) }
-    .game_rodata_83300_c 0x8009962C (INFO) : SUBALIGN(4) { *game_83300.o(.rodata.83300_c) }
-    .game_rodata_83300_14 0x8009968C (INFO) : SUBALIGN(4) { *game_83300.o(.rodata.83300_14) }
-    .game_rodata_83300_18 0x80099694 (INFO) : SUBALIGN(4) { *game_83300.o(.rodata.83300_18) }
+    .game_rodata_83300_0 0x800994A4 (INFO) : SUBALIGN(4) { *game_83300.o(.rodata.83300_0) }
+    .game_rodata_83300_4 0x800994DC (INFO) : SUBALIGN(4) { *game_83300.o(.rodata.83300_4) }
+    .game_rodata_83300_10 0x8009962C (INFO) : SUBALIGN(4) { *game_83300.o(.rodata.83300_10) }
+    .game_rodata_83300_18 0x8009968C (INFO) : SUBALIGN(4) { *game_83300.o(.rodata.83300_18) }
+    .game_rodata_83300_1c 0x80099694 (INFO) : SUBALIGN(4) { *game_83300.o(.rodata.83300_1c) }
     /* ROM-verified constants: docs/evidence/data-layout/game_1ce2f0_float_constants.md. */
     .game_rodata_1ce2f0 0x800A8D20 (INFO) : SUBALIGN(4)
     {
@@ -878,9 +879,10 @@ __game_rodata_1e73b0_48_base = ADDR(.game_rodata_1e73b0_48) - 0x48;
 __game_rodata_11d830_0_base = ADDR(.game_rodata_11d830_0);
 __game_rodata_11d830_4_base = ADDR(.game_rodata_11d830_4) - 0x4;
 __game_rodata_83300_0_base = ADDR(.game_rodata_83300_0);
-__game_rodata_83300_c_base = ADDR(.game_rodata_83300_c) - 0xC;
-__game_rodata_83300_14_base = ADDR(.game_rodata_83300_14) - 0x14;
+__game_rodata_83300_4_base = ADDR(.game_rodata_83300_4) - 0x4;
+__game_rodata_83300_10_base = ADDR(.game_rodata_83300_10) - 0x10;
 __game_rodata_83300_18_base = ADDR(.game_rodata_83300_18) - 0x18;
+__game_rodata_83300_1c_base = ADDR(.game_rodata_83300_1c) - 0x1C;
 __game_rodata_1f2730_0_base = ADDR(.game_rodata_1f2730_0);
 __game_rodata_1f2730_8_base = ADDR(.game_rodata_1f2730_8) - 0x8;
 __game_rodata_1f2730_14_base = ADDR(.game_rodata_1f2730_14) - 0x14;
@@ -988,7 +990,7 @@ __game_rodata_effects_sight_0_base = ADDR(.game_rodata_effects_sight_0);
 __game_rodata_effects_sight_10_base = ADDR(.game_rodata_effects_sight_10) - 0x10;
 __game_rodata_effects_sight_34_base = ADDR(.game_rodata_effects_sight_34) - 0x34;
 __game_rodata_effects_sight_100_base = ADDR(.game_rodata_effects_sight_100) - 0x100;
-__game_rodata_effects_sight_10c_base = ADDR(.game_rodata_effects_sight_10c) - 0x10C;
+__game_rodata_effects_sight_11c_base = ADDR(.game_rodata_effects_sight_11c) - 0x11C;
 __game_rodata_177b50_0_base = ADDR(.game_rodata_177b50_0);
 __game_rodata_177b50_1c_base = ADDR(.game_rodata_177b50_1c) - 0x1C;
 __game_rodata_1e37d0_0_base = ADDR(.game_rodata_1e37d0_0);
@@ -1275,8 +1277,8 @@ ASSERT(SIZEOF(.game_rodata_characterflamethrower_48) == 0x8,
 ASSERT(SIZEOF(.game_rodata_effects_sight_0) == 0x10, "effects_sight func_151C756C literal extent changed")
 ASSERT(SIZEOF(.game_rodata_effects_sight_10) == 0x24, "effects_sight func_151C899C and func_151C8FCC literal extent changed")
 ASSERT(SIZEOF(.game_rodata_effects_sight_34) == 0xCC, "effects_sight func_151C9BA0 table extent changed")
-ASSERT(SIZEOF(.game_rodata_effects_sight_100) == 0xC, "effects_sight func_151CB110 literal extent changed")
-ASSERT(SIZEOF(.game_rodata_effects_sight_10c) == 0x18, "effects_sight func_151CBC60/func_151CC1D4/func_151CC524 literal extent changed")
+ASSERT(SIZEOF(.game_rodata_effects_sight_100) == 0x1C, "effects_sight func_151CA6A0 and func_151CB110 literal extent changed")
+ASSERT(SIZEOF(.game_rodata_effects_sight_11c) == 0x18, "effects_sight func_151CBC60/func_151CC1D4/func_151CC524 literal extent changed")
 ASSERT(SIZEOF(.game_rodata_e7970) == 0x2C, "game_E7970 particle literal extent changed")
 ASSERT(SIZEOF(.game_rodata_1cc440) == 0x4, "game_1CC440 constant pool extent changed")
 ASSERT(SIZEOF(.game_rodata_177b50_0) == 0x1C,
@@ -1386,13 +1388,15 @@ ASSERT(SIZEOF(.game_rodata_c2350) == 0x4,
 ASSERT(SIZEOF(.game_rodata_12b7d0) == 0x8,
        "game_12B7D0 particle literal extent changed")
 ASSERT(SIZEOF(.game_rodata_12bd10) == 0xC, "game_12BD10 func_150FE860 literal extent changed")
-ASSERT(SIZEOF(.game_rodata_83300_0) == 0xC,
+ASSERT(SIZEOF(.game_rodata_83300_0) == 0x4,
+       "game_83300 func_15058F24 literal extent changed")
+ASSERT(SIZEOF(.game_rodata_83300_4) == 0xC,
        "game_83300 velocity literal extent changed")
-ASSERT(SIZEOF(.game_rodata_83300_c) == 0x8,
+ASSERT(SIZEOF(.game_rodata_83300_10) == 0x8,
        "game_83300 func_1505F188 literal extent changed")
-ASSERT(SIZEOF(.game_rodata_83300_14) == 0x4,
-       "game_83300 func_150611E8 literal extent changed")
 ASSERT(SIZEOF(.game_rodata_83300_18) == 0x4,
+       "game_83300 func_150611E8 literal extent changed")
+ASSERT(SIZEOF(.game_rodata_83300_1c) == 0x4,
        "game_83300 func_150623F4 literal extent changed")
 ASSERT(SIZEOF(.game_rodata_1d2b10) == 0x18, "game_1D2B10 func_151A5660 literal extent changed")
 ASSERT(SIZEOF(.game_rodata_1d3ab0) == 0x10,

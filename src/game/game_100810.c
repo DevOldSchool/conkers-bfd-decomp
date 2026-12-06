@@ -1,5 +1,9 @@
 #include "types.h"
 #include "game_functions.h"
+#ifndef F3DEX_GBI_2
+#define F3DEX_GBI_2
+#endif
+#include <PR/mbi.h>
 
 /*
  * Reviewed source unit: src/game/game_100810.c
@@ -8,7 +12,6 @@
  * TODO: Implement these source-unit functions:
  * - func_150D3A68
  * - func_150D3FD4
- * - func_150D4300
  *
  * Unmatched members use generated GLOBAL_ASM placeholders below.
  */
@@ -382,7 +385,222 @@ s32 func_150D3FD4(void *arg0) {
 }
 #endif /* CONKER_DEFERRED_CANDIDATE func_150D3FD4 */
 #pragma GLOBAL_ASM("asm/nonmatchings/game_100810/func_150D3FD4.s")
-#pragma GLOBAL_ASM("asm/nonmatchings/game_100810/func_150D4300.s")
+typedef struct Game100810TrailPoint {
+    Vec3f position;
+    f32 unk_0C;
+    f32 width;
+} Game100810TrailPoint;
+
+typedef struct Game100810TrailVertex {
+    s16 x, y, z;
+    s16 flag;
+    s16 s, t;
+    u8 r, g, b, a;
+} Game100810TrailVertex;
+
+typedef struct Game100810TrailOwner {
+    u8 unk_00[0x74];
+    u8 unk_74;
+    u8 unk_75[0x15F];
+    s32 unk_1D4;
+} Game100810TrailOwner;
+
+typedef struct Game100810Trail {
+    u8 unk_00[0x25];
+    u8 capacity;
+    u8 unk_26[6];
+    s8 count;
+    s8 tail;
+    s8 head;
+    u8 unk_2F[0x55];
+    void *vertexBuffers[4];
+    Game100810TrailPoint *points;
+    Game100810Link *link;
+} Game100810Trail;
+
+f32 sqrtf(f32);
+#pragma intrinsic(sqrtf)
+void func_151D5D60(void **, s16, s32, void **, u8 *);
+s32 func_15144B34(s32);
+s32 func_15142E24(s32, s32, s32, s32, s32, s32, s32, u8, s32, u8 *, s32);
+Gfx *func_15142C10(Gfx *, s32, s32, s32, s32, u8 *);
+Gfx *func_15142B7C(Gfx *, s32, s32);
+Gfx *func_1513F4E4(Gfx *, u8, u8 *);
+Gfx *func_15142FBC(Gfx *, s32, s32, u8 *);
+extern u8 D_80091100[];
+extern s32 D_800A4AC8[][2];
+extern s32 D_800D2C9C;
+
+Gfx *func_150D4300(Game100810Trail *arg0, Gfx *gdl, s16 arg2) {
+    Game100810Link *link;
+    Vec3f next;
+    Vec3f cur;
+    s32 index;
+    s32 previous;
+    Vec3f *camera;
+    Vec3f toCamera;
+    Vec3f delta;
+    Vec3f normal;
+    Game100810TrailPoint *points;
+    f32 lengthSquared;
+    u8 flag;
+    f32 nextWidth;
+    f32 curWidth;
+    Game100810TrailOwner *owner;
+    Game100810TrailVertex *vtx;
+    u8 created;
+    s32 x, y, z;
+    s32 ix, iy, iz;
+
+    if (arg0->count < 2) {
+        return gdl;
+    }
+    link = arg0->link;
+    points = arg0->points;
+    owner = (Game100810TrailOwner *)link->id;
+    if (owner->unk_1D4 == 0 || (owner->unk_74 & 0xF) == 0xF) {
+        return gdl;
+    }
+    func_151D5D60(arg0->vertexBuffers, arg2, (arg0->capacity * 3 + 15) * sizeof(Game100810TrailVertex), (void **)&vtx, &created);
+    if (created != 0) {
+        Game100810TrailVertex *v = arg0->vertexBuffers[arg2];
+        s32 i;
+
+        for (i = 0; i < arg0->capacity * 2 + 10; i++) {
+            v[0].s = 5;
+            v[0].t = 0;
+            v[0].flag = 0;
+            v[1].s = 0xFFA;
+            v[1].t = 0;
+            v[1].flag = 0;
+            v[2].s = 0x1FA4;
+            v[2].t = 0;
+            v[2].flag = 0;
+            v += 3;
+        }
+    }
+    camera = (Vec3f *)func_15144B34(arg2);
+    flag = 1;
+    gdl = (Gfx *)func_15142E24((s32)gdl, (s32)D_80091100, 0, 0, 0, 0, 0x78, 0, 0, &flag, 0x3E);
+    gdl = func_15142C10(gdl, 0xFF, 0xFF, 0xFF, 0xFF, &flag);
+    gdl = func_15142B7C(gdl, 0x200005, 0x1F0600);
+    gdl = func_1513F4E4(gdl, 0x55, &flag);
+    gdl = func_15142FBC(gdl, D_800D2C9C | 0x80000 | 0x2000 | 0xC00 | 0x80 | 0x20, D_800A4AC8[3][0] | D_800A4AC8[3][1], &flag);
+    previous = arg0->head - 1;
+    if (previous < 0) {
+        previous = arg0->capacity - 1;
+    }
+    index = previous - 1;
+    if (index < 0) {
+        index = arg0->capacity - 1;
+    }
+    cur = points[previous].position;
+    curWidth = points[previous].width;
+    next = points[index].position;
+    nextWidth = points[index].width;
+    delta.x = cur.x - next.x;
+    delta.y = cur.y - next.y;
+    delta.z = cur.z - next.z;
+    toCamera.x = cur.x - camera->x;
+    toCamera.y = cur.y - camera->y;
+    toCamera.z = cur.z - camera->z;
+    normal.x = delta.y * toCamera.z - toCamera.y * delta.z;
+    normal.y = delta.z * toCamera.x - toCamera.z * delta.x;
+    normal.z = delta.x * toCamera.y - toCamera.x * delta.y;
+    lengthSquared = normal.x * normal.x + normal.y * normal.y + normal.z * normal.z;
+    if (lengthSquared != 0.0f) {
+        f32 scale = curWidth / sqrtf(lengthSquared);
+
+        normal.x *= scale;
+        normal.y *= scale;
+        normal.z *= scale;
+    } else {
+        normal.x = 0.0f;
+        normal.y = 0.0f;
+        normal.z = 0.0f;
+    }
+    x = cur.x;
+    y = cur.y;
+    z = cur.z;
+    ix = normal.x;
+    iy = normal.y;
+    iz = normal.z;
+    vtx->x = x + ix;
+    vtx->y = y + iy;
+    vtx->z = z + iz;
+    vtx++;
+    vtx->x = x;
+    vtx->y = y;
+    vtx->z = z;
+    vtx++;
+    vtx->x = x - ix;
+    vtx->y = y - iy;
+    vtx->z = z - iz;
+    vtx++;
+    {
+        s32 px;
+        // py and pz are s16: the frame has one home word fewer (0x150D4638 swc1 $f6,0x88($sp));
+        // s32 scores 8, s16 on any other pair of these locals 40-1730
+        s16 py, pz;
+        s32 ox, oy, oz;
+
+        do {
+            delta.x = cur.x - next.x;
+            delta.y = cur.y - next.y;
+            delta.z = cur.z - next.z;
+            toCamera.x = next.x - camera->x;
+            toCamera.y = next.y - camera->y;
+            toCamera.z = next.z - camera->z;
+            normal.x = delta.y * toCamera.z - toCamera.y * delta.z;
+            normal.y = delta.z * toCamera.x - toCamera.z * delta.x;
+            normal.z = delta.x * toCamera.y - toCamera.x * delta.y;
+            lengthSquared = normal.x * normal.x + normal.y * normal.y + normal.z * normal.z;
+            if (lengthSquared != 0.0f) {
+                f32 scale = nextWidth / sqrtf(lengthSquared);
+
+                normal.x *= scale;
+                normal.y *= scale;
+                normal.z *= scale;
+            } else {
+                normal.x = 0.0f;
+                normal.y = 0.0f;
+                normal.z = 0.0f;
+            }
+            px = next.x;
+            py = next.y;
+            pz = next.z;
+            ox = normal.x;
+            oy = normal.y;
+            oz = normal.z;
+            vtx->x = px + ox;
+            vtx->y = py + oy;
+            vtx->z = pz + oz;
+            vtx++;
+            vtx->x = px;
+            vtx->y = py;
+            vtx->z = pz;
+            vtx++;
+            vtx->x = px - ox;
+            vtx->y = py - oy;
+            vtx->z = pz - oz;
+            vtx++;
+            gSPVertex(gdl++, vtx - 6, 6, 0);
+            gSP2Triangles(gdl++, 0, 1, 3, 0, 1, 4, 3, 0);
+            gSP2Triangles(gdl++, 2, 1, 5, 0, 1, 4, 5, 0);
+            previous = index;
+            index--;
+            if (index < 0) {
+                index = arg0->capacity - 1;
+            }
+            if (previous != arg0->tail) {
+                cur = points[previous].position;
+                next = points[index].position;
+                nextWidth = points[index].width;
+            }
+        } while (previous != arg0->tail);
+    }
+    return gdl;
+}
 
 typedef struct { u8 *a; u8 *b; u8 c8; u8 c9; } Game100810Msg;
 void func_150D49C0(u8 *arg0, Game100810Msg *arg1, u8 arg2) {

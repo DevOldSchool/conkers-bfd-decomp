@@ -10,7 +10,6 @@
  * Boundary evidence: docs/evidence/boundaries/game/mapping/game_dispatcher_callback_groups.md
  *
  * TODO: Implement these source-unit functions:
- * - func_1513CBF0
  * - func_1513D6FC
  * - func_1513E13C
  * - func_1513E2AC
@@ -400,9 +399,8 @@ s32 func_151462C8(s32, u8 *, u8, u8 *, u8, s16, f32 *, u8, s32);
 extern s32 D_800A4AC8[][2];
 extern u32 D_800D2C9C;
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_1513CBF0 */
 Gfx *func_1513CBF0(Gfx *gdl, Game169510DrawOwner *owner, s16 viewport) {
-    s32 mode;
+    s32 *blendMode;
     u8 changed;
     u8 renderMode;
     u8 combineMode;
@@ -411,7 +409,6 @@ Gfx *func_1513CBF0(Gfx *gdl, Game169510DrawOwner *owner, s16 viewport) {
     s16 red, green, blue, alpha;
     s16 red2, green2, blue2, alpha2;
     u8 texture;
-    s32 *blendMode;
 
     if (owner->active & 1) {
         if ((owner->flags & 0x2000) && !(owner->viewportMask & (1 << viewport))) {
@@ -421,17 +418,14 @@ Gfx *func_1513CBF0(Gfx *gdl, Game169510DrawOwner *owner, s16 viewport) {
         renderMode = owner->renderMode & 0xFF;
         combineMode = (owner->renderMode & 0xFFFF0000) >> 16;
         savedFlags = owner->flags & 0x30;
-        mode = (owner->flags & 0x4000) ? owner->transformMode : 0;
         gdl = (Gfx *)func_151462C8((s32)gdl, owner->transform, 0, 0, 0,
-                                  viewport, owner->auxiliary, 2, mode);
-        mode = (owner->flags & 0x100) ? owner->colorMode : 3;
+                                  viewport, owner->auxiliary, 2, (owner->flags & 0x4000) ? owner->transformMode : 0);
         func_151441A4(&red, &green, &blue, &alpha, owner->red, owner->green,
                      owner->blue, owner->intensity, 255, 255, 255,
-                     owner->alpha, owner->blend, mode);
-        mode = (owner->flags & 0x200) ? owner->alphaMode : 4;
+                     owner->alpha, owner->blend, (owner->flags & 0x100) ? owner->colorMode : 3);
         func_151442FC(&red2, &green2, &blue2, &alpha2, owner->red, owner->green,
                      owner->blue, owner->intensity, 255, 255, 255,
-                     owner->alpha, owner->blend, mode);
+                     owner->alpha, owner->blend, (owner->flags & 0x200) ? owner->alphaMode : 4);
         geometry = 0;
         if (savedFlags & 0x10) {
             geometry = 0x200;
@@ -439,21 +433,18 @@ Gfx *func_1513CBF0(Gfx *gdl, Game169510DrawOwner *owner, s16 viewport) {
         if (savedFlags & 0x20) {
             geometry |= 0x400;
         }
-        mode = (owner->flags & 0x400) ? 0x20000 : 0;
-        gdl = func_15142B7C(gdl, mode | geometry | 1, 0x600);
+        gdl = func_15142B7C(gdl, ((owner->flags & 0x400) ? 0x20000 : 0) | geometry | 1, 0x600);
         texture = owner->texture;
         if (texture != 255) {
-            mode = (owner->flags & 0x20000) ? 0x3E : 3;
             gdl = (Gfx *)func_15142E24((s32)gdl, (s32)&D_80090B60[texture],
                                      owner->frame, 2, 0, 0, texture, 0, 0,
-                                     &changed, mode);
+                                     &changed, (owner->flags & 0x20000) ? 0x3E : 3);
         }
         gdl = func_15142C10(gdl, red2, green2, blue2, alpha2, &changed);
         gdl = func_15142CF0(gdl, 0, 0, red, green, blue, alpha, &changed);
         gdl = func_1513F4E4(gdl, combineMode, &changed);
-        mode = (owner->texture == 255) ? 0 : D_800D2C9C;
         blendMode = D_800A4AC8[renderMode];
-        gdl = func_15142FBC(gdl, mode | 0x80000 | 0x2000 | 0xC00 | 0x80 | 0x20,
+        gdl = func_15142FBC(gdl, ((owner->texture == 255) ? 0 : D_800D2C9C) | 0x80000 | 0x2000 | 0xC00 | 0x80 | 0x20,
                            blendMode[0] | blendMode[1], &changed);
         gSPVertex(gdl++, owner->vertices, 4, 0);
         gSP1Triangle(gdl++, 0, 1, 2, 0);
@@ -461,8 +452,6 @@ Gfx *func_1513CBF0(Gfx *gdl, Game169510DrawOwner *owner, s16 viewport) {
     }
     return gdl;
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_1513CBF0 */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_169510/func_1513CBF0.s")
 
 extern void (*D_80089F60)(s32, s32, u8);
 

@@ -4,11 +4,6 @@
 /*
  * Reviewed source unit: src/game/game_2062D0.c
  * Boundary evidence: docs/evidence/boundaries/game/mapping/game_remaining_upstream_c_groups.md
- *
- * TODO: Implement these source-unit functions:
- * - func_151D9B8C
- *
- * Unmatched members use generated GLOBAL_ASM placeholders below.
  */
 
 s32 func_150A29C8(u32, u32);
@@ -300,7 +295,7 @@ s32 func_151D9450(void *arg0, void *arg1) {
 }
 s32 func_1514672C(f32 *);
 s32 func_15046C80(f32 *, u16, f32, void *);
-void func_151D9B8C(u8, f32, s32, s32, f32 *, s32, s32, s32, s32, s32, s32);
+void func_151D9B8C(u8, f32, u8, s32, f32 *, s16, u8, u8, u8, u8, s32);
 void func_151D9FC0(u8, f32, u8, s32, f32 *, u8, s32);
 f32 fabsf(f32);
 #pragma intrinsic(fabsf)
@@ -528,27 +523,28 @@ f32 func_15144A74(void *, void *);
 s32 func_15144E80(void *, void *, void *, void *);
 s32 func_15145128(Vec3f *, Vec3f *, f32 *, f32 *);
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_151D9B8C CURRENT (4763) */
-void func_151D9B8C(u8 arg0, f32 arg1, s32 arg2, s32 arg3, f32 *arg4,
-                   s32 arg5, s32 arg6, s32 arg7, s32 arg8, s32 arg9, s32 arg10) {
+void func_151D9B8C(u8 arg0, f32 arg1, u8 arg2, s32 arg3, f32 *arg4,
+                   s16 arg5, u8 arg6, u8 arg7, u8 arg8, u8 arg9, s32 arg10) {
     Game2062D0Particle particle;
     s32 timed;
     Vec3f first, second, normal, up;
     s32 mode;
     Game2062D0Secondary secondary;
+    s32 lifetime;
+    s32 enabled;
+    s32 random3;
     s32 random2;
     s32 random1;
-    s32 random3;
-    void *object;
 
     particle.field22 = 32;
     particle.field24 = 7;
     particle.kind = D_8008FD04[arg0]();
-    timed = (s16)arg5 == -1 ? 0 : 1;
+    timed = arg5 == -1 ? 0 : 1;
     mode = D_800AB330[arg0] != 0 ? 0x20000 : 0;
-    particle.flags = mode | timed | 0xF700;
-    if ((s16)arg5 == -1) particle.lifetime = 300;
-    else particle.lifetime = (s16)arg5;
+    particle.flags = mode | timed | 0x8000 | 0x4000 | 0x2000 | 0x1000 | 0x400 | 0x200 | 0x100;
+    if (arg5 == -1) particle.lifetime = 300;
+    else particle.lifetime = arg5;
+    particle.color = arg2;
     particle.field8 = 0;
     particle.fieldC = 0;
     particle.alpha = 255;
@@ -556,10 +552,9 @@ void func_151D9B8C(u8 arg0, f32 arg1, s32 arg2, s32 arg3, f32 *arg4,
     particle.g = 0;
     particle.r = 0;
     particle.field15 = 255;
-    particle.color = (u8)arg2;
-    timed = (u8)arg6 ? 2 : 3;
-    mode = 0x22;
-    if ((u8)arg7) mode = 0x3B;
+    // RULE-EXCEPTION: reuse, timed and mode take the particle mode halves after the flag bits (as in func_151DB5D0); separate locals grow the frame (addiu sp,sp,-216 at 0x151D9B8C becomes -224) and score 500, inline ternaries 930, swapped names 30
+    timed = arg6 ? 2 : 3;
+    mode = arg7 ? 0x3B : 0x22;
     particle.mode = (mode << 16) + timed;
     particle.field7 = 0;
     particle.field16 = 0;
@@ -569,31 +564,31 @@ void func_151D9B8C(u8 arg0, f32 arg1, s32 arg2, s32 arg3, f32 *arg4,
     random1 = func_150ADA20();
     random2 = func_150ADA20();
     random3 = func_150ADA20();
-    timed = (u8)arg7 ? 3 : 0;
-    mode = (u8)arg7 ? 255 : 0;
+    // RULE-EXCEPTION: reuse, timed and mode then hold the fade and alpha arguments; separate locals or inline ternaries grow the frame (addiu sp,sp,-216 at 0x151D9B8C becomes -224) and score 500, swapped names 30
+    timed = arg7 ? 3 : 0;
+    mode = arg7 ? 255 : 0;
     if (func_1513C650((s32)&particle, 0, 0, arg3, arg4[0], arg4[1], arg4[2],
-                     arg1, arg1, random1 & 255, ((random3 & 1) * 2) + (random2 & 1),
-                     timed, mode, 0, (u8)arg9, arg10) != NULL && (u8)arg8 &&
+                      arg1, arg1, random1 & 255, ((random3 & 1) * 2) + (random2 & 1),
+                      timed, mode, 0, arg9, arg10) != NULL && arg8 &&
         func_15144E80((void *)arg3, &first, &second, &normal) != 0) {
         up = D_800AB3E8;
         func_15145128(&normal, &normal, NULL, NULL);
         if (func_15144A74(&normal, &up) < -0.5f) {
+            u8 *object;
+
             secondary.timer = 0;
-            timed = (s16)arg5;
             secondary.size = arg1 * 4.5f;
             secondary.direction = *(Vec3f *)arg4;
-            secondary.color = (u8)arg2;
-            secondary.mode = (u8)arg7;
+            secondary.color = arg2;
+            secondary.mode = arg7;
             secondary.kind = arg0;
-            if ((s16)arg5 == -1) timed = 300;
-            mode = (s16)arg5 == -1 ? 0 : 1;
-            object = func_15149130((s16)timed, -1, 0x4A, -1, mode, 0, 0x18, (u8)arg9, arg10);
-            if (object != NULL) func_10022EC0((u8 *)object + 0x28, &secondary, 0x18);
+            lifetime = arg5 == -1 ? 300 : arg5;
+            enabled = arg5 == -1 ? 0 : 1;
+            object = func_15149130(lifetime, -1, 0x4A, -1, enabled, 0, 0x18, arg9, arg10);
+            if (object != NULL) func_10022EC0(object + 0x28, &secondary, 0x18);
         }
     }
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_151D9B8C */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_2062D0/func_151D9B8C.s")
 f32 func_150ADA68(void);
 void *func_151D9014(f32 *, f32 *, u8, f32, s16, u8, f32, u8, f32,
                    f32, u8, void *, u8, u8, u8, s32);
@@ -932,7 +927,7 @@ void *func_151DA6F8(Game2062D0Vector3 *arg0, Game2062D0Vector3 *arg1,
     return result;
 }
 
-void func_151D9B8C(u8, f32, s32, s32, f32 *, s32, s32, s32, s32, s32, s32);
+void func_151D9B8C(u8, f32, u8, s32, f32 *, s16, u8, u8, u8, u8, s32);
 typedef struct {
     f32 x;
     u8 pad4[4];
@@ -1502,7 +1497,7 @@ void func_151DBAA8(Game2062D0Vector3 *arg0, s32 arg1, u8 arg2, u8 arg3, s32 arg4
     func_15153F18(&params.field24, &params.vector, 0, arg3, arg4);
 }
 f32 func_150ADA68(void);
-void func_151D9B8C(u8, f32, s32, s32, f32 *, s32, s32, s32, s32, s32, s32);
+void func_151D9B8C(u8, f32, u8, s32, f32 *, s16, u8, u8, u8, u8, s32);
 
 typedef struct {
     f32 random_f;
@@ -1524,7 +1519,7 @@ void func_151DBBD4(f32 *arg0, s32 arg1, u8 *arg2, u8 arg3, s32 arg4) {
     func_151D9B8C(
         spawn.type,
         (spawn.random_f * 25.0f) + 10.0f,
-        ((spawn.random_i % 56U) + 0xC8) & 0xFF,
+        (spawn.random_i % 56U) + 0xC8,
         arg1 + 4,
         spawn.position,
         (func_150ADA20() % 151U) + 0x96,

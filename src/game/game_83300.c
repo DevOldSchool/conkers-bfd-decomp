@@ -10,7 +10,6 @@
  * - func_15055E50
  * - func_150562FC
  * - func_15058898
- * - func_15058F24
  * - func_1505A9AC
  * - func_1505C1E4
  * - func_1505C7D8
@@ -837,7 +836,9 @@ typedef struct Game83300Actor {
     u16 unk_76;
     u8 pad78[0xC];
     u16 field_84;
-    u8 pad86[0x4A];
+    u8 pad86[0x27];
+    u8 unk_AD;
+    u8 unk_AE[0x22];
     u8 unk_D0;
     u8 padD1[0x27];
     s32 unk_F8;
@@ -852,7 +853,9 @@ typedef struct Game83300Actor {
     u8 unk_109;
     u8 unk_10A;
     u8 unk_10B;
-    u8 pad10C[0x18];
+    u8 pad10C[0xC];
+    f32 unk_118;
+    u8 unk_11C[8];
     u8 unk_124;
     u8 unk_125;
     u8 pad126[0x11];
@@ -1105,74 +1108,71 @@ void func_15058EA4(void *arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5,
         *(f32 *)((u8 *)arg0 + 0x20) = temp_fv0;
     }
 }
-extern f32 D_800994A4;
+void func_15058F24(Game83300Actor *arg0, f32 arg1, f32 scale) {
+    f32 phase;
+    f32 height;
+    f32 floor;
+    f32 offset;
+    f32 velocity;
+    f32 limit;
+    f32 minimum;
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_15058F24 CURRENT (2480) */
-void func_15058F24(void *arg0, register f32 arg1) {
-    register f32 temp_fa0;
-    register f32 temp_fa1;
-    register f32 temp_ft4;
-    register f32 temp_fv0;
-    register f32 temp_fv1;
-
-    temp_fa0 = arg1;
-    temp_ft4 = 0.5f - arg1;
+    // RULE-EXCEPTION: parameter reuse, the caller's third float (a2) is overwritten unread; raw has no a2 home store, an unused third parameter adds sw a2,24(sp) at +0x14 (score 460)
+    scale = arg1;
+    phase = 0.5f - arg1;
     if (arg1 >= 0.5f) {
         arg1 -= 0.5f;
     }
-    temp_fv1 = *(f32 *)((u8 *)arg0 + 0x18);
-    temp_fa1 = *(f32 *)((u8 *)arg0 + 0x118) + 9.0f;
-    if ((temp_fv1 < temp_fa1) || ((s32) *(u8 *)((u8 *)arg0 + 0xAD) >= 0x64)) {
-        if (*(u8 *)((u8 *)arg0 + 0xAD) == 0) {
-            *(f32 *)((u8 *)arg0 + 0x18) = temp_fa1;
-            *(u8 *)((u8 *)arg0 + 0xAD) = 0x64U;
-            *(f32 *)((u8 *)arg0 + 0x24) = (f32) (temp_ft4 * -6.0f);
-            *(f32 *)((u8 *)arg0 + 0x20) = (f32) (*(f32 *)((u8 *)arg0 + 0x20) * temp_fa0);
+    height = arg0->unk_18;
+    floor = arg0->unk_118 + 9.0f;
+    if (height < floor || arg0->unk_AD >= 100) {
+        if (arg0->unk_AD == 0) {
+            arg0->unk_18 = floor;
+            arg0->unk_AD = 100;
+            arg0->unk_24 = phase * -6.0f;
+            arg0->unk_20 *= scale;
         } else {
-            if ((temp_fa1 + 100.0f) < temp_fv1) {
-                *(u8 *)((u8 *)arg0 + 0xAD) = 0U;
+            if (floor + 100.0f < height) {
+                arg0->unk_AD = 0;
             }
-            if (temp_ft4 < 0.0f) {
-                *(f32 *)((u8 *)arg0 + 0x24) = (f32) (temp_ft4 * -6.0f);
+            if (phase < 0.0f) {
+                arg0->unk_24 = phase * -6.0f;
             } else {
-                temp_fv1 = *(f32 *)((u8 *)arg0 + 0x18);
-                temp_fa0 = temp_fv1 - ((temp_fa1 + 10.0f) - (120.0f * arg1));
-                if ((fabsf(temp_fa0) < 2.0f) && (fabsf(*(f32 *)((u8 *)arg0 + 0x20)) < 2.0f)) {
-                    *(f32 *)((u8 *)arg0 + 0x20) = 0.0f;
-                    *(f32 *)((u8 *)arg0 + 0x24) = 1.0f;
-                    *(f32 *)((u8 *)arg0 + 0x18) = (f32) (temp_fv1 - (temp_fa0 * D_800994A4));
+                height = arg0->unk_18;
+                offset = height - ((floor + 10.0f) - 120.0f * arg1);
+                if (fabsf(offset) < 2.0f && fabsf(arg0->unk_20) < 2.0f) {
+                    arg0->unk_18 = height - offset * 0.6f;
+                    arg0->unk_20 = 0.0f;
+                    arg0->unk_24 = 1.0f;
                 } else {
-                    temp_fv0 = *(f32 *)((u8 *)arg0 + 0x20);
-                    if (temp_fa0 > 0.0f) {
-                        if (temp_fv0 > 0.0f) {
-                            *(f32 *)((u8 *)arg0 + 0x24) = (f32) (temp_ft4 * 6.0f);
-                            *(f32 *)((u8 *)arg0 + 0x20) = (f32) (temp_fv0 * 0.5f);
+                    velocity = arg0->unk_20;
+                    if (offset > 0.0f) {
+                        if (velocity > 0.0f) {
+                            arg0->unk_24 = phase * 6.0f;
+                            arg0->unk_20 = velocity * 0.5f;
                         }
                     } else {
-                        temp_fv1 = temp_ft4 * 80.0f;
-                        if (temp_fv1 < temp_fv0) {
-                            *(f32 *)((u8 *)arg0 + 0x20) = temp_fv1;
+                        limit = phase * 80.0f;
+                        if (limit < velocity) {
+                            arg0->unk_20 = limit;
                         }
-                        *(f32 *)((u8 *)arg0 + 0x24) = (f32) (temp_ft4 * -6.0f);
+                        arg0->unk_24 = phase * -6.0f;
                     }
                 }
             }
         }
-        temp_fv1 = -100.0f * arg1;
-        if (*(f32 *)((u8 *)arg0 + 0x20) < temp_fv1) {
-            *(f32 *)((u8 *)arg0 + 0x20) = temp_fv1;
+        minimum = -100.0f * arg1;
+        velocity = arg0->unk_20;
+        if (velocity < minimum) {
+            arg0->unk_20 = minimum;
         }
     }
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_15058F24 */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_83300/func_15058F24.s")
 void func_150511E8(u8 *);
 void func_15055E50(u8 *, u8);
 void func_15056150(void *);
 void func_15056258(void *);
 void func_15058898(u8 *, f32);
-/* Raw caller supplies an unused third float in a2. */
-void func_15058F24(void *, f32, f32);
 void func_15059444(s32);
 void func_15059C84(void *);
 void func_1505A250(f32, f32, f32, f32 *, f32 *);
@@ -1215,7 +1215,7 @@ void func_15059140(u8 *arg0) {
     }
     value = *(s8 *)(arg0 + 0xB0);
     if (value != 0) {
-        func_15058F24(arg0, (f32)value * D_800994A8, 1.0f);
+        func_15058F24((Game83300Actor *)arg0, (f32)value * D_800994A8, 1.0f);
     }
     if (*(s32 *)(arg0 + 0xF8) & 0x20000) {
         func_15056258(arg0);
