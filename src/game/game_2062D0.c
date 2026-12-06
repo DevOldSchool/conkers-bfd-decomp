@@ -4,6 +4,11 @@
 /*
  * Reviewed source unit: src/game/game_2062D0.c
  * Boundary evidence: docs/evidence/boundaries/game/mapping/game_remaining_upstream_c_groups.md
+ *
+ * TODO: Implement these source-unit functions:
+ * - func_151D9B8C
+ *
+ * Unmatched members use generated GLOBAL_ASM placeholders below.
  */
 
 s32 func_150A29C8(u32, u32);
@@ -523,6 +528,7 @@ f32 func_15144A74(void *, void *);
 s32 func_15144E80(void *, void *, void *, void *);
 s32 func_15145128(Vec3f *, Vec3f *, f32 *, f32 *);
 
+#if 0 /* CONKER_DEFERRED_CANDIDATE func_151D9B8C CURRENT (876) */
 void func_151D9B8C(u8 arg0, f32 arg1, u8 arg2, s32 arg3, f32 *arg4,
                    s16 arg5, u8 arg6, u8 arg7, u8 arg8, u8 arg9, s32 arg10) {
     Game2062D0Particle particle;
@@ -532,6 +538,10 @@ void func_151D9B8C(u8 arg0, f32 arg1, u8 arg2, s32 arg3, f32 *arg4,
     Game2062D0Secondary secondary;
     s32 lifetime;
     s32 enabled;
+    s32 step;
+    s32 shape;
+    s32 fade;
+    s32 alpha;
     s32 random3;
     s32 random2;
     s32 random1;
@@ -552,10 +562,9 @@ void func_151D9B8C(u8 arg0, f32 arg1, u8 arg2, s32 arg3, f32 *arg4,
     particle.g = 0;
     particle.r = 0;
     particle.field15 = 255;
-    // RULE-EXCEPTION: reuse, timed and mode take the particle mode halves after the flag bits (as in func_151DB5D0); separate locals grow the frame (addiu sp,sp,-216 at 0x151D9B8C becomes -224) and score 500, inline ternaries 930, swapped names 30
-    timed = arg6 ? 2 : 3;
-    mode = arg7 ? 0x3B : 0x22;
-    particle.mode = (mode << 16) + timed;
+    step = arg6 ? 2 : 3;
+    shape = arg7 ? 0x3B : 0x22;
+    particle.mode = (shape << 16) + step;
     particle.field7 = 0;
     particle.field16 = 0;
     particle.field17 = 7;
@@ -564,12 +573,11 @@ void func_151D9B8C(u8 arg0, f32 arg1, u8 arg2, s32 arg3, f32 *arg4,
     random1 = func_150ADA20();
     random2 = func_150ADA20();
     random3 = func_150ADA20();
-    // RULE-EXCEPTION: reuse, timed and mode then hold the fade and alpha arguments; separate locals or inline ternaries grow the frame (addiu sp,sp,-216 at 0x151D9B8C becomes -224) and score 500, swapped names 30
-    timed = arg7 ? 3 : 0;
-    mode = arg7 ? 255 : 0;
+    fade = arg7 ? 3 : 0;
+    alpha = arg7 ? 255 : 0;
     if (func_1513C650((s32)&particle, 0, 0, arg3, arg4[0], arg4[1], arg4[2],
                       arg1, arg1, random1 & 255, ((random3 & 1) * 2) + (random2 & 1),
-                      timed, mode, 0, arg9, arg10) != NULL && arg8 &&
+                      fade, alpha, 0, arg9, arg10) != NULL && arg8 &&
         func_15144E80((void *)arg3, &first, &second, &normal) != 0) {
         up = D_800AB3E8;
         func_15145128(&normal, &normal, NULL, NULL);
@@ -589,6 +597,8 @@ void func_151D9B8C(u8 arg0, f32 arg1, u8 arg2, s32 arg3, f32 *arg4,
         }
     }
 }
+#endif /* CONKER_DEFERRED_CANDIDATE func_151D9B8C */
+#pragma GLOBAL_ASM("asm/nonmatchings/game_2062D0/func_151D9B8C.s")
 f32 func_150ADA68(void);
 void *func_151D9014(f32 *, f32 *, u8, f32, s16, u8, f32, u8, f32,
                    f32, u8, void *, u8, u8, u8, s32);

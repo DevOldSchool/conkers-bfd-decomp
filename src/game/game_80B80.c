@@ -1,5 +1,7 @@
 #include "types.h"
 #include "game_functions.h"
+#include "game_view.h"
+#include "game_vec.h"
 
 /*
  * Reviewed source unit: src/game/game_80B80.c
@@ -7,7 +9,6 @@
  *
  * TODO: Implement these source-unit functions:
  * - func_150538CC
- * - func_1505528C
  *
  * Unmatched members use generated GLOBAL_ASM placeholders below.
  */
@@ -341,8 +342,215 @@ void func_15054F74(Game80B80Actor *arg0) {
 void func_15055260(void *arg0, void *arg1, s32 arg2) {
     func_150335C8(arg0, arg1, 0x4D, arg2, 0, 0);
 }
-#pragma GLOBAL_ASM("asm/nonmatchings/game_80B80/func_1505528C.s")
+typedef struct Game80B80Projectile {
+    u8 unk_00[0x14];
+    Vec3f pos;
+    f32 unk_20;
+    f32 unk_24;
+    f32 unk_28;
+    Vec3f prevPos;
+    u8 unk_38[0x4];
+    f32 unk_3C;
+    f32 unk_40;
+    u8 unk_44[0x32];
+    u16 unk_76;
+    u8 unk_78[0x7];
+    u8 unk_7F;
+    u8 unk_80[0x3];
+    u8 unk_83;
+    u8 unk_84[0x34];
+    f32 unk_B8;
+    u8 unk_BC[0x14];
+    u8 unk_D0;
+    u8 unk_D1[0x33];
+    u8 unk_104;
+    u8 unk_105[0x13];
+    f32 unk_118;
+    u8 unk_11C[0x64];
+    f32 unk_180;
+    s32 unk_184;
+    u8 unk_188[0xF0];
+    u16 unk_278;
+    u8 unk_27A[0x6A];
+    s32 unk_2E4;
+    u8 unk_2E8[0x44];
+} Game80B80Projectile;
+
 s32 func_10010F88(s32, u16, s32, s32, s32, s32, s32, s32, s32, s32);
+void func_10010630(u16, void *, s32, s32, s32);
+void func_10010A3C(s32);
+void func_1503192C(void *, s32, s32, s32);
+f32 func_150484A0(f32, f32);
+void func_15058898(void *, f32);
+void func_15059C84(void *);
+void func_1505A770(void *);
+void func_1505B5F8(void *, f32);
+s32 func_1505C7D8(void *, s32);
+void func_1506E5FC(void);
+s32 func_15081574(s32, f32, f32, void **, s32, s32);
+void func_1512D748(void *, s32, s32);
+void func_1514AD9C(Vec3f *, s32, s32);
+void func_151DCDE0(void *, u8, s32);
+extern f32 D_80099408;
+extern f32 D_8009940C;
+extern f32 D_80099410;
+extern f32 D_80099414;
+extern s32 D_800D1580;
+
+void func_1505528C(Game80B80Projectile *arg0) {
+    f32 x;
+    f32 y;
+    f32 z;
+    f32 prevY;
+    s32 kind;
+    f32 floor;
+    s32 flags;
+    s32 alpha;
+    void *target;
+    f32 dx;
+    f32 dy;
+    f32 dist;
+    f32 position[3];
+
+    kind = arg0->unk_278;
+    flags = 0;
+    floor = 0.0f;
+    switch (kind) {
+    case 0x1F:
+        arg0->unk_B8 += arg0->unk_3C * D_800BE9E4;
+        if (arg0->unk_2E4 == 1) {
+            func_10010344(0x230, arg0, 0x7D00, 0x1F4, 0x9C4);
+            arg0->unk_2E4 = 0;
+        }
+        break;
+    case 0x42:
+        {
+            s32 hit;
+
+            floor = 25.0f;
+
+            if (arg0->unk_24 != 0.0f && (arg0->unk_20 > 0.0f || arg0->unk_28 > floor)) {
+            arg0->unk_B8 = -func_150484A0(arg0->unk_20, arg0->unk_3C) * D_80099408;
+        }
+        hit = func_15081574((s32)arg0, 40.0f, 10.0f, &target, 0xF, 0x53);
+        if (hit != 0) {
+            func_15055260(arg0, target, hit - 1);
+            func_15060F28((u8 *)arg0, 1);
+            return;
+        }
+        }
+        break;
+    case 0x4E:
+        floor = 25.0f;
+        if (arg0->unk_28 > floor) {
+            arg0->unk_B8 += D_800BE9E4 * 3;
+        }
+        break;
+    case 0x35:
+        arg0->unk_B8 += D_800BE9E4 * 16;
+        break;
+    case 0x88:
+        arg0->unk_B8 = -func_150484A0(arg0->unk_20, arg0->unk_3C) * D_8009940C;
+        arg0->unk_D0 = 0x10;
+        if (func_1505C7D8(arg0, D_800C3E78) != 0) {
+            func_15060F28((u8 *)arg0, 1);
+            return;
+        }
+        break;
+    }
+    func_15059C84(arg0);
+    arg0->unk_104 = 1;
+    func_1505A770(arg0);
+    x = arg0->pos.x;
+    y = arg0->pos.y;
+    z = arg0->pos.z;
+    func_15058898(arg0, arg0->prevPos.y);
+    if (D_80099410 != arg0->unk_118 && arg0->pos.y <= arg0->unk_118 && arg0->unk_118 <= arg0->prevPos.y) {
+        arg0->unk_3C *= D_80099414;
+        arg0->unk_2E4 = 2;
+        arg0->unk_24 = 0.0f;
+        arg0->unk_20 = -3.0f;
+    } else if (x != arg0->pos.x || y != arg0->pos.y || z != arg0->pos.z) {
+        flags = 1;
+        if (kind == 0x1F && arg0->unk_2E4 != 2) {
+            func_10010344((u16)(func_150ADA20() % 5 + 0x3A4), arg0, 0x7D00, 0x1F4, 0x9C4);
+        }
+    }
+    func_1505B5F8(arg0, arg0->unk_180);
+    if (arg0->unk_28 <= floor) {
+        arg0->unk_7F++;
+        flags |= 2;
+        if ((arg0->unk_184 & 0x1F) == 0xE) {
+            func_1514AD9C(&arg0->pos, 0xFF, 0);
+            func_15060F28((u8 *)arg0, 1);
+            return;
+        }
+        if (kind == 0x42) {
+            f32 t;
+
+            D_800D1580 = 0xFF0100B0;
+            if (arg0->unk_24) {
+                func_1506E5FC();
+            }
+            arg0->unk_24 = 0.0f;
+            prevY = arg0->pos.y;
+            t = prevY - arg0->prevPos.y;
+            arg0->unk_20 = 0.0f;
+            arg0->unk_3C = 0.0f;
+            arg0->pos.y = arg0->unk_180 + floor;
+            if (t) {
+                t = (arg0->pos.y - arg0->prevPos.y) / t;
+            } else {
+                t = 0.0f;
+            }
+            arg0->pos.x = arg0->prevPos.x + (arg0->pos.x - arg0->prevPos.x) * t;
+            arg0->pos.z = arg0->prevPos.z + (arg0->pos.z - arg0->prevPos.z) * t;
+        } else if (arg0->pos.y < arg0->unk_118) {
+            arg0->unk_24 = 0.0f;
+            arg0->unk_20 = 0.0f;
+            arg0->unk_3C = 0.0f;
+        } else if (arg0->unk_20 > 5.0f && kind == 0x1F && arg0->unk_2E4 != 2) {
+            func_10010344(0x39E, arg0, 0x7D00, 0x1F4, 0x9C4);
+            arg0->unk_2E4 = 2;
+        }
+    }
+    arg0->unk_40 = (arg0->unk_76 + 0x4000) * 0.0054931640625f;
+    if (flags != 0 && kind == 0x35) {
+        func_10010630(0x360, arg0, 0x4E20, 0x1F4, 0x9C4);
+        if (arg0->unk_118 < arg0->pos.y) {
+            position[0] = arg0->pos.x;
+            position[1] = arg0->pos.y + 20.0f;
+            position[2] = arg0->pos.z;
+            func_151DCDE0(position, 0xFF, 1);
+        }
+        func_15060F28((u8 *)arg0, 1);
+        return;
+    }
+    if (--arg0->unk_83 == 0 || arg0->unk_7F >= 0x1F) {
+        func_15060F28((u8 *)arg0, 1);
+        return;
+    }
+    if (arg0->unk_83 < 10) {
+        alpha = arg0->unk_83 * 0xFF / 10;
+    } else if (arg0->unk_7F > 20) {
+        alpha = (30 - arg0->unk_7F) * 255 / 10;
+    } else {
+        alpha = 0xFF;
+    }
+    func_1503192C(arg0, kind, alpha, 0);
+    if (kind == 0x1F) {
+        dx = D_800DBFF0->unk2F8 - arg0->pos.x;
+        dy = D_800DBFF0->unk2FC - arg0->pos.y;
+        dist = dx * dx + dy * dy + (D_800DBFF0->unk300 - arg0->pos.z) * (D_800DBFF0->unk300 - arg0->pos.z);
+        if (dist < 900.0f) {
+            func_1512D748(D_800DBFF0, 8, 0);
+            func_10010F88(0x2E1, 0x6D60, 0, 0, 0, (s32)arg0->pos.x, (s32)arg0->pos.y, (s32)arg0->pos.z, 0x1F4, 0x3E8);
+            func_10010A3C((s32)arg0);
+            func_15060F28((u8 *)arg0, 1);
+        }
+    }
+}
+
 extern u16 D_8009919C[];
 
 void func_15055A2C(s32 arg0, f32 arg1, f32 arg2, f32 arg3, s32 arg4) {

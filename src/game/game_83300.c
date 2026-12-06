@@ -1162,6 +1162,7 @@ void func_15058F24(Game83300Actor *arg0, f32 arg1, f32 scale) {
             }
         }
         minimum = -100.0f * arg1;
+        // RULE-EXCEPTION: reuse, velocity reloads unk_20 for the clamp so both paths share $f0 (lwc1 $fv0,0x20($a0) at 0x150590E0/0x1505910C); comparing the field directly scores 425
         velocity = arg0->unk_20;
         if (velocity < minimum) {
             arg0->unk_20 = minimum;

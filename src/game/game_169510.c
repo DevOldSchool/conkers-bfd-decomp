@@ -10,6 +10,7 @@
  * Boundary evidence: docs/evidence/boundaries/game/mapping/game_dispatcher_callback_groups.md
  *
  * TODO: Implement these source-unit functions:
+ * - func_1513CBF0
  * - func_1513D6FC
  * - func_1513E13C
  * - func_1513E2AC
@@ -399,8 +400,8 @@ s32 func_151462C8(s32, u8 *, u8, u8 *, u8, s16, f32 *, u8, s32);
 extern s32 D_800A4AC8[][2];
 extern u32 D_800D2C9C;
 
+#if 0 /* CONKER_DEFERRED_CANDIDATE func_1513CBF0 CURRENT (129) */
 Gfx *func_1513CBF0(Gfx *gdl, Game169510DrawOwner *owner, s16 viewport) {
-    s32 *blendMode;
     u8 changed;
     u8 renderMode;
     u8 combineMode;
@@ -415,6 +416,7 @@ Gfx *func_1513CBF0(Gfx *gdl, Game169510DrawOwner *owner, s16 viewport) {
             return gdl;
         }
         changed = 1;
+        // RULE-EXCEPTION: value-neutral mask, & 0xFF keeps renderMode's packed-word load ahead of the >>16 extract (no andi in the reference); plain or (u8) 784 on this form
         renderMode = owner->renderMode & 0xFF;
         combineMode = (owner->renderMode & 0xFFFF0000) >> 16;
         savedFlags = owner->flags & 0x30;
@@ -443,15 +445,16 @@ Gfx *func_1513CBF0(Gfx *gdl, Game169510DrawOwner *owner, s16 viewport) {
         gdl = func_15142C10(gdl, red2, green2, blue2, alpha2, &changed);
         gdl = func_15142CF0(gdl, 0, 0, red, green, blue, alpha, &changed);
         gdl = func_1513F4E4(gdl, combineMode, &changed);
-        blendMode = D_800A4AC8[renderMode];
         gdl = func_15142FBC(gdl, ((owner->texture == 255) ? 0 : D_800D2C9C) | 0x80000 | 0x2000 | 0xC00 | 0x80 | 0x20,
-                           blendMode[0] | blendMode[1], &changed);
+                           D_800A4AC8[renderMode][0] | D_800A4AC8[renderMode][1], &changed);
         gSPVertex(gdl++, owner->vertices, 4, 0);
         gSP1Triangle(gdl++, 0, 1, 2, 0);
         gSP1Triangle(gdl++, 0, 2, 3, 0);
     }
     return gdl;
 }
+#endif /* CONKER_DEFERRED_CANDIDATE func_1513CBF0 */
+#pragma GLOBAL_ASM("asm/nonmatchings/game_169510/func_1513CBF0.s")
 
 extern void (*D_80089F60)(s32, s32, u8);
 

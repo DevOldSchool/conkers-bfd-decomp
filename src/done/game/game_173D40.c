@@ -185,8 +185,8 @@ typedef struct Game146E84Work {
 s32 func_15146890(f32 *, void *, s32, u8);
 f32 func_150ADA68(void);
 u8 func_151D8E20(void);
-void func_151D9B8C(u8, f32, s32, s32, f32 *, s32,
-                   s32, s32, s32, s32, s32);
+void func_151D9B8C(u8, f32, u8, s32, f32 *, s16,
+                   u8, u8, u8, u8, s32);
 
 void func_15146E84(void *arg0, s32 arg1, s32 arg2) {
     Game146E84Work work;
@@ -211,7 +211,7 @@ void func_15146E84(void *arg0, s32 arg1, s32 arg2) {
     if (func_150ADA20() & 1) {
         func_151D9B8C(kind,
                        func_150ADA68() * 10.0f + 10.0f,
-                       (func_150ADA20() % 101U + 0x64) & 0xFF,
+                       func_150ADA20() % 101U + 0x64,
                        (s32)(work.data + 4), copy,
                        (func_150ADA20() % 41U) + 0x50,
                        1, 1, 0, 0xFF, 1);

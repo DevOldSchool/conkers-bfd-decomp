@@ -4096,7 +4096,7 @@
         }
       },
       {
-        "address": "0x800AAE8C",
+        "address": "0x800AAE9C",
         "section": ".rodata.effects_sight_100",
         "owner": {
           "sources": [
@@ -4107,7 +4107,7 @@
       },
       {
         "address": "0x800AAEBC",
-        "section": ".rodata.effects_sight_11c",
+        "section": ".rodata.effects_sight_10c",
         "owner": {
           "sources": [
             "src/game/effects/effects_sight.c",

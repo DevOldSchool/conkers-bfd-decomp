@@ -539,8 +539,7 @@ Gfx *func_150D4300(Game100810Trail *arg0, Gfx *gdl, s16 arg2) {
     vtx++;
     {
         s32 px;
-        // py and pz are s16: the frame has one home word fewer (0x150D4638 swc1 $f6,0x88($sp));
-        // s32 scores 8, s16 on any other pair of these locals 40-1730
+        // RULE-EXCEPTION: mixed widths, py/pz are s16 so they share one home word; s32 moves the lengthSquared spill swc1 $f6,0x88($sp) at 0x150D4638 to 0x84 (8); s16 on any other pair of px/py/pz/ox/oy/oz 10-498
         s16 py, pz;
         s32 ox, oy, oz;
 

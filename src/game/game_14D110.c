@@ -65,8 +65,7 @@ typedef struct {
     u8 unk_23C;
     u8 unk_23D;
     u8 unk_23E;
-    u8 pad23F;
-    u8 pad240[0x7C];
+    u8 pad23F[0x7D];
     Vec3f unk_2BC;
     u8 pad2C8[0x30];
     Vec3f unk_2F8;
@@ -120,6 +119,7 @@ void func_1511FC60(Game14D110Camera *arg0) {
 
     kind = arg0->unk_23E;
     arg0->unk_84A = 0x3C;
+    // RULE-EXCEPTION: two spellings, the reference tests the loaded unk_23E ($v0) and keeps kind as its copy ($a1, move at 0x1511FC84); kind here scores 355 / 885
     if ((arg0->unk_5F0 & 2) || arg0->unk_23E == 9 || arg0->unk_23E == 0x38 || arg0->unk_23E == 0x39 ||
         arg0->unk_23E == 0x37 || arg0->unk_23E == 0x3B) {
         // RULE-EXCEPTION: dead store, the reference stores 0 and then 1 (0x1511FCB8 sb $zero,0x4D($v1) before 0x1511FCC4 sb $t9,0x4D($v1)); without the if/else the 0x5F0/0x23E test chain at 0x1511FC6C-0x1511FCAC disappears (5380)

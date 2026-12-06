@@ -4,11 +4,6 @@
 /*
  * Reviewed source unit: src/game/game_11CC60.c
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_pointer_table_runs.md
- *
- * TODO: Implement these source-unit functions:
- * - func_150EFA4C
- *
- * Unmatched members use generated GLOBAL_ASM placeholders below.
  */
 
 void func_150EF7B0(void *arg0) {
@@ -102,46 +97,82 @@ void func_150EF910(u8 *arg0, u8 *arg1, u8 arg2) {
         }
     }
 }
+typedef struct Game11CC60Actor {
+    u8 unk_0[0x1D4];
+    s32 unk_1D4;
+} Game11CC60Actor;
+
+typedef struct Game11CC60Link {
+    Game11CC60Actor *actor;
+    u8 unk_4[9];
+    u8 slot;
+    u8 unk_E[0xA];
+    u8 flags;
+    u8 unk_19[0x23];
+    f32 distance;
+    f32 inverse;
+} Game11CC60Link;
+
+typedef struct Game11CC60Beam {
+    u8 unk_0[0x34];
+    Vec3f start;
+    Vec3f end;
+    u8 unk_4C[0xC4];
+    Game11CC60Link link;
+} Game11CC60Beam;
+
+typedef struct Game11CC60Parent {
+    u8 unk_0[8];
+    Game11CC60Beam *beam;
+} Game11CC60Parent;
+
+typedef struct Game11CC60Spark {
+    u8 unk_0[0x1C];
+    u8 flags;
+    u8 unk_1D[0x13];
+    Vec3f start;
+    Vec3f end;
+    Vec3f offset;
+    f32 distance;
+    f32 inverse;
+    u8 unk_5C[4];
+    Game11CC60Parent *parent;
+} Game11CC60Spark;
+
 void func_15143134(f32 *, f32 *, s32);
 extern f32 D_800A1620[][3];
 extern u8 D_800A1638[];
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_150EFA4C CURRENT (1190) */
-s32 func_150EFA4C(u8 *arg0) {
-    typedef struct { s32 words[3]; } Copy12;
-    u8 *parent;
-    u8 temp_v0;
-    u8 *temp_t0;
-    u8 *temp_t1;
-    u8 *temp_v1;
+s32 func_150EFA4C(Game11CC60Spark *arg0) {
+    Game11CC60Parent *parent;
+    Game11CC60Beam *beam;
+    Game11CC60Link *link;
 
-    parent = *(u8 **)(arg0 + 0x60);
-    temp_v1 = *(u8 **)(parent + 8);
-    temp_t0 = temp_v1 + 0x110;
-    if (temp_v1[0x128] & 1) {
-        temp_t1 = *(u8 **)temp_t0;
-        if (*(s32 *)(temp_t1 + 0x1D4) != 0) {
-            temp_v0 = temp_t0[0xD];
-            *(Copy12 *)(arg0 + 0x30) = *(Copy12 *)(temp_v1 + 0x34);
-            *(Copy12 *)(arg0 + 0x3C) = *(Copy12 *)(temp_v1 + 0x40);
-            *(f32 *)(arg0 + 0x54) = *(f32 *)(temp_t0 + 0x3C);
-            *(f32 *)(arg0 + 0x58) = *(f32 *)(temp_t0 + 0x40);
-            func_15143134(D_800A1620[temp_v0], (f32 *)(arg0 + 0x48),
-                          (D_800A1638[temp_v0] << 6) +
-                              *(s32 *)(temp_t1 + 0x1D4));
-            *(f32 *)(arg0 + 0x48) -= *(f32 *)(arg0 + 0x30);
-            *(f32 *)(arg0 + 0x4C) -= *(f32 *)(arg0 + 0x34);
-            arg0[0x1C] |= 2;
-            *(f32 *)(arg0 + 0x50) -= *(f32 *)(arg0 + 0x38);
-            return 1;
+    parent = arg0->parent;
+    beam = parent->beam;
+    link = &beam->link;
+    if (link->flags & 1) {
+        Game11CC60Actor *actor = link->actor;
+
+        if (actor->unk_1D4) {
+            u8 slot;
+
+            slot = link->slot;
+            arg0->start = beam->start;
+            arg0->end = beam->end;
+            arg0->distance = link->distance;
+            arg0->inverse = link->inverse;
+            func_15143134(D_800A1620[slot], &arg0->offset.x,
+                          actor->unk_1D4 + (D_800A1638[slot] << 6));
+            arg0->offset.x -= arg0->start.x;
+            arg0->offset.y -= arg0->start.y;
+            arg0->flags |= 2;
+            arg0->offset.z -= arg0->start.z;
         } else {
-            arg0[0x1C] &= ~2;
-            return 1;
+            arg0->flags &= ~2;
         }
     } else {
-        arg0[0x1C] &= ~2;
+        arg0->flags &= ~2;
     }
     return 1;
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_150EFA4C */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_11CC60/func_150EFA4C.s")

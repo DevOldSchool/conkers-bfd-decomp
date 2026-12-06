@@ -239,7 +239,7 @@ s32 func_1519F1C8(Game1CC440Node *arg0, u8 arg1) {
     config.color[1] = color[1];
     config.color[2] = color[2];
     result = func_15147A80(&spawn, (void *)0x50, 0x24, 5, 5, 5, 0, 0,
-                           (s32)arg0->unk_34, 0xFF, 1);
+                           (s32)&arg0->unk_34, 0xFF, 1);
     if (result != 0) {
         func_10022EC0(result->link98, &config, 0x50U);
     }

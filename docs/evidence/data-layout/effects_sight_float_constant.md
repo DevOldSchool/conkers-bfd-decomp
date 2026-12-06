@@ -90,19 +90,3 @@ separate range. The object `.rodata` is now 0x130 bytes (0x10 pool, 0x24 pool, 0
 offset to `.rodata.effects_sight_10c` (still 0x800AAEBC); linker sections, base symbols,
 exact payload assertions and `config/data/us.json` section names follow. No text or
 reference assembly changes.
-
-## func_151CA6A0 pool (round-37)
-
-`func_151CA6A0` loads `99999.0f`, `0.016129032f`, `0.02f` and `0.5235988f` from
-0x800AAE8C..0x800AAE9B (checksum-validated ROM `47C34F80 3C842108 3CA3D70A 3F060A92`); its
-raw HI16/LO16 pairs at 0x151CA9DC/0x151CA9E4, 0x151CAA34/0x151CAA38, 0x151CAA44/0x151CAA48
-and 0x151CAA98/0x151CAA9C are the only reference reads of those words. The word 0x800AAE88
-(also 99999.0) is `func_151C9F38`'s and stays the extern read `D_800AAE88`. `func_151CA6A0`
-sits between `func_151C9BA0` and `func_151CB110` in text, so its literals take object
-`.rodata` offsets 0x100..0x10F, directly ahead of the `func_151CB110` pool and contiguous
-with it in ROM. `.rodata.effects_sight_100` therefore starts at 0x800AAE8C and grows from 0xC
-to 0x1C; the object `.rodata` is now 0x140 bytes (0x10 pool, 0x24 pool, 0xCC table, 0x1C
-pool, 0x18 pool and 0xC zero alignment bytes), and the last range is renamed by its new
-offset to `.rodata.effects_sight_11c` (still 0x800AAEBC). The split layout, linker sections,
-base symbols, exact payload assertions and `config/data/us.json` section names follow. No
-text or reference assembly changes.

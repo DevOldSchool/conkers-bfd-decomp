@@ -2941,7 +2941,7 @@
         "us": {
           "end": "0x11B00",
           "start": "0x113E0",
-          "state": "in_progress"
+          "state": "candidate"
         }
       },
       "source": "src/game/game_3E890.c"
@@ -3137,7 +3137,7 @@
         "us": {
           "end": "0x1CD2C0",
           "start": "0x1C71A0",
-          "state": "candidate"
+          "state": "in_progress"
         }
       },
       "source": "src/game/effects/effects_sight.c"
@@ -5335,7 +5335,7 @@
         "us": {
           "end": "0x1DC6A0",
           "start": "0x1D8E20",
-          "state": "candidate"
+          "state": "in_progress"
         }
       },
       "source": "src/game/game_2062D0.c"
@@ -7738,7 +7738,7 @@
         "us": {
           "end": "0xB6110",
           "start": "0xB5950",
-          "state": "candidate"
+          "state": "in_progress"
         }
       },
       "source": "src/game/game_E2E00.c"
@@ -12315,7 +12315,7 @@
         "us": {
           "end": "0xEFB80",
           "start": "0xEF7B0",
-          "state": "in_progress"
+          "state": "candidate"
         }
       },
       "source": "src/game/game_11CC60.c"

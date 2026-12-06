@@ -1010,7 +1010,7 @@ typedef struct Blood364Hit {
 } Blood364Hit;
 
 void func_1504715C(void *, void *);
-void func_151D9B8C(u8, f32, s32, void *, f32 *, s32, s32, s32, s32, u8, s32);
+void func_151D9B8C(u8, f32, u8, void *, f32 *, s16, u8, u8, u8, u8, s32);
 s32 func_15046C80(f32 *, u16, f32, void *);
 f32 func_150ADA68(void);
 
@@ -1034,7 +1034,7 @@ void func_15136404(Blood364Actor *actor, f32 radius, u8 kind, s32 mode) {
                 output.x = probe.x;
                 output.y = hit.height;
                 output.z = probe.z;
-                func_151D9B8C(0, func_150ADA68() * 20.0f + 10.0f, ((func_150ADA20() % 101U) + 100) & 0xFF,
+                func_151D9B8C(0, func_150ADA68() * 20.0f + 10.0f, (func_150ADA20() % 101U) + 100,
                               hit.vertices, &output.x, (func_150ADA20() % 201U) + 400,
                               1, 1, 0, kind, mode);
             }
@@ -1475,7 +1475,7 @@ void func_15136F50(Vec3f *arg0, Vec3f *arg1, Vec3f *arg2, u8 arg3, u8 arg4, s32 
                                (dir.z * 100) + (side.z * splatX) + (up.z * splatZ),
                                NULL, vertices, &position.x, &position.y, &position.z, &height, &surface, NULL, 0.0f) != 0) &&
                 (func_15145C90(surface) != 0) && (height < 1999.0f)) {
-                func_151D9B8C(kind, (func_150ADA68() * 16) + 25, ((func_150ADA20() % 156U) + 0x64) & 0xFF,
+                func_151D9B8C(kind, (func_150ADA68() * 16) + 25, (func_150ADA20() % 156U) + 0x64,
                               vertices, &position.x, (func_150ADA20() % 101U) + 0x64, 1, 1, 1, arg4, arg5);
             }
         }
@@ -2121,7 +2121,7 @@ typedef struct Blood39578Particle {
     s32 flags;
 } Blood39578Particle;
 
-void func_151D9B8C(u8, f32, s32, void *, f32 *, s32, s32, s32, s32, u8, s32);
+void func_151D9B8C(u8, f32, u8, void *, f32 *, s16, u8, u8, u8, u8, s32);
 extern f32 D_800A486C;
 extern f32 D_800A4870;
 
@@ -2165,7 +2165,7 @@ s32 func_151389A8(Blood39578Particle *arg0, s32 arg1, s32 arg2,
         func_151D9B8C((u8)mode,
             ((randomScale * D_800A486C) + D_800A4870) *
                 ((arg0->size0 + arg0->size1) * 0.5f),
-            ((random % 101U) + 0x64) & 0xFF, (void *)arg5, &position.x,
+            (random % 101U) + 0x64, (void *)arg5, &position.x,
             (func_150ADA20() % 101U) + 0x50, 1, 1, 0,
             arg0->kind, arg0->color);
         *(f32 *)((u8 *)arg0 + 0x2C) = 0.0f;
@@ -2501,7 +2501,7 @@ s32 func_15139578(Blood39578Particle *arg0, s32 arg1, s32 arg2,
         func_151D9B8C((u8)mode,
             ((randomScale * D_800A48F8) + D_800A48FC) *
                 ((arg0->size0 + arg0->size1) * 0.5f),
-            ((random % 101U) + 100) & 0xFF, (void *)arg5, &position.x,
+            (random % 101U) + 100, (void *)arg5, &position.x,
             (func_150ADA20() % 144U) + 80, 1, 1, 0, arg0->kind, arg0->color);
     }
     return 1;

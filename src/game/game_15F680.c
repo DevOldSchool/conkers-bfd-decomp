@@ -107,7 +107,7 @@ void func_151321D0(Game15F680TransformState *arg0) {
     if ((arg0->flags60 & 0x2000) && !dead) {
         remaining = arg0->lifetime64;
         if (remaining < arg0->threshold82) {
-            // RULE-EXCEPTION: reuse, result holds the fade alpha after the handler calls (0x15132324 mflo $v0 shares the handler-result register); a separate alpha local scores 30
+            // RULE-EXCEPTION: reuse, result holds the fade alpha after the handler calls (0x15132324 mflo $v0 shares the handler-result register); with no result variable (handler calls inline, separate alpha) 30, result plus a separate alpha 64
             result = remaining * arg0->rate84;
             if (result < arg0->alpha70) {
                 arg0->alpha70 = result;
