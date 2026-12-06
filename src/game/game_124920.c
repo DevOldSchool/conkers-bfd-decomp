@@ -4,11 +4,6 @@
 /*
  * Reviewed source unit: src/game/game_124920.c
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_dense_pointer_families_continued.md
- *
- * TODO: Implement these source-unit functions:
- * - func_150F78B4
- *
- * Unmatched members use generated GLOBAL_ASM placeholders below.
  */
 
 s32 func_15145128(f32 *, f32 *, f32 *, f32 *);
@@ -118,18 +113,210 @@ void func_150F7470(Vec3f *arg0, Vec3f *arg1, s32 arg2, Vec3f *arg3, u8 arg4, s32
         func_10022EC0((u8 *)result + 0x170, packet + 0x7C, 0xB4);
     }
 }
-#pragma GLOBAL_ASM("asm/nonmatchings/game_124920/func_150F78B4.s")
+typedef struct Game1F1F60Hit {
+    void *actor;
+    f32 dist;
+    Vec3f hit;
+    Vec3f normal;
+    Vec3f point;
+    Vec3f start;
+    Vec3f end;
+    s16 surface[9];
+    s16 field_56;
+    s8 field_58;
+    u8 type;
+    s8 field_5A;
+    u8 pad5B;
+    u8 *field_5C;
+    s32 field_60;
+} Game1F1F60Hit;
+typedef struct Game78B4State {
+    u8 unk_0[0x38];
+    Vec3f target;
+    u8 unk_44[0x24];
+    f32 timer;
+    f32 speed;
+    u8 flags;
+    u8 unk_71[3];
+    Vec3f first;
+    Vec3f second;
+    f32 distance;
+    f32 phase;
+    f32 rate;
+    Vec3f position;
+    Vec3f step;
+    s8 kind;
+    u8 unk_B1[3];
+} Game78B4State;
+typedef struct Game78B4Actor {
+    u8 unk_0;
+    u8 field1;
+    u8 unk_2[0xA];
+    u8 fieldC;
+    u8 unk_D[0x2B];
+    Vec3f position;
+    Vec3f velocity;
+    u8 unk_50[0x2C];
+    void *owner;
+    u8 unk_80[8];
+    s32 sound;
+    u8 unk_8C[0xE4];
+    Game78B4State state;
+} Game78B4Actor;
+typedef struct GameF81BCPacket {
+    u8 kind, field1;
+    u16 mode;
+    s16 lifetime;
+    u8 pad6[2];
+    s32 field8, fieldC;
+    u8 r, g, b, a;
+    f32 field14, field18;
+    Vec3f position, velocity;
+    f32 scaleX, scaleY, scaleZ;
+    u32 flags;
+    u8 alpha, field45, field46, field47;
+    s32 field48;
+    u8 field4C, pad4D[3];
+    s32 field50, field54;
+} GameF81BCPacket;
+typedef struct GameF81BCMotion {
+    Vec3f first, second;
+    f32 phase, rate, amplitude, offset, scale;
+} GameF81BCMotion;
+typedef struct GameF81BCSpawned {
+    u8 unk_0[0x110];
+    GameF81BCMotion motion;
+} GameF81BCSpawned;
+void *func_1513D2F0(void *, void *, u8, u8, u8, u8, u8, s32, s32, s32, u8, s32);
+extern f32 D_800BE9A4;
+extern u8 D_800A4AA0[];
+void func_1000F9D4(s32, s32, s32, s32);
+void func_15081690(void *, f32, f32, f32, f32, f32, f32, void *, f32, s32, s32, s32, s8, s32, s32);
+void func_151D4DAC(void *, s32, void *, void *, void *, s32, s32, s32, s32);
+void func_150F7F8C(void *arg0, u8 arg1, s32 arg2);
+
+s32 func_150F78B4(Game78B4Actor *arg0) {
+    void *owner;
+    f32 dt;
+    s8 alive;
+    Game78B4State *state;
+    f32 count;
+    s32 sound;
+    // RULE-EXCEPTION: frame, the reference reserves homes at 0x198..0x19F that no instruction touches; without these sound-position copies the frame is 0x1B0 not 0x1B8 (score 66); dropping z or y,z scores 234
+    s16 x, y, z;
+    Game1F1F60Hit hit;
+    f32 step;
+
+    alive = 1;
+    owner = arg0->owner;
+    state = &arg0->state;
+    if (state->timer < D_800BE9A4) {
+        dt = state->timer;
+    } else {
+        dt = D_800BE9A4;
+    }
+    sound = arg0->sound;
+    if (sound != 0) {
+        x = arg0->position.x;
+        y = arg0->position.y;
+        z = arg0->position.z;
+        func_1000F9D4(sound & 0xFFFF, x, y, z);
+    }
+    step = state->speed * dt;
+    if (state->flags & 2) {
+        func_15081690(owner, arg0->position.x, arg0->position.y, arg0->position.z,
+                      state->target.x, state->target.y, state->target.z, &hit, step,
+                      1, 0, !(state->flags & 4), state->kind, 0, 0);
+        if (hit.type >= 2) {
+            func_151D4DAC(hit.actor, (s32)owner, &hit.hit, &hit.point, &hit, 0x1A, (s32)&state->target,
+                          arg0->fieldC, arg0->field1);
+            if (state->flags & 1) {
+                func_150F7F8C(&hit.hit, arg0->fieldC, arg0->field1);
+            }
+            alive = 0;
+        }
+    }
+    arg0->position.x += arg0->velocity.x * dt;
+    arg0->position.y += arg0->velocity.y * dt;
+    arg0->position.z += arg0->velocity.z * dt;
+    if (alive == 1) {
+        state->timer -= D_800BE9A4;
+        if (state->timer <= 0.0f) {
+            alive = 0;
+            if (state->flags & 1) {
+                func_150F7F8C(&arg0->position, arg0->fieldC, arg0->field1);
+            }
+        }
+    }
+    {
+    GameF81BCPacket packet;
+
+    state->distance += step;
+    state->phase += dt;
+    count = state->distance * 0.014285714f;
+    if (count > 1.0f) {
+        GameF81BCMotion motion;
+
+        motion.first = state->first;
+        motion.second = state->second;
+        motion.offset = 8.318001f;
+        motion.scale = 8.318001f;
+        packet.kind = 0x7A;
+        packet.field1 = 0;
+        packet.mode = 0x4404;
+        packet.lifetime = 0xA;
+        packet.field8 = 0;
+        packet.fieldC = 0;
+        packet.r = 0xFF;
+        packet.g = 0xFF;
+        packet.b = 0xFF;
+        packet.a = 0xFF;
+        packet.field14 = 0.0f;
+        packet.field18 = 0.0f;
+        motion.amplitude = 0.467f;
+        packet.velocity = *(Vec3f *)D_800A5480;
+        packet.scaleX = 1.0f;
+        packet.scaleY = 1.0f;
+        packet.scaleZ = 1.0f;
+        packet.flags = 0xCC0008;
+        packet.field45 = 0xFF;
+        packet.field46 = 0;
+        packet.field47 = 6;
+        packet.field48 = 0;
+        packet.field4C = 0xFF;
+        packet.field50 = 0;
+        do {
+            GameF81BCSpawned *result;
+
+            motion.rate = 4.712389f;
+            motion.phase = 27.0f - state->phase;
+            packet.position = state->position;
+            packet.alpha = motion.phase * 6.4814816f;
+            result = func_1513D2F0(&packet, D_800A4AA0, 0x24, 0, 0, 0x21, 0, 0, 0, 0x2C,
+                                   arg0->fieldC, arg0->field1);
+            if (result != NULL) {
+                func_10022EC0(&result->motion, &motion, sizeof(motion));
+            }
+            state->distance -= 70.0f;
+            state->phase -= state->rate;
+            state->position.x += state->step.x;
+            state->position.y += state->step.y;
+            state->position.z += state->step.z;
+            count -= 1.0f;
+        } while (count > 1.0f);
+    }
+    }
+    return alive;
+}
 /* Call context: func_15047D60: unique active project prototype */
 f32 func_15047D60(f32);
 f32 func_15144B68(f32);                     /* extern */
-extern f32 D_800A1BD8;
-extern f32 D_800BE9A4;
 
 s32 func_150F7E20(u8 *arg0) {
     f32 *state = (f32 *)(arg0 + 0x110);
     f32 value;
 
-    *(s8 *)(arg0 + 0x5C) = (u32)(*(f32 *)(arg0 + 0x128) * D_800A1BD8);
+    *(s8 *)(arg0 + 0x5C) = (u32)(*(f32 *)(arg0 + 0x128) * 6.4814816f);
     value = state[9] + state[10] * func_15047D60(state[7]);
     *(f32 *)(arg0 + 0x30) = value;
     *(f32 *)(arg0 + 0x2C) = value;
@@ -215,26 +402,6 @@ void func_150F802C(f32 *arg0, s16 arg1, u8 arg2, s32 arg3) {
         func_10022EC0((u8 *)result + 0x170, packet + 0x7C, 0x14);
     }
 }
-typedef struct GameF81BCPacket {
-    u8 kind, field1;
-    u16 mode;
-    s16 lifetime;
-    u8 pad6[2];
-    s32 field8, fieldC;
-    u8 r, g, b, a;
-    f32 field14, field18;
-    Vec3f position, velocity;
-    f32 scaleX, scaleY, scaleZ;
-    u32 flags;
-    u8 alpha, field45, field46, field47;
-    s32 field48;
-    u8 field4C, pad4D[3];
-    s32 field50, field54;
-} GameF81BCPacket;
-typedef struct GameF81BCMotion {
-    Vec3f first, second;
-    f32 phase, rate, amplitude, offset, scale;
-} GameF81BCMotion;
 typedef struct GameF81BCTrail {
     f32 *source;
     Vec3f position;
@@ -252,15 +419,9 @@ typedef struct GameF81BCOwner {
     u8 unk_44[0x12C];
     GameF81BCTrail trail;
 } GameF81BCOwner;
-typedef struct GameF81BCSpawned {
-    u8 unk_0[0x110];
-    GameF81BCMotion motion;
-} GameF81BCSpawned;
 
 s32 func_15145128(f32 *, f32 *, f32 *, f32 *);
 s32 func_15146078(void *, void *, void *);
-void *func_1513D2F0(void *, void *, u8, u8, u8, u8, u8, s32, s32, s32, u8, s32);
-extern u8 D_800A4AA0[];
 
 s32 func_150F81BC(GameF81BCOwner *arg0) {
     f32 stepX;

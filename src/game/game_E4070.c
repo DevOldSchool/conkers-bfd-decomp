@@ -7,8 +7,6 @@
  *
  * TODO: Implement these source-unit functions:
  * - func_150B6C90
- * - func_150B6E3C
- * - func_150B7220
  *
  * Unmatched members use generated GLOBAL_ASM placeholders below.
  */
@@ -168,15 +166,14 @@ typedef struct {
 
 extern u8 D_80091918;
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_150B6E3C CURRENT (625) */
 void func_150B6E3C(GameE4070Effect *effect) {
     s32 distance;
     s32 opacity;
+    // RULE-EXCEPTION: dead store, the compiler deletes this initialiser but it makes dist the first float range so the reference colours |y - target| f0, y f2, target f12 (0x150B6E64 lwc1 $f2,48(a0); 0x150B6E84 sub.s $f0,$f2,$f12); without it y/target take f0/f2 (210); any initial value scores 0
+    f32 dist = 0.0f;
 
-    if (effect->cycles == 0 || effect->target_phase != effect->phase ||
-        (effect->y < (f32)effect->target_y ?
-            -(effect->y - (f32)effect->target_y) :
-            effect->y - (f32)effect->target_y) > (f32)(D_800BE9E4 * 3)) {
+    if (effect->cycles == 0 || effect->phase != effect->target_phase ||
+        (effect->y < (f32)effect->target_y ? (dist = -(effect->y - (f32)effect->target_y)) : (dist = effect->y - (f32)effect->target_y)) > (f32)(D_800BE9E4 * 3)) {
         effect->y -= (f32)(D_800BE9E4 * 3);
         if (effect->y <= 140.0f) {
             effect->phase += 0x100;
@@ -196,11 +193,11 @@ void func_150B6E3C(GameE4070Effect *effect) {
         }
         effect->opacity = opacity;
     } else {
-        effect->y = (f32)effect->target_y;
+        effect->y = effect->target_y;
         if (effect->target_y == 170) {
-            opacity = effect->opacity + D_800BE9E4 * 8;
+            opacity = effect->opacity;
+            opacity += D_800BE9E4 * 8;
             if (opacity >= 0x100) {
-                opacity = 0;
                 effect->cycles++;
                 if (effect->cycles == 3) {
                     effect->resource = &D_80091918;
@@ -212,6 +209,7 @@ void func_150B6E3C(GameE4070Effect *effect) {
                     effect->target_phase = 0;
                     return;
                 }
+                opacity = 0;
             }
             effect->opacity = opacity;
         } else {
@@ -228,8 +226,6 @@ void func_150B6E3C(GameE4070Effect *effect) {
         }
     }
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_150B6E3C */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_E4070/func_150B6E3C.s")
 void func_150B709C(void *arg0) {
     s32 var_v0;
     s32 var_v1;
@@ -302,13 +298,13 @@ typedef struct {
 extern u8 D_80091924;
 extern s32 D_800BE638;
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_150B7220 CURRENT (73) */
 void func_150B7220(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     GameE4070Descriptor descriptor;
     s32 y;
     s32 extent;
     s32 width;
 
+    // RULE-EXCEPTION: copy, y holds arg1 in callee-saved $s2 (move $s2,$a1 at 0x150B7230); arg1 throughout gives frame 0x70 not 0x80 (score 4018)
     y = arg1;
     descriptor.resource = &D_80091924;
     descriptor.field08 = (arg0 << 16) | (y & 0xFFFF);
@@ -346,7 +342,8 @@ void func_150B7220(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     descriptor.scale_y = y + extent;
     func_15169900(&descriptor, arg3);
     descriptor.scale_x = arg0 - extent;
-    descriptor.field10 = ((arg0 - extent) << 16) | (y & 0xFFFF);
+    // RULE-EXCEPTION: interchangeable, arg1 read beside its copy y lowers y's priority so extent takes $s1 (sw $s2,0x20($sp) at 0x150B7224); y here swaps $s1/$s2 (score 73); arg1 in the next field10 also scores 0
+    descriptor.field10 = ((arg0 - extent) << 16) | (arg1 & 0xFFFF);
     descriptor.field39 = 4;
     descriptor.position[1] = 0x100;
     descriptor.scale_y = y;
@@ -356,8 +353,6 @@ void func_150B7220(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     descriptor.scale_x = arg0 + extent;
     func_15169900(&descriptor, arg3);
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_150B7220 */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_E4070/func_150B7220.s")
 void func_150B73F0(void *arg0) {
     s16 target_y;
     s16 target_x;

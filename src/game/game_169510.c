@@ -10,10 +10,8 @@
  * Boundary evidence: docs/evidence/boundaries/game/mapping/game_dispatcher_callback_groups.md
  *
  * TODO: Implement these source-unit functions:
- * - func_1513CBF0
  * - func_1513D6FC
  * - func_1513E2AC
- * - func_1513F114
  * - func_1513FAB4
  *
  * Unmatched members use generated GLOBAL_ASM placeholders below.
@@ -401,8 +399,9 @@ s32 func_151462C8(s32, u8 *, u8, u8 *, u8, s16, f32 *, u8, s32);
 extern s32 D_800A4AC8[][2];
 extern u32 D_800D2C9C;
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_1513CBF0 CURRENT (129) */
 Gfx *func_1513CBF0(Gfx *gdl, Game169510DrawOwner *owner, s16 viewport) {
+    // RULE-EXCEPTION: frame/interchangeable, the reference reserves a home at sp+0x7C that no instruction touches (changed sits at 0x7B); without this local changed lands at 0x7F (score 129); naming the transformMode or colorMode ternary as mode both score 0
+    s32 mode;
     u8 changed;
     u8 renderMode;
     u8 combineMode;
@@ -417,12 +416,13 @@ Gfx *func_1513CBF0(Gfx *gdl, Game169510DrawOwner *owner, s16 viewport) {
             return gdl;
         }
         changed = 1;
-        // RULE-EXCEPTION: value-neutral mask, & 0xFF keeps renderMode's packed-word load ahead of the >>16 extract (no andi in the reference); plain or (u8) 784 on this form
+        // RULE-EXCEPTION: value-neutral mask, & 0xFF keeps renderMode's packed-word load in t7 ahead of the >>16 extract (reference 0x68 lw t7; no andi emitted); plain 655, & 0xFFFF also 0
         renderMode = owner->renderMode & 0xFF;
         combineMode = (owner->renderMode & 0xFFFF0000) >> 16;
         savedFlags = owner->flags & 0x30;
+        mode = (owner->flags & 0x4000) ? owner->transformMode : 0;
         gdl = (Gfx *)func_151462C8((s32)gdl, owner->transform, 0, 0, 0,
-                                  viewport, owner->auxiliary, 2, (owner->flags & 0x4000) ? owner->transformMode : 0);
+                                  viewport, owner->auxiliary, 2, mode);
         func_151441A4(&red, &green, &blue, &alpha, owner->red, owner->green,
                      owner->blue, owner->intensity, 255, 255, 255,
                      owner->alpha, owner->blend, (owner->flags & 0x100) ? owner->colorMode : 3);
@@ -454,8 +454,6 @@ Gfx *func_1513CBF0(Gfx *gdl, Game169510DrawOwner *owner, s16 viewport) {
     }
     return gdl;
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_1513CBF0 */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_169510/func_1513CBF0.s")
 
 extern void (*D_80089F60)(s32, s32, u8);
 
@@ -1163,82 +1161,75 @@ f32 sqrtf(f32);
 extern f32 D_800A51BC, D_800A51C0;
 extern f32 D_800BE9A8;
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_1513F114 CURRENT (5472) */
 void *func_1513F114(Game169510ScaledOwner *owner, s16 arg1) {
     Game169510ScaledVertex *vertices;
     void *result;
     f32 directionZ, directionX;
     f32 lower, upper;
     f32 sine, cosine;
-    f32 width, widthCosine, widthSine;
-    f32 lowerSine, lowerCosine, offset;
-    f32 upperSine, upperCosine, angle;
+    f32 widthCosine, widthSine;
+    f32 lowerSine;
+    f32 lowerCosine;
+    f32 upperSine;
+    f32 upperCosine;
+    f32 temp;
+    f32 sign;
+    f32 angle;
     u8 fresh;
-    u8 *slot;
-    void *template;
 
-    func_151D5D60((u8 *)owner + 0x100, arg1, 0x40, (void **)&vertices, &fresh);
+    func_151D5D60(owner->buffers, arg1, 0x40, (void **)&vertices, &fresh);
     result = vertices;
     if (vertices != NULL) {
         if (fresh != 0) {
-            slot = (u8 *)owner + arg1 * 4;
-            template = (u8 *)owner + 0xC0;
-            func_10022EC0(*(void **)(slot + 0x100), template, 0x40);
-            func_10022EC0(*(u8 **)(slot + 0x100) + 0x40, template, 0x40);
+            func_10022EC0(owner->buffers[arg1], owner->templateData, 0x40);
+            func_10022EC0(owner->buffers[arg1] + 0x40, owner->templateData, 0x40);
         }
     } else {
         return NULL;
     }
-    width = owner->height;
     directionZ = D_800DD1D8[arg1];
     directionX = D_800DD1E8[arg1];
-    lower = -(owner->sy * width);
-    upper = width + lower;
-    cosine = -1.0f;
-    angle = ((owner->rx - owner->x) * directionX -
-             directionZ * (owner->rz - owner->z)) * D_800BE9A8;
-    if (angle < 0.0f) {
-        cosine = 1.0f;
-        angle = -angle;
+    lower = -(owner->sy * owner->height);
+    upper = owner->height + lower;
+    // RULE-EXCEPTION: interchangeable, temp holds the distance and later the second corner offset; the reference has one f32 home fewer than separate distance/offset locals (natural 65, all homes shifted 4); folding the distance into cosine, lowerSine, upperSine or upperCosine also scores 0
+    temp = ((owner->rx - owner->x) * directionX - directionZ * (owner->rz - owner->z)) * D_800BE9A8;
+    sign = -1.0f;
+    if (temp < 0.0f) {
+        sign = 1.0f;
+        temp = -temp;
     }
-    angle = sqrtf(angle) * owner->sx;
+    angle = sqrtf(temp) * owner->sx;
     if (D_800A51BC < angle) {
         angle = D_800A51C0;
     }
-    angle *= cosine;
+    angle *= sign;
     sine = func_15047D60(angle);
     cosine = func_15047C00(angle);
-    width = owner->width;
-    widthCosine = width * cosine;
-    widthSine = width * sine;
-    lowerSine = lower * sine;
-    offset = widthCosine - lowerSine;
-    vertices[0].x = (s32)(owner->x + offset * directionX);
-    lowerCosine = lower * cosine;
-    vertices[0].y = (s32)(owner->y + lowerCosine + widthSine);
-    vertices[0].z = (s32)(owner->z - offset * directionZ);
-    vertices[0].flag = 0;
-    offset = -(widthCosine + lowerSine);
-    vertices[1].x = (s32)(owner->x + offset * directionX);
-    vertices[1].y = (s32)((owner->y + lowerCosine) - widthSine);
-    vertices[1].z = (s32)(owner->z - offset * directionZ);
-    vertices[1].flag = 0;
+    widthCosine = owner->width * cosine;
+    widthSine = owner->width * sine;
     upperSine = upper * sine;
-    offset = -(widthCosine + upperSine);
-    vertices[2].x = (s32)(owner->x + offset * directionX);
     upperCosine = upper * cosine;
-    vertices[2].y = (s32)((owner->y + upperCosine) - widthSine);
-    vertices[2].z = (s32)(owner->z - offset * directionZ);
+    lowerSine = lower * sine;
+    lowerCosine = lower * cosine;
+    vertices[0].x = (s32)(owner->x + (widthCosine - lowerSine) * directionX);
+    vertices[0].y = (s32)(owner->y + lowerCosine + widthSine);
+    vertices[0].z = (s32)(owner->z - (widthCosine - lowerSine) * directionZ);
+    vertices[0].flag = 0;
+    temp = -(widthCosine + lowerSine);
+    vertices[1].x = (s32)(owner->x + temp * directionX);
+    vertices[1].y = (s32)(owner->y + lowerCosine - widthSine);
+    vertices[1].z = (s32)(owner->z - temp * directionZ);
+    vertices[1].flag = 0;
+    vertices[2].x = (s32)(owner->x + (-(widthCosine + upperSine)) * directionX);
+    vertices[2].y = (s32)(owner->y + upperCosine - widthSine);
+    vertices[2].z = (s32)(owner->z - (-(widthCosine + upperSine)) * directionZ);
     vertices[2].flag = 0;
-    offset = widthCosine - upperSine;
-    vertices[3].x = (s32)(owner->x + offset * directionX);
+    vertices[3].x = (s32)(owner->x + (widthCosine - upperSine) * directionX);
     vertices[3].y = (s32)(owner->y + upperCosine + widthSine);
-    vertices[3].z = (s32)(owner->z - offset * directionZ);
+    vertices[3].z = (s32)(owner->z - (widthCosine - upperSine) * directionZ);
     vertices[3].flag = 0;
     return result;
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_1513F114 */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_169510/func_1513F114.s")
 
 s32 func_15140410(s32, s32, s32, s16);
 

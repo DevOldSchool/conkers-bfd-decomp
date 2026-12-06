@@ -4,11 +4,6 @@
 /*
  * Reviewed source unit: src/game/game_128790.c
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_isolated_selectors_and_calls.md
- *
- * TODO: Implement these source-unit functions:
- * - func_150FB324
- *
- * Unmatched members use generated GLOBAL_ASM placeholders below.
  */
 
 
@@ -17,21 +12,7 @@ s32 func_150FB2E0(void *arg0) {
     return 1;
 }
 
-typedef struct Game128790Locals {
-    void *outputs[3];
-    void *inputs[3];
-    Vec3f vec44;
-    Vec3f vec50;
-    Vec3f vec5C;
-    Vec3f vec68;
-    s32 pad74;
-    s32 buffer;
-    Vec3f result7C;
-    Vec3f result88;
-    Vec3f result94;
-} Game128790Locals;
-
-void func_15145EA4(s32 *, s32 *, s32, s32);
+void func_15145EA4(f32 **, f32 **, s32, s32);
 void func_151D4408(void *, void *, s32, void *, f32, s32, s32);
 void func_150FEC28(void *, s32, void *, void *, void *, s32, s32);
 extern Vec3f D_800A1D30;
@@ -39,32 +20,43 @@ extern Vec3f D_800A1D3C;
 extern Vec3f D_800A1D48;
 extern Vec3f D_800A1D54;
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_150FB324 CURRENT (1147) */
-void func_150FB324(u8 *arg0, s32 arg1, s32 arg2) {
-    Game128790Locals locals;
+typedef struct Game128790Actor {
+    u8 unk_000[0x1D4];
+    s32 unk_1D4;
+} Game128790Actor;
 
-    locals.vec68 = D_800A1D30;
-    locals.vec5C = D_800A1D3C;
-    locals.vec50 = D_800A1D48;
-    locals.vec44 = D_800A1D54;
-    if (*(s32 *)(arg0 + 0x1D4) != 0) {
-        locals.inputs[0] = &locals.vec68;
-        locals.inputs[1] = &locals.vec50;
-        locals.inputs[2] = &locals.vec44;
-        locals.outputs[0] = &locals.result94;
-        locals.outputs[1] = &locals.result88;
-        locals.outputs[2] = &locals.result7C;
-        locals.buffer = *(s32 *)(arg0 + 0x1D4) + 0x380;
-        func_15145EA4((s32 *)locals.inputs, (s32 *)locals.outputs,
-                      locals.buffer, 3);
-        locals.result7C.x -= locals.result88.x;
-        locals.result7C.y -= locals.result88.y;
-        locals.result7C.z -= locals.result88.z;
-        func_150FEC28(arg0, 0xE, &locals.vec68, &locals.vec5C,
-                      &locals.result94, ((u8 *)&arg1)[3], arg2);
-        func_151D4408(&locals.result88, &locals.result7C, locals.buffer,
-                       arg0, 1.0f, ((u8 *)&arg1)[3], arg2);
+void func_150FB324(Game128790Actor *arg0, s32 arg1, s32 arg2) {
+    Vec3f result94;
+    Vec3f result88;
+    Vec3f result7C;
+    s32 matrix;
+    // RULE-EXCEPTION: frame, the reference reserves a home at sp+0x74 that no instruction touches; without this local the frame is 0x98 not 0xa0 (score 280)
+    Vec3f *delta = &result7C;
+    Vec3f vec68 = D_800A1D30;
+    Vec3f vec5C = D_800A1D3C;
+    Vec3f vec50 = D_800A1D48;
+    Vec3f vec44 = D_800A1D54;
+
+    if (arg0->unk_1D4 == 0) {
+        return;
     }
+    {
+        f32 *inputs[3];
+        f32 *outputs[3];
+
+        inputs[0] = &vec68.x;
+        inputs[1] = &vec50.x;
+        inputs[2] = &vec44.x;
+        outputs[0] = &result94.x;
+        outputs[1] = &result88.x;
+        outputs[2] = &result7C.x;
+        matrix = arg0->unk_1D4 + 0x380;
+        func_15145EA4(inputs, outputs, matrix, 3);
+        delta->x -= result88.x;
+        delta->y -= result88.y;
+        delta->z -= result88.z;
+    }
+    // RULE-EXCEPTION: byte read of the homed arg1, the reference reloads lbu 0xA7($sp) for each call; (u8)arg1 scores 690
+    func_150FEC28(arg0, 0xE, &vec68, &vec5C, &result94, ((u8 *)&arg1)[3], arg2);
+    func_151D4408(&result88, delta, matrix, arg0, 1.0f, ((u8 *)&arg1)[3], arg2);
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_150FB324 */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_128790/func_150FB324.s")

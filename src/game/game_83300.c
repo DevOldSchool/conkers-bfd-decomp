@@ -13,10 +13,8 @@
  * - func_1505A9AC
  * - func_1505C1E4
  * - func_1505C7D8
- * - func_1505E650
  * - func_1505E874
  * - func_1505F298
- * - func_15062D10
  *
  * Unmatched members use generated GLOBAL_ASM placeholders below.
  */
@@ -892,7 +890,9 @@ typedef struct Game83300Actor {
     Game83300Inner *field_2D0;
     u8 pad2D4[0x28];
     u8 unk_2FC;
-    u8 pad2FD[0x1F];
+    u8 pad2FD[2];
+    u8 unk_2FF;
+    u8 pad300[0x1C];
     struct Game83300ActorState *unk_31C;
     u8 pad320[0xC];
 } Game83300Actor;
@@ -904,7 +904,7 @@ extern f32 D_80099468;
 extern f32 D_8009946C;
 extern f32 D_80099470;
 extern f32 D_80099474;
-void func_1505E650(Game83300Actor *, s32, f32, f32, f32, f32, s32);
+void func_1505E650(Game83300Actor *, u16, f32, f32, f32, f32, s32);
 
 void func_1505841C(Game83300Actor *arg0, f32 arg1) {
     Game83300Inner *inner;
@@ -2915,72 +2915,58 @@ void func_1505E0C4(Game83300Actor *arg0, u16 *arg1, u8 *arg2, s32 arg3, s32 arg4
         func_150627D4(arg0);
     }
 }
+typedef struct Game83300AnimationEntry {
+    u16 unk_0;
+    u16 unk_2;
+    s32 unk_4;
+} Game83300AnimationEntry;
+
 s32 func_150229E4(void *);
 extern u8 D_800C3638;
 extern u8 D_800C3654;
 extern u16 D_800C5A90[];
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_1505E650 CURRENT (4967) */
-void func_1505E650(Game83300Actor *arg0, s32 arg1, s32 arg2, s32 arg3, f32 arg4, f32 arg5, s32 arg6) {
-    s32 sp40;
-    Game83300Inner *sp38;
-    Game83300Inner *temp_t0;
-    f32 var_fa0;
-    u16 *temp_a1;
-    u16 temp_v0;
-    u16 temp_v0_3;
-    u8 temp_a2;
-    u8 temp_v1;
-    u8 *temp_v0_2;
+void func_1505E650(Game83300Actor *arg0, u16 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, s32 arg6) {
+    Game83300AnimationEntry *record;
+    s32 index;
+    // RULE-EXCEPTION: frame, the reference reserves a home at sp+0x3C that no instruction touches; without this local field_2D0 spills to 0x3C not 0x38 (score 8)
+    s32 count;
 
-    var_fa0 = *(f32 *)&arg3;
-    temp_a2 = arg0->modelIndex;
+    index = arg0->modelIndex;
     if (D_800C3638 != 0) {
         if (D_800C3654 == 0) {
             return;
         }
-        sp40 = temp_a2;
         if (func_150229E4(arg0) != 0) {
             return;
         }
     }
-    temp_v1 = arg0->modelIndex;
-    if (temp_v1 == 0xFF) {
-        return;
+    // RULE-EXCEPTION: reread, the reference reloads modelIndex (lbu $v1,0x4($a0) at 0x1505E67C/0x1505E6B4) instead of using index; index here scores 2316
+    if (arg0->modelIndex != 0xFF && (count = D_800C5A90[arg0->modelIndex]) != 0) {
+        // RULE-EXCEPTION: redundant test, the reference tests count again (beqz $v0 at 0x1505E6E8); without it scores 570
+        if (arg0->field_2D0 != NULL && count != 0 && arg1 < count) {
+            if (D_800D1588[index] == NULL) {
+                func_1505DFDC(arg0);
+            } else if (arg1 < D_800C5A90[index]) {
+                // RULE-EXCEPTION: reuse, record holds the table base and then the entry (addu $a1,$v0,$t7 at 0x1505E748 reuses the base register); a separate base pointer scores 20
+                record = D_800D1588[index];
+                if (record->unk_0 != 0x3E7) {
+                    record += arg1;
+                    if (record->unk_0 != 0x3E7) {
+                        if (record->unk_0 >= 0x7530) {
+                            func_1505DFDC(arg0);
+                        } else {
+                            if (arg0->unk_2FF == 0) {
+                                arg3 = 0.0f;
+                            }
+                            func_1505E0C4(arg0, &record->unk_0, (u8 *)arg0->field_2D0, 0, 0, arg1, 0, arg2, arg3, arg4, arg5, arg6);
+                        }
+                    }
+                }
+            }
+        }
     }
-    temp_v0 = D_800C5A90[temp_v1];
-    if (temp_v0 == 0) {
-        return;
-    }
-    temp_t0 = arg0->field_2D0;
-    sp38 = temp_t0;
-    if (temp_t0 == 0 || (u16)arg1 >= temp_v0) {
-        return;
-    }
-    temp_v0_2 = D_800D1588[temp_a2];
-    if (temp_v0_2 == 0) {
-        func_1505DFDC(arg0);
-        return;
-    }
-    if ((u16)arg1 >= D_800C5A90[temp_a2]) {
-        return;
-    }
-    temp_a1 = (u16 *)(temp_v0_2 + (arg1 * 8));
-    if (*(u16 *)temp_v0_2 == 0x3E7 || *temp_a1 == 0x3E7) {
-        return;
-    }
-    temp_v0_3 = *temp_a1;
-    if (temp_v0_3 >= 0x7530) {
-        func_1505DFDC(arg0);
-        return;
-    }
-    if (*(u8 *)((u8 *)arg0 + 0x2FF) == 0) {
-        var_fa0 = 0.0f;
-    }
-    func_1505E0C4(var_fa0, arg0, temp_a1, sp38, 0, 0, arg1, 0, *(f32 *)&arg2, var_fa0, arg4, arg5, arg6);
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_1505E650 */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_83300/func_1505E650.s")
 u32 func_1505E7CC(s32 arg0, void *arg1) {
     u32 temp_v0_2;
     u32 var_v1;
@@ -4350,59 +4336,58 @@ void func_15062BDC(u8 *arg0, f32 arg1, f32 arg2) {
         func_15062B84(arg0);
     }
 }
-extern u8 D_800C4488[];
-extern u8 D_800D19A0[];
+typedef struct Game83300Tile {
+    s32 pos;
+    s32 size;
+} Game83300Tile;
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_15062D10 CURRENT (385) */
-void func_15062D10(s32 arg0, volatile s32 arg1, s32 arg2, s32 arg3, s32 arg4,
-                   s32 arg5) {
-    s32 temp_a0;
-    s32 temp_a1;
-    s32 temp_a1_2;
-    s32 temp_a2;
-    s32 temp_v0;
-    s32 temp_v1;
-    s32 var_v0;
-    s32 var_v1;
-    u8 *temp_a3;
+extern Game83300Tile **D_800C4488[];
+extern s32 D_800D19A0[];
 
-    temp_v0 = arg0 * 4;
-    if (*(s32 *)(D_800D19A0 + temp_v0) != 0) {
-        temp_a3 = *(u8 **)(*(u8 **)(D_800C4488 + temp_v0) +
-                              (arg4 * 4)) +
-                  (arg1 * 8);
-        temp_a2 = *(s32 *)(temp_a3 + 4);
-        temp_v1 = ((temp_a2 >> 0xC) & 0xFFF) + 2;
-        temp_a0 = (temp_a2 & 0xFFF) + 2;
-        temp_a2 = *(s32 *)temp_a3;
+void func_15062D10(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5) {
+    Game83300Tile *table;
+    s32 word;
+    // RULE-EXCEPTION: dead initialiser, compiler-deleted (no store); without it the index sll v0,a0,2 at 0x15062D1C targets t0 and every register shifts (score 295); any constant also scores 0
+    s32 newX = 0;
+    s32 newY;
+    // RULE-EXCEPTION: dead initialiser, compiler-deleted (no store); without it the tile row loads into a0 not a1 at 0x15062D4C (lw a1,0(t1)) (score 230); any constant also scores 0
+    s32 width = 0;
+    // RULE-EXCEPTION: dead initialiser, compiler-deleted (no store); without it the tile row loads into a0 not a1 at 0x15062D4C (lw a1,0(t1)) (score 165)
+    s32 height = 0;
+    s32 temp;
+
+    if (D_800D19A0[arg0] != 0) {
+        table = D_800C4488[arg0][arg4];
+        word = table[arg1].size;
+        width = ((word >> 0xC) & 0xFFF) + 2;
+        height = (word & 0xFFF) + 2;
+        word = table[arg1].pos;
         if (arg5 != 0) {
-            var_v0 = arg2 & 0xFFF;
+            newX = arg2 & 0xFFF;
         } else {
-            temp_a1 = ((temp_a2 >> 0xC) & 0xFFF) + arg2;
-            var_v0 = temp_a1;
-            if (temp_v1 < temp_a1) {
-                var_v0 = temp_a1 - temp_v1;
-            } else if (temp_a1 < 0) {
-                var_v0 = temp_a1 + temp_v1;
+            temp = ((word >> 0xC) & 0xFFF) + arg2;
+            newX = temp;
+            if (width < temp) {
+                newX = temp - width;
+            } else if (temp < 0) {
+                newX = temp + width;
             }
         }
         if (arg5 != 0) {
-            var_v1 = arg3 & 0xFFF;
+            newY = arg3 & 0xFFF;
         } else {
-            temp_a1_2 = (temp_a2 & 0xFFF) + arg3;
-            var_v1 = temp_a1_2;
-            if (temp_a0 < temp_a1_2) {
-                var_v1 = temp_a1_2 - temp_a0;
-            } else if (temp_a1_2 < 0) {
-                var_v1 = temp_a1_2 + temp_a0;
+            temp = (word & 0xFFF) + arg3;
+            newY = temp;
+            if (height < temp) {
+                newY = temp - height;
+            } else if (temp < 0) {
+                newY = temp + height;
             }
         }
-        *(s32 *)temp_a3 = (temp_a2 & 0xFF000000) |
-                           (var_v1 & 0xFFF) | ((var_v0 & 0xFFF) << 0xC);
+        word = (word & 0xFF000000) | (newY & 0xFFF) | ((newX & 0xFFF) << 0xC);
+        table[arg1].pos = word;
     }
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_15062D10 */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_83300/func_15062D10.s")
 void func_15094AB8(s32, s32, s32, f32, s32, s32);
 extern u8 D_800BE9C0;
 extern u8 *D_800C5338[];

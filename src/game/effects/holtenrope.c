@@ -9,12 +9,6 @@
 /*
  * Reviewed source unit: src/game/effects/holtenrope.c
  * Boundary evidence: docs/evidence/boundaries/game/mapping/game_beta_camera_rope_bee.md
- *
- * TODO: Implement these source-unit functions:
- * - func_151B3FDC
- * - func_151B4A14
- *
- * Unmatched members use generated GLOBAL_ASM placeholders below.
  */
 
 typedef struct HoltenRopePoint {
@@ -418,10 +412,7 @@ s32 func_151B3F28(void *arg0, f32 *arg1, u8 arg2) {
 }
 /* Call context: func_15047D60: unique active project prototype */
 s32 func_151B3A7C(u8 *);
-extern f32 D_800AA3B0;
-extern f32 D_800AA3B4;
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_151B3FDC CURRENT (178) */
 s32 func_151B3FDC(HoltenRopeEffect *arg0) {
     Vec3f delta;
     Vec3f mid;
@@ -440,6 +431,9 @@ s32 func_151B3FDC(HoltenRopeEffect *arg0) {
         f32 px;
         f32 bx;
         f32 py;
+        // RULE-EXCEPTION: frame, the reference reserves homes at sp+0xC4/0xC0 that no instruction touches; without rx/rz the frame is 0x110 not 0x118 (score 178)
+        f32 rx;
+        f32 rz;
         f32 len;
         f32 invLen;
         f32 ux;
@@ -488,10 +482,14 @@ s32 func_151B3FDC(HoltenRopeEffect *arg0) {
             f32 s = h * sinA;
             f32 t = (c * ux) - (s * uy);
             f32 u = (c * uy) - (s * ux);
-            f32 x = (t * nz) + mid.x;
+            f32 x;
             f32 y = u + mid.y;
-            f32 z = (t * nx) + mid.z;
+            f32 z;
 
+            rx = t * nz;
+            rz = t * nx;
+            x = rx + mid.x;
+            z = rz + mid.z;
             point->x = x;
             point->y = y;
             point->z = z;
@@ -499,8 +497,6 @@ s32 func_151B3FDC(HoltenRopeEffect *arg0) {
     }
     return 1;
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_151B3FDC */
-#pragma GLOBAL_ASM("asm/nonmatchings/effects/holtenrope/func_151B3FDC.s")
 extern f32 D_800BE9A4;
 extern s32 D_800DBFF4;
 extern Vec3f D_800A5480;
@@ -740,14 +736,15 @@ s32 func_151B498C(s32 arg0, u32 *arg1, u32 *arg2, u32 *arg3, u32 *arg4, u32 *arg
 }
 void func_1502EC34(u8 *, s32 *, s32 *, s32 *, s32 *);
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_151B4A14 CURRENT (44) */
 u8 func_151B4A14(void *arg0, u32 *arg1, u32 *arg2, u32 *arg3,
                  u32 *arg4, u32 *arg5, u32 *arg6, u32 *arg7,
                  u32 *arg8, u32 *arg9, u32 *arg10, u32 *arg11,
                  s8 *arg12, s8 *arg13) {
     u8 result;
     HoltenRopeEffect *effect = (HoltenRopeEffect *)arg0;
-    HoltenRopeTarget *target = effect->link.target;
+    // RULE-EXCEPTION: frame, the reference reserves a home at sp+0x5C that no instruction touches; without link the named homes sit one word higher (target at 0x5C not 0x58, score 44)
+    HoltenRopeLink *link = &effect->link;
+    HoltenRopeTarget *target = link->target;
     s32 value0;
     s32 value1;
     s32 value2;
@@ -774,8 +771,6 @@ u8 func_151B4A14(void *arg0, u32 *arg1, u32 *arg2, u32 *arg3,
     }
     return result;
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_151B4A14 */
-#pragma GLOBAL_ASM("asm/nonmatchings/effects/holtenrope/func_151B4A14.s")
 
 s32 func_151B4B78(HoltenRopeEffect *arg0) {
     f32 x;

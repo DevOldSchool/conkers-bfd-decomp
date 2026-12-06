@@ -1,14 +1,10 @@
 #include "types.h"
 #include "game_functions.h"
+#include "game_render_view.h"
 
 /*
  * Reviewed source unit: src/game/game_1A5C00.c
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_recovered_pointer_helper_groups_final.md
- *
- * TODO: Implement these source-unit functions:
- * - func_151787AC
- *
- * Unmatched members use generated GLOBAL_ASM placeholders below.
  */
 
 s32 func_15168118(s32, void *, s16);
@@ -33,142 +29,129 @@ s32 func_150A6360(void *, void *, f32, f32, f32, f32, f32, f32);
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
 extern s32 D_80082FA0;
-extern f32 D_800A71E4;
-extern u8 *D_800BE628;
 extern s32 D_800BE9E4;
 extern u8 D_800D9C10[];
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_151787AC CURRENT (4852) */
-void func_151787AC(void *arg0) {
-    volatile f32 sp68;
-    volatile f32 sp64;
-    volatile f32 sp60;
-    u8 *var_s1;
-    f32 temp_fa0;
-    f32 temp_fa1;
-    register f32 temp_fs1;
-    f32 temp_ft4;
-    f32 temp_fv0;
-    f32 temp_fv1;
-    register f32 var_fs0;
-    register f32 var_fs1;
-    f32 var_ft5;
-    s16 temp_v0;
-    s16 temp_v0_3;
-    s16 temp_v0_6;
-    s16 temp_v0_7;
-    s32 var_t0;
-    s16 var_v1;
-    s32 temp_a0_2;
-    s32 temp_a1;
-    s32 temp_a2;
-    s32 temp_a3;
-    s32 temp_v0_5;
-    s32 temp_v1;
-    s32 var_a1;
-    s32 var_a3;
-    s32 var_s0;
-    s32 var_s2;
-    s32 var_s4;
-    u16 temp_a0;
-    f32 *temp_v0_2;
-    f32 *temp_v0_4;
+typedef struct Game1A5C00Emitter {
+    u8 unk_00[0x10];
+    union {
+        s16 pos[3];
+        f32 *target;
+    } source;
+    s32 x;
+    s32 y;
+    s32 z;
+    u8 unk_24[4];
+    s16 lastX;
+    s16 lastY;
+    s16 lastZ;
+    u16 handle;
+    s16 offsetY;
+    s16 volume;
+    u8 unk_34[2];
+    u8 mask;
+    u8 active;
+} Game1A5C00Emitter;
 
-    temp_v0 = *(s16 *)((u8 *)arg0 + 0x14);
-    temp_a1 = *(s32 *)((u8 *)arg0 + 0x18);
-    temp_a2 = *(s32 *)((u8 *)arg0 + 0x1C);
-    temp_a3 = *(s32 *)((u8 *)arg0 + 0x20);
-    *(s16 *)((u8 *)arg0 + 0x28) = temp_a1;
-    *(s16 *)((u8 *)arg0 + 0x2A) = temp_a2;
-    *(s16 *)((u8 *)arg0 + 0x2C) = temp_a3;
-    if (temp_v0 == -0x8000) {
-        temp_v0_2 = *(f32 **)((u8 *)arg0 + 0x10);
-        var_ft5 = temp_v0_2[0];
-        var_fs0 = temp_v0_2[1];
-        var_fs1 = temp_v0_2[2];
+void func_151787AC(Game1A5C00Emitter *arg0) {
+    f32 fromX;
+    f32 fromY;
+    f32 fromZ;
+    f32 dx;
+    f32 dy;
+    f32 dz;
+    f32 dist;
+    s32 flag;
+    s32 tx;
+    s32 ty;
+    s32 tz;
+    s32 mask;
+    s32 distSq;
+    s16 limit;
+
+    arg0->lastX = arg0->x;
+    arg0->lastY = arg0->y;
+    arg0->lastZ = arg0->z;
+    // RULE-EXCEPTION: once-used copy, the reference keeps pos[2] in its own register so x,y,z load into a1..a3 (0x34 lw a1,24(s3)); testing pos[2] directly scores 82, reusing flag in the second test scores 2125
+    flag = arg0->source.pos[2];
+    if (flag == -0x8000) {
+        f32 *target = arg0->source.target;
+
+        fromX = target[0];
+        fromY = target[1];
+        fromZ = target[2];
     } else {
-        var_fs1 = (f32) temp_v0;
-        var_ft5 = (f32) *(s16 *)((u8 *)arg0 + 0x10);
-        var_fs0 = (f32) *(s16 *)((u8 *)arg0 + 0x12);
+        fromX = arg0->source.pos[0];
+        fromY = arg0->source.pos[1];
+        fromZ = arg0->source.pos[2];
     }
-    var_s1 = D_800D9C10;
-    sp68 = (f32) temp_a1;
-    var_s0 = 0;
-    temp_fa0 = var_ft5 - sp68;
-    sp64 = (f32) temp_a2;
-    temp_fa1 = var_fs0 - sp64;
-    sp60 = (f32) temp_a3;
-    temp_ft4 = var_fs1 - sp60;
-    temp_fv0 = sqrtf((temp_fa0 * temp_fa0) + (temp_fa1 * temp_fa1) + (temp_ft4 * temp_ft4));
-    if (temp_fv0 > 1.0f) {
-        temp_fv1 = 16.0f / temp_fv0;
-        *(s32 *)((u8 *)arg0 + 0x18) = (s32) (sp68 + temp_fa0 * temp_fv1);
-        *(s32 *)((u8 *)arg0 + 0x1C) = (s32) (sp64 + temp_fa1 * temp_fv1);
-        *(s32 *)((u8 *)arg0 + 0x20) = (s32) (sp60 + temp_ft4 * temp_fv1);
+    dx = fromX - arg0->x;
+    dy = fromY - arg0->y;
+    dz = fromZ - arg0->z;
+    dist = sqrtf(dx * dx + dy * dy + dz * dz);
+    if (dist > 1.0f) {
+        // RULE-EXCEPTION: reuse, dist holds 16/dist and the reference has no home for a scale local; a separate scale local scores 1441 (frame 0xD0)
+        dist = 16.0f / dist;
+        arg0->x = arg0->x + dx * dist;
+        arg0->y = arg0->y + dy * dist;
+        arg0->z = arg0->z + dz * dist;
     }
-    var_s4 = 0;
-    var_s2 = 0;
-    if (D_80082FA0 >= 0) {
-        temp_fs1 = D_800A71E4;
-        do {
-            if (func_150A6360(var_s0 + D_800BE628, var_s1,
-                (f32)*(s32 *)((u8 *)arg0 + 0x18), (f32)*(s32 *)((u8 *)arg0 + 0x1C),
-                (f32)*(s32 *)((u8 *)arg0 + 0x20), 100.0f, 100.0f, temp_fs1)) {
-                var_s4 |= 1 << var_s2;
+    // RULE-EXCEPTION: block scope, the reference fills the bc1f delay slot with nop (0x10C) only when i is block-local; a function-scope i scores 400
+    {
+        s32 i;
+
+        mask = 0;
+        for (i = 0; i <= D_80082FA0; i++) {
+            // RULE-EXCEPTION: frame, the reference reserves homes at 0x84 and 0x80 that no instruction touches; without view and matrix the frame is 0xC0 not 0xC8 (score 10), with matrix only 72
+            GameRenderView *view = &D_800BE628[i];
+            u8 *matrix = &D_800D9C10[i * 0x40];
+
+            if (func_150A6360(view, matrix, arg0->x, arg0->y, arg0->z, 100.0f, 100.0f, 2500.0f)) {
+                mask |= 1 << i;
             }
-            var_s2++;
-            var_s0 += 0x180;
-            var_s1 += 0x40;
-        } while (D_80082FA0 >= var_s2);
+        }
     }
-    *(s8 *)((u8 *)arg0 + 0x36) = var_s4;
-    if (*(u8 *)((u8 *)arg0 + 0x37) != 0) {
-        temp_a0 = *(u16 *)((u8 *)arg0 + 0x2E);
-        if (temp_a0 == 0) {
-            *(u16 *)((u8 *)arg0 + 0x2E) = func_10010F88(0x4A2, 0x2710, 0, 0, 0,
-                *(s32 *)((u8 *)arg0 + 0x18), *(s32 *)((u8 *)arg0 + 0x1C), *(s32 *)((u8 *)arg0 + 0x20), 0x64, 0x320);
+    arg0->mask = mask;
+    if (arg0->active != 0) {
+        u16 handle = arg0->handle;
+
+        if (handle == 0) {
+            arg0->handle = func_10010F88(0x4A2, 10000, 0, 0, 0, arg0->x, arg0->y, arg0->z, 100, 800);
         } else {
-            func_1000F91C(temp_a0, 0x2710, 0, 0, 0,
-                *(s32 *)((u8 *)arg0 + 0x18), *(s32 *)((u8 *)arg0 + 0x1C), *(s32 *)((u8 *)arg0 + 0x20), 0x64, 0x320);
+            func_1000F91C(handle, 10000, 0, 0, 0, arg0->x, arg0->y, arg0->z, 100, 800);
         }
     }
-    temp_v0_3 = *(s16 *)((u8 *)arg0 + 0x14);
-    var_t0 = temp_v0_3;
-    if (temp_v0_3 == -0x8000) {
-        temp_v0_4 = *(f32 **)((u8 *)arg0 + 0x10);
-        var_a3 = (s32)temp_v0_4[0];
-        var_a1 = (s32)temp_v0_4[1];
-        var_t0 = (s32)temp_v0_4[2];
+    if (arg0->source.pos[2] == -0x8000) {
+        f32 *target = arg0->source.target;
+
+        tx = target[0];
+        ty = target[1];
+        tz = target[2];
     } else {
-        var_a3 = *(s16 *)((u8 *)arg0 + 0x10);
-        var_a1 = *(s16 *)((u8 *)arg0 + 0x12);
+        tx = arg0->source.pos[0];
+        ty = arg0->source.pos[1];
+        tz = arg0->source.pos[2];
     }
-    temp_v0_5 = var_a3 - *(s32 *)((u8 *)arg0 + 0x18);
-    temp_v1 = (var_a1 + *(s16 *)((u8 *)arg0 + 0x30)) - *(s32 *)((u8 *)arg0 + 0x1C);
-    temp_a0_2 = var_t0 - *(s32 *)((u8 *)arg0 + 0x20);
-    if ((temp_v0_5 * temp_v0_5 + temp_v1 * temp_v1 + temp_a0_2 * temp_a0_2) >= 0x2711) {
-        temp_v0_6 = *(s16 *)((u8 *)arg0 + 0x32);
-        var_v1 = 0x640;
-        if (temp_v0_6 != 0x640) {
-            *(s16 *)((u8 *)arg0 + 0x32) = temp_v0_6 + D_800BE9E4 + 0x28;
-            if (*(s16 *)((u8 *)arg0 + 0x32) >= 0x641) {
-                goto block_23;
+    ty += arg0->offsetY;
+    distSq = (tx - arg0->x) * (tx - arg0->x) + (ty - arg0->y) * (ty - arg0->y) + (tz - arg0->z) * (tz - arg0->z);
+    if (distSq > 10000) {
+        limit = 1600;
+        if (arg0->volume != limit) {
+            arg0->volume += D_800BE9E4 + 40;
+            if (arg0->volume > limit) {
+                arg0->volume = limit;
             }
         }
     } else {
-        temp_v0_7 = *(s16 *)((u8 *)arg0 + 0x32);
-        var_v1 = 0x320;
-        if (temp_v0_7 != 0x320) {
-            *(s16 *)((u8 *)arg0 + 0x32) = temp_v0_7 - D_800BE9E4 - 0x28;
-            if (*(s16 *)((u8 *)arg0 + 0x32) < 0x320) {
-block_23:
-                *(s16 *)((u8 *)arg0 + 0x32) = var_v1;
+        limit = 800;
+        if (arg0->volume != limit) {
+            arg0->volume -= D_800BE9E4 + 40;
+            if (arg0->volume < limit) {
+                arg0->volume = limit;
             }
         }
     }
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_151787AC */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_1A5C00/func_151787AC.s")
 
 extern void *D_800DCF38;
 

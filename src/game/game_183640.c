@@ -7,7 +7,6 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_complete_callback_clusters.md
  *
  * TODO: Implement these source-unit functions:
- * - func_15156190
  * - func_151564F8
  *
  * Unmatched members use generated GLOBAL_ASM placeholders below.
@@ -72,10 +71,10 @@ typedef struct Game183640Particle {
 } Game183640Particle;
 
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_15156190 CURRENT (340) */
 void *func_15156190(Game183640Spawn *arg0, u8 arg1, s32 arg2, u8 arg3, s32 arg4) {
     Game183640Particle *particle;
     s32 var_a0;
+    Game183640ParticleColors *colors;
     Vec3f position;
 
     switch (arg1) {
@@ -93,23 +92,25 @@ void *func_15156190(Game183640Spawn *arg0, u8 arg1, s32 arg2, u8 arg3, s32 arg4)
     if (particle == NULL) {
         return NULL;
     }
-    particle->colors.unk_0 = 0;
-    particle->colors.color0.red = arg0->colors[1].red;
-    particle->colors.color0.green = arg0->colors[1].green;
-    particle->colors.color0.blue = arg0->colors[1].blue;
-    particle->colors.color0.alpha = arg0->colors[1].alpha;
-    particle->colors.unk_2 = 0;
-    particle->colors.unk_4 = 0;
-    particle->colors.unk_10 = 0;
-    particle->colors.color1.red = arg0->colors[0].red;
-    particle->colors.color1.green = arg0->colors[0].green;
-    particle->colors.color1.blue = arg0->colors[0].blue;
-    particle->colors.color1.alpha = arg0->colors[0].alpha;
-    particle->colors.unk_20 = 0;
-    particle->colors.color2.red = arg0->colors[0].red;
-    particle->colors.color2.green = arg0->colors[0].green;
-    particle->colors.color2.blue = arg0->colors[0].blue;
-    particle->colors.color2.alpha = arg0->colors[0].alpha;
+    // RULE-EXCEPTION: pointer local, colors holds the record being filled; with direct particle->colors stores the copy at 0x151561FC move $v1,$v0 becomes move $a2,$v0 (score 340); a plain Game183640Particle alias also scores 0
+    colors = &particle->colors;
+    colors->unk_0 = 0;
+    colors->color0.red = arg0->colors[1].red;
+    colors->color0.green = arg0->colors[1].green;
+    colors->color0.blue = arg0->colors[1].blue;
+    colors->color0.alpha = arg0->colors[1].alpha;
+    colors->unk_2 = 0;
+    colors->unk_4 = 0;
+    colors->unk_10 = 0;
+    colors->color1.red = arg0->colors[0].red;
+    colors->color1.green = arg0->colors[0].green;
+    colors->color1.blue = arg0->colors[0].blue;
+    colors->color1.alpha = arg0->colors[0].alpha;
+    colors->unk_20 = 0;
+    colors->color2.red = arg0->colors[0].red;
+    colors->color2.green = arg0->colors[0].green;
+    colors->color2.blue = arg0->colors[0].blue;
+    colors->color2.alpha = arg0->colors[0].alpha;
     position = arg0->position;
     particle->origin = position;
     particle->position = position;
@@ -129,8 +130,6 @@ void *func_15156190(Game183640Spawn *arg0, u8 arg1, s32 arg2, u8 arg3, s32 arg4)
     func_100226F0(particle->unk_88, 0x10);
     return particle;
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_15156190 */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_183640/func_15156190.s")
 void *func_15156190(Game183640Spawn *arg0, u8 arg1, s32 arg2, u8 arg3, s32 arg4);
 
 void func_15156388(s32 arg0, u8 arg1, s32 arg2) {

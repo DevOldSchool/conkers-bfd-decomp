@@ -7,7 +7,6 @@
  *
  * TODO: Implement these source-unit functions:
  * - func_15182C5C
- * - func_15182FDC
  *
  * Unmatched members use generated GLOBAL_ASM placeholders below.
  */
@@ -18,15 +17,18 @@ typedef struct Game362B0Sample {
     f32 component2;
 } Game362B0Sample;
 
-typedef struct Game362B0Preset {
+typedef struct Game1AFC80Preset {
     f32 force00;
     f32 damping04;
     f32 scale08;
-    u8 unknown0C[0x8];
+    s16 unk_0C;
+    s16 unk_0E;
+    s16 unk_10;
+    s16 unk_12;
     s16 initial14;
     u8 unknown16;
     u8 state17;
-} Game362B0Preset;
+} Game1AFC80Preset;
 
 typedef struct Game1AFC80Actor {
     s32 active00;
@@ -34,7 +36,9 @@ typedef struct Game1AFC80Actor {
     f32 x14;
     f32 y18;
     f32 z1C;
-    u8 unknown20[0x64];
+    u8 unknown20[0x8];
+    f32 unk_28;
+    u8 unknown2C[0x58];
     u16 kind84;
     u8 unknown86[0x2A6];
 } Game1AFC80Actor;
@@ -42,10 +46,10 @@ typedef struct Game1AFC80Actor {
 extern s8 D_800DDE50;
 extern u8 D_800DDE54[];
 extern Game362B0Sample *D_800DDE60[];
-extern Game362B0Preset D_8008D050[];
+extern Game1AFC80Preset D_8008D050[];
 extern Game1AFC80Actor D_800CC2D0[];
 extern s32 D_800BE9E4;
-s32 func_15182FDC(void *, s32, s32);
+s32 func_15182FDC(Game1AFC80Actor *, s32, s32);
 s32 func_10010F88(s32, u16, s32, s32, s32, s32, s32, s32, s32, s32);
 f32 fabsf(f32);
 #pragma intrinsic(fabsf)
@@ -212,53 +216,47 @@ extern s32 D_800DBEF4;
 void func_150A8050(void *, f32, f32, f32);
 void func_150A7960(void *, f32, f32, f32, f32 *, f32 *, f32 *);
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_15182FDC CURRENT (4870) */
-s32 func_15182FDC(void *arg0, s32 arg1, s32 arg2) {
-    f32 deltaX, deltaZ;
-    f32 localX, localY, localZ;
+s32 func_15182FDC(Game1AFC80Actor *actor, s32 arg1, s32 arg2) {
+    f32 deltaX;
+    // RULE-EXCEPTION: frame, the reference reserves a home at 0xa8 that no instruction touches; without this local the frame is 0xa8 not 0xb0 (score 163)
+    f32 position;
+    f32 deltaZ;
+    f32 localX;
+    f32 localY;
+    f32 localZ;
+    f32 originX;
+    f32 originY;
+    f32 originZ;
     f32 matrix[4][4];
-    f32 mappedZ, mappedX;
-    u8 *bank;
-    Game362B0Preset *preset;
-    Game1AFC80Placement *placement;
-    f32 originX, originY, originZ;
-    f32 actorY;
+    s32 index;
     s32 sample;
     s32 contribution;
 
-    bank = &D_800DDE54[arg2];
-    if (*(f32 *)((u8 *)arg0 + 0x28) > 3.0f) {
+    if (actor->unk_28 > 3.0f) {
         return 0;
     }
-    preset = &D_8008D050[*bank];
-    placement = (Game1AFC80Placement *)(D_800DBEF4 +
-                 ((s16 *)preset->unknown0C)[3] * 0xA0);
-    originX = (f32)placement->x;
-    originY = D_800DDE60[arg2][arg1].component2 * 0.0625f + (f32)placement->y;
-    originZ = (f32)placement->z;
-    actorY = ((Game1AFC80Actor *)arg0)->y18;
-    if (actorY < originY - 300.0f || originY + 300.0f < actorY) {
+    index = D_8008D050[D_800DDE54[arg2]].unk_12;
+    originX = ((Game1AFC80Placement *)D_800DBEF4)[index].x;
+    originY = ((Game1AFC80Placement *)D_800DBEF4)[index].y;
+    originZ = ((Game1AFC80Placement *)D_800DBEF4)[index].z;
+    if (actor->y18 < D_800DDE60[arg2][arg1].component2 * 0.0625f + originY - 300.0f || D_800DDE60[arg2][arg1].component2 * 0.0625f + originY + 300.0f < actor->y18) {
         return 0;
     }
-    deltaX = ((Game1AFC80Actor *)arg0)->x14 - originX;
-    deltaZ = ((Game1AFC80Actor *)arg0)->z1C - originZ;
-    func_150A8050(matrix, 0.0f, (f32)((s16 *)preset->unknown0C)[2], 0.0f);
+    deltaX = actor->x14 - originX;
+    deltaZ = actor->z1C - originZ;
+    func_150A8050(matrix, 0.0f, D_8008D050[D_800DDE54[arg2]].unk_10, 0.0f);
     func_150A7960(matrix, deltaX, 0.0f, deltaZ, &localX, &localY, &localZ);
-    mappedZ = localZ;
-    if (mappedZ > 0.0f ||
-        (preset = &D_8008D050[*bank], mappedX = localX, mappedZ < (f32)((s16 *)preset->unknown0C)[0]) ||
-        mappedX < 0.0f || (f32)((s16 *)preset->unknown0C)[1] < mappedX) {
+    if (localZ > 0.0f || localZ < D_8008D050[D_800DDE54[arg2]].unk_0C || localX < 0.0f || D_8008D050[D_800DDE54[arg2]].unk_0E < localX) {
         return 0;
     }
-    sample = (s32)func_15182F58((s32)mappedZ, arg2);
-    contribution = D_8008D066[*bank].value;
+    position = func_15182F58(localZ, arg2);
+    sample = position;
+    contribution = D_8008D066[D_800DDE54[arg2]].value;
     if (arg1 == sample) {
         return contribution;
     }
-    if (arg1 == sample + 1 || arg1 + 1 == sample) {
+    if (sample == arg1 - 1 || sample == arg1 + 1) {
         return contribution * 4 / 7;
     }
     return 0;
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_15182FDC */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_1AFC80/func_15182FDC.s")

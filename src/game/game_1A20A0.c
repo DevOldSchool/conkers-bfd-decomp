@@ -4,11 +4,6 @@
 /*
  * Reviewed source unit: src/game/game_1A20A0.c
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_model_debris_family.md
- *
- * TODO: Implement these source-unit functions:
- * - func_15175958
- *
- * Unmatched members use generated GLOBAL_ASM placeholders below.
  */
 
 typedef struct Game17725CEntry {
@@ -17,9 +12,10 @@ typedef struct Game17725CEntry {
 } Game17725CEntry;
 extern Game17725CEntry D_800DDE88[];
 typedef struct Game174BF0Actor {
-    u8 pad0[0x10];
+    u8 kind;
+    u8 pad1[0xF];
     s32 matrices[2][16];
-    s8 group, phase;
+    u8 group, phase;
     s16 flags;
     u8 *model;
     f32 x, y, z;
@@ -27,13 +23,15 @@ typedef struct Game174BF0Actor {
     f32 pitch, yaw, roll, velocity, yawStep, fieldBC, scale;
     u8 padC4[4];
     f32 baseHeight;
-    u8 padCC[0x1C];
+    u8 padCC[4];
+    s16 homeX, homeY, homeZ, range, minRange, heightRange, turnTimer, climbTimer;
+    f32 targetYaw, targetHeight;
     u32 surfaceFlags;
     u8 brightness;
     u8 modelIndex;
     u16 sound;
     u8 opacity;
-    s8 fieldF1;
+    u8 fieldF1;
 } Game174BF0Actor;
 u16 func_10010E78(s32, s32, u16, s32, s32, s32, s32, s32, s32, s32, s32);
 s32 func_1510F8D8(s32, s32, s32, s32 *);
@@ -315,7 +313,323 @@ void func_15175390(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s
         }
     }
 }
-#pragma GLOBAL_ASM("asm/nonmatchings/game_1A20A0/func_15175958.s")
+typedef struct Game17725CState {
+    u8 maxSpeed, minSpeed, turnTime, turnDelay;
+    f32 rollLimit, pitchLimit;
+    u8 pad0C[4];
+    f32 yawStepLimit;
+    u8 pad14[4];
+    f32 scale;
+    f32 increment;
+    f32 flapLimit;
+    f32 angle;
+    f32 magnitude;
+    u8 pad2C[4];
+    f32 firstRadius;
+    f32 secondRadius;
+} Game17725CState;
+typedef struct Game175958Models {
+    s32 enabled;
+    u8 *upModel;
+    u8 *downModel;
+    u8 pad0C[8];
+} Game175958Models;
+
+s32 func_1000F3D0(u16);
+void func_1000F91C(u16, s32, s16, s32, s32, s32, s32, s32, s32, s32);
+s32 func_10010F88(s32, u16, s32, s32, s32, s32, s32, s32, s32, s32);
+f32 func_150484A0(f32, f32);
+f32 func_150AD780(f32);
+f32 func_150AD78C(f32);
+s32 func_150AD960(s32, s32, s32, s32);
+s32 func_1510AEE0(f32 *, f32, f32, f32, f32, f32, f32, f32, f32 *, f32 *);
+f32 sqrtf(f32);
+#pragma intrinsic(sqrtf)
+f32 fabsf(f32);
+#pragma intrinsic(fabsf)
+extern Game17725CState D_8008D0B0[];
+extern u8 D_800DDE80[], D_800DDF5C[], D_800DDF60[];
+extern s8 D_800DDF68[];
+extern s32 D_800BE9E4, D_800DDF78[];
+extern s32 D_800BE9F0, D_800C35B0, D_800D2138;
+extern u8 D_800C35E8, D_800C35EA;
+extern f32 D_800D35E0, D_800D35E4, D_800D9B1C, D_800D9B20;
+extern u8 D_800D9C10[], D_800D9C50[];
+
+void func_15175958(Game174BF0Actor *actor) {
+    s32 speed;
+    f32 dir[3];
+    f32 angles[3];
+    f32 sine;
+    f32 sinYaw;
+    f32 cosPitch;
+    f32 cosine;
+    s32 range;
+    f32 limit;
+    u32 flags;
+    f32 cosYaw;
+    u32 model;
+    f32 step;
+    f32 delta[3];
+    s32 surface;
+    Game17725CState *state;
+    Game175958Models *models;
+    s32 alpha;
+    f32 dx;
+    f32 dz;
+    u16 sound;
+
+    if (*(s32 *)(D_800DDE80 + actor->modelIndex * 0x14) == 0 || D_800DDF78[actor->modelIndex] == 0) {
+        func_1516972C(actor);
+        return;
+    }
+    alpha = actor->opacity;
+    model = actor->modelIndex;
+    if ((model == 8 || model == 9) && D_800BE9F0 == 6 && D_800C35EA != 0 && D_800C35E8 == 0xF) {
+        actor->flags &= ~8;
+        if (D_800C35EA == 0 || D_800C35E8 != 0xF) {
+            func_1516972C(actor);
+            return;
+        }
+        if (D_800C35B0 >= 0x3C && !(actor->flags & 0x200)) {
+            actor->flags = (actor->flags & ~0x4C) | 0x200;
+            dx = actor->x - -3478.0f;
+            dz = actor->z - 3858.0f;
+            actor->velocity = 1.5707964f - func_150484A0(dx, dz);
+            actor->yawStep = 0.0115f;
+            actor->fieldBC = sqrtf(dx * dx + dz * dz);
+        }
+    }
+    if (actor->fieldF1 == 0) {
+        if ((actor->flags & 8) && D_800DDF5C[actor->group] == 0) {
+            actor->fieldF1 = 1;
+        } else if (alpha != 0xFF) {
+            alpha += D_800BE9E4 * 4;
+            if (alpha >= 0x100) {
+                alpha = 0xFF;
+            }
+            actor->opacity = alpha;
+        }
+    } else {
+        if (alpha == 0) {
+            func_1516972C(actor);
+            return;
+        }
+        alpha -= D_800BE9E4 * 4;
+        if (alpha < 0) {
+            alpha = 0;
+        }
+        actor->opacity = alpha;
+    }
+    models = (Game175958Models *)(D_800DDE80 + actor->modelIndex * 0x14);
+    state = &D_8008D0B0[actor->modelIndex];
+    D_800DDF68[actor->modelIndex] = 1;
+    sound = actor->sound;
+    if (sound != 0) {
+        if (func_1000F3D0(sound) != 0) {
+            func_1000F91C(actor->sound, 0x7D00, 0, 0, 0, actor->x, actor->y, actor->z, 1000, 4000);
+        } else {
+            actor->sound = 0;
+        }
+    }
+    if (actor->flags & 4) {
+        s32 flee;
+        s32 dist;
+        s32 angle;
+
+        dist = func_150AD960(actor->x, actor->z, actor->homeX, actor->homeZ);
+        if ((actor->flags & 0x10) && dist < actor->minRange) {
+            flee = 1;
+        } else {
+            flee = 0;
+        }
+        if (actor->range < dist || flee) {
+            delta[0] = actor->homeX - actor->x;
+            delta[2] = actor->z - actor->homeZ;
+            angle = func_150490A8(delta);
+            if (flee) {
+                angle += 0x80;
+            }
+            if (angle >= 0x100) {
+                angle -= 0x100;
+            }
+            actor->targetYaw = angle * 1.40625f;
+            actor->turnTimer = state->turnDelay;
+            actor->phase = 3;
+        }
+        if (actor->phase == 3) {
+            step = D_800BE9E4 * 0.5f;
+            if (actor->targetYaw < actor->yaw) {
+                step = -step;
+            }
+            if (fabsf(actor->targetYaw - actor->yaw) >= 180.0f) {
+                step = -step;
+            }
+            if ((step > 0.0f && actor->yawStep < 0.0f) || (step < 0.0f && actor->yawStep > 0.0f)) {
+                actor->phase = 2;
+            } else {
+                actor->yawStep += step;
+            }
+        }
+        if (actor->phase == 2) {
+            if (actor->yawStep != 0.0f) {
+                if (actor->yawStep > 0.0f) {
+                    actor->yawStep -= D_800BE9E4 * 0.5f;
+                    if (actor->yawStep < 0.0f) {
+                        actor->yawStep = 0.0f;
+                    }
+                } else {
+                    actor->yawStep += D_800BE9E4 * 0.5f;
+                    if (actor->yawStep > 0.0f) {
+                        actor->yawStep = 0.0f;
+                    }
+                }
+            }
+            actor->turnTimer -= D_800BE9E4;
+            if (actor->turnTimer <= 0) {
+                actor->targetYaw = func_150ADA20() % 360U;
+                actor->turnTimer = state->turnTime;
+                actor->phase = 3;
+            }
+        }
+        if (state->yawStepLimit < fabsf(actor->yawStep)) {
+            if (actor->yawStep > 0.0f) {
+                actor->yawStep = state->yawStepLimit;
+            } else {
+                actor->yawStep = -state->yawStepLimit;
+            }
+        }
+    }
+    if (actor->flags & 0x80) {
+        actor->baseHeight = func_1510F8D8(actor->x, actor->y, actor->z, &surface);
+        if (surface != 0) {
+            range = (surface - D_800DBE3C) / 12;
+            flags = ((u32 *)D_800DBE5C)[range];
+        } else {
+            flags = 0;
+        }
+        actor->surfaceFlags = flags;
+    }
+    if (actor->flags & 0x40) {
+        if (actor->climbTimer >= 0) {
+            actor->climbTimer -= D_800BE9E4;
+            if (actor->climbTimer <= 0) {
+                actor->climbTimer = -1;
+                actor->targetHeight = (f32)(func_150ADA20() % (u32)actor->heightRange) + actor->homeY;
+                if (actor->y < actor->targetHeight) {
+                    actor->velocity = -1.0f;
+                } else {
+                    actor->velocity = 1.0f;
+                }
+            } else if (actor->pitch > 0.0f) {
+                actor->velocity = -1.0f;
+            } else if (actor->pitch < 0.0f) {
+                actor->velocity = 1.0f;
+            }
+        } else if ((actor->velocity > 0.0f && actor->y < actor->targetHeight) ||
+                   (actor->velocity < 0.0f && actor->targetHeight < actor->y)) {
+            actor->climbTimer = 0x78;
+            actor->velocity = -actor->velocity;
+        }
+    }
+    if (!(actor->flags & 0x200)) {
+        actor->pitch += actor->velocity;
+        actor->pitch = (actor->pitch < -state->pitchLimit) ? -state->pitchLimit : (state->pitchLimit < actor->pitch) ? state->pitchLimit : actor->pitch;
+        if (0.2f < fabsf(actor->yawStep)) {
+            actor->yaw += actor->yawStep;
+            if (actor->yaw < 0.0f) {
+                actor->yaw += 360.0f;
+            } else if (actor->yaw >= 360.0f) {
+                actor->yaw -= 360.0f;
+            }
+            if (!(actor->flags & 0x20)) {
+                actor->fieldBC = -actor->yawStep;
+                actor->roll += actor->fieldBC;
+                actor->roll = (actor->roll < -state->rollLimit) ? -state->rollLimit : (state->rollLimit < actor->roll) ? state->rollLimit : actor->roll;
+            }
+        } else {
+            // RULE-EXCEPTION: int zeros, both roll tests use the mtc1 $zero,$f14 at 0x151761C0; 0.0f in both scores 1955
+            if (actor->roll > 0) {
+                actor->fieldBC = -1.0f;
+            } else if (actor->roll < 0) {
+                actor->fieldBC = 1.0f;
+            }
+            actor->roll += actor->fieldBC;
+            if (fabsf(actor->roll) < 0.2f) {
+                // RULE-EXCEPTION: int zero, the reference stores that $f14 zero (swc1 $f14 at 0x15176374); 0.0f scores 2460
+                actor->roll = 0;
+            }
+        }
+        actor->timer += actor->enabled;
+        actor->timer = (actor->timer < state->minSpeed) ? state->minSpeed : (state->maxSpeed < actor->timer) ? state->maxSpeed : actor->timer;
+    }
+    if (!(actor->flags & 1)) {
+        // RULE-EXCEPTION: int zero, the reference tests pitch against the mtc1 $zero,$f14 at 0x151761C0 shared with the roll tests; 0.0f here scores 1015
+        if (actor->pitch >= 0) {
+            // RULE-EXCEPTION: frame, limit fills its reference home at sp+0x94; reading state->flapLimit directly moves the alpha/dx/dz homes (sw v1,104(sp) at 0x15175A88) and scores 412, an unused declaration also 412
+            limit = state->flapLimit;
+            if (actor->model == models->upModel && state->scale < limit && -limit < state->scale) {
+                actor->model = models->downModel;
+            }
+        } else {
+            limit = state->flapLimit;
+            if (actor->model == models->downModel && state->scale < limit && -limit < state->scale) {
+                actor->model = models->upModel;
+            }
+        }
+    } else {
+        // RULE-EXCEPTION: empty else, the reference ends the flap block with a branch-to-next at 0x15176490 (andi v1,v0,0x200 in both predecessors); without it 3590
+    }
+    if (actor->flags & 0x200) {
+        f32 frames;
+
+        frames = D_800BE9E4;
+        actor->velocity += actor->yawStep * frames;
+        actor->yawStep += 0.00519f;
+        if (0.14999999f < actor->yawStep) {
+            actor->yawStep = 0.14999999f;
+        }
+        actor->fieldBC -= 3.2f * frames;
+        if (actor->fieldBC < 60.0f) {
+            actor->fieldBC = 60.0f;
+        }
+        sine = func_150AD78C(actor->velocity);
+        cosine = func_150AD780(actor->velocity);
+        actor->x = actor->fieldBC * cosine + -3478.0f;
+        actor->z = actor->fieldBC * sine + 3858.0f;
+        actor->y -= 100.0f / ((actor->fieldBC - 60.0f) + 4.0f);
+        if (actor->y < -3100.0f || D_800C35EA == 0 || D_800C35E8 != 0xF) {
+            func_1516972C(actor);
+            return;
+        }
+    } else {
+        angles[0] = actor->pitch * 0.017453292f;
+        angles[1] = actor->yaw * 0.017453292f;
+        angles[2] = actor->roll * 0.017453292f;
+        sine = func_150AD78C(angles[0]);
+        sinYaw = func_150AD78C(angles[1]);
+        cosPitch = func_150AD780(angles[0]);
+        cosYaw = func_150AD780(angles[1]);
+        dir[0] = cosPitch * sinYaw;
+        dir[1] = -sine;
+        dir[2] = cosPitch * cosYaw;
+        speed = actor->timer * D_800BE9E4;
+        actor->x += dir[0] * speed;
+        actor->y += dir[1] * speed;
+        actor->z += dir[2] * speed;
+    }
+    if (actor->kind == 0x13 && D_800DDF60[actor->group] == 0) {
+        func_10010F88(0x10, 0x7FFF, (s16)(func_150ADA20() & 0x7F), 0, 0, actor->x, actor->y, actor->z, 500, 4000);
+        D_800DDF60[actor->group] = (func_150ADA20() & 0x3F) + 0x1E;
+    }
+    if ((actor->flags & 2) &&
+        func_1510AEE0((f32 *)D_800D9C10, actor->x, actor->y, actor->z, D_800D9B20, D_800D9B1C, D_800D35E0, D_800D35E4, NULL, NULL) != 0 &&
+        (D_800D2138 != 1 ||
+         func_1510AEE0((f32 *)D_800D9C50, actor->x, actor->y, actor->z, D_800D9B20, D_800D9B1C, D_800D35E0, D_800D35E4, NULL, NULL) != 0)) {
+        func_1516972C(actor);
+    }
+}
+
 typedef struct {
     u8 pad0[0x90];
     u8 group, phase;
@@ -341,7 +655,6 @@ extern Game17685CPosition D_800CC2D0;
 extern u8 D_800DDF5C[];
 extern s8 D_800DDF68[];
 s32 func_150AD960(s32, s32, s32, s32);
-void func_15175958(void *);
 
 void func_1517685C(Game17685CActor *arg0) {
     if (D_800DDF5C[arg0->group] != 0) {
@@ -603,17 +916,7 @@ void *func_151770C8(u32 *gdl, u8 *arg1, s16 arg2) {
     }
     return gdl;
 }
-typedef struct Game17725CState {
-    u8 pad0[0x18];
-    f32 scale;
-    f32 increment;
-    u8 pad20[4];
-    f32 angle;
-    f32 magnitude;
-    u8 pad2C[4];
-    f32 firstRadius;
-    f32 secondRadius;
-} Game17725CState;
+
 
 
 f32 func_150AD780(f32);

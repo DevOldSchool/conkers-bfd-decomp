@@ -1,4 +1,8 @@
 #include "types.h"
+#ifndef F3DEX_GBI_2
+#define F3DEX_GBI_2
+#endif
+#include <PR/mbi.h>
 #include "game_functions.h"
 
 /*
@@ -6,10 +10,8 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_owner_point_lifecycle.md
  *
  * TODO: Implement these source-unit functions:
- * - func_151ACB60
  * - func_151ACBD4
  * - func_151AD174
- * - func_151AD92C
  *
  * Unmatched members use generated GLOBAL_ASM placeholders below.
  */
@@ -63,8 +65,6 @@ s32 func_151ACB38(void *arg0, s8 *arg1) {
 }
 void func_151AE3A8(s32 arg0);
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_151ACB60 CURRENT (200) */
-/* Residual: the reference spills arg0 to 0x18(sp) in the jal delay slot. */
 typedef struct Game1D9F10ModelState {
     u8 pad0[0x9C];
     void *model;
@@ -83,12 +83,13 @@ typedef struct Game1D9F10Owner {
 void func_151ACB60(Game1D9F10Owner *record) {
     void *model = record->actor->nested->model;
 
-    if (model != 0) {
+    if (model != NULL) {
         func_151AE3A8((s32)record);
     }
+    // RULE-EXCEPTION: empty test, keeps record live past the call: the reference spills $a0 to 0x18($sp) in the jal delay slot at 0x151ACB80; without it the score is 200
+    if (record != NULL) {
+    }
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_151ACB60 */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_1D9F10/func_151ACB60.s")
 void func_151ACB94(s32 arg0, s32 arg1, u8 arg2) {
     func_15169850(arg1, arg2, arg0 + 0x1C, arg0 + 0x20, arg0);
 }
@@ -237,7 +238,121 @@ Game1D9F10Line *func_151ACBD4(void *arg0, s32 arg1) {
 #endif /* CONKER_DEFERRED_CANDIDATE func_151ACBD4 */
 #pragma GLOBAL_ASM("asm/nonmatchings/game_1D9F10/func_151ACBD4.s")
 #pragma GLOBAL_ASM("asm/nonmatchings/game_1D9F10/func_151AD174.s")
-#pragma GLOBAL_ASM("asm/nonmatchings/game_1D9F10/func_151AD92C.s")
+f32 sqrtf(f32);
+#pragma intrinsic(sqrtf)
+s32 func_15094FE8(s32, void *, s32, void *, s32, s32, s32, s32, s32, s32, s32);
+extern u8 D_800BE9C0;
+extern s32 D_800D2C9C;
+
+Gfx *func_151AD92C(Gfx *gdl, Game1D9F10Line *line, s32 arg2) {
+    u16 index;
+    s32 i;
+    s32 count;
+    s32 width;
+    s32 step;
+    s32 shift;
+    s32 s;
+
+    index = line->texture;
+    count = line->count;
+    width = D_80090B60[index].width;
+    step = D_80090B60[index].height - 1;
+    if (index == 0x36) {
+        shift = 5;
+    } else {
+        shift = 4;
+    }
+    for (i = 0; i < count; i++) {
+        Game1D9F10LinePoint *point;
+        f32 length;
+        f32 x, y, z;
+        // RULE-EXCEPTION: compiler-deleted initialiser, dy = 0.0f is dead but its first appearance before the y load
+        // gives dy the f2 tie-break over the point->y/z CSE (ref 0x151AD9FC lwc1 $f12,4(v0)); without it 45 (y in f2); dy = 1.0f also 0
+        f32 dx, dy = 0.0f, dz;
+        f32 inverse;
+        f32 ox, oy, oz;
+
+        point = &line->points[i];
+        x = point->x;
+        y = point->y;
+        z = point->z;
+        if (i != count - 1) {
+            dx = point[1].x - point->x;
+            dy = point[1].y - point->y;
+            dz = point[1].z - point->z;
+        } else {
+            dy = 1.0f;
+            dx = 0.0f;
+            dz = 0.0f;
+        }
+        length = sqrtf(dz * dz + -dy * -dy);
+        if (length != 0.0f) {
+            ox = 0.0f;
+            inverse = 1.0f / length;
+            oy = dz * inverse;
+            oz = -dy * inverse;
+        } else {
+            ox = 100.0f;
+            oy = 0.0f;
+            oz = 0.0f;
+        }
+        ox *= 4.0f;
+        oy *= 4.0f;
+        oz *= 4.0f;
+        line->vertices[(D_800BE9C0 * count + i) * 4 + 0].ob[0] = x + ox;
+        line->vertices[(D_800BE9C0 * count + i) * 4 + 0].ob[1] = y + oy;
+        line->vertices[(D_800BE9C0 * count + i) * 4 + 0].ob[2] = z + oz;
+        line->vertices[(D_800BE9C0 * count + i) * 4 + 2].ob[0] = x - ox;
+        line->vertices[(D_800BE9C0 * count + i) * 4 + 2].ob[1] = y - oy;
+        line->vertices[(D_800BE9C0 * count + i) * 4 + 2].ob[2] = z - oz;
+        length = sqrtf(-dy * -dy + dx * dx);
+        if (length != 0.0f) {
+            oz = 0.0f;
+            inverse = 1.0f / length;
+            ox = -dy * inverse;
+            oy = dx * inverse;
+        } else {
+            ox = 1.0f;
+            oz = 1.0f;
+            oy = 0.0f;
+        }
+        ox *= 4.0f;
+        oy *= 4.0f;
+        oz *= 4.0f;
+        line->vertices[(D_800BE9C0 * count + i) * 4 + 1].ob[0] = x + ox;
+        line->vertices[(D_800BE9C0 * count + i) * 4 + 1].ob[1] = y + oy;
+        line->vertices[(D_800BE9C0 * count + i) * 4 + 1].ob[2] = z + oz;
+        line->vertices[(D_800BE9C0 * count + i) * 4 + 3].ob[0] = x - ox;
+        line->vertices[(D_800BE9C0 * count + i) * 4 + 3].ob[1] = y - oy;
+        line->vertices[(D_800BE9C0 * count + i) * 4 + 3].ob[2] = z - oz;
+    }
+    gSPSetGeometryMode(gdl++, G_CULL_BACK);
+    gSPClearGeometryMode(gdl++, G_CULL_FRONT);
+    gSPTexture(gdl++, 0xFFFF, 0xFFFF, 0, G_TX_RENDERTILE, G_ON);
+    gDPPipeSync(gdl++);
+    gdl = (Gfx *)func_15094FE8((s32)gdl, &D_80090B60[line->texture], 0, NULL, 0, 0, 0, 0, 0x100, 0x100, 0x3E);
+    gDPSetCombineMode(gdl++, G_CC_MODULATEIA, G_CC_MODULATEIA);
+    gDPSetOtherMode(gdl++, D_800D2C9C | 0x80000 | 0x2000 | 0xC00 | 0xF, 0x552078);
+    s = (width + 0x100) << 5;
+    for (i = 0; i < count - 1; i++) {
+        gSPVertex(gdl++, &line->vertices[(D_800BE9C0 * count + i) * 4], 8, 0);
+        gSP1Triangle(gdl++, 0, 1, 4, 0);
+        gSP1Triangle(gdl++, 1, 5, 4, 0);
+        gSP1Triangle(gdl++, 1, 2, 5, 0);
+        gSP1Triangle(gdl++, 2, 6, 5, 0);
+        gSP1Triangle(gdl++, 2, 3, 7, 0);
+        gSP1Triangle(gdl++, 2, 7, 6, 0);
+        gSPModifyVertex(gdl++, 0, G_MWO_POINT_ST, (s << 16) | ((i * step + 0x100) << shift));
+        gSPModifyVertex(gdl++, 4, G_MWO_POINT_ST, (s << 16) | (((i + 1) * step + 0x100) << shift));
+        gSP1Triangle(gdl++, 3, 0, 7, 0);
+        gSP1Triangle(gdl++, 0, 4, 7, 0);
+        if (i == 0) {
+            gSP1Triangle(gdl++, 2, 1, 0, 0);
+            gSP1Triangle(gdl++, 3, 2, 0, 0);
+        }
+    }
+    return gdl;
+}
 typedef struct Game1D9F10MotionKey {
     f32 x, y, z;
     u8 other[12];

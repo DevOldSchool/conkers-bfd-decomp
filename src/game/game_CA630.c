@@ -4,11 +4,6 @@
 /*
  * Reviewed source unit: src/game/game_CA630.c
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_descriptor_callback_families.md
- *
- * TODO: Implement these source-unit functions:
- * - func_1509D180
- *
- * Unmatched members use generated GLOBAL_ASM placeholders below.
  */
 
 typedef struct GameCA630Node {
@@ -22,18 +17,264 @@ extern s32 D_800A6060[];
 extern GameCA630Node *D_800DCE50[][104];
 void func_150E36BC(s32, s32 *, s32 *, s32 *);
 
-#pragma GLOBAL_ASM("asm/nonmatchings/game_CA630/func_1509D180.s")
+typedef struct GameCA630Command {
+    s32 type;
+    s32 args[8];
+} GameCA630Command;
+
+typedef struct GameCA630Ground {
+    f32 height;
+    u8 triangle[0x14];
+    s32 field18;
+    u8 field1C;
+    u8 field1D;
+    s32 field20;
+} GameCA630Ground;
+
+void *func_1505EEF4(s32);
+void func_150BD070(u8, s32);
+void func_150FAD28(void);
+void func_150FAA40(u8, s32);
+void func_15108120(void *, u8, s32);
+void func_150ECC00(void *, u8, s32);
+void func_150FAD78(void);
+void func_150FCFD4(void *, u8, s32);
+void func_150E0300(void);
+void func_151557FC(s32, s32, f32);
+void *func_150F6DE4(void *);
+s32 func_15046C80(Vec3f *, u16, f32, void *);
+void func_151BFE84(void *, void *, void *, s32, u8, s32);
+void func_15136C3C(void *, u8, u8, u8, u8, u8, u8, s32);
+void func_151C0098(Vec3f *, void *, s32, u8, s32);
+void func_150FCA30(void);
+void *func_15083E90(u8);
+s32 func_1518F51C(void *, u8, s16, s8, s8, s8, u8, s32, u8, s32);
+s32 func_150E1060(u8, u8, s32);
+void func_151CD35C(s32);
+void func_1000E7A0(u32, s32);
+void *func_150B53D0(void *, s16, u8, s32);
+void func_150BEF7C(s32);
+void func_15178EFC(s32);
+s32 func_150E3208(s32, s32, s32, s32, s32, s32, s32, s32);
+s32 func_150E32D0(s32, s32, s32, s32, s32, f32);
+s32 func_150E3414(s32, s32, s32, s32, s32, s32, s32, s32, f32);
+void func_150DECC0(f32 *, u8, s32);
+void func_150E81A8(u8, u8, s32);
+void func_150E8930(void);
+void func_151D26C0(s16);
+s32 func_15163A60(u8, u8, s32);
+void func_150D5A6C(void *, u8, s32);
+extern u8 D_800CC2D0[];
+extern s8 D_800D9920;
+
+s32 func_1509D180(s32 arg0, GameCA630Command *arg1) {
+    s32 result = 0;
+
+    switch (arg0) {
+    case 51:
+        func_150BD070(0xFF, 1);
+        break;
+    case 49:
+        func_150FAD28();
+        break;
+    case 48:
+        func_150FAA40(0xFF, 1);
+        break;
+    case 47: {
+        void *object = func_1505EEF4(arg1->args[0] & 0xFFF);
+
+        if (object != NULL) {
+            func_15108120(object, 0xFF, 1);
+        }
+    }
+        break;
+    case 46: {
+        void *object = func_1505EEF4(arg1->args[0] & 0xFFF);
+
+        if (object != NULL) {
+            func_150ECC00(object, 0xFF, 1);
+        }
+    }
+        break;
+    case 44:
+        func_150FAD78();
+        break;
+    case 42: {
+        void *object = func_1505EEF4(arg1->args[0] & 0xFFF);
+
+        if (object != NULL) {
+            func_150FCFD4(object, 0xFF, 1);
+        }
+    }
+        break;
+    case 43:
+        func_150E0300();
+        break;
+    case 37:
+        func_151557FC(arg1->args[0] & 0xFFF, 0x78, arg1->args[1]);
+        break;
+    case 36: {
+        void *object = func_1505EEF4(arg1->args[0] & 0xFFF);
+
+        if (object != NULL) {
+            func_1514EC1C((s32)func_150F6DE4(object), (s32)object, 0x1B);
+        }
+    }
+        break;
+    case 34: {
+        GameCA630Ground ground;
+        Vec3f position;
+
+        ground.height = -10000.0f;
+        ground.field18 = 0;
+        ground.field1C = 0;
+        ground.field1D = 0;
+        ground.field20 = 0;
+        position.x = arg1->args[0];
+        position.y = 20000.0f;
+        position.z = arg1->args[1];
+        if (func_15046C80(&position, 0, -10000.0f, &ground) != 0) {
+            Vec3f direction;
+
+            position.y = ground.height;
+            direction.x = 0.0f;
+            direction.y = -1.0f;
+            direction.z = 0.0f;
+            func_151BFE84(ground.triangle, &position, &direction, 1, 0xFF, 1);
+        }
+    }
+        break;
+    case 35: {
+        void *object = func_1505EEF4(arg1->args[0] & 0xFFF);
+
+        func_15136C3C(object, 1, 1, 1, 1, 0, 0xFF, 1);
+    }
+        break;
+    case 33: {
+        struct127 *object = func_1505EEF4(arg1->args[0] & 0xFFF);
+        Vec3f position;
+
+        if (object != NULL) {
+            position.x = object->x_position;
+            position.y = object->y_position + 50.0f;
+            position.z = object->z_position;
+            func_151C0098(&position, object, 1, 0xFF, 1);
+        }
+    }
+        break;
+    case 27:
+        func_150FCA30();
+        break;
+    case 24: {
+        void *model;
+        const u8 colors[1] = { 0 };
+
+        model = func_15083E90(arg1->args[0]);
+        // RULE-EXCEPTION: empty test, the reference keeps no branch for it but schedules move a0,v0 at 0x1509D490 straight after the call; without the test the move follows the argument setup (score 316); == NULL and if (model = ...) forms also score 0
+        if (model != NULL) {
+        }
+        func_1518F51C(model, colors[arg1->args[1]], arg1->args[2], -1, -1, -1, 0, 0, 0xFF, 1);
+    }
+        break;
+    case 20:
+        func_150E1060(arg1->args[0], 0xFF, 1);
+        break;
+    case 18:
+        func_151CD35C(arg1->args[0]);
+        break;
+    case 16:
+        func_1000E7A0(0x10, 0);
+        func_151616D0(0x16, 0x1F, 0);
+        break;
+    case 0: {
+        void *object = func_1505EEF4(arg1->args[0] & 0xFFF);
+
+        func_150B53D0(object, arg1->args[1], 0xFF, 1);
+    }
+        break;
+    case 1:
+        func_150BEF7C(arg1->args[0]);
+        return 1;
+    case 2:
+        D_800D9920 = 1;
+        break;
+    case 3:
+        func_15178EFC(arg1->args[0]);
+        break;
+    case 4:
+        result = func_150E3208(arg1->args[0], arg1->args[1], arg1->args[2], arg1->args[3],
+                               arg1->args[4], arg1->args[5], arg1->args[6],
+                               arg1->args[7]);
+        if (result != 0) {
+            result = (result << 6) | 0xE000 | 4;
+        }
+        break;
+    case 5: {
+        void *object = func_1505EEF4(arg1->args[3] & 0xFFF);
+
+        if (object != NULL) {
+            result = func_150E32D0(arg1->args[0], arg1->args[1], arg1->args[2], (s32)object,
+                                   arg1->args[4], arg1->args[6]);
+            if (result != 0) {
+                result = (result << 6) | 0xE000 | 4;
+            }
+        }
+    }
+        break;
+    case 6:
+        result = func_150E3414(arg1->args[0], arg1->args[1], arg1->args[2], arg1->args[3],
+                               arg1->args[4], arg1->args[5], (s32)D_800CC2D0,
+                               arg1->args[6], arg1->args[7]);
+        if (result != 0) {
+            result = (result << 6) | 0xE000 | 4;
+        }
+        break;
+    case 7: {
+        s32 id = arg1->args[0];
+
+        if (id == 999) {
+            Vec3f position;
+
+            position.x = arg1->args[1];
+            position.y = arg1->args[2];
+            position.z = arg1->args[3];
+            func_150DECC0(&position.x, 0xFF, 1);
+        } else {
+            func_150E81A8(id, 0xFF, 1);
+        }
+    }
+        break;
+    case 15:
+        func_150E8930();
+        break;
+    case 19:
+        func_151D26C0(arg1->args[0]);
+        break;
+    case 22:
+        func_151616D0(0x23, 0x27, 0);
+        func_151616D0(0x24, 0x27, 0);
+        break;
+    case 23:
+        func_15163A60(arg1->args[0], 0xFF, 1);
+        break;
+    case 32: {
+        void *object = func_1505EEF4(arg1->args[0] & 0xFFF);
+
+        func_150D5A6C(object, 0xFF, 1);
+    }
+        break;
+    }
+    return result;
+}
 void func_150B3DD0(void);
 void func_150C5C9C(void *);
 void func_150F6DB0(void *);
 void func_151CD394(s32);
 void func_151D2718(s16);
-void *func_1505EEF4(s32);
 void func_150C522C(void);
 void func_150E35DC(s32);
 void func_150EB8C4(void);
 void func_150F9720(u8);
-extern s8 D_800D9920;
 
 s32 func_1509D780(s32 arg0, u8 *arg1) {
     void *temp_v0;

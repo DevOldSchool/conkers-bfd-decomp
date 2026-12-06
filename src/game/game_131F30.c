@@ -4,11 +4,6 @@
 /*
  * Reviewed source unit: src/game/game_131F30.c
  * Boundary evidence: docs/evidence/boundaries/game/mapping/game_remaining_upstream_c_groups.md
- *
- * TODO: Implement these source-unit functions:
- * - func_15104A80
- *
- * Unmatched members use generated GLOBAL_ASM placeholders below.
  */
 
 typedef struct Game131F30Choices {
@@ -21,66 +16,72 @@ typedef struct Game131F30Request {
     void *selected;
 } Game131F30Request;
 
+typedef struct Game131F30Slot {
+    u8 unk_0[0x72];
+    u8 kind;
+    u8 unk_73[0x2D];
+} Game131F30Slot;
+
+typedef struct Game131F30Actor {
+    s32 unk_0;
+    u8 unk_4[0x328];
+} Game131F30Actor;
+
 extern Game131F30Choices D_800A2380;
 extern Game131F30Choices D_800A238C;
 extern Game131F30Choices D_800A2398;
-extern u8 D_800CC2D0[];
-extern u8 *D_800DBEF4;
+extern Game131F30Actor D_800CC2D0[];
+extern Game131F30Slot *D_800DBEF4;
 extern s32 *D_800DBF94;
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_15104A80 CURRENT (4055) */
-void func_15104A80(void *arg0) {
-    u8 *selected;
-    u8 *cursor;
+void func_15104A80(Game131F30Slot *arg0) {
+    Game131F30Actor *selected;
     s32 mask;
     s32 index;
-    Game131F30Request request;
-    Game131F30Choices choicesF9;
-    Game131F30Choices choicesF8;
-    Game131F30Choices choicesF7;
-    void *single;
-    u8 kind;
 
-    selected = 0;
-    mask = D_800DBF94[((s32)arg0 - (s32)D_800DBEF4) / 160];
-    index = 0;
-    if (mask != 0) {
-        cursor = D_800CC2D0 + index * 0x2EC;
-        do {
-            if ((*(s32 *)cursor != 0) && (mask & (1 << index))) {
-                selected = cursor;
+    selected = NULL;
+    {
+        s32 player = arg0 - D_800DBEF4;
+
+        mask = D_800DBF94[player];
+
+        if (mask != 0) {
+            for (index = 0; index < 0x19 && selected == NULL; index++) {
+                if ((D_800CC2D0[index].unk_0 != 0) && (mask & (1U << index))) {
+                    selected = &D_800CC2D0[index];
+                }
             }
-            index++;
-            cursor += 0x32C;
-        } while ((index < 0x19) && (selected == 0));
+        }
     }
-    kind = *((u8 *)arg0 + 0x72);
-    if ((kind == 0xF9) || (kind == 0xF8) || (kind == 0xF7)) {
+    if ((arg0->kind == 0xF9) || (arg0->kind == 0xF8) || (arg0->kind == 0xF7)) {
+        Game131F30Request request;
+
         request.selected = selected;
-        kind = *((u8 *)arg0 + 0x72);
-        if (kind == 0xF9) {
-            choicesF9 = D_800A2380;
+        if (arg0->kind == 0xF9) {
+            Game131F30Choices choicesF9 = D_800A2380;
+
             request.count = 9;
             request.choices = &choicesF9;
-        } else if (kind == 0xF8) {
-            choicesF8 = D_800A238C;
+        } else if (arg0->kind == 0xF8) {
+            Game131F30Choices choicesF8 = D_800A238C;
+
             request.count = 9;
             request.choices = &choicesF8;
-        } else if (kind == 0xF7) {
-            choicesF7 = D_800A2398;
+        } else if (arg0->kind == 0xF7) {
+            Game131F30Choices choicesF7 = D_800A2398;
+
             request.count = 9;
             request.choices = &choicesF7;
         }
-        func_151494E0((s32)&request, 0x35);
-        return;
-    }
-    if (kind == 0xF6) {
-        single = selected;
-        func_151494E0((s32)&single, 0x38);
+        func_151494E0(&request, 0x35);
+    } else if (arg0->kind == 0xF6) {
+        // RULE-EXCEPTION: frame, the reference reserves homes at sp+0x1C..0x20 below single.selected (sp+0x24) that no instruction touches; without this local the frame is 0x60 not 0x68 (score 117); an unused s32[2] also scores 0
+        Game131F30Request single;
+
+        single.selected = selected;
+        func_151494E0(&single.selected, 0x38);
     }
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_15104A80 */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_131F30/func_15104A80.s")
 typedef struct Game104C44Beam {
     s16 life;
     s8 enabled;

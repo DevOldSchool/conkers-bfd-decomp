@@ -4,11 +4,6 @@
 /*
  * Reviewed source unit: src/game/game_15B200.c
  * Boundary evidence: docs/evidence/boundaries/game/mapping/game_remaining_upstream_c_groups.md
- *
- * TODO: Implement these source-unit functions:
- * - func_1512DEA4
- *
- * Unmatched members use generated GLOBAL_ASM placeholders below.
  */
 
 f32 func_150AD930(void *);
@@ -108,60 +103,46 @@ void func_150495B0(f32 *, f32, f32 *, f32, f32, f32);
 extern f32 D_800A3710;
 extern f32 D_800A3714;
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_1512DEA4 CURRENT (4583) */
 void func_1512DEA4(Game15B200Actor *actor) {
-    Vec3f offset;
-    f32 x;
-    f32 y;
-    f32 z;
-    f32 dx;
-    f32 dy;
-    volatile f32 dz;
-    f32 distance;
-    f32 speed;
     Game15B200Camera *camera;
+    // RULE-EXCEPTION: frame, the reference reserves a home at sp+0x60 that no instruction touches; without this local offset moves to sp+0x58 and the frame keeps 0x68 only by alignment (score 56)
     s32 mode;
+    Vec3f offset;
+    f32 distance;
+    // RULE-EXCEPTION: frame, the reference reserves a home at sp+0x4C that no instruction touches; without this local the 0x1512DEF0 spill moves from sp+0x28 to sp+0x2C (score 8)
+    Vec3f *origin;
+    // RULE-EXCEPTION: frame, the reference reserves a home at sp+0x48 that no instruction touches; without this local the 0x1512DEF0 spill moves from sp+0x28 to sp+0x2C (score 8)
+    Vec3f *anchor;
+    // RULE-EXCEPTION: frame, the reference reserves a home at sp+0x44 that no instruction touches; without this local the 0x1512DEF0 spill moves from sp+0x28 to sp+0x2C (score 8); a head-only direction pointer also scores 0, and target used throughout scores 1047
+    Vec3f *target;
 
-    x = actor->camera.origin.x;
-    y = actor->camera.origin.y;
-    dx = x - actor->anchor.x;
-    z = actor->camera.origin.z;
-    dy = y - actor->anchor.y;
-    dz = z - actor->anchor.z;
     camera = &actor->camera;
-    distance = sqrtf((dx * dx) + (dy * dy) + (dz * dz));
-    actor->camera.target.x = x + actor->camera.direction.x * distance;
-    actor->camera.target.y = y + actor->camera.direction.y * distance;
-    actor->camera.target.z = z + actor->camera.direction.z * distance;
-    offset.y = actor->camera.vertical;
-    mode = actor->camera.mode;
-    if (mode != 0) {
-        camera = &actor->camera;
-        if (mode != 1) {
-            camera = &actor->camera;
-            if (mode != 2) {
-                camera = &actor->camera;
-                if (mode != 3) {
-                    camera = &actor->camera;
-                } else {
-                    speed = camera->speed;
-                    offset.x = speed * -camera->direction.x;
-                    offset.z = speed * -camera->direction.z;
-                }
-            } else {
-                speed = camera->speed;
-                offset.x = speed * camera->direction.x;
-                offset.z = speed * camera->direction.z;
-            }
-        } else {
-            speed = camera->speed;
-            offset.x = speed * -camera->direction.z;
-            offset.z = speed * camera->direction.x;
-        }
-    } else {
-        speed = camera->speed;
-        offset.x = speed * camera->direction.z;
-        offset.z = speed * -camera->direction.x;
+    anchor = &actor->anchor;
+    origin = &camera->origin;
+    target = &camera->target;
+    distance = sqrtf((origin->x - anchor->x) * (origin->x - anchor->x) + (origin->y - anchor->y) * (origin->y - anchor->y) + (origin->z - anchor->z) * (origin->z - anchor->z));
+    target->x = origin->x + camera->direction.x * distance;
+    target->y = origin->y + camera->direction.y * distance;
+    target->z = origin->z + camera->direction.z * distance;
+    offset.y = camera->vertical;
+    mode = camera->mode;
+    switch (mode) {
+        case 0:
+            offset.x = camera->speed * camera->direction.z;
+            offset.z = camera->speed * -camera->direction.x;
+            break;
+        case 1:
+            offset.x = camera->speed * -camera->direction.z;
+            offset.z = camera->speed * camera->direction.x;
+            break;
+        case 2:
+            offset.x = camera->speed * camera->direction.x;
+            offset.z = camera->speed * camera->direction.z;
+            break;
+        case 3:
+            offset.x = camera->speed * -camera->direction.x;
+            offset.z = camera->speed * -camera->direction.z;
+            break;
     }
     camera->target.x += offset.x;
     camera->target.y += offset.y;
@@ -180,5 +161,3 @@ void func_1512DEA4(Game15B200Actor *actor) {
     func_150495B0(&actor->position.y, camera->target.y, &actor->velocity.y, camera->acceleration, camera->maximum, actor->timestep);
     func_150495B0(&actor->position.z, camera->target.z, &actor->velocity.z, camera->acceleration, camera->maximum, actor->timestep);
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_1512DEA4 */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_15B200/func_1512DEA4.s")

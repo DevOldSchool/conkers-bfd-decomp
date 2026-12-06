@@ -13,7 +13,6 @@
  * TODO: Implement these source-unit functions:
  * - func_1508F9F4
  * - func_1509093C
- * - func_150911F4
  * - func_150918EC
  * - func_15093B58
  *
@@ -586,7 +585,6 @@ GameBC510Command *func_15090630(GameBC510Command *dl) {
 #pragma GLOBAL_ASM("asm/nonmatchings/game_BC510/func_1509093C.s")
 void func_15043D90(s32, f32, f32, f32, f32, f32, f32, f32, f32, f32);
 extern u8 D_80083440[], D_800835C0[], D_80084160[], D_80084190[];
-extern f32 D_8009DD40, D_8009DD44, D_8009DD48;
 
 typedef struct GameBC510DisplayState {
     u8 matrices[0x80];
@@ -599,64 +597,58 @@ typedef struct GameBC510DisplayState {
     u8 padB8[2];
     u8 alpha;
 } GameBC510DisplayState;
-extern u8 D_800D24C8[];
+extern GameBC510DisplayState D_800D24C8;
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_150911F4 CURRENT (2853) */
 GameBC510Command *func_150911F4(GameBC510Command *dl) {
-    s32 resource0, resource1, resource2, resource3;
-    s32 address;
+    s32 address0, address1, address2, address3;
+    f32 x;
     s32 loaded;
-    GameBC510DisplayState *state;
+    f32 y;
+    // RULE-EXCEPTION: frame, the reference reserves one more named home below &loaded (sp+0x90) that no instruction touches; without this local the frame is 0xa0 not 0xa8 (score 30); z = 0.0f or an unused word also score 0
+    f32 scale = 4.05f;
 
-    state = (GameBC510DisplayState *)(u32)D_800D24C8;
-    if (state->alpha == 0) {
+    if (D_800D24C8.alpha == 0) {
         return dl;
     }
-    { GameBC510Command *packet = dl++; packet->w0 = 0xDE000000; packet->w1 = (u32)D_80084160; }
-    { GameBC510Command *packet = dl++; packet->w0 = 0xD9FFFFFF; packet->w1 = 0x400; }
-    { GameBC510Command *packet = dl++; packet->w0 = 0xD9F1FDFE; packet->w1 = 0; }
-    { GameBC510Command *packet = dl++; packet->w0 = 0xD9BDFFFF; packet->w1 = 0; }
-    if (state->alpha < 0xFF) {
-        { GameBC510Command *packet = dl++; packet->w0 = 0xDB060020; packet->w1 = (u32)D_80083440; }
+    gSPDisplayList(dl++, D_80084160);
+    gSPSetGeometryMode(dl++, 0x400);
+    gSPClearGeometryMode(dl++, 0x0E0201);
+    gSPClearGeometryMode(dl++, 0x420000);
+    if (D_800D24C8.alpha < 0xFF) {
+        gSPSegment(dl++, 8, D_80083440);
     } else {
-        { GameBC510Command *packet = dl++; packet->w0 = 0xDB060020; packet->w1 = (u32)D_800835C0; }
+        gSPSegment(dl++, 8, D_800835C0);
     }
-    func_15043D90((s32)(state->matrices + (D_800BE9C0 << 6)),
-                  -1.0f - state->x, -11.0f + state->y, 0.0f,
-                  D_8009DD40, D_8009DD40, D_8009DD40,
-                  D_8009DD44, 152.0f, D_8009DD48);
-    { GameBC510Command *packet = dl++; packet->w0 = 0xDA380003; packet->w1 = (u32)(state->matrices + (D_800BE9C0 << 6)); }
-    { GameBC510Command *packet = dl++; packet->w0 = 0xF8000000; packet->w1 = 0xFF; }
-    { GameBC510Command *packet = dl++; packet->w0 = 0xFA00F200; packet->w1 = 0; }
-    { GameBC510Command *packet = dl++; packet->w0 = 0xFB000000; packet->w1 = state->alpha; }
-    { GameBC510Command *packet = dl++; packet->w0 = 0xDB06000C; packet->w1 = (u32)(state->matrices + (D_800BE9C0 << 6)); }
-    { GameBC510Command *packet = dl++; packet->w0 = 0xDB060004; packet->w1 = state->buffers[D_800BE9C0]; }
-    resource0 = state->resources[0];
-    if (resource0 != 0) {
-        address = func_1510D0EC(resource0, &loaded, 3, 0);
-        { GameBC510Command *packet = dl++; packet->w0 = 0xdb060018; packet->w1 = address; }
+    y = -11.0f + D_800D24C8.y;
+    x = -1.0f - D_800D24C8.x;
+    func_15043D90((s32)(D_800D24C8.matrices + (D_800BE9C0 << 6)), x, y, 0.0f,
+                  scale, scale, scale, 667.0f, 152.0f, -1668.0f);
+    gSPMatrix(dl++, D_800D24C8.matrices + (D_800BE9C0 << 6), G_MTX_NOPUSH | G_MTX_LOAD | G_MTX_MODELVIEW);
+    gDPSetFogColor(dl++, 0, 0, 0, 0xFF);
+    gDPSetPrimColor(dl++, 0xF2, 0, 0, 0, 0, 0);
+    gDPSetEnvColor(dl++, 0, 0, 0, D_800D24C8.alpha);
+    gSPSegment(dl++, 3, D_800D24C8.matrices + (D_800BE9C0 << 6));
+    gSPSegment(dl++, 1, D_800D24C8.buffers[D_800BE9C0]);
+    if (D_800D24C8.resources[0]) {
+        address0 = func_1510D0EC(D_800D24C8.resources[0], &loaded, 3, 0);
+        gSPSegment(dl++, 6, address0);
     }
-    resource1 = state->resources[1];
-    if (resource1 != 0) {
-        address = func_1510D0EC(resource1, &loaded, 3, 0);
-        { GameBC510Command *packet = dl++; packet->w0 = 0xdb06001c; packet->w1 = address; }
+    if (D_800D24C8.resources[1]) {
+        address1 = func_1510D0EC(D_800D24C8.resources[1], &loaded, 3, 0);
+        gSPSegment(dl++, 7, address1);
     }
-    resource2 = state->resources[2];
-    if (resource2 != 0) {
-        address = func_1510D0EC(resource2, &loaded, 3, 0);
-        { GameBC510Command *packet = dl++; packet->w0 = 0xdb060028; packet->w1 = address; }
+    if (D_800D24C8.resources[2]) {
+        address2 = func_1510D0EC(D_800D24C8.resources[2], &loaded, 3, 0);
+        gSPSegment(dl++, 10, address2);
     }
-    resource3 = state->resources[3];
-    if (resource3 != 0) {
-        address = func_1510D0EC(resource3, &loaded, 3, 0);
-        { GameBC510Command *packet = dl++; packet->w0 = 0xdb06002c; packet->w1 = address; }
+    if (D_800D24C8.resources[3]) {
+        address3 = func_1510D0EC(D_800D24C8.resources[3], &loaded, 3, 0);
+        gSPSegment(dl++, 11, address3);
     }
-    { GameBC510Command *packet = dl++; packet->w0 = 0xDE000000; packet->w1 = state->displayList; }
-    { GameBC510Command *packet = dl++; packet->w0 = 0xDE000000; packet->w1 = (u32)D_80084190; }
+    gSPDisplayList(dl++, D_800D24C8.displayList);
+    gSPDisplayList(dl++, D_80084190);
     return dl;
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_150911F4 */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_BC510/func_150911F4.s")
 s32 func_1510D0EC(s32, s32 *, s32, s32);
 extern u8 D_D16;
 

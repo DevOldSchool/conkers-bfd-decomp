@@ -7,7 +7,6 @@
  *
  * TODO: Implement these source-unit functions:
  * - func_15135480
- * - func_1513A594
  *
  * Unmatched members use generated GLOBAL_ASM placeholders below.
  */
@@ -3075,18 +3074,19 @@ void func_1513A48C(Vec3i *arg0, u8 arg1, s32 arg2) {
     func_15152190(&config, D_800A4260, D_800A4264, 1, 0.0f, 1,
                   (s32)arg1, arg2);
 }
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_1513A594 CURRENT (924) */
-void func_1513A594(void *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
-    s32 temp_t6;
+void func_1513A594(void *arg0, s32 arg1, s32 arg2, u8 arg3, s32 arg4) {
+    Blood1380B4State *state = arg0;
 
-    temp_t6 = arg3 & 0xFF;
-    func_1513A5E0(arg1, temp_t6 & 0xFF, arg4, temp_t6);
-    if (*(s32 *)((u8 *)arg0 + 0x1D4) == 0) {
+    func_1513A5E0(arg1, arg3, arg4);
+    // RULE-EXCEPTION: return-only guard, the reference tests field_1D4 at 0x1513A5CC/0x1513A5D0 (lw, beqz) with an empty branch
+    if (state->field_1D4 == NULL) {
+        return;
+    }
+    // RULE-EXCEPTION: return-only guard, compiler-deleted second test copied from the twin guard pair in func_15138E98; it changes the argument homing and reloads before 0x1513A5C4 (without it 789; `arg0 == NULL` also scores 0)
+    if ((state->field_74 & 0xF) == 0xF) {
         return;
     }
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_1513A594 */
-#pragma GLOBAL_ASM("asm/nonmatchings/effects/blood/func_1513A594.s")
 
 typedef struct {
     s32 field_0;

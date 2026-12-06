@@ -9,7 +9,6 @@
  *
  * TODO: Implement these source-unit functions:
  * - func_15112520
- * - func_15113218
  * - func_15114A1C
  *
  * Unmatched members use generated GLOBAL_ASM placeholders below.
@@ -282,20 +281,17 @@ extern s32 D_80082FA0;
 extern u8 D_800CC2D0;
 extern u8 D_800DBF08[];
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_15113218 */
 void func_15113218(void) {
     s32 i;
     s32 index;
-    s32 dest;
+    // RULE-EXCEPTION: frame, the reference reserves a home at 0xCC that no instruction touches; without this local the frame is 0xD0 not 0xD8 (score 107)
+    s32 visible;
     Game13F9D0Transform matrix;
     Game13F9D0MotionArgs *motion;
     s32 view;
     Game13F9D0AttachedActor *actor;
     Game13F9D0Transform *parent;
     f32 translation[3];
-    u8 *source;
-    s32 visible;
-    void *slot;
 
     for (view = 0; view <= D_80082FA0; view++) {
         visible = func_150859AC(view, 0);
@@ -306,20 +302,25 @@ void func_15113218(void) {
             index = ((Game13F9D0DrawEntry *)*(&D_80089240)[view])[i].index;
             motion = (Game13F9D0MotionArgs *)(index * 0xA0 + D_800DBEF4);
             if ((motion->flags70 & 1) == 1) {
-                slot = *D_80089250[D_800BE9C0] + (((Game13F9D0DrawEntry *)*(&D_80089240)[view])[i].index << 6);
-                func_150A7B80(slot);
+                func_150A7B80(*D_80089250[D_800BE9C0] + (((Game13F9D0DrawEntry *)*(&D_80089240)[view])[i].index << 6));
                 continue;
             }
             if (motion->kind4E == 3) {
                 continue;
             }
             if (motion->kind4E < 3) {
+                // RULE-EXCEPTION: frame, the reference reserves three homes 0x64..0x6C below translation that no instruction touches; without this block local the frame is 0xD0 not 0xD8 (score 199), one function-scope dest scores 291
+                s32 dest;
+
                 func_1511490C(&matrix, motion);
                 dest = (s32)(*D_80089250[D_800BE9C0] + (((Game13F9D0DrawEntry *)*(&D_80089240)[view])[i].index << 6));
                 func_150A7790(&matrix, dest);
             } else if (motion->kind4E >= 0x65 && motion->kind4E < 0x7D) {
                 actor = &((Game13F9D0AttachedActor *)&D_800CC2D0)[motion->kind4E - 100];
                 if (actor->transform1D4 == NULL) {
+                    // RULE-EXCEPTION: frame, the reference reserves three homes 0x64..0x6C below translation that no instruction touches; without this block local the frame is 0xD0 not 0xD8 (score 199), one function-scope dest scores 291
+                    s32 dest;
+
                     func_150A7CB0((Game13F9D0Matrix *)&matrix, motion->scaleX, motion->scaleY, motion->scaleZ);
                     matrix.position_x = actor->xyz[0];
                     matrix.position_y = actor->xyz[1];
@@ -327,6 +328,9 @@ void func_15113218(void) {
                     dest = (s32)(*D_80089250[D_800BE9C0] + (((Game13F9D0DrawEntry *)*(&D_80089240)[view])[i].index << 6));
                     func_150A7790(&matrix, dest);
                 } else {
+                    // RULE-EXCEPTION: frame, the reference reserves three homes 0x64..0x6C below translation that no instruction touches; without this block local the frame is 0xD0 not 0xD8 (score 199), one function-scope dest scores 291
+                    s32 dest;
+
                     translation[0] = translation[2] = 0.0f;
                     translation[1] = actor->field90;
                     parent = actor->transform1D4;
@@ -342,15 +346,11 @@ void func_15113218(void) {
                     func_150A7790(&matrix, dest);
                 }
             } else {
-                source = D_800DBF08 + (D_800BE9C0 << 6);
-                dest = (s32)(*D_80089250[D_800BE9C0] + (((Game13F9D0DrawEntry *)*(&D_80089240)[view])[i].index << 6));
-                func_150A7790(source, dest);
+                func_150A7790(&D_800DBF08[D_800BE9C0 << 6], (s32)(*D_80089250[D_800BE9C0] + (((Game13F9D0DrawEntry *)*(&D_80089240)[view])[i].index << 6)));
             }
         }
     }
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_15113218 */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_13F9D0/func_15113218.s")
 
 
 typedef struct Game13F9D0Command {

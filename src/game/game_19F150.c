@@ -8,11 +8,6 @@
 /*
  * Reviewed source unit: src/game/game_19F150.c
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_animated_emission_controllers.md
- *
- * TODO: Implement these source-unit functions:
- * - func_151725FC
- *
- * Unmatched members use generated GLOBAL_ASM placeholders below.
  */
 
 typedef struct Game19F150Object {
@@ -82,7 +77,7 @@ void func_15171D4C(f32 arg0, f32 arg1, f32 arg2, s16 arg3,
     }
 }
 Game19F150Object *func_15171CA0(s16, u16, u8, s32, s32, s32, u8, s32);
-s32 func_151725FC(s32, s32, f32, f32, f32, f32, s32, s32);
+s32 func_151725FC(Vtx_t *, s32, f32, f32, f32, f32, s32, u8);
 f32 func_15047C00(f32);
 f32 func_15047D60(f32);
 void func_1510E82C(s32, s32, s32, s32, s32, s32, f32, f32, f32, f32, u16, s32);
@@ -98,7 +93,7 @@ void func_15171F04(f32 arg0, f32 arg1, f32 arg2, s32 arg3,
     object = func_15171CA0(arg4, arg5, arg6, arg8, arg9, arg10,
                            (u8)arg11, arg12);
     if (object != 0) {
-        if (func_151725FC((s32)((u8 *)object + 0x10), arg3, arg0, arg1,
+        if (func_151725FC((Vtx_t *)((u8 *)object + 0x10), arg3, arg0, arg1,
                           arg2, 0.0f, arg7,
                           *(u16 *)((u8 *)D_8008CA4C[object->field_58] + 6)) == 0) {
             func_1516972C(object);
@@ -301,7 +296,118 @@ Gfx *func_151720C4(Gfx *gdl, Game19F150Object *arg1, s32 arg2) {
     }
     return gdl;
 }
-#pragma GLOBAL_ASM("asm/nonmatchings/game_19F150/func_151725FC.s")
+s32 func_1510E388(s16 **, s16 (*)[3], f32 *, f32 *);
+extern s16 D_800A6FD0[4][2];
+extern s16 D_800A6FE0[4][2];
+extern s16 D_800A6FF0[4][2];
+extern f32 D_800A7144;
+extern f32 D_800A7148;
+extern f32 D_800A714C;
+extern f32 D_800A7150;
+f32 sqrtf(f32);
+#pragma intrinsic(sqrtf)
+
+s32 func_151725FC(Vtx_t *vtx, s32 surface, f32 posX, f32 posY, f32 posZ, f32 yaw, s32 size, u8 format) {
+    // RULE-EXCEPTION: frame, the reference reserves a home at sp+0xA4 that no instruction touches; without this local the frame is 0xA0 not 0xA8 (score 169)
+    s32 found;
+    // RULE-EXCEPTION: frame, the reference reserves a home at sp+0xA0 that no instruction touches; without this local the frame is 0xA0 not 0xA8 (score 169)
+    f32 yawDelta;
+    // RULE-EXCEPTION: frame, the reference reserves a home at sp+0x9C that no instruction touches; without this local the frame is 0xA0 not 0xA8 (score 169); other named temps (maxSqB) also score 0
+    f32 maxLenSq;
+    s16 (*uvTable)[2];
+    f32 lenA;
+    f32 lenB;
+    f32 minSq;
+    f32 axes[2][3];
+    f32 denom;
+    f32 scale;
+    f32 slopeZ;
+    f32 slopeX;
+    f32 centerU;
+    f32 centerV;
+    f32 rotCos;
+    f32 rotSin;
+    s32 negHalf;
+    f32 lenSqB;
+    s32 half;
+    s32 i;
+    f32 angle;
+
+    half = size / 16;
+    if (half == 0) {
+        half = 1;
+    }
+    found = func_1510E388((s16 **)surface, NULL, &slopeX, &slopeZ);
+    if (found == 0) {
+        return 0;
+    }
+    axes[0][0] = 0.0f;
+    negHalf = -half;
+    axes[0][2] = negHalf;
+    axes[0][1] = slopeX * axes[0][0] + slopeZ * axes[0][2];
+    denom = (slopeZ + slopeZ) * (-axes[0][1] - axes[0][1]) + ((-axes[0][2] - axes[0][2]) + (-axes[0][2] - axes[0][2]));
+    if (denom == 0.0f) {
+        denom = D_800A7144;
+    }
+    axes[1][0] = negHalf;
+    axes[1][1] = ((slopeX * axes[1][0] + slopeX * axes[1][0]) * (-axes[0][2] - axes[0][2])) / denom;
+    if (slopeZ == 0.0f) {
+        axes[1][2] = 0.0f;
+    } else {
+        axes[1][2] = (axes[1][1] - slopeX * axes[1][0]) / slopeZ;
+    }
+    lenA = axes[0][0] * axes[0][0] + axes[0][1] * axes[0][1] + axes[0][2] * axes[0][2];
+    maxLenSq = D_800A7148;
+    if (maxLenSq < lenA) {
+        lenA = maxLenSq;
+    }
+    minSq = half * half;
+    if (lenA < minSq) {
+        lenA = minSq;
+    }
+    lenA = sqrtf(lenA);
+    lenSqB = axes[1][0] * axes[1][0] + axes[1][1] * axes[1][1] + axes[1][2] * axes[1][2];
+    if (D_800A714C < lenSqB) {
+        lenSqB = D_800A714C;
+    }
+    if (lenSqB < minSq) {
+        lenSqB = minSq;
+    }
+    lenB = sqrtf(lenSqB);
+    scale = size;
+    for (i = 0; i < 3; i++) {
+        axes[0][i] = (axes[0][i] * scale) / lenA;
+        axes[1][i] = (axes[1][i] * scale) / lenB;
+        vtx[0].ob[i] = axes[0][i];
+        vtx[1].ob[i] = axes[1][i];
+        vtx[2].ob[i] = -axes[0][i];
+        vtx[3].ob[i] = -axes[1][i];
+    }
+    yawDelta = yaw - 225.0f;
+    angle = yawDelta * D_800A7150;
+    rotCos = func_15047C00(angle);
+    rotSin = func_15047D60(angle);
+    if (format == 0x10) {
+        centerV = centerU = 256.0f;
+        uvTable = D_800A6FF0;
+    } else if (format == 0x20) {
+        centerV = centerU = 512.0f;
+        uvTable = D_800A6FE0;
+    } else {
+        centerV = centerU = 1024.0f;
+        uvTable = D_800A6FD0;
+    }
+    for (i = 0; i < 4; i++) {
+        vtx[i].tc[0] = ((uvTable[i][0] - centerU) * rotCos - (uvTable[i][1] - centerV) * rotSin) + centerU + 8192.0f;
+        vtx[i].tc[1] = ((uvTable[i][0] - centerU) * rotSin + (uvTable[i][1] - centerV) * rotCos) + centerV + 8192.0f;
+    }
+    for (i = 0; i < 4; i++) {
+        vtx[i].ob[0] = vtx[i].ob[0] + posX;
+        vtx[i].ob[1] = vtx[i].ob[1] + posY;
+        vtx[i].ob[2] = vtx[i].ob[2] + posZ;
+    }
+    return 1;
+}
 s32 func_15172B20(s32 arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4,
                    s32 arg5, s32 arg6, u8 arg7) {
     f32 scale;
@@ -326,5 +432,5 @@ s32 func_15172B20(s32 arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4,
     if (sp44 == D_800A7158) {
         return 0;
     }
-    return func_151725FC(arg0, sp40, arg1, sp44, arg3, arg4, arg6, arg7);
+    return func_151725FC((Vtx_t *)arg0, sp40, arg1, sp44, arg3, arg4, arg6, arg7);
 }

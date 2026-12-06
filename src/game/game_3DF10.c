@@ -4,11 +4,6 @@
 /*
  * Reviewed source unit: src/game/game_3DF10.c
  * Boundary evidence: docs/evidence/boundaries/game/mapping/game_early_callback_state_groups.md
- *
- * TODO: Implement these source-unit functions:
- * - func_15010A60
- *
- * Unmatched members use generated GLOBAL_ASM placeholders below.
  */
 
 typedef struct {
@@ -42,37 +37,39 @@ void *func_1510FD20(s32, s32);
 void *func_15132A4C(void *, s32, s32, s32, u8, s32);
 void *func_1513B5E0(s8 *, u8, s32, u8, s32);
 s32 func_151602C0(u8 *, s32 *, s32, s32, s32, s32, s32, s32, s32, s32, s32);
-extern Vec3f D_80096450[];
-extern u8 D_80096498[], D_8009649E[];
-extern f32 D_800964A0, D_800964A4, D_800964A8, D_800964AC, D_800964B0;
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_15010A60 CURRENT (5702) */
+typedef struct { u8 unk_00[0x50]; s32 offset; } Game3DF10Object;
+typedef struct { u8 unk_000[0x170]; f32 unk_170[6]; } Game3DF10Owner;
+typedef struct { u8 unk_00[0x18]; void *unk_18; } Game3DF10LightEffect;
+
 void func_15010A60(void) {
+    static const Vec3f positions[6] = {
+        { 3432.0f, 593.0f, -255.0f },
+        { 3627.0f, 593.0f, 291.0f },
+        { 3065.0f, 593.0f, 290.0f },
+        { 2984.0f, 593.0f, -274.0f },
+        { 2489.0f, 593.0f, 298.0f },
+        { 2519.0f, 593.0f, -261.0f },
+    };
+    static const u8 enabled[6] = { 1, 0, 1, 0, 0, 1 };
     Game3DF10Particle particle;
+    s32 i;
     Game3DF10Model model;
     Game3DF10Motion motion;
     f32 values[6];
+    void *effect;
+    void *owner;
     Game3DF10Light light;
     s32 position[3];
-    void *owner;
-    Vec3f point;
-    Vec3f *entry;
-    u8 *enabled;
-    void *effect;
-    s32 lightEffect;
+    void *parent;
     u32 ticks;
-    f32 base, range, size, speed, randomScale;
-    f32 value;
+    Vec3f point;
 
     func_150E8854();
-    base = D_800964A0;
-    range = D_800964A4;
-    size = D_800964A8;
     model.kind = 3;
     model.count = 6;
     model.life = 300;
     model.resource = 9;
-    speed = D_800964AC;
     model.mode = 0;
     model.model = 0x1AF;
     model.byte38 = 0;
@@ -94,9 +91,6 @@ void func_15010A60(void) {
     particle.byte70 = 0;
     particle.half72 = 1;
     particle.half74 = 255;
-    enabled = D_80096498;
-    entry = D_80096450;
-    randomScale = D_800964B0;
     particle.scale[4] = 0.0f;
     particle.scale[5] = 0.0f;
     particle.scale[6] = 0.0f;
@@ -116,60 +110,46 @@ void func_15010A60(void) {
     particle.scale[7] = 1.0f;
     particle.scale[8] = 1.0f;
     particle.scale[9] = 1.0f;
-    do {
-        point = *entry;
+    for (i = 0; i < 6; i++) {
+        point = positions[i];
         particle.position = point;
         motion.position = point;
-        func_1510F800();
+        func_1510F800(0);
         particle.surface = func_1510FD20((s32) particle.position.x, (s32) particle.position.z);
         ticks = func_10024770();
-        value = 2.0f * ((f32) ((func_150ADA20() * ticks) & 0xFFFF) * randomScale) * speed;
-        motion.values[0] = value;
-        values[0] = value;
+        values[0] = motion.values[0] = 2.0f * ((f32) ((func_150ADA20() * ticks) & 0xFFFF) * 0.000015259022f) * 3.1415927f;
         ticks = func_10024770();
-        value = 2.0f * ((f32) ((func_150ADA20() * ticks) & 0xFFFF) * randomScale) * speed;
-        motion.values[1] = value;
-        values[1] = value;
+        values[1] = motion.values[1] = 2.0f * ((f32) ((func_150ADA20() * ticks) & 0xFFFF) * 0.000015259022f) * 3.1415927f;
         ticks = func_10024770();
-        value = (f32) ((func_150ADA20() * ticks) & 0xFFFF) * randomScale * size + 2.0f;
-        motion.values[4] = value;
-        values[4] = value;
+        values[4] = motion.values[4] = (f32) ((func_150ADA20() * ticks) & 0xFFFF) * 0.000015259022f * 3.8000002f + 2.0f;
         ticks = func_10024770();
-        value = (f32) ((func_150ADA20() * ticks) & 0xFFFF) * randomScale * size + 2.0f;
-        motion.values[5] = value;
-        values[5] = value;
+        values[5] = motion.values[5] = (f32) ((func_150ADA20() * ticks) & 0xFFFF) * 0.000015259022f * 3.8000002f + 2.0f;
         ticks = func_10024770();
-        value = (f32) ((func_150ADA20() * ticks) & 0xFFFF) * randomScale * range + base;
-        motion.values[2] = value;
-        values[2] = value;
+        values[2] = motion.values[2] = (f32) ((func_150ADA20() * ticks) & 0xFFFF) * 0.000015259022f * 0.11000001f + 0.05f;
         ticks = func_10024770();
-        value = (f32) ((func_150ADA20() * ticks) & 0xFFFF) * randomScale * range + base;
-        motion.values[3] = value;
-        values[3] = value;
+        values[3] = motion.values[3] = (f32) ((func_150ADA20() * ticks) & 0xFFFF) * 0.000015259022f * 0.11000001f + 0.05f;
         owner = func_15132A4C(&particle, 3, 255, 0x18, 255, 1);
         if (owner != 0) {
-            func_10022EC0((u8 *) owner + 0x170, values, 0x18);
+            func_10022EC0(((Game3DF10Owner *) owner)->unk_170, values, 0x18);
         }
-        if (*enabled != 0) {
+        if (enabled[i] != 0) {
             effect = func_1513B5E0((s8 *) &model, 0, 0x2C, 255, 1);
             if (effect != 0) {
-                func_10022EC0((u8 *) effect + *(s32 *) ((u8 *) effect + 0x50) + 0xF8, &motion, 0x2C);
+                func_10022EC0((u8 *) effect + ((Game3DF10Object *) effect)->offset + 0xF8, &motion, 0x2C);
             }
-            position[0] = (s32) entry->x;
-            position[1] = (s32) entry->y;
+            position[0] = (s32) positions[i].x;
+            position[1] = (s32) positions[i].y;
+            position[2] = (s32) positions[i].z;
+            parent = owner;
             light.kind = 2;
             light.mode = 0x16;
             light.life = 300;
             light.flags = 0;
-            position[2] = (s32) entry->z;
-            lightEffect = func_151602C0((u8 *) &light, position, 12, 255, 255, 255, 255, 0, 4, 255, 1);
-            if (lightEffect != 0) {
-                func_10022EC0((u8 *) lightEffect + 0x18, &owner, 4);
+            // RULE-EXCEPTION: interchangeable, effect is reused for the light result; the reference frame 0x1D0 holds one pointer home fewer than separate model and light results (a separate lightEffect local scores 596, frame 0x1D8); reusing owner or ticks also scores 0
+            effect = (void *) func_151602C0((u8 *) &light, position, 12, 255, 255, 255, 255, 0, 4, 255, 1);
+            if (effect != 0) {
+                func_10022EC0(&((Game3DF10LightEffect *) effect)->unk_18, &parent, 4);
             }
         }
-        enabled++;
-        entry++;
-    } while (enabled != D_8009649E);
+    }
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_15010A60 */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_3DF10/func_15010A60.s")

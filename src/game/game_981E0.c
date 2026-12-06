@@ -9,7 +9,6 @@
  * - func_1506C460
  * - func_1506CE6C
  * - func_1506E46C
- * - func_15070300
  * - func_15072B44
  * - func_15073FA0
  * - func_1507490C
@@ -175,7 +174,7 @@ void func_1506B268(void) {
 }
 typedef struct Game981E0ActorRecord {
     s32 field_0;
-    u8 pad4;
+    u8 unk_4;
     u8 field_5;
     u8 pad6[0xE];
     f32 field_14;
@@ -191,7 +190,9 @@ typedef struct Game981E0ActorRecord {
     u8 field_66;
     u8 pad67[0x9];
     u8 field_70;
-    u8 pad71[0x5];
+    u8 pad71[0x3];
+    u8 unk_74;
+    u8 pad75;
     s16 field_76;
     u8 pad78[0x2];
     u16 field_7A;
@@ -2071,7 +2072,7 @@ void func_15070114(s32 arg0) {
     func_151937F4(D_800D154C, 0xFF, 1);
 }
 extern s32 D_800BE9F0;
-void func_151C0698(u8 *, s32, s32 *, s32, s32, s32);
+void func_151C0698(u8 *, s32, s32 *, u8, u8, s32);
 void func_15070144(s32 arg0) {
     struct { s32 flags; u8 *owner; s32 zero8; s32 zeroC; } packet;
     s32 var_v0;
@@ -2087,7 +2088,7 @@ void func_15070144(s32 arg0) {
     } else {
         var_v0 = 0;
     }
-    func_151C0698(owner, 0, &packet.flags, var_v0 & 0xFF, 0xFF, 1);
+    func_151C0698(owner, 0, &packet.flags, var_v0, 0xFF, 1);
     func_151C1FB8(D_800D154C);
 }
 void func_151C5280(void *arg0, u8 arg1, s32 arg2);
@@ -2138,14 +2139,28 @@ extern f32 D_80099EA4, D_80099EA8;
 extern s8 D_800E0BCE[];
 extern u8 D_800BE616;
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_15070300 CURRENT (3564) */
+typedef struct Game981E0NestedState {
+    u8 pad0[0x12];
+    s16 unk_12;
+    u8 unk_14[0x10];
+    s16 unk_24;
+    u8 unk_26[0xF4];
+    s8 field_11A;
+    u8 unk_11B[0xD];
+    u8 unk_128;
+    u8 unk_129[0x3];
+    u16 unk_12C;
+    u8 unk_12E[0x69];
+    u8 unk_197;
+} Game981E0NestedState;
+
 void func_15070300(s32 arg0) {
     u8 active;
-    u8 *owner;
+    Game981E0ActorRecord *owner;
     u8 mode;
-    u8 *partner;
-    s32 kind;
-    struct { s32 flags; u8 *owner; u8 *partner; u8 *source; } request;
+    Game981E0ActorRecord *partner;
+    Game981E0ActorRecord *self;
+    struct { s32 flags; Game981E0ActorRecord *owner; Game981E0ActorRecord *partner; u8 *source; } request;
     Game981E0CopiedVector input;
     Game981E0CopiedVector second;
     f32 ranges[2];
@@ -2156,26 +2171,32 @@ void func_15070300(s32 arg0) {
     u32 secondRandom;
     u32 firstRandom;
 
+    self = (Game981E0ActorRecord *)D_800D154C;
     partner = NULL;
-    kind = D_800D154C[4];
-    mode = 1;
-    if (kind == 0x77) {
-        index = ((s32)((u32)D_800D154C - (u32)&D_800CC2D0) / 0x32C) & 0xFF;
-        owner = D_800D154C;
-        if (index < 2 && (kind = D_800E0BCE[index], active = 1, kind != 0)) {
-            partner = (u8 *)((u32)&D_800CC2D0 + ((((((((((u32)kind << 2) - kind) << 2) + kind) << 2) - kind) << 2) - kind) << 2));
+    if (self->unk_4 == 0x77) {
+        s32 partnerIndex;
+
+        mode = 1;
+        owner = self;
+        index = (u8)(owner - (Game981E0ActorRecord *)&D_800CC2D0);
+        // RULE-EXCEPTION: compiler-deleted re-assignment, the dead re-fetch of self stops uopt forwarding owner = self into the
+        // owner->unk_31C test, so the reference reloads owner from its home (0x15070394 lw t0,168(sp)); without it 720 (+1 t-reg cascade)
+        self = (Game981E0ActorRecord *)D_800D154C;
+        if (index < 2 && (partnerIndex = D_800E0BCE[index]) != 0) {
+            active = 1;
+            partner = &((Game981E0ActorRecord *)&D_800CC2D0)[partnerIndex];
+        } else if (owner->unk_31C->unk_197 != 0) {
+            active = 1;
         } else {
             active = 0;
-            if ((*(u8 **)(owner + 0x31C))[0x197] != 0) {
-                active = 1;
-            }
         }
-    } else if (kind == 0x28) {
-        owner = (u8 *)func_1507515C((s32)D_800D154C);
+    } else if (self->unk_4 == 0x28) {
+        owner = (Game981E0ActorRecord *)func_1507515C((s32)self);
         mode = 0;
-        active = 0;
-        if ((*(u8 **)(owner + 0x31C))[0x197] != 0) {
+        if (owner->unk_31C->unk_197 != 0) {
             active = 1;
+        } else {
+            active = 0;
         }
     } else {
         return;
@@ -2185,10 +2206,11 @@ void func_15070300(s32 arg0) {
         func_151C1FB8(partner);
     }
     if (D_800BE616 != 0) {
-        if ((*(u8 **)(D_800D154C + 0x31C))[0x128] & 0x10) {
+        self = (Game981E0ActorRecord *)D_800D154C;
+        if (self->unk_31C->unk_128 & 0x10) {
             D_800D1580 = 10;
             mode = 2;
-            (*(u16 **)(D_800D154C + 0x31C))[0x12C / 2] -= 1;
+            self->unk_31C->unk_12C--;
         } else {
             D_800D1580 = 9;
         }
@@ -2200,11 +2222,12 @@ void func_15070300(s32 arg0) {
         request.owner = owner;
         request.partner = partner;
         request.source = D_800D154C;
-        func_151C0698(owner, (s32)partner, &request.flags, mode, 0xFF, 1);
+        func_151C0698((u8 *)owner, (s32)partner, &request.flags, mode, 0xFF, 1);
     } else {
         func_1506CE6C();
     }
-    if (*(s32 *)(D_800D154C + 0x1D4) != 0 && (D_800D154C[0x74] & 0xF) != 0xF) {
+    self = (Game981E0ActorRecord *)D_800D154C;
+    if (self->field_1D4 != NULL && (self->unk_74 & 0xF) != 0xF) {
         input = D_80099B70;
         second = D_80099B7C;
         ranges[0] = func_150ADA68() * 30.0f + 40.0f;
@@ -2212,7 +2235,7 @@ void func_15070300(s32 arg0) {
         inputPointer = input.values;
         outputPointer = transformed;
         func_15145EA4((s32 *)&inputPointer, (s32 *)&outputPointer,
-                      *(s32 *)(D_800D154C + 0x1D4) + 0x100, 1);
+                      (s32)((Game981E0ActorRecord *)D_800D154C)->field_1D4 + 0x100, 1);
         firstRandom = func_150ADA20();
         secondRandom = func_150ADA20();
         func_15102B38((s32)D_800D154C, 4, (s32)&input, (s32)&second,
@@ -2222,8 +2245,6 @@ void func_15070300(s32 arg0) {
         func_151C1860(transformed, 0xFF, 1);
     }
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_15070300 */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_981E0/func_15070300.s")
 
 void func_150EEE00(u8 *arg0, s32 arg1, s32 arg2);
 
@@ -3372,15 +3393,6 @@ void func_15072EF4(void) {
 void func_1505A184(u16, f32, f32, f32 *, f32 *, f32 *);
 s32 func_150E1570(u8 *, f32, f32, f32, f32, f32, f32, s32, s32);
 extern f32 D_8009A094;
-
-typedef struct Game981E0NestedState {
-    u8 pad0[0x12];
-    s16 unk_12;
-    u8 unk_14[0x10];
-    s16 unk_24;
-    u8 unk_26[0xF4];
-    s8 field_11A;
-} Game981E0NestedState;
 
 void func_15072F10(void) {
     f32 x;
