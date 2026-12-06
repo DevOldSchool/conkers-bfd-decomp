@@ -7,7 +7,6 @@
  *
  * TODO: Implement these source-unit functions:
  * - func_15087350
- * - func_1508907C
  * - func_150891E8
  * - func_1508A6FC
  * - func_1508B3F8
@@ -956,56 +955,30 @@ void func_15088F30(GameB4080SearchEntry *entry, f32 *arg1, f32 *arg2, f32 *arg3)
         }
     }
 }
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_1508907C CURRENT (2936) */
 u8 func_1508907C(u8 arg0, u8 arg1, u8 arg2, u8 arg3) {
-    u8 *entry;
-    u8 *neighbor;
-    u8 *cursor;
-    u8 candidate;
+    GameB4080PathNode *entry;
+    GameB4080PathNode *neighbor;
     u8 fallback;
-    s32 offset;
-
+    s32 i;
     fallback = 0xFF;
     if (arg0 >= D_80087290) {
         return 0xFF;
     }
-    entry = D_800D2350 + (arg0 * 0x10);
-    candidate = entry[9];
-    if ((candidate != 0xFF) && (arg2 != candidate) &&
-        ((neighbor = D_800D2350 + (candidate * 0x10), arg1 == neighbor[0xE]) || (arg1 == 0xFF))) {
-        fallback = candidate;
-        if (arg3 == neighbor[0xF]) {
-            return candidate;
+    // RULE-EXCEPTION: operand order, index first as in the reference 0x150890E4 addu $v0,$t7,$t0 (shifted index + base); (GameB4080PathNode *)D_800D2350 + arg0 scores 10 (addu $v0,$t0,$t7)
+    entry = arg0 + (GameB4080PathNode *)D_800D2350;
+    for (i = 0; i < 5; i++) {
+        if (entry->links[i] != 0xFF && entry->links[i] != arg2) {
+            neighbor = &((GameB4080PathNode *)D_800D2350)[entry->links[i]];
+            if (neighbor->type == arg1 || arg1 == 0xFF) {
+                if (neighbor->unk_0F == arg3) {
+                    return entry->links[i];
+                }
+                fallback = entry->links[i];
+            }
         }
-    }
-    offset = 1;
-    cursor = entry + 1;
-loop_9:
-    candidate = cursor[9];
-    if ((candidate != 0xFF) && (arg2 != candidate) &&
-        ((neighbor = D_800D2350 + (candidate * 0x10), arg1 == neighbor[0xE]) || (arg1 == 0xFF))) {
-        fallback = candidate;
-        if (arg3 == neighbor[0xF]) {
-            return candidate;
-        }
-    }
-    candidate = cursor[0xA];
-    offset += 2;
-    if ((candidate != 0xFF) && (arg2 != candidate) &&
-        ((neighbor = D_800D2350 + (candidate * 0x10), arg1 == neighbor[0xE]) || (arg1 == 0xFF))) {
-        fallback = candidate;
-        if (arg3 == neighbor[0xF]) {
-            return candidate;
-        }
-    }
-    cursor += 2;
-    if (offset != 5) {
-        goto loop_9;
     }
     return fallback;
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_1508907C */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_B4080/func_1508907C.s")
 #pragma GLOBAL_ASM("asm/nonmatchings/game_B4080/func_150891E8.s")
 typedef struct {
     s32 field0;

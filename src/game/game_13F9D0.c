@@ -9,7 +9,6 @@
  *
  * TODO: Implement these source-unit functions:
  * - func_15112520
- * - func_15112A80
  * - func_15113218
  * - func_15114A1C
  *
@@ -62,9 +61,8 @@ extern u8 *D_800DBEF4;
 extern u8 **D_80089240;
 extern u16 D_800DBEE8[];
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_15112A80 CURRENT (24) */
 void func_15112A80(s32 arg0) {
-    s32 bit;
+    s32 clear;
     u16 *drawCount;
     Game13F9D0VisibleEntry *entry;
     s32 slot;
@@ -81,21 +79,23 @@ void func_15112A80(s32 arg0) {
     for (view = 0; view <= D_80082FA0; view++) {
         GameRenderView *record;
 
-        bit = 1 << view;
+        drawCount = &D_800DBEE8[view];
         record = &D_800BE628[view];
         if (func_150859AC(view, 0) == 0) {
             continue;
         }
-        drawCount = &D_800DBEE8[view];
-        *drawCount = 0;
+        // RULE-EXCEPTION: pointer local aliasing a global, the count is cleared through D_800DBEE8[view] while drawCount reads it below; clearing through *drawCount scores 180 (0x15113000 lw t0,0(s8) moves after the count store)
+        D_800DBEE8[view] = 0;
         for (index = 0; index < D_800DBEF0;) {
             count = ((Game13F9D0VisibleEntry *)D_800DBEF4)[index].flags70 >> 4;
             end = index + count;
+            // RULE-EXCEPTION: named complement mask, a loop invariant that only sizes the frame (reference slot 0xec unused); the inline ~(1 << view) without this local scores 149 (frame 0xe8 vs 0xf0)
+            clear = ~(1 << view);
             mask = 0;
             start = index;
             for (; index <= end; index++) {
                 entry = (Game13F9D0VisibleEntry *)(D_800DBEF4 + index * 0xA0);
-                entry->viewMask &= ~bit;
+                entry->viewMask &= clear;
                 if (entry->kind6E == 1 || (entry->flags70 & 8) || !(entry->flags4F & 1) || entry->enabled8A == 0) {
                     continue;
                 }
@@ -157,12 +157,12 @@ void func_15112A80(s32 arg0) {
                     }
                     entry->alpha[view] = alpha;
                 }
-                mask |= bit;
+                mask |= 1 << view;
             }
             if (mask != 0) {
                 for (index = start; index <= end; index++) {
                     slot = index - start;
-                    ((Game13F9D0VisibleEntry *)D_800DBEF4)[index].viewMask |= bit;
+                    ((Game13F9D0VisibleEntry *)D_800DBEF4)[index].viewMask |= 1 << view;
                     ((Game13F9D0DrawEntry *)*(&D_80089240)[view])[*drawCount].index = index;
                     ((Game13F9D0DrawEntry *)*(&D_80089240)[view])[*drawCount].value = distances[slot];
                     (*drawCount)++;
@@ -171,8 +171,6 @@ void func_15112A80(s32 arg0) {
         }
     }
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_15112A80 */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_13F9D0/func_15112A80.s")
 extern s32 D_800DBEF0;
 extern u8 *D_800DBEF4;
 

@@ -100,8 +100,6 @@ ROM SHA1 `4cbadd3c4e0729dec46af64ad018050eada4f47a`, game-data base
 | game_1EF500 | 0x7C | 0x4 | 0x800AAA7C | pool (func_151C436C) | `3E6A2596` (0.228659, unchanged) |
 | game_1A20A0 | 0x0 | 0x4 | 0x800A7174 | pool (func_15174BF0) | `3C23D70A` (0.01) |
 | game_1A20A0 | 0x4 | 0x10 | 0x800A71AC | pool (func_1517725C) | `3C8EFA35` ×4 ([record](game_1a20a0_float_constants.md)) |
-| game_1FA770 | 0x0 | 0x8 | 0x800AAFC0 | pool (func_151CD674) | `BE828F5D BE028F5D` |
-| game_1FA770 | 0x8 | 0xC | 0x800AAFE4 | pool (func_151CDB94) | `3E49BA5F 3DCCCCCD 40A26FC1` (0.197, 0.1, 5.076142) |
 | game_1FC830 | 0x0 | 0x28 | 0x800AB028 | pool (func_151CFA4C) | `3F2624DE BFC4FDF4 3F049BA6 418770A4 41373333 C11E0419 419E0419 3F4CCCCD 3ECCCCCD 43BB8000` ([record](game_1fc830_float_constants.md); round-36) |
 | game_1FC830 | 0x28 | 0x3C | 0x800AB06C | pool (func_151D09A8) | fifteen words, unchanged ([record](game_1fc830_float_constants.md)) |
 | game_F3270 | 0x0 | 0x4 | 0x800A041C | pool (func_150C60D8) | `3E4CCCCD` (0.2, [record](game_burst_velocity_literals.md)) |
@@ -574,6 +572,12 @@ byte.
   separated by the word 0x800A5FF8 (`3F0F9DB3`, 0.561) of `func_1515080C`. Once that function matched with the
   literal `0.56100005f`, the object `.rodata` is one contiguous 0x14 payload and the unit returned to a single
   whole-object placement (see [record](game_17caf0_float_constants.md)).
+
+- **game_1FA770 (no longer split, round-37):** its two pools (`BE828F5D BE028F5D` at 0x800AAFC0 for
+  `func_151CD674`, `3E49BA5F 3DCCCCCD 40A26FC1` at 0x800AAFE4 for `func_151CDB94`) were separated by the seven
+  words 0x800AAFC8..0x800AAFE3 of `func_151CD7BC`. Once that function matched with its own literals, the object
+  `.rodata` is one contiguous 0x30 payload and the unit returned to a single whole-object placement (see
+  [record](game_1fa770_float_constants.md)).
 
 - **game_13D350 (round-35):** `func_151108C4` adds its 66-entry switch table at `0x800A2E00` and six
   literals at `0x800A2F08`; `func_15110CFC`'s unmatched 20000.0f word at `0x800A2F20` separates them from the

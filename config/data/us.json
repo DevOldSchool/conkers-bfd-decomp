@@ -4117,17 +4117,7 @@
       },
       {
         "address": "0x800AAFC0",
-        "section": ".rodata.1fa770_0",
-        "owner": {
-          "sources": [
-            "src/game/game_1FA770.c",
-            "src/done/game/game_1FA770.c"
-          ]
-        }
-      },
-      {
-        "address": "0x800AAFE4",
-        "section": ".rodata.1fa770_8",
+        "section": ".rodata",
         "owner": {
           "sources": [
             "src/game/game_1FA770.c",

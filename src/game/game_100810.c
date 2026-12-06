@@ -1,5 +1,6 @@
 #include "types.h"
 #include "game_functions.h"
+#include "game_view.h"
 #ifndef F3DEX_GBI_2
 #define F3DEX_GBI_2
 #endif
@@ -11,7 +12,6 @@
  *
  * TODO: Implement these source-unit functions:
  * - func_150D3A68
- * - func_150D3FD4
  *
  * Unmatched members use generated GLOBAL_ASM placeholders below.
  */
@@ -260,131 +260,7 @@ void func_150D3360(void *arg0, u8 arg1, s32 arg2) {
 #pragma GLOBAL_ASM("asm/nonmatchings/game_100810/func_150D3A68.s")
 extern f32 D_800A0A10;
 extern u8 D_800C35EA;
-extern void *D_800DBFF0;
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_150D3FD4 CURRENT (6598) */
-s32 func_150D3FD4(void *arg0) {
-    void **volatile sp8C;
-    u8 *sp88;
-    volatile f32 sp84;
-    volatile f32 sp80;
-    u8 *sp7C;
-    f32 sourceX;
-    f32 sourceY;
-    f32 sourceZ;
-    f32 scale;
-    f32 temp_fa0;
-    f32 temp_fa1;
-    f32 temp_ft4;
-    f32 temp_fv0;
-    f32 temp_fv1;
-    f32 var_fa0;
-    f32 var_fs2;
-    f32 var_fs3;
-    f32 var_fv0;
-    f32 var_fv1;
-    void **temp_t6;
-    s32 temp_a1;
-    s32 var_a0;
-    u8 *var_t0;
-    s32 var_v0;
-    void *temp_v0;
-    void *temp_v1;
-    void *temp_v1_2;
-
-    temp_t6 = *(void ***)((u8 *)arg0 + 0x98);
-    sp8C = temp_t6;
-    var_t0 = *(u8 **)((u8 *)arg0 + 0x94);
-    if (D_800C35EA != 1) {
-        sp88 = var_t0;
-        var_t0 = sp88;
-        if (func_1515C0F8(*temp_t6, &sp7C) != 0) {
-            var_fv1 = func_15143E64(sp7C);
-        } else {
-            var_fv1 = 0.0f;
-        }
-    } else if (*(s32 *)((u8 *)D_800DBFF0 + 0x5F0) & 4) {
-        var_fv1 = 0.0f;
-    } else {
-        var_fv1 = 128.0f;
-    }
-    if (var_fv1 < 10.0f) {
-        var_fs3 = 0.0f;
-    } else if (var_fv1 > 70.0f) {
-        var_fs3 = 600.0f;
-    } else {
-        var_fs3 = (var_fv1 - 10.0f) * D_800A0A10 * 600.0f;
-    }
-    if (*(s8 *)((u8 *)arg0 + 0x2C) >= 2) {
-        var_fs2 = 0.0f;
-        var_a0 = *(s8 *)((u8 *)arg0 + 0x2E) - 1;
-        if (var_a0 < 0) {
-            var_a0 = *(u8 *)((u8 *)arg0 + 0x25) - 1;
-        }
-        if (var_a0 != *(s8 *)((u8 *)arg0 + 0x2D)) {
-            do {
-                temp_a1 = var_a0;
-                var_a0 -= 1;
-                if (var_a0 < 0) {
-                    var_a0 = *(u8 *)((u8 *)arg0 + 0x25) - 1;
-                }
-                temp_v1 = (temp_a1 * 0x14) + var_t0;
-                temp_ft4 = *(f32 *)((u8 *)temp_v1 + 0xC);
-                var_fs2 += temp_ft4;
-                if (var_fs3 < var_fs2) {
-                    if (temp_ft4 != 0.0f) {
-                        temp_fa1 = (var_fs2 - var_fs3) / temp_ft4;
-                        sourceX = *(f32 *)((u8 *)temp_v1 + 0);
-                        sourceY = *(f32 *)((u8 *)temp_v1 + 4);
-                        sourceZ = *(f32 *)((u8 *)temp_v1 + 8);
-                        temp_v0 = (var_a0 * 0x14) + var_t0;
-                        temp_fv0 = *(f32 *)((u8 *)temp_v0 + 0);
-                        temp_fv1 = *(f32 *)((u8 *)temp_v0 + 4);
-                        temp_fa0 = *(f32 *)((u8 *)temp_v0 + 8);
-                        *(f32 *)((u8 *)temp_v0 + 0) = (f32) (temp_fv0 - ((temp_fv0 - sourceX) * temp_fa1));
-                        *(f32 *)((u8 *)temp_v0 + 4) = (f32) (temp_fv1 - ((temp_fv1 - sourceY) * temp_fa1));
-                        *(f32 *)((u8 *)temp_v0 + 8) = (f32) (temp_fa0 - ((temp_fa0 - sourceZ) * temp_fa1));
-                        *(f32 *)((u8 *)temp_v1 + 0xC) = (f32) (*(f32 *)((u8 *)temp_v1 + 0xC) * (1.0f - temp_fa1));
-                    }
-                    var_fs2 = var_fs3;
-                    if (var_a0 != *(s8 *)((u8 *)arg0 + 0x2D)) {
-                        do {
-                            *(s8 *)((u8 *)arg0 + 0x2D) = (s8) (*(s8 *)((u8 *)arg0 + 0x2D) + 1);
-                            if (*(u8 *)((u8 *)arg0 + 0x25) == *(s8 *)((u8 *)arg0 + 0x2D)) {
-                                *(s8 *)((u8 *)arg0 + 0x2D) = 0;
-                            }
-                            *(s8 *)((u8 *)arg0 + 0x2C) = (s8) (*(s8 *)((u8 *)arg0 + 0x2C) - 1);
-                        } while (var_a0 != *(s8 *)((u8 *)arg0 + 0x2D));
-                    }
-                }
-            } while (var_a0 != *(s8 *)((u8 *)arg0 + 0x2D));
-        }
-        if (var_fs2 != 0.0f) {
-            var_fa0 = 1.0f / var_fs2;
-        } else {
-            var_fa0 = 0.0f;
-        }
-        sp80 = var_fa0;
-        sp84 = var_fs2;
-    }
-    if (*(s8 *)((u8 *)arg0 + 0x2C) >= 2) {
-        var_v0 = *(s8 *)((u8 *)arg0 + 0x2E);
-        var_fv0 = sp84;
-        scale = *(f32 *)((u8 *)sp8C + 0x14) * sp80;
-        do {
-            var_v0 -= 1;
-            if (var_v0 < 0) {
-                var_v0 = *(u8 *)((u8 *)arg0 + 0x25) - 1;
-            }
-            temp_v1_2 = (var_v0 * 0x14) + var_t0;
-            *(f32 *)((u8 *)temp_v1_2 + 0x10) = (f32) (var_fv0 * scale);
-            var_fv0 -= *(f32 *)((u8 *)temp_v1_2 + 0xC);
-        } while (var_v0 != *(s8 *)((u8 *)arg0 + 0x2D));
-    }
-    return 1;
-}
-#endif /* CONKER_DEFERRED_CANDIDATE func_150D3FD4 */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_100810/func_150D3FD4.s")
 typedef struct Game100810TrailPoint {
     Vec3f position;
     f32 unk_0C;
@@ -418,6 +294,107 @@ typedef struct Game100810Trail {
     Game100810Link *link;
 } Game100810Trail;
 
+s32 func_150D3FD4(Game100810Trail *arg0) {
+    Game100810Link *link;
+    Game100810TrailPoint *points;
+    f32 total;
+    f32 inverse;
+    u8 *object;
+    f32 volume;
+    f32 limit;
+    f32 fraction;
+    f32 x, y, z;
+    Game100810TrailPoint *point;
+    Game100810TrailPoint *next;
+    s32 index;
+
+    link = arg0->link;
+    points = arg0->points;
+    if (D_800C35EA != 1) {
+        if (func_1515C0F8((struct Game1890A0State *)link->id, &object) != 0) {
+            volume = func_15143E64(object);
+        } else {
+            volume = 0.0f;
+        }
+    } else if (D_800DBFF0->unk5F0 & 4) {
+        volume = 0.0f;
+    } else {
+        volume = 128.0f;
+    }
+    if (volume < 10.0f) {
+        limit = 0.0f;
+    } else if (volume > 70.0f) {
+        limit = 600.0f;
+    } else {
+        limit = (volume - 10.0f) * D_800A0A10 * 600.0f;
+    }
+    if (arg0->count >= 2) {
+        s32 current;
+
+        total = 0.0f;
+        index = arg0->head - 1;
+        if (index < 0) {
+            index = arg0->capacity - 1;
+        }
+        while (index != arg0->tail) {
+            current = index;
+            index--;
+            if (index < 0) {
+                index = arg0->capacity - 1;
+            }
+            point = &points[current];
+            next = &points[index];
+            total += point->unk_0C;
+            if (!(limit < total)) {
+                continue;
+            }
+            if (point->unk_0C != 0) {
+                fraction = (total - limit) / point->unk_0C;
+                x = next->position.x - point->position.x;
+                y = next->position.y - point->position.y;
+                z = next->position.z - point->position.z;
+                next->position.x = next->position.x - x * fraction;
+                next->position.y = next->position.y - y * fraction;
+                next->position.z = next->position.z - z * fraction;
+                point->unk_0C *= 1.0f - fraction;
+            }
+            total = limit;
+            while (index != arg0->tail) {
+                arg0->tail++;
+                if (arg0->tail == arg0->capacity) {
+                    arg0->tail = 0;
+                }
+                arg0->count--;
+            }
+        }
+        if (total != 0.0f) {
+            inverse = 1.0f / total;
+        } else {
+            inverse = 0.0f;
+        }
+    }
+    if (arg0->count >= 2) {
+        f32 scale;
+        f32 remaining;
+        s32 slot;
+
+        slot = arg0->head;
+        remaining = total;
+        scale = link->field14 * inverse;
+        do {
+            Game100810TrailPoint *entry;
+
+            slot--;
+            if (slot < 0) {
+                slot = arg0->capacity - 1;
+            }
+            entry = &points[slot];
+            entry->width = remaining * scale;
+            remaining -= entry->unk_0C;
+        } while (slot != arg0->tail);
+    }
+    return 1;
+}
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
 void func_151D5D60(void **, s16, s32, void **, u8 *);

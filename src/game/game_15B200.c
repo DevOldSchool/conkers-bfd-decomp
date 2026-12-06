@@ -6,54 +6,27 @@
  * Boundary evidence: docs/evidence/boundaries/game/mapping/game_remaining_upstream_c_groups.md
  *
  * TODO: Implement these source-unit functions:
- * - func_1512DD50
  * - func_1512DEA4
  *
  * Unmatched members use generated GLOBAL_ASM placeholders below.
  */
 
-f32 func_150AD930(f32 *);         /* extern */
+f32 func_150AD930(void *);
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_1512DD50 CURRENT (4780) */
-void func_1512DD50(u8 *arg0) {
-    f32 sp40;
-    f32 vector[3];
-    f32 temp_fa0;
-    f32 temp_fa1;
-    f32 temp_fv0;
-    f32 temp_fv0_2;
-    f32 temp_fv1;
-    f32 temp_fv1_2;
-    u8 *temp_v0;
-    u8 *temp_v1;
-
-    sp40 = (f32) *(s16 *)((u8 *)arg0 + 0x710);
-    temp_fv1 = (f32) *(s16 *)((u8 *)arg0 + 0x712);
-    temp_fv0 = *(f32 *)((u8 *)arg0 + 0x720) * temp_fv1;
-    temp_fa0 = *(f32 *)((u8 *)arg0 + 0x724) * temp_fv1;
-    temp_fv0_2 = *(f32 *)((u8 *)arg0 + 0x728) * temp_fv0;
-    temp_fa1 = -temp_fv0 * *(f32 *)((u8 *)arg0 + 0x72C);
-    *(f32 *)((u8 *)arg0 + 0x878) = (f32) ((f32) *(s16 *)((u8 *)arg0 + 0x70E) - temp_fa0);
-    *(f32 *)((u8 *)arg0 + 0x874) = (f32) ((f32) *(s16 *)((u8 *)arg0 + 0x70C) - temp_fv0_2);
-    *(f32 *)((u8 *)arg0 + 0x87C) = (f32) (sp40 - temp_fa1);
-    vector[0] = 2.0f * temp_fv0_2;
-    vector[1] = 2.0f * temp_fa0;
-    vector[2] = 2.0f * temp_fa1;
-    temp_fv1_2 = 1.0f / func_150AD930(vector);
-    temp_v0 = (void *)(arg0 + 0x870);
-    temp_v1 = (void *)(arg0 + 0x6FC);
-    *(f32 *)((u8 *)temp_v0 + 0x1C) = temp_fv1_2;
-    *(f32 *)((u8 *)temp_v0 + 0x10) = (f32) (temp_fv1_2 * vector[0]);
-    *(f32 *)((u8 *)temp_v0 + 0x14) = (f32) (temp_fv1_2 * vector[1]);
-    *(f32 *)((u8 *)temp_v0 + 0x18) = (f32) (temp_fv1_2 * vector[2]);
-    *(f32 *)((u8 *)temp_v0 + 0x20) = (f32) *(u32 *)(temp_v1 + 0x20);
-    *(f32 *)((u8 *)temp_v0 + 0x24) = (f32) *(u32 *)(temp_v1 + 8);
-    *(f32 *)((u8 *)temp_v0 + 0x28) = 0.0f;
-    *(f32 *)((u8 *)temp_v0 + 0x2C) = 0.0f;
-    *(s8 *)((u8 *)arg0 + 0x870) = (s8) *(s32 *)((u8 *)temp_v1 + 0x1C);
-}
-#endif /* CONKER_DEFERRED_CANDIDATE func_1512DD50 */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_15B200/func_1512DD50.s")
+typedef struct Game15B200CameraSettings {
+    u8 unk_0[8];
+    u32 vertical;
+    u8 unk_C[4];
+    s16 center[3];
+    s16 distance;
+    u8 unk_18[4];
+    s32 mode;
+    u32 speed;
+    f32 cosPitch;
+    f32 sinPitch;
+    f32 sinYaw;
+    f32 cosYaw;
+} Game15B200CameraSettings;
 
 typedef struct Game15B200Camera {
     u8 mode;
@@ -79,11 +52,55 @@ typedef struct Game15B200Actor {
     Vec3f position;
     u8 unknown304[0xBC];
     Vec3f velocity;
-    u8 unknown3CC[0x3E8];
+    u8 unknown3CC[0x330];
+    Game15B200CameraSettings settings;
+    u8 unk_730[0x84];
     f32 timestep;
     u8 unknown7B8[0xB8];
     Game15B200Camera camera;
 } Game15B200Actor;
+
+void func_1512DD50(Game15B200Actor *actor) {
+    f32 x;
+    f32 z;
+    f32 y;
+    f32 distance;
+    f32 dy;
+    f32 dx;
+    f32 dz;
+    Vec3f vector;
+    Game15B200Camera *camera;
+    Game15B200CameraSettings *settings;
+
+    camera = &actor->camera;
+    settings = &actor->settings;
+    x = settings->center[0];
+    y = settings->center[1];
+    z = settings->center[2];
+    distance = settings->distance;
+    // RULE-EXCEPTION: reuse, dx holds the horizontal distance before the x offset (0x1512DDA0 mul.s $fv0 computes cosPitch * distance into dx's register, 0x1512DDB0 mul.s $fv0,$ft3,$fv0 scales it in place); projecting distance in place instead (distance *= cosPitch) scores 280
+    dx = settings->cosPitch * distance;
+    dy = settings->sinPitch * distance;
+    // RULE-EXCEPTION: reuse, distance holds the horizontal distance after dy (0x1512DDAC mov.s $fv1,$fv0 copies it into distance's register); copying it into dz instead scores 35 and reusing dz for it scores 670
+    distance = dx;
+    dx = settings->sinYaw * distance;
+    dz = -distance * settings->cosYaw;
+    camera->origin.x = x - dx;
+    camera->origin.y = y - dy;
+    camera->origin.z = z - dz;
+    vector.x = 2.0f * dx;
+    vector.y = 2.0f * dy;
+    vector.z = 2.0f * dz;
+    camera->inverse = 1.0f / func_150AD930(&vector);
+    camera->direction.x = camera->inverse * vector.x;
+    camera->direction.y = camera->inverse * vector.y;
+    camera->direction.z = camera->inverse * vector.z;
+    camera->speed = settings->speed;
+    camera->vertical = settings->vertical;
+    camera->mode = settings->mode;
+    camera->acceleration = 0.0f;
+    camera->maximum = 0.0f;
+}
 
 f32 sqrtf(f32);
 __pragma(1, sqrtf);
