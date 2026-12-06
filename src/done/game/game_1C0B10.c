@@ -4,90 +4,78 @@
 /*
  * Reviewed source unit: src/game/game_1C0B10.c
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_pointer_selected_segments_continued.md
- *
- * TODO: Implement these source-unit functions:
- * - func_15193660
- *
- * Unmatched members use generated GLOBAL_ASM placeholders below.
  */
 
 typedef struct Game193660Packet {
-    s32 head[2];
-    u8 scratch[0xC];
-    s16 shorts34[4];
-    f32 floats3C[5];
-    s16 shorts50[2];
-    s32 words54[3];
-    f32 floats60[10];
-    u8 bytes88[10];
-    s16 shorts92[2];
-    u8 pad96[2];
+    s32 countBase, countRange;
+    Vec3f position;
+    s16 yawBase, yawRange, pitchBase, pitchRange;
+    f32 speedBase, speedRange, jitter, sizeBase, sizeRange;
+    s16 lifeBase, lifeRange;
+    s32 field34, field38, field3C;
+    f32 field40, field44, scaleBase, scaleRange;
+    Vec3f velocityBase, velocityRange;
+    u8 firstColor[4];
+    u8 secondColor[4];
+    u8 flags, mode;
+    s16 field72, field74;
 } Game193660Packet;
 
+typedef struct Game193660Actor {
+    s32 unk_00;
+    u8 unk_04[0x1D0];
+    s32 unk_1D4;
+} Game193660Actor;
+
 void func_15152520(void *, u8, s32);
-extern f32 D_800A81C0;
-extern f32 D_800A81C4;
-extern f32 D_800A81C8;
-extern f32 D_800A81CC;
-extern f32 D_800A81D0;
-extern f32 D_800A81D4;
-extern f32 D_800A81D8;
-extern f32 D_800A81DC;
-extern f32 D_800A81E0;
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_15193660 CURRENT (1021) */
-void func_15193660(u8 *arg0, u8 arg1, s32 arg2) {
+void func_15193660(Game193660Actor *arg0, u8 arg1, s32 arg2) {
     Game193660Packet packet;
-    s32 temp_v0;
 
-    if (arg0 != 0 && *(s32 *)arg0 != 0) {
-        temp_v0 = *(s32 *)(arg0 + 0x1D4);
-        if (temp_v0 != 0) {
-            func_15142314(temp_v0, 0xA, packet.scratch);
-            packet.head[0] = 8;
-            packet.floats3C[0] = D_800A81C8;
-            packet.head[1] = 7;
-            packet.shorts34[2] = -0x21;
-            packet.shorts34[3] = 0x18;
-            packet.shorts50[0] = 0x28;
-            packet.shorts50[1] = 0x23;
-            packet.words54[0] = 0xA0;
-            packet.words54[1] = 0x13;
-            packet.bytes88[8] = 0x21;
-            packet.bytes88[0] = 0xFF;
-            packet.shorts34[0] = 0;
-            packet.shorts34[1] = 0xFF;
-            packet.words54[2] = 0;
-            packet.bytes88[1] = 0xFF;
-            packet.bytes88[2] = 0xFF;
-            packet.bytes88[3] = 0xFF;
-            packet.bytes88[4] = 0xFF;
-            packet.bytes88[5] = 0xFF;
-            packet.bytes88[6] = 0xFF;
-            packet.bytes88[7] = 0xFF;
-            packet.bytes88[9] = 0xF;
-            packet.shorts92[0] = 0x19;
-            packet.shorts92[1] = 0xA;
-            packet.floats60[6] = D_800A81C0;
-            packet.floats60[4] = D_800A81C0;
-            packet.floats60[9] = D_800A81C4;
-            packet.floats60[7] = D_800A81C4;
-            packet.floats3C[1] = D_800A81CC;
-            packet.floats3C[2] = D_800A81D0;
-            packet.floats3C[3] = D_800A81D4;
-            packet.floats3C[4] = D_800A81D8;
-            packet.floats60[1] = D_800A81DC;
-            packet.floats60[0] = 0.0f;
-            packet.floats60[3] = 0.0f;
-            packet.floats60[5] = 0.0f;
-            packet.floats60[8] = 0.0f;
-            packet.floats60[2] = D_800A81E0;
-            func_15152520(packet.head, arg1, arg2);
-        }
+    if (arg0 != NULL && arg0->unk_00 != 0 && arg0->unk_1D4 != 0) {
+        func_15142314((void *)arg0->unk_1D4, 0xA, &packet.position.x);
+        packet.countBase = 8;
+        packet.countRange = 7;
+        packet.yawBase = 0;
+        packet.yawRange = 0xFF;
+        packet.pitchBase = -0x21;
+        packet.pitchRange = 0x18;
+        packet.lifeBase = 0x28;
+        packet.lifeRange = 0x23;
+        packet.field34 = 0xA0;
+        packet.field38 = 0x13;
+        packet.field3C = 0;
+        packet.field40 = 0.0f;
+        packet.scaleRange = 0.0f;
+        packet.velocityBase.z = -12.86f;
+        packet.velocityBase.x = -12.86f;
+        // RULE-EXCEPTION: mixed zero spelling, the reference materialises zero twice (0x151936E4 mtc1 $zero,$fv0 for field40/scaleRange; 0x151936E8 mtc1 $zero,$fa0 for the velocity y stores 0x151937D4/D8); 0.0f here scores 354, regrouping the pairs 46; which pair takes the int spelling is not determined (swapped also 0)
+        packet.velocityBase.y = 0;
+        packet.velocityRange.y = 0;
+        packet.velocityRange.z = 25.38f;
+        packet.velocityRange.x = 25.38f;
+        packet.speedBase = 12.403001f;
+        packet.speedRange = 5.039f;
+        packet.jitter = 0.908871f;
+        packet.sizeBase = -0.707f;
+        packet.sizeRange = 0.261f;
+        packet.field44 = 1.96f;
+        packet.scaleBase = 0.307f;
+        packet.flags = 0x21;
+        packet.firstColor[0] = 0xFF;
+        packet.firstColor[1] = 0xFF;
+        packet.firstColor[2] = 0xFF;
+        packet.firstColor[3] = 0xFF;
+        packet.secondColor[0] = 0xFF;
+        packet.secondColor[1] = 0xFF;
+        packet.secondColor[2] = 0xFF;
+        packet.secondColor[3] = 0xFF;
+        packet.mode = 0xF;
+        packet.field72 = 0x19;
+        packet.field74 = 0xA;
+        func_15152520(&packet, arg1, arg2);
     }
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_15193660 */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_1C0B10/func_15193660.s")
 typedef struct {
     u8 id;
     u8 pad1[3];

@@ -4,16 +4,16 @@
 /*
  * Reviewed source unit: src/game/game_11C2B0.c
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_pointer_selected_segments_extended.md
- *
- * TODO: Implement these source-unit functions:
- * - func_150EEF80
- *
- * Unmatched members use generated GLOBAL_ASM placeholders below.
  */
 
 void func_15143134(f32 *, f32 *, s32);
 s32 func_151602C0(u8 *, s32 *, s32, s32, s32, s32, s32, s32, s32, s32, s32);
-s32 func_150EEF80(void *, u8, s32, s32);
+typedef struct Game11C2B0Actor {
+    u8 unk_0[0x3B];
+    u8 group;
+} Game11C2B0Actor;
+
+void *func_150EEF80(Game11C2B0Actor *, u8, u8, s32);
 extern u8 D_800A15F0[];
 extern u8 D_800A1638[];
 extern u8 D_800A163C[];
@@ -58,7 +58,21 @@ void func_150EEF40(void *arg0, u8 arg1) {
     sp18.field5 = arg1;
     func_151403A8(&sp18, 0x43);
 }
-#pragma GLOBAL_ASM("asm/nonmatchings/game_11C2B0/func_150EEF80.s")
+typedef struct Game11C2B0PartHandle {
+    u8 unk_0[0x60];
+    void *unk_60;
+} Game11C2B0PartHandle;
+
+typedef struct Game11C2B0Pair {
+    void *effect;
+    f32 value;
+} Game11C2B0Pair;
+
+typedef struct Game11C2B0Glow {
+    u8 unk_0[0x28];
+    Game11C2B0Pair unk_28;
+} Game11C2B0Glow;
+
 typedef struct Game11C2B0Effect {
     u8 pad0[9];
     u8 hidden;
@@ -82,7 +96,9 @@ typedef struct Game11C2B0Link {
     f32 phase10;
     f32 phase14;
     u8 flags;
-    u8 pad19[0x13];
+    Game11C2B0PartHandle *parts[2];
+    Game11C2B0Glow *glow;
+    s32 unk_28;
     Game11C2B0EffectOwner *effect;
     Vec3f direction;
     f32 distance;
@@ -101,6 +117,179 @@ typedef struct Game11C2B0Beam {
     Game11C2B0Link link;
 } Game11C2B0Beam;
 
+typedef struct Game11C2B0Spawn {
+    u8 unk_00;
+    u8 unk_01;
+    s16 unk_02;
+    s16 unk_04;
+    s32 unk_08;
+    s32 unk_0C;
+    u8 unk_10;
+    u8 unk_11;
+    u8 unk_12;
+    u8 unk_13;
+    f32 unk_14;
+    f32 unk_18;
+    Vec3f unk_1C;
+    Vec3f unk_28;
+    f32 unk_34;
+    f32 unk_38;
+    f32 unk_3C;
+    s32 unk_40;
+    u8 unk_44;
+    u8 unk_45;
+    u8 unk_46;
+    u8 unk_47;
+    s32 unk_48;
+    u8 unk_4C;
+    s32 unk_50;
+    s16 unk_54;
+    s16 unk_56;
+} Game11C2B0Spawn;
+
+typedef struct Game11C2B0Part {
+    s16 unk_00;
+    s16 unk_02;
+    f32 unk_04;
+    f32 unk_08;
+    u8 unk_0C;
+    f32 unk_10;
+    u8 unk_14;
+    u8 unk_15;
+    u8 unk_16;
+    u8 unk_17;
+    f32 unk_18;
+    u8 unk_1C;
+    s8 unk_1D;
+    f32 unk_20[10];
+    f32 unk_48;
+    u8 unk_4C;
+    s32 unk_50;
+} Game11C2B0Part;
+
+typedef struct Game11C2B0Attach {
+    void *owner;
+    u8 group;
+    void *effect;
+    u8 index;
+} Game11C2B0Attach;
+
+void *func_1513D2F0(void *, void *, u8, u8, u8, u8, u8, s32, s32, s32, u8, s32);
+void *func_151A7950(void *, s32, u8, s32);
+void *func_15083E90(u8);
+s32 func_150EFEC8(u8 *, u8, u8, u8, u8, s32, u8, s32);
+s32 func_150F0198(u8, u8, u8, u8, s32, u8, s32);
+void *func_10022EC0(void *, const void *, u32);
+f32 func_150ADA68(void);
+extern u8 D_800A4AA0[];
+extern Vec3f D_800A5480;
+
+void *func_150EEF80(Game11C2B0Actor *arg0, u8 arg1, u8 arg2, s32 arg3) {
+    Game11C2B0Beam *result;
+    Game11C2B0Spawn spawn;
+    Game11C2B0Link link;
+    Game11C2B0Part part;
+    Game11C2B0Attach attach;
+
+    if (arg0 == NULL) {
+        return NULL;
+    }
+    if (arg1 >= 2) {
+        return NULL;
+    }
+    link.phase10 = func_150ADA68() * 6.2831855f;
+    link.phase14 = func_150ADA68() * 6.2831855f;
+    link.actor = (u8 *)arg0;
+    link.group = arg0->group;
+    link.target = func_15083E90(0x12);
+    link.targetGroup = 0x12;
+    link.slot = arg1;
+    link.direction = D_800A5480;
+    link.flags = 0;
+    spawn.unk_00 = 0x94;
+    spawn.unk_01 = 7;
+    spawn.unk_02 = 0x2203;
+    spawn.unk_04 = 0x12C;
+    spawn.unk_08 = 0;
+    spawn.unk_0C = 0;
+    spawn.unk_10 = 0xFF;
+    spawn.unk_11 = 0xFF;
+    spawn.unk_12 = 0xFF;
+    spawn.unk_13 = 0xFF;
+    link.inverse = 1.0f;
+    spawn.unk_18 = 1.0f;
+    link.distance = 0.0f;
+    spawn.unk_34 = 0.0f;
+    spawn.unk_38 = 0.0f;
+    spawn.unk_3C = 0.0f;
+    spawn.unk_14 = 100.0f;
+    spawn.unk_1C = D_800A5480;
+    spawn.unk_28 = D_800A5480;
+    spawn.unk_40 = 0x046C0008;
+    spawn.unk_44 = 0xFF;
+    spawn.unk_45 = 0xFF;
+    spawn.unk_46 = 0;
+    spawn.unk_47 = 7;
+    spawn.unk_48 = 0;
+    spawn.unk_4C = 0xFF;
+    spawn.unk_50 = 0;
+    spawn.unk_54 = 1;
+    spawn.unk_56 = 0xFF;
+    result = func_1513D2F0(&spawn, D_800A4AA0, 0x1D, 0, 0, 0x1C, 0, 0, 0, 0x44, arg2, arg3);
+    if (result != NULL) {
+        func_10022EC0(&result->link, &link, sizeof(link));
+        // RULE-EXCEPTION: block, opened after the link copy so the FP stores are not sunk past it (no block or a block opened before the copy scores 509); dest is declared inside it, reached first as &result->link (dest at function scope scores 13, pair's home moves from 0x64 to 0x60)
+        {
+            Game11C2B0Pair pair;
+            Game11C2B0Link *dest;
+
+            dest = &result->link;
+            part.unk_00 = 0x12C;
+            part.unk_02 = 9;
+            part.unk_04 = 1.0f;
+            part.unk_08 = 1.0f;
+            part.unk_0C = 0;
+            part.unk_14 = 0xFF;
+            part.unk_15 = 0xDC;
+            part.unk_16 = 0xA0;
+            part.unk_17 = 0xC8;
+            part.unk_1C = 0;
+            part.unk_1D = -1;
+            part.unk_20[0] = 0.0f;
+            part.unk_20[1] = 0.0f;
+            part.unk_20[2] = 0.0f;
+            part.unk_20[3] = 0.0f;
+            part.unk_20[4] = 0.0f;
+            part.unk_20[5] = 0.0f;
+            part.unk_20[6] = 0.0f;
+            part.unk_20[7] = 0.0f;
+            part.unk_20[8] = 0.0f;
+            part.unk_20[9] = 0.0f;
+            part.unk_48 = 1.0f;
+            attach.owner = arg0;
+            part.unk_10 = 0.95f;
+            part.unk_18 = 40.0f;
+            attach.group = arg0->group;
+            attach.effect = result;
+            part.unk_4C = 1;
+            for (attach.index = 0; attach.index < 2; attach.index++) {
+                dest->parts[attach.index] = func_151A7950(&part, 0x10, arg2, arg3);
+                if (dest->parts[attach.index] != NULL) {
+                    func_10022EC0(dest->parts[attach.index]->unk_60, &attach, sizeof(attach));
+                }
+            }
+            pair.effect = result;
+            pair.value = 0.0f;
+            dest->glow = func_15149130(0x12C, -1, 0x22, -1, 0, 0x20, 8, arg2, arg3);
+            if (dest->glow != NULL) {
+                func_10022EC0(&dest->glow->unk_28, &pair, sizeof(pair));
+            }
+            dest->unk_28 = func_150EFEC8((u8 *)arg0, arg1, 0xFF, 0xD9, 0xA0, (s32)result, arg2, arg3);
+            dest->effect = (Game11C2B0EffectOwner *)func_150F0198(0x46, 0xFF, 0x82, 0, (s32)result, arg2, arg3);
+        }
+    }
+    return result;
+}
 typedef struct Game11C2B0Hit {
     void *object;
     u8 pad4[0x55];

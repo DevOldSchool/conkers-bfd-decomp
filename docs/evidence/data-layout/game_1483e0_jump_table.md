@@ -58,3 +58,14 @@ alignment bytes). The split sections are now `.rodata.1483e0_0`
 (`0x800A3198`), `_20` (`0x800A31B8`), `_24` (`0x800A31F8`) and `_34`
 (`0x800A3218`). ROM words `0x800A31BC..0x800A31F7` and
 `0x800A3208..0x800A3217` belong to other members and stay extern reads or unowned.
+
+## Round-36 rotation literal
+
+Matching `func_1511B7D4` adds its degree-to-radian literal (`0.017453292f`,
+ROM word `3C8EFA35` at `0x800A31CC`, formerly the extern `D_800A31CC`) after
+the hatch literal, so the object `.rodata` holds 0x20 table, 0x4 literal,
+0x4 literal, 0x10 flame literals, 0xD8 table and the 0x2C `func_1511DF6C`
+pool. The split sections are now `.rodata.1483e0_0` (`0x800A3198`), `_20`
+(`0x800A31B8`), `_24` (`0x800A31CC`), `_28` (`0x800A31F8`), `_38`
+(`0x800A3218`) and `_110` (`0x800A32F0`). ROM words `0x800A31BC..0x800A31CB`
+and `0x800A31D0..0x800A31F7` stay extern reads of other members.

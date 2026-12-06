@@ -4,11 +4,6 @@
 /*
  * Reviewed source unit: src/game/game_124260.c
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_secondary_stream_families.md
- *
- * TODO: Implement these source-unit functions:
- * - func_150F6DE4
- *
- * Unmatched members use generated GLOBAL_ASM placeholders below.
  */
 
 void func_150F739C(u8 *arg0);
@@ -74,79 +69,7 @@ typedef struct Game124260Descriptor {
 } Game124260Descriptor;
 
 void *func_10022EC0(void *, const void *, u32);
-extern f32 D_800A1BB0;
 extern Game124260Copy3 D_800A5480;
-
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_150F6DE4 CURRENT (1758) */
-void *func_150F6DE4(void *arg0) {
-    Game124260Spawn spawn;
-    Game124260Descriptor descriptor;
-    Game124260Spawn *target;
-    void *result;
-    s32 i;
-
-    spawn.owner = arg0;
-    i = 0;
-    spawn.channel = *((u8 *)arg0 + 0x3B);
-    do {
-        spawn.children[i] = 0;
-        i = (i + 1) & 0xFF;
-    } while (i < 2);
-    spawn.active = 0;
-    result = func_15149130(300, -1, 0x43, -1, 0, 0x37, 0x78, 255, 1);
-    if (result != 0) {
-        target = (Game124260Spawn *)((u8 *)result + 0x28);
-        func_10022EC0(target, &spawn, 0x78U);
-        descriptor.type = 0x4417;
-        descriptor.flags = 0x200004;
-        descriptor.field4 = 0;
-        descriptor.duration = 300;
-        descriptor.fieldC = 0;
-        descriptor.field10 = 0;
-        descriptor.color[0] = 255;
-        descriptor.color[1] = 255;
-        descriptor.color[2] = 255;
-        descriptor.color[3] = 255;
-        descriptor.opacity = 255;
-        descriptor.field2C = D_800A1BB0;
-        descriptor.field28 = D_800A1BB0;
-        descriptor.vector30 = D_800A5480;
-        descriptor.vector3C = D_800A5480;
-        descriptor.vector48 = D_800A5480;
-        descriptor.field1E = 1;
-        descriptor.field20 = 255;
-        descriptor.field22 = 1;
-        descriptor.field58 = 0x64C000;
-        descriptor.field60 = 8;
-        descriptor.field61 = 6;
-        descriptor.field62 = -1;
-        descriptor.field63 = -1;
-        descriptor.field64 = 3;
-        descriptor.field65 = 0;
-        descriptor.field5C = 0;
-        descriptor.field66 = 255;
-        descriptor.field68 = 10;
-        descriptor.amount = 100;
-        descriptor.secondary[0] = 0;
-        descriptor.secondary[1] = 0;
-        descriptor.secondary[2] = 255;
-        descriptor.secondary[3] = 255;
-        descriptor.field54 = 0.0f;
-        descriptor.field24 = 1.0f;
-        descriptor.field6C = 20.0f;
-        target->children[0] = func_15130280(&descriptor, 1, 0, 0,
-            *((u8 *)result + 0xC), *((u8 *)result + 1));
-        descriptor.secondary[0] = 255;
-        descriptor.secondary[1] = 0;
-        descriptor.secondary[2] = 0;
-        descriptor.secondary[3] = 255;
-        target->children[1] = func_15130280(&descriptor, 1, 0, 0,
-            *((u8 *)result + 0xC), *((u8 *)result + 1));
-    }
-    return result;
-}
-#endif /* CONKER_DEFERRED_CANDIDATE func_150F6DE4 */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_124260/func_150F6DE4.s")
 
 typedef struct Game124260Owner {
     s32 live;
@@ -164,11 +87,83 @@ typedef struct Game124260Child {
 } Game124260Child;
 
 typedef struct Game124260Root {
-    u8 pad0[0xE];
+    u8 unk_0;
+    u8 unk_1;
+    u8 unk_2[0xA];
+    u8 unk_C;
+    u8 unk_D;
     s16 status;
     u8 pad10[0x18];
     Game124260Spawn state;
 } Game124260Root;
+
+void *func_150F6DE4(Game124260Owner *arg0) {
+    Game124260Spawn spawn;
+    Game124260Root *result;
+    u8 i;
+
+    spawn.owner = arg0;
+    spawn.channel = arg0->channel;
+    for (i = 0; i < 2; i++) {
+        spawn.children[i] = 0;
+    }
+    spawn.active = 0;
+    result = func_15149130(300, -1, 0x43, -1, 0, 0x37, 0x78, 255, 1);
+    if (result != 0) {
+        Game124260Spawn *target = &result->state;
+
+        func_10022EC0(target, &spawn, sizeof(spawn));
+        // RULE-EXCEPTION: block, descriptor is scoped after the spawn copy so addiu $s0,$sp,0x3C stays at 0x150F6E90; declared in the if body scores 600
+        {
+            Game124260Descriptor descriptor;
+
+            descriptor.type = 0x4417;
+            descriptor.flags = 0x200004;
+            descriptor.field4 = 0;
+            descriptor.duration = 300;
+            descriptor.fieldC = 0;
+            descriptor.field10 = 0;
+            descriptor.color[0] = 255;
+            descriptor.color[1] = 255;
+            descriptor.color[2] = 255;
+            descriptor.color[3] = 255;
+            descriptor.opacity = 255;
+            descriptor.field2C = 1511.0f;
+            descriptor.field28 = 1511.0f;
+            descriptor.vector30 = D_800A5480;
+            descriptor.vector3C = D_800A5480;
+            descriptor.vector48 = D_800A5480;
+            descriptor.field1E = 1;
+            descriptor.field20 = 255;
+            descriptor.field22 = 1;
+            descriptor.field58 = 0x64C000;
+            descriptor.field60 = 8;
+            descriptor.field61 = 6;
+            descriptor.field62 = -1;
+            descriptor.field63 = -1;
+            descriptor.field64 = 3;
+            descriptor.field65 = 0;
+            descriptor.field5C = 0;
+            descriptor.field66 = 255;
+            descriptor.field68 = 10;
+            descriptor.amount = 100;
+            descriptor.secondary[0] = 0;
+            descriptor.secondary[1] = 0;
+            descriptor.secondary[2] = 255;
+            descriptor.secondary[3] = 255;
+            descriptor.field54 = 0.0f;
+            descriptor.field24 = 1.0f;
+            descriptor.field6C = 20.0f;
+            target->children[0] = func_15130280(&descriptor, 1, 0, 0, result->unk_C, result->unk_1);
+            descriptor.secondary[0] = 255;
+            descriptor.secondary[1] = 0;
+            descriptor.secondary[2] = 0;
+            descriptor.secondary[3] = 255;
+            target->children[1] = func_15130280(&descriptor, 1, 0, 0, result->unk_C, result->unk_1);
+        }
+    }
+    return result;
+}
 
 void func_15145740(void *, void *, void *, void *, f32);
 void func_15081690(void *, f32, f32, f32, f32, f32, f32, void *, f32, s32, s32, s32, s8, s32, s32);

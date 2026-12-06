@@ -2166,7 +2166,7 @@
         }
       },
       {
-        "address": "0x800A0F28",
+        "address": "0x800A0F04",
         "section": ".rodata",
         "owner": {
           "sources": [
@@ -2286,7 +2286,7 @@
         }
       },
       {
-        "address": "0x800A14FC",
+        "address": "0x800A14E8",
         "section": ".rodata",
         "owner": {
           "sources": [
@@ -2302,6 +2302,16 @@
           "sources": [
             "src/game/game_1199D0.c",
             "src/done/game/game_1199D0.c"
+          ]
+        }
+      },
+      {
+        "address": "0x800A1814",
+        "section": ".rodata",
+        "owner": {
+          "sources": [
+            "src/game/game_11C2B0.c",
+            "src/done/game/game_11C2B0.c"
           ]
         }
       },
@@ -2392,6 +2402,16 @@
           "sources": [
             "src/game/game_123D40.c",
             "src/done/game/game_123D40.c"
+          ]
+        }
+      },
+      {
+        "address": "0x800A1BB0",
+        "section": ".rodata",
+        "owner": {
+          "sources": [
+            "src/game/game_124260.c",
+            "src/done/game/game_124260.c"
           ]
         }
       },
@@ -2696,7 +2716,7 @@
         }
       },
       {
-        "address": "0x800A31F8",
+        "address": "0x800A31CC",
         "section": ".rodata.1483e0_24",
         "owner": {
           "sources": [
@@ -2706,8 +2726,18 @@
         }
       },
       {
+        "address": "0x800A31F8",
+        "section": ".rodata.1483e0_28",
+        "owner": {
+          "sources": [
+            "src/game/game_1483E0.c",
+            "src/done/game/game_1483E0.c"
+          ]
+        }
+      },
+      {
         "address": "0x800A3218",
-        "section": ".rodata.1483e0_34",
+        "section": ".rodata.1483e0_38",
         "owner": {
           "sources": [
             "src/game/game_1483E0.c",
@@ -2717,7 +2747,7 @@
       },
       {
         "address": "0x800A32F0",
-        "section": ".rodata.1483e0_10c",
+        "section": ".rodata.1483e0_110",
         "owner": {
           "sources": [
             "src/game/game_1483E0.c",
@@ -3436,6 +3466,16 @@
         }
       },
       {
+        "address": "0x800A7B60",
+        "section": ".rodata",
+        "owner": {
+          "sources": [
+            "src/game/game_1BB950.c",
+            "src/done/game/game_1BB950.c"
+          ]
+        }
+      },
+      {
         "address": "0x800A7B7C",
         "section": ".rodata",
         "owner": {
@@ -3472,6 +3512,16 @@
           "sources": [
             "src/game/game_1BFDD0.c",
             "src/done/game/game_1BFDD0.c"
+          ]
+        }
+      },
+      {
+        "address": "0x800A81C0",
+        "section": ".rodata",
+        "owner": {
+          "sources": [
+            "src/game/game_1C0B10.c",
+            "src/done/game/game_1C0B10.c"
           ]
         }
       },
@@ -3586,28 +3636,8 @@
         }
       },
       {
-        "address": "0x800A8AE8",
-        "section": ".rodata.characterflamethrower_30",
-        "owner": {
-          "sources": [
-            "src/game/effects/characterflamethrower.c",
-            "src/done/game/effects/characterflamethrower.c"
-          ]
-        }
-      },
-      {
-        "address": "0x800A8AF4",
-        "section": ".rodata.characterflamethrower_3c",
-        "owner": {
-          "sources": [
-            "src/game/effects/characterflamethrower.c",
-            "src/done/game/effects/characterflamethrower.c"
-          ]
-        }
-      },
-      {
         "address": "0x800A8AFC",
-        "section": ".rodata.characterflamethrower_40",
+        "section": ".rodata.characterflamethrower_48",
         "owner": {
           "sources": [
             "src/game/effects/characterflamethrower.c",
@@ -3726,7 +3756,7 @@
         }
       },
       {
-        "address": "0x800AA2FC",
+        "address": "0x800AA2F0",
         "section": ".rodata",
         "owner": {
           "sources": [
@@ -3856,7 +3886,7 @@
         }
       },
       {
-        "address": "0x800AA564",
+        "address": "0x800AA540",
         "section": ".rodata",
         "owner": {
           "sources": [
@@ -4116,8 +4146,18 @@
         }
       },
       {
+        "address": "0x800AB028",
+        "section": ".rodata.1fc830_0",
+        "owner": {
+          "sources": [
+            "src/game/game_1FC830.c",
+            "src/done/game/game_1FC830.c"
+          ]
+        }
+      },
+      {
         "address": "0x800AB06C",
-        "section": ".rodata",
+        "section": ".rodata.1fc830_28",
         "owner": {
           "sources": [
             "src/game/game_1FC830.c",

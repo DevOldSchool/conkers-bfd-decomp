@@ -112,3 +112,22 @@ pools move to object offsets 0x30, 0x3C and 0x40
 (`.rodata.characterflamethrower_30`, `_3c`, `_40`) at unchanged addresses. The
 object's `.rodata` is 0x50 bytes (0x4C payload). `config/data/us.json` and
 the linker size assertions follow the new section names.
+
+## func_15199C34 pool merge (round-36)
+
+`func_15199C34` updates the flame jet: it offsets the nozzle point along the
+owner's facing by `0.032f` and gives each smoke puff a `-10000.0f` motion
+limit. Its raw HI16/LO16 pairs (`0x15199D58`/`0x15199D5C` and
+`0x1519A184`/`0x1519A1A4`) load `0x800A8AE0` and `0x800A8AE4`, which the checksum-validated
+archive holds as `3D03126F` (0.032) and `C61C4000` (-10000.0). No other
+reference function loads those words.
+
+`func_15199C34` lies between `func_151987CC` and `func_1519A9A4`, so its two
+words fill the gap between the first two sub-pools and the pools up to
+`func_1519B4B8` become contiguous: the object's `.rodata` is `46C46200 ...
+451C4000 3D03126F C61C4000 467FFC00 41C1C87A 405C3079 469C4000 3DCCCCCD
+3D4CCCCD` (0x50 bytes, all payload, no data relocations). The splitter layout
+shrinks to two pools: `.rodata.characterflamethrower_0` (0x48 at 0x800A8AB0)
+and `.rodata.characterflamethrower_48` (0x8 at 0x800A8AFC, formerly `_40`);
+`0x800A8AF8` stays an extern read of `func_1519C9C4`. Both sections keep an
+exact linker payload assertion and a `config/data/us.json` record.

@@ -1,14 +1,10 @@
 #include "types.h"
 #include "game_functions.h"
+#include "game_view.h"
 
 /*
  * Reviewed source unit: src/game/game_F4D20.c
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_complete_callback_clusters.md
- *
- * TODO: Implement these source-unit functions:
- * - func_150C79BC
- *
- * Unmatched members use generated GLOBAL_ASM placeholders below.
  */
 
 typedef struct GameF4D20GlobalState {
@@ -87,50 +83,42 @@ void func_1000DE1C(s32, s32);
 void func_15179FE0(u8, s16, s16, s16, s8, u16, u16, u8, u8, u8, s32);
 extern s32 D_800887F4;
 extern f32 D_800A04D0, D_800A04D4;
-extern u8 *D_800DBFF0;
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_150C79BC CURRENT (983) */
 void func_150C79BC(s32 arg0) {
-    s32 offset;
+    s32 x;
+    s32 z;
+    s32 dy;
+    s32 distance;
+    s32 yaw;
     u8 angle;
-    f32 radius;
-    u8 *view;
-    s32 height, x, z;
-    register f32 sine;
 
-    offset = arg0 * 0x9A0;
-    view = D_800DBFF0 + offset;
-    x = (s32)*(f32 *)(view + 0x2F8) + 0x972;
-    height = (s32)*(f32 *)(view + 0x2FC);
-    z = (s32)*(f32 *)(view + 0x300) - 0x6EF;
-    if (height - 0x9C4 >= -0xC7 && x * x + z * z < 0x15F900) {
+    x = (s32)D_800DBFF0[arg0].unk2F8 + 0x972;
+    dy = (s32)D_800DBFF0[arg0].unk2FC - 0x9C4;
+    z = (s32)D_800DBFF0[arg0].unk300 - 0x6EF;
+    if (dy >= -0xC7 && x * x + z * z < 0x15F900) {
         if (D_800887F4 == 0) {
             func_1000D96C(0x5F, 0xF, 6);
             func_1000DE1C(0x10, 4);
             D_800887F4 = 1;
-            height = (s32)*(f32 *)(D_800DBFF0 + offset + 0x2FC);
         }
     } else if (D_800887F4 != 0) {
         func_1000D96C(0xF, 0x5F, 4);
         func_1000D96C(0x10, 0, 3);
         D_800887F4 = 0;
-        height = (s32)*(f32 *)(D_800DBFF0 + offset + 0x2FC);
     }
-    if (height - 0x62F < 0 && x * x + z * z < 0xC5C10 &&
-        (func_150ADA20() & 0xFFFF) < 0x2000U) {
-        z = func_150ADA20() % 900U;
+    // RULE-EXCEPTION: reuse, dy holds the height above 0x62F after 0x150C7A78 (addiu $v1,$a1,-0x62F shares dy's $v1); a separate local scores 53 (45 block-scoped)
+    dy = (s32)D_800DBFF0[arg0].unk2FC - 0x62F;
+    if (dy < 0 && x * x + z * z < 0xC5C10 && (func_150ADA20() & 0xFFFF) < 0x2000) {
+        distance = func_150ADA20() % 900U;
         angle = func_150ADA20();
-        sine = func_150489B0(angle);
-        radius = (f32)z;
-        x = (s32)(sine * radius + D_800A04D0);
-        z = (s32)(func_15048A40(angle) * radius + D_800A04D4);
-        func_15179FE0((s32)((f32)((func_150ADA20() & 0xFFFF) * 2) *
-                      0.0000152587890625f) & 0xFF,
-                      (s16)x, 0x62F, (s16)z, 7, 0x4B0, 0x25, 0xA, 0x1E, 3, 8);
+        // RULE-EXCEPTION: reuse, x and z hold the spawn position after 0x150C7BB4/0x150C7BD8 (mfc1 $s0,$ft2 / mfc1 $s1,$ft0 overwrite the offset registers); separate spawn locals score 5179
+        x = func_150489B0(angle) * (f32)distance + D_800A04D0;
+        z = func_15048A40(angle) * (f32)distance + D_800A04D4;
+        yaw = (func_150ADA20() & 0xFFFF) * 2 * (1.0f / 65536.0f);
+        func_15179FE0(yaw, x, 0x62F, z, 7, 0x4B0, 0x25, 0xA, 0x1E, 3, 8);
     }
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_150C79BC */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_F4D20/func_150C79BC.s")
+
 typedef struct GameF4D20Entry7C90 {
     union {
         s8 marker;

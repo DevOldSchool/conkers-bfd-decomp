@@ -7,7 +7,6 @@
  *
  * TODO: Implement these source-unit functions:
  * - func_150538CC
- * - func_15054F74
  * - func_1505528C
  *
  * Unmatched members use generated GLOBAL_ASM placeholders below.
@@ -243,80 +242,101 @@ void func_1505327C(u8 *, f32, f32, s32, s32);
 void func_1505A184(u16, f32, f32, f32 *, f32 *, f32 *);
 s32 func_1505A630(f32, f32, s32);
 void func_1508B20C(f32, f32, f32, f32);
-void func_10010154(s32, void *, s32, s32, s32);
+s32 func_10010154(s32, void *, s32, s32, s32);
 extern u8 D_800BE616, D_800C3E78;
 extern s32 D_800CC268, D_800BE9E4;
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_15054F74 CURRENT (989) */
-void func_15054F74(u8 *arg0) {
-    f32 offsetX;
-    f32 offsetY;
-    f32 offsetZ;
-    register f32 x, z;
-    register s32 desired;
-    register s32 step;
-    s32 kind;
+typedef struct Game80B80Actor {
+    u8 unk_0[4];
+    u8 kind;
+    u8 unk_5[0xF];
+    f32 x;
+    f32 y;
+    f32 z;
+    u8 unk_20[0x20];
+    f32 unk_40;
+    u8 unk_44[0x21];
+    u8 unk_65;
+    u8 unk_66[0x14];
+    u16 yaw;
+    u8 unk_7C[8];
     u16 mode;
+    u8 unk_86[0x9E];
+    u8 unk_124;
+    u8 unk_125[0x27];
+    f32 unk_14C;
+    f32 unk_150;
+    u8 unk_154[0xC4];
+    s32 unk_218;
+    u8 unk_21C[0x16];
+    u8 unk_232;
+    u8 unk_233[0x29];
+    s32 unk_25C;
+    u8 unk_260[0x84];
+    s32 unk_2E4;
+    u8 unk_2E8[4];
+    s32 unk_2EC;
+    u8 unk_2F0[0x3C];
+} Game80B80Actor;
 
-    kind = arg0[4];
+void func_15054F74(Game80B80Actor *arg0) {
+    s32 kind;
+
+    kind = arg0->kind;
     if (kind == 12) {
-        if (D_800C3E78 + 1 != ((u8 *)&D_800CC2D0)[arg0[0x124] * 0x32C + 0x65]) {
-            if (arg0[0x232] == 0x12) {
+        if (D_800C3E78 + 1 != ((Game80B80Actor *)&D_800CC2D0)[arg0->unk_124].unk_65) {
+            if (arg0->unk_232 == 0x12) {
                 func_15052F9C(arg0, 50.0f, 0, 4, 0, 12, 0, 8, 0, 0);
                 return;
             }
-            if ((D_800CC268 & 1) && (*(s32 *)(arg0 + 0x25C) & 0x400)) {
-                arg0[0x124] = 0;
-                func_1505327C(arg0, 39.0f, 3.0f, 0x12, 0);
+            if ((D_800CC268 & 1) && (arg0->unk_25C & 0x400)) {
+                arg0->unk_124 = 0;
+                func_1505327C((u8 *)arg0, 39.0f, 3.0f, 0x12, 0);
             }
         }
     } else if (kind == 0x4B) {
-        func_1505A184(*(u16 *)(arg0 + 0x7A) ^ 0x8000, 500.0f, 0.0f,
-            &offsetX, &offsetZ, &offsetY);
-        x = *(f32 *)(arg0 + 0x14);
-        z = *(f32 *)(arg0 + 0x1C);
-        mode = *(u16 *)(arg0 + 0x84);
-        *(u32 *)(arg0 + 0x2EC) =
-            ((u32)(s32)((f32)(s16)(s32)x + offsetX) << 16) |
-            ((u32)(s32)((f32)(s16)(s32)z + offsetZ) & 0xFFFF);
-        if (mode != 15) {
-            desired = (s16)func_1505A630(*(f32 *)((u8 *)&D_800CC2D0 + 0x14) - x,
-                z - *(f32 *)((u8 *)&D_800CC2D0 + 0x1C), 0);
+        f32 offsetX;
+        f32 offsetY;
+        f32 offsetZ;
+        s16 target;
+        u16 yaw;
+        s16 high;
+        s16 low;
+
+        func_1505A184(arg0->yaw ^ 0x8000, 500.0f, 0.0f, &offsetX, &offsetZ, &offsetY);
+        high = (s16)arg0->x + offsetX;
+        low = (s16)arg0->z + offsetZ;
+        arg0->unk_2EC = (high << 16) | (u16)low;
+        if (arg0->mode != 15) {
+            target = func_1505A630(((Game80B80Actor *)&D_800CC2D0)->x - arg0->x, arg0->z - ((Game80B80Actor *)&D_800CC2D0)->z, 0);
         } else {
-            desired = (s16)(*(u16 *)(arg0 + 0x7A) - 0x800);
+            target = arg0->yaw - 0x800;
         }
-        step = *(u16 *)(arg0 + 0x7A);
-        desired = (s16)(desired - step);
-        *(u16 *)(arg0 + 0x7A) = step + desired / 3;
-        *(f32 *)(arg0 + 0x14C) = 2.0f;
-        *(f32 *)(arg0 + 0x150) = 2.0f;
-        *(f32 *)(arg0 + 0x40) = 90.0f;
-        return;
+        yaw = arg0->yaw;
+        // RULE-EXCEPTION: reuse, target holds the yaw delta; a separate s16 delta grows the frame 0x58->0x60 (score 191)
+        target -= yaw;
+        target /= 3;
+        arg0->yaw = yaw + target;
+        arg0->unk_14C = 2.0f;
+        arg0->unk_150 = 2.0f;
+        arg0->unk_40 = 90.0f;
     } else if (kind == 0x1B || kind == 0x7E) {
-        desired = *(s32 *)(arg0 + 0x2E4);
-        if (desired != 0) {
+        if (arg0->unk_2E4 != 0) {
             if (D_800BE616 != 0) {
-                func_1508B20C(*(f32 *)(arg0 + 0x14), *(f32 *)(arg0 + 0x18),
-                    *(f32 *)(arg0 + 0x1C), 900.0f);
-                desired = *(s32 *)(arg0 + 0x2E4);
+                func_1508B20C(arg0->x, arg0->y, arg0->z, 900.0f);
             }
-            step = D_800BE9E4;
-            if (step < desired) {
-                if (desired >= 120 && desired < (s32)((u32)step + 120)) {
+            if (D_800BE9E4 < arg0->unk_2E4) {
+                if (arg0->unk_2E4 >= 120 && arg0->unk_2E4 < D_800BE9E4 + 120) {
                     func_10010154(0x3A1, arg0, 0x7D00, 500, 1000);
-                    step = D_800BE9E4;
-                    desired = *(s32 *)(arg0 + 0x2E4);
                 }
-                *(s32 *)(arg0 + 0x2E4) = (u32)desired - (u32)step;
-                return;
+                arg0->unk_2E4 -= D_800BE9E4;
+            } else {
+                arg0->unk_232 = 6;
+                arg0->unk_218 = 0;
             }
-            arg0[0x232] = 6;
-            *(s32 *)(arg0 + 0x218) = 0;
         }
     }
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_15054F74 */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_80B80/func_15054F74.s")
 
 void func_15055260(void *arg0, void *arg1, s32 arg2) {
     func_150335C8(arg0, arg1, 0x4D, arg2, 0, 0);
