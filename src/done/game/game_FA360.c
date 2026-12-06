@@ -4,11 +4,6 @@
 /*
  * Reviewed source unit: src/game/game_FA360.c
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_pointer_selected_segments_extended.md
- *
- * TODO: Implement these source-unit functions:
- * - func_150CD59C
- *
- * Unmatched members use generated GLOBAL_ASM placeholders below.
  */
 
 typedef struct GameFA360Range {
@@ -200,67 +195,78 @@ void func_150A7960(void *, f32, f32, f32, f32 *, f32 *, f32 *);
 void func_150A8050(void *, f32, f32, f32);
 void func_151D5D60(void *, s16, s32, void **, u8 *);
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_150CD59C */
-void *func_150CD59C(u8 *arg0, s16 arg1) {
-    f32 zero;
-    void *vertices;
-    void *base;
-    f32 matrix[16];
-    f32 corners[4][3];
-    u8 i;
-    u8 fresh;
+typedef struct GameFA360Billboard {
+    u8 unk_0[0x2C];
+    f32 width, height, x, y, z, rx, ry, rz;
+    f32 offsetX, offsetY, offsetZ;
+    u8 unk_58[0x68];
+    u8 templateData[0x40];
+    u8 *buffers[1];
+    u8 unk_104[0x10];
+    f32 timer;
+} GameFA360Billboard;
 
-    func_151D5D60(arg0 + 0x100, arg1, 0x40, &vertices, &fresh);
-    base = vertices;
-    if (vertices != 0) {
-        if (fresh != 0) {
-            func_10022EC0(((u8 **)(arg0 + 0x100))[arg1], arg0 + 0xC0, 0x40U);
-            func_10022EC0(((u8 **)(arg0 + 0x100))[arg1] + 0x40, arg0 + 0xC0, 0x40U);
-        }
-    } else {
-        return 0;
-    }
-    zero = 0.0f;
+typedef struct GameFA360Vertex {
+    s16 x, y, z, flag;
+    u8 other[8];
+} GameFA360Vertex;
+
+void *func_150CD59C(GameFA360Billboard *arg0, s16 arg1) {
+    f32 *translation;
+    GameFA360Vertex *vertices;
+    void *result;
+    f32 matrix[4][4];
+    f32 coords[4][3];
+    u8 index;
+
     {
-        f32 *translation = &matrix[12];
+        u8 fresh;
 
-        corners[0][0] = *(f32 *)(arg0 + 0x2C);
-        corners[0][1] = *(f32 *)(arg0 + 0x30);
-        corners[0][2] = zero;
-        corners[1][0] = -*(f32 *)(arg0 + 0x2C);
-        corners[1][1] = *(f32 *)(arg0 + 0x30);
-        corners[1][2] = zero;
-        corners[2][0] = -*(f32 *)(arg0 + 0x2C);
-        corners[2][1] = -*(f32 *)(arg0 + 0x30);
-        corners[2][2] = zero;
-        corners[3][0] = *(f32 *)(arg0 + 0x2C);
-        corners[3][1] = -*(f32 *)(arg0 + 0x30);
-        corners[3][2] = zero;
-        func_150A8050(matrix, *(f32 *)(arg0 + 0x40),
-                     *(f32 *)(arg0 + 0x44), *(f32 *)(arg0 + 0x48));
-        translation[0] = *(f32 *)(arg0 + 0x34);
-        translation[1] = *(f32 *)(arg0 + 0x38);
-        translation[2] = *(f32 *)(arg0 + 0x3C);
-        if (*(f32 *)(arg0 + 0x114) < zero) {
-            translation[0] += *(f32 *)(arg0 + 0x4C);
-            translation[1] += *(f32 *)(arg0 + 0x50);
-            translation[2] += *(f32 *)(arg0 + 0x54);
-        }
-        for (i = 0; i < 4; i++) {
-            f32 *point = corners[i];
-            func_150A7960(matrix, point[0], point[1], zero,
-                         &point[0], &point[1], &point[2]);
-            *(s16 *)vertices = (s32)point[0];
-            *(s16 *)((u8 *)vertices + 2) = (s32)point[1];
-            *(s16 *)((u8 *)vertices + 4) = (s32)point[2];
-            *(s16 *)((u8 *)vertices + 6) = 0;
-            vertices = (u8 *)vertices + 0x10;
+        func_151D5D60(arg0->buffers, arg1, 0x40, (void **)&vertices, &fresh);
+        result = vertices;
+        if (vertices != 0) {
+            if (fresh != 0) {
+                func_10022EC0(arg0->buffers[arg1], arg0->templateData, 0x40);
+                func_10022EC0(arg0->buffers[arg1] + 0x40, arg0->templateData, 0x40);
+            }
+        } else {
+            return 0;
         }
     }
-    return base;
+    coords[0][0] = arg0->width;
+    coords[0][1] = arg0->height;
+    coords[0][2] = 0.0f;
+    coords[1][0] = -arg0->width;
+    coords[1][1] = arg0->height;
+    coords[1][2] = 0.0f;
+    coords[2][0] = -arg0->width;
+    coords[2][1] = -arg0->height;
+    coords[2][2] = 0.0f;
+    coords[3][0] = arg0->width;
+    coords[3][1] = -arg0->height;
+    coords[3][2] = 0.0f;
+    func_150A8050(matrix, arg0->rx, arg0->ry, arg0->rz);
+    translation = matrix[3];
+    translation[0] = arg0->x;
+    translation[1] = arg0->y;
+    translation[2] = arg0->z;
+    if (arg0->timer < 0.0f) {
+        translation[0] += arg0->offsetX;
+        translation[1] += arg0->offsetY;
+        translation[2] += arg0->offsetZ;
+    }
+    for (index = 0; index < 4; index++) {
+        f32 *point = coords[index];
+
+        func_150A7960(matrix, point[0], point[1], 0.0f, &point[0], &point[1], &point[2]);
+        vertices->x = (s32)point[0];
+        vertices->y = (s32)point[1];
+        vertices->z = (s32)point[2];
+        vertices->flag = 0;
+        vertices++;
+    }
+    return result;
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_150CD59C */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_FA360/func_150CD59C.s")
 typedef struct {
     s32 countBase, countRange;
     Vec3f position;
