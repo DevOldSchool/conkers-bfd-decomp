@@ -632,6 +632,16 @@
         }
       },
       {
+        "address": "0x8008D4F0",
+        "section": ".data",
+        "owner": {
+          "sources": [
+            "src/game/game_1B4A90.c",
+            "src/done/game/game_1B4A90.c"
+          ]
+        }
+      },
+      {
         "address": "0x8008D580",
         "section": ".data",
         "owner": {

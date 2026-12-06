@@ -54,6 +54,7 @@ Bytes between the last object and the end are zero (object alignment).
 | `game_18A8F0` (partial) | `0x8008B090`-`0x8008B0D0` | 60 | 12-entry and 3-entry callback tables |
 | `effects/colourframebuffer` | `0x8008B0D0`-`0x8008B0F0` | 32 | three callback tables |
 | `game_19EDA0` | `0x8008CC20`-`0x8008CC30` | 3 (4) | `u8[3]` `{0x45, 0x53, 0x68}`: the initializer of the local `colors` array in `func_151718F0` |
+| `game_1B4A90` (partial) | `0x8008D4F0`-`0x8008D580` | 140 | two display lists, a four-vertex quad and the degrees-to-radians `f32` static of `func_15187D6C` |
 | `game_1B5CC0` (partial) | `0x8008D580`-`0x8008D5A0` | 24 | three two-entry callback tables |
 | `game_1B74A0` (partial) | `0x8008D5A0`-`0x8008D5B0` | 16 | four-entry callback table |
 | `game_1B7870` | `0x8008D5B0`-`0x8008D5C0` | 16 | two index pairs |
@@ -105,6 +106,21 @@ the next unit: the data pointers at `0x8008B7C4` and `0x8008C254` reference
 `0x8008CC30` (and `0x8008B7D8`/`0x8008C268` reference `0x8008CC58`), and those
 table entries carry the callbacks `0x15171FC0`/`0x151720C4`, which are
 `game_19F150` functions.
+
+`game_1B4A90` does not meet the start rule on references alone: its first
+referenced address is `0x8008D538`. Content fixes the start at `0x8008D4F0`.
+`game_1B1600`, the unit directly before it, ends its `.data` with the ten-entry
+callback table at `0x8008D4C0` (targets `0x15185554`-`0x15185DAC`, all
+`game_1B1600` functions) and two zero words through `0x8008D4EC`. The display
+lists at `0x8008D4F0` (six commands, `gsSPEndDisplayList` at `0x8008D518`) and
+`0x8008D520` (three commands, end at `0x8008D530`) have no code reference; the
+only data words that point at them are in the record at `0x8008B5E0`, which
+carries the callbacks `0x15187978` and `0x15187A98`, both `game_1B4A90`
+functions. `func_15187A98` loads the four vertices at `0x8008D538` with
+`gsSPVertex(D_8008D538, 4, 0)` (`0x01004008`), which ends them at `0x8008D578`.
+`func_15187D6C` reads the `f32` at `0x8008D578` as a function-scope static
+(score 0; the `extern` form scores 120), `0x8008D57C` is zero, and
+`game_1B5CC0`'s callback table starts at `0x8008D580`.
 
 `game_1897A0` and `game_188F90` each index an update and an action table with
 the byte fields at `0x38` and `0x39` of their state; `game_188F90`'s pair ends

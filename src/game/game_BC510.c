@@ -11,7 +11,6 @@
  * Boundary evidence: docs/evidence/boundaries/game/mapping/game_remaining_upstream_c_groups.md
  *
  * TODO: Implement these source-unit functions:
- * - func_1508F9F4
  * - func_1509093C
  * - func_150918EC
  * - func_15093B58
@@ -227,49 +226,68 @@ void func_1508F9C4(void) {
     D_800D2456 += 1;
 }
 
-extern u8 D_800CC2D0[];
+typedef struct GameBC510Player {
+    u8 unk_00[0xAD];
+    u8 unk_AD;
+    u8 unk_AE[4];
+    u16 unk_B2;
+} GameBC510Player;
+
+extern GameBC510Player D_800CC2D0;
 extern s32 D_800BE9E4;
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_1508F9F4 CURRENT (4979) */
 void func_1508F9F4(void) {
     GameBC510Entry *entry;
     s32 timer;
+    // RULE-EXCEPTION: uninitialised read, enabled stays unset when duration != 0 (lw t2,0x44(sp) at 0x1508FB30 reads a slot stored only on the other paths); enabled = 1 there scores 1600
     s32 enabled;
+    // RULE-EXCEPTION: reuse, value holds the D_800D24C0 countdown and then the player level (lui v1,%hi(D_800CC2D0) at 0x1508FA28 moves); a separate counter local scores 729
     s32 value;
+    // RULE-EXCEPTION: uninitialised read, duration stays unset when value < 0x5B (lw s7,0x3C(sp) at 0x1508FABC reloads its never-stored slot); duration = 0 there scores 347
     s32 duration;
-    s32 i;
     s32 step;
-    f32 wave;
+    s32 k;
 
-    if (D_800D24C0 != 0) {
-        timer = D_800D24C0 - D_800BE9E4;
-        if (timer < 0) timer = 0;
-        D_800D24C0 = timer;
+    value = D_800D24C0;
+    if (value != 0) {
+        // RULE-EXCEPTION: in-place update, value is decremented after the copy (lui v1,%hi(D_800CC2D0) at 0x1508FA28 moves); value = D_800D24C0 - D_800BE9E4 inside the test scores 750
+        value -= D_800BE9E4;
+        if (value < 0) {
+            value = 0;
+        }
+        D_800D24C0 = value;
     }
-    if (D_800CC2D0[0xAD] != 0) {
-        value = *(u16 *)(D_800CC2D0 + 0xB2);
+    if (D_800CC2D0.unk_AD != 0) {
+        value = D_800CC2D0.unk_B2;
     } else {
         value = 0;
     }
-    /* The original leaves enabled and duration unset on some paths. */
     if (value >= 0x5B) {
         duration = value / 240;
-        if (duration >= 7) duration = 6;
+        if (duration >= 7) {
+            duration = 6;
+        }
+        // RULE-EXCEPTION: in-place update, duration steps through 6 - duration and * 9 in s7 (bnez at; li t8,6 at 0x1508FA90); (6 - duration) * 9 scores 1475
         duration = 6 - duration;
         duration *= 9;
-        if (duration == 0) enabled = 0;
+        if (duration == 0) {
+            enabled = 0;
+        }
     } else {
         enabled = 0;
     }
-    entry = (GameBC510Entry *)D_800D2460;
-    do {
+    for (k = 0; k < 6; k++) {
+        entry = &D_800D2460[k];
         if (entry->state == 2) {
-            timer = entry->timer - D_800BE9E4;
-            if (timer <= 0) {
-                timer = 6;
+            s32 left = entry->timer;
+
+            // RULE-EXCEPTION: in-place update, left is decremented after the copy (lh v0,0xA(s0) at 0x1508FAE0 moves); a combined initializer scores 465
+            left -= D_800BE9E4;
+            if (left <= 0) {
+                left = 6;
                 entry->state = 3;
             }
-            entry->timer = timer;
+            entry->timer = left;
         }
         switch (entry->state) {
         case 0:
@@ -280,57 +298,66 @@ void func_1508F9F4(void) {
                 entry->y = 0x60;
                 entry->size = 0;
                 entry->acceleration = 0;
-                value = func_150ADA20();
-                entry->angle = value;
+                entry->angle = func_150ADA20();
                 entry->radius = 0x500;
-                entry->originX = 0xFC - ((s32)(func_15048A40(value) * (f32)entry->radius) >> 8);
+                entry->originX = 0xFC - ((s32)(func_15048A40(entry->angle) * (f32)entry->radius) >> 8);
                 entry->phase = 0;
                 entry->timer = duration;
             }
             break;
-        case 1:
-            timer = entry->size + D_800BE9E4 * 200;
-            if (timer >= 0x666) {
+        case 1: {
+            s32 size = entry->size;
+
+            // RULE-EXCEPTION: in-place update, size grows after the copy (lw t2,0(s2) at 0x1508FB14 moves); a combined initializer scores 315
+            size += D_800BE9E4 * 200;
+            if (size >= 0x666) {
                 entry->state = 2;
-                timer = 0x666;
+                size = 0x666;
             }
-            entry->size = timer;
-            break;
-        case 2:
-            step = D_800BE9E4;
-            value = entry->acceleration;
-            i = 0;
-            if (value < 0x20) {
-                value += step;
-                if (value >= 0x21) value = 0x20;
-                entry->acceleration = value;
-                value = (u8)value;
-            }
-            entry->y -= (step * value) >> 4;
-            timer = entry->size;
-            if (step > 0) {
-                do {
-                    i++;
-                    timer = (timer * 0x104) >> 8;
-                } while (i < step);
-            }
-            entry->size = timer;
-            value = entry->angle + step * 5;
-            entry->angle = value;
-            entry->radius += step * 30;
-            wave = func_15048A40(value) * (f32)entry->radius;
-            entry->phase += D_800BE9E4 * 10;
-            entry->x = ((s32)wave >> 8) + entry->originX;
-            break;
-        case 3:
-            if (entry->timer == 0) entry->state = 0;
+            entry->size = size;
             break;
         }
-        entry++;
-    } while (entry != (GameBC510Entry *)&D_800D24C0);
+        case 2: {
+            s32 i;
+            s32 accel;
+
+            step = D_800BE9E4;
+            accel = entry->acceleration;
+            i = 0;
+            if (accel < 0x20) {
+                accel += step;
+                if (accel >= 0x21) {
+                    accel = 0x20;
+                }
+                entry->acceleration = accel;
+            }
+            {
+                s32 y = entry->y;
+
+                // RULE-EXCEPTION: in-place update, y drops after the copy (lh t4,0xA(s0) at 0x1508FB24 moves); a combined initializer scores 250
+                y -= (step * entry->acceleration) >> 4;
+                entry->y = y;
+            }
+            timer = entry->size;
+            while (i < step) {
+                i++;
+                timer = (timer * 0x104) >> 8;
+            }
+            entry->size = timer;
+            entry->angle += step * 5;
+            entry->radius += step * 30;
+            entry->x = ((s32)(func_15048A40(entry->angle) * entry->radius) >> 8) + entry->originX;
+            entry->phase += D_800BE9E4 * 10;
+        }
+            break;
+        case 3:
+            if (entry->timer == 0) {
+                entry->state = 0;
+            }
+            break;
+        }
+    }
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_1508F9F4 */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_BC510/func_1508F9F4.s")
 typedef struct GameBC510Command {
     u32 w0;
     u32 w1;

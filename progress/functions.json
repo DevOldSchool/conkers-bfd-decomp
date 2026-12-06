@@ -30984,17 +30984,16 @@
       "symbol": "func_1508F9C4"
     },
     {
-      "deferred": {
-        "candidate_preserved": true,
-        "current_score": 4979,
-        "reason": "CURRENT4979 after three scored finishes plus one compile repair and two probe batches. Wave lifetime recovers frame50; raw step snapshot removes repeated delta loads. Register allocation, duration multiplication and branch scheduling remain; index reuse regressed. Original uninitialized stack paths preserved; no shared dependencies.",
-        "recorded_revision": "working-tree"
-      },
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "current_differences": 0,
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 836,
-          "state": "raw_asm",
+          "state": "matched",
           "symbol": "func_1508F9F4",
           "vram": "0x1508F9F4"
         }
@@ -51649,17 +51648,16 @@
       "symbol": "func_15187A98"
     },
     {
-      "deferred": {
-        "candidate_preserved": true,
-        "current_score": 2074,
-        "reason": "Manual floating-point matrix candidate CURRENT (2074): frame 0x40 vs 0x48, arg3 spills rather than early mtc1 to fs0, and later FP register/expression scheduling differs. Needs an evidence-backed lifetime/source-shape revision.",
-        "recorded_revision": "working-tree"
-      },
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "current_differences": 0,
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 340,
-          "state": "raw_asm",
+          "state": "matched",
           "symbol": "func_15187D6C",
           "vram": "0x15187D6C"
         }
