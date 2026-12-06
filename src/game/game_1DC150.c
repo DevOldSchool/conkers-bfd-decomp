@@ -37,7 +37,7 @@ void *func_15136698(f32, f32, u8, u8, s16, void *, void *, u8, u8, u8, s32);
 extern f32 D_800A9DA8, D_800A9DAC, D_800A9DB0, D_800A9DB4, D_800A9DB8;
 extern f32 D_800A9DBC, D_800A9DC0, D_800A9DC4, D_800A9DC8;
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_151AECA0 CURRENT (12471) */
+#if 0 /* CONKER_DEFERRED_CANDIDATE func_151AECA0 CURRENT (12830) */
 void func_151AECA0(Game1DC150Actor *arg0, s32 arg1, s32 arg2) {
     Game1DC150Hit hit;
     Game1DC150Params params;
@@ -97,7 +97,7 @@ void func_151AECA0(Game1DC150Actor *arg0, s32 arg1, s32 arg2) {
             point.y = hit.height + 10.0f;
             if (func_150ADA20() & 1) {
                 randomA = func_150ADA68();
-                func_151D9B8C(0, randomA * 4.5f + 15.0f, (u32) (func_150ADA68() * 100.0f + 155.0f) & 255, (s32) hit.vertices, &point.x, 100, 0, 1, 0, channel, arg2);
+                func_151D9B8C(0, randomA * 4.5f + 15.0f, (u32) (func_150ADA68() * 100.0f + 155.0f), (s32) hit.vertices, &point.x, 100, 0, 1, 0, channel, arg2);
             } else {
                 randomA = func_150ADA68();
                 func_151DAB58(0, randomA * D_800A9DBC + D_800A9DC0, (u32) (func_150ADA68() * 100.0f + 155.0f) & 255, &point.x, 1, (u8) channel, arg2);

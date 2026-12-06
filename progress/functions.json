@@ -91914,8 +91914,8 @@
     {
       "deferred": {
         "candidate_preserved": true,
-        "current_score": 12471,
-        "reason": "CURRENT 12471; initial typed candidate compiles, frame 0x160 matches. Remaining loop-invariant hoisting, saved-register allocation, four vector stack homes and scheduling differ across 228 rows. No bounded local revision supported; next hypothesis is loop/control expression shape to avoid hoisted constants. One finish, zero revisions.",
+        "current_score": 12830,
+        "reason": "round-37: callee func_151D9B8C prototype narrowed to u8/s16 (reference arg-home widths); dropped the now-redundant & 255 on arg2 so the parked candidate does not regress",
         "recorded_revision": "working-tree"
       },
       "overlay": "game",
