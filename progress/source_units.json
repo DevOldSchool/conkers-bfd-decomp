@@ -2936,15 +2936,15 @@
         "func_1501175C",
         "func_15011A78"
       ],
-      "integration": "mixed",
+      "integration": "c",
       "regions": {
         "us": {
           "end": "0x11B00",
           "start": "0x113E0",
-          "state": "candidate"
+          "state": "complete"
         }
       },
-      "source": "src/game/game_3E890.c"
+      "source": "src/done/game/game_3E890.c"
     },
     {
       "boundary_evidence": {
@@ -12310,15 +12310,15 @@
         "func_150EF910",
         "func_150EFA4C"
       ],
-      "integration": "mixed",
+      "integration": "c",
       "regions": {
         "us": {
           "end": "0xEFB80",
           "start": "0xEF7B0",
-          "state": "candidate"
+          "state": "complete"
         }
       },
-      "source": "src/game/game_11CC60.c"
+      "source": "src/done/game/game_11CC60.c"
     },
     {
       "boundary_evidence": {

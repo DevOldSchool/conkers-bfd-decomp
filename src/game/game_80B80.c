@@ -251,31 +251,52 @@ typedef struct Game80B80Actor {
     u8 unk_0[4];
     u8 kind;
     u8 unk_5[0xF];
-    f32 x;
-    f32 y;
-    f32 z;
-    u8 unk_20[0x20];
+    Vec3f pos;
+    f32 unk_20;
+    f32 unk_24;
+    f32 unk_28;
+    Vec3f prevPos;
+    u8 unk_38[0x4];
+    f32 unk_3C;
     f32 unk_40;
     u8 unk_44[0x21];
     u8 unk_65;
-    u8 unk_66[0x14];
+    u8 unk_66[0x10];
+    u16 unk_76;
+    u8 unk_78[0x2];
     u16 yaw;
-    u8 unk_7C[8];
+    u8 unk_7C[0x3];
+    u8 unk_7F;
+    u8 unk_80[0x3];
+    u8 unk_83;
     u16 mode;
-    u8 unk_86[0x9E];
+    u8 unk_86[0x32];
+    f32 unk_B8;
+    u8 unk_BC[0x14];
+    u8 unk_D0;
+    u8 unk_D1[0x33];
+    u8 unk_104;
+    u8 unk_105[0x13];
+    f32 unk_118;
+    u8 unk_11C[0x8];
     u8 unk_124;
     u8 unk_125[0x27];
     f32 unk_14C;
     f32 unk_150;
-    u8 unk_154[0xC4];
+    u8 unk_154[0x2C];
+    f32 unk_180;
+    s32 unk_184;
+    u8 unk_188[0x90];
     s32 unk_218;
     u8 unk_21C[0x16];
     u8 unk_232;
     u8 unk_233[0x29];
     s32 unk_25C;
-    u8 unk_260[0x84];
+    u8 unk_260[0x18];
+    u16 unk_278;
+    u8 unk_27A[0x6A];
     s32 unk_2E4;
-    u8 unk_2E8[4];
+    u8 unk_2E8[0x4];
     s32 unk_2EC;
     u8 unk_2F0[0x3C];
 } Game80B80Actor;
@@ -305,11 +326,11 @@ void func_15054F74(Game80B80Actor *arg0) {
         s16 low;
 
         func_1505A184(arg0->yaw ^ 0x8000, 500.0f, 0.0f, &offsetX, &offsetZ, &offsetY);
-        high = (s16)arg0->x + offsetX;
-        low = (s16)arg0->z + offsetZ;
+        high = (s16)arg0->pos.x + offsetX;
+        low = (s16)arg0->pos.z + offsetZ;
         arg0->unk_2EC = (high << 16) | (u16)low;
         if (arg0->mode != 15) {
-            target = func_1505A630(((Game80B80Actor *)&D_800CC2D0)->x - arg0->x, arg0->z - ((Game80B80Actor *)&D_800CC2D0)->z, 0);
+            target = func_1505A630(((Game80B80Actor *)&D_800CC2D0)->pos.x - arg0->pos.x, arg0->pos.z - ((Game80B80Actor *)&D_800CC2D0)->pos.z, 0);
         } else {
             target = arg0->yaw - 0x800;
         }
@@ -324,7 +345,7 @@ void func_15054F74(Game80B80Actor *arg0) {
     } else if (kind == 0x1B || kind == 0x7E) {
         if (arg0->unk_2E4 != 0) {
             if (D_800BE616 != 0) {
-                func_1508B20C(arg0->x, arg0->y, arg0->z, 900.0f);
+                func_1508B20C(arg0->pos.x, arg0->pos.y, arg0->pos.z, 900.0f);
             }
             if (D_800BE9E4 < arg0->unk_2E4) {
                 if (arg0->unk_2E4 >= 120 && arg0->unk_2E4 < D_800BE9E4 + 120) {
@@ -342,40 +363,6 @@ void func_15054F74(Game80B80Actor *arg0) {
 void func_15055260(void *arg0, void *arg1, s32 arg2) {
     func_150335C8(arg0, arg1, 0x4D, arg2, 0, 0);
 }
-typedef struct Game80B80Projectile {
-    u8 unk_00[0x14];
-    Vec3f pos;
-    f32 unk_20;
-    f32 unk_24;
-    f32 unk_28;
-    Vec3f prevPos;
-    u8 unk_38[0x4];
-    f32 unk_3C;
-    f32 unk_40;
-    u8 unk_44[0x32];
-    u16 unk_76;
-    u8 unk_78[0x7];
-    u8 unk_7F;
-    u8 unk_80[0x3];
-    u8 unk_83;
-    u8 unk_84[0x34];
-    f32 unk_B8;
-    u8 unk_BC[0x14];
-    u8 unk_D0;
-    u8 unk_D1[0x33];
-    u8 unk_104;
-    u8 unk_105[0x13];
-    f32 unk_118;
-    u8 unk_11C[0x64];
-    f32 unk_180;
-    s32 unk_184;
-    u8 unk_188[0xF0];
-    u16 unk_278;
-    u8 unk_27A[0x6A];
-    s32 unk_2E4;
-    u8 unk_2E8[0x44];
-} Game80B80Projectile;
-
 s32 func_10010F88(s32, u16, s32, s32, s32, s32, s32, s32, s32, s32);
 void func_10010630(u16, void *, s32, s32, s32);
 void func_10010A3C(s32);
@@ -397,11 +384,11 @@ extern f32 D_80099410;
 extern f32 D_80099414;
 extern s32 D_800D1580;
 
-void func_1505528C(Game80B80Projectile *arg0) {
+void func_1505528C(Game80B80Actor *arg0) {
     f32 x;
     f32 y;
     f32 z;
-    f32 prevY;
+    f32 oldY;
     s32 kind;
     f32 floor;
     s32 flags;
@@ -428,16 +415,15 @@ void func_1505528C(Game80B80Projectile *arg0) {
             s32 hit;
 
             floor = 25.0f;
-
-            if (arg0->unk_24 != 0.0f && (arg0->unk_20 > 0.0f || arg0->unk_28 > floor)) {
-            arg0->unk_B8 = -func_150484A0(arg0->unk_20, arg0->unk_3C) * D_80099408;
-        }
-        hit = func_15081574((s32)arg0, 40.0f, 10.0f, &target, 0xF, 0x53);
-        if (hit != 0) {
-            func_15055260(arg0, target, hit - 1);
-            func_15060F28((u8 *)arg0, 1);
-            return;
-        }
+            if (arg0->unk_24 && (arg0->unk_20 > 0.0f || arg0->unk_28 > floor)) {
+                arg0->unk_B8 = -func_150484A0(arg0->unk_20, arg0->unk_3C) * D_80099408;
+            }
+            hit = func_15081574((s32)arg0, 40.0f, 10.0f, &target, 0xF, 0x53);
+            if (hit != 0) {
+                func_15055260(arg0, target, hit - 1);
+                func_15060F28((u8 *)arg0, 1);
+                return;
+            }
         }
         break;
     case 0x4E:
@@ -473,6 +459,7 @@ void func_1505528C(Game80B80Projectile *arg0) {
     } else if (x != arg0->pos.x || y != arg0->pos.y || z != arg0->pos.z) {
         flags = 1;
         if (kind == 0x1F && arg0->unk_2E4 != 2) {
+            // RULE-EXCEPTION: value-neutral cast, the reference masks the sound id (andi t3,a0,0xffff at +0x36c); without the cast scores 780
             func_10010344((u16)(func_150ADA20() % 5 + 0x3A4), arg0, 0x7D00, 0x1F4, 0x9C4);
         }
     }
@@ -493,8 +480,9 @@ void func_1505528C(Game80B80Projectile *arg0) {
                 func_1506E5FC();
             }
             arg0->unk_24 = 0.0f;
-            prevY = arg0->pos.y;
-            t = prevY - arg0->prevPos.y;
+            // RULE-EXCEPTION: once-used copy, the reference loads pos.y (lwc1 $f2,24(s0) at +0x444) before prevPos.y; t = arg0->pos.y - arg0->prevPos.y scores 657 (555 with oldY left declared)
+            oldY = arg0->pos.y;
+            t = oldY - arg0->prevPos.y;
             arg0->unk_20 = 0.0f;
             arg0->unk_3C = 0.0f;
             arg0->pos.y = arg0->unk_180 + floor;
