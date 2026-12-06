@@ -5,11 +5,6 @@
 /*
  * Reviewed source unit: src/game/game_1BDC20.c
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_owner_particle_lifecycle.md
- *
- * TODO: Implement these source-unit functions:
- * - func_15191520
- *
- * Unmatched members use generated GLOBAL_ASM placeholders below.
  */
 
 void *func_10022EC0(void *, const void *, u32);
@@ -79,6 +74,13 @@ typedef struct Game1BDC20Emitter {
     s16 lifeRange;
 } Game1BDC20Emitter;
 
+typedef struct Game1BDC20Contact {
+    f32 groundY;
+    u8 unk_4[0x19];
+    u8 surface;
+    u8 unk_1E[6];
+} Game1BDC20Contact;
+
 typedef struct Game1BDC20Motion {
     f32 velocity[3];
     f32 gravity;
@@ -95,20 +97,27 @@ typedef struct Game1BDC20Motion {
     u8 unk_25[3];
     Game1BDC20Pair low;
     Game1BDC20Pair high;
-    u8 orientation[0x24];
+    Game1BDC20Contact contact;
     u8 owner;
     u8 unk_5D[3];
 } Game1BDC20Motion;
 
 typedef struct Game1BDC20Particle {
-    u8 unk_0[0x1C];
+    u8 unk_0;
+    u8 unk_1;
+    u8 unk_2[0xA];
+    u8 unk_C;
+    u8 unk_D[0xF];
     s16 delay;
-    u8 unk_1E[0x16];
+    u8 unk_1E[0xE];
+    f32 width;
+    f32 height;
     Vec3f position;
     Vec3f previous;
     u8 unk_4C[0xC];
     s32 flags;
-    u8 unk_5C[0xB4];
+    u8 alpha;
+    u8 unk_5D[0xB3];
     Game1BDC20Motion motion;
 } Game1BDC20Particle;
 
@@ -284,7 +293,7 @@ void func_15190898(void *arg0) {
                         motion.spin = 0.0f;
                         motion.dragB = drag;
                         motion.shape = emitter->shape;
-                        func_1504715C(motion.orientation, self->spawn.actor);
+                        func_1504715C(&motion.contact, self->spawn.actor);
                         motion.owner = self->owner;
                         packet.kind = D_800AB310[self->owner];
                         packet.flags = 0x1001;
@@ -475,69 +484,63 @@ void func_151DBCBC(u8, f32, s16, s32, f32 *, u8, s32);
 void func_151D9B8C(u8, f32, s32, s32, f32 *, s32, s32, s32, s32, s32, s32);
 extern f32 D_800BE9A4, D_800A801C, D_800A8020;
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_15191520 CURRENT (5362) */
-s32 func_15191520(u8 *arg0) {
+s32 func_15191520(Game1BDC20Particle *arg0) {
     f32 dx;
     f32 dz;
     f32 dy;
+    Game1BDC20Motion *motion;
     s8 alive;
-    volatile f32 oldY;
-    volatile f32 oldZ;
-    volatile f32 oldX;
-    f32 position[3];
-    f32 *motion;
-    f32 damping;
-    volatile f32 oldVelocityY;
-    volatile f32 acceleration;
+    f32 oldY;
+    f32 oldZ;
+    f32 oldX;
 
-    oldY = *(f32 *)(arg0 + 0x38);
-    oldX = *(f32 *)(arg0 + 0x110);
-    motion = (f32 *)(arg0 + 0x110);
-    oldZ = *(f32 *)(arg0 + 0x118);
+    oldY = arg0->position.y;
+    motion = &arg0->motion;
+    oldX = motion->velocity[0];
     alive = 1;
-    damping = *(f32 *)(arg0 + 0x120);
-    *(f32 *)(arg0 + 0x110) = oldX * (damping * D_800BE9A4);
-    *(f32 *)(arg0 + 0x118) = oldZ * (damping * D_800BE9A4);
-    oldVelocityY = *(f32 *)(arg0 + 0x114);
-    dx = (*(f32 *)(arg0 + 0x110) + oldX) * 0.5f * D_800BE9A4;
-    acceleration = *(f32 *)(arg0 + 0x11C) * D_800BE9A4;
-    dy = oldVelocityY * D_800BE9A4 + acceleration * D_800BE9A4 * 0.5f;
-    dz = (*(f32 *)(arg0 + 0x118) + oldZ) * 0.5f * D_800BE9A4;
-    *(f32 *)(arg0 + 0x114) = oldVelocityY + acceleration;
-    *(f32 *)(arg0 + 0x34) += dx;
-    *(f32 *)(arg0 + 0x38) = oldY + dy;
-    *(f32 *)(arg0 + 0x3C) += dz;
-    *(f32 *)(arg0 + 0x40) += dx;
-    *(f32 *)(arg0 + 0x44) += dy;
-    *(f32 *)(arg0 + 0x48) += dz;
-    *(f32 *)(arg0 + 0x40) = *(f32 *)(arg0 + 0x34) + (*(f32 *)(arg0 + 0x40) - *(f32 *)(arg0 + 0x34)) * motion[6];
-    *(f32 *)(arg0 + 0x44) = *(f32 *)(arg0 + 0x38) + (*(f32 *)(arg0 + 0x44) - *(f32 *)(arg0 + 0x38)) * motion[6];
-    *(f32 *)(arg0 + 0x48) = *(f32 *)(arg0 + 0x3C) + (*(f32 *)(arg0 + 0x48) - *(f32 *)(arg0 + 0x3C)) * motion[6];
-    position[0] = *(f32 *)(arg0 + 0x34);
-    position[1] = oldY - *(f32 *)(arg0 + 0x30);
-    position[2] = *(f32 *)(arg0 + 0x3C);
-    if (func_1514672C(position) == 0) {
-        return 0;
-    }
-    if (func_15046C80(position, 0, *(f32 *)(arg0 + 0x38) - *(f32 *)(arg0 + 0x30), (u8 *)motion + 0x38) != 0) {
-        position[1] = motion[14];
-        if (((u8 *)motion)[0x55] == 3) {
-            func_151DBCBC(((u8 *)motion)[0x5C], *(f32 *)(arg0 + 0x2C) * *(f32 *)(arg0 + 0x30) * 0.25f,
-                         arg0[0x5C], (s32)((u8 *)motion + 0x3C), position, arg0[0xC], arg0[1]);
-        } else if (func_150ADA20() & 1) {
-            func_151D9B8C(((u8 *)motion)[0x5C], *(f32 *)(arg0 + 0x2C) * *(f32 *)(arg0 + 0x30) * D_800A801C,
-                         arg0[0x5C], (s32)((u8 *)motion + 0x3C), position, func_150ADA20() % 41U + 0x50,
-                         1, 1, 0, arg0[0xC], arg0[1]);
-        } else {
-            func_151DAB58(((u8 *)motion)[0x5C], *(f32 *)(arg0 + 0x2C) * *(f32 *)(arg0 + 0x30) * D_800A8020,
-                         arg0[0x5C], position, 1, arg0[0xC], arg0[1]);
+    oldZ = motion->velocity[2];
+    motion->velocity[0] *= motion->dragA * D_800BE9A4;
+    motion->velocity[2] *= motion->dragA * D_800BE9A4;
+    dx = (motion->velocity[0] + oldX) * 0.5f * D_800BE9A4;
+    dy = motion->velocity[1] * D_800BE9A4 + motion->gravity * D_800BE9A4 * D_800BE9A4 * 0.5f;
+    dz = (motion->velocity[2] + oldZ) * 0.5f * D_800BE9A4;
+    motion->velocity[1] += motion->gravity * D_800BE9A4;
+    arg0->position.x += dx;
+    arg0->position.y += dy;
+    arg0->position.z += dz;
+    arg0->previous.x += dx;
+    arg0->previous.y += dy;
+    arg0->previous.z += dz;
+    arg0->previous.x = arg0->position.x + (arg0->previous.x - arg0->position.x) * motion->spin;
+    arg0->previous.y = arg0->position.y + (arg0->previous.y - arg0->position.y) * motion->spin;
+    arg0->previous.z = arg0->position.z + (arg0->previous.z - arg0->position.z) * motion->spin;
+    {
+        f32 position[3];
+
+        position[0] = arg0->position.x;
+        position[1] = oldY - arg0->height;
+        position[2] = arg0->position.z;
+        if (func_1514672C(position) == 0) {
+            return 0;
         }
-        alive = 0;
+        if (func_15046C80(position, 0, arg0->position.y - arg0->height, &motion->contact.groundY) != 0) {
+            position[1] = motion->contact.groundY;
+            if (motion->contact.surface == 3) {
+                func_151DBCBC(motion->owner, arg0->width * arg0->height * 0.25f,
+                             arg0->alpha, (s32)motion->contact.unk_4, position, arg0->unk_C, arg0->unk_1);
+            } else if (func_150ADA20() & 1) {
+                func_151D9B8C(motion->owner, arg0->width * arg0->height * D_800A801C,
+                             arg0->alpha, (s32)motion->contact.unk_4, position, func_150ADA20() % 41U + 0x50,
+                             1, 1, 0, arg0->unk_C, arg0->unk_1);
+            } else {
+                func_151DAB58(motion->owner, arg0->width * arg0->height * D_800A8020,
+                             arg0->alpha, position, 1, arg0->unk_C, arg0->unk_1);
+            }
+            alive = 0;
+        }
     }
     return alive;
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_15191520 */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_1BDC20/func_15191520.s")
 s32 func_1519187C(void *arg0) {
     s16 temp_v0;
     s32 temp_lo;

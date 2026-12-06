@@ -4,11 +4,6 @@
 /*
  * Reviewed source unit: src/game/game_DBA60.c
  * Boundary evidence: docs/evidence/boundaries/game/mapping/game_remaining_upstream_c_groups.md
- *
- * TODO: Implement these source-unit functions:
- * - func_150AEB9C
- *
- * Unmatched members use generated GLOBAL_ASM placeholders below.
  */
 
 typedef struct GameDBA60Camera {
@@ -221,56 +216,58 @@ void func_150AE790(GameDBA60Emitter *arg0) {
         }
     }
 }
-typedef struct {
+typedef struct GameDBA60Entry {
     u8 field_0;
     u8 pad_1;
     s16 field_2;
 } GameDBA60Entry;
 
+typedef struct GameDBA60EntryList {
+    s32 count;
+    GameDBA60Entry *entries;
+} GameDBA60EntryList;
+
 void func_15001A08(void);
 extern u32 D_15001B08;
-extern s32 D_800886E0;
-extern GameDBA60Entry *D_800886E4;
-extern u8 D_800DCE50[];
+extern GameDBA60EntryList D_800886E0[];
+extern void *D_800DCE50[][104];
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_150AEB9C CURRENT (2269) */
 void func_150AEB9C(void *arg0) {
     u32 *cursor;
+    u32 end;
     u32 checksum;
-    s32 index;
-    s32 offset;
-    u8 *effect;
+    s32 set;
+    s32 i;
 
-    if (arg0 != 0) {
-        cursor = (u32 *)(void *)func_15001A08;
+    // RULE-EXCEPTION: constant-only local, the reference keeps set in s3 (or s3,zero,zero at 0x150AEBBC; sll t8,s3,3 at 0x150AEC68); indexing [0] scores 2308
+    set = 0;
+    if (arg0 != NULL) {
+        // RULE-EXCEPTION: constant-only local, the bound gets its own register (addiu a0,a1,%lo(D_15001B08) at 0x150AEBC8); an inline bound scores 45
+        end = (u32)&D_15001B08;
         checksum = 0;
-        while ((u32)cursor < (u32)&D_15001B08) {
-            checksum = (checksum ^ *cursor++) * 2;
+        for (cursor = (u32 *)func_15001A08; (u32)cursor < end; cursor++) {
+            checksum ^= *cursor;
+            checksum <<= 1;
         }
         if (checksum != 0xB4E42D60) {
-            *(s32 *)(D_800DCE50 + 0x8C) = 0;
-            *(s32 *)(D_800DCE50 + 0x22C) = 0;
+            D_800DCE50[0][35] = NULL;
+            D_800DCE50[1][35] = NULL;
         }
-        index = 0;
-        offset = 0;
-        if (D_800886E0 > 0) {
-            do {
-                effect = func_151491F4(*(s16 *)((u8 *)D_800886E4 + offset + 2),
-                                       0, -1, 1, 0x27, 8, 0xFF, 0);
-                if (effect == 0) {
-                    return;
-                }
-                *(void **)(effect + 0x28) = arg0;
-                effect[0x2C] = *(u8 *)((u8 *)arg0 + 0x3B);
-                effect[0x2D] = *(u8 *)((u8 *)D_800886E4 + offset);
-                index++;
-                offset += 4;
-            } while (index < D_800886E0);
+        for (i = 0; i < D_800886E0[set].count; i++) {
+            GameDBA60Emitter *effect = func_151491F4(D_800886E0[set].entries[i].field_2, 0, -1, 1, 0x27, 8, 0xFF, 0);
+            if (effect != NULL) {
+                struct GameDBA60Link *link = &effect->link;
+
+                link->owner = arg0;
+                link->ownerId = ((GameDBA60Owner *)arg0)->field3B;
+                link->attachPoint = D_800886E0[set].entries[i].field_0;
+            } else {
+                // RULE-EXCEPTION: branch order, the stores sit in the taken arm; if (effect == NULL) return; scores 1420 (s3 for set is dropped, sw s2,44(sp) at 0x150AEBA0 moves)
+                return;
+            }
         }
     }
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_150AEB9C */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_DBA60/func_150AEB9C.s")
 extern s32 D_800BE9E4;
 
 void func_150AECCC(void *arg0) {

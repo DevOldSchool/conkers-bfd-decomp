@@ -7,7 +7,6 @@
  *
  * TODO: Implement these source-unit functions:
  * - func_15175958
- * - func_1517685C
  *
  * Unmatched members use generated GLOBAL_ASM placeholders below.
  */
@@ -339,70 +338,75 @@ typedef struct {
     f32 x, y, z;
 } Game17685CPosition;
 extern Game17685CPosition D_800CC2D0;
-extern u8 D_800DDF5C[], D_800DDF68[];
+extern u8 D_800DDF5C[];
+extern s8 D_800DDF68[];
 s32 func_150AD960(s32, s32, s32, s32);
 void func_15175958(void *);
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_1517685C CURRENT (700) */
 void func_1517685C(Game17685CActor *arg0) {
-    f32 temp_ft3;
-    f32 temp_fv0;
-    s32 temp_v1;
-
     if (D_800DDF5C[arg0->group] != 0) {
-        temp_v1 = 1;
-        D_800DDF68[arg0->model] = temp_v1;
-        switch (arg0->phase) {                          /* irregular */
-        case 0:
-            if (func_150AD960((s32) D_800CC2D0.x, (s32) D_800CC2D0.z, (s32) arg0->x, (s32) arg0->z) < 0x190) {
-                arg0->phase = 1U;
-                temp_ft3 = (f32) (-1 - (s32)(func_150ADA20() & 3));
-                arg0->velocity = temp_ft3;
+        D_800DDF68[arg0->model] = 1;
+        switch (arg0->phase) {
+        case 0: {
+            s32 dist;
+
+            dist = func_150AD960((s32)D_800CC2D0.x, (s32)D_800CC2D0.z, (s32)arg0->x, (s32)arg0->z);
+            if (dist < 400) {
+                arg0->phase = 1;
+                arg0->velocity = -1 - (s32)(func_150ADA20() & 3);
                 arg0->angle = -8.0f;
-                return;
-            }
-            temp_fv0 = arg0->angleStep;
-            if (0.0f != temp_fv0) {
-                arg0->angle = (f32) (arg0->angle + temp_fv0);
-                if (temp_fv0 < 0.0f) {
-                    arg0->yaw = (f32) (arg0->yaw + arg0->yawStep);
-                }
-                temp_fv0 = arg0->angle;
-                if (temp_fv0 > 45.0f) {
-                    arg0->angleStep = -5.0f;
-                } else if ((arg0->angleStep < 0) && (temp_fv0 > 25.0f) && ((s32)(func_150ADA20() & 0xFF) < 0x33)) {
-                    arg0->angleStep = 5.0f;
-                }
-                if (arg0->angle <= 10.0f) {
-                    arg0->angleStep = 0.0f;
-                    return;
-                }
             } else {
-                temp_v1 = func_150ADA20() & 0xFF;
-                if (temp_v1 < 0x19) {
-                    arg0->angleStep = 5.0f;
-                    if (temp_v1 < 0xD) {
-                        arg0->yawStep = (f32) ((s32)(func_150ADA20() % 6U) - 3);
-                        return;
+                s32 chance;
+
+                if (0.0f != arg0->angleStep) {
+                    arg0->angle += arg0->angleStep;
+                    if (arg0->angleStep < 0.0f) {
+                        arg0->yaw += arg0->yawStep;
                     }
-                    arg0->yawStep = 0.0f;
+                    if (arg0->angle > 45.0f) {
+                        arg0->angleStep = -5.0f;
+                    // RULE-EXCEPTION: mixed zero spelling, the reference materialises a separate zero here (0x151769AC mtc1 $zero,$ft1); 0.0f reuses $fv1 and scores 455
+                    } else if ((arg0->angleStep < 0) && (arg0->angle > 25.0f)) {
+                        chance = func_150ADA20() & 0xFF;
+                        if (chance < 51) {
+                            arg0->angleStep = 5.0f;
+                        }
+                    }
+                    if (arg0->angle <= 10.0f) {
+                        arg0->angleStep = 0.0f;
+                    }
+                } else {
+                    s32 rand;
+
+                    rand = func_150ADA20() & 0xFF;
+                    if (rand < 25) {
+                        arg0->angleStep = 5.0f;
+                        if (rand < 13) {
+                            arg0->yawStep = (s32)(func_150ADA20() % 6U) - 3;
+                        } else {
+                            arg0->yawStep = 0.0f;
+                        }
+                    }
                 }
             }
             break;
+        }
         case 1:
-            if ((300.0f + arg0->baseHeight) <= arg0->y) {
-                arg0->phase = 2U;
-                arg0->flags = (s16) (arg0->flags & 0xFFFE);
-                arg0->flags = (s16) (arg0->flags | 4);
-                arg0->targetHeight = (f32) ((f32) (s32)(func_150ADA20() & 0x7F) + (300.0f + arg0->baseHeight));
+            if (arg0->y >= 300.0f + arg0->baseHeight) {
+                arg0->phase = 2;
+                arg0->flags &= 0xFFFE;
+                arg0->flags |= 4;
+                arg0->targetHeight = (f32)(s32)(func_150ADA20() & 0x7F) + (300.0f + arg0->baseHeight);
             }
             func_15175958(arg0);
             return;
-        default:
+        // RULE-EXCEPTION: redundant case labels, the reference tests 2 and 3 before the default branch (0x151768AC beq $v0,$at; 0x151768B4 beql $v0,$at); default alone scores 1275
         case 2:
         case 3:
+        default:
             if (arg0->y < arg0->targetHeight) {
                 arg0->velocity = -1.5f;
+            // RULE-EXCEPTION: mixed zero spelling, the reference loads this zero after the join (0x15176B34 mtc1 $zero,$ft4); 0.0f moves it into both predecessors and scores 420
             } else if (arg0->angle < 0) {
                 arg0->velocity = 1.5f;
             }
@@ -413,8 +417,6 @@ void func_1517685C(Game17685CActor *arg0) {
         func_1516972C(arg0);
     }
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_1517685C */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_1A20A0/func_1517685C.s")
 typedef struct Game176B84Actor {
     u8 pad0[0x90];
     u8 group, phase;

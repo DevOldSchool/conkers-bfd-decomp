@@ -14,13 +14,9 @@
  * - func_1505A9AC
  * - func_1505C1E4
  * - func_1505C7D8
- * - func_1505DADC
  * - func_1505E650
  * - func_1505E874
  * - func_1505F298
- * - func_15060F28
- * - func_150619A8
- * - func_15062800
  * - func_15062D10
  *
  * Unmatched members use generated GLOBAL_ASM placeholders below.
@@ -226,7 +222,9 @@ typedef struct Game83300AiActor {
     f32 unk_1F4;
     u8 unk_1F8[0x4];
     u8 unk_1FC;
-    u8 unk_1FD[0x1B];
+    u8 unk_1FD[0xE];
+    u8 unk_20B[4];
+    u8 unk_20F[0x9];
     s32 unk_218;
     u16 unk_21C;
     u8 unk_21E;
@@ -279,7 +277,9 @@ typedef struct Game83300AiActor {
     s32 unk_2E4;
     u8 unk_2E8[0x12];
     u8 unk_2FA;
-    u8 unk_2FB[0x21];
+    u8 unk_2FB[0x2];
+    u8 unk_2FD;
+    u8 unk_2FE[0x1E];
     Game83300AiTeam *team;
     u8 unk_320[0xC];
 } Game83300AiActor;
@@ -2611,60 +2611,48 @@ f32 func_1505DF10(void *, u8, s16 *, f32 *, f32 *, s32);
 s32 func_150AC9C0(f32, f32, f32, f32, f32, f32, void *, s16 *,
                    f32 *, f32 *, f32 *, f32 *, s32 *, void *, f32);
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_1505DADC CURRENT (3102) */
-s32 func_1505DADC(Game83300AimActor *self, u16 *angleOut,
-                   s32 pitch, s32 excluded, s32 range) {
-    s16 angle;
-    f32 horizontalSquared;
-    f32 vertical;
-    s32 hit;
-    s16 vertices[9];
-    f32 hitX;
-    f32 hitY;
-    f32 hitZ;
-    f32 hitDistance;
-    f32 distance;
-    f32 bestDistance;
-    f32 x;
-    f32 y;
-    f32 z;
-    s32 index;
-    s32 result;
-    s32 excludeIndex;
+s32 func_1505DADC(Game83300AimActor *self, u16 *angleOut, u8 pitch, u8 excluded, u8 range) {
+    u8 index;
     u8 priority;
+    u16 angle;
     Game83300AimActor *other;
+    f32 bestDistance;
+    u8 result;
 
-    excludeIndex = excluded & 0xFF;
     bestDistance = D_80099534;
     priority = 0;
     result = 0xFF;
-    if (excludeIndex == 0xFE) {
+    if (excluded == 0xFE) {
         bestDistance = D_80099538;
     }
-    index = 0;
-    do {
-        other = (Game83300AimActor *)((u8 *)&D_800CC2D0 + index * 0x32C);
-        if ((other->state != 0) && (other->active != 0) &&
-            ((((s32)self - (s32)&D_800CC2D0) / 812) & 0xFF) != index &&
-            (other->flags & 0x40) && (excludeIndex != index) &&
-            (other->enabled != 0)) {
-            distance = func_1505DF10(self, index & 0xFF, &angle,
-                                      &horizontalSquared, &vertical, 0);
-            if ((distance < bestDistance) || ((other->priority == 0) && (priority != 0))) {
-                if ((((s32)((u16)angle - self->heading) >> 8) +
-                     (u8)range & 0xFF) < (u8)range * 2) {
-                    if (((((func_1505A630(sqrtf(horizontalSquared), -vertical, 0) >> 8) &
-                           0xFF) - (u8)pitch + 0x10) & 0xFF) < 0x20) {
-                        y = self->y;
-                        z = self->z;
-                        x = self->x;
-                        if ((func_150AC9C0(x, y + 80.0f, z, other->x - x,
-                                             other->y - y, other->z - z, &hit,
-                                             vertices, &hitX, &hitY, &hitZ, &hitDistance,
-                                             0, 0, 0.0f) == 0) ||
-                            (hitDistance *= hitDistance, !(hitDistance < distance))) {
+    for (index = 0; index < 25; index++) {
+        other = (Game83300AimActor *)D_800CC2D0 + index;
+        if (other->state != 0 && other->active != 0 &&
+            index != (u8)(self - (Game83300AimActor *)D_800CC2D0) &&
+            (other->flags & 0x40) && index != excluded && other->enabled != 0) {
+            f32 horizontalSquared;
+            f32 vertical;
+            f32 distance;
+
+            // RULE-EXCEPTION: value-neutral cast, angle is read with lhu (0x1505DC24); s16 angle scores 600 and func_1505DF10 takes s16 *
+            distance = func_1505DF10(self, index, (s16 *)&angle, &horizontalSquared, &vertical, 0);
+            if (distance < bestDistance || (other->priority == 0 && priority != 0)) {
+                if ((u8)(((s32)(angle - self->heading) >> 8) + range) < range * 2) {
+                    if ((u8)(((func_1505A630(sqrtf(horizontalSquared), -vertical, 0) >> 8) & 0xFF) - pitch + 0x10) < 0x20) {
+                        s32 hit;
+                        s16 vertices[9];
+                        f32 hitX;
+                        f32 hitY;
+                        f32 hitZ;
+                        f32 hitDistance;
+
+                        if (func_150AC9C0(self->x, self->y + 80.0f, self->z, other->x - self->x,
+                                          other->y - self->y, other->z - self->z, &hit, vertices,
+                                          &hitX, &hitY, &hitZ, &hitDistance, 0, 0, 0.0f) == 0 ||
+                            // RULE-EXCEPTION: in-place update, the squared hit distance is stored back to its home (0x1505DD2C swc1 $f0,0xAC($sp)); a plain product scores 675
+                            !((hitDistance *= hitDistance) < distance)) {
                             priority = other->priority;
-                            result = index & 0xFF;
+                            result = index;
                             bestDistance = distance;
                             *angleOut = angle;
                         }
@@ -2672,12 +2660,9 @@ s32 func_1505DADC(Game83300AimActor *self, u16 *angleOut,
                 }
             }
         }
-        index = (index + 1) & 0xFF;
-    } while (index < 0x19);
+    }
     return result;
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_1505DADC */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_83300/func_1505DADC.s")
 extern s32 D_80082FA0;
 extern u8 D_800CC2D0[];
 
@@ -3484,12 +3469,15 @@ typedef struct Game83300CleanupActor {
     u8 pad148[0x90];
     s32 allocation1D8;
     u8 pad1DC[0x84];
-    s32 allocations[4];
+    s32 allocation260;
+    // RULE-EXCEPTION: value-neutral cast, pointer member converted at the call (move a0,v0 at +0x214); s32 members score 405/645
+    void *allocations[3];
     u8 pad270[0x60];
     s32 allocation2D0;
     u8 *effect;
     u8 pad2D8[0x2C];
-    s32 viewAllocations[4], allocation314;
+    s32 viewAllocations[4];
+    void *allocation314;
     u8 pad318[4];
     Game83300CleanupChild *child;
     u8 pad320[4];
@@ -3510,20 +3498,12 @@ void func_15060D54(Game83300ActorLink *);
 void func_15188AD0(s32);
 extern u8 *D_800D210C;
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_15060F28 CURRENT (2525) */
 void func_15060F28(u8 *arg0, s32 arg1) {
-    Game83300CleanupActor *actor;
-    Game83300CleanupHeader *header;
-    Game83300CleanupChild *child;
-    u8 *entry;
-    s32 slot, flags;
-    s32 allocation;
-    u8 *effect;
+    u8 i;
 
-    actor = (Game83300CleanupActor *)arg0;
     func_1514D310(arg0);
     func_151695F0(arg0, 0);
-    if (actor->kind != 2 && actor->kind != 3) {
+    if (((Game83300CleanupActor *)arg0)->kind != 2 && ((Game83300CleanupActor *)arg0)->kind != 3) {
         func_15084558(arg0);
         func_150626EC((s32)arg0, arg1);
     }
@@ -3531,76 +3511,73 @@ void func_15060F28(u8 *arg0, s32 arg1) {
         func_1504AF10(arg0, 1, 0);
         func_1503E260((arg0 - (u8 *)&D_800CC2D0) / 0x32C);
     }
-    slot = actor->slot;
-    if (slot != 0xFF) {
+    if (((Game83300CleanupActor *)arg0)->slot != 0xFF) {
         if (arg1 != 2) {
-            header = actor->header;
-            if (header != 0) {
-                flags = header->flags;
-                if (flags & 0x20) {
+            if (((Game83300CleanupActor *)arg0)->header != NULL) {
+                Game83300CleanupHeader *header;
+
+                // RULE-EXCEPTION: once-used copy, header is re-read into a second register (move v1,v0 at +0xBC); a single read scores 610
+                header = ((Game83300CleanupActor *)arg0)->header;
+                if (header->flags & 0x20) {
                     header->released = 1;
-                    D_800D210C[actor->slot] = 0;
+                    D_800D210C[((Game83300CleanupActor *)arg0)->slot] = 0;
+                } else if (header->flags & 1) {
+                    D_800D210C[((Game83300CleanupActor *)arg0)->slot] = 0;
                 } else {
-                    if (flags & 1) {
-                        entry = D_800D210C + slot;
-                        goto clear_entry;
-                    }
                     header->released = 1;
-                    entry = actor->slot + D_800D210C;
-                    *entry &= 0x80;
+                    D_800D210C[((Game83300CleanupActor *)arg0)->slot] &= 0x80;
                 }
             } else {
-                entry = slot + D_800D210C;
-                *entry &= 0x80;
+                D_800D210C[((Game83300CleanupActor *)arg0)->slot] &= 0x80;
             }
         } else {
-            entry = D_800D210C + slot;
-clear_entry:
-            *entry = 0;
+            D_800D210C[((Game83300CleanupActor *)arg0)->slot] = 0;
         }
     }
-    allocation = actor->allocations[0];
-    if (allocation != 0) func_10004074(allocation);
-    allocation = actor->allocations[1];
-    if (allocation != 0) func_10004074(allocation);
-    allocation = actor->allocations[2];
-    if (allocation != 0) func_10004074(allocation);
-    allocation = actor->allocations[3];
-    if (allocation != 0) func_10004074(allocation);
-    allocation = actor->allocation1D8;
-    if (allocation != 0) func_10004074(allocation);
-    effect = actor->effect;
-    if (effect != 0) func_1516972C(effect);
-    if (actor->viewAllocations[0] != 0) {
-        arg1 = 0;
-        if (D_80082FA0 >= 0) {
-            do {
-                func_100043B4(actor->viewAllocations[arg1], 4);
-                arg1 = (arg1 + 1) & 0xFF;
-            } while (D_80082FA0 >= arg1);
+    if (((Game83300CleanupActor *)arg0)->allocation260 != 0) {
+        func_10004074(((Game83300CleanupActor *)arg0)->allocation260);
+    }
+    if (((Game83300CleanupActor *)arg0)->allocations[0] != 0) {
+        func_10004074((s32)((Game83300CleanupActor *)arg0)->allocations[0]);
+    }
+    if (((Game83300CleanupActor *)arg0)->allocations[1] != 0) {
+        func_10004074((s32)((Game83300CleanupActor *)arg0)->allocations[1]);
+    }
+    if (((Game83300CleanupActor *)arg0)->allocations[2] != 0) {
+        func_10004074((s32)((Game83300CleanupActor *)arg0)->allocations[2]);
+    }
+    if (((Game83300CleanupActor *)arg0)->allocation1D8 != 0) {
+        func_10004074(((Game83300CleanupActor *)arg0)->allocation1D8);
+    }
+    if (((Game83300CleanupActor *)arg0)->effect != 0) {
+        func_1516972C(((Game83300CleanupActor *)arg0)->effect);
+    }
+    if (((Game83300CleanupActor *)arg0)->viewAllocations[0] != 0) {
+        for (i = 0; i <= D_80082FA0; i++) {
+            func_100043B4(((Game83300CleanupActor *)arg0)->viewAllocations[i], 4);
         }
     }
-    allocation = actor->allocation314;
-    if (allocation != 0) func_100043B4(allocation, 4);
-    allocation = actor->allocation2D0;
-    if (allocation != 0) func_10004074(allocation);
-    allocation = actor->allocation324;
-    if (allocation != 0) func_10004074(allocation);
-    child = actor->child;
-    if (child != 0) {
-        allocation = child->allocation;
-        if (allocation != 0) func_10004074(allocation);
+    if (((Game83300CleanupActor *)arg0)->allocation314 != 0) {
+        func_100043B4((s32)((Game83300CleanupActor *)arg0)->allocation314, 4);
+    }
+    if (((Game83300CleanupActor *)arg0)->allocation2D0 != 0) {
+        func_10004074(((Game83300CleanupActor *)arg0)->allocation2D0);
+    }
+    if (((Game83300CleanupActor *)arg0)->allocation324 != 0) {
+        func_10004074(((Game83300CleanupActor *)arg0)->allocation324);
+    }
+    if (((Game83300CleanupActor *)arg0)->child != NULL && ((Game83300CleanupActor *)arg0)->child->allocation != 0) {
+        func_10004074(((Game83300CleanupActor *)arg0)->child->allocation);
     }
     func_10010AA8(arg0);
     func_150303E4(arg0);
     func_15060D54((Game83300ActorLink *)arg0);
     func_15188AD0((s32)arg0);
-    child = actor->child;
-    if (child != 0) func_10004074((s32)child);
-    func_1505F188((u8 *)arg0);
+    if (((Game83300CleanupActor *)arg0)->child != NULL) {
+        func_10004074((s32)((Game83300CleanupActor *)arg0)->child);
+    }
+    func_1505F188(arg0);
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_15060F28 */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_83300/func_15060F28.s")
 
 /* Call context: func_1505A630: unique active declaration in the allowed source */
 extern s32 D_800D2108;
@@ -3829,71 +3806,52 @@ s32 func_1506196C(u8 *arg0, s32 arg1) {
 s32 func_150623F4(u8 *);                            /* extern */
 void *func_15083E90(u8);                            /* extern */
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_150619A8 CURRENT (3880) */
 void func_150619A8(void) {
-    u8 sp5C[25];
-    s32 *var_s0;
-    s32 var_s0_2;
-    s32 var_s4_2;
-    s32 var_s6;
-    u8 *var_s5;
-    u8 temp_a0;
-    u8 temp_v0;
-    s32 var_s4;
-    u8 *temp_s3;
-    u8 *temp_v0_2;
-    u8 *var_s1;
+    s32 count;
+    s32 i;
+    u8 indices[25];
+    s32 j;
+    Game83300AiActor *other;
 
-    var_s6 = 0;
-    var_s0 = &D_800CC2D0;
-    var_s4 = 0;
-    do {
-        if (*(s32 *)((u8 *)var_s0 + 0) != 0) {
-            temp_v0 = *(u8 *)((u8 *)var_s0 + 0x2FD);
-            if (temp_v0 != 0) {
-                *(u8 *)((u8 *)var_s0 + 0x2FD) = (u8) (temp_v0 - 1);
-            }
-            func_150617BC((u8 *) var_s0);
-            if (func_150623F4((u8 *) var_s0) != 0) {
-                *(u8 *)((u8 *)var_s0 + 0x2FA) = (u8) (*(u8 *)((u8 *)var_s0 + 0x2FA) | 1);
-            } else {
-                *(u8 *)((u8 *)var_s0 + 0x2FA) = (u8) (*(u8 *)((u8 *)var_s0 + 0x2FA) & ~1);
-                if ((*(u8 *)((u8 *)var_s0 + 0x20B) != 0) || (*(u8 *)((u8 *)var_s0 + 0x20C) != 0) || (*(u8 *)((u8 *)var_s0 + 0x20D) != 0) || (*(u8 *)((u8 *)var_s0 + 0x20E) != 0)) {
-                    sp5C[var_s6] = var_s4;
-                    var_s6 += 1;
-                }
+    count = 0;
+    for (i = 0; i < 25; i++) {
+        Game83300AiActor *actor = &AI_ACTORS[i];
+
+        if (actor->kind == 0) {
+            continue;
+        }
+        if (actor->unk_2FD != 0) {
+            actor->unk_2FD--;
+        }
+        func_150617BC((u8 *)actor);
+        if (func_150623F4((u8 *)actor) != 0) {
+            actor->unk_2FA |= 1;
+        } else {
+            actor->unk_2FA &= ~1;
+            if (actor->unk_20B[0] != 0 || actor->unk_20B[1] != 0 || actor->unk_20B[2] != 0 || actor->unk_20B[3] != 0) {
+                indices[count] = i;
+                count++;
             }
         }
-        var_s4 += 1;
-        var_s0 = (s32 *)((u8 *)var_s0 + 0x32C);
-    } while ((s32) var_s4 < 0x19);
-    if (var_s6 != 0) {
-        var_s4_2 = 0;
-        if (var_s6 > 0) {
-            var_s5 = sp5C;
-            do {
-                temp_s3 = (void *)((*var_s5 * 0x32C) + (u8 *)&D_800CC2D0);
-                var_s1 = temp_s3;
-                var_s0_2 = 0;
-loop_16:
-                temp_a0 = *(u8 *)((u8 *)var_s1 + 0x20B);
-                if ((temp_a0 != 0) && (temp_v0_2 = func_15083E90(temp_a0), (temp_v0_2 != 0)) && (*(u8 *)((u8 *)temp_v0_2 + 0x2FA) & 1)) {
-                    *(u8 *)((u8 *)temp_s3 + 0x2FA) = (u8) (*(u8 *)((u8 *)temp_s3 + 0x2FA) | 1);
-                } else {
-                    var_s0_2 += 1;
-                    var_s1 += 1;
-                    if (var_s0_2 != 4) {
-                        goto loop_16;
+    }
+    if (count != 0) {
+        for (i = 0; i < count; i++) {
+            // RULE-EXCEPTION: once-used index copy, without it IDO hoists the 0x32C multiply (li s7,812 + multu replace the sll/subu chain at 0x15061AA0); AI_ACTORS[indices[i]] scores 2325
+            s32 index = indices[i];
+            Game83300AiActor *target = &AI_ACTORS[index];
+
+            for (j = 0; j < 4; j++) {
+                if (target->unk_20B[j] != 0) {
+                    other = func_15083E90(target->unk_20B[j]);
+                    if (other != NULL && (other->unk_2FA & 1)) {
+                        target->unk_2FA |= 1;
+                        break;
                     }
                 }
-                var_s4_2 += 1;
-                var_s5 += 1;
-            } while (var_s4_2 != var_s6);
+            }
         }
     }
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_150619A8 */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_83300/func_150619A8.s")
 /* Shared model-specific updates. The 0x15061FA8..0x1506208C branch selects
  * model 75 (Haybot); within that branch +0x69 is its selector phase.
  * Do not name this entire routine or the shared actor field after Haybot.
@@ -4253,80 +4211,69 @@ void func_15033EC4(s32, s32);
 void func_150615DC(void *);
 extern Game83300SwapView *D_800DBFF0;
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_15062800 CURRENT (4339) */
 void func_15062800(Game83300SwapActor *arg0, Game83300SwapActor *arg1) {
-    Game83300SwapActor copy;
-    s32 secondIndex;
-    s32 firstIndex;
-    s32 secondGeneration;
-    s32 firstGeneration;
     s32 header;
-    s32 viewOffset;
     s32 i;
+    Game83300SwapActor copy;
     s32 owner;
-    Game83300SwapActor *actor;
-    Game83300SwapActor *table;
+    s32 firstIndex;
+    s32 secondIndex;
 
+    firstIndex = arg0 - (Game83300SwapActor *)D_800CC2D0;
+    secondIndex = arg1 - (Game83300SwapActor *)D_800CC2D0;
     func_15146508(arg0, arg1);
     func_10023A10(arg1, &copy, 0x32C);
     func_10023A10(arg0, arg1, 0x32C);
     func_10023A10(&copy, arg0, 0x32C);
-    table = (Game83300SwapActor *) &D_800CC2D0;
-    secondIndex = ((s32) arg1 - (s32) table) / 0x32C;
-    firstIndex = ((s32) arg0 - (s32) table) / 0x32C;
-    secondGeneration = secondIndex + 1;
     arg1->slot127 = secondIndex;
-    arg1->generation = secondGeneration;
+    arg1->generation = secondIndex + 1;
     arg1->slot13F = secondIndex;
-    viewOffset = secondIndex * 0x9A0;
-    arg1->view = (Game83300SwapView *) ((u8 *) D_800DBFF0 + viewOffset);
-    firstGeneration = firstIndex + 1;
+    arg1->view = &D_800DBFF0[secondIndex];
     arg0->slot127 = firstIndex;
-    arg0->generation = firstGeneration;
+    arg0->generation = firstIndex + 1;
     arg0->slot13F = firstIndex;
-    arg0->view = 0;
+    arg0->view = NULL;
     header = arg0->header;
     arg0->header = arg1->header;
     arg1->header = header;
-    ((Game83300SwapView *) ((u8 *) D_800DBFF0 + viewOffset))->child = arg1->child;
+    D_800DBFF0[secondIndex].child = arg1->child;
     arg1->child->field197 = 0;
     func_15033EC4(arg1->generation, arg0->generation);
-    if (arg1->effect != 0) {
+    if (arg1->effect != NULL) {
         func_1516972C(arg1->effect);
-        arg1->effect = 0;
+        arg1->effect = NULL;
     }
-    if (arg0->effect != 0) {
+    if (arg0->effect != NULL) {
         func_1516972C(arg0->effect);
-        arg0->effect = 0;
+        arg0->effect = NULL;
     }
     func_150615DC(arg1);
-    i = 0;
-    do {
-        if (i != secondIndex && i != firstIndex) {
-            actor = (Game83300SwapActor *) ((u8 *) &D_800CC2D0 + i * 0x32C);
-            if (actor->active != 0) {
-                owner = actor->owner;
-                if (owner != 0) {
-                    owner--;
-                    if (owner == secondIndex) {
-                        actor->owner = firstGeneration;
-                    } else if (owner == firstIndex) {
-                        actor->owner = secondGeneration;
-                    }
-                }
-            }
+    for (i = 0; i < 25; i++) {
+        if (i == secondIndex || i == firstIndex) {
+            continue;
         }
-        i++;
-    } while (i != 25);
-    owner = arg1->link;
-    if (owner >= 100) {
-        actor = (Game83300SwapActor *) ((u8 *) &D_800CC2D0 + ((owner - 100) & 0xFF) * 0x32C);
-        actor->peer = secondIndex + 100;
+        if (((Game83300SwapActor *)D_800CC2D0)[i].active == 0) {
+            continue;
+        }
+        owner = ((Game83300SwapActor *)D_800CC2D0)[i].owner;
+        if (owner == 0) {
+            continue;
+        }
+        // RULE-EXCEPTION: in-place update, the reference decrements owner in its own register (0x15062A38 addiu $v0,$v0,-0x1); comparing owner - 1 instead scores 829
+        owner--;
+        if (owner == secondIndex) {
+            ((Game83300SwapActor *)D_800CC2D0)[i].owner = firstIndex + 1;
+        } else if (owner == firstIndex) {
+            ((Game83300SwapActor *)D_800CC2D0)[i].owner = secondIndex + 1;
+        }
+    }
+    if (arg1->link >= 100) {
+        u8 index = arg1->link - 100;
+
+        ((Game83300SwapActor *)D_800CC2D0)[index].peer = secondIndex + 100;
     }
     func_150627D4(arg1);
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_15062800 */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_83300/func_15062800.s")
 
 void func_15062AC4(void *arg0) {
     s16 temp_v0;
