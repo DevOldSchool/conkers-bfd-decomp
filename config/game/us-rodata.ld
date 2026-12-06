@@ -700,6 +700,8 @@ SECTIONS
     .game_rodata_light 0x800A6A18 (INFO) : SUBALIGN(4) { *light.o(.rodata) }
     /* Nine switch targets: docs/evidence/data-layout/game_1b8f40_jump_table.md. */
     .game_rodata_1b8f40 0x800A7410 (INFO) : SUBALIGN(4) { *game_1B8F40.o(.rodata) }
+    /* Ring burst literals: docs/evidence/data-layout/game_1ba1d0_float_constants.md. */
+    .game_rodata_1ba1d0 0x800A7450 (INFO) : SUBALIGN(4) { *game_1BA1D0.o(.rodata) }
     /* Forty and forty-two switch targets: docs/evidence/data-layout/game_ca630_jump_table.md. */
     .game_rodata_ca630 0x8009F1AC (INFO) : SUBALIGN(4) { *game_CA630.o(.rodata) }
     /* ROM-verified constants: docs/evidence/data-layout/game_e3c90_float_constants.md. */
@@ -1450,6 +1452,7 @@ ASSERT(SIZEOF(.game_rodata_18a8f0) == 0x8,
        "game_18A8F0 clamp literal extent changed")
 
 ASSERT(SIZEOF(.game_rodata_1b8f40) == 0x24, "game_1B8F40 table extent changed")
+ASSERT(SIZEOF(.game_rodata_1ba1d0) == 0x10, "game_1BA1D0 ring burst literal extent changed")
 
 ASSERT(SIZEOF(.game_rodata_114b80_0) == 0x4, "game_114B80 func_150E7C9C literal extent changed")
 ASSERT(SIZEOF(.game_rodata_114b80_4) == 0x4, "game_114B80 func_150E8470 literal extent changed")

@@ -1,50 +1,47 @@
 #include "types.h"
+#include "game_vec.h"
 
 /*
  * Reviewed source unit: src/game/game_1792D0.c
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_directly_called_families.md
- *
- * TODO: Implement these source-unit functions:
- * - func_1514BE20
- *
- * Unmatched members use generated GLOBAL_ASM placeholders below.
  */
 
 s32 func_15145128(f32 *, f32 *, f32 *, f32 *);
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_1514BE20 CURRENT (2151) */
-void func_1514BE20(u8 *arg0) {
-    typedef struct { f32 x, y, z; } Vector;
-    struct { Vector delta; volatile Vector interpolated; f32 targetY, targetZ; } vectors;
-    f32 sp34;
-    f32 sp30;
-    f32 x;
-    f32 current_x;
-    f32 current_y;
-    f32 current_z;
-    f32 factor;
+typedef struct Game1792D0Beam {
+    u8 unknown0[0x34];
+    Vec3f start;
+    Vec3f end;
+    u8 unknown4C[0x110];
+    f32 blend;
+} Game1792D0Beam;
 
-    x = *(f32 *)(arg0 + 0x34);
-    vectors.targetY = *(f32 *)(arg0 + 0x38) + 100.0f;
-    vectors.targetZ = *(f32 *)(arg0 + 0x3C);
-    current_x = *(f32 *)(arg0 + 0x40);
-    factor = *(f32 *)(arg0 + 0x15C);
-    vectors.interpolated.x = current_x + ((x - current_x) * factor);
-    current_y = *(f32 *)(arg0 + 0x44);
-    vectors.interpolated.y = current_y + ((vectors.targetY - current_y) * factor);
-    current_z = *(f32 *)(arg0 + 0x48);
-    vectors.interpolated.z = current_z + ((vectors.targetZ - current_z) * factor);
-    vectors.delta.x = vectors.interpolated.x - x;
-    vectors.delta.y = vectors.interpolated.y - *(f32 *)(arg0 + 0x38);
-    vectors.delta.z = vectors.interpolated.z - *(f32 *)(arg0 + 0x3C);
+void func_1514BE20(Game1792D0Beam *arg0) {
+    Vec3f target;
+    Vec3f end;
+    Vec3f *start = &arg0->start;
 
-    if (func_15145128(&vectors.delta.x, &vectors.delta.x, &sp34, &sp30) != 0) {
-        *(f32 *)(arg0 + 0x40) = *(f32 *)(arg0 + 0x34) + (vectors.delta.x * 100.0f);
-        *(f32 *)(arg0 + 0x44) = *(f32 *)(arg0 + 0x38) + (vectors.delta.y * 100.0f);
-        *(f32 *)(arg0 + 0x48) = *(f32 *)(arg0 + 0x3C) + (vectors.delta.z * 100.0f);
-    } else {
-        *(Vector *)(arg0 + 0x40) = *(Vector *)(arg0 + 0x34);
+    target.x = start->x;
+    target.y = start->y + 100.0f;
+    target.z = start->z;
+    end.x = arg0->end.x + (target.x - arg0->end.x) * arg0->blend;
+    end.y = arg0->end.y + (target.y - arg0->end.y) * arg0->blend;
+    end.z = arg0->end.z + (target.z - arg0->end.z) * arg0->blend;
+    {
+        Vec3f delta;
+        f32 length;
+        f32 inverse;
+
+        delta.x = end.x - start->x;
+        delta.y = end.y - start->y;
+        delta.z = end.z - start->z;
+        // RULE-EXCEPTION: two names, start is read through the pointer only before the call; through start-> after it the pointer is rebuilt (0x1514BEEC lwc1 $ft3,0x34($s0) becomes addiu $v0,$s0,0x34) and it scores 615; without the pointer the pre-call code splits at the 20-load block limit and 0x1514BE2C addiu $a0,$sp,0x38 moves to the call (120 with an unused pointer, 384 without)
+        if (func_15145128(&delta.x, &delta.x, &length, &inverse) != 0) {
+            arg0->end.x = arg0->start.x + delta.x * 100.0f;
+            arg0->end.y = arg0->start.y + delta.y * 100.0f;
+            arg0->end.z = arg0->start.z + delta.z * 100.0f;
+        } else {
+            arg0->end = arg0->start;
+        }
     }
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_1514BE20 */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_1792D0/func_1514BE20.s")

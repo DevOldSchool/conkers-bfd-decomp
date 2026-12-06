@@ -29027,17 +29027,16 @@
       "symbol": "func_1513E134"
     },
     {
-      "deferred": {
-        "candidate_preserved": true,
-        "current_score": 2081,
-        "reason": "CURRENT (2081) baseline retained. Two probe batches tested ordinary float snapshots, observed local ordering, duplicate-copy removal and register qualifiers. Removing duplicate locals recovers frame0x50 but worsens score to3828; removing volatile alone is4265. Remaining float allocation, spill placement and store scheduling differ. One refreshed finish and one layout inspection; no applied revision or eligible register-only permutation.",
-        "recorded_revision": "working-tree"
-      },
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "current_differences": 0,
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 360,
-          "state": "raw_asm",
+          "state": "matched",
           "symbol": "func_1513E13C",
           "vram": "0x1513E13C"
         }
@@ -66777,17 +66776,16 @@
       "symbol": "func_1516A770"
     },
     {
-      "deferred": {
-        "candidate_preserved": true,
-        "current_score": 3139,
-        "reason": "Three manual comparisons exhausted; best CURRENT 3139 retains typed descriptor, object and complete outputs; saved-address promotion and stack/FP scheduling remain",
-        "recorded_revision": "working-tree"
-      },
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "current_differences": 0,
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 704,
-          "state": "raw_asm",
+          "state": "matched",
           "symbol": "func_1516A7B0",
           "vram": "0x1516A7B0"
         }
@@ -91865,17 +91863,16 @@
       "symbol": "func_150F5420"
     },
     {
-      "deferred": {
-        "candidate_preserved": true,
-        "current_score": 2151,
-        "reason": "3694 to2151 through actual vector copies/shared staged workspace and explicit intermediate reloads. Factor reuse/outer-add reversal neutral. Remaining field layout/FP allocation substantial; no new nonpadding hypothesis.",
-        "recorded_revision": "working-tree"
-      },
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "current_differences": 0,
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 304,
-          "state": "raw_asm",
+          "state": "matched",
           "symbol": "func_1514BE20",
           "vram": "0x1514BE20"
         }
@@ -91975,17 +91972,16 @@
       "symbol": "func_1501B660"
     },
     {
-      "deferred": {
-        "candidate_preserved": true,
-        "current_score": 4353,
-        "reason": "CURRENT (4353), initial compiled candidate. Complete 0x70 packet, typed 12-byte vectors and corrected m2c z pointer. Raw 15130280 copies 0x70; uninitialized packet+5C and +66..6F are optional fields gated off by flags 0x80CE07 (consumer 130B58/130ABC/130C4C). Frame 0x130 vs 0x120, count/remaining register allocation, stack homes and scheduling remain. Next: remove surplus pointer/size homes and align count lifetime. No shared edits.",
-        "recorded_revision": "working-tree"
-      },
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "current_differences": 0,
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 1184,
-          "state": "raw_asm",
+          "state": "matched",
           "symbol": "func_1518CD20",
           "vram": "0x1518CD20"
         }

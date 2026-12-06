@@ -11212,7 +11212,7 @@
         "us": {
           "end": "0x16AA70",
           "start": "0x16A770",
-          "state": "in_progress"
+          "state": "candidate"
         }
       },
       "source": "src/game/game_197C20.c"
@@ -18340,7 +18340,7 @@
         "us": {
           "end": "0x14BF50",
           "start": "0x14BE20",
-          "state": "raw_asm"
+          "state": "candidate"
         }
       },
       "source": "src/game/game_1792D0.c"
@@ -18466,7 +18466,7 @@
         "us": {
           "end": "0x18D1C0",
           "start": "0x18CD20",
-          "state": "raw_asm"
+          "state": "candidate"
         }
       },
       "source": "src/game/game_1BA1D0.c"

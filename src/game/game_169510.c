@@ -12,7 +12,6 @@
  * TODO: Implement these source-unit functions:
  * - func_1513CBF0
  * - func_1513D6FC
- * - func_1513E13C
  * - func_1513E2AC
  * - func_1513F114
  * - func_1513FAB4
@@ -152,7 +151,12 @@ void *func_1513C350(s32 arg0, s32 arg1, u8 arg2, u8 arg3,
     return effect;
 }
 void *func_1513C350(s32, s32, u8, u8, s32, s32, s32, void *, s32, s32, s32);
-void *func_1513E13C(void *, f32, f32, f32, f32, f32, u8);
+typedef struct Game169510Quad {
+    u8 unk_0[0x40];
+    Vtx vertices[4];
+} Game169510Quad;
+
+void func_1513E13C(Game169510Quad *, f32, f32, f32, f32, f32, u8);
 
 void *func_1513C4EC(s32 arg0, s32 arg1, register u8 arg2, register u8 arg3, f32 arg4,
     f32 arg5, f32 arg6, f32 arg7, f32 arg8, u8 arg9, u8 arg10, s32 arg11,
@@ -888,55 +892,30 @@ void func_1513E134(void) {
 }
 /* Call context: func_151423D8: unique active project prototype */
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_1513E13C CURRENT (2081) */
-void *func_1513E13C(void *arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, u8 arg6) {
-    f32 sp48;
-    volatile f32 sp30;
-    volatile f32 sp1C;
-    f32 temp_fa0;
-    f32 temp_fa1;
-    f32 temp_ft2;
-    f32 temp_ft2_2;
-    f32 temp_ft3_2;
-    f32 temp_ft4;
-    f32 temp_ft5;
-    f32 temp_fv0;
-    f32 temp_fv1;
-    s32 temp_ft3;
-    s32 angle;
+void func_1513E13C(Game169510Quad *quad, f32 x, f32 y, f32 z, f32 width, f32 depth, u8 angle) {
+    f32 sine, cosine, wc, dc, ws, ds;
+    Vtx *v;
 
-    angle = arg6;
-    angle -= 0x40;
-    sp48 = func_151423D8(angle);
-    temp_fv0 = func_151423D8(arg6);
-    temp_fa1 = arg4 * temp_fv0;
-    temp_fa0 = arg5 * sp48;
-    temp_ft5 = arg1 + temp_fa1;
-    *(s16 *)((u8 *)arg0 + 0x40) = (s16) (s32) (temp_ft5 - temp_fa0);
-    temp_ft3 = (s32) arg2;
-    *(s16 *)((u8 *)arg0 + 0x42) = (s16) temp_ft3;
-    temp_ft4 = arg5 * temp_fv0;
-    temp_fv1 = arg4 * sp48;
-    temp_ft2 = arg3 + temp_ft4;
-    sp1C = temp_ft2;
-    *(s16 *)((u8 *)arg0 + 0x44) = (s16) (s32) (temp_ft2 + temp_fv1);
-    temp_ft2_2 = arg1 - temp_fa1;
-    sp30 = temp_ft2_2;
-    *(s16 *)((u8 *)arg0 + 0x52) = (s16) temp_ft3;
-    *(s16 *)((u8 *)arg0 + 0x50) = (s16) (s32) (temp_ft2_2 - temp_fa0);
-    *(s16 *)((u8 *)arg0 + 0x54) = (s16) (s32) (sp1C - temp_fv1);
-    *(s16 *)((u8 *)arg0 + 0x62) = (s16) temp_ft3;
-    *(s16 *)((u8 *)arg0 + 0x60) = (s16) (s32) (sp30 + temp_fa0);
-    temp_ft3_2 = arg3 - temp_ft4;
-    sp30 = temp_ft3_2;
-    *(s16 *)((u8 *)arg0 + 0x72) = (s16) temp_ft3;
-    *(s16 *)((u8 *)arg0 + 0x70) = (s16) (s32) (temp_ft5 + temp_fa0);
-    *(s16 *)((u8 *)arg0 + 0x64) = (s16) (s32) (temp_ft3_2 - temp_fv1);
-    *(s16 *)((u8 *)arg0 + 0x74) = (s16) (s32) (sp30 + temp_fv1);
-    return (void *)temp_ft3;
+    cosine = func_151423D8(angle - 0x40);
+    sine = func_151423D8(angle);
+    v = quad->vertices;
+    wc = width * cosine;
+    dc = depth * cosine;
+    ws = width * sine;
+    ds = depth * sine;
+    v[0].v.ob[0] = x + ws - dc;
+    v[0].v.ob[1] = y;
+    v[0].v.ob[2] = z + ds + wc;
+    v[1].v.ob[0] = x - ws - dc;
+    v[1].v.ob[1] = y;
+    v[1].v.ob[2] = z + ds - wc;
+    v[2].v.ob[0] = x - ws + dc;
+    v[2].v.ob[1] = y;
+    v[2].v.ob[2] = z - ds - wc;
+    v[3].v.ob[0] = x + ws + dc;
+    v[3].v.ob[1] = y;
+    v[3].v.ob[2] = z - ds + wc;
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_1513E13C */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_169510/func_1513E13C.s")
 void func_1513E2A4(void) {
 
 }
