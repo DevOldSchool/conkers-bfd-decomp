@@ -84399,17 +84399,16 @@
       "symbol": "func_151B6420"
     },
     {
-      "deferred": {
-        "candidate_preserved": true,
-        "current_score": 4548,
-        "reason": "Manual baseline plus two revisions; real vectors and corrected local one-pointer norm ABI, pre-loop steps and real scalar homes. Best valid CURRENT4548; frameC0 vsB8, vector/pointer homes and FP scheduling remain. Exhausted. Other norm call remains inside disabled151B77F4.",
-        "recorded_revision": "working-tree"
-      },
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "current_differences": 0,
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 852,
-          "state": "raw_asm",
+          "state": "matched",
           "symbol": "func_151B65D4",
           "vram": "0x151B65D4"
         }
