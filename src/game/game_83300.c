@@ -904,6 +904,7 @@ extern f32 D_80099468;
 extern f32 D_8009946C;
 extern f32 D_80099470;
 extern f32 D_80099474;
+// arg1 is u16: the definition stores a1 and reloads it with lhu a3,78(sp) at 0x1505E65C; some caller units declare s32 (see game_79F10)
 void func_1505E650(Game83300Actor *, u16, f32, f32, f32, f32, s32);
 
 void func_1505841C(Game83300Actor *arg0, f32 arg1) {
@@ -4352,7 +4353,7 @@ void func_15062D10(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5) {
     s32 newY;
     // RULE-EXCEPTION: dead initialiser, compiler-deleted (no store); without it the tile row loads into a0 not a1 at 0x15062D4C (lw a1,0(t1)) (score 230); any constant also scores 0
     s32 width = 0;
-    // RULE-EXCEPTION: dead initialiser, compiler-deleted (no store); without it the tile row loads into a0 not a1 at 0x15062D4C (lw a1,0(t1)) (score 165)
+    // RULE-EXCEPTION: dead initialiser, compiler-deleted (no store); without it the tile row loads into a0 not a1 at 0x15062D4C (lw a1,0(t1)) (score 165); any constant also scores 0
     s32 height = 0;
     s32 temp;
 

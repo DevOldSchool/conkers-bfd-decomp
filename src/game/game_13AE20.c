@@ -112,20 +112,18 @@ void func_1510DA84(Game13AE20RenderState *arg0) {
     s32 i;
     s32 alpha;
     f32 dist;
-    // RULE-EXCEPTION: frame, the reference reserves homes at sp+0xD0/0xCC that no instruction touches; without found/ok/mode/fade/below/opaque the frame is 0xC8 not 0xE0 (score 329); other once-used temporaries in these homes also score 0
+    // RULE-EXCEPTION: frame, the reference reserves homes at sp+0xD0/0xCC, sp+0xA8/0xA4 and sp+0x90/0x8C that no instruction touches; found/ok, mode/fade and below/opaque fill them; without these six the frame is 0xC8 not 0xE0 (score 329); other once-used temporaries in these homes also score 0
     s32 found;
     s32 ok;
     f32 sqA;
     f32 sqB;
     f32 v[2][3];
-    // RULE-EXCEPTION: frame, the reference reserves homes at sp+0xA8/0xA4 that no instruction touches; without found/ok/mode/fade/below/opaque the frame is 0xC8 not 0xE0 (score 329); other once-used temporaries in these homes also score 0
     s32 mode;
     f32 fade;
     f32 scale;
     f32 nz;
     f32 nx;
     f32 swap;
-    // RULE-EXCEPTION: frame, the reference reserves homes at sp+0x90/0x8C that no instruction touches; without found/ok/mode/fade/below/opaque the frame is 0xC8 not 0xE0 (score 329); other once-used temporaries in these homes also score 0
     s32 below;
     s32 opaque;
     f32 height;

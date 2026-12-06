@@ -374,7 +374,7 @@ void func_15128CB0(Game156160Camera *camera) {
                 f32 surface;
                 Vec3f offset;
                 f32 angle;
-                // RULE-EXCEPTION: frame/constant, the reference multiplies by 1.0 (lui/mtc1 0x3F800000, mul.s at 0x1512963C) and reserves its home; a 1.0f literal or no multiply scores 1133; an unused declaration with (f32)1 also scores 0
+                // RULE-EXCEPTION: frame/constant, the reference multiplies by 1.0 (lui/mtc1 0x3F800000, mul.s at 0x1512963C) and reserves its home; a 1.0f literal or no multiply scores 1133 (1085 with an unused scale declaration); an unused declaration with (f32)1 also scores 0
                 f32 scale = 1.0f;
                 f32 yaw;
 

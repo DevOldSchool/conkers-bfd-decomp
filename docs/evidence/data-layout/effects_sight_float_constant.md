@@ -100,6 +100,6 @@ It sits between `func_151C9BA0` and `func_151CB110` in text, so its literals tak
 The two pools are contiguous in ROM, so they form one range: `.rodata.effects_sight_100`
 moves to 0x800AAE8C and grows to 0x1C, and the last range is renamed by its new offset to
 `.rodata.effects_sight_11c` (still 0x800AAEBC). The object `.rodata` is now 0x140 bytes
-(0x10 pool, 0x24 pool, 0xCC table, 0x1C pool, 0x18 pool and 0x4 zero alignment bytes).
+(0x10 pool, 0x24 pool, 0xCC table, 0x1C pool, 0x18 pool and 0xC zero alignment bytes).
 Linker sections, base symbols, exact payload assertions, the split layout and
 `config/data/us.json` section names follow. No text or reference assembly changes.

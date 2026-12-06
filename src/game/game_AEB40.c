@@ -1180,7 +1180,7 @@ void func_150837D4(s32 arg0, s32 arg1, s32 arg2) {
 }
 void *func_10003C40(s32, s32, s32, s32);
 void func_100226F0(void *, s32);
-void func_1505E650(u8 *, s32, s32, f32, f32, f32, s32);
+void func_1505E650(u8 *, u16, s32, f32, f32, f32, s32);
 extern u16 D_800C5A90[];
 extern void *D_800D1588[];
 

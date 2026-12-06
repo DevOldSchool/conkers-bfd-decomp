@@ -249,62 +249,62 @@ s32 func_150F78B4(Game78B4Actor *arg0) {
         }
     }
     {
-    GameF81BCPacket packet;
+        GameF81BCPacket packet;
 
-    state->distance += step;
-    state->phase += dt;
-    count = state->distance * 0.014285714f;
-    if (count > 1.0f) {
-        GameF81BCMotion motion;
+        state->distance += step;
+        state->phase += dt;
+        count = state->distance * 0.014285714f;
+        if (count > 1.0f) {
+            GameF81BCMotion motion;
 
-        motion.first = state->first;
-        motion.second = state->second;
-        motion.offset = 8.318001f;
-        motion.scale = 8.318001f;
-        packet.kind = 0x7A;
-        packet.field1 = 0;
-        packet.mode = 0x4404;
-        packet.lifetime = 0xA;
-        packet.field8 = 0;
-        packet.fieldC = 0;
-        packet.r = 0xFF;
-        packet.g = 0xFF;
-        packet.b = 0xFF;
-        packet.a = 0xFF;
-        packet.field14 = 0.0f;
-        packet.field18 = 0.0f;
-        motion.amplitude = 0.467f;
-        packet.velocity = *(Vec3f *)D_800A5480;
-        packet.scaleX = 1.0f;
-        packet.scaleY = 1.0f;
-        packet.scaleZ = 1.0f;
-        packet.flags = 0xCC0008;
-        packet.field45 = 0xFF;
-        packet.field46 = 0;
-        packet.field47 = 6;
-        packet.field48 = 0;
-        packet.field4C = 0xFF;
-        packet.field50 = 0;
-        do {
-            GameF81BCSpawned *result;
+            motion.first = state->first;
+            motion.second = state->second;
+            motion.offset = 8.318001f;
+            motion.scale = 8.318001f;
+            packet.kind = 0x7A;
+            packet.field1 = 0;
+            packet.mode = 0x4404;
+            packet.lifetime = 0xA;
+            packet.field8 = 0;
+            packet.fieldC = 0;
+            packet.r = 0xFF;
+            packet.g = 0xFF;
+            packet.b = 0xFF;
+            packet.a = 0xFF;
+            packet.field14 = 0.0f;
+            packet.field18 = 0.0f;
+            motion.amplitude = 0.467f;
+            packet.velocity = *(Vec3f *)D_800A5480;
+            packet.scaleX = 1.0f;
+            packet.scaleY = 1.0f;
+            packet.scaleZ = 1.0f;
+            packet.flags = 0xCC0008;
+            packet.field45 = 0xFF;
+            packet.field46 = 0;
+            packet.field47 = 6;
+            packet.field48 = 0;
+            packet.field4C = 0xFF;
+            packet.field50 = 0;
+            do {
+                GameF81BCSpawned *result;
 
-            motion.rate = 4.712389f;
-            motion.phase = 27.0f - state->phase;
-            packet.position = state->position;
-            packet.alpha = motion.phase * 6.4814816f;
-            result = func_1513D2F0(&packet, D_800A4AA0, 0x24, 0, 0, 0x21, 0, 0, 0, 0x2C,
-                                   arg0->fieldC, arg0->field1);
-            if (result != NULL) {
-                func_10022EC0(&result->motion, &motion, sizeof(motion));
-            }
-            state->distance -= 70.0f;
-            state->phase -= state->rate;
-            state->position.x += state->step.x;
-            state->position.y += state->step.y;
-            state->position.z += state->step.z;
-            count -= 1.0f;
-        } while (count > 1.0f);
-    }
+                motion.rate = 4.712389f;
+                motion.phase = 27.0f - state->phase;
+                packet.position = state->position;
+                packet.alpha = motion.phase * 6.4814816f;
+                result = func_1513D2F0(&packet, D_800A4AA0, 0x24, 0, 0, 0x21, 0, 0, 0, 0x2C,
+                                       arg0->fieldC, arg0->field1);
+                if (result != NULL) {
+                    func_10022EC0(&result->motion, &motion, sizeof(motion));
+                }
+                state->distance -= 70.0f;
+                state->phase -= state->rate;
+                state->position.x += state->step.x;
+                state->position.y += state->step.y;
+                state->position.z += state->step.z;
+                count -= 1.0f;
+            } while (count > 1.0f);
+        }
     }
     return alive;
 }

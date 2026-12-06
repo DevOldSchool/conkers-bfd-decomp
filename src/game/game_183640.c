@@ -130,7 +130,6 @@ void *func_15156190(Game183640Spawn *arg0, u8 arg1, s32 arg2, u8 arg3, s32 arg4)
     func_100226F0(particle->unk_88, 0x10);
     return particle;
 }
-void *func_15156190(Game183640Spawn *arg0, u8 arg1, s32 arg2, u8 arg3, s32 arg4);
 
 void func_15156388(s32 arg0, u8 arg1, s32 arg2) {
     func_15156190((Game183640Spawn *)arg0, arg1, arg2, 0xFF, 0);

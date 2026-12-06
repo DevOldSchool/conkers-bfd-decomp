@@ -4,11 +4,6 @@
 /*
  * Reviewed source unit: src/game/game_1435C0.c
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_pointer_table_runs.md
- *
- * TODO: Implement these source-unit functions:
- * - func_15116110
- *
- * Unmatched members use generated GLOBAL_ASM placeholders below.
  */
 
 typedef struct Game1435C0State {
@@ -18,28 +13,28 @@ typedef struct Game1435C0State {
     s32 handle;
 } Game1435C0State;
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_15116110 CURRENT (844) */
 void func_15116110(Game1435C0State *arg0) {
     s32 packed;
     s32 low;
-    s32 high;
-    s32 middle;
+    u16 high;
+    u16 middle;
 
     if (arg0->handle == 0) {
         packed = arg0->packed;
-        low = packed;
         high = packed >> 24;
-        middle = packed >> 16;
-        low &= 0x7FFF;
-        middle &= 0xFF;
         high &= 0xFF;
-        arg0->handle = func_15195FB0(arg0, low, packed >> 15, -1, 0, high,
-                                      middle);
+        middle = packed >> 16;
+        middle &= 0xFF;
+        // RULE-EXCEPTION: field re-read and (u16) cast, the low argument reads
+        // arg0->packed again beside the packed copy (one lw at 0x15116128
+        // serves both) and truncates before the mask; the mask is then
+        // scheduled after both shifts (andi at 0x15116140). Reading it from
+        // packed, or dropping the cast, moves the andi before the shifts.
+        low = (u16)arg0->packed & 0x7FFF;
+        arg0->handle = func_15195FB0(arg0, low, packed >> 15, -1, 0, high, middle);
         arg0->packed = 0;
     }
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_15116110 */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_1435C0/func_15116110.s")
 f32 func_1510F648(f32, f32, f32);                   /* extern */
 extern f32 D_800A2FA8;
 extern f32 D_800A2FAC;

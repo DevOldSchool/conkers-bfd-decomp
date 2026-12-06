@@ -1801,7 +1801,7 @@ s32 func_1519897C(CharacterFlamethrowerActor *arg0) {
     f32 dz;
     f32 radius;
     // RULE-EXCEPTION: frame, the reference reserves a home at sp+0x8C that no instruction touches; without this local the frame is 0xC0 not 0xC8 (score 74)
-    f32 dist;
+    f32 distSq;
     CharacterFlamethrowerGroups groups;
     Vec3f position;
 
@@ -1837,9 +1837,9 @@ s32 func_1519897C(CharacterFlamethrowerActor *arg0) {
                     dx = position.x - x;
                     dy = position.y - y;
                     dz = position.z - z;
-                    dist = dx * dx + dy * dy + dz * dz;
+                    distSq = dx * dx + dy * dy + dz * dz;
                     // RULE-EXCEPTION: loop form, the continue guard adds the loop block that keeps points memory-resident at sp+0xC0 (sw $t6/lw) like the reference; an if-body scores 1500
-                    if (!(dist < radius * radius + 900.0f)) {
+                    if (!(distSq < radius * radius + 900.0f)) {
                         continue;
                     }
                     func_15183ACC(5);

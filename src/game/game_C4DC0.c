@@ -270,7 +270,7 @@ void func_15052F9C(void *, f32, s32, s32, s32, s32, s32, s32, s32, s32);
 void func_1505959C(void *, s32);
 s32 func_1505D024(void *, s32, u16, s32);
 void func_1505D1C4(f32, f32, f32, s32, s32, u16, s32, s32);
-void func_1505E650(void *, s32, f32, f32, f32, f32, s32);
+void func_1505E650(void *, u16, f32, f32, f32, f32, s32);
 void func_1506160C(u8 *, u8, u8, u8, u8);
 void func_15063254(void *, s32, s32, f32);
 void func_15063404(void *);

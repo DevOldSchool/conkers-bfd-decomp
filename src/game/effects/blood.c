@@ -2362,7 +2362,7 @@ void func_15139D74(Blood1380B4State *, f32 *, void *, u8, s32);
 void func_1513A6E0(Blood1380B4State *, f32 *, void *, u8, s32);
 void func_1513ABB8(Blood1380B4State *, f32 *, u8, void *, u8, s32);
 void func_1513B0F8(Blood1380B4State *, f32 *, void *, u8, s32);
-void func_1513A594(void *, s32, s32, u8, s32);
+void func_1513A594(Blood1380B4State *, f32 *, void *, u8, s32);
 
 void func_15138C80(Blood1380B4State *arg0, u8 arg1, s32 arg2) {
     s32 kind;
@@ -2402,7 +2402,7 @@ void func_15138C80(Blood1380B4State *arg0, u8 arg1, s32 arg2) {
                 func_15139768(arg0, &position.x, 1.0f, &hit, arg1, arg2);
                 return;
             case 4:
-                func_1513A594(arg0, (s32)&position.x, (s32)&hit, arg1, arg2);
+                func_1513A594(arg0, &position.x, &hit, arg1, arg2);
                 return;
             case 8:
             case 9:
@@ -3074,16 +3074,14 @@ void func_1513A48C(Vec3i *arg0, u8 arg1, s32 arg2) {
     func_15152190(&config, D_800A4260, D_800A4264, 1, 0.0f, 1,
                   (s32)arg1, arg2);
 }
-void func_1513A594(void *arg0, s32 arg1, s32 arg2, u8 arg3, s32 arg4) {
-    Blood1380B4State *state = arg0;
-
-    func_1513A5E0(arg1, arg3, arg4);
+void func_1513A594(Blood1380B4State *arg0, f32 *arg1, void *arg2, u8 arg3, s32 arg4) {
+    func_1513A5E0((s32)arg1, arg3, arg4);
     // RULE-EXCEPTION: return-only guard, the reference tests field_1D4 at 0x1513A5CC/0x1513A5D0 (lw, beqz) with an empty branch
-    if (state->field_1D4 == NULL) {
+    if (arg0->field_1D4 == NULL) {
         return;
     }
     // RULE-EXCEPTION: return-only guard, compiler-deleted second test copied from the twin guard pair in func_15138E98; it changes the argument homing and reloads before 0x1513A5C4 (without it 789; `arg0 == NULL` also scores 0)
-    if ((state->field_74 & 0xF) == 0xF) {
+    if ((arg0->field_74 & 0xF) == 0xF) {
         return;
     }
 }

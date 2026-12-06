@@ -181,6 +181,7 @@ Game215960Command *func_151E966C(Game215960Command *arg0, s32 arg1, s32 arg2, s8
     if (D_800E0BB0 > 0) {
         spacing = 0x124 / D_800E0BB0;
     }
+    // RULE-EXCEPTION: test form, both arg4 tests are written `if (arg4)`; `if (arg4 != 0)` scores 608
     if (arg4) {
         hidden = 0xF;
         for (i = 0; i < D_8008FD8C; i++) {
@@ -202,15 +203,16 @@ Game215960Command *func_151E966C(Game215960Command *arg0, s32 arg1, s32 arg2, s8
                 score++;
             }
             gDPPipeSync(arg0++);
-            // RULE-EXCEPTION: index form, the byte offset (i << 2) keeps the colour address out of loop-invariant/strength-reduction (reference computes it after the i == arg2 test at +0x2C4 and reloads %hi/%lo(D_800ABA90) inside loop 2); D_800ABA90[i] scores 1315, the mixed form with D_800ABA90[i] in loop 2 also scores 0
+            // RULE-EXCEPTION: index form, the byte offset (i << 2) keeps the colour address out of loop-invariant/strength-reduction (reference computes it after the i == arg2 test at +0x2C4); D_800ABA90[i] here scores 1315 and i * 4 scores 1375. Only loop 1 needs it: loop 2 indexes D_800ABA90[i] (the pointer form there also scores 0)
             color = (u8 *)D_800ABA90 + (i << 2);
             gDPSetEnvColor(arg0++, color[0], color[1], color[2], 0xFF);
-            left = x - (D_80087268 << 2);
+            left = x - D_80087268 * 4;
             for (j = 0; j < D_80087268; j++) {
                 if (j == score) {
                     gDPPipeSync(arg0++);
                     gDPSetEnvColor(arg0++, 0x40, 0x40, 0x40, 0x40);
                 }
+                // RULE-EXCEPTION: shift form, the call arguments keep << 2; left * 4 and (left + 7) * 4 score 4036 (the (x - 8) << 2 pair below as * 4 scores 936)
                 arg0 = func_151E86E4(arg0, left << 2, arg1, (left + 7) << 2, arg1 + 0x1C, 0, 0x1C0, 0x200, 0x400, 0x400);
                 left += 8;
             }
@@ -231,9 +233,8 @@ Game215960Command *func_151E966C(Game215960Command *arg0, s32 arg1, s32 arg2, s8
         x = spacing >> 1;
         for (i = 0; i < D_800E0BB0; i++) {
             if (hidden & (1 << i)) {
-                color = (u8 *)D_800ABA90 + (i << 2);
                 gDPPipeSync(arg0++);
-                gDPSetEnvColor(arg0++, color[0], color[1], color[2], 0xFF);
+                gDPSetEnvColor(arg0++, D_800ABA90[i][0], D_800ABA90[i][1], D_800ABA90[i][2], 0xFF);
                 arg0 = func_151E86E4(arg0, (x - 8) << 2, arg1 - 0x18, (x + 8) << 2, arg1 + 0x28, 0, 0x600, 0x280, 0x400, 0x400);
             }
             x += spacing;

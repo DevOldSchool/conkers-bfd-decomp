@@ -2029,7 +2029,7 @@ void func_1506FF24(s32 arg0) {
 void func_1506FF50(s32 arg0) {
     func_151AB930(D_800D154C);
 }
-void func_150CBF80(u8 *arg0, s32 arg1, s32 arg2, s32 arg3);
+void func_150CBF80(void *arg0, u8 arg1, s32 arg2, u8 arg3);
 
 void func_1506FF78(s32 arg0) {
     func_150CBF80(D_800D154C, 0, 1, 0xFF);

@@ -266,9 +266,8 @@ void func_1511B51C(Game1483E0Rotation *arg0) {
         if (acceleration == 0.0f) {
             acceleration = 0.5f;
         }
-        // RULE-EXCEPTION: empty test, the reference keeps the default-acceleration branch as bc1fl at 0x1511B5CC with add.s duplicated in its delay slot and the frame at 0x50; without this test $f20 is saved and the frame is 0x58 (score 1231); an empty velocity == 0.0f test also scores 0, volatile acceleration scores 3197
-        if (acceleration == 0.0f) {
-        }
+        // RULE-EXCEPTION: compiler-deleted test, emits no compare but keeps the add.s duplicated in the delay slot of the default-acceleration bc1fl at 0x1511B5CC and the frame at 0x50; without it $f20 is saved and the frame is 0x58 (score 1231); an empty velocity == 0.0f test also scores 0, volatile acceleration scores 3197
+        if (acceleration == 0.0f) {}
         angle += velocity;
         difference = func_15048A70(angle, desired);
         if (fabsf(difference) < fabsf(velocity)) {
@@ -899,7 +898,7 @@ void func_1511D394(Game1483E0ScrollMesh *arg0) {
     f32 sine;
     f32 wave;
     f32 delta;
-    s32 shift_s;
+    s32 shift;
     s32 scale;
     s32 base;
     s32 amplitude;
@@ -961,16 +960,16 @@ void func_1511D394(Game1483E0ScrollMesh *arg0) {
         }
         arg0->position += arg0->velocity;
     }
-    shift_s = arg0->position * scale;
+    shift = arg0->position * scale;
     // RULE-EXCEPTION: in-place update, the reference reloads base after the conversion (0x25C lbu t7 before lw t5); (s32)(position * scale) + base scores 1245
-    shift_s += base;
+    shift += base;
     // RULE-EXCEPTION: reuse, amplitude holds the scaled value in its own home 0x4C (sw/lw twice); a separate scaled local scores 3636
     amplitude *= delta;
     if (arg0->buffers[D_800BE9C0]->t > 0x800) {
         amplitude -= 0x800;
     }
     for (i = 0; i < arg0->count; i++) {
-        arg0->buffers[D_800BE9C0][i].s = coords[i] - shift_s;
+        arg0->buffers[D_800BE9C0][i].s = coords[i] - shift;
         arg0->buffers[D_800BE9C0][i].t = arg0->buffers[!D_800BE9C0][i].t + amplitude;
     }
     entry->counter += D_800BE9E4 * 2;

@@ -106,7 +106,7 @@ void func_15054A5C(u8 *arg0, void *arg1) {
     func_151027E8(arg1);
     func_15060F28(arg0, 0);
 }
-void func_1505E650(u8 *, s32, f32, f32, f32, f32, s32);
+void func_1505E650(u8 *, u16, f32, f32, f32, f32, s32);
 s32 func_15083568(u8 *, s32, f32, s32);
 void func_150836CC(u8 *, s32);
 void func_1507C324(void *, void *);
@@ -211,7 +211,7 @@ void func_15054A94(u8 *arg0) {
             attach = 0;
         }
     }
-    func_1505E650(arg0, motion & 0xFFFF, 1.0f, 0.0f, 0.0f, 0.0f, 0);
+    func_1505E650(arg0, motion, 1.0f, 0.0f, 0.0f, 0.0f, 0);
     if (attach) {
         func_1507C324(arg0, other);
     }
@@ -554,7 +554,7 @@ void func_15055A2C(s32 arg0, f32 arg1, f32 arg2, f32 arg3, s32 arg4) {
     func_10010F88(snd, 0x7FBC, (s16)(func_150ADA20() % 500), 0, 0, arg1, arg2, arg3, vol, 3000);
 }
 /* Call context: func_1505E650: unique active project prototype */
-void func_1505E650(u8 *, s32, f32, f32, f32, f32, s32);
+void func_1505E650(u8 *, u16, f32, f32, f32, f32, s32);
 
 void func_15055B0C(u8 *arg0, s32 arg1) {
     *(s32 *)((u8 *)arg0 + 0) = 0x27;

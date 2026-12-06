@@ -711,7 +711,7 @@ void func_1517685C(Game17685CActor *arg0) {
                 arg0->flags |= 4;
                 arg0->targetHeight = (f32)(s32)(func_150ADA20() & 0x7F) + (300.0f + arg0->baseHeight);
             }
-            func_15175958(arg0);
+            func_15175958((Game174BF0Actor *)arg0);
             return;
         // RULE-EXCEPTION: redundant case labels, the reference tests 2 and 3 before the default branch (0x151768AC beq $v0,$at; 0x151768B4 beql $v0,$at); default alone scores 1275
         case 2:
@@ -723,7 +723,7 @@ void func_1517685C(Game17685CActor *arg0) {
             } else if (arg0->angle < 0) {
                 arg0->velocity = 1.5f;
             }
-            func_15175958(arg0);
+            func_15175958((Game174BF0Actor *)arg0);
             return;
         }
     } else {
@@ -802,7 +802,7 @@ void func_15176B84(Game176B84Actor *arg0) {
     default:
     case 2:
     case 3:
-        func_15175958(arg0);
+        func_15175958((Game174BF0Actor *)arg0);
         break;
     }
 }

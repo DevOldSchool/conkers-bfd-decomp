@@ -230,6 +230,7 @@ apply:
 #endif /* CONKER_DEFERRED_CANDIDATE func_150511E8 */
 #pragma GLOBAL_ASM("asm/nonmatchings/game_79F10/func_150511E8.s")
 s32 func_1505A630(f32, f32, s32);
+// RULE-EXCEPTION: prototype, the callee definition (game_83300) takes u16 arg1 (lhu a3,78(sp) reload at 0x1505E65C), but func_15051558 passes anim un-narrowed (li a1,0xD0/0x101 then jal); a u16 prototype here scores 1520 (u16 anim too: 769)
 void func_1505E650(void *, s32, f32, f32, f32, f32, s32);
 void func_1506E8D8(void);
 void func_15087EF0(s32, u8 *);

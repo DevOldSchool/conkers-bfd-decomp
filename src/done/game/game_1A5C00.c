@@ -61,7 +61,7 @@ void func_151787AC(Game1A5C00Emitter *arg0) {
     f32 dy;
     f32 dz;
     f32 dist;
-    s32 flag;
+    s32 sourceTag;
     s32 tx;
     s32 ty;
     s32 tz;
@@ -72,9 +72,9 @@ void func_151787AC(Game1A5C00Emitter *arg0) {
     arg0->lastX = arg0->x;
     arg0->lastY = arg0->y;
     arg0->lastZ = arg0->z;
-    // RULE-EXCEPTION: once-used copy, the reference keeps pos[2] in its own register so x,y,z load into a1..a3 (0x34 lw a1,24(s3)); testing pos[2] directly scores 82, reusing flag in the second test scores 2125
-    flag = arg0->source.pos[2];
-    if (flag == -0x8000) {
+    // RULE-EXCEPTION: once-used copy, the reference keeps pos[2] in its own register so x,y,z load into a1..a3 (0x34 lw a1,24(s3)); testing pos[2] directly scores 82, reusing sourceTag in the second test scores 2125
+    sourceTag = arg0->source.pos[2];
+    if (sourceTag == -0x8000) {
         f32 *target = arg0->source.target;
 
         fromX = target[0];
@@ -102,7 +102,7 @@ void func_151787AC(Game1A5C00Emitter *arg0) {
 
         mask = 0;
         for (i = 0; i <= D_80082FA0; i++) {
-            // RULE-EXCEPTION: frame, the reference reserves homes at 0x84 and 0x80 that no instruction touches; without view and matrix the frame is 0xC0 not 0xC8 (score 10), with matrix only 72
+            // RULE-EXCEPTION: frame, the reference reserves homes at 0x84 and 0x80 that no instruction touches; without view and matrix the frame is 0xC0 not 0xC8 (score 10), with view only 32, with matrix only 72
             GameRenderView *view = &D_800BE628[i];
             u8 *matrix = &D_800D9C10[i * 0x40];
 

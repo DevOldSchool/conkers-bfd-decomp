@@ -172,6 +172,7 @@ void func_150B6E3C(GameE4070Effect *effect) {
     // RULE-EXCEPTION: dead store, the compiler deletes this initialiser but it makes dist the first float range so the reference colours |y - target| f0, y f2, target f12 (0x150B6E64 lwc1 $f2,48(a0); 0x150B6E84 sub.s $f0,$f2,$f12); without it y/target take f0/f2 (210); any initial value scores 0
     f32 dist = 0.0f;
 
+    // RULE-EXCEPTION: write-only store, dist is never read but the ternary arms assign it so |y - target| is computed in f0 (0x150B6E64 lwc1 $f2,48(a0); 0x150B6E84 sub.s $f0,$f2,$f12); the arms without the assignments score 210
     if (effect->cycles == 0 || effect->phase != effect->target_phase ||
         (effect->y < (f32)effect->target_y ? (dist = -(effect->y - (f32)effect->target_y)) : (dist = effect->y - (f32)effect->target_y)) > (f32)(D_800BE9E4 * 3)) {
         effect->y -= (f32)(D_800BE9E4 * 3);
@@ -195,6 +196,7 @@ void func_150B6E3C(GameE4070Effect *effect) {
     } else {
         effect->y = effect->target_y;
         if (effect->target_y == 170) {
+            // RULE-EXCEPTION: in-place, the reference loads the opacity straight into its accumulator and adds in place (0x150B6FC4 lbu v1,69(a0); addu v1,v1,t3); the joined form scores 150
             opacity = effect->opacity;
             opacity += D_800BE9E4 * 8;
             if (opacity >= 0x100) {

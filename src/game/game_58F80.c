@@ -409,6 +409,7 @@ void *func_1502C408(void *arg0, s32 arg1) {
         height = width = scale * 15;
     }
     texture = func_1502C3BC(arg1);
+    // RULE-EXCEPTION: layout, these two command blocks stay on one line each; the multi-line form scores 180
     { Game58F80Command *opening = arg0; arg0 = opening + 1; opening->first = 0xDE000000; opening->second = (u32)D_800873D0; }
     { Game58F80Command *sync = arg0; arg0 = sync + 1; sync->first = 0xE7000000; sync->second = 0; }
     // RULE-EXCEPTION: empty test, compiler-deleted block boundary before the call: without it the actor base lands in $t1 not $t0 from 0x1502C458 (score 2902); `arg0 != NULL` also scores 0
@@ -424,6 +425,7 @@ void *func_1502C408(void *arg0, s32 arg1) {
     sprite.height = height;
     sprite.z = GAME58F80_ACTORS[arg1].field_1C;
     arg0 = func_15095760(arg0, &sprite.x);
+    // RULE-EXCEPTION: layout, the multi-line form of this block scores 60
     { Game58F80Command *closing = arg0; arg0 = closing + 1; closing->first = 0xDE000000; closing->second = (u32)D_80087408; }
     return arg0;
 }

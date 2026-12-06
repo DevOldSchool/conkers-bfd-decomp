@@ -416,7 +416,7 @@ Gfx *func_1513CBF0(Gfx *gdl, Game169510DrawOwner *owner, s16 viewport) {
             return gdl;
         }
         changed = 1;
-        // RULE-EXCEPTION: value-neutral mask, & 0xFF keeps renderMode's packed-word load in t7 ahead of the >>16 extract (reference 0x68 lw t7; no andi emitted); plain 655, & 0xFFFF also 0
+        // RULE-EXCEPTION: value-neutral mask, & 0xFF keeps renderMode's packed-word load in t7 ahead of the >>16 extract (reference lw $t7, 0x30($s0) at 0x1513CC58; no andi emitted); plain 655, & 0xFFFF also 0
         renderMode = owner->renderMode & 0xFF;
         combineMode = (owner->renderMode & 0xFFFF0000) >> 16;
         savedFlags = owner->flags & 0x30;
@@ -1191,7 +1191,7 @@ void *func_1513F114(Game169510ScaledOwner *owner, s16 arg1) {
     directionX = D_800DD1E8[arg1];
     lower = -(owner->sy * owner->height);
     upper = owner->height + lower;
-    // RULE-EXCEPTION: interchangeable, temp holds the distance and later the second corner offset; the reference has one f32 home fewer than separate distance/offset locals (natural 65, all homes shifted 4); folding the distance into cosine, lowerSine, upperSine or upperCosine also scores 0
+    // RULE-EXCEPTION: interchangeable, temp holds the distance and later each corner offset; the reference has one f32 home fewer than separate distance/offset locals (natural 65, all homes shifted 4); folding the distance into cosine, lowerSine, upperSine or upperCosine also scores 0
     temp = ((owner->rx - owner->x) * directionX - directionZ * (owner->rz - owner->z)) * D_800BE9A8;
     sign = -1.0f;
     if (temp < 0.0f) {
@@ -1211,22 +1211,25 @@ void *func_1513F114(Game169510ScaledOwner *owner, s16 arg1) {
     upperCosine = upper * cosine;
     lowerSine = lower * sine;
     lowerCosine = lower * cosine;
-    vertices[0].x = (s32)(owner->x + (widthCosine - lowerSine) * directionX);
+    temp = widthCosine - lowerSine;
+    vertices[0].x = (s32)(owner->x + temp * directionX);
     vertices[0].y = (s32)(owner->y + lowerCosine + widthSine);
-    vertices[0].z = (s32)(owner->z - (widthCosine - lowerSine) * directionZ);
+    vertices[0].z = (s32)(owner->z - temp * directionZ);
     vertices[0].flag = 0;
     temp = -(widthCosine + lowerSine);
     vertices[1].x = (s32)(owner->x + temp * directionX);
     vertices[1].y = (s32)(owner->y + lowerCosine - widthSine);
     vertices[1].z = (s32)(owner->z - temp * directionZ);
     vertices[1].flag = 0;
-    vertices[2].x = (s32)(owner->x + (-(widthCosine + upperSine)) * directionX);
+    temp = -(widthCosine + upperSine);
+    vertices[2].x = (s32)(owner->x + temp * directionX);
     vertices[2].y = (s32)(owner->y + upperCosine - widthSine);
-    vertices[2].z = (s32)(owner->z - (-(widthCosine + upperSine)) * directionZ);
+    vertices[2].z = (s32)(owner->z - temp * directionZ);
     vertices[2].flag = 0;
-    vertices[3].x = (s32)(owner->x + (widthCosine - upperSine) * directionX);
+    temp = widthCosine - upperSine;
+    vertices[3].x = (s32)(owner->x + temp * directionX);
     vertices[3].y = (s32)(owner->y + upperCosine + widthSine);
-    vertices[3].z = (s32)(owner->z - (widthCosine - upperSine) * directionZ);
+    vertices[3].z = (s32)(owner->z - temp * directionZ);
     vertices[3].flag = 0;
     return result;
 }

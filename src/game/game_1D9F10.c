@@ -86,7 +86,7 @@ void func_151ACB60(Game1D9F10Owner *record) {
     if (model != NULL) {
         func_151AE3A8((s32)record);
     }
-    // RULE-EXCEPTION: empty test, keeps record live past the call: the reference spills $a0 to 0x18($sp) in the jal delay slot at 0x151ACB80; without it the score is 200
+    // RULE-EXCEPTION: empty test, the test itself emits no instruction; it keeps record live past the call, which only the reference's $a0 home spill to 0x18($sp) in the jal delay slot at 0x151ACB80 shows; without it the score is 200, a volatile record parameter scores 485
     if (record != NULL) {
     }
 }

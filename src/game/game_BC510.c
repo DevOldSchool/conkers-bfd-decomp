@@ -604,7 +604,7 @@ GameBC510Command *func_150911F4(GameBC510Command *dl) {
     f32 x;
     s32 loaded;
     f32 y;
-    // RULE-EXCEPTION: frame, the reference reserves one more named home below &loaded (sp+0x90) that no instruction touches; without this local the frame is 0xa0 not 0xa8 (score 30); z = 0.0f or an unused word also score 0
+    // RULE-EXCEPTION: frame, the reference reserves one more named home below &loaded (sp+0x90) that no instruction touches; without this local the frame is 0xa0 not 0xa8 (score 30); z = 0.0f or an unused word also score 0; address0..3 are real call results that likewise fill homes (one shared address scores 30, frame 0x98)
     f32 scale = 4.05f;
 
     if (D_800D24C8.alpha == 0) {
