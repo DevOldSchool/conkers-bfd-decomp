@@ -261,6 +261,100 @@ class ReportTests(unittest.TestCase):
         self.assertIn('--- compiler assembly of b.c (CURRENT 5), before assembler scheduling\n'
                       '\t.ent\tfunc_A 2\n\t.end\tfunc_A\n', stdout)
 
+    def test_regalloc_prints_the_best_variant_live_ranges(self):
+        with mock.patch.object(probe, 'regalloc_report', return_value=['blocks: 3', 'order reg']) as report:
+            status, stdout, _stderr, _calls = self.run_main(['--regalloc'], {'a.c': 30, 'b.c': 5})
+        self.assertEqual(0, status)
+        report.assert_called_once_with(self.target, Path('b.c'))
+        self.assertIn('--- register allocation of b.c (CURRENT 5): uopt live ranges, diagnostic listing\n'
+                      'blocks: 3\norder reg\n', stdout)
+
+    def test_regalloc_refusal_blocks_after_the_ranking(self):
+        refusal = probe.ToolingError('--regalloc is unavailable: uopt is not a binary this tool has a verified patch for')
+        with mock.patch.object(probe, 'regalloc_report', side_effect=refusal):
+            status, stdout, stderr, _calls = self.run_main(['--regalloc'], {'a.c': 5})
+        self.assertEqual(probe.diff.EXIT_BLOCKED_TOOLING, status)
+        self.assertIn('CURRENT (5)', stdout)
+        self.assertIn('report failed: --regalloc is unavailable', stderr)
+
+    def test_layout_excludes_regalloc(self):
+        status, _stdout, stderr, _calls = self.run_main(['--layout', '--regalloc'], {'a.c': 5})
+        self.assertEqual(2, status)
+        self.assertIn('--layout cannot be combined', stderr)
+
+    def test_uopt_listing_runs_the_real_driver_with_the_diagnostic_pass(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            candidate = root / 'variant001.o'
+            candidate.with_suffix('.c').write_text('int func_A(void) { return 0; }\n', encoding='utf-8')
+            commands = []
+
+            def run(command, **kwargs):
+                commands.append((command, kwargs))
+                listing = next(flag for flag in command if flag.startswith('-Wo,')).split(',')[-1]
+                Path(listing).write_text('listing text\n', encoding='utf-8')
+                Path(command[command.index('-o') + 1]).write_bytes(b'object')
+                return mock.Mock(returncode=0, stdout='', stderr='')
+
+            with mock.patch.object(probe.diagnostic_uopt, 'ensure', return_value=Path('/diag/abc')), \
+                    mock.patch.object(probe.subprocess, 'run', side_effect=run):
+                text, output = probe.uopt_listing(self.target, candidate, 5)
+            self.assertEqual(text, 'listing text\n')
+            self.assertEqual(output, root / 'regalloc' / 'variant001.zdbug5.o')
+            command, kwargs = commands[0]
+            self.assertEqual(command[0], str(probe.compile_c.IDO_CC))
+            self.assertEqual(command[-1], str(candidate.with_suffix('.c')))
+            suffix = probe.diagnostic_uopt.PASS_SUFFIX
+            position = command.index('-to')
+            self.assertEqual(command[position:position + 4],
+                             ['-to', '-h/diag/abc/', f'-B{suffix}',
+                              f'-Wo,-zdbug:5,-l,{root / "regalloc" / "variant001.zdbug5.lst"}'])
+            self.assertIn('-g3', command)
+            self.assertEqual(kwargs['cwd'], probe.ROOT)
+
+    def test_uopt_listing_does_not_compile_when_the_diagnostic_pass_is_refused(self):
+        refusal = probe.diagnostic_uopt.DiagnosticUoptError('uopt is not a binary this tool has a verified patch for')
+        with mock.patch.object(probe.diagnostic_uopt, 'ensure', side_effect=refusal), \
+                mock.patch.object(probe.subprocess, 'run') as run, \
+                self.assertRaisesRegex(probe.ToolingError, '--regalloc is unavailable: uopt is not a binary'):
+            probe.uopt_listing(self.target, Path('build/probe/variant001.o'), 5)
+        run.assert_not_called()
+
+    def test_uopt_listing_reports_a_failed_pass(self):
+        with tempfile.TemporaryDirectory() as directory:
+            candidate = Path(directory) / 'variant001.o'
+            candidate.with_suffix('.c').write_text('int func_A(void) { return 0; }\n', encoding='utf-8')
+            failed = mock.Mock(returncode=1, stdout='', stderr='Fatal error in: uopt-regalloc-diagnostic\n')
+            with mock.patch.object(probe.diagnostic_uopt, 'ensure', return_value=Path('/diag/abc')), \
+                    mock.patch.object(probe.subprocess, 'run', return_value=failed), \
+                    self.assertRaisesRegex(probe.ToolingError, 'Fatal error in: uopt-regalloc-diagnostic'):
+                probe.uopt_listing(self.target, candidate, 6)
+
+    def test_regalloc_report_requires_the_diagnostic_object_to_equal_the_candidate(self):
+        listing = ' * *    0. 1 SECONDS IN LOCAL OPTIMIZATION OF func_A\n * *    0. 1 SECONDS IN REEMISSION OF func_A\n'
+        listings = {'candidate.o': '\n00000000 <func_A>:\n   0:\tjr\tra\n   4:\tmove\tv0,a0\n',
+                    'other.o': '\n00000000 <func_A>:\n   0:\tjr\tra\n   4:\tmove\tv0,a1\n'}
+        with mock.patch.object(probe, 'uopt_listing', return_value=(listing, Path('other.o'))), \
+                mock.patch.object(probe, 'object_listing', side_effect=lambda path: listings[path.name]), \
+                self.assertRaisesRegex(probe.ToolingError, "did not generate the candidate's code"):
+            probe.regalloc_report(self.target, Path('candidate.o'))
+
+    def test_variable_names_resolve_frame_offsets_and_globals(self):
+        locals_ = [probe.Local('param', 'arg1', 4, 4), probe.Local('param', 'arg2', 8, 4),
+                   probe.Local('local', 'flags', -4, 4), probe.Local('local', 'enabled', -5, 1),
+                   probe.Local('local', 'packet', -64, 48, aggregate=True)]
+        name = probe.variable_names(locals_, {475: 'func_A', 381: 'D_80089988'}, 475)
+        self.assertEqual(name('P', 475, 4), 'arg1')
+        self.assertEqual(name('P', 475, 10), 'arg2')
+        self.assertEqual(name('M', 475, -4), 'flags')
+        self.assertEqual(name('M', 475, -5), 'enabled')
+        self.assertEqual(name('M', 475, -64), 'packet')
+        self.assertEqual(name('M', 475, -52), 'packet+12')
+        self.assertIsNone(name('M', 475, -100))
+        self.assertEqual(name('S', 381, 0), 'D_80089988')
+        self.assertEqual(name('S', 381, 8), 'D_80089988+0x8')
+        self.assertIsNone(name('R', 0, 2))
+
     def test_function_assembly_keeps_source_comments_and_drops_debug_directives(self):
         listing = ('\t.ent\tfunc_B 2\nfunc_B:\n\tjr\t$31\n\t.end\tfunc_B\n'
                    '\t.ent\tfunc_A 2\nfunc_A:\n\t.option\tO2\n\t.loc\t2 10\n\t.bgnb\t3\n'
@@ -501,6 +595,30 @@ class MdebugLocalsTests(unittest.TestCase):
             [(entry.kind, entry.name, entry.frame_offset) for entry in found],
         )
 
+    def test_register_variables_get_their_reserved_offsets_on_request(self):
+        symbols = [
+            ('func_A', 0, probe.ST_PROC, 1),
+            ('arg0', 11, probe.ST_PARAM, probe.SC_REGISTER, 0),
+            ('arg1', 1, probe.ST_PARAM, probe.SC_REGISTER, 0),
+            ('arg2', 11, probe.ST_PARAM, probe.SC_ABS, 1),
+            ('arg3', 7, probe.ST_PARAM, probe.SC_REGISTER, 1),
+            ('', 16, probe.ST_BLOCK, 1),
+            ('actor', -4, probe.ST_LOCAL, probe.SC_ABS, 0),
+            ('flag', 0, probe.ST_LOCAL, probe.SC_REGISTER, 1),
+            ('decel', 2, probe.ST_LOCAL, probe.SC_REGISTER, 0),
+            ('', 64, probe.ST_END, 1),
+        ]
+        aux = [6 << 24, 2 << 24]  # int, char
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / 'unit.o'
+            path.write_bytes(mdebug_object(symbols, aux))
+            stack_only = probe.mdebug_locals(path, 'func_A')
+            everything = probe.mdebug_locals(path, 'func_A', registers=True)
+        self.assertEqual([(entry.name, entry.frame_offset) for entry in stack_only], [('arg2', 11), ('actor', -4)])
+        self.assertEqual([(entry.name, entry.frame_offset) for entry in everything],
+                         [('arg0', 0), ('arg1', 4), ('arg2', 11), ('arg3', 15), ('actor', -4), ('flag', -5),
+                          ('decel', -12)])
+
     def read(self, symbols, aux=()):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / 'unit.o'
@@ -586,6 +704,30 @@ s32 func_A(s32 arg0) {
     return 0;
 }
 '''
+
+
+class MdebugDenseNameTests(unittest.TestCase):
+    def test_dense_numbers_name_external_and_file_local_symbols(self):
+        data = bytearray(mdebug_object([
+            ('', 0, 0, 0),
+            ('func_A', 0, probe.ST_PROC, 1),
+            ('static_table', 0, 2, 2),
+        ]))
+        mdebug, _size = probe._section(bytes(data), '.mdebug')
+        external_strings = b'D_800BE9C0\0func_A\0'
+        externals = struct.pack('>HhiiI', 0, 0, 0, 0, 0) + struct.pack('>HhiiI', 0, 0, 11, 0, 0)
+        dense = struct.pack('>II', 0, 0) + struct.pack('>II', 0x7FFFFFFF, 0) \
+            + struct.pack('>II', 0x7FFFFFFF, 1) + struct.pack('>II', 0, 2) + struct.pack('>II', 0x7FFFFFFF, 9)
+        base = len(data)
+        data += dense + external_strings + externals
+        struct.pack_into('>ii', data, mdebug + 4 + 4 * 3, 5, base)  # idnMax, cbDnOffset
+        struct.pack_into('>i', data, mdebug + 4 + 4 * 16, base + len(dense))  # cbSsExtOffset
+        struct.pack_into('>ii', data, mdebug + 4 + 4 * 21, 2, base + len(dense) + len(external_strings))
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / 'unit.o'
+            path.write_bytes(bytes(data))
+            names = probe.mdebug_dense_names(path)
+        self.assertEqual(names, {1: 'D_800BE9C0', 2: 'func_A', 3: 'static_table'})
 
 
 class LayoutAccountTests(unittest.TestCase):

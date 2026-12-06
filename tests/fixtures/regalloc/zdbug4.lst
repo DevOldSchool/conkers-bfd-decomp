@@ -1,0 +1,233 @@
+ * *    0. 31 SECONDS IN LOCAL OPTIMIZATION OF fixture_calls
+EQ_INEQ at BB:           3
+   flow graph for fixture_calls:
+           0           0
+suc::::           1           0
+suc::::           5          11
+           1           0
+pre::::           0           0
+suc::::           2          12
+           2          12
+pre::::           3           0
+pre::::           1           0
+suc::::           3           0
+           3           0
+pre::::           2          12
+suc::::           4           0
+suc::::           2          12
+           4           0
+pre::::           3           0
+suc::::           5          11
+           5          11
+pre::::           4           0
+pre::::           0           0
+suc::::           6           0
+suc::::           7          14
+           6           0
+pre::::           5          11
+suc::::           7          14
+           7          14
+pre::::           6           0
+pre::::           5          11
+ * *    0. 16 SECONDS IN Patchvectors OF fixture_calls
+ * *    0.  6 SECONDS IN COPY PROPAGATION OF fixture_calls
+ * *    0.  3 SECONDS IN REMOVAL OF REDUNDANT STORES OF fixture_calls
+ index      bit kind    op      l      r
+{1024|0}      0 isvar   M    4    -4vreg
+"""           1
+{ 166|0}      2 isop    ustr{1024|0} {   0|0}
+{ 960|0}      3 isvar   M    4    -8vreg
+"""           4
+{ 166|1}      5 isop    ustr{ 960|0} {   0|0}
+{ 557|0}      6 isvar   P    4     4vreg
+"""           7
+{ 715|0}      8 isop    ugeq{ 557|0} {   1|0}
+{1194|0}      9 isop    ucg1{ 557|0}
+{ 493|0}     10 isvar   P    4     0vreg
+"""          11
+{ 896|0}     12 isvar   M    4   -12vreg
+"""          13
+{1485|0}     14 isvar   R    0     2vreg
+"""          15
+{ 824|0}     16 isop    ustr{ 896|0} {1485|0}
+{ 621|0}     17 isvar   P    4     8vreg
+"""          18
+{ 870|0}     19 isop    umpy{1485|0} { 621|0}
+{1182|0}     20 isop    uadd{1024|0} { 870|0}
+{ 724|0}     21 isop    uadd{1182|0} {  91|0}
+{ 525|0}     22 isop    ustr{1024|0} { 724|0}
+{   6|0}     23 isop    uadd{ 960|0} {   1|0}
+{1101|0}     24 isop    ustr{ 960|0} {   6|0}
+{1066|0}     25 isop    ules{ 960|0} { 557|0}
+{ 387|0}     26 isop    ucg1{ 960|0}
+{1200|0}     27 isop    ucg1{ 557|0}
+{1366|0}     28 isop    ules{ 557|0} {1024|0}
+{1204|0}     29 isop    ucg1{ 557|0}
+{ 519|0}     30 isop    ucg1{1024|0}
+{ 793|0}     31 isop    uistr{ 906|0} {1024|0}
+{  63|0}     32 isop    uadd{1024|0} { 557|0}
+{1553|0}     33 isop    ustr{1485|0} {  63|0}
+{ 807|0}     34 isop    uneq{ 960|0} { 557|0}
+ * *    0. 19 SECONDS IN CODE MOTION OF fixture_calls
+ * *    0.  8 SECONDS IN INDUCTION VARIABLE ELIM. OF fixture_calls
+! ! ! ! ! node           0 ! ! ! ! !
+antlocs --(  2) [   1..   2,   4..   6,   8..   9]
+avlocs --(  2) [   6,   8..   9]
+alters --(  2) [   0,   3,   7,  20..  26,  28,  30..  34]
+absalters --(  2) [   0,   3,   7,  20..  26,  28,  30..  34]
+source --(  2) []
+sink --(  2) []
+region --(  2) []
+! ! ! ! ! node           1 ! ! ! ! !
+antlocs --(  2) []
+avlocs --(  2) []
+alters --(  2) []
+absalters --(  2) []
+source --(  2) []
+sink --(  2) []
+region --(  2) []
+! ! ! ! ! node           2 ! ! ! ! !
+antlocs --(  2) [   3,  10]
+avlocs --(  2) [   3,  10]
+alters --(  2) [   4..   5,  11,  14..  16,  19..  22,  24,  31,  33]
+absalters --(  2) [   4,  11,  14..  16,  19..  22,  31,  33]
+source --(  2) []
+sink --(  2) []
+region --(  2) []
+! ! ! ! ! node           3 ! ! ! ! !
+antlocs --(  2) [   0,   3,   6,  14,  17,  19..  21,  23]
+avlocs --(  2) [   3,   6,  14,  17,  19,  34]
+alters --(  2) [   0..   5,   7,  12,  15,  18,  20..  26,  28,  30..  34]
+absalters --(  2) [   0..   2,   4..   5,   7,  15,  18,  20..  26,  28,  30..  34]
+source --(  2) []
+sink --(  2) []
+region --(  2) []
+! ! ! ! ! node           4 ! ! ! ! !
+antlocs --(  2) []
+avlocs --(  2) []
+alters --(  2) []
+absalters --(  2) []
+source --(  2) []
+sink --(  2) []
+region --(  2) []
+! ! ! ! ! node           5 ! ! ! ! !
+antlocs --(  2) [   0,   6,  28..  30]
+avlocs --(  2) [   0,   6,  28..  30]
+alters --(  2) [   1..   2,   7,  22]
+absalters --(  2) [   1,   7]
+source --(  2) []
+sink --(  2) []
+region --(  2) []
+! ! ! ! ! node           6 ! ! ! ! !
+antlocs --(  2) [   0,  31]
+avlocs --(  2) [   0]
+alters --(  2) [   1..   2,  22]
+absalters --(  2) [   1]
+source --(  2) []
+sink --(  2) []
+region --(  2) []
+! ! ! ! ! node           7 ! ! ! ! !
+antlocs --(  2) [   0,   6,  15,  32]
+avlocs --(  2) [   0,   6,  32]
+alters --(  2) [   1..   2,   7,  14,  16,  19..  22,  33]
+absalters --(  2) [   1,   7,  14,  16,  19..  22,  33]
+source --(  2) []
+sink --(  2) []
+region --(  2) []
+coloreditems ****(  2) []
+ * *    0. 55 SECONDS IN reg alloc preparation of fixture_calls
+ * *    0. 11 SECONDS IN global coloring of fixture_calls
+ * *    0. 13 SECONDS IN REEMISSION OF fixture_calls
+ * *    0. 17 SECONDS IN LOCAL OPTIMIZATION OF fixture_leaf
+   flow graph for fixture_leaf:
+           0           0
+suc::::           1           0
+suc::::           2          15
+           1           0
+pre::::           0           0
+           2          15
+pre::::           0           0
+ * *    0.  3 SECONDS IN Patchvectors OF fixture_leaf
+ * *    0.  3 SECONDS IN COPY PROPAGATION OF fixture_leaf
+ * *    0.  1 SECONDS IN REMOVAL OF REDUNDANT STORES OF fixture_leaf
+ index      bit kind    op      l      r
+{1104|0}      0 isvar   M    9    -4vreg
+"""           1
+{ 573|0}      2 isvar   P    9     0vreg
+"""           3
+{ 637|0}      4 isvar   P    9     4vreg
+"""           5
+{ 420|0}      6 isop    umpy{ 637|0} {   4|0}
+{1149|0}      7 isop    uixa{ 573|0} { 420|0}
+{1111|0}      8 isop    uilod{1149|0}
+{  62|0}      9 isop    ustr{1104|0} {1111|0}
+{1040|0}     10 isvar   M    9    -8vreg
+"""          11
+{ 701|0}     12 isvar   P    9     8vreg
+"""          13
+{1361|0}     14 isop    umpy{ 701|0} {   4|0}
+{ 190|0}     15 isop    uixa{ 573|0} {1361|0}
+{ 812|0}     16 isop    uilod{ 190|0}
+{ 262|0}     17 isop    ustr{1040|0} { 812|0}
+{1075|0}     18 isop    ules{1040|0} {1104|0}
+{ 541|0}     19 isop    ucg1{1040|0}
+{ 669|0}     20 isop    ucg1{1104|0}
+{ 346|0}     21 isvar   R    0    32vreg
+"""          22
+{1597|0}     23 isop    usub{1104|0} {1040|0}
+{ 139|0}     24 isop    ustr{ 346|0} {1597|0}
+{1597|1}     25 isop    usub{1040|0} {1104|0}
+{ 864|0}     26 isop    umpy{1597|1} {   0|0}
+{ 932|0}     27 isop    ustr{ 346|0} { 864|0}
+ * *    0. 11 SECONDS IN CODE MOTION OF fixture_leaf
+ * *    0.  3 SECONDS IN INDUCTION VARIABLE ELIM. OF fixture_leaf
+! ! ! ! ! node           0 ! ! ! ! !
+antlocs --(  2) [   1..   2,   4,   6..   9,  11..  12,  14..  17]
+avlocs --(  2) [   0,   2,   4,   6..   8,  10,  12,  14..  16,  18..  20]
+alters --(  2) [   0..   1,   3,   5,   9..  11,  13,  17..  20,  23..  27]
+absalters --(  2) [   0..   1,   3,   5,  10..  11,  13,  18..  20,  23..  27]
+source --(  2) []
+sink --(  2) []
+region --(  2) []
+! ! ! ! ! node           1 ! ! ! ! !
+antlocs --(  2) [   0,  10,  22..  23]
+avlocs --(  2) [   0,  10,  23]
+alters --(  2) [   1,   9,  11,  17,  21,  24,  27]
+absalters --(  2) [   1,  11,  21,  24,  27]
+source --(  2) []
+sink --(  2) []
+region --(  2) []
+! ! ! ! ! node           2 ! ! ! ! !
+antlocs --(  2) [   0,  10,  22,  25..  26]
+avlocs --(  2) [   0,  10,  25..  26]
+alters --(  2) [   1,   9,  11,  17,  21,  24,  27]
+absalters --(  2) [   1,  11,  21,  24,  27]
+source --(  2) []
+sink --(  2) []
+region --(  2) []
+coloreditems ****(  2) []
+ * *    0. 13 SECONDS IN reg alloc preparation of fixture_leaf
+ * *    0.  5 SECONDS IN global coloring of fixture_leaf
+ * *    0.  6 SECONDS IN REEMISSION OF fixture_leaf
+ * *    1.592 SECONDS IN WHOLE UCODE TO UCODE OPTIMIZATION
+numlcse=           0 numlrdstr=           0
+numgcopy=           0 numrdstr=           1
+numgcse=           0 numinsert=           0
+numtstrep=           0 numsrinc=           0
+total numexpr=           0 numstr=           0
+totvarref=           0 totvarrref=           0
+totvarsav=           0 totvarrsav=           0
+totexpref=           0 totexprref=           0
+totexpsav=           0 totexprsav=           0
+           0 rlods           0 rstrs
+numcalls=           0 contiglr=           0
+aliasedlr=           0 aliasedlu=           0
+numlr=           6 finalnumlr=           6
+numlu=          12 numsplitlu=           0
+numoc=           0 allococ           0
+numcoloredlr=           0 numcantcoloredlr=           0
+num0occurlr=           0 aliasedoc=           0
+numsparselr=           0 numnotwellformedlr=           0
+numcalloverheadlr=           0
+lopttime=          48 dataflowtime=          15 regaloctime=          84
+Average data flow iterations: 2.04545450e+00 out of          22 flow analysis

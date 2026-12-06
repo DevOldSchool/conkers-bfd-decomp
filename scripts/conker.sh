@@ -135,7 +135,7 @@ Getting started
   permute <work-item-id> --randomized [--seconds N] [--seed S]
                                  Drive the pinned decomp-permuter instead; improvements are
                                  rescored with the project differ and applied through finish.
-  probe <work-item-id> [<variant.c>...] [--layout | [--diff [--context N]] [--unit] [--asm]]
+  probe <work-item-id> [<variant.c>...] [--layout | [--diff [--context N]] [--unit] [--asm] [--regalloc]]
                                  Score function variants in one pass without editing source;
                                  --layout prints frame size and named-local stack offsets,
                                  plus a local-area word account when the frames differ.
@@ -143,6 +143,9 @@ Getting started
                                  reference with a register map; --unit reports what each variant
                                  changes besides the target (other functions, .rodata/.data/.bss);
                                  --asm prints the compiler's own assembly (cc -S) per source line.
+                                 --regalloc prints uopt's live ranges for the best variant:
+                                 value, references, blocks, priority, colouring order and
+                                 register (diagnostic uopt; linux/arm64 toolchain image only).
   sweep <unchanged|literals|literals-inline> [--max-score N] [--source PATH]... [--function ID]...
         [--reason REGEX] [--batched | --probe-baseline] [--output PATH]
                                  Rescore every deferred candidate under one transform in one
@@ -1102,7 +1105,7 @@ case "$command" in
             --profile us --identifier "$reopened_symbol"
         ;;
     probe)
-        [[ $# -ge 1 ]] || die "usage: ./conker probe <work-item-id> [<variant.c>...] [--layout | [--diff [--context N]] [--unit] [--asm]]"
+        [[ $# -ge 1 ]] || die "usage: ./conker probe <work-item-id> [<variant.c>...] [--layout | [--diff [--context N]] [--unit] [--asm] [--regalloc]]"
         python3 "$state_tool" setup-check --profile us
         ensure_warm_container
         run_in_warm_container python3 scripts/probe.py us "$@"

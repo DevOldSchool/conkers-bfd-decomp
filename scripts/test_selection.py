@@ -52,6 +52,7 @@ MATCHING_SCRIPTS = frozenset({
     "data_boundaries",
     "declaration_conflicts",
     "declaration_facts",
+    "diagnostic_uopt",
     "diff",
     "frame_plan",
     "integrate",

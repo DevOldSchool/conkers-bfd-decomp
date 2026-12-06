@@ -19,6 +19,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 import compile_c
+import diagnostic_uopt
 import diff
 import frame_plan
 import linked_aliases
@@ -35,6 +36,7 @@ ST_PARAM = 3
 ST_BLOCK = 7
 ST_END = 8
 SC_ABS = 5
+SC_REGISTER = 4
 # mdebug auxiliary type records (TIR basic types and type qualifiers).
 BT_SIZES = {1: 4, 2: 1, 3: 1, 4: 2, 5: 2, 6: 4, 7: 4, 8: 4, 9: 4, 10: 4, 11: 8, 27: 8, 28: 8}
 BT_STRUCT, BT_UNION, BT_ENUM, BT_TYPEDEF = 12, 13, 14, 15
@@ -259,11 +261,18 @@ def _read_mdebug(data: bytes) -> _Mdebug:
     return _Mdebug(files, symbols, words(aux_count, aux_offset), words(rfd_count, rfd_offset))
 
 
-def mdebug_locals(path: Path, symbol: str) -> list[Local]:
+def mdebug_locals(path: Path, symbol: str, *, registers: bool = False) -> list[Local]:
     """Read parameters and locals of ``symbol`` from IDO's .mdebug table.
 
     Locals keep declaration order, their sizes from the type records and
     whether they sit in a block nested inside the function body block.
+
+    A variable that lives only in a register is recorded without a stack
+    offset and is left out, unless ``registers`` asks for it: it then gets the
+    offset the front end reserved for it, which is what uopt names it by.
+    Parameters take consecutive argument words (a sub-word parameter sits at
+    the end of its word) and locals are packed downward in declaration order
+    by natural alignment, restarting from every recorded stack offset.
     """
 
     table = _read_mdebug(path.read_bytes())
@@ -271,11 +280,13 @@ def mdebug_locals(path: Path, symbol: str) -> list[Local]:
     inside = False
     for file_index, file in enumerate(table.files):
         depth = 0
+        next_parameter = next_local = 0
         for name, value, st, sc, aux_index in table.symbols[file.symbol_base : file.symbol_base + file.symbol_count]:
             if st in (ST_PROC, ST_STATIC_PROC):
                 if inside:
                     break
                 inside, depth = name == symbol, 0
+                next_parameter = next_local = 0
                 continue
             if not inside:
                 continue
@@ -285,16 +296,52 @@ def mdebug_locals(path: Path, symbol: str) -> list[Local]:
                 if depth == 0:
                     break
                 depth -= 1
-            elif st in (ST_LOCAL, ST_PARAM) and sc == SC_ABS:
+            elif st in (ST_LOCAL, ST_PARAM) and sc in (SC_ABS, SC_REGISTER):
                 typed = table.type_size(file_index, aux_index)
                 size, aggregate = typed if typed is not None else (None, False)
-                found.append(Local("param" if st == ST_PARAM else "local", name, value, size,
-                                   st == ST_LOCAL and depth >= 2, aggregate))
+                width = size or 4
+                if st == ST_PARAM:
+                    if sc == SC_REGISTER:
+                        slot = (next_parameter + 7) & ~7 if width == 8 else next_parameter
+                        value = slot + max(4 - width, 0)
+                    next_parameter = (value + width + 3) & ~3
+                else:
+                    if sc == SC_REGISTER:
+                        alignment = 4 if aggregate else min(width, 8)
+                        value = (next_local - width) // alignment * alignment
+                    next_local = value
+                if sc == SC_ABS or registers:
+                    found.append(Local("param" if st == ST_PARAM else "local", name, value, size,
+                                       st == ST_LOCAL and depth >= 2, aggregate))
         if inside:
             break
     if not inside and not found:
         raise ProbeError(f"{symbol} not found in .mdebug")
     return found
+
+
+def mdebug_dense_names(path: Path) -> dict[int, str]:
+    """Symbol names by dense number, the block numbers uopt prints for globals and procedures."""
+
+    data = path.read_bytes()
+    offset, _size = _section(data, ".mdebug")
+    header = struct.unpack(">hh" + "i" * 23, data[offset : offset + 0x60])
+    dense_count, dense_offset = header[5], header[6]
+    external_strings, external_count, external_offset = header[18], header[23], header[24]
+    table = _read_mdebug(data)
+    names: dict[int, str] = {}
+    for number in range(max(dense_count, 0)):
+        file, index = struct.unpack_from(">II", data, dense_offset + 8 * number)
+        if file == 0x7FFFFFFF:
+            if index >= external_count:
+                continue
+            start = external_strings + struct.unpack_from(">i", data, external_offset + 16 * index + 4)[0]
+            names[number] = data[start : data.index(b"\0", start)].decode(errors="replace")
+        elif file < len(table.files):
+            symbol = table.files[file].symbol_base + index
+            if index and symbol < len(table.symbols) and table.symbols[symbol][0]:
+                names[number] = table.symbols[symbol][0]
+    return names
 
 
 FRAME = re.compile(r"addiu\s+\$?sp,\s*\$?sp,\s*-(0x[0-9A-Fa-f]+|\d+)")
@@ -531,6 +578,105 @@ def unit_report(target: Target, base: Path, candidate: Path) -> list[str]:
     return lines + problems + sections
 
 
+REGALLOC_LEVELS = {"ranges": 5, "order": 6, "regions": 4}
+
+
+def uopt_listing(target: Target, candidate: Path, level: int) -> tuple[str, Path]:
+    """(listing, object) of uopt debug level ``level`` for the candidate's source.
+
+    The source is compiled again by the real ``cc`` driver with the diagnostic
+    uopt (``scripts/diagnostic_uopt.py``) standing in for that one pass, into
+    ``regalloc/`` below the probe directory. The object is not scored or kept
+    for anything but a check that the diagnostic pass generated the same code.
+    """
+
+    try:
+        passes = diagnostic_uopt.ensure()
+    except diagnostic_uopt.DiagnosticUoptError as error:
+        raise ToolingError(f"--regalloc is unavailable: {error}") from error
+    source = candidate.with_suffix(".c")
+    directory = candidate.parent / "regalloc"
+    directory.mkdir(exist_ok=True)
+    listing = directory / f"{candidate.stem}.zdbug{level}.lst"
+    output = directory / f"{candidate.stem}.zdbug{level}.o"
+    try:
+        text = source.read_text(encoding="utf-8")
+        flags = compile_c.compiler_flags(target.profile, text)
+        if compile_c.DEBUGGER_UI_INCLUDE in text:
+            flags += ["-I", str(Path("build") / target.profile)]
+        flags += ["-to", f"-h{passes}/", f"-B{diagnostic_uopt.PASS_SUFFIX}",
+                  f"-Wo,-zdbug:{level},-l,{listing}"]
+        listing.unlink(missing_ok=True)
+        output.unlink(missing_ok=True)
+        result = subprocess.run([str(compile_c.IDO_CC), *flags, "-o", str(output), str(source)],
+                                cwd=ROOT, capture_output=True, text=True)
+        if result.returncode or not listing.is_file() or not output.is_file():
+            reason = next((line.strip() for line in f"{result.stdout}\n{result.stderr}".splitlines()
+                           if "rror" in line), "the diagnostic uopt produced no listing")
+            raise ToolingError(reason)
+        return listing.read_text(encoding="utf-8", errors="replace"), output
+    except (OSError, ValueError) as error:
+        raise ToolingError(f"could not produce the uopt listing: {error}") from error
+
+
+def variable_names(locals_: list[Local], symbols: dict[int, str], procedure: int | None):
+    """Resolver of uopt variables (memory type, block, offset) to source names.
+
+    ``M`` and ``P`` offsets are relative to the frame top, like the homes that
+    ``.mdebug`` records; a block number other than the function's names a
+    global through the dense-number table.
+    """
+
+    def name(memory: str, block: int, offset: int) -> str | None:
+        if memory in ("M", "P") and (procedure is None or block == procedure):
+            kind = "param" if memory == "P" else "local"
+            for entry in locals_:
+                size = entry.size or 4
+                if entry.kind == kind and entry.frame_offset <= offset < entry.frame_offset + size:
+                    inside = offset - entry.frame_offset
+                    return entry.name + (f"+{inside}" if inside and entry.aggregate else "")
+            return None
+        if memory in ("S", "A", "M") and block in symbols:
+            return symbols[block] + (f"{offset:+#x}" if offset else "")
+        return None
+
+    return name
+
+
+def regalloc_report(target: Target, candidate: Path) -> list[str]:
+    """uopt's live ranges for the target: what each is, its priority, colouring order and register."""
+
+    def code(path: Path) -> list[str] | None:
+        instructions = probe_report.function_listings(object_listing(path)).get(target.symbol)
+        return probe_report.render(instructions) if instructions is not None else None
+
+    sections = {}
+    expected = code(candidate)
+    for name, level in REGALLOC_LEVELS.items():
+        listing, output = uopt_listing(target, candidate, level)
+        try:
+            sections[name] = probe_report.function_section(listing, target.symbol)
+        except ValueError as error:
+            raise ToolingError(str(error)) from error
+        # The diagnostic pass differs from the real one only in how it prints reals.
+        if expected is None or code(output) != expected:
+            raise ToolingError("the diagnostic uopt did not generate the candidate's code; report not printed")
+    try:
+        ranges = probe_report.live_ranges(sections["ranges"])
+    except ValueError as error:
+        raise ToolingError(f"could not read the uopt listing: {error}") from error
+    decisions, splits = probe_report.colouring_decisions(sections["order"])
+    table = probe_report.ichain_table(sections["ranges"])
+    symbols = mdebug_dense_names(candidate)
+    procedure = next((number for number, name in symbols.items() if name == target.symbol), None)
+    variables = variable_names(mdebug_locals(candidate, target.symbol, registers=True), symbols, procedure)
+    lines = probe_report.regalloc_lines(ranges, decisions, splits, table,
+                                        probe_report.loop_depths(sections["ranges"]), variables, symbols)
+    regions = probe_report.ichain_table(sections["regions"])
+    names = {row.bit: probe_report.describe(key, regions, {}, variables) for key, row in regions.items()}
+    return lines + probe_report.spill_slot_lines(probe_report.spill_slots(sections["regions"]), names)
+
+
 def terminal_padding_extent(target: Target, candidate: Path) -> int | None:
     """Return the scored extent when a terminal GAME candidate stops before its padding.
 
@@ -750,11 +896,15 @@ def main() -> int:
     parser.add_argument("--unit", action="store_true",
                         help="report what each variant changes besides the target: other functions "
                              "and .rodata/.data/.bss, against the current source")
+    parser.add_argument("--regalloc", action="store_true",
+                        help="print uopt's register-allocation live ranges for the best variant: "
+                             "what each range is, its references, blocks, priority, colouring order "
+                             "and register, from the diagnostic uopt (linux/arm64 toolchain image only)")
     arguments = parser.parse_intermixed_args()
     if arguments.context < 0:
         parser.error("--context must not be negative")
-    if arguments.layout and (arguments.diff or arguments.unit or arguments.asm):
-        parser.error("--layout cannot be combined with --diff, --unit or --asm")
+    if arguments.layout and (arguments.diff or arguments.unit or arguments.asm or arguments.regalloc):
+        parser.error("--layout cannot be combined with --diff, --unit, --asm or --regalloc")
     try:
         target = resolve(arguments.identifier, arguments.profile)
     except (ValueError, OSError, subprocess.CalledProcessError) as error:
@@ -837,6 +987,12 @@ def main() -> int:
             value, label, _, candidate = results[0]
             print(f"--- compiler assembly of {label} (CURRENT {value}), before assembler scheduling")
             for line in compiler_assembly(target, candidate):
+                print(line)
+        if arguments.regalloc:
+            value, label, _, candidate = results[0]
+            print(f"--- register allocation of {label} (CURRENT {value}): uopt live ranges, "
+                  "diagnostic listing")
+            for line in regalloc_report(target, candidate):
                 print(line)
     except (ProbeError, OSError) as error:
         print(f"error: report failed: {error}", file=sys.stderr)

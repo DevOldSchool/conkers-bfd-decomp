@@ -396,6 +396,7 @@ attempts:
 ./conker probe <work-item-id> --layout [<variant.c>]
 ./conker probe <work-item-id> --diff [--context N] --unit <variant.c>...
 ./conker probe <work-item-id> --asm <variant.c>
+./conker probe <work-item-id> --regalloc <variant.c>
 ```
 
 Each variant file holds the function definition, optionally preceded by the
@@ -466,9 +467,63 @@ or a narrowing conversion), or an instruction that sits on the other side of a
 statement boundary. It is evidence about the variant only; there is no such
 listing for the reference.
 
-The three reports combine (`--diff --unit --asm`) and none of them changes the
-scores. A probe score is search evidence only: apply the chosen body and run
-`finish`. One probe batch
+`--regalloc` prints what IDO's optimizer (`uopt`) decided for the best-scoring
+variant, read from the optimizer's own debug listings instead of inferred from
+the object. Each row is one live range, the unit `uopt` gives a register to:
+
+```text
+blocks: 34, deepest loop nesting 0; the first use of a callee-saved register costs 8.5
+coloured: 15 by priority (constrained), 0 in bit order (unconstrained); 21 left in memory; 5 split, ...
+order reg   bit  value   refs  blocks   n  priority         intf  note
+    6 s0      9  gdl       24  15+19   10  2.40 = 24/10       35
+    7 s1      2  arg1      16  10+21    9  1.78 = 16/9        35
+per block (block:loads/stores, xN loop weight, @reg register hint, !r needs an entry reload, !s an exit save):
+  bit 9 gdl: 0:0@a0 1:1 3:1 5:1 7:2/1 ... | through 2,4,6,9-10,15-25,28-30 | not v0 v1 a0 a1 a2 a3
+```
+
+- `value` is the parameter or local the range belongs to, found by its frame
+  offset in the variant's `.mdebug` symbols; `op(...)` is an expression shared
+  by several uses (`ilod` is a load through a pointer, `cvt` a conversion),
+  `const` and `&symbol` are a constant or address held in a register, and
+  `e<n>` is an expression the listing does not describe.
+- `bit` is the range's bit position, the order of first appearance that
+  breaks ties. `refs` counts its loads and stores, `blocks` the basic blocks
+  that reference it plus those it only passes through, and `n` the compressed
+  block count.
+- `priority` is the number `uopt` sorted by, with its reading as weighted
+  references over `n`. `order` is the position in which the range was
+  coloured (`u` marks a range coloured in bit order, see the model below) and
+  `reg` the register it received, `mem` when it stayed in memory. `intf` is
+  the number of ranges it interferes with.
+- The `per block` lines give the counts behind each priority, the blocks'
+  loop weights, register hints from parameters and call arguments, and the
+  registers the range could not take.
+- `spill temporaries` predicts the order of the stack slots below the named
+  homes (see [spill slots](#spill-slots-and-copy-propagation)).
+
+Read it with the [register allocation model](#register-allocation-model): find
+the two rows whose registers are swapped in `--diff`, and the table says which
+quantity decides between them and by how much. Single-reference constants,
+addresses and aggregate members that stayed in memory are counted but not
+listed; the complete listings stay in `build/us/probe/<symbol>/regalloc/`.
+
+The listings come from a diagnostic copy of `uopt`. The recompiled `uopt` in the
+toolchain image aborts when it prints a real number, because the recompilation
+left the libc routine `ecvt` unimplemented, and every one of these listings
+prints reals. `scripts/diagnostic_uopt.py` builds the copy on first use under
+`build/diagnostic-uopt/`: it compiles `tools/regalloc/uopt_ecvt.c`, places the
+code in unused padding of the copy and redirects the stub to it. It does so
+only for a `uopt` binary it knows byte for byte and otherwise refuses, which is
+currently the case in every image but the linux/arm64 one (Apple Silicon and
+ARM Linux hosts). On amd64, including cloud executors, `--regalloc` reports
+`unavailable` and the other reports still work. The copy is run by the real
+`cc` driver for that one pass, into `regalloc/` below the probe directory, and
+the report is printed only if the code it generated for the target equals the
+scored object's. It is never used for scores, `finish`, builds or CI.
+
+The four reports combine (`--diff --unit --asm --regalloc`) and none of them
+changes the scores. A probe score is search evidence only: apply the chosen
+body and run `finish`. One probe batch
 counts as one manual revision for the attempt limits; record its hypothesis and
 best score in the ledger.
 
@@ -531,11 +586,219 @@ Check these before reshaping statements:
   ROM and try the literal; owned literals need a reviewed
   `config/game/us-rodata.ld` mapping and
   [data-layout evidence](evidence/data-layout/README.md).
+- Only registers, temporary numbers or spill-slot order differ: run
+  `probe --regalloc` and work the numbers with the
+  [register allocation model](#register-allocation-model) before writing
+  variants. In round-37, agents that measured first matched about four times
+  as many of these functions as agents that permuted source.
 - Only a few register rows remain and nothing structural differs: try one
   bounded `permute` before more manual passes.
 
 After one failed sweep of a hypothesis family, such as statement orders, change
 the hypothesis instead of repeating that family.
+
+### Register allocation model
+
+Most remaining near-misses differ from the ROM only in which register holds a
+value, how the code generator's temporaries are numbered, or the order of the
+spill slots. These follow rules. The rules below were read from the decompiled
+IDO sources and then tested on this project's compiler in round-37; the
+[reference](ido-register-allocation.md) has the source citations and the
+experiment list. Each rule is marked:
+
+- **[5.3]** confirmed by experiment on the pinned IDO 5.3 (a prediction made
+  from the rule and then observed, usually with `probe --regalloc`);
+- **[7.1 source]** read in the IDO 7.1 `uopt` translation only. IDO 5.3 has
+  behaved the same wherever it was tested, but this detail was not.
+
+Two compiler passes are involved. `uopt` assigns registers to variables,
+shared expressions, large constants and addresses: `v0`, `v1`, `a0`-`a3`,
+`t0`-`t5`, `s0`-`s7`, `fp` and the float registers `f0`, `f2`, `f12`-`f18`,
+`f20`-`f30`. `ugen` then numbers the temporaries of each expression from what
+is left: `t6`-`t9` first and `f4`-`f10`. A residual in the first group is a
+`uopt` decision and `probe --regalloc` shows it; one in the second group is a
+count of temporaries and `probe --asm` shows it.
+
+Work in this order: read from `probe --diff` which values are swapped; find
+their rows in `probe --regalloc`; name the rule that decides between them and
+the amount by which it would flip; then write only variants that move that
+quantity. If the amount can only come from an operation the reference does not
+perform, record the numbers and stop: that is a result.
+
+#### What competes, and where
+
+- **Candidates [5.3].** Every scalar variable without an address taken, every
+  expression that is computed once and used more than once, every constant
+  that does not fit an instruction's immediate field, every float constant and
+  every `&global`. Each is one live range. `long long` variables never are
+  **[7.1 source]**.
+- **Interference is per basic block [5.3].** Two ranges that are referenced in
+  the same block cannot share a register, whether or not their lifetimes
+  overlap (`func_1505E650`). A block ends at every call, branch and label, and
+  at the cutoff below, so block boundaries decide who interferes with whom.
+- **The 20-load cutoff [5.3].** Straight-line code is cut into a new block
+  after 20 variable loads. Not counted: stores; a load of a variable assigned
+  earlier in the same block (it is forwarded); loads through a pointer local
+  that was propagated; aggregate copies. A `{}` scope never ends a block.
+  Variables whose address is taken do not count either **[7.1 source]**.
+  Moving a load across the cutoff is the most productive change found:
+  `func_151CD7BC` matched by moving two updates below a third so that the
+  block ended between one value's last use and the next value's load;
+  `func_15189118` matched (after about 700 variants at score 25) by writing a
+  distance as one `sqrtf` of three repeated differences instead of three
+  locals, six more loads that split the loop body; `func_1512DD50` matched by
+  reading through two pointer locals declared at the top, which removed loads
+  from the count and kept the whole computation in one block; in
+  `func_150039E0` a natural `u8` local added exactly two blocks.
+
+#### Priority and colouring order
+
+- **Priority [5.3].** For each block a range is referenced in: (loads +
+  stores) x 10^(loop depth). A block that must reload the value on entry
+  (`!r`) loses that weight once when the reload has to stay in that block,
+  and a block that must store it on exit (`!s`) loses it once unless it
+  already paid for a reload and stores nothing; the exact conditions are in
+  the [reference](ido-register-allocation.md#priority) **[7.1 source]** and
+  reproduced every 5.3 number they were checked against. The sum over the
+  blocks is divided by `n`: the number of blocks the range is referenced in
+  or passes through, and above two blocks `((blocks - 2) >> 2) + 2`, so 3-5
+  blocks count as 2, 6-9 as 3, 10-13 as 4. A range whose priority is not
+  positive stays in memory. A `double` counts twice **[7.1 source]**.
+  - Repeats of an expression that are merged into one do not add references,
+    and dead uses are not counted (`func_15040A78`).
+  - `func_15132B80` (parked, 220, a pure `s0`/`s1` swap): `gdl` 24/10 = 2.40
+    is coloured before `arg1` 16/9 = 1.78 and takes `s0`. The reference needs
+    `arg1` first. The model predicted the swap at six more distinct `arg1`
+    field loads in the entry block (22/9 = 2.44) and not at five (21/9 = 2.33);
+    both were observed. Every count is an operation the reference visibly
+    performs, so no natural source was found.
+  - `func_150D3FD4` matched: writing a guard as `if (!(limit < total))
+    continue;` added one block to the index's range (`n` 5 to 6), which
+    lowered its priority from 36.7 to 30.6, below the pointer's 35.0.
+  - `func_150768DC` matched by lengthening one range's span, which decided
+    `s5` against `fp`.
+- **Non-leaf functions colour by priority [5.3].** The range with the highest
+  priority is coloured first, then the next. Ties go to the lower bit
+  position: the value that appears first in the function, where the target of
+  an assignment appears before its right-hand side and operands before their
+  operator. Constants and addresses get their bit positions after every
+  variable and expression of the function, so they lose ties.
+  `func_150B7220` (parked, 73): `y` and `extent` tie at 6/3 = 2.00 and `y`,
+  first to appear, takes `s1`; the reference needs the other order.
+- **Leaf functions colour in bit order [5.3].** A function that makes no call
+  colours its ranges in order of first appearance, whatever their priorities
+  (`func_1505A3A8`, `func_150A2E4C`, `func_151412BC`); the `order` column
+  marks these rows `u`. This holds while a range interferes with fewer ranges
+  than there are registers, about 22; above that it is coloured by priority
+  like a non-leaf range. `func_1508907C` matched by dropping one local, which
+  brought the base pointer down to 21 interfering ranges.
+- **Splitting [5.3].** A range whose saving does not cover the cost of its
+  best register is split: one piece keeps the bit position and is tried
+  again, the remainder gets a new, high bit position and loses ties. One
+  variable can therefore sit in `a0` near the entry and in `s0` after the
+  first call. `--regalloc` shows the counts after splitting, while the order
+  was decided with the counts before it (`func_1508CAD8`).
+
+#### Which register
+
+- **Try order [5.3 for the numbering, 7.1 source for the cost comparison].**
+  `v0`, `v1`, `a0`-`a3`, `t0`-`t5`, then `s0`-`s7`, `fp`; floats `f0`, `f2`,
+  `f12`, `f14`, `f16`, `f18`, then `f20`-`f30`. The first register with the
+  strictly lowest cost wins, among those no interfering range holds and no
+  block of the range uses otherwise (the `not ...` list). A value that crosses
+  no call takes the first free caller-saved register.
+- **Crossing a call [5.3].** A caller-saved register costs the weighted number
+  of calls the range crosses. A callee-saved register that the function
+  already uses costs nothing; one that is new costs a quarter of the
+  function's basic blocks (`func_15145740`: with 23 blocks, 5.75 is below a
+  saving of 6 and the value takes `f20`; with 24 it does not), at least 4 and
+  at most 60 **[7.1 source for both bounds]**. So one or two crossings in a
+  large function stay in a caller-saved register with a save and reload, and
+  removing blocks can move a loop bound into an `s` register
+  (`func_1508907C`: 12 to 9.5). Callee-saved registers are handed out
+  lowest-first in colouring order: the first call-crossing range coloured gets
+  `s0`.
+- **Hints [5.3].** A parameter is hinted to its argument register in the entry
+  block and a value passed as call argument N is hinted to `aN` in the block
+  of the call (`@a1` in the per-block lines). A hinted range cannot take `v0`,
+  `v1` or `t0`-`t5`: it gets an argument register or a callee-saved one. The
+  hint follows the value only when it is passed unconverted: a `u8` local
+  passed to a `u8` parameter carries it, an `s32` local narrowed on the way
+  does not. `func_150D01A0` and `func_150D0534` matched through the type of
+  the local that is passed. `func_1506BF5C` matched once the callee's third
+  parameter was `u16` rather than `s32`, which gave the value its `a2` hint
+  (715 to 65 on that change alone). A register other than the hinted one
+  costs a tenth of a reference per hinted block **[7.1 source]**.
+
+#### Temporaries of the code generator
+
+- **One queue for the whole function [5.3].** `ugen` takes temporaries from
+  the head of a queue that starts as `t6`, `t7`, `t8`, `t9`, `t0`, `t1`, `t2`,
+  `t3`, `t4`, `t5`, without the registers `uopt` gave away, and returns a
+  freed one to the tail (floats: `f4`, `f6`, `f8`, `f10`, `f16`, `f18`). The
+  queue is not reset at statements or blocks. "Every temporary is one behind"
+  therefore means one temporary more or less somewhere *earlier* in the
+  function, not in the statement that differs. `func_1511F990` matched by
+  removing one.
+- **The second pass [5.3].** A function that needs a spill area is generated
+  twice, and the second pass starts from the queue as the first left it. In
+  such a function every temporary depends on the allocations of the whole
+  function, the end included (`func_150FB8C0`: a queue simulation reproduced
+  all but one of 682 instructions). Functions without a spill area start from
+  the fixed order.
+- **Invisible temporaries [5.3].** Some temporaries leave no instruction in
+  the object. Compare `probe --asm`, which still has them, with `--diff`.
+  Three kinds were found, 394 instances in the game sources:
+  1. `op tX` followed by `move var,tX`, which the assembler folds into
+     `op var`;
+  2. a store followed by a reload of the same address, which is forwarded:
+     chained assignments, and the `-g3` home store and reload of a named local
+     (`func_1518E308`);
+  3. a redundant mask before a byte store, such as `& 0xFF` or `& 0xFFFF`
+     before `sb` (`func_1506DBA0` scores 50 without its mask and 0 with it;
+     in `func_150FB8C0`, `mask = ~(1U << index) & 0xFF` took the temporaries
+     that disagree with the reference from 225 to 139).
+
+  A construct that only supplies such a temporary is still judged by the
+  [code rules](code-rules.md): when two spellings do it equally (`& 0xFF` and
+  `& 0xFFFF` in `func_15051558`), neither is evidence of the source.
+
+#### Spill slots and copy propagation
+
+- **Slot order [5.3].** Before colouring, every expression that code motion
+  keeps across blocks gets a stack temporary, in bit order: the first existing
+  slot not held by a lower-bit expression that shares a block with it, else a
+  new slot below the previous ones. The first slot is the word directly below
+  the lowest named home. An expression that ends in a register still holds
+  its slot, so the offsets of the spilled ones depend on all of them. To move
+  a slot, change which expression appears first. In `func_151B65D4`, writing
+  `rollStep = rollDelta * inv` as the last statement before the loop put its
+  expression ahead of the loop test's and gave the reference slot order (8
+  to 0, after about 465 variants). `--regalloc` prints the predicted slots.
+- **Copy propagation [5.3].** After `b = a`, uses of `b` become uses of `a`
+  until either is assigned again, so `b`'s references count for `a`'s range
+  (`func_150B7220`: with `y = arg1`, the parameter is one range instead of a
+  split one) and a re-read of `b` is not a new value (`func_15070300`,
+  parked). Expressions created by the propagation get bit positions after
+  every original one: giving a `void *` parameter a typed copy moved such
+  expressions late and flipped a slot in `func_15134E48` and `func_150C56A4`
+  (both matched). A copy is not propagated into the test that closes a loop
+  **[7.1 source; consistent with `func_151ACBD4`]**.
+
+#### Assembler scheduling barriers
+
+- **Block markers and labels [5.3].** The assembler reorders instructions and
+  fills delay slots only between barriers. A label is a barrier, and so is the
+  `-g3` marker at the start and end of every block that declares a local,
+  referenced or not. `func_1518D6E0` matched by declaring the inner index
+  inside the loop body: the block end after `i++` let the assembler compute
+  the next test in the reference's register (210 to 10; one declaration moved
+  to function scope gave 0). `func_151A37C0` (parked, 460) needs a barrier
+  between a compare and its branch, which no statement boundary provides.
+- **The text path is not faithful [5.3].** `cc -S` output does not contain
+  the block markers, so assembling it by hand schedules differently from the
+  compiler's own binary path. Use `--asm` to read what `ugen` emitted, never
+  to predict the assembler's result.
 
 ### IDO source idioms
 
@@ -644,13 +907,18 @@ matched example to compare against.
   adjust the parameter in place (`func_15165C80`: `arg7 = arg7 >> 1;`).
 
 These raw patterns have no known source form yet. Record new hypotheses for
-them in the ledger:
+them in the ledger. Where the [register allocation
+model](#register-allocation-model) explains the mechanism, the entry says so;
+the source form is still open:
 
 - A loaded value lands in `v0` and is then moved to `a0`/`a1` for a call, where
   IDO normally loads it straight into the argument register (`func_151D5E30`,
   `func_150E33CC`, `func_1513C92C` and five near-identical resource-release
   loops). Named and unnamed temporaries, pointer and integer types, K&R
   declarations, dead stores and a shared return variable all leave it unchanged.
+  Mechanism: a value passed as an argument is hinted to the argument register
+  only when it is passed unconverted, and an unhinted value takes `v0` first.
+  Untried lead: the callee's parameter type, as in `func_1506BF5C`.
 - A global's address stays in `v0` for the whole function and `li v0,1` is
   scheduled last. IDO assigns the address to `v1` and loads the constant early,
   or with a named pointer local gives `v0` back to the return value partway
@@ -663,7 +931,10 @@ them in the ledger:
   of the range-test branch instead of at the jump-table dispatch
   (`func_15072B44`, raw `func_15031FC8`; both switch on the `u16` at +0x84).
   Operand types, wrappers, default position and optimisation flags leave the
-  subtract at the dispatch.
+  subtract at the dispatch. Two nested or sequential `switch` statements are
+  worse (round-37). `ugen` numbers the two subtract temporaries in dispatch
+  order while the reference emits them in the other order, so the move
+  happened after the temporaries were numbered.
 - A `u16` load kept in a compiler temporary and used twice, as high and low
   byte (`lhu t6; andi t7,t6,0xFF00; sra t8,t7,8; sb t8; sb t6`): every C form
   tried puts the value in `v0`/`v1` (`func_151564F8`, `func_15130A9C`,
@@ -672,6 +943,18 @@ them in the ledger:
   parameter that must take the earlier register has to be referenced before
   the statement that the reference emits first (`func_1505A3A8`: `arg3` before
   `arg2 *= ...`). Only a dead read or once-used copies do that so far.
+  Mechanism: the leaf rule of the model; `probe --regalloc` shows the bit
+  order (`arg1`, `arg3`, `arg2` for the matched source). The same rule
+  decides `func_151412BC` and `func_1510D8C0`, both parked.
+- An `s` register is saved and restored but holds nothing (`func_15114A1C`:
+  `s3`). Mechanism: a call-crossing range with a priority between the two
+  neighbours' (6.1 to 8.0 there) that emits no instruction. Only a fake
+  self-assignment reproduces it.
+- A temporary ring that is one behind the reference from one instruction to
+  the end of the function, with identical code otherwise (`func_15167C58`,
+  `func_15168118`). Mechanism: one
+  [invisible temporary](#temporaries-of-the-code-generator) earlier in the
+  function. The statement that supplies it has not been found.
 
 If an older focused match is invalidated by mixed-object layout evidence, do
 not edit progress JSON. Reopen it transactionally:
