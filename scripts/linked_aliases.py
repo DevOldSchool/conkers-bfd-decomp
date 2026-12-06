@@ -596,7 +596,7 @@ GAME_RODATA_SCRIPT = "config/game/us-rodata.ld"
 def game_rodata(obj: Object32) -> int | None:
     """Return the object's one read-only, allocated, nonempty .rodata section.
 
-    Any other allocated data, or a .rodata with other flags, stays unsupported.
+    A .rodata with other flags stays unsupported; see game_data for .data.
     """
     header = obj.unpack(">16sHHIIIIIHHHHHH", 0)
     names = obj.section(header[13])
@@ -635,6 +635,50 @@ def game_rodata_placement(root: Path, source: str) -> tuple[str, int, int | None
         return None
     return (name, address, int(sizes[0], 16) if sizes else None,
             int(payloads[0], 16) if payloads else None)
+
+
+def game_data(obj: Object32) -> int | None:
+    """Return the object's one writable, allocated, nonempty .data section.
+
+    An object without initialized data, or whose .data has any other shape,
+    returns None; game_definitions then rejects the unsupported section.
+    """
+    header = obj.unpack(">16sHHIIIIIHHHHHH", 0)
+    names = obj.section(header[13])
+    found = [index for index, section in enumerate(obj.sections)
+             if names[section[0]:].split(b"\0", 1)[0] == b".data" and section[5]]
+    if len(found) != 1:
+        return None
+    _, kind, flags, _, _, size, _, _, alignment, _ = obj.sections[found[0]]
+    if kind != 1 or flags != 3 or size % 4 or alignment > 16:
+        return None
+    return found[0]
+
+
+def game_data_placement(root: Path, source: str) -> tuple[str, int, int | None, int | None] | None:
+    """Read the unit's single reviewed external .data placement.
+
+    Returns the section name, its reviewed address, the asserted section size
+    and the reviewed payload size. A missing, shared or unasserted placement
+    fails closed: the proof never chooses an address for unreviewed data.
+    """
+    path = root / GAME_RODATA_SCRIPT
+    if not path.is_file():
+        return None
+    script = path.read_text()
+    stem = re.escape(Path(source).stem)
+    if len(re.findall(r"\*" + stem + r"\.o\(\.data", script)) != 1:
+        return None
+    placements = re.findall(r"(\.game_rodata_\w+_data)\s+0x([0-9A-Fa-f]+)\s+\(INFO\)\s*:\s*SUBALIGN\(4\)\s*"
+                            r"\{\s*\*" + stem + r"\.o\(\.data\)\s*\}", script)
+    if len(placements) != 1:
+        return None
+    name, address = placements[0][0], int(placements[0][1], 16)
+    sizes = re.findall(r"ASSERT\(SIZEOF\(" + re.escape(name) + r"\)\s*==\s*0x([0-9A-Fa-f]+)\s*,", script)
+    payloads = re.findall(r"__" + re.escape(name[1:]) + r"_payload_size\s*=\s*0x([0-9A-Fa-f]+)\s*;", script)
+    if len(sizes) != 1 or len(payloads) > 1 or address % 16:
+        return None
+    return name, address, int(sizes[0], 16), int(payloads[0], 16) if payloads else None
 
 
 def game_rodata_split_placements(root: Path, source: str,
@@ -695,15 +739,36 @@ def linked_section(path: Path, name: str) -> tuple[int, bytes]:
 
 
 def game_definitions(obj: Object32, addresses: dict[str, int], section: int,
-                     base: int) -> dict[str, int] | None:
-    """Inspect the entire object, including dependencies outside the target."""
+                     base: int, *, data: int | None = None) -> dict[str, int] | None:
+    """Inspect the entire object, including dependencies outside the target.
+
+    ``data`` is the object's .data section when the unit has a reviewed
+    placement for it; without one any initialized data stays unsupported.
+    """
     names = [name for symbols in obj.symbols.values() for name, _, _, _ in symbols if name]
     if len(names) != len(set(names)):
         return None
     rodata = game_rodata(obj)
+    private = frozenset(index for index in (rodata, data) if index is not None)
     text_relocations = []
     for (location_section, offset), relocation in obj.relocations.items():
         kind, (_, value, _, defined_section) = relocation
+        if data is not None and location_section == data:
+            # Initialized pointers are whole words to this unit's own text or
+            # reviewed storage, or to an address-named external. The linked
+            # .data is still compared with the ROM before any proof.
+            if kind != 2 or offset % 4:
+                return None
+            target = value + obj.word(data, offset)
+            if defined_section == section:
+                if target % 4 or not 0 <= target < len(obj.section(section)):
+                    return None
+                continue
+            if defined_section and (defined_section not in private
+                                    or not 0 <= target < obj.sections[defined_section][5]):
+                return None
+            text_relocations.append(relocation)
+            continue
         if rodata is not None and location_section == rodata:
             # Jump-table words may only point into this unit's own text. The
             # linked rodata is still compared with the ROM before any proof.
@@ -716,8 +781,8 @@ def game_definitions(obj: Object32, addresses: dict[str, int], section: int,
         if location_section != section:
             return None
         text_relocations.append(relocation)
-        if rodata is not None and defined_section == rodata:
-            # Literal and table addresses resolve to the reviewed placement.
+        if defined_section in private:
+            # Literal, table and variable addresses resolve to the reviewed placement.
             if kind not in (5, 6):
                 return None
             continue
@@ -728,22 +793,23 @@ def game_definitions(obj: Object32, addresses: dict[str, int], section: int,
             # A same-unit function is either a jal target or an exact
             # lui/addiu address (a callback), with no in-place addend.
             return None
-    if any(index not in (section, rodata) and header[1] in (1, 8) and header[2] & 6 and header[5]
+    if any(index not in (section, rodata, data) and header[1] in (1, 8) and header[2] & 6 and header[5]
            for index, header in enumerate(obj.sections)):
         return None
     return definitions(obj, text_addresses=addresses, text_section=section, text_base=base,
-                       private_sections=frozenset() if rodata is None else frozenset({rodata}),
+                       private_sections=private,
                        game_tables=True, function_addresses=True, relocations=text_relocations,
                        runtime_helpers=True)
 
 
 def game_rodata_matches(root: Path, elf: Path, obj: Object32, rodata: int,
-                        placement: tuple[str, int, int | None, int | None]) -> bool:
-    """Compare the unit's linked .rodata with ROM game data at its reviewed address."""
+                        placement: tuple[str, int, int | None, int | None],
+                        section: str = ".rodata") -> bool:
+    """Compare the unit's linked .rodata (or .data) with ROM game data at its reviewed address."""
     import verify_game_rodata
 
     name, address, asserted, payload = placement
-    linked_address, linked = linked_section(elf, ".rodata")
+    linked_address, linked = linked_section(elf, section)
     if (linked_address != address or len(linked) != len(obj.section(rodata))
             or (asserted is not None and len(linked) != asserted)):
         return False
@@ -788,7 +854,11 @@ def prepare_game(root: Path, source: str, candidate: Path, reference: Path, asse
     origin, section = function(current, symbol, size, padding=padding)
     if alignment != 16 or text_size != extent or start - origin != unit_start:
         raise layout_check.LayoutMismatch("game comparison needs the exact unit extent, origin and alignment")
-    current_symbols = game_definitions(current, addresses, section, unit_start)
+    # Initialized data is admitted only at its reviewed whole-unit placement.
+    data = game_data(current)
+    data_placement = game_data_placement(root, source) if data is not None else None
+    current_symbols = game_definitions(current, addresses, section, unit_start,
+                                       data=data if data_placement is not None else None)
     raw_origin, raw_section = function(raw, symbol, size, reference=True)
     # A raw reference that spans the unit defines its same-unit callees too;
     # they resolve only at the registered member addresses, as for the candidate.
@@ -852,6 +922,8 @@ def prepare_game(root: Path, source: str, candidate: Path, reference: Path, asse
             if name in current_symbols:
                 return None
             current_symbols[name] = address - offset
+    if data_placement is not None:
+        placements = {**(placements or {}), ".data": (data_placement[1], 4)}
     current_bytes = linked_span(linked_path, linked_object, symbol, start, size, current_symbols,
                                 output / "candidate", reference=False, padding=padding,
                                 section_placements=placements)
@@ -866,6 +938,9 @@ def prepare_game(root: Path, source: str, candidate: Path, reference: Path, asse
             root, output / "candidate.elf", current, rodata, placement):
         return None
     if split is not None and not game_split_rodata_matches(root, output / "candidate.elf", split):
+        return None
+    if data_placement is not None and not game_rodata_matches(
+            root, output / "candidate.elf", current, data, data_placement, ".data"):
         return None
     paths = output / "candidate.o", output / "reference.o"
     for path, payload in zip(paths, (current_bytes, raw_bytes)):
