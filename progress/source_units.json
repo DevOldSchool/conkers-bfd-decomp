@@ -8655,7 +8655,7 @@
         "us": {
           "end": "0xC5DC0",
           "start": "0xC5370",
-          "state": "in_progress"
+          "state": "candidate"
         }
       },
       "source": "src/game/game_F2820.c"

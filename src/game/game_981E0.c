@@ -6,7 +6,6 @@
  * Boundary evidence: docs/evidence/boundaries/game/mapping/game_dispatcher_callback_groups.md
  *
  * TODO: Implement these source-unit functions:
- * - func_1506BF5C
  * - func_1506C460
  * - func_1506CE6C
  * - func_1506E46C
@@ -494,7 +493,7 @@ void func_1506B9C0(void) {
     }
     func_1507F640();
 }
-void func_10010154(s32, u8 *, s32, s32, s32);
+void func_10010154(s32, u8 *, u32, s32, s32);
 void func_100109D0(s32);
 
 void func_1506BA4C(s32 arg0, s32 arg1) {
@@ -528,7 +527,7 @@ void func_1506BB64(s32 arg0, s32 arg1) {
     func_10012718(D_800D1582, D_800D154C, 0x6D60, (s16) arg0, arg1);
 }
 /* Call context: func_10010154: unique active project prototype */
-void func_10010154(s32, u8 *, s32, s32, s32);
+void func_10010154(s32, u8 *, u32, s32, s32);
 void func_1506BBA8(s32, s32);
 
 void func_1506BBA8(s32 arg0, s32 arg1) {
@@ -620,34 +619,59 @@ void func_1506BF1C(void) {
 s32 func_1000F568(s32, s32);
 extern s32 D_800D187C;
 extern s32 D_80082FA0;
-void func_10010630(u16, void *, s32, s32, s32);
+void func_10010630(u16, void *, u32, s32, s32);
 s32 func_10011EB8(s32, u16 *, s32);
 s32 func_1001147C(u16);
 s32 func_1510F8CC(s32);
 extern u8 *D_80086CAC[], *D_800D1C90[];
 extern f32 D_80099C48;
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_1506BF5C CURRENT (5100) */
+typedef struct Game981E0SoundActor {
+    u8 unk_0[4];
+    u8 unk_4;
+    u8 unk_5[0x13];
+    f32 unk_18;
+    u8 unk_1C[4];
+    f32 unk_20;
+    u8 unk_24[0x6A];
+    u16 unk_8E;
+    u8 unk_90[0x3C];
+    s16 unk_CC;
+    u8 unk_CE[0x4A];
+    f32 unk_118;
+    u8 unk_11C[0x68];
+    s32 unk_184;
+    u8 unk_188[0x194];
+    f32 *unk_31C;
+} Game981E0SoundActor;
+
+typedef struct Game981E0SoundDef {
+    u8 unk_0[4];
+    u8 unk_4;
+    u8 unk_5;
+} Game981E0SoundDef;
+
+#define SOUND_ACTOR ((Game981E0SoundActor *)D_800D154C)
+
+/* Quietest fraction of the full volume, reached at zero speed. */
+#define SOUND_MIN_SCALE 0.5f
+
 void func_1506BF5C(void) {
     s32 sound;
-    u32 requestedKind;
+    s32 type;
     u16 volume;
     f32 speed;
     f32 limit;
-    u8 kind;
-    s32 type;
-    u8 *actor;
-    u8 *definition;
+    u32 requestedKind;
+    s32 material;
+    s32 kind;
+    Game981E0SoundDef *definition;
 
-    actor = D_800D154C;
     sound = D_800D1580 & 0x7FF;
-    type = actor[4];
-    definition = D_800D1C90[type];
+    type = SOUND_ACTOR->unk_4;
+    definition = (Game981E0SoundDef *)D_800D1C90[type];
     requestedKind = (u32)D_800D1580 >> 24;
-    kind = type;
-    if (definition[4] != 0) {
-        kind = D_80086CAC[definition[5]][0];
-    }
+    kind = (definition->unk_4 != 0) ? *D_80086CAC[definition->unk_5] : type;
     D_800D187C = 0;
     switch (D_800D1580 & 0xC000) {
     case 0x4000:
@@ -671,64 +695,60 @@ void func_1506BF5C(void) {
         if (D_80082FA0 >= 2) {
             return;
         }
-        type = func_1510F8CC(*(s32 *)(actor + 0x184));
-        if (type == 12 && (f32)*(s16 *)(D_800D154C + 0xCC) > -17.0f) {
+        material = func_1510F8CC(SOUND_ACTOR->unk_184);
+        if (material == 12 && SOUND_ACTOR->unk_CC > -17.0f) {
             sound = func_1000F568(156, 2);
-        } else if (D_80099C48 != *(f32 *)(D_800D154C + 0x118) &&
-                   *(f32 *)(D_800D154C + 0x18) <= *(f32 *)(D_800D154C + 0x118)) {
-            sound = func_10011EB8(8, 0, sound);
-            type = 8;
+        } else if (D_80099C48 != SOUND_ACTOR->unk_118 && SOUND_ACTOR->unk_18 <= SOUND_ACTOR->unk_118) {
+            sound = func_10011EB8(8, NULL, sound);
+            material = 8;
         } else {
-            sound = func_10011EB8(type, &volume, sound);
+            sound = func_10011EB8(material, &volume, sound);
         }
-        if (sound != 0) {
-            actor = D_800D154C;
-            if (*(f32 **)(actor + 0x31C) != 0) {
-                speed = **(f32 **)(actor + 0x31C);
-            } else {
-                speed = *(f32 *)(actor + 0x20);
-            }
-            if (type == 12) {
-                limit = 10.0f;
-            } else {
-                limit = 30.0f;
-            }
-            if (limit < speed) {
-                speed = limit;
-            }
-            if (speed < 0.0f) {
-                speed = 0.0f;
-            }
-            speed *= 0.5f / limit;
-            speed += 0.5f;
-            volume = (u32)((f32)(u32)volume * speed);
-            if (type == 8) {
-                func_10010630(((u16 *)&sound)[1], actor, volume, 500, 2500);
-                return;
-            }
-            goto play;
+        if (sound == 0) {
+            return;
         }
-        break;
+        if (SOUND_ACTOR->unk_31C != NULL) {
+            speed = *SOUND_ACTOR->unk_31C;
+        } else {
+            speed = SOUND_ACTOR->unk_20;
+        }
+        if (material == 12) {
+            limit = 10.0f;
+        } else {
+            limit = 30.0f;
+        }
+        if (limit < speed) {
+            speed = limit;
+        }
+        if (speed < 0.0f) {
+            speed = 0.0f;
+        }
+        // RULE-EXCEPTION: in-place update, speed holds the scale factor (mul.s $fv0,$fv0,$ft1 at 0x1506C1B4 and add.s $fv0,$fv0,$ft0 at 0x1506C1C8 write its register); one expression scores 130, a factor local 301
+        // RULE-EXCEPTION: constant spelling, the reference materialises 0.5 twice (mtc1 $at,$ft5 at 0x1506C18C, mtc1 $at,$ft0 at 0x1506C1BC); 0.5f in both places shares one register and scores 2195
+        speed *= (1.0f - SOUND_MIN_SCALE) / limit;
+        speed += SOUND_MIN_SCALE;
+        volume = volume * speed;
+        if (material == 8) {
+            func_10010630((u16)sound, D_800D154C, volume, 500, 2500);
+            return;
+        }
     case 0:
-play:
-        func_10010154(((u16 *)&sound)[1], actor, volume, 500, 2500);
+        func_10010154((u16)sound, D_800D154C, volume, 500, 2500);
         return;
     case 0x1000:
-        func_10010344(((u16 *)&sound)[1], actor, 32000U, 500, 2500);
+        func_10010344((u16)sound, D_800D154C, 32000, 500, 2500);
         return;
     case 0x3800:
-        if (func_1001147C(*(u16 *)(actor + 0x8E)) != sound) {
-            func_10010154(sound & 0xFFFF, D_800D154C, volume, 500, 2500);
+        if (func_1001147C(SOUND_ACTOR->unk_8E) != sound) {
+            func_10010154((u16)sound, D_800D154C, volume, 500, 2500);
             return;
         }
         break;
     case 0x3000:
-        func_10010630(((u16 *)&sound)[1], actor, 32000, 500, 2500);
+        func_10010630((u16)sound, D_800D154C, 32000, 500, 2500);
         break;
     }
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_1506BF5C */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_981E0/func_1506BF5C.s")
 
 
 void func_1506C32C(void) {

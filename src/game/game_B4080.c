@@ -960,6 +960,7 @@ u8 func_1508907C(u8 arg0, u8 arg1, u8 arg2, u8 arg3) {
     GameB4080PathNode *neighbor;
     u8 fallback;
     s32 i;
+
     fallback = 0xFF;
     if (arg0 >= D_80087290) {
         return 0xFF;

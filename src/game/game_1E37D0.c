@@ -10,6 +10,7 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_dense_pointer_families_continued.md
  *
  * TODO: Implement these source-unit functions:
+ * - func_151B65D4
  * - func_151B7328
  *
  * Unmatched members use generated GLOBAL_ASM placeholders below.
@@ -203,6 +204,7 @@ typedef struct Game1E37D0TrailObject {
     Game1E37D0TrailState *state;
 } Game1E37D0TrailObject;
 
+#if 0 /* CONKER_DEFERRED_CANDIDATE func_151B65D4 CURRENT (24) */
 s32 func_151B65D4(Game1E37D0TrailObject *arg0) {
     Game1E37D0TrailState *state;
     Game1E37D0TrailPoint *entries;
@@ -213,7 +215,6 @@ s32 func_151B65D4(Game1E37D0TrailObject *arg0) {
     f32 stepY;
     f32 stepZ;
     Vec3f position;
-    f32 offset;
     f32 dist;
     f32 inv;
     f32 height;
@@ -260,8 +261,7 @@ s32 func_151B65D4(Game1E37D0TrailObject *arg0) {
             entry->position = position;
             entry->alpha = 0x9B;
             entry->roll = roll;
-            offset = 13.0f - height;
-            entry->height = offset;
+            entry->height = 13.0f - height;
             height += heightStep;
             while (entry->roll > 16384.0f) {
                 entry->roll -= 32768.0f;
@@ -293,6 +293,8 @@ s32 func_151B65D4(Game1E37D0TrailObject *arg0) {
     }
     return 1;
 }
+#endif /* CONKER_DEFERRED_CANDIDATE func_151B65D4 */
+#pragma GLOBAL_ASM("asm/nonmatchings/game_1E37D0/func_151B65D4.s")
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
 void func_151D5D60(void *, s16, s32, void **, u8 *);

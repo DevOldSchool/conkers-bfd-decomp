@@ -6,7 +6,6 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_child_chain_render_lists.md
  *
  * TODO: Implement these source-unit functions:
- * - func_15189118
  * - func_151895F4
  *
  * Unmatched members use generated GLOBAL_ASM placeholders below.
@@ -182,7 +181,8 @@ typedef struct Game1B5CC0Item {
     u8 length;
     u8 filled;
     u8 fade;
-    u8 pad4[2];
+    u8 unk_4;
+    u8 unk_5;
     s16 timer;
     s32 buffer;
     struct Game1B5CC0Item *next;
@@ -359,7 +359,88 @@ void func_15188F84(u8 *arg0) {
         item->filled++;
     }
 }
-#pragma GLOBAL_ASM("asm/nonmatchings/game_1B5CC0/func_15189118.s")
+f32 sqrtf(f32);
+#pragma intrinsic(sqrtf)
+
+typedef struct Game1B5CC0Bone {
+    u8 unk_0[0x18];
+    s16 hi[3];
+    u8 unk_1E[0x1A];
+    s16 lo[3];
+    u8 unk_3E[2];
+} Game1B5CC0Bone;
+
+void func_15189118(s32 arg0) {
+    Game1B5CC0Item *node;
+    Game1B5CC0Bone *cur;
+    Game1B5CC0Bone *prev;
+    s32 scale;
+    s32 rate;
+    s32 base;
+    s32 i;
+    s32 j;
+    f32 length;
+    f32 x1;
+    f32 y1;
+    f32 z1;
+    f32 x2;
+    f32 y2;
+    f32 z2;
+    f32 dist;
+    f32 ratio;
+
+    node = ((Game1B5CC0Item **)&D_800DF7C8)[arg0];
+    while (node != NULL) {
+        if (node->unk_4 != 0) {
+            scale = node->length;
+            rate = func_1502DB20(((struct127 *)node->owner)->id);
+            base = D_800BE9C0 * rate * scale;
+            length = node->unk_4;
+            for (i = node->filled - 1; i >= 0; i--) {
+                cur = (Game1B5CC0Bone *)node->buffer + (i * rate + base);
+                if (i + 1 == node->filled) {
+                    if (((struct127 *)node->owner)->unk1D4 == NULL) {
+                        node->filled = 0;
+                        break;
+                    }
+                    prev = (Game1B5CC0Bone *)((struct127 *)node->owner)->unk1D4;
+                } else {
+                    prev = (Game1B5CC0Bone *)node->buffer + ((i + 1) * rate + base);
+                }
+                x1 = (f32)((cur->hi[0] << 16) + cur->lo[0]) * (1.0f / 65536.0f);
+                y1 = (f32)((cur->hi[1] << 16) + cur->lo[1]) * (1.0f / 65536.0f);
+                z1 = (f32)((cur->hi[2] << 16) + cur->lo[2]) * (1.0f / 65536.0f);
+                x2 = (f32)((prev->hi[0] << 16) + prev->lo[0]) * (1.0f / 65536.0f);
+                y2 = (f32)((prev->hi[1] << 16) + prev->lo[1]) * (1.0f / 65536.0f);
+                z2 = (f32)((prev->hi[2] << 16) + prev->lo[2]) * (1.0f / 65536.0f);
+                dist = sqrtf((x1 - x2) * (x1 - x2) + (y1 - y2) * (y1 - y2) + (z1 - z2) * (z1 - z2));
+                if (length < dist && dist != 0.0f) {
+                    ratio = length / dist;
+                    for (j = 0; j < rate; j++) {
+                        x1 = (f32)((cur->hi[0] << 16) + cur->lo[0]) * (1.0f / 65536.0f);
+                        y1 = (f32)((cur->hi[1] << 16) + cur->lo[1]) * (1.0f / 65536.0f);
+                        z1 = (f32)((cur->hi[2] << 16) + cur->lo[2]) * (1.0f / 65536.0f);
+                        x2 = (f32)((prev->hi[0] << 16) + prev->lo[0]) * (1.0f / 65536.0f);
+                        y2 = (f32)((prev->hi[1] << 16) + prev->lo[1]) * (1.0f / 65536.0f);
+                        z2 = (f32)((prev->hi[2] << 16) + prev->lo[2]) * (1.0f / 65536.0f);
+                        x1 = (x1 - x2) * ratio + x2;
+                        y1 = (y1 - y2) * ratio + y2;
+                        z1 = (z1 - z2) * ratio + z2;
+                        cur->lo[0] = 0;
+                        cur->lo[1] = 0;
+                        cur->lo[2] = 0;
+                        cur->hi[0] = x1;
+                        cur->hi[1] = y1;
+                        cur->hi[2] = z1;
+                        cur++;
+                        prev++;
+                    }
+                }
+            }
+        }
+        node = node->next;
+    }
+}
 void func_100043B4(s32 arg0, s32 arg1, void *arg2);
 
 void func_151895A4(u8 *arg0) {

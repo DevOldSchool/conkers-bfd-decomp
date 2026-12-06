@@ -1956,6 +1956,16 @@
         }
       },
       {
+        "address": "0x800A0400",
+        "section": ".rodata",
+        "owner": {
+          "sources": [
+            "src/game/game_F2820.c",
+            "src/done/game/game_F2820.c"
+          ]
+        }
+      },
+      {
         "address": "0x800A041C",
         "section": ".rodata.f3270_0",
         "owner": {

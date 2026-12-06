@@ -348,6 +348,7 @@ s32 func_150D3FD4(Game100810Trail *arg0) {
             if (!(limit < total)) {
                 continue;
             }
+            // RULE-EXCEPTION: mixed zero spelling, the reference materialises a separate zero here (0x150D416C mtc1 $zero,$ft1); 0.0f keeps it in $fs4 and scores 3013 (frame 0x98)
             if (point->unk_0C != 0) {
                 fraction = (total - limit) / point->unk_0C;
                 x = next->position.x - point->position.x;

@@ -772,7 +772,12 @@
       "overlay": "game",
       "regions": {
         "us": {
-          "state": "raw_asm",
+          "evidence": {
+            "current_differences": 0,
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "verified_revision": "working-tree"
+          },
+          "state": "matched",
           "symbol": "func_15134E48",
           "vram": "0x15134E48"
         }
@@ -19676,17 +19681,16 @@
       "symbol": "func_1506BF1C"
     },
     {
-      "deferred": {
-        "candidate_preserved": true,
-        "current_score": 5100,
-        "reason": "Best CURRENT (5100), two finish calls and two bounded revision probes; original frame0x50 and sound/volume/type offsets match, no stack-row residual. Remaining register allocation, branch selection, volume scheduling and argument reloads; manual revision ceiling exhausted.",
-        "recorded_revision": "working-tree"
-      },
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "current_differences": 0,
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 976,
-          "state": "raw_asm",
+          "state": "matched",
           "symbol": "func_1506BF5C",
           "vram": "0x1506BF5C"
         }
@@ -59175,8 +59179,13 @@
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "current_differences": 0,
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 1252,
-          "state": "raw_asm",
+          "state": "matched",
           "symbol": "func_150C56A4",
           "vram": "0x150C56A4"
         }
@@ -62786,8 +62795,13 @@
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "current_differences": 0,
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 1164,
-          "state": "raw_asm",
+          "state": "matched",
           "symbol": "func_15189118",
           "vram": "0x15189118"
         }
@@ -82788,17 +82802,16 @@
       "symbol": "func_150F1684"
     },
     {
-      "deferred": {
-        "candidate_preserved": true,
-        "current_score": 9645,
-        "reason": "PR171 review on main93daef1a: canonical local func15145EA4 f32** pointer-array contract; input now f32* with byte-offset row conversion, direct &input/&output arguments. Full-span CURRENT9645 unchanged. Existing control-flow, operand and register residuals remain; original candidate body otherwise preserved, no further matching search in review.",
-        "recorded_revision": "working-tree"
-      },
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "current_differences": 0,
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 804,
-          "state": "raw_asm",
+          "state": "matched",
           "symbol": "func_150F16DC",
           "vram": "0x150F16DC"
         }
@@ -84406,16 +84419,17 @@
       "symbol": "func_151B6420"
     },
     {
+      "deferred": {
+        "candidate_preserved": true,
+        "current_score": 24,
+        "reason": "review rF: natural form (offset inlined) scores 24, only spill slots shift by 4 (0x58/0x50/0x48 vs 0x5C/0x54/0x4C); the zero needs one more named f32 home and the once-used offset intermediate fails the padding test (unused decl also 0). Zero form: build/us/manual-attempts/round-37/fF/func_151B65D4/hint_zero_func.c",
+        "recorded_revision": "working-tree"
+      },
       "overlay": "game",
       "regions": {
         "us": {
-          "evidence": {
-            "current_differences": 0,
-            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
-            "verified_revision": "working-tree"
-          },
           "size_bytes": 852,
-          "state": "matched",
+          "state": "raw_asm",
           "symbol": "func_151B65D4",
           "vram": "0x151B65D4"
         }

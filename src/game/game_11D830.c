@@ -7,7 +7,6 @@
  *
  * TODO: Implement these source-unit functions:
  * - func_150F03F8
- * - func_150F16DC
  *
  * Unmatched members use generated GLOBAL_ASM placeholders below.
  */
@@ -55,7 +54,11 @@ Game11D830AltInner *func_150F03E8(Game11D830AltObject *arg0) {
     return inner;
 }
 typedef struct Game11D830BurstActor {
-    u8 pad0[0x1D4];
+    u8 unk_00[4];
+    u8 unk_04;
+    u8 unk_05[0x8F];
+    s32 unk_94;
+    u8 unk_98[0x13C];
     u8 *matrices;
     u8 pad1D8[0x114];
     s32 age;
@@ -77,7 +80,7 @@ typedef struct Game11D830Motion {
 f32 func_150ADA68(void);
 void func_15145EA4(f32 **, f32 **, s32, s32);
 s32 func_151602C0(u8 *, s32 *, s32, s32, s32, s32, s32, s32, s32, s32, s32);
-void *func_15102B38(s32, u8, s32, s32, f32 *, s16, u8, f32, s32, u8, s32, s16, u8, s32);
+void *func_15102B38(s32, u8, Vec3f *, Vec3f *, f32 *, s16, u8, f32, s32, u8, s32, s16, u8, s32);
 void *func_151C229C(Vec3f *, Vec3f *, s32, Vec3f *, u8, s32, f32, f32, f32, f32, f32, u8, u8 *, u8, u8, u8, u8, u8, u8, s8, s32, f32, u8, s8, s32, u8, s32);
 extern u8 D_800A1640[], D_800A1658[], D_800A1670[];
 extern f32 D_800A1838, D_800A183C, D_800A1840, D_800A1844;
@@ -134,8 +137,8 @@ s32 func_150F03F8(Game11D830BurstActor *arg0, s32 arg1, s32 arg2, s32 arg3) {
     lifetime = func_150ADA20();
     motion.seed = func_150ADA20();
     func_15102B38((s32)arg0, *bone,
-                  (s32)(D_800A1640 + ((u8 *)&arg1)[3] * 12),
-                  (s32)(D_800A1658 + ((u8 *)&arg1)[3] * 12), motion.values,
+                  (Vec3f *)(D_800A1640 + ((u8 *)&arg1)[3] * 12),
+                  (Vec3f *)(D_800A1658 + ((u8 *)&arg1)[3] * 12), motion.values,
                   lifetime % 3U + 8, 255, func_150ADA68() * 2000.0f + 2000.0f,
                   (s32)&position, 255, 0, -1, ((u8 *)&arg2)[3], arg3);
     return result;
@@ -632,68 +635,81 @@ void func_150F1684(u8 *arg0, u8 *arg1, u8 arg2) {
         func_1516972C(arg0);
     }
 }
-void *func_15102B38(s32, u8, s32, s32, f32 *, s16, u8, f32, s32, u8, s32, s16, u8, s32);
+void *func_15102B38(s32, u8, Vec3f *, Vec3f *, f32 *, s16, u8, f32, s32, u8, s32, s16, u8, s32);
 s32 func_151602C0(u8 *, s32 *, s32, s32, s32, s32, s32, s32, s32, s32, s32);
-extern u8 D_800A168C[], D_800A174C[], D_800A180C[];
+extern Vec3f D_800A168C[2][4][2];
+extern Vec3f D_800A174C[2][4][2];
+extern u8 D_800A180C[2][2];
 typedef union { u16 word; u8 bytes[2]; } Game11D830Flags;
 extern Game11D830Flags D_800A1810;
 extern f32 D_800A1898, D_800A189C, D_800A18A0, D_800A18A4;
 extern f32 D_800A18A8, D_800A18AC, D_800A18B0, D_800A18B4;
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_150F16DC CURRENT (9645) */
-void func_150F16DC(void *volatile arg0, u8 volatile arg1, u8 volatile arg2, u8 volatile arg3, s32 arg4) {
+void func_150F16DC(Game11D830BurstActor *arg0, u8 arg1, u8 arg2, u8 arg3, s32 arg4) {
     f32 position[3];
-    volatile u8 variant;
-    Game11D830Flags flags;
-    f32 *input;
-    f32 *output;
-    struct { u8 kind; s8 mode; s16 lifetime; u8 field4; } light;
-    s32 lightPosition[3];
-    struct { u32 seed; f32 values[2]; } motion;
-    u32 lifetime;
-    u8 *row;
-    u8 *bone;
+    u8 variant;
 
-    if ((arg0 != NULL) && (arg2 < 4) && (arg1 < 2)) {
-        if (*(u8 *)((u8 *)arg0 + 4) == 0x23) {
-            variant = 1;
-        } else {
-            flags = D_800A1810;
-            if (flags.bytes[arg1] & *(s32 *)((u8 *)arg0 + 0x94)) {
-                return;
-            }
-            variant = 0;
+    if (arg0 == NULL) {
+        return;
+    }
+    if (arg2 >= 4) {
+        return;
+    }
+    if (arg1 >= 2) {
+        return;
+    }
+    if (arg0->unk_04 == 0x23) {
+        variant = 1;
+    } else {
+        Game11D830Flags flags = D_800A1810;
+
+        if (arg0->unk_94 & flags.bytes[arg1]) {
+            return;
         }
-        if (*(s32 *)((u8 *)arg0 + 0x1D4) != 0) {
-            row = variant * 0x60 + arg2 * 0x18 + D_800A168C;
-            bone = variant * 2 + arg1 + D_800A180C;
-            input = (f32 *)(row + arg1 * 12);
-            output = position;
-            func_15145EA4(&input, &output,
-                          (*bone << 6) + *(s32 *)((u8 *)arg0 + 0x1D4), 1);
-            light.kind = 3;
-            light.mode = -1;
-            light.lifetime = func_150ADA20() % 5U + 4;
-            light.field4 = 0;
-            lightPosition[0] = position[0];
-            lightPosition[1] = position[1];
-            lightPosition[2] = position[2];
-            func_151602C0((u8 *)&light, lightPosition, func_150ADA20() % 51U + 0x50,
-                          255, 255, 255, 255, 0, 0, arg3, arg4);
-            motion.values[1] = (func_150ADA68() * D_800A1898 + D_800A189C) * D_800A18A0;
-            motion.values[0] = (func_150ADA68() * D_800A18A4 + D_800A18A8) * D_800A18AC;
-            lifetime = func_150ADA20();
-            motion.seed = func_150ADA20();
-            func_15102B38((s32)arg0, *bone, (s32)(row + arg1 * 12),
-                          (s32)(variant * 0x60 + arg2 * 0x18 + arg1 * 12 + D_800A174C),
-                          motion.values, lifetime % 6U + 8, 255,
-                          func_150ADA68() * D_800A18B0 + D_800A18B4,
-                          (s32)position, 255, 0, -1, arg3, arg4);
-        }
+        variant = 0;
+    }
+    if (arg0->matrices == NULL) {
+        return;
+    }
+    {
+        f32 *inputs[1];
+        f32 *outputs[1];
+
+        inputs[0] = &D_800A168C[variant][arg2][arg1].x;
+        outputs[0] = position;
+        func_15145EA4(inputs, outputs, (s32)(arg0->matrices + (D_800A180C[variant][arg1] << 6)), 1);
+    }
+    {
+        Game11D830Light light;
+        s32 lightPosition[3];
+        Game11D830Motion motion;
+        f32 angle;
+        u32 random;
+
+        light.kind = 3;
+        light.mode = -1;
+        light.lifetime = func_150ADA20() % 5U + 4;
+        light.field4 = 0;
+        lightPosition[0] = position[0];
+        lightPosition[1] = position[1];
+        lightPosition[2] = position[2];
+        // RULE-EXCEPTION: reuse, random holds the light radius before the lifetime roll; an inline radius call or a separate radius local moves the spills at 0x150F17E8 (sw v1,0x48(sp) / sw v0,0x4C(sp)) one word down (16-41)
+        random = func_150ADA20() % 51U + 0x50;
+        func_151602C0((u8 *)&light, lightPosition, random,
+                      255, 255, 255, 255, 0, 0, arg3, arg4);
+
+        motion.values[1] = (func_150ADA68() * D_800A1898 + D_800A189C) * D_800A18A0;
+        motion.values[0] = (func_150ADA68() * D_800A18A4 + D_800A18A8) * D_800A18AC;
+        random = func_150ADA20();
+        motion.seed = func_150ADA20();
+        angle = func_150ADA68();
+        func_15102B38((s32)arg0, D_800A180C[variant][arg1], &D_800A168C[variant][arg2][arg1],
+                      &D_800A174C[variant][arg2][arg1],
+                      motion.values, random % 6U + 8, 255,
+                      angle * D_800A18B0 + D_800A18B4,
+                      (s32)position, 255, 0, -1, arg3, arg4);
     }
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_150F16DC */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_11D830/func_150F16DC.s")
 typedef struct Game11D830Weights {
     u16 value[3];
 } Game11D830Weights;

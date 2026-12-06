@@ -6,7 +6,6 @@
  * Boundary evidence: docs/evidence/boundaries/effects/effects_blood.md
  *
  * TODO: Implement these source-unit functions:
- * - func_15134E48
  * - func_15135480
  * - func_1513A594
  *
@@ -573,7 +572,165 @@ void *func_15134DAC(void *arg0, s32 arg1) {
     *((f32 *)(((s32)v0) + 0x78)) = f0;
     return v0;
 }
-#pragma GLOBAL_ASM("asm/nonmatchings/effects/blood/func_15134E48.s")
+typedef struct BloodSprayOwner {
+    s32 unk0;
+    u8 unk_4[0x37];
+    u8 unk3B;
+    u8 unk_3C[0x38];
+    u8 unk74;
+    u8 unk_75[0x15F];
+    u8 *unk1D4;
+} BloodSprayOwner;
+
+typedef struct BloodSpray {
+    u8 unk_0[0x10];
+    s32 flags;
+    u8 unk_14[4];
+    u8 unk18;
+    u8 unk_19[3];
+    BloodSprayOwner *owner;
+    u8 unk20;
+    u8 unk_21[3];
+    Vec3f unk24;
+    Vec3f unk30;
+    u8 unk3C;
+    u8 unk_3D;
+    s16 unk3E;
+    s16 unk40;
+    s16 unk42;
+    u8 unk_44[2];
+    s8 unk46;
+    s8 unk47;
+    s8 unk48;
+    u8 unk_49[3];
+    f32 unk4C;
+    u8 unk_50;
+    s8 unk51;
+    u8 unk_52[2];
+    s16 unk54;
+    u8 unk_56[2];
+    Vec3f unk58;
+    Vec3f unk64;
+    f32 unk70;
+    f32 unk74;
+    f32 unk78;
+} BloodSpray;
+
+extern s32 (*D_80089B1C[])(BloodSpray *);
+extern void (*D_80089B38[])(Vec3f *, Vec3f *, Vec3f *, Vec3f *, f32, BloodSpray *);
+extern f32 (*D_80089B5C[])(BloodSpray *);
+extern s32 (*D_80089B6C[])(BloodSpray *);
+extern f32 D_800BE9A8;
+void func_15135424(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
+
+void func_15134E48(void *arg0) {
+    BloodSpray *spray = arg0;
+    u8 remove;
+    u8 *bone;
+
+    remove = 0;
+    if ((spray->owner->unk0 == 0) || (spray->owner->unk3B != spray->unk18)) {
+        remove = 1;
+    }
+    if (spray->flags & 1) {
+        if (remove == 0) {
+            if ((spray->owner->unk1D4 != NULL) && ((spray->owner->unk74 & 0xF) != 0xF)) {
+                bone = spray->owner->unk1D4 + (spray->unk20 << 6);
+                spray->unk54 -= D_800BE9E4;
+                if (spray->unk54 < -spray->unk40) {
+                    spray->unk54 = spray->unk3E;
+                    func_15135424((s32)bone, (s32)&spray->unk24, (s32)&spray->unk30, (s32)&spray->unk58, (s32)&spray->unk64);
+                    if ((spray->unk46 != -1) && (D_80089B1C[spray->unk46](spray) == 0)) {
+                        remove = 1;
+                        spray->unk54 = -1;
+                    }
+                }
+                if (spray->unk54 > 0) {
+                    if (spray->unk48 != -1) {
+                        spray->unk74 = D_80089B5C[spray->unk48](spray);
+                    }
+                    spray->unk70 += spray->unk4C * D_800BE9A4;
+                    if (spray->unk70 > 1.0f) {
+                        Vec3f target1;
+                        Vec3f target2;
+                        Vec3f scale1;
+                        Vec3f scale2;
+                        f32 inv;
+                        f32 progress;
+                        f32 step;
+                        Vec3f pos1;
+                        Vec3f pos2;
+                        f32 dz;
+                        f32 dy;
+                        f32 dx;
+                        f32 ez;
+                        f32 ey;
+                        f32 ex;
+                        f32 stepX;
+                        f32 stepY;
+                        f32 stepZ;
+                        f32 stepEX;
+                        f32 stepEY;
+                        f32 stepEZ;
+
+                        inv = 1.0f / spray->unk70;
+                        progress = spray->unk78 + D_800BE9A4;
+                        step = progress * inv;
+                        pos1 = spray->unk58;
+                        pos2 = spray->unk64;
+                        func_15135424((s32)bone, (s32)&spray->unk24, (s32)&spray->unk30, (s32)&target1, (s32)&target2);
+                        dx = target1.x - spray->unk58.x;
+                        dy = target1.y - spray->unk58.y;
+                        dz = target1.z - spray->unk58.z;
+                        ex = target2.x - spray->unk64.x;
+                        ey = target2.y - spray->unk64.y;
+                        ez = target2.z - spray->unk64.z;
+                        stepX = dx * inv;
+                        stepY = dy * inv;
+                        stepZ = dz * inv;
+                        stepEX = ex * inv;
+                        stepEY = ey * inv;
+                        stepEZ = ez * inv;
+                        scale1.x = dx * D_800BE9A8;
+                        scale1.y = dy * D_800BE9A8;
+                        scale1.z = dz * D_800BE9A8;
+                        scale2.x = ex * D_800BE9A8;
+                        scale2.y = ey * D_800BE9A8;
+                        scale2.z = ez * D_800BE9A8;
+                        do {
+                            if (spray->unk47 != -1) {
+                                D_80089B38[spray->unk47](&pos1, &pos2, &scale1, &scale2, progress, spray);
+                            }
+                            pos1.x += stepX;
+                            pos1.y += stepY;
+                            pos1.z += stepZ;
+                            pos2.x += stepEX;
+                            pos2.y += stepEY;
+                            pos2.z += stepEZ;
+                            progress -= step;
+                            spray->unk70 -= 1.0f;
+                        } while (spray->unk70 > 1.0f);
+                        spray->unk58 = pos1;
+                        spray->unk64 = pos2;
+                        spray->unk78 = progress;
+                    }
+                }
+            }
+        }
+        if ((spray->unk51 != -1) && (D_80089B6C[spray->unk51](spray) == 0)) {
+            remove = 1;
+        }
+        if (spray->unk3C & 2) {
+            spray->unk42 -= D_800BE9E4;
+            if (spray->unk42 < 0) {
+                remove = 1;
+            }
+        }
+    }
+    if (remove != 0) {
+        func_1516972C(spray);
+    }
+}
 void func_151352EC(void *arg0) {
     func_15169804(arg0);
 }
