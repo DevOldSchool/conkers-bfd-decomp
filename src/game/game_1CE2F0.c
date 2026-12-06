@@ -74,6 +74,164 @@ void func_151A11CC(f32 arg0, f32 arg1, f32 arg2, f32 arg3,
                   s32 arg20, s32 arg21, s32 arg22, s32 arg23,
                   s32 arg24, s32 arg25, s32 arg26, s32 arg27) {
 }
+void *func_10022EC0(void *, const void *, u32);
+typedef struct { s16 mul; s16 base; s16 lim; } Game1CE2F0Ramp3;
+typedef struct { s16 lim; s16 mul; } Game1CE2F0Ramp2;
+typedef struct { Game1CE2F0Ramp3 a; Game1CE2F0Ramp3 b; Game1CE2F0Ramp2 c; Game1CE2F0Ramp2 d; } Game1CE2F0RampSet;
+f32 func_150ADA68(void);
+extern u8 D_80090B60[];
+extern u8 D_80090D34[];
+extern f32 D_800BE9A4;
+
+typedef struct Game1CE2F0SparkSource {
+    f32 x, y, z;
+    f32 radius;
+    f32 pending;
+    f32 rate;
+    s16 delayBase, delayRange;
+    s16 lifeBase, lifeRange;
+    s16 field20, field22;
+} Game1CE2F0SparkSource;
+
+typedef struct Game1CE2F0SparkOwner {
+    u8 unk_00;
+    u8 group;
+    u8 unk_02[0xA];
+    u8 mode;
+    u8 unk_0D[0x1B];
+    Game1CE2F0SparkSource source;
+} Game1CE2F0SparkOwner;
+
+typedef struct Game1CE2F0SparkEmit {
+    u8 *data;
+    s32 flags;
+    u8 unk_08[4];
+    s16 fieldC, delay;
+    s16 pos[3];
+    s16 field16, field18;
+    u8 unk_1A[2];
+    s8 frac[3];
+    s8 unk_1F;
+    s16 field20, field22, field24, field26;
+    s16 scale;
+    s8 field2A;
+    u8 unk_2B;
+    u8 field2C, field2D, field2E;
+    s8 field2F, field30, field31, field32;
+    u8 unk_33;
+    u16 flags34;
+    u8 unk_36[2];
+} Game1CE2F0SparkEmit;
+
+typedef struct Game1CE2F0SparkFade {
+    Game1CE2F0RampSet ramp;
+    s16 unk_14;
+    s16 unk_16;
+    s16 unk_18;
+    s16 unk_1A;
+} Game1CE2F0SparkFade;
+
+typedef struct Game1CE2F0SparkTrail {
+    Game1CE2F0Ramp3 a;
+    Game1CE2F0Ramp3 b;
+    s16 steps;
+    s16 velocity[3];
+    s16 frac[3];
+    Game1CE2F0Ramp2 c;
+    Game1CE2F0Ramp2 d;
+} Game1CE2F0SparkTrail;
+
+#if 0 /* CONKER_DEFERRED_CANDIDATE func_151A11E4 CURRENT (654) */
+void func_151A11E4(Game1CE2F0SparkOwner *arg0) {
+    Game1CE2F0SparkSource *src;
+    Game1CE2F0SparkEmit emit;
+    Game1CE2F0SparkTrail trail;
+    u8 a;
+    u8 b;
+    f32 cosA, sinA, cosB, sinB;
+    f32 r;
+    f32 x, z, y;
+    s16 life;
+    f32 inverse;
+    f32 dx, dy, dz;
+    u8 *result;
+
+    arg0->source.pending += arg0->source.rate * D_800BE9A4;
+    src = &arg0->source;
+    if (arg0->source.pending > 1.0f) {
+        emit.field2C = 0xFF;
+        emit.field2D = 0xFF;
+        emit.field2E = 0xFF;
+        emit.field30 = 0;
+        emit.field31 = 0;
+        emit.field32 = 0;
+        emit.unk_1F = 0x10;
+        emit.flags34 = 0x120;
+        emit.flags = 0xC0001;
+        emit.fieldC = 0;
+        emit.data = D_80090D34;
+        emit.field16 = 0;
+        emit.field20 = 0;
+        emit.field18 = 0;
+        emit.field22 = 0;
+        emit.field2A = 0;
+        emit.field2F = 0;
+        emit.field26 = 0x7D0;
+        emit.field24 = 0x7D0;
+        do {
+            a = func_150ADA20() & 0xFF;
+            b = func_150ADA20() & 0xFF;
+            cosA = func_151423D8(a - 0x40);
+            sinA = func_151423D8(a);
+            cosB = func_151423D8(b - 0x40);
+            sinB = func_151423D8(b);
+            r = func_150ADA68() * src->radius;
+            x = src->x + r * sinB * cosA;
+            y = src->y - r * cosB;
+            z = src->z + r * sinB * sinA;
+            if (func_150ADA20() & 1) {
+                emit.flags34 |= 4;
+            }
+            if (func_150ADA20() & 1) {
+                emit.flags34 |= 8;
+            }
+            emit.delay = func_150ADA20() % (src->delayRange + 1) + src->delayBase;
+            life = func_150ADA20() % (src->lifeRange + 1) + src->lifeBase;
+            emit.scale = trail.a.base = trail.b.base = D_80090B60[0x1D8] * (0x100 / emit.delay);
+            trail.b.lim = emit.scale >> 1;
+            trail.a.lim = emit.scale - (emit.scale >> 2);
+            trail.a.mul = 0xFF / (emit.scale - trail.a.lim);
+            trail.b.mul = life / (emit.scale - trail.b.lim);
+            trail.c.lim = emit.scale >> 2;
+            trail.c.mul = 0xFF / trail.c.lim;
+            trail.d.lim = emit.scale >> 1;
+            trail.d.mul = life / trail.d.lim;
+            emit.pos[0] = src->x;
+            emit.pos[1] = src->y;
+            emit.pos[2] = src->z;
+            emit.frac[0] = (s32)(src->x * 256.0f);
+            emit.frac[2] = (s32)(src->y * 256.0f);
+            emit.frac[1] = (s32)(src->z * 256.0f);
+            trail.steps = trail.b.lim;
+            inverse = 1.0f / trail.b.lim;
+            dx = (x - src->x) * inverse;
+            dy = (y - src->y) * inverse;
+            dz = (z - src->z) * inverse;
+            trail.velocity[0] = dx;
+            trail.velocity[1] = dy;
+            trail.velocity[2] = dz;
+            trail.frac[0] = (s32)(dx * 256.0f) & 0xFF;
+            trail.frac[1] = (s32)(dy * 256.0f) & 0xFF;
+            trail.frac[2] = (s32)(dz * 256.0f) & 0xFF;
+            result = func_15167D84(&emit, 0, 0x22, -1, arg0->mode, arg0->group);
+            if (result != NULL) {
+                func_10022EC0(result + 0x50, &trail, sizeof(trail));
+            }
+            src->pending -= 1.0f;
+        } while (src->pending > 1.0f);
+    }
+}
+#endif /* CONKER_DEFERRED_CANDIDATE func_151A11E4 */
 #pragma GLOBAL_ASM("asm/nonmatchings/game_1CE2F0/func_151A11E4.s")
 extern s32 D_800BE9E4;
 
@@ -134,7 +292,6 @@ void func_151A175C(u8 *arg0) {
         *(s16 *)((u8 *)arg0 + 0x34) = temp_lo_2;
     }
 }
-void *func_10022EC0(void *, const void *, u32);
 
 void func_151A18DC(void *arg0) {
     typedef struct { s32 words[3]; } Copy3;
@@ -165,10 +322,89 @@ void func_151A18DC(void *arg0) {
         func_10022EC0((u8 *)result + 0x28, &packet, 0x20);
     }
 }
+#if 0 /* CONKER_DEFERRED_CANDIDATE func_151A1998 CURRENT (1747) */
+void func_151A1998(Game1CE2F0SparkOwner *arg0) {
+    Game1CE2F0SparkSource *src;
+    Game1CE2F0SparkEmit emit;
+    Game1CE2F0RampSet ramp;
+    u8 a;
+    u8 b;
+    f32 cosA, sinA, cosB, sinB;
+    f32 r;
+    f32 x, y, z;
+    s16 life;
+    s16 scale;
+    u8 *result;
+
+    arg0->source.pending += arg0->source.rate * D_800BE9A4;
+    src = &arg0->source;
+    if (arg0->source.pending > 1.0f) {
+        emit.field2C = 0xFF;
+        emit.field2D = 0xFF;
+        emit.field2E = 0xFF;
+        emit.field30 = 0;
+        emit.field31 = 0;
+        emit.field32 = 0;
+        emit.unk_1F = 0x11;
+        emit.flags34 = 0x120;
+        emit.flags = 0xC0001;
+        emit.fieldC = 0;
+        emit.data = D_80090D34;
+        emit.field16 = 0;
+        emit.field20 = 0;
+        emit.field18 = 0;
+        emit.field22 = 0;
+        emit.field2A = 0;
+        emit.field2F = 0;
+        emit.field24 = 0x7D0;
+        emit.field26 = 0x7D0;
+        do {
+            a = func_150ADA20() & 0xFF;
+            b = func_150ADA20() & 0xFF;
+            cosA = func_151423D8(a - 0x40);
+            sinA = func_151423D8(a);
+            cosB = func_151423D8(b - 0x40);
+            sinB = func_151423D8(b);
+            r = func_150ADA68() * src->radius;
+            x = src->x + r * sinB * cosA;
+            y = src->y - r * cosB;
+            z = src->z + r * sinB * sinA;
+            if (func_150ADA20() & 1) {
+                emit.flags34 |= 4;
+            }
+            if (func_150ADA20() & 1) {
+                emit.flags34 |= 8;
+            }
+            emit.delay = func_150ADA20() % (src->delayRange + 1) + src->delayBase;
+            life = func_150ADA20() % (src->lifeRange + 1) + src->lifeBase;
+            emit.scale = D_80090B60[0x1D8] * (0x100 / emit.delay);
+            scale = emit.scale;
+            ramp.b.lim = scale >> 1;
+            ramp.a.base = scale;
+            ramp.b.base = scale;
+            ramp.a.lim = scale - (scale >> 2);
+            ramp.a.mul = 0xFF / (scale - ramp.a.lim);
+            ramp.b.mul = life / (scale - ramp.b.lim);
+            ramp.c.lim = scale >> 2;
+            ramp.c.mul = 0xFF / ramp.c.lim;
+            ramp.d.lim = scale >> 1;
+            ramp.d.mul = life / ramp.d.lim;
+            emit.pos[0] = x;
+            emit.pos[1] = y;
+            emit.pos[2] = z;
+            emit.frac[0] = (s32)(x * 256.0f);
+            emit.frac[2] = (s32)(y * 256.0f);
+            emit.frac[1] = (s32)(z * 256.0f);
+            result = func_15167D84(&emit, 0, sizeof(ramp), -1, arg0->mode, arg0->group);
+            if (result != NULL) {
+                func_10022EC0(result + 0x50, &ramp, sizeof(ramp));
+            }
+            src->pending -= 1.0f;
+        } while (src->pending > 1.0f);
+    }
+}
+#endif /* CONKER_DEFERRED_CANDIDATE func_151A1998 */
 #pragma GLOBAL_ASM("asm/nonmatchings/game_1CE2F0/func_151A1998.s")
-typedef struct { s16 mul; s16 base; s16 lim; } Game1CE2F0Ramp3;
-typedef struct { s16 lim; s16 mul; } Game1CE2F0Ramp2;
-typedef struct { Game1CE2F0Ramp3 a; Game1CE2F0Ramp3 b; Game1CE2F0Ramp2 c; Game1CE2F0Ramp2 d; } Game1CE2F0RampSet;
 void func_151A1E34(u8 *arg0) {
     s16 t;
     Game1CE2F0RampSet *p;
@@ -224,57 +460,6 @@ void func_151A1EE8(u8 *arg0) {
         func_10022EC0((void *)(result + 0x28), &params, 0x24);
     }
 }
-f32 func_150ADA68(void);
-extern u8 D_80090B60[];
-extern u8 D_80090D34[];
-extern f32 D_800BE9A4;
-
-typedef struct Game1CE2F0SparkSource {
-    f32 x, y, z;
-    f32 radius;
-    f32 pending;
-    f32 rate;
-    s16 delayBase, delayRange;
-    s16 lifeBase, lifeRange;
-    s16 field20, field22;
-} Game1CE2F0SparkSource;
-
-typedef struct Game1CE2F0SparkOwner {
-    u8 unk_00;
-    u8 group;
-    u8 unk_02[0xA];
-    u8 mode;
-    u8 unk_0D[0x1B];
-    Game1CE2F0SparkSource source;
-} Game1CE2F0SparkOwner;
-
-typedef struct Game1CE2F0SparkEmit {
-    u8 *data;
-    s32 flags;
-    u8 unk_08[4];
-    s16 fieldC, delay;
-    s16 pos[3];
-    s16 field16, field18;
-    u8 unk_1A[2];
-    s8 frac[3];
-    s8 unk_1F;
-    s16 field20, field22, field24, field26;
-    s16 scale;
-    s8 field2A;
-    u8 unk_2B;
-    s8 field2C, field2D, field2E, field2F, field30, field31, field32;
-    u8 unk_33;
-    u16 flags34;
-    u8 unk_36[2];
-} Game1CE2F0SparkEmit;
-
-typedef struct Game1CE2F0SparkFade {
-    Game1CE2F0RampSet ramp;
-    s16 unk_14;
-    s16 unk_16;
-    s16 unk_18;
-    s16 unk_1A;
-} Game1CE2F0SparkFade;
 
 void func_151A1FB4(Game1CE2F0SparkOwner *arg0) {
     Game1CE2F0SparkSource *src;
