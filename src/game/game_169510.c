@@ -151,12 +151,9 @@ void *func_1513C350(s32 arg0, s32 arg1, u8 arg2, u8 arg3,
     return effect;
 }
 void *func_1513C350(s32, s32, u8, u8, s32, s32, s32, void *, s32, s32, s32);
-typedef struct Game169510Quad {
-    u8 unk_0[0x40];
-    Vtx vertices[4];
-} Game169510Quad;
+typedef struct Game169510DrawOwner Game169510DrawOwner;
 
-void func_1513E13C(Game169510Quad *, f32, f32, f32, f32, f32, u8);
+void func_1513E13C(Game169510DrawOwner *, f32, f32, f32, f32, f32, u8);
 
 void *func_1513C4EC(s32 arg0, s32 arg1, register u8 arg2, register u8 arg3, f32 arg4,
     f32 arg5, f32 arg6, f32 arg7, f32 arg8, u8 arg9, u8 arg10, s32 arg11,
@@ -364,7 +361,7 @@ typedef struct {
 
 extern Game169510TextureInfo D_80090B60[];
 
-typedef struct Game169510DrawOwner {
+struct Game169510DrawOwner {
     u8 pad0[0x10];
     s32 active;
     s32 state;
@@ -386,11 +383,11 @@ typedef struct Game169510DrawOwner {
     s32 transformMode;
     u8 viewportMask;
     u8 pad39[7];
-    u8 vertices[0x40];
+    Vtx vertices[4];
     u8 pad80[4];
     u8 transform[0x20];
     u8 auxiliary[1];
-} Game169510DrawOwner;
+};
 
 Gfx *func_1513F4E4(Gfx *, u8, u8 *);
 Gfx *func_15142B7C(Gfx *, s32, s32);
@@ -892,7 +889,7 @@ void func_1513E134(void) {
 }
 /* Call context: func_151423D8: unique active project prototype */
 
-void func_1513E13C(Game169510Quad *quad, f32 x, f32 y, f32 z, f32 width, f32 depth, u8 angle) {
+void func_1513E13C(Game169510DrawOwner *quad, f32 x, f32 y, f32 z, f32 width, f32 depth, u8 angle) {
     f32 sine, cosine, wc, dc, ws, ds;
     Vtx *v;
 

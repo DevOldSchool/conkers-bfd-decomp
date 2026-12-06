@@ -104,6 +104,7 @@ void func_1518CD20(void *arg0, u8 arg1, s32 arg2) {
             } else {
                 flag2 = 0;
             }
+            // RULE-EXCEPTION: once-used local, flags is or'ed separately before the motionFlags update (0x1518D020 or $t5,$v0,$s0); inline 29, unused declaration 20
             flags = flag2 | flag;
             spawn.motionFlags |= flags;
             speed = (func_150ADA68() * 202.0f + 250.0f) * 0.001f;

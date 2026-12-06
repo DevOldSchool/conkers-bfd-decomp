@@ -119,6 +119,7 @@ void *func_1516A7B0(u32 arg0, s32 arg1, s32 arg2, s32 arg3, Game197C20Descriptor
         object->field28 = 0.0f;
         object->width = 0.0f;
         object->height = 0.0f;
+        // RULE-EXCEPTION: single-case switch, the extra case block keeps width/height/baseline homed; the if form scores 3886 (frame 0x60)
         switch (object->mode) {
         case 2:
             descriptor->count = func_1516A770(descriptor->text);
@@ -132,10 +133,10 @@ void *func_1516A7B0(u32 arg0, s32 arg1, s32 arg2, s32 arg3, Game197C20Descriptor
 
             text = func_1516C878(descriptor, i, object->mode);
             func_150428D4(text, &width, &height, &baseline);
-            if (object->width < (f32)width) {
+            if (object->width < width) {
                 object->width = width;
             }
-            if (object->height < (f32)height) {
+            if (object->height < height) {
                 object->height = height;
             }
         }

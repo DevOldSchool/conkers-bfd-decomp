@@ -66772,7 +66772,7 @@
           "vram": "0x1516A770"
         }
       },
-      "source": "src/game/game_197C20.c",
+      "source": "src/done/game/game_197C20.c",
       "symbol": "func_1516A770"
     },
     {
@@ -66790,7 +66790,7 @@
           "vram": "0x1516A7B0"
         }
       },
-      "source": "src/game/game_197C20.c",
+      "source": "src/done/game/game_197C20.c",
       "symbol": "func_1516A7B0"
     },
     {
@@ -91863,16 +91863,17 @@
       "symbol": "func_150F5420"
     },
     {
+      "deferred": {
+        "candidate_preserved": true,
+        "current_score": 384,
+        "reason": "review rI cut: natural no-pointer form scores 384 (frame 0x58 vs 0x60); the zero form needs a start pointer read only before the call (two names for one value, position not determined); zero form saved at build/us/manual-attempts/round-37/fI/func_1514BE20/hint_zero_full.c",
+        "recorded_revision": "working-tree"
+      },
       "overlay": "game",
       "regions": {
         "us": {
-          "evidence": {
-            "current_differences": 0,
-            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
-            "verified_revision": "working-tree"
-          },
           "size_bytes": 304,
-          "state": "matched",
+          "state": "raw_asm",
           "symbol": "func_1514BE20",
           "vram": "0x1514BE20"
         }
@@ -91986,7 +91987,7 @@
           "vram": "0x1518CD20"
         }
       },
-      "source": "src/game/game_1BA1D0.c",
+      "source": "src/done/game/game_1BA1D0.c",
       "symbol": "func_1518CD20"
     },
     {
