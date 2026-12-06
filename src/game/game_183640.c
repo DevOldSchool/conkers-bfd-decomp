@@ -131,10 +131,10 @@ void *func_15156190(Game183640Spawn *arg0, u8 arg1, s32 arg2, u8 arg3, s32 arg4)
 }
 #endif /* CONKER_DEFERRED_CANDIDATE func_15156190 */
 #pragma GLOBAL_ASM("asm/nonmatchings/game_183640/func_15156190.s")
-void *func_15156190(s32 arg0, u8 arg1, s32 arg2, u8 arg3, s32 arg4);
+void *func_15156190(Game183640Spawn *arg0, u8 arg1, s32 arg2, u8 arg3, s32 arg4);
 
 void func_15156388(s32 arg0, u8 arg1, s32 arg2) {
-    func_15156190(arg0, arg1, arg2, 0xFF, 0);
+    func_15156190((Game183640Spawn *)arg0, arg1, arg2, 0xFF, 0);
 }
 extern f32 D_800BE9A4;
 extern s32 D_800BE9E4;
