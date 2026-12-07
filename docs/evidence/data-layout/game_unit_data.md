@@ -32,6 +32,7 @@ Bytes between the last object and the end are zero (object alignment).
 | `game_42DD0` | `0x80082F80`-`0x80082F90` | 8 | one ROM range |
 | `game_6CEA0` (partial) | `0x80084480`-`0x800844B0` | 34 (36) | `s16` flag, `func_1503F9F0`'s static `s16` countdown 5, two `s32` and three byte state words, the string `"ERROR"` |
 | `game_90840` (partial) | `0x80086100`-`0x80086110` | 8 | `s32[2]` `{57, 53}`: the initializer of a local array in `func_15065A5C` |
+| `game_B4080` (partial) | `0x800872A0`-`0x80087390` | 228 | record pointer, eight five-entry tables indexed by `D_800E0BD0`, a 5x3 range table, `func_1508DC24`'s counter, two byte tables and a count |
 | `game_BC510` (partial) | `0x80087390`-`0x800873D0` | 60 | one display list and five byte tables |
 | `game_E3C90` (partial) | `0x80088710`-`0x80088720` | 4 | `s32` 999 |
 | `game_F2820` (partial) | `0x80088760`-`0x800887D0` | 112 | callback tables and two unreferenced display lists |
@@ -106,6 +107,26 @@ the next unit: the data pointers at `0x8008B7C4` and `0x8008C254` reference
 `0x8008CC30` (and `0x8008B7D8`/`0x8008C268` reference `0x8008CC58`), and those
 table entries carry the callbacks `0x15171FC0`/`0x151720C4`, which are
 `game_19F150` functions.
+
+`game_B4080` meets both alignment rules but is not exclusive: its extent is
+bounded, and other units read three globals inside it (maintainer ruling of
+2026-12-07: a bounded extent is owned by its unit, which defines those globals;
+the other units declare them `extern`). The start is fixed because
+`game_B3020`'s last referenced address is `0x8008729C` and `game_B4080`'s first
+is `0x800872A0`; the end because its last is `0x80087380` and `game_BC510`'s
+placed `.data` starts at `0x80087390`. The readers from other units are
+`game_80B80`, `game_BC510` and `game_20F9A0` (`0x800872A0`), `game_DAFA0`
+(`0x80087358`, `func_150ADAF0`) and `game_447B0` and `game_13F9D0`
+(`0x80087380`). None of them can own these addresses: `game_447B0` and
+`game_80B80` link before `game_B3020`, and `game_BC510`, `game_DAFA0`,
+`game_13F9D0` and `game_20F9A0` link at or after `0x80087390`.
+`0x800872A4`-`0x800872AF`, `0x8008730C`-`0x8008731F`, `0x80087344`-`0x80087357`
+and `0x80087378`-`0x8008737F` are not referenced by native code; their
+variable boundaries are not known and the C definitions only reproduce the
+bytes. `func_1508DC24` reads and writes the byte at `0x80087340` as a
+function-scope static (the register-promoted `lb`/`addiu`/`sb` at
+`0x1508E248`-`0x1508E25C`); it is a file-scope definition until that function
+is matched.
 
 `game_1B4A90` does not meet the start rule on references alone: its first
 referenced address is `0x8008D538`. Content fixes the start at `0x8008D4F0`.

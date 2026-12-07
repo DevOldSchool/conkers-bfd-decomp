@@ -402,6 +402,16 @@
         }
       },
       {
+        "address": "0x800872A0",
+        "section": ".data",
+        "owner": {
+          "sources": [
+            "src/game/game_B4080.c",
+            "src/done/game/game_B4080.c"
+          ]
+        }
+      },
+      {
         "address": "0x80087390",
         "section": ".data",
         "owner": {
