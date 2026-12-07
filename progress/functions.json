@@ -126,22 +126,40 @@
       "symbol": "func_15001970"
     },
     {
-      "deferred": {
-        "candidate_preserved": true,
-        "current_score": 210,
-        "reason": "nov09 agAN probe 10 (D_A0000000 literal) but finish CURRENT 210",
-        "recorded_revision": "working-tree"
-      },
       "overlay": "game",
       "regions": {
         "us": {
-          "state": "raw_asm",
+          "evidence": {
+            "current_differences": 0,
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "verified_revision": "working-tree"
+          },
+          "size_bytes": 256,
+          "state": "matched",
           "symbol": "func_15001A08",
           "vram": "0x15001A08"
         }
       },
       "source": "src/game/game_2DF70.c",
       "symbol": "func_15001A08"
+    },
+    {
+      "overlay": "game",
+      "regions": {
+        "us": {
+          "evidence": {
+            "current_differences": 0,
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "verified_revision": "working-tree"
+          },
+          "size_bytes": 8,
+          "state": "matched",
+          "symbol": "func_15001B08",
+          "vram": "0x15001B08"
+        }
+      },
+      "source": "src/game/game_2DF70.c",
+      "symbol": "func_15001B08"
     },
     {
       "overlay": "game",
@@ -471,6 +489,7 @@
             "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
             "verified_revision": "working-tree"
           },
+          "size_bytes": 344,
           "state": "matched",
           "symbol": "func_15002FB4",
           "vram": "0x15002FB4"
@@ -478,6 +497,24 @@
       },
       "source": "src/game/game_2DF70.c",
       "symbol": "func_15002FB4"
+    },
+    {
+      "overlay": "game",
+      "regions": {
+        "us": {
+          "evidence": {
+            "current_differences": 0,
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "verified_revision": "working-tree"
+          },
+          "size_bytes": 20,
+          "state": "matched",
+          "symbol": "func_1500310C",
+          "vram": "0x1500310C"
+        }
+      },
+      "source": "src/game/game_2DF70.c",
+      "symbol": "func_1500310C"
     },
     {
       "overlay": "game",

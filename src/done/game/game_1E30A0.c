@@ -29,7 +29,7 @@ typedef struct Game1E30A0Spawn {
 void *func_10022EC0(void *, const void *, u32);
 void *func_15132A4C(void *, s32, s32, s32, u8, s32);
 void func_15002FB4(s32);
-void D_1500310C(void);
+void func_1500310C(void);
 extern s8 D_8008FDA8;
 extern f32 D_800AA430;
 
@@ -74,7 +74,7 @@ void *func_151B5BF0(Vec3f *arg0, Vec3f *arg1,
     {
         u32 checksum = 0;
         u32 cursor = (u32)func_15002FB4;
-        u32 end = (u32)D_1500310C;
+        u32 end = (u32)func_1500310C;
 
         if (cursor < end) {
             do {
