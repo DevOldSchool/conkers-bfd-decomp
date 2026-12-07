@@ -13,7 +13,11 @@ typedef struct Game12CCF0State {
 
 void func_15145EA4(s32 *, s32 *, s32, s32);
 
-extern u8 D_80088BB0;
+/* This unit's complete .data section, one byte at 0x80088BB0 plus alignment to
+ * 0x80088BC0. game_981E0 also reads it.
+ * Evidence: docs/evidence/data-layout/game_unit_data.md
+ */
+u8 D_80088BB0 = 9;
 extern s32 D_800A2130;
 
 typedef struct Game12CCF0Actor {

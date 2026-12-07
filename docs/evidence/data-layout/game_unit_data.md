@@ -35,6 +35,7 @@ Bytes between the last object and the end are zero (object alignment).
 | `game_B4080` (partial) | `0x800872A0`-`0x80087390` | 228 | record pointer, eight five-entry tables indexed by `D_800E0BD0`, a 5x3 range table, `func_1508DC24`'s counter, two byte tables and a count |
 | `game_BC510` (partial) | `0x80087390`-`0x800873D0` | 60 | one display list and five byte tables |
 | `game_E3C90` (partial) | `0x80088710`-`0x80088720` | 4 | `s32` 999 |
+| `game_E8090` | `0x80088750`-`0x80088760` | 4 | one pointer, stored by `game_3F820` |
 | `game_F2820` (partial) | `0x80088760`-`0x800887D0` | 112 | callback tables and two unreferenced display lists |
 | `game_F3270` | `0x800887D0`-`0x800887E0` | 12 | zero vector |
 | `game_F52B0` | `0x80088800`-`0x80088810` | 4 | zero word |
@@ -46,8 +47,10 @@ Bytes between the last object and the end are zero (object alignment).
 | `game_1136E0` (partial) | `0x80088A10`-`0x80088A20` | 4 | callback table |
 | `game_115D70` | `0x80088A80`-`0x80088A90` | 8 | pair `{25, 72}` |
 | `game_118670` | `0x80088A90`-`0x80088AA0` | 4 | zero flag |
+| `game_122650` | `0x80088B40`-`0x80088B50` | 5 (8) | two zero `u8` flags, each 4-byte aligned by IDO |
 | `game_126BD0` | `0x80088B50`-`0x80088B60` | 1 (4 word-rounded) | `u8` 23 |
 | `game_12BD10` | `0x80088BA0`-`0x80088BB0` | 1 (4) | `u8` 9 |
+| `game_12CCF0` | `0x80088BB0`-`0x80088BC0` | 1 (4) | `u8` 9 |
 | `game_12D7F0` | `0x80088BC0`-`0x80088BD0` | 5 (8) | five-byte copy source |
 | `game_1570E0` (partial) | `0x80089560`-`0x80089590` | 48 | three zero `f32[4]` |
 | `game_1861B0` | `0x8008AFD0`-`0x8008B040` | 112 | 23-entry callback table, five rule pointers |
@@ -68,6 +71,7 @@ Bytes between the last object and the end are zero (object alignment).
 | `game_1E37D0` (partial) | `0x8008FB90`-`0x8008FBA0` | 12 | two callback tables |
 | `game_1FC830` (partial) | `0x8008FC30`-`0x8008FC40` | 12 | position callback table |
 | `game_1FFF60` | `0x8008FC40`-`0x8008FC70` | 44 | eight callback tables |
+| `game_200930` (partial) | `0x8008FC70`-`0x8008FCA0` | 44 | seven-entry callback table and two two-entry pointer tables |
 
 `game_1861B0` does not meet the end rule on references alone: its last
 referenced address is `0x8008B02C`. The five-entry table there points at the
@@ -127,6 +131,22 @@ bytes. `func_1508DC24` reads and writes the byte at `0x80087340` as a
 function-scope static (the register-promoted `lb`/`addiu`/`sb` at
 `0x1508E248`-`0x1508E25C`); it is a file-scope definition until that function
 is matched.
+
+`game_E8090`, `game_122650`, `game_12CCF0` and `game_200930` are bounded in the
+same way as `game_B4080`: both ends meet the alignment rules and the only
+other readers or writers link far before the extent, so they cannot own it.
+`game_3F820` stores `0x80088750`; `game_3BA70` and `game_3E620` store
+`0x80088B40`; `game_981E0` reads `0x80088BB0`; `game_12CCF0` reads `0x8008FC8C`
+and `0x8008FC94`, the first entries of the two-entry tables `game_200930`
+indexes in `func_151D57F8`. `game_200930`'s callback table at `0x8008FC70`
+holds seven handlers of earlier units (`game_1F3780`, `game_12B7D0`,
+`game_12B250`, `game_12CCF0`, `game_12BD10`, `game_12C1E0`), and its pointer
+tables hold `0x800A2130`/`0x800A19E0` and `0x80088BB0`/`0x80088B10`; the word at
+`0x8008FC9C` is zero. `game_E6A10` also reports `bounded`
+(`0x80088720`-`0x80088750`) but is not placed: `game_E5E90`, which links
+directly before it, is the only reader of `0x80088734` and `0x8008873C`, so the
+references do not decide whether `0x80088720`-`0x80088740` belongs to
+`game_E5E90` or to `game_E6A10`.
 
 `game_1B4A90` does not meet the start rule on references alone: its first
 referenced address is `0x8008D538`. Content fixes the start at `0x8008D4F0`.
