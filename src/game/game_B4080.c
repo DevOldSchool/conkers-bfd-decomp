@@ -18,6 +18,35 @@
 
 extern u8 *D_800D2350;
 
+/* This unit's .data section, 0x800872A0-0x80087384 plus end-of-object padding
+ * to 0x80087390, in address order. The definitions after func_1508DC24's
+ * counter follow that function below. Other units declare D_800872A0,
+ * D_80087358 and D_80087380 extern.
+ * Evidence: docs/evidence/data-layout/game_unit_data.md
+ */
+s32 D_800872A0 = 0;
+/* Unreferenced by native code; three zero words. */
+s32 D_800872A4[] = { 0, 0, 0 };
+/* Five-entry tables indexed by D_800E0BD0. */
+f32 D_800872B0[] = { 1.5f, 1.2f, 0.8f, 0.4f, 0.15f };
+s16 D_800872C4[] = { -1, -1, 600, 240, 0 };
+s8 D_800872D0[] = { 80, 70, 60, 60, 45 };
+s8 D_800872D8[] = { 10, 20, 30, 60, 45 };
+s8 D_800872E0[] = { 120, 80, 40, 10, 0 };
+s8 D_800872E8[] = { 10, 20, 50, 80, 100 };
+s8 D_800872F0[] = { 30, 25, 20, 15, 15 };
+f32 D_800872F8[] = { 0.05f, 0.1f, 0.125f, 0.25f, 1.0f };
+/* Unreferenced by native code. */
+f32 D_8008730C[] = { 0.0f, 0.025f, 0.05f, 0.075f, 0.0f };
+/* Three ranges for each D_800E0BD0 value. */
+s16 D_80087320[] = {
+    900, 300, 80,
+    600, 300, 80,
+    420, 300, 80,
+    360, 240, 60,
+    300, 180, 60,
+};
+
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
 f32 func_15086BD0(s32 arg0, s32 arg1) {
@@ -167,7 +196,7 @@ s32 func_15086D48(s32);
 u8 func_150888A8(u8, u8, s8);
 void func_15088824(void *);
 s32 func_10003C40(s32, s32, s32, s32);
-extern s32 D_800872A0, D_800D2394;
+extern s32 D_800D2394;
 extern s8 D_800D23A8, D_800D2398, D_800D2399, D_800D239A, D_8008FD90;
 
 void func_150870D0(s32 arg0, s32 arg1, s32 arg2) {
@@ -256,7 +285,6 @@ void func_150870D0(s32 arg0, s32 arg1, s32 arg2) {
 #pragma GLOBAL_ASM("asm/nonmatchings/game_B4080/func_15087350.s")
 void func_150891E8(void *, void *);
 void func_150896EC(void *, void *, s32);
-extern s32 D_800872A0;
 extern s8 D_800D2398;
 extern s8 D_800D23A9;
 extern u8 D_800CC2D0;
@@ -352,7 +380,6 @@ void func_15087EF0(s32 arg0, u8 *arg1) {
         *(s16 *)((u8 *)arg1 + 0x76) = value.angle;
     }
 }
-extern s32 D_800872A0;
 
 void func_15087FC4(s32 arg0, s32 arg1) {
     u8 *entry;
@@ -362,7 +389,6 @@ void func_15087FC4(s32 arg0, s32 arg1) {
         *(s8 *)(entry + 0x31) = arg1;
     }
 }
-extern s32 D_800872A0;
 
 void func_15087FEC(s32 arg0, s32 arg1) {
     u8 *entry;
@@ -424,7 +450,6 @@ s32 func_150880F8(s32 arg0, s32 arg1) {
     D_800D239A++;
     return result;
 }
-extern s32 D_800872A0;
 
 s32 func_150881CC(u8 *arg0) {
     f32 *entry;
@@ -435,7 +460,6 @@ s32 func_150881CC(u8 *arg0) {
     entry = (f32 *)(((s32) arg0 * 0x84) + D_800872A0);
     return (s32) (*entry * 256.0f);
 }
-extern s32 D_800872A0;
 
 s32 func_15088218(s32 arg0) {
     u8 *temp_a0;
@@ -1185,8 +1209,7 @@ void func_15089BB0(void) {
 }
 void *func_1509B570(s32);
 void func_1508BC20(void);
-extern f32 D_800872B0[], D_800872F8[];
-extern s8 D_800872F0[], D_800E0BD0;
+extern s8 D_800E0BD0;
 extern s32 D_800D2E48;
 
 s32 func_15089BC0(void) {
@@ -1849,7 +1872,6 @@ void *func_1505EEF4(s32);
 s32 func_150AC9C0(f32, f32, f32, f32, f32, f32, void *, s16 *,
                   f32 *, f32 *, f32 *, f32 *, s32 *, void *, f32);
 f32 func_15086D94(f32, f32, f32, f32, f32);
-extern s16 D_800872C4[];
 
 void func_1508C1A4(s32 arg0, s32 arg1) {
     s32 blocked;
@@ -2080,8 +2102,6 @@ typedef struct GameB4080TargetActor {
 
 void func_1508EB90(s32, s32, s32);
 f32 func_150ADA68(void);
-extern s8 D_800872E8[];
-extern s16 D_80087320[];
 extern f32 D_8009DA8C;
 extern s8 D_800E0BD0;
 
@@ -2193,6 +2213,22 @@ s32 func_1508DAEC(s32 arg0, s32 arg1) {
     }
     return 0;
 }
+/* func_1508DC24's counter, then the rest of this unit's .data. */
+s8 D_80087340 = 0;
+/* Unreferenced by native code; three zero words. */
+s32 D_80087344[] = { 0, 0, 0 };
+/* Unreferenced by native code. */
+u8 D_80087350[] = { 0, 2, 4, 6, 8 };
+/* Read by game_DAFA0 (func_150ADAF0). */
+u8 D_80087358[] = {
+    1, 4, 4, 4, 4, 4, 3, 3,
+    3, 4, 4, 4, 4, 4, 3, 2,
+    3, 3, 4, 4, 4, 4, 4, 4,
+    2, 2, 2, 2, 1, 4, 4, 0,
+};
+/* Unreferenced by native code; two zero words. */
+s32 D_80087378[] = { 0, 0 };
+u32 D_80087380 = 0;
 #pragma GLOBAL_ASM("asm/nonmatchings/game_B4080/func_1508DC24.s")
 void func_1508E6C8(void) {
 
@@ -2315,7 +2351,6 @@ void func_1508EC5C(s32 arg0, s32 arg1) {
     temp_v0 = D_800CC40F[arg0].field_0;
     func_1509BFB0(1, temp_v0 | 0x2000, 0x61, arg1);
 }
-extern u32 D_80087380;
 extern void *D_800D23C0;
 
 typedef struct GameB4080Group {
@@ -2346,7 +2381,6 @@ s32 func_1508ECC0(u16 arg0, u16 arg1, u16 arg2) {
     }
     return -1;
 }
-extern u32 D_80087380;
 extern void *D_800D23C0;
 
 void func_1508EDBC(u32 arg0) {

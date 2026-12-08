@@ -32,7 +32,11 @@ f32 func_150ADA68(void);
 s32 func_15046C80(f32 *, u16, f32, void *);
 void func_1504715C(void *, void *);
 s32 func_1518ABD0(void *, void *, u8);
-extern void *D_80088750;
+/* This unit's complete .data section, one pointer at 0x80088750 plus alignment
+ * to 0x80088760. game_3F820 stores it.
+ * Evidence: docs/evidence/data-layout/game_unit_data.md
+ */
+void *D_80088750 = NULL;
 extern s32 D_80082FA4;
 extern f32 D_8009FE70;
 extern struct108 *D_800DBFF0;

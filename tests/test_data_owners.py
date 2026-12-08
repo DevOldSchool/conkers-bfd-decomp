@@ -101,6 +101,10 @@ class DataOwnersTests(unittest.TestCase):
         halves = [(0x80083010, 0x80083018, ".a"), (0x80083018, 0x80083020, ".b")]
         cases = [
             (extent(exclusive=False, start=None), whole, "shared"),
+            (extent(exclusive=False, end=None), [], "shared"),
+            (extent(exclusive=False), [], "bounded"),
+            (extent(exclusive=False), whole, "placed"),
+            (extent(exclusive=False), [(0x80083010, 0x80083030, ".a")], "misplaced"),
             (extent(start=None, end=None), whole, "start-ambiguous"),
             (extent(end=None), whole, "end-ambiguous"),
             (extent(), [], "ready"),

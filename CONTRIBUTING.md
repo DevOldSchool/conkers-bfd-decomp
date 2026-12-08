@@ -131,7 +131,8 @@ or deferring. For continued groups, follow [sibling selection and reuse](docs/de
 - GAME initialized data is defined in the source unit that owns it, including
   units that still hold `GLOBAL_ASM`, never in a standalone data file or as
   per-function float literals. A unit's `.data` needs a fixed extent
-  (`./conker data-owners` reports `ready`, then `placed`), definitions whose types agree with
+  (`./conker data-owners` reports `ready` or `bounded`, then `placed`; a `bounded` unit also
+  defines the globals other units read inside its extent), definitions whose types agree with
   every declaration and use, a `.game_rodata_<unit>_data` INFO placement in
   `config/game/us-rodata.ld` asserting the exact payload, an owner in
   `config/data/us.json` and a row in [unit-owned data](docs/evidence/data-layout/game_unit_data.md).

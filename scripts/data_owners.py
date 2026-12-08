@@ -23,6 +23,12 @@ the first .rodata placement ends.
 A fixed extent is `placed` when existing placements cover exactly its bounds,
 `misplaced` when they overlap it otherwise, and `ready` when none overlaps.
 
+An extent whose start and end are both fixed but which holds an address that
+another unit also references is `bounded`: the unit owns it and defines those
+globals, and the other units declare them extern. It is `placed` once
+placements cover exactly its bounds. `shared` remains for a non-exclusive
+extent with an unfixed bound.
+
 Reported extents still need review. References from data pointers or from
 other overlays are not seen, so a `ready` extent can still be shared; the
 objects, their types and any unreferenced bytes inside the extent come from
@@ -204,14 +210,14 @@ def status(extent: Extent, placed: list[tuple[int, int, str]]) -> tuple[str, lis
     high = extent.end if extent.end is not None else extent.last + 1
     overlapping = [(start, end, output) for start, end, output in placed if start < high and end > low]
     names = [output for _, _, output in overlapping]
-    if not extent.exclusive:
+    if not extent.exclusive and (extent.start is None or extent.end is None):
         return "shared", names
     if extent.start is None:
         return "start-ambiguous", names
     if extent.end is None:
         return "end-ambiguous", names
     if not overlapping:
-        return "ready", names
+        return ("ready" if extent.exclusive else "bounded"), names
     cursor = low
     for start, end, _ in overlapping:
         if start != cursor:
@@ -247,7 +253,7 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--status", action="append",
                         help="only rows with this status (ready, placed, misplaced, "
-                             "start-ambiguous, end-ambiguous, shared); repeatable")
+                             "start-ambiguous, end-ambiguous, bounded, shared); repeatable")
     parser.add_argument("--matched", action="store_true", help="only fully matched units")
     parser.add_argument("--json", action="store_true")
     arguments = parser.parse_args()
