@@ -65,12 +65,13 @@ def is_unrelated_shift(word: int) -> bool:
 
 def independent_word(word: int, protected: set[int]) -> bool:
     # lw/andi/xori/sltiu into an unprotected rt; andi is the flag masking
-    # func_15117F3C schedules around its guard.
+    # func_15117F3C schedules around its guard. Stores and lwc1 (func_1506CE6C
+    # reloads an FPR in its bound branch's delay slot) write no GPR at all.
     if word >> 26 == 0x11 and (word >> 21) & 31 == 16 and word & 0x3F == 6:
         return True  # mov.s writes an FPR only
     if is_unrelated_shift(word):
         return (word >> 11) & 31 not in protected
-    return (word == 0 or word >> 26 in (0x28, 0x29, 0x2B, 0x39)
+    return (word == 0 or word >> 26 in (0x28, 0x29, 0x2B, 0x31, 0x39)
             or (word >> 26 in (0x23, 0x0C, 0x0E, 0x0B) and ((word >> 16) & 31) not in protected)
             or (is_move(word) and ((word >> 11) & 31) not in protected))
 
