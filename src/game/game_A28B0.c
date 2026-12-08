@@ -6,7 +6,6 @@
  * Boundary evidence: docs/evidence/boundaries/game/mapping/game_dispatcher_callback_groups.md
  *
  * TODO: Implement these source-unit functions:
- * - func_150768DC
  * - func_15077508
  * - func_15079B30
  *
@@ -577,7 +576,7 @@ void func_15076768(void) {
     }
 }
 s32 func_1505A630(f32, f32, s32);
-extern s32 D_800CC2D0;
+extern struct127 D_800CC2D0[];
 extern u16 D_800CC34A;
 
 void func_150767F4(void) {
@@ -597,59 +596,60 @@ typedef struct GameA28B0ObjectSlot {
     u8 bytes[0x32C];
 } GameA28B0ObjectSlot;
 
-extern void *D_800D1C90[];
+typedef struct GameA28B0ModelRecord {
+    u8 unk_00[0x17];
+    u8 unk_17;
+} GameA28B0ModelRecord;
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_150768DC CURRENT (800) */
+extern GameA28B0ModelRecord *D_800D1C90[];
+
 void func_150768DC(void) {
     f32 distance;
     f32 nearest;
-    GameA28B0State *other;
-    GameA28B0State *selected;
+    struct127 *selected;
     s32 index;
     s32 current_index;
     s32 width;
     u8 direction;
-    u8 *record;
+    GameA28B0ModelRecord *record;
 
     nearest = D_800D1890 * 8;
     D_800D154C->field_A8 = 0;
-    current_index = (GameA28B0ObjectSlot *)D_800D154C - (GameA28B0ObjectSlot *)&D_800CC2D0;
-    other = (GameA28B0State *)&D_800CC2D0;
-    index = 0;
-    do {
-        if ((other->field_0 != 0) && (*(u8 *)((u8 *)other + 0x1CA) != 0) &&
-            (*(s32 *)((u8 *)other + 0xF8) & 0x20) && (index != current_index) &&
-            ((D_800D1891 != 0) || (other->modelIndex != D_800D154C->modelIndex)) &&
-            !(fabsf(D_800D154C->position_y - other->position_y) > 50.0f)) {
-            distance = func_1505A72C(D_800D154C, (s32 *)other);
+    current_index = (struct127 *)D_800D154C - D_800CC2D0;
+    for (index = 0; index < 25; index++) {
+        if ((D_800CC2D0[index].interaction_state != 0) && (D_800CC2D0[index].health != 0) &&
+            (D_800CC2D0[index].unkF8 & 0x20) && (index != current_index) &&
+            ((D_800D1891 != 0) || (D_800CC2D0[index].id != D_800D154C->modelIndex))) {
+            if (fabsf(D_800D154C->position_y - D_800CC2D0[index].y_position) > 50.0f) {
+                continue;
+            }
+            distance = func_1505A72C(D_800D154C, &D_800CC2D0[index]);
             if (distance < nearest) {
                 record = D_800D1C90[D_800D154C->modelIndex];
-                width = record[0x17];
-                direction = func_1505A630(other->position_x - D_800D154C->position_x,
-                    D_800D154C->position_z - other->position_z, 0) >> 8;
-                if ((((s8)D_800D154C->pad255[0x75] + (D_800D154C->field_76 >> 8) -
+                width = record->unk_17;
+                direction = func_1505A630(D_800CC2D0[index].x_position - D_800D154C->position_x,
+                    D_800D154C->position_z - D_800CC2D0[index].z_position, 0) >> 8;
+                if ((((D_800D154C->field_76 >> 8) + ((struct127 *)D_800D154C)->unk2CA -
                     direction + width / 2) & 0xFF) < width) {
                     D_800D154C->field_A8 = index + 0x80;
                     nearest = distance;
                 }
             }
         }
-        index++;
-        other = (GameA28B0State *)((u8 *)other + 0x32C);
-    } while (index != 25);
+    }
     if (D_800D154C->field_A8 != 0) {
-        *(s32 *)((u8 *)D_800D154C + 0x218) = func_1507BB28(0, D_800D1893);
-        *(s32 *)((u8 *)D_800D154C + 0x218) -= 5;
+        ((struct127 *)D_800D154C)->unk218 = (struct216 *)func_1507BB28(0, D_800D1893);
+        ((struct127 *)D_800D154C)->unk218 -= 1;
         if (D_800D1892 != 0) {
-            selected = (GameA28B0State *)((u8 *)&D_800CC2D0 + (D_800D154C->field_A8 & 0x7F) * 0x32C);
-            *(s32 *)((u8 *)selected + 0x218) = 0;
-            selected->field_232 = D_800D1892;
-            selected->field_222 = current_index;
+            s32 slot = D_800D154C->field_A8 & 0x7F;
+
+            selected = &D_800CC2D0[slot];
+            selected->unk218 = NULL;
+            selected->unk232 = D_800D1892;
+            selected->unk222 = current_index;
         }
     }
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_150768DC */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_A28B0/func_150768DC.s")
 void func_15076B5C(void) {
     D_800D154C->field_222 = D_800D154C->field_A8 & 0x7F;
 }
@@ -1003,7 +1003,7 @@ void func_150779A8(void) {
     D_800D154C->pad223[0] = 0xB;
 }
 extern u8 D_800C3E78;
-extern s32 D_800CC2D0;
+extern struct127 D_800CC2D0[];
 
 void func_150779D4(void) {
     s32 *temp_a1;
@@ -1071,7 +1071,7 @@ void func_15077C38(void) {
 
     best = D_8009A148;
     D_800D154C->field_222 = 0;
-    for (i = 0, entry = &D_800CC2D0; i != 25; i++, entry = (s32 *)((u8 *)entry + 0x32C)) {
+    for (i = 0, entry = (s32 *)D_800CC2D0; i != 25; i++, entry = (s32 *)((u8 *)entry + 0x32C)) {
         if (*entry != 0 && *(u8 *)((u8 *)entry + 0x1CA) != 0 &&
             (*(u8 *)((u8 *)entry + 0x125) == 0 || *(u8 *)((u8 *)entry + 0x125) == 0xFF) &&
             (*(u8 *)((u8 *)entry + 0x65) == 0 || D_800D1892 != 0) &&
@@ -1144,7 +1144,7 @@ void func_15077F64(void) {
     }
 }
 extern u8 D_800C3E78;
-extern s32 D_800CC2D0;
+extern struct127 D_800CC2D0[];
 
 void func_15078074(void) {
     f32 temp_fs0;
@@ -1152,7 +1152,7 @@ void func_15078074(void) {
     s32 *var_s1;
 
     temp_fs0 = (f32) (D_800D1893 * 8);
-    for (var_s0 = 0, var_s1 = &D_800CC2D0; var_s0 < 0x19; var_s0++, var_s1 = (s32 *) ((u8 *) var_s1 + 0x32C)) {
+    for (var_s0 = 0, var_s1 = (s32 *)D_800CC2D0; var_s0 < 0x19; var_s0++, var_s1 = (s32 *) ((u8 *) var_s1 + 0x32C)) {
         if ((*var_s1 != 0) && (var_s0 != D_800C3E78) && (func_1505A6F8(D_800D154C, var_s1) < temp_fs0)) {
             func_15075400((s32) D_800D1890);
             return;

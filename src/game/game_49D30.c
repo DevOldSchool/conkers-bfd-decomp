@@ -1994,7 +1994,7 @@ void func_150222E0(s32 arg0, s32 arg1) {
         }
     }
 }
-void func_1505E650(u8 *, s32, f32, f32, f32, f32, s32);
+void func_1505E650(u8 *, u16, f32, f32, f32, f32, s32);
 u8 *func_1505EEF4(s32);
 void func_15082A44(void *, s32, s32, s32, s32);
 s32 func_15083E0C(u8);

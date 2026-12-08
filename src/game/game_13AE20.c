@@ -1,12 +1,12 @@
 #include "types.h"
 #include "game_functions.h"
+#include <PR/gbi.h>
 
 /*
  * Reviewed source unit: src/game/game_13AE20.c
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_type4b_framebuffer_groups.md
  *
  * TODO: Implement these source-unit functions:
- * - func_1510DA84
  * - func_1510E120
  *
  * Unmatched members use generated GLOBAL_ASM placeholders below.
@@ -49,21 +49,226 @@ void *func_1510D970(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     }
     return result;
 }
-#pragma GLOBAL_ASM("asm/nonmatchings/game_13AE20/func_1510DA84.s")
-typedef struct { u32 first, second; } Game13AE20Command;
-typedef struct {
-    u8 pad0[0x110];
+typedef struct Game13AE20RenderState {
+    u8 unk_0[0x10];
+    u8 unk_10[2][0x40];
+    Vtx vtx[2][4];
     u8 *source;
     f32 x, y, z;
     u8 mode;
     volatile u8 texture;
     u8 alpha, visible;
+    u8 flags;
+    u8 unk_125[3];
+    s16 floorData[3][3];
 } Game13AE20RenderState;
+
+typedef struct Game13AE20Actor {
+    u8 unk_0[4];
+    u8 kind;
+    u8 unk_5[0xF];
+    f32 x;
+    f32 y;
+    f32 z;
+    u8 unk_20[0x5A];
+    u16 angle;
+    u8 unk_7C[0xD0];
+    f32 scale;
+    u8 unk_150[0x10];
+    u16 size;
+    u8 unk_162[0x1E];
+    f32 ground;
+    u8 unk_184[4];
+    s16 **floor;
+    s16 floorData[1][3];
+} Game13AE20Actor;
+
+typedef struct Game13AE20Object {
+    u8 unk_0[0x10];
+    s16 x;
+    s16 y;
+    s16 z;
+    u8 unk_16[0x16];
+    f32 scale;
+    u8 unk_30[0x1D];
+    u8 size;
+    u8 unk_4E[0x20];
+    u8 state;
+    u8 unk_6F[2];
+    u8 group;
+    u8 unk_72[0x22];
+    Game13AE20RenderState *map;
+} Game13AE20Object;
+
+s32 func_150A3FC4(f32, f32, s32, void *, f32 *);
+s32 func_1510E388(s16 **arg0, s16 (*arg1)[3], f32 *arg2, f32 *arg3);
+void func_1510E7A4(s32, s32, s32, s32, s32, s32, f32, f32, f32, f32, u16, s32, f32, f32);
+f32 sqrtf(f32);
+#pragma intrinsic(sqrtf)
+extern s32 D_800BE9E4;
+extern u8 D_800BE9C0;
+
+void func_1510DA84(Game13AE20RenderState *arg0) {
+    s32 i;
+    s32 alpha;
+    f32 dist;
+    // RULE-EXCEPTION: frame, the reference reserves homes at sp+0xD0/0xCC, sp+0xA8/0xA4 and sp+0x90/0x8C that no instruction touches; found/ok, mode/fade and below/opaque fill them; without these six the frame is 0xC8 not 0xE0 (score 329); other once-used temporaries in these homes also score 0
+    s32 found;
+    s32 ok;
+    f32 sqA;
+    f32 sqB;
+    f32 v[2][3];
+    s32 mode;
+    f32 fade;
+    f32 scale;
+    f32 nz;
+    f32 nx;
+    f32 swap;
+    s32 below;
+    s32 opaque;
+    f32 height;
+    f32 x;
+    f32 y;
+    f32 z;
+    f32 ground;
+    f32 size;
+    s16 **floor;
+    s16 (*floorData)[3];
+    u8 angle;
+    f32 sine;
+    f32 cosine;
+
+    arg0->visible = 0;
+    mode = arg0->mode;
+    switch (mode) {
+    case 0: {
+        Game13AE20Actor *actor = (Game13AE20Actor *)arg0->source;
+
+        x = actor->x;
+        y = actor->y;
+        z = actor->z;
+        ground = actor->ground;
+        if (actor->kind == 0x25) {
+            y = ground;
+        }
+        floor = actor->floor;
+        floorData = actor->floorData;
+        size = (u32)actor->size * actor->scale;
+        angle = (actor->angle >> 8) + 0x20;
+        break;
+    }
+    case 1: {
+        Game13AE20Object *object = (Game13AE20Object *)arg0->source;
+
+        if (object->state == 1) {
+            return;
+        }
+        floorData = object->map->floorData;
+        found = func_150A3FC4(object->x, object->z, 0, floorData, &ground);
+        if (found == 0) {
+            func_1510E7A4(0, (s32)floorData, (s32)&ground, 0, 0, 0, object->x, object->y, object->z, object->y,
+                          object->group + 1, 0, -10000.0f, object->y);
+        }
+        floor = NULL;
+        x = object->x;
+        y = object->y;
+        z = object->z;
+        size = (f32)(object->size * 4) * object->scale;
+        angle = 0;
+        break;
+    }
+    }
+    arg0->x = x;
+    arg0->y = z;
+    arg0->z = ground;
+    below = y < ground;
+    if (below) {
+        return;
+    }
+    ok = func_1510E388(floor, floorData, &nx, &nz);
+    if (ok == 0) {
+        return;
+    }
+    if (!size) {
+        size = 1.0f;
+    }
+    height = y - ground;
+    dist = 200.0f + height;
+    if (!dist) {
+        dist = 0.0001f;
+    }
+    if (dist > 800.0f) {
+        dist = 800.0f;
+    }
+    scale = size / dist;
+    if (arg0->flags & 1) {
+        alpha = arg0->alpha;
+        opaque = alpha == 0xFF;
+        if (!opaque) {
+            alpha += D_800BE9E4 * 5;
+            if (alpha >= 0x100) {
+                alpha = 0xFF;
+            }
+        }
+    } else {
+        fade = 32000.0f / dist;
+        alpha = fade;
+        if (alpha > 0xA0) {
+            alpha = 0xA0;
+        }
+    }
+    arg0->alpha = alpha;
+    v[0][0] = 0.0f;
+    v[0][2] = -100.0f;
+    if (angle != 0) {
+        swap = v[0][0];
+        sine = func_15048A40(angle);
+        cosine = func_150489B0(angle);
+        v[0][0] = v[0][2] * sine + v[0][0] * cosine;
+        v[0][2] = v[0][2] * cosine - swap * sine;
+    }
+    v[1][0] = -100.0f;
+    v[1][2] = 0.0f;
+    v[0][1] = nx * v[0][0] + v[0][2] * nz;
+    if (angle != 0) {
+        swap = v[1][0];
+        v[1][0] = v[1][2] * sine + v[1][0] * cosine;
+        v[1][2] = v[1][2] * cosine - swap * sine;
+    }
+    v[1][1] = nx * v[1][0] + v[1][2] * nz;
+    sqA = v[0][0] * v[0][0] + v[0][1] * v[0][1] + v[0][2] * v[0][2];
+    if (sqA > 100000000.0f) {
+        sqA = 100000000.0f;
+    }
+    if (sqA < 10000.0f) {
+        sqA = 10000.0f;
+    }
+    // RULE-EXCEPTION: reuse, sqA holds the clamped length after sqrtf; separate lenA/lenB locals reshuffle the float registers from 0x1510DDAC (score 5445)
+    sqA = sqrtf(sqA);
+    sqB = v[1][0] * v[1][0] + v[1][1] * v[1][1] + v[1][2] * v[1][2];
+    if (sqB > 100000000.0f) {
+        sqB = 100000000.0f;
+    }
+    if (sqB < 10000.0f) {
+        sqB = 10000.0f;
+    }
+    // RULE-EXCEPTION: reuse, sqB holds the clamped length after sqrtf (see sqA; score 5445 with separate locals)
+    sqB = sqrtf(sqB);
+    for (i = 0; i < 3; i++) {
+        v[0][i] = v[0][i] * 100.0f * scale / sqA;
+        v[1][i] = v[1][i] * 100.0f * scale / sqB;
+        arg0->vtx[D_800BE9C0][0].v.ob[i] = v[0][i];
+        arg0->vtx[D_800BE9C0][1].v.ob[i] = v[1][i];
+        arg0->vtx[D_800BE9C0][2].v.ob[i] = -v[0][i];
+        arg0->vtx[D_800BE9C0][3].v.ob[i] = -v[1][i];
+    }
+    arg0->visible = 1;
+}
+typedef struct { u32 first, second; } Game13AE20Command;
 
 void func_150A7D00(volatile s64 *, f32, f32, f32);
 s32 func_1510D0EC(s32, s32 *, s32, s32);
 extern s32 D_80091770[];
-extern u8 D_800BE9C0;
 extern s32 D_800DD1B4;
 extern s16 D_800DD1C6;
 

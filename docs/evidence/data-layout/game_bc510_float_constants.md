@@ -21,3 +21,11 @@ the second pool. `scripts/split_game_rodata.py` splits the object into `.rodata.
 [game rodata literal sub-pools](game_rodata_literal_sub_pools.md). `config/data/us.json` records both owners. The
 following word `0x8009DD28` (`0.02f`) belongs to the raw `func_1509093C` and stays an extern read. No reference
 assembly, compiler flag or verifier change is involved.
+
+`func_150911F4` builds the overlay model matrix with `func_15043D90`. Its raw HI16/LO16 pairs in
+`asm/nonmatchings/game_BC510/func_150911F4.s` load `0x8009DD40`, `0x8009DD44` and `0x8009DD48` once each, in that
+order, and no other reference function touches them. The same ROM holds `4081999A 4426C000 C4D08000` there (`4.05f`,
+`667.0f`, `-1668.0f`); `-11.0f`, `-1.0f` and `152.0f` are built with `lui`. The object's `.rodata` grows to 0x2C
+bytes (extent 0x30) and `scripts/split_game_rodata.py` adds `.rodata.bc510_20` (0xC bytes), mapped at `0x8009DD40`
+with an exact extent assertion and recorded as owned in `config/data/us.json`. The words `0x8009DD28`..`0x8009DD3C`
+between the second and third pools stay with the raw `func_1509093C`.

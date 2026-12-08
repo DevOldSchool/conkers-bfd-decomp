@@ -33,7 +33,7 @@ typedef struct Game7F710MotionObject {
     Game7F710MotionController *controller;
 } Game7F710MotionObject;
 
-void func_1505E650(Game7F710MotionObject *, s32, f32, f32, f32, f32, s32);
+void func_1505E650(Game7F710MotionObject *, u16, f32, f32, f32, f32, s32);
 void func_1505A770(Game7F710MotionObject *);
 extern f32 D_8009933C;
 extern f32 D_80099340;

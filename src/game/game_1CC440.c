@@ -6,7 +6,6 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_descriptor_attachment_cores.md
  *
  * TODO: Implement these source-unit functions:
- * - func_1519F1C8
  * - func_1519F7F0
  * - func_1519FE6C
  *
@@ -23,7 +22,8 @@ typedef struct Game1CC440Node {
     u8 pad0[0x18];
     void *field18;
     u8 field1C;
-    u8 pad1D[0x3B];
+    u8 pad1D[0x17];
+    u8 unk_34[0x24];
     Game1CC440NodeData data58;
 } Game1CC440Node;
 
@@ -33,6 +33,11 @@ typedef struct Game1CC440State {
     u8 pad24[0x74];
     Game1CC440Node **link98;
 } Game1CC440State;
+
+typedef struct Game1CC440Target {
+    u8 unk_0[0x14];
+    Vec3f position;
+} Game1CC440Target;
 
 typedef struct Game1CC440Attachments {
     Game1CC440State *field0;
@@ -184,25 +189,24 @@ extern f32 D_800A8CE8;
 extern f32 D_800A8CEC;
 extern u8 D_800AB414[][3];
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_1519F1C8 CURRENT (2508) */
-s32 func_1519F1C8(void *arg0, u8 arg1, ...) {
-    u8 *actor;
+s32 func_1519F1C8(Game1CC440Node *arg0, u8 arg1) {
+    Game1CC440Target *actor;
+    u32 mode;
     Game1CC440Spawn spawn;
     Game1CC440Config config;
-    void *saved;
+    Game1CC440State *result;
     u8 color_id;
     u8 *color;
-    void *result;
 
-    actor = *(u8 **)((u8 *)arg0 + 0x18);
+    actor = arg0->field18;
     color_id = func_151D8E20();
+    config.owner = arg0;
     spawn.flags = 0x42;
     spawn.duration = 0x12C;
     spawn.field15 = 0xA;
     config.field2E = 0xC8;
-    config.field40 = 3;
-    config.owner = arg0;
     config.type = 6;
+    config.field40 = 3;
     config.field41 = 0x55;
     config.field42 = 3;
     config.field43 = 0x55;
@@ -220,11 +224,13 @@ s32 func_1519F1C8(void *arg0, u8 arg1, ...) {
     config.field3C = 1.0f;
     config.fieldC = 0.0f;
     config.field1C = 0.0f;
-    spawn.mode = arg1;
+    // RULE-EXCEPTION: widening copy, mode holds arg1 as u32 for spawn.mode and the call (andi a1,a3,0xff at 0x1519F2D4 narrows it back); using arg1 directly scores 383
+    mode = arg1;
+    spawn.mode = mode;
     config.field4C = 1.5f;
-    config.field20 = *(f32 *)(actor + 0x14);
-    config.field24 = *(f32 *)(actor + 0x1C);
-    if (func_1519EF90((u8 *)&config, arg1 & 0xFF, (u8 *)&spawn.position) != 0) {
+    config.field20 = actor->position.x;
+    config.field24 = actor->position.z;
+    if (func_1519EF90((u8 *)&config, mode, (u8 *)&spawn.position) != 0) {
         config.position = spawn.position;
         spawn.flags |= 4;
     }
@@ -233,17 +239,12 @@ s32 func_1519F1C8(void *arg0, u8 arg1, ...) {
     config.color[1] = color[1];
     config.color[2] = color[2];
     result = func_15147A80(&spawn, (void *)0x50, 0x24, 5, 5, 5, 0, 0,
-                           (s32)((u8 *)arg0 + 0x34), 0xFF, 1);
+                           (s32)&arg0->unk_34, 0xFF, 1);
     if (result != 0) {
-        saved = result;
-        func_10022EC0(*(void **)((u8 *)result + 0x98), &config, 0x50U);
-        result = saved;
+        func_10022EC0(result->link98, &config, 0x50U);
     }
     return (s32)result;
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_1519F1C8 */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_1CC440/func_1519F1C8.s")
-s32 func_1519F1C8(void *, u8, ...);
 
 void func_1519F3B8(void *arg0) {
     void *temp_v1;
@@ -378,15 +379,14 @@ s32 func_1519F4F0(u8 *arg0) {
 #pragma GLOBAL_ASM("asm/nonmatchings/game_1CC440/func_1519FE6C.s")
 /* Call context: func_151A0928: unique active project prototype */
 void func_151A0928(void *);
-s32 func_1519F1C8(void *, u8, ...);                 /* extern */
+s32 func_1519F1C8(Game1CC440Node *, u8);
 
 void func_151A084C(u8 *arg0) {
     struct Lookup { Game1CC440Node *node; u8 mode; };
-    s32 result;
+    struct Lookup *lookup;
     Game1CC440NodeData *data;
     u8 *object;
     u8 done;
-    struct Lookup *lookup;
 
     done = 0;
     lookup = (struct Lookup *)(arg0 + 0x28);
@@ -399,8 +399,10 @@ void func_151A084C(u8 *arg0) {
         done = 1;
     }
     if ((done == 0) && (*(s32 *)(object + 0x1D4) != 0)) {
+        s32 result;
+
         done = 1;
-        result = func_1519F1C8(lookup->node, lookup->mode, lookup, arg0);
+        result = func_1519F1C8(lookup->node, lookup->mode);
         if (lookup->mode == 6) {
             data->field0 = result;
         } else {

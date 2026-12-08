@@ -8,7 +8,6 @@
  *
  * TODO: Implement these source-unit functions:
  * - func_151E89A0
- * - func_151E966C
  * - func_151EB06C
  * - func_151EC3E8
  * - func_151EC648
@@ -154,7 +153,6 @@ extern s8 D_800E0C00[];
 extern u8 D_D14[];
 extern u8 D_D16[];
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_151E966C CURRENT (7949) */
 Game215960Command *func_151E966C(Game215960Command *arg0, s32 arg1, s32 arg2, s8 arg3, u8 arg4) {
     s8 hidden;
     s32 texture;
@@ -164,6 +162,9 @@ Game215960Command *func_151E966C(Game215960Command *arg0, s32 arg1, s32 arg2, s8
     s32 left;
     s32 x;
     s32 spacing;
+    // RULE-EXCEPTION: frame, the reference reserves a home at sp+0xDC that no instruction touches; without this local (icon reusing texture) the frame is 0xF8 not 0x100 (score 270)
+    s32 icon;
+    u8 *color;
 
     hidden = 0;
     if (arg3 != 0) {
@@ -172,7 +173,7 @@ Game215960Command *func_151E966C(Game215960Command *arg0, s32 arg1, s32 arg2, s8
             return arg0;
         }
         gDPPipeSync(arg0++);
-        { Gfx *command = (Gfx *)arg0++; command->words.w0 = 0xFC12FE25; command->words.w1 = 0xFFFFF3F9; }
+        gDPSetCombine(arg0++, 0x12FE25, 0xFFFFF3F9);
         gDPLoadTextureBlockS(arg0++, texture, G_IM_FMT_RGBA, G_IM_SIZ_32b, 32, 32, 0, G_TX_CLAMP, G_TX_CLAMP, 5, 5, G_TX_NOLOD, G_TX_NOLOD);
         gDPSetOtherMode(arg0++, 0x2C3F, 0x504244);
     }
@@ -180,7 +181,8 @@ Game215960Command *func_151E966C(Game215960Command *arg0, s32 arg1, s32 arg2, s8
     if (D_800E0BB0 > 0) {
         spacing = 0x124 / D_800E0BB0;
     }
-    if (arg4 != 0) {
+    // RULE-EXCEPTION: test form, both arg4 tests are written `if (arg4)`; `if (arg4 != 0)` scores 608
+    if (arg4) {
         hidden = 0xF;
         for (i = 0; i < D_8008FD8C; i++) {
             if (func_150859AC(i, 3) != 0) {
@@ -190,38 +192,41 @@ Game215960Command *func_151E966C(Game215960Command *arg0, s32 arg1, s32 arg2, s8
     }
     x = spacing >> 1;
     for (i = 0; i < D_800E0BB0; i++) {
-        if (arg4 != 0) {
+        if (arg4) {
             score = func_150859AC(i, 6);
             D_800E0AA0[i] = score;
         } else {
             score = D_800E0AA0[i];
         }
         if (!(hidden & (1 << i))) {
-            j = 0;
             if (i == arg2) {
                 score++;
             }
             gDPPipeSync(arg0++);
-            gDPSetEnvColor(arg0++, D_800ABA90[i][0], D_800ABA90[i][1], D_800ABA90[i][2], 0xFF);
-            for (left = x - D_80087268 * 4; j < D_80087268; j++) {
+            // RULE-EXCEPTION: index form, the byte offset (i << 2) keeps the colour address out of loop-invariant/strength-reduction (reference computes it after the i == arg2 test at +0x2C4); D_800ABA90[i] here scores 1315 and i * 4 scores 1375. Only loop 1 needs it: loop 2 indexes D_800ABA90[i] (the pointer form there also scores 0)
+            color = (u8 *)D_800ABA90 + (i << 2);
+            gDPSetEnvColor(arg0++, color[0], color[1], color[2], 0xFF);
+            left = x - D_80087268 * 4;
+            for (j = 0; j < D_80087268; j++) {
                 if (j == score) {
                     gDPPipeSync(arg0++);
                     gDPSetEnvColor(arg0++, 0x40, 0x40, 0x40, 0x40);
                 }
-                arg0 = func_151E86E4(arg0, left * 4, arg1, (left + 7) * 4, arg1 + 0x1C, 0, 0x1C0, 0x200, 0x400, 0x400);
+                // RULE-EXCEPTION: shift form, the call arguments keep << 2; left * 4 and (left + 7) * 4 score 4036 (the (x - 8) << 2 pair below as * 4 scores 936)
+                arg0 = func_151E86E4(arg0, left << 2, arg1, (left + 7) << 2, arg1 + 0x1C, 0, 0x1C0, 0x200, 0x400, 0x400);
                 left += 8;
             }
         }
         x += spacing;
     }
     if (hidden != 0) {
-        texture = func_1510D0EC((s32)(D_D16 + 1), NULL, 3, 0);
-        if (texture == (s32)0x80000000) {
+        icon = func_1510D0EC((s32)D_D16 + 1, NULL, 3, 0);
+        if (icon == (s32)0x80000000) {
             return arg0;
         }
         gDPPipeSync(arg0++);
-        gDPLoadTextureBlock_4bS(arg0++, texture, G_IM_FMT_CI, 64, 64, 0, G_TX_CLAMP, G_TX_CLAMP, 6, 6, G_TX_NOLOD, G_TX_NOLOD);
-        gDPSetTextureImage(arg0++, G_IM_FMT_RGBA, G_IM_SIZ_16b, 1, texture + 0x800);
+        gDPLoadTextureBlock_4bS(arg0++, icon, G_IM_FMT_CI, 64, 64, 0, G_TX_CLAMP, G_TX_CLAMP, 6, 6, G_TX_NOLOD, G_TX_NOLOD);
+        gDPSetTextureImage(arg0++, G_IM_FMT_RGBA, G_IM_SIZ_16b, 1, icon + 0x800);
         gDPLoadSync(arg0++);
         gDPLoadTLUTCmd(arg0++, 6, 15);
         gDPSetOtherMode(arg0++, 0xAC3F, 0x504244);
@@ -230,7 +235,7 @@ Game215960Command *func_151E966C(Game215960Command *arg0, s32 arg1, s32 arg2, s8
             if (hidden & (1 << i)) {
                 gDPPipeSync(arg0++);
                 gDPSetEnvColor(arg0++, D_800ABA90[i][0], D_800ABA90[i][1], D_800ABA90[i][2], 0xFF);
-                arg0 = func_151E86E4(arg0, (x - 8) * 4, arg1 - 0x18, (x + 8) * 4, arg1 + 0x28, 0, 0x600, 0x280, 0x400, 0x400);
+                arg0 = func_151E86E4(arg0, (x - 8) << 2, arg1 - 0x18, (x + 8) << 2, arg1 + 0x28, 0, 0x600, 0x280, 0x400, 0x400);
             }
             x += spacing;
         }
@@ -238,8 +243,6 @@ Game215960Command *func_151E966C(Game215960Command *arg0, s32 arg1, s32 arg2, s8
     gDPPipeSync(arg0++);
     return arg0;
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_151E966C */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_215960/func_151E966C.s")
 typedef struct Game215960PlayerStats {
     u8 unk_0[0x1AA];
     s16 unk_1AA;
