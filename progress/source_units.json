@@ -3001,15 +3001,15 @@
         "func_1512868C",
         "func_15128774"
       ],
-      "integration": "mixed",
+      "integration": "c",
       "regions": {
         "us": {
           "end": "0x1287E0",
           "start": "0x122AE0",
-          "state": "in_progress"
+          "state": "complete"
         }
       },
-      "source": "src/game/camera/camera_camera.c"
+      "source": "src/done/game/camera/camera_camera.c"
     },
     {
       "boundary_evidence": {
@@ -9457,15 +9457,15 @@
         "func_1510E388",
         "func_1510E634"
       ],
-      "integration": "mixed",
+      "integration": "c",
       "regions": {
         "us": {
           "end": "0x10E670",
           "start": "0x10D970",
-          "state": "in_progress"
+          "state": "complete"
         }
       },
-      "source": "src/game/game_13AE20.c"
+      "source": "src/done/game/game_13AE20.c"
     },
     {
       "boundary_evidence": {
@@ -9482,15 +9482,15 @@
         "func_151D66F0",
         "func_151D6778"
       ],
-      "integration": "mixed",
+      "integration": "c",
       "regions": {
         "us": {
           "end": "0x1D6970",
           "start": "0x1D5E90",
-          "state": "in_progress"
+          "state": "complete"
         }
       },
-      "source": "src/game/game_203340.c"
+      "source": "src/done/game/game_203340.c"
     },
     {
       "boundary_evidence": {
@@ -10507,15 +10507,15 @@
         "func_1509E900",
         "func_1509ED74"
       ],
-      "integration": "mixed",
+      "integration": "c",
       "regions": {
         "us": {
           "end": "0x9EFF0",
           "start": "0x9E900",
-          "state": "in_progress"
+          "state": "complete"
         }
       },
-      "source": "src/game/game_CBDB0.c"
+      "source": "src/done/game/game_CBDB0.c"
     },
     {
       "boundary_evidence": {
@@ -18167,15 +18167,15 @@
       "functions": [
         "func_151BE850"
       ],
-      "integration": "mixed",
+      "integration": "c",
       "regions": {
         "us": {
           "end": "0x1BEB20",
           "start": "0x1BE850",
-          "state": "raw_asm"
+          "state": "complete"
         }
       },
-      "source": "src/game/game_1EBD00.c"
+      "source": "src/done/game/game_1EBD00.c"
     },
     {
       "boundary_evidence": {

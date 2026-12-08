@@ -242,3 +242,24 @@ therefore a split unit. The object's 0x1D0-byte rodata (0x1C4 payload and 12 zer
 0x3170/0x3178), `.rodata.981e0_38` (the leading and constructor literals, 0x10C at `0x80099D8C`) and
 `.rodata.981e0_144` (0x80 at `0x80099EAC`), each with an exact size assertion. `config/data/us.json` records the three
 owners and `tests/test_data_boundaries.py` checks the constructor range by its new section name.
+(Superseded in round-38: the section names and object offsets in this paragraph changed when `func_1506CE6C`
+added rodata in front of them; see the last section.)
+
+## func_1506CE6C pool and table (round-38)
+
+`func_1506CE6C` owns the unit's first rodata: the literals `323.0`, `57.295776`, `-0.2333` and `0.133`
+(`43A18000 42652EE0 BE6EE632 3E083127`) at `0x80099CD8..0x80099CE7`, its 18-entry jump table at
+`0x80099CE8..0x80099D2F` (dispatch at `0x1506D0EC`, table reference sites `0x23CC`/`0x23D4` in the object), and the
+literals `2.2`, `3.3`, `2.4`, `593.0` and `182.04445` (`400CCCCD 40533333 4019999A 44144000 43360B61`) at
+`0x80099D30..0x80099D43`. IDO emits the function's literals in source order around its table, and the compiled
+object's rodata bytes `0x0..0x6B` equal those ROM words; the function is `CURRENT (0)`.
+
+The four words `0x80099D44..0x80099D53` remain extern reads of later, not yet matched members (`D_80099D44`,
+`D_80099D48`, `D_80099D4C`), so the object's rodata is now 0x230 bytes split into six sections:
+`.rodata.981e0_0` (0x10 at `0x80099CD8`), `.rodata.981e0_10` (0x48 at `0x80099CE8`), `.rodata.981e0_58`
+(0x14 at `0x80099D30`), and the three earlier ranges renamed by their new object offsets: `.rodata.981e0_6c`
+(0x38 at `0x80099D54`), `.rodata.981e0_a4` (0x10C at `0x80099D8C`) and `.rodata.981e0_1b0` (0x80 at `0x80099EAC`).
+Each has an exact size assertion in `config/game/us-rodata.ld` and an owner record in `config/data/us.json`.
+
+The switch-bound recogniser (`scripts/candidate_tables.py`) accepts the `lwc1 $f12,0x94($sp)` this function keeps
+in its bound branch's delay slot: like a store, it writes no general register the dispatch reads.

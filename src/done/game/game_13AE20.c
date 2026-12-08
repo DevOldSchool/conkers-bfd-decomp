@@ -5,11 +5,6 @@
 /*
  * Reviewed source unit: src/game/game_13AE20.c
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_type4b_framebuffer_groups.md
- *
- * TODO: Implement these source-unit functions:
- * - func_1510E120
- *
- * Unmatched members use generated GLOBAL_ASM placeholders below.
  */
 
 void *func_1510D970(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
@@ -51,12 +46,12 @@ void *func_1510D970(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
 }
 typedef struct Game13AE20RenderState {
     u8 unk_0[0x10];
-    u8 unk_10[2][0x40];
+    Mtx matrices[2];
     Vtx vtx[2][4];
     u8 *source;
     f32 x, y, z;
     u8 mode;
-    volatile u8 texture;
+    u8 texture;
     u8 alpha, visible;
     u8 flags;
     u8 unk_125[3];
@@ -266,29 +261,32 @@ void func_1510DA84(Game13AE20RenderState *arg0) {
 }
 typedef struct { u32 first, second; } Game13AE20Command;
 
-void func_150A7D00(volatile s64 *, f32, f32, f32);
+typedef struct Game13AE20Source {
+    u8 unk_0[0x8A];
+    u8 unk_8A;
+    u8 unk_8B[1];
+} Game13AE20Source;
+
+void func_150A7D00(void *, f32, f32, f32);
 s32 func_1510D0EC(s32, s32 *, s32, s32);
 extern s32 D_80091770[];
 extern s32 D_800DD1B4;
 extern s16 D_800DD1C6;
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_1510E120 CURRENT (1814) */
-Game13AE20Command *func_1510E120(Game13AE20Command *arg0, Game13AE20RenderState *arg1, s32 arg2) {
-    volatile s32 opacity;
+Game13AE20Command *func_1510E120(Game13AE20Command *arg0, Game13AE20RenderState *arg1, s16 arg2) {
     s32 alpha;
+    // RULE-EXCEPTION: uninitialised read, the reference reloads opacity from sp+0x20 at 0x1510E264 on the switch fall-through, which never stored it (the stores are at 0x1510E280 and 0x1510E2A8); initialising it scores 2220
+    s32 opacity;
     s32 address;
-    s32 combined;
-    u8 mode;
-    u8 texture;
-    u8 *source;
+    Game13AE20Source *source;
+    // RULE-EXCEPTION: alias pointer, the reference loads D_800DD1B4 with lui $t4/lw at 0x1510E188/0x1510E1A0 and stores it through a separate lui $at/sw at 0x1510E1A4/0x1510E1B4; storing to D_800DD1B4 directly hoists one shared address register (score 1735); aliasing the load as well scores 10
+    s32 *cache = &D_800DD1B4;
 
     if (arg1->visible != 0) {
-        func_150A7D00((volatile s64 *)((u8 *)arg1 + (D_800BE9C0 << 6) + 0x10),
-                      arg1->x, arg1->z, arg1->y);
-        { Game13AE20Command *command = arg0++; command->first = 0xDA380003; command->second = (u32)((u8 *)arg1 + (D_800BE9C0 << 6) + 0x10); }
-        texture = arg1->texture;
-        if (D_800DD1B4 != texture) {
-            D_800DD1B4 = texture;
+        func_150A7D00(&arg1->matrices[D_800BE9C0], arg1->x, arg1->z, arg1->y);
+        { Game13AE20Command *command = arg0++; command->first = 0xDA380003; command->second = (u32)&arg1->matrices[D_800BE9C0]; }
+        if (D_800DD1B4 != arg1->texture) {
+            *cache = arg1->texture;
             address = func_1510D0EC(D_80091770[arg1->texture], 0, 0x3E, 0);
             { Game13AE20Command *command = arg0++; command->first = 0xE7000000; command->second = 0; }
             { Game13AE20Command *command = arg0++; command->first = 0xFD900000; command->second = address; }
@@ -296,32 +294,30 @@ Game13AE20Command *func_1510E120(Game13AE20Command *arg0, Game13AE20RenderState 
         }
         { Game13AE20Command *command = arg0++; command->first = 0xE7000000; command->second = 0; }
         { Game13AE20Command *command = arg0++; command->first = 0xD9FFF9FF; command->second = 0; }
-        mode = arg1->mode;
         alpha = arg1->alpha;
-        switch (mode) {
+        switch (arg1->mode) {
         case 0:
-            opacity = func_1506196C(arg1->source, (s16)arg2);
+            opacity = func_1506196C(arg1->source, arg2);
             break;
         case 1:
-            source = arg1->source;
-            opacity = (source[(s16)arg2 + 0x8B] * source[0x8A] + 0xFF) >> 8;
+            source = (Game13AE20Source *)arg1->source;
+            opacity = (source->unk_8A * source->unk_8B[arg2] + 0xFF) >> 8;
             break;
         }
-        combined = (s32)((u32)alpha * (u32)opacity + 0xFFU) >> 8;
-        if (combined != D_800DD1C6) {
-            D_800DD1C6 = combined;
+        // RULE-EXCEPTION: reuse, alpha holds the combined alpha; a separate local loads D_800DD1C6 directly instead of through the a0 address at 0x1510E2B0 (score 475)
+        alpha = (alpha * opacity + 0xFF) >> 8;
+        if (alpha != D_800DD1C6) {
+            D_800DD1C6 = alpha;
             { Game13AE20Command *command = arg0++; command->first = 0xE7000000; command->second = 0; }
-            { Game13AE20Command *command = arg0++; command->first = 0xFA000100; command->second = combined & 0xFF; }
+            { Game13AE20Command *command = arg0++; command->first = 0xFA000100; command->second = alpha & 0xFF; }
         }
-        { Game13AE20Command *command = arg0++; command->first = 0x01004008; command->second = (u32)((u8 *)arg1 + (D_800BE9C0 << 6) + 0x90); }
+        { Game13AE20Command *command = arg0++; command->first = 0x01004008; command->second = (u32)arg1->vtx[D_800BE9C0]; }
         { Game13AE20Command *command = arg0++; command->first = 0x05000204; command->second = 0; }
         { Game13AE20Command *command = arg0++; command->first = 0x05000406; command->second = 0; }
         { Game13AE20Command *command = arg0++; command->first = 0xE7000000; command->second = 0; }
     }
     return arg0;
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_1510E120 */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_13AE20/func_1510E120.s")
 typedef struct { s16 x, y, z; } Game13AE20Point;
 
 s32 func_1510E388(s16 **arg0, s16 (*arg1)[3], f32 *arg2, f32 *arg3) {

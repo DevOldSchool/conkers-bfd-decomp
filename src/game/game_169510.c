@@ -10,7 +10,6 @@
  * Boundary evidence: docs/evidence/boundaries/game/mapping/game_dispatcher_callback_groups.md
  *
  * TODO: Implement these source-unit functions:
- * - func_1513D6FC
  * - func_1513E2AC
  * - func_1513FAB4
  *
@@ -715,7 +714,127 @@ void *func_1513D668(s32 arg0, s32 arg1, u8 arg2, u8 arg3, u8 arg4, u8 arg5, s16 
     return func_1513D594(arg0, arg1, arg2, arg3, (s32)arg4, (s32)arg5, (s32)arg6,
                          arg7, arg8, arg9, arg10, 0, 0, (s32)arg11, arg12, (s32)arg13, arg14);
 }
-#pragma GLOBAL_ASM("asm/nonmatchings/game_169510/func_1513D6FC.s")
+s32 func_1510E388(s16 **arg0, s16 (*arg1)[3], f32 *arg2, f32 *arg3);
+s32 func_15144E80(void *arg0, void *arg1, void *arg2, void *arg3);
+s32 func_15145128(Vec3f *arg0, Vec3f *arg1, f32 *arg2, f32 *arg3);
+f32 sqrtf(f32);
+#pragma intrinsic(sqrtf)
+f32 fabsf(f32);
+#pragma intrinsic(fabsf)
+
+s32 func_1513D6FC(void *arg0, s16 angle, f32 arg2, f32 arg3, s32 arg4, s32 arg5, s32 arg6) {
+    if ((u8)arg6 != 0) {
+        f32 slopeX;
+        f32 slopeZ;
+        f32 cosA;
+        f32 sinA;
+        f32 x2;
+        f32 x1;
+        f32 z1;
+        f32 z2;
+        f32 dyz1;
+        f32 dyz2;
+        // RULE-EXCEPTION: frame, the reference reserves a home at 0x94 that no instruction touches; without this local the frame is 0xb8 not 0xc0 (score 469)
+        f32 dyx1;
+        // RULE-EXCEPTION: frame, the reference reserves a home at 0x90 that no instruction touches; without this local the frame is 0xb8 not 0xc0 (score 469)
+        f32 dyx2;
+        f32 yx;
+        f32 sx;
+        f32 yz;
+        f32 sz;
+
+        cosA = func_151423D8(angle - 0x40);
+        sinA = func_151423D8(angle);
+        x2 = arg2 * sinA;
+        z1 = arg3 * sinA;
+        x1 = arg3 * cosA;
+        z2 = -(arg2 * cosA);
+        if (func_1510E388((s16 **)arg4, (s16 (*)[3])arg5, &slopeX, &slopeZ) == 0) {
+            return 0;
+        }
+        dyz1 = z1 * slopeZ;
+        // RULE-EXCEPTION: compiler-deleted, the reference takes abs.s/sqrt.s of z1 at 0x1513D788/0x1513D7AC before the x1 test and reuses them in the z1 branch; without this dead store the score is 7371
+        sz = fabsf(z1) / sqrtf(z1 * z1 + dyz1 * dyz1);
+        if (x1 != 0) {
+            dyx1 = x1 * slopeX;
+            yx = dyx1;
+            sx = fabsf(x1) / sqrtf(x1 * x1 + dyx1 * dyx1);
+        } else {
+            yx = 0.0f;
+            sx = 0.0f;
+        }
+        if (z1 != 0) {
+            yz = dyz1;
+            sz = fabsf(z1) / sqrtf(z1 * z1 + dyz1 * dyz1);
+        } else {
+            yz = 0.0f;
+            sz = 0.0f;
+        }
+        ((f32 *)arg0)[0] = sx * x1;
+        ((f32 *)arg0)[1] = sx * yx + sz * yz + 0.5f;
+        ((f32 *)arg0)[2] = sz * z1;
+        dyz2 = z2 * slopeZ;
+        // RULE-EXCEPTION: compiler-deleted, the reference takes abs.s/sqrt.s of z2 at 0x1513D89C/0x1513D8BC before the x2 test and reuses them in the z2 branch; without this dead store the score is 4779
+        sz = fabsf(z2) / sqrtf(z2 * z2 + dyz2 * dyz2);
+        if (x2 != 0) {
+            dyx2 = x2 * slopeX;
+            yx = dyx2;
+            sx = fabsf(x2) / sqrtf(x2 * x2 + dyx2 * dyx2);
+        } else {
+            yx = 0.0f;
+            sx = 0.0f;
+        }
+        if (z2 != 0) {
+            yz = dyz2;
+            sz = fabsf(z2) / sqrtf(z2 * z2 + dyz2 * dyz2);
+        } else {
+            yz = 0.0f;
+            sz = 0.0f;
+        }
+        ((f32 *)arg0)[3] = sx * x2;
+        ((f32 *)arg0)[4] = sx * yx + sz * yz + 0.5f;
+        ((f32 *)arg0)[5] = sz * z2;
+    } else {
+        f32 cosB;
+        f32 sinB;
+        Vec3f u;
+        Vec3f v;
+        Vec3f w;
+        f32 length;
+        f32 inverse;
+
+        cosB = func_151423D8(angle - 0x40);
+        sinB = func_151423D8(angle);
+        if (func_15144E80((void *)arg5, &u, &v, &w) == 0) {
+            return 0;
+        }
+        if (func_15145128(&u, &u, &length, &inverse) == 0) {
+            return 0;
+        }
+        if (func_15145128(&v, &v, &length, &inverse) == 0) {
+            return 0;
+        }
+        {
+            f32 p;
+            f32 q;
+            f32 r;
+            f32 s;
+
+            p = arg2 * sinB;
+            q = arg2 * cosB;
+            ((f32 *)arg0)[0] = p * u.x + q * v.x;
+            ((f32 *)arg0)[1] = p * u.y + q * v.y;
+            ((f32 *)arg0)[2] = p * u.z + q * v.z;
+            r = -arg3 * cosB;
+            s = arg3 * sinB;
+            ((f32 *)arg0)[3] = r * u.x + s * v.x;
+            ((f32 *)arg0)[4] = r * u.y + s * v.y;
+            ((f32 *)arg0)[5] = r * u.z + s * v.z;
+        }
+        return 1;
+    }
+    return 1;
+}
 extern Vtx *(*D_80089E1C[])(Game169510Effect *, s16);
 
 Gfx *func_1513DB00(Gfx *gdl, Game169510Effect *owner, s16 viewport) {
@@ -1156,8 +1275,6 @@ void *func_1513EE14(Game169510ScaledOwner *owner, s16 arg1) {
 }
 f32 func_15047C00(f32);
 f32 func_15047D60(f32);
-f32 sqrtf(f32);
-#pragma intrinsic(sqrtf)
 extern f32 D_800A51BC, D_800A51C0;
 extern f32 D_800BE9A8;
 
