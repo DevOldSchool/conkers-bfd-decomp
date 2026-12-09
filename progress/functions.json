@@ -7520,7 +7520,7 @@
           "vram": "0x15122AE0"
         }
       },
-      "source": "src/game/camera/camera_camera.c",
+      "source": "src/done/game/camera/camera_camera.c",
       "symbol": "func_15122AE0"
     },
     {
@@ -7538,7 +7538,7 @@
           "vram": "0x15122C5C"
         }
       },
-      "source": "src/game/camera/camera_camera.c",
+      "source": "src/done/game/camera/camera_camera.c",
       "symbol": "func_15122C5C"
     },
     {
@@ -7556,7 +7556,7 @@
           "vram": "0x15123070"
         }
       },
-      "source": "src/game/camera/camera_camera.c",
+      "source": "src/done/game/camera/camera_camera.c",
       "symbol": "func_15123070"
     },
     {
@@ -7574,7 +7574,7 @@
           "vram": "0x1512317C"
         }
       },
-      "source": "src/game/camera/camera_camera.c",
+      "source": "src/done/game/camera/camera_camera.c",
       "symbol": "func_1512317C"
     },
     {
@@ -7592,7 +7592,7 @@
           "vram": "0x15123508"
         }
       },
-      "source": "src/game/camera/camera_camera.c",
+      "source": "src/done/game/camera/camera_camera.c",
       "symbol": "func_15123508"
     },
     {
@@ -7610,7 +7610,7 @@
           "vram": "0x15123568"
         }
       },
-      "source": "src/game/camera/camera_camera.c",
+      "source": "src/done/game/camera/camera_camera.c",
       "symbol": "func_15123568"
     },
     {
@@ -7628,7 +7628,7 @@
           "vram": "0x151236D0"
         }
       },
-      "source": "src/game/camera/camera_camera.c",
+      "source": "src/done/game/camera/camera_camera.c",
       "symbol": "func_151236D0"
     },
     {
@@ -7646,7 +7646,7 @@
           "vram": "0x15123934"
         }
       },
-      "source": "src/game/camera/camera_camera.c",
+      "source": "src/done/game/camera/camera_camera.c",
       "symbol": "func_15123934"
     },
     {
@@ -7664,7 +7664,7 @@
           "vram": "0x151239CC"
         }
       },
-      "source": "src/game/camera/camera_camera.c",
+      "source": "src/done/game/camera/camera_camera.c",
       "symbol": "func_151239CC"
     },
     {
@@ -7682,7 +7682,7 @@
           "vram": "0x15123A54"
         }
       },
-      "source": "src/game/camera/camera_camera.c",
+      "source": "src/done/game/camera/camera_camera.c",
       "symbol": "func_15123A54"
     },
     {
@@ -7700,7 +7700,7 @@
           "vram": "0x15124770"
         }
       },
-      "source": "src/game/camera/camera_camera.c",
+      "source": "src/done/game/camera/camera_camera.c",
       "symbol": "func_15124770"
     },
     {
@@ -7718,7 +7718,7 @@
           "vram": "0x151247C0"
         }
       },
-      "source": "src/game/camera/camera_camera.c",
+      "source": "src/done/game/camera/camera_camera.c",
       "symbol": "func_151247C0"
     },
     {
@@ -7736,7 +7736,7 @@
           "vram": "0x15124AB4"
         }
       },
-      "source": "src/game/camera/camera_camera.c",
+      "source": "src/done/game/camera/camera_camera.c",
       "symbol": "func_15124AB4"
     },
     {
@@ -7754,7 +7754,7 @@
           "vram": "0x15124B18"
         }
       },
-      "source": "src/game/camera/camera_camera.c",
+      "source": "src/done/game/camera/camera_camera.c",
       "symbol": "func_15124B18"
     },
     {
@@ -7772,7 +7772,7 @@
           "vram": "0x15124C38"
         }
       },
-      "source": "src/game/camera/camera_camera.c",
+      "source": "src/done/game/camera/camera_camera.c",
       "symbol": "func_15124C38"
     },
     {
@@ -7790,7 +7790,7 @@
           "vram": "0x1512523C"
         }
       },
-      "source": "src/game/camera/camera_camera.c",
+      "source": "src/done/game/camera/camera_camera.c",
       "symbol": "func_1512523C"
     },
     {
@@ -7808,7 +7808,7 @@
           "vram": "0x15125330"
         }
       },
-      "source": "src/game/camera/camera_camera.c",
+      "source": "src/done/game/camera/camera_camera.c",
       "symbol": "func_15125330"
     },
     {
@@ -7826,7 +7826,7 @@
           "vram": "0x15125394"
         }
       },
-      "source": "src/game/camera/camera_camera.c",
+      "source": "src/done/game/camera/camera_camera.c",
       "symbol": "func_15125394"
     },
     {
@@ -7844,7 +7844,7 @@
           "vram": "0x151253CC"
         }
       },
-      "source": "src/game/camera/camera_camera.c",
+      "source": "src/done/game/camera/camera_camera.c",
       "symbol": "func_151253CC"
     },
     {
@@ -7862,7 +7862,7 @@
           "vram": "0x15125490"
         }
       },
-      "source": "src/game/camera/camera_camera.c",
+      "source": "src/done/game/camera/camera_camera.c",
       "symbol": "func_15125490"
     },
     {
@@ -7880,7 +7880,7 @@
           "vram": "0x151254F4"
         }
       },
-      "source": "src/game/camera/camera_camera.c",
+      "source": "src/done/game/camera/camera_camera.c",
       "symbol": "func_151254F4"
     },
     {
@@ -7898,7 +7898,7 @@
           "vram": "0x15125594"
         }
       },
-      "source": "src/game/camera/camera_camera.c",
+      "source": "src/done/game/camera/camera_camera.c",
       "symbol": "func_15125594"
     },
     {
@@ -7916,7 +7916,7 @@
           "vram": "0x15125608"
         }
       },
-      "source": "src/game/camera/camera_camera.c",
+      "source": "src/done/game/camera/camera_camera.c",
       "symbol": "func_15125608"
     },
     {
@@ -7934,7 +7934,7 @@
           "vram": "0x15125628"
         }
       },
-      "source": "src/game/camera/camera_camera.c",
+      "source": "src/done/game/camera/camera_camera.c",
       "symbol": "func_15125628"
     },
     {
@@ -7952,7 +7952,7 @@
           "vram": "0x15125690"
         }
       },
-      "source": "src/game/camera/camera_camera.c",
+      "source": "src/done/game/camera/camera_camera.c",
       "symbol": "func_15125690"
     },
     {
@@ -7970,7 +7970,7 @@
           "vram": "0x151256BC"
         }
       },
-      "source": "src/game/camera/camera_camera.c",
+      "source": "src/done/game/camera/camera_camera.c",
       "symbol": "func_151256BC"
     },
     {
@@ -7988,7 +7988,7 @@
           "vram": "0x15125924"
         }
       },
-      "source": "src/game/camera/camera_camera.c",
+      "source": "src/done/game/camera/camera_camera.c",
       "symbol": "func_15125924"
     },
     {
@@ -8006,7 +8006,7 @@
           "vram": "0x15125A6C"
         }
       },
-      "source": "src/game/camera/camera_camera.c",
+      "source": "src/done/game/camera/camera_camera.c",
       "symbol": "func_15125A6C"
     },
     {
@@ -8024,7 +8024,7 @@
           "vram": "0x15125C40"
         }
       },
-      "source": "src/game/camera/camera_camera.c",
+      "source": "src/done/game/camera/camera_camera.c",
       "symbol": "func_15125C40"
     },
     {
@@ -8042,7 +8042,7 @@
           "vram": "0x15125DB4"
         }
       },
-      "source": "src/game/camera/camera_camera.c",
+      "source": "src/done/game/camera/camera_camera.c",
       "symbol": "func_15125DB4"
     },
     {
@@ -8060,7 +8060,7 @@
           "vram": "0x15126138"
         }
       },
-      "source": "src/game/camera/camera_camera.c",
+      "source": "src/done/game/camera/camera_camera.c",
       "symbol": "func_15126138"
     },
     {
@@ -8078,26 +8078,25 @@
           "vram": "0x1512623C"
         }
       },
-      "source": "src/game/camera/camera_camera.c",
+      "source": "src/done/game/camera/camera_camera.c",
       "symbol": "func_1512623C"
     },
     {
-      "deferred": {
-        "candidate_preserved": true,
-        "current_score": 13092,
-        "reason": "Manual initial28316 improved13092, frameE0vsD0. Eighteen revisions; last two non-improving. Constant/FP allocation, scalar spill forwarding and control/operand differences remain. Best16 saved in camera-lifetimes-manual-20260930.",
-        "recorded_revision": "working-tree"
-      },
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "current_differences": 0,
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 4520,
-          "state": "raw_asm",
+          "state": "matched",
           "symbol": "func_15126378",
           "vram": "0x15126378"
         }
       },
-      "source": "src/game/camera/camera_camera.c",
+      "source": "src/done/game/camera/camera_camera.c",
       "symbol": "func_15126378"
     },
     {
@@ -8115,7 +8114,7 @@
           "vram": "0x15127520"
         }
       },
-      "source": "src/game/camera/camera_camera.c",
+      "source": "src/done/game/camera/camera_camera.c",
       "symbol": "func_15127520"
     },
     {
@@ -8133,7 +8132,7 @@
           "vram": "0x151277B0"
         }
       },
-      "source": "src/game/camera/camera_camera.c",
+      "source": "src/done/game/camera/camera_camera.c",
       "symbol": "func_151277B0"
     },
     {
@@ -8151,7 +8150,7 @@
           "vram": "0x151279A0"
         }
       },
-      "source": "src/game/camera/camera_camera.c",
+      "source": "src/done/game/camera/camera_camera.c",
       "symbol": "func_151279A0"
     },
     {
@@ -8169,7 +8168,7 @@
           "vram": "0x15127EB8"
         }
       },
-      "source": "src/game/camera/camera_camera.c",
+      "source": "src/done/game/camera/camera_camera.c",
       "symbol": "func_15127EB8"
     },
     {
@@ -8187,7 +8186,7 @@
           "vram": "0x15127FEC"
         }
       },
-      "source": "src/game/camera/camera_camera.c",
+      "source": "src/done/game/camera/camera_camera.c",
       "symbol": "func_15127FEC"
     },
     {
@@ -8205,7 +8204,7 @@
           "vram": "0x15128030"
         }
       },
-      "source": "src/game/camera/camera_camera.c",
+      "source": "src/done/game/camera/camera_camera.c",
       "symbol": "func_15128030"
     },
     {
@@ -8223,7 +8222,7 @@
           "vram": "0x151283B8"
         }
       },
-      "source": "src/game/camera/camera_camera.c",
+      "source": "src/done/game/camera/camera_camera.c",
       "symbol": "func_151283B8"
     },
     {
@@ -8241,7 +8240,7 @@
           "vram": "0x151284C4"
         }
       },
-      "source": "src/game/camera/camera_camera.c",
+      "source": "src/done/game/camera/camera_camera.c",
       "symbol": "func_151284C4"
     },
     {
@@ -8259,7 +8258,7 @@
           "vram": "0x15128540"
         }
       },
-      "source": "src/game/camera/camera_camera.c",
+      "source": "src/done/game/camera/camera_camera.c",
       "symbol": "func_15128540"
     },
     {
@@ -8277,7 +8276,7 @@
           "vram": "0x15128680"
         }
       },
-      "source": "src/game/camera/camera_camera.c",
+      "source": "src/done/game/camera/camera_camera.c",
       "symbol": "func_15128680"
     },
     {
@@ -8295,7 +8294,7 @@
           "vram": "0x1512868C"
         }
       },
-      "source": "src/game/camera/camera_camera.c",
+      "source": "src/done/game/camera/camera_camera.c",
       "symbol": "func_1512868C"
     },
     {
@@ -8313,7 +8312,7 @@
           "vram": "0x15128774"
         }
       },
-      "source": "src/game/camera/camera_camera.c",
+      "source": "src/done/game/camera/camera_camera.c",
       "symbol": "func_15128774"
     },
     {
@@ -14551,17 +14550,16 @@
       "symbol": "func_15007750"
     },
     {
-      "deferred": {
-        "candidate_preserved": true,
-        "current_score": 1090,
-        "reason": "Task deferred-exact-20261005:3 hypotheses+restoration,4 finishes,4795->1090; chained unsigned tail1100 and comparison snapshot1100 did not improve. Earlier invalid4215 pointer-array/8byte errors remain corrected: reload actual pointer each27iterations and clear9bytes. Remaining firstloop SLTI/BNEZ vs equality BNE, globalptr/entry registers, secondcursor/end ADDIU swap, four tail constants/commonLUI/store order; full184B diff retained. Restore simpler valid1090 with safe unsigned second-loop address comparison. Prior do/volatile4955 carried; no new justified control/storage hypothesis, no shared edits.",
-        "recorded_revision": "working-tree"
-      },
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "current_differences": 0,
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 184,
-          "state": "raw_asm",
+          "state": "matched",
           "symbol": "func_15007778",
           "vram": "0x15007778"
         }
@@ -19801,8 +19799,13 @@
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "current_differences": 0,
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 1148,
-          "state": "raw_asm",
+          "state": "matched",
           "symbol": "func_1506CE6C",
           "vram": "0x1506CE6C"
         }
@@ -28957,8 +28960,13 @@
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "current_differences": 0,
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 1028,
-          "state": "raw_asm",
+          "state": "matched",
           "symbol": "func_1513D6FC",
           "vram": "0x1513D6FC"
         }
@@ -44474,26 +44482,25 @@
           "vram": "0x150B6BC0"
         }
       },
-      "source": "src/game/game_E4070.c",
+      "source": "src/done/game/game_E4070.c",
       "symbol": "func_150B6BC0"
     },
     {
-      "deferred": {
-        "candidate_preserved": true,
-        "current_score": 530,
-        "reason": "CURRENT (530), round22 pass1 move sweep (dependency-checked: moved statement crosses only independent statements) (stored 670). Earlier: Task deferred-exact-20261005:2 hypotheses+restoration,3 finishes,2125->670. Explicitbackedge/unsignedcursor repairs scalar-pointer extent and removes remainder/unroll. Actual allocator-result scalar reuse neutral670; simpler best restored. Full164B remaining extra LUI for D800D989C instead shared highhalf with D800D9898, setupstore schedule, cursorV1/endA0 versusrawV0/V1 and resulting shiftedtail. Prior simpleword and integercomparison loops neutral2125 carried. Need canonical globalstorage/common-address evidence, no speculative ABI or shared edits; unit remains mixed.",
-        "recorded_revision": "working-tree"
-      },
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "current_differences": 0,
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 164,
-          "state": "raw_asm",
+          "state": "matched",
           "symbol": "func_150B6C90",
           "vram": "0x150B6C90"
         }
       },
-      "source": "src/game/game_E4070.c",
+      "source": "src/done/game/game_E4070.c",
       "symbol": "func_150B6C90"
     },
     {
@@ -44511,7 +44518,7 @@
           "vram": "0x150B6D34"
         }
       },
-      "source": "src/game/game_E4070.c",
+      "source": "src/done/game/game_E4070.c",
       "symbol": "func_150B6D34"
     },
     {
@@ -44529,7 +44536,7 @@
           "vram": "0x150B6D78"
         }
       },
-      "source": "src/game/game_E4070.c",
+      "source": "src/done/game/game_E4070.c",
       "symbol": "func_150B6D78"
     },
     {
@@ -44547,7 +44554,7 @@
           "vram": "0x150B6DFC"
         }
       },
-      "source": "src/game/game_E4070.c",
+      "source": "src/done/game/game_E4070.c",
       "symbol": "func_150B6DFC"
     },
     {
@@ -44565,7 +44572,7 @@
           "vram": "0x150B6E3C"
         }
       },
-      "source": "src/game/game_E4070.c",
+      "source": "src/done/game/game_E4070.c",
       "symbol": "func_150B6E3C"
     },
     {
@@ -44583,7 +44590,7 @@
           "vram": "0x150B709C"
         }
       },
-      "source": "src/game/game_E4070.c",
+      "source": "src/done/game/game_E4070.c",
       "symbol": "func_150B709C"
     },
     {
@@ -44601,7 +44608,7 @@
           "vram": "0x150B71A8"
         }
       },
-      "source": "src/game/game_E4070.c",
+      "source": "src/done/game/game_E4070.c",
       "symbol": "func_150B71A8"
     },
     {
@@ -44619,7 +44626,7 @@
           "vram": "0x150B7220"
         }
       },
-      "source": "src/game/game_E4070.c",
+      "source": "src/done/game/game_E4070.c",
       "symbol": "func_150B7220"
     },
     {
@@ -44637,7 +44644,7 @@
           "vram": "0x150B73F0"
         }
       },
-      "source": "src/game/game_E4070.c",
+      "source": "src/done/game/game_E4070.c",
       "symbol": "func_150B73F0"
     },
     {
@@ -44655,7 +44662,7 @@
           "vram": "0x150B7484"
         }
       },
-      "source": "src/game/game_E4070.c",
+      "source": "src/done/game/game_E4070.c",
       "symbol": "func_150B7484"
     },
     {
@@ -44673,7 +44680,7 @@
           "vram": "0x150B7560"
         }
       },
-      "source": "src/game/game_E4070.c",
+      "source": "src/done/game/game_E4070.c",
       "symbol": "func_150B7560"
     },
     {
@@ -44691,7 +44698,7 @@
           "vram": "0x150B765C"
         }
       },
-      "source": "src/game/game_E4070.c",
+      "source": "src/done/game/game_E4070.c",
       "symbol": "func_150B765C"
     },
     {
@@ -44709,7 +44716,7 @@
           "vram": "0x150B768C"
         }
       },
-      "source": "src/game/game_E4070.c",
+      "source": "src/done/game/game_E4070.c",
       "symbol": "func_150B768C"
     },
     {
@@ -44727,7 +44734,7 @@
           "vram": "0x150B76BC"
         }
       },
-      "source": "src/game/game_E4070.c",
+      "source": "src/done/game/game_E4070.c",
       "symbol": "func_150B76BC"
     },
     {
@@ -44745,7 +44752,7 @@
           "vram": "0x150B77A8"
         }
       },
-      "source": "src/game/game_E4070.c",
+      "source": "src/done/game/game_E4070.c",
       "symbol": "func_150B77A8"
     },
     {
@@ -44763,7 +44770,7 @@
           "vram": "0x150B791C"
         }
       },
-      "source": "src/game/game_E4070.c",
+      "source": "src/done/game/game_E4070.c",
       "symbol": "func_150B791C"
     },
     {
@@ -62950,7 +62957,7 @@
           "vram": "0x1510D970"
         }
       },
-      "source": "src/game/game_13AE20.c",
+      "source": "src/done/game/game_13AE20.c",
       "symbol": "func_1510D970"
     },
     {
@@ -62968,26 +62975,25 @@
           "vram": "0x1510DA84"
         }
       },
-      "source": "src/game/game_13AE20.c",
+      "source": "src/done/game/game_13AE20.c",
       "symbol": "func_1510DA84"
     },
     {
-      "deferred": {
-        "candidate_preserved": true,
-        "current_score": 1814,
-        "reason": "Round 13: twelve packets as one-line arg0++ blocks (volatile opacity kept from the prior candidate; plain s32 2009): 3154 -> 1814. Remaining: D_800DD1B4 compare/store share a CSE'd address register where raw uses separate %lo accesses, shifting t-register numbering.",
-        "recorded_revision": "working-tree"
-      },
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "current_differences": 0,
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 616,
-          "state": "raw_asm",
+          "state": "matched",
           "symbol": "func_1510E120",
           "vram": "0x1510E120"
         }
       },
-      "source": "src/game/game_13AE20.c",
+      "source": "src/done/game/game_13AE20.c",
       "symbol": "func_1510E120"
     },
     {
@@ -63005,7 +63011,7 @@
           "vram": "0x1510E388"
         }
       },
-      "source": "src/game/game_13AE20.c",
+      "source": "src/done/game/game_13AE20.c",
       "symbol": "func_1510E388"
     },
     {
@@ -63023,26 +63029,25 @@
           "vram": "0x1510E634"
         }
       },
-      "source": "src/game/game_13AE20.c",
+      "source": "src/done/game/game_13AE20.c",
       "symbol": "func_1510E634"
     },
     {
-      "deferred": {
-        "candidate_preserved": true,
-        "current_score": 84,
-        "reason": "natural (arg1 read directly) CURRENT 84, frame 0x90 vs 0x98; hint: a once-used copy address = arg1 reaches 0 but copies of arg2/arg3/height/arg0 also do (write-only frame filler, rejected in round-34 review)",
-        "recorded_revision": "working-tree"
-      },
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "current_differences": 0,
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 800,
-          "state": "raw_asm",
+          "state": "matched",
           "symbol": "func_151D5E90",
           "vram": "0x151D5E90"
         }
       },
-      "source": "src/game/game_203340.c",
+      "source": "src/done/game/game_203340.c",
       "symbol": "func_151D5E90"
     },
     {
@@ -63060,7 +63065,7 @@
           "vram": "0x151D61B0"
         }
       },
-      "source": "src/game/game_203340.c",
+      "source": "src/done/game/game_203340.c",
       "symbol": "func_151D61B0"
     },
     {
@@ -63078,7 +63083,7 @@
           "vram": "0x151D6418"
         }
       },
-      "source": "src/game/game_203340.c",
+      "source": "src/done/game/game_203340.c",
       "symbol": "func_151D6418"
     },
     {
@@ -63096,7 +63101,7 @@
           "vram": "0x151D66F0"
         }
       },
-      "source": "src/game/game_203340.c",
+      "source": "src/done/game/game_203340.c",
       "symbol": "func_151D66F0"
     },
     {
@@ -63114,7 +63119,7 @@
           "vram": "0x151D6778"
         }
       },
-      "source": "src/game/game_203340.c",
+      "source": "src/done/game/game_203340.c",
       "symbol": "func_151D6778"
     },
     {
@@ -65126,16 +65131,16 @@
       "symbol": "func_150979CC"
     },
     {
-      "deferred": {
-        "candidate_preserved": true,
-        "reason": "round-36 review CUT: zero needed two block-local frame-filler temps (index in 0x4E, id in 0x8D) that fail the padding/interchangeability tests; natural form CURRENT (266), frame 0x120 vs 0x128. Hint: two block-local frame words between 0x4E and 0x8D; any real local in 0x4E/0x55 + 0x85/0x8D closes it; zero variant build/us/manual-attempts/round-36/fA/func_15097A8C/hint_zero_full.c",
-        "recorded_revision": "working-tree"
-      },
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "current_differences": 0,
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 8584,
-          "state": "raw_asm",
+          "state": "matched",
           "symbol": "func_15097A8C",
           "vram": "0x15097A8C"
         }
@@ -65376,13 +65381,18 @@
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "current_differences": 0,
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 1140,
-          "state": "raw_asm",
+          "state": "matched",
           "symbol": "func_1509E900",
           "vram": "0x1509E900"
         }
       },
-      "source": "src/game/game_CBDB0.c",
+      "source": "src/done/game/game_CBDB0.c",
       "symbol": "func_1509E900"
     },
     {
@@ -65400,7 +65410,7 @@
           "vram": "0x1509ED74"
         }
       },
-      "source": "src/game/game_CBDB0.c",
+      "source": "src/done/game/game_CBDB0.c",
       "symbol": "func_1509ED74"
     },
     {
@@ -65566,22 +65576,21 @@
       "symbol": "func_1509C8FC"
     },
     {
-      "deferred": {
-        "candidate_preserved": true,
-        "current_score": 1075,
-        "reason": "live CURRENT (1075), replacing stale recorded CURRENT (70): loop body is exact but compiler aliases registered BSS symbols through D_800D3010 offsets and omits two target symbol-address rows. Explicit first-two-record symbols regressed to CURRENT (1140); distinct D_800D3028 base plus volatile byte regressed to CURRENT (1135). Original best restored",
-        "recorded_revision": "working-tree"
-      },
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "current_differences": 0,
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 172,
-          "state": "raw_asm",
+          "state": "matched",
           "symbol": "func_150A00F0",
           "vram": "0x150A00F0"
         }
       },
-      "source": "src/game/game_CD5A0.c",
+      "source": "src/done/game/game_CD5A0.c",
       "symbol": "func_150A00F0"
     },
     {
@@ -65599,7 +65608,7 @@
           "vram": "0x150A019C"
         }
       },
-      "source": "src/game/game_CD5A0.c",
+      "source": "src/done/game/game_CD5A0.c",
       "symbol": "func_150A019C"
     },
     {
@@ -65617,7 +65626,7 @@
           "vram": "0x150A0264"
         }
       },
-      "source": "src/game/game_CD5A0.c",
+      "source": "src/done/game/game_CD5A0.c",
       "symbol": "func_150A0264"
     },
     {
@@ -65635,7 +65644,7 @@
           "vram": "0x150A02D0"
         }
       },
-      "source": "src/game/game_CD5A0.c",
+      "source": "src/done/game/game_CD5A0.c",
       "symbol": "func_150A02D0"
     },
     {
@@ -65653,7 +65662,7 @@
           "vram": "0x150A0374"
         }
       },
-      "source": "src/game/game_CD5A0.c",
+      "source": "src/done/game/game_CD5A0.c",
       "symbol": "func_150A0374"
     },
     {
@@ -76674,17 +76683,16 @@
       "symbol": "func_151E5034"
     },
     {
-      "deferred": {
-        "candidate_preserved": true,
-        "current_score": 730,
-        "reason": "Manual9135 to730: explicit backedge/byte-aligned cursors remove repeated copy-loop expansion; grouped prefix reads/common unsigned destination address remove separate high-half loads. Remaining prefix address materialization, load/store order and32GPR rows. Whole23byte loop3095 invalid scalar-pointer extent; aggregate5535 uses unaligned word accesses; typed3byte prefix730 neutral. Five new hypotheses plus restoration, no new supported address/lifetime hypothesis; detailed ledger deferred-exact-20261005.",
-        "recorded_revision": "working-tree"
-      },
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "current_differences": 0,
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 292,
-          "state": "raw_asm",
+          "state": "matched",
           "symbol": "func_151E50C8",
           "vram": "0x151E50C8"
         }
@@ -77007,17 +77015,16 @@
       "symbol": "func_151E7F60"
     },
     {
-      "deferred": {
-        "candidate_preserved": true,
-        "current_score": 400,
-        "reason": "New u64 paired-zero access probe regressed400->1035 with temporary zero registers and extra LUI. Prior array/struct aliases already exhausted. Original semantic four-store400 restored; no useful new hypothesis. deferred-manual-20260927 ledger.",
-        "recorded_revision": "working-tree"
-      },
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "current_differences": 0,
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 40,
-          "state": "raw_asm",
+          "state": "matched",
           "symbol": "func_151E81EC",
           "vram": "0x151E81EC"
         }
@@ -81838,16 +81845,16 @@
       "symbol": "func_151BE1E4"
     },
     {
-      "deferred": {
-        "candidate_preserved": true,
-        "reason": "review: 0 only with dead in-loop firstWidth/firstX/firstZ recompute the reference does not perform; natural form 1059 (frame 0x98 vs 0xa0)",
-        "recorded_revision": "working-tree"
-      },
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "current_differences": 0,
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 1220,
-          "state": "raw_asm",
+          "state": "matched",
           "symbol": "func_151CF380",
           "vram": "0x151CF380"
         }
@@ -88403,22 +88410,21 @@
       "symbol": "func_15104634"
     },
     {
-      "deferred": {
-        "candidate_preserved": true,
-        "current_score": 1030,
-        "reason": "candidate rewritten on the s8[23] array externs; register/order residual",
-        "recorded_revision": "working-tree"
-      },
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "current_differences": 0,
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 116,
-          "state": "raw_asm",
+          "state": "matched",
           "symbol": "func_151DD970",
           "vram": "0x151DD970"
         }
       },
-      "source": "src/game/game_20AE20.c",
+      "source": "src/done/game/game_20AE20.c",
       "symbol": "func_151DD970"
     },
     {
@@ -88436,7 +88442,7 @@
           "vram": "0x151DD9E4"
         }
       },
-      "source": "src/game/game_20AE20.c",
+      "source": "src/done/game/game_20AE20.c",
       "symbol": "func_151DD9E4"
     },
     {
@@ -88454,7 +88460,7 @@
           "vram": "0x151DDB94"
         }
       },
-      "source": "src/game/game_20AE20.c",
+      "source": "src/done/game/game_20AE20.c",
       "symbol": "func_151DDB94"
     },
     {
@@ -91813,21 +91819,21 @@
       "symbol": "func_15103E40"
     },
     {
-      "deferred": {
-        "candidate_preserved": true,
-        "reason": "one extra temp in the flags expression; (u8)/(u16) cast or constant split gives 0 - policy",
-        "recorded_revision": "working-tree"
-      },
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "current_differences": 0,
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 720,
-          "state": "raw_asm",
+          "state": "matched",
           "symbol": "func_151BE850",
           "vram": "0x151BE850"
         }
       },
-      "source": "src/game/game_1EBD00.c",
+      "source": "src/done/game/game_1EBD00.c",
       "symbol": "func_151BE850"
     },
     {

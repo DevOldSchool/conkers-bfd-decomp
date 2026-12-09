@@ -11,7 +11,6 @@
  * - func_1500707C
  * - func_15007360
  * - func_15007558
- * - func_15007778
  *
  * Unmatched members use generated GLOBAL_ASM placeholders below.
  */
@@ -50,7 +49,7 @@ typedef struct Game33990SaveBlock {
 } Game33990SaveBlock;
 
 extern Game33990SaveBlock D_800BE358;
-extern u8 D_800BE3D8[];
+s8 D_800BE3D8[4];
 extern u8 D_800BE900[];
 
 #if 0 /* CONKER_DEFERRED_CANDIDATE func_1500707C CURRENT (993) */
@@ -73,7 +72,7 @@ clear_loop:
         goto clear_loop;
     }
     func_10024F10();
-    flags = D_800BE3D8;
+    flags = (u8 *)D_800BE3D8;
     index = 0;
     if (D_8002AC5C == 0) {
         do {
@@ -305,54 +304,43 @@ void func_15007750(s32 arg0) {
         D_800BE3EC = arg0;
     }
 }
-extern u8 D_800BE3F8[];
+typedef struct Game33990Record {
+    u32 time;
+    s32 score;
+    s32 index;
+    s8 status;
+    u8 padD;
+    s8 character;
+    u8 padF;
+} Game33990Record;
+
+extern Game33990Record D_800BE3F8[3];
 extern s16 D_800BE3DC;
 extern s8 D_800BE3DE;
 extern s8 D_80082BC0;
-extern s8 D_800BE3DB;
-extern u8 D_800BE3D8[];
-extern u8 D_800D2E60[];
-extern u8 D_800D2E69[];
+extern u8 D_800D2E60[9];
 extern u8 *D_800D2E4C;
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_15007778 CURRENT (1090) */
 void func_15007778(void) {
-    u32 dst;
-    u32 end;
-    u8 *entry;
-    s8 *flags;
     s32 i;
 
-    *(s32 *)(D_800BE3F8 + 8) = -1;
-    *(s32 *)(D_800BE3F8 + 0x18) = -1;
-    *(s32 *)(D_800BE3F8 + 0x28) = -1;
-    ((s8 *)D_800BE3F8)[0xE] = -1;
-    ((s8 *)D_800BE3F8)[0x1E] = -1;
-    ((s8 *)D_800BE3F8)[0x2E] = -1;
+    D_800BE3F8[0].index = -1;
+    D_800BE3F8[1].index = -1;
+    D_800BE3F8[2].index = -1;
+    D_800BE3F8[0].character = -1;
+    D_800BE3F8[1].character = -1;
+    D_800BE3F8[2].character = -1;
     D_800BE3DC = -1;
     D_800BE3DE = 0;
     D_80082BC0 = 1;
+    for (i = 0; i < 27; i++) {
+        D_800D2E4C[i] = 0;
+    }
+    for (i = 0; i < 9; i++) {
+        D_800D2E60[i] = 0;
+    }
     i = 0;
-clear_data:
-    entry = D_800D2E4C + i;
-    i++;
-    *entry = 0;
-    if (i < 0x1B) {
-        goto clear_data;
-    }
-    end = (u32)D_800D2E69;
-    dst = (u32)D_800D2E60;
-clear_flags:
-    dst++;
-    *(u8 *)(dst - 1) = 0;
-    if (dst < end) {
-        goto clear_flags;
-    }
-    flags = (s8 *)D_800BE3D8;
-    flags[0] = -1;
-    flags[1] = -1;
-    flags[2] = -1;
-    flags[3] = -1;
+    do {
+        D_800BE3D8[i] = -1;
+    } while (++i < 4);
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_15007778 */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_33990/func_15007778.s")
