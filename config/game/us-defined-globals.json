@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "evidence_reference": "docs/evidence/data-layout/game_unit_defined_globals.md",
+  "globals": [
+    {"symbol": "D_800BE3D8", "address": "0x800BE3D8", "size": 4, "units": ["game_33990"]},
+    {"symbol": "D_800D3010", "address": "0x800D3010", "size": 120, "units": ["game_CD5A0"]},
+    {"symbol": "D_800D9898", "address": "0x800D9898", "size": 40, "units": ["game_E4070"]},
+    {"symbol": "D_800E0BA0", "address": "0x800E0BA0", "size": 16, "units": ["game_20F9A0"]},
+    {"symbol": "D_800E0BE0", "address": "0x800E0BE0", "size": 23, "units": ["game_20AE20", "game_20F9A0"]}
+  ]
+}

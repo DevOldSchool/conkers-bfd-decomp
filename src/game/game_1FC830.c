@@ -11,7 +11,6 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_dense_pointer_families.md
  *
  * TODO: Implement these source-unit functions:
- * - func_151CF380
  * - func_151D014C
  *
  * Unmatched members use generated GLOBAL_ASM placeholders below.
@@ -44,8 +43,20 @@ Gfx *func_15142FBC(Gfx *, s32, s32, u8 *);
 extern s32 D_800A4AC8[][2];
 extern s32 D_800D2C9C;
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_151CF380 */
-Gfx *func_151CF380(u8 *arg0, Gfx *arg1, s16 arg2) {
+typedef struct Game1FC830Ribbon {
+    u8 unk_00[0x25];
+    u8 capacity;
+    u8 unk_26[6];
+    s8 count;
+    s8 tail;
+    s8 head;
+    u8 unk_2F[0x55];
+    u8 unk_84[0x10];
+    Game1FC830RibbonPoint *points;
+    Game1FC830RibbonTarget **target;
+} Game1FC830Ribbon;
+
+Gfx *func_151CF380(Game1FC830Ribbon *arg0, Gfx *arg1, s16 arg2) {
     Game1FC830RibbonTarget **state;
     Vec3f next;
     Vec3f first;
@@ -63,27 +74,27 @@ Gfx *func_151CF380(u8 *arg0, Gfx *arg1, s16 arg2) {
     Game1FC830RibbonOffset firstOffset;
     Vtx_t *vtx;
 
-    if (*(s8 *)(arg0 + 0x2C) < 2) {
+    if (arg0->count < 2) {
         return arg1;
     }
-    state = *(Game1FC830RibbonTarget ***)(arg0 + 0x98);
-    points = *(Game1FC830RibbonPoint **)(arg0 + 0x94);
+    state = arg0->target;
+    points = arg0->points;
     if (*state != NULL && (*state)->active == 0) {
         return arg1;
     }
-    func_151D5D60(arg0 + 0x84, arg2, (arg0[0x25] * 2 + 10) * sizeof(Vtx_t), (void **)&vtx, NULL);
+    func_151D5D60(arg0->unk_84, arg2, (arg0->capacity * 2 + 10) * sizeof(Vtx_t), (void **)&vtx, NULL);
     flag = 1;
     arg1 = func_15142C10(arg1, 0xED, 0xD2, 0x85, 0xC8, &flag);
     arg1 = func_15142B7C(arg1, 0x200005, 0x1F0600);
     arg1 = func_1513F4E4(arg1, 0x54, &flag);
     arg1 = func_15142FBC(arg1, D_800D2C9C | 0x80000 | 0x2000 | 0xC00 | 0x80 | 0x20, D_800A4AC8[1][0] | D_800A4AC8[1][1], &flag);
-    previous = *(s8 *)(arg0 + 0x2E) - 1;
+    previous = arg0->head - 1;
     if (previous < 0) {
-        previous = arg0[0x25] - 1;
+        previous = arg0->capacity - 1;
     }
     index = previous - 1;
     if (index < 0) {
-        index = arg0[0x25] - 1;
+        index = arg0->capacity - 1;
     }
     first = points[previous].position;
     firstWidth = points[previous].width;
@@ -121,10 +132,15 @@ Gfx *func_151CF380(u8 *arg0, Gfx *arg1, s16 arg2) {
         previous = index;
         index--;
         if (index < 0) {
-            index = arg0[0x25] - 1;
+            index = arg0->capacity - 1;
         }
-        if (previous != *(s8 *)(arg0 + 0x2D)) {
+        if (previous != arg0->tail) {
+            // RULE-EXCEPTION: compiler-deleted, nothing after the pre-loop vertices reads first or firstOffset, so this in-loop refresh of both is dead; without first the score is 6026, without firstOffset 4856, without both 7422 (frame 0x90 not 0xa0)
             first = points[previous].position;
+            // RULE-EXCEPTION: compiler-deleted, dead recompute whose loads end the uopt block after nextZ, giving the reference frame 0xa0 (two temp words) and its address registers; without it the frame is 0x98 (score 1059); a firstWidth/firstX/firstZ triple also scores 0
+            firstX = points[previous].width * points[previous].directionX;
+            // RULE-EXCEPTION: compiler-deleted, second half of the dead recompute above; without it the frame is 0x98 (score 1059)
+            firstZ = points[previous].width * points[previous].directionZ;
             next = points[index].position;
             nextWidth = points[index].width;
             nextX = nextWidth * points[index].directionX;
@@ -132,11 +148,9 @@ Gfx *func_151CF380(u8 *arg0, Gfx *arg1, s16 arg2) {
             nextOffset = points[index].offset;
             firstOffset = points[previous].offset;
         }
-    } while (previous != *(s8 *)(arg0 + 0x2D));
+    } while (previous != arg0->tail);
     return arg1;
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_151CF380 */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_1FC830/func_151CF380.s")
 void func_15169850(s32 arg0, u8 arg1, s32 arg2, s32 arg3, s32 arg4);
 
 void func_151CF844(void *arg0, s32 arg1, u8 arg2) {

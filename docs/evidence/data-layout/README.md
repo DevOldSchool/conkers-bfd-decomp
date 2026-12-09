@@ -182,9 +182,10 @@ Jump tables, literal pools and private storage have their own proof requirements
 - [US switch table for game_15BD90](game_15bd90_jump_table.md)
 - [US switch table for game_1BFCB0](game_1bfcb0_jump_table.md)
 - [US switch table for game_CA630](game_ca630_jump_table.md)
-- [US switch table for game_CBDB0](game_cbdb0_jump_table.md)
+- [US switch tables for game_CBDB0](game_cbdb0_jump_table.md)
 - [US format string and switch table for game_CCD00](game_ccd00_jump_table.md)
 - [US switch tables for game_C3E20](game_c3e20_jump_table.md)
+- [US game_C4DC0 command switch tables and constants](game_c4dc0_jump_tables.md)
 - [US switch table for game_E4070](game_e4070_jump_table.md)
 - [US switch tables for game_15D730](game_15d730_jump_tables.md)
 - [US switch table for game_1B8F40](game_1b8f40_jump_table.md)
@@ -263,4 +264,5 @@ record when extending the same claim.
 - [US sound strings and declared SDK globals](us_sdk_sound_symbols.md): two bounded format literals, a 16-entry switch and source-proven sound/timer/thread data.
 - [US game_185560 unit-owned initialized data](game_185560_data.md)
 - [US GAME unit-owned initialized data](game_unit_data.md)
+- [US GAME unit-defined globals](game_unit_defined_globals.md): reviewed addresses for uninitialised globals a unit defines itself.
 - [US GAME .rodata word packing](game_rodata_word_packing.md)

@@ -1466,7 +1466,7 @@
         }
       },
       {
-        "address": "0x80099D54",
+        "address": "0x80099CD8",
         "section": ".rodata.981e0_0",
         "owner": {
           "sources": [
@@ -1476,8 +1476,38 @@
         }
       },
       {
+        "address": "0x80099CE8",
+        "section": ".rodata.981e0_10",
+        "owner": {
+          "sources": [
+            "src/game/game_981E0.c",
+            "src/done/game/game_981E0.c"
+          ]
+        }
+      },
+      {
+        "address": "0x80099D30",
+        "section": ".rodata.981e0_58",
+        "owner": {
+          "sources": [
+            "src/game/game_981E0.c",
+            "src/done/game/game_981E0.c"
+          ]
+        }
+      },
+      {
+        "address": "0x80099D54",
+        "section": ".rodata.981e0_6c",
+        "owner": {
+          "sources": [
+            "src/game/game_981E0.c",
+            "src/done/game/game_981E0.c"
+          ]
+        }
+      },
+      {
         "address": "0x80099D8C",
-        "section": ".rodata.981e0_38",
+        "section": ".rodata.981e0_a4",
         "owner": {
           "sources": [
             "src/game/game_981E0.c",
@@ -1487,7 +1517,7 @@
       },
       {
         "address": "0x80099EAC",
-        "section": ".rodata.981e0_144",
+        "section": ".rodata.981e0_1b0",
         "owner": {
           "sources": [
             "src/game/game_981E0.c",
@@ -1756,6 +1786,16 @@
         }
       },
       {
+        "address": "0x8009DF50",
+        "section": ".rodata",
+        "owner": {
+          "sources": [
+            "src/game/game_C4DC0.c",
+            "src/done/game/game_C4DC0.c"
+          ]
+        }
+      },
+      {
         "address": "0x8009E440",
         "section": ".rodata",
         "owner": {
@@ -1796,7 +1836,7 @@
         }
       },
       {
-        "address": "0x8009F43C",
+        "address": "0x8009F3F0",
         "section": ".rodata",
         "owner": {
           "sources": [
@@ -2956,8 +2996,18 @@
         }
       },
       {
-        "address": "0x800A3584",
+        "address": "0x800A3558",
         "section": ".rodata.camera_camera_4",
+        "owner": {
+          "sources": [
+            "src/game/camera/camera_camera.c",
+            "src/done/game/camera/camera_camera.c"
+          ]
+        }
+      },
+      {
+        "address": "0x800A3584",
+        "section": ".rodata.camera_camera_2c",
         "owner": {
           "sources": [
             "src/game/camera/camera_camera.c",

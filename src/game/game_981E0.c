@@ -7,7 +7,6 @@
  *
  * TODO: Implement these source-unit functions:
  * - func_1506C460
- * - func_1506CE6C
  * - func_1506E46C
  * - func_15072B44
  * - func_15073FA0
@@ -172,6 +171,13 @@ void func_1506B268(void) {
     *(s8 *)((u8 *)D_800D154C + 0x89) = 0;
     func_1505E650(D_800D154C, 0xF, 1.0f, 6.0f, 0.0f, 0.0f, 0);
 }
+typedef struct Game981E0Rider {
+    u8 unk_0[0x2C];
+    s32 unk_2C;
+    u8 unk_30[0x750];
+    f32 unk_780;
+} Game981E0Rider;
+
 typedef struct Game981E0ActorRecord {
     s32 field_0;
     u8 unk_4;
@@ -245,7 +251,7 @@ typedef struct Game981E0ActorRecord {
     u8 pad302[0x2];
     void *field_304[4];
     void *field_314;
-    u8 pad318[0x4];
+    struct Game981E0Rider *unk_318;
     struct Game981E0NestedState *unk_31C;
     u8 unk_320[0xC];
 } Game981E0ActorRecord;
@@ -768,8 +774,146 @@ void func_1506C43C(void) {
     func_100109D0((s32) D_800D154C);
 }
 #pragma GLOBAL_ASM("asm/nonmatchings/game_981E0/func_1506C460.s")
-#pragma GLOBAL_ASM("asm/nonmatchings/game_981E0/func_1506CE6C.s")
+f32 sqrtf(f32);
+#pragma intrinsic(sqrtf)
+void func_150A7960(void *, f32, f32, f32, f32 *, f32 *, f32 *);
+f32 func_150484A0(f32, f32);
+void func_15145974(void *, f32 *, f32 *);
 void func_1505A184(u16, f32, f32, f32 *, f32 *, f32 *);
+void func_1506C460(f32, f32, f32, f32, s32, s32, f32, f32, s32, s32, s32);
+extern void *D_800CC5EC;
+
+typedef struct Game981E0Camera {
+    u8 unk_0[0xDC];
+    Vec3f unk_DC;
+    u8 unk_E8[0x4];
+} Game981E0Camera;
+
+void func_1506CE6C(void) {
+    f32 tilt;
+    s32 mode;
+    f32 rotX;
+    f32 rotY;
+    f32 dist;
+    f32 speed;
+    f32 outX;
+    f32 outY;
+    f32 scale;
+    f32 outZ;
+    s32 bone;
+    f32 px;
+    f32 py;
+    f32 pz;
+    f32 yaw;
+    f32 pitch;
+    f32 (*bones)[4][4];
+    s32 flag;
+    s32 extra;
+    Vec3f *target;
+    Vec3f pos;
+    f32 angle;
+
+    extra = 0;
+    speed = 0.0f;
+    rotX = 45.0f;
+    dist = 323.0f;
+    scale = 0.5f;
+    rotY = (((Game981E0ActorRecord *)D_800D154C)->field_7A + 0x4000) * 0.0054931640625f;
+    mode = D_800D1580;
+    bone = -1;
+    flag = 0;
+    target = NULL;
+    if (mode == 5 || mode == 9 || mode == 10) {
+        bone = 3;
+    }
+    if (bone != -1) {
+        if (((Game981E0ActorRecord *)D_800D154C)->field_1D4 != NULL) {
+            bones = ((Game981E0ActorRecord *)D_800D154C)->field_1D4;
+            func_150A7960(bones[bone], 0.0f, 0.0f, 1.0f, &px, &py, &pz);
+            px -= bones[bone][3][0];
+            py -= bones[bone][3][1];
+            pz -= bones[bone][3][2];
+            yaw = func_150484A0(px, pz);
+            tilt = sqrtf(px * px + pz * pz);
+            pitch = func_150484A0(py, tilt) * 57.295776f;
+            yaw *= 57.295776f;
+            angle = pitch;
+            if (yaw > 180.0f) {
+                yaw -= 360.0f;
+            }
+            if (pitch > 180.0f) {
+                angle = pitch - 360.0f;
+            }
+            rotY = yaw;
+            rotX = angle;
+        }
+    } else {
+        if (((Game981E0ActorRecord *)D_800D154C)->unk_318 != NULL && ((Game981E0ActorRecord *)D_800D154C)->unk_318->unk_2C == 0x100) {
+            rotX = ((Game981E0ActorRecord *)D_800D154C)->unk_318->unk_780;
+            if (rotX < 0.0f) {
+                rotX = rotX * -0.5f + rotX * -0.2333f + 7.0f;
+            } else {
+                rotX = rotX * -0.5f + (60.0f - rotX) * 0.133f;
+            }
+            rotX *= 1.40625f;
+        } else {
+            rotX = -((Game981E0ActorRecord *)D_800D154C)->unk_1D1;
+        }
+    }
+    switch (mode) {
+    case 2:
+    case 11:
+    case 12:
+    case 18:
+        flag = 1;
+        break;
+    case 15:
+        // RULE-EXCEPTION: in-place update, the second rotX store/load keeps rotX in $f12 across the switch (lwc1 $f12,0x94($sp) at 0x1506D0F4 and the case stores); rotX = rotX * 2.2f + 7.0f scores 2942
+        rotX *= 2.2f;
+        rotX += 7.0f;
+        speed = 3.3f;
+        break;
+    case 1:
+        speed = 2.4f;
+        break;
+    case 3:
+        dist = 500.0f;
+        func_15145974(((Game981E0Camera *)D_800CC5EC)->unk_E8, &rotY, &rotX);
+        pos.x = ((Game981E0Camera *)D_800CC5EC)->unk_DC.x;
+        pos.y = ((Game981E0Camera *)D_800CC5EC)->unk_DC.y;
+        pos.z = ((Game981E0Camera *)D_800CC5EC)->unk_DC.z;
+        flag = 1;
+        target = &pos;
+        rotX = -rotX;
+        break;
+    case 6:
+        flag = 1;
+        rotX = 0.0f;
+        dist = 500.0f;
+        break;
+    case 17:
+        extra = 0x30;
+        rotX = 0.0f;
+        dist = 150.0f;
+        break;
+    case 4:
+        dist = 250.0f;
+        break;
+    case 5:
+    case 9:
+    case 10:
+        speed = 5.0f;
+        dist = 593.0f;
+        scale = 1.5f;
+        flag = 1;
+        break;
+    }
+    // RULE-EXCEPTION: value-neutral cast, the (u16) before the mask takes one more ugen temp so the call temps match (mfc1 $t6 / andi $a0,$t6 at 0x1506D274); without it every later temp is one behind and scores 60, (s16) or (u32) also 60
+    func_1505A184((u16)(s32)(rotX * 182.04445f) & 0xFFFF, dist, 0.0f, &outX, &outY, &outZ);
+    outY = -outY;
+    func_1506C460(rotY, outX, outY, speed, 100, mode, 0.0f, scale, (s32)target, extra, flag);
+}
+
 s32 func_15083E0C(u8);
 void *func_1505EEF4(s32);
 void func_151A3390(u8 *, u8);
@@ -2906,7 +3050,6 @@ extern s8 D_800CC351;
 extern f32 D_800CC49C;
 extern u8 D_800CC544;
 extern void *D_800CC5E8;
-extern void *D_800CC5EC;
 
 void func_15071FDC(void) {
     Game981E0ActorRecord *base;

@@ -260,7 +260,13 @@ the complete text. The placement's `ASSERT(SIZEOF(...))` states the exact
 `.rodata` size: the original link packed each object's `.rodata` on a 4-byte
 boundary, so the integrated compile step trims IDO's 16-byte padding to that size
 (`scripts/trim_game_rodata.py`; evidence in
-`docs/evidence/data-layout/game_rodata_word_packing.md`). Units without such a placement,
+`docs/evidence/data-layout/game_rodata_word_packing.md`). An uninitialised global
+the unit defines itself (IDO puts it in the object's `.bss`, and as1 shares a
+`lui` only for symbols defined in the unit) is admitted only when
+`config/game/us-defined-globals.json` lists the global, its size and the unit;
+it then resolves to its reviewed address in the proof and in the integrated
+link (`scripts/game_defined_globals.py`; evidence in
+`docs/evidence/data-layout/game_unit_defined_globals.md`). Units without such a placement,
 split-rodata units and other data sections stay symbolic. Unsupported relocations, and member spans that cannot
 be proven (such as an unregistered symbol inside one), retain symbolic
 comparison; original objects still supply switch-table evidence. Watch
