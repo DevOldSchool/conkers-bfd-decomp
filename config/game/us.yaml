@@ -494,7 +494,7 @@ segments:
       - [0x104520, c, done/game/game_1319D0]
       - [0x1045E0, c, done/game/game_131A90]
       - [0x104A80, c, done/game/game_131F30]
-      - [0x105CE0, c, game/game_133190]
+      - [0x105CE0, c, done/game/game_133190]
       - [0x107FE0, c, done/game/game_135490]
       - [0x108120, c, done/game/game_1355D0]
       - [0x1082D0, c, done/game/game_135780]

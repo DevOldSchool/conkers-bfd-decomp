@@ -5387,15 +5387,15 @@
         "func_15107F54",
         "func_15107F98"
       ],
-      "integration": "mixed",
+      "integration": "c",
       "regions": {
         "us": {
           "end": "0x107FE0",
           "start": "0x105CE0",
-          "state": "in_progress"
+          "state": "complete"
         }
       },
-      "source": "src/game/game_133190.c"
+      "source": "src/done/game/game_133190.c"
     },
     {
       "boundary_evidence": {
