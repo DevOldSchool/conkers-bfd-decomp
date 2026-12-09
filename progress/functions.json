@@ -5152,17 +5152,22 @@
       "symbol": "func_1504A5E0"
     },
     {
-      "deferred": {
-        "candidate_preserved": true,
-        "current_score": 700,
-        "reason": "Best CURRENT remains the goto loop; structured pre-decrement and do-while forms triggered unrolling, while separating the first store introduced an extra branch instead of the target branch-likely delay-slot store.",
-        "recorded_revision": "working-tree"
+      "original_asm": {
+        "reason": "Reviewed handwritten routine: two trapping addi instructions at 0x150A7774 and 0x150A7778, which IDO never emits for C integer arithmetic; not o32 compiler output.",
+        "recorded_revision": "working-tree",
+        "reference": "docs/evidence/boundaries/game/families/game_raw_handwritten_function_review.md"
       },
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "assembly_sha256": "95ac18763fa15a6d13e5a231ac8d5928b7e6f4d24b6767ef5cbe1b490af8f35f",
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "span_sha256": "5df18a402703136c0a0c99c64eafa3bfe5c65f0f0aade0dcab67f21bed5f0e7c",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 32,
-          "state": "raw_asm",
+          "state": "original_asm",
           "symbol": "func_150A7770",
           "vram": "0x150A7770"
         }
@@ -5171,16 +5176,22 @@
       "symbol": "func_150A7770"
     },
     {
-      "deferred": {
-        "candidate_preserved": true,
-        "reason": "Best CURRENT (2120): f64 zero stores are compact but emit sdc1; integer s64 stores lower to paired sw, while the target uses sd zero for eight 64-bit clears.",
-        "recorded_revision": "working-tree"
+      "original_asm": {
+        "reason": "Reviewed handwritten routine: eight 64-bit sd $zero stores clear a table of 16-bit fields, which IDO cannot emit under the unit's -mips2 flags; not o32 compiler output.",
+        "recorded_revision": "working-tree",
+        "reference": "docs/evidence/boundaries/game/families/game_raw_handwritten_function_review.md"
       },
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "assembly_sha256": "7223842fdbb8b940a81365e7e00a3a9eefec1d4e08900dbb4459f379f0a0c7e7",
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "span_sha256": "108873d13a1c690c87868608bf80cf08d8f25d68c2effd60fe2268c9253dde17",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 64,
-          "state": "raw_asm",
+          "state": "original_asm",
           "symbol": "func_150A7B80",
           "vram": "0x150A7B80"
         }
@@ -5515,17 +5526,22 @@
       "symbol": "func_1500F210"
     },
     {
-      "deferred": {
-        "candidate_preserved": true,
-        "current_score": 6430,
-        "reason": "Recovered fixed-point 4x4 matrix layout and conversions; CURRENT 6430 after three C variants because IDO expands 64-bit clears into word stores instead of target sd schedule",
-        "recorded_revision": "working-tree"
+      "original_asm": {
+        "reason": "Reviewed handwritten routine: eight 64-bit sd $zero stores clear a table of 16-bit fields and argument registers $a1-$a3 are reused as scratch; IDO cannot emit these under the unit's -mips2 flags.",
+        "recorded_revision": "working-tree",
+        "reference": "docs/evidence/boundaries/game/families/game_raw_handwritten_function_review.md"
       },
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "assembly_sha256": "d1341a308f5aef24fa7e167361b55413161d3a9ca27554d629d065b1c4d92b6c",
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "span_sha256": "39eb5fa689bd570e196daf99f4d7df5fa78711afad16195dbca92f1df5f026c1",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 160,
-          "state": "raw_asm",
+          "state": "original_asm",
           "symbol": "func_150A7D00",
           "vram": "0x150A7D00"
         }
@@ -6704,17 +6720,22 @@
       "symbol": "func_1500E470"
     },
     {
-      "deferred": {
-        "candidate_preserved": true,
-        "current_score": 9504,
-        "reason": "Manual trigonometric matrix body recovered, but the current C produces a large FPU/register/frame mismatch (CURRENT 9504); defer pending ABI/register-allocation evidence rather than inventing assembly.",
-        "recorded_revision": "working-tree"
+      "original_asm": {
+        "reason": "Reviewed handwritten routine on an extended marker: stores $fs2 below $sp before the frame is allocated and raises $sp twice in the middle of the body, so $ra is saved at 0x10($sp) and reloaded from 0x0($sp); no compiler frame has this stack discipline.",
+        "recorded_revision": "working-tree",
+        "reference": "docs/evidence/boundaries/game/families/game_raw_handwritten_function_review.md"
       },
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "assembly_sha256": "cc2ff38c9094097782ea35acfbdfc62b15facd1c9987e1d64ecf151f7ee05fbb",
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "span_sha256": "727ecfda0b752639a309fedd7e97297a5df2acf2d817b92a76e528e0f51c70f2",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 336,
-          "state": "raw_asm",
+          "state": "original_asm",
           "symbol": "func_150A8050",
           "vram": "0x150A8050"
         }
@@ -7263,17 +7284,22 @@
       "symbol": "func_150124A0"
     },
     {
-      "deferred": {
-        "candidate_preserved": true,
-        "current_score": 2775,
-        "reason": "Fresh CURRENT2775; original candidate retained. Raw handwritten trapping SUB and ADD cannot be emitted by configured target-local C arithmetic; compiler emits SUBU/ADDU. Register/scheduling differences also remain; no exact C hypothesis without shared configuration changes.",
-        "recorded_revision": "working-tree"
+      "original_asm": {
+        "reason": "Reviewed handwritten routine: five trapping add/sub instructions, which IDO never emits for C integer arithmetic; not o32 compiler output.",
+        "recorded_revision": "working-tree",
+        "reference": "docs/evidence/boundaries/game/families/game_raw_handwritten_function_review.md"
       },
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "assembly_sha256": "09668215c57a06ba4405efb5abf47c30265a24e519c7af1ae2e68f87abcc4629",
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "span_sha256": "4a4f0a1e59e72bbf4c79d7209381c926f46563f59a94c9b2456f36e58382b620",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 128,
-          "state": "raw_asm",
+          "state": "original_asm",
           "symbol": "func_150AD9A0",
           "vram": "0x150AD9A0"
         }
@@ -7282,17 +7308,22 @@
       "symbol": "func_150AD9A0"
     },
     {
-      "deferred": {
-        "candidate_preserved": true,
-        "current_score": 3600,
-        "reason": "Best valid CURRENT3600 uses unsigned64 RNG shifts and u32 return; old signed-shift/64-bit-return candidate invalid. Configured mips2 compiler emits helpers rather than required LD SD DSLL DSRL; no target-local C instruction hypothesis.",
-        "recorded_revision": "working-tree"
+      "original_asm": {
+        "reason": "Reviewed handwritten routine on 64-bit integer instructions alone: 11 ld/dsll32/dsrl-class operations that IDO cannot emit under the unit's -mips2 flags, with a first 15 instructions identical to func_150ADA68.",
+        "recorded_revision": "working-tree",
+        "reference": "docs/evidence/boundaries/game/families/game_raw_handwritten_function_review.md"
       },
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "assembly_sha256": "88eb20a4f40feff29cc207d1e17a22d609e98832ff40a308788b266daddc1ebd",
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "span_sha256": "040875e60d965f65ffa115c2fbc6a46afadd210d3daa55d6fd1ba1c1b5accfd2",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 72,
-          "state": "raw_asm",
+          "state": "original_asm",
           "symbol": "func_150ADA20",
           "vram": "0x150ADA20"
         }
@@ -7301,17 +7332,22 @@
       "symbol": "func_150ADA20"
     },
     {
-      "deferred": {
-        "candidate_preserved": true,
-        "current_score": 5000,
-        "reason": "Valid unsigned RNG state transition and low16 float conversion CURRENT 5000. Handwritten LD/SD/DSLL/DSRL reference versus IDO mips2 helper calls; prior integer sibling confirms compiler lowering barrier. One correctness revision exhausted useful local hypotheses; no compiler or shared changes.",
-        "recorded_revision": "working-tree"
+      "original_asm": {
+        "reason": "Reviewed handwritten routine: 11 64-bit integer instructions that IDO cannot emit under the unit's -mips2 flags and an unfilled jr $ra delay slot after a movable mul.s; not o32 compiler output.",
+        "recorded_revision": "working-tree",
+        "reference": "docs/evidence/boundaries/game/families/game_raw_handwritten_function_review.md"
       },
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "assembly_sha256": "7027a2e2b4a0900dbac00d20686c58e2fb563ddd052f2c1bd4239e1e3bcd4062",
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "span_sha256": "65a5f1c67d8297c015c78583648d7a7e45bff89f98a13fe724ff0bdffe3ebe46",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 100,
-          "state": "raw_asm",
+          "state": "original_asm",
           "symbol": "func_150ADA68",
           "vram": "0x150ADA68"
         }
@@ -7320,17 +7356,22 @@
       "symbol": "func_150ADA68"
     },
     {
-      "deferred": {
-        "candidate_preserved": true,
-        "current_score": 1520,
-        "reason": "Valid signed64 seed addition CURRENT 1520; starter signed32 addition rejected for INT_MAX overflow. IDO o32 carry/paired stores differ from handwritten DADDIU/SD plus explicit a0 clear and registered trailing nops. One correctness revision; stop proven ISA barrier without compiler/shared changes.",
-        "recorded_revision": "working-tree"
+      "original_asm": {
+        "reason": "Reviewed handwritten routine: daddiu applied directly to the o32 argument register and a 64-bit sd store, which IDO cannot emit under the unit's -mips2 flags; not o32 compiler output.",
+        "recorded_revision": "working-tree",
+        "reference": "docs/evidence/boundaries/game/families/game_raw_handwritten_function_review.md"
       },
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "assembly_sha256": "3eae935158ea69803afb6c430966dc89e292cddf50bdd1192bba67970f3d0637",
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "span_sha256": "701e30e662e4d149927dcdebc520123d68e7008d58a30aaf4cd91d838cf642ac",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 36,
-          "state": "raw_asm",
+          "state": "original_asm",
           "symbol": "func_150ADACC",
           "vram": "0x150ADACC"
         }
@@ -65937,17 +65978,22 @@
       "symbol": "func_150A5E44"
     },
     {
-      "deferred": {
-        "candidate_preserved": true,
-        "current_score": 5560,
-        "reason": "blocked at CURRENT (5560): implicit t4/saved-FPR inputs and s2 output are not expressible in conforming C; inline or handwritten assembly is forbidden",
-        "recorded_revision": "working-tree"
+      "original_asm": {
+        "reason": "Reviewed handwritten routine: reads $t4/$s2 and eight FP registers with no definition, overwrites $s2 without a save and uses odd FP registers as independent singles; custom register convention, not o32 C.",
+        "recorded_revision": "working-tree",
+        "reference": "docs/evidence/boundaries/game/families/game_raw_handwritten_function_review.md"
       },
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "assembly_sha256": "64212f12e132aa6bf2447a33075f1a5aa47ee302fc918520b33fa0f21bc45394",
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "span_sha256": "a377334400eefe1c1ef1ec0e8199667b6b559aa9403f7c286d81b41a5d00aeeb",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 212,
-          "state": "raw_asm",
+          "state": "original_asm",
           "symbol": "func_150A613C",
           "vram": "0x150A613C"
         }
@@ -88973,17 +89019,22 @@
       "symbol": "func_150347E8"
     },
     {
-      "deferred": {
-        "candidate_preserved": true,
-        "current_score": 7062,
-        "reason": "CURRENT (7062): decoded tree/bitstream algorithm preserved; reference uniquely spills all arguments and saves s0-s7 before first call, while compiled C saves only used registers and retains broad control-flow/register differences after two bounded revisions",
-        "recorded_revision": "working-tree"
+      "original_asm": {
+        "reason": "Reviewed handwritten routine: absolute j to interior entries func_150184B8 and a second interior target, and addiu-from-zero register clears where IDO emits or; not o32 compiler output.",
+        "recorded_revision": "working-tree",
+        "reference": "docs/evidence/boundaries/game/families/game_raw_handwritten_function_review.md"
       },
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "assembly_sha256": "80a886742c1a6322f0ef9ed9f96013a5bb0e67b757acf96c41e0fe93b397f1d2",
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "span_sha256": "c4909520a35f3d72f8275f01a4d7a7420c8467cb705c7161268b9c089f2a4fcd",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 304,
-          "state": "raw_asm",
+          "state": "original_asm",
           "symbol": "func_150183D0",
           "vram": "0x150183D0"
         }
@@ -91666,17 +91717,22 @@
       "symbol": "func_150CCD90"
     },
     {
-      "deferred": {
-        "candidate_preserved": true,
-        "current_score": 2130,
-        "reason": "Arithmetic helper is semantically recovered, but the target contains handwritten sub/branch instructions and the source-only starter does not reproduce its control-flow and register form.",
-        "recorded_revision": "working-tree"
+      "original_asm": {
+        "reason": "Reviewed handwritten routine: six trapping add/sub instructions and an absolute j to interior entry func_150AD990; not o32 compiler output.",
+        "recorded_revision": "working-tree",
+        "reference": "docs/evidence/boundaries/game/families/game_raw_handwritten_function_review.md"
       },
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "assembly_sha256": "0ad1379b6a29806287a2706cb325fd8f83f70a5e7c3ac349d4c8d3915cb1e012",
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "span_sha256": "15cf91919c6a223e51ab2959cfafc400d327bf18416043100cd6344fdc8c79bb",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 64,
-          "state": "raw_asm",
+          "state": "original_asm",
           "symbol": "func_150AD960",
           "vram": "0x150AD960"
         }
@@ -92474,17 +92530,22 @@
       "symbol": "func_1503DDD0"
     },
     {
-      "deferred": {
-        "candidate_preserved": true,
-        "current_score": 5700,
-        "reason": "Raw body is hand-written MIPS64-style ld/sd/dsll/dsrl with an otherwise dead uncached-address counter; IDO lowers equivalent u64 C to paired 32-bit operations/helpers, so no exact standard-C candidate is representable.",
-        "recorded_revision": "working-tree"
+      "original_asm": {
+        "reason": "Reviewed handwritten routine: two trapping addi instructions, ten 64-bit ld/sd instructions and the disassembler's handwritten-function tag; not o32 compiler output.",
+        "recorded_revision": "working-tree",
+        "reference": "docs/evidence/boundaries/game/families/game_raw_handwritten_function_review.md"
       },
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "assembly_sha256": "53c174a3a68774075c00cebb1f1327d9221184793eed10a08c491bd021b56702",
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "span_sha256": "dec18e02cec836269f4ceff6550b667ceaaaf0c2fbb06db63767cc62065ffcf2",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 112,
-          "state": "raw_asm",
+          "state": "original_asm",
           "symbol": "func_150B1DB0",
           "vram": "0x150B1DB0"
         }
@@ -92748,17 +92809,22 @@
       "symbol": "func_150A4B04"
     },
     {
-      "deferred": {
-        "candidate_preserved": true,
-        "current_score": 6700,
-        "reason": "CURRENT 6700 visible scan logic only; reference is a handwritten register/FPU save trampoline with embedded return label and tail jump, not reproducible as ordinary C under workflow constraints",
-        "recorded_revision": "working-tree"
+      "original_asm": {
+        "reason": "Reviewed handwritten routine: tail j func_150A3BAC with $ra rewritten in the body, and $s0-$s7/$fp/$gp read with no definition and overwritten without a save; custom register convention, not o32 C.",
+        "recorded_revision": "working-tree",
+        "reference": "docs/evidence/boundaries/game/families/game_raw_handwritten_function_review.md"
       },
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "assembly_sha256": "addb80fc1743bb743a2c9c2432e10f26574ae6ecc620d2b9ccd6fe68afc91490",
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "span_sha256": "ae19597257807c5db472150bf02abf66d6c23c0bc969dfe40383805b77acbc26",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 288,
-          "state": "raw_asm",
+          "state": "original_asm",
           "symbol": "func_150A4FA0",
           "vram": "0x150A4FA0"
         }
@@ -92767,17 +92833,22 @@
       "symbol": "func_150A4FA0"
     },
     {
-      "deferred": {
-        "candidate_preserved": true,
-        "current_score": 4047,
-        "reason": "Hand-written setup bridge into func_150A5174 preserves live fs0-fs5, fv1, ft0-ft2, gp, t7, and v0 across a tail jump; this private register/FPU ABI is not representable by standard C parameters or a source-local declaration. Starter body is retained only as disabled evidence.",
-        "recorded_revision": "working-tree"
+      "original_asm": {
+        "reason": "Reviewed handwritten routine: exits through j func_150A5174 with no jr $ra and leaves $t7-$t9 set for the routine it jumps to; custom register convention, not o32 C.",
+        "recorded_revision": "working-tree",
+        "reference": "docs/evidence/boundaries/game/families/game_raw_handwritten_function_review.md"
       },
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "assembly_sha256": "3aaee5b2d682c827beeef6f5caaee6bc04cf1b6a8881910bfc4fd8dfccc8dafe",
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "span_sha256": "eecb92ce72cf8775a49a6174e1d78764578c411e9b4204f89b9f4049723ccd13",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 156,
-          "state": "raw_asm",
+          "state": "original_asm",
           "symbol": "func_150A50C0",
           "vram": "0x150A50C0"
         }
@@ -92851,17 +92922,22 @@
       "symbol": "func_150A5708"
     },
     {
-      "deferred": {
-        "candidate_preserved": true,
-        "current_score": 5000,
-        "reason": "BLOCKED_TOOLING: function consumes implicit t0-t2/t9 and numerous live FP registers and returns its mask in t3; conforming C has no ABI surface for these values, and inline or handwritten assembly is prohibited",
-        "recorded_revision": "working-tree"
+      "original_asm": {
+        "reason": "Reviewed handwritten routine: reads $t0-$t2/$t9 and ten FP registers with no definition, overwrites callee-saved $fs5 without a save and uses odd FP registers as independent singles; custom register convention, not o32 C.",
+        "recorded_revision": "working-tree",
+        "reference": "docs/evidence/boundaries/game/families/game_raw_handwritten_function_review.md"
       },
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "assembly_sha256": "ce598dda50d94dd14c16b31ad8b980573c8f6f5b431548da233ca5e7bd83eb73",
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "span_sha256": "d7f573364549d3d9733206d8eaadd8f59c378080a8dfa3b6cfb8e1729432c15d",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 216,
-          "state": "raw_asm",
+          "state": "original_asm",
           "symbol": "func_150A5AB8",
           "vram": "0x150A5AB8"
         }
@@ -92870,17 +92946,22 @@
       "symbol": "func_150A5AB8"
     },
     {
-      "deferred": {
-        "candidate_preserved": true,
-        "current_score": 10295,
-        "reason": "CURRENT (10295): raw entry reads implicit f20/f21 and uses a shared tail jump to func_150A6354; source C first candidate compiles with a frame and 45 control/opcode differences. No inline assembly/compiler changes authorized; preserve candidate and skip.",
-        "recorded_revision": "working-tree"
+      "original_asm": {
+        "reason": "Reviewed handwritten routine: exits only through j func_150A6354 with no jr $ra, overwrites callee-saved $fs0 without a save and passes $t1/$t2 to the routine it jumps to; custom register convention, not o32 C.",
+        "recorded_revision": "working-tree",
+        "reference": "docs/evidence/boundaries/game/families/game_raw_handwritten_function_review.md"
       },
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "assembly_sha256": "5fba0840d68f35a4f15a19f37fa9a5548ef8771bf0db0decd44c7b721fd690e9",
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "span_sha256": "d2897fd65d883f7bbd659826a020b59afb47425338e22daaa0a71a607da5c585",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 324,
-          "state": "raw_asm",
+          "state": "original_asm",
           "symbol": "func_150A6210",
           "vram": "0x150A6210"
         }
@@ -92889,17 +92970,22 @@
       "symbol": "func_150A6210"
     },
     {
-      "deferred": {
-        "candidate_preserved": true,
-        "current_score": 300,
-        "reason": "Shared handwritten tail entry requires live t1/t2 values from func_150A6210; isolated C cannot reproduce the mtc1 return sequence",
-        "recorded_revision": "working-tree"
+      "original_asm": {
+        "reason": "Reviewed handwritten routine: three-instruction tail of func_150A6210 that reads $t1/$t2 with no definition and overwrites callee-saved $fs0 without a save; custom register convention, not o32 C.",
+        "recorded_revision": "working-tree",
+        "reference": "docs/evidence/boundaries/game/families/game_raw_handwritten_function_review.md"
       },
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "assembly_sha256": "3899ed02a9cfe3415c017ab3b2360169ab04456f6e72ae900bf3af2d344b3b8c",
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "span_sha256": "0d43470a4da37a38a05cf2fd49b07cf7d700cc55535cf2979ed1d1a21afd0454",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 12,
-          "state": "raw_asm",
+          "state": "original_asm",
           "symbol": "func_150A6354",
           "vram": "0x150A6354"
         }
@@ -92908,17 +92994,22 @@
       "symbol": "func_150A6354"
     },
     {
-      "deferred": {
-        "candidate_preserved": true,
-        "current_score": 10115,
-        "reason": "Blocked manual C matching: full registered 416B includes alternate entries/shared return and separate 150A64C8 wrapper; raw mode-dependent CVT.W.S differs from starter truncation, CURRENT (10115) invalid. No revisions; preserve historical starter only, not a valid best candidate. See raw handwritten entry family evidence.",
-        "recorded_revision": "working-tree"
+      "original_asm": {
+        "reason": "Reviewed handwritten routine: absolute j to interior entry func_150A64B8, a second entry func_150A64C8 called from outside the span and odd FP registers used as independent singles; not o32 compiler output.",
+        "recorded_revision": "working-tree",
+        "reference": "docs/evidence/boundaries/game/families/game_raw_handwritten_function_review.md"
       },
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "assembly_sha256": "27f5f2bc16465cd18ee4b790429c64763814ca91ace00e0882b114859ea5ee13",
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "span_sha256": "8747c67a2e235d90435191224eadb844f72d80904f80b8dc3621e27151e6dea2",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 416,
-          "state": "raw_asm",
+          "state": "original_asm",
           "symbol": "func_150A6360",
           "vram": "0x150A6360"
         }
@@ -92944,17 +93035,22 @@
       "symbol": "func_150A6500"
     },
     {
-      "deferred": {
-        "candidate_preserved": true,
-        "current_score": 6675,
-        "reason": "Best CURRENT (6675): recovered the persistent Huffman leaf value hidden by m2c's secondary-entry control flow and reconstructed the tree/bitstream/linked-target logic, but IDO spills the cross-iteration decoded value and allocates a stack frame instead of the target's register-only loop.",
-        "recorded_revision": "working-tree"
+      "original_asm": {
+        "reason": "Reviewed handwritten routine: absolute j to interior entry func_150A67D0 at 0x150A6804, where a compiler would emit a PC-relative branch; not o32 compiler output.",
+        "recorded_revision": "working-tree",
+        "reference": "docs/evidence/boundaries/game/families/game_raw_handwritten_function_review.md"
       },
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "assembly_sha256": "5944983f8a2c64f16b0f4049d211490695a80a027e1022e2c1811419077406a9",
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "span_sha256": "fe4a0654a3a39657b2aa8215f84c37ae7ce4f1bc4c0be0202ab5af901cc932ac",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 256,
-          "state": "raw_asm",
+          "state": "original_asm",
           "symbol": "func_150A6760",
           "vram": "0x150A6760"
         }
@@ -92963,17 +93059,22 @@
       "symbol": "func_150A6760"
     },
     {
-      "deferred": {
-        "candidate_preserved": true,
-        "current_score": 10910,
-        "reason": "CURRENT 10910 visible arithmetic behavior; reference is handwritten with nonstandard saved-register layout and explicit trapping arithmetic instruction selection, so ordinary C diverges structurally",
-        "recorded_revision": "working-tree"
+      "original_asm": {
+        "reason": "Reviewed handwritten routine: ten trapping add/sub instructions and four absolute j to interior entries; not o32 compiler output.",
+        "recorded_revision": "working-tree",
+        "reference": "docs/evidence/boundaries/game/families/game_raw_handwritten_function_review.md"
       },
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "assembly_sha256": "18101b306c56f7b7d98e5ba9a3dea20d999eb9fc09c2ea0feea1c572e0f011e1",
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "span_sha256": "e7c99d9c7d708da4bbd53386c18fe8ce8ed489ae6651d0a442fe7a5f4c21568e",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 288,
-          "state": "raw_asm",
+          "state": "original_asm",
           "symbol": "func_150A6FA0",
           "vram": "0x150A6FA0"
         }
@@ -92982,17 +93083,22 @@
       "symbol": "func_150A6FA0"
     },
     {
-      "deferred": {
-        "candidate_preserved": true,
-        "current_score": 9000,
-        "reason": "CURRENT (9000); raw reference is explicitly handwritten and contains compiler-eliminable dead setup (ft1/ft4), an unused t2 increment, and a nonstandard unmatched s0 save, so exact C is blocked by the no-handwritten-assembly rule",
-        "recorded_revision": "working-tree"
+      "original_asm": {
+        "reason": "Reviewed handwritten routine: ten trapping add/sub instructions, three absolute j to interior entry func_150A717C and $t2 read with no definition; not o32 compiler output.",
+        "recorded_revision": "working-tree",
+        "reference": "docs/evidence/boundaries/game/families/game_raw_handwritten_function_review.md"
       },
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "assembly_sha256": "e0bb91f342754b82bb5e18418ada84bdb673902c72231fa5bdcc575d1d2069f1",
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "span_sha256": "5161d4fce825896f34c41091cbf0012dcf66122ef35667aedb4f30d4d8d0a534",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 264,
-          "state": "raw_asm",
+          "state": "original_asm",
           "symbol": "func_150A70C0",
           "vram": "0x150A70C0"
         }
@@ -93001,17 +93107,22 @@
       "symbol": "func_150A70C0"
     },
     {
-      "deferred": {
-        "candidate_preserved": true,
-        "current_score": 11859,
-        "reason": "Handwritten raw entry has an s0-s7 save frame, internal glabel func_150A72B4, and a live t2 increment; semantic C candidate is CURRENT (11859) with 42 control-flow and 34 missing/extra rows.",
-        "recorded_revision": "working-tree"
+      "original_asm": {
+        "reason": "Reviewed handwritten routine: 13 trapping add/sub instructions, three absolute j to interior entry func_150A72B4 and $t2 read with no definition; not o32 compiler output.",
+        "recorded_revision": "working-tree",
+        "reference": "docs/evidence/boundaries/game/families/game_raw_handwritten_function_review.md"
       },
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "assembly_sha256": "29cfc6c7e4ef1f8758ab1cdb80d6e111634e977fc4e56970fd33ef82a0bb798f",
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "span_sha256": "007c2b77cd0cfa05e09c3c0221342cd3421868b2a3e83103a54a549461777677",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 408,
-          "state": "raw_asm",
+          "state": "original_asm",
           "symbol": "func_150A71C8",
           "vram": "0x150A71C8"
         }
@@ -93061,17 +93172,22 @@
       "symbol": "func_150A751C"
     },
     {
-      "deferred": {
-        "candidate_preserved": true,
-        "current_score": 3410,
-        "reason": "Handwritten jump-table helper is a private live-register entry: it consumes $t4/$t9/$s6/$s7/$v0 and returns through $v0, with no representable standard-C ABI; m2c cannot determine the jr table. Preserved semantic table-lookup candidate is disabled pending reviewed handwritten-entry modeling.",
-        "recorded_revision": "working-tree"
+      "original_asm": {
+        "reason": "Reviewed handwritten routine: seven trapping add/sub instructions, four indirect jr $v0 exits with no compiler jump table and $v0/$t4/$t9/$s6/$s7 read with no definition; custom register convention, not o32 C.",
+        "recorded_revision": "working-tree",
+        "reference": "docs/evidence/boundaries/game/families/game_raw_handwritten_function_review.md"
       },
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "assembly_sha256": "0e4abe8334d73e181270dceec0a5aa15c5b00752970e951a9ff8117af72bf1cb",
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "span_sha256": "a6e2302c16898468c2e0674a205b0948622b848bf02cbf477cb8e67e76e7647d",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 128,
-          "state": "raw_asm",
+          "state": "original_asm",
           "symbol": "func_150A76F0",
           "vram": "0x150A76F0"
         }
@@ -93080,17 +93196,22 @@
       "symbol": "func_150A76F0"
     },
     {
-      "deferred": {
-        "candidate_preserved": true,
-        "current_score": 4335,
-        "reason": "Recovered the six-point affine math and caller ABI shape, but the callee consumes three integer-held float bit patterns and stack output pointers; the standard-C aliasing candidate remained CURRENT (4335) with stack/spill and FPU allocation differences, so defer the private ABI.",
-        "recorded_revision": "working-tree"
+      "original_asm": {
+        "reason": "Reviewed handwritten routine by register contract only: func_150A7A00 sets $ra to func_150A7A14 and enters here by j, and func_150A7A14 then reads $fv0/$fv1/$ft0/$a0 that this body deliberately keeps intact; no marker in its own body (extended marker).",
+        "recorded_revision": "working-tree",
+        "reference": "docs/evidence/boundaries/game/families/game_raw_handwritten_function_review.md"
       },
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "assembly_sha256": "40d5ad104801dfacf1ace86477af0d75ace8fe2f124150dd6dbcaf3b6fb186c1",
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "span_sha256": "30f70048d0ec3e01c57fb1236ca47321995a732b3d00e54c45919cbf449a32c9",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 160,
-          "state": "raw_asm",
+          "state": "original_asm",
           "symbol": "func_150A7960",
           "vram": "0x150A7960"
         }
@@ -93099,17 +93220,22 @@
       "symbol": "func_150A7960"
     },
     {
-      "deferred": {
-        "candidate_preserved": true,
-        "current_score": 9418,
-        "reason": "Best legal C wrapper is CURRENT (9418); target rewrites ra/t9 to enter a handwritten shared continuation and cannot be expressed as ordinary C",
-        "recorded_revision": "working-tree"
+      "original_asm": {
+        "reason": "Reviewed handwritten routine: rewrites $ra to func_150A7A14, exits through j func_150A7960 with no jr $ra and leaves $t9 set for func_150A7A14; custom register convention, not o32 C.",
+        "recorded_revision": "working-tree",
+        "reference": "docs/evidence/boundaries/game/families/game_raw_handwritten_function_review.md"
       },
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "assembly_sha256": "b0fe65bb07b71b641589e9bf89236f940f5a473cd3ca04794a2afd2dfbbef555",
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "span_sha256": "f0dd2393d582d4bfb33254dfda4600180d8c147e5a69dac3f12dbc68bae33199",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 20,
-          "state": "raw_asm",
+          "state": "original_asm",
           "symbol": "func_150A7A00",
           "vram": "0x150A7A00"
         }
@@ -93118,17 +93244,22 @@
       "symbol": "func_150A7A00"
     },
     {
-      "deferred": {
-        "candidate_preserved": true,
-        "current_score": 9305,
-        "reason": "Embedded continuation target, not a standalone ABI function: func_150A7A00 sets t9 to this label and func_150A7A14 returns with jr t9; m2c cannot determine a jump table and normal C cannot preserve this entry-point control flow.",
-        "recorded_revision": "working-tree"
+      "original_asm": {
+        "reason": "Reviewed handwritten routine: returns through jr $t9 and reads $t9 and FP registers $fv0/$fv1/$ft0 with no definition; custom register convention, not o32 C.",
+        "recorded_revision": "working-tree",
+        "reference": "docs/evidence/boundaries/game/families/game_raw_handwritten_function_review.md"
       },
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "assembly_sha256": "fe5b47733a6c7f755431dbb97b7f8959d0a507ab7a3163a12b724c97c1330906",
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "span_sha256": "75bbc5234eee00ae6d58550ab03989349ce347c30c8c2cea8403183d9f36c8d0",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 52,
-          "state": "raw_asm",
+          "state": "original_asm",
           "symbol": "func_150A7A14",
           "vram": "0x150A7A14"
         }
@@ -93137,17 +93268,22 @@
       "symbol": "func_150A7A14"
     },
     {
-      "deferred": {
-        "candidate_preserved": true,
-        "current_score": 7454,
-        "reason": "CURRENT (7454): complete 4x4 matrix multiplication semantics, but compiler allocation diverges broadly (0x78 frame and high callee-saved FPRs versus reference 0x20 frame with preloaded f0-f15 and f20-f27 accumulators).",
-        "recorded_revision": "working-tree"
+      "original_asm": {
+        "reason": "Reviewed handwritten routine on extended markers: stores $fs0 below $sp before the frame is allocated, saves $f20-$f27 as eight single words in a 0x20 frame with no o32 argument area and holds sixteen matrix elements in $f0-$f15 as independent singles.",
+        "recorded_revision": "working-tree",
+        "reference": "docs/evidence/boundaries/game/families/game_raw_handwritten_function_review.md"
       },
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "assembly_sha256": "3c0c423d7393e1415c83904741e7ffe08cbff00f0e9eff81c4701459b14e4d20",
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "span_sha256": "35bfd499a12523d37b4a1221c8db7f24f43ce205f5b8f4296654d5aa596f4179",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 312,
-          "state": "raw_asm",
+          "state": "original_asm",
           "symbol": "func_150A7A48",
           "vram": "0x150A7A48"
         }
@@ -93156,17 +93292,22 @@
       "symbol": "func_150A7A48"
     },
     {
-      "deferred": {
-        "candidate_preserved": true,
-        "current_score": 6645,
-        "reason": "Recovered the 0x40-byte fixed-point initialization layout and truncation/shift semantics, but the candidate still requires the original integer-held float ABI and exact 64-bit zero-store scheduling; focused result CURRENT (6645), so defer rather than force a false C match.",
-        "recorded_revision": "working-tree"
+      "original_asm": {
+        "reason": "Reviewed handwritten routine: eight 64-bit sd $zero stores clear a table of 16-bit fields and argument registers $a1-$a3 are reused as scratch; IDO cannot emit these under the unit's -mips2 flags.",
+        "recorded_revision": "working-tree",
+        "reference": "docs/evidence/boundaries/game/families/game_raw_handwritten_function_review.md"
       },
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "assembly_sha256": "11f3d8018a474042949772a3b67b808fa2167a814f181aea47ebbdfba140b1c6",
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "span_sha256": "6d90a2cacb1541d0ae93057609ae5ebd2f8dbffef99097d84f913e89910b2ab4",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 160,
-          "state": "raw_asm",
+          "state": "original_asm",
           "symbol": "func_150A7C10",
           "vram": "0x150A7C10"
         }
@@ -93175,17 +93316,22 @@
       "symbol": "func_150A7C10"
     },
     {
-      "deferred": {
-        "candidate_preserved": true,
-        "current_score": 2015,
-        "reason": "Best valid CURRENT (2015), repaired endpoint and stride for eight 8-byte copies. Handwritten raw LD/SD versus fixed IDO -mips2 paired 32-bit accesses/unroll is an ISA lowering barrier. One semantic revision; no compiler/assembly/shared changes authorized.",
-        "recorded_revision": "working-tree"
+      "original_asm": {
+        "reason": "Reviewed handwritten routine: 64-bit ld/sd copy, entered by beqz from func_150A81D0 and tagged as a handwritten function by the disassembler; not o32 compiler output.",
+        "recorded_revision": "working-tree",
+        "reference": "docs/evidence/boundaries/game/families/game_raw_handwritten_function_review.md"
       },
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "assembly_sha256": "d1691b860362ae0d7f12dcf7438002ac96f63bfc34b980b7a3b6261c992c6b32",
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "span_sha256": "d137a7956db73707413b37f300c95f9a54436c65678ad85c4cf4b89367ff5e15",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 48,
-          "state": "raw_asm",
+          "state": "original_asm",
           "symbol": "func_150A81A0",
           "vram": "0x150A81A0"
         }
@@ -93242,17 +93388,22 @@
       "symbol": "func_150A94DC"
     },
     {
-      "deferred": {
-        "candidate_preserved": true,
-        "current_score": 11665,
-        "reason": "CURRENT (11665): raw routine uses cvt.w.s with current FCSR rounding and a hand-scheduled no-frame float pipeline, while this C cast emits trunc.w.s and a substantially reordered pipeline; the C candidate is experimental only and not behavior-equivalent for fractional values. No source-only evidenced way to reproduce cvt.w.s under manual-only constraints.",
-        "recorded_revision": "working-tree"
+      "original_asm": {
+        "reason": "Reviewed handwritten routine on an extended marker: 16 single-precision operations on odd FP registers, with $f1 holding the 65536.0 scale and $f3/$f5 holding separate vertex components; IDO -mips2 o32 never allocates odd FP registers as independent singles.",
+        "recorded_revision": "working-tree",
+        "reference": "docs/evidence/boundaries/game/families/game_raw_handwritten_function_review.md"
       },
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "assembly_sha256": "1b3c8493d63ce651292f652b1e8a773f4e922d1ba596662f53d81f70394b117b",
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "span_sha256": "491a7caba65eb2eae4a58753ede18b6116643f355718806912c0e6548914f81b",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 392,
-          "state": "raw_asm",
+          "state": "original_asm",
           "symbol": "func_150A9984",
           "vram": "0x150A9984"
         }
@@ -93261,17 +93412,22 @@
       "symbol": "func_150A9984"
     },
     {
-      "deferred": {
-        "candidate_preserved": true,
-        "current_score": 9318,
-        "reason": "CURRENT 9318; faithful matrix/trig behavior reconstructed, but reference is hand-scheduled assembly that saves ra in t7 across six calls and has no C stack frame, while IDO emits a 0x68 frame and broad control-flow/register differences",
-        "recorded_revision": "working-tree"
+      "original_asm": {
+        "reason": "Reviewed handwritten routine: returns through jr $t7, keeps $ft0 live across jal func_150AD780, exposes interior entry D_150A9C3C and uses odd FP registers as independent singles; custom register convention, not o32 C.",
+        "recorded_revision": "working-tree",
+        "reference": "docs/evidence/boundaries/game/families/game_raw_handwritten_function_review.md"
       },
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "assembly_sha256": "c2aa1c9f1a058974691d365d81d81f40f1f52a03f084413c394447174884056b",
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "span_sha256": "2fd1548527f74ad67b01518c2115a38e72d652e84b945b9212ff1e4daf80fbce",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 308,
-          "state": "raw_asm",
+          "state": "original_asm",
           "symbol": "func_150A9B0C",
           "vram": "0x150A9B0C"
         }
@@ -93280,17 +93436,22 @@
       "symbol": "func_150A9B0C"
     },
     {
-      "deferred": {
-        "candidate_preserved": true,
-        "current_score": 5260,
-        "reason": "BLOCKED_TOOLING: function has no ABI parameters but consumes six implicit live FP inputs from f0-f5; conforming C cannot name them and inline or handwritten assembly is prohibited",
-        "recorded_revision": "working-tree"
+      "original_asm": {
+        "reason": "Reviewed handwritten routine: reads FP registers $fv0/$fv1/$ft0 with no definition and uses odd FP registers as independent singles; custom register convention, not o32 C.",
+        "recorded_revision": "working-tree",
+        "reference": "docs/evidence/boundaries/game/families/game_raw_handwritten_function_review.md"
       },
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "assembly_sha256": "2f7e49e14276e2c015c8dffb752e525b963cf8ea35806c4a429e13f0ac077bf4",
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "span_sha256": "6a7c35918f181980eef84b5e8e9ee0fa55a9105b9fefd5570f7d46be37c16631",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 216,
-          "state": "raw_asm",
+          "state": "original_asm",
           "symbol": "func_150AA4D0",
           "vram": "0x150AA4D0"
         }
@@ -93299,17 +93460,22 @@
       "symbol": "func_150AA4D0"
     },
     {
-      "deferred": {
-        "candidate_preserved": true,
-        "current_score": 3700,
-        "reason": "Private live-FPU ABI: callers supply fv0/fv1/ft0/ft0f and the function returns a bitmask while using multiple overlapping FPU temporaries; standard C parameters cannot preserve the observed register contract. Disabled placeholder is retained only as evidence.",
-        "recorded_revision": "working-tree"
+      "original_asm": {
+        "reason": "Reviewed handwritten routine: reads FP registers $fv0/$fv1/$ft0 with no definition and uses odd FP registers as independent singles; custom register convention, not o32 C.",
+        "recorded_revision": "working-tree",
+        "reference": "docs/evidence/boundaries/game/families/game_raw_handwritten_function_review.md"
       },
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "assembly_sha256": "0fdb384904b8e3bc7b239c599c2da8c0f5f06b4cd284ecfe2132310abed6924f",
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "span_sha256": "7f26f7e156de49613cd86dc189d10b3bd1b98137ea58e52d01c4cb6f85936594",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 156,
-          "state": "raw_asm",
+          "state": "original_asm",
           "symbol": "func_150AA5A8",
           "vram": "0x150AA5A8"
         }
@@ -93359,17 +93525,22 @@
       "symbol": "func_150AA814"
     },
     {
-      "deferred": {
-        "candidate_preserved": true,
-        "current_score": 3000,
-        "reason": "Registered 0x20-byte range contains raw instruction/data words rather than a callable function; m2c reports no instructions. Preserved placeholder is disabled pending corrected data/function registration.",
-        "recorded_revision": "working-tree"
+      "original_asm": {
+        "reason": "Reviewed handwritten routine: reads $f23-$f31 with no definition and leaves results in $f19-$f22 with nothing saved or restored, using odd FP registers as independent singles; custom register convention, not o32 C.",
+        "recorded_revision": "working-tree",
+        "reference": "docs/evidence/boundaries/game/families/game_raw_handwritten_function_review.md"
       },
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "assembly_sha256": "1c9086112f840a121dece46db7ebd847bd235cfeb42dc4f0c15fe7ee918be733",
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "span_sha256": "d6ba8537dc8a59d231de76ac31c59e46be75b21f380572e9885496473db8ee9b",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 128,
-          "state": "raw_asm",
+          "state": "original_asm",
           "symbol": "func_150AA9A0",
           "vram": "0x150AA9A0"
         }
@@ -93474,17 +93645,22 @@
       "symbol": "func_150AC3E4"
     },
     {
-      "deferred": {
-        "candidate_preserved": true,
-        "current_score": 800,
-        "reason": "Best C wrapper is CURRENT (800); target is a hand-authored jump alias and IDO emits a normal jal/return sequence",
-        "recorded_revision": "working-tree"
+      "original_asm": {
+        "reason": "Reviewed handwritten routine: the whole span is j func_150AC2D8, a jump into an interior entry of func_150AB1F0, with no return of its own; not o32 compiler output.",
+        "recorded_revision": "working-tree",
+        "reference": "docs/evidence/boundaries/game/families/game_raw_handwritten_function_review.md"
       },
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "assembly_sha256": "7b3eee8c017df08968557cc7be6df962ed4b32f7739ed76f49f332ec562d09f9",
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "span_sha256": "410941096b9cf4c8713819626a4eeec2ac5240b76c3e9ee773fa83a7703eae29",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 16,
-          "state": "raw_asm",
+          "state": "original_asm",
           "symbol": "func_150AC9B0",
           "vram": "0x150AC9B0"
         }
@@ -93541,17 +93717,22 @@
       "symbol": "func_150AD364"
     },
     {
-      "deferred": {
-        "candidate_preserved": true,
-        "current_score": 300,
-        "reason": "Best legal C is CURRENT (300); target is a handwritten syscall entry and inline assembly is prohibited",
-        "recorded_revision": "working-tree"
+      "original_asm": {
+        "reason": "Reviewed handwritten routine: syscall at 0x150AD770 and no return instruction in the 16-byte span; not o32 compiler output.",
+        "recorded_revision": "working-tree",
+        "reference": "docs/evidence/boundaries/game/families/game_raw_handwritten_function_review.md"
       },
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "assembly_sha256": "a5a070892777575ea351505aa28e19c5f66cdb10754219c314f82f0ee462394e",
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "span_sha256": "ec5fb32d48d610fbbb1588cddc9c293479869a0da0ffc8e76bfa1bbab2f09430",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 16,
-          "state": "raw_asm",
+          "state": "original_asm",
           "symbol": "func_150AD770",
           "vram": "0x150AD770"
         }
@@ -93560,17 +93741,22 @@
       "symbol": "func_150AD770"
     },
     {
-      "deferred": {
-        "candidate_preserved": true,
-        "current_score": 7200,
-        "reason": "Alternate fall-through entry adds D_8009F710 to f12 and continues directly into func_150AD78C; isolated C cannot preserve that shared assembly entry layout",
-        "recorded_revision": "working-tree"
+      "original_asm": {
+        "reason": "Reviewed handwritten routine: three instructions with no return that fall through into func_150AD78C; not o32 compiler output.",
+        "recorded_revision": "working-tree",
+        "reference": "docs/evidence/boundaries/game/families/game_raw_handwritten_function_review.md"
       },
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "assembly_sha256": "c77641d6f1f90bca0c68f2e8ae875769656580b0f9ece9a9779381dd52832ea2",
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "span_sha256": "bf63e18200b95171ad6e409103f6eea9222afc13c739ef8140b8e5f205bc2de3",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 12,
-          "state": "raw_asm",
+          "state": "original_asm",
           "symbol": "func_150AD780",
           "vram": "0x150AD780"
         }
@@ -93579,17 +93765,22 @@
       "symbol": "func_150AD780"
     },
     {
-      "deferred": {
-        "candidate_preserved": true,
-        "current_score": 5185,
-        "reason": "Manual sine-polynomial candidate remains CURRENT 5185 after source-shaped and union variants; direct float-bit extraction spills through the stack instead of the target mfc1 register path",
-        "recorded_revision": "working-tree"
+      "original_asm": {
+        "reason": "Reviewed handwritten routine: absolute j to interior entry func_150AD89C at 0x150AD7F8 and entered by fall-through from func_150AD780; not o32 compiler output.",
+        "recorded_revision": "working-tree",
+        "reference": "docs/evidence/boundaries/game/families/game_raw_handwritten_function_review.md"
       },
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "assembly_sha256": "1978c69fbc096766c9a622125bcf4e5a8a8738a26496f1b91ab019c2dca0a17a",
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "span_sha256": "7d8dbd09008437923a1626631c2020f6477fc82385477532d297b716ccd3cab2",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 292,
-          "state": "raw_asm",
+          "state": "original_asm",
           "symbol": "func_150AD78C",
           "vram": "0x150AD78C"
         }
@@ -93598,17 +93789,22 @@
       "symbol": "func_150AD78C"
     },
     {
-      "deferred": {
-        "candidate_preserved": true,
-        "current_score": 3940,
-        "reason": "Assembly-only handwritten helper: preserved non-viable CURRENT 3940 register-ABI probe because defer requires a C body; callers pass six implicit live FPR values in $f0-$f5, which source-local C cannot represent",
-        "recorded_revision": "working-tree"
+      "original_asm": {
+        "reason": "Reviewed handwritten routine: reads FP registers $fv0/$fv1/$ft0 with no definition and uses odd FP registers as independent singles; custom register convention, not o32 C.",
+        "recorded_revision": "working-tree",
+        "reference": "docs/evidence/boundaries/game/families/game_raw_handwritten_function_review.md"
       },
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "assembly_sha256": "517b3fa20a87c824f3aa5bde8908c4e621893a2a9cbdac35b54c8f24417cbadd",
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "span_sha256": "4479d3868e0367e4051f7f0761b87d57a4c1f39826578c77ed54f0aed129d85e",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 96,
-          "state": "raw_asm",
+          "state": "original_asm",
           "symbol": "func_150AA470",
           "vram": "0x150AA470"
         }
