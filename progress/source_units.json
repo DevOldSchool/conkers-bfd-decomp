@@ -6842,15 +6842,15 @@
         "func_1509F6E8",
         "func_1509F77C"
       ],
-      "integration": "mixed",
+      "integration": "c",
       "regions": {
         "us": {
           "end": "0x9F800",
           "start": "0x9EFF0",
-          "state": "in_progress"
+          "state": "complete"
         }
       },
-      "source": "src/game/game_CC4A0.c"
+      "source": "src/done/game/game_CC4A0.c"
     },
     {
       "boundary_evidence": {

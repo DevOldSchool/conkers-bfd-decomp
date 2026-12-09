@@ -241,7 +241,7 @@ segments:
       - [0x9E640, c, done/game/game_CBAF0]
       - [0x9E730, c, done/game/game_CBBE0]
       - [0x9E900, c, done/game/game_CBDB0]
-      - [0x9EFF0, c, game/game_CC4A0]
+      - [0x9EFF0, c, done/game/game_CC4A0]
       - [0x9F800, c, done/game/game_CCCB0]
       - [0x9F850, c, done/game/game_CCD00]
       - [0xA00F0, c, done/game/game_CD5A0]
