@@ -264,4 +264,5 @@ record when extending the same claim.
 - [US sound strings and declared SDK globals](us_sdk_sound_symbols.md): two bounded format literals, a 16-entry switch and source-proven sound/timer/thread data.
 - [US game_185560 unit-owned initialized data](game_185560_data.md)
 - [US GAME unit-owned initialized data](game_unit_data.md)
+- [US GAME unit-defined globals](game_unit_defined_globals.md): reviewed addresses for uninitialised globals a unit defines itself.
 - [US GAME .rodata word packing](game_rodata_word_packing.md)
