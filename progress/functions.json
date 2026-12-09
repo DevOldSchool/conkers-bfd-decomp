@@ -91254,11 +91254,22 @@
       "symbol": "func_15094E98"
     },
     {
+      "original_asm": {
+        "reason": "Reviewed handwritten routine: 11 trapping add/sub instructions, dmult/dsrlv 64-bit arithmetic, $ra rewritten from $s7 and $sp adjusted in the middle of the body; not o32 compiler output.",
+        "recorded_revision": "working-tree",
+        "reference": "docs/evidence/boundaries/game/families/game_raw_handwritten_function_review.md"
+      },
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "assembly_sha256": "851e50e6e34c04444d85ba686d583eba99df5448efe712988f19339c87113d2f",
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "span_sha256": "9b9acad31d38d1db95f09a4f1dd8f201ff1e8e8bae9a5eaea050d2a8f0e78310",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 1936,
-          "state": "raw_asm",
+          "state": "original_asm",
           "symbol": "func_150ADAF0",
           "vram": "0x150ADAF0"
         }
@@ -92689,11 +92700,22 @@
       "symbol": "func_150A43E0"
     },
     {
+      "original_asm": {
+        "reason": "Reviewed handwritten routine: trapping add instructions, tail j func_150A3BAC with $ra redirected to D_150A4AF4, absolute j to four interior entries and odd FP registers used as independent singles; not o32 compiler output.",
+        "recorded_revision": "working-tree",
+        "reference": "docs/evidence/boundaries/game/families/game_raw_handwritten_function_review.md"
+      },
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "assembly_sha256": "4bcc9747ae7000feed2aed1b868ffdcbf5beab926f126ae0ff2f90e1358c9570",
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "span_sha256": "7edf819aa533c0ab594f8efe4e92bdd74d16ce8fbf49e0734dba59966f8ce1c6",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 1556,
-          "state": "raw_asm",
+          "state": "original_asm",
           "symbol": "func_150A44F0",
           "vram": "0x150A44F0"
         }
@@ -92702,11 +92724,22 @@
       "symbol": "func_150A44F0"
     },
     {
+      "original_asm": {
+        "reason": "Reviewed handwritten routine: absolute j to interior entries func_150A4F5C and func_150A4EF4 and 21 single-precision operations on odd FP registers; not o32 compiler output.",
+        "recorded_revision": "working-tree",
+        "reference": "docs/evidence/boundaries/game/families/game_raw_handwritten_function_review.md"
+      },
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "assembly_sha256": "7a4aeda0f918766ce755064722ebec11c90aab77604f5d2f163770834c27fb16",
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "span_sha256": "2c6eff9cdf4b0e4805fa99a9e90232323ac0f7d7d2c1f5dc6bcb37f8b8790c99",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 1180,
-          "state": "raw_asm",
+          "state": "original_asm",
           "symbol": "func_150A4B04",
           "vram": "0x150A4B04"
         }
@@ -93161,11 +93194,22 @@
       "symbol": "func_150A81A0"
     },
     {
+      "original_asm": {
+        "reason": "Reviewed handwritten routine: 50 64-bit integer instructions, four trapping sub instructions, 28 absolute j to 19 interior entries, tail j func_150A956C and odd FP registers used as independent singles; not o32 compiler output.",
+        "recorded_revision": "working-tree",
+        "reference": "docs/evidence/boundaries/game/families/game_raw_handwritten_function_review.md"
+      },
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "assembly_sha256": "59c04782dc0ac0991f7a10e45e39788ab4538772bb4d5e481f4362f60d4335c1",
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "span_sha256": "0ac4aad2104748f8955457824c367f2d622be73803f163c8307af79e4b926221",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 4876,
-          "state": "raw_asm",
+          "state": "original_asm",
           "symbol": "func_150A81D0",
           "vram": "0x150A81D0"
         }
@@ -93174,11 +93218,22 @@
       "symbol": "func_150A81D0"
     },
     {
+      "original_asm": {
+        "reason": "Reviewed handwritten routine: saves $at/$v0/$v1 and $t registers it never defined in a 0x80 frame, exits through jr $s1, moves $sp seven times and uses odd FP registers as independent singles; custom register convention, not o32 C.",
+        "recorded_revision": "working-tree",
+        "reference": "docs/evidence/boundaries/game/families/game_raw_handwritten_function_review.md"
+      },
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "assembly_sha256": "6a7dbbf2200edd9d093d812401ef0a53691ff8bdcc452e16e22021726dd31750",
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "span_sha256": "85288d2943e2dfa841131a6a88f164a78c0c50958d998f78c6fe6ee7f8d866e3",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 1192,
-          "state": "raw_asm",
+          "state": "original_asm",
           "symbol": "func_150A94DC",
           "vram": "0x150A94DC"
         }
@@ -93347,11 +93402,22 @@
       "symbol": "func_150AAA20"
     },
     {
+      "original_asm": {
+        "reason": "Reviewed handwritten routine: keeps the return address in $t7 across jal func_150AA9A0 and returns through jr $t7, with absolute j to interior entry func_150AB1A0 and odd FP registers used as independent singles; not o32 compiler output.",
+        "recorded_revision": "working-tree",
+        "reference": "docs/evidence/boundaries/game/families/game_raw_handwritten_function_review.md"
+      },
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "assembly_sha256": "885a798ea09e2c79c1ccfc80abecc00d2fedb1e7e4ec723431dd652a784721d7",
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "span_sha256": "6bab5732d36ae970f96c5b49aff8887debfa878101a61353bcbb11a60f681e47",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 1112,
-          "state": "raw_asm",
+          "state": "original_asm",
           "symbol": "func_150AAD98",
           "vram": "0x150AAD98"
         }
@@ -93360,11 +93426,22 @@
       "symbol": "func_150AAD98"
     },
     {
+      "original_asm": {
+        "reason": "Reviewed handwritten routine: seven trapping add/sub instructions, 21 absolute j to interior entries, indirect jr through code addresses kept in stack slots and odd FP registers used as independent singles; not o32 compiler output.",
+        "recorded_revision": "working-tree",
+        "reference": "docs/evidence/boundaries/game/families/game_raw_handwritten_function_review.md"
+      },
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "assembly_sha256": "672b342786afa9b1ac0e6d65548c02528df38eceda9013ed5808fe4d79faa950",
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "span_sha256": "1889fe8d3f0b8865066cd0db94c444dfadd3c2bb2cf27dfa2154b36caf6afc14",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 4596,
-          "state": "raw_asm",
+          "state": "original_asm",
           "symbol": "func_150AB1F0",
           "vram": "0x150AB1F0"
         }
@@ -93373,11 +93450,22 @@
       "symbol": "func_150AB1F0"
     },
     {
+      "original_asm": {
+        "reason": "Reviewed handwritten routine: tail j and branches into interior entries func_150AB228 and func_150AB6F0 of func_150AB1F0, callee-saved $fs0-$fs2 overwritten without a save and odd FP registers used as independent singles; no independent C ABI.",
+        "recorded_revision": "working-tree",
+        "reference": "docs/evidence/boundaries/game/families/game_raw_handwritten_function_review.md"
+      },
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "assembly_sha256": "95d14e6b9d24703d436d721620e9906aabf3c1a2677422a80d9b983466c907d2",
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "span_sha256": "51c54cac58ada3cbaad0ec797e4bebff5332c65ae28f2dff28522b6bcd64f908",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 1484,
-          "state": "raw_asm",
+          "state": "original_asm",
           "symbol": "func_150AC3E4",
           "vram": "0x150AC3E4"
         }
@@ -93405,11 +93493,22 @@
       "symbol": "func_150AC9B0"
     },
     {
+      "original_asm": {
+        "reason": "Reviewed handwritten routine: 15 absolute j to eight interior entries, a trapping add, the caller's $s5/$s7 and $fs4f/$fs5 read with no definition and $t1/$t3 kept live across jal func_150AD364; custom register convention, not o32 C.",
+        "recorded_revision": "working-tree",
+        "reference": "docs/evidence/boundaries/game/families/game_raw_handwritten_function_review.md"
+      },
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "assembly_sha256": "826deb6997bcf44cda983bfaff52076d2d6e382b92bac60c7c1c8a69f14b2f0a",
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "span_sha256": "205e1d00da2023a7f83dcb467bebf5e70e5743e82af5fead5bd6016379c2a8f3",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 2468,
-          "state": "raw_asm",
+          "state": "original_asm",
           "symbol": "func_150AC9C0",
           "vram": "0x150AC9C0"
         }
@@ -93418,11 +93517,22 @@
       "symbol": "func_150AC9C0"
     },
     {
+      "original_asm": {
+        "reason": "Reviewed handwritten routine: reads $t2/$fp and callee-saved FP registers with no definition, overwrites $s0/$s5/$s7/$gp without saving them, uses absolute j to interior entries and odd FP registers as independent singles; custom register convention, not o32 C.",
+        "recorded_revision": "working-tree",
+        "reference": "docs/evidence/boundaries/game/families/game_raw_handwritten_function_review.md"
+      },
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "assembly_sha256": "2610689419d146b2a07a752518ea712397aaf850a7f98a2b08e00800e52bd688",
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "span_sha256": "20b68c8d1546c236ee668356dd196f0140f29afee673bdb644ce8a35eab10266",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 1036,
-          "state": "raw_asm",
+          "state": "original_asm",
           "symbol": "func_150AD364",
           "vram": "0x150AD364"
         }
