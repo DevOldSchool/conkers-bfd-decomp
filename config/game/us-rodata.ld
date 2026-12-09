@@ -344,6 +344,11 @@ SECTIONS
     {
         *game_476D0.o(.rodata)
     }
+    /* ROM-verified constants: docs/evidence/data-layout/game_487d0_float_constants.md. */
+    .game_rodata_487d0 0x80096910 (INFO) : SUBALIGN(4)
+    {
+        *game_487D0.o(.rodata)
+    }
     /* ROM-verified constants: docs/evidence/data-layout/game_ddf10_float_constants.md. */
     .game_rodata_ddf10 0x8009F874 (INFO) : SUBALIGN(4)
     {
@@ -1302,6 +1307,7 @@ ASSERT(SIZEOF(.game_rodata_135d00) == 0x10, "game_135D00 billboard literal exten
 ASSERT(SIZEOF(.game_rodata_1368c0) == 0xC, "game_1368C0 func_1510A40C literal extent changed")
 ASSERT(SIZEOF(.game_rodata_eeb70) == 0x14, "game_EEB70 motion literal extent changed")
 ASSERT(SIZEOF(.game_rodata_476d0) == 0x14, "game_476D0 view literal extent changed")
+ASSERT(SIZEOF(.game_rodata_487d0) == 0x10, "game_487D0 camera literal extent changed")
 ASSERT(SIZEOF(.game_rodata_ddf10) == 0x24, "game_DDF10 spawn literal extent changed")
 ASSERT(SIZEOF(.game_rodata_e35c0) == 0x10, "game_E35C0 effect literal extent changed")
 ASSERT(SIZEOF(.game_rodata_fc5f0) == 0x18, "game_FC5F0 particle literal extent changed")

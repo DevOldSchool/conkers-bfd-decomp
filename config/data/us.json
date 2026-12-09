@@ -1008,6 +1008,16 @@
         }
       },
       {
+        "address": "0x80096910",
+        "section": ".rodata",
+        "owner": {
+          "sources": [
+            "src/game/game_487D0.c",
+            "src/done/game/game_487D0.c"
+          ]
+        }
+      },
+      {
         "address": "0x80096964",
         "section": ".rodata",
         "owner": {

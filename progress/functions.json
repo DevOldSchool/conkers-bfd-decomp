@@ -65662,20 +65662,21 @@
       "symbol": "func_1511F990"
     },
     {
-      "blocked": {
-        "reason": "Raw US entry consumes s32 index in a0 (1501B328 and 0x9A0 indexing), but already-matched sibling func_1501B640(void) calls func_1501B320() without an argument. Typed target definition exposes missing caller argument; meaningful caller ABI recovery requires edits outside allowed target. No C candidate tested; canonical ASM preserved.",
-        "recorded_revision": "working-tree"
-      },
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "current_differences": 0,
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 800,
-          "state": "blocked",
+          "state": "matched",
           "symbol": "func_1501B320",
           "vram": "0x1501B320"
         }
       },
-      "source": "src/game/game_487D0.c",
+      "source": "src/done/game/game_487D0.c",
       "symbol": "func_1501B320"
     },
     {
@@ -65693,7 +65694,7 @@
           "vram": "0x1501B640"
         }
       },
-      "source": "src/game/game_487D0.c",
+      "source": "src/done/game/game_487D0.c",
       "symbol": "func_1501B640"
     },
     {
