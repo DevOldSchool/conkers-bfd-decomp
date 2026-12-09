@@ -4,11 +4,6 @@
 /*
  * Reviewed source unit: src/game/game_E4070.c
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_connected_controller_groups.md
- *
- * TODO: Implement these source-unit functions:
- * - func_150B6C90
- *
- * Unmatched members use generated GLOBAL_ASM placeholders below.
  */
 
 void func_150B6C90(void);
@@ -56,53 +51,29 @@ void func_150B6BC0(s32 arg0) {
 }
 extern s32 D_800BE9E8;
 extern void *D_800D9894;
-extern void *D_800D9898;
-extern s32 D_800D989C;
-extern s32 D_800D98A0;
-extern void *D_800D98C0;
+void *D_800D9898[10];
 extern s8 D_800D9890;
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_150B6C90 CURRENT (530) */
 void func_150B6C90(void) {
-    u32 var_v0;
-    u32 var_v1;
+    s32 i;
 
     if (D_800D9894 != 0) {
         func_1516972C(D_800D9894);
     }
     D_800D9894 = func_151A4FD0(0, 0, 0xFF, 0, 0, D_800BE9E8, 0, 0);
     D_800D9890 = 3;
-    var_v0 = (u32)&D_800D98A0;
-    D_800D989C = 0;
-    var_v1 = (u32)&D_800D98C0;
-    D_800D9898 = 0;
-clear_words:
-        var_v0 += 16;
-        *(s32 *)(var_v0 - 12) = 0;
-        *(s32 *)(var_v0 - 8) = 0;
-        *(s32 *)(var_v0 - 4) = 0;
-        *(s32 *)(var_v0 - 16) = 0;
-    if (var_v0 != var_v1) {
-        goto clear_words;
+    for (i = 0; i < 10; i++) {
+        D_800D9898[i] = 0;
     }
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_150B6C90 */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_E4070/func_150B6C90.s")
-extern void *D_800D9898;
-extern void *D_800D98A4;
 extern s8 D_800D9890;
-
-typedef struct GameE4070Slots {
-    u8 pad0[0x14];
-    void *entries[3];
-} GameE4070Slots;
 
 void func_150B6D34(void) {
     s32 i;
     void *temp_v0;
 
     for (i = 0; i < 3; i++) {
-        temp_v0 = ((GameE4070Slots *)&D_800D9898)->entries[i];
+        temp_v0 = D_800D9898[i + 5];
         if (temp_v0 != 0) {
             *(s32 *)((u8 *)temp_v0 + 0x20) = 1;
         }
@@ -110,7 +81,6 @@ void func_150B6D34(void) {
     D_800D9890 = 3;
 }
 extern void *D_800D9894;
-extern void *D_800D98C0;
 extern s8 D_800D9890;
 
 void func_150B6D78(void) {
@@ -122,7 +92,7 @@ void func_150B6D78(void) {
         func_1516972C(D_800D9894);
         D_800D9894 = 0;
     }
-    var_s1 = (var_s0 = &D_800D9898, &D_800D98C0);
+    var_s1 = (var_s0 = D_800D9898, &D_800D9898[10]);
     do {
         temp_a0 = *var_s0;
         if (temp_a0 != 0) {
@@ -403,18 +373,18 @@ void func_150B7484(void) {
     descriptor.field38 = 1;
     descriptor.field28 = 0x51;
     descriptor.field2A = 0x51;
-    if (D_800D9898 != 0) {
-        func_1516972C(D_800D9898);
+    if (D_800D9898[0] != 0) {
+        func_1516972C(D_800D9898[0]);
     }
-    D_800D9898 = func_15169968(&descriptor);
+    D_800D9898[0] = func_15169968(&descriptor);
     D_800D9890 = 3;
 }
 void func_150B7560(void) {
     GameE4070Descriptor descriptor;
 
-    if (D_800D9898 != 0) {
-        func_1516972C(D_800D9898);
-        D_800D9898 = 0;
+    if (D_800D9898[0] != 0) {
+        func_1516972C(D_800D9898[0]);
+        D_800D9898[0] = 0;
     }
     descriptor.position[2] = 0x4D;
     descriptor.field31 = 0xF;
@@ -438,10 +408,10 @@ void func_150B7560(void) {
     descriptor.field2A = 0x1000;
     descriptor.scale_x = 60.0f;
     descriptor.scale_y = 60.0f;
-    if (D_800D98A4 != 0) {
-        func_1516972C(D_800D98A4);
+    if (D_800D9898[3] != 0) {
+        func_1516972C(D_800D9898[3]);
     }
-    D_800D98A4 = func_15169968(&descriptor);
+    D_800D9898[3] = func_15169968(&descriptor);
     D_800D9890 = 3;
 }
 void func_150B76BC(s32 arg0, s32 arg1);
@@ -482,10 +452,10 @@ void func_150B76BC(s32 arg0, s32 arg1) {
     descriptor.field38 = 1;
     descriptor.field28 = 0x51;
     descriptor.field2A = 0x51;
-    if ((&D_800D9898)[arg1] != 0) {
-        func_1516972C((&D_800D9898)[arg1]);
+    if (D_800D9898[arg1] != 0) {
+        func_1516972C(D_800D9898[arg1]);
     }
-    (&D_800D9898)[arg1] = func_15169968(&descriptor);
+    D_800D9898[arg1] = func_15169968(&descriptor);
 }
 extern u8 D_800918F4;
 extern u8 D_80091900;
@@ -493,9 +463,9 @@ extern u8 D_80091900;
 void func_150B77A8(void) {
     GameE4070Descriptor descriptor;
 
-    if ((&D_800D9898)[1] != 0) {
-        func_1516972C((&D_800D9898)[1]);
-        (&D_800D9898)[1] = 0;
+    if (D_800D9898[1] != 0) {
+        func_1516972C(D_800D9898[1]);
+        D_800D9898[1] = 0;
     }
     descriptor.scale_x = 60.0f;
     descriptor.scale_y = 170.0f;
@@ -520,10 +490,10 @@ void func_150B77A8(void) {
     descriptor.field39 = 3;
     descriptor.field28 = 0x1000;
     descriptor.field2A = 0x1000;
-    if ((&D_800D9898)[4] != 0) {
-        func_1516972C((&D_800D9898)[4]);
+    if (D_800D9898[4] != 0) {
+        func_1516972C(D_800D9898[4]);
     }
-    (&D_800D9898)[4] = func_15169968(&descriptor);
+    D_800D9898[4] = func_15169968(&descriptor);
     descriptor.field24 = 0;
     descriptor.field26 = 0;
     descriptor.field2C = 0x58;
@@ -533,10 +503,10 @@ void func_150B77A8(void) {
     descriptor.field37 = 0x11;
     descriptor.resource = &D_800918E8;
     descriptor.field38 = 1;
-    if ((&D_800D9898)[8] != 0) {
-        func_1516972C((&D_800D9898)[8]);
+    if (D_800D9898[8] != 0) {
+        func_1516972C(D_800D9898[8]);
     }
-    (&D_800D9898)[8] = func_15169968(&descriptor);
+    D_800D9898[8] = func_15169968(&descriptor);
     D_800D9890 = 3;
 }
 extern u8 D_8009190C;
@@ -544,9 +514,9 @@ extern u8 D_8009190C;
 void func_150B791C(void) {
     GameE4070Descriptor descriptor;
 
-    if ((&D_800D9898)[2] != 0) {
-        func_1516972C((&D_800D9898)[2]);
-        (&D_800D9898)[2] = 0;
+    if (D_800D9898[2] != 0) {
+        func_1516972C(D_800D9898[2]);
+        D_800D9898[2] = 0;
     }
     descriptor.scale_x = 230.0f;
     descriptor.field31 = 3;
@@ -574,28 +544,28 @@ void func_150B791C(void) {
     descriptor.field39 = 0;
     descriptor.field28 = 0x1000;
     descriptor.field2A = 0x1000;
-    if ((&D_800D9898)[5] != 0) {
-        func_1516972C((&D_800D9898)[5]);
+    if (D_800D9898[5] != 0) {
+        func_1516972C(D_800D9898[5]);
     }
-    (&D_800D9898)[5] = func_15169968(&descriptor);
+    D_800D9898[5] = func_15169968(&descriptor);
     descriptor.position[1] = 0x100;
     descriptor.field08 = 0x100;
     descriptor.scale_y = 170.0f;
     descriptor.field0C = (s32)descriptor.scale_y;
     descriptor.field35 = 0xFF;
-    if ((&D_800D9898)[6] != 0) {
-        func_1516972C((&D_800D9898)[5]);
+    if (D_800D9898[6] != 0) {
+        func_1516972C(D_800D9898[5]);
     }
-    (&D_800D9898)[6] = func_15169968(&descriptor);
+    D_800D9898[6] = func_15169968(&descriptor);
     descriptor.position[1] = 0x200;
     descriptor.field08 = 0x200;
     descriptor.scale_y = 190.0f;
     descriptor.field0C = (s32)descriptor.scale_y;
     descriptor.field35 = 0x80;
-    if ((&D_800D9898)[7] != 0) {
-        func_1516972C((&D_800D9898)[5]);
+    if (D_800D9898[7] != 0) {
+        func_1516972C(D_800D9898[5]);
     }
-    (&D_800D9898)[7] = func_15169968(&descriptor);
+    D_800D9898[7] = func_15169968(&descriptor);
     descriptor.position[0] = 0;
     descriptor.position[1] = 0;
     descriptor.position[2] = 0;
@@ -607,9 +577,9 @@ void func_150B791C(void) {
     descriptor.resource = &D_800918E8;
     descriptor.scale_x = 230.0f;
     descriptor.scale_y = 170.0f;
-    if ((&D_800D9898)[9] != 0) {
-        func_1516972C((&D_800D9898)[9]);
+    if (D_800D9898[9] != 0) {
+        func_1516972C(D_800D9898[9]);
     }
-    (&D_800D9898)[9] = func_15169968(&descriptor);
+    D_800D9898[9] = func_15169968(&descriptor);
     D_800D9890 = 3;
 }

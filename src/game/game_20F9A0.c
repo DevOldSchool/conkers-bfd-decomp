@@ -9,10 +9,8 @@
  * - func_151E2834
  * - func_151E3344
  * - func_151E43DC
- * - func_151E50C8
  * - func_151E565C
  * - func_151E6C1C
- * - func_151E81EC
  *
  * Unmatched members use generated GLOBAL_ASM placeholders below.
  */
@@ -23,7 +21,7 @@ extern u8 D_8008FE48[];
 extern s8 D_800AB694[];
 extern u8 D_800BE740;
 extern s8 D_800E0BCE[];
-extern s8 D_800E0BEE;
+s8 D_800E0BE0[23];
 extern s8 D_800E0C00[];
 extern s8 D_80087270;
 
@@ -44,7 +42,7 @@ s32 func_151E24F0(s32 *arg0) {
     if (D_800AB694[*(s8 *)((u8 *)D_8008FDD4 + 0x42) * 10] == 8) {
         mask = 0;
         count = 0;
-        if (D_800E0BEE != 0) {
+        if (D_800E0BE0[14] != 0) {
             for (i = 0; i < 4; i++) {
                 used[i] = 0;
             }
@@ -438,63 +436,47 @@ void func_151E5034(void) {
 void func_15017790(void);
 void func_151E6BFC(void);
 
-extern s8 D_8008FE54;
-extern s8 D_8008FE55;
-extern s8 D_8008FE56;
-extern s8 D_8008FE57[];
-extern s8 D_8008FE6B[];
+typedef struct Game20F9A0PlayerStats {
+    s16 unk_00;
+    s16 unk_02;
+    s16 unk_04;
+    s16 unk_06;
+    s16 unk_08;
+    s16 unk_0A;
+} Game20F9A0PlayerStats;
+
+typedef struct Game20F9A0Stats {
+    u8 unk_00[0x2C];
+    s8 unk_2C;
+    u8 unk_2D[0x11];
+    s8 unk_3E;
+    u8 unk_3F[7];
+    s16 unk_46[4];
+    u8 unk_4E[0x18];
+    Game20F9A0PlayerStats unk_66[4];
+} Game20F9A0Stats;
+
+extern s8 D_8008FE54[23];
 extern u8 D_800AB570[];
 extern u8 D_800E0AF0[];
-extern s8 D_800E0BE0;
-extern s8 D_800E0BE1;
-extern s8 D_800E0BE2;
-extern s8 D_800E0BE3[];
 extern s32 D_800E0A90;
 extern u8 D_800E0B95;
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_151E50C8 CURRENT (730) */
 void func_151E50C8(void) {
-    s8 *var_v0;
-    u32 end;
-    s8 *var_v1;
-    s8 temp_t0;
-    s8 temp_t1;
-    s8 temp_t2;
-    s8 temp_t9;
+    s32 i;
 
-    var_v0 = D_8008FE57;
-    var_v1 = D_800E0BE3;
-    temp_t9 = D_8008FE54;
-    temp_t0 = D_8008FE55;
-    temp_t1 = D_8008FE56;
-    D_800E0BE2 = temp_t1;
-    *(s8 *)((u32)&D_800E0BE2 - 1) = temp_t0;
-    *(s8 *)((u32)&D_800E0BE2 - 2) = temp_t9;
-    end = (u32)D_8008FE6B;
-copy_bytes:
-    {
-        temp_t9 = *((s8 *)var_v0 + 0);
-        temp_t0 = *((s8 *)var_v0 + 1);
-        temp_t1 = *((s8 *)var_v0 + 2);
-        temp_t2 = *((s8 *)var_v0 + 3);
-        var_v0 += 4;
-        var_v1 += 4;
-        *((s8 *)var_v1 - 4) = temp_t9;
-        *((s8 *)var_v1 - 3) = temp_t0;
-        *((s8 *)var_v1 - 2) = temp_t1;
-        *((s8 *)var_v1 - 1) = temp_t2;
-    }
-    if ((u32)var_v0 != end) {
-        goto copy_bytes;
+    i = 0;
+    while (i < 23) {
+        D_800E0BE0[i] = D_8008FE54[i];
+        i++;
     }
     D_800E0A90 = 0;
     func_151E6BFC();
     if (D_8008FDD4 == 0) {
         D_8008FDD4 = D_800E0AF0;
         func_151E5034();
-        if (*(s8 *)((u8 *)D_8008FDD4 + 0x3E) == 1) {
-            s8 index = *(s8 *)((u8 *)D_8008FDD4 + 0x2C);
-            *(s8 *)((u8 *)D_8008FDD4 + 0x2C) = D_800AB570[index];
+        if (((Game20F9A0Stats *)D_8008FDD4)->unk_3E == 1) {
+            ((Game20F9A0Stats *)D_8008FDD4)->unk_2C = D_800AB570[((Game20F9A0Stats *)D_8008FDD4)->unk_2C];
         }
     }
     func_15017790();
@@ -503,8 +485,6 @@ copy_bytes:
     func_1501C730(6, 0x25, 0, 0, 1);
     D_800E0B95 = D_800E0B94;
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_151E50C8 */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_20F9A0/func_151E50C8.s")
 void func_15042D78(u8);
 void func_151E6964(s32);
 extern s32 D_8003C8E0;
@@ -676,10 +656,9 @@ s32 func_151E5F64(s32 arg0) {
 }
 extern s8 D_8008FD8C;
 extern s8 D_8008FD90;
-extern s8 D_800E0BEB;
 
 s8 func_151E5FAC(void) {
-    if (D_800E0BEB != 0) {
+    if (D_800E0BE0[11] != 0) {
         if (D_8008FD8C >= 5) {
             return D_8008FD90;
         }
@@ -717,22 +696,6 @@ typedef struct Game20F9A0ActorState {
     u8 unk_B0[0xFC];
     u8 unk_1AC;
 } Game20F9A0ActorState;
-
-typedef struct Game20F9A0PlayerStats {
-    s16 unk_00;
-    s16 unk_02;
-    s16 unk_04;
-    s16 unk_06;
-    s16 unk_08;
-    s16 unk_0A;
-} Game20F9A0PlayerStats;
-
-typedef struct Game20F9A0Stats {
-    u8 unk_00[0x46];
-    s16 unk_46[4];
-    u8 unk_4E[0x18];
-    Game20F9A0PlayerStats unk_66[4];
-} Game20F9A0Stats;
 
 s32 func_1000F568(s32, s32);
 void func_10010558(u16, void *, s32, s32, s32, s32);
@@ -946,7 +909,6 @@ void *func_10003C40(s32, s32, s32, s32);
 void func_10004074(s32);
 s32 func_1502B5C8(u32 *, s32, ...);
 extern u8 D_800BEAAB;
-extern s8 D_800E0BEA;
 extern s8 D_800E0BD3;
 extern u8 *D_800E0BD4;
 extern u8 *D_8008FDD8;
@@ -959,8 +921,8 @@ void func_151E6964(s32 kind) {
     s32 i;
     u32 length;
 
-    if (D_800E0BEA != D_800BEAAB) {
-        D_800BEAAB = D_800E0BEA;
+    if (D_800E0BE0[10] != D_800BEAAB) {
+        D_800BEAAB = D_800E0BE0[10];
         D_800E0BD3 = 0;
     }
     if (kind == D_800E0BD3) {
@@ -1055,14 +1017,13 @@ void func_151E7DC0(void) {
     }
 }
 void func_10017870(s32);
-extern s8 D_800E0BE9;
 
 void func_151E7E9C(void) {
-    if (D_800E0BE9 == 2) {
+    if (D_800E0BE0[9] == 2) {
         func_10017870(1);
         return;
     }
-    if (D_800E0BE9 == 0) {
+    if (D_800E0BE0[9] == 0) {
         func_10017870(2);
         return;
     }
@@ -1129,7 +1090,7 @@ void func_1505E650(void *, u16, f32, f32, f32, f32, s32);
 extern Game20F9A0SpawnConfig D_800AB57C[];
 extern Game20F9A0SpawnPosition D_800AB940[];
 extern Game20F9A0Descriptor *D_800D20FC;
-extern Game20F9A0Actor *D_800E0BA0[];
+Game20F9A0Actor *D_800E0BA0[4];
 
 void func_151E7F60(s32 arg0, s32 arg1) {
     s32 objectId;
@@ -1182,20 +1143,15 @@ void func_151E7F60(s32 arg0, s32 arg1) {
     }
 }
 extern s8 D_8008FD84;
-extern s32 D_800E0BA4;
-extern s32 D_800E0BA8;
-extern s32 D_800E0BAC;
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_151E81EC CURRENT (400) */
 void func_151E81EC(void) {
-    D_800E0BA4 = 0;
-    D_800E0BA0[0] = NULL;
-    D_800E0BA8 = 0;
-    D_800E0BAC = 0;
+    s32 i;
+
+    for (i = 0; i < 4; i++) {
+        D_800E0BA0[i] = NULL;
+    }
     D_8008FD84 = 0;
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_151E81EC */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_20F9A0/func_151E81EC.s")
 s32 func_1517EFDC();                                /* extern */
 extern s8 D_8008FDA4;
 extern s16 D_8008FDCC;
