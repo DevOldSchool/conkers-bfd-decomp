@@ -7,7 +7,6 @@
  *
  * TODO: Implement these source-unit functions:
  * - func_15006590
- * - func_15006BEC
  * - func_1500707C
  * - func_15007558
  *
@@ -17,7 +16,7 @@
 extern void func_15017790(void);
 extern s8 D_800BE3DF;
 extern s32 D_800BE3E8;
-extern s32 D_800C3A60;
+extern u64 D_800C3A60[69];
 extern s32 D_800C3A64;
 extern s32 D_800C3A68[];
 extern s32 D_800C3C88[];
@@ -38,18 +37,137 @@ void func_150064E0(void) {
     D_800D2E45 = 1;
 }
 #pragma GLOBAL_ASM("asm/nonmatchings/game_33990/func_15006590.s")
-#pragma GLOBAL_ASM("asm/nonmatchings/game_33990/func_15006BEC.s")
 void func_10024F10(void);
 s32 func_151DD4E0(u8 *, u8, u8 *);
 extern u8 D_8002AC5C;
 typedef struct Game33990SaveBlock {
     u16 checksum;
-    u8 data[0x1E];
+    u8 data[0x7E];
 } Game33990SaveBlock;
 
 extern Game33990SaveBlock D_800BE358;
 s8 D_800BE3D8[4];
 extern u8 D_800BE900[];
+typedef struct Game33990Record {
+    u32 time;
+    s32 score;
+    s32 index;
+    s8 status;
+    u8 padD;
+    s8 character;
+    u8 padF;
+} Game33990Record;
+
+extern Game33990Record D_800BE3F8[3];
+
+/* One 8-byte EEPROM block. */
+typedef struct Game33990EepromBlock {
+    u8 bytes[8];
+} Game33990EepromBlock;
+
+s32 func_151DCEF0(u8 *, u8, u8 *, s32);
+s32 func_1502B5C8(u32 *, s32, ...);
+s32 func_150859AC(s16, s16);
+extern u8 *D_800BE3F0;
+extern s32 D_800BE3E4;
+extern u8 D_800BE3E0;
+extern u8 *D_800D2E4C;
+extern u8 D_800D2E60[9];
+
+void func_15006BEC(s32 slot) {
+    u64 mask;
+    u16 checksum;
+    s32 i;
+    volatile s32 result; // volatile: the ROM stores this unused call result to its stack home at 0x4C(sp)
+    s32 bits;
+    s32 character;
+    s32 index;
+    u8 bit;
+    u8 byte;
+    u8 *out;
+    u8 *clear;
+    Game33990Record *record;
+
+    record = &D_800BE3F8[slot];
+    index = (record->index + 1) & 0x7FFFFFFF;
+    bits = -1;
+    for (i = 0; i < 3; i++) {
+        if (D_800BE3F8[i].index >= 0) {
+            bits &= ~(1 << D_800BE3F8[i].character);
+        }
+    }
+    character = 0;
+    for (i = 0; i < 4; i++) {
+        if ((1 << i) & bits) {
+            character = i;
+        }
+    }
+    record->character = character;
+    record->index = index;
+    if (D_8002AC5C == 0) {
+        // RULE-EXCEPTION: layout, the fill loop and its body must share a line (+20 when split).
+        for (i = 0; i < 8; i++) ((Game33990EepromBlock *)&D_800BE358)->bytes[i] = 0xFE;
+        func_10024F10();
+        func_151DD4E0(D_800BE900, character * 16 + 0x13, (u8 *)&D_800BE358);
+    }
+    if (D_800BE3F0 == NULL) {
+        D_800BE3F0 = (u8 *)(func_1502B5C8(NULL, 1, 7, character) + 8);
+    }
+    /* The ROM builds the cursor from the buffer address as an integer, like func_1500707C. */
+    out = (u8 *)(u32)D_800BE358.data;
+    out[0] = slot;
+    out[1] = (index >> 24) & 0xFF;
+    out[2] = (index >> 16) & 0xFF;
+    out[3] = (index >> 8) & 0xFF;
+    out[4] = index & 0xFF;
+    out += 5;
+    for (i = 0; i < 0x1B; i++) {
+        *out++ = D_800D2E4C[i];
+    }
+    for (i = 0; i < 9; i++) {
+        *out++ = D_800D2E60[i];
+    }
+    *out++ = D_800BE3DF;
+    *out++ = D_800BE3E0;
+    D_800BE3E4 = func_150859AC(0, 6);
+    out[0] = ((u32)D_800BE3E4 >> 8) & 0xFF;
+    out[1] = D_800BE3E4 & 0xFF;
+    out[2] = ((u32)D_800BE3E8 >> 24) & 0xFF;
+    out[3] = ((u32)D_800BE3E8 >> 16) & 0xFF;
+    out[4] = ((u32)D_800BE3E8 >> 8) & 0xFF;
+    out[5] = D_800BE3E8 & 0xFF;
+    out += 6;
+    clear = out;
+    for (i = 0; i < 0x45; i++) {
+        *clear++ = 0;
+    }
+    byte = 0;
+    bit = 0x80;
+    for (i = 0; i < 0x45; i++) {
+        mask = (u64)1 << (D_800BE3F0[i] - 1);
+        for (bits = 0; bits < D_800BE3F0[i]; bits++) {
+            if (D_800C3A60[i] & mask) {
+                byte |= bit;
+            }
+            if (bit == 1) {
+                *out++ = byte;
+                byte = 0;
+                bit = 0x80;
+            } else {
+                bit >>= 1;
+            }
+            mask >>= 1;
+        }
+    }
+    checksum = 0xCC;
+    // RULE-EXCEPTION: layout, the checksum loop and its body must share a line (+330 when split).
+    for (i = 2; i < 0x80; i++) checksum += D_800BE358.data[i - 2] << (i & 3);
+    D_800BE358.checksum = checksum;
+    func_10024F10();
+    if (D_8002AC5C == 0) {
+        result = func_151DCEF0(D_800BE900, character * 16 + 4, (u8 *)&D_800BE358, 0x80);
+    }
+}
 
 #if 0 /* CONKER_DEFERRED_CANDIDATE func_1500707C CURRENT (993) */
 void func_1500707C(s32 arg0) {
@@ -155,7 +273,7 @@ void func_1500727C(void) {
         func_15007168();
     }
 }
-s32 func_151DCEF0();
+s32 func_151DCEF0(u8 *, u8, u8 *, s32);
 extern u8 D_8002AC5C;
 extern u8 D_800BE2F0[];
 extern u8 D_800BE900[];
@@ -300,17 +418,6 @@ void func_15007750(s32 arg0) {
         D_800BE3EC = arg0;
     }
 }
-typedef struct Game33990Record {
-    u32 time;
-    s32 score;
-    s32 index;
-    s8 status;
-    u8 padD;
-    s8 character;
-    u8 padF;
-} Game33990Record;
-
-extern Game33990Record D_800BE3F8[3];
 extern s16 D_800BE3DC;
 extern s8 D_800BE3DE;
 extern s8 D_80082BC0;
