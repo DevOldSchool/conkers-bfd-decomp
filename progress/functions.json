@@ -29119,6 +29119,12 @@
       "symbol": "func_1513E2A4"
     },
     {
+      "deferred": {
+        "candidate_preserved": true,
+        "current_score": 1675,
+        "reason": "Best CURRENT (1675): first branch and corner table match except one add.s/li scheduling; loop keeps z*z inside the z branch and copies dz (mov.s) where the reference computes z*z and fabsf(z) before the x test and keeps dz in one register. Dead-store and hoisted-local forms (absZ/zz, partial sqrt) did not move z*z; randomized permuter is blocked by an apostrophe in a // comment of func_1513DB00 during cfe preprocessing.",
+        "recorded_revision": "working-tree"
+      },
       "overlay": "game",
       "regions": {
         "us": {
