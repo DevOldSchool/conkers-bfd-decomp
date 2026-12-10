@@ -2626,18 +2626,8 @@
         }
       },
       {
-        "address": "0x800A1D98",
-        "section": ".rodata.127060_34",
-        "owner": {
-          "sources": [
-            "src/game/game_127060.c",
-            "src/done/game/game_127060.c"
-          ]
-        }
-      },
-      {
         "address": "0x800A1DC0",
-        "section": ".rodata.127060_54",
+        "section": ".rodata.127060_58",
         "owner": {
           "sources": [
             "src/game/game_127060.c",

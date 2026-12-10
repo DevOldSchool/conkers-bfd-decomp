@@ -16006,15 +16006,15 @@
         "func_150FB188",
         "func_150FB1E8"
       ],
-      "integration": "mixed",
+      "integration": "c",
       "regions": {
         "us": {
           "end": "0xFB240",
           "start": "0xF9BB0",
-          "state": "in_progress"
+          "state": "complete"
         }
       },
-      "source": "src/game/game_127060.c"
+      "source": "src/done/game/game_127060.c"
     },
     {
       "boundary_evidence": {

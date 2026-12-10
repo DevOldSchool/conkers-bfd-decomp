@@ -460,7 +460,7 @@ segments:
       - [0xF9720, c, done/game/game_126BD0]
       - [0xF9A20, c, done/game/game_126ED0]
       - [0xF9AB0, c, done/game/game_126F60]
-      - [0xF9BB0, c, game/game_127060]
+      - [0xF9BB0, c, done/game/game_127060]
       - [0xFB240, c, done/game/game_1286F0]
       - [0xFB2E0, c, done/game/game_128790]
       - [0xFB4C0, c, game/game_128970]
