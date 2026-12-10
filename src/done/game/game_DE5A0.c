@@ -12,7 +12,7 @@
 /* Call context: func_1505E650: unique active project prototype */
 void func_1505A184(u16, f32, f32, f32 *, f32 *, f32 *);
 s32 func_1505A630(f32, f32, s32);
-void func_1505E650(u8 *, s32, f32, f32, f32, f32, s32);
+void func_1505E650(u8 *, u16, f32, f32, f32, f32, s32);
 extern u8 D_800CC2D0;
 extern f32 D_800CC2E8;
 extern f32 D_800D1550;

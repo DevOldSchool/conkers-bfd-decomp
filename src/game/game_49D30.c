@@ -11,7 +11,6 @@
  * TODO: Implement these source-unit functions:
  * - func_15020878
  * - func_15020EC4
- * - func_15022BA4
  *
  * Unmatched members use generated GLOBAL_ASM placeholders below.
  */
@@ -191,6 +190,8 @@ typedef struct {
     s16 unkA;
     u8 padC[6];
     s16 unk12;
+    u8 unk_14[0xC];
+    s8 unk_20;
 } Func1501CE54Entry;
 
 typedef struct {
@@ -647,7 +648,7 @@ extern u8 D_800C3C8D;
 extern u8 D_800C3C99;
 extern u8 D_800D121C;
 extern s8 D_800DBFF4;
-extern s8 D_800C3663;
+extern u8 D_800C3663;
 extern s8 D_800C3672;
 
 void func_1501DF04(s32 arg0) {
@@ -1897,7 +1898,7 @@ s32 func_15022024(f32 *arg0, f32 *arg1, s32 arg2, s32 arg3) {
     }
     return 0;
 }
-extern s8 D_800C3663;
+extern u8 D_800C3663;
 
 void func_15022190(s16 arg0, s16 arg1, s16 arg2, f32 arg3) {
     D_800C3594 = arg3;
@@ -1941,6 +1942,8 @@ void func_1502225C(s32 arg0, s32 arg1) {
 typedef struct Game49D30Entry {
     u16 field_0;
     u8 field_2;
+    s8 unk_3;
+    u8 unk_4[4];
 } Game49D30Entry;
 
 typedef struct Game49D30Object {
@@ -1991,7 +1994,7 @@ void func_150222E0(s32 arg0, s32 arg1) {
         }
     }
 }
-void func_1505E650(u8 *, s32, f32, f32, f32, f32, s32);
+void func_1505E650(u8 *, u16, f32, f32, f32, f32, s32);
 u8 *func_1505EEF4(s32);
 void func_15082A44(void *, s32, s32, s32, s32);
 s32 func_15083E0C(u8);
@@ -2225,7 +2228,132 @@ s32 func_15022B08(s32 arg0, s32 arg1) {
     }
     return 0;
 }
-#pragma GLOBAL_ASM("asm/nonmatchings/game_49D30/func_15022BA4.s")
+typedef struct Game49D30Prop {
+    u8 unk_0[0x10];
+    s16 position[3];
+} Game49D30Prop;
+
+f32 func_15047C00(f32);
+f32 func_15047D60(f32);
+
+void func_15022BA4(s32 arg0) {
+    s32 i;
+    s32 j;
+    s32 k;
+    f32 x;
+    f32 y;
+    f32 z;
+    f32 dx;
+    f32 dy;
+    f32 dz;
+    f32 rx;
+    f32 rz;
+    f32 nx;
+    s8 id;
+    f32 sine;
+    f32 cosine;
+    f32 angle;
+    s32 skip;
+    Game1FFE8Key *origin;
+
+    for (i = 0; i < D_800C363A[arg0]; i++) {
+        if (((u16 *)D_800C35C8[arg0])[i] == 0) {
+            continue;
+        }
+        if (((Game49D30Entry *)D_800C35F0[arg0])[i].field_0 == 6) {
+            if (D_800C3663 == 0) {
+                origin = ((Game1FFE8Key *(*)[30])D_800C3868)[arg0][i];
+                func_15022190(origin->x, origin->y, origin->z, 0.0f);
+            }
+            if (((Game49D30Entry *)D_800C35F0[arg0])[i].field_2 == 0) {
+                Game49D30PlacedActor *character = func_15083E90(((Game49D30Entry *)D_800C35F0[arg0])[i].unk_3);
+                if (character == NULL) {
+                    return;
+                }
+                x = character->x;
+                y = character->y;
+                z = character->z;
+            } else if (((Game49D30Entry *)D_800C35F0[arg0])[i].field_2 == 1) {
+                Game49D30Prop *prop;
+
+                // RULE-EXCEPTION: once-used copy, the reference loads the id with lb into $v0 at 0x15022CF8 and narrows it with andi into $a0; passing the field directly emits lbu $a0 and scores 838 (frame 0xB0)
+                id = ((Game49D30Entry *)D_800C35F0[arg0])[i].unk_3;
+                prop = func_151149AC(id);
+                if (prop == NULL) {
+                    return;
+                }
+                x = prop->position[0];
+                y = prop->position[1];
+                z = prop->position[2];
+            } else {
+                return;
+            }
+            origin = ((Game1FFE8Key *(*)[30])D_800C3868)[arg0][i];
+            dx = x - origin->x;
+            dy = y - origin->y;
+            dz = z - origin->z;
+            for (j = 0; j < D_800C363A[arg0]; j++) {
+                for (k = 0; k < ((u16 *)D_800C35C8[arg0])[j]; k++) {
+                    ((Game1FFE8Key *(*)[30])D_800C3868)[arg0][j][k].x += dx;
+                    ((Game1FFE8Key *(*)[30])D_800C3868)[arg0][j][k].y += dy;
+                    ((Game1FFE8Key *(*)[30])D_800C3868)[arg0][j][k].z += dz;
+                }
+            }
+            return;
+        }
+        if (((Game49D30Entry *)D_800C35F0[arg0])[i].field_0 == 7) {
+            f32 value;
+            Game49D30Key *key;
+
+            value = 0.0f;
+            for (j = 0; j < KEY_COUNT(arg0, i); j++) {
+                key = &KEYS(arg0, i)[j];
+                if (key->channel == 7) {
+                    value = key->value;
+                    break;
+                }
+            }
+            if (D_800C3663 == 0) {
+                origin = ((Game1FFE8Key *(*)[30])D_800C3868)[arg0][i];
+                func_15022190(origin->x, origin->y, origin->z, value);
+            }
+            angle = D_800C3594 - value;
+            D_800C35A4 = angle;
+            origin = ((Game1FFE8Key *(*)[30])D_800C3868)[arg0][i];
+            x = origin->x;
+            y = origin->y;
+            z = origin->z;
+            sine = func_15047C00(angle * 0.017453292f);
+            cosine = func_15047D60(angle * 0.017453292f);
+            dy = D_800C358C.field_2 - y;
+            for (j = 0; j < D_800C363A[arg0]; j++) {
+                // RULE-EXCEPTION: loop form, skip resets after k = 0 (move $t4,zero at 0x15023070); a separate skip = 0; before the loop scores 265
+                for (k = 0, skip = 0; k < ((u16 *)D_800C35C8[arg0])[j]; k++) {
+                    rx = ((Game1FFE8Key *(*)[30])D_800C3868)[arg0][j][k].x - x;
+                    rz = ((Game1FFE8Key *(*)[30])D_800C3868)[arg0][j][k].z - z;
+                    nx = rx * sine + rz * cosine;
+                    // RULE-EXCEPTION: reuse, rz holds the rotated z: the reference computes it into rz's $f12 (0x150230CC) before the first sh at 0x150230E0; a separate nz local is sunk past the stores and scores 7218 (frame 0xB0)
+                    rz = -rx * cosine + rz * sine;
+                    ((Game1FFE8Key *(*)[30])D_800C3868)[arg0][j][k].x = D_800C358C.field_0 + nx;
+                    ((Game1FFE8Key *(*)[30])D_800C3868)[arg0][j][k].y += dy;
+                    ((Game1FFE8Key *(*)[30])D_800C3868)[arg0][j][k].z = D_800C358C.field_4 + rz;
+                }
+                if (D_800C35D8[arg0][j] != 0 && ((Func1501CE54Entry *(*)[30])D_800C3688)[arg0][j]->unk_20 == 7) {
+                    skip = 1;
+                }
+                if (skip == 0) {
+                    for (k = 0; k < KEY_COUNT(arg0, j); k++) {
+                        key = &KEYS(arg0, j)[k];
+                        if (key->channel == 7) {
+                            key->value += angle;
+                        }
+                    }
+                }
+            }
+            return;
+        }
+    }
+}
 s32 func_15023BB0(u32, s32, s32, void **, s32, s32, s32, s32, s32, s32, s32);
 extern u8 D_800C3688[];
 

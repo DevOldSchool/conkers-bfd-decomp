@@ -6,8 +6,6 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_child_chain_render_lists.md
  *
  * TODO: Implement these source-unit functions:
- * - func_15188F84
- * - func_15189118
  * - func_151895F4
  *
  * Unmatched members use generated GLOBAL_ASM placeholders below.
@@ -183,7 +181,8 @@ typedef struct Game1B5CC0Item {
     u8 length;
     u8 filled;
     u8 fade;
-    u8 pad4[2];
+    u8 unk_4;
+    u8 unk_5;
     s16 timer;
     s32 buffer;
     struct Game1B5CC0Item *next;
@@ -308,68 +307,140 @@ void func_15188E48(u8 *arg0) {
         arg0[2]++;
     }
 }
-extern u8 **D_80089240;
+typedef struct Game1B5CC0Entry {
+    u16 index;
+    u16 unk_2;
+} Game1B5CC0Entry;
+
+extern Game1B5CC0Entry **D_80089240;
 extern u8 **D_80089250[];
 extern u16 D_800DBEE8[];
-extern u8 *D_800DBEF4;
+extern Game1B5CC0Model *D_800DBEF4;
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_15188F84 CURRENT (3198) */
 void func_15188F84(u8 *arg0) {
-    s32 temp_s0;
-    s32 temp_s5;
-    s32 var_s1;
-    s32 var_v1;
-    s32 var_v1_2;
-    u8 *var_v0;
-    u8 temp_t1;
-    u8 temp_v0;
-    u8 *temp_s4;
-    u8 *var_a0;
-    u16 *count = D_800DBEE8;
+    // RULE-EXCEPTION: once-used copy, the handler views its u8 * argument as the item; a Game1B5CC0Item * parameter used directly scores 113 (the reference keeps the item in $s2 from 0x15188F94 or $s2,$a0,$zero and count in $s3; the typed parameter swaps them; an unused declaration also 113)
+    Game1B5CC0Item *item = (Game1B5CC0Item *)arg0;
+    s32 cur;
+    s32 other;
+    s32 i;
+    s32 j;
+    s32 count;
+    u8 *last;
+    u8 *dst;
+    u8 *src;
+    // RULE-EXCEPTION: constant-only local, the reference indexes D_800DBEE8 by a register cleared to 0 (0x15188FC0 or $a1,$zero,$zero; 0x15189010 sll $t6,$a1,1); literal [0] indices score 3125
+    s32 view = 0;
 
-    temp_t1 = arg0[1];
-    var_v1 = 0;
-    temp_s5 = (D_800BE9C0 ^ 1) * temp_t1;
-    if (count[0] > 0) {
-        var_v0 = *D_80089240;
-loop_2:
-        if (*(u8 **)(arg0 + 0x10) != D_800DBEF4 + (*(u16 *)var_v0 * 0xA0)) {
-            var_v1 += 1;
-            var_v0 += 4;
-            if (var_v1 < count[0]) {
-                goto loop_2;
-            }
+    count = item->length;
+    cur = D_800BE9C0 * count;
+    other = (D_800BE9C0 ^ 1) * count;
+    for (i = 0; i < D_800DBEE8[view]; i++) {
+        if (item->owner == &D_800DBEF4[D_80089240[view][i].index]) {
+            break;
         }
     }
-    if (var_v1 == count[0]) {
-        arg0[2] = 0;
+    if (i == D_800DBEE8[view]) {
+        item->filled = 0;
         return;
     }
-    var_v1_2 = 0;
-    var_s1 = D_800BE9C0 * temp_t1;
-    temp_s4 = *D_80089250[D_800BE9C0] +
-              (*(u16 *)(*D_80089240 + (var_v1 * 4)) << 6);
-    if (temp_t1 > 0) {
-        do {
-            temp_s0 = var_v1_2 + 1;
-            if (temp_t1 == temp_s0) {
-                var_a0 = temp_s4;
-            } else {
-                var_a0 = *(u8 **)(arg0 + 8) + ((var_v1_2 + temp_s5 + 1) << 6);
-            }
-            func_10023A10(var_a0, *(u8 **)(arg0 + 8) + (var_s1 << 6), 0x40);
-            var_v1_2 = temp_s0;
-            var_s1 += 1;
-        } while (temp_s0 != temp_t1);
+    last = *D_80089250[D_800BE9C0] + (D_80089240[view][i].index << 6);
+    for (i = 0; i < count; i++) {
+        // RULE-EXCEPTION: once-used local, j is i + 1 in its own register (0x1518909C addiu $s0,$v1,1, reused as the next i at 0x151890D4); i + 1 inline scores 2133 (frame 0x38)
+        j = i + 1;
+        if (count == j) {
+            dst = last;
+        } else {
+            dst = (u8 *)item->buffer + ((i + other + 1) << 6);
+        }
+        src = (u8 *)item->buffer + ((i + cur) << 6);
+        func_10023A10(dst, src, 0x40);
     }
-    temp_v0 = arg0[2];
-    if (arg0[1] != temp_v0) {
-        arg0[2] = temp_v0 + 1;
+    if (item->filled != item->length) {
+        item->filled++;
     }
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_15188F84 */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_1B5CC0/func_15188F84.s")
-#pragma GLOBAL_ASM("asm/nonmatchings/game_1B5CC0/func_15189118.s")
+f32 sqrtf(f32);
+#pragma intrinsic(sqrtf)
+
+typedef struct Game1B5CC0Bone {
+    u8 unk_0[0x18];
+    s16 hi[3];
+    u8 unk_1E[0x1A];
+    s16 lo[3];
+    u8 unk_3E[2];
+} Game1B5CC0Bone;
+
+void func_15189118(s32 arg0) {
+    Game1B5CC0Item *node;
+    Game1B5CC0Bone *cur;
+    Game1B5CC0Bone *prev;
+    s32 scale;
+    s32 rate;
+    s32 base;
+    s32 i;
+    s32 j;
+    f32 length;
+    f32 x1;
+    f32 y1;
+    f32 z1;
+    f32 x2;
+    f32 y2;
+    f32 z2;
+    f32 dist;
+    f32 ratio;
+
+    node = ((Game1B5CC0Item **)&D_800DF7C8)[arg0];
+    while (node != NULL) {
+        if (node->unk_4 != 0) {
+            scale = node->length;
+            rate = func_1502DB20(((struct127 *)node->owner)->id);
+            base = D_800BE9C0 * rate * scale;
+            length = node->unk_4;
+            for (i = node->filled - 1; i >= 0; i--) {
+                cur = (Game1B5CC0Bone *)node->buffer + (i * rate + base);
+                if (i + 1 == node->filled) {
+                    if (((struct127 *)node->owner)->unk1D4 == NULL) {
+                        node->filled = 0;
+                        break;
+                    }
+                    prev = (Game1B5CC0Bone *)((struct127 *)node->owner)->unk1D4;
+                } else {
+                    prev = (Game1B5CC0Bone *)node->buffer + ((i + 1) * rate + base);
+                }
+                x1 = (f32)((cur->hi[0] << 16) + cur->lo[0]) * (1.0f / 65536.0f);
+                y1 = (f32)((cur->hi[1] << 16) + cur->lo[1]) * (1.0f / 65536.0f);
+                z1 = (f32)((cur->hi[2] << 16) + cur->lo[2]) * (1.0f / 65536.0f);
+                x2 = (f32)((prev->hi[0] << 16) + prev->lo[0]) * (1.0f / 65536.0f);
+                y2 = (f32)((prev->hi[1] << 16) + prev->lo[1]) * (1.0f / 65536.0f);
+                z2 = (f32)((prev->hi[2] << 16) + prev->lo[2]) * (1.0f / 65536.0f);
+                dist = sqrtf((x1 - x2) * (x1 - x2) + (y1 - y2) * (y1 - y2) + (z1 - z2) * (z1 - z2));
+                if (length < dist && dist != 0.0f) {
+                    ratio = length / dist;
+                    for (j = 0; j < rate; j++) {
+                        x1 = (f32)((cur->hi[0] << 16) + cur->lo[0]) * (1.0f / 65536.0f);
+                        y1 = (f32)((cur->hi[1] << 16) + cur->lo[1]) * (1.0f / 65536.0f);
+                        z1 = (f32)((cur->hi[2] << 16) + cur->lo[2]) * (1.0f / 65536.0f);
+                        x2 = (f32)((prev->hi[0] << 16) + prev->lo[0]) * (1.0f / 65536.0f);
+                        y2 = (f32)((prev->hi[1] << 16) + prev->lo[1]) * (1.0f / 65536.0f);
+                        z2 = (f32)((prev->hi[2] << 16) + prev->lo[2]) * (1.0f / 65536.0f);
+                        x1 = (x1 - x2) * ratio + x2;
+                        y1 = (y1 - y2) * ratio + y2;
+                        z1 = (z1 - z2) * ratio + z2;
+                        cur->lo[0] = 0;
+                        cur->lo[1] = 0;
+                        cur->lo[2] = 0;
+                        cur->hi[0] = x1;
+                        cur->hi[1] = y1;
+                        cur->hi[2] = z1;
+                        cur++;
+                        prev++;
+                    }
+                }
+            }
+        }
+        node = node->next;
+    }
+}
 void func_100043B4(s32 arg0, s32 arg1, void *arg2);
 
 void func_151895A4(u8 *arg0) {

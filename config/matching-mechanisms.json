@@ -32,7 +32,7 @@
       "clues": "Matching operations but different call-delay scheduling or argument-home order; check whether a nested result scope or redundant value lifetime explains those exact rows.",
       "success": "Camera 1512523C and 15125330 matched after lifting result declarations; 1512623C matched after moving an existing assignment into a call argument expression.",
       "counterexample": "Camera 15123070 scope restriction worsened 265 to 730. Narrower callback scopes worsened 151572D0; a quad suffix-scope experiment also failed.",
-      "evidence": ["src/game/camera/camera_camera.c", "docs/evidence/matching/particle_callback_storage_matching.md", "docs/evidence/matching/quad_vertex_storage_matching.md"]
+      "evidence": ["src/done/game/camera/camera_camera.c", "docs/evidence/matching/particle_callback_storage_matching.md", "docs/evidence/matching/quad_vertex_storage_matching.md"]
     }
   ]
 }

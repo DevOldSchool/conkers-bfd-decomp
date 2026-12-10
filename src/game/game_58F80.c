@@ -6,7 +6,6 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_core_state_groups.md
  *
  * TODO: Implement these source-unit functions:
- * - func_1502C408
  * - func_1502DB84
  * - func_1502DF38
  * - func_1502F9FC
@@ -157,11 +156,15 @@ typedef struct Game58F80Actor {
     s32 active;
     u8 model;
     u8 kind;
-    u8 pad6[0xE];
+    u8 unk_6;
+    u8 unk_7;
+    u8 unk_8[0xC];
     f32 field_14;
     f32 field_18;
     f32 field_1C;
-    u8 pad20[0x45];
+    u8 unk_20[0x40];
+    s16 unk_60;
+    u8 unk_62[3];
     u8 owner65;
     u8 flags66;
     u8 pad67;
@@ -177,7 +180,8 @@ typedef struct Game58F80Actor {
     u8 field88;
     u8 pad89[0x43];
     s16 fieldCC;
-    u8 padCE[0x55];
+    u8 padCE[0x54];
+    u8 unk_122;
     u8 field123;
     u8 pad124[0x3C];
     u16 field160;
@@ -380,61 +384,51 @@ extern u8 D_800873D0[];
 extern u8 D_80087408[];
 extern u8 *D_8008CA4C[];
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_1502C408 CURRENT (5531) */
 void *func_1502C408(void *arg0, s32 arg1) {
     Game58F80Sprite sprite;
     s32 width;
     s32 height;
+    s32 texture;
+    u8 scale;
     s16 angle;
     s32 alpha;
-    u8 *actor;
-    s32 scale;
-    u8 texture;
+    // RULE-EXCEPTION: frame, the reference reserves a home at 0x54(sp) that no instruction touches; without this local the frame is 0x78 not 0x80 (score 220)
+    s32 half;
 
     if (D_800BEAC0 != 0) {
         return arg0;
     }
-    actor = &D_800CC2D0 + arg1 * 0x32C;
-    alpha = actor[7];
-    scale = actor[0x122];
-    angle = *(s16 *)(actor + 0x60);
+    alpha = GAME58F80_ACTORS[arg1].unk_7;
+    scale = GAME58F80_ACTORS[arg1].unk_122;
+    angle = GAME58F80_ACTORS[arg1].unk_60;
     if (alpha == 0) {
         return arg0;
     }
-    height = scale * 19;
-    width = height;
-    if (*(s32 *)actor == 3) {
-        height = scale * 15;
-        width = height;
+    height = width = scale * 19;
+    if (GAME58F80_ACTORS[arg1].active == 3) {
+        height = width = scale * 15;
     }
     texture = func_1502C3BC(arg1);
-    {
-        u32 *command = arg0;
-        arg0 = (u8 *)arg0 + 8;
-        command[0] = 0xDE000000;
-        command[1] = (u32)D_800873D0;
-    }
-    {
-        u32 *command = arg0;
-        arg0 = (u8 *)arg0 + 8;
-        command[0] = 0xE7000000;
-        command[1] = 0;
+    // RULE-EXCEPTION: layout, these two command blocks stay on one line each; the multi-line form scores 180
+    { Game58F80Command *opening = arg0; arg0 = opening + 1; opening->first = 0xDE000000; opening->second = (u32)D_800873D0; }
+    { Game58F80Command *sync = arg0; arg0 = sync + 1; sync->first = 0xE7000000; sync->second = 0; }
+    // RULE-EXCEPTION: empty test, compiler-deleted block boundary before the call: without it the actor base lands in $t1 not $t0 from 0x1502C458 (score 2902); `arg0 != NULL` also scores 0
+    if (arg0 == NULL) {
     }
     arg0 = (void *)func_15094F70(arg0, D_8008CA4C[texture], angle, &sprite, 0, 0, 0, 2, 3);
+    sprite.x = GAME58F80_ACTORS[arg1].field_14;
+    half = scale / 2;
+    sprite.y = GAME58F80_ACTORS[arg1].field_18 + half;
     sprite.mode = 0;
     sprite.alpha = alpha;
     sprite.width = width;
     sprite.height = height;
-    sprite.x = (s32)*(f32 *)(actor + 0x14);
-    sprite.z = (s32)*(f32 *)(actor + 0x1C);
-    sprite.y = (s32)(*(f32 *)(actor + 0x18) + (f32)(scale / 2));
+    sprite.z = GAME58F80_ACTORS[arg1].field_1C;
     arg0 = func_15095760(arg0, &sprite.x);
-    *(u32 *)arg0 = 0xDE000000;
-    *(u32 *)((u8 *)arg0 + 4) = (u32)D_80087408;
-    return (u8 *)arg0 + 8;
+    // RULE-EXCEPTION: layout, the multi-line form of this block scores 60
+    { Game58F80Command *closing = arg0; arg0 = closing + 1; closing->first = 0xDE000000; closing->second = (u32)D_80087408; }
+    return arg0;
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_1502C408 */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_58F80/func_1502C408.s")
 typedef struct Game58F80ActorC608 {
     u8 pad0[7];
     u8 field_7;

@@ -7,7 +7,6 @@
  *
  * TODO: Implement these source-unit functions:
  * - func_151B03B8
- * - func_151B118C
  *
  * Unmatched members use generated GLOBAL_ASM placeholders below.
  */
@@ -152,14 +151,38 @@ typedef struct Game1DD500Owner {
     s32 transform;
 } Game1DD500Owner;
 
+typedef struct Game1DD500SparkMotion {
+    Vec3f velocity;
+    f32 fieldC;
+    u8 field10;
+    u8 field11;
+    u8 field12;
+    u8 field13;
+    f32 field14;
+    f32 field18;
+    f32 field1C;
+    f32 field20;
+    u8 field24;
+    u8 field25;
+    u8 pad26[2];
+} Game1DD500SparkMotion;
+
 typedef struct Game1DD500Particle {
-    u8 pad0[0x34];
+    u8 unk_00;
+    u8 unk_01;
+    u8 unk_02[0xA];
+    u8 unk_0C;
+    u8 unk_0D[0x23];
+    f32 unk_30;
     Vec3f position;
     Vec3f previous;
     u8 pad4C[0xC];
     s32 flags;
-    u8 pad5C[0xB4];
-    Vec3f velocity;
+    u8 unk_5C;
+    u8 unk_5D[0x1B];
+    f32 unk_78;
+    u8 unk_7C[0x94];
+    Game1DD500SparkMotion motion;
 } Game1DD500Particle;
 
 typedef struct Game1DD500Node {
@@ -260,22 +283,6 @@ typedef struct Game1DD500SparkPacket {
     u8 pad46[0x12];
 } Game1DD500SparkPacket;
 
-typedef struct Game1DD500SparkMotion {
-    u8 pad0[0xC];
-    f32 fieldC;
-    u8 field10;
-    u8 field11;
-    u8 field12;
-    u8 field13;
-    f32 field14;
-    f32 field18;
-    f32 field1C;
-    f32 field20;
-    u8 field24;
-    u8 field25;
-    u8 pad26[2];
-} Game1DD500SparkMotion;
-
 void *func_1513D524(void *, u8, u8, u8, u8, u8, s32, u8, s32);
 void func_151B1918(u8 *arg0);
 extern Game1DD500Mount D_800AA12C[];
@@ -321,7 +328,7 @@ void func_151B0B88(u8 *arg0) {
                                   list->owner->kind == 0x36 ? (D_800AA1DC[i].joint << 6) + list->owner->transform : (D_800AA12C[i].joint << 6) + list->owner->transform);
                     node->state -= D_800BE9E4;
                     if (node->state < 0) {
-                        Vec3f *velocity = &node->object->velocity;
+                        Vec3f *velocity = &node->object->motion.velocity;
 
                         velocity->x = (node->object->position.x - node->object->previous.x) * D_800BE9A8;
                         velocity->y = 0.0f;
@@ -423,88 +430,63 @@ void func_151B0B88(u8 *arg0) {
     }
 }
 s32 func_15046C80(f32 *, u16, f32, void *);
-void func_151D9B8C(u8, f32, s32, s32, f32 *, s32, s32, s32, s32, s32, s32);
-extern f32 D_800AA2F0;
-extern f32 D_800AA2F4;
-extern f32 D_800AA2F8;
+void func_151D9B8C(u8, f32, u8, s32, f32 *, s16, u8, u8, u8, u8, s32);
 extern f32 D_800BE9A4;
 
-typedef struct Game1B118CHorizontal { f32 x, z; } Game1B118CHorizontal;
-typedef struct Game1B118CVertical { f32 delta, speed; } Game1B118CVertical;
-
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_151B118C CURRENT (5955) */
-s32 func_151B118C(void *arg0) {
+s32 func_151B118C(Game1DD500Particle *arg0) {
+    f32 displacementX;
     f32 displacementZ;
+    f32 displacementY;
+    Game1DD500SparkMotion *motion;
+    s8 alive;
     f32 oldY;
-    Game1B118CHorizontal previous;
+    f32 previousZ;
+    f32 previousX;
     f32 collisionPosition[3];
     f32 effectPosition[3];
     f32 effectSize;
-    u8 *motion;
-    Game1B118CVertical vertical;
-    register f32 displacementX;
-    register f32 displacementY;
-    register f32 x;
-    register f32 y;
-    register f32 z;
-    f32 blend;
-    s8 alive;
 
-    oldY = *(f32 *)((u8 *)arg0 + 0x38);
-    motion = (u8 *)arg0 + 0x110;
-    previous.x = *(f32 *)motion;
-    previous.z = *(f32 *)(motion + 8);
+    oldY = arg0->position.y;
+    motion = &arg0->motion;
+    previousX = motion->velocity.x;
+    previousZ = motion->velocity.z;
     alive = 1;
-    *(f32 *)motion = previous.x * (0.25f * D_800BE9A4);
-    *(f32 *)(motion + 8) = previous.z * (0.25f * D_800BE9A4);
-    vertical.speed = *(f32 *)(motion + 4);
-    displacementX = (*(f32 *)motion + previous.x) * 0.5f * D_800BE9A4;
-    vertical.delta = *(f32 *)(motion + 0xC) * D_800BE9A4;
-    displacementY = vertical.speed * D_800BE9A4 + vertical.delta * D_800BE9A4 * 0.5f;
-    displacementZ = (*(f32 *)(motion + 8) + previous.z) * 0.5f * D_800BE9A4;
-    *(f32 *)(motion + 4) = vertical.speed + vertical.delta;
-    *(f32 *)((u8 *)arg0 + 0x38) = oldY + displacementY;
-    y = *(f32 *)((u8 *)arg0 + 0x38);
-    *(f32 *)((u8 *)arg0 + 0x34) += displacementX;
-    x = *(f32 *)((u8 *)arg0 + 0x34);
-    *(f32 *)((u8 *)arg0 + 0x3C) += displacementZ;
-    *(f32 *)((u8 *)arg0 + 0x40) += displacementX;
-    z = *(f32 *)((u8 *)arg0 + 0x3C);
-    *(f32 *)((u8 *)arg0 + 0x44) += displacementY;
-    *(f32 *)((u8 *)arg0 + 0x48) += displacementZ;
-    blend = D_800AA2F0;
-    *(f32 *)((u8 *)arg0 + 0x40) = x + (*(f32 *)((u8 *)arg0 + 0x40) - x) * blend;
-    *(f32 *)((u8 *)arg0 + 0x44) = y + (*(f32 *)((u8 *)arg0 + 0x44) - y) * blend;
-    *(f32 *)((u8 *)arg0 + 0x48) = z + (*(f32 *)((u8 *)arg0 + 0x48) - z) * blend;
-    if (motion[0x24] != 0) {
-        collisionPosition[0] = x;
-        collisionPosition[1] = oldY - *(f32 *)((u8 *)arg0 + 0x30);
-        collisionPosition[2] = *(f32 *)((u8 *)arg0 + 0x3C);
-        if (func_15046C80(collisionPosition, 0,
-                         *(f32 *)((u8 *)arg0 + 0x38) - *(f32 *)((u8 *)arg0 + 0x30),
-                         (u8 *)arg0 + 0x78) != 0) {
+    motion->velocity.x *= 0.25f * D_800BE9A4;
+    motion->velocity.z *= 0.25f * D_800BE9A4;
+    displacementX = (motion->velocity.x + previousX) * 0.5f * D_800BE9A4;
+    displacementY = motion->velocity.y * D_800BE9A4 + motion->fieldC * D_800BE9A4 * D_800BE9A4 * 0.5f;
+    displacementZ = (motion->velocity.z + previousZ) * 0.5f * D_800BE9A4;
+    motion->velocity.y += motion->fieldC * D_800BE9A4;
+    arg0->position.x += displacementX;
+    arg0->position.y += displacementY;
+    arg0->position.z += displacementZ;
+    arg0->previous.x += displacementX;
+    arg0->previous.y += displacementY;
+    arg0->previous.z += displacementZ;
+    arg0->previous.x = arg0->position.x + (arg0->previous.x - arg0->position.x) * 0.70600003f;
+    arg0->previous.y = arg0->position.y + (arg0->previous.y - arg0->position.y) * 0.70600003f;
+    arg0->previous.z = arg0->position.z + (arg0->previous.z - arg0->position.z) * 0.70600003f;
+    if (motion->field24 != 0) {
+        collisionPosition[0] = arg0->position.x;
+        collisionPosition[1] = oldY - arg0->unk_30;
+        collisionPosition[2] = arg0->position.z;
+        if (func_15046C80(collisionPosition, 0, arg0->position.y - arg0->unk_30, &arg0->unk_78) != 0) {
             effectPosition[0] = collisionPosition[0];
+            effectPosition[1] = arg0->unk_78 + 5.0f;
             effectPosition[2] = collisionPosition[2];
-            effectPosition[1] = *(f32 *)((u8 *)arg0 + 0x78) + 5.0f;
-            effectSize = (*(f32 *)(motion + 0x14) + *(f32 *)(motion + 0x1C) * 0.5f +
-                          (*(f32 *)(motion + 0x18) + *(f32 *)(motion + 0x20) * 0.5f)) * 0.5f;
+            effectSize = ((motion->field14 + motion->field1C * 0.5f) + (motion->field18 + motion->field20 * 0.5f)) * 0.5f;
             if (func_150ADA20() & 1) {
-                func_151D9B8C(motion[0x25], effectSize * D_800AA2F4,
-                             *((u8 *)arg0 + 0x5C), (s32)((u8 *)arg0 + 0x7C),
-                             effectPosition, 0x64, 0, 1, 0,
-                             *((u8 *)arg0 + 0xC), *((u8 *)arg0 + 1));
+                func_151D9B8C(motion->field25, effectSize * 1.7f, arg0->unk_5C, (s32)arg0->unk_7C,
+                              effectPosition, 0x64, 0, 1, 0, arg0->unk_0C, arg0->unk_01);
             } else {
-                func_151DAB58(motion[0x25], effectSize * D_800AA2F8,
-                             *((u8 *)arg0 + 0x5C), effectPosition, 1,
-                             *((u8 *)arg0 + 0xC), *((u8 *)arg0 + 1));
+                func_151DAB58(motion->field25, effectSize * 0.68f, arg0->unk_5C, effectPosition, 1,
+                              arg0->unk_0C, arg0->unk_01);
             }
             alive = 0;
         }
     }
     return alive;
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_151B118C */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_1DD500/func_151B118C.s")
 s32 func_151B1478(void *arg0) {
     s16 temp_v0;
     s32 temp_v1;

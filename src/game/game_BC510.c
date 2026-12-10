@@ -11,9 +11,7 @@
  * Boundary evidence: docs/evidence/boundaries/game/mapping/game_remaining_upstream_c_groups.md
  *
  * TODO: Implement these source-unit functions:
- * - func_1508F9F4
  * - func_1509093C
- * - func_150911F4
  * - func_150918EC
  * - func_15093B58
  *
@@ -228,49 +226,68 @@ void func_1508F9C4(void) {
     D_800D2456 += 1;
 }
 
-extern u8 D_800CC2D0[];
+typedef struct GameBC510Player {
+    u8 unk_00[0xAD];
+    u8 unk_AD;
+    u8 unk_AE[4];
+    u16 unk_B2;
+} GameBC510Player;
+
+extern GameBC510Player D_800CC2D0;
 extern s32 D_800BE9E4;
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_1508F9F4 CURRENT (4979) */
 void func_1508F9F4(void) {
     GameBC510Entry *entry;
     s32 timer;
+    // RULE-EXCEPTION: uninitialised read, enabled stays unset when duration != 0 (lw t2,0x44(sp) at 0x1508FB30 reads a slot stored only on the other paths); enabled = 1 there scores 1600
     s32 enabled;
+    // RULE-EXCEPTION: reuse, value holds the D_800D24C0 countdown and then the player level (lui v1,%hi(D_800CC2D0) at 0x1508FA28 moves); a separate counter local scores 729
     s32 value;
+    // RULE-EXCEPTION: uninitialised read, duration stays unset when value < 0x5B (lw s7,0x3C(sp) at 0x1508FABC reloads its never-stored slot); duration = 0 there scores 347
     s32 duration;
-    s32 i;
     s32 step;
-    f32 wave;
+    s32 k;
 
-    if (D_800D24C0 != 0) {
-        timer = D_800D24C0 - D_800BE9E4;
-        if (timer < 0) timer = 0;
-        D_800D24C0 = timer;
+    value = D_800D24C0;
+    if (value != 0) {
+        // RULE-EXCEPTION: in-place update, value is decremented after the copy (lui v1,%hi(D_800CC2D0) at 0x1508FA28 moves); value = D_800D24C0 - D_800BE9E4 inside the test scores 750
+        value -= D_800BE9E4;
+        if (value < 0) {
+            value = 0;
+        }
+        D_800D24C0 = value;
     }
-    if (D_800CC2D0[0xAD] != 0) {
-        value = *(u16 *)(D_800CC2D0 + 0xB2);
+    if (D_800CC2D0.unk_AD != 0) {
+        value = D_800CC2D0.unk_B2;
     } else {
         value = 0;
     }
-    /* The original leaves enabled and duration unset on some paths. */
     if (value >= 0x5B) {
         duration = value / 240;
-        if (duration >= 7) duration = 6;
+        if (duration >= 7) {
+            duration = 6;
+        }
+        // RULE-EXCEPTION: in-place update, duration steps through 6 - duration and * 9 in s7 (bnez at; li t8,6 at 0x1508FA90); (6 - duration) * 9 scores 1475
         duration = 6 - duration;
         duration *= 9;
-        if (duration == 0) enabled = 0;
+        if (duration == 0) {
+            enabled = 0;
+        }
     } else {
         enabled = 0;
     }
-    entry = (GameBC510Entry *)D_800D2460;
-    do {
+    for (k = 0; k < 6; k++) {
+        entry = &D_800D2460[k];
         if (entry->state == 2) {
-            timer = entry->timer - D_800BE9E4;
-            if (timer <= 0) {
-                timer = 6;
+            s32 left = entry->timer;
+
+            // RULE-EXCEPTION: in-place update, left is decremented after the copy (lh v0,0xA(s0) at 0x1508FAE0 moves); a combined initializer scores 465
+            left -= D_800BE9E4;
+            if (left <= 0) {
+                left = 6;
                 entry->state = 3;
             }
-            entry->timer = timer;
+            entry->timer = left;
         }
         switch (entry->state) {
         case 0:
@@ -281,57 +298,66 @@ void func_1508F9F4(void) {
                 entry->y = 0x60;
                 entry->size = 0;
                 entry->acceleration = 0;
-                value = func_150ADA20();
-                entry->angle = value;
+                entry->angle = func_150ADA20();
                 entry->radius = 0x500;
-                entry->originX = 0xFC - ((s32)(func_15048A40(value) * (f32)entry->radius) >> 8);
+                entry->originX = 0xFC - ((s32)(func_15048A40(entry->angle) * (f32)entry->radius) >> 8);
                 entry->phase = 0;
                 entry->timer = duration;
             }
             break;
-        case 1:
-            timer = entry->size + D_800BE9E4 * 200;
-            if (timer >= 0x666) {
+        case 1: {
+            s32 size = entry->size;
+
+            // RULE-EXCEPTION: in-place update, size grows after the copy (lw t2,0(s2) at 0x1508FB14 moves); a combined initializer scores 315
+            size += D_800BE9E4 * 200;
+            if (size >= 0x666) {
                 entry->state = 2;
-                timer = 0x666;
+                size = 0x666;
             }
-            entry->size = timer;
-            break;
-        case 2:
-            step = D_800BE9E4;
-            value = entry->acceleration;
-            i = 0;
-            if (value < 0x20) {
-                value += step;
-                if (value >= 0x21) value = 0x20;
-                entry->acceleration = value;
-                value = (u8)value;
-            }
-            entry->y -= (step * value) >> 4;
-            timer = entry->size;
-            if (step > 0) {
-                do {
-                    i++;
-                    timer = (timer * 0x104) >> 8;
-                } while (i < step);
-            }
-            entry->size = timer;
-            value = entry->angle + step * 5;
-            entry->angle = value;
-            entry->radius += step * 30;
-            wave = func_15048A40(value) * (f32)entry->radius;
-            entry->phase += D_800BE9E4 * 10;
-            entry->x = ((s32)wave >> 8) + entry->originX;
-            break;
-        case 3:
-            if (entry->timer == 0) entry->state = 0;
+            entry->size = size;
             break;
         }
-        entry++;
-    } while (entry != (GameBC510Entry *)&D_800D24C0);
+        case 2: {
+            s32 i;
+            s32 accel;
+
+            step = D_800BE9E4;
+            accel = entry->acceleration;
+            i = 0;
+            if (accel < 0x20) {
+                accel += step;
+                if (accel >= 0x21) {
+                    accel = 0x20;
+                }
+                entry->acceleration = accel;
+            }
+            {
+                s32 y = entry->y;
+
+                // RULE-EXCEPTION: in-place update, y drops after the copy (lh t4,0xA(s0) at 0x1508FB24 moves); a combined initializer scores 250
+                y -= (step * entry->acceleration) >> 4;
+                entry->y = y;
+            }
+            timer = entry->size;
+            while (i < step) {
+                i++;
+                timer = (timer * 0x104) >> 8;
+            }
+            entry->size = timer;
+            entry->angle += step * 5;
+            entry->radius += step * 30;
+            entry->x = ((s32)(func_15048A40(entry->angle) * entry->radius) >> 8) + entry->originX;
+            entry->phase += D_800BE9E4 * 10;
+        }
+            break;
+        case 3:
+            if (entry->timer == 0) {
+                entry->state = 0;
+            }
+            break;
+        }
+    }
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_1508F9F4 */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_BC510/func_1508F9F4.s")
 typedef struct GameBC510Command {
     u32 w0;
     u32 w1;
@@ -586,7 +612,6 @@ GameBC510Command *func_15090630(GameBC510Command *dl) {
 #pragma GLOBAL_ASM("asm/nonmatchings/game_BC510/func_1509093C.s")
 void func_15043D90(s32, f32, f32, f32, f32, f32, f32, f32, f32, f32);
 extern u8 D_80083440[], D_800835C0[], D_80084160[], D_80084190[];
-extern f32 D_8009DD40, D_8009DD44, D_8009DD48;
 
 typedef struct GameBC510DisplayState {
     u8 matrices[0x80];
@@ -599,64 +624,58 @@ typedef struct GameBC510DisplayState {
     u8 padB8[2];
     u8 alpha;
 } GameBC510DisplayState;
-extern u8 D_800D24C8[];
+extern GameBC510DisplayState D_800D24C8;
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_150911F4 CURRENT (2853) */
 GameBC510Command *func_150911F4(GameBC510Command *dl) {
-    s32 resource0, resource1, resource2, resource3;
-    s32 address;
+    s32 address0, address1, address2, address3;
+    f32 x;
     s32 loaded;
-    GameBC510DisplayState *state;
+    f32 y;
+    // RULE-EXCEPTION: frame, the reference reserves one more named home below &loaded (sp+0x90) that no instruction touches; without this local the frame is 0xa0 not 0xa8 (score 30); z = 0.0f or an unused word also score 0; address0..3 are real call results that likewise fill homes (one shared address scores 30, frame 0x98)
+    f32 scale = 4.05f;
 
-    state = (GameBC510DisplayState *)(u32)D_800D24C8;
-    if (state->alpha == 0) {
+    if (D_800D24C8.alpha == 0) {
         return dl;
     }
-    { GameBC510Command *packet = dl++; packet->w0 = 0xDE000000; packet->w1 = (u32)D_80084160; }
-    { GameBC510Command *packet = dl++; packet->w0 = 0xD9FFFFFF; packet->w1 = 0x400; }
-    { GameBC510Command *packet = dl++; packet->w0 = 0xD9F1FDFE; packet->w1 = 0; }
-    { GameBC510Command *packet = dl++; packet->w0 = 0xD9BDFFFF; packet->w1 = 0; }
-    if (state->alpha < 0xFF) {
-        { GameBC510Command *packet = dl++; packet->w0 = 0xDB060020; packet->w1 = (u32)D_80083440; }
+    gSPDisplayList(dl++, D_80084160);
+    gSPSetGeometryMode(dl++, 0x400);
+    gSPClearGeometryMode(dl++, 0x0E0201);
+    gSPClearGeometryMode(dl++, 0x420000);
+    if (D_800D24C8.alpha < 0xFF) {
+        gSPSegment(dl++, 8, D_80083440);
     } else {
-        { GameBC510Command *packet = dl++; packet->w0 = 0xDB060020; packet->w1 = (u32)D_800835C0; }
+        gSPSegment(dl++, 8, D_800835C0);
     }
-    func_15043D90((s32)(state->matrices + (D_800BE9C0 << 6)),
-                  -1.0f - state->x, -11.0f + state->y, 0.0f,
-                  D_8009DD40, D_8009DD40, D_8009DD40,
-                  D_8009DD44, 152.0f, D_8009DD48);
-    { GameBC510Command *packet = dl++; packet->w0 = 0xDA380003; packet->w1 = (u32)(state->matrices + (D_800BE9C0 << 6)); }
-    { GameBC510Command *packet = dl++; packet->w0 = 0xF8000000; packet->w1 = 0xFF; }
-    { GameBC510Command *packet = dl++; packet->w0 = 0xFA00F200; packet->w1 = 0; }
-    { GameBC510Command *packet = dl++; packet->w0 = 0xFB000000; packet->w1 = state->alpha; }
-    { GameBC510Command *packet = dl++; packet->w0 = 0xDB06000C; packet->w1 = (u32)(state->matrices + (D_800BE9C0 << 6)); }
-    { GameBC510Command *packet = dl++; packet->w0 = 0xDB060004; packet->w1 = state->buffers[D_800BE9C0]; }
-    resource0 = state->resources[0];
-    if (resource0 != 0) {
-        address = func_1510D0EC(resource0, &loaded, 3, 0);
-        { GameBC510Command *packet = dl++; packet->w0 = 0xdb060018; packet->w1 = address; }
+    y = -11.0f + D_800D24C8.y;
+    x = -1.0f - D_800D24C8.x;
+    func_15043D90((s32)(D_800D24C8.matrices + (D_800BE9C0 << 6)), x, y, 0.0f,
+                  scale, scale, scale, 667.0f, 152.0f, -1668.0f);
+    gSPMatrix(dl++, D_800D24C8.matrices + (D_800BE9C0 << 6), G_MTX_NOPUSH | G_MTX_LOAD | G_MTX_MODELVIEW);
+    gDPSetFogColor(dl++, 0, 0, 0, 0xFF);
+    gDPSetPrimColor(dl++, 0xF2, 0, 0, 0, 0, 0);
+    gDPSetEnvColor(dl++, 0, 0, 0, D_800D24C8.alpha);
+    gSPSegment(dl++, 3, D_800D24C8.matrices + (D_800BE9C0 << 6));
+    gSPSegment(dl++, 1, D_800D24C8.buffers[D_800BE9C0]);
+    if (D_800D24C8.resources[0]) {
+        address0 = func_1510D0EC(D_800D24C8.resources[0], &loaded, 3, 0);
+        gSPSegment(dl++, 6, address0);
     }
-    resource1 = state->resources[1];
-    if (resource1 != 0) {
-        address = func_1510D0EC(resource1, &loaded, 3, 0);
-        { GameBC510Command *packet = dl++; packet->w0 = 0xdb06001c; packet->w1 = address; }
+    if (D_800D24C8.resources[1]) {
+        address1 = func_1510D0EC(D_800D24C8.resources[1], &loaded, 3, 0);
+        gSPSegment(dl++, 7, address1);
     }
-    resource2 = state->resources[2];
-    if (resource2 != 0) {
-        address = func_1510D0EC(resource2, &loaded, 3, 0);
-        { GameBC510Command *packet = dl++; packet->w0 = 0xdb060028; packet->w1 = address; }
+    if (D_800D24C8.resources[2]) {
+        address2 = func_1510D0EC(D_800D24C8.resources[2], &loaded, 3, 0);
+        gSPSegment(dl++, 10, address2);
     }
-    resource3 = state->resources[3];
-    if (resource3 != 0) {
-        address = func_1510D0EC(resource3, &loaded, 3, 0);
-        { GameBC510Command *packet = dl++; packet->w0 = 0xdb06002c; packet->w1 = address; }
+    if (D_800D24C8.resources[3]) {
+        address3 = func_1510D0EC(D_800D24C8.resources[3], &loaded, 3, 0);
+        gSPSegment(dl++, 11, address3);
     }
-    { GameBC510Command *packet = dl++; packet->w0 = 0xDE000000; packet->w1 = state->displayList; }
-    { GameBC510Command *packet = dl++; packet->w0 = 0xDE000000; packet->w1 = (u32)D_80084190; }
+    gSPDisplayList(dl++, D_800D24C8.displayList);
+    gSPDisplayList(dl++, D_80084190);
     return dl;
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_150911F4 */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_BC510/func_150911F4.s")
 s32 func_1510D0EC(s32, s32 *, s32, s32);
 extern u8 D_D16;
 

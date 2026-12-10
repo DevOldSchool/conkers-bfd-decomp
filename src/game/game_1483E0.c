@@ -6,10 +6,7 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_dense_pointer_families.md
  *
  * TODO: Implement these source-unit functions:
- * - func_1511B51C
- * - func_1511B7D4
  * - func_1511BEBC
- * - func_1511D394
  *
  * Unmatched members use generated GLOBAL_ASM placeholders below.
  */
@@ -236,30 +233,31 @@ void func_1518804C(s32, f32);
 extern f32 D_800A31BC, D_800A31C0, D_800A31C4, D_800A31C8;
 extern u8 D_800BE9B4;
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_1511B51C CURRENT (1528) */
 void func_1511B51C(Game1483E0Rotation *arg0) {
-    s32 target;
+    f32 velocity;
+    f32 desired;
+    f32 angle;
+    f32 difference;
+    f32 restitution;
+    f32 acceleration;
     s32 mode;
-    f32 original;
-    f32 desired, angle, velocity, restitution, acceleration;
-    f32 difference, fraction;
-    s32 sound, index;
-    u32 flags;
+    s32 sound;
+    s32 target;
+    f32 fraction;
 
     target = ((s16 *)&arg0->flags)[1];
     mode = arg0->mode & 3;
-    original = (f32)target;
-    desired = original;
+    desired = target;
     angle = arg0->angle;
     velocity = arg0->velocity;
-    if ((mode == 0) || (mode == 1)) {
+    if (mode == 0 || mode == 1) {
         desired = 0.0f;
     }
-    if ((mode == 0) || (mode == 3)) {
+    if (mode == 0 || mode == 3) {
         angle = desired;
         velocity = 0.0f;
     }
-    if ((angle != desired) || (velocity != 0.0f)) {
+    if (angle != desired || velocity != 0.0f) {
         restitution = arg0->restitution;
         if (restitution == 0.0f) {
             restitution = D_800A31BC;
@@ -268,6 +266,8 @@ void func_1511B51C(Game1483E0Rotation *arg0) {
         if (acceleration == 0.0f) {
             acceleration = 0.5f;
         }
+        // RULE-EXCEPTION: compiler-deleted test, emits no compare but keeps the add.s duplicated in the delay slot of the default-acceleration bc1fl at 0x1511B5CC and the frame at 0x50; without it $f20 is saved and the frame is 0x58 (score 1231); an empty velocity == 0.0f test also scores 0, volatile acceleration scores 3197
+        if (acceleration == 0.0f) {}
         angle += velocity;
         difference = func_15048A70(angle, desired);
         if (fabsf(difference) < fabsf(velocity)) {
@@ -291,30 +291,25 @@ void func_1511B51C(Game1483E0Rotation *arg0) {
         } else if (angle >= 360.0f) {
             angle -= 360.0f;
         }
-        flags = arg0->mode & 0xFFFC;
-        arg0->mode = flags;
-        arg0->mode = flags | mode;
+        arg0->mode &= ~3;
+        arg0->mode |= mode;
     }
     arg0->velocity = velocity;
-    if ((D_800BE9B4 != 0) || (angle != arg0->angle)) {
+    if (D_800BE9B4 != 0 || angle != arg0->angle) {
         arg0->angle = angle;
         sound = (arg0->flags >> 24) & 0xFF;
-        if ((sound != 0) && (target != 0)) {
-            index = sound - 1;
-            fraction = fabsf((angle - original) / original);
-            func_1518804C(index, fraction);
-            func_15173C60((s32)((1.0f - fraction) * 255.0f), index);
+        if (sound != 0 && target != 0) {
+            fraction = fabsf((angle - (f32)target) / (f32)target);
+            func_1518804C(sound - 1, fraction);
+            func_15173C60((1.0f - fraction) * 255.0f, sound - 1);
         }
     }
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_1511B51C */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_1483E0/func_1511B51C.s")
 
 f32 func_15047C00(f32);
 f32 func_15047D60(f32);
 extern u8 D_800A2F70;
 extern u8 D_800A2F71[];
-extern f32 D_800A31CC;
 extern u8 D_800BE9C0;
 
 typedef struct Game1483E0RotateVertex {
@@ -335,68 +330,62 @@ typedef struct Game1483E0RotateMesh {
     u8 pad40[0x3C];
     s32 updates;
     f32 previous[2];
+    u8 unk_88[0x18];
 } Game1483E0RotateMesh;
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_1511B7D4 CURRENT (3548) */
 void func_1511B7D4(Game1483E0RotateMesh *mesh) {
-    u8 *saved_pairs;
-    Game1483E0RotateMesh *neighbors[2];
     u8 *pairs;
     s32 count;
     s32 dx, dy;
-    f32 angle, sine, cosine, scale;
-    f32 x, y;
-    Game1483E0RotateMesh *neighbor;
-    Game1483E0RotateVertex *source;
-    Game1483E0RotateVertex *output;
-    s32 offset;
-    s16 z;
-    s32 rotated_x, rotated_y;
+    f32 angle, sine, cosine;
+    s32 x, y;
+    s32 rotated_y;
+    s32 z;
+    Game1483E0RotateMesh *neighbors[2];
 
     count = 0;
+    // RULE-EXCEPTION: uninitialised read, pairs and neighbors are set only when flags == 0 and the reference reloads their homes on both paths (0x1511B838 lw $t9,0x5C($sp); 0x1511B840 lw $s4,0x8C($sp); 0x1511B848 lw $t0,0x60($sp)); setting them unconditionally scores 1259
     if (mesh->flags == 0) {
+        pairs = D_800A2F71;
         count = D_800A2F70;
-        neighbors[0] = (Game1483E0RotateMesh *)((u8 *)mesh - 0xA0);
-        neighbors[1] = (Game1483E0RotateMesh *)((u8 *)mesh - 0x140);
-        saved_pairs = D_800A2F71;
+        neighbors[0] = mesh - 1;
+        neighbors[1] = mesh - 2;
     }
-    pairs = saved_pairs;
     if (mesh->previous[0] != neighbors[0]->angle ||
         mesh->previous[1] != neighbors[1]->angle) {
         mesh->previous[0] = neighbors[0]->angle;
-        mesh->updates = 2;
         mesh->previous[1] = neighbors[1]->angle;
+        mesh->updates = 2;
     }
     if (mesh->updates != 0) {
         mesh->updates--;
-        if (count != 0) {
-            count--;
-            scale = D_800A31CC;
-            do {
-                neighbor = neighbors[pairs[1]];
-                dx = neighbor->x - mesh->x;
-                angle = -neighbor->angle * scale;
-                dy = neighbor->y - mesh->y;
-                sine = func_15047D60(angle);
-                cosine = func_15047C00(angle);
-                offset = pairs[0] * 0x10;
-                source = (Game1483E0RotateVertex *)((u8 *)mesh->source + offset);
-                y = (f32)(source->y - dy);
-                x = (f32)(source->x - dx);
-                output = (Game1483E0RotateVertex *)((u8 *)mesh->buffers[D_800BE9C0] + offset);
-                z = source->z + mesh->z;
-                rotated_y = (s32)(y * cosine - x * sine) + dy + mesh->y;
-                rotated_x = (s32)(y * sine + x * cosine) + dx + mesh->x;
-                pairs += 2;
-                output->x = rotated_x;
-                mesh->buffers[D_800BE9C0][pairs[-2]].y = rotated_y;
-                mesh->buffers[D_800BE9C0][pairs[-2]].z = z;
-            } while (count-- != 0);
+        while (count--) {
+            dx = neighbors[pairs[1]]->x - mesh->x;
+            angle = -neighbors[pairs[1]]->angle * 0.017453292f;
+            dy = neighbors[pairs[1]]->y - mesh->y;
+            sine = func_15047D60(angle);
+            cosine = func_15047C00(angle);
+            // RULE-EXCEPTION: reuse, x, y and z hold the vertex while it is moved to the pivot, rotated and moved back (0x1511B924 subu $v1,$v1,$s2; 0x1511B92C subu $v0,$v0,$s1; 0x1511B964 addu $a1,$a1,$t7; 0x1511B99C addu $v0,$v0,$s1 update in place); one expression per coordinate scores 845 (x), 835 (y), 1511 (z), 590 (rotated x), 695 (rotated y)
+            x = mesh->source[pairs[0]].x;
+            y = mesh->source[pairs[0]].y;
+            z = mesh->source[pairs[0]].z;
+            x -= dx;
+            y -= dy;
+            rotated_y = (f32)y * cosine - (f32)x * sine;
+            x = (f32)y * sine + (f32)x * cosine;
+            y = rotated_y;
+            x += dx;
+            y += dy;
+            x += mesh->x;
+            y += mesh->y;
+            z += mesh->z;
+            mesh->buffers[D_800BE9C0][pairs[0]].x = x;
+            mesh->buffers[D_800BE9C0][pairs[0]].y = y;
+            mesh->buffers[D_800BE9C0][pairs[0]].z = z;
+            pairs += 2;
         }
     }
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_1511B7D4 */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_1483E0/func_1511B7D4.s")
 
 /* Call context: func_15188010: unique active project prototype */
 void func_15188010(s32, f32 *);
@@ -858,7 +847,135 @@ void func_1511CB44(Game1483E0Flame *arg0) {
         }
     }
 }
-#pragma GLOBAL_ASM("asm/nonmatchings/game_1483E0/func_1511D394.s")
+
+typedef struct Game1483E0ScrollEntry {
+    f32 rate;
+    f32 step;
+    u16 base;
+    u16 scale;
+    u8 phase;
+    u8 unk_D;
+    u16 amplitude;
+    u8 speed;
+    u8 counter;
+    u8 unk_12[2];
+} Game1483E0ScrollEntry;
+
+typedef struct Game1483E0ScrollMesh {
+    u8 unk_00[0x16];
+    u16 count;
+    u8 unk_18[8];
+    Game1483E0UvVertex *buffers[2];
+    Game1483E0UvVertex *source;
+    u8 unk_2C[0x10];
+    s32 flags;
+    u8 unk_40[0x3C];
+    s16 *coords;
+    f32 velocity;
+    f32 position;
+    u8 unk_88[2];
+    u8 alpha;
+} Game1483E0ScrollMesh;
+
+typedef struct Game1483E0ScrollTarget {
+    u8 unk_0[4];
+    u16 angle;
+} Game1483E0ScrollTarget;
+
+typedef struct Game1483E0ScrollOwner {
+    u8 unk_0[0x7C];
+    Game1483E0ScrollTarget *target;
+} Game1483E0ScrollOwner;
+
+extern Game1483E0ScrollEntry D_80089444[];
+
+void func_1511D394(Game1483E0ScrollMesh *arg0) {
+    Game1483E0ScrollTarget *target;
+    Game1483E0ScrollOwner *owner;
+    s32 id;
+    u8 phase;
+    // RULE-EXCEPTION: frame, the reference reserves a home at 0x64 that no instruction touches; without this local the frame is 0x70 not 0x78 (score 150); an alpha temp or walking cursor pointer there also scores 0
+    f32 sine;
+    f32 wave;
+    f32 delta;
+    s32 shift;
+    s32 scale;
+    s32 base;
+    s32 amplitude;
+    s32 i;
+    s16 *coords;
+    Game1483E0ScrollEntry *entry;
+    f32 rate;
+    s32 reset;
+    f32 diff;
+    f32 step;
+    u8 angle;
+
+    id = arg0->flags & 0xFF;
+    owner = func_151149AC(id);
+    if (owner == NULL) {
+        return;
+    }
+    target = owner->target;
+    if (target == NULL) {
+        return;
+    }
+    entry = &D_80089444[(arg0->flags >> 8) & 0xFF];
+    scale = entry->scale;
+    base = entry->base;
+    phase = entry->phase;
+    rate = entry->rate;
+    step = entry->step;
+    amplitude = entry->amplitude;
+    if (arg0->coords == NULL) {
+        arg0->coords = coords = func_10003C40(arg0->count * 2, 1, 0, 0);
+        for (i = 0; i < arg0->count; i++) {
+            coords[i] = arg0->source[i].s;
+        }
+        entry->counter = 0;
+        reset = 1;
+    } else {
+        coords = arg0->coords;
+        reset = 0;
+    }
+    angle = target->angle >> 8;
+    sine = func_150489B0(angle + phase);
+    wave = (sine + 1.0f) * 0.5f;
+    delta = (func_15048A40(angle + phase) + 0.5f) * 0.5f;
+    if (reset) {
+        arg0->position = wave;
+        arg0->velocity = 0.0f;
+    } else {
+        diff = (wave - arg0->position) * rate;
+        if (diff > 0.0f) {
+            arg0->velocity += step;
+            if (diff < arg0->velocity) {
+                arg0->velocity = diff;
+            }
+        } else {
+            arg0->velocity -= step;
+            if (arg0->velocity < diff) {
+                arg0->velocity = diff;
+            }
+        }
+        arg0->position += arg0->velocity;
+    }
+    shift = arg0->position * scale;
+    // RULE-EXCEPTION: in-place update, the reference reloads base after the conversion (0x25C lbu t7 before lw t5); (s32)(position * scale) + base scores 1245
+    shift += base;
+    // RULE-EXCEPTION: reuse, amplitude holds the scaled value in its own home 0x4C (sw/lw twice); a separate scaled local scores 3636
+    amplitude *= delta;
+    if (arg0->buffers[D_800BE9C0]->t > 0x800) {
+        amplitude -= 0x800;
+    }
+    for (i = 0; i < arg0->count; i++) {
+        arg0->buffers[D_800BE9C0][i].s = coords[i] - shift;
+        arg0->buffers[D_800BE9C0][i].t = arg0->buffers[!D_800BE9C0][i].t + amplitude;
+    }
+    entry->counter += D_800BE9E4 * 2;
+    arg0->alpha = (func_150489B0(entry->counter + entry->speed) + 1.0f) * 0.5f * 205.0f + 50.0f;
+}
+
 typedef struct Game1483E0WaveState {
     Game1483E0UvPair *coords;
     s32 field4;

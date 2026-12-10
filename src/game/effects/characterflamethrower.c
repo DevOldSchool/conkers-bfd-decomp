@@ -13,8 +13,6 @@
  * TODO: Implement these source-unit functions:
  * - func_15195AA8
  * - func_15196B4C
- * - func_1519897C
- * - func_15199C34
  *
  * Unmatched members use generated GLOBAL_ASM placeholders below.
  */
@@ -44,15 +42,37 @@ typedef struct CharacterFlamethrowerDispatch {
     s32 unk1C;
 } CharacterFlamethrowerDispatch;
 
+typedef struct CharacterFlamethrowerIdentityLink {
+    char unk_0[0x23D];
+    u8 unk_23D;
+} CharacterFlamethrowerIdentityLink;
+
+typedef struct CharacterFlamethrowerIdentityCounter {
+    char unk_0[0x58];
+    u8 unk_58;
+    char unk_59[0x151];
+    s16 unk_1AA;
+} CharacterFlamethrowerIdentityCounter;
+
 typedef struct CharacterFlamethrowerIdentity {
-    char pad0[0x14];
+    s32 unk_0;
+    char unk_4[0x10];
     Vec3f position;
     char pad20[0x1B];
     u8 unk3B;
-    char pad3C[0x3A];
+    char unk_3C[0x38];
+    u8 unk_74;
+    char unk_75;
     u16 unk76;
     char pad78[0xC];
     u16 unk84;
+    char unk_86[0x14E];
+    s32 unk_1D4;
+    char unk_1D8[0x120];
+    u16 unk_2F8;
+    char unk_2FA[0x1E];
+    CharacterFlamethrowerIdentityLink *unk_318;
+    CharacterFlamethrowerIdentityCounter *unk_31C;
 } CharacterFlamethrowerIdentity;
 
 typedef struct CharacterFlamethrowerSlot {
@@ -84,14 +104,56 @@ typedef struct CharacterFlamethrowerEmitter {
     f32 unk8C;
 } CharacterFlamethrowerEmitter;
 
+typedef struct CharacterFlamethrowerSmokeEmitter {
+    Vec3f offset;
+    f32 rate;
+    f32 rate_range;
+    s32 fade;
+    s32 fade_range;
+    s16 life;
+    s16 life_range;
+    f32 size;
+    f32 size_range;
+    f32 speed;
+    f32 speed_range;
+    f32 spread;
+    f32 growth;
+    f32 growth_range;
+    s16 alpha;
+    s16 alpha_range;
+    s16 unk_40;
+    s16 unk_42;
+} CharacterFlamethrowerSmokeEmitter;
+
+typedef struct CharacterFlamethrowerParticleEmitter {
+    Vec3f offset;
+    f32 rate;
+    f32 rate_range;
+    s16 life;
+    s16 life_range;
+    s16 alpha;
+    s16 alpha_range;
+    f32 size;
+    f32 size_range;
+    f32 speed;
+    f32 speed_range;
+    f32 spread;
+    f32 unk_30;
+    f32 unk_34;
+    s16 unk_38;
+    s16 unk_3A;
+} CharacterFlamethrowerParticleEmitter;
+
 typedef struct CharacterFlamethrowerState {
     CharacterFlamethrowerIdentity *identity;
     u8 generation;
-    char pad5[0x1];
+    u8 joint;
     u8 flags6;
-    char pad7[0x19];
+    char unk_7;
+    Vec3f first;
+    Vec3f second;
     f32 gravity;
-    char pad24[0x4];
+    f32 unk_24;
     f32 unk28;
     f32 width;
     f32 size_rate;
@@ -115,17 +177,25 @@ typedef struct CharacterFlamethrowerState {
             u16 unk66;
         } jet;
     } kind;
-    char pad90[0xA0];
+    CharacterFlamethrowerSmokeEmitter smoke;
+    CharacterFlamethrowerParticleEmitter particle;
+    Vec3f unk_110;
+    Vec3f unk_11C;
+    f32 unk_128;
+    f32 unk_12C;
     u16 unk130;
     char pad132[2];
     f32 unk134;
-    char pad138[8];
+    f32 unk_138;
+    f32 unk_13C;
     f32 unk140;
     f32 texture144;
     void *unk148;
     f32 spacing;
     u8 flags150;
-    char pad151[7];
+    s8 unk_151;
+    s16 unk_152;
+    char unk_154[4];
     s32 unk158;
     s32 unk15C;
 } CharacterFlamethrowerState;
@@ -1680,103 +1750,116 @@ typedef struct CharacterFlamethrowerGroups {
     u8 ids[3];
 } CharacterFlamethrowerGroups;
 
+typedef struct CharacterFlamethrowerFlame {
+    u8 unk_00[0x8];
+    struct CharacterFlamethrowerFlame *next;
+    u8 unk_0C[0x85];
+    s8 unk_91;
+    s16 unk_92;
+    s32 unk_94;
+    Vec3f position;
+    u8 unk_A4[0x4];
+    f32 unk_A8;
+    u8 unk_AC[0x8];
+    f32 unk_B4;
+    f32 unk_B8;
+    u8 unk_BC[0xC];
+    f32 unk_C8;
+    u8 unk_CC[0x21];
+    u8 unk_ED;
+} CharacterFlamethrowerFlame;
+
+typedef struct CharacterFlamethrowerModelSlot {
+    s32 unk_00;
+    s32 unk_04;
+    s32 unk_08;
+    s32 unk_0C;
+    void *unk_10;
+} CharacterFlamethrowerModelSlot;
+
 extern CharacterFlamethrowerGroups D_8008F8A0;
-extern u8 D_800DCE50[];
+extern CharacterFlamethrowerFlame *D_800DCE50[];
 extern s8 D_800DD190;
-extern void *D_800DD198[];
-extern u8 D_800DDE80[];
+extern CharacterFlamethrowerFlame *D_800DD198[];
+extern CharacterFlamethrowerModelSlot D_800DDE80[];
 void func_15183ACC(s32);
 s32 func_1510F8D8(s32, s32, s32, s32 *);
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_1519897C CURRENT (3849) */
 s32 func_1519897C(CharacterFlamethrowerActor *arg0) {
-    s32 points;
+    CharacterFlamethrowerState *state;
+    CharacterFlamethrowerRibbonNode *points;
+    CharacterFlamethrowerIdentity *identity;
+    CharacterFlamethrowerIdentityCounter *control;
+    CharacterFlamethrowerFlame *node;
+    s32 index;
+    s32 i;
+    f32 x;
+    f32 y;
+    f32 z;
+    f32 dx;
+    f32 dy;
+    f32 dz;
+    f32 radius;
+    // RULE-EXCEPTION: frame, the reference reserves a home at sp+0x8C that no instruction touches; without this local the frame is 0xC0 not 0xC8 (score 74)
+    f32 distSq;
     CharacterFlamethrowerGroups groups;
     Vec3f position;
-    u8 *group;
-    register CharacterFlamethrowerIdentity *owner;
-    register void *control;
-    register void *node;
-    register void **slot;
-    register s32 index;
-    register s32 depth;
-    register f32 x;
-    register f32 y;
-    register f32 z;
-    register f32 dx;
-    register f32 dy;
-    register f32 dz;
-    register f32 radius;
-    register u8 *point;
 
-    points = (s32)arg0->points;
+    state = arg0->state;
+    points = arg0->points;
     groups = D_8008F8A0;
-    owner = arg0->state->identity;
-    control = *(void **)((u8 *)owner + 0x31C);
-    if (control == 0) {
+    identity = state->identity;
+    control = identity->unk_31C;
+    if (control == NULL) {
         return 0;
     }
-    if (*(u8 *)((u8 *)control + 0x58) != 1) {
-        *(u16 *)((u8 *)owner + 0x2F8) &= 0xFEFF;
+    if (control->unk_58 != 1) {
+        identity->unk_2F8 &= 0xFEFF;
         return 0;
     }
-    group = groups.ids;
-    do {
-        control = *(void **)(D_800DCE50 + *group * 4);
-        node = control;
-        if (control != 0) {
+    for (i = 0; i < 3; i++) {
+        if (D_800DCE50[groups.ids[i]] != NULL) {
+            node = D_800DCE50[groups.ids[i]];
             index = arg0->point_end;
-            depth = D_800DD190 + 1;
-            D_800DD190 = depth;
-            if (control != 0) {
-                slot = &D_800DD198[(s8)depth];
-                do {
-                    *slot = *(void **)((u8 *)node + 8);
-                    x = *(f32 *)((u8 *)node + 0x98);
-                    y = *(f32 *)((u8 *)node + 0x9C);
-                    z = *(f32 *)((u8 *)node + 0xA0);
-                    if (index != arg0->point_index) {
-                        do {
-                            index--;
-                            if (index < 0) {
-                                index = arg0->point_capacity - 1;
-                            }
-                            point = (u8 *)(points + index * 0x24);
-                            position = *(Vec3f *)point;
-                            dx = position.x - x;
-                            radius = *(f32 *)(point + 0x18);
-                            dy = position.y - y;
-                            dz = position.z - z;
-                            if (dx * dx + dy * dy + dz * dz < radius * radius + 900.0f) {
-                                func_15183ACC(5);
-                                func_15168B10((s32)node, 0x18);
-                                dx = *(f32 *)((u8 *)node + 0x98);
-                                dy = *(f32 *)((u8 *)node + 0x9C);
-                                dz = *(f32 *)((u8 *)node + 0xA0);
-                                *(s8 *)((u8 *)node + 0xED) = 5;
-                                *(s16 *)((u8 *)node + 0x92) = 9;
-                                *(f32 *)((u8 *)node + 0xB8) = 40.0f;
-                                *(f32 *)((u8 *)node + 0xA8) = 40.0f;
-                                *(f32 *)((u8 *)node + 0xB4) = 0.0f;
-                                *(s32 *)((u8 *)node + 0x94) = *(s32 *)(D_800DDE80 + 0x6C);
-                                depth = func_1510F8D8((s32)dx, (s32)dy, (s32)dz, 0);
-                                *(s8 *)((u8 *)node + 0x91) = 4;
-                                *(f32 *)((u8 *)node + 0xC8) = (f32)depth;
-                            }
-                        } while (index != arg0->point_index);
-                        slot = &D_800DD198[D_800DD190];
+            D_800DD190++;
+            while (node != NULL) {
+                D_800DD198[D_800DD190] = node->next;
+                x = node->position.x;
+                y = node->position.y;
+                z = node->position.z;
+                while (index != arg0->point_index) {
+                    index--;
+                    if (index < 0) {
+                        index = arg0->point_capacity - 1;
                     }
-                    node = *slot;
-                } while (node != 0);
+                    position = points[index].position;
+                    radius = points[index].width;
+                    dx = position.x - x;
+                    dy = position.y - y;
+                    dz = position.z - z;
+                    distSq = dx * dx + dy * dy + dz * dz;
+                    // RULE-EXCEPTION: loop form, the continue guard adds the loop block that keeps points memory-resident at sp+0xC0 (sw $t6/lw) like the reference; an if-body scores 1500
+                    if (!(distSq < radius * radius + 900.0f)) {
+                        continue;
+                    }
+                    func_15183ACC(5);
+                    func_15168B10(node, 0x18);
+                    node->unk_ED = 5;
+                    node->unk_94 = D_800DDE80[5].unk_08;
+                    node->unk_92 = 9;
+                    node->unk_B8 = 40.0f;
+                    node->unk_A8 = 40.0f;
+                    node->unk_B4 = 0.0f;
+                    node->unk_C8 = func_1510F8D8(node->position.x, node->position.y, node->position.z, NULL);
+                    node->unk_91 = 4;
+                }
+                node = D_800DD198[D_800DD190];
             }
             D_800DD190--;
         }
-        group++;
-    } while (group != groups.ids + 3);
+    }
     return 1;
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_1519897C */
-#pragma GLOBAL_ASM("asm/nonmatchings/effects/characterflamethrower/func_1519897C.s")
 void func_15198C60(void) {
     func_10010F30(0x1AA, 0x7FFF, 0x40, 0, 0);
 }
@@ -1825,9 +1908,9 @@ typedef struct {
     f32 size;
     Vec3f velocity;
     f32 growth;
-    u8 pad14[4];
+    f32 unk_14;
     u8 red, green, blue, alpha;
-    u8 pad1C[4];
+    s16 unk_1C, unk_1E;
 } CharacterFlamethrowerBurstMotion;
 extern CharacterFlamethrowerBurstPreset D_800A8728[];
 f32 func_150ADA68(void);
@@ -2326,7 +2409,319 @@ s32 func_15199A10(CharacterFlamethrowerActor *arg0) {
     }
     return 1;
 }
-#pragma GLOBAL_ASM("asm/nonmatchings/effects/characterflamethrower/func_15199C34.s")
+typedef struct CharacterFlamethrowerSmokeParticle {
+    s32 config;
+    s32 mode;
+    s16 kind;
+    s16 lifetime;
+    s32 unk_C;
+    s32 unk_10;
+    u8 colors[10];
+    s16 unk_1E;
+    s16 unk_20;
+    s16 unk_22;
+    f32 scale;
+    f32 width;
+    f32 height;
+    Vec3f position;
+    Vec3f vector1;
+    Vec3f velocity;
+    f32 unk_54;
+    u32 flags;
+    s32 unk_5C;
+    s8 bytes[6];
+    u8 unk_66;
+    u8 unk_67;
+    s16 unk_68;
+    u8 unk_6A[2];
+    f32 unk_6C;
+} CharacterFlamethrowerSmokeParticle;
+
+typedef struct CharacterFlamethrowerSmokeSpawn {
+    Vec3f position;
+    s16 life;
+    s16 enabled;
+    s32 active;
+    s8 unk_14;
+    u8 fade;
+    u8 unk_16[2];
+    s32 unk_18;
+} CharacterFlamethrowerSmokeSpawn;
+
+typedef struct CharacterFlamethrowerFlashEvent {
+    u8 type;
+    u8 unk_1;
+    s16 duration;
+    u8 field4;
+    u8 field5;
+    s8 field6;
+    u8 unk_7;
+} CharacterFlamethrowerFlashEvent;
+
+void func_15145740(void *, Vec3f *, Vec3f *, Vec3f *, f32);
+s32 func_15146078(f32 *, Vec3f *, Vec3f *);
+void *func_151D8868(u8 *, s32, u8, s32);
+
+s32 func_15199C34(CharacterFlamethrowerActor *arg0) {
+    CharacterFlamethrowerState *state;
+    CharacterFlamethrowerMovingPoint *points;
+    CharacterFlamethrowerIdentity *identity;
+    Vec3f first;
+    Vec3f second;
+    Vec3f third;
+    Vec3f fourth;
+
+    state = arg0->state;
+    points = arg0->points;
+    identity = state->identity;
+    if (identity->unk_0 == 0 || identity->unk3B != state->generation) {
+        return 0;
+    }
+    if ((identity->unk_74 & 0xF) == 0xF) {
+        state->flags150 |= 0x10;
+    } else {
+        state->flags150 &= ~0x10;
+    }
+    if (identity->unk_1D4) {
+        Vec3f *inputs[4];
+        Vec3f *outputs[4];
+
+        inputs[0] = &state->first;
+        inputs[1] = &state->second;
+        inputs[2] = &state->smoke.offset;
+        inputs[3] = &state->particle.offset;
+        outputs[0] = &first;
+        outputs[1] = &second;
+        outputs[2] = &third;
+        outputs[3] = &fourth;
+        func_15145EA4((s32 *)inputs, (s32 *)outputs, identity->unk_1D4 + (state->joint << 6), 4);
+        state->flags150 &= ~1;
+    } else {
+        Vec3f forward;
+        Vec3f up;
+
+        func_15145740(identity, &forward, &up, NULL, 0.0f);
+        first.x = identity->position.x;
+        first.y = identity->position.y + 33.0f;
+        first.z = identity->position.z;
+        second.x = forward.x * 0.032f + first.x;
+        second.y = forward.y * 0.032f + first.y;
+        second.z = forward.z * 0.032f + first.z;
+        state->flags150 |= 1;
+    }
+    *(Vec3f *)arg0->position = first;
+    state->unk_12C += state->unk_24 * D_800BE9A4;
+    if (state->unk_12C > 1.0f) {
+        f32 inverse;
+        f32 size;
+        f32 sizeStep;
+        Vec3f delta1;
+        Vec3f delta2;
+        Vec3f current1;
+        Vec3f current2;
+        f32 step1x;
+        f32 step1y;
+        f32 step1z;
+        f32 step2x;
+        f32 step2y;
+        f32 step2z;
+
+        inverse = 1.0f / state->unk_12C;
+        size = state->unk_128 + D_800BE9A4;
+        sizeStep = size * inverse;
+        current1 = state->unk_110;
+        current2 = state->unk_11C;
+        delta1.x = first.x - state->unk_110.x;
+        delta1.y = first.y - state->unk_110.y;
+        delta1.z = first.z - state->unk_110.z;
+        delta2.x = second.x - state->unk_11C.x;
+        delta2.y = second.y - state->unk_11C.y;
+        delta2.z = second.z - state->unk_11C.z;
+        step1x = delta1.x * inverse;
+        step1y = delta1.y * inverse;
+        step1z = delta1.z * inverse;
+        step2x = delta2.x * inverse;
+        step2y = delta2.y * inverse;
+        step2z = delta2.z * inverse;
+        do {
+            CharacterFlamethrowerMovingPoint *point;
+
+            point = &points[arg0->point_end];
+            point->position = current1;
+            point->velocity.x = current2.x - current1.x;
+            point->velocity.y = current2.y - current1.y;
+            point->velocity.z = current2.z - current1.z;
+            point->size = state->width;
+            point->length = 0.0f;
+            point->alpha = state->alpha3A;
+            point->texture = state->texture144;
+            func_1519BE1C(&point->position, &point->velocity, state->gravity, size);
+            point->size += state->size_rate * size;
+            CHARACTER_FLAMETHROWER_NEXT_POINT(arg0->point_end, arg0->point_capacity);
+            arg0->unk2C++;
+            if (arg0->point_end == arg0->point_index) {
+                CHARACTER_FLAMETHROWER_NEXT_POINT(arg0->point_index, arg0->point_capacity);
+                arg0->unk2C--;
+            }
+            current1.x += step1x;
+            current1.y += step1y;
+            current1.z += step1z;
+            current2.x += step2x;
+            current2.y += step2y;
+            current2.z += step2z;
+            size -= sizeStep;
+            state->unk_12C -= 1.0f;
+        } while (state->unk_12C > 1.0f);
+        state->unk_110 = current1;
+        state->unk_11C = current2;
+        state->unk_128 = size;
+    }
+    if (identity->unk_1D4 && (identity->unk_74 & 0xF) != 0xF) {
+        state->unk_138 += (state->smoke.rate + func_150ADA68() * state->smoke.rate_range) * D_800BE9A4;
+        if (state->unk_138 > 1.0f) {
+            CharacterFlamethrowerSmokeSpawn spawn;
+            CharacterFlamethrowerBurstMotion motion;
+            CharacterFlamethrowerBurstFlags flags;
+
+            flags.words[1] = 0x200005;
+            flags.words[2] = 0x1F0600;
+            flags.words[3] = 3;
+            flags.words[4] = 0x22;
+            flags.words[0] = 0;
+            flags.words[5] = 0x80;
+            flags.words[6] = 0x20;
+            flags.callback = 0;
+            flags.endCallback = 7;
+            spawn.enabled = 0x15;
+            spawn.active = 1;
+            spawn.unk_14 = -1;
+            motion.red = 0x68;
+            motion.green = 0xA;
+            motion.blue = 0xFF;
+            motion.unk_14 = -10000.0f;
+            motion.unk_1C = state->smoke.unk_40;
+            motion.unk_1E = state->smoke.unk_42;
+            do {
+                spawn.fade = func_150ADA20() % (state->smoke.fade_range + 1) + state->smoke.fade;
+                spawn.life = func_150ADA20() % (state->smoke.life_range + 1) + state->smoke.life;
+                motion.size = func_150ADA68() * state->smoke.size_range + state->smoke.size;
+                {
+                    Vec3f direction;
+                    Vec3f basis1;
+                    Vec3f basis2;
+                    f32 cone2;
+                    f32 cone1;
+                    f32 speed;
+
+                    spawn.position = first;
+                    direction = third;
+                    direction.x -= spawn.position.x;
+                    direction.y -= spawn.position.y;
+                    direction.z -= spawn.position.z;
+                    if (func_15146078(&direction.x, &basis1, &basis2) != 0) {
+                        speed = func_150ADA68() * state->smoke.speed_range + state->smoke.speed;
+                        func_15143874(func_150ADA20() & 0xFF, func_150ADA68() * state->smoke.spread, &cone1, &cone2);
+                        motion.velocity.x = (basis1.x * cone1 + basis2.x * cone2 + direction.x) * speed;
+                        motion.velocity.y = (basis1.y * cone1 + basis2.y * cone2 + direction.y) * speed;
+                        motion.velocity.z = (basis1.z * cone1 + basis2.z * cone2 + direction.z) * speed;
+                        motion.growth = func_150ADA68() * state->smoke.growth_range + state->smoke.growth;
+                        motion.alpha = func_150ADA68() * state->smoke.alpha_range + state->smoke.alpha;
+                        func_15147DA0(&spawn, &motion, 0, 1, 0, 0, 0, 0, 0, 0, 0, &flags, 0, arg0->unkC, arg0->unk1);
+                    }
+                    state->unk_138 -= 1.0f;
+                }
+            } while (state->unk_138 > 1.0f);
+        }
+    }
+    if (identity->unk_1D4 && (identity->unk_74 & 0xF) != 0xF) {
+        state->unk_13C += (state->particle.rate + func_150ADA68() * state->particle.rate_range) * D_800BE9A4;
+        if (state->unk_13C > 1.0f) {
+            CharacterFlamethrowerSmokeParticle particle;
+
+            particle.colors[9] = 0x28;
+            particle.kind = 0x2203;
+            particle.config = 0x200005;
+            particle.mode = 0x1F0600;
+            particle.unk_C = 0;
+            particle.unk_10 = 0;
+            particle.colors[0] = 0xFF;
+            particle.colors[1] = 0xFF;
+            particle.colors[2] = 0xFF;
+            particle.colors[3] = 0xFF;
+            particle.colors[4] = 0xFF;
+            particle.colors[5] = 0xFF;
+            particle.colors[6] = 0xFF;
+            particle.position = first;
+            particle.vector1.x = 0.0f;
+            particle.vector1.y = 0.0f;
+            particle.vector1.z = 0.0f;
+            particle.unk_1E = state->particle.unk_38;
+            particle.unk_20 = state->particle.unk_3A;
+            particle.unk_22 = 1;
+            particle.scale = 1.0f;
+            particle.flags = 0xC207;
+            particle.bytes[0] = 6;
+            particle.bytes[1] = 8;
+            particle.bytes[2] = -1;
+            particle.bytes[3] = -1;
+            particle.bytes[4] = -1;
+            particle.bytes[5] = 0;
+            do {
+                particle.lifetime = func_150ADA20() % (state->particle.life_range + 1) + state->particle.life;
+                particle.colors[7] = func_150ADA20() % (state->particle.alpha_range + 1) + state->particle.alpha;
+                particle.width = particle.height = func_150ADA68() * state->particle.size_range + state->particle.size;
+                {
+                    Vec3f direction2;
+                    Vec3f basis3;
+                    Vec3f basis4;
+                    f32 cone4;
+                    f32 cone3;
+                    f32 speed;
+
+                    direction2 = fourth;
+                    direction2.x -= particle.position.x;
+                    direction2.y -= particle.position.y;
+                    direction2.z -= particle.position.z;
+                    if (func_15146078(&direction2.x, &basis3, &basis4) != 0) {
+                        speed = func_150ADA68() * state->particle.speed_range + state->particle.speed;
+                        func_15143874(func_150ADA20() & 0xFF, func_150ADA68() * state->particle.spread, &cone3, &cone4);
+                        particle.velocity.x = (basis3.x * cone3 + basis4.x * cone4 + direction2.x) * speed;
+                        particle.velocity.y = (basis3.y * cone3 + basis4.y * cone4 + direction2.y) * speed;
+                        particle.velocity.z = (basis3.z * cone3 + basis4.z * cone4 + direction2.z) * speed;
+                        particle.unk_54 = func_150ADA68() * state->particle.unk_34 + state->particle.unk_30;
+                        func_15130280(&particle, 1, NULL, 0, arg0->unkC, arg0->unk1);
+                    }
+                    state->unk_13C -= 1.0f;
+                }
+            } while (state->unk_13C > 1.0f);
+        }
+    }
+    state->unk_151 += D_800BE9E4;
+    if (state->unk_151 >= 0x3D) {
+        CharacterFlamethrowerIdentity *owner;
+
+        owner = state->identity;
+        if (owner != NULL && owner->unk_31C != NULL) {
+            owner->unk_31C->unk_1AA++;
+        }
+        state->unk_151 = 0;
+    }
+    if ((state->flags150 & 8) && identity->unk_318 != NULL) {
+        state->unk_152 -= D_800BE9E4;
+        if (state->unk_152 < 0) {
+            CharacterFlamethrowerFlashEvent event;
+
+            event.type = 1;
+            event.duration = func_150ADA20() % 21U + 20;
+            event.field5 = 1 << identity->unk_318->unk_23D;
+            event.field4 = func_150ADA20() % 7U + 2;
+            event.field6 = -1;
+            func_151D8868((u8 *)&event, 0, arg0->unkC, arg0->unk1);
+            state->unk_152 = func_150ADA20() % 21U + 120;
+        }
+    }
+    return 1;
+}
 s32 func_150AC9C0(f32, f32, f32, f32, f32, f32, void *, s16 *, f32 *, f32 *, f32 *, f32 *, s32 *, void *, f32);
 f32 func_15144528(f32, f32, f32);
 void func_15143794(s16, s16, f32, void *);

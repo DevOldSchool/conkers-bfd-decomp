@@ -4,16 +4,14 @@
 #endif
 #include <PR/mbi.h>
 #include "game_functions.h"
+#include "game_vec.h"
 
 /*
  * Reviewed source unit: src/game/game_1FC830.c
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_dense_pointer_families.md
  *
  * TODO: Implement these source-unit functions:
- * - func_151CF380
- * - func_151CFA4C
  * - func_151D014C
- * - func_151D10E4
  *
  * Unmatched members use generated GLOBAL_ASM placeholders below.
  */
@@ -45,8 +43,20 @@ Gfx *func_15142FBC(Gfx *, s32, s32, u8 *);
 extern s32 D_800A4AC8[][2];
 extern s32 D_800D2C9C;
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_151CF380 */
-Gfx *func_151CF380(u8 *arg0, Gfx *arg1, s16 arg2) {
+typedef struct Game1FC830Ribbon {
+    u8 unk_00[0x25];
+    u8 capacity;
+    u8 unk_26[6];
+    s8 count;
+    s8 tail;
+    s8 head;
+    u8 unk_2F[0x55];
+    u8 unk_84[0x10];
+    Game1FC830RibbonPoint *points;
+    Game1FC830RibbonTarget **target;
+} Game1FC830Ribbon;
+
+Gfx *func_151CF380(Game1FC830Ribbon *arg0, Gfx *arg1, s16 arg2) {
     Game1FC830RibbonTarget **state;
     Vec3f next;
     Vec3f first;
@@ -64,27 +74,27 @@ Gfx *func_151CF380(u8 *arg0, Gfx *arg1, s16 arg2) {
     Game1FC830RibbonOffset firstOffset;
     Vtx_t *vtx;
 
-    if (*(s8 *)(arg0 + 0x2C) < 2) {
+    if (arg0->count < 2) {
         return arg1;
     }
-    state = *(Game1FC830RibbonTarget ***)(arg0 + 0x98);
-    points = *(Game1FC830RibbonPoint **)(arg0 + 0x94);
+    state = arg0->target;
+    points = arg0->points;
     if (*state != NULL && (*state)->active == 0) {
         return arg1;
     }
-    func_151D5D60(arg0 + 0x84, arg2, (arg0[0x25] * 2 + 10) * sizeof(Vtx_t), (void **)&vtx, NULL);
+    func_151D5D60(arg0->unk_84, arg2, (arg0->capacity * 2 + 10) * sizeof(Vtx_t), (void **)&vtx, NULL);
     flag = 1;
     arg1 = func_15142C10(arg1, 0xED, 0xD2, 0x85, 0xC8, &flag);
     arg1 = func_15142B7C(arg1, 0x200005, 0x1F0600);
     arg1 = func_1513F4E4(arg1, 0x54, &flag);
     arg1 = func_15142FBC(arg1, D_800D2C9C | 0x80000 | 0x2000 | 0xC00 | 0x80 | 0x20, D_800A4AC8[1][0] | D_800A4AC8[1][1], &flag);
-    previous = *(s8 *)(arg0 + 0x2E) - 1;
+    previous = arg0->head - 1;
     if (previous < 0) {
-        previous = arg0[0x25] - 1;
+        previous = arg0->capacity - 1;
     }
     index = previous - 1;
     if (index < 0) {
-        index = arg0[0x25] - 1;
+        index = arg0->capacity - 1;
     }
     first = points[previous].position;
     firstWidth = points[previous].width;
@@ -122,10 +132,15 @@ Gfx *func_151CF380(u8 *arg0, Gfx *arg1, s16 arg2) {
         previous = index;
         index--;
         if (index < 0) {
-            index = arg0[0x25] - 1;
+            index = arg0->capacity - 1;
         }
-        if (previous != *(s8 *)(arg0 + 0x2D)) {
+        if (previous != arg0->tail) {
+            // RULE-EXCEPTION: compiler-deleted, nothing after the pre-loop vertices reads first or firstOffset, so this in-loop refresh of both is dead; without first the score is 6026, without firstOffset 4856, without both 7422 (frame 0x90 not 0xa0)
             first = points[previous].position;
+            // RULE-EXCEPTION: compiler-deleted, dead recompute whose loads end the uopt block after nextZ, giving the reference frame 0xa0 (two temp words) and its address registers; without it the frame is 0x98 (score 1059); a firstWidth/firstX/firstZ triple also scores 0
+            firstX = points[previous].width * points[previous].directionX;
+            // RULE-EXCEPTION: compiler-deleted, second half of the dead recompute above; without it the frame is 0x98 (score 1059)
+            firstZ = points[previous].width * points[previous].directionZ;
             next = points[index].position;
             nextWidth = points[index].width;
             nextX = nextWidth * points[index].directionX;
@@ -133,11 +148,9 @@ Gfx *func_151CF380(u8 *arg0, Gfx *arg1, s16 arg2) {
             nextOffset = points[index].offset;
             firstOffset = points[previous].offset;
         }
-    } while (previous != *(s8 *)(arg0 + 0x2D));
+    } while (previous != arg0->tail);
     return arg1;
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_151CF380 */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_1FC830/func_151CF380.s")
 void func_15169850(s32 arg0, u8 arg1, s32 arg2, s32 arg3, s32 arg4);
 
 void func_151CF844(void *arg0, s32 arg1, u8 arg2) {
@@ -193,7 +206,211 @@ void func_151CF898(void *arg0, f32 arg1, f32 arg2) {
         }
     }
 }
-#pragma GLOBAL_ASM("asm/nonmatchings/game_1FC830/func_151CFA4C.s")
+typedef struct Game1FC830ImpactOwner {
+    u8 unk_00[0x14];
+    Vec3f position;
+    u8 unk_20[0x1B];
+    u8 kind;
+    u8 unk_3C[0x110];
+    f32 unk_14C;
+    f32 unk_150;
+    u8 unk_154[0x80];
+    void *unk_1D4;
+} Game1FC830ImpactOwner;
+
+typedef struct Game1FC830ImpactParticle {
+    f32 scale[4];
+    Vec3f angles;
+    f32 unk_1C[3];
+    Vec3f position;
+    f32 motion[7];
+    u32 flags;
+    s16 life;
+    s16 resource;
+    u8 mode;
+    u8 unk_59[3];
+    s32 surface;
+    u8 values[12];
+    void *owner;
+    u8 ownerKind;
+    u8 unk_71;
+    s16 unk_72;
+    s16 unk_74;
+    u8 unk_76[6];
+} Game1FC830ImpactParticle;
+
+typedef struct Game1FC830ImpactSpray {
+    Vec3f position;
+    f32 sizeBase, sizeRange, growthBase, growthRange, speedBase, speedRange;
+    s16 countBase, countRange, yawBase, yawRange, pitchBase, pitchRange;
+    s16 fadeBase, fadeRange, lifeBase, lifeRange;
+    u8 green, enabled, red, unk_3B;
+    s32 callbacks[6];
+    u8 blue, alphaBase, alphaRange, unk_57;
+    s32 words58[9];
+    u8 bytes7C[4];
+    s16 unk_80, unk_82;
+    s32 unk_84;
+} Game1FC830ImpactSpray;
+
+typedef struct Game1FC830ImpactBurst {
+    s32 countBase, countRange;
+    Vec3f origin;
+    s16 angleBase, angleRange, pitchBase, pitchRange;
+    f32 maxDistance;
+    f32 sizeBase, sizeRange;
+    s16 lifeBase, lifeRange;
+    u8 kind;
+} Game1FC830ImpactBurst;
+
+typedef struct Game1FC830ImpactResources {
+    s32 ids[7];
+} Game1FC830ImpactResources;
+
+void func_1503F404(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
+void func_15143134(f32 *, f32 *, s32);
+void func_15143794(s16, s16, f32, void *);
+void *func_15132A4C(void *, s32, s32, s32, u8, s32);
+void func_15151A38(Game1FC830ImpactSpray *, u8, s32);
+void func_15150D1C(Game1FC830ImpactBurst *, u8, s32);
+void func_1504715C(Game71820Hit *, void *);
+void func_151A9834(f32 *, f32, f32, f32 *, s32, u8, s32, u8, s32);
+extern f32 D_800AAEEC[][3];
+extern Game1FC830ImpactResources D_800AAF40;
+
+void func_151CFA4C(Game1FC830ImpactOwner *arg0, u8 arg1, s32 arg2) {
+    Vec3f angles;
+    Vec3f position;
+    Vec3f first;
+    Vec3f second;
+
+    position.x = arg0->position.x;
+    position.y = arg0->position.y + 200.0f;
+    position.z = arg0->position.z;
+    if (arg0->unk_1D4) {
+        func_1503F404((s32)arg0->unk_1D4, (s32)&first.x, (s32)&first.y, (s32)&first.z,
+                      (s32)&angles.x, (s32)&angles.y, (s32)&angles.z, (s32)&second.x,
+                      (s32)&second.y, (s32)&second.z);
+        {
+            Game1FC830ImpactParticle particle;
+            Game1FC830ImpactResources resources;
+            u8 i;
+
+            resources = D_800AAF40;
+            particle.scale[0] = 1.0f;
+            particle.scale[1] = 0.64900005f;
+            particle.scale[3] = (arg0->unk_14C + arg0->unk_150) * 0.5f;
+            particle.scale[2] = particle.scale[3];
+            particle.angles = angles;
+            particle.unk_1C[0] = 1.0f;
+            particle.unk_1C[1] = 0.0f;
+            particle.unk_1C[2] = 1.0f;
+            particle.motion[4] = 0.0f;
+            particle.mode = 0;
+            particle.surface = 0;
+            particle.values[0] = 0xFF;
+            particle.values[2] = 0;
+            particle.values[4] = 0;
+            particle.values[5] = 0;
+            particle.values[6] = 0;
+            particle.values[7] = 0;
+            particle.values[10] = 1;
+            particle.owner = arg0;
+            particle.ownerKind = arg0->kind;
+            particle.unk_72 = 0xC;
+            particle.unk_74 = 0x15;
+            particle.flags = 0x39E9;
+            particle.values[1] = 0xD;
+            particle.values[8] = 2;
+            particle.values[3] = 7;
+            for (i = 0; i < 7; i++) {
+                particle.resource = resources.ids[i];
+                func_15143134(D_800AAEEC[i], &particle.position.x, (s32)arg0->unk_1D4);
+                func_15143794(func_150ADA20() & 0xFF, func_150ADA20() % 25 - 0x40,
+                              func_150ADA68() * 11.45f + 16.93f, particle.motion);
+                particle.motion[3] = func_150ADA68() * 19.752f + -9.876f;
+                particle.motion[5] = func_150ADA68() * 19.752f + -9.876f;
+                particle.motion[6] = func_150ADA68() * 0.518f + -1.539f;
+                particle.life = func_150ADA20() % 101 + 100;
+                func_15132A4C(&particle, 3, 0xFF, 0, arg1, arg2);
+            }
+        }
+        {
+            Game1FC830ImpactSpray spray;
+
+            spray.position = position;
+            spray.sizeBase = 8.0f;
+            spray.sizeRange = 13.0f;
+            spray.growthBase = 0.8f;
+            spray.growthRange = 0.4f;
+            spray.speedBase = 23.0f;
+            spray.speedRange = 7.0f;
+            spray.countBase = 0xD;
+            spray.countRange = 6;
+            spray.yawBase = 0;
+            spray.yawRange = 0xFF;
+            spray.pitchBase = -0x40;
+            spray.pitchRange = 0x32;
+            spray.fadeBase = 3;
+            spray.fadeRange = 2;
+            spray.lifeBase = 0x28;
+            spray.lifeRange = 0x19;
+            spray.green = 9;
+            spray.enabled = 1;
+            spray.red = 0x48;
+            spray.callbacks[0] = 1;
+            spray.callbacks[1] = 0;
+            spray.callbacks[2] = 0;
+            spray.callbacks[3] = 0;
+            spray.callbacks[4] = 0;
+            spray.callbacks[5] = 0;
+            spray.blue = 0;
+            spray.alphaBase = 0x96;
+            spray.alphaRange = 0x69;
+            spray.words58[0] = 3;
+            spray.words58[1] = 0xFF;
+            spray.words58[2] = 0;
+            spray.words58[3] = 0x220005;
+            spray.words58[4] = 0x1D0600;
+            spray.words58[5] = 3;
+            spray.words58[6] = 0x3B;
+            spray.words58[7] = 0x80;
+            spray.words58[8] = 0x20;
+            spray.bytes7C[0] = 0;
+            spray.bytes7C[1] = 7;
+            spray.unk_80 = 0xA;
+            spray.unk_82 = 0x19;
+            func_15151A38(&spray, arg1, arg2);
+        }
+        {
+            Game1FC830ImpactBurst burst;
+
+            burst.countBase = 0xF;
+            burst.countRange = 6;
+            burst.origin = position;
+            burst.angleBase = 0;
+            burst.angleRange = 0xFF;
+            burst.pitchBase = -0x1D;
+            burst.pitchRange = 0x28;
+            burst.lifeBase = 0x78;
+            burst.lifeRange = 0x78;
+            burst.kind = 2;
+            burst.maxDistance = 375.0f;
+            burst.sizeBase = 20.0f;
+            burst.sizeRange = 40.0f;
+            func_15150D1C(&burst, arg1, arg2);
+        }
+        {
+            Game71820Hit hit;
+            u8 mode;
+
+            func_1504715C(&hit, arg0);
+            mode = 2;
+            func_151A9834(&position.x, position.y - 2000.0f, 200.0f, &hit.height, (func_150ADA20() & 3) + 7, 0,
+                          (s32)&mode, arg1, arg2);
+        }
+    }
+}
 
 void func_151D0024(void *arg0) {
     struct {
@@ -573,27 +790,16 @@ void func_151D10A4(s32 arg0, s32 arg1) {
 void func_151D10C4(s32 arg0, s32 arg1) {
     func_151D10E4(arg0, arg1, 1);
 }
-typedef struct {
-    u8 pad_0[0x1D4];
-    s32 field_1D4;
-} Game1FC830State;
-
 void func_15143134(f32 *, f32 *, s32);
-extern f32 D_800AAF9C[];
+extern Vec3f D_800AAF9C[];
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_151D10E4 CURRENT (845) */
 s32 func_151D10E4(s32 arg0, s32 arg1, u8 arg2) {
-    s32 temp_v0;
-
-    temp_v0 = *(s32 *)((u8 *)arg0 + 0x1D4);
-    if (temp_v0 == 0) {
+    if (((Game1FC830ImpactOwner *)arg0)->unk_1D4 == NULL) {
         return 0;
     }
-    func_15143134((f32 *)((u8 *)D_800AAF9C + (arg2 * 0xC)), (f32 *)arg1, temp_v0);
+    func_15143134(&D_800AAF9C[arg2].x, (f32 *)arg1, (s32)((Game1FC830ImpactOwner *)arg0)->unk_1D4);
     return 1;
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_151D10E4 */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_1FC830/func_151D10E4.s")
 s32 func_1510F8CC(s32);
 void func_151D13E0();
 void func_151D1448(u8 *);

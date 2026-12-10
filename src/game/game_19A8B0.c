@@ -7,7 +7,6 @@
  *
  * TODO: Implement these source-unit functions:
  * - func_1516D738
- * - func_1516DB90
  * - func_1516FE1C
  * - func_151700D8
  *
@@ -356,10 +355,11 @@ extern s16 D_800A6E30[][7];
 void func_150A7960(void *, f32, f32, f32, f32 *, f32 *, f32 *);
 void func_15170034(s32 arg0, f32 *arg1, f32 *arg2, f32 *arg3);
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_1516DB90 CURRENT (474) */
 void func_1516DB90(void *arg0) {
     Game19A8B0Emitter *emitter;
     s32 i;
+    // RULE-EXCEPTION: frame, the reference reserves a home at sp+0x17C that no instruction touches; without this local the frame is 0x180 not 0x188 (score 474)
+    s32 offset;
     s32 velocityY;
     f32 distance;
     Game19A8B0Velocity velocity;
@@ -372,6 +372,10 @@ void func_1516DB90(void *arg0) {
     s16 z;
     s16 scaleX;
     s16 scaleY;
+    // RULE-EXCEPTION: frame, the reference reserves a home at sp+0x150 that no instruction touches; without this local the frame keeps 0x188 only by alignment and the homes below shift (score 275)
+    f32 headingCos;
+    // RULE-EXCEPTION: frame, the reference reserves a home at sp+0x14C that no instruction touches; without this local the frame keeps 0x188 only by alignment and the homes below shift (score 275)
+    f32 headingSin;
     f32 sine;
     // RULE-EXCEPTION: reuse, magnitude holds the flag-8 speed scale and the random radius of the 0x19/0x1A offsets in one saved float register; a separate speed local drops a saved float register (frame 0x188 -> 0x180) and scores 1752
     f32 magnitude;
@@ -468,8 +472,10 @@ void func_1516DB90(void *arg0) {
                     dz = (endZ - startZ) * 8.0f;
                     velocityY = dy;
                     heading = 0x40 - D_800CC2D0[emitter->data[0x1B]].unk_76;
-                    dx -= D_800CC2D0[emitter->data[0x1B]].unk_3C * func_15048A40(heading) * 64.0f;
-                    dz -= D_800CC2D0[emitter->data[0x1B]].unk_3C * func_150489B0(heading) * 64.0f;
+                    headingCos = func_15048A40(heading);
+                    dx -= D_800CC2D0[emitter->data[0x1B]].unk_3C * headingCos * 64.0f;
+                    headingSin = func_150489B0(heading);
+                    dz -= D_800CC2D0[emitter->data[0x1B]].unk_3C * headingSin * 64.0f;
                     velocity.word = dx;
                     velocityXHigh = velocity.bytes[2];
                     velocityXLow = velocity.bytes[3];
@@ -513,7 +519,8 @@ void func_1516DB90(void *arg0) {
                     angle = func_150ADA20() & 0xFF;
                     cosine = func_15048A40(angle);
                     magnitude = (u32)(emitter->data[0x1A] * (func_150ADA20() & 0xFFFF)) * (1.0f / 65536.0f);
-                    y += (s32)(magnitude * cosine);
+                    offset = magnitude * cosine;
+                    y += offset;
                 }
                 scaleX = emitter->scaleX;
                 scaleY = emitter->scaleY;
@@ -595,8 +602,6 @@ void func_1516DB90(void *arg0) {
         func_1516972C(emitter);
     }
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_1516DB90 */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_19A8B0/func_1516DB90.s")
 void func_1516E778(u32 arg0, s32 arg1, u8 arg2, u8 arg3, s32 arg4) {
     func_1516D99C((s16)(arg0 >> 16), (s16)(arg0 & 0xFFFF), 0, arg2,
         0, 0, 0, 0, 0, 0, 0, 0, 4, 0, 0, 0, 0xFF, 0xFF, 0xFF, 0,

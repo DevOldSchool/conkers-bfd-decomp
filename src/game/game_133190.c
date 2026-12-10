@@ -10,7 +10,6 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_callback_state_groups.md
  *
  * TODO: Implement these source-unit functions:
- * - func_15105CE0
  * - func_151070F8
  *
  * Unmatched members use generated GLOBAL_ASM placeholders below.
@@ -65,8 +64,18 @@ typedef struct Game133190Beam {
     u8 pad4D[3];
 } Game133190Beam;
 
+typedef struct Game133190CurvePoint {
+    f32 t;
+    f32 pos[3];
+    f32 v10[3];
+    f32 v1C[3];
+    f32 v28[3];
+} Game133190CurvePoint;
+
 typedef struct Game133190BeamInstance {
-    Game133190Object base;
+    u8 unk_0[0x10];
+    Game133190Beam beam;
+    Game133190Holder *holder;
     f32 step;
     s16 timer;
     u8 pad6A[2];
@@ -102,25 +111,20 @@ void func_100226F0(void *, s32);
 extern Vec3i D_800A5480;
 extern f32 D_800A2410, D_800A2414;
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_15105CE0 CURRENT (5420) */
 Game133190Object *func_15105CE0(Game133190Beam *arg0, s32 arg1, u8 arg2, s32 arg3) {
-    register s32 count;
-    register u32 vectorBytes;
-    u8 generation;
-    register u8 index;
+    s32 count;
+    s32 points;
+    u8 index;
     Game133190BeamInstance *result;
-    Game133190EndpointDescriptor descriptor;
-    s32 secondFlip;
 
-    generation = arg2;
+    points = arg0->count + 2;
     count = arg0->count;
-    vectorBytes = (count + 2) * sizeof(Vec3i);
-    result = func_15167A68(0x40, arg3, count * (u32)0x34 + vectorBytes + arg1 + 0x88, 1, generation, 1);
+    result = func_15167A68(0x40, arg3, count * sizeof(Game133190CurvePoint) + points * sizeof(Vec3i) + arg1 + sizeof(Game133190BeamInstance), 1, arg2, 1);
     if (result == NULL) {
         return NULL;
     }
-    func_10022EC0((u8 *)result + 0x10, arg0, 0x50);
-    result->base.holder = (Game133190Holder *)((u8 *)result + count * (u32)0x34 + vectorBytes + 0x88);
+    func_10022EC0(&result->beam, arg0, sizeof(Game133190Beam));
+    result->holder = (Game133190Holder *)((u8 *)result + count * sizeof(Game133190CurvePoint) + points * sizeof(Vec3i) + sizeof(Game133190BeamInstance));
     result->step = 1.0f / (f32)(arg0->count + 1);
     result->timer = func_150ADA20() % (u32)(arg0->upper + 1) + arg0->lower;
     func_15106214((s32)result);
@@ -128,68 +132,57 @@ Game133190Object *func_15105CE0(Game133190Beam *arg0, s32 arg1, u8 arg2, s32 arg
     result->ends[0] = NULL;
     result->ends[1] = NULL;
     func_100226F0(result->cleared, 0x10);
-    result->vertexBytes = *(s32 *)((u8 *)result + 0x48) * 0x30 + 0x60;
-    descriptor.kind = 0x2B;
-    descriptor.options = 0x4404;
-    descriptor.flags = 0x200005;
-    descriptor.field04 = 0;
-    descriptor.lifetime = 0x12C;
-    descriptor.callback0 = 0;
-    descriptor.callback1 = 0;
-    descriptor.primary[0] = 0xFF;
-    descriptor.primary[1] = 0xFF;
-    descriptor.primary[2] = 0xFF;
-    descriptor.primary[3] = 0xFF;
-    descriptor.secondary[0] = arg0->color.bytes[0];
-    descriptor.secondary[1] = arg0->color.bytes[1];
-    descriptor.secondary[2] = arg0->color.bytes[2];
-    descriptor.channel = 0xFF;
-    descriptor.secondary[3] = arg0->color.bytes[3];
-    descriptor.axis0 = D_800A5480;
-    descriptor.axis1 = D_800A5480;
-    descriptor.field1E = 1;
-    descriptor.field20 = 0xFF;
-    descriptor.field22 = 1;
-    descriptor.flips = 0xC000;
-    descriptor.mode0 = 6;
-    descriptor.mode1 = 6;
-    descriptor.field62 = -1;
-    descriptor.field63 = -1;
-    descriptor.field64 = -1;
-    descriptor.field65 = 0;
-    descriptor.field5C = 0;
-    descriptor.field66 = 0xFF;
-    descriptor.field68 = 0;
-    descriptor.field54 = 0.0f;
-    descriptor.scale = 1.0f;
-    descriptor.field6C = D_800A2410;
-    descriptor.height = arg0->scale * D_800A2414 * 200.0f;
-    descriptor.width = descriptor.height;
-    index = 0;
-    do {
-        secondFlip = 3;
-        if (index == 0) {
-            secondFlip = 0;
+    result->vertexBytes = (result->beam.count + 2) * 3 * sizeof(Vtx);
+    {
+        Game133190EndpointDescriptor descriptor;
+        s16 flipX;
+
+        descriptor.kind = 0x2B;
+        descriptor.options = 0x4404;
+        descriptor.flags = 0x200005;
+        descriptor.field04 = 0;
+        descriptor.lifetime = 0x12C;
+        descriptor.callback0 = 0;
+        descriptor.callback1 = 0;
+        descriptor.primary[0] = 0xFF;
+        descriptor.primary[1] = 0xFF;
+        descriptor.primary[2] = 0xFF;
+        descriptor.primary[3] = 0xFF;
+        descriptor.secondary[0] = arg0->color.bytes[0];
+        descriptor.secondary[1] = arg0->color.bytes[1];
+        descriptor.secondary[2] = arg0->color.bytes[2];
+        descriptor.secondary[3] = arg0->color.bytes[3];
+        descriptor.channel = 0xFF;
+        descriptor.axis0 = D_800A5480;
+        descriptor.axis1 = D_800A5480;
+        descriptor.field1E = 1;
+        descriptor.field20 = 0xFF;
+        descriptor.field22 = 1;
+        descriptor.flips = 0xC000;
+        descriptor.mode0 = 6;
+        descriptor.mode1 = 6;
+        descriptor.field62 = -1;
+        descriptor.field63 = -1;
+        descriptor.field64 = -1;
+        descriptor.field65 = 0;
+        descriptor.field5C = 0;
+        descriptor.field66 = 0xFF;
+        descriptor.field68 = 0;
+        descriptor.field54 = 0.0f;
+        descriptor.scale = 1.0f;
+        descriptor.field6C = D_800A2410;
+        descriptor.height = arg0->scale * D_800A2414 * 200.0f;
+        descriptor.width = descriptor.height;
+        for (index = 0; index < 2; index++) {
+            descriptor.position = ((Vec3i *)&arg0->position)[index == 0 ? 0 : 3];
+            flipX = func_150ADA20() ? 0x40 : 0;
+            descriptor.flips = (func_150ADA20() ? 0x80 : 0) | flipX;
+            result->ends[index] = func_15130280(&descriptor, 0, NULL, 0, arg2, arg3);
         }
-        descriptor.position = *(Vec3i *)((u8 *)arg0 + secondFlip * 12 + 4);
-        if (func_150ADA20() != 0) {
-            vectorBytes = 0x40;
-        } else {
-            vectorBytes = 0;
-        }
-        if (func_150ADA20() != 0) {
-            secondFlip = 0x80;
-        } else {
-            secondFlip = 0;
-        }
-        descriptor.flips = secondFlip | vectorBytes;
-        *(result->ends + index) = func_15130280(&descriptor, 0, NULL, 0, generation, arg3);
-        index++;
-    } while (index < 2);
-    return &result->base;
+    }
+    return (Game133190Object *)result;
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_15105CE0 */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_133190/func_15105CE0.s")
+
 void func_1510608C(void *arg0) {
     Game133190EventCallback temp_v1;
     u8 sp2B;
@@ -250,14 +243,6 @@ f32 func_15106584(f32);
 f32 func_151065BC(f32);
 f32 func_151065EC(f32);
 s32 func_15146078(void *, void *, void *);
-
-typedef struct Game133190CurvePoint {
-    f32 t;
-    f32 pos[3];
-    f32 v10[3];
-    f32 v1C[3];
-    f32 v28[3];
-} Game133190CurvePoint;
 
 void func_15106214(s32 arg0) {
     Game133190CurvePoint *base;

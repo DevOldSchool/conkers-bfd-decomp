@@ -1844,7 +1844,7 @@ void func_150C4120(u8 *, s16, u8, s32);
 void func_1514F568(void *arg0) {
     func_150C4120(arg0, -1, 0xFF, 1);
 }
-void func_1501175C(void *, s32, s32);
+void func_1501175C(struct127 *, u8, s32);
 
 void func_1514F590(void *arg0) {
     func_1501175C(arg0, 0xFF, 1);

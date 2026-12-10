@@ -1,5 +1,10 @@
 #include "types.h"
 #include "game_functions.h"
+#include "game_view.h"
+#ifndef F3DEX_GBI_2
+#define F3DEX_GBI_2
+#endif
+#include <PR/mbi.h>
 
 /*
  * Reviewed source unit: src/game/game_100810.c
@@ -7,8 +12,6 @@
  *
  * TODO: Implement these source-unit functions:
  * - func_150D3A68
- * - func_150D3FD4
- * - func_150D4300
  *
  * Unmatched members use generated GLOBAL_ASM placeholders below.
  */
@@ -257,132 +260,324 @@ void func_150D3360(void *arg0, u8 arg1, s32 arg2) {
 #pragma GLOBAL_ASM("asm/nonmatchings/game_100810/func_150D3A68.s")
 extern f32 D_800A0A10;
 extern u8 D_800C35EA;
-extern void *D_800DBFF0;
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_150D3FD4 CURRENT (6598) */
-s32 func_150D3FD4(void *arg0) {
-    void **volatile sp8C;
-    u8 *sp88;
-    volatile f32 sp84;
-    volatile f32 sp80;
-    u8 *sp7C;
-    f32 sourceX;
-    f32 sourceY;
-    f32 sourceZ;
-    f32 scale;
-    f32 temp_fa0;
-    f32 temp_fa1;
-    f32 temp_ft4;
-    f32 temp_fv0;
-    f32 temp_fv1;
-    f32 var_fa0;
-    f32 var_fs2;
-    f32 var_fs3;
-    f32 var_fv0;
-    f32 var_fv1;
-    void **temp_t6;
-    s32 temp_a1;
-    s32 var_a0;
-    u8 *var_t0;
-    s32 var_v0;
-    void *temp_v0;
-    void *temp_v1;
-    void *temp_v1_2;
+typedef struct Game100810TrailPoint {
+    Vec3f position;
+    f32 unk_0C;
+    f32 width;
+} Game100810TrailPoint;
 
-    temp_t6 = *(void ***)((u8 *)arg0 + 0x98);
-    sp8C = temp_t6;
-    var_t0 = *(u8 **)((u8 *)arg0 + 0x94);
+typedef struct Game100810TrailVertex {
+    s16 x, y, z;
+    s16 flag;
+    s16 s, t;
+    u8 r, g, b, a;
+} Game100810TrailVertex;
+
+typedef struct Game100810TrailOwner {
+    u8 unk_00[0x74];
+    u8 unk_74;
+    u8 unk_75[0x15F];
+    s32 unk_1D4;
+} Game100810TrailOwner;
+
+typedef struct Game100810Trail {
+    u8 unk_00[0x25];
+    u8 capacity;
+    u8 unk_26[6];
+    s8 count;
+    s8 tail;
+    s8 head;
+    u8 unk_2F[0x55];
+    void *vertexBuffers[4];
+    Game100810TrailPoint *points;
+    Game100810Link *link;
+} Game100810Trail;
+
+s32 func_150D3FD4(Game100810Trail *arg0) {
+    Game100810Link *link;
+    Game100810TrailPoint *points;
+    f32 total;
+    f32 inverse;
+    u8 *object;
+    f32 volume;
+    f32 limit;
+    f32 fraction;
+    f32 x, y, z;
+    Game100810TrailPoint *point;
+    Game100810TrailPoint *next;
+    s32 index;
+
+    link = arg0->link;
+    points = arg0->points;
     if (D_800C35EA != 1) {
-        sp88 = var_t0;
-        var_t0 = sp88;
-        if (func_1515C0F8(*temp_t6, &sp7C) != 0) {
-            var_fv1 = func_15143E64(sp7C);
+        if (func_1515C0F8((struct Game1890A0State *)link->id, &object) != 0) {
+            volume = func_15143E64(object);
         } else {
-            var_fv1 = 0.0f;
+            volume = 0.0f;
         }
-    } else if (*(s32 *)((u8 *)D_800DBFF0 + 0x5F0) & 4) {
-        var_fv1 = 0.0f;
+    } else if (D_800DBFF0->unk5F0 & 4) {
+        volume = 0.0f;
     } else {
-        var_fv1 = 128.0f;
+        volume = 128.0f;
     }
-    if (var_fv1 < 10.0f) {
-        var_fs3 = 0.0f;
-    } else if (var_fv1 > 70.0f) {
-        var_fs3 = 600.0f;
+    if (volume < 10.0f) {
+        limit = 0.0f;
+    } else if (volume > 70.0f) {
+        limit = 600.0f;
     } else {
-        var_fs3 = (var_fv1 - 10.0f) * D_800A0A10 * 600.0f;
+        limit = (volume - 10.0f) * D_800A0A10 * 600.0f;
     }
-    if (*(s8 *)((u8 *)arg0 + 0x2C) >= 2) {
-        var_fs2 = 0.0f;
-        var_a0 = *(s8 *)((u8 *)arg0 + 0x2E) - 1;
-        if (var_a0 < 0) {
-            var_a0 = *(u8 *)((u8 *)arg0 + 0x25) - 1;
+    if (arg0->count >= 2) {
+        s32 current;
+
+        total = 0.0f;
+        index = arg0->head - 1;
+        if (index < 0) {
+            index = arg0->capacity - 1;
         }
-        if (var_a0 != *(s8 *)((u8 *)arg0 + 0x2D)) {
-            do {
-                temp_a1 = var_a0;
-                var_a0 -= 1;
-                if (var_a0 < 0) {
-                    var_a0 = *(u8 *)((u8 *)arg0 + 0x25) - 1;
-                }
-                temp_v1 = (temp_a1 * 0x14) + var_t0;
-                temp_ft4 = *(f32 *)((u8 *)temp_v1 + 0xC);
-                var_fs2 += temp_ft4;
-                if (var_fs3 < var_fs2) {
-                    if (temp_ft4 != 0.0f) {
-                        temp_fa1 = (var_fs2 - var_fs3) / temp_ft4;
-                        sourceX = *(f32 *)((u8 *)temp_v1 + 0);
-                        sourceY = *(f32 *)((u8 *)temp_v1 + 4);
-                        sourceZ = *(f32 *)((u8 *)temp_v1 + 8);
-                        temp_v0 = (var_a0 * 0x14) + var_t0;
-                        temp_fv0 = *(f32 *)((u8 *)temp_v0 + 0);
-                        temp_fv1 = *(f32 *)((u8 *)temp_v0 + 4);
-                        temp_fa0 = *(f32 *)((u8 *)temp_v0 + 8);
-                        *(f32 *)((u8 *)temp_v0 + 0) = (f32) (temp_fv0 - ((temp_fv0 - sourceX) * temp_fa1));
-                        *(f32 *)((u8 *)temp_v0 + 4) = (f32) (temp_fv1 - ((temp_fv1 - sourceY) * temp_fa1));
-                        *(f32 *)((u8 *)temp_v0 + 8) = (f32) (temp_fa0 - ((temp_fa0 - sourceZ) * temp_fa1));
-                        *(f32 *)((u8 *)temp_v1 + 0xC) = (f32) (*(f32 *)((u8 *)temp_v1 + 0xC) * (1.0f - temp_fa1));
-                    }
-                    var_fs2 = var_fs3;
-                    if (var_a0 != *(s8 *)((u8 *)arg0 + 0x2D)) {
-                        do {
-                            *(s8 *)((u8 *)arg0 + 0x2D) = (s8) (*(s8 *)((u8 *)arg0 + 0x2D) + 1);
-                            if (*(u8 *)((u8 *)arg0 + 0x25) == *(s8 *)((u8 *)arg0 + 0x2D)) {
-                                *(s8 *)((u8 *)arg0 + 0x2D) = 0;
-                            }
-                            *(s8 *)((u8 *)arg0 + 0x2C) = (s8) (*(s8 *)((u8 *)arg0 + 0x2C) - 1);
-                        } while (var_a0 != *(s8 *)((u8 *)arg0 + 0x2D));
-                    }
-                }
-            } while (var_a0 != *(s8 *)((u8 *)arg0 + 0x2D));
-        }
-        if (var_fs2 != 0.0f) {
-            var_fa0 = 1.0f / var_fs2;
-        } else {
-            var_fa0 = 0.0f;
-        }
-        sp80 = var_fa0;
-        sp84 = var_fs2;
-    }
-    if (*(s8 *)((u8 *)arg0 + 0x2C) >= 2) {
-        var_v0 = *(s8 *)((u8 *)arg0 + 0x2E);
-        var_fv0 = sp84;
-        scale = *(f32 *)((u8 *)sp8C + 0x14) * sp80;
-        do {
-            var_v0 -= 1;
-            if (var_v0 < 0) {
-                var_v0 = *(u8 *)((u8 *)arg0 + 0x25) - 1;
+        while (index != arg0->tail) {
+            current = index;
+            index--;
+            if (index < 0) {
+                index = arg0->capacity - 1;
             }
-            temp_v1_2 = (var_v0 * 0x14) + var_t0;
-            *(f32 *)((u8 *)temp_v1_2 + 0x10) = (f32) (var_fv0 * scale);
-            var_fv0 -= *(f32 *)((u8 *)temp_v1_2 + 0xC);
-        } while (var_v0 != *(s8 *)((u8 *)arg0 + 0x2D));
+            point = &points[current];
+            next = &points[index];
+            total += point->unk_0C;
+            if (!(limit < total)) {
+                continue;
+            }
+            // RULE-EXCEPTION: mixed zero spelling, the reference materialises a separate zero here (0x150D416C mtc1 $zero,$ft1); 0.0f keeps it in $fs4 and scores 3013 (frame 0x98)
+            if (point->unk_0C != 0) {
+                fraction = (total - limit) / point->unk_0C;
+                x = next->position.x - point->position.x;
+                y = next->position.y - point->position.y;
+                z = next->position.z - point->position.z;
+                next->position.x = next->position.x - x * fraction;
+                next->position.y = next->position.y - y * fraction;
+                next->position.z = next->position.z - z * fraction;
+                point->unk_0C *= 1.0f - fraction;
+            }
+            total = limit;
+            while (index != arg0->tail) {
+                arg0->tail++;
+                if (arg0->tail == arg0->capacity) {
+                    arg0->tail = 0;
+                }
+                arg0->count--;
+            }
+        }
+        if (total != 0.0f) {
+            inverse = 1.0f / total;
+        } else {
+            inverse = 0.0f;
+        }
+    }
+    if (arg0->count >= 2) {
+        f32 scale;
+        f32 remaining;
+        s32 slot;
+
+        slot = arg0->head;
+        remaining = total;
+        scale = link->field14 * inverse;
+        do {
+            Game100810TrailPoint *entry;
+
+            slot--;
+            if (slot < 0) {
+                slot = arg0->capacity - 1;
+            }
+            entry = &points[slot];
+            entry->width = remaining * scale;
+            remaining -= entry->unk_0C;
+        } while (slot != arg0->tail);
     }
     return 1;
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_150D3FD4 */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_100810/func_150D3FD4.s")
-#pragma GLOBAL_ASM("asm/nonmatchings/game_100810/func_150D4300.s")
+f32 sqrtf(f32);
+#pragma intrinsic(sqrtf)
+void func_151D5D60(void **, s16, s32, void **, u8 *);
+s32 func_15144B34(s32);
+s32 func_15142E24(s32, s32, s32, s32, s32, s32, s32, u8, s32, u8 *, s32);
+Gfx *func_15142C10(Gfx *, s32, s32, s32, s32, u8 *);
+Gfx *func_15142B7C(Gfx *, s32, s32);
+Gfx *func_1513F4E4(Gfx *, u8, u8 *);
+Gfx *func_15142FBC(Gfx *, s32, s32, u8 *);
+extern u8 D_80091100[];
+extern s32 D_800A4AC8[][2];
+extern s32 D_800D2C9C;
+
+Gfx *func_150D4300(Game100810Trail *arg0, Gfx *gdl, s16 arg2) {
+    Game100810Link *link;
+    Vec3f next;
+    Vec3f cur;
+    s32 index;
+    s32 previous;
+    Vec3f *camera;
+    Vec3f toCamera;
+    Vec3f delta;
+    Vec3f normal;
+    Game100810TrailPoint *points;
+    f32 lengthSquared;
+    u8 flag;
+    f32 nextWidth;
+    f32 curWidth;
+    Game100810TrailOwner *owner;
+    Game100810TrailVertex *vtx;
+    u8 created;
+    s32 x, y, z;
+    s32 ix, iy, iz;
+
+    if (arg0->count < 2) {
+        return gdl;
+    }
+    link = arg0->link;
+    points = arg0->points;
+    owner = (Game100810TrailOwner *)link->id;
+    if (owner->unk_1D4 == 0 || (owner->unk_74 & 0xF) == 0xF) {
+        return gdl;
+    }
+    func_151D5D60(arg0->vertexBuffers, arg2, (arg0->capacity * 3 + 15) * sizeof(Game100810TrailVertex), (void **)&vtx, &created);
+    if (created != 0) {
+        Game100810TrailVertex *v = arg0->vertexBuffers[arg2];
+        s32 i;
+
+        for (i = 0; i < arg0->capacity * 2 + 10; i++) {
+            v[0].s = 5;
+            v[0].t = 0;
+            v[0].flag = 0;
+            v[1].s = 0xFFA;
+            v[1].t = 0;
+            v[1].flag = 0;
+            v[2].s = 0x1FA4;
+            v[2].t = 0;
+            v[2].flag = 0;
+            v += 3;
+        }
+    }
+    camera = (Vec3f *)func_15144B34(arg2);
+    flag = 1;
+    gdl = (Gfx *)func_15142E24((s32)gdl, (s32)D_80091100, 0, 0, 0, 0, 0x78, 0, 0, &flag, 0x3E);
+    gdl = func_15142C10(gdl, 0xFF, 0xFF, 0xFF, 0xFF, &flag);
+    gdl = func_15142B7C(gdl, 0x200005, 0x1F0600);
+    gdl = func_1513F4E4(gdl, 0x55, &flag);
+    gdl = func_15142FBC(gdl, D_800D2C9C | 0x80000 | 0x2000 | 0xC00 | 0x80 | 0x20, D_800A4AC8[3][0] | D_800A4AC8[3][1], &flag);
+    previous = arg0->head - 1;
+    if (previous < 0) {
+        previous = arg0->capacity - 1;
+    }
+    index = previous - 1;
+    if (index < 0) {
+        index = arg0->capacity - 1;
+    }
+    cur = points[previous].position;
+    curWidth = points[previous].width;
+    next = points[index].position;
+    nextWidth = points[index].width;
+    delta.x = cur.x - next.x;
+    delta.y = cur.y - next.y;
+    delta.z = cur.z - next.z;
+    toCamera.x = cur.x - camera->x;
+    toCamera.y = cur.y - camera->y;
+    toCamera.z = cur.z - camera->z;
+    normal.x = delta.y * toCamera.z - toCamera.y * delta.z;
+    normal.y = delta.z * toCamera.x - toCamera.z * delta.x;
+    normal.z = delta.x * toCamera.y - toCamera.x * delta.y;
+    lengthSquared = normal.x * normal.x + normal.y * normal.y + normal.z * normal.z;
+    if (lengthSquared != 0.0f) {
+        f32 scale = curWidth / sqrtf(lengthSquared);
+
+        normal.x *= scale;
+        normal.y *= scale;
+        normal.z *= scale;
+    } else {
+        normal.x = 0.0f;
+        normal.y = 0.0f;
+        normal.z = 0.0f;
+    }
+    x = cur.x;
+    y = cur.y;
+    z = cur.z;
+    ix = normal.x;
+    iy = normal.y;
+    iz = normal.z;
+    vtx->x = x + ix;
+    vtx->y = y + iy;
+    vtx->z = z + iz;
+    vtx++;
+    vtx->x = x;
+    vtx->y = y;
+    vtx->z = z;
+    vtx++;
+    vtx->x = x - ix;
+    vtx->y = y - iy;
+    vtx->z = z - iz;
+    vtx++;
+    {
+        s32 px;
+        // RULE-EXCEPTION: mixed widths, py/pz are s16 so they share one home word; s32 moves the lengthSquared spill swc1 $f6,0x88($sp) at 0x150D4638 to 0x84 (8); s16 on any other pair of px/py/pz/ox/oy/oz 10-498
+        s16 py, pz;
+        s32 ox, oy, oz;
+
+        do {
+            delta.x = cur.x - next.x;
+            delta.y = cur.y - next.y;
+            delta.z = cur.z - next.z;
+            toCamera.x = next.x - camera->x;
+            toCamera.y = next.y - camera->y;
+            toCamera.z = next.z - camera->z;
+            normal.x = delta.y * toCamera.z - toCamera.y * delta.z;
+            normal.y = delta.z * toCamera.x - toCamera.z * delta.x;
+            normal.z = delta.x * toCamera.y - toCamera.x * delta.y;
+            lengthSquared = normal.x * normal.x + normal.y * normal.y + normal.z * normal.z;
+            if (lengthSquared != 0.0f) {
+                f32 scale = nextWidth / sqrtf(lengthSquared);
+
+                normal.x *= scale;
+                normal.y *= scale;
+                normal.z *= scale;
+            } else {
+                normal.x = 0.0f;
+                normal.y = 0.0f;
+                normal.z = 0.0f;
+            }
+            px = next.x;
+            py = next.y;
+            pz = next.z;
+            ox = normal.x;
+            oy = normal.y;
+            oz = normal.z;
+            vtx->x = px + ox;
+            vtx->y = py + oy;
+            vtx->z = pz + oz;
+            vtx++;
+            vtx->x = px;
+            vtx->y = py;
+            vtx->z = pz;
+            vtx++;
+            vtx->x = px - ox;
+            vtx->y = py - oy;
+            vtx->z = pz - oz;
+            vtx++;
+            gSPVertex(gdl++, vtx - 6, 6, 0);
+            gSP2Triangles(gdl++, 0, 1, 3, 0, 1, 4, 3, 0);
+            gSP2Triangles(gdl++, 2, 1, 5, 0, 1, 4, 5, 0);
+            previous = index;
+            index--;
+            if (index < 0) {
+                index = arg0->capacity - 1;
+            }
+            if (previous != arg0->tail) {
+                cur = points[previous].position;
+                next = points[index].position;
+                nextWidth = points[index].width;
+            }
+        } while (previous != arg0->tail);
+    }
+    return gdl;
+}
 
 typedef struct { u8 *a; u8 *b; u8 c8; u8 c9; } Game100810Msg;
 void func_150D49C0(u8 *arg0, Game100810Msg *arg1, u8 arg2) {

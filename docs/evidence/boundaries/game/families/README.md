@@ -40,6 +40,7 @@ Range-specific evidence for callback, resource, rendering and lifecycle groups. 
 - [US exception-entry source family](game_raw_exception_entry_family.md)
 - [Extended US code-selected source groups](game_raw_extended_code_selected_groups.md)
 - [US handwritten alternate-entry families](game_raw_handwritten_entry_families.md)
+- [US handwritten GAME routines: per-function review](game_raw_handwritten_function_review.md)
 - [US indexed controller and linked view worklist](game_raw_indexed_controller_view_worklist.md)
 - [US internal-call and callback clusters](game_raw_internal_call_callback_clusters.md)
 - [US isolated selector and call families](game_raw_isolated_selectors_and_calls.md)
