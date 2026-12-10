@@ -75,10 +75,12 @@ typedef struct GameFE340Packet {
     u8 pad3A[2];
 } GameFE340Packet;
 
-void *func_15134DAC();
+void *func_15134DAC(void *, s32);
 extern f32 D_800A0890;
 
-void func_150D10E4(u8 *arg0, u8 arg1, void *arg2, s32 arg3) {
+// Takes two arguments: the reference never reads $a2/$a3 (0x150D10E4-0x150D11B0), and its
+// callee func_15134DAC (blood.c) is defined with two; callers at 0x15195500/0x1519550C set only $a0/$a1.
+void func_150D10E4(u8 *arg0, u8 arg1) {
     GameFE340Packet packet;
 
     packet.id = arg0[0x3B];
@@ -105,7 +107,7 @@ void func_150D10E4(u8 *arg0, u8 arg1, void *arg2, s32 arg3) {
     packet.value38 = 0;
     packet.value39 = -1;
     packet.value34 = D_800A0890;
-    func_15134DAC(&packet.id, 0, arg2, arg3);
+    func_15134DAC(&packet.id, 0);
 }
 f32 func_150ADA68();                                /* extern */
 extern f32 D_800A0894;

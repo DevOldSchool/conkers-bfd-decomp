@@ -127,7 +127,7 @@ void func_15005290(s32, s32);
 void func_1500C1E0(void);
 void func_150169A0(s32);
 void func_15017930(s32);
-void func_15085710(s32, s32, s32);
+void func_15085710(s16, s16, s32);
 void func_150A11C4(void *);
 void func_151E81EC(void);
 extern s32 D_8003E384;

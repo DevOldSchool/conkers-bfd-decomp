@@ -286,7 +286,7 @@ s32 func_15083568(s32, s32, f32, s32);
 void func_150836CC(void *, s32);
 s32 func_15084000(s32);
 void func_15085410(void *, s32);
-void func_15085710(s16, s32, s32);
+void func_15085710(s16, s16, s32);
 s32 func_150859AC(s16, s16);
 s32 func_15086CBC(s32, f32 *, f32 *, f32 *);
 s32 func_15086D48(s32);

@@ -7,7 +7,6 @@
  * Boundary evidence: docs/evidence/boundaries/game/mapping/game_state_callback_helper_groups.md
  *
  * TODO: Implement these source-unit functions:
- * - func_15055E50
  * - func_150562FC
  * - func_15058898
  * - func_1505A9AC
@@ -19,10 +18,117 @@
  * Unmatched members use generated GLOBAL_ASM placeholders below.
  */
 
-#pragma GLOBAL_ASM("asm/nonmatchings/game_83300/func_15055E50.s")
-extern f32 D_80099440;
+typedef struct Game83300ZoneActor {
+    u8 unk_0[4];
+    u8 modelIndex;
+    u8 unk_5[0xF];
+    f32 x;
+    f32 y;
+    f32 z;
+    u8 unk_20[0xD4];
+    s32 flags;
+    u8 unk_F8[0x45];
+    u8 unk_13D;
+} Game83300ZoneActor;
+
+typedef struct Game83300ZonePillar {
+    s16 x;
+    s16 z;
+    s16 y;
+    s16 height;
+    u16 radius;
+} Game83300ZonePillar;
+
+typedef struct Game83300ZoneSet {
+    Game83300ZonePillar *pillars;
+    u16 count;
+    u16 id;
+} Game83300ZoneSet;
+
+extern Game83300ZoneSet *D_800D18B0;
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
+
+void func_15055E50(Game83300ZoneActor *actor, s32 zone) {
+    Game83300ZonePillar *pillars;
+    s32 i;
+    s32 count;
+    s32 outside;
+    s32 found;
+    f32 bestX;
+    f32 bestZ;
+    f32 best;
+    f32 radius;
+    f32 dx;
+    f32 dz;
+    f32 distSq;
+    f32 scale;
+
+    outside = TRUE;
+    found = FALSE;
+    if (actor->modelIndex == 0x3A) {
+        if (actor->x > 1200.0f) {
+            actor->x = 1200.0f;
+        }
+        if (actor->x < -1200.0f) {
+            actor->x = -1200.0f;
+        }
+        if (actor->z > 1200.0f) {
+            actor->z = 1200.0f;
+        }
+        if (actor->z < -1200.0f) {
+            actor->z = -1200.0f;
+        }
+    }
+    if (zone == 0 || D_800D18B0 == NULL || actor->unk_13D >= 100) {
+        return;
+    }
+    best = 1000000000.0f;
+    i = 0;
+    while (zone != D_800D18B0[i].id) {
+        if (D_800D18B0[i].pillars == NULL) {
+            return;
+        }
+        i++;
+    }
+    pillars = D_800D18B0[i].pillars;
+    count = D_800D18B0[i].count;
+    for (i = 0; i < count; i++) {
+        if (outside || (pillars[i].radius & 0x8000)) {
+            if (pillars[i].y <= actor->y && actor->y <= pillars[i].y + pillars[i].height) {
+                radius = pillars[i].radius & 0x7FFF;
+                dx = actor->x - pillars[i].x;
+                dz = actor->z - pillars[i].z;
+                distSq = dx * dx + dz * dz + 0.1f;
+                if (pillars[i].radius & 0x8000) {
+                    if (distSq < radius * radius) {
+                        scale = 1.0f / sqrtf(distSq);
+                        actor->x = pillars[i].x + dx * scale * radius;
+                        actor->z = pillars[i].z + dz * scale * radius;
+                        actor->flags |= 0x2000;
+                    }
+                } else {
+                    found = TRUE;
+                    if (distSq < radius * radius) {
+                        outside = FALSE;
+                    } else if (sqrtf(distSq) - radius < best) {
+                        scale = 1.0f / sqrtf(distSq);
+                        best = sqrtf(distSq) - radius;
+                        bestX = pillars[i].x + dx * scale * radius;
+                        bestZ = pillars[i].z + dz * scale * radius;
+                    }
+                }
+            }
+        }
+    }
+    if (outside && found) {
+        // RULE-EXCEPTION: uninitialised read, bestX/bestZ are stored only when a pillar is closer than best (0x150560F4 swc1 $ft0,0x40($sp), 0x150560FC swc1 $ft3,0x3C($sp)) but 0x15056114 lwc1 $ft0,0x40($sp) and 0x15056120 lwc1 $ft2,0x3C($sp) also run when found is set without one; initialising them to 0.0f scores 600
+        actor->x = bestX;
+        actor->z = bestZ;
+        actor->flags |= 0x2000;
+    }
+}
+extern f32 D_80099440;
 
 void func_15056150(void *arg0) {
     u8 *point;
@@ -1171,7 +1277,7 @@ void func_15058F24(Game83300Actor *arg0, f32 arg1, f32 scale) {
     }
 }
 void func_150511E8(u8 *);
-void func_15055E50(u8 *, u8);
+void func_15055E50(Game83300ZoneActor *, s32);
 void func_15056150(void *);
 void func_15056258(void *);
 void func_15058898(u8 *, f32);
@@ -1204,7 +1310,7 @@ void func_15059140(u8 *arg0) {
         func_1505A770(arg0);
     }
     func_1505D6F0(arg0, D_800C3E78);
-    func_15055E50(arg0, arg0[0x1E4]);
+    func_15055E50((Game83300ZoneActor *)arg0, arg0[0x1E4]);
     if (arg0[4] == 8) {
         func_15056150(arg0);
     }

@@ -4,11 +4,6 @@
 /*
  * Reviewed source unit: src/game/game_1C1150.c
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_dispatch_position_groups.md
- *
- * TODO: Implement these source-unit functions:
- * - func_151951E0
- *
- * Unmatched members use generated GLOBAL_ASM placeholders below.
  */
 
 typedef struct Game1C1150Event {
@@ -654,7 +649,94 @@ void func_15194FF4(s32 arg0, s32 arg1, u8 arg2) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/game_1C1150/func_151951E0.s")
+typedef struct Game1C1150Actor {
+    s32 state;
+    u8 id;
+    u8 unk_5[0xF];
+    f32 x;
+    f32 y;
+    f32 z;
+    f32 unk_20;
+    f32 unk_24;
+    u8 unk_28[0x14];
+    f32 unk_3C;
+    f32 unk_40;
+    u8 unk_44[8];
+    s32 unk_4C;
+    u8 unk_50[0x18];
+    u8 unk_68[6];
+    u8 unk_6E[8];
+    u16 unk_76;
+    u8 unk_78[2];
+    u16 unk_7A;
+    u8 unk_7C[8];
+    u16 unk_84;
+    u8 unk_86[0x16];
+    s32 unk_9C;
+    u8 unk_A0[0x18];
+    f32 unk_B8;
+    f32 unk_BC;
+    u8 unk_C0[0x38];
+    s32 unk_F8;
+    u8 unk_FC[8];
+    u8 unk_104;
+    u8 unk_105[0x20];
+    u8 unk_125;
+    u8 unk_126[0x22];
+    f32 unk_148;
+    f32 unk_14C;
+    f32 unk_150;
+    u8 unk_154[0x76];
+    u8 unk_1CA;
+} Game1C1150Actor;
+
+u8 *func_1505ED34(void);
+s32 func_150838EC(u8 *, u16, s32, s32);
+void func_150D10E4(u8 *, u8);
+
+void func_151951E0(Game1C1150Actor *arg0) {
+    Game1C1150Actor *child;
+
+    arg0->unk_1CA = 0;
+    func_1507CD64(arg0, 5);
+    func_15194AB4(arg0);
+    arg0->state = 0x28;
+    arg0->unk_3C = -3.0f;
+    arg0->unk_BC = -10.0f - (f32)(func_150ADA20() % 5U);
+    arg0->unk_148 = (f32)(func_150ADA20() % 10U) - 5.0f;
+    arg0->unk_20 = 0.0f;
+    arg0->unk_24 = 0.0f;
+    child = (Game1C1150Actor *)func_1505ED34();
+    child->state = 0x28;
+    child->id = arg0->id;
+    child->unk_125 = 0xFF;
+    child->unk_104 = 0xFF;
+    child->x = arg0->x;
+    child->y = arg0->y;
+    child->z = arg0->z;
+    child->unk_40 = arg0->unk_40;
+    child->unk_76 = arg0->unk_76;
+    child->unk_7A = arg0->unk_7A;
+    child->unk_B8 = arg0->unk_B8;
+    child->unk_14C = arg0->unk_14C;
+    child->unk_150 = arg0->unk_150;
+    child->unk_3C = 10.0f;
+    child->unk_BC = (f32)(func_150ADA20() % 5U) + 10.0f;
+    child->unk_148 = (f32)(func_150ADA20() % 10U) - 5.0f;
+    child->unk_68[0] = arg0->unk_68[0];
+    child->unk_68[1] = arg0->unk_68[1];
+    child->unk_68[2] = arg0->unk_68[2];
+    child->unk_68[3] = arg0->unk_68[3];
+    child->unk_68[4] = arg0->unk_68[4];
+    child->unk_68[5] = arg0->unk_68[5];
+    child->unk_76 += (f32)(func_150ADA20() % 10922U) - 5461.3335f;
+    child->unk_40 = (arg0->unk_76 + 0x4000) * 0.005493164f;
+    child->unk_F8 = arg0->unk_F8;
+    child->unk_9C |= 0x0FFF0000;
+    func_150838EC((u8 *)child, arg0->unk_84, 0, arg0->unk_4C);
+    func_150D10E4((u8 *)arg0, 0);
+    func_150D10E4((u8 *)child, 1);
+}
 void func_15137610(void *, void *, void *, s32, u8, s32);
 void func_1514373C(f32, f32, f32 *, f32 *);
 f32 func_150ADA68(void);

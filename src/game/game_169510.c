@@ -105,7 +105,9 @@ s32 func_1515D480(s32);
 extern u8 D_800A4AA0;
 extern s32 D_80082FA0;
 
-void *func_1513C350(s32 arg0, s32 arg1, u8 arg2, u8 arg3,
+// arg0 and arg1 are pointers: arg0 is read through and copied with func_10022EC0;
+// arg1 is null-tested, replaced by &D_800A4AA0 and passed to func_151400D0.
+void *func_1513C350(void *arg0, void *arg1, u8 arg2, u8 arg3,
                      s32 arg4, s32 arg5, s32 arg6, void *arg7,
                      s32 arg8, s32 arg9, s32 arg10) {
     u8 *effect;
@@ -113,8 +115,8 @@ void *func_1513C350(s32 arg0, s32 arg1, u8 arg2, u8 arg3,
     s32 index;
     u8 kind;
 
-    if (arg1 == 0) {
-        arg1 = (s32)&D_800A4AA0;
+    if (arg1 == NULL) {
+        arg1 = &D_800A4AA0;
     }
     kind = (*(s32 *)arg0 & 0x40000) ? 0x4A : 0x1B;
     effect = func_15167A68(kind, arg10, arg8 + 0xB0, 1,
@@ -122,10 +124,10 @@ void *func_1513C350(s32 arg0, s32 arg1, u8 arg2, u8 arg3,
     if (effect == 0) {
         return 0;
     }
-    func_10022EC0(effect + 0x18, (void *)arg0, 0x28);
+    func_10022EC0(effect + 0x18, arg0, 0x28);
     cursor = effect + 0x40;
     func_1513FFF4(cursor, effect[0x1E], (u8)arg4);
-    func_151400D0(cursor, (void *)arg1);
+    func_151400D0(cursor, arg1);
     effect[0x80] = arg2;
     effect[0x81] = arg3;
     *(s32 *)(effect + 0x10) = 1;
@@ -147,7 +149,7 @@ void *func_1513C350(s32 arg0, s32 arg1, u8 arg2, u8 arg3,
     }
     return effect;
 }
-void *func_1513C350(s32, s32, u8, u8, s32, s32, s32, void *, s32, s32, s32);
+void *func_1513C350(void *, void *, u8, u8, s32, s32, s32, void *, s32, s32, s32);
 typedef struct Game169510DrawOwner Game169510DrawOwner;
 
 void func_1513E13C(Game169510DrawOwner *, f32, f32, f32, f32, f32, u8);
@@ -165,7 +167,7 @@ void *func_1513C4EC(s32 arg0, s32 arg1, register u8 arg2, register u8 arg3, f32 
     packet.first = arg4;
     packet.second = arg5;
     packet.third = arg6;
-    temp_v0 = func_1513C350(arg0, arg1, arg2, arg3,
+    temp_v0 = func_1513C350((void *)arg0, (void *)arg1, arg2, arg3,
         (s32)arg10, arg11, arg12, &packet, arg13, (s32)arg14, arg15);
     if (temp_v0 == 0) {
         return 0;
@@ -174,13 +176,16 @@ void *func_1513C4EC(s32 arg0, s32 arg1, register u8 arg2, register u8 arg3, f32 
     return temp_v0;
 }
 
-void *func_1513C5B0(void *arg0, s32 arg1, u8 arg2, u8 arg3, f32 arg4,
+// arg1 is a pointer: it reaches func_1513C350 unchanged in a1 (jal at 0x1513C5F8), which
+// substitutes &D_800A4AA0 when it is null (0x1513C380..0x1513C38C) and hands it to
+// func_151400D0 (0x1513C404), which reads through it; func_150CA150 passes a stack array.
+void *func_1513C5B0(void *arg0, void *arg1, u8 arg2, u8 arg3, f32 arg4,
     f32 arg5, f32 arg6, f32 arg7, f32 arg8, u8 arg9, u8 arg10,
     s32 arg11, u8 arg12, s32 arg13) {
     void *temp_v0;
     void *sp3C;
 
-    temp_v0 = func_1513C350((s32)arg0, arg1, arg2, arg3, (s32)arg10,
+    temp_v0 = func_1513C350(arg0, arg1, arg2, arg3, (s32)arg10,
                             0, 0, 0, arg11, (s32)arg12, arg13);
     if (temp_v0 == 0) {
         return 0;
@@ -204,7 +209,7 @@ void *func_1513C650(s32 arg0, u8 arg1, u8 arg2, s32 arg3, f32 arg4,
     packet.x = arg4;
     packet.y = arg5;
     packet.z = arg6;
-    object = func_1513C350(arg0, 0, arg1, arg2, (s32)arg10, arg11,
+    object = func_1513C350((void *)arg0, NULL, arg1, arg2, (s32)arg10, arg11,
                            arg12, &packet, arg13, (s32)arg14, arg15);
     if (object == 0) {
         return 0;
@@ -222,7 +227,7 @@ void *func_1513C73C(s32 arg0, u8 arg1, u8 arg2, s32 arg3, f32 arg4,
     u8 arg12, s32 arg13) {
     void *temp_v0;
 
-    temp_v0 = func_1513C350(arg0, 0, arg1, arg2, (s32)arg10,
+    temp_v0 = func_1513C350((void *)arg0, NULL, arg1, arg2, (s32)arg10,
                             0, 0, 0, arg11, (s32)arg12, arg13);
     if (temp_v0 == 0) {
         return 0;
@@ -239,7 +244,7 @@ void *func_1513C804(s32 arg0, s32 arg1, u8 arg2, u8 arg3, s32 arg4,
                     u8 arg10, u8 arg11, s32 arg12, u8 arg13, s32 arg14) {
     void *result;
 
-    result = func_1513C350(arg0, 0, arg2, arg3, arg11, 0, 0, 0, arg12,
+    result = func_1513C350((void *)arg0, NULL, arg2, arg3, arg11, 0, 0, 0, arg12,
                            arg13, arg14);
     if (result == 0) {
         return 0;

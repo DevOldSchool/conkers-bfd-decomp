@@ -26,8 +26,9 @@ the function scores 3467 and a 0x88 frame, because IDO reloads the bound and
 the scale inside the loop; the literals give the reference's hoisted
 `$f26`/`$f24` loads.
 
-The mapping in `config/game/us-rodata.ld` places the section at `0x800A052C`
+The mapping in `config/game/us-rodata.ld` places the range at `0x800A052C`
 as informational data with `SUBALIGN(4)` and a 0xC-byte section-size
-assertion; `scripts/trim_game_rodata.py` drops the zero tail. Focused
+assertion (since round-39 it is `.rodata.f5d80_0`, the first range of the split
+described in [game_rodata_literal_sub_pools.md](game_rodata_literal_sub_pools.md)); `scripts/trim_game_rodata.py` drops the zero tail. Focused
 matching, source-unit integration and clean batch verification remain
 separate required checks.

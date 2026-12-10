@@ -1,5 +1,6 @@
 #include "types.h"
 #include "game_functions.h"
+#include "game_render_view.h"
 
 /*
  * Reviewed source unit: src/game/game_B4080.c
@@ -8,10 +9,8 @@
  * TODO: Implement these source-unit functions:
  * - func_15087350
  * - func_150891E8
- * - func_1508A6FC
  * - func_1508CAD8
  * - func_1508DC24
- * - func_1508E89C
  *
  * Unmatched members use generated GLOBAL_ASM placeholders below.
  */
@@ -73,7 +72,9 @@ void func_15086C68(void) {
 }
 s32 func_150A3194(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
 
-void func_15086C70(s32 arg0) {
+// Returns func_150A3194's result: v0 stays live after the jal at 0x15086CA4 and
+// func_15086098 tests it at 0x1508611C and passes it on at 0x15086120.
+s32 func_15086C70(s32 arg0) {
     s32 offset;
     s32 temp_v1;
     u8 *temp_v0;
@@ -81,7 +82,7 @@ void func_15086C70(s32 arg0) {
     offset = arg0 * 0x10;
     temp_v0 = D_800D2350 + offset;
     temp_v1 = *(s16 *)((u8 *)temp_v0 + 4);
-    func_150A3194(3, 0xB, *(s16 *)((u8 *)temp_v0 + 0), *(s16 *)((u8 *)temp_v0 + 2), temp_v1);
+    return func_150A3194(3, 0xB, *(s16 *)((u8 *)temp_v0 + 0), *(s16 *)((u8 *)temp_v0 + 2), temp_v1);
 }
 extern s16 D_80087290;
 
@@ -539,12 +540,26 @@ typedef struct GameB4080SearchEntry {
     u8 pad32[0x52];
 } GameB4080SearchEntry;
 
+typedef struct GameB4080TeamState {
+    u8 unk_0[0x84];
+    u8 unk_84;
+    u8 unk_85[0x115];
+    u8 unk_19A;
+    u8 unk_19B[0xF];
+    s16 unk_1AA;
+    u8 unk_1AC;
+    u8 unk_1AD[2];
+    u8 unk_1AF;
+} GameB4080TeamState;
+
 typedef struct GameB4080SearchActor {
     u8 pad0[0x14];
     f32 field14;
     f32 field18;
     f32 field1C;
-    u8 pad20[0x20];
+    u8 pad20[0x1B];
+    u8 unk_3B;
+    u8 unk_3C[4];
     f32 angle40;
     u8 pad44[0x32];
     s16 rotation76;
@@ -552,9 +567,27 @@ typedef struct GameB4080SearchActor {
     s16 rotation7A;
     u8 pad7C[0xA8];
     u8 field124;
-    u8 unk_125[3];
+    u8 unk_125;
+    u8 unk_126[2];
     u8 unk_128;
-    u8 unk_129[0x203];
+    u8 unk_129[0x13];
+    u8 unk_13C;
+    u8 unk_13D[0xA7];
+    s8 unk_1E4;
+    u8 unk_1E5[0x2A];
+    u8 unk_20F;
+    u8 unk_210[0x12];
+    s8 unk_222;
+    u8 unk_223[9];
+    u16 unk_22C;
+    u8 unk_22E[4];
+    u8 unk_232;
+    u8 unk_233[0xCA];
+    u8 unk_2FD;
+    u8 unk_2FE[0x1A];
+    struct CameraCameraTargetState *unk_318;
+    GameB4080TeamState *unk_31C;
+    u8 unk_320[0xC];
 } GameB4080SearchActor;
 
 extern f32 D_8009DA00;
@@ -1163,21 +1196,34 @@ typedef struct {
     u8 unk_08[8];
     s32 unk_10;
     s32 unk_14;
-    u8 unk_18[0x44];
+    s32 unk_18;
+    s32 unk_1C[16];
     s32 unk_5C[16];
-    s32 unk_9C[32];
+    s32 unk_9C[16];
+    u8 unk_DC[0x40];
     s32 unk_11C[16];
-    s32 unk_15C[80];
-    s32 unk_29C[64];
-    s32 unk_39C[48];
+    s32 unk_15C[16];
+    s32 unk_19C[16];
+    u8 unk_1DC[0x40];
+    s32 unk_21C[16];
+    s32 unk_25C[16];
+    s32 unk_29C[16];
+    u8 unk_2DC[0x40];
+    s32 unk_31C[16];
+    s32 unk_35C[16];
+    s32 unk_39C[16];
+    s32 unk_3DC[16];
+    s32 unk_41C[16];
     s32 unk_45C[16];
     s32 unk_49C[16];
     s32 unk_4DC[16];
     s32 unk_51C[16];
-    s32 unk_55C[32];
+    s32 unk_55C[16];
+    s32 unk_59C[16];
     s32 unk_5DC[256];
     s32 unk_9DC[256];
-    u8 unk_DDC[0x88];
+    s32 unk_DDC[16];
+    u8 unk_E1C[0x48];
     s32 unk_E64[16];
     s32 unk_EA4;
     u8 unk_EA8[8];
@@ -1188,18 +1234,27 @@ typedef struct {
     s32 unk_10F0[32];
     u8 unk_1170[0x184];
     s32 unk_12F4[32];
-    u8 unk_1374[0x240];
-    u8 unk_15B4[0x104];
+    u8 unk_1374[0x200];
+    s32 unk_1574[16];
+    u8 unk_15B4[0x100];
+    f32 unk_16B4;
     f32 unk_16B8;
     s16 unk_16BC;
     u8 unk_16BE[2];
     s32 unk_16C0[16];
     u8 unk_1700[4];
     s8 unk_1704;
-    u8 unk_1705[0x40];
+    s8 unk_1705[16];
+    s8 unk_1715[16];
+    s8 unk_1725[16];
+    s8 unk_1735[16];
     s8 count;
     u8 pad1746[2];
     GameB4080Entry entries[8];
+    f32 unk_17A8[16];
+    f32 unk_17E8[16];
+    f32 unk_1828[16];
+    f32 unk_1868[16];
 } GameB4080Table;
 
 extern GameB4080Table *D_800D23B0;
@@ -1449,7 +1504,245 @@ s32 func_1508A1BC(void) {
     }
     return 0;
 }
-#pragma GLOBAL_ASM("asm/nonmatchings/game_B4080/func_1508A6FC.s")
+s32 func_1508DAEC(s32, s32);
+void func_1508EBF8(s32, s32);
+void func_1508EC5C(s32, s32);
+void func_1508B3F8(void);
+s32 func_1508CAD8(s32, s32, s32, s32, s32, s32);
+f32 func_150ADA68(void);
+extern u8 D_800E0BB8[];
+extern s32 D_80082FA0;
+s32 func_1508A6FC(void) {
+    s32 i;
+    s32 bit;
+    GameB4080SearchActor *actor;
+    s32 team;
+    s32 added;
+    s32 node;
+    s32 state;
+    s32 result;
+    s32 trigger;
+    s32 previous;
+    s32 hit;
+    s32 slot;
+    s32 activeMask;
+    s32 seenMask;
+    s32 count;
+    s32 *resets;
+    s32 *teams;
+    s32 *flags35C;
+    s32 *targets;
+    s32 *links;
+    s32 *modes;
+    s32 *timers21C;
+    s32 *timers29C;
+    s32 *timers25C;
+    s32 *timers41C;
+    s32 *inputs;
+    s32 *zones;
+    s32 *teamCounts;
+    s32 *timers1574;
+    u8 idle;
+    s32 half;
+    s32 index;
+
+    result = 0;
+    activeMask = D_800D23B0->unk_14;
+    seenMask = D_800D23B0->unk_18;
+    count = D_800D23B0->unk_10;
+    teams = D_800D23B0->unk_E64;
+    flags35C = D_800D23B0->unk_35C;
+    targets = D_800D23B0->unk_31C;
+    modes = D_800D23B0->unk_19C;
+    timers21C = D_800D23B0->unk_21C;
+    timers29C = D_800D23B0->unk_29C;
+    timers25C = D_800D23B0->unk_25C;
+    timers41C = D_800D23B0->unk_41C;
+    inputs = D_800D23B0->unk_3DC;
+    teamCounts = D_800D23B0->unk_DDC;
+    timers1574 = D_800D23B0->unk_1574;
+    resets = D_800D23B0->unk_1C;
+    links = D_800D23B0->unk_39C;
+    zones = D_800D23B0->unk_9C;
+    for (i = 0; i < count; i++) {
+        bit = 1 << i;
+        resets[i] = 0;
+        added = 0;
+        if (!(activeMask & bit)) {
+            if (!(seenMask & bit)) {
+                added = 1;
+            }
+            seenMask |= bit;
+        }
+        if ((activeMask & bit) || added) {
+            actor = &((GameB4080SearchActor *)&D_800CC2D0)[i];
+            team = teams[i];
+            if (team != 0 && D_800D23B0->unk_16BC == 0xB9) {
+                actor->unk_1E4 = 1;
+            }
+            previous = timers29C[i];
+            // RULE-EXCEPTION: compiler-deleted, dead store; without a non-constant def uopt hoists `trigger = 0` to the targets-block head, trigger lives across calls in $s5 instead of $a2 (ref 1508AD14 or $a2,$zero,$zero) (score 415); other dead non-constant stores also score 0
+            trigger = previous;
+            timers21C[i] += D_800BE9E4;
+            timers29C[i] += D_800BE9E4;
+            timers25C[i] -= D_800BE9E4;
+            if (timers25C[i] <= 0) {
+                timers25C[i] = 0;
+            }
+            timers41C[i] -= D_800BE9E4;
+            if (timers41C[i] <= 0) {
+                timers41C[i] = 0;
+            }
+            timers1574[i] -= D_800BE9E4;
+            if (timers1574[i] < 0) {
+                timers1574[i] = 0;
+            }
+            if (modes[i] == 3 && (timers25C[i] & 0x1F) >= 0x1D) {
+                func_1508EC5C(i, 0x8000);
+            }
+            inputs[i] = D_800E0BB8[i];
+            D_800E0BB8[i] &= 0x7F;
+            // RULE-EXCEPTION: always-true test on inline array unk_4DC, asm 1508A9DC beq $t1,$at (-0x4DC) tests its address
+            if (D_800D23B0->unk_4DC != NULL) {
+                D_800D23B0->unk_4DC[i] = actor->unk_31C->unk_19A;
+            }
+            links[i] = func_150859AC(i, 4);
+            zones[i] = func_15085DA8(actor->field18);
+            if (links[i] == 0 || added != 0 || actor->unk_2FD != 0) {
+                if (flags35C[i] == 0) {
+                    node = actor->unk_20F;
+                    if (node != 0xFF) {
+                        D_800D23B0->unk_59C[i] = node;
+                    } else {
+                        D_800D23B0->unk_59C[i] = -1;
+                    }
+                    flags35C[i] = 1;
+                    timers25C[i] = 0;
+                    modes[i] = 0;
+                    D_800D23B0->unk_5C[i] = 1;
+                    D_800D23B0->unk_11C[i] = -1;
+                    teamCounts[team]--;
+                    slot = inputs[i] & 0x7F;
+                    if (slot < count && team != teams[slot]) {
+                        teamCounts[teams[slot]]++;
+                    }
+                    if (D_800D23B0->unk_16BC != 0xB9) {
+                        D_800D23B0->unk_FF0[i] = 0;
+                        func_1508DAEC(i, 1);
+                    }
+                    result |= bit;
+                }
+            } else {
+                flags35C[i] = 0;
+            }
+            idle = 1;
+            if (targets[i] != 0 && D_800D23B0->unk_16BC != 0xB8) {
+                s32 limit;
+
+                limit = 0;
+                // RULE-EXCEPTION: goto, the skip adds uopt blocks so &timers21C[i] gets $s7 and &flags35C[i] $s6 (ref 1508A8A0 addu $s7,$t8,$s0); the plain if scores 75 with the two swapped
+                if (modes[i] == 1 || timers21C[i] >= 0x1E) {
+                    goto targeted;
+                }
+                state = actor->unk_232;
+                actor->unk_222 = targets[i] - 2;
+                if (state != 4 && state != 5) {
+                    func_1508EBF8(i, 4);
+                }
+                if (state == 4) {
+                    timers21C[i] = 0;
+                }
+                if (state == 5) {
+                    timers21C[i] = 0x1E;
+                    D_800D23B0->unk_1868[i] = D_800872F8[D_800E0BD0];
+                    D_800D23B0->unk_17A8[i] = func_150ADA68() * 50.0f + actor->field14;
+                    D_800D23B0->unk_17E8[i] = actor->field18 + 40.0f;
+                    D_800D23B0->unk_1828[i] = func_150ADA68() * 50.0f + actor->field1C;
+                    if (targets[i] - 2 >= 2) {
+                        GameB4080SearchActor *other;
+
+                        other = &((GameB4080SearchActor *)&D_800CC2D0)[targets[i] - 2];
+                        D_800D23B0->unk_17A8[i] += (other->field14 - actor->field14) * 0.5f;
+                        D_800D23B0->unk_1828[i] += (other->field1C - actor->field1C) * 0.5f;
+                    }
+                }
+            targeted:
+                idle = 0;
+                trigger = 0;
+                if (D_800872D0[D_800E0BD0] < timers29C[i]) {
+                    timers29C[i] = 0;
+                    previous = -1;
+                }
+                if (timers29C[i] >= 0 && previous < 0) {
+                    trigger = 1;
+                }
+                if (D_800872C4[D_800E0BD0] != -1 && timers21C[i] >= D_800872C4[D_800E0BD0]) {
+                    limit = 1;
+                }
+                D_800D23B0->unk_1725[i] += (D_800D23B0->unk_1705[i] - D_800D23B0->unk_1725[i]) >> 2;
+                D_800D23B0->unk_1735[i] += (D_800D23B0->unk_1715[i] - D_800D23B0->unk_1735[i]) >> 2;
+                if (func_1508CAD8(i, targets[i] - 2, trigger, limit, D_800D23B0->unk_1725[i], D_800D23B0->unk_1735[i]) != 0 &&
+                    modes[i] != 1) {
+                    timers21C[i] = 0;
+                }
+                if (timers29C[i] == 0) {
+                    D_800D23B0->unk_1705[i] = 0;
+                    D_800D23B0->unk_1715[i] = 0;
+                    if (D_800872E8[D_800E0BD0] < (s32)(func_150ADA68() * 100.0f)) {
+                        if (func_150ADA68() > 0.5f) {
+                            D_800D23B0->unk_1705[i] = -50;
+                        } else {
+                            D_800D23B0->unk_1705[i] = 50;
+                        }
+                        if (func_150ADA68() > 0.5f) {
+                            D_800D23B0->unk_1715[i] = 50;
+                        } else {
+                            D_800D23B0->unk_1715[i] = 0;
+                        }
+                    }
+                }
+            }
+            if (idle && D_800D23B0->unk_16BC != 0xB8) {
+                timers29C[i] = -D_800872E0[D_800E0BD0];
+            }
+            hit = actor->unk_22C & 0x200;
+            actor->unk_22C &= ~0x200;
+            if (hit || (inputs[i] & 0x80)) {
+                modes[i] = 0;
+                resets[i] = 1;
+            }
+            if (actor->unk_31C->unk_1AC != 0) {
+                timers25C[i] = 20;
+            }
+        } else {
+            links[i] = 0;
+            zones[i] = -1;
+        }
+    }
+    D_800D23B0->unk_18 = seenMask;
+    if (D_800BE9E4 != 0) {
+        D_800D23B0->unk_16B4 = D_800BE9E4;
+    } else {
+        D_800D23B0->unk_16B4 = 1.0f;
+    }
+    // RULE-EXCEPTION: always-true test on inline array unk_55C, asm 1508B00C beql $t1,$at (-0x55C) tests its address
+    if (D_800D23B0->unk_55C != NULL) {
+        func_1508B3F8();
+    }
+    if (D_800D23B0->unk_16BC == 0xB9) {
+        half = (s32)(D_800BE628->right - D_800BE628->left) >> 1;
+        func_1504332C(0xFF, 0xFF, 0xFF, 0xFF);
+        for (index = 0; index <= D_80082FA0; index++) {
+            GameB4080SearchActor *entry = &((GameB4080SearchActor *)&D_800CC2D0)[index];
+
+            if (entry->unk_128 == 0) {
+                func_15042D94((s32)(D_800BE628[index].left + half), (s32)(D_800BE628[index].top + 6.0f), 1, (u8 *)"%d",
+                              timers1574[index] / 60);
+            }
+        }
+    }
+    return result;
+}
 extern s8 D_8008FD90;
 extern s32 D_8008FDD4;
 
@@ -2324,14 +2617,89 @@ s32 func_1508E780(s32 arg0) {
         }
     }
 }
-#pragma GLOBAL_ASM("asm/nonmatchings/game_B4080/func_1508E89C.s")
+extern u8 D_800D18A4[];
+extern u16 D_800D18A2;
+extern s32 D_800BE9F0;
+extern s8 D_8008FD94;
+void func_15085710(s16, s16, s32);
+void func_15062800(struct Game83300SwapActor *, struct Game83300SwapActor *);
+
+/* Resource returned by func_1509B570 for the current scene: per-slot actor links. */
+typedef struct GameB4080SlotLinks {
+    u8 unk_0[0x24B8];
+    s32 unk_24B8[9];
+    s32 unk_24DC[9];
+} GameB4080SlotLinks;
+
+s32 func_1508E89C(s32 arg0, s32 arg1) {
+    GameB4080SearchActor *actor;
+    s32 saved;
+    GameB4080SlotLinks *links;
+    // RULE-EXCEPTION: frame, the reference reserves a home at 0x40 that no instruction touches; without this local the frame is 0x48 not 0x50 (score 138)
+    GameB4080SearchActor *otherActor;
+    u8 other;
+
+    if (D_800D18A4[arg0] >= 0x33) {
+        if (!(D_800D18A2 & (1 << arg0))) {
+            actor = &((GameB4080SearchActor *)&D_800CC2D0)[arg0];
+            D_800D18A2 |= 1 << arg0;
+            D_800D18A0 &= ~(1 << arg0);
+            D_800D18A0 |= 1 << arg1;
+            func_15085710(arg0, 2, func_150859AC(arg1, 3));
+            func_15085710(arg1, 2, 0);
+            if (D_800D23B0->unk_18 != 0) {
+                D_800D23B0->unk_18 &= ~(1 << arg0);
+                D_800D23B0->unk_18 |= 1 << arg1;
+            }
+            if (D_800D23B0->unk_9C) {
+                D_800D23B0->unk_9C[arg0] = D_800D23B0->unk_9C[arg1];
+            }
+            if (D_800D23B0->unk_39C) {
+                D_800D23B0->unk_39C[arg0] = D_800D23B0->unk_39C[arg1];
+            }
+            if (D_800D23B0->unk_3DC) {
+                D_800D23B0->unk_3DC[arg0] = D_800D23B0->unk_3DC[arg1];
+            }
+            if (D_800D23B0->unk_EB0) {
+                D_800D23B0->unk_EB0[arg0] = D_800D23B0->unk_EB0[arg1];
+                if (D_800D23B0->unk_EB0[arg0] >= 0) {
+                    D_800D23B0->unk_F70[D_800D23B0->unk_EB0[arg0]] = arg0;
+                }
+            }
+            D_800D23B0->unk_16C0[arg0] = D_800D23B0->unk_16C0[arg1];
+            saved = actor->unk_31C->unk_1AA;
+            func_15062800((struct Game83300SwapActor *)&((GameB4080SearchActor *)&D_800CC2D0)[arg1], (struct Game83300SwapActor *)actor);
+            if (D_800BE9F0 == 0x3F && actor->unk_13C >= 0x64) {
+                other = actor->unk_13C - 0x64;
+                links = func_1509B570(D_800D2E48);
+                if (links != NULL) {
+                    s32 index = actor - (GameB4080SearchActor *)&D_800CC2D0;
+                    s32 slot;
+
+                    otherActor = &((GameB4080SearchActor *)&D_800CC2D0)[other];
+                    slot = otherActor->unk_3B - 0x14;
+
+                    links->unk_24B8[slot] = index | 0x2000;
+                    links->unk_24DC[slot] = index;
+                }
+            }
+            actor->unk_31C->unk_84 = 0;
+            actor->unk_125 = 0x5A;
+            actor->unk_31C->unk_1AA = saved;
+            actor->unk_31C->unk_1AF = 0x40;
+            func_15128774(actor->unk_318, (struct CameraCameraTarget *)actor);
+            D_8008FD94++;
+        }
+    }
+    return 0;
+}
 typedef struct {
     u8 field_0;
     u8 pad_1[0x32B];
 } GameB4080EntityIdRecord;
 
 extern GameB4080EntityIdRecord D_800CC40F[];
-void func_1509BFB0(s32, s32, s32, s32);
+s32 func_1509BFB0(s32, s32, s32, ...);
 
 void func_1508EB90(s32 arg0, s32 arg1, s32 arg2) {
     u8 temp_v0;

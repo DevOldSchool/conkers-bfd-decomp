@@ -7,7 +7,6 @@
  *
  * TODO: Implement these source-unit functions:
  * - func_1516D738
- * - func_1516FE1C
  * - func_151700D8
  *
  * Unmatched members use generated GLOBAL_ASM placeholders below.
@@ -44,7 +43,7 @@ typedef struct Game19A8B0Motion {
     struct Game19A8B0Link *link;
 } Game19A8B0Motion;
 
-void func_1516D99C(s16, s16, s16, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, u8, s32);
+void func_1516D99C(s16, s16, s16, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, u8, s32, s32, s32, s32, s32, u8, s32);
 
 void func_1516D4E8(s16 arg0, s16 arg1, s16 arg2, u8 arg3, u8 arg4, u8 arg5, u8 arg6, u8 arg7, u8 arg8, u8 arg9, u8 arg10, u8 arg11, u8 arg12, u8 arg13, u8 arg14, u8 arg15, u8 arg16, u8 arg17, u8 arg18, u8 arg19, u8 arg20, u8 arg21, u8 arg22, s16 arg23, s16 arg24, u8 arg25, s16 arg26, s32 arg27, s32 arg28, u8 arg29, s32 arg30);
 
@@ -268,7 +267,8 @@ typedef struct Game19A8B0Emitter {
     u8 pad49[3];
 } Game19A8B0Emitter;
 
-void func_1516D99C(s16 arg0, s16 arg1, s16 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6, s32 arg7, s32 arg8, s32 arg9, s32 arg10, s32 arg11, s32 arg12, s32 arg13, s32 arg14, s32 arg15, s32 arg16, s32 arg17, s32 arg18, s32 arg19, s32 arg20, s32 arg21, s32 arg22, s32 arg23, s32 arg24, s32 arg25, s32 arg26, s32 arg27, s32 arg28, s32 arg29, s32 arg30, s32 arg31, s32 arg32, s32 arg33, s32 arg34, s32 arg35, s32 arg36, s32 arg37, s32 arg38, s32 arg39, s32 arg40, s32 arg41, s32 arg42, s32 arg43, s32 arg44, s32 arg45, s32 arg46, u8 arg47, s32 arg48) {
+// arg41 is a u8: lbu 0xC7($sp) + slti 4 at 0x1516DB40 and sb 3 to its home at 0x1516DB54; func_1516FE1C stores it as its own li 1 at 0x1516FF30.
+void func_1516D99C(s16 arg0, s16 arg1, s16 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6, s32 arg7, s32 arg8, s32 arg9, s32 arg10, s32 arg11, s32 arg12, s32 arg13, s32 arg14, s32 arg15, s32 arg16, s32 arg17, s32 arg18, s32 arg19, s32 arg20, s32 arg21, s32 arg22, s32 arg23, s32 arg24, s32 arg25, s32 arg26, s32 arg27, s32 arg28, s32 arg29, s32 arg30, s32 arg31, s32 arg32, s32 arg33, s32 arg34, s32 arg35, s32 arg36, s32 arg37, s32 arg38, s32 arg39, s32 arg40, u8 arg41, s32 arg42, s32 arg43, s32 arg44, s32 arg45, s32 arg46, u8 arg47, s32 arg48) {
     s32 var_a0;
     u16 timer;
     Game19A8B0Emitter *temp_v0;
@@ -324,10 +324,10 @@ void func_1516D99C(s16 arg0, s16 arg1, s16 arg2, s32 arg3, s32 arg4, s32 arg5, s
         temp_v0->data[0x1D] = ((u8 *)&arg39)[3];
         temp_v0->data[0x1E] = 0;
         temp_v0->data[0x1F] = ((u8 *)&arg40)[3];
-        if ((arg44 != 0) && ((s32) ((u8 *)&arg41)[3] >= 4)) {
-            ((u8 *)&arg41)[3] = 3;
+        if ((arg44 != 0) && (arg41 >= 4)) {
+            arg41 = 3;
         }
-        temp_v0->data[0x20] = ((u8 *)&arg41)[3];
+        temp_v0->data[0x20] = arg41;
         temp_v0->data[0x21] = ((u8 *)&arg42)[3];
         temp_v0->data[0x22] = ((u8 *)&arg43)[3];
         temp_v0->data[0x23] = ((u8 *)&arg45)[3];
@@ -336,7 +336,10 @@ void func_1516D99C(s16 arg0, s16 arg1, s16 arg2, s32 arg3, s32 arg4, s32 arg5, s
 }
 
 typedef struct Game19A8B0Actor {
-    u8 unk_0[0x3C];
+    s32 unk_0;
+    u8 unk_4[0x10];
+    f32 unk_14;
+    u8 unk_18[0x24];
     f32 unk_3C;
     u8 unk_40[0x36];
     u16 unk_76;
@@ -1043,32 +1046,30 @@ s32 func_1516FD50(Game19A8B0Motion *arg0) {
     return 0;
 }
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_1516FE1C CURRENT (2090) */
 void func_1516FE1C(s32 arg0, s32 arg1, u8 arg2, s32 arg3) {
+    s32 kind;
     s16 upper;
     s16 lower;
-    s32 *actor;
+    Game19A8B0Actor *actor;
     s32 mode;
     s32 index;
     s32 flags;
-    s32 kind;
-    s32 position;
 
-    actor = (s32 *)(arg0 * 0x32C + (u8 *)D_800CC2D0);
+    actor = &D_800CC2D0[arg0];
     flags = 0;
     index = 0;
-    if (*actor == 1) {
+    if (actor->unk_0 == 1) {
         upper = 4;
         lower = 0;
         kind = 0x19;
         mode = 1;
     } else {
-        position = (s32)((u8 *)actor + 0x14);
-        upper = position >> 16;
-        lower = position;
+        upper = (s32)&actor->unk_14 >> 16;
+        lower = (s32)&actor->unk_14 & 0xFFFF;
+        // RULE-EXCEPTION: reuse, the value stays in $a0 (li a0,255 at 0x1516FEC8, andi s4,a0,0xff at 0x1516FED4); a separate local scores 1039
         arg0 = 0xFF;
         mode = 0x21;
-        /* The original inactive-actor path leaves kind uninitialized. */
+        // RULE-EXCEPTION: uninitialised read, kind is never stored on this path (lw s2,0xFC(sp) at 0x1516FED0); initialising it scores 272
     }
     do {
         if (index == 1) {
@@ -1083,8 +1084,6 @@ void func_1516FE1C(s32 arg0, s32 arg1, u8 arg2, s32 arg3) {
         index++;
     } while (index != 2);
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_1516FE1C */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_19A8B0/func_1516FE1C.s")
 
 void func_15170034(s32 arg0, f32 *arg1, f32 *arg2, f32 *arg3) {
     s32 mask;

@@ -6,7 +6,7 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_pointer_selected_subranges.md
  */
 
-s32 func_1509BE40();
+s32 func_1509BE40(s32, s32, s32, ...);
 
 void func_150B1E20(void *arg0) {
     void *state;

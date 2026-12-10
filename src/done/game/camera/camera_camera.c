@@ -1558,7 +1558,7 @@ typedef struct CameraCameraTransition {
     s32 timer;
 } CameraCameraTransition;
 
-void func_1509BFB0(s32, s32, s32, s32, ...);
+s32 func_1509BFB0(s32, s32, s32, ...);
 extern u8 D_800D1940;
 
 void func_15125C40(CameraCameraTransition *arg0) {

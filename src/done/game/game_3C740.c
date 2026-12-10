@@ -6,7 +6,7 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_scene_setup_emission_controller.md
  */
 
-void *func_1513C5B0(void *, s32, u8, u8, f32, f32, f32, f32, f32, u8, u8, s32, u8, s32);
+void *func_1513C5B0(void *, void *, u8, u8, f32, f32, f32, f32, f32, u8, u8, s32, u8, s32);
 s32 func_151EF610(void);
 
 typedef struct {

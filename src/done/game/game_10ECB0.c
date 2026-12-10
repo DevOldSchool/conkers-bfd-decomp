@@ -10,7 +10,7 @@ typedef struct Game10ECB0State {
     s32 flags;
 } Game10ECB0State;
 
-s32 func_1509BE40(s32, ...);
+s32 func_1509BE40(s32, s32, s32, ...);
 
 void func_150E1800(Game10ECB0State *arg0) {
     if (func_1509BE40(1, 0x403E, 6, 0x2000) != 0) {

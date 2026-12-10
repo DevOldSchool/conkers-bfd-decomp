@@ -98,7 +98,7 @@ typedef struct {
     s8 field39;
 } Game1C0B10Packet;
 
-void *func_15134DAC();
+void *func_15134DAC(void *, s32);
 extern f32 D_800A81E4;
 
 void func_151937F4(void *arg0, s32 arg1, s32 arg2) {
@@ -124,7 +124,7 @@ void func_151937F4(void *arg0, s32 arg1, s32 arg2) {
         packet.values[4] = -3.0f;
         packet.values[5] = -31.0f;
         packet.field34 = D_800A81E4;
-        func_15134DAC(&packet.id, 0, arg0);
+        func_15134DAC(&packet.id, 0);
     }
 }
 extern f32 D_800A81E8;

@@ -139,7 +139,7 @@ void func_1507D4F8(s32);
 void func_1507E73C(void *);
 void func_15080C64(void);
 void func_1508295C(s32, s32, s32);
-void func_15085710(s32, s32, s32);
+void func_15085710(s16, s16, s32);
 void func_150A11C4(void *);
 void func_150A278C(void *);
 extern void (*D_80086004[])(void *);

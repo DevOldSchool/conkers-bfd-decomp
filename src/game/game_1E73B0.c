@@ -38,7 +38,8 @@ extern f32 D_800AA82C;
 extern s8 D_8008FD90;
 extern s8 D_800E0BCE[];
 extern u8 D_800CC2D0[];
-void *func_1513B5E0(s8 *, u8, s32, u8, s32);
+struct Game168A90SpawnParams;
+void *func_1513B5E0(struct Game168A90SpawnParams *, u8, s32, u8, s32);
 void *func_10022EC0(void *, const void *, u32);
 
 typedef struct Game1E73B0Head {
@@ -114,7 +115,7 @@ void *func_151B9F00(void *arg0, u8 arg1, s32 arg2) {
     request.value80 = 0x80;
     request.value20 = 0x20;
     request.extra = 2;
-    result = func_1513B5E0(&request.kind, 1, 8, arg1, arg2);
+    result = func_1513B5E0((struct Game168A90SpawnParams *)&request.kind, 1, 8, arg1, arg2);
     if (result != 0) {
         func_10022EC0((u8 *)result + result->offset + 0xF8,
                       &head, 8);

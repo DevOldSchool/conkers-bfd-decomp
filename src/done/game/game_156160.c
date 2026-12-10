@@ -181,7 +181,7 @@ typedef struct Game156160Command {
     } data;
 } Game156160Command;
 
-s32 func_1509BE40(s32, ...);
+s32 func_1509BE40(s32, s32, s32, ...);
 void func_1512D560(void *, s32, void *);
 void *func_1512D604(u8 *);
 s32 func_1512D6B0(void *);

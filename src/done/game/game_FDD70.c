@@ -16,7 +16,7 @@ typedef struct {
 void func_150495B0(f32 *, f32, f32 *, f32, f32, f32);
 
 s32 func_1509BE40(s32, s32, s32, ...);
-void func_1509BFB0(s32, s32, s32, ...);
+s32 func_1509BFB0(s32, s32, s32, ...);
 extern f32 D_800888C0;
 extern f32 D_800888C4;
 extern f32 D_800888C8;

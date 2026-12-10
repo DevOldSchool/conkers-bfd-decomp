@@ -4,88 +4,95 @@
 /*
  * Reviewed source unit: src/game/game_168A90.c
  * Boundary evidence: docs/evidence/boundaries/game/mapping/game_state_callback_helper_groups.md
- *
- * TODO: Implement these source-unit functions:
- * - func_1513B5E0
- *
- * Unmatched members use generated GLOBAL_ASM placeholders below.
  */
 
+typedef struct Game168A90SpawnParams {
+    s8 field_00;
+    s8 field_01;
+    s8 field_02;
+    u8 pad03;
+    s16 field_04;
+    u8 pad06[2];
+    s32 field_08;
+    s32 field_0C;
+    s32 field_10;
+    s32 field_14;
+    s32 field_18;
+    s32 field_1C;
+    s32 field_20;
+    s8 field_24;
+    s8 field_25;
+    u8 pad26[10];
+    s32 field_30;
+    s32 field_34;
+    s8 field_38;
+    u8 pad39[3];
+} Game168A90SpawnParams;
+
+typedef struct Game168A90Resource {
+    s32 unk_00;
+    u8 unk_04[0x24];
+    u8 unk_28[1];
+} Game168A90Resource;
+
 typedef struct Game168A90Allocated {
-    u8 pad00[0x4C];
-    s32 *source;
+    u8 unk_00[0x10];
+    Game168A90SpawnParams params;
+    Game168A90Resource *source;
     s32 size;
     s32 value;
-    void *first;
-    u8 pad5C[0xC];
-    void *second;
+    void *first[4];
+    void *second[4];
+    u8 unk_78[0x80];
 } Game168A90Allocated;
 
 extern s32 D_80082FA0;
-s32 *func_1502B6BC(u32 *, s32, s32 *, s32, s32, s32);
+Game168A90Resource *func_1502B6BC(u32 *, s32, s32 *, s32, s32, s32);
 void func_1510CE60(s32, s32, s32, s32, void *);
 void *func_10022EC0(void *, const void *, u32);
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_1513B5E0 CURRENT (2607) */
-void *func_1513B5E0(s8 *arg0, u8 arg1, s32 arg2, u8 arg3, s32 arg4) {
-    s32 *volatile sp70;
-    s32 sp6C;
-    s32 sp60;
-    s32 sp5C;
-    s32 sp50;
-    s32 itemSize;
-    s32 stride;
-    s32 total;
-    s32 kind;
-    s32 index;
-    u8 *first;
-    u8 *entry;
-    u8 *copySource;
+void *func_1513B5E0(Game168A90SpawnParams *arg0, u8 arg1, s32 arg2, u8 arg3, s32 arg4) {
     Game168A90Allocated *result;
-    Game168A90Allocated *cursor;
+    Game168A90Resource *header;
+    s32 total;
+    s32 itemSize;
+    s32 i;
+    u32 sp60;
+    s32 sp5C;
 
-    sp70 = func_1502B6BC(&sp60, 0, &sp5C, 2,
-                          *(s32 *)(arg0 + 0x30), *(s32 *)(arg0 + 0x34));
-    itemSize = *sp70 - (s32)sp70 - 0x28;
-    stride = itemSize * 2;
-    total = stride * (D_80082FA0 + 1);
-    kind = 0x38;
-    if (arg1 & 0xFF) {
-        kind = 0x54;
+    header = func_1502B6BC(&sp60, 0, &sp5C, 2, arg0->field_30, arg0->field_34);
+    // RULE-EXCEPTION: block scope, the reference loads D_80082FA0's address (0x1513B644) before storing the call result (sw v0,0x70); without this block (kind at function scope) the store comes first (score 330). Declaring itemSize here instead also scores 0
+    {
+        // RULE-EXCEPTION: named local, the reference sets a0 to 0x38 (0x1513B658) ahead of the size multiply; the closest form without it (itemSize declared in the block, conditional in the call) scores 290
+        s32 kind;
+
+        itemSize = header->unk_00 - (s32)header->unk_28;
+        total = itemSize * 2 * (D_80082FA0 + 1);
+        kind = arg1 ? 0x54 : 0x38;
+        result = func_15167A68(kind, arg4, arg2 + total + sizeof(Game168A90Allocated), 2, arg3, 1);
+        if (result == NULL) {
+            return NULL;
+        }
+        func_10022EC0(&result->params, arg0, sizeof(Game168A90SpawnParams));
+        result->source = header;
+        {
+            // RULE-EXCEPTION: integer cursor, the reference keeps itemSize * 2 apart from the cursor (v1 spilled at 0x50 across the calls); a u8 * cursor scores 1264 (frame 0x70)
+            u32 buffer;
+
+            for (i = 0, buffer = (u32)(result + 1); i < D_80082FA0 + 1; i++) {
+                result->first[i] = (void *)buffer;
+                result->second[i] = (u8 *)buffer + itemSize;
+                func_10022EC0((void *)buffer, header->unk_28, itemSize);
+                func_10022EC0(result->second[i], header->unk_28, itemSize);
+                buffer += itemSize * 2;
+            }
+        }
+        result->value = header->unk_00;
+        result->size = total;
+        func_1510CE60(result->value, 0, 1, 0x3E, 0);
+        return result;
     }
-    sp50 = stride;
-    sp6C = total;
-    result = func_15167A68(kind, arg4, arg2 + total + 0xF8,
-                           2, (u8)arg3, 1);
-    if (result == 0) {
-        return 0;
-    }
-    sp50 = stride;
-    func_10022EC0((u8 *)result + 0x10, arg0, 0x3C);
-    cursor = result;
-    result->source = sp70;
-    index = 0;
-    first = (u8 *)result + 0xF8;
-    copySource = (u8 *)sp70 + 0x28;
-    if (D_80082FA0 + 1 > 0) {
-        do {
-            entry = first + itemSize;
-            cursor->first = first;
-            cursor->second = entry;
-            func_10022EC0(first, copySource, itemSize);
-            func_10022EC0(cursor->second, copySource, itemSize);
-            index++;
-            cursor = (Game168A90Allocated *)((u8 *)cursor + 4);
-            first += sp50;
-        } while (D_80082FA0 >= index);
-    }
-    result->value = *sp70;
-    result->size = sp6C;
-    func_1510CE60(*sp70, 0, 1, 0x3E, 0);
-    return result;
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_1513B5E0 */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_168A90/func_1513B5E0.s")
 typedef s32 (*Game168A90Callback)(void);
 
 extern Game168A90Callback D_80089C18[];
@@ -191,30 +198,7 @@ s32 func_1513BAD4(s32 arg0, s32 arg1) {
     return 0;
 }
 void *func_10022EC0(void *, const void *, u32);
-void *func_1513B5E0(s8 *, u8, s32, u8, s32);
-
-typedef struct Game168A90SpawnParams {
-    s8 field_00;
-    s8 field_01;
-    s8 field_02;
-    u8 pad03;
-    s16 field_04;
-    u8 pad06[2];
-    s32 field_08;
-    s32 field_0C;
-    s32 field_10;
-    s32 field_14;
-    s32 field_18;
-    s32 field_1C;
-    s32 field_20;
-    s8 field_24;
-    s8 field_25;
-    u8 pad26[10];
-    s32 field_30;
-    s32 field_34;
-    s8 field_38;
-    u8 pad39[3];
-} Game168A90SpawnParams;
+void *func_1513B5E0(Game168A90SpawnParams *, u8, s32, u8, s32);
 
 typedef struct Game168A90Vector5 {
     f32 field_00;
@@ -250,7 +234,7 @@ void *func_1513BAE8(void) {
     sp38.field_1C = 0x80;
     sp38.field_20 = 0x20;
     sp38.field_38 = 3;
-    ret = func_1513B5E0((s8 *)&sp38, 1, 0x14, 0xFF, 1);
+    ret = func_1513B5E0(&sp38, 1, 0x14, 0xFF, 1);
     if (ret != NULL) {
         if (ret->size != 0x1180) {
             func_1516972C(ret);

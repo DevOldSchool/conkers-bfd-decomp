@@ -10,7 +10,7 @@ typedef struct Game119960State {
     u32 flags_84;
 } Game119960State;
 
-s32 func_1509BE40(s32, ...);
+s32 func_1509BE40(s32, s32, s32, ...);
 
 void func_150EC4B0(Game119960State *arg0) {
     if (func_1509BE40(1, 0x4023, 6, 0x2000) != 0) {

@@ -7,14 +7,298 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_reconciled_empty_stub_splits.md
  *
  * TODO: Implement these source-unit functions:
- * - func_1516AA70
  * - func_1516B6BC
  * - func_1516C934
  *
  * Unmatched members use generated GLOBAL_ASM placeholders below.
  */
 
-#pragma GLOBAL_ASM("asm/nonmatchings/game_197F20/func_1516AA70.s")
+typedef struct Game197F20CameraConfig Game197F20CameraConfig;
+typedef void (*Game197F20Callback)(Game197F20CameraConfig *, s32, s32);
+
+struct Game197F20CameraConfig {
+    s32 flags;
+    u8 pad4[4];
+    u8 count;
+    u8 index9;
+    u8 padA[2];
+    f32 posC;
+    f32 pos10;
+    f32 pos14;
+    f32 *x;
+    f32 *y;
+    f32 *zoom;
+    u8 unk_24[2];
+    u16 unk_26;
+    u8 unk_28[3];
+    u8 unk_2B;
+    Game197F20Callback callback;
+};
+
+typedef struct Game197F20Camera {
+    u8 pad0[0xD];
+    u8 unk_D;
+    u8 unk_E;
+    u8 unk_F;
+    Game197F20CameraConfig *config;
+    u8 unk_14;
+    u8 state;
+    s16 unk_16;
+    s16 unk_18;
+    u8 unk_1A;
+    u8 unk_1B[3];
+    u8 unk_1E;
+    u8 initialised;
+    s8 unk_20;
+    u8 unk_21[3];
+    u8 *unk_24;
+    f32 unk_28;
+    f32 unk_2C;
+    f32 unk_30;
+    f32 unk_34;
+    f32 width;
+    f32 height;
+    f32 outX;
+    f32 outY;
+    u8 pad48[8];
+    f32 screenX;
+    f32 screenY;
+    f32 angle;
+    f32 x;
+    f32 y;
+    f32 baseX;
+    f32 baseY;
+    f32 yaw;
+    f32 unk_70;
+} Game197F20Camera;
+
+extern struct108 *D_800DBFF0;
+extern u8 D_800C35EA;
+extern u8 D_800CC4B3[];
+extern u8 D_800BE9A0;
+extern f32 D_800BE9A4;
+extern u16 D_800BE710;
+extern s8 D_800D1994;
+void func_150428D4(void *, s32 *, s32 *, s32 *);
+s32 func_151F2CDC(void);
+u8 *func_1516C878(void *arg0, s32 arg1, s16 arg2);
+void func_1516CC58(Game197F20Camera *arg0);
+
+#define CAMERA_MODE(config) ((config)->flags & 0xF00)
+
+void func_1516AA70(Game197F20Camera *arg0) {
+    Game197F20Callback callback;
+    struct108 *player;
+    s32 width;
+    s32 height;
+    s32 depth;
+    s32 instant;
+
+    player = D_800DBFF0;
+    instant = arg0->config->flags & 0x400;
+
+    if (arg0->config->unk_2B != 0 && D_800C35EA != 1) {
+        arg0->config->count = 0;
+        func_1516972C(arg0);
+        return;
+    }
+    arg0->outX = arg0->x;
+    arg0->outY = arg0->y;
+    switch (arg0->state) {
+    case 1:
+        arg0->unk_16 = 0;
+        arg0->unk_18 = 0;
+        if (instant) {
+            arg0->unk_2C = 1.0f;
+        } else {
+            arg0->unk_2C = 0.33333334f;
+        }
+        if (arg0->config->flags & 2) {
+            arg0->unk_1B[0] = arg0->unk_1B[1] = arg0->unk_1B[2] = 0;
+            arg0->unk_1E = 2;
+            arg0->unk_16 = 4;
+            arg0->unk_18 = 10;
+            arg0->state = 8;
+            arg0->unk_28 = 1.0f;
+            func_1516CC58(arg0);
+            arg0->unk_E = 1;
+            arg0->unk_70 = arg0->x;
+        } else {
+            arg0->state = 2;
+        }
+        arg0->unk_30 = 1.0f;
+        arg0->unk_34 = 1.0f;
+        arg0->unk_1A = 0;
+        break;
+    case 2:
+        func_150428D4(arg0->unk_24, &width, &height, &depth);
+        arg0->unk_30 = width >> 1;
+        arg0->unk_34 = height >> 1;
+        arg0->unk_28 += arg0->unk_2C * D_800BE9A4;
+        if (instant) {
+            arg0->unk_18 = 0;
+        }
+        if (arg0->unk_28 > 0.75f && arg0->unk_18 == 0) {
+            arg0->unk_18 = 10;
+        }
+        if (arg0->unk_18 != 0) {
+            arg0->unk_18 -= D_800BE9A0;
+            arg0->unk_18 = (arg0->unk_18 < 0) ? 0 : arg0->unk_18;
+            arg0->unk_1A = (10.0f - arg0->unk_18) / 10.0f * 255.0f;
+        }
+        if (arg0->unk_28 > 1.0f) {
+            arg0->unk_28 = 1.0f;
+            arg0->state = 4;
+            arg0->unk_16 = 180;
+        }
+        arg0->unk_E = 1;
+        break;
+    case 4:
+        if (instant) {
+            arg0->unk_16 = 0;
+        }
+        arg0->unk_16 -= D_800BE9A0 * 45;
+        arg0->unk_16 = (arg0->unk_16 < 0) ? 0 : arg0->unk_16;
+        arg0->unk_18 -= D_800BE9A0;
+        arg0->unk_18 = (arg0->unk_18 < 0) ? 0 : arg0->unk_18;
+        arg0->unk_1A = (10.0f - arg0->unk_18) / 10.0f * 255.0f;
+        if (arg0->unk_16 == 0) {
+            arg0->state = 0x10;
+        }
+        break;
+    case 8:
+        arg0->unk_16 -= D_800BE9A0;
+        arg0->unk_16 = (arg0->unk_16 < 0) ? 0 : arg0->unk_16;
+        arg0->unk_1B[arg0->unk_1E] = (4 - (f32)arg0->unk_16) / 4 * 170;
+        if (arg0->unk_16 == 0) {
+            if (--arg0->unk_1E > 100) {
+                arg0->state = 0x10;
+                arg0->unk_18 = 10;
+            } else {
+                arg0->unk_16 = 4;
+            }
+        }
+        break;
+    case 0x40:
+        arg0->unk_16 -= D_800BE9A0;
+        arg0->unk_16 = (arg0->unk_16 < 0) ? 0 : arg0->unk_16;
+        if (instant) {
+            arg0->unk_16 = 0;
+        }
+        arg0->unk_1A = arg0->unk_16 / 10.0f * 255.0f;
+        if (arg0->unk_16 == 0) {
+            arg0->unk_20++;
+            if (arg0->unk_20 < arg0->config->count) {
+                arg0->unk_24 = func_1516C878(arg0->config, arg0->unk_20, arg0->unk_D);
+                arg0->unk_18 = 10;
+                arg0->state = 0x10;
+                arg0->config->flags |= 0x2000;
+                callback = arg0->config->callback;
+                if (callback != NULL) {
+                    callback(arg0->config, arg0->unk_20 - 1, arg0->state);
+                }
+                arg0->config->flags &= ~0x2000;
+            } else {
+                arg0->unk_18 = 5;
+                arg0->state = 0x80;
+                arg0->unk_28 = 1.0f;
+                arg0->unk_2C = 0.25f;
+            }
+        }
+        if (!instant) {
+            break;
+        }
+    case 0x10:
+        func_150428D4(arg0->unk_24, &width, &height, &depth);
+        arg0->unk_30 = width >> 1;
+        arg0->unk_34 = height >> 1;
+        arg0->unk_18 -= D_800BE9A0;
+        arg0->unk_18 = (arg0->unk_18 < 0) ? 0 : arg0->unk_18;
+        if (instant) {
+            arg0->unk_18 = 0;
+        }
+        arg0->unk_1A = (10.0f - arg0->unk_18) / 10.0f * 255.0f;
+        if (arg0->unk_18 == 0) {
+            arg0->unk_16 = arg0->config->unk_26;
+            arg0->state = 0x20;
+            arg0->config->flags |= 0x4000;
+        }
+        if (!instant) {
+            break;
+        }
+    case 0x20: {
+        s32 advance;
+
+        advance = 0;
+        // RULE-EXCEPTION: compiler-deleted, the (u16) cast costs one ugen temp that as1 deletes; the reference's
+        // andi t3 at 0x1516B320 is one temp later than without it (score 675); `& 0xFFFF` also scores 0
+        if ((u16)arg0->config->flags & 0x4000) {
+            callback = arg0->config->callback;
+            if (callback != NULL) {
+                callback(arg0->config, arg0->unk_20, arg0->state);
+            }
+            arg0->config->flags &= ~0x4000;
+        }
+        arg0->unk_16 -= D_800BE9A0;
+        arg0->unk_16 = (arg0->unk_16 < 0) ? 0 : arg0->unk_16;
+        // RULE-EXCEPTION: compiler-deleted, the (u16) cast costs one ugen temp that as1 deletes; the reference's
+        // andi t8 at 0x1516B398 is one temp later than without it (score 615); `& 0xFFFF` also scores 0
+        if (((u16)arg0->config->flags & 0x10) && arg0->unk_14 == 0) {
+            if (!(arg0->config->flags & 0x20) || func_151F2CDC() == 0) {
+                if ((arg0->config->flags & 0x80) && arg0->unk_20 + 1 == arg0->config->count) {
+                    if (D_800BE710 & 0x4000) {
+                        arg0->unk_20 = -1;
+                        advance = 1;
+                        D_800D1994 = 0;
+                    } else if (D_800BE710 & 0x8000) {
+                        advance = 1;
+                    }
+                } else if (D_800BE710 & 0x8000) {
+                    advance = 1;
+                } else if (!(arg0->config->flags & 0x40) && (D_800BE710 & 0x4000)) {
+                    advance = 1;
+                    arg0->unk_20 = arg0->config->count;
+                }
+            }
+        }
+        if (CAMERA_MODE(arg0->config) & 0x100) {
+            arg0->config->flags &= ~0x100;
+            advance = 1;
+        }
+        if (!(CAMERA_MODE(arg0->config) & 0x200) && advance) {
+            arg0->unk_16 = 10;
+            arg0->state = 0x40;
+        }
+    }
+        break;
+    case 0x80:
+        if (arg0->config->flags & 2) {
+            arg0->unk_18 -= D_800BE9A0;
+            arg0->unk_18 = (arg0->unk_18 < 0) ? 0 : arg0->unk_18;
+            arg0->unk_1B[0] = arg0->unk_18 / 5.0f * 85.0f;
+            arg0->unk_1B[2] = arg0->unk_1B[1] = arg0->unk_1B[0];
+        } else {
+            arg0->unk_28 -= arg0->unk_2C * D_800BE9A4;
+        }
+        if (arg0->unk_28 < 0.0f || arg0->unk_18 == 0) {
+            arg0->unk_28 = 0.0f;
+            arg0->state = 0;
+            arg0->unk_20 = 0;
+            arg0->config->flags |= 0x1000;
+            callback = arg0->config->callback;
+            if (callback != NULL) {
+                callback(arg0->config, arg0->unk_20, arg0->state);
+            }
+            arg0->config->flags &= ~0x1000;
+            D_800CC4B3[arg0->config->index9 * 0x32C] = 0;
+            *(s16 *)player->pad6CC = 0;
+            arg0->config->count = 0;
+            func_1516972C(arg0);
+        }
+        break;
+    }
+    func_1516CC58(arg0);
+}
 #pragma GLOBAL_ASM("asm/nonmatchings/game_197F20/func_1516B6BC.s")
 extern s32 D_800DD254;
 extern s32 D_800DD258;
@@ -162,48 +446,11 @@ void *func_1516C934(u8 *arg0, Game197F20Text *arg1, u8 arg2, u8 arg3, u8 arg4, u
 }
 #endif /* CONKER_DEFERRED_CANDIDATE func_1516C934 */
 #pragma GLOBAL_ASM("asm/nonmatchings/game_197F20/func_1516C934.s")
-typedef struct Game197F20CameraConfig {
-    s32 flags;
-    u8 pad4[5];
-    u8 index9;
-    u8 padA[2];
-    f32 posC;
-    f32 pos10;
-    f32 pos14;
-    f32 *x;
-    f32 *y;
-    f32 *zoom;
-} Game197F20CameraConfig;
-
-typedef struct Game197F20Camera {
-    u8 pad0[0x10];
-    Game197F20CameraConfig *config;
-    u8 pad14[0xB];
-    u8 initialised;
-    u8 pad20[8];
-    f32 unk_28;
-    u8 pad2C[0xC];
-    f32 width;
-    f32 height;
-    f32 outX;
-    f32 outY;
-    u8 pad48[8];
-    f32 screenX;
-    f32 screenY;
-    f32 angle;
-    f32 x;
-    f32 y;
-    f32 baseX;
-    f32 baseY;
-    f32 yaw;
-} Game197F20Camera;
-
 typedef struct Game197F20Heading {
     f32 value;
     u8 pad4[0x328];
 } Game197F20Heading;
 
-extern struct108 *D_800DBFF0;
 extern Game197F20Heading D_800CC310[];
 extern u16 D_8009055C[];
 extern u16 D_8009057C[];
