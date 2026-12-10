@@ -41,6 +41,7 @@ func_15040A4C = 0x15040A4C; // type:func size:0x8
 func_1516ECA4 = 0x1516ECA4; // type:func size:0x8
 func_15195824 = 0x15195824; // type:func size:0x8
 func_1513E134 = 0x1513E134; // type:func size:0x8
+func_15001B08 = 0x15001B08; // type:func size:0x8
 
 // Decoder scalar arrays: declarations and full-section ROM proof in
 // docs/evidence/data-layout/us_decoder_rodata_symbols.md. Small Huffman offsets

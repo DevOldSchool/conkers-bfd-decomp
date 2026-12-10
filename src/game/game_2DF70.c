@@ -6,7 +6,6 @@
  * Boundary evidence: docs/evidence/boundaries/game/mapping/game_2DF70.md
  *
  * TODO: Implement these source-unit functions:
- * - func_15001A08
  * - func_15002248
  * - func_150028BC
  *
@@ -468,31 +467,24 @@ void func_10023720(s32);
 void func_10023764(s32);
 s32 func_10003C40(s32, s32, s32, s32);
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_15001A08 CURRENT (1064) */
 void func_15001A08(void) {
-    s32 sp24;
-    s32 sp1C;
-    s32 temp_a0;
-    s32 temp_v0;
-    s32 var_a0;
+    s32 size;
+    s32 status;
+    s32 check;
 
-    temp_a0 = D_80091AF0[D_800BE9F0];
-    sp24 = temp_a0;
-    func_10023720(temp_a0);
-    if ((*(volatile s32 *)0xA4600010 & 3) != 0) {
-        do {
-        } while ((*(volatile s32 *)0xA4600010 & 3) != 0);
+    size = D_80091AF0[D_800BE9F0];
+    func_10023720(size);
+    status = *(volatile s32 *)0xA4600010;
+    while (status & 3) {
+        status = *(volatile s32 *)0xA4600010;
     }
-    sp24 = temp_a0;
-    sp1C = *(s32 *)(D_80000308 | 0xB0000D24 | 0xA0000000);
-    func_10023764(temp_a0);
-    var_a0 = temp_a0;
-    if (sp1C != 0x98CCE31A) {
-        var_a0 *= 2;
+    check = *(s32 *)(D_80000308 | 0xB0000D24 | 0xA0000000);
+    func_10023764(size);
+    if (check != 0x98CCE31A) {
+        size *= 2;
     }
-    temp_v0 = func_10003C40(var_a0, 1, 0, 0);
-    D_800B0DDC = temp_v0;
-    D_800B0DE0 = (s8 *)temp_v0;
+    D_800B0DDC = func_10003C40(size, 1, 0, 0);
+    D_800B0DE0 = (s8 *)D_800B0DDC;
     D_800B0DCC = 0;
     D_800B0DD0 = 0;
     D_800DBE30 = 0;
@@ -500,8 +492,9 @@ void func_15001A08(void) {
     D_800DBE34 = 0;
     D_800DBE36 = 0;
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_15001A08 */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_2DF70/func_15001A08.s")
+
+void func_15001B08(void) {
+}
 extern s32 D_800B0DCC;
 
 s16 *func_15001B10(void) {

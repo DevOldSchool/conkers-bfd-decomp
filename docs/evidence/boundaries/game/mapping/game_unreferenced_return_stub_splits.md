@@ -173,3 +173,36 @@ func_1503EA54 --id func_1503EB70 --us func_1503EB70` shortened the parent to
 Both spans scored `CURRENT (0)` through `./conker finish`. No callback identity
 or historical name is claimed, and no reference to the address exists in
 retail game data or code. The source-unit boundary is unchanged.
+
+## Referenced end-marker split
+
+`func_15001A08` (`src/game/game_2DF70.c`) sizes the scratch buffer from
+`D_80091AF0`, waits for the PI, reads the cartridge word at
+`(D_80000308 | 0xB0000D24) | 0xA0000000` and doubles the size when that word
+is not `0x98CCE31A`. Its C reproduces every word of the old `0x108`-byte span
+except the final `jr $ra; nop` at `0x15001B08`, which follows the function's
+own `jr $ra; nop` at `0x15001B00`. Unlike the stubs above, this address is
+referenced: `func_150AEB9C` (`src/done/game/game_DBA60.c`) loads
+`%hi/%lo(0x15001B08)` as the exclusive end bound of a word checksum that
+starts at `func_15001A08`. A function used as the end marker of a code range
+is consistent with a separate empty definition, and by the compiler argument
+above no single C function can emit the second return sequence.
+
+| Parent | Old span | New span | Split symbol | Source |
+| --- | ---: | ---: | --- | --- |
+| `func_15001A08` | `0x108` | `0x100` | `func_15001B08` | `src/game/game_2DF70.c` |
+
+The label was added to `config/symbols/game-us.txt` (it was previously the
+data label `D_15001B08`), the deferred parent was resumed and
+`./conker split-game-function --parent func_15001A08 --id func_15001B08 --us
+func_15001B08` shortened the parent to `0x100`. The source gained
+`void func_15001B08(void) {}` after the parent. `game_DBA60.c` keeps its
+`extern u32 D_15001B08`; the bootstrap symbols still provide that name at the
+same address, and `func_150AEB9C` rechecks at `CURRENT (0)`.
+
+The same change adds two `MIPS_NONE` overrides in `config/relocs/game-us.txt`
+for `rom:0x1A70`/`0x1A78`: the `lui $at, 0xA000; or; lw 0(...)` sequence is the
+KSEG1 base ORed into a cartridge address, which the splitter otherwise
+symbolised as `%hi/%lo(D_A0000000)`. `./conker game-asm` changed only those two
+operands and the new label. All three spans scored `CURRENT (0)` through
+`./conker finish`. The source-unit boundary is unchanged.
