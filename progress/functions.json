@@ -68778,6 +68778,12 @@
       "symbol": "func_151563B8"
     },
     {
+      "deferred": {
+        "candidate_preserved": true,
+        "current_score": 1352,
+        "reason": "First C pass from raw: 6602 -> 1352. Frame 0x98 and named-home order match (scale, delta, toCamera, normal, camera, lengthSquared, flag, flags, geometry, vtx, render/combine/created; chain grouped B7C+C10 / CF0 / F4E4+FBC for two call-arg words). Remaining: GPR temp numbering starts at t1 vs raw t3 throughout, two FP spill words swapped (origin.x 0x3C vs n.z 0x40), f0/f2/f12 position loads. Tried: arg-expression forms, extra parameter, flag expression orders, full/partial nesting.",
+        "recorded_revision": "working-tree"
+      },
       "overlay": "game",
       "regions": {
         "us": {

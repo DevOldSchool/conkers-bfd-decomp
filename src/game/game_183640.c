@@ -170,6 +170,114 @@ void func_151563B8(u8 *arg0) {
         func_1516972C(arg0);
     }
 }
+typedef struct Game183640Vertex {
+    s16 x, y, z;
+    u16 flag;
+    s16 s, t;
+    u8 r, g, b, a;
+} Game183640Vertex;
+
+typedef struct Game183640Command {
+    u32 w0;
+    u32 w1;
+} Game183640Command;
+
+typedef struct Game183640Beam {
+    u8 unk_0[0x10];
+    Vec3f position;
+    Vec3f velocity;
+    Vec3f origin;
+    Vec3f growth;
+    u8 flags;
+    s16 lifetime;
+    u16 variant;
+    f32 scale;
+    u8 mode;
+    u8 unk_4D[0xB];
+    Game183640Vertex vertices[3];
+    Game183640Vertex *buffers[4];
+} Game183640Beam;
+
+void *func_10022EC0(void *, const void *, u32);
+f32 sqrtf(f32);
+#pragma intrinsic(sqrtf)
+void func_151D5D60(void **, s16, s32, void **, u8 *);
+Game183640Command *func_15142B7C(Game183640Command *, s32, s32);
+Game183640Command *func_15142C10(Game183640Command *, s32, s32, s32, s32, u8 *);
+Game183640Command *func_15142CF0(Game183640Command *, s32, s32, s32, s32, s32, s32, u8 *);
+Game183640Command *func_1513F4E4(Game183640Command *, u8, u8 *);
+Game183640Command *func_15142FBC(Game183640Command *, s32, s32, u8 *);
+extern s32 D_800A4AC8[][2];
+extern s32 D_800DBFF0;
+
+#if 0 /* CONKER_DEFERRED_CANDIDATE func_151564F8 CURRENT (1352) */
+Game183640Command *func_151564F8(Game183640Command *gdl, Game183640Beam *beam, s16 index) {
+    f32 scale;
+    Vec3f delta;
+    Vec3f toCamera;
+    Vec3f normal;
+    Vec3f *camera;
+    f32 lengthSquared;
+    u8 flag;
+    s16 flags;
+    s32 geometry;
+    Game183640Vertex *vtx;
+    u8 renderMode;
+    u8 combineMode;
+    u8 created;
+
+    func_151D5D60((void **)beam->buffers, index, sizeof(beam->vertices), (void **)&vtx, &created);
+    if (created != 0) {
+        func_10022EC0(beam->buffers[index], beam->vertices, sizeof(beam->vertices));
+        func_10022EC0(beam->buffers[index] + 3, beam->vertices, sizeof(beam->vertices));
+    }
+    camera = (Vec3f *)((index * 0x9A0) + D_800DBFF0 + 0x2F8);
+    flag = 1;
+    flags = beam->flags & 6;
+    geometry = 0;
+    combineMode = (beam->variant & 0xFF00) >> 8;
+    renderMode = beam->variant;
+    if (flags & 2) {
+        geometry = 0x200;
+    }
+    if (flags & 4) {
+        geometry |= 0x400;
+    }
+    gdl = func_15142C10(func_15142B7C(gdl, geometry | 5 | 0x200000, 0x1F0600), 0, 0, 0, beam->mode, &flag);
+    gdl = func_15142CF0(gdl, 0, 0, 0, 0, 0, 0, &flag);
+    gdl = func_15142FBC(func_1513F4E4(gdl, combineMode, &flag), 0x82CA0, D_800A4AC8[renderMode][0] | D_800A4AC8[renderMode][1], &flag);
+    delta.x = beam->position.x - beam->origin.x;
+    delta.y = beam->position.y - beam->origin.y;
+    delta.z = beam->position.z - beam->origin.z;
+    toCamera.x = beam->position.x - camera->x;
+    toCamera.y = beam->position.y - camera->y;
+    toCamera.z = beam->position.z - camera->z;
+    normal.x = delta.y * toCamera.z - toCamera.y * delta.z;
+    normal.y = delta.z * toCamera.x - toCamera.z * delta.x;
+    normal.z = delta.x * toCamera.y - toCamera.x * delta.y;
+    lengthSquared = normal.x * normal.x + normal.y * normal.y + normal.z * normal.z;
+    if (lengthSquared == 0.0f) {
+        normal.x = normal.y = normal.z = 0.0f;
+    } else {
+        scale = beam->scale / sqrtf(lengthSquared);
+        normal.x *= scale;
+        normal.y *= scale;
+        normal.z *= scale;
+    }
+    vtx[0].x = beam->origin.x;
+    vtx[0].y = beam->origin.y;
+    vtx[0].z = beam->origin.z;
+    vtx[1].x = beam->position.x + normal.x;
+    vtx[1].y = beam->position.y + normal.y;
+    vtx[1].z = beam->position.z + normal.z;
+    vtx[2].x = beam->position.x - normal.x;
+    vtx[2].y = beam->position.y - normal.y;
+    vtx[2].z = beam->position.z - normal.z;
+    { Game183640Command *command = gdl++; command->w0 = 0x01003006; command->w1 = (u32)vtx; }
+    { Game183640Command *command = gdl++; command->w0 = 0x05000204; command->w1 = 0; }
+    return gdl;
+}
+#endif /* CONKER_DEFERRED_CANDIDATE func_151564F8 */
 #pragma GLOBAL_ASM("asm/nonmatchings/game_183640/func_151564F8.s")
 typedef struct { f32 first, second; } Game183640Pair;
 
