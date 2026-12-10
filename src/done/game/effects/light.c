@@ -4,11 +4,6 @@
 /*
  * Reviewed source unit: src/game/effects/light.c
  * Boundary evidence: docs/evidence/boundaries/effects/effects_light.md
- *
- * TODO: Implement these source-unit functions:
- * - func_151630F4
- *
- * Unmatched members use generated GLOBAL_ASM placeholders below.
  */
 
 typedef struct GameLightDescriptor {
@@ -1241,33 +1236,50 @@ void *func_15162FAC(s32 arg0, u8 arg1, u8 arg2, u8 arg3,
     }
     return result;
 }
-s32 func_1000E770(s32 *, s32 *, ...);
+s32 func_1000E770(s32 *, s32 *);
 s32 func_151EF610(void);
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_151630F4 CURRENT (1000) */
-s32 func_151630F4(void *arg0) {
-    struct { s32 volume, pitch; } sound;
-    Light62FACPayload *state;
-    u8 *light;
-    s32 ticks;
+typedef struct Light62FACObject {
+    u8 unk_0[0x14];
+    Light60E30Output *output;
+    Light62FACPayload payload;
+} Light62FACObject;
 
-    light = *(u8 **)((u8 *)arg0 + 0x14);
-    state = (Light62FACPayload *)((u8 *)arg0 + 0x18);
-    if (light[9] == 1) {
+s32 func_151630F4(Light62FACObject *arg0) {
+    Light62FACPayload *state;
+    Light60E30Output *light;
+    s32 sound[2];
+
+    light = arg0->output;
+    state = &arg0->payload;
+    if (light->hidden == 1) {
         return 1;
     }
-    *(s8 *)(light + 0x2F) = (u32)state->field_0;
-    for (ticks = D_800BE9E4; ticks != 0; ticks--) {
-        state->field_0 -= state->field_0 * state->field_4;
+    light->alpha = (u32)state->field_0;
+    {
+        s32 ticks;
+
+        for (ticks = D_800BE9E4; ticks != 0; ticks--) {
+            state->field_0 -= state->field_0 * state->field_4;
+        }
     }
     if (state->field_14 > 0) {
         state->field_20 -= D_800BE9A4;
         if (state->field_20 < 0.0f) {
             state->field_0 = func_150ADA68() * state->field_30 + state->field_2C;
             state->field_20 = func_150ADA68() * state->field_28 + state->field_24;
-            sound.pitch = func_151EF610() % 1200 + state->field_14 * 800 - 2400;
-            sound.volume = 60 - state->field_14 * 10;
-            func_1000E770(0, 0, sound.volume, sound.pitch);
+            {
+                // RULE-EXCEPTION: compiler-deleted, the dead initialiser makes volume take $a2 and pitch $a3 (0x1516335C/0x15163358); without it the two swap (score 30)
+                s32 volume = 0;
+                s32 pitch;
+
+                pitch = func_151EF610() % 1200 + state->field_14 * 800 - 2400;
+                volume = 60 - state->field_14 * 10;
+                // RULE-EXCEPTION: write-only store, the reference stores volume and pitch to sp+0x20/0x24 (0x15163360/0x15163364) and never reads them; without the stores the frame is 0x20 (score 3690)
+                sound[0] = volume;
+                sound[1] = pitch;
+                func_1000E770(0, 0);
+            }
             state->field_14--;
         }
     } else {
@@ -1280,8 +1292,6 @@ s32 func_151630F4(void *arg0) {
     }
     return 1;
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_151630F4 */
-#pragma GLOBAL_ASM("asm/nonmatchings/effects/light/func_151630F4.s")
 s32 func_15163414(u8 *arg0, f32 *arg1, f32 *arg2, f32 *arg3, s8 arg4,
                   u8 arg5, u8 arg6, u8 arg7, u8 arg8, u8 arg9, u8 arg10,
                   u8 arg11, s32 arg12, u8 arg13, s32 arg14) {

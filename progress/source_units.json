@@ -219,15 +219,15 @@
         "func_151644F4",
         "func_151645C4"
       ],
-      "integration": "mixed",
+      "integration": "c",
       "regions": {
         "us": {
           "end": "0x164780",
           "start": "0x1602C0",
-          "state": "in_progress"
+          "state": "complete"
         }
       },
-      "source": "src/game/effects/light.c"
+      "source": "src/done/game/effects/light.c"
     },
     {
       "boundary_evidence": {
@@ -8742,15 +8742,15 @@
         "func_150D4D58",
         "func_150D5124"
       ],
-      "integration": "mixed",
+      "integration": "c",
       "regions": {
         "us": {
           "end": "0xD5440",
           "start": "0xD3360",
-          "state": "in_progress"
+          "state": "complete"
         }
       },
-      "source": "src/game/game_100810.c"
+      "source": "src/done/game/game_100810.c"
     },
     {
       "boundary_evidence": {

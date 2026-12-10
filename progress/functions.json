@@ -1599,7 +1599,7 @@
           "vram": "0x151602C0"
         }
       },
-      "source": "src/game/effects/light.c",
+      "source": "src/done/game/effects/light.c",
       "symbol": "func_151602C0"
     },
     {
@@ -1616,7 +1616,7 @@
           "vram": "0x1516037C"
         }
       },
-      "source": "src/game/effects/light.c",
+      "source": "src/done/game/effects/light.c",
       "symbol": "func_1516037C"
     },
     {
@@ -1633,7 +1633,7 @@
           "vram": "0x151603FC"
         }
       },
-      "source": "src/game/effects/light.c",
+      "source": "src/done/game/effects/light.c",
       "symbol": "func_151603FC"
     },
     {
@@ -1650,7 +1650,7 @@
           "vram": "0x151604A0"
         }
       },
-      "source": "src/game/effects/light.c",
+      "source": "src/done/game/effects/light.c",
       "symbol": "func_151604A0"
     },
     {
@@ -1667,7 +1667,7 @@
           "vram": "0x15160600"
         }
       },
-      "source": "src/game/effects/light.c",
+      "source": "src/done/game/effects/light.c",
       "symbol": "func_15160600"
     },
     {
@@ -1684,7 +1684,7 @@
           "vram": "0x1516065C"
         }
       },
-      "source": "src/game/effects/light.c",
+      "source": "src/done/game/effects/light.c",
       "symbol": "func_1516065C"
     },
     {
@@ -1701,7 +1701,7 @@
           "vram": "0x15160684"
         }
       },
-      "source": "src/game/effects/light.c",
+      "source": "src/done/game/effects/light.c",
       "symbol": "func_15160684"
     },
     {
@@ -1718,7 +1718,7 @@
           "vram": "0x151606A8"
         }
       },
-      "source": "src/game/effects/light.c",
+      "source": "src/done/game/effects/light.c",
       "symbol": "func_151606A8"
     },
     {
@@ -1735,7 +1735,7 @@
           "vram": "0x151607A4"
         }
       },
-      "source": "src/game/effects/light.c",
+      "source": "src/done/game/effects/light.c",
       "symbol": "func_151607A4"
     },
     {
@@ -1752,7 +1752,7 @@
           "vram": "0x15160954"
         }
       },
-      "source": "src/game/effects/light.c",
+      "source": "src/done/game/effects/light.c",
       "symbol": "func_15160954"
     },
     {
@@ -1769,7 +1769,7 @@
           "vram": "0x15160A58"
         }
       },
-      "source": "src/game/effects/light.c",
+      "source": "src/done/game/effects/light.c",
       "symbol": "func_15160A58"
     },
     {
@@ -1786,7 +1786,7 @@
           "vram": "0x15160B74"
         }
       },
-      "source": "src/game/effects/light.c",
+      "source": "src/done/game/effects/light.c",
       "symbol": "func_15160B74"
     },
     {
@@ -1803,7 +1803,7 @@
           "vram": "0x15160CDC"
         }
       },
-      "source": "src/game/effects/light.c",
+      "source": "src/done/game/effects/light.c",
       "symbol": "func_15160CDC"
     },
     {
@@ -1820,7 +1820,7 @@
           "vram": "0x15160E30"
         }
       },
-      "source": "src/game/effects/light.c",
+      "source": "src/done/game/effects/light.c",
       "symbol": "func_15160E30"
     },
     {
@@ -1837,7 +1837,7 @@
           "vram": "0x15161238"
         }
       },
-      "source": "src/game/effects/light.c",
+      "source": "src/done/game/effects/light.c",
       "symbol": "func_15161238"
     },
     {
@@ -1854,7 +1854,7 @@
           "vram": "0x1516127C"
         }
       },
-      "source": "src/game/effects/light.c",
+      "source": "src/done/game/effects/light.c",
       "symbol": "func_1516127C"
     },
     {
@@ -1871,7 +1871,7 @@
           "vram": "0x15161334"
         }
       },
-      "source": "src/game/effects/light.c",
+      "source": "src/done/game/effects/light.c",
       "symbol": "func_15161334"
     },
     {
@@ -1888,7 +1888,7 @@
           "vram": "0x15161408"
         }
       },
-      "source": "src/game/effects/light.c",
+      "source": "src/done/game/effects/light.c",
       "symbol": "func_15161408"
     },
     {
@@ -1905,7 +1905,7 @@
           "vram": "0x15161494"
         }
       },
-      "source": "src/game/effects/light.c",
+      "source": "src/done/game/effects/light.c",
       "symbol": "func_15161494"
     },
     {
@@ -1922,7 +1922,7 @@
           "vram": "0x15161540"
         }
       },
-      "source": "src/game/effects/light.c",
+      "source": "src/done/game/effects/light.c",
       "symbol": "func_15161540"
     },
     {
@@ -1939,7 +1939,7 @@
           "vram": "0x151615F8"
         }
       },
-      "source": "src/game/effects/light.c",
+      "source": "src/done/game/effects/light.c",
       "symbol": "func_151615F8"
     },
     {
@@ -1956,7 +1956,7 @@
           "vram": "0x151616D0"
         }
       },
-      "source": "src/game/effects/light.c",
+      "source": "src/done/game/effects/light.c",
       "symbol": "func_151616D0"
     },
     {
@@ -1973,7 +1973,7 @@
           "vram": "0x15161714"
         }
       },
-      "source": "src/game/effects/light.c",
+      "source": "src/done/game/effects/light.c",
       "symbol": "func_15161714"
     },
     {
@@ -1990,7 +1990,7 @@
           "vram": "0x15161740"
         }
       },
-      "source": "src/game/effects/light.c",
+      "source": "src/done/game/effects/light.c",
       "symbol": "func_15161740"
     },
     {
@@ -2007,7 +2007,7 @@
           "vram": "0x1516176C"
         }
       },
-      "source": "src/game/effects/light.c",
+      "source": "src/done/game/effects/light.c",
       "symbol": "func_1516176C"
     },
     {
@@ -2024,7 +2024,7 @@
           "vram": "0x15161798"
         }
       },
-      "source": "src/game/effects/light.c",
+      "source": "src/done/game/effects/light.c",
       "symbol": "func_15161798"
     },
     {
@@ -2041,7 +2041,7 @@
           "vram": "0x151617C4"
         }
       },
-      "source": "src/game/effects/light.c",
+      "source": "src/done/game/effects/light.c",
       "symbol": "func_151617C4"
     },
     {
@@ -2058,7 +2058,7 @@
           "vram": "0x151617E4"
         }
       },
-      "source": "src/game/effects/light.c",
+      "source": "src/done/game/effects/light.c",
       "symbol": "func_151617E4"
     },
     {
@@ -2075,7 +2075,7 @@
           "vram": "0x15161804"
         }
       },
-      "source": "src/game/effects/light.c",
+      "source": "src/done/game/effects/light.c",
       "symbol": "func_15161804"
     },
     {
@@ -2092,7 +2092,7 @@
           "vram": "0x15161860"
         }
       },
-      "source": "src/game/effects/light.c",
+      "source": "src/done/game/effects/light.c",
       "symbol": "func_15161860"
     },
     {
@@ -2109,7 +2109,7 @@
           "vram": "0x151618BC"
         }
       },
-      "source": "src/game/effects/light.c",
+      "source": "src/done/game/effects/light.c",
       "symbol": "func_151618BC"
     },
     {
@@ -2126,7 +2126,7 @@
           "vram": "0x151619A0"
         }
       },
-      "source": "src/game/effects/light.c",
+      "source": "src/done/game/effects/light.c",
       "symbol": "func_151619A0"
     },
     {
@@ -2143,7 +2143,7 @@
           "vram": "0x15161A68"
         }
       },
-      "source": "src/game/effects/light.c",
+      "source": "src/done/game/effects/light.c",
       "symbol": "func_15161A68"
     },
     {
@@ -2160,7 +2160,7 @@
           "vram": "0x15161E24"
         }
       },
-      "source": "src/game/effects/light.c",
+      "source": "src/done/game/effects/light.c",
       "symbol": "func_15161E24"
     },
     {
@@ -2177,7 +2177,7 @@
           "vram": "0x15161F2C"
         }
       },
-      "source": "src/game/effects/light.c",
+      "source": "src/done/game/effects/light.c",
       "symbol": "func_15161F2C"
     },
     {
@@ -2194,7 +2194,7 @@
           "vram": "0x15161F4C"
         }
       },
-      "source": "src/game/effects/light.c",
+      "source": "src/done/game/effects/light.c",
       "symbol": "func_15161F4C"
     },
     {
@@ -2211,7 +2211,7 @@
           "vram": "0x15162034"
         }
       },
-      "source": "src/game/effects/light.c",
+      "source": "src/done/game/effects/light.c",
       "symbol": "func_15162034"
     },
     {
@@ -2228,7 +2228,7 @@
           "vram": "0x15162110"
         }
       },
-      "source": "src/game/effects/light.c",
+      "source": "src/done/game/effects/light.c",
       "symbol": "func_15162110"
     },
     {
@@ -2245,7 +2245,7 @@
           "vram": "0x151621B8"
         }
       },
-      "source": "src/game/effects/light.c",
+      "source": "src/done/game/effects/light.c",
       "symbol": "func_151621B8"
     },
     {
@@ -2262,7 +2262,7 @@
           "vram": "0x151623F4"
         }
       },
-      "source": "src/game/effects/light.c",
+      "source": "src/done/game/effects/light.c",
       "symbol": "func_151623F4"
     },
     {
@@ -2279,7 +2279,7 @@
           "vram": "0x15162510"
         }
       },
-      "source": "src/game/effects/light.c",
+      "source": "src/done/game/effects/light.c",
       "symbol": "func_15162510"
     },
     {
@@ -2296,7 +2296,7 @@
           "vram": "0x15162740"
         }
       },
-      "source": "src/game/effects/light.c",
+      "source": "src/done/game/effects/light.c",
       "symbol": "func_15162740"
     },
     {
@@ -2313,7 +2313,7 @@
           "vram": "0x1516284C"
         }
       },
-      "source": "src/game/effects/light.c",
+      "source": "src/done/game/effects/light.c",
       "symbol": "func_1516284C"
     },
     {
@@ -2330,7 +2330,7 @@
           "vram": "0x1516295C"
         }
       },
-      "source": "src/game/effects/light.c",
+      "source": "src/done/game/effects/light.c",
       "symbol": "func_1516295C"
     },
     {
@@ -2347,7 +2347,7 @@
           "vram": "0x15162B28"
         }
       },
-      "source": "src/game/effects/light.c",
+      "source": "src/done/game/effects/light.c",
       "symbol": "func_15162B28"
     },
     {
@@ -2364,7 +2364,7 @@
           "vram": "0x15162EF8"
         }
       },
-      "source": "src/game/effects/light.c",
+      "source": "src/done/game/effects/light.c",
       "symbol": "func_15162EF8"
     },
     {
@@ -2381,7 +2381,7 @@
           "vram": "0x15162F50"
         }
       },
-      "source": "src/game/effects/light.c",
+      "source": "src/done/game/effects/light.c",
       "symbol": "func_15162F50"
     },
     {
@@ -2398,25 +2398,24 @@
           "vram": "0x15162FAC"
         }
       },
-      "source": "src/game/effects/light.c",
+      "source": "src/done/game/effects/light.c",
       "symbol": "func_15162FAC"
     },
     {
-      "deferred": {
-        "candidate_preserved": true,
-        "current_score": 1000,
-        "reason": "CURRENT 1000; decay loop exact, remaining frame 0x20 versus 0x30, missing helper-argument stores at sp20/sp24, and FCSR restore scheduling. Two finish calls and four bounded probe batches; helper arity, scalar/aggregate homes and signed conversion variants exhausted. Extra caller arguments retained; raw main helper consumes two pointer arguments.",
-        "recorded_revision": "working-tree"
-      },
       "overlay": "game",
       "regions": {
         "us": {
-          "state": "raw_asm",
+          "evidence": {
+            "current_differences": 0,
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "verified_revision": "working-tree"
+          },
+          "state": "matched",
           "symbol": "func_151630F4",
           "vram": "0x151630F4"
         }
       },
-      "source": "src/game/effects/light.c",
+      "source": "src/done/game/effects/light.c",
       "symbol": "func_151630F4"
     },
     {
@@ -2433,7 +2432,7 @@
           "vram": "0x15163414"
         }
       },
-      "source": "src/game/effects/light.c",
+      "source": "src/done/game/effects/light.c",
       "symbol": "func_15163414"
     },
     {
@@ -2450,7 +2449,7 @@
           "vram": "0x15163504"
         }
       },
-      "source": "src/game/effects/light.c",
+      "source": "src/done/game/effects/light.c",
       "symbol": "func_15163504"
     },
     {
@@ -2467,7 +2466,7 @@
           "vram": "0x151635A8"
         }
       },
-      "source": "src/game/effects/light.c",
+      "source": "src/done/game/effects/light.c",
       "symbol": "func_151635A8"
     },
     {
@@ -2484,7 +2483,7 @@
           "vram": "0x15163604"
         }
       },
-      "source": "src/game/effects/light.c",
+      "source": "src/done/game/effects/light.c",
       "symbol": "func_15163604"
     },
     {
@@ -2501,7 +2500,7 @@
           "vram": "0x15163704"
         }
       },
-      "source": "src/game/effects/light.c",
+      "source": "src/done/game/effects/light.c",
       "symbol": "func_15163704"
     },
     {
@@ -2518,7 +2517,7 @@
           "vram": "0x1516381C"
         }
       },
-      "source": "src/game/effects/light.c",
+      "source": "src/done/game/effects/light.c",
       "symbol": "func_1516381C"
     },
     {
@@ -2535,7 +2534,7 @@
           "vram": "0x1516387C"
         }
       },
-      "source": "src/game/effects/light.c",
+      "source": "src/done/game/effects/light.c",
       "symbol": "func_1516387C"
     },
     {
@@ -2552,7 +2551,7 @@
           "vram": "0x151638E0"
         }
       },
-      "source": "src/game/effects/light.c",
+      "source": "src/done/game/effects/light.c",
       "symbol": "func_151638E0"
     },
     {
@@ -2569,7 +2568,7 @@
           "vram": "0x151639D0"
         }
       },
-      "source": "src/game/effects/light.c",
+      "source": "src/done/game/effects/light.c",
       "symbol": "func_151639D0"
     },
     {
@@ -2586,7 +2585,7 @@
           "vram": "0x15163A18"
         }
       },
-      "source": "src/game/effects/light.c",
+      "source": "src/done/game/effects/light.c",
       "symbol": "func_15163A18"
     },
     {
@@ -2603,7 +2602,7 @@
           "vram": "0x15163A60"
         }
       },
-      "source": "src/game/effects/light.c",
+      "source": "src/done/game/effects/light.c",
       "symbol": "func_15163A60"
     },
     {
@@ -2620,7 +2619,7 @@
           "vram": "0x15163B98"
         }
       },
-      "source": "src/game/effects/light.c",
+      "source": "src/done/game/effects/light.c",
       "symbol": "func_15163B98"
     },
     {
@@ -2637,7 +2636,7 @@
           "vram": "0x15163BE8"
         }
       },
-      "source": "src/game/effects/light.c",
+      "source": "src/done/game/effects/light.c",
       "symbol": "func_15163BE8"
     },
     {
@@ -2654,7 +2653,7 @@
           "vram": "0x15163CD0"
         }
       },
-      "source": "src/game/effects/light.c",
+      "source": "src/done/game/effects/light.c",
       "symbol": "func_15163CD0"
     },
     {
@@ -2671,7 +2670,7 @@
           "vram": "0x15163CF8"
         }
       },
-      "source": "src/game/effects/light.c",
+      "source": "src/done/game/effects/light.c",
       "symbol": "func_15163CF8"
     },
     {
@@ -2688,7 +2687,7 @@
           "vram": "0x15163DEC"
         }
       },
-      "source": "src/game/effects/light.c",
+      "source": "src/done/game/effects/light.c",
       "symbol": "func_15163DEC"
     },
     {
@@ -2705,7 +2704,7 @@
           "vram": "0x15163F50"
         }
       },
-      "source": "src/game/effects/light.c",
+      "source": "src/done/game/effects/light.c",
       "symbol": "func_15163F50"
     },
     {
@@ -2722,7 +2721,7 @@
           "vram": "0x15163FEC"
         }
       },
-      "source": "src/game/effects/light.c",
+      "source": "src/done/game/effects/light.c",
       "symbol": "func_15163FEC"
     },
     {
@@ -2739,7 +2738,7 @@
           "vram": "0x151640C0"
         }
       },
-      "source": "src/game/effects/light.c",
+      "source": "src/done/game/effects/light.c",
       "symbol": "func_151640C0"
     },
     {
@@ -2756,7 +2755,7 @@
           "vram": "0x15164134"
         }
       },
-      "source": "src/game/effects/light.c",
+      "source": "src/done/game/effects/light.c",
       "symbol": "func_15164134"
     },
     {
@@ -2773,7 +2772,7 @@
           "vram": "0x15164208"
         }
       },
-      "source": "src/game/effects/light.c",
+      "source": "src/done/game/effects/light.c",
       "symbol": "func_15164208"
     },
     {
@@ -2790,7 +2789,7 @@
           "vram": "0x1516429C"
         }
       },
-      "source": "src/game/effects/light.c",
+      "source": "src/done/game/effects/light.c",
       "symbol": "func_1516429C"
     },
     {
@@ -2807,7 +2806,7 @@
           "vram": "0x1516434C"
         }
       },
-      "source": "src/game/effects/light.c",
+      "source": "src/done/game/effects/light.c",
       "symbol": "func_1516434C"
     },
     {
@@ -2824,7 +2823,7 @@
           "vram": "0x151643A8"
         }
       },
-      "source": "src/game/effects/light.c",
+      "source": "src/done/game/effects/light.c",
       "symbol": "func_151643A8"
     },
     {
@@ -2841,7 +2840,7 @@
           "vram": "0x151643F8"
         }
       },
-      "source": "src/game/effects/light.c",
+      "source": "src/done/game/effects/light.c",
       "symbol": "func_151643F8"
     },
     {
@@ -2858,7 +2857,7 @@
           "vram": "0x1516441C"
         }
       },
-      "source": "src/game/effects/light.c",
+      "source": "src/done/game/effects/light.c",
       "symbol": "func_1516441C"
     },
     {
@@ -2875,7 +2874,7 @@
           "vram": "0x151644A8"
         }
       },
-      "source": "src/game/effects/light.c",
+      "source": "src/done/game/effects/light.c",
       "symbol": "func_151644A8"
     },
     {
@@ -2892,7 +2891,7 @@
           "vram": "0x151644F4"
         }
       },
-      "source": "src/game/effects/light.c",
+      "source": "src/done/game/effects/light.c",
       "symbol": "func_151644F4"
     },
     {
@@ -2909,7 +2908,7 @@
           "vram": "0x151645C4"
         }
       },
-      "source": "src/game/effects/light.c",
+      "source": "src/done/game/effects/light.c",
       "symbol": "func_151645C4"
     },
     {
@@ -59711,20 +59710,25 @@
           "vram": "0x150D3360"
         }
       },
-      "source": "src/game/game_100810.c",
+      "source": "src/done/game/game_100810.c",
       "symbol": "func_150D3360"
     },
     {
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "current_differences": 0,
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 1388,
-          "state": "raw_asm",
+          "state": "matched",
           "symbol": "func_150D3A68",
           "vram": "0x150D3A68"
         }
       },
-      "source": "src/game/game_100810.c",
+      "source": "src/done/game/game_100810.c",
       "symbol": "func_150D3A68"
     },
     {
@@ -59742,7 +59746,7 @@
           "vram": "0x150D3FD4"
         }
       },
-      "source": "src/game/game_100810.c",
+      "source": "src/done/game/game_100810.c",
       "symbol": "func_150D3FD4"
     },
     {
@@ -59760,7 +59764,7 @@
           "vram": "0x150D4300"
         }
       },
-      "source": "src/game/game_100810.c",
+      "source": "src/done/game/game_100810.c",
       "symbol": "func_150D4300"
     },
     {
@@ -59778,7 +59782,7 @@
           "vram": "0x150D49C0"
         }
       },
-      "source": "src/game/game_100810.c",
+      "source": "src/done/game/game_100810.c",
       "symbol": "func_150D49C0"
     },
     {
@@ -59796,7 +59800,7 @@
           "vram": "0x150D4AE0"
         }
       },
-      "source": "src/game/game_100810.c",
+      "source": "src/done/game/game_100810.c",
       "symbol": "func_150D4AE0"
     },
     {
@@ -59814,7 +59818,7 @@
           "vram": "0x150D4BD4"
         }
       },
-      "source": "src/game/game_100810.c",
+      "source": "src/done/game/game_100810.c",
       "symbol": "func_150D4BD4"
     },
     {
@@ -59832,7 +59836,7 @@
           "vram": "0x150D4C00"
         }
       },
-      "source": "src/game/game_100810.c",
+      "source": "src/done/game/game_100810.c",
       "symbol": "func_150D4C00"
     },
     {
@@ -59850,7 +59854,7 @@
           "vram": "0x150D4C2C"
         }
       },
-      "source": "src/game/game_100810.c",
+      "source": "src/done/game/game_100810.c",
       "symbol": "func_150D4C2C"
     },
     {
@@ -59868,7 +59872,7 @@
           "vram": "0x150D4CC4"
         }
       },
-      "source": "src/game/game_100810.c",
+      "source": "src/done/game/game_100810.c",
       "symbol": "func_150D4CC4"
     },
     {
@@ -59886,7 +59890,7 @@
           "vram": "0x150D4D58"
         }
       },
-      "source": "src/game/game_100810.c",
+      "source": "src/done/game/game_100810.c",
       "symbol": "func_150D4D58"
     },
     {
@@ -59904,7 +59908,7 @@
           "vram": "0x150D5124"
         }
       },
-      "source": "src/game/game_100810.c",
+      "source": "src/done/game/game_100810.c",
       "symbol": "func_150D5124"
     },
     {
