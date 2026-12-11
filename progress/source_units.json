@@ -15,6 +15,7 @@
         "func_15001460",
         "func_15001970",
         "func_15001A08",
+        "func_15001B08",
         "func_15001B10",
         "func_15001B5C",
         "func_15001B8C",
@@ -34,7 +35,8 @@
         "func_150028BC",
         "func_15002F40",
         "func_15002FA0",
-        "func_15002FB4"
+        "func_15002FB4",
+        "func_1500310C"
       ],
       "integration": "mixed",
       "regions": {

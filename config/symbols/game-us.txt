@@ -41,6 +41,10 @@ func_15040A4C = 0x15040A4C; // type:func size:0x8
 func_1516ECA4 = 0x1516ECA4; // type:func size:0x8
 func_15195824 = 0x15195824; // type:func size:0x8
 func_1513E134 = 0x1513E134; // type:func size:0x8
+// Checksum end markers read as addresses by func_150AEB9C and func_151B5BF0.
+// Evidence: docs/evidence/boundaries/game/mapping/game_unreferenced_return_stub_splits.md#checksum-end-marker-split
+func_15001B08 = 0x15001B08; // type:func size:0x8
+func_1500310C = 0x1500310C; // type:func size:0x8
 
 // Decoder scalar arrays: declarations and full-section ROM proof in
 // docs/evidence/data-layout/us_decoder_rodata_symbols.md. Small Huffman offsets
