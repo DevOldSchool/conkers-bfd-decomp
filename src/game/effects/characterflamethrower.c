@@ -13,7 +13,6 @@
  * TODO: Implement these source-unit functions:
  * - func_15195AA8
  * - func_15196B4C
- * - func_1519897C
  *
  * Unmatched members use generated GLOBAL_ASM placeholders below.
  */
@@ -49,7 +48,9 @@ typedef struct CharacterFlamethrowerIdentityLink {
 } CharacterFlamethrowerIdentityLink;
 
 typedef struct CharacterFlamethrowerIdentityCounter {
-    char unk_0[0x1AA];
+    char unk_0[0x58];
+    u8 unk_58;
+    char unk_59[0x151];
     s16 unk_1AA;
 } CharacterFlamethrowerIdentityCounter;
 
@@ -67,7 +68,9 @@ typedef struct CharacterFlamethrowerIdentity {
     u16 unk84;
     char unk_86[0x14E];
     s32 unk_1D4;
-    char unk_1D8[0x140];
+    char unk_1D8[0x120];
+    u16 unk_2F8;
+    char unk_2FA[0x1E];
     CharacterFlamethrowerIdentityLink *unk_318;
     CharacterFlamethrowerIdentityCounter *unk_31C;
 } CharacterFlamethrowerIdentity;
@@ -1747,103 +1750,116 @@ typedef struct CharacterFlamethrowerGroups {
     u8 ids[3];
 } CharacterFlamethrowerGroups;
 
+typedef struct CharacterFlamethrowerFlame {
+    u8 unk_00[0x8];
+    struct CharacterFlamethrowerFlame *next;
+    u8 unk_0C[0x85];
+    s8 unk_91;
+    s16 unk_92;
+    s32 unk_94;
+    Vec3f position;
+    u8 unk_A4[0x4];
+    f32 unk_A8;
+    u8 unk_AC[0x8];
+    f32 unk_B4;
+    f32 unk_B8;
+    u8 unk_BC[0xC];
+    f32 unk_C8;
+    u8 unk_CC[0x21];
+    u8 unk_ED;
+} CharacterFlamethrowerFlame;
+
+typedef struct CharacterFlamethrowerModelSlot {
+    s32 unk_00;
+    s32 unk_04;
+    s32 unk_08;
+    s32 unk_0C;
+    void *unk_10;
+} CharacterFlamethrowerModelSlot;
+
 extern CharacterFlamethrowerGroups D_8008F8A0;
-extern u8 D_800DCE50[];
+extern CharacterFlamethrowerFlame *D_800DCE50[];
 extern s8 D_800DD190;
-extern void *D_800DD198[];
-extern u8 D_800DDE80[];
+extern CharacterFlamethrowerFlame *D_800DD198[];
+extern CharacterFlamethrowerModelSlot D_800DDE80[];
 void func_15183ACC(s32);
 s32 func_1510F8D8(s32, s32, s32, s32 *);
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_1519897C CURRENT (3849) */
 s32 func_1519897C(CharacterFlamethrowerActor *arg0) {
-    s32 points;
+    CharacterFlamethrowerState *state;
+    CharacterFlamethrowerRibbonNode *points;
+    CharacterFlamethrowerIdentity *identity;
+    CharacterFlamethrowerIdentityCounter *control;
+    CharacterFlamethrowerFlame *node;
+    s32 index;
+    s32 i;
+    f32 x;
+    f32 y;
+    f32 z;
+    f32 dx;
+    f32 dy;
+    f32 dz;
+    f32 radius;
+    // RULE-EXCEPTION: frame, the reference reserves a home at sp+0x8C that no instruction touches; without this local the frame is 0xC0 not 0xC8 (score 74)
+    f32 distSq;
     CharacterFlamethrowerGroups groups;
     Vec3f position;
-    u8 *group;
-    register CharacterFlamethrowerIdentity *owner;
-    register void *control;
-    register void *node;
-    register void **slot;
-    register s32 index;
-    register s32 depth;
-    register f32 x;
-    register f32 y;
-    register f32 z;
-    register f32 dx;
-    register f32 dy;
-    register f32 dz;
-    register f32 radius;
-    register u8 *point;
 
-    points = (s32)arg0->points;
+    state = arg0->state;
+    points = arg0->points;
     groups = D_8008F8A0;
-    owner = arg0->state->identity;
-    control = *(void **)((u8 *)owner + 0x31C);
-    if (control == 0) {
+    identity = state->identity;
+    control = identity->unk_31C;
+    if (control == NULL) {
         return 0;
     }
-    if (*(u8 *)((u8 *)control + 0x58) != 1) {
-        *(u16 *)((u8 *)owner + 0x2F8) &= 0xFEFF;
+    if (control->unk_58 != 1) {
+        identity->unk_2F8 &= 0xFEFF;
         return 0;
     }
-    group = groups.ids;
-    do {
-        control = *(void **)(D_800DCE50 + *group * 4);
-        node = control;
-        if (control != 0) {
+    for (i = 0; i < 3; i++) {
+        if (D_800DCE50[groups.ids[i]] != NULL) {
+            node = D_800DCE50[groups.ids[i]];
             index = arg0->point_end;
-            depth = D_800DD190 + 1;
-            D_800DD190 = depth;
-            if (control != 0) {
-                slot = &D_800DD198[(s8)depth];
-                do {
-                    *slot = *(void **)((u8 *)node + 8);
-                    x = *(f32 *)((u8 *)node + 0x98);
-                    y = *(f32 *)((u8 *)node + 0x9C);
-                    z = *(f32 *)((u8 *)node + 0xA0);
-                    if (index != arg0->point_index) {
-                        do {
-                            index--;
-                            if (index < 0) {
-                                index = arg0->point_capacity - 1;
-                            }
-                            point = (u8 *)(points + index * 0x24);
-                            position = *(Vec3f *)point;
-                            dx = position.x - x;
-                            radius = *(f32 *)(point + 0x18);
-                            dy = position.y - y;
-                            dz = position.z - z;
-                            if (dx * dx + dy * dy + dz * dz < radius * radius + 900.0f) {
-                                func_15183ACC(5);
-                                func_15168B10((s32)node, 0x18);
-                                dx = *(f32 *)((u8 *)node + 0x98);
-                                dy = *(f32 *)((u8 *)node + 0x9C);
-                                dz = *(f32 *)((u8 *)node + 0xA0);
-                                *(s8 *)((u8 *)node + 0xED) = 5;
-                                *(s16 *)((u8 *)node + 0x92) = 9;
-                                *(f32 *)((u8 *)node + 0xB8) = 40.0f;
-                                *(f32 *)((u8 *)node + 0xA8) = 40.0f;
-                                *(f32 *)((u8 *)node + 0xB4) = 0.0f;
-                                *(s32 *)((u8 *)node + 0x94) = *(s32 *)(D_800DDE80 + 0x6C);
-                                depth = func_1510F8D8((s32)dx, (s32)dy, (s32)dz, 0);
-                                *(s8 *)((u8 *)node + 0x91) = 4;
-                                *(f32 *)((u8 *)node + 0xC8) = (f32)depth;
-                            }
-                        } while (index != arg0->point_index);
-                        slot = &D_800DD198[D_800DD190];
+            D_800DD190++;
+            while (node != NULL) {
+                D_800DD198[D_800DD190] = node->next;
+                x = node->position.x;
+                y = node->position.y;
+                z = node->position.z;
+                while (index != arg0->point_index) {
+                    index--;
+                    if (index < 0) {
+                        index = arg0->point_capacity - 1;
                     }
-                    node = *slot;
-                } while (node != 0);
+                    position = points[index].position;
+                    radius = points[index].width;
+                    dx = position.x - x;
+                    dy = position.y - y;
+                    dz = position.z - z;
+                    distSq = dx * dx + dy * dy + dz * dz;
+                    // RULE-EXCEPTION: loop form, the continue guard adds the loop block that keeps points memory-resident at sp+0xC0 (sw $t6/lw) like the reference; an if-body scores 1500
+                    if (!(distSq < radius * radius + 900.0f)) {
+                        continue;
+                    }
+                    func_15183ACC(5);
+                    func_15168B10(node, 0x18);
+                    node->unk_ED = 5;
+                    node->unk_94 = D_800DDE80[5].unk_08;
+                    node->unk_92 = 9;
+                    node->unk_B8 = 40.0f;
+                    node->unk_A8 = 40.0f;
+                    node->unk_B4 = 0.0f;
+                    node->unk_C8 = func_1510F8D8(node->position.x, node->position.y, node->position.z, NULL);
+                    node->unk_91 = 4;
+                }
+                node = D_800DD198[D_800DD190];
             }
             D_800DD190--;
         }
-        group++;
-    } while (group != groups.ids + 3);
+    }
     return 1;
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_1519897C */
-#pragma GLOBAL_ASM("asm/nonmatchings/effects/characterflamethrower/func_1519897C.s")
 void func_15198C60(void) {
     func_10010F30(0x1AA, 0x7FFF, 0x40, 0, 0);
 }

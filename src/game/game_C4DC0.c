@@ -8,7 +8,6 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_descriptor_callback_families.md
  *
  * TODO: Implement these source-unit functions:
- * - func_15097A8C
  * - func_15099C14
  *
  * Unmatched members use generated GLOBAL_ASM placeholders below.
@@ -270,7 +269,7 @@ void func_15052F9C(void *, f32, s32, s32, s32, s32, s32, s32, s32, s32);
 void func_1505959C(void *, s32);
 s32 func_1505D024(void *, s32, u16, s32);
 void func_1505D1C4(f32, f32, f32, s32, s32, u16, s32, s32);
-void func_1505E650(void *, s32, f32, f32, f32, f32, s32);
+void func_1505E650(void *, u16, f32, f32, f32, f32, s32);
 void func_1506160C(u8 *, u8, u8, u8, u8);
 void func_15063254(void *, s32, s32, f32);
 void func_15063404(void *);
@@ -316,7 +315,6 @@ extern u8 D_800D2456;
 extern u8 D_800D2457;
 extern s32 D_800E9D00;
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_15097A8C */
 s32 func_15097A8C(s32 arg0, s32 arg1, s32 *arg2) {
     GameC4DC0Actor *actor;
     s32 point;
@@ -896,13 +894,16 @@ s32 func_15097A8C(s32 arg0, s32 arg1, s32 *arg2) {
         break;
     case 0x4E: {
         GameC4DC0Actor *other;
+        // RULE-EXCEPTION: frame, the reference reserves a home at 0xC0 that no instruction touches; without this local the lower homes shift (score 84; without both this and the 0x8D id the frame is 0x120 not 0x128, score 266)
+        s32 index;
 
         other = func_15083E90(arg2[2] & 0xFF);
         if (other != NULL) {
             if (arg2[4] == 0) {
                 actor->unk_101 |= 4;
             }
-            actor->unk_65 = (other - D_800CC2D0) + 1;
+            index = other - D_800CC2D0;
+            actor->unk_65 = index + 1;
             actor->unk_5C = arg2[3];
         }
     }
@@ -1188,9 +1189,12 @@ s32 func_15097A8C(s32 arg0, s32 arg1, s32 *arg2) {
     }
     case 0x8D: {
         s32 i;
+        // RULE-EXCEPTION: frame, the reference reserves a home at 0x64 that no instruction touches; without this local the lower homes shift (score 60; without both this and the 0x4E index the frame is 0x120 not 0x128, score 266)
+        s32 id;
 
+        id = (actor - D_800CC2D0) + 1;
         for (i = 0; i < 25; i++) {
-            if (D_800CC2D0[i].unk_0 != 0 && (actor - D_800CC2D0) + 1 == D_800CC2D0[i].unk_124 && D_800CC2D0[i].unk_5 == 5) {
+            if (D_800CC2D0[i].unk_0 != 0 && id == D_800CC2D0[i].unk_124 && D_800CC2D0[i].unk_5 == 5) {
                 func_15060F28((u8 *)&D_800CC2D0[i], 0);
             }
         }
@@ -1204,6 +1208,4 @@ s32 func_15097A8C(s32 arg0, s32 arg1, s32 *arg2) {
     }
     return 1;
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_15097A8C */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_C4DC0/func_15097A8C.s")
 #pragma GLOBAL_ASM("asm/nonmatchings/game_C4DC0/func_15099C14.s")

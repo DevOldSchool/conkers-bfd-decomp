@@ -1,5 +1,7 @@
 #include "types.h"
 #include "game_functions.h"
+#include "game_view.h"
+#include "game_vec.h"
 
 /*
  * Reviewed source unit: src/game/game_80B80.c
@@ -7,7 +9,6 @@
  *
  * TODO: Implement these source-unit functions:
  * - func_150538CC
- * - func_1505528C
  *
  * Unmatched members use generated GLOBAL_ASM placeholders below.
  */
@@ -105,7 +106,7 @@ void func_15054A5C(u8 *arg0, void *arg1) {
     func_151027E8(arg1);
     func_15060F28(arg0, 0);
 }
-void func_1505E650(u8 *, s32, f32, f32, f32, f32, s32);
+void func_1505E650(u8 *, u16, f32, f32, f32, f32, s32);
 s32 func_15083568(u8 *, s32, f32, s32);
 void func_150836CC(u8 *, s32);
 void func_1507C324(void *, void *);
@@ -210,7 +211,7 @@ void func_15054A94(u8 *arg0) {
             attach = 0;
         }
     }
-    func_1505E650(arg0, motion & 0xFFFF, 1.0f, 0.0f, 0.0f, 0.0f, 0);
+    func_1505E650(arg0, motion, 1.0f, 0.0f, 0.0f, 0.0f, 0);
     if (attach) {
         func_1507C324(arg0, other);
     }
@@ -250,31 +251,52 @@ typedef struct Game80B80Actor {
     u8 unk_0[4];
     u8 kind;
     u8 unk_5[0xF];
-    f32 x;
-    f32 y;
-    f32 z;
-    u8 unk_20[0x20];
+    Vec3f pos;
+    f32 unk_20;
+    f32 unk_24;
+    f32 unk_28;
+    Vec3f prevPos;
+    u8 unk_38[0x4];
+    f32 unk_3C;
     f32 unk_40;
     u8 unk_44[0x21];
     u8 unk_65;
-    u8 unk_66[0x14];
+    u8 unk_66[0x10];
+    u16 unk_76;
+    u8 unk_78[0x2];
     u16 yaw;
-    u8 unk_7C[8];
+    u8 unk_7C[0x3];
+    u8 unk_7F;
+    u8 unk_80[0x3];
+    u8 unk_83;
     u16 mode;
-    u8 unk_86[0x9E];
+    u8 unk_86[0x32];
+    f32 unk_B8;
+    u8 unk_BC[0x14];
+    u8 unk_D0;
+    u8 unk_D1[0x33];
+    u8 unk_104;
+    u8 unk_105[0x13];
+    f32 unk_118;
+    u8 unk_11C[0x8];
     u8 unk_124;
     u8 unk_125[0x27];
     f32 unk_14C;
     f32 unk_150;
-    u8 unk_154[0xC4];
+    u8 unk_154[0x2C];
+    f32 unk_180;
+    s32 unk_184;
+    u8 unk_188[0x90];
     s32 unk_218;
     u8 unk_21C[0x16];
     u8 unk_232;
     u8 unk_233[0x29];
     s32 unk_25C;
-    u8 unk_260[0x84];
+    u8 unk_260[0x18];
+    u16 unk_278;
+    u8 unk_27A[0x6A];
     s32 unk_2E4;
-    u8 unk_2E8[4];
+    u8 unk_2E8[0x4];
     s32 unk_2EC;
     u8 unk_2F0[0x3C];
 } Game80B80Actor;
@@ -304,11 +326,11 @@ void func_15054F74(Game80B80Actor *arg0) {
         s16 low;
 
         func_1505A184(arg0->yaw ^ 0x8000, 500.0f, 0.0f, &offsetX, &offsetZ, &offsetY);
-        high = (s16)arg0->x + offsetX;
-        low = (s16)arg0->z + offsetZ;
+        high = (s16)arg0->pos.x + offsetX;
+        low = (s16)arg0->pos.z + offsetZ;
         arg0->unk_2EC = (high << 16) | (u16)low;
         if (arg0->mode != 15) {
-            target = func_1505A630(((Game80B80Actor *)&D_800CC2D0)->x - arg0->x, arg0->z - ((Game80B80Actor *)&D_800CC2D0)->z, 0);
+            target = func_1505A630(((Game80B80Actor *)&D_800CC2D0)->pos.x - arg0->pos.x, arg0->pos.z - ((Game80B80Actor *)&D_800CC2D0)->pos.z, 0);
         } else {
             target = arg0->yaw - 0x800;
         }
@@ -323,7 +345,7 @@ void func_15054F74(Game80B80Actor *arg0) {
     } else if (kind == 0x1B || kind == 0x7E) {
         if (arg0->unk_2E4 != 0) {
             if (D_800BE616 != 0) {
-                func_1508B20C(arg0->x, arg0->y, arg0->z, 900.0f);
+                func_1508B20C(arg0->pos.x, arg0->pos.y, arg0->pos.z, 900.0f);
             }
             if (D_800BE9E4 < arg0->unk_2E4) {
                 if (arg0->unk_2E4 >= 120 && arg0->unk_2E4 < D_800BE9E4 + 120) {
@@ -341,8 +363,182 @@ void func_15054F74(Game80B80Actor *arg0) {
 void func_15055260(void *arg0, void *arg1, s32 arg2) {
     func_150335C8(arg0, arg1, 0x4D, arg2, 0, 0);
 }
-#pragma GLOBAL_ASM("asm/nonmatchings/game_80B80/func_1505528C.s")
 s32 func_10010F88(s32, u16, s32, s32, s32, s32, s32, s32, s32, s32);
+void func_10010630(u16, void *, s32, s32, s32);
+void func_10010A3C(s32);
+void func_1503192C(void *, s32, s32, s32);
+f32 func_150484A0(f32, f32);
+void func_15058898(void *, f32);
+void func_15059C84(void *);
+void func_1505A770(void *);
+void func_1505B5F8(void *, f32);
+s32 func_1505C7D8(void *, s32);
+void func_1506E5FC(void);
+s32 func_15081574(s32, f32, f32, void **, s32, s32);
+void func_1512D748(void *, s32, s32);
+void func_1514AD9C(Vec3f *, s32, s32);
+void func_151DCDE0(void *, u8, s32);
+extern f32 D_80099408;
+extern f32 D_8009940C;
+extern f32 D_80099410;
+extern f32 D_80099414;
+extern s32 D_800D1580;
+
+void func_1505528C(Game80B80Actor *arg0) {
+    f32 x;
+    f32 y;
+    f32 z;
+    f32 oldY;
+    s32 kind;
+    f32 floor;
+    s32 flags;
+    s32 alpha;
+    void *target;
+    f32 dx;
+    f32 dy;
+    f32 dist;
+    f32 position[3];
+
+    kind = arg0->unk_278;
+    flags = 0;
+    floor = 0.0f;
+    switch (kind) {
+    case 0x1F:
+        arg0->unk_B8 += arg0->unk_3C * D_800BE9E4;
+        if (arg0->unk_2E4 == 1) {
+            func_10010344(0x230, arg0, 0x7D00, 0x1F4, 0x9C4);
+            arg0->unk_2E4 = 0;
+        }
+        break;
+    case 0x42:
+        {
+            s32 hit;
+
+            floor = 25.0f;
+            if (arg0->unk_24 && (arg0->unk_20 > 0.0f || arg0->unk_28 > floor)) {
+                arg0->unk_B8 = -func_150484A0(arg0->unk_20, arg0->unk_3C) * D_80099408;
+            }
+            hit = func_15081574((s32)arg0, 40.0f, 10.0f, &target, 0xF, 0x53);
+            if (hit != 0) {
+                func_15055260(arg0, target, hit - 1);
+                func_15060F28((u8 *)arg0, 1);
+                return;
+            }
+        }
+        break;
+    case 0x4E:
+        floor = 25.0f;
+        if (arg0->unk_28 > floor) {
+            arg0->unk_B8 += D_800BE9E4 * 3;
+        }
+        break;
+    case 0x35:
+        arg0->unk_B8 += D_800BE9E4 * 16;
+        break;
+    case 0x88:
+        arg0->unk_B8 = -func_150484A0(arg0->unk_20, arg0->unk_3C) * D_8009940C;
+        arg0->unk_D0 = 0x10;
+        if (func_1505C7D8(arg0, D_800C3E78) != 0) {
+            func_15060F28((u8 *)arg0, 1);
+            return;
+        }
+        break;
+    }
+    func_15059C84(arg0);
+    arg0->unk_104 = 1;
+    func_1505A770(arg0);
+    x = arg0->pos.x;
+    y = arg0->pos.y;
+    z = arg0->pos.z;
+    func_15058898(arg0, arg0->prevPos.y);
+    if (D_80099410 != arg0->unk_118 && arg0->pos.y <= arg0->unk_118 && arg0->unk_118 <= arg0->prevPos.y) {
+        arg0->unk_3C *= D_80099414;
+        arg0->unk_2E4 = 2;
+        arg0->unk_24 = 0.0f;
+        arg0->unk_20 = -3.0f;
+    } else if (x != arg0->pos.x || y != arg0->pos.y || z != arg0->pos.z) {
+        flags = 1;
+        if (kind == 0x1F && arg0->unk_2E4 != 2) {
+            // RULE-EXCEPTION: value-neutral cast, the reference masks the sound id (andi t3,a0,0xffff at +0x36c); without the cast scores 780
+            func_10010344((u16)(func_150ADA20() % 5 + 0x3A4), arg0, 0x7D00, 0x1F4, 0x9C4);
+        }
+    }
+    func_1505B5F8(arg0, arg0->unk_180);
+    if (arg0->unk_28 <= floor) {
+        arg0->unk_7F++;
+        flags |= 2;
+        if ((arg0->unk_184 & 0x1F) == 0xE) {
+            func_1514AD9C(&arg0->pos, 0xFF, 0);
+            func_15060F28((u8 *)arg0, 1);
+            return;
+        }
+        if (kind == 0x42) {
+            f32 t;
+
+            D_800D1580 = 0xFF0100B0;
+            if (arg0->unk_24) {
+                func_1506E5FC();
+            }
+            arg0->unk_24 = 0.0f;
+            // RULE-EXCEPTION: once-used copy, the reference loads pos.y (lwc1 $f2,24(s0) at +0x444) before prevPos.y; t = arg0->pos.y - arg0->prevPos.y scores 657 (555 with oldY left declared)
+            oldY = arg0->pos.y;
+            t = oldY - arg0->prevPos.y;
+            arg0->unk_20 = 0.0f;
+            arg0->unk_3C = 0.0f;
+            arg0->pos.y = arg0->unk_180 + floor;
+            if (t) {
+                t = (arg0->pos.y - arg0->prevPos.y) / t;
+            } else {
+                t = 0.0f;
+            }
+            arg0->pos.x = arg0->prevPos.x + (arg0->pos.x - arg0->prevPos.x) * t;
+            arg0->pos.z = arg0->prevPos.z + (arg0->pos.z - arg0->prevPos.z) * t;
+        } else if (arg0->pos.y < arg0->unk_118) {
+            arg0->unk_24 = 0.0f;
+            arg0->unk_20 = 0.0f;
+            arg0->unk_3C = 0.0f;
+        } else if (arg0->unk_20 > 5.0f && kind == 0x1F && arg0->unk_2E4 != 2) {
+            func_10010344(0x39E, arg0, 0x7D00, 0x1F4, 0x9C4);
+            arg0->unk_2E4 = 2;
+        }
+    }
+    arg0->unk_40 = (arg0->unk_76 + 0x4000) * 0.0054931640625f;
+    if (flags != 0 && kind == 0x35) {
+        func_10010630(0x360, arg0, 0x4E20, 0x1F4, 0x9C4);
+        if (arg0->unk_118 < arg0->pos.y) {
+            position[0] = arg0->pos.x;
+            position[1] = arg0->pos.y + 20.0f;
+            position[2] = arg0->pos.z;
+            func_151DCDE0(position, 0xFF, 1);
+        }
+        func_15060F28((u8 *)arg0, 1);
+        return;
+    }
+    if (--arg0->unk_83 == 0 || arg0->unk_7F >= 0x1F) {
+        func_15060F28((u8 *)arg0, 1);
+        return;
+    }
+    if (arg0->unk_83 < 10) {
+        alpha = arg0->unk_83 * 0xFF / 10;
+    } else if (arg0->unk_7F > 20) {
+        alpha = (30 - arg0->unk_7F) * 255 / 10;
+    } else {
+        alpha = 0xFF;
+    }
+    func_1503192C(arg0, kind, alpha, 0);
+    if (kind == 0x1F) {
+        dx = D_800DBFF0->unk2F8 - arg0->pos.x;
+        dy = D_800DBFF0->unk2FC - arg0->pos.y;
+        dist = dx * dx + dy * dy + (D_800DBFF0->unk300 - arg0->pos.z) * (D_800DBFF0->unk300 - arg0->pos.z);
+        if (dist < 900.0f) {
+            func_1512D748(D_800DBFF0, 8, 0);
+            func_10010F88(0x2E1, 0x6D60, 0, 0, 0, (s32)arg0->pos.x, (s32)arg0->pos.y, (s32)arg0->pos.z, 0x1F4, 0x3E8);
+            func_10010A3C((s32)arg0);
+            func_15060F28((u8 *)arg0, 1);
+        }
+    }
+}
+
 extern u16 D_8009919C[];
 
 void func_15055A2C(s32 arg0, f32 arg1, f32 arg2, f32 arg3, s32 arg4) {
@@ -358,7 +554,7 @@ void func_15055A2C(s32 arg0, f32 arg1, f32 arg2, f32 arg3, s32 arg4) {
     func_10010F88(snd, 0x7FBC, (s16)(func_150ADA20() % 500), 0, 0, arg1, arg2, arg3, vol, 3000);
 }
 /* Call context: func_1505E650: unique active project prototype */
-void func_1505E650(u8 *, s32, f32, f32, f32, f32, s32);
+void func_1505E650(u8 *, u16, f32, f32, f32, f32, s32);
 
 void func_15055B0C(u8 *arg0, s32 arg1) {
     *(s32 *)((u8 *)arg0 + 0) = 0x27;

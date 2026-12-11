@@ -430,7 +430,7 @@ void func_151B0B88(u8 *arg0) {
     }
 }
 s32 func_15046C80(f32 *, u16, f32, void *);
-void func_151D9B8C(u8, f32, s32, s32, f32 *, s32, s32, s32, s32, s32, s32);
+void func_151D9B8C(u8, f32, u8, s32, f32 *, s16, u8, u8, u8, u8, s32);
 extern f32 D_800BE9A4;
 
 s32 func_151B118C(Game1DD500Particle *arg0) {

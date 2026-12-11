@@ -68,7 +68,7 @@ typedef struct Game1897A0Trail {
     Game1897A0TrailSettings *settings;
 } Game1897A0Trail;
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_1515C388 CURRENT (47) */
+#if 0 /* CONKER_DEFERRED_CANDIDATE func_1515C388 CURRENT (10) */
 s32 func_1515C388(Game1897A0Trail *arg0) {
     Game1897A0TrailSettings *settings = arg0->settings;
     u8 callbackFailed = 0;
@@ -82,10 +82,12 @@ s32 func_1515C388(Game1897A0Trail *arg0) {
         index = arg0->tail;
         if (index != arg0->head) {
             do {
-                points[index].position.x += settings->velocityX * D_800BE9A4;
-                points[index].position.y += points[index].width * D_800BE9A4 + settings->gravity * D_800BE9A4 * D_800BE9A4 * 0.5f;
-                points[index].position.z += settings->velocityZ * D_800BE9A4;
-                points[index].width += settings->gravity * D_800BE9A4;
+                Game1897A0TrailPoint *point = &points[index];
+
+                point->position.x += settings->velocityX * D_800BE9A4;
+                point->position.y += point->width * D_800BE9A4 + settings->gravity * D_800BE9A4 * D_800BE9A4 * 0.5f;
+                point->position.z += settings->velocityZ * D_800BE9A4;
+                point->width += settings->gravity * D_800BE9A4;
                 index++;
                 if (index == arg0->capacity) {
                     index = 0;

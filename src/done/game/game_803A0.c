@@ -7,7 +7,7 @@
  */
 
 /* Call context: func_1505E650: unique active project prototype */
-void func_1505E650(u8 *, s32, f32, f32, f32, f32, s32);
+void func_1505E650(u8 *, u16, f32, f32, f32, f32, s32);
 
 void func_15052EF0(u8 *arg0) {
     *(s8 *)((u8 *)arg0 + 0x125) = 0x64;

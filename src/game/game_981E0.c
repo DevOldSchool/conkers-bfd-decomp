@@ -6,11 +6,8 @@
  * Boundary evidence: docs/evidence/boundaries/game/mapping/game_dispatcher_callback_groups.md
  *
  * TODO: Implement these source-unit functions:
- * - func_1506BF5C
  * - func_1506C460
- * - func_1506CE6C
  * - func_1506E46C
- * - func_15070300
  * - func_15072B44
  * - func_15073FA0
  * - func_1507490C
@@ -174,9 +171,16 @@ void func_1506B268(void) {
     *(s8 *)((u8 *)D_800D154C + 0x89) = 0;
     func_1505E650(D_800D154C, 0xF, 1.0f, 6.0f, 0.0f, 0.0f, 0);
 }
+typedef struct Game981E0Rider {
+    u8 unk_0[0x2C];
+    s32 unk_2C;
+    u8 unk_30[0x750];
+    f32 unk_780;
+} Game981E0Rider;
+
 typedef struct Game981E0ActorRecord {
     s32 field_0;
-    u8 pad4;
+    u8 unk_4;
     u8 field_5;
     u8 pad6[0xE];
     f32 field_14;
@@ -192,7 +196,9 @@ typedef struct Game981E0ActorRecord {
     u8 field_66;
     u8 pad67[0x9];
     u8 field_70;
-    u8 pad71[0x5];
+    u8 pad71[0x3];
+    u8 unk_74;
+    u8 pad75;
     s16 field_76;
     u8 pad78[0x2];
     u16 field_7A;
@@ -245,7 +251,7 @@ typedef struct Game981E0ActorRecord {
     u8 pad302[0x2];
     void *field_304[4];
     void *field_314;
-    u8 pad318[0x4];
+    struct Game981E0Rider *unk_318;
     struct Game981E0NestedState *unk_31C;
     u8 unk_320[0xC];
 } Game981E0ActorRecord;
@@ -494,7 +500,7 @@ void func_1506B9C0(void) {
     }
     func_1507F640();
 }
-void func_10010154(s32, u8 *, s32, s32, s32);
+void func_10010154(s32, u8 *, u32, s32, s32);
 void func_100109D0(s32);
 
 void func_1506BA4C(s32 arg0, s32 arg1) {
@@ -528,7 +534,7 @@ void func_1506BB64(s32 arg0, s32 arg1) {
     func_10012718(D_800D1582, D_800D154C, 0x6D60, (s16) arg0, arg1);
 }
 /* Call context: func_10010154: unique active project prototype */
-void func_10010154(s32, u8 *, s32, s32, s32);
+void func_10010154(s32, u8 *, u32, s32, s32);
 void func_1506BBA8(s32, s32);
 
 void func_1506BBA8(s32 arg0, s32 arg1) {
@@ -620,34 +626,40 @@ void func_1506BF1C(void) {
 s32 func_1000F568(s32, s32);
 extern s32 D_800D187C;
 extern s32 D_80082FA0;
-void func_10010630(u16, void *, s32, s32, s32);
+void func_10010630(u16, void *, u32, s32, s32);
 s32 func_10011EB8(s32, u16 *, s32);
 s32 func_1001147C(u16);
 s32 func_1510F8CC(s32);
 extern u8 *D_80086CAC[], *D_800D1C90[];
 extern f32 D_80099C48;
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_1506BF5C CURRENT (5100) */
+typedef struct Game981E0SoundDef {
+    u8 unk_0[4];
+    u8 unk_4;
+    u8 unk_5;
+} Game981E0SoundDef;
+
+#define SOUND_ACTOR ((struct127 *)D_800D154C)
+
+/* Quietest fraction of the full volume, reached at zero speed. */
+#define SOUND_MIN_SCALE 0.5f
+
 void func_1506BF5C(void) {
     s32 sound;
-    u32 requestedKind;
+    s32 type;
     u16 volume;
     f32 speed;
     f32 limit;
-    u8 kind;
-    s32 type;
-    u8 *actor;
-    u8 *definition;
+    u32 requestedKind;
+    s32 material;
+    s32 kind;
+    Game981E0SoundDef *definition;
 
-    actor = D_800D154C;
     sound = D_800D1580 & 0x7FF;
-    type = actor[4];
-    definition = D_800D1C90[type];
+    type = SOUND_ACTOR->id;
+    definition = (Game981E0SoundDef *)D_800D1C90[type];
     requestedKind = (u32)D_800D1580 >> 24;
-    kind = type;
-    if (definition[4] != 0) {
-        kind = D_80086CAC[definition[5]][0];
-    }
+    kind = (definition->unk_4 != 0) ? *D_80086CAC[definition->unk_5] : type;
     D_800D187C = 0;
     switch (D_800D1580 & 0xC000) {
     case 0x4000:
@@ -671,64 +683,61 @@ void func_1506BF5C(void) {
         if (D_80082FA0 >= 2) {
             return;
         }
-        type = func_1510F8CC(*(s32 *)(actor + 0x184));
-        if (type == 12 && (f32)*(s16 *)(D_800D154C + 0xCC) > -17.0f) {
+        material = func_1510F8CC(SOUND_ACTOR->unk184);
+        if (material == 12 && SOUND_ACTOR->unkCC > -17.0f) {
             sound = func_1000F568(156, 2);
-        } else if (D_80099C48 != *(f32 *)(D_800D154C + 0x118) &&
-                   *(f32 *)(D_800D154C + 0x18) <= *(f32 *)(D_800D154C + 0x118)) {
-            sound = func_10011EB8(8, 0, sound);
-            type = 8;
+        } else if (D_80099C48 != SOUND_ACTOR->unk118 && SOUND_ACTOR->y_position <= SOUND_ACTOR->unk118) {
+            sound = func_10011EB8(8, NULL, sound);
+            material = 8;
         } else {
-            sound = func_10011EB8(type, &volume, sound);
+            sound = func_10011EB8(material, &volume, sound);
         }
-        if (sound != 0) {
-            actor = D_800D154C;
-            if (*(f32 **)(actor + 0x31C) != 0) {
-                speed = **(f32 **)(actor + 0x31C);
-            } else {
-                speed = *(f32 *)(actor + 0x20);
-            }
-            if (type == 12) {
-                limit = 10.0f;
-            } else {
-                limit = 30.0f;
-            }
-            if (limit < speed) {
-                speed = limit;
-            }
-            if (speed < 0.0f) {
-                speed = 0.0f;
-            }
-            speed *= 0.5f / limit;
-            speed += 0.5f;
-            volume = (u32)((f32)(u32)volume * speed);
-            if (type == 8) {
-                func_10010630(((u16 *)&sound)[1], actor, volume, 500, 2500);
-                return;
-            }
-            goto play;
+        if (sound == 0) {
+            return;
         }
-        break;
+        if (SOUND_ACTOR->unk31C != NULL) {
+            speed = *(f32 *)SOUND_ACTOR->unk31C;
+        } else {
+            speed = SOUND_ACTOR->y_velocity;
+        }
+        if (material == 12) {
+            limit = 10.0f;
+        } else {
+            limit = 30.0f;
+        }
+        if (limit < speed) {
+            speed = limit;
+        }
+        if (speed < 0.0f) {
+            speed = 0.0f;
+        }
+        // RULE-EXCEPTION: in-place update, speed holds the scale factor (mul.s $fv0,$fv0,$ft1 at 0x1506C1B4 and add.s $fv0,$fv0,$ft0 at 0x1506C1C8 write its register); one expression scores 130, a factor local 301
+        // RULE-EXCEPTION: constant spelling, the reference materialises 0.5 twice (mtc1 $at,$ft5 at 0x1506C18C, mtc1 $at,$ft0 at 0x1506C1BC); 0.5f in both places shares one register and scores 2195
+        speed *= (1.0f - SOUND_MIN_SCALE) / limit;
+        speed += SOUND_MIN_SCALE;
+        volume = volume * speed;
+        if (material == 8) {
+            func_10010630((u16)sound, D_800D154C, volume, 500, 2500);
+            return;
+        }
+        /* fallthrough */
     case 0:
-play:
-        func_10010154(((u16 *)&sound)[1], actor, volume, 500, 2500);
+        func_10010154((u16)sound, D_800D154C, volume, 500, 2500);
         return;
     case 0x1000:
-        func_10010344(((u16 *)&sound)[1], actor, 32000U, 500, 2500);
+        func_10010344((u16)sound, D_800D154C, 32000, 500, 2500);
         return;
     case 0x3800:
-        if (func_1001147C(*(u16 *)(actor + 0x8E)) != sound) {
-            func_10010154(sound & 0xFFFF, D_800D154C, volume, 500, 2500);
+        if (func_1001147C(SOUND_ACTOR->unk8E) != sound) {
+            func_10010154((u16)sound, D_800D154C, volume, 500, 2500);
             return;
         }
         break;
     case 0x3000:
-        func_10010630(((u16 *)&sound)[1], actor, 32000, 500, 2500);
+        func_10010630((u16)sound, D_800D154C, 32000, 500, 2500);
         break;
     }
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_1506BF5C */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_981E0/func_1506BF5C.s")
 
 
 void func_1506C32C(void) {
@@ -765,8 +774,146 @@ void func_1506C43C(void) {
     func_100109D0((s32) D_800D154C);
 }
 #pragma GLOBAL_ASM("asm/nonmatchings/game_981E0/func_1506C460.s")
-#pragma GLOBAL_ASM("asm/nonmatchings/game_981E0/func_1506CE6C.s")
+f32 sqrtf(f32);
+#pragma intrinsic(sqrtf)
+void func_150A7960(void *, f32, f32, f32, f32 *, f32 *, f32 *);
+f32 func_150484A0(f32, f32);
+void func_15145974(void *, f32 *, f32 *);
 void func_1505A184(u16, f32, f32, f32 *, f32 *, f32 *);
+void func_1506C460(f32, f32, f32, f32, s32, s32, f32, f32, s32, s32, s32);
+extern void *D_800CC5EC;
+
+typedef struct Game981E0Camera {
+    u8 unk_0[0xDC];
+    Vec3f unk_DC;
+    u8 unk_E8[0x4];
+} Game981E0Camera;
+
+void func_1506CE6C(void) {
+    f32 tilt;
+    s32 mode;
+    f32 rotX;
+    f32 rotY;
+    f32 dist;
+    f32 speed;
+    f32 outX;
+    f32 outY;
+    f32 scale;
+    f32 outZ;
+    s32 bone;
+    f32 px;
+    f32 py;
+    f32 pz;
+    f32 yaw;
+    f32 pitch;
+    f32 (*bones)[4][4];
+    s32 flag;
+    s32 extra;
+    Vec3f *target;
+    Vec3f pos;
+    f32 angle;
+
+    extra = 0;
+    speed = 0.0f;
+    rotX = 45.0f;
+    dist = 323.0f;
+    scale = 0.5f;
+    rotY = (((Game981E0ActorRecord *)D_800D154C)->field_7A + 0x4000) * 0.0054931640625f;
+    mode = D_800D1580;
+    bone = -1;
+    flag = 0;
+    target = NULL;
+    if (mode == 5 || mode == 9 || mode == 10) {
+        bone = 3;
+    }
+    if (bone != -1) {
+        if (((Game981E0ActorRecord *)D_800D154C)->field_1D4 != NULL) {
+            bones = ((Game981E0ActorRecord *)D_800D154C)->field_1D4;
+            func_150A7960(bones[bone], 0.0f, 0.0f, 1.0f, &px, &py, &pz);
+            px -= bones[bone][3][0];
+            py -= bones[bone][3][1];
+            pz -= bones[bone][3][2];
+            yaw = func_150484A0(px, pz);
+            tilt = sqrtf(px * px + pz * pz);
+            pitch = func_150484A0(py, tilt) * 57.295776f;
+            yaw *= 57.295776f;
+            angle = pitch;
+            if (yaw > 180.0f) {
+                yaw -= 360.0f;
+            }
+            if (pitch > 180.0f) {
+                angle = pitch - 360.0f;
+            }
+            rotY = yaw;
+            rotX = angle;
+        }
+    } else {
+        if (((Game981E0ActorRecord *)D_800D154C)->unk_318 != NULL && ((Game981E0ActorRecord *)D_800D154C)->unk_318->unk_2C == 0x100) {
+            rotX = ((Game981E0ActorRecord *)D_800D154C)->unk_318->unk_780;
+            if (rotX < 0.0f) {
+                rotX = rotX * -0.5f + rotX * -0.2333f + 7.0f;
+            } else {
+                rotX = rotX * -0.5f + (60.0f - rotX) * 0.133f;
+            }
+            rotX *= 1.40625f;
+        } else {
+            rotX = -((Game981E0ActorRecord *)D_800D154C)->unk_1D1;
+        }
+    }
+    switch (mode) {
+    case 2:
+    case 11:
+    case 12:
+    case 18:
+        flag = 1;
+        break;
+    case 15:
+        // RULE-EXCEPTION: in-place update, the second rotX store/load keeps rotX in $f12 across the switch (lwc1 $f12,0x94($sp) at 0x1506D0F4 and the case stores); rotX = rotX * 2.2f + 7.0f scores 2942
+        rotX *= 2.2f;
+        rotX += 7.0f;
+        speed = 3.3f;
+        break;
+    case 1:
+        speed = 2.4f;
+        break;
+    case 3:
+        dist = 500.0f;
+        func_15145974(((Game981E0Camera *)D_800CC5EC)->unk_E8, &rotY, &rotX);
+        pos.x = ((Game981E0Camera *)D_800CC5EC)->unk_DC.x;
+        pos.y = ((Game981E0Camera *)D_800CC5EC)->unk_DC.y;
+        pos.z = ((Game981E0Camera *)D_800CC5EC)->unk_DC.z;
+        flag = 1;
+        target = &pos;
+        rotX = -rotX;
+        break;
+    case 6:
+        flag = 1;
+        rotX = 0.0f;
+        dist = 500.0f;
+        break;
+    case 17:
+        extra = 0x30;
+        rotX = 0.0f;
+        dist = 150.0f;
+        break;
+    case 4:
+        dist = 250.0f;
+        break;
+    case 5:
+    case 9:
+    case 10:
+        speed = 5.0f;
+        dist = 593.0f;
+        scale = 1.5f;
+        flag = 1;
+        break;
+    }
+    // RULE-EXCEPTION: value-neutral cast, the (u16) before the mask takes one more ugen temp so the call temps match (mfc1 $t6 / andi $a0,$t6 at 0x1506D274); without it every later temp is one behind and scores 60, (s16) or (u32) also 60
+    func_1505A184((u16)(s32)(rotX * 182.04445f) & 0xFFFF, dist, 0.0f, &outX, &outY, &outZ);
+    outY = -outY;
+    func_1506C460(rotY, outX, outY, speed, 100, mode, 0.0f, scale, (s32)target, extra, flag);
+}
+
 s32 func_15083E0C(u8);
 void *func_1505EEF4(s32);
 void func_151A3390(u8 *, u8);
@@ -2026,7 +2173,7 @@ void func_1506FF24(s32 arg0) {
 void func_1506FF50(s32 arg0) {
     func_151AB930(D_800D154C);
 }
-void func_150CBF80(u8 *arg0, s32 arg1, s32 arg2, s32 arg3);
+void func_150CBF80(void *arg0, u8 arg1, s32 arg2, u8 arg3);
 
 void func_1506FF78(s32 arg0) {
     func_150CBF80(D_800D154C, 0, 1, 0xFF);
@@ -2069,7 +2216,7 @@ void func_15070114(s32 arg0) {
     func_151937F4(D_800D154C, 0xFF, 1);
 }
 extern s32 D_800BE9F0;
-void func_151C0698(u8 *, s32, s32 *, s32, s32, s32);
+void func_151C0698(u8 *, s32, s32 *, u8, u8, s32);
 void func_15070144(s32 arg0) {
     struct { s32 flags; u8 *owner; s32 zero8; s32 zeroC; } packet;
     s32 var_v0;
@@ -2085,7 +2232,7 @@ void func_15070144(s32 arg0) {
     } else {
         var_v0 = 0;
     }
-    func_151C0698(owner, 0, &packet.flags, var_v0 & 0xFF, 0xFF, 1);
+    func_151C0698(owner, 0, &packet.flags, var_v0, 0xFF, 1);
     func_151C1FB8(D_800D154C);
 }
 void func_151C5280(void *arg0, u8 arg1, s32 arg2);
@@ -2136,14 +2283,28 @@ extern f32 D_80099EA4, D_80099EA8;
 extern s8 D_800E0BCE[];
 extern u8 D_800BE616;
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_15070300 CURRENT (3564) */
+typedef struct Game981E0NestedState {
+    u8 pad0[0x12];
+    s16 unk_12;
+    u8 unk_14[0x10];
+    s16 unk_24;
+    u8 unk_26[0xF4];
+    s8 field_11A;
+    u8 unk_11B[0xD];
+    u8 unk_128;
+    u8 unk_129[0x3];
+    u16 unk_12C;
+    u8 unk_12E[0x69];
+    u8 unk_197;
+} Game981E0NestedState;
+
 void func_15070300(s32 arg0) {
     u8 active;
-    u8 *owner;
+    Game981E0ActorRecord *owner;
     u8 mode;
-    u8 *partner;
-    s32 kind;
-    struct { s32 flags; u8 *owner; u8 *partner; u8 *source; } request;
+    Game981E0ActorRecord *partner;
+    Game981E0ActorRecord *self;
+    struct { s32 flags; Game981E0ActorRecord *owner; Game981E0ActorRecord *partner; u8 *source; } request;
     Game981E0CopiedVector input;
     Game981E0CopiedVector second;
     f32 ranges[2];
@@ -2154,26 +2315,32 @@ void func_15070300(s32 arg0) {
     u32 secondRandom;
     u32 firstRandom;
 
+    self = (Game981E0ActorRecord *)D_800D154C;
     partner = NULL;
-    kind = D_800D154C[4];
-    mode = 1;
-    if (kind == 0x77) {
-        index = ((s32)((u32)D_800D154C - (u32)&D_800CC2D0) / 0x32C) & 0xFF;
-        owner = D_800D154C;
-        if (index < 2 && (kind = D_800E0BCE[index], active = 1, kind != 0)) {
-            partner = (u8 *)((u32)&D_800CC2D0 + ((((((((((u32)kind << 2) - kind) << 2) + kind) << 2) - kind) << 2) - kind) << 2));
+    if (self->unk_4 == 0x77) {
+        s32 partnerIndex;
+
+        mode = 1;
+        owner = self;
+        index = (u8)(owner - (Game981E0ActorRecord *)&D_800CC2D0);
+        // RULE-EXCEPTION: compiler-deleted re-assignment, the dead re-fetch of self stops uopt forwarding owner = self into the
+        // owner->unk_31C test, so the reference reloads owner from its home (0x15070394 lw t0,168(sp)); without it 720 (+1 t-reg cascade)
+        self = (Game981E0ActorRecord *)D_800D154C;
+        if (index < 2 && (partnerIndex = D_800E0BCE[index]) != 0) {
+            active = 1;
+            partner = &((Game981E0ActorRecord *)&D_800CC2D0)[partnerIndex];
+        } else if (owner->unk_31C->unk_197 != 0) {
+            active = 1;
         } else {
             active = 0;
-            if ((*(u8 **)(owner + 0x31C))[0x197] != 0) {
-                active = 1;
-            }
         }
-    } else if (kind == 0x28) {
-        owner = (u8 *)func_1507515C((s32)D_800D154C);
+    } else if (self->unk_4 == 0x28) {
+        owner = (Game981E0ActorRecord *)func_1507515C((s32)self);
         mode = 0;
-        active = 0;
-        if ((*(u8 **)(owner + 0x31C))[0x197] != 0) {
+        if (owner->unk_31C->unk_197 != 0) {
             active = 1;
+        } else {
+            active = 0;
         }
     } else {
         return;
@@ -2183,10 +2350,11 @@ void func_15070300(s32 arg0) {
         func_151C1FB8(partner);
     }
     if (D_800BE616 != 0) {
-        if ((*(u8 **)(D_800D154C + 0x31C))[0x128] & 0x10) {
+        self = (Game981E0ActorRecord *)D_800D154C;
+        if (self->unk_31C->unk_128 & 0x10) {
             D_800D1580 = 10;
             mode = 2;
-            (*(u16 **)(D_800D154C + 0x31C))[0x12C / 2] -= 1;
+            self->unk_31C->unk_12C--;
         } else {
             D_800D1580 = 9;
         }
@@ -2198,11 +2366,12 @@ void func_15070300(s32 arg0) {
         request.owner = owner;
         request.partner = partner;
         request.source = D_800D154C;
-        func_151C0698(owner, (s32)partner, &request.flags, mode, 0xFF, 1);
+        func_151C0698((u8 *)owner, (s32)partner, &request.flags, mode, 0xFF, 1);
     } else {
         func_1506CE6C();
     }
-    if (*(s32 *)(D_800D154C + 0x1D4) != 0 && (D_800D154C[0x74] & 0xF) != 0xF) {
+    self = (Game981E0ActorRecord *)D_800D154C;
+    if (self->field_1D4 != NULL && (self->unk_74 & 0xF) != 0xF) {
         input = D_80099B70;
         second = D_80099B7C;
         ranges[0] = func_150ADA68() * 30.0f + 40.0f;
@@ -2210,7 +2379,7 @@ void func_15070300(s32 arg0) {
         inputPointer = input.values;
         outputPointer = transformed;
         func_15145EA4((s32 *)&inputPointer, (s32 *)&outputPointer,
-                      *(s32 *)(D_800D154C + 0x1D4) + 0x100, 1);
+                      (s32)((Game981E0ActorRecord *)D_800D154C)->field_1D4 + 0x100, 1);
         firstRandom = func_150ADA20();
         secondRandom = func_150ADA20();
         func_15102B38((s32)D_800D154C, 4, (s32)&input, (s32)&second,
@@ -2220,8 +2389,6 @@ void func_15070300(s32 arg0) {
         func_151C1860(transformed, 0xFF, 1);
     }
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_15070300 */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_981E0/func_15070300.s")
 
 void func_150EEE00(u8 *arg0, s32 arg1, s32 arg2);
 
@@ -2883,7 +3050,6 @@ extern s8 D_800CC351;
 extern f32 D_800CC49C;
 extern u8 D_800CC544;
 extern void *D_800CC5E8;
-extern void *D_800CC5EC;
 
 void func_15071FDC(void) {
     Game981E0ActorRecord *base;
@@ -3370,15 +3536,6 @@ void func_15072EF4(void) {
 void func_1505A184(u16, f32, f32, f32 *, f32 *, f32 *);
 s32 func_150E1570(u8 *, f32, f32, f32, f32, f32, f32, s32, s32);
 extern f32 D_8009A094;
-
-typedef struct Game981E0NestedState {
-    u8 pad0[0x12];
-    s16 unk_12;
-    u8 unk_14[0x10];
-    s16 unk_24;
-    u8 unk_26[0xF4];
-    s8 field_11A;
-} Game981E0NestedState;
 
 void func_15072F10(void) {
     f32 x;

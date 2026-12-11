@@ -51,8 +51,9 @@ class CandidateTableTests(unittest.TestCase):
 
     def test_float_store_delay_slot_cannot_clobber_guard_gprs(self):
         # The same bounded dispatch as func_150415E0, with a swc1 in the
-        # branch delay slot. FPR indices matching at/t6 must not be treated
-        # as writes to those GPRs; a GPR-writing instruction still fails.
+        # branch delay slot, or the lwc1 func_1506CE6C reloads there. FPR
+        # indices matching at/t6 must not be treated as writes to those GPRs;
+        # a GPR-writing instruction still fails.
         def reference(delay, branch=0x10200007):
             words = [0x2DC10002, 0x8FA30020, 0x8FA5001C, branch, delay,
                      0x000E7080, 0x3C018009, 0x002E0821, 0x8C2E0000,
@@ -65,7 +66,8 @@ class CandidateTableTests(unittest.TestCase):
 
         data = struct.pack('>II', 0x15000028, 0x1500002C)
         expected = (0x15000000, [Table(24, 32, (0x15000028, 0x1500002C))])
-        for delay in (0xE4440000, 0xE4410000, 0xE5CE0000):
+        for delay in (0xE4440000, 0xE4410000, 0xE5CE0000,
+                      0xC7AC0094, 0xC4410000, 0xC5CE0000):
             with self.subTest(delay=hex(delay)):
                 raw, code = reference(delay)
                 self.assertEqual(expected, reference_tables(raw, code, data,

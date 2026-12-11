@@ -7,7 +7,6 @@
  *
  * TODO: Implement these source-unit functions:
  * - func_15167C58
- * - func_15167E0C
  * - func_15168118
  *
  * Unmatched members use generated GLOBAL_ASM placeholders below.
@@ -526,17 +525,16 @@ typedef struct Game1944C0MovingEffect {
     s8 endCallback;
 } Game1944C0MovingEffect;
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_15167E0C CURRENT (985) */
 void func_15167E0C(Game1944C0MovingEffect *arg0) {
-    s32 value;
+    s32 y;
     u8 expired;
-    s32 packedX;
-    s32 delta;
-    s32 yValue, xValue, zValue;
+    s32 x;
+    s32 z;
     s32 maximum;
     s32 speed;
     s32 flags;
     Game1944C0EffectCallback callback;
+    s32 delta;
 
     expired = 0;
     if (arg0->lifetime != 0x7FFF) {
@@ -560,24 +558,31 @@ void func_15167E0C(Game1944C0MovingEffect *arg0) {
     }
     if (arg0->lifetime != 0) {
         arg0->vy += arg0->gravity;
-        value = arg0->y;
-        value = (value << 8) | arg0->fy;
+        y = arg0->y;
+        y <<= 8;
+        y |= arg0->fy;
         delta = arg0->vy * D_800BE9E4;
-        yValue = value + delta;
-        arg0->y = yValue >> 8;
-        arg0->fy = yValue;
-        packedX = arg0->x;
-        packedX = (packedX << 8) | arg0->fx;
+        y += delta;
+        arg0->y = y >> 8;
+        // RULE-EXCEPTION: in-place truncation (all three axes), as in the matched func_1516D678/func_1516F864; storing the sums directly scores 810 (the y sum accumulates into $v0, addu $v0,$v0,$a1, instead of the temp of 0x15167F14 addu $t2,$v0,$a1)
+        y = (u8)y;
+        arg0->fy = y;
+        x = arg0->x;
+        x <<= 8;
+        x |= arg0->fx;
         delta = arg0->vx * D_800BE9E4;
-        xValue = packedX + delta;
-        arg0->x = xValue >> 8;
-        arg0->fx = xValue;
-        value = arg0->z;
-        value = (value << 8) | arg0->fz;
+        x += delta;
+        arg0->x = x >> 8;
+        x = (u8)x;
+        arg0->fx = x;
+        z = arg0->z;
+        z <<= 8;
+        z |= arg0->fz;
         delta = arg0->vz * D_800BE9E4;
-        zValue = value + delta;
-        arg0->z = zValue >> 8;
-        arg0->fz = zValue;
+        z += delta;
+        arg0->z = z >> 8;
+        z = (u8)z;
+        arg0->fz = z;
         speed = arg0->step;
         if (speed != 0) {
             maximum = (arg0->data[4] << 8) - 1;
@@ -621,8 +626,6 @@ void func_15167E0C(Game1944C0MovingEffect *arg0) {
         func_1516972C(arg0);
     }
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_15167E0C */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_1944C0/func_15167E0C.s")
 #pragma GLOBAL_ASM("asm/nonmatchings/game_1944C0/func_15168118.s")
 extern u8 *D_8008CA4C[];
 

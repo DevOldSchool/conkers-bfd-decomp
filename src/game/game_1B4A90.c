@@ -1,4 +1,8 @@
 #include "types.h"
+#ifndef F3DEX_GBI_2
+#define F3DEX_GBI_2
+#endif
+#include <PR/mbi.h>
 #include "game_functions.h"
 
 /*
@@ -7,7 +11,6 @@
  *
  * TODO: Implement these source-unit functions:
  * - func_15187A98
- * - func_15187D6C
  *
  * Unmatched members use generated GLOBAL_ASM placeholders below.
  */
@@ -109,16 +112,45 @@ void func_15187978(Game1B4A90Owner *owner) {
     }
 }
 typedef struct Game1B4A90Command { u32 opcode, value; } Game1B4A90Command;
+
+/* This unit's complete .data section, 0x8008D4F0-0x8008D57C plus end-of-object
+ * padding to 0x8008D580. Evidence: docs/evidence/data-layout/game_unit_data.md
+ */
+extern Mtx D_80089470;
+
+Gfx D_8008D4F0[] = {
+    gsSPTexture(0, 0, 0, 0, G_OFF),
+    gsDPPipeSync(),
+    gsDPSetCombineLERP(PRIMITIVE, 0, SHADE, 0, PRIMITIVE, 0, SHADE, 0,
+                       PRIMITIVE, 0, SHADE, 0, PRIMITIVE, 0, SHADE, 0),
+    gsSPClearGeometryMode(G_CULL_BOTH | G_LIGHTING),
+    gsDPSetOtherMode(G_AD_NOISE | G_CD_NOISE | G_CK_NONE | G_TC_FILT | G_TF_BILERP | G_TT_NONE |
+                     G_TL_TILE | G_TD_CLAMP | G_TP_PERSP | G_CYC_1CYCLE | G_PM_NPRIMITIVE | 0xF,
+                     G_AC_NONE | G_ZS_PIXEL | G_RM_ZB_XLU_SURF | G_RM_ZB_XLU_SURF2),
+    gsSPEndDisplayList(),
+};
+
+Gfx D_8008D520[] = {
+    gsSPMatrix(&D_80089470, G_MTX_MODELVIEW | G_MTX_LOAD | G_MTX_NOPUSH),
+    gsDPPipeSync(),
+    gsSPEndDisplayList(),
+};
+
+Vtx D_8008D538[] = {
+    { { { -625, 0, 0 }, 0, { 0, 0 }, { 255, 255, 255, 16 } } },
+    { { { 625, 31, 0 }, 0, { 0, 0 }, { 255, 255, 255, 255 } } },
+    { { { 625, -31, 31 }, 0, { 0, 0 }, { 255, 255, 255, 255 } } },
+    { { { 625, -31, -31 }, 0, { 0, 0 }, { 255, 255, 255, 255 } } },
+};
+
 void func_150A7790(void *, s32);
 void func_150A7A48(void *, void *, void *);
 void func_150A7DA0(void *, f32, f32, f32);
 void func_150A8050(void *, f32, f32, f32);
-void func_15187D6C(void *, f32, f32, f32);
+void func_15187D6C(f32 matrix[4][4], f32 x, f32 y, f32 z);
 void func_151EFD00(f32 *, void *);
-extern u32 D_8008D538[];
 extern u8 D_800BE9C0;
 
-#define _SHIFTL(v, s, w) ((u32)(((u32)(v) & ((0x01 << (w)) - 1)) << (s)))
 #if 0 /* CONKER_DEFERRED_CANDIDATE func_15187A98 CURRENT (55) */
 Game1B4A90Command *func_15187A98(Game1B4A90Command *cursor, Game1B4A90Owner *arg1, s32 arg2) {
     s32 index, offset;
@@ -166,42 +198,28 @@ Game1B4A90Command *func_15187A98(Game1B4A90Command *cursor, Game1B4A90Owner *arg
 f32 func_15047D60(f32);
 f32 func_15047C00(f32);
 void func_151EFE00(void *);
-extern f32 D_8008D578;
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_15187D6C CURRENT (2074) */
-void func_15187D6C(void *arg0, f32 arg1, f32 arg2, f32 arg3) {
-    f32 sp44;
-    f32 sp3C;
-    f32 sp34;
-    f32 sp30;
-    f32 temp_fa0;
-    f32 temp_fs0;
-    f32 temp_fs1;
-    f32 temp_fv0;
-    f32 temp_fv0_2;
+void func_15187D6C(f32 matrix[4][4], f32 x, f32 y, f32 z) {
+    static f32 D_8008D578 = 0.017453292f;
+    f32 sx, cx, sz, sy, cy, cz;
 
-    temp_fa0 = arg1 * D_8008D578;
-    arg1 = temp_fa0;
-    arg2 *= D_8008D578;
-    arg3 *= D_8008D578;
-    sp44 = func_15047D60(temp_fa0);
-    temp_fs0 = func_15047C00(arg1);
-    temp_fs1 = func_15047D60(arg2);
-    sp34 = func_15047C00(arg2);
-    sp3C = func_15047D60(arg3);
-    sp30 = func_15047C00(arg3);
-    func_151EFE00(arg0);
-    temp_fv0 = sp44 * temp_fs1;
-    *(f32 *)((u8 *)arg0 + 0x18) = sp44;
-    *(f32 *)((u8 *)arg0 + 0) = (sp34 * sp30) - (temp_fv0 * sp3C);
-    *(f32 *)((u8 *)arg0 + 4) = (sp34 * sp3C) + (temp_fv0 * sp30);
-    *(f32 *)((u8 *)arg0 + 8) = -temp_fs1 * temp_fs0;
-    temp_fv0_2 = sp44 * sp34;
-    *(f32 *)((u8 *)arg0 + 0x10) = -temp_fs0 * sp3C;
-    *(f32 *)((u8 *)arg0 + 0x14) = temp_fs0 * sp30;
-    *(f32 *)((u8 *)arg0 + 0x20) = (temp_fs1 * sp30) + (temp_fv0_2 * sp3C);
-    *(f32 *)((u8 *)arg0 + 0x28) = temp_fs0 * sp34;
-    *(f32 *)((u8 *)arg0 + 0x24) = (temp_fs1 * sp3C) - (temp_fv0_2 * sp30);
+    x *= D_8008D578;
+    y *= D_8008D578;
+    z *= D_8008D578;
+    sx = func_15047D60(x);
+    cx = func_15047C00(x);
+    sy = func_15047D60(y);
+    cy = func_15047C00(y);
+    sz = func_15047D60(z);
+    cz = func_15047C00(z);
+    func_151EFE00(matrix);
+    matrix[1][2] = sx;
+    matrix[0][0] = cy * cz - sx * sy * sz;
+    matrix[0][1] = cy * sz + sx * sy * cz;
+    matrix[0][2] = -sy * cx;
+    matrix[1][0] = -cx * sz;
+    matrix[1][1] = cx * cz;
+    matrix[2][0] = sy * cz + sx * cy * sz;
+    matrix[2][1] = sy * sz - sx * cy * cz;
+    matrix[2][2] = cx * cy;
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_15187D6C */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_1B4A90/func_15187D6C.s")

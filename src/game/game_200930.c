@@ -570,7 +570,36 @@ void func_151D4668(void *arg0) {
     func_151494E0(&sp, 0x3C);
 }
 void *func_10022EC0(void *, const void *, u32);
-extern void (*D_8008FC70[])(u8 *, s16, void *);
+
+/* This unit's complete .data section, 0x8008FC70-0x8008FC9C plus end-of-object
+ * padding to 0x8008FCA0. game_12CCF0 also reads the first entries of
+ * D_8008FC8C and D_8008FC94.
+ * Evidence: docs/evidence/data-layout/game_unit_data.md
+ */
+typedef void (*Game200930Callback)(u8 *, s16, void *);
+void func_151C6974(s32, s32, s32);
+void func_151C69A0(s32, s32, s32);
+void func_150FE794(s32, s32, s32);
+void func_150FE248(s32, s32, s32);
+void func_150FFBDC(void *, s32, s32);
+void func_150FEBC8(void *, s32, s32);
+void func_150FEFD0(void *, s16, void *);
+extern s32 D_800A2130;
+extern s32 D_800A19E0;
+extern u8 D_80088BB0;
+extern u8 D_80088B10;
+
+void (*D_8008FC70[])(u8 *, s16, void *) = {
+    (Game200930Callback)func_151C6974,
+    (Game200930Callback)func_151C69A0,
+    (Game200930Callback)func_150FE794,
+    (Game200930Callback)func_150FE248,
+    (Game200930Callback)func_150FFBDC,
+    (Game200930Callback)func_150FEBC8,
+    func_150FEFD0,
+};
+s32 D_8008FC8C[] = { (s32)&D_800A2130, (s32)&D_800A19E0 };
+u8 *D_8008FC94[] = { &D_80088BB0, &D_80088B10 };
 
 typedef struct Game200930SpawnPacket {
     u8 *owner;
@@ -1117,8 +1146,6 @@ void func_151D5174(void *, void *, void *, void *, void *, void *, void *, void 
 void func_151D5A18(void *, s32, void *, void *, void *, s32, u8);
 void func_15081690(void *, f32, f32, f32, f32, f32, f32, void *, f32, s32, s32, s32, s8, s32, s32);
 s32 func_15145128(f32 *, f32 *, f32 *, f32 *);
-extern s32 D_8008FC8C[];
-extern u8 *D_8008FC94[];
 
 void func_151D57F8(void *arg0, s32 arg1) {
     Vec3f position;

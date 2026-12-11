@@ -578,6 +578,184 @@ class GameComparisonTests(unittest.TestCase):
                                  [(offset, size) for _, _, size, offset in placements])
 
 
+    # The neighbor reads its unit's own .data, placed whole by a reviewed script.
+    variable = "lui $at,%hi(.Lvalue)\nlw $v0,%lo(.Lvalue)($at)\njr $ra\nnop"
+    variable_words = [0x3C01800A, 0x8C220010, 0x03E00008, 0]
+    variable_data = ".data\n.align 4\n.Lvalue: .word 999, 0, 0, 0\n"
+
+    def data_script(self, root, *, address=0x800A0010, inputs="*unit.o(.data)",
+                    size=0x10, payload=0x4, append=False):
+        lines = ["SECTIONS\n{\n",
+                 f"    .game_rodata_unit_data 0x{address:08X} (INFO) : SUBALIGN(4)\n",
+                 f"    {{\n        {inputs}\n    }}\n}}\n"]
+        if size is not None:
+            lines.append(f'ASSERT(SIZEOF(.game_rodata_unit_data) == 0x{size:X},\n       "unit .data extent changed")\n')
+        if payload is not None:
+            lines.append(f"__game_rodata_unit_data_payload_size = 0x{payload:X};\n")
+        (root / "config/game").mkdir(parents=True, exist_ok=True)
+        script = root / linked_aliases.GAME_RODATA_SCRIPT
+        script.write_text((script.read_text() if append else "") + "".join(lines))
+
+    def test_own_data_is_placed_at_reviewed_address_and_proven_against_rom(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            self.metadata(root)
+            self.data_script(root)
+            candidate, reference = self.objects(root, neighbor=self.variable, tail=self.variable_data)
+            original = candidate.read_bytes()
+            obj = Object32(original)
+            data = linked_aliases.game_data(obj)
+            self.assertIsNotNone(data)
+            self.assertTrue(any(target[3] == data for _, target in obj.relocations.values()))
+            pair = self.prove_rodata(root, candidate, reference, self.variable_words,
+                                     struct.pack(">I", 999))
+            self.assertIsNotNone(pair)
+            self.assertEqual(pair[0].read_bytes(), pair[1].read_bytes())
+            self.assertEqual(original, candidate.read_bytes())
+            output = root / "build/us/linked-aliases" / self.symbol
+            self.assertIn(".data 0x800A0010 : SUBALIGN(4) { *(.data) }",
+                          (output / "candidate.ld").read_text())
+            self.assertEqual((0x800A0010, struct.pack(">I", 999) + bytes(12)),
+                             linked_aliases.linked_section(output / "candidate.elf", ".data"))
+
+    def test_own_data_pointers_resolve_by_linker_and_rom_bytes(self):
+        tail = ".data\n.align 4\n.Lvalue: .word func_15001000, D_800E8000+4, .Lvalue+8, 0\n"
+        good = struct.pack(">IIII", 0x15001000, 0x800E8004, 0x800A0018, 0)
+        wrong = struct.pack(">IIII", 0x15001000, 0x800E8000, 0x800A0018, 0)
+        for data, expected in ((good, True), (wrong, False)):
+            with self.subTest(expected=expected), tempfile.TemporaryDirectory() as temporary:
+                root = Path(temporary)
+                self.metadata(root)
+                self.data_script(root, payload=None)
+                candidate, reference = self.objects(root, neighbor=self.variable, tail=tail)
+                pair = self.prove_rodata(root, candidate, reference, self.variable_words, data)
+                self.assertEqual(expected, pair is not None)
+
+    def test_own_data_and_rodata_placements_are_both_proven(self):
+        neighbor = "lui $at,%hi(.Lvalue)\nlw $v0,%lo(.Lvalue)($at)\nlui $at,%hi(.Lliteral)\njr $ra\nlwc1 $f0,%lo(.Lliteral)($at)\nnop\nnop\nnop"
+        words = [0x3C01800A, 0x8C220020, 0x3C01800A, 0x03E00008, 0xC4200010, 0, 0, 0]
+        for value, expected in ((999, True), (998, False)):
+            with self.subTest(value=value), tempfile.TemporaryDirectory() as temporary:
+                root = Path(temporary)
+                members = [{"symbol": f"func_{address:08X}", "source": self.source, "overlay": "game",
+                            "regions": {"us": {"symbol": f"func_{address:08X}", "vram": hex(address),
+                                                "size_bytes": size}}}
+                           for address, size in ((0x15001000, 16), (self.start, 16), (0x15001020, 32))]
+                unit = {"source": self.source, "functions": [member["symbol"] for member in members],
+                        "boundary_evidence": {"us": {"reviewed": True}},
+                        "regions": {"us": {"start": "0x1000", "end": "0x1040"}}}
+                (root / "progress").mkdir(exist_ok=True)
+                (root / "progress/functions.json").write_text(json.dumps({"functions": members}))
+                (root / "progress/source_units.json").write_text(json.dumps({"source_units": [unit]}))
+                self.rodata_script(root)
+                self.data_script(root, address=0x800A0020, append=True)
+                candidate, reference = self.objects(root, neighbor=neighbor,
+                                                    tail=self.literal_data + self.variable_data)
+                rom = bytes.fromhex("3DCCCCCD") + bytes(12) + struct.pack(">I", value)
+                pair = self.prove_rodata(root, candidate, reference, words, rom)
+                self.assertEqual(expected, pair is not None)
+
+    def test_own_data_never_matches_unreviewed_or_differing_bytes(self):
+        payload = struct.pack(">I", 999)
+        cases = [({"payload": None}, payload, self.variable_data),  # Full 16 bytes differ.
+                 ({}, struct.pack(">I", 998), self.variable_data),
+                 ({}, payload, self.variable_data.replace("999, 0", "999, 1")),
+                 ({"size": 0x20}, payload, self.variable_data),
+                 ({"size": None}, payload, self.variable_data),
+                 ({"address": 0x800A0020}, payload, self.variable_data),
+                 ({"address": 0x800A0014}, payload, self.variable_data),
+                 ({"inputs": "*unit.o(.data.unit_0)"}, payload, self.variable_data),
+                 ({"inputs": "*other.o(.data)"}, payload, self.variable_data),
+                 ({"inputs": "*unit.o(.data) *other.o(.data)"}, payload, self.variable_data),
+                 (None, payload, self.variable_data),
+                 ({}, payload, self.variable_data + ".bss\n.space 4\n"),
+                 ({}, payload, self.variable_data + ".section .sdata\n.word 0\n")]
+        for script, data, tail in cases:
+            with self.subTest(script=script, data=data, tail=tail), \
+                    tempfile.TemporaryDirectory() as temporary:
+                root = Path(temporary)
+                self.metadata(root)
+                if script is not None:
+                    self.data_script(root, **script)
+                candidate, reference = self.objects(root, neighbor=self.variable, tail=tail)
+                self.assertIsNone(self.prove_rodata(root, candidate, reference,
+                                                    self.variable_words, data + b"\xee" * 12))
+
+    def test_own_data_relocation_forms_are_restricted(self):
+        cases = [(self.variable, ".data\n.align 4\n.Lvalue: .word unknown_name, 0, 0, 0\n"),
+                 (self.variable, ".data\n.align 4\n.Lvalue: .word func_15001000+2, 0, 0, 0\n"),
+                 (self.variable, ".data\n.align 4\n.Lvalue: .word func_15001000+0x40, 0, 0, 0\n"),
+                 (self.variable, ".data\n.align 4\n.Lvalue: .word .Lvalue+0x10, 0, 0, 0\n"),
+                 (".word .Lvalue\nnop\njr $ra\nnop", self.variable_data),
+                 ("jal .Lvalue\nnop\njr $ra\nnop", self.variable_data)]
+        for neighbor, tail in cases:
+            with self.subTest(neighbor=neighbor, tail=tail), tempfile.TemporaryDirectory() as temporary:
+                root = Path(temporary)
+                candidate, _ = self.objects(root, neighbor=neighbor, tail=tail)
+                obj = Object32(candidate.read_bytes())
+                _, section = linked_aliases.function(obj, self.symbol, 16)
+                data = linked_aliases.game_data(obj)
+                self.assertIsNotNone(data)
+                self.assertIsNone(linked_aliases.game_definitions(
+                    obj, {"func_15001000": 0x15001000}, section, 0x15001000, data=data))
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            candidate, _ = self.objects(root, neighbor=self.variable, tail=self.variable_data)
+            obj = Object32(candidate.read_bytes())
+            _, section = linked_aliases.function(obj, self.symbol, 16)
+            addresses = {"func_15001000": 0x15001000}
+            self.assertIsNotNone(linked_aliases.game_definitions(
+                obj, addresses, section, 0x15001000, data=linked_aliases.game_data(obj)))
+            # Without a reviewed placement initialized data stays unsupported.
+            self.assertIsNone(linked_aliases.game_definitions(obj, addresses, section, 0x15001000))
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            tail = ".data\n.align 4\n.Lvalue: .word D_800E8000, 0, 0, 0\n"
+            candidate, _ = self.objects(root, neighbor=self.variable, tail=tail)
+            obj = Object32(candidate.read_bytes())
+            _, section = linked_aliases.function(obj, self.symbol, 16)
+            data = linked_aliases.game_data(obj)
+            self.assertIsNotNone(linked_aliases.game_definitions(
+                obj, addresses, section, 0x15001000, data=data))
+            # Only whole-word R_MIPS_32 pointers may be stored in initialized data.
+            for kind in (4, 5, 6):
+                obj.relocations[(data, 0)] = (kind, obj.relocations[(data, 0)][1])
+                self.assertIsNone(linked_aliases.game_definitions(
+                    obj, addresses, section, 0x15001000, data=data))
+
+    def test_reviewed_data_placement_is_one_asserted_whole_unit_section(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            self.assertIsNone(linked_aliases.game_data_placement(root, self.source))
+            self.data_script(root)
+            self.assertEqual((".game_rodata_unit_data", 0x800A0010, 0x10, 0x4),
+                             linked_aliases.game_data_placement(root, self.source))
+            self.assertIsNone(linked_aliases.game_data_placement(root, "src/game/other.c"))
+            self.assertIsNone(linked_aliases.game_rodata_placement(root, self.source))
+            self.data_script(root, payload=None)
+            self.assertEqual((".game_rodata_unit_data", 0x800A0010, 0x10, None),
+                             linked_aliases.game_data_placement(root, self.source))
+            self.data_script(root, size=None)
+            self.assertIsNone(linked_aliases.game_data_placement(root, self.source))
+            self.data_script(root, address=0x800A0014)
+            self.assertIsNone(linked_aliases.game_data_placement(root, self.source))
+            self.data_script(root)
+            script = root / linked_aliases.GAME_RODATA_SCRIPT
+            script.write_text(script.read_text() * 2)
+            self.assertIsNone(linked_aliases.game_data_placement(root, self.source))
+
+    def test_repository_data_placements_are_all_readable(self):
+        root = Path(__file__).resolve().parents[1]
+        script = (root / linked_aliases.GAME_RODATA_SCRIPT).read_text()
+        import re
+        stems = re.findall(r"\*(\w+)\.o\(\.data\)", script)
+        self.assertTrue(stems)
+        for stem in stems:
+            with self.subTest(stem=stem):
+                placement = linked_aliases.game_data_placement(root, f"src/game/{stem}.c")
+                self.assertIsNotNone(placement)
+                self.assertFalse(placement[1] % 16 or placement[2] % 16)
+
     def test_raw_literal_address_pair_is_proven_only_by_linked_unit_bytes(self):
         # Splat can spell a reference address as a bare lui/addiu literal pair.
         literal = "lui $v0,0x800F\naddiu $v0,$v0,-0x8000\njr $ra\nnop"
