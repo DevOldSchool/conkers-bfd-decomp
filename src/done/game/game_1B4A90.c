@@ -8,11 +8,6 @@
 /*
  * Reviewed source unit: src/game/game_1B4A90.c
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_clipping_resource_families.md
- *
- * TODO: Implement these source-unit functions:
- * - func_15187A98
- *
- * Unmatched members use generated GLOBAL_ASM placeholders below.
  */
 
 typedef struct Game1B4A90Child {
@@ -151,7 +146,6 @@ void func_15187D6C(f32 matrix[4][4], f32 x, f32 y, f32 z);
 void func_151EFD00(f32 *, void *);
 extern u8 D_800BE9C0;
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_15187A98 CURRENT (55) */
 Game1B4A90Command *func_15187A98(Game1B4A90Command *cursor, Game1B4A90Owner *arg1, s32 arg2) {
     s32 index, offset;
     f32 matrix[4][4];
@@ -161,6 +155,11 @@ Game1B4A90Command *func_15187A98(Game1B4A90Command *cursor, Game1B4A90Owner *arg
         func_150A7DA0(matrix, arg1->x, arg1->y, arg1->z);
         func_151EFD00(&matrix[0][0], arg1->fixed[D_800BE9C0]);
         for (index = 0, offset = 0; index != 12; index++, offset += 0xA0) {
+            Game1B4A90Child *child;
+            // RULE-EXCEPTION: compiler-deleted, dead initialiser gives primColor its first appearance before duration so uopt colours it v1 at 0x15187C24 (move v1,s0) as the reference does; without it 55 (other initial values such as cursor also score 0)
+            Game1B4A90Command *primColor = NULL;
+            // RULE-EXCEPTION: compiler-deleted, dead initialiser orders loadMatrix before duration so duration gets a1 at 0x15187C30 (lh a1,150(v0)); without it 40 (other initial values such as cursor also score 0)
+            Game1B4A90Command *loadMatrix = NULL;
             { Game1B4A90Command *command = cursor++; command->opcode = 0xDA380003; command->value = (u32)arg1->fixed[D_800BE9C0]; }
             func_150A7DA0(matrix,
                 ((Game1B4A90Child *)((u8 *)arg1->children + offset))->translation, 0.0f, 0.0f);
@@ -168,7 +167,7 @@ Game1B4A90Command *func_15187A98(Game1B4A90Command *cursor, Game1B4A90Owner *arg
             matrix[1][1] *= arg1->scaleYZ;
             matrix[2][2] *= arg1->scaleYZ;
             {
-                Game1B4A90Child *child = (Game1B4A90Child *)((u8 *)arg1->children + offset);
+                child = (Game1B4A90Child *)((u8 *)arg1->children + offset);
                 if (child->mode == 0) {
                     func_150A8050(rotation, child->rotationX, child->rotationY, child->rotationZ);
                 } else {
@@ -178,12 +177,16 @@ Game1B4A90Command *func_15187A98(Game1B4A90Command *cursor, Game1B4A90Owner *arg
             func_150A7A48(matrix, rotation, matrix);
             func_150A7790(matrix, (s32)arg1->children[index].fixed[D_800BE9C0]);
             {
-                Game1B4A90Child *child = (Game1B4A90Child *)((u8 *)arg1->children + offset);
-                s32 duration = child->duration;
-                s32 alpha = (duration - child->elapsed) * 255 / duration;
-                { Game1B4A90Command *command = cursor++; command->opcode = _SHIFTL(0xFA, 24, 8) | _SHIFTL(1, 8, 8) | _SHIFTL(0, 0, 8); command->value = _SHIFTL(255, 24, 8) | _SHIFTL(255, 16, 8) | _SHIFTL(255, 8, 8) | _SHIFTL(alpha, 0, 8); }
+                s32 alpha;
+                {
+                    s32 duration;
+                    child = (Game1B4A90Child *)((u8 *)arg1->children + offset);
+                    duration = child->duration;
+                    alpha = (duration - child->elapsed) * 255 / duration;
+                }
+                primColor = cursor++; primColor->opcode = _SHIFTL(0xFA, 24, 8) | _SHIFTL(1, 8, 8) | _SHIFTL(0, 0, 8); primColor->value = _SHIFTL(255, 24, 8) | _SHIFTL(255, 16, 8) | _SHIFTL(255, 8, 8) | _SHIFTL(alpha, 0, 8);
             }
-            { Game1B4A90Command *command = cursor++; command->opcode = 0xDA380001; command->value = (u32)arg1->children[index].fixed[D_800BE9C0]; }
+            loadMatrix = cursor++; loadMatrix->opcode = 0xDA380001; loadMatrix->value = (u32)arg1->children[index].fixed[D_800BE9C0];
             { Game1B4A90Command *command = cursor++; command->opcode = 0x01004008; command->value = (u32)D_8008D538; }
             { Game1B4A90Command *command = cursor++; command->opcode = 0x05000204; command->value = 0; }
             { Game1B4A90Command *command = cursor++; command->opcode = 0x05000206; command->value = 0; }
@@ -192,8 +195,6 @@ Game1B4A90Command *func_15187A98(Game1B4A90Command *cursor, Game1B4A90Owner *arg
     }
     return cursor;
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_15187A98 */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_1B4A90/func_15187A98.s")
 
 f32 func_15047D60(f32);
 f32 func_15047C00(f32);

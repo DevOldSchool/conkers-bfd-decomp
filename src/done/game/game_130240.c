@@ -189,8 +189,9 @@ typedef struct Game130240Descriptor {
 void *func_15130374(s32, u8, s32, u8, s32);
 extern s32 D_80088BD0[];
 
+// arg5 is a u8: its home byte is read with lbu 0xB7($sp) at 0x1510340C; callers pass u8 values (func_151C0698 reloads lbu 0x31B at 0x151C108C).
 void func_15103254(s32 arg0, s32 arg1, f32 arg2, Vec3f *arg3,
-                   s32 arg4, s32 arg5, s32 arg6) {
+                   s32 arg4, u8 arg5, s32 arg6) {
     s32 index;
     Game130240Descriptor descriptor;
     s32 second;
@@ -241,5 +242,5 @@ void func_15103254(s32 arg0, s32 arg1, f32 arg2, Vec3f *arg3,
     descriptor.field64 = -1;
     descriptor.field65 = 0;
     descriptor.field66 = ((u8 *)&arg4)[3];
-    func_15130374((s32)&descriptor, 1, 0, ((u8 *)&arg5)[3], arg6);
+    func_15130374((s32)&descriptor, 1, 0, arg5, arg6);
 }

@@ -16,7 +16,7 @@ typedef struct GameDBA60Camera {
     u8 pad138[0x7C];
     s16 mode1B4;
 } GameDBA60Camera;
-s32 func_1509BE40(s32, ...);
+s32 func_1509BE40(s32, s32, s32, ...);
 void func_151254F4(void *, s32);
 void func_15124B18(u8 *);
 extern u8 D_800CC335;

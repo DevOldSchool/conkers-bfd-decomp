@@ -68,7 +68,7 @@ typedef struct Game1EBFD0Owner {
 
 void func_1515C1A0(void *, void *, f32 *, f32 *);
 s32 func_151BEE94(void *);
-void func_15085710(s16, s32, u8);
+void func_15085710(s16, s16, s32);
 void func_10010F30(s32, s32, s32, s32, s32);
 void func_151BF340(s32, s32);
 void func_151BF0C8(f32 *);

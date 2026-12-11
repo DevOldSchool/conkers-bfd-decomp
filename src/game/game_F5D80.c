@@ -5,6 +5,7 @@
 #include <PR/mbi.h>
 #include "game_functions.h"
 #include "game_view.h"
+#include "game_collision.h"
 
 /*
  * Reviewed source unit: src/game/game_F5D80.c
@@ -12,7 +13,6 @@
  *
  * TODO: Implement these source-unit functions:
  * - func_150C8DB8
- * - func_150CA150
  *
  * Unmatched members use generated GLOBAL_ASM placeholders below.
  */
@@ -31,7 +31,7 @@ typedef struct GameF5D80RingVertexPair {
 } GameF5D80RingVertexPair;
 
 typedef struct GameF5D80RadialDesc {
-    f32 x, y, z;
+    Vec3f position;
     u8 flags;
     s8 checkCallback;
     u8 pad0E[2];
@@ -417,9 +417,177 @@ s32 func_150CA07C(void *arg0) {
     *(f32 *)((u8 *)arg0 + 0x28) += *(f32 *)((u8 *)arg0 + 0x58) * *rate;
     return 1;
 }
-#pragma GLOBAL_ASM("asm/nonmatchings/game_F5D80/func_150CA150.s")
 f32 func_150ADA68(void);
-void func_1514C678(f32, f32, s32, f32, s32, s32, s32, s32, s32, f32, s32, s32);
+void func_1514C678(f32, f32, f32, f32, s16, s16, s16, u8, s32, f32, s32, u8);
+
+typedef struct GameF5D80Sprite {
+    s32 flags;
+    s16 duration;
+    u8 type, mode;
+    s32 field8, fieldC;
+    u8 selector, alpha, red, green, blue, flag15, flag16, flag17;
+    s32 field18, field1C;
+    u8 field20;
+    s16 field22, field24;
+} GameF5D80Sprite;
+
+void func_1504715C(Game71820Hit *, void *);
+s32 func_15046C80(Vec3f *, u16, f32, Game71820Hit *);
+void func_1512D748(void *, s32, s32);
+void func_15193CA0(void *, u8, u8, s32);
+void func_151942B0(s32, s32, s32);
+void *func_1513C5B0(void *, void *, u8, u8, f32, f32, f32, f32, f32, u8, u8, s32, u8, s32);
+void func_150CA930(void *);
+extern s32 D_800BE9E8;
+extern s16 D_800C3E7C;
+
+void func_150CA150(struct127 *arg0) {
+    Vec3f pos;
+    f32 red;
+    f32 green;
+    f32 blue;
+    u8 r;
+    u8 g;
+    u8 b;
+    Game71820Hit ground;
+    u8 hit;
+    u32 *start;
+    u32 *end;
+    u32 *p;
+    u32 sum;
+    GameF5D80RadialDesc packet;
+    // RULE-EXCEPTION: frame, the reference reserves a home at 0xE0 that no instruction touches; without this local the frame is 0x160 not 0x168 (score 805)
+    s32 found;
+
+    hit = 0;
+    if (arg0 != NULL) {
+        func_1504715C(&ground, arg0);
+        func_1512D748(&D_800DBFF0[D_800BE9E8], 7, 1);
+        pos.x = arg0->x_position;
+        pos.y = arg0->y_position + 100.0f;
+        pos.z = arg0->z_position;
+        found = func_15046C80(&pos, 0, arg0->y_position - 300.0f, &ground);
+        if (found != 0) {
+            hit = 1;
+            pos.y = ground.height;
+        } else {
+            pos.y = arg0->unk180;
+        }
+        end = (u32 *)func_151942B0;
+        start = (u32 *)func_15193CA0;
+        sum = 0;
+        for (p = start; p < end; p++) {
+            sum ^= ~*p;
+        }
+        if (sum != 0x79844C6B) {
+            D_800C3E7C = 0;
+        }
+        func_150CCD90(pos.z, &red, &green, &blue);
+        r = red;
+        g = green;
+        b = blue;
+        func_151D5404(&pos, 500.0f, 5000.0f, 0.0002f, 0xC, 0xF, 0xFF, 0);
+        {
+            // RULE-EXCEPTION: frame, the reference reserves a home at 0xDC that no instruction touches; without this block local the frame is 0x160 not 0x168 (score 1877)
+            f32 scale = 21.800001f;
+
+            packet.position = pos;
+            packet.speed = 43.2f;
+            packet.flags = 1;
+            packet.checkCallback = -1;
+            packet.segments = 0xD;
+            packet.remaining = 0x65;
+            packet.growUntil = 0x58;
+            packet.growRate = scale / (packet.remaining - packet.growUntil);
+            packet.shrinkFrom = 0x13;
+            packet.shrinkRate = scale / packet.shrinkFrom;
+            packet.emitCallback = 1;
+            packet.updateCallback = 0;
+            packet.emissionRate = 0.00008f;
+            func_150C88D0(&packet, 0, 0xFF, 1);
+        }
+        if (hit != 0) {
+            GameF5D80Sprite sprite;
+            f32 fraction;
+            u32 selectorRoll;
+            f32 radius;
+            u8 angle;
+            f32 cosine;
+            f32 sine;
+            f32 size;
+            u32 countRoll;
+            s16 colors[4][5];
+            s16 count;
+            u8 color[3];
+
+            angle = -0x40 - (arg0->unk7A >> 8);
+            sine = func_151423D8(angle);
+            cosine = func_151423D8(angle - 0x40);
+            fraction = func_150ADA68();
+            // RULE-EXCEPTION: frame, the reference reserves a home at 0x98 that no instruction touches; radius alone gives frame 0x160 (score 2135), an unused f32 size scores 1250; radius = size = also scores 0
+            size = radius = (fraction * 96.0f + 352.0f) * 0.5f;
+            sprite.flags = 0x701;
+            func_150ADA20();
+            sprite.duration = 0x408;
+            sprite.field8 = 0;
+            sprite.fieldC = 0;
+            selectorRoll = func_150ADA20();
+            sprite.selector = selectorRoll % 41U + 0xB4;
+            sprite.alpha = 0xFF;
+            sprite.red = 0xFF;
+            sprite.green = 0xFF;
+            sprite.blue = 0xFF;
+            sprite.flag15 = 0xFF;
+            sprite.field18 = 0x260001;
+            sprite.flag16 = 0;
+            sprite.flag17 = 6;
+            colors[0][3] = 0xFF;
+            colors[0][4] = 0;
+            colors[1][3] = 0xFF;
+            colors[1][4] = 0;
+            colors[2][3] = 0xFF;
+            colors[2][4] = 0;
+            colors[3][3] = 0xFF;
+            colors[3][4] = 0;
+            sprite.type = 0x51;
+            colors[0][0] = r;
+            colors[1][0] = r;
+            colors[2][0] = r;
+            colors[3][0] = r;
+            colors[0][1] = g;
+            colors[1][1] = g;
+            colors[2][1] = g;
+            colors[3][1] = g;
+            colors[0][2] = b;
+            colors[1][2] = b;
+            colors[2][2] = b;
+            colors[3][2] = b;
+            func_1513C5B0(&sprite, colors, 0xC, 0,
+                          radius * sine + pos.x - radius * cosine, pos.y + 10.0f,
+                          radius * sine + pos.z + radius * cosine, size, size, angle, 0, 0, 0xFF, 0);
+            sprite.type = 0x52;
+            func_1513C5B0(&sprite, colors, 0xC, 0,
+                          radius * sine + pos.x - -1.0f * radius * cosine, pos.y + 10.0f,
+                          -1.0f * radius * sine + pos.z + radius * cosine, size, size, angle, 0, 0, 0xFF, 0);
+            sprite.type = 0x53;
+            func_1513C5B0(&sprite, colors, 0xC, 0,
+                          -1.0f * radius * sine + pos.x - radius * cosine, pos.y + 10.0f,
+                          radius * sine + pos.z + -1.0f * radius * cosine, size, size, angle, 0, 0, 0xFF, 0);
+            sprite.type = 0x54;
+            func_1513C5B0(&sprite, colors, 0xC, 0,
+                          -1.0f * radius * sine + pos.x - -1.0f * radius * cosine, pos.y + 10.0f,
+                          -1.0f * radius * sine + pos.z + -1.0f * radius * cosine, size, size, angle, 0, 0, 0xFF, 0);
+            func_150CA930(&pos);
+            countRoll = func_150ADA20();
+            count = countRoll % 21U + 0xA;
+            color[0] = r;
+            color[1] = g;
+            color[2] = b;
+            func_1514C678(pos.x, pos.y, pos.z, func_150ADA68() * 81.0f + 150.0f,
+                          0, 0xFF, count, 0x14, 0, 0.0f, (s32)color, 0xFF);
+        }
+    }
+}
 
 void func_150CA930(void *arg0) {
     s16 sp3E;
@@ -427,7 +595,7 @@ void func_150CA930(void *arg0) {
     sp3E = (s16)((func_150ADA20() % 21U) + 0xA);
     func_1514C678(*(f32 *)((u8 *)arg0 + 0),
                   *(f32 *)((u8 *)arg0 + 4),
-                  *(s32 *)((u8 *)arg0 + 8),
+                  *(f32 *)((u8 *)arg0 + 8),
                   (func_150ADA68() * 59.0f) + 170.0f,
                   0, 0xFF, (s32)sp3E, 0x13, 0, 0.0f, 0, 0xFF);
 }

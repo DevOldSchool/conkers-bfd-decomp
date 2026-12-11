@@ -6,8 +6,8 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_pointer_singletons_continued.md
  */
 
-s32 func_1509BE40(s32, s32, s32, s32);
-void func_1509BFB0(s32, s32, s32);
+s32 func_1509BE40(s32, s32, s32, ...);
+s32 func_1509BFB0(s32, s32, s32, ...);
 void func_15124B18(void *);
 
 void func_150F43F0(u8 *arg0) {

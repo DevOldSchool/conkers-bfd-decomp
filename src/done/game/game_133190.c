@@ -574,6 +574,8 @@ typedef struct Game133190ChainObject {
 void *func_10022EC0(void *, const void *, u32);
 void func_151070F8(Game133190ChainObject *, s16, s16, f32);
 
+// arg4 is f32: forwarded in a3 to func_151070F8 (mtc1 a3 at 0x1510712C);
+// callers in game_131F30.c and game_E35C0.c pass float literals.
 s32 func_15106F98(Vec3i *arg0, Vec3i *arg1,
                   s32 arg2, Game133190FourTriples *arg3, f32 arg4,
                   u8 arg5, u8 arg6, s32 arg7) {

@@ -221,15 +221,15 @@
         "func_151644F4",
         "func_151645C4"
       ],
-      "integration": "mixed",
+      "integration": "c",
       "regions": {
         "us": {
           "end": "0x164780",
           "start": "0x1602C0",
-          "state": "in_progress"
+          "state": "complete"
         }
       },
-      "source": "src/game/effects/light.c"
+      "source": "src/done/game/effects/light.c"
     },
     {
       "boundary_evidence": {
@@ -3276,15 +3276,15 @@
         "func_1513BBFC",
         "func_1513BEB0"
       ],
-      "integration": "mixed",
+      "integration": "c",
       "regions": {
         "us": {
           "end": "0x13C060",
           "start": "0x13B5E0",
-          "state": "in_progress"
+          "state": "complete"
         }
       },
-      "source": "src/game/game_168A90.c"
+      "source": "src/done/game/game_168A90.c"
     },
     {
       "boundary_evidence": {
@@ -4979,15 +4979,15 @@
         "func_1509C3A0",
         "func_1509C414"
       ],
-      "integration": "mixed",
+      "integration": "c",
       "regions": {
         "us": {
           "end": "0x9C440",
           "start": "0x9B4A0",
-          "state": "in_progress"
+          "state": "complete"
         }
       },
-      "source": "src/game/game_C8950.c"
+      "source": "src/done/game/game_C8950.c"
     },
     {
       "boundary_evidence": {
@@ -5635,15 +5635,15 @@
         "func_151C1D5C",
         "func_151C1FB8"
       ],
-      "integration": "mixed",
+      "integration": "c",
       "regions": {
         "us": {
           "end": "0x1C2050",
           "start": "0x1BFC40",
-          "state": "in_progress"
+          "state": "complete"
         }
       },
-      "source": "src/game/game_1ED0F0.c"
+      "source": "src/done/game/game_1ED0F0.c"
     },
     {
       "boundary_evidence": {
@@ -7045,15 +7045,15 @@
         "func_15195698",
         "func_15195738"
       ],
-      "integration": "mixed",
+      "integration": "c",
       "regions": {
         "us": {
           "end": "0x1957B0",
           "start": "0x193CA0",
-          "state": "in_progress"
+          "state": "complete"
         }
       },
-      "source": "src/game/game_1C1150.c"
+      "source": "src/done/game/game_1C1150.c"
     },
     {
       "boundary_evidence": {
@@ -7327,15 +7327,15 @@
         "func_15187A98",
         "func_15187D6C"
       ],
-      "integration": "mixed",
+      "integration": "c",
       "regions": {
         "us": {
           "end": "0x187EC0",
           "start": "0x1875E0",
-          "state": "in_progress"
+          "state": "complete"
         }
       },
-      "source": "src/game/game_1B4A90.c"
+      "source": "src/done/game/game_1B4A90.c"
     },
     {
       "boundary_evidence": {
@@ -8744,15 +8744,15 @@
         "func_150D4D58",
         "func_150D5124"
       ],
-      "integration": "mixed",
+      "integration": "c",
       "regions": {
         "us": {
           "end": "0xD5440",
           "start": "0xD3360",
-          "state": "in_progress"
+          "state": "complete"
         }
       },
-      "source": "src/game/game_100810.c"
+      "source": "src/done/game/game_100810.c"
     },
     {
       "boundary_evidence": {
@@ -17407,15 +17407,15 @@
         "func_15177F90",
         "func_15178268"
       ],
-      "integration": "mixed",
+      "integration": "c",
       "regions": {
         "us": {
           "end": "0x178750",
           "start": "0x177F90",
-          "state": "in_progress"
+          "state": "complete"
         }
       },
-      "source": "src/game/game_1A5440.c"
+      "source": "src/done/game/game_1A5440.c"
     },
     {
       "boundary_evidence": {
@@ -18505,15 +18505,15 @@
       "functions": [
         "func_151D22B0"
       ],
-      "integration": "mixed",
+      "integration": "c",
       "regions": {
         "us": {
           "end": "0x1D26C0",
           "start": "0x1D22B0",
-          "state": "raw_asm"
+          "state": "complete"
         }
       },
-      "source": "src/game/game_1FF760.c"
+      "source": "src/done/game/game_1FF760.c"
     },
     {
       "boundary_evidence": {

@@ -9,11 +9,6 @@
 /*
  * Reviewed source unit: src/game/game_100810.c
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_owner_audio_effect.md
- *
- * TODO: Implement these source-unit functions:
- * - func_150D3A68
- *
- * Unmatched members use generated GLOBAL_ASM placeholders below.
  */
 
 void func_150D4C2C(void *arg0);
@@ -30,7 +25,7 @@ typedef struct Game100810Link {
     u8 active;
     u8 pad6[2];
     void *handle;
-    s32 effects[2];
+    struct Game100810Effect *effects[2];
     f32 field14;
     f32 field18;
 } Game100810Link;
@@ -78,6 +73,16 @@ typedef struct Game100810EffectLink {
     s16 timer;
     f32 scale;
 } Game100810EffectLink;
+
+typedef struct Game100810Effect {
+    u8 unk_00[0x34];
+    Vec3f start;
+    Vec3f end;
+    u8 unk_4C[0xC];
+    s32 state;
+    u8 unk_5C[0x114];
+    Game100810EffectLink effect;
+} Game100810Effect;
 
 void *func_10022EC0(void *, const void *, u32);
 void *func_15147A80(void *, void *, s32, s32, s32, s32, s32, s32, s32, u8, s32);
@@ -189,7 +194,7 @@ void func_150D3360(void *arg0, u8 arg1, s32 arg2) {
         glow.channels[3] = 6;
         glow.parameter = 0;
         glow.field4C = 0xFF;
-        link->effects[0] = func_151407D0(&glowParameters, 0x60, &glow, 0, 0, 0, 0, -1, arg1, arg2);
+        link->effects[0] = (struct Game100810Effect *)func_151407D0(&glowParameters, 0x60, &glow, 0, 0, 0, 0, -1, arg1, arg2);
     }
     {
         Game100810EffectParameters sparkParameters;
@@ -251,15 +256,28 @@ void func_150D3360(void *arg0, u8 arg1, s32 arg2) {
         spark.scales[0] = 1.0f;
         spark.scales[1] = 1.0f;
         spark.scales[2] = 1.0f;
-        link->effects[1] = func_151407D0(&sparkParameters, 0x68, &spark, 0, 0x27, 0, 0, -1, arg1, arg2);
+        link->effects[1] = (struct Game100810Effect *)func_151407D0(&sparkParameters, 0x68, &spark, 0, 0x27, 0, 0, -1, arg1, arg2);
         if (link->effects[1] != 0) {
-            func_10022EC0((void *)(link->effects[1] + 0x170), &sparkLink, 8);
+            func_10022EC0(&link->effects[1]->effect, &sparkLink, 8);
         }
     }
 }
-#pragma GLOBAL_ASM("asm/nonmatchings/game_100810/func_150D3A68.s")
-extern f32 D_800A0A10;
-extern u8 D_800C35EA;
+typedef struct Game100810Control {
+    u8 unk_00[0x84];
+    u8 unk_84;
+} Game100810Control;
+
+typedef struct Game100810Actor {
+    s32 unk_00;
+    u8 unk_04[0x37];
+    u8 slot;
+    u8 unk_3C[4];
+    f32 unk_40;
+    f32 unk_44;
+    u8 unk_48[0x2D4];
+    Game100810Control *control;
+    u8 unk_320[0xC];
+} Game100810Actor;
 
 typedef struct Game100810TrailPoint {
     Vec3f position;
@@ -282,7 +300,15 @@ typedef struct Game100810TrailOwner {
 } Game100810TrailOwner;
 
 typedef struct Game100810Trail {
-    u8 unk_00[0x25];
+    u8 unk_00;
+    u8 unk_01;
+    u8 unk_02[0xA];
+    u8 unk_0C;
+    u8 unk_0D[3];
+    Vec3f position;
+    u8 unk_1C[2];
+    u16 flags;
+    u8 unk_20[5];
     u8 capacity;
     u8 unk_26[6];
     s8 count;
@@ -293,6 +319,157 @@ typedef struct Game100810Trail {
     Game100810TrailPoint *points;
     Game100810Link *link;
 } Game100810Trail;
+
+extern s32 D_800BE9E4;
+extern s8 **D_800BE728;
+extern Game100810Actor D_800CC2D0[];
+extern f32 D_800A0A04;
+extern f32 D_800A0A08;
+extern f32 D_800A0A0C;
+extern Vec3f D_800A5480;
+void func_150D4D58(Vec3f *arg0, Vec3f *arg1, f32 arg2, u8 arg3, s32 arg4);
+
+s32 func_150D3A68(Game100810Trail *arg0) {
+    Game100810Link *link;
+    Game100810TrailPoint *points;
+    Game100810Actor *actor;
+    s32 key;
+    Vec3f prev;
+    Vec3f delta;
+    f32 length;
+    Vec3f target;
+    Game100810EffectLink *sub;
+    Game100810Control *control;
+    u8 oldMode;
+
+    link = arg0->link;
+    points = arg0->points;
+    actor = (Game100810Actor *)link->id;
+    key = (s32)link->handle;
+    if (actor->unk_00 == 0 || actor->slot != link->slot) {
+        return 0;
+    }
+    if (D_800BE9E4 > 0) {
+        prev = arg0->position;
+        switch (func_150D4AE0(&arg0->position.x, &target.x, actor, key)) {
+        case 0:
+            if (link->effects[0] != NULL) {
+                link->effects[0]->state &= ~2;
+            }
+            if (link->effects[1] != NULL) {
+                link->effects[1]->state &= ~2;
+            }
+            arg0->flags &= ~4;
+            return 1;
+        case 1:
+            if (!(arg0->flags & 4)) {
+                prev = arg0->position;
+            }
+            arg0->flags |= 4;
+            if (link->effects[0] != NULL) {
+                link->effects[0]->start = arg0->position;
+                link->effects[0]->end = target;
+                link->effects[0]->state &= ~4;
+                link->effects[0]->state |= 2;
+            }
+            if (link->effects[1] != NULL) {
+                link->effects[1]->start = arg0->position;
+                link->effects[1]->end = target;
+                link->effects[1]->state &= ~4;
+                link->effects[1]->state |= 2;
+            }
+            break;
+        case 2:
+            if (!(arg0->flags & 4)) {
+                prev = arg0->position;
+            }
+            arg0->flags |= 4;
+            if (link->effects[0] != NULL) {
+                link->effects[0]->state &= ~2;
+            }
+            if (link->effects[1] != NULL) {
+                link->effects[1]->state &= ~2;
+            }
+            break;
+        }
+        delta.x = arg0->position.x - prev.x;
+        delta.y = arg0->position.y - prev.y;
+        delta.z = arg0->position.z - prev.z;
+        length = func_15143E64(&delta);
+        {
+            Game100810TrailPoint *entry = &points[arg0->head];
+
+            entry->position = arg0->position;
+            entry->unk_0C = length;
+            entry->width = 100.0f;
+        }
+        arg0->head++;
+        if (arg0->head == arg0->capacity) {
+            arg0->head = 0;
+        }
+        arg0->count++;
+        if (arg0->head == arg0->tail) {
+            arg0->tail++;
+            if (arg0->tail == arg0->capacity) {
+                arg0->tail = 0;
+            }
+            arg0->count--;
+        }
+        control = actor->control;
+        if (control != NULL) {
+            sub = (link->effects[1] != NULL) ? &link->effects[1]->effect : NULL;
+            oldMode = link->active;
+            if (control->unk_84 != 0) {
+                if (actor->unk_44 > 6.0f) {
+                    link->active = 0;
+                } else if (actor->unk_44 > 3.0f) {
+                    link->active = 1;
+                } else {
+                    link->active = 2;
+                }
+            } else if ((u8)(actor - D_800CC2D0) >= 4) {
+                link->active = 1;
+            } else if (D_800BE728[(u8)(actor - D_800CC2D0)][3] > 20) {
+                link->active = 0;
+            } else if (D_800BE728[(u8)(actor - D_800CC2D0)][3] < -20) {
+                link->active = 2;
+            } else {
+                link->active = 1;
+            }
+            if (link->active == 0) {
+                if (sub != NULL) {
+                    sub->scale = D_800A0A04;
+                }
+                link->field18 = 50.0f;
+                if (oldMode != link->active) {
+                    u8 *out;
+
+                    if (func_1515C0F8((struct Game1890A0State *)actor, &out) == 0) {
+                        out = (u8 *)&D_800A5480;
+                    }
+                    func_150D4D58(&arg0->position, (Vec3f *)out, actor->unk_40, arg0->unk_0C, arg0->unk_01);
+                }
+            } else if (link->active == 2) {
+                if (sub != NULL) {
+                    sub->scale = D_800A0A08;
+                }
+                link->field18 = 10.0f;
+                // RULE-EXCEPTION: empty test, the reference reloads active (lbu v0,0x5(t0) at 0x150D3F60) and tests it against oldMode (beq v0,a1 at 0x150D3F6C) with no body; without it 800
+                if (oldMode != link->active) {
+                }
+            } else {
+                link->field18 = 20.0f;
+                if (sub != NULL) {
+                    sub->scale = 1.0f;
+                }
+            }
+        }
+    }
+    link->field14 += (link->field18 - link->field14) * D_800A0A0C;
+    return 1;
+}
+extern f32 D_800A0A10;
+extern u8 D_800C35EA;
 
 s32 func_150D3FD4(Game100810Trail *arg0) {
     Game100810Link *link;
@@ -654,7 +831,6 @@ void func_150D4C2C(void *arg0) {
         func_1516972C(*(void **)((u8 *)temp_s0 + 0x10));
     }
 }
-extern s32 D_800BE9E4;
 extern f32 D_800A0A14;
 
 s32 func_150D4CC4(void *arg0) {
@@ -694,7 +870,6 @@ typedef struct {
 
 f32 func_150ADA68(void);
 void func_15143794(s16, s16, f32, void *);
-extern Vec3f D_800A5480;
 
 void func_150D4D58(Vec3f *arg0, Vec3f *arg1, f32 arg2, u8 arg3, s32 arg4) {
     Game100810Descriptor packet;

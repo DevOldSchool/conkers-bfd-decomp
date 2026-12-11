@@ -5,8 +5,8 @@
  * Boundary evidence: docs/evidence/boundaries/game/mapping/game_medium_single_function_units.md
  */
 
-s32 func_1509BE40(s32, ...);
-void func_1509BFB0(s32, s32, s32, s32);
+s32 func_1509BE40(s32, s32, s32, ...);
+s32 func_1509BFB0(s32, s32, s32, ...);
 
 void func_150C4BF0(void *arg0) {
     if (func_1509BE40(1, 0x403F, 6, 0x2000) != 0) {

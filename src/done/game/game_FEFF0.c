@@ -10,7 +10,7 @@ typedef struct GameFEFF0State {
     s32 flags;
 } GameFEFF0State;
 
-s32 func_1509BE40(s32, ...);
+s32 func_1509BE40(s32, s32, s32, ...);
 
 void func_151467A4(f32 *, f32, f32 *, f32, f32, f32, f32, f32 *);
 void func_1515D4D4(s32, s32, s32, u8);

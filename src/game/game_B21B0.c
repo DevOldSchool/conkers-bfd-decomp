@@ -7,7 +7,6 @@
  * TODO: Implement these source-unit functions:
  * - func_15084D70
  * - func_15085430
- * - func_15085710
  *
  * Unmatched members use generated GLOBAL_ASM placeholders below.
  */
@@ -56,7 +55,6 @@ u8 func_15085420(GameB21B0Object *arg0) {
     return arg0->inner->field_11B;
 }
 #pragma GLOBAL_ASM("asm/nonmatchings/game_B21B0/func_15085430.s")
-#pragma GLOBAL_ASM("asm/nonmatchings/game_B21B0/func_15085710.s")
 /* Fields recovered from the shared 0x1C-byte player records. */
 typedef struct GameB21B0PlayerRecord {
     s32 field_0;
@@ -71,6 +69,83 @@ typedef struct GameB21B0PlayerRecord {
 
 extern GameB21B0PlayerRecord D_800D213C[];
 extern u16 D_800D2340;
+
+/* D_800D2138: 0x20C-byte player state block (cleared as one unit elsewhere). */
+typedef struct GameB21B0PlayerState {
+    s32 field_0;
+    GameB21B0PlayerRecord records[18];
+    u8 pad1FC[0xC];
+    u16 field_208;
+    u8 pad20A[2];
+} GameB21B0PlayerState;
+
+extern GameB21B0PlayerState D_800D2138;
+extern u16 D_8008FDBC;
+extern u8 D_800BE616;
+extern s8 D_800E0C20;
+
+/* Takes s16 player and selector and a full-word value: the prologue narrows a0/a1
+ * (sll/sra at 0x15085714..0x15085724) but never a2, which cases 0/1/9 store as a word
+ * (0x15085768, 0x15085784, 0x15085920) and cases 10/11 add or subtract as a word. */
+void func_15085710(s16 arg0, s16 arg1, s32 arg2) {
+    GameB21B0PlayerRecord *record = &D_800D2138.records[arg0];
+
+    if (arg0 >= 0xFF) {
+        return;
+    }
+    switch (arg1) {
+    case 0:
+        record->field_0 = arg2;
+        break;
+    case 1:
+        record->field_4 = arg2;
+        break;
+    case 2:
+        if (D_8008FDBC & 1) {
+            arg2 = 6;
+        }
+        record->field_8 = arg2;
+        break;
+    case 3:
+        record->field_8 += arg2;
+        record->field_8 = (record->field_8 > 100) ? 100 : record->field_8;
+        break;
+    case 4:
+        if (!(D_8008FDBC & 1)) {
+            record->field_8 -= arg2;
+        }
+        break;
+    case 5:
+        record->field_9 = arg2;
+        break;
+    case 6:
+        record->field_9 += arg2;
+        record->field_9 = (record->field_9 > 99) ? 99 : record->field_9;
+        break;
+    case 7:
+        record->field_9 -= arg2;
+        record->field_9 = (record->field_9 < 0) ? 0 : record->field_9;
+        break;
+    case 8:
+        record->field_A = arg2;
+        break;
+    case 9:
+        record->field_C = arg2;
+        break;
+    case 10:
+        if (D_800BE616 == 0 || D_800E0C20 == 0) {
+            // RULE-EXCEPTION: block, its end keeps sw $t9,0xC($v0) out of the jr delay slot the reference leaves as nop (0x15085960, 0x15085968); record->field_C += arg2 without the block scores 320 (60 is the relocation-only baseline)
+            s32 *score = &record->field_C;
+
+            *score += arg2;
+        }
+        break;
+    case 11:
+        record->field_C -= arg2;
+        record->field_C = (record->field_C < 0) ? 0 : record->field_C;
+        break;
+    }
+}
 
 s32 func_150859AC(s16 arg0, s16 arg1) {
     if (arg0 >= 0xFF) {
@@ -94,7 +169,6 @@ s32 func_150859AC(s16 arg0, s16 arg1) {
     }
 }
 
-void func_15085710(s16, s32, u8);
 extern u8 D_800CC2D0[];
 extern u8 D_800D18A8;
 

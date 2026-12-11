@@ -12,7 +12,7 @@ extern u8 D_800D2138[];
 /* Call context: func_1501748C: unique active declaration in the allowed source */
 /* Call context: func_15085710: unique active project prototype */
 void func_1501748C(s16);
-void func_15085710(s16, s32, s32);
+void func_15085710(s16, s16, s32);
 extern s8 D_80087260;
 extern s8 D_80087264;
 extern s8 D_8008726C;

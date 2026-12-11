@@ -34,8 +34,8 @@ void func_1504917C(void *, void *);
 void func_15049688(void *, f32, void *, f32, f32, f32);
 f32 func_150AD900(f32 *, f32 *);
 f32 func_150AD930(void *);
-s32 func_1509BE40(s32, ...);
-void func_1509BFB0(s32, ...);
+s32 func_1509BE40(s32, s32, s32, ...);
+s32 func_1509BFB0(s32, s32, s32, ...);
 extern f32 D_800A1B80[3], D_800A1B8C[3], D_800D9A50[3];
 extern f32 D_800A1B98, D_800A1B9C, D_800A1BA0;
 

@@ -5,12 +5,6 @@
 /*
  * Reviewed source unit: src/game/game_C8950.c
  * Boundary evidence: docs/evidence/boundaries/game/mapping/game_remaining_upstream_c_groups.md
- *
- * TODO: Implement these source-unit functions:
- * - func_1509BE40
- * - func_1509BFB0
- *
- * Unmatched members use generated GLOBAL_ASM placeholders below.
  */
 
 typedef struct GameC8950Node {
@@ -285,7 +279,7 @@ void func_1509BA04(s32 arg0) {
 }
 void func_15096D08(void);
 void func_1509B4A0(s16, s32);
-s32 func_1509BE40(s32, ...);
+s32 func_1509BE40(s32, s32, s32, ...);
 extern u8 D_800BE616;
 extern s16 D_800BE9F2;
 extern s32 D_800D2E48;
@@ -364,26 +358,27 @@ loop_tail:
     }
     D_800D3858 = 0;
 }
-extern s32 D_800D2F60[];
+s32 D_800D2F60[20];
 extern s32 D_800D3840;
 extern s32 (*D_80088498[])(s32, s32, s32 *);
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_1509BE40 CURRENT (929) */
-s32 func_1509BE40(s32 count, ...) {
+// descriptor and first are named parameters: the reference re-reads both with va_arg
+// and keeps first in the a2 home (sw t4,0x38(sp) at 0x1509BEA8, lw a1,0x38(sp) at 0x1509BF8C).
+s32 func_1509BE40(s32 count, s32 descriptor, s32 first, ...) {
+    s32 result;
     va_list args;
-    s32 old_count;
-    s32 descriptor;
-    s32 first;
     s32 type;
     s32 index;
-    s32 result;
+    s32 old_count;
 
-    va_start(args, count);
+    va_start(args, count); // RULE-EXCEPTION: va_start, the reference walks the list from count's home (addiu t6,sp,0x37 at 0x1509BE64); va_start(args, first) scores 2480, 3811 without the va_arg re-reads
+    // RULE-EXCEPTION: reuse, the reference reads descriptor through the va_list (lw a3,0(v0) at 0x1509BE6C); a separate local scores 13
     descriptor = va_arg(args, s32);
-    first = va_arg(args, s32);
     old_count = D_800D3840;
     type = ((descriptor & 0xF000) >> 12) - 1;
     descriptor &= 0xFFF;
+    // RULE-EXCEPTION: reuse, the reference stores the value read here into the a2 home (sw t4,0x38(sp) at 0x1509BEA8); a separate local scores 45
+    first = va_arg(args, s32);
     D_800D2F60[0] = descriptor;
     D_800D2F60[1] = first;
     for (index = 0; index < count; index++) {
@@ -395,26 +390,28 @@ s32 func_1509BE40(s32 count, ...) {
     D_800D3840 = old_count;
     return result;
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_1509BE40 */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_C8950/func_1509BE40.s")
 
 extern s32 (*D_800884D4[])(s32, s32, s32 *);
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_1509BFB0 CURRENT (929) */
-void func_1509BFB0(s32 count, ...) {
+// descriptor and first are named parameters: the reference re-reads both with va_arg
+// and keeps first in the a2 home (sw t4,0x38(sp) at 0x1509C018, lw a1,0x38(sp) at 0x1509C0FC).
+// Returns the handler's result: the frame keeps its home at 0x2C, and callers func_150C7E00 and
+// func_150E0D90 reproduce the ROM only with an s32 return (void changes 0x150C7E84 and 0x150E0E70).
+s32 func_1509BFB0(s32 count, s32 descriptor, s32 first, ...) {
+    s32 result;
     va_list args;
-    s32 old_count;
-    s32 descriptor;
-    s32 first;
     s32 type;
     s32 index;
+    s32 old_count;
 
-    va_start(args, count);
+    va_start(args, count); // RULE-EXCEPTION: va_start, the reference walks the list from count's home (addiu t6,sp,0x37 at 0x1509BFD4); va_start(args, first) scores 2480
+    // RULE-EXCEPTION: reuse, the reference reads descriptor through the va_list (lw a3,0(v0) at 0x1509BFDC); a separate local scores 13
     descriptor = va_arg(args, s32);
-    first = va_arg(args, s32);
     old_count = D_800D3840;
     type = ((descriptor & 0xF000) >> 12) - 1;
     descriptor &= 0xFFF;
+    // RULE-EXCEPTION: reuse, the reference stores the value read here into the a2 home (sw t4,0x38(sp) at 0x1509C018); a separate local scores 45
+    first = va_arg(args, s32);
     D_800D2F60[0] = descriptor;
     D_800D2F60[1] = first;
     for (index = 0; index < count; index++) {
@@ -422,11 +419,10 @@ void func_1509BFB0(s32 count, ...) {
     }
     va_end(args);
     D_800D3840 = count + 2;
-    D_800884D4[type](descriptor, first, D_800D2F60);
+    result = D_800884D4[type](descriptor, first, D_800D2F60);
     D_800D3840 = old_count;
+    return result;
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_1509BFB0 */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_C8950/func_1509BFB0.s")
 
 extern void *D_800D2E4C;
 
@@ -464,7 +460,7 @@ typedef struct {
     u8 flags_F;
 } GameC8950GlobalState;
 
-void func_1509BFB0(s32, ...);
+s32 func_1509BFB0(s32, s32, s32, ...);
 extern u8 D_800D2E68;
 
 void func_1509C228(void) {

@@ -40,8 +40,8 @@ typedef struct {
     f32 field674;
 } ScriptCameraActor;
 
-s32 func_1509BE40(s32 count, ...);
-void func_1509BFB0(s32 count, ...);
+s32 func_1509BE40(s32, s32, s32, ...);
+s32 func_1509BFB0(s32, s32, s32, ...);
 void func_15124B18(void *);
 void func_151254F4(void *, s32);
 

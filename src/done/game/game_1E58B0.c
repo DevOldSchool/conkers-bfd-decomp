@@ -120,7 +120,8 @@ void func_151B863C(void *arg0, s16 arg1) {
 extern f32 D_800AA4C8;
 extern f32 D_800DCA24;
 
-void func_151B8668(s32 arg0, u8 arg1, s32 arg2) {
+// Returns func_15134908's result: v0 is left as that call sets it (jal at 0x151B86DC), and func_151C0698 stores it (sw v0,0x8C at 0x151C0E64).
+void *func_151B8668(s32 arg0, u8 arg1, s32 arg2) {
     struct {
         s32 x;
         s32 y;
@@ -143,7 +144,7 @@ void func_151B8668(s32 arg0, u8 arg1, s32 arg2) {
     packet.flag = 0;
     packet.kind = 3;
     packet.extra = 0;
-    func_15134908(&packet, 0, arg1, arg2);
+    return func_15134908(&packet, 0, arg1, arg2);
 }
 void func_15143794(s16, s16, f32, void *);
 void func_151A26EC(f32 *, f32 *, f32 *, f32, f32, f32, s32, s32, s32,

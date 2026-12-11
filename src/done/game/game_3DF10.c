@@ -35,7 +35,8 @@ void func_150E8854(void);
 void func_1510F800(s32);
 void *func_1510FD20(s32, s32);
 void *func_15132A4C(void *, s32, s32, s32, u8, s32);
-void *func_1513B5E0(s8 *, u8, s32, u8, s32);
+struct Game168A90SpawnParams;
+void *func_1513B5E0(struct Game168A90SpawnParams *, u8, s32, u8, s32);
 s32 func_151602C0(u8 *, s32 *, s32, s32, s32, s32, s32, s32, s32, s32, s32);
 
 typedef struct { u8 unk_00[0x50]; s32 offset; } Game3DF10Object;
@@ -133,7 +134,7 @@ void func_15010A60(void) {
             func_10022EC0(((Game3DF10Owner *) owner)->unk_170, values, 0x18);
         }
         if (enabled[i] != 0) {
-            effect = func_1513B5E0((s8 *) &model, 0, 0x2C, 255, 1);
+            effect = func_1513B5E0((struct Game168A90SpawnParams *)&model, 0, 0x2C, 255, 1);
             if (effect != 0) {
                 func_10022EC0((u8 *) effect + ((Game3DF10Object *) effect)->offset + 0xF8, &motion, 0x2C);
             }

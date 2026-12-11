@@ -41,7 +41,8 @@ typedef struct {
     u8 pad9[3];
 } Game135D00LightWork;
 
-void *func_1513B5E0(s8 *, u8, s32, u8, s32);
+struct Game168A90SpawnParams;
+void *func_1513B5E0(struct Game168A90SpawnParams *, u8, s32, u8, s32);
 struct GameLightDescriptor;
 void *func_1516037C(struct GameLightDescriptor *, s32, s32, u8, s32);
 void *func_10022EC0(void *, const void *, u32);
@@ -81,7 +82,7 @@ void func_15108850(s32 arg0) {
     first.descriptor.field1C = 0x80;
     first.descriptor.field20 = 0x20;
     first.descriptor.field38 = 1;
-    saved = func_1513B5E0(&first.descriptor.type, 1, 0x24, 0xFF, 1);
+    saved = func_1513B5E0((struct Game168A90SpawnParams *)&first.descriptor.type, 1, 0x24, 0xFF, 1);
     if (saved != 0) {
         func_10022EC0((u8 *)saved + saved->offset + 0xF8,
                       &first.parameters, 0x24);
@@ -128,7 +129,7 @@ void func_15108850(s32 arg0) {
         second.descriptor.field1C = 0x80;
         second.descriptor.field20 = 0x20;
         second.descriptor.field38 = 1;
-        object = func_1513B5E0(&second.descriptor.type, 1, 0x24, 0xFF, 1);
+        object = func_1513B5E0((struct Game168A90SpawnParams *)&second.descriptor.type, 1, 0x24, 0xFF, 1);
         if (object != 0) {
             func_10022EC0((u8 *)object + object->offset + 0xF8,
                           &second.parameters, 0x24);

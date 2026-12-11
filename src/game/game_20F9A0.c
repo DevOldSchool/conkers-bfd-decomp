@@ -103,7 +103,7 @@ s32 func_1509CF28(s32, s32 *);
 void func_1509D054(void);
 u16 func_1509CA30(s32);
 s32 func_1509CA50(s32);
-void func_15085710(s16, s32, s32);
+void func_15085710(s16, s16, s32);
 void func_151E7EF8(void);
 void func_1501C730(s32, s32, s32, s32, s32);
 extern s8 D_80087260;
