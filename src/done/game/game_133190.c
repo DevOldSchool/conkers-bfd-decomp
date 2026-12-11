@@ -552,19 +552,27 @@ typedef struct Game133190SpawnPacket {
     u8 pad81[3];
 } Game133190SpawnPacket;
 
-void *func_10022EC0(void *, const void *, u32);
-
-typedef struct Game133190BoltPath {
-    u8 unk_0[0xC];
+typedef struct Game133190BeamConfig {
+    f32 scaleBase, scaleRange, width, speedBase, speedRange;
+    s16 spread, lower, upper, lifeBase, lifeRange;
+    u8 pad1E[2];
+    s32 countBase, countRange;
+    u8 red, green, blue, alphaBase, alphaRange;
+} Game133190BeamConfig;
+typedef struct Game133190BeamChain {
+    s32 count, index;
+    Game133190Object *child;
     Vec3f *points;
-} Game133190BoltPath;
+    Game133190BeamConfig config;
+} Game133190BeamChain;
 
-typedef struct Game133190Bolt {
-    u8 unk_0[0x28];
-    Game133190BoltPath path;
-} Game133190Bolt;
+typedef struct Game133190ChainObject {
+    u8 pad0[0x28];
+    Game133190BeamChain chain;
+} Game133190ChainObject;
 
-void func_151070F8(Game133190Bolt *, s16, s16, f32);
+void *func_10022EC0(void *, const void *, u32);
+void func_151070F8(Game133190ChainObject *, s16, s16, f32);
 
 // arg4 is f32: forwarded in a3 to func_151070F8 (mtc1 a3 at 0x1510712C);
 // callers in game_131F30.c and game_E35C0.c pass float literals.
@@ -588,37 +596,34 @@ s32 func_15106F98(Vec3i *arg0, Vec3i *arg1,
         *(Vec3i **)(object + 0xC) = (Vec3i *)(object + 0x48);
         (*(Vec3i **)(object + 0xC))[0] = *arg0;
         (*(Vec3i **)(object + 0xC))[packet.count - 1] = *arg1;
-        func_151070F8((Game133190Bolt *)result, 0, (s16)(packet.count - 1), arg4);
+        func_151070F8((Game133190ChainObject *)result, 0, (s16)(packet.count - 1), arg4);
     }
     return result;
 }
-// a3 is f32: mtc1 a3,$f20 at 0x1510712C and mfc1 a3,$f20 for the recursive call at 0x15107200.
-void func_151070F8(Game133190Bolt *bolt, s16 lo, s16 hi, f32 jitter) {
-    Game133190BoltPath *path;
+
+void func_151070F8(Game133190ChainObject *arg0, s16 first, s16 last, f32 amp) {
+    Game133190BeamChain *chain = &arg0->chain;
+    s16 middle;
     f32 dx;
     f32 dy;
     f32 dz;
-    f32 t;
-    s16 mid;
+    f32 scale;
     Vec3f *start;
-    s32 span;
 
-    path = &bolt->path;
-    span = hi - lo;
-    if (span < 2) {
+    if (last - first < 2) {
         return;
     }
-    mid = lo + (span >> 1);
-    start = &path->points[lo];
-    dx = path->points[hi].x - path->points[lo].x;
-    dy = path->points[hi].y - path->points[lo].y;
-    dz = path->points[hi].z - path->points[lo].z;
-    t = func_150ADA68() * (jitter + jitter) + (0.5f - jitter);
-    path->points[mid].x = start->x + dx * t;
-    path->points[mid].y = start->y + dy * t;
-    path->points[mid].z = start->z + dz * t;
-    func_151070F8(bolt, lo, mid, jitter);
-    func_151070F8(bolt, mid, hi, jitter);
+    start = &chain->points[first];
+    middle = first + ((last - first) >> 1);
+    dx = chain->points[last].x - chain->points[first].x;
+    dy = chain->points[last].y - chain->points[first].y;
+    dz = chain->points[last].z - chain->points[first].z;
+    scale = func_150ADA68() * (amp + amp) + (0.5f - amp);
+    chain->points[middle].x = start->x + dx * scale;
+    chain->points[middle].y = start->y + dy * scale;
+    chain->points[middle].z = start->z + dz * scale;
+    func_151070F8(arg0, first, middle, amp);
+    func_151070F8(arg0, middle, last, amp);
 }
 
 
@@ -630,20 +635,6 @@ typedef struct Game133190Contact {
     u8 pad5A[0xA];
 } Game133190Contact;
 
-
-typedef struct Game133190BeamConfig {
-    f32 scaleBase, scaleRange, width, speedBase, speedRange;
-    s16 spread, lower, upper, lifeBase, lifeRange;
-    u8 pad1E[2];
-    s32 countBase, countRange;
-    u8 red, green, blue, alphaBase, alphaRange;
-} Game133190BeamConfig;
-typedef struct Game133190BeamChain {
-    s32 count, index;
-    Game133190Object *child;
-    Vec3f *points;
-    Game133190BeamConfig config;
-} Game133190BeamChain;
 
 Game133190Object *func_15105CE0(Game133190Beam *, s32, u8, s32);
 void func_15143794(s16, s16, f32, void *);

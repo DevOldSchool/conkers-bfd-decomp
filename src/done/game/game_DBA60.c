@@ -228,7 +228,7 @@ typedef struct GameDBA60EntryList {
 } GameDBA60EntryList;
 
 void func_15001A08(void);
-extern u32 D_15001B08;
+void func_15001B08(void);
 extern GameDBA60EntryList D_800886E0[];
 extern void *D_800DCE50[][104];
 
@@ -242,8 +242,8 @@ void func_150AEB9C(void *arg0) {
     // RULE-EXCEPTION: constant-only local, the reference keeps set in s3 (or s3,zero,zero at 0x150AEBBC; sll t8,s3,3 at 0x150AEC68); indexing [0] scores 2308
     set = 0;
     if (arg0 != NULL) {
-        // RULE-EXCEPTION: constant-only local, the bound gets its own register (addiu a0,a1,%lo(D_15001B08) at 0x150AEBC8); an inline bound scores 45
-        end = (u32)&D_15001B08;
+        // RULE-EXCEPTION: constant-only local, the bound gets its own register (addiu a0,a1,%lo(func_15001B08) at 0x150AEBC8); an inline bound scores 45
+        end = (u32)func_15001B08;
         checksum = 0;
         for (cursor = (u32 *)func_15001A08; (u32)cursor < end; cursor++) {
             checksum ^= *cursor;

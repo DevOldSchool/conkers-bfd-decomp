@@ -4,11 +4,6 @@
 /*
  * Reviewed source unit: src/game/game_127060.c
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_dense_pointer_families.md
- *
- * TODO: Implement these source-unit functions:
- * - func_150FA1B8
- *
- * Unmatched members use generated GLOBAL_ASM placeholders below.
  */
 
 typedef struct Game127060State {
@@ -353,9 +348,7 @@ typedef struct {
 
 void func_15145EA4(f32 **, f32 **, s32, s32);
 extern Vec3f D_800A1CCC, D_800A1CD8, D_800A1CE4, D_800A1CF0;
-extern f32 D_800A1D94;
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_150FA1B8 CURRENT (8) */
 void func_150FA1B8(Game127060Effect *effect) {
     Game127060Owner *owner;
     Game127060Group *group;
@@ -404,13 +397,16 @@ void func_150FA1B8(Game127060Effect *effect) {
         u8 j;
 
         for (j = 0; j < 2; j++) {
+            Game127060Second *secondObject;
+
             if (group->first[j] != NULL) {
                 Game127060FirstParams *firstParams = &group->first[j]->params;
 
                 firstParams->flags &= ~1;
             }
-            if (group->second[j] != NULL) {
-                group->second[j]->flags &= ~2;
+            secondObject = group->second[j];
+            if (secondObject != NULL) {
+                secondObject->flags &= ~2;
             }
         }
     }
@@ -437,8 +433,6 @@ void func_150FA1B8(Game127060Effect *effect) {
         }
     }
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_150FA1B8 */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_127060/func_150FA1B8.s")
 void func_1515D4D4(s32, s32, s32, u8);
 
 void func_150FA468(void *arg0, s32 arg1, u8 arg2) {
@@ -688,8 +682,6 @@ typedef struct Game127060Emitter {
 extern GameF4DECChoices D_80088B20[];
 
 #define RAND_RANGE(min, range) (func_150ADA68() * (range) + (min))
-extern f32 D_800A1DB8;
-extern f32 D_800A1DBC;
 extern f32 D_800BE9A4;
 
 void func_150FAAEC(Game127060Emitter *arg0) {
@@ -701,7 +693,7 @@ void func_150FAAEC(Game127060Emitter *arg0) {
     Game127060Emission *emission;
 
     emission = &arg0->emission;
-    emission->count += (D_800A1DB8 + func_150ADA68() * D_800A1DBC) * D_800BE9A4;
+    emission->count += (0.080000006f + func_150ADA68() * 0.18f) * D_800BE9A4;
     if (emission->count > 1.0f) {
         do {
             func_1514470C(emission->first, &first);
