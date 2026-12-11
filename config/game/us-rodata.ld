@@ -464,9 +464,7 @@ SECTIONS
     /* ROM-verified constants: docs/evidence/data-layout/game_f5d80_float_constants.md. */
     .game_rodata_f5d80 0x800A052C (INFO) : SUBALIGN(4) { *game_F5D80.o(.rodata) }
     /* ROM-verified constants: docs/evidence/data-layout/game_127060_float_constants.md. */
-    .game_rodata_127060_0 0x800A1D60 (INFO) : SUBALIGN(4) { *game_127060.o(.rodata.127060_0) }
-    .game_rodata_127060_34 0x800A1D98 (INFO) : SUBALIGN(4) { *game_127060.o(.rodata.127060_34) }
-    .game_rodata_127060_54 0x800A1DC0 (INFO) : SUBALIGN(4) { *game_127060.o(.rodata.127060_54) }
+    .game_rodata_127060 0x800A1D60 (INFO) : SUBALIGN(4) { *game_127060.o(.rodata) }
     /* ROM-verified constants: docs/evidence/data-layout/game_6b320_float_constants.md. */
     .game_rodata_6b320 0x80098918 (INFO) : SUBALIGN(4) { *game_6B320.o(.rodata) }
     /* ROM-verified constants: docs/evidence/data-layout/game_124920_float_constants.md. */
@@ -980,9 +978,6 @@ __game_rodata_121a20_0_base = ADDR(.game_rodata_121a20_0);
 __game_rodata_121a20_20_base = ADDR(.game_rodata_121a20_20) - 0x20;
 __game_rodata_100810_0_base = ADDR(.game_rodata_100810_0);
 __game_rodata_100810_1c_base = ADDR(.game_rodata_100810_1c) - 0x1C;
-__game_rodata_127060_0_base = ADDR(.game_rodata_127060_0);
-__game_rodata_127060_34_base = ADDR(.game_rodata_127060_34) - 0x34;
-__game_rodata_127060_54_base = ADDR(.game_rodata_127060_54) - 0x54;
 __game_rodata_156160_0_base = ADDR(.game_rodata_156160_0);
 __game_rodata_156160_8_base = ADDR(.game_rodata_156160_8) - 0x8;
 __game_rodata_156160_30_base = ADDR(.game_rodata_156160_30) - 0x30;
@@ -1388,9 +1383,7 @@ ASSERT(SIZEOF(.game_rodata_6b320) == 0x18,
 ASSERT(SIZEOF(.game_rodata_124920) == 0x34,
        "game_124920 literal extent changed")
 ASSERT(SIZEOF(.game_rodata_125a50) == 0x5C, "game_125A50 func_150F85A0/func_150F892C literal extent changed")
-ASSERT(SIZEOF(.game_rodata_127060_0) == 0x34, "game_127060 func_150F9BB0 literal extent changed")
-ASSERT(SIZEOF(.game_rodata_127060_34) == 0x20, "game_127060 func_150FA520 literal extent changed")
-ASSERT(SIZEOF(.game_rodata_127060_54) == 0x4, "game_127060 func_150FB188 literal extent changed")
+ASSERT(SIZEOF(.game_rodata_127060) == 0x64, "game_127060 burst and transform literal extent changed")
 ASSERT(SIZEOF(.game_rodata_f44d0) == 0x14,
        "game_F44D0 literal extent changed")
 ASSERT(SIZEOF(.game_rodata_f52b0) == 0x8,
