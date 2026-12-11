@@ -173,3 +173,44 @@ func_1503EA54 --id func_1503EB70 --us func_1503EB70` shortened the parent to
 Both spans scored `CURRENT (0)` through `./conker finish`. No callback identity
 or historical name is claimed, and no reference to the address exists in
 retail game data or code. The source-unit boundary is unchanged.
+
+## Checksum end-marker split
+
+Two `src/game/game_2DF70.c` spans each ended with an eight-byte
+`jr $ra; nop` after the parent's own epilogue. Unlike the stubs above, both
+addresses are read by matched code: each is the exclusive end of a code
+checksum loop that starts at the parent.
+
+| Parent | Old span | New span | Split symbol | Split span | Read by |
+| --- | ---: | ---: | --- | ---: | --- |
+| `func_15001A08` | `0x108` | `0x100` | `func_15001B08` | `0x8` | `func_150AEB9C` (`src/done/game/game_DBA60.c`) |
+| `func_15002FB4` | `0x16C` | `0x158` | `func_1500310C` | `0x14` | `func_151B5BF0` (`src/done/game/game_1E30A0.c`) |
+
+The callers load the marker with `lui`/`addiu` and sum words from the parent
+up to it, so the marker is the address immediately after the parent's code.
+The compiler argument above still applies: no single C function emits a
+second return sequence after its epilogue, so each marker is a separate empty
+function. `func_1500310C` keeps the unit's terminal 12 zero bytes after its
+`jr $ra; nop`.
+
+Splat had named both addresses `D_15001B08` and `D_1500310C` because they are
+loaded as data. The two labels were added to `config/symbols/game-us.txt`
+under their canonical `func_<vram>` names, and `./conker game-asm` changed only
+those two `glabel` lines and the four caller relocations in
+`reference/game/us/asm/AE5B0.s` and `1B5BF0.s`. The callers' declarations were
+renamed to match (`void func_15001B08(void);`, `void func_1500310C(void);`);
+both still score `CURRENT (0)` with `./conker diff`. The transactions were
+
+```sh
+./conker split-game-function --parent func_15001A08 --id func_15001B08 --us func_15001B08
+./conker split-game-function --parent func_15002FB4 --id func_1500310C --us func_1500310C
+```
+
+Before the split, the unregistered `D_1500310C` definition inside
+`func_15002FB4`'s span made every linked GAME comparison in the unit fall back
+to symbolic scoring. That blocked `func_15001A08`, whose only remaining
+difference was the uncached KSEG1 base literal `0xA0000000`, which the
+reference spells as `D_A0000000`. With both markers registered, the
+complete-unit linked proof accepts it, and all four spans score
+`CURRENT (0)` through `./conker finish`. No callback identity or historical
+name is claimed. The source-unit boundary is unchanged.

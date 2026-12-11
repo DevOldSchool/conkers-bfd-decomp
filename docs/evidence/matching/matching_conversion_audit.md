@@ -260,7 +260,7 @@ Removing an address alias must preserve any actual value snapshot across calls.
 In `func_15107924`, the three-coordinate copy survives a helper that can change
 those coordinates; replacing the copy with fresh loads would erase the change
 detection. The retained source in
-[game_133190.c](../../../src/game/game_133190.c) distinguishes that real snapshot
+[game_133190.c](../../../src/done/game/game_133190.c) distinguishes that real snapshot
 from recomputable addresses. Required fresh loads must likewise remain fresh.
 
 A gap between aggregate homes can belong to another genuine local rather than

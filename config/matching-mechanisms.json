@@ -21,7 +21,7 @@
       "clues": "Extra frame space without matching runtime spill traffic; redundant owner/address locals. Preserve loop-carried cursors, loads across calls, and genuine coordinate snapshots.",
       "success": "1501E540 and 1501E400 matched with direct owner access while preserving real cursor state; 15149FD0/15149D18 removed redundant buffer-address homes.",
       "counterexample": "Deleting cursor state first worsened 1501E540 despite fixing its frame; address removal rematerialized work in 1518F7C4. 15107924 requires its coordinate snapshot across a mutating helper.",
-      "evidence": ["docs/evidence/matching/matching_conversion_audit.md", "docs/evidence/matching/quad_vertex_storage_matching.md", "src/game/game_133190.c"]
+      "evidence": ["docs/evidence/matching/matching_conversion_audit.md", "docs/evidence/matching/quad_vertex_storage_matching.md", "src/done/game/game_133190.c"]
     },
     {
       "name": "scope-lifetime",
