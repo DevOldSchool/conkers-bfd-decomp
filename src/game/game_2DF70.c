@@ -462,24 +462,23 @@ extern s16 D_800DBE32;
 extern s16 D_800DBE34;
 extern s16 D_800DBE36;
 extern s32 D_80091AF0[];
-extern u8 D_A0000000;
-void func_10023720(s32);
-void func_10023764(s32);
+void func_10023720(void);
+void func_10023764(void);
 s32 func_10003C40(s32, s32, s32, s32);
 
 void func_15001A08(void) {
     s32 size;
-    s32 status;
-    s32 check;
+    u32 stat;
+    u32 check;
 
     size = D_80091AF0[D_800BE9F0];
-    func_10023720(size);
-    status = *(volatile s32 *)0xA4600010;
-    while (status & 3) {
-        status = *(volatile s32 *)0xA4600010;
+    func_10023720();
+    stat = *(volatile u32 *)0xA4600010;
+    while (stat & 3) {
+        stat = *(volatile u32 *)0xA4600010;
     }
-    check = *(s32 *)(D_80000308 | 0xB0000D24 | 0xA0000000);
-    func_10023764(size);
+    check = *(volatile u32 *)(((u32)D_80000308 | 0xB0000D24) | 0xA0000000);
+    func_10023764();
     if (check != 0x98CCE31A) {
         size *= 2;
     }
@@ -493,6 +492,7 @@ void func_15001A08(void) {
     D_800DBE36 = 0;
 }
 
+/* End marker for func_150AEB9C's checksum over func_15001A08. */
 void func_15001B08(void) {
 }
 extern s32 D_800B0DCC;
@@ -965,5 +965,5 @@ void func_15002FB4(s32 arg0) {
     }
 }
 
-void D_1500310C(void) {
+void func_1500310C(void) {
 }

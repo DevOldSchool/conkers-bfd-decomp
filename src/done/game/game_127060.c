@@ -365,7 +365,6 @@ void func_150FA1B8(Game127060Effect *effect) {
     if (owner->transform) {
         f32 *inputs[4];
         f32 *outputs[4];
-        s32 matrix;
         u8 i;
 
         inputs[0] = &D_800A1CCC.x;
@@ -376,8 +375,7 @@ void func_150FA1B8(Game127060Effect *effect) {
         outputs[1] = &first[1].x;
         outputs[2] = &second[0].x;
         outputs[3] = &second[1].x;
-        matrix = (s32)&owner->transform[1];
-        func_15145EA4(inputs, outputs, matrix, 4);
+        func_15145EA4(inputs, outputs, (s32)&owner->transform[1], 4);
         for (i = 0; i < 2; i++) {
             if (group->first[i] != NULL) {
                 Game127060First *firstObject = group->first[i];
@@ -399,13 +397,16 @@ void func_150FA1B8(Game127060Effect *effect) {
         u8 j;
 
         for (j = 0; j < 2; j++) {
+            Game127060Second *secondObject;
+
             if (group->first[j] != NULL) {
                 Game127060FirstParams *firstParams = &group->first[j]->params;
 
                 firstParams->flags &= ~1;
             }
-            if (group->second[j] != NULL) {
-                group->second[j]->flags &= ~2;
+            secondObject = group->second[j];
+            if (secondObject != NULL) {
+                secondObject->flags &= ~2;
             }
         }
     }
@@ -681,8 +682,6 @@ typedef struct Game127060Emitter {
 extern GameF4DECChoices D_80088B20[];
 
 #define RAND_RANGE(min, range) (func_150ADA68() * (range) + (min))
-extern f32 D_800A1DB8;
-extern f32 D_800A1DBC;
 extern f32 D_800BE9A4;
 
 void func_150FAAEC(Game127060Emitter *arg0) {
@@ -694,7 +693,7 @@ void func_150FAAEC(Game127060Emitter *arg0) {
     Game127060Emission *emission;
 
     emission = &arg0->emission;
-    emission->count += (D_800A1DB8 + func_150ADA68() * D_800A1DBC) * D_800BE9A4;
+    emission->count += (0.080000006f + func_150ADA68() * 0.18f) * D_800BE9A4;
     if (emission->count > 1.0f) {
         do {
             func_1514470C(emission->first, &first);

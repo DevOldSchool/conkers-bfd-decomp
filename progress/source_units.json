@@ -35,7 +35,8 @@
         "func_150028BC",
         "func_15002F40",
         "func_15002FA0",
-        "func_15002FB4"
+        "func_15002FB4",
+        "func_1500310C"
       ],
       "integration": "mixed",
       "regions": {
@@ -5388,15 +5389,15 @@
         "func_15107F54",
         "func_15107F98"
       ],
-      "integration": "mixed",
+      "integration": "c",
       "regions": {
         "us": {
           "end": "0x107FE0",
           "start": "0x105CE0",
-          "state": "in_progress"
+          "state": "complete"
         }
       },
-      "source": "src/game/game_133190.c"
+      "source": "src/done/game/game_133190.c"
     },
     {
       "boundary_evidence": {
@@ -6843,15 +6844,15 @@
         "func_1509F6E8",
         "func_1509F77C"
       ],
-      "integration": "mixed",
+      "integration": "c",
       "regions": {
         "us": {
           "end": "0x9F800",
           "start": "0x9EFF0",
-          "state": "in_progress"
+          "state": "complete"
         }
       },
-      "source": "src/game/game_CC4A0.c"
+      "source": "src/done/game/game_CC4A0.c"
     },
     {
       "boundary_evidence": {
@@ -10666,15 +10667,15 @@
         "func_1501B320",
         "func_1501B640"
       ],
-      "integration": "mixed",
+      "integration": "c",
       "regions": {
         "us": {
           "end": "0x1B660",
           "start": "0x1B320",
-          "state": "in_progress"
+          "state": "complete"
         }
       },
-      "source": "src/game/game_487D0.c"
+      "source": "src/done/game/game_487D0.c"
     },
     {
       "boundary_evidence": {
@@ -14055,7 +14056,7 @@
         "us": {
           "end": "0x11A7C0",
           "start": "0x11A410",
-          "state": "candidate"
+          "state": "in_progress"
         }
       },
       "source": "src/game/game_1478C0.c"
@@ -14199,15 +14200,15 @@
         "func_151BECB8",
         "func_151BEE94"
       ],
-      "integration": "mixed",
+      "integration": "c",
       "regions": {
         "us": {
           "end": "0x1BEEE0",
           "start": "0x1BEB20",
-          "state": "in_progress"
+          "state": "complete"
         }
       },
-      "source": "src/game/game_1EBFD0.c"
+      "source": "src/done/game/game_1EBFD0.c"
     },
     {
       "boundary_evidence": {

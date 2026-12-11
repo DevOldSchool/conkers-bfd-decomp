@@ -4,11 +4,6 @@
 /*
  * Reviewed source unit: src/game/game_1EBFD0.c
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_recovered_pointer_helper_groups.md
- *
- * TODO: Implement these source-unit functions:
- * - func_151BECB8
- *
- * Unmatched members use generated GLOBAL_ASM placeholders below.
  */
 
 /* Call context: func_150A8050: unique active project prototype */
@@ -81,7 +76,6 @@ void func_151BEEE0(f32, f32 *, s32, u8, s32, s32, s32, s32, s32);
 extern Game1EBFD0Actor D_800CC2D0[];
 extern Game1EBFD0Actor D_800D1548;
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_151BECB8 CURRENT (86) */
 s32 func_151BECB8(Game1EBFD0Owner *arg0) {
     s32 ready;
 
@@ -96,6 +90,7 @@ s32 func_151BECB8(Game1EBFD0Owner *arg0) {
         f32 delta[3];
         f32 *target;
         s32 mode;
+        f32 length;
 
         actor = D_800CC2D0;
         do {
@@ -106,7 +101,8 @@ s32 func_151BECB8(Game1EBFD0Owner *arg0) {
                 delta[0] = position[0] - target[0];
                 delta[1] = position[1] - target[1];
                 delta[2] = position[2] - target[2];
-                distance = func_15143E64(delta) - radius;
+                length = func_15143E64(delta);
+                distance = length - radius;
                 if (distance < 43.0f) {
                     func_15085710(actor->player, 3, event->value);
                     func_10010F30(0x511, 0x7D00, 0x40, 0, 0);
@@ -136,8 +132,6 @@ s32 func_151BECB8(Game1EBFD0Owner *arg0) {
     }
     return ready;
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_151BECB8 */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_1EBFD0/func_151BECB8.s")
 s32 func_151BEE94(void *arg0) {
     if (*(u8 *)((u8 *)arg0 + 0x127) == 0xFF) {
         return 0;

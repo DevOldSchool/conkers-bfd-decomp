@@ -20,9 +20,3 @@ rom:0x3930 reloc:MIPS_LO16 symbol:D_800B0E58 addend:0x8
 // these overrides the pair is symbolised as %hi/%lo(D_7FFFFFC0).
 rom:0x1433DC reloc:MIPS_NONE symbol:D_7FFFFFC0
 rom:0x143400 reloc:MIPS_NONE symbol:D_7FFFFFC0
-
-// func_15001A08 reads the cartridge word at (D_80000308 | 0xB0000D24) | 0xA0000000
-// with lui/or/lw. The immediate is the KSEG1 base, not a data address; without
-// these overrides the pair is symbolised as %hi/%lo(D_A0000000).
-rom:0x1A70 reloc:MIPS_NONE symbol:D_A0000000
-rom:0x1A78 reloc:MIPS_NONE symbol:D_A0000000
