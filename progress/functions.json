@@ -29142,6 +29142,12 @@
       "symbol": "func_1513E2A4"
     },
     {
+      "deferred": {
+        "candidate_preserved": true,
+        "current_score": 1675,
+        "reason": "Best CURRENT (1675): first branch and corner table match except one add.s/li scheduling; loop keeps z*z inside the z branch and copies dz (mov.s) where the reference computes z*z and fabsf(z) before the x test and keeps dz in one register. Dead-store and hoisted-local forms (absZ/zz, partial sqrt) did not move z*z; randomized permuter is blocked by an apostrophe in a // comment of func_1513DB00 during cfe preprocessing.",
+        "recorded_revision": "working-tree"
+      },
       "overlay": "game",
       "regions": {
         "us": {
@@ -68822,6 +68828,12 @@
       "symbol": "func_151563B8"
     },
     {
+      "deferred": {
+        "candidate_preserved": true,
+        "current_score": 1352,
+        "reason": "First C pass from raw: 6602 -> 1352. Frame 0x98 and named-home order match (scale, delta, toCamera, normal, camera, lengthSquared, flag, flags, geometry, vtx, render/combine/created; chain grouped B7C+C10 / CF0 / F4E4+FBC for two call-arg words). Remaining: GPR temp numbering starts at t1 vs raw t3 throughout, two FP spill words swapped (origin.x 0x3C vs n.z 0x40), f0/f2/f12 position loads. Tried: arg-expression forms, extra parameter, flag expression orders, full/partial nesting.",
+        "recorded_revision": "working-tree"
+      },
       "overlay": "game",
       "regions": {
         "us": {
@@ -75914,17 +75926,16 @@
       "symbol": "func_151A18DC"
     },
     {
-      "deferred": {
-        "candidate_preserved": true,
-        "current_score": 1747,
-        "reason": "Pass 2: randomized permuter (1500 s, seed 31) found a named s16 scale local (scale = emit.scale, used for the fade ramp): 6045 -> 1747, natural form kept. Remaining: division scheduling and x/y FP register choice.",
-        "recorded_revision": "working-tree"
-      },
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "current_differences": 0,
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 1180,
-          "state": "raw_asm",
+          "state": "matched",
           "symbol": "func_151A1998",
           "vram": "0x151A1998"
         }

@@ -8,7 +8,6 @@
  * TODO: Implement these source-unit functions:
  * - func_151A1010
  * - func_151A11E4
- * - func_151A1998
  * - func_151A26EC
  * - func_151A2C24
  *
@@ -322,18 +321,16 @@ void func_151A18DC(void *arg0) {
         func_10022EC0((u8 *)result + 0x28, &packet, 0x20);
     }
 }
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_151A1998 CURRENT (1747) */
 void func_151A1998(Game1CE2F0SparkOwner *arg0) {
     Game1CE2F0SparkSource *src;
     Game1CE2F0SparkEmit emit;
-    Game1CE2F0RampSet ramp;
+    Game1CE2F0RampSet fade;
     u8 a;
     u8 b;
+    s16 scale;
     f32 cosA, sinA, cosB, sinB;
-    f32 r;
     f32 x, y, z;
     s16 life;
-    s16 scale;
     u8 *result;
 
     arg0->source.pending += arg0->source.rate * D_800BE9A4;
@@ -356,9 +353,9 @@ void func_151A1998(Game1CE2F0SparkOwner *arg0) {
         emit.field22 = 0;
         emit.field2A = 0;
         emit.field2F = 0;
-        emit.field24 = 0x7D0;
-        emit.field26 = 0x7D0;
+        emit.field24 = emit.field26 = 0x7D0;
         do {
+            f32 r;
             a = func_150ADA20() & 0xFF;
             b = func_150ADA20() & 0xFF;
             cosA = func_151423D8(a - 0x40);
@@ -379,32 +376,30 @@ void func_151A1998(Game1CE2F0SparkOwner *arg0) {
             life = func_150ADA20() % (src->lifeRange + 1) + src->lifeBase;
             emit.scale = D_80090B60[0x1D8] * (0x100 / emit.delay);
             scale = emit.scale;
-            ramp.b.lim = scale >> 1;
-            ramp.a.base = scale;
-            ramp.b.base = scale;
-            ramp.a.lim = scale - (scale >> 2);
-            ramp.a.mul = 0xFF / (scale - ramp.a.lim);
-            ramp.b.mul = life / (scale - ramp.b.lim);
-            ramp.c.lim = scale >> 2;
-            ramp.c.mul = 0xFF / ramp.c.lim;
-            ramp.d.lim = scale >> 1;
-            ramp.d.mul = life / ramp.d.lim;
+            fade.a.base = scale;
+            fade.a.lim = scale - (scale >> 2);
+            fade.b.base = scale;
+            fade.a.mul = 0xFF / (scale - fade.a.lim);
+            fade.b.lim = scale >> 1;
+            fade.b.mul = life / (scale - fade.b.lim);
+            fade.c.lim = scale >> 2;
+            fade.c.mul = 0xFF / (s16)(scale >> 2);
+            fade.d.lim = scale >> 1;
+            fade.d.mul = life / (s16)(scale >> 1);
             emit.pos[0] = x;
             emit.pos[1] = y;
             emit.pos[2] = z;
-            emit.frac[0] = (s32)(x * 256.0f);
-            emit.frac[2] = (s32)(y * 256.0f);
-            emit.frac[1] = (s32)(z * 256.0f);
-            result = func_15167D84(&emit, 0, sizeof(ramp), -1, arg0->mode, arg0->group);
+            emit.frac[0] = (s32)(x * 256.0f) & 0xFF;
+            emit.frac[2] = (s32)(y * 256.0f) & 0xFF;
+            emit.frac[1] = (s32)(z * 256.0f) & 0xFF;
+            result = func_15167D84(&emit, 0, 0x14, -1, arg0->mode, arg0->group);
             if (result != NULL) {
-                func_10022EC0(result + 0x50, &ramp, sizeof(ramp));
+                func_10022EC0(result + 0x50, &fade, sizeof(fade));
             }
             src->pending -= 1.0f;
         } while (src->pending > 1.0f);
     }
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_151A1998 */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_1CE2F0/func_151A1998.s")
 void func_151A1E34(u8 *arg0) {
     s16 t;
     Game1CE2F0RampSet *p;
