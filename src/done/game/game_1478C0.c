@@ -3,42 +3,29 @@
 /*
  * Reviewed source unit: src/game/game_1478C0.c
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_recovered_pointer_helper_groups.md
- *
- * TODO: Implement these source-unit functions:
- * - func_1511A410
- *
- * Unmatched members use generated GLOBAL_ASM placeholders below.
  */
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_1511A410 CURRENT (1696) */
-s32 func_1511A410(volatile s8 *arg0, s32 *arg1) {
-    s32 slots[2];
-    s32 var_v0;
-    s32 var_v1;
-    s32 var_a1;
+s32 func_1511A410(s8 *arg0, s32 *arg1) {
+    s32 i;
+    s32 found[2];
+    s32 count;
 
-    slots[0] = 0;
-    slots[1] = 0;
-    var_v0 = 0;
-    var_v1 = 0;
-    if (*arg0 != -0x21) {
-        var_a1 = *((0 * 8) + arg0);
-loop_2:
-        if (var_a1 == -3) {
-            slots[var_v0] = var_v1;
-            var_v0 += 1;
+    found[0] = 0;
+    found[1] = 0;
+    count = 0;
+    i = 0;
+    while (arg0[i << 3] != -0x21 && count < 2) {
+        switch (arg0[i << 3]) {
+        case -3:
+            found[count] = i;
+            count++;
+            break;
         }
-        var_v1 += 1;
-        var_a1 = *((var_v1 * 8) + arg0);
-        if ((var_a1 != -0x21) && (var_v0 < 2)) {
-            goto loop_2;
-        }
+        i++;
     }
-    *arg1 = slots[1];
-    return slots[0];
+    *arg1 = found[1];
+    return found[0];
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_1511A410 */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_1478C0/func_1511A410.s")
 typedef struct {
     s32 *entries;
     u8 count, kind;

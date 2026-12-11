@@ -73362,22 +73362,21 @@
       "symbol": "func_150FDCD8"
     },
     {
-      "deferred": {
-        "candidate_preserved": true,
-        "current_score": 1696,
-        "reason": "Manual slots[2] and volatile byte reads improve full-span US to CURRENT (1696), but raw uses stack slots sp+0xC/+0x10 while candidate uses sp+0x10/+0x14; raw index-based byte reload and branch-likely loop differ from candidate pointer induction, with eight register-only rows. Widening byte local was neutral; no further concrete source hypothesis.",
-        "recorded_revision": "working-tree"
-      },
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "current_differences": 0,
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 132,
-          "state": "raw_asm",
+          "state": "matched",
           "symbol": "func_1511A410",
           "vram": "0x1511A410"
         }
       },
-      "source": "src/game/game_1478C0.c",
+      "source": "src/done/game/game_1478C0.c",
       "symbol": "func_1511A410"
     },
     {
@@ -73395,7 +73394,7 @@
           "vram": "0x1511A494"
         }
       },
-      "source": "src/game/game_1478C0.c",
+      "source": "src/done/game/game_1478C0.c",
       "symbol": "func_1511A494"
     },
     {
@@ -73413,7 +73412,7 @@
           "vram": "0x1511A6FC"
         }
       },
-      "source": "src/game/game_1478C0.c",
+      "source": "src/done/game/game_1478C0.c",
       "symbol": "func_1511A6FC"
     },
     {
@@ -73431,7 +73430,7 @@
           "vram": "0x1511A738"
         }
       },
-      "source": "src/game/game_1478C0.c",
+      "source": "src/done/game/game_1478C0.c",
       "symbol": "func_1511A738"
     },
     {
