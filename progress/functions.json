@@ -14387,17 +14387,16 @@
       "symbol": "func_15007440"
     },
     {
-      "deferred": {
-        "candidate_preserved": true,
-        "current_score": 1589,
-        "reason": "Improved1859 to1589 via safe address views, separate actual unmasked checksum assignment, V0 buffer reuse and V1 source/checksum phase reuse. Nine revisions plus restore; copy-exact1669 alternative preserved privately. Sequential sums2234, tail cursor lifetime1733/frame38, u16 temp1934/duplicateANDI and volatile result access1885/frame30 closed. Remaining byte3-first checksum reassociation, copy setup/scratch, tail A2 store/call materialization and result1Cvs18; no concrete new hypothesis, deferred-exact-20261005.",
-        "recorded_revision": "working-tree"
-      },
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "current_differences": 0,
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 236,
-          "state": "raw_asm",
+          "state": "matched",
           "symbol": "func_15007558",
           "vram": "0x15007558"
         }
