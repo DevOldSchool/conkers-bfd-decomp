@@ -12,7 +12,6 @@
  * - func_1505A9AC
  * - func_1505C1E4
  * - func_1505C7D8
- * - func_1505E874
  * - func_1505F298
  *
  * Unmatched members use generated GLOBAL_ASM placeholders below.
@@ -940,11 +939,14 @@ typedef struct Game83300Actor {
     u16 unk_76;
     u8 pad78[0xC];
     u16 field_84;
-    u8 pad86[0x27];
+    u8 pad86[4];
+    u8 unk_8A;
+    u8 pad8B[0x22];
     u8 unk_AD;
     u8 unk_AE[0x22];
     u8 unk_D0;
-    u8 padD1[0x27];
+    u8 padD1[0x23];
+    s32 unk_F4;
     s32 unk_F8;
     u8 padFC[4];
     u8 unk_100;
@@ -957,18 +959,26 @@ typedef struct Game83300Actor {
     u8 unk_109;
     u8 unk_10A;
     u8 unk_10B;
-    u8 pad10C[0xC];
+    s16 unk_10C;
+    u8 unk_10E;
+    u8 unk_10F;
+    u8 pad110[8];
     f32 unk_118;
     u8 unk_11C[8];
     u8 unk_124;
     u8 unk_125;
-    u8 pad126[0x11];
+    u8 pad126;
+    u8 unk_127;
+    u8 pad128[0xF];
     u8 unk_137;
     u8 pad138[4];
     u8 unk_13C;
-    u8 pad13D[0xF];
+    u8 unk_13D;
+    u8 pad13E[0xE];
     f32 scale;
-    u8 pad150[0x7A];
+    u8 pad150[0x34];
+    s32 unk_184;
+    u8 pad188[0x42];
     u8 unk_1CA;
     u8 pad1CB[5];
     s8 pitch;
@@ -998,7 +1008,8 @@ typedef struct Game83300Actor {
     u8 unk_2FC;
     u8 pad2FD[2];
     u8 unk_2FF;
-    u8 pad300[0x1C];
+    u8 pad300[0x18];
+    struct108 *camera;
     struct Game83300ActorState *unk_31C;
     u8 pad320[0xC];
 } Game83300Actor;
@@ -1436,9 +1447,19 @@ void func_15059444(s32 arg0) {
         func_150611E8((u8 *)arg0, sp1C);
     }
 }
-typedef struct Game83300AnimationRecord {
-    u8 pad00[0x15];
+typedef struct Game83300AnimationPhase {
+    u16 duration;
+    u8 speed;
     u8 flags;
+} Game83300AnimationPhase;
+
+typedef struct Game83300AnimationRecord {
+    u8 kind;
+    u8 pad1[3];
+    s32 sound;
+    u8 unk_8;
+    u8 pad9;
+    Game83300AnimationPhase phases[3];
     u8 pad16[2];
 } Game83300AnimationRecord;
 
@@ -1486,10 +1507,10 @@ void func_1505959C(void *arg0, s32 arg1, void *arg2) {
     func_1505E874(D_800C3E78, arg0);
     if (D_800D1588[*((u8 *)arg0 + 4)] != 0) {
         animations = *(Game83300AnimationRecord **)((u8 *)D_800D1588[*((u8 *)arg0 + 4)] - 8);
-        if (animations != 0 && (animations[*((u8 *)arg0 + 0x106)].flags & 2)) {
+        if (animations != 0 && (animations[*((u8 *)arg0 + 0x106)].phases[2].flags & 2)) {
             *(u16 *)((u8 *)arg0 + 0x7A) = *(u16 *)((u8 *)other + 0x7A);
         }
-        if (animations == 0 || !(animations[*((u8 *)arg0 + 0x106)].flags & 1)) {
+        if (animations == 0 || !(animations[*((u8 *)arg0 + 0x106)].phases[2].flags & 1)) {
             *((u8 *)arg0 + 0x13E) = (s32)(*(u16 *)((u8 *)arg0 + 0x7A) -
                 *(u16 *)((u8 *)other + 0x7A)) >> 8;
             return;
@@ -2101,18 +2122,26 @@ typedef struct {
 } Game83300Move;
 
 typedef struct Game83300ActorState {
-    u8 pad0[0x46];
+    u8 pad0[0x26];
+    s8 unk_26;
+    u8 pad27[0x1F];
     s16 unk_46;
     u8 pad48[6];
     u8 unk_4E;
     u8 pad4F[5];
     u8 unk_54;
-    u8 pad55[0x16];
+    u8 pad55[3];
+    s8 unk_58;
+    u8 pad59[0x12];
     u8 unk_6B;
     u8 pad6C[0x29];
     u8 unk_95;
     u8 pad96[2];
     u8 unk_98;
+    u8 pad99[0xFE];
+    u8 unk_197;
+    u8 pad198[0x14];
+    s8 unk_1AC;
 } Game83300ActorState;
 
 typedef struct {
@@ -3112,7 +3141,172 @@ u32 func_1505E7CC(s32 arg0, void *arg1) {
     }
     return 0U;
 }
-#pragma GLOBAL_ASM("asm/nonmatchings/game_83300/func_1505E874.s")
+void func_15060A30(s32, Game83300DispatchState *);
+void func_15060B04(s32, Game83300DispatchState *, s32);
+void func_1517F488(s32, s32, s32, s32, s32, s32);
+void func_1506E8D8(void);
+void func_1507CD64(void *, s32);
+
+void func_1505E874(s32 arg0, void *arg1) {
+    Game83300Actor *actor;
+    Game83300AnimationRecord *records;
+    f32 rate;
+    f32 blend;
+    Game83300AnimationRecord **model;
+    u16 animation;
+    s32 sound;
+
+    actor = arg1;
+    blend = 6.0f;
+    if (actor->modelIndex == 0xFF) {
+        return;
+    }
+    animation = actor->unk_106;
+    model = D_800D1588[actor->modelIndex];
+    records = model[-2];
+    if (records == NULL) {
+        return;
+    }
+    if (actor->unk_105 == 0) {
+        actor->unk_10F = records[(s32)animation].unk_8;
+        actor->unk_8A = 0;
+        if (actor->unk_31C != NULL) {
+            actor->unk_31C->unk_26 = 0;
+        }
+        if (actor->modelIndex == 0x5E && actor->unk_13D != 0) {
+            blend = 0.0f;
+        }
+        if (records[(s32)animation].sound != 0) {
+            sound = records[(s32)animation].sound;
+            if (func_1506E46C(actor, &sound, 1) != 0) {
+                if (sound != 0x33) {
+                    func_15060A30(sound, (Game83300DispatchState *)actor);
+                } else {
+                    func_15060B04(sound, (Game83300DispatchState *)actor, 0x5DC0);
+                }
+            }
+        }
+    }
+    actor->unk_F4 &= 0xFFF3FEB1;
+    if (actor->unk_105 < 3) {
+        u8 flags;
+        u8 kind;
+        Game83300ActorState *state;
+        s32 next;
+        struct108 *camera;
+
+        flags = records[animation].phases[actor->unk_105].flags & 0xFE;
+        actor->unk_10B &= ~1;
+        actor->unk_10B |= records[animation].phases[actor->unk_105].flags & 1;
+        if (actor->unk_127 != 0xFF && actor->unk_105 == 0) {
+            state = actor->unk_31C;
+            if (state != NULL) {
+                camera = actor->camera;
+                if (camera != NULL && state->unk_197 != 0) {
+                    func_1517F488(0xFF, 0, 0, 0xB4, 0x14, camera->unk23D);
+                }
+            }
+        }
+        if (actor->unk_127 != 0xFF && actor->unk_1CA == 0) {
+            s32 count;
+
+            count = actor->unk_105;
+            while (records[animation].phases[count].duration != 0) {
+                count++;
+            }
+            if (count < 2) {
+                count = 2;
+            }
+            if (count == actor->unk_105 + 1) {
+                kind = records[animation].kind;
+                if (actor->modelIndex == 0x9A) {
+                    next = 0xE;
+                } else if (actor->modelIndex == 0x53) {
+                    next = 0xA;
+                } else if (actor->unk_AD != 0) {
+                    next = 4;
+                } else if (((actor->unk_184 & 0x1F) == 0xE || (actor->unk_184 & 0x1F) == 0x13) &&
+                           D_800BE9F0 != 0x34) {
+                    next = 0xD;
+                } else {
+                    switch (kind) {
+                    case 0x20:
+                    case 0x21:
+                    case 0x25:
+                    case 0x26:
+                    case 0x33:
+                    case 0x34:
+                    case 0x48:
+                        next = 0;
+                        break;
+                    case 0x2D:
+                    case 0x2E:
+                    case 0x2F:
+                        next = 7;
+                        break;
+                    case 0x2C:
+                        next = 8;
+                        break;
+                    case 0x42:
+                        next = 0xC;
+                        break;
+                    case 0x43:
+                        next = 0xB;
+                        break;
+                    case 0xE:
+                    case 0xF:
+                        next = 0x10;
+                        break;
+                    case 0x10:
+                        actor->unk_31C->unk_1AC = 1;
+                        D_800D1580 = 0xFF010434;
+                        next = 0;
+                        func_1506E5FC();
+                        D_800D1580 = 0xFF070169;
+                        func_1506E8D8();
+                        break;
+                    default:
+                        next = 1;
+                        break;
+                    }
+                }
+                func_1507CD64(actor, next);
+                actor->unk_105 = 3;
+                return;
+            }
+        }
+        if (flags == 0xC8) {
+            actor->unk_F4 |= 8;
+            actor->unk_10B |= 1;
+        }
+        actor->unk_10C = flags * 100;
+        rate = records[animation].phases[actor->unk_105].speed;
+        rate /= 100.0f;
+        animation = records[animation].phases[actor->unk_105].duration;
+        if (animation != 0) {
+            actor->unk_105++;
+        }
+        if (rate == 0.0f) {
+            rate = 1.0f;
+        }
+    } else {
+        actor->unk_10C = 20000;
+        rate = 1.0f;
+        animation = 0;
+    }
+    if (animation == 0) {
+        actor->unk_F4 &= ~8;
+        actor->unk_104 = 0;
+        actor->unk_10B = 0;
+        actor->unk_10F = 0;
+        if (actor->kind == 1) {
+            actor->unk_31C->unk_58 = 0;
+            actor->unk_F8 &= 0xFEFFFDFF;
+        }
+    } else {
+        func_1505E650(actor, animation, rate, blend, 0.0f, 0.0f, 0);
+    }
+}
 void func_15060F28(u8 *, s32);
 extern u8 D_800CC2D0[];
 
