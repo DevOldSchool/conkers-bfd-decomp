@@ -8,7 +8,6 @@
  * TODO: Implement these source-unit functions:
  * - func_15006590
  * - func_1500707C
- * - func_15007558
  *
  * Unmatched members use generated GLOBAL_ASM placeholders below.
  */
@@ -294,9 +293,7 @@ void func_15007360(void) {
         result = func_151DCEF0(D_800BE900, 0x44, D_800BE2F0, 0x70);
     }
 }
-extern u8 D_800BE35A;
 extern s8 D_800E0BE0[];
-extern s8 D_800E0BFC;
 extern s8 D_8008FE30;
 void func_151DD9E4(void);
 void func_151E7EF8(void);
@@ -331,47 +328,22 @@ void func_15007440(void) {
 }
 
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_15007558 CURRENT (1589) */
 void func_15007558(void) {
-    volatile s32 result;
-    u32 dst;
-    s32 checksum;
-    s32 next;
-    s32 shift;
-    s8 value;
+    s32 i;
+    volatile s32 result; // volatile: the ROM stores this unused call result to its stack home at 0x18(sp)
+    u16 sum;
 
-    checksum = (s32)&D_800E0BE0;
-    dst = (u32)&D_800BE358;
-    do {
-        value = *(s8 *)checksum;
-        checksum++;
-        dst++;
-        *(u8 *)(dst + 1) = value;
-    } while ((u32)checksum < (u32)&D_800E0BFC);
-
-    checksum = 0xCC;
-    dst = (u32)&D_800BE35A;
-    shift = 2;
-loop:
-        checksum = (checksum +
-                (((u8 *)dst)[0] << (shift & 3)) +
-                (((u8 *)dst)[1] << ((shift + 1) & 3)) +
-                (((u8 *)dst)[2] << ((shift + 2) & 3)) +
-                (((u8 *)dst)[3] << ((shift + 3) & 3)));
-        next = checksum & 0xFFFF;
-        shift += 4;
-        checksum = next;
-        dst += 4;
-    if (shift != 0x1E) {
-        goto loop;
+    for (i = 0; i < 0x1C; i++) {
+        D_800BE358.data[i] = D_800E0BE0[i];
     }
-    *(s16 *)&D_800BE358 = next;
+    sum = 0xCC;
+    // RULE-EXCEPTION: layout, the checksum loop and its body must share a line (+6 when split).
+    for (i = 2; i < 0x1E; i++) sum += D_800BE358.data[i - 2] << (i & 3);
+    D_800BE358.checksum = sum;
     if (D_8002AC5C == 0) {
-        result = func_151DCEF0(D_800BE900, 0, (s16 *)&D_800BE358, 0x20);
+        result = func_151DCEF0(D_800BE900, 0, (u8 *)&D_800BE358, 0x20);
     }
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_15007558 */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_33990/func_15007558.s")
 void func_15007644(void) {
 
 }
