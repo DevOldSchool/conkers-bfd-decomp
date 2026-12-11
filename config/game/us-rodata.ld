@@ -748,6 +748,8 @@ SECTIONS
     .game_rodata_cbbe0 0x8009F3D0 (INFO) : SUBALIGN(4) { *game_CBBE0.o(.rodata) }
     /* Nineteen command and seventeen query targets: docs/evidence/data-layout/game_cbdb0_jump_table.md. */
     .game_rodata_cbdb0 0x8009F3F0 (INFO) : SUBALIGN(4) { *game_CBDB0.o(.rodata) }
+    /* Five sound-command targets: docs/evidence/data-layout/game_cc4a0_jump_table.md. */
+    .game_rodata_cc4a0 0x8009F480 (INFO) : SUBALIGN(4) { *game_CC4A0.o(.rodata) }
     /* Format string and 23 + 20 switch targets: docs/evidence/data-layout/game_ccd00_jump_table.md. */
     .game_rodata_ccd00 0x8009F4A0 (INFO) : SUBALIGN(4) { *game_CCD00.o(.rodata) }
     /* Two switch tables and one constant: docs/evidence/data-layout/game_c3e20_jump_table.md. */
@@ -1176,6 +1178,7 @@ ASSERT(SIZEOF(.game_rodata_10c170) == 0x50, "game_10C170 particle literal extent
 ASSERT(SIZEOF(.game_rodata_cb3d0) == 0xC8, "game_CB3D0 table extent changed")
 ASSERT(SIZEOF(.game_rodata_cbbe0) == 0x1C, "game_CBBE0 table extent changed")
 ASSERT(SIZEOF(.game_rodata_cbdb0) == 0x90, "game_CBDB0 table extent changed")
+ASSERT(SIZEOF(.game_rodata_cc4a0) == 0x14, "game_CC4A0 switch table extent changed")
 ASSERT(SIZEOF(.game_rodata_ccd00) == 0xB0, "game_CCD00 string and switch table extent changed")
 ASSERT(SIZEOF(.game_rodata_c3e20) == 0x80, "game_C3E20 table extent changed")
 ASSERT(SIZEOF(.game_rodata_c4dc0) == 0x264, "game_C4DC0 func_15097A8C table and constant extent changed")

@@ -4,14 +4,79 @@
 /*
  * Reviewed source unit: src/game/game_CC4A0.c
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_dispatch_position_groups.md
- *
- * TODO: Implement these source-unit functions:
- * - func_1509EFF0
- *
- * Unmatched members use generated GLOBAL_ASM placeholders below.
  */
 
-#pragma GLOBAL_ASM("asm/nonmatchings/game_CC4A0/func_1509EFF0.s")
+s32 func_1509F6B0(s32, s32, s32, s32);
+s32 func_1509F5A8(s32, s32, s32);
+s32 func_1509F4E8(s32, s32, s32, s32, u32);
+u32 func_1509F354(s32, s32, u32, u32, s32, s32, s32);
+void func_1509F47C(s32, s32, s32, s32, s32, s32);
+void func_1509F5F4(s32, u32, s32, s32, s32, s32);
+s32 func_1509F6E8(s32, s32, s32, s32, s32);
+void func_15103C14(s32, s32, u32, s32, s32);
+extern s32 D_800D3840;
+
+s32 func_1509EFF0(s32 arg0, s32 *arg1) {
+    s32 result;
+    s32 volume;
+    s32 pan;
+    s32 flag;
+    s32 kind;
+
+    if (D_800D3840 == 1) {
+        result = func_1509F6B0(arg0, 0x7FFF, 0, 0x40);
+    } else {
+        kind = arg1[1];
+        switch (kind) {
+        case 1:
+            pan = 0x40;
+            if (D_800D3840 >= 4) {
+                volume = arg1[3];
+                if (D_800D3840 == 5) {
+                    pan = arg1[4];
+                }
+            } else {
+                volume = 0;
+            }
+            result = func_1509F6B0(arg0, arg1[2], volume, pan);
+            break;
+        case 0:
+            switch (arg1[5] & 0xF000) {
+            case 0x2000:
+                return func_1509F354(arg0, arg1[2] & 0xFFF, arg1[3], arg1[4], arg1[5] & 0xFFF, arg1[6], arg1[7]);
+            case 0x3000:
+                func_1509F47C(arg0, arg1[2] & 0xFFF, arg1[4], arg1[5] & 0xFFF, arg1[6], arg1[7]);
+                return 0;
+            case 0x4000:
+                return func_1509F4E8(arg0, arg1[2] & 0xFFF, arg1[4], arg1[5] & 0xFFF, arg1[6]);
+            default:
+                result = func_1509F5A8(arg0, arg1[2] & 0xFFF, arg1[4]);
+                break;
+            }
+            break;
+        case 2:
+            flag = 0;
+            if (D_800D3840 >= 7 && arg1[6] != 0) {
+                flag = 1;
+            }
+            func_1509F5F4(arg0 & 0xFFF, arg1[2], arg1[3] & 0xFFF, arg1[4], arg1[5], flag);
+            result = 0;
+            break;
+        case 3:
+            result = func_1509F6E8(arg0, arg1[3] & 0xFFF, arg1[2], arg1[4], arg1[5]);
+            break;
+        case 4:
+            func_15103C14(arg0, arg1[3] & 0xFFF, arg1[2], arg1[4], arg1[5]);
+            return 0x7000;
+        default:
+            return 0;
+        }
+    }
+    if (result != 0) {
+        result = (result << 16) | 0x7000;
+    }
+    return result;
+}
 s32 func_1509F248(s32 arg0, s32 *arg1) {
     if (arg0 != 0) {
         func_100111C8(((u32) (*arg1 & 0xFFFF0000) >> 0x10) & 0xFFFF);
@@ -46,7 +111,7 @@ s32 func_10010344(s32, s32, u32, s16, s32);         /* extern */
 s32 func_10010894(s32);                             /* extern */
 s32 func_1505EEF4(s32);                             /* extern */
 
-u32 func_1509F354(s32 arg0, s32 arg1, u32 arg2, u32 arg3, s32 arg4, s16 arg5, s32 arg6) {
+u32 func_1509F354(s32 arg0, s32 arg1, u32 arg2, u32 arg3, s32 arg4, s32 arg5, s32 arg6) {
     s32 result;
     u8 count;
     u8 pick;
@@ -75,7 +140,7 @@ u32 func_1509F354(s32 arg0, s32 arg1, u32 arg2, u32 arg3, s32 arg4, s16 arg5, s3
 s32 func_1000F568(s32, s32);
 void func_15114D24(void *, s32, s32, s16, s32, s32);
 
-void func_1509F47C(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s16 arg4, s32 arg5) {
+void func_1509F47C(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5) {
     void *sp24;
 
     sp24 = func_151149AC(arg3);
@@ -86,7 +151,7 @@ s32 func_1000F568(s32, s32);
 s32 func_10010F88(s32, u16, s32, s32, s32, s32, s32, s32, s32, s32);
 extern s32 D_800D3098;
 
-void func_1509F4E8(s32 arg0, s32 arg1, u16 arg2, s32 arg3, u32 arg4) {
+s32 func_1509F4E8(s32 arg0, s32 arg1, s32 arg2, s32 arg3, u32 arg4) {
     u8 *entry;
     s32 limit;
 
@@ -95,18 +160,18 @@ void func_1509F4E8(s32 arg0, s32 arg1, u16 arg2, s32 arg3, u32 arg4) {
     if (arg4 >= (u32)limit) {
         arg4 = (u32)(limit - 1);
     }
-    func_10010F88(func_1000F568(arg0, ((arg1 - arg0) + 1) & 0xFF), arg2,
+    return func_10010F88(func_1000F568(arg0, ((arg1 - arg0) + 1) & 0xFF), arg2,
                    0, 0, 0,
                    *(s16 *)(entry + 0), *(s16 *)(entry + 2), *(s16 *)(entry + 4),
                    (s32)arg4, limit);
 }
 /* Call context: func_10010F30: unique active project prototype */
-void func_10010F30(s32, s32, s32, s32, s32);
+s32 func_10010F30(s32, s32, s32, s32, s32);
 
-void func_1509F5A8(s32 arg0, s32 arg1, u16 arg2) {
-    func_10010F30(func_1000F568(arg0, ((arg1 - arg0) + 1) & 0xFF), (s32) arg2, 0x40, 0, 0);
+s32 func_1509F5A8(s32 arg0, s32 arg1, s32 arg2) {
+    return func_10010F30(func_1000F568(arg0, ((arg1 - arg0) + 1) & 0xFF), (u16)arg2, 0x40, 0, 0);
 }
-void func_1509F5F4(u16 arg0, u32 arg1, s32 arg2, s16 arg3, s32 arg4, s32 arg5) {
+void func_1509F5F4(s32 arg0, u32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5) {
     s32 result;
 
     result = func_1505EEF4(arg2);
@@ -118,7 +183,7 @@ void func_1509F5F4(u16 arg0, u32 arg1, s32 arg2, s16 arg3, s32 arg4, s32 arg5) {
             return;
         }
     }
-    func_10010344((s32) arg0, result, arg1, arg3, arg4);
+    func_10010344((u16)arg0, result, arg1, arg3, arg4);
 }
 void func_100109D0(s32);
 void func_10010A3C(s32);
@@ -136,15 +201,15 @@ void func_1509F660(s32 arg0, s32 arg1) {
     }
 }
 /* Call context: func_10010F30: unique active project prototype */
-void func_10010F30(s32, s32, s32, s32, s32);
+s32 func_10010F30(s32, s32, s32, s32, s32);
 
-void func_1509F6B0(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
-    func_10010F30(arg0, (u16)arg1, (u8)arg3, (s16)arg2, 0);
+s32 func_1509F6B0(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
+    return func_10010F30(arg0, (u16)arg1, (u8)arg3, (s16)arg2, 0);
 }
 s32 func_1505EEF4(s32);
 s32 func_10010F88(s32, u16, s32, s32, s32, s32, s32, s32, s32, s32);
 
-s32 func_1509F6E8(s32 arg0, s32 arg1, u16 arg2, s32 arg3, s32 arg4) {
+s32 func_1509F6E8(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     s32 temp_v0;
     s32 temp_a0;
     s32 temp_a1;

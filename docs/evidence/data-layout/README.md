@@ -184,6 +184,7 @@ Jump tables, literal pools and private storage have their own proof requirements
 - [US switch table for game_1BFCB0](game_1bfcb0_jump_table.md)
 - [US switch table for game_CA630](game_ca630_jump_table.md)
 - [US switch tables for game_CBDB0](game_cbdb0_jump_table.md)
+- [US sound-command switch table for game_CC4A0](game_cc4a0_jump_table.md)
 - [US format string and switch table for game_CCD00](game_ccd00_jump_table.md)
 - [US switch tables for game_C3E20](game_c3e20_jump_table.md)
 - [US game_C4DC0 command switch tables and constants](game_c4dc0_jump_tables.md)

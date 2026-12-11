@@ -47904,20 +47904,21 @@
       "symbol": "func_15184118"
     },
     {
-      "blocked": {
-        "reason": "Fresh target cannot enter a correct C loop with current callee contracts: raw returns values from func_1509F6B0 and matched func_1509F5A8, but existing same-source contracts are void. Starter contains M2C_ERROR reads from unset v0 and drops the final encoded return. Repairing the matched callee contract/body exceeds target-only edits. No candidate attempted.",
-        "recorded_revision": "working-tree"
-      },
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "current_differences": 0,
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 600,
-          "state": "blocked",
+          "state": "matched",
           "symbol": "func_1509EFF0",
           "vram": "0x1509EFF0"
         }
       },
-      "source": "src/game/game_CC4A0.c",
+      "source": "src/done/game/game_CC4A0.c",
       "symbol": "func_1509EFF0"
     },
     {
@@ -47935,7 +47936,7 @@
           "vram": "0x1509F248"
         }
       },
-      "source": "src/game/game_CC4A0.c",
+      "source": "src/done/game/game_CC4A0.c",
       "symbol": "func_1509F248"
     },
     {
@@ -47953,7 +47954,7 @@
           "vram": "0x1509F284"
         }
       },
-      "source": "src/game/game_CC4A0.c",
+      "source": "src/done/game/game_CC4A0.c",
       "symbol": "func_1509F284"
     },
     {
@@ -47971,7 +47972,7 @@
           "vram": "0x1509F33C"
         }
       },
-      "source": "src/game/game_CC4A0.c",
+      "source": "src/done/game/game_CC4A0.c",
       "symbol": "func_1509F33C"
     },
     {
@@ -47989,7 +47990,7 @@
           "vram": "0x1509F354"
         }
       },
-      "source": "src/game/game_CC4A0.c",
+      "source": "src/done/game/game_CC4A0.c",
       "symbol": "func_1509F354"
     },
     {
@@ -48007,7 +48008,7 @@
           "vram": "0x1509F47C"
         }
       },
-      "source": "src/game/game_CC4A0.c",
+      "source": "src/done/game/game_CC4A0.c",
       "symbol": "func_1509F47C"
     },
     {
@@ -48025,7 +48026,7 @@
           "vram": "0x1509F4E8"
         }
       },
-      "source": "src/game/game_CC4A0.c",
+      "source": "src/done/game/game_CC4A0.c",
       "symbol": "func_1509F4E8"
     },
     {
@@ -48043,7 +48044,7 @@
           "vram": "0x1509F5A8"
         }
       },
-      "source": "src/game/game_CC4A0.c",
+      "source": "src/done/game/game_CC4A0.c",
       "symbol": "func_1509F5A8"
     },
     {
@@ -48061,7 +48062,7 @@
           "vram": "0x1509F5F4"
         }
       },
-      "source": "src/game/game_CC4A0.c",
+      "source": "src/done/game/game_CC4A0.c",
       "symbol": "func_1509F5F4"
     },
     {
@@ -48079,7 +48080,7 @@
           "vram": "0x1509F660"
         }
       },
-      "source": "src/game/game_CC4A0.c",
+      "source": "src/done/game/game_CC4A0.c",
       "symbol": "func_1509F660"
     },
     {
@@ -48097,7 +48098,7 @@
           "vram": "0x1509F6B0"
         }
       },
-      "source": "src/game/game_CC4A0.c",
+      "source": "src/done/game/game_CC4A0.c",
       "symbol": "func_1509F6B0"
     },
     {
@@ -48115,7 +48116,7 @@
           "vram": "0x1509F6E8"
         }
       },
-      "source": "src/game/game_CC4A0.c",
+      "source": "src/done/game/game_CC4A0.c",
       "symbol": "func_1509F6E8"
     },
     {
@@ -48133,7 +48134,7 @@
           "vram": "0x1509F77C"
         }
       },
-      "source": "src/game/game_CC4A0.c",
+      "source": "src/done/game/game_CC4A0.c",
       "symbol": "func_1509F77C"
     },
     {
