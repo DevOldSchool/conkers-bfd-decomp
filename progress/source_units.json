@@ -17959,15 +17959,15 @@
         "func_15122440",
         "func_15122980"
       ],
-      "integration": "c",
+      "integration": "mixed",
       "regions": {
         "us": {
           "end": "0x122AE0",
           "start": "0x122440",
-          "state": "complete"
+          "state": "in_progress"
         }
       },
-      "source": "src/done/game/game_14F8F0.c"
+      "source": "src/game/game_14F8F0.c"
     },
     {
       "boundary_evidence": {

@@ -1236,6 +1236,8 @@ void *func_15162FAC(s32 arg0, u8 arg1, u8 arg2, u8 arg3,
     }
     return result;
 }
+// The callee is func_8000E770 (src/main/init_B1B0.c), defined with two
+// pointer arguments; func_151630F4 passes a null a0 and a1 (0x15163368/0x15163370).
 s32 func_1000E770(s32 *, s32 *);
 s32 func_151EF610(void);
 

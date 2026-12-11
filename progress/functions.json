@@ -91708,21 +91708,21 @@
       "symbol": "func_15102B38"
     },
     {
+      "deferred": {
+        "candidate_preserved": true,
+        "reason": "Review of PR #305: the if (1) block only steers uopt block boundaries; the ROM performs no such test, so no policy ruling covers it. Parked pending a maintainer ruling.",
+        "recorded_revision": "working-tree"
+      },
       "overlay": "game",
       "regions": {
         "us": {
-          "evidence": {
-            "current_differences": 0,
-            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
-            "verified_revision": "working-tree"
-          },
           "size_bytes": 1344,
-          "state": "matched",
+          "state": "raw_asm",
           "symbol": "func_15122440",
           "vram": "0x15122440"
         }
       },
-      "source": "src/done/game/game_14F8F0.c",
+      "source": "src/game/game_14F8F0.c",
       "symbol": "func_15122440"
     },
     {
@@ -91740,7 +91740,7 @@
           "vram": "0x15122980"
         }
       },
-      "source": "src/done/game/game_14F8F0.c",
+      "source": "src/game/game_14F8F0.c",
       "symbol": "func_15122980"
     },
     {

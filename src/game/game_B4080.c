@@ -2651,15 +2651,19 @@ s32 func_1508E89C(s32 arg0, s32 arg1) {
                 D_800D23B0->unk_18 &= ~(1 << arg0);
                 D_800D23B0->unk_18 |= 1 << arg1;
             }
+            // RULE-EXCEPTION: always-true test on inline array unk_9C, asm 1508E9A0 beqz $t8 tests its address
             if (D_800D23B0->unk_9C) {
                 D_800D23B0->unk_9C[arg0] = D_800D23B0->unk_9C[arg1];
             }
+            // RULE-EXCEPTION: always-true test on inline array unk_39C, asm 1508E9D0 beqz $t7 tests its address
             if (D_800D23B0->unk_39C) {
                 D_800D23B0->unk_39C[arg0] = D_800D23B0->unk_39C[arg1];
             }
+            // RULE-EXCEPTION: always-true test on inline array unk_3DC, asm 1508E9F0 beqz $t6 tests its address
             if (D_800D23B0->unk_3DC) {
                 D_800D23B0->unk_3DC[arg0] = D_800D23B0->unk_3DC[arg1];
             }
+            // RULE-EXCEPTION: always-true test on inline array unk_EB0, asm 1508EA0C beqz $t8 tests its address
             if (D_800D23B0->unk_EB0) {
                 D_800D23B0->unk_EB0[arg0] = D_800D23B0->unk_EB0[arg1];
                 if (D_800D23B0->unk_EB0[arg0] >= 0) {

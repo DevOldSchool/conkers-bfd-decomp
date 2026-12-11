@@ -17,18 +17,112 @@
  * Unmatched members use generated GLOBAL_ASM placeholders below.
  */
 
-typedef struct Game83300ZoneActor {
-    u8 unk_0[4];
-    u8 modelIndex;
-    u8 unk_5[0xF];
-    f32 x;
-    f32 y;
-    f32 z;
-    u8 unk_20[0xD4];
-    s32 flags;
-    u8 unk_F8[0x45];
+typedef struct Game83300Inner {
+    u8 pad0[0x28];
+    s32 field_28;
+    u8 pad2C[4];
+    s32 field_30;
+    s32 field_34;
+    u8 pad38[9];
+    u8 field_41;
+    u8 pad42[0x1CF];
+    u8 field_211;
+} Game83300Inner;
+
+typedef struct Game83300Actor {
+    s32 kind;
+    u8 modelIndex; /* +0x04: bank-01 model index; not an actor-instance ID. */
+    u8 pad5[0xF];
+    f32 unk_14;
+    f32 unk_18;
+    f32 unk_1C;
+    f32 unk_20;
+    f32 unk_24;
+    f32 vertical;
+    u8 pad2C[0xE];
+    u8 unk_3A;
+    u8 unk_3B;
+    f32 speed;
+    u8 pad40[0x25];
+    u8 unk_65;
+    u8 pad66[0x10];
+    u16 unk_76;
+    u8 pad78[0xC];
+    u16 field_84;
+    u8 pad86[4];
+    u8 unk_8A;
+    u8 pad8B[0x22];
+    u8 unk_AD;
+    u8 unk_AE[0x22];
+    u8 unk_D0;
+    u8 padD1[0x23];
+    s32 unk_F4;
+    s32 unk_F8;
+    u8 padFC[4];
+    u8 unk_100;
+    u8 pad101[3];
+    u8 unk_104;
+    u8 unk_105;
+    u8 unk_106;
+    u8 unk_107;
+    u8 unk_108;
+    u8 unk_109;
+    u8 unk_10A;
+    u8 unk_10B;
+    s16 unk_10C;
+    u8 unk_10E;
+    u8 unk_10F;
+    u8 pad110[8];
+    f32 unk_118;
+    u8 unk_11C[8];
+    u8 unk_124;
+    u8 unk_125;
+    u8 pad126;
+    u8 unk_127;
+    u8 pad128[0xF];
+    u8 unk_137;
+    u8 pad138[4];
+    u8 unk_13C;
     u8 unk_13D;
-} Game83300ZoneActor;
+    u8 pad13E[0xE];
+    f32 scale;
+    u8 pad150[0x34];
+    s32 unk_184;
+    u8 pad188[0x42];
+    u8 unk_1CA;
+    u8 pad1CB[5];
+    s8 pitch;
+    u8 pad1D1[0x47];
+    s32 unk_218;
+    s16 unk_21C;
+    u8 pad21E[5];
+    u8 mode;
+    u8 pad224[8];
+    u16 motion_flags;
+    u8 pad22E[4];
+    u8 unk_232;
+    u8 pad233[6];
+    u8 unk_239;
+    u8 pad23A;
+    u8 unk_23B;
+    u8 pad23C[8];
+    u16 animation;
+    u8 rate_flags;
+    u8 pad247[2];
+    u8 rate_low;
+    u8 pad24A[6];
+    u8 strength;
+    u8 pad251[0x7F];
+    Game83300Inner *field_2D0;
+    u8 pad2D4[0x28];
+    u8 unk_2FC;
+    u8 pad2FD[2];
+    u8 unk_2FF;
+    u8 pad300[0x18];
+    struct108 *camera;
+    struct Game83300ActorState *unk_31C;
+    u8 pad320[0xC];
+} Game83300Actor;
 
 typedef struct Game83300ZonePillar {
     s16 x;
@@ -48,7 +142,7 @@ extern Game83300ZoneSet *D_800D18B0;
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
 
-void func_15055E50(Game83300ZoneActor *actor, s32 zone) {
+void func_15055E50(Game83300Actor *actor, s32 zone) {
     Game83300ZonePillar *pillars;
     s32 i;
     s32 count;
@@ -66,17 +160,17 @@ void func_15055E50(Game83300ZoneActor *actor, s32 zone) {
     outside = TRUE;
     found = FALSE;
     if (actor->modelIndex == 0x3A) {
-        if (actor->x > 1200.0f) {
-            actor->x = 1200.0f;
+        if (actor->unk_14 > 1200.0f) {
+            actor->unk_14 = 1200.0f;
         }
-        if (actor->x < -1200.0f) {
-            actor->x = -1200.0f;
+        if (actor->unk_14 < -1200.0f) {
+            actor->unk_14 = -1200.0f;
         }
-        if (actor->z > 1200.0f) {
-            actor->z = 1200.0f;
+        if (actor->unk_1C > 1200.0f) {
+            actor->unk_1C = 1200.0f;
         }
-        if (actor->z < -1200.0f) {
-            actor->z = -1200.0f;
+        if (actor->unk_1C < -1200.0f) {
+            actor->unk_1C = -1200.0f;
         }
     }
     if (zone == 0 || D_800D18B0 == NULL || actor->unk_13D >= 100) {
@@ -94,17 +188,17 @@ void func_15055E50(Game83300ZoneActor *actor, s32 zone) {
     count = D_800D18B0[i].count;
     for (i = 0; i < count; i++) {
         if (outside || (pillars[i].radius & 0x8000)) {
-            if (pillars[i].y <= actor->y && actor->y <= pillars[i].y + pillars[i].height) {
+            if (pillars[i].y <= actor->unk_18 && actor->unk_18 <= pillars[i].y + pillars[i].height) {
                 radius = pillars[i].radius & 0x7FFF;
-                dx = actor->x - pillars[i].x;
-                dz = actor->z - pillars[i].z;
+                dx = actor->unk_14 - pillars[i].x;
+                dz = actor->unk_1C - pillars[i].z;
                 distSq = dx * dx + dz * dz + 0.1f;
                 if (pillars[i].radius & 0x8000) {
                     if (distSq < radius * radius) {
                         scale = 1.0f / sqrtf(distSq);
-                        actor->x = pillars[i].x + dx * scale * radius;
-                        actor->z = pillars[i].z + dz * scale * radius;
-                        actor->flags |= 0x2000;
+                        actor->unk_14 = pillars[i].x + dx * scale * radius;
+                        actor->unk_1C = pillars[i].z + dz * scale * radius;
+                        actor->unk_F4 |= 0x2000;
                     }
                 } else {
                     found = TRUE;
@@ -122,9 +216,9 @@ void func_15055E50(Game83300ZoneActor *actor, s32 zone) {
     }
     if (outside && found) {
         // RULE-EXCEPTION: uninitialised read, bestX/bestZ are stored only when a pillar is closer than best (0x150560F4 swc1 $ft0,0x40($sp), 0x150560FC swc1 $ft3,0x3C($sp)) but 0x15056114 lwc1 $ft0,0x40($sp) and 0x15056120 lwc1 $ft2,0x3C($sp) also run when found is set without one; initialising them to 0.0f scores 600
-        actor->x = bestX;
-        actor->z = bestZ;
-        actor->flags |= 0x2000;
+        actor->unk_14 = bestX;
+        actor->unk_1C = bestZ;
+        actor->unk_F4 |= 0x2000;
     }
 }
 extern f32 D_80099440;
@@ -907,113 +1001,6 @@ void func_15056B08(Game83300AiActor *arg0) {
         arg0->unk_B8 += angleDeg;
     }
 }
-typedef struct Game83300Inner {
-    u8 pad0[0x28];
-    s32 field_28;
-    u8 pad2C[4];
-    s32 field_30;
-    s32 field_34;
-    u8 pad38[9];
-    u8 field_41;
-    u8 pad42[0x1CF];
-    u8 field_211;
-} Game83300Inner;
-
-typedef struct Game83300Actor {
-    s32 kind;
-    u8 modelIndex; /* +0x04: bank-01 model index; not an actor-instance ID. */
-    u8 pad5[0xF];
-    f32 unk_14;
-    f32 unk_18;
-    f32 unk_1C;
-    f32 unk_20;
-    f32 unk_24;
-    f32 vertical;
-    u8 pad2C[0xE];
-    u8 unk_3A;
-    u8 unk_3B;
-    f32 speed;
-    u8 pad40[0x25];
-    u8 unk_65;
-    u8 pad66[0x10];
-    u16 unk_76;
-    u8 pad78[0xC];
-    u16 field_84;
-    u8 pad86[4];
-    u8 unk_8A;
-    u8 pad8B[0x22];
-    u8 unk_AD;
-    u8 unk_AE[0x22];
-    u8 unk_D0;
-    u8 padD1[0x23];
-    s32 unk_F4;
-    s32 unk_F8;
-    u8 padFC[4];
-    u8 unk_100;
-    u8 pad101[3];
-    u8 unk_104;
-    u8 unk_105;
-    u8 unk_106;
-    u8 unk_107;
-    u8 unk_108;
-    u8 unk_109;
-    u8 unk_10A;
-    u8 unk_10B;
-    s16 unk_10C;
-    u8 unk_10E;
-    u8 unk_10F;
-    u8 pad110[8];
-    f32 unk_118;
-    u8 unk_11C[8];
-    u8 unk_124;
-    u8 unk_125;
-    u8 pad126;
-    u8 unk_127;
-    u8 pad128[0xF];
-    u8 unk_137;
-    u8 pad138[4];
-    u8 unk_13C;
-    u8 unk_13D;
-    u8 pad13E[0xE];
-    f32 scale;
-    u8 pad150[0x34];
-    s32 unk_184;
-    u8 pad188[0x42];
-    u8 unk_1CA;
-    u8 pad1CB[5];
-    s8 pitch;
-    u8 pad1D1[0x47];
-    s32 unk_218;
-    s16 unk_21C;
-    u8 pad21E[5];
-    u8 mode;
-    u8 pad224[8];
-    u16 motion_flags;
-    u8 pad22E[4];
-    u8 unk_232;
-    u8 pad233[6];
-    u8 unk_239;
-    u8 pad23A;
-    u8 unk_23B;
-    u8 pad23C[8];
-    u16 animation;
-    u8 rate_flags;
-    u8 pad247[2];
-    u8 rate_low;
-    u8 pad24A[6];
-    u8 strength;
-    u8 pad251[0x7F];
-    Game83300Inner *field_2D0;
-    u8 pad2D4[0x28];
-    u8 unk_2FC;
-    u8 pad2FD[2];
-    u8 unk_2FF;
-    u8 pad300[0x18];
-    struct108 *camera;
-    struct Game83300ActorState *unk_31C;
-    u8 pad320[0xC];
-} Game83300Actor;
-
 
 extern s32 D_800418B0[][16];
 extern u8 D_800419A0;
@@ -1288,7 +1275,7 @@ void func_15058F24(Game83300Actor *arg0, f32 arg1, f32 scale) {
     }
 }
 void func_150511E8(u8 *);
-void func_15055E50(Game83300ZoneActor *, s32);
+void func_15055E50(Game83300Actor *, s32);
 void func_15056150(void *);
 void func_15056258(void *);
 void func_15058898(u8 *, f32);
@@ -1321,7 +1308,7 @@ void func_15059140(u8 *arg0) {
         func_1505A770(arg0);
     }
     func_1505D6F0(arg0, D_800C3E78);
-    func_15055E50((Game83300ZoneActor *)arg0, arg0[0x1E4]);
+    func_15055E50((Game83300Actor *)arg0, arg0[0x1E4]);
     if (arg0[4] == 8) {
         func_15056150(arg0);
     }

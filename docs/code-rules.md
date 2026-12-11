@@ -94,7 +94,7 @@ A rename alone never counts as a match.
 ```sh
 ./conker rules                       # summary: both numbers and per-rule counts
 ./conker rules --pending             # one line per MATCH-PENDING function and its rules
-./conker rules --findings src/game/game_100810.c
+./conker rules --findings src/game/game_B4080.c
 ./conker rules --advisory --max-lines 200
 ```
 

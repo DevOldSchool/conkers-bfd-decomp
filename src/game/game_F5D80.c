@@ -418,7 +418,7 @@ s32 func_150CA07C(void *arg0) {
     return 1;
 }
 f32 func_150ADA68(void);
-void func_1514C678(f32, f32, f32, f32, s32, s32, s32, s32, s32, f32, s32, s32);
+void func_1514C678(f32, f32, f32, f32, s16, s16, s16, u8, s32, f32, s32, u8);
 
 typedef struct GameF5D80Sprite {
     s32 flags;
