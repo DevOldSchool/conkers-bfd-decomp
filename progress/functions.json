@@ -29928,17 +29928,16 @@
       "symbol": "func_150195A0"
     },
     {
-      "deferred": {
-        "candidate_preserved": true,
-        "current_score": 1285,
-        "reason": "register-only cascade: candidate keeps &D_80082F90 in t1 across the BEAC0 arm (one extra long-lived temp); permuter 370 only via no-op 'if (!D_80082F90 && !D_80082F90) {}' fake (rejected)",
-        "recorded_revision": "working-tree"
-      },
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "current_differences": 0,
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 700,
-          "state": "raw_asm",
+          "state": "matched",
           "symbol": "func_150198FC",
           "vram": "0x150198FC"
         }
@@ -45070,17 +45069,16 @@
       "symbol": "func_151EC1F0"
     },
     {
-      "deferred": {
-        "candidate_preserved": true,
-        "current_score": 3247,
-        "reason": "Three bounded manual candidates: best CURRENT 3247 restored, including nonvolatile ramp declaration. Existing command structure, full 16-byte option records and audited one-pointer helpers retained; second argument of EEBE8 stays a full word. Frame 0x30 and tail registers agree, but global-address reuse, cursor folding and initial register ownership differ. Final incoming-cursor/volatile-ramp revision worsened to 4508.",
-        "recorded_revision": "working-tree"
-      },
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "current_differences": 0,
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 608,
-          "state": "raw_asm",
+          "state": "matched",
           "symbol": "func_151EC3E8",
           "vram": "0x151EC3E8"
         }
@@ -76627,8 +76625,13 @@
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "current_differences": 0,
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 2044,
-          "state": "raw_asm",
+          "state": "matched",
           "symbol": "func_151E43DC",
           "vram": "0x151E43DC"
         }
@@ -77260,8 +77263,13 @@
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "current_differences": 0,
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 1376,
-          "state": "raw_asm",
+          "state": "matched",
           "symbol": "func_15112520",
           "vram": "0x15112520"
         }
