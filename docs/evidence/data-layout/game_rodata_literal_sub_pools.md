@@ -47,9 +47,10 @@ ROM SHA1 `4cbadd3c4e0729dec46af64ad018050eada4f47a`, game-data base
 | --- | --- | --- | --- | --- | --- |
 | game_83300 | 0x0 | 0x4 | 0x800994A4 | pool (func_15058F24) | `3F19999A` (0.6) |
 | game_83300 | 0x4 | 0xC | 0x800994DC | pool (func_1505A770) | `3DCCCCCD 3D4CCCCD 3D4CCCCD` |
-| game_83300 | 0x10 | 0x8 | 0x8009962C | pool (func_1505F188) | `C61C4000 40533333` (-10000.0, 3.3) |
-| game_83300 | 0x18 | 0x4 | 0x8009968C | pool (func_150611E8) | `3B23D70A` (0.0025) |
-| game_83300 | 0x1C | 0x4 | 0x80099694 | pool (func_150623F4) | `469C4000` (20000.0) |
+| game_83300 | 0x10 | 0xEC | 0x80099540 | table, sites 0x8CF4 / 0x8CFC | 59 targets ([func_1505E874](game_83300_jump_table.md)) |
+| game_83300 | 0xFC | 0x8 | 0x8009962C | pool (func_1505F188) | `C61C4000 40533333` (-10000.0, 3.3) |
+| game_83300 | 0x104 | 0x4 | 0x8009968C | pool (func_150611E8) | `3B23D70A` (0.0025) |
+| game_83300 | 0x108 | 0x4 | 0x80099694 | pool (func_150623F4) | `469C4000` (20000.0) |
 | blood | 0x0 | 0x204 | 0x800A4350 | table, sites 0x1C / 0x24 | `d321edfc…19b509` |
 | blood | 0x204 | 0x5C | 0x800A4554 | table, sites 0x3C / 0x44 | `5147d2f6…6188c3` |
 | blood | 0x260 | 0x64 | 0x800A45B8 | pool (func_151356D4, func_15135DD0, func_15136404) | 8 + 13 + 4 words (round-23, round-31, below) |
@@ -246,6 +247,13 @@ keep their runtime addresses.
   unchanged runtime addresses. The object `.rodata` stays 0x20 bytes, now all
   payload. The words 0x800994A8..0x800994DB belong to other functions and keep
   their extern symbols.
+  `func_1505E874` adds the unit's first jump table: its 59-entry kind switch
+  at 0x80099540 ([record](game_83300_jump_table.md)). The function lies between
+  `func_1505A770` and `func_1505F188`, so the table takes object offset 0x10
+  (`.rodata.83300_10`) and the three later pools move to offsets 0xFC, 0x104
+  and 0x108 (`.rodata.83300_fc`, `_104`, `_108`) at unchanged runtime
+  addresses. The object `.rodata` is now 0x110 bytes: 0x10C of payload and 4
+  zero alignment bytes.
 - **blood:** `func_1513A48C` loads 0.07, -1.004, 0.254 and 23.446 from text
   offsets 0x6420..0x64A0. `func_1513A5E0` loads 0.0201, -0.43, 0.272 and
   20.187 from 0x657C..0x65EC, after its `scale` (4.0f, a `lui` immediate) and
