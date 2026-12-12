@@ -2287,7 +2287,7 @@
       },
       {
         "address": "0x800A05A0",
-        "section": ".rodata.f5d80_c",
+        "section": ".rodata.f5d80_44",
         "owner": {
           "sources": [
             "src/game/game_F5D80.c",

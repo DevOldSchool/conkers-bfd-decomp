@@ -10,11 +10,6 @@
 /*
  * Reviewed source unit: src/game/game_F5D80.c
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_radial_composite_effect.md
- *
- * TODO: Implement these source-unit functions:
- * - func_150C8DB8
- *
- * Unmatched members use generated GLOBAL_ASM placeholders below.
  */
 
 void *func_10022EC0(void *, const void *, u32);
@@ -22,12 +17,8 @@ f32 func_15047D60(f32);
 f32 func_15047C00(f32);
 extern f32 D_800A0528;
 
-typedef struct GameF5D80RingVertex {
-    u8 unk_00[0x10];
-} GameF5D80RingVertex;
-
 typedef struct GameF5D80RingVertexPair {
-    GameF5D80RingVertex v[2];
+    Vtx_t v[2];
 } GameF5D80RingVertexPair;
 
 typedef struct GameF5D80RadialDesc {
@@ -65,8 +56,7 @@ typedef struct GameF5D80RadialEffect {
     s16 duration;
     u8 pad4E[2];
     f32 pending;
-    GameF5D80RingVertex *unk_54;
-    GameF5D80RingVertex *unk_58;
+    Vtx_t *vertices[2];
     u8 unk_05C[0x304];
     f32 (*unk_360)[2];
     void *unk_364;
@@ -86,8 +76,8 @@ void *func_150C88D0(GameF5D80RadialDesc *arg0, s32 arg1, u8 arg2, s32 arg3) {
     }
     func_10022EC0(&effect->x, arg0, sizeof(GameF5D80RadialDesc));
     effect->unk_360 = effect->unk_368;
-    effect->unk_54 = (GameF5D80RingVertex *)&effect->unk_368[arg0->segments];
-    effect->unk_58 = (GameF5D80RingVertex *)&effect->unk_368[arg0->segments] + 5 + arg0->segments * 5;
+    effect->vertices[0] = (Vtx_t *)&effect->unk_368[arg0->segments];
+    effect->vertices[1] = (Vtx_t *)&effect->unk_368[arg0->segments] + 5 + arg0->segments * 5;
     effect->unk_364 = (GameF5D80RingVertexPair *)&effect->unk_368[arg0->segments] + 5 + arg0->segments * 5;
     effect->size = 0.0f;
     effect->radius = 0.0f;
@@ -174,7 +164,231 @@ void func_150C8A68(GameF5D80RadialEffect *arg0) {
         func_1516972C(arg0);
     }
 }
-#pragma GLOBAL_ASM("asm/nonmatchings/game_F5D80/func_150C8DB8.s")
+typedef struct GameF5D80List {
+    s32 count;
+    u8 *items;
+} GameF5D80List;
+
+extern GameF5D80List D_80088820;
+s32 func_1510D0EC(s32, s32 *, s32, s32);
+void func_150CCD90(f32, f32 *, f32 *, f32 *);
+Gfx *func_15142B7C(Gfx *, s32, s32);
+Gfx *func_15142C10(Gfx *, s32, s32, s32, s32, u8 *);
+Gfx *func_15142CF0(Gfx *, s32, s32, s32, s32, s32, s32, u8 *);
+Gfx *func_1513F4E4(Gfx *, u8, u8 *);
+Gfx *func_15142FBC(Gfx *, s32, s32, u8 *);
+extern s32 D_800A4AC8[][2];
+extern s32 *D_80090E84;
+extern u8 D_800BE9C0;
+
+Gfx *func_150C8DB8(Gfx *gdl, void *arg1, s16 arg2) {
+    // RULE-EXCEPTION: once-used copy, the handler views its void * argument as the effect (0x150C8DC8 or $s6,$a1,$zero); a GameF5D80RadialEffect * parameter used directly scores 2645
+    GameF5D80RadialEffect *effect = arg1;
+    s32 size;
+    u8 changed;
+    s32 image;
+    s32 count;
+    s32 segment;
+    s32 j;
+    s32 texture;
+
+    {
+        s32 mode;
+
+        changed = 1;
+        count = 0;
+        gdl = func_15142B7C(gdl, 0x200205, 0x70400);
+        gdl = func_15142C10(gdl, 0xFF, 0xFF, 0xFF, 0xFF, &changed);
+        gdl = func_15142CF0(gdl, 0xF2, 0, 0xFF, 0xFF, 0xFF, 0xFF, &changed);
+        gdl = func_1513F4E4(gdl, 0x21, &changed);
+        mode = D_800A4AC8[14][0] | D_800A4AC8[14][1];
+        gdl = func_15142FBC(gdl, 0x1DACA0, mode, &changed);
+    }
+    // RULE-EXCEPTION: frame, texture has its own home; passing *D_80090E84 directly makes the frame 0x1B0 not 0x1B8 (0x150C8DB8 addiu sp,sp,-440) and scores 148
+    texture = *D_80090E84;
+    image = func_1510D0EC(texture, &size, 3, 0);
+    gSPTexture(gdl++, 0xFFFF, 0xFFFF, 0, G_TX_RENDERTILE, G_ON);
+    gDPSetTextureImage(gdl++, G_IM_FMT_CI, G_IM_SIZ_16b, 1, image);
+    gDPSetTile(gdl++, G_IM_FMT_CI, G_IM_SIZ_16b, 0, 0, G_TX_LOADTILE, 0, 0, 0, 0, 0, 0, 0);
+    gDPLoadBlock(gdl++, G_TX_LOADTILE, 0, 0, 0x3EF, 0);
+    gDPSetTile(gdl++, G_IM_FMT_CI, G_IM_SIZ_4b, 2, 0, 1, 0, 0, 6, 0, 0, 5, 0);
+    gDPSetTileSize(gdl++, 1, 0x402, 0x402, 0x47E, 0x4FE);
+    gDPSetTile(gdl++, G_IM_FMT_CI, G_IM_SIZ_4b, 1, 128, 2, 0, 0, 5, 1, 0, 4, 1);
+    gDPSetTileSize(gdl++, 2, 0x202, 0x202, 0x23E, 0x27E);
+    gDPSetTile(gdl++, G_IM_FMT_CI, G_IM_SIZ_4b, 1, 160, 3, 0, 0, 4, 2, 0, 3, 2);
+    gDPSetTileSize(gdl++, 3, 0x102, 0x102, 0x11E, 0x13E);
+    gDPSetTile(gdl++, G_IM_FMT_CI, G_IM_SIZ_4b, 1, 176, 4, 0, 0, 3, 3, 0, 2, 3);
+    gDPSetTileSize(gdl++, 4, 0x82, 0x82, 0x8E, 0x9E);
+    gDPSetTile(gdl++, G_IM_FMT_CI, G_IM_SIZ_4b, 1, 184, 5, 0, 0, 2, 4, 0, 1, 4);
+    gDPSetTileSize(gdl++, 5, 0x42, 0x42, 0x46, 0x4E);
+    gDPSetTile(gdl++, G_IM_FMT_IA, G_IM_SIZ_4b, 2, 188, 0, 0, 0, 5, 15, 0, 5, 15);
+    gDPSetTileSize(gdl++, 0, 0x802, 0x802, 0x87E, 0x87E);
+    gDPSetTextureImage(gdl++, G_IM_FMT_RGBA, G_IM_SIZ_16b, 1, size + image - 0x20);
+    gDPSetTile(gdl++, G_IM_FMT_IA, G_IM_SIZ_4b, 0, 256, 6, 0, 0, 0, 0, 0, 0, 0);
+    gDPLoadSync(gdl++);
+    gDPLoadTLUTCmd(gdl++, 6, 15);
+    gSPTexture(gdl++, 0xFFFF, 0xFFFF, 4, G_TX_RENDERTILE, G_ON);
+    {
+        Vtx_t *vertices;
+
+        {
+            f32 dirX;
+            f32 dirZ;
+
+
+            dirX = effect->unk_360[0][0];
+            dirZ = effect->unk_360[0][1];
+            segment = 0;
+            vertices = effect->vertices[D_800BE9C0];
+            {
+                f32 centerX;
+                f32 centerZ;
+                s32 inside;
+                f32 distance;
+
+            centerX = effect->x + effect->radius * dirX;
+            centerZ = effect->z + effect->radius * dirZ;
+            // RULE-EXCEPTION: frame, the first ring names distance, offsetX, offsetZ, u and v where the later rings compute in place: the reference frame is 0x1B8 and without the five locals it is 0x1A0 (score 308); without distance 160, without the offsets 114, without u and v 94
+            distance = centerX * centerX + centerZ * centerZ;
+            if (distance < 10894295.0f) {
+                inside = 1;
+            } else {
+                inside = 0;
+            }
+            for (j = 0; j < D_80088820.count; j++) {
+                f32 along;
+                f32 lift;
+                f32 height;
+                f32 y;
+                f32 x;
+                f32 z;
+                f32 u;
+                f32 v;
+                f32 offsetX;
+                f32 offsetZ;
+
+                // RULE-EXCEPTION: R4, the pair table is indexed as bytes (0x150C91F4 sll $t4,$s1,3 inside the loop); a typed pair pointer is strength-reduced and scores 5203, f32 items[j << 1] 1260
+                along = ((f32 *)(D_80088820.items + (j << 3)))[0] * effect->size;
+                lift = ((f32 *)(D_80088820.items + (j << 3)))[1] * effect->size;
+                if (inside) {
+                    height = lift;
+                } else {
+                    height = 0.0f;
+                }
+                offsetX = along * dirX;
+                offsetZ = along * dirZ;
+                x = centerX + offsetX;
+                // RULE-EXCEPTION: in-place update, the reference adds effect->y to the height register (0x150C9248 add.s $f2,$f16,$f4); height + effect->y scores 30 (operands swapped), here and in the later rings
+                y = height;
+                y += effect->y;
+                z = centerZ + offsetZ;
+                vertices[count].ob[0] = x;
+                vertices[count].ob[1] = y;
+                vertices[count].ob[2] = z;
+                u = x * 0.03988662f + z * 0.03713737f + 110.230064f;
+                v = x * 0.054123953f + z * -0.058144543f + 50.14429f;
+                vertices[count].tc[0] = -(u * 32.0f);
+                vertices[count].tc[1] = -(v * 32.0f);
+                {
+                    f32 red;
+                    f32 green;
+                    f32 blue;
+
+                    func_150CCD90(z, &red, &green, &blue);
+                    vertices[count].cn[0] = red;
+                    vertices[count].cn[1] = green;
+                    vertices[count].cn[2] = blue;
+                }
+                if (inside) {
+                    vertices[count].cn[3] = 0xFF;
+                } else {
+                    vertices[count].cn[3] = 0;
+                }
+                count++;
+            }
+            }
+        }
+        for (; segment < effect->segments; segment++) {
+            s32 index;
+            f32 dirX;
+            f32 dirZ;
+
+            index = (segment + 1 == effect->segments) ? 0 : segment + 1;
+            dirX = effect->unk_360[index][0];
+            dirZ = effect->unk_360[index][1];
+            {
+                f32 centerX;
+                f32 centerZ;
+                s32 inside;
+
+            centerX = effect->x + effect->radius * dirX;
+            centerZ = effect->z + effect->radius * dirZ;
+            if (centerX * centerX + centerZ * centerZ < 10894295.0f) {
+                inside = 1;
+            } else {
+                inside = 0;
+            }
+            for (j = 0; j < D_80088820.count; j++) {
+                f32 along;
+                f32 lift;
+                f32 height;
+                f32 y;
+                f32 x;
+                f32 z;
+
+                along = ((f32 *)(D_80088820.items + (j << 3)))[0] * effect->size;
+                lift = ((f32 *)(D_80088820.items + (j << 3)))[1] * effect->size;
+                if (inside) {
+                    height = lift;
+                } else {
+                    height = 0.0f;
+                }
+                // RULE-EXCEPTION: in-place update, the reference adds the offsets to the centre registers (0x150C95D4 add.s $f0,$f20,$f4; 0x150C95E4 add.s $f12,$f22,$f10); centerX + along * dirX scores 30 (operands swapped)
+                x = centerX;
+                x += along * dirX;
+                y = height;
+                y += effect->y;
+                z = centerZ;
+                z += along * dirZ;
+                vertices[count].ob[0] = x;
+                vertices[count].ob[1] = y;
+                vertices[count].ob[2] = z;
+                vertices[count].tc[0] = -((x * 0.03988662f + z * 0.03713737f + 110.230064f) * 32.0f);
+                vertices[count].tc[1] = -((x * 0.054123953f + z * -0.058144543f + 50.14429f) * 32.0f);
+                {
+                    f32 red;
+                    f32 green;
+                    f32 blue;
+
+                    func_150CCD90(z, &red, &green, &blue);
+                    vertices[count].cn[0] = red;
+                    vertices[count].cn[1] = green;
+                    vertices[count].cn[2] = blue;
+                }
+                if (inside) {
+                    vertices[count].cn[3] = 0xFF;
+                } else {
+                    vertices[count].cn[3] = 0;
+                }
+                count++;
+            }
+            }
+            {
+                s32 vertexCount;
+                s32 first;
+
+                vertexCount = D_80088820.count * 2;
+                first = count - vertexCount;
+                gSPVertex(gdl++, &effect->vertices[D_800BE9C0][first], vertexCount, 0);
+                for (j = 0; j < D_80088820.count - 1; j++) {
+                    gSP1Triangle(gdl++, j, j + 1, j + D_80088820.count + 1, 0);
+                    gSP1Triangle(gdl++, j, j + D_80088820.count + 1, j + D_80088820.count, 0);
+                }
+            }
+        }
+    }
+    return gdl;
+}
 typedef struct GameF5D80Vector {
     f32 values[3];
 } GameF5D80Vector;
@@ -807,11 +1021,6 @@ s32 func_150CB008(void *arg0) {
  * This unit's complete .data section, 0x80088820-0x80088868 plus end-of-object padding to 0x80088870.
  * Evidence: docs/evidence/data-layout/game_unit_data.md
  */
-typedef struct GameF5D80List {
-    s32 count;
-    void *items;
-} GameF5D80List;
-
 extern Mtx D_80089470;
 extern u8 D_800A0500[];
 

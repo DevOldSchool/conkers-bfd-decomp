@@ -8778,15 +8778,15 @@
         "func_150CADD0",
         "func_150CB008"
       ],
-      "integration": "mixed",
+      "integration": "c",
       "regions": {
         "us": {
           "end": "0xCB0E0",
           "start": "0xC88D0",
-          "state": "in_progress"
+          "state": "complete"
         }
       },
-      "source": "src/game/game_F5D80.c"
+      "source": "src/done/game/game_F5D80.c"
     },
     {
       "boundary_evidence": {

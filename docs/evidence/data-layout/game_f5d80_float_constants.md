@@ -16,8 +16,8 @@ The words were read from the checksum-validated US ROM with
 `build/us/manual-attempts/nov02/lit.py` (the `rom_game_data` view of
 `scripts/verify_game_rodata.py`). `0x800A0528` (`40C90FDB`) is the separate
 literal of `func_150C88D0`, which still reads it through the extern
-`D_800A0528`; `0x800A0538` (`4B263BD7`) starts the literals of the unmatched
-`func_150C8DB8`. No other reference function reads the three words. `1.0f` is
+`D_800A0528`; `0x800A0538` (`4B263BD7`) starts the literals of
+`func_150C8DB8` (matched in round-40). No other reference function reads the three words. `1.0f` is
 built with `lui`/`mtc1` and adds no rodata.
 
 The generated `game_F5D80.o` has rodata `40c90fdb4b263bd73f360b61` followed
@@ -27,8 +27,9 @@ the scale inside the loop; the literals give the reference's hoisted
 `$f26`/`$f24` loads.
 
 The mapping in `config/game/us-rodata.ld` places the range at `0x800A052C`
-as informational data with `SUBALIGN(4)` and a 0xC-byte section-size
-assertion (since round-39 it is `.rodata.f5d80_0`, the first range of the split
+as informational data with `SUBALIGN(4)` and a section-size
+assertion (0xC bytes at first; 0x44 since round-40, when `func_150C8DB8`'s 14 words joined
+the range; since round-39 it is `.rodata.f5d80_0`, the first range of the split
 described in [game_rodata_literal_sub_pools.md](game_rodata_literal_sub_pools.md)); `scripts/trim_game_rodata.py` drops the zero tail. Focused
 matching, source-unit integration and clean batch verification remain
 separate required checks.
