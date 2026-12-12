@@ -32776,17 +32776,16 @@
       "symbol": "func_1515C2F0"
     },
     {
-      "deferred": {
-        "candidate_preserved": true,
-        "current_score": 10,
-        "reason": "Block-scoped point = points + index cursor in the loop fixes the frame (0x40) and every stack slot: CURRENT 47 -> 10. Only residual: the loop address is emitted as addu t6,a3 (index*16 + points) instead of the ROM's addu a3,t6; &points[index], points + index, index + points, index types s32/int/u32 and statement forms all keep it. Candidate for a permute run if approved.",
-        "recorded_revision": "working-tree"
-      },
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "current_differences": 0,
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 428,
-          "state": "raw_asm",
+          "state": "matched",
           "symbol": "func_1515C388",
           "vram": "0x1515C388"
         }
