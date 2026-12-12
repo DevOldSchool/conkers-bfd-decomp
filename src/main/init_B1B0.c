@@ -1152,7 +1152,7 @@ void func_8000D2F8(s32 arg0, f32 arg1, f32 arg2, f32 arg3) {
         }
     }
 }
-extern s8 D_80041F00;
+extern u8 D_80041F00;
 extern u16 D_800427F4;
 s32 func_851F2CDC(void);
 void func_8000CEAC(s32);
@@ -1561,7 +1561,7 @@ void func_8000E17C(void) {
         index++;
     } while ((SequenceRecordState *)D_80041E58 != &D_800419A8[index]);
 }
-extern s8 D_80041F00;
+extern u8 D_80041F00;
 
 void func_8000E2F4(s32 arg0) {
     s32 i;

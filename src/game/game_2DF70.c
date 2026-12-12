@@ -529,7 +529,7 @@ void func_10004074(s32);
 extern s32 D_800DBE4C;
 extern void *D_800DBE08[];
 extern s32 D_800B0DD4;
-extern s16 D_800B0DD8;
+extern u16 D_800B0DD8;
 
 void func_15001BC8(s32 arg0, s16 *arg1, s16 *arg2) {
     s16 *sp20;

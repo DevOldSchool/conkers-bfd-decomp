@@ -12,8 +12,8 @@
  */
 
 extern s32 D_800BE570;
-extern s8 D_800BE574;
-extern s8 D_800BE575;
+extern u8 D_800BE574;
+extern u8 D_800BE575;
 
 typedef s32 (*Game40490SimpleCallback)(u8 *);
 

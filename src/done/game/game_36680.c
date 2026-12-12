@@ -961,11 +961,11 @@ void func_1500BE40(s32 arg0) {
     D_800DDD0C = 0x6E;
 }
 /* Call context: func_1500BE40: unique active project prototype */
-extern s8 D_8008CEB0;
+extern u8 D_8008CEB0;
 extern s32 D_800DDC00;
 extern s32 D_800DDC04;
 extern s32 D_800DDC08;
-extern s8 D_800DDD1C;
+extern u8 D_800DDD1C;
 extern s32 D_800DDD20;
 
 void func_1500BE68(void) {

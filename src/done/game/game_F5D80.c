@@ -656,7 +656,7 @@ void func_151942B0(s32, s32, s32);
 void *func_1513C5B0(void *, void *, u8, u8, f32, f32, f32, f32, f32, u8, u8, s32, u8, s32);
 void func_150CA930(void *);
 extern s32 D_800BE9E8;
-extern s16 D_800C3E7C;
+extern u16 D_800C3E7C;
 
 void func_150CA150(struct127 *arg0) {
     Vec3f pos;

@@ -36,7 +36,7 @@ void func_1000E40C(s32, s32);
 s32 func_1000E46C(s32, s32, s32, s32);
 s32 func_1000B548(s32 *);
 void func_10017944(s32, s32);
-extern s8 D_80041F00;
+extern u8 D_80041F00;
 extern s32 D_80041F04;
 extern s32 D_80041F08;
 extern s32 D_80041F0C;

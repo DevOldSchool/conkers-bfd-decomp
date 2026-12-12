@@ -951,7 +951,7 @@ typedef struct Game64120ModelDesc {
     s16 height;
     u8 unk_02[0x24];
     u8 block;
-    u8 unk_27[9];
+    s8 unk_27[9];
     s8 radius;
     u8 unk_31[9];
     u8 width;

@@ -172,7 +172,7 @@ extern s32 D_800D2C9C;
 extern u8 D_800D2DA8;
 extern u8 D_800D2DA9;
 extern u8 D_800D2DAA;
-extern s8 D_800D2DAB;
+extern u8 D_800D2DAB;
 extern s16 D_800DD1BC;
 extern s16 D_800DD1C8;
 extern s16 D_800DD1CA;

@@ -163,7 +163,7 @@ void func_151298C0(u8 *, s16, void *);
 extern s32 D_80089520, D_80089524[], D_80089534[];
 extern void *D_800B0DF0;
 extern s32 D_800BE624;
-extern s8 D_800C3671;
+extern u8 D_800C3671;
 extern u8 D_800CC2D0[];
 
 void func_150054C4(u8 *view, u32 index, s16 resource, s32 mode) {

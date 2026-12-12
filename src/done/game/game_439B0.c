@@ -6,8 +6,8 @@
  */
 
 void func_100226F0(void *, s32);
-extern s8 D_800D1940;
-extern s8 D_800D1941;
+extern u8 D_800D1940;
+extern u8 D_800D1941;
 extern s32 D_800D1944;
 extern s32 D_800D1948;
 extern s32 D_800D194C;
@@ -16,8 +16,8 @@ extern u8 D_800D1958[];
 extern f32 D_800D1988;
 extern f32 D_800D198C;
 extern f32 D_800D1990;
-extern s8 D_800D1994;
-extern s8 D_800D1995;
+extern u8 D_800D1994;
+extern u8 D_800D1995;
 extern s32 D_800D1998;
 
 void func_15016500(void) {

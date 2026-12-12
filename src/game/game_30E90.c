@@ -43,7 +43,7 @@ void func_15116110(void *);
 extern u8 **D_80089250[];
 extern f32 D_800959D0, D_800959D4;
 extern u8 D_800BE9C0;
-extern s16 D_800D37E0;
+extern u16 D_800D37E0;
 extern u8 D_800DBF08[], D_800DBF48[];
 extern s32 D_800DBEF0;
 

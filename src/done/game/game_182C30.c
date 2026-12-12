@@ -14,7 +14,7 @@
 typedef struct Game182C30Effect {
     u8 pad0[0xE];
     s16 fieldE;
-    s8 field10;
+    u8 field10;
     u8 field11;
     u8 field12;
     u8 pad13;

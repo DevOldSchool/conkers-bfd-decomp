@@ -336,7 +336,7 @@ void func_15095D0C(s32 arg0, void *arg1) {
 #pragma GLOBAL_ASM("asm/nonmatchings/game_C2350/func_15095D34.s")
 #pragma GLOBAL_ASM("asm/nonmatchings/game_C2350/func_1509629C.s")
 extern s32 D_80087408;
-extern s8 D_800D2DAB;
+extern u8 D_800D2DAB;
 
 GameC2350Command *func_15096934(GameC2350Command *arg0) {
     { GameC2350Command *command = arg0++; command->w0 = 0xDE000000; command->w1 = (u32)&D_80087408; }

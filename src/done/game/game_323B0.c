@@ -6,7 +6,7 @@
  */
 
 extern s32 D_800C3EE0;
-extern s8 D_800C4000;
+extern u8 D_800C4000;
 
 void func_15004F00(void) {
     D_800C3EE0 = 0;

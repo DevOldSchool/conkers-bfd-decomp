@@ -118,8 +118,8 @@ Game203340Command *func_151D6418(Game203340Command *arg0, s32 arg1, s32 arg2, s3
 void func_100043B4(void *, s32);
 extern u8 D_80038080;
 extern s32 D_800BE570;
-extern s8 D_800BE574;
-extern s8 D_800BE575;
+extern u8 D_800BE574;
+extern u8 D_800BE575;
 extern s32 D_800BE9F0;
 
 void func_151D66F0(s32 arg0, s32 arg1) {

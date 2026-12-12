@@ -78,7 +78,7 @@ extern u8 D_800CC4B3[];
 extern u8 D_800BE9A0;
 extern f32 D_800BE9A4;
 extern u16 D_800BE710;
-extern s8 D_800D1994;
+extern u8 D_800D1994;
 void func_150428D4(void *, s32 *, s32 *, s32 *);
 s32 func_151F2CDC(void);
 u8 *func_1516C878(void *arg0, s32 arg1, s16 arg2);

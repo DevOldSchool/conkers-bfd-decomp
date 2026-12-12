@@ -6,7 +6,7 @@
  */
 
 extern u8 *D_800DD410[2];
-extern s8 D_800DD418;
+extern u8 D_800DD418;
 
 void func_15012780(void) {
     s32 i;

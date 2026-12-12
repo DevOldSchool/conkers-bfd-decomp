@@ -32,7 +32,7 @@ typedef struct GameBC510Entry {
 } GameBC510Entry;
 
 extern GameBC510Entry D_800D2460[];
-extern s8 D_800D246D;
+extern u8 D_800D246D;
 extern s8 D_800D247D;
 extern s32 D_800D24C0;
 

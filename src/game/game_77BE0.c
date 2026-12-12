@@ -164,7 +164,7 @@ extern u8 D_800CC27C;
 extern s32 D_800CC280;
 extern void *D_800CC284;
 extern u8 D_800CC2B8;
-extern s16 D_800CC2BA;
+extern u16 D_800CC2BA;
 extern s32 D_800CC2BC;
 extern u8 D_800CC2D0[];
 extern s32 D_800D1548;
@@ -764,7 +764,7 @@ void func_1504BC38(Game77BE0State *arg0) {
 
 f32 func_150AD78C(f32);
 extern f32 D_800991D8;
-extern u16 D_800CC2B2;
+extern s16 D_800CC2B2;
 extern f32 D_800CC2B4;
 
 #if 0 /* CONKER_DEFERRED_CANDIDATE func_1504BE2C CURRENT (1853) */
@@ -1011,7 +1011,7 @@ extern f32 D_800BE9A4;
 extern f32 D_800BE9A8;
 extern s32 D_800BE9E4;
 extern u8 D_800CC2B8;
-extern s16 D_800CC2BA;
+extern u16 D_800CC2BA;
 
 s32 func_1504C8BC(void *arg0) {
     void *temp_v1;

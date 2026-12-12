@@ -19,7 +19,7 @@ typedef struct {
     f32 field_0;
     f32 field_4;
     f32 field_8;
-    s8 field_C;
+    u8 field_C;
     u8 pad_D[3];
     f32 field_10;
 } Game1CDEC0Packet;

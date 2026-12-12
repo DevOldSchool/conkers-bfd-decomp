@@ -180,7 +180,7 @@ s32 func_1515C0F8(Game1890A0State *arg0, u8 **arg1) {
     return 0;
 }
 extern u8 D_800DCE50[];
-extern u8 D_800DD190[];
+extern s8 D_800DD190[];
 
 void func_1515C158(void) {
     u8 *node;

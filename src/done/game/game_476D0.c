@@ -17,9 +17,9 @@ extern s32 D_800BE63C;
 extern s32 D_800BE9F0;
 extern f32 D_800968E0;
 extern f32 D_800BE6B8;
-extern s8 D_800BE614;
-extern s8 D_800BE617;
-extern s8 D_800BE635;
+extern u8 D_800BE614;
+extern u8 D_800BE617;
+extern u8 D_800BE635;
 
 void func_1501A220(s32 arg0, s32 arg1) {
     f32 temp_fv0;

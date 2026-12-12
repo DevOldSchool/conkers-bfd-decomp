@@ -2509,8 +2509,8 @@ extern f32 D_80099524;
 extern f32 D_80099528;
 extern f32 D_8009952C;
 extern s32 D_800CC268;
-extern s8 D_800CC26C;
-extern s8 D_800CC26D;
+extern u8 D_800CC26C;
+extern u8 D_800CC26D;
 
 void func_1505D408(void *arg0, void *arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, f32 arg6, s32 arg7) {
     f32 scale;

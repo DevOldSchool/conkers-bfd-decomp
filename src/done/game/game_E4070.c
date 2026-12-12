@@ -15,7 +15,7 @@ void func_150B765C(void);
 void func_150B768C(void);
 void func_150B77A8(void);
 void func_150B791C(void);
-extern s8 D_800D9890;
+extern u8 D_800D9890;
 
 void func_150B6BC0(s32 arg0) {
     switch ((u8)D_800D9890) {
@@ -52,7 +52,7 @@ void func_150B6BC0(s32 arg0) {
 extern s32 D_800BE9E8;
 extern void *D_800D9894;
 void *D_800D9898[10];
-extern s8 D_800D9890;
+extern u8 D_800D9890;
 
 void func_150B6C90(void) {
     s32 i;
@@ -66,7 +66,7 @@ void func_150B6C90(void) {
         D_800D9898[i] = 0;
     }
 }
-extern s8 D_800D9890;
+extern u8 D_800D9890;
 
 void func_150B6D34(void) {
     s32 i;
@@ -81,7 +81,7 @@ void func_150B6D34(void) {
     D_800D9890 = 3;
 }
 extern void *D_800D9894;
-extern s8 D_800D9890;
+extern u8 D_800D9890;
 
 void func_150B6D78(void) {
     void **var_s0;
@@ -415,7 +415,7 @@ void func_150B7560(void) {
     D_800D9890 = 3;
 }
 void func_150B76BC(s32 arg0, s32 arg1);
-extern s8 D_800D9890;
+extern u8 D_800D9890;
 
 void func_150B765C(void) {
     func_150B76BC(0x3C, 1);

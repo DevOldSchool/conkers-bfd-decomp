@@ -10,12 +10,12 @@ typedef struct Game1D2480Effect {
     u8 pad_0[0x10];
     s32 field_10;
     s8 field_14;
-    s8 field_15;
-    s8 field_16;
-    s8 field_17;
+    u8 field_15;
+    u8 field_16;
+    u8 field_17;
     s8 field_18;
     u8 field_19;
-    s8 field_1A;
+    u8 field_1A;
 } Game1D2480Effect;
 
 Game1D2480Effect *func_151A4FD0(s32 arg0, s32 arg1, s32 arg2, s32 arg3,

@@ -200,7 +200,7 @@ typedef struct Game58F80Actor {
 extern u8 D_800CC2D0;
 extern u8 D_800D121C;
 extern u8 D_800BEAC0;
-extern s8 D_800C3E90;
+extern u8 D_800C3E90;
 extern s8 D_800C3E70;
 extern s32 D_800C3E74;
 void func_100226F0(void *, s32);
@@ -344,7 +344,7 @@ void func_1502C1A4(void) {
     } while (actor != (Game58F80Actor *)&D_800D121C);
 }
 extern u8 D_800BE9C0;
-extern s16 D_800C3E7A;
+extern u16 D_800C3E7A;
 extern void *D_800C3E80[];
 void func_150A9984(void *, u16);
 typedef struct {
@@ -1096,7 +1096,7 @@ typedef struct Game58F80PoseActor {
 #define POSE_ACTORS ((Game58F80PoseActor *)&D_800CC2D0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/game_58F80/func_1502DF38.s")
-extern s8 D_800C3E90;
+extern u8 D_800C3E90;
 
 void func_1502E474(void) {
     if ((u16)D_800C3E7A != 0) {

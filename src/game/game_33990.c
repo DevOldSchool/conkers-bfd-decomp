@@ -391,8 +391,8 @@ void func_15007750(s32 arg0) {
     }
 }
 extern s16 D_800BE3DC;
-extern s8 D_800BE3DE;
-extern s8 D_80082BC0;
+extern u8 D_800BE3DE;
+extern u8 D_80082BC0;
 extern u8 D_800D2E60[9];
 extern u8 *D_800D2E4C;
 

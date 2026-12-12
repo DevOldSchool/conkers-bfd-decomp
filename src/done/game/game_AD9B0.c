@@ -7,7 +7,7 @@
  */
 
 s32 func_15080738(s32);
-extern s8 D_800D1940;
+extern u8 D_800D1940;
 extern void *D_800D199C;
 extern u8 D_800D2E60[];
 extern s32 D_800D3098;

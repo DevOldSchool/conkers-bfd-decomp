@@ -357,7 +357,7 @@ s32 func_1503D804(s32 arg0) {
     return 0;
 }
 extern u32 **D_800C4488[];
-extern s16 D_800C5918[];
+extern u16 D_800C5918[];
 
 /* Display-list layers per model; the binary keeps this loop (a1 steps by 4 to 4). */
 #define GAME6A3D0_DL_LAYERS 1
