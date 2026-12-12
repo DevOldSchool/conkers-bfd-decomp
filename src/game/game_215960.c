@@ -53,7 +53,7 @@ typedef struct {
 
 typedef struct Game215960Sprite {
     s32 resource;
-    u8 pad4[2];
+    u8 unk_4[2];
     u16 width;
     u16 height;
     u8 format;
@@ -692,7 +692,7 @@ s8 func_151E564C(void);
 Game215960Command *func_151E89A0(Game215960Command *, s32, s32);
 void func_151EDB58(void *);
 void func_1510D694(s32);
-s32 func_1509BE40(s32, ...);
+s32 func_1509BE40(s32, s32, s32, ...);
 void *func_1509B570(s32);
 Game215960Command *func_150900F0(Game215960Command *, s32);
 void func_151EF954(void *, f32, f32, f32, f32, f32, f32, f32);
@@ -709,7 +709,7 @@ extern Game215960Scene *D_800B0DF0;
 extern s32 *D_800891BC[];
 extern s32 D_800BE9F0;
 
-extern u8 D_7D3[], D_7D4[], D_7F1[], D_7F2[], D_7FC[], D_80E[], D_82F[], D_830[], D_891[];
+extern u8 D_7D3[], D_7D4[], D_7F1[], D_7F2[], D_7FC[], D_80E[], D_82F[], D_830[];
 extern u8 D_800C35EA;
 extern s16 D_800C3C9E;
 extern Game215960View *D_800BE628;
@@ -771,6 +771,7 @@ Game215960Command *func_151EB06C(Game215960Command *arg0) {
             func_1510D694(D_800891BC[D_800B0DF0->selection][2] + i);
         }
     }
+    // RULE-EXCEPTION: frame, the copy has its own home: the reference frame is 0x98 (0x151EB06C addiu $sp,$sp,-0x98) and testing D_800900B8 directly gives 0x90 (scores 340)
     frames = D_800900B8;
     if (frames < 5) {
         D_800900B8++;
@@ -1170,11 +1171,11 @@ Game215960Command *func_151EC3E8(Game215960Command *arg0) {
     }
     fade = alpha;
     { Game215960Command *command = arg0++; command->w0 = 0xDE000000; command->w1 = (u32)D_80090028; }
-    if (1 == D_8008FDD4->mode) {
+    if (D_8008FDD4->mode == 1) {
         return func_151EC648(arg0);
     }
     if (D_8008FDD4->mode == 0) {
-        if (1 == D_8008FDD4->selection && D_8008FEF8 != 0) {
+        if (D_8008FDD4->selection == 1 && D_8008FEF8 != 0) {
             arg0 = func_151EE184(arg0);
         } else {
             alpha = (D_8008FDD4->amount - 0.5f) * 512.0f;
@@ -1187,7 +1188,7 @@ Game215960Command *func_151EC3E8(Game215960Command *arg0) {
             if (fade < alpha) {
                 alpha = fade;
             }
-            if (1 == D_8008FDD4->selection) {
+            if (D_8008FDD4->selection == 1) {
                 alpha = (D_800E0A95 * alpha) >> 8;
                 if (alpha >= 0xFE) {
                     alpha = 0xFF;

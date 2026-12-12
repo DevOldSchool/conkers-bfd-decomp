@@ -1301,7 +1301,7 @@ s32 func_15083AC8(s32 arg0, s32 arg1, s32 arg2, s32 arg3,
     actor->unk_123 = 1;
     actor->id = arg2;
     actor->unk_66 = parent->unk_66;
-    // RULE-EXCEPTION: same-value store, the reference stores the cleared flags twice (0x15083BA0 and 0x15083BA4 sb $t0,0x66($s2)); a single `&=` scores 200
+    // RULE-EXCEPTION: same-value store, the reference stores the cleared flags twice (0x15083BA0 and 0x15083BA4 sb $t0,0x66($s2)); a single `&=` scores 933, the statement written twice 565
     actor->unk_66 = (actor->unk_66 &= ~0x10);
     actor->unk_1DD[0] = parent->unk_1DD[0];
     actor->unk_1DD[1] = parent->unk_1DD[1];

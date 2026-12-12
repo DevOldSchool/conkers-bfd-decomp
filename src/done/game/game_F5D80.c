@@ -192,6 +192,7 @@ Gfx *func_150C8DB8(Gfx *gdl, void *arg1, s16 arg2) {
     s32 j;
     s32 texture;
 
+    // RULE-EXCEPTION: frame, mode has the lowest named home and its block keeps the render-state setup apart from the texture load: passing the expression directly makes the frame 0x1B0 not 0x1B8 (0x150C8DB8 addiu sp,sp,-440) and scores 400, mode at function scope 130
     {
         s32 mode;
 
@@ -238,6 +239,7 @@ Gfx *func_150C8DB8(Gfx *gdl, void *arg1, s16 arg2) {
 
             dirX = effect->unk_360[0][0];
             dirZ = effect->unk_360[0][1];
+            // RULE-EXCEPTION: statement position, the reference clears the counter here, between the direction loads and the vertex pointer load (0x150C9150 or $s2,$zero,$zero), not at the loop below; for (segment = 0; ...) there scores 925
             segment = 0;
             vertices = effect->vertices[D_800BE9C0];
             {
@@ -267,7 +269,7 @@ Gfx *func_150C8DB8(Gfx *gdl, void *arg1, s16 arg2) {
                 f32 offsetX;
                 f32 offsetZ;
 
-                // RULE-EXCEPTION: R4, the pair table is indexed as bytes (0x150C91F4 sll $t4,$s1,3 inside the loop); a typed pair pointer is strength-reduced and scores 5203, f32 items[j << 1] 1260
+                // RULE-EXCEPTION: R4, the pair table is indexed as bytes (0x150C91F4 sll $t4,$s1,3 inside the loop); a typed pair pointer is strength-reduced and scores 5203, ((f32 *)items)[j << 1] 1110
                 along = ((f32 *)(D_80088820.items + (j << 3)))[0] * effect->size;
                 lift = ((f32 *)(D_80088820.items + (j << 3)))[1] * effect->size;
                 if (inside) {
@@ -378,6 +380,7 @@ Gfx *func_150C8DB8(Gfx *gdl, void *arg1, s16 arg2) {
                 s32 first;
 
                 vertexCount = D_80088820.count * 2;
+                // RULE-EXCEPTION: frame, first has its own home; indexing with count - vertexCount directly makes the frame 0x1B0 not 0x1B8 and scores 184
                 first = count - vertexCount;
                 gSPVertex(gdl++, &effect->vertices[D_800BE9C0][first], vertexCount, 0);
                 for (j = 0; j < D_80088820.count - 1; j++) {

@@ -5,7 +5,7 @@
  * Boundary evidence: docs/evidence/boundaries/game/mapping/game_remaining_units_up_to_64_bytes.md
  */
 
-extern s8 D_800C67F0;
+extern u8 D_800C67F0;
 extern s8 D_800C67F1;
 
 void func_15005270(void) {

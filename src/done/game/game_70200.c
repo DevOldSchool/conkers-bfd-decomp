@@ -286,10 +286,10 @@ void func_1504332C(u8 red, u8 green, u8 blue, u8 alpha) {
     D_800CBD62 = blue;
     D_800CBD63 = alpha;
 }
-/* game_215960's sprite record (Game215960Sprite D_80090060); field_4 remains unresolved. */
+/* game_215960's sprite record (Game215960Sprite D_80090060); unk_4 remains unresolved. */
 typedef struct Game70200TextureInfo {
     s32 flatAssetIndex;
-    s16 field_4;
+    u8 unk_4[2];
     u16 tileWidth;
     u16 tileHeight;
     u8 format;
@@ -318,12 +318,6 @@ extern f32 D_8008FE1C;
 extern f32 D_8008FE20;
 extern s32 D_800BE9AC;
 extern Game70200TextureInfo D_80090060;
-
-#define GAME70200_COMMAND(p, first, second) do { \
-    Game70200Command *command = (p)++; \
-    command->words.w0 = (u32)(first); \
-    command->words.w1 = (u32)(second); \
-} while (0)
 
 s32 func_15043384(Gfx *dl) {
     /* The unit's last .data word, 0x80085CD0 (evidence: docs/evidence/data-layout/game_unit_data.md). */
@@ -365,7 +359,7 @@ s32 func_15043384(Gfx *dl) {
                     extra_pass = 0;
                 }
                 visible = 1;
-                // RULE-EXCEPTION: reuse, pulse holds the attached anchor here, the summed alpha and the animation frame below; a separate local for any one of them makes the frame 0xF0 not 0xE8 (0x15043384 addiu sp,sp,-232) and scores 110 (anchor), 110 (alpha) or 85 (frame), all three separate 0xF8 and 175; holding the anchor in index or base instead scores 50 or 25
+                // RULE-EXCEPTION: reuse, pulse holds the attached anchor here, the summed alpha and the animation frame below; a separate s32 local for any one of them makes the frame 0xF0 not 0xE8 (0x15043384 addiu sp,sp,-232) and scores 110 (anchor), 145 (alpha) or 85 (frame); all three separate 0xF8 and 134
                 pulse = (s32)text->attachedObject;
                 if (pulse != 0) {
                     D_80082FA4 = 0;
@@ -397,7 +391,7 @@ s32 func_15043384(Gfx *dl) {
             } else {
                 index = text->kindSelector - 1;
                 effect = &D_800859E0[index];
-                scale = (f32)(u32)effect->scaleByte * 0.0078125f;
+                scale = (f32)effect->scaleByte * 0.0078125f;
                 gDPSetCombine(dl++, 0x12D225, 0xFFA7FFFF);
                 if (effect->flagsRaw & 2) {
                     D_80090060.tileWidth = 0x10;

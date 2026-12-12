@@ -305,7 +305,7 @@ void func_15024130(s32, s32);
 void func_150241B4(Game50D80QueueEntry *, s32 *, s32, s32, s32, s32, s32);
 extern s32 D_800C35B8[];
 extern u8 D_800C35C0[], D_800C35EA[], D_800C363A[], D_800C3C8C;
-extern s8 D_800C3638;
+extern u8 D_800C3638;
 
 #if 0 /* CONKER_DEFERRED_CANDIDATE func_150242F8 CURRENT (4995) */
 void func_150242F8(s32 mode, s32 owner) {

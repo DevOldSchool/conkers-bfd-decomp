@@ -1,7 +1,7 @@
 # US game_13F9D0 camera float constants
 
 `func_15112520` loads two per-function constants. Its raw HI16/LO16 pairs in
-`asm/nonmatchings/game_13F9D0/func_15112520.s` address `0x800A2F50` and `0x800A2F54`; no other reference function
+the regenerated reference assembly (`./conker game-asm`) address `0x800A2F50` and `0x800A2F54`; no other reference function
 touches them. The checksum-validated US ROM (SHA1 `4cbadd3c4e0729dec46af64ad018050eada4f47a`, game-data base
 `0x80082B20`) holds `42652EE0 3DCCCCCD` there, the single-precision values of `57.295776f` (radians to degrees) and
 `0.1f` (distance-to-volume scale).

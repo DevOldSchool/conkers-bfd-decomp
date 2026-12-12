@@ -34,7 +34,7 @@ void func_1000DF68(s32, s32, s32);
 void func_1000E2F4(s32);
 void func_1000E40C(s32, s32);
 s32 func_1000E46C(s32, s32, s32, s32);
-s32 func_1000B548(s32 (*)[]);
+s32 func_1000B548(s32 *);
 void func_10017944(s32, s32);
 extern s8 D_80041F00;
 extern s32 D_80041F04;
@@ -92,7 +92,7 @@ void func_150000B0(void) {
         }
         break;
     }
-    active = i = func_1000B548(&ids);
+    active = i = func_1000B548(ids);
     for (; i < 3; i++) {
         ids[i] = -1;
     }

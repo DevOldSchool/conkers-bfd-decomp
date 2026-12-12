@@ -332,10 +332,11 @@ extern s32 D_800BE9E4;
 
 
 /* This unit's .data from 0x8008FF30 to 0x8008FFC0 (maintainer ruling 2026-12-12,
- * one end fixed). 0x8008FF30 and 0x8008FF38 are not referenced by native code; those
- * definitions only reproduce the bytes. game_20BDA0 reads D_8008FF34 as a word,
- * func_151E2834 its last byte (D_8008FF37). */
-s32 D_8008FF30 = 0;
+ * one end fixed). game_20BDA0's func_151DF574 reads and writes D_8008FF30 as a byte
+ * (0x151DFC64 lbu, 0x151DFC9C sb) and reads D_8008FF34 as a word; func_151E2834 reads
+ * its last byte (D_8008FF37). 0x8008FF38 is not referenced by native code; its
+ * definition only reproduces the bytes. */
+u8 D_8008FF30 = 0;
 s32 D_8008FF34 = 0xF4F4F4F4;
 u8 D_8008FF38[4] = { 0, 2, 3, 4 };
 
@@ -357,7 +358,7 @@ void func_151E43DC(void) {
         entry = &D_800AB7BC[index];
         choice = entry->alternate;
         if (((Game20F9A0MenuState *)D_8008FDD4)->unk_42 == 0) {
-            // RULE-EXCEPTION: reuse, count first holds the no-player-joined flag; a separate flag local makes the frame 0x68 not 0x60 (0x151E43DC addiu sp,sp,-96) and scores 55, reusing j 3475
+            // RULE-EXCEPTION: reuse, count first holds the no-player-joined flag; a separate flag local adds a named home below count and scores 61 (frame still 0x60, 0x151E43DC addiu sp,sp,-96)
             count = 1;
             for (i = 0; i < D_8008FD88; i++) {
                 if (D_8008FE44[i] >= 0 && D_800E0AC0[D_800E0C00[i]] == 1) {
@@ -396,7 +397,7 @@ void func_151E43DC(void) {
                 y = 0x48;
                 for (i = 0; i < D_8008FD88; i++) {
                     if (D_8008FE44[i] >= 0) {
-                        // RULE-EXCEPTION: reuse, count holds the player's character here; a separate local makes the frame 0x68 (score 870), indexing D_800E0AC0[i] inline scores 1593, reusing j 220
+                        // RULE-EXCEPTION: reuse, count holds the player's character here; a separate local scores 876, indexing D_800E0AC0[i] inline 1593
                         count = D_800E0AC0[i];
                         func_15042D94(0x58, y, 0x81, D_800AB8D4, D_800E0BD8[count + 0x5D]);
                         func_150916B4(0x8A, y, D_800E0C18[i], 0x80);
@@ -420,12 +421,13 @@ void func_151E43DC(void) {
                     joined++;
                 }
             }
+            // RULE-EXCEPTION: once-used copy, the reference makes the comparison an s8 value before testing it (0x151E47C0 slti $t2,$a0,2; xori $t2,$t2,1; sll $t9,$t2,24; sra $t3,$t9,24); testing joined >= 2 directly scores 1425
             ready = joined >= 2;
             if (ready) {
                 func_15042D94(0x94, 0x32, 0x81, D_800AB8E8, 0x58);
             } else if (count == 1) {
                 func_15042D94(0x76, 0x32, 0x81, D_800AB8EC, 0x52);
-                // RULE-EXCEPTION: reuse, count holds the text id here; a separate local makes the frame 0x68 (score 35), reusing y 3863
+                // RULE-EXCEPTION: reuse, count holds the text id here; a separate local scores 41
                 if (D_800E0AC0[D_800E0C00[0]] == 1) {
                     count = 0x56;
                 } else {
@@ -1207,6 +1209,8 @@ s8 D_8008FF80[6] = { 30, 100, 80, 60, 60, 60 };
 u8 D_8008FF88[8] = { 0x11, 0x12, 0x13, 0x14, 0x15, 0x16, 0x17, 0x18 };
 f32 D_8008FF90[8] = { 0.012f, 0.05f, 0.05f, 0.05f, 0.05f, 0.05f, 0.05f, 0.05f };
 u8 D_8008FFB0[12] = { 0x01, 0xFF, 0x04, 0x06, 0x08, 0x03, 0xFF, 0xFF, 0xFF, 0xFF, 0x09, 0x05 };
+/* Not an object: func_151E6C1C (still raw) spells its loop bound D_8008FFB0 + 12 as this
+ * symbol (0x151E72B0); the four bytes are the unit's trailing alignment padding. */
 u8 D_8008FFBC[4] = { 0 };
 
 #pragma GLOBAL_ASM("asm/nonmatchings/game_20F9A0/func_151E6C1C.s")

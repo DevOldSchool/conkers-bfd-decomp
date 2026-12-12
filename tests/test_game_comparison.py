@@ -765,8 +765,13 @@ class GameComparisonTests(unittest.TestCase):
                  (0x10, {"address": 0x800A0020}, payload, False),  # Pool reviewed elsewhere.
                  (0x10, {}, bytes.fromhex("3DCCCCCE"), False),  # ROM pool bytes differ.
                  (0x10, None, payload, False)]                  # No reviewed placement.
+        # The reference word opposite the relocation need not be a load at all:
+        # eligibility only attempts the proof, and the ROM bytes then refuse it.
+        cases.append((None, {}, payload, False))
         for offset, script, data, expected in cases:
-            raw_body = f"lui $at,0x800A\nlwc1 $f0,{offset:#x}($at)\njr $ra\nnop"
+            raw_body = f"lui $at,0x800A\nlwc1 $f0,{offset or 0x10:#x}($at)\njr $ra\nnop"
+            if offset is None:
+                raw_body = "lui $at,0x800A\nori $at,$at,0x10\njr $ra\nnop"
             with self.subTest(offset=offset, script=script, data=data), \
                     tempfile.TemporaryDirectory() as temporary:
                 root = Path(temporary)
@@ -782,10 +787,56 @@ class GameComparisonTests(unittest.TestCase):
                     current, raw, self.symbol, 16, literals=True))
                 self.assertFalse(linked_aliases.main_eligible(candidate, reference, self.symbol, 16))
                 self.assertTrue(linked_aliases.game_eligible(candidate, reference, self.symbol, 16))
-                words = [0x3C01800A, 0xC4200000 | offset, 0x03E00008, 0]
+                words = [0x3C01800A, 0xC4200000 | offset if offset else 0x34210010, 0x03E00008, 0]
                 unit_words = [0x03E00008, 0, 0, 0, *words, 0x0D400400, 0, 0x03E00008, 0]
                 rom_data = bytes(0x10) + data + bytes(12) + b"\xff" * 0x10
                 with patch.object(rom_span, "game_data", return_value=(rom_data, 0x800A0000, "validated")):
+                    pair = self.prove(root, candidate, reference, words=words, unit_words=unit_words)
+                self.assertEqual(expected, pair is not None)
+                if pair is not None:
+                    self.assertEqual(pair[0].read_bytes(), pair[1].read_bytes())
+
+    def test_own_rodata_bare_literal_is_proven_through_split_sub_pools(self):
+        # The path func_150C8DB8 takes: the unit's .rodata is split into
+        # reviewed sub-pools and the target reads the first one through a
+        # bare reference pair. A second pool placed elsewhere must still hold
+        # the ROM's bytes, and the literal must sit where the reference reads.
+        import split_game_rodata
+
+        payload = bytes.fromhex("3DCCCCCD")
+        script = ("SECTIONS\n{\n"
+                  "    .game_rodata_unit_0 0x800A0010 (INFO) : SUBALIGN(4) { *unit.o(.rodata.unit_0) }\n"
+                  "    .game_rodata_unit_4 0x800A0040 (INFO) : SUBALIGN(4) { *unit.o(.rodata.unit_4) }\n"
+                  "}\n"
+                  "__game_rodata_unit_0_base = ADDR(.game_rodata_unit_0);\n"
+                  "__game_rodata_unit_4_base = ADDR(.game_rodata_unit_4) - 0x4;\n"
+                  'ASSERT(SIZEOF(.game_rodata_unit_0) == 0x4, "first")\n'
+                  'ASSERT(SIZEOF(.game_rodata_unit_4) == 0xC, "second")\n')
+        cases = [(0x10, script, payload, bytes(12), True),
+                 (0x14, script, payload, bytes(12), False),             # Reference reads another word.
+                 (0x10, script, bytes.fromhex("3DCCCCCE"), bytes(12), False),  # First pool differs.
+                 (0x10, script, payload, b"\x01" + bytes(11), False),   # Second pool differs.
+                 (0x10, script.replace("0x800A0010", "0x800A0020"), payload, bytes(12), False)]
+        for offset, text, first, second, expected in cases:
+            raw_body = f"lui $at,0x800A\nlwc1 $f0,{offset:#x}($at)\njr $ra\nnop"
+            with (self.subTest(offset=offset, first=first, second=second, text=text),
+                  tempfile.TemporaryDirectory() as temporary,
+                  patch.dict(split_game_rodata.LAYOUTS, {"unit": (0x10, [(0, 4), (4, 0xC)])})):
+                root = Path(temporary)
+                self.metadata(root)
+                (root / "config/game").mkdir(parents=True, exist_ok=True)
+                (root / linked_aliases.GAME_RODATA_SCRIPT).write_text(text)
+                candidate, _ = self.objects(root, body=self.literal, tail=self.literal_data)
+                reference = self.assemble(root, "raw", self.function(self.symbol, raw_body))
+                self.assertTrue(linked_aliases.game_eligible(candidate, reference, self.symbol, 16))
+                words = [0x3C01800A, 0xC4200000 | offset, 0x03E00008, 0]
+                unit_words = [0x03E00008, 0, 0, 0, *words, 0x0D400400, 0, 0x03E00008, 0]
+                rom_data = bytearray(0x60)
+                rom_data[0x10:0x14] = first
+                rom_data[0x20:0x24] = first if "0x800A0020" in text else bytes(4)
+                rom_data[0x40:0x4C] = second
+                with patch.object(rom_span, "game_data",
+                                  return_value=(bytes(rom_data), 0x800A0000, "validated")):
                     pair = self.prove(root, candidate, reference, words=words, unit_words=unit_words)
                 self.assertEqual(expected, pair is not None)
                 if pair is not None:

@@ -80,7 +80,7 @@ that other units read beyond it stay `extern`.
 | `game_1FC830` (partial) | `0x8008FC30`-`0x8008FC40` | 12 | position callback table |
 | `game_1FFF60` | `0x8008FC40`-`0x8008FC70` | 44 | eight callback tables |
 | `game_200930` (partial) | `0x8008FC70`-`0x8008FCA0` | 44 | seven-entry callback table and two two-entry pointer tables |
-| `game_20F9A0` (partial) | `0x8008FF30`-`0x8008FFC0` | 144 | an unreferenced word, a word `game_20BDA0` reads, four unreferenced bytes, `func_151E43DC`'s static `s8` stick position, and the per-mode byte and `f32` tables of `func_151E6C1C` |
+| `game_20F9A0` (partial) | `0x8008FF30`-`0x8008FFC0` | 144 | a byte and a word `game_20BDA0` uses, four unreferenced bytes, `func_151E43DC`'s static `s8` stick position, and the per-mode byte and `f32` tables of `func_151E6C1C` |
 | `game_215960` (partial) | `0x8008FFC0`-`0x80090110` | 336 | two 13-entry mode callback tables, a display list, a sprite record, digit and power-of-ten tables, `func_151EB06C`'s static `s8` frame counter, `func_151EC3E8`'s static `u8` fade and sprite-id tables |
 
 `game_1861B0` does not meet the end rule on references alone: its last
@@ -127,8 +127,12 @@ nearest boundary, where the extent is placed. The words at `0x80089230`
 (`0x001B0000`) and `0x80089238`-`0x8008923F` (zero) are not referenced by native
 code; their variable boundaries are not known and the C definitions only
 reproduce the bytes (IDO places each object on a 4-byte boundary, so the
-pointer table cannot start at `0x80089238`). The unreferenced `f32` values at
-`0x80089200`-`0x8008922F` stay outside. `game_1B5CC0` reads `0x80089240` and
+pointer table cannot start at `0x80089238`). The twelve unreferenced `f32` values at
+`0x80089200`-`0x8008922F` stay outside under the nearest-boundary rule. Together
+with the two half-words at `0x80089230` they have the shape of one
+`Game13F9D0CameraParams` record (twelve `f32`, then `u16` sound 27 and delay 0),
+so the extent may start inside an object; whether the record belongs to this
+unit is open, since no code or data word refers to `0x80089200`. `game_1B5CC0` reads `0x80089240` and
 `0x80089250`, and `game_30E90` reads `0x80089250`; both keep their `extern`.
 
 `game_20F9A0` has only its end fixed (maintainer ruling 2026-12-12, one end
@@ -138,10 +142,12 @@ and `game_20F9A0` in turn, so references leave the start anywhere from
 `0x8008FD70` to `0x8008FF30`. `func_151E43DC` keeps the last stick position at
 `0x8008FF3C` as a function-scope static (`lb`/`sb` in the reference; the
 register-promoted store-back after the argument setup only appears for the
-static, which scores 0 apart from relocations, the `extern` form 1025), so the
+static, which scores 0 apart from relocations, the `extern` form 650), so the
 object starts at or before `0x8008FF30`, the nearest boundary, where the extent
-is placed. `0x8008FF30` (zero) and `0x8008FF38` (`00020304`) are not referenced
-by native code and their definitions only reproduce the bytes. `game_20BDA0`
+is placed. `game_20BDA0`'s `func_151DF574` reads and writes `0x8008FF30` as a
+byte (`0x151DFC64 lbu`, `0x151DFC9C sb`), so it is defined `u8`; `0x8008FF38`
+(`00020304`) is not referenced by native code and its definition only
+reproduces the bytes. `game_20BDA0`
 reads `0x8008FF34` as a word (`func_151E1744`) and keeps its `extern`;
 `func_151E2834` reads its last byte through `D_8008FF37`. The tables from
 `0x8008FF40` to `0x8008FFBC` are referenced only by `func_151E6C1C`.

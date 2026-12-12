@@ -631,6 +631,7 @@ void func_1511BEBC(Game1483E0Lift *arg0) {
                 if (obj->unk_018 + 40.0f < pos[1]) {
                     dy = obj->unk_018 + obj->unk_0E6 - pos[1];
                     dz = obj->unk_01C - pos[2];
+                    // RULE-EXCEPTION: in-place update, the reference squares dz, then adds the x and y squares to it (0x1511C084 mul.s $ft1,$fv1,$fv1; 0x1511C08C add.s $fa1,$ft1,$ft0); one expression scores 190, the x and y squares first 545 (float registers only)
                     distSq = dz * dz;
                     distSq += SQ(obj->unk_014 - pos[0]) + dy * dy;
                     if (distSq < radiusSq) {
@@ -678,7 +679,7 @@ void func_1511BEBC(Game1483E0Lift *arg0) {
                     }
                 } else {
                     speed += 1.0f;
-                    arg0->y = arg0->y - speed;
+                    arg0->y -= speed;
                     if (arg0->y <= target - 300.0f) {
                         arg0->y = target - 300.0f;
                         speed = 0.0f;
@@ -740,7 +741,7 @@ void func_1511BEBC(Game1483E0Lift *arg0) {
             }
         }
         arg0->count = count;
-        arg0->flags &= 0xFFFC;
+        arg0->flags &= ~3;
         arg0->flags |= mode;
         arg0->state &= 0xFFFF;
         arg0->state |= timer << 16;
