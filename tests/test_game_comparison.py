@@ -756,6 +756,41 @@ class GameComparisonTests(unittest.TestCase):
                 self.assertIsNotNone(placement)
                 self.assertFalse(placement[1] % 16 or placement[2] % 16)
 
+    def test_own_rodata_opposite_a_bare_reference_literal_is_eligible_and_rom_proven(self):
+        # The target itself reads the unit's literal pool; splat spelled the
+        # reference address as a bare lui/lwc1 pair, so neither side names D_.
+        payload = bytes.fromhex("3DCCCCCD")
+        cases = [(0x10, {}, payload, True),
+                 (0x14, {}, payload, False),                    # Reference reads another word.
+                 (0x10, {"address": 0x800A0020}, payload, False),  # Pool reviewed elsewhere.
+                 (0x10, {}, bytes.fromhex("3DCCCCCE"), False),  # ROM pool bytes differ.
+                 (0x10, None, payload, False)]                  # No reviewed placement.
+        for offset, script, data, expected in cases:
+            raw_body = f"lui $at,0x800A\nlwc1 $f0,{offset:#x}($at)\njr $ra\nnop"
+            with self.subTest(offset=offset, script=script, data=data), \
+                    tempfile.TemporaryDirectory() as temporary:
+                root = Path(temporary)
+                self.metadata(root)
+                if script is not None:
+                    self.rodata_script(root, **script)
+                candidate, _ = self.objects(root, body=self.literal, tail=self.literal_data)
+                reference = self.assemble(root, "raw", self.function(self.symbol, raw_body))
+                current, raw = Object32(candidate.read_bytes()), Object32(reference.read_bytes())
+                self.assertFalse(raw.relocations)
+                # Only GAME opts in; the shared and MAIN gates stay closed.
+                self.assertFalse(linked_aliases.address_alias_present(
+                    current, raw, self.symbol, 16, literals=True))
+                self.assertFalse(linked_aliases.main_eligible(candidate, reference, self.symbol, 16))
+                self.assertTrue(linked_aliases.game_eligible(candidate, reference, self.symbol, 16))
+                words = [0x3C01800A, 0xC4200000 | offset, 0x03E00008, 0]
+                unit_words = [0x03E00008, 0, 0, 0, *words, 0x0D400400, 0, 0x03E00008, 0]
+                rom_data = bytes(0x10) + data + bytes(12) + b"\xff" * 0x10
+                with patch.object(rom_span, "game_data", return_value=(rom_data, 0x800A0000, "validated")):
+                    pair = self.prove(root, candidate, reference, words=words, unit_words=unit_words)
+                self.assertEqual(expected, pair is not None)
+                if pair is not None:
+                    self.assertEqual(pair[0].read_bytes(), pair[1].read_bytes())
+
     def test_raw_literal_address_pair_is_proven_only_by_linked_unit_bytes(self):
         # Splat can spell a reference address as a bare lui/addiu literal pair.
         literal = "lui $v0,0x800F\naddiu $v0,$v0,-0x8000\njr $ra\nnop"

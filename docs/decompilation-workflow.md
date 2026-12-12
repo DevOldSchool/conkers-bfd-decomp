@@ -244,7 +244,8 @@ remain required.
 US game candidates with different address-bearing data aliases may use linked comparison.
 This includes a raw reference that spells the address as a bare `lui`/`addiu`
 literal pair (splat loses the pairing across a branch) where the candidate has a
-`D_<address>` relocation.
+`D_<address>` relocation or a relocation against the unit's own `.rodata`, which the
+proof places only at its reviewed address and compares with the ROM.
 Both original objects are linked independently at the registered address; their
 entire registered spans must equal each other and the checksum-validated ROM before
 those bytes enter the same bounded asm-differ gate. Same-unit functions may be
@@ -705,6 +706,17 @@ layout and CI copy made from its text, so all builds of the unit agree. Only
 evidence in the unit's boundary document; `src/main/init_3920.c` carries one
 because its single-statement leaf fills the `jr $ra` delay slot, which `-g3`
 never produces. It is never a matching tactic for an ordinary residual.
+
+A unit may likewise carry one `/* CONKER_COMPILE_WITH: -Olimit <N> */` directive
+(1001 to 10000). IDO's `uopt` leaves a function over its default threshold of
+1000 unoptimised and warns; when the ROM code of such a function is optimised,
+the original object was built with a raised limit. The flag changes nothing for
+functions under the default, so the unit's other matched functions must stay
+byte-identical (`./conker probe --unit`). It needs the same maintainer approval
+and boundary-document evidence: the `uopt` warning at the default limit and the
+optimised reference code. No unit carries it yet; `func_1504CB98`
+(`src/game/game_79F10.c`) and `func_15065A5C` (`src/game/game_90840.c`) are the
+known cases, and a probe variant that includes the directive is compiled with it.
 
 ## Automation
 
