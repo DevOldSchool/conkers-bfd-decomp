@@ -324,13 +324,49 @@ class PrototypeTests(unittest.TestCase):
         self.assertEqual(['word-signedness'], [c for c, _ in audit.prototype_differences(t['func_A'], t['func_C'])])
         self.assertEqual(['unprototyped'], [c for c, _ in audit.prototype_differences(t['func_D'], t['func_A'])])
 
-    def test_proposal_uses_the_definition_with_types_the_unit_can_see(self):
-        caller = audit.build_unit('src/a.c', 'typedef struct { s32 x; } Mine;\ns32 func_X(Mine *, s32, s32);\n', {})
-        callee = audit.build_unit('src/b.c', 'typedef struct { s32 x; } Theirs;\n'
-                                             'u8 func_X(Theirs *a, u16 b, f32 c, Theirs *d) { return 0; }\n', {})
-        text = audit.proposed_prototype(caller, 'func_X', caller.prototypes['func_X'][0].type,
-                                        callee.functions['func_X'].type)
+    def changes(self, caller_text: str, callee_text: str, name: str = 'func_X') -> tuple[dict | None, str | None]:
+        caller = audit.build_unit('src/a.c', caller_text, {})
+        callee = audit.build_unit('src/b.c', callee_text, {})
+        local = caller.prototypes[name][0].type
+        changes = audit.prototype_changes(caller, local, callee.functions[name].type)
+        return changes, audit.proposed_prototype(name, local, changes) if changes else None
+
+    def test_proposal_follows_the_definition_in_types_the_unit_can_see(self):
+        _, text = self.changes('typedef struct { s32 x; } Mine;\ns32 func_X(Mine *, s32, s32);\n',
+                               'typedef struct { s32 x; } Theirs;\n'
+                               'u8 func_X(Theirs *a, u16 b, f32 c, Theirs *d) { return 0; }\n')
         self.assertEqual('u8 func_X(Mine *, u16, f32, void *);', text)
+
+    def test_pointer_against_integer_positions_keep_the_unit_spelling(self):
+        changes, text = self.changes('typedef struct { s32 x; } Mine;\nMine *func_X(s32, s32, s32);\n',
+                                     's32 func_X(u8 *a, u8 b, ...) { return 0; }\n')
+        self.assertEqual('Mine *func_X(s32, u8, ...);', text)
+        self.assertIsNone(changes['return'])
+        only_pointers, _ = self.changes('void func_X(s32, s32);\n', 'void func_X(u8 *a, s32 b) { }\n')
+        self.assertIsNone(only_pointers)
+
+    def test_void_against_a_value_return_and_struct_by_value(self):
+        _, text = self.changes('void func_X(s32);\n', 'u8 *func_X(s32 a) { return 0; }\n')
+        self.assertEqual('u8 *func_X(s32);', text)
+        refused, _ = self.changes('void func_X(s32, s32);\n',
+                                  'typedef struct { s32 x; } Big;\nvoid func_X(s32 a, Big b) { }\n')
+        self.assertIsNone(refused)
+
+    def test_edit_keeps_parameter_names_and_untouched_spellings(self):
+        changes = {'return': 'void *', 'parameters': [[1, 'u16'], [3, 'f32']], 'count': 4, 'variadic': False}
+        edited = audit.edit_prototype('extern void func_X(struct Thing *thing, s32 mode, const u8 *text);',
+                                      'func_X', changes)
+        self.assertEqual('extern void *func_X(struct Thing *thing, u16 mode, const u8 *text, f32);', edited)
+        shorter = {'return': None, 'parameters': [], 'count': 1, 'variadic': True}
+        self.assertEqual('s32 func_X(s32 a, ...);', audit.edit_prototype('s32 func_X(s32 a, s32 b);', 'func_X', shorter))
+        empty = {'return': None, 'parameters': [], 'count': 0, 'variadic': False}
+        self.assertEqual('s32 func_X(void);', audit.edit_prototype('s32 func_X(s32 a);', 'func_X', empty))
+
+    def test_parameter_names_are_told_from_types(self):
+        self.assertEqual('arg1', audit.parameter_name('u8 arg1'))
+        self.assertEqual('items', audit.parameter_name('Thing *items[4]'))
+        for abstract in ('s32', 'unsigned char', 'struct Thing *', 'const Thing', 'Thing *'):
+            self.assertIsNone(audit.parameter_name(abstract), abstract)
 
 
 SOURCE_A = ACTOR + '''
@@ -431,7 +467,8 @@ class CorrectionTests(unittest.TestCase):
 
     def test_reprototype_replaces_file_scope_prototypes_only(self):
         text = 's32 func_helper(s32, s32);\nvoid func_A(void) {\n    func_helper(1, 2);\n}\n'
-        finding = {'check': 'prototype', 'subject': 'func_helper', 'proposed': 's32 func_helper(s32, u16);'}
+        finding = {'check': 'prototype', 'subject': 'func_helper',
+                   'changes': {'return': None, 'parameters': [[1, 'u16']], 'count': 2, 'variadic': False}}
         result = audit.correct(text, finding)
         self.assertEqual('s32 func_helper(s32, u16);\nvoid func_A(void) {\n    func_helper(1, 2);\n}\n', result)
 

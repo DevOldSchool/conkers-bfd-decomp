@@ -1150,11 +1150,12 @@ def prototype_findings(project: Project, unit: Unit, definitions: dict[str, tupl
                 if not differences:
                     continue
                 worst = min(differences, key=lambda item: PROTOTYPE_RANK[item[0]])[0]
+                changes = (prototype_changes(unit, decl.type, defined[1].type)
+                           if worst in PROTOTYPE_CLASSES else None)
                 findings.append({
                     "check": "prototype", "class": worst, "file": decl.file, "line": decl.line,
-                    "subject": name, "declared": dc.render(decl.type),
-                    "proposed": (proposed_prototype(unit, name, decl.type, defined[1].type)
-                                 if worst in PROTOTYPE_CLASSES else None),
+                    "subject": name, "declared": dc.render(decl.type), "changes": changes,
+                    "proposed": proposed_prototype(name, decl.type, changes) if changes else None,
                     "definition": dc.render(defined[1].type),
                     "definition_site": f"{defined[0]}:{defined[1].line}",
                     "reason": "; ".join(text for _, text in differences),
@@ -1314,7 +1315,7 @@ def analyze(project: Project, targets: list[str], texts: dict[str, str]) -> dict
 
 # ---------------------------------------------------------------- variants
 TYPE_TOKEN = {"s8": "u8", "u8": "s8", "s16": "u16", "u16": "s16"}
-PROTOTYPE_CLASSES = {"arity", "parameter", "return", "word-signedness", "pointer-integer"}
+PROTOTYPE_CLASSES = {"arity", "parameter", "return", "word-signedness"}
 
 
 def struct_body_span(text: str, name: str) -> tuple[int, int] | None:
@@ -1365,14 +1366,75 @@ def retype(text: str, finding: dict) -> str | None:
     return text[:span[0]] + result + text[span[1]:] if count == 1 else None
 
 
+def split_parameters(text: str) -> list[str]:
+    """Parameter texts of a prototype's parenthesised list, split at top-level commas."""
+    parts, depth, current = [], 0, ""
+    for character in text:
+        depth += {"(": 1, "[": 1, ")": -1, "]": -1}.get(character, 0)
+        if character == "," and depth == 0:
+            parts.append(current.strip())
+            current = ""
+        else:
+            current += character
+    parts.append(current.strip())
+    return [] if parts in ([""], ["void"]) else parts
+
+
+def parameter_name(text: str) -> str | None:
+    """The declared name in one parameter text, or None for an abstract declarator."""
+    words = re.findall(r"[A-Za-z_]\w*", text)
+    if len(words) < 2 or words[-1] in dc.KEYWORDS or words[-1] in dc.BASE_TYPEDEFS or words[-2] in dc.TAGS:
+        return None
+    if all(word in dc.QUALS | dc.STORAGE for word in words[:-1]):
+        return None
+    return words[-1] if re.search(rf"\b{words[-1]}\s*(?:\[[^\]]*\]\s*)*$", text) else None
+
+
+def edit_prototype(declaration: str, name: str, changes: dict) -> str | None:
+    """One prototype declaration with `changes` applied; unchanged positions keep their spelling and names."""
+    match = re.match(rf"^(?P<head>.*?)\b{re.escape(name)}\s*\((?P<parameters>.*)\)\s*;\s*$", declaration, re.DOTALL)
+    if not match:
+        return None
+    head = match.group("head")
+    parts = split_parameters(match.group("parameters"))
+    if parts and parts[-1] == "...":
+        parts.pop()
+    for index, spelling in changes["parameters"]:
+        if index < len(parts):
+            named = parameter_name(parts[index])
+            parts[index] = spelling if named is None else spelling + ("" if spelling.endswith("*") else " ") + named
+        elif index == len(parts):
+            parts.append(spelling)
+        else:
+            return None
+    parts = parts[:changes["count"]]
+    if len(parts) != changes["count"]:
+        return None
+    if changes["return"]:
+        storage = re.match(r"\s*((?:(?:extern|static)\s+)*)", head).group(1)
+        head = storage + changes["return"] + ("" if changes["return"].endswith("*") else " ")
+    listing = ", ".join(parts + (["..."] if changes["variadic"] else [])) or "void"
+    return f"{head}{name}({listing});"
+
+
 def reprototype(text: str, finding: dict) -> str | None:
-    """`text` with the file-scope prototype of the finding's function replaced by its proposal."""
-    proposed = finding.get("proposed")
-    if finding.get("check") != "prototype" or not proposed:
+    """`text` with every file-scope prototype of the finding's function corrected."""
+    changes = finding.get("changes")
+    if finding.get("check") != "prototype" or not changes:
         return None
     pattern = re.compile(rf"^(?:[A-Za-z_]\w*[ \t\*]+)+{re.escape(finding['subject'])}[ \t]*"
                          r"\((?:[^;{}()]|\([^()]*\))*\)[ \t]*;", re.MULTILINE)
-    result, count = pattern.subn(proposed, text)
+    count = 0
+
+    def replace(match: re.Match) -> str:
+        nonlocal count
+        edited = edit_prototype(match.group(0), finding["subject"], changes)
+        if edited is None or edited == match.group(0):
+            return match.group(0)
+        count += 1
+        return edited
+
+    result = pattern.sub(replace, text)
     return result if count else None
 
 
@@ -1381,19 +1443,29 @@ def correct(text: str, finding: dict) -> str | None:
     return reprototype(text, finding) if finding.get("check") == "prototype" else retype(text, finding)
 
 
-def proposed_prototype(unit: Unit, name: str, local: tuple, definition: tuple) -> str | None:
-    """The definition's signature spelled with types the unit can see, keeping the unit's own
-    spelling wherever its class already agrees."""
+def pointer_integer(one: tuple, other: tuple) -> bool:
+    return {one, other} in ({("ptr",), ("i", 4, True)}, {("ptr",), ("i", 4, False)})
+
+
+def prototype_changes(unit: Unit, local: tuple, definition: tuple) -> dict | None:
+    """The edits that make a unit's prototype agree with the callee's definition.
+
+    Scalar classes, the parameter count, variadic-ness and a `void`/value
+    return follow the definition. A position where one side is a pointer and
+    the other a 32-bit integer keeps the unit's spelling: neither declaration
+    proves which the callee takes. Returns None when nothing changes or a
+    type cannot be spelled in the unit (a struct passed by value).
+    """
     local, definition = dc.strip(local), dc.strip(definition)
+    if definition[2] is None or local[2] is None:
+        return None
 
     def visible(text: str) -> bool:
         return all(word in dc.BASE_TYPEDEFS or word in dc.KEYWORDS or word in unit.ctx.typedefs
                    or word in unit.structs for word in re.findall(r"[A-Za-z_]\w*", text))
 
-    def spell(target: tuple, own: tuple | None) -> str | None:
+    def spell(target: tuple) -> str | None:
         wanted = scalar_class(target)
-        if own is not None and scalar_class(own) == wanted:
-            return dc.render(own)
         if wanted[0] in ("i", "f"):
             return class_text(wanted)
         if wanted[0] == "void":
@@ -1403,15 +1475,33 @@ def proposed_prototype(unit: Unit, name: str, local: tuple, definition: tuple) -
             return text if "(" not in text and "[" not in text and visible(text) else "void *"
         return None
 
-    result = spell(definition[1], local[1])
-    if definition[2] is None or result is None:
+    changes: dict = {"return": None, "parameters": [], "count": len(definition[2]), "variadic": definition[3]}
+    declared, actual = scalar_class(local[1]), scalar_class(definition[1])
+    if declared != actual and not pointer_integer(declared, actual):
+        changes["return"] = spell(definition[1])
+        if changes["return"] is None:
+            return None
+    for index, target in enumerate(definition[2]):
+        if index < len(local[2]):
+            declared, actual = scalar_class(local[2][index]), scalar_class(target)
+            if declared == actual or pointer_integer(declared, actual):
+                continue
+        spelling = spell(target)
+        if spelling is None:
+            return None
+        changes["parameters"].append([index, spelling])
+    if (changes["return"] is None and not changes["parameters"] and len(local[2]) == len(definition[2])
+            and local[3] == definition[3]):
         return None
-    own = local[2] or ()
-    parameters = [spell(t, own[index] if index < len(own) else None) for index, t in enumerate(definition[2])]
-    if any(parameter is None for parameter in parameters):
-        return None
-    listing = ", ".join(parameters) if parameters else "void"
-    return f"{result} {name}({listing}{', ...' if definition[3] else ''});"
+    return changes
+
+
+def proposed_prototype(name: str, local: tuple, changes: dict) -> str | None:
+    """The corrected prototype as the unit would declare it, without parameter names."""
+    local = dc.strip(local)
+    result = dc.render(local[1])
+    listing = ", ".join([dc.render(p) for p in local[2]] + (["..."] if local[3] else [])) or "void"
+    return edit_prototype(f"{result}{'' if result.endswith('*') else ' '}{name}({listing});", name, changes)
 
 
 def write_variants(report: dict, texts: dict[str, str], directory: Path, classes: set[str]) -> list[dict]:
