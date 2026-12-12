@@ -42879,17 +42879,16 @@
       "symbol": "func_150839B8"
     },
     {
-      "deferred": {
-        "candidate_preserved": true,
-        "current_score": 3475,
-        "reason": "Best CURRENT (3475) retained; lifetime revision 3527. Existing narrow contracts cause extra masking/homes; broader contract audit outside this matching pass.",
-        "recorded_revision": "working-tree"
-      },
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "current_differences": 0,
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 728,
-          "state": "raw_asm",
+          "state": "matched",
           "symbol": "func_15083AC8",
           "vram": "0x15083AC8"
         }
