@@ -172,6 +172,7 @@ Jump tables, literal pools and private storage have their own proof requirements
 - [US game_1A5440 heading scale literal](game_1a5440_float_constant.md)
 - [US game_1A5C00 emitter culling distance literal](game_1a5c00_float_constant.md)
 - [US switch table for game_11F780](game_11f780_jump_table.md)
+- [US switch table for game_2D540](game_2d540_jump_table.md)
 - [US game_144C70 door-trigger level switch table](game_144c70_jump_table.md)
 - [US game_147470 orbit constants](game_147470_float_constants.md)
 - [US sound-event selector table](game_1483e0_jump_table.md)

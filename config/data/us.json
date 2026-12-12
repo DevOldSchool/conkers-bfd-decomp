@@ -878,6 +878,16 @@
         }
       },
       {
+        "address": "0x80091A30",
+        "section": ".rodata",
+        "owner": {
+          "sources": [
+            "src/game/game_2D540.c",
+            "src/done/game/game_2D540.c"
+          ]
+        }
+      },
+      {
         "address": "0x80091A50",
         "section": ".rodata",
         "owner": {

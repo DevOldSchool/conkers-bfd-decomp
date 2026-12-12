@@ -4,11 +4,6 @@
 /*
  * Reviewed source unit: src/game/game_1483E0.c
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_dense_pointer_families.md
- *
- * TODO: Implement these source-unit functions:
- * - func_1511BEBC
- *
- * Unmatched members use generated GLOBAL_ASM placeholders below.
  */
 
 f32 fabsf(f32);
@@ -512,7 +507,246 @@ extern void *D_800DBFF0;
 void func_1511BE5C(void *arg0) {
     *(f32 *)((u8 *)arg0 + 4) = (f32) (func_150484A0((f32) *(s16 *)((u8 *)arg0 + 0x10) - *(f32 *)((u8 *)D_800DBFF0 + 0x2F8), (f32) *(s16 *)((u8 *)arg0 + 0x14) - *(f32 *)((u8 *)D_800DBFF0 + 0x300)) * D_800A31E0);
 }
-#pragma GLOBAL_ASM("asm/nonmatchings/game_1483E0/func_1511BEBC.s")
+typedef struct Game1483E0SwayRider {
+    u8 unk_000[0x6B];
+    u8 unk_06B;
+    s16 unk_06C;
+    s16 unk_06E;
+    s16 unk_070;
+    u8 unk_072[0x12];
+    u8 unk_084;
+    u8 unk_085[0x12A];
+    s8 unk_1AF;
+} Game1483E0SwayRider;
+
+typedef struct Game1483E0SwayPlayer {
+    s32 unk_000;
+    u8 unk_004[0x10];
+    f32 unk_014;
+    f32 unk_018;
+    f32 unk_01C;
+    u8 unk_020[0x1B];
+    u8 unk_03B;
+    u8 unk_03C[0xAA];
+    s16 unk_0E6;
+    u8 unk_0E8[0x3F];
+    u8 unk_127;
+    u8 unk_128;
+    u8 unk_129[0x53];
+    f32 unk_17C;
+    u8 unk_180[0x4A];
+    u8 unk_1CA;
+    u8 unk_1CB[0x135];
+    u8 unk_300;
+    u8 unk_301[0x1B];
+    Game1483E0SwayRider *unk_31C;
+    u8 unk_320[0xC];
+} Game1483E0SwayPlayer;
+
+extern s8 D_8008FD8C;
+extern Game1483E0SwayPlayer D_800CC2D0[];
+
+typedef struct Game1483E0LiftPlayer {
+    u8 unk_000[0x3D0];
+    Game1483E0SwayPlayer *actor;
+    Game1483E0SwayRider *link;
+    u8 unk_3D8[0x5C8];
+} Game1483E0LiftPlayer;
+
+typedef struct Game1483E0Lift {
+    u8 unk_00[0x10];
+    s16 x;
+    s16 y;
+    s16 z;
+    u8 unk_16[0x1E];
+    f32 scale;
+    u8 unk_38[0x3B];
+    u8 flags;
+    u8 unk_74[8];
+    s32 state;
+    s32 count;
+    f32 speed;
+} Game1483E0Lift;
+
+extern s32 D_800BE9F0;
+extern s32 D_800BE9E4;
+extern f32 D_800A31E4;
+extern f32 D_800A31E8;
+s32 func_10010F88(s32, u16, s32, s32, s32, s32, s32, s32, s32, s32);
+void func_15060A30(s32, void *);
+void func_150DDED0(void *);
+
+#define SQ(x) ((x) * (x))
+
+void func_1511BEBC(Game1483E0Lift *arg0) {
+    f32 pos[3];
+    s16 target;
+    s32 i;
+    Game1483E0LiftPlayer *player;
+    Game1483E0SwayPlayer *obj;
+    Game1483E0SwayPlayer *actor;
+    s32 mode;
+    f32 dy;
+    f32 dz;
+    s32 flag8;
+    f32 distSq;
+    s32 timer;
+    f32 radiusSq;
+    s32 flag4;
+    s32 count;
+    f32 speed;
+
+    func_1511BE5C(arg0);
+    count = arg0->count;
+    mode = arg0->flags & 3;
+    flag4 = arg0->flags & 4;
+    flag8 = arg0->flags & 8;
+    speed = arg0->speed;
+    if (D_800BE9F0 == 10) {
+        radiusSq = SQ(arg0->scale * 100.0f);
+        if (arg0->state == 0) {
+            if (arg0->y == 0) {
+                arg0->y = 1;
+            }
+            arg0->state = (u16)arg0->y;
+            target = arg0->y;
+            // RULE-EXCEPTION: same-value store, the reference writes (s16)y back under mode 3 (0x1511BF5C sh $t9,0x12($s0)); arg0->y = arg0->state scores 605, no store 2490
+            if (mode == 3) {
+                arg0->y = target;
+            }
+        }
+        target = arg0->state & 0xFFFF;
+        timer = arg0->state >> 16;
+        actor = NULL;
+        pos[0] = arg0->x;
+        pos[1] = arg0->y + D_800A31E4;
+        pos[2] = arg0->z;
+        if (mode != 3 && mode != 1) {
+            for (i = 0; i < D_8008FD8C; i++) {
+                player = &((Game1483E0LiftPlayer *)D_800DBFF0)[i];
+                if (player->link->unk_06B >= 4) {
+                    continue;
+                }
+                obj = player->actor;
+                if (obj->unk_018 + 40.0f < pos[1]) {
+                    dy = obj->unk_018 + obj->unk_0E6 - pos[1];
+                    dz = obj->unk_01C - pos[2];
+                    distSq = dz * dz;
+                    distSq += SQ(obj->unk_014 - pos[0]) + dy * dy;
+                    if (distSq < radiusSq) {
+                        actor = obj;
+                        break;
+                    }
+                }
+            }
+        }
+        if (actor == NULL && (mode == 2 || mode == 1)) {
+            for (i = 0; i < D_8008FD8C; i++) {
+                if (D_800CC2D0[i].unk_31C->unk_06B != 0) {
+                    actor = &D_800CC2D0[i];
+                    break;
+                }
+            }
+        }
+        if (actor != NULL || mode == 2) {
+            if (actor != NULL && count == 0) {
+                func_15060A30(0x16B, actor);
+            }
+            if (flag4 == 0) {
+                mode = 2;
+                if (count == 0) {
+                    timer = 50;
+                    count++;
+                    // RULE-EXCEPTION: always-true test, the reference tests the function address (0x1511C190 beqz $v0); a direct call scores 1177
+                    if (func_150DDED0 != NULL) {
+                        (*func_150DDED0)(arg0);
+                    }
+                }
+                if (actor != NULL) {
+                    if (timer != 0) {
+                        actor->unk_31C->unk_06B = 1;
+                    } else {
+                        actor->unk_31C->unk_06B = 2;
+                    }
+                }
+                if (timer != 0) {
+                    if (D_800BE9E4 < timer) {
+                        timer -= D_800BE9E4;
+                    } else {
+                        timer = 0;
+                        func_10010F88(0x1A4, 0x7FFF, 0, 0, 0, arg0->x, arg0->y, arg0->z, 0x5DC, 0xDAC);
+                    }
+                } else {
+                    speed += 1.0f;
+                    arg0->y = arg0->y - speed;
+                    if (arg0->y <= target - 300.0f) {
+                        arg0->y = target - 300.0f;
+                        speed = 0.0f;
+                        mode = 3;
+                        count = 0;
+                        if (actor != NULL) {
+                            actor->unk_31C->unk_06B = 0;
+                        }
+                        func_10010F88(0x1A5, 0x7FFF, 0, 0, 0, arg0->x, arg0->y, arg0->z, 0x5DC, 0xDAC);
+                    }
+                }
+                // RULE-EXCEPTION: repeated stores, the reference writes the link position here (0x1511C36C) and again after the branch (0x1511C430); without these 8053
+                if (actor != NULL) {
+                    actor->unk_31C->unk_06C = pos[0];
+                    actor->unk_31C->unk_06E = pos[1];
+                    actor->unk_31C->unk_070 = pos[2];
+                }
+            } else if (actor != NULL) {
+                if (count == 0 && actor->unk_31C->unk_06B == 0) {
+                    timer = 50;
+                    count++;
+                }
+                if (timer != 0) {
+                    actor->unk_31C->unk_06B = 3;
+                } else if (actor->unk_31C->unk_06B == 3) {
+                    actor->unk_31C->unk_06B = 4;
+                    count = 0;
+                }
+                if (timer != 0) {
+                    if (D_800BE9E4 < timer) {
+                        timer -= D_800BE9E4;
+                    } else {
+                        timer = 0;
+                    }
+                }
+            }
+            if (actor != NULL) {
+                actor->unk_31C->unk_06C = pos[0];
+                actor->unk_31C->unk_06E = pos[1];
+                actor->unk_31C->unk_070 = pos[2];
+            }
+        } else if (flag8 == 0 || mode == 1) {
+            if (arg0->y < target) {
+                if (count == 0) {
+                    count++;
+                }
+                mode = 1;
+                speed += D_800A31E8;
+                arg0->y = arg0->y + speed;
+                if (arg0->y >= target) {
+                    arg0->y = target;
+                    count = 0;
+                    mode = 0;
+                    speed = 0.0f;
+                }
+            }
+            if (actor != NULL) {
+                actor->unk_31C->unk_06B = 0;
+            }
+        }
+        arg0->count = count;
+        arg0->flags &= 0xFFFC;
+        arg0->flags |= mode;
+        arg0->state &= 0xFFFF;
+        arg0->state |= timer << 16;
+        arg0->speed = speed;
+    }
+}
 void func_1511C540(void) {
 
 }
@@ -1242,35 +1476,6 @@ typedef struct Game1483E0SwayState {
     f32 scale;
 } Game1483E0SwayState;
 
-typedef struct Game1483E0SwayRider {
-    u8 unk_000[0x84];
-    u8 unk_084;
-    u8 unk_085[0x12A];
-    s8 unk_1AF;
-} Game1483E0SwayRider;
-
-typedef struct Game1483E0SwayPlayer {
-    s32 unk_000;
-    u8 unk_004[0x10];
-    f32 unk_014;
-    f32 unk_018;
-    f32 unk_01C;
-    u8 unk_020[0x1B];
-    u8 unk_03B;
-    u8 unk_03C[0xEB];
-    u8 unk_127;
-    u8 unk_128;
-    u8 unk_129[0x53];
-    f32 unk_17C;
-    u8 unk_180[0x4A];
-    u8 unk_1CA;
-    u8 unk_1CB[0x135];
-    u8 unk_300;
-    u8 unk_301[0x1B];
-    Game1483E0SwayRider *unk_31C;
-    u8 unk_320[0xC];
-} Game1483E0SwayPlayer;
-
 typedef struct Game1483E0SwayBoss {
     u8 unk_0000[0x1FE4];
     s32 health;
@@ -1304,8 +1509,6 @@ void *func_1509B570(s32);
 void *func_1503195C(void *, s32, s32);
 void func_1507C3E0(void *, s16 *, s16 *, s16 *);
 void func_151D6970(s32, s32);
-extern s8 D_8008FD8C;
-extern Game1483E0SwayPlayer D_800CC2D0[];
 
 void func_1511DF6C(Game1483E0Sway *arg0) {
     Game1483E0SwayState *state;
