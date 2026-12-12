@@ -5,7 +5,7 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_resource_helper_groups.md
  */
 
-s32 *func_1502B6BC(u32 *, s32, s32, s32, s32, s32);
+s32 *func_1502B6BC(u32 *, s32, s32, s32, ...);
 void func_1503D368(s8 *, s32);
 s32 func_150028BC(s32);
 s32 func_1503DC3C(s32);
@@ -295,7 +295,7 @@ s32 func_1503D660(s32 arg0, s32 arg1) {
     func_1503D510(arg0);
     return 0;
 }
-s32 *func_1502B6BC(u32 *, s32, s32, s32, s32, s32);
+s32 *func_1502B6BC(u32 *, s32, s32, s32, ...);
 extern s32 D_800D1C90[];
 
 /* Semantic role: model_load_bank11_defaults.

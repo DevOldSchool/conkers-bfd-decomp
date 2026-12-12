@@ -152,7 +152,7 @@ void func_1509CE64(s32 arg0, void (*arg1)(s32)) {
         ((u8 *)D_800D2E4C)[*deps >> 3] |= 1 << (*deps & 7);
     }
 }
-s32 func_1502B6BC(u32 *, s32, u32 *, s32, s32, s32, s32);
+s32 func_1502B6BC(u32 *, s32, u32 *, s32, ...);
 extern u8 *D_800D2FB0;
 
 typedef struct GameC9EC0Reloc {

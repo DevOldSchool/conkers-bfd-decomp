@@ -6,7 +6,7 @@
  * Boundary evidence: docs/evidence/boundaries/game/mapping/game_next_compact_units.md
  */
 
-void func_15177410(s32, s32, s32, s32, s32, f32, s32, f32, s32, s32, s32, s32, s32, s32, s32, s32);
+void func_15177410(u8, u8, s16, s16, s16, f32, u16, f32, s8, s8, u8, u8, u8, u8, u8, u8);
 
 void func_15010780(void) {
     func_15177410(1, 0xFF, 0, 0x6C, 0, 0.0f, 0x3A98, 80.0f,
@@ -22,7 +22,7 @@ typedef struct Game3DC30Packet {
 } Game3DC30Packet;
 
 void *func_10022EC0(void *, const void *, u32);
-void func_150DE32C(void);
+void func_150DE32C(s32, s32, s32);
 extern u8 *D_800D2E4C;
 extern s32 D_800D3098;
 extern void (*D_800E0934)(void);

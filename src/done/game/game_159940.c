@@ -405,7 +405,7 @@ void func_1512D070(Game159940Motion *arg0) {
     destination = D_800DC2A0[D_800BE9C0] + (arg0->matrixIndex << 6);
     func_151F00E0(destination, fixedMatrix, destination);
 }
-Game159940Resource *func_1502B5C8(u32 *arg0, s32 arg1, s32 arg2, s32 arg3);
+Game159940Resource *func_1502B5C8(u32 *arg0, s32 arg1, ...);
 
 void func_1512D238(void) {
     u32 size;

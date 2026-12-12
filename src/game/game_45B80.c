@@ -251,7 +251,7 @@ s32 func_1501878C(void) {
     return 1;
 }
 
-s32 func_150A09D0(s32);
+void func_150A09D0(s32);
 void func_150619A8(void);
 void func_1501C870(void);
 void func_1502378C(void);

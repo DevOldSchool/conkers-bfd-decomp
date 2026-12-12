@@ -128,7 +128,7 @@ typedef struct Game1E6B40Pulse {
 } Game1E6B40Pulse;
 
 s32 func_10010F88(s32, u16, s32, s32, s32, s32, s32, s32, s32, s32);
-void func_15171D4C(f32, f32, f32, s32, s32, s32, f32, s32, s32, s32, s32, s32, s32, s32);
+void func_15171D4C(f32, f32, f32, s16, u16, u8, f32, s32, s32, s32, s32, s32, u8, s32);
 extern s32 D_800BE9E4;
 
 void func_151B9964(Game1E6B40Pulse *arg0) {

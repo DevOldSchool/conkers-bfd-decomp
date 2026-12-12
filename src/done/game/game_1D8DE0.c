@@ -39,8 +39,7 @@ void func_151AB930(void *arg0) {
 }
 void func_1504715C(void *, void *);
 f32 func_150ADA68(void);
-void func_151D9014(f32 *, f32 *, s32, f32, s32, s32, f32, s32,
-                   f32, f32, s32, void *, s32, s32, s32, s32);
+void *func_151D9014(f32 *, f32 *, u8, f32, s16, u8, f32, u8, f32, f32, u8, void *, u8, u8, u8, s32);
 extern f32 D_800BE9A4;
 
 void func_151AB9C8(u8 *arg0) {

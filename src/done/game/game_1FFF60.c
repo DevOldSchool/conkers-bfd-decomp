@@ -6,7 +6,7 @@
  * Boundary evidence: docs/evidence/boundaries/game/mapping/game_remaining_upstream_c_groups.md
  */
 
-void *func_1502B5C8(u32 *, s32, s32, u16);
+void *func_1502B5C8(u32 *, s32, ...);
 extern u8 D_800E0950[];
 extern s32 D_800E0990[];
 extern u16 D_800AB140[];

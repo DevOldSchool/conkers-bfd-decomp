@@ -242,7 +242,7 @@ typedef struct {
     s8 selected;
 } Game20F9A0Selection;
 
-void func_1501D348(s32, s32, s32, u8, s32);
+void func_1501D348(s32, s32, s32, s32, s32);
 extern void *D_8008FDD4;
 extern s8 D_800AB692[];
 extern Game20F9A0Selection D_800AB7A4[];
@@ -1429,7 +1429,7 @@ void func_151E82B8(void) {
 /* Call context: func_1501D348: unique active project prototype */
 /* Call context: func_151E5034: unique active declaration in the allowed source */
 /* Call context: func_151E530C: unique active declaration in the allowed source */
-void func_1501D348(s32, s32, s32, u8, s32);
+void func_1501D348(s32, s32, s32, s32, s32);
 
 void func_151E83E8(void) {
     if (D_800E0A80 == 0) {

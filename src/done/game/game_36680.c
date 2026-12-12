@@ -225,7 +225,7 @@ void func_150097CC(s32 arg0, s32 arg1) {
         func_150121C0(temp_v0);
     }
 }
-void func_151B8DB0(void *arg0, s32 arg1, s32 arg2, s32 arg3);
+void func_151B8DB0(void *arg0, u8 arg1, u8 arg2, s32 arg3);
 
 void func_15009818(void *arg0, u8 arg1) {
     func_151B8DB0(arg0, 0, 0xFF, 1);
@@ -257,7 +257,7 @@ void func_15009944(s32 arg0, u8 arg1) {
     func_15162740(arg0, 1, 6, 0, 0x12C, 2, 0xFF, 1);
 }
 void *func_10022EC0(void *, const void *, u32);
-s32 func_1516295C(s32, u8, u8, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
+s32 func_1516295C(s32, u8, u8, u8, s16, s8, s8, s8, s8, s8, s32, u8, s32);
 extern u8 D_80095B48[];
 extern u8 D_80095B4C[];
 extern u8 D_80095B50[];
@@ -609,7 +609,7 @@ void func_1500AB5C(s32 arg0) {
 }
 
 void func_100226F0(void *, s32);
-void func_1502B8E0(void *, s32, s32, s32, s32, s32);
+s32 func_1502B8E0(void *, s32, s32, ...);
 extern u8 D_800BE4A0[0x3C];
 extern u8 D_800DD478[0x618];
 extern u8 D_800DDA90[0xF0];

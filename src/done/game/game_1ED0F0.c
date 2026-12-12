@@ -293,7 +293,7 @@ void func_151C04F8(f32 *arg0, u8 arg1, s32 arg2) {
     func_151541B8(arg0, (random.scale * 4.0f) + 14.0f, 1.1820899f,
                   (f32)((random.duration % 56U) + 0xC8), 0.0f, arg1, arg2);
 }
-void func_151D5334(f32 *arg0, f32 arg1, f32 arg2, f32 arg3, s32 arg4, s32 arg5, s32 arg6);
+void func_151D5334(f32 *arg0, f32 arg1, f32 arg2, f32 arg3, u8 arg4, u8 arg5, s32 arg6);
 
 void func_151C05A4(f32 *arg0, u8 arg1, s32 arg2) {
     func_151D5334(arg0, 800.0f, 2000.0f, 0.0005f, 5, arg1, arg2);

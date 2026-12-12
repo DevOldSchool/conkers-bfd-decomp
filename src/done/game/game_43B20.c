@@ -42,7 +42,7 @@ void func_15016680(void) {
 }
 
 void *func_10003C40(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
-u32 func_1502B7F0(Game43B20Target **arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
+s32 func_1502B7F0(Game43B20Target **arg0, s32 arg1, ...);
 
 void func_15016690(s32 arg0) {
     u32 count;

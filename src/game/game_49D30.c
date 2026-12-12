@@ -336,7 +336,7 @@ void func_1501D044(s32 arg0) {
     D_800C3670 = 0;
 }
 extern s32 D_800C3668[];
-s32 func_1502B6BC(u32 *, s32, s32 *, s32, s32, s32, s32);
+s32 func_1502B6BC(u32 *, s32, s32 *, s32, ...);
 
 s32 func_1501D1D4(s32 arg0, s32 arg1, s32 arg2) {
     s32 sp34;
@@ -1996,7 +1996,7 @@ void func_150222E0(s32 arg0, s32 arg1) {
 }
 void func_1505E650(u8 *, u16, f32, f32, f32, f32, s32);
 u8 *func_1505EEF4(s32);
-void func_15082A44(void *, s32, s32, s32, s32);
+s32 func_15082A44(void *, s32, s32, s32, s32);
 s32 func_15083E0C(u8);
 void func_1502225C(s32, s32);
 extern u8 D_800CC2D0;

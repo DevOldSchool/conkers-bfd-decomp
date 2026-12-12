@@ -351,7 +351,7 @@ void func_150064E0(void);
 void func_15007168(void);
 s32 func_151DCFD8(s32);
 void func_15006590(s8);
-void func_15006BEC(s8);
+void func_15006BEC(s32);
 void func_1500707C(s8);
 void func_1500727C(void);
 void func_15007360(void);

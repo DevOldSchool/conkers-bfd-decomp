@@ -386,7 +386,7 @@ typedef struct Game13D350State {
 void func_10004074(s32);
 void func_1510D694(s32);
 void func_15111858(void);
-void func_1502B7F0(void **, s32, s32, u8);
+s32 func_1502B7F0(void **, s32, ...);
 extern u8 D_80038080;
 extern s32 *D_800891BC[];
 extern Game13D350State *D_800B0DF0;

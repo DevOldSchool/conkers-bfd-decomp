@@ -70,8 +70,7 @@ void func_150B0CE0(s32 arg0, s32 arg1, u8 arg2) {
 void func_150B0A60(void *, void *, void *, void *, void *, s16 *);
 void func_1514373C(f32, f32, f32 *, f32 *);
 void func_15143794(s16, s16, f32, void *);
-void func_151D9014(f32 *, f32 *, s32, f32, s32, s32, f32, s32,
-                  f32, f32, s32, s32, s32, s32, s32, s32);
+void *func_151D9014(f32 *, f32 *, u8, f32, s16, u8, f32, u8, f32, f32, u8, s32, u8, u8, u8, s32);
 extern f32 D_8009F860[], D_8009F868[];
 extern f32 D_800A5480[3], D_800BE9A4;
 extern u8 D_800CC2D0[];

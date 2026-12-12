@@ -179,7 +179,7 @@ extern s16 D_800DD1CA;
 extern s16 D_800DD1CC;
 s32 func_15142E24(s32, s32, s32, s32, s32, s32, s32, u8, s32, u8 *, s32);
 void *func_15142FBC(void *, s32, s32, u8 *);
-void *func_15095760(void *, Game19A8B0Sprite *, u8, u8);
+void *func_15095760(void *, Game19A8B0Sprite *);
 
 #define _SHIFTL(v, s, w) ((u32)(((u32)(v) & ((0x01 << (w)) - 1)) << (s)))
 #if 0 /* CONKER_DEFERRED_CANDIDATE func_1516D738 CURRENT (2078) */

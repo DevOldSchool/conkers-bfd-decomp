@@ -79,7 +79,7 @@ s32 func_15145C90(s32);
 f32 func_150ADA68(void);
 void func_151511FC(GameE7380Spray *, u8, s32);
 void func_151E7EF8(void);
-void func_151E7F60(void);
+void func_151E7F60(s32, s32);
 extern u8 D_80084060;
 extern f32 D_8009FE10;
 extern f32 D_8009FE14;

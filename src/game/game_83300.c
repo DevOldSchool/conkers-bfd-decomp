@@ -4809,7 +4809,7 @@ void func_15063168(Game83300Actor63168 *arg0) {
         }
     }
 }
-void func_15082A44(void *, s32, s32, s32, s32);
+s32 func_15082A44(void *, s32, s32, s32, s32);
 
 void func_15063254(struct127 *arg0, s32 arg1, s32 arg2, f32 arg3) {
     struct129 *ptr;

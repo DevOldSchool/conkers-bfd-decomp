@@ -414,7 +414,7 @@ void func_15085430(void *, s32, s32);
 void func_15085710(s16, s16, s32);
 s32 func_150859AC(s32, s32);
 void func_15181DC8(s32);
-void func_15082A44(s32, s32, s32, s32, s32);
+s32 func_15082A44(s32, s32, s32, s32, s32);
 void func_15088D58(GameA9D90Object *);
 extern s16 D_800BE9F2;
 extern s32 D_800BE9F0;
@@ -591,8 +591,8 @@ void func_1507DB44(void *, s32);
 s32 *func_1507515C(s32);
 void func_150AEB9C(void *);
 void func_150B0348(void *, s32, s32);
-void func_150B7B40(void *, s32, s32);
-void func_150BBB5C(void *);
+void func_150B7B40(void *, u8, s32);
+s32 func_150BBB5C(void *);
 s32 func_150BC488(void *);
 void func_150BE494(void *, u8, s32);
 void func_150BFFE0(void *);
@@ -604,7 +604,7 @@ void func_15145A50(u8 *);
 void func_151A6C90(void *, u8, s32);
 void func_151BA518(void *, s32, s32);
 void func_151C9740(u8 *, u8, s32);
-void func_151CFA4C(void *, s32, s32);
+void func_151CFA4C(void *, u8, s32);
 // The callee homes a1 and reads it as a byte (sw $a1,0x19C($sp) at 0x151D22C0; lbu $t3,0x19F($sp) at 0x151D23C8).
 void func_151D22B0(void *, u8, s32);
 extern u8 D_800C35EA;
@@ -836,7 +836,7 @@ void func_1507DF10(void *arg0, s32 arg1) {
         return;
     }
 }
-void func_1501D348(s32, s32, s32, u8, s32);
+void func_1501D348(s32, s32, s32, s32, s32);
 void func_15022190(s16, s16, s16, f32);
 void func_15084D70(s32, s32, s32, void *, void *, void *, void *, void *, void *, s32, s32 *);
 extern s32 D_800BE9F0;

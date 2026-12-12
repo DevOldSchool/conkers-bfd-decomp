@@ -290,7 +290,7 @@ f32 func_150ADA68(void);
 void func_151C329C(Vec3f *, u8, s32);
 void func_15143794(s16, s16, f32, void *);
 void *func_1513264C(void *, s32, s32, void *, s32, u8, s32);
-void *func_151DB5D0(s32, f32 *, f32 *, f32, f32, f32, f32, s32, s32, s32, s32, s32, s32, s32);
+void *func_151DB5D0(u8, f32 *, f32 *, f32, f32, f32, f32, s16, u8, s16, s16, u8, u8, s32);
 
 void func_150F892C(Game125A50Owner *arg0) {
     Game125A50Group *group;

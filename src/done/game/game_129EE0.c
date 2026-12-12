@@ -6,7 +6,7 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_recovered_pointer_helper_groups_continued.md
  */
 
-void func_15164F0C(u8, s32, void *, u8, s32);
+void *func_15164F0C(u8, u8, void *, u8, s32);
 void func_150FCBC0(u8);
 void *func_151D8868(s8 *, s32, u8, s32);
 extern u8 D_1000EC24[];

@@ -149,7 +149,7 @@ s32 func_150EC3D4(void *arg0, void *arg1) {
     }
     return 0;
 }
-void func_151C3B0C(void *, f32, f32, f32, f32, s32, s32, s32);
+void func_151C3B0C(void *, f32, f32, f32, f32, u8, u8, u8);
 
 void func_150EC45C(void *arg0) {
     func_151C3B0C(arg0, 1.0f, 1.0f, 1.0f, 0.0f, 0xFF, 0xFF, 0xFF);

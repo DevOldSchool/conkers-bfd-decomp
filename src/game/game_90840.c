@@ -191,7 +191,7 @@ extern Game90840Actor *D_800D154C;
 void func_15063628(Game90840Actor *, f32);
 void func_15063FA0(Game90840Actor *, s32);
 void func_151D57F8(Game90840Actor *, s32);
-s32 func_15081E78(Game90840Actor *, void *, s32);
+s32 func_15081E78(Game90840Actor *, void *, u32);
 s32 func_10010894(void *);
 void func_10010558(u16, void *, s32, s32, s32, s32);
 void func_150FFCC8(void *, void *, void *, void *, void *);

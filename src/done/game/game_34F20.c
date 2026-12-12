@@ -108,7 +108,7 @@ void func_15125690(void *, s32);
 void func_151732E0(s32);
 void func_15181E18(s32);
 void func_15187F90(void);
-void func_151BF340(s32, s32);
+void func_151BF340(u8, s32);
 void func_151D8DE8(void);
 void func_151E562C(void);
 s8 func_151E5FAC(void);
@@ -415,7 +415,7 @@ void func_15008248(s32 arg0) {
     D_800C3683 = 0;
 }
 
-void func_1501D348(s32, s32, s32, u8, s32);
+void func_1501D348(s32, s32, s32, s32, s32);
 extern u8 D_800C35C5;
 extern u8 D_800C3C90;
 extern s32 D_800C3C94;

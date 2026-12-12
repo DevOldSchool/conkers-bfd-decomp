@@ -28,7 +28,7 @@ void func_150E4010(void *arg0) {
                       0, 0);
     }
 }
-void func_151C3B0C(void *, f32, f32, f32, f32, s32, s32, s32);
+void func_151C3B0C(void *, f32, f32, f32, f32, u8, u8, u8);
 extern f32 D_800A1054;
 
 void func_150E411C(void *arg0) {

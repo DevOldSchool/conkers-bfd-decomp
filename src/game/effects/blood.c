@@ -1062,8 +1062,7 @@ s32 func_15135BF8(u8 *arg0) {
 }
 s32 func_15046460(Vec3f *, u16, f32, Game71820Hit *);
 void func_15143794(s16, s16, f32, void *);
-void func_151DB5D0(u8, void *, f32 *, f32, f32, f32, f32, s32, s32, s32,
-                   s32, s32, u8, s32);
+void *func_151DB5D0(u8, void *, f32 *, f32, f32, f32, f32, s16, u8, s16, s16, u8, u8, s32);
 void *func_151DA6F8(f32 *, f32 *, f32, s16, u8, f32, s32, u8, f32, f32, u8, u8, s32, s16, s16, s32, u8, s32);
 void func_151D9014(f32 *, f32 *, s32, f32, s32, s32, f32, s32, f32,
                    f32, s32, s32, s32, s32, u8, s32);
@@ -1754,10 +1753,8 @@ typedef void *(*Blood3783CSpawn)(Vec3f *, Vec3f *, f32, Vec3f *, Vec3f *, f32,
 
 s32 func_1514672C(f32 *);
 void func_15145A50(void *);
-void *func_151B5BF0(Vec3f *, Vec3f *, f32, Vec3f *, Vec3f *, f32, s32, s32,
-                    s32, f32, s32, s32, s32, s32);
-void *func_151B6010(Vec3f *, Vec3f *, f32, Vec3f *, Vec3f *, f32, s32, s32,
-                    s32, f32, s32, s32, s32, s32);
+void *func_151B5BF0(Vec3f *, Vec3f *, f32, Vec3f *, Vec3f *, f32, s16, u8, s32, f32, u8, u8, u8, s32);
+void *func_151B6010(Vec3f *, Vec3f *, f32, Vec3f *, Vec3f *, f32, s16, u8, s32, f32, u8, u8, u8, s32);
 extern f32 D_800A481C;
 extern f32 D_800A4820;
 extern f32 D_800A4824;
@@ -2952,8 +2949,7 @@ typedef struct BloodA24CLookup {
 } BloodA24CLookup;
 
 void func_15133E3C(s32, u8);
-void func_1515080C(BloodA24CDescriptor *, s32 *, f32 *, s32,
-                   void *, s32, u8, u8, s8, void *, f32, u8, u8, u8, s32);
+void func_1515080C(BloodA24CDescriptor *, s32 *, f32 *, s32, void *, u32, u8, u8, s8, void *, f32, u8, u8, u8, s32);
 extern BloodA24CLookup D_800A4258;
 extern f32 D_800A4938, D_800A493C, D_800A4940;
 extern f32 D_800A4944, D_800A4948, D_800A494C;

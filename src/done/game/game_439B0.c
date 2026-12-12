@@ -37,7 +37,7 @@ void func_15016500(void) {
 }
 
 void func_100226F0(void *arg0, s32 arg1);
-s32 func_1502B020(s32 *arg0, s32 arg1, s32 arg2, u8 arg3, s32 arg4);
+s32 func_1502B020(s32 *arg0, s32 arg1, ...);
 
 extern u8 D_800BE580[8];
 extern u8 D_800BEAAB;
