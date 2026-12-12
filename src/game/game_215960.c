@@ -13,7 +13,7 @@
  * - func_151E89A0
  * - func_151EC648
  * - func_151EE184
- * - func_151EEFF0
+ * - func_151EF000
  *
  * Unmatched members use generated GLOBAL_ASM placeholders below.
  */
@@ -1649,9 +1649,8 @@ Game215960Command *func_151EEBE8(Game215960Command *arg0, s32 arg1) {
 }
 extern s32 D_800E9D00;
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_151EEFF0 CURRENT (1300) */
 void func_151EEFF0(void) {
     D_800E9D00 = 0;
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_151EEFF0 */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_215960/func_151EEFF0.s")
+/* Zero padding between the last game unit and libultra piread at 0x151EF040; not a routine. */
+#pragma GLOBAL_ASM("asm/nonmatchings/game_215960/func_151EF000.s")

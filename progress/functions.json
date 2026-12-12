@@ -45277,23 +45277,46 @@
       "symbol": "func_151EEBE8"
     },
     {
-      "deferred": {
-        "candidate_preserved": true,
-        "current_score": 1300,
-        "reason": "natural 'D_800E9D00 = 0;' matches every instruction; 1300 is 13 missing trailing alignment nops at unit end (layout, not C)",
-        "recorded_revision": "working-tree"
-      },
       "overlay": "game",
       "regions": {
         "us": {
-          "size_bytes": 80,
-          "state": "raw_asm",
+          "evidence": {
+            "current_differences": 0,
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "verified_revision": "working-tree"
+          },
+          "size_bytes": 16,
+          "state": "matched",
           "symbol": "func_151EEFF0",
           "vram": "0x151EEFF0"
         }
       },
       "source": "src/game/game_215960.c",
       "symbol": "func_151EEFF0"
+    },
+    {
+      "original_asm": {
+        "reason": "Zero padding, not a routine: sixteen zero words between the last game unit's final function and libultra piread at 0x151EF040; no C object emits more than 12 bytes of text alignment.",
+        "recorded_revision": "working-tree",
+        "reference": "docs/evidence/boundaries/game/mapping/game_terminal_zero_padding_split.md"
+      },
+      "overlay": "game",
+      "regions": {
+        "us": {
+          "evidence": {
+            "assembly_sha256": "f0a0425e4bc9fbd41b39fbcce55cca845abcd321bd39e0ec57a525e472befb28",
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "span_sha256": "f5a5fd42d16a20302798ef6ed309979b43003d2320d9f0e8ea9831a92759fb4b",
+            "verified_revision": "working-tree"
+          },
+          "size_bytes": 64,
+          "state": "original_asm",
+          "symbol": "func_151EF000",
+          "vram": "0x151EF000"
+        }
+      },
+      "source": "src/game/game_215960.c",
+      "symbol": "func_151EF000"
     },
     {
       "overlay": "game",

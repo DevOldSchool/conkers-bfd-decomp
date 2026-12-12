@@ -301,3 +301,4 @@ D_80098DB4 = 0x80098DB4; // type:f32 size:0x4 can_reference:False
 func_1503EB70 = 0x1503EB70; // type:func size:0x8
 func_1507DB34 = 0x1507DB34; // type:func size:0x8
 func_1507DB3C = 0x1507DB3C; // type:func size:0x8
+func_151EF000 = 0x151EF000; // type:func size:0x40
