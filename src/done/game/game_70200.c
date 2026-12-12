@@ -1,15 +1,14 @@
 #include "types.h"
+#ifndef F3DEX_GBI_2
+#define F3DEX_GBI_2
+#endif
+#include <PR/mbi.h>
 #include "game_functions.h"
 
 /*
  * Reviewed source unit: src/game/game_70200.c
  * Boundary evidence: docs/evidence/boundaries/game/mapping/game_remaining_upstream_c_groups.md
  * HUD layout naming evidence: docs/evidence/assets/naming/hud_layout_semantics.md
- *
- * TODO: Implement these source-unit functions:
- * - func_15043384
- *
- * Unmatched members use generated GLOBAL_ASM placeholders below.
  */
 
 typedef u8 *Game70200VaList;
@@ -23,7 +22,7 @@ typedef union Game70200Command {
     u64 alignment;
 } Game70200Command;
 
-s32 func_15043384(Game70200Command *dl);
+s32 func_15043384(Gfx *dl);
 extern s32 D_800CBD64;
 void *func_10022EC0(void *, const void *, u32);
 
@@ -287,12 +286,14 @@ void func_1504332C(u8 red, u8 green, u8 blue, u8 alpha) {
     D_800CBD62 = blue;
     D_800CBD63 = alpha;
 }
-/* Partial renderer descriptor; field_4 remains unresolved. */
+/* game_215960's sprite record (Game215960Sprite D_80090060); unk_4 remains unresolved. */
 typedef struct Game70200TextureInfo {
     s32 flatAssetIndex;
-    s16 field_4;
-    s16 tileWidth;
-    s16 tileHeight;
+    u8 unk_4[2];
+    u16 tileWidth;
+    u16 tileHeight;
+    u8 format;
+    u8 size;
 } Game70200TextureInfo;
 
 void func_10004074(s32);
@@ -313,21 +314,14 @@ typedef struct Game70200Effect {
 } Game70200Effect;
 extern Game70200Effect D_800859E0[];
 extern Game70200Effect D_80085AA8;
-extern s32 D_80085CD0;
 extern f32 D_8008FE1C;
 extern f32 D_8008FE20;
-extern f32 D_80098C64;
 extern s32 D_800BE9AC;
 extern Game70200TextureInfo D_80090060;
 
-#define GAME70200_COMMAND(p, first, second) do { \
-    Game70200Command *command = (p)++; \
-    command->words.w0 = (u32)(first); \
-    command->words.w1 = (u32)(second); \
-} while (0)
-
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_15043384 CURRENT (3873) */
-s32 func_15043384(Game70200Command *dl) {
+s32 func_15043384(Gfx *dl) {
+    /* The unit's last .data word, 0x80085CD0 (evidence: docs/evidence/data-layout/game_unit_data.md). */
+    static s32 frameCounter = 0;
     s32 width;
     s32 unused1;
     s32 unused2;
@@ -337,124 +331,113 @@ s32 func_15043384(Game70200Command *dl) {
     s32 extra_pass;
     f32 scale;
     s32 pulse;
-    s32 alpha;
+    s32 index;
     f32 projected_x;
     f32 projected_y;
     f32 projected_z;
     f32 projected_w;
     s32 base;
+    Game70200TextNode *next;
 
     text = (Game70200TextNode *)D_800CBD64;
-    D_80085CD0++;
-    if (text != 0) {
-        GAME70200_COMMAND(dl, 0xDE000000, (s32)D_800859A0);
-        GAME70200_COMMAND(dl, 0xEF002C3F, 0x00504240);
-        while (text != 0) {
-                if (text->kindSelector == 0) {
-                    visible = 1;
-                    extra_pass = 0;
-                    if (text->flagsRaw & 0x40) {
-                        text->flagsRaw &= ~0x40;
-                    } else {
-                        text->x = (s32)((f32)text->x * D_8008FE1C);
-                        text->yOrVerticalOffset = (s32)((f32)text->yOrVerticalOffset * D_8008FE20);
-                    }
-                    if (text->flagsRaw & 0x80) {
-                        extra_pass = 1;
-                        text->flagsRaw &= ~0x80;
-                    }
-                    base = (s32)text->attachedObject;
-                    if (base != 0) {
-                        D_80082FA4 = 0;
-                        visible = func_1509563C(
-                            ((Game70200Anchor *)base)->x,
-                            ((Game70200Anchor *)base)->y + (f32)text->yOrVerticalOffset,
-                            ((Game70200Anchor *)base)->z,
-                            &projected_x, &projected_y,
-                            &projected_z, &projected_w,
-                            D_80098C64);
-                        if (visible != 0) {
-                            text->x = (s32)projected_x;
-                            text->yOrVerticalOffset = (s32)projected_y;
-                        }
-                    }
-                    if ((text->flagsRaw == 1) || (text->field_15 != 0)) {
-                        func_150428D4(text->text, &width,
-                                      &unused1, &unused2);
-                        width = (s32)((f32)width * text->scale);
-                    }
-                    if (text->flagsRaw == 1) {
-                        text->x -= width >> 1;
-                    }
-                    if (visible != 0) {
-                        scale = text->scale * 4096.0f;
-                        if (extra_pass != 0) {
-                            dl = func_150417AC(dl,
-                                (f32)(text->x + 1), (f32)(text->yOrVerticalOffset + 1), text->text,
-                                0, 0, 0, text->primaryAlpha, scale, scale,
-                                func_10022EEC(text->text));
-                        }
-                        dl = func_150417AC(dl,
-                            (f32)text->x, (f32)text->yOrVerticalOffset, text->text,
-                            text->primaryRed, text->primaryGreen, text->primaryBlue, text->primaryAlpha,
-                            scale, scale, func_10022EEC(text->text));
-                    }
-                    GAME70200_COMMAND(dl, 0xE7000000, 0);
+    frameCounter++;
+    if (text != NULL) {
+        gSPDisplayList(dl++, D_800859A0);
+        gDPSetOtherMode(dl++, 0x002C3F, 0x00504240);
+        while (text != NULL) {
+            if (text->kindSelector == 0) {
+                if (text->flagsRaw & 0x40) {
+                    text->flagsRaw &= ~0x40;
                 } else {
-                    pulse = text->kindSelector - 1;
-                    effect = &D_800859E0[pulse];
-                    scale = (f32)effect->scaleByte * 0.0078125f;
-                    GAME70200_COMMAND(dl, 0xFC12D225, 0xFFA7FFFF);
-                    base = effect->flagsRaw;
-                    if (base & 2) {
-                        D_80090060.tileWidth = 0x10;
-                        D_80090060.tileHeight = 0x10;
-                    }
-                    if (base & 1) {
-                        GAME70200_COMMAND(dl, 0xE7000000, 0);
-                        GAME70200_COMMAND(dl, 0xFB000000, (text->primaryRed << 24) | (text->primaryGreen << 16) |
-                                (text->primaryBlue << 8) | text->primaryAlpha);
-                        D_80090060.flatAssetIndex = effect[-1].flatAssetIndex;
-                        dl = func_151ED430(dl, &D_80090060, text->x, text->yOrVerticalOffset,
-                                          effect[-1].tileColumns, effect[-1].tileRows, scale, 0);
-                        pulse = (D_800BE9AC * 2) & 0x7F;
-                        if (pulse >= 0x40) {
-                            pulse = 0x7F - pulse;
-                        }
-                        alpha = (s32)(text->primaryAlpha * ((pulse + pulse + pulse) + 0x3F)) >> 8;
-                        if (alpha >= 0x100) {
-                            alpha = 0xFF;
-                        }
-                        text->primaryAlpha = alpha;
-                    }
-                    GAME70200_COMMAND(dl, 0xE7000000, 0);
-                    GAME70200_COMMAND(dl, 0xFB000000, (text->primaryRed << 24) | (text->primaryGreen << 16) |
-                            (text->primaryBlue << 8) | text->primaryAlpha);
-                    base = effect->flatAssetIndex;
-                    D_80090060.flatAssetIndex = base;
-                    if (effect == &D_80085AA8) {
-                        pulse = (D_80085CD0 >> 1) % 10;
-                        if (pulse >= 6) {
-                            pulse = 10 - pulse;
-                        }
-                        D_80090060.flatAssetIndex = base + pulse;
-                    }
-                    dl = func_151ED430(dl, &D_80090060, text->x, text->yOrVerticalOffset,
-                                      effect->tileColumns, effect->tileRows, scale, 0);
-                    GAME70200_COMMAND(dl, 0xDE000000, (s32)D_800859A0);
-        GAME70200_COMMAND(dl, 0xEF002C3F, 0x00504240);
-                    if (effect->flagsRaw & 2) {
-                        D_80090060.tileWidth = 0x20;
-                        D_80090060.tileHeight = 0x20;
+                    text->x = (f32)text->x * D_8008FE1C;
+                    text->yOrVerticalOffset = (f32)text->yOrVerticalOffset * D_8008FE20;
+                }
+                if (text->flagsRaw & 0x80) {
+                    extra_pass = 1;
+                    text->flagsRaw &= ~0x80;
+                } else {
+                    extra_pass = 0;
+                }
+                visible = 1;
+                // RULE-EXCEPTION: reuse, pulse holds the attached anchor here, the summed alpha and the animation frame below; a separate s32 local for any one of them makes the frame 0xF0 not 0xE8 (0x15043384 addiu sp,sp,-232) and scores 110 (anchor), 145 (alpha) or 85 (frame); all three separate 0xF8 and 134
+                pulse = (s32)text->attachedObject;
+                if (pulse != 0) {
+                    D_80082FA4 = 0;
+                    visible = func_1509563C(((Game70200Anchor *)pulse)->x, ((Game70200Anchor *)pulse)->y + (f32)text->yOrVerticalOffset, ((Game70200Anchor *)pulse)->z, &projected_x, &projected_y,
+                                            &projected_z, &projected_w, 30000.0f);
+                    if (visible != 0) {
+                        text->x = projected_x;
+                        text->yOrVerticalOffset = projected_y;
                     }
                 }
-            {
-                Game70200TextNode *next = text->next;
-                func_10004074((s32)text);
-                text = next;
+                if (text->flagsRaw == 1 || text->field_15 != 0) {
+                    func_150428D4(text->text, &width, &unused1, &unused2);
+                    width = (f32)width * text->scale;
+                }
+                if (text->flagsRaw == 1) {
+                    text->x -= width >> 1;
+                }
+                if (visible != 0) {
+                    scale = text->scale * 4096.0f;
+                    if (extra_pass != 0) {
+                        dl = func_150417AC(dl, text->x + 1, text->yOrVerticalOffset + 1, text->text, 0, 0, 0,
+                                           text->primaryAlpha, scale, scale, func_10022EEC(text->text));
+                    }
+                    dl = func_150417AC(dl, text->x, text->yOrVerticalOffset, text->text, text->primaryRed,
+                                       text->primaryGreen, text->primaryBlue, text->primaryAlpha, scale, scale,
+                                       func_10022EEC(text->text));
+                }
+                gDPPipeSync(dl++);
+            } else {
+                index = text->kindSelector - 1;
+                effect = &D_800859E0[index];
+                scale = (f32)effect->scaleByte * 0.0078125f;
+                gDPSetCombine(dl++, 0x12D225, 0xFFA7FFFF);
+                if (effect->flagsRaw & 2) {
+                    D_80090060.tileWidth = 0x10;
+                    D_80090060.tileHeight = 0x10;
+                }
+                if (effect->flagsRaw & 1) {
+                    gDPPipeSync(dl++);
+                    gDPSetEnvColor(dl++, text->primaryRed, text->primaryGreen, text->primaryBlue, text->primaryAlpha);
+                    D_80090060.flatAssetIndex = D_800859E0[index - 1].flatAssetIndex;
+                    dl = func_151ED430(dl, &D_80090060, text->x, text->yOrVerticalOffset, D_800859E0[index - 1].tileColumns,
+                                       D_800859E0[index - 1].tileRows, scale, 0);
+                    pulse = (D_800BE9AC * 2) & 0x7F;
+                    if (pulse >= 0x40) {
+                        pulse = 0x7F - pulse;
+                    }
+                    pulse = (s32)(text->primaryAlpha * (pulse + pulse + pulse + 0x3F)) >> 8;
+                    if (pulse >= 0x100) {
+                        pulse = 0xFF;
+                    }
+                    text->primaryAlpha = pulse;
+                }
+                gDPPipeSync(dl++);
+                gDPSetEnvColor(dl++, text->primaryRed, text->primaryGreen, text->primaryBlue, text->primaryAlpha);
+                base = effect->flatAssetIndex;
+                D_80090060.flatAssetIndex = base;
+                if (effect == &D_80085AA8) {
+                    pulse = (frameCounter >> 1) % 10;
+                    if (pulse >= 6) {
+                        pulse = 10 - pulse;
+                    }
+                    D_80090060.flatAssetIndex = base + pulse;
+                }
+                dl = func_151ED430(dl, &D_80090060, text->x, text->yOrVerticalOffset, effect->tileColumns,
+                                   effect->tileRows, scale, 0);
+                gSPDisplayList(dl++, D_800859A0);
+                gDPSetOtherMode(dl++, 0x002C3F, 0x00504240);
+                if (effect->flagsRaw & 2) {
+                    D_80090060.tileWidth = 0x20;
+                    D_80090060.tileHeight = 0x20;
+                }
             }
+            next = text->next;
+            func_10004074((s32)text);
+            text = next;
         }
-        GAME70200_COMMAND(dl, 0xE7000000, 0);
+        gDPPipeSync(dl++);
     }
     D_800CBD60 = 0xFF;
     D_800CBD61 = 0xFF;
@@ -473,8 +456,6 @@ s32 func_15043384(Game70200Command *dl) {
     D_800CBD78 = 0;
     return (s32)dl;
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_15043384 */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_70200/func_15043384.s")
 typedef struct Game70200Entry {
     s32 field_0;
     s32 field_4;

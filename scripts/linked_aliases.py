@@ -127,9 +127,11 @@ def function(obj: Object32, symbol: str, size: int, *, reference: bool = False,
 
 
 def address_alias_present(candidate: Object32, reference: Object32, symbol: str, size: int,
-                          *, literals: bool = False, empty_companion: bool = False) -> bool:
+                          *, literals: bool = False, own_rodata: bool = False,
+                          empty_companion: bool = False) -> bool:
     origin, section = function(candidate, symbol, size, empty_companion=empty_companion)
     raw_origin, raw_section = function(reference, symbol, size, reference=True)
+    rodata = game_rodata(candidate) if own_rodata else None
     for offset in range(0, size, 4):
         left = candidate.relocations.get((section, origin + offset))
         right = reference.relocations.get((raw_section, raw_origin + offset))
@@ -145,6 +147,13 @@ def address_alias_present(candidate: Object32, reference: Object32, symbol: str,
         if literals and ((left is None) != (right is None)):
             relocation = left or right
             if relocation[0] in (5, 6) and DATA_ADDRESS.fullmatch(relocation[1][0]):
+                return True
+            # GAME only: the candidate reads its unit's own .rodata where the
+            # reference spells the address as a bare literal pair. The proof
+            # still places that .rodata only at its reviewed address and
+            # compares it, and every unit byte, with the ROM.
+            if (rodata is not None and right is None and relocation[0] in (5, 6)
+                    and relocation[1][3] == rodata):
                 return True
     return False
 
@@ -439,7 +448,7 @@ def game_eligible(candidate: Path, reference: Path, symbol: str, size: int) -> b
         function(raw, symbol, size, reference=True)
         if game_padding_extent(current, symbol, size) is not None:
             return True
-        return address_alias_present(current, raw, symbol, size, literals=True)
+        return address_alias_present(current, raw, symbol, size, literals=True, own_rodata=True)
     except ValueError:
         return False
 
@@ -867,7 +876,8 @@ def prepare_game(root: Path, source: str, candidate: Path, reference: Path, asse
     if short is not None:
         raise ShortInteriorExtent(symbol, short)
     padding = game_terminal_padding(current, symbol, size, start, unit_start + extent)
-    if not padding and not address_alias_present(current, raw, symbol, size, literals=True):
+    if not padding and not address_alias_present(current, raw, symbol, size, literals=True,
+                                                 own_rodata=True):
         return None
     measured, text_size, alignment = layout_check.archived_object_layout(current.data)
     layout_check.validate_layout(entry, unit, measured, text_size, alignment, "us", root=root)

@@ -662,7 +662,7 @@ typedef struct Game1C1150Actor {
     f32 unk_3C;
     f32 unk_40;
     u8 unk_44[8];
-    s32 unk_4C;
+    f32 unk_4C;
     u8 unk_50[0x18];
     u8 unk_68[6];
     u8 unk_6E[8];
@@ -691,7 +691,7 @@ typedef struct Game1C1150Actor {
 } Game1C1150Actor;
 
 u8 *func_1505ED34(void);
-s32 func_150838EC(u8 *, u16, s32, s32);
+s32 func_150838EC(u8 *, s32, s32, f32);
 void func_150D10E4(u8 *, u8);
 
 void func_151951E0(Game1C1150Actor *arg0) {

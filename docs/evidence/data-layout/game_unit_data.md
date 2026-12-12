@@ -25,12 +25,19 @@ bytes. A unit's extent is therefore fixed when:
 
 Bytes between the last object and the end are zero (object alignment).
 
+An extent with only one end fixed by these rules may also be owned (maintainer
+ruling 2026-12-12, one end fixed): the open end goes at the nearest 16-byte
+boundary that keeps only the unit's own defined objects inside, and globals
+that other units read beyond it stay `extern`.
+
 | Unit | Extent | Payload | Objects |
 | --- | --- | --- | --- |
 | `game_35D20` | `0x80082BD0`-`0x80082BE0` | 8 | two `func_150089D0` callbacks |
 | `game_36680` (partial) | `0x80082BE0`-`0x80082D90` | 428 | four packed index groups, an 89-entry callback table, an 8-entry callback table and three `f32` table pointers into later `.rodata` |
 | `game_42DD0` | `0x80082F80`-`0x80082F90` | 8 | one ROM range |
+| `game_45B80` (partial) | `0x80082F90`-`0x80082FA0` | 1 (4) | `func_150198FC`'s static `s8` frame counter, 0 |
 | `game_6CEA0` (partial) | `0x80084480`-`0x800844B0` | 34 (36) | `s16` flag, `func_1503F9F0`'s static `s16` countdown 5, two `s32` and three byte state words, the string `"ERROR"` |
+| `game_70200` (partial) | `0x80085CD0`-`0x80085CE0` | 4 | `func_15043384`'s static `s32` frame counter, 0 |
 | `game_90840` (partial) | `0x80086100`-`0x80086110` | 8 | `s32[2]` `{57, 53}`: the initializer of a local array in `func_15065A5C` |
 | `game_B4080` (partial) | `0x800872A0`-`0x80087390` | 228 | record pointer, eight five-entry tables indexed by `D_800E0BD0`, a 5x3 range table, `func_1508DC24`'s counter, two byte tables and a count |
 | `game_BC510` (partial) | `0x80087390`-`0x800873D0` | 60 | one display list and five byte tables |
@@ -52,6 +59,7 @@ Bytes between the last object and the end are zero (object alignment).
 | `game_12BD10` | `0x80088BA0`-`0x80088BB0` | 1 (4) | `u8` 9 |
 | `game_12CCF0` | `0x80088BB0`-`0x80088BC0` | 1 (4) | `u8` 9 |
 | `game_12D7F0` | `0x80088BC0`-`0x80088BD0` | 5 (8) | five-byte copy source |
+| `game_13F9D0` (partial) | `0x80089230`-`0x80089260` | 40 | two unreferenced half-words, `func_15112520`'s static `s16` sound delay, two unreferenced zero words, four per-view draw-list pointers and two per-frame matrix pointers |
 | `game_1570E0` (partial) | `0x80089560`-`0x80089590` | 48 | three zero `f32[4]` |
 | `game_1861B0` | `0x8008AFD0`-`0x8008B040` | 112 | 23-entry callback table, five rule pointers |
 | `game_1897A0` (partial) | `0x8008B080`-`0x8008B090` | 12 | update and action callback tables |
@@ -72,6 +80,8 @@ Bytes between the last object and the end are zero (object alignment).
 | `game_1FC830` (partial) | `0x8008FC30`-`0x8008FC40` | 12 | position callback table |
 | `game_1FFF60` | `0x8008FC40`-`0x8008FC70` | 44 | eight callback tables |
 | `game_200930` (partial) | `0x8008FC70`-`0x8008FCA0` | 44 | seven-entry callback table and two two-entry pointer tables |
+| `game_20F9A0` (partial) | `0x8008FF30`-`0x8008FFC0` | 144 | a byte and a word `game_20BDA0` uses, four unreferenced bytes, `func_151E43DC`'s static `s8` stick position, and the per-mode byte and `f32` tables of `func_151E6C1C` |
+| `game_215960` (partial) | `0x8008FFC0`-`0x80090110` | 336 | two 13-entry mode callback tables, a display list, a sprite record, digit and power-of-ten tables, `func_151EB06C`'s static `s8` frame counter, `func_151EC3E8`'s static `u8` fade and sprite-id tables |
 
 `game_1861B0` does not meet the end rule on references alone: its last
 referenced address is `0x8008B02C`. The five-entry table there points at the
@@ -95,6 +105,88 @@ and `camera_camera` test is defined by the same object file, as its first
 definition. The end is fixed by content: `"ERROR\0"` occupies
 `0x8008449C`-`0x800844A1` and `game_6D800`'s callback table starts at
 `0x800844B0`.
+
+`game_45B80` starts at `0x80082F90`, where `game_42DD0`'s placed extent ends.
+`func_150198FC` reads and writes the byte there (`lb`/`sb %lo(D_80082F90)` at
+`0x150199E0`-`0x15019B08` in the reference) as a function-scope static: the
+static scores 0 apart from relocations, the `extern` form scores 1285. The ROM
+words `0x80082F90`-`0x80082FA7` are zero. `D_80082FA0` and `D_80082FA4` are
+also used by `game_40490`, `game_F5D80`, `game_15F680` and `game_1EF500`, and
+`game_476D0` reads `0x80082FA8`, so the end is placed at the first 16-byte
+boundary; whether the two words at `0x80082FA0` belong to this object stays
+open.
+
+`game_13F9D0` has only its end fixed (maintainer ruling 2026-12-12, one end
+fixed): its last referenced address is `0x80089250` and
+`game_143DE0`'s first is `0x80089260`. `game_13D350`'s last reference is
+`0x800891FC`, so references alone leave the start anywhere from `0x80089200` to
+`0x80089230`. `func_15112520` keeps its sound delay at `0x80089234` as a
+function-scope static (`lh`/`sh` in the reference; the static scores 0, the
+`extern` form 3545), so the object starts at or before `0x80089230`, the
+nearest boundary, where the extent is placed. The words at `0x80089230`
+(`0x001B0000`) and `0x80089238`-`0x8008923F` (zero) are not referenced by native
+code; their variable boundaries are not known and the C definitions only
+reproduce the bytes (IDO places each object on a 4-byte boundary, so the
+pointer table cannot start at `0x80089238`). The twelve unreferenced `f32` values at
+`0x80089200`-`0x8008922F` stay outside under the nearest-boundary rule. Together
+with the two half-words at `0x80089230` they have the shape of one
+`Game13F9D0CameraParams` record (twelve `f32`, then `u16` sound 27 and delay 0),
+so the extent may start inside an object; whether the record belongs to this
+unit is open, since no code or data word refers to `0x80089200`. `game_1B5CC0` reads `0x80089240` and
+`0x80089250`, and `game_30E90` reads `0x80089250`; both keep their `extern`.
+
+`game_20F9A0` has only its end fixed (maintainer ruling 2026-12-12, one end
+fixed): its last referenced address is `0x8008FFBC` and `game_215960`'s first is
+`0x8008FFC0`. `0x8008FD70`-`0x8008FF34` is read by `game_20B0D0`, `game_20BDA0`
+and `game_20F9A0` in turn, so references leave the start anywhere from
+`0x8008FD70` to `0x8008FF30`. `func_151E43DC` keeps the last stick position at
+`0x8008FF3C` as a function-scope static (`lb`/`sb` in the reference; the
+register-promoted store-back after the argument setup only appears for the
+static, which scores 0 apart from relocations, the `extern` form 650), so the
+object starts at or before `0x8008FF30`, the nearest boundary, where the extent
+is placed. `game_20BDA0`'s `func_151DF574` reads and writes `0x8008FF30` as a
+byte (`0x151DFC64 lbu`, `0x151DFC9C sb`), so it is defined `u8`; `0x8008FF38`
+(`00020304`) is not referenced by native code and its definition only
+reproduces the bytes. `game_20BDA0`
+reads `0x8008FF34` as a word (`func_151E1744`) and keeps its `extern`;
+`func_151E2834` reads its last byte through `D_8008FF37`. The tables from
+`0x8008FF40` to `0x8008FFBC` are referenced only by `func_151E6C1C`.
+
+`game_215960` has only its start fixed (maintainer ruling 2026-12-12, one end
+fixed): `game_20F9A0`'s last referenced address is `0x8008FFBC` and this unit's
+first is `0x8008FFC0`. Its references continue to `0x80091828`, inside a
+12-byte sprite-record table that runs past `0x80091850` and that `game_BC510`
+also reads, so the end is not fixed by references. `func_151EC3E8` keeps its
+fade level at `0x800900D4` as a function-scope static (`lbu`/`sb` at
+`0x151EC404`-`0x151EC518`; the static scores 0, every `extern` or file-scope
+form 1255), so the object reaches at least that byte. The end is placed at
+`0x80090110`, the first 16-byte boundary after it that no object crosses: the
+eight-word table at `0x800900D8` (`func_151EC648`), the byte at `0x800900F8`
+and the five-word table at `0x800900FC` end there. Whether the display lists
+from `0x80090110` (`func_151EDBDC`) and the later globals this unit reads belong
+to the same object stays open; they remain `extern`. The two 13-entry tables at
+`0x8008FFC0` and `0x8008FFF4` are indexed by the same mode byte
+`D_800E0B94` and hold this unit's functions. `0x80090060` is also read by
+`game_70200`, which keeps its `extern`. `func_151EB06C` keeps its frame counter at
+`0x800900B8` as a function-scope static too (`lb`/`sb` at
+`0x151EB178`-`0x151EB2D0`, no other function references it): with the static the
+function scores 0, with the file-scope definition 25.
+
+`game_70200` has only its end fixed (maintainer ruling 2026-12-12, one end
+fixed), and by content, as for `game_6CEA0`: `func_15043384` counts frames in
+the word at `0x80085CD0` (`lw`/`sw` at `0x150433BC`-`0x150433D4` and the read at
+`0x1504386C`; no other function references it) as a function-scope static: the
+static scores 0, a file-scope static 690 and the `extern` form 700. The ROM words
+`0x80085CD0`-`0x80085CDF` are zero, so the counter is the unit's last object and
+the rest is object alignment. At `0x80085CE0` a 52-entry table of
+`{ char *, u32 }` records starts whose strings are the `.rodata` at
+`0x80098C70`-`0x80098D3F`; that `.rodata` begins on a 16-byte boundary after
+this unit's (`0x80098B98`-`0x80098C67`, then 8 zero bytes), so the table
+belongs to a later object and this unit's `.data` ends at `0x80085CE0`. The
+unit's first reference is `0x800859E0` and `game_6EA90`'s last is `0x800859A0`,
+so the start is not fixed; the extent is placed from the nearest boundary,
+`0x80085CD0`. The glyph records and the two strings before it
+(`0x800859E0`-`0x80085CCC`) stay `extern`.
 
 `game_19EDA0` is placed by its one reference and its object size: IDO emits the
 three-byte initializer of `func_151718F0`'s local `Game19EDA0Color colors[]` as

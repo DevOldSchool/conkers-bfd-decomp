@@ -6,7 +6,6 @@
  * Boundary evidence: docs/evidence/boundaries/game/mapping/game_remaining_upstream_c_groups.md
  *
  * TODO: Implement these source-unit functions:
- * - func_150198FC
  * - func_15019F20
  *
  * Unmatched members use generated GLOBAL_ASM placeholders below.
@@ -586,13 +585,14 @@ void *func_15096934(void *);
 extern s32 D_8002AAE8[];
 extern s32 D_80082FA0;
 extern s32 D_80082FA4;
-extern s8 D_80082F90;
 extern s32 D_800BE620;
 extern s32 D_800BE624;
 extern s32 D_800BE9C4;
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_150198FC CURRENT (1285) */
-void func_150198FC(Game45B80Command *arg0) {
+s32 func_150198FC(Game45B80Command *arg0) {
+    /* The unit's .data byte at 0x80082F90 (evidence: docs/evidence/data-layout/game_unit_data.md). */
+    static s8 D_80082F90 = 0;
+
     if (D_800BE575 == 1) {
         arg0 = func_151D6778(arg0);
     }
@@ -624,10 +624,8 @@ void func_150198FC(Game45B80Command *arg0) {
     if (D_800BEAC0 == 0 && D_800BEAC1 == 0) {
         arg0 = func_1508FD38(arg0);
     }
-    func_15096934((void *)func_151674F8(func_151674F8((s32)arg0, 3, 0, 0), 3, 0, 1));
+    return (s32)func_15096934((void *)func_151674F8(func_151674F8((s32)arg0, 3, 0, 0), 3, 0, 1));
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_150198FC */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_45B80/func_150198FC.s")
 s32 func_1517F4D8(s32, s32);
 s32 func_1517F3A0(s32, s32);
 s32 func_15180580(s32, s32);

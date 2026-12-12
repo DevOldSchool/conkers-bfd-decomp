@@ -8,7 +8,6 @@
  * TODO: Implement these source-unit functions:
  * - func_151E2834
  * - func_151E3344
- * - func_151E43DC
  * - func_151E565C
  * - func_151E6C1C
  *
@@ -271,7 +270,6 @@ void func_151E4314(void) {
         func_151E2834();
     }
 }
-#pragma GLOBAL_ASM("asm/nonmatchings/game_20F9A0/func_151E43DC.s")
 void func_151E557C(void);
 extern Game20F9A0Selection D_800AB7BC[];
 extern s8 D_800BEAC1;
@@ -282,6 +280,217 @@ extern s8 D_8008FDA4;
 extern s8 D_800AB68C[];
 extern s8 D_800E0A86;
 extern s32 D_800E0A90;
+
+
+typedef struct Game20F9A0MenuState {
+    u8 unk_00[0x20];
+    u16 unk_20;
+    u8 unk_22[0xA];
+    s8 unk_2C;
+    u8 unk_2D[0x12];
+    s8 unk_3F;
+    u8 unk_40[2];
+    s8 unk_42;
+} Game20F9A0MenuState;
+
+typedef struct Game20F9A0Player {
+    u8 unk_00[0x2C];
+    s32 unk_2C;
+} Game20F9A0Player;
+
+void func_10010F30(s32, s32, s32, s32, s32);
+void func_150432FC(s16, s16);
+void func_150916B4(s32, s32, s32, s32);
+void func_151E4E00(void);
+extern s8 D_8008FD88;
+
+extern s8 D_800BE91A;
+extern s8 D_800AB691[];
+extern s8 D_800AB693[];
+extern u8 D_800AB8CC[];
+extern u8 D_800AB8D0[];
+extern u8 D_800AB8D4[];
+extern u8 D_800AB8E0[];
+extern u8 D_800AB8E4[];
+extern u8 D_800AB8E8[];
+extern u8 D_800AB8EC[];
+extern u8 D_800AB8F0[];
+extern u8 D_800AB8F4[];
+extern u8 D_800AB8F8[];
+extern u8 D_800AB8FC[];
+extern u8 D_800AB900[];
+extern u8 D_800AB904[];
+extern u8 D_800C3C8C;
+extern Game20F9A0Player *D_800DBFF0;
+extern s8 D_800E0BC8[];
+extern u8 **D_800E0BD8;
+extern u8 D_800E0BDC;
+extern s16 D_800E0C10[];
+extern s32 D_800E0C18[];
+extern s16 D_8008FDCC;
+extern s32 D_800BE9E4;
+
+
+/* This unit's .data from 0x8008FF30 to 0x8008FFC0 (maintainer ruling 2026-12-12,
+ * one end fixed). game_20BDA0's func_151DF574 reads and writes D_8008FF30 as a byte
+ * (0x151DFC64 lbu, 0x151DFC9C sb) and reads D_8008FF34 as a word; func_151E2834 reads
+ * its last byte (D_8008FF37). 0x8008FF38 is not referenced by native code; its
+ * definition only reproduces the bytes. */
+u8 D_8008FF30 = 0;
+s32 D_8008FF34 = 0xF4F4F4F4;
+u8 D_8008FF38[4] = { 0, 2, 3, 4 };
+
+void func_151E43DC(void) {
+    s8 choice;
+    s32 i;
+    s32 y;
+    s32 count;
+    s8 ready;
+    s8 joined;
+    s8 cur;
+    Game20F9A0Selection *entry;
+    s8 index;
+    s32 j;
+    static s8 D_8008FF3C = 0;
+
+    if (D_8008FD80 == 1) {
+        index = D_800AB693[((Game20F9A0MenuState *)D_8008FDD4)->unk_42 * 10];
+        entry = &D_800AB7BC[index];
+        choice = entry->alternate;
+        if (((Game20F9A0MenuState *)D_8008FDD4)->unk_42 == 0) {
+            // RULE-EXCEPTION: reuse, count first holds the no-player-joined flag; a separate flag local adds a named home below count and scores 61 (frame still 0x60, 0x151E43DC addiu sp,sp,-96)
+            count = 1;
+            for (i = 0; i < D_8008FD88; i++) {
+                if (D_8008FE44[i] >= 0 && D_800E0AC0[D_800E0C00[i]] == 1) {
+                    count = 0;
+                }
+            }
+            if (count != 0) {
+                choice = entry->selected;
+            }
+        } else if (D_800E0AC0[0] != 1) {
+            choice = entry->selected;
+        }
+        func_1501D348(entry->value, choice, 0, 0, 0);
+        D_8008FD80 = 0;
+        return;
+    }
+    if (((Game20F9A0MenuState *)D_8008FDD4)->unk_42 != 11 && ((Game20F9A0MenuState *)D_8008FDD4)->unk_42 != 12) {
+        func_151E530C();
+    }
+    if (D_8008FD80 == 2 || D_8008FD80 == 3 || D_8008FD80 == 4) {
+        D_8008FDCC += D_800BE9E4 * 4;
+        if (D_8008FDCC >= 0x100) {
+            D_8008FDCC = 0xFF;
+        }
+        D_800E0BDC = 0xFF - D_8008FDCC;
+        func_1504332C(0xFF, 0xFF, 0, D_8008FDCC);
+        func_15042D94(0x94, 0x14, 0x81, D_800AB8CC, 0x4B);
+        func_15042E3C(D_800AB8D0);
+        func_1504332C(0xFF, 0xFF, 0xFF, D_8008FDCC);
+        func_150432FC(0x94, 0x32);
+        if (D_8008FD80 == 4) {
+            D_800DBFF0->unk_2C = 0x80000;
+        }
+        if (D_800AB691[((Game20F9A0MenuState *)D_8008FDD4)->unk_42 * 10] < 0) {
+            if (((Game20F9A0MenuState *)D_8008FDD4)->unk_42 == 11 || ((Game20F9A0MenuState *)D_8008FDD4)->unk_42 == 12) {
+                y = 0x48;
+                for (i = 0; i < D_8008FD88; i++) {
+                    if (D_8008FE44[i] >= 0) {
+                        // RULE-EXCEPTION: reuse, count holds the player's character here; a separate local scores 876, indexing D_800E0AC0[i] inline 1593
+                        count = D_800E0AC0[i];
+                        func_15042D94(0x58, y, 0x81, D_800AB8D4, D_800E0BD8[count + 0x5D]);
+                        func_150916B4(0x8A, y, D_800E0C18[i], 0x80);
+                        func_150916B4(0xBC, y, D_800E0C10[i], 0x80);
+                        func_15042D94(0xA8, y, 0x80, D_800AB8E0);
+                        func_15042D94(0xD6, y, 0x80, D_800AB8E4);
+                        y += 0x12;
+                    }
+                }
+            }
+        } else {
+            count = 0;
+            for (i = 0; i < D_8008FD88; i++) {
+                if (D_8008FE44[i] >= 0) {
+                    count++;
+                }
+            }
+            joined = 0;
+            for (i = 0; i < 4; i++) {
+                if (D_800E0AC0[i] == 1) {
+                    joined++;
+                }
+            }
+            // RULE-EXCEPTION: once-used copy, the reference makes the comparison an s8 value before testing it (0x151E47C0 slti $t2,$a0,2; xori $t2,$t2,1; sll $t9,$t2,24; sra $t3,$t9,24); testing joined >= 2 directly scores 1425
+            ready = joined >= 2;
+            if (ready) {
+                func_15042D94(0x94, 0x32, 0x81, D_800AB8E8, 0x58);
+            } else if (count == 1) {
+                func_15042D94(0x76, 0x32, 0x81, D_800AB8EC, 0x52);
+                // RULE-EXCEPTION: reuse, count holds the text id here; a separate local scores 41
+                if (D_800E0AC0[D_800E0C00[0]] == 1) {
+                    count = 0x56;
+                } else {
+                    count = 0x57;
+                }
+                func_15042D94(0xB2, 0x32, 0x81, D_800AB8F0, count);
+            } else {
+                for (i = 0; i < 4; i++) {
+                    if (D_800E0AC0[i] == 1) {
+                        func_15042D94(0x71 - (D_800E0BC8[i] == 4 ? -12 : 0), 0x32, 0x81, D_800AB8F4, D_800E0BC8[i] + 0x4C);
+                        func_15042D94((D_800E0BC8[i] == 4 ? 0x15 : 0) + 0xB7, 0x32, 0x81, D_800AB8F8, 0x56);
+                        i = 4;
+                    }
+                }
+            }
+        }
+        cur = D_800BE91A;
+        if ((D_8008FF3C >= -30 && cur < -30) || (D_8008FF3C < 31 && cur >= 31)) {
+            D_8008FE2C = 1 - D_8008FE2C;
+            func_10010F30(0x62D, 0x4650, 0x40, 0, 0);
+        }
+        D_8008FF3C = cur;
+        func_15042D94(0x53, 0xB4, 1, D_800AB8FC, (D_8008FE2C == 0) + 0x21);
+        func_15042D94(0xD5, 0xB4, 1, D_800AB900, (D_8008FE2C == 1) + 0xE);
+        func_15042D94(0x94, 0xB4, 1, D_800AB904, 0x1A);
+        if ((D_800E0B9A & 0x8000) || D_800E0A90 >= 0x961) {
+            if (D_800C35EA == 1 && func_151F2CDC() == 1) {
+                func_151F2D6C(0, 0x2DE0);
+            }
+            if (D_800E0A90 >= 0x961) {
+                D_8008FE2C = 1;
+            }
+            D_800E0B94 = 7;
+            if (D_8008FE2C == 0) {
+                if (D_8008FD70 != 0) {
+                    for (j = D_8008FD70; j < 16 - D_8008FD70; j++) {
+                        i = j + D_8008FD70;
+                        D_8008FE44[j] = D_8008FE44[i];
+                        D_800E0C00[j] = D_800E0C00[i];
+                    }
+                    D_8008FD70 = 0;
+                }
+                D_800E0A88 = func_151E2834;
+            } else {
+                ((Game20F9A0MenuState *)D_8008FDD4)->unk_3F = 4;
+                if (D_8008FD80 == 3) {
+                    D_800E0B94 = 3;
+                } else {
+                    D_800E0A88 = func_151E4E00;
+                }
+            }
+            D_8008FD74 = 8;
+            D_8008FD80 = 0;
+            func_151E557C();
+            D_8008FD8C = 1;
+            D_8008FD90 = 1;
+        }
+    } else if (D_800E0B9A != 0 || D_800C3C8C == 2) {
+        D_8008FDCC = 0;
+        D_8008FD80 = 2;
+    }
+    ((Game20F9A0MenuState *)D_8008FDD4)->unk_20 &= 0xFFDF;
+}
 
 void func_151E4BD8(void) {
     s16 selection;
@@ -992,8 +1201,19 @@ void func_151E6BFC(void) {
     D_800E0BD4 = 0;
     D_8008FDD8 = 0;
 }
+u8 D_8008FF40[6] = { 1, 2, 3, 4, 5, 6 };
+f32 D_8008FF48[6] = { 0.0085f, 0.05f, 0.03f, 0.03f, 0.03f, 0.03f };
+f32 D_8008FF60[6] = { 0.0f, 0.0f, 0.47000003f, 0.5f, 0.5f, 0.5f };
+s8 D_8008FF78[6] = { 30, 0, 45, 40, 45, 45 };
+s8 D_8008FF80[6] = { 30, 100, 80, 60, 60, 60 };
+u8 D_8008FF88[8] = { 0x11, 0x12, 0x13, 0x14, 0x15, 0x16, 0x17, 0x18 };
+f32 D_8008FF90[8] = { 0.012f, 0.05f, 0.05f, 0.05f, 0.05f, 0.05f, 0.05f, 0.05f };
+u8 D_8008FFB0[12] = { 0x01, 0xFF, 0x04, 0x06, 0x08, 0x03, 0xFF, 0xFF, 0xFF, 0xFF, 0x09, 0x05 };
+/* Not an object: func_151E6C1C (still raw) spells its loop bound D_8008FFB0 + 12 as this
+ * symbol (0x151E72B0); the four bytes are the unit's trailing alignment padding. */
+u8 D_8008FFBC[4] = { 0 };
+
 #pragma GLOBAL_ASM("asm/nonmatchings/game_20F9A0/func_151E6C1C.s")
-extern u8 D_8008FFB0[];
 extern f32 D_800ABA8C;
 
 void func_151E7DC0(void) {

@@ -4810,15 +4810,15 @@
         "func_15043BB8",
         "func_15043CA4"
       ],
-      "integration": "mixed",
+      "integration": "c",
       "regions": {
         "us": {
           "end": "0x43D90",
           "start": "0x42D50",
-          "state": "in_progress"
+          "state": "complete"
         }
       },
-      "source": "src/game/game_70200.c"
+      "source": "src/done/game/game_70200.c"
     },
     {
       "boundary_evidence": {
@@ -6522,7 +6522,8 @@
         "func_151EDF4C",
         "func_151EE184",
         "func_151EEBE8",
-        "func_151EEFF0"
+        "func_151EEFF0",
+        "func_151EF000"
       ],
       "integration": "mixed",
       "regions": {
@@ -8778,15 +8779,15 @@
         "func_150CADD0",
         "func_150CB008"
       ],
-      "integration": "mixed",
+      "integration": "c",
       "regions": {
         "us": {
           "end": "0xCB0E0",
           "start": "0xC88D0",
-          "state": "in_progress"
+          "state": "complete"
         }
       },
-      "source": "src/game/game_F5D80.c"
+      "source": "src/done/game/game_F5D80.c"
     },
     {
       "boundary_evidence": {
@@ -15786,15 +15787,15 @@
         "func_1511DD98",
         "func_1511DF6C"
       ],
-      "integration": "mixed",
+      "integration": "c",
       "regions": {
         "us": {
           "end": "0x11E780",
           "start": "0x11AF30",
-          "state": "in_progress"
+          "state": "complete"
         }
       },
-      "source": "src/game/game_1483E0.c"
+      "source": "src/done/game/game_1483E0.c"
     },
     {
       "boundary_evidence": {
@@ -17915,15 +17916,15 @@
         "func_150000B0",
         "func_150006E0"
       ],
-      "integration": "mixed",
+      "integration": "c",
       "regions": {
         "us": {
           "end": "0x940",
           "start": "0x90",
-          "state": "in_progress"
+          "state": "complete"
         }
       },
-      "source": "src/game/game_2D540.c"
+      "source": "src/done/game/game_2D540.c"
     },
     {
       "boundary_evidence": {

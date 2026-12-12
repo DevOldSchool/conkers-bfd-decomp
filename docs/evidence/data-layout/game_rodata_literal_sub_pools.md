@@ -147,8 +147,8 @@ ROM SHA1 `4cbadd3c4e0729dec46af64ad018050eada4f47a`, game-data base
 | game_49D30 | 0x28 | 0x8 | 0x80096A14 | pool (func_15022024, func_15022BA4) | `C61C3C00 3C8EFA35` (-9999.0; round-24; 0.017453292 degrees-to-radians; round-36) |
 | game_1865D0 | 0x0 | 0x20 | 0x800A63C4 | pool (func_15159C08) | 8 words ([record](game_1865d0_float_constants.md); round-23) |
 | game_1865D0 | 0x20 | 0xC | 0x800A6414 | pool (func_1515AB88) | `3DA3D70A 3DCCCCCD 3E19999A` (unchanged) |
-| game_F5D80 | 0x0 | 0xC | 0x800A052C | pool (func_150C8A68) | `40C90FDB 4B263BD7 3F360B61` ([record](game_f5d80_float_constants.md); unchanged) |
-| game_F5D80 | 0xC | 0xC | 0x800A05A0 | pool (func_150CA150) | `41AE6667 422CCCCD 38A7C5AC` (21.800001, 43.2, 0.00008; round-39) |
+| game_F5D80 | 0x0 | 0x44 | 0x800A052C | pool (func_150C8A68, func_150C8DB8) | `40C90FDB 4B263BD7 3F360B61` ([record](game_f5d80_float_constants.md)), then `4B263BD7 3D236027 3D181D5B 42DC75CB 3D5DB114 BD6E28F9 424893C1 3D236027 4B263BD7 3D181D5B 42DC75CB 3D5DB114 BD6E28F9 424893C1` (round-40) |
+| game_F5D80 | 0x44 | 0xC | 0x800A05A0 | pool (func_150CA150) | `41AE6667 422CCCCD 38A7C5AC` (21.800001, 43.2, 0.00008; round-39) |
 | game_197F20 | 0x0 | 0x80 | 0x800A6CD8 | table (func_1516AA70) | 32 case targets (round-39) |
 | game_197F20 | 0x80 | 0x4 | 0x800A6D58 | pool (func_1516AA70) | `3EAAAAAB` (0.33333334; round-39) |
 | game_197F20 | 0x84 | 0xC | 0x800A6DBC | pool (func_1516CC58) | `3C23D70A 3C8EFA35 00000000` (0.01, 0.017453292, alignment word; round-23) |
@@ -400,6 +400,17 @@ keep their runtime addresses.
   (`43C88000`, 401.0) belongs to a later function, so the object's first pool (0x0, 0xC) stays at
   0x800A052C and the new pool (0xC, 0xC) maps to 0x800A05A0. The object `.rodata` is 0x20 bytes:
   0x18 of payload and 8 zero alignment bytes.
+- **game_F5D80 (round-40):** `func_150C8DB8` reads 14 words at 0x800A0538..0x800A056F in source
+  order. The first ring reads `10894295.0f`, `0.03988662f`, `0.03713737f`, `110.230064f`,
+  `0.054123953f`, `-0.058144543f`, `50.14429f`; the later rings read the same seven with the
+  bound after the first u factor (`0.03988662f`, `10894295.0f`, ...), because the first ring tests
+  the bound before its loop and the later rings load the hoisted factor first. The first pool
+  grows to (0x0, 0x44) and stays at 0x800A052C; 0x800A0570..0x800A059F still belong to other
+  functions, so the split before `func_150CA150`'s pool remains and that pool is now
+  (0x44, 0xC), section `.rodata.f5d80_44`, at 0x800A05A0. The object `.rodata` is 0x50 bytes with
+  no alignment tail. The raw reference spells two of these reads as bare `lui`/`lwc1` literal
+  pairs (function offsets 0x3F4 and 0x428), which is why the linked proof admits a candidate's
+  own-`.rodata` relocation opposite a bare reference literal for GAME.
 - **game_6B320 (round-30):** the split (`.rodata.6b320_0` at 0x80098918 and
   `.rodata.6b320_8` at 0x80098928) is retired. Once `func_1503EB78` uses the literals
   `0.02745098f` and `-0.3f`, the unit's object `.rodata` is the contiguous ROM range

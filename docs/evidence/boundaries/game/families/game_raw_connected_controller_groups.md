@@ -121,6 +121,10 @@ Final `151EEFF0` clears `800E9D00`, also used by `151EE184`; it returns
 before the preserved zero padding through `0x1EF040`. Its exact historical
 ownership is weaker than the dispatcher/core connection. The reviewed
 extent retains that raw tail without assigning a filename or matching credit.
+Since round-40 the sixteen zero words at `0x151EF000` are their own retained
+span, `func_151EF000`, and `func_151EEFF0` is the 0x10-byte function; see
+[the zero-padding split](../mapping/game_terminal_zero_padding_split.md).
+The unit's extent is unchanged.
 This is a game state/rendering group, not a stock library identity.
 
 ## Boundary and integration checks
