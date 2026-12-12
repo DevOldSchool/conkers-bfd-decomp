@@ -37,6 +37,7 @@ that other units read beyond it stay `extern`.
 | `game_42DD0` | `0x80082F80`-`0x80082F90` | 8 | one ROM range |
 | `game_45B80` (partial) | `0x80082F90`-`0x80082FA0` | 1 (4) | `func_150198FC`'s static `s8` frame counter, 0 |
 | `game_6CEA0` (partial) | `0x80084480`-`0x800844B0` | 34 (36) | `s16` flag, `func_1503F9F0`'s static `s16` countdown 5, two `s32` and three byte state words, the string `"ERROR"` |
+| `game_70200` (partial) | `0x80085CD0`-`0x80085CE0` | 4 | `func_15043384`'s static `s32` frame counter, 0 |
 | `game_90840` (partial) | `0x80086100`-`0x80086110` | 8 | `s32[2]` `{57, 53}`: the initializer of a local array in `func_15065A5C` |
 | `game_B4080` (partial) | `0x800872A0`-`0x80087390` | 228 | record pointer, eight five-entry tables indexed by `D_800E0BD0`, a 5x3 range table, `func_1508DC24`'s counter, two byte tables and a count |
 | `game_BC510` (partial) | `0x80087390`-`0x800873D0` | 60 | one display list and five byte tables |
@@ -80,7 +81,7 @@ that other units read beyond it stay `extern`.
 | `game_1FFF60` | `0x8008FC40`-`0x8008FC70` | 44 | eight callback tables |
 | `game_200930` (partial) | `0x8008FC70`-`0x8008FCA0` | 44 | seven-entry callback table and two two-entry pointer tables |
 | `game_20F9A0` (partial) | `0x8008FF30`-`0x8008FFC0` | 144 | an unreferenced word, a word `game_20BDA0` reads, four unreferenced bytes, `func_151E43DC`'s static `s8` stick position, and the per-mode byte and `f32` tables of `func_151E6C1C` |
-| `game_215960` (partial) | `0x8008FFC0`-`0x80090110` | 336 | two 13-entry mode callback tables, a display list, a sprite record, digit and power-of-ten tables, `func_151EC3E8`'s static `u8` fade and two sprite-id tables |
+| `game_215960` (partial) | `0x8008FFC0`-`0x80090110` | 336 | two 13-entry mode callback tables, a display list, a sprite record, digit and power-of-ten tables, `func_151EB06C`'s static `s8` frame counter, `func_151EC3E8`'s static `u8` fade and sprite-id tables |
 
 `game_1861B0` does not meet the end rule on references alone: its last
 referenced address is `0x8008B02C`. The five-entry table there points at the
@@ -160,7 +161,26 @@ from `0x80090110` (`func_151EDBDC`) and the later globals this unit reads belong
 to the same object stays open; they remain `extern`. The two 13-entry tables at
 `0x8008FFC0` and `0x8008FFF4` are indexed by the same mode byte
 `D_800E0B94` and hold this unit's functions. `0x80090060` is also read by
-`game_70200`, which keeps its `extern`.
+`game_70200`, which keeps its `extern`. `func_151EB06C` keeps its frame counter at
+`0x800900B8` as a function-scope static too (`lb`/`sb` at
+`0x151EB178`-`0x151EB2D0`, no other function references it): with the static the
+function scores 0, with the file-scope definition 25.
+
+`game_70200` has only its end fixed (maintainer ruling 2026-12-12, one end
+fixed), and by content, as for `game_6CEA0`: `func_15043384` counts frames in
+the word at `0x80085CD0` (`lw`/`sw` at `0x150433BC`-`0x150433D4` and the read at
+`0x1504386C`; no other function references it) as a function-scope static: the
+static scores 0, a file-scope static 690 and the `extern` form 700. The ROM words
+`0x80085CD0`-`0x80085CDF` are zero, so the counter is the unit's last object and
+the rest is object alignment. At `0x80085CE0` a 52-entry table of
+`{ char *, u32 }` records starts whose strings are the `.rodata` at
+`0x80098C70`-`0x80098D3F`; that `.rodata` begins on a 16-byte boundary after
+this unit's (`0x80098B98`-`0x80098C67`, then 8 zero bytes), so the table
+belongs to a later object and this unit's `.data` ends at `0x80085CE0`. The
+unit's first reference is `0x800859E0` and `game_6EA90`'s last is `0x800859A0`,
+so the start is not fixed; the extent is placed from the nearest boundary,
+`0x80085CD0`. The glyph records and the two strings before it
+(`0x800859E0`-`0x80085CCC`) stay `extern`.
 
 `game_19EDA0` is placed by its one reference and its object size: IDO emits the
 three-byte initializer of `func_151718F0`'s local `Game19EDA0Color colors[]` as

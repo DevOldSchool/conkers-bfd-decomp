@@ -40,7 +40,7 @@ void func_1510F800(s32);
 void func_151150B0(s32);
 void func_15116058(void *);
 void func_15116110(void *);
-extern s32 *D_80089250[];
+extern u8 **D_80089250[];
 extern f32 D_800959D0, D_800959D4;
 extern u8 D_800BE9C0;
 extern s16 D_800D37E0;
@@ -102,10 +102,10 @@ void func_150045C4(s32 arg0) {
         }
         if (!(object->unk_70 & 1)) {
             func_1511490C(matrix, object);
-            func_150A7790(matrix, *D_80089250[D_800BE9C0] + (index << 6));
+            func_150A7790(matrix, (s32)(*D_80089250[D_800BE9C0] + (index << 6)));
             other = D_800BE9C0 == 0;
-            func_10023A10((void *)(*D_80089250[D_800BE9C0] + (index << 6)),
-                         (void *)(*D_80089250[other] + (index << 6)), 0x40);
+            func_10023A10(*D_80089250[D_800BE9C0] + (index << 6),
+                         *D_80089250[other] + (index << 6), 0x40);
         }
         if (object->callback == (void *)func_151150B0) {
             object->callback = NULL;

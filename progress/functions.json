@@ -30105,7 +30105,7 @@
           "vram": "0x15042D50"
         }
       },
-      "source": "src/game/game_70200.c",
+      "source": "src/done/game/game_70200.c",
       "symbol": "func_15042D50"
     },
     {
@@ -30123,7 +30123,7 @@
           "vram": "0x15042D78"
         }
       },
-      "source": "src/game/game_70200.c",
+      "source": "src/done/game/game_70200.c",
       "symbol": "func_15042D78"
     },
     {
@@ -30141,7 +30141,7 @@
           "vram": "0x15042D94"
         }
       },
-      "source": "src/game/game_70200.c",
+      "source": "src/done/game/game_70200.c",
       "symbol": "func_15042D94"
     },
     {
@@ -30159,7 +30159,7 @@
           "vram": "0x15042E3C"
         }
       },
-      "source": "src/game/game_70200.c",
+      "source": "src/done/game/game_70200.c",
       "symbol": "func_15042E3C"
     },
     {
@@ -30177,7 +30177,7 @@
           "vram": "0x15042ECC"
         }
       },
-      "source": "src/game/game_70200.c",
+      "source": "src/done/game/game_70200.c",
       "symbol": "func_15042ECC"
     },
     {
@@ -30195,7 +30195,7 @@
           "vram": "0x150432BC"
         }
       },
-      "source": "src/game/game_70200.c",
+      "source": "src/done/game/game_70200.c",
       "symbol": "func_150432BC"
     },
     {
@@ -30213,7 +30213,7 @@
           "vram": "0x150432CC"
         }
       },
-      "source": "src/game/game_70200.c",
+      "source": "src/done/game/game_70200.c",
       "symbol": "func_150432CC"
     },
     {
@@ -30231,7 +30231,7 @@
           "vram": "0x150432FC"
         }
       },
-      "source": "src/game/game_70200.c",
+      "source": "src/done/game/game_70200.c",
       "symbol": "func_150432FC"
     },
     {
@@ -30249,26 +30249,25 @@
           "vram": "0x1504332C"
         }
       },
-      "source": "src/game/game_70200.c",
+      "source": "src/done/game/game_70200.c",
       "symbol": "func_1504332C"
     },
     {
-      "deferred": {
-        "candidate_preserved": true,
-        "current_score": 3873,
-        "reason": "Preserve best manual CURRENT (3873); further source-only command, control-flow and descriptor-pointer variants did not improve the match.",
-        "recorded_revision": "working-tree"
-      },
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "current_differences": 0,
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 1660,
-          "state": "raw_asm",
+          "state": "matched",
           "symbol": "func_15043384",
           "vram": "0x15043384"
         }
       },
-      "source": "src/game/game_70200.c",
+      "source": "src/done/game/game_70200.c",
       "symbol": "func_15043384"
     },
     {
@@ -30286,7 +30285,7 @@
           "vram": "0x15043A00"
         }
       },
-      "source": "src/game/game_70200.c",
+      "source": "src/done/game/game_70200.c",
       "symbol": "func_15043A00"
     },
     {
@@ -30304,7 +30303,7 @@
           "vram": "0x15043A20"
         }
       },
-      "source": "src/game/game_70200.c",
+      "source": "src/done/game/game_70200.c",
       "symbol": "func_15043A20"
     },
     {
@@ -30322,7 +30321,7 @@
           "vram": "0x15043AC8"
         }
       },
-      "source": "src/game/game_70200.c",
+      "source": "src/done/game/game_70200.c",
       "symbol": "func_15043AC8"
     },
     {
@@ -30340,7 +30339,7 @@
           "vram": "0x15043B70"
         }
       },
-      "source": "src/game/game_70200.c",
+      "source": "src/done/game/game_70200.c",
       "symbol": "func_15043B70"
     },
     {
@@ -30358,7 +30357,7 @@
           "vram": "0x15043BB8"
         }
       },
-      "source": "src/game/game_70200.c",
+      "source": "src/done/game/game_70200.c",
       "symbol": "func_15043BB8"
     },
     {
@@ -30376,7 +30375,7 @@
           "vram": "0x15043CA4"
         }
       },
-      "source": "src/game/game_70200.c",
+      "source": "src/done/game/game_70200.c",
       "symbol": "func_15043CA4"
     },
     {
@@ -44969,8 +44968,13 @@
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "current_differences": 0,
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 2244,
-          "state": "raw_asm",
+          "state": "matched",
           "symbol": "func_151EB06C",
           "vram": "0x151EB06C"
         }

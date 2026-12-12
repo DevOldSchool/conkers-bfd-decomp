@@ -312,7 +312,7 @@ typedef struct Game1B5CC0Entry {
     u16 unk_2;
 } Game1B5CC0Entry;
 
-extern Game1B5CC0Entry **D_80089240;
+extern Game1B5CC0Entry **D_80089240[];
 extern u8 **D_80089250[];
 extern u16 D_800DBEE8[];
 extern Game1B5CC0Model *D_800DBEF4;
@@ -335,7 +335,7 @@ void func_15188F84(u8 *arg0) {
     cur = D_800BE9C0 * count;
     other = (D_800BE9C0 ^ 1) * count;
     for (i = 0; i < D_800DBEE8[view]; i++) {
-        if (item->owner == &D_800DBEF4[D_80089240[view][i].index]) {
+        if (item->owner == &D_800DBEF4[(*D_80089240[view])[i].index]) {
             break;
         }
     }
@@ -343,7 +343,7 @@ void func_15188F84(u8 *arg0) {
         item->filled = 0;
         return;
     }
-    last = *D_80089250[D_800BE9C0] + (D_80089240[view][i].index << 6);
+    last = *D_80089250[D_800BE9C0] + ((*D_80089240[view])[i].index << 6);
     for (i = 0; i < count; i++) {
         // RULE-EXCEPTION: once-used local, j is i + 1 in its own register (0x1518909C addiu $s0,$v1,1, reused as the next i at 0x151890D4); i + 1 inline scores 2133 (frame 0x38)
         j = i + 1;

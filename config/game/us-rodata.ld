@@ -635,7 +635,7 @@ SECTIONS
         *game_75C90.o(.rodata)
     }
 
-    /* 51-entry format switch table; the final word is object alignment. */
+    /* 51-entry format switch table, then func_15043384's 30000.0f literal. */
     .game_rodata_70200 0x80098B98 (INFO) : SUBALIGN(4)
     {
         *game_70200.o(.rodata)
@@ -845,6 +845,7 @@ SECTIONS
     .game_rodata_42DD0_data 0x80082F80 (INFO) : SUBALIGN(4) { *game_42DD0.o(.data) }
     .game_rodata_45B80_data 0x80082F90 (INFO) : SUBALIGN(4) { *game_45B80.o(.data) }
     .game_rodata_6CEA0_data 0x80084480 (INFO) : SUBALIGN(4) { *game_6CEA0.o(.data) }
+    .game_rodata_70200_data 0x80085CD0 (INFO) : SUBALIGN(4) { *game_70200.o(.data) }
     .game_rodata_90840_data 0x80086100 (INFO) : SUBALIGN(4) { *game_90840.o(.data) }
     .game_rodata_B4080_data 0x800872A0 (INFO) : SUBALIGN(4) { *game_B4080.o(.data) }
     .game_rodata_BC510_data 0x80087390 (INFO) : SUBALIGN(4) { *game_BC510.o(.data) }
@@ -1147,7 +1148,7 @@ ASSERT(SIZEOF(.game_rodata_1e2180) == 0x10,
 ASSERT(SIZEOF(.game_rodata_1e26f0) == 0x10, "game_1E26F0 literal extent changed")
 ASSERT(SIZEOF(.game_rodata_75c90) == 0x20,
        "game_75C90 external rodata extent changed")
-ASSERT(SIZEOF(.game_rodata_70200) == 0xCC,
+ASSERT(SIZEOF(.game_rodata_70200) == 0xD0,
        "game_70200 external rodata extent changed")
 ASSERT(SIZEOF(.game_rodata_1ba670) == 0x48, "game_1BA670 table extent changed")
 ASSERT(SIZEOF(.game_rodata_11f780) == 0x18, "game_11F780 table extent changed")
@@ -1602,6 +1603,8 @@ ASSERT(SIZEOF(.game_rodata_45B80_data) == 0x10, "game_45B80 .data extent changed
 __game_rodata_45B80_data_payload_size = 0x4;
 ASSERT(SIZEOF(.game_rodata_6CEA0_data) == 0x30, "game_6CEA0 .data extent changed")
 __game_rodata_6CEA0_data_payload_size = 0x24;
+ASSERT(SIZEOF(.game_rodata_70200_data) == 0x10, "game_70200 .data extent changed")
+__game_rodata_70200_data_payload_size = 0x4;
 ASSERT(SIZEOF(.game_rodata_90840_data) == 0x10, "game_90840 .data extent changed")
 __game_rodata_90840_data_payload_size = 0x8;
 ASSERT(SIZEOF(.game_rodata_B4080_data) == 0xF0, "game_B4080 .data extent changed")

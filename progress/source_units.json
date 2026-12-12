@@ -4810,15 +4810,15 @@
         "func_15043BB8",
         "func_15043CA4"
       ],
-      "integration": "mixed",
+      "integration": "c",
       "regions": {
         "us": {
           "end": "0x43D90",
           "start": "0x42D50",
-          "state": "in_progress"
+          "state": "complete"
         }
       },
-      "source": "src/game/game_70200.c"
+      "source": "src/done/game/game_70200.c"
     },
     {
       "boundary_evidence": {
