@@ -24,6 +24,11 @@ and structs that two units declare under different names are not attributed.
 The tool never compiles or edits a source file and never changes progress
 state; `--write-variants` writes corrected copies under a scratch directory for
 `./conker probe --unit`.
+
+`config/type-audit-pinned.json` lists declarations that matched bytes pin to a
+type the evidence contradicts (a caller that only matches with its own
+prototype, a global a matched store needs signed). A finding the list covers is
+reported as pinned, not open; a row that no longer covers a finding is stale.
 """
 from __future__ import annotations
 
@@ -44,6 +49,8 @@ HEADER_DIR = "include"
 REFERENCE_GLOBS = ("reference/game/us/asm/*.s", "reference/us/asm/*.s", "asm/us/**/*.s",
                    "asm/nonmatchings/**/*.s")
 SYMBOL_FILES = ("config/symbols/game-us.txt", "config/symbols/us.txt")
+PINNED_FILE = "config/type-audit-pinned.json"
+PIN_FIELDS = ("check", "unit", "subject", "declared", "supported", "evidence")
 UNMATCHED_STATES = ("raw_asm", "blocked")
 MAX_SITES = 6
 
@@ -1243,8 +1250,47 @@ def loads_support(key: tuple, sites: list[Site]) -> bool | None:
 
 
 # ---------------------------------------------------------------- analysis
-def analyze(project: Project, targets: list[str], texts: dict[str, str]) -> dict:
-    """The full report for `targets` (source paths)."""
+def load_pins(path: Path) -> list[dict]:
+    """The rows of the tracked pinned list; an absent file is an empty list."""
+    if not path.exists():
+        return []
+    rows = json.loads(path.read_text()).get("pinned", [])
+    for number, row in enumerate(rows):
+        missing = [name for name in PIN_FIELDS if not isinstance(row.get(name), str) or not row[name]]
+        if missing:
+            raise ValueError(f"{path.name}: row {number + 1} lacks {', '.join(missing)}")
+    return rows
+
+
+def pin_target(finding: dict) -> str | None:
+    """The type the evidence supports, as a pinned row records it."""
+    return finding.get("definition") if finding["check"] == "prototype" else finding.get("proposed")
+
+
+def apply_pins(units: list[dict], pins: list[dict]) -> list[dict]:
+    """Mark each finding a pinned row covers; return the rows of audited units that cover none.
+
+    A row covers a finding of the same check, file, subject and declared type
+    whose supported type is still the one recorded, so a row stops applying
+    as soon as either declaration changes.
+    """
+    index: dict[tuple, list[int]] = defaultdict(list)
+    for number, pin in enumerate(pins):
+        index[(pin["check"], pin["unit"], pin["subject"], pin["declared"])].append(number)
+    used: set[int] = set()
+    for entry in units:
+        for finding in entry["findings"]:
+            key = (finding["check"], finding["file"], finding["subject"], finding["declared"])
+            for number in index.get(key, []):
+                if pins[number]["supported"] == pin_target(finding):
+                    finding["pinned"] = pins[number]["evidence"]
+                    used.add(number)
+    audited = {entry["unit"] for entry in units}
+    return [pin for number, pin in enumerate(pins) if number not in used and pin["unit"] in audited]
+
+
+def analyze(project: Project, targets: list[str], texts: dict[str, str], pins: list[dict] | None = None) -> dict:
+    """The full report for `targets` (source paths); `pins` are the rows of the pinned list."""
     evidence = collect_evidence(project)
     definitions: dict[str, tuple[str, FunctionDecl]] = {}
     variants: dict[str, dict[tuple, list[str]]] = defaultdict(lambda: defaultdict(list))
@@ -1291,10 +1337,15 @@ def analyze(project: Project, targets: list[str], texts: dict[str, str]) -> dict
             for finding in fields_by_file[file]:
                 number += 1
                 shared.append(dict(finding, id=f"T{number:04d}", unit=file))
+    stale = apply_pins(units, pins or [])
     counts: Counter = Counter()
+    pinned: Counter = Counter()
     distinct: dict[str, set] = defaultdict(set)
     for entry in units:
         for finding in entry["findings"]:
+            if "pinned" in finding:
+                pinned[f"{finding['check']}/{finding['class']}"] += 1
+                continue
             counts[f"{finding['check']}/{finding['class']}"] += 1
             distinct[f"{finding['check']}/{finding['class']}"].add((finding["subject"], finding["declared"]))
     for finding in shared:
@@ -1309,6 +1360,8 @@ def analyze(project: Project, targets: list[str], texts: dict[str, str]) -> dict
         "unattributed_loads": dict(evidence.unattributed),
         "findings": dict(sorted(counts.items())),
         "distinct_subjects": {name: len(subjects) for name, subjects in sorted(distinct.items())},
+        "pinned": dict(sorted(pinned.items())),
+        "stale_pins": [{name: pin[name] for name in ("check", "unit", "subject", "declared")} for pin in stale],
     }
     return {"summary": summary, "units": units, "shared_headers": shared}
 
@@ -1513,7 +1566,7 @@ def write_variants(report: dict, texts: dict[str, str], directory: Path, classes
         combined = base
         folder = directory / Path(path).stem
         for finding in entry["findings"]:
-            if finding["class"] not in classes or finding["file"] != path:
+            if finding["class"] not in classes or finding["file"] != path or "pinned" in finding:
                 continue
             single = correct(base, finding)
             if single is None or single == base:
@@ -1557,6 +1610,8 @@ def finding_lines(finding: dict) -> list[str]:
             where = f", defined {variant['definition']}" if variant["definition"] else ""
             mark = " (this unit)" if variant["own"] else ""
             lines.append(f"  - `{variant['type']}`{mark}: {variant['units']} file(s), e.g. {variant['example']}{where}; {support}")
+    if "pinned" in finding:
+        lines.append(f"  - pinned: {finding['pinned']}")
     return lines
 
 
@@ -1580,12 +1635,19 @@ def render_markdown(report: dict, verbose: bool = False) -> str:
            "| finding | count |", "| --- | --- |"]
     out += [f"| {name} | {count} ({summary['distinct_subjects'].get(name, count)} distinct) |"
             for name, count in summary["findings"].items()]
+    if summary.get("pinned"):
+        out += ["", f"Pinned by matched bytes (`{PINNED_FILE}`), not counted above: "
+                + ", ".join(f"{count} {name}" for name, count in summary["pinned"].items()) + "."]
+    if summary.get("stale_pins"):
+        out += ["", "Stale pinned rows (no finding left to cover; remove them): "
+                + ", ".join(f"{pin['subject']} in {pin['unit']}" for pin in summary["stale_pins"]) + "."]
     out += ["", "Not attributed: " + (", ".join(f"{count} loads with a {reason}" for reason, count
                                                  in summary["unattributed_loads"].items()) or "nothing counted")
             + ". Locals, variable-index pointer arithmetic, pointers to scalars and structs declared under "
               "different names in two units are never attributed.", ""]
     for entry in report["units"]:
-        shown = [f for f in entry["findings"] if verbose or f["class"] not in QUIET_CLASSES]
+        shown = [f for f in entry["findings"]
+                 if verbose or (f["class"] not in QUIET_CLASSES and "pinned" not in f)]
         if not shown:
             continue
         out += [f"## {entry['unit']}", "", f"Unmatched: {', '.join(entry['unmatched']) or 'none'}", ""]
@@ -1597,7 +1659,8 @@ def render_markdown(report: dict, verbose: bool = False) -> str:
             for finding in group:
                 out += finding_lines(finding)
             out.append("")
-        quiet = Counter(f["class"] for f in entry["findings"] if f["class"] in QUIET_CLASSES)
+        quiet = Counter("pinned" if "pinned" in f else f["class"] for f in entry["findings"]
+                        if f["class"] in QUIET_CLASSES or "pinned" in f)
         if quiet and not verbose:
             out += ["Also (JSON, or `--verbose`): " + ", ".join(f"{count} {name}" for name, count in sorted(quiet.items())), ""]
     if report["shared_headers"]:
@@ -1679,7 +1742,11 @@ def main() -> int:
         targets = sorted(project.units)
     else:
         targets = sorted(path for path in project.units if project.unmatched(path))
-    report = analyze(project, targets, texts)
+    try:
+        pins = load_pins(ROOT / PINNED_FILE)
+    except (ValueError, json.JSONDecodeError) as error:
+        parser.error(f"{PINNED_FILE}: {error}")
+    report = analyze(project, targets, texts, pins)
     report["revision"] = git_revision(ROOT)
     out = ROOT / arguments.out
     out.mkdir(parents=True, exist_ok=True)
@@ -1698,6 +1765,10 @@ def main() -> int:
         print(f"type-audit: {summary['units_audited']} units, {summary['unmatched_functions']} unmatched functions")
         for name, count in summary["findings"].items():
             print(f"  {name}: {count} ({summary['distinct_subjects'].get(name, count)} distinct)")
+        for name, count in summary["pinned"].items():
+            print(f"  pinned {name}: {count}")
+        for pin in summary["stale_pins"]:
+            print(f"  stale pinned row: {pin['subject']} in {pin['unit']} (declared `{pin['declared']}`)")
         print(f"report: {arguments.out}/type-audit.md, {arguments.out}/type-audit.json")
     return 0
 

@@ -598,15 +598,37 @@ struct that another unit declares under a different name; the report counts
 the loads it left out. SDK types from `lib/ultralib` are opaque.
 
 A finding is a hypothesis: apply it in a variant and keep it only if every
-matched function of the unit stays byte-identical (`probe --unit`). A global
-is retyped in every unit that declares it or not at all; a global whose
-matched stores need the signedness its loads contradict (a constant shared
-with other `s8` stores, behind `(u8)` casts at the loads) stays as it is and
-is reported. A
-prototype correction that changes a matched caller means the caller was
-matched against the contradicting prototype; fixing that is a change to the
-caller or, under the shared-callee rule, to the callee's definition, with
-every caller's object compared.
+matched function of the unit stays byte-identical (`probe --unit`). Matched
+bytes are never traded for declaration agreement.
+
+- A global is retyped in every unit that declares it or not at all, so it
+  keeps one type across units.
+- A prototype correction that changes a matched caller means the caller was
+  matched against the contradicting prototype. Try the other direction under
+  the shared-callee rule: give the callee's definition the types its callers
+  declare (or the trailing parameters every caller passes), and keep it only
+  if the callee and every caller in every unit stay byte-identical. Do not add
+  casts at call sites, and do not declare `...` for a callee whose definition
+  is not variadic.
+- When both sides are held by matched bytes the declaration is pinned: the
+  source stays as it is and the case gets a row in
+  `config/type-audit-pinned.json`.
+
+**Pinned declarations.** Each row of `config/type-audit-pinned.json` names
+the `check` (`prototype` or `global`), the `unit`, the `subject`, the
+`declared` type, the `supported` type (the callee's definition for a
+prototype, the type the ROM loads show for a global) and the `evidence`: the
+matched function that changes, or the compile error. The audit reports a
+finding with a matching row as pinned, outside the open counts (`--verbose`
+and the JSON show it with its evidence), and `--write-variants` skips it. A
+row applies only while both the declared and the supported type are the ones
+recorded; once either changes the audit lists the row as stale, and it should
+be removed. The list covers already-matched code only: a new caller prototype
+that contradicts a callee's C definition is still rejected. Two examples from
+the list: every ROM load of `D_80041FD8` is `lbu`, but matched `func_8000F248`
+needs it `s8` (constant stores, `(u8)` casts at the loads); `D_800D2E43` is an
+odd address inside the object at `D_800D2E40`, so its fix is a struct there,
+not a signedness change.
 
 ### IDO source idioms
 

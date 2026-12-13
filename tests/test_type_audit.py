@@ -486,5 +486,84 @@ class CorrectionTests(unittest.TestCase):
         self.assertIn('extern s16 D_800D0002, D_800D0004;', combined)
 
 
+PIN = {'check': 'prototype', 'unit': 'src/a.c', 'subject': 'func_helper', 'declared': 's32 (s32, s32)',
+       'supported': 's32 (s32, u16)', 'evidence': 'func_A changes under the definition\'s prototype'}
+
+
+class PinnedTests(unittest.TestCase):
+    def report(self, pins: list[dict]) -> tuple[dict, dict[str, str]]:
+        built, texts = project({'src/a.c': SOURCE_A, 'src/b.c': SOURCE_B}, [LISTING], STATES)
+        return audit.analyze(built, ['src/a.c'], texts, pins), texts
+
+    def helper(self, report: dict) -> dict:
+        return next(f for f in findings(report, 'prototype') if f['subject'] == 'func_helper')
+
+    def test_a_pinned_row_moves_its_finding_out_of_the_open_counts(self):
+        open_report, _ = self.report([])
+        self.assertEqual(1, open_report['summary']['findings']['prototype/parameter'])
+        self.assertEqual((PIN['declared'], PIN['supported']),
+                         (self.helper(open_report)['declared'], self.helper(open_report)['definition']))
+        report, texts = self.report([PIN])
+        self.assertEqual(PIN['evidence'], self.helper(report)['pinned'])
+        self.assertNotIn('prototype/parameter', report['summary']['findings'])
+        self.assertEqual({'prototype/parameter': 1}, report['summary']['pinned'])
+        self.assertEqual([], report['summary']['stale_pins'])
+        markdown = audit.render_markdown(report)
+        self.assertNotIn('**func_helper**', markdown)
+        self.assertIn('1 prototype/parameter', markdown)
+        self.assertIn('1 pinned', markdown)
+        self.assertIn('pinned: ' + PIN['evidence'], audit.render_markdown(report, verbose=True))
+        import tempfile
+        with tempfile.TemporaryDirectory() as directory:
+            written = audit.write_variants(report, texts, Path(directory), {'disagree', 'parameter'})
+        self.assertNotIn('func_helper', {w['subject'] for w in written})
+
+    def test_a_row_is_stale_once_either_declaration_changes(self):
+        for change in ({'declared': 's32 (s32, u8)'}, {'supported': 's32 (s32, s16)'}):
+            report, _ = self.report([dict(PIN, **change)])
+            self.assertNotIn('pinned', self.helper(report))
+            self.assertEqual(1, report['summary']['findings']['prototype/parameter'])
+            stale, = report['summary']['stale_pins']
+            self.assertEqual(('src/a.c', 'func_helper'), (stale['unit'], stale['subject']))
+
+    def test_a_row_for_a_unit_that_was_not_audited_is_not_stale(self):
+        report, _ = self.report([dict(PIN, unit='src/b.c')])
+        self.assertEqual([], report['summary']['stale_pins'])
+        self.assertEqual({}, report['summary']['pinned'])
+
+    def test_a_global_row_records_the_type_the_loads_show(self):
+        pin = {'check': 'global', 'unit': 'src/a.c', 'subject': 'D_800D0000', 'declared': 's8', 'supported': 'u8',
+               'evidence': 'a matched store needs s8'}
+        report, _ = self.report([pin])
+        value = next(f for f in findings(report, 'global') if f['subject'] == 'D_800D0000')
+        self.assertEqual('a matched store needs s8', value['pinned'])
+        self.assertEqual({'global/disagree': 1}, report['summary']['pinned'])
+        extern = next(f for f in findings(report, 'extern') if f['subject'] == 'D_800D0000')
+        self.assertNotIn('pinned', extern)
+
+    def test_load_pins_reads_rows_and_rejects_an_incomplete_one(self):
+        import json
+        import tempfile
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / 'pinned.json'
+            self.assertEqual([], audit.load_pins(path))
+            path.write_text(json.dumps({'schema_version': 1, 'pinned': [PIN]}))
+            self.assertEqual([PIN], audit.load_pins(path))
+            path.write_text(json.dumps({'pinned': [{k: v for k, v in PIN.items() if k != 'evidence'}]}))
+            with self.assertRaisesRegex(ValueError, 'row 1 lacks evidence'):
+                audit.load_pins(path)
+
+    def test_the_tracked_list_is_well_formed(self):
+        rows = audit.load_pins(ROOT / audit.PINNED_FILE)
+        self.assertTrue(rows)
+        keys = [(row['unit'], row['subject'], row['declared']) for row in rows]
+        self.assertEqual(sorted(keys), keys)
+        self.assertEqual(len(keys), len(set(keys)))
+        for row in rows:
+            self.assertIn(row['check'], ('prototype', 'global'))
+            self.assertTrue((ROOT / row['unit']).is_file(), row['unit'])
+            self.assertNotEqual(row['declared'], row['supported'])
+
+
 if __name__ == '__main__':
     unittest.main()
