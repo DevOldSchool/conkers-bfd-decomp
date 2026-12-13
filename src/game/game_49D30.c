@@ -286,7 +286,7 @@ extern f32 D_800C3674;
 extern f32 D_800C3678;
 extern s32 D_800C367C;
 extern u8 D_800C3680;
-extern s8 D_800C3672;
+extern u8 D_800C3672;
 extern u8 D_800C3C9D;
 extern s16 D_800C3C9E;
 extern s8 D_8008FD84;
@@ -336,7 +336,7 @@ void func_1501D044(s32 arg0) {
     D_800C3670 = 0;
 }
 extern s32 D_800C3668[];
-s32 func_1502B6BC(u32 *, s32, s32 *, s32, s32, s32, s32);
+s32 func_1502B6BC(u32 *, s32, s32 *, s32, ...);
 
 s32 func_1501D1D4(s32 arg0, s32 arg1, s32 arg2) {
     s32 sp34;
@@ -397,7 +397,7 @@ extern u8 D_800C35C5;
 extern u8 D_800C35A8;
 extern u8 D_800C3C98;
 extern u16 D_800C3C9A;
-extern s8 D_800DBFF4;
+extern u8 D_800DBFF4;
 extern s32 D_800BE9F0;
 extern u8 D_800C35E8;
 extern s32 D_800C35E0[];
@@ -647,9 +647,9 @@ extern s8 D_800C3C8A;
 extern u8 D_800C3C8D;
 extern u8 D_800C3C99;
 extern u8 D_800D121C;
-extern s8 D_800DBFF4;
+extern u8 D_800DBFF4;
 extern u8 D_800C3663;
-extern s8 D_800C3672;
+extern u8 D_800C3672;
 
 void func_1501DF04(s32 arg0) {
     u8 *temp_v0;
@@ -908,7 +908,7 @@ void func_1510B32C(s32, f32, f32, f32);
 void func_15169040(s32, u8);
 extern u8 D_800C35C3;
 extern u8 D_800C3671;
-extern s8 D_800C3683;
+extern u8 D_800C3683;
 extern u8 D_800C3C90;
 extern s32 D_800C3C94;
 extern void *D_800DBFF0;
@@ -1996,7 +1996,7 @@ void func_150222E0(s32 arg0, s32 arg1) {
 }
 void func_1505E650(u8 *, u16, f32, f32, f32, f32, s32);
 u8 *func_1505EEF4(s32);
-void func_15082A44(void *, s32, s32, s32, s32);
+s32 func_15082A44(void *, s32, s32, s32, s32);
 s32 func_15083E0C(u8);
 void func_1502225C(s32, s32);
 extern u8 D_800CC2D0;
@@ -2541,7 +2541,7 @@ typedef struct Game49D30Actor235DC {
 
 void func_1507F640(void);
 void *func_15083E90(u8);
-void *func_1508F060(void *, u8 *);
+void func_1508F060(void *, u8 *);
 extern f32 D_80096A1C;
 extern u8 D_800C35AA;
 extern s8 D_800C3E78;

@@ -19,7 +19,7 @@ typedef struct {
     f32 field_0;
     f32 field_4;
     f32 field_8;
-    s8 field_C;
+    u8 field_C;
     u8 pad_D[3];
     f32 field_10;
 } Game1CDEC0Packet;
@@ -62,8 +62,8 @@ typedef struct Game1CDEC0Emitter {
     Game1CDEC0Packet packet;
 } Game1CDEC0Emitter;
 
-void func_1514C678(f32, f32, s32, f32, s32, s32, s32, s32, s32, f32,
-                   s32, s32);
+void func_1514C678(f32, f32, s32, f32, s16, s16, s16, u8, s32, f32,
+                   s32, u8);
 f32 func_150ADA68(void);
 extern f32 D_800A8D10;
 extern f32 D_800BE9A4;

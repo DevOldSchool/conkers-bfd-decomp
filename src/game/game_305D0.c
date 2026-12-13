@@ -64,7 +64,7 @@ typedef struct {
 extern s32 D_800B0E10[4];
 extern s32 D_800B0E20[4];
 extern u32 D_800B0E40[4];
-extern s8 D_800B0E38;
+extern u8 D_800B0E38;
 extern Game305D0AssetEntry *D_800B0E50;
 extern Game305D0Scene *D_800B0DF0;
 extern s32 *D_80082B20[];
@@ -74,7 +74,7 @@ void func_15003120(s32, s32, s32);
 void func_150034B4(void);
 void func_150039BC(s32);
 void func_150049A4(void *, s32, s32);
-void *func_1502B6BC(u32 *, s32, s32 *, s32, s32, s32);
+void *func_1502B6BC(u32 *, s32, s32 *, s32, ...);
 s32 func_1510CE60(s32, s32, s32, s32, void *);
 s32 func_1510D0EC(s32, s32 *, s32, s32);
 
@@ -228,7 +228,7 @@ void func_150026E8(s32);
 s32 func_15002878(void);
 extern s32 D_8003809C;
 extern s32 D_800D2C2C;
-extern s8 D_800D2C68;
+extern u8 D_800D2C68;
 extern s32 D_800D3668[1];
 extern s32 D_800D366C;
 extern s32 D_800DBE38;

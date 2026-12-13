@@ -13,24 +13,7 @@
  * Unmatched members use generated GLOBAL_ASM placeholders below.
  */
 
-void func_15160CDC(
-    s32 arg0,
-    s32 arg1,
-    void *arg2,
-    void *arg3,
-    f32 arg4,
-    s32 arg5,
-    s32 arg6,
-    s32 arg7,
-    s32 arg8,
-    s32 arg9,
-    s32 arg10,
-    s32 arg11,
-    s32 arg12,
-    s32 arg13,
-    s32 arg14,
-    s32 arg15
-);
+s32 func_15160CDC(s32 arg0, u8 arg1, void *arg2, void *arg3, f32 arg4, u8 arg5, s16 arg6, s32 arg7, s32 arg8, s32 arg9, s32 arg10, u8 arg11, u8 arg12, u8 arg13, u8 arg14, s32 arg15);
 extern u8 D_800AA760;
 extern u8 D_800AA76C;
 extern f32 D_800AA82C;
@@ -590,7 +573,7 @@ void func_151BBEE4(void *arg0, u8 arg1, s32 arg2) {
 }
 
 f32 func_150ADA68(void);
-void func_150E7FEC(f32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
+void *func_150E7FEC(f32, s32, s32, s32, s16, u8, u8, u8, u8, u8, u8, s32);
 
 void func_151BBFBC(s32 arg0, s32 arg1, u8 arg2, s32 arg3) {
     struct {

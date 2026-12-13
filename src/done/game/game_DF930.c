@@ -25,7 +25,7 @@ void func_150B2494(void *arg0, s32 arg1, s32 arg2) {
     func_151D3FF4(position, 0xFF, 0);
 }
 void func_151429E0(u8, u8 *, u8 *, u8 *);
-void func_15156190(s32, u8, s32, u8, s32);
+void *func_15156190(s32, u8, s32, u8, s32);
 f32 func_150ADA68(void);
 extern f32 D_8009F900;
 extern f32 D_8009F904;

@@ -74,7 +74,7 @@ void func_1510B128(s32 arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4) {
 }
 void func_1510B128(s32, f32, f32, f32, f32);
 extern f32 D_800D9AC0[];
-extern s8 D_800D9AF0;
+extern u8 D_800D9AF0;
 extern s32 D_80082FA0;
 
 void func_1510B32C(s32 arg0, f32 arg1, f32 arg2, f32 arg3) {
@@ -100,7 +100,7 @@ void func_1510B3B0(void) {
 }
 void func_1510B5F8(s32, void *, f32, f32, f32, f32, f32);
 extern f32 D_800D9AF8[];
-extern s8 D_800D9B18;
+extern u8 D_800D9B18;
 
 void func_1510B458(s32 arg0, f32 arg1, f32 arg2) {
     s32 temp_v1;

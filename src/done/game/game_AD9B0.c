@@ -7,7 +7,7 @@
  */
 
 s32 func_15080738(s32);
-extern s8 D_800D1940;
+extern u8 D_800D1940;
 extern void *D_800D199C;
 extern u8 D_800D2E60[];
 extern s32 D_800D3098;
@@ -148,7 +148,7 @@ s32 func_10022EEC(void *);
 void func_10023A10(void *, void *, s32);
 void *func_10003C40(s32, s32, s32, s32);
 void *func_1502B6BC(u32 *, s32, s32 *, s32, ...);
-void *func_1516A7B0(s32, s32, s32, void (*)(s32, s32, s32), void *, s32);
+void *func_1516A7B0(u32, s32, s32, void (*)(s32, s32, s32), void *, s32);
 extern u8 D_800D1941;
 extern s32 D_800D1944;
 extern void *D_800D1948;

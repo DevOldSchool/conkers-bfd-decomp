@@ -203,7 +203,7 @@ void func_1515B21C(void *arg0) {
     }
 }
 
-void func_1515572C(s16 *arg0, s32 arg1, s16 arg2);
+void func_1515572C(s16 *arg0, u8 arg1, s16 arg2);
 
 void func_1515B5F4(s16 arg0) {
     struct {

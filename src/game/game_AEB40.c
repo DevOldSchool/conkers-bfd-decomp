@@ -417,7 +417,7 @@ void func_15104608(f32, f32, f32, s32);
 void func_1506AC8C(void *, s32, s32);
 void func_150D728C(void *, void *, f32 *, u8, s32);
 s32 func_150EB484(Vec3f *, f32 *, void *);
-void func_151D3480(void *, f32 *, void *, s32, s32, s32);
+void func_151D3480(void *, f32 *, void *, s32, u8, s32);
 void func_15145974(void *, f32 *, f32 *);
 void func_150B5C38(void *, u8, s32, void *);
 void func_150B6754(u8, s32);
@@ -1153,7 +1153,7 @@ void func_150836CC(void *arg0, s32 arg1) {
 }
 extern u8 *D_800D1C90[];
 extern u16 D_800C5A90[];
-s32 func_1502B020(s32, s32, s32, s32);
+s32 func_1502B020(s32, s32, ...);
 s32 func_15084D00(void *);
 
 /* Semantic role: actor_assign_model.

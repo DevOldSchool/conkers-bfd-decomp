@@ -380,7 +380,7 @@ void func_15194A68(s32 arg0, s32 arg1, s32 arg2) {
     func_151949F4(0, (Game1C1150ActorState *)arg0, arg1);
 }
 /* Call context: func_15083568: unique active project prototype */
-void func_15083568(void *, s32, s32, s32);
+s32 func_15083568(void *, s32, s32, s32);
 
 void func_15194AB4(void *arg0) {
     s32 var_a1;

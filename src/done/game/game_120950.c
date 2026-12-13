@@ -122,7 +122,7 @@ extern u16 D_800BE710;
 extern void **D_800BE728;
 extern s32 D_800BE9F0;
 extern u8 D_800C3E78;
-extern s8 D_800CBDD3;
+extern u8 D_800CBDD3;
 extern u8 D_800CC26D;
 extern s32 D_800CC280;
 extern Game120950Input *D_800CC284;

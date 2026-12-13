@@ -404,8 +404,7 @@ void func_150C2804(s32 arg0, s32 arg1, s32 arg2, s16 arg3, u8 arg4, s32 arg5) {
     sp1C.field_19 = -1;
     func_15134908(&sp1C, 0, arg4, arg5);
 }
-void func_151D9014(f32 *, f32 *, s32, f32, s32, s32, f32, s32, f32, f32,
-                   s32, s32, s32, s32, s32, s32);
+void *func_151D9014(f32 *, f32 *, u8, f32, s16, u8, f32, u8, f32, f32, u8, s32, u8, u8, u8, s32);
 extern f32 D_800A0288;
 extern f32 D_800A028C;
 extern f32 D_800A0290;

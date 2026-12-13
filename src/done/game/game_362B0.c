@@ -17,7 +17,7 @@ typedef struct Game362B0Preset {
     f32 scale08;
     u8 unknown0C[0x8];
     s16 initial14;
-    u8 unknown16;
+    s8 unknown16;
     u8 state17;
 } Game362B0Preset;
 
@@ -26,7 +26,7 @@ extern u8 D_800DDE54[];
 extern Game362B0Sample *D_800DDE60[];
 extern Game362B0Preset D_8008D050[];
 
-extern s8 D_800DDE50;
+extern u8 D_800DDE50;
 
 void func_15008E00(void) {
     D_800DDE50 = 0;

@@ -1604,7 +1604,7 @@ void func_151EDF4C(void) {
  * Evidence: docs/evidence/assets/naming/text_entry_model_role_names.md.
  */
 #pragma GLOBAL_ASM("asm/nonmatchings/game_215960/func_151EE184.s")
-u32 func_1502B7F0(s32 *, s32, s32);
+u32 func_1502B7F0(s32 *, s32, ...);
 extern u8 D_7FB[], D_887[];
 extern u8 D_800E0A94;
 extern u8 D_800E0C85;

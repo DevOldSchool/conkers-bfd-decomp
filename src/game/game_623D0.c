@@ -14,7 +14,7 @@
  * Unmatched members use generated GLOBAL_ASM placeholders below.
  */
 
-extern s8 D_800C3F00;
+extern u8 D_800C3F00;
 
 void func_15034F20(void) {
     D_800C3F00 = 0;

@@ -136,9 +136,9 @@ void func_15017790(void);
 void func_150432BC(f32);
 void func_150432FC(s16, s16);
 void func_151E327C(void);
-extern s8 D_80082BC0;
-extern s8 D_8008FD74;
-extern s8 D_8008FDA4;
+extern u8 D_80082BC0;
+extern u8 D_8008FD74;
+extern u8 D_8008FDA4;
 extern s8 D_8008FDA8;
 extern s8 D_8008FE2C;
 extern u8 D_800AB814[];
@@ -152,11 +152,11 @@ extern u8 D_800AB83C[];
 extern u8 D_800AB840[];
 extern s16 D_800BE3DC;
 extern s8 D_800BE3DF;
-extern s8 D_800BE3E0;
+extern u8 D_800BE3E0;
 extern s32 D_800BE3E4;
 extern Game20BDA0Record D_800BE3F8[];
 extern void (*D_800E0A88)(void);
-extern s8 D_800E0B94;
+extern u8 D_800E0B94;
 
 void func_151DFF38(void) {
     s32 slot;
@@ -299,7 +299,7 @@ extern s8 D_800AB691[];
 extern u8 D_800AB844[];
 extern u8 D_800AB848[];
 extern u8 D_800AB84C[];
-extern s8 D_800E0B8C;
+extern u8 D_800E0B8C;
 extern s8 D_800E0B90;
 extern s8 D_800E0BE0[];
 
@@ -486,7 +486,7 @@ void func_10010F30(s32, s32, s32, s32, s32);
 void func_150432FC(s16, s16);
 void func_151E2834(void);
 void func_151E4314(void);
-extern s8 D_8008FD74;
+extern u8 D_8008FD74;
 extern s8 D_8008FDA0;
 extern s8 D_8008FE40;
 extern s8 D_8008FE44[];
@@ -496,7 +496,7 @@ extern u8 D_800AB858[];
 extern u8 D_800AB85C[];
 extern u8 D_800AB860[];
 extern void (*D_800E0A88)(void);
-extern s8 D_800E0B94;
+extern u8 D_800E0B94;
 extern s8 D_800E0C00[];
 
 void func_151E1214(void) {
@@ -588,7 +588,7 @@ void func_151E1214(void) {
 #pragma GLOBAL_ASM("asm/nonmatchings/game_20BDA0/func_151E1744.s")
 void func_151E530C(void);
 void func_151E43DC(void);
-extern s8 D_8008FD80;
+extern u8 D_8008FD80;
 
 void func_151E2284(void) {
     D_8008FD80 = 3;

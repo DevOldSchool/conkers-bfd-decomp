@@ -13,7 +13,7 @@
 
 void func_1510CE60(s32, s32, s32, s32, void *);
 void func_15168E54(s32, s32 *);
-s32 func_1502B6BC(u32 *, s32, s32 *, s32, s32, s32);
+s32 func_1502B6BC(u32 *, s32, s32 *, s32, ...);
 extern u8 D_800DF7D0[];
 extern s32 D_800DF9B8[];
 extern s32 *D_800E0148[];
@@ -1357,7 +1357,7 @@ s32 func_150337E4(Game5D2C0State *arg0, s32 arg1) {
     return 0;
 }
 void func_151027E8(void *);
-void func_151026BC(void *, s32, s32, s32, s32, s32);
+s32 func_151026BC(void *, s16, s32, u8, u8, s32);
 
 s32 func_15033838(u8 *arg0, u8 *arg1) {
     s32 mode;

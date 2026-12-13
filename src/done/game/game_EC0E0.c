@@ -46,7 +46,7 @@ s32 func_150BED28(s32 arg0, s32 arg1) {
     return -1;
 }
 s32 func_150BEC30(f32 *, void *, void *, u8);
-void func_15141F78(s32, void *, f32, s32, f32 *, s32);
+void func_15141F78(u8, void *, f32, s32, f32 *, u8);
 extern f32 D_800A00D0;
 extern f32 D_800A00D4;
 extern f32 D_800A00D8;

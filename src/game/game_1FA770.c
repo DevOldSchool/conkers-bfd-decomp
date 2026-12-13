@@ -500,7 +500,7 @@ void func_151CE51C(void *arg0, void *arg1) {
 }
 extern s32 D_800A5760[];
 extern u8 D_800DCE50[];
-extern u8 D_800DD190[];
+extern s8 D_800DD190[];
 
 void *func_151CE634(s32 arg0) {
     u8 i;

@@ -951,7 +951,7 @@ void func_151D5174(void *arg0, void *arg1, void *arg2, void *arg3, void *arg4,
         *arg8 = 0;
     }
 }
-void func_15164F0C(u8, u8, void *, u8, s32);
+void *func_15164F0C(u8, u8, void *, u8, s32);
 extern s32 D_80082FA0;
 
 typedef struct Game200930Spawn {

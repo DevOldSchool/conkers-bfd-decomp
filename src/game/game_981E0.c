@@ -1722,7 +1722,7 @@ void func_1506F05C(s32 arg0) {
 void func_1506F090(s32 arg0) {
     func_151925C4(D_800D154C, -1, 0xFF, 1);
 }
-void func_150C1260(u8 *arg0, s32 arg1);
+void func_150C1260(u8 *arg0, u8 arg1);
 
 void func_1506F0C4(s32 arg0) {
     func_150C1260(D_800D154C, 0);
@@ -2081,7 +2081,7 @@ void func_1506FA90(s32 arg0) {
 }
 u8 func_151044F4(void);
 void func_151C6A28(u8 *, u8, u8, s32);
-void func_151C62D0(u8 *, s32, s32, s32, s32, s32, s32);
+void *func_151C62D0(u8 *, s32, u8, s32, s16, u8, s32);
 
 void func_1506FB60(s32 arg0) {
     if (func_151044F4() != 0) {
@@ -2206,7 +2206,7 @@ void func_151B03B8(u8 *arg0, s32 arg1, s32 arg2);
 void func_150700B4(s32 arg0) {
     func_151B03B8(D_800D154C, 0xFF, 1);
 }
-void func_15193660(u8 *arg0, s32 arg1, s32 arg2);
+void func_15193660(u8 *arg0, u8 arg1, s32 arg2);
 
 void func_150700E4(s32 arg0) {
     func_15193660(D_800D154C, 0xFF, 1);
@@ -2610,7 +2610,7 @@ void func_15070D24(s32 arg0) {
 void func_15070F60(s32 arg0);
 
 extern Game981E0CopiedVector D_80099BA0, D_80099BAC;
-void func_151D5334(f32 *, f32, f32, f32, s32, s32, s32);
+void func_151D5334(f32 *, f32, f32, f32, u8, u8, s32);
 
 void func_15070F60(s32 arg0) {
     Game981E0CopiedVector input;
@@ -2857,7 +2857,7 @@ void func_150718E4(s32 arg0) {
         func_151C329C(packet.vector, 0xFF, 1);
     }
 }
-void func_150FA520(u8 *arg0, s32 arg1, s32 arg2, s32 arg3);
+void func_150FA520(u8 *arg0, u8 arg1, u8 arg2, s32 arg3);
 
 void func_15071998(s32 arg0) {
     func_150FA520(D_800D154C, 0, 0xFF, 1);
@@ -2868,7 +2868,7 @@ void func_150719CC(s32 arg0) {
 void func_15071A00(s32 arg0) {
     func_150FA520(D_800D154C, 2, 0xFF, 1);
 }
-void func_151D09A8(u8 *arg0, s32 arg1, s32 arg2);
+void func_151D09A8(u8 *arg0, u8 arg1, s32 arg2);
 
 void func_15071A34(s32 arg0) {
     func_151D09A8(D_800D154C, 0xFF, 1);
@@ -4195,7 +4195,7 @@ void func_15074C80(Game981E0BeamActor *arg0, Game981E0BeamEvent *arg1, s32 arg2)
 void func_15074DEC(u8 *arg0, s32 arg1, s32 arg2) {
     *(s32 *)(arg0 + 0x2E8) = 1;
 }
-void func_1516FE1C(s32, s32, s32, s32);
+void func_1516FE1C(s32, s32, u8, s32);
 void *func_1518D1C0(void *, s16, s16, u8, u8, s32, void *);
 extern u8 D_80099C1C;
 

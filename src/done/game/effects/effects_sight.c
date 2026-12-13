@@ -657,9 +657,9 @@ s32 func_151C87E0(u8 *arg0, void *arg1) {
     return 0;
 }
 s32 func_10010F88(s32, u16, s32, s32, s32, s32, s32, s32, s32, s32);
-void func_150E7FEC(f32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
+void *func_150E7FEC(f32, s32, s32, s32, s16, u8, u8, u8, u8, u8, u8, s32);
 f32 func_150ADA68(void);
-void func_15164F0C(u8, u8, void *, u8, s32);
+void *func_15164F0C(u8, u8, void *, u8, s32);
 void *func_151D8868(s8 *, s32, u8, s32);
 s32 func_1505D024(void *, s32, u16, s32);
 s32 func_151602C0(u8 *, s32 *, s32, s32, s32, s32, s32, s32, s32, s32, s32);
@@ -1083,7 +1083,7 @@ typedef struct EffectsSightActor {
 } EffectsSightActor;
 
 s32 func_10010F88(s32, u16, s32, s32, s32, s32, s32, s32, s32, s32);
-void func_150E7FEC(f32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
+void *func_150E7FEC(f32, s32, s32, s32, s16, u8, u8, u8, u8, u8, u8, s32);
 f32 func_150ADA68(void);
 s32 func_15046C80(f32 *, u16, f32, void *);
 void func_1504715C(EffectsSightTransform *, EffectsSightActor *);
@@ -1260,7 +1260,7 @@ void func_151C9BA0(u8 *arg0, s32 arg1) {
 }
 void func_150BDE90(s32, u8, s32);
 void func_151CCF08(s32, u8, s8, u8);
-extern s8 D_8008CD00;
+extern u8 D_8008CD00;
 
 void func_151C9DE8(s32 arg0, u8 arg1, s8 arg2, u8 arg3, s32 arg4) {
     func_151C9F38(arg0, 4, arg1, arg2, arg3);
@@ -1275,7 +1275,7 @@ void func_151C9DE8(s32 arg0, u8 arg1, s8 arg2, u8 arg3, s32 arg4) {
 }
 void func_15160274(void *, u8);
 void func_1515572C();
-extern s8 D_8008CD00;
+extern u8 D_8008CD00;
 
 void func_151C9ED4(void *arg0) {
     void *sp24;

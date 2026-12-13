@@ -243,7 +243,7 @@ void func_150BF21C(Game150BF21CObj *arg0) {
     }
 }
 void func_15060F28(u8 *, s32);
-void func_150825C0(s32, s32);
+s32 func_150825C0(s32, s32);
 s32 func_15083E0C(u8);
 void *func_15083E90(u8);
 void func_1511B51C(void *);

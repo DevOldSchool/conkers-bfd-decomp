@@ -10,7 +10,7 @@ typedef struct {
     s32 other;
 } Game43880Record;
 
-s32 func_1502B7F0(s32 **, s32, s32, s32, s32);
+s32 func_1502B7F0(s32 **, s32, ...);
 extern s32 *D_800D18B0;
 
 void func_150163D0(s32 arg0) {

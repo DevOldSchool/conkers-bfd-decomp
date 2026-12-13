@@ -62,8 +62,8 @@ void func_150F6890(void *arg0, s16 arg1, s32 arg2, s32 arg3) {
 }
 void func_15137F30(void *, void *, void *, void *, f32, void *, void *, void *,
                    void *, f32 *, s16 *, s8 *, f32 *);
-void func_151D9014(f32 *, f32 *, s32, f32, s32, s32, f32, s32, f32, f32,
-                   s32, s32, s32, s32, s32, s32);
+void *func_151D9014(f32 *, f32 *, u8, f32, s16, s32, f32, u8, f32, f32,
+                   u8, s32, u8, u8, u8, s32);
 void func_1504715C(f32 *, s32);
 f32 func_150ADA68(void);
 

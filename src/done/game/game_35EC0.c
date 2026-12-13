@@ -21,14 +21,14 @@ extern s8 D_800DDDAC[4];
 extern s32 D_800DDDB0[4];
 extern f32 D_800DDDC8[4];
 extern f32 D_800DDDD8[4];
-extern s16 D_800DDE08;
+extern u16 D_800DDE08;
 extern s32 D_800DDE18;
 extern s8 D_800DDE1C[4];
 extern s8 D_800DDE20[4];
 extern s32 D_800DDE28[4];
-extern s8 D_800DDE38;
-extern s8 D_800DDE3C[4];
-extern s8 D_800DDE40;
+extern u8 D_800DDE38;
+extern u8 D_800DDE3C[4];
+extern u8 D_800DDE40;
 
 void func_15008A60(void) {
     s32 i;

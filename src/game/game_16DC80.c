@@ -103,7 +103,7 @@ extern s32 D_800BE620;
 extern s32 D_800BE624;
 extern u16 *D_800BE9C4;
 extern u8 D_800DCE50[];
-extern u8 D_800DD190[];
+extern s8 D_800DD190[];
 
 #if 0 /* CONKER_DEFERRED_CANDIDATE func_151412BC CURRENT (1460) */
 void func_151412BC(void) {

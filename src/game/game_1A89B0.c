@@ -30,8 +30,8 @@ typedef struct {
     s16 unk4;
     u8 unk6;
     u8 pad7;
-    s16 unk8;
-    s16 unkA;
+    u16 unk8;
+    u16 unkA;
     f32 unkC;
 } Game1A89B0Record;
 

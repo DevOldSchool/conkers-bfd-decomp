@@ -1848,7 +1848,7 @@ extern u8 D_800886F8[3];
 extern u8 *D_800B0DF0;
 extern s32 D_800BE9F0;
 extern u8 D_800DCD20[3];
-extern s8 D_800DCDD0;
+extern u8 D_800DCDD0;
 void func_1511172C(s32);
 
 void func_151645C4(u8 arg0) {

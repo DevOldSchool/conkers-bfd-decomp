@@ -45,7 +45,7 @@ typedef struct Game2DF70Config {
 s32 func_10003C40(s32, s32, s32, s32);
 s32 func_1510D0EC(s32, s32 *, s32, s32);
 void func_15111858(void);
-void func_1502B7F0(void **, s32, s32, u8);
+s32 func_1502B7F0(void **, s32, ...);
 extern u8 D_800BE616;
 extern s32 D_80082FA0;
 extern s32 D_800BE9F0;
@@ -529,7 +529,7 @@ void func_10004074(s32);
 extern s32 D_800DBE4C;
 extern void *D_800DBE08[];
 extern s32 D_800B0DD4;
-extern s16 D_800B0DD8;
+extern u16 D_800B0DD8;
 
 void func_15001BC8(s32 arg0, s16 *arg1, s16 *arg2) {
     s16 *sp20;
@@ -800,7 +800,7 @@ extern s32 D_800BE5D0;
 extern s16 D_800DBE2A;
 extern s16 D_800DBE2C;
 extern s16 D_800DBE28;
-s32 func_1502B5C8(u32 *, s32, s32, s32);
+s32 func_1502B5C8(u32 *, s32, ...);
 void func_150183D0(s16, s32, s32, s32);
 
 void func_150025FC(void) {
@@ -921,7 +921,7 @@ extern s8 D_8008FD90;
 extern Game2DF70State *D_800B0DF0;
 extern u8 D_800D2F3C;
 extern s32 D_800D2F40;
-s32 func_1502B6BC(u32 *, s32, s32 *, s32, s32, s32);
+s32 func_1502B6BC(u32 *, s32, s32 *, s32, ...);
 void func_150AD770(void);
 void func_151EF040(s32, s32 *);
 

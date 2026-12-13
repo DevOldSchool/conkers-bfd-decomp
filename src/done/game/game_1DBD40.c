@@ -7,8 +7,8 @@
  */
 
 f32 func_150ADA68(void);
-void func_151D9014(f32 *, f32 *, s32, f32, s32, s32, f32, s32, f32,
-                   f32, s32, s32, s32, s32, s32, s32);
+void *func_151D9014(f32 *, f32 *, u8, f32, s16, u8, f32, s32, f32,
+                   f32, u8, s32, u8, u8, s32, s32);
 void func_151AE984(f32 *, f32, f32, f32, s32, s32);
 void func_151AEAB4(f32 *, s32, u8);
 extern f32 D_800A9D84;
@@ -59,8 +59,8 @@ void func_151AE984(f32 *arg0, f32 arg1, f32 arg2, f32 arg3, s32 arg4,
                   shade, (u8)arg4,
                   1.0f, 1.0f, 0, 0, 1, 0, (u8)arg5, 1);
 }
-void func_151DA6F8(f32 *, f32 *, f32, s16, s32, f32, s32, s32,
-                   f32, f32, s32, s32, s32, s32, s32, s32, s32, s32);
+void *func_151DA6F8(f32 *, f32 *, f32, s16, u8, f32, s32, s32,
+                   f32, f32, u8, u8, s32, s16, s16, s32, u8, s32);
 extern f32 D_800A9D98;
 extern f32 D_800A9D9C;
 extern f32 D_800A9DA0;

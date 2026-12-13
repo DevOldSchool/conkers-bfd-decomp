@@ -99,7 +99,7 @@ typedef struct GameFB600Actor {
 } GameFB600Actor;
 
 void func_15143134(f32 *, f32 *, s32);
-s32 func_15144CEC(f32 *, f32 *, f32 *, f32 *, f32 *, s32);
+s32 func_15144CEC(f32 *, f32 *, f32 *, f32 *, f32 *, u8);
 extern s32 D_80082FA4;
 extern f32 D_800A07F0[3];
 

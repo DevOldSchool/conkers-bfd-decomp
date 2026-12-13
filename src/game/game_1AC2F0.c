@@ -144,7 +144,7 @@ void func_1517F448(s32 arg0) {
     }
 }
 extern Game1AC2F0Color D_800DDD90[];
-extern s8 D_800DDD9C[];
+extern u8 D_800DDD9C[];
 extern u16 D_800DDE10[];
 
 void func_1517F488(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5) {
@@ -171,12 +171,12 @@ s32 func_1517F4D8(s32 arg0, s32 arg1) {
     temp_v0 = (u8 *)D_800DDD90 + (arg1 * 3);
     return func_1517F08C(arg0, (s32)temp_a1, temp_v0[0], temp_v0[1], temp_v0[2], arg1);
 }
-extern s8 D_800DDD88;
-extern s8 D_800DDD89;
-extern s8 D_800DDD8A;
-extern s8 D_800DDD8B;
-extern s8 D_800DDD8C;
-extern s16 D_800DDE08;
+extern u8 D_800DDD88;
+extern u8 D_800DDD89;
+extern u8 D_800DDD8A;
+extern u8 D_800DDD8B;
+extern u8 D_800DDD8C;
+extern u16 D_800DDE08;
 extern u8 D_8008D010[][6];
 
 s32 func_1517F564(s32 arg0) {

@@ -1062,11 +1062,10 @@ s32 func_15135BF8(u8 *arg0) {
 }
 s32 func_15046460(Vec3f *, u16, f32, Game71820Hit *);
 void func_15143794(s16, s16, f32, void *);
-void func_151DB5D0(u8, void *, f32 *, f32, f32, f32, f32, s32, s32, s32,
-                   s32, s32, u8, s32);
+void *func_151DB5D0(u8, void *, f32 *, f32, f32, f32, f32, s16, u8, s16, s16, u8, u8, s32);
 void *func_151DA6F8(f32 *, f32 *, f32, s16, u8, f32, s32, u8, f32, f32, u8, u8, s32, s16, s16, s32, u8, s32);
-void func_151D9014(f32 *, f32 *, s32, f32, s32, s32, f32, s32, f32,
-                   f32, s32, s32, s32, s32, u8, s32);
+void *func_151D9014(f32 *, f32 *, u8, f32, s16, s32, f32, u8, f32,
+                   f32, u8, s32, u8, u8, u8, s32);
 f32 func_150ADA68(void);
 
 void func_15135DD0(f32 *arg0, f32 *arg1, f32 arg2, u8 arg3, s32 arg4) {
@@ -1389,8 +1388,8 @@ void func_15136A50(s32 arg0, s32 arg1, s32 arg2, s16 arg3, u8 arg4, s32 arg5) {
     func_15134908(&packet.x, 0, arg4, arg5);
 }
 f32 func_150ADA68(void);
-void func_151D9014(f32 *, f32 *, s32, f32, s32, s32, f32, s32, f32,
-                   f32, s32, s32, s32, s32, u8, s32);
+void *func_151D9014(f32 *, f32 *, u8, f32, s16, s32, f32, u8, f32,
+                   f32, u8, s32, u8, u8, u8, s32);
 extern f32 D_800A4624;
 extern f32 D_800A4628;
 extern f32 D_800A462C;
@@ -1754,10 +1753,8 @@ typedef void *(*Blood3783CSpawn)(Vec3f *, Vec3f *, f32, Vec3f *, Vec3f *, f32,
 
 s32 func_1514672C(f32 *);
 void func_15145A50(void *);
-void *func_151B5BF0(Vec3f *, Vec3f *, f32, Vec3f *, Vec3f *, f32, s32, s32,
-                    s32, f32, s32, s32, s32, s32);
-void *func_151B6010(Vec3f *, Vec3f *, f32, Vec3f *, Vec3f *, f32, s32, s32,
-                    s32, f32, s32, s32, s32, s32);
+void *func_151B5BF0(Vec3f *, Vec3f *, f32, Vec3f *, Vec3f *, f32, s16, u8, s32, f32, u8, u8, u8, s32);
+void *func_151B6010(Vec3f *, Vec3f *, f32, Vec3f *, Vec3f *, f32, s16, u8, s32, f32, u8, u8, u8, s32);
 extern f32 D_800A481C;
 extern f32 D_800A4820;
 extern f32 D_800A4824;
@@ -1887,8 +1884,8 @@ s32 func_15137E10(void *arg0) {
 typedef struct BloodStruct259 { u8 pad0[0x74]; f32 unk74; } struct259;
 void func_15137F30(f32 *, f32 *, f32 *, f32 *, f32, struct259 *, f32 *, f32 *,
                    f32 *, f32 *, s16 *, u8 *, f32 *);
-void func_151D9014(f32 *, f32 *, s32, f32, s32, s32, f32, s32, f32,
-                   f32, s32, s32, s32, s32, u8, s32);
+void *func_151D9014(f32 *, f32 *, u8, f32, s16, s32, f32, u8, f32,
+                   f32, u8, s32, u8, u8, u8, s32);
 
 void func_15137E60(void *arg0, void *arg1, void *arg2, void *arg3, f32 arg4,
                    u8 *arg5) {
@@ -2952,8 +2949,7 @@ typedef struct BloodA24CLookup {
 } BloodA24CLookup;
 
 void func_15133E3C(s32, u8);
-void func_1515080C(BloodA24CDescriptor *, s32 *, f32 *, s32,
-                   void *, s32, u8, u8, s8, void *, f32, u8, u8, u8, s32);
+void func_1515080C(BloodA24CDescriptor *, s32 *, f32 *, s32, void *, u32, u8, u8, s8, void *, f32, u8, u8, u8, s32);
 extern BloodA24CLookup D_800A4258;
 extern f32 D_800A4938, D_800A493C, D_800A4940;
 extern f32 D_800A4944, D_800A4948, D_800A494C;

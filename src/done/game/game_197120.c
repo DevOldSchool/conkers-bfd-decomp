@@ -234,8 +234,7 @@ void func_1516A3F4(void *arg0) {
         *(s16 *)((u8 *)arg0 + 0x28) = (s32)((f32)*(s16 *)((u8 *)arg0 + 0x28) * 0.98f);
     }
 }
-void func_15171D4C(f32, f32, f32, s32, s32, s32, f32, s32, s32,
-                   s32, s32, s32, s32, s32);
+void func_15171D4C(f32, f32, f32, s16, u16, u8, f32, s32, s32, s32, s32, s32, u8, s32);
 
 void func_1516A538(u8 *arg0) {
     u32 angle;

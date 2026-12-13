@@ -83,6 +83,7 @@ MATCHING_SCRIPTS = frozenset({
     "struct_layouts",
     "sweep",
     "test_selection",
+    "type_audit",
     "verify_debugger_rodata",
     "verify_game_rodata",
     "verify_main_rodata",

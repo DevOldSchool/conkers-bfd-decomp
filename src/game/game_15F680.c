@@ -728,7 +728,7 @@ void func_15133588(void *arg0, void *arg1, u8 arg2) {
         callback(arg0, arg1, arg2);
     }
 }
-s32 *func_1502B6BC(u32 *, s32, s32 *, s32, s32, s32);
+s32 *func_1502B6BC(u32 *, s32, s32 *, s32, ...);
 s32 func_1510CE60(s32, s32, s32, s32, void *);
 void func_15168E54(s8 *, s32);
 extern s32 D_800A3880[];

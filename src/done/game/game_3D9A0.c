@@ -7,7 +7,7 @@
  */
 
 extern u8 D_800D9950[];
-extern s8 D_80088980;
+extern u8 D_80088980;
 
 void func_150104F0(void) {
     typedef struct {

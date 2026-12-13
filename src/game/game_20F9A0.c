@@ -120,12 +120,12 @@ extern u8 D_8008FF04;
 extern s32 D_800BE3E4;
 extern s32 D_800BE9F4;
 extern s8 D_800BE618;
-extern s8 D_800D18A8;
+extern u8 D_800D18A8;
 extern s8 D_800D23A8;
-extern s8 D_800D2E40;
+extern u8 D_800D2E40;
 extern u8 D_800DD2C0;
 extern u8 D_800E0B94;
-extern s8 D_800E0B99;
+extern u8 D_800E0B99;
 extern s8 D_800E0BB1;
 extern u8 D_800E0BD1;
 extern s32 D_800E9D00;
@@ -184,12 +184,12 @@ extern s8 D_800BE3DF;
 extern u8 D_800BE3E0;
 extern s8 D_800BE618;
 extern s8 D_800D23A8;
-extern s8 D_800E0B99;
+extern u8 D_800E0B99;
 extern s8 D_800E0BB1;
 extern s32 D_800E9D00;
 extern s8 D_8008FD8C;
 extern s8 D_8008FD90;
-extern s8 D_800D2E40;
+extern u8 D_800D2E40;
 extern u8 D_800E0B94;
 extern s16 D_800E0B9A;
 extern u8 D_8008FD80;
@@ -242,7 +242,7 @@ typedef struct {
     s8 selected;
 } Game20F9A0Selection;
 
-void func_1501D348(s32, s32, s32, u8, s32);
+void func_1501D348(s32, s32, s32, s32, s32);
 extern void *D_8008FDD4;
 extern s8 D_800AB692[];
 extern Game20F9A0Selection D_800AB7A4[];
@@ -272,11 +272,11 @@ void func_151E4314(void) {
 }
 void func_151E557C(void);
 extern Game20F9A0Selection D_800AB7BC[];
-extern s8 D_800BEAC1;
+extern u8 D_800BEAC1;
 extern s8 D_800E0AC0[4];
 extern u16 D_8008FDC0;
 extern s8 D_8008FE2C;
-extern s8 D_8008FDA4;
+extern u8 D_8008FDA4;
 extern s8 D_800AB68C[];
 extern s8 D_800E0A86;
 extern s32 D_800E0A90;
@@ -552,8 +552,8 @@ void func_151E4DD8(void) {
 void func_151E557C(void);
 void func_1501C730(s32, s32, s32, s32, s32);
 extern s16 D_8008FDCC;
-extern s8 D_8008FDA4;
-extern s8 D_800D2E40;
+extern u8 D_8008FDA4;
+extern u8 D_800D2E40;
 
 void func_151E4E00(void) {
     D_8008FDCC = 0;
@@ -1373,7 +1373,7 @@ void func_151E81EC(void) {
     D_8008FD84 = 0;
 }
 s32 func_1517EFDC();                                /* extern */
-extern s8 D_8008FDA4;
+extern u8 D_8008FDA4;
 extern s16 D_8008FDCC;
 extern s8 D_800D2E43;
 extern s16 D_800E0A80;
@@ -1429,7 +1429,7 @@ void func_151E82B8(void) {
 /* Call context: func_1501D348: unique active project prototype */
 /* Call context: func_151E5034: unique active declaration in the allowed source */
 /* Call context: func_151E530C: unique active declaration in the allowed source */
-void func_1501D348(s32, s32, s32, u8, s32);
+void func_1501D348(s32, s32, s32, s32, s32);
 
 void func_151E83E8(void) {
     if (D_800E0A80 == 0) {

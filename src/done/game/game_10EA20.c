@@ -27,7 +27,7 @@ typedef struct Game10EA20Actor {
 
 void func_15047390(f32 *, f32, f32, f32, f32, f32, f32, f32, f32, f32);
 s32 func_15049440(f32 *, f32, f32, f32, f32, f32, f32, f32, f32, f32);
-s32 func_1505D1C4(f32, f32, s32, s32, s32, s32, s32, s32);
+s32 func_1505D1C4(f32, f32, s32, s32, s32, u16, s32, s32);
 f32 sqrtf(f32);
 __pragma(1, sqrtf);
 extern u8 D_800C3E78;

@@ -26,7 +26,7 @@ typedef struct Game1AFC80Preset {
     s16 unk_10;
     s16 unk_12;
     s16 initial14;
-    u8 unknown16;
+    s8 unknown16;
     u8 state17;
 } Game1AFC80Preset;
 
@@ -43,7 +43,7 @@ typedef struct Game1AFC80Actor {
     u8 unknown86[0x2A6];
 } Game1AFC80Actor;
 
-extern s8 D_800DDE50;
+extern u8 D_800DDE50;
 extern u8 D_800DDE54[];
 extern Game362B0Sample *D_800DDE60[];
 extern Game1AFC80Preset D_8008D050[];

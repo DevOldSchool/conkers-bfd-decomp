@@ -240,7 +240,7 @@ typedef struct Game11D830EffectPacket {
     s8 field_73;
 } Game11D830EffectPacket;
 
-void func_15152B38(void *, s32, s32, void *);
+void func_15152B38(void *, u8, s32, void *);
 extern f32 D_800A1854;
 extern f32 D_800A1858;
 extern f32 D_800A185C;
@@ -825,7 +825,7 @@ typedef struct GameF1D10ExtendedBurst {
 
 s32 func_10010F88(s32, u16, s32, s32, s32, s32, s32, s32, s32, s32);
 void func_15152190(void *, void *, void *, u32, f32, u8, u8, s32);
-void func_1515080C(void *, s32 *, f32 *, s32, void *, s32, u8, u8, s8, void *, f32, u8, u8, u8, s32);
+void func_1515080C(void *, s32 *, f32 *, s32, void *, u32, u8, u8, s8, void *, f32, u8, u8, u8, s32);
 void *func_151541B8(void *, f32, f32, f32, f32, u8, s32);
 void func_151D5334(void *, f32, f32, f32, u8, u8, s32);
 void func_151D5514(void *, u8, s32);

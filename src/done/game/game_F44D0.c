@@ -77,8 +77,7 @@ void func_150C7020(u8 *arg0, s16 arg1, s32 arg2, s32 arg3) {
     }
 }
 f32 func_150ADA68(void);
-void func_151DB5D0(s32, void *, f32 *, f32, f32, f32, f32, s32, s32, s32,
-                   s32, s32, s32, s32);
+void *func_151DB5D0(u8, void *, f32 *, f32, f32, f32, f32, s16, u8, s16, s16, u8, u8, s32);
 
 void func_150C71C0(f32 *arg0, f32 *arg1, s32 arg2, s32 arg3, s32 arg4,
                     u8 *arg5) {

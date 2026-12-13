@@ -24,7 +24,7 @@ void func_15145A50(u8 *);
 extern void **D_800BE4F0;
 extern u8 D_800CC2D0;
 extern u8 D_800CC40C;
-extern s8 D_800CC49A;
+extern u8 D_800CC49A;
 extern Game11FF10Actor *D_800CC5EC;
 extern s32 D_800DBEF4;
 extern s32 *D_800DBF94;

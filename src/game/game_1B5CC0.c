@@ -454,7 +454,7 @@ s32 func_1503DA9C(void *, s32, s32, s32);
 u8 func_150849CC(u8 *, s32 *);
 extern u8 D_800CC2D0;
 extern s32 D_800DF7C0;
-extern s8 D_800DF7C4;
+extern u8 D_800DF7C4;
 
 #if 0 /* CONKER_DEFERRED_CANDIDATE func_151895F4 CURRENT (3031) */
 s32 func_151895F4(s32 arg0, u8 *arg1, s16 arg2) {

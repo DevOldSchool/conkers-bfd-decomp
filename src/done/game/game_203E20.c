@@ -5,7 +5,7 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_structural_families_continued.md
  */
 
-extern void func_150D6730(s32 arg0, s32 arg1, s32 arg2);
+extern void func_150D6730(s32 arg0, u8 arg1, s32 arg2);
 extern s32 D_800BE9F0;
 
 void func_151D6970(s32 arg0, s32 arg1) {

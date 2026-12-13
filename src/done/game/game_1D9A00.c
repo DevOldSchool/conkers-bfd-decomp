@@ -7,7 +7,7 @@
  */
 
 u8 func_151D8E20(void);
-void func_151DBCBC(s32, f32, u8, s32, f32 *, s32, s32);
+void func_151DBCBC(s32, f32, s16, s32, f32 *, u8, s32);
 
 s32 func_151AC550(u8 *arg0, s32 arg1, s32 arg2, s32 arg3, f32 arg4,
                   s32 arg5) {
@@ -58,8 +58,8 @@ typedef struct Game1D9A00EmitterOwner {
 
 f32 func_150ADA68(void);
 void func_15143794(s16, s16, f32, void *);
-void func_151D9014(f32 *, f32 *, s32, f32, s32, s32, f32,
-                   s32, f32, f32, s32, s32, s32, s32, s32, s32);
+void *func_151D9014(f32 *, f32 *, u8, f32, s16, u8, f32,
+                   u8, f32, f32, u8, s32, u8, u8, s32, s32);
 extern s8 D_800A9023[];
 extern Game1D9A00EmitterConfig D_800A9180[];
 

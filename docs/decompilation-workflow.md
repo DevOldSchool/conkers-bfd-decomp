@@ -544,6 +544,92 @@ Check these before reshaping statements:
 After one failed sweep of a hypothesis family, such as statement orders, change
 the hypothesis instead of repeating that family.
 
+### Type audit
+
+A declared type that disagrees with the ROM is a matching lever, and it hides
+in units that are otherwise matched. A byte the ROM only reads with `lbu`
+cannot be `s8`: with the wrong signedness a stored constant takes its own `li`
+and every later temp shifts (`func_15083AC8`). A caller prototype that
+contradicts the callee's definition converts arguments differently.
+`./conker type-audit` reads the US reference assembly and the C sources
+(read-only, no compile) and reports, for each unit that still has unmatched
+functions:
+
+```sh
+./conker type-audit                              # every unit with unmatched functions
+./conker type-audit src/game/game_AEB40.c        # one unit
+./conker type-audit --write-variants build/us/manual-attempts/<task>/variants
+```
+
+- **Struct members and globals against the loads.** `disagree`: every
+  same-width load has the other signedness (`lb`/`lh` against `lbu`/`lhu`).
+  `unconfirmed`: the same, but every such load is in an unmatched function, a
+  deferred candidate or a function whose C casts pointers. `mixed`: most loads
+  disagree. `wide-load`: a narrow declaration read by a wider load (a struct
+  copied word by word through a register other than `$at` also lands here). `kind`: an
+  integer word only ever loaded with `lwc1`. Quiet classes (JSON, or
+  `--verbose`): `mixed-agree` (IDO loads `(u8)field` of an `s8` with `lbu`, so
+  a cast explains the minority), `placeholder` (a byte array read by wider
+  loads) and `indexed-only` (a scalar global read only through an index
+  register, which may be a neighbour's negative index).
+- **Prototypes against the callee's C definition**: parameter count, scalar
+  class and return type; struct pointer names are ignored. A callee with no C
+  definition is listed only when units declare it differently.
+- **Externs declared differently elsewhere**, with the declaration the loads
+  at the symbol's address support.
+
+Each line carries its evidence (load counts and `function@address` sites).
+`build/reports/type-audit.json` holds the same findings with a `proposed`
+type or prototype; `--write-variants DIR` writes one corrected copy of the
+unit per editable finding and `all.c` with all of them, each a complete source
+for `./conker probe <id> --unit <variant.c>`.
+
+What it attributes, and what it does not. A global is attributed by address,
+so a load of a symbol inside a declared struct or array counts for that
+member. A struct member is attributed only through a register whose C type is
+known: a pointer parameter of a function with a C definition (a deferred
+candidate counts, marked `candidate`), a typed global pointer or array of
+structs, a typed pointer member loaded through one of those, or a typed call
+result; the type follows register copies, stack homes and constant member
+offsets through the function's control flow, and a struct copy through `$at`
+is not evidence. It does not attribute loads through locals, through pointer
+arithmetic with a variable index, through pointers to scalars, or through a
+struct that another unit declares under a different name; the report counts
+the loads it left out. SDK types from `lib/ultralib` are opaque.
+
+A finding is a hypothesis: apply it in a variant and keep it only if every
+matched function of the unit stays byte-identical (`probe --unit`). Matched
+bytes are never traded for declaration agreement.
+
+- A global is retyped in every unit that declares it or not at all, so it
+  keeps one type across units.
+- A prototype correction that changes a matched caller means the caller was
+  matched against the contradicting prototype. Try the other direction under
+  the shared-callee rule: give the callee's definition the types its callers
+  declare (or the trailing parameters every caller passes), and keep it only
+  if the callee and every caller in every unit stay byte-identical. Do not add
+  casts at call sites, and do not declare `...` for a callee whose definition
+  is not variadic.
+- When both sides are held by matched bytes the declaration is pinned: the
+  source stays as it is and the case gets a row in
+  `config/type-audit-pinned.json`.
+
+**Pinned declarations.** Each row of `config/type-audit-pinned.json` names
+the `check` (`prototype` or `global`), the `unit`, the `subject`, the
+`declared` type, the `supported` type (the callee's definition for a
+prototype, the type the ROM loads show for a global) and the `evidence`: the
+matched function that changes, or the compile error. The audit reports a
+finding with a matching row as pinned, outside the open counts (`--verbose`
+and the JSON show it with its evidence), and `--write-variants` skips it. A
+row applies only while both the declared and the supported type are the ones
+recorded; once either changes the audit lists the row as stale, and it should
+be removed. The list covers already-matched code only: a new caller prototype
+that contradicts a callee's C definition is still rejected. Two examples from
+the list: every ROM load of `D_80041FD8` is `lbu`, but matched `func_8000F248`
+needs it `s8` (constant stores, `(u8)` casts at the loads); `D_800D2E43` is an
+odd address inside the object at `D_800D2E40`, so its fix is a struct there,
+not a signedness change.
+
 ### IDO source idioms
 
 m2c output reproduces what IDO emitted, not what the programmer wrote. These

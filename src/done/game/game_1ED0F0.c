@@ -242,7 +242,7 @@ s32 func_151C02E4(void *arg0, void *arg1, s32 arg2, void **arg3) {
     }
     return 1;
 }
-void func_150E7FEC(f32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
+void *func_150E7FEC(f32, s32, s32, s32, s16, u8, u8, u8, u8, u8, u8, s32);
 
 void func_151C0360(s32 arg0, s32 arg1, u8 arg2, s32 arg3) {
     f32 func_150ADA68(void);
@@ -293,7 +293,7 @@ void func_151C04F8(f32 *arg0, u8 arg1, s32 arg2) {
     func_151541B8(arg0, (random.scale * 4.0f) + 14.0f, 1.1820899f,
                   (f32)((random.duration % 56U) + 0xC8), 0.0f, arg1, arg2);
 }
-void func_151D5334(f32 *arg0, f32 arg1, f32 arg2, f32 arg3, s32 arg4, s32 arg5, s32 arg6);
+void func_151D5334(f32 *arg0, f32 arg1, f32 arg2, f32 arg3, u8 arg4, u8 arg5, s32 arg6);
 
 void func_151C05A4(f32 *arg0, u8 arg1, s32 arg2) {
     func_151D5334(arg0, 800.0f, 2000.0f, 0.0005f, 5, arg1, arg2);

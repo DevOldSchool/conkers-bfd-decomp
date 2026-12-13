@@ -13,7 +13,7 @@ extern f32 D_800968C0;
 extern f32 D_800D2DB0;
 extern s8 D_800D2E41;
 extern s8 D_800D2E42;
-extern s8 D_800D2E44;
+extern u8 D_800D2E44;
 extern void *D_800D2E4C;
 extern u8 D_800D2E50[];
 extern u8 D_800D2E60[];

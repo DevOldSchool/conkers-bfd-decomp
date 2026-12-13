@@ -185,7 +185,7 @@ extern u8 D_80089470[];
 extern u8 D_800BE9C0;
 extern s32 D_800BE9C8[];
 extern s32 D_800BEBA4;
-extern s8 D_800D2DAB;
+extern u8 D_800D2DAB;
 extern u32 D_800DD1B0;
 extern s32 D_800DD1B4, D_800DD1B8;
 extern s16 D_800DD1BC, D_800DD1BE;
@@ -1190,7 +1190,7 @@ void func_1516962C(s32 arg0, void *arg1, u8 arg2) {
     descriptor.kind = *(u8 *)((u8 *)arg1 + 0x3B);
     func_1516944C(arg0, (s8 *) &descriptor, arg2);
 }
-extern s8 D_800D2DAB;
+extern u8 D_800D2DAB;
 
 s32 func_15169668(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     D_800D2DAB = 1;

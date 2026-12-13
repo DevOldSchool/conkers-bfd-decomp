@@ -100,7 +100,7 @@ void *func_151B6010(Vec3f *arg0, Vec3f *arg1,
     return result;
 }
 f32 func_15047D60(f32);
-void func_15133894(void *);
+s8 func_15133894(void *);
 extern f32 D_800BE9A4;
 
 void func_151B6254(u8 *arg0) {

@@ -13,10 +13,10 @@ void func_15022190(s16, s16, s16, f32);
 void func_150221E8(s16, s16, s16, f32);
 void func_1509C8FC(s32, s32);
 extern s32 D_800BE9F0;
-extern s8 D_800C35C2;
-extern s8 D_800C35C3;
-extern s8 D_800C3C99;
-extern s8 D_800C3C9C;
+extern u8 D_800C35C2;
+extern u8 D_800C35C3;
+extern u8 D_800C3C99;
+extern u8 D_800C3C9C;
 extern s32 D_800D3840;
 extern u8 D_800C35EA;
 

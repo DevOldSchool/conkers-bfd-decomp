@@ -184,7 +184,7 @@ typedef struct {
     s16 field_2;
 } GameC8950Data;
 
-GameC8950Data *func_1502B5C8(void *, s32, s32, s16);
+GameC8950Data *func_1502B5C8(void *, s32, ...);
 void *func_1509B950(void *);
 extern s32 D_800BE9F0;
 

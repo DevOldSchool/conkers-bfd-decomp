@@ -227,7 +227,7 @@ void func_150FCFD4(Game12A460Actor *arg0, u8 arg1, s32 arg2) {
 s32 func_10010F88(s32, u16, s32, s32, s32, s32, s32, s32, s32, s32);
 f32 func_15047D60(f32);
 f32 func_150AD78C(f32);
-void func_150E7FEC(f32, s32, void *, void *, s32, s32, s32, s32, s32, s32, s32, s32);
+void *func_150E7FEC(f32, s32, void *, void *, s16, u8, u8, u8, u8, u8, u8, s32);
 void func_150E83AC(void *, s16, u8, s32);
 void func_15107B78(void *, s16, s16, u8, s32);
 f32 func_15144B68(f32);

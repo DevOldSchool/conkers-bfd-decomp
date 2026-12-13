@@ -103,6 +103,10 @@ Getting started
   struct-layouts [--out DIR] [--min-copies N] [--limit N] [--json]
                                  Cluster recurring struct layouts across game C and include/
                                  (read-only; writes build/reports/struct-layouts.*).
+  type-audit [path...] [--all] [--out DIR] [--json] [--verbose] [--write-variants DIR]
+                                 Compare declared field/global signedness, prototypes and externs
+                                 with the US reference loads and callee definitions, per unit with
+                                 unmatched functions (read-only; writes build/reports/type-audit.*).
   rules [--findings | --advisory] [--pending] [--strict-padding] [--fail-on-pending]
         [--max-lines N] [path...]
                                  Grade matched C against the code-rule profile (docs/code-rules.md):
@@ -1001,6 +1005,9 @@ case "$command" in
         ;;
     struct-layouts)
         python3 scripts/struct_layouts.py "$@"
+        ;;
+    type-audit)
+        python3 scripts/type_audit.py "$@"
         ;;
     rules)
         # The checker is a single C file; build it on demand with the host C

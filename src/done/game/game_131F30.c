@@ -331,7 +331,7 @@ typedef struct Game131F30Emitter {
     Game131F30Part part;
 } Game131F30Emitter;
 
-s32 func_15102920(f32, s32, void *, void *, s32, s32, s32, s32, s32, s32);
+s32 func_15102920(f32, s32, void *, void *, s16, u8, u8, s32, u8, s32);
 f32 func_150ADA68(void);
 void func_151C329C(void *, u8, s32);
 void func_15151D6C(Game131F30Descriptor *, Game131F30Color *, Game131F30Factor *, u32, u8, s32);
