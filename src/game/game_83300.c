@@ -4167,7 +4167,7 @@ typedef struct Game83300MorphOffsets {
 struct Game83300MorphObject;
 void func_15062D10(s32, s32, s32, s32, s32, s32);
 void func_15062E24(s32, s32, s32, s32, s32, s32, s32);
-void func_15062FC0(struct Game83300MorphObject *, s32, u8, s32, s32, s32, s32, s32);
+void func_15062FC0(struct Game83300MorphObject *, s32, s32, s32, s32, s32, s32, s32);
 void func_1501B660(void *, f32 *, s32);
 void func_150F1CB0(void *);
 extern Game83300ModelState D_800CC298;
@@ -4742,7 +4742,7 @@ typedef struct Game83300MorphObject {
 
 extern s32 *D_800C4020[];
 
-void func_15062FC0(Game83300MorphObject *arg0, s32 arg1, u8 arg2,
+void func_15062FC0(Game83300MorphObject *arg0, s32 arg1, s32 arg2,
                    s32 arg3, s32 arg4, s32 arg5, s32 arg6, s32 arg7) {
     u8 *channelBase;
     Game83300MorphVertex *source;
