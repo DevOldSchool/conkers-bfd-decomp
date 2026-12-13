@@ -240,7 +240,7 @@ typedef struct Game1B6DB0RouteObject {
 } Game1B6DB0RouteObject;
 
 u8 func_151D8E20(void);
-void func_151DBCBC(s32, f32, u8, s32, f32 *, s32, s32);
+void func_151DBCBC(s32, f32, s16, s32, f32 *, u8, s32);
 f32 func_150ADA68(void);
 extern f64 D_800A73A8;
 extern f32 D_800A73B0;

@@ -57,7 +57,7 @@ void func_1506160C(u8 *, u8, u8, u8, u8);
 void func_1507CD0C(void *);
 void func_1507D4F8(s32);
 void func_1507E1D0(GameA9D90Player *, f32 *, f32 *, f32 *);
-s32 func_150859AC(s32, s32);
+s32 func_150859AC(s32, s16);
 void func_1517F814(s32, f32, f32, f32, s32);
 extern s8 D_8008FD8C;
 extern u16 D_8008FDBC;
@@ -412,7 +412,7 @@ void func_150054C4(u8 *, u32, s16, s32);
 void func_15060F28(u8 *, s32);
 void func_15085430(void *, s32, s32);
 void func_15085710(s16, s16, s32);
-s32 func_150859AC(s32, s32);
+s32 func_150859AC(s32, s16);
 void func_15181DC8(s32);
 s32 func_15082A44(s32, s32, s32, s32, s32);
 void func_15088D58(GameA9D90Object *);
@@ -500,7 +500,7 @@ void func_1507D1D8(GameA9D90Object *arg0) {
     }
 }
 void func_1501C730(s32, s32, s32, s32, s32);
-s32 func_150859AC(s32, s32);
+s32 func_150859AC(s32, s16);
 void func_1509C3A0(void);
 void func_1507D1D8(GameA9D90Object *);
 void func_15085710(s16, s16, s32);

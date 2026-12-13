@@ -716,7 +716,7 @@ typedef struct Game1CE2F0EmitterOwner {
     s32 flags68;
 } Game1CE2F0EmitterOwner;
 
-void func_15152B38(void *, s32, s32, void *);
+void func_15152B38(void *, u8, s32, void *);
 extern f32 D_800A8D30;
 extern f32 D_800A8D34;
 extern f32 D_800A8D38;

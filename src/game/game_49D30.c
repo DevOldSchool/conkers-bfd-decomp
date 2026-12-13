@@ -2541,7 +2541,7 @@ typedef struct Game49D30Actor235DC {
 
 void func_1507F640(void);
 void *func_15083E90(u8);
-void *func_1508F060(void *, u8 *);
+void func_1508F060(void *, u8 *);
 extern f32 D_80096A1C;
 extern u8 D_800C35AA;
 extern s8 D_800C3E78;

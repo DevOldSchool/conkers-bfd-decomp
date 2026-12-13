@@ -240,7 +240,7 @@ typedef struct Game11D830EffectPacket {
     s8 field_73;
 } Game11D830EffectPacket;
 
-void func_15152B38(void *, s32, s32, void *);
+void func_15152B38(void *, u8, s32, void *);
 extern f32 D_800A1854;
 extern f32 D_800A1858;
 extern f32 D_800A185C;

@@ -50,7 +50,7 @@ s32 func_150EB030(s32 arg0, Game118400Record *arg1) {
     return -1;
 }
 
-void func_15141F78(s32, void *, f32, s32, f32 *, s32);
+void func_15141F78(u8, void *, f32, s32, f32 *, u8);
 extern f32 D_800A1470;
 extern f32 D_800A1474;
 

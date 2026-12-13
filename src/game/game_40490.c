@@ -298,7 +298,7 @@ typedef struct Game40490DispatchState {
     u8 callback_index;
 } Game40490DispatchState;
 
-extern void func_151BE850(f32 *arg0, s32 arg1, s32 arg2, u8 arg3, s32 arg4, s32 arg5, s32 arg6);
+extern s32 func_151BE850(f32 *arg0, s32 arg1, s32 arg2, u8 arg3, u8 arg4, s32 arg5, s32 arg6);
 
 s32 func_15013D38(Game40490DispatchState *arg0) {
     f32 position[3];
@@ -312,7 +312,7 @@ s32 func_15013D38(Game40490DispatchState *arg0) {
     func_151BE850(&position[0], arg0->callback_arg, (temp_v0 != 0 ? temp_v0 : 1) & 0xFF, arg0->callback_index, 1, 0xFF, 1);
     return 1;
 }
-void func_15149550(f32 *, s32, s32, s32, s32, s32);
+void *func_15149550(f32 *, u8, u8, s32, u8, s32);
 extern f32 D_80096654;
 extern f32 D_80096658;
 extern f32 D_8009665C;
@@ -459,7 +459,7 @@ s32 func_15014094(Game40490CallbackState *arg0) {
     }
     // RULE-EXCEPTION: falling off the end, the reference never sets $v0 on the path from beqz $v0 at 0x1501411C to jr $ra; the visible trace is the s32 return copy or $v1,$v0 at 0x15014120 (register-level, tier B), and sibling callbacks return s32; the void form scores 205
 }
-s32 func_151A9390(s32, u8, void *, s32, f32, f32, s32, s32, s32);
+void func_151A9390(s32, u8, void *, s32, f32, f32, s16, u8, s32);
 extern f32 D_8009667C;
 
 s32 func_15014144(void *arg0) {

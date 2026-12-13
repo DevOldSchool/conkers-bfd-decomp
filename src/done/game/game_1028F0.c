@@ -558,7 +558,7 @@ void func_150D65F0(s32 arg0, s32 arg1, u8 arg2, s32 arg3) {
                   arg0, (f32 *)arg1, (locals.final_random % 31U) + 0x32,
                   0, 1, (u32)arg2, arg3);
 }
-void func_15182670(s32, s32, s32, s32, s32, s32, s32, s32);
+void func_15182670(u8, u8, u8, s32, s16, u8, u8, s32);
 
 void func_150D66A4(u8 arg0, u8 arg1, s32 arg2) {
     u32 time;

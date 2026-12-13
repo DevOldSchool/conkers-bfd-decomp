@@ -78,8 +78,8 @@ void func_151AF338(f32 arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5,
     func_151AF388(sp24, arg3, arg4, arg5, arg6->field_C);
 }
 f32 func_150ADA68(void);
-void func_151D9014(f32 *, f32 *, s32, f32, s32, s32, f32, s32,
-                   f32, f32, s32, s32, s32, s32, s32, s32);
+void *func_151D9014(f32 *, f32 *, u8, f32, s16, u8, f32, u8,
+                   f32, f32, u8, s32, u8, u8, s32, s32);
 extern const f32 D_800A9DD4;
 extern const f32 D_800A9DD8;
 extern const f32 D_800A9DDC;

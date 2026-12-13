@@ -292,7 +292,7 @@ void func_151AA264(void *arg0, void *arg1) {
         func_1513418C(&packet, 0, 0xFFU, 0);
     }
 }
-void func_1515A238(f32 *, f32 *, f32, s32, s32, f32, s32, s32, s32, s32, s32);
+void *func_1515A238(f32 *, f32 *, f32, s32, s32, f32, s32, s32, s32, s32, s32);
 f32 func_150ADA68();
 extern f32 D_800A8F98;
 extern f32 D_800A8F9C;

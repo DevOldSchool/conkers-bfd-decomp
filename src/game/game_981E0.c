@@ -2081,7 +2081,7 @@ void func_1506FA90(s32 arg0) {
 }
 u8 func_151044F4(void);
 void func_151C6A28(u8 *, u8, u8, s32);
-void func_151C62D0(u8 *, s32, s32, s32, s32, s32, s32);
+void *func_151C62D0(u8 *, s32, u8, s32, s16, u8, s32);
 
 void func_1506FB60(s32 arg0) {
     if (func_151044F4() != 0) {

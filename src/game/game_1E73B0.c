@@ -573,7 +573,7 @@ void func_151BBEE4(void *arg0, u8 arg1, s32 arg2) {
 }
 
 f32 func_150ADA68(void);
-void func_150E7FEC(f32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
+void *func_150E7FEC(f32, s32, s32, s32, s16, u8, u8, u8, u8, u8, u8, s32);
 
 void func_151BBFBC(s32 arg0, s32 arg1, u8 arg2, s32 arg3) {
     struct {

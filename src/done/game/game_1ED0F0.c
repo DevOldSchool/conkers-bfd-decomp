@@ -242,7 +242,7 @@ s32 func_151C02E4(void *arg0, void *arg1, s32 arg2, void **arg3) {
     }
     return 1;
 }
-void func_150E7FEC(f32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
+void *func_150E7FEC(f32, s32, s32, s32, s16, u8, u8, u8, u8, u8, u8, s32);
 
 void func_151C0360(s32 arg0, s32 arg1, u8 arg2, s32 arg3) {
     f32 func_150ADA68(void);

@@ -6,7 +6,7 @@
  */
 
 f32 func_150484A0(f32, f32);
-s32 func_1505D1C4(f32, f32, s32, s32, s32, s32, s32, s32);
+void func_1505D1C4(f32, f32, s32, s32, s32, u16, s32, s32);
 extern f32 D_800A1050;
 
 void func_150E4010(void *arg0) {

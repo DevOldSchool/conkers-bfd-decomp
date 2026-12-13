@@ -349,7 +349,7 @@ void func_15141F78(u8 arg0, void *arg1, f32 arg2, u8 arg3,
 }
 extern s32 D_800A5200[];
 extern u8 D_800CC2D0[];
-s32 func_150A2AEC(s32, s32, s32 *, s32);
+u32 func_150A2AEC(u32, s32, s32 *, s32);
 
 s32 func_151420F8(s32 arg0) {
     typedef struct { s32 words[6]; } Copy6;

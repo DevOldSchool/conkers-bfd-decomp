@@ -152,8 +152,8 @@ typedef struct {
 s32 func_15137C64(void *, Vec3f *, Vec3f *, Vec3f *, Vec3f *, s32, s32, s32);
 void func_151DC034(void *, f32, u8, s16, u8, u8, s32);
 void *func_151DA6F8(void *, Vec3f *, f32, s16, u8, f32, s32, u8, f32, f32, u8, u8, s32, s16, s16, s32, u8, s32);
-void func_151D9014(f32 *, f32 *, s32, f32, s32, s32, f32, s32, f32,
-                   f32, s32, s32, s32, s32, u8, s32);
+void *func_151D9014(f32 *, f32 *, u8, f32, s16, s32, f32, u8, f32,
+                   f32, u8, s32, u8, u8, u8, s32);
 void func_15143794(s16, s16, f32, void *);
 void *func_10022EC0(void *, const void *, u32);
 

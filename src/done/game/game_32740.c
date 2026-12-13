@@ -159,7 +159,7 @@ void func_15125394(void *);
 void func_15125924(u8 *);
 void func_1512D66C(void *);
 void func_1512D6F0(void *);
-void func_151298C0(u8 *, s16, void *);
+void func_151298C0(u8 *, s32, void *);
 extern s32 D_80089520, D_80089524[], D_80089534[];
 extern void *D_800B0DF0;
 extern s32 D_800BE624;

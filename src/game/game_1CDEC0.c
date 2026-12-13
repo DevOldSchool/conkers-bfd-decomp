@@ -62,8 +62,8 @@ typedef struct Game1CDEC0Emitter {
     Game1CDEC0Packet packet;
 } Game1CDEC0Emitter;
 
-void func_1514C678(f32, f32, s32, f32, s32, s32, s32, s32, s32, f32,
-                   s32, s32);
+void func_1514C678(f32, f32, s32, f32, s16, s16, s16, u8, s32, f32,
+                   s32, u8);
 f32 func_150ADA68(void);
 extern f32 D_800A8D10;
 extern f32 D_800BE9A4;

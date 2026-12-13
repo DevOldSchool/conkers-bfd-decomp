@@ -50,7 +50,7 @@ typedef struct Game1D0600Owner {
     s32 flags68;
 } Game1D0600Owner;
 
-void func_15152B38(void *, s32, s32, void *);
+void func_15152B38(void *, u8, s32, void *);
 extern f32 D_800A8D3C;
 extern f32 D_800A8D40;
 extern f32 D_800A8D44;

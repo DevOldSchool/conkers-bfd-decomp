@@ -90,8 +90,8 @@ void func_151B4E4C(f32 arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, v
     func_151B4EA4(sp24, arg3, arg4, arg5, *(u8 *)((u8 *)arg6 + 0x58), *(u8 *)((u8 *)arg6 + 0xC));
 }
 f32 func_150ADA68(void);
-void func_151D9014(f32 *, f32 *, s32, f32, s32, s32, f32, s32,
-                   f32, f32, s32, s32, s32, s32, s32, s32);
+void *func_151D9014(f32 *, f32 *, u8, f32, s16, u8, f32, u8,
+                   f32, f32, u8, s32, u8, u8, s32, s32);
 void func_151B4EA4(f32 *arg0, f32 arg1, f32 arg2, f32 arg3, s32 arg4,
                    s32 arg5) {
     f32 factor = 0.20500001f;

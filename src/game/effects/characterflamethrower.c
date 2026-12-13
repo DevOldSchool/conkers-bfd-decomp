@@ -242,7 +242,7 @@ typedef struct CharacterFlamethrowerLocal {
     u8 unk4;
 } CharacterFlamethrowerLocal;
 
-void func_15147D64(void *arg0, s32 arg1, CharacterFlamethrowerActor *arg2);
+void func_15147D64(void *arg0, u8 arg1, CharacterFlamethrowerActor *arg2);
 
 void func_1519C258(CharacterFlamethrowerContext *arg0);
 

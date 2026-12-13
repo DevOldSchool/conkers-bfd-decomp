@@ -101,8 +101,8 @@ void func_150FEBC8(Game12BD10State *arg0, s32 arg1, s32 arg2) {
     func_15145EA4(&source, &destination, matrix, 1);
 }
 f32 func_150ADA68(void);
-void func_15102B38(s32, u8, s32, s32, f32 *, s32, s32, f32, s32,
-                   s32, s32, s32, s32, s32);
+void *func_15102B38(s32, u8, s32, s32, f32 *, s16, u8, f32, s32,
+                   u8, s32, s16, s32, s32);
 extern f32 D_800A203C;
 extern f32 D_800A2040;
 extern f32 D_800A2044;
