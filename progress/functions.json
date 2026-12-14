@@ -66046,15 +66046,22 @@
       "symbol": "func_15053694"
     },
     {
-      "blocked": {
-        "reason": "Handwritten raw function saves all GPRs/GP and both halves F20-F31 in separate 0x30/0x38 frames; helper150A613C consumes T4/S2 and returns T3/F13-F15 while callers retain caller-saved values. Cannot reproduce full span through ordinary compiler C without prohibited custom assembly/ABI tooling.",
-        "recorded_revision": "working-tree"
+      "original_asm": {
+        "reason": "Reviewed handwritten routine: trapping add/addi at 0x150A5C20/0x150A5D04/0x150A5D08/0x150A5DBC, two-stage 0x30+0x38 frame saving $ra three times and odd FP registers as independent singles, private $t4 -> $t3/$f13-$f15 contract with func_150A613C; not o32 compiler output.",
+        "recorded_revision": "working-tree",
+        "reference": "docs/evidence/boundaries/game/families/game_blocked_handwritten_function_review.md"
       },
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "assembly_sha256": "2157e14915f0e1813c8da7009f964c6404a911de5680c673adc644ca9f25d21b",
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "span_sha256": "03992591f75f301bcbb3696ff5faa26a5efc1afcafab26d70fd34803ff118c16",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 692,
-          "state": "blocked",
+          "state": "original_asm",
           "symbol": "func_150A5B90",
           "vram": "0x150A5B90"
         }
@@ -66063,15 +66070,22 @@
       "symbol": "func_150A5B90"
     },
     {
-      "blocked": {
-        "reason": "Raw helper 150A613C consumes T4, FS0..FS5 and FT4..FT5, returns T3/F13/F14/F15 and mutates S2; caller keeps A0/A1/A3/T2/T5/T7/T8/T9 live through three calls. Native two-stage 0x30+0x38 frame saves all GPR/FP registers including GP and duplicate RA, with internal global labels and trapping ADD instructions. Ordinary source-local C declarations cannot preserve this private register contract; requires separately authorized helper/caller ABI reconstruction. No comparisons or game-source edits.",
-        "recorded_revision": "working-tree"
+      "original_asm": {
+        "reason": "Reviewed handwritten routine: trapping add/addi at 0x150A5F70/0x150A5FE8/0x150A5FEC/0x150A60B4, two-stage 0x30+0x38 frame saving $ra three times and odd FP registers as independent singles, private $t4 -> $t3/$f13-$f15 contract with func_150A613C; not o32 compiler output.",
+        "recorded_revision": "working-tree",
+        "reference": "docs/evidence/boundaries/game/families/game_blocked_handwritten_function_review.md"
       },
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "assembly_sha256": "ccd8b83084e708c2f8b220994ae023843285cf4337e616d5e0fe33e1a6ce70b7",
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "span_sha256": "637a9fcf61140779b235610c27bc0cb31cd4f2dce68c11abf1c9ea3083cd9494",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 760,
-          "state": "blocked",
+          "state": "original_asm",
           "symbol": "func_150A5E44",
           "vram": "0x150A5E44"
         }
@@ -71946,15 +71960,22 @@
       "symbol": "func_151BFBFC"
     },
     {
-      "blocked": {
-        "reason": "Handwritten renderer performs twelve cvt.w.s conversions at 150A6B98-150A6BC4 under inherited FCSR rounding; ordinary C casts truncate and no verified in-scope rounding primitive is available. Starter also corrupts sd offsets 0/0x10/0x20/0x30 into repeated offset zero, shifts 32-bit values by 32/48, and mishandles the 150A6CFC delay-slot s2 reset. Valid C needs verified rounding-state/ABI evidence before implementation; no candidate manufactured.",
-        "recorded_revision": "working-tree"
+      "original_asm": {
+        "reason": "Reviewed handwritten routine: sixteen 64-bit dsll32/dsll/sd instructions, twelve bare cvt.w.s at 0x150A6B98-0x150A6BC4 with no FCSR save/restore, odd FP registers $f1-$f11 as independent singles, eight absolute j to interior labels; not o32 compiler output.",
+        "recorded_revision": "working-tree",
+        "reference": "docs/evidence/boundaries/game/families/game_blocked_handwritten_function_review.md"
       },
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "assembly_sha256": "5f42cd83d2530e743593972523ba43182da94c4736961becf4afb608c8066256",
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "span_sha256": "b88f08891158168f8df5299778048387bfcab32ff1a214907388fe07a0bf51a1",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 1856,
-          "state": "blocked",
+          "state": "original_asm",
           "symbol": "func_150A6860",
           "vram": "0x150A6860"
         }
@@ -89168,15 +89189,22 @@
       "symbol": "func_150183D0"
     },
     {
-      "blocked": {
-        "reason": "Independent raw span is custom-ABI original assembly: stores return address in s4, reads caller stack+0x44 without allocating a frame, contains internal exported labels and returns via jr s4. m2c cannot interpret that nonstandard return. Do not force ordinary C or compiler-generated reference.",
-        "recorded_revision": "working-tree"
+      "original_asm": {
+        "reason": "Reviewed handwritten routine: return address parked in $s4 and returned through jr $s4 at 0x150186C0, no frame while reading the caller's 0x44($sp), $s0-$s4 overwritten unsaved, five absolute j to interior labels; not o32 compiler output.",
+        "recorded_revision": "working-tree",
+        "reference": "docs/evidence/boundaries/game/families/game_blocked_handwritten_function_review.md"
       },
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "assembly_sha256": "9b4d14502d55436bb167adca7c6ce5bcff928445ac3bf9695af7671a73f387cc",
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "span_sha256": "2c7d5b9619db6ee85bcb8c4f71a664395bf70f2bed80849a2bcecf233dcd4c23",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 464,
-          "state": "blocked",
+          "state": "original_asm",
           "symbol": "func_15018500",
           "vram": "0x15018500"
         }
@@ -91792,15 +91820,22 @@
       "symbol": "func_15122980"
     },
     {
-      "blocked": {
-        "reason": "Raw float-to-fixed matrix converter uses FCSR-rounding-sensitive cvt.w.s for all16 values, paired t0/t1 stores and manual two-FPR schedule. m2c replaces these with C integer casts (truncation), which changes semantics under nontruncating FCSR modes. Ordinary C candidate unavailable without an evidenced supported rounding intrinsic; no inline assembly or compiler-flag changes permitted.",
-        "recorded_revision": "working-tree"
+      "original_asm": {
+        "reason": "Reviewed handwritten routine: sixteen bare cvt.w.s conversions (0x150A77A4-0x150A793C) with no cfc1/ctc1; IDO at -mips2 emits trunc.w.s for C casts and cvt.w.s only inside its FCSR-guarded unsigned sequence (0 of 4,988 matched C functions hold a bare one); not o32 compiler output.",
+        "recorded_revision": "working-tree",
+        "reference": "docs/evidence/boundaries/game/families/game_blocked_handwritten_function_review.md"
       },
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "assembly_sha256": "29d07f35845ec6c366b5b261109078f07c5982a40aeb3067593c29435cf1884b",
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "span_sha256": "75f0098ed998268476cd4a69a8d4a8a1d2debe886079ccce06b21afbae4214cd",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 464,
-          "state": "blocked",
+          "state": "original_asm",
           "symbol": "func_150A7790",
           "vram": "0x150A7790"
         }
@@ -92262,15 +92297,22 @@
       "symbol": "func_151D22B0"
     },
     {
-      "blocked": {
-        "reason": "Handwritten rendering path needs FCSR-dependent cvt.w.s at FB798/FB7CC/FB7F0/FB80C; ordinary C casts truncate and no proven rounding-mode/helper contract is available in scope. m2c starter additionally truncates 64-bit command values to s32, loses output increments FB824/FB8A4 and uses 32-bit shifts by 32. A valid C implementation requires resolving rounding semantics before candidate testing; canonical raw ASM preserved.",
-        "recorded_revision": "working-tree"
+      "original_asm": {
+        "reason": "Reviewed handwritten routine: nineteen 64-bit dsll32/dsubu/sd instructions, four bare cvt.w.s (0x150FB798-0x150FB80C) beside trunc.w.s, trapping add at 0x150FB59C, odd FP registers $f21-$f31 saved as single words, $gp used as scratch; not o32 compiler output.",
+        "recorded_revision": "working-tree",
+        "reference": "docs/evidence/boundaries/game/families/game_blocked_handwritten_function_review.md"
       },
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "assembly_sha256": "dd4cf70c31b80f3bf4bf32b90daf528daf36a40b2c2adac25b91d5fd1f1dac42",
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "span_sha256": "cbca49aa24446c7a62ebdba364c9cbc26422b7e312f88af75db463026730c184",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 1024,
-          "state": "blocked",
+          "state": "original_asm",
           "symbol": "func_150FB4C0",
           "vram": "0x150FB4C0"
         }
@@ -92387,15 +92429,22 @@
       "symbol": "func_150E5FD0"
     },
     {
-      "blocked": {
-        "reason": "Handwritten call/frame convention: saves ra at sp+0 and six callee-saved FPRs with single-word swc1 at offsets 4..18; separately pushes arg0, then adjusts sp by -8/+8 around each of six trigonometric calls. IDO o32 C emits a fixed frame with caller argument homes and paired FPR saves; target-only C cannot reproduce this dynamic frame and save sequence.",
-        "recorded_revision": "working-tree"
+      "original_asm": {
+        "reason": "Reviewed handwritten routine: $sp moved fourteen times inside the body (push of $a0 and a -8/+8 pair around each of six calls), $ra saved at 0x0($sp) with no argument area, $f20-$f30 saved as single words at 0x4-0x18; not o32 compiler output.",
+        "recorded_revision": "working-tree",
+        "reference": "docs/evidence/boundaries/game/families/game_blocked_handwritten_function_review.md"
       },
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "assembly_sha256": "d0c4588ec12c17e7ae3004fc47933fe68f9a5d56a098cf9261d027a370fcf972",
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "span_sha256": "0662bf878151f7d30c28dc5a9613f4780307fc9261bfd4b28d27435a2b079680",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 608,
-          "state": "blocked",
+          "state": "original_asm",
           "symbol": "func_150A7DF0",
           "vram": "0x150A7DF0"
         }
@@ -93001,15 +93050,22 @@
       "symbol": "func_150A50C0"
     },
     {
-      "blocked": {
-        "reason": "m2c cannot find branch target func_150A515C. Reviewed raw reference A50C0.s shows alternate entries func_150A5174/func_150A5198/func_150A52F4, incoming live v0/t7/gp/FPU state and shared 0x40-byte epilogue without a prologue in this registered span. docs/evidence/boundaries/game/families/game_raw_handwritten_entry_families.md confirms handwritten alternate-entry family; requires family-level ABI/boundary recovery before ordinary source-local C matching.",
-        "recorded_revision": "working-tree"
+      "original_asm": {
+        "reason": "Reviewed handwritten routine: continuation of func_150A50C0 with no prologue that releases a 0x40 frame it never allocates, reads $v0/$t7 with no definition, four ld/sd and five absolute j to interior entries; not o32 compiler output.",
+        "recorded_revision": "working-tree",
+        "reference": "docs/evidence/boundaries/game/families/game_blocked_handwritten_function_review.md"
       },
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "assembly_sha256": "f5bb64f6a811ba27c6a91426bc7ec6334aff71bccaba7e0ff940f232a2a403f2",
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "span_sha256": "edbe50cbbd858f7473f499b19d2986aeb7f172214f59aefc44db31163153a755",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 540,
-          "state": "blocked",
+          "state": "original_asm",
           "symbol": "func_150A515C",
           "vram": "0x150A515C"
         }
@@ -93299,15 +93355,22 @@
       "symbol": "func_150A7360"
     },
     {
-      "blocked": {
-        "reason": "Handwritten vertex entry uses v0 continuation addresses and jumps (not jal) to custom-register helper150A76F0, live odd FPR values, FCSR-dependent cvt.w.s, and stack restoration before s0-s7 reloads. m2c omits exported continuation bodies and reports unset t6; ordinary C ABI cannot establish full-span equivalence without prohibited assembly/toolchain changes.",
-        "recorded_revision": "working-tree"
+      "original_asm": {
+        "reason": "Reviewed handwritten routine: six j func_150A76F0 with a continuation address in $v0 (helper returns by jr $v0), six trapping add/sub, six bare cvt.w.s, $s0-$s7 reloaded from below $sp after the frame is released; not o32 compiler output.",
+        "recorded_revision": "working-tree",
+        "reference": "docs/evidence/boundaries/game/families/game_blocked_handwritten_function_review.md"
       },
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "assembly_sha256": "feaf6978a1df1415ad92f48547161b51b5a395d19a000611909c1664af6d53e5",
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "span_sha256": "6e53fa8758b483610c84b6a5cd1438a2b3737d0297a0cdf98cb90b2630a0b1df",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 468,
-          "state": "blocked",
+          "state": "original_asm",
           "symbol": "func_150A751C",
           "vram": "0x150A751C"
         }
@@ -93628,15 +93691,22 @@
       "symbol": "func_150AA5A8"
     },
     {
-      "blocked": {
-        "reason": "Custom-ABI raw geometry span with interior exported entry150AA678: consumes incoming f3-f11/f12 and v1, saves return address in t9/t8, calls custom sibling150AA470 and returns via jr t9. m2c fails on nonstandard return. Preserve unchanged original assembly; ordinary C ABI cannot represent evidenced register contract.",
-        "recorded_revision": "working-tree"
+      "original_asm": {
+        "reason": "Reviewed handwritten routine: returns through jr $t9 (0x150AA670) and jr $t8 (0x150AA770) with $ra parked across jal, reads $v1 and $f0-$f12 with no definition, odd FP registers as independent singles; the unlabelled tail at 0x150AA778 shares the contract; not o32 compiler output.",
+        "recorded_revision": "working-tree",
+        "reference": "docs/evidence/boundaries/game/families/game_blocked_handwritten_function_review.md"
       },
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "assembly_sha256": "64ee23318e1b1d6156ac50535f9ea099582f503dd2433ca772e46dbafade0139",
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "span_sha256": "505f27ae52920725259a5343c352e004ffbb58a5047d209335d61531b78fc269",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 464,
-          "state": "blocked",
+          "state": "original_asm",
           "symbol": "func_150AA644",
           "vram": "0x150AA644"
         }

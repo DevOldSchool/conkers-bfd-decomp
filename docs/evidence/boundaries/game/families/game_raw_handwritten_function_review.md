@@ -152,9 +152,11 @@ already does for main, or the target labels registered as entries.
 
 ## Blocked members of the same units
 
-Six further members are `blocked`, not `raw_asm`, and were left untouched. The
-same scan shows handwritten markers in each; they can be classified directly
-from `blocked` when their blockers are reviewed.
+Six further members were `blocked`, not `raw_asm`, and this pass left them
+untouched. The same scan shows handwritten markers in each. They were read by
+hand afterwards in
+[US handwritten GAME routines: blocked and refused spans](game_blocked_handwritten_function_review.md),
+which classifies five of them and records why `func_150A6500` stays `blocked`.
 
 | Function | Unit | Bytes | Markers seen (not reviewed by hand) |
 | --- | --- | ---: | --- |
