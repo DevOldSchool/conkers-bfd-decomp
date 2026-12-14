@@ -1,4 +1,5 @@
 #include "types.h"
+#include "game_vec.h"
 
 /*
  * Reviewed source unit: src/game/game_B21B0.c
@@ -6,20 +7,66 @@
  *
  * TODO: Implement these source-unit functions:
  * - func_15084D70
- * - func_15085430
  *
  * Unmatched members use generated GLOBAL_ASM placeholders below.
  */
 
 typedef struct GameB21B0Inner {
-    u8 pad0[0x11B];
+    u8 pad0[0x23];
+    u8 unk_23;
+    u8 pad24[0x54];
+    u8 unk_78;
+    u8 pad79[0x9B];
+    s16 unk_114;
+    s16 unk_116;
+    s16 unk_118;
+    u8 pad11A;
     u8 field_11B;
+    u8 pad11C[0x7F];
+    u8 unk_19B;
 } GameB21B0Inner;
 
 typedef struct GameB21B0Object {
     u8 pad0[4];
     u8 modelIndex;
-    u8 pad5[0x317];
+    u8 pad5[0xF];
+    f32 x_position;
+    f32 y_position;
+    f32 z_position;
+    u8 pad20[8];
+    f32 unk_28;
+    f32 old_x_position;
+    f32 old_y_position;
+    f32 old_z_position;
+    u8 pad38[3];
+    u8 unique_id;
+    u8 pad3C[4];
+    f32 unk_40;
+    u8 pad44[0x32];
+    u16 unk_76;
+    u16 unk_78;
+    u16 unk_7A;
+    u8 pad7C[7];
+    u8 unk_83;
+    u8 pad84[0x34];
+    f32 unk_B8;
+    u8 padBC[0x6B];
+    u8 unk_127;
+    u8 pad128[0x3C];
+    f32 unk_164;
+    f32 unk_168;
+    f32 unk_16C;
+    f32 unk_170;
+    u8 pad174[0xC];
+    f32 unk_180;
+    u8 pad184[0x48];
+    f32 unk_1CC;
+    u8 pad1D0[0x5C];
+    u16 unk_22C;
+    u8 pad22E[0xCA];
+    u16 unk_2F8;
+    u8 pad2FA[0x1E];
+    void *camera;
     GameB21B0Inner *inner;
 } GameB21B0Object;
 
@@ -54,7 +101,84 @@ void func_15085410(GameB21B0Object *arg0, s32 arg1) {
 u8 func_15085420(GameB21B0Object *arg0) {
     return arg0->inner->field_11B;
 }
-#pragma GLOBAL_ASM("asm/nonmatchings/game_B21B0/func_15085430.s")
+void func_15084D70(s32, s32, s32, void *, void *, void *, void *, void *, void *, s32, s32 *);
+f32 func_1506AD30(void *, f32, u8);
+void func_1507C3E0(void *, s16 *, s16 *, s16 *);
+void func_1505D6F0(u8 *, s32);
+void func_15005818(void *, void *, Vec3f *);
+void func_15169040(s32, u8);
+
+extern u8 D_800CC2D0[];
+extern u8 D_800D18A8;
+extern void *D_800D154C;
+extern u8 D_800C3E78;
+extern u8 D_800BE616;
+
+void func_15085430(GameB21B0Object *arg0, s32 arg1, s32 arg2) {
+    s16 position[3];
+    Vec3f spawn;
+    u8 yaw;
+    u8 facing;
+    s32 group;
+    s32 kind;
+    void *previous;
+    s32 previousIndex;
+    struct {
+        GameB21B0Object *object;
+        u8 kind;
+    } descriptor;
+
+    func_15084D70(arg0->unk_127, arg1, D_800D18A8, position, &spawn, &yaw, &facing, &kind, &group, arg2, NULL);
+    previous = D_800D154C;
+    previousIndex = D_800C3E78;
+    D_800D154C = arg0;
+    D_800C3E78 = ((u8 *)arg0 - D_800CC2D0) / 812;
+    func_1506AD30(arg0, 800.0f, 1);
+    D_800D154C = previous;
+    D_800C3E78 = previousIndex;
+    arg0->x_position = position[0];
+    arg0->y_position = position[1];
+    arg0->z_position = position[2];
+    arg0->old_x_position = arg0->x_position;
+    arg0->old_y_position = arg0->y_position;
+    arg0->old_z_position = arg0->z_position;
+    arg0->unk_76 = arg0->unk_78 = arg0->unk_7A = facing << 8;
+    arg0->unk_40 = (s16)(arg0->unk_7A + 0x4000);
+    arg0->unk_40 *= 0.0054931640625f;
+    arg0->unk_B8 = (yaw * 360) >> 8;
+    while (arg0->unk_B8 > 180.0f) {
+        arg0->unk_B8 -= 360.0f;
+    }
+    arg0->unk_28 = 0.0f;
+    arg0->unk_180 = arg0->y_position;
+    if (arg0->inner != NULL) {
+        func_1507C3E0(arg0, &arg0->inner->unk_114, &arg0->inner->unk_116, &arg0->inner->unk_118);
+    }
+    arg0->unk_1CC = arg0->y_position;
+    arg0->unk_2F8 &= ~0x10;
+    arg0->unk_22C |= 0x200;
+    arg0->unk_164 = 0.0f;
+    arg0->unk_168 = 0.0f;
+    arg0->unk_16C = 0.0f;
+    arg0->unk_170 = 0.0f;
+    if (arg0->unk_127 != 0xFF) {
+        arg0->inner->unk_23 = group;
+        if (D_800BE616 != 0 && D_800D18A8 != 0) {
+            func_1505D6F0((u8 *)arg0, ((u8 *)arg0 - D_800CC2D0) / 812);
+        }
+        if (arg0->inner->unk_78 == 0 && arg0->inner->unk_19B != 4 && arg0->inner->unk_19B != 7) {
+            arg0->unk_83 = 0;
+        }
+    } else {
+        arg0->unk_83 = 0;
+    }
+    if (arg0->camera != NULL) {
+        func_15005818(arg0->camera, arg0, &spawn);
+    }
+    descriptor.object = arg0;
+    descriptor.kind = arg0->unique_id;
+    func_15169040((s32)&descriptor, 4);
+}
 /* Fields recovered from the shared 0x1C-byte player records. */
 typedef struct GameB21B0PlayerRecord {
     s32 field_0;
@@ -81,7 +205,6 @@ typedef struct GameB21B0PlayerState {
 
 extern GameB21B0PlayerState D_800D2138;
 extern u16 D_8008FDBC;
-extern u8 D_800BE616;
 extern s8 D_800E0C20;
 
 /* Takes s16 player and selector and a full-word value: the prologue narrows a0/a1
@@ -169,8 +292,6 @@ s32 func_150859AC(s16 arg0, s16 arg1) {
     }
 }
 
-extern u8 D_800CC2D0[];
-extern u8 D_800D18A8;
 
 void func_15085ABC(s16 arg0) {
     s32 i;
