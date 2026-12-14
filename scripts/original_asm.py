@@ -106,10 +106,11 @@ def verify(root: Path, entry: dict, *, refresh: bool = False) -> dict:
                     # Raw main also uses unpadded D_ names for literal constants
                     # (for example D_63FFFF); keep function identities strict.
                     match = re.fullmatch(r"D_([0-9A-Fa-f]{1,7})", name)
-                # Main handwritten spans may branch into a neighbouring retained
-                # span. Resolve only the disassembler's exact CPU-address label
-                # form; the actual linked branch still must equal the ROM word.
-                local = re.fullmatch(r"\.L([0-9A-Fa-f]{8})", name) if not game_reference else None
+                # Handwritten main and game spans may branch into a neighbouring
+                # retained span. Resolve only the disassembler's exact CPU-address
+                # label form, inside this overlay's text; the actual linked branch
+                # still must equal the ROM word.
+                local = re.fullmatch(r"\.L([0-9A-Fa-f]{8})", name)
                 if local and not base <= int(local[1], 16) < base + len(code):
                     raise ValueError(f"original assembly local target is outside {entry['overlay']} CPU text: {name}")
                 if match is None and local is None and name in declared and not value:

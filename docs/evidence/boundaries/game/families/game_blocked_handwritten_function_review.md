@@ -12,7 +12,10 @@ assembly only when its own instructions carry at least one marker that IDO 5.3
 at the GAME flags (`-O2 -g3`, `-mips2`, o32) does not produce. The recorded
 `blocked` reason was treated as a lead, not as evidence.
 
-Ten spans are classified here. Five are left as they were; see
+Thirteen spans are classified here: ten in the first pass, and three
+(`func_150A3A70`, `func_150A3FC4`, `func_150A6500`) once the GAME verifier
+resolved cross-span `.L` labels (see
+[Cross-span labels](#cross-span-labels)). Two are left as they were; see
 [Left unclassified](#left-unclassified).
 
 ## Markers
@@ -63,6 +66,45 @@ are US CPU addresses.
 
 Verdict: handwritten. Sibling of `func_150183D0`, classified in the earlier
 review on the same J pattern.
+
+### `func_150A3A70` (`game_D0F20`, `0x150A3A70`, 1364 bytes)
+
+- R/F: with no stack frame, the entry parks `$s0`–`$s7`, `$fp` and `$gp` in
+  `$f0`–`$f9` by `mtc1` (`0x150A3A88`–`0x150A3AD0`) and `$ra` in `$f15`
+  (`0x150A3AD8`). The exit at `func_150A3F5C` moves all eleven back by `mfc1`
+  (`0x150A3F5C`–`0x150A3FAC`). Odd FPRs hold independent integer words.
+- K: `$ra` is rewritten to `D_150A3B88`, a label inside the routine's own loop
+  (`lui`/`addiu` at `0x150A3AEC`/`0x150A3AF0`). The `jr $ra` at `0x150A3F54`
+  therefore returns into the loop, not to the caller; the span has no `jal`.
+- X: `beqz $t0, .L150A4A94` at `0x150A3A78` selects an alternative body in
+  the middle of `func_150A44F0`, which parks the same registers itself.
+- T ×15: trapping `sub` (`0x150A3D04`, `0x150A3D0C`, `0x150A3D18`, ...).
+- J ×5: absolute `j` to the interior global labels `func_150A3B20`
+  (`0x150A3B60`, `0x150A3B7C`), `func_150A3F5C` (`0x150A3B74`) and
+  `func_150A3CBC` (`0x150A3C7C`, `0x150A3CB4`).
+- `$gp` is cleared at `0x150A3AE0` and stored as data at `0x150A3F38`.
+
+Verdict: handwritten. The redirected `$ra`, the FPR register parking and the
+branch into another routine's body are each outside o32 compiler output.
+
+### `func_150A3FC4` (`game_D0F20`, `0x150A3FC4`, 1052 bytes)
+
+- C ×2: bare `cvt.w.s` on the incoming `$f12` and `$f14` (`0x150A3FC8`,
+  `0x150A3FD4`); the span has no `cfc1`, `ctc1` or `trunc.w.s`.
+- D ×4: `ldl`/`ldr` pairs at `0x150A4044`–`0x150A4048` and
+  `0x150A4054`–`0x150A4058` test eight bytes at a time for zero.
+- R/F: with no stack frame, `$s5`–`$s7` and `$fp` are parked in `$f1`–`$f4`
+  by `mtc1` (`0x150A3FE8`–`0x150A4008`, again at `0x150A4064`–`0x150A407C`)
+  and restored by `mfc1` at `0x150A43B0`–`0x150A43C8`. `$f11` is used as an
+  independent single at `0x150A4388`–`0x150A43A0`.
+- X: `beqz $t0, .L150A3FBC` at `0x150A404C` and `0x150A405C` returns through
+  the `jr $ra` that ends the preceding span, `func_150A3A70`.
+- T ×15: trapping `sub` (`0x150A4164`, `0x150A416C`, `0x150A4178`, ...).
+- J ×2: absolute `j` to the interior global labels `func_150A40A8`
+  (`0x150A403C`) and `func_150A411C` (`0x150A40E4`).
+
+Verdict: handwritten. Bare `cvt.w.s`, 64-bit loads and FPR register parking
+are independent markers.
 
 ### `func_150A515C` (`game_D2570`, `0x150A515C`, 540 bytes)
 
@@ -115,6 +157,35 @@ Verdict: handwritten. `func_150A613C`, the callee, is already classified.
 - J ×2: `j func_150A5FA4` at `0x150A5F80`, `j func_150A60C4` at `0x150A5F9C`.
 
 Verdict: handwritten twin of `func_150A5B90`.
+
+### `func_150A6500` (`game_D36C0`, `0x150A6500`, 608 bytes)
+
+The span holds two wrappers (`0x150A6500` and an unlabelled one at
+`0x150A6538`) and the worker `func_150A6568` they both call.
+
+- K: the wrapper at `0x150A6538` allocates `0x20` bytes and saves `$ra` at
+  `0x20($sp)` (`0x150A6544`), which is the first word of its caller's frame,
+  and reloads it from there at `0x150A6558`. IDO saves `$ra` inside the frame
+  it allocates.
+- R/F: `func_150A6568` has no stack frame and parks `$s0`–`$s7` and `$fp` in
+  `$f0`–`$f8` by `mtc1` (`0x150A6580`–`0x150A65C0`), restoring them by `mfc1`
+  at `0x150A6710`–`0x150A6750`. Odd FPRs hold independent integer words.
+- X: `beqz $t6, .L150A64C0` at `0x150A6578` returns through a `jr $ra` inside
+  the preceding span, `func_150A6360`.
+- J ×1: absolute `j func_150A66FC` at `0x150A66E8`; `func_150A66FC` is the
+  loop-continue point, a global label that nine conditional branches inside
+  the loop also target.
+
+Supporting only: the wrapper at `0x150A6500` keeps `$ra` at `0x20($sp)` of a
+`0x28` frame and leaves the `jal` delay slot empty although the argument
+stores before it could fill it; neither `mtc1` nor `mflo` hazards are handled
+the `-mips2` way (a `nop` follows each `mtc1`, two follow the `mflo` at
+`0x150A6614`).
+
+Verdict: handwritten. `$ra` saved outside the allocated frame and
+callee-saved registers parked in caller-saved FPRs are not o32 compiler
+output. The recorded `blocked` reason named the same register parking and the
+cross-span branch.
 
 ### `func_150A6860` (`game_D3D10`, `0x150A6860`, 1856 bytes)
 
@@ -220,32 +291,36 @@ without the block's context.
 
 Verdict: handwritten.
 
+## Cross-span labels
+
+`func_150A3A70`, `func_150A3FC4` and `func_150A6500` each branch to a local
+label inside a neighbouring registered span (`.L150A4A94`, `.L150A3FBC`,
+`.L150A64C0`). The first pass could not verify them: the GAME verifier
+resolved only `func_`, `D_` and `jtbl_` names and answered
+`unsupported original assembly external symbol`. `scripts/original_asm.py`
+now resolves the disassembler's exact `.L<address>` form for GAME as it
+already did for main, and only for addresses inside the GAME text. The
+resolution supplies an address and nothing else: the span is still assembled,
+linked and compared word for word with the US ROM, so a wrong branch target
+fails the proof.
+
 ## Left unclassified
 
 | Function | Unit | Bytes | State | Why it was left |
 | --- | --- | ---: | --- | --- |
-| `func_150A3A70` | `game_D0F20` | 1364 | `raw_asm` | Markers hold (T ×15, J ×5, `$ra` parked in `$f15` at `0x150A3AD8` and rewritten at `0x150A3AEC`), but the verifier refuses the span: `unsupported original assembly external symbol: .L150A4A94`. |
-| `func_150A3FC4` | `game_D0F20` | 1052 | `raw_asm` | Markers hold (T ×15, D ×4, C ×2, J ×2), but the verifier refuses the span: `unsupported original assembly external symbol: .L150A3FBC`. |
-| `func_150A43E0` | `game_D0F20` | 272 | `raw_asm`, deferred | Markers hold (X: `j func_150A3BAC` at `0x150A44E8`, no `jr $ra`; `$ra` rewritten at `0x150A4444`). The item carries a `deferred` record with a preserved candidate, which the command rejects, and it branches to `.L150A43D8` in `func_150A3FC4`, which the verifier would refuse next. |
-| `func_150A6500` | `game_D36C0` | 608 | `blocked` | Markers hold (`$s0`–`$s7`/`$fp` parked in `$f0`–`$f8` by `mtc1` from `0x150A6580`; J ×1), but the verifier refuses the span: `unsupported original assembly external symbol: .L150A64C0` (a label inside `func_150A6360`). |
+| `func_150A43E0` | `game_D0F20` | 272 | `raw_asm`, deferred | Markers hold (X: `j func_150A3BAC` at `0x150A44E8`, no `jr $ra`; `$ra` rewritten at `0x150A4444`). The item carries a `deferred` record with a preserved candidate, which the command rejects. Its branch to `.L150A43D8` in `func_150A3FC4` is no longer an obstacle. |
 | `func_150AE280` | `game_DAFA0` | 220 | `raw_asm`, deferred | Mixed span, unchanged from the earlier review: six instructions of handwritten stack switch (`b .L150AE0AC` into `func_150ADAF0`), then an unlabelled routine at `0x150AE2A0` with an ordinary o32 prologue, filled delay slots and `jr $ra`. Classifying the span would bury a routine that may be compiled C. |
 
-Four of the five share one cause. The GAME verifier resolves only `func_`,
-`D_` and `jtbl_` names; `scripts/original_asm.py` resolves the disassembler's
-`.L<address>` form for main spans only. Each of these routines branches to a
-local label inside a neighbouring registered span. They can be classified once
-the verifier resolves cross-span `.L` labels for GAME or the target labels are
-registered as entries. `func_150A43E0` and `func_150AE280` also need their
-`deferred` records cleared, which drops a preserved candidate and is a
-maintainer decision. `func_150AE280` needs `0x150AE2A0` registered as its own
-function first.
+Both need their `deferred` records cleared, which drops a preserved candidate
+and is a maintainer decision. `func_150AE280` also needs `0x150AE2A0`
+registered as its own function first.
 
 ## Reproduction
 
 ```sh
 ./conker game-asm --profile us
 ./conker verify-original-asm <id> --check
-./conker verify-batch func_15018500 func_150A515C func_150A5B90 func_150A5E44 func_150A6860 func_150A751C func_150A7790 func_150A7DF0 func_150AA644 func_150FB4C0
+./conker verify-batch func_15018500 func_150A3A70 func_150A3FC4 func_150A515C func_150A5B90 func_150A5E44 func_150A6500 func_150A6860 func_150A751C func_150A7790 func_150A7DF0 func_150AA644 func_150FB4C0
 ```
 
 Each classified record cites this document and stores the full-span US ROM

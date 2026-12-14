@@ -92909,11 +92909,22 @@
       "symbol": "func_151B3040"
     },
     {
+      "original_asm": {
+        "reason": "Reviewed handwritten routine: no frame, $s0-$s7/$fp/$gp parked in $f0-$f9 and $ra in $f15 by mtc1, $ra redirected to the interior label D_150A3B88, entry branch into the body of func_150A44F0, fifteen trapping sub and five absolute j to interior entries; not o32 compiler output.",
+        "recorded_revision": "working-tree",
+        "reference": "docs/evidence/boundaries/game/families/game_blocked_handwritten_function_review.md"
+      },
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "assembly_sha256": "e3253c71747456d58fe6f4ef01ca7be87f257f396eaaf35825d4e1d7353e7b7b",
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "span_sha256": "5bc8f12197908afb04373c554386ec2bb8f70321ac537360ca3edd22be107aaa",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 1364,
-          "state": "raw_asm",
+          "state": "original_asm",
           "symbol": "func_150A3A70",
           "vram": "0x150A3A70"
         }
@@ -92922,11 +92933,22 @@
       "symbol": "func_150A3A70"
     },
     {
+      "original_asm": {
+        "reason": "Reviewed handwritten routine: bare cvt.w.s on $f12/$f14 with no FCSR handling, four ldl/ldr, $s5-$s7/$fp parked in $f1-$f4 by mtc1 with no frame, fifteen trapping sub, absolute j to two interior entries and a return through .L150A3FBC in the preceding span; not o32 compiler output.",
+        "recorded_revision": "working-tree",
+        "reference": "docs/evidence/boundaries/game/families/game_blocked_handwritten_function_review.md"
+      },
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "assembly_sha256": "16bc13b1adfed477afa91dbfd8106d39c84cc60e8126694e2e8fbbab068f5836",
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "span_sha256": "7e4138e1340de2b41bcafa9695d3c83054fc2c878629f01c70cf3a2a203c743a",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 1052,
-          "state": "raw_asm",
+          "state": "original_asm",
           "symbol": "func_150A3FC4",
           "vram": "0x150A3FC4"
         }
@@ -93218,15 +93240,22 @@
       "symbol": "func_150A6360"
     },
     {
-      "blocked": {
-        "reason": "Handwritten multi-entry family: this span includes wrapper 150A6500, unlabeled 150A6538, func_150A6568 and internal func_150A66FC; 6568 saves s0-s7/fp in f0-f8 and branches backward to .L150A64C0 in the neighboring ASM span. Raw caller also consumes returned v0 and passes a2/a3 beyond the two-arg starter. Target-only portable C cannot preserve these entries, cross-span branch and register-save ABI.",
-        "recorded_revision": "working-tree"
+      "original_asm": {
+        "reason": "Reviewed handwritten routine: wrapper at 0x150A6538 saves $ra at 0x20($sp) of a 0x20 frame, worker func_150A6568 has no frame and parks $s0-$s7/$fp in $f0-$f8 by mtc1, returns through .L150A64C0 in the preceding span and uses an absolute j to the interior entry func_150A66FC; not o32 compiler output.",
+        "recorded_revision": "working-tree",
+        "reference": "docs/evidence/boundaries/game/families/game_blocked_handwritten_function_review.md"
       },
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "assembly_sha256": "5e4ec081505e901591645a7e14f9302b53834365a5d7cffb40c518a7b5d95b94",
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "span_sha256": "85926cfe30445d672ad6cf78313de7115795f7810ec40ffba82be998cc05b90b",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 608,
-          "state": "blocked",
+          "state": "original_asm",
           "symbol": "func_150A6500",
           "vram": "0x150A6500"
         }
