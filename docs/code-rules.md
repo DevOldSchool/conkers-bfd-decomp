@@ -119,6 +119,8 @@ A [match] finding is a clue to the real source, not something to hide:
 
 - **R4:** declare or extend the struct the offsets belong to and use its
   members. This is the usual shape of a structural pass over one unit.
+  [`./conker r4-convert`](decompilation-workflow.md#clearing-r4-in-matched-functions)
+  does the mechanical part and proves each function byte-identical.
 - **R2:** move the `extern` to the header of the module that owns the global,
   and include it (see the R2 ruling under Rule changes).
 - **R1:** promote the shared layout to one header type under the

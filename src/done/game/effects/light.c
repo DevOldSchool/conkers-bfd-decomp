@@ -39,6 +39,11 @@ typedef struct LightCallData {
 
 void *func_1515D5F8(s32, s32, s32, s32, s32, s32, s32, s32, s32, u8);
 
+typedef struct Func151602C0Result {
+    /* 0x00 */ u8 unk_00[0xE];
+    /* 0x0E */ u8 unk_0E;
+} Func151602C0Result;
+
 s32 func_151602C0(u8 *arg0, s32 *arg1, s32 arg2, s32 arg3, s32 arg4,
                   s32 arg5, s32 arg6, s32 arg7, s32 arg8, s32 arg9, s32 arg10) {
     void *result;
@@ -51,13 +56,23 @@ s32 func_151602C0(u8 *arg0, s32 *arg1, s32 arg2, s32 arg3, s32 arg4,
         result = func_1516037C((GameLightDescriptor *)arg0, (s32)allocated,
                                arg8, (u8)arg9, arg10);
         if (result != 0) {
-            *(u8 *)((u8 *)result + 0xE) |= 2;
+            ((Func151602C0Result *)result)->unk_0E |= 2;
         } else {
             func_1515F10C(allocated);
         }
     }
     return (s32)result;
 }
+typedef struct Func1516037CTempV0 {
+    /* 0x00 */ u8 unk_00[0xE];
+    /* 0x0E */ u8 unk_0E[0x2];
+} Func1516037CTempV0;
+
+typedef struct Func1516037CSp24 {
+    /* 0x00 */ u8 unk_00[0x14];
+    /* 0x14 */ s32 unk_14;
+} Func1516037CSp24;
+
 void *func_1516037C(GameLightDescriptor *arg0, s32 arg1, s32 arg2, u8 arg3, s32 arg4) {
     void *temp_v0;
     void *sp24;
@@ -67,8 +82,8 @@ void *func_1516037C(GameLightDescriptor *arg0, s32 arg1, s32 arg2, u8 arg3, s32 
         return 0;
     }
     sp24 = temp_v0;
-    func_10022EC0((u8 *)temp_v0 + 0xE, arg0, 6);
-    *(s32 *)((u8 *)sp24 + 0x14) = arg1;
+    func_10022EC0(((Func1516037CTempV0 *)temp_v0)->unk_0E, arg0, 6);
+    ((Func1516037CSp24 *)sp24)->unk_14 = arg1;
     return (void *)sp24;
 }
 typedef s32 (*LightCallback)(void *);
@@ -76,17 +91,24 @@ typedef s32 (*LightCallback)(void *);
 extern LightCallback D_8008B0F0[];
 extern s32 D_800BE9E4;
 
+typedef struct Func151603FCPtr {
+    /* 0x00 */ u8 unk_00[0xE];
+    /* 0x0E */ u8 unk_0E;
+    /* 0x0F */ s8 unk_0F;
+    /* 0x10 */ s16 unk_10;
+} Func151603FCPtr;
+
 void func_151603FC(void *arg0) {
     u8 *ptr = arg0;
     u8 ret = 0;
 
-    if ((ptr[0xE] & 1) != 0) {
-        *(s16 *)(ptr + 0x10) -= D_800BE9E4;
-        if (*(s16 *)(ptr + 0x10) < 0) {
+    if ((((Func151603FCPtr *)ptr)->unk_0E & 1) != 0) {
+        ((Func151603FCPtr *)ptr)->unk_10 -= D_800BE9E4;
+        if (((Func151603FCPtr *)ptr)->unk_10 < 0) {
             ret = 1;
         }
     }
-    if ((ret == 0) && (*(s8 *)(ptr + 0xF) != -1) && (D_8008B0F0[*(s8 *)(ptr + 0xF)](arg0) == 0)) {
+    if ((ret == 0) && (((Func151603FCPtr *)ptr)->unk_0F != -1) && (D_8008B0F0[((Func151603FCPtr *)ptr)->unk_0F](arg0) == 0)) {
         ret = 1;
     }
     if (ret) {
@@ -95,6 +117,18 @@ void func_151603FC(void *arg0) {
 }
 extern void (*D_8008B150[])(void *);
 void func_151618BC(u16, s16, u8, s32, void *, s16, s16);
+
+typedef struct Func151604A0Object {
+    /* 0x00 */ u8 unk_00[0x14];
+    /* 0x14 */ u8 *unk_14;
+} Func151604A0Object;
+
+typedef struct Func151604A0ObjectUnk14 {
+    /* 0x00 */ u8 unk_00[0xE];
+    /* 0x0E */ s16 unk_0E;
+    /* 0x10 */ s16 unk_10;
+    /* 0x12 */ s16 unk_12;
+} Func151604A0ObjectUnk14;
 
 void func_151604A0(void *arg0, u8 *arg1, u8 arg2) {
     u8 *object = arg0;
@@ -114,20 +148,20 @@ void func_151604A0(void *arg0, u8 *arg1, u8 arg2) {
         case 0:
             break;
         case 0x17:
-            (*(u8 **)(object + 0x14))[9] = 0;
+            ((Func151604A0Object *)object)->unk_14[9] = 0;
             break;
         case 0x18:
-            (*(u8 **)(object + 0x14))[9] = 1;
+            ((Func151604A0Object *)object)->unk_14[9] = 1;
             break;
         case 0x1C:
-            position.x = (f32)*(s16 *)((u8 *)*(void **)(object + 0x14) + 0xE);
-            position.y = (f32)*(s16 *)((u8 *)*(void **)(object + 0x14) + 0x10);
-            position.z = (f32)*(s16 *)((u8 *)*(void **)(object + 0x14) + 0x12);
+            position.x = (f32)((Func151604A0ObjectUnk14 *)((void *)((Func151604A0Object *)object)->unk_14))->unk_0E;
+            position.y = (f32)((Func151604A0ObjectUnk14 *)((void *)((Func151604A0Object *)object)->unk_14))->unk_10;
+            position.z = (f32)((Func151604A0ObjectUnk14 *)((void *)((Func151604A0Object *)object)->unk_14))->unk_12;
             func_151618BC(0x3E80, 0, 0, 0, &position, 0x1F4, 0x3E8);
             return;
         case 0x1F:
             object[0xF] = 0xB;
-            (*(u8 **)(object + 0x14))[9] = 0;
+            ((Func151604A0Object *)object)->unk_14[9] = 0;
             break;
         case 0x22:
             func_1516972C(arg0);
@@ -145,8 +179,18 @@ void func_151604A0(void *arg0, u8 *arg1, u8 arg2) {
 extern u8 D_800A6690;
 extern u8 D_800A6698;
 
+typedef struct Func15160600Arg0 {
+    /* 0x00 */ u8 unk_00[0x14];
+    /* 0x14 */ void *unk_14;
+} Func15160600Arg0;
+
+typedef struct Func15160600Arg0Unk14 {
+    /* 0x00 */ u8 unk_00[0x2F];
+    /* 0x2F */ s8 unk_2F;
+} Func15160600Arg0Unk14;
+
 s32 func_15160600(void *arg0) {
-    *(s8 *)((u8 *)*(void **)((u8 *)arg0 + 0x14) + 0x2F) =
+    ((Func15160600Arg0Unk14 *)((Func15160600Arg0 *)arg0)->unk_14)->unk_2F =
         func_151422DC(0, &D_800A6690, 0, 0xFF, 0xFF, &D_800A6698, 0x23F);
     return 1;
 }
@@ -163,6 +207,18 @@ void func_150A7960(void *, f32, f32, f32, f32 *, f32 *, f32 *);
 void func_150A8050(void *, f32, f32, f32);
 extern f32 D_800A66B4[];
 
+typedef struct Func151606A8Arg0 {
+    /* 0x00 */ u8 unk_00[0x14];
+    /* 0x14 */ void *unk_14;
+    /* 0x18 */ void *unk_18;
+} Func151606A8Arg0;
+
+typedef struct Func151606A8TempV0 {
+    /* 0x00 */ u8 unk_00[0x4];
+    /* 0x04 */ f32 unk_04;
+    /* 0x08 */ f32 unk_08;
+} Func151606A8TempV0;
+
 s32 func_151606A8(void *arg0) {
     void **source;
     void *temp_v0;
@@ -171,22 +227,22 @@ s32 func_151606A8(void *arg0) {
         f32 matrix[16];
     } locals;
 
-    source = (void **)((u8 *)arg0 + 0x18);
+    source = &((Func151606A8Arg0 *)arg0)->unk_18;
     temp_v0 = *source;
     func_150A8050(locals.matrix, *(f32 *)temp_v0,
-                  *(f32 *)((u8 *)temp_v0 + 4),
-                  *(f32 *)((u8 *)temp_v0 + 8));
+                  ((Func151606A8TempV0 *)temp_v0)->unk_04,
+                  ((Func151606A8TempV0 *)temp_v0)->unk_08);
     locals.matrix[12] = (f32)*(s16 *)((u8 *)*source + 0x10);
     locals.matrix[13] = (f32)*(s16 *)((u8 *)*source + 0x12);
     locals.matrix[14] = (f32)*(s16 *)((u8 *)*source + 0x14);
     func_150A7960(locals.matrix, D_800A66B4[0], D_800A66B4[1],
                   D_800A66B4[2], &locals.output[0], &locals.output[1],
                   &locals.output[2]);
-    *(s16 *)((u8 *)*(void **)((u8 *)arg0 + 0x14) + 0xE) =
+    ((Func151604A0ObjectUnk14 *)((Func151606A8Arg0 *)arg0)->unk_14)->unk_0E =
         (s16)(s32)locals.output[0];
-    *(s16 *)((u8 *)*(void **)((u8 *)arg0 + 0x14) + 0x10) =
+    ((Func151604A0ObjectUnk14 *)((Func151606A8Arg0 *)arg0)->unk_14)->unk_10 =
         (s16)(s32)locals.output[1];
-    *(s16 *)((u8 *)*(void **)((u8 *)arg0 + 0x14) + 0x12) =
+    ((Func151604A0ObjectUnk14 *)((Func151606A8Arg0 *)arg0)->unk_14)->unk_12 =
         (s16)(s32)locals.output[2];
     return 1;
 }
@@ -194,19 +250,37 @@ void func_15160954(f32 *, f32 *, f32 *, f32 *, void *);
 extern f32 D_800BE9A4;
 extern f32 D_800A6AD4;
 
+typedef struct Func151607A4Actor {
+    /* 0x00 */ u8 unk_00[0x14];
+    /* 0x14 */ u8 *unk_14;
+    /* 0x18 */ f32 unk_18;
+    /* 0x1C */ u8 unk_1C[0xC];
+    /* 0x28 */ s16 unk_28;
+} Func151607A4Actor;
+
+typedef struct Func151607A4Motion {
+    /* 0x00 */ u8 unk_00[0x10];
+    /* 0x10 */ s16 unk_10;
+} Func151607A4Motion;
+
+typedef struct Func151607A4ActorUnk14 {
+    /* 0x00 */ u8 unk_00[0x2F];
+    /* 0x2F */ s8 unk_2F;
+} Func151607A4ActorUnk14;
+
 s32 func_151607A4(void *arg0) {
     u8 *actor = arg0;
-    f32 *motion = (f32 *)(actor + 0x18);
+    f32 *motion = &((Func151607A4Actor *)actor)->unk_18;
     f32 limit;
 
-    if (*(s16 *)(actor + 0x28) != 0) {
+    if (((Func151607A4Actor *)actor)->unk_28 != 0) {
         limit = motion[3];
         if (limit < 0.0f) {
             motion[1] += motion[2] * D_800BE9A4;
             if (motion[0] < motion[1]) {
                 motion[1] = motion[0];
-                *(s16 *)((u8 *)motion + 0x10) -= 1;
-                if (*(s16 *)((u8 *)motion + 0x10) != 0) {
+                ((Func151607A4Motion *)motion)->unk_10 -= 1;
+                if (((Func151607A4Motion *)motion)->unk_10 != 0) {
                     func_15160954(&motion[1], motion, &motion[2], &motion[3], arg0);
                 }
             }
@@ -214,10 +288,10 @@ s32 func_151607A4(void *arg0) {
             motion[3] = limit - D_800BE9A4;
         }
     } else if (func_150ADA68() < D_800A6AD4) {
-        *(s16 *)((u8 *)motion + 0x10) = (func_150ADA20() % 5U) + 1;
+        ((Func151607A4Motion *)motion)->unk_10 = (func_150ADA20() % 5U) + 1;
         func_15160954(&motion[1], motion, &motion[2], &motion[3], arg0);
     }
-    *(s8 *)(*(u8 **)(actor + 0x14) + 0x2F) = (s8)(u32)motion[1];
+    ((Func151607A4ActorUnk14 *)((Func151607A4Actor *)actor)->unk_14)->unk_2F = (s8)(u32)motion[1];
     return 1;
 }
 typedef struct {
@@ -360,6 +434,16 @@ typedef struct Light60CDCPayload {
 
 s32 func_151602C0(u8 *, s32 *, s32, s32, s32, s32, s32, s32, s32, s32, s32);
 
+typedef struct Func15160CDCResult {
+    /* 0x00 */ u8 unk_00[0x18];
+    /* 0x18 */ u8 unk_18[0x4];
+} Func15160CDCResult;
+
+typedef struct Func15160CDCArg0 {
+    /* 0x00 */ u8 unk_00[0x3B];
+    /* 0x3B */ u8 unk_3B;
+} Func15160CDCArg0;
+
 s32 func_15160CDC(void *arg0, u8 arg1, void *arg2, void *arg3, f32 arg4,
                   u8 arg5, s16 arg6, s32 arg7, s32 arg8, s32 arg9,
                   s32 arg10, u8 arg11, u8 arg12, u8 arg13, u8 arg14,
@@ -377,7 +461,7 @@ s32 func_15160CDC(void *arg0, u8 arg1, void *arg2, void *arg3, f32 arg4,
     descriptor.field2 = arg6;
     descriptor.field4 = 0x11;
     payload.object = arg0;
-    payload.object_value = *(u8 *)((u8 *)arg0 + 0x3B);
+    payload.object_value = ((Func15160CDCArg0 *)arg0)->unk_3B;
     payload.arg1 = arg1;
     payload.vector = *(LightVector3Words *)arg2;
     payload.other_vector = *(LightVector3Words *)arg3;
@@ -390,7 +474,7 @@ s32 func_15160CDC(void *arg0, u8 arg1, void *arg2, void *arg3, f32 arg4,
     result = func_151602C0((u8 *)&descriptor, position, arg7, arg8, arg9,
                            arg10, 0xFF, 0, 0x28, arg14, arg15);
     if (result != 0) {
-        func_10022EC0((u8 *)result + 0x18, &payload, 0x28);
+        func_10022EC0(((Func15160CDCResult *)result)->unk_18, &payload, 0x28);
     }
     return result;
 }
@@ -523,6 +607,11 @@ s32 func_15161238(LightEntry *arg0, LightEntry *arg1) {
     return 1;
 }
 
+typedef struct Func1516127CResult {
+    /* 0x00 */ u8 unk_00[0x18];
+    /* 0x18 */ u8 unk_18[0x4];
+} Func1516127CResult;
+
 void *func_1516127C(s32 arg0, u8 arg1, s32 arg2) {
     void *result;
     GameLightDescriptor descriptor;
@@ -538,10 +627,15 @@ void *func_1516127C(s32 arg0, u8 arg1, s32 arg2) {
     values[3] = D_800A6ADC;
     result = func_1516037C(&descriptor, arg0, 0x10, arg1, arg2);
     if (result != 0) {
-        func_10022EC0((u8 *)result + 0x18, values, 0x10);
+        func_10022EC0(((Func1516127CResult *)result)->unk_18, values, 0x10);
     }
     return result;
 }
+typedef struct Func15161334Result {
+    /* 0x00 */ u8 unk_00[0x18];
+    /* 0x18 */ u8 unk_18[0x4];
+} Func15161334Result;
+
 void *func_15161334(s32 arg0, u8 arg1, s32 arg2) {
     void *result;
     GameLightDescriptor descriptor;
@@ -561,10 +655,15 @@ void *func_15161334(s32 arg0, u8 arg1, s32 arg2) {
     values[7] = 127.0f;
     result = func_1516037C(&descriptor, arg0, 0x20, arg1, arg2);
     if (result != 0) {
-        func_10022EC0((u8 *)result + 0x18, values, 0x20);
+        func_10022EC0(((Func15161334Result *)result)->unk_18, values, 0x20);
     }
     return result;
 }
+typedef struct Func15161408Result {
+    /* 0x00 */ u8 unk_00[0x18];
+    /* 0x18 */ u8 unk_18[0x4];
+} Func15161408Result;
+
 void *func_15161408(s32 arg0, u8 arg1, s32 arg2) {
     void *result;
     GameLightDescriptor descriptor;
@@ -577,10 +676,15 @@ void *func_15161408(s32 arg0, u8 arg1, s32 arg2) {
     descriptor.field4 = 8;
     result = func_1516037C(&descriptor, arg0, 4, arg1, arg2);
     if (result != 0) {
-        func_10022EC0((u8 *)result + 0x18, &sp20, 4);
+        func_10022EC0(((Func15161408Result *)result)->unk_18, &sp20, 4);
     }
     return result;
 }
+typedef struct Func15161494Result {
+    /* 0x00 */ u8 unk_00[0x18];
+    /* 0x18 */ u8 unk_18[0x4];
+} Func15161494Result;
+
 void *func_15161494(s32 arg0, u8 arg1, s32 arg2) {
     void *result;
     GameLightDescriptor descriptor;
@@ -596,10 +700,15 @@ void *func_15161494(s32 arg0, u8 arg1, s32 arg2) {
     values[3] = D_800A6AE4;
     result = func_1516037C(&descriptor, arg0, 0x10, arg1, arg2);
     if (result != 0) {
-        func_10022EC0((u8 *)result + 0x18, values, 0x10);
+        func_10022EC0(((Func15161494Result *)result)->unk_18, values, 0x10);
     }
     return result;
 }
+typedef struct Func15161540Result {
+    /* 0x00 */ u8 unk_00[0x18];
+    /* 0x18 */ u8 unk_18[0x4];
+} Func15161540Result;
+
 void *func_15161540(s32 arg0, u8 arg1, s32 arg2) {
     void *result;
     GameLightDescriptor descriptor;
@@ -615,11 +724,16 @@ void *func_15161540(s32 arg0, u8 arg1, s32 arg2) {
     values[3] = D_800A6AEC;
     result = func_1516037C(&descriptor, arg0, 0x10, arg1, arg2);
     if (result != 0) {
-        func_10022EC0((u8 *)result + 0x18, values, 0x10);
+        func_10022EC0(((Func15161540Result *)result)->unk_18, values, 0x10);
     }
     return result;
 }
 extern f32 D_800A66C0[];
+
+typedef struct Func151615F8Result {
+    /* 0x00 */ u8 unk_00[0x18];
+    /* 0x18 */ u8 unk_18[0x4];
+} Func151615F8Result;
 
 void *func_151615F8(s32 arg0, u8 arg1, u8 arg2, u8 arg3, u8 arg4,
                     s32 arg5) {
@@ -655,7 +769,7 @@ void *func_151615F8(s32 arg0, u8 arg1, u8 arg2, u8 arg3, u8 arg4,
     payload.value0 = value;
     result = func_1516037C(&descriptor, arg0, 0x14, arg4, arg5);
     if (result != 0) {
-        func_10022EC0((u8 *)result + 0x18, &payload, 0x14);
+        func_10022EC0(((Func151615F8Result *)result)->unk_18, &payload, 0x14);
     }
     return result;
 }
@@ -668,20 +782,40 @@ void func_151616D0(u8 arg0, u8 arg1, s32 arg2) {
     func_1516944C(0x35, (s8 *)&data, arg1);
 }
 
+typedef struct Func15161714Arg0 {
+    /* 0x00 */ u8 unk_00[0x18];
+    /* 0x18 */ void *unk_18;
+} Func15161714Arg0;
+
 void func_15161714(void *arg0) {
-    func_1514EDF0(arg0, *(void **)((u8 *)arg0 + 0x18));
+    func_1514EDF0(arg0, ((Func15161714Arg0 *)arg0)->unk_18);
     func_151617C4(arg0);
 }
+typedef struct Func15161740Arg0 {
+    /* 0x00 */ u8 unk_00[0x18];
+    /* 0x18 */ void *unk_18;
+} Func15161740Arg0;
+
 void func_15161740(void *arg0) {
-    func_1514EDF0(arg0, *(void **)((u8 *)arg0 + 0x18));
+    func_1514EDF0(arg0, ((Func15161740Arg0 *)arg0)->unk_18);
     func_151617E4(arg0);
 }
+typedef struct Func1516176CArg0 {
+    /* 0x00 */ u8 unk_00[0x18];
+    /* 0x18 */ void *unk_18;
+} Func1516176CArg0;
+
 void func_1516176C(void *arg0) {
-    func_1514EDF0(arg0, *(void **)((u8 *)arg0 + 0x18));
+    func_1514EDF0(arg0, ((Func1516176CArg0 *)arg0)->unk_18);
     func_151617C4(arg0);
 }
+typedef struct Func15161798Arg0 {
+    /* 0x00 */ u8 unk_00[0x18];
+    /* 0x18 */ void *unk_18;
+} Func15161798Arg0;
+
 void func_15161798(void *arg0) {
-    func_1514EDF0(arg0, *(void **)((u8 *)arg0 + 0x18));
+    func_1514EDF0(arg0, ((Func15161798Arg0 *)arg0)->unk_18);
     func_151617E4(arg0);
 }
 void func_151617C4(void *arg0) {
@@ -692,22 +826,31 @@ void func_151617E4(void *arg0) {
 }
 extern void (*D_8008B208[])(void *);
 
+typedef struct Func15161804TempA1 {
+    /* 0x00 */ u8 unk_00[0xE];
+    /* 0x0E */ u8 unk_0E;
+    /* 0x0F */ u8 unk_0F[0x3];
+    /* 0x12 */ u8 unk_12;
+    /* 0x13 */ u8 unk_13[0x1];
+    /* 0x14 */ void *unk_14;
+} Func15161804TempA1;
+
 void func_15161804(void *arg0) {
     void *temp_a1;
 
     temp_a1 = arg0;
-    if (*(u8 *)((u8 *)temp_a1 + 0xE) & 2) {
-        func_1515F10C(*(void **)((u8 *)temp_a1 + 0x14));
+    if (((Func15161804TempA1 *)temp_a1)->unk_0E & 2) {
+        func_1515F10C(((Func15161804TempA1 *)temp_a1)->unk_14);
     }
-    D_8008B208[*(u8 *)((u8 *)temp_a1 + 0x12)](temp_a1);
+    D_8008B208[((Func15161804TempA1 *)temp_a1)->unk_12](temp_a1);
 }
 extern void (*D_8008B2B0[])(void *);
 
 void func_15161860(void *arg0) {
-    if (*(u8 *)((u8 *)arg0 + 0xE) & 2) {
-        func_1515F10C(*(void **)((u8 *)arg0 + 0x14));
+    if (((Func15161804TempA1 *)arg0)->unk_0E & 2) {
+        func_1515F10C(((Func15161804TempA1 *)arg0)->unk_14);
     }
-    D_8008B2B0[*(u8 *)((u8 *)arg0 + 0x12)](arg0);
+    D_8008B2B0[((Func15161804TempA1 *)arg0)->unk_12](arg0);
 }
 s32 func_10010F88(s32, u16, s32, s32, s32, s32, s32, s32, s32, s32);
 
@@ -717,15 +860,21 @@ typedef struct GameLightSoundIds {
 
 extern GameLightSoundIds D_800A66E4;
 
+typedef struct Func151618BCArg4 {
+    /* 0x00 */ f32 unk_00;
+    /* 0x04 */ f32 unk_04;
+    /* 0x08 */ f32 unk_08;
+} Func151618BCArg4;
+
 void func_151618BC(u16 arg0, s16 arg1, u8 arg2, s32 arg3,
                    void *arg4, s16 arg5, s16 arg6) {
     GameLightSoundIds sp38;
 
     sp38 = D_800A66E4;
     func_10010F88(sp38.values[func_150ADA20() % 10U], arg0, arg1, arg2,
-                   arg3, (s32)*(f32 *)((u8 *)arg4 + 0),
-                   (s32)*(f32 *)((u8 *)arg4 + 4),
-                   (s32)*(f32 *)((u8 *)arg4 + 8), arg5, arg6);
+                   arg3, (s32)((Func151618BCArg4 *)arg4)->unk_00,
+                   (s32)((Func151618BCArg4 *)arg4)->unk_04,
+                   (s32)((Func151618BCArg4 *)arg4)->unk_08, arg5, arg6);
 }
 s32 func_151602C0(u8 *, s32 *, s32, s32, s32, s32, s32, s32, s32, s32, s32);
 
@@ -753,6 +902,12 @@ s32 func_151619A0(s32 arg0, s16 arg1, u8 arg2, s32 arg3) {
 extern u8 D_800C35EA;
 extern u8 *D_800C3958[];
 
+typedef struct Func15161A68Object {
+    /* 0x00 */ u8 unk_00[0x14];
+    /* 0x14 */ u8 *unk_14;
+    /* 0x18 */ s32 unk_18;
+} Func15161A68Object;
+
 s32 func_15161A68(void *arg0) {
     u8 *object = arg0;
 
@@ -764,26 +919,26 @@ s32 func_15161A68(void *arg0) {
         f32 alpha;
         f32 value;
 
-        light = (f32 *)(*(s32 *)(object + 0x18) * 0x44 + D_800C3958[0]);
-        *(s16 *)(*(u8 **)(object + 0x14) + 0xE) = light[0];
-        *(s16 *)(*(u8 **)(object + 0x14) + 0x10) = light[1];
-        *(s16 *)(*(u8 **)(object + 0x14) + 0x12) = light[2];
+        light = (f32 *)(((Func15161A68Object *)object)->unk_18 * 0x44 + D_800C3958[0]);
+        ((Func151604A0ObjectUnk14 *)((Func15161A68Object *)object)->unk_14)->unk_0E = light[0];
+        ((Func151604A0ObjectUnk14 *)((Func15161A68Object *)object)->unk_14)->unk_10 = light[1];
+        ((Func151604A0ObjectUnk14 *)((Func15161A68Object *)object)->unk_14)->unk_12 = light[2];
         red = light[9];
         value = (red < 0.0f) ? 0.0f : (red > 255.0f) ? 255.0f : red;
         light[9] = value;
-        (*(u8 **)(object + 0x14))[5] = value;
+        ((Func15161A68Object *)object)->unk_14[5] = value;
         green = light[10];
         value = (green < 0.0f) ? 0.0f : (green > 255.0f) ? 255.0f : green;
         light[10] = value;
-        (*(u8 **)(object + 0x14))[6] = value;
+        ((Func15161A68Object *)object)->unk_14[6] = value;
         blue = light[11];
         value = (blue < 0.0f) ? 0.0f : (blue > 255.0f) ? 255.0f : blue;
         light[11] = value;
-        (*(u8 **)(object + 0x14))[7] = value;
+        ((Func15161A68Object *)object)->unk_14[7] = value;
         alpha = light[6];
         value = (alpha < 0.0f) ? 0.0f : (alpha > 255.0f) ? 255.0f : alpha;
         light[6] = value;
-        (*(u8 **)(object + 0x14))[0x2F] = value;
+        ((Func15161A68Object *)object)->unk_14[0x2F] = value;
     }
     return 1;
 }
@@ -795,6 +950,11 @@ typedef struct LightEffectActor {
 } LightEffectActor;
 
 s32 func_151602C0(u8 *, s32 *, s32, s32, s32, s32, s32, s32, s32, s32, s32);
+
+typedef struct Func15161E24Result {
+    /* 0x00 */ u8 unk_00[0x18];
+    /* 0x18 */ u8 unk_18[0x4];
+} Func15161E24Result;
 
 s32 func_15161E24(LightEffectActor *arg0, u8 arg1, u8 arg2, s16 arg3,
                  s32 arg4, s32 arg5, s32 arg6, s32 arg7, s32 arg8, s32 arg9) {
@@ -824,7 +984,7 @@ s32 func_15161E24(LightEffectActor *arg0, u8 arg1, u8 arg2, s16 arg3,
     result = func_151602C0((u8 *)&descriptor, position, arg4, arg5, arg6, arg7,
                           0xFF, 0, 8, (u8)arg8, arg9);
     if (result != 0) {
-        func_10022EC0((u8 *)result + 0x18, &payload, 8);
+        func_10022EC0(((Func15161E24Result *)result)->unk_18, &payload, 8);
     }
     return result;
 }
@@ -882,6 +1042,11 @@ void func_15161F4C(LightLinkObject *arg0, void *arg1, u8 arg2) {
 
 extern f32 D_800A6AF0;
 
+typedef struct Func15162034Result {
+    /* 0x00 */ u8 unk_00[0x18];
+    /* 0x18 */ u8 unk_18[0x4];
+} Func15162034Result;
+
 void *func_15162034(s32 arg0, u8 arg1, s32 arg2) {
     void *result;
     GameLightDescriptor descriptor;
@@ -901,11 +1066,16 @@ void *func_15162034(s32 arg0, u8 arg1, s32 arg2) {
     values[7] = 127.0f;
     result = func_1516037C(&descriptor, arg0, 0x20, arg1, arg2);
     if (result != 0) {
-        func_10022EC0((u8 *)result + 0x18, values, 0x20);
+        func_10022EC0(((Func15162034Result *)result)->unk_18, values, 0x20);
     }
     return result;
 }
 extern f32 D_800A6AF4;
+
+typedef struct Func15162110TempV0 {
+    /* 0x00 */ u8 unk_00[0x28];
+    /* 0x28 */ u8 unk_28[0x4];
+} Func15162110TempV0;
 
 void func_15162110(s32 arg0) {
     u8 *temp_v0;
@@ -923,7 +1093,7 @@ void func_15162110(s32 arg0) {
     payload.values[7] = D_800A6AF4;
     temp_v0 = func_15149130(0x12C, -1, 0x1E, -1, 0, 0, 0x20, 0xFF, 1);
     if (temp_v0 != 0) {
-        func_10022EC0((u8 *)temp_v0 + 0x28, payload.values, 0x20);
+        func_10022EC0(((Func15162110TempV0 *)temp_v0)->unk_28, payload.values, 0x20);
     }
 }
 f32 func_15047D60(f32);
@@ -932,8 +1102,13 @@ void func_1515D4D4(s32, s32, s32, u8);
 
 typedef struct Light235 { f32 unk0, unk4, unk8, unkC, unk10, unk14, unk18, unk1C; } struct235;
 
+typedef struct Func151621B8Arg0 {
+    /* 0x00 */ u8 unk_00[0x28];
+    /* 0x28 */ struct235 unk_28;
+} Func151621B8Arg0;
+
 void func_151621B8(void *arg0) {
-    struct235 *v1 = (struct235 *)((u8 *)arg0 + 0x28);
+    struct235 *v1 = &((Func151621B8Arg0 *)arg0)->unk_28;
     f32 s;
 
     s = func_15047D60(v1->unk18);
@@ -945,6 +1120,11 @@ void func_151621B8(void *arg0) {
 extern s32 D_800A670C[];
 extern s32 D_800A6730[];
 extern f32 D_800A6754[];
+
+typedef struct Func151623F4Result {
+    /* 0x00 */ u8 unk_00[0x18];
+    /* 0x18 */ u8 unk_18[0x4];
+} Func151623F4Result;
 
 void *func_151623F4(s32 arg0, u8 arg1, u8 arg2, u8 arg3, s8 arg4,
                     s16 arg5, u8 arg6, s32 arg7) {
@@ -966,7 +1146,7 @@ void *func_151623F4(s32 arg0, u8 arg1, u8 arg2, u8 arg3, s8 arg4,
     descriptor.field4 = arg2;
     result = func_1516037C(&descriptor, arg0, 0x20, arg6, arg7);
     if (result != 0) {
-        func_10022EC0((u8 *)result + 0x18, &values, 0x20);
+        func_10022EC0(((Func151623F4Result *)result)->unk_18, &values, 0x20);
     }
     return result;
 }
@@ -977,7 +1157,7 @@ typedef struct Light225Output { u8 pad0[5]; u8 unk5; u8 unk6; u8 unk7; } Light22
 typedef struct Light237 { f32 unk0[5]; Light225Output *unk14; struct235 unk18; } struct237;
 
 s32 func_15162510(struct237 *arg0) {
-    struct235 *v1 = (struct235 *)((u8 *)arg0 + 0x18);
+    struct235 *v1 = &arg0->unk18;
     f32 s;
     s = func_15047D60(arg0->unk18.unk18);
     arg0->unk14->unk5 = v1->unk0 + (s * v1->unkC);
@@ -991,6 +1171,11 @@ extern f32 D_800A6760[];
 extern f32 D_800A67C0[];
 extern f32 D_800A6820[];
 extern f32 D_800A6AF8;
+
+typedef struct Func15162740Result {
+    /* 0x00 */ u8 unk_00[0x18];
+    /* 0x18 */ u8 unk_18[0x4];
+} Func15162740Result;
 
 void *func_15162740(s32 arg0, u8 arg1, u8 arg2, u8 arg3, s16 arg4,
                     s8 arg5, u8 arg6, s32 arg7) {
@@ -1016,12 +1201,17 @@ void *func_15162740(s32 arg0, u8 arg1, u8 arg2, u8 arg3, s16 arg4,
     result = func_1516037C(&descriptor, arg0, 0x20, arg6,
                            arg7);
     if (result != 0) {
-        func_10022EC0((u8 *)result + 0x18, values, 0x20);
+        func_10022EC0(((Func15162740Result *)result)->unk_18, values, 0x20);
     }
     return result;
 }
 s32 func_151602C0(u8 *, s32 *, s32, s32, s32, s32, s32, s32, s32, s32, s32);
 extern f32 D_800A6AFC;
+
+typedef struct Func1516284CResult {
+    /* 0x00 */ u8 unk_00[0x18];
+    /* 0x18 */ u8 unk_18[0x4];
+} Func1516284CResult;
 
 s32 func_1516284C(u8 *arg0, s32 *arg1, s32 arg2, s32 arg3, s32 arg4,
                    u8 arg5, u8 arg6, s32 arg7, u8 arg8, u8 arg9,
@@ -1044,7 +1234,7 @@ s32 func_1516284C(u8 *arg0, s32 *arg1, s32 arg2, s32 arg3, s32 arg4,
                             (s32)arg5, (s32)arg6, arg7 + 0x20,
                             (s32)arg9, arg10);
     if (result != 0) {
-        func_10022EC0((u8 *)result + 0x18, values, 0x20);
+        func_10022EC0(((Func1516284CResult *)result)->unk_18, values, 0x20);
     }
     return result;
 }
@@ -1113,26 +1303,32 @@ void *func_1516295C(s32 arg0, u8 arg1, u8 arg2, u8 arg3, s16 arg4,
 }
 extern void (*D_8008B364[])(void *);
 
+typedef struct Func15162B28Arg0 {
+    /* 0x00 */ u8 unk_00[0x14];
+    /* 0x14 */ u8 *unk_14;
+    /* 0x18 */ Light6295CPayload unk_18;
+} Func15162B28Arg0;
+
 s32 func_15162B28(u8 *arg0) {
     u8 previous;
     s32 index;
     Light6295CPayload *state;
 
     previous = arg0[0x3C];
-    state = (Light6295CPayload *)(arg0 + 0x18);
+    state = &((Func15162B28Arg0 *)arg0)->unk_18;
     if (state->values[3] < state->values[4]) {
-        (*(u8 **)(arg0 + 0x14))[0x2F] = (u32)state->values[1];
+        ((Func15162B28Arg0 *)arg0)->unk_14[0x2F] = (u32)state->values[1];
         state->phase = 0;
     } else if (state->values[3] < state->values[5]) {
         f32 level = state->values[8] * (state->values[3] - state->values[4]);
-        (*(u8 **)(arg0 + 0x14))[0x2F] = (u32)(state->values[2] * level + state->values[1]);
+        ((Func15162B28Arg0 *)arg0)->unk_14[0x2F] = (u32)(state->values[2] * level + state->values[1]);
         state->phase = 1;
     } else if (state->values[3] < state->values[6]) {
-        (*(u8 **)(arg0 + 0x14))[0x2F] = (u32)state->values[0];
+        ((Func15162B28Arg0 *)arg0)->unk_14[0x2F] = (u32)state->values[0];
         state->phase = 2;
     } else {
         f32 level = 1.0f - state->values[8] * (state->values[3] - state->values[6]);
-        (*(u8 **)(arg0 + 0x14))[0x2F] = (u32)(state->values[2] * level + state->values[1]);
+        ((Func15162B28Arg0 *)arg0)->unk_14[0x2F] = (u32)(state->values[2] * level + state->values[1]);
         state->phase = 3;
     }
     if (previous != (u8)state->phase) {
@@ -1155,26 +1351,50 @@ s32 func_15162B28(u8 *arg0) {
 }
 void func_151403A8(void *, u8);
 
+typedef struct Func15162EF8Arg0 {
+    /* 0x00 */ u8 unk_00[0x12];
+    /* 0x12 */ u8 unk_12;
+    /* 0x13 */ u8 unk_13[0x35];
+    /* 0x48 */ u8 unk_48;
+} Func15162EF8Arg0;
+
+typedef struct Func15162EF8TempV0 {
+    /* 0x00 */ u8 unk_00[0x7C];
+    /* 0x7C */ s32 unk_7C;
+} Func15162EF8TempV0;
+
 void func_15162EF8(void *arg0) {
     s8 sp1C[12];
     u8 *temp_v0;
 
-    temp_v0 = func_151149AC(*(u8 *)((u8 *)arg0 + 0x48));
+    temp_v0 = func_151149AC(((Func15162EF8Arg0 *)arg0)->unk_48);
     if (temp_v0 != 0) {
-        *(s32 *)((u8 *)temp_v0 + 0x7C) |= 1;
+        ((Func15162EF8TempV0 *)temp_v0)->unk_7C |= 1;
     }
-    sp1C[0] = *(u8 *)((u8 *)arg0 + 0x12) - 0x15;
+    sp1C[0] = ((Func15162EF8Arg0 *)arg0)->unk_12 - 0x15;
     func_151403A8(sp1C, 0x24);
 }
+typedef struct Func15162F50Arg0 {
+    /* 0x00 */ u8 unk_00[0x12];
+    /* 0x12 */ u8 unk_12;
+    /* 0x13 */ u8 unk_13[0x35];
+    /* 0x48 */ u8 unk_48;
+} Func15162F50Arg0;
+
+typedef struct Func15162F50TempV0 {
+    /* 0x00 */ u8 unk_00[0x7C];
+    /* 0x7C */ s32 unk_7C;
+} Func15162F50TempV0;
+
 void func_15162F50(void *arg0) {
     s8 sp1C[12];
     u8 *temp_v0;
 
-    temp_v0 = func_151149AC(*(u8 *)((u8 *)arg0 + 0x48));
+    temp_v0 = func_151149AC(((Func15162F50Arg0 *)arg0)->unk_48);
     if (temp_v0 != 0) {
-        *(s32 *)((u8 *)temp_v0 + 0x7C) &= ~1;
+        ((Func15162F50TempV0 *)temp_v0)->unk_7C &= ~1;
     }
-    sp1C[0] = *(u8 *)((u8 *)arg0 + 0x12) - 0x15;
+    sp1C[0] = ((Func15162F50Arg0 *)arg0)->unk_12 - 0x15;
     func_151403A8(sp1C, 0x25);
 }
 extern f32 D_800A68F8[];
@@ -1202,6 +1422,11 @@ typedef struct Light62FACPayload {
     f32 field_2C;
     f32 field_30;
 } Light62FACPayload;
+
+typedef struct Func15162FACResult {
+    /* 0x00 */ u8 unk_00[0x18];
+    /* 0x18 */ u8 unk_18[0x4];
+} Func15162FACResult;
 
 void *func_15162FAC(s32 arg0, u8 arg1, u8 arg2, u8 arg3,
                     s16 arg4, s8 arg5, u8 arg6, s32 arg7) {
@@ -1232,7 +1457,7 @@ void *func_15162FAC(s32 arg0, u8 arg1, u8 arg2, u8 arg3,
     result = func_1516037C(&descriptor, arg0, 0x34,
                            arg6, arg7);
     if (result != 0) {
-        func_10022EC0((u8 *)result + 0x18, &payload, 0x34);
+        func_10022EC0(((Func15162FACResult *)result)->unk_18, &payload, 0x34);
     }
     return result;
 }
@@ -1294,6 +1519,11 @@ s32 func_151630F4(Light62FACObject *arg0) {
     }
     return 1;
 }
+typedef struct Func15163414Result {
+    /* 0x00 */ u8 unk_00[0x18];
+    /* 0x18 */ u8 unk_18[0x4];
+} Func15163414Result;
+
 s32 func_15163414(u8 *arg0, f32 *arg1, f32 *arg2, f32 *arg3, s8 arg4,
                   u8 arg5, u8 arg6, u8 arg7, u8 arg8, u8 arg9, u8 arg10,
                   u8 arg11, s32 arg12, u8 arg13, s32 arg14) {
@@ -1319,7 +1549,7 @@ s32 func_15163414(u8 *arg0, f32 *arg1, f32 *arg2, f32 *arg3, s8 arg4,
                             (s32)arg8, (s32)arg9, (s32)arg10, (s32)arg11,
                             arg12 + 0x10, (s32)arg13, arg14);
     if (result != 0) {
-        func_10022EC0((u8 *)result + 0x18, &payload, 0x10);
+        func_10022EC0(((Func15163414Result *)result)->unk_18, &payload, 0x10);
     }
     return result;
 }
@@ -1327,27 +1557,41 @@ typedef s32 (*LightUpdateCallback)(void *);
 
 extern LightUpdateCallback D_8008B36C[];
 
+typedef struct Func15163504Arg0 {
+    /* 0x00 */ u8 unk_00[0x14];
+    /* 0x14 */ void *unk_14;
+    /* 0x18 */ f32 *unk_18;
+    /* 0x1C */ f32 *unk_1C;
+    /* 0x20 */ f32 *unk_20;
+    /* 0x24 */ s8 unk_24;
+} Func15163504Arg0;
+
 s32 func_15163504(void *arg0) {
     s32 result;
     s8 *handler;
 
     result = 1;
-    handler = (s8 *)((u8 *)arg0 + 0x24);
-    *(s16 *)((u8 *)*(void **)((u8 *)arg0 + 0x14) + 0xE) = (s16)(s32)**(f32 **)((u8 *)arg0 + 0x18);
-    *(s16 *)((u8 *)*(void **)((u8 *)arg0 + 0x14) + 0x10) = (s16)(s32)**(f32 **)((u8 *)arg0 + 0x1C);
-    *(s16 *)((u8 *)*(void **)((u8 *)arg0 + 0x14) + 0x12) = (s16)(s32)**(f32 **)((u8 *)arg0 + 0x20);
-    if (*(s8 *)((u8 *)arg0 + 0x24) != -1) {
+    handler = (s8 *)&((Func15163504Arg0 *)arg0)->unk_24;
+    ((Func151604A0ObjectUnk14 *)((Func15163504Arg0 *)arg0)->unk_14)->unk_0E = (s16)(s32)*((Func15163504Arg0 *)arg0)->unk_18;
+    ((Func151604A0ObjectUnk14 *)((Func15163504Arg0 *)arg0)->unk_14)->unk_10 = (s16)(s32)*((Func15163504Arg0 *)arg0)->unk_1C;
+    ((Func151604A0ObjectUnk14 *)((Func15163504Arg0 *)arg0)->unk_14)->unk_12 = (s16)(s32)*((Func15163504Arg0 *)arg0)->unk_20;
+    if (((Func15163504Arg0 *)arg0)->unk_24 != -1) {
         return D_8008B36C[*handler](arg0);
     }
     return result;
 }
 extern void (*D_8008B370[])(void *, void *, u8);
 
+typedef struct Func151635A8Arg0 {
+    /* 0x00 */ u8 unk_00[0x25];
+    /* 0x25 */ u8 unk_25;
+} Func151635A8Arg0;
+
 void func_151635A8(void *arg0, void *arg1, u8 arg2) {
     u8 *handler;
 
-    handler = (u8 *)arg0 + 0x25;
-    if (D_8008B370[*(u8 *)((u8 *)arg0 + 0x25)] != 0) {
+    handler = (u8 *)&((Func151635A8Arg0 *)arg0)->unk_25;
+    if (D_8008B370[((Func151635A8Arg0 *)arg0)->unk_25] != 0) {
         D_8008B370[*handler](arg0, arg1, arg2);
     }
 }
@@ -1355,6 +1599,11 @@ extern f32 D_800A6964[];
 extern f32 D_800A699C[];
 extern f32 D_800A69D4[];
 extern f32 D_800A6B00;
+
+typedef struct Func15163604Result {
+    /* 0x00 */ u8 unk_00[0x18];
+    /* 0x18 */ u8 unk_18[0x4];
+} Func15163604Result;
 
 void *func_15163604(s32 arg0, u8 arg1, u8 arg2, s16 arg3, u8 arg4,
                     s32 arg5, u8 arg6, s32 arg7) {
@@ -1378,7 +1627,7 @@ void *func_15163604(s32 arg0, u8 arg1, u8 arg2, s16 arg3, u8 arg4,
     descriptor.field4 = arg2;
     result = func_1516037C(&descriptor, arg0, 0x10, arg6, arg7);
     if (result != 0) {
-        func_10022EC0((u8 *)result + 0x18, values, 0x10);
+        func_10022EC0(((Func15163604Result *)result)->unk_18, values, 0x10);
     }
     return result;
 }
@@ -1387,13 +1636,19 @@ f32 func_15144B68(f32);
 extern f32 D_800BE9A4;
 extern f32 D_800A6B04;
 
+typedef struct Func15163704Arg0 {
+    /* 0x00 */ u8 unk_00[0x14];
+    /* 0x14 */ u8 *unk_14;
+    /* 0x18 */ f32 unk_18;
+} Func15163704Arg0;
+
 s32 func_15163704(void *arg0) {
-    f32 *state = (f32 *)((u8 *)arg0 + 0x18);
+    f32 *state = &((Func15163704Arg0 *)arg0)->unk_18;
     f32 value;
     f32 angle;
 
     value = func_15047D60(state[2]);
-    (*(u8 **)((u8 *)arg0 + 0x14))[0x2F] = (u32)(state[1] * value + state[0]);
+    ((Func15163704Arg0 *)arg0)->unk_14[0x2F] = (u32)(state[1] * value + state[0]);
     state[2] += state[3] * D_800BE9A4;
     angle = func_15144B68(state[2]);
     state[2] = angle;
@@ -1435,25 +1690,52 @@ s32 func_151638E0(struct225 *arg0) {
     arg0->unk14->unk2F = temp_v1->unk4 + (temp_v1->unk8 * sp1C);
     return 1;
 }
+typedef struct Func151639D0Arg0 {
+    /* 0x00 */ u8 unk_00[0x14];
+    /* 0x14 */ u8 *unk_14;
+} Func151639D0Arg0;
+
+typedef struct Func151639D0Arg0Unk14 {
+    /* 0x00 */ u8 unk_00[0x9];
+    /* 0x09 */ s8 unk_09;
+} Func151639D0Arg0Unk14;
+
 void func_151639D0(void *arg0, s32 arg1, u8 arg2) {
     if (arg2 == 0x27) {
-        *(s8 *)(*(u8 **)((u8 *)arg0 + 0x14) + 9) = 1;
+        ((Func151639D0Arg0Unk14 *)((Func151639D0Arg0 *)arg0)->unk_14)->unk_09 = 1;
         return;
     }
     if (arg2 == 0x28) {
-        *(s8 *)(*(u8 **)((u8 *)arg0 + 0x14) + 9) = 0;
+        ((Func151639D0Arg0Unk14 *)((Func151639D0Arg0 *)arg0)->unk_14)->unk_09 = 0;
     }
 }
+typedef struct Func15163A18Arg0 {
+    /* 0x00 */ u8 unk_00[0x14];
+    /* 0x14 */ u8 *unk_14;
+} Func15163A18Arg0;
+
+typedef struct Func15163A18Arg0Unk14 {
+    /* 0x00 */ u8 unk_00[0x9];
+    /* 0x09 */ s8 unk_09;
+} Func15163A18Arg0Unk14;
+
 void func_15163A18(void *arg0, s32 arg1, u8 arg2) {
     if (arg2 == 0x27) {
-        *(s8 *)(*(u8 **)((u8 *)arg0 + 0x14) + 9) = 0;
+        ((Func15163A18Arg0Unk14 *)((Func15163A18Arg0 *)arg0)->unk_14)->unk_09 = 0;
         return;
     }
     if (arg2 == 0x28) {
-        *(s8 *)(*(u8 **)((u8 *)arg0 + 0x14) + 9) = 1;
+        ((Func15163A18Arg0Unk14 *)((Func15163A18Arg0 *)arg0)->unk_14)->unk_09 = 1;
     }
 }
 extern f32 D_800A697C, D_800A69B4, D_800A69EC, D_800A6B08;
+
+typedef struct Func15163A60Sp48 {
+    /* 0x00 */ u8 unk_00[0x10];
+    /* 0x10 */ s16 unk_10;
+    /* 0x12 */ s16 unk_12;
+    /* 0x14 */ s16 unk_14;
+} Func15163A60Sp48;
 
 s32 func_15163A60(u8 arg0, u8 arg1, s32 arg2) {
     s32 sp64;
@@ -1470,9 +1752,9 @@ s32 func_15163A60(u8 arg0, u8 arg1, s32 arg2) {
     values[1] = D_800A69B4;
     values[2] = func_150ADA68() * D_800A6B08;
     values[3] = D_800A69EC;
-    position[0] = *(s16 *)((u8 *)sp48 + 0x10);
-    position[1] = *(s16 *)((u8 *)sp48 + 0x12);
-    position[2] = *(s16 *)((u8 *)sp48 + 0x14);
+    position[0] = ((Func15163A60Sp48 *)sp48)->unk_10;
+    position[1] = ((Func15163A60Sp48 *)sp48)->unk_12;
+    position[2] = ((Func15163A60Sp48 *)sp48)->unk_14;
     sp5C.kind = 2;
     sp5C.flags = 0x11;
     sp5C.time = 0x12C;
@@ -1569,6 +1851,16 @@ typedef struct Light63DECState {
     f32 value;
 } Light63DECState;
 
+typedef struct Func15163DECArg0 {
+    /* 0x00 */ u8 unk_00[0x14];
+    /* 0x14 */ void *unk_14;
+} Func15163DECArg0;
+
+typedef struct Func15163DECArg0Unk14 {
+    /* 0x00 */ u8 unk_00[0x2F];
+    /* 0x2F */ s8 unk_2F;
+} Func15163DECArg0Unk14;
+
 void func_15163DEC(s32 arg0, s32 arg1) {
     Light63DECState *state = (Light63DECState *)arg1;
     f32 current;
@@ -1585,7 +1877,7 @@ void func_15163DEC(s32 arg0, s32 arg1) {
         }
     }
     state->value += (state->target - state->value) * state->weight;
-    *(s8 *)((u8 *)*(void **)((u8 *)arg0 + 0x14) + 0x2F) =
+    ((Func15163DECArg0Unk14 *)((Func15163DECArg0 *)arg0)->unk_14)->unk_2F =
         (s8)(u32)*(f32 *)&state->value;
 }
 s32 func_15163F50(void *arg0, void *arg1) {
@@ -1618,6 +1910,23 @@ typedef struct {
     LightOwnerLink link;
 } LightOwnerState;
 
+typedef struct Func15163FECTempV0 {
+    /* 0x00 */ u8 unk_00[0x4];
+    /* 0x04 */ u8 unk_04;
+} Func15163FECTempV0;
+
+typedef struct Func15163FECDst {
+    /* 0x00 */ u8 unk_00[0x4];
+    /* 0x04 */ u8 unk_04;
+} Func15163FECDst;
+
+typedef struct Func15163FECArg1 {
+    /* 0x00 */ u8 unk_00[0x4];
+    /* 0x04 */ s32 unk_04;
+    /* 0x08 */ u8 unk_08;
+    /* 0x09 */ u8 unk_09;
+} Func15163FECArg1;
+
 void func_15163FEC(void *arg0, void *arg1, u8 arg2) {
     void (*callback)(void *, void *, u8);
     s32 temp_t6;
@@ -1629,18 +1938,18 @@ void func_15163FEC(void *arg0, void *arg1, u8 arg2) {
         s32 temp_v1 = *(s32 *)arg1;
 
         if ((temp_v1 == *(s32 *)temp_v0) ||
-            (temp_v0[4] == *(u8 *)((u8 *)arg1 + 4))) {
+            (((Func15163FECTempV0 *)temp_v0)->unk_04 == *(u8 *)&((Func15163FECArg1 *)arg1)->unk_04)) {
             func_1516972C(arg0);
         }
     } else if (temp_t6 == 0x2D) {
         if (*(s32 *)arg1 == *(s32 *)temp_v0) {
-            *(s32 *)temp_v0 = *(s32 *)((u8 *)arg1 + 4);
-            *(u8 *)(temp_v0 + 4) = *(u8 *)((u8 *)arg1 + 9);
-        } else if (*(s32 *)((u8 *)arg1 + 4) == *(s32 *)temp_v0) {
+            *(s32 *)temp_v0 = ((Func15163FECArg1 *)arg1)->unk_04;
+            ((Func15163FECTempV0 *)temp_v0)->unk_04 = ((Func15163FECArg1 *)arg1)->unk_09;
+        } else if (((Func15163FECArg1 *)arg1)->unk_04 == *(s32 *)temp_v0) {
             u8 *dst = temp_v0;
 
             *(s32 *)dst = *(s32 *)arg1;
-            *(u8 *)(dst + 4) = *(u8 *)((u8 *)arg1 + 8);
+            ((Func15163FECDst *)dst)->unk_04 = ((Func15163FECArg1 *)arg1)->unk_08;
         }
     } else {
         callback = D_8008B374[*(u8 *)((u8 *)arg0 + 0x2D)];
@@ -1709,6 +2018,16 @@ void func_151640C0(void *arg0, void *arg1, u8 arg2) {
 }
 extern void (*D_8008B37C[])(void *, void *, u8);
 
+typedef struct Func15164134TempV0 {
+    /* 0x00 */ u8 unk_00[0x4];
+    /* 0x04 */ u8 unk_04;
+} Func15164134TempV0;
+
+typedef struct Func15164134Dst {
+    /* 0x00 */ u8 unk_00[0x4];
+    /* 0x04 */ u8 unk_04;
+} Func15164134Dst;
+
 void func_15164134(void *arg0, void *arg1, u8 arg2) {
     void (*callback)(void *, void *, u8);
     s32 temp_t6;
@@ -1720,18 +2039,18 @@ void func_15164134(void *arg0, void *arg1, u8 arg2) {
         s32 temp_v1 = *(s32 *)arg1;
 
         if ((temp_v1 == *(s32 *)temp_v0) ||
-            (temp_v0[4] == *(u8 *)((u8 *)arg1 + 4))) {
+            (((Func15164134TempV0 *)temp_v0)->unk_04 == *(u8 *)&((Func15163FECArg1 *)arg1)->unk_04)) {
             func_1516972C(arg0);
         }
     } else if (temp_t6 == 0x2D) {
         if (*(s32 *)arg1 == *(s32 *)temp_v0) {
-            *(s32 *)temp_v0 = *(s32 *)((u8 *)arg1 + 4);
-            *(u8 *)(temp_v0 + 4) = *(u8 *)((u8 *)arg1 + 9);
-        } else if (*(s32 *)((u8 *)arg1 + 4) == *(s32 *)temp_v0) {
+            *(s32 *)temp_v0 = ((Func15163FECArg1 *)arg1)->unk_04;
+            ((Func15164134TempV0 *)temp_v0)->unk_04 = ((Func15163FECArg1 *)arg1)->unk_09;
+        } else if (((Func15163FECArg1 *)arg1)->unk_04 == *(s32 *)temp_v0) {
             u8 *dst = temp_v0;
 
             *(s32 *)dst = *(s32 *)arg1;
-            *(u8 *)(dst + 4) = *(u8 *)((u8 *)arg1 + 8);
+            ((Func15164134Dst *)dst)->unk_04 = ((Func15163FECArg1 *)arg1)->unk_08;
         }
     } else {
         callback = D_8008B37C[*(u8 *)((u8 *)arg0 + 0x3D)];
@@ -1740,6 +2059,11 @@ void func_15164134(void *arg0, void *arg1, u8 arg2) {
         }
     }
 }
+typedef struct Func15164208Result {
+    /* 0x00 */ u8 unk_00[0x18];
+    /* 0x18 */ u8 unk_18[0x4];
+} Func15164208Result;
+
 void *func_15164208(s32 arg0, u8 arg1, u8 arg2, s32 arg3) {
     void *result;
     GameLightDescriptor sp2C;
@@ -1757,18 +2081,29 @@ void *func_15164208(s32 arg0, u8 arg1, u8 arg2, s32 arg3) {
     sp2C.field4 = 0x27;
     result = func_1516037C(&sp2C, arg0, 8, arg2, arg3);
     if (result != 0) {
-        func_10022EC0((u8 *)result + 0x18, &payload, 8);
+        func_10022EC0(((Func15164208Result *)result)->unk_18, &payload, 8);
     }
     return result;
 }
 extern f32 D_800A6B10;
 
+typedef struct Func1516429CArg0 {
+    /* 0x00 */ u8 unk_00[0x14];
+    /* 0x14 */ void *unk_14;
+    /* 0x18 */ f32 unk_18;
+} Func1516429CArg0;
+
+typedef struct Func1516429CArg0Unk14 {
+    /* 0x00 */ u8 unk_00[0x2F];
+    /* 0x2F */ s8 unk_2F;
+} Func1516429CArg0Unk14;
+
 s32 func_1516429C(void *arg0) {
     f32 value;
 
-    *(s8 *)((u8 *)*(void **)((u8 *)arg0 + 0x14) + 0x2F) = (s8)(u32)*(f32 *)((u8 *)arg0 + 0x18);
-    value = *(f32 *)((u8 *)arg0 + 0x18);
-    *(f32 *)((u8 *)arg0 + 0x18) = value - (value * D_800A6B10);
+    ((Func1516429CArg0Unk14 *)((Func1516429CArg0 *)arg0)->unk_14)->unk_2F = (s8)(u32)((Func1516429CArg0 *)arg0)->unk_18;
+    value = ((Func1516429CArg0 *)arg0)->unk_18;
+    ((Func1516429CArg0 *)arg0)->unk_18 = value - (value * D_800A6B10);
     return 1;
 }
 void func_1516434C(void *arg0, void *arg1, u8 arg2) {
@@ -1783,8 +2118,13 @@ void func_1516434C(void *arg0, void *arg1, u8 arg2) {
         *(u8 *)((u8 *)*(void **)((u8 *)arg0 + 0x14) + 7) = *(u8 *)((u8 *)arg1 + 7);
     }
 }
+typedef struct Func151643A8Arg0 {
+    /* 0x00 */ u8 unk_00[0x18];
+    /* 0x18 */ u8 unk_18[0x4];
+} Func151643A8Arg0;
+
 void func_151643A8(void *arg0, u8 arg1, u8 arg2) {
-    u8 *state = (u8 *)arg0 + 0x18;
+    u8 *state = ((Func151643A8Arg0 *)arg0)->unk_18;
 
     if (arg2 == 0x40) {
         state[0x24] |= 1;
@@ -1811,17 +2151,36 @@ void func_1516441C(void *arg0, void *arg1) {
 }
 void func_151644F4(void *arg0, void *arg1, s32 arg2, f32 arg3, f32 arg4);
 
+typedef struct Func151644A8Arg0 {
+    /* 0x00 */ u8 unk_00[0x18];
+    /* 0x18 */ s32 unk_18;
+    /* 0x1C */ f32 unk_1C;
+    /* 0x20 */ void *unk_20;
+    /* 0x24 */ u8 unk_24[0x4];
+} Func151644A8Arg0;
+
+typedef struct Func151644A8TempV0 {
+    /* 0x00 */ f32 unk_00;
+    /* 0x04 */ u8 unk_04[0x4];
+    /* 0x08 */ f32 unk_08;
+} Func151644A8TempV0;
+
 s32 func_151644A8(void *arg0) {
     f32 temp_fv0;
     void *temp_v0;
 
-    temp_v0 = *(void **)((u8 *)arg0 + 0x20);
-    temp_fv0 = *(f32 *)((u8 *)arg0 + 0x1C);
-    func_151644F4(arg0, (u8 *)arg0 + 0x24, *(s32 *)((u8 *)arg0 + 0x18), *(f32 *)((u8 *)temp_v0 + 0) * temp_fv0, *(f32 *)((u8 *)temp_v0 + 8) * temp_fv0);
+    temp_v0 = ((Func151644A8Arg0 *)arg0)->unk_20;
+    temp_fv0 = ((Func151644A8Arg0 *)arg0)->unk_1C;
+    func_151644F4(arg0, ((Func151644A8Arg0 *)arg0)->unk_24, ((Func151644A8Arg0 *)arg0)->unk_18, ((Func151644A8TempV0 *)temp_v0)->unk_00 * temp_fv0, ((Func151644A8TempV0 *)temp_v0)->unk_08 * temp_fv0);
     return 1;
 }
 void func_150A7960(void *, f32, f32, f32, f32 *, f32 *, f32 *);
 void func_150A8050(void *, f32, f32, f32);
+
+typedef struct Func151644F4Arg0 {
+    /* 0x00 */ u8 unk_00[0x14];
+    /* 0x14 */ u8 *unk_14;
+} Func151644F4Arg0;
 
 void func_151644F4(void *arg0, void *arg1, s32 arg2, f32 arg3, f32 arg4) {
     struct {
@@ -1838,9 +2197,9 @@ void func_151644F4(void *arg0, void *arg1, s32 arg2, f32 arg3, f32 arg4) {
     locals.input[2] = ((f32 *)arg1)[2];
     func_150A7960(locals.matrix, 0.0f, *(f32 *)&arg2, 0.0f,
                   &locals.output[0], &locals.output[1], &locals.output[2]);
-    *(s16 *)(*(u8 **)((u8 *)arg0 + 0x14) + 0xE) = (s16)(s32)locals.output[0];
-    *(s16 *)(*(u8 **)((u8 *)arg0 + 0x14) + 0x10) = (s16)(s32)locals.output[1];
-    *(s16 *)(*(u8 **)((u8 *)arg0 + 0x14) + 0x12) = (s16)(s32)locals.output[2];
+    ((Func151604A0ObjectUnk14 *)((Func151644F4Arg0 *)arg0)->unk_14)->unk_0E = (s16)(s32)locals.output[0];
+    ((Func151604A0ObjectUnk14 *)((Func151644F4Arg0 *)arg0)->unk_14)->unk_10 = (s16)(s32)locals.output[1];
+    ((Func151604A0ObjectUnk14 *)((Func151644F4Arg0 *)arg0)->unk_14)->unk_12 = (s16)(s32)locals.output[2];
 }
 extern u8 D_800886F0[3];
 extern u8 D_800886F4[3];

@@ -1157,6 +1157,61 @@ changed the code of the two functions it was toggled in during the same round
 codegen in about a quarter of functions, so it belongs at the start of a
 rewrite, not in a cleanup pass after the bytes match.
 
+### Clearing R4 in matched functions
+
+`r4-convert` rewrites the fixed-offset accesses that rule R4 reports in
+already-matched C as struct member accesses, and keeps a rewrite only where
+the unit's object does not change:
+
+```sh
+./conker r4-convert --plan src/done/game/<unit>.c       # what it would rewrite and what it leaves; no compiler
+./conker r4-convert --dry-run src/done/game/<unit>.c    # run the byte gate, write nothing
+./conker r4-convert src/done/game/<unit>.c...           # rewrite, one function at a time
+./conker r4-convert --partial src/done/game/<unit>.c    # also keep the provable part of a function that fails
+```
+
+- **What is rewritten.** `*(T *)(p + N)`, `*(T *)((u8 *)p + N)`,
+  `(T *)(p + N)`, `(u8 *)p + N` and `((u8 *)p)[N]`. Where `p` already has a
+  struct type with a member at `N`, the access becomes that member
+  (`p->speed`, `p->counts[2]`, `&p->pos`). Otherwise it becomes a member of a
+  generated unit-local struct placed above the function, with `unk_<HEX>`
+  members and `u8 unk_<HEX>[n]` arrays for the ranges nothing reads:
+  `((Func1512317CArg0 *)arg0)->unk_2C`. A read of a member at another width
+  keeps a cast (`*(u16 *)&x->unk_04`). `p[N]` on a byte pointer that gets a
+  struct, and offsets from a pointer loaded from memory, are rewritten with it.
+- **One struct per pointer.** A generated struct describes one pointer of one
+  function, or one global for the whole unit. Generated structs of a unit that
+  come out with the same three or more members are emitted once. Nothing else
+  is inferred across functions, and a base that the source already casts to a
+  struct of the unit keeps that struct on later runs. A global that any
+  declaration in `src/` or `include/` gives a struct type gets no second
+  struct; neither does a pointer whose struct type is incomplete, defined later
+  in the file or has no member at the offset. The report names each such access
+  with its reason; those are the manual part of the unit's structural pass.
+- **The byte gate.** The unit is compiled as it stands and after the rewrite
+  with the project compiler, and the two objects are compared: every loaded
+  section, every relocation by symbol name and every defined symbol
+  (`.mdebug` and `.reginfo` are not compared; a new compiler warning also
+  fails). If all functions together change nothing, that is the result.
+  Otherwise functions are added one at a time, first with every access, then
+  without the `p[N]` accesses, then with only what the rule reports; a function
+  that still changes the object is left exactly as it was and listed as
+  `reverted`. The gate runs in the toolchain container; the host writes the
+  proven source and prints, per unit, R4 findings and functions matched under
+  the rules before and after. `build/us/r4-convert/report.json` keeps the
+  per-function record and the object digest.
+- **After a run.** Read the diff, then run `./conker game-build` (or
+  `./conker build` for main and debugger units) once per batch; commit the
+  rewrite separately from any match. Parameters keep their declared type, so a
+  rewritten body casts at each use. Giving the parameter the struct type is a
+  prototype change and follows the [shared declaration rules](#shared-function-declarations).
+
+The pilot over ten complete `src/done/game` units rewrote 200 of 239 functions
+with R4 findings completely (1,559 findings to 396), left 11 partly rewritten
+and 3 untouched for the reasons above, and reverted 25 whose bytes changed
+([record](evidence/matching/r4_member_conversion_pilot.md)). In 18 of those 25
+a single access is what the bytes need as written, which `--partial` reports.
+
 ### Edit completion before verification
 
 Follow the [edit and recheck rules](../CONTRIBUTING.md#match-a-function).

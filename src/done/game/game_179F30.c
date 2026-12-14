@@ -16,10 +16,17 @@ enum {
 
 extern s32 D_800BE9F0;
 
+typedef struct Func1514CA80Arg0 {
+    /* 0x00 */ u8 unk_00[0x4];
+    /* 0x04 */ u8 unk_04;
+    /* 0x05 */ u8 unk_05[0x36];
+    /* 0x3B */ u8 unk_3B;
+} Func1514CA80Arg0;
+
 s32 func_1514CA80(void *arg0, s32 *arg1, s32 *arg2, s32 *arg3) {
     u8 flags = 0;
 
-    switch (*((u8 *)arg0 + 4)) {
+    switch (((Func1514CA80Arg0 *)arg0)->unk_04) {
         case 94:
             *arg3 = 0x19;
             flags |= 4;
@@ -142,7 +149,7 @@ s32 func_1514CA80(void *arg0, s32 *arg1, s32 *arg2, s32 *arg3) {
         case 43:
             *arg2 = 0x15;
             flags |= 2;
-            if (*((u8 *)arg0 + 4) == 0x9C || *((u8 *)arg0 + 4) == 0x9D) {
+            if (((Func1514CA80Arg0 *)arg0)->unk_04 == 0x9C || ((Func1514CA80Arg0 *)arg0)->unk_04 == 0x9D) {
                 *arg1 = 0;
                 flags |= 1;
             }
@@ -150,7 +157,7 @@ s32 func_1514CA80(void *arg0, s32 *arg1, s32 *arg2, s32 *arg3) {
         case 29:
             *arg2 = 0x14;
             flags |= 2;
-            if (*((u8 *)arg0 + 0x3B) == 9) {
+            if (((Func1514CA80Arg0 *)arg0)->unk_3B == 9) {
                 *arg1 = 0;
                 flags |= 1;
             }
@@ -158,7 +165,7 @@ s32 func_1514CA80(void *arg0, s32 *arg1, s32 *arg2, s32 *arg3) {
         case 0:
             *arg2 = 0x10;
             flags |= 2;
-            if (*((u8 *)arg0 + 0x3B) == 1) {
+            if (((Func1514CA80Arg0 *)arg0)->unk_3B == 1) {
                 *arg1 = 0;
                 flags |= 1;
             }
@@ -166,7 +173,7 @@ s32 func_1514CA80(void *arg0, s32 *arg1, s32 *arg2, s32 *arg3) {
         case 44:
             *arg2 = 0x11;
             flags |= 2;
-            if (*((u8 *)arg0 + 0x3B) == 1) {
+            if (((Func1514CA80Arg0 *)arg0)->unk_3B == 1) {
                 *arg1 = 0;
                 flags |= 1;
             }
@@ -174,7 +181,7 @@ s32 func_1514CA80(void *arg0, s32 *arg1, s32 *arg2, s32 *arg3) {
         case 35:
             *arg2 = 0xF;
             flags |= 2;
-            if (*((u8 *)arg0 + 0x3B) == 1) {
+            if (((Func1514CA80Arg0 *)arg0)->unk_3B == 1) {
                 *arg1 = 0;
                 flags |= 1;
             }
@@ -182,7 +189,7 @@ s32 func_1514CA80(void *arg0, s32 *arg1, s32 *arg2, s32 *arg3) {
         case 47:
             *arg2 = 0x12;
             flags |= 2;
-            if (*((u8 *)arg0 + 0x3B) == 1) {
+            if (((Func1514CA80Arg0 *)arg0)->unk_3B == 1) {
                 *arg1 = 0;
                 flags |= 1;
             }
@@ -190,7 +197,7 @@ s32 func_1514CA80(void *arg0, s32 *arg1, s32 *arg2, s32 *arg3) {
         case 53:
             *arg2 = 0x13;
             flags |= 2;
-            if (*((u8 *)arg0 + 0x3B) == 1) {
+            if (((Func1514CA80Arg0 *)arg0)->unk_3B == 1) {
                 *arg1 = 0;
                 flags |= 1;
             }
@@ -198,7 +205,7 @@ s32 func_1514CA80(void *arg0, s32 *arg1, s32 *arg2, s32 *arg3) {
         case 40:
             *arg2 = 0xE;
             flags |= 2;
-            if (*((u8 *)arg0 + 0x3B) == 1) {
+            if (((Func1514CA80Arg0 *)arg0)->unk_3B == 1) {
                 *arg1 = 0;
                 flags |= 1;
             }
@@ -206,7 +213,7 @@ s32 func_1514CA80(void *arg0, s32 *arg1, s32 *arg2, s32 *arg3) {
         case 27:
             *arg2 = 0xA;
             flags |= 2;
-            if (*((u8 *)arg0 + 0x3B) == 1) {
+            if (((Func1514CA80Arg0 *)arg0)->unk_3B == 1) {
                 *arg1 = 0;
                 flags |= 1;
             }
@@ -214,7 +221,7 @@ s32 func_1514CA80(void *arg0, s32 *arg1, s32 *arg2, s32 *arg3) {
         case 30:
             *arg2 = 0xB;
             flags |= 2;
-            if (*((u8 *)arg0 + 0x3B) == 1) {
+            if (((Func1514CA80Arg0 *)arg0)->unk_3B == 1) {
                 *arg1 = 0;
                 flags |= 1;
             }
@@ -222,7 +229,7 @@ s32 func_1514CA80(void *arg0, s32 *arg1, s32 *arg2, s32 *arg3) {
         case 38:
             *arg2 = 0xC;
             flags |= 2;
-            if (*((u8 *)arg0 + 0x3B) == 1) {
+            if (((Func1514CA80Arg0 *)arg0)->unk_3B == 1) {
                 *arg1 = 0;
                 flags |= 1;
             }
@@ -230,7 +237,7 @@ s32 func_1514CA80(void *arg0, s32 *arg1, s32 *arg2, s32 *arg3) {
         case 28:
             *arg2 = 0xD;
             flags |= 2;
-            if (*((u8 *)arg0 + 0x3B) == 1) {
+            if (((Func1514CA80Arg0 *)arg0)->unk_3B == 1) {
                 *arg1 = 0;
                 flags |= 1;
             }
@@ -238,7 +245,7 @@ s32 func_1514CA80(void *arg0, s32 *arg1, s32 *arg2, s32 *arg3) {
         case 14:
             *arg2 = 7;
             flags |= 2;
-            switch (*((u8 *)arg0 + 0x3B)) {
+            switch (((Func1514CA80Arg0 *)arg0)->unk_3B) {
                 case 8:
                     *arg1 = 0;
                     flags |= 1;
@@ -252,7 +259,7 @@ s32 func_1514CA80(void *arg0, s32 *arg1, s32 *arg2, s32 *arg3) {
         case 4:
             *arg2 = 6;
             flags |= 2;
-            if (*((u8 *)arg0 + 0x3B) == 1) {
+            if (((Func1514CA80Arg0 *)arg0)->unk_3B == 1) {
                 *arg1 = 0;
                 flags |= 1;
             }
@@ -260,7 +267,7 @@ s32 func_1514CA80(void *arg0, s32 *arg1, s32 *arg2, s32 *arg3) {
         case 7:
             *arg2 = 5;
             flags |= 2;
-            if (*((u8 *)arg0 + 0x3B) == 0x10) {
+            if (((Func1514CA80Arg0 *)arg0)->unk_3B == 0x10) {
                 *arg1 = 0;
                 flags |= 1;
             }
@@ -272,7 +279,7 @@ s32 func_1514CA80(void *arg0, s32 *arg1, s32 *arg2, s32 *arg3) {
         case 2:
             *arg2 = 0;
             flags |= 2;
-            switch (*((u8 *)arg0 + 0x3B)) {
+            switch (((Func1514CA80Arg0 *)arg0)->unk_3B) {
                 case 9:
                     *arg1 = 0;
                     flags |= 1;
@@ -297,7 +304,7 @@ s32 func_1514CA80(void *arg0, s32 *arg1, s32 *arg2, s32 *arg3) {
         case 10:
             *arg2 = 1;
             flags |= 2;
-            switch (*((u8 *)arg0 + 0x3B)) {
+            switch (((Func1514CA80Arg0 *)arg0)->unk_3B) {
                 case 6:
                     *arg1 = 0;
                     flags |= 1;
@@ -343,7 +350,7 @@ s32 func_1514CA80(void *arg0, s32 *arg1, s32 *arg2, s32 *arg3) {
         case 16:
             *arg2 = 4;
             flags |= 2;
-            if (*((u8 *)arg0 + 0x3B) == 6) {
+            if (((Func1514CA80Arg0 *)arg0)->unk_3B == 6) {
                 *arg1 = 0;
                 flags |= 1;
             }
@@ -351,7 +358,7 @@ s32 func_1514CA80(void *arg0, s32 *arg1, s32 *arg2, s32 *arg3) {
         case 20:
             *arg2 = 8;
             flags |= 2;
-            if (*((u8 *)arg0 + 0x3B) == 0x10) {
+            if (((Func1514CA80Arg0 *)arg0)->unk_3B == 0x10) {
                 *arg1 = 0;
                 flags |= 1;
             }
@@ -359,7 +366,7 @@ s32 func_1514CA80(void *arg0, s32 *arg1, s32 *arg2, s32 *arg3) {
         case 23:
             *arg2 = 9;
             flags |= 2;
-            if (*((u8 *)arg0 + 0x3B) == 1) {
+            if (((Func1514CA80Arg0 *)arg0)->unk_3B == 1) {
                 *arg1 = 0;
                 flags |= 1;
             }
@@ -377,6 +384,11 @@ extern u8 D_800A5ED8[];
 extern u8 D_800CC2D0[];
 extern u8 D_800BE616;
 
+typedef struct Func1514D15CArg0 {
+    /* 0x000 */ u8 unk_00[0x2F4];
+    /* 0x2F4 */ s32 unk_2F4;
+} Func1514D15CArg0;
+
 s32 func_1514D15C(u8 *arg0) {
     s32 first;
     s32 second;
@@ -389,7 +401,7 @@ s32 func_1514D15C(u8 *arg0) {
     first = -1;
     second = -1;
     third = -1;
-    if (*(s32 *)(arg0 + 0x2F4) != 0) {
+    if (((Func1514D15CArg0 *)arg0)->unk_2F4 != 0) {
         return 0;
     }
     actorIndex = ((s32)arg0 - (s32)D_800CC2D0) / 0x32C;
@@ -441,6 +453,11 @@ typedef struct {
 extern void (*D_8008AB58[])(s32);
 extern Game179F30DispatchEntry *D_8008ABE8[];
 
+typedef struct Func1514D310Arg0 {
+    /* 0x000 */ u8 unk_00[0x2F4];
+    /* 0x2F4 */ Game179F30Node *unk_2F4;
+} Func1514D310Arg0;
+
 s32 func_1514D310(void *arg0) {
     Game179F30Node *node;
     Game179F30Node *next;
@@ -448,7 +465,7 @@ s32 func_1514D310(void *arg0) {
     Game179F30DispatchEntry **entries;
 
     sentinel = -1;
-    node = *(Game179F30Node **)((u8 *)arg0 + 0x2F4);
+    node = ((Func1514D310Arg0 *)arg0)->unk_2F4;
     if (node != 0) {
         entries = D_8008ABE8;
         do {
@@ -466,12 +483,17 @@ s32 func_1514D310(void *arg0) {
 s32 func_1514D4B8(s16, s16);
 extern s32 (*D_8008AB64[])(s32, s32, s32);
 
+typedef struct Func1514D3B0Arg0 {
+    /* 0x000 */ u8 unk_00[0x2F4];
+    /* 0x2F4 */ Game179F30Node *unk_2F4;
+} Func1514D3B0Arg0;
+
 s32 func_1514D3B0(void *arg0, s16 arg1, s32 arg2, s32 arg3) {
     s32 result;
     Game179F30Node *node;
 
     result = 0;
-    node = *(Game179F30Node **)((u8 *)arg0 + 0x2F4);
+    node = ((Func1514D3B0Arg0 *)arg0)->unk_2F4;
     while (node != 0) {
         if (arg1 == node->dispatch_index ||
             func_1514D4B8(*(s16 *)((u8 *)D_8008ABE8[arg1] + 4), node->dispatch_index) != 0) {
@@ -529,13 +551,22 @@ typedef struct {
     u8 pad55[3];
 } Game179F30SetupTail;
 
+typedef struct Func1514D564Arg0 {
+    /* 0x00 */ u8 unk_00[0x14];
+    /* 0x14 */ f32 unk_14;
+    /* 0x18 */ f32 unk_18;
+    /* 0x1C */ f32 unk_1C;
+    /* 0x20 */ u8 unk_20[0x1B];
+    /* 0x3B */ u8 unk_3B;
+} Func1514D564Arg0;
+
 void func_1514D564(u8 *arg0) {
     Game179F30SetupTail tail;
     s32 temp_v0;
     Game179F30SetupHead head;
 
     head.sp1C = arg0;
-    head.sp20 = arg0[0x3B];
+    head.sp20 = ((Func1514D564Arg0 *)arg0)->unk_3B;
     head.sp21 = 6;
     tail.sp4C = 1;
     head.sp24 = 0.0f;
@@ -544,9 +575,9 @@ void func_1514D564(u8 *arg0) {
     tail.sp34 = D_800A5DE4;
     tail.sp38 = D_800A5DE8;
     tail.sp3C = D_800A5DEC;
-    tail.sp40 = *(f32 *)(arg0 + 0x14);
-    tail.sp44 = *(f32 *)(arg0 + 0x18);
-    tail.sp48 = *(f32 *)(arg0 + 0x1C);
+    tail.sp40 = ((Func1514D564Arg0 *)arg0)->unk_14;
+    tail.sp44 = ((Func1514D564Arg0 *)arg0)->unk_18;
+    tail.sp48 = ((Func1514D564Arg0 *)arg0)->unk_1C;
     tail.sp54 = 1;
     tail.sp50 = D_800A5DF0;
     temp_v0 = func_150C5370(&tail.sp34, 0x14);
@@ -618,6 +649,11 @@ typedef struct {
         s8 sp123;
 } Game179F30D64CSetup;
 
+typedef struct Func1514D64CArg0 {
+    /* 0x00 */ u8 unk_00[0x3B];
+    /* 0x3B */ u8 unk_3B;
+} Func1514D64CArg0;
+
 void func_1514D64C(void *arg0) {
     s32 allocated;
     Game179F30D64CSetup setup;
@@ -648,7 +684,7 @@ void func_1514D64C(void *arg0) {
     setup.spE4 = 0.75f;
     setup.spE8 = 0.25f;
     setup.spEC = 0.000001f;
-    setup.sp71 = *(u8 *)((u8 *)arg0 + 0x3B);
+    setup.sp71 = ((Func1514D64CArg0 *)arg0)->unk_3B;
     setup.sp6C = arg0;
     setup.sp54 = 0.0f;
     setup.sp58 = 0.0f;
@@ -691,7 +727,7 @@ void func_1514D64C(void *arg0) {
     setup.spE8 = 0.6f;
     setup.spD8 = 16.0f;
     setup.spEC = 0.000001f;
-    setup.sp71 = *(u8 *)((u8 *)arg0 + 0x3B);
+    setup.sp71 = ((Func1514D64CArg0 *)arg0)->unk_3B;
     setup.sp6C = arg0;
     setup.sp70 = 5;
     setup.sp120 = 0;
@@ -840,32 +876,57 @@ void func_1514DC38(void *arg0) {
 void func_1514DC5C(void *arg0) {
     func_151D0F60(arg0, 0, 0xFF, 1);
 }
+typedef struct Func1514DC84Arg0 {
+    /* 0x00 */ u8 unk_00[0x94];
+    /* 0x94 */ u32 unk_94;
+} Func1514DC84Arg0;
+
 void func_1514DC84(u8 *arg0) {
-    *(u32 *)(arg0 + 0x94) |= 2;
+    ((Func1514DC84Arg0 *)arg0)->unk_94 |= 2;
 }
+typedef struct Func1514DC98Arg0 {
+    /* 0x00 */ u8 unk_00[0x94];
+    /* 0x94 */ u32 unk_94;
+} Func1514DC98Arg0;
+
 void func_1514DC98(u8 *arg0) {
-    *(u32 *)(arg0 + 0x94) |= 0x710;
+    ((Func1514DC98Arg0 *)arg0)->unk_94 |= 0x710;
 }
 void func_1514DCAC(void *arg0);
 
 void *func_15083568(void *, s32, s32, s32);
 
+typedef struct Func1514DCACParentActor {
+    /* 0x00 */ u8 unk_00[0x9C];
+    /* 0x9C */ s32 unk_9C;
+} Func1514DCACParentActor;
+
 /* Descriptive role: actor_request_attachment_actions_35_and_68.
  * Evidence: docs/evidence/assets/naming/model_resource_role_names.md.
  */
 void func_1514DCAC(void *parentActor) {
-    *(s32 *)((u8 *)parentActor + 0x9C) = 0x6000;
+    ((Func1514DCACParentActor *)parentActor)->unk_9C = 0x6000;
     func_15083568(parentActor, ACTION_SELECTOR_35, 0x3F800000, 0);
     func_15083568(parentActor, ACTION_SELECTOR_68, 0x3F800000, 0);
 }
 void *func_15083568(void *arg0, s32 arg1, s32 arg2, s32 arg3);
 
+typedef struct Func1514DCF4TempV0 {
+    /* 0x00 */ u8 unk_00[0x94];
+    /* 0x94 */ s8 unk_94;
+} Func1514DCF4TempV0;
+
+typedef struct Func1514DCF4Arg0 {
+    /* 0x000 */ u8 unk_00[0x31C];
+    /* 0x31C */ void *unk_31C;
+} Func1514DCF4Arg0;
+
 void func_1514DCF4(void *arg0) {
     void *temp_v0;
 
-    temp_v0 = *(void **)((u8 *)arg0 + 0x31C);
+    temp_v0 = ((Func1514DCF4Arg0 *)arg0)->unk_31C;
     if (temp_v0 != 0) {
-        *(s8 *)((u8 *)temp_v0 + 0x94) = 1;
+        ((Func1514DCF4TempV0 *)temp_v0)->unk_94 = 1;
     }
     func_15083568(arg0, 0x17, 0x3F800000, 0);
 }
@@ -919,6 +980,11 @@ extern u8 D_800A58C4[];
 extern f32 D_800A5E04;
 extern u8 D_800BE9B4;
 
+typedef struct Func1514DE94Effect {
+    /* 0x00 */ u8 unk_00[0x38];
+    /* 0x38 */ s32 unk_38;
+} Func1514DE94Effect;
+
 void func_1514DE94(s32 arg0) {
     void *effect;
 
@@ -926,7 +992,7 @@ void func_1514DE94(s32 arg0) {
                   2, 0x12C, 0xFF, 0xFF, 0xFF, 0xFF, 0, 1, 1, 0xFF, 1);
     effect = func_15083568((void *)arg0, 0x3C, 0x3F800000, 0);
     if (D_800BE9B4 == 0) {
-        *(s32 *)((u8 *)effect + 0x38) = 0x960;
+        ((Func1514DE94Effect *)effect)->unk_38 = 0x960;
     }
     effect = func_15160A58((void *)arg0, 0, D_800A58C4, 2, 0x12C,
                            0xB, 0xFF, 0xFF, 0xFF, 2, 0, -1, 0, 0,
@@ -935,12 +1001,24 @@ void func_1514DE94(s32 arg0) {
 }
 /* Call context: func_15083FB0: unique active project prototype */
 
+typedef struct Func1514DFD0Arg0 {
+    /* 0x000 */ u8 unk_00[0x65];
+    /* 0x065 */ s8 unk_65;
+    /* 0x066 */ u8 unk_66[0x9B];
+    /* 0x101 */ u8 unk_101;
+} Func1514DFD0Arg0;
+
 void func_1514DFD0(void *arg0) {
-    *(s8 *)((u8 *)arg0 + 0x65) = (s8) (func_15083FB0(9U) + 1);
-    *(u8 *)((u8 *)arg0 + 0x101) = (u8) (*(u8 *)((u8 *)arg0 + 0x101) | 0x34);
+    ((Func1514DFD0Arg0 *)arg0)->unk_65 = (s8) (func_15083FB0(9U) + 1);
+    ((Func1514DFD0Arg0 *)arg0)->unk_101 = (u8) (((Func1514DFD0Arg0 *)arg0)->unk_101 | 0x34);
 }
 extern f32 D_800A5E08;
 extern f32 D_800A5E0C;
+
+typedef struct Func1514E00CArg0 {
+    /* 0x00 */ u8 unk_00[0x3B];
+    /* 0x3B */ u8 unk_3B;
+} Func1514E00CArg0;
 
 void func_1514E00C(void *arg0) {
     struct {
@@ -1023,7 +1101,7 @@ void func_1514E00C(void *arg0) {
     setup.spBC = 0.5f;
     setup.spC0 = 0.5f;
     setup.spC4 = D_800A5E08;
-    setup.sp49 = *(u8 *)((u8 *)arg0 + 0x3B);
+    setup.sp49 = ((Func1514E00CArg0 *)arg0)->unk_3B;
     setup.sp2C = 35.0f;
     setup.sp30 = 27.0f;
     setup.sp38 = 35.0f;
@@ -1044,6 +1122,11 @@ void func_1514E00C(void *arg0) {
 
 extern f32 D_800A5E10;
 extern f32 D_800A5E14;
+
+typedef struct Func1514E194Arg0 {
+    /* 0x00 */ u8 unk_00[0x3B];
+    /* 0x3B */ u8 unk_3B;
+} Func1514E194Arg0;
 
 void func_1514E194(void *arg0) {
     struct {
@@ -1126,7 +1209,7 @@ void func_1514E194(void *arg0) {
     setup.spBC = 0.5f;
     setup.spC0 = 0.5f;
     setup.spC4 = D_800A5E10;
-    setup.sp49 = *(u8 *)((u8 *)arg0 + 0x3B);
+    setup.sp49 = ((Func1514E194Arg0 *)arg0)->unk_3B;
     setup.sp2C = 35.0f;
     setup.sp30 = 27.0f;
     setup.sp38 = 35.0f;
@@ -1147,6 +1230,11 @@ void func_1514E194(void *arg0) {
 
 extern f32 D_800A5E18;
 extern f32 D_800A5E1C;
+
+typedef struct Func1514E31CArg0 {
+    /* 0x00 */ u8 unk_00[0x3B];
+    /* 0x3B */ u8 unk_3B;
+} Func1514E31CArg0;
 
 void func_1514E31C(void *arg0) {
     struct {
@@ -1229,7 +1317,7 @@ void func_1514E31C(void *arg0) {
     setup.spDC = 25.0f;
     setup.spEC = D_800A5E18;
     setup.spF4 = D_800A5E1C;
-    setup.sp79 = *(u8 *)((u8 *)arg0 + 0x3B);
+    setup.sp79 = ((Func1514E31CArg0 *)arg0)->unk_3B;
     setup.sp5C = 0.0f;
     setup.sp60 = 0.0f;
     setup.sp68 = 0.0f;
@@ -1324,23 +1412,28 @@ void func_1514E850(void *arg0) {
 void func_1514E87C(void *arg0) {
     func_1515F10C(arg0);
 }
+typedef struct Func1514E89CArg0 {
+    /* 0x00 */ u8 unk_00[0x10];
+    /* 0x10 */ s32 unk_10;
+} Func1514E89CArg0;
+
 s32 func_1514E89C(void *arg0, s32 arg1, s32 arg2) {
     s32 temp_v0;
 
     switch (arg1) {
     case 0:
-        temp_v0 = *(s32 *)((u8 *)arg0 + 0x10);
+        temp_v0 = ((Func1514E89CArg0 *)arg0)->unk_10;
         if (temp_v0 & 1) {
-            *(s32 *)((u8 *)arg0 + 0x10) = temp_v0 & ~1;
+            ((Func1514E89CArg0 *)arg0)->unk_10 = temp_v0 & ~1;
         } else {
-            *(s32 *)((u8 *)arg0 + 0x10) = temp_v0 | 1;
+            ((Func1514E89CArg0 *)arg0)->unk_10 = temp_v0 | 1;
         }
         break;
     case 2:
-        *(s32 *)((u8 *)arg0 + 0x10) &= ~1;
+        ((Func1514E89CArg0 *)arg0)->unk_10 &= ~1;
         break;
     case 1:
-        *(s32 *)((u8 *)arg0 + 0x10) |= 1;
+        ((Func1514E89CArg0 *)arg0)->unk_10 |= 1;
         break;
     default:
         return 0;
@@ -1392,10 +1485,15 @@ void func_1514E9FC(void *arg0, s32 arg1, s32 arg2) {
 }
 void func_1518E37C(void *, u8);
 
+typedef struct Func1514EA1CArg0 {
+    /* 0x00 */ u8 unk_00[0x22];
+    /* 0x22 */ u8 unk_22;
+} Func1514EA1CArg0;
+
 s32 func_1514EA1C(void *arg0, s32 arg1, s32 arg2) {
     switch (arg1) {
         case 3:
-            if (*(u8 *)((u8 *)arg0 + 0x22) == 2) {
+            if (((Func1514EA1CArg0 *)arg0)->unk_22 == 2) {
                 func_1518E37C(arg0, 3);
             } else {
                 func_1518E37C(arg0, 2);
@@ -1408,7 +1506,7 @@ s32 func_1514EA1C(void *arg0, s32 arg1, s32 arg2) {
             func_1518E37C(arg0, 2);
             break;
         case 6:
-            if (*(u8 *)((u8 *)arg0 + 0x22) == 2) {
+            if (((Func1514EA1CArg0 *)arg0)->unk_22 == 2) {
                 func_1518E37C(arg0, 5);
             } else {
                 func_1518E37C(arg0, 2);
@@ -1421,7 +1519,7 @@ s32 func_1514EA1C(void *arg0, s32 arg1, s32 arg2) {
             func_1518E37C(arg0, 2);
             break;
         case 9:
-            if (*(u8 *)((u8 *)arg0 + 0x22) == 2) {
+            if (((Func1514EA1CArg0 *)arg0)->unk_22 == 2) {
                 func_1518E37C(arg0, 6);
             } else {
                 func_1518E37C(arg0, 2);
@@ -1469,6 +1567,16 @@ Game179F30Effect *func_1514EBA4(void *arg0, s16 arg1, s32 arg2) {
     effect->id = arg1;
     return effect;
 }
+typedef struct Func1514EC1CArg1 {
+    /* 0x000 */ u8 unk_00[0x2F4];
+    /* 0x2F4 */ Game179F30Effect *unk_2F4;
+} Func1514EC1CArg1;
+
+typedef struct Func1514EC1CVarT0Field14 {
+    /* 0x00 */ u8 unk_00[0x18];
+    /* 0x18 */ void *unk_18;
+} Func1514EC1CVarT0Field14;
+
 s32 func_1514EC1C(s32 arg0, s32 arg1, s16 arg2) {
     Game179F30Effect *var_t0;
     s16 temp_v0_2;
@@ -1477,11 +1585,11 @@ s32 func_1514EC1C(s32 arg0, s32 arg1, s16 arg2) {
     if (arg0 != 0) {
         var_t0 = func_1514EBA4((void *)arg0, arg2, 0);
         if (var_t0 != 0) {
-            var_t0->field_14 = *(Game179F30Effect **)((u8 *)arg1 + 0x2F4);
-            *(Game179F30Effect **)((u8 *)arg1 + 0x2F4) = var_t0;
+            var_t0->field_14 = ((Func1514EC1CArg1 *)arg1)->unk_2F4;
+            ((Func1514EC1CArg1 *)arg1)->unk_2F4 = var_t0;
             var_t0->field_18 = 0;
             if (var_t0->field_14 != 0) {
-                *(void **)((u8 *)var_t0->field_14 + 0x18) = var_t0;
+                ((Func1514EC1CVarT0Field14 *)var_t0->field_14)->unk_18 = var_t0;
             }
         } else {
             temp_v0_2 = D_8008ABE8[arg2]->dispatch_id;
@@ -1494,6 +1602,13 @@ s32 func_1514EC1C(s32 arg0, s32 arg1, s16 arg2) {
     }
     return (s32)var_t0;
 }
+typedef struct Func1514ECE0VarV0 {
+    /* 0x00 */ u8 unk_00[0x14];
+    /* 0x14 */ void *unk_14;
+    /* 0x18 */ u8 unk_18[0x4];
+    /* 0x1C */ s16 unk_1C;
+} Func1514ECE0VarV0;
+
 s32 func_1514ECE0(void *arg0, s16 arg1, void **arg2) {
     s32 var_v1;
     void *var_v0;
@@ -1502,8 +1617,8 @@ s32 func_1514ECE0(void *arg0, s16 arg1, void **arg2) {
     var_v1 = 0;
     var_v0 = arg0;
     while ((var_v0 != 0) && (var_v1 == 0)) {
-        next = *(void **)((u8 *)var_v0 + 0x14);
-        if (arg1 == *(s16 *)((u8 *)var_v0 + 0x1C)) {
+        next = ((Func1514ECE0VarV0 *)var_v0)->unk_14;
+        if (arg1 == ((Func1514ECE0VarV0 *)var_v0)->unk_1C) {
             var_v1 = 1;
         } else {
             var_v0 = next;
@@ -1514,6 +1629,12 @@ s32 func_1514ECE0(void *arg0, s16 arg1, void **arg2) {
     }
     return var_v1;
 }
+typedef struct Func1514ED3CVarV0 {
+    /* 0x00 */ u8 unk_00[0x10];
+    /* 0x10 */ void *unk_10;
+    /* 0x14 */ void *unk_14;
+} Func1514ED3CVarV0;
+
 s32 func_1514ED3C(void *arg0, void *arg1, void **arg2) {
     s32 var_v1;
     void *var_v0;
@@ -1522,8 +1643,8 @@ s32 func_1514ED3C(void *arg0, void *arg1, void **arg2) {
     var_v1 = 0;
     var_v0 = arg0;
     while ((var_v0 != 0) && (var_v1 == 0)) {
-        next = *(void **)((u8 *)var_v0 + 0x14);
-        if (arg1 == *(void **)((u8 *)var_v0 + 0x10)) {
+        next = ((Func1514ED3CVarV0 *)var_v0)->unk_14;
+        if (arg1 == ((Func1514ED3CVarV0 *)var_v0)->unk_10) {
             var_v1 = 1;
         } else {
             var_v0 = next;
@@ -1534,33 +1655,65 @@ s32 func_1514ED3C(void *arg0, void *arg1, void **arg2) {
     }
     return var_v1;
 }
+typedef struct Func1514ED8CArg0 {
+    /* 0x00 */ u8 unk_00[0x10];
+    /* 0x10 */ s32 unk_10;
+    /* 0x14 */ void *unk_14;
+    /* 0x18 */ void *unk_18;
+} Func1514ED8CArg0;
+
+typedef struct Func1514ED8CArg1 {
+    /* 0x000 */ u8 unk_00[0x2F4];
+    /* 0x2F4 */ void *unk_2F4;
+} Func1514ED8CArg1;
+
+typedef struct Func1514ED8CTempV0 {
+    /* 0x00 */ u8 unk_00[0x18];
+    /* 0x18 */ void *unk_18;
+} Func1514ED8CTempV0;
+
+typedef struct Func1514ED8CTempV02 {
+    /* 0x00 */ u8 unk_00[0x14];
+    /* 0x14 */ void *unk_14;
+} Func1514ED8CTempV02;
+
 s32 func_1514ED8C(void *arg0, void *arg1) {
     s32 sp1C;
     void *temp_v0;
     void *temp_v0_2;
 
-    if (arg0 == *(void **)((u8 *)arg1 + 0x2F4)) {
-        *(void **)((u8 *)arg1 + 0x2F4) = (void *) *(void **)((u8 *)arg0 + 0x14);
+    if (arg0 == ((Func1514ED8CArg1 *)arg1)->unk_2F4) {
+        ((Func1514ED8CArg1 *)arg1)->unk_2F4 = (void *) ((Func1514ED8CArg0 *)arg0)->unk_14;
     }
-    temp_v0 = *(void **)((u8 *)arg0 + 0x14);
+    temp_v0 = ((Func1514ED8CArg0 *)arg0)->unk_14;
     if (temp_v0 != 0) {
-        *(void **)((u8 *)temp_v0 + 0x18) = (void *) *(void **)((u8 *)arg0 + 0x18);
+        ((Func1514ED8CTempV0 *)temp_v0)->unk_18 = (void *) ((Func1514ED8CArg0 *)arg0)->unk_18;
     }
-    temp_v0_2 = *(void **)((u8 *)arg0 + 0x18);
+    temp_v0_2 = ((Func1514ED8CArg0 *)arg0)->unk_18;
     if (temp_v0_2 != 0) {
-        *(void **)((u8 *)temp_v0_2 + 0x14) = (void *) *(void **)((u8 *)arg0 + 0x14);
+        ((Func1514ED8CTempV02 *)temp_v0_2)->unk_14 = (void *) ((Func1514ED8CArg0 *)arg0)->unk_14;
     }
-    sp1C = *(s32 *)((u8 *)arg0 + 0x10);
+    sp1C = ((Func1514ED8CArg0 *)arg0)->unk_10;
     func_1516972C(arg0);
     return sp1C;
 }
 /* Call context: func_1514ED8C: unique active project prototype */
 
+typedef struct Func1514EDF0Arg1 {
+    /* 0x000 */ u8 unk_00[0x2F4];
+    /* 0x2F4 */ void *unk_2F4;
+} Func1514EDF0Arg1;
+
+typedef struct Func1514EDF0Sp34 {
+    /* 0x00 */ u8 unk_00[0x14];
+    /* 0x14 */ void *unk_14;
+} Func1514EDF0Sp34;
+
 void func_1514EDF0(void *arg0, void *arg1) {
     s32 temp_v0;
     void *var_s1;
 
-    var_s1 = *(void **)((u8 *)arg1 + 0x2F4);
+    var_s1 = ((Func1514EDF0Arg1 *)arg1)->unk_2F4;
     {
         void *sp34 = 0;
         u8 loop_flag;
@@ -1568,7 +1721,7 @@ void func_1514EDF0(void *arg0, void *arg1) {
             temp_v0 = func_1514ED3C(var_s1, arg0, &sp34);
             loop_flag = temp_v0;
             if (temp_v0 != 0) {
-                var_s1 = *(void **)((u8 *)sp34 + 0x14);
+                var_s1 = ((Func1514EDF0Sp34 *)sp34)->unk_14;
                 func_1514ED8C(sp34, arg1);
             }
         } while (loop_flag != 0);
@@ -1661,6 +1814,11 @@ typedef struct {
     u8 pad1F;
 } Game179F30EECCAttachment;
 
+typedef struct Func1514EECCArg0 {
+    /* 0x00 */ u8 unk_00[0x3B];
+    /* 0x3B */ u8 unk_3B;
+} Func1514EECCArg0;
+
 void func_1514EECC(void *arg0) {
     struct225 *effect;
 
@@ -1711,7 +1869,7 @@ void func_1514EECC(void *arg0) {
         particle.sp80 = 0.7f;
         particle.sp84 = 0.4f;
         particle.sp88 = 0.000001f;
-        attachment.ownerId = *(u8 *)((u8 *)arg0 + 0x3B);
+        attachment.ownerId = ((Func1514EECCArg0 *)arg0)->unk_3B;
         attachment.owner = arg0;
         attachment.first = D_800A5940;
         attachment.second = D_800A594C;
@@ -1807,16 +1965,26 @@ typedef struct Game179F30F3CCPacket {
     f32 value;
 } Game179F30F3CCPacket;
 
+typedef struct Func1514F3CCTempV0 {
+    /* 0x00 */ u8 unk_00[0x28];
+    /* 0x28 */ u8 unk_28[0x4];
+} Func1514F3CCTempV0;
+
+typedef struct Func1514F3CCArg0 {
+    /* 0x00 */ u8 unk_00[0x3B];
+    /* 0x3B */ u8 unk_3B;
+} Func1514F3CCArg0;
+
 void func_1514F3CC(void *arg0) {
     Game179F30F3CCPacket packet;
     void *temp_v0;
 
     packet.actor = arg0;
-    packet.type = *(u8 *)((u8 *)arg0 + 0x3B);
+    packet.type = ((Func1514F3CCArg0 *)arg0)->unk_3B;
     packet.value = 0.0f;
     temp_v0 = func_15149130(0x12C, -1, 0x3A, -1, 0, 0x2B, 0xC, 0xFF, 1);
     if (temp_v0 != 0) {
-        func_10022EC0((u8 *)temp_v0 + 0x28, &packet, 0xC);
+        func_10022EC0(((Func1514F3CCTempV0 *)temp_v0)->unk_28, &packet, 0xC);
     }
 }
 extern u8 D_800A5988;

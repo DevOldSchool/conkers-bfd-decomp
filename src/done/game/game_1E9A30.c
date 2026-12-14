@@ -10,8 +10,13 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_dense_pointer_families.md
  */
 
+typedef struct Func151BC580Arg0 {
+    /* 0x00 */ u8 unk_00[0x40];
+    /* 0x40 */ s32 *unk_40;
+} Func151BC580Arg0;
+
 s32 func_151BC580(void *arg0) {
-    s32 *value_ptr = *(s32 **)((u8 *)arg0 + 0x40);
+    s32 *value_ptr = ((Func151BC580Arg0 *)arg0)->unk_40;
     s32 result = 1;
 
     if (*value_ptr == 0) {
@@ -232,6 +237,21 @@ extern u8 D_80090CD4[];
 extern s32 D_800A4AC8[][2];
 extern s32 D_800D2C9C;
 
+typedef struct Func151BCA90Arg0 {
+    /* 0x00 */ u8 unk_00[0x10];
+    /* 0x10 */ Vec3f unk_10;
+    /* 0x1C */ u8 unk_1C[0x2];
+    /* 0x1E */ u16 unk_1E;
+    /* 0x20 */ u8 unk_20[0x5];
+    /* 0x25 */ u8 unk_25;
+    /* 0x26 */ u8 unk_26[0x6];
+    /* 0x2C */ s8 unk_2C;
+    /* 0x2D */ s8 unk_2D;
+    /* 0x2E */ s8 unk_2E;
+    /* 0x2F */ u8 unk_2F[0x65];
+    /* 0x94 */ Game1E9A30Trail *unk_94;
+} Func151BCA90Arg0;
+
 Gfx *func_151BCA90(u8 *arg0, Gfx *arg1, s16 arg2) {
     Vtx_t *vtx;
     Game1E9A30Trail *records;
@@ -251,10 +271,10 @@ Gfx *func_151BCA90(u8 *arg0, Gfx *arg1, s16 arg2) {
     s32 curAlpha;
     s32 nextAlpha;
 
-    if (*(s8 *)(arg0 + 0x2C) >= 2) {
-        func_151D5D60(arg0 + 0x84, arg2, (arg0[0x25] * 2 + 10) * sizeof(Vtx_t), (void **)&vtx, NULL);
+    if (((Func151BCA90Arg0 *)arg0)->unk_2C >= 2) {
+        func_151D5D60(arg0 + 0x84, arg2, (((Func151BCA90Arg0 *)arg0)->unk_25 * 2 + 10) * sizeof(Vtx_t), (void **)&vtx, NULL);
         if (vtx != NULL) {
-            records = *(Game1E9A30Trail **)(arg0 + 0x94);
+            records = ((Func151BCA90Arg0 *)arg0)->unk_94;
             camera = (Vec3f *)func_15144B34(arg2);
             flag = 1;
             arg1 = (Gfx *)func_15142E24((s32)arg1, (s32)D_80090CD4, 0, 0, 0, 0, 0x1F, 0, 0, &flag, 3);
@@ -262,22 +282,22 @@ Gfx *func_151BCA90(u8 *arg0, Gfx *arg1, s16 arg2) {
             arg1 = func_1513F4E4(arg1, 0x4E, &flag);
             arg1 = func_15142B7C(arg1, 0x200005, 0x1F0600);
             arg1 = func_15142FBC(arg1, D_800D2C9C | 0x80000 | 0x2000 | 0xC00 | 0x80 | 0x20, D_800A4AC8[3][0] | D_800A4AC8[3][1], &flag);
-            if (*(u16 *)(arg0 + 0x1E) & 2) {
-                index = *(s8 *)(arg0 + 0x2E) - 1;
+            if (((Func151BCA90Arg0 *)arg0)->unk_1E & 2) {
+                index = ((Func151BCA90Arg0 *)arg0)->unk_2E - 1;
                 if (index < 0) {
-                    index = arg0[0x25] - 1;
+                    index = ((Func151BCA90Arg0 *)arg0)->unk_25 - 1;
                 }
-                cur = *(Vec3f *)(arg0 + 0x10);
+                cur = ((Func151BCA90Arg0 *)arg0)->unk_10;
                 curAlpha = 0x80;
                 curTexture = 0.0f;
             } else {
-                previous = *(s8 *)(arg0 + 0x2E) - 1;
+                previous = ((Func151BCA90Arg0 *)arg0)->unk_2E - 1;
                 if (previous < 0) {
-                    previous = arg0[0x25] - 1;
+                    previous = ((Func151BCA90Arg0 *)arg0)->unk_25 - 1;
                 }
                 index = previous - 1;
                 if (index < 0) {
-                    index = arg0[0x25] - 1;
+                    index = ((Func151BCA90Arg0 *)arg0)->unk_25 - 1;
                 }
                 cur = records[previous].position;
                 curAlpha = records[previous].alpha;
@@ -377,43 +397,64 @@ Gfx *func_151BCA90(u8 *arg0, Gfx *arg1, s16 arg2) {
                 previous = index;
                 index--;
                 if (index < 0) {
-                    index = arg0[0x25] - 1;
+                    index = ((Func151BCA90Arg0 *)arg0)->unk_25 - 1;
                 }
-                if (previous != *(s8 *)(arg0 + 0x2D)) {
+                if (previous != ((Func151BCA90Arg0 *)arg0)->unk_2D) {
                     cur = next;
                     next = records[index].position;
                     nextAlpha = records[index].alpha;
                     nextTexture = records[index].texture;
                 }
-            } while (previous != *(s8 *)(arg0 + 0x2D));
+            } while (previous != ((Func151BCA90Arg0 *)arg0)->unk_2D);
         }
     }
     return arg1;
 }
+typedef struct Func151BD21CArg0 {
+    /* 0x00 */ u8 unk_00[0x1E];
+    /* 0x1E */ u16 unk_1E;
+    /* 0x20 */ u8 unk_20[0x10];
+    /* 0x30 */ s8 unk_30;
+    /* 0x31 */ u8 unk_31[0x67];
+    /* 0x98 */ void *unk_98;
+} Func151BD21CArg0;
+
+typedef struct Func151BD21CTarget {
+    /* 0x00 */ u8 unk_00[0x4];
+    /* 0x04 */ u8 unk_04;
+} Func151BD21CTarget;
+
+typedef struct Func151BD21CArg1 {
+    /* 0x00 */ u8 unk_00[0x4];
+    /* 0x04 */ s32 unk_04;
+    /* 0x08 */ u8 unk_08;
+    /* 0x09 */ u8 unk_09;
+} Func151BD21CArg1;
+
 void func_151BD21C(void *arg0, void *arg1, u8 arg2) {
     void *target;
     s32 current;
     s32 value;
 
-    target = *(void **)((u8 *)arg0 + 0x98);
+    target = ((Func151BD21CArg0 *)arg0)->unk_98;
     current = *(s32 *)target;
     if (arg2 == 0) {
-        if (current == *(s32 *)arg1 || *(u8 *)((u8 *)target + 4) == *(u8 *)((u8 *)arg1 + 4)) {
-            u16 *flags = (u16 *)((u8 *)arg0 + 0x1E);
+        if (current == *(s32 *)arg1 || ((Func151BD21CTarget *)target)->unk_04 == *(u8 *)&((Func151BD21CArg1 *)arg1)->unk_04) {
+            u16 *flags = &((Func151BD21CArg0 *)arg0)->unk_1E;
 
-            *(s8 *)((u8 *)arg0 + 0x30) = 0;
+            ((Func151BD21CArg0 *)arg0)->unk_30 = 0;
             *flags |= 8;
         }
     } else if (arg2 == 0x2D) {
         value = *(s32 *)arg1;
         if (value == *(s32 *)target) {
-            *(s32 *)target = *(s32 *)((u8 *)arg1 + 4);
-            *(u8 *)((u8 *)target + 4) = *(u8 *)((u8 *)arg1 + 9);
+            *(s32 *)target = ((Func151BD21CArg1 *)arg1)->unk_04;
+            ((Func151BD21CTarget *)target)->unk_04 = ((Func151BD21CArg1 *)arg1)->unk_09;
             return;
         }
-        if (*(s32 *)((u8 *)arg1 + 4) == *(s32 *)target) {
+        if (((Func151BD21CArg1 *)arg1)->unk_04 == *(s32 *)target) {
             *(s32 *)target = value;
-            *(u8 *)((u8 *)target + 4) = *(u8 *)((u8 *)arg1 + 8);
+            ((Func151BD21CTarget *)target)->unk_04 = ((Func151BD21CArg1 *)arg1)->unk_08;
         }
     }
 }
@@ -463,12 +504,22 @@ void *func_10022EC0(void *, const void *, u32);
 void *func_15134DAC(void *, s32);
 extern f32 D_800AA850;
 
+typedef struct Func151BD2F8Result {
+    /* 0x00 */ u8 unk_00[0x80];
+    /* 0x80 */ u8 unk_80[0x4];
+} Func151BD2F8Result;
+
+typedef struct Func151BD2F8Arg0 {
+    /* 0x00 */ u8 unk_00[0x3B];
+    /* 0x3B */ u8 unk_3B;
+} Func151BD2F8Arg0;
+
 void func_151BD2F8(void *arg0, s32 arg1, s32 arg2) {
     Game1E9A30Spawn spawn;
     void *result;
 
     if (arg0 != 0) {
-        spawn.id = *(u8 *)((u8 *)arg0 + 0x3B);
+        spawn.id = ((Func151BD2F8Arg0 *)arg0)->unk_3B;
         spawn.object = arg0;
         spawn.active = 1;
         spawn.x1 = 31.0f;
@@ -490,18 +541,23 @@ void func_151BD2F8(void *arg0, s32 arg1, s32 arg2) {
         spawn.copyValue = 0;
         result = func_15134DAC(&spawn.id, 2);
         if (result != 0) {
-            func_10022EC0((u8 *)result + 0x80, &spawn.copyValue, 2);
+            func_10022EC0(((Func151BD2F8Result *)result)->unk_80, &spawn.copyValue, 2);
         }
         spawn.x1 = -spawn.x1;
         spawn.x2 = -spawn.x2;
         result = func_15134DAC(&spawn.id, 2);
         if (result != 0) {
-            func_10022EC0((u8 *)result + 0x80, &spawn.copyValue, 2);
+            func_10022EC0(((Func151BD2F8Result *)result)->unk_80, &spawn.copyValue, 2);
         }
     }
 }
+typedef struct Func151BD42CArg0 {
+    /* 0x00 */ u8 unk_00[0x80];
+    /* 0x80 */ s16 unk_80;
+} Func151BD42CArg0;
+
 s32 func_151BD42C(u8 *arg0) {
-    *(s16 *)(arg0 + 0x80) = 0;
+    ((Func151BD42CArg0 *)arg0)->unk_80 = 0;
     return 1;
 }
 typedef struct Game1E9A30Particle {
@@ -624,29 +680,57 @@ extern f32 D_800AA860;
 extern f32 D_800AA864;
 extern s32 D_800BE9E4;
 
+typedef struct Func151BD750Arg0 {
+    /* 0x00 */ u8 unk_00[0x80];
+    /* 0x80 */ s16 unk_80;
+} Func151BD750Arg0;
+
 f32 func_151BD750(void *arg0) {
     s16 temp_v0;
     f32 result;
 
-    temp_v0 = *(s16 *)((u8 *)arg0 + 0x80);
+    temp_v0 = ((Func151BD750Arg0 *)arg0)->unk_80;
     result = (((f32) temp_v0 * 2) * D_800AA860) + D_800AA864;
-    *(s16 *)((u8 *)arg0 + 0x80) = (s16) (temp_v0 + D_800BE9E4);
+    ((Func151BD750Arg0 *)arg0)->unk_80 = (s16) (temp_v0 + D_800BE9E4);
     return result;
 }
 /* Call context: func_1513170C: unique active project prototype */
 s32 func_1513170C(u8 *, s32);
 
+typedef struct Func151BD79CTempV0 {
+    /* 0x00 */ s32 unk_00;
+    /* 0x04 */ u8 unk_04;
+    /* 0x05 */ u8 unk_05[0xF];
+    /* 0x14 */ f32 unk_14;
+    /* 0x18 */ f32 unk_18;
+    /* 0x1C */ f32 unk_1C;
+} Func151BD79CTempV0;
+
+typedef struct Func151BD79CArg0 {
+    /* 0x00 */ u8 unk_00[0x4C];
+    /* 0x4C */ f32 unk_4C;
+    /* 0x50 */ f32 unk_50;
+    /* 0x54 */ f32 unk_54;
+    /* 0x58 */ u8 unk_58[0x58];
+    /* 0xB0 */ void *unk_B0;
+} Func151BD79CArg0;
+
 void func_151BD79C(u8 *arg0, s32 arg1) {
     void *temp_v0;
 
-    temp_v0 = *(void **)((u8 *)arg0 + 0xB0);
-    if ((*(s32 *)((u8 *)temp_v0 + 0) != 0) && (*(u8 *)((u8 *)temp_v0 + 4) != 0xFF)) {
-        *(f32 *)((u8 *)arg0 + 0x4C) = (f32) *(f32 *)((u8 *)temp_v0 + 0x14);
-        *(f32 *)((u8 *)arg0 + 0x50) = (f32) *(f32 *)((u8 *)temp_v0 + 0x18);
-        *(f32 *)((u8 *)arg0 + 0x54) = (f32) *(f32 *)((u8 *)temp_v0 + 0x1C);
+    temp_v0 = ((Func151BD79CArg0 *)arg0)->unk_B0;
+    if ((((Func151BD79CTempV0 *)temp_v0)->unk_00 != 0) && (((Func151BD79CTempV0 *)temp_v0)->unk_04 != 0xFF)) {
+        ((Func151BD79CArg0 *)arg0)->unk_4C = (f32) ((Func151BD79CTempV0 *)temp_v0)->unk_14;
+        ((Func151BD79CArg0 *)arg0)->unk_50 = (f32) ((Func151BD79CTempV0 *)temp_v0)->unk_18;
+        ((Func151BD79CArg0 *)arg0)->unk_54 = (f32) ((Func151BD79CTempV0 *)temp_v0)->unk_1C;
     }
     func_1513170C(arg0, arg1);
 }
+
+typedef struct Func151BD7F4Arg0 {
+    /* 0x00 */ u8 unk_00[0x3B];
+    /* 0x3B */ u8 unk_3B;
+} Func151BD7F4Arg0;
 
 void func_151BD7F4(void *arg0) {
     struct {
@@ -655,7 +739,7 @@ void func_151BD7F4(void *arg0) {
     } sp;
 
     sp.sp18 = arg0;
-    sp.sp1C = *(u8 *)((u8 *)arg0 + 0x3B);
+    sp.sp1C = ((Func151BD7F4Arg0 *)arg0)->unk_3B;
     func_151494E0(&sp, 0x3B);
 }
 void *func_1513D2F0(void *, void *, u8, u8, u8, u8, u8, s32, s32, s32, u8, s32);
@@ -1052,10 +1136,15 @@ void func_151BE0AC(void *arg0, void *arg1, u8 arg2) {
     }
 }
 
+typedef struct Func151BE138Arg0 {
+    /* 0x00 */ u8 unk_00[0x28];
+    /* 0x28 */ void *unk_28;
+} Func151BE138Arg0;
+
 void func_151BE138(u8 *arg0) {
     void **sub;
 
-    sub = (void **)(arg0 + 0x28);
+    sub = &((Func151BE138Arg0 *)arg0)->unk_28;
     if (sub[2] != NULL) {
         func_1516972C(sub[2]);
     }
