@@ -18091,7 +18091,7 @@
         "us": {
           "end": "0x12E4B0",
           "start": "0x12E140",
-          "state": "raw_asm"
+          "state": "candidate"
         }
       },
       "source": "src/game/game_15B5F0.c"
