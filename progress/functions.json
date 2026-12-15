@@ -91996,15 +91996,16 @@
       "symbol": "func_150AD960"
     },
     {
-      "blocked": {
-        "reason": "Raw path-dependent uninitialized stack flag: branches at 1512E1FC and 1512E21C skip all stores to sp+0x44, but 1512E3BC loads it and 1512E3C0 branches on it when actor flags+0x2C lack 0x100. No proven caller/state invariant rules out this path. Starter reproduces uninitialized sp44; zero initialization would invent behavior. Needs bounded runtime/caller invariant evidence before a valid C candidate; no source edits or compile attempts.",
-        "recorded_revision": "working-tree"
-      },
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "current_differences": 0,
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 880,
-          "state": "blocked",
+          "state": "matched",
           "symbol": "func_1512E140",
           "vram": "0x1512E140"
         }
