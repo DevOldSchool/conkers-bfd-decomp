@@ -748,6 +748,8 @@ SECTIONS
     .game_rodata_e3c90 0x8009FCF0 (INFO) : SUBALIGN(4) { *game_E3C90.o(.rodata) }
     /* Ten switch targets: docs/evidence/data-layout/game_e4070_jump_table.md. */
     .game_rodata_e4070 0x8009FD00 (INFO) : SUBALIGN(4) { *game_E4070.o(.rodata) }
+    /* ROM-verified constants: docs/evidence/data-layout/game_12dab0_float_constants.md. */
+    .game_rodata_12dab0 0x800A2250 (INFO) : SUBALIGN(4) { *game_12DAB0.o(.rodata) }
     /* ROM-verified constant: docs/evidence/data-layout/game_12e540_float_constant.md. */
     .game_rodata_12e540 0x800A2288 (INFO) : SUBALIGN(4) { *game_12E540.o(.rodata) }
     /* Literals and forty-one switch targets: docs/evidence/data-layout/game_12f400_jump_table.md. */
@@ -1177,6 +1179,7 @@ ASSERT(SIZEOF(.game_rodata_e3c90) == 0x8, "game_E3C90 camera literal extent chan
 ASSERT(SIZEOF(.game_rodata_1bfcb0) == 0x14, "game_1BFCB0 table extent changed")
 ASSERT(SIZEOF(.game_rodata_1bfdd0) == 0x14, "game_1BFDD0 emitter literal extent changed")
 ASSERT(SIZEOF(.game_rodata_1c0b10) == 0x24, "game_1C0B10 smoke packet literal extent changed")
+ASSERT(SIZEOF(.game_rodata_12dab0) == 0x38, "game_12DAB0 func_15100600 literal extent changed")
 ASSERT(SIZEOF(.game_rodata_12e540) == 0x4, "game_12E540 func_151019C4 literal extent changed")
 ASSERT(SIZEOF(.game_rodata_12f400) == 0xB0, "game_12F400 literal and table extent changed")
 ASSERT(SIZEOF(.game_rodata_ca630) == 0x224, "game_CA630 table extent changed")
