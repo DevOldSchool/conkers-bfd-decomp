@@ -4107,7 +4107,17 @@
       },
       {
         "address": "0x800A8D20",
-        "section": ".rodata",
+        "section": ".rodata.1ce2f0_0",
+        "owner": {
+          "sources": [
+            "src/game/game_1CE2F0.c",
+            "src/done/game/game_1CE2F0.c"
+          ]
+        }
+      },
+      {
+        "address": "0x800A8D2C",
+        "section": ".rodata.1ce2f0_8",
         "owner": {
           "sources": [
             "src/game/game_1CE2F0.c",

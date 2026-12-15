@@ -588,10 +588,8 @@ SECTIONS
     .game_rodata_83300_10c 0x8009968C (INFO) : SUBALIGN(4) { *game_83300.o(.rodata.83300_10c) }
     .game_rodata_83300_110 0x80099694 (INFO) : SUBALIGN(4) { *game_83300.o(.rodata.83300_110) }
     /* ROM-verified constants: docs/evidence/data-layout/game_1ce2f0_float_constants.md. */
-    .game_rodata_1ce2f0 0x800A8D20 (INFO) : SUBALIGN(4)
-    {
-        *game_1CE2F0.o(.rodata)
-    }
+    .game_rodata_1ce2f0_0 0x800A8D20 (INFO) : SUBALIGN(4) { *game_1CE2F0.o(.rodata.1ce2f0_0) }
+    .game_rodata_1ce2f0_8 0x800A8D2C (INFO) : SUBALIGN(4) { *game_1CE2F0.o(.rodata.1ce2f0_8) }
     /* ROM-verified constants: docs/evidence/data-layout/game_1d2b10_float_constants.md. */
     .game_rodata_1d2b10 0x800A8D80 (INFO) : SUBALIGN(4) { *game_1D2B10.o(.rodata) }
     /* ROM-verified constants: docs/evidence/data-layout/game_1d3ab0_float_constants.md. */
@@ -1011,6 +1009,8 @@ __game_rodata_2062d0_10_base = ADDR(.game_rodata_2062d0_10) - 0x10;
 __game_rodata_2062d0_28_base = ADDR(.game_rodata_2062d0_28) - 0x28;
 __game_rodata_2062d0_2c_base = ADDR(.game_rodata_2062d0_2c) - 0x2C;
 __game_rodata_1d6e80_0_base = ADDR(.game_rodata_1d6e80_0);
+__game_rodata_1ce2f0_0_base = ADDR(.game_rodata_1ce2f0_0);
+__game_rodata_1ce2f0_8_base = ADDR(.game_rodata_1ce2f0_8) - 0x8;
 __game_rodata_1d6e80_c_base = ADDR(.game_rodata_1d6e80_c) - 0xC;
 __game_rodata_f9430_0_base = ADDR(.game_rodata_f9430_0);
 __game_rodata_f9430_8_base = ADDR(.game_rodata_f9430_8) - 0x8;
@@ -1513,8 +1513,10 @@ ASSERT(SIZEOF(.game_rodata_83300_110) == 0x4,
 ASSERT(SIZEOF(.game_rodata_1d2b10) == 0x18, "game_1D2B10 func_151A5660 literal extent changed")
 ASSERT(SIZEOF(.game_rodata_1d3ab0) == 0x10,
        "game_1D3AB0 constant pool extent changed")
-ASSERT(SIZEOF(.game_rodata_1ce2f0) == 0x8,
+ASSERT(SIZEOF(.game_rodata_1ce2f0_0) == 0x8,
        "game_1CE2F0 scale literal extent changed")
+ASSERT(SIZEOF(.game_rodata_1ce2f0_8) == 0x4,
+       "game_1CE2F0 func_151A2C24 literal extent changed")
 ASSERT(SIZEOF(.game_rodata_f9430_0) == 0x8,
        "game_F9430 ring literal extent changed")
 ASSERT(SIZEOF(.game_rodata_f9430_8) == 0xC,

@@ -5211,15 +5211,15 @@
         "func_1515D088",
         "func_1515D130"
       ],
-      "integration": "mixed",
+      "integration": "c",
       "regions": {
         "us": {
           "end": "0x15D440",
           "start": "0x15C2F0",
-          "state": "candidate"
+          "state": "complete"
         }
       },
-      "source": "src/game/game_1897A0.c"
+      "source": "src/done/game/game_1897A0.c"
     },
     {
       "boundary_evidence": {
@@ -16539,15 +16539,15 @@
         "func_150B9D14",
         "func_150B9D8C"
       ],
-      "integration": "mixed",
+      "integration": "c",
       "regions": {
         "us": {
           "end": "0xB9ED0",
           "start": "0xB9560",
-          "state": "candidate"
+          "state": "complete"
         }
       },
-      "source": "src/game/game_E6A10.c"
+      "source": "src/done/game/game_E6A10.c"
     },
     {
       "boundary_evidence": {
@@ -18086,15 +18086,15 @@
       "functions": [
         "func_1512E140"
       ],
-      "integration": "mixed",
+      "integration": "c",
       "regions": {
         "us": {
           "end": "0x12E4B0",
           "start": "0x12E140",
-          "state": "candidate"
+          "state": "complete"
         }
       },
-      "source": "src/game/game_15B5F0.c"
+      "source": "src/done/game/game_15B5F0.c"
     },
     {
       "boundary_evidence": {
@@ -18380,15 +18380,15 @@
       "functions": [
         "func_15100600"
       ],
-      "integration": "mixed",
+      "integration": "c",
       "regions": {
         "us": {
           "end": "0x101090",
           "start": "0x100600",
-          "state": "candidate"
+          "state": "complete"
         }
       },
-      "source": "src/game/game_12DAB0.c"
+      "source": "src/done/game/game_12DAB0.c"
     },
     {
       "boundary_evidence": {
@@ -20040,15 +20040,15 @@
         "func_8000E934",
         "func_8000EA94"
       ],
-      "integration": "raw_asm",
+      "integration": "c",
       "regions": {
         "us": {
           "end": "0xEB00",
           "start": "0xB1B0",
-          "state": "candidate"
+          "state": "complete"
         }
       },
-      "source": "src/main/init_B1B0.c"
+      "source": "src/done/main/init_B1B0.c"
     },
     {
       "boundary_evidence": {
