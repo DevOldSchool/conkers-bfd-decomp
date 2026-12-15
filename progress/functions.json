@@ -77778,8 +77778,8 @@
     {
       "deferred": {
         "candidate_preserved": true,
-        "current_score": 5050,
-        "reason": "Manual candidate improved 5824 to 5050 (4516dd0f5b7f4948b9e404745b8d8cc4). Two finish calls, two bounded revision probe batches and one layout diagnostic; final probes regressed to 5140 and 5252 and were not applied. Remaining frame 0x158 versus 0x150, stack placement, quantization constant allocation, GPR/float allocation and loop induction/control flow differ. Manual budget exhausted; retain best candidate with original ASM active.",
+        "current_score": 1335,
+        "reason": "hand round-42: CURRENT 1335 (from 5050), frame/layout exact; residual: else-branch D_800CC5E8/EC loads colored v0/v1 by uopt where reference keeps them in ugen temps t7/t9 (shifts all later temps by 2), and as1 hoists memcpy args above the D_800C3E90 branch",
         "recorded_revision": "working-tree"
       },
       "overlay": "game",

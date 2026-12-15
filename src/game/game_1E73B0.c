@@ -109,96 +109,123 @@ void func_150A7960(void *, f32, f32, f32, f32 *, f32 *, f32 *);
 void func_151EFEB8(void *, s32);
 extern f32 D_800AA7B8;
 extern u8 D_800BE616, D_800BE9C0, D_800C3E90;
-extern void *D_800CC5E8, *D_800CC5EC;
 extern u8 D_800D9D10[];
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_151BA084 CURRENT (5050) */
-s32 func_151BA084(void *arg0, s16 arg1) {
-    void *temp_v0;
-    void *temp_v0_2;
-    void *temp_v1;
-    f32 matrix[16];
-    s32 temp_a3;
-    f32 camera[16];
-    f32 spB4;
-    f32 spB0;
-    f32 spAC;
-    f32 spA8;
-    f32 spA4;
-    f32 spA0;
-    f32 temp_fs0;
-    f32 temp_fv0;
-    f32 temp_fv1;
-    f32 sp8C;
-    f32 sp88;
-    f32 sp84;
-    f32 sp80;
-    f32 sp7C;
-    f32 sp78;
-    s16 *temp_s0_2;
-    s32 *temp_s0;
-    s32 var_s1;
+typedef struct Game1E73B0Point {
+    s16 x;
+    s16 y;
+    s16 z;
+    s16 pad06;
+    s16 u;
+    s16 v;
+    u8 pad0C[4];
+} Game1E73B0Point;
+typedef struct Game1E73B0Rider {
+    u8 pad000[0x197];
+    u8 active;
+    u8 pad198[0xA5];
+    u8 viewport;
+} Game1E73B0Rider;
+typedef struct Game1E73B0Mtx {
+    s32 m[4][4];
+} Game1E73B0Mtx;
+typedef struct Game1E73B0Source {
+    s32 present;
+    u8 pad04[0x37];
+    u8 code;
+    u8 pad3C[0x38];
+    u8 flags;
+    u8 pad75[0x15F];
+    Game1E73B0Mtx *transforms;
+    u8 pad1D8[0x140];
+    Game1E73B0Rider *rider;
+    Game1E73B0Rider *mount;
+} Game1E73B0Source;
+typedef struct Game1E73B0Actor {
+    u8 pad00[0x50];
+    s32 offset;
+    u8 pad54[4];
+    Game1E73B0Point *points[2][4];
+    f32 mtx[2][4][4];
+} Game1E73B0Actor;
+extern Game1E73B0Rider *D_800CC5E8, *D_800CC5EC;
 
-    temp_v0 = (u8 *) arg0 + *(s32 *)((u8 *)(arg0) + 0x50);
-    temp_s0 = *(s32 * *)((u8 *)(temp_v0) + 0xF8);
-    temp_v0 = (u8 *)temp_v0 + 0xF8;
-    if ((*(s32 *)((u8 *)(temp_s0) + 0) == 0) || (*(u8 *)((u8 *)(temp_v0) + 4) != *(u8 *)((u8 *)(temp_s0) + 0x3B))) {
-        func_1516972C(arg0);
+#if 0 /* CONKER_DEFERRED_CANDIDATE func_151BA084 CURRENT (1335) */
+s32 func_151BA084(Game1E73B0Actor *actor, s16 viewport) {
+    Game1E73B0Head *head;
+    Game1E73B0Source *source;
+    Game1E73B0Mtx *transforms;
+    f32 matrix[4][4];
+    s32 i;
+    f32 camera[4][4];
+    f32 originX;
+    f32 originY;
+    Vec3f view;
+    Vec3f world;
+    f32 scale;
+
+    head = (Game1E73B0Head *)((s32)actor + actor->offset + 0xF8);
+    source = head->source;
+    if (source->present == 0 || source->code != head->code) {
+        func_1516972C(actor);
     }
-    temp_a3 = *(s32 *)((u8 *)(temp_s0) + 0x1D4);
-    if (temp_a3 == 0) {
+    transforms = source->transforms;
+    if (transforms == NULL) {
         return 0;
     }
-    if ((*(u8 *)((u8 *)(temp_s0) + 0x74) & 0xF) == 0xF) {
+    if ((source->flags & 0xF) == 0xF) {
         return 0;
     }
     if (D_800BE616 != 0) {
-        temp_v0_2 = *(void * *)((u8 *)(temp_s0) + 0x318);
-        if (temp_v0_2 != NULL) {
-            temp_v1 = *(void * *)((u8 *)(temp_s0) + 0x31C);
-            if ((temp_v1 != NULL) && (*(u8 *)((u8 *)(temp_v1) + 0x197) != 0) && (arg1 == *(u8 *)((u8 *)(temp_v0_2) + 0x23D))) {
-                return 0;
-            }
+        if (source->rider != NULL && source->mount != NULL && source->mount->active != 0 &&
+            viewport == source->rider->viewport) {
+            return 0;
         }
-        goto block_18;
-    }
-    if ((D_800CC5E8 != NULL) && (D_800CC5EC != NULL) && (*(u8 *)((u8 *)(D_800CC5EC) + 0x197) != 0) && (arg1 == *(u8 *)((u8 *)(D_800CC5E8) + 0x23D))) {
+    } else if (D_800CC5E8 != NULL && D_800CC5EC != NULL && D_800CC5EC->active != 0 &&
+               viewport == D_800CC5E8->viewport) {
         return 0;
     }
-block_18:
     if (D_800C3E90 != 0) {
-        func_151EFEB8(&matrix, temp_a3 + 0x40);
+        func_151EFEB8(matrix, (s32)&transforms[1]);
     } else {
-        func_10022EC0(&matrix, (void *)(temp_a3 + 0x40), 0x40U);
+        func_10022EC0(matrix, &transforms[1], sizeof(matrix));
     }
-    matrix[3] = 0.0f;
-    matrix[7] = 0.0f;
-    matrix[11] = 0.0f;
-    matrix[15] = 1.0f;
-    func_150A7790(&matrix, (s32) ((u8 *) ((u8 *) arg0 + (D_800BE9C0 << 6)) + 0x78));
-    func_10022EC0(&camera, (arg1 << 6) + ((u8 *) D_800D9D10), 0x40U);
-    camera[3] = 0.0f;
-    camera[7] = 0.0f;
-    camera[11] = 0.0f;
-    camera[15] = 1.0f;
-    func_150A7960(&matrix, 0.0f, 67.0f, 159.0f, &spA0, &spA4, &spA8);
-    func_150A7960(&camera, spA0, spA4, spA8, &spAC, &spB0, &spB4);
-    temp_fs0 = D_800AA7B8;
-    temp_fv0 = spAC * temp_fs0;
-    var_s1 = 0;
-    temp_fv1 = spB0 * temp_fs0;
-    spAC = temp_fv0;
-    spB0 = temp_fv1;
-    do {
-        temp_s0_2 = (s16 *) (*(s32 *)((u8 *)(((u8 *) ((u8 *) arg0 + (D_800BE9C0 * 0x10)) + (arg1 * 4))) + 0x58) + (var_s1 * 0x10));
-        func_150A7960(&matrix, (f32) *(s16 *)((u8 *)(temp_s0_2) + 0), (f32) *(s16 *)((u8 *)(temp_s0_2) + 2), (f32) *(s16 *)((u8 *)(temp_s0_2) + 4), &sp84, &sp88, &sp8C);
-        func_150A7960(&camera, sp84, sp88, sp8C, &sp78, &sp7C, &sp80);
-        var_s1 += 1;
-        sp78 *= temp_fs0;
-        sp7C *= temp_fs0;
-        *(s16 *)((u8 *)(temp_s0_2) + 8) = (s16) (s32) (sp78 - ((f32) (s32) (temp_fv0 * 0.0009765625f) * 1024.0f));
-        *(s16 *)((u8 *)(temp_s0_2) + 0xA) = (s16) (s32) (sp7C - ((f32) (s32) (temp_fv1 * 0.0009765625f) * 1024.0f));
-    } while (var_s1 != 0x14);
+    matrix[0][3] = 0.0f;
+    matrix[1][3] = 0.0f;
+    matrix[2][3] = 0.0f;
+    matrix[3][3] = 1.0f;
+    func_150A7790(matrix, (s32)actor->mtx[D_800BE9C0]);
+    func_10022EC0(camera, D_800D9D10 + (viewport << 6), sizeof(camera));
+    camera[0][3] = 0.0f;
+    camera[1][3] = 0.0f;
+    camera[2][3] = 0.0f;
+    camera[3][3] = 1.0f;
+    func_150A7960(matrix, 0.0f, 67.0f, 159.0f, &world.x, &world.y, &world.z);
+    func_150A7960(camera, world.x, world.y, world.z, &view.x, &view.y, &view.z);
+    scale = D_800AA7B8;
+    view.x *= scale;
+    view.y *= scale;
+    originX = (s32)(view.x / 1024.0f) * 1024.0f;
+    originY = (s32)(view.y / 1024.0f) * 1024.0f;
+    for (i = 0; i != 20; i++) {
+        f32 x;
+        f32 y;
+        f32 z;
+        Vec3f in;
+        Vec3f out;
+        Game1E73B0Point *point;
+
+        point = &actor->points[D_800BE9C0][viewport][i];
+        x = point->x;
+        y = point->y;
+        z = point->z;
+        func_150A7960(matrix, x, y, z, &in.x, &in.y, &in.z);
+        func_150A7960(camera, in.x, in.y, in.z, &out.x, &out.y, &out.z);
+        out.x *= scale;
+        out.y *= scale;
+        point->u = out.x - originX;
+        point->v = out.y - originY;
+    }
     return 1;
 }
 #endif /* CONKER_DEFERRED_CANDIDATE func_151BA084 */
