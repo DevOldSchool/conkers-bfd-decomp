@@ -437,7 +437,7 @@
       "deferred": {
         "candidate_preserved": true,
         "current_score": 32,
-        "reason": "hand-match candidate CURRENT 32: code byte-identical except 3 spill-slot offsets one word low (ref 0x54/0x58/0x5c). Ref layout implies no named start home + 2 extra uopt temp slots; see build/us/manual-attempts/func_150028BC/NOTES.md",
+        "reason": "CURRENT 32: code byte-identical; spill slots C4488/i*4/arg0*2 one word low. Second pass: the 0x64 word is uopt's unroll temp (-228), the case-1 block end is the only source of the else delay-slot barrier, so ref needs a block home yet slots 1-3; no natural shape found (see ledger)",
         "recorded_revision": "working-tree"
       },
       "overlay": "game",
