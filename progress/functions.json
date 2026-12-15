@@ -41088,8 +41088,8 @@
     {
       "deferred": {
         "candidate_preserved": true,
-        "current_score": 4582,
-        "reason": "Two bounded manual forms 4651/4582; two-input helper contract is proven by raw data flow. Broad lifetime/mask scheduling remains.",
+        "current_score": 310,
+        "reason": "hand-match round-42: 310; residual ugen temp order (5-i held across word0); see ledger",
         "recorded_revision": "working-tree"
       },
       "overlay": "game",
