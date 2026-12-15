@@ -195,7 +195,8 @@ ROM SHA1 `4cbadd3c4e0729dec46af64ad018050eada4f47a`, game-data base
 | game_11D830 | 0x0 | 0x4 | 0x800A1854 | pool (func_150F0A24) | `416E147B` (14.88) |
 | game_11D830 | 0x4 | 0x20 | 0x800A1878 | pool (func_150F1170) | `3DDF3B65 3E916873 3F7C82E0 3F83D19A 3EAA7EFA 3F039581 3F27EF9E 44008000` |
 | game_1E73B0 | 0x0 | 0x48 | 0x800AA718 | pool (func_151BB61C `const` arrays) | `4 4 7 8 18 19 1D 1E 20`, `3F800000 3F800000 3E19999A 3E19999A 3F800000 3F800000 3DC6A7F0 3F800000 3E4CCCCD` |
-| game_1E73B0 | 0x48 | 0x4 | 0x800AA7F4 | pool (func_151BB61C) | `3CA3D70B` (0.020000001) |
+| game_1E73B0 | 0x48 | 0x24 | 0x800AA7BC | pool (func_151BA518) | `44184000 43878000 3F44DD30 BE2D0E57 3F333333 3A83126F 46E18000 C6618000 3F0D0E56` (609.0, 271.0, 0.769, -0.169, 0.7, 0.001, 28864.0, -14432.0, 0.551) |
+| game_1E73B0 | 0x6C | 0x4 | 0x800AA7F4 | pool (func_151BB61C) | `3CA3D70B` (0.020000001) |
 | game_209B50 | 0x0 | 0x18 | 0x800AB500 | pool (func_151DC97C `const` tables) | `EFE0CD9E 9CA09E9C A0000000 3030309A 69D2D583 91000000` |
 | game_209B50 | 0x18 | 0xC | 0x800AB538 | pool (func_151DC97C) | `43C98000 3E439582 3E1A9FBF` (403.0, 0.19100001, 0.15100001) |
 | game_177B50 | 0x0 | 0x1C | 0x800A57B0 | pool (func_1514AB5C) | `3D3851EC 3F333333 41B4CCCD 415C9375 4267E042 422ADB23 42ED86A8` |
@@ -612,10 +613,18 @@ keep their runtime addresses.
   `0.020000001f` once and uses it twice (as an extern IDO reloads it). That
   word sits at 0x800AA7F4 between this function's other float constants,
   which stay extern symbols because each is used once and compiles the same
-  either way. The unit had no rodata mapping; it is now a split object with
-  two ranges. The object `.rodata` is 0x50 bytes: 0x4C of payload and 4 zero
-  alignment bytes; the HI16/LO16 sites are standalone text offsets
+  either way. The unit had no rodata mapping; it became a split object with
+  two ranges. The HI16/LO16 sites of this literal are standalone text offsets
   0x394/0x398, 0x3B0/0x3B4 and 0x3E4/0x3E8.
+  `func_151BA518` (matched later) owns nine float literals that IDO emits
+  between the tables and that literal, in the order the function first uses
+  them. The checksum-validated ROM holds exactly those words at
+  0x800AA7BC..0x800AA7DF, and the function's raw HI16/LO16 pairs address
+  them, so the object is now split into three ranges (0x0, 0x48 and 0x6C).
+  The words between the ranges (0x800AA760..0x800AA7BB and
+  0x800AA7E0..0x800AA7F3) belong to the unit's still-unmatched
+  `func_151BA084` and to once-used constants of `func_151BB61C`, and stay
+  extern symbols. The object `.rodata` is 0x70 bytes, all payload.
 
 - **game_209B50:** `func_151DC97C` picks spark colours from two block-scope
   `const u8 [3][3]` tables (EF E0 CD / 9E 9C A0 / 9E 9C A0 and 30 30 30 /

@@ -1,12 +1,14 @@
 #include "types.h"
-#include <PR/gbi.h>
+#ifndef F3DEX_GBI_2
+#define F3DEX_GBI_2
+#endif
+#include <PR/mbi.h>
 
 /*
  * Reviewed source unit: src/game/game_C2350.c
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_render_effect_lifecycles.md
  *
  * TODO: Implement these source-unit functions:
- * - func_15095D34
  * - func_1509629C
  *
  * Unmatched members use generated GLOBAL_ASM placeholders below.
@@ -77,7 +79,12 @@ typedef struct GameC2350Output {
 } GameC2350Output;
 
 typedef struct GameC2350Owner {
-    u8 pad0[0x10];
+    u8 pad0[0xA];
+    u8 field_A;
+    u8 field_B;
+    u8 field_C;
+    u8 field_D;
+    u8 padE[2];
     GameC2350Output *field_10;
 } GameC2350Owner;
 
@@ -263,14 +270,14 @@ GameC2350Command *func_150958B0(GameC2350Command *arg0, s16 *arg1, s32 *arg2) {
 s32 func_15095A48(s32 arg0, void *arg1, f32 arg2, f32 arg3) {
     return func_15095A90(arg0, arg1, arg2, arg3, 4096.0f, 0, 0, 0, 0);
 }
-s32 func_15095D34(s32, void *, s32, s32, s32);      /* extern */
+s32 func_15095D34(Gfx *, GameC2350Owner *, s32, s32, s32);
 
 s32 func_15095A90(s32 arg0, void *arg1, f32 arg2, f32 arg3, f32 arg4, s32 arg5, s32 arg6, s32 arg7, s32 arg8) {
     s32 sp24;
 
     func_15095B08(arg1, arg2, arg3, arg4, arg5, &sp24);
     if (sp24 != 0) {
-        arg0 = func_15095D34(arg0, arg1, arg6, arg7, arg8);
+        arg0 = func_15095D34((Gfx *)arg0, arg1, arg6, arg7, arg8);
     }
     return arg0;
 }
@@ -331,12 +338,96 @@ void func_15095B08(void *arg0, f32 arg1, f32 arg2, f32 arg3, s32 arg4, s32 *arg5
     D_800D2C88 = h;
 }
 void func_15095D0C(s32 arg0, void *arg1) {
-    func_15095D34(arg0, arg1, 0, 0, 0);
+    func_15095D34((Gfx *)arg0, arg1, 0, 0, 0);
 }
-#pragma GLOBAL_ASM("asm/nonmatchings/game_C2350/func_15095D34.s")
+extern u8 D_800D2DA8;
+extern u8 D_800D2DA9;
+extern u8 D_800D2DAA;
+extern u8 D_800D2DAB;
+extern u8 D_800BE9A0;
+
+s32 func_15095D34(Gfx *arg0, GameC2350Owner *arg1, s32 arg2, s32 arg3, s32 arg4) {
+    f32 x;
+    f32 y;
+    f32 scale;
+    f32 width;
+    f32 height;
+    s32 w;
+    s32 h;
+    s32 xi;
+    s32 yi;
+    s32 dsdx;
+    s32 dtdy;
+    s32 s;
+    s32 t;
+    s32 toff;
+
+    w = D_800D2C70;
+    h = D_800D2C74;
+    x = D_800D2C78;
+    y = D_800D2C7C;
+    scale = D_800D2C80;
+    if (arg3 != 0) {
+        D_800D2C84 -= (D_800D2C70 + D_800D2C70) / D_800D2C80;
+        D_800D2C88 -= (D_800D2C74 + D_800D2C74) / D_800D2C80;
+        x += D_800D2C70 / D_800D2C80;
+        y += D_800D2C74 / D_800D2C80;
+    }
+    width = D_800D2C84;
+    height = D_800D2C88;
+    if (width < 2.0f) {
+        width = 2.0f;
+    }
+    xi = x;
+    yi = y;
+    dsdx = ((s32)scale << 10) / w;
+    dtdy = ((s32)scale << 10) / h;
+    if (D_800D2DAB == 0) {
+        gDPSetPrimColor(arg0++, 1, 0, D_800D2DA8, D_800D2DA9, D_800D2DAA, arg1->field_A);
+    }
+    s = (s32)((32.0f - (x - (s32)x) * 32) * scale / w) + arg2 + 0x2000;
+    toff = (s32)((32.0f - (y - (s32)y) * 32) * scale / h);
+    t = toff + arg3 + 0x2000;
+    if (arg1->field_D != 0) {
+        s32 flip = arg1->field_D;
+
+        if (flip & 1) {
+            s = (arg1->field_10->field_4 + 0xFF) << 5;
+            dsdx = -dsdx & 0xFFFF;
+        }
+        if (flip & 2) {
+            t = ((arg1->field_10->field_6 + 0xFF) << 5) - toff;
+            dtdy = -dtdy & 0xFFFF;
+        }
+    }
+    gSPScisTextureRectangle(arg0++, xi * 4, yi * 4, ((s32)(arg4 + width - 1.0f) + xi) * 4,
+                            ((s32)(height - 1.0f) + yi) * 4, 0, s, t, dsdx, dtdy);
+    if (arg1->field_10->field_A != 0) {
+        s32 delta = arg1->field_B * D_800BE9A0;
+
+        if (arg1->field_10->field_A & 0x80) {
+            if (arg1->field_C & 0x80) {
+                arg1->field_C -= delta;
+                if (!(arg1->field_C & 0x80)) {
+                    arg1->field_C = (arg1->field_C + delta) & 0x7F;
+                }
+            } else {
+                arg1->field_C += delta;
+                if (arg1->field_C >= (arg1->field_10->field_A & 0x7F) * 8) {
+                    arg1->field_C = (arg1->field_C - delta) | 0x80;
+                }
+            }
+        } else {
+            arg1->field_C += delta;
+            if (arg1->field_C >= arg1->field_10->field_A * 8) {
+                arg1->field_C -= arg1->field_10->field_A * 8;
+            }
+        }
+    }
+    return (s32)arg0;
+}
 #pragma GLOBAL_ASM("asm/nonmatchings/game_C2350/func_1509629C.s")
 extern s32 D_80087408;
-extern u8 D_800D2DAB;
 
 GameC2350Command *func_15096934(GameC2350Command *arg0) {
     { GameC2350Command *command = arg0++; command->w0 = 0xDE000000; command->w1 = (u32)&D_80087408; }

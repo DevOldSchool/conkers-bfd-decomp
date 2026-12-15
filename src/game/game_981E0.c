@@ -9,7 +9,6 @@
  * - func_1506C460
  * - func_1506E46C
  * - func_15072B44
- * - func_15073FA0
  * - func_1507490C
  *
  * Unmatched members use generated GLOBAL_ASM placeholders below.
@@ -3191,27 +3190,66 @@ typedef struct {
     u8 pad3[0x2D];
 } Game72420Entry;
 
+typedef struct Game981E0ActorState {
+    u8 unk_0[0x12];
+    s16 unk_12;
+    u8 unk_14[0x64];
+    s8 unk_78;
+    u8 unk_79[0xF7];
+    f32 unk_170;
+    u8 unk_174[0x24];
+    u8 unk_198;
+    u8 unk_199[2];
+    s8 unk_19B;
+    u16 unk_19C;
+} Game981E0ActorState;
+
 typedef struct {
     u8 pad0[4];
     u8 kind;
     u8 pad5[0xF];
     f32 x, y, z;
-    u8 pad20[0x3C];
+    f32 unk_20;
+    f32 unk_24;
+    u8 pad28[0x13];
+    u8 unk_3B;
+    f32 unk_3C;
+    u8 pad40[0x1C];
     s32 parameter;
     u8 pad60[5];
     u8 parent;
-    u8 pad66[0x2E];
+    u8 pad66[0x10];
+    u16 unk_76;
+    u8 pad78[2];
+    u16 unk_7A;
+    u8 pad7C[0x12];
+    s16 unk_8E;
+    u8 pad90[4];
     s32 flags;
     u8 pad98[0x69];
     u8 mode;
     u8 pad102[0x22];
     u8 owner;
-    u8 pad125[0xFD];
+    u8 unk_125;
+    u8 pad126[0x19];
+    u8 unk_13F;
+    u8 pad140[0x8A];
+    u8 unk_1CA;
+    u8 pad1CB;
+    f32 unk_1CC;
+    u8 pad1D0[4];
+    s32 unk_1D4;
+    u8 pad1D8[0x4A];
     u8 child;
     u8 pad223[0xF];
     u8 value;
-    u8 pad233[0xF9];
+    u8 pad233[0xB1];
+    s32 unk_2E4;
+    u8 pad2E8[0x34];
+    Game981E0ActorState *unk_31C;
+    u8 pad320[0xC];
 } Game72420Actor;
+
 
 void func_1505F188(u8 *);
 s32 func_15082A44(Game72420Entry *, s32, s32, s32, s32);
@@ -3901,7 +3939,196 @@ void func_15073F5C(void) {
 void func_15073F78(void) {
     *(u8 *)((u8 *)D_800D154C + 0x10B) = (u8) (*(u8 *)((u8 *)D_800D154C + 0x10B) & ~D_800D1580);
 }
-#pragma GLOBAL_ASM("asm/nonmatchings/game_981E0/func_15073FA0.s")
+typedef struct GameSpatialPoint {
+    s16 x, y, z;
+    u16 unk_6;
+} GameSpatialPoint;
+
+typedef struct Game981E0Animation {
+    u8 unk_0[0x3C];
+    s32 unk_3C;
+} Game981E0Animation;
+
+extern f32 D_8009A0E0;
+extern f32 D_8009A0E4;
+s32 func_15033BDC(void *, s32, s32 *, s32, s32, s32, s16 *);
+s32 D_1000EE70(void *, s32, s32 *, s32, s32, s32 *, s32);
+void func_100100E0(void *, void *, void *, void *, void *, s32);
+void func_150F16DC(void *, u8, u8, u8, s32);
+void func_1506AC8C(void *, s32, s32);
+
+extern f32 D_800CC2E4;
+extern f32 D_800CC2EC;
+#define ACTOR ((Game72420Actor *)D_800D154C)
+#define ACTORS ((Game72420Actor *)&D_800CC2D0)
+#define PATH_POINTS(o) (((GameSpatialPoint **)D_800D2104)[(o)->unk_13F])
+
+void func_15073FA0(void) {
+    s32 state;
+    s32 index;
+    s32 useDefault;
+    s32 mode;
+    f32 height;
+    s16 yaw;
+    s16 offset;
+    s32 bone;
+    Game72420Actor *obj;
+    Game72420Actor *actor;
+    f32 sp60;
+    f32 sp5C;
+    f32 sp58;
+    f32 sp54;
+    f32 sp50;
+    f32 sp4C;
+    s32 angle;
+    Game981E0Animation *model;
+
+    mode = D_800D1580 & 0xFFFF;
+    index = func_15083E0C(mode);
+    if (index == -1) {
+        return;
+    }
+    state = 1;
+    D_800D210C[index] = 0;
+    index = func_15082A44(&D_800D20FC[index], index, 0, 0, 0);
+    if (index == 0) {
+        return;
+    }
+    index--;
+    obj = &ACTORS[index];
+    obj->owner = D_800C3E78 + 1;
+    obj->unk_3B = D_800C3E78 + 0x96;
+    actor = ACTOR;
+    height = 40.0f;
+    useDefault = 1;
+    if (actor->unk_1D4 != 0) {
+        useDefault = 0;
+        switch (actor->kind) {
+        case 0x75:
+        case 0x80:
+            bone = 4;
+            break;
+        case 0x5A:
+            bone = 0x13;
+            break;
+        case 0x7B:
+            if (mode == 0x10) {
+                bone = (D_800D1580 >> 16) & 0xFF;
+            } else {
+                useDefault = 1;
+            }
+            break;
+        default:
+            useDefault = 1;
+            break;
+        }
+        if (useDefault == 0) {
+            {
+                s32 transform = actor->unk_1D4 + (bone << 6);
+
+                func_15143134(NULL, &obj->x, transform);
+            }
+            actor = ACTOR;
+        }
+    }
+    if (useDefault != 0) {
+        obj->x = actor->x;
+        obj->y = actor->y + 100.0f;
+        obj->z = actor->z;
+    }
+    if (D_800BE616 != 0) {
+        s32 flag;
+
+        obj->unk_2E4 = actor->unk_31C->unk_19C;
+        state = 5;
+        actor->unk_31C->unk_19B = 0;
+        ACTOR->unk_31C->unk_78 = 0;
+        flag = (D_800D1580 >> 16) & 1;
+        obj->unk_24 = 4.0f;
+        actor = ACTOR;
+        height = (0xF0 - actor->unk_31C->unk_19C) * 60.0f / 240.0f;
+        height += 40.0f;
+        if (flag) {
+            height = 0.0f;
+        }
+        if (actor->unk_31C->unk_198 != 0) {
+            {
+                // RULE-EXCEPTION: block-scope extern, this declaration opens a -g3 block that ends after the
+                // obj->unk_20 store; without the block the $f0 reload and the lui after the call swap (60), and a
+                // block-scoped local carrying the boundary grows the frame from 0x88 to 0x90
+                extern f32 D_8009A0DC;
+
+                func_1505A184((s16)((45.0f - actor->unk_31C->unk_170) * D_8009A0DC), height * 4, 0.0f, &sp60, &sp5C, &sp58);
+                obj->unk_20 = -sp5C;
+            }
+            actor = ACTOR;
+        } else {
+            obj->unk_20 = 50.0f;
+        }
+        if (actor->kind == 0x75) {
+            model = func_1503195C((u8 *)actor, 0x64, 0);
+        } else {
+            model = func_1503195C((u8 *)actor, 0x2C, 0);
+        }
+        if (model != NULL) {
+            obj->unk_8E = model->unk_3C;
+            func_100100E0(func_15033BDC, model, D_800D154C, D_1000EE70, obj, obj->unk_3B);
+        }
+        actor = ACTOR;
+    }
+    yaw = actor->unk_7A;
+    if (actor->unk_31C != NULL) {
+        yaw -= actor->unk_31C->unk_12;
+    }
+    obj->unk_7A = yaw;
+    obj->unk_76 = yaw;
+    obj->unk_3C = height;
+    obj->unk_1CC = obj->y;
+    if (actor->kind == 0x4A) {
+        state = 5;
+        obj->unk_3C = 0.0f;
+        func_151A3390((u8 *)obj, 0xFF);
+        PATH_POINTS(obj)[1].x = D_800CC2E4;
+        PATH_POINTS(obj)[1].z = D_800CC2EC;
+    } else if (actor->kind == 0x7B) {
+        if (mode == 0x10) {
+            state = 7;
+            PATH_POINTS(obj)[1].x = D_800CC2E4;
+            PATH_POINTS(obj)[1].y = 0x3D4;
+            PATH_POINTS(obj)[1].z = D_800CC2EC;
+            obj->unk_3B = 0xFF - index;
+            func_1506AC8C(obj, 0xC, 0);
+            {
+                s32 random = func_150ADA20();
+
+                func_150F16DC(D_800D154C, random & 1, func_150ADA20() & 3, 0xFF, 1);
+            }
+        } else if (mode == 0xA) {
+            state = 0xE;
+            obj->y = actor->y;
+        } else {
+            state = 4;
+            obj->unk_3B = 0x12;
+            obj->y = 1040.0f;
+            obj->unk_3C = 0.0f;
+        }
+    } else if (actor->kind == 0x9A) {
+        angle = (func_150ADA20() & 0xFFF) - 0x800;
+        offset = func_150ADA20() % 800U;
+        state = 7;
+        func_1505A184(ACTOR->unk_76 + angle, 30.0f - offset * D_8009A0E0, 0.0f, &sp54, &sp50, &sp4C);
+        obj->x -= sp54;
+        obj->z -= sp50;
+        actor = ACTOR;
+        obj->unk_3C = actor->unk_3C * D_8009A0E4 + 6.0f;
+        obj->unk_20 = actor->unk_20;
+        obj->unk_125 = 0xFF;
+        obj->y = actor->y - 40.0f;
+        obj->child = actor->child;
+    }
+    obj->value = state;
+    obj->unk_1CA |= 0x80;
+}
 void func_15074644(void) {
     (*(Game981E0NestedState **)(D_800D154C + 0x31C))->field_11A = (s8)D_800D1580;
 }

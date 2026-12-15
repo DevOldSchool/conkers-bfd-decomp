@@ -1,15 +1,11 @@
 #include "types.h"
 #include "game_functions.h"
+#include "game_view.h"
 #include "game_vec.h"
 
 /*
  * Reviewed source unit: src/game/game_183640.c
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_complete_callback_clusters.md
- *
- * TODO: Implement these source-unit functions:
- * - func_151564F8
- *
- * Unmatched members use generated GLOBAL_ASM placeholders below.
  */
 
 typedef struct Game183640Copy3 { s32 words[3]; } Game183640Copy3;
@@ -170,115 +166,124 @@ void func_151563B8(u8 *arg0) {
         func_1516972C(arg0);
     }
 }
-typedef struct Game183640Vertex {
-    s16 x, y, z;
-    u16 flag;
-    s16 s, t;
-    u8 r, g, b, a;
-} Game183640Vertex;
-
-typedef struct Game183640Command {
+typedef struct Game183640Gfx {
     u32 w0;
     u32 w1;
-} Game183640Command;
+} Game183640Gfx;
+
+typedef struct Game183640BeamVertex {
+    s16 x, y, z;
+    u8 unk_6[10];
+} Game183640BeamVertex;
 
 typedef struct Game183640Beam {
     u8 unk_0[0x10];
-    Vec3f position;
-    Vec3f velocity;
-    Vec3f origin;
-    Vec3f growth;
+    Vec3f start;
+    u8 unk_1C[0xC];
+    Vec3f end;
+    u8 unk_34[0xC];
     u8 flags;
-    s16 lifetime;
-    u16 variant;
-    f32 scale;
-    u8 mode;
+    u8 unk_41[3];
+    u16 mode;
+    u8 unk_46[2];
+    f32 width;
+    u8 alpha;
     u8 unk_4D[0xB];
-    Game183640Vertex vertices[3];
-    Game183640Vertex *buffers[4];
+    u8 vertexTemplate[0x30];
+    u8 *buffers[1];
 } Game183640Beam;
 
 void *func_10022EC0(void *, const void *, u32);
+void func_151D5D60(void *, s16, s32, void **, u8 *);
+Game183640Gfx *func_1513F4E4(Game183640Gfx *, u8, u8 *);
+Game183640Gfx *func_15142B7C(Game183640Gfx *, s32, s32);
+Game183640Gfx *func_15142C10(Game183640Gfx *, s32, s32, s32, s32, u8 *);
+Game183640Gfx *func_15142CF0(Game183640Gfx *, s32, s32, s32, s32, s32, s32, u8 *);
+Game183640Gfx *func_15142FBC(Game183640Gfx *, s32, s32, u8 *);
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
-void func_151D5D60(void **, s16, s32, void **, u8 *);
-Game183640Command *func_15142B7C(Game183640Command *, s32, s32);
-Game183640Command *func_15142C10(Game183640Command *, s32, s32, s32, s32, u8 *);
-Game183640Command *func_15142CF0(Game183640Command *, s32, s32, s32, s32, s32, s32, u8 *);
-Game183640Command *func_1513F4E4(Game183640Command *, u8, u8 *);
-Game183640Command *func_15142FBC(Game183640Command *, s32, s32, u8 *);
 extern s32 D_800A4AC8[][2];
-extern s32 D_800DBFF0;
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_151564F8 CURRENT (1352) */
-Game183640Command *func_151564F8(Game183640Command *gdl, Game183640Beam *beam, s16 index) {
+Game183640Gfx *func_151564F8(Game183640Gfx *gdl, void *arg1, s16 viewport) {
     f32 scale;
-    Vec3f delta;
-    Vec3f toCamera;
-    Vec3f normal;
-    Vec3f *camera;
-    f32 lengthSquared;
-    u8 flag;
+    f32 dz, dy, dx;
+    f32 ez, ey, ex;
+    f32 nz, ny, nx;
+    Vec3f *eye;
+    f32 lengthSq;
+    u8 changed;
     s16 flags;
+    Game183640Beam *beam;
+    Game183640BeamVertex *vertices;
+    u8 blend;
+    u8 combine;
+    u8 fresh;
     s32 geometry;
-    Game183640Vertex *vtx;
-    u8 renderMode;
-    u8 combineMode;
-    u8 created;
 
-    func_151D5D60((void **)beam->buffers, index, sizeof(beam->vertices), (void **)&vtx, &created);
-    if (created != 0) {
-        func_10022EC0(beam->buffers[index], beam->vertices, sizeof(beam->vertices));
-        func_10022EC0(beam->buffers[index] + 3, beam->vertices, sizeof(beam->vertices));
+    beam = arg1;
+    func_151D5D60(beam->buffers, viewport, 0x30, (void **)&vertices, &fresh);
+    if (fresh != 0) {
+        func_10022EC0(beam->buffers[viewport], beam->vertexTemplate, 0x30);
+        func_10022EC0(beam->buffers[viewport] + 0x30, beam->vertexTemplate, 0x30);
     }
-    camera = (Vec3f *)((index * 0x9A0) + D_800DBFF0 + 0x2F8);
-    flag = 1;
+    eye = (Vec3f *)&D_800DBFF0[viewport].unk2F8;
+    changed = 1;
     flags = beam->flags & 6;
     geometry = 0;
-    combineMode = (beam->variant & 0xFF00) >> 8;
-    renderMode = beam->variant;
+    blend = beam->mode & 0xFF;
+    combine = (beam->mode & 0xFF00) >> 8;
     if (flags & 2) {
         geometry = 0x200;
     }
     if (flags & 4) {
         geometry |= 0x400;
     }
-    gdl = func_15142C10(func_15142B7C(gdl, geometry | 5 | 0x200000, 0x1F0600), 0, 0, 0, beam->mode, &flag);
-    gdl = func_15142CF0(gdl, 0, 0, 0, 0, 0, 0, &flag);
-    gdl = func_15142FBC(func_1513F4E4(gdl, combineMode, &flag), 0x82CA0, D_800A4AC8[renderMode][0] | D_800A4AC8[renderMode][1], &flag);
-    delta.x = beam->position.x - beam->origin.x;
-    delta.y = beam->position.y - beam->origin.y;
-    delta.z = beam->position.z - beam->origin.z;
-    toCamera.x = beam->position.x - camera->x;
-    toCamera.y = beam->position.y - camera->y;
-    toCamera.z = beam->position.z - camera->z;
-    normal.x = delta.y * toCamera.z - toCamera.y * delta.z;
-    normal.y = delta.z * toCamera.x - toCamera.z * delta.x;
-    normal.z = delta.x * toCamera.y - toCamera.x * delta.y;
-    lengthSquared = normal.x * normal.x + normal.y * normal.y + normal.z * normal.z;
-    if (lengthSquared == 0.0f) {
-        normal.x = normal.y = normal.z = 0.0f;
+    gdl = func_15142B7C(gdl, geometry | 1 | 4 | 0x200000, 0x1F0600);
+    gdl = func_15142C10(gdl, 0, 0, 0, beam->alpha, &changed);
+    gdl = func_15142CF0(gdl, 0, 0, 0, 0, 0, 0, &changed);
+    gdl = func_1513F4E4(gdl, combine, &changed);
+    gdl = func_15142FBC(gdl, 0x82CA0, D_800A4AC8[blend][0] | D_800A4AC8[blend][1], &changed);
+    dx = beam->start.x - beam->end.x;
+    dy = beam->start.y - beam->end.y;
+    dz = beam->start.z - beam->end.z;
+    ex = beam->start.x - eye->x;
+    ey = beam->start.y - eye->y;
+    ez = beam->start.z - eye->z;
+    nx = dy * ez - ey * dz;
+    ny = dz * ex - ez * dx;
+    nz = dx * ey - ex * dy;
+    lengthSq = nx * nx + ny * ny + nz * nz;
+    if (lengthSq == 0.0f) {
+        nz = ny = nx = 0.0f;
     } else {
-        scale = beam->scale / sqrtf(lengthSquared);
-        normal.x *= scale;
-        normal.y *= scale;
-        normal.z *= scale;
+        scale = beam->width / sqrtf(lengthSq);
+        nx *= scale;
+        ny *= scale;
+        nz *= scale;
     }
-    vtx[0].x = beam->origin.x;
-    vtx[0].y = beam->origin.y;
-    vtx[0].z = beam->origin.z;
-    vtx[1].x = beam->position.x + normal.x;
-    vtx[1].y = beam->position.y + normal.y;
-    vtx[1].z = beam->position.z + normal.z;
-    vtx[2].x = beam->position.x - normal.x;
-    vtx[2].y = beam->position.y - normal.y;
-    vtx[2].z = beam->position.z - normal.z;
-    { Game183640Command *command = gdl++; command->w0 = 0x01003006; command->w1 = (u32)vtx; }
-    { Game183640Command *command = gdl++; command->w0 = 0x05000204; command->w1 = 0; }
+    vertices[0].x = beam->end.x;
+    vertices[0].y = beam->end.y;
+    vertices[0].z = beam->end.z;
+    vertices[1].x = beam->start.x + nx;
+    vertices[1].y = beam->start.y + ny;
+    vertices[1].z = beam->start.z + nz;
+    vertices[2].x = beam->start.x - nx;
+    vertices[2].y = beam->start.y - ny;
+    vertices[2].z = beam->start.z - nz;
+    {
+        Game183640Gfx *packet = gdl++;
+
+        packet->w0 = 0x01003006;
+        packet->w1 = (u32)vertices;
+    }
+    {
+        Game183640Gfx *packet = gdl++;
+
+        packet->w0 = 0x05000204;
+        packet->w1 = 0;
+    }
     return gdl;
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_151564F8 */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_183640/func_151564F8.s")
 typedef struct { f32 first, second; } Game183640Pair;
 
 typedef struct {

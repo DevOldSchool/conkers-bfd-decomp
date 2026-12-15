@@ -24186,8 +24186,13 @@
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "current_differences": 0,
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 1700,
-          "state": "raw_asm",
+          "state": "matched",
           "symbol": "func_15073FA0",
           "vram": "0x15073FA0"
         }
@@ -47722,6 +47727,12 @@
       "symbol": "func_15170034"
     },
     {
+      "deferred": {
+        "candidate_preserved": true,
+        "current_score": 1181,
+        "reason": "hand-01: layout and spill slots exact; open: first RNG call needs (f32 vertex y, i) under a prototype the K&R header forbids (i lands in a0 not a1), one extra basic block so count loses s6, count-1 evaluated early",
+        "recorded_revision": "working-tree"
+      },
       "overlay": "game",
       "regions": {
         "us": {
@@ -50001,8 +50012,13 @@
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "current_differences": 0,
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 1660,
-          "state": "raw_asm",
+          "state": "matched",
           "symbol": "func_1519F7F0",
           "vram": "0x1519F7F0"
         }
@@ -50333,8 +50349,13 @@
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "current_differences": 0,
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 1384,
-          "state": "raw_asm",
+          "state": "matched",
           "symbol": "func_15095D34",
           "vram": "0x15095D34"
         }
@@ -68864,7 +68885,7 @@
           "vram": "0x15156190"
         }
       },
-      "source": "src/game/game_183640.c",
+      "source": "src/done/game/game_183640.c",
       "symbol": "func_15156190"
     },
     {
@@ -68882,7 +68903,7 @@
           "vram": "0x15156388"
         }
       },
-      "source": "src/game/game_183640.c",
+      "source": "src/done/game/game_183640.c",
       "symbol": "func_15156388"
     },
     {
@@ -68900,26 +68921,25 @@
           "vram": "0x151563B8"
         }
       },
-      "source": "src/game/game_183640.c",
+      "source": "src/done/game/game_183640.c",
       "symbol": "func_151563B8"
     },
     {
-      "deferred": {
-        "candidate_preserved": true,
-        "current_score": 1352,
-        "reason": "First C pass from raw: 6602 -> 1352. Frame 0x98 and named-home order match (scale, delta, toCamera, normal, camera, lengthSquared, flag, flags, geometry, vtx, render/combine/created; chain grouped B7C+C10 / CF0 / F4E4+FBC for two call-arg words). Remaining: GPR temp numbering starts at t1 vs raw t3 throughout, two FP spill words swapped (origin.x 0x3C vs n.z 0x40), f0/f2/f12 position loads. Tried: arg-expression forms, extra parameter, flag expression orders, full/partial nesting.",
-        "recorded_revision": "working-tree"
-      },
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "current_differences": 0,
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 1024,
-          "state": "raw_asm",
+          "state": "matched",
           "symbol": "func_151564F8",
           "vram": "0x151564F8"
         }
       },
-      "source": "src/game/game_183640.c",
+      "source": "src/done/game/game_183640.c",
       "symbol": "func_151564F8"
     },
     {
@@ -68937,7 +68957,7 @@
           "vram": "0x151568F8"
         }
       },
-      "source": "src/game/game_183640.c",
+      "source": "src/done/game/game_183640.c",
       "symbol": "func_151568F8"
     },
     {
@@ -68955,7 +68975,7 @@
           "vram": "0x15156B54"
         }
       },
-      "source": "src/game/game_183640.c",
+      "source": "src/done/game/game_183640.c",
       "symbol": "func_15156B54"
     },
     {
@@ -68973,7 +68993,7 @@
           "vram": "0x15156D24"
         }
       },
-      "source": "src/game/game_183640.c",
+      "source": "src/done/game/game_183640.c",
       "symbol": "func_15156D24"
     },
     {
@@ -68991,7 +69011,7 @@
           "vram": "0x15156F94"
         }
       },
-      "source": "src/game/game_183640.c",
+      "source": "src/done/game/game_183640.c",
       "symbol": "func_15156F94"
     },
     {
@@ -69009,7 +69029,7 @@
           "vram": "0x15156FB8"
         }
       },
-      "source": "src/game/game_183640.c",
+      "source": "src/done/game/game_183640.c",
       "symbol": "func_15156FB8"
     },
     {
@@ -69027,7 +69047,7 @@
           "vram": "0x15156FE4"
         }
       },
-      "source": "src/game/game_183640.c",
+      "source": "src/done/game/game_183640.c",
       "symbol": "func_15156FE4"
     },
     {
@@ -77790,8 +77810,13 @@
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "current_differences": 0,
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 2860,
-          "state": "raw_asm",
+          "state": "matched",
           "symbol": "func_151BA518",
           "vram": "0x151BA518"
         }
@@ -95650,17 +95675,16 @@
       "symbol": "func_8000CDA0"
     },
     {
-      "deferred": {
-        "candidate_preserved": true,
-        "current_score": 1408,
-        "reason": "Retain CURRENT1408/full1100/frame98 (func_8507E7E4 prototype corrected to u8,u8). Authorised 60s randomized permuter (seed 1547648518): best 1145 only via a redundant new_var = arg0 copy inside the queue loop (fake, rejected); no exact. Loop-head copy of the carried mask and base lui/addiu order remain. Evidence: build/us/manual-attempts/main-finish-oct24/CEAC.",
-        "recorded_revision": "working-tree"
-      },
       "overlay": "main",
       "regions": {
         "us": {
+          "evidence": {
+            "current_differences": 0,
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 1100,
-          "state": "raw_asm",
+          "state": "matched",
           "symbol": "func_8000CEAC",
           "vram": "0x8000CEAC"
         }

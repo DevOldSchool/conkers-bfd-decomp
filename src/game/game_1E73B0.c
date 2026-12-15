@@ -7,7 +7,6 @@
  *
  * TODO: Implement these source-unit functions:
  * - func_151BA084
- * - func_151BA518
  * - func_151BB0E0
  *
  * Unmatched members use generated GLOBAL_ASM placeholders below.
@@ -232,7 +231,300 @@ void func_151BA468(void *arg0, u8 *arg1, u8 arg2) {
         }
     }
 }
-#pragma GLOBAL_ASM("asm/nonmatchings/game_1E73B0/func_151BA518.s")
+typedef struct Game1E73B0Effect {
+    s16 field00;
+    s16 field02;
+    s16 field04;
+    s16 field06;
+    s32 field08;
+    s32 field0C;
+    Vec3f position;
+    f32 field1C;
+    f32 field20;
+    f32 field24;
+    f32 field28;
+    f32 field2C;
+    f32 field30;
+    s32 field34;
+    s32 field38;
+    f32 field3C;
+    f32 field40;
+    f32 field44;
+    f32 field48;
+    s16 field4C;
+    s16 field4E;
+    s16 field50;
+    s16 field52;
+    s16 field54;
+    s16 field56;
+    s8 field58;
+    u8 pad59[3];
+} Game1E73B0Effect;
+typedef struct Game1E73B0Particle {
+    f32 field00, field04, field08, field0C;
+    Vec3f angles, scale, position, velocity, field40;
+    f32 field4C;
+    s32 field50;
+    s16 field54, field56;
+    u8 field58, pad59[3];
+    s32 field5C;
+    u8 field60, field61, field62, field63;
+    u8 field64, field65, field66, field67;
+    u8 field68, pad69, field6A, pad6B;
+    void *owner;
+    u8 field70, pad71;
+    s16 field72, field74;
+    u8 pad76[2];
+    s32 field78;
+    s32 field7C;
+} Game1E73B0Particle;
+
+extern s32 D_80082FA0;
+extern s8 D_8008FD8C;
+extern Vec3f D_800AA590;
+extern Vec3f D_800AA59C;
+extern Vec3f D_800AA5A8;
+extern Vec3f D_800AA5B4[2];
+extern Vec3f D_800AA5CC[4];
+extern Vec3f D_800AA5FC[4];
+extern f32 D_800AA62C[4];
+extern Vec3f D_800AA63C;
+extern Vec3f D_800AA648[2];
+extern Vec3f D_800AA660[2];
+extern Vec3f D_800AA678[4];
+extern Vec3f D_800AA6A8[4];
+extern Vec3f D_800AA6D8[4];
+extern f32 D_800AA708[4];
+void func_1503F404(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
+void func_1504715C(void *, void *);
+f32 func_150ADA68(void);
+void func_15143134(f32 *, f32 *, s32);
+void func_1514FCE8(s16 *, u8, s32);
+void *func_1513264C(void *, s32, s32, void *, s32, u8, s32);
+
+void func_151BA518(struct127 *arg0, u8 arg1, s32 arg2) {
+    Game1E73B0Effect effect;
+    Game71820Hit hit;
+    Vec3f rotation;
+    Game1E73B0Particle packet;
+    Vec3f origin;
+    Vec3f size;
+    s32 shift;
+    s32 reduce;
+    s32 transform;
+
+    effect.field00 = 0;
+    effect.field02 = 0xFF;
+    effect.field04 = -0x3F;
+    effect.field06 = 0x34;
+    effect.field08 = 6;
+    if (D_80082FA0 >= 2) {
+        shift = 1;
+    } else {
+        shift = 0;
+    }
+    effect.field0C = 5 >> shift;
+    effect.position.x = arg0->x_position;
+    effect.position.y = arg0->y_position + 25.0f;
+    effect.position.z = arg0->z_position;
+    effect.field34 = 6;
+    effect.field1C = 50.0f;
+    effect.field20 = 42.0f;
+    effect.field24 = 98.0f;
+    effect.field28 = 68.0f;
+    effect.field2C = 609.0f;
+    effect.field30 = 271.0f;
+    if (D_80082FA0 >= 2 || D_8008FD8C >= 8) {
+        reduce = 1;
+    } else {
+        reduce = 0;
+    }
+    effect.field38 = 3 >> reduce;
+    effect.field4C = 0x19;
+    effect.field4E = 0xF;
+    effect.field50 = 0x64;
+    effect.field52 = 0x64;
+    effect.field54 = 0xC;
+    effect.field56 = 0x14;
+    effect.field3C = 18.0f;
+    effect.field40 = 0.76900005f;
+    effect.field44 = -0.16900001f;
+    effect.field48 = 0;
+    if (D_80082FA0 >= 2 || D_8008FD8C >= 8) {
+        effect.field58 = -1;
+    } else {
+        effect.field58 = 0;
+    }
+    func_1514FCE8(&effect.field00, arg1, arg2);
+    if (arg0->unk1D4 != NULL && (arg0->unk74 & 0xF) != 0xF) {
+        func_1504715C(&hit, arg0);
+        transform = (s32)arg0->unk1D4 + 0x40;
+        {
+            f32 unit;
+
+            func_1503F404(transform, (s32)&origin.x, (s32)&origin.y, (s32)&origin.z,
+                          (s32)&rotation.x, (s32)&rotation.y, (s32)&rotation.z,
+                          (s32)&size.x, (s32)&size.y, (s32)&size.z);
+            {
+                f32 speed;
+                f32 gravity;
+
+                packet.field00 = 1.0f;
+                packet.field04 = 0.7f;
+                packet.scale.x = 1.0f;
+                packet.scale.y = 1.0f;
+                packet.scale.z = 1.0f;
+                packet.field40.y = 0.0f;
+                packet.field50 = 0x39E9;
+                packet.field58 = 0;
+                packet.field5C = 0;
+                packet.field60 = 0xFF;
+                packet.field61 = 0xD;
+                packet.field62 = 0;
+                packet.field63 = 0xC;
+                packet.field64 = 0;
+                packet.field65 = 0;
+                packet.field66 = 0;
+                packet.field67 = 0;
+                packet.field68 = 2;
+                packet.field6A = 0;
+                packet.owner = arg0;
+                packet.field70 = arg0->unique_id;
+                packet.field72 = 0xC;
+                packet.field74 = 0x15;
+                {
+                    s32 i;
+                    s32 j;
+                    s32 k;
+
+                    // Each particle block sets unit again. The reference keeps -488.0f * unit in one
+                    // named float (saved register $f28, one more named stack word, one fewer spill
+                    // slot); the compiler only does that when unit is assigned after gravity is.
+                    unit = 0.001f;
+                    speed = ((func_150ADA68() * 200.0f) + 83.0f) * unit;
+                    packet.field54 = (func_150ADA20() % 36) + 30;
+                    packet.field56 = 0x27;
+                    packet.field08 = packet.field0C = 0.75f;
+                    func_150ADA68();
+                    gravity = -488.0f * unit;
+                    packet.field4C = gravity;
+                    func_15143134(&D_800AA590.x, &packet.position.x, transform);
+                    func_15143134(&D_800AA59C.x, &packet.velocity.x, transform);
+                    packet.velocity.x -= packet.position.x;
+                    packet.velocity.y -= packet.position.y;
+                    packet.velocity.z -= packet.position.z;
+                    packet.velocity.x *= speed;
+                    packet.velocity.y *= speed;
+                    packet.velocity.z *= speed;
+                    packet.angles = rotation;
+                    packet.angles.x += 109.0f;
+                    packet.field40.x = ((func_150ADA68() * 28864.0f) + -14432.0f) * unit;
+                    packet.field40.z = ((func_150ADA68() * 28864.0f) + -14432.0f) * unit;
+                    func_1513264C(&packet, 3, 0xFF, &hit, 0, arg1, arg2);
+
+                    unit = 0.001f;
+
+                    speed = ((func_150ADA68() * 200.0f) + 83.0f) * unit;
+                    packet.field54 = (func_150ADA20() % 36) + 30;
+                    packet.field56 = 0x28;
+                    packet.field08 = packet.field0C = 0.5f;
+                    func_150ADA68();
+                    packet.field4C = gravity;
+                    func_15143134(&D_800AA5A8.x, &packet.position.x, transform);
+                    func_15143134(&D_800AA5B4[func_150ADA20() & 1].x, &packet.velocity.x, transform);
+                    packet.velocity.x -= packet.position.x;
+                    packet.velocity.y -= packet.position.y;
+                    packet.velocity.z -= packet.position.z;
+                    packet.velocity.x *= speed;
+                    packet.velocity.y *= speed;
+                    packet.velocity.z *= speed;
+                    packet.angles = rotation;
+                    packet.field40.x = ((func_150ADA68() * 28864.0f) + -14432.0f) * unit;
+                    packet.field40.z = ((func_150ADA68() * 28864.0f) + -14432.0f) * unit;
+                    func_1513264C(&packet, 3, 0xFF, &hit, 0, arg1, arg2);
+
+                    packet.field56 = 0x29;
+                    for (i = 0; i != 4; i++) {
+                        if (func_150ADA20() & 1) {
+                            unit = 0.001f;
+                            speed = ((func_150ADA68() * 200.0f) + 83.0f) * unit;
+                            packet.field54 = (func_150ADA20() % 36) + 30;
+                            packet.field08 = packet.field0C = D_800AA62C[i];
+                            func_150ADA68();
+                            packet.field4C = gravity;
+                            func_15143134(&D_800AA5CC[i].x, &packet.position.x, transform);
+                            func_15143134(&D_800AA5FC[i].x, &packet.velocity.x, transform);
+                            packet.velocity.x -= packet.position.x;
+                            packet.velocity.y -= packet.position.y;
+                            packet.velocity.z -= packet.position.z;
+                            packet.velocity.x *= speed;
+                            packet.velocity.y *= speed;
+                            packet.velocity.z *= speed;
+                            packet.angles = rotation;
+                            packet.field40.x = ((func_150ADA68() * 28864.0f) + -14432.0f) * unit;
+                            packet.field40.z = ((func_150ADA68() * 28864.0f) + -14432.0f) * unit;
+                            func_1513264C(&packet, 3, 0xFF, &hit, 0, arg1, arg2);
+                        }
+                    }
+
+                    packet.field56 = 0x2B;
+                    func_15143134(&D_800AA63C.x, &packet.position.x, transform);
+                    packet.field08 = packet.field0C = 0.551f;
+                    for (j = 0; j != 2; j++) {
+                        if (func_150ADA20() & 1) {
+                            unit = 0.001f;
+                            speed = ((func_150ADA68() * 200.0f) + 83.0f) * unit;
+                            packet.field54 = (func_150ADA20() % 36) + 30;
+                            func_150ADA68();
+                            packet.field4C = gravity;
+                            func_15143134(&D_800AA648[j].x, &packet.velocity.x, transform);
+                            packet.velocity.x -= packet.position.x;
+                            packet.velocity.y -= packet.position.y;
+                            packet.velocity.z -= packet.position.z;
+                            packet.velocity.x *= speed;
+                            packet.velocity.y *= speed;
+                            packet.velocity.z *= speed;
+                            packet.angles = rotation;
+                            packet.angles.x += D_800AA660[j].x;
+                            packet.angles.y += D_800AA660[j].y;
+                            packet.angles.z += D_800AA660[j].z;
+                            packet.field40.x = ((func_150ADA68() * 28864.0f) + -14432.0f) * unit;
+                            packet.field40.z = ((func_150ADA68() * 28864.0f) + -14432.0f) * unit;
+                            func_1513264C(&packet, 3, 0xFF, &hit, 0, arg1, arg2);
+                        }
+                    }
+
+                    packet.field56 = 0x2C;
+                    for (k = 0; k != 4; k++) {
+                        if (func_150ADA20() & 1) {
+                            unit = 0.001f;
+                            speed = ((func_150ADA68() * 200.0f) + 83.0f) * unit;
+                            packet.field54 = (func_150ADA20() % 36) + 30;
+                            packet.field08 = packet.field0C = D_800AA708[k];
+                            func_150ADA68();
+                            packet.field4C = gravity;
+                            func_15143134(&D_800AA678[k].x, &packet.position.x, transform);
+                            func_15143134(&D_800AA6A8[k].x, &packet.velocity.x, transform);
+                            packet.velocity.x -= packet.position.x;
+                            packet.velocity.y -= packet.position.y;
+                            packet.velocity.z -= packet.position.z;
+                            packet.velocity.x *= speed;
+                            packet.velocity.y *= speed;
+                            packet.velocity.z *= speed;
+                            packet.angles = rotation;
+                            packet.angles.x += D_800AA6D8[k].x;
+                            packet.angles.y += D_800AA6D8[k].y;
+                            packet.angles.z += D_800AA6D8[k].z;
+                            packet.field40.x = ((func_150ADA68() * 28864.0f) + -14432.0f) * unit;
+                            packet.field40.z = ((func_150ADA68() * 28864.0f) + -14432.0f) * unit;
+                            func_1513264C(&packet, 3, 0xFF, &hit, 0, arg1, arg2);
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
 extern void func_151BB0E0(void);
 
 void func_151BB044(void *arg0) {
@@ -397,35 +689,6 @@ void func_151BB61C(s32 arg0, f32 *arg1, f32 *arg2, u8 arg3, s32 arg4) {
         }
     }
 }
-typedef struct Game1E73B0Effect {
-    s16 field00;
-    s16 field02;
-    s16 field04;
-    s16 field06;
-    s32 field08;
-    s32 field0C;
-    Vec3i position;
-    f32 field1C;
-    f32 field20;
-    f32 field24;
-    f32 field28;
-    f32 field2C;
-    f32 field30;
-    s32 field34;
-    s32 field38;
-    f32 field3C;
-    f32 field40;
-    f32 field44;
-    f32 field48;
-    s16 field4C;
-    s16 field4E;
-    s16 field50;
-    s16 field52;
-    s16 field54;
-    s16 field56;
-    s8 field58;
-    u8 pad59[3];
-} Game1E73B0Effect;
 
 typedef struct Game1E73B0Config {
     s32 countBase, countRange;
@@ -484,7 +747,7 @@ void func_151BBA9C(s32 arg0, f32 *arg1, f32 *arg2, u8 arg3, s32 arg4) {
         effect.field06 = 0x47;
         effect.field08 = 6;
         effect.field0C = 4 >> ((D_80082FA0 >= 2) ? 1 : 0);
-        effect.position = *(Vec3i *)&center;
+        effect.position = center;
         effect.field34 = 7;
         effect.field1C = 23.0f;
         effect.field20 = 30.0f;
