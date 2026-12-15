@@ -75441,17 +75441,16 @@
       "symbol": "func_15115F68"
     },
     {
-      "deferred": {
-        "candidate_preserved": true,
-        "current_score": 1165,
-        "reason": "Correct opposite-bank reads/active-bank writes and alias-sensitive flag/count reloads retained; full-width loop counter and actual packed-word-to-high-half reuse improve valid1410 to CURRENT1165. Historical3835 candidate wrong bank/self increments/count caching was invalid (fresh3935). Raw leaf restored; allocation/preheader scheduling and shortened full span remain. Three finish calls/two revisions exhausted; no shared changes.",
-        "recorded_revision": "working-tree"
-      },
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "current_differences": 0,
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 184,
-          "state": "raw_asm",
+          "state": "matched",
           "symbol": "func_15116058",
           "vram": "0x15116058"
         }
