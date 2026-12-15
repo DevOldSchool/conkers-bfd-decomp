@@ -40287,17 +40287,16 @@
       "symbol": "func_150238D0"
     },
     {
-      "deferred": {
-        "candidate_preserved": true,
-        "current_score": 1150,
-        "reason": "Best CURRENT (1150) restored; two targeted revisions scored 1455 and 1170. Frame/homes exact, register and scheduling differences remain; manual budget exhausted.",
-        "recorded_revision": "working-tree"
-      },
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "current_differences": 0,
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 728,
-          "state": "raw_asm",
+          "state": "matched",
           "symbol": "func_150238D8",
           "vram": "0x150238D8"
         }
