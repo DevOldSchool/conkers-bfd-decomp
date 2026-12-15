@@ -91698,8 +91698,8 @@
     {
       "deferred": {
         "candidate_preserved": true,
-        "current_score": 1090,
-        "reason": "Manual cached count with reload only after emitted commands, incoming table cursor, and early counter initialization improve1995 to1090. Count/table/output registers restored; count global address remains hoisted and causes GPR/delay differences. Volatile byte view neutral; best plain1090 preserved.",
+        "current_score": 910,
+        "reason": "Typed gSPSegment loop with for-header count cached and reloaded after emitted commands reaches 910 (from 1090); plain indexed loop is 2095. Only residual: uopt allocates &D_800D9ED0 to a3 (save~0.33, uses pre-loop and reload), reference never hoists it, shifting 0xDB060000 to t0. Ledger build/us/manual-attempts/func_1510D8C0/NOTES.md",
         "recorded_revision": "working-tree"
       },
       "overlay": "game",

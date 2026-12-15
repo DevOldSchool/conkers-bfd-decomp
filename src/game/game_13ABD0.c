@@ -1,4 +1,8 @@
 #include "types.h"
+#ifndef F3DEX_GBI_2
+#define F3DEX_GBI_2
+#endif
+#include <PR/mbi.h>
 
 /*
  * Reviewed source unit: src/game/game_13ABD0.c
@@ -81,38 +85,23 @@ void func_1510D874(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
         D_800D9ED8[D_800D9ED0++].paletteSegment = arg4;
     }
 }
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_1510D8C0 CURRENT (1090) */
-void *func_1510D8C0(void *arg0, s32 arg1) {
-    s32 var_v0;
+#if 0 /* CONKER_DEFERRED_CANDIDATE func_1510D8C0 CURRENT (910) */
+Gfx *func_1510D8C0(Gfx *gdl, s32 object) {
+    s32 i;
     s32 count;
-    u8 *temp_v1;
-    u8 *temp_v1_2;
-    u8 *var_a2;
+    Game13ABD0Binding *binding;
 
-    var_v0 = 0;
-    count = (u8)D_800D9ED0;
-    var_a2 = arg0;
-    arg0 = D_800D9ED8;
-    if (count > 0) {
-        do {
-            var_v0 += 1;
-            if (arg1 == *(s32 *)((u8 *)arg0 + 0)) {
-                temp_v1 = var_a2;
-                var_a2 += 8;
-                *(s32 *)((u8 *)temp_v1 + 0) = (s32) (((*(u8 *)((u8 *)arg0 + 0xC) * 4) & 0xFFFF) | 0xDB060000);
-                *(s32 *)((u8 *)temp_v1 + 4) = (s32) *(s32 *)((u8 *)arg0 + 4);
-                if (*(s32 *)((u8 *)arg0 + 8) != 0) {
-                    temp_v1_2 = var_a2;
-                    var_a2 += 8;
-                    *(s32 *)((u8 *)temp_v1_2 + 0) = (s32) (((*(u8 *)((u8 *)arg0 + 0xD) * 4) & 0xFFFF) | 0xDB060000);
-                    *(s32 *)((u8 *)temp_v1_2 + 4) = (s32) *(s32 *)((u8 *)arg0 + 8);
-                }
-                count = (u8)D_800D9ED0;
+    for (i = 0, count = D_800D9ED0; i < count; i++) {
+        binding = &D_800D9ED8[i];
+        if (binding->object == object) {
+            gSPSegment(gdl++, binding->pixelSegment, binding->pixelBase);
+            if (binding->paletteBase != 0) {
+                gSPSegment(gdl++, binding->paletteSegment, binding->paletteBase);
             }
-            arg0 = (u8 *)arg0 + 0x10;
-        } while (var_v0 < count);
+            count = D_800D9ED0;
+        }
     }
-    return var_a2;
+    return gdl;
 }
 #endif /* CONKER_DEFERRED_CANDIDATE func_1510D8C0 */
 #pragma GLOBAL_ASM("asm/nonmatchings/game_13ABD0/func_1510D8C0.s")
