@@ -169,6 +169,8 @@ ROM SHA1 `4cbadd3c4e0729dec46af64ad018050eada4f47a`, game-data base
 | game_131F30 | 0xC | 0x18 | 0x800A23EC | pool (func_151058B4) | `3AAA64C3 3AF9096B 40ECCCCC 4122147B 3FBE3540 C043126F` |
 | game_111670 | 0x0 | 0x4 | 0x800A1060 | pool (func_150E42F8) | `C61C4000` (-10000.0) |
 | game_111670 | 0x4 | 0x40 | 0x800A112C | pool (func_150E4E04, func_150E5558, func_150E5810) | unchanged, 16 words ([record](game_111670_float_constants.md)) |
+| game_CDE80 | 0x0 | 0x4 | 0x8009F5A8 | pool (func_150A0D8C) | `3E4CCCCD` (0.2; unchanged, [record](game_cde80_float_constant.md)) |
+| game_CDE80 | 0x4 | 0x2C | 0x8009F648 | table, sites 0x1C30 / 0x1C38 | 11 targets (func_150A25D4 event switch; [record](game_cde80_float_constant.md#func_150a25d4-switch-table-round-42); round-42) |
 | game_16EE20 | 0x2BC | 0x4 | 0x800A56A0 | pool (func_1514470C) | `40C90FDB` (6.2831855; offset 0x2A4 until round-34) |
 | game_BC510 | 0x0 | 0x18 | 0x8009DD04 | pool (func_1508F0D4) | `3F59999A BDCCCCCD 3C23D70A 3DCCCCCD 3CF5C28F 3CF5C28F` ([record](game_bc510_float_constants.md); round-32) |
 | game_BC510 | 0x18 | 0x8 | 0x8009DD20 | pool (func_15090630) | `BE4CCCCD 3E4CCCCD` (-0.2, 0.2; unchanged) |
