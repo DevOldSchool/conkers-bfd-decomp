@@ -7379,15 +7379,15 @@
         "func_15133EEC",
         "func_15133FD8"
       ],
-      "integration": "mixed",
+      "integration": "c",
       "regions": {
         "us": {
           "end": "0x134070",
           "start": "0x1321D0",
-          "state": "candidate"
+          "state": "complete"
         }
       },
-      "source": "src/game/game_15F680.c"
+      "source": "src/done/game/game_15F680.c"
     },
     {
       "boundary_evidence": {
