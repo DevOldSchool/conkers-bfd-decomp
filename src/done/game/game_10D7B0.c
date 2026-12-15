@@ -61,7 +61,7 @@ void func_150E0348(void *arg0, u8 arg1, s32 arg2) {
 /* Call context: func_151A26EC: unique active project prototype */
 f32 func_150ADA68(void);
 void func_15143794(s16, s16, f32, void *);
-void func_151A26EC(f32 *, f32 *, f32 *, f32, f32, f32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
+s32 func_151A26EC(f32 *, f32 *, f32 *, f32, f32, f32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
 
 extern f32 D_800BE9A8;
 
