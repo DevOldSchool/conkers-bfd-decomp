@@ -136,9 +136,11 @@ Getting started
   diagnose-diff <work-item-id>   Classify a live or deferred candidate's focused differences.
   permute <work-item-id> [--budget N] [--exhaustive] [--stack-shapes]
                                  Search safe declaration/lifetime and expression-form variants.
-  permute <work-item-id> --randomized [--seconds N] [--seed S]
+  permute <work-item-id> --randomized [--seconds N] [--seed S] [--natural] [--variant FILE]
                                  Drive the pinned decomp-permuter instead; improvements are
                                  rescored with the project differ and applied through finish.
+                                 --natural drops the passes the code rules reject; --variant
+                                 searches a saved probe variant and never applies a result.
   probe <work-item-id> [<variant.c>...] [--layout | [--diff [--context N]] [--unit] [--asm]]
                                  Score function variants in one pass without editing source;
                                  --layout prints frame size and named-local stack offsets,
@@ -1127,7 +1129,7 @@ case "$command" in
         run_in_warm_container python3 scripts/diff.py "$selected_profile" "$selected_value" --auto-overlay --diagnose
         ;;
     permute)
-        [[ $# -ge 1 ]] || die "usage: ./conker permute <work-item-id> [--budget N] [--randomized [--seconds N] [--seed S]]"
+        [[ $# -ge 1 ]] || die "usage: ./conker permute <work-item-id> [--budget N] [--randomized [--seconds N] [--seed S] [--natural] [--variant FILE]]"
         permute_symbol="$1"
         shift
         python3 "$state_tool" setup-check --profile us

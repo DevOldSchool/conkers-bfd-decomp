@@ -154,6 +154,78 @@ class RandomizedPermuteTests(unittest.TestCase):
     def invocations(self) -> list[dict]:
         return [json.loads(line) for line in (self.work / "invocations.log").read_text().splitlines()]
 
+    def test_natural_profile_disables_rejected_passes_and_changes_the_fingerprint(self) -> None:
+        self.write_plan([{"score": 20, "source": regenerated(IMPROVED)}])
+        self.scores = {"s32 value = (*arg0) | 1;": 10}
+
+        status, report = self.run_main(["--randomized", "--seed", "7", "--natural"])
+
+        self.assertEqual(1, status, self.output)
+        self.assertTrue(report["natural"])
+        settings = (self.work / "settings.toml").read_text()
+        self.assertIn("[weight_overrides]", settings)
+        for name in ("perm_xor_zero", "perm_add_mask", "perm_empty_stmt", "perm_pad_var_decl",
+                     "perm_ins_block", "perm_randomize_external_type", "perm_refer_to_var",
+                     "perm_factor_mult"):
+            self.assertIn(f"{name} = 0\n", settings)
+        self.assertNotIn("perm_temp_for_expr", settings)
+
+        # The default profile is a different search: it is not skipped as unchanged.
+        self.write_plan([{"score": 20, "source": regenerated(IMPROVED)}])
+        status, default_report = self.run_main(["--randomized", "--seed", "7"])
+        self.assertEqual(1, status, self.output)
+        self.assertNotIn("unchanged search skipped", self.output)
+        self.assertNotEqual(report["fingerprint"], default_report["fingerprint"])
+        self.assertNotIn("weight_overrides", (self.work / "settings.toml").read_text())
+
+    def test_variant_search_never_reports_an_applicable_exact_result(self) -> None:
+        self.write_plan([{"score": 30, "source": regenerated(EXACT)}])
+        self.scores = {"*arg0 = (*arg0) | 1;": 0}
+
+        status, report = self.run_main(["--randomized", "--seed", "7", "--variant", "best.c"])
+
+        self.assertEqual(1, status, self.output)
+        self.assertEqual(("exact", 0, "best.c"),
+                         (report["stop_reason"], report["best_score"], report["variant"]))
+        self.assertIn("search-only, review it and apply it by hand", self.output)
+        self.assertEqual(SOURCE.replace(FUNCTION, (self.directory / "best.c").read_text()),
+                         (self.directory / "best_source.c").read_text())
+
+    def test_variant_replaces_the_global_asm_pragma_of_a_raw_item(self) -> None:
+        raw = SOURCE.replace(FUNCTION, "#pragma GLOBAL_ASM(\"asm/nonmatchings/test/func_test.s\")\n")
+        self.source.write_text(raw, encoding="utf-8")
+        variant = self.root / "best.c"
+        variant.write_text(FUNCTION, encoding="utf-8")
+        entry = {"overlay": "game", "source": "src/game/test.c"}
+        pragma = "#pragma GLOBAL_ASM(\"asm/nonmatchings/test/func_test.s\")"
+        with (patch.object(permute_helper, "ROOT", self.root),
+              patch.object(permute_helper.project_state, "global_asm_pragma", return_value=pragma)):
+            source, content = permute_helper.active_candidate_content(entry, "func_test", "func_test", variant)
+            self.assertEqual((self.source, SOURCE), (source, content))
+            # A deferred item's preserved candidate is replaced, not left beside the variant.
+            deferred = SOURCE.replace(
+                FUNCTION, "#if 0 /* CONKER_DEFERRED_CANDIDATE func_test CURRENT (35) */\n" + FUNCTION
+                + "#endif /* CONKER_DEFERRED_CANDIDATE func_test */\n" + pragma + "\n")
+            self.source.write_text(deferred, encoding="utf-8")
+            variant.write_text(FUNCTION.replace("value", "other"), encoding="utf-8")
+            with patch.object(permute_helper.diff, "activate_deferred_candidate",
+                              return_value=SOURCE) as activate:
+                _, content = permute_helper.active_candidate_content(
+                    {**entry, "deferred": {"candidate_preserved": True}}, "func_test", "func_test", variant)
+            activate.assert_called_once()
+            self.assertEqual(SOURCE.replace("value", "other"), content)
+            self.assertEqual(1, content.count("void func_test("))
+            with self.assertRaisesRegex(permute_helper.PermuteError, "cannot use variant"):
+                permute_helper.active_candidate_content(entry, "func_test", "func_test",
+                                                        self.root / "missing.c")
+
+    def test_search_flags_require_randomized(self) -> None:
+        for flag in (["--natural"], ["--variant", "best.c"]):
+            with (patch.object(sys, "argv", ["permute.py", "us", "func_test", *flag]),
+                  redirect_stderr(io.StringIO()) as stderr, self.assertRaises(SystemExit)):
+                permute_helper.main()
+            self.assertIn("require --randomized", stderr.getvalue())
+
     def test_exact_output_is_restyled_and_saved_after_rejecting_other_text(self) -> None:
         # Outputs are rescored in the permuter's own score order (12, 15, 20, 30),
         # not in the order the permuter wrote them.
