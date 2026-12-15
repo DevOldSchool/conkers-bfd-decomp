@@ -4,11 +4,6 @@
 /*
  * Reviewed source unit: src/game/game_B21B0.c
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_call_connected_segments_continued.md
- *
- * TODO: Implement these source-unit functions:
- * - func_15084D70
- *
- * Unmatched members use generated GLOBAL_ASM placeholders below.
  */
 
 typedef struct GameB21B0Inner {
@@ -24,6 +19,8 @@ typedef struct GameB21B0Inner {
     u8 field_11B;
     u8 pad11C[0x7F];
     u8 unk_19B;
+    u8 pad19C[0x14];
+    s8 unk_1B0;
 } GameB21B0Inner;
 
 typedef struct GameB21B0Object {
@@ -52,7 +49,8 @@ typedef struct GameB21B0Object {
     f32 unk_B8;
     u8 padBC[0x6B];
     u8 unk_127;
-    u8 pad128[0x3C];
+    u8 team;
+    u8 pad129[0x3B];
     f32 unk_164;
     f32 unk_168;
     f32 unk_16C;
@@ -68,6 +66,7 @@ typedef struct GameB21B0Object {
     u8 pad2FA[0x1E];
     void *camera;
     GameB21B0Inner *inner;
+    u8 pad320[0xC];
 } GameB21B0Object;
 
 extern u8 *D_80087240[];
@@ -94,25 +93,194 @@ s32 func_15084D00(GameB21B0Object *arg0) {
     }
     return value;
 }
-#pragma GLOBAL_ASM("asm/nonmatchings/game_B21B0/func_15084D70.s")
+typedef struct GameB21B0Spawn {
+    s16 x;
+    s16 y;
+    s16 z;
+    u8 unk_6;
+    u8 unk_7;
+    f32 offX;
+    f32 offY;
+    f32 offZ;
+    u8 unk_14;
+    s8 unk_15;
+    s8 unk_16;
+    u8 unk_17;
+} GameB21B0Spawn;
+
+typedef struct GameB21B0Rules {
+    u8 unk_0[0x42];
+    s8 unk_42;
+} GameB21B0Rules;
+
+extern s8 D_8008FD8C;
+extern GameB21B0Rules *D_8008FDD4;
+extern f32 D_8009D960;
+extern f32 D_8009D964;
+extern u8 D_800BE616;
+extern s32 D_800BE9F0;
+extern u8 D_800CC2D0[];
+extern s32 D_800D2120;
+extern s32 D_800D2124;
+extern s32 D_800D2128;
+extern GameB21B0Spawn *D_800D212C;
+extern u8 D_800D18A8;
+extern s8 D_800DDE38;
+extern s8 D_800E0BE3;
+f32 func_150ADA68(void);
+f32 func_15047C00(f32);
+f32 func_15047D60(f32);
+
+#define PLAYERS ((GameB21B0Object *)D_800CC2D0)
+
+s32 func_15084D70(s32 arg0, s32 arg1, s32 arg2, s16 *arg3, f32 *arg4, u8 *arg5, u8 *arg6, s32 *arg7, s32 *arg8, s32 arg9, s32 *arg10) {
+    s32 update;
+    s32 mask;
+    f32 dx;
+    s32 team;
+    s32 best;
+    s32 j;
+    f32 minDist;
+    f32 bestDist;
+    GameB21B0Inner *inner;
+    s32 spawn;
+
+    update = 1;
+    if (D_800BE9F0 == 0x2B) {
+        update = 0;
+        D_800D18A8 = 0;
+    }
+    if (D_800BE616 != 0 && D_8008FDD4->unk_42 == 0 && D_800E0BE3 != 0) {
+        update = 0;
+    }
+    if (arg0 != 0xFF) {
+        if (arg1 == -1) {
+            arg1 = PLAYERS[arg0].inner->field_11B;
+        }
+        if (update != 0) {
+            PLAYERS[arg0].inner->field_11B = 0;
+        }
+    }
+    arg1 &= 0xFFF;
+    if (arg1 >= D_800D2128 || arg1 < 0) {
+        arg1 = 0;
+    }
+    if (D_800D212C != NULL) {
+        if (D_800BE616 != 0 && D_800D18A8 != 0) {
+            s32 count;
+            s32 cur;
+            s32 player;
+            f32 dz;
+            f32 r;
+            u8 candidates[24];
+
+            team = PLAYERS[arg0].team;
+            inner = PLAYERS[arg0].inner;
+            count = 0;
+            best = 0;
+            if (team == 0) {
+                mask = D_800D2120;
+            } else {
+                mask = D_800D2124;
+            }
+            for (spawn = 0; spawn < D_800D2128; spawn++) {
+                if ((1 << spawn) & mask) {
+                    candidates[count++] = spawn;
+                }
+            }
+            bestDist = 0.0f;
+            cur = inner->unk_1B0;
+            for (j = 0; j < count; j++) {
+                if (cur != candidates[j]) {
+                    minDist = D_8009D960;
+                    for (player = 0; player < D_8008FD8C; player++) {
+                        if (team != PLAYERS[player].team) {
+                            dx = PLAYERS[player].x_position - D_800D212C[candidates[j]].x;
+                            dz = PLAYERS[player].z_position - D_800D212C[candidates[j]].z;
+                            dx = dx * dx + dz * dz;
+                            if (dx < minDist) {
+                                minDist = dx;
+                            }
+                        }
+                    }
+                    r = func_150ADA68() * 500.0f;
+                    minDist += r * r;
+                    if (bestDist < minDist) {
+                        best = j;
+                        bestDist = minDist;
+                    }
+                }
+            }
+            inner = PLAYERS[arg0].inner;
+            if (D_8008FDD4->unk_42 != 0 || D_800E0BE3 == 0) {
+                arg1 = candidates[best];
+            }
+            inner->unk_1B0 = arg1;
+            arg2 = 0;
+        }
+        spawn = arg1;
+        if (arg2 != 0 && D_800D212C[arg1].unk_16 != 0) {
+            spawn = D_800D212C[arg1].unk_16;
+            if (spawn == -1 || spawn >= D_800D2128) {
+                spawn = arg1;
+            }
+            if (arg10 != NULL) {
+                if (D_800D212C[spawn].unk_15 >= 0) {
+                    *arg10 = 0;
+                } else if (D_800D212C[spawn].unk_15 == -1) {
+                    *arg10 = 0;
+                } else {
+                    *arg10 = 1;
+                }
+            }
+        } else if (arg2 != 0 && D_800D212C[arg1].unk_16 == 0) {
+            D_800DDE38 = 2;
+        }
+        arg4[0] = D_800D212C[spawn].offX;
+        arg4[1] = D_800D212C[spawn].offY;
+        arg4[2] = D_800D212C[spawn].offZ;
+        arg3[0] = D_800D212C[spawn].x;
+        arg3[1] = D_800D212C[spawn].y;
+        arg3[2] = D_800D212C[spawn].z;
+        *arg5 = D_800D212C[spawn].unk_6;
+        *arg6 = D_800D212C[spawn].unk_7;
+        *arg7 = D_800D212C[spawn].unk_14;
+        // RULE-EXCEPTION: constant index, the reference keeps &D_800BE616 in $t1 (lui/addiu at 0x15084DAC, reloaded at 0x150850E4; lbu 0($t1) at 0x15084DB4, 0x15084EB4, 0x150852C0); with arg3[0] below it is rebuilt with lui/lbu at each of the three reads (745; 30 is the relocation-only baseline)
+        j = 0;
+        *arg8 =D_800D212C[spawn].unk_15;
+        if (D_800BE616 != 0 && D_800D18A8 == 0) {
+            f32 angle;
+            f32 dist;
+            f32 offset;
+
+            angle = *arg6 * D_8009D964 * 0.0078125f;
+            dist = func_150ADA68() * 80.0f - 40.0f;
+            offset = func_15047D60(angle) * dist;
+            arg3[j] += offset;
+            offset = func_15047C00(angle) * dist;
+            arg3[2] += offset;
+        }
+        if (arg0 != 0xFF && update != 0) {
+            PLAYERS[arg0].inner->field_11B = arg1;
+        }
+        return 0;
+    }
+    return 1;
+}
 void func_15085410(GameB21B0Object *arg0, s32 arg1) {
     arg0->inner->field_11B = arg1;
 }
 u8 func_15085420(GameB21B0Object *arg0) {
     return arg0->inner->field_11B;
 }
-void func_15084D70(s32, s32, s32, void *, void *, void *, void *, void *, void *, s32, s32 *);
 f32 func_1506AD30(void *, f32, u8);
 void func_1507C3E0(void *, s16 *, s16 *, s16 *);
 void func_1505D6F0(u8 *, s32);
 void func_15005818(void *, void *, Vec3f *);
 void func_15169040(s32, u8);
 
-extern u8 D_800CC2D0[];
-extern u8 D_800D18A8;
 extern void *D_800D154C;
 extern u8 D_800C3E78;
-extern u8 D_800BE616;
 
 void func_15085430(GameB21B0Object *arg0, s32 arg1, s32 arg2) {
     s16 position[3];
@@ -128,7 +296,7 @@ void func_15085430(GameB21B0Object *arg0, s32 arg1, s32 arg2) {
         u8 kind;
     } descriptor;
 
-    func_15084D70(arg0->unk_127, arg1, D_800D18A8, position, &spawn, &yaw, &facing, &kind, &group, arg2, NULL);
+    func_15084D70(arg0->unk_127, arg1, D_800D18A8, position, &spawn.x, &yaw, &facing, &kind, &group, arg2, NULL);
     previous = D_800D154C;
     previousIndex = D_800C3E78;
     D_800D154C = arg0;
