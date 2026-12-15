@@ -1,4 +1,5 @@
 #include "types.h"
+#include <PR/mbi.h>
 #include "game_functions.h"
 #include "game_vec.h"
 
@@ -7,7 +8,6 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_clipping_resource_families.md
  *
  * TODO: Implement these source-unit functions:
- * - func_15185F24
  * - func_15186794
  *
  * Unmatched members use generated GLOBAL_ASM placeholders below.
@@ -616,7 +616,13 @@ s32 func_15185DAC(void *arg0) {
     return *(f32 *)((u8 *)arg0 + 4) > 0.0f;
 }
 typedef struct {
-    s32 words[5];
+    f32 x;
+    f32 y;
+    f32 z;
+    union {
+        s16 color[3];
+        s16 *source;
+    } c;
 } Game1B1600Record;
 
 extern Game1B1600Record *(*D_8008D498[])(Game1B1600Record *, Game1B1600Record *, Game1B1600Record *);
@@ -655,7 +661,76 @@ Game1B1600Record *func_15185DD4(Game1B1600Record *arg0, s32 arg1, s32 arg2,
     }
     return arg3;
 }
-#pragma GLOBAL_ASM("asm/nonmatchings/game_1B1600/func_15185F24.s")
+s32 func_15185F24(Game1B1600Record *verts, s32 count, s32 maxVerts, Vtx *out, s32 *quadEnd, s32 split) {
+    Game1B1600Record buffers[2][26];
+    s32 i;
+    s32 j;
+    f32 scale;
+    s16 *color;
+    Game1B1600Record *dst;
+    Game1B1600Record *src;
+    s32 ends[3];
+    Game1B1600Record *rec;
+    s32 *quad;
+
+    src = verts;
+    dst = buffers[0];
+    for (i = 0; i < count; i++) {
+        color = verts[i].c.source;
+        *dst = *src;
+        dst->c.color[0] = color[0];
+        dst->c.color[1] = color[1];
+        dst->c.color[2] = color[2];
+        dst++;
+        src++;
+    }
+    for (i = 0; i < 6; i++) {
+        dst = func_15185DD4(buffers[i & 1], count, i, buffers[(i & 1) ^ 1]);
+        count = ((u32)dst - (u32)buffers[(i & 1) ^ 1]) / sizeof(Game1B1600Record);
+    }
+    ends[0] = 0;
+    quadEnd[0] = 0;
+    if (split) {
+        for (j = 0; j < 2; j++) {
+            dst = func_15185DD4(buffers[i & 1], count, j + 6, &buffers[(i & 1) ^ 1][ends[j]]);
+            ends[j + 1] = ((u32)dst - (u32)buffers[(i & 1) ^ 1]) / sizeof(Game1B1600Record);
+        }
+        i++;
+        for (j = 0, quad = quadEnd; j < 4;) {
+            count = ends[1] - ends[0];
+            dst = func_15185DD4(&buffers[i & 1][ends[0]], count, (j++ >> 1) + 8, &buffers[(i & 1) ^ 1][*quad++]);
+            *quad = ((u32)dst - (u32)buffers[(i & 1) ^ 1]) / sizeof(Game1B1600Record);
+            count = ends[2] - ends[1];
+            dst = func_15185DD4(&buffers[i & 1][ends[1]], count, (j++ >> 1) + 8, &buffers[(i & 1) ^ 1][*quad++]);
+            *quad = ((u32)dst - (u32)buffers[(i & 1) ^ 1]) / sizeof(Game1B1600Record);
+        }
+        count = *quad;
+        i++;
+    } else {
+        quadEnd[4] = count;
+        quadEnd[3] = count;
+        quadEnd[2] = count;
+        quadEnd[1] = count;
+    }
+    rec = buffers[i & 1];
+    for (i = 0; i < count; i++) {
+        out[i].v.ob[0] = rec->c.color[0];
+        out[i].v.ob[1] = rec->c.color[1];
+        out[i].v.ob[2] = rec->c.color[2];
+        scale = 1020.0f / rec->z;
+        rec->x *= scale;
+        rec->y *= scale;
+        out[i].v.tc[0] = 1024.0f - rec->x;
+        out[i].v.tc[1] = rec->y + 1024.0f;
+        out[i].v.cn[0] = 0;
+        out[i].v.cn[1] = 0;
+        out[i].v.cn[2] = 0;
+        out[i].v.cn[3] = D_800DE02C - (rec->z - D_800D368C) / (D_800D3688 - D_800D368C) * D_800DE02C;
+        out[i].v.flag = 0;
+        rec++;
+    }
+    return count;
+}
 void func_1510F800(s32);
 void func_100226F0(void *, s32);
 s32 func_1510F720(s32, s32, s32, void **);
