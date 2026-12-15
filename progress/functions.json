@@ -55897,8 +55897,8 @@
     {
       "deferred": {
         "candidate_preserved": true,
-        "current_score": 12270,
-        "reason": "Preserve typed timed-ring candidate at 12270; explicit byte-stride form is code-neutral and register/save/spill allocation remains different",
+        "current_score": 479,
+        "reason": "hand-match round 42: best CURRENT 479 (from 12270); residual uopt colouring of D_800A8D58 threshold vs delta.y/z and start var holding f16 in preheader; see build/us/manual-attempts/func_151A37C0/LEDGER.md",
         "recorded_revision": "working-tree"
       },
       "overlay": "game",
