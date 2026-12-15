@@ -8,7 +8,6 @@
  *
  * TODO: Implement these source-unit functions:
  * - func_1515D914
- * - func_1515E888
  *
  * Unmatched members use generated GLOBAL_ASM placeholders below.
  */
@@ -272,58 +271,74 @@ u32 *func_1515E544(u32 *arg0, s32 arg1, u8 arg2, u8 arg3, s32 arg4) {
 
 void func_1515E278(s32, s32, s32, s32, u8 *, u32, s32);
 extern u8 D_800D9E21;
-extern u8 *D_800D9E28[];
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_1515E888 CURRENT (12477) */
+typedef struct Game18A8F0Light {
+    u8 unk_0[0x4];
+    u8 unk_4;
+    u8 color[3];
+    u8 unk_8[0x4];
+    u8 unk_C;
+    u8 unk_D;
+    s16 position[3];
+    s16 cache[4][3];
+    u8 unk_2C[0x3];
+    u8 unk_2F;
+    u8 cacheMask;
+} Game18A8F0Light;
+
+extern Game18A8F0Light *D_800D9E28[];
+
 void func_1515E888(s32 arg0, s32 x, s32 y, s32 z, s32 mode,
                    u8 *color, u32 flags, s32 options) {
-    f32 channels[3];
-    f32 position[3];
-    f32 dx, dy, dz, amount;
+    Vec3f *pos;
+    Vec3f *rgb;
+    Vec3f position;
+    Vec3f channels;
+    f32 intensity, dist, amount;
     s32 count, index, value;
-    u8 **slot;
-    u8 *light;
+    s32 lights;
+    Game18A8F0Light **slot;
+    Game18A8F0Light *light;
 
     func_1515E278(x, y, z, mode, color, flags, options);
-    channels[0] = (f32)(u32)color[0];
-    channels[1] = (f32)(u32)color[1];
-    channels[2] = (f32)(u32)color[2];
+    channels.x = color[0];
+    channels.y = color[1];
+    channels.z = color[2];
     index = 0;
-    count = (D_800D9E21 & 0x7F) - 1;
-    if (count > 0) {
-        slot = D_800D9E28;
-        do {
-            light = *slot;
-            index++;
-            if (light != 0) {
-                position[0] = *(s16 *)(light + 0xE);
-                position[1] = *(s16 *)(light + 0x10);
-                position[2] = *(s16 *)(light + 0x12);
-                dz = position[2] - (f32)z;
-                dx = position[0] - (f32)x;
-                dy = position[1] - (f32)y;
-                amount = ((f32)(u32)light[0x2F] * 2048.0f) /
-                         (dz * dz + (dx * dx + dy * dy));
-                if (amount > 1.0f) amount = 1.0f;
-                channels[0] += amount * (f32)(u32)light[5];
-                channels[1] += amount * (f32)(u32)light[6];
-                channels[2] += amount * (f32)(u32)light[7];
-            }
-            slot++;
-        } while (index != count);
+    lights = D_800D9E21 & 0x7F;
+    count = lights - 1;
+    pos = &position;
+    rgb = &channels;
+    if (count > 0) for (slot = D_800D9E28;;) {
+        light = *slot;
+        index++;
+        if (light != 0) {
+            position.x = light->position[0];
+            position.y = light->position[1];
+            position.z = light->position[2];
+            intensity = light->unk_2F * 2048.0f;
+            dist = (pos->z - (f32)z) * (pos->z - (f32)z) +
+                   ((pos->x - (f32)x) * (pos->x - (f32)x) +
+                    (pos->y - (f32)y) * (pos->y - (f32)y));
+            amount = intensity / dist;
+            if (amount > 1.0f) amount = 1.0f;
+            rgb->x += amount * light->color[0];
+            rgb->y += amount * light->color[1];
+            rgb->z += amount * light->color[2];
+        }
+        slot++;
+        if (index == count) break;
     }
-    value = (s32)channels[0];
+    value = channels.x;
     if (value >= 256) value = 255;
     color[0] = value;
-    value = (s32)channels[1];
+    value = channels.y;
     if (value >= 256) value = 255;
     color[1] = value;
-    value = (s32)channels[2];
+    value = channels.z;
     if (value >= 256) value = 255;
     color[2] = value;
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_1515E888 */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_18A8F0/func_1515E888.s")
 
 typedef struct Game18A8F0SearchActor {
     u8 pad0[0x14];
@@ -385,20 +400,6 @@ void func_150A7960(void *, f32, f32, f32, f32 *, f32 *, f32 *);
 f32 sqrtf(f32);
 #pragma intrinsic (sqrtf)
 extern u8 D_800D9C10[];
-
-typedef struct Game18A8F0Light {
-    u8 unk_0[0x4];
-    u8 unk_4;
-    u8 color[3];
-    u8 unk_8[0x4];
-    u8 unk_C;
-    u8 unk_D;
-    s16 position[3];
-    s16 cache[4][3];
-    u8 unk_2C[0x3];
-    u8 unk_2F;
-    u8 cacheMask;
-} Game18A8F0Light;
 
 typedef struct Game18A8F0LightOutput {
     u8 color[3];

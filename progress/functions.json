@@ -36662,17 +36662,16 @@
       "symbol": "func_1515E544"
     },
     {
-      "deferred": {
-        "candidate_preserved": true,
-        "current_score": 12477,
-        "reason": "Retain initial CURRENT (12477); both bounded control-flow revisions worsen loop duplication and FP/register ownership. Native single loop, 0x70 frame and color pointer save remain unresolved; manual budget exhausted.",
-        "recorded_revision": "working-tree"
-      },
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "current_differences": 0,
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 764,
-          "state": "raw_asm",
+          "state": "matched",
           "symbol": "func_1515E888",
           "vram": "0x1515E888"
         }
