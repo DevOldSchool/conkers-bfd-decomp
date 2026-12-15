@@ -1,14 +1,14 @@
 #include "types.h"
 #include "game_functions.h"
+#include "game_view.h"
+#ifndef F3DEX_GBI_2
+#define F3DEX_GBI_2
+#endif
+#include <PR/mbi.h>
 
 /*
  * Reviewed source unit: src/game/game_1897A0.c
  * Boundary evidence: docs/evidence/boundaries/game/mapping/game_remaining_upstream_c_groups.md
- *
- * TODO: Implement these source-unit functions:
- * - func_1515C6F4
- *
- * Unmatched members use generated GLOBAL_ASM placeholders below.
  */
 
 void *func_10022EC0(void *, const void *, u32);
@@ -42,12 +42,29 @@ typedef struct Game1897A0TrailPoint {
 } Game1897A0TrailPoint;
 
 typedef struct Game1897A0TrailSettings {
-    u8 unk_00[4];
+    f32 width;
     f32 velocityX;
     u8 unk_08[4];
     f32 velocityZ;
     f32 gravity;
-    u8 unk_14[0x24];
+    u8 flags;
+    u8 colorMode;
+    u8 alphaMode;
+    u8 red2;
+    u8 green2;
+    u8 blue2;
+    u8 alpha;
+    u8 red;
+    u8 green;
+    u8 blue;
+    u8 intensity;
+    u8 blend;
+    u8 renderMode;
+    u8 combineMode;
+    u8 unk_22[2];
+    s32 geometry;
+    s32 geometryMask;
+    u8 unk_2C[0xC];
     s8 callbackIndex;
 } Game1897A0TrailSettings;
 
@@ -62,7 +79,8 @@ typedef struct Game1897A0Trail {
     s8 head;
     u8 pad2F[0x25];
     Vec3f unk_54;
-    u8 unk_60[0x34];
+    u8 unk_60[0x24];
+    void *buffers[4];
     Game1897A0TrailPoint *points;
     Game1897A0TrailSettings *settings;
 } Game1897A0Trail;
@@ -173,7 +191,179 @@ s32 func_1515C534(void *arg0) {
     }
     return 1;
 }
-#pragma GLOBAL_ASM("asm/nonmatchings/game_1897A0/func_1515C6F4.s")
+s32 func_15142E24(s32, s32, s32, s32, s32, s32, s32, u8, s32, u8 *, s32);
+Gfx *func_15142B7C(Gfx *, s32, s32);
+Gfx *func_15142C10(Gfx *, s32, s32, s32, s32, u8 *);
+Gfx *func_15142CF0(Gfx *, s32, s32, s32, s32, s32, s32, u8 *);
+Gfx *func_15142FBC(Gfx *, s32, s32, u8 *);
+Gfx *func_1513F4E4(Gfx *, u8, u8 *);
+void func_151441A4(s16 *, s16 *, s16 *, s16 *, u8, u8, u8, s32, u8, u8, u8, u8, u8, u8);
+void func_151442FC(s16 *, s16 *, s16 *, s16 *, u8, u8, u8, u8, u8, u8, u8, u8, u8, u8);
+void func_151D5D60(void **, s16, s32, void **, u8 *);
+f32 sqrtf(f32);
+#pragma intrinsic(sqrtf)
+extern u8 D_80090E78[];
+extern s32 D_800A4AC8[][2];
+extern s32 D_800D2C9C;
+
+Gfx *func_1515C6F4(Game1897A0Trail *arg0, Gfx *gdl, s16 viewport) {
+    Vtx *vertices;
+    Game1897A0TrailSettings *settings;
+    u8 changed;
+    Vec3f current;
+    Vec3f previous;
+    Game1897A0TrailPoint *points;
+    s32 index;
+    Vec3f *eye;
+    s32 next;
+    s32 stepS;
+    s32 stepAlpha;
+    s32 s;
+    s32 fade;
+    f32 dx, dy, dz;
+    f32 ex, ey, ez;
+    s16 red, green, blue, alpha;
+    s16 red2, green2, blue2, alpha2;
+    f32 nx, ny, nz;
+    f32 lengthSq;
+    s32 fadeAlpha;
+
+    if (arg0->count >= 2) {
+        func_151D5D60(arg0->buffers, viewport, (arg0->capacity * 2 + 10) * sizeof(Vtx), (void **)&vertices, NULL);
+        if (vertices != NULL) {
+            settings = arg0->settings;
+            changed = 1;
+            eye = (Vec3f *)&D_800DBFF0[viewport].unk2F8;
+            points = arg0->points;
+            func_151441A4(&red, &green, &blue, &alpha, settings->red, settings->green, settings->blue,
+                          settings->intensity, settings->red2, settings->green2, settings->blue2,
+                          settings->alpha, settings->blend, settings->colorMode);
+            func_151442FC(&red2, &green2, &blue2, &alpha2, settings->red, settings->green, settings->blue,
+                          settings->intensity, settings->red2, settings->green2, settings->blue2,
+                          settings->alpha, settings->blend, settings->alphaMode);
+            gdl = (Gfx *)func_15142E24((s32)gdl, (s32)D_80090E78, 0, 0, 0, 0, 0x42, 0, 0, &changed, 0x3E);
+            gdl = func_1513F4E4(gdl, settings->combineMode, &changed);
+            gdl = func_15142B7C(gdl, settings->geometry, settings->geometryMask);
+            gdl = func_15142CF0(gdl, 0, 0, red, green, blue, alpha, &changed);
+            gdl = func_15142C10(gdl, red2, green2, blue2, alpha2, &changed);
+            gdl = func_15142FBC(gdl, ((settings->flags & 1) ? 0x100000 : 0) | 0x80000 | D_800D2C9C | 0x2000 | 0xC00 | 0x80 | 0x20,
+                                D_800A4AC8[settings->renderMode][0] | D_800A4AC8[settings->renderMode][1], &changed);
+            index = arg0->head - 1;
+            index = (index < 0) ? arg0->capacity - 1 : index;
+            next = index - 1;
+            next = (next < 0) ? arg0->capacity - 1 : next;
+            previous = points[index].position;
+            current = points[next].position;
+            stepS = 0x800 / (arg0->count - 1);
+            stepAlpha = 0xFF / (arg0->count - 1);
+            dx = previous.x - current.x;
+            dy = previous.y - current.y;
+            dz = previous.z - current.z;
+            ex = previous.x - eye->x;
+            ey = previous.y - eye->y;
+            ez = previous.z - eye->z;
+            nx = dy * ez - ey * dz;
+            ny = dz * ex - ez * dx;
+            nz = dx * ey - ex * dy;
+            lengthSq = nx * nx + ny * ny + nz * nz;
+            if (lengthSq == 0.0f) {
+                nx = 0.0f;
+                ny = 0.0f;
+                nz = 0.0f;
+            } else {
+                f32 scale;
+
+                scale = settings->width / sqrtf(lengthSq);
+                nx *= scale;
+                ny *= scale;
+                nz *= scale;
+            }
+            vertices->v.ob[0] = previous.x + nx;
+            vertices->v.ob[1] = previous.y + ny;
+            vertices->v.ob[2] = previous.z + nz;
+            vertices->v.tc[0] = 0;
+            vertices->v.tc[1] = 0x3FF;
+            vertices->v.cn[0] = 0xFF;
+            vertices->v.cn[1] = 0xFF;
+            vertices->v.cn[2] = 0xFF;
+            vertices->v.cn[3] = 0;
+            vertices->v.flag = 0;
+            vertices++;
+            vertices->v.ob[0] = previous.x - nx;
+            vertices->v.ob[1] = previous.y - ny;
+            vertices->v.ob[2] = previous.z - nz;
+            vertices->v.tc[0] = 0;
+            vertices->v.tc[1] = 0;
+            vertices->v.cn[0] = 0xFF;
+            vertices->v.cn[1] = 0xFF;
+            vertices->v.cn[2] = 0xFF;
+            vertices->v.cn[3] = 0;
+            vertices->v.flag = 0;
+            vertices++;
+            s = stepS;
+            fade = stepAlpha;
+            do {
+                index = next;
+                dx = previous.x - current.x;
+                dy = previous.y - current.y;
+                dz = previous.z - current.z;
+                ex = current.x - eye->x;
+                ey = current.y - eye->y;
+                ez = current.z - eye->z;
+                nx = dy * ez - ey * dz;
+                ny = dz * ex - ez * dx;
+                nz = dx * ey - ex * dy;
+                lengthSq = nx * nx + ny * ny + nz * nz;
+                if (lengthSq == 0.0f) {
+                    nx = 0.0f;
+                    ny = 0.0f;
+                    nz = 0.0f;
+                } else {
+                    f32 scale;
+
+                    scale = settings->width / sqrtf(lengthSq);
+                    nx *= scale;
+                    ny *= scale;
+                    nz *= scale;
+                }
+                fadeAlpha = (settings->alpha * fade) >> 8;
+                fade += stepAlpha;
+                vertices->v.ob[0] = current.x + nx;
+                vertices->v.ob[1] = current.y + ny;
+                vertices->v.ob[2] = current.z + nz;
+                vertices->v.tc[0] = s;
+                vertices->v.tc[1] = 0x3FF;
+                vertices->v.cn[0] = 0xFF;
+                vertices->v.cn[1] = 0xFF;
+                vertices->v.cn[2] = 0xFF;
+                vertices->v.cn[3] = fadeAlpha;
+                vertices->v.flag = 0;
+                vertices++;
+                vertices->v.ob[0] = current.x - nx;
+                vertices->v.ob[1] = current.y - ny;
+                vertices->v.ob[2] = current.z - nz;
+                vertices->v.tc[0] = s;
+                s += stepS;
+                vertices->v.tc[1] = 0;
+                vertices->v.cn[0] = 0xFF;
+                vertices->v.cn[1] = 0xFF;
+                vertices->v.cn[2] = 0xFF;
+                vertices->v.cn[3] = fadeAlpha;
+                vertices->v.flag = 0;
+                vertices++;
+                gSPVertex(gdl++, vertices - 4, 4, 0);
+                gSP1Triangle(gdl++, 0, 1, 2, 0);
+                gSP1Triangle(gdl++, 1, 3, 2, 0);
+                if (--next < 0) {
+                    next = arg0->capacity - 1;
+                }
+                previous = current;
+                current = points[next].position;
+            } while (index != arg0->tail);
+        }
+    }
+    return gdl;
+}
 
 s32 func_1515CF9C(Game1897A0Trail *arg0, u8 *arg1) {
     s8 count;
