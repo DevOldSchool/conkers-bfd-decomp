@@ -898,7 +898,166 @@ s32 func_15002878(void) {
     return maximum;
 }
 
+typedef struct Game2DF70Batch {
+    u32 vertices;
+    s32 count;
+    u32 matrix;
+} Game2DF70Batch;
+
+typedef struct Game2DF70Tri {
+    s32 vertex[3];
+} Game2DF70Tri;
+
+extern ConkerGfx **D_800C4488[];
+extern u16 D_800C5918[];
+extern Game2DF70Batch *D_800C5C08[];
+extern u16 D_800C5EF8[];
+extern Game2DF70Tri *D_800C6070[];
+extern s32 D_800D19A0[];
+
+#if 0 /* CONKER_DEFERRED_CANDIDATE func_150028BC CURRENT (32) */
+s32 func_150028BC(s32 arg0) {
+    s32 j;
+    s32 k;
+    s32 n;
+    s32 m;
+    s32 i;
+    s32 op;
+    s32 size;
+    s32 count;
+    s32 nBatch;
+    s32 nTri;
+    s32 addr;
+    u32 offset;
+    ConkerGfx *list;
+    s32 base;
+    s32 verts[32];
+    u32 matrix;
+    ConkerGfx *cmd;
+    s32 q;
+    s32 idx[3];
+    Game2DF70Batch tmp;
+
+    matrix = 0;
+    if (D_800C5C08[arg0] != 0) {
+        return 0;
+    }
+    n = 1;
+    count = 0;
+    for (i = 0; i < n; i++) {
+        cmd = D_800C4488[arg0][i];
+        for (j = 0; *(s8 *)&cmd[j] != -0x21; j++) {
+            if (*(s8 *)&cmd[j] == 1) {
+                count++;
+            }
+        }
+    }
+    size = count * sizeof(Game2DF70Batch);
+    D_800C5C08[arg0] = (Game2DF70Batch *) func_10003C40(size, 1, 0, 2);
+    if (D_800C5C08[arg0] == 0) {
+        return 1;
+    }
+    size = D_800C5918[arg0] * sizeof(Game2DF70Tri);
+    D_800C6070[arg0] = (Game2DF70Tri *) func_10003C40(size, 1, 0, 2);
+    if (D_800C6070[arg0] == 0) {
+        func_10004074((s32) D_800C5C08[arg0]);
+        D_800C5C08[arg0] = 0;
+        return 1;
+    }
+    nBatch = 0;
+    nTri = 0;
+    base = D_800D19A0[arg0];
+    for (i = 0; i < n; i++) {
+        list = D_800C4488[arg0][i];
+        for (j = 0; *(s8 *)&list[j] != -0x21; j++) {
+            cmd = &list[j];
+            op = *(u8 *)cmd;
+            if (op == 1) {
+                s32 start;
+
+                count = (cmd->w0 >> 12) & 0xFF;
+                start = (cmd->w0 >> 1) & 0x7F;
+                start -= count;
+                addr = (cmd->w1 & 0xFFFFFF) - 0x38;
+                offset = (u32) ((cmd->w1 - 0x38) & 0xFFFFFF) >> 4;
+                for (k = 0; k < count; k++) {
+                    verts[k + start] = addr + (k << 4);
+                }
+                if (nBatch != 0 &&
+                    base + offset * 16 == D_800C5C08[arg0][nBatch - 1].vertices + D_800C5C08[arg0][nBatch - 1].count * 16 &&
+                    matrix == D_800C5C08[arg0][nBatch - 1].matrix) {
+                    D_800C5C08[arg0][nBatch - 1].count += count;
+                } else {
+                    D_800C5C08[arg0][nBatch].vertices = offset * 16 + base;
+                    D_800C5C08[arg0][nBatch].matrix = matrix;
+                    D_800C5C08[arg0][nBatch].count = count;
+                    nBatch++;
+                }
+            } else if (op == 0xDA) {
+                matrix = cmd->w1 & 0xFFFFFFU;
+                matrix >>= 6;
+            } else if (op == 5) {
+                for (k = 0; k < 3; k++) {
+                    addr = ((u8 *)cmd)[k + 1];
+                    D_800C6070[arg0][nTri].vertex[k] = verts[addr >> 1];
+                }
+                nTri++;
+            } else if (op == 6) {
+                for (m = 0; m < 8; m += 4) {
+                    for (k = 0; k < 3; k++) {
+                        addr = ((u8 *)cmd)[m + k + 1];
+                        D_800C6070[arg0][nTri].vertex[k] = verts[addr >> 1];
+                    }
+                    nTri++;
+                }
+            } else if ((op >> 4) == 1) {
+                for (q = 0; q < 4; q++) {
+                    if (q == 0) {
+                        idx[0] = (cmd->w1 >> 25) & 0x1F;
+                        idx[1] = (cmd->w1 >> 20) & 0x1F;
+                        idx[2] = (cmd->w1 >> 15) & 0x1F;
+                    } else if (q == 1) {
+                        idx[0] = (cmd->w1 >> 10) & 0x1F;
+                        idx[1] = (cmd->w1 >> 5) & 0x1F;
+                        idx[2] = cmd->w1 & 0x1F;
+                    } else if (q == 2) {
+                        idx[0] = (cmd->w0 >> 10) & 0x1F;
+                        idx[1] = (cmd->w0 >> 5) & 0x1F;
+                        idx[2] = cmd->w0 & 0x1F;
+                    } else {
+                        idx[0] = (cmd->w0 >> 23) & 0x1F;
+                        idx[1] = (cmd->w0 >> 18) & 0x1F;
+                        idx[2] = ((cmd->w1 >> 30) & 3) | ((cmd->w0 >> 13) & 0x1C);
+                    }
+                    for (k = 0; k < 3; k++) {
+                        D_800C6070[arg0][nTri].vertex[k] = verts[idx[k]];
+                    }
+                    nTri++;
+                }
+            }
+        }
+    }
+    D_800C5EF8[arg0] = nBatch;
+    for (j = 1;;) {
+        if (j >= D_800C5EF8[arg0]) {
+            break;
+        }
+        if (D_800C5C08[arg0][j].vertices < D_800C5C08[arg0][j - 1].vertices) {
+            tmp = D_800C5C08[arg0][j];
+            D_800C5C08[arg0][j] = D_800C5C08[arg0][j - 1];
+            D_800C5C08[arg0][j - 1] = tmp;
+            if (j >= 2) {
+                j--;
+            }
+        } else {
+            j++;
+        }
+    }
+    return 0;
+}
+#endif /* CONKER_DEFERRED_CANDIDATE func_150028BC */
 #pragma GLOBAL_ASM("asm/nonmatchings/game_2DF70/func_150028BC.s")
+
 extern u8 D_800BE616;
 extern f32 D_800DBE64;
 

@@ -434,6 +434,12 @@
       "symbol": "func_15002878"
     },
     {
+      "deferred": {
+        "candidate_preserved": true,
+        "current_score": 32,
+        "reason": "hand-match candidate CURRENT 32: code byte-identical except 3 spill-slot offsets one word low (ref 0x54/0x58/0x5c). Ref layout implies no named start home + 2 extra uopt temp slots; see build/us/manual-attempts/func_150028BC/NOTES.md",
+        "recorded_revision": "working-tree"
+      },
       "overlay": "game",
       "regions": {
         "us": {
