@@ -68875,7 +68875,7 @@
           "vram": "0x15156190"
         }
       },
-      "source": "src/game/game_183640.c",
+      "source": "src/done/game/game_183640.c",
       "symbol": "func_15156190"
     },
     {
@@ -68893,7 +68893,7 @@
           "vram": "0x15156388"
         }
       },
-      "source": "src/game/game_183640.c",
+      "source": "src/done/game/game_183640.c",
       "symbol": "func_15156388"
     },
     {
@@ -68911,26 +68911,25 @@
           "vram": "0x151563B8"
         }
       },
-      "source": "src/game/game_183640.c",
+      "source": "src/done/game/game_183640.c",
       "symbol": "func_151563B8"
     },
     {
-      "deferred": {
-        "candidate_preserved": true,
-        "current_score": 1352,
-        "reason": "First C pass from raw: 6602 -> 1352. Frame 0x98 and named-home order match (scale, delta, toCamera, normal, camera, lengthSquared, flag, flags, geometry, vtx, render/combine/created; chain grouped B7C+C10 / CF0 / F4E4+FBC for two call-arg words). Remaining: GPR temp numbering starts at t1 vs raw t3 throughout, two FP spill words swapped (origin.x 0x3C vs n.z 0x40), f0/f2/f12 position loads. Tried: arg-expression forms, extra parameter, flag expression orders, full/partial nesting.",
-        "recorded_revision": "working-tree"
-      },
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "current_differences": 0,
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 1024,
-          "state": "raw_asm",
+          "state": "matched",
           "symbol": "func_151564F8",
           "vram": "0x151564F8"
         }
       },
-      "source": "src/game/game_183640.c",
+      "source": "src/done/game/game_183640.c",
       "symbol": "func_151564F8"
     },
     {
@@ -68948,7 +68947,7 @@
           "vram": "0x151568F8"
         }
       },
-      "source": "src/game/game_183640.c",
+      "source": "src/done/game/game_183640.c",
       "symbol": "func_151568F8"
     },
     {
@@ -68966,7 +68965,7 @@
           "vram": "0x15156B54"
         }
       },
-      "source": "src/game/game_183640.c",
+      "source": "src/done/game/game_183640.c",
       "symbol": "func_15156B54"
     },
     {
@@ -68984,7 +68983,7 @@
           "vram": "0x15156D24"
         }
       },
-      "source": "src/game/game_183640.c",
+      "source": "src/done/game/game_183640.c",
       "symbol": "func_15156D24"
     },
     {
@@ -69002,7 +69001,7 @@
           "vram": "0x15156F94"
         }
       },
-      "source": "src/game/game_183640.c",
+      "source": "src/done/game/game_183640.c",
       "symbol": "func_15156F94"
     },
     {
@@ -69020,7 +69019,7 @@
           "vram": "0x15156FB8"
         }
       },
-      "source": "src/game/game_183640.c",
+      "source": "src/done/game/game_183640.c",
       "symbol": "func_15156FB8"
     },
     {
@@ -69038,7 +69037,7 @@
           "vram": "0x15156FE4"
         }
       },
-      "source": "src/game/game_183640.c",
+      "source": "src/done/game/game_183640.c",
       "symbol": "func_15156FE4"
     },
     {

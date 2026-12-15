@@ -573,7 +573,7 @@ segments:
       - [0x14F640, c, done/game/game_17CAF0]
       - [0x154C90, c, game/game_182140]
       - [0x155780, c, done/game/game_182C30]
-      - [0x156190, c, game/game_183640]
+      - [0x156190, c, done/game/game_183640]
       - [0x157010, c, done/game/game_1844C0]
       - [0x1580B0, c, done/game/game_185560]
       - [0x158BD0, c, done/game/game_186080]
