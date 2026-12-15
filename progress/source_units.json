@@ -7384,7 +7384,7 @@
         "us": {
           "end": "0x134070",
           "start": "0x1321D0",
-          "state": "in_progress"
+          "state": "candidate"
         }
       },
       "source": "src/game/game_15F680.c"
