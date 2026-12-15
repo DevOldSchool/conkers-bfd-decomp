@@ -15557,15 +15557,15 @@
         "func_1514B8E4",
         "func_1514BC08"
       ],
-      "integration": "mixed",
+      "integration": "c",
       "regions": {
         "us": {
           "end": "0x14BE00",
           "start": "0x14A6A0",
-          "state": "candidate"
+          "state": "complete"
         }
       },
-      "source": "src/game/game_177B50.c"
+      "source": "src/done/game/game_177B50.c"
     },
     {
       "boundary_evidence": {
