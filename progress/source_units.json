@@ -18385,7 +18385,7 @@
         "us": {
           "end": "0x101090",
           "start": "0x100600",
-          "state": "raw_asm"
+          "state": "candidate"
         }
       },
       "source": "src/game/game_12DAB0.c"
