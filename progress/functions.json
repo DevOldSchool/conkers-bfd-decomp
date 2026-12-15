@@ -43462,8 +43462,8 @@
     {
       "deferred": {
         "candidate_preserved": true,
-        "current_score": 2332,
-        "reason": "Best CURRENT2332 restored after three comparisons; complete typed color/vertex layouts, raw stride recovered; frame38 versus40, parameter/limit homes and GPR scheduling remain.",
+        "current_score": 1433,
+        "reason": "hand r42b2: 1538 (w3); m0 1758 exact ops, residual = uopt priority (row *3 const vs arg1, &D_800BE510/3 order); see build/us/manual-attempts/hm-151739b0/NOTES.md",
         "recorded_revision": "working-tree"
       },
       "overlay": "game",
