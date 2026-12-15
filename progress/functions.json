@@ -80702,20 +80702,25 @@
           "vram": "0x15084D00"
         }
       },
-      "source": "src/game/game_B21B0.c",
+      "source": "src/done/game/game_B21B0.c",
       "symbol": "func_15084D00"
     },
     {
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "current_differences": 0,
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 1696,
-          "state": "raw_asm",
+          "state": "matched",
           "symbol": "func_15084D70",
           "vram": "0x15084D70"
         }
       },
-      "source": "src/game/game_B21B0.c",
+      "source": "src/done/game/game_B21B0.c",
       "symbol": "func_15084D70"
     },
     {
@@ -80733,7 +80738,7 @@
           "vram": "0x15085410"
         }
       },
-      "source": "src/game/game_B21B0.c",
+      "source": "src/done/game/game_B21B0.c",
       "symbol": "func_15085410"
     },
     {
@@ -80751,7 +80756,7 @@
           "vram": "0x15085420"
         }
       },
-      "source": "src/game/game_B21B0.c",
+      "source": "src/done/game/game_B21B0.c",
       "symbol": "func_15085420"
     },
     {
@@ -80769,7 +80774,7 @@
           "vram": "0x15085430"
         }
       },
-      "source": "src/game/game_B21B0.c",
+      "source": "src/done/game/game_B21B0.c",
       "symbol": "func_15085430"
     },
     {
@@ -80787,7 +80792,7 @@
           "vram": "0x15085710"
         }
       },
-      "source": "src/game/game_B21B0.c",
+      "source": "src/done/game/game_B21B0.c",
       "symbol": "func_15085710"
     },
     {
@@ -80805,7 +80810,7 @@
           "vram": "0x150859AC"
         }
       },
-      "source": "src/game/game_B21B0.c",
+      "source": "src/done/game/game_B21B0.c",
       "symbol": "func_150859AC"
     },
     {
@@ -80823,7 +80828,7 @@
           "vram": "0x15085ABC"
         }
       },
-      "source": "src/game/game_B21B0.c",
+      "source": "src/done/game/game_B21B0.c",
       "symbol": "func_15085ABC"
     },
     {

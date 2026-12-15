@@ -15708,15 +15708,15 @@
         "func_150859AC",
         "func_15085ABC"
       ],
-      "integration": "mixed",
+      "integration": "c",
       "regions": {
         "us": {
           "end": "0x85B70",
           "start": "0x84D00",
-          "state": "in_progress"
+          "state": "complete"
         }
       },
-      "source": "src/game/game_B21B0.c"
+      "source": "src/done/game/game_B21B0.c"
     },
     {
       "boundary_evidence": {
