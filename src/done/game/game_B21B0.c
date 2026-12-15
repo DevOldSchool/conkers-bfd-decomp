@@ -300,7 +300,7 @@ void func_15085430(GameB21B0Object *arg0, s32 arg1, s32 arg2) {
     previous = D_800D154C;
     previousIndex = D_800C3E78;
     D_800D154C = arg0;
-    D_800C3E78 = ((u8 *)arg0 - D_800CC2D0) / 812;
+    D_800C3E78 = arg0 - PLAYERS;
     func_1506AD30(arg0, 800.0f, 1);
     D_800D154C = previous;
     D_800C3E78 = previousIndex;
@@ -311,6 +311,7 @@ void func_15085430(GameB21B0Object *arg0, s32 arg1, s32 arg2) {
     arg0->old_y_position = arg0->y_position;
     arg0->old_z_position = arg0->z_position;
     arg0->unk_76 = arg0->unk_78 = arg0->unk_7A = facing << 8;
+    // RULE-EXCEPTION: compiler-deleted store, the reference stores +0x40 once (swc1 at 0x15085588) and afterwards keeps y in $f0 and 0.0 in $f2 (lwc1 at 0x15085600, mtc1 at 0x150855FC); the single-expression form (f32)(s16)(arg0->unk_7A + 0x4000) * 0.0054931640625f swaps the two registers (probe 1270)
     arg0->unk_40 = (s16)(arg0->unk_7A + 0x4000);
     arg0->unk_40 *= 0.0054931640625f;
     arg0->unk_B8 = (yaw * 360) >> 8;
@@ -332,7 +333,7 @@ void func_15085430(GameB21B0Object *arg0, s32 arg1, s32 arg2) {
     if (arg0->unk_127 != 0xFF) {
         arg0->inner->unk_23 = group;
         if (D_800BE616 != 0 && D_800D18A8 != 0) {
-            func_1505D6F0((u8 *)arg0, ((u8 *)arg0 - D_800CC2D0) / 812);
+            func_1505D6F0((u8 *)arg0, arg0 - PLAYERS);
         }
         if (arg0->inner->unk_78 == 0 && arg0->inner->unk_19B != 4 && arg0->inner->unk_19B != 7) {
             arg0->unk_83 = 0;
