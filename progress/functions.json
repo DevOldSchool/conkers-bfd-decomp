@@ -75663,15 +75663,16 @@
       "symbol": "func_151A2BD0"
     },
     {
-      "blocked": {
-        "reason": "Selected matched callbacks have incompatible active C types: 151A2B84(void*,s32,s32,s32,f32,void*) versus 151A2BD0(s32,s16,s16,f32,f32,void*). Native 151A2D80-9C passes A3 float bits and signed halfword A1/A2 through one jalr. A local cast would call through an incompatible function type; shared callback signature repair and affected-match audit required before C.",
-        "recorded_revision": "working-tree"
-      },
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "current_differences": 0,
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 744,
-          "state": "blocked",
+          "state": "matched",
           "symbol": "func_151A2C24",
           "vram": "0x151A2C24"
         }
