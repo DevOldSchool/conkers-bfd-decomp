@@ -4,11 +4,6 @@
 /*
  * Reviewed source unit: src/game/game_15F680.c
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_clipping_resource_families.md
- *
- * TODO: Implement these source-unit functions:
- * - func_15132B80
- *
- * Unmatched members use generated GLOBAL_ASM placeholders below.
  */
 
 typedef struct Game15F680HitObject {
@@ -48,12 +43,21 @@ typedef struct Game15F680TransformState {
     u8 cleanup76;
     u8 special77;
     u8 field78;
-    u8 pad79[9];
+    s8 drawMode79;
+    u8 field7A;
+    u8 pad7B;
+    u8 *field7C;
+    u8 field80;
+    u8 pad81;
     s16 threshold82;
     s16 rate84;
-    u8 pad86[0x8A];
+    u8 pad86[6];
+    s32 **displayList8C;
+    u8 matrices90[2][0x40];
     f32 hitHeight110;
-    u8 hitSurface114[0x1C];
+    u8 hitSurface114[0x14];
+    s32 field128;
+    u8 pad12C[4];
     struct Game15F680HitObject *hitObject130;
     f32 origin[3];
     u8 pad140[4];
@@ -61,6 +65,8 @@ typedef struct Game15F680TransformState {
     u8 flags148;
     u8 phase149;
     s8 angle14A;
+    u8 pad14B;
+    u8 field14C[4];
 } Game15F680TransformState;
 
 void func_15142838(s32, f32, f32, f32, f32, f32, f32, f32, f32);
@@ -428,83 +434,47 @@ extern Game15F680Draw D_800899A4[];
 extern u8 D_80083740;
 extern u8 D_800838C0;
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_15132B80 CURRENT (3377) */
-s32 *func_15132B80(s32 *arg0, Game15F680TransformState *arg1, s32 arg2) {
-    u8 enabled;
-    s32 *first;
-    s32 *second;
-    s32 *cursor;
-    s32 flags;
-    s32 blend;
-    s32 lighting;
-    s32 set1;
-    s32 set2;
-    s32 clear1;
-    s32 clear2;
-    s32 textured;
-    s8 callback;
+typedef struct Game15F680Command {
+    u32 w0;
+    u32 w1;
+} Game15F680Command;
 
-    flags = arg1->flags60;
-    if (!(flags & 0x200000)) {
+s32 *func_15132B80(s32 *arg0, Game15F680TransformState *arg1, s16 arg2) {
+    Game15F680TransformState *state = arg1;
+    u8 enabled;
+
+    if (!(state->flags60 & 0x200000)) {
         return arg0;
     }
-    if (flags & 0x20000) {
+    if (state->flags60 & 0x20000) {
         return arg0;
     }
-    if (!(flags & 0x40000)) {
+    if (!(state->flags60 & 0x40000)) {
         return arg0;
     }
     enabled = 1;
-    if ((s32)arg1->alpha70 < 0xFF) {
-        arg0[0] = 0xDB060020;
-        arg0[1] = (s32)&D_80083740;
-        cursor = arg0 + 2;
+    if (state->alpha70 < 0xFF) {
+        { Game15F680Command *command = (Game15F680Command *)arg0; arg0 += 2; command->w0 = 0xDB060020; command->w1 = (u32)&D_80083740; }
     } else {
-        arg0[0] = 0xDB060020;
-        arg0[1] = (s32)&D_800838C0;
-        cursor = arg0 + 2;
+        { Game15F680Command *command = (Game15F680Command *)arg0; arg0 += 2; command->w0 = 0xDB060020; command->w1 = (u32)&D_800838C0; }
     }
-    if (arg1->flags60 & 0x10000) {
-        callback = *(s8 *)((u8 *)arg1 + 0x79);
-        if (callback != -1) {
-            cursor = D_800899A4[callback](cursor, arg1, (s16)arg2);
+    if (state->flags60 & 0x10000) {
+        if (state->drawMode79 != -1) {
+            arg0 = D_800899A4[state->drawMode79](arg0, state, arg2);
         }
     }
-    cursor = func_15142C10(cursor, 0, 0, 0, arg1->alpha70, &enabled);
-    flags = arg1->flags60;
-    blend = flags & 0x800;
-    lighting = flags & 0x1000;
-    if (blend != 0) set1 = 0x20000;
-    else set1 = 0;
-    set2 = 0;
-    if (lighting != 0) set2 = 0x400000;
-    if (blend != 0) clear1 = 0;
-    else clear1 = 0x20000;
-    if (lighting != 0) clear2 = 0;
-    else clear2 = 0x400000;
-    cursor = func_15142B7C(cursor, set2 | set1 | 5 | 0x200000,
-                         clear2 | clear1 | 0x600 | 0x10000 | 0x40000 | 0x80000);
-    flags = arg1->flags60;
-    if (flags & 0x800) {
-        if (flags & 0x1000) textured = 1;
-        else textured = 0;
-        cursor = (s32 *)func_151462C8((s32)cursor, (u8 *)arg1 + 0x14C,
-            *(u8 *)((u8 *)arg1 + 0x7A), *(s32 *)((u8 *)arg1 + 0x7C),
-            *(u8 *)((u8 *)arg1 + 0x80), (s16)arg2,
-            (u8 *)arg1 + 0x38, textured, *(s32 *)((u8 *)arg1 + 0x128));
+    arg0 = func_15142C10(arg0, 0, 0, 0, state->alpha70, &enabled);
+    arg0 = func_15142B7C(arg0,
+        ((state->flags60 & 0x800) ? 0x20000 : 0) | ((state->flags60 & 0x1000) ? 0x400000 : 0) | 1 | 4 | 0x200000,
+        ((state->flags60 & 0x800) ? 0 : 0x20000) | ((state->flags60 & 0x1000) ? 0 : 0x400000) | 0x600 | 0x10000 | 0x40000 | 0x80000);
+    if (state->flags60 & 0x800) {
+        arg0 = (s32 *)func_151462C8((s32)arg0, state->field14C, state->field7A, state->field7C, state->field80, arg2,
+                                    &state->field38, (state->flags60 & 0x1000) ? 1 : 0, state->field128);
     }
-    first = cursor;
-    first[0] = 0xDA380003;
-    cursor += 2;
-    first[1] = (s32)((u8 *)arg1 + (D_800BE9C0 << 6) + 0x90);
-    second = cursor;
-    second[0] = 0xDE000000;
-    cursor += 2;
-    second[1] = ***(s32 ***)((u8 *)arg1 + 0x8C);
-    return cursor;
+    { Game15F680Command *command = (Game15F680Command *)arg0; arg0 += 2; command->w0 = 0xDA380003; command->w1 = (u32)state->matrices90[D_800BE9C0]; }
+    { Game15F680Command *command = (Game15F680Command *)arg0; arg0 += 2; command->w0 = 0xDE000000; command->w1 = **state->displayList8C; }
+    return arg0;
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_15132B80 */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_15F680/func_15132B80.s")
 void *func_10022EC0(void *, const void *, u32);
 s32 func_15046C80(f32 *, u16, f32, void *);
 f32 func_150484A0(f32, f32);
@@ -967,11 +937,6 @@ typedef struct Game15F680TextureLocals {
 
 s32 func_1510D0EC(s32, s32 *, s32, s32);
 extern Game15F680TextureCommand D_80090B60[];
-
-typedef struct Game15F680Command {
-    u32 w0;
-    u32 w1;
-} Game15F680Command;
 
 #define _SHIFTL(v, s, w) ((u32)(((u32)(v) & ((0x01 << (w)) - 1)) << (s)))
 s32 func_15133EEC(s32 arg0, u16 arg1, u8 arg2, s32 arg3) {
