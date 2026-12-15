@@ -9,7 +9,6 @@
  * - func_151A1010
  * - func_151A11E4
  * - func_151A26EC
- * - func_151A2C24
  *
  * Unmatched members use generated GLOBAL_ASM placeholders below.
  */
@@ -636,41 +635,103 @@ void func_151A2960(u8 *arg0, s32 arg1) {
     }
     func_1513170C(arg0, arg1);
 }
-extern void func_151A2C24(s32, s32, s32, s32, f32, f32, f32, s32,
-    f32, f32, f32, f32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
-void func_151A2A14(s32 arg0, s16 arg1, s16 arg2, f32 arg3, f32 arg4, f32 arg5, s32 arg6,
+void func_151A2C24(Vec3f *, Vec3f *, s16, s16, f32, f32, f32, s32,
+    f32, f32, f32, f32, s16, s16, s16, s16, s16, s16, s8, u8, s32, u8);
+void func_151A2A14(Vec3f *arg0, s16 arg1, s16 arg2, f32 arg3, f32 arg4, f32 arg5, s32 arg6,
     f32 arg7, f32 arg8, f32 arg9, f32 arg10, s16 arg11, s16 arg12, s16 arg13,
     s16 arg14, s16 arg15, s16 arg16, s8 arg17, u8 arg18, s32 arg19) {
-    func_151A2C24(arg0, 0, (s32)arg1, (s32)arg2, arg3, arg4, arg5, arg6,
-        arg7, arg8, arg9, arg10, (s32)arg11, (s32)arg12, (s32)arg13,
-        (s32)arg14, (s32)arg15, (s32)arg16, (s32)arg17, (s32)arg18, arg19, 1);
+    func_151A2C24(arg0, NULL, arg1, arg2, arg3, arg4, arg5, arg6,
+        arg7, arg8, arg9, arg10, arg11, arg12, arg13,
+        arg14, arg15, arg16, arg17, arg18, arg19, 1);
 }
-extern void func_151A2C24(s32, s32, s32, s32, f32, f32, f32, s32,
-    f32, f32, f32, f32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
 
 void func_151A2AD4(Vec3f *arg0, Vec3f *arg1, f32 arg2, f32 arg3, s32 arg4,
     f32 arg5, f32 arg6, f32 arg7, f32 arg8, s16 arg9, s16 arg10,
     s16 arg11, s16 arg12, s16 arg13, s16 arg14, s8 arg15, u8 arg16,
     s32 arg17) {
-    func_151A2C24((s32)arg0, (s32)arg1, 0, 0, 0.0f, arg2, arg3, arg4,
+    func_151A2C24(arg0, arg1, 0, 0, 0.0f, arg2, arg3, arg4,
         arg5, arg6, arg7, arg8, arg9, arg10, arg11, arg12, arg13,
         arg14, arg15, arg16, arg17, 0);
 }
-void func_151A2B84(void *arg0, s32 arg1, s32 arg2, s32 arg3, f32 arg4, void *arg5) {
+/* One event-function type for the emitter callbacks: func_151A2C24 calls
+   either through a single jalr with A1/A2 halfwords and A3 float bits. */
+typedef void (*Game1CE2F0EmitFunc)(Vec3f *, s16, s16, f32, f32, Vec3f *);
+
+void func_151A2B84(Vec3f *arg0, s16 arg1, s16 arg2, f32 arg3, f32 arg4, Vec3f *arg5) {
     f32 temp_fv0;
 
     temp_fv0 = 1.0f - arg4;
-    *(f32 *)((u8 *)arg5 + 0) = (f32) (*(f32 *)((u8 *)arg0 + 0) * temp_fv0);
-    *(f32 *)((u8 *)arg5 + 4) = (f32) (*(f32 *)((u8 *)arg0 + 4) * temp_fv0);
-    *(f32 *)((u8 *)arg5 + 8) = (f32) (*(f32 *)((u8 *)arg0 + 8) * temp_fv0);
+    arg5->x = arg0->x * temp_fv0;
+    arg5->y = arg0->y * temp_fv0;
+    arg5->z = arg0->z * temp_fv0;
 }
 /* Call context: func_15143794: unique active project prototype */
 void func_15143794(s16, s16, f32, void *);
 
-void func_151A2BD0(s32 arg0, s16 arg1, s16 arg2, f32 arg3, f32 arg4, void *arg5) {
+void func_151A2BD0(Vec3f *arg0, s16 arg1, s16 arg2, f32 arg3, f32 arg4, Vec3f *arg5) {
     func_15143794(arg1, arg2, (1.0f - arg4) * arg3, arg5);
 }
-#pragma GLOBAL_ASM("asm/nonmatchings/game_1CE2F0/func_151A2C24.s")
+s32 func_151A26EC(f32 *, f32 *, f32 *, f32, f32, f32, s16, u8, s16, s16, s16, s8, u8, u8, u8, u8, s32);
+
+typedef struct Game1CE2F0EmitColors {
+    u8 rgb[4][3];
+} Game1CE2F0EmitColors;
+
+extern Game1CE2F0EmitColors D_8008F8E8;
+
+void func_151A2C24(Vec3f *position, Vec3f *origin, s16 arg2, s16 arg3, f32 arg4,
+    f32 arg5, f32 arg6, s32 count, f32 speed, f32 arg9, f32 arg10, f32 arg11,
+    s16 lifeBase, s16 lifeRange, s16 arg14, s16 arg15, s16 arg16, s16 arg17,
+    s8 eventIndex, u8 owner, s32 list, u8 useAngles) {
+    s16 minLife;
+    u32 randA;
+    u32 randB;
+    Game1CE2F0EmitFunc emit;
+    Vec3f angles;
+    Vec3f offset;
+    s32 pick;
+    Game1CE2F0EmitColors colors;
+    f32 t;
+    f32 step;
+    f32 roll;
+
+    if (useAngles == 0) {
+        emit = func_151A2B84;
+    } else {
+        emit = func_151A2BD0;
+    }
+    if (arg16 < arg17) {
+        minLife = arg16;
+    } else {
+        minLife = arg17;
+    }
+    t = 0.0f;
+    step = 1.0f / count;
+    while (count != 0) {
+        s16 life;
+        life = (func_150ADA20() % (u32)(lifeRange + 1)) + lifeBase;
+        randA = func_150ADA20();
+        randB = func_150ADA20();
+        roll = func_150ADA68();
+        func_15143794(randA & 0xFF, randB & 0xFF, roll * speed, &angles);
+        emit(origin, arg2, arg3, arg4, t, &offset);
+        colors = D_8008F8E8;
+        pick = func_150ADA20() & 3;
+        roll = func_150ADA68();
+        randA = func_150ADA20();
+        if (func_150ADA68() < 0.0802f) {
+            randB = 0x19;
+        } else {
+            randB = -1;
+        }
+        func_151A26EC(&position->x, &angles.x, &offset.x, arg9, (roll * arg11) + arg10,
+            (arg6 * t) + arg5, life + minLife, (randA % (u32)(arg15 + 1)) + arg14,
+            arg16, arg17, randB, eventIndex, colors.rgb[pick][0], colors.rgb[pick][1],
+            colors.rgb[pick][2], owner, list);
+        t += step;
+        count--;
+    }
+}
 
 typedef struct Game1CE2F0EmitterParticle {
     s32 field0;
