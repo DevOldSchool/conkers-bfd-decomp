@@ -54,7 +54,10 @@ typedef struct {
         } part;
     } packed;
     u32 state;
-    u8 pad24[0x10];
+    f32 pitchSin;
+    f32 pitchCos;
+    f32 yawSin;
+    f32 yawCos;
 } GameCDE80Zone;
 extern u32 D_800D3094;
 extern s32 D_800D3098;
@@ -562,15 +565,27 @@ s32 func_150A2D84(s32 arg0, s32 arg1) {
     actor.field34 = *(f32 *) (source + 0x30C);
     return func_150A1DA0(&actor, ((u32)arg1 * 0x34) + D_800D3098, 0);
 }
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_150A2E4C CURRENT (710) */
-s32 func_150A2E4C(s32 arg0, f32 arg1, f32 arg2, volatile f32 arg3) {
-    f32 result;
+// The zone floats are the yaw/pitch rotation pairs that func_150A1DA0 uses for its full rotation.
+// rotX is deleted by the compiler; its loads still count toward uopt's 20-load block limit, which puts
+// the compare in a new block so the subtraction is not folded into the compare (CURRENT 30, see ledger).
+#if 0 /* CONKER_DEFERRED_CANDIDATE func_150A2E4C CURRENT (30) */
+s32 func_150A2E4C(s32 arg0, f32 arg1, f32 arg2, f32 arg3) {
+    f32 cos;
+    f32 sin;
+    f32 rotX;
+    f32 rotZ;
+    f32 rotY;
 
     arg1 -= (f32)*(s16 *)((u8 *)arg0 + 0);
-    arg2 -= (f32)*(s16 *)((u8 *)arg0 + 2);
-    arg3 = arg2 - (f32) *(s16 *)((u8 *)arg0 + 4);
-    result = ((((arg3 * *(f32 *)((u8 *)arg0 + 0x30)) + (arg1 * *(f32 *)((u8 *)arg0 + 0x2C))) * *(f32 *)((u8 *)arg0 + 0x28)) - (arg2 * *(f32 *)((u8 *)arg0 + 0x24)));
-    if (result <= 0.0f) {
+    arg3 = (arg2 -= (f32)*(s16 *)((u8 *)arg0 + 2)) - (f32)*(s16 *)((u8 *)arg0 + 4);
+    cos = ((GameCDE80Zone *)arg0)->yawCos;
+    sin = ((GameCDE80Zone *)arg0)->yawSin;
+    rotX = arg1 * cos - arg3 * sin;
+    rotZ = arg3 * cos + arg1 * sin;
+    sin = ((GameCDE80Zone *)arg0)->pitchSin;
+    cos = ((GameCDE80Zone *)arg0)->pitchCos;
+    rotY = rotZ * cos - sin * arg2;
+    if (0.0f >= rotY) {
         return 1;
     }
     return 0;

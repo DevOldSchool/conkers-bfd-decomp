@@ -47076,8 +47076,8 @@
     {
       "deferred": {
         "candidate_preserved": true,
-        "current_score": 710,
-        "reason": "Manual 2248->1270->710: reused incoming f12/f14, volatile arg3 home, explicit comparison result retain SUB. Coefficient staging715 and volatile halfword ordering825 regress; restored710. Remaining conversion/coefficient FP register and scheduling differences; four revisions. Ledger deferred-manual-20260927.",
+        "current_score": 30,
+        "reason": "hand-150A2E4C: CURRENT 30, plain C (dead rotX from the func_150A1DA0 rotation pushes uopt past its 20-load block limit, so the compare is not folded). Remaining 6 register-only rows: the cfe temp for (arg2 -= y) is coloured f0; target keeps arg2 in f14 and reserves an invisible f16. Typed s16 head drops the temp (1025-1400). See LEDGER.txt",
         "recorded_revision": "working-tree"
       },
       "overlay": "game",
