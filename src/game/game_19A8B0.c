@@ -1102,6 +1102,99 @@ void func_15170034(s32 arg0, f32 *arg1, f32 *arg2, f32 *arg3) {
     *arg1 = cosine * other;
     *arg3 = cosine * sine;
 }
+typedef struct Game19A8B0Vec3 {
+    f32 x, y, z;
+} Game19A8B0Vec3;
+
+typedef struct Game19A8B0Float3 {
+    f32 value[3];
+} Game19A8B0Float3;
+
+typedef struct Game19A8B0Color3 {
+    u8 value[3][3];
+} Game19A8B0Color3;
+
+extern const Game19A8B0Float3 D_8008CBF4;
+extern const Game19A8B0Float3 D_8008CC00;
+extern const Game19A8B0Color3 D_8008CC0C;
+extern f32 D_800A6E84;
+
+#if 0 /* CONKER_DEFERRED_CANDIDATE func_151700D8 CURRENT (1181) */
+void func_151700D8(Game19A8B0Vec3 *arg0, f32 arg1, f32 arg2, s32 arg3, f32 arg4, s32 arg5,
+                   s32 arg6, s32 arg7, u8 arg8, s32 arg9) {
+    s32 i;
+    s32 j;
+    s32 k;
+    u8 *color;
+    s32 mx;
+    s32 mz;
+    s32 baseLife;
+    s32 lifeRange;
+    s32 sizeBase;
+    s32 life;
+    s32 size;
+    f32 t;
+    f32 x;
+    f32 step;
+    u8 mxHi;
+    u8 mxLo;
+    u8 mzHi;
+    u8 mzLo;
+    s32 sizeRange;
+    f32 y;
+    f32 z;
+    u32 rnd;
+    u32 rnd0;
+    s32 last;
+    s32 count;
+    Game19A8B0Float3 unused;
+    Game19A8B0Float3 range;
+    Game19A8B0Color3 colors;
+
+    unused = D_8008CBF4;
+    range = D_8008CC00;
+    colors = D_8008CC0C;
+    baseLife = 731.0f * arg4;
+    lifeRange = 836.0f * arg4;
+    sizeBase = 143.0f * arg4;
+    sizeRange = range.value[arg5] * arg4;
+    for (i = 0; i < 4; i++) {
+        if (i != 3) {
+            j = i + 1;
+        } else {
+            j = 0;
+        }
+        if (i == 0 || i == 2) {
+            count = arg6;
+        } else {
+            count = arg7;
+        }
+        color = colors.value[arg5];
+        mx = (((arg0[i].x + arg0[j].x) * 0.5f) - arg1) * 2.0f;
+        mz = (((arg0[i].z + arg0[j].z) * 0.5f) - arg2) * 2.0f;
+        mxHi = mx >> 8;
+        mxLo = mx;
+        mzHi = mz >> 8;
+        mzLo = mz;
+        last = count - 1;
+        for (k = 0; k < count; k++) {
+            step = 1.0f / (f32)last;
+            t = k * step;
+            x = arg0[i].x + (arg0[j].x - arg0[i].x) * t;
+            y = arg0[i].y + (arg0[j].y - arg0[i].y) * t;
+            z = arg0[i].z + (arg0[j].z - arg0[i].z) * t;
+            rnd0 = func_150ADA20(i);
+            size = (rnd0 & 0x1F) + 0xF;
+            rnd = func_150ADA20();
+            life = rnd % lifeRange + baseLife;
+            rnd0 = func_150ADA20();
+            func_1516D4E8((s16)x, (s16)y, (s16)z, 0xD, 0, color[0], color[1], color[2], 0, 0, 0, 0,
+                2, mxHi, mxLo, mzHi, mzLo, 0, 0, arg3, 0, 0, 0, (s16)life, (s16)life, size,
+                rnd0 % sizeRange + sizeBase, 0, 0, arg8, arg9);
+        }
+    }
+}
+#endif /* CONKER_DEFERRED_CANDIDATE func_151700D8 */
 #pragma GLOBAL_ASM("asm/nonmatchings/game_19A8B0/func_151700D8.s")
 extern u16 D_800CC34A;
 

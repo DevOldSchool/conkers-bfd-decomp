@@ -47722,6 +47722,12 @@
       "symbol": "func_15170034"
     },
     {
+      "deferred": {
+        "candidate_preserved": true,
+        "current_score": 1181,
+        "reason": "hand-01: layout and spill slots exact; open: first RNG call needs (f32 vertex y, i) under a prototype the K&R header forbids (i lands in a0 not a1), one extra basic block so count loses s6, count-1 evaluated early",
+        "recorded_revision": "working-tree"
+      },
       "overlay": "game",
       "regions": {
         "us": {
@@ -50001,8 +50007,13 @@
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "current_differences": 0,
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 1660,
-          "state": "raw_asm",
+          "state": "matched",
           "symbol": "func_1519F7F0",
           "vram": "0x1519F7F0"
         }
