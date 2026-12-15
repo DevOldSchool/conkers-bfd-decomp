@@ -1987,7 +1987,17 @@
       },
       {
         "address": "0x8009F5A8",
-        "section": ".rodata",
+        "section": ".rodata.cde80_0",
+        "owner": {
+          "sources": [
+            "src/game/game_CDE80.c",
+            "src/done/game/game_CDE80.c"
+          ]
+        }
+      },
+      {
+        "address": "0x8009F648",
+        "section": ".rodata.cde80_4",
         "owner": {
           "sources": [
             "src/game/game_CDE80.c",

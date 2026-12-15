@@ -46932,17 +46932,16 @@
       "symbol": "func_150A24C0"
     },
     {
-      "deferred": {
-        "candidate_preserved": true,
-        "current_score": 1950,
-        "reason": "Manual switch candidate CURRENT (1950): frame and stack align, zero-slot switch now uses raw direct index, but generated jump-table symbol is .rodata rather than raw jtbl_8009F648_game and timer/global load schedule plus one extra a3 spill remain. Early-return probe was unchanged; manual revision budget exhausted.",
-        "recorded_revision": "working-tree"
-      },
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "current_differences": 0,
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 440,
-          "state": "raw_asm",
+          "state": "matched",
           "symbol": "func_150A25D4",
           "vram": "0x150A25D4"
         }
