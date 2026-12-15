@@ -50344,8 +50344,13 @@
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "current_differences": 0,
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 1384,
-          "state": "raw_asm",
+          "state": "matched",
           "symbol": "func_15095D34",
           "vram": "0x15095D34"
         }
@@ -77800,8 +77805,13 @@
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "current_differences": 0,
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 2860,
-          "state": "raw_asm",
+          "state": "matched",
           "symbol": "func_151BA518",
           "vram": "0x151BA518"
         }
@@ -95660,17 +95670,16 @@
       "symbol": "func_8000CDA0"
     },
     {
-      "deferred": {
-        "candidate_preserved": true,
-        "current_score": 1408,
-        "reason": "Retain CURRENT1408/full1100/frame98 (func_8507E7E4 prototype corrected to u8,u8). Authorised 60s randomized permuter (seed 1547648518): best 1145 only via a redundant new_var = arg0 copy inside the queue loop (fake, rejected); no exact. Loop-head copy of the carried mask and base lui/addiu order remain. Evidence: build/us/manual-attempts/main-finish-oct24/CEAC.",
-        "recorded_revision": "working-tree"
-      },
       "overlay": "main",
       "regions": {
         "us": {
+          "evidence": {
+            "current_differences": 0,
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 1100,
-          "state": "raw_asm",
+          "state": "matched",
           "symbol": "func_8000CEAC",
           "vram": "0x8000CEAC"
         }

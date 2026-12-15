@@ -4,11 +4,6 @@
 /*
  * Reviewed source unit: src/main/init_B1B0.c
  * Boundary evidence: docs/evidence/boundaries/main/main_audio_driver_sequence_boundaries.md
- *
- * TODO: Implement these source-unit functions:
- * - func_8000CEAC
- *
- * Unmatched members use generated GLOBAL_ASM placeholders below.
  */
 
 typedef struct SequenceRecordState {
@@ -904,28 +899,23 @@ void func_8507E7E4(void *, u8, u8, s32, s32);
 void func_800084D8(u8);
 void func_80008F58(u8);
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_8000CEAC CURRENT (1408) */
 void func_8000CEAC(s32 arg0) {
     void *message;
     s32 *modes;
     s32 step;
-    SequenceRecordState *record;
-    SequenceRecordState **slot;
-    u16 *masks;
-    u32 remaining;
+    u32 index;
     s32 bit;
+    u16 *masks;
+    u16 remaining;
 
-    slot = &D_800417B0[arg0];
-    record = *slot;
-    if (record != 0) {
-        modes = record->field8;
-        masks = record->fieldC;
+    if (D_800417B0[arg0] != 0) {
+        modes = D_800417B0[arg0]->field8;
+        masks = D_800417B0[arg0]->fieldC;
         D_800418AC[arg0] = 0;
-        while (func_80023440((OSMesgQueue *)(D_80041E58 + arg0 * 0x18),
-                            &message, 0) == 0) {
-            bit = (s32)message & 7;
+        while (func_80023440((OSMesgQueue *)(D_80041E58 + arg0 * 0x18), &message, 0) == 0) {
+            index = (s32)message & 7;
             if ((s32)message & 0x10) {
-                if ((u32)bit < 2) {
+                if (index < 2) {
                     step = 0x514;
                     message = (void *)((s32)message >> 5);
                     if (D_80041890[arg0] != 0) {
@@ -934,45 +924,42 @@ void func_8000CEAC(s32 arg0) {
                     D_80041890[arg0] = (s32)message;
                     D_80041880[arg0] = (s32)message;
                 }
-                if (masks[bit] != 0) {
-                    remaining = masks[bit] & 0xFFFF;
+                if (masks[index] != 0) {
+                    remaining = masks[index];
                     bit = 0;
                     D_800418AC[arg0] |= remaining & 0x7F;
-                    while (bit < 16 && remaining != 0) {
+                    while (bit < 16 && remaining) {
                         if (remaining & 1) {
-                            /* The record snapshot is dead until the queue is drained. */
-                            record = (SequenceRecordState *)&D_800417C0[arg0][bit];
-
                             switch (modes[bit]) {
-                            default:
-                                D_80041970[arg0][bit] |= 1;
-                                D_800418B0[arg0][bit] = step * D_800BE9E4;
-                                *(s32 *)record = step;
-                                break;
                             case 0:
                                 D_80041970[arg0][bit] ^= 1;
                                 D_800418B0[arg0][bit] = 0x8000;
-                                *(s32 *)record = step;
+                                D_800417C0[arg0][bit] = step;
                                 break;
                             case 1:
-                                step >>= 1;
                                 D_80041970[arg0][bit] ^= 1;
+                                step >>= 1;
                                 if (D_80041970[arg0][bit] == 0) {
                                     D_800418B0[arg0][bit] = step * D_800BE9E4 + 0x8000;
                                 }
-                                *(s32 *)record = step;
+                                D_800417C0[arg0][bit] = step;
                                 break;
                             case 2:
                                 D_80041970[arg0][bit & 7] ^= 1;
                                 D_80041970[arg0][bit | 8] = D_80041970[arg0][bit & 7] ^ 1;
                                 D_800418B0[arg0][bit & 7] = 0x8000;
                                 D_800418B0[arg0][bit | 8] = 0x8000;
-                                *(s32 *)record = 0;
+                                D_800417C0[arg0][bit] = 0;
+                                break;
+                            default:
+                                D_80041970[arg0][bit] |= 1;
+                                D_800418B0[arg0][bit] = step * D_800BE9E4;
+                                D_800417C0[arg0][bit] = step;
                                 break;
                             }
                         }
                         bit++;
-                        remaining = (remaining >> 1) & 0xFFFF;
+                        remaining >>= 1;
                     }
                 }
                 D_800419A0 = arg0;
@@ -980,16 +967,15 @@ void func_8000CEAC(s32 arg0) {
                 func_8507E7E4(D_800CC2D0, 0x44, 1, 0x12, 5);
             }
         }
-        record = *slot;
-        if (record->current == 0) {
+        if (D_800417B0[arg0]->current == 0) {
             D_800418AC[arg0] |= 0x80;
-            if (record->pauseMode == 0) {
+            if (D_800417B0[arg0]->pauseMode == 0) {
                 func_80008F58(arg0);
-                (*slot)->pauseMode = 1;
+                D_800417B0[arg0]->pauseMode = 1;
             }
-        } else if (record->pauseMode == 1) {
+        } else if (D_800417B0[arg0]->pauseMode == 1) {
             func_800084D8(arg0);
-            (*slot)->pauseMode = 0;
+            D_800417B0[arg0]->pauseMode = 0;
         }
         for (bit = 0; bit != 16; bit++) {
             if (D_800418B0[arg0][bit] != 0) {
@@ -1001,8 +987,6 @@ void func_8000CEAC(s32 arg0) {
         }
     }
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_8000CEAC */
-#pragma GLOBAL_ASM("asm/nonmatchings/main/init_B1B0/func_8000CEAC.s")
 s32 func_8000CDA0(u8, SequenceRecordState *);
 void func_8000B3D4(SequenceRecordState *, SequenceRecordState *);
 void func_80008C6C(u8, u8);
