@@ -76135,15 +76135,16 @@
       "symbol": "func_151A25E0"
     },
     {
-      "blocked": {
-        "reason": "Raw function explicitly returns zero in v0, but project caller-family declarations are void (game_10D7B0, game_1D4AC0, game_1E58B0, game_1E9820). Reconcile the shared return contract before exact C matching; no candidate or shared changes.",
-        "recorded_revision": "working-tree"
-      },
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "current_differences": 0,
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 628,
-          "state": "blocked",
+          "state": "matched",
           "symbol": "func_151A26EC",
           "vram": "0x151A26EC"
         }

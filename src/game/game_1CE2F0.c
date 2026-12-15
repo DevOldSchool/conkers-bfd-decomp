@@ -8,7 +8,6 @@
  * TODO: Implement these source-unit functions:
  * - func_151A1010
  * - func_151A11E4
- * - func_151A26EC
  * - func_151A2C24
  *
  * Unmatched members use generated GLOBAL_ASM placeholders below.
@@ -611,7 +610,113 @@ void func_151A25E0(u8 *arg0) {
     *(s8 *)((u8 *)arg0 + 0x41) = temp_lo_3;
     *(s8 *)((u8 *)arg0 + 0x40) = temp_lo_3;
 }
-#pragma GLOBAL_ASM("asm/nonmatchings/game_1CE2F0/func_151A26EC.s")
+typedef struct Game1CE2F0Particle {
+    s32 flags;
+    s32 field4;
+    s16 kind;
+    s16 duration;
+    s32 fieldC;
+    s32 field10;
+    u8 color0[4];
+    u8 color1[4];
+    u8 field1C;
+    u8 field1D;
+    s16 fadeSteps;
+    s16 fadeRate;
+    s16 field22;
+    f32 field24;
+    f32 size0;
+    f32 size1;
+    Vec3f position;
+    Vec3f velocity;
+    Vec3f direction;
+    f32 field54;
+    s32 flags58;
+    u8 unk_5C[4];
+    u8 field60;
+    u8 field61;
+    u8 field62;
+    s8 field63;
+    s8 field64;
+    u8 field65;
+    u8 unk_66[0xA];
+} Game1CE2F0Particle;
+
+typedef struct Game1CE2F0ParticleTrack {
+    s16 threshold;
+    s16 multiplier;
+    s16 current;
+    s8 callbackIndex;
+} Game1CE2F0ParticleTrack;
+
+typedef struct Game1CE2F0ParticleMotion {
+    f32 drag;
+    Game1CE2F0ParticleTrack track;
+} Game1CE2F0ParticleMotion;
+
+void *func_15130374(void *, u8, s32, u8, s32);
+
+s32 func_151A26EC(Vec3f *position, Vec3f *velocity, Vec3f *direction, f32 drag,
+                  f32 field54, f32 size, s16 duration, u8 alpha, s16 fadeSteps,
+                  s16 trackSteps, s16 trackCurrent, s8 callbackIndex, u8 red,
+                  u8 green, u8 blue, u8 mode, s32 arg16) {
+    Game1CE2F0ParticleMotion motion;
+    u8 *result;
+    Game1CE2F0Particle packet;
+
+    if (fadeSteps <= 0) {
+        fadeSteps = 1;
+    }
+    if (trackSteps <= 0) {
+        trackSteps = 1;
+    }
+    motion.drag = drag;
+    motion.track.threshold = trackSteps;
+    motion.track.multiplier = 0xFF / trackSteps;
+    packet.fadeSteps = fadeSteps;
+    packet.fadeRate = 0xFF / fadeSteps;
+    motion.track.current = trackCurrent;
+    motion.track.callbackIndex = callbackIndex;
+    packet.field1D = 0x27;
+    packet.kind = 0x5203;
+    packet.flags = 0x200005;
+    packet.field4 = 0;
+    packet.duration = duration;
+    packet.fieldC = 0;
+    packet.field10 = 0;
+    packet.color0[0] = red;
+    packet.color0[1] = green;
+    packet.color0[2] = blue;
+    packet.color0[3] = 0xFF;
+    packet.color1[0] = 0xFF;
+    packet.color1[1] = 0xFF;
+    packet.color1[2] = 0xFF;
+    packet.color1[3] = alpha;
+    packet.field1C = 0xFF;
+    packet.size0 = packet.size1 = size;
+    packet.position = *position;
+    packet.velocity = *velocity;
+    packet.direction = *direction;
+    packet.field22 = 1;
+    packet.field54 = field54;
+    packet.field24 = 1.0f;
+    packet.flags58 = ((func_150ADA20() & 1) ? 0x40 : 0) |
+                     (((func_150ADA20() & 1) ? 0x80 : 0) | 7) |
+                     0x200 | 0x1000 | 0x4000 | 0x8000 | 0x800000;
+    packet.field60 = 7;
+    packet.field61 = 2;
+    packet.field62 = 0x11;
+    packet.field63 = -1;
+    packet.field64 = -1;
+    packet.field65 = 2;
+    result = func_15130374(&packet, 1, 0x10, mode, arg16);
+    if (result != NULL) {
+        /* The ROM copies 8 bytes from the drag field, overlapping the track copy. */
+        func_10022EC0(result + 0xA8, &motion, 8);
+        func_10022EC0(result + 0xB0, &motion.track, sizeof(motion.track));
+    }
+    return 0;
+}
 extern u8 D_800BE616;
 s32 func_1513170C(u8 *, s32);
 
