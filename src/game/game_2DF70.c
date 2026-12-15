@@ -6,7 +6,6 @@
  * Boundary evidence: docs/evidence/boundaries/game/mapping/game_2DF70.md
  *
  * TODO: Implement these source-unit functions:
- * - func_15002248
  * - func_150028BC
  *
  * Unmatched members use generated GLOBAL_ASM placeholders below.
@@ -705,7 +704,6 @@ void func_15002008(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s16 *arg4) {
 
 extern s32 D_80082FA0;
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_15002248 CURRENT (70) */
 s32 func_15002248(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 *arg4, s32 *arg5, s16 *arg6, s16 **arg7) {
     s32 i;
     s32 j;
@@ -716,8 +714,10 @@ s32 func_15002248(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 *arg4, s32 *arg5, 
     s32 lowMask;
     s32 highMask;
     s32 initialized;
-    s32 minimum;
-    s32 maximum;
+    s32 bound;
+    // RULE-EXCEPTION: frame, the reference frame is 0xC8 and keeps one named home the code never
+    // touches; without this local the frame is 0xC0 (201). An unused local here also scores 0.
+    s32 rejected;
     s16 **src;
     Vec3f tri[3];
 
@@ -745,17 +745,21 @@ s32 func_15002248(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 *arg4, s32 *arg5, 
                 tri[j].z = 0.0f;
             }
         }
-        if (func_15049260(*(Game76710CallArgs *)tri) == 0) {
+        rejected = func_15049260(*(Game76710CallArgs *)tri);
+        if (rejected == 0) {
             count++;
             output[count] = index;
             if (initialized) {
-                minimum = (D_800DBE44[index][0] - lowMask) & highMask;
-                if (minimum < *arg4) {
-                    *arg4 = minimum;
+                // RULE-EXCEPTION: reuse, bound holds the minimum and then the maximum; two separate
+                // locals in place of bound and rejected score 70 (0x15002478 `sll $v1,$s6,2` takes
+                // $v0 and the minimum moves to $a0).
+                bound = (D_800DBE44[index][0] - lowMask) & highMask;
+                if (bound < *arg4) {
+                    *arg4 = bound;
                 }
-                maximum = ((D_800DBE44[index][1] + lowMask) & highMask) + lowMask;
-                if (*arg5 < maximum) {
-                    *arg5 = maximum;
+                bound = ((D_800DBE44[index][1] + lowMask) & highMask) + lowMask;
+                if (*arg5 < bound) {
+                    *arg5 = bound;
                 }
             } else {
                 initialized = 1;
@@ -767,8 +771,6 @@ s32 func_15002248(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 *arg4, s32 *arg5, 
     output[0] = count;
     return count;
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_15002248 */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_2DF70/func_15002248.s")
 void func_15002560(void *arg0, void *arg1) {
     s32 var_v0;
     u8 *temp_s0;

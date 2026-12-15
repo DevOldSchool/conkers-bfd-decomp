@@ -7,7 +7,6 @@
  *
  * TODO: Implement these source-unit functions:
  * - func_151408A4
- * - func_151412BC
  *
  * Unmatched members use generated GLOBAL_ASM placeholders below.
  */
@@ -20,14 +19,22 @@ typedef struct Game16DC80Descriptor {
 } Game16DC80Descriptor;
 
 typedef struct Game16DC80Inner {
-    u8 pad0[0x44];
+    u8 pad0[0x24];
+    s32 x[4];
+    s32 y[4];
     void *field_44;
-    u8 pad48[0x11];
+    u8 pad48[4];
+    u16 value[4];
+    u8 pad54[5];
     s8 field59;
 } Game16DC80Inner;
 
 typedef struct Game16DC80Object {
-    u8 pad0[0x110];
+    u8 pad0[8];
+    struct Game16DC80Object *next;
+    u8 padC[0x4C];
+    s32 flags;
+    u8 pad5C[0xB4];
     Game16DC80Inner inner;
 } Game16DC80Object;
 
@@ -102,54 +109,48 @@ extern s32 D_800A5168[];
 extern s32 D_800BE620;
 extern s32 D_800BE624;
 extern u16 *D_800BE9C4;
-extern u8 D_800DCE50[];
-extern s8 D_800DD190[];
+extern Game16DC80Object *D_800DCE50[2][0x68];
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_151412BC CURRENT (1460) */
 void func_151412BC(void) {
-    u8 *table = D_800DCE50;
-    s32 object_index;
+    Game16DC80Object *current;
+    s32 group;
+    u8 object_index;
+    Game16DC80Object *object;
+    s32 flags;
+    u8 index;
+    Game16DC80Inner *inner;
 
-    do {
-        object_index = 0;
-        do {
-            u8 *object = *(u8 **)(table + D_800A5168[object_index] * 4);
-            object_index++;
+    for (group = 0; group < 2; group++) {
+        for (object_index = 0; object_index < 4; object_index++) {
+            object = D_800DCE50[group][D_800A5168[object_index]];
             while (object != 0) {
-                s32 flags = *(s32 *)(object + 0x58);
+                flags = object->flags;
                 if (flags & 0x2000) {
-                    *(s16 *)(object + 0x162) = 0;
-                    *(s16 *)(object + 0x160) = 0;
-                    *(s16 *)(object + 0x15E) = 0;
-                    *(s16 *)(object + 0x15C) = 0;
+                    object->inner.value[3] = 0;
+                    object->inner.value[2] = 0;
+                    // RULE-EXCEPTION: pointer copy, the reference keeps &object->inner in $a3 (addiu at 0x15141360) and the D_800BE620 value in $a2 (lw at 0x15141380); taking the last two stores and inner straight from object swaps the two registers (65; 10 is the relocation-only baseline, D_800DD190 = D_800DCE50 + 0x340)
+                    current = object;
+                    current->inner.value[1] = 0;
+                    current->inner.value[0] = 0;
                     if (flags & 0x10) {
-                        s32 index = 0;
-                        u8 *data = object + 0x110;
-                        if (D_80082FA0 >= 0) {
-                            do {
-                                s32 x = *(s32 *)(data + 0x24 + index * 4);
-                                s32 y;
-                                if (x >= 0 && x < D_800BE620 &&
-                                    (y = *(s32 *)(data + 0x34 + index * 4), y >= 0) &&
-                                    y < D_800BE624) {
-                                    *(u16 *)(data + 0x4C + index * 2) = D_800BE9C4[y * D_800BE620 + x];
-                                } else {
-                                    *(s16 *)(data + 0x4C + index * 2) = 0x7FFF;
-                                }
-                                index = (index + 1) & 0xFF;
-                            } while (index <= D_80082FA0);
+                        index = 0;
+                        inner = &current->inner;
+                        while (index <= D_80082FA0) {
+                            if (inner->x[index] >= 0 && inner->x[index] < D_800BE620 &&
+                                inner->y[index] >= 0 && inner->y[index] < D_800BE624) {
+                                inner->value[index] = D_800BE9C4[inner->x[index] + inner->y[index] * D_800BE620];
+                            } else {
+                                inner->value[index] = 0x7FFF;
+                            }
+                            index++;
                         }
                     }
                 }
-                object = *(u8 **)(object + 8);
+                object = object->next;
             }
-            object_index &= 0xFF;
-        } while (object_index < 4);
-        table += 0x1A0;
-    } while (table != D_800DD190);
+        }
+    }
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_151412BC */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_16DC80/func_151412BC.s")
 void func_1514143C(void *arg0) {
     typedef struct {
         f32 unk0;

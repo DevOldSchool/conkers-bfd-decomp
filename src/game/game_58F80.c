@@ -7,7 +7,6 @@
  *
  * TODO: Implement these source-unit functions:
  * - func_1502DB84
- * - func_1502DF38
  * - func_1502F9FC
  *
  * Unmatched members use generated GLOBAL_ASM placeholders below.
@@ -1095,7 +1094,140 @@ typedef struct Game58F80PoseActor {
 
 #define POSE_ACTORS ((Game58F80PoseActor *)&D_800CC2D0)
 
-#pragma GLOBAL_ASM("asm/nonmatchings/game_58F80/func_1502DF38.s")
+f32 sqrtf(f32);
+#pragma intrinsic(sqrtf)
+extern s32 D_80082FA4;
+extern s8 D_800C3E78;
+void *func_15072208(void *, s32);
+void func_150A9B0C(f32 *, f32, f32, f32, f32, f32, f32);
+void func_10023A10(void *, void *, s32);
+void func_1502DB84(f32 *, s32);
+#define POSE_ACTOR(index) (&(*(Game58F80PoseActor (*)[25])&D_800CC2D0)[index])
+
+void func_1502DF38(s32 arg0, s32 arg1) {
+    f32 mtx[4][4];
+    f32 (*pose)[4][4];
+    f32 scale;
+    f32 len;
+    s32 i;
+    s32 j;
+    s32 max;
+    s32 visible;
+    Game58F80PoseActor *owner;
+    Game58F80PoseActor *child;
+    Game58F80PoseActor *actor;
+
+    actor = POSE_ACTOR(arg0);
+    if (actor->scaleXZ == 0.0f) {
+        actor->scaleXZ = 0.1f;
+        actor->unk_154 = 0.1f;
+    }
+    if (actor->scaleY == 0.0f) {
+        actor->scaleY = 0.1f;
+        actor->unk_158 = 0.1f;
+    }
+    visible = ((actor->flags66 & 0x20) == 0x20) ? 0 : 1;
+    if (actor->rider != NULL && actor->rider->unk_197 != 0) {
+        visible = 0;
+    }
+    if ((1 << arg0) & D_800C3E74) {
+        visible = 0;
+    }
+    if (actor->model == 0x8A) {
+        child = func_15072208(actor, 0);
+        if (child != NULL && child->rider != NULL && child->rider->unk_197 != 0) {
+            visible = 0;
+        }
+    }
+    if (visible != 0) {
+        if ((actor->hiddenViews & 0xF) == 0xF) {
+            return;
+        }
+        max = 0;
+        for (i = 0; i <= D_80082FA4; i++) {
+            s32 level = func_1506196C((u8 *)actor, i);
+            if (max < level) {
+                max = level;
+            }
+        }
+        if (max == 0) {
+            return;
+        }
+    }
+    D_800C3E78 = arg0;
+    if (actor->owner != 0 && !(actor->flags101 & 0x10)) {
+        s32 index;
+        index = actor->owner - 1;
+        pose = POSE_ACTOR(index)->matrices;
+        if (pose == NULL) {
+            return;
+        }
+        pose += actor->bone;
+        if (!(actor->flags101 & 4)) {
+            for (i = 0; i < 3; i++) {
+                if (i == 1) {
+                    scale = actor->scaleY;
+                } else {
+                    scale = actor->scaleXZ;
+                }
+                for (j = 0; j < 3; j++) {
+                    mtx[i][j] = (*pose)[i][j] * scale;
+                }
+                mtx[i][3] = 0.0f;
+                mtx[3][i] = (*pose)[3][i];
+            }
+            mtx[3][3] = 1.0f;
+        } else {
+            for (i = 0; i < 3; i++) {
+                len = sqrtf((*pose)[i][0] * (*pose)[i][0] + (*pose)[i][1] * (*pose)[i][1] + (*pose)[i][2] * (*pose)[i][2]);
+                if (i == 1) {
+                    scale = actor->scaleY / len;
+                } else {
+                    scale = actor->scaleXZ / len;
+                }
+                for (j = 0; j < 3; j++) {
+                    mtx[i][j] = (*pose)[i][j] * scale;
+                }
+                mtx[i][3] = 0.0f;
+                mtx[3][i] = (*pose)[3][i];
+            }
+            mtx[3][3] = 1.0f;
+        }
+    } else {
+        func_150A9B0C(mtx[0], actor->unk_B8, actor->unk_40, actor->unk_C4,
+                      actor->scaleXZ, actor->scaleY, actor->scaleXZ);
+        if (actor->flags101 & 0x10) {
+            pose = POSE_ACTOR(actor->owner - 1)->matrices;
+            owner = POSE_ACTOR(actor->owner - 1);
+            if (pose == NULL) {
+                mtx[3][0] = 0;
+                mtx[3][1] = 0;
+                mtx[3][2] = 0;
+            } else {
+                pose += actor->bone;
+                mtx[3][0] = (*pose)[3][0];
+                mtx[3][1] = (*pose)[3][1];
+                mtx[3][2] = (*pose)[3][2];
+            }
+        } else {
+            owner = actor;
+            mtx[3][0] = actor->x;
+            mtx[3][1] = actor->y + actor->scaleY * actor->unk_C8;
+            mtx[3][2] = actor->z;
+        }
+        if (owner->anim != NULL && owner->anim->unk_28[0] == 0) {
+            mtx[3][1] += owner->unk_CC;
+        }
+    }
+    if (arg1 != 0) {
+        POSE_ACTOR(arg0)->matrices = (void *)D_800C3E88.field_0;
+        func_10023A10(mtx, POSE_ACTOR(arg0)->matrices, 0x40);
+        D_800C3E88.field_0 += 0x40;
+        D_800C3E7A++;
+    } else {
+        func_1502DB84(mtx[0], arg0);
+    }
+}
 extern u8 D_800C3E90;
 
 void func_1502E474(void) {
