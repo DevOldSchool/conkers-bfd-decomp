@@ -620,7 +620,7 @@ segments:
       - [0x17B500, c, game/game_1A89B0]
       - [0x17E080, c, done/game/game_1AB530]
       - [0x17EE40, c, game/game_1AC2F0]
-      - [0x1827D0, c, game/game_1AFC80]
+      - [0x1827D0, c, done/game/game_1AFC80]
       - [0x183290, c, done/game/game_1B0740]
       - [0x184150, c, game/game_1B1600]
       - [0x1875E0, c, done/game/game_1B4A90]

@@ -63565,7 +63565,7 @@
           "vram": "0x151827D0"
         }
       },
-      "source": "src/game/game_1AFC80.c",
+      "source": "src/done/game/game_1AFC80.c",
       "symbol": "func_151827D0"
     },
     {
@@ -63583,7 +63583,7 @@
           "vram": "0x15182C5C"
         }
       },
-      "source": "src/game/game_1AFC80.c",
+      "source": "src/done/game/game_1AFC80.c",
       "symbol": "func_15182C5C"
     },
     {
@@ -63601,7 +63601,7 @@
           "vram": "0x15182F58"
         }
       },
-      "source": "src/game/game_1AFC80.c",
+      "source": "src/done/game/game_1AFC80.c",
       "symbol": "func_15182F58"
     },
     {
@@ -63619,7 +63619,7 @@
           "vram": "0x15182FDC"
         }
       },
-      "source": "src/game/game_1AFC80.c",
+      "source": "src/done/game/game_1AFC80.c",
       "symbol": "func_15182FDC"
     },
     {

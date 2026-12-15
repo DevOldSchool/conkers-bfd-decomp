@@ -9646,15 +9646,15 @@
         "func_15182F58",
         "func_15182FDC"
       ],
-      "integration": "mixed",
+      "integration": "c",
       "regions": {
         "us": {
           "end": "0x183290",
           "start": "0x1827D0",
-          "state": "candidate"
+          "state": "complete"
         }
       },
-      "source": "src/game/game_1AFC80.c"
+      "source": "src/done/game/game_1AFC80.c"
     },
     {
       "boundary_evidence": {
