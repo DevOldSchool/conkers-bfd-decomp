@@ -161,6 +161,7 @@ Jump tables, literal pools and private storage have their own proof requirements
 - [US game_1E34C0 wave float constants](game_1e34c0_float_constants.md)
 - [US game_1E9A30 burst float constants](game_1e9a30_float_constants.md)
 - [US game_E4FF0 debris burst constants](game_e4ff0_float_constants.md)
+- [US game_E6A10 splash follow constant](game_e6a10_float_constant.md)
 - [US game_B3020 range constants](game_b3020_float_constants.md)
 - [US game_10C170 particle constants](game_10c170_float_constants.md)
 - [US game_1BFDD0 emitter constants](game_1bfdd0_float_constants.md)

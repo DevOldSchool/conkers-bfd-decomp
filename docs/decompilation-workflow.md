@@ -393,6 +393,30 @@ task permission like any permutation search and does not change the manual
 attempt ceilings; a plateaued randomized search is one exhausted hypothesis.
 `automate` does not use it.
 
+Two options narrow the randomized search:
+
+- `--natural` writes a `[weight_overrides]` table into `settings.toml` that
+  switches off the permuter passes whose results review rejects on sight:
+  `x ^ 0` and other no-op arithmetic, redundant masks and casts, empty
+  statements, empty `if (variable) {}` reads, inserted `if (1)` and
+  `do {} while (0)` blocks, self- and duplicate assignments, padding
+  declarations, array aliases, statement removal, and retyping of declarations
+  the function shares with others (`NATURAL_WEIGHT_OVERRIDES` in
+  `scripts/permute.py`). The remaining passes change how the source is written:
+  temporaries, expression and statement order, declaration order, local types,
+  conditions and assignment forms. With the default weights every exact output
+  of the round-30 sweep was one of the rejected forms, so prefer `--natural`
+  and still review an exact result against the [code rules](code-rules.md)
+  before keeping it.
+- `--variant <file>` searches from a saved probe variant (a function body or a
+  complete source file, as `probe` accepts) instead of the source's own
+  candidate, so a raw item whose best attempt lives under
+  `build/us/manual-attempts/` can be searched without `resume`. It is
+  search-only: an exact result is saved to `best.c` and reported, exits with
+  status 1 and is never applied. `best_source.c` beside it is the whole
+  searched source with the best function in place, ready for `probe` or for a
+  further `--variant` search from the improved candidate.
+
 ### Fast probing
 
 Use `probe` to compare several hypotheses without editing source or recording
