@@ -9,7 +9,6 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_core_state_groups.md
  *
  * TODO: Implement these source-unit functions:
- * - func_15020878
  * - func_15020EC4
  *
  * Unmatched members use generated GLOBAL_ASM placeholders below.
@@ -411,7 +410,7 @@ extern void (*D_800840FC[])(s32, s32, s32, s32);
 typedef struct Game49D30Curve {
     f32 unk_0;
     f32 *unk_4;
-    u8 unk_8[0x30];
+    f32 unk_8[4][3];
     f32 *unk_38;
     u8 unk_3C[4];
 } Game49D30Curve;
@@ -1614,7 +1613,78 @@ void func_15020388(s32 arg0, s32 arg1) {
         ((Game49D30Curve *)D_800C3A50[arg1])[arg0].unk_3C[0] = 0xFF;
     }
 }
-#pragma GLOBAL_ASM("asm/nonmatchings/game_49D30/func_15020878.s")
+#define CURVE(set, track) (((Game49D30Curve *)D_800C3A50[set])[track])
+
+void func_15020878(s32 arg0, s32 arg1, s32 arg2) {
+    // RULE-EXCEPTION: frame, the reference keeps one named home at the top of the frame that the code never touches;
+    // without this local the homes below it move up 4 bytes (151)
+    s32 count;
+    s32 i;
+    f32 points[4][3];
+    f32 pos[2][3];
+    u8 j;
+    f32 c0[3];
+    f32 c1[3];
+    f32 c2[3];
+    f32 c3[3];
+    f32 total;
+    s32 k;
+    f32 t;
+    f32 dx;
+    f32 dy;
+    s32 interp;
+    f32 dz;
+
+    if (arg1 >= ((u16 *)D_800C35C8[arg2])[arg0] - 1) {
+        return;
+    }
+    total = CURVE(arg2, arg0).unk_4[arg1];
+    interp = ((Game1FFE8Key *(*)[30])D_800C3868)[arg2][arg0][arg1].flags;
+    j = 0;
+    func_1501FFE8(points, ((Game1FFE8Key *(*)[30])D_800C3868)[arg2][arg0], arg1, ((u16 *)D_800C35C8[arg2])[arg0]);
+    if (interp == 0) {
+        for (i = 0; i < 3; i++) {
+            c3[i] = -0.5f * points[0][i] + 1.5f * points[1][i] + -1.5f * points[2][i] + points[3][i] * 0.5f;
+            c2[i] = points[0][i] + -2.5f * points[1][i] + 2.0f * points[2][i] + points[3][i] * -0.5f;
+            c1[i] = -0.5f * points[0][i] + points[2][i] * 0.5f;
+            c0[i] = points[1][i];
+            CURVE(arg2, arg0).unk_8[0][i] = c0[i];
+            CURVE(arg2, arg0).unk_8[1][i] = c1[i];
+            CURVE(arg2, arg0).unk_8[2][i] = c2[i];
+            CURVE(arg2, arg0).unk_8[3][i] = c3[i];
+        }
+        CURVE(arg2, arg0).unk_38[0] = total;
+        for (i = 0; i < 3; i++) {
+            pos[!j][i] = c0[i];
+        }
+        k = 1;
+        for (t = 0.01f; t <= 1.0f; t += 0.01f) {
+            pos[j][0] = ((c3[0] * t + c2[0]) * t + c1[0]) * t + c0[0];
+            pos[j][1] = ((c3[1] * t + c2[1]) * t + c1[1]) * t + c0[1];
+            pos[j][2] = ((c3[2] * t + c2[2]) * t + c1[2]) * t + c0[2];
+            dx = pos[j][0] - pos[!j][0];
+            dx *= dx;
+            dy = pos[j][1] - pos[!j][1];
+            dy *= dy;
+            dz = pos[j][2] - pos[!j][2];
+            dz *= dz;
+            dx += dy + dz;
+            if (dx != 0.0f) {
+                dx = sqrtf(dx);
+                total += dx;
+            }
+            CURVE(arg2, arg0).unk_38[k] = total;
+            k++;
+            j ^= 1;
+        }
+    } else {
+        total = CURVE(arg2, arg0).unk_4[arg1 + 1] - total;
+        for (k = 0; k < 101; k++) {
+            CURVE(arg2, arg0).unk_38[k] = (f32)k * total / 101.0f;
+        }
+    }
+    CURVE(arg2, arg0).unk_3C[0] = arg1;
+}
 #pragma GLOBAL_ASM("asm/nonmatchings/game_49D30/func_15020EC4.s")
 typedef struct {
     u16 kind;

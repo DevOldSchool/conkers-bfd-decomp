@@ -281,16 +281,15 @@
       "symbol": "func_15002008"
     },
     {
-      "deferred": {
-        "candidate_preserved": true,
-        "current_score": 70,
-        "reason": "round-34 review cut; natural form (separate minimum/maximum, call tested directly) scores 70 frame 0xc8; hint: 0 needs bound reuse for min/max plus a once-used rejected=func_15049260(...) local, rejected as interchangeable frame filler (any filler local also 0); byte-neutral idea: src = D_800DBE3C[index]",
-        "recorded_revision": "working-tree"
-      },
       "overlay": "game",
       "regions": {
         "us": {
-          "state": "raw_asm",
+          "evidence": {
+            "current_differences": 0,
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "verified_revision": "working-tree"
+          },
+          "state": "matched",
           "symbol": "func_15002248",
           "vram": "0x15002248"
         }
@@ -11539,17 +11538,16 @@
       "symbol": "func_15141250"
     },
     {
-      "deferred": {
-        "candidate_preserved": true,
-        "current_score": 1460,
-        "reason": "CURRENT (1460): table base/index register allocation and loop scheduling differ; 34 register-only, 14 operand, 4 control-flow, 6 missing/extra rows remain after two manual revisions",
-        "recorded_revision": "working-tree"
-      },
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "current_differences": 0,
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 384,
-          "state": "raw_asm",
+          "state": "matched",
           "symbol": "func_151412BC",
           "vram": "0x151412BC"
         }
@@ -14313,8 +14311,13 @@
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "current_differences": 0,
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 1628,
-          "state": "raw_asm",
+          "state": "matched",
           "symbol": "func_15006590",
           "vram": "0x15006590"
         }
@@ -39729,8 +39732,13 @@
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "current_differences": 0,
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 1612,
-          "state": "raw_asm",
+          "state": "matched",
           "symbol": "func_15020878",
           "vram": "0x15020878"
         }
@@ -40749,8 +40757,13 @@
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "current_differences": 0,
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 1340,
-          "state": "raw_asm",
+          "state": "matched",
           "symbol": "func_1502DF38",
           "vram": "0x1502DF38"
         }
@@ -66644,6 +66657,12 @@
       "symbol": "func_1507C370"
     },
     {
+      "deferred": {
+        "candidate_preserved": true,
+        "current_score": 10244,
+        "reason": "round-42: 10244; ref keeps depth in callee-saved f20 (frame 0xA0, ra save, >=15 named-local homes, width/height in memory); needs more live float locals; ledger build/us/manual-attempts/round-42/f1507C3E0/LEDGER.md",
+        "recorded_revision": "working-tree"
+      },
       "overlay": "game",
       "regions": {
         "us": {
@@ -76194,8 +76213,13 @@
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "current_differences": 0,
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 1700,
-          "state": "raw_asm",
+          "state": "matched",
           "symbol": "func_151E0B70",
           "vram": "0x151E0B70"
         }
@@ -87012,8 +87036,13 @@
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "current_differences": 0,
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 1752,
-          "state": "raw_asm",
+          "state": "matched",
           "symbol": "func_150B963C",
           "vram": "0x150B963C"
         }
@@ -90755,6 +90784,12 @@
       "symbol": "func_1508907C"
     },
     {
+      "deferred": {
+        "candidate_preserved": true,
+        "current_score": 12182,
+        "reason": "round-42: 12182; IDO unrolls the 5-link loop x2 in ours vs fully (1+4) in ROM; rest aligns structurally; ledger build/us/manual-attempts/round-42/f150891E8/LEDGER.md",
+        "recorded_revision": "working-tree"
+      },
       "overlay": "game",
       "regions": {
         "us": {
@@ -92873,11 +92908,15 @@
       "symbol": "func_150A3A70"
     },
     {
+      "blocked": {
+        "reason": "handwritten assembly (ldl/ldr, trapping sub, callee-saved regs parked in FPRs, mid-function glabels); close with verify-original-asm, not C",
+        "recorded_revision": "working-tree"
+      },
       "overlay": "game",
       "regions": {
         "us": {
           "size_bytes": 1052,
-          "state": "raw_asm",
+          "state": "blocked",
           "symbol": "func_150A3FC4",
           "vram": "0x150A3FC4"
         }

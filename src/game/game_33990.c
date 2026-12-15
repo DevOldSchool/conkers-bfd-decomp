@@ -6,7 +6,6 @@
  * Boundary evidence: docs/evidence/boundaries/game/mapping/game_early_callback_state_groups.md
  *
  * TODO: Implement these source-unit functions:
- * - func_15006590
  * - func_1500707C
  *
  * Unmatched members use generated GLOBAL_ASM placeholders below.
@@ -35,7 +34,6 @@ void func_150064E0(void) {
     D_800BE3E8 = 0;
     D_800D2E45 = 1;
 }
-#pragma GLOBAL_ASM("asm/nonmatchings/game_33990/func_15006590.s")
 void func_10024F10(void);
 s32 func_151DD4E0(u8 *, u8, u8 *);
 extern u8 D_8002AC5C;
@@ -52,7 +50,7 @@ typedef struct Game33990Record {
     s32 score;
     s32 index;
     s8 status;
-    u8 padD;
+    u8 count;
     s8 character;
     u8 padF;
 } Game33990Record;
@@ -72,6 +70,140 @@ extern s32 D_800BE3E4;
 extern u8 D_800BE3E0;
 extern u8 *D_800D2E4C;
 extern u8 D_800D2E60[9];
+
+void func_10022D10(void *, s32);
+void func_10023D20(void *, s32);
+void func_15085710(s16, s16, s32);
+void func_151DD3A0(u8 *, s32, s16 *, s32);
+extern s16 D_800BE3DC;
+extern u8 D_800BE3DE;
+extern u8 D_80082BC0;
+extern u8 D_800D2E68;
+
+void func_15006590(s32 arg0) {
+    u64 bit;
+    u8 byte;
+    s32 i;
+    s32 j;
+    s32 time;
+    u8 mask;
+    u8 *src;
+    u8 bits;
+    Game33990SaveBlock *save;
+    u16 sum;
+    s32 count;
+    u8 slotIndex;
+    s32 value;
+    u8 saved[27];
+
+    for (i = 0; i < 27; i++) {
+        saved[i] = D_800D2E4C[i];
+    }
+    if (D_800BE3F0 == NULL) {
+        D_800BE3F0 = (u8 *)(func_1502B5C8(NULL, 1, 7) + 8);
+    }
+    save = &D_800BE358;
+    func_10023D20(save, 0x80);
+    func_10022D10(save, 0x80);
+    func_151DD3A0(D_800BE900, (arg0 * 16 + 4) & 0xFF, (s16 *)save, 0x80);
+    src = (u8 *)save;
+    sum = 0xCC;
+    i = 2;
+    do {
+        sum += src[i] << (i & 3);
+        i++;
+    } while (i < 0x80);
+    src += 2;
+    if (D_800BE358.checksum != sum) {
+        func_150064E0();
+        if (D_800BE3DC >= 0 && D_80082BC0 != 0) {
+            for (i = 0; i < 27; i++) {
+                D_800D2E4C[i] = saved[i];
+            }
+        }
+        if (arg0 * 16 + 4 == 0x34) {
+            D_80082BC0 = 0;
+        }
+        return;
+    }
+    slotIndex = *src++;
+    value = *src++ << 24;
+    value |= *src++ << 16;
+    value |= *src++ << 8;
+    value |= *src++;
+    for (i = 0; i < 27; i++) {
+        D_800D2E4C[i] = *src++;
+    }
+    for (i = 0; i < 9; i++) {
+        D_800D2E60[i] = *src++;
+    }
+    D_800BE3DF = *src++;
+    D_800BE3E0 = *src++;
+    D_800BE3E4 = *src++ << 8;
+    D_800BE3E4 |= *src++;
+    func_15085710(0, 9, D_800BE3E4);
+    time = *src++ << 24;
+    time |= *src++ << 16;
+    time |= *src++ << 8;
+    time |= *src++;
+    D_800BE3E8 = time;
+    bits = *src++;
+    mask = 0x80;
+    for (i = 0; i < 69; i++) {
+        D_800C3A60[i] = 0;
+        bit = (u64)1 << (D_800BE3F0[i] - 1);
+        for (j = 0; j < D_800BE3F0[i]; j++) {
+            if (bits & mask) {
+                D_800C3A60[i] |= bit;
+            }
+            if (mask == 1) {
+                bits = *src++;
+                mask = 0x80;
+            } else {
+                mask >>= 1;
+            }
+            bit >>= 1;
+        }
+    }
+    if (D_80082BC0 != 0 && slotIndex < 3) {
+        D_800BE3D8[arg0] = slotIndex;
+        if (D_800BE3F8[slotIndex].index < value) {
+            count = 0;
+            for (i = 0; i < 27; i++) {
+                byte = D_800D2E4C[i];
+                for (j = 8; j != 0; j--) {
+                    if (byte & 1) {
+                        count++;
+                    }
+                    byte >>= 1;
+                }
+            }
+            D_800BE3F8[slotIndex].time = D_800BE3E8;
+            D_800BE3F8[slotIndex].count = count;
+            D_800BE3F8[slotIndex].status = D_800BE3DF;
+            D_800BE3F8[slotIndex].score = D_800BE3E4;
+            D_800BE3F8[slotIndex].index = value;
+            D_800BE3F8[slotIndex].character = arg0;
+            if (D_800BE3F8[slotIndex].count >= D_800BE3DC) {
+                D_800BE3DC = D_800BE3F8[slotIndex].count;
+                if (D_800D2E68 & 0x20) {
+                    D_800BE3DE = 1;
+                }
+            } else {
+                for (i = 0; i < 27; i++) {
+                    D_800D2E4C[i] = saved[i];
+                }
+            }
+        } else {
+            for (i = 0; i < 27; i++) {
+                D_800D2E4C[i] = saved[i];
+            }
+        }
+    }
+    if (arg0 * 16 + 4 == 0x34) {
+        D_80082BC0 = 0;
+    }
+}
 
 void func_15006BEC(s32 slot) {
     u64 mask;
