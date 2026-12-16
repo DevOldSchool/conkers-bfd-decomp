@@ -86262,15 +86262,16 @@
       "symbol": "func_1512ABF8"
     },
     {
-      "blocked": {
-        "reason": "Existing matched func_1512B100 declares func_1512AD54(void) and calls it with no arguments, but raw1512AD54 saves and dereferences incominga0 and raw1512B100 forwards its actor througha0. A typed C implementation conflicts with that active declaration. Requires scoped caller-contract correction and independent caller recheck beyond target-only replacement; no candidate or source edit made.",
+      "deferred": {
+        "candidate_preserved": true,
+        "reason": "Bytes match (probe CURRENT 0), but the candidate needs D_800DC1FC as a function-local static f32. Extern, file-scope static, file-scope definition and block-scope extern all leave 6 float-register lines in the tail. The integrated GAME link rejects it: game_defined_globals --verify reports 'D_800DC1FC: .bss definition is not a reviewed global', and there is no reviewed placement for a unit's .bss section. Needs a maintainer-approved .bss placement (for example 0x800DC1F0-0x800DC1FF, read only by this function). The candidate also needs the 1.2f literal at 0x800A3674 (game_157840 rodata extent 8). The caller contract is fixed: func_1512B100 passes arg0 and still matches.",
         "recorded_revision": "working-tree"
       },
       "overlay": "game",
       "regions": {
         "us": {
           "size_bytes": 940,
-          "state": "blocked",
+          "state": "raw_asm",
           "symbol": "func_1512AD54",
           "vram": "0x1512AD54"
         }
