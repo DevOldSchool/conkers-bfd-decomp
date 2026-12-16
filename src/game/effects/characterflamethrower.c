@@ -1004,7 +1004,7 @@ s32 func_15196748(CharacterFlamethrowerActor *arg0) {
 void func_15198D88(CharacterFlamethrowerActor *arg0, Vec3f *arg1);
 void func_151990AC(CharacterFlamethrowerActor *arg0, Vec3f *arg1);
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_15196B4C CURRENT (2565) */
+#if 0 /* CONKER_DEFERRED_CANDIDATE func_15196B4C CURRENT (1388) */
 s32 func_15196B4C(CharacterFlamethrowerActor *arg0, s32 arg1) {
     CharacterFlamethrowerJet *state;
     CharacterFlamethrowerRibbonNode *points;
@@ -1044,8 +1044,8 @@ s32 func_15196B4C(CharacterFlamethrowerActor *arg0, s32 arg1) {
     state->unk4C += state->unk48 * D_800BE9A4;
     if (state->unk4C > 1.0f) {
         inv = 1.0f / state->unk4C;
-        start = state->unk20;
         t = state->unk3C + D_800BE9A4;
+        start = state->unk20;
         end = state->unk2C;
         tStep = t * inv;
         width = state->unk5C + state->unk58 * t;

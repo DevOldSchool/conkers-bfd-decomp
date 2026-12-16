@@ -3434,8 +3434,8 @@
     {
       "deferred": {
         "candidate_preserved": true,
-        "current_score": 2565,
-        "reason": "round-42 p6: CURRENT 2565 unchanged; delta1.z must stay uncoloured (an unidentified FP range holds f14 in the reference), see build/us/manual-attempts/p6-15196B4C/LEDGER.md and shared notes p6-func_15196B4C.md",
+        "current_score": 1388,
+        "reason": "p8 pass: finish 1388 (was 2565). t computed before the start copy. Left: delta1 colouring - reference never touches f14 in this function, so f14 is forbidden (not taken) in the pre-loop blocks; delta1.x/.y go to f16/f18 and .z spills.",
         "recorded_revision": "working-tree"
       },
       "overlay": "game",
