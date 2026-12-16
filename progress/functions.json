@@ -77778,17 +77778,16 @@
       "symbol": "func_151B9F00"
     },
     {
-      "deferred": {
-        "candidate_preserved": true,
-        "current_score": 5050,
-        "reason": "Manual candidate improved 5824 to 5050 (4516dd0f5b7f4948b9e404745b8d8cc4). Two finish calls, two bounded revision probe batches and one layout diagnostic; final probes regressed to 5140 and 5252 and were not applied. Remaining frame 0x158 versus 0x150, stack placement, quantization constant allocation, GPR/float allocation and loop induction/control flow differ. Manual budget exhausted; retain best candidate with original ASM active.",
-        "recorded_revision": "working-tree"
-      },
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "current_differences": 0,
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 996,
-          "state": "raw_asm",
+          "state": "matched",
           "symbol": "func_151BA084",
           "vram": "0x151BA084"
         }
