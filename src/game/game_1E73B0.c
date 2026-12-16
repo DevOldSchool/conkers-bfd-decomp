@@ -107,7 +107,7 @@ void func_150A7790(void *, s32);
 void func_150A7960(void *, f32, f32, f32, f32 *, f32 *, f32 *);
 void func_151EFEB8(void *, s32);
 extern u8 D_800BE616, D_800BE9C0, D_800C3E90;
-extern u8 D_800D9D10[];
+extern f32 D_800D9D10[][4][4];
 
 typedef struct Game1E73B0Point {
     s16 x;
@@ -190,7 +190,7 @@ s32 func_151BA084(Game1E73B0Actor *actor, s16 viewport) {
     matrix[2][3] = 0.0f;
     matrix[3][3] = 1.0f;
     func_150A7790(matrix, (s32)actor->mtx[D_800BE9C0]);
-    func_10022EC0(camera, D_800D9D10 + (viewport << 6), sizeof(camera));
+    func_10022EC0(camera, D_800D9D10[viewport], sizeof(camera));
     camera[0][3] = 0.0f;
     camera[1][3] = 0.0f;
     camera[2][3] = 0.0f;
