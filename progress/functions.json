@@ -43463,7 +43463,7 @@
       "deferred": {
         "candidate_preserved": true,
         "current_score": 1433,
-        "reason": "hand r42b2: 1538 (w3); m0 1758 exact ops, residual = uopt priority (row *3 const vs arg1, &D_800BE510/3 order); see build/us/manual-attempts/hm-151739b0/NOTES.md",
+        "reason": "p2: no improvement; row*3 constant must lose colouring to arg1 and &D_800B0DF0 (uopt source + colouring-order dump); indexing forms, branch spellings and arg1 copy tried; see build/us/manual-attempts/func_151739B0/NOTES.md",
         "recorded_revision": "working-tree"
       },
       "overlay": "game",
