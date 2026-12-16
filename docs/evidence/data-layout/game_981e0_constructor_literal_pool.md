@@ -263,3 +263,20 @@ Each has an exact size assertion in `config/game/us-rodata.ld` and an owner reco
 
 The switch-bound recogniser (`scripts/candidate_tables.py`) accepts the `lwc1 $f12,0x94($sp)` this function keeps
 in its bound branch's delay slot: like a store, it writes no general register the dispatch reads.
+
+## func_1506C460 tables and literals (lands only with the function's match)
+
+`func_1506C460` precedes `func_1506CE6C` in the unit, so once it is C its rodata is emitted first and occupies
+`0x80099C4C..0x80099CD7`, directly before the existing `0x80099CD8` piece. ROM words, each checked against
+`rom_game_data()` and the compiled object (35 of 35 equal):
+
+- `0x80099C4C..0x80099C8F`: 17-entry jump table for `switch (arg5)` cases 2..18 (dispatch `lui`/`lw` at object
+  `.text` offsets `0x1A9C`/`0x1AA4`, ROM `0x1506C7CC`/`0x1506C7D4`; targets `0x1506C7E0..0x1506C848`).
+- `0x80099C90`, `0x80099C94`: the literals `182.04445f` (`43360B61`) and `10430.378f` (`4622F983`), loaded at
+  `.text` `0x1B2C` and `0x1E4C`.
+- `0x80099C98..0x80099CD7`: 16-entry jump table for the final `switch (arg5)` cases 0..15 (dispatch at `.text`
+  `0x205C`/`0x2064`, ROM `0x1506CD8C`/`0x1506CD94`; targets `0x1506CDA0..0x1506CE54`).
+
+With these the object rodata becomes 0x2C0 bytes (0x2BC of payload plus alignment) in nine sections:
+`.rodata.981e0_0` (0x44), `.rodata.981e0_44` (0x8), `.rodata.981e0_4c` (0x40), and the six existing ranges renamed by
+their new offsets (`_8c`, `_9c`, `_e4`, `_f8`, `_130`, `_23c`; addresses unchanged).

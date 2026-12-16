@@ -6,7 +6,6 @@
  * Boundary evidence: docs/evidence/boundaries/game/mapping/game_dispatcher_callback_groups.md
  *
  * TODO: Implement these source-unit functions:
- * - func_1506C460
  * - func_1506E46C
  * - func_15072B44
  * - func_1507490C
@@ -772,14 +771,413 @@ void func_1506C418(void) {
 void func_1506C43C(void) {
     func_100109D0((s32) D_800D154C);
 }
-#pragma GLOBAL_ASM("asm/nonmatchings/game_981E0/func_1506C460.s")
+typedef struct Game981E0SpawnActor {
+    /* 0x000 */ s32 state;
+    /* 0x004 */ u8 unk_4;
+    /* 0x005 */ u8 unk_5;
+    /* 0x006 */ u8 unk_6[0xE];
+    /* 0x014 */ f32 x;
+    /* 0x018 */ f32 y;
+    /* 0x01C */ f32 z;
+    /* 0x020 */ f32 unk_20;
+    /* 0x024 */ f32 unk_24;
+    /* 0x028 */ f32 unk_28;
+    /* 0x02C */ u8 unk_2C[0xF];
+    /* 0x03B */ u8 unk_3B;
+    /* 0x03C */ f32 unk_3C;
+    /* 0x040 */ f32 unk_40;
+    /* 0x044 */ u8 unk_44[0x22];
+    /* 0x066 */ u8 unk_66;
+    /* 0x067 */ u8 unk_67[0xF];
+    /* 0x076 */ u16 unk_76;
+    /* 0x078 */ u8 unk_78[2];
+    /* 0x07A */ u16 unk_7A;
+    /* 0x07C */ u8 unk_7C[3];
+    /* 0x07F */ u8 unk_7F;
+    /* 0x080 */ u8 unk_80;
+    /* 0x081 */ u8 unk_81;
+    /* 0x082 */ u8 unk_82;
+    /* 0x083 */ u8 unk_83;
+    /* 0x084 */ u8 unk_84[0x34];
+    /* 0x0B8 */ f32 unk_B8;
+    /* 0x0BC */ u8 unk_BC[0x14];
+    /* 0x0D0 */ u8 unk_D0;
+    /* 0x0D1 */ u8 unk_D1[0xB];
+    /* 0x0DC */ f32 unk_DC;
+    /* 0x0E0 */ f32 unk_E0;
+    /* 0x0E4 */ s16 unk_E4;
+    /* 0x0E6 */ s16 unk_E6;
+    /* 0x0E8 */ u8 unk_E8[4];
+    /* 0x0EC */ f32 unk_EC;
+    /* 0x0F0 */ f32 unk_F0;
+    /* 0x0F4 */ u8 unk_F4[4];
+    /* 0x0F8 */ s32 unk_F8;
+    /* 0x0FC */ u8 unk_FC[7];
+    /* 0x103 */ u8 unk_103;
+    /* 0x104 */ u8 unk_104[0x10];
+    /* 0x114 */ f32 unk_114;
+    /* 0x118 */ u8 unk_118[0xA];
+    /* 0x122 */ u8 unk_122;
+    /* 0x123 */ u8 unk_123;
+    /* 0x124 */ u8 unk_124;
+    /* 0x125 */ u8 unk_125;
+    /* 0x126 */ u8 unk_126;
+    /* 0x127 */ u8 unk_127[0xF];
+    /* 0x136 */ u8 unk_136;
+    /* 0x137 */ u8 unk_137[0x15];
+    /* 0x14C */ f32 unk_14C;
+    /* 0x150 */ f32 unk_150;
+    /* 0x154 */ u8 unk_154[0xC];
+    /* 0x160 */ s16 unk_160;
+    /* 0x162 */ u8 unk_162[0x68];
+    /* 0x1CA */ u8 unk_1CA;
+    /* 0x1CB */ u8 unk_1CB[9];
+    /* 0x1D4 */ f32 (*bones)[4][4];
+    /* 0x1D8 */ u8 unk_1D8[0x4A];
+    /* 0x222 */ u8 unk_222;
+    /* 0x223 */ u8 unk_223[0xF];
+    /* 0x232 */ u8 unk_232;
+    /* 0x233 */ u8 unk_233[0x45];
+    /* 0x278 */ s16 unk_278;
+    /* 0x27A */ u8 unk_27A[8];
+    /* 0x282 */ s16 unk_282;
+    /* 0x284 */ u8 unk_284;
+    /* 0x285 */ u8 unk_285[0x7B];
+    /* 0x300 */ u8 unk_300;
+    /* 0x301 */ u8 unk_301;
+    /* 0x302 */ u8 unk_302[2];
+    /* 0x304 */ void *resources[4];
+    /* 0x314 */ void *unk_314;
+    /* 0x318 */ u8 unk_318[4];
+    /* 0x31C */ void *unk_31C;
+    /* 0x320 */ u8 unk_320[0xC];
+} Game981E0SpawnActor;
+
+typedef struct Game981E0SpawnOffset {
+    s16 x;
+    s16 y;
+    s16 z;
+    s16 bone;
+} Game981E0SpawnOffset;
+
+void func_1505A184(u16, f32, f32, f32 *, f32 *, f32 *);
+u8 *func_1505ED34(void);
+void func_15060F28(u8 *, s32);
+void func_151EFEB8(void *, s32);
+void func_150A7960(void *, f32, f32, f32, f32 *, f32 *, f32 *);
+void *func_1515D480(s32);
+s32 func_15083568(void *, s32, f32, s32);
+s32 func_1505DADC(void *, u16 *, u8, u8, u8);
+f32 func_150484A0(f32, f32);
+void *func_10003C40(s32, s32, s32, s32);
+void func_100226F0(void *, s32);
+void func_1506AC8C(void *, s32, s32);
+u8 *func_15158BD0(void *, u8, s32);
+void func_10010154(s32, u8 *, u32, s32, s32);
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
+extern s32 D_80082FA0;
+extern Game981E0SpawnOffset D_80099AD8[];
+extern u8 D_80099AC4[];
+extern u8 D_800BE616;
+extern u8 D_800C3E78;
+extern u8 D_800C3E90;
+
+void *func_1506C460(f32 arg0, f32 arg1, f32 arg2, f32 arg3, u8 arg4, s32 arg5, f32 arg6, f32 arg7, f32 *arg8, s32 arg9, s32 arg10)
+{
+    Game981E0SpawnActor *actor;
+    u16 direction;
+    s16 angle;
+    s32 slot;
+    s32 animation;
+    s32 count;
+    s32 i;
+    f32 (*bones)[4][4];
+    f32 x;
+    f32 y;
+    f32 z;
+    f32 matrix[4][4];
+    s32 index;
+    unsigned int found;
+    Game981E0SpawnActor *target;
+    f32 targetY;
+    f32 time;
+    f32 destX;
+    f32 destY;
+    f32 destZ;
+    f32 horizontal;
+    f32 height;
+    Vec3f delta;
+    f32 offsetX;
+    f32 offsetZ;
+    f32 offsetY;
+    Game981E0SpawnActor *leader;
+    s32 heading;
+    f32 pitch;
+    f32 unusedOut;
+    s32 spread;
+    count = 0;
+    for (i = 0; i < 25; i++)
+    {
+        if (((Game981E0SpawnActor *) (&D_800CC2D0))[i].state == 4)
+        {
+            count++;
+        }
+    }
+
+    if (count >= 5)
+    {
+        actor = (Game981E0SpawnActor *) func_1505EEB0(4, &slot);
+        func_15060F28((u8 *) actor, 0);
+    }
+    else
+    {
+        actor = (Game981E0SpawnActor *) func_1505ED34();
+        index = actor - ((Game981E0SpawnActor *) (&D_800CC2D0));
+        if ((((u32) index) >= 25) && (count > 0))
+        {
+            actor = (Game981E0SpawnActor *) func_1505EEB0(4, &slot);
+            func_15060F28((u8 *) actor, 0);
+        }
+    }
+    actor->unk_136 = 0xB;
+    actor->state = 4;
+    actor->unk_1CA = 1;
+    actor->unk_7A = ((Game981E0SpawnActor *) D_800D154C)->unk_7A;
+    if (arg8 != 0)
+    {
+        actor->x = arg8[0];
+        actor->y = arg8[1];
+        actor->z = arg8[2];
+    }
+    else
+        if (((Game981E0SpawnActor *) D_800D154C)->bones == 0)
+    {
+        actor->x = ((Game981E0SpawnActor *) D_800D154C)->x;
+        actor->y = ((Game981E0SpawnActor *) D_800D154C)->y + 50.0f;
+        actor->z = ((Game981E0SpawnActor *) D_800D154C)->z;
+    }
+    else
+    {
+        bones = ((Game981E0SpawnActor *) D_800D154C)->bones;
+        if (D_800C3E90 != 0)
+        {
+            func_151EFEB8(matrix, (s32) (bones + D_80099AD8[arg5].bone));
+            bones = &matrix;
+        }
+        else
+        {
+            bones = bones + D_80099AD8[arg5].bone;
+        }
+        func_150A7960(bones, D_80099AD8[arg5].x, D_80099AD8[arg5].y, D_80099AD8[arg5].z, &x, &y, &z);
+        actor->x = x;
+        actor->y = y;
+        actor->z = z;
+    }
+    if ((arg6 != 0.0f) && (actor->y < (((Game981E0SpawnActor *) D_800D154C)->y + arg6)))
+    {
+        actor->y = ((Game981E0SpawnActor *) D_800D154C)->y + arg6;
+    }
+    actor->unk_160 = 0x6E;
+    actor->unk_3B = 0xFF - (actor - ((Game981E0SpawnActor *) (&D_800CC2D0)));
+    if ((arg5 == 0) || (arg5 == 1))
+    {
+        actor->unk_5 = 2;
+        actor->unk_103 = 1;
+    }
+    else
+    {
+        actor->unk_5 = 5;
+        for (i = 0; i <= D_80082FA0; i++)
+        {
+            actor->resources[i] = func_1515D480(1);
+        }
+
+        if (actor->resources[i - 1] != 0)
+        {
+            actor->unk_301 = 1;
+        }
+        actor->unk_314 = func_1515D440();
+        switch (arg5)
+        {
+            case 2:
+                animation = 0x2A;
+                actor->unk_103 = 1;
+                actor->unk_B8 = 260.0f;
+                break;
+
+            case 18:
+                animation = 0x22;
+                actor->unk_103 = 1;
+                actor->unk_B8 = 260.0f;
+                break;
+
+            case 11:
+                animation = 0x6D;
+                break;
+
+            case 12:
+                animation = 0x6B;
+                break;
+
+            case 3:
+                animation = 0x39;
+                break;
+
+            case 6:
+                animation = 0x51;
+                break;
+
+            case 15:
+                animation = 0x93;
+                break;
+
+            case 17:
+                animation = 0x39;
+                break;
+
+            default:
+                animation = 0x50;
+                break;
+
+        }
+
+        func_15083568(actor, animation, 1.0f, 0);
+    }
+    angle = ((s16) (arg0 * 182.04445f)) - 0x4000;
+    if ((((((D_800BE616 != 0) && (!(arg9 & 1))) && (arg5 != 5)) && (arg5 != 9)) && (arg5 != 10)) && (arg5 != 4))
+    {
+        heading = func_1505A630(arg1, arg2, 0);
+        direction = heading;
+        found = func_1505DADC(actor, &direction, heading >> 8, 0xFF, 0x14);
+        index = found & 0xFF;
+        if (found != 0xFF)
+        {
+            target = &((Game981E0SpawnActor *) (&D_800CC2D0))[index];
+            targetY = target->y;
+            time = func_1505A6F8(D_800D154C, target) / arg1;
+            angle = direction;
+            if ((arg5 == 2) || (arg5 == 18))
+            {
+                targetY -= 30.0f;
+            }
+            arg2 = (targetY - ((Game981E0SpawnActor *) D_800D154C)->y) / time;
+            arg3 = 0.0f;
+        }
+    }
+    if (arg9 & 2)
+    {
+        angle = func_1505A630(((Game981E0SpawnActor *) (&D_800CC2D0))->x - actor->x, actor->z - ((Game981E0SpawnActor *) (&D_800CC2D0))->z, 0);
+    }
+    if (arg9 & 4)
+    {
+        arg2 = ((((Game981E0SpawnActor *) (&D_800CC2D0))->y + 60.0f) - actor->y) / (func_1505A6F8(actor, &D_800CC2D0) / arg1);
+    }
+    if (arg9 & 8)
+    {
+        spread = (u16)(func_150ADA20() % 4608);
+        angle = (angle + spread) - 0x900;
+    }
+    if (arg9 & 0x10)
+    {
+        leader = &((Game981E0SpawnActor *) (&D_800CC2D0))[((Game981E0SpawnActor *) D_800D154C)->unk_222];
+        func_1505A184(leader->unk_76, leader->unk_3C * 4.0f, 0.0f, &offsetX, &offsetZ, &offsetY);
+        destX = leader->x + offsetX;
+        destZ = leader->z + offsetZ;
+        destY = (leader->y + 30.0f) + (leader->unk_20 * 4.0f);
+        delta.z = destX - actor->x;
+        height = destY - actor->y;
+        delta.x = destZ - actor->z;
+        horizontal = sqrtf((delta.z * delta.z) + (delta.x * delta.x));
+        pitch = func_150484A0(height, horizontal) * 10430.378f;
+        angle = func_1505A630(delta.z, -delta.x, 0);
+        func_1505A184((s16) pitch, arg1, 0.0f, &arg1, &arg2, &unusedOut);
+        arg2 = -arg2;
+    }
+    actor->unk_7A = angle;
+    actor->unk_76 = angle;
+    actor->unk_40 = ((s16) ((u16) angle + 0x4000)) * 0.005493164f;
+    actor->unk_24 = arg3;
+    actor->unk_20 = arg2;
+    actor->unk_3C = arg1;
+    actor->unk_83 = arg4;
+    actor->unk_81 = 0;
+    actor->unk_7F = 0;
+    actor->unk_80 = 0xFF;
+    if (arg9 & 0x20)
+    {
+        actor->unk_126 = (actor->unk_80 = ((Game981E0SpawnActor *) D_800D154C)->unk_222);
+    }
+    actor->unk_82 = 0x26;
+    if (arg10 == 0)
+    {
+        actor->unk_D0 = D_80099AC4[arg5] + 1;
+    }
+    actor->unk_28 = 100.0f;
+    actor->unk_114 = 255.0f;
+    actor->unk_E4 = 5;
+    actor->unk_E6 = 5;
+    actor->unk_EC = 1.0f;
+    actor->unk_F0 = 1.0f;
+    actor->unk_DC = 1.0f;
+    actor->unk_E0 = 1.0f;
+    actor->unk_124 = D_800C3E78 + 1;
+    actor->unk_122 = 0x11;
+    actor->unk_232 = 0;
+    actor->unk_125 = 0xFF;
+    actor->unk_F8 = 0x100E;
+    if (arg10 != 0)
+    {
+        actor->unk_F8 |= 0x8000;
+        actor->unk_31C = func_10003C40(0x1C0, 1, 0, 0);
+        func_100226F0(actor->unk_31C, 0x1C0);
+        actor->unk_103 = 1;
+    }
+    actor->unk_14C = arg7;
+    actor->unk_150 = arg7;
+    actor->unk_66 = ((Game981E0SpawnActor *) D_800D154C)->unk_66 & 0xC;
+    actor->unk_278 = arg5;
+    actor->unk_284 = arg10;
+    if ((arg5 == 2) || (arg5 == 18))
+    {
+        actor->unk_282 = 0x3C;
+    }
+    switch (arg5)
+    {
+        case 1:
+            func_1506AC8C(actor, 1, 0);
+            func_1514EC1C((s32) func_15158BD0(actor, 1, 0), (s32) actor, 0x13);
+            break;
+
+        case 15:
+            func_1506AC8C(actor, 0xD, 0);
+            break;
+
+        case 13:
+            func_10010154(0x237, (u8 *) actor, 0x7530, 0x1F4, 0x7D0);
+
+        case 5:
+
+        case 9:
+
+        case 10:
+            func_1506AC8C(actor, 0xC, 0);
+            break;
+
+        case 0:
+            func_1506AC8C(actor, 8, 0);
+            func_1514EC1C((s32) func_15158BD0(actor, 1, 0), (s32) actor, 0x13);
+            break;
+
+    }
+
+    return actor;
+}
 void func_150A7960(void *, f32, f32, f32, f32 *, f32 *, f32 *);
 f32 func_150484A0(f32, f32);
 void func_15145974(void *, f32 *, f32 *);
 void func_1505A184(u16, f32, f32, f32 *, f32 *, f32 *);
-void func_1506C460(f32, f32, f32, f32, s32, s32, f32, f32, s32, s32, s32);
+void *func_1506C460(f32, f32, f32, f32, u8, s32, f32, f32, f32 *, s32, s32);
 extern void *D_800CC5EC;
 
 typedef struct Game981E0Camera {
@@ -910,7 +1308,7 @@ void func_1506CE6C(void) {
     // RULE-EXCEPTION: value-neutral cast, the (u16) before the mask takes one more ugen temp so the call temps match (mfc1 $t6 / andi $a0,$t6 at 0x1506D274); without it every later temp is one behind and scores 60, (s16) or (u32) also 60
     func_1505A184((u16)(s32)(rotX * 182.04445f) & 0xFFFF, dist, 0.0f, &outX, &outY, &outZ);
     outY = -outY;
-    func_1506C460(rotY, outX, outY, speed, 100, mode, 0.0f, scale, (s32)target, extra, flag);
+    func_1506C460(rotY, outX, outY, speed, 100, mode, 0.0f, scale, &target->x, extra, flag);
 }
 
 s32 func_15083E0C(u8);
@@ -3896,7 +4294,7 @@ void func_15073D74(void) {
     }
 }
 /* Call context: func_1506C460: unique active project prototype */
-void func_1506C460(f32, f32, f32, f32, s32, s32, f32, f32, s32, s32, s32);
+void *func_1506C460(f32, f32, f32, f32, u8, s32, f32, f32, f32 *, s32, s32);
 
 void func_15073DA4(void) {
     s32 var_v0;
@@ -3913,7 +4311,7 @@ typedef struct {
     f32 field_40;
 } Game981E0Field40Source;
 
-void func_1506C460(f32, f32, f32, f32, s32, s32, f32, f32, s32, s32, s32);
+void *func_1506C460(f32, f32, f32, f32, u8, s32, f32, f32, f32 *, s32, s32);
 
 void func_15073E2C(void) {
     func_1506C460(((Game981E0Field40Source *)D_800D154C)->field_40, 80.0f, 0.0f, 0.0f, 0x64, 0xB, 40.0f, 0.5f, 0, 0xE, 1);
