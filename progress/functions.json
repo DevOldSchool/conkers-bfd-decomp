@@ -3427,6 +3427,12 @@
       "symbol": "func_15196748"
     },
     {
+      "deferred": {
+        "candidate_preserved": true,
+        "current_score": 3893,
+        "reason": "pass 4 first hand candidate: typed jet/ribbon logic complete, frame 0x120 and temp slots as the reference. Left: float register choice before the loop (reference keeps the time step in fs4 and the first position step in fs5; candidate gives fs4/fs5 to two position steps and leaves the time step in memory) and which deltas are stored (reference stores delta1.z, delta2.x/.y; candidate colours all of delta1)",
+        "recorded_revision": "working-tree"
+      },
       "overlay": "game",
       "regions": {
         "us": {
