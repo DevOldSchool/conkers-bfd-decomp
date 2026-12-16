@@ -43459,17 +43459,16 @@
       "symbol": "func_1512D6B0"
     },
     {
-      "deferred": {
-        "candidate_preserved": true,
-        "current_score": 2332,
-        "reason": "Best CURRENT2332 restored after three comparisons; complete typed color/vertex layouts, raw stride recovered; frame38 versus40, parameter/limit homes and GPR scheduling remain.",
-        "recorded_revision": "working-tree"
-      },
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "current_differences": 0,
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 688,
-          "state": "raw_asm",
+          "state": "matched",
           "symbol": "func_151739B0",
           "vram": "0x151739B0"
         }
