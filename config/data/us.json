@@ -4366,7 +4366,7 @@
         }
       },
       {
-        "address": "0x800AA7BC",
+        "address": "0x800AA7B8",
         "section": ".rodata.1e73b0_48",
         "owner": {
           "sources": [
@@ -4377,7 +4377,7 @@
       },
       {
         "address": "0x800AA7F4",
-        "section": ".rodata.1e73b0_6c",
+        "section": ".rodata.1e73b0_70",
         "owner": {
           "sources": [
             "src/game/game_1E73B0.c",
