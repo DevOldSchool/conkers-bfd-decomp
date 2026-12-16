@@ -434,16 +434,15 @@
       "symbol": "func_15002878"
     },
     {
-      "deferred": {
-        "candidate_preserved": true,
-        "current_score": 32,
-        "reason": "p3: CURRENT 32 unchanged; stack rows only. Reference needs a 9th uopt spill slot (two more words below the slots); p3_h2 form is code-identical at frame 0x140. See NOTES-p3.md",
-        "recorded_revision": "working-tree"
-      },
       "overlay": "game",
       "regions": {
         "us": {
-          "state": "raw_asm",
+          "evidence": {
+            "current_differences": 0,
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "verified_revision": "working-tree"
+          },
+          "state": "matched",
           "symbol": "func_150028BC",
           "vram": "0x150028BC"
         }

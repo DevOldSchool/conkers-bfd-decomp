@@ -4,11 +4,6 @@
 /*
  * Reviewed source unit: src/game/game_2DF70.c
  * Boundary evidence: docs/evidence/boundaries/game/mapping/game_2DF70.md
- *
- * TODO: Implement these source-unit functions:
- * - func_150028BC
- *
- * Unmatched members use generated GLOBAL_ASM placeholders below.
  */
 
 typedef struct {
@@ -915,7 +910,6 @@ extern u16 D_800C5EF8[];
 extern Game2DF70Tri *D_800C6070[];
 extern s32 D_800D19A0[];
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_150028BC CURRENT (32) */
 s32 func_150028BC(s32 arg0) {
     s32 j;
     s32 k;
@@ -923,7 +917,7 @@ s32 func_150028BC(s32 arg0) {
     s32 m;
     s32 i;
     s32 op;
-    s32 size;
+    ConkerGfx *cmd;
     s32 count;
     s32 nBatch;
     s32 nTri;
@@ -933,10 +927,6 @@ s32 func_150028BC(s32 arg0) {
     s32 base;
     s32 verts[32];
     u32 matrix;
-    ConkerGfx *cmd;
-    s32 q;
-    s32 idx[3];
-    Game2DF70Batch tmp;
 
     matrix = 0;
     if (D_800C5C08[arg0] != 0) {
@@ -952,13 +942,11 @@ s32 func_150028BC(s32 arg0) {
             }
         }
     }
-    size = count * sizeof(Game2DF70Batch);
-    D_800C5C08[arg0] = (Game2DF70Batch *) func_10003C40(size, 1, 0, 2);
+    D_800C5C08[arg0] = (Game2DF70Batch *) func_10003C40(count * sizeof(Game2DF70Batch), 1, 0, 2);
     if (D_800C5C08[arg0] == 0) {
         return 1;
     }
-    size = D_800C5918[arg0] * sizeof(Game2DF70Tri);
-    D_800C6070[arg0] = (Game2DF70Tri *) func_10003C40(size, 1, 0, 2);
+    D_800C6070[arg0] = (Game2DF70Tri *) func_10003C40(D_800C5918[arg0] * sizeof(Game2DF70Tri), 1, 0, 2);
     if (D_800C6070[arg0] == 0) {
         func_10004074((s32) D_800C5C08[arg0]);
         D_800C5C08[arg0] = 0;
@@ -976,9 +964,10 @@ s32 func_150028BC(s32 arg0) {
                 s32 start;
 
                 count = (cmd->w0 >> 12) & 0xFF;
+                addr = cmd->w1 & 0xFFFFFF;
                 start = (cmd->w0 >> 1) & 0x7F;
                 start -= count;
-                addr = (cmd->w1 & 0xFFFFFF) - 0x38;
+                addr -= 0x38;
                 offset = (u32) ((cmd->w1 - 0x38) & 0xFFFFFF) >> 4;
                 for (k = 0; k < count; k++) {
                     verts[k + start] = addr + (k << 4);
@@ -1011,6 +1000,9 @@ s32 func_150028BC(s32 arg0) {
                     nTri++;
                 }
             } else if ((op >> 4) == 1) {
+                s32 q;
+                s32 idx[3];
+
                 for (q = 0; q < 4; q++) {
                     if (q == 0) {
                         idx[0] = (cmd->w1 >> 25) & 0x1F;
@@ -1043,6 +1035,8 @@ s32 func_150028BC(s32 arg0) {
             break;
         }
         if (D_800C5C08[arg0][j].vertices < D_800C5C08[arg0][j - 1].vertices) {
+            Game2DF70Batch tmp;
+
             tmp = D_800C5C08[arg0][j];
             D_800C5C08[arg0][j] = D_800C5C08[arg0][j - 1];
             D_800C5C08[arg0][j - 1] = tmp;
@@ -1055,8 +1049,6 @@ s32 func_150028BC(s32 arg0) {
     }
     return 0;
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_150028BC */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_2DF70/func_150028BC.s")
 
 extern u8 D_800BE616;
 extern f32 D_800DBE64;

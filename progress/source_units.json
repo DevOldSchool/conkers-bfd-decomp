@@ -43,7 +43,7 @@
         "us": {
           "end": "0x3120",
           "start": "0xAC0",
-          "state": "in_progress"
+          "state": "candidate"
         }
       },
       "source": "src/game/game_2DF70.c"
