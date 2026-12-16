@@ -884,7 +884,7 @@ extern u8 D_800BE616;
 extern u8 D_800C3E78;
 extern u8 D_800C3E90;
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_1506C460 CURRENT (515) */
+#if 0 /* CONKER_DEFERRED_CANDIDATE func_1506C460 CURRENT (130) */
 void *func_1506C460(f32 arg0, f32 arg1, f32 arg2, f32 arg3, u8 arg4, s32 arg5, f32 arg6, f32 arg7, f32 *arg8, s32 arg9, s32 arg10)
 {
     Game981E0SpawnActor *actor;
@@ -1093,7 +1093,7 @@ void *func_1506C460(f32 arg0, f32 arg1, f32 arg2, f32 arg3, u8 arg4, s32 arg5, f
         horizontal = sqrtf((delta.z * delta.z) + (delta.x * delta.x));
         pitch = func_150484A0(height, horizontal) * 10430.378f;
         angle = func_1505A630(delta.z, -delta.x, 0);
-        func_1505A184(((s32) pitch) & 0xFFFF, arg1, 0.0f, &arg1, &arg2, &unusedOut);
+        func_1505A184(((s16)(s32) pitch) & 0xFFFF, arg1, 0.0f, &arg1, &arg2, &unusedOut);
         arg2 = -arg2;
     }
     actor->unk_7A = angle;
