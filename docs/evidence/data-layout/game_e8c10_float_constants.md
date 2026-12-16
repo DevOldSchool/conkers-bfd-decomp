@@ -55,3 +55,24 @@ neighbouring word at 0x8009FEA4 (`3E4CCCCD`) is still referenced by
 now starts at 0x8009FEA8: the object `.rodata` is 0x50 bytes of payload
 (0x8009FEA8..0x8009FEF7) with no alignment padding, and the size assertion is
 0x50. `config/data/us.json` records the owner at the new start.
+
+## Whole-unit pool (func_150BB760, func_150BCFB8, func_150BD070)
+
+`func_150BD070` copies a two-byte `const u8` initializer (`0x4C 0x4D`) to its
+frame with `lhu`/`sh` and loads sixteen pooled float literals in first-use
+order: `-22.733002f`, `45.466003f`, `0.24700001f`, `0.20300001f`,
+`21.800001f`, `30.2f`, `1.1290001f`, `-1.909f`, `1.012537f`, `0.917015f`,
+`45.600002f`, `1262.0f`, `755.0f`, `18.800001f`, `0.559f`, `-0.777f` (the
+shortest spellings that round to the ROM words; the short decimals round one
+ulp lower). IDO emits the aggregate initializer at the start of the object
+`.rodata`, ahead of every function's literal pool, so the unit owns
+0x8009FE90 onward. With `func_150BB760`'s five literals (`0.05f`, `0.01f`,
+`0.05f`, `0.01f`, `0.2f`) and `func_150BCFB8`'s `1.1f` written as literals
+too (both stay byte-identical), the object `.rodata` is
+`4C4D0000 3D4CCCCD 3C23D70A 3D4CCCCD 3C23D70A 3E4CCCCD`, the 0x50 bytes
+above, `3F8CCCCD`, then `C1B5DD30 4235DD30 3E7CED92 3E4FDF3C 41AE6667
+41F1999A 3F908313 BFF45A1D 3F819AD0 3F6AC17F 42366667 449DC000 443CC000
+41966667 3F0F1AA0 BF46E979` and one zero alignment word: 0xB0 bytes matching
+the checksum-validated archive at 0x8009FE90..0x8009FF3F. The mapping now
+starts at 0x8009FE90 with a 0xB0 size assertion; `config/data/us.json`
+records the owner at the new start.
