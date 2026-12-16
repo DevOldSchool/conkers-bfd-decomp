@@ -41092,17 +41092,16 @@
       "symbol": "func_1502F948"
     },
     {
-      "deferred": {
-        "candidate_preserved": true,
-        "current_score": 4582,
-        "reason": "Two bounded manual forms 4651/4582; two-input helper contract is proven by raw data flow. Broad lifetime/mask scheduling remains.",
-        "recorded_revision": "working-tree"
-      },
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "current_differences": 0,
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 492,
-          "state": "raw_asm",
+          "state": "matched",
           "symbol": "func_1502F9FC",
           "vram": "0x1502F9FC"
         }
@@ -55901,17 +55900,16 @@
       "symbol": "func_151A361C"
     },
     {
-      "deferred": {
-        "candidate_preserved": true,
-        "current_score": 12270,
-        "reason": "Preserve typed timed-ring candidate at 12270; explicit byte-stride form is code-neutral and register/save/spill allocation remains different",
-        "recorded_revision": "working-tree"
-      },
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "current_differences": 0,
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 1060,
-          "state": "raw_asm",
+          "state": "matched",
           "symbol": "func_151A37C0",
           "vram": "0x151A37C0"
         }
@@ -86982,8 +86980,13 @@
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "current_differences": 0,
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 1744,
-          "state": "raw_asm",
+          "state": "matched",
           "symbol": "func_150BD070",
           "vram": "0x150BD070"
         }

@@ -7,7 +7,6 @@
  *
  * TODO: Implement these source-unit functions:
  * - func_1502DB84
- * - func_1502F9FC
  *
  * Unmatched members use generated GLOBAL_ASM placeholders below.
  */
@@ -190,7 +189,9 @@ typedef struct Game58F80Actor {
     u16 field_19E;
     u8 pad1A0[0xD4];
     u8 field_274;
-    u8 pad275[0x5B];
+    u8 pad275[5];
+    s16 tileOrigin[2][2];
+    u8 pad282[0x4E];
     struct Game58F80Anim *unk_2D0;
     u8 *effect2D4;
     u8 pad2D8[0x54];
@@ -680,7 +681,7 @@ void func_1502CC34(u8 *arg0, s32 arg1, s32 arg2, s32 *arg3, s32 *arg4, s32 *arg5
 #define SHL(v, s, w) ((u32)(((u32)(v) & ((0x01 << (w)) - 1)) << (s)))
 s32 func_1503DA9C(void *, s32, s32, s32);
 void *func_1502F01C(Game58F80Command *, s32);
-void *func_1502F9FC(void *, s32);
+void *func_1502F9FC(Game58F80Command *, s32);
 void func_1502FD70(void *);
 s32 func_15030F94(s32, void *, s32, s32);
 s32 func_1515D914(s32, s32, s32, s32, s32, s32, s32, s32, s32, void *, s32, s32, s32, s32);
@@ -1871,28 +1872,22 @@ void func_1502F948(void *arg0) {
 }
 void *func_150C3160(void *, void *);
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_1502F9FC CURRENT (4582) */
-void *func_1502F9FC(void *arg0, s32 arg1) {
+void *func_1502F9FC(Game58F80Command *dl, s32 arg1) {
+    Game58F80Actor *actor;
     Game58F80TileExtent **table;
-    s32 index;
-    s32 tile;
-    s32 kind;
-    u8 *actor;
     Game58F80TileExtent *extent;
-    u8 *coordinates;
-    Game58F80TileCommand *output;
-    Game58F80TileCommand *command;
-    u32 s;
-    u32 t;
-    u32 width;
-    u32 height;
+    s32 kind;
+    s32 tile;
+    s32 i;
+    s32 uls;
+    s32 ult;
+    s32 lrs;
+    s32 lrt;
 
-    output = arg0;
-    actor = &D_800CC2D0 + arg1 * 0x32C;
-    kind = actor[4];
+    actor = &GAME58F80_ACTORS[arg1];
+    kind = actor->model;
     if (kind == 0x89 || kind == 0xBA) {
-        output = func_150C3160(output, actor);
-        goto done;
+        return func_150C3160(dl, actor);
     }
     if (kind == 0) {
         tile = 14;
@@ -1906,33 +1901,18 @@ void *func_1502F9FC(void *arg0, s32 arg1) {
         tile = 0;
     }
     table = &D_800C5338[kind];
-    index = 0;
-    if (*table != 0) {
-        coordinates = &D_800CC2D0 + arg1 * 0x32C;
-        do {
-            extent = *table + tile;
-            s = *(s16 *)(coordinates + 0x27A);
-            t = *(s16 *)(coordinates + 0x27E);
-            width = extent->width;
-            height = extent->height;
-            s = (s + 2) & 0xFFFF;
-            t = (t + 2) & 0xFFFF;
-            width = (width * 4 - 2) & 0xFFFF;
-            height = (height * 4 - 2) & 0xFFFF;
-            command = output;
-            command->word0 = ((s & 0xFFF) << 12) | 0xF2000000U | (t & 0xFFF);
-            command->word1 = (((5 - index) & 7) << 24) |
-                             ((width & 0xFFF) << 12) | (height & 0xFFF);
-            output++;
-            index++;
-            coordinates += 2;
-        } while (index != 2);
+    if (*table != NULL) {
+        for (i = 0; i != 2; i++) {
+            extent = &(*table)[tile];
+            uls = (u16)(GAME58F80_ACTORS[arg1].tileOrigin[0][i] + 2);
+            ult = (u16)(GAME58F80_ACTORS[arg1].tileOrigin[1][i] + 2);
+            lrs = (u16)(extent->width * 4 - 2);
+            lrt = (u16)(extent->height * 4 - 2);
+            { Game58F80Command *g = dl++; g->first = (((u16)uls & 0xFFF) << 12) | 0xF2000000 | ((u16)ult & 0xFFF); g->second = (((5 - i) & 7) << 24) | (((u16)lrs & 0xFFF) << 12) | ((u16)lrt & 0xFFF); }
+        }
     }
-done:
-    return output;
+    return dl;
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_1502F9FC */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_58F80/func_1502F9FC.s")
 extern u8 D_800C35EA;
 extern u8 D_800C3638;
 extern u16 D_800C5A90[];
