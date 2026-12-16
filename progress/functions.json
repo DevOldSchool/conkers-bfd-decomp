@@ -85509,6 +85509,12 @@
       "symbol": "func_151B01B8"
     },
     {
+      "deferred": {
+        "candidate_preserved": true,
+        "current_score": 2154,
+        "reason": "pass 4 first hand candidate: frame 0x178 and saved registers as the reference (flat early returns, for(;;) with break gives the 40 uopt blocks that stop single-use constant hoisting; integer 100/155 in the alpha expressions give the second 100.0 register). Left: reference keeps probe.height + 10.0f in f0 (candidate uses temporaries, shifting later float temps), candidate hoists &probe.geometry into s0 in the first branch, and one store order (top.x after loading position.z)",
+        "recorded_revision": "working-tree"
+      },
       "overlay": "game",
       "regions": {
         "us": {
