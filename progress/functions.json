@@ -55894,17 +55894,16 @@
       "symbol": "func_151A361C"
     },
     {
-      "deferred": {
-        "candidate_preserved": true,
-        "current_score": 12270,
-        "reason": "Preserve typed timed-ring candidate at 12270; explicit byte-stride form is code-neutral and register/save/spill allocation remains different",
-        "recorded_revision": "working-tree"
-      },
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "current_differences": 0,
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 1060,
-          "state": "raw_asm",
+          "state": "matched",
           "symbol": "func_151A37C0",
           "vram": "0x151A37C0"
         }
