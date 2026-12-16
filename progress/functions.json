@@ -91699,7 +91699,7 @@
       "deferred": {
         "candidate_preserved": true,
         "current_score": 910,
-        "reason": "Typed gSPSegment loop with for-header count cached and reloaded after emitted commands reaches 910 (from 1090); plain indexed loop is 2095. Only residual: uopt allocates &D_800D9ED0 to a3 (save~0.33, uses pre-loop and reload), reference never hoists it, shifting 0xDB060000 to t0. Ledger build/us/manual-attempts/func_1510D8C0/NOTES.md",
+        "reason": "Round-42 pass 2: CURRENT 910 kept (count local; uopt keeps &D_800D9ED0 in a3). Cause found: the reference is the plain indexed loop 'i < D_800D9ED0' with one more statement after the inner palette if, inside the object if; that separate join block is where uopt inserts the reload, and the address then has a single real use and gets no register. Probe CURRENT 0 with a write-only 'found = 1;' there (j1/m3), all 4 other unit functions identical; not installed because it needs a write-only local (ruling needed). Empty else, continue, struct global and distinct-address forms do not work. Ledger build/us/manual-attempts/p2-1510d8c0/NOTES.md",
         "recorded_revision": "working-tree"
       },
       "overlay": "game",
