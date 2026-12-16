@@ -9,11 +9,6 @@
 /*
  * Reviewed source unit: src/game/game_1D0840.c
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_composite_emitter_timed_groups.md
- *
- * TODO: Implement these source-unit functions:
- * - func_151A37C0
- *
- * Unmatched members use generated GLOBAL_ASM placeholders below.
  */
 
 typedef struct Game1D0840LaunchPacket {
@@ -252,7 +247,6 @@ s32 func_151A361C(Game1D0840TimedObject *arg0) {
 void func_151A4E9C(void *);
 f32 sqrtf(f32);
 f32 fabsf(f32);
-extern f32 D_800A8D58;
 
 typedef struct Game1D0840TimedEffect {
     u8 pad0[0x28];
@@ -261,7 +255,6 @@ typedef struct Game1D0840TimedEffect {
 
 #pragma intrinsic(sqrtf)
 #pragma intrinsic(fabsf)
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_151A37C0 CURRENT (479) */
 s32 func_151A37C0(Game1D0840TimedObject *object) {
     Game1D0840TimedState *state;
     Game1D0840TimedEntry *entries;
@@ -301,34 +294,32 @@ s32 func_151A37C0(Game1D0840TimedObject *object) {
     delta.x = object->position10.x - state->previous34.x;
     delta.y = object->position10.y - state->previous34.y;
     delta.z = object->position10.z - state->previous34.z;
-    if ((D_800A8D58 < fabsf(delta.x)) || (D_800A8D58 < fabsf(delta.y)) ||
-        (D_800A8D58 < fabsf(delta.z))) {
+    if ((0.0001f < fabsf(delta.x)) || (0.0001f < fabsf(delta.y)) ||
+        (0.0001f < fabsf(delta.z))) {
         state->field40 += sqrtf(delta.x * delta.x + delta.y * delta.y + delta.z * delta.z) * state->field14;
     }
     if (state->field40 > 1.0f) {
         f32 inverse;
         f32 age;
         f32 ageStep;
-        f32 start;
-        f32 end;
+        f32 valueRange;
+        f32 valueStep;
         Vec3f point;
         f32 value;
-        f32 valueStep;
         f32 xStep;
         f32 yStep;
         f32 zStep;
 
-        age = state->field48 + D_800BE9A4;
         inverse = 1.0f / state->field40;
+        age = state->field48 + D_800BE9A4;
         point = state->previous34;
         ageStep = age * inverse;
         xStep = delta.x * inverse;
         yStep = delta.y * inverse;
         zStep = delta.z * inverse;
-        end = state->field20;
-        start = end + state->field24 * age;
-        value = start;
-        valueStep = (end - start) * inverse;
+        value = state->field20 + state->field24 * age;
+        valueRange = state->field20 - value;
+        valueStep = valueRange * inverse;
         do {
             Game1D0840TimedEntry *entry;
 
@@ -338,8 +329,7 @@ s32 func_151A37C0(Game1D0840TimedObject *object) {
             entry->field10 = state->field18;
             entry->field12 = state->field1A;
             entry->field15 = state->field44;
-            started = func_150ADA20();
-            state->field44 += state->field28 + (u32) started % (state->field29 + 1);
+            state->field44 += state->field28 + (u32) func_150ADA20() % (state->field29 + 1);
             entry->field14 = 0xFF;
             object->field2E++;
             if (object->field2E == object->field25) {
@@ -365,8 +355,6 @@ s32 func_151A37C0(Game1D0840TimedObject *object) {
     }
     return 1;
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_151A37C0 */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_1D0840/func_151A37C0.s")
 typedef struct Game1D0840RibbonPoint {
     Vec3f position;
     f32 width;
