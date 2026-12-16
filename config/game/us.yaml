@@ -35,7 +35,7 @@ segments:
       - [0x0, c, done/game/game_2D4B0]
       - [0x90, c, done/game/game_2D540]
       - [0x940, c, done/game/game_2DDF0]
-      - [0xAC0, c, game/game_2DF70]
+      - [0xAC0, c, done/game/game_2DF70]
       - [0x3120, c, game/game_305D0]
       - [0x39E0, c, game/game_30E90]
       - [0x4D50, c, done/game/game_32200]
