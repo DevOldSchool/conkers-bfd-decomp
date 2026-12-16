@@ -6,7 +6,6 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_complete_code_selected_segments.md
  *
  * TODO: Implement these source-unit functions:
- * - func_151BA084
  * - func_151BB0E0
  *
  * Unmatched members use generated GLOBAL_ASM placeholders below.
@@ -107,7 +106,6 @@ void *func_151B9F00(void *arg0, u8 arg1, s32 arg2) {
 void func_150A7790(void *, s32);
 void func_150A7960(void *, f32, f32, f32, f32 *, f32 *, f32 *);
 void func_151EFEB8(void *, s32);
-extern f32 D_800AA7B8;
 extern u8 D_800BE616, D_800BE9C0, D_800C3E90;
 extern u8 D_800D9D10[];
 
@@ -148,9 +146,7 @@ typedef struct Game1E73B0Actor {
     Game1E73B0Point *points[2][4];
     f32 mtx[2][4][4];
 } Game1E73B0Actor;
-extern Game1E73B0Rider *D_800CC5E8, *D_800CC5EC;
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_151BA084 CURRENT (495) */
 s32 func_151BA084(Game1E73B0Actor *actor, s16 viewport) {
     Game1E73B0Head *head;
     Game1E73B0Source *source;
@@ -177,9 +173,10 @@ s32 func_151BA084(Game1E73B0Actor *actor, s16 viewport) {
             return 0;
         }
     } else {
-        source = (Game1E73B0Source *)D_800CC2D0;
-        if (source->rider != NULL && source->mount != NULL && source->mount->active != 0 &&
-            viewport == source->rider->viewport) {
+        Game1E73B0Source *player = (Game1E73B0Source *)D_800CC2D0;
+
+        if (player->rider != NULL && player->mount != NULL && player->mount->active != 0 &&
+            viewport == player->rider->viewport) {
             return 0;
         }
     }
@@ -199,43 +196,42 @@ s32 func_151BA084(Game1E73B0Actor *actor, s16 viewport) {
     camera[2][3] = 0.0f;
     camera[3][3] = 1.0f;
     {
-    f32 originX;
-    f32 originY;
-    Vec3f view;
-    Vec3f world;
-    f32 scale;
+        f32 originX;
+        Vec3f view;
+        Vec3f world;
+        f32 originY;
 
-    func_150A7960(matrix, 0.0f, 67.0f, 159.0f, &world.x, &world.y, &world.z);
-    func_150A7960(camera, world.x, world.y, world.z, &view.x, &view.y, &view.z);
-    scale = D_800AA7B8;
-    view.x *= scale;
-    view.y *= scale;
-    originX = (s32)(view.x / 1024.0f) * 1024.0f;
-    originY = (s32)(view.y / 1024.0f) * 1024.0f;
-    for (i = 0; i != 20; i++) {
-        f32 x;
-        f32 y;
-        f32 z;
-        Vec3f in;
-        Vec3f out;
-        Game1E73B0Point *point;
+        func_150A7960(matrix, 0.0f, 67.0f, 159.0f, &world.x, &world.y, &world.z);
+        func_150A7960(camera, world.x, world.y, world.z, &view.x, &view.y, &view.z);
+        view.x *= 2.002f;
+        view.y *= 2.002f;
+        originX = (s32)(view.x / 1024.0f) * 1024.0f;
+        originY = (s32)(view.y / 1024.0f) * 1024.0f;
+        {
+            f32 x;
+            f32 y;
+            f32 z;
 
-        point = &actor->points[D_800BE9C0][viewport][i];
-        x = point->x;
-        y = point->y;
-        z = point->z;
-        func_150A7960(matrix, x, y, z, &in.x, &in.y, &in.z);
-        func_150A7960(camera, in.x, in.y, in.z, &out.x, &out.y, &out.z);
-        out.x *= scale;
-        out.y *= scale;
-        point->u = out.x - originX;
-        point->v = out.y - originY;
-    }
+            for (i = 0; i != 20; i++) {
+                Vec3f in;
+                Vec3f out;
+                Game1E73B0Point *point;
+
+                point = &actor->points[D_800BE9C0][viewport][i];
+                x = point->x;
+                y = point->y;
+                z = point->z;
+                func_150A7960(matrix, x, y, z, &in.x, &in.y, &in.z);
+                func_150A7960(camera, in.x, in.y, in.z, &out.x, &out.y, &out.z);
+                out.x *= 2.002f;
+                out.y *= 2.002f;
+                point->u = out.x - originX;
+                point->v = out.y - originY;
+            }
+        }
     }
     return 1;
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_151BA084 */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_1E73B0/func_151BA084.s")
 
 void func_151BA468(void *arg0, u8 *arg1, u8 arg2) {
     u8 *slot;
