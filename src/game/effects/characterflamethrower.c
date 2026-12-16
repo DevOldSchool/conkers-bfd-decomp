@@ -12,7 +12,6 @@
  *
  * TODO: Implement these source-unit functions:
  * - func_15195AA8
- * - func_15196B4C
  *
  * Unmatched members use generated GLOBAL_ASM placeholders below.
  */
@@ -1004,7 +1003,6 @@ s32 func_15196748(CharacterFlamethrowerActor *arg0) {
 void func_15198D88(CharacterFlamethrowerActor *arg0, Vec3f *arg1);
 void func_151990AC(CharacterFlamethrowerActor *arg0, Vec3f *arg1);
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_15196B4C CURRENT (1388) */
 s32 func_15196B4C(CharacterFlamethrowerActor *arg0, s32 arg1) {
     CharacterFlamethrowerJet *state;
     CharacterFlamethrowerRibbonNode *points;
@@ -1056,7 +1054,7 @@ s32 func_15196B4C(CharacterFlamethrowerActor *arg0, s32 arg1) {
         delta2.x = tip.x - state->unk2C.x;
         delta2.y = tip.y - state->unk2C.y;
         delta2.z = tip.z - state->unk2C.z;
-        dw = state->unk5C - width;
+        dw = state->unk5C - (state->unk5C + state->unk58 * t);
         dv = state->unk44 - v;
         step1x = delta1.x * inv;
         step1y = delta1.y * inv;
@@ -1095,7 +1093,7 @@ s32 func_15196B4C(CharacterFlamethrowerActor *arg0, s32 arg1) {
             t -= tStep;
             CHARACTER_FLAMETHROWER_NEXT_POINT(arg0->point_end, arg0->point_capacity);
             arg0->unk2C++;
-            if (arg0->point_index == arg0->point_end) {
+            if (arg0->point_end == arg0->point_index) {
                 CHARACTER_FLAMETHROWER_NEXT_POINT(arg0->point_index, arg0->point_capacity);
                 arg0->unk2C--;
             }
@@ -1119,8 +1117,6 @@ s32 func_15196B4C(CharacterFlamethrowerActor *arg0, s32 arg1) {
     }
     return 1;
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_15196B4C */
-#pragma GLOBAL_ASM("asm/nonmatchings/effects/characterflamethrower/func_15196B4C.s")
 typedef struct CharacterFlamethrowerBeamCamera {
     u8 unknown0[0x2F8];
     Vec3f position;

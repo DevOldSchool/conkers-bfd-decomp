@@ -3432,16 +3432,15 @@
       "symbol": "func_15196748"
     },
     {
-      "deferred": {
-        "candidate_preserved": true,
-        "current_score": 1388,
-        "reason": "p8 pass: finish 1388 (was 2565). t computed before the start copy. Left: delta1 colouring - reference never touches f14 in this function, so f14 is forbidden (not taken) in the pre-loop blocks; delta1.x/.y go to f16/f18 and .z spills.",
-        "recorded_revision": "working-tree"
-      },
       "overlay": "game",
       "regions": {
         "us": {
-          "state": "raw_asm",
+          "evidence": {
+            "current_differences": 0,
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "verified_revision": "working-tree"
+          },
+          "state": "matched",
           "symbol": "func_15196B4C",
           "vram": "0x15196B4C"
         }
