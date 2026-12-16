@@ -150,7 +150,7 @@ typedef struct Game1E73B0Actor {
 } Game1E73B0Actor;
 extern Game1E73B0Rider *D_800CC5E8, *D_800CC5EC;
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_151BA084 CURRENT (1335) */
+#if 0 /* CONKER_DEFERRED_CANDIDATE func_151BA084 CURRENT (495) */
 s32 func_151BA084(Game1E73B0Actor *actor, s16 viewport) {
     Game1E73B0Head *head;
     Game1E73B0Source *source;
@@ -158,11 +158,6 @@ s32 func_151BA084(Game1E73B0Actor *actor, s16 viewport) {
     f32 matrix[4][4];
     s32 i;
     f32 camera[4][4];
-    f32 originX;
-    f32 originY;
-    Vec3f view;
-    Vec3f world;
-    f32 scale;
 
     head = (Game1E73B0Head *)((s32)actor + actor->offset + 0xF8);
     source = head->source;
@@ -181,9 +176,12 @@ s32 func_151BA084(Game1E73B0Actor *actor, s16 viewport) {
             viewport == source->rider->viewport) {
             return 0;
         }
-    } else if (D_800CC5E8 != NULL && D_800CC5EC != NULL && D_800CC5EC->active != 0 &&
-               viewport == D_800CC5E8->viewport) {
-        return 0;
+    } else {
+        source = (Game1E73B0Source *)D_800CC2D0;
+        if (source->rider != NULL && source->mount != NULL && source->mount->active != 0 &&
+            viewport == source->rider->viewport) {
+            return 0;
+        }
     }
     if (D_800C3E90 != 0) {
         func_151EFEB8(matrix, (s32)&transforms[1]);
@@ -200,6 +198,13 @@ s32 func_151BA084(Game1E73B0Actor *actor, s16 viewport) {
     camera[1][3] = 0.0f;
     camera[2][3] = 0.0f;
     camera[3][3] = 1.0f;
+    {
+    f32 originX;
+    f32 originY;
+    Vec3f view;
+    Vec3f world;
+    f32 scale;
+
     func_150A7960(matrix, 0.0f, 67.0f, 159.0f, &world.x, &world.y, &world.z);
     func_150A7960(camera, world.x, world.y, world.z, &view.x, &view.y, &view.z);
     scale = D_800AA7B8;
@@ -225,6 +230,7 @@ s32 func_151BA084(Game1E73B0Actor *actor, s16 viewport) {
         out.y *= scale;
         point->u = out.x - originX;
         point->v = out.y - originY;
+    }
     }
     return 1;
 }

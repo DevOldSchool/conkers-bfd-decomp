@@ -77776,8 +77776,8 @@
     {
       "deferred": {
         "candidate_preserved": true,
-        "current_score": 1335,
-        "reason": "second pass: CURRENT 1335 unchanged; reference keeps the D_800CC5E8/D_800CC5EC loads in ugen temps across the else-branch tests (one load each, not a uopt-coloured CSE and not an as1-merged reload); no natural spelling found, see manual-attempts NOTES.md",
+        "current_score": 495,
+        "reason": "p3: CURRENT 495 (was 1335); registers match after source = player array in the else arm and a -g3 block for the view locals; three as1/uopt ordering spots remain",
         "recorded_revision": "working-tree"
       },
       "overlay": "game",
