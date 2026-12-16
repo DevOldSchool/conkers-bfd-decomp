@@ -4,11 +4,6 @@
 /*
  * Reviewed source unit: src/game/game_1DD500.c
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_dense_pointer_families_continued.md
- *
- * TODO: Implement these source-unit functions:
- * - func_151B03B8
- *
- * Unmatched members use generated GLOBAL_ASM placeholders below.
  */
 
 extern f32 D_800AA28C;
@@ -134,7 +129,133 @@ void func_151B01B8(void *arg0, void *arg1) {
         }
     }
 }
-#pragma GLOBAL_ASM("asm/nonmatchings/game_1DD500/func_151B03B8.s")
+typedef struct Game1DD500Source {
+    u8 pad0[0x14];
+    Vec3f position;
+} Game1DD500Source;
+typedef struct Game1DD500Probe {
+    f32 height;
+    u8 geometry[0x14];
+    s32 unk18;
+    s8 unk1C;
+    u8 unk1D;
+    s32 unk20;
+} Game1DD500Probe;
+s32 func_1504697C(f32 *, s32, f32, Game1DD500Probe *);
+s32 func_15046C80(f32 *, u16, f32, void *);
+void *func_15136698(f32, f32, u8, u8, s16, s32, void *, u8, u8, u8, s32);
+void func_151D9B8C(u8, f32, u8, void *, f32 *, s16, u8, u8, u8, u8, s32);
+extern f32 D_800AA2B4;
+extern f32 D_800AA2B8;
+extern f32 D_800AA2BC;
+extern f32 D_800AA2C0;
+extern f32 D_800AA2C4;
+extern f32 D_800AA2C8;
+extern f32 D_800AA2CC;
+extern f32 D_800AA2D0;
+extern f32 D_800AA2D4;
+extern f32 D_800AA2D8;
+extern f32 D_800AA2DC;
+
+void func_151B03B8(Game1DD500Source *arg0, u8 arg1, s32 arg2) {
+    Game1DD500Impact packet;
+    Game1DD500Hit hit;
+    s32 count;
+    Game1DD500Probe probe;
+    Vec3f top;
+    Vec3f pos;
+    Vec3f base;
+    Game1DD500Probe baseProbe;
+
+    if (arg0 == NULL) {
+        return;
+    }
+    func_1504715C(&hit, arg0);
+    packet.position[0] = arg0->position.x;
+    packet.position[1] = arg0->position.y;
+    packet.position[2] = arg0->position.z;
+    packet.field14 = D_800AA2B4;
+    packet.field2C = 0xA;
+    packet.field02 = 0xFF;
+    packet.field04 = -0x3F;
+    packet.field2E = 0;
+    packet.field00 = 0;
+    packet.field06 = 0x2D;
+    packet.field30 = 3;
+    packet.field32 = 2;
+    packet.field34 = 0x28;
+    packet.field36 = 0x14;
+    packet.field38 = 0x9B;
+    packet.field3A = 0x64;
+    packet.field3C = 0;
+    packet.field44 = 0x10;
+    packet.field46 = 0xF;
+    packet.field48 = 0;
+    packet.field18 = D_800AA2B8;
+    packet.field1C = D_800AA2BC;
+    packet.field20 = D_800AA2C0;
+    packet.field24 = 18.0f;
+    packet.field28 = D_800AA2C4;
+    packet.field40 = 0.5f;
+    func_15153F18(&packet.field00, &packet.position[0], (s32)&hit, 0xFF, 1);
+    count = func_150ADA20() % 6U + 0xC;
+    probe.unk18 = 0;
+    probe.unk1C = 0;
+    probe.unk1D = 0;
+    probe.unk20 = 0;
+    probe.height = D_800AA2C8;
+    top.y = arg0->position.y + 100.0f;
+    if (count != 0) {
+    for (;;) {
+        func_15143874((s16)(func_150ADA20() & 0xFF), func_150ADA68() * 100.0f + 110.0f, &pos.x, &pos.z);
+        pos.x += arg0->position.x;
+        pos.z += arg0->position.z;
+        top.x = pos.x;
+        top.z = pos.z;
+        if (func_15046C80(&top.x, 0, arg0->position.y - 500.0f, &probe) == 0) {
+            return;
+        }
+        pos.y = probe.height;
+        if (probe.unk1D == 3) {
+            return;
+        }
+        pos.y += 10.0f;
+        if (func_150ADA20() & 1) {
+            func_151D9B8C(0, func_150ADA68() * 4.5f + 15.0f, func_150ADA68() * 100 + 155, probe.geometry, &pos.x, 0x64, 0, 1, 0, arg1, arg2);
+        } else {
+            func_151DAB58(0, func_150ADA68() * D_800AA2CC + D_800AA2D0, func_150ADA68() * 100 + 155, &pos.x, 1, arg1, arg2);
+        }
+        count--;
+        if (count == 0) {
+            break;
+        }
+    }
+    }
+    base.x = arg0->position.x;
+    base.y = arg0->position.y;
+    base.z = arg0->position.z;
+    baseProbe.unk20 = 0;
+    baseProbe.unk1D = 0;
+    baseProbe.unk1C = 0;
+    baseProbe.unk18 = 0;
+    baseProbe.height = D_800AA2D4;
+    {
+        Vec3f baseTop;
+
+        baseTop.x = base.x;
+        baseTop.y = base.y + 100.0f;
+        baseTop.z = base.z;
+        if (func_1504697C(&baseTop.x, 0, base.y - 500.0f, &baseProbe) == 0) {
+            return;
+        }
+        base.y = baseProbe.height;
+        if (baseProbe.unk1D == 3) {
+            return;
+        }
+        base.y += 10.0f;
+        func_15136698((func_150ADA68() * 40.0f + 120.0f) * D_800AA2D8, (func_150ADA68() * 123.0f + 123.0f) * D_800AA2DC, func_150ADA20() % 101U + 0x9B, func_150ADA20() % 101U + 0x64, func_150ADA20() % 56U + 0x46, (s32)baseProbe.geometry, &base, 0, 1, arg1, arg2);
+    }
+}
 void *func_10022EC0(void *, const void *, u32);
 /* The independent wrapper preserves the allocator result in v0. */
 s32 func_15134070(void *);
@@ -430,7 +551,7 @@ void func_151B0B88(u8 *arg0) {
     }
 }
 s32 func_15046C80(f32 *, u16, f32, void *);
-void func_151D9B8C(u8, f32, u8, s32, f32 *, s16, u8, u8, u8, u8, s32);
+void func_151D9B8C(u8, f32, u8, void *, f32 *, s16, u8, u8, u8, u8, s32);
 extern f32 D_800BE9A4;
 
 s32 func_151B118C(Game1DD500Particle *arg0) {
@@ -476,7 +597,7 @@ s32 func_151B118C(Game1DD500Particle *arg0) {
             effectPosition[2] = collisionPosition[2];
             effectSize = ((motion->field14 + motion->field1C * 0.5f) + (motion->field18 + motion->field20 * 0.5f)) * 0.5f;
             if (func_150ADA20() & 1) {
-                func_151D9B8C(motion->field25, effectSize * 1.7f, arg0->unk_5C, (s32)arg0->unk_7C,
+                func_151D9B8C(motion->field25, effectSize * 1.7f, arg0->unk_5C, arg0->unk_7C,
                               effectPosition, 0x64, 0, 1, 0, arg0->unk_0C, arg0->unk_01);
             } else {
                 func_151DAB58(motion->field25, effectSize * 0.68f, arg0->unk_5C, effectPosition, 1,
