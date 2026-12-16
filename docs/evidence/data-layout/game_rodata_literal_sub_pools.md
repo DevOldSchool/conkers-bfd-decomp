@@ -160,6 +160,8 @@ ROM SHA1 `4cbadd3c4e0729dec46af64ad018050eada4f47a`, game-data base
 | game_90840 | 0xB8 | 0x30 | 0x800997A0 | table, sites 0xF9C / 0xFA4 | 12 targets (func_150642AC; round-33) |
 | game_90840 | 0xE8 | 0x18 | 0x800997D0 | pool (func_150642AC) | `3F4CCCCD C4EB8000 3A83126F 3F933333 3FCCCCCD 3FACCCCD` (0.8, -1884.0, 0.001, 1.15, 1.6, 1.35; round-33) |
 | game_90840 | 0x100 | 0x98 | 0x800997E8 | pool (func_15064B94) | 38 words, 0x800997E8..0x8009987F |
+| game_90840 | 0x198 | 0x108 | 0x80099880 | table, sites 0x27E0 / 0x27E8 | 66 targets (func_15065A5C) |
+| game_90840 | 0x2A0 | 0x7C | 0x80099988 | pool (func_15065A5C) | 31 words, 0x80099988..0x80099A03 |
 | game_173D40 | 0x0 | 0x14 | 0x800A56D0 | pool (func_15146970 `const s32 ids[5]`) | `0000401D`..`00004021` ([record](game_173d40_switch_table.md); round-23) |
 | game_173D40 | 0x14 | 0x24 | 0x800A56E4 | table, sites 0xFC / 0x104 | 9 targets (func_15146970; round-23) |
 | game_173D40 | 0x38 | 0x18 | 0x800A5708 | pool (func_15146A98) | `3CCCCCCC 3CA30553 40FF3B65 BECE5605 3E916873 3F741BDA` |
@@ -514,8 +516,13 @@ keep their runtime addresses.
   its six literals at 0x800997D0..0x800997E7 (object offset 0xE8), both
   compared word for word with the checksum-validated ROM. The words
   0x80099790..0x8009979F stay extern symbols of the matched `func_15063FA0`,
-  so the table remains a separate range. The object `.rodata` is 0x1A0 bytes:
-  0x198 of payload and 0x8 zero alignment bytes.
+  so the table remains a separate range. `func_15065A5C`, the unit's last
+  function, appends its 66-entry switch table on `desired - 1` at 0x80099880
+  (object offset 0x198, HI16/LO16 sites 0x27E0/0x27E8; targets inside the
+  function) and its 31 literals at 0x80099988..0x80099A03 (object offset
+  0x2A0, in first-use order), both compared word for word with the
+  checksum-validated ROM. The object `.rodata` is 0x320 bytes: 0x31C of
+  payload and 0x4 zero alignment bytes.
 
 - **game_131F30:** `func_151058B4` loads 0.0013, 0.0018999999, 7.3999996,
   10.13, 1.4860001 and -3.048 (written `+ -3.048f`) from 0x800A23EC..0x800A2403
