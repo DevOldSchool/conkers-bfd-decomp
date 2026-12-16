@@ -884,7 +884,7 @@ extern u8 D_800BE616;
 extern u8 D_800C3E78;
 extern u8 D_800C3E90;
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_1506C460 CURRENT (740) */
+#if 0 /* CONKER_DEFERRED_CANDIDATE func_1506C460 CURRENT (515) */
 void *func_1506C460(f32 arg0, f32 arg1, f32 arg2, f32 arg3, u8 arg4, s32 arg5, f32 arg6, f32 arg7, f32 *arg8, s32 arg9, s32 arg10)
 {
     Game981E0SpawnActor *actor;
@@ -1077,7 +1077,7 @@ void *func_1506C460(f32 arg0, f32 arg1, f32 arg2, f32 arg3, u8 arg4, s32 arg5, f
     }
     if (arg9 & 8)
     {
-        spread = func_150ADA20() % 4608;
+        spread = (u16)(func_150ADA20() % 4608);
         angle = (angle + spread) - 0x900;
     }
     if (arg9 & 0x10)

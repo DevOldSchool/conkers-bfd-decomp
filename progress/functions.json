@@ -19837,8 +19837,8 @@
     {
       "deferred": {
         "candidate_preserved": true,
-        "current_score": 740,
-        "reason": "D4: CURRENT 740 (finish with layout); candidate needs the func_1506C460 rodata layout (patch build/us/manual-attempts/func_1506C460/p8-func_1506C460-layout-candidate-740.patch, 35 ROM words verified) which lands only with a match; residual one hidden ugen temp in the arg9&8 block plus alias relocs. See NOTES.md",
+        "current_score": 515,
+        "reason": "E4: CURRENT 515 (finish with layout); needs the func_1506C460 rodata layout (build/us/manual-attempts/func_1506C460/p9-func_1506C460-layout.patch, 35 ROM words verified), landing only with a match; residual arg9 & 0x10 block temp order. See NOTES.md",
         "recorded_revision": "working-tree"
       },
       "overlay": "game",
