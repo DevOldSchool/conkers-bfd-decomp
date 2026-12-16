@@ -43459,17 +43459,16 @@
       "symbol": "func_1512D6B0"
     },
     {
-      "deferred": {
-        "candidate_preserved": true,
-        "current_score": 1433,
-        "reason": "p2: no improvement; row*3 constant must lose colouring to arg1 and &D_800B0DF0 (uopt source + colouring-order dump); indexing forms, branch spellings and arg1 copy tried; see build/us/manual-attempts/func_151739B0/NOTES.md",
-        "recorded_revision": "working-tree"
-      },
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "current_differences": 0,
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 688,
-          "state": "raw_asm",
+          "state": "matched",
           "symbol": "func_151739B0",
           "vram": "0x151739B0"
         }
