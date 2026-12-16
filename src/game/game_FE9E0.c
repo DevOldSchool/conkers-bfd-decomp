@@ -15,7 +15,6 @@ s32 func_1509BE40(s32, s32, s32, ...);
 extern f32 D_800A08D0, D_800A08D4;
 extern s32 D_800BE9F0;
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_150D1530 CURRENT (2195) */
 void func_150D1530(void *arg0) {
     u8 *actor;
     f32 savedFraction;
@@ -93,5 +92,3 @@ void func_150D1530(void *arg0) {
         }
     }
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_150D1530 */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_FE9E0/func_150D1530.s")
