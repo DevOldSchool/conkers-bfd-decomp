@@ -7,11 +7,6 @@
 /*
  * Reviewed source unit: src/game/game_13ABD0.c
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_directly_called_families.md
- *
- * TODO: Implement these source-unit functions:
- * - func_1510D8C0
- *
- * Unmatched members use generated GLOBAL_ASM placeholders below.
  */
 
 void func_1510D608(s32, s32);
@@ -85,23 +80,18 @@ void func_1510D874(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
         D_800D9ED8[D_800D9ED0++].paletteSegment = arg4;
     }
 }
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_1510D8C0 CURRENT (910) */
 Gfx *func_1510D8C0(Gfx *gdl, s32 object) {
     s32 i;
-    s32 count;
-    Game13ABD0Binding *binding;
 
-    for (i = 0, count = D_800D9ED0; i < count; i++) {
-        binding = &D_800D9ED8[i];
-        if (binding->object == object) {
+    for (i = 0; i < D_800D9ED0; i++) {
+        if (D_800D9ED8[i].object == object) {
+            Game13ABD0Binding *binding = &D_800D9ED8[i];
+
             gSPSegment(gdl++, binding->pixelSegment, binding->pixelBase);
             if (binding->paletteBase != 0) {
                 gSPSegment(gdl++, binding->paletteSegment, binding->paletteBase);
             }
-            count = D_800D9ED0;
         }
     }
     return gdl;
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_1510D8C0 */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_13ABD0/func_1510D8C0.s")
