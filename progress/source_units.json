@@ -16298,15 +16298,15 @@
         "func_151B1A58",
         "func_151B1A84"
       ],
-      "integration": "mixed",
+      "integration": "c",
       "regions": {
         "us": {
           "end": "0x1B1AB0",
           "start": "0x1B0050",
-          "state": "candidate"
+          "state": "complete"
         }
       },
-      "source": "src/game/game_1DD500.c"
+      "source": "src/done/game/game_1DD500.c"
     },
     {
       "boundary_evidence": {

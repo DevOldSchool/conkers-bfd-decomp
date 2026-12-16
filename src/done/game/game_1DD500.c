@@ -206,30 +206,30 @@ void func_151B03B8(Game1DD500Source *arg0, u8 arg1, s32 arg2) {
     probe.height = D_800AA2C8;
     top.y = arg0->position.y + 100.0f;
     if (count != 0) {
-    for (;;) {
-        func_15143874((s16)(func_150ADA20() & 0xFF), func_150ADA68() * 100.0f + 110.0f, &pos.x, &pos.z);
-        pos.x += arg0->position.x;
-        pos.z += arg0->position.z;
-        top.x = pos.x;
-        top.z = pos.z;
-        if (func_15046C80(&top.x, 0, arg0->position.y - 500.0f, &probe) == 0) {
-            return;
+        for (;;) {
+            func_15143874((s16)(func_150ADA20() & 0xFF), func_150ADA68() * 100.0f + 110.0f, &pos.x, &pos.z);
+            pos.x += arg0->position.x;
+            pos.z += arg0->position.z;
+            top.x = pos.x;
+            top.z = pos.z;
+            if (func_15046C80(&top.x, 0, arg0->position.y - 500.0f, &probe) == 0) {
+                return;
+            }
+            pos.y = probe.height;
+            if (probe.unk1D == 3) {
+                return;
+            }
+            pos.y += 10.0f;
+            if (func_150ADA20() & 1) {
+                func_151D9B8C(0, func_150ADA68() * 4.5f + 15.0f, func_150ADA68() * 100 + 155, probe.geometry, &pos.x, 0x64, 0, 1, 0, arg1, arg2);
+            } else {
+                func_151DAB58(0, func_150ADA68() * D_800AA2CC + D_800AA2D0, func_150ADA68() * 100 + 155, &pos.x, 1, arg1, arg2);
+            }
+            count--;
+            if (count == 0) {
+                break;
+            }
         }
-        pos.y = probe.height;
-        if (probe.unk1D == 3) {
-            return;
-        }
-        pos.y += 10.0f;
-        if (func_150ADA20() & 1) {
-            func_151D9B8C(0, func_150ADA68() * 4.5f + 15.0f, func_150ADA68() * 100 + 155, probe.geometry, &pos.x, 0x64, 0, 1, 0, arg1, arg2);
-        } else {
-            func_151DAB58(0, func_150ADA68() * D_800AA2CC + D_800AA2D0, func_150ADA68() * 100 + 155, &pos.x, 1, arg1, arg2);
-        }
-        count--;
-        if (count == 0) {
-            break;
-        }
-    }
     }
     base.x = arg0->position.x;
     base.y = arg0->position.y;
