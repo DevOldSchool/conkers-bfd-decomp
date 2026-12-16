@@ -3434,8 +3434,8 @@
     {
       "deferred": {
         "candidate_preserved": true,
-        "current_score": 3893,
-        "reason": "pass 4 first hand candidate: typed jet/ribbon logic complete, frame 0x120 and temp slots as the reference. Left: float register choice before the loop (reference keeps the time step in fs4 and the first position step in fs5; candidate gives fs4/fs5 to two position steps and leaves the time step in memory) and which deltas are stored (reference stores delta1.z, delta2.x/.y; candidate colours all of delta1)",
+        "current_score": 2565,
+        "reason": "pass 5: for(;;) loop with an explicit break adds one uopt block and gives the reference fs4 (time step) / fs5 (first position step); finish 2565 (was 3893). Left: reference keeps delta1.z in memory (0xF8) and delta1.x/.y in f16/f18; candidate colours all three (f14/f16/f18), shifting every later float temp",
         "recorded_revision": "working-tree"
       },
       "overlay": "game",
