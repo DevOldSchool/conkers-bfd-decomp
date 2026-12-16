@@ -77779,7 +77779,7 @@
       "deferred": {
         "candidate_preserved": true,
         "current_score": 1335,
-        "reason": "hand round-42: CURRENT 1335 (from 5050), frame/layout exact; residual: else-branch D_800CC5E8/EC loads colored v0/v1 by uopt where reference keeps them in ugen temps t7/t9 (shifts all later temps by 2), and as1 hoists memcpy args above the D_800C3E90 branch",
+        "reason": "second pass: CURRENT 1335 unchanged; reference keeps the D_800CC5E8/D_800CC5EC loads in ugen temps across the else-branch tests (one load each, not a uopt-coloured CSE and not an as1-merged reload); no natural spelling found, see manual-attempts NOTES.md",
         "recorded_revision": "working-tree"
       },
       "overlay": "game",
