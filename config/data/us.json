@@ -1566,7 +1566,7 @@
         }
       },
       {
-        "address": "0x80099CD8",
+        "address": "0x80099C4C",
         "section": ".rodata.981e0_0",
         "owner": {
           "sources": [
@@ -1576,8 +1576,38 @@
         }
       },
       {
+        "address": "0x80099C90",
+        "section": ".rodata.981e0_44",
+        "owner": {
+          "sources": [
+            "src/game/game_981E0.c",
+            "src/done/game/game_981E0.c"
+          ]
+        }
+      },
+      {
+        "address": "0x80099C98",
+        "section": ".rodata.981e0_4c",
+        "owner": {
+          "sources": [
+            "src/game/game_981E0.c",
+            "src/done/game/game_981E0.c"
+          ]
+        }
+      },
+      {
+        "address": "0x80099CD8",
+        "section": ".rodata.981e0_8c",
+        "owner": {
+          "sources": [
+            "src/game/game_981E0.c",
+            "src/done/game/game_981E0.c"
+          ]
+        }
+      },
+      {
         "address": "0x80099CE8",
-        "section": ".rodata.981e0_10",
+        "section": ".rodata.981e0_9c",
         "owner": {
           "sources": [
             "src/game/game_981E0.c",
@@ -1587,7 +1617,7 @@
       },
       {
         "address": "0x80099D30",
-        "section": ".rodata.981e0_58",
+        "section": ".rodata.981e0_e4",
         "owner": {
           "sources": [
             "src/game/game_981E0.c",
@@ -1597,7 +1627,7 @@
       },
       {
         "address": "0x80099D54",
-        "section": ".rodata.981e0_6c",
+        "section": ".rodata.981e0_f8",
         "owner": {
           "sources": [
             "src/game/game_981E0.c",
@@ -1607,7 +1637,7 @@
       },
       {
         "address": "0x80099D8C",
-        "section": ".rodata.981e0_a4",
+        "section": ".rodata.981e0_130",
         "owner": {
           "sources": [
             "src/game/game_981E0.c",
@@ -1617,7 +1647,7 @@
       },
       {
         "address": "0x80099EAC",
-        "section": ".rodata.981e0_1b0",
+        "section": ".rodata.981e0_23c",
         "owner": {
           "sources": [
             "src/game/game_981E0.c",

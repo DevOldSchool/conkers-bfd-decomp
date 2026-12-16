@@ -19835,17 +19835,16 @@
       "symbol": "func_1506C43C"
     },
     {
-      "deferred": {
-        "candidate_preserved": true,
-        "current_score": 130,
-        "reason": "F4: CURRENT 130 (finish with layout); needs the func_1506C460 rodata layout (build/us/manual-attempts/func_1506C460/p9-func_1506C460-layout.patch), landing only with a match; residual: second func_1505A184 argument temps one ring step apart + one sb scheduling row + alias relocs. See NOTES.md",
-        "recorded_revision": "working-tree"
-      },
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "current_differences": 0,
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 2572,
-          "state": "raw_asm",
+          "state": "matched",
           "symbol": "func_1506C460",
           "vram": "0x1506C460"
         }

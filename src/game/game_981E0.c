@@ -6,7 +6,6 @@
  * Boundary evidence: docs/evidence/boundaries/game/mapping/game_dispatcher_callback_groups.md
  *
  * TODO: Implement these source-unit functions:
- * - func_1506C460
  * - func_1506E46C
  * - func_15072B44
  * - func_1507490C
@@ -884,7 +883,6 @@ extern u8 D_800BE616;
 extern u8 D_800C3E78;
 extern u8 D_800C3E90;
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_1506C460 CURRENT (130) */
 void *func_1506C460(f32 arg0, f32 arg1, f32 arg2, f32 arg3, u8 arg4, s32 arg5, f32 arg6, f32 arg7, f32 *arg8, s32 arg9, s32 arg10)
 {
     Game981E0SpawnActor *actor;
@@ -1093,12 +1091,12 @@ void *func_1506C460(f32 arg0, f32 arg1, f32 arg2, f32 arg3, u8 arg4, s32 arg5, f
         horizontal = sqrtf((delta.z * delta.z) + (delta.x * delta.x));
         pitch = func_150484A0(height, horizontal) * 10430.378f;
         angle = func_1505A630(delta.z, -delta.x, 0);
-        func_1505A184(((s16)(s32) pitch) & 0xFFFF, arg1, 0.0f, &arg1, &arg2, &unusedOut);
+        func_1505A184((s16) pitch, arg1, 0.0f, &arg1, &arg2, &unusedOut);
         arg2 = -arg2;
     }
     actor->unk_7A = angle;
     actor->unk_76 = angle;
-    actor->unk_40 = ((s16) (angle + 0x4000)) * 0.005493164f;
+    actor->unk_40 = ((s16) ((u16) angle + 0x4000)) * 0.005493164f;
     actor->unk_24 = arg3;
     actor->unk_20 = arg2;
     actor->unk_3C = arg1;
@@ -1138,8 +1136,8 @@ void *func_1506C460(f32 arg0, f32 arg1, f32 arg2, f32 arg3, u8 arg4, s32 arg5, f
     actor->unk_14C = arg7;
     actor->unk_150 = arg7;
     actor->unk_66 = ((Game981E0SpawnActor *) D_800D154C)->unk_66 & 0xC;
-    actor->unk_284 = arg10;
     actor->unk_278 = arg5;
+    actor->unk_284 = arg10;
     if ((arg5 == 2) || (arg5 == 18))
     {
         actor->unk_282 = 0x3C;
@@ -1175,10 +1173,6 @@ void *func_1506C460(f32 arg0, f32 arg1, f32 arg2, f32 arg3, u8 arg4, s32 arg5, f
 
     return actor;
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_1506C460 */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_981E0/func_1506C460.s")
-f32 sqrtf(f32);
-#pragma intrinsic(sqrtf)
 void func_150A7960(void *, f32, f32, f32, f32 *, f32 *, f32 *);
 f32 func_150484A0(f32, f32);
 void func_15145974(void *, f32 *, f32 *);
