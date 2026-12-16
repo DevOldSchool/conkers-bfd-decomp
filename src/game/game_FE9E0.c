@@ -4,91 +4,98 @@
 /*
  * Reviewed source unit: src/game/game_FE9E0.c
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_pointer_singletons.md
- *
- * TODO: Implement these source-unit functions:
- * - func_150D1530
- *
- * Unmatched members use generated GLOBAL_ASM placeholders below.
  */
 
 s32 func_1509BE40(s32, s32, s32, ...);
 extern f32 D_800A08D0, D_800A08D4;
 extern s32 D_800BE9F0;
 
-void func_150D1530(void *arg0) {
-    u8 *actor;
-    f32 savedFraction;
-    register f32 fraction;
-    register f32 clamped;
-    register f32 amount;
-    f32 vertical;
-    f32 first, second;
-    s32 result;
+typedef struct GameFE9E0Rider {
+    u8 pad0[0x3C];
+    f32 speed;
+    u8 pad40[0x41];
+    u8 grounded;
+} GameFE9E0Rider;
+typedef struct GameFE9E0Actor {
+    u8 pad0[0x2C];
+    s32 state;
+    u8 pad30[0x54];
     s32 flags;
+    u8 pad88[0xAC];
+    s32 unk_134;
+    u8 pad138[0x58];
+    f32 unk_190;
+    u8 pad194[0x10];
+    f32 width;
+    f32 height;
+    u8 pad1AC[8];
+    s16 unk_1B4;
+    u8 pad1B6[0x2A];
+    s16 unk_1E0;
+    u8 pad1E2[0x5A];
+    u8 mirrored;
+    u8 unk_23D;
+    u8 pad23E[0x10A];
+    f32 unk_348;
+    f32 unk_34C;
+    u8 pad350[0x24];
+    f32 unk_374;
+    u8 pad378[0x58];
+    GameFE9E0Rider *rider;
+    u8 pad3D4[0x21C];
+    s32 unk_5F0;
+} GameFE9E0Actor;
 
-    actor = arg0;
-    if (*(s32 *)(actor + 0x2C) != 0x40) {
-        if (*(s32 *)(actor + 0x5F0) & 0x80) {
-            clamped = 0.0f;
-            amount = *(f32 *)(*(u8 **)(actor + 0x3D0) + 0x3C);
-            if (amount < 0.0f) {
-            } else if (amount > 170.0f) {
-                clamped = 170.0f;
-            } else {
-                clamped = amount;
+void func_150D1530(GameFE9E0Actor *actor) {
+    f32 fraction;
+
+    if (actor->state != 0x40) {
+        if (actor->unk_5F0 & 0x80) {
+            s32 result;
+
+            fraction = actor->rider->speed;
+            fraction = (fraction < 0.0f) ? 0.0f : ((fraction > 170.0f) ? 170.0f : fraction);
+            fraction *= D_800A08D0;
+            if (func_15123934(actor, 8, 0, actor->unk_134, 3)) {
+                actor->flags |= 0x01300080;
+                actor->flags &= ~6;
+                actor->unk_1B4 = 1;
+                actor->unk_1E0 = 2;
             }
-            fraction = clamped * D_800A08D0;
-            savedFraction = fraction;
-            if (func_15123934(actor, 8, 0, *(s32 *)(actor + 0x134), 3)) {
-                flags = *(s32 *)(actor + 0x84) | 0x01300080;
-                *(s32 *)(actor + 0x84) = flags;
-                *(s32 *)(actor + 0x84) = flags & ~6;
-                *(s16 *)(actor + 0x1B4) = 1;
-                *(s16 *)(actor + 0x1E0) = 2;
-            }
-            fraction = savedFraction;
-            vertical = 34.0f * fraction + 75.0f;
-            *(f32 *)(actor + 0x374) = -194.0f * fraction + 280.0f;
-            *(f32 *)(actor + 0x348) = vertical;
-            *(f32 *)(actor + 0x34C) = vertical;
+            actor->unk_374 = -194.0f * fraction + 280.0f;
+            actor->unk_34C = actor->unk_348 = 34.0f * fraction + 75.0f;
             if (D_800BE9F0 == 0x32) {
-                savedFraction = fraction;
-                result = func_1509BE40(4, actor[0x23D] | 0x2000, 0xAC, 0x4027, 0x4035, 0x4036, 0x4037);
+                result = func_1509BE40(4, actor->unk_23D | 0x2000, 0xAC, 0x4027, 0x4035, 0x4036, 0x4037);
             } else {
-                savedFraction = fraction;
-                result = func_1509BE40(5, actor[0x23D] | 0x2000, 0xAC, 0x400A, 0x400B, 0x400C, 0x400D, 0x400E);
+                result = func_1509BE40(5, actor->unk_23D | 0x2000, 0xAC, 0x400A, 0x400B, 0x400C, 0x400D, 0x400E);
             }
             if (result) {
-                *(s32 *)(actor + 0x84) |= 0x10000000;
+                actor->flags |= 0x10000000;
             } else {
-                if ((*(u8 **)(actor + 0x3D0))[0x81]) {
-                    *(f32 *)(actor + 0x190) = -30.0f;
+                if (actor->rider->grounded) {
+                    actor->unk_190 = -30.0f;
                 } else {
-                    *(f32 *)(actor + 0x190) = 123.0f;
+                    actor->unk_190 = 123.0f;
                 }
-                *(s32 *)(actor + 0x84) &= 0xEFFFFFFF;
+                actor->flags &= 0xEFFFFFFF;
             }
-            fraction = savedFraction;
-            amount = D_800A08D4 * fraction + 10.0f;
-            *(f32 *)(actor + 0x1A8) = amount;
-            *(f32 *)(actor + 0x1A4) = amount;
-            if (actor[0x23C]) {
-                first = *(f32 *)(actor + 0x1A4);
-                second = *(f32 *)(actor + 0x1A8);
-                *(f32 *)(actor + 0x1A4) = first;
-                *(f32 *)(actor + 0x1A8) = second;
+            actor->width = actor->height = D_800A08D4 * fraction + 10.0f;
+            if (actor->mirrored) {
+                /* The ROM reloads and re-stores both sizes here (lwc1/lwc1/swc1/swc1 at 0x150D1770). */
+                actor->width = actor->width;
+                actor->height = actor->height;
             }
         } else if (func_151239CC(actor, 3)) {
-            *(f32 *)(actor + 0x1A8) = 0.0f;
-            *(f32 *)(actor + 0x1A4) = 0.0f;
-            *(f32 *)(actor + 0x190) = 0.0f;
+            actor->height = 0.0f;
+            actor->width = 0.0f;
+            actor->unk_190 = 0.0f;
         }
         if (D_800BE9F0 == 0x32) {
             if (func_1509BE40(1, 0x4039, 6, 0x9000)) {
-                *(s32 *)(actor + 0x84) |= 0x1000;
+                actor->flags |= 0x1000;
                 return;
             }
-            *(s32 *)(actor + 0x84) &= ~0x1000;
+            actor->flags &= ~0x1000;
         }
     }
 }

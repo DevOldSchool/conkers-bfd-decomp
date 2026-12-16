@@ -12881,7 +12881,7 @@
         "us": {
           "end": "0xD1810",
           "start": "0xD1530",
-          "state": "raw_asm"
+          "state": "candidate"
         }
       },
       "source": "src/game/game_FE9E0.c"
