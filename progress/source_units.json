@@ -38,15 +38,15 @@
         "func_15002FB4",
         "func_1500310C"
       ],
-      "integration": "mixed",
+      "integration": "c",
       "regions": {
         "us": {
           "end": "0x3120",
           "start": "0xAC0",
-          "state": "candidate"
+          "state": "complete"
         }
       },
-      "source": "src/game/game_2DF70.c"
+      "source": "src/done/game/game_2DF70.c"
     },
     {
       "boundary_evidence": {
