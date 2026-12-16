@@ -3435,7 +3435,7 @@
       "deferred": {
         "candidate_preserved": true,
         "current_score": 2565,
-        "reason": "pass 5: for(;;) loop with an explicit break adds one uopt block and gives the reference fs4 (time step) / fs5 (first position step); finish 2565 (was 3893). Left: reference keeps delta1.z in memory (0xF8) and delta1.x/.y in f16/f18; candidate colours all three (f14/f16/f18), shifting every later float temp",
+        "reason": "round-42 p6: CURRENT 2565 unchanged; delta1.z must stay uncoloured (an unidentified FP range holds f14 in the reference), see build/us/manual-attempts/p6-15196B4C/LEDGER.md and shared notes p6-func_15196B4C.md",
         "recorded_revision": "working-tree"
       },
       "overlay": "game",
