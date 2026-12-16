@@ -7,7 +7,6 @@
  *
  * TODO: Implement these source-unit functions:
  * - func_1502DB84
- * - func_1502F9FC
  *
  * Unmatched members use generated GLOBAL_ASM placeholders below.
  */
@@ -1873,7 +1872,6 @@ void func_1502F948(void *arg0) {
 }
 void *func_150C3160(void *, void *);
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_1502F9FC CURRENT (310) */
 void *func_1502F9FC(Game58F80Command *dl, s32 arg1) {
     Game58F80Actor *actor;
     Game58F80TileExtent **table;
@@ -1881,11 +1879,10 @@ void *func_1502F9FC(Game58F80Command *dl, s32 arg1) {
     s32 kind;
     s32 tile;
     s32 i;
-    u16 uls;
-    u16 ult;
-    u16 lrs;
-    u16 lrt;
-    u16 tileIndex;
+    s32 uls;
+    s32 ult;
+    s32 lrs;
+    s32 lrt;
 
     actor = &GAME58F80_ACTORS[arg1];
     kind = actor->model;
@@ -1906,19 +1903,16 @@ void *func_1502F9FC(Game58F80Command *dl, s32 arg1) {
     table = &D_800C5338[kind];
     if (*table != NULL) {
         for (i = 0; i != 2; i++) {
-            tileIndex = 5 - i;
             extent = &(*table)[tile];
-            uls = GAME58F80_ACTORS[arg1].tileOrigin[0][i] + 2;
-            ult = GAME58F80_ACTORS[arg1].tileOrigin[1][i] + 2;
-            lrs = extent->width * 4 - 2;
-            lrt = extent->height * 4 - 2;
-            { Game58F80Command *g = dl++; g->first = ((uls & 0xFFF) << 12) | 0xF2000000 | (ult & 0xFFF); g->second = ((tileIndex & 7) << 24) | ((lrs & 0xFFF) << 12) | (lrt & 0xFFF); }
+            uls = (u16)(GAME58F80_ACTORS[arg1].tileOrigin[0][i] + 2);
+            ult = (u16)(GAME58F80_ACTORS[arg1].tileOrigin[1][i] + 2);
+            lrs = (u16)(extent->width * 4 - 2);
+            lrt = (u16)(extent->height * 4 - 2);
+            { Game58F80Command *g = dl++; g->first = (((u16)uls & 0xFFF) << 12) | 0xF2000000 | ((u16)ult & 0xFFF); g->second = (((5 - i) & 7) << 24) | (((u16)lrs & 0xFFF) << 12) | ((u16)lrt & 0xFFF); }
         }
     }
     return dl;
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_1502F9FC */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_58F80/func_1502F9FC.s")
 extern u8 D_800C35EA;
 extern u8 D_800C3638;
 extern u16 D_800C5A90[];
