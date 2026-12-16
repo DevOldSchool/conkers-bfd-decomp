@@ -394,10 +394,17 @@ def reference_tables(assembly: str, code: bytes, data: bytes,
                 # proof supplied by this recognizer.
                 if extended:
                     guard_address = start + guard_index * 4
+                    branch_address = start + branch_index * 4
                     dispatch_end = start + (index + 2) * 4  # jr delay slot
+                    # func_15065A5C: as1 copies the guard into the delay slot
+                    # of a bc1fl that targets the bound branch, so that entry
+                    # recomputes the same bound from the same index register
+                    # (the joined shape's rule). Any other entry still fails.
                     if (guard_index and is_transfer(words[guard_index - 1], guard_address - 4)
                             or any(target is not None and guard_address < target <= dispatch_end
-                                   for target in direct_edges)):
+                                   and not (target == branch_address and i + 1 < len(words)
+                                            and words[i + 1] == guard)
+                                   for i, target in enumerate(direct_edges))):
                         continue
                 protected = {rs(guard), rt(guard)}
                 if any(not (independent_word(word, protected)
