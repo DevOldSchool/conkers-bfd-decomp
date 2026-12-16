@@ -86973,17 +86973,16 @@
       "symbol": "func_150BCFB8"
     },
     {
-      "deferred": {
-        "candidate_preserved": true,
-        "current_score": 325,
-        "reason": "CURRENT 325 register-only: ugen temp FIFO shows 4 hidden temps (t8,t9,t3,t2) held across the flags OR chain in the reference; layout/frame/literals/rodata mapping all match",
-        "recorded_revision": "working-tree"
-      },
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "current_differences": 0,
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 1744,
-          "state": "raw_asm",
+          "state": "matched",
           "symbol": "func_150BD070",
           "vram": "0x150BD070"
         }

@@ -4,11 +4,6 @@
 /*
  * Reviewed source unit: src/game/game_E8C10.c
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_dense_pointer_families_continued.md
- *
- * TODO: Implement these source-unit functions:
- * - func_150BD070
- *
- * Unmatched members use generated GLOBAL_ASM placeholders below.
  */
 
 typedef struct GameE8C10Particle {
@@ -60,11 +55,6 @@ typedef struct GameE8C10Particle {
 
 f32 func_150ADA68(void);
 void *func_15132A4C(void *, s32, s32, s32, u8, s32);
-extern f32 D_8009FE94;
-extern f32 D_8009FE98;
-extern f32 D_8009FE9C;
-extern f32 D_8009FEA0;
-extern f32 D_8009FEA4;
 
 s32 func_150BB760(u8 *arg0) {
     GameE8C10Particle particle;
@@ -135,8 +125,8 @@ s32 func_150BB760(u8 *arg0) {
             speed = func_150ADA68() * 5.0f + 3.0f;
             velocityX = headingCosine * speed;
             velocityZ = headingSine * speed;
-            size = func_150ADA68() * D_8009FE94 + D_8009FE98;
-            distance = func_150ADA68() * D_8009FE9C + D_8009FEA0;
+            size = func_150ADA68() * 0.05f + 0.01f;
+            distance = func_150ADA68() * 0.05f + 0.01f;
             particle.field8 = size;
             particle.fieldC = distance;
             particle.field0 = (size + distance) * 0.5f;
@@ -152,7 +142,7 @@ s32 func_150BB760(u8 *arg0) {
             particle.field40 = 25.0f - func_150ADA68() * 50.0f;
             particle.field44 = 25.0f - func_150ADA68() * 50.0f;
             particle.field54 = (func_150ADA20() & 0x1F) + 0x3C;
-            particle.field4 = func_150ADA68() * D_8009FEA4 + 0.25f;
+            particle.field4 = func_150ADA68() * 0.2f + 0.25f;
             func_15132A4C(&particle, 3, 0xFF, 0, 0xFF, 0);
         }
     }
@@ -696,13 +686,12 @@ s32 func_150BCBBC(u8 *arg0) {
         }
     }
 }
-extern f32 D_8009FEF8;
 
 s32 func_150BCFB8(void *arg0, s32 arg1, s32 arg2, s32 arg3, f32 arg4) {
     f32 temp_fv0;
     f32 temp_fv1;
 
-    *(f32 *)((u8 *)arg0 + 0x3C) = (f32) ((*(f32 *)((u8 *)arg0 + 0x10) * D_8009FEF8) + arg4);
+    *(f32 *)((u8 *)arg0 + 0x3C) = (f32) ((*(f32 *)((u8 *)arg0 + 0x10) * 1.1f) + arg4);
     if (-2.0f < (temp_fv0 = *(f32 *)((u8 *)arg0 + 0x48))) {
         *(f32 *)((u8 *)arg0 + 0x44) = 0.0f;
         *(s32 *)((u8 *)arg0 + 0x60) = (s32) (*(s32 *)((u8 *)arg0 + 0x60) & ~0x6F);
@@ -820,7 +809,6 @@ void func_1514470C(void *, Vec3f *);
 void *func_1513264C(void *, s32, s32, void *, s32, u8, s32);
 void func_151D5334(void *, f32, f32, f32, u8, u8, s32);
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_150BD070 CURRENT (325) */
 void func_150BD070(u8 owner, s32 list) {
     GameE8C10Zone *zones[2];
     const u8 ids[2] = { 0x4C, 0x4D };
@@ -899,7 +887,7 @@ void func_150BD070(u8 owner, s32 list) {
             smoke.field20 = 7;
             smoke.field24 = 1.012537f;
             smoke.field3C = D_800A5480;
-            smoke.flags = 7 | ((func_150ADA20() & 1) ? 0x40 : 0) | ((func_150ADA20() & 1) ? 0x80 : 0) | 0xCE00 | 0x20000 | 0x800000;
+            smoke.flags = 7 | ((func_150ADA20() & 1) ? 0x40 : 0) | ((func_150ADA20() & 1) ? 0x80 : 0) | 0x8000 | 0x4000 | 0x800 | 0x400 | 0x200 | 0x20000 | 0x800000;
             smoke.field5C = 0;
             smoke.field60 = 8;
             smoke.field61 = 6;
@@ -936,8 +924,6 @@ void func_150BD070(u8 owner, s32 list) {
         }
     }
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_150BD070 */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_E8C10/func_150BD070.s")
 f32 func_150ADA68(void);
 void func_15143134(f32 *, f32 *, s32);
 void func_1514C470(f32, f32, f32, f32, f32, f32, f32, s32, s32, f32, s32, u8);
