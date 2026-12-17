@@ -9,7 +9,16 @@
  * - func_15065A5C
  *
  * Unmatched members use generated GLOBAL_ASM placeholders below.
+ *
+ * Original object compiled with a raised -Olimit: at IDO's default threshold
+ * uopt leaves func_15065A5C unoptimised ("this procedure not optimized because
+ * it exceeds size threshold; to optimize this procedure, use -Olimit option
+ * with value >= 1362"), while the ROM code is optimised (arg0 held in $s0,
+ * $s0-$s3 saved, frame 0x158). The other members are under the default and
+ * compile identically. Maintainer-approved 2026-12-17; evidence in the
+ * boundary document above.
  */
+/* CONKER_COMPILE_WITH: -Olimit 2000 */
 
 typedef struct Game90840Inner {
     u8 pad0[8];
