@@ -81,8 +81,9 @@ void func_150D1530(GameFE9E0Actor *actor) {
             }
             actor->width = actor->height = D_800A08D4 * fraction + 10.0f;
             if (actor->mirrored) {
-                /* The ROM reloads and re-stores both sizes here (lwc1/lwc1/swc1/swc1 at 0x150D1770). */
+                // rom-evidence: lwc1/swc1 reload and re-store of width at 0x150D1770
                 actor->width = actor->width;
+                // rom-evidence: lwc1/swc1 reload and re-store of height at 0x150D1770
                 actor->height = actor->height;
             }
         } else if (func_151239CC(actor, 3)) {

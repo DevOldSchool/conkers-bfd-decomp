@@ -360,7 +360,7 @@ segments:
       - [0xD08C0, c, done/game/game_FDD70]
       - [0xD0E90, c, done/game/game_FE340]
       - [0xD13A0, c, done/game/game_FE850]
-      - [0xD1530, c, game/game_FE9E0]
+      - [0xD1530, c, done/game/game_FE9E0]
       - [0xD1810, c, done/game/game_FECC0]
       - [0xD1B40, c, done/game/game_FEFF0]
       - [0xD1C30, c, done/game/game_FF0E0]

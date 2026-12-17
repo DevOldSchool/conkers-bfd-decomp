@@ -12876,15 +12876,15 @@
       "functions": [
         "func_150D1530"
       ],
-      "integration": "mixed",
+      "integration": "c",
       "regions": {
         "us": {
           "end": "0xD1810",
           "start": "0xD1530",
-          "state": "candidate"
+          "state": "complete"
         }
       },
-      "source": "src/game/game_FE9E0.c"
+      "source": "src/done/game/game_FE9E0.c"
     },
     {
       "boundary_evidence": {

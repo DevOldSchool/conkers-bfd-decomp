@@ -72163,7 +72163,7 @@
           "vram": "0x150D1530"
         }
       },
-      "source": "src/game/game_FE9E0.c",
+      "source": "src/done/game/game_FE9E0.c",
       "symbol": "func_150D1530"
     },
     {
