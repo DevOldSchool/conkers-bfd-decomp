@@ -824,9 +824,11 @@ the original object was built with a raised limit. The flag changes nothing for
 functions under the default, so the unit's other matched functions must stay
 byte-identical (`./conker probe --unit`). It needs the same maintainer approval
 and boundary-document evidence: the `uopt` warning at the default limit and the
-optimised reference code. No unit carries it yet; `func_1504CB98`
-(`src/game/game_79F10.c`) and `func_15065A5C` (`src/game/game_90840.c`) are the
-known cases, and a probe variant that includes the directive is compiled with it.
+optimised reference code. Two units carry it, both with `-Olimit 2000` and both
+approved by the maintainer on 2026-12-17: `src/game/game_79F10.c` (for
+`func_1504CB98`) and `src/game/game_90840.c` (for `func_15065A5C`), with their
+evidence in the units' boundary documents. A probe variant that includes the
+directive is compiled with it.
 
 ## Automation
 
