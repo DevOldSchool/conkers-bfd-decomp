@@ -10,7 +10,15 @@
  * - func_150511E8
  *
  * Unmatched members use generated GLOBAL_ASM placeholders below.
+ *
+ * Original object compiled with a raised uopt size limit: at the default
+ * -Olimit 1000 uopt leaves the 18,000-byte func_1504CB98 unoptimised (it warns
+ * "this procedure not optimized because it exceeds size threshold"), but the
+ * raw body is optimised (0x1C0 frame, only $s0 and $f20 callee-saved, values
+ * kept in registers across blocks). Approved 2026-12-17; evidence in the
+ * boundary document above.
  */
+/* CONKER_COMPILE_WITH: -Olimit 2000 */
 
 void func_15058EA4(void *, f32, f32, f32, f32, f32, f32);
 
