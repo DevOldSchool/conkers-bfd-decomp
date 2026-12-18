@@ -20478,8 +20478,8 @@
     {
       "deferred": {
         "candidate_preserved": true,
-        "current_score": 3639,
-        "reason": "Manual typed translation of 400-byte US span reached CURRENT (3639); raw frame 0x30 versus emitted 0x40, with 14 register, 37 operand, 8 control-flow, 16 missing/extra, 9 stack differences. m2c-shaped locals and corrected switch fallthrough plateaued; no further source-backed hypothesis.",
+        "current_score": 2114,
+        "reason": "CURRENT (2114), improved from 3639 by holding the masked sound id in temp_v0 instead of a separate temp_v1. Remaining differences are stack, register and scheduling differences.",
         "recorded_revision": "working-tree"
       },
       "overlay": "game",
