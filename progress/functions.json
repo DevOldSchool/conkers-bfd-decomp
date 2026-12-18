@@ -78396,8 +78396,8 @@
     {
       "deferred": {
         "candidate_preserved": true,
-        "current_score": 1179,
-        "reason": "Source-supported 0x38-byte segment record with coherent fields, real random draw order and full-width arg14 followed by explicit byte conversion. Valid CURRENT 1179; lower narrow-formal scores are withdrawn. Preserve supported packet semantics rather than ABI narrowing or artificial storage.",
+        "current_score": 739,
+        "reason": "CURRENT (739), improved from 1179 by typing the last parameter as u8 (the function has no C caller to constrain it). Lower permuter scores reused unrelated variables to hold copies and constants and were not used.",
         "recorded_revision": "working-tree"
       },
       "overlay": "game",

@@ -122,10 +122,10 @@ extern u8 D_800918A0[];
 extern f32 D_800A8D14;
 extern f32 D_800A8D18;
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_151A0C0C CURRENT (1179) */
+#if 0 /* CONKER_DEFERRED_CANDIDATE func_151A0C0C CURRENT (739) */
 s32 func_151A0C0C(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4,
                   s32 arg5, s32 arg6, s32 arg7, s32 arg8, s32 arg9,
-                  s32 arg10, s32 arg11, s32 arg12, s32 arg13, s32 arg14) {
+                  s32 arg10, s32 arg11, s32 arg12, s32 arg13, u8 arg14) {
     Game1CDEC0Particle particle;
     s16 angle;
     f32 sinAngle;
@@ -157,10 +157,10 @@ s32 func_151A0C0C(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4,
     particle.fieldC = 0;
     particle.fieldE = 0;
     particle.x = (s32)arg2;
-    particle.red = particle.green = particle.blue = D_8008F8D0[arg11];
     particle.y = (s32)arg3;
     particle.z = (s32)arg4;
     particle.fractionX = particle.fractionY = particle.fractionZ = (s32)(arg2 * 256.0f);
+    particle.red = particle.green = particle.blue = D_8008F8D0[arg11];
     switch (arg11) {
         case 0:
             particle.descriptor = D_800918A0;
