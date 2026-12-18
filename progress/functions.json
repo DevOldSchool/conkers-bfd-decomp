@@ -14362,8 +14362,8 @@
     {
       "deferred": {
         "candidate_preserved": true,
-        "current_score": 993,
-        "reason": "Improved fresh1702/stored1833 to993 with explicit clear backedge, actual common buffer address and shared index across loops; raw SLTI/BNEZ and S0 recovered. Register-volatile helper result regressed1133/frame48/extraSW; best993 restored. Remaining compiler-eliminated unused S1 result save, seven-vs-eight saved registers/stack slots and clear scratch GPRs. No fabricated consumers or padding; four revisions plus restore, deferred-exact-20261005.",
+        "current_score": 275,
+        "reason": "CURRENT (275), improved from 993 with both loops written as plain for loops over the actual globals and the buffer pointer and first offset held in named locals. Remaining differences are register and scheduling differences. Lower permuter scores changed behaviour and were not used.",
         "recorded_revision": "working-tree"
       },
       "overlay": "game",

@@ -300,39 +300,27 @@ void func_15006BEC(s32 slot) {
     }
 }
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_1500707C CURRENT (993) */
+#if 0 /* CONKER_DEFERRED_CANDIDATE func_1500707C CURRENT (275) */
 void func_1500707C(s32 arg0) {
-    s32 i;
     s32 index;
-    s32 next_index;
-    s32 unused;
-    u8 *flags;
-    u8 *entry;
     u32 buffer;
+    u16 offset;
+    u8 *bytes;
 
     buffer = (u32)&D_800BE358;
-    index = 0;
-clear_loop:
-    entry = (u8 *)(buffer + index);
-    index++;
-    *entry = 0xFF;
-    if (index < 8) {
-        goto clear_loop;
+    bytes = (u8 *)buffer;
+    for (index = 0; index < 8; index++) {
+        ((u8 *)buffer)[index] = 0xFF;
     }
     func_10024F10();
-    flags = (u8 *)D_800BE3D8;
-    index = 0;
     if (D_8002AC5C == 0) {
-        do {
-            i = (index * 0x10) + 4;
-            if (arg0 == *(s8 *)flags) {
-                next_index = i + 1;
-                unused = func_151DD4E0(D_800BE900, i & 0xFF, (u8 *)buffer);
-                func_151DD4E0(D_800BE900, next_index & 0xFF, (u8 *)buffer);
+        for (index = 0; index < 4; index++) {
+            if (arg0 == D_800BE3D8[index]) {
+                offset = index * 0x10 + 4;
+                func_151DD4E0(D_800BE900, offset, bytes);
+                func_151DD4E0(D_800BE900, index * 0x10 + 5, bytes);
             }
-            index++;
-            flags++;
-        } while (index != 4);
+        }
     }
 }
 #endif /* CONKER_DEFERRED_CANDIDATE func_1500707C */
