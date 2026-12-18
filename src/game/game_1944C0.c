@@ -656,6 +656,151 @@ void func_15167E0C(Game1944C0MovingEffect *arg0) {
         func_1516972C(arg0);
     }
 }
+typedef struct {
+    s16 x, y, z;
+    s16 width, height;
+    u8 pad0A[3];
+    u8 flip;
+    u8 pad0E[2];
+} Game1944C0Sprite;
+
+typedef struct {
+    u32 frames;
+    u8 pad4[6];
+    u8 type;
+} Game1944C0SpriteResource;
+
+typedef struct {
+    u8 pad0[0x10];
+    Game1944C0SpriteResource *resource;
+    s32 combine;
+    s32 angle;
+    s16 frame;
+    u8 pad1E[2];
+    s16 x, y, z;
+    u8 pad26[0xE];
+    s16 width, height;
+    u8 pad38[4];
+    u8 prim[4];
+    u8 env[3];
+    u8 pad43;
+    u16 flags;
+} Game1944C0SpriteState;
+
+extern void *D_800DBFF0;
+extern s32 D_800D2C9C;
+extern u8 D_800907FC[];
+extern u8 D_8009053C[];
+extern f32 D_800A6CA0;
+extern f32 D_800A6CA4;
+void *func_1513F4E4(void *, u8, u8 *);
+void *func_15142B7C(void *, s32, s32);
+void *func_15142C10(void *, s32, s32, s32, s32, u8 *);
+void *func_15142CF0(void *, s32, s32, s32, s32, s32, s32, u8 *);
+f32 fabsf(f32);
+#pragma intrinsic(fabsf)
+
+#if 0 /* CONKER_DEFERRED_CANDIDATE func_15168118 CURRENT (5698) */
+void *func_15168118(void *gdl, void *arg1, s16 arg2) {
+    f32 angle;
+    u8 sync;
+    Game1944C0Sprite sprite;
+    u8 blue;
+    s32 height;
+    u8 green;
+    u32 data;
+    u8 red;
+    s32 spanWidth;
+    s32 width;
+    Game1944C0Flags *flags;
+    u8 entry;
+    u8 mode;
+    u32 texture;
+
+    sprite.flip = 0;
+    if (((Game1944C0SpriteState *)arg1)->flags & 4) {
+        sprite.flip = 1;
+    }
+    if (((Game1944C0SpriteState *)arg1)->flags & 8) {
+        sprite.flip |= 2;
+    }
+    sync = 1;
+    data = ((Game1944C0SpriteState *)arg1)->resource->frames;
+    if (data < 0x10000000U) {
+        texture = data;
+    } else {
+        texture = ((u32 *)data)[((Game1944C0SpriteState *)arg1)->frame >> 8];
+    }
+    gdl = (void *)func_15142E24((s32)gdl, (s32)((Game1944C0SpriteState *)arg1)->resource, ((Game1944C0SpriteState *)arg1)->frame << 8, 2, 0x100, 0x100,
+                                texture, 5, (s32)&sprite, &sync, 3);
+    sprite.x = ((Game1944C0SpriteState *)arg1)->x;
+    sprite.y = ((Game1944C0SpriteState *)arg1)->y;
+    sprite.z = ((Game1944C0SpriteState *)arg1)->z;
+    width = ((Game1944C0SpriteState *)arg1)->width;
+    if (width < 0) {
+        angle = fabsf(*(f32 *)((u8 *)D_800DBFF0 + arg2 * 0x9A0 + 0x380) + (f32)(((Game1944C0SpriteState *)arg1)->angle & 0xFF) * 1.40625f);
+        while (angle >= 360.0f) {
+            angle -= 360.0f;
+        }
+        if (angle >= 180.0f) {
+            angle -= 180.0f;
+        }
+        if (angle >= 90.0f) {
+            angle = 180.0f - angle;
+        }
+        width = width * angle * D_800A6CA0;
+        if (width < 0x400) {
+            width = 0x400;
+        }
+    }
+    sprite.width = width;
+    height = ((Game1944C0SpriteState *)arg1)->height;
+    if (height < 0) {
+        spanWidth = ((Game1944C0SpriteState *)arg1)->width < 0 ? 0 : ((Game1944C0SpriteState *)arg1)->width;
+        height = fabsf(*(f32 *)((u8 *)D_800DBFF0 + arg2 * 0x9A0 + 0x388)) * (spanWidth + height) * D_800A6CA4 - height;
+    }
+    sprite.height = height;
+    if (((Game1944C0SpriteState *)arg1)->flags & 0x100) {
+        mode = (u32)(((Game1944C0SpriteState *)arg1)->combine & 0xFFFF0000) >> 16;
+        entry = ((Game1944C0SpriteState *)arg1)->combine;
+        gdl = func_1513F4E4(func_15142B7C(gdl, 5, 0), mode, &sync);
+        flags = &D_800A4AC8[entry];
+        gdl = func_15142FBC(gdl, ((((Game1944C0SpriteState *)arg1)->flags & 0x200) ? 0x100000 : 0) | D_800D2C9C | 0x2CA0,
+                            flags->word1 | flags->word0 | 4, &sync);
+    } else if (((Game1944C0SpriteState *)arg1)->resource->type != 5) {
+        gdl = func_15142FBC(func_1513F4E4(gdl, 0xD, &sync), D_800D2C9C | 0x2CA0,
+                            D_800A4AC8[3].word0 | D_800A4AC8[3].word1 | 4, &sync);
+    } else if (((Game1944C0SpriteState *)arg1)->resource->type == 3) {
+        gdl = func_15142FBC(func_1513F4E4(gdl, 0xE, &sync), D_800D2C9C | 0x2CA0,
+                            D_800A4AC8[3].word0 | D_800A4AC8[3].word1 | 4, &sync);
+    } else if (((Game1944C0SpriteState *)arg1)->flags & 0x10) {
+        gdl = func_15142FBC(func_1513F4E4(gdl, 0xD, &sync), D_800D2C9C | 0x2CA0,
+                            D_800A4AC8[18].word0 | D_800A4AC8[18].word1 | 4, &sync);
+    } else {
+        gdl = func_15142FBC(func_1513F4E4(gdl, 0xF, &sync), D_800D2C9C | 0x100000 | 0x2CA0,
+                            D_800A4AC8[17].word0 | D_800A4AC8[17].word1 | 4, &sync);
+    }
+    gdl = func_15142CF0(gdl, 1, 0, ((Game1944C0SpriteState *)arg1)->prim[0], ((Game1944C0SpriteState *)arg1)->prim[1], ((Game1944C0SpriteState *)arg1)->prim[2], ((Game1944C0SpriteState *)arg1)->prim[3], &sync);
+    if (((Game1944C0SpriteState *)arg1)->flags & 1) {
+        red = ((Game1944C0SpriteState *)arg1)->env[0];
+        green = ((Game1944C0SpriteState *)arg1)->env[1];
+        blue = ((Game1944C0SpriteState *)arg1)->env[2];
+    } else if ((u8 *)((Game1944C0SpriteState *)arg1)->resource == D_800907FC) {
+        red = 0x80;
+        green = 0x80;
+        blue = 0xFF;
+    } else if ((u8 *)((Game1944C0SpriteState *)arg1)->resource == D_8009053C) {
+        red = 0xFF;
+        green = 0xFF;
+        blue = 0xFF;
+    } else {
+        red = 0;
+        green = 0;
+        blue = 0;
+    }
+    return (void *)func_15095760(func_15142C10(gdl, red, green, blue, 0, &sync), &sprite.x);
+}
+#endif /* CONKER_DEFERRED_CANDIDATE func_15168118 */
 #pragma GLOBAL_ASM("asm/nonmatchings/game_1944C0/func_15168118.s")
 extern u8 *D_8008CA4C[];
 

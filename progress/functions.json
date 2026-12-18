@@ -13548,6 +13548,12 @@
       "symbol": "func_15167E0C"
     },
     {
+      "deferred": {
+        "candidate_preserved": true,
+        "current_score": 5698,
+        "reason": "CURRENT (5698) improved from 7838 by naming the clamped sprite width; display-list sprite setup. The call sequence, branches and the sprite struct fields written at 0x94(sp) are reproduced. Remaining: the reference frame is 0xa8 against the candidate 0x90, the frame-table lookup keeps the table word in v0/t0 with the 0x10000000 constant in v1, and integer register numbering differs throughout. Padding the frame to 0xa8 only reaches about 7481, so the frame is not the only gap. A natural permute found no other legitimate improvement. Later steps from 6379 to 5698 came from reordering the local declarations.",
+        "recorded_revision": "working-tree"
+      },
       "overlay": "game",
       "regions": {
         "us": {
