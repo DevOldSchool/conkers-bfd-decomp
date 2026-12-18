@@ -72114,8 +72114,8 @@
     {
       "deferred": {
         "candidate_preserved": true,
-        "current_score": 1520,
-        "reason": "Valid typed first-pass candidate CURRENT 1520 after two finish attempts (initial 1842). Redundant-temporary elimination reduced frame 0x80 to 0x68; raw frame 0x60. Remaining differences: stack homes, conditional global-base hoisting, register allocation, and explicit MIPS shift-count mask. One-pointer func_15052590 ABI follows matched definition. No permutations. Next hypothesis: scope heading/state/index temporaries to disjoint phases; do not invent dummy arguments or remove shift mask without invariant evidence.",
+        "current_score": 358,
+        "reason": "CURRENT (358), improved from 1520 with a block-local angle float, a named shift count, a chained assignment through unk7A and sp50 declared after var_v0. Remaining differences are stack, register and scheduling differences. A later step from 462 to 398 came from reordering the local declarations.",
         "recorded_revision": "working-tree"
       },
       "overlay": "game",
