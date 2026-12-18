@@ -44,7 +44,7 @@ f32 func_15144528(f32, f32, f32);
 extern f32 D_800AB0A8, D_800AB0AC;
 extern s32 D_800BE9E4;
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_151D15D0 CURRENT (1558) */
+#if 0 /* CONKER_DEFERRED_CANDIDATE func_151D15D0 CURRENT (1281) */
 s32 func_151D15D0(u8 *arg0) {
     Game1FEA80TrailState *state;
     Game1FEA80TrailPoint *points;
@@ -53,23 +53,24 @@ s32 func_151D15D0(u8 *arg0) {
     Game1FEA80TrailPoint *current;
     f32 length;
     register f32 x;
-    f32 z;
     f32 previousInverse;
+    f32 z;
     Game1FEA80Vec2 nextDirection;
     Game1FEA80Vec2 previousDirection;
-    s16 index, previous;
+    s16 index;
+    s16 previous;
     f32 currentInverse;
     Game1FEA80Vec2 normal;
-    volatile f32 magnitude;
-    Game1FEA80TrailPoint *older;
-    register u8 *owner;
     f32 inverse;
+    register u8 *owner;
+    Game1FEA80TrailPoint *older;
+    volatile f32 magnitude;
 
     state = *(Game1FEA80TrailState **)(arg0 + 0x98);
     points = *(Game1FEA80TrailPoint **)(arg0 + 0x94);
     ownerBase = state->owner;
+    owner = ownerBase + 0x28;
     if (D_800BE9E4 > 0) {
-        owner = ownerBase + 0x28;
         *(Vec3f *)(arg0 + 0x10) = *(Vec3f *)(owner + 0x18);
         *(u16 *)(arg0 + 0x1E) |= 4;
         current = points + *(s8 *)(arg0 + 0x2E);
