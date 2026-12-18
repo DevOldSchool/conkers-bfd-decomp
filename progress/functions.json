@@ -29457,6 +29457,12 @@
       "symbol": "func_1513FA70"
     },
     {
+      "deferred": {
+        "candidate_preserved": true,
+        "current_score": 7523,
+        "reason": "CURRENT (7523) improved from 8202 by computing view.y in two steps; first typed candidate modelled on the matched beam builder func_150D2D6C (game_FFBA0): frame 0x98 and every named stack home (vertices 0x94, result 0x90, delta 0x80, end 0x74, middle 0x68, view 0x5C, side 0x50, width 0x44, fresh 0x43) and the instruction order through the cross product and normalisation match. Remaining: the reference reloads the vertex pointer from 0x94(sp) only for some vertices (if-branch: first vertex only; else-branch: first, and the y/z/flag fields of the last two) and precomputes vertices+0x20/+0x30, while the candidate reloads after every field store; plus float register numbering at the width/length products. Natural permutes found no other improvement that preserves behaviour. The in-unit prototype now returns void * and takes u8 arg1.",
+        "recorded_revision": "working-tree"
+      },
       "overlay": "game",
       "regions": {
         "us": {
