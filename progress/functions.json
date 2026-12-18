@@ -60796,8 +60796,8 @@
     {
       "deferred": {
         "candidate_preserved": true,
-        "current_score": 4654,
-        "reason": "CURRENT 4654 after three focused comparisons and two bounded probe batches. Matrix ABI, four-link interpolation and normalized direction recovered; original 0x178 frame and named buffer offsets agree. Matrix-base caching, normal temporary spills, FP allocation and instruction scheduling remain. No shared dependency changes.",
+        "current_score": 4460,
+        "reason": "CURRENT (4460), improved from 4654 by inverting the first-segment test and declaring the floats separately. Remaining differences are stack, register and scheduling differences.",
         "recorded_revision": "working-tree"
       },
       "overlay": "game",
