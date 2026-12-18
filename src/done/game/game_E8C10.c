@@ -4,11 +4,6 @@
 /*
  * Reviewed source unit: src/game/game_E8C10.c
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_dense_pointer_families_continued.md
- *
- * TODO: Implement these source-unit functions:
- * - func_150BD070
- *
- * Unmatched members use generated GLOBAL_ASM placeholders below.
  */
 
 typedef struct GameE8C10Particle {
@@ -60,11 +55,6 @@ typedef struct GameE8C10Particle {
 
 f32 func_150ADA68(void);
 void *func_15132A4C(void *, s32, s32, s32, u8, s32);
-extern f32 D_8009FE94;
-extern f32 D_8009FE98;
-extern f32 D_8009FE9C;
-extern f32 D_8009FEA0;
-extern f32 D_8009FEA4;
 
 s32 func_150BB760(u8 *arg0) {
     GameE8C10Particle particle;
@@ -135,8 +125,8 @@ s32 func_150BB760(u8 *arg0) {
             speed = func_150ADA68() * 5.0f + 3.0f;
             velocityX = headingCosine * speed;
             velocityZ = headingSine * speed;
-            size = func_150ADA68() * D_8009FE94 + D_8009FE98;
-            distance = func_150ADA68() * D_8009FE9C + D_8009FEA0;
+            size = func_150ADA68() * 0.05f + 0.01f;
+            distance = func_150ADA68() * 0.05f + 0.01f;
             particle.field8 = size;
             particle.fieldC = distance;
             particle.field0 = (size + distance) * 0.5f;
@@ -152,7 +142,7 @@ s32 func_150BB760(u8 *arg0) {
             particle.field40 = 25.0f - func_150ADA68() * 50.0f;
             particle.field44 = 25.0f - func_150ADA68() * 50.0f;
             particle.field54 = (func_150ADA20() & 0x1F) + 0x3C;
-            particle.field4 = func_150ADA68() * D_8009FEA4 + 0.25f;
+            particle.field4 = func_150ADA68() * 0.2f + 0.25f;
             func_15132A4C(&particle, 3, 0xFF, 0, 0xFF, 0);
         }
     }
@@ -696,13 +686,12 @@ s32 func_150BCBBC(u8 *arg0) {
         }
     }
 }
-extern f32 D_8009FEF8;
 
 s32 func_150BCFB8(void *arg0, s32 arg1, s32 arg2, s32 arg3, f32 arg4) {
     f32 temp_fv0;
     f32 temp_fv1;
 
-    *(f32 *)((u8 *)arg0 + 0x3C) = (f32) ((*(f32 *)((u8 *)arg0 + 0x10) * D_8009FEF8) + arg4);
+    *(f32 *)((u8 *)arg0 + 0x3C) = (f32) ((*(f32 *)((u8 *)arg0 + 0x10) * 1.1f) + arg4);
     if (-2.0f < (temp_fv0 = *(f32 *)((u8 *)arg0 + 0x48))) {
         *(f32 *)((u8 *)arg0 + 0x44) = 0.0f;
         *(s32 *)((u8 *)arg0 + 0x60) = (s32) (*(s32 *)((u8 *)arg0 + 0x60) & ~0x6F);
@@ -719,7 +708,222 @@ s32 func_150BCFB8(void *arg0, s32 arg1, s32 arg2, s32 arg3, f32 arg4) {
     }
     return 1;
 }
-#pragma GLOBAL_ASM("asm/nonmatchings/game_E8C10/func_150BD070.s")
+typedef struct GameE8C10Zone {
+    s16 x;
+    s16 y;
+    s16 z;
+    u8 pad6[0x2E];
+} GameE8C10Zone;
+
+typedef struct GameE8C10Spawn {
+    f32 field00;
+    f32 field04;
+    f32 field08;
+    f32 field0C;
+    Vec3f angles;
+    Vec3f scale;
+    Vec3f position;
+    Vec3f velocity;
+    Vec3f field40;
+    f32 field4C;
+    s32 field50;
+    s16 field54;
+    s16 field56;
+    u8 field58;
+    u8 pad59[0x3];
+    s32 field5C;
+    u8 field60;
+    u8 field61;
+    u8 field62;
+    u8 field63;
+    u8 field64;
+    u8 field65;
+    u8 field66;
+    u8 field67;
+    u8 field68;
+    s8 field69;
+    u8 field6A;
+    u8 pad6B;
+    s32 field6C;
+    u8 field70;
+    u8 pad71;
+    s16 field72;
+    s16 field74;
+    u8 pad76[0x2];
+    s32 field78;
+    u8 pad7C[0x4];
+} GameE8C10Spawn;
+
+typedef struct GameE8C10Smoke {
+    s32 field00;
+    s32 field04;
+    s16 field08;
+    s16 field0A;
+    s32 field0C;
+    s32 field10;
+    u8 field14;
+    u8 field15;
+    u8 field16;
+    u8 field17;
+    u8 field18;
+    u8 field19;
+    u8 field1A;
+    u8 field1B;
+    u8 field1C;
+    u8 field1D;
+    s16 field1E;
+    s16 field20;
+    s16 field22;
+    f32 field24;
+    f32 field28;
+    f32 field2C;
+    Vec3f position;
+    Vec3f field3C;
+    Vec3f velocity;
+    f32 field54;
+    s32 flags;
+    s32 field5C;
+    u8 field60;
+    u8 field61;
+    u8 field62;
+    s8 field63;
+    s8 field64;
+    u8 field65;
+    u8 field66;
+    u8 pad67;
+    s16 field68;
+    u8 pad6A[0x2];
+    f32 field6C;
+} GameE8C10Smoke;
+
+typedef struct GameE8C10SmokeObject {
+    u8 padding[0xA8];
+    f32 scale;
+} GameE8C10SmokeObject;
+
+extern GameE8C10Zone *D_800D3098;
+extern Vec3f D_800A5480;
+void *func_10022EC0(void *, const void *, u32);
+void func_15143794(s16, s16, f32, void *);
+void func_1514470C(void *, Vec3f *);
+void *func_1513264C(void *, s32, s32, void *, s32, u8, s32);
+void func_151D5334(void *, f32, f32, f32, u8, u8, s32);
+
+void func_150BD070(u8 owner, s32 list) {
+    GameE8C10Zone *zones[2];
+    const u8 ids[2] = { 0x4C, 0x4D };
+
+    zones[0] = &D_800D3098[ids[0]];
+    zones[1] = &D_800D3098[ids[1]];
+    {
+        GameE8C10Spawn spark;
+        s16 count;
+
+        count = (func_150ADA20() % 9) + 13;
+        spark.field00 = 1.0f;
+        spark.field04 = 1.0f;
+        spark.scale.x = 1.0f;
+        spark.scale.y = 1.0f;
+        spark.scale.z = 1.0f;
+        spark.field40.y = 0.0f;
+        spark.field50 = 0x12DE8;
+        spark.field56 = 1;
+        spark.field58 = 0;
+        spark.field5C = 0;
+        spark.field60 = 0xFF;
+        spark.field61 = 8;
+        spark.field62 = 0;
+        spark.field63 = 0;
+        spark.field64 = 0;
+        spark.field65 = 0;
+        spark.field66 = 0;
+        spark.field67 = 0;
+        spark.field68 = 2;
+        spark.field69 = -1;
+        spark.field6A = 2;
+        spark.field6C = 0;
+        spark.field70 = 0;
+        spark.field72 = 0xC;
+        spark.field74 = 0x15;
+        spark.field78 = 0;
+        while (count > 0) {
+            spark.field54 = (func_150ADA20() % 26) + 40;
+            spark.field08 = spark.field0C = (func_150ADA68() * 0.24700001f) + 0.20300001f;
+            spark.angles.x = func_150ADA68() * 360.0f;
+            spark.angles.y = func_150ADA68() * 360.0f;
+            spark.angles.z = func_150ADA68() * 360.0f;
+            spark.field40.x = (func_150ADA68() * 45.466003f) + -22.733002f;
+            spark.field40.z = (func_150ADA68() * 45.466003f) + -22.733002f;
+            func_1514470C(zones[func_150ADA20() & 1], &spark.position);
+            func_15143794((func_150ADA20() % 31) - 84, (func_150ADA20() % 26) - 45,
+                          (func_150ADA68() * 21.800001f) + 30.2f, &spark.velocity);
+            spark.field4C = (func_150ADA68() * 1.1290001f) + -1.909f;
+            func_1513264C(&spark, 3, 0xFF, NULL, 0, owner, list);
+            count--;
+        }
+        {
+            GameE8C10Smoke smoke;
+            f32 scale;
+            GameE8C10SmokeObject *object;
+            Vec3f position;
+            Vec3f origin;
+
+            count = (func_150ADA20() % 9) + 17;
+            smoke.field00 = 0x200005;
+            smoke.field04 = 0;
+            smoke.field08 = 0x5103;
+            smoke.field0C = 0;
+            smoke.field10 = 0;
+            smoke.field14 = 0xD4;
+            smoke.field15 = 0xAA;
+            smoke.field16 = 8;
+            smoke.field17 = 0xFF;
+            smoke.field18 = 0x15;
+            smoke.field19 = 4;
+            smoke.field1A = 0;
+            smoke.field1C = 0xFF;
+            smoke.field1D = 0x6C;
+            smoke.field1E = 0x23;
+            smoke.field20 = 7;
+            smoke.field24 = 1.012537f;
+            smoke.field3C = D_800A5480;
+            smoke.flags = 7 | ((func_150ADA20() & 1) ? 0x40 : 0) | ((func_150ADA20() & 1) ? 0x80 : 0) | 0x8000 | 0x4000 | 0x800 | 0x400 | 0x200 | 0x20000 | 0x800000;
+            smoke.field5C = 0;
+            smoke.field60 = 8;
+            smoke.field61 = 6;
+            smoke.field62 = 0x10;
+            smoke.field63 = -1;
+            smoke.field64 = -1;
+            smoke.field65 = 0;
+            smoke.field66 = 0xFF;
+            smoke.field68 = 0;
+            smoke.field6C = 0.0f;
+            scale = 0.917015f;
+            while (count > 0) {
+                smoke.field22 = smoke.field0A = (func_150ADA20() % 31) + 30;
+                smoke.field1B = (func_150ADA20() % 101) + 155;
+                smoke.field28 = smoke.field2C = (func_150ADA68() * 755.0f) + 1262.0f;
+                func_1514470C(zones[func_150ADA20() & 1], &smoke.position);
+                func_15143794((func_150ADA20() % 41) - 89, (func_150ADA20() % 51) - 64,
+                              (func_150ADA68() * 45.600002f) + 18.800001f, &smoke.velocity);
+                smoke.field54 = (func_150ADA68() * 0.559f) + -0.777f;
+                object = func_15130280(&smoke, 1, NULL, 4, owner, list);
+                if (object != NULL) {
+                    func_10022EC0(&object->scale, &scale, sizeof(scale));
+                }
+                count--;
+            }
+            position.x = zones[0]->x;
+            position.y = zones[0]->y;
+            position.z = zones[0]->z;
+            func_151D5334(&position, 0.0f, 1000.0f, 0.001f, 5, owner, list);
+            origin.x = zones[0]->x;
+            origin.y = zones[0]->y;
+            origin.z = zones[0]->z;
+            func_151D5404(&origin, 506.0f, 1013.0f, 0.0009871669f, 15, 20, owner, list);
+        }
+    }
+}
 f32 func_150ADA68(void);
 void func_15143134(f32 *, f32 *, s32);
 void func_1514C470(f32, f32, f32, f32, f32, f32, f32, s32, s32, f32, s32, u8);

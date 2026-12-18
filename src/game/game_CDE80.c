@@ -8,7 +8,6 @@
  * TODO: Implement these source-unit functions:
  * - func_150A11C4
  * - func_150A1DA0
- * - func_150A25D4
  * - func_150A2E4C
  *
  * Unmatched members use generated GLOBAL_ASM placeholders below.
@@ -55,7 +54,10 @@ typedef struct {
         } part;
     } packed;
     u32 state;
-    u8 pad24[0x10];
+    f32 pitchSin;
+    f32 pitchCos;
+    f32 yawSin;
+    f32 yawCos;
 } GameCDE80Zone;
 extern u32 D_800D3094;
 extern s32 D_800D3098;
@@ -342,67 +344,62 @@ extern GameA25D4Color D_800D9EB8[];
 extern u8 D_800D3090;
 extern s32 D_800BE9E4;
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_150A25D4 CURRENT (1950) */
-void func_150A25D4(GameA25D4Event *arg0, void *arg1, s32 arg2,
-                    s32 arg3, s32 arg4, s32 arg5) {
-    u16 value;
-    u8 timer;
+void func_150A25D4(GameA25D4Event *event, struct127 *actor, s32 slot, s64 prevBits) {
     GameA25D4Color *color;
 
-    switch (arg0->type) {
+    switch (event->type) {
     case 0:
         break;
     case 1:
-        if (arg2 != 0xFF) {
-            func_150E7290(arg2, 0xFF, 0);
+        if (slot != 0xFF) {
+            func_150E7290(slot, 0xFF, 0);
         }
         break;
     case 2:
-        if (arg2 != 0xFF) {
-            color = &D_800D9EB8[arg2];
-            color->r = arg0->value18;
-            color->g = arg0->value1C;
-            color->b = arg0->value20;
+        if (slot != 0xFF) {
+            color = &D_800D9EB8[slot];
+            color->r = event->value18;
+            color->g = event->value1C;
+            color->b = event->value20;
         }
         break;
     case 3:
-        if (arg2 != 0xFF) {
-            func_150E68B0(arg1, arg2, arg0, ((u8 *)&arg0->value18)[3]);
+        if (slot != 0xFF) {
+            func_150E68B0(actor, slot, event, event->value18);
         }
         break;
     case 6:
-        if (!(arg5 & 1)) {
-            D_800D3090 = 0x1E;
-            func_10010344(0x66F, arg1, 0x5DC0, 0x190, 0x1F4);
+        {
+            u8 *timer = &D_800D3090;
+
+            if (!(prevBits & 1)) {
+                *timer = 30;
+                func_10010344(0x66F, actor, 0x5DC0, 0x190, 0x1F4);
+            }
+            *timer += D_800BE9E4;
+            if (*timer >= 31) {
+                if (actor->unkB2 > 1440) {
+                    actor->unkB2 = 1200;
+                } else if (actor->unkB2 < 241) {
+                    actor->unkB2 = 90;
+                } else {
+                    actor->unkB2 -= 240;
+                }
+                *timer = 0;
+            }
         }
-        timer = (D_800D3090 + D_800BE9E4) & 0xFF;
-        D_800D3090 = timer;
-        if (timer < 0x1F) {
-            return;
-        }
-        value = *(u16 *)((u8 *)arg1 + 0xB2);
-        if (value >= 0x5A1) {
-            *(u16 *)((u8 *)arg1 + 0xB2) = 0x4B0;
-        } else if (value < 0xF1) {
-            *(u16 *)((u8 *)arg1 + 0xB2) = 0x5A;
-        } else {
-            *(u16 *)((u8 *)arg1 + 0xB2) = value - 0xF0;
-        }
-        D_800D3090 = 0;
         break;
     case 8:
-        func_151C8674(arg1, (s32)arg0);
+        func_151C8674(actor, (s32)event);
         break;
     case 9:
-        func_1515F270(arg1, arg0);
+        func_1515F270(actor, event);
         break;
     case 10:
-        func_151CE51C(arg1, arg0);
+        func_151CE51C(actor, event);
         break;
     }
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_150A25D4 */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_CDE80/func_150A25D4.s")
 s32 func_150A1DA0();
 extern u32 D_800D3094;
 extern s32 D_800D3098;
@@ -568,15 +565,27 @@ s32 func_150A2D84(s32 arg0, s32 arg1) {
     actor.field34 = *(f32 *) (source + 0x30C);
     return func_150A1DA0(&actor, ((u32)arg1 * 0x34) + D_800D3098, 0);
 }
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_150A2E4C CURRENT (710) */
-s32 func_150A2E4C(s32 arg0, f32 arg1, f32 arg2, volatile f32 arg3) {
-    f32 result;
+// The zone floats are the yaw/pitch rotation pairs that func_150A1DA0 uses for its full rotation.
+// rotX is deleted by the compiler; its loads still count toward uopt's 20-load block limit, which puts
+// the compare in a new block so the subtraction is not folded into the compare (CURRENT 30, see ledger).
+#if 0 /* CONKER_DEFERRED_CANDIDATE func_150A2E4C CURRENT (30) */
+s32 func_150A2E4C(s32 arg0, f32 arg1, f32 arg2, f32 arg3) {
+    f32 cos;
+    f32 sin;
+    f32 rotX;
+    f32 rotZ;
+    f32 rotY;
 
     arg1 -= (f32)*(s16 *)((u8 *)arg0 + 0);
-    arg2 -= (f32)*(s16 *)((u8 *)arg0 + 2);
-    arg3 = arg2 - (f32) *(s16 *)((u8 *)arg0 + 4);
-    result = ((((arg3 * *(f32 *)((u8 *)arg0 + 0x30)) + (arg1 * *(f32 *)((u8 *)arg0 + 0x2C))) * *(f32 *)((u8 *)arg0 + 0x28)) - (arg2 * *(f32 *)((u8 *)arg0 + 0x24)));
-    if (result <= 0.0f) {
+    arg3 = (arg2 -= (f32)*(s16 *)((u8 *)arg0 + 2)) - (f32)*(s16 *)((u8 *)arg0 + 4);
+    cos = ((GameCDE80Zone *)arg0)->yawCos;
+    sin = ((GameCDE80Zone *)arg0)->yawSin;
+    rotX = arg1 * cos - arg3 * sin;
+    rotZ = arg3 * cos + arg1 * sin;
+    sin = ((GameCDE80Zone *)arg0)->pitchSin;
+    cos = ((GameCDE80Zone *)arg0)->pitchCos;
+    rotY = rotZ * cos - sin * arg2;
+    if (0.0f >= rotY) {
         return 1;
     }
     return 0;

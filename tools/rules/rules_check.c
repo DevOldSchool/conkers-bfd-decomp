@@ -15,7 +15,10 @@
  *        dereference cast of a byte pointer plus a constant
  *   R17  fake code: `volatile` without a `volatile:` evidence note, empty
  *        if/else blocks, bare `;` statements, `do { } while (0)` in a body,
- *        self-assignment, `+ 0` and `* 1`
+ *        self-assignment, `+ 0` and `* 1`; an empty if block or statement and
+ *        a self-assignment are exempt when a `rom-evidence:` note sits on the
+ *        same line or the line above (the ROM performs the test or the
+ *        reload and store; ruling of 2026-12-17)
  *   R18  inline assembly
  *
  * A function with any [match] finding is MATCH-PENDING; the rest are matched
@@ -46,6 +49,7 @@
 
 #define PARKING_MARKER "CONKER_DEFERRED_CANDIDATE"
 #define VOLATILE_NOTE  "volatile:"
+#define ROM_NOTE       "rom-evidence:"
 
 enum {
     TOK_IDENT,
@@ -930,6 +934,19 @@ static int LineHasNote( const unit_t *unit, int line, const char *note ) {
         }
     }
     return 0;
+}
+
+/*
+================
+NearHasRomNote
+
+True when a `rom-evidence:` note sits on the given line or the line above.
+The 2026-12-17 ruling accepts an empty if and a self-assignment only where
+the ROM proves the original performed the test or the reload and store.
+================
+*/
+static int NearHasRomNote( const unit_t *unit, int line ) {
+    return LineHasNote( unit, line, ROM_NOTE ) || LineHasNote( unit, line - 1, ROM_NOTE );
 }
 
 /*
@@ -2091,7 +2108,7 @@ static void CheckStatements( unit_t *unit, function_t *func ) {
                 int open = MatchOpen( unit, prev );
                 int keyword = PrevCode( unit, open );
 
-                if ( keyword >= 0 && Is( &unit->tokens[keyword], "if" ) ) {
+                if ( keyword >= 0 && Is( &unit->tokens[keyword], "if" ) && !NearHasRomNote( unit, token->line ) ) {
                     AddFinding( func, RULE_R17, token->line, FormatString( "empty if block" ) );
                 }
             }
@@ -2107,7 +2124,7 @@ static void CheckStatements( unit_t *unit, function_t *func ) {
                 int open = MatchOpen( unit, prev );
                 int keyword = PrevCode( unit, open );
 
-                if ( keyword >= 0 && Is( &unit->tokens[keyword], "if" ) ) {
+                if ( keyword >= 0 && Is( &unit->tokens[keyword], "if" ) && !NearHasRomNote( unit, token->line ) ) {
                     AddFinding( func, RULE_R17, token->line, FormatString( "empty if statement" ) );
                 }
             } else if ( Is( before, "else" ) ) {
@@ -2175,7 +2192,7 @@ static void CheckStatements( unit_t *unit, function_t *func ) {
                     char *left = JoinTokens( unit, statementStart, PrevCode( unit, eq ) );
                     char *right = JoinTokens( unit, NextCode( unit, eq ), PrevCode( unit, i ) );
 
-                    if ( !strcmp( left, right ) ) {
+                    if ( !strcmp( left, right ) && !NearHasRomNote( unit, token->line ) ) {
                         AddFinding( func, RULE_R17, token->line, FormatString( "self-assignment" ) );
                     }
                     free( left );

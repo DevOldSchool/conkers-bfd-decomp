@@ -9,11 +9,6 @@
 /*
  * Reviewed source unit: src/game/game_1D0840.c
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_composite_emitter_timed_groups.md
- *
- * TODO: Implement these source-unit functions:
- * - func_151A37C0
- *
- * Unmatched members use generated GLOBAL_ASM placeholders below.
  */
 
 typedef struct Game1D0840LaunchPacket {
@@ -149,8 +144,14 @@ typedef struct Game1D0840TimedEntry {
     u8 pad16[2];
 } Game1D0840TimedEntry;
 
+typedef struct Game1D0840TimedOwner {
+    s32 active;
+    u8 pad4[0x37];
+    u8 identity;
+} Game1D0840TimedOwner;
+
 typedef struct Game1D0840TimedState {
-    u8 *owner;
+    Game1D0840TimedOwner *owner;
     u8 identity;
     u8 transformIndex;
     u8 pad06[2];
@@ -246,112 +247,114 @@ s32 func_151A361C(Game1D0840TimedObject *arg0) {
 void func_151A4E9C(void *);
 f32 sqrtf(f32);
 f32 fabsf(f32);
-extern f32 D_800A8D58;
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_151A37C0 CURRENT (12270) */
+typedef struct Game1D0840TimedEffect {
+    u8 pad0[0x28];
+    Game1D0840LaunchPacket params;
+} Game1D0840TimedEffect;
+
+#pragma intrinsic(sqrtf)
+#pragma intrinsic(fabsf)
 s32 func_151A37C0(Game1D0840TimedObject *object) {
-    Game1D0840LaunchPacket snapshot;
-    Vec3f point;
-    f32 dx;
-    f32 dy;
-    f32 dz;
-    f32 distance;
-    f32 inverse;
-    f32 age;
-    f32 ageStep;
-    f32 value;
-    f32 valueStep;
-    f32 zStep;
     Game1D0840TimedState *state;
     Game1D0840TimedEntry *entries;
-    Game1D0840TimedEntry *entry;
-    s32 initialized;
-    s32 spawned;
-    Vec3f *previous;
+    s32 started;
+    Vec3f delta;
 
     state = object->state98;
     entries = object->entries94;
-    if (*(s32 *) state->owner == 0) {
+    if (state->owner->active == 0) {
         return 0;
     }
-    if (state->identity != state->owner[0x3B]) {
+    if (state->owner->identity != state->identity) {
         return 0;
     }
-    initialized = 0;
+    started = 0;
     if (!(object->flags1E & 4)) {
         if (func_151A4E34(state, &object->position10.x) != 0) {
-            initialized = 1;
+            started = 1;
             state->previous34 = object->position10;
             object->flags1E |= 4;
         } else {
             return 1;
         }
     }
-    if ((initialized == 0) &&
-        (func_151A4E34(state, &object->position10.x) == 0)) {
+    if ((started == 0) && (func_151A4E34(state, &object->position10.x) == 0)) {
+        Game1D0840TimedEffect *effect;
+        Game1D0840LaunchPacket params;
+
         func_151A4E9C(object);
-        func_10022EC0(&snapshot, state, 0x30);
-        spawned = func_151491F4(0x12C, -1, 0xA, 0, 5, 0x30,
-                               object->fieldC, 0);
-        if (spawned != 0) {
-            func_10022EC0((void *) (spawned + 0x28), &snapshot, 0x30);
+        func_10022EC0(&params, state, 0x30);
+        effect = func_151491F4(0x12C, -1, 0xA, 0, 5, 0x30, object->fieldC, 0);
+        if (effect != NULL) {
+            func_10022EC0(&effect->params, &params, 0x30);
         }
-    } else {
-        dx = object->position10.x - state->previous34.x;
-        dy = object->position10.y - state->previous34.y;
-        dz = object->position10.z - state->previous34.z;
-        if ((D_800A8D58 < fabsf(dx)) || (D_800A8D58 < fabsf(dy)) ||
-            (D_800A8D58 < fabsf(dz))) {
-            state->field40 += sqrtf(dx * dx + dy * dy + dz * dz) * state->field14;
-        }
-        distance = state->field40;
-        if (distance > 1.0f) {
-            inverse = 1.0f / distance;
-            previous = &state->previous34;
-            point = *previous;
-            age = state->field48 + D_800BE9A4;
-            ageStep = age * inverse;
-            value = state->field20 + state->field24 * age;
-            zStep = dz * inverse;
-            valueStep = (state->field20 - value) * inverse;
-            do {
-                entry = &entries[object->field2E];
-                entry->value0 = point;
-                entry->fieldC = value;
-                entry->field10 = state->field18;
-                entry->field12 = state->field1A;
-                entry->field15 = state->field44;
-                state->field44 += state->field28 +
-                    func_150ADA20() % (u32) (state->field29 + 1);
-                entry->field14 = 0xFF;
-                object->field2E++;
-                if (object->field25 == object->field2E) {
-                    object->field2E = 0;
+        return 1;
+    }
+    delta.x = object->position10.x - state->previous34.x;
+    delta.y = object->position10.y - state->previous34.y;
+    delta.z = object->position10.z - state->previous34.z;
+    if ((0.0001f < fabsf(delta.x)) || (0.0001f < fabsf(delta.y)) ||
+        (0.0001f < fabsf(delta.z))) {
+        state->field40 += sqrtf(delta.x * delta.x + delta.y * delta.y + delta.z * delta.z) * state->field14;
+    }
+    if (state->field40 > 1.0f) {
+        f32 inverse;
+        f32 age;
+        f32 ageStep;
+        f32 valueRange;
+        f32 valueStep;
+        Vec3f point;
+        f32 value;
+        f32 xStep;
+        f32 yStep;
+        f32 zStep;
+
+        inverse = 1.0f / state->field40;
+        age = state->field48 + D_800BE9A4;
+        point = state->previous34;
+        ageStep = age * inverse;
+        xStep = delta.x * inverse;
+        yStep = delta.y * inverse;
+        zStep = delta.z * inverse;
+        value = state->field20 + state->field24 * age;
+        valueRange = state->field20 - value;
+        valueStep = valueRange * inverse;
+        do {
+            Game1D0840TimedEntry *entry;
+
+            entry = &entries[object->field2E];
+            entry->value0 = point;
+            entry->fieldC = value;
+            entry->field10 = state->field18;
+            entry->field12 = state->field1A;
+            entry->field15 = state->field44;
+            state->field44 += state->field28 + (u32) func_150ADA20() % (state->field29 + 1);
+            entry->field14 = 0xFF;
+            object->field2E++;
+            if (object->field2E == object->field25) {
+                object->field2E = 0;
+            }
+            object->field2C++;
+            if (object->field2E == object->field2D) {
+                object->field2D++;
+                if (object->field2D == object->field25) {
+                    object->field2D = 0;
                 }
-                object->field2C++;
-                if (object->field2D == object->field2E) {
-                    object->field2D++;
-                    if (object->field25 == object->field2D) {
-                        object->field2D = 0;
-                    }
-                    object->field2C--;
-                }
-                value += valueStep;
-                point.x += dx * inverse;
-                point.y += dy * inverse;
-                age -= ageStep;
-                point.z += zStep;
-                state->field40 -= 1.0f;
-            } while (state->field40 > 1.0f);
-            *previous = point;
-            state->field48 = age;
-        }
+                object->field2C--;
+            }
+            point.x += xStep;
+            point.y += yStep;
+            point.z += zStep;
+            value += valueStep;
+            age -= ageStep;
+            state->field40 -= 1.0f;
+        } while (state->field40 > 1.0f);
+        state->previous34 = point;
+        state->field48 = age;
     }
     return 1;
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_151A37C0 */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_1D0840/func_151A37C0.s")
-#pragma intrinsic(sqrtf)
 typedef struct Game1D0840RibbonPoint {
     Vec3f position;
     f32 width;

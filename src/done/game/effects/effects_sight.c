@@ -166,7 +166,7 @@ void *func_1510FD20(s32, s32);
 f32 func_150ADA68(void);
 void func_151C9198(struct SightSpawnedEffect **, Sight8FCCVector *, void *, s32, s32, u8, u8, u8, s32);
 s32 func_1516284C(u8 *, s32 *, s32, s32, s32, u8, u8, s32, u8, u8, s32);
-void *func_1513D4B8(s32, s32, u8, u8, u8, u8, u8, s32, u8, s32);
+void *func_1513D4B8(void *, void *, u8, u8, u8, u8, u8, s32, u8, s32);
 void *func_10022EC0(void *, const void *, u32);
 s32 func_15145128(f32 *, f32 *, f32 *, f32 *);
 s32 func_151C8FCC(s32, Sight8FCCVector *, Sight8FCCVector *, u8, u8, u8, s32, u8, u8, s32);
@@ -286,7 +286,7 @@ SightBeamEffect *func_151C756C(f32 *start, s16 *triangle0, f32 *end, s16 *triang
     descriptor.channels[1] = 0xFF;
     descriptor.channels[2] = 0;
     descriptor.channels[3] = 6;
-    effect = func_1513D4B8((s32)&descriptor, (s32)&D_800A4AA0, 0x1A, 0, 0, 0x18, 0, 0xA0, arg22, arg23);
+    effect = func_1513D4B8(&descriptor, &D_800A4AA0, 0x1A, 0, 0, 0x18, 0, 0xA0, arg22, arg23);
     if (effect != NULL) {
         SightBeamState *state;
 

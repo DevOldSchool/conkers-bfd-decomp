@@ -1,0 +1,102 @@
+#include "types.h"
+#include "game_functions.h"
+
+/*
+ * Reviewed source unit: src/game/game_FE9E0.c
+ * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_pointer_singletons.md
+ */
+
+s32 func_1509BE40(s32, s32, s32, ...);
+extern f32 D_800A08D0, D_800A08D4;
+extern s32 D_800BE9F0;
+
+typedef struct GameFE9E0Rider {
+    u8 pad0[0x3C];
+    f32 speed;
+    u8 pad40[0x41];
+    u8 grounded;
+} GameFE9E0Rider;
+typedef struct GameFE9E0Actor {
+    u8 pad0[0x2C];
+    s32 state;
+    u8 pad30[0x54];
+    s32 flags;
+    u8 pad88[0xAC];
+    s32 unk_134;
+    u8 pad138[0x58];
+    f32 unk_190;
+    u8 pad194[0x10];
+    f32 width;
+    f32 height;
+    u8 pad1AC[8];
+    s16 unk_1B4;
+    u8 pad1B6[0x2A];
+    s16 unk_1E0;
+    u8 pad1E2[0x5A];
+    u8 mirrored;
+    u8 unk_23D;
+    u8 pad23E[0x10A];
+    f32 unk_348;
+    f32 unk_34C;
+    u8 pad350[0x24];
+    f32 unk_374;
+    u8 pad378[0x58];
+    GameFE9E0Rider *rider;
+    u8 pad3D4[0x21C];
+    s32 unk_5F0;
+} GameFE9E0Actor;
+
+void func_150D1530(GameFE9E0Actor *actor) {
+    f32 fraction;
+
+    if (actor->state != 0x40) {
+        if (actor->unk_5F0 & 0x80) {
+            s32 result;
+
+            fraction = actor->rider->speed;
+            fraction = (fraction < 0.0f) ? 0.0f : ((fraction > 170.0f) ? 170.0f : fraction);
+            fraction *= D_800A08D0;
+            if (func_15123934(actor, 8, 0, actor->unk_134, 3)) {
+                actor->flags |= 0x01300080;
+                actor->flags &= ~6;
+                actor->unk_1B4 = 1;
+                actor->unk_1E0 = 2;
+            }
+            actor->unk_374 = -194.0f * fraction + 280.0f;
+            actor->unk_34C = actor->unk_348 = 34.0f * fraction + 75.0f;
+            if (D_800BE9F0 == 0x32) {
+                result = func_1509BE40(4, actor->unk_23D | 0x2000, 0xAC, 0x4027, 0x4035, 0x4036, 0x4037);
+            } else {
+                result = func_1509BE40(5, actor->unk_23D | 0x2000, 0xAC, 0x400A, 0x400B, 0x400C, 0x400D, 0x400E);
+            }
+            if (result) {
+                actor->flags |= 0x10000000;
+            } else {
+                if (actor->rider->grounded) {
+                    actor->unk_190 = -30.0f;
+                } else {
+                    actor->unk_190 = 123.0f;
+                }
+                actor->flags &= 0xEFFFFFFF;
+            }
+            actor->width = actor->height = D_800A08D4 * fraction + 10.0f;
+            if (actor->mirrored) {
+                // rom-evidence: lwc1/swc1 reload and re-store of width at 0x150D1770
+                actor->width = actor->width;
+                // rom-evidence: lwc1/swc1 reload and re-store of height at 0x150D1770
+                actor->height = actor->height;
+            }
+        } else if (func_151239CC(actor, 3)) {
+            actor->height = 0.0f;
+            actor->width = 0.0f;
+            actor->unk_190 = 0.0f;
+        }
+        if (D_800BE9F0 == 0x32) {
+            if (func_1509BE40(1, 0x4039, 6, 0x9000)) {
+                actor->flags |= 0x1000;
+                return;
+            }
+            actor->flags &= ~0x1000;
+        }
+    }
+}

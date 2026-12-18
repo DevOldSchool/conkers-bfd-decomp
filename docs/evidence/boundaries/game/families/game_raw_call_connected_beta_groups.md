@@ -25,6 +25,20 @@ through the closing helper chain: it calls opening `func_1504CA60`,
 `func_1505210C`. The five entries therefore form one connected range rather
 than a size-based guess. Three members retain beta correlations.
 
+The original object was compiled with a raised `uopt` size limit. At IDO 5.3's
+default `-Olimit` of 1000, `uopt` refuses to optimise the 18,000-byte
+`func_1504CB98` ("uopt: Warning: func_1504CB98: this procedure not optimized
+because it exceeds size threshold; to optimize this procedure, use -Olimit
+option"), yet the raw body is optimised code: a 0x1C0-byte frame with only
+`$s0` (the argument, `or $s0, $a0, $zero` at `0x4CBB8`) and `$f20`
+(`sdc1 $fs0, 0x48($sp)`) callee-saved, constants and addresses held in
+registers across blocks (`$a1` = `D_800BE710`, `$t1` = `D_800CC284` from
+`0x4CBA4`), and no per-statement reloads of locals. The typed candidate scores
+372,077 built at the default limit and 77,835 with `-Olimit 2000`, with the
+reference frame. `src/game/game_79F10.c` therefore carries a
+`CONKER_COMPILE_WITH: -Olimit 2000` directive (approved 2026-12-17); the unit's
+other functions are below the default limit and stay byte-identical.
+
 ## `0x85B70:0x86BD0`
 
 The opening pair is a direct local relationship:
