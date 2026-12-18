@@ -386,10 +386,9 @@ s16 func_15195A84(s16 arg0, s32 arg1, s32 arg2, s32 arg3) {
 }
 s32 func_15195868(Gfx *, s32, s32, s32 *);
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_15195AA8 CURRENT (1786) */
+#if 0 /* CONKER_DEFERRED_CANDIDATE func_15195AA8 CURRENT (1156) */
 s32 func_15195AA8(s32 arg0, s32 arg1, s32 arg2, s32 arg3,
                   volatile s32 arg4, s32 arg5, s32 arg6, s32 arg7) {
-    s32 count;
     CharacterFlamethrowerPanel *created;
     register CharacterFlamethrowerPanel *panel;
     register s32 dimensions;
@@ -399,6 +398,7 @@ s32 func_15195AA8(s32 arg0, s32 arg1, s32 arg2, s32 arg3,
     register s32 status;
     register s32 selection;
     s32 first_slot;
+    s32 count;
     s32 second_slot;
     s32 position;
 
@@ -421,8 +421,8 @@ s32 func_15195AA8(s32 arg0, s32 arg1, s32 arg2, s32 arg3,
             if (identity == 0) {
                 identity = D_800E08F0;
             }
-            panel = (CharacterFlamethrowerPanel *)D_800E08E8;
             dimensions = *(s32 *)(arg0 + index * 8 + 4);
+            panel = (CharacterFlamethrowerPanel *)D_800E08E8;
             position = *(s32 *)(arg0 + index * 8);
             while (panel != 0 && panel->identity != 0) {
                 panel = (CharacterFlamethrowerPanel *)panel->links.previous;
@@ -437,8 +437,8 @@ s32 func_15195AA8(s32 arg0, s32 arg1, s32 arg2, s32 arg3,
                 created->control12 = arg6;
                 created->control13 = arg7;
             } else {
-                status = 0;
                 index = func_15195A84((s16)index, (s32)panel, dimensions, arg2);
+                status = 0;
             }
             occurrence++;
             if (panel->active < count) {

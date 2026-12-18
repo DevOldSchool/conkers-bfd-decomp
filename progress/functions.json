@@ -3263,8 +3263,8 @@
     {
       "deferred": {
         "candidate_preserved": true,
-        "current_score": 1786,
-        "reason": "New manual binding candidate; CURRENT 3114 -> 3746 -> 1786 best. Two revisions exhausted. Separate slot indices align saved registers (3 register-only rows remain). Frame 0x78 vs raw0x60, count home and allocation/return branch scheduling remain. Volatile arg4 preserves raw status-home load/store without ABI width change; existing panel and five-entry arrays retained.",
+        "current_score": 1156,
+        "reason": "CURRENT (1156), improved from 1786 by calling func_15195A84 before clearing status and reading dimensions before the panel pointer. Remaining differences are stack, register and scheduling differences. A later step from 1305 to 1156 came from reordering the local declarations.",
         "recorded_revision": "working-tree"
       },
       "overlay": "game",
