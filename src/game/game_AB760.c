@@ -15,20 +15,18 @@ struct GameAB760State;
 extern u8 D_800C35EA;
 extern s32 D_800BE9E4;
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_1507E2B0 CURRENT (230) */
+#if 0 /* CONKER_DEFERRED_CANDIDATE func_1507E2B0 CURRENT (220) */
 void func_1507E2B0(struct GameAB760State *arg0) {
     u8 *state = (u8 *)arg0;
     u8 temp_t6;
     u8 temp_v0;
-    s32 one;
     s32 timestep;
 
     if ((state[4] != 0x2B) && (D_800C35EA != 1)) {
         if ((state[0x127] != 0xFF) &&
             (*(u8 *)((u8 *)*(void **)(state + 0x31C) + 0x120) != 0)) {
-            one = 1;
-            state[0x6A] = one;
-            state[0x6B] = one;
+            state[0x6A] = 1;
+            state[0x6B] = 1;
             return;
         }
         if ((s32)state[0x6A] >= 3) {
@@ -39,21 +37,19 @@ void func_1507E2B0(struct GameAB760State *arg0) {
         }
         temp_v0 = state[0x6E];
         timestep = D_800BE9E4;
-        one = 1;
         if ((s32)temp_v0 >= timestep) {
             state[0x6E] = temp_v0 - timestep;
             return;
         }
         state[0x6E] = 0;
         if (state[0x6C] != 1) {
-            temp_t6 = state[0x6A] ^ 1;
-            state[0x6A] = temp_t6;
+            state[0x6A] ^= 1;
             state[0x6B] ^= 1;
-            if (!(temp_t6 & 0xFF)) {
+            if (!state[0x6A]) {
                 state[0x6E] = (func_150ADA20() % 140U) + 0xA;
                 return;
             }
-            state[0x6E] = one;
+            state[0x6E] = 1;
         }
     }
 }

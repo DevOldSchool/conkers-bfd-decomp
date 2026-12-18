@@ -38312,8 +38312,8 @@
     {
       "deferred": {
         "candidate_preserved": true,
-        "current_score": 230,
-        "reason": "Manual timestep snapshot improves 255 to 230 and fixes global V1 lifetime. Remaining independent constant-one loads A1 versus V0/A2, byte load T5 versus V0; signed byte-store views regressed425, earlier constant-width probes exhausted. Best230 preserved; new evidence required.",
+        "current_score": 220,
+        "reason": "CURRENT (220), improved from 230 by storing the constant 1 directly and toggling both eye bytes in place. Remaining: the reference keeps one copy of the constant 1 in a1, hoisted above the timer test, while the candidate materialises it in v0 twice. A named constant of any integer width compiles identically; a 900 s natural permute found no improvement.",
         "recorded_revision": "working-tree"
       },
       "overlay": "game",
