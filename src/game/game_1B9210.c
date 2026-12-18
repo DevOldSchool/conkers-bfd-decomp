@@ -42,19 +42,20 @@ typedef struct {
     u8 unknown1E[2];
 } Game1B9210Setup;
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_1518BD60 CURRENT (5261) */
+#if 0 /* CONKER_DEFERRED_CANDIDATE func_1518BD60 CURRENT (2874) */
 void func_1518BD60(u8 *arg0) {
+    f32 speed;
+    f32 scale;
+    f32 sine;
+    u32 angle;
+    u8 index;
+    f32 cosine;
     Game1B9210Spawn spawn;
     Game1B9210Motion motion;
-    Game1B9210Setup setup;
-    f32 speed;
-    f32 sine;
-    f32 cosine;
-    f32 scale;
-    f32 randomFloat;
-    u32 angle;
     s32 positionOffset;
-    u8 index;
+    Game1B9210Setup setup;
+    u32 alphaStep;
+    f32 randomFloat;
     u8 *slot;
     u8 *actor;
 
@@ -67,10 +68,11 @@ void func_1518BD60(u8 *arg0) {
         actor = *(u8 **)(arg0 + 0x24);
         if (actor != 0 && *(s32 *)actor != 0 && *(s32 *)(actor + 0x1D4) != 0 && arg0[0x28] == actor[0x3B]) {
             if (positionOffset < 0) {
-                angle = func_150ADA20() % (u32)(*(s16 *)(arg0 + 0x22) + 1);
+                angle = func_150ADA20() % (u32)(1 + *(s16 *)(arg0 + 0x22));
                 sine = func_151423D8((u8)angle);
                 cosine = func_151423D8((u8)(angle - 0x40));
-                speed = func_150ADA68() * *(f32 *)(arg0 + 0x14) + *(f32 *)(arg0 + 0x10);
+                speed = func_150ADA68() * *(f32 *)(arg0 + 0x14);
+                    speed = speed + *(f32 *)(arg0 + 0x10);
                 *(s32 *)(slot + 0x2C) = func_150ADA20() % 23U + 5;
                 setup.field00 = 0;
                 setup.field04 = 1;
@@ -87,14 +89,15 @@ void func_1518BD60(u8 *arg0) {
                 spawn.lifetime = func_150ADA20() % 21U + 0x50;
                 motion.color = arg0[0x29];
                 randomFloat = func_150ADA68();
+                motion.vertical = randomFloat * *(f32 *)(arg0 + 0x1C) + *(f32 *)(arg0 + 0x18);
                 motion.zero = 0.0f;
                 motion.scale = scale;
                 motion.x = speed * cosine;
-                motion.vertical = randomFloat * *(f32 *)(arg0 + 0x1C) + *(f32 *)(arg0 + 0x18);
                 motion.z = speed * sine;
                 motion.flags = arg0[0x2A] | 8;
                 motion.opacity = 0xFF;
-                motion.alpha = 0xFF - ((*(u32 *)(*(u8 **)(arg0 + 0x24) + 0x184) >> 5) << 6);
+                alphaStep = *(u32 *)(*(u8 **)(arg0 + 0x24) + 0x184) >> 5;
+                motion.alpha = 0xFF - (alphaStep << 6);
                 actor = func_15147DA0(&spawn, &motion, spawn.count * 12 + 8, 5, 1, 0, 2, 1, 0, 0, 0, &setup, 0, arg0[0xC], arg0[1]);
                 if (actor != 0) {
                     actor = *(u8 **)(actor + 0x98) + 0x48;

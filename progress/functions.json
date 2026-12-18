@@ -71513,8 +71513,8 @@
     {
       "deferred": {
         "candidate_preserved": true,
-        "current_score": 5261,
-        "reason": "CURRENT (5261), frame 0x130 vs raw 0x120. Payload extents 0x1C/0x20/0x20 are verified from raw helpers. Loop counter duplication, float register order, payload offsets, and motion setup scheduling remain. Two finishes and two bounded probe batches; final union variants reduced frame to 0x128 but worsened scores (best 6423), so retained the simpler lifetime candidate. No shared changes.",
+        "current_score": 2874,
+        "reason": "CURRENT (2874), improved from 5261 by computing speed in two steps, storing motion.vertical before motion.zero, naming the alpha step and reordering the locals. Remaining differences are stack, register and scheduling differences.",
         "recorded_revision": "working-tree"
       },
       "overlay": "game",
