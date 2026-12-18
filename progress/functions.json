@@ -14145,8 +14145,8 @@
     {
       "deferred": {
         "candidate_preserved": true,
-        "current_score": 605,
-        "reason": "CURRENT (605): loop/control and data construction recovered; saved-register assignment, address setup scheduling, and byte-pack temporaries remain after two targeted ordering revisions",
+        "current_score": 140,
+        "reason": "CURRENT (140), improved from 605 by holding the first two byte terms of the packed word in a named local, then reordering the locals and two sets of operands. Remaining: the two table cursors trade saved registers, the third byte and the packed sum use different registers, and a few instructions are scheduled differently.",
         "recorded_revision": "working-tree"
       },
       "overlay": "game",
