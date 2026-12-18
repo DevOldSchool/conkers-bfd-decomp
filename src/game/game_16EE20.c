@@ -2002,17 +2002,16 @@ void func_1505A184(u16, f32, f32, f32 *, f32 *, f32 *);
 extern f32 D_800A56B4;
 extern f32 D_800A56B8;
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_15145740 CURRENT (1849) */
+#if 0 /* CONKER_DEFERRED_CANDIDATE func_15145740 CURRENT (1018) */
 void func_15145740(Game145740Actor *arg0, Vec3f *arg1,
                    Vec3f *arg2, Vec3f *arg3, f32 arg4) {
     s16 yaw;
-    f32 pitch;
-    volatile f32 shiftedPitch;
-    volatile f32 radius;
-    f32 yawRadians;
-    f32 pitchRadians;
-    s16 pitchUnits;
     Game145740Node *node;
+    f32 pitch;
+    volatile f32 radius;
+    s16 pitchUnits;
+    f32 pitchRadians;
+    f32 yawRadians;
 
     pitchUnits = arg0->kind;
     if (pitchUnits == 0x96 && (node = arg0->node)->active != 0) {
@@ -2040,9 +2039,9 @@ void func_15145740(Game145740Actor *arg0, Vec3f *arg1,
         arg2->x = func_15047C00(yawRadians) * radius;
         arg2->z = func_15047D60(yawRadians) * -radius;
         if (arg3 != 0) {
-            shiftedPitch = pitchRadians + arg4;
-            arg3->y = func_15047C00(shiftedPitch) * 1000.0f;
-            radius = func_15047D60(shiftedPitch) * 1000.0f;
+            arg4 = pitchRadians + arg4;
+            arg3->y = func_15047C00(arg4) * 1000.0f;
+            radius = func_15047D60(arg4) * 1000.0f;
             arg3->x = func_15047C00(yawRadians) * radius;
             arg3->z = func_15047D60(yawRadians) * -radius;
         }

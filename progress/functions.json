@@ -13044,8 +13044,8 @@
     {
       "deferred": {
         "candidate_preserved": true,
-        "current_score": 1849,
-        "reason": "Three attempts4636,5210,1849. Best removes f20 promotion via scalar spills and reuses pitch/node lifetimes; frame40 exact but float homes/register scheduling and constant setup remain different. Grouped workspace worsened. Six-slot helper ABI and nested optional outputs independently verified.",
+        "current_score": 1018,
+        "reason": "CURRENT (1018), improved from 1849 by adding the pitch offset into arg4 in place of the volatile shiftedPitch local. Remaining differences are register, stack and scheduling differences.",
         "recorded_revision": "working-tree"
       },
       "overlay": "game",
