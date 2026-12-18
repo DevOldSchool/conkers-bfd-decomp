@@ -483,37 +483,33 @@ void *func_15142FBC(void *, s32, s32, u8 *);
 void *func_15095760(void *, s16 *);
 extern Game1944C0Flags D_800A4AC8[];
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_15167C58 CURRENT (736) */
+#if 0 /* CONKER_DEFERRED_CANDIDATE func_15167C58 CURRENT (180) */
 void func_15167C58(s32 arg0, Game1944C0RenderInput *arg1, s32 arg2) {
-    Game1944C0RenderLocals locals;
-    s16 frame;
+    s32 frameTime;
     s32 **table;
-    s32 object;
-    s8 field22;
-    Game1944C0Flags *flags;
+    Game1944C0RenderLocals locals;
 
     locals.value = 1;
-    frame = arg1->frame;
     table = arg1->table;
-    object = func_15142E24(arg0, (s32) table, frame << 8, 2, 0x100, 0x100,
-                          (*table)[frame >> 8], 5, (s32) locals.values,
+    frameTime = arg1->frame;
+    frameTime <<= 8;
+    arg0 = func_15142E24(arg0, (s32) table, frameTime, 2, 0x100, 0x100,
+                          (*table)[arg1->frame >> 8], 5, (s32) locals.values,
                           (u8 *) &locals.value, 3);
     locals.values[0] = arg1->values[0];
     locals.values[1] = arg1->values[1];
     locals.values[2] = arg1->values[2];
     locals.values[3] = arg1->values[3];
     locals.values[4] = arg1->values[4];
-    locals.field21 = 0;
     locals.field1E = arg1->field23;
-    field22 = arg1->field22;
-    if (field22 != 0xFF) {
+    locals.field21 = 0;
+    if (arg1->field22 != 0xFF) {
         locals.mode = 3;
-    } else if (field22 == 0xFF) {
+    } else if (arg1->field22 == 0xFF) {
         locals.mode = 9;
     }
-    flags = &D_800A4AC8[locals.mode];
-    func_15095760(func_15142FBC((void *) object, 0x2C00,
-                                flags->word1 | flags->word0 | 4,
+    func_15095760(func_15142FBC((void *) arg0, 0x2C00,
+                                D_800A4AC8[locals.mode].word0 | D_800A4AC8[locals.mode].word1 | 4,
                                 (u8 *) &locals.value), locals.values);
 }
 #endif /* CONKER_DEFERRED_CANDIDATE func_15167C58 */

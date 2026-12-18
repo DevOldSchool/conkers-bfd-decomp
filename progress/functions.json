@@ -13495,8 +13495,8 @@
     {
       "deferred": {
         "candidate_preserved": true,
-        "current_score": 736,
-        "reason": "CURRENT (736): calls, control flow, constants, and data layout semantics match with zero opcode/control differences; IDO places the contiguous local block at sp60/sp64 instead of sp48/sp50 and rounds frame 0x80 vs 0x70, cascading register/offset differences. Separate descriptor scored 753, scalars regressed 3178, full aggregate improved only to 736.",
+        "current_score": 180,
+        "reason": "CURRENT (180), improved from 736 by building the frame argument in a named s32 in two steps, with no object, field22 or flags temporaries. Remaining: the candidate frame is 0x78 against the reference's 0x70, which shifts the stack slots, and a few loads are ordered differently.",
         "recorded_revision": "working-tree"
       },
       "overlay": "game",
