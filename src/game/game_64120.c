@@ -128,19 +128,22 @@ extern void *D_800D154C;
 extern u8 D_800C3E78;
 extern u8 D_800C3FFA;
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_15036CE8 CURRENT (1995) */
+#if 0 /* CONKER_DEFERRED_CANDIDATE func_15036CE8 CURRENT (98) */
 void func_15036CE8(void) {
-    Game64120Record *record;
-    Game64120InitBlock *block;
-    f32 value;
     s32 first;
+    Game64120InitBlock *block;
+    u16 mode;
+    s32 state;
+    f32 value;
     s32 last;
-    s32 mode;
+    f32 *color;
+    Game64120Record *record;
 
     record = &D_800CC2D0[D_800C3E78];
     block = record->block324;
     if (block != 0) {
-        switch (record->unk_04) {
+        state = record->unk_04;
+        switch (state) {
         case 0x3B:
         case 0x75:
         case 0x80:
@@ -188,9 +191,10 @@ void func_15036CE8(void) {
             value = D_8009835C;
         }
         if (D_800C3FFA == 0 && !(*(u16 *)((u8 *)D_800D154C + 0x2F8) & 0x100)) {
-            D_800C3FE8[0] = value;
-            D_800C3FE8[1] = value;
-            D_800C3FE8[2] = value;
+            color = D_800C3FE8;
+            color[0] = value;
+            color[1] = value;
+            color[2] = value;
         } else {
             func_150379DC(D_800C3FE8, mode, 0, D_800C3E78, 90.0f, 0xFF, 0);
         }

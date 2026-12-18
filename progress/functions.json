@@ -43924,8 +43924,8 @@
     {
       "deferred": {
         "candidate_preserved": true,
-        "current_score": 1995,
-        "reason": "Natural sparse switch and typed controller block candidate CURRENT1995. Control flow and switch shape recovered, but frame58 versus78 and real mode/flag storage allocation differ. No justified missing storage or lifetime correction; preserve first form without artificial locals or padding.",
+        "current_score": 98,
+        "reason": "CURRENT (98), improved from 1995 by narrowing mode to u16, switching on a named copy of the record type, naming the colour destination and reordering the locals. The stack frame is 0x70 against the reference's 0x78. Variants with the 0x78 frame score 112. Lower permuter scores copied values through extra variables and were not used.",
         "recorded_revision": "working-tree"
       },
       "overlay": "game",
