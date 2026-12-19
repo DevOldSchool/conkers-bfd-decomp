@@ -38,10 +38,15 @@ that other units read beyond it stay `extern`.
 | `game_35D20` | `0x80082BD0`-`0x80082BE0` | 8 | two `func_150089D0` callbacks |
 | `game_36680` (partial) | `0x80082BE0`-`0x80082D90` | 428 | four packed index groups, an 89-entry callback table, an 8-entry callback table and three `f32` table pointers into later `.rodata` |
 | `game_3B920` | `0x80082D90`-`0x80082E30` | 152 | 38-entry scene initializer table |
+| `game_40490` | `0x80082E30`-`0x80082F80` | 328 | object-type dispatch table, a six-byte frame initializer and five sub-type callback tables |
 | `game_42DD0` | `0x80082F80`-`0x80082F90` | 8 | one ROM range |
 | `game_45B80` (partial) | `0x80082F90`-`0x80082FA0` | 1 (4) | `func_150198FC`'s static `s8` frame counter, 0 |
 | `game_48B10` | `0x80084040`-`0x80084060` | 20 | five colour-ramp pointers into its `.rodata` |
 | `game_48FD0` | `0x80084060`-`0x80084070` | 9 (12) | `u8[4]` `{0, 1, 2, 3}` and two flag bytes |
+| `game_49D30` (partial) | `0x80084070`-`0x80084100` | 144 | two `s8` load keys, eight ROM-range records and two zero words |
+| `game_50D80` (partial) | `0x80084110`-`0x80084160` | 74 (76) | two RGB colours and five aggregates copied into frames |
+| `game_58F80` | `0x80084160`-`0x800841C0` | 88 | two display lists |
+| `game_5D2C0` (partial) | `0x800841C0`-`0x80084230` | 100 | 25-entry node callback table |
 | `game_63A20` (partial) | `0x80084350`-`0x80084380` | 48 | one display list |
 | `game_64120` | `0x80084380`-`0x80084410` | 137 (140) | 24 animation-list pointers into its `.rodata`, an eight-word frame initializer, a ring index and five motion offsets |
 | `game_6A3D0` | `0x80084410`-`0x80084430` | 20 | five model-group pointers into its `.rodata` |
@@ -785,6 +790,59 @@ address is `0x80084430`. `game_6B320`'s six three-entry tables
 unit's functions and the data pointers point into its `.rodata` after
 `0x80098890`. `game_6CEA0`'s placed extent fixes the end.
 
+`game_40490` starts at `0x80082E30`, where `game_3B920`'s table ends, and
+`game_42DD0`'s placed extent fixes the end. Only this unit references the extent.
+`func_15013000` indexes the 26-word table at `0x80082E30` by the type byte;
+`func_150130B4`, still assembly, copies the six bytes at `0x80082E98` into its
+frame (`lw`/`lhu`), so they are a file-scope definition until it is matched.
+`func_1501370C`, `func_1501396C` and `func_15013FC4` index the tables at
+`0x80082EA0` (11 words), `0x80082ECC` (23 words) and `0x80082F40` (12 words) by a
+sub-type byte; each ends where the next referenced table starts, and the entry
+types confirm the split at `0x80082F28`: `0x80082F24` holds `func_15008BF0`, an
+`s32 (*)(void *)` handler like the rest of `D_80082ECC`, while `func_15013C38`
+bounds its index below 6 and calls the six `(void *, f32)` handlers of
+`game_39750` from `0x80082F28`. `func_15015300` bounds its index below 2 for the
+table at `0x80082F70`; `0x80082F78`-`0x80082F7F` are zero.
+
+`game_49D30` has only its start fixed (maintainer ruling 2026-12-12, one end
+fixed): `game_48FD0`'s placed extent ends at `0x80084070`, this unit's first
+referenced address. `func_1501CC3C` keeps the last loaded index and adjustment
+in the bytes at `0x80084070` and `0x80084074` (`lb`/`sb`, both `0xFF` in the
+ROM) and reads the eight 16-byte ROM-range records at `0x80084078`
+(`index << 4`). The two words at `0x800840F8` are zero. `func_1501D348` calls
+`D_800840FC[arg3]` only for a non-zero `arg3`, so the word it addresses at
+`0x800840FC` is never read, and the first entry it can read is
+`0x80084100`, `func_15023870` of `game_50D20`, which links between this unit and
+`game_50D80`. The extent ends at `0x80084100`, the nearest boundary that keeps
+only this unit's objects; whether the table at `0x80084100` belongs to this
+unit, to `game_50D20` or to `game_50D80` is open.
+
+`game_50D80` has only its end fixed: its last reference is `0x80084148`, the
+18-byte aggregate `func_150265CC` copies into its frame (`lw` x4 and `lhu 0x10`),
+which ends at `0x8008415A`, and `game_58F80`'s first referenced address is
+`0x80084160`. The five aggregates `func_1502460C` and `func_150265CC` copy
+(`0x80084118`, 9 bytes; `0x80084124`, 6; `0x8008412C`, 16; `0x8008413C`, 9;
+`0x80084148`, 18) have the shape of local initializers, so this unit's object
+reaches back to `0x80084118` and starts at or before `0x80084110`, the nearest
+boundary, where the extent is placed. The two RGB triples at `0x80084110` are
+read by `func_15029BB8` and by `game_49D30`'s `func_1501DAAC`, which keeps its
+`extern`. The aggregates are file-scope definitions until the two functions are
+matched.
+`game_58F80` is bounded: its display lists at `0x80084160` (six commands) and
+`0x80084190` (five commands, end at `0x800841B0`) follow `game_50D80`'s last
+object, and `game_5D2C0`'s first referenced address is `0x800841C0`.
+`game_BC510`, which links far after it, also calls both lists and keeps its
+`extern`. The matrix command loads `0x00089470`, the physical address of
+`D_80089470`, named `D_89470` as in `game_1B1600`.
+`game_5D2C0` has only its start fixed: the 25-word table at `0x800841C0`
+(`func_15030468` calls `D_800841C0[node->callback]` for a non-zero callback byte)
+holds this unit's node handlers and seven of later units; `0x80084224`-`0x8008422F`
+are zero. The 50 pointers at `0x80084230` that `game_58F80`'s `func_1502DB84`
+reads through `D_8008422C[i]` point at byte lists `0x80097B70`-`0x80097C70`,
+between this unit's last referenced `.rodata` word (`0x80097B68`) and
+`game_61490`'s first (`0x80097C80`), so they belong to this unit or to
+`game_61490`; the extent ends at `0x80084230`.
+
 ## Deferred
 
 - `game_77BE0` (`0x80086000`-`0x800860C0`): the start is fixed (see
@@ -833,6 +891,20 @@ unit's functions and the data pointers point into its `.rodata` after
 - `game_16EE20` (`0x8008A080`-`0x8008A1CF`): its callback tables are declared
   `s32[]` and called through casts in matched functions, so they cannot be
   defined with symbol references without retyping that code.
+
+- `game_45B80`, `game_476D0` and `game_487D0`: `0x80082FA0`-`0x8008403F`. The
+  words at `0x80082FA0` and `0x80082FA4` (referenced by 79 units; `game_476D0`
+  stores the first, `game_45B80` takes both addresses), the five `f32` at
+  `0x80082FA8` that only `game_476D0` reads, and eleven tables of 24
+  two-command render-mode display lists (`0x80082FC0`-`0x8008403F`, each table
+  read only by later units) lie between `game_45B80`'s placed extent and
+  `game_48B10`'s table.
+- `game_49D30`, `game_50D20` and `game_50D80`: `0x80084100`-`0x8008410F`, the
+  entry `func_15023870` (`game_50D20`) that `func_1501D348` reads as
+  `D_800840FC[1]`, then zero.
+- `game_5D2C0` to `game_63A20`: `0x80084230`-`0x8008434F`, the 50 byte-list
+  pointers `game_58F80` reads (into `.rodata` that is `game_5D2C0`'s or
+  `game_61490`'s) and five vertices read only by `game_32200`.
 
 ## Verification
 

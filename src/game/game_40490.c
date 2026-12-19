@@ -1066,3 +1066,46 @@ s32 func_150156F4(u8 *arg0) {
     func_151ACBD4(&request, 0);
     return 1;
 }
+
+/*
+ * This unit's .data section, 0x80082E30-0x80082F78 plus end-of-object padding to 0x80082F80:
+ * the object-type dispatch table func_15013000 indexes by the type byte, the six-byte
+ * initializer func_150130B4 copies into its frame, and the sub-type callback tables of
+ * func_1501370C, func_1501396C, func_15013C38 (six entries, bounds-checked),
+ * func_15013FC4 and func_15015300 (two entries, bounds-checked).
+ * Evidence: docs/evidence/data-layout/game_unit_data.md
+ */
+s32 func_150130B4(u8 *);
+Game40490DispatchCallback D_80082E30[] = {
+    NULL, NULL, NULL, (Game40490DispatchCallback)func_1501396C, NULL, NULL, NULL, NULL, NULL, NULL,
+    NULL, NULL, (Game40490DispatchCallback)func_1501370C, NULL, NULL, NULL, NULL,
+    (Game40490DispatchCallback)func_150130B4, (Game40490DispatchCallback)func_15014144,
+    (Game40490DispatchCallback)func_150142EC, (Game40490DispatchCallback)func_150144B8,
+    (Game40490DispatchCallback)func_1501474C, (Game40490DispatchCallback)func_15014B60,
+    (Game40490DispatchCallback)func_15014F6C, NULL, NULL,
+};
+u8 D_80082E98[6] = { 2, 3, 4, 5, 6, 7 };
+Game40490SimpleCallback D_80082EA0[] = {
+    NULL, NULL, NULL, NULL, NULL, func_1501374C, func_15013778, NULL,
+    (Game40490SimpleCallback)func_151C71A0, func_15013FC4, (Game40490SimpleCallback)func_15013F9C,
+};
+Game40490SimpleCallback D_80082ECC[] = {
+    NULL, NULL, NULL, func_150139AC, (Game40490SimpleCallback)func_151A9060, func_150156F4,
+    func_150151D4, NULL, (Game40490SimpleCallback)func_15013C38,
+    (Game40490SimpleCallback)func_150150A4, (Game40490SimpleCallback)func_150106D0, NULL, NULL,
+    (Game40490SimpleCallback)func_15013D38, func_15013DE8, NULL,
+    (Game40490SimpleCallback)func_15014040, (Game40490SimpleCallback)func_15014094,
+    (Game40490SimpleCallback)func_15014220, (Game40490SimpleCallback)func_150142AC,
+    (Game40490SimpleCallback)func_15015644, NULL, (Game40490SimpleCallback)func_15008BF0,
+};
+Game40490Callback D_80082F28[] = {
+    (Game40490Callback)func_1500C2F0, (Game40490Callback)func_1500C8D0,
+    (Game40490Callback)func_1500CE4C, (Game40490Callback)func_1500D3AC,
+    (Game40490Callback)func_1500D8C8, (Game40490Callback)func_1500DE88,
+};
+Game40490SimpleCallback D_80082F40[] = {
+    (Game40490SimpleCallback)func_15014004, NULL, NULL, (Game40490SimpleCallback)func_1501407C,
+    func_15015104, (Game40490SimpleCallback)func_15015300, NULL, NULL,
+    (Game40490SimpleCallback)func_15015300, (Game40490SimpleCallback)func_15011D60, NULL, NULL,
+};
+void (*D_80082F70[])(void) = { (void (*)(void))func_15015354, (void (*)(void))func_1500EE94 };

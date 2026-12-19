@@ -71,6 +71,19 @@ struct Game333D0State;
 struct Game33410State;
 struct Game334C0State;
 struct Game33620State;
+struct Game360A0Owner;
+struct Game3DB80Object;
+struct Game1D6510State;
+struct Sight71Parameters;
+struct GameF4890LightState;
+struct GameF4890LightOwner;
+struct GameD83D8State;
+struct GameD83D8Owner;
+struct Game10D280Object;
+struct Game10D280State;
+struct Game122B60TextureAttachment;
+struct Game122B60ActorPrefix;
+struct Game122B60CommandOwner;
 
 /* Reviewed shared interfaces from matched US definitions.
  * Include this header in both definitions and callers; do not redeclare locally.
@@ -394,6 +407,27 @@ void func_15011C70(void);
 void func_15011CA0(void);
 void func_15011CC0(void);
 void func_15011D40(void);
+/* Callbacks of other units in game_40490's object-type tables. */
+s32 func_15008BF0(struct Game360A0Owner *);
+void func_1500C2F0(void *, f32);
+void func_1500C8D0(void *, f32);
+void func_1500CE4C(void *, f32);
+void func_1500D3AC(void *, f32);
+void func_1500D8C8(void *, f32);
+void func_1500DE88(void *, f32);
+void func_1500EE94(void *);
+s32 func_150106D0(struct Game3DB80Object *);
+s32 func_15011D60(void *);
+s32 func_151A9060(struct Game1D6510State *);
+s32 func_151C71A0(struct Sight71Parameters *);
+/* Node callbacks of other units in game_5D2C0's table D_800841C0. */
+s32 func_150C73E0(struct GameF4890LightState *, struct GameF4890LightOwner *);
+s32 func_150C8730(u8 *, u8 *);
+s32 func_150D82BC(u8 *, u8 *);
+s32 func_150D83D8(struct GameD83D8State *, struct GameD83D8Owner *);
+s32 func_150DFDD0(struct Game10D280Object *, struct Game10D280State *);
+s32 func_150F56B0(struct Game122B60TextureAttachment *, struct Game122B60ActorPrefix *);
+s32 func_150F5A54(struct Game122B60CommandOwner *, struct Game122B60ActorPrefix *);
 s32 func_151C9B64(void *, s8 *);
 s32 func_151D7000(struct Game204310Actor *);
 void func_151D70CC(void *, s32, u8);

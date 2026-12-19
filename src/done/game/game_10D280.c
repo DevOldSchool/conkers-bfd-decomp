@@ -6,14 +6,14 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_pointer_selected_subranges.md
  */
 
-typedef struct {
+typedef struct Game10D280Object {
     u8 pad0[0x13];
     s8 state;
     u8 pad14[0x10];
     s8 **commands;
 } Game10D280Object;
 
-typedef struct {
+typedef struct Game10D280State {
     u8 pad0[0x2D8];
     f32 timer;
     f32 scale;
