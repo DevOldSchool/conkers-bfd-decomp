@@ -54,6 +54,18 @@ typedef struct {
 } Game10EF60Texture;
 
 extern Game10EF60Texture *D_8008CA4C[];
+
+/* This unit's complete .data section, one display list at
+ * 0x800889E0-0x80088A00. Native code does not reference it; the record at
+ * 0x8008B6E0 that carries this unit's callbacks points at it.
+ * Evidence: docs/evidence/data-layout/game_unit_data.md
+ */
+Gfx D_800889E0[] = {
+    gsDPPipeSync(),
+    gsSPClearGeometryMode(G_CULL_BOTH | G_LIGHTING),
+    gsDPSetCombineMode(G_CC_DECALRGBA, G_CC_DECALRGBA),
+    gsSPEndDisplayList(),
+};
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
 f32 func_150484A0(f32, f32);

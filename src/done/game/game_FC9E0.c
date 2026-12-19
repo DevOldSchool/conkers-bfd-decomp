@@ -20,9 +20,14 @@ extern GameCollisionHeightActor D_800CC2D0[];
 void func_150CF530(s32 arg0) {
     func_151CF898(&D_800CC2D0[0], D_800CC2D0[0].y + 300.0f, -10000.0f);
 }
-extern s32 D_80088890;
-extern s32 D_80088894;
-extern s32 D_80088898;
+/* This unit's complete .data section, four zero words at 0x80088890-0x800888A0.
+ * game_FE340 also updates them.
+ * Evidence: docs/evidence/data-layout/game_unit_data.md
+ */
+s32 D_80088890 = 0;
+s32 D_80088894 = 0;
+s32 D_80088898 = 0;
+s32 D_8008889C = 0;
 extern s32 D_800BE9E4;
 
 void func_150CF578(s32 arg0) {
@@ -35,7 +40,6 @@ void func_150CF578(s32 arg0) {
     D_80088894 -= temp_v1;
     D_80088898 -= temp_v1;
 }
-extern s32 D_8008889C;
 
 typedef struct GameFC9E0Command {
     u32 w0;

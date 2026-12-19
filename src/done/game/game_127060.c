@@ -634,7 +634,12 @@ void func_150FA520(Game127060Owner *arg0, u8 arg1, u8 arg2, s32 arg3) {
     }
     func_151C329C(&position, arg2, arg3);
 }
-extern u8 D_80088B60;
+/* This unit's .data section, one byte at 0x80088B60 plus alignment to
+ * 0x80088B70 (partial: the zero block at 0x80088B70 stays outside).
+ * game_3B920 also clears it.
+ * Evidence: docs/evidence/data-layout/game_unit_data.md
+ */
+u8 D_80088B60 = 0;
 extern u8 *D_800D3098;
 
 void func_150FAA40(u8 arg0, s32 arg1) {

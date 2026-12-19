@@ -714,14 +714,15 @@ void func_15107678(void *arg0) {
     func_1510761C(arg0);
     func_15149368(arg0);
 }
-extern u8 D_80088C38;
+typedef void (*Game133190HandlerCallback)(void *, s32, u8);
+extern Game133190HandlerCallback D_80088C38[];
 
 void func_151076A4(void *arg0, s32 arg1, u8 arg2) {
     u8 *handler;
 
     handler = (u8 *)arg0 + 0x68;
-    if (*(void **)(((u8 (*)[4])&D_80088C38)[*(u8 *)((u8 *)arg0 + 0x68)]) != 0) {
-        (*(void (**)(void *, s32, u8))(((u8 (*)[4])&D_80088C38)[*handler]))(arg0, arg1, arg2);
+    if (D_80088C38[*(u8 *)((u8 *)arg0 + 0x68)] != 0) {
+        D_80088C38[*handler](arg0, arg1, arg2);
     }
 }
 typedef struct Game133190Owner {
@@ -992,3 +993,46 @@ void func_15107F98(void *arg0, s32 arg1, u8 arg2) {
     temp_a2 = *(s32 *)((u8 *)arg0 + 0x60);
     func_15169850(arg1, (s32) arg2, temp_a2, temp_a2 + 4, (s32) arg0);
 }
+
+extern Mtx D_80089470;
+
+/*
+ * This unit's complete .data section, 0x80088BE0-0x80088C44 plus end-of-object
+ * padding to 0x80088C50: two display lists that native code does not reference
+ * (the record at 0x8008C1A8, which carries this unit's callbacks, points at
+ * them) and four callback tables.
+ * Evidence: docs/evidence/data-layout/game_unit_data.md
+ */
+Gfx D_80088BE0[] = {
+    gsDPPipeSync(),
+    gsSPMatrix(&D_80089470, G_MTX_MODELVIEW | G_MTX_LOAD | G_MTX_NOPUSH),
+    gsSPTexture(32768, 32768, 0, 0, 1),
+    gsSPEndDisplayList(),
+};
+
+Gfx D_80088C00[] = {
+    gsSPTexture(0, 0, 0, 0, 0),
+    gsSPEndDisplayList(),
+};
+
+Game133190EventCallback D_80088C10[] = {
+    (Game133190EventCallback)func_15107924,
+    (Game133190EventCallback)func_15107E48,
+};
+Game133190Callback D_80088C18[] = {
+    NULL,
+    (Game133190Callback)func_15107604,
+    NULL,
+    NULL,
+};
+void (*D_80088C28[])(void *, s32, u8, s32) = {
+    NULL,
+    NULL,
+    (void (*)(void *, s32, u8, s32))func_151078E4,
+    (void (*)(void *, s32, u8, s32))func_15107F98,
+};
+Game133190HandlerCallback D_80088C38[] = {
+    NULL,
+    (Game133190HandlerCallback)func_150B6450,
+    (Game133190HandlerCallback)func_1510550C,
+};

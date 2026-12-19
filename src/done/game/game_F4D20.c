@@ -81,7 +81,13 @@ void func_150C7968(GameF4D20State *arg0) {
 void func_1000D96C(s32, s32, s32);
 void func_1000DE1C(s32, s32);
 void func_15179FE0(u8, s16, s16, s16, s8, u16, u16, u8, u8, u8, s32);
-extern s32 D_800887F4;
+/* This unit's complete .data section, 0x800887F0-0x800887F8 plus end-of-object
+ * padding to 0x80088800.
+ * Evidence: docs/evidence/data-layout/game_unit_data.md
+ */
+/* Unreferenced by native code: one zero word before the state flag. */
+u32 D_800887F0[1] = { 0 };
+s32 D_800887F4 = 0;
 extern f32 D_800A04D0, D_800A04D4;
 
 void func_150C79BC(s32 arg0) {

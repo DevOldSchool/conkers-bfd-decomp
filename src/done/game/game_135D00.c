@@ -324,7 +324,12 @@ typedef struct Game135D00DispatchMessage {
     u8 arg2;
 } Game135D00DispatchMessage;
 
-extern Game135D00DispatchDescriptor D_80088C50;
+/* This unit's complete .data section, two dispatch descriptors at
+ * 0x80088C50-0x80088C60.
+ * Evidence: docs/evidence/data-layout/game_unit_data.md
+ */
+Game135D00DispatchDescriptor D_80088C50 = { 0x38, 0x54 };
+Game135D00DispatchDescriptor D_80088C58 = { 0x38, 0x54 };
 void func_15169260(Game135D00DispatchDescriptor *, s32, Game135D00DispatchMessage *, u8);
 
 void func_15108FFC(s32 arg0, s32 arg1, u8 arg2) {
@@ -361,7 +366,6 @@ void func_15109064(u8 *arg0, u8 *arg1, u8 arg2) {
         break;
     }
 }
-extern Game135D00DispatchDescriptor D_80088C58;
 
 void func_151090DC(void) {
     Game135D00DispatchDescriptor sp18;
