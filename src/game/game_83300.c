@@ -2879,7 +2879,7 @@ s32 func_1502B110(u8 *, s32, s32, u32, ...);
 void func_1000480C(s32, s32, s32);
 void func_10004514(s32, s32, s32, s32);
 void func_150627D4(void *);
-extern s32 D_8008630C[];
+extern void (*D_8008630C[])(void);
 extern u16 D_800993F8[];
 extern f32 D_8009953C;
 extern s8 D_8008FD8C;
@@ -2965,7 +2965,7 @@ void func_1505E0C4(Game83300Actor *arg0, u16 *arg1, u8 *arg2, s32 arg3, s32 arg4
         *(f32 *)(arg2 + 0x10) = arg7;
         *(f32 *)(arg2 + 0x20) = arg10;
         if (arg1 != NULL) {
-            *(s32 *)arg2 = D_8008630C[arg1[1]];
+            *(s32 *)arg2 = (s32)D_8008630C[arg1[1]];
         } else {
             *(s32 *)arg2 = 0;
         }

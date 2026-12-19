@@ -1146,8 +1146,6 @@ void func_1503A678(void) {
     motion->z = original[2];
     D_800C3FFA++;
 }
-void func_15036F34(void);
-void func_1503A678(void);
 extern u8 D_800C3FFA;
 
 void func_1503A7F0(void) {

@@ -23,3 +23,11 @@ extern f32 D_8009F740;
 #pragma GLOBAL_ASM("asm/nonmatchings/game_DAE50/func_150ADA68.s")
 
 #pragma GLOBAL_ASM("asm/nonmatchings/game_DAE50/func_150ADACC.s")
+
+/*
+ * This unit's .data section, 0x800885B0-0x800885B8 plus end-of-object padding
+ * to 0x800885C0: the 64-bit random seed func_150AD9A0-func_150ADACC load and
+ * store with ld/sd.
+ * Evidence: docs/evidence/data-layout/game_unit_data.md
+ */
+s64 D_800885B0 = 0xAB8D9F7781280783LL;

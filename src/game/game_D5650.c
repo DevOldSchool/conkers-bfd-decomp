@@ -1,4 +1,5 @@
 #include "types.h"
+#include "game_functions.h"
 
 /*
  * Reviewed source unit: src/game/game_D5650.c
@@ -25,3 +26,41 @@ f32 func_150AD78C(f32);
 extern f32 D_8009F6D0;
 
 #pragma GLOBAL_ASM("asm/nonmatchings/game_D5650/func_150A9B0C.s")
+
+typedef struct GameD5650Handler {
+    void (*handler)(void);
+    s32 enabled;
+} GameD5650Handler;
+
+/*
+ * This unit's .data from 0x80088540 (partial), 0x80088540-0x800885AC plus
+ * end-of-object padding to 0x800885B0, in address order: seventeen state
+ * words the handwritten functions load and store with lw/sw, then a handler
+ * table. game_58F80 also reads D_80088554, D_80088558 and D_8008857C.
+ * Evidence: docs/evidence/data-layout/game_unit_data.md
+ */
+s32 D_80088540 = 0;
+s64 **D_80088544 = NULL;
+s32 D_80088548 = 0;
+s32 D_8008854C = 0;
+s32 D_80088550 = 0;
+s32 D_80088554 = 0;
+s32 D_80088558 = 0;
+s32 D_8008855C = 0;
+s32 D_80088560 = 0;
+s32 D_80088564 = 0;
+s32 D_80088568 = 0;
+s32 D_8008856C = 0;
+s32 D_80088570 = 0;
+s32 D_80088574 = 0;
+s32 D_80088578 = 0;
+s32 D_8008857C = 0;
+s32 D_80088580 = 0;
+/* Unreferenced by native code: five game_64120 handlers, each enabled. */
+GameD5650Handler D_80088584[] = {
+    { func_15036CE8, 1 },
+    { func_15036F34, 1 },
+    { func_1503A60C, 1 },
+    { func_1503A678, 1 },
+    { func_1503A7F0, 1 },
+};

@@ -157,3 +157,14 @@ s32 func_15085DF8(f32 x, f32 y, f32 z, s8 room, s8 group) {
 }
 #pragma GLOBAL_ASM("asm/nonmatchings/game_B3020/func_15086098.s")
 #pragma GLOBAL_ASM("asm/nonmatchings/game_B3020/func_15086364.s")
+
+/*
+ * This unit's .data from 0x80087290 (partial): two half-word image sizes and
+ * two byte point indices, 0xFF when unset. game_C4DC0 also reads
+ * D_80087298 and D_8008729C.
+ * Evidence: docs/evidence/data-layout/game_unit_data.md
+ */
+s16 D_80087290 = 0;
+s16 D_80087294 = 0;
+u8 D_80087298 = 0xFF;
+u8 D_8008729C = 0xFF;

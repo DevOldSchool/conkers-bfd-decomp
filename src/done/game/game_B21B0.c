@@ -474,3 +474,15 @@ void func_15085ABC(s16 arg0) {
         }
     }
 }
+
+/* The seven model groups in this unit's .rodata; D_8009D954 holds their sizes. */
+extern u8 D_8009D920[], D_8009D938[], D_8009D940[], D_8009D944[], D_8009D948[], D_8009D94C[], D_8009D950[];
+
+/*
+ * This unit's .data from 0x80087240 (partial): the group table func_15084D00
+ * scans, 0x80087240-0x8008725C plus end-of-object padding to 0x80087260.
+ * Evidence: docs/evidence/data-layout/game_unit_data.md
+ */
+u8 *D_80087240[] = {
+    D_8009D920, D_8009D938, D_8009D940, D_8009D944, D_8009D948, D_8009D94C, D_8009D950,
+};

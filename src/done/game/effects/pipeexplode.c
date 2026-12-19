@@ -592,3 +592,10 @@ s32 func_150B37C8(PipeExplodeActor *arg0, s32 arg1, s32 arg2, s32 arg3,
     }
     return 1;
 }
+
+/*
+ * This unit's .data section, 0x80088700-0x80088706 plus end-of-object padding
+ * to 0x80088710: the three particle kinds func_150B37C8 copies whole.
+ * Evidence: docs/evidence/data-layout/game_unit_data.md
+ */
+PipeExplodeKinds D_80088700 = { { 15, 16, 17 } };

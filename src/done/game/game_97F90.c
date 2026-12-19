@@ -1,4 +1,5 @@
 #include "types.h"
+#include "game_functions.h"
 
 /*
  * Reviewed source unit: src/game/game_97F90.c
@@ -80,3 +81,29 @@ void func_1506AC8C(void *arg0, s32 arg1, s32 arg2) {
         }
     }
 }
+
+typedef void (*Game97F90Callback)(void *, s32);
+
+/*
+ * This unit's complete .data section, 0x80086110-0x8008614C plus
+ * end-of-object padding to 0x80086150: the fifteen handlers func_1506AC8C
+ * dispatches (its bound check allows 0-14).
+ * Evidence: docs/evidence/data-layout/game_unit_data.md
+ */
+void (*D_80086110[])(void *, s32) = {
+    func_1506A5F0,
+    (Game97F90Callback)func_1506A6FC,
+    func_1506A724,
+    func_1506A760,
+    func_1506A79C,
+    (Game97F90Callback)func_1506A83C,
+    func_1506A864,
+    func_1506A968,
+    func_1506AA08,
+    (Game97F90Callback)func_1506AA48,
+    (Game97F90Callback)func_1506AAE0,
+    (Game97F90Callback)func_1506AB7C,
+    func_1506AC0C,
+    (Game97F90Callback)func_1506AC58,
+    (Game97F90Callback)func_1506ABC4,
+};
