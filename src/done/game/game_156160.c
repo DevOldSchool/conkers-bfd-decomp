@@ -204,10 +204,16 @@ void func_1501B320(s32);
 void func_1510E7A4(s32, s32, f32 *, s32, s32, s32, f32, f32, f32, f32, u16, s32, f32, f32);
 void func_151236D0(u8 *);
 
-extern s32 D_80089520;
-extern s32 D_80089524[];
-extern s32 D_80089534[];
-extern Vec3f D_80089544;
+/* This unit's complete .data section, 0x80089520-0x80089552 plus end-of-object
+ * padding to 0x80089560. game_32740 also writes D_80089520, D_80089524,
+ * D_80089534 and D_80089550, and game_C3E20 reads D_80089520.
+ * Evidence: docs/evidence/data-layout/game_unit_data.md
+ */
+s32 D_80089520 = 0;
+s32 D_80089524[] = { 0, 0, 0, 0 };
+s32 D_80089534[] = { 0, 0, 0, 0 };
+Vec3f D_80089544 = { 0.0f, 0.0f, -400.0f };
+s16 D_80089550 = 0;
 extern u16 D_800BE710[];
 extern u16 **D_800BE728;
 extern s32 D_800BE9E4;

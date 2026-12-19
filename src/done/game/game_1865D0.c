@@ -56,7 +56,11 @@ s32 func_15159230(void *arg0, void *arg1, u8 arg2) {
     }
     return var_v1;
 }
-extern u16 D_8008B040;
+/* This unit's complete .data section, one half-word at 0x8008B040 plus
+ * alignment to 0x8008B050.
+ * Evidence: docs/evidence/data-layout/game_unit_data.md
+ */
+u16 D_8008B040 = 0x3B3C;
 
 s32 func_151592B8(void *arg0, u8 arg1) {
     s32 var_v1;

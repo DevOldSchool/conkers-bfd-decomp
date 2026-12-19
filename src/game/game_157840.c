@@ -20,7 +20,18 @@ typedef struct Game157840Record {
 
 void func_100226F0(void *, s32);
 extern s32 D_80082FA0;
-extern Game157840Record D_80089590[];
+/* This unit's .data section, 0x80089590-0x800895B4 plus end-of-object padding
+ * to 0x800895C0 (partial: the block at 0x800895C0 stays outside).
+ * camera_camera also reads D_800895B0.
+ * Evidence: docs/evidence/data-layout/game_unit_data.md
+ */
+Game157840Record D_80089590[] = {
+    { { 0x00, 0x23, 0x00, 0x2D, 0x01, 0x90, 0x01, 0x2C } },
+    { { 0x00, 0x23, 0x00, 0x2D, 0x01, 0x2C, 0x01, 0x2C } },
+    { { 0x00, 0x23, 0x00, 0x2D, 0x00, 0xFA, 0x01, 0x2C } },
+    { { 0x00, 0x23, 0x00, 0x2D, 0x02, 0x12, 0x01, 0x2C } },
+};
+f32 D_800895B0 = 0.0f;
 extern s32 D_800BE9F0;
 typedef struct Game1512B730Slot {
     u8 state;
@@ -579,7 +590,6 @@ void func_150491EC(void *, void *, void *);
 void func_1508EF80(f32 *, f32 *, f32, f32 *);
 f32 fabsf(f32);
 #pragma intrinsic(fabsf)
-extern f32 D_800895B0;
 
 void func_1512C20C(GameC20CActor *arg0) {
 

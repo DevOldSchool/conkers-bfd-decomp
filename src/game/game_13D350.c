@@ -459,3 +459,41 @@ void func_15111858(void) {
     }
 }
 #pragma GLOBAL_ASM("asm/nonmatchings/game_13D350/func_15111AF4.s")
+
+struct Game13D350Command *func_15111AF4(struct Game13D350Command *, f32, f32, f32, f32, f32, f32, s32);
+void func_150F9AB0(void *, s32, s32, s32, f32, f32, f32);
+
+/*
+ * This unit's .data section, 0x80089130-0x800891FE plus end-of-object padding
+ * to 0x80089200 (partial: the start is fixed by the pointer table, the
+ * unreferenced values at 0x80089200 stay outside). game_2DF70 and game_215960
+ * also read D_800891BC. The five small arrays at 0x800891EC are copied whole
+ * into func_15111AF4's frame, like local initializers; they are file-scope
+ * definitions until that function is matched.
+ * Evidence: docs/evidence/data-layout/game_unit_data.md
+ */
+s32 D_80089130[7][5] = {
+    { 0x17E1, 0x1829, 0x1799, 0x1871, 0x18B9 },
+    { 0x1679, 0x16C1, 0x162B, 0x1709, 0x1751 },
+    { 0x1CCB, 0x1D13, 0x1C83, 0x1D5B, 0x1DA3 },
+    { 0x1949, 0x1991, 0x1901, 0x19D9, 0x1A21 },
+    { 0x147B, 0x150B, 0x12CB, 0x159B, 0x15E3 },
+    { 0x135B, 0x13A3, 0x1313, 0x13EB, 0x1433 },
+    { 0x1AB1, 0x1AF9, 0x1A69, 0x1B41, 0x1B89 },
+};
+s32 *D_800891BC[] = {
+    D_80089130[0], D_80089130[1], D_80089130[2], D_80089130[3],
+    D_80089130[4], D_80089130[6], D_80089130[5],
+};
+Game13D350ViewDraw D_800891D8[] = {
+    (Game13D350ViewDraw)func_151103C8,
+    (Game13D350ViewDraw)func_150F9AB0,
+    (Game13D350ViewDraw)func_150D1810,
+    (Game13D350ViewDraw)func_15110600,
+    func_15111AF4,
+};
+u8 D_800891EC[2] = { 1, 4 };
+u8 D_800891F0[2] = { 1, 2 };
+u8 D_800891F4[4] = { 8, 0, 4, 0 };
+u8 D_800891F8[2] = { 0xFF, 0x0F };
+u8 D_800891FC[2] = { 0, 1 };
