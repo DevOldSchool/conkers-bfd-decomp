@@ -4,11 +4,6 @@
 /*
  * Reviewed source unit: src/game/game_AC030.c
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_resource_helper_groups.md
- *
- * TODO: Implement these source-unit functions:
- * - func_1507F640
- *
- * Unmatched members use generated GLOBAL_ASM placeholders below.
  */
 
 extern s32 D_800BE9F0;
@@ -358,7 +353,7 @@ s32 func_1507F4C0(s32 arg0) {
     random = func_150ADA20(range);
     return (random % range) + base;
 }
-void func_1505E650(u8 *, s32, s32, s32, f32, f32, s32);
+void func_1505E650(u8 *, u16, f32, f32, f32, f32, s32);
 extern u8 D_800B85A4[];
 
 void func_1507F54C(u8 *arg0) {
@@ -386,13 +381,242 @@ void func_1507F54C(u8 *arg0) {
             id = 0x1FA;
             break;
         }
-        func_1505E650(arg0, id & 0xFFFF, 0x3F800000, 0x40800000,
+        func_1505E650(arg0, id, 1.0f, 4.0f,
                       0.0f, 0.0f, 0);
         return;
     }
-    func_1505E650(arg0, 0xF, 0x3F800000, 0x40400000, 0.0f, 0.0f, 0);
+    func_1505E650(arg0, 0xF, 1.0f, 3.0f, 0.0f, 0.0f, 0);
 }
-#pragma GLOBAL_ASM("asm/nonmatchings/game_AC030/func_1507F640.s")
+typedef struct GameAC030Frame {
+    u16 id;
+    u8 speed;
+    u8 duration;
+    u8 delay;
+    u8 pad5[3];
+} GameAC030Frame;
+
+extern struct GameFC2CFrame D_8009B8B0[];
+
+typedef struct GameAC030Playback {
+    u8 pad0[8];
+    s16 unk_8;
+    u8 padA[0xD];
+    u8 unk_17;
+    u8 pad18[2];
+    u8 unk_1A;
+    u8 pad1B[0x17];
+    u16 flags;
+    u8 pad34[0x1A];
+    u8 unk_4E;
+    u8 pad4F[9];
+    GameAC030AnimationState animation;
+    u8 pad68[0x10];
+    u8 kind;
+    u8 pad79[0xA7];
+    u8 unk_120;
+    u8 pad121[0x77];
+    u8 unk_198;
+    u8 pad199[0x19];
+    u8 unk_1B2;
+} GameAC030Playback;
+
+typedef struct GameAC030Actor {
+    u8 pad0[5];
+    u8 mode;
+    u8 pad6[0x70];
+    u16 unk_76;
+    u8 pad78[2];
+    u16 unk_7A;
+    u8 pad7C[7];
+    u8 unk_83;
+    u8 pad84[5];
+    u8 unk_89;
+    u8 unk_8A;
+    u8 pad8B[0x1F];
+    u8 unk_AA;
+    u8 padAB[0x55];
+    u8 flags;
+    u8 pad101[0x3B];
+    u8 index;
+    u8 pad13D[0x8D];
+    u8 state;
+    u8 pad1CB[0x12D];
+    u16 animationFlags;
+    u8 pad2FA[0x22];
+    GameAC030Playback *playback;
+} GameAC030Actor;
+
+#define CURRENT_ACTOR ((GameAC030Actor *)D_800D154C)
+
+void func_1507CD64(void *, s32);
+extern s8 D_8008FD8C;
+extern u8 D_800C35EA;
+extern u8 D_800BE616;
+
+void func_1507F640(void) {
+    GameAC030Playback *playback;
+    GameAC030Frame *frame;
+    GameAC030AnimationState *animation;
+    s32 id;
+    f32 duration;
+    f32 speed;
+
+    duration = 4.0f;
+    speed = 1.0f;
+    if (D_800C35EA == 1 || CURRENT_ACTOR->mode == 4 || D_800C3E78 >= D_8008FD8C) {
+        return;
+    }
+    animation = &CURRENT_ACTOR->playback->animation;
+    animation->mode = 1;
+    if ((CURRENT_ACTOR->animationFlags & 0x20) || CURRENT_ACTOR->playback->unk_120) {
+        return;
+    }
+    if (animation->pad1 > 0) {
+        animation->pad1--;
+        animation->timer = 0;
+        return;
+    }
+    if (!CURRENT_ACTOR->state) {
+        func_1507CD64(D_800D154C, 0);
+        return;
+    }
+    if (CURRENT_ACTOR->unk_89 >= 250) {
+        CURRENT_ACTOR->unk_89 = 0;
+    }
+    if (CURRENT_ACTOR->unk_8A == 255) {
+        CURRENT_ACTOR->unk_8A = 0;
+    }
+    CURRENT_ACTOR->unk_83 = 0;
+    CURRENT_ACTOR->unk_AA = 0;
+    CURRENT_ACTOR->unk_76 = CURRENT_ACTOR->unk_7A;
+    CURRENT_ACTOR->flags &= 0xFE;
+    CURRENT_ACTOR->animationFlags &= 0xFFF8;
+    // rom-evidence: lhu t4,0x2F8(a0) then sh t4,0x2F8(a0) after clearing flags
+    CURRENT_ACTOR->animationFlags = CURRENT_ACTOR->animationFlags;
+    playback = CURRENT_ACTOR->playback;
+    if (playback->unk_17) {
+        s32 choice = 0x4F;
+
+        if (func_150ADA20() & 3) {
+            choice = 0x4D;
+        }
+        func_1505E650(D_800D154C, choice, 1.0f, 4.0f, 0.0f, 0.0f, 0);
+        return;
+    }
+    id = -1;
+    switch (playback->kind) {
+    case 2:
+    case 0x13: id = 0x3E; break;
+    case 0x38: id = 0x1DF; break;
+    case 0x39: id = 0x1EA; break;
+    case 0x37: id = 0x1F3; break;
+    case 0x3B: id = 0x221; break;
+    case 0x26: id = 0x177; break;
+    case 0x3A: id = 0x1FA; break;
+    case 0x25: id = 0xD8; break;
+    case 0x2D:
+    case 0x2E: id = 0x1AF; break;
+    case 0x15: id = 0xE2; break;
+    case 0xC: id = 0xBD; break;
+    case 0x14:
+    case 0x3F: id = 0xF9; break;
+    case 0x22: id = 0x15A; break;
+    case 0x21: id = 0x122; break;
+    case 0x19:
+    case 0x40: id = 0x10F; break;
+    case 0x12: id = 0x10A; break;
+    case 0x18:
+    case 0x41: id = 0xC5; break;
+    case 0x24: id = 0x153; break;
+    }
+    if (playback->unk_1B2 && playback->kind == 0x16) {
+        id = 0x2C5;
+    }
+    if (playback->unk_4E == 2) {
+        id = 5;
+    }
+    if (playback->unk_8) {
+        duration = 8.0f;
+        speed = 1.5f;
+        id = 0xAB;
+    }
+    if (playback->unk_1A) {
+        id = 0x63;
+        duration = 8.0f;
+    }
+    if (playback->flags & 2) {
+        id = 0x6B;
+        duration = 8.0f;
+    } else if (playback->flags & 1) {
+        id = 0xAF;
+        duration = 8.0f;
+    }
+    if (id != -1) {
+        func_1505E650(D_800D154C, id, speed, duration, 0.0f, 0.0f, 0);
+        return;
+    }
+    if (CURRENT_ACTOR->index >= 100) {
+        func_1507F54C(D_800D154C);
+        return;
+    }
+    if (D_800BE616 && playback->kind != 35 && playback->kind != 22 && playback->kind != 9) {
+        func_1505E650(D_800D154C, 0xF, 1.0f, 3.0f, 0.0f, 0.0f, 0);
+        return;
+    }
+    {
+        s32 choice;
+        s32 cursor;
+
+        if (func_1507F454()) {
+            playback = CURRENT_ACTOR->playback;
+            if (playback->unk_198 && !animation->sequence) {
+                switch (playback->kind) {
+                case 3: id = 0x2C; break;
+                case 22: id = 0xBD; break;
+                case 9: id = 0x7F; break;
+                case 35: id = 0x165; break;
+                default:
+                    func_1507F54C(D_800D154C);
+                    return;
+                }
+                if (id != -1) {
+                    func_1505E650(D_800D154C, id, 1.0f, 4.0f, 0.0f, 0.0f, 0);
+                    return;
+                }
+            }
+            func_1507EFD0();
+        }
+        choice = animation->sequence;
+        cursor = animation->frame;
+        id = D_80086BA0[choice][cursor];
+        frame = &((GameAC030Frame *)D_8009B8B0)[id];
+        if (id == 0) {
+            choice = -1;
+            playback = CURRENT_ACTOR->playback;
+            switch (playback->kind) {
+            case 9: choice = 0x3A; break;
+            case 35: choice = 0x42; break;
+            case 22: choice = 0x44; break;
+            default:
+                if (CURRENT_ACTOR->state == 1) {
+                    choice = 0xE;
+                } else if (playback->unk_1A) {
+                    choice = 0x25;
+                }
+                break;
+            }
+            if (choice != -1) {
+                frame = &((GameAC030Frame *)D_8009B8B0)[choice];
+            }
+        }
+        func_1505E650(D_800D154C, frame->id, frame->speed * 0.01f,
+                       frame->duration * 0.1f, 0.0f, 0.0f, 0);
+        animation->pad1 = frame->delay;
+        animation->mode = 1;
+    }
+}
+
+#undef CURRENT_ACTOR
 typedef struct GameFC2CFrame { u8 pad0[6]; u8 flags; u8 pad7; } GameFC2CFrame;
 typedef struct GameFC2CSequence { u8 pad0[4]; u8 id; u8 frame; u8 flags; u8 pad7; } GameFC2CSequence;
 extern GameFC2CFrame D_8009B8B0[];

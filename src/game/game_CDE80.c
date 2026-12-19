@@ -7,8 +7,6 @@
  *
  * TODO: Implement these source-unit functions:
  * - func_150A11C4
- * - func_150A1DA0
- * - func_150A2E4C
  *
  * Unmatched members use generated GLOBAL_ASM placeholders below.
  */
@@ -25,7 +23,9 @@ typedef struct {
     f32 field2C;
     f32 field30;
     f32 field34;
-    u8 pad38[0x148];
+    u8 pad38[0xAC];
+    s16 radius;
+    u8 padE6[0x9A];
     f32 field180;
     u8 pad184[0x1A8];
 } GameCDE80Actor;
@@ -33,9 +33,10 @@ typedef struct {
 s32 func_150A1DA0(GameCDE80Actor *, s32, s32);
 typedef struct {
     s16 x, y, z, radius;
-    u8 pad8[8];
+    s16 height, depth;
+    f32 pitch;
     f32 strength;
-    u8 disabled, flags, pad16, mode;
+    u8 disabled, flags, conditions, mode;
     union {
         s32 word;
         struct {
@@ -255,7 +256,119 @@ void func_150A104C(u8 *arg0, u8 **arg1, s32 arg2) {
     }
 }
 #pragma GLOBAL_ASM("asm/nonmatchings/game_CDE80/func_150A11C4.s")
-#pragma GLOBAL_ASM("asm/nonmatchings/game_CDE80/func_150A1DA0.s")
+
+s32 func_150AD960(s32, s32, s32, s32);
+extern f32 D_8009F644;
+f32 fabsf(f32);
+#pragma intrinsic(fabsf)
+
+/* A zero result means the actor is in the zone or has crossed its plane. */
+s32 func_150A1DA0(GameCDE80Actor *actor, s32 address, s32 useRadius) {
+    s16 x, y, z, margin;
+    s16 prevX, prevY, prevZ;
+    f32 cos, sin;
+    f32 temp, rotZ;
+    f32 fraction;
+    f32 prevTemp, prevRotZ;
+
+#define ZONE ((GameCDE80Zone *)address)
+    /* The US code reads the disabled flag before the two null checks. */
+    if (ZONE->disabled == 1 || actor == NULL || address == 0) {
+        return 1;
+    }
+    x = actor->x - ZONE->x;
+    y = actor->y - ZONE->y;
+    z = actor->z - ZONE->z;
+    if (useRadius) {
+        margin = actor->radius;
+    } else {
+        margin = 0;
+    }
+
+    if (!(ZONE->conditions & 1) || (s32)actor->y - actor->field180 <= 5.0f) {
+        switch (ZONE->flags & 3) {
+            case 0: /* Cylinder */
+                if (ZONE->pitch > D_8009F644 || ZONE->strength > D_8009F644) {
+                    sin = ZONE->yawSin;
+                    cos = ZONE->yawCos;
+                    temp = x;
+                    rotZ = z;
+                    x = temp * cos - rotZ * sin;
+                    rotZ = rotZ * cos + temp * sin;
+                    sin = ZONE->pitchSin;
+                    cos = ZONE->pitchCos;
+                    temp = y;
+                    z = rotZ * cos - temp * sin;
+                    y = temp * cos + rotZ * sin;
+                }
+                if (func_150AD960(x, z, 0, 0) < ZONE->radius + margin && y > 0 && y < ZONE->height) {
+                    return 0;
+                }
+                break;
+            case 1: /* Sphere */
+                if (func_150AD9A0(x, y, z) < ZONE->radius + margin) {
+                    return 0;
+                }
+                break;
+            case 2: /* Box */
+                sin = ZONE->yawSin;
+                cos = ZONE->yawCos;
+                temp = x;
+                rotZ = z;
+                x = temp * cos - rotZ * sin;
+                if (x >= ZONE->radius + margin || x <= -ZONE->radius - margin) {
+                    break;
+                }
+                rotZ = rotZ * cos + temp * sin;
+                sin = ZONE->pitchSin;
+                cos = ZONE->pitchCos;
+                temp = y;
+                z = rotZ * cos - temp * sin;
+                if (z >= ZONE->depth + margin || z <= -ZONE->depth - margin) {
+                    break;
+                }
+                y = temp * cos + rotZ * sin;
+                if (y < ZONE->height && y > 0) {
+                    return 0;
+                }
+                break;
+            case 3: /* Test where the segment crosses the plane from negative Z. */
+                prevX = actor->field2C - ZONE->x;
+                prevY = actor->field30 - ZONE->y;
+                prevZ = actor->field34 - ZONE->z;
+                sin = ZONE->yawSin;
+                cos = ZONE->yawCos;
+                temp = x;
+                rotZ = z;
+                x = temp * cos - rotZ * sin;
+                prevTemp = prevX;
+                prevRotZ = prevZ;
+                prevX = prevTemp * cos - prevRotZ * sin;
+                rotZ = rotZ * cos + temp * sin;
+                prevRotZ = prevRotZ * cos + prevTemp * sin;
+                sin = ZONE->pitchSin;
+                cos = ZONE->pitchCos;
+                temp = y;
+                z = rotZ * cos - temp * sin;
+                prevTemp = prevY;
+                prevZ = prevRotZ * cos - prevTemp * sin;
+                if (prevZ < 0 && z >= 0) {
+                    y = temp * cos + rotZ * sin;
+                    prevY = prevTemp * cos + prevRotZ * sin;
+                    fraction = (f32)prevZ / (prevZ - z);
+                    if (fabsf(prevX + fraction * (x - prevX)) < ZONE->radius) {
+                        temp = prevY + fraction * (y - prevY);
+                        if (temp >= 0.0f && temp < ZONE->height) {
+                            return 0;
+                        }
+                    }
+                }
+                break;
+        }
+    }
+    return 1;
+#undef ZONE
+}
 
 void func_150A23E4(void *arg0) {
     GameCDE80Zone *zone = arg0;
@@ -565,33 +678,36 @@ s32 func_150A2D84(s32 arg0, s32 arg1) {
     actor.field34 = *(f32 *) (source + 0x30C);
     return func_150A1DA0(&actor, ((u32)arg1 * 0x34) + D_800D3098, 0);
 }
-// The zone floats are the yaw/pitch rotation pairs that func_150A1DA0 uses for its full rotation.
-// rotX is deleted by the compiler; its loads still count toward uopt's 20-load block limit, which puts
-// the compare in a new block so the subtraction is not folded into the compare (CURRENT 30, see ledger).
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_150A2E4C CURRENT (30) */
-s32 func_150A2E4C(s32 arg0, f32 arg1, f32 arg2, f32 arg3) {
-    f32 cos;
+
+/* Test which side of the rotated zone plane contains the point. */
+s32 func_150A2E4C(s32 address, f32 x, f32 y, f32 z) {
     f32 sin;
-    f32 rotX;
+    f32 cos;
+    f32 originalX;
     f32 rotZ;
     f32 rotY;
 
-    arg1 -= (f32)*(s16 *)((u8 *)arg0 + 0);
-    arg3 = (arg2 -= (f32)*(s16 *)((u8 *)arg0 + 2)) - (f32)*(s16 *)((u8 *)arg0 + 4);
-    cos = ((GameCDE80Zone *)arg0)->yawCos;
-    sin = ((GameCDE80Zone *)arg0)->yawSin;
-    rotX = arg1 * cos - arg3 * sin;
-    rotZ = arg3 * cos + arg1 * sin;
-    sin = ((GameCDE80Zone *)arg0)->pitchSin;
-    cos = ((GameCDE80Zone *)arg0)->pitchCos;
-    rotY = rotZ * cos - sin * arg2;
+#define ZONE ((GameCDE80Zone *)address)
+    x -= ZONE->x;
+    y -= ZONE->y;
+    /* At 0x150A2E88 the US code subtracts zone Z from the adjusted Y. */
+    z = y - ZONE->z;
+    sin = ZONE->yawSin;
+    cos = ZONE->yawCos;
+    /* Same yaw rotation as func_150A1DA0. Only its Z result reaches the pitch test. */
+    originalX = x;
+    x = originalX * cos - z * sin;
+    rotZ = z * cos + originalX * sin;
+    sin = ZONE->pitchSin;
+    cos = ZONE->pitchCos;
+    rotY = rotZ * cos - y * sin;
+#undef ZONE
     if (0.0f >= rotY) {
         return 1;
     }
     return 0;
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_150A2E4C */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_CDE80/func_150A2E4C.s")
+
 s32 func_150A2E4C(s32, f32, f32, f32);
 extern u8 D_800CC2D0;
 
