@@ -22,11 +22,61 @@
         }
       },
       {
+        "address": "0x8002AB50",
+        "section": ".data",
+        "owner": {
+          "sources": [
+            "src/main/init_30A0.c",
+            "src/done/main/init_30A0.c"
+          ]
+        }
+      },
+      {
+        "address": "0x8002AB90",
+        "section": ".data",
+        "owner": {
+          "sources": [
+            "src/main/init_39C0.c",
+            "src/done/main/init_39C0.c"
+          ]
+        }
+      },
+      {
+        "address": "0x8002AC50",
+        "section": ".data",
+        "owner": {
+          "sources": [
+            "src/main/init_49E0.c",
+            "src/done/main/init_49E0.c"
+          ]
+        }
+      },
+      {
+        "address": "0x8002AE40",
+        "section": ".data",
+        "owner": {
+          "sources": [
+            "src/main/init_8F90.c",
+            "src/done/main/init_8F90.c"
+          ]
+        }
+      },
+      {
         "address": "0x8002B9D0",
         "section": ".data",
         "owner": {
           "archive": "libultrare",
           "member": "syncputchars_data.o"
+        }
+      },
+      {
+        "address": "0x8002BA10",
+        "section": ".data",
+        "owner": {
+          "sources": [
+            "src/main/init_11FA0.c",
+            "src/done/main/init_11FA0.c"
+          ]
         }
       },
       {

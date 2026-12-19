@@ -1,0 +1,142 @@
+# Main unit initialized data
+
+Reviewed `.data` ownership for five completed main source units. Each extent
+is mapped in `config/main/private-data.json` (INFO placement, original bytes
+stay the ROM backing) and in `config/data/us.json`. The checksum-validated US
+ROM (SHA-1 `4cbadd3c4e0729dec46af64ad018050eada4f47a`) supplies every payload;
+each SHA-256 in the manifest covers the whole extent, compiler padding included.
+
+## Ownership rule
+
+Main links its objects in code order (`config/profiles/us.yaml`), and IDO
+aligns each object's `.data` to 16 bytes, so the GAME rule in
+[game_unit_data.md](game_unit_data.md#ownership) applies unchanged, including
+the maintainer rulings of 2026-12-07 (an extent with both ends fixed is owned
+even if other units read globals inside it; the owner defines them, the
+others keep `extern`) and 2026-12-12 (one end fixed: the open end goes at the
+nearest 16-byte boundary that keeps only the unit's own objects inside).
+Main `.data` runs from `0x8002AAD0`; `xprintf.o` (`0x8002AAF0`) and
+`init_2DB0` (`0x8002AB40`-`0x8002AB50`, see
+[main_ai_private_data.md](main_ai_private_data.md)) precede these units.
+References below are the raw `%lo` instructions in `reference/us/asm` and
+`reference/game/us/asm`; computed (indexed) accesses are not claimed absent.
+
+| Unit | Extent | Payload | Objects |
+| --- | --- | --- | --- |
+| `init_30A0` | `0x8002AB50`-`0x8002AB70` | 32 | PI device manager (28 bytes), PI handle table pointer |
+| `init_39C0` | `0x8002AB90`-`0x8002AC30` | 160 | two 80-byte VI modes (NTSC, MPAL) |
+| `init_49E0` | `0x8002AC50`-`0x8002AC70` | 29 (32) | three task pointers, five scheduler flags/values |
+| `init_8F90` | `0x8002AE40`-`0x8002B070` | 548 (560) | five audio counters, the two 66-word effect parameter sets |
+| `init_11FA0` | `0x8002BA10`-`0x8002BA20` | 16 | two `f32[2]` selector pairs |
+
+All objects are zero or plain integers/floats: no section carries a
+relocation, so every mapping fits the relocation-free private-data contract.
+Matched C is unchanged apart from replacing each `extern` with its definition
+(and completing `struct VideoMode`); the build proves every linked byte of
+each whole unit against the ROM.
+
+## init_30A0 (PI manager)
+
+`func_800030A0` is the Rare build of libultra `osCreatePiManager`. The pinned
+`lib/ultralib/src/io/pimgr.c` (version G: no `__osCurrentHandle`) defines, in
+order, `OSDevMgr __osPiDevMgr = { 0 }` (28 bytes) and
+`OSPiHandle *__osPiTable = NULL`: 32 bytes. The unit takes the address of
+`0x8002AB50` at `0x800030AC` (`addiu $s0, %lo(D_8002AB50)`) and fills all seven
+fields. SDK readers keep their own names: `pidma` (`0x80024928`) and
+`pigetcmdq` (`0x800275F4`, `0x8002760C` reads the queue field `0x8002AB58`)
+read the manager, and `leodiskinit` loads and stores `__osPiTable` at
+`0x8002AB6C` (`0x800278C8`, `0x800278E0`). The start follows `init_2DB0`'s
+placed extent; the end is fixed by `init_34E0`'s `0x8002AB70`
+(`0x800034EC`). `init_3220`, linked between them, cannot start a 16-byte
+aligned object inside the manager, so it has no `.data` here. ROM bytes are
+all zero.
+
+## init_39C0 (VI modes)
+
+`func_800039C0` passes `0x8002ABE0` (MPAL, `osTvType == 2`) or `0x8002AB90`
+to `osViSetMode` (`0x80003A84`, `0x80003A90`). Each record is an 80-byte
+`OSViMode` (type byte, nine common registers, two five-word field register
+sets); the second record ends exactly at `0x8002AC30`, the first address
+`init_3C40` reads (`0x80003D5C`). `init_34E0`'s VI device manager occupies
+`0x8002AB70`-`0x8002AB8C`, so the start is the only boundary after it.
+`init_3BD0`, linked between the two units, has no room for `.data`.
+The values are the ROM words: type 0 and `0x1C`, width `0x124` (292) as in
+the unit's framebuffer setup, NTSC and MPAL burst/sync/leap words.
+
+## init_49E0 (scheduler)
+
+Both ends are fixed. `init_3C40`'s last reference is `0x8002AC40`
+(`0x80003C9C`), leaving `0x8002AC50` as the only boundary; `0x8002AC70` is
+libultra `__osHwIntTable` (`sethwinterrupt` stores it at `0x80026AF8`), the
+first `.data` word of a later exception-handling object, and the unit's last
+reference is `0x8002AC6C`.
+
+| Address | Definition | Evidence |
+| --- | --- | --- |
+| `0x8002AC50` | `SchedulerTask *D_8002AC50 = 0` | `lw` at `0x80004DF4`, `0x8000502C`; address at `0x80004A6C` |
+| `0x8002AC54` | `SchedulerTask *D_8002AC54 = 0` | address at `0x80004A68` |
+| `0x8002AC58` | `SchedulerTask *D_8002AC58 = 0` | `sw` at `0x80004F4C` |
+| `0x8002AC5C` | `u8 D_8002AC5C = 0` | `lbu` here (`0x80004D50`), in `init_1050`, `init_8F90`, the debugger and `game_33990`; `sb` in `50A0` |
+| `0x8002AC60` | `s8 D_8002AC60 = 1` | `sb` only, in `game_45B80` (`0x15018740`, `0x150187C8`) |
+| `0x8002AC64` | `s16 D_8002AC64 = 800` | `sh` only, in `game_45B80` (`0x15018750`, `0x150187D4`) |
+| `0x8002AC68` | `s32 D_8002AC68 = -1` | not referenced by native code |
+| `0x8002AC6C` | `s8 D_8002AC6C = 0` | `lb`/`sb` at `0x80004B34`, `0x80004BCC`, `0x80004D08` |
+
+Under the 2026-12-07 ruling the unit defines the globals other units read
+(`D_8002AC5C`, `D_8002AC60`, `D_8002AC64`); they keep `extern`. The word
+`0xFFFFFFFF` at `0x8002AC68` lies inside the fixed extent and no code refers
+to it; its definition only reproduces the ROM word and its original type is
+unknown. IDO starts each object on a four-byte boundary, which reproduces the
+padding after the byte at `0x8002AC5C`; no padding object was added. The
+unit's switch table at `0x8002C0A0` keeps its existing `.rodata` contract
+(`config/main/us-rodata.ld`).
+
+## init_8F90 (audio driver)
+
+`init_71D0`'s last reference is the word `0x8002AE34` (`0x80007DFC`,
+`0x80007EB0`, `0x800080FC`), so `0x8002AE40` is the only boundary before the
+unit's first object. The unit reads and writes `0x8002AE40` (`sb`/`lbu` at
+`0x8000939C`, `0x800093D8`), `0x8002AE44`, `0x8002AE48`, `0x8002AE4C` and
+`0x8002AE50` (19 `%lo` rows in `8F90.s`), and copies the parameter block at
+`0x8002AE54` by value: the copy loop starts at `%lo(D_8002AE54)`
+(`0x80009050`) and ends at `$t0 + 0x210` (`0x80009094`), so the object is
+528 bytes (`s32 [2][66]`) and ends at `0x8002B064`. Each set is a libultra
+reverb description (section count, length, then eight words per section):
+eight sections, then one. The remaining 12 zero bytes are compiler padding up
+to `0x8002B070`, the first address `init_B1B0` reads (`0x8000C818`; its
+sequence words follow at `0x8002B074`-`0x8002B080`). `init_A420`, linked between
+the two units, cannot start a 16-byte aligned object before `0x8002B070`, so
+it has no `.data`. ROM words `0x8002AE40`-`0x8002AE53` are zero.
+
+## init_11FA0 (selector pairs)
+
+`func_80012020` copies two eight-byte `f32[2]` pairs by value from
+`0x8002BA10` (`0x80012044`) and `0x8002BA18` (`0x8001205C`): `{0, 0}` and
+`{11025, 11025}`. No other code refers to them. The end is fixed: the
+`n_sndplayer.o` library placement starts at `0x8002BA20`. The start has one
+end open (2026-12-12 ruling): `init_B1B0` reads the halfword table at
+`0x8002B9F4` (`0x8000B37C`, `0x8000DD0C`), so references alone leave the start
+at `0x8002BA00` or `0x8002BA10`; the extent is placed at `0x8002BA10`, the
+nearest boundary that keeps only this unit's objects. The 16 bytes at
+`0x8002BA00` (zero) stay unassigned. The unit's `.rodata` pool at
+`0x8002C410` keeps its existing contract.
+
+## Not mapped
+
+- `0x8002AAD0`-`0x8002AAF0`: the two words at `0x8002AAD0` are linker ROM
+  addresses (`D_42450`, `D_19EA88`, relocations), and the 16 bytes at
+  `0x8002AAE0` are read by `init_1050`, `init_39C0`, `50A0`, `5AB0`, `71D0`,
+  the debugger and GAME. The linked candidates `1000` (handwritten),
+  `init_1050` and `init_1420` cannot be told apart, and pointer
+  initializers need separate support.
+- `0x8002AB70`-`0x8002AB90` (`init_34E0`, the VI device manager
+  `__osViDevMgr`, 28 bytes): the extent is fixed, but the unit also has
+  private `.bss` (the VI stack, under `config/main/us-vi-bss.ld`), which the
+  private-data focused proof rejects; it needs combined support.
+- `0x8002AC30`-`0x8002AC50` (`init_3C40`) and `0x8002AC70`-`0x8002AE40`
+  (`__osHwIntTable`, font and strings read by `71D0`): units with assembly.
+- `0x8002B070`-`0x8002B9D0` and `0x8002B9E0`-`0x8002BA10` (`init_B1B0`): the
+  sequence tables hold GAME function pointers (`0x1000xxxx`), relocations.
+- `0x8002BBE0` (`n_drvrNew`), `0x8002C0C0`, `0x8002C200`, `0x8002C930`: SDK
+  member or assembly units (`6240`, `A420`), or no main reference
+  (`0x8002C930` is read only by GAME).
