@@ -178,46 +178,80 @@ Game133190Object *func_15105CE0(Game133190Beam *arg0, s32 arg1, u8 arg2, s32 arg
     return (Game133190Object *)result;
 }
 
+typedef struct Func1510608CArg0 {
+    /* 0x00 */ u8 unk_00[0x10];
+    /* 0x10 */ s16 unk_10;
+    /* 0x12 */ u8 unk_12;
+    /* 0x13 */ u8 unk_13[0x1];
+    /* 0x14 */ Vec3i unk_14;
+    /* 0x20 */ u8 unk_20[0x18];
+    /* 0x38 */ Vec3i unk_38;
+    /* 0x44 */ s8 unk_44;
+    /* 0x45 */ u8 unk_45[0xF];
+    /* 0x54 */ s16 unk_54;
+    /* 0x56 */ s16 unk_56;
+    /* 0x58 */ u8 unk_58[0x10];
+    /* 0x68 */ s16 unk_68;
+    /* 0x6A */ u8 unk_6A[0x2];
+    /* 0x6C */ void *unk_6C;
+    /* 0x70 */ void *unk_70;
+} Func1510608CArg0;
+
+typedef struct Func1510608CArg0Unk6C {
+    /* 0x00 */ u8 unk_00[0x40];
+    /* 0x40 */ Vec3i unk_40;
+} Func1510608CArg0Unk6C;
+
+typedef struct Func1510608CArg0Unk70 {
+    /* 0x00 */ u8 unk_00[0x40];
+    /* 0x40 */ Vec3i unk_40;
+} Func1510608CArg0Unk70;
+
 void func_1510608C(void *arg0) {
     Game133190EventCallback temp_v1;
     u8 sp2B;
 
     /* Keep field reads inline: named index/pointer locals change IDO stack layout. */
     sp2B = 0;
-    if (*(s8 *)((u8 *)arg0 + 0x44) != -1) {
-        temp_v1 = D_80088C10[*(s8 *)((u8 *)arg0 + 0x44)];
+    if (((Func1510608CArg0 *)arg0)->unk_44 != -1) {
+        temp_v1 = D_80088C10[((Func1510608CArg0 *)arg0)->unk_44];
         if ((temp_v1 != 0) && (temp_v1(arg0, &sp2B) == 0)) {
             func_1516972C(arg0);
         }
     }
-    if (*(u8 *)((u8 *)arg0 + 0x12) & 1) {
-        *(s16 *)((u8 *)arg0 + 0x10) = (s16)(*(s16 *)((u8 *)arg0 + 0x10) - D_800BE9E4);
-        if (*(s16 *)((u8 *)arg0 + 0x10) < 0) {
+    if (((Func1510608CArg0 *)arg0)->unk_12 & 1) {
+        ((Func1510608CArg0 *)arg0)->unk_10 = (s16)(((Func1510608CArg0 *)arg0)->unk_10 - D_800BE9E4);
+        if (((Func1510608CArg0 *)arg0)->unk_10 < 0) {
             func_1516972C(arg0);
         }
     }
     if (sp2B != 0) {
         func_15106214((s32)arg0);
     }
-    *(s16 *)((u8 *)arg0 + 0x68) = (s16)(*(s16 *)((u8 *)arg0 + 0x68) - D_800BE9E4);
-    if (*(s16 *)((u8 *)arg0 + 0x68) < 0) {
+    ((Func1510608CArg0 *)arg0)->unk_68 = (s16)(((Func1510608CArg0 *)arg0)->unk_68 - D_800BE9E4);
+    if (((Func1510608CArg0 *)arg0)->unk_68 < 0) {
         func_15106610(arg0);
-        *(s16 *)((u8 *)arg0 + 0x68) = (s16)(*(s16 *)((u8 *)arg0 + 0x54) + (func_150ADA20() % (u32)(*(s16 *)((u8 *)arg0 + 0x56) + 1)));
+        ((Func1510608CArg0 *)arg0)->unk_68 = (s16)(((Func1510608CArg0 *)arg0)->unk_54 + (func_150ADA20() % (u32)(((Func1510608CArg0 *)arg0)->unk_56 + 1)));
     }
-    if (*(void **)((u8 *)arg0 + 0x6C) != 0) {
-        *(Vec3i *)((u8 *)*(void **)((u8 *)arg0 + 0x6C) + 0x40) = *(Vec3i *)((u8 *)arg0 + 0x14);
+    if (((Func1510608CArg0 *)arg0)->unk_6C != 0) {
+        ((Func1510608CArg0Unk6C *)((Func1510608CArg0 *)arg0)->unk_6C)->unk_40 = ((Func1510608CArg0 *)arg0)->unk_14;
     }
-    if (*(void **)((u8 *)arg0 + 0x70) != 0) {
-        *(Vec3i *)((u8 *)*(void **)((u8 *)arg0 + 0x70) + 0x40) = *(Vec3i *)((u8 *)arg0 + 0x38);
+    if (((Func1510608CArg0 *)arg0)->unk_70 != 0) {
+        ((Func1510608CArg0Unk70 *)((Func1510608CArg0 *)arg0)->unk_70)->unk_40 = ((Func1510608CArg0 *)arg0)->unk_38;
     }
 }
 s32 func_151061E0(s32 arg0) {
     return arg0 + 0x88;
 }
+typedef struct Func151061ECArg0 {
+    /* 0x00 */ u8 unk_00[0x48];
+    /* 0x48 */ s32 unk_48;
+} Func151061ECArg0;
+
 void *func_151061EC(u8 *arg0) {
     s32 temp_v1;
 
-    temp_v1 = *(s32 *)((u8 *)arg0 + 0x48);
+    temp_v1 = ((Func151061ECArg0 *)arg0)->unk_48;
     return (void *)((s32)arg0 + (temp_v1 * 0x34) + 0x88);
 }
 /* Call context: func_151061E0: unique active project prototype */
@@ -376,6 +410,18 @@ extern u8 D_80090D70[];
 extern s32 D_800A4AC8[][2];
 extern s32 D_800D2C9C;
 
+typedef struct Func151067B8Arg1 {
+    /* 0x00 */ u8 unk_00[0x50];
+    /* 0x50 */ f32 unk_50;
+    /* 0x54 */ u8 unk_54[0x4];
+    /* 0x58 */ u8 unk_58;
+    /* 0x59 */ u8 unk_59;
+    /* 0x5A */ u8 unk_5A;
+    /* 0x5B */ u8 unk_5B;
+    /* 0x5C */ u8 unk_5C[0x28];
+    /* 0x84 */ s32 unk_84;
+} Func151067B8Arg1;
+
 Gfx *func_151067B8(Gfx *gdl, u8 *arg1, s16 arg2) {
     Vec3f *camera;
     Game133190CurveObject *curve = (Game133190CurveObject *)arg1;
@@ -389,7 +435,7 @@ Gfx *func_151067B8(Gfx *gdl, u8 *arg1, s16 arg2) {
     s32 i;
     Vec3f previous;
 
-    func_151D5D60(arg1 + 0x74, arg2, *(s32 *)(arg1 + 0x84), (void **)&vtx, NULL);
+    func_151D5D60(arg1 + 0x74, arg2, ((Func151067B8Arg1 *)arg1)->unk_84, (void **)&vtx, NULL);
     if (vtx == NULL) {
         return gdl;
     }
@@ -397,7 +443,7 @@ Gfx *func_151067B8(Gfx *gdl, u8 *arg1, s16 arg2) {
     flag = 1;
     points = func_151061EC(arg1);
     gdl = (Gfx *)func_15142E24((s32)gdl, (s32)D_80090D70, 0, 0, 0, 0, 0x2C, 0, 0, &flag, 3);
-    gdl = func_15142C10(gdl, arg1[0x58], arg1[0x59], arg1[0x5A], arg1[0x5B], &flag);
+    gdl = func_15142C10(gdl, ((Func151067B8Arg1 *)arg1)->unk_58, ((Func151067B8Arg1 *)arg1)->unk_59, ((Func151067B8Arg1 *)arg1)->unk_5A, ((Func151067B8Arg1 *)arg1)->unk_5B, &flag);
     gdl = func_15142B7C(gdl, 0x200005, 0x1F0600);
     gdl = func_1513F4E4(gdl, 0x44, &flag);
     gdl = func_15142FBC(gdl, D_800D2C9C | 0x80000 | 0x2000 | 0xC00 | 0x80 | 0x20, D_800A4AC8[1][0] | D_800A4AC8[1][1], &flag);
@@ -412,7 +458,7 @@ Gfx *func_151067B8(Gfx *gdl, u8 *arg1, s16 arg2) {
     normal.z = delta.x * toCamera.y - toCamera.x * delta.y;
     lengthSquared = normal.x * normal.x + normal.y * normal.y + normal.z * normal.z;
     if (lengthSquared > 0.0001f) {
-        f32 scale = *(f32 *)(arg1 + 0x50) / sqrtf(lengthSquared);
+        f32 scale = ((Func151067B8Arg1 *)arg1)->unk_50 / sqrtf(lengthSquared);
 
         normal.x *= scale;
         normal.y *= scale;
@@ -455,7 +501,7 @@ Gfx *func_151067B8(Gfx *gdl, u8 *arg1, s16 arg2) {
         normal.z = delta.x * toCamera.y - toCamera.x * delta.y;
         lengthSquared = normal.x * normal.x + normal.y * normal.y + normal.z * normal.z;
         if (lengthSquared > 0.0001f) {
-            f32 scale = *(f32 *)(arg1 + 0x50) / sqrtf(lengthSquared);
+            f32 scale = ((Func151067B8Arg1 *)arg1)->unk_50 / sqrtf(lengthSquared);
 
             normal.x *= scale;
             normal.y *= scale;
@@ -499,6 +545,15 @@ typedef void (*Game133190Callback)(void *);
 extern Game133190Callback D_80088C18[];
 void func_151D5E30(void *);
 
+typedef struct Func15106E78VarA1 {
+    /* 0x00 */ u8 unk_00[0x5C];
+    /* 0x5C */ u8 unk_5C;
+    /* 0x5D */ u8 unk_5D[0xF];
+    /* 0x6C */ void *unk_6C;
+    /* 0x70 */ void *unk_70;
+    /* 0x74 */ u8 unk_74[0x4];
+} Func15106E78VarA1;
+
 void func_15106E78(void *arg0) {
     void *var_a1;
     Game133190Callback temp_v0;
@@ -506,19 +561,19 @@ void func_15106E78(void *arg0) {
     void *temp_a0_2;
 
     var_a1 = arg0;
-    temp_v0 = D_80088C18[*(u8 *)((u8 *)var_a1 + 0x5C)];
+    temp_v0 = D_80088C18[((Func15106E78VarA1 *)var_a1)->unk_5C];
     if (temp_v0 != 0) {
         temp_v0(var_a1);
     }
-    temp_a0 = *(void **)((u8 *)var_a1 + 0x6C);
+    temp_a0 = ((Func15106E78VarA1 *)var_a1)->unk_6C;
     if (temp_a0 != 0) {
         func_1516972C(temp_a0);
     }
-    temp_a0_2 = *(void **)((u8 *)var_a1 + 0x70);
+    temp_a0_2 = ((Func15106E78VarA1 *)var_a1)->unk_70;
     if (temp_a0_2 != 0) {
         func_1516972C(temp_a0_2);
     }
-    func_151D5E30((u8 *)var_a1 + 0x74);
+    func_151D5E30(((Func15106E78VarA1 *)var_a1)->unk_74);
 }
 void func_15106EF8(void *arg0) {
     func_15106E78(arg0);
@@ -530,10 +585,15 @@ void func_15106F24(void *arg0) {
 }
 extern void (*D_80088C28[])(void *, s32, u8, s32);
 
+typedef struct Func15106F50Arg0 {
+    /* 0x00 */ u8 unk_00[0x5C];
+    /* 0x5C */ u8 unk_5C;
+} Func15106F50Arg0;
+
 void func_15106F50(void *arg0, s32 arg1, u8 arg2, s32 arg3) {
     void (*temp_v0)(void *, s32, u8, s32);
 
-    temp_v0 = D_80088C28[*(u8 *)((u8 *)arg0 + 0x5C)];
+    temp_v0 = D_80088C28[((Func15106F50Arg0 *)arg0)->unk_5C];
     if (temp_v0 != 0) {
         temp_v0(arg0, arg1, arg2, arg3);
     }
@@ -574,6 +634,18 @@ typedef struct Game133190ChainObject {
 void *func_10022EC0(void *, const void *, u32);
 void func_151070F8(Game133190ChainObject *, s16, s16, f32);
 
+typedef struct Func15106F98Result {
+    /* 0x00 */ u8 unk_00[0x28];
+    /* 0x28 */ u8 unk_28[0x4];
+} Func15106F98Result;
+
+typedef struct Func15106F98Object {
+    /* 0x00 */ u8 unk_00[0xC];
+    /* 0x0C */ Vec3i *unk_0C;
+    /* 0x10 */ u8 unk_10[0x38];
+    /* 0x48 */ Vec3i unk_48;
+} Func15106F98Object;
+
 // arg4 is f32: forwarded in a3 to func_151070F8 (mtc1 a3 at 0x1510712C);
 // callers in game_131F30.c and game_E35C0.c pass float literals.
 s32 func_15106F98(Vec3i *arg0, Vec3i *arg1,
@@ -591,11 +663,11 @@ s32 func_15106F98(Vec3i *arg0, Vec3i *arg1,
     result = func_15149130(0, -1, 0x3E, -1, 0, 0x30,
                            (packet.count * 0xC) + 0x48, arg6, arg7);
     if (result != 0) {
-        object = (u8 *)result + 0x28;
+        object = ((Func15106F98Result *)result)->unk_28;
         func_10022EC0(object, &packet, 0x44);
-        *(Vec3i **)(object + 0xC) = (Vec3i *)(object + 0x48);
-        (*(Vec3i **)(object + 0xC))[0] = *arg0;
-        (*(Vec3i **)(object + 0xC))[packet.count - 1] = *arg1;
+        ((Func15106F98Object *)object)->unk_0C = &((Func15106F98Object *)object)->unk_48;
+        ((Func15106F98Object *)object)->unk_0C[0] = *arg0;
+        ((Func15106F98Object *)object)->unk_0C[packet.count - 1] = *arg1;
         func_151070F8((Game133190ChainObject *)result, 0, (s16)(packet.count - 1), arg4);
     }
     return result;
@@ -639,6 +711,17 @@ typedef struct Game133190Contact {
 Game133190Object *func_15105CE0(Game133190Beam *, s32, u8, s32);
 void func_15143794(s16, s16, f32, void *);
 
+typedef struct Func151072BCArg0 {
+    /* 0x00 */ u8 unk_00[0x1];
+    /* 0x01 */ u8 unk_01;
+    /* 0x02 */ u8 unk_02[0xA];
+    /* 0x0C */ u8 unk_0C;
+    /* 0x0D */ u8 unk_0D;
+    /* 0x0E */ s16 unk_0E;
+    /* 0x10 */ u8 unk_10[0x18];
+    /* 0x28 */ Game133190BeamChain unk_28;
+} Func151072BCArg0;
+
 void func_151072BC(u8 *arg0) {
     Game133190BeamChain *chain;
     Game133190Beam beam;
@@ -646,11 +729,11 @@ void func_151072BC(u8 *arg0) {
     Vec3f direction;
     Game133190BeamConfig *config;
 
-    chain = (Game133190BeamChain *)(arg0 + 0x28);
+    chain = &((Func151072BCArg0 *)arg0)->unk_28;
     if (*(s32 *)(arg0 + 0x30) == 0) {
         if (chain->index >= chain->count - 1) {
-            *(s16 *)(arg0 + 0xE) = -1;
-            arg0[0xD] |= 1;
+            ((Func151072BCArg0 *)arg0)->unk_0E = -1;
+            ((Func151072BCArg0 *)arg0)->unk_0D |= 1;
             return;
         }
         owner = arg0;
@@ -682,7 +765,7 @@ void func_151072BC(u8 *arg0) {
         beam.color.bytes[3] = func_150ADA20() % (u32)(config->alphaRange + 1) + config->alphaBase;
         beam.mode = 1;
         beam.count = func_150ADA20() % (u32)(config->countRange + 1) + config->countBase;
-        chain->child = func_15105CE0(&beam, 4, arg0[0xC], arg0[1]);
+        chain->child = func_15105CE0(&beam, 4, ((Func151072BCArg0 *)arg0)->unk_0C, ((Func151072BCArg0 *)arg0)->unk_01);
         if (chain->child != NULL) {
             func_10022EC0(chain->child->holder, &owner, 4U);
         }
@@ -699,8 +782,13 @@ Game133190Holder *func_15107604(Game133190Object *arg0) {
     return holder;
 }
 
+typedef struct Func1510761CArg0 {
+    /* 0x00 */ u8 unk_00[0x30];
+    /* 0x30 */ void *unk_30;
+} Func1510761CArg0;
+
 void func_1510761C(void *arg0) {
-    void **field_30 = (void **)((u8 *)arg0 + 0x30);
+    void **field_30 = &((Func1510761CArg0 *)arg0)->unk_30;
 
     if (*field_30 != 0) {
         func_1516972C((void *)*field_30);
@@ -716,11 +804,16 @@ void func_15107678(void *arg0) {
 }
 extern u8 D_80088C38;
 
+typedef struct Func151076A4Arg0 {
+    /* 0x00 */ u8 unk_00[0x68];
+    /* 0x68 */ u8 unk_68;
+} Func151076A4Arg0;
+
 void func_151076A4(void *arg0, s32 arg1, u8 arg2) {
     u8 *handler;
 
-    handler = (u8 *)arg0 + 0x68;
-    if (*(void **)(((u8 (*)[4])&D_80088C38)[*(u8 *)((u8 *)arg0 + 0x68)]) != 0) {
+    handler = (u8 *)&((Func151076A4Arg0 *)arg0)->unk_68;
+    if (*(void **)(((u8 (*)[4])&D_80088C38)[((Func151076A4Arg0 *)arg0)->unk_68]) != 0) {
         (*(void (**)(void *, s32, u8))(((u8 (*)[4])&D_80088C38)[*handler]))(arg0, arg1, arg2);
     }
 }
@@ -739,6 +832,13 @@ void func_15107A20(void *, s16, s16, void *, void *);
 void func_15107AE0(void *, void *, void *, void *);
 Game133190Object *func_15105CE0(Game133190Beam *, s32, u8, s32);
 
+typedef struct Func15107700Arg0 {
+    /* 0x000 */ u8 unk_00[0x3B];
+    /* 0x03B */ u8 unk_3B;
+    /* 0x03C */ u8 unk_3C[0x198];
+    /* 0x1D4 */ void *unk_1D4;
+} Func15107700Arg0;
+
 Game133190Object *func_15107700(void *arg0, s16 arg1, s16 arg2, s16 arg3,
                               s32 arg4, f32 arg5, f32 arg6, s16 arg7,
                               s16 arg8, Game133190Color *arg9, u8 arg10, s32 arg11) {
@@ -748,11 +848,11 @@ Game133190Object *func_15107700(void *arg0, s16 arg1, s16 arg2, s16 arg3,
     Game133190Contact contact;
     Vec3f origin;
 
-    if (*(void **)((u8 *)arg0 + 0x1D4) == 0) {
+    if (((Func15107700Arg0 *)arg0)->unk_1D4 == 0) {
         return 0;
     }
     owner.owner = arg0;
-    owner.kind = *((u8 *)arg0 + 0x3B);
+    owner.kind = ((Func15107700Arg0 *)arg0)->unk_3B;
     owner.first = arg1;
     owner.second = arg2;
     beam.life = (arg3 == -1) ? 300 : arg3;
@@ -792,10 +892,15 @@ Game133190Object *func_15107700(void *arg0, s16 arg1, s16 arg2, s16 arg3,
 
 void func_15169850(s32 arg0, u8 arg1, s32 arg2, s32 arg3, s32 arg4);
 
+typedef struct Func151078E4Arg0 {
+    /* 0x00 */ u8 unk_00[0x60];
+    /* 0x60 */ s32 unk_60;
+} Func151078E4Arg0;
+
 void func_151078E4(void *arg0, s32 arg1, u8 arg2) {
     s32 temp_a2;
 
-    temp_a2 = *(s32 *)((u8 *)arg0 + 0x60);
+    temp_a2 = ((Func151078E4Arg0 *)arg0)->unk_60;
     func_15169850(arg1, (s32) arg2, temp_a2, temp_a2 + 4, (s32) arg0);
 }
 void func_15107A20(void *, s16, s16, void *, void *);
@@ -829,6 +934,17 @@ s32 func_15107924(void *arg0, s8 *arg1) {
 }
 void func_15143794(s16, s16, f32, void *);
 
+typedef struct Func15107A20Arg3 {
+    /* 0x00 */ f32 unk_00;
+    /* 0x04 */ f32 unk_04;
+    /* 0x08 */ f32 unk_08;
+} Func15107A20Arg3;
+
+typedef struct Func15107A20Arg0 {
+    /* 0x00 */ u8 unk_00[0xF0];
+    /* 0xF0 */ f32 unk_F0;
+} Func15107A20Arg0;
+
 void func_15107A20(void *arg0, s16 arg1, s16 arg2, void *arg3, void *arg4) {
     typedef struct { f32 values[3]; } Copy3;
     f32 sp2C[3];
@@ -837,10 +953,10 @@ void func_15107A20(void *arg0, s16 arg1, s16 arg2, void *arg3, void *arg4) {
 
     func_1515C244(arg0, sp2C, &sp28, &sp24);
     func_15143794(arg1, arg2, sp28, arg3);
-    *(f32 *)((u8 *)arg3 + 4) *= *(f32 *)((u8 *)arg0 + 0xF0);
-    *(f32 *)((u8 *)arg3 + 0) += sp2C[0];
-    *(f32 *)((u8 *)arg3 + 4) += sp2C[1];
-    *(f32 *)((u8 *)arg3 + 8) += sp2C[2];
+    ((Func15107A20Arg3 *)arg3)->unk_04 *= ((Func15107A20Arg0 *)arg0)->unk_F0;
+    ((Func15107A20Arg3 *)arg3)->unk_00 += sp2C[0];
+    ((Func15107A20Arg3 *)arg3)->unk_04 += sp2C[1];
+    ((Func15107A20Arg3 *)arg3)->unk_08 += sp2C[2];
     if (arg4 != 0) {
         *(Copy3 *)arg4 = *(Copy3 *)sp2C;
     }
@@ -868,16 +984,23 @@ void func_15107AE0(void *arg0, void *arg1, void *arg2, void *arg3) {
 void func_15143794(s16, s16, f32, void *);
 void func_151C329C(f32 *, u8, s32);
 
+typedef struct Func15107B78Arg0 {
+    /* 0x000 */ u8 unk_00[0xF0];
+    /* 0x0F0 */ f32 unk_F0;
+    /* 0x0F4 */ u8 unk_F4[0xE0];
+    /* 0x1D4 */ s32 unk_1D4;
+} Func15107B78Arg0;
+
 void func_15107B78(void *arg0, s16 arg1, s16 arg2, u8 arg3, s32 arg4) {
     f32 result[3];
     f32 offsets[3];
     f32 temp_1;
     f32 temp_2;
 
-    if (*(s32 *)((u8 *)arg0 + 0x1D4) != 0) {
+    if (((Func15107B78Arg0 *)arg0)->unk_1D4 != 0) {
         func_1515C244(arg0, offsets, &temp_1, &temp_2);
         func_15143794(arg1, arg2, temp_1, result);
-        result[1] = *(f32 *)((u8 *)arg0 + 0xF0) * result[1];
+        result[1] = ((Func15107B78Arg0 *)arg0)->unk_F0 * result[1];
         result[0] = offsets[0] + result[0];
         result[1] = offsets[1] + result[1];
         result[2] = offsets[2] + result[2];
@@ -895,6 +1018,13 @@ typedef struct Game133190Attachment {
 
 void func_15107F54(void *, u8, f32 *, f32 *);
 
+typedef struct Func15107C1CArg0 {
+    /* 0x000 */ u8 unk_00[0x3B];
+    /* 0x03B */ u8 unk_3B;
+    /* 0x03C */ u8 unk_3C[0x198];
+    /* 0x1D4 */ s32 unk_1D4;
+} Func15107C1CArg0;
+
 Game133190Object *func_15107C1C(void *arg0, u8 arg1, f32 *arg2,
                                s16 arg3, s16 arg4, s16 arg5, s32 arg6,
                                f32 arg7, f32 arg8, s16 arg9, s16 arg10,
@@ -906,11 +1036,11 @@ Game133190Object *func_15107C1C(void *arg0, u8 arg1, f32 *arg2,
     Vec3f direction;
     s8 enabled;
 
-    if (*(s32 *)((u8 *)arg0 + 0x1D4) == 0) {
+    if (((Func15107C1CArg0 *)arg0)->unk_1D4 == 0) {
         return 0;
     }
     attachment.owner = arg0;
-    attachment.kind = *(u8 *)((u8 *)arg0 + 0x3B);
+    attachment.kind = ((Func15107C1CArg0 *)arg0)->unk_3B;
     attachment.offset = *(Vec3f *)arg2;
     attachment.transform = arg1;
     if (arg5 == -1) {
@@ -983,12 +1113,22 @@ s32 func_15107E48(u8 *arg0, s8 *arg1) {
 /* Call context: func_15143134: unique active project prototype */
 void func_15143134(f32 *, f32 *, s32);
 
+typedef struct Func15107F54Arg0 {
+    /* 0x000 */ u8 unk_00[0x1D4];
+    /* 0x1D4 */ s32 unk_1D4;
+} Func15107F54Arg0;
+
 void func_15107F54(void *arg0, u8 arg1, f32 *arg2, f32 *arg3) {
-    func_15143134(arg2, arg3, *(s32 *)((u8 *)arg0 + 0x1D4) + (arg1 << 6));
+    func_15143134(arg2, arg3, ((Func15107F54Arg0 *)arg0)->unk_1D4 + (arg1 << 6));
 }
+typedef struct Func15107F98Arg0 {
+    /* 0x00 */ u8 unk_00[0x60];
+    /* 0x60 */ s32 unk_60;
+} Func15107F98Arg0;
+
 void func_15107F98(void *arg0, s32 arg1, u8 arg2) {
     s32 temp_a2;
 
-    temp_a2 = *(s32 *)((u8 *)arg0 + 0x60);
+    temp_a2 = ((Func15107F98Arg0 *)arg0)->unk_60;
     func_15169850(arg1, (s32) arg2, temp_a2, temp_a2 + 4, (s32) arg0);
 }

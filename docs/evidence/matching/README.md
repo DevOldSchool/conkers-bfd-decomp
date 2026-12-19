@@ -33,6 +33,7 @@ Start with the [conversion audit](matching_conversion_audit.md) for the distinct
 - [Particle descriptor initialization order (US)](particle_descriptor_initialization.md)
 - [Quad vertex storage and paired coordinate writes (US)](quad_vertex_storage_matching.md)
 - [Quaternion and sight candidate pass (US)](game_matrix_sight_candidate_pass.md)
+- [R4 member conversion pilot (US)](r4_member_conversion_pilot.md)
 - [Repeated descriptor pointer contract (US)](descriptor_pointer_contract.md)
 - [Resource-motion absolute-value helper (US)](game_resource_motion_intrinsic.md)
 - [Scheduled boolean work beside a US switch bound](scheduled_boolean_switch_bounds.md)

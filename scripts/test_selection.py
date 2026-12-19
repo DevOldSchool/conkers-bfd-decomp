@@ -77,6 +77,7 @@ MATCHING_SCRIPTS = frozenset({
     "probe",
     "probe_report",
     "project_state",
+    "r4_convert",
     "rom_span",
     "siblings",
     "split_game_rodata",

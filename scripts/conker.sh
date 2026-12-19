@@ -107,6 +107,10 @@ Getting started
                                  Compare declared field/global signedness, prototypes and externs
                                  with the US reference loads and callee definitions, per unit with
                                  unmatched functions (read-only; writes build/reports/type-audit.*).
+  r4-convert [--plan [--show] | --dry-run] [--no-companions] [--json PATH] <source.c>...
+                                 Rewrite rule-R4 fixed-offset accesses in matched C as struct members,
+                                 one function at a time; a rewrite is kept only if the unit's object
+                                 stays byte-identical. --plan compiles nothing and edits nothing.
   rules [--findings | --advisory] [--pending] [--strict-padding] [--fail-on-pending]
         [--max-lines N] [path...]
                                  Grade matched C against the code-rule profile (docs/code-rules.md):
@@ -1010,6 +1014,25 @@ case "$command" in
         ;;
     type-audit)
         python3 scripts/type_audit.py "$@"
+        ;;
+    r4-convert)
+        [[ $# -ge 1 ]] || die "usage: ./conker r4-convert [--plan [--show] | --dry-run] [--no-companions] [--json PATH] <source.c>..."
+        r4_plan=0
+        for r4_argument in "$@"; do
+            [[ "$r4_argument" == "--plan" || "$r4_argument" == "--help" || "$r4_argument" == "-h" ]] && r4_plan=1
+        done
+        if [[ "$r4_plan" -eq 1 ]]; then
+            (cd "$repo_root" && python3 scripts/r4_convert.py "$@")
+        else
+            python3 "$state_tool" setup-check --profile us
+            ensure_warm_container
+            # The container proves each rewrite (its sources are read-only); the host writes it.
+            r4_stage="build/us/r4-convert/staged.json"
+            r4_status=0
+            run_in_warm_container python3 scripts/r4_convert.py --stage "$r4_stage" "$@" || r4_status=$?
+            (cd "$repo_root" && python3 scripts/r4_convert.py --apply "$r4_stage" "$@") || r4_status=$?
+            [[ "$r4_status" -eq 0 ]] || exit "$r4_status"
+        fi
         ;;
     rules)
         # The checker is a single C file; build it on demand with the host C
