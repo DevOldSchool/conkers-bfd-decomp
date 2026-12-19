@@ -22,8 +22,6 @@ typedef struct Game71820Node {
 
 extern Game71820Node *D_800CBE00;
 extern s32 D_800BE9E4;
-extern s32 (*D_80085E80[])(Game71820Node *);
-extern void (*D_80085E8C[])(void);
 void *func_10003C40(s32, s32, s32, s32);
 void func_100043B4(void *, s32);
 f32 fabsf(f32);
@@ -240,6 +238,28 @@ void *func_15044964(s32 arg0, s32 arg1, s32 arg2, void *arg3, s32 arg4, s32 arg5
     }
     return node;
 }
+s32 func_15044B78(Game71820Volume *);
+void func_15044CE4(void *);
+s32 func_15044D40(void *);
+void func_15044DA0(void);
+void func_15044DE8(void);
+void func_15044E40(void);
+void func_15044E88(void);
+
+typedef s32 (*Game71820WorkCallback)(Game71820Node *);
+
+/*
+ * This unit's .data from 0x80085E80 to 0x80085EA0: the per-node work callbacks
+ * func_15044A28 indexes by fieldC, then the completion callbacks it indexes by fieldD.
+ * Evidence: docs/evidence/data-layout/game_unit_data.md
+ */
+Game71820WorkCallback D_80085E80[] = {
+    (Game71820WorkCallback)func_15044B78,
+    (Game71820WorkCallback)func_15044CE4,
+    (Game71820WorkCallback)func_15044D40,
+};
+void (*D_80085E8C[])(void) = { NULL, func_15044DA0, func_15044DE8, func_15044E40, func_15044E88 };
+
 void func_15044A28(void) {
     Game71820Node *current;
     Game71820Node *previous;

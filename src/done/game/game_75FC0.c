@@ -50,13 +50,18 @@ extern f32 D_80099020[6];
 extern f32 D_80099038[5];
 extern f32 D_8009904C[4];
 extern f32 D_8009905C[4];
-extern f32 D_80085FD0;
-extern f32 D_80085FD4;
-extern f32 D_80085FD8;
-extern f32 D_80085FDC;
-extern f32 D_80085FE0;
-extern f32 D_80085FE4;
-extern f32 D_80085FE8;
+/*
+ * This unit's .data from 0x80085FD0 to 0x80085FF0: the constants of func_15048C30's
+ * arcsine: +-1, +-pi/4, +-pi/2 and the sqrt(3)/2 range split.
+ * Evidence: docs/evidence/data-layout/game_unit_data.md
+ */
+f32 D_80085FD0 = 1.0f;
+f32 D_80085FD4 = -1.0f;
+f32 D_80085FD8 = 0.785398f;
+f32 D_80085FDC = 1.570796f;
+f32 D_80085FE0 = -0.785398f;
+f32 D_80085FE4 = -1.570796f;
+f32 D_80085FE8 = 0.866025f;
 f32 fabsf(f32);
 f32 sqrtf(f32);
 #pragma intrinsic(fabsf)

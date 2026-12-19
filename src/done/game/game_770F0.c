@@ -21,7 +21,12 @@ typedef struct {
 } Game770F0IndexCycle;
 
 f32 func_10026530(f32);
-extern Game770F0IndexCycle D_80085FF0;
+/*
+ * This unit's .data from 0x80085FF0 to 0x80086000: the next-axis cycle {1, 2, 0} that
+ * func_15049CB8 copies when it picks the largest diagonal element.
+ * Evidence: docs/evidence/data-layout/game_unit_data.md
+ */
+Game770F0IndexCycle D_80085FF0 = { { 1, 2, 0 } };
 extern f32 D_80099090;
 
 void func_15049CB8(f32 matrix[4][4], f32 *result) {

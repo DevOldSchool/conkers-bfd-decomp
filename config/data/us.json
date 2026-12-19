@@ -386,12 +386,52 @@
         }
       },
       {
-        "address": "0x80085CD0",
+        "address": "0x800844B0",
+        "section": ".data",
+        "owner": {
+          "sources": [
+            "src/game/game_6D800.c",
+            "src/done/game/game_6D800.c"
+          ]
+        }
+      },
+      {
+        "address": "0x800848D0",
+        "section": ".data",
+        "owner": {
+          "sources": [
+            "src/game/game_6E770.c",
+            "src/done/game/game_6E770.c"
+          ]
+        }
+      },
+      {
+        "address": "0x80085930",
+        "section": ".data",
+        "owner": {
+          "sources": [
+            "src/game/game_6EA90.c",
+            "src/done/game/game_6EA90.c"
+          ]
+        }
+      },
+      {
+        "address": "0x800859E0",
         "section": ".data",
         "owner": {
           "sources": [
             "src/game/game_70200.c",
             "src/done/game/game_70200.c"
+          ]
+        }
+      },
+      {
+        "address": "0x80085E80",
+        "section": ".data",
+        "owner": {
+          "sources": [
+            "src/game/game_71820.c",
+            "src/done/game/game_71820.c"
           ]
         }
       },
@@ -409,6 +449,46 @@
         "owner": {
           "archive": "libultrare",
           "member": "sinf.o"
+        }
+      },
+      {
+        "address": "0x80085EC0",
+        "section": ".data",
+        "owner": {
+          "sources": [
+            "src/game/game_75A90.c",
+            "src/done/game/game_75A90.c"
+          ]
+        }
+      },
+      {
+        "address": "0x80085FD0",
+        "section": ".data",
+        "owner": {
+          "sources": [
+            "src/game/game_75FC0.c",
+            "src/done/game/game_75FC0.c"
+          ]
+        }
+      },
+      {
+        "address": "0x80085FF0",
+        "section": ".data",
+        "owner": {
+          "sources": [
+            "src/game/game_770F0.c",
+            "src/done/game/game_770F0.c"
+          ]
+        }
+      },
+      {
+        "address": "0x800860C0",
+        "section": ".data",
+        "owner": {
+          "sources": [
+            "src/game/game_83300.c",
+            "src/done/game/game_83300.c"
+          ]
         }
       },
       {
