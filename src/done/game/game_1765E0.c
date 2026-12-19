@@ -1,5 +1,9 @@
 #include "types.h"
 #include "game_functions.h"
+#ifndef F3DEX_GBI_2
+#define F3DEX_GBI_2
+#endif
+#include <PR/mbi.h>
 
 /*
  * Reviewed source unit: src/game/game_1765E0.c
@@ -182,3 +186,597 @@ void func_15169850(s32, u8, s32, s32, s32);
 void func_15149514(s32 arg0, u8 arg1, s32 arg2, s32 arg3, s32 arg4) {
     func_15169850(arg0, arg1, arg2, arg3, arg4);
 }
+
+extern Mtx D_80089470;
+typedef void (*Game1765E0Hook2)(Game1765E0Effect *);
+typedef s32 (*Game1765E0Dispatch)(s32, Game1765E0DispatchState *, s16);
+typedef void (*Game1765E0Hook)(void);
+typedef void (*Game1765E0Event)(void *, void *, u8);
+
+void func_150AE790(void *);
+void func_15193390(void *);
+void func_150DDF88(void *);
+void func_151A18DC(void *);
+void func_151A1EE8(u8 *);
+void func_150C29F0(void *);
+void func_1519E65C(s32);
+void func_1519C9C4(void *);
+void func_150DF334(void *);
+void func_150DEBE0(s32);
+void func_150DBC60(void *);
+void func_151A0AF8(void *);
+void func_151A11E4(void *);
+void func_151A1998(void *);
+void func_151A1FB4(void *);
+void func_151A4A38(u8 *);
+void func_151A5660(u8 *);
+void func_15156B54(u8 *);
+void func_1519E464(void *);
+void func_1519E754(void *);
+void func_151A4ECC(void *);
+void func_151A084C(u8 *);
+void func_1515B21C(void *);
+void func_151918BC(void *);
+void func_151AB9C8(u8 *);
+void func_150E6B84(void *);
+void func_150E7C9C(void *);
+void func_1515D130(void *);
+void func_150C2C00(void *);
+void func_151B0B88(u8 *);
+void func_151929A4(void *);
+void func_151B1B34(void *);
+void func_151B2100(void *);
+void func_150CD7F8(u8 *);
+void func_15192DF0(void *);
+void func_15159C08(u8 *);
+void func_151094FC(void *);
+void func_15109FB8(void *);
+void func_1510A40C(u8 *);
+void func_15191D54(u8 *);
+void func_151621B8(void *);
+void func_150E114C(u8 *);
+void func_150AF328(u8 *);
+void func_151CE6D0(void *);
+void func_150EFB80(u8 *);
+void func_1519CD64(void *);
+void func_150B54A8(u8 *);
+void func_151A8CEC(void *);
+void func_151082D0(void *);
+void func_150FC614(u8 *);
+void func_150E8470(void *);
+void func_150E9E34(u8 *);
+void func_151C4644(void *);
+void func_151C4820(void *);
+void func_150EAB10(void *);
+void func_150D2450(void *);
+void func_150D1C30(u8 *);
+void func_150D21CC(void *);
+void func_150D2374(void *);
+void func_150D26F0(u8 *);
+void func_150D2924(u8 *);
+void func_150E8B1C(u8 *);
+void func_150E8D5C(u8 *);
+void func_150E88C0(void *);
+void func_150E9178(u8 *);
+void func_150E93DC(void *);
+void func_150D54C8(void *);
+void func_15182748(void *);
+void func_150CF140(u8 *);
+void func_150CF530(s32);
+void func_15104C44(void *);
+void func_151050B0(u8 *);
+void func_151072BC(u8 *);
+void func_1515AB88(void *);
+void func_151BDD8C(void *);
+void func_151D4794(void *);
+void func_151D7264(void *);
+void func_150F706C(void *);
+void func_15105BC8(void *);
+void func_150B5950(void *);
+void func_150B6110(void *);
+void func_150D1B40(void *);
+void func_150D149C(void *);
+void func_150B1F90(void *);
+void func_151D9EB0(u8 *);
+void func_150AF7C4(void *);
+void func_150F1170(u8 *);
+void func_150FA1B8(void *);
+void func_151002BC(u8 *);
+void func_150BDF0C(u8 *);
+void func_150DFEFC(void *);
+void func_150F5C98(u8 *);
+void func_150BA55C(u8 *);
+void func_150C44A4(u8 *);
+void func_150F6178(u8 *);
+void func_150F64DC(void *);
+void func_150F4DEC(u8 *);
+void func_150FAAEC(void *);
+void func_150B0D20(u8 *);
+void func_150EC520(u8 *);
+void func_150EC6B0(u8 *);
+void func_151DC97C(u8 *);
+void func_150F2D14(void *);
+void func_150ECB8C(void *);
+void func_150DE7C0(void *);
+void func_151D1138(void *);
+void func_151BF81C(void *);
+void func_151D0128(u8 *);
+Gfx * func_151B2974(Gfx *, void *, s16);
+Gfx * func_151B5328(Gfx *, u8 *, s16);
+s32 func_150D22F4(s32, void *, s16);
+s32 func_15182768(s32, u8 *, s16);
+s32 func_150D0034(s32, void *, s32);
+void func_1519E8CC(void *);
+void func_1519E924(void *);
+void func_151A5CAC(void *);
+void func_151B1A58(void *);
+void func_151B229C(void *);
+void func_151B2FE8(void *);
+void func_150F02C0(void *);
+void func_150B57E8(void *);
+void func_150FC9A4(void *);
+void func_150D227C(void *);
+void func_150D5A2C(void *);
+void func_150D20B0(void *);
+void func_1510764C(void *);
+void func_15141990(void **);
+void func_151BE1B8(void *);
+void func_150F6368(void *);
+void func_151D7424(void *);
+void func_150F740C(void *);
+void func_150F9794(void *);
+void func_150C4B08(void *);
+void func_151D1388(void *);
+void func_151BFBA4(void *);
+void func_1519E8F8(void *);
+void func_1519E948(void *);
+void func_151A5CEC(void *);
+void func_151B1A84(void *);
+void func_151B22C8(void *);
+void func_151B3014(void *);
+void func_150F02EC(void *);
+void func_150B5814(void *);
+void func_150FC9D0(void *);
+void func_150D22A8(void *);
+void func_150D5A4C(void *);
+void func_150D20DC(void *);
+void func_15107678(void *);
+void func_151419B0(void **);
+void func_151BE1E4(void *);
+void func_150F6394(void *);
+void func_151D7450(void *);
+void func_150F7438(void *);
+void func_150F97C0(void *);
+void func_150C4B34(void *);
+void func_151D13B4(void *);
+void func_151BFBD0(void *);
+void func_151A4D88(void *, u8 *, u8);
+void func_1519E570(u8 *, void *, u8);
+void func_1519E61C(void *, s32, u8);
+void func_1519E818(void *, void *, u8);
+void func_151A4F7C(void *, void *, u8);
+void func_151A09B4(void *, void *, u8);
+void func_15191A84(void *, void *, u8);
+void func_151ABD54(void *, u8 *, u8);
+void func_151B19A4(void *, void *, u8);
+void func_15193234(void *, void *, u8);
+void func_151B1FAC(void *, void *, u8);
+void func_151B2F04(u8 *, u8 *, u8);
+void func_151B2EC4(s32, s32, u8);
+void func_151B5A9C(u8 *, void *, u8);
+void func_151932E0(void *, void *, u8);
+void func_1510A870(u8 *, u8 *, u8);
+void func_1510A8CC(u8 *, u8 *, u8);
+void func_1519277C(s32, s32, u8);
+void func_151CD3CC(void *, s32 *, u8);
+void func_151A9024(void *, s32, u8);
+void func_150B5840(u8 *, u8 *, u8);
+void func_151087FC(u8 *, u8, u8);
+void func_150FC818(u8 *, u8 *, u8);
+void func_150AEDF8(void *, void *, u8);
+void func_150D596C(void *, void *, u8);
+void func_150D1F6C(u8 *, u8 *, u8);
+void func_150D32FC(void *, u8 *, u8);
+void func_150CF484(void *, u8 *, u8);
+void func_151A5F70(u8 *, void *, u8);
+void func_15104FF8(void *, s32, u8);
+void func_15105548(void *, s32 *, u8);
+void func_15105848(void *, s32, u8);
+void func_151076A4(void *, s32, u8);
+void func_151D08F0(void *, u8 *, u8);
+void func_151419D0(void *, u8 *, u8);
+void func_151BE0AC(void *, void *, u8);
+void func_150F63C0(s32, s32, u8);
+void func_151D4C38(u8 *, void *, u8);
+void func_151D73A8(void *, s32, u8);
+void func_150F7310(void *, void *, u8);
+void func_150F887C(void *, void *, u8);
+void func_150F15F8(void *, void *, u8);
+void func_15100230(void *, void *, u8);
+void func_150BE150(void *, void *, u8);
+void func_150E02C0(s32, s32, u8);
+void func_150F6138(s32, s32, u8);
+void func_150BA8F0(s32, s32, u8);
+void func_150C4B60(u8 *, s32, u8);
+void func_150FA468(void *, s32, u8);
+void func_150F6850(s32, s32, u8);
+void func_150B0CE0(s32, s32, u8);
+void func_150F3194(s32, s32, u8);
+void func_150ECB4C(s32, s32, u8);
+void func_150FACE4(void *, s32, u8);
+void func_150D00C0(void *, u8 *, u8);
+void func_151D1328(s32, s32, u8);
+void func_151BFBFC(void *, s32, u8);
+s32 func_151D014C(s32, Game1765E0DispatchState *, s16);
+
+/*
+ * This unit's complete .data section, 0x8008A470-0x8008AA00: two display lists
+ * that native code does not reference (the records at 0x8008BBC0 and
+ * 0x8008C7F0, which carry this unit's callbacks, point at them) and the effect
+ * callback tables. The event table has 74 entries, like the two hook tables.
+ * Evidence: docs/evidence/data-layout/game_unit_data.md
+ */
+Gfx D_8008A470[] = {
+    gsDPPipeSync(),
+    gsSPMatrix(&D_80089470, G_MTX_MODELVIEW | G_MTX_LOAD | G_MTX_NOPUSH),
+    gsSPTexture(32768, 32768, 0, 0, 1),
+    gsDPSetConvert(0, 0, 0, 0, 0, 255),
+    gsSPEndDisplayList(),
+};
+
+Gfx D_8008A498[] = {
+    gsDPPipeSync(),
+    gsSPTexture(0, 0, 0, 0, 0),
+    gsDPPipeSync(),
+    gsDPSetConvert(175, -33, 7, 222, 114, 42),
+    gsSPEndDisplayList(),
+};
+
+Game1765E0Hook2 D_8008A4C0[] = {
+    (Game1765E0Hook2)func_150AE790,
+    (Game1765E0Hook2)func_15193390,
+    (Game1765E0Hook2)func_150DDF88,
+    (Game1765E0Hook2)func_151A18DC,
+    (Game1765E0Hook2)func_151A1EE8,
+    (Game1765E0Hook2)func_150C29F0,
+    (Game1765E0Hook2)func_1519E65C,
+    (Game1765E0Hook2)func_1519C9C4,
+    (Game1765E0Hook2)func_150DF334,
+    (Game1765E0Hook2)func_150DEBE0,
+};
+Game1765E0Hook2 D_8008A4E8[] = {
+    (Game1765E0Hook2)func_150DBC60,
+    (Game1765E0Hook2)func_151A0AF8,
+    (Game1765E0Hook2)func_151A11E4,
+    (Game1765E0Hook2)func_151A1998,
+    (Game1765E0Hook2)func_151A1FB4,
+    (Game1765E0Hook2)func_151A4A38,
+    (Game1765E0Hook2)func_151A5660,
+    (Game1765E0Hook2)func_15156B54,
+    (Game1765E0Hook2)func_1519E464,
+    (Game1765E0Hook2)func_1519E754,
+    (Game1765E0Hook2)func_151A4ECC,
+    (Game1765E0Hook2)func_151A084C,
+    (Game1765E0Hook2)func_1515B21C,
+    (Game1765E0Hook2)func_151918BC,
+    (Game1765E0Hook2)func_151AB9C8,
+    (Game1765E0Hook2)func_150E6B84,
+    (Game1765E0Hook2)func_150E7C9C,
+    (Game1765E0Hook2)func_1515D130,
+    (Game1765E0Hook2)func_150C2C00,
+    (Game1765E0Hook2)func_151B0B88,
+    (Game1765E0Hook2)func_151929A4,
+    (Game1765E0Hook2)func_151B1B34,
+    (Game1765E0Hook2)func_151B2100,
+    (Game1765E0Hook2)func_150CD7F8,
+    (Game1765E0Hook2)func_15192DF0,
+    (Game1765E0Hook2)func_15159C08,
+    (Game1765E0Hook2)func_151094FC,
+    (Game1765E0Hook2)func_15109FB8,
+    (Game1765E0Hook2)func_1510A40C,
+    (Game1765E0Hook2)func_15191D54,
+    (Game1765E0Hook2)func_151621B8,
+    (Game1765E0Hook2)func_150E114C,
+    (Game1765E0Hook2)func_150AF328,
+    (Game1765E0Hook2)func_151CE6D0,
+    (Game1765E0Hook2)func_150EFB80,
+    (Game1765E0Hook2)func_1519CD64,
+    (Game1765E0Hook2)func_150B54A8,
+    (Game1765E0Hook2)func_151A8CEC,
+    (Game1765E0Hook2)func_151082D0,
+    (Game1765E0Hook2)func_150FC614,
+    (Game1765E0Hook2)func_150E8470,
+    (Game1765E0Hook2)func_150E9E34,
+    (Game1765E0Hook2)func_151C4644,
+    (Game1765E0Hook2)func_151C4820,
+    (Game1765E0Hook2)func_150EAB10,
+    (Game1765E0Hook2)func_150D2450,
+    (Game1765E0Hook2)func_150D1C30,
+    (Game1765E0Hook2)func_150D21CC,
+    (Game1765E0Hook2)func_150D2374,
+    (Game1765E0Hook2)func_150D26F0,
+    (Game1765E0Hook2)func_150D2924,
+    (Game1765E0Hook2)func_150E8B1C,
+    (Game1765E0Hook2)func_150E8D5C,
+    (Game1765E0Hook2)func_150E88C0,
+    (Game1765E0Hook2)func_150E9178,
+    (Game1765E0Hook2)func_150E93DC,
+    (Game1765E0Hook2)func_150D54C8,
+    (Game1765E0Hook2)func_15182748,
+    (Game1765E0Hook2)func_150CF140,
+    (Game1765E0Hook2)func_150CF530,
+    (Game1765E0Hook2)func_15104C44,
+    (Game1765E0Hook2)func_151050B0,
+    (Game1765E0Hook2)func_151072BC,
+    (Game1765E0Hook2)func_1515AB88,
+    (Game1765E0Hook2)func_151BDD8C,
+    (Game1765E0Hook2)func_151D4794,
+    (Game1765E0Hook2)func_151D7264,
+    (Game1765E0Hook2)func_150F706C,
+    (Game1765E0Hook2)func_15105BC8,
+    (Game1765E0Hook2)func_150B5950,
+    (Game1765E0Hook2)func_150B6110,
+    (Game1765E0Hook2)func_150D1B40,
+    (Game1765E0Hook2)func_150D149C,
+    (Game1765E0Hook2)func_150B1F90,
+    (Game1765E0Hook2)func_151D9EB0,
+    (Game1765E0Hook2)func_150AF7C4,
+    (Game1765E0Hook2)func_150F1170,
+    (Game1765E0Hook2)func_150FA1B8,
+    (Game1765E0Hook2)func_151002BC,
+    (Game1765E0Hook2)func_150BDF0C,
+    (Game1765E0Hook2)func_150DFEFC,
+    (Game1765E0Hook2)func_150F5C98,
+    (Game1765E0Hook2)func_150BA55C,
+    (Game1765E0Hook2)func_150C44A4,
+    (Game1765E0Hook2)func_150F6178,
+    (Game1765E0Hook2)func_150F64DC,
+    (Game1765E0Hook2)func_150F4DEC,
+    (Game1765E0Hook2)func_150FAAEC,
+    (Game1765E0Hook2)func_150B0D20,
+    (Game1765E0Hook2)func_150EC520,
+    (Game1765E0Hook2)func_150EC6B0,
+    (Game1765E0Hook2)func_151DC97C,
+    (Game1765E0Hook2)func_150F2D14,
+    (Game1765E0Hook2)func_150ECB8C,
+    (Game1765E0Hook2)func_150DE7C0,
+    (Game1765E0Hook2)func_151D1138,
+    (Game1765E0Hook2)func_151BF81C,
+    (Game1765E0Hook2)func_151D0128,
+};
+Game1765E0Dispatch D_8008A670[] = {
+    (Game1765E0Dispatch)func_151B2974,
+    (Game1765E0Dispatch)func_151B5328,
+    (Game1765E0Dispatch)func_150D22F4,
+    (Game1765E0Dispatch)func_15182768,
+    (Game1765E0Dispatch)func_151D014C,
+    (Game1765E0Dispatch)func_150D0034,
+};
+Game1765E0Hook D_8008A688[] = {
+    (Game1765E0Hook)func_1514933C,
+    (Game1765E0Hook)func_1514933C,
+    (Game1765E0Hook)func_1519E8CC,
+    (Game1765E0Hook)func_1514933C,
+    (Game1765E0Hook)func_1519E924,
+    (Game1765E0Hook)func_1514933C,
+    (Game1765E0Hook)func_1514933C,
+    (Game1765E0Hook)func_1514933C,
+    (Game1765E0Hook)func_1514933C,
+    (Game1765E0Hook)func_1514933C,
+    (Game1765E0Hook)func_151A5CAC,
+    (Game1765E0Hook)func_1514933C,
+    (Game1765E0Hook)func_1514933C,
+    (Game1765E0Hook)func_1514933C,
+    (Game1765E0Hook)func_1514933C,
+    (Game1765E0Hook)func_151B1A58,
+    (Game1765E0Hook)func_1514933C,
+    (Game1765E0Hook)func_1514933C,
+    (Game1765E0Hook)func_151B229C,
+    (Game1765E0Hook)func_151B2FE8,
+    (Game1765E0Hook)func_1514933C,
+    (Game1765E0Hook)func_1514933C,
+    (Game1765E0Hook)func_1514933C,
+    (Game1765E0Hook)func_1514933C,
+    (Game1765E0Hook)func_1514933C,
+    (Game1765E0Hook)func_1514933C,
+    (Game1765E0Hook)func_1514933C,
+    (Game1765E0Hook)func_1514933C,
+    (Game1765E0Hook)func_1514933C,
+    (Game1765E0Hook)func_1514933C,
+    (Game1765E0Hook)func_1514933C,
+    (Game1765E0Hook)func_1514933C,
+    (Game1765E0Hook)func_150F02C0,
+    (Game1765E0Hook)func_1514933C,
+    (Game1765E0Hook)func_1514933C,
+    (Game1765E0Hook)func_150B57E8,
+    (Game1765E0Hook)func_1514933C,
+    (Game1765E0Hook)func_150FC9A4,
+    (Game1765E0Hook)func_150D227C,
+    (Game1765E0Hook)func_1514933C,
+    (Game1765E0Hook)func_150D5A2C,
+    (Game1765E0Hook)func_150D20B0,
+    (Game1765E0Hook)func_1514933C,
+    (Game1765E0Hook)func_1514933C,
+    (Game1765E0Hook)func_1514933C,
+    (Game1765E0Hook)func_1514933C,
+    (Game1765E0Hook)func_1514933C,
+    (Game1765E0Hook)func_1514933C,
+    (Game1765E0Hook)func_1510764C,
+    (Game1765E0Hook)func_1514933C,
+    (Game1765E0Hook)func_15141990,
+    (Game1765E0Hook)func_151BE1B8,
+    (Game1765E0Hook)func_150F6368,
+    (Game1765E0Hook)func_1514933C,
+    (Game1765E0Hook)func_151D7424,
+    (Game1765E0Hook)func_150F740C,
+    (Game1765E0Hook)func_150F9794,
+    (Game1765E0Hook)func_1514933C,
+    (Game1765E0Hook)func_1514933C,
+    (Game1765E0Hook)func_1514933C,
+    (Game1765E0Hook)func_1514933C,
+    (Game1765E0Hook)func_1514933C,
+    (Game1765E0Hook)func_1514933C,
+    (Game1765E0Hook)func_1514933C,
+    (Game1765E0Hook)func_150C4B08,
+    (Game1765E0Hook)func_1514933C,
+    (Game1765E0Hook)func_1514933C,
+    (Game1765E0Hook)func_1514933C,
+    (Game1765E0Hook)func_1514933C,
+    (Game1765E0Hook)func_1514933C,
+    (Game1765E0Hook)func_1514933C,
+    (Game1765E0Hook)func_1514933C,
+    (Game1765E0Hook)func_151D1388,
+    (Game1765E0Hook)func_151BFBA4,
+};
+Game1765E0Hook D_8008A7B0[] = {
+    (Game1765E0Hook)func_15149368,
+    (Game1765E0Hook)func_15149368,
+    (Game1765E0Hook)func_1519E8F8,
+    (Game1765E0Hook)func_15149368,
+    (Game1765E0Hook)func_1519E948,
+    (Game1765E0Hook)func_15149368,
+    (Game1765E0Hook)func_15149368,
+    (Game1765E0Hook)func_15149368,
+    (Game1765E0Hook)func_15149368,
+    (Game1765E0Hook)func_15149368,
+    (Game1765E0Hook)func_151A5CEC,
+    (Game1765E0Hook)func_15149368,
+    (Game1765E0Hook)func_15149368,
+    (Game1765E0Hook)func_15149368,
+    (Game1765E0Hook)func_15149368,
+    (Game1765E0Hook)func_151B1A84,
+    (Game1765E0Hook)func_15149368,
+    (Game1765E0Hook)func_15149368,
+    (Game1765E0Hook)func_151B22C8,
+    (Game1765E0Hook)func_151B3014,
+    (Game1765E0Hook)func_15149368,
+    (Game1765E0Hook)func_15149368,
+    (Game1765E0Hook)func_15149368,
+    (Game1765E0Hook)func_15149368,
+    (Game1765E0Hook)func_15149368,
+    (Game1765E0Hook)func_15149368,
+    (Game1765E0Hook)func_15149368,
+    (Game1765E0Hook)func_15149368,
+    (Game1765E0Hook)func_15149368,
+    (Game1765E0Hook)func_15149368,
+    (Game1765E0Hook)func_15149368,
+    (Game1765E0Hook)func_15149368,
+    (Game1765E0Hook)func_150F02EC,
+    (Game1765E0Hook)func_15149368,
+    (Game1765E0Hook)func_15149368,
+    (Game1765E0Hook)func_150B5814,
+    (Game1765E0Hook)func_15149368,
+    (Game1765E0Hook)func_150FC9D0,
+    (Game1765E0Hook)func_150D22A8,
+    (Game1765E0Hook)func_15149368,
+    (Game1765E0Hook)func_150D5A4C,
+    (Game1765E0Hook)func_150D20DC,
+    (Game1765E0Hook)func_15149368,
+    (Game1765E0Hook)func_15149368,
+    (Game1765E0Hook)func_15149368,
+    (Game1765E0Hook)func_15149368,
+    (Game1765E0Hook)func_15149368,
+    (Game1765E0Hook)func_15149368,
+    (Game1765E0Hook)func_15107678,
+    (Game1765E0Hook)func_15149368,
+    (Game1765E0Hook)func_151419B0,
+    (Game1765E0Hook)func_151BE1E4,
+    (Game1765E0Hook)func_150F6394,
+    (Game1765E0Hook)func_15149368,
+    (Game1765E0Hook)func_151D7450,
+    (Game1765E0Hook)func_150F7438,
+    (Game1765E0Hook)func_150F97C0,
+    (Game1765E0Hook)func_15149368,
+    (Game1765E0Hook)func_15149368,
+    (Game1765E0Hook)func_15149368,
+    (Game1765E0Hook)func_15149368,
+    (Game1765E0Hook)func_15149368,
+    (Game1765E0Hook)func_15149368,
+    (Game1765E0Hook)func_15149368,
+    (Game1765E0Hook)func_150C4B34,
+    (Game1765E0Hook)func_15149368,
+    (Game1765E0Hook)func_15149368,
+    (Game1765E0Hook)func_15149368,
+    (Game1765E0Hook)func_15149368,
+    (Game1765E0Hook)func_15149368,
+    (Game1765E0Hook)func_15149368,
+    (Game1765E0Hook)func_15149368,
+    (Game1765E0Hook)func_151D13B4,
+    (Game1765E0Hook)func_151BFBD0,
+};
+Game1765E0Event D_8008A8D8[] = {
+    NULL,
+    (Game1765E0Event)func_151A4D88,
+    (Game1765E0Event)func_1519E570,
+    (Game1765E0Event)func_1519E61C,
+    func_1519E818,
+    func_151A4F7C,
+    func_151A09B4,
+    NULL,
+    func_15191A84,
+    (Game1765E0Event)func_151ABD54,
+    NULL,
+    NULL,
+    NULL,
+    NULL,
+    NULL,
+    func_151B19A4,
+    func_15193234,
+    func_151B1FAC,
+    (Game1765E0Event)func_151B2F04,
+    (Game1765E0Event)func_151B2EC4,
+    NULL,
+    (Game1765E0Event)func_151B5A9C,
+    func_151932E0,
+    NULL,
+    NULL,
+    NULL,
+    (Game1765E0Event)func_1510A870,
+    NULL,
+    (Game1765E0Event)func_1510A8CC,
+    (Game1765E0Event)func_1519277C,
+    (Game1765E0Event)func_151CD3CC,
+    NULL,
+    NULL,
+    NULL,
+    (Game1765E0Event)func_151A9024,
+    (Game1765E0Event)func_150B5840,
+    (Game1765E0Event)func_151087FC,
+    (Game1765E0Event)func_150FC818,
+    NULL,
+    func_150AEDF8,
+    func_150D596C,
+    (Game1765E0Event)func_150D1F6C,
+    (Game1765E0Event)func_150D32FC,
+    (Game1765E0Event)func_150CF484,
+    (Game1765E0Event)func_151A5F70,
+    (Game1765E0Event)func_15104FF8,
+    (Game1765E0Event)func_15105548,
+    (Game1765E0Event)func_15105848,
+    (Game1765E0Event)func_151076A4,
+    (Game1765E0Event)func_151D08F0,
+    (Game1765E0Event)func_151419D0,
+    func_151BE0AC,
+    (Game1765E0Event)func_150F63C0,
+    (Game1765E0Event)func_151D4C38,
+    (Game1765E0Event)func_151D73A8,
+    func_150F7310,
+    func_150F887C,
+    NULL,
+    func_150F15F8,
+    func_15100230,
+    func_150BE150,
+    (Game1765E0Event)func_150E02C0,
+    (Game1765E0Event)func_150F6138,
+    (Game1765E0Event)func_150BA8F0,
+    (Game1765E0Event)func_150C4B60,
+    (Game1765E0Event)func_150FA468,
+    (Game1765E0Event)func_150F6850,
+    (Game1765E0Event)func_150B0CE0,
+    (Game1765E0Event)func_150F3194,
+    (Game1765E0Event)func_150ECB4C,
+    (Game1765E0Event)func_150FACE4,
+    (Game1765E0Event)func_150D00C0,
+    (Game1765E0Event)func_151D1328,
+    (Game1765E0Event)func_151BFBFC,
+};

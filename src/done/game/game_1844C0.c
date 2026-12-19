@@ -483,3 +483,61 @@ Game1844C0DisplayCommand *func_15157FE8(Game1844C0DisplayCommand *arg0, s32 arg1
 void func_15158078(s32 arg0, u8 arg1) {
     func_15169260(&D_800A6060, 3, arg0, arg1);
 }
+
+typedef s32 (*Game1844C0Update)(Game1844C0Effect *);
+
+s32 func_151BECB8(void *);
+s32 func_151B8C54(u8 *);
+s32 func_150FB29C(u8 *);
+s32 func_151BEB20(u8 *);
+s32 func_151D6E60(u8 *);
+s32 func_150FB188(void *);
+s32 func_150C52CC(s32);
+s32 func_151BEC94(s32, s32, s32, s32, s8 *);
+s32 func_151D710C(void *, u8 *, s32, s32, s8 *);
+void func_150FB1E8(s32, s32, s32, s32, s32);
+
+/*
+ * This unit's complete .data section, 0x8008AD60-0x8008ADD0: two display
+ * lists that native code does not reference (the records at 0x8008BF9C,
+ * 0x8008C414 and 0x8008C720, which carry this unit's callbacks, point at them)
+ * and the update, draw, pre-draw and post-draw callback tables. game_F2730
+ * also calls D_8008ADA8, the third draw entry.
+ * Evidence: docs/evidence/data-layout/game_unit_data.md
+ */
+Gfx D_8008AD60[] = {
+    gsDPPipeSync(),
+    gsSPMatrix(&D_80089470, G_MTX_MODELVIEW | G_MTX_LOAD | G_MTX_NOPUSH),
+    gsSPTexture(32768, 32768, 0, 0, 1),
+    gsSPEndDisplayList(),
+};
+
+Gfx D_8008AD80[] = {
+    gsSPTexture(0, 0, 0, 0, 0),
+    gsSPEndDisplayList(),
+};
+
+Game1844C0Update D_8008AD90[] = {
+    (Game1844C0Update)func_15157AA8,
+    (Game1844C0Update)func_151BECB8,
+    (Game1844C0Update)func_151B8C54,
+    (Game1844C0Update)func_150FB29C,
+};
+Game1844C0Update D_8008ADA0[] = {
+    (Game1844C0Update)func_15157860,
+    (Game1844C0Update)func_15157918,
+    (Game1844C0Update)func_151BEB20,
+    (Game1844C0Update)func_151D6E60,
+    (Game1844C0Update)func_150FB188,
+    (Game1844C0Update)func_15157DC8,
+    (Game1844C0Update)func_150C52CC,
+};
+Game1844C0PreCallback D_8008ADBC[] = {
+    (Game1844C0PreCallback)func_151BEC94,
+    (Game1844C0PreCallback)func_151D710C,
+    (Game1844C0PreCallback)func_150FB1E8,
+    (Game1844C0PreCallback)func_15157F80,
+};
+Game1844C0PostCallback D_8008ADCC[] = {
+    (Game1844C0PostCallback)func_15157FE8,
+};

@@ -81,7 +81,8 @@ typedef struct Game1411E4State {
 } Game1411E4State;
 
 void func_1517E134(void *);
-extern u8 D_80089F9C[];
+typedef void (*Game16DC80Release)(Game1411E4State *);
+extern Game16DC80Release D_80089F9C[];
 extern s32 D_800DC9F0;
 
 void func_151411E4(Game1411E4State *arg0) {
@@ -91,9 +92,9 @@ void func_151411E4(Game1411E4State *arg0) {
         func_1517E134(*attached);
     }
     D_800DC9F0 -= 1;
-    (*(void (**)(Game1411E4State *))(D_80089F9C + (arg0->field_168 * 4)))(arg0);
+    D_80089F9C[arg0->field_168](arg0);
 }
-extern u8 D_80089FE4[];
+extern Game16DC80Release D_80089FE4[];
 
 void func_15141250(Game1411E4State *arg0) {
     void **attached = &arg0->field_154;
@@ -102,7 +103,7 @@ void func_15141250(Game1411E4State *arg0) {
         func_1517E134(*attached);
     }
     D_800DC9F0 -= 1;
-    (*(void (**)(Game1411E4State *))(D_80089FE4 + (arg0->field_168 * 4)))(arg0);
+    D_80089FE4[arg0->field_168](arg0);
 }
 extern s32 D_80082FA0;
 extern s32 D_800A5168[];
@@ -342,3 +343,96 @@ s32 func_15141928(void *arg0) {
                   *(f32 *)((u8 *)temp_v0 + 8));
     return 1;
 }
+
+typedef s32 (*Game16DC80Spawn)(void *, s16);
+
+s32 func_151028AC(void *, s16);
+s32 func_151C96DC(void *, s32);
+void func_151012D8(u8 *);
+void func_150F0328(void *);
+void func_151BE7F8(void *);
+void func_150F6484(void *);
+void func_15101300(u8 *);
+void func_150F0354(void *);
+void func_151BE824(void *);
+void func_150F64B0(void *);
+void func_150F088C(void *, u8 *, u8);
+void func_1518A360(u8 *, u8 *, u8);
+void func_150D7420(void *, u8 *, u8);
+void func_150D74DC(void *, u8 *, u8);
+void func_150D758C(void *, u8 *, u8);
+void func_151BE788(s32, s32, u8);
+void func_150FADC8(void *, s32, u8);
+
+/*
+ * This unit's complete .data section, 0x80089F90-0x8008A07C plus end-of-object
+ * padding to 0x8008A080: the spawn, release and event callback tables and one
+ * message id pair.
+ * Evidence: docs/evidence/data-layout/game_unit_data.md
+ */
+Game16DC80Spawn D_80089F90[] = {
+    (Game16DC80Spawn)func_151028AC,
+    (Game16DC80Spawn)func_151C96DC,
+    (Game16DC80Spawn)func_15141818,
+};
+Game16DC80Release D_80089F9C[] = {
+    (Game16DC80Release)func_151411A4,
+    (Game16DC80Release)func_151012D8,
+    (Game16DC80Release)func_151411A4,
+    (Game16DC80Release)func_151411A4,
+    (Game16DC80Release)func_151411A4,
+    (Game16DC80Release)func_151411A4,
+    (Game16DC80Release)func_151411A4,
+    (Game16DC80Release)func_151411A4,
+    (Game16DC80Release)func_151411A4,
+    (Game16DC80Release)func_151411A4,
+    (Game16DC80Release)func_150F0328,
+    (Game16DC80Release)func_151411A4,
+    (Game16DC80Release)func_151411A4,
+    (Game16DC80Release)func_151411A4,
+    (Game16DC80Release)func_151411A4,
+    (Game16DC80Release)func_151BE7F8,
+    (Game16DC80Release)func_150F6484,
+    (Game16DC80Release)func_151411A4,
+};
+Game16DC80Release D_80089FE4[] = {
+    (Game16DC80Release)func_151411C4,
+    (Game16DC80Release)func_15101300,
+    (Game16DC80Release)func_151411C4,
+    (Game16DC80Release)func_151411C4,
+    (Game16DC80Release)func_151411C4,
+    (Game16DC80Release)func_151411C4,
+    (Game16DC80Release)func_151411C4,
+    (Game16DC80Release)func_151411C4,
+    (Game16DC80Release)func_151411C4,
+    (Game16DC80Release)func_151411C4,
+    (Game16DC80Release)func_150F0354,
+    (Game16DC80Release)func_151411C4,
+    (Game16DC80Release)func_151411C4,
+    (Game16DC80Release)func_151411C4,
+    (Game16DC80Release)func_151411C4,
+    (Game16DC80Release)func_151BE824,
+    (Game16DC80Release)func_150F64B0,
+    (Game16DC80Release)func_151411C4,
+};
+Game16DC80Callback D_8008A02C[] = {
+    NULL,
+    NULL,
+    NULL,
+    NULL,
+    NULL,
+    NULL,
+    NULL,
+    NULL,
+    NULL,
+    NULL,
+    (Game16DC80Callback)func_150F088C,
+    (Game16DC80Callback)func_1518A360,
+    (Game16DC80Callback)func_150D7420,
+    (Game16DC80Callback)func_150D74DC,
+    (Game16DC80Callback)func_150D758C,
+    (Game16DC80Callback)func_151BE788,
+    (Game16DC80Callback)func_151BE788,
+    (Game16DC80Callback)func_150FADC8,
+};
+Game16DC80Pair D_8008A074 = { 0x1C, 0x56 };

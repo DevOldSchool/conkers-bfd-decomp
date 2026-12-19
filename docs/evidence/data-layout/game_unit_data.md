@@ -113,6 +113,22 @@ that other units read beyond it stay `extern`.
 | `game_1570E0` (partial) | `0x80089560`-`0x80089590` | 48 | three zero `f32[4]` |
 | `game_157840` (partial) | `0x80089590`-`0x800895C0` | 36 | four 8-byte records, `f32` distance |
 | `game_15D6E0` (partial) | `0x80089670`-`0x80089700` | 144 | 36-entry update table |
+| `game_15D730` | `0x80089700`-`0x800898B0` | 420 | two unreferenced display lists, seven particle callback tables |
+| `game_15F680` | `0x800898B0`-`0x80089A20` | 364 | twelve particle callback tables |
+| `effects/blood` | `0x80089A20`-`0x80089BC0` | 412 | 20 id-list pointers, twelve callback tables, four kind groups |
+| `game_168A90` | `0x80089BC0`-`0x80089C70` | 164 | two unreferenced display lists, four callback tables |
+| `game_169510` | `0x80089C70`-`0x80089F90` | 800 | effect callback tables, two unreferenced display lists, hook and event tables |
+| `game_16DC80` | `0x80089F90`-`0x8008A080` | 236 | spawn, release and event tables, one id pair |
+| `game_174BF0` | `0x8008A1D0`-`0x8008A3E0` | 520 | two unreferenced display lists, seven callback tables |
+| `game_175250` | `0x8008A3E0`-`0x8008A470` | 132 | five callback tables |
+| `game_1765E0` | `0x8008A470`-`0x8008AA00` | 1,424 | two unreferenced display lists, six callback tables |
+| `game_1797A0` | `0x8008AA00`-`0x8008AA70` | 104 | 26-entry callback table |
+| `game_179F30` | `0x8008AA70`-`0x8008AC60` | 488 | 58-entry action table, signal and query tables, 50 pointers into `.rodata` |
+| `game_17CAF0` | `0x8008AC60`-`0x8008AC70` | 4 | one-entry colour callback table |
+| `game_182140` | `0x8008AC70`-`0x8008AD30` | 184 | two unreferenced display lists, two callback tables |
+| `game_182C30` | `0x8008AD30`-`0x8008AD40` | 16 | one unreferenced display list |
+| `game_183640` | `0x8008AD40`-`0x8008AD60` | 24 | one unreferenced display list |
+| `game_1844C0` | `0x8008AD60`-`0x8008ADD0` | 112 | two unreferenced display lists, four callback tables |
 | `game_1861B0` | `0x8008AFD0`-`0x8008B040` | 112 | 23-entry callback table, five rule pointers |
 | `game_1865D0` | `0x8008B040`-`0x8008B050` | 2 (4) | `u16` id pair `{0x3B, 0x3C}` |
 | `game_188F90` | `0x8008B050`-`0x8008B080` | 48 | two unreferenced display lists, update and action tables |
@@ -649,6 +665,54 @@ holds `0x8008B078` holds both lists and starts at `0x8008B050` (`0x8008B060` and
 `game_188F90` indexes. `game_1865D0`'s `u16` at `0x8008B040` ends at the
 nearest boundary, `0x8008B050`.
 
+The effect units from `game_15D730` to `game_1844C0` start with display lists
+that native code does not reference. Each list is pointed at only from records
+in `game_1944C0`'s object table that carry that unit's callbacks:
+`game_15D730` (`0x8008BD60`, `0x8008C310`, `0x8008C54C`), `game_168A90`
+(`0x8008C004`, `0x8008C5B4`), `game_169510` (`0x8008BA20`, `0x8008BA54`,
+`0x8008C378`, `0x8008C3AC`, `0x8008C61C`), `game_174BF0` (`0x8008BB8C`,
+`0x8008C448`), `game_1765E0` (`0x8008BBC0`, `0x8008C7F0`), `game_182140`
+(`0x8008C650`, `0x8008C788`), `game_182C30` (the word at `0x8008C50C`, beside
+its callbacks `0x1515589C` and `0x15155CFC`), `game_183640` (`0x8008BD94`,
+`0x8008C580`) and `game_1844C0` (`0x8008BF9C`, `0x8008C414`, `0x8008C720`).
+The lists start those units and end the units before them. The callback tables
+are split at the addresses the code references; each unit's last table runs to
+the next unit's first reference, and the entry kinds confirm it:
+
+- `game_15D730`'s event table at `0x80089878` (handlers taking an object, a
+  message and an id byte) continues to `0x151BE558`, `0x150D6E60`,
+  `0x150D7068` and `0x150F1020` at `0x80089894`-`0x800898A3`, all handlers of
+  that kind; `game_15F680`'s first table at `0x800898B0` holds update
+  functions.
+- `game_15F680`'s event table at `0x800899F8` ends at `0x80089A1B` with the
+  handlers `0x15133DE8`, `0x1513B0B8` and `0x150F4CFC`; `effects/blood`'s
+  pointer table, which `game_1028F0` also reads, starts at `0x80089A20`.
+- `effects/blood`'s kind groups end at `0x80089BBB`, before
+  `game_168A90`'s first list at `0x80089BC0`.
+- `game_168A90`'s last table ends at `0x80089C63`; `game_169510` reads
+  `0x80089C70`.
+- `game_169510`'s event table at `0x80089F64` holds eleven handlers to
+  `0x80089F8F`; `game_16DC80`'s spawn table at `0x80089F90` holds functions
+  taking an object and an `s16`.
+- `game_16DC80`'s 18-entry event table and its id pair end at `0x8008A07B`, and
+  `game_16EE20` reads `0x8008A084`, so `game_16DC80` ends at `0x8008A080`.
+- `game_174BF0`'s 18-entry event table ends at `0x8008A3D7` and `game_175250`
+  reads `0x8008A3E0`; `game_175250`'s last table ends at `0x8008A463`, before
+  `game_1765E0`'s lists.
+- `game_1765E0`'s event table at `0x8008A8D8` has 74 entries, like its two
+  74-entry hook tables at `0x8008A688` and `0x8008A7B0`, and ends at
+  `0x8008AA00`, where `game_1797A0`'s 26-entry table starts; `game_179F30`
+  reads `0x8008AA70`.
+- `game_179F30`'s action table at `0x8008AA70` has 58 entries: the index lists
+  it reads in `.rodata` reach 57. `func_1514D15C` calls entry 23 directly; it
+  was declared as the separate global `D_8008AACC` and is now
+  `D_8008AA70[23]`, with unchanged bytes. Its two pointer tables end at
+  `0x8008AC57`; `game_50D80` also reads `0x8008ABE8` (bounded).
+- `game_17CAF0`'s one-entry table at `0x8008AC60` ends where `game_182140`'s
+  lists start; `game_182140`'s event table ends at `0x8008AD27`, before
+  `game_182C30`'s list at `0x8008AD30`. `game_1844C0` ends at `game_185560`'s
+  placed start; `game_F2730` calls the draw entry at `0x8008ADA8` (bounded).
+
 ## Deferred
 
 - `game_77BE0` (`0x80086000`-`0x800860C0`): the start is fixed (see
@@ -701,5 +765,5 @@ nearest boundary, `0x8008B050`.
 ## Verification
 
 `make game-integrated-raw`: every placement's payload matches the US ROM, the
-alignment bytes are zero, the GAME data image matches with 39,340 linked bytes,
+alignment bytes are zero, the GAME data image matches with 54,492 linked bytes,
 and `conker.game.us.integrated.bin` is unchanged (OK).
