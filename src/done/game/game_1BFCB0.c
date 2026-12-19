@@ -70,3 +70,14 @@ s32 func_151928B0(void *arg0, s32 *arg1) {
     }
     return result;
 }
+
+/*
+ * This unit's .data from 0x8008F840 to 0x8008F868 plus end-of-object padding to
+ * 0x8008F870 (maintainer ruling 2026-12-12, one end fixed): one four-entry
+ * handler table per record kind, indexed by the mode 1-3 that func_15192800
+ * picks, and the kind table that points at them.
+ * Evidence: docs/evidence/data-layout/game_unit_data.md
+ */
+Game1BFCB0Handler D_8008F840[] = { NULL, NULL, func_15192920, NULL };
+Game1BFCB0Handler D_8008F850[] = { NULL, NULL, func_151B1AB0, NULL };
+Game1BFCB0Handler *D_8008F860[] = { D_8008F840, D_8008F850 };

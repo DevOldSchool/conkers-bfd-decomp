@@ -947,3 +947,17 @@ void func_151A2F0C(Game1CE2F0EmitterOwner *arg0) {
     descriptor.fields70[3] = -1;
     func_15152B38(&descriptor, (s32) arg0->fieldC, (s32) arg0->field1, arg0);
 }
+
+/*
+ * This unit's complete .data section, 0x8008F8E0-0x8008F8F4 plus end-of-object
+ * padding to 0x8008F900: the callback table indexed by the state byte at 0xB6
+ * and the four colours func_151A2C24 picks from.
+ * Evidence: docs/evidence/data-layout/game_unit_data.md
+ */
+void (*D_8008F8E0[])(u8 *) = {
+    (void (*)(u8 *))func_151A2F0C,
+    (void (*)(u8 *))func_151A3150,
+};
+Game1CE2F0EmitColors D_8008F8E8 = {
+    { { 0x00, 0x00, 0x00 }, { 0x59, 0x00, 0x00 }, { 0xFF, 0xFF, 0xFF }, { 0x80, 0x80, 0x80 } },
+};

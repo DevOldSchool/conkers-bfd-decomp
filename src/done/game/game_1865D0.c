@@ -755,11 +755,11 @@ typedef struct {
     s32 words[10];
 } Game1865D0Copy40;
 
-typedef struct {
+typedef struct Game1865D0Copy12 {
     s32 words[3];
 } Game1865D0Copy12;
 
-typedef struct {
+typedef struct Game1865D0Arg {
     u8 pad0;
     u8 value1;
     u8 pad2[0xA];

@@ -164,3 +164,15 @@ void func_151A9024(void *arg0, s32 arg1, u8 arg2) {
     }
     func_151A931C(arg0, (u8 *)arg1, arg2);
 }
+
+/*
+ * This unit's .data from 0x8008F970 to 0x8008F980 (maintainer ruling 2026-12-12,
+ * one end fixed): the emit callback table indexed by the payload's emit byte.
+ * Evidence: docs/evidence/data-layout/game_unit_data.md
+ */
+void (*D_8008F970[])(Game1D5FD0State *, f32 *, f32, u8) = {
+    (void (*)(Game1D5FD0State *, f32 *, f32, u8))func_151A91AC,
+    (void (*)(Game1D5FD0State *, f32 *, f32, u8))func_151A9634,
+    (void (*)(Game1D5FD0State *, f32 *, f32, u8))func_1515AA84,
+    (void (*)(Game1D5FD0State *, f32 *, f32, u8))func_150B1EE0,
+};

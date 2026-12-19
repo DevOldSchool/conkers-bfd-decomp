@@ -84,6 +84,16 @@ struct Game10D280State;
 struct Game122B60TextureAttachment;
 struct Game122B60ActorPrefix;
 struct Game122B60CommandOwner;
+struct Game1D0600Owner;
+struct SightEffect20;
+struct SightMessage;
+struct Game11CC60Spark;
+struct Game11D710Object;
+struct Game1D6570ParticleOwner;
+struct Game1D6570Actor;
+struct Game1865D0Arg;
+struct Game1865D0Copy12;
+struct GameDF2D0Packet;
 
 /* Reviewed shared interfaces from matched US definitions.
  * Include this header in both definitions and callers; do not redeclare locally.
@@ -749,6 +759,19 @@ s32 func_150F5A54(struct Game122B60CommandOwner *, struct Game122B60ActorPrefix 
 s32 func_151C9B64(void *, s8 *);
 s32 func_151D7000(struct Game204310Actor *);
 void func_151D70CC(void *, s32, u8);
+s32 func_151905BC(u8 *);
+void func_15192920(void *);
+void func_151B1AB0(void *);
+void func_151A3150(struct Game1D0600Owner *);
+void func_151CBB6C(struct SightEffect20 *, struct SightMessage *, u8);
+s32 func_150EFA4C(struct Game11CC60Spark *);
+void func_150F0260(struct Game11D710Object *);
+void func_150F0280(struct Game11D710Object *);
+void func_150F07E4(void *, void *, u8);
+void func_151A91AC(struct Game1D6570ParticleOwner *, f32 *, s32, s32);
+void func_151A9634(struct Game1D6570Actor *, s32, s32, s32);
+void func_1515AA84(struct Game1865D0Arg *, struct Game1865D0Copy12 *, f32, s32);
+void func_150B1EE0(void *, struct GameDF2D0Packet *, s32, s32);
 /* Game RNG. The raw callee overwrites $a0 at 0x150ADA20 and takes no input.
  * Most callers pass nothing, but some matched callers pass a value, and
  * func_1507F4C0 (game_AC030.c) matches only with it, so this
