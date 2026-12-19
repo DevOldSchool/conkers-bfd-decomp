@@ -643,22 +643,27 @@ class DebuggerComparisonCopyTests(unittest.TestCase):
 class GameComparisonCopyTests(unittest.TestCase):
     IMAGE = 'build/game-integrated/us/game.data.bin'
     OBJECT = 'build/game-integrated/us/src/done/game/game_test.o'
+    MIXED_OBJECT = 'build/game-integrated/us/src/game/game_test.o'
 
-    def run_hook(self, unit, canonical=b'canonical', error=None, matches_rom=True):
+    def run_hook(self, unit, canonical=b'canonical', error=None, matches_rom=True, ranges=(), layout=None):
         import hashlib
         manifest = {'image': {'path': self.IMAGE, 'matches_rom': matches_rom, 'vram_start': 0x80082B20,
-                              'sha256': hashlib.sha256(b'image').hexdigest()}}
+                              'sha256': hashlib.sha256(b'image').hexdigest()}, 'ranges': list(ranges)}
+        seen = []
 
-        def canonicalize(raw, bases, extents):
+        def canonicalize(raw, described):
             if error:
                 raise report.objdiff_candidate.AnnotationError(error)
-            self.assertEqual(bases, {'.text': 0x15000040, '.rodata': 0x800A0000, '.data': 0x80083000})
-            self.assertEqual(extents, {'.rodata': 12, '.data': 8})
+            seen.append(described.pieces)
             return canonical or raw, {'symbols': []}
 
         with tempfile.TemporaryDirectory() as tmp, patch.object(report, 'ROOT', Path(tmp)), \
                 patch.object(report, 'OUTPUT', Path(tmp) / 'out'), \
                 patch.dict(sys.modules, {'link_game_data': MagicMock(load_manifest=lambda root: manifest)}), \
+                patch.object(report.objdiff_data_targets, 'registered_game_function_symbols',
+                             return_value={'func_15000040': (0x15000040, 0x20)}), \
+                patch.object(report, 'game_c_only_layout', side_effect=layout) if layout else \
+                patch.object(report.objdiff_game_candidate, 'discover'), \
                 patch.object(report.objdiff_game_candidate, 'canonicalize', side_effect=canonicalize), \
                 patch.object(report.objdiff_game_candidate, 'verify',
                              return_value={'linked_image_sections': {}}) as verify:
@@ -672,42 +677,45 @@ class GameComparisonCopyTests(unittest.TestCase):
             config = {'base_path': unit.get('base_path')}
             report.canonical_game_candidates([unit], [config])
             written = (root / 'out' / unit['base_path']).read_bytes()
-            return unit, config, written, verify.call_count
+            return unit, config, written, verify.call_count, seen
 
     def owner(self, **fields):
         placed = {'kind': 'external_payload', 'linker_mode': 'INFO', 'data_completion_verified': True}
-        return {'key': 'game/000040', 'overlay': 'game', 'kind': 'source', 'start': 0x40,
+        return {'key': 'game/000040', 'overlay': 'game', 'kind': 'source', 'start': 0x40, 'end': 0x60,
                 'source': 'src/done/game/game_test.c', 'complete': True, 'data_completion_verified': True,
                 'candidate_origin': 'actual_build_object', 'base_path': 'code/base.o',
                 'data_ranges': [{**placed, 'section': '.rodata', 'start': 0x800A0000, 'size': 12},
                                 {**placed, 'section': '.data', 'start': 0x80083000, 'size': 8}], **fields}
 
     def test_verified_completed_owner_uses_a_verified_comparison_copy(self):
-        unit, config, written, verified = self.run_hook(self.owner())
+        unit, config, written, verified, seen = self.run_hook(self.owner())
         self.assertEqual(unit['base_path'], 'owned/game/000040/base.o')
         self.assertEqual(config['base_path'], unit['base_path'])
         self.assertEqual((written, verified), (b'canonical', 1))
         self.assertEqual(unit['comparison_copy']['raw_base_path'], 'code/base.o')
+        self.assertEqual(unit['comparison_copy']['candidate'], 'integrated_object')
         self.assertIn('semantic_verification', unit['comparison_copy'])
+        self.assertEqual(seen, [{'.text': [(0, 0x100000000 - 0x15000040, 0x15000040)],
+                                 '.rodata': [(0, 12, 0x800A0000)], '.data': [(0, 8, 0x80083000)]}])
 
     def test_owner_without_anonymous_data_keeps_actual_base(self):
-        unit, config, written, verified = self.run_hook(self.owner(), canonical=None)
+        unit, config, written, verified, _ = self.run_hook(self.owner(), canonical=None)
         self.assertEqual((unit['base_path'], config['base_path'], written, verified),
                          ('code/base.o', 'code/base.o', b'raw', 0))
         self.assertNotIn('comparison_copy', unit)
 
     def test_undescribed_owner_keeps_actual_base_and_records_the_reason(self):
-        unit, config, written, _ = self.run_hook(self.owner(), error='unsupported')
+        unit, config, written, _, _ = self.run_hook(self.owner(), error='unsupported')
         self.assertEqual((unit['base_path'], config['base_path'], written), ('code/base.o', 'code/base.o', b'raw'))
         self.assertEqual(unit['comparison_copy_error'], 'unsupported')
         self.assertNotIn('comparison_copy', unit)
 
-    def test_other_incomplete_or_c_only_units_are_not_rewritten(self):
-        for change in ({'overlay': 'debugger'}, {'kind': 'sdk'}, {'complete': False},
-                       {'data_completion_verified': False}, {'data_ranges': []},
-                       {'candidate_origin': 'C_only_assembly_excluded'}):
+    def test_other_overlays_kinds_and_unverified_complete_units_are_not_rewritten(self):
+        for change in ({'overlay': 'debugger'}, {'kind': 'sdk'}, {'data_completion_verified': False},
+                       {'data_ranges': []}, {'candidate_origin': 'C_only_assembly_excluded'},
+                       {'complete': False}):
             with self.subTest(change=change):
-                unit, _, written, verified = self.run_hook(self.owner(**change))
+                unit, _, written, verified, _ = self.run_hook(self.owner(**change))
                 self.assertEqual((unit['base_path'], written, verified), ('code/base.o', b'raw', 0))
 
     def test_stale_image_object_or_unverified_placement_is_rejected(self):
@@ -723,6 +731,140 @@ class GameComparisonCopyTests(unittest.TestCase):
         unit['data_ranges'][0]['linker_mode'] = 'NOLOAD'
         with self.assertRaisesRegex(ValueError, 'one verified placement per section'):
             self.run_hook(unit)
+
+    def mixed(self, **fields):
+        return self.owner(source='src/game/game_test.c', complete=False, data_completion_verified=False,
+                          candidate_origin='C_only_assembly_excluded', **fields)
+
+    def test_c_only_candidate_is_copied_when_its_ranges_are_linked_from_the_source(self):
+        described = report.objdiff_game_candidate.Layout({'.text': [(0, 0x20, 0x15000040)],
+                                                          '.rodata': [(0, 12, 0x800A0000)]})
+        unit, config, written, verified, seen = self.run_hook(
+            self.mixed(), layout=lambda *args: (described, {self.MIXED_OBJECT: 'digest'}))
+        self.assertEqual((unit['base_path'], written, verified), ('owned/game/000040/base.o', b'canonical', 1))
+        self.assertEqual(unit['comparison_copy']['candidate'], 'c_only_candidate')
+        self.assertEqual(unit['comparison_copy']['proof_inputs'][self.MIXED_OBJECT], 'digest')
+        self.assertFalse(unit['complete'])
+        self.assertEqual(seen, [described.pieces])
+
+    def test_c_only_candidate_without_linked_ranges_keeps_its_base(self):
+        unit, _, written, verified, _ = self.run_hook(self.mixed(), layout=lambda *args: None)
+        self.assertEqual((unit['base_path'], written, verified), ('code/base.o', b'raw', 0))
+        self.assertNotIn('comparison_copy_error', unit)
+
+
+class MainComparisonCopyTests(unittest.TestCase):
+    def run_hook(self, unit, canonical=b'canonical', error=None):
+        seen = []
+
+        def canonicalize(raw, described):
+            if error:
+                raise report.objdiff_candidate.AnnotationError(error)
+            seen.append(described.pieces)
+            return canonical or raw, {'symbols': []}
+
+        with tempfile.TemporaryDirectory() as tmp, patch.object(report, 'OUTPUT', Path(tmp)), \
+                patch.object(report.main_private_data, 'validated_rom', return_value=b'rom'), \
+                patch.object(report.objdiff_game_candidate, 'canonicalize', side_effect=canonicalize), \
+                patch.object(report.objdiff_game_candidate, 'verify', return_value={}) as verify:
+            (Path(tmp) / 'code').mkdir()
+            (Path(tmp) / 'code/base.o').write_bytes(b'raw')
+            config = {'base_path': unit['base_path']}
+            report.canonical_main_candidates([unit], [config])
+            arguments = verify.call_args.args[3:] if verify.call_count else None
+            return unit, config, (Path(tmp) / unit['base_path']).read_bytes(), arguments, seen
+
+    def owner(self, **fields):
+        return {'key': 'main/002E50', 'overlay': 'main', 'kind': 'source', 'start': 0x2E50,
+                'source': 'src/done/main/init_2E50.c', 'complete': False,
+                'candidate_origin': 'actual_build_object', 'base_path': 'code/base.o',
+                'data_ranges': [{'section': '.rodata', 'start': 0x8002C080, 'size': 32}], **fields}
+
+    def test_completed_main_source_is_copied_and_checked_against_the_rom(self):
+        unit, config, written, arguments, seen = self.run_hook(self.owner())
+        self.assertEqual((unit['base_path'], config['base_path'], written),
+                         ('owned/main/002E50/base.o', 'owned/main/002E50/base.o', b'canonical'))
+        self.assertEqual(arguments, (b'rom', 0x80000000))
+        self.assertEqual(seen, [{'.text': [(0, 0x100000000 - 0x10002E50, 0x10002E50)],
+                                 '.rodata': [(0, 32, 0x8002C080)]}])
+        self.assertFalse(unit['complete'])
+
+    def test_other_units_keep_their_base(self):
+        for change in ({'overlay': 'game'}, {'kind': 'sdk'}, {'source': 'src/main/init_3C40.c'},
+                       {'candidate_origin': 'C_only_assembly_excluded'}, {'data_ranges': []}):
+            with self.subTest(change=change):
+                unit, _, written, arguments, _ = self.run_hook(self.owner(**change))
+                self.assertEqual((unit['base_path'], written, arguments), ('code/base.o', b'raw', None))
+
+    def test_undescribed_owner_records_the_reason(self):
+        unit, _, written, _, _ = self.run_hook(self.owner(), error='unsupported')
+        self.assertEqual((unit['base_path'], written, unit['comparison_copy_error']),
+                         ('code/base.o', b'raw', 'unsupported'))
+
+
+class GameCOnlyLayoutTests(unittest.TestCase):
+    def layout(self, unit, placed, symbols=(('func_15000040', 0x10, 0x20, 0x12, 0, 1),)):
+        import hashlib
+        with tempfile.TemporaryDirectory() as tmp, patch.object(report, 'ROOT', Path(tmp)), \
+                patch.object(report.objdiff_candidate, 'Elf',
+                             return_value=MagicMock(names=['', '.text', '.rodata'], symbols=list(symbols))):
+            linked = Path(tmp) / 'build/game-integrated/us/src/game/game_test.o'
+            linked.parent.mkdir(parents=True)
+            linked.write_bytes(b'linked')
+            digest = hashlib.sha256(b'linked').hexdigest()
+            for item in placed:
+                item.setdefault('object', 'build/game-integrated/us/src/game/game_test.o')
+                item.setdefault('object_sha256', digest)
+            manifest = {'by_placement': {(r['start'], r['output']): r for r in placed}}
+            return report.game_c_only_layout(unit, b'raw', manifest, {'func_15000040': (0x15000040, 0x20),
+                                                                     'func_15100000': (0x15100000, 0x20)})
+
+    def unit(self, sections):
+        ranges = [{'kind': 'external_payload', 'linker_mode': 'INFO', 'section': section, 'start': start,
+                   'size': size, 'sha256': 'h', 'output': section, 'input_selector': 'sel'}
+                  for section, start, size in sections]
+        return {'source': 'src/game/game_test.c', 'start': 0x40, 'end': 0x80, 'data_ranges': ranges}
+
+    def placed(self, unit, **change):
+        return [{'kind': 'source', 'start': r['start'], 'output': r['output'], 'size': r['size'],
+                 'sha256': r['sha256'], 'input_selector': r['input_selector'], **change} for r in unit['data_ranges']]
+
+    def test_split_ranges_become_pieces_of_the_unsplit_section(self):
+        unit = self.unit([('.rodata.test_0', 0x800A0000, 8), ('.rodata.test_10', 0x800A0040, 12),
+                          ('.data', 0x80083000, 4)])
+        layout, proof = self.layout(unit, self.placed(unit))
+        self.assertEqual(layout.pieces, {'.rodata': [(0, 8, 0x800A0000), (0x10, 12, 0x800A0040)],
+                                         '.data': [(0, 4, 0x80083000)], '.text': [(0x10, 0x20, 0x15000040)]})
+        self.assertEqual(list(proof), ['build/game-integrated/us/src/game/game_test.o'])
+
+    def test_range_not_linked_from_this_source_or_foreign_split_name_gives_no_layout(self):
+        unit = self.unit([('.rodata', 0x800A0000, 8)])
+        self.assertIsNone(self.layout(unit, []))
+        for change in ({'kind': 'sdk'}, {'size': 4}, {'sha256': 'other'}, {'object_sha256': 'stale'},
+                       {'object': 'build/game-integrated/us/src/game/other.o'}, {'input_selector': 'x'}):
+            with self.subTest(change=change):
+                self.assertIsNone(self.layout(unit, self.placed(unit, **change)))
+        unit = self.unit([('.rodata.other_0', 0x800A0000, 8)])
+        self.assertIsNone(self.layout(unit, self.placed(unit)))
+
+    def test_candidate_without_code_gives_no_layout(self):
+        unit = self.unit([('.rodata', 0x800A0000, 8)])
+        with tempfile.TemporaryDirectory() as tmp, patch.object(report, 'ROOT', Path(tmp)), \
+                patch.object(report.objdiff_candidate, 'Elf', return_value=MagicMock(names=['', '.rodata'], symbols=[])):
+            linked = Path(tmp) / 'build/game-integrated/us/src/game/game_test.o'
+            linked.parent.mkdir(parents=True)
+            linked.write_bytes(b'linked')
+            placed = self.placed(unit, object='build/game-integrated/us/src/game/game_test.o',
+                                 object_sha256=report.objdiff_targets.sha256(linked))
+            manifest = {'by_placement': {(r['start'], r['output']): r for r in placed}}
+            self.assertIsNone(report.game_c_only_layout(unit, b'raw', manifest, {}))
+
+    def test_functions_outside_the_unit_span_or_unregistered_get_no_code_piece(self):
+        unit = self.unit([('.rodata', 0x800A0000, 8)])
+        symbols = (('func_15100000', 0, 0x20, 0x12, 0, 1), ('helper', 0x20, 8, 0x12, 0, 1),
+                   ('func_15000040', 0x30, 0x20, 0x12, 0, 1))
+        layout, _ = self.layout(unit, self.placed(unit), symbols)
+        self.assertEqual(layout.pieces['.text'], [(0x30, 0x20, 0x15000040)])
 
 
 class DebuggerReferencePreparationTests(unittest.TestCase):

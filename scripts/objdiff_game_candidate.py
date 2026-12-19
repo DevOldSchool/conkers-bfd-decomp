@@ -7,9 +7,10 @@ never match natively although the linked GAME data image proves their bytes.
 
 This module names the objects an integrated object's own relocations address
 and moves each jump-table addend into a destination label. Everything is
-derived from the candidate object and its reviewed linked placement:
+derived from the candidate object and its reviewed linked placement (``Layout``):
 
-- object starts come from the candidate's HI16/LO16 and R_MIPS_32 relocations
+- object starts are the start of each reviewed placement and the targets of
+  the candidate's HI16/LO16 and R_MIPS_32 relocations
   against its own ``.rodata`` and ``.data`` sections (a function-scope static
   has no symbol either), including the ``__game_rodata_*_base`` symbols of a
   reviewed split (scripts/split_game_rodata.py);
@@ -56,6 +57,42 @@ class Reference:
     paired: bool  # HI16/LO16 pair rather than a data word
     section: int  # addressed data section
     offset: int
+    interior: bool = False  # a data word that points past the start of a named object
+
+
+class Layout:
+    """Where the candidate's bytes are linked: section -> [(offset, size, address)].
+
+    A completed owner's integrated object has one piece per placed section.
+    A C-only candidate of a unit that still holds assembly has one ``.text``
+    piece per registered function and, for a reviewed rodata split, one
+    ``.rodata`` piece per placed range.
+    """
+    def __init__(self, pieces: dict[str, list[tuple[int, int, int]]]):
+        self.pieces = {name: sorted(tuple(piece) for piece in items) for name, items in pieces.items()}
+        for name, items in self.pieces.items():
+            cursor = 0
+            for offset, size, address in items:
+                if offset < cursor or size <= 0 or not 0 <= address <= address + size <= 0x100000000:
+                    raise AnnotationError('invalid or overlapping linked pieces: ' + name)
+                cursor = offset + size
+
+    @classmethod
+    def placed(cls, bases: dict[str, int], extents: dict[str, int]) -> 'Layout':
+        """One piece per section: its linked base and reviewed payload size."""
+        if set(extents) - set(bases) or set(bases) - set(extents) - {'.text'}:
+            raise AnnotationError('placed sections need both a base and an extent')
+        return cls({name: [(0, extents.get(name, 0x100000000 - base), base)] for name, base in bases.items()})
+
+    def piece(self, section: str, offset: int) -> tuple[int, int, int] | None:
+        for start, size, address in self.pieces.get(section, ()):
+            if start <= offset < start + size:
+                return start, size, address
+        return None
+
+    def address(self, section: str, offset: int) -> int | None:
+        piece = self.piece(section, offset)
+        return None if piece is None else piece[2] + offset - piece[0]
 
 
 def data_target(obj: Elf, symbol: tuple) -> tuple[int, int] | None:
@@ -72,6 +109,20 @@ def data_target(obj: Elf, symbol: tuple) -> tuple[int, int] | None:
     return None
 
 
+def named_data_destination(obj: Elf, section: int, offset: int, kind: int, target: tuple) -> tuple[int, int] | None:
+    """(section, offset) a data word reaches inside a source-named data object, past its start.
+
+    ``&table[2]`` in an initializer is a relocation against ``table`` with the
+    element offset as its in-place addend.
+    """
+    name, value, _, info, _, shndx = target
+    if (kind != 2 or not name or info & 15 == 3 or not 0 < shndx < len(obj.names)
+            or not DATA_SECTION.fullmatch(obj.names[shndx])):
+        return None
+    addend = obj.word(section, offset)
+    return (shndx, value + addend) if addend else None
+
+
 def references(obj: Elf) -> list[Reference]:
     """Every candidate relocation that addresses one of its own data sections, in table order."""
     result = []
@@ -84,6 +135,9 @@ def references(obj: Elf) -> list[Reference]:
             kind, index = info & 255, info >> 8
             target = data_target(obj, obj.symbols[index])
             if target is None:
+                pointed = named_data_destination(obj, source, offset, kind, obj.symbols[index])
+                if pointed is not None:
+                    result.append(Reference(source, offset, False, *pointed, True))
                 continue
             section, bias = target
             if kind == 5:
@@ -128,12 +182,11 @@ def dispatches(obj: Elf, text: int, site: int) -> bool:
     return load >> 26 == WORD_LOAD and rt(load) != 0 and jump == (rt(load) << 21 | 8)
 
 
-def discover(candidate: bytes, bases: dict[str, int], extents: dict[str, int]) -> list[Symbol]:
+def discover(candidate: bytes, layout: Layout) -> list[Symbol]:
     """Name the unnamed data objects the candidate itself addresses.
 
-    ``bases`` holds the linked address and ``extents`` the reviewed payload
-    size of each placed section. A reference into a section without a reviewed
-    placement fails closed.
+    ``layout`` holds the linked address of each reviewed payload. A reference
+    outside it fails closed.
     """
     obj = Elf(candidate)
     if '.text' not in obj.names:
@@ -144,8 +197,20 @@ def discover(candidate: bytes, bases: dict[str, int], extents: dict[str, int]) -
     for name, value, size, info, _, shndx in obj.symbols:
         if name and info & 15 != 3 and 0 < shndx < len(obj.names) and DATA_SECTION.fullmatch(obj.names[shndx]):
             named.setdefault(shndx, []).append((value, value + max(1, size)))
-    # Objects the source already names keep their own symbols.
-    refs = [r for r in refs if not any(a <= r.offset < b for a, b in named.get(r.section, []))]
+    # Objects the source already names keep their own symbols. A data word that
+    # points into one starts an object there, as it does in the reference.
+    refs = [r for r in refs
+            if not any(a <= r.offset < b for a, b in named.get(r.section, []))
+            or (r.interior and not any(a == r.offset for a, _ in named.get(r.section, [])))]
+    # A reviewed placement begins an object even when no candidate relocation
+    # addresses its first byte (a constant only retained assembly reads).
+    for name, pieces in layout.pieces.items():
+        if name == '.text' or name not in obj.names:
+            continue
+        section = obj.names.index(name)
+        for start, _, _ in pieces:
+            if not any(a <= start < b for a, b in named.get(section, [])):
+                refs.append(Reference(section, start, False, section, start))
     starts: dict[int, set[int]] = {}
     for reference in refs:
         starts.setdefault(reference.section, set()).add(reference.offset)
@@ -155,12 +220,13 @@ def discover(candidate: bytes, bases: dict[str, int], extents: dict[str, int]) -
     for reference in refs:
         section, offset = reference.section, reference.offset
         name = obj.names[section]
-        if name not in bases or name not in extents:
+        if name not in layout.pieces:
             raise AnnotationError('reference into a section without a reviewed placement: ' + name)
-        limit = extents[name]
-        if not 0 < limit <= obj.headers[section][5] or offset >= limit:
+        piece = layout.piece(name, offset)
+        if piece is None or piece[0] + piece[1] > obj.headers[section][5]:
             raise AnnotationError('reference outside the reviewed payload: ' + name)
-        following = min((s for s in starts[section] if s > offset), default=limit)
+        limit, linked = piece[0] + piece[1], piece[2] + offset - piece[0]
+        following = min([s for s in starts[section] if s > offset] + [limit])
         opcode = obj.word(reference.source, reference.site) >> 26 if reference.paired else None
         if reference.paired and reference.source != text:
             raise AnnotationError('paired data reference outside code')
@@ -181,10 +247,10 @@ def discover(candidate: bytes, bases: dict[str, int], extents: dict[str, int]) -
         else:
             least, kind, prefix, alignment = 1, 'object', 'D', 1
         size = following - offset
-        if (bases[name] + offset) % alignment or size < least or offset + size > limit:
+        if linked % alignment or size < least or offset + size > limit:
             raise AnnotationError('anonymous object extent/alignment invalid')
         key = (section, offset)
-        symbol = Symbol(name, offset, size, f'{prefix}_{bases[name] + offset:08X}', kind,
+        symbol = Symbol(name, offset, size, f'{prefix}_{linked:08X}', kind,
                         least // 4 if kind == 'jump_table' else 0)
         previous = found.get(key)
         if previous is None or previous.kind == 'object':
@@ -196,7 +262,7 @@ def discover(candidate: bytes, bases: dict[str, int], extents: dict[str, int]) -
         for name, value, size, info, other, shndx in obj.symbols:
             if info & 15 == 3 or not name or shndx != section:
                 continue
-            if value < offset + symbol.size and offset < value + max(1, size):
+            if value < offset + symbol.size and offset < value + max(1, size) and not value < offset:
                 raise AnnotationError('anonymous extent overlaps a named symbol')
         if any(s == section and offset < o < offset + symbol.size for (s, o), _ in ordered):
             raise AnnotationError('anonymous extents overlap')
@@ -210,11 +276,9 @@ def discover(candidate: bytes, bases: dict[str, int], extents: dict[str, int]) -
     return [symbol for _, symbol in ordered]
 
 
-def destination_labels(obj: Elf, symbols: list[Symbol], bases: dict[str, int]) -> list[tuple]:
+def destination_labels(obj: Elf, symbols: list[Symbol], layout: Layout) -> list[tuple]:
     """Label only the code destinations of discovered tables."""
     text = obj.names.index('.text')
-    if '.text' not in bases:
-        raise AnnotationError('missing actual code base')
     labels = set()
     for table in symbols:
         if table.kind != 'jump_table':
@@ -222,14 +286,49 @@ def destination_labels(obj: Elf, symbols: list[Symbol], bases: dict[str, int]) -
         section = obj.names.index(table.section)
         for offset in range(table.offset, table.offset + table.entries * 4, 4):
             destination = code_pointer(obj, section, offset, text)
-            if destination is None or not 0 <= bases['.text'] + destination < 0x100000000:
-                raise AnnotationError('non-code switch destination')
-            name = f'.L{bases[".text"] + destination:08X}'
+            linked = None if destination is None else layout.address('.text', destination)
+            if linked is None:
+                raise AnnotationError('switch destination outside the linked code')
+            name = f'.L{linked:08X}'
             label = (name, destination, 0, 0x10, 0, text)
             if any(s[0] == name and s != label for s in obj.symbols):
                 raise AnnotationError('code label collision')
             labels.add(label)
     return sorted(labels, key=lambda s: (s[1], s[0]))
+
+
+def pointer_words(obj: Elf, symbols: list[Symbol]) -> dict[tuple[int, int], tuple]:
+    """Data words to respell: ``named + offset`` becomes the object discovered at that address."""
+    found = {(obj.names.index(s.section), s.offset): (s.name, s.offset, s.size, 0x11, 0, obj.names.index(s.section))
+             for s in symbols}
+    result = {}
+    for (section, offset), (kind, index) in obj.relocations.items():
+        pointed = named_data_destination(obj, section, offset, kind, obj.symbols[index])
+        if pointed in found:
+            result[(section, offset)] = found[pointed]
+    return result
+
+
+EXTERN_DATA = re.compile(r'D_([0-9A-F]{8})')
+
+
+def extern_pointer_words(obj: Elf, layout: Layout) -> dict[tuple[int, int], str]:
+    """Placed data words to respell: extern ``D_<address> + offset`` becomes ``D_<address + offset>``.
+
+    The project names every data extern by its linked address, so the new name
+    denotes the same address; the verifier checks it against the linked image.
+    """
+    result = {}
+    for (section, offset), (kind, index) in obj.relocations.items():
+        name, value, _, info, _, shndx = obj.symbols[index]
+        match = EXTERN_DATA.fullmatch(name)
+        if (kind != 2 or shndx != 0 or value or not match or obj.names[section] == '.text'
+                or layout.piece(obj.names[section], offset) is None):
+            continue
+        addend = obj.word(section, offset)
+        if 0 < addend < 0x10000:
+            result[(section, offset)] = f'D_{int(match[1], 16) + addend:08X}'
+    return result
 
 
 def undefined(symbol: tuple) -> bool:
@@ -255,11 +354,49 @@ def promotions(obj: Elf, symbols: list[Symbol]) -> dict[int, tuple]:
     return result
 
 
-def additions(obj: Elf, symbols: list[Symbol], labels: list[tuple]) -> list[tuple]:
+def resizes(obj: Elf, symbols: list[Symbol], layout: Layout) -> dict[int, tuple]:
+    """Source-named data symbols whose slot ends in zero alignment padding.
+
+    IDO sizes ``u8 flag = 9;`` as one byte and places the next object on the
+    next word. The reference disassembly ends a symbol where the next one
+    begins, so the copy gives a named symbol the same reach: up to the next
+    named or discovered object, or the end of its reviewed piece, when every
+    byte in between is zero and unrelocated. The padding bytes then take part
+    in the comparison; no byte is excluded. A recorded size that overruns the
+    next object is cut back to it.
+    """
+    result = {}
+    discovered: dict[int, set[int]] = {}
+    for symbol in symbols:
+        discovered.setdefault(obj.names.index(symbol.section), set()).add(symbol.offset)
+    for index, (name, value, size, info, other, section) in enumerate(obj.symbols):
+        if (not name or info & 15 == 3 or not 0 < section < len(obj.names)
+                or obj.names[section] == '.text' or obj.names[section] not in layout.pieces):
+            continue
+        piece = layout.piece(obj.names[section], value)
+        if piece is None or piece[0] + piece[1] > obj.headers[section][5]:
+            continue
+        starts = discovered.get(section, set()) | {
+            s[1] for s in obj.symbols if s[0] and s[3] & 15 != 3 and s[5] == section}
+        end = min([s for s in starts if s > value] + [piece[0] + piece[1]])
+        gap = obj.payload(section)[value + size:end]
+        if end < value + size:
+            # IDO records `u8 (*table[])[224]` as 224 bytes; a symbol cannot
+            # run into the next object.
+            result[index] = (name, value, end - value, info, other, section)
+        elif end > value + size and not any(gap) and not any(
+                (section, at) in obj.relocations for at in range((value + size) & ~3, end, 4)):
+            result[index] = (name, value, end - value, info, other, section)
+    return result
+
+
+def additions(obj: Elf, symbols: list[Symbol], labels: list[tuple], layout: Layout) -> list[tuple]:
     promoted = {entry[0] for entry in promotions(obj, symbols).values()}
     named = [(s.name, s.offset, s.size, 0x11, 0, obj.names.index(s.section))
              for s in symbols if s.name not in promoted]
-    return named + [label for label in labels if label not in obj.symbols]
+    known = {s[0] for s in obj.symbols} | {entry[0] for entry in named}
+    externs = [(name, 0, 0, 0x10, 0, 0) for name in sorted(set(extern_pointer_words(obj, layout).values()) - known)]
+    return named + [label for label in labels if label not in obj.symbols] + externs
 
 
 def promote(candidate: bytes, obj: Elf, promoted: dict[int, tuple]) -> bytes:
@@ -271,21 +408,24 @@ def promote(candidate: bytes, obj: Elf, promoted: dict[int, tuple]) -> bytes:
     return bytes(data)
 
 
-def canonicalize(candidate: bytes, bases: dict[str, int], extents: dict[str, int]) -> tuple[bytes, dict]:
+def canonicalize(candidate: bytes, layout: Layout) -> tuple[bytes, dict]:
     """Pure bytes-to-bytes comparison copy. No filesystem, subprocess or network I/O."""
     obj = Elf(candidate)
-    symbols = discover(candidate, bases, extents)
-    labels = destination_labels(obj, symbols, bases)
-    added = additions(obj, symbols, labels)
+    symbols = discover(candidate, layout)
+    labels = destination_labels(obj, symbols, layout)
+    added = additions(obj, symbols, labels, layout)
     promoted = promotions(obj, symbols)
-    if not added and not promoted:
+    resized = resizes(obj, symbols, layout)
+    externs = extern_pointer_words(obj, layout)
+    if not added and not promoted and not resized and not externs:
         return candidate, {'symbols': [], 'destination_labels': []}
-    labeled = add_labels(promote(candidate, obj, promoted), added)
+    labeled = add_labels(promote(candidate, obj, {**promoted, **resized}), added)
     after = Elf(labeled)
     data = bytearray(labeled)
     words = {(obj.names.index(s.section), at) for s in symbols if s.kind == 'jump_table'
              for at in range(s.offset, s.offset + s.entries * 4, 4)}
     text = obj.names.index('.text')
+    pointers = pointer_words(obj, symbols)
     index_of = {label[1]: after.symbols.index(label) for label in labels}
     for header in after.headers:
         if header[1] != 9:
@@ -293,37 +433,45 @@ def canonicalize(candidate: bytes, bases: dict[str, int], extents: dict[str, int
         for at in range(header[4], header[4] + header[5], 8):
             offset, _ = struct.unpack_from('>II', labeled, at)
             key = (header[7], offset)
-            if key not in words:
+            if key in words:
+                index = index_of[code_pointer(after, key[0], offset, text)]
+            elif key in pointers:
+                index = after.symbols.index(pointers[key])
+            elif key in externs:
+                index = next(i for i, symbol in enumerate(after.symbols) if symbol[0] == externs[key])
+            else:
                 continue
-            destination = code_pointer(after, key[0], offset, text)
             struct.pack_into('>I', data, after.headers[key[0]][4] + offset, 0)
-            struct.pack_into('>I', data, at + 4, index_of[destination] << 8 | 2)
+            struct.pack_into('>I', data, at + 4, index << 8 | 2)
     result = bytes(data)
     return result, {'method': 'candidate-relocations-and-linked-placement',
                     'symbols': [asdict(s) for s in symbols],
                     'destination_labels': [label[0] for label in labels],
                     'defined_externs': sorted(entry[0] for entry in promoted.values()),
-                    'section_bases': dict(bases), 'canonical_table_words': len(words),
+                    'padded_symbols': sorted(entry[0] for entry in resized.values()),
+                    'linked_pieces': {name: [list(piece) for piece in items]
+                                      for name, items in layout.pieces.items() if name != '.text'},
+                    'canonical_table_words': len(words),
+                    'canonical_pointer_words': len(pointers) + len(externs),
                     'input_sha256': hashlib.sha256(candidate).hexdigest(),
                     'output_sha256': hashlib.sha256(result).hexdigest()}
 
 
-def verify(before: bytes, after: bytes, bases: dict[str, int], extents: dict[str, int],
-           image: bytes, image_base: int) -> dict:
+def verify(before: bytes, after: bytes, layout: Layout, image: bytes, image_base: int) -> dict:
     """Independently audit the comparison copy.
 
     Re-derives the permitted symbol additions and table words from the
     original candidate, requires every other byte, header, symbol and
     relocation to be unchanged, requires each rewritten R_MIPS_32 entry to
     keep its section, location and effective destination, and requires every
-    placed section of the copy, resolved at its linked address, to equal the
+    placed piece of the copy, resolved at its linked address, to equal the
     verified linked GAME data image.
     """
     left, right = Elf(before), Elf(after)
-    symbols = discover(before, bases, extents)
-    labels = destination_labels(left, symbols, bases)
-    added = additions(left, symbols, labels)
-    promoted = promotions(left, symbols)
+    symbols = discover(before, layout)
+    labels = destination_labels(left, symbols, layout)
+    added = additions(left, symbols, labels, layout)
+    promoted = {**promotions(left, symbols), **resizes(left, symbols, layout)}
     expected = [promoted.get(index, symbol) for index, symbol in enumerate(left.symbols)]
     if (left.header != right.header or left.names != right.names
             or right.symbols != expected + added
@@ -334,20 +482,36 @@ def verify(before: bytes, after: bytes, bases: dict[str, int], extents: dict[str
     words = {(left.names.index(s.section), at) for s in symbols if s.kind == 'jump_table'
              for at in range(s.offset, s.offset + s.entries * 4, 4)}
     text = left.names.index('.text')
+    pointers = pointer_words(left, symbols)
+    externs = extern_pointer_words(left, layout)
+    if words & set(pointers) or (words | set(pointers)) & set(externs):
+        raise AnnotationError('a word has two respellings')
     payloads = {i: bytearray(left.payload(i)) for i in range(len(left.headers))}
     for key, (kind, index) in left.relocations.items():
         new_kind, new_index = right.relocations[key]
-        if key not in words:
+        if key not in words and key not in pointers and key not in externs:
             if (kind, index) != (new_kind, new_index):
                 raise AnnotationError('unrelated relocation changed')
             continue
         section, offset = key
         old_target, new_target = left.symbols[index], right.symbols[new_index]
-        if (kind != 2 or new_kind != 2 or old_target[5] != text or new_target[5] != text
-                or new_target not in labels or right.word(section, offset) != 0
+        if key in externs:
+            # Same address by name: D_<a> + n and D_<a + n>. The linked-image
+            # comparison below resolves the new name by its address.
+            linked = (layout.address(right.names[new_target[5]], new_target[1])
+                      if 0 < new_target[5] < len(right.names) else int(new_target[0][2:], 16))
+            if (kind != 2 or new_kind != 2 or new_target[0] != externs[key] or right.word(section, offset) != 0
+                    or linked != int(old_target[0][2:], 16) + left.word(section, offset)):
+                raise AnnotationError('extern data pointer changed')
+            struct.pack_into('>I', payloads[section], offset, 0)
+            continue
+        permitted = new_target in labels if key in words else new_target == pointers[key]
+        if (kind != 2 or new_kind != 2 or old_target[5] != new_target[5] or not permitted
+                or (key in words and old_target[5] != text) or right.word(section, offset) != 0
                 or old_target[1] + left.word(section, offset) != new_target[1]):
             raise AnnotationError('R_MIPS_32 destination changed')
         struct.pack_into('>I', payloads[section], offset, 0)
+    words = words | set(pointers) | set(externs)
     for i, header in enumerate(left.headers):
         if header[1] == 9:
             for at in range(0, header[5], 8):
@@ -363,37 +527,40 @@ def verify(before: bytes, after: bytes, bases: dict[str, int], extents: dict[str
         elif header != other or bytes(payloads[i]) != right.payload(i):
             raise AnnotationError('unapproved section/header byte change')
     linked = {}
-    for name, base in bases.items():
+    for name, pieces in layout.pieces.items():
         if name == '.text':
             continue
-        if name not in right.names or name not in extents:
+        if name not in right.names:
             raise AnnotationError('placed section missing from the candidate: ' + name)
         section = right.names.index(name)
-        size = extents[name]
-        start = base - image_base
-        if not 0 <= start <= start + size <= len(image) or size > right.headers[section][5]:
-            raise AnnotationError('placement outside the linked GAME data image')
-        resolved = bytearray(right.payload(section)[:size])
-        for (owner, offset), (kind, index) in right.relocations.items():
-            if owner != section or offset >= size:
-                continue
-            target = right.symbols[index]
-            if kind != 2:
-                raise AnnotationError('unsupported data relocation in a placed section')
-            if target[5] == 0:
-                # Another object's symbol: unchanged from the linker input, and
-                # resolved by the integrated link that produced the image.
-                resolved[offset:offset + 4] = image[start + offset:start + offset + 4]
-                continue
-            owner_name = right.names[target[5]] if target[5] < len(right.names) else None
-            if owner_name not in bases:
-                raise AnnotationError('data relocation into an unplaced section')
-            value = (bases[owner_name] + target[1] + right.word(section, offset)) & 0xFFFFFFFF
-            struct.pack_into('>I', resolved, offset, value)
-        if bytes(resolved) != image[start:start + size]:
-            raise AnnotationError('comparison copy differs from the linked GAME data image: ' + name)
-        linked[name] = {'address': base, 'bytes': size,
-                        'sha256': hashlib.sha256(bytes(resolved)).hexdigest()}
-    return {'relocations_verified': len(left.relocations), 'canonical_table_words': len(words),
+        payload = right.payload(section)
+        for start, size, address in pieces:
+            at = address - image_base
+            if not 0 <= at <= at + size <= len(image) or start + size > len(payload):
+                raise AnnotationError('placement outside the linked GAME data image')
+            resolved = bytearray(payload[start:start + size])
+            for (owner, offset), (kind, index) in right.relocations.items():
+                if owner != section or not start <= offset < start + size:
+                    continue
+                target = right.symbols[index]
+                if kind != 2:
+                    raise AnnotationError('unsupported data relocation in a placed section')
+                if target[5] == 0 and (section, offset) in externs:
+                    value = int(target[0][2:], 16)
+                elif target[5] == 0:
+                    # Another object's symbol: unchanged from the linker input, and
+                    # resolved by the integrated link that produced the image.
+                    value = int.from_bytes(image[at + offset - start:at + offset - start + 4], 'big')
+                else:
+                    owner_name = right.names[target[5]] if target[5] < len(right.names) else ''
+                    value = layout.address(owner_name, target[1] + right.word(section, offset))
+                    if value is None:
+                        raise AnnotationError('data relocation outside the linked pieces')
+                struct.pack_into('>I', resolved, offset - start, value)
+            if bytes(resolved) != image[at:at + size]:
+                raise AnnotationError('comparison copy differs from the linked GAME data image: ' + name)
+            linked.setdefault(name, []).append({'offset': start, 'address': address, 'bytes': size,
+                                                'sha256': hashlib.sha256(bytes(resolved)).hexdigest()})
+    return {'relocations_verified': len(left.relocations), 'canonical_words': len(words),
             'effective_destinations_identical': True, 'other_sections_identical': True,
             'existing_symbols_identical': True, 'linked_image_sections': linked}
