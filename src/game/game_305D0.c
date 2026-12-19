@@ -336,3 +336,11 @@ void func_150039BC(s32 arg0) {
         D_800DBE5C = v;
     }
 }
+
+/*
+ * This unit's .data section, 0x80082B20-0x80082B34 plus end-of-object padding to 0x80082B40:
+ * the per-scene asset lists func_150031EC indexes by D_800B0DF0->assetList (index 0 is unused).
+ * Evidence: docs/evidence/data-layout/game_unit_data.md
+ */
+extern s32 D_8009016C[], D_80090184[], D_800901C4[], D_80090150[];
+s32 *D_80082B20[] = { NULL, D_8009016C, D_80090184, D_800901C4, D_80090150 };
