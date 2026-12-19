@@ -125,7 +125,7 @@ typedef struct {
     s16 y;
 } Game117FC0Position;
 
-typedef struct {
+typedef struct Game117FC0Motion {
     u8 pad0[0x14];
     Game117FC0Position *position;
     Game117FC0Effect effect;

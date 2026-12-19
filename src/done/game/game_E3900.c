@@ -99,7 +99,7 @@ typedef struct {
     u8 duration;
 } GameE3900Output;
 
-typedef struct {
+typedef struct GameE3900State {
     u8 pad0[0x14];
     GameE3900Output *output;
     GameE3900Input *input;

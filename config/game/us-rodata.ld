@@ -971,7 +971,22 @@ SECTIONS
     .game_rodata_1897A0_data 0x8008B080 (INFO) : SUBALIGN(4) { *game_1897A0.o(.data) }
     .game_rodata_18A8F0_data 0x8008B090 (INFO) : SUBALIGN(4) { *game_18A8F0.o(.data) }
     .game_rodata_colourframebuffer_data 0x8008B0D0 (INFO) : SUBALIGN(4) { *colourframebuffer.o(.data) }
+    .game_rodata_light_data 0x8008B0F0 (INFO) : SUBALIGN(4) { *light.o(.data) }
+    .game_rodata_191C30_data 0x8008B390 (INFO) : SUBALIGN(4) { *game_191C30.o(.data) }
+    .game_rodata_193430_data 0x8008B3A0 (INFO) : SUBALIGN(4) { *game_193430.o(.data) }
+    .game_rodata_193E50_data 0x8008B3E0 (INFO) : SUBALIGN(4) { *game_193E50.o(.data) }
+    .game_rodata_19A8B0_data 0x8008CB70 (INFO) : SUBALIGN(4) { *game_19A8B0.o(.data) }
     .game_rodata_19EDA0_data 0x8008CC20 (INFO) : SUBALIGN(4) { *game_19EDA0.o(.data) }
+    .game_rodata_19F150_data 0x8008CC30 (INFO) : SUBALIGN(4) { *game_19F150.o(.data) }
+    .game_rodata_1A0790_data 0x8008CC70 (INFO) : SUBALIGN(4) { *game_1A0790.o(.data) }
+    .game_rodata_1A1E50_data 0x8008CD00 (INFO) : SUBALIGN(4) { *game_1A1E50.o(.data) }
+    .game_rodata_1A7490_data 0x8008CD90 (INFO) : SUBALIGN(4) { *game_1A7490.o(.data) }
+    .game_rodata_1A89B0_data 0x8008CEB0 (INFO) : SUBALIGN(4) { *game_1A89B0.o(.data) }
+    .game_rodata_1AB530_data 0x8008CFF0 (INFO) : SUBALIGN(4) { *game_1AB530.o(.data) }
+    .game_rodata_1AC2F0_data 0x8008D010 (INFO) : SUBALIGN(4) { *game_1AC2F0.o(.data) }
+    .game_rodata_1AFC80_data 0x8008D050 (INFO) : SUBALIGN(4) { *game_1AFC80.o(.data) }
+    .game_rodata_1B0740_data 0x8008D0B0 (INFO) : SUBALIGN(4) { *game_1B0740.o(.data) }
+    .game_rodata_1B1600_data 0x8008D3E0 (INFO) : SUBALIGN(4) { *game_1B1600.o(.data) }
     .game_rodata_1B4A90_data 0x8008D4F0 (INFO) : SUBALIGN(4) { *game_1B4A90.o(.data) }
     .game_rodata_1B5CC0_data 0x8008D580 (INFO) : SUBALIGN(4) { *game_1B5CC0.o(.data) }
     .game_rodata_1B74A0_data 0x8008D5A0 (INFO) : SUBALIGN(4) { *game_1B74A0.o(.data) }
@@ -1938,8 +1953,38 @@ ASSERT(SIZEOF(.game_rodata_18A8F0_data) == 0x40, "game_18A8F0 .data extent chang
 __game_rodata_18A8F0_data_payload_size = 0x3C;
 ASSERT(SIZEOF(.game_rodata_colourframebuffer_data) == 0x20, "colourframebuffer .data extent changed")
 __game_rodata_colourframebuffer_data_payload_size = 0x20;
+ASSERT(SIZEOF(.game_rodata_light_data) == 0x2A0, "light .data extent changed")
+__game_rodata_light_data_payload_size = 0x294;
+ASSERT(SIZEOF(.game_rodata_191C30_data) == 0x10, "game_191C30 .data extent changed")
+__game_rodata_191C30_data_payload_size = 0xC;
+ASSERT(SIZEOF(.game_rodata_193430_data) == 0x40, "game_193430 .data extent changed")
+__game_rodata_193430_data_payload_size = 0x38;
+ASSERT(SIZEOF(.game_rodata_193E50_data) == 0xA0, "game_193E50 .data extent changed")
+__game_rodata_193E50_data_payload_size = 0x98;
+ASSERT(SIZEOF(.game_rodata_19A8B0_data) == 0xB0, "game_19A8B0 .data extent changed")
+__game_rodata_19A8B0_data_payload_size = 0xA8;
 ASSERT(SIZEOF(.game_rodata_19EDA0_data) == 0x10, "game_19EDA0 .data extent changed")
 __game_rodata_19EDA0_data_payload_size = 0x4;
+ASSERT(SIZEOF(.game_rodata_19F150_data) == 0x40, "game_19F150 .data extent changed")
+__game_rodata_19F150_data_payload_size = 0x40;
+ASSERT(SIZEOF(.game_rodata_1A0790_data) == 0x90, "game_1A0790 .data extent changed")
+__game_rodata_1A0790_data_payload_size = 0x90;
+ASSERT(SIZEOF(.game_rodata_1A1E50_data) == 0x90, "game_1A1E50 .data extent changed")
+__game_rodata_1A1E50_data_payload_size = 0x84;
+ASSERT(SIZEOF(.game_rodata_1A7490_data) == 0x120, "game_1A7490 .data extent changed")
+__game_rodata_1A7490_data_payload_size = 0x118;
+ASSERT(SIZEOF(.game_rodata_1A89B0_data) == 0x140, "game_1A89B0 .data extent changed")
+__game_rodata_1A89B0_data_payload_size = 0x138;
+ASSERT(SIZEOF(.game_rodata_1AB530_data) == 0x20, "game_1AB530 .data extent changed")
+__game_rodata_1AB530_data_payload_size = 0x20;
+ASSERT(SIZEOF(.game_rodata_1AC2F0_data) == 0x40, "game_1AC2F0 .data extent changed")
+__game_rodata_1AC2F0_data_payload_size = 0x40;
+ASSERT(SIZEOF(.game_rodata_1AFC80_data) == 0x60, "game_1AFC80 .data extent changed")
+__game_rodata_1AFC80_data_payload_size = 0x60;
+ASSERT(SIZEOF(.game_rodata_1B0740_data) == 0x330, "game_1B0740 .data extent changed")
+__game_rodata_1B0740_data_payload_size = 0x32C;
+ASSERT(SIZEOF(.game_rodata_1B1600_data) == 0x110, "game_1B1600 .data extent changed")
+__game_rodata_1B1600_data_payload_size = 0x108;
 ASSERT(SIZEOF(.game_rodata_1B4A90_data) == 0x90, "game_1B4A90 .data extent changed")
 __game_rodata_1B4A90_data_payload_size = 0x8C;
 ASSERT(SIZEOF(.game_rodata_1B5CC0_data) == 0x20, "game_1B5CC0 .data extent changed")

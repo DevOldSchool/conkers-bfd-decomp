@@ -1,4 +1,8 @@
 #include "types.h"
+#ifndef F3DEX_GBI_2
+#define F3DEX_GBI_2
+#endif
+#include <PR/mbi.h>
 #include "game_functions.h"
 
 /*
@@ -348,7 +352,7 @@ typedef struct Game1AC2F0Vector {
 
 s32 func_1510D0EC(s32, s32 *, s32, s32);
 Game1AC2F0FillCommand *func_1517FB9C(Game1AC2F0FillCommand *, s32, s32, f32, f32, s32);
-extern u8 D_8008D018[];
+extern Gfx D_8008D018[];
 extern s32 D_80090298[];
 extern u8 D_800C35EA;
 extern u8 D_800DDD78[];
@@ -973,3 +977,23 @@ s32 func_15182768(s32 arg0, u8 *arg1, s16 arg2) {
     }
     return arg0;
 }
+
+/*
+ * This unit's complete .data section, 0x8008D010-0x8008D050.
+ * Evidence: docs/evidence/data-layout/game_unit_data.md
+ */
+u8 D_8008D010[][6] = {
+    { 0xFF, 0x00, 0x00, 0xFF, 0xFF, 0x00 },
+};
+
+Gfx D_8008D018[] = {
+    gsSPClearGeometryMode(G_ZBUFFER | G_SHADE | G_CULL_BOTH | G_FOG | G_LIGHTING | G_TEXTURE_GEN |
+                          G_TEXTURE_GEN_LINEAR | G_LOD | G_SHADING_SMOOTH),
+    gsSPSetGeometryMode(G_ZBUFFER | G_SHADE | G_SHADING_SMOOTH),
+    gsSPTexture(0, 0, 0, G_TX_RENDERTILE, G_OFF),
+    gsDPPipeSync(),
+    gsDPSetCombineLERP(0, 0, 0, SHADE, 0, 0, 0, SHADE,
+                       0, 0, 0, SHADE, 0, 0, 0, SHADE),
+    gsDPSetConvert(175, -33, 7, 222, 114, 42),
+    gsSPEndDisplayList(),
+};

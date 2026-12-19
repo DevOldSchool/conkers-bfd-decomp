@@ -250,3 +250,15 @@ s32 func_15182FDC(Game1AFC80Actor *actor, s32 arg1, s32 arg2) {
     }
     return 0;
 }
+
+/*
+ * This unit's complete .data section, 0x8008D050-0x8008D0B0: four presets.
+ * Evidence: docs/evidence/data-layout/game_unit_data.md
+ * game_362B0 reads the presets and keeps its extern; D_8008D066 is the byte at 0x16 of the first.
+ */
+Game1AFC80Preset D_8008D050[] = {
+    { -5.0f, 0.92f, -0.0014880953f, -672, 209, 29, 0, 3136, -50, 0 },
+    { -5.0f, 0.92f, -0.0014880953f, -672, 209, 118, 1, 3136, -50, 0 },
+    { -23.7f, 0.97f, -0.0004222973f, -2368, 375, 270, 0, 0, -64, 0 },
+    { -23.7f, 0.97f, -0.0004222973f, -2368, 375, 270, 1, 0, -64, 0 },
+};

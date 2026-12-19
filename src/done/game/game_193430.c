@@ -274,3 +274,19 @@ void func_151668B8(void *arg0, s32 arg1, s32 arg2, s32 arg3) {
                   D_800D2C9C | 0x80000 | 0x2000 | 0xC00 | 0x80 | 0x20,
                   D_800A4AC8[3][0] | D_800A4AC8[3][1], &changed);
 }
+
+/*
+ * This unit's complete .data section, 0x8008B3A0-0x8008B3D8 plus end-of-object padding to 0x8008B3E0:
+ * the start display list of func_15166268, referenced by this unit's entry in game_1944C0's table.
+ * Evidence: docs/evidence/data-layout/game_unit_data.md
+ */
+Gfx D_8008B3A0[] = {
+    gsSPClearGeometryMode(G_CULL_BOTH),
+    gsSPTexture(0xFFFF, 0xFFFF, 0, G_TX_RENDERTILE, G_ON),
+    gsDPPipeSync(),
+    gsDPSetCombineLERP(TEXEL0, 0, PRIMITIVE, 0, TEXEL0, 0, PRIMITIVE, 0,
+                       TEXEL0, 0, PRIMITIVE, 0, TEXEL0, 0, PRIMITIVE, 0),
+    gsDPSetAlphaCompare(G_AC_THRESHOLD),
+    gsDPSetBlendColor(0, 0, 0, 1),
+    gsSPEndDisplayList(),
+};

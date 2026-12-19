@@ -426,3 +426,14 @@ s32 func_1517EC1C(void *arg0, s32 *arg1) {
     }
     return 0;
 }
+
+/*
+ * This unit's complete .data section, 0x8008CFF0-0x8008D00E plus end-of-object padding to 0x8008D010.
+ * Evidence: docs/evidence/data-layout/game_unit_data.md
+ * game_36600 reads D_8008CFFC and keeps its extern.
+ */
+f32 D_8008CFF0[] = { -73.0f, 80.0f, -95.0f };
+f32 *D_8008CFFC[] = { NULL, D_8008CFF0 };
+Game1AB530BytePair D_8008D004 = { 0x0001 };
+Game1AB530BytePair D_8008D008 = { 0x0703 };
+Game1AB530BytePair D_8008D00C = { 0x011E };
