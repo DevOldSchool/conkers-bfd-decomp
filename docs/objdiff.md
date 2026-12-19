@@ -353,6 +353,10 @@ is never rewritten. An owner the discovery cannot describe keeps its actual
 base and earns no native credit; `validation.json` lists each proof under
 `comparison_copies` and each refusal under `comparison_copy_errors`.
 
+Linked GAME SDK members without a reviewed literal copy (`cosf.o`, `sinf.o`,
+`rotate.o`, `expf.o`, `logf.o`, `random.o`) get the same copy of their archive
+object, checked against the linked image in the same way.
+
 Completed main sources (`src/done/main/`) get the same copy of their actual
 build object for their switch tables and statics. Their reviewed ranges lie in
 the main image, which is the ROM itself, so that copy must reproduce the

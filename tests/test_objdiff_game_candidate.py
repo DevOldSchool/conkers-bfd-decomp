@@ -206,6 +206,24 @@ class WholeSectionTests(unittest.TestCase):
         with self.assertRaisesRegex(common.AnnotationError, 'name collision'):
             game.canonicalize(defined, WHOLE)
 
+    def test_main_alias_bias_is_removed_from_table_destinations(self):
+        obj = common.Elf(self.raw)
+        data = bytearray(self.raw)
+        at = obj.headers[obj.names.index('.rodata')][4]
+        for offset, destination in ((0x10, 0x30), (0x14, 0x34), (0x18, 0x30)):
+            struct.pack_into('>I', data, at + offset, 0x90000000 + destination)
+        layout = game.Layout.placed({'.text': 0x10001000, '.rodata': 0x80020100}, {'.rodata': 0x28},
+                                    code_bias=0x90000000)
+        result, proof = game.canonicalize(bytes(data), layout)
+        self.assertEqual(proof['destination_labels'], ['.L10001030', '.L10001034'])
+        image = bytearray(0x20200)
+        image[0x20100:0x20128] = (struct.pack('>f', 1.5) + bytes(4) + struct.pack('>d', 2.5)
+                                  + struct.pack('>3I', 0x10001030, 0x10001034, 0x10001030) + bytes(4) + b'hello\0\0\0')
+        game.verify(bytes(data), result, layout, bytes(image), 0x80000000)
+        with self.assertRaises(common.AnnotationError):
+            game.canonicalize(bytes(data), game.Layout.placed({'.text': 0x10001000, '.rodata': 0x80020100},
+                                                              {'.rodata': 0x28}))
+
     def test_a_copy_is_already_canonical(self):
         result, _ = game.canonicalize(self.raw, WHOLE)
         self.assertEqual(game.canonicalize(result, WHOLE)[0], result)

@@ -68,7 +68,10 @@ class Layout:
     piece per registered function and, for a reviewed rodata split, one
     ``.rodata`` piece per placed range.
     """
-    def __init__(self, pieces: dict[str, list[tuple[int, int, int]]]):
+    def __init__(self, pieces: dict[str, list[tuple[int, int, int]]], code_bias: int = 0):
+        # Main objects store a code pointer's addend rebased to the 0x10000000
+        # execution alias; ``code_bias`` is that constant part of the addend.
+        self.code_bias = code_bias
         self.pieces = {name: sorted(tuple(piece) for piece in items) for name, items in pieces.items()}
         for name, items in self.pieces.items():
             cursor = 0
@@ -78,11 +81,12 @@ class Layout:
                 cursor = offset + size
 
     @classmethod
-    def placed(cls, bases: dict[str, int], extents: dict[str, int]) -> 'Layout':
+    def placed(cls, bases: dict[str, int], extents: dict[str, int], code_bias: int = 0) -> 'Layout':
         """One piece per section: its linked base and reviewed payload size."""
         if set(extents) - set(bases) or set(bases) - set(extents) - {'.text'}:
             raise AnnotationError('placed sections need both a base and an extent')
-        return cls({name: [(0, extents.get(name, 0x100000000 - base), base)] for name, base in bases.items()})
+        return cls({name: [(0, extents.get(name, 0x100000000 - base), base)] for name, base in bases.items()},
+                   code_bias)
 
     def piece(self, section: str, offset: int) -> tuple[int, int, int] | None:
         for start, size, address in self.pieces.get(section, ()):
@@ -160,7 +164,7 @@ def references(obj: Elf) -> list[Reference]:
     return result
 
 
-def code_pointer(obj: Elf, section: int, offset: int, text: int) -> int | None:
+def code_pointer(obj: Elf, section: int, offset: int, text: int, bias: int = 0) -> int | None:
     """Destination of a relocated ``.text`` pointer word, else None."""
     kind, index = obj.relocations.get((section, offset), (None, None))
     if kind != 2:
@@ -168,7 +172,7 @@ def code_pointer(obj: Elf, section: int, offset: int, text: int) -> int | None:
     target = obj.symbols[index]
     if target[5] != text:
         return None
-    destination = target[1] + obj.word(section, offset)
+    destination = (target[1] + obj.word(section, offset) - bias) & 0xFFFFFFFF
     if destination % 4 or not 0 <= destination < obj.headers[text][5]:
         raise AnnotationError('switch destination outside candidate text')
     return destination
@@ -239,7 +243,7 @@ def discover(candidate: bytes, layout: Layout) -> list[Symbol]:
             least, kind, prefix, alignment = 8, 'double', 'D', 8
         elif opcode == WORD_LOAD and dispatches(obj, text, reference.site):
             least = 0
-            while offset + least < following and code_pointer(obj, section, offset + least, text) is not None:
+            while offset + least < following and code_pointer(obj, section, offset + least, text, layout.code_bias) is not None:
                 least += 4
             if not least:
                 raise AnnotationError('dispatched table holds no relocated code pointer')
@@ -285,7 +289,7 @@ def destination_labels(obj: Elf, symbols: list[Symbol], layout: Layout) -> list[
             continue
         section = obj.names.index(table.section)
         for offset in range(table.offset, table.offset + table.entries * 4, 4):
-            destination = code_pointer(obj, section, offset, text)
+            destination = code_pointer(obj, section, offset, text, layout.code_bias)
             linked = None if destination is None else layout.address('.text', destination)
             if linked is None:
                 raise AnnotationError('switch destination outside the linked code')
@@ -434,7 +438,7 @@ def canonicalize(candidate: bytes, layout: Layout) -> tuple[bytes, dict]:
             offset, _ = struct.unpack_from('>II', labeled, at)
             key = (header[7], offset)
             if key in words:
-                index = index_of[code_pointer(after, key[0], offset, text)]
+                index = index_of[code_pointer(after, key[0], offset, text, layout.code_bias)]
             elif key in pointers:
                 index = after.symbols.index(pointers[key])
             elif key in externs:
@@ -506,9 +510,10 @@ def verify(before: bytes, after: bytes, layout: Layout, image: bytes, image_base
             struct.pack_into('>I', payloads[section], offset, 0)
             continue
         permitted = new_target in labels if key in words else new_target == pointers[key]
+        bias = layout.code_bias if key in words else 0
         if (kind != 2 or new_kind != 2 or old_target[5] != new_target[5] or not permitted
                 or (key in words and old_target[5] != text) or right.word(section, offset) != 0
-                or old_target[1] + left.word(section, offset) != new_target[1]):
+                or (old_target[1] + left.word(section, offset) - bias) & 0xFFFFFFFF != new_target[1]):
             raise AnnotationError('R_MIPS_32 destination changed')
         struct.pack_into('>I', payloads[section], offset, 0)
     words = words | set(pointers) | set(externs)

@@ -802,6 +802,55 @@ class MainComparisonCopyTests(unittest.TestCase):
                          ('code/base.o', b'raw', 'unsupported'))
 
 
+class GameSdkComparisonCopyTests(unittest.TestCase):
+    IMAGE = 'build/game-integrated/us/game.data.bin'
+
+    def run_hook(self, unit, canonical=b'canonical'):
+        import hashlib
+        manifest = {'image': {'path': self.IMAGE, 'matches_rom': True, 'vram_start': 0x80082B20,
+                              'sha256': hashlib.sha256(b'image').hexdigest()}, 'ranges': []}
+        with tempfile.TemporaryDirectory() as tmp, patch.object(report, 'ROOT', Path(tmp)), \
+                patch.object(report, 'OUTPUT', Path(tmp) / 'out'), \
+                patch.dict(sys.modules, {'link_game_data': MagicMock(load_manifest=lambda root: manifest)}), \
+                patch.object(report.objdiff_game_candidate, 'canonicalize',
+                             side_effect=lambda raw, layout: (canonical or raw, {'symbols': []})), \
+                patch.object(report.objdiff_game_candidate, 'verify', return_value={}) as verify:
+            root = Path(tmp)
+            (root / self.IMAGE).parent.mkdir(parents=True)
+            (root / self.IMAGE).write_bytes(b'image')
+            (root / 'out/code').mkdir(parents=True)
+            (root / 'out/code/base.o').write_bytes(b'raw')
+            unit.setdefault('linked_inputs', {self.IMAGE: hashlib.sha256(b'image').hexdigest()})
+            config = {'base_path': unit['base_path']}
+            report.canonical_game_sdk_candidates([unit], [config])
+            return unit, (root / 'out' / unit['base_path']).read_bytes(), verify.call_count
+
+    def member(self, **fields):
+        return {'key': 'game/047C00', 'overlay': 'game', 'kind': 'sdk', 'archive': 'libultrare', 'member': 'cosf.o',
+                'start': 0x47C00, 'complete': True, 'data_completion_verified': True, 'base_path': 'code/base.o',
+                'data_ranges': [{'section': '.rodata', 'start': 0x80098D70, 'size': 32, 'linker_mode': 'INFO',
+                                 'data_completion_verified': True}], **fields}
+
+    def test_linked_member_gets_a_verified_copy(self):
+        unit, written, verified = self.run_hook(self.member())
+        self.assertEqual((unit['base_path'], written, verified), ('owned/game/047C00/base.o', b'canonical', 1))
+        self.assertEqual(unit['comparison_copy']['candidate'], 'archive_member')
+
+    def test_reviewed_literal_owner_other_overlay_and_unverified_member_are_left_alone(self):
+        for change in ({'comparison_copy': {'raw_base_path': 'code/base.o'}}, {'overlay': 'main'},
+                       {'kind': 'source'}, {'complete': False}, {'data_completion_verified': False}):
+            with self.subTest(change=change):
+                unit, written, verified = self.run_hook(self.member(**change))
+                self.assertEqual((unit['base_path'], written, verified), ('code/base.o', b'raw', 0))
+
+    def test_unverified_placement_is_recorded_not_copied(self):
+        unit = self.member()
+        unit['data_ranges'][0]['data_completion_verified'] = False
+        unit, written, _ = self.run_hook(unit)
+        self.assertEqual((unit['base_path'], written), ('code/base.o', b'raw'))
+        self.assertIn('one verified placement', unit['comparison_copy_error'])
+
+
 class GameCOnlyLayoutTests(unittest.TestCase):
     def layout(self, unit, placed, symbols=(('func_15000040', 0x10, 0x20, 0x12, 0, 1),)):
         import hashlib

@@ -529,6 +529,61 @@ def canonical_game_candidates(units: list[dict], configs: list[dict]) -> None:
         unit['base_sha256'] = objdiff_targets.sha256(path)
 
 
+def canonical_game_sdk_candidates(units: list[dict], configs: list[dict]) -> None:
+    """Name the unnamed statics and constants of linked GAME SDK members.
+
+    Runs after the reviewed SDK literal owners got their copies and leaves
+    those alone. A member qualifies when its data ranges are verified linked
+    ranges of the GAME data image; its archive object is copied and checked
+    against that image exactly as a completed source's object is.
+    """
+    image_path = 'build/game-integrated/us/game.data.bin'
+    image = manifest = None
+    for unit, config in zip(units, configs, strict=True):
+        ranges = unit.get('data_ranges') or []
+        if not (unit.get('overlay') == 'game' and unit.get('kind') == 'sdk' and ranges
+                and unit.get('complete') and unit.get('data_completion_verified')
+                and unit.get('base_path') and 'comparison_copy' not in unit):
+            continue
+        if image is None:
+            import link_game_data
+            manifest = link_game_data.load_manifest(ROOT)
+            image = (ROOT / image_path).read_bytes()
+            if (manifest['image']['path'] != image_path or not manifest['image']['matches_rom']
+                    or hashlib.sha256(image).hexdigest() != manifest['image']['sha256']):
+                raise ValueError('GAME comparison copies require the verified linked data image')
+        if unit.get('linked_inputs', {}).get(image_path) != manifest['image']['sha256']:
+            raise ValueError('GAME comparison copy requires the fresh linked data image proof')
+        raw = (OUTPUT / unit['base_path']).read_bytes()
+        bases = {'.text': objdiff_targets.origin('game') + unit['start']}
+        extents = {}
+        try:
+            for span in ranges:
+                if (span['section'] in bases or span.get('linker_mode') != 'INFO'
+                        or not span.get('data_completion_verified')):
+                    raise objdiff_candidate.AnnotationError('SDK member needs one verified placement per section')
+                bases[span['section']] = span['start']
+                extents[span['section']] = span['size']
+            layout = objdiff_game_candidate.Layout.placed(bases, extents)
+            canonical, proof = objdiff_game_candidate.canonicalize(raw, layout)
+            if canonical == raw:
+                continue
+            proof['semantic_verification'] = objdiff_game_candidate.verify(
+                raw, canonical, layout, image, manifest['image']['vram_start'])
+        except objdiff_candidate.AnnotationError as error:
+            unit['comparison_copy_error'] = str(error)
+            continue
+        directory = OUTPUT / 'owned' / unit['key']
+        directory.mkdir(parents=True, exist_ok=True)
+        path = directory / 'base.o'
+        path.write_bytes(canonical)
+        unit['comparison_copy'] = {'raw_base_path': unit['base_path'], 'candidate': 'archive_member',
+                                   'raw_base_sha256': hashlib.sha256(raw).hexdigest(),
+                                   'proof_inputs': {image_path: manifest['image']['sha256']}, **proof}
+        unit['base_path'] = config['base_path'] = path.relative_to(OUTPUT).as_posix()
+        unit['base_sha256'] = objdiff_targets.sha256(path)
+
+
 def canonical_main_candidates(units: list[dict], configs: list[dict]) -> None:
     """Expose anonymous IDO switch tables and statics of completed main sources.
 
@@ -557,7 +612,8 @@ def canonical_main_candidates(units: list[dict], configs: list[dict]) -> None:
                     raise objdiff_candidate.AnnotationError('two main data ranges share a section')
                 bases[span['section']] = span['start']
                 extents[span['section']] = span['size']
-            layout = objdiff_game_candidate.Layout.placed(bases, extents)
+            # The main link stores switch-table addends for the 0x10000000 alias.
+            layout = objdiff_game_candidate.Layout.placed(bases, extents, code_bias=0x90000000)
             canonical, proof = objdiff_game_candidate.canonicalize(raw, layout)
             if canonical == raw:
                 continue
@@ -863,6 +919,7 @@ def prepare(*, fresh: bool = False) -> None:
     annotate_sdk_literal_candidates(grouped, grouped_config)
     objdiff_sdk_metadata.repair_vi_candidates(grouped, grouped_config, ROOT, OUTPUT)
     objdiff_sdk_pointers.prepare_candidates(grouped, grouped_config, ROOT, OUTPUT)
+    canonical_game_sdk_candidates(grouped, grouped_config)
     coverage = {'scope': 'US main/game/debugger CPU code, initialized data and all bounded font/flat/indexed asset storage; unassigned ROM regions, CPU archive backing, BSS and RSP excluded',
                 'mapped_code_bytes': sum(u['code_bytes'] for u in built),
                 'expected_code_bytes': sum(u['report_code_bytes'] for u in built),
