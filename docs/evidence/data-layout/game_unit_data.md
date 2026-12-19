@@ -197,7 +197,7 @@ that other units read beyond it stay `extern`.
 | `game_205C90` | `0x8008FCC0`-`0x8008FCD0` | 4 | one-entry callback table |
 | `game_2062D0` | `0x8008FCD0`-`0x8008FD70` | 156 | three 13-entry callback tables |
 | `game_20F9A0` (partial) | `0x8008FF30`-`0x8008FFC0` | 144 | a byte and a word `game_20BDA0` uses, four unreferenced bytes, `func_151E43DC`'s static `s8` stick position, and the per-mode byte and `f32` tables of `func_151E6C1C` |
-| `game_215960` (partial) | `0x8008FFC0`-`0x80090110` | 336 | two 13-entry mode callback tables, a display list, a sprite record, digit and power-of-ten tables, `func_151EB06C`'s static `s8` frame counter, `func_151EC3E8`'s static `u8` fade and sprite-id tables |
+| `game_215960` (partial) | `0x8008FFC0`-`0x80090140` | 384 | two 13-entry mode callback tables, a display list, a sprite record, digit and power-of-ten tables, `func_151EB06C`'s static `s8` frame counter, `func_151EC3E8`'s static `u8` fade and sprite-id tables, two display lists, a resource pointer and a word |
 
 `game_1861B0` does not meet the end rule on references alone: its last
 referenced address is `0x8008B02C`. The five-entry table there points at the
@@ -275,12 +275,19 @@ first is `0x8008FFC0`. Its references continue to `0x80091828`, inside a
 also reads, so the end is not fixed by references. `func_151EC3E8` keeps its
 fade level at `0x800900D4` as a function-scope static (`lbu`/`sb` at
 `0x151EC404`-`0x151EC518`; the static scores 0, every `extern` or file-scope
-form 1255), so the object reaches at least that byte. The end is placed at
-`0x80090110`, the first 16-byte boundary after it that no object crosses: the
-eight-word table at `0x800900D8` (`func_151EC648`), the byte at `0x800900F8`
-and the five-word table at `0x800900FC` end there. Whether the display lists
-from `0x80090110` (`func_151EDBDC`) and the later globals this unit reads belong
-to the same object stays open; they remain `extern`. The two 13-entry tables at
+form 1255), so the object reaches at least that byte; the eight-word table at
+`0x800900D8` (`func_151EC648`), the byte at `0x800900F8` and the five-word
+table at `0x800900FC` end at `0x80090110`. The next 48 bytes are read only by
+this unit too: `func_151EDBDC` calls the display lists at `0x80090110` (pipe
+sync, texture on, end) and `0x80090128` (texture off, end) around its copies,
+`func_151EDF4C` sets and fills the resource pointer at `0x80090138`, which
+`func_151EE184` reads, and `func_151EEBE8` stores and reads the word at
+`0x8009013C`. The block at `0x80090140` (`0x01000040`, `0x00160002`, two zero
+words) has no code or data reference, and the id lists that the word table at
+`0x80082B24` points at begin at `0x80090150`; the end is placed at `0x80090140`, the nearest
+boundary that keeps only this unit's objects. Whether the globals from
+`0x80090140` on that this unit reads belong to the same object stays open; they
+remain `extern`. The two 13-entry tables at
 `0x8008FFC0` and `0x8008FFF4` are indexed by the same mode byte
 `D_800E0B94` and hold this unit's functions. `0x80090060` is also read by
 `game_70200`, which keeps its `extern`. `func_151EB06C` keeps its frame counter at
