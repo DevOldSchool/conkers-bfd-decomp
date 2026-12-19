@@ -406,10 +406,6 @@ typedef struct Game71820Candidate {
 
 s32 func_150A3A70(s32, s32);
 void func_1510F800(s32);
-extern f32 D_80098D40;
-extern f32 D_80098D44;
-extern f32 D_80098D48;
-extern f32 D_80098D4C;
 extern Game71820Candidate D_800D3300[];
 extern u8 *D_800DBE3C;
 extern s32 **D_800DBE5C;
@@ -429,7 +425,7 @@ s32 func_15044ED0(Vec3f *arg0, f32 arg1, Game71820Hit *arg2) {
         arg2->flags &= ~2;
         return 0;
     }
-    arg2->height = D_80098D40;
+    arg2->height = 99999.9f;
     best = -1;
     func_1510F800(0);
     count = func_150A3A70((s32)arg0->x, (s32)arg0->z);
@@ -493,7 +489,7 @@ s32 func_150450CC(Vec3f *arg0, f32 arg1, Game71820Hit *arg2) {
         arg2->flags &= ~2;
         return 0;
     }
-    arg2->height = D_80098D44;
+    arg2->height = -10000.0f;
     best = -1;
     func_1510F800(0);
     D_800DBE68 = arg0->x;
@@ -579,7 +575,7 @@ s32 func_15045384(Vec3f *arg0, f32 arg1, Game71820Hit *arg2) {
         arg2->flags &= ~2;
         return 0;
     }
-    arg2->height = D_80098D48;
+    arg2->height = 99999.9f;
     best = -1;
     func_1510F800(3);
     count = func_150A4FA0((s32)arg0->x, (s32)arg0->z);
@@ -641,7 +637,7 @@ s32 func_1504554C(Vec3f *arg0, f32 arg1, Game71820Hit *arg2) {
         arg2->flags &= ~2;
         return 0;
     }
-    arg2->height = D_80098D4C;
+    arg2->height = -10000.0f;
     best = -1;
     func_1510F800(3);
     count = func_150A4FA0((s32)arg0->x, (s32)arg0->z);
@@ -740,11 +736,9 @@ typedef struct Game71820Surface {
 
 s32 func_150A43E0(s32, s32, s32, void *);
 void func_150A44F0(s32, void *, s32);
-extern f32 D_80098D58;
 extern u8 D_800D3830[];
 extern s32 D_800DBEF4;
 
-extern f32 D_80098D50;
 extern u8 D_800D37E0[];
 
 u8 func_15045880(Vec3f *arg0, f32 arg1, s32 *arg2, Game71820Hit *arg3) {
@@ -753,7 +747,7 @@ u8 func_15045880(Vec3f *arg0, f32 arg1, s32 *arg2, Game71820Hit *arg3) {
     s32 scan_index;
     f32 height;
 
-    arg3->height = D_80098D50;
+    arg3->height = 99999.9f;
     best = -1;
     func_150A44F0(*arg2, D_800D37E0, 0);
     count = func_150A43E0((s32)arg0->x, (s32)arg0->z, *arg2, D_800D37E0);
@@ -819,7 +813,6 @@ u8 func_15045880(Vec3f *arg0, f32 arg1, s32 *arg2, Game71820Hit *arg3) {
     arg3->flags &= ~2;
     return 0;
 }
-extern f32 D_80098D54;
 
 u8 func_15045AE4(Vec3f *arg0, f32 arg1, s32 *arg2, Game71820Hit *arg3) {
     s32 count;
@@ -827,7 +820,7 @@ u8 func_15045AE4(Vec3f *arg0, f32 arg1, s32 *arg2, Game71820Hit *arg3) {
     s32 scan_index;
     f32 height;
 
-    arg3->height = D_80098D54;
+    arg3->height = -10000.0f;
     best = -1;
     func_150A44F0(*arg2, D_800D37E0, 0);
     count = func_150A43E0((s32)arg0->x, (s32)arg0->z, *arg2, D_800D37E0);
@@ -900,7 +893,7 @@ s32 func_15045D48(Vec3f *arg0, f32 arg1, s32 *arg2, Game71820Hit *arg3) {
     s32 scan_index;
     f32 height;
 
-    arg3->height = D_80098D58;
+    arg3->height = 99999.9f;
     best = -1;
     func_150A44F0(*arg2, D_800D3830, 0);
     count = func_150A43E0((s32)arg0->x, (s32)arg0->z, *arg2, D_800D3830);
@@ -962,7 +955,6 @@ s32 func_15045D48(Vec3f *arg0, f32 arg1, s32 *arg2, Game71820Hit *arg3) {
     arg3->flags &= ~2;
     return 0;
 }
-extern f32 D_80098D5C;
 
 s32 func_15045F8C(Vec3f *arg0, f32 arg1, void *arg2, Game71820Hit *arg3) {
     s32 count;
@@ -970,7 +962,7 @@ s32 func_15045F8C(Vec3f *arg0, f32 arg1, void *arg2, Game71820Hit *arg3) {
     s32 scan_index;
     f32 height;
 
-    arg3->height = D_80098D5C;
+    arg3->height = -10000.0f;
     best = -1;
     func_150A44F0(*(s32 *)arg2, D_800D3830, 0);
     count = func_150A43E0((s32)arg0->x, (s32)arg0->z, *(s32 *)arg2, D_800D3830);

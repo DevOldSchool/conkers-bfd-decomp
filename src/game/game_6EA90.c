@@ -21,7 +21,9 @@ extern u8 D_800C68B0[][224];
 extern u8 D_800CBBD0[];
 
 u8 D_80085930[] = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ&\\^:,$\"=!.>#{([<-%+?})];/~'\304\344\326\366\334\374\337\300\340\302\342\307\347\311\351\310\353\312\352\313\352\316\356\317\357\324\364\333\364\331\372@";
-u8 (*D_80085990[])[224] = { D_800C68B0 };
+/* The typedef keeps IDO's symbol size at one pointer; `u8 (*x[])[224]` is recorded as 224 bytes. */
+typedef u8 Game6EA90GlyphBitmap[224];
+Game6EA90GlyphBitmap *D_80085990[] = { D_800C68B0 };
 u8 *D_80085994[] = { D_800CBBD0 };
 
 void func_150415E0(s32 arg0, s32 *arg1, s32 *arg2, f32 *arg3, s32 *arg4, f32 *arg5) {

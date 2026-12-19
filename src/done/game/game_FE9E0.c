@@ -7,7 +7,6 @@
  */
 
 s32 func_1509BE40(s32, s32, s32, ...);
-extern f32 D_800A08D0, D_800A08D4;
 extern s32 D_800BE9F0;
 
 typedef struct GameFE9E0Rider {
@@ -55,7 +54,7 @@ void func_150D1530(GameFE9E0Actor *actor) {
 
             fraction = actor->rider->speed;
             fraction = (fraction < 0.0f) ? 0.0f : ((fraction > 170.0f) ? 170.0f : fraction);
-            fraction *= D_800A08D0;
+            fraction *= 0.005882353f;
             if (func_15123934(actor, 8, 0, actor->unk_134, 3)) {
                 actor->flags |= 0x01300080;
                 actor->flags &= ~6;
@@ -79,7 +78,7 @@ void func_150D1530(GameFE9E0Actor *actor) {
                 }
                 actor->flags &= 0xEFFFFFFF;
             }
-            actor->width = actor->height = D_800A08D4 * fraction + 10.0f;
+            actor->width = actor->height = 24.599998f * fraction + 10.0f;
             if (actor->mirrored) {
                 // rom-evidence: lwc1/swc1 reload and re-store of width at 0x150D1770
                 actor->width = actor->width;

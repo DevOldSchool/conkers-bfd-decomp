@@ -33,7 +33,6 @@ s32 func_151B9310(s32 arg0, void *arg1) {
     return 1;
 }
 void func_150A7960(void *, f32, f32, f32, f32 *, f32 *, f32 *);
-extern f32 D_800AA568;
 
 typedef struct Game1E67C0State {
     u8 *source;
@@ -77,7 +76,7 @@ s32 func_151B9408(u8 *actor) {
     if (target != 0) {
         extend = 500.0f;
         reach = *(f32 *)(source + 0x1C) * 65.0f;
-        rate = state->rate * D_800AA568;
+        rate = state->rate * -0.006666667f;
         dx = -(work.x - *(f32 *)(source + 0x38)) * rate;
         dy = -(work.y - *(f32 *)(source + 0x3C)) * rate;
         dz = -(work.z - *(f32 *)(source + 0x40)) * rate;

@@ -35,7 +35,6 @@ typedef struct Game1A7490Motion {
     u8 fadeB3;
 } Game1A7490Motion;
 
-extern f32 D_800A7220;
 
 void func_15179FE0(u8 arg0, s16 arg1, s16 arg2, s16 arg3, s8 arg4,
                    u16 arg5, u16 arg6, u8 arg7, u8 arg8, u8 arg9, s32 arg10) {
@@ -63,7 +62,7 @@ void func_15179FE0(u8 arg0, s16 arg1, s16 arg2, s16 arg3, s8 arg4,
         effect->inc9C = (func_150ADA20() % range) - (range >> 1);
         effect->inc9D = (func_150ADA20() % range) - (range >> 1);
         effect->inc9E = (func_150ADA20() % range) - (range >> 1);
-        effect->fieldA8 = (s32)((func_150ADA20() & 0x7F) + 0x8C) * D_800A7220;
+        effect->fieldA8 = (s32)((func_150ADA20() & 0x7F) + 0x8C) * 0.01f;
         effect->timerA6 = arg5;
         effect->field9F = arg0;
         effect->stateAC = arg6;
@@ -178,8 +177,6 @@ void *func_1517A3A0(u32 *gdl, void *arg1, s16 view) {
 }
 void func_1510E82C(s32, s32, s32, s32, s32, s32,
                    f32, f32, f32, f32, u16, s32);
-extern f32 D_800A7224;
-extern f32 D_800A7228;
 
 void func_1517A644(f32 arg0, u8 arg1, s16 arg2, s16 arg3, s16 arg4) {
     s32 divisor;
@@ -204,8 +201,8 @@ void func_1517A644(f32 arg0, u8 arg1, s16 arg2, s16 arg3, s16 arg4) {
             effect->speedA4 = 0;
             effect->field9F = arg1;
             random = (func_150ADA20() % 80U) + 100;
-            effect->fieldA8 = (f32)random * D_800A7224;
-            effect->speedA2 = (s32)(arg0 * D_800A7228);
+            effect->fieldA8 = (f32)random * 0.01f;
+            effect->speedA2 = (s32)(arg0 * 0.4f);
             random = func_150ADA20() % (u32)divisor;
             half = (s32)(arg0 * 0.5f);
             effect->inc9C = random - half;

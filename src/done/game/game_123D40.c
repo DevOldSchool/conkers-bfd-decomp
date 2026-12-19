@@ -33,13 +33,12 @@ typedef struct {
 } Game123D40Packet;
 
 void *func_15134DAC(void *, s32);
-extern f32 D_800A1B70;
 
 void func_150F6890(void *arg0, s16 arg1, s32 arg2, s32 arg3) {
     Game123D40Packet packet;
 
     packet.field0 = *(u8 *)((u8 *)arg0 + 0x3B);
-    packet.field1C = D_800A1B70;
+    packet.field1C = 4.7000003f;
     packet.field20 = 8.5f;
     packet.field34 = 1.0f;
     packet.field4 = arg0;

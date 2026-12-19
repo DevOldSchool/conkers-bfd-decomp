@@ -38,8 +38,6 @@ f32 sqrtf(f32);
 f32 func_150AD780(f32);
 f32 func_150AD78C(f32);
 
-extern f32 D_8009F674;
-extern f32 D_8009F678;
 
 s32 func_150A3504(Game0D0960Cylinder *arg0, f32 *arg1, f32 *arg2, f32 *arg3) {
     s32 i;
@@ -153,12 +151,12 @@ s32 func_150A3504(Game0D0960Cylinder *arg0, f32 *arg1, f32 *arg2, f32 *arg3) {
         hx = start[0] + dir[0] * param;
         hy = start[1] + dir[1] * param;
         hz = start[2] + dir[2] * param;
-        angle = -(arg0->rotationX * D_8009F674);
+        angle = -(arg0->rotationX * 0.017453292f);
         s = func_150AD78C(angle);
         c = func_150AD780(angle);
         arg3[2] = hz * c - hy * s;
         arg3[1] = hy * c + hz * s;
-        angle = -(arg0->rotationY * D_8009F678);
+        angle = -(arg0->rotationY * 0.017453292f);
         s = func_150AD78C(angle);
         c = func_150AD780(angle);
         arg3[0] = hx * c - arg3[2] * s;

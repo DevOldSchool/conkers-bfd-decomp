@@ -139,7 +139,6 @@ typedef struct GameEDE60Emitter {
     s16 last_index;
 } GameEDE60Emitter;
 
-extern f32 D_800A01C0;
 extern f32 D_800BE9A4;
 extern s32 D_800BE9E4;
 f32 func_150ADA68(void);
@@ -231,7 +230,7 @@ void func_150C0C38(GameEDE60Emitter *arg0) {
                     flip = func_150ADA20() & 1 ? 0x80 : 0;
                     packet.flags |= (func_150ADA20() & 1 ? 0x40 : 0) | flip;
                     packet.field0A = packet.field22 = func_150ADA20() % 22U + 0x46;
-                    packet.field24 = D_800A01C0;
+                    packet.field24 = 1.035227f;
                     arg0->entries[index].resource = func_15130280(&packet, 1, NULL, 4, arg0->field0C, arg0->field01);
                     if (arg0->entries[index].resource != NULL) {
                         func_10022EC0((u8 *)arg0->entries[index].resource + 0xA8, &owner, 4);

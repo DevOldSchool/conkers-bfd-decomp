@@ -354,13 +354,12 @@ void func_150CD7F8(u8 *arg0) {
     }
 }
 
-extern f32 D_800A07A4;
 
 void func_150CDB6C(s32 arg0) {
     f32 *value;
 
     if ((arg0 >= 0) && (arg0 < 0x100) && (D_80088870 != 0)) {
         value = (f32 *)(D_80088870 + 0x28);
-        value[1] = (f32) arg0 * D_800A07A4;
+        value[1] = (f32) arg0 * 0.003921569f;
     }
 }

@@ -58,7 +58,6 @@ typedef struct {
 f32 func_150ADA68(void);
 void *func_15107700(void *, s16, s16, s16, s32, f32, f32, s16, s16, u8 *, u8, s32);
 void func_15107B78(void *, s16, s16, u8, s32);
-extern f32 D_8009FC20, D_8009FC24, D_8009FC28, D_8009FC2C;
 extern f32 D_800BE9A4;
 
 void func_150B54A8(u8 *arg0) {
@@ -75,7 +74,7 @@ void func_150B54A8(u8 *arg0) {
         return;
     }
     func_1502EA98(owner, 0xFF, 0xFF, 0xFF, 0x1E, 0, 0xA);
-    state->first += (D_8009FC20 + func_150ADA68() * D_8009FC24) * D_800BE9A4;
+    state->first += (0.256f + func_150ADA68() * 0.296f) * D_800BE9A4;
     while (state->first > 1.0f) {
         color[0] = 0xBA;
         color[1] = 0xD2;
@@ -88,7 +87,7 @@ void func_150B54A8(u8 *arg0) {
                       func_150ADA68() * 75.0f + 35.0f, 0, 1, color, arg0[0xC], arg0[1]);
         state->first -= 1.0f;
     }
-    state->second += (D_8009FC28 + func_150ADA68() * D_8009FC2C) * D_800BE9A4;
+    state->second += (0.209f + func_150ADA68() * 0.18400002f) * D_800BE9A4;
     while (state->second > 1.0f) {
         second = func_150ADA20();
         func_15107B78(owner, (s16)(second & 0xFF), (s16)(func_150ADA20() % 101U - 0x3F), arg0[0xC], arg0[1]);

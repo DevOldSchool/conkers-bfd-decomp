@@ -24,7 +24,6 @@ typedef struct Game3F560Descriptor {
 extern s32 D_800BE9F0;
 
 void *func_10022EC0(void *, const void *, u32);
-extern f32 D_80096540;
 
 void func_150120B0(s32 arg0) {
     u8 *temp_v0;
@@ -37,7 +36,7 @@ void func_150120B0(s32 arg0) {
     values[4] = 50.0f;
     values[5] = 50.0f;
     values[6] = 0.0f;
-    values[7] = D_80096540;
+    values[7] = 0.0761f;
     temp_v0 = func_15149130(0x12C, -1, 0x1E, -1, 0, 0x41, 0x20, 0xFF, 1);
     if (temp_v0 != 0) {
         func_10022EC0(temp_v0 + 0x28, values, 0x20);

@@ -6,8 +6,6 @@
  */
 
 void func_15124B18(void *arg0);
-extern f32 D_800A0F60;
-extern f32 D_800A0F64;
 
 void func_150DF820(void *arg0) {
     *(s32 *)((u8 *)arg0 + 0x84) &= ~0x4000;
@@ -16,10 +14,10 @@ void func_150DF820(void *arg0) {
     if (*(u8 *)((u8 *)*(void **)((u8 *)arg0 + 0x3D0) + 0xAD) != 0) {
         *(s32 *)((u8 *)arg0 + 0x84) |= 0x1010;
         *(s32 *)((u8 *)arg0 + 0x84) &= ~4;
-        *(f32 *)((u8 *)arg0 + 0x374) = D_800A0F60;
+        *(f32 *)((u8 *)arg0 + 0x374) = 750.0f;
         return;
     }
-    if (D_800A0F64 == *(f32 *)((u8 *)arg0 + 0x374)) {
+    if (750.0f == *(f32 *)((u8 *)arg0 + 0x374)) {
         *(s16 *)((u8 *)arg0 + 0x1B4) = 3;
         func_15124B18(arg0);
     }

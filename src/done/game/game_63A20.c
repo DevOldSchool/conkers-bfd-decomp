@@ -10,7 +10,6 @@
  */
 
 void func_150A7960(void *, f32, f32, f32, f32 *, f32 *, f32 *);
-extern f32 D_80097D80;
 extern u8 D_800C3FC0[];
 extern u8 D_800C3FC4[];
 extern u8 D_800CC2D0[];
@@ -66,7 +65,7 @@ void func_15036570(s32 index, void *firstTransform, void *secondTransform) {
             anim == 0x138 || anim == 0x139) {
             blend = 1.0f;
         } else {
-            blend = D_80097D80;
+            blend = 0.7f;
         }
         // RULE-EXCEPTION: reuse, x/y/z hold the centre and then the final position (swc1 to 0x5C/0x58/0x54 at 0x15036738 and 0x15036850); separate centre locals score 4219 (frame 0x68)
         x = (model[2].v.ob[0] + model[3].v.ob[0]) * 0.5f;

@@ -93,9 +93,6 @@ s32 func_1518A094(Game18A094Actor *arg0) {
     }
     return 1;
 }
-extern f32 D_800A73C0;
-extern f32 D_800A73C4;
-extern f32 D_800A73C8;
 
 s32 func_1518A214(void *arg0, s8 *arg1) {
     s32 mode;
@@ -105,7 +102,7 @@ s32 func_1518A214(void *arg0, s8 *arg1) {
     mode = *(u8 *)(*(u8 **)((u8 *)arg0 + 0x188) + 0x68) - 0xF;
     switch (mode) {
     default:
-        value = D_800A73C0;
+        value = 0.6f;
         *(f32 *)(scale + 0x18) = value;
         *(f32 *)(scale + 0x1C) = value;
         *(u8 *)((u8 *)arg0 + 0x2A) = 0;
@@ -118,7 +115,7 @@ s32 func_1518A214(void *arg0, s8 *arg1) {
         *(u8 *)arg1 = 0;
         break;
     case 1:
-        value = D_800A73C4;
+        value = 0.3f;
         *(f32 *)(scale + 0x18) = value;
         *(f32 *)(scale + 0x1C) = value;
         *(u8 *)((u8 *)arg0 + 0x28) = 0x80;
@@ -127,7 +124,7 @@ s32 func_1518A214(void *arg0, s8 *arg1) {
         *(u8 *)arg1 = 1;
         break;
     case 2:
-        value = D_800A73C8;
+        value = 0.6f;
         *(f32 *)(scale + 0x18) = value;
         *(f32 *)(scale + 0x1C) = value;
         *(u8 *)((u8 *)arg0 + 0x28) = 0xFF;

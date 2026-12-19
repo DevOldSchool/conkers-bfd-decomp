@@ -22,8 +22,6 @@ s32 func_151CEC10(void *arg0, void *arg1, void *arg2) {
 }
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
-extern f32 D_800AB00C;
-extern f32 D_800AB010;
 extern s32 D_800BE9E4;
 
 typedef struct { f32 x, y, z; } TrailVec3;
@@ -124,7 +122,7 @@ s32 func_151CEC54(TrailObj *arg0) {
         delta.y = arg0->pos.y - prev.y;
         delta.z = arg0->pos.z - prev.z;
         dist = func_15143E64(&delta);
-        if (dist > D_800AB00C) {
+        if (dist > 0.0001f) {
             TrailEntry *e;
 
             e = &entries[arg0->head];
@@ -189,7 +187,7 @@ s32 func_151CEC54(TrailObj *arg0) {
                 n.x = -(d1z - d2z);
                 n.z = d1x - d2x;
                 lenSq = n.x * n.x + n.z * n.z;
-                if (lenSq > D_800AB010) {
+                if (lenSq > 0.0001f) {
                     f32 normInv;
 
                     scale = 51.0f;

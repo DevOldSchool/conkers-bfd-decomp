@@ -18,8 +18,6 @@ typedef struct Game3F4D0Descriptor {
 } Game3F4D0Descriptor;
 
 void *func_151A8B20(void *, s16, s32, u8, s32);
-extern f32 D_80096530;
-extern f32 D_80096534;
 
 void func_15012020(s32 arg0, s32 arg1) {
     Game3F4D0Descriptor descriptor;
@@ -34,7 +32,7 @@ void func_15012020(s32 arg0, s32 arg1) {
     descriptor.field_24 = 0;
     descriptor.field_25 = -1;
     descriptor.field_26 = 3;
-    descriptor.field_8 = D_80096530;
-    descriptor.field_C = D_80096534;
+    descriptor.field_8 = 7.0e-08f;
+    descriptor.field_C = 0.00000018f;
     func_151A8B20(&descriptor, -1, 0, 0xFF, 0);
 }

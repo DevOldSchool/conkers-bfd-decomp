@@ -51,9 +51,6 @@ typedef struct Game1D0600Owner {
 } Game1D0600Owner;
 
 void func_15152B38(void *, u8, s32, void *);
-extern f32 D_800A8D3C;
-extern f32 D_800A8D40;
-extern f32 D_800A8D44;
 
 void func_151A3150(Game1D0600Owner *arg0) {
     Game1D0600Particle descriptor;
@@ -66,9 +63,9 @@ void func_151A3150(Game1D0600Owner *arg0) {
         descriptor.position8.y += arg0->offset4C.y;
         descriptor.position8.z += arg0->offset4C.z;
     }
-    descriptor.field14 = (arg0->field38 + arg0->field3C) * 0.5f * D_800A8D3C;
-    descriptor.field18 = (arg0->field38 + arg0->field3C) * 0.5f * D_800A8D40;
-    descriptor.field1C = D_800A8D44;
+    descriptor.field14 = (arg0->field38 + arg0->field3C) * 0.5f * 0.0212f;
+    descriptor.field18 = (arg0->field38 + arg0->field3C) * 0.5f * 0.0532f;
+    descriptor.field1C = -1.031f;
     descriptor.field20 = 0.0f;
     descriptor.field24 = 8.0f;
     descriptor.field28 = 8.0f;

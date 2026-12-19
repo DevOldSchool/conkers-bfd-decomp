@@ -8,7 +8,6 @@
 
 f32 func_150484A0(f32, f32);
 void func_1505D1C4(f32, f32, s32, s32, s32, u16, s32, s32);
-extern f32 D_800A1050;
 
 void func_150E4010(void *arg0) {
     u8 *temp_v0;
@@ -22,7 +21,7 @@ void func_150E4010(void *arg0) {
                       -1,
                       (((u32)(func_150484A0(*(f32 *)(temp_v0 + 0x60),
                                             *(f32 *)(temp_v0 + 0x64)) *
-                               D_800A1050) &
+                               10430.378f) &
                         0xFFFF) -
                        0x4000) |
                           1,
@@ -30,10 +29,9 @@ void func_150E4010(void *arg0) {
     }
 }
 void func_151C3B0C(void *, f32, f32, f32, f32, u8, u8, u8);
-extern f32 D_800A1054;
 
 void func_150E411C(void *arg0) {
-    func_151C3B0C(arg0, 0.35200003f, 0.70100003f, 0.56600004f, D_800A1054, 0xFF, 0xFF, 0xFF);
+    func_151C3B0C(arg0, 0.35200003f, 0.70100003f, 0.56600004f, 0.22800002f, 0xFF, 0xFF, 0xFF);
 }
 extern f32 D_800BE9A4;
 

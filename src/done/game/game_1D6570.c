@@ -24,10 +24,6 @@ typedef struct {
 
 void *func_10022EC0(void *, const void *, u32);
 s32 func_151A8B20(Game1D6570Descriptor *, s16, s32, u8, s32);
-extern f32 D_800A8F58;
-extern f32 D_800A8F5C;
-extern f32 D_800A8F60;
-extern f32 D_800A8F64;
 
 void func_151A90C0(s32 arg0, s32 arg1) {
     Game1D6570Descriptor descriptor;
@@ -39,14 +35,14 @@ void func_151A90C0(s32 arg0, s32 arg1) {
     descriptor.field_4 = arg0;
     parity = (f32)(arg1 & 1);
     if (parity) {
-        descriptor.field_8 = D_800A8F58;
+        descriptor.field_8 = 0.0000014f;
     } else {
-        descriptor.field_8 = D_800A8F5C;
+        descriptor.field_8 = 0.0000004f;
     }
     if (parity) {
-        descriptor.field_C = D_800A8F60;
+        descriptor.field_C = 0.0000008f;
     } else {
-        descriptor.field_C = D_800A8F64;
+        descriptor.field_C = 0.0000006f;
     }
     descriptor.field_10 = 0.0f;
     descriptor.field_14 = 0.0f;
@@ -304,8 +300,6 @@ f32 func_150ADA68(void);
 void func_1514373C(f32, f32, f32 *, f32 *);
 s32 func_15046C80(f32 *, u16, f32, void *);
 extern Game1D6570ParticleCallback D_8008FA60[];
-extern f32 D_800A8F68;
-extern f32 D_800A8F6C;
 
 void func_151A9834(f32 *arg0, f32 arg1, f32 arg2, f32 *arg3,
                     s32 arg4, u8 arg5, s32 arg6, u8 arg7, s32 arg8) {
@@ -317,7 +311,7 @@ void func_151A9834(f32 *arg0, f32 arg1, f32 arg2, f32 *arg3,
 
     if (arg3 == 0) {
         arg3 = &fallback.f0;
-        arg3[0] = D_800A8F68;
+        arg3[0] = 99999.9f;
         fallback.f18 = 0;
         fallback.f1C = 7;
         fallback.f1D = 0;
@@ -325,7 +319,7 @@ void func_151A9834(f32 *arg0, f32 arg1, f32 arg2, f32 *arg3,
     }
     position[1] = arg0[1];
     if (arg4 > 0) {
-        angleScale = D_800A8F6C;
+        angleScale = 3.1415927f;
         do {
             random = func_150ADA68();
             func_1514373C((random + random) * angleScale,

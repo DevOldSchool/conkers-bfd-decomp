@@ -5,12 +5,11 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_complete_callback_clusters.md
  */
 
-extern f32 D_800A04C0;
 
 s32 func_150C7670(void *arg0) {
     {
         f32 value = (f32)*(u8 *)((u8 *)*(void **)((u8 *)*(void **)((u8 *)arg0 + 0x170) + 0x14) + 0x2F);
-        *(s8 *)((u8 *)arg0 + 0x70) = (u32)(value * D_800A04C0);
+        *(s8 *)((u8 *)arg0 + 0x70) = (u32)(value * 2.2970002f);
     }
     return 1;
 }

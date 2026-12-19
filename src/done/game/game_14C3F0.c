@@ -21,7 +21,6 @@ s32 func_15086D48(s32);
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
 extern s32 D_80082FA0, D_800BE9E4;
-extern f32 D_800A3378;
 extern u8 D_800CC2D0[];
 extern s32 D_800DBFF0;
 
@@ -78,7 +77,7 @@ void func_1511EF40(u8 *arg0) {
             *(f32 *)(actor + 0x2FC) = 300.0f;
             motion->timer = 60;
         }
-        angle = (motion->angle * D_800A3378) / 180.0f;
+        angle = (motion->angle * 3.1415927f) / 180.0f;
         *(s16 *)(arg0 + 0x12) = (s32)(func_15047C00(angle) * motion->radius + motion->y);
         dx = func_15047D60(angle);
         *(s16 *)(arg0 + 0x10) = (s32)(motion->x + motion->dx * dx);

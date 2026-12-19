@@ -88,7 +88,6 @@ void func_15179FE0(u8, s16, s16, s16, s8, u16, u16, u8, u8, u8, s32);
 /* Unreferenced by native code: one zero word before the state flag. */
 u32 D_800887F0[1] = { 0 };
 s32 D_800887F4 = 0;
-extern f32 D_800A04D0, D_800A04D4;
 
 void func_150C79BC(s32 arg0) {
     s32 x;
@@ -118,8 +117,8 @@ void func_150C79BC(s32 arg0) {
         distance = func_150ADA20() % 900U;
         angle = func_150ADA20();
         // RULE-EXCEPTION: reuse, x and z hold the spawn position after 0x150C7BB4/0x150C7BD8 (mfc1 $s0,$ft2 / mfc1 $s1,$ft0 overwrite the offset registers); separate spawn locals score 5179
-        x = func_150489B0(angle) * (f32)distance + D_800A04D0;
-        z = func_15048A40(angle) * (f32)distance + D_800A04D4;
+        x = func_150489B0(angle) * (f32)distance + -2418.0f;
+        z = func_15048A40(angle) * (f32)distance + 1775.0f;
         yaw = (func_150ADA20() & 0xFFFF) * 2 * (1.0f / 65536.0f);
         func_15179FE0(yaw, x, 0x62F, z, 7, 0x4B0, 0x25, 0xA, 0x1E, 3, 8);
     }

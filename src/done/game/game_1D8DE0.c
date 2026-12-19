@@ -8,7 +8,6 @@
 
 u8 func_151D8E20(void);
 void *func_10022EC0(void *, const void *, u32);
-extern f32 D_800A9014;
 
 typedef struct {
     void *field_0;
@@ -29,7 +28,7 @@ void func_151AB930(void *arg0) {
     packet.field_4 = *(u8 *)((u8 *)arg0 + 0x3B);
     packet.field_8 = *(u16 *)((u8 *)arg0 + 0x84);
     packet.field_C = 0.0f;
-    packet.field_10 = D_800A9014;
+    packet.field_10 = 0.4f;
     packet.field_14 = 3.0f;
     packet.field_18 = func_151D8E20();
     temp_v0 = func_151491F4(0x3C, -1, 0xE, 1, 9, 0x1C, 0xFF, 0);

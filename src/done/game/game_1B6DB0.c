@@ -102,8 +102,6 @@ typedef struct Game1B6DB0Options {
 
 f32 func_150ADA68(void);
 extern s32 D_80082FA0;
-extern f32 D_800A73A0;
-extern f32 D_800A73A4;
 extern u8 D_800BE630[];
 extern f32 D_800BE9A4;
 extern s32 D_800BE9E4;
@@ -134,7 +132,7 @@ void func_15189A00(Game1B6DB0Effect *arg0) {
                 dx = values[0] - arg0->field18;
                 dy = values[1] - arg0->field1C;
                 dz = values[2] - arg0->field20;
-                if (dx * dx + dy * dy + dz * dz < D_800A73A0) {
+                if (dx * dx + dy * dy + dz * dz < 2500000.0f) {
                     found = 1;
                 }
             }
@@ -149,7 +147,7 @@ void func_15189A00(Game1B6DB0Effect *arg0) {
             spawn.field0E = 5;
             motion.field1C = 0x10;
             motion.field1E = 0xF;
-            motion.field14 = D_800A73A4;
+            motion.field14 = -10000.0f;
             motion.field18 = 0x48;
             motion.field19 = 3;
             motion.field1A = 0xFF;
@@ -242,8 +240,6 @@ typedef struct Game1B6DB0RouteObject {
 u8 func_151D8E20(void);
 void func_151DBCBC(s32, f32, s16, s32, f32 *, u8, s32);
 f32 func_150ADA68(void);
-extern f64 D_800A73A8;
-extern f32 D_800A73B0;
 
 s32 func_15189EBC(Game1B6DB0RouteObject *arg0) {
     f64 chance;
@@ -255,7 +251,7 @@ s32 func_15189EBC(Game1B6DB0RouteObject *arg0) {
     emitter = arg0->emitter;
     if (point[arg0->route_index].y < emitter->height) {
         chance = (f64)func_150ADA68();
-        if (chance < D_800A73A8) {
+        if (chance < 0.8) {
             position[0] = point[arg0->route_index].x;
             position[1] = emitter->height;
             position[2] = point[arg0->route_index].z;
@@ -264,7 +260,7 @@ s32 func_15189EBC(Game1B6DB0RouteObject *arg0) {
                           arg0->field_01);
         }
         emitter->field_20 = 4;
-        emitter->height = D_800A73B0;
+        emitter->height = -10000.0f;
     }
     return 1;
 }

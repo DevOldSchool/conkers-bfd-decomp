@@ -358,13 +358,6 @@ void func_150A7790(void *, s32);
 f32 func_150AD780(f32);
 f32 func_150AD78C(f32);
 void func_151F00E0(void *, void *, void *);
-extern f32 D_800A36C0;
-extern f32 D_800A36C4;
-extern f32 D_800A36C8;
-extern f32 D_800A36CC;
-extern f32 D_800A36D0;
-extern f32 D_800A36D4;
-extern f32 D_800A36D8;
 extern u8 D_800BE9C0;
 extern u8 *D_800DC2A0[];
 
@@ -375,17 +368,17 @@ void func_1512D070(Game159940Motion *arg0) {
     void *destination;
 
     if (arg0->mode & 0x80000) {
-        amplitude = D_800A36C0;
+        amplitude = 0.003f;
     } else if (arg0->variant != 0) {
-        amplitude = D_800A36C4;
+        amplitude = 0.04f;
     } else {
-        amplitude = D_800A36C8;
+        amplitude = 0.03f;
     }
     if ((arg0->mode & 0x80000) || (arg0->flags & 1) ||
         (arg0->mode != 0x40000 && (arg0->flags & 8))) {
-        arg0->angle += D_800A36CC * (f32)D_800BE9E4;
-        if (D_800A36D0 < arg0->angle) {
-            arg0->angle -= D_800A36D4;
+        arg0->angle += 0.04363323f * (f32)D_800BE9E4;
+        if (3.1415927f < arg0->angle) {
+            arg0->angle -= 6.2831855f;
         }
     } else {
         amplitude = 0.0f;
@@ -394,7 +387,7 @@ void func_1512D070(Game159940Motion *arg0) {
         arg0->amplitude = amplitude;
     } else {
         func_150495B0(&arg0->amplitude, amplitude, &arg0->velocity,
-                      0.2f, D_800A36D8, arg0->rate);
+                      0.2f, 0.4f, arg0->rate);
     }
     func_150A7BC0(matrix);
     matrix[0] = 2.0f * (func_150AD78C(arg0->angle) * arg0->amplitude) +

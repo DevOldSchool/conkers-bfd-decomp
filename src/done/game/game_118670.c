@@ -37,7 +37,6 @@ s32 func_1509BE40(s32, s32, s32, ...);
 s32 func_1509BFB0(s32, s32, s32, ...);
 void func_151254F4(void *, s32);
 extern s32 D_80088A90;
-extern f32 D_800A1480;
 
 void func_150EB1C0(GameEB1C0Actor *arg0) {
     s32 enabled;
@@ -59,7 +58,7 @@ void func_150EB1C0(GameEB1C0Actor *arg0) {
                 func_151254F4(arg0, arg0->selection[0x65] - 1);
                 arg0->state_flags |= 0x10;
             }
-            arg0->scale = D_800A1480;
+            arg0->scale = 550.0f;
             arg0->target = 0;
             arg0->range1 = 320.0f;
             arg0->range2 = 320.0f;
