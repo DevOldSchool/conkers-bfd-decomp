@@ -33,6 +33,7 @@ except ModuleNotFoundError:
     import rzip_archive
 import objdiff
 import objdiff_candidate
+import objdiff_game_candidate
 import objdiff_data_targets
 import objdiff_storage
 import objdiff_snapshot
@@ -398,6 +399,66 @@ def canonical_debugger_candidates(units: list[dict], configs: list[dict]) -> Non
         unit['base_sha256'] = objdiff_targets.sha256(path)
 
 
+def canonical_game_candidates(units: list[dict], configs: list[dict]) -> None:
+    """Expose anonymous IDO literals, switch tables and statics of completed GAME owners.
+
+    Only a completed source whose every data range is a linked range of the
+    verified GAME data image qualifies, and only its integrated object is
+    copied. Names are linked placement addresses; extents and destinations come
+    from the candidate's own relocations (scripts/objdiff_game_candidate.py).
+    The copy must reproduce the linked image bytes. An owner the conservative
+    discovery cannot describe keeps its actual base and earns no native credit;
+    the reason is recorded as ``comparison_copy_error``.
+    """
+    image_path = 'build/game-integrated/us/game.data.bin'
+    image = manifest = None
+    for unit, config in zip(units, configs, strict=True):
+        ranges = unit.get('data_ranges') or []
+        if not (unit.get('overlay') == 'game' and unit.get('kind') == 'source' and ranges
+                and unit.get('complete') and unit.get('data_completion_verified')
+                and unit.get('candidate_origin') == 'actual_build_object' and unit.get('base_path')):
+            continue
+        if image is None:
+            import link_game_data
+            manifest = link_game_data.load_manifest(ROOT)
+            image = (ROOT / image_path).read_bytes()
+            if (manifest['image']['path'] != image_path or not manifest['image']['matches_rom']
+                    or hashlib.sha256(image).hexdigest() != manifest['image']['sha256']):
+                raise ValueError('GAME comparison copies require the verified linked data image')
+        if unit.get('linked_inputs', {}).get(image_path) != manifest['image']['sha256']:
+            raise ValueError('GAME comparison copy requires the fresh linked data image proof')
+        raw_path = OUTPUT / unit['base_path']
+        raw = raw_path.read_bytes()
+        linked = 'build/game-integrated/us/' + unit['source'].removesuffix('.c') + '.o'
+        if unit['linked_inputs'].get(linked) != hashlib.sha256(raw).hexdigest():
+            raise ValueError('GAME comparison copy requires the actual integrated object')
+        bases = {'.text': objdiff_targets.origin('game') + unit['start']}
+        extents = {}
+        for span in ranges:
+            if (span['section'] in bases or span.get('kind') != 'external_payload'
+                    or span.get('linker_mode') != 'INFO' or not span.get('data_completion_verified')):
+                raise ValueError('GAME comparison copy requires one verified placement per section')
+            bases[span['section']] = span['start']
+            extents[span['section']] = span['size']
+        try:
+            canonical, proof = objdiff_game_candidate.canonicalize(raw, bases, extents)
+            if canonical == raw:
+                continue
+            proof['semantic_verification'] = objdiff_game_candidate.verify(
+                raw, canonical, bases, extents, image, manifest['image']['vram_start'])
+        except objdiff_candidate.AnnotationError as error:
+            unit['comparison_copy_error'] = str(error)
+            continue
+        directory = OUTPUT / 'owned' / unit['key']
+        directory.mkdir(parents=True, exist_ok=True)
+        path = directory / 'base.o'
+        path.write_bytes(canonical)
+        unit['comparison_copy'] = {'raw_base_path': unit['base_path'],
+                                   'raw_base_sha256': hashlib.sha256(raw).hexdigest(), **proof}
+        unit['base_path'] = config['base_path'] = path.relative_to(OUTPUT).as_posix()
+        unit['base_sha256'] = objdiff_targets.sha256(path)
+
+
 # Each owner has a full literal-section ROM proof and candidate-only instruction
 # evidence. Unsupported branch-crossing loads and coefficient-array addressing
 # remain outside this list; see docs/evidence/data-layout/us_sdk_literal_symbols.md.
@@ -680,6 +741,7 @@ def prepare(*, fresh: bool = False) -> None:
     data_coverage['asset_candidates'] = asset_candidates
     grouped, grouped_config = objdiff_ownership.group_units(built + data_built, units + data_config, ROOT, OUTPUT)
     canonical_debugger_candidates(grouped, grouped_config)
+    canonical_game_candidates(grouped, grouped_config)
     annotate_sdk_literal_candidates(grouped, grouped_config)
     objdiff_sdk_metadata.repair_vi_candidates(grouped, grouped_config, ROOT, OUTPUT)
     objdiff_sdk_pointers.prepare_candidates(grouped, grouped_config, ROOT, OUTPUT)
@@ -929,6 +991,8 @@ def generate(binary: Path, *, fresh: bool = False) -> int:
                   'completion_notes': completion_notes,
                   'comparison_copies': {u['key']: u['comparison_copy'] for u in coverage['units']
                                         if 'comparison_copy' in u},
+                  'comparison_copy_errors': {u['key']: u['comparison_copy_error'] for u in coverage['units']
+                                             if 'comparison_copy_error' in u},
                   'compile_errors': coverage['compile_errors'],
                   'existing_progress': state.summary(state.validate_project()[1])['code_bytes']['regions']['us'],
                   'measures': report['measures']}

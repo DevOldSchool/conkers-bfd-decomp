@@ -1,0 +1,272 @@
+"""ROM-free checks for GAME comparison copies built from synthetic IDO-shaped objects."""
+import builtins
+import struct
+import subprocess
+import sys
+import unittest
+from pathlib import Path
+from unittest.mock import patch
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / 'scripts'))
+import objdiff_candidate as common
+import objdiff_game_candidate as game
+
+TEXT_BASE, RODATA_BASE, IMAGE_BASE = 0x15001000, 0x800A0100, 0x800A0000
+LUI_AT, LUI_A0, NOP = 0x3C010000, 0x3C040000, 0
+JR_T7 = 15 << 21 | 8
+
+
+def lwc1(offset): return 49 << 26 | 1 << 21 | 4 << 16 | offset
+def ldc1(offset): return 53 << 26 | 1 << 21 | 6 << 16 | offset
+def lw_t7(offset): return 35 << 26 | 1 << 21 | 15 << 16 | offset
+def addiu_a0(offset): return 9 << 26 | 4 << 21 | 4 << 16 | offset
+
+
+def elf(sections, symbols, relocations):
+    """Assemble a relocatable big-endian MIPS ELF.
+
+    sections: [(name, payload, flags)]; symbols: [(name, value, size, info, section name or '')];
+    relocations: {section name: [(offset, kind, symbol index counted from 1)]}.
+    """
+    names = [''] + [name for name, _, _ in sections]
+    strings = bytearray(b'\0')
+    entries = bytearray(16)
+    for name, value, size, info, owner in symbols:
+        offset = 0
+        if name:
+            offset = len(strings)
+            strings += name.encode() + b'\0'
+        entries += struct.pack('>IIIBBH', offset, value, size, info, 0, names.index(owner) if owner else 0)
+    table = [('', b'', 0, 0, 0, 0, 0)] + [(name, payload, 1, flags, 0, 0, 0) for name, payload, flags in sections]
+    symtab = len(table)
+    table.append(('.symtab', bytes(entries), 2, 0, symtab + 1, 0, 16))
+    table.append(('.strtab', bytes(strings), 3, 0, 0, 0, 0))
+    for owner, items in relocations.items():
+        payload = b''.join(struct.pack('>II', offset, index << 8 | kind) for offset, kind, index in items)
+        table.append(('.rel' + owner, payload, 9, 0, symtab, names.index(owner), 8))
+    section_names = bytearray(b'\0')
+    offsets = []
+    for name, *_ in table + [('.shstrtab',)]:
+        offsets.append(len(section_names) if name else 0)
+        if name:
+            section_names += name.encode() + b'\0'
+    table.append(('.shstrtab', bytes(section_names), 3, 0, 0, 0, 0))
+    data = bytearray(52)
+    headers = []
+    for (name, payload, kind, flags, link, info, entsize), name_offset in zip(table, offsets):
+        data += bytes(-len(data) % 4)
+        headers.append((name_offset, kind, flags, 0, len(data) if kind else 0, len(payload), link, info, 4 if kind else 0, entsize))
+        data += payload
+    data += bytes(-len(data) % 4)
+    start = len(data)
+    data += b''.join(struct.pack('>10I', *header) for header in headers)
+    struct.pack_into('>16sHHIIIIIHHHHHH', data, 0, b'\x7fELF\x01\x02\x01' + bytes(9), 1, 8, 1, 0, 0, start,
+                     0, 52, 0, 0, 40, len(headers), len(headers) - 1)
+    return bytes(data)
+
+
+def whole_object():
+    """One .rodata: float, alignment, double, three-entry table, eight-byte string, object padding."""
+    text = [LUI_AT, lwc1(0), LUI_AT, ldc1(8), LUI_AT, NOP, lw_t7(0x10), JR_T7, NOP,
+            LUI_A0, addiu_a0(0x20), NOP, NOP, NOP, NOP, NOP]
+    rodata = (struct.pack('>f', 1.5) + bytes(4) + struct.pack('>d', 2.5)
+              + struct.pack('>3I', 0x30, 0x34, 0x30) + bytes(4) + b'hello\0\0\0' + bytes(8))
+    symbols = [('', 0, 0, 3, '.text'), ('', 0, 0, 3, '.rodata'), ('func_15001000', 0, 0x40, 0x12, '.text')]
+    relocations = {'.text': [(0, 5, 2), (4, 6, 2), (8, 5, 2), (12, 6, 2), (16, 5, 2), (24, 6, 2),
+                             (36, 5, 2), (40, 6, 2)],
+                   '.rodata': [(0x10, 2, 1), (0x14, 2, 1), (0x18, 2, 1)]}
+    return elf([('.text', struct.pack(f'>{len(text)}I', *text), 6), ('.rodata', rodata, 2)], symbols, relocations)
+
+
+WHOLE_BASES = {'.text': TEXT_BASE, '.rodata': RODATA_BASE}
+WHOLE_EXTENTS = {'.rodata': 0x28}
+
+
+def whole_image():
+    linked = (struct.pack('>f', 1.5) + bytes(4) + struct.pack('>d', 2.5)
+              + struct.pack('>3I', TEXT_BASE + 0x30, TEXT_BASE + 0x34, TEXT_BASE + 0x30) + bytes(4) + b'hello\0\0\0')
+    return bytes(RODATA_BASE - IMAGE_BASE) + linked + bytes(64)
+
+
+def split_object():
+    """A reviewed split: a two-float pool and a two-entry table behind linker-defined bases."""
+    text = [LUI_AT, lwc1(0), lwc1(4), LUI_AT, NOP, lw_t7(0x10), JR_T7, NOP, NOP, NOP, NOP, NOP]
+    symbols = [('', 0, 0, 3, '.text'), ('', 0, 0, 3, '.rodata'),
+               ('__game_rodata_test_0_base', 0, 0, 0x10, ''), ('__game_rodata_test_10_base', 0, 0, 0x10, '')]
+    relocations = {'.text': [(0, 5, 3), (4, 6, 3), (8, 6, 3), (12, 5, 4), (20, 6, 4)],
+                   '.rodata.test_10': [(0, 2, 1), (4, 2, 1)]}
+    return elf([('.text', struct.pack(f'>{len(text)}I', *text), 6), ('.rodata', b'', 2),
+                ('.rodata.test_0', struct.pack('>2f', 0.25, 0.5), 2),
+                ('.rodata.test_10', struct.pack('>2I', 0x20, 0x28), 2)], symbols, relocations)
+
+
+SPLIT_BASES = {'.text': TEXT_BASE, '.rodata.test_0': RODATA_BASE, '.rodata.test_10': RODATA_BASE + 0x40}
+SPLIT_EXTENTS = {'.rodata.test_0': 8, '.rodata.test_10': 8}
+
+
+def split_image():
+    image = bytearray(RODATA_BASE - IMAGE_BASE + 0x80)
+    struct.pack_into('>2f', image, RODATA_BASE - IMAGE_BASE, 0.25, 0.5)
+    struct.pack_into('>2I', image, RODATA_BASE - IMAGE_BASE + 0x40, TEXT_BASE + 0x20, TEXT_BASE + 0x28)
+    return bytes(image)
+
+
+class WholeSectionTests(unittest.TestCase):
+    def setUp(self):
+        self.raw = whole_object()
+
+    def test_names_and_extents_come_from_the_candidate_and_its_placement(self):
+        with patch.object(builtins, 'open', side_effect=AssertionError('file access')), \
+                patch.object(subprocess, 'run', side_effect=AssertionError('subprocess access')):
+            result, proof = game.canonicalize(self.raw, WHOLE_BASES, WHOLE_EXTENTS)
+        self.assertEqual([(s['kind'], s['offset'], s['size'], s['name']) for s in proof['symbols']],
+                         [('float', 0, 8, 'D_800A0100'), ('double', 8, 8, 'D_800A0108'),
+                          ('jump_table', 0x10, 16, 'jtbl_800A0110'), ('object', 0x20, 8, 'D_800A0120')])
+        self.assertEqual([s['entries'] for s in proof['symbols']], [0, 0, 3, 0])
+        self.assertEqual(proof['destination_labels'], ['.L15001030', '.L15001034'])
+        after = common.Elf(result)
+        rodata = after.names.index('.rodata')
+        self.assertEqual(after.payload(rodata)[0x10:0x1C], bytes(12))
+        targets = [after.symbols[after.relocations[(rodata, at)][1]] for at in (0x10, 0x14, 0x18)]
+        self.assertEqual([(s[0], s[1]) for s in targets],
+                         [('.L15001030', 0x30), ('.L15001034', 0x34), ('.L15001030', 0x30)])
+        before = common.Elf(self.raw)
+        text = before.names.index('.text')
+        self.assertEqual(after.payload(text), before.payload(text))
+        self.assertEqual({k: v for k, v in after.relocations.items() if k[0] == text},
+                         {k: v for k, v in before.relocations.items() if k[0] == text})
+
+    def test_verified_copy_reproduces_the_linked_image(self):
+        result, _ = game.canonicalize(self.raw, WHOLE_BASES, WHOLE_EXTENTS)
+        proof = game.verify(self.raw, result, WHOLE_BASES, WHOLE_EXTENTS, whole_image(), IMAGE_BASE)
+        self.assertEqual(proof['canonical_table_words'], 3)
+        self.assertEqual(proof['linked_image_sections']['.rodata']['bytes'], 0x28)
+
+    def test_verification_rejects_a_different_image_byte_destination_or_storage(self):
+        result, _ = game.canonicalize(self.raw, WHOLE_BASES, WHOLE_EXTENTS)
+        image = bytearray(whole_image())
+        image[RODATA_BASE - IMAGE_BASE + 0x21] ^= 1
+        with self.assertRaisesRegex(common.AnnotationError, 'linked GAME data image'):
+            game.verify(self.raw, result, WHOLE_BASES, WHOLE_EXTENTS, bytes(image), IMAGE_BASE)
+        image = bytearray(whole_image())
+        struct.pack_into('>I', image, RODATA_BASE - IMAGE_BASE + 0x14, TEXT_BASE + 0x38)
+        with self.assertRaisesRegex(common.AnnotationError, 'linked GAME data image'):
+            game.verify(self.raw, result, WHOLE_BASES, WHOLE_EXTENTS, bytes(image), IMAGE_BASE)
+        obj = common.Elf(result)
+        for section, offset in (('.text', 4), ('.rodata', 0), ('.rodata', 0x10)):
+            changed = bytearray(result)
+            changed[obj.headers[obj.names.index(section)][4] + offset + 3] ^= 1
+            with self.subTest(section=section, offset=offset), self.assertRaises(common.AnnotationError):
+                game.verify(self.raw, bytes(changed), WHOLE_BASES, WHOLE_EXTENTS, whole_image(), IMAGE_BASE)
+        with self.assertRaises(common.AnnotationError):
+            game.verify(self.raw, self.raw, WHOLE_BASES, WHOLE_EXTENTS, whole_image(), IMAGE_BASE)
+
+    def test_unplaced_or_out_of_payload_references_fail_closed(self):
+        with self.assertRaisesRegex(common.AnnotationError, 'without a reviewed placement'):
+            game.canonicalize(self.raw, {'.text': TEXT_BASE}, {})
+        with self.assertRaisesRegex(common.AnnotationError, 'outside the reviewed payload'):
+            game.canonicalize(self.raw, WHOLE_BASES, {'.rodata': 0x20})
+        with self.assertRaisesRegex(common.AnnotationError, 'extent/alignment'):
+            game.canonicalize(self.raw, {'.text': TEXT_BASE, '.rodata': RODATA_BASE + 4}, WHOLE_EXTENTS)
+
+    def test_a_table_entry_that_is_not_a_code_pointer_ends_the_table(self):
+        obj = common.Elf(self.raw)
+        relocation = next(i for i, h in enumerate(obj.headers) if h[1] == 9 and obj.names[h[7]] == '.rodata')
+        data = bytearray(self.raw)
+        # Retarget the third entry at the string in the read-only section itself.
+        struct.pack_into('>I', data, obj.headers[relocation][4] + 16 + 4, 2 << 8 | 2)
+        struct.pack_into('>I', data, obj.headers[obj.names.index('.rodata')][4] + 0x18, 0x20)
+        symbols = game.discover(bytes(data), WHOLE_BASES, WHOLE_EXTENTS)
+        self.assertEqual([(s.kind, s.offset, s.size, s.entries) for s in symbols if s.kind == 'jump_table'],
+                         [('jump_table', 0x10, 16, 2)])
+
+    def test_source_named_objects_keep_their_symbols(self):
+        obj = common.Elf(self.raw)
+        named = common.add_labels(self.raw, [('D_800A0120', 0x20, 8, 0x11, 0, obj.names.index('.rodata'))])
+        symbols = game.discover(named, WHOLE_BASES, WHOLE_EXTENTS)
+        self.assertEqual([s.name for s in symbols], ['D_800A0100', 'D_800A0108', 'jtbl_800A0110'])
+        result, _ = game.canonicalize(named, WHOLE_BASES, WHOLE_EXTENTS)
+        game.verify(named, result, WHOLE_BASES, WHOLE_EXTENTS, whole_image(), IMAGE_BASE)
+
+    def test_own_constant_still_declared_extern_is_defined_in_place(self):
+        # IDO records `extern f32 D_800A0100;` as an undefined global even when
+        # the unit's own literal pool holds that address.
+        obj = common.Elf(self.raw)
+        declared = common.add_labels(self.raw, [('D_800A0100', 0, 4, 0x11, 0, 0), ('D_800C0000', 0, 4, 0x11, 0, 0)])
+        result, proof = game.canonicalize(declared, WHOLE_BASES, WHOLE_EXTENTS)
+        self.assertEqual(proof['defined_externs'], ['D_800A0100'])
+        after = common.Elf(result)
+        rodata = after.names.index('.rodata')
+        self.assertEqual([s for s in after.symbols if s[0] == 'D_800A0100'], [('D_800A0100', 0, 8, 0x11, 0, rodata)])
+        self.assertEqual([s for s in after.symbols if s[0] == 'D_800C0000'], [('D_800C0000', 0, 4, 0x11, 0, 0)])
+        game.verify(declared, result, WHOLE_BASES, WHOLE_EXTENTS, whole_image(), IMAGE_BASE)
+        defined = common.add_labels(self.raw, [('D_800A0100', 0x40, 4, 0x11, 0, obj.names.index('.text'))])
+        with self.assertRaisesRegex(common.AnnotationError, 'name collision'):
+            game.canonicalize(defined, WHOLE_BASES, WHOLE_EXTENTS)
+
+    def test_a_copy_is_already_canonical(self):
+        result, _ = game.canonicalize(self.raw, WHOLE_BASES, WHOLE_EXTENTS)
+        self.assertEqual(game.canonicalize(result, WHOLE_BASES, WHOLE_EXTENTS)[0], result)
+
+
+class StaticDataTests(unittest.TestCase):
+    """A function-scope static has no symbol; a file-scope global keeps its own."""
+    BASES = {'.text': TEXT_BASE, '.data': 0x80083000}
+    EXTENTS = {'.data': 12}
+
+    def setUp(self):
+        text = [LUI_AT, 32 << 26 | 1 << 21 | 2 << 16 | 0, LUI_AT, lw_t7(8), NOP, NOP]  # lb v0, 0(at); lw t7, 8(at)
+        data = struct.pack('>b3xII', 5, 0x1234, 0) + bytes(4)
+        symbols = [('', 0, 0, 3, '.text'), ('', 0, 0, 3, '.data'), ('D_80083004', 4, 4, 0x11, '.data'),
+                   ('func_15002000', 0, 0, 0x10, '')]
+        relocations = {'.text': [(0, 5, 2), (4, 6, 2), (8, 5, 2), (12, 6, 2)], '.data': [(8, 2, 4)]}
+        self.raw = elf([('.text', struct.pack(f'>{len(text)}I', *text), 6), ('.data', data, 3)], symbols, relocations)
+        self.image = bytes(0x3000) + struct.pack('>b3xII', 5, 0x1234, 0x15002000) + bytes(16)
+
+    def test_static_is_named_up_to_the_next_object_and_pointers_are_untouched(self):
+        result, proof = game.canonicalize(self.raw, self.BASES, self.EXTENTS)
+        self.assertEqual([(s['section'], s['kind'], s['offset'], s['size'], s['name']) for s in proof['symbols']],
+                         [('.data', 'object', 0, 4, 'D_80083000'), ('.data', 'object', 8, 4, 'D_80083008')])
+        self.assertEqual(proof['destination_labels'], [])
+        before, after = common.Elf(self.raw), common.Elf(result)
+        self.assertEqual(after.relocations, before.relocations)
+        linked = game.verify(self.raw, result, self.BASES, self.EXTENTS, self.image, 0x80080000)
+        self.assertEqual(linked['linked_image_sections']['.data']['bytes'], 12)
+
+
+class SplitSectionTests(unittest.TestCase):
+    def test_split_bases_address_their_own_sections(self):
+        raw = split_object()
+        result, proof = game.canonicalize(raw, SPLIT_BASES, SPLIT_EXTENTS)
+        self.assertEqual([(s['section'], s['kind'], s['offset'], s['size'], s['name']) for s in proof['symbols']],
+                         [('.rodata.test_0', 'float', 0, 4, 'D_800A0100'),
+                          ('.rodata.test_0', 'float', 4, 4, 'D_800A0104'),
+                          ('.rodata.test_10', 'jump_table', 0, 8, 'jtbl_800A0140')])
+        self.assertEqual(proof['destination_labels'], ['.L15001020', '.L15001028'])
+        linked = game.verify(raw, result, SPLIT_BASES, SPLIT_EXTENTS, split_image(), IMAGE_BASE)
+        self.assertEqual(set(linked['linked_image_sections']), {'.rodata.test_0', '.rodata.test_10'})
+
+    def test_alignment_is_judged_at_the_linked_address(self):
+        text = [LUI_AT, ldc1(4), NOP, NOP]
+        raw = elf([('.text', struct.pack('>4I', *text), 6), ('.rodata', b'', 2),
+                   ('.rodata.test_0', bytes(4) + struct.pack('>d', 2.5), 2)],
+                  [('', 0, 0, 3, '.text'), ('', 0, 0, 3, '.rodata'), ('__game_rodata_test_0_base', 0, 0, 0x10, '')],
+                  {'.text': [(0, 5, 3), (4, 6, 3)]})
+        symbols = game.discover(raw, {'.text': TEXT_BASE, '.rodata.test_0': 0x800A0104}, {'.rodata.test_0': 12})
+        self.assertEqual([(s.kind, s.offset, s.size, s.name) for s in symbols], [('double', 4, 8, 'D_800A0108')])
+        with self.assertRaisesRegex(common.AnnotationError, 'extent/alignment'):
+            game.discover(raw, {'.text': TEXT_BASE, '.rodata.test_0': 0x800A0100}, {'.rodata.test_0': 12})
+
+    def test_base_symbol_without_its_section_fails_closed(self):
+        raw = split_object().replace(b'__game_rodata_test_10_base', b'__game_rodata_test_20_base')
+        with self.assertRaisesRegex(common.AnnotationError, 'split base symbol'):
+            game.canonicalize(raw, SPLIT_BASES, SPLIT_EXTENTS)
+
+    def test_object_without_read_only_references_is_unchanged(self):
+        raw = elf([('.text', struct.pack('>2I', NOP, NOP), 6), ('.rodata', b'', 2)],
+                  [('', 0, 0, 3, '.text'), ('', 0, 0, 3, '.rodata')], {})
+        self.assertEqual(game.canonicalize(raw, {'.text': TEXT_BASE}, {})[0], raw)
+
+
+if __name__ == '__main__':
+    unittest.main()

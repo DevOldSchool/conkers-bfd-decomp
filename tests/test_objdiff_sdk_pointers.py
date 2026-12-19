@@ -26,6 +26,13 @@ class ReferenceNamesTests(unittest.TestCase):
                          '.L10001234_game .L10001234_main_data_extra x.L10001234_main_data')
         self.assertIn('.word .L10001234', targets.reference_assembly('.section .data\n' + text, '.data'))
 
+    def test_game_data_labels_use_the_address_only_spelling(self):
+        text = '/* 0 80082B20 15194358 */ .word .L15194358_game_data'
+        self.assertEqual(targets.reference_definitions(text, bytes.fromhex('15194358'), origin=0x80082B20),
+                         {'.L15194358': 0x15194358})
+        self.assertEqual(targets.reference_label_names('.L15194358_game_data .L15194358_game_data_x .L15194D70'),
+                         '.L15194358 .L15194358_game_data_x .L15194D70')
+
     def test_only_main_analysis_context_uses_execution_alias(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp);directory = root / 'targets';directory.mkdir()

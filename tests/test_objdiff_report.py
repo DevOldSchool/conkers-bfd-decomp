@@ -6,7 +6,7 @@ import sys
 import tempfile
 from pathlib import Path
 import unittest
-from unittest.mock import patch
+from unittest.mock import MagicMock, patch
 from contextlib import ExitStack, redirect_stdout
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -638,6 +638,91 @@ class DebuggerComparisonCopyTests(unittest.TestCase):
     def test_stale_runtime_proof_is_rejected(self):
         with self.assertRaisesRegex(ValueError, 'fresh runtime ELF'):
             self.run_hook(self.owner(linked_inputs={self.RUNTIME: 'stale'}))
+
+
+class GameComparisonCopyTests(unittest.TestCase):
+    IMAGE = 'build/game-integrated/us/game.data.bin'
+    OBJECT = 'build/game-integrated/us/src/done/game/game_test.o'
+
+    def run_hook(self, unit, canonical=b'canonical', error=None, matches_rom=True):
+        import hashlib
+        manifest = {'image': {'path': self.IMAGE, 'matches_rom': matches_rom, 'vram_start': 0x80082B20,
+                              'sha256': hashlib.sha256(b'image').hexdigest()}}
+
+        def canonicalize(raw, bases, extents):
+            if error:
+                raise report.objdiff_candidate.AnnotationError(error)
+            self.assertEqual(bases, {'.text': 0x15000040, '.rodata': 0x800A0000, '.data': 0x80083000})
+            self.assertEqual(extents, {'.rodata': 12, '.data': 8})
+            return canonical or raw, {'symbols': []}
+
+        with tempfile.TemporaryDirectory() as tmp, patch.object(report, 'ROOT', Path(tmp)), \
+                patch.object(report, 'OUTPUT', Path(tmp) / 'out'), \
+                patch.dict(sys.modules, {'link_game_data': MagicMock(load_manifest=lambda root: manifest)}), \
+                patch.object(report.objdiff_game_candidate, 'canonicalize', side_effect=canonicalize), \
+                patch.object(report.objdiff_game_candidate, 'verify',
+                             return_value={'linked_image_sections': {}}) as verify:
+            root = Path(tmp)
+            (root / self.IMAGE).parent.mkdir(parents=True)
+            (root / self.IMAGE).write_bytes(b'image')
+            (root / 'out/code').mkdir(parents=True)
+            (root / 'out/code/base.o').write_bytes(b'raw')
+            unit.setdefault('linked_inputs', {self.IMAGE: hashlib.sha256(b'image').hexdigest(),
+                                              self.OBJECT: hashlib.sha256(b'raw').hexdigest()})
+            config = {'base_path': unit.get('base_path')}
+            report.canonical_game_candidates([unit], [config])
+            written = (root / 'out' / unit['base_path']).read_bytes()
+            return unit, config, written, verify.call_count
+
+    def owner(self, **fields):
+        placed = {'kind': 'external_payload', 'linker_mode': 'INFO', 'data_completion_verified': True}
+        return {'key': 'game/000040', 'overlay': 'game', 'kind': 'source', 'start': 0x40,
+                'source': 'src/done/game/game_test.c', 'complete': True, 'data_completion_verified': True,
+                'candidate_origin': 'actual_build_object', 'base_path': 'code/base.o',
+                'data_ranges': [{**placed, 'section': '.rodata', 'start': 0x800A0000, 'size': 12},
+                                {**placed, 'section': '.data', 'start': 0x80083000, 'size': 8}], **fields}
+
+    def test_verified_completed_owner_uses_a_verified_comparison_copy(self):
+        unit, config, written, verified = self.run_hook(self.owner())
+        self.assertEqual(unit['base_path'], 'owned/game/000040/base.o')
+        self.assertEqual(config['base_path'], unit['base_path'])
+        self.assertEqual((written, verified), (b'canonical', 1))
+        self.assertEqual(unit['comparison_copy']['raw_base_path'], 'code/base.o')
+        self.assertIn('semantic_verification', unit['comparison_copy'])
+
+    def test_owner_without_anonymous_data_keeps_actual_base(self):
+        unit, config, written, verified = self.run_hook(self.owner(), canonical=None)
+        self.assertEqual((unit['base_path'], config['base_path'], written, verified),
+                         ('code/base.o', 'code/base.o', b'raw', 0))
+        self.assertNotIn('comparison_copy', unit)
+
+    def test_undescribed_owner_keeps_actual_base_and_records_the_reason(self):
+        unit, config, written, _ = self.run_hook(self.owner(), error='unsupported')
+        self.assertEqual((unit['base_path'], config['base_path'], written), ('code/base.o', 'code/base.o', b'raw'))
+        self.assertEqual(unit['comparison_copy_error'], 'unsupported')
+        self.assertNotIn('comparison_copy', unit)
+
+    def test_other_incomplete_or_c_only_units_are_not_rewritten(self):
+        for change in ({'overlay': 'debugger'}, {'kind': 'sdk'}, {'complete': False},
+                       {'data_completion_verified': False}, {'data_ranges': []},
+                       {'candidate_origin': 'C_only_assembly_excluded'}):
+            with self.subTest(change=change):
+                unit, _, written, verified = self.run_hook(self.owner(**change))
+                self.assertEqual((unit['base_path'], written, verified), ('code/base.o', b'raw', 0))
+
+    def test_stale_image_object_or_unverified_placement_is_rejected(self):
+        with self.assertRaisesRegex(ValueError, 'fresh linked data image'):
+            self.run_hook(self.owner(linked_inputs={self.IMAGE: 'stale'}))
+        with self.assertRaisesRegex(ValueError, 'actual integrated object'):
+            import hashlib
+            self.run_hook(self.owner(linked_inputs={self.IMAGE: hashlib.sha256(b'image').hexdigest(),
+                                                    self.OBJECT: 'stale'}))
+        with self.assertRaisesRegex(ValueError, 'verified linked data image'):
+            self.run_hook(self.owner(), matches_rom=False)
+        unit = self.owner()
+        unit['data_ranges'][0]['linker_mode'] = 'NOLOAD'
+        with self.assertRaisesRegex(ValueError, 'one verified placement per section'):
+            self.run_hook(unit)
 
 
 class DebuggerReferencePreparationTests(unittest.TestCase):

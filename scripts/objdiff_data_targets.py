@@ -157,8 +157,8 @@ def target_extent(path: Path, expected_section: str, expected_size: int) -> None
 
 
 def reference_label_names(assembly: str) -> str:
-    """Give generated main data labels their address-only comparison spelling."""
-    return re.sub(r'(?<![\w.$])(\.L[0-9A-Fa-f]{8})_main_data\b', r'\1', assembly)
+    """Give generated main and GAME data labels their address-only comparison spelling."""
+    return re.sub(r'(?<![\w.$])(\.L[0-9A-Fa-f]{8})_(?:main|game)_data\b', r'\1', assembly)
 
 
 def registered_game_function_symbols(root: Path, *, code_start: int,
