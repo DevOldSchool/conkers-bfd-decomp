@@ -84808,8 +84808,8 @@
     {
       "deferred": {
         "candidate_preserved": true,
-        "current_score": 135,
-        "reason": "Retain CURRENT (135), exact frame/offsets/instruction sequence with GPR allocation residual. First authorized permutation compiled32 variants without improvement. Explicit first/second/both RNG flag control-flow probes955/135/955 did not improve. Prior manual hypotheses retained; require new allocator evidence.",
+        "current_score": 125,
+        "reason": "CURRENT (125), improved from 135 by storing the linked object through result->state. Remaining differences are register and scheduling differences. A later step from 130 to 125 came from chaining the first two packet field assignments.",
         "recorded_revision": "working-tree"
       },
       "overlay": "game",
