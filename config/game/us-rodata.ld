@@ -517,8 +517,8 @@ SECTIONS
     .game_rodata_1ac2f0 0x800A7280 (INFO) : SUBALIGN(4) { *game_1AC2F0.o(.rodata) }
     /* ROM-verified constants: docs/evidence/data-layout/game_14ee80_float_constants.md. */
     .game_rodata_14ee80 0x800A3420 (INFO) : SUBALIGN(4) { *game_14EE80.o(.rodata) }
-    /* ROM-verified constant: docs/evidence/data-layout/game_ac030_float_constant.md. */
-    .game_rodata_ac030 0x8009BD04 (INFO) : SUBALIGN(4) { *game_AC030.o(.rodata) }
+    /* Animation switch and three float literals. See docs/evidence/data-layout/game_ac030_float_constant.md. */
+    .game_rodata_ac030 0x8009BBFC (INFO) : SUBALIGN(4) { *game_AC030.o(.rodata) }
     /* Actor update loop and fall-state literals: docs/evidence/data-layout/game_77be0_float_constants.md. */
     .game_rodata_77be0 0x800991A8 (INFO) : SUBALIGN(4) { *game_77BE0.o(.rodata) }
     /* Actor tilt and drift literals: docs/evidence/data-layout/game_79f10_float_constants.md. */
@@ -1419,7 +1419,7 @@ ASSERT(SIZEOF(.game_rodata_1ac2f0) == 0x2C, "game_1AC2F0 literal extent changed"
 ASSERT(SIZEOF(.game_rodata_14bc30_0) == 0x38, "game_14BC30 func_1511E780 table extent changed")
 ASSERT(SIZEOF(.game_rodata_14bc30_38) == 0x18, "game_14BC30 func_1511E780 literal extent changed")
 ASSERT(SIZEOF(.game_rodata_14bc30_50) == 0x8, "game_14BC30 func_1511E780 double extent changed")
-ASSERT(SIZEOF(.game_rodata_ac030) == 0x4, "game_AC030 constant pool extent changed")
+ASSERT(SIZEOF(.game_rodata_ac030) == 0x10C, "game_AC030 switch and literal pool extent changed")
 ASSERT(SIZEOF(.game_rodata_77be0) == 0x2C, "game_77BE0 func_1504A730/func_1504B0FC literal extent changed")
 ASSERT(SIZEOF(.game_rodata_79f10) == 0x2C, "game_79F10 func_15051558 literal extent changed")
 ASSERT(SIZEOF(.game_rodata_14ee80) == 0x8, "game_14EE80 constant pool extent changed")

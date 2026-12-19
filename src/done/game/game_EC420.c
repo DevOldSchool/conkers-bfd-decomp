@@ -4,11 +4,6 @@
 /*
  * Reviewed source unit: src/game/game_EC420.c
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_dense_pointer_families_continued.md
- *
- * TODO: Implement these source-unit functions:
- * - func_150BFA7C
- *
- * Unmatched members use generated GLOBAL_ASM placeholders below.
  */
 
 void func_150BEF70(s32 arg0) {
@@ -313,7 +308,173 @@ void func_150BF760(u8 *arg0) {
         }
     }
 }
-#pragma GLOBAL_ASM("asm/nonmatchings/game_EC420/func_150BFA7C.s")
+
+typedef struct GameEC420Lift {
+    f32 x;
+    f32 y;
+    f32 z;
+    u8 unk_0C[6];
+    s16 height;
+    u8 unk_14[0x28];
+    s32 settings;
+    u8 unk_40[0xF];
+    u8 contact;
+    u8 unk_50[0x1E];
+    u8 disabled;
+    u8 unk_6F[4];
+    u8 flags;
+    u8 unk_74[8];
+    u32 origin;
+    s32 offset;
+    s32 effect;
+    u8 unk_88[0x18];
+} GameEC420Lift;
+
+typedef struct GameEC420Pulse {
+    u8 kind;
+    u8 unk_01;
+    s16 duration;
+    u8 strength;
+    u8 players;
+    s8 end;
+    u8 unk_07;
+} GameEC420Pulse;
+
+void func_1508EE0C(u16, u16);
+void *func_15164F0C(u8, u8, void *, u8, s32);
+void func_1518B6B0(f32, f32, f32, u8, s32);
+void func_1518CD20(void *, u8, s32);
+void *func_151D8868(u8 *, s32, u8, s32);
+s32 func_151EF610(void);
+extern u8 D_800BE9EB;
+extern struct127 D_800CC2D0[];
+extern GameEC420Lift *D_800DBEF4;
+
+/* Move the platform and keep its paired section at the same displacement. */
+void func_150BFA7C(GameEC420Lift *lift) {
+    s16 rest;
+    s16 level;
+    s16 bottom;
+    s32 delta;
+    s32 travel;
+    s32 speed;
+    s32 difference;
+    s32 state;
+    s32 kind;
+    GameEC420Pulse pulse;
+
+    speed = 16;
+    kind = (lift->settings >> 16) & 0xFFFF;
+    state = lift->flags;
+    travel = 0;
+    state &= 3;
+    if (kind == 0) {
+        travel = 130;
+    } else if (kind == 2) {
+        travel = 1570;
+        speed = 48;
+    }
+    if (lift->origin == 0) {
+        lift->origin = lift->height | 0x80000000;
+    }
+    level = lift->origin & 0x7FFFFFFF;
+    rest = level - 80;
+    bottom = rest - travel;
+    if (kind == 1) {
+        difference = level - lift->height;
+        if (difference != lift->offset) {
+            lift->height = level + lift->offset;
+        }
+        return;
+    }
+
+    if ((lift->contact & 4) && D_800CC2D0[0].unk31C->unk57 == 1) {
+        func_1518B6B0(D_800CC2D0[0].x_position, D_800CC2D0[0].y_position,
+                      D_800CC2D0[0].z_position, 255, 0);
+        if (state == 0) {
+            func_15164F0C(3, D_800BE9EB, NULL, 255, 0);
+            pulse.kind = 1;
+            pulse.duration = 60;
+            pulse.players = 1;
+            pulse.strength = 8;
+            pulse.end = -1;
+            func_151D8868((u8 *)&pulse, 0, 255, 0);
+        }
+    }
+    if (state == 3) {
+        if (rest != lift->height) {
+            lift->height = rest;
+        }
+        if (!(lift->contact & 4) && !(lift->flags & 4)) {
+            state = 1;
+        }
+    } else if (state == 0) {
+        if (level != lift->height) {
+            lift->height = level;
+        }
+    } else if (state == 2) {
+        lift->offset += D_800BE9E4;
+        if (lift->offset < 0) {
+            lift->x = (func_151EF610() % 5 - 2.0f) * 0.125f;
+            lift->z = (func_151EF610() % 5 - 2.0f) * 0.125f;
+        } else {
+            if (lift->offset < 40) {
+                lift->x = (func_151EF610() % 5 - 2.0f) / 12.0f;
+                lift->z = (func_151EF610() % 5 - 2.0f) / 12.0f;
+            } else {
+                lift->z = 0.0f;
+                lift->x = 0.0f;
+            }
+            if (lift->height < rest) {
+                if (kind == 0) {
+                    speed = ((lift->height - bottom + 16) * speed) / travel;
+                    if (lift->effect == 0) {
+                        func_1518CD20(lift, 255, 0);
+                        lift->effect = 1;
+                    }
+                }
+                lift->height -= speed;
+                lift[1].offset = lift->height - rest;
+            } else {
+                lift->height -= speed;
+                lift->effect = 0;
+            }
+            if (lift->height <= bottom || speed == 0) {
+                level = bottom;
+                lift->height = level;
+                delta = level - rest;
+                lift->origin += delta;
+                lift->origin |= 0x80000000;
+                lift->offset = 0;
+                lift[1].origin += delta;
+                lift[1].origin |= 0x80000000;
+                lift[1].offset = 0;
+                if (kind == 4 && state != 3) {
+                    func_1518CD20(lift, 255, 0);
+                }
+                state = 3;
+                lift->x = lift->z = 0.0f;
+                if (kind == 2) {
+                    lift->disabled = 1;
+                    lift[1].disabled = 1;
+                    func_1508EE0C(2, lift - D_800DBEF4);
+                    func_1508EE0C(2, &lift[1] - D_800DBEF4);
+                }
+            }
+        }
+    } else if (state == 1) {
+        // rom-evidence: 150BFF94 loads the rising state (li $t1, 1) before checking the height.
+        state = 1;
+        lift->height += 3;
+        if (lift->height >= level) {
+            lift->height = level;
+            state = 0;
+        }
+    }
+    lift->flags &= ~3;
+    lift->flags |= state;
+}
+
 typedef struct GameEC420Spawn {
     s16 field00;
     s16 field02;
