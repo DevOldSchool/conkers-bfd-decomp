@@ -94,6 +94,7 @@ struct Game1D6570Actor;
 struct Game1865D0Arg;
 struct Game1865D0Copy12;
 struct GameDF2D0Packet;
+struct Game131F30Emitter;
 
 /* Reviewed shared interfaces from matched US definitions.
  * Include this header in both definitions and callers; do not redeclare locally.
@@ -772,6 +773,13 @@ void func_151A91AC(struct Game1D6570ParticleOwner *, f32 *, s32, s32);
 void func_151A9634(struct Game1D6570Actor *, s32, s32, s32);
 void func_1515AA84(struct Game1865D0Arg *, struct Game1865D0Copy12 *, f32, s32);
 void func_150B1EE0(void *, struct GameDF2D0Packet *, s32, s32);
+void func_151B2FA0(s32, s32, u8);
+void func_151B2950(u8 *);
+void func_150E4010(void *);
+void func_150E411C(void *);
+void func_150EC45C(void *);
+void func_150FC368(void *);
+void func_1510558C(struct Game131F30Emitter *);
 /* Game RNG. The raw callee overwrites $a0 at 0x150ADA20 and takes no input.
  * Most callers pass nothing, but some matched callers pass a value, and
  * func_1507F4C0 (game_AC030.c) matches only with it, so this

@@ -1862,6 +1862,26 @@
         }
       },
       {
+        "address": "0x8008FAD0",
+        "section": ".data",
+        "owner": {
+          "sources": [
+            "src/game/game_1DEF60.c",
+            "src/done/game/game_1DEF60.c"
+          ]
+        }
+      },
+      {
+        "address": "0x8008FAF0",
+        "section": ".data",
+        "owner": {
+          "sources": [
+            "src/game/effects/holtenrope.c",
+            "src/done/game/effects/holtenrope.c"
+          ]
+        }
+      },
+      {
         "address": "0x8008FB80",
         "section": ".data",
         "owner": {
@@ -1878,6 +1898,46 @@
           "sources": [
             "src/game/game_1E37D0.c",
             "src/done/game/game_1E37D0.c"
+          ]
+        }
+      },
+      {
+        "address": "0x8008FBA0",
+        "section": ".data",
+        "owner": {
+          "sources": [
+            "src/game/game_1E73B0.c",
+            "src/done/game/game_1E73B0.c"
+          ]
+        }
+      },
+      {
+        "address": "0x8008FBC0",
+        "section": ".data",
+        "owner": {
+          "sources": [
+            "src/game/game_1EC390.c",
+            "src/done/game/game_1EC390.c"
+          ]
+        }
+      },
+      {
+        "address": "0x8008FBD0",
+        "section": ".data",
+        "owner": {
+          "sources": [
+            "src/game/game_1EF500.c",
+            "src/done/game/game_1EF500.c"
+          ]
+        }
+      },
+      {
+        "address": "0x8008FC10",
+        "section": ".data",
+        "owner": {
+          "sources": [
+            "src/game/effects/effects_sight.c",
+            "src/done/game/effects/effects_sight.c"
           ]
         }
       },
@@ -1908,6 +1968,36 @@
           "sources": [
             "src/game/game_200930.c",
             "src/done/game/game_200930.c"
+          ]
+        }
+      },
+      {
+        "address": "0x8008FCA0",
+        "section": ".data",
+        "owner": {
+          "sources": [
+            "src/game/game_204660.c",
+            "src/done/game/game_204660.c"
+          ]
+        }
+      },
+      {
+        "address": "0x8008FCC0",
+        "section": ".data",
+        "owner": {
+          "sources": [
+            "src/game/game_205C90.c",
+            "src/done/game/game_205C90.c"
+          ]
+        }
+      },
+      {
+        "address": "0x8008FCD0",
+        "section": ".data",
+        "owner": {
+          "sources": [
+            "src/game/game_2062D0.c",
+            "src/done/game/game_2062D0.c"
           ]
         }
       },

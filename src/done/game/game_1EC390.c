@@ -515,3 +515,10 @@ void func_151BFBA4(void *arg0) {
     func_151BFB2C(arg0);
     func_1514933C(arg0);
 }
+
+/*
+ * This unit's complete .data section, 0x8008FBC0-0x8008FBC3 plus end-of-object
+ * padding to 0x8008FBD0: the three selector bytes func_151BEEE0 copies whole.
+ * Evidence: docs/evidence/data-layout/game_unit_data.md
+ */
+Game1EC390Selector D_8008FBC0 = { { 4, 2, 3 } };

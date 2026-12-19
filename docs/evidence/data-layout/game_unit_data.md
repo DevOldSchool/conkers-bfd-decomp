@@ -182,11 +182,20 @@ that other units read beyond it stay `extern`.
 | `game_1D2480` | `0x8008F900`-`0x8008F910` | 12 | one-entry and two-entry callback tables |
 | `game_1D4E00` | `0x8008F910`-`0x8008F970` | 96 | two display lists and five callback tables |
 | `game_1D5FD0` (partial) | `0x8008F970`-`0x8008F980` | 16 | four-entry emit callback table |
+| `game_1DEF60` (partial) | `0x8008FAD0`-`0x8008FAF0` | 24 | two `Vec3f` offsets |
+| `effects/holtenrope` | `0x8008FAF0`-`0x8008FB80` | 132 | state, update and render callback tables, two display lists, two callback tables |
 | `game_1E26F0` | `0x8008FB80`-`0x8008FB90` | 5 (8) | two `u8` 1, each 4-byte aligned by IDO |
 | `game_1E37D0` (partial) | `0x8008FB90`-`0x8008FBA0` | 12 | two callback tables |
+| `game_1E73B0` | `0x8008FBA0`-`0x8008FBC0` | 24 | the initializers of two local three-element arrays in `func_151BBA9C` |
+| `game_1EC390` | `0x8008FBC0`-`0x8008FBD0` | 3 (4) | three selector bytes `{4, 2, 3}` |
+| `game_1EF500` | `0x8008FBD0`-`0x8008FC10` | 56 | six-entry callback table, eight sound/range pairs |
+| `effects/effects_sight` | `0x8008FC10`-`0x8008FC30` | 28 | four-entry callback table, two unreferenced zero words, four colour bytes |
 | `game_1FC830` (partial) | `0x8008FC30`-`0x8008FC40` | 12 | position callback table |
 | `game_1FFF60` | `0x8008FC40`-`0x8008FC70` | 44 | eight callback tables |
 | `game_200930` (partial) | `0x8008FC70`-`0x8008FCA0` | 44 | seven-entry callback table and two two-entry pointer tables |
+| `game_204660` | `0x8008FCA0`-`0x8008FCC0` | 20 | three callback tables |
+| `game_205C90` | `0x8008FCC0`-`0x8008FCD0` | 4 | one-entry callback table |
+| `game_2062D0` | `0x8008FCD0`-`0x8008FD70` | 156 | three 13-entry callback tables |
 | `game_20F9A0` (partial) | `0x8008FF30`-`0x8008FFC0` | 144 | a byte and a word `game_20BDA0` uses, four unreferenced bytes, `func_151E43DC`'s static `s8` stick position, and the per-mode byte and `f32` tables of `func_151E6C1C` |
 | `game_215960` (partial) | `0x8008FFC0`-`0x80090110` | 336 | two 13-entry mode callback tables, a display list, a sprite record, digit and power-of-ten tables, `func_151EB06C`'s static `s8` frame counter, `func_151EC3E8`'s static `u8` fade and sprite-id tables |
 
@@ -1031,6 +1040,59 @@ reads `0x8008F9A4` in the same 16-byte block as the eighth entry, so
 Deferred). The end is placed at `0x8008F980`, the nearest boundary that keeps
 only this unit's objects.
 
+`game_1DEF60` has only its end fixed (maintainer ruling 2026-12-12, one end
+fixed), by content: `func_151B1B34` copies the two `Vec3f` offsets at
+`0x8008FAD0` and `0x8008FADC` whole, so the object runs to `0x8008FAE8` and
+the next boundary, `0x8008FAF0`, is `effects/holtenrope`'s first reference.
+The start is placed at `0x8008FAD0`, the nearest boundary: the block before
+ends the fourth 0x18-byte emitter record of the table at `0x8008FA70` that
+`game_1BDC20` reads (see Deferred). `0x8008FAE8`-`0x8008FAEF` are zero.
+
+`effects/holtenrope` starts at `0x8008FAF0`, where `game_1DEF60`'s object
+ends, and ends where `game_1E26F0`'s placed extent starts, `0x8008FB80`. The
+display lists at `0x8008FB18` (pipe sync, matrix load of `D_80089470`, texture
+on, convert, end) and `0x8008FB40` (texture off, YUV convert, end) have no code
+reference; the only data words that point at them are in the record at
+`0x8008BF00` (`0x8008BF14` and `0x8008BF28`), whose callbacks `0x151B3184`,
+`0x151B32C8`, `0x151B3A34`, `0x151B4C6C` and `0x151B4C98` are all
+`effects/holtenrope` functions. The state table at `0x8008FAF0` also holds
+`game_1DFE00`'s `func_151B2FA0`, and the table at `0x8008FB70` its
+`func_151B2950`; both are indexed by holtenrope code. The word at `0x8008FB6C`
+is zero and not referenced by native code; it is defined as the second entry
+of the table at `0x8008FB68`, which the same state byte at `0x44` indexes as
+the table at `0x8008FB70`.
+
+`game_1E73B0` starts where `game_1E37D0`'s placed extent ends, `0x8008FBA0`.
+`func_151BBA9C` copies `{45, 46, 42}` from `0x8008FBA0` and
+`{1.0, 1.0, 1.0}` from `0x8008FBAC` whole and passes them to `func_15152190`
+as its `s32 *` ids and `f32 *` weights, so the two copies are the
+initializers of local arrays, which IDO emits as the unit's `.data`. The
+second ends at `0x8008FBB8`, so the next boundary, `0x8008FBC0`, ends the unit
+and starts `game_1EC390`, whose `func_151BEEE0` copies the three selector
+bytes there whole. `game_1EF500` starts at `0x8008FBD0`, the next boundary,
+and ends at `0x8008FC10`: its sound table at `0x8008FBE8` has eight entries
+(`func_151C2734` indexes it with `random & 7`), which end at `0x8008FC08`.
+`effects/effects_sight` starts there and ends where `game_1FC830`'s placed
+extent starts, `0x8008FC30`; the two zero words at `0x8008FC20` are not
+referenced by native code and the definition only reproduces them. The units
+linking between `game_1E73B0` and `game_1EC390`, and between `game_1EF500` and
+`effects/effects_sight`, reference no `.data`.
+
+`game_204660` starts where `game_200930`'s placed extent ends, `0x8008FCA0`.
+Its packet table at `0x8008FCA8` holds `func_151D7724`, `func_151D7770` and
+`func_151D779C`, all this unit's functions; the last crosses `0x8008FCB0`, so
+the unit ends at `0x8008FCC0`. `game_205C90` holds one callback there
+(`func_151D8A24`, `func_151D8BE0`) and ends at `0x8008FCD0`, where
+`game_2062D0`'s three 13-entry tables of its own functions begin
+(`0x8008FCD0`, `0x8008FD04` and `0x8008FD38`, the bases its code indexes).
+They end at `0x8008FD6C`, and the word there is zero, so `game_2062D0` ends at
+`0x8008FD70`. The extent is bounded (maintainer ruling 2026-12-07): `game_FC9E0`
+and `game_1BF090` read `0x8008FCD0`, `game_11D030` reads `0x8008FD00` (the
+first table's last entry), and `game_173D40` and `game_188440` read the second
+table (`game_173D40` also its entries at `0x8008FD1C` and `0x8008FD30`). All of
+them link before `game_2062D0` and keep their `extern`; `game_173D40` now
+declares `D_8008FD04` as the array it is.
+
 ## Deferred
 
 - `game_77BE0` (`0x80086000`-`0x800860C0`): the start is fixed (see
@@ -1106,6 +1168,10 @@ only this unit's objects.
   one object (the test table at `0x8008F980`, the table `game_1D6510` reads
   at `0x8008F984` and `game_1D6570`'s choices at `0x8008F9A4` share 16-byte
   blocks).
+- `0x8008FA70`-`0x8008FACF`: four 0x18-byte emitter records that only
+  `game_1BDC20` reads; their pointers `0x800A92A0`-`0x800A9BA0` are `.rodata`
+  between `game_1D9F10`'s last reference (`0x800A9294`) and `game_1DBB60`'s first
+  (`0x800A9D70`), so `game_1D9F10` or `game_1DBB60` may own them.
 
 ## Verification
 

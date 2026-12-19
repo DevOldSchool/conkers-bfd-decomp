@@ -180,3 +180,10 @@ void func_151D8DE8(void) {
     D_800E0A00 = 1;
     func_151D8DB4(0, 0x58);
 }
+
+/*
+ * This unit's complete .data section, 0x8008FCC0-0x8008FCC4 plus end-of-object
+ * padding to 0x8008FCD0: a one-entry callback table.
+ * Evidence: docs/evidence/data-layout/game_unit_data.md
+ */
+void (*D_8008FCC0[])(void *) = { (void (*)(void *))func_151D8BE0 };
