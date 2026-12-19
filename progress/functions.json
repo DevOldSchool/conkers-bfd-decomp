@@ -98342,8 +98342,8 @@
     {
       "deferred": {
         "candidate_preserved": true,
-        "current_score": 230,
-        "reason": "Retain CURRENT230. 2026-10-24 permuter (authorised): deterministic budget32 on named-range body 246 no gain; randomized 60s found 16 only via five empty if(1){} blocks after the second division (block-count fake, rejected); x^0 fake inert. Named range fixes stack rows (246); any 8th local grows frame; ternary single-def 246; tail restructures 1092/1730. Residual is the distance/range T1-T2 priority rank. Evidence: build/us/manual-attempts/main-finish-oct24/A420.",
+        "current_score": 194,
+        "reason": "CURRENT (194), improved from 230 by declaring distance after mode. Remaining differences are stack and register differences.",
         "recorded_revision": "working-tree"
       },
       "overlay": "main",
