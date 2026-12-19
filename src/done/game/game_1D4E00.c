@@ -159,7 +159,7 @@ typedef struct {
     Vec3f pos;
 } Game1D4E00Point;
 
-typedef struct {
+typedef struct Game1D4E00Bolt {
     u8 pad0[0x12];
     s16 count;
     u8 pad14[8];

@@ -126,7 +126,7 @@ void func_1513B798(void *arg0) {
         func_1516972C(arg0);
     }
 }
-typedef struct {
+typedef struct Game168A90RenderState {
     u8 pad0[0x10];
     u8 flags;
     u8 pad11;
@@ -137,7 +137,7 @@ typedef struct {
 
 typedef s32 (*Game168A90RenderCallback)(void *, s16);
 
-typedef struct {
+typedef struct Game168A90Command {
     u32 word0;
     u32 word1;
 } Game168A90Command;

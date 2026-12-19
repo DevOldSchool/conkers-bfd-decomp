@@ -262,7 +262,7 @@ void func_1510DA84(Game13AE20RenderState *arg0) {
     }
     arg0->visible = 1;
 }
-typedef struct { u32 first, second; } Game13AE20Command;
+typedef struct Game13AE20Command { u32 first, second; } Game13AE20Command;
 
 typedef struct Game13AE20Source {
     u8 unk_0[0x8A];

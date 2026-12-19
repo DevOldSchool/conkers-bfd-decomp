@@ -192,7 +192,7 @@ void *func_1513418C(void *arg0, s32 arg1, u8 arg2, s32 arg3) {
     *(f32 *)((u8 *)sp24 + 0x50) = 0.0f;
     return sp24;
 }
-typedef struct {
+typedef struct BloodDrip {
     u8 pad0[0x10];
     s32 target[2];
     u8 field18;
@@ -353,7 +353,7 @@ void func_1513477C(BloodState *arg0) {
     }
     D_80089AD4[temp_v0]();
 }
-typedef struct {
+typedef struct Blood347CCState {
     u8 pad00[0x18];
     u8 field18;
     u8 pad19[3];
@@ -362,7 +362,7 @@ typedef struct {
     u8 field3D;
 } Blood347CCState;
 
-typedef struct {
+typedef struct Blood347CCEvent {
     s32 field00;
     union {
         s32 word;
@@ -432,7 +432,7 @@ void *func_15134908(void *arg0, s32 arg1, u8 arg2, s32 arg3) {
     return v0;
 }
 
-typedef struct {
+typedef struct BloodTrail {
     u8 pad0[0x10];
     f32 *x;
     f32 *y;

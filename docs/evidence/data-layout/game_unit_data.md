@@ -154,6 +154,7 @@ that other units read beyond it stay `extern`.
 | `game_191C30` | `0x8008B390`-`0x8008B3A0` | 12 | two callback tables |
 | `game_193430` | `0x8008B3A0`-`0x8008B3E0` | 56 | one display list |
 | `game_193E50` | `0x8008B3E0`-`0x8008B480` | 152 | six vertices and one display list |
+| `game_1944C0` | `0x8008B480`-`0x8008CB70` | 5872 | two display lists, the 104-record class table, two callback tables, a 70-entry resource pointer table and a three-entry callback table |
 | `game_19A8B0` | `0x8008CB70`-`0x8008CC20` | 165 (168) | two display lists, a nine-entry callback table, four 11-byte tables, two `f32[3]` and a `u8[3][3]` |
 | `game_19EDA0` | `0x8008CC20`-`0x8008CC30` | 3 (4) | `u8[3]` `{0x45, 0x53, 0x68}`: the initializer of the local `colors` array in `func_151718F0` |
 | `game_19F150` | `0x8008CC30`-`0x8008CC70` | 64 | two display lists |
@@ -884,6 +885,30 @@ list of the same object (a `Gfx` there would sit at `0x8008B478`), and the
 display lists at `0x8008B480` and `0x8008B498` belong to records 14 and 16,
 whose own callbacks are `game_1944C0`'s (`func_15168870`, `func_15168BAC`,
 `func_15168C4C`), so `game_193E50` ends at `0x8008B480`.
+
+`game_1944C0` (`0x8008B480`-`0x8008CB70`) meets both ends by content: it
+starts where `game_193E50` ends (its display lists at `0x8008B480` and
+`0x8008B498` are the start and end lists of records 14 and 16), and its last
+object, the three-entry table `D_8008CB64`, ends at `0x8008CB70`, where
+`game_19A8B0` starts (below). Between them lie the class table, the callback
+tables `D_8008C9C8` (22 entries, indexed in `func_15167E0C` and `func_15168870`) and `D_8008CA20`
+(11 entries), and the resource pointer table `D_8008CA4C` (70 entries, which
+point at 12-byte records from `0x80090388` to `0x800918D0`). Other units read
+globals inside the extent and keep their extern (maintainer ruling of
+2026-12-07): `game_50D80` (`0x8008CA50`), `game_58F80`, `game_D3D10`,
+`game_10EF60`, `game_193E50`, `game_19A8B0`, `game_19F150`, `game_1A1B40`,
+`game_1A5440`, `game_1B9F30` and `game_1E6B40` (`0x8008CA4C`), `game_196DB0`
+(`0x8008CA20`), `game_197120` (`0x8008CADC`), `game_DE5A0` (`0x8008CAE0`),
+`game_DBA60` (`0x8008CB14`) and `game_1A5440` (`0x8008CA64`). They link
+before `game_1944C0` or after `game_19A8B0`'s start, so none can own these
+addresses. `D_8008CA4C` is defined as `u8 *[]`, the declaration of
+`game_1944C0`, `game_58F80`, `game_193E50`, `game_19F150` and `game_1B9F30`;
+the other readers still declare it as `s32`, `void *[]` or a pointer table of
+their own record type. The class records and tables name callbacks of more
+than 60 units; their prototypes are in `game_functions.h`, except the draw
+callbacks whose signatures use `Gfx`, which the header cannot name and which
+`game_1944C0` declares itself. `func_1516706C` now bounds its loop with
+`&D_8008CB64[3]` instead of an `extern` for `0x8008CB70`.
 
 `game_19A8B0` starts at `0x8008CB70`. `game_1944C0`'s last object is the
 three-entry table `D_8008CB64`: `func_1516706C` loops from `0x8008CB64` to

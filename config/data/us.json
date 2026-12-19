@@ -1582,6 +1582,16 @@
         }
       },
       {
+        "address": "0x8008B480",
+        "section": ".data",
+        "owner": {
+          "sources": [
+            "src/game/game_1944C0.c",
+            "src/done/game/game_1944C0.c"
+          ]
+        }
+      },
+      {
         "address": "0x8008CB70",
         "section": ".data",
         "owner": {

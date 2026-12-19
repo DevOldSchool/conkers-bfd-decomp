@@ -115,7 +115,7 @@ void func_15149368(void *arg0) {
     func_15149318(arg0);
     func_15169824(arg0);
 }
-typedef struct {
+typedef struct Game1765E0State {
     u8 pad_0[0x13];
     u8 callbackSetIndex;
 } Game1765E0State;
@@ -159,7 +159,7 @@ void func_15149434(void *arg0, void *arg1, u8 arg2) {
         D_8008A8D8[var_v0](arg0, arg1, arg2);
     }
 }
-typedef struct {
+typedef struct Game1765E0DispatchState {
     u8 pad_0[0x12];
     s8 drawCallbackIndex;
 } Game1765E0DispatchState;

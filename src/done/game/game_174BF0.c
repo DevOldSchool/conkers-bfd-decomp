@@ -96,7 +96,7 @@ void func_1514795C(u8 *arg0) {
         func_100043B4((void *)*(s32 *)((u8 *)arg0 + 0x4C), 4);
     }
 }
-typedef struct {
+typedef struct Game174BF0State {
     u8 pad_0[0x20];
     s32 field_20;
 } Game174BF0State;

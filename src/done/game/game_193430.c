@@ -119,7 +119,7 @@ void func_15166118(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4,
         func_1517E05C(arg2, arg3, arg4);
     }
 }
-typedef struct {
+typedef struct Game193430State {
     u8 pad_0[0x92];
     u8 field_92;
     u8 pad_93[3];

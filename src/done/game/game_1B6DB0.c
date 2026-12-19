@@ -7,7 +7,7 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_loader_transfer_emission_groups.md
  */
 
-typedef struct {
+typedef struct Game1B6DB0Effect {
     u8 pad0;
     u8 field01;
     u8 pad2[0xA];

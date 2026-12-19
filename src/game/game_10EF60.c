@@ -24,7 +24,7 @@ typedef struct {
     u8 padC[4];
 } Game10EF60Vertex;
 
-typedef struct {
+typedef struct Game10EF60Effect {
     u8 pad0[0x10];
     Game10EF60Vertex quads[2][4];
     s16 lifetime;

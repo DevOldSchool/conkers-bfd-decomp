@@ -112,7 +112,7 @@ void func_150B6DFC(void *arg0) {
     }
 }
 /* The effect allocator reserves 0x4C bytes and copies its 0x3C-byte payload at +0x10. */
-typedef struct {
+typedef struct GameE4070Effect {
     u8 unknown00[0x10];
     void *resource;
     u8 unknown14[4];
