@@ -2,8 +2,10 @@
 
 The 149 compact sequences in bank `0x17`, entry 3, are reconstructed from
 editable native event records. Their payloads total 684,228 stored bytes.
-The S1 descriptor table and 232 bytes of inter-sequence padding retain their
-original extraction path and do not receive reconstruction credit.
+The S1 descriptor table is reconstructed by the separate
+[audio bank 17 layout](us_audio_bank17_layout.md) record. The 232 bytes
+between sequences (114 spans, 88 of them nonzero) retain their original
+extraction path and do not receive reconstruction credit.
 
 ## Native format and consumers
 

@@ -124,6 +124,8 @@ AUDIO_BANK_OBJS := $(patsubst assets/%.bin,$(BUILD_DIR)/assets/%.o,$(AUDIO_BANK_
 SOUND_BANK_OBJS := $(patsubst assets/%.bin,$(BUILD_DIR)/assets/%.o,$(SOUND_BANK_BINS))
 ADPCM_OBJS := $(patsubst assets/%.bin,$(BUILD_DIR)/assets/%.o,$(ADPCM_BINS))
 SEQUENCE_OBJS := $(patsubst assets/%.bin,$(BUILD_DIR)/assets/%.o,$(SEQUENCE_BINS))
+AUDIO_LAYOUT_BINS := $(filter assets/audio/bank17/index.bin assets/audio/bank17/padding/%.bin assets/audio/bank17/sequences/index.bin,$(AUDIO_BANK_BINS))
+AUDIO_LAYOUT_OBJS := $(patsubst assets/%.bin,$(BUILD_DIR)/assets/%.o,$(AUDIO_LAYOUT_BINS))
 SPRITE_OBJS := $(if $(filter 1,$(ASSETS)),$(BUILD_DIR)/assets/asset_bank_00.o)
 SCENE_VOLUME_OBJS := $(if $(filter 1,$(ASSETS)),$(BUILD_DIR)/assets/asset_bank_0c.o)
 ANIMATION_BANK_OBJS := $(if $(filter 1,$(ASSETS)),$(BUILD_DIR)/assets/asset_bank_0a.o)
@@ -181,7 +183,8 @@ ASSET_OBJS := $(patsubst assets/%.bin,$(BUILD_DIR)/assets/%.o,$(ASSET_BINS))
 REBUILT_ASSET_OBJS := $(FONT_OBJS) $(SOUND_BANK_OBJS) $(ADPCM_OBJS) $(SEQUENCE_OBJS) $(SPRITE_OBJS) \
 	$(SCENE_VOLUME_OBJS) $(ANIMATION_BANK_OBJS) $(ANIMATION_CONTROL_OBJS) $(ROUTE_OBJS) $(VISIBILITY_OBJS) \
 	$(SCRIPT_OBJS) $(EVENT_OBJS) $(MORPH_OBJS) $(MP3_TABLE_OBJS) $(MP3_SPECTRAL_OBJS) $(TEXTURE_OBJS) \
-	$(MODEL_OBJS) $(ANIMATION_CLIP_OBJS) $(DIRECT_MODEL_OBJS) $(DUPLICATE_MODEL_OBJS) $(DIRECTORY_OBJS) $(MP3_LAYOUT_OBJS) $(MODEL_ALIGNMENT_OBJS)
+	$(MODEL_OBJS) $(ANIMATION_CLIP_OBJS) $(DIRECT_MODEL_OBJS) $(DUPLICATE_MODEL_OBJS) $(DIRECTORY_OBJS) $(MP3_LAYOUT_OBJS) $(MODEL_ALIGNMENT_OBJS) \
+	$(AUDIO_LAYOUT_OBJS)
 .PHONY: asset-objects
 asset-objects: $(REBUILT_ASSET_OBJS)
 GAME_PROFILE := us
@@ -616,6 +619,14 @@ $(BUILD_DIR)/sequences/parts.stamp: $(ASSET_PACK_DEPS) $(SEQUENCE_CODEC_DEPS) $(
 $(SEQUENCE_PARTS): $(BUILD_DIR)/sequences/parts.stamp ;
 endif
 
+ifneq ($(AUDIO_LAYOUT_OBJS),)
+# Bank-17 index, entry alignment and S1 descriptor table; inter-sequence padding stays raw.
+AUDIO_LAYOUT_PARTS := $(patsubst assets/%,$(BUILD_DIR)/audio-bank17-layout/parts/%,$(AUDIO_LAYOUT_BINS))
+AUDIO_LAYOUT_INPUTS := $(wildcard build/assets/audio-bank17/us/layout build/assets/audio-bank17/us/layout/*)
+AUDIO_LAYOUT_REQUIRED_INPUTS := $(addprefix build/assets/audio-bank17/us/layout/,manifest.json index.json sequence-table.json)
+AUDIO_LAYOUT_DEPS := $(SEQUENCE_CODEC_DEPS) scripts/audio_bank17_layout_build.py scripts/audio_bank17_layout.py scripts/sequence_table_codec.py scripts/asset_directory_codec.py scripts/model_character_alpha.py scripts/model_assets.py scripts/rzip_archive.py
+endif
+
 # Family variables retain explicit inputs/dependencies; stamp behavior is shared.
 # $(1): variable prefix, $(2): output family, $(3): dependency variable,
 # $(4): builder command, $(5): additional prerequisites.
@@ -629,7 +640,7 @@ endef
 ifneq ($(DIRECTORY_OBJS),)
 DIRECTORY_PARTS := $(addprefix $(BUILD_DIR)/asset-directories/parts/,$(addsuffix .bin,$(DIRECTORY_NAMES)))
 DIRECTORY_INPUTS := $(wildcard build/assets/asset-directories/us build/assets/asset-directories/us/* build/assets/asset-directories/us/*/*)
-DIRECTORY_INPUTS += $(wildcard build/assets/asset-directories/us/bank07/save-layout/* build/assets/asset-directories/us/bank1B/camera-tracks/* build/assets/asset-directories/us/bank1C/menu-text/* build/assets/asset-directories/us/bank1A/dialogue/* build/assets/asset-directories/us/bank15/scene-headers/* build/assets/asset-directories/us/bank0E/spawn-records/* build/assets/asset-directories/us/bank11/character-defaults/* build/assets/asset-directories/us/bank0B/model-placements/*)
+DIRECTORY_INPUTS += $(wildcard build/assets/asset-directories/us/bank07/save-layout/* build/assets/asset-directories/us/bank1B/camera-tracks/* build/assets/asset-directories/us/bank1C/menu-text/* build/assets/asset-directories/us/bank1A/dialogue/* build/assets/asset-directories/us/bank15/scene-headers/* build/assets/asset-directories/us/bank0E/spawn-records/* build/assets/asset-directories/us/bank11/character-defaults/* build/assets/asset-directories/us/bank0B/model-placements/* build/assets/asset-directories/us/bank08/chapter-scenes/* build/assets/asset-directories/us/bank12/actor-sounds/*)
 DIRECTORY_KEYS := outer bank01 bank02 bank03 bank04 bank09 bank07 bank08 bank0B bank0D bank0E bank11 bank12 bank15 bank18 bank1A bank1B bank1C
 DIRECTORY_REQUIRED_INPUTS := $(foreach key,$(DIRECTORY_KEYS),$(addprefix build/assets/asset-directories/us/$(key)/,manifest.json directory.json backing.bin))
 DIRECTORY_REQUIRED_INPUTS += $(if $(filter asset_bank_07,$(DIRECTORY_NAMES)),$(addprefix build/assets/asset-directories/us/bank07/save-layout/,manifest.json widths.json))
@@ -640,8 +651,14 @@ DIRECTORY_REQUIRED_INPUTS += $(if $(filter asset_bank_15,$(DIRECTORY_NAMES)),$(a
 DIRECTORY_REQUIRED_INPUTS += $(if $(filter asset_bank_0e,$(DIRECTORY_NAMES)),$(addprefix build/assets/asset-directories/us/bank0E/spawn-records/,manifest.json spawns.json))
 DIRECTORY_REQUIRED_INPUTS += $(if $(filter asset_bank_11,$(DIRECTORY_NAMES)),$(addprefix build/assets/asset-directories/us/bank11/character-defaults/,manifest.json defaults.json))
 DIRECTORY_REQUIRED_INPUTS += $(if $(filter asset_bank_0b,$(DIRECTORY_NAMES)),$(addprefix build/assets/asset-directories/us/bank0B/model-placements/,manifest.json placements.json))
-DIRECTORY_DEPS := $(BANK_INDEX_DEPS) scripts/model_placement_codec.py scripts/model_placement_inputs.py scripts/scene_field_codec.py scripts/scene_volume_codec.py scripts/spawn_record_codec.py scripts/spawn_record_inputs.py scripts/character_defaults_codec.py scripts/character_defaults_inputs.py scripts/scene_header_codec.py scripts/scene_header_inputs.py scripts/dialogue_codec.py scripts/dialogue_inputs.py scripts/menu_text_codec.py scripts/menu_text_inputs.py scripts/camera_tracks_codec.py scripts/camera_tracks_inputs.py scripts/asset_directory_codec.py scripts/asset_directory_build.py scripts/save_layout_codec.py scripts/save_layout_inputs.py scripts/asset_inputs.py scripts/rzip_archive.py scripts/model_character_alpha.py scripts/model_assets.py scripts/texture_build.py
+DIRECTORY_REQUIRED_INPUTS += $(if $(filter asset_bank_08,$(DIRECTORY_NAMES)),$(addprefix build/assets/asset-directories/us/bank08/chapter-scenes/,manifest.json chapters.json))
+DIRECTORY_REQUIRED_INPUTS += $(if $(filter asset_bank_12,$(DIRECTORY_NAMES)),$(addprefix build/assets/asset-directories/us/bank12/actor-sounds/,manifest.json sounds.json))
+DIRECTORY_DEPS := $(BANK_INDEX_DEPS) scripts/chapter_scenes_codec.py scripts/chapter_scenes_inputs.py scripts/actor_sounds_codec.py scripts/actor_sounds_inputs.py scripts/model_placement_codec.py scripts/model_placement_inputs.py scripts/scene_field_codec.py scripts/scene_volume_codec.py scripts/spawn_record_codec.py scripts/spawn_record_inputs.py scripts/character_defaults_codec.py scripts/character_defaults_inputs.py scripts/scene_header_codec.py scripts/scene_header_inputs.py scripts/dialogue_codec.py scripts/dialogue_inputs.py scripts/menu_text_codec.py scripts/menu_text_inputs.py scripts/camera_tracks_codec.py scripts/camera_tracks_inputs.py scripts/asset_directory_codec.py scripts/asset_directory_build.py scripts/save_layout_codec.py scripts/save_layout_inputs.py scripts/asset_inputs.py scripts/rzip_archive.py scripts/model_character_alpha.py scripts/model_assets.py scripts/texture_build.py
 $(eval $(call ASSET_FAMILY_RULES,DIRECTORY,asset-directories,DIRECTORY_DEPS,scripts/asset_directory_build.py build,))
+endif
+
+ifneq ($(AUDIO_LAYOUT_OBJS),)
+$(eval $(call ASSET_FAMILY_RULES,AUDIO_LAYOUT,audio-bank17-layout,AUDIO_LAYOUT_DEPS,scripts/audio_bank17_layout_build.py build-parts,))
 endif
 
 ifneq ($(DIRECT_MODEL_OBJS),)
@@ -728,7 +745,9 @@ ROUTE_INPUTS := $(wildcard build/assets/routes/us/bank10 build/assets/routes/us/
 ROUTE_REQUIRED_INPUTS := $(foreach bank,10 19,$(addprefix build/assets/routes/us/bank$(bank)/,manifest.json backing.bin routes.json))
 ROUTE_INPUTS += $(wildcard build/assets/routes/us/bank10/bank-index/* build/assets/routes/us/bank19/bank-index/*)
 ROUTE_REQUIRED_INPUTS += $(addprefix build/assets/routes/us/bank10/bank-index/,manifest.json index.json) $(addprefix build/assets/routes/us/bank19/bank-index/,manifest.json index.json)
-ROUTE_CODEC_DEPS := $(BANK_INDEX_DEPS) scripts/asset_inputs.py scripts/route_build.py scripts/route_codec.py scripts/model_character_alpha.py scripts/model_assets.py scripts/texture_build.py
+ROUTE_INPUTS += $(wildcard build/assets/routes/us/bank19/graph-variants/*)
+ROUTE_REQUIRED_INPUTS += $(addprefix build/assets/routes/us/bank19/graph-variants/,manifest.json graphs.json)
+ROUTE_CODEC_DEPS := $(BANK_INDEX_DEPS) scripts/navigation_variant_codec.py scripts/navigation_variant_inputs.py scripts/asset_inputs.py scripts/route_build.py scripts/route_codec.py scripts/model_character_alpha.py scripts/model_assets.py scripts/texture_build.py
 $(eval $(call ASSET_FAMILY_RULES,ROUTE,routes,ROUTE_CODEC_DEPS,scripts/route_build.py build,))
 endif
 
@@ -843,6 +862,7 @@ $(eval $(call BINARY_OBJECT_RULES,$(BUILD_DIR)/model-alignment/objects.stamp,$(B
 $(eval $(call BINARY_OBJECT_RULES,$(BUILD_DIR)/sound-bank/objects.stamp,$(BUILD_DIR)/sound-bank/parts,$(SOUND_BANK_OBJS),$(AUDIO_OBJECT_ORDER)))
 $(eval $(call BINARY_OBJECT_RULES,$(BUILD_DIR)/adpcm/objects.stamp,$(BUILD_DIR)/adpcm/parts,$(ADPCM_OBJS),$(AUDIO_OBJECT_ORDER)))
 $(eval $(call BINARY_OBJECT_RULES,$(BUILD_DIR)/sequences/objects.stamp,$(BUILD_DIR)/sequences/parts,$(SEQUENCE_OBJS),$(AUDIO_OBJECT_ORDER)))
+$(eval $(call BINARY_OBJECT_RULES,$(BUILD_DIR)/audio-bank17-layout/objects.stamp,$(BUILD_DIR)/audio-bank17-layout/parts,$(AUDIO_LAYOUT_OBJS),$(AUDIO_OBJECT_ORDER)))
 $(eval $(call BINARY_OBJECT_RULES,$(BUILD_DIR)/sprites/objects.stamp,$(BUILD_DIR)/sprites/parts,$(SPRITE_OBJS)))
 $(eval $(call BINARY_OBJECT_RULES,$(BUILD_DIR)/scene-fields/objects.stamp,$(BUILD_DIR)/scene-fields/parts,$(SCENE_VOLUME_OBJS)))
 $(eval $(call BINARY_OBJECT_RULES,$(BUILD_DIR)/animation-bank/objects.stamp,$(BUILD_DIR)/animation-bank/parts,$(ANIMATION_BANK_OBJS)))

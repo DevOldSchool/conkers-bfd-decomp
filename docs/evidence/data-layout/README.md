@@ -273,8 +273,12 @@ record when extending the same claim.
 - [US collision-control subset](us_collision_controls.md): 16 bank-0F entries with 42 typed response records; unresolved byte 33 is constrained to zero, and other entries remain excluded.
 - [US animation programs](us_animation_programs.md): 51 more bank-0F entries (59,506 bytes) with record-granular behavior fill, present empty behavior maps, unreferenced event streams, interior event records and the unconsumed collision byte `+33` (maintainer ruling 2026-12-20); entries 21, 40 and 119 remain excluded.
 - [US MP3 directory and alignment](us_mp3_layout.md): 462 typed index records and 368 generated minimal alignment spans, compared through their actual linker objects.
+- [US audio bank 17 layout](us_audio_bank17_layout.md): bank index, three entry-alignment bytes and the S1 sequence descriptor table (1,255 bytes); the 232 bytes between sequences remain excluded.
+- [US navigation graph variants](us_navigation_variants.md): bank-19 route graphs 26 and 38 with the header halfword named by its write-only global and an explicit out-of-range neighbour (1,940 bytes).
 - [US menu text](us_menu_text.md): 438 editable strings, four named inline icon codes, derived string alignment and a typed nested directory.
 - [US dialogue](us_dialogue.md): language directories, pages with native renderer controls and 16-bit audio IDs, with fresh compression and separate external gaps.
+- [US chapter scene tables](us_chapter_scenes.md): bank-08 nested directory, nine compressed chapter tables of starting scores and resource descriptors, and their alignment (856 bytes).
+- [US actor sound slots](us_actor_sounds.md): all 17 bank-12 sound-slot tables as typed native fields (1,632 bytes).
 - [US MP3 animation-command fields](us_mp3_cue_fields.md): native action and duration fields and the named `unconsumed_delimiter` (RULING 3, 2026-12-20); the unconsumed subtype byte per record remains excluded.
 - [US MP3 terminal zero stuffing](us_mp3_terminal_stuffing.md): alignment bits and unaddressable main data after the last granule, regenerated as zero from the typed frames (19,722 bytes); bytes within reach of a further frame remain excluded.
 - [US MP3 block residue](us_mp3_block_residue.md): 125,653 derived bytes after the runtime stream end, reflected from credited bytes; credited under the 2026-12-20 ruling (ROM-fitted rule, no consumer).

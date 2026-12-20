@@ -586,8 +586,11 @@ architecture-neutral, and first binary launch can add substantial overhead.
 reconstruct 684,228 bytes from native headers, MIDI events, tempo and loop
 fields, and explicit back-reference plans. Actual ROM linker objects and
 independent original-ROM targets enter native Data through the same source
-and object stability checks. Descriptor tables, sequence padding and MP3 streams retain their existing
-reconstruction status.
+and object stability checks. The bank index, three entry-alignment bytes and
+the S1 descriptor table are rebuilt as their own linker objects from typed
+tables ([audio bank 17 layout](evidence/data-layout/us_audio_bank17_layout.md),
+1,255 bytes). Sequence padding (232 bytes between sequences) and MP3 streams
+retain their existing reconstruction status.
 
 
 ### B1 sound-bank records
@@ -724,8 +727,12 @@ and padding remain unmatched.
 rebuild 43,813 stored bytes across banks 10 and 19. Editable path indices retain
 shared pointers; graph records retain ordered neighbor links and native controls.
 Full native consumers and independent actor-placement counts gate the sources.
-Only selected entry ranges receive credit; two unproved graph variants and all
-bank index/gap bytes remain unmatched.
+Only selected entry ranges receive credit. The bank-19 graph variants 26 and 38
+are a separate child unit (`assets/routes/graph-variants/bank19`, 1,940 bytes):
+the [navigation variant evidence](evidence/data-layout/us_navigation_variants.md)
+names entry 26's second header halfword by the write-only global the loader
+copies it to and stores entry 38's out-of-range neighbour 253 explicitly.
+Index and gap bytes are covered by the bank-index units.
 
 
 ### Scene trigger volumes and spheres
@@ -839,6 +846,14 @@ all 186 bank `11` streams (12,271 bytes) from typed 64-byte defaults and
 ten-byte expression records. Three stored bytes with no native load are the
 named `unconsumed_u8_16/31/32` fields (RULING 3, 2026-12-20). Whole linked-bank
 verification precedes the per-stream comparison.
+
+[Chapter scene tables](evidence/data-layout/us_chapter_scenes.md) reconstruct
+bank `08` after its outer directory (856 bytes): a typed nested directory, nine
+level-6 compressed chapter tables of scene starting scores and resource
+descriptors, and their derived alignment.
+[Actor sound slots](evidence/data-layout/us_actor_sounds.md) reconstruct all 17
+bank `12` sound-slot tables (1,632 bytes) from typed native fields. Both units
+verify the whole linked bank before comparing their ranges.
 
 [Model placements](evidence/data-layout/us_model_placements.md) reconstruct
 bank `0B` compressed lists and additional bank-`0C` child-2 parameters through

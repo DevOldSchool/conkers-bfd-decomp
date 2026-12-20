@@ -268,6 +268,22 @@ def prepare_character_defaults() -> tuple[list[dict], list[dict]]:
     return objdiff_data_targets.prepare_character_defaults(main_private_data.validated_rom(ROOT), output=OUTPUT)
 
 
+def prepare_chapter_scenes() -> tuple[list[dict], list[dict]]:
+    return objdiff_data_targets.prepare_chapter_scenes(main_private_data.validated_rom(ROOT), output=OUTPUT)
+
+
+def prepare_actor_sounds() -> tuple[list[dict], list[dict]]:
+    return objdiff_data_targets.prepare_actor_sounds(main_private_data.validated_rom(ROOT), output=OUTPUT)
+
+
+def prepare_navigation_variants() -> tuple[list[dict], list[dict]]:
+    return objdiff_data_targets.prepare_navigation_variants(main_private_data.validated_rom(ROOT), output=OUTPUT)
+
+
+def prepare_audio_bank17_layout() -> tuple[list[dict], list[dict]]:
+    return objdiff_data_targets.prepare_audio_bank17_layout(main_private_data.validated_rom(ROOT), output=OUTPUT)
+
+
 def prepare_model_placements() -> tuple[list[dict], list[dict]]:
     return objdiff_data_targets.prepare_model_placements(main_private_data.validated_rom(ROOT), output=OUTPUT)
 
@@ -716,6 +732,7 @@ ASSET_FAMILIES = (
     ('camera tracks', 'prepare_camera_tracks'),
     ('menu text', 'prepare_menu_text'),
     ('dialogue', 'prepare_dialogue'),
+    ('chapter scenes', 'prepare_chapter_scenes'), ('actor sounds', 'prepare_actor_sounds'),
     ('scene headers', 'prepare_scene_headers'),
     ('spawn records', 'prepare_spawn_records'),
     ('character defaults', 'prepare_character_defaults'),
@@ -730,10 +747,12 @@ ASSET_FAMILIES = (
     ('animation controls', 'prepare_animation_controls'), ('scripts', 'prepare_scripts'),
     ('animation bank', 'prepare_animation_bank'), ('scene fields', 'prepare_scene_fields'),
     ('scene volumes', 'prepare_scene_volumes'), ('animation clips', 'prepare_animation_clips'),
-    ('routes', 'prepare_routes'), ('visibility', 'prepare_visibility'), ('sprites', 'prepare_sprites'),
+    ('routes', 'prepare_routes'), ('navigation variants', 'prepare_navigation_variants'),
+    ('visibility', 'prepare_visibility'), ('sprites', 'prepare_sprites'),
     ('events', 'prepare_events'), ('MP3 spectral', 'prepare_mp3_spectral'), ('morphs', 'prepare_morphs'),
     ('font', 'prepare_font'), ('textures', 'prepare_textures'), ('models', 'prepare_models'),
-    ('sequences', 'prepare_sequences'), ('sound bank', 'prepare_sound_bank'),
+    ('sequences', 'prepare_sequences'), ('audio bank layout', 'prepare_audio_bank17_layout'),
+    ('sound bank', 'prepare_sound_bank'),
     ('ADPCM', 'prepare_adpcm'), ('MP3 tables', 'prepare_mp3_tables'))
 
 
