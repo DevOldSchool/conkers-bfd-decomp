@@ -97,7 +97,11 @@ class MipChainCodecTests(unittest.TestCase):
         self.assertEqual([(lv['width'], lv['visible_width'], lv['bytes']) for lv in table],
                          [(32, 32, 2048), (16, 16, 512), (8, 8, 128), (4, 4, 32), (4, 2, 16)])
         self.assertEqual(chain.alignment_size(chain.LAYOUTS['ci8-16x32-4']), 0)
-        self.assertEqual(len(chain.RESOURCE_LAYOUT), 57)
+        self.assertEqual(len(chain.RESOURCE_LAYOUT), 64)
+        self.assertEqual(dict(chain.RESOURCES)['ci8-32x16-4'], (615,))
+        self.assertEqual(dict(chain.RESOURCES)['ci8-16x16-4'], (7699,))
+        self.assertEqual(chain.payload_size(chain.LAYOUTS['ci8-32x16-4']), 1216)
+        self.assertEqual(chain.payload_size(chain.LAYOUTS['ci8-16x16-4']), 880)
         self.assertEqual(dict(chain.RESOURCES)['i8-32x32-5'], (273, 305, 375, 395, 400, 507, 630, 661))
 
     def test_direct_colour_chains_equal_the_sdk_routine(self):
