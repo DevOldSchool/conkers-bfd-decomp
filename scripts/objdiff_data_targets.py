@@ -1279,6 +1279,7 @@ def prepare_mp3_spectral_stream(original: bytes, expected: dict, *, output: Path
         extent={'rom_start': expected['rom_start'], 'rom_end': expected['rom_end']},
         encode=lambda: mp3_spectral_build.packed_stream(
             ROOT / source, expected, include_partial=True, include_metadata=True, include_cues=True,
+            include_stuffing=True,
             include_residue=True,
             # The audit mode re-encodes from coefficients; the span cache is
             # another receipt-like shortcut it must not take.

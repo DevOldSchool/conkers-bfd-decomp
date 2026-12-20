@@ -123,10 +123,13 @@ class SpectralCodecTests(unittest.TestCase):
 
 class SpectralBuildTests(unittest.TestCase):
     def setUp(self):
+        self.install(*fixture())
+
+    def install(self, records, original):
         temporary = tempfile.TemporaryDirectory()
         self.addCleanup(temporary.cleanup)
         self.root = Path(temporary.name)
-        self.records, self.original = fixture()
+        self.records, self.original = records, original
         self.rom = b'prefix' + self.original + b'tail'
         ranges, count, selected = codec.reviewed_ranges(self.original)
         self.expected = {'entry': 0, 'rom_start': 6, 'rom_end': 6 + len(self.original),
@@ -142,6 +145,15 @@ class SpectralBuildTests(unittest.TestCase):
         # This short fixture ends in a deliberately unexplained tail; keep it outside
         # the block-residue inventory (tests/test_mp3_residue.py covers that child).
         inventory = patch.object(build.residue, 'ENTRIES', ()); inventory.start(); self.addCleanup(inventory.stop)
+
+    def install_stuffing_stream(self):
+        # The build and report entry points also regenerate the zero stuffing
+        # after the last granule and refuse nonzero alignment bits, so they
+        # need a stream that ends the way real ones do: a partly used final
+        # byte, 32 bytes no frame can address, then 255 rule-free bytes that a
+        # further frame could address and that must stay uncredited.
+        from test_mp3_stuffing import fixture as stuffing_fixture
+        self.install(*stuffing_fixture(coded=9, flush=0, cue_frame=0)[:2])
 
     def test_fresh_coefficient_encoding_preserves_uncredited_bytes(self):
         with patch.object(codec, 'encode_stream', wraps=codec.encode_stream) as encode:
@@ -225,17 +237,26 @@ class SpectralBuildTests(unittest.TestCase):
     def test_report_proves_real_object_slices_and_never_counts_raw_holes(self):
         from test_objdiff_data_targets import object_file, targets
         from scripts.elf_sections import sections
+        from test_mp3_stuffing import noise
+        self.install_stuffing_stream()
         linked = self.root / 'build/us/assets/audio/mp3/streams/0000.o'
         linked.parent.mkdir(parents=True)
         linked.write_bytes(object_file([('.data', 1, 3, self.original)]))
         output = self.root / 'report'
         with patch.object(targets, 'ROOT', self.root):
             unit, item = targets.prepare_mp3_spectral_stream(self.original, self.expected, output=output)
-            self.assertEqual(unit['rom_ranges'], [[6, 85], [87, 248]])
-            self.assertEqual(unit['report_data_bytes'], 240)
+            # Frame 4 is completed by its shared byte and zero stuffing, which
+            # runs five bytes into frame 5. Later frames keep typed prefixes only.
+            self.assertEqual(unit['rom_ranges'], [[6, 85], [87, 423], [483, 496], [561, 574], [639, 652]])
+            self.assertEqual(unit['report_data_bytes'], 454)
             self.assertTrue(unit['complete'])
             self.assertNotIn('rom_start', unit)
-            wanted = self.original[:79] + self.original[81:242]
+            wanted = (self.original[:79] + self.original[81:417] + self.original[477:490]
+                      + self.original[555:568] + self.original[633:646])
+            self.assertEqual(self.original[371:399] + self.original[412:417], b'\xf0' + bytes(32))
+            # The 255 bytes a further frame could address are raw holes.
+            self.assertEqual(self.original[417:477] + self.original[490:555] + self.original[568:633]
+                             + self.original[646:711], noise(255))
             for key in ('base_path', 'target_path'):
                 self.assertEqual(sections((output / unit[key]).read_bytes(), 1)['.data'][1], wanted)
             self.assertEqual(len(unit['source_inputs']), 5)
@@ -249,8 +270,38 @@ class SpectralBuildTests(unittest.TestCase):
                 targets.prepare_mp3_spectral_stream(self.original, self.expected, output=output)
 
 
+    def test_terminal_stuffing_is_fail_closed_and_changes_no_default_output(self):
+        # The shared fixture ends in nonzero alignment bits. The bounded
+        # spectral path still excludes that byte; the stuffing child refuses
+        # the stream instead of crediting or skipping it.
+        self.assertEqual(self.original[242] & 15, 10)
+        packed, spans, _ = build.packed_stream(self.directory, self.expected, include_partial=True)
+        self.assertEqual((packed, sum(len(b) for _, b in spans)), (self.original, 233))
+        with self.assertRaisesRegex(ValueError, 'nonzero alignment bit.*Inputs were preserved'):
+            build.packed_stream(self.directory, self.expected, include_partial=True, include_stuffing=True)
+        with self.assertRaisesRegex(ValueError, 'nonzero alignment bit'):
+            build.report_ranges(self.original, self.expected)
+        with self.assertRaisesRegex(ValueError, 'nonzero alignment bit'):
+            build.prepare_candidate((self.root, self.expected, self.original))
+        # A stream with stuffing: the child adds its ranges and no source file.
+        self.install_stuffing_stream()
+        legacy = build.packed_stream(self.directory, self.expected, include_partial=True)
+        stuffed = build.packed_stream(self.directory, self.expected, include_partial=True, include_stuffing=True)
+        self.assertEqual(stuffed[0], legacy[0])
+        self.assertEqual(stuffed[2], legacy[2])
+        self.assertEqual(sum(len(b) for _, b in stuffed[1]) - sum(len(b) for _, b in legacy[1]), 33)
+        self.assertFalse((self.root / 'build/assets/mp3-stuffing').exists())
+        # An edit to a typed field that only the stuffing extent depends on.
+        changed = copy.deepcopy(self.records)
+        quads = changed['frames'][-1]['count1_quads']
+        quads[0], quads[-1] = [0, 0, 0, 0], [0, 0, 0, 1]
+        (self.directory / 'stream.json').write_text(json.dumps(changed))
+        with self.assertRaisesRegex(ValueError, 'terminal stuffing.*recover-spectral --entry 0'):
+            build.packed_stream(self.directory, self.expected, include_partial=True, include_stuffing=True)
+
     def test_fresh_audit_mode_bypasses_the_span_cache_and_receipts(self):
         from test_objdiff_data_targets import object_file, targets
+        self.install_stuffing_stream()
         linked = self.root / 'build/us/assets/audio/mp3/streams/0000.o'
         linked.parent.mkdir(parents=True)
         linked.write_bytes(object_file([('.data', 1, 3, self.original)]))

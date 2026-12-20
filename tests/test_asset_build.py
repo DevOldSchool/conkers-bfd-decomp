@@ -116,6 +116,8 @@ if __name__ == '__main__':
         (self.root / 'scripts/mp3_cue_codec.py').touch()
         (self.root / 'scripts/mp3_residue_build.py').touch()
         (self.root / 'scripts/mp3_residue_codec.py').touch()
+        (self.root / 'scripts/mp3_stuffing_build.py').touch()
+        (self.root / 'scripts/mp3_stuffing_codec.py').touch()
         self.ld = self.root / 'scripts/fake_ld.py'
         self.ld.write_text('''from pathlib import Path
 import sys

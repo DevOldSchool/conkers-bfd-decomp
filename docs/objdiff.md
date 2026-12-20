@@ -744,8 +744,12 @@ for unproved fields or directory/padding bytes.
 
 [MPEG partial-frame fields](evidence/data-layout/us_mp3_partial_frames.md) extend
 the spectral units to final typed headers and complete coefficient bytes.
-Incomplete reservoir bytes, cues and arbitrary stream tails stay uncredited,
-except the block residue credited under the 2026-12-20 ruling.
+The terminal alignment bits and the main-data bytes no frame can address are
+regenerated as zero by
+[MP3 terminal zero stuffing](evidence/data-layout/us_mp3_terminal_stuffing.md)
+(19,722 bytes). The last up to 255 main-data bytes, cue bytes 1-2 and
+arbitrary stream tails stay uncredited, except the block residue credited
+under the 2026-12-20 ruling.
 
 [MP3 source metadata fields](evidence/data-layout/us_mp3_metadata_fields.md)
 add 14,532 bytes from 156 ID3v1-shaped tags at the audio boundary. Only printable
