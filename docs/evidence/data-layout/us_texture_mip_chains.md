@@ -14,11 +14,9 @@ the format has one, and fresh zlib level-9 compression
 (`rzip_pack.encode_rzip_chunk`).
 
 Seven further entries of the reviewed family (IDs 273, 375, 395, 400, 507, 630,
-661; layout `i8-32x32-5`; 3,815 bytes) are **not integrated**. Their streams
-need the GNU gzip -9 encoder and were reproduced only by a host emulation
-during the review; they stay in `assets/storage/flat/unreconstructed`. The
-module keeps the `i8-32x32-5` layout (its codec and its double-fit guard
-against IA8).
+661; layout `i8-32x32-5`; 3,815 bytes) were **not integrated in round 43**:
+their streams need the GNU gzip -9 encoder and had been reproduced only by a
+host emulation during the review. Round 44 batch 4 integrates them (below).
 
 Round 44 (lane `flat-native2`) admits one I8 chain of the same layout:
 runtime 305 (physical 0305, ROM `0x21C52E..0x21C74E`, 544 stored bytes, a
@@ -26,15 +24,24 @@ white serif "H"; levels 1-4 regenerate exactly from level 0, the
 `ia8-32x32-5` reading does not). Its stream is GNU gzip class; in the pinned
 toolchain container `rzip_gzip.encode_payload(payload, 9)` (GNU gzip 1.12)
 returned the 544 stored bytes exactly, so it is listed in `RESOURCES` with
-encoder `gzip` and credited under the same ruling. The seven entries above
-were not rechecked in that step and stay out.
+encoder `gzip` and credited under the same ruling.
+
+Round 44 batch 4 ran the same two checks on the seven held entries: the
+landed generator regenerates every level of each from level 0 with
+`i8-32x32-5` as the only regenerating layout, and in the pinned toolchain
+container `rzip_gzip.encode_payload(payload, 9)` (GNU gzip 1.12) returns each
+stored stream exactly (273: 548 bytes, 375: 577, 395: 600, 400: 517, 507: 588,
+630: 449, 661: 536). All seven are listed in `RESOURCES` with encoder `gzip`
+and credited under the same ruling (3,815 stored, 9,856 decoded bytes, 35
+level PNGs).
 
 ## Credit ruling (maintainer, 2026-12-20)
 
 A flat texture that rebuilds byte-exact from a PNG plus manifest under a
 reviewed format contract earns credit even when no game consumer is located
 (precedent: `hud_additional_artwork`). All round-43 flat lanes are treated
-alike. Under this ruling the 49 entries are credited; the contract scope stays
+alike. Under this ruling the 49 entries and the eight later `i8-32x32-5`
+chains are credited; the contract scope stays
 `complete-regenerable-mip-storage; no-display-list-consumer-or-runtime-activation-claim`.
 
 None of the entries is named by a display list, descriptor or table that
@@ -183,8 +190,7 @@ a different proven contract (reproduced by the reviewer from
 | `ci8-32x32-5` | 1,920 | 1108-1110, 1120-1123, 1484-1495, 1500, 1782-1785, 1882-1885, 1890, 1891, 2943, 2947, 3305, 3439, 7185 | 35 | 38,692 | 92 |
 | `ci4-64x32-5` | 1,440 | 373, 611, 1259, 1453, 1454, 2871, 3395, 7671 | 8 | 10,351 | 51 |
 | `rgba16-32x32-5` | 2,752 | 1112-1115 | 4 | 6,002 | 4 |
-| `i8-32x32-5` (not integrated, GNU gzip) | 1,408 | 273, 375, 395, 400, 507, 630, 661 | 7 | 3,815 | 0 |
-| `i8-32x32-5` (round 44, GNU gzip, container-confirmed) | 1,408 | 305 | 1 | 544 | 0 |
+| `i8-32x32-5` (round 44, GNU gzip, container-confirmed) | 1,408 | 273, 305, 375, 395, 400, 507, 630, 661 | 8 | 4,359 | 0 |
 | `ia8-32x32-5` | 1,408 | 861 | 1 | 439 | 1 |
 | `ci8-16x32-4` | 1,248 | 3304 | 1 | 911 | 1 |
 
@@ -213,7 +219,7 @@ layouts or whose level 0 is constant (a blank image fits any layout).
 
 - **No consumer.** The contract types stored data. It claims no runtime
   placement, selector, render mode or appearance.
-- **`i8-32x32-5` (not integrated) has no display-list-proven sibling of the same layout**, and
+- **`i8-32x32-5` has no display-list-proven sibling of the same layout**, and
   the bytes alone do not single out intensity. The SDK filters CI8 indices with
   the same arithmetic it uses for I8 (lines 387-409), so a CI8 chain filtered
   by the SDK's numeric rule gives identical bytes (7 of 7). The CI8 reading is excluded only by the absence of a TLUT: the payload
@@ -223,8 +229,8 @@ layouts or whose level 0 is constant (a blank image fits any layout).
   follows the numeric rule (0 of 242). The catalog holds 132 proven I8
   contracts, four of them multi-level (non-SDK tables). I8 is the reasonable
   reading, not a proven one. The level table equals the proven CI8/IA8 32x32
-  tables; IA8 is excluded by exact filtering. The seven images are capital
-  letters (E, N, O, P, S, T, U).
+  tables; IA8 is excluded by exact filtering. The seven batch-4 images are
+  capital letters (E, N, O, P, S, T, U); 305 is a serif H.
 - **Alpha weight** as stated above: fitted on siblings, unconstrained here.
 - **`rgba16-32x32-5`, `ia8-32x32-5` and `ci8-16x32-4`** rest on 4, 1 and 1
   proven siblings of the same layout; their exactness does not depend on the
@@ -246,12 +252,11 @@ layouts or whose level 0 is constant (a blank image fits any layout).
   a new manifest schema and is not integrated.
 - The 49 integrated streams are reproduced by `rzip_pack.encode_rzip_chunk`
   (zlib level 9, raw, memLevel 8), the pinned encoder for `zlib` textures.
-- The seven `i8-32x32-5` streams need the GNU gzip -9 encoder; no zlib
-  level/memLevel/strategy combination reproduces them. The lane reproduced
-  them with a host emulation of GNU gzip (542 of 542 committed `gzip` textures
-  reproduced), which is not the pinned encoder. They are left out of this
-  integration and can return as a separate change in which the pinned GNU gzip
-  1.12 of the container reproduces each stream.
+- The eight `i8-32x32-5` streams need the GNU gzip -9 encoder; no zlib
+  level/memLevel/strategy combination reproduces them. The round-43 lane
+  reproduced the seven held ones only with a host emulation of GNU gzip; in
+  round 44 the pinned GNU gzip 1.12 of the container reproduced each of the
+  eight, and `./conker build --assets` re-verifies them.
 
 No decoded payload, compressed stream, token list or patch table is an input.
 
@@ -275,3 +280,24 @@ Integration (round-43 batch `flat-ci-small+mip`, 49 zlib entries):
 - `./conker objdiff report`: the 49 units are fully matched `textures` units
   (56,395 bytes); `assets/storage/flat/unreconstructed` dropped by the same
   amount; total Data unchanged.
+
+Integration (round-44 batch 4, the seven held `i8-32x32-5` gzip entries):
+
+- Pinned-container check per ID before wiring (level regeneration from level 0
+  with `i8-32x32-5` the only regenerating layout, and GNU gzip 1.12
+  `rzip_gzip.encode_payload(payload, 9)` equal to the stored stream): all seven
+  pass. `RESOURCES` lists `('i8-32x32-5', (273, 305, 375, 395, 400, 507, 630,
+  661))`; seven `flat.yaml` raw rows become texture rows, seven `gzip` encoder
+  keys.
+- `tests/test_texture_mip_chain.py`: count 50 -> 57, the I8 row is the eight
+  IDs, the blank image is refused by each of them, and the I8 fixture is
+  admitted by exactly those eight.
+- Gates, run once on the batch-4 tree together with the TMEM-structure family:
+  `./conker test -p 'test_texture*'` 319 OK, `-p 'test_objdiff*'` 228 OK
+  (1 skipped), `-p 'test_asset_build*'` 54 OK; `./conker build --assets`
+  byte-identical US ROM (395 s); `./conker objdiff report` 0 compile errors,
+  Data matched 64,625,456 -> 64,778,545 / 65,120,512 (+153,089 = 149,274 +
+  3,815), total Data unchanged, all 81 new `flat/textures` units fully matched,
+  `assets/storage/flat/unreconstructed` 338,362 -> 185,273 bytes;
+  `./conker progress check` valid; `git diff --check` clean.
+  The seven rebuilt bundles hold five level PNGs each.

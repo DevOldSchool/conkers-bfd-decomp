@@ -1,7 +1,9 @@
 # US texture reconstruction
 
-The canonical flat YAML now selects **7,613 distinct textures**. The latest
-batch adds 74 consumer-less RGBA16/RGBA32 images whose format, geometry and
+The canonical flat YAML now selects **7,620 distinct textures**. The latest
+batch adds seven GNU gzip I8 mip chains held since round 43 (runtime 273,
+375, 395, 400, 507, 630, 661, [mip chain record](us_texture_mip_chains.md))
+and 74 consumer-less RGBA16/RGBA32 images whose format, geometry and
 TMEM row layout a measurement of their own bytes plus a per-record image
 review fix ([TMEM-structure record](us_tmem_structure_textures.md), credited
 under the maintainer ruling of 2026-12-20) to the 7,539-texture checkpoint,
@@ -51,7 +53,7 @@ Batch validation is recorded below; earlier passing checkpoints are retained.
 ## Reproducible encoder contracts and input recovery
 
 `config/texture_encoders.us.json` records the encoder choice for each of the
-7,613 selected physical streams: 7,057 use zlib raw DEFLATE and 556 use GNU gzip
+7,620 selected physical streams: 7,057 use zlib raw DEFLATE and 563 use GNU gzip
 1.12 raw DEFLATE. The first 6,865 choices were transcribed from the fully
 verified batch at the `b6a0720` checkpoint; the eleven glyph selector entries
 the 261 CI8 source images and the 144 tiled-view edge tiles (all zlib), and
@@ -59,7 +61,8 @@ the 40 unreferenced grid tiles (36 zlib, 4 gzip), the 49 regenerable mip
 chains, the 89 indexed source images, the ten proven twins, the 64x127 CI8
 image, the 47 referenced-remainder images and the 21 structured source images
 (all zlib), the I8 mip chain 305 (gzip, confirmed in the pinned
-container) and the 74 TMEM-structure images (65 zlib, 9 gzip confirmed in the
+container), the 74 TMEM-structure images (65 zlib, 9 gzip confirmed in the
+pinned container) and the seven further I8 mip chains (gzip, confirmed in the
 pinned container) were added with their own verified batches. They are committed
 source contracts, not inferred from the current compressor. The contract must cover exactly the selected YAML
 texture rows and match the reference ROM hash. A different compressor output
@@ -146,14 +149,14 @@ The selected families, deduplicated in this order, are:
 | CI8 source images without a recovered consumer | 261 |
 | Tiled-view edge tiles, preload-only, not drawn in the retail US game | 144 |
 | Unreferenced grid artwork without a runtime consumer | 40 |
-| Regenerable SDK mip chains without a recovered consumer (storage contract only) | 50 |
+| Regenerable SDK mip chains without a recovered consumer (storage contract only) | 57 |
 | Indexed source images with no recovered consumer (storage contract only) | 89 |
 | Unreferenced proven twins (payload equal to a consumer-classified twin) | 10 |
 | 64x127 CI8 source image with no recovered consumer (storage contract only) | 1 |
 | Flat-referenced remainder: descriptor, glyph-twin, heading, split, padded-row, indexed and mip-chain storage contracts | 47 |
 | Structured source images: storage property plus per-row image review (storage contract only) | 21 |
 | RGBA images read from their TMEM structure, no recovered consumer (storage contract only) | 74 |
-| **Total** | **7,613** |
+| **Total** | **7,620** |
 
 The tiled runtime catalog has 2,526 resources before deduplication: 1,822 CI4
 and 704 CI8 payloads. Two already have direct contracts. Only actual runtime
@@ -826,11 +829,15 @@ no consumer. Under the maintainer ruling of 2026-12-20 the 74 rows (65 zlib,
 nine GNU gzip streams confirmed in the pinned container) add 149,274 stored
 and 252,416 decoded bytes from 74 PNGs. All 7,539 preceding contracts remain
 selected. Details are in the [TMEM-structure record](us_tmem_structure_textures.md).
+In the same batch `texture_mip_chain` admits the seven remaining
+`i8-32x32-5` chains (273, 375, 395, 400, 507, 630, 661): each regenerates
+from level 0 and its GNU gzip stream is reproduced by the pinned container
+(3,815 stored, 9,856 decoded bytes, 35 level PNGs).
 
 ## Exact reconstruction
 
-All 7,613 texture source bundles round-trip to their complete original payloads.
-Default zlib level-9 compression reproduces 7,057 entries. The remaining 556
+All 7,620 texture source bundles round-trip to their complete original payloads.
+Default zlib level-9 compression reproduces 7,057 entries. The remaining 563
 select **GNU gzip 1.12 at level 9**; every selected encoder must reproduce the
 original compressed bytes before any output in the batch is replaced.
 
@@ -844,9 +851,9 @@ changes fail closed. This workflow does not support asset editing.
 `./conker texture-assets build` runs in the pinned toolchain container, which
 provides GNU gzip 1.12. Surveys and extraction retain host dispatch.
 
-Selected storage is **9,305,793 bytes**, with **15,969,840 decoded bytes**.
-The selection requires 9,315 PNGs. The flat archive has 7,714 nonoverlapping rows:
-7,613 rebuilt entries and 101 raw intervals. Decoded bytes and raw ranges
+Selected storage is **9,309,608 bytes**, with **15,979,696 decoded bytes**.
+The selection requires 9,350 PNGs. The flat archive has 7,714 nonoverlapping rows:
+7,620 rebuilt entries and 94 raw intervals. Decoded bytes and raw ranges
 receive no additional credit. (At the 6,865-texture checkpoint the selected
 Data denominator was 8,491,764 bytes; the published report has since been
 extended to the whole ROM, see [asset storage accounting](us_asset_storage_accounting.md).)

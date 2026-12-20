@@ -330,3 +330,14 @@ digest). The sibling late modules keep no cross-process cache either.
 **Focused gates on this commit.** `tests.test_texture_catalog` and
 `tests.test_texture_tmem_structure` 13 OK (host, 47 s);
 `texture_build.reviewed_textures` selects 7,613 textures.
+
+**Batch gates.** Run once on the batch-4 tree (this module plus the seven I8
+mip chains of the next commit): `./conker test -p 'test_texture*'` 319 OK, `-p 'test_objdiff*'` 228 OK
+(1 skipped), `-p 'test_asset_build*'` 54 OK; `./conker build --assets`
+byte-identical US ROM (395 s); `./conker objdiff report` 0 compile errors,
+Data matched 64,625,456 -> 64,778,545 / 65,120,512 (+153,089 = 149,274 +
+3,815), total Data unchanged, all 81 new `flat/textures` units fully matched,
+`assets/storage/flat/unreconstructed` 338,362 -> 185,273 bytes;
+`./conker progress check` valid; `git diff --check` clean. Every built bundle
+under `build/assets/texture-build/us/runtime/` for the 74 records equals the
+lane's reviewed bundle (74 of 74).
