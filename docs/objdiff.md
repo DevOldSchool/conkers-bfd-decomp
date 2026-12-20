@@ -759,7 +759,14 @@ the spectral units to final typed headers and complete coefficient bytes.
 The terminal alignment bits and the main-data bytes no frame can address are
 regenerated as zero by
 [MP3 terminal zero stuffing](evidence/data-layout/us_mp3_terminal_stuffing.md)
-(19,722 bytes). The last up to 255 main-data bytes, cue byte 2 (the subtype) and
+(19,722 bytes). The last up to 255 main-data bytes after the last granule, the
+fill window a further frame could still address, rebuild from one typed
+bank-wide rule (`fill_word`, `build/assets/mp3-stuffing/us/reservoir.json`;
+110,463 bytes). That fill is nonzero; its extent is proven by the 8-bit
+`main_data_begin` field width, but it has no consumer and no specification and
+its pattern is observed, not derived, so its credit is an explicit exception
+under RULING 4 (2026-12-20, maintainer), limited to this window; a window that
+does not follow the rule stays uncredited. Cue byte 2 (the subtype) and
 arbitrary stream tails stay uncredited, except the block residue credited
 under the 2026-12-20 ruling.
 
@@ -821,8 +828,8 @@ restoring it. A checkout still holding v1 cue inputs (before
 See [the native path and boundaries](evidence/data-layout/us_mp3_cue_fields.md).
 
 MP3 stream comparisons also include the [block residue](evidence/data-layout/us_mp3_block_residue.md)
-after each stream's runtime end, 129,930 bytes in 599 ranges at HEAD (125,653 in
-663 before the terminal-stuffing child), where its source
+after each stream's runtime end, 140,121 bytes in 465 ranges at HEAD (125,653 in
+663 before the terminal-stuffing child, 129,930 in 599 before the fill window), where its source
 bytes are regenerated in the same build. The family has no input; it is
 credited under the maintainer ruling of 2026-12-20 on derived fill: storage
 the game does not interpret, whose extent a consumed typed field fixes and

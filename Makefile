@@ -845,6 +845,8 @@ MP3_SPECTRAL_REQUIRED_INPUTS += $(foreach entry,$(MP3_CUE_SELECTED),$(addprefix 
 MP3_SPECTRAL_INPUTS += $(wildcard build/assets/mp3-cues/us build/assets/mp3-cues/us/* build/assets/mp3-cues/us/*/*)
 MP3_SPECTRAL_CODEC_DEPS += scripts/mp3_cue_build.py scripts/mp3_cue_codec.py scripts/model_character_alpha.py scripts/rzip_archive.py
 MP3_SPECTRAL_CODEC_DEPS += scripts/mp3_stuffing_build.py scripts/mp3_stuffing_codec.py
+MP3_SPECTRAL_REQUIRED_INPUTS += $(addprefix build/assets/mp3-stuffing/us/,manifest.json reservoir.json)
+MP3_SPECTRAL_INPUTS += $(wildcard build/assets/mp3-stuffing/us build/assets/mp3-stuffing/us/*)
 # The block residue is derived from the spans of the children above; it has no input tree.
 MP3_SPECTRAL_CODEC_DEPS += scripts/mp3_residue_build.py scripts/mp3_residue_codec.py
 $(eval $(call ASSET_FAMILY_RULES,MP3_SPECTRAL,mp3-spectral,MP3_SPECTRAL_CODEC_DEPS,scripts/mp3_spectral_build.py build-parts,$(BUILD_DIR)/audio/parts.stamp))

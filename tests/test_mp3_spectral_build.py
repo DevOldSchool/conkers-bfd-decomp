@@ -299,6 +299,33 @@ class SpectralBuildTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'terminal stuffing.*recover-spectral --entry 0'):
             build.packed_stream(self.directory, self.expected, include_partial=True, include_stuffing=True)
 
+    def test_fill_window_comes_from_the_bank_rule_and_its_edits_reach_the_build(self):
+        # RULING 4 (2026-12-20): a window that follows the fill rule is generated
+        # from build/assets/mp3-stuffing/us/reservoir.json, a source of the stream.
+        from test_mp3_stuffing import fixture as stuffing_fixture, fill
+        self.install(*stuffing_fixture(coded=9, flush=0, cue_frame=0, window=fill)[:2])
+        legacy = build.packed_stream(self.directory, self.expected, include_partial=True)
+        with self.assertRaisesRegex(build.stuffing.InputError, 'recover-stuffing'):
+            build.packed_stream(self.directory, self.expected, include_partial=True, include_stuffing=True)
+        build.stuffing.initialize(self.root, [(self.expected, self.original)])
+        rule = self.root / build.stuffing.INPUT_DIRECTORY / 'reservoir.json'
+        stuffed = build.packed_stream(self.directory, self.expected, include_partial=True, include_stuffing=True)
+        self.assertEqual(stuffed[0], self.original)
+        self.assertEqual(sum(len(b) for _, b in stuffed[1]) - sum(len(b) for _, b in legacy[1]), 33 + 255)
+        self.assertEqual(set(stuffed[2]) - set(legacy[2]),
+                         {'../../../mp3-stuffing/us/manifest.json', '../../../mp3-stuffing/us/reservoir.json'})
+        # Every byte of every physical frame is credited; only one uncredited
+        # cue byte and the unexplained tail stay outside.
+        self.assertEqual(build.report_ranges(self.original, self.expected), [[0, 80], [81, 711]])
+        before = rule.read_bytes()
+        rule.write_text(json.dumps(dict(json.loads(before), fill_word=0x0021)))
+        with self.assertRaisesRegex(ValueError, 'fill rule no longer reproduce.*recover-spectral --entry 0'):
+            build.packed_stream(self.directory, self.expected, include_partial=True, include_stuffing=True)
+        rule.write_text(json.dumps(dict(json.loads(before), tail_hex='2000')))
+        with self.assertRaisesRegex(build.stuffing.InputError, 'invalid MPEG terminal fill rule.*recover-stuffing'):
+            build.packed_stream(self.directory, self.expected, include_partial=True, include_stuffing=True)
+        self.assertEqual(json.loads(rule.read_text())['tail_hex'], '2000')
+
     def test_fresh_audit_mode_bypasses_the_span_cache_and_receipts(self):
         from test_objdiff_data_targets import object_file, targets
         self.install_stuffing_stream()

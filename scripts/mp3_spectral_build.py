@@ -96,7 +96,7 @@ def input_error(directory, expected, reason):
                       'to back up and restore typed coefficients. Original MP3 files are never replaced.')
 
 
-def input_hashes(directory, expected, *, include_metadata=False, include_cues=False):
+def input_hashes(directory, expected, *, include_metadata=False, include_cues=False, include_stuffing=False):
     try:
         hashes = asset_inputs.manifest_hashes(directory, expected, ('manifest.json', 'stream.json'), 'MPEG coefficients')
         raw = raw_relative_name(expected['entry'])
@@ -115,8 +115,13 @@ def input_hashes(directory, expected, *, include_metadata=False, include_cues=Fa
                 relative = cues.relative_directory(expected['entry'])
                 hashes.update({(relative / name).as_posix(): digest for name, digest in
                                cues.input_hashes(directory / relative, reviewed[0]).items()})
+        # The bank fill rule is a source only of streams whose fill window is credited.
+        if include_stuffing and stuffing.reviewed_stream((directory / raw).read_bytes(), expected)['window']:
+            relative = stuffing.RELATIVE_DIRECTORY
+            hashes.update({(relative / name).as_posix(): digest for name, digest in
+                           stuffing.input_hashes(directory / relative).items()})
         return hashes
-    except (metadata.InputError, cues.InputError):
+    except (metadata.InputError, cues.InputError, stuffing.InputError):
         raise
     except (OSError, ValueError) as error:
         raise input_error(directory, expected, str(error)) from error
@@ -196,7 +201,8 @@ def packed_stream(directory, expected, *, include_partial=False, cache_directory
                   include_stuffing=False, include_residue=False):
     if include_residue and not include_partial:
         raise ValueError('block residue is derived from the regenerated stream spans')
-    before = input_hashes(directory, expected, include_metadata=include_metadata, include_cues=include_cues)
+    sources = dict(include_metadata=include_metadata, include_cues=include_cues, include_stuffing=include_stuffing)
+    before = input_hashes(directory, expected, **sources)
     try:
         records = json.loads((directory / 'stream.json').read_text())
         spans = encoded_spans(records, expected, before, include_partial, cache_directory)
@@ -226,8 +232,11 @@ def packed_stream(directory, expected, *, include_partial=False, cache_directory
                 spans = metadata.codec.merge([*spans, *extra])
         if include_stuffing:
             # Zero stuffing after the last granule comes from the same typed
-            # frames and has no source of its own; merge rejects any overlap.
-            extra = stuffing.packed_tail(stuffing.reviewed_stream(original, expected), records)
+            # frames; a credited fill window also from the bank fill rule
+            # (RULING 4). Merge rejects any overlap.
+            reviewed = stuffing.reviewed_stream(original, expected)
+            rule = stuffing.load_rule(directory / stuffing.RELATIVE_DIRECTORY) if reviewed['window'] else None
+            extra = stuffing.packed_tail(reviewed, records, rule)
             spans = metadata.codec.merge([*spans, *extra])
         if include_residue:
             # Keep this the last child. It has no input of its own: every byte repeats a
@@ -239,16 +248,16 @@ def packed_stream(directory, expected, *, include_partial=False, cache_directory
         packed = bytearray(original)
         if len(packed) != expected['rom_end'] - expected['rom_start']:
             raise ValueError('original MP3 input extent changed')
-        # Only excluded cue fields, reservoir stuffing, tag fill and their residue copies come from this backing.
+        # Only excluded cue fields, uncredited reservoir bytes, tag fill and their residue copies come from this backing.
         for start, payload in spans:
             packed[start:start + len(payload)] = payload
         if sha256(packed) != expected['original_sha256']:
             raise ValueError('MPEG coefficients no longer reconstruct original stream bytes')
-    except (metadata.InputError, cues.InputError):
+    except (metadata.InputError, cues.InputError, stuffing.InputError):
         raise
     except (OSError, ValueError) as error:
         raise input_error(directory, expected, str(error)) from error
-    if input_hashes(directory, expected, include_metadata=include_metadata, include_cues=include_cues) != before:
+    if input_hashes(directory, expected, **sources) != before:
         raise ValueError('MPEG inputs changed during packing')
     return bytes(packed), spans, before
 
@@ -311,10 +320,13 @@ def build_parts(root=ROOT, entries=None):
     # Initialize the established raw inputs only through their existing builder;
     # it preserves existing files. These inputs back uncredited holes only.
     mp3_bank.build_bank(root / 'build/assets/mp3-bank/us', root / 'build/us/audio/asset_bank_16.bin')
+    # One fill rule serves the whole bank: publish it before any stream worker starts.
+    stuffing.initialize(root, selected)
     with ProcessPoolExecutor(max_workers=job_count()) as workers:
         candidates = list(workers.map(prepare_candidate, ((root, e, raw) for e, raw in selected)))
     asset_inputs.check_batch_sources(candidates,
-        lambda directory, expected: input_hashes(directory, expected, include_metadata=True, include_cues=True), 'MPEG spectral')
+        lambda directory, expected: input_hashes(directory, expected, include_metadata=True, include_cues=True,
+                                                 include_stuffing=True), 'MPEG spectral')
     proofs, receipts = [], {}
     for expected, directory, packed, hashes in candidates:
         name = part_name(expected['entry'])
