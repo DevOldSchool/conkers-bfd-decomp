@@ -90,7 +90,7 @@ class MetadataBuildTests(unittest.TestCase):
         linked.parent.mkdir(parents=True); linked.write_bytes(object_file([('.data',1,3,packed)]))
         with patch.object(targets, 'ROOT', self.root):
             unit, _ = targets.prepare_mp3_spectral_stream(self.original, self.expected, output=self.root/'report')
-            self.assertEqual(unit['report_data_bytes'], 414+33+8+104)
+            self.assertEqual(unit['report_data_bytes'], 414+33+9+104)
             self.assertEqual(len(unit['source_inputs']), 7)
             for at in (self.offset+10, len(packed)-1):
                 changed = bytearray(packed); changed[at] ^= 1

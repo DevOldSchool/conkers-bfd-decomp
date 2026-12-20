@@ -814,16 +814,16 @@ the 524 real pointers retain symbolic references. Exact byte-array extents keep
 string alignment outside the string symbols. INFO placements preserve the
 original runtime backing and leave complete data unchanged.
 
-MP3 stream comparisons also include eight reconstructed bytes
-per reviewed animation cue, composed with the existing spectral and metadata spans.
+MP3 stream comparisons also include all nine bytes
+of each reviewed animation cue, composed with the existing spectral and metadata spans.
 Editable `build/assets/mp3-cues/us/<entry>/commands.json` files store typed
-actions, duration numerators and the unread delimiter as the named field
-`unconsumed_delimiter` (RULING 3, 2026-12-20); the unconsumed subtype byte
-remains excluded;
+actions, duration numerators, the unread delimiter as the named field
+`unconsumed_delimiter` (RULING 3, 2026-12-20) and the unread subtype as
+`unconsumed_subtype` (RULING 4, 2026-12-20; credit rests on that ruling);
 missing or edited sources fail without overwrite. Explicit
 `./conker mp3-assets recover-cues --entry <id>` backs up that cue child before
-restoring it. A checkout still holding v1 cue inputs (before
-`conker-mp3-l-command-fields-v2`) migrates in one step: delete
+restoring it. A checkout still holding v1 or v2 cue inputs (before
+`conker-mp3-l-command-fields-v3`) migrates in one step: delete
 `build/assets/mp3-cues/us` and the next asset build regenerates it.
 See [the native path and boundaries](evidence/data-layout/us_mp3_cue_fields.md).
 

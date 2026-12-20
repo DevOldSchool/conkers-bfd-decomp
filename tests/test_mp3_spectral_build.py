@@ -247,11 +247,11 @@ class SpectralBuildTests(unittest.TestCase):
             unit, item = targets.prepare_mp3_spectral_stream(self.original, self.expected, output=output)
             # Frame 4 is completed by its shared byte and zero stuffing, which
             # runs five bytes into frame 5. Later frames keep typed prefixes only.
-            self.assertEqual(unit['rom_ranges'], [[6, 86], [87, 423], [483, 496], [561, 574], [639, 652]])
-            self.assertEqual(unit['report_data_bytes'], 455)
+            self.assertEqual(unit['rom_ranges'], [[6, 423], [483, 496], [561, 574], [639, 652]])
+            self.assertEqual(unit['report_data_bytes'], 456)
             self.assertTrue(unit['complete'])
             self.assertNotIn('rom_start', unit)
-            wanted = (self.original[:80] + self.original[81:417] + self.original[477:490]
+            wanted = (self.original[:417] + self.original[477:490]
                       + self.original[555:568] + self.original[633:646])
             self.assertEqual(self.original[371:399] + self.original[412:417], b'\xf0' + bytes(32))
             # The 255 bytes a further frame could address are raw holes.
@@ -314,9 +314,9 @@ class SpectralBuildTests(unittest.TestCase):
         self.assertEqual(sum(len(b) for _, b in stuffed[1]) - sum(len(b) for _, b in legacy[1]), 33 + 255)
         self.assertEqual(set(stuffed[2]) - set(legacy[2]),
                          {'../../../mp3-stuffing/us/manifest.json', '../../../mp3-stuffing/us/reservoir.json'})
-        # Every byte of every physical frame is credited; only one uncredited
-        # cue byte and the unexplained tail stay outside.
-        self.assertEqual(build.report_ranges(self.original, self.expected), [[0, 80], [81, 711]])
+        # Every byte of every physical frame is credited, the cue subtype included
+        # (RULING 4); only the unexplained tail stays outside.
+        self.assertEqual(build.report_ranges(self.original, self.expected), [[0, 711]])
         before = rule.read_bytes()
         rule.write_text(json.dumps(dict(json.loads(before), fill_word=0x0021)))
         with self.assertRaisesRegex(ValueError, 'fill rule no longer reproduce.*recover-spectral --entry 0'):
