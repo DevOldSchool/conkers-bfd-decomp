@@ -758,11 +758,13 @@ control inputs remain intact, and the two families share the actual linked
 bank object while claiming disjoint ranges.
 
 [Animation programs](evidence/data-layout/us_animation_programs.md) add a
-third bank-0F child, `animation-programs/`, for 49 more entries (38,685 stored
+third bank-0F child, `animation-programs/`, for 51 more entries (59,506 stored
 bytes): behavior programs filled to whole five-byte records, present but empty
-behavior maps, and event streams no route points at (maintainer ruling
-2026-12-20). It composes into the same linked bank object with disjoint ranges;
-entries 0, 21, 40, 119 and 128 stay in bank 0F unreconstructed storage.
+behavior maps, event streams no route points at, route pointers to a later
+record of a stream, and collision byte `+33` as the named `unconsumed_33` field
+(maintainer ruling 2026-12-20). It composes into the same linked bank object
+with disjoint ranges; entries 21, 40 and 119 stay in bank 0F unreconstructed
+storage.
 
 [MP3 directory and alignment](evidence/data-layout/us_mp3_layout.md) reconstructs
 462 index records and 368 minimal zero-fill spans through the actual index and

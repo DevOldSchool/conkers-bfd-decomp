@@ -13,11 +13,18 @@ collision-control families.  Offsets, sentinels, fill and alignment are
 derived; no unknown tail, original compressed byte or per-entry recipe is
 retained.
 
+Two rarer native facts are optional keys, present only when nonzero so that
+each stored form has one typed form:
+
+* ``unconsumed_33`` on a collision record: byte +33, which no native code
+  loads (maintainer ruling 2026-12-20, pointer-flow audit in the collision
+  and animation-program evidence records),
+* ``event_record`` on a route: the record index inside its stream that the
+  route's event pointer names, when that is not the stream's first record.
+
 Deliberately unsupported, and rejected by both directions:
 
-* a nonzero collision byte +33 (no established consumer; see the
-  collision-control evidence record),
-* a route event pointer that is not the first record of a stream,
+* a route event pointer that is not on a record of a stream,
 * a behavior program that no behavior-map record points to,
 * an action table that the header does not link.
 """
@@ -42,6 +49,8 @@ ROUTE_SENTINEL = 999
 EVENT_SENTINEL = 999.0
 ACTION_SIZE = 24
 RECORD_FIELDS = ('format', 'routes', 'events', 'actions', 'collisions', 'programs', 'behaviors')
+COLLISION_SIZE = 40
+UNCONSUMED_COLLISION_BYTE = 33
 
 
 def integer(value, bits):
@@ -139,8 +148,7 @@ def encode(record):
         if behaviors is None:
             raise ValueError('collision records require a behavior map boundary')
         collision_offset = len(out)
-        # The collision codec has no field for byte +33 and writes it as zero.
-        out.extend(collision_codec.encode(collisions))
+        out.extend(encode_collisions(collisions))
     if programs and behaviors is None:
         raise ValueError('behavior programs require a behavior map')
     program_offsets = []
@@ -163,16 +171,29 @@ def encode(record):
         if len(used_programs) != len(programs):
             raise ValueError('unreferenced behavior program')
     for index, route in enumerate(routes):
-        fields(route, ('descriptor', 'duration_index', 'event'))
+        if type(route) is not dict or 'event_record' not in route:
+            fields(route, ('descriptor', 'duration_index', 'event'))
+            position = 0
+        else:
+            fields(route, ('descriptor', 'duration_index', 'event', 'event_record'))
+            position = integer(route['event_record'], 32)
+            if not position:
+                raise ValueError('animation route event_record is written only when nonzero')
         descriptor = integer(route['descriptor'], 16)
         if descriptor & 1 or descriptor == ROUTE_SENTINEL:
             raise ValueError('animation route descriptor is not an even native segment')
         event = route['event']
         pointer = 0
-        if event is not None:
+        if event is None:
+            if position:
+                raise ValueError('animation route has an event record without a stream')
+        else:
             if integer(event, 32) >= len(events):
                 raise ValueError('animation event reference is outside the table')
-            pointer = event_offsets[event]
+            # The sentinel is a record of the stream too, so it may be named.
+            if position > len(events[event]):
+                raise ValueError('animation route event record is outside its stream')
+            pointer = event_offsets[event] + position * 12
         struct.pack_into('>HHI', out, 16 + index * 8, descriptor,
                          integer(route['duration_index'], 16), pointer)
     struct.pack_into('>HHI', out, 16 + len(routes) * 8, ROUTE_SENTINEL, 0, 0)
@@ -180,6 +201,39 @@ def encode(record):
                      action_offset, len(actions) * ACTION_SIZE)
     align(out, 16)
     return bytes(out)
+
+
+def encode_collisions(collisions):
+    plain, unconsumed = [], []
+    for original in sequence(collisions):
+        if type(original) is not dict:
+            raise ValueError('collision response requires a typed record')
+        value = 0
+        if 'unconsumed_33' in original:
+            value = integer(original['unconsumed_33'], 8)
+            if not value:
+                raise ValueError('collision unconsumed_33 is written only when nonzero')
+        plain.append({key: item for key, item in original.items() if key != 'unconsumed_33'})
+        unconsumed.append(value)
+    out = bytearray(collision_codec.encode(plain))
+    for index, value in enumerate(unconsumed):
+        out[index * COLLISION_SIZE + UNCONSUMED_COLLISION_BYTE] = value
+    return bytes(out)
+
+
+def decode_collisions(data):
+    if not data or len(data) % COLLISION_SIZE:
+        raise ValueError('invalid collision response extent')
+    plain = bytearray(data)
+    values = []
+    for start in range(0, len(data), COLLISION_SIZE):
+        values.append(plain[start + UNCONSUMED_COLLISION_BYTE])
+        plain[start + UNCONSUMED_COLLISION_BYTE] = 0
+    records = collision_codec.decode(bytes(plain))
+    for record, value in zip(records, values):
+        if value:
+            record['unconsumed_33'] = value
+    return records
 
 
 def decode_stream(data, cursor, limit):
@@ -285,16 +339,20 @@ def decode_record(data):
     while cursor < event_limit:
         if event_limit == len(data) and len(data) - cursor < 16 and not any(data[cursor:]):
             break
-        stream_ids[cursor - 16] = len(events)
+        start = cursor
         stream, cursor = decode_stream(data, cursor, event_limit)
+        for position in range(len(stream) + 1):
+            stream_ids[start - 16 + position * 12] = (len(events), position)
         events.append(stream)
     for route, pointer in zip(routes, pointers):
         if not pointer:
             route['event'] = None
         elif pointer in stream_ids:
-            route['event'] = stream_ids[pointer]
+            route['event'], position = stream_ids[pointer]
+            if position:
+                route['event_record'] = position
         else:
-            raise ValueError('animation route event pointer is not the start of an event stream')
+            raise ValueError('animation route event pointer is not a record of an event stream')
     actions = []
     if action_offset:
         if action_offset != cursor or cursor + action_size > (after_actions or len(data)):
@@ -305,8 +363,7 @@ def decode_record(data):
     if collision_offset:
         if collision_offset != cursor or not program_area or cursor >= program_area:
             raise ValueError('collision table is not contiguous or has no behavior boundary')
-        # Rejects a nonzero byte +33.
-        collisions = collision_codec.decode(data[cursor:program_area])
+        collisions = decode_collisions(data[cursor:program_area])
         cursor = program_area
     programs, program_ids = [], {}
     for index, start in enumerate(program_starts):

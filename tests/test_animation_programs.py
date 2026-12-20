@@ -126,28 +126,40 @@ class AnimationProgramCodecTests(unittest.TestCase):
         behavior, collision, action, action_size = struct.unpack_from('>4I', data)
         stream = 16 + 3 * 8
 
-        # Collision byte +33: no field can write it and a stored nonzero value is refused.
+        # Collision byte +33 (no native load): only the named unconsumed_33 field
+        # writes it, present exactly when the stored byte is nonzero.
         self.assertEqual(data[collision + 33], 0)
+        self.assertNotIn('unconsumed_33', codec.decode(data)['collisions'][0])
         changed = bytearray(data)
         changed[collision + 33] = 14
-        with self.assertRaisesRegex(ValueError, 'no established consumer'):
-            codec.decode(bytes(changed))
-        for name in ('unread_33', 'pad21', 'byte_33'):
+        decoded = codec.decode(bytes(changed))
+        self.assertEqual(decoded['collisions'][0]['unconsumed_33'], 14)
+        self.assertEqual(codec.encode(decoded), bytes(changed))
+        for name, value in (('unread_33', 14), ('pad21', 14), ('byte_33', 14), ('unconsumed_33', 0),
+                            ('unconsumed_33', 256), ('unconsumed_33', True)):
             edited = controls()
-            edited['collisions'][0][name] = 14
-            with self.subTest(field=name), self.assertRaises(ValueError):
+            edited['collisions'][0][name] = value
+            with self.subTest(field=name, value=value), self.assertRaises(ValueError):
                 codec.encode(edited)
 
-        # A route pointer into the middle of a stream (or off the record grid).
-        for delta in (12, 6, 24):
+        # A route pointer to a later record of a stream is the named event_record;
+        # off the record grid or past the sentinel is refused.
+        changed = bytearray(data)
+        struct.pack_into('>I', changed, 16 + 8 + 4, stream + 24 + 12 - 16)
+        decoded = codec.decode(bytes(changed))
+        self.assertEqual(decoded['routes'][1], {'descriptor': 6, 'duration_index': 2, 'event': 1, 'event_record': 1})
+        self.assertEqual(codec.encode(decoded), bytes(changed))
+        for delta in (6, 30):
             changed = bytearray(data)
             struct.pack_into('>I', changed, 16 + 8 + 4, stream + 24 + delta - 16)
-            with self.subTest(delta=delta), self.assertRaisesRegex(ValueError, 'not the start of an event stream'):
+            with self.subTest(delta=delta), self.assertRaisesRegex(ValueError, 'not a record of an event stream'):
                 codec.decode(bytes(changed))
-        edited = controls()
-        edited['routes'][1].update(event=1, event_first=1)
-        with self.assertRaises(ValueError):
-            codec.encode(edited)
+        for route in ({'event': 1, 'event_record': 0}, {'event': 1, 'event_record': 3},
+                      {'event': None, 'event_record': 1}, {'event': 1, 'event_first': 1}):
+            edited = controls()
+            edited['routes'][1].update(route)
+            with self.subTest(route=route), self.assertRaises(ValueError):
+                codec.encode(edited)
 
         # An action record the header does not link is not found by position.
         changed = bytearray(data)
@@ -226,6 +238,7 @@ class AnimationProgramCodecTests(unittest.TestCase):
             lambda r: r['programs'].append([]),
             lambda r: r['behaviors'][0].update(program=2),
             lambda r: r['collisions'][0].update(unread_33=0),
+            lambda r: r['collisions'][0].update(unconsumed_33=0),
             lambda r: r.update(action_table_linked=True),
             lambda r: r.update(format='animation-control-native-v1'),
             lambda r: r.update(format='animation-control-native-v2-extended'),
@@ -275,16 +288,18 @@ class AnimationProgramEntrySetTests(unittest.TestCase):
     def test_reviewed_entry_sets(self):
         groups = (inputs.ENTRIES, tuple(inputs.EXCLUDED), inputs.collision_control_inputs.ENTRIES,
                   animation_control_build.BANKS[15])
-        self.assertEqual([len(group) for group in groups], [49, 5, 16, 82])
+        self.assertEqual([len(group) for group in groups], [51, 3, 16, 82])
         self.assertEqual(len(set().union(*groups)), 152)  # Every stored bank-0F entry, each in one group.
         self.assertEqual(list(inputs.ENTRIES), sorted(inputs.ENTRIES))
-        self.assertEqual(sorted(inputs.EXCLUDED), [0, 21, 40, 119, 128])
+        self.assertEqual(sorted(inputs.EXCLUDED), [21, 40, 119])
         self.assertLessEqual(set(inputs.FACTS), set(inputs.ENTRIES))
         self.assertEqual(sorted(index for index, found in inputs.FACTS.items() if found == ('empty_behavior_map',)), [36, 48])
         self.assertEqual(sorted(index for index, found in inputs.FACTS.items() if 'unreferenced_event_stream' in found),
-                         [16, 52, 56, 58, 75, 81, 83, 88, 96, 165])
-        self.assertEqual(sorted(index for index, found in inputs.FACTS.items() if 'zero_event_record' in found), [83, 165])
-        self.assertEqual(len(inputs.FACTS), 12)
+                         [0, 16, 52, 56, 58, 75, 81, 83, 88, 96, 128, 165])
+        self.assertEqual(sorted(index for index, found in inputs.FACTS.items() if 'zero_event_record' in found), [0, 83, 128, 165])
+        for fact in ('interior_event_record', 'unconsumed_collision_byte'):
+            self.assertEqual(sorted(index for index, found in inputs.FACTS.items() if fact in found), [0, 128])
+        self.assertEqual(len(inputs.FACTS), 14)
 
 
 class AnimationProgramInputTests(unittest.TestCase):
@@ -356,6 +371,10 @@ class AnimationProgramInputTests(unittest.TestCase):
         edited = deepcopy(records)
         edited['1']['collisions'][0]['unread_33'] = 14
         with self.assertRaisesRegex(ValueError, 'unknown or missing fields'):
+            inputs.encode_sources(manifest, edited)
+        edited = deepcopy(records)
+        edited['1']['collisions'][0]['unconsumed_33'] = 14  # Valid storage, but not a reviewed fact of this entry.
+        with self.assertRaisesRegex(ValueError, 'facts differ'):
             inputs.encode_sources(manifest, edited)
         edited = deepcopy(records)
         edited['1']['format'] = 'animation-control-native-v2-extended'

@@ -25,13 +25,17 @@ DIRECTORY = Path('animation-programs')
 # streams no route points at, or a present, empty behavior map (see FACTS).
 # 'zero_event_record' marks the two identical entries whose unreferenced stream
 # holds all-zero records (time 0.0, id 0, parameter 0: no callback natively).
-ENTRIES = (5, 8, 10, 15, 16, 18, 22, 32, 33, 36, 37, 41, 43, 48, 52, 54, 56, 58, 60, 68, 70,
+# Entries 0 and 128 also expose collision byte +33 as 'unconsumed_33' (no
+# native load, maintainer ruling 2026-12-20) and two route event pointers that
+# name a record inside their stream ('event_record').
+ENTRIES = (0, 5, 8, 10, 15, 16, 18, 22, 32, 33, 36, 37, 41, 43, 48, 52, 54, 56, 58, 60, 68, 70,
            71, 74, 75, 76, 79, 80, 81, 83, 87, 88, 90, 91, 94, 96, 105, 109, 113, 121, 123,
-           131, 140, 142, 146, 147, 149, 154, 155, 165)
+           128, 131, 140, 142, 146, 147, 149, 154, 155, 165)
 # Reviewed native facts beyond record fill.  An entry must show exactly the
 # facts listed here (none when absent), so an edit or a ROM difference cannot
 # silently move an entry into a less constrained class.
 FACTS = {
+    0: ('interior_event_record', 'unconsumed_collision_byte', 'unreferenced_event_stream', 'zero_event_record'),
     16: ('unreferenced_event_stream',),
     36: ('empty_behavior_map',),
     48: ('empty_behavior_map',),
@@ -43,14 +47,14 @@ FACTS = {
     83: ('unreferenced_event_stream', 'zero_event_record'),
     88: ('unreferenced_event_stream',),
     96: ('unreferenced_event_stream',),
+    128: ('interior_event_record', 'unconsumed_collision_byte', 'unreferenced_event_stream', 'zero_event_record'),
     165: ('unreferenced_event_stream', 'zero_event_record'),
 }
 # Bank-0F entries that stay unreconstructed: each needs a native fact this
 # family does not accept (see the evidence record).  Listed so the bank
 # composition is checked, not so that they can be enabled.
-EXCLUDED = {0: 'collision byte +33 is nonzero', 21: 'action record the header does not link',
-            40: 'behavior program without a map record', 119: 'behavior program without a map record',
-            128: 'collision byte +33 is nonzero'}
+EXCLUDED = {21: 'action record the header does not link',
+            40: 'behavior program without a map record', 119: 'behavior program without a map record'}
 # Consumers not already guarded by the parent and collision families: the two
 # remaining functions that receive a collision record pointer.
 CODE_SPANS = ((0x1505C1E4, 1524, '6c1a611855d77324c703fd0a9d47932094e18333'),
@@ -87,6 +91,10 @@ def facts(record):
         found.add('unreferenced_event_stream')
     if record['behaviors'] == []:
         found.add('empty_behavior_map')
+    if any('event_record' in route for route in record['routes']):
+        found.add('interior_event_record')
+    if any('unconsumed_33' in collision for collision in record['collisions']):
+        found.add('unconsumed_collision_byte')
     if any(not event['frame'] and not event['opcode'] and not event['argument']
            for stream in record['events'] for event in stream):
         found.add('zero_event_record')

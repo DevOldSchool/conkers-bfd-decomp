@@ -2,16 +2,22 @@
 
 Bank `0F` holds 152 stored entries. The [animation-control](us_animation_control_reconstruction.md)
 and [collision-control](us_collision_controls.md) families rebuild 98 of them.
-This family rebuilds **49 more entries / 38,685 stored bytes** from the same
-native records. Five entries (22,539 stored bytes) stay unreconstructed.
+This family rebuilds **51 more entries / 59,506 stored bytes** from the same
+native records. Three entries (1,718 stored bytes) stay unreconstructed.
 
 | Group | Entries | Stored bytes |
 | --- | ---: | ---: |
 | Record fill only | 37 | 26,480 |
 | Record fill + event streams no route points at | 10 | 12,141 |
 | Present, empty behavior map | 2 | 64 |
-| **Rebuilt** | **49** | **38,685** |
-| Left unreconstructed (entries 0, 21, 40, 119, 128) | 5 | 22,539 |
+| Record fill + unreferenced streams + unconsumed collision byte `+33` + interior event records (entries 0, 128) | 2 | 20,821 |
+| **Rebuilt** | **51** | **59,506** |
+| Left unreconstructed (entries 21, 40, 119) | 3 | 1,718 |
+
+The first batch credited 49 entries (38,685 bytes); entries 0 and 128 were
+added in a second commit (see [Entries 0 and 128](#entries-0-and-128)). Unless
+a section says otherwise, the validation figures below are those of the first
+49 entries.
 
 ## Credit ruling (maintainer, 2026-12-20)
 
@@ -22,9 +28,10 @@ ten entries that hold them (16, 52, 56, 58, 75, 81, 83, 88, 96, 165; 12,141
 stored bytes) are credited with the rest of the family. Those streams stay in
 the record's `events` list with no route index pointing at them; the inputs
 module pins the fact per entry (`unreferenced_event_stream`), so no other
-entry can gain one by editing. The same ruling covers collision byte `+33`
-(entries 0 and 128); this family does not use it, and those entries stay
-unreconstructed here.
+entry can gain one by editing. The same ruling covers collision byte `+33`,
+which entries 0 and 128 expose as the named field `unconsumed_33`; it amends
+the [collision-control record](us_collision_controls.md)'s earlier rule that
+the byte is not exposed.
 
 The earlier "complete zero instructions remain explicit" reading of the
 [animation-control record](us_animation_control_reconstruction.md) is
@@ -113,8 +120,8 @@ program region of all 152 bank-0F entries**:
 
 The rule has no free parameter. Of the 339 programs whose fill exceeds minimal
 alignment, 244 are in the entries rebuilt here, 44 are in the 98 entries the
-earlier families rebuild, and the rest are in the five entries left
-unreconstructed. The two exceptions are one region each in entries 40 and 119
+earlier families rebuild, and the rest are in the five entries the first batch
+left unreconstructed. The two exceptions are one region each in entries 40 and 119
 (identical entries, left unreconstructed).
 
 **No native code computes the fill, and none executes it.** 1,047 of the 1,052
@@ -160,10 +167,11 @@ codec, with twelve-byte records closed by the `999.0` record:
 | 152 | 151 | 1,316 | 1,464 | 1,460 | 4 | 0 |
 
 The untiled entry is 21 and the four interior pointers are in entries 0 and
-128; all three are left unreconstructed. In the other 149 entries the event
+128; entry 21 stays unreconstructed and entries 0 and 128 are rebuilt with
+the named `event_record` (see [Entries 0 and 128](#entries-0-and-128)). In the other 149 entries the event
 area is nothing but complete streams, and every route pointer is the start of
 one. 31 streams in 12 entries have no route; 17 of them (53 events) are in the
-ten entries rebuilt here, the rest in entries 0 and 128.
+ten entries of the first batch, the rest in entries 0 and 128.
 
 The codec therefore decodes the area as consecutive sentinel-terminated
 streams and lets routes reference them by index. For the 17 streams:
@@ -189,7 +197,7 @@ part: their one unreferenced stream begins with four all-zero records
 (time 0.0, id 0, parameter 0) before five real events. `func_1506AD30` treats
 id 0 as "no callback", so these are valid native records on the record grid
 inside a terminated stream, but the only route-referenced all-zero records in
-the bank are in entries 0 and 128, which this family does not rebuild. The
+the bank are in entries 0 and 128 (rebuilt in the second commit). The
 inputs module pins this as its own reviewed fact (`zero_event_record`), so no
 other entry may contain such a record.
 
@@ -228,7 +236,7 @@ process that reads only those JSON files, and compares them with the ROM:
 49 spans, 38,685 bytes, all equal, all inside the lane's unreconstructed
 ranges; SHA-256 of the claimed bytes
 `f7b7e970ca8fa354ee15b24594cd93cc045681334088ff06c0cb409aa538aaf5`. It also
-checks that the codec refuses each of the five entries left unreconstructed
+checks that the codec refuses each of the five entries the first batch left unreconstructed
 and that claim plus remainder is the whole lane (61,224 bytes).
 
 `audit.py` uses a reader written separately from the codec that follows the
@@ -254,22 +262,46 @@ composition (49 + 5 + 16 + 82 = 152 entries).
 ## Entries left unreconstructed
 
 The codec has no path that accepts them; `verify.py` and the unit tests check
-each refusal.
+each refusal. They are dead records that no ruling covers.
 
 | Entries | Stored bytes | Native fact | Why it is not rebuilt |
 | --- | ---: | --- | --- |
-| 0, 128 | 20,821 | Collision record 7 has byte `+33` = 14; two routes point six records into a stream | Byte `+33` has no established consumer. The collision-control record rules that it is "neither called padding nor exposed as an editable opaque field". |
 | 40, 119 | 1,006 | One map-bounded region holds two programs; no map record points at the second | Nothing in native storage locates the second program. |
 | 21 | 712 | 24 bytes shaped like one action record, with header words 2 and 3 zero | The header says there is no action table and no consumer reads the bytes. |
 
-For a later ruling on byte `+33`, `byte33_flow.py` (not part of this claim)
-follows the collision table pointer through the machine code of the five
+## Entries 0 and 128
+
+The two entries are identical (10,405 and 10,416 stored bytes; 20,821 in all).
+Besides record fill and unreferenced event streams, each has two native facts
+no other bank-0F entry has, both now typed:
+
+- Collision record 7 stores 14 at byte `+33`. The codec exposes it as
+  `unconsumed_33` on that record, a key written only when the byte is nonzero,
+  so every stored form has one typed form; an explicit zero, a value outside
+  `0..255` or any other extra key is refused. The 40-byte collision layout of
+  the [collision-control codec](us_collision_controls.md) is otherwise reused
+  unchanged, and that family still rejects a nonzero `+33` for its own entries.
+- Routes 237 and 718 point six records into their stream. The consumer reads a
+  route's event pointer as the first record to process, so the pointer is
+  consumer-defined; the codec writes it as `event_record: 6` (a key written
+  only when nonzero). Pointers off the twelve-byte record grid, past the
+  stream's sentinel or between streams are refused.
+
+The inputs module pins both facts (`unconsumed_collision_byte`,
+`interior_event_record`) to entries 0 and 128 only, together with
+`unreferenced_event_stream` and `zero_event_record`, so no other entry can
+gain them by editing. Both entries re-encode to the stored bytes and the
+bounded DEFLATE encoder reproduces both stored streams.
+
+The credit rests on maintainer ruling 3 (2026-12-20) and on this pointer-flow
+audit: `byte33_flow.py` follows the collision table pointer through the machine code of the five
 functions that can hold it (`0x1505C1A4`, `0x1505D024`, `0x1505C7D8`,
 `0x1505C1E4`, `0x1505B9C4`). The pointer is only copied, added to a register,
 spilled to the function's own frame and passed among those five functions; it
 is read at exactly the 15 fields of the collision-control record, with the
-reviewed widths, and never at `+33`. Limits of that audit are listed in
-`RESULT.md`.
+reviewed widths, and never at `+33`. The audit is static: the index added to
+the pointer (`x * 40`) was read by hand at nine sites, and an out-of-bounds read
+through a callback's one-byte local argument is not excluded.
 
 ## Not established
 
@@ -294,3 +326,16 @@ and complete Data bytes (`assets/animation-programs/bank0F`), producing
 **64,295,624 / 65,120,512** matched Data; bank 0F unreconstructed storage fell
 from 61,224 to 22,539 bytes, and the Data denominator and Code measures were
 unchanged. Progress and whitespace checks passed.
+
+Entries 0 and 128 were integrated in a second commit on the same day under
+ruling 3. Focused Docker tests passed (`test_animation_programs` 14 with the
+`unconsumed_33` and `event_record` round-trip and refusal cases,
+`test_collision_control*` 7, `test_animation_control*` 7, `test_objdiff*` 228
+with one skip). After `./conker animation-control recover --bank 0F` the next
+build republished the children; the parent, collision-control and bank-index
+inputs were byte-identical to the backup and the 49 earlier program records
+unchanged. `./conker build --assets` reproduced the US ROM byte for byte.
+Native objdiff added exactly 20,821 matched and complete Data bytes
+(`assets/animation-programs/bank0F` 59,506), producing **64,316,445 /
+65,120,512** matched Data; bank 0F unreconstructed storage fell to 1,718 bytes
+(entries 21, 40 and 119). Progress and whitespace checks passed.

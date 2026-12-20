@@ -267,7 +267,7 @@ record when extending the same claim.
 - [US save-field widths](us_save_field_widths.md): 69 native save/load bit widths, with trailing storage excluded.
 - [US camera tracks](us_camera_tracks.md): four native six-float delta streams with fresh compression.
 - [US collision-control subset](us_collision_controls.md): 16 bank-0F entries with 42 typed response records; unresolved byte 33 is constrained to zero, and other entries remain excluded.
-- [US animation programs](us_animation_programs.md): 49 more bank-0F entries (38,685 bytes) with record-granular behavior fill, present empty behavior maps and unreferenced event streams (maintainer ruling 2026-12-20); entries 0, 21, 40, 119 and 128 remain excluded.
+- [US animation programs](us_animation_programs.md): 51 more bank-0F entries (59,506 bytes) with record-granular behavior fill, present empty behavior maps, unreferenced event streams, interior event records and the unconsumed collision byte `+33` (maintainer ruling 2026-12-20); entries 21, 40 and 119 remain excluded.
 - [US MP3 directory and alignment](us_mp3_layout.md): 462 typed index records and 368 generated minimal alignment spans, compared through their actual linker objects.
 - [US menu text](us_menu_text.md): 438 editable strings, four named inline icon codes, derived string alignment and a typed nested directory.
 - [US dialogue](us_dialogue.md): language directories, pages with native renderer controls and 16-bit audio IDs, with fresh compression and separate external gaps.
