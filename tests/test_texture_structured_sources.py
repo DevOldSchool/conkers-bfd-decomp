@@ -1,5 +1,6 @@
 """Structured flat source images must be pinned, property-proven and exactly reversible."""
 import hashlib
+import json
 import struct
 from pathlib import Path
 from types import SimpleNamespace
@@ -81,6 +82,7 @@ class LoadTests(unittest.TestCase):
                   'game_start': 0, 'game_end': 0, 'game_vram': 0}
         review = review or {r[0]: 'reviewed' for r in records}
         with patch.object(s, 'RECORDS', records), patch.object(s, 'REVIEW', review), \
+                patch.object(s, 'IMAGE_REVIEW_ADMITTED', ()), \
                 patch.object(s, 'LABEL_SIBLINGS', {}), patch.object(s, 'DOMAIN_TWINS', {}), \
                 patch.object(s.h, 'resolve_rom', return_value=(None, layout)), \
                 patch.object(s.h, 'parse_game_archive', return_value=SimpleNamespace(code=b'')), \
@@ -132,6 +134,7 @@ class LoadTests(unittest.TestCase):
             layout = {'normalized_sha1': [hashlib.sha1(b'synthetic ROM').hexdigest()],
                       'game_start': 0, 'game_end': 0, 'game_vram': 0}
             with patch.object(s, 'RECORDS', rows), patch.object(s, 'REVIEW', {10: 'label'}), \
+                    patch.object(s, 'IMAGE_REVIEW_ADMITTED', ()), \
                     patch.object(s, 'LABEL_SIBLINGS', {10: 13}), patch.object(s, 'DOMAIN_TWINS', {}), \
                     patch.object(s.artwork, 'ARTWORK', artwork), \
                     patch.object(s.h, 'resolve_rom', return_value=(None, layout)), \
@@ -167,8 +170,9 @@ class RomTests(unittest.TestCase):
     def test_reviewed_table_loads(self):
         s.validate_records()
         result = s.load(ROOT, self.rom, self.entries, self.classified)
-        self.assertEqual(tuple(sorted(result)), s.RESOURCE_IDS)
-        self.assertEqual(len(result), 31)
+        self.assertEqual(tuple(sorted(result)),
+                         tuple(sorted(s.RESOURCE_IDS + s.IMAGE_REVIEW_ADMITTED)))
+        self.assertEqual(len(result), 31 + 8)
 
     def test_forged_readings_are_rejected(self):
         forged = {
@@ -195,6 +199,115 @@ class RomTests(unittest.TestCase):
             with self.subTest(resource=resource, kind=kind), patch.object(s, 'RECORDS', records):
                 with self.assertRaises(ValueError):
                     s.load(ROOT, self.rom, self.entries, self.classified)
+
+
+class ImageReviewTests(unittest.TestCase):
+    """RULING 7 rows: only the reviewed table, only its exact contracts."""
+
+    def test_table_is_exactly_the_reviewed_readings(self):
+        s.validate_image_review()
+        self.assertEqual(s.IMAGE_REVIEW_ADMITTED, (84, 85, 86, 87, 88, 89, 811, 2865))
+        self.assertEqual({r: (row[0], row[1], row[2], row[4]) for r, row in s.IMAGE_REVIEW_TABLE.items()}, {
+            84: ('rgba16', 16, 18, 'top-left'),
+            85: ('rgba16', 16, 18, 'top-left'),
+            86: ('rgba16', 16, 18, 'top-left'),
+            87: ('rgba16', 16, 18, 'top-left'),
+            88: ('rgba16', 16, 18, 'top-left'),
+            89: ('rgba16', 16, 18, 'top-left'),
+            811: ('rgba16', 32, 30, 'top-left'),
+            2865: ('rgba32', 32, 44, 'top-left'),
+        })
+        self.assertTrue(all(row[3] == t.ROW_LAYOUT_TMEM for row in s.IMAGE_REVIEW_TABLE.values()))
+
+    def test_table_edits_without_a_new_review_are_refused(self):
+        resource = s.IMAGE_REVIEW_ADMITTED[0]
+        row = s.IMAGE_REVIEW_TABLE[resource]
+        for forged in ((row[0], row[2], row[1], *row[3:]), ('ia16' if row[0] != 'ia16' else 'rgba16', *row[1:]),
+                       (*row[:4], 'top-left' if row[4] == 'bottom-left' else 'bottom-left', row[5])):
+            table = {**s.IMAGE_REVIEW_TABLE, resource: forged}
+            with self.subTest(forged=forged), self.assertRaisesRegex(ValueError, 'seal'):
+                s.validate_image_review(table=table)
+        with self.assertRaisesRegex(ValueError, 'not in the RULING 7 table'):
+            s.validate_image_review(admitted=(*s.IMAGE_REVIEW_ADMITTED, 99999))
+        linear = {**s.IMAGE_REVIEW_TABLE, resource: (*row[:3], t.ROW_LAYOUT_LINEAR, *row[4:])}
+        with self.assertRaisesRegex(ValueError, 'invalid RULING 7 row'):
+            s.validate_image_review(table=linear, seal=s.image_review_seal(linear))
+        with self.assertRaisesRegex(ValueError, 'must not repeat a property row'):
+            twin = {**s.IMAGE_REVIEW_TABLE, s.RESOURCE_IDS[0]: row}
+            review = {**s.IMAGE_REVIEW, s.RESOURCE_IDS[0]: 'x'}
+            s.validate_image_review(table=twin, review=review, seal=s.image_review_seal(twin, review))
+
+    def test_refused_readings_cannot_enter_the_image_review_table(self):
+        row = s.IMAGE_REVIEW_TABLE[s.IMAGE_REVIEW_ADMITTED[0]]
+        for resource in sorted(s.REVIEW_REJECTED):
+            table = {**s.IMAGE_REVIEW_TABLE, resource: row}
+            review = {**s.IMAGE_REVIEW, resource: 'forged review'}
+            with self.subTest(resource=resource), self.assertRaisesRegex(ValueError, 'refused by image review'):
+                s.validate_image_review(table=table, review=review,
+                                        admitted=tuple(sorted((*s.IMAGE_REVIEW_ADMITTED, resource))),
+                                        seal=s.image_review_seal(table, review))
+            with self.subTest(contract=resource), patch.object(s, 'IMAGE_REVIEW_TABLE', table), \
+                    self.assertRaisesRegex(ValueError, 'refused by image review'):
+                s.image_review_contract(resource, {}, {})
+
+    def test_held_739_stays_raw(self):
+        # RULING 7 review: the RGBA32 16x32 reading of 739 is also a plausible
+        # picture, so the IA16 cloud puff is held (no table row, key or texture row).
+        self.assertNotIn(739, s.IMAGE_REVIEW_TABLE)
+        self.assertNotIn(739, s.IMAGE_REVIEW_ADMITTED)
+        self.assertNotIn(739, s.RESOURCE_IDS)
+        encoders = json.loads((ROOT / 'config/texture_encoders.us.json').read_text())['encoders']
+        self.assertNotIn('0739', encoders)
+        flat = (ROOT / 'config/profiles/us/assets/flat.yaml').read_text()
+        self.assertNotIn('flat/textures/0739]', flat)
+
+
+@unittest.skipUnless(ROM.is_file(), 'needs the US ROM')
+class ImageReviewRomTests(unittest.TestCase):
+    setUpClass = classmethod(RomTests.setUpClass.__func__)
+
+    def resealed(self, resource, row):
+        table = {**s.IMAGE_REVIEW_TABLE, resource: row}
+        return (patch.object(s, 'IMAGE_REVIEW_TABLE', table),
+                patch.object(s, 'IMAGE_REVIEW_SEAL', s.image_review_seal(table)))
+
+    def test_rows_load_with_their_table_contract(self):
+        result = s.load(ROOT, self.rom, self.entries, self.classified)
+        for resource in s.IMAGE_REVIEW_ADMITTED:
+            fmt, width, height, row, origin, _ = s.IMAGE_REVIEW_TABLE[resource]
+            contract = result[resource]
+            self.assertEqual((contract['format'], contract['width'], contract['height'],
+                              contract['row_layout'], contract['source_origin']),
+                             (fmt, width, height, row, origin))
+            self.assertEqual(contract['storage_evidence']['kind'], 'image-review-only')
+            self.assertIsNone(contract['consumer'])
+
+    def test_forged_rows_are_refused_by_load(self):
+        # A re-sealed change of format at the same byte size can pass load();
+        # test_table_is_exactly_the_reviewed_readings pins every row against it.
+        resource = s.IMAGE_REVIEW_ADMITTED[0]
+        fmt, width, height, row, origin, digest = s.IMAGE_REVIEW_TABLE[resource]
+        forgeries = (
+            (fmt, height, width, row, origin, digest) if width != height else (fmt, width * 2, height // 2, row, origin, digest),
+            (fmt, width, height, row, origin, '0' * 40),
+            (fmt, width, height + 1, row, origin, digest),
+        )
+        for forged in forgeries:
+            first, second = self.resealed(resource, forged)
+            with self.subTest(forged=forged), first, second, self.assertRaises(ValueError):
+                s.load(ROOT, self.rom, self.entries, self.classified)
+        with patch.object(s, 'IMAGE_REVIEW_TABLE', {**s.IMAGE_REVIEW_TABLE, resource: forged}), \
+                self.assertRaisesRegex(ValueError, 'seal'):
+            s.load(ROOT, self.rom, self.entries, self.classified)
+        with patch.object(s, 'IMAGE_REVIEW_ADMITTED', (*s.IMAGE_REVIEW_ADMITTED, 4018)), \
+                self.assertRaisesRegex(ValueError, 'not in the RULING 7 table'):
+            s.load(ROOT, self.rom, self.entries, self.classified)
+        with self.assertRaisesRegex(ValueError, 'already has a contract'):
+            s.load(ROOT, self.rom, self.entries, {**self.classified, resource: None})
+
+    def test_held_739_is_not_loaded(self):
+        self.assertNotIn(739, s.load(ROOT, self.rom, self.entries, self.classified))
+        self.assertNotIn(739, self.classified)
 
 
 if __name__ == '__main__':

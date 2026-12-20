@@ -42,6 +42,11 @@ unclassified IDs, including geometries the image review rejects (3185 at
 8x256).  Admission rests on the per-row image review of the reviewed table;
 a new row needs its own image review.  Source origin is convention only:
 an origin flip rebuilds byte-identically, so the bytes cannot prove it.
+
+RULING 7 rows: ``IMAGE_REVIEW_TABLE`` holds resources whose format no
+storage property singles out.  They load only as listed there, with the
+exact table contract, on the strength of an image review in which every
+alternative reading is visibly wrong (maintainer RULING 7, 2026-12-21).
 """
 from __future__ import annotations
 
@@ -74,7 +79,7 @@ KINDS = {
     'rgba32-opaque-alpha': 'rgba32',
     'rgba16-opaque-alpha': 'rgba16',
 }
-BITS = {'ci8': 8, 'ia8': 8, 'ia4': 4, 'rgba32': 32, 'rgba16': 16}
+BITS = {'ci8': 8, 'ia8': 8, 'ia4': 4, 'ia16': 16, 'rgba32': 32, 'rgba16': 16}
 TLUT_BYTES = 0x200
 CANDIDATE_WIDTHS = (8, 16, 32, 64, 128, 256)
 
@@ -160,6 +165,47 @@ LABEL_CONTRACT = ('ia8', 64, 32, 'top-left')
 
 # Consumer-backed IA4 textures whose texels use the same two nibbles.
 DOMAIN_TWINS = {1622: (4525, 4526, 4527, 4528, 4529, 4530, 4531, 4532, 4533, 4534)}
+
+
+# Image-review-only rows (maintainer RULING 7, 2026-12-21).  No storage
+# property singles out the format of these resources and no consumer names
+# them.  Credit rests on an image review in which the committed reading is a
+# coherent picture and every alternative reading (other formats of the same
+# size, other widths, unswapped rows) is visibly wrong.  Only rows listed in
+# IMAGE_REVIEW_ADMITTED load, and only with the exact table contract; the seal
+# binds the table to its review text.
+RULING_7 = 'RULING 7 (2026-12-21): image review alone, only where every alternative reading is visibly wrong'
+# resource: (format, width, height, row layout, source origin, payload SHA-1)
+IMAGE_REVIEW_TABLE = {
+    84: ('rgba16', 16, 18, t.ROW_LAYOUT_TMEM, 'top-left',
+         '9da8ae1341a98e04853982ab9fd1b98fd5f888a8'),
+    85: ('rgba16', 16, 18, t.ROW_LAYOUT_TMEM, 'top-left',
+         '4d4f0d3ea9c0517aee920c3732feedf5a76c88a3'),
+    86: ('rgba16', 16, 18, t.ROW_LAYOUT_TMEM, 'top-left',
+         '846655462cf9f0b770dc15ba7a6f5a3477532ecf'),
+    87: ('rgba16', 16, 18, t.ROW_LAYOUT_TMEM, 'top-left',
+         '30796eefecc38d35363d12d6a508ee6767c1402f'),
+    88: ('rgba16', 16, 18, t.ROW_LAYOUT_TMEM, 'top-left',
+         '681d8ff52baae06dc62474084a87705d89487bdc'),
+    89: ('rgba16', 16, 18, t.ROW_LAYOUT_TMEM, 'top-left',
+         '972cd5e0156034cb24b9b1decf5b43306b46dd91'),
+    811: ('rgba16', 32, 30, t.ROW_LAYOUT_TMEM, 'top-left',
+         'f7f1b1c9fbe272e0bf392caa755be8c85b89ba77'),
+    2865: ('rgba32', 32, 44, t.ROW_LAYOUT_TMEM, 'top-left',
+         'cff267664ec2f38c669e022d54ad99059279ec6b'),
+}
+IMAGE_REVIEW = {
+    84: 'blue N64 controller A button, letter upright with top-left origin',
+    85: 'green N64 controller B button, letter upright with top-left origin',
+    86: 'yellow N64 C button, triangle pointing down',
+    87: 'yellow N64 C button, triangle pointing left',
+    88: 'yellow N64 C button, triangle pointing right',
+    89: 'yellow N64 C button, triangle pointing up',
+    811: 'large green N64 B button with highlight',
+    2865: 'red blood splash with drops beside a blue object at the left edge',
+}
+IMAGE_REVIEW_ADMITTED = (84, 85, 86, 87, 88, 89, 811, 2865)
+IMAGE_REVIEW_SEAL = 'ac2b10a1e2a3267a192ed23f1fb6aa75e064d9e0'
 
 # Readings that an image review refused because an alternative picture of the
 # same bytes is also plausible.  The property and the guard admit each of them
@@ -311,7 +357,7 @@ def reversible(contract: dict, payload: bytes) -> bool:
         if fmt == 'rgba16':
             png = texture_rgba16.encode_png(payload, row, width, height, source_origin=origin)
             return texture_rgba16.decode_png(png, row, width, height, source_origin=origin) == payload
-        if fmt in ('ia8', 'ia4', 'rgba32'):
+        if fmt in ('ia8', 'ia4', 'ia16', 'rgba32'):
             if origin == 'bottom-left':
                 png = texture_native.encode_png(payload, fmt, row, width, height)
                 return texture_native.decode_png(png, fmt, row, width, height) == payload
@@ -436,6 +482,73 @@ def record_contract(record, payloads: Mapping[int, bytes],
     return dict(contract, family=FAMILY, consumer=None, storage_evidence=evidence)
 
 
+def image_review_seal(table=None, review=None) -> str:
+    table = IMAGE_REVIEW_TABLE if table is None else table
+    review = IMAGE_REVIEW if review is None else review
+    text = '\n'.join(f'{r}:' + ':'.join(map(str, table[r])) + f':{review[r]}' for r in sorted(table))
+    return hashlib.sha1(text.encode()).hexdigest()
+
+
+def validate_image_review(table=None, review=None, admitted=None, seal=None) -> None:
+    """RULING 7 table invariants that need no ROM."""
+    table = IMAGE_REVIEW_TABLE if table is None else table
+    review = IMAGE_REVIEW if review is None else review
+    admitted = IMAGE_REVIEW_ADMITTED if admitted is None else admitted
+    seal = IMAGE_REVIEW_SEAL if seal is None else seal
+    if list(admitted) != sorted(set(admitted)):
+        raise ValueError('RULING 7 admitted rows must be unique and ordered')
+    for resource in admitted:
+        if resource not in table:
+            raise ValueError(f'structured source {resource} is not in the RULING 7 table')
+    if set(review) != set(table) or set(table) & set(RESOURCE_IDS):
+        raise ValueError('RULING 7 rows must be reviewed and must not repeat a property row')
+    refused = sorted(set(table) & set(REVIEW_REJECTED))
+    if refused:
+        raise ValueError(f'structured source {refused[0]} was refused by image review: '
+                         f'{REVIEW_REJECTED[refused[0]]}')
+    for resource, row in table.items():
+        if (type(resource) is not int or len(row) != 6 or row[0] not in BITS or row[0] == 'ci8'
+                or type(row[1]) is not int or type(row[2]) is not int or row[1] <= 0 or row[2] <= 0
+                or row[3] != t.ROW_LAYOUT_TMEM or row[4] not in ('top-left', 'bottom-left')
+                or type(row[5]) is not str or len(row[5]) != 40
+                or any(c not in '0123456789abcdef' for c in row[5])
+                or not isinstance(review[resource], str) or not review[resource]):
+            raise ValueError(f'invalid RULING 7 row: {resource}')
+    if image_review_seal(table, review) != seal:
+        raise ValueError('RULING 7 table differs from its reviewed seal')
+
+
+def image_review_contract(resource: int, payloads: Mapping[int, bytes],
+                          classified: Mapping[int, dict | None]) -> dict:
+    """Prove one RULING 7 row or raise; the contract is the table row, never inferred."""
+    if resource not in IMAGE_REVIEW_TABLE:
+        raise ValueError(f'structured source {resource} is not in the RULING 7 table')
+    if resource in REVIEW_REJECTED:
+        raise ValueError(f'structured source {resource} was refused by image review: '
+                         f'{REVIEW_REJECTED[resource]}')
+    fmt, width, height, row, origin, digest = IMAGE_REVIEW_TABLE[resource]
+    if resource in classified:
+        raise ValueError(f'structured source {resource} already has a contract; remove its row')
+    payload = payloads.get(resource)
+    if payload is None:
+        raise ValueError(f'structured source {resource} is missing from the flat archive')
+    if hashlib.sha1(payload).hexdigest() != digest:
+        raise ValueError(f'structured source {resource} differs from its reviewed payload')
+    if len(payload) != packed_size(fmt, width, height):
+        raise ValueError(f'structured source {resource} size differs from its reviewed contract')
+    geometry = geometry_guard(payload, fmt, width, height)
+    if geometry is None:
+        raise ValueError(f'structured source {resource}: the bytes contradict the reviewed geometry')
+    contract = {'format': fmt, 'width': width, 'height': height,
+                'row_layout': row, 'source_origin': origin}
+    if not reversible(contract, payload):
+        raise ValueError(f'structured source {resource} has no exact PNG inverse')
+    return dict(contract, family=FAMILY, consumer=None, storage_evidence={
+        'kind': 'image-review-only', 'ruling': RULING_7, 'storage_property': None,
+        'geometry': geometry, 'review': IMAGE_REVIEW[resource], 'payload_sha1': digest,
+        'scope': SCOPE})
+
+
 def load(root: Path, rom: bytes, entries, classified) -> dict[int, dict]:
     """Contracts for the catalog.
 
@@ -452,4 +565,8 @@ def load(root: Path, rom: bytes, entries, classified) -> dict[int, dict]:
     indexed.verified_resolver(game.code, layout['game_vram'])
     validate_records()
     payloads = {entry.index: entry.data for entry in entries}
-    return {record[0]: record_contract(record, payloads, classified) for record in RECORDS}
+    validate_image_review()
+    result = {record[0]: record_contract(record, payloads, classified) for record in RECORDS}
+    result.update((resource, image_review_contract(resource, payloads, classified))
+                  for resource in IMAGE_REVIEW_ADMITTED)
+    return result

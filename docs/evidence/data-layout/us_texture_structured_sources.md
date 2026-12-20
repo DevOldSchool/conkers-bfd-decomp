@@ -1,8 +1,9 @@
 # US structured flat source images
 
 Round-44 lane `flat-native2`. Module `scripts/texture_structured_sources.py`
-(family `structured-source-image`, 31 records: 21 under RULING 1 and ten
-under RULING 5, 42,784 stored / 94,208 decoded bytes, 31 PNGs, all zlib), run by `texture_catalog.load_extended` after the
+(family `structured-source-image`, 39 rows: 31 property records, 21 under
+RULING 1 and ten under RULING 5, plus eight image-review-only rows under
+RULING 7; 49,141 stored / 105,216 decoded bytes, 39 PNGs, all zlib), run by `texture_catalog.load_extended` after the
 proven-twin pass; tests `tests/test_texture_structured_sources.py`. US ROM
 SHA-1 `4cbadd3c4e0729dec46af64ad018050eada4f47a`. Runtime IDs are
 compressed-size-table IDs. Scripts and files named without a repository path
@@ -18,8 +19,10 @@ under this ruling and were independently reviewed under it (adversarial
 review: accept, with the two documentation fixes in "Source origin" and
 "What admits a row" below). The image-only readings of 84-89, 811, 2865 and
 739 (a separate ruling question), the 120-byte tables 2-6 and entry 184 are
-not credited. The ten rows of "RULING 5 rows" below are credited under
-maintainer RULING 5 (2026-12-21).
+not credited under it. The ten rows of "RULING 5 rows" below are credited under
+maintainer RULING 5 (2026-12-21); 84-89, 811 and 2865 are credited under
+maintainer RULING 7 (2026-12-21) as a separate image-review-only table (see
+"RULING 7 image-review-only rows" below); 739 is held and stays raw.
 
 ## What kind of evidence this is
 
@@ -77,8 +80,8 @@ first two on every build (it raises, it never skips):
    margin, so it cannot admit anything; it only rejects. On classified
    single-level TMEM textures it agrees with 1,052 of 1,095 consumer-backed and
    178 of 183 reviewed contracts (`calibration.json`, CI8 sampled every 10th
-   ID), so it is a consistency check, not an identification rule. All 31 rows
-   pass; 3185 and 1586 (same RGBA16 property) fail it and are not claimed.
+   ID), so it is a consistency check, not an identification rule. All 31
+   property rows pass, and so do the eight RULING 7 rows; 3185 and 1586 (same RGBA16 property) fail it and are not claimed.
 
 3. **An image review** of the committed reading and its alternatives,
    recorded per row in `REVIEW` (module) and `review_table.md` (with the
@@ -207,3 +210,49 @@ byte-identical US ROM, and every built bundle under
 64,540,370 -> 64,625,456 / 65,120,512 (+85,086 = 66,080 + 18,462 + 544),
 total Data unchanged, every new unit fully matched; `./conker progress check`
 valid; `git diff --check` clean.
+
+## RULING 7 image-review-only rows (round 44)
+
+Maintainer RULING 7 (2026-12-21): a consumer-less flat texture may be admitted
+on image review alone, only where every alternative reading is visibly wrong.
+These 8 rows (6,357 stored bytes, `IMAGE_REVIEW_TABLE`) have **no
+consumer** and **no storage property that singles out the format**; the
+opaque-alpha properties fail on their transparent pixels and IA16 has none.
+Their credit rests on the image review alone. For each, every texel format of
+the same decoded size at every TMEM-row width, swapped and unswapped, was
+rendered and inspected (lane material `build/us/manual-attempts/round-44/flat-native2/ruled/renders/`),
+and an independent reviewer accepted the row. `load()` admits only rows of
+`IMAGE_REVIEW_TABLE` listed in `IMAGE_REVIEW_ADMITTED`, with the table's exact
+contract, a pinned payload SHA-1, the no-margin geometry guard and an exact PNG
+inverse; `IMAGE_REVIEW_SEAL` binds the table to its review text, and the tests
+pin every row and replay forged rows.
+
+| ID | phys | Reading | Stored | Committed picture | Alternatives (all judged visibly wrong) |
+| --- | --- | --- | ---: | --- | --- |
+| 84 | 0084 | RGBA16 16x18, top-left | 415 | blue N64 controller A button, letter upright with top-left origin | IA16 16x18 keeps a faint grey button in its intensity plane but its alpha is noise; 8/4-bit readings at 32/64x18 are stretched striped ovals; every other width and the unswapped rows are torn |
+| 85 | 0085 | RGBA16 16x18, top-left | 444 | green N64 controller B button, letter upright with top-left origin | as 84 (IA16 intensity plane shows a grey B, alpha noise) |
+| 86 | 0086 | RGBA16 16x18, top-left | 381 | yellow N64 C button, triangle pointing down | as 84 (IA16 intensity plane shows a white button with the triangle, alpha noise) |
+| 87 | 0087 | RGBA16 16x18, top-left | 393 | yellow N64 C button, triangle pointing left | as 86 |
+| 88 | 0088 | RGBA16 16x18, top-left | 377 | yellow N64 C button, triangle pointing right | as 86 |
+| 89 | 0089 | RGBA16 16x18, top-left | 378 | yellow N64 C button, triangle pointing up | as 86 |
+| 811 | 0811 | RGBA16 32x30, top-left | 1,157 | large green N64 B button with highlight | IA16 32x30 intensity plane shows a dark grey button with B, alpha mostly near zero; 8/4-bit readings are striped ovals; unswapped rows: ragged comb edge |
+| 2865 | 2863 | RGBA32 32x44, top-left | 2,812 | red blood splash with drops beside a blue object at the left edge | IA16 64x44 and IA8/I8 128x44: grey splash silhouette under vertical stripes; RGBA16 64x44: striped colour noise; unswapped rows: drops and streaks combed |
+
+Where an alternative keeps a recognisable silhouette (IA16 readings of the
+16-bit buttons keep a grey button in the intensity plane; 8-bit readings keep
+a stretched striped outline) it is listed above. The origin is top-left: the A and B letters and the
+arrows read upright only there, and the splash 2865 matches its consumer-proven
+neighbour 2864 rendered top-left (reviewer's verdict; the lane had proposed
+bottom-left for 2865, and an origin flip rebuilds byte-identically).
+
+**Held: 739** (IA16 32x32 cloud puff, 1,536 bytes). The independent reviewer
+found its RGBA32 16x32 reading also a readable soft puff, so an alternative is
+not visibly wrong; it has no table row, encoder key or `flat.yaml` texture row,
+and `test_held_739_stays_raw` / `test_held_739_is_not_loaded` pin it out.
+
+**Refusals and limits.** `validate_image_review()` and
+`image_review_contract()` raise for any `REVIEW_REJECTED` ID, as the property
+path does. `load()` re-checks digest, size, geometry guard and PNG inverse, but
+a same-size format change that is re-sealed together with its review text
+would pass `load()` alone; `test_table_is_exactly_the_reviewed_readings` pins
+every row's format, dimensions and origin against that.
