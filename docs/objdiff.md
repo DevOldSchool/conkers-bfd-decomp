@@ -772,8 +772,17 @@ under the 2026-12-20 ruling.
 
 [MP3 source metadata fields](evidence/data-layout/us_mp3_metadata_fields.md)
 add 14,532 bytes from 156 ID3v1-shaped tags at the audio boundary. Only printable
-text, its explicit terminators, the marker and genre are regenerated. Bytes
-after a field terminator and storage after the tag remain excluded.
+text, its explicit terminators, the marker and genre are regenerated.
+Non-uniform bytes after a field terminator and storage after the tag remain
+excluded.
+
+[MP3 source metadata field fill](evidence/data-layout/us_mp3_metadata_fill.md)
+adds 2,265 bytes under maintainer RULING 4 (credit rests on the ruling): the
+uniform space fill after the artist terminator in 151 of those tags,
+regenerated from one typed character (`build/assets/mp3-metadata-padding/us/<entry>/padding.json`)
+with its extent derived from the field width and the typed tag text. No game
+code reads these bytes. The 3,171 bytes after the title terminator are not
+uniform and stay unreconstructed.
 
 [Collision-control records](evidence/data-layout/us_collision_controls.md)
 add a separate bounded family for 16 bank-0F entries. The existing animation

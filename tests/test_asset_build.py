@@ -114,6 +114,8 @@ if __name__ == '__main__':
         (self.root / 'scripts/mp3_metadata_codec.py').touch()
         (self.root / 'scripts/mp3_cue_build.py').write_text('print("")\n')
         (self.root / 'scripts/mp3_cue_codec.py').touch()
+        (self.root / 'scripts/mp3_metadata_padding_build.py').write_text('print("")\n')
+        (self.root / 'scripts/mp3_metadata_padding_codec.py').touch()
         (self.root / 'scripts/mp3_residue_build.py').touch()
         (self.root / 'scripts/mp3_residue_codec.py').touch()
         (self.root / 'scripts/mp3_stuffing_build.py').touch()
@@ -1913,6 +1915,37 @@ if __name__ == '__main__':
             "        metadata=Path('build/assets/mp3-cues/us/0000')\n"
             "        (metadata/'manifest.json').read_bytes()\n"
             "        override=(metadata/'commands.json').read_bytes()\n"
+            "    payload=override or raw"))
+        first, objects = self.run_make('mp3')
+        self.assertEqual(first.returncode, 0, first.stderr)
+        before = [p.stat().st_mtime_ns for p in objects]
+        unchanged, _ = self.run_make('mp3')
+        self.assertEqual(unchanged.returncode, 0, unchanged.stderr)
+        self.assertEqual([p.stat().st_mtime_ns for p in objects], before)
+        time.sleep(1.05)
+        source.write_text('edited text')
+        changed, _ = self.run_make('mp3')
+        self.assertEqual(changed.returncode, 0, changed.stderr)
+        self.assertEqual(linked_payload(objects[0]), b'edited text')
+        self.assertEqual(objects[1].stat().st_mtime_ns, before[1])
+        source.unlink()
+        os.utime(directory, ns=(1000000000, 1000000000))
+        missing, _ = self.run_make('mp3')
+        self.assertNotEqual(missing.returncode, 0)
+        self.assertEqual(linked_payload(objects[0]), b'edited text')
+
+    def test_metadata_fill_edits_and_missing_sources_reach_spectral_builder(self):
+        (self.root / 'scripts/mp3_metadata_padding_build.py').write_text("print('0000')\n")
+        directory = self.root / 'build/assets/mp3-metadata-padding/us/0000'
+        directory.mkdir(parents=True)
+        (directory / 'manifest.json').write_text('{}')
+        source = directory / 'padding.json'; source.write_text('text')
+        builder = self.root / 'scripts/mp3_spectral_build.py'
+        builder.write_text(builder.read_text().replace('    payload=override or raw',
+            "    if index == 0:\n"
+            "        metadata=Path('build/assets/mp3-metadata-padding/us/0000')\n"
+            "        (metadata/'manifest.json').read_bytes()\n"
+            "        override=(metadata/'padding.json').read_bytes()\n"
             "    payload=override or raw"))
         first, objects = self.run_make('mp3')
         self.assertEqual(first.returncode, 0, first.stderr)

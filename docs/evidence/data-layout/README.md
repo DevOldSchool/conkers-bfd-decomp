@@ -272,7 +272,8 @@ record when extending the same claim.
 - [US standalone model-bank alignment](us_model_alignment.md): padding derived from typed directory boundaries.
 - [US small storage remainders](us_small_storage_remainders.md): raw block 1D flat-texture ID table, bank-0D backdrop tile formats, bank-0A outer directory, the flat archive gap and bank-09 entry-447 alignment (773 bytes); the bank-18 morph target awaits a ruling.
 - [US native asset directories](us_asset_directory_reconstruction.md): typed offsets, sizes and flags; backing excluded from credit.
-- [US MP3 source metadata fields](us_mp3_metadata_fields.md): bounded text fields with post-terminator residue excluded.
+- [US MP3 source metadata fields](us_mp3_metadata_fields.md): bounded text fields; non-uniform post-terminator residue excluded.
+- [US MP3 source metadata field fill](us_mp3_metadata_fill.md): uniform fill after 151 artist terminators from one typed character (RULING 4); title residue excluded.
 - [US save-field widths](us_save_field_widths.md): 69 native save/load bit widths, with trailing storage excluded.
 - [US camera tracks](us_camera_tracks.md): four native six-float delta streams with fresh compression.
 - [US collision-control subset](us_collision_controls.md): 16 bank-0F entries with 42 typed response records; unresolved byte 33 is constrained to zero, and other entries remain excluded.

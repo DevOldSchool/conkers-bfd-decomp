@@ -844,6 +844,14 @@ MP3_CUE_SELECTED := $(filter $(patsubst assets/audio/mp3/streams/%.bin,%,$(MP3_S
 MP3_SPECTRAL_REQUIRED_INPUTS += $(foreach entry,$(MP3_CUE_SELECTED),$(addprefix build/assets/mp3-cues/us/$(entry)/,manifest.json commands.json))
 MP3_SPECTRAL_INPUTS += $(wildcard build/assets/mp3-cues/us build/assets/mp3-cues/us/* build/assets/mp3-cues/us/*/*)
 MP3_SPECTRAL_CODEC_DEPS += scripts/mp3_cue_build.py scripts/mp3_cue_codec.py scripts/model_character_alpha.py scripts/rzip_archive.py
+MP3_METADATA_PADDING_ENTRIES := $(shell python3 scripts/mp3_metadata_padding_build.py list-entries || printf '__INVALID_METADATA_PADDING_ENTRIES__')
+ifneq ($(filter __INVALID_METADATA_PADDING_ENTRIES__,$(MP3_METADATA_PADDING_ENTRIES)),)
+$(error Cannot enumerate reviewed MP3 metadata padding entries)
+endif
+MP3_METADATA_PADDING_SELECTED := $(filter $(patsubst assets/audio/mp3/streams/%.bin,%,$(MP3_SPECTRAL_BINS)),$(MP3_METADATA_PADDING_ENTRIES))
+MP3_SPECTRAL_REQUIRED_INPUTS += $(foreach entry,$(MP3_METADATA_PADDING_SELECTED),$(addprefix build/assets/mp3-metadata-padding/us/$(entry)/,manifest.json padding.json))
+MP3_SPECTRAL_INPUTS += $(wildcard build/assets/mp3-metadata-padding/us build/assets/mp3-metadata-padding/us/* build/assets/mp3-metadata-padding/us/*/*)
+MP3_SPECTRAL_CODEC_DEPS += scripts/mp3_metadata_padding_build.py scripts/mp3_metadata_padding_codec.py
 MP3_SPECTRAL_CODEC_DEPS += scripts/mp3_stuffing_build.py scripts/mp3_stuffing_codec.py
 MP3_SPECTRAL_REQUIRED_INPUTS += $(addprefix build/assets/mp3-stuffing/us/,manifest.json reservoir.json)
 MP3_SPECTRAL_INPUTS += $(wildcard build/assets/mp3-stuffing/us build/assets/mp3-stuffing/us/*)
