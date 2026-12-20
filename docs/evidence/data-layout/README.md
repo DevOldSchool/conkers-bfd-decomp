@@ -266,6 +266,7 @@ record when extending the same claim.
 - [US character defaults](us_character_defaults.md): all 186 bank-11 defaults and expression streams (12,271 bytes) from typed native fields and the named `unconsumed_u8_16/31/32` bytes (RULING 3, 2026-12-20).
 - [US scene headers and lookup lists](us_scene_headers.md): typed native fields, generated indexes and alignment; unknown header bytes excluded.
 - [US standalone model-bank alignment](us_model_alignment.md): padding derived from typed directory boundaries.
+- [US small storage remainders](us_small_storage_remainders.md): raw block 1D flat-texture ID table, bank-0D backdrop tile formats, bank-0A outer directory, the flat archive gap and bank-09 entry-447 alignment (773 bytes); the bank-18 morph target awaits a ruling.
 - [US native asset directories](us_asset_directory_reconstruction.md): typed offsets, sizes and flags; backing excluded from credit.
 - [US MP3 source metadata fields](us_mp3_metadata_fields.md): bounded text fields with post-terminator residue excluded.
 - [US save-field widths](us_save_field_widths.md): 69 native save/load bit widths, with trailing storage excluded.

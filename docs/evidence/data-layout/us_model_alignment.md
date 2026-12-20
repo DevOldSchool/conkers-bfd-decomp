@@ -29,6 +29,9 @@ advance the cursor. No source field supplies arbitrary fill bytes or lengths.
 The independently checksum-validated ROM must contain exactly the freshly
 generated zeros in every selected span. Larger or mixed raw objects remain
 excluded even when some of their bytes satisfy this rule.
+One later exception: the two alignment spans around bank-09 entry 447 in
+`models/raw/01259454` (10 bytes) are credited by
+[small storage remainders](us_small_storage_remainders.md); the entry itself stays uncredited backing.
 
 `scripts/model_alignment_build.py` writes these fresh parts into
 `build/us/model-alignment/parts/models/raw/`. Make builds the canonical linker

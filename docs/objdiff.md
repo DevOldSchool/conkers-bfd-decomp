@@ -836,6 +836,15 @@ with fresh compression and index-derived alignment. The codec rejects a
 nonzero byte in an unselected table, so model 34 (9,938 bytes) stays in
 `assets/storage/bank04/unreconstructed`.
 
+[Small storage remainders](evidence/data-layout/us_small_storage_remainders.md)
+cover 773 bytes in five places: the raw block `1D` flat-texture ID table and
+the flat archive gap (whole objects rebuilt by `scripts/small_storage_build.py`),
+the two alignment spans around preserved bank-09 entry 447 in
+`models/raw/01259454`, the bank-`0D` backdrop tile formats (a child of the
+asset-directory part) and the bank-`0A` outer directory (bank-index family).
+The `bank1D`, `bank0D`, `bank0A` and `flat-alignment` remainder units are
+exhausted; entry 447 stays in the bank-09 remainder.
+
 
 [Scene headers](evidence/data-layout/us_scene_headers.md) reconstruct bank `15`
 containers from typed header fields and counted lookup IDs. Nested indexes and

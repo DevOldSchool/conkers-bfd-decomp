@@ -23,6 +23,9 @@ family and all newly claimed ranges are disjoint from previously accepted data.
 | 1B camera tracks | 0 | 11 | 11 |
 | 1C menu text | 0 | 13 | 13 |
 
+Bank `0A` animations (232 index bytes, no alignment bytes) joined the
+bank-index family later, in round 43; see [small storage remainders](us_small_storage_remainders.md).
+
 ## Native evidence and source contract
 
 The native index loader uses eight-byte records: a relative offset, a low

@@ -157,6 +157,9 @@ ifneq ($(filter __INVALID_MODEL_ALIGNMENT_PARTS__,$(MODEL_ALIGNMENT_NAMES)),)
 $(error Cannot enumerate standalone model alignment parts)
 endif
 MODEL_ALIGNMENT_OBJS := $(addprefix $(BUILD_DIR)/assets/,$(addsuffix .o,$(MODEL_ALIGNMENT_NAMES)))
+# Raw 1D table, flat archive gap and bank-09 entry-447 alignment; replaces their ROM-slice objects.
+SMALL_STORAGE_NAMES := assets_flat_gap models/raw/01259454 asset_raw_1d
+SMALL_STORAGE_OBJS := $(addprefix $(BUILD_DIR)/assets/,$(addsuffix .o,$(SMALL_STORAGE_NAMES)))
 endif
 endif
 
@@ -185,7 +188,7 @@ ASSET_OBJS := $(patsubst assets/%.bin,$(BUILD_DIR)/assets/%.o,$(ASSET_BINS))
 REBUILT_ASSET_OBJS := $(FONT_OBJS) $(SOUND_BANK_OBJS) $(ADPCM_OBJS) $(SEQUENCE_OBJS) $(SPRITE_OBJS) \
 	$(SCENE_VOLUME_OBJS) $(ANIMATION_BANK_OBJS) $(ANIMATION_CONTROL_OBJS) $(ROUTE_OBJS) $(VISIBILITY_OBJS) \
 	$(SCRIPT_OBJS) $(EVENT_OBJS) $(MORPH_OBJS) $(MP3_TABLE_OBJS) $(MP3_SPECTRAL_OBJS) $(TEXTURE_OBJS) \
-	$(MODEL_OBJS) $(ANIMATION_CLIP_OBJS) $(DIRECT_MODEL_OBJS) $(DUPLICATE_MODEL_OBJS) $(UNREFERENCED_NORMAL_MODEL_OBJS) $(DIRECTORY_OBJS) $(MP3_LAYOUT_OBJS) $(MODEL_ALIGNMENT_OBJS) \
+	$(MODEL_OBJS) $(ANIMATION_CLIP_OBJS) $(DIRECT_MODEL_OBJS) $(DUPLICATE_MODEL_OBJS) $(UNREFERENCED_NORMAL_MODEL_OBJS) $(DIRECTORY_OBJS) $(MP3_LAYOUT_OBJS) $(MODEL_ALIGNMENT_OBJS) $(SMALL_STORAGE_OBJS) \
 	$(AUDIO_LAYOUT_OBJS)
 .PHONY: asset-objects
 asset-objects: $(REBUILT_ASSET_OBJS)
@@ -642,7 +645,7 @@ endef
 ifneq ($(DIRECTORY_OBJS),)
 DIRECTORY_PARTS := $(addprefix $(BUILD_DIR)/asset-directories/parts/,$(addsuffix .bin,$(DIRECTORY_NAMES)))
 DIRECTORY_INPUTS := $(wildcard build/assets/asset-directories/us build/assets/asset-directories/us/* build/assets/asset-directories/us/*/*)
-DIRECTORY_INPUTS += $(wildcard build/assets/asset-directories/us/bank07/save-layout/* build/assets/asset-directories/us/bank1B/camera-tracks/* build/assets/asset-directories/us/bank1C/menu-text/* build/assets/asset-directories/us/bank1A/dialogue/* build/assets/asset-directories/us/bank15/scene-headers/* build/assets/asset-directories/us/bank0E/spawn-records/* build/assets/asset-directories/us/bank11/character-defaults/* build/assets/asset-directories/us/bank0B/model-placements/* build/assets/asset-directories/us/bank08/chapter-scenes/* build/assets/asset-directories/us/bank12/actor-sounds/*)
+DIRECTORY_INPUTS += $(wildcard build/assets/asset-directories/us/bank07/save-layout/* build/assets/asset-directories/us/bank1B/camera-tracks/* build/assets/asset-directories/us/bank1C/menu-text/* build/assets/asset-directories/us/bank1A/dialogue/* build/assets/asset-directories/us/bank15/scene-headers/* build/assets/asset-directories/us/bank0E/spawn-records/* build/assets/asset-directories/us/bank11/character-defaults/* build/assets/asset-directories/us/bank0B/model-placements/* build/assets/asset-directories/us/bank08/chapter-scenes/* build/assets/asset-directories/us/bank12/actor-sounds/* build/assets/asset-directories/us/bank0D/backdrop-tiles/*)
 DIRECTORY_KEYS := outer bank01 bank02 bank03 bank04 bank09 bank07 bank08 bank0B bank0D bank0E bank11 bank12 bank15 bank18 bank1A bank1B bank1C
 DIRECTORY_REQUIRED_INPUTS := $(foreach key,$(DIRECTORY_KEYS),$(addprefix build/assets/asset-directories/us/$(key)/,manifest.json directory.json backing.bin))
 DIRECTORY_REQUIRED_INPUTS += $(if $(filter asset_bank_07,$(DIRECTORY_NAMES)),$(addprefix build/assets/asset-directories/us/bank07/save-layout/,manifest.json widths.json))
@@ -655,7 +658,8 @@ DIRECTORY_REQUIRED_INPUTS += $(if $(filter asset_bank_11,$(DIRECTORY_NAMES)),$(a
 DIRECTORY_REQUIRED_INPUTS += $(if $(filter asset_bank_0b,$(DIRECTORY_NAMES)),$(addprefix build/assets/asset-directories/us/bank0B/model-placements/,manifest.json placements.json))
 DIRECTORY_REQUIRED_INPUTS += $(if $(filter asset_bank_08,$(DIRECTORY_NAMES)),$(addprefix build/assets/asset-directories/us/bank08/chapter-scenes/,manifest.json chapters.json))
 DIRECTORY_REQUIRED_INPUTS += $(if $(filter asset_bank_12,$(DIRECTORY_NAMES)),$(addprefix build/assets/asset-directories/us/bank12/actor-sounds/,manifest.json sounds.json))
-DIRECTORY_DEPS := $(BANK_INDEX_DEPS) scripts/chapter_scenes_codec.py scripts/chapter_scenes_inputs.py scripts/actor_sounds_codec.py scripts/actor_sounds_inputs.py scripts/model_placement_codec.py scripts/model_placement_inputs.py scripts/scene_field_codec.py scripts/scene_volume_codec.py scripts/spawn_record_codec.py scripts/spawn_record_inputs.py scripts/character_defaults_codec.py scripts/character_defaults_inputs.py scripts/scene_header_codec.py scripts/scene_header_inputs.py scripts/dialogue_codec.py scripts/dialogue_inputs.py scripts/menu_text_codec.py scripts/menu_text_inputs.py scripts/camera_tracks_codec.py scripts/camera_tracks_inputs.py scripts/asset_directory_codec.py scripts/asset_directory_build.py scripts/save_layout_codec.py scripts/save_layout_inputs.py scripts/asset_inputs.py scripts/rzip_archive.py scripts/model_character_alpha.py scripts/model_assets.py scripts/texture_build.py
+DIRECTORY_REQUIRED_INPUTS += $(if $(filter asset_bank_0d,$(DIRECTORY_NAMES)),$(addprefix build/assets/asset-directories/us/bank0D/backdrop-tiles/,manifest.json backdrops.json))
+DIRECTORY_DEPS := $(BANK_INDEX_DEPS) $(BOUNDED_DEFLATE_DEPS) scripts/backdrop_tile_codec.py scripts/backdrop_tile_inputs.py scripts/chapter_scenes_codec.py scripts/chapter_scenes_inputs.py scripts/actor_sounds_codec.py scripts/actor_sounds_inputs.py scripts/model_placement_codec.py scripts/model_placement_inputs.py scripts/scene_field_codec.py scripts/scene_volume_codec.py scripts/spawn_record_codec.py scripts/spawn_record_inputs.py scripts/character_defaults_codec.py scripts/character_defaults_inputs.py scripts/scene_header_codec.py scripts/scene_header_inputs.py scripts/dialogue_codec.py scripts/dialogue_inputs.py scripts/menu_text_codec.py scripts/menu_text_inputs.py scripts/camera_tracks_codec.py scripts/camera_tracks_inputs.py scripts/asset_directory_codec.py scripts/asset_directory_build.py scripts/save_layout_codec.py scripts/save_layout_inputs.py scripts/asset_inputs.py scripts/rzip_archive.py scripts/model_character_alpha.py scripts/model_assets.py scripts/texture_build.py
 $(eval $(call ASSET_FAMILY_RULES,DIRECTORY,asset-directories,DIRECTORY_DEPS,scripts/asset_directory_build.py build,))
 endif
 
@@ -704,6 +708,19 @@ MODEL_ALIGNMENT_DEPS := scripts/model_alignment_build.py $(DIRECTORY_DEPS)
 $(eval $(call ASSET_FAMILY_RULES,MODEL_ALIGNMENT,model-alignment,MODEL_ALIGNMENT_DEPS,scripts/model_alignment_build.py build,$(BUILD_DIR)/asset-directories/parts.stamp))
 endif
 
+ifneq ($(SMALL_STORAGE_OBJS),)
+SMALL_STORAGE_PARTS := $(addprefix $(BUILD_DIR)/small-storage/parts/,$(addsuffix .bin,$(SMALL_STORAGE_NAMES)))
+SMALL_STORAGE_DIRS := $(addprefix build/assets/small-storage/us/,raw1D flat-gap bank09-entry447)
+SMALL_STORAGE_INDEX_DIR := build/assets/asset-directories/us/bank09
+SMALL_STORAGE_INPUTS := $(wildcard $(SMALL_STORAGE_DIRS) $(addsuffix /*,$(SMALL_STORAGE_DIRS)) $(SMALL_STORAGE_INDEX_DIR) $(SMALL_STORAGE_INDEX_DIR)/*)
+SMALL_STORAGE_REQUIRED_INPUTS := $(addprefix build/assets/small-storage/us/raw1D/,manifest.json table.json) \
+	$(addprefix build/assets/small-storage/us/flat-gap/,manifest.json layout.json) \
+	$(addprefix build/assets/small-storage/us/bank09-entry447/,manifest.json backing.bin) \
+	$(addprefix $(SMALL_STORAGE_INDEX_DIR)/,manifest.json directory.json backing.bin)
+SMALL_STORAGE_DEPS := $(DIRECTORY_DEPS) scripts/small_storage_build.py scripts/storage_gap_inputs.py scripts/texture_table_inputs.py scripts/texture_table_codec.py scripts/asset_receipts.py scripts/build_files.py
+$(eval $(call ASSET_FAMILY_RULES,SMALL_STORAGE,small-storage,SMALL_STORAGE_DEPS,scripts/small_storage_build.py build,$(BUILD_DIR)/asset-directories/parts.stamp))
+endif
+
 ifneq ($(SPRITE_OBJS),)
 SPRITE_PARTS := $(BUILD_DIR)/sprites/parts/asset_bank_00.bin
 SPRITE_INPUTS := $(wildcard build/assets/sprites/us build/assets/sprites/us/*)
@@ -735,7 +752,9 @@ ifneq ($(ANIMATION_BANK_OBJS),)
 ANIMATION_BANK_PARTS := $(BUILD_DIR)/animation-bank/parts/asset_bank_0a.bin
 ANIMATION_BANK_INPUTS := $(wildcard build/assets/animation-bank/us/bank0A build/assets/animation-bank/us/bank0A/*)
 ANIMATION_BANK_REQUIRED_INPUTS := $(addprefix build/assets/animation-bank/us/bank0A/,manifest.json backing.bin animations.json)
-ANIMATION_BANK_DEPS := scripts/asset_inputs.py scripts/animation_bank_build.py scripts/model_animation_build.py scripts/model_character_alpha.py scripts/model_assets.py scripts/texture_build.py
+ANIMATION_BANK_INPUTS += $(wildcard build/assets/animation-bank/us/bank0A/bank-index/*)
+ANIMATION_BANK_REQUIRED_INPUTS += $(addprefix build/assets/animation-bank/us/bank0A/bank-index/,manifest.json index.json)
+ANIMATION_BANK_DEPS := $(BANK_INDEX_DEPS) scripts/asset_inputs.py scripts/animation_bank_build.py scripts/model_animation_build.py scripts/model_character_alpha.py scripts/model_assets.py scripts/texture_build.py
 $(eval $(call ASSET_FAMILY_RULES,ANIMATION_BANK,animation-bank,ANIMATION_BANK_DEPS,scripts/animation_bank_build.py build,))
 endif
 
@@ -872,6 +891,7 @@ $(eval $(call BINARY_OBJECT_RULES,$(BUILD_DIR)/direct-models/objects.stamp,$(BUI
 $(eval $(call BINARY_OBJECT_RULES,$(BUILD_DIR)/duplicate-models/objects.stamp,$(BUILD_DIR)/duplicate-models/parts,$(DUPLICATE_MODEL_OBJS)))
 $(eval $(call BINARY_OBJECT_RULES,$(BUILD_DIR)/unreferenced-normal-models/objects.stamp,$(BUILD_DIR)/unreferenced-normal-models/parts,$(UNREFERENCED_NORMAL_MODEL_OBJS)))
 $(eval $(call BINARY_OBJECT_RULES,$(BUILD_DIR)/model-alignment/objects.stamp,$(BUILD_DIR)/model-alignment/parts,$(MODEL_ALIGNMENT_OBJS)))
+$(eval $(call BINARY_OBJECT_RULES,$(BUILD_DIR)/small-storage/objects.stamp,$(BUILD_DIR)/small-storage/parts,$(SMALL_STORAGE_OBJS)))
 $(eval $(call BINARY_OBJECT_RULES,$(BUILD_DIR)/sound-bank/objects.stamp,$(BUILD_DIR)/sound-bank/parts,$(SOUND_BANK_OBJS),$(AUDIO_OBJECT_ORDER)))
 $(eval $(call BINARY_OBJECT_RULES,$(BUILD_DIR)/adpcm/objects.stamp,$(BUILD_DIR)/adpcm/parts,$(ADPCM_OBJS),$(AUDIO_OBJECT_ORDER)))
 $(eval $(call BINARY_OBJECT_RULES,$(BUILD_DIR)/sequences/objects.stamp,$(BUILD_DIR)/sequences/parts,$(SEQUENCE_OBJS),$(AUDIO_OBJECT_ORDER)))

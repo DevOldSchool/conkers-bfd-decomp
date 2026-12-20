@@ -276,6 +276,14 @@ def prepare_actor_sounds() -> tuple[list[dict], list[dict]]:
     return objdiff_data_targets.prepare_actor_sounds(main_private_data.validated_rom(ROOT), output=OUTPUT)
 
 
+def prepare_backdrop_tiles() -> tuple[list[dict], list[dict]]:
+    return objdiff_data_targets.prepare_backdrop_tiles(main_private_data.validated_rom(ROOT), output=OUTPUT)
+
+
+def prepare_small_storage() -> tuple[list[dict], list[dict]]:
+    return objdiff_data_targets.prepare_small_storage(main_private_data.validated_rom(ROOT), output=OUTPUT)
+
+
 def prepare_navigation_variants() -> tuple[list[dict], list[dict]]:
     return objdiff_data_targets.prepare_navigation_variants(main_private_data.validated_rom(ROOT), output=OUTPUT)
 
@@ -732,11 +740,13 @@ def annotate_sdk_literal_candidates(units: list[dict], configs: list[dict]) -> N
 ASSET_FAMILIES = (
     ('asset directories', 'prepare_asset_directories'),
     ('model alignment', 'prepare_model_alignment'),
+    ('small storage', 'prepare_small_storage'),
     ('save layout', 'prepare_save_layout'),
     ('camera tracks', 'prepare_camera_tracks'),
     ('menu text', 'prepare_menu_text'),
     ('dialogue', 'prepare_dialogue'),
     ('chapter scenes', 'prepare_chapter_scenes'), ('actor sounds', 'prepare_actor_sounds'),
+    ('backdrop tiles', 'prepare_backdrop_tiles'),
     ('scene headers', 'prepare_scene_headers'),
     ('spawn records', 'prepare_spawn_records'),
     ('character defaults', 'prepare_character_defaults'),

@@ -2,8 +2,10 @@
 
 The 29 entries in bank 0A contain 608 descriptor/frame-stream pairs. All
 268,232 payload bytes are reconstructed from typed animation records, including
-13,531 source frames. The outer 232-byte bank directory stays in raw backing
-and receives no new credit. The machine-readable inventory and independent
+13,531 source frames. The outer 232-byte bank directory was left in raw
+backing by this batch; it is now rebuilt from typed index records by the
+bank-index family ([small storage remainders](us_small_storage_remainders.md)). The limit below is unchanged: no call
+site loads bank `0x0A` by a literal index. The machine-readable inventory and independent
 checks are in [us_animation_bank_0a.json](us_animation_bank_0a.json).
 
 ## Format evidence and its limits
@@ -37,14 +39,14 @@ claim that these entries are reached during gameplay.
 `build/assets/animation-bank/us/bank0A/`: `manifest.json`, `backing.bin` and
 `animations.json`. Subsequent builds read those saved sources, freshly encode
 all 29 entries, verify each independent ROM hash and compose the actual
-`asset_bank_0a.o` link input. The unchanged outer directory is copied only as
-uncredited backing. Missing or edited inputs fail without being overwritten;
+`asset_bank_0a.o` link input. The outer directory is now rebuilt by the bank-index
+family ([small storage remainders](us_small_storage_remainders.md)). Missing or edited inputs fail without being overwritten;
 `./conker animation-bank recover --bank 0A` explicitly backs them up first.
 
 The native report takes only the rebuilt payload ranges from that actual link
 object. It compares them with fresh semantic output and independent ROM bytes,
 checks source and linked-object hashes before/after preparation, and leaves the
-outer directory in `assets/storage/bank0A/unreconstructed`.
+outer directory to the bank-index unit ([small storage remainders](us_small_storage_remainders.md)).
 
 ## Independent verification
 

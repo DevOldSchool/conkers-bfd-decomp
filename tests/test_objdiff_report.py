@@ -119,6 +119,8 @@ class CoveragePlanTests(unittest.TestCase):
                     patch.object(report, 'prepare_character_defaults', return_value=([], [])),
                     patch.object(report, 'prepare_chapter_scenes', return_value=([], [])),
                     patch.object(report, 'prepare_actor_sounds', return_value=([], [])),
+                    patch.object(report, 'prepare_backdrop_tiles', return_value=([], [])),
+                    patch.object(report, 'prepare_small_storage', return_value=([], [])),
                     patch.object(report, 'prepare_navigation_variants', return_value=([], [])),
                     patch.object(report, 'prepare_audio_bank17_layout', return_value=([], [])),
                     patch.object(report, 'prepare_model_placements', return_value=([], [])),
