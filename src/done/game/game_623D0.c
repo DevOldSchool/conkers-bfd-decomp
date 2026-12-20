@@ -3,15 +3,11 @@
 #define F3DEX_GBI_2
 #endif
 #include <PR/mbi.h>
+#include "game_functions.h"
 
 /*
  * Reviewed source unit: src/game/game_623D0.c
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_record_glyph_emitter_groups.md
- *
- * TODO: Implement these source-unit functions:
- * - func_15035808
- *
- * Unmatched members use generated GLOBAL_ASM placeholders below.
  */
 
 extern u8 D_800C3F00;
@@ -180,7 +176,210 @@ s32 func_15035714(s32 arg0, u8 *arg1, u8 *arg2, f32 arg3) {
     }
     return 0;
 }
-#pragma GLOBAL_ASM("asm/nonmatchings/game_623D0/func_15035808.s")
+
+typedef struct Game623D0Entry {
+    s32 word;
+    u8 field4; /* alpha */
+    u8 field5; /* RGB */
+    u8 field6;
+    u8 field7;
+    u8 field8; /* actor index */
+    u8 actorId;
+    u8 attachmentId;
+    u8 fieldB; /* set for attachments */
+} Game623D0Entry;
+
+typedef struct Game623D0Actor {
+    s32 active;
+    u8 model;
+    u8 kind;
+    u8 unk_6;
+    u8 opacity;
+    u8 unk_8[0xC];
+    f32 x;
+    f32 y;
+    f32 z;
+    u8 unk_20[8];
+    f32 speed;
+    u8 unk_2C[0xF];
+    u8 id;
+    u8 unk_3C[0x38];
+    u8 flags;
+    u8 unk_75[0xA3];
+    f32 surface;
+    u8 unk_11C[0x64];
+    f32 floor;
+    u8 unk_184[0x50];
+    f32 (*matrices)[4][4];
+    u8 unk_1D8[0x154];
+} Game623D0Actor;
+
+typedef struct Game623D0Model {
+    u8 unk_0[0x3F4];
+    u8 boneCount;
+} Game623D0Model;
+
+typedef struct Game623D0Attachment {
+    u8 actorId;
+    u8 unk_1[2];
+    u8 opacity;
+    u8 unk_4[2];
+    u8 id;
+    u8 unk_7[0x2D];
+    s32 matrix;
+    u8 unk_38[0x10];
+    Game623D0Model *model;
+    f32 (*reflections[2])[4][4];
+    struct Game623D0Attachment *next;
+} Game623D0Attachment;
+
+void func_1502D54C(s32, void *);
+s32 func_15031070(void *, void *, s32 *, s32 *);
+s32 func_150AD9A0(s32, s32, s32);
+s32 func_10003C40(s32, s32, s32, s32);
+extern u8 D_800BE9C0;
+extern u8 D_800C35EA;
+extern u16 D_800C3E7A, D_800C3E7C;
+extern f32 (*D_800C3E88)[4][4];
+extern s32 D_800C3E8C;
+extern void *D_800C3EE0;
+extern u8 D_800CC2D0[];
+extern u8 *D_800DBFF0;
+
+#define GAME623D0_ACTOR(i) ((Game623D0Actor *)D_800CC2D0 + (i))
+
+/* Queue reflected matrices and colour for an actor and its attachments. */
+void func_15035808(s32 mode, s32 index, f32 x, f32 y, f32 z, f32 pitch, f32 yaw,
+                   f32 nearDist, f32 farDist, f32 alpha) {
+    Game623D0Actor *actor;
+    Game623D0Entry *entry;
+    s32 color[3];
+    s32 matrix;
+    s32 bones;
+    Game623D0Attachment *part;
+    Game623D0Attachment *next;
+    s32 parentMatrix;
+    s32 limit;
+    s32 fade;
+    f32 distance;
+    s32 opacity;
+    s32 partAlpha;
+    s32 fixed;
+    f32 fadeStart;
+    s32 partBones;
+    f32 (*dest)[4][4];
+
+    limit = 1400;
+    if (D_800C3F00 == 15) {
+        return;
+    }
+    if (mode == 0 && GAME623D0_ACTOR(index)->active != 1) {
+        return;
+    }
+    actor = GAME623D0_ACTOR(index);
+    if (actor->matrices == NULL || (actor->flags & 15) == 15) {
+        return;
+    }
+
+    opacity = actor->opacity;
+    if (opacity == 0) {
+        return;
+    }
+    bones = func_1502DB20(actor->model);
+    if ((u32)(D_800C3E7C << 6) < (u32)(D_800C3E88 + bones) - D_800C3E8C) {
+        return;
+    }
+
+    limit = (D_800C35EA == 1) ? 10000 : limit;
+    distance = func_150AD9A0(((struct108 *)D_800DBFF0)->unk2F8 - actor->x,
+                              ((struct108 *)D_800DBFF0)->unk2FC - actor->y,
+                              ((struct108 *)D_800DBFF0)->unk300 - actor->z);
+    if (distance > limit) {
+        return;
+    }
+    fadeStart = limit - 200;
+    if (distance > fadeStart) {
+        fade = ((limit - distance) * 256.0f) / fadeStart;
+    } else {
+        fade = 256;
+    }
+    if (opacity != 255) {
+        fade = (fade * opacity) >> 8;
+    }
+
+    entry = func_150356C8();
+    if (entry == NULL) {
+        return;
+    }
+    entry->word = (s32)D_800C3E88;
+    func_1502D54C(index, color);
+    entry->field5 = color[0];
+    entry->field6 = color[1];
+    entry->field7 = color[2];
+    entry->field8 = index;
+    entry->fieldB = 0;
+    /* Read the ID from the table for both the actor and its attachments. */
+    entry->actorId = GAME623D0_ACTOR(index)->id;
+    matrix = (s32)actor->matrices;
+    dest = (void *)entry->word;
+    func_15034F30((u8 *)actor, (u8 *)entry, mode, (void *)matrix, dest,
+                  bones, x, y, z, pitch, yaw,
+                  actor->x, actor->y, actor->z,
+                  nearDist, farDist, alpha, 0, 0);
+    entry->field4 = (entry->field4 * fade) >> 8;
+    if (func_15035714(mode, (u8 *)actor, (u8 *)matrix, y)) {
+        D_800C3F00--;
+        return;
+    }
+    /* Reserve four rows per bone only if the reflection passed culling. */
+    D_800C3E88 = (void *)((f32 (*)[4])D_800C3E88 + bones * 4);
+    D_800C3E7A += bones;
+
+    part = D_800C3EE0;
+    while (part != NULL) {
+        next = part->next;
+        if (GAME623D0_ACTOR(index)->id != part->actorId || part->opacity == 0) {
+            part = next;
+            continue;
+        }
+        entry = func_150356C8();
+        if (entry == NULL) {
+            return;
+        }
+        entry->field5 = color[0];
+        entry->field6 = color[1];
+        entry->field7 = color[2];
+        entry->field8 = index;
+        entry->fieldB = 1;
+        entry->actorId = GAME623D0_ACTOR(index)->id;
+        entry->attachmentId = part->id;
+        if (!func_15031070(part, actor, &matrix, &parentMatrix)) {
+            part = next;
+            continue;
+        }
+
+        partBones = 1;
+        if (part->model != NULL) {
+            partBones = part->model->boneCount;
+        }
+        if (part->reflections[D_800BE9C0] == NULL) {
+            part->reflections[D_800BE9C0] = (void *)func_10003C40(partBones << 6, 1, 2, 0);
+        }
+        entry->word = (s32)part->reflections[D_800BE9C0];
+        dest = (void *)entry->word;
+        partAlpha = ((s32)alpha * part->opacity) >> 8;
+        fixed = (part->matrix == 0 && part->model == NULL) ? 0 : 1;
+        func_15034F30(NULL, (u8 *)entry, mode, (void *)matrix, dest,
+                      partBones, x, y, z, pitch, yaw,
+                      actor->x, actor->y, actor->z,
+                      nearDist, farDist, partAlpha, fixed, 1);
+        entry->field4 = (entry->field4 * fade) >> 8;
+        part = next;
+    }
+}
+
+#undef GAME623D0_ACTOR
+
 typedef struct Game35D6CCommand { u32 word0, word1; } Game35D6CCommand;
 extern u8 D_80082FC0[], D_80083140[];
 
@@ -224,17 +423,6 @@ Gfx *func_15035D6C(Gfx *gdl, u8 *arg1, s32 r, s32 g, s32 b) {
     return gdl;
 }
 
-typedef struct Game623D0Entry {
-    s32 word;
-    u8 field4;
-    u8 field5;
-    u8 field6;
-    u8 field7;
-    u8 field8;
-    u8 pad9[2];
-    u8 fieldB;
-} Game623D0Entry;
-
 void *func_1502CCFC(void *, s32, void *, s32, s32, s32 *, s32, s32);
 
 void *func_15035FE8(Game35D6CCommand *gfx, void *arg1) {
@@ -261,26 +449,8 @@ void *func_15035FE8(Game35D6CCommand *gfx, void *arg1) {
     }
     return gfx;
 }
-typedef struct Game623D0Actor {
-    s32 active;
-    u8 pad4;
-    u8 kind;
-    u8 pad6[0xE];
-    f32 x;
-    f32 y;
-    f32 z;
-    u8 pad20[8];
-    f32 speed;
-    u8 pad2C[0xEC];
-    f32 surface;
-    u8 pad11C[0x64];
-    f32 floor;
-} Game623D0Actor;
-
 void func_15035808(s32, s32, f32, f32, f32, f32, f32, f32, f32, f32);
 void func_1507C3E0(void *, s16 *, s16 *, s16 *);
-extern u8 D_800CC2D0[];
-extern u8 *D_800DBFF0;
 
 void func_15036148(void) {
     Game623D0Actor *actor;

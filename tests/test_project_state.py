@@ -419,13 +419,46 @@ class ProjectStateTests(unittest.TestCase):
                 {"schema_version": 1, "source_units": [unit]}, [function]
             )
 
-    def test_next_reports_unmatched_members_of_the_reviewed_game_unit(self) -> None:
+    def test_next_reports_only_ready_members_of_a_reviewed_game_unit(self) -> None:
+        source = "src/game/test.c"
+        functions = [
+            {
+                "symbol": symbol,
+                "source": source,
+                "overlay": "game",
+                "regions": {"us": {"state": state, "symbol": symbol, "vram": vram}},
+            }
+            for symbol, state, vram in (
+                ("func_matched", "matched", "0x15000000"),
+                ("func_ready", "raw_asm", "0x15000010"),
+                ("func_deferred", "raw_asm", "0x15000028"),
+            )
+        ]
+        functions[2]["deferred"] = {
+            "reason": "register allocation",
+            "recorded_revision": "working-tree",
+            "candidate_preserved": True,
+        }
+        unit = {
+            "source": source,
+            "functions": [entry["symbol"] for entry in functions],
+            "integration": "mixed",
+            "regions": {"us": {"start": "0x0", "end": "0x40", "state": "in_progress"}},
+        }
         output = io.StringIO()
-        with redirect_stdout(output):
+        with (
+            patch.object(project_state, "validate_project", return_value=({}, functions)),
+            patch.object(project_state, "load_json", return_value={}),
+            patch.object(project_state, "validate_source_units", return_value=[unit]),
+            patch("attempt_history.load", return_value={}),
+            redirect_stdout(output),
+        ):
             project_state.next_function()
-        self.assertIn(
-            "func_1505C1E4 (src/game/game_83300.c; us=func_1505C1E4; size=1524 bytes)\n",
-            output.getvalue(),
+
+        # The deferred member still bounds the preceding function's byte span.
+        self.assertEqual(
+            ["func_ready (src/game/test.c; us=func_ready; size=24 bytes)"],
+            [line for line in output.getvalue().splitlines() if not line.startswith("#")],
         )
 
     def test_next_orders_functions_by_size_then_symbol(self) -> None:
