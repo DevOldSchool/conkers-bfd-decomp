@@ -673,7 +673,8 @@ signed quantized coefficients. Actual whole-stream ROM objects are checked
 against fresh encoding, then only proved frame slices enter native candidates.
 Explicit physical ranges preserve provenance and subtract those same bytes
 from unmatched storage. Opaque cues, reservoir tails and trailing storage stay
-unmatched; repacking their original encoded bytes grants no credit.
+unmatched, except the block residue credited under the 2026-12-20 ruling;
+repacking their original encoded bytes grants no credit.
 
 
 ### Event programs
@@ -736,7 +737,8 @@ for unproved fields or directory/padding bytes.
 
 [MPEG partial-frame fields](evidence/data-layout/us_mp3_partial_frames.md) extend
 the spectral units to final typed headers and complete coefficient bytes.
-Incomplete reservoir bytes, cues and arbitrary stream tails stay uncredited.
+Incomplete reservoir bytes, cues and arbitrary stream tails stay uncredited,
+except the block residue credited under the 2026-12-20 ruling.
 
 [MP3 source metadata fields](evidence/data-layout/us_mp3_metadata_fields.md)
 add 14,532 bytes from 156 ID3v1-shaped tags at the audio boundary. Only printable
@@ -780,6 +782,15 @@ actions and duration numerators. Two unconsumed header bytes remain excluded;
 missing or edited sources fail without overwrite. Explicit
 `./conker mp3-assets recover-cues --entry <id>` backs up that cue child before
 restoring it. See [the native path and boundaries](evidence/data-layout/us_mp3_cue_fields.md).
+
+MP3 stream comparisons also include the [block residue](evidence/data-layout/us_mp3_block_residue.md)
+after each stream's runtime end, 125,653 bytes in 663 ranges, where its source
+bytes are regenerated in the same build. The family has no input; it is
+credited under the maintainer ruling of 2026-12-20 on derived fill: storage
+the game does not interpret, whose extent a consumed typed field fixes and
+whose every byte is a parameter-free reflection of bytes credited in the same
+build. The rule is fitted to the ROM and has no consumer. Residue that repeats
+bytes no family regenerates stays unmatched.
 
 
 [Standalone model alignment](evidence/data-layout/us_model_alignment.md)

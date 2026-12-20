@@ -11,12 +11,14 @@ from pathlib import Path
 
 try:
     from scripts import asset_inputs, mp3_assets, mp3_bank, mp3_spectral_codec as codec, mp3_metadata_build as metadata, mp3_cue_build as cues
+    from scripts import mp3_residue_build as residue
     from scripts import mp3_table_build, texture_build
     from scripts.build_files import write_if_changed, cached_sha256
     from scripts import asset_receipts
     from scripts.build_jobs import job_count
 except ModuleNotFoundError:
     import asset_inputs, mp3_assets, mp3_bank, mp3_spectral_codec as codec, mp3_metadata_build as metadata, mp3_cue_build as cues
+    import mp3_residue_build as residue
     import mp3_table_build, texture_build
     from build_files import write_if_changed, cached_sha256
     import asset_receipts
@@ -57,6 +59,7 @@ def reviewed_streams(root=ROOT):
         raise ValueError('MP3 decoder table reference differs from stream ROM')
     _, layout = mp3_assets.resolve_rom('us', root / 'roms/baserom.us.z64')
     cues.verify_consumers(rom, layout)
+    residue.verify_consumers(rom, layout)
     bank = mp3_bank.describe_bank(rom, family)
     expected_splits = [(bank['rom_start'], 'audio/mp3/index')] + sorted(
         (bank['rom_start'] + entry['offset'], 'audio/mp3/' + str(Path(entry['file']).with_suffix('')))
@@ -188,7 +191,10 @@ def encoded_spans(records, expected, hashes, include_partial, cache_directory=No
     return spans
 
 
-def packed_stream(directory, expected, *, include_partial=False, cache_directory=None, include_metadata=False, include_cues=False):
+def packed_stream(directory, expected, *, include_partial=False, cache_directory=None, include_metadata=False, include_cues=False,
+                  include_residue=False):
+    if include_residue and not include_partial:
+        raise ValueError('block residue is derived from the regenerated stream spans')
     before = input_hashes(directory, expected, include_metadata=include_metadata, include_cues=include_cues)
     try:
         records = json.loads((directory / 'stream.json').read_text())
@@ -217,10 +223,17 @@ def packed_stream(directory, expected, *, include_partial=False, cache_directory
             if reviewed is not None:
                 extra, _ = cues.packed_fields(directory / cues.relative_directory(expected['entry']), reviewed[0])
                 spans = metadata.codec.merge([*spans, *extra])
+        if include_residue:
+            # Keep this the last child. It has no input of its own: every byte repeats a
+            # byte encoded above in this call, and a byte whose source was not encoded
+            # above is not emitted. Children added before it extend it without any edit here.
+            reviewed = residue.reviewed_stream(original, expected, [[a, a + len(data)] for a, data in spans])
+            if reviewed is not None:
+                spans = metadata.codec.merge([*spans, *residue.packed_residue(reviewed, records['frames'], spans)])
         packed = bytearray(original)
         if len(packed) != expected['rom_end'] - expected['rom_start']:
             raise ValueError('original MP3 input extent changed')
-        # Only excluded cue fields, tail and gap bytes come from this backing.
+        # Only excluded cue fields, reservoir stuffing, tag fill and their residue copies come from this backing.
         for start, payload in spans:
             packed[start:start + len(payload)] = payload
         if sha256(packed) != expected['original_sha256']:
@@ -243,7 +256,13 @@ def report_ranges(original, expected):
     if reviewed is not None:
         ranges += reviewed[0]['ranges']
     merged = metadata.codec.merge([(a, original[a:z]) for a, z in ranges])
-    return [[a, a + len(data)] for a, data in merged]
+    ranges = [[a, a + len(data)] for a, data in merged]
+    # Last, as in packed_stream: the residue follows the children listed above.
+    reviewed = residue.reviewed_stream(original, expected, ranges)
+    if reviewed is not None:
+        merged = metadata.codec.merge([(a, original[a:z]) for a, z in ranges + reviewed['ranges']])
+        ranges = [[a, a + len(data)] for a, data in merged]
+    return ranges
 
 
 def recover_inputs(entry, root=ROOT):
@@ -267,7 +286,8 @@ def prepare_candidate(task):
     metadata.initialize(root, original, expected)
     cues.initialize(root, original, expected)
     packed, spans, hashes = packed_stream(directory, expected, include_partial=True,
-                                          cache_directory=root / 'build/us/mp3-spectral/cache', include_metadata=True, include_cues=True)
+                                          cache_directory=root / 'build/us/mp3-spectral/cache', include_metadata=True, include_cues=True,
+                                          include_residue=True)
     if packed != original:
         raise ValueError('MPEG candidate differs from independent original stream')
     return expected, directory, packed, hashes

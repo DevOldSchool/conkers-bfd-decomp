@@ -61,6 +61,8 @@ class MetadataBuildTests(unittest.TestCase):
         raw.write_bytes(self.original)
         metadata.initialize(self.root, self.original, self.expected)
         build.cues.initialize(self.root, self.original, self.expected)
+        # 'unknown tail' is deliberately unexplained; keep this fixture outside the residue inventory.
+        inventory = patch.object(build.residue, 'ENTRIES', ()); inventory.start(); self.addCleanup(inventory.stop)
         self.meta = self.root / metadata.input_directory(7)
         self.contract, self.record = metadata.reviewed_tag(self.original, self.expected)
 

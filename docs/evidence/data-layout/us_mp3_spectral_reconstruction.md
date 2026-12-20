@@ -30,7 +30,9 @@ The source manifest records the reviewed original boundaries and seed hash.
 Conker inserts nine-byte `L:` cue records after copyright-marked frames. Their
 six-byte payload remains opaque. Every stream also has an unresolved terminal
 reservoir tail and trailing storage. These bytes receive **no reconstruction
-credit**. The initial checkpoint selected only whole physical frames ending before the
+credit** here; part of the trailing storage is credited by the MP3
+[block residue](us_mp3_block_residue.md) child under the maintainer ruling of
+2026-12-20. The initial checkpoint selected only whole physical frames ending before the
 last reconstructed granule endpoint. The partial-frame extension also selects
 typed final headers and complete bytes before the final reservoir bit. Earlier unused reservoir bits are generated as
 zero and independently checked against original bytes. Adjacent selected

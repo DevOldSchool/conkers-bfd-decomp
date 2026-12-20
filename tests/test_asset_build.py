@@ -114,6 +114,8 @@ if __name__ == '__main__':
         (self.root / 'scripts/mp3_metadata_codec.py').touch()
         (self.root / 'scripts/mp3_cue_build.py').write_text('print("")\n')
         (self.root / 'scripts/mp3_cue_codec.py').touch()
+        (self.root / 'scripts/mp3_residue_build.py').touch()
+        (self.root / 'scripts/mp3_residue_codec.py').touch()
         self.ld = self.root / 'scripts/fake_ld.py'
         self.ld.write_text('''from pathlib import Path
 import sys
@@ -1898,6 +1900,29 @@ if __name__ == '__main__':
         missing, _ = self.run_make('mp3')
         self.assertNotEqual(missing.returncode, 0)
         self.assertEqual(linked_payload(objects[0]), b'edited text')
+
+    def test_residue_modules_invalidate_spectral_packing_without_an_input_tree(self):
+        result, objects = self.run_make('mp3')
+        self.assertEqual(result.returncode, 0, result.stderr)
+        before = [path.stat().st_mtime_ns for path in objects]
+        stamp = self.root / 'build/us/mp3-spectral/parts.stamp'
+        calls = self.root / 'mp3-spectral.calls'
+        self.assertEqual(calls.read_text().count('packed'), 1)
+        # The residue child is scheduled through its two modules only.
+        self.assertFalse((self.root / 'build/assets/mp3-residue').exists())
+        for number, name in enumerate(('mp3_residue_build', 'mp3_residue_codec'), 2):
+            with self.subTest(module=name):
+                dependency = self.root / f'scripts/{name}.py'
+                original = dependency.stat()
+                newer = stamp.stat().st_mtime_ns + 2_000_000_000
+                os.utime(dependency, ns=(newer, newer))
+                try:
+                    result, _ = self.run_make('mp3')
+                finally:
+                    os.utime(dependency, ns=(original.st_atime_ns, original.st_mtime_ns))
+                self.assertEqual(result.returncode, 0, result.stderr)
+                self.assertEqual(calls.read_text().count('packed'), number)
+                self.assertEqual([path.stat().st_mtime_ns for path in objects], before)
 
     def test_missing_part_is_recovered_and_missing_editable_input_fails(self):
         result, objects = self.run_make('font')

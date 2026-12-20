@@ -139,6 +139,9 @@ class SpectralBuildTests(unittest.TestCase):
         self.raw.parent.mkdir(parents=True)
         self.raw.write_bytes(self.original)
         build.cues.initialize(self.root, self.original, self.expected)
+        # This short fixture ends in a deliberately unexplained tail; keep it outside
+        # the block-residue inventory (tests/test_mp3_residue.py covers that child).
+        inventory = patch.object(build.residue, 'ENTRIES', ()); inventory.start(); self.addCleanup(inventory.stop)
 
     def test_fresh_coefficient_encoding_preserves_uncredited_bytes(self):
         with patch.object(codec, 'encode_stream', wraps=codec.encode_stream) as encode:
@@ -252,8 +255,10 @@ class SpectralBuildTests(unittest.TestCase):
         linked.parent.mkdir(parents=True)
         linked.write_bytes(object_file([('.data', 1, 3, self.original)]))
         cache = self.root / 'build/us/mp3-spectral/cache'
+        from concurrent.futures import ThreadPoolExecutor
         with patch.object(build, 'reviewed_streams', return_value=(self.original, [(self.expected, self.original)])), \
-                patch.object(build.mp3_bank, 'build_bank'):
+                patch.object(build.mp3_bank, 'build_bank'), \
+                patch.object(build, 'ProcessPoolExecutor', ThreadPoolExecutor):   # workers must see the patched inventory
             build.build_parts(self.root)
         self.assertTrue(any(cache.glob('0000-partial.cache')), 'the build populated the span cache')
         output = self.root / 'report'
