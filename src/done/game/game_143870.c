@@ -7,8 +7,6 @@
  */
 
 f32 func_15047C00(f32);
-extern f32 D_800A2FB0;
-extern f32 D_800A2FB4;
 extern s32 D_800BE9E4;
 
 void func_151163C0(u8 *actor) {
@@ -26,8 +24,8 @@ void func_151163C0(u8 *actor) {
     swayScale = (f32)(u32)((*(s32 *)(actor + 0x3C) >> 8) & 0xFF) * 1.40625f;
     previousHeight = *(s16 *)(actor + 0x12);
     previousSway = *(f32 *)actor;
-    *(f32 *)(actor + 0x18) = func_15047C00((f32)*(s32 *)(actor + 0x7C) * D_800A2FB0) * heightScale;
-    result = func_15047C00((f32)*(s32 *)(actor + 0x80) * D_800A2FB4) * swayScale;
+    *(f32 *)(actor + 0x18) = func_15047C00((f32)*(s32 *)(actor + 0x7C) * 0.0000958738f) * heightScale;
+    result = func_15047C00((f32)*(s32 *)(actor + 0x80) * 0.0000958738f) * swayScale;
     *(f32 *)actor = result;
     *(s32 *)(actor + 0x7C) += heightRate * D_800BE9E4;
     *(s32 *)(actor + 0x80) += swayRate * D_800BE9E4;

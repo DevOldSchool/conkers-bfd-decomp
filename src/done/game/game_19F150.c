@@ -434,3 +434,24 @@ s32 func_15172B20(s32 arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4,
     }
     return func_151725FC((Vtx_t *)arg0, sp40, arg1, sp44, arg3, arg4, arg6, arg7);
 }
+
+/*
+ * This unit's complete .data section, 0x8008CC30-0x8008CC70: the start and end display lists of
+ * its entries in game_1944C0's table.
+ * Evidence: docs/evidence/data-layout/game_unit_data.md
+ */
+extern Mtx D_80089470;
+
+Gfx D_8008CC30[] = {
+    gsSPMatrix(&D_80089470, G_MTX_MODELVIEW | G_MTX_LOAD | G_MTX_NOPUSH),
+    gsSPClearGeometryMode(G_CULL_BOTH | G_FOG | G_LOD),
+    gsSPTexture(0xFFFF, 0xFFFF, 0, G_TX_RENDERTILE, G_ON),
+    gsDPPipeSync(),
+    gsSPEndDisplayList(),
+};
+
+Gfx D_8008CC58[] = {
+    gsSPSetGeometryMode(G_CULL_BACK),
+    gsDPPipeSync(),
+    gsSPEndDisplayList(),
+};

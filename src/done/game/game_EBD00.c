@@ -29,8 +29,6 @@ typedef struct GameEBD00Actor {
 void func_151254F4(void *, s32);
 s32 func_1509BE40(s32, s32, s32, ...);
 s32 func_1509BFB0(s32, s32, s32, ...);
-extern f32 D_800A00B0;
-extern f32 D_800A00B4;
 extern u8 D_800CC335;
 
 void func_150BE850(GameEBD00Actor *arg0) {
@@ -57,8 +55,8 @@ void func_150BE850(GameEBD00Actor *arg0) {
             arg0->field84 = *(s32 *)((u8 *)arg0 + 0x84) & ~4;
             arg0->field674 = 0.0f;
         }
-        value = D_800A00B0;
-        arg0->field374 = D_800A00B4;
+        value = 575.0f;
+        arg0->field374 = 778.0f;
         arg0->field348 = value;
         arg0->field34C = value;
         arg0->field190 = 0.0f;

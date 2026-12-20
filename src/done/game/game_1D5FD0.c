@@ -10,8 +10,6 @@ void *func_10022EC0(void *, const void *, u32);
 f32 func_15144598(void *);
 void func_1510F800(s32);
 void *func_1510FD20(s32, s32);
-extern f32 D_800A8F50;
-extern f32 D_800A8F54;
 
 typedef struct Game1D5FD0Payload {
     u8 flags;
@@ -48,7 +46,7 @@ void *func_151A8B20(void *arg0, s16 arg1, s32 arg2, u8 arg3, s32 arg4) {
     packet.state49 = 0;
     packet.state4C = 0;
     packet.time = 0.0f;
-    packet.limit = D_800A8F50;
+    packet.limit = 99999.9f;
     result = func_15149130(arg1 == -1 ? 0x12C : arg1, -1, 0x25, -1,
                            arg1 == -1 ? 0 : 1, 0x22,
                            arg2 + 0x58, arg3, arg4);
@@ -76,7 +74,7 @@ void *func_151A8B20(void *arg0, s16 arg1, s32 arg2, u8 arg3, s32 arg4) {
         if ((payload->flags & 2) && (payload->owner != 0)) {
             payload->squaredRadius = func_15144598(payload->owner);
         } else {
-            payload->squaredRadius = payload->radius * payload->radius * D_800A8F54;
+            payload->squaredRadius = payload->radius * payload->radius * 3.1415927f;
         }
     }
     return result;
@@ -164,3 +162,15 @@ void func_151A9024(void *arg0, s32 arg1, u8 arg2) {
     }
     func_151A931C(arg0, (u8 *)arg1, arg2);
 }
+
+/*
+ * This unit's .data from 0x8008F970 to 0x8008F980 (maintainer ruling 2026-12-12,
+ * one end fixed): the emit callback table indexed by the payload's emit byte.
+ * Evidence: docs/evidence/data-layout/game_unit_data.md
+ */
+void (*D_8008F970[])(Game1D5FD0State *, f32 *, f32, u8) = {
+    (void (*)(Game1D5FD0State *, f32 *, f32, u8))func_151A91AC,
+    (void (*)(Game1D5FD0State *, f32 *, f32, u8))func_151A9634,
+    (void (*)(Game1D5FD0State *, f32 *, f32, u8))func_1515AA84,
+    (void (*)(Game1D5FD0State *, f32 *, f32, u8))func_150B1EE0,
+};

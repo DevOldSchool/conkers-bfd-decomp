@@ -1260,3 +1260,21 @@ void func_151C4644(Game1EF500TimedOwner *arg0) {
         emitter->timer = (func_150ADA20() % ((u32)emitter->delayRange + 1)) + emitter->minimumDelay;
     }
 }
+
+/*
+ * This unit's complete .data section, 0x8008FBD0-0x8008FC08 plus end-of-object
+ * padding to 0x8008FC10: the done callback table and eight sound/range pairs.
+ * Evidence: docs/evidence/data-layout/game_unit_data.md
+ */
+Game1EF500DoneCallback D_8008FBD0[] = {
+    (Game1EF500DoneCallback)func_151C2F48,
+    (Game1EF500DoneCallback)func_150E4010,
+    (Game1EF500DoneCallback)func_150E411C,
+    (Game1EF500DoneCallback)func_150EC45C,
+    (Game1EF500DoneCallback)func_150FC368,
+    (Game1EF500DoneCallback)func_1510558C,
+};
+Game1C2734Sound D_8008FBE8[] = {
+    { 0x327, 40 }, { 0x328, 30 }, { 0x329, 60 }, { 0x32A, 20 },
+    { 0x32B, 15 }, { 0x320, 5 }, { 0x321, 5 }, { 0x322, 5 },
+};

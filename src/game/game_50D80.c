@@ -417,3 +417,20 @@ void func_1502A8A0(void *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
         func_15029BB8(arg0, arg1, arg2, arg3, arg4, actor, object, state, flag, 1);
     }
 }
+
+/*
+ * This unit's .data section from 0x80084110 to 0x8008415A plus end-of-object padding to
+ * 0x80084160 (one end fixed): the two RGB colours func_15029BB8 (and game_49D30) pick
+ * by index, and the aggregates func_1502460C and func_150265CC copy whole into their
+ * frames; those are file-scope definitions until the two functions are matched.
+ * Evidence: docs/evidence/data-layout/game_unit_data.md
+ */
+u8 D_80084110[6] = { 0x00, 0x00, 0x00, 0xFF, 0xFF, 0xFF };
+u8 D_80084118[9] = { 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xA0, 0x3C, 0x3C, 0x3C };
+u8 D_80084124[6] = { 0xFF, 0x00, 0x00, 0x00, 0x00, 0x00 };
+s32 D_8008412C[4] = { 13, 14, 15, 16 };
+u8 D_8008413C[9] = { 0xFF, 0x00, 0x00, 0x00, 0x35, 0x46, 0xFF, 0xFF, 0xFF };
+u8 D_80084148[18] = {
+    0xFF, 0xFF, 0xFF, 0x00, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF,
+    0x00, 0xAB, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF,
+};

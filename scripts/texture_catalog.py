@@ -10,7 +10,12 @@ try:
                          texture_native, hud_assets as h, hud_additional_artwork as artwork,
                          texture_model_catalog, texture_cpu_descriptors, texture_cpu_effects,
                          texture_cpu_grids, texture_cpu_particles, texture_cpu_literals,
-                         texture_cpu_tables, texture_cpu_strips, texture_object_light)
+                         texture_cpu_tables, texture_cpu_strips, texture_object_light,
+                         texture_cpu_glyphs,
+                         texture_ci8_sources, texture_tiled_edges,
+                         texture_unreferenced_grids, texture_mip_chain,
+                         texture_indexed_sources, texture_ci8_factored,
+                         texture_unreferenced)
 except ModuleNotFoundError:
     import texture_assets as t
     import texture_ci8
@@ -27,6 +32,14 @@ except ModuleNotFoundError:
     import texture_cpu_tables
     import texture_cpu_strips
     import texture_object_light
+    import texture_cpu_glyphs
+    import texture_ci8_sources
+    import texture_tiled_edges
+    import texture_unreferenced_grids
+    import texture_mip_chain
+    import texture_indexed_sources
+    import texture_ci8_factored
+    import texture_unreferenced
 
 
 def runtime_context(path: Path, rom: bytes):
@@ -144,10 +157,15 @@ def load_extended(root: Path, rom: bytes, *, excluded_indices=()) -> dict[int, t
     excluded_ids = {entry.index for index, entry in enumerate(entries) if index in occupied}
     for module in (texture_cpu_descriptors, texture_cpu_effects, texture_cpu_grids,
                    texture_cpu_particles, texture_cpu_literals, texture_cpu_tables,
-                   texture_cpu_strips, texture_object_light):
+                   texture_cpu_strips, texture_object_light, texture_cpu_glyphs,
+                   texture_ci8_sources, texture_tiled_edges,
+                   texture_unreferenced_grids, texture_mip_chain,
+                   texture_indexed_sources, texture_ci8_factored):
+        # The consumer-less source-image contract stays last: any module that
+        # proves a real consumer for the same resources takes precedence.
         for resource, contract in module.load(root, rom, entries, excluded_ids).items():
             if resource in excluded_ids:
-                raise ValueError('CPU descriptor catalog returned an already classified texture')
+                raise ValueError('late texture catalog module returned an already classified texture')
             entry = by_id[resource]
             index = ordinals[resource]
             texture = t.TextureAsset(index, layout['flat_assets_start'] + entry.start,
@@ -155,4 +173,15 @@ def load_extended(root: Path, rom: bytes, *, excluded_indices=()) -> dict[int, t
             result[index] = (texture, {'identity': 'runtime-resource',
                                       'runtime_resource_id': resource, **contract})
             excluded_ids.add(resource)
+    # Last: resources no consumer names whose bytes equal a classified twin.
+    # The module needs the contracts, not only the IDs, to prove each record.
+    classified = dict.fromkeys(excluded_ids)
+    classified.update((contract['runtime_resource_id'], contract) for _, contract in result.values())
+    for resource, contract in texture_unreferenced.load(root, rom, entries, classified).items():
+        entry = by_id[resource]
+        index = ordinals[resource]
+        texture = t.TextureAsset(index, layout['flat_assets_start'] + entry.start,
+                                 layout['flat_assets_start'] + entry.end, entry.data)
+        result[index] = (texture, {'identity': 'runtime-resource',
+                                  'runtime_resource_id': resource, **contract})
     return result

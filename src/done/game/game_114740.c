@@ -22,7 +22,6 @@ void func_150E76D0(f32, s16, u8, u8, u8, s16, s16, s32, s32, u8, s32);
 void *func_15164F0C(u8, u8, void *, u8, s32);
 void *func_151D8868(void *, s32, u8, s32);
 extern Game114740Pair D_80088A5C;
-extern f32 D_800A1340, D_800A1344, D_800A1348, D_800A134C;
 
 void func_150E7290(s32 arg0, s32 arg1, s32 arg2) {
     Game114740Pair pair;
@@ -34,9 +33,9 @@ void func_150E7290(s32 arg0, s32 arg1, s32 arg2) {
     u32 random;
     f32 scale;
 
-    if (func_150ADA68() < D_800A1340) {
+    if (func_150ADA68() < 0.0042f) {
         pair = D_80088A5C;
-        if (func_150ADA68() < D_800A1344) {
+        if (func_150ADA68() < 0.75000006f) {
             position[0] = func_150ADA68() * 300.0f + -150.0f;
             position[1] = func_150ADA68() * 200.0f + -100.0f;
             scale = func_150ADA68();
@@ -46,14 +45,14 @@ void func_150E7290(s32 arg0, s32 arg1, s32 arg2) {
             else flags2 = 0;
             if (func_150ADA20() & 1) flags4 = 4;
             else flags4 = 0;
-            func_150E75A0(position, (scale * 150.0f + 200.0f) * D_800A1348,
+            func_150E75A0(position, (scale * 150.0f + 200.0f) * 0.1f,
                 (s16)(random % 201U + 0x1F4), (u8)(flags4 | flags2) | 9,
                 (func_150ADA20() % 26U + 0x64), 0xFF, 0x40, 3,
                 (s32)&pair, 2, *((u8 *)&arg1 + 3), arg2);
         } else {
             scale = func_150ADA68();
             flags4 = func_150ADA20();
-            func_150E76D0((scale * 100.0f + 150.0f) * D_800A134C,
+            func_150E76D0((scale * 100.0f + 150.0f) * 0.1f,
                 (s16)(flags4 % 201U + 0x1F4), 9,
                 (u8)(func_150ADA20() % 26U + 0x64), 0xFF, 0x40, 3,
                 (s32)&pair, 2, *((u8 *)&arg1 + 3), arg2);

@@ -76,9 +76,6 @@ void *func_10022EC0(void *, const void *, u32);
 void func_1510F800(s32);
 s32 func_1510FD20(s32, s32);
 void *func_1513D524(void *, u8, u8, u8, u8, u8, s32, u8, s32);
-extern f32 D_800A5780;
-extern f32 D_800A5784;
-extern f32 D_800A5788;
 
 void *func_15149550(Game176A00Emitter *arg0, u8 arg1, u8 arg2, u8 arg3, u8 arg4, s32 arg5) {
     void *result;
@@ -131,20 +128,20 @@ void *func_15149550(Game176A00Emitter *arg0, u8 arg1, u8 arg2, u8 arg3, u8 arg4,
     motion.targetA = (motion.maxA + motion.minA) * 0.5f;
     motion.timerA = 0;
     motion.rangeA = 6;
-    motion.factorA = D_800A5780;
+    motion.factorA = 0.186f;
     motion.maxB = arg0->maxB;
     motion.minB = arg0->minB;
     motion.alternateB = arg0->alternateB;
     motion.targetB = (motion.maxB + motion.minB) * 0.5f;
     motion.timerB = 0;
     motion.rangeB = 0x11;
-    motion.factorB = D_800A5784;
+    motion.factorB = 0.359f;
     motion.maxC = arg0->maxC;
     motion.minC = arg0->minC;
     motion.targetC = 0;
     motion.timerC = 0;
     motion.rangeC = 0xF;
-    motion.factorC = D_800A5788;
+    motion.factorC = 0.231f;
     motion.field40 = arg0->field40;
     motion.field44 = arg0->field44f;
     packet.field8 = 0;
@@ -223,8 +220,6 @@ s32 func_15149838(u8 *arg0) {
     }
     return 1;
 }
-extern f32 D_800A578C;
-extern f32 D_800A5790;
 
 s32 func_15149A94(u8 *arg0) {
     Game176A00Motion *motion = (Game176A00Motion *)(arg0 + 0x110);
@@ -233,7 +228,7 @@ s32 func_15149A94(u8 *arg0) {
 
     if (!(flags & 2)) {
         *(f32 *)(arg0 + 0x2C) += (motion->targetA - *(f32 *)(arg0 + 0x2C)) * motion->factor44;
-        if (motion->targetA * D_800A578C < *(f32 *)(arg0 + 0x2C)) {
+        if (motion->targetA * 0.95f < *(f32 *)(arg0 + 0x2C)) {
             flags = arg0[0x74] |= 2;
         } else {
             ready = FALSE;
@@ -242,7 +237,7 @@ s32 func_15149A94(u8 *arg0) {
     }
     if (!(flags & 8)) {
         *(f32 *)(arg0 + 0x30) += (motion->targetB - *(f32 *)(arg0 + 0x30)) * motion->factor44;
-        if (motion->targetB * D_800A5790 < *(f32 *)(arg0 + 0x30)) {
+        if (motion->targetB * 0.95f < *(f32 *)(arg0 + 0x30)) {
             arg0[0x74] |= 8;
         } else {
             ready = FALSE;

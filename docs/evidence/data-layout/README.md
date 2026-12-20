@@ -15,6 +15,7 @@ Jump tables, literal pools and private storage have their own proof requirements
 - [US texture 1063 PNG-to-RZIP build and data credit](us_texture_1063_build.md)
 - [US 26-texture CI4 reconstruction batch](us_ci4_texture_batch.md)
 - [US CI4 reconstruction: 50 additional textures, 76 total](us_ci4_texture_batch_50.md)
+- [US GAME float literals formerly read through extern symbols](game_rodata_extern_float_literals.md): 107 completed units, mechanical conversion and its checks.
 - [US jump tables exposed by the September 18 automation batch](automation_jump_tables.md)
 - [Recovered US switch table placement](blocked_switch_jump_tables.md)
 - [Entrypoint switch table](entrypoint_jump_table.md)
@@ -214,6 +215,7 @@ Jump tables, literal pools and private storage have their own proof requirements
 - [B1B0 literal-pool integration](main_b1b0_literal_pool.md)
 - [VI manager source and private storage](main_init_vi_layout.md)
 - [Main text zero-tail classification at `0x226B0`](main_text_zero_tail_226b0.md)
+- [Main unit initialized data](main_unit_data.md)
 - [US jump tables for the manual matching batch](manual_batch_jump_tables.md)
 
 ## Supporting data
@@ -225,10 +227,20 @@ Keep new evidence with its topic and link it from this index; amend an existing
 record when extending the same claim.
 
 - [Continuing US texture reconstruction](us_texture_reconstruction.md)
+- [US text-icon glyph textures outside the descriptor count byte](us_texture_glyph_selector.md)
+- [US CI8 source images without a recovered consumer](us_texture_ci8_sources.md)
+- [US tiled-view edge tiles, preload-only](us_tiled_view_edges.md)
+- [US unreferenced UI grid artwork, no runtime consumer](us_unreferenced_grid_artwork.md) · [JSON](us_unreferenced_grid_artwork.json)
+- [US regenerable SDK mip chains, no recovered consumer](us_texture_mip_chains.md)
+- [US small indexed source images without a recovered consumer](us_texture_indexed_sources.md)
+- [US unreferenced flat textures with a consumer-proven twin](us_unreferenced_twin_textures.md)
+- [US 64x127 CI8 source image without a recovered consumer](us_texture_ci8_factored.md)
 
 - [US native character reconstruction](us_character_reconstruction.md) · [JSON](us_character_reconstruction.json)
 
 - [US native character animation reconstruction](us_animation_reconstruction.md)
+
+- [US residual bank-02 animation clips](us_residual_animation_clips.md) · [JSON](us_residual_animation_clips.json): descriptor and runtime-reached frames of two clips whose frame segment outlasts the runtime duration; unplayed tails and two unrouted clips stay raw.
 
 - [Extended US scene-model reconstruction](us_model_extended_reconstruction.md)
 
@@ -248,20 +260,31 @@ record when extending the same claim.
 - [US animation-control records](us_animation_control_reconstruction.md): 82 bank-0F entries with typed routes, events, action phases and behavior instructions.
 
 - [US scene structures](us_scene_structures.md): native directories, generated alignment and bounded collision-cylinder groups.
+- [US scene cylinder terminators](us_scene_cylinder_terminators.md): count and identifier of each cylinder-table terminator record, derived from the typed group lists.
 - [US model placements](us_model_placements.md): compressed prop records and additional typed scene parameters with disjoint ownership.
 - [US spawn records](us_spawn_records.md): typed compressed scene lists with an explicitly excluded unresolved record stream.
+- [US character defaults](us_character_defaults.md): all 186 bank-11 defaults and expression streams (12,271 bytes) from typed native fields and the named `unconsumed_u8_16/31/32` bytes (RULING 3, 2026-12-20).
 - [US scene headers and lookup lists](us_scene_headers.md): typed native fields, generated indexes and alignment; unknown header bytes excluded.
 - [US standalone model-bank alignment](us_model_alignment.md): padding derived from typed directory boundaries.
+- [US small storage remainders](us_small_storage_remainders.md): raw block 1D flat-texture ID table, bank-0D backdrop tile formats, bank-0A outer directory, the flat archive gap and bank-09 entry-447 alignment (773 bytes); the bank-18 morph target awaits a ruling.
 - [US native asset directories](us_asset_directory_reconstruction.md): typed offsets, sizes and flags; backing excluded from credit.
 - [US MP3 source metadata fields](us_mp3_metadata_fields.md): bounded text fields with post-terminator residue excluded.
 - [US save-field widths](us_save_field_widths.md): 69 native save/load bit widths, with trailing storage excluded.
 - [US camera tracks](us_camera_tracks.md): four native six-float delta streams with fresh compression.
 - [US collision-control subset](us_collision_controls.md): 16 bank-0F entries with 42 typed response records; unresolved byte 33 is constrained to zero, and other entries remain excluded.
+- [US animation programs](us_animation_programs.md): 51 more bank-0F entries (59,506 bytes) with record-granular behavior fill, present empty behavior maps, unreferenced event streams, interior event records and the unconsumed collision byte `+33` (maintainer ruling 2026-12-20); entries 21, 40 and 119 remain excluded.
 - [US MP3 directory and alignment](us_mp3_layout.md): 462 typed index records and 368 generated minimal alignment spans, compared through their actual linker objects.
+- [US audio bank 17 layout](us_audio_bank17_layout.md): bank index, three entry-alignment bytes and the S1 sequence descriptor table (1,255 bytes); the 232 bytes between sequences remain excluded.
+- [US navigation graph variants](us_navigation_variants.md): bank-19 route graphs 26 and 38 with the header halfword named by its write-only global and an explicit out-of-range neighbour (1,940 bytes).
 - [US menu text](us_menu_text.md): 438 editable strings, four named inline icon codes, derived string alignment and a typed nested directory.
 - [US dialogue](us_dialogue.md): language directories, pages with native renderer controls and 16-bit audio IDs, with fresh compression and separate external gaps.
-- [US MP3 animation-command fields](us_mp3_cue_fields.md): native action and duration fields; two unconsumed bytes per record remain excluded.
+- [US chapter scene tables](us_chapter_scenes.md): bank-08 nested directory, nine compressed chapter tables of starting scores and resource descriptors, and their alignment (856 bytes).
+- [US actor sound slots](us_actor_sounds.md): all 17 bank-12 sound-slot tables as typed native fields (1,632 bytes).
+- [US MP3 animation-command fields](us_mp3_cue_fields.md): native action and duration fields and the named `unconsumed_delimiter` (RULING 3, 2026-12-20); the unconsumed subtype byte per record remains excluded.
+- [US MP3 terminal zero stuffing](us_mp3_terminal_stuffing.md): alignment bits and unaddressable main data after the last granule, regenerated as zero from the typed frames (19,722 bytes); bytes within reach of a further frame remain excluded.
+- [US MP3 block residue](us_mp3_block_residue.md): 129,930 derived bytes in 599 ranges after the runtime stream end (125,653 before the terminal-stuffing child), reflected from credited bytes; credited under the 2026-12-20 ruling (ROM-fitted rule, no consumer).
 - [US duplicated model normals](us_duplicate_model_normals.md): bank-04 model 58, whose unexplained child prefix duplicates the primary model's 28 typed normal tables.
+- [US unreferenced model normals](us_unreferenced_model_normals.md): bank-04 models 5, 8, 32 and 37 whose declared normal table is unselected and all zero (1,520 bytes); model 34 remains excluded.
 - [US short model normals](us_short_model_normals.md): bank-03 model 66, with an explicit 16-pair normal table verified against every loaded cache slot.
 
 - [Light nested switch tables](effects_light_jump_tables.md): both ROM-backed dispatch tables for `func_151604A0`.

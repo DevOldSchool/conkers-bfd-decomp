@@ -1993,7 +1993,14 @@ s32 func_15126378(CameraCameraControl *arg0) {
 void func_100111C8(u16);
 void func_10010F30(s32, s32, s32, s32, s32);
 void func_151CC290(s32);
-extern u16 D_800894E0[][3];
+/* This unit's complete .data section, two three-id rows at
+ * 0x800894E0-0x800894EC plus end-of-object padding to 0x800894F0.
+ * Evidence: docs/evidence/data-layout/game_unit_data.md
+ */
+u16 D_800894E0[][3] = {
+    { 0x0603, 0x0604, 0x0605 },
+    { 0x0620, 0x0621, 0x0622 },
+};
 extern f32 D_800A3580;
 
 s32 func_15127520(u8 *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, u16 *arg6) {

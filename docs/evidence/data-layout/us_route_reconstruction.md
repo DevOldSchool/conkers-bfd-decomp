@@ -62,11 +62,15 @@ repeated links are retained. The selected headers' second halfword is zero,
 and their final four alignment bytes are zero. These are derived constants
 of this bounded format, not opaque source fields.
 
-Entry 26 has an unexplained secondary header of 61. Entry 38 uses the special
-link value 253 outside its node range. Both remain raw and receive no credit;
-this batch does not assign semantics to either variant. Bank index and gap
-bytes also remain raw. Other graph fields are range-checked at their native
-width without imposing names for unproved enum values.
+Entry 26 has a second header halfword of 61 and entry 38 uses the neighbour
+value 253, outside its 19-node range. `route_codec` still refuses both and
+this record assigns them no semantics. They are reconstructed by the
+separate [navigation graph variants](us_navigation_variants.md) record,
+which names the halfword by the write-only global the loader copies it to
+and stores 253 as an explicit out-of-range neighbour. Bank index and gap
+bytes are covered by the [bank indexes](us_bank_indexes.md) record. Other
+graph fields are range-checked at their native width without imposing
+names for unproved enum values.
 
 ## Build, inputs and independent checks
 

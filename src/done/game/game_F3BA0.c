@@ -306,7 +306,11 @@ typedef struct GameF3BA0ParticleState {
 
 void func_15143134(f32 *, f32 *, s32);
 u8 func_151D8E20(void);
-extern GameF3BA0Vector D_800887E0;
+/* This unit's complete .data section, a zero vector at 0x800887E0 plus
+ * end-of-object padding to 0x800887F0.
+ * Evidence: docs/evidence/data-layout/game_unit_data.md
+ */
+GameF3BA0Vector D_800887E0 = { { 0.0f, 0.0f, 0.0f } };
 extern u8 D_800AB414[][3];
 
 s32 func_150C6D90(void *arg0) {

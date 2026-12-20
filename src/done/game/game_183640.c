@@ -1,4 +1,8 @@
 #include "types.h"
+#ifndef F3DEX_GBI_2
+#define F3DEX_GBI_2
+#endif
+#include <PR/mbi.h>
 #include "game_functions.h"
 #include "game_view.h"
 #include "game_vec.h"
@@ -551,3 +555,18 @@ void func_15156FE4(void *arg0) {
     func_15156F94(arg0);
     func_15169824(arg0);
 }
+
+extern Mtx D_80089470;
+
+/*
+ * This unit's complete .data section, one display list at
+ * 0x8008AD40-0x8008AD58 plus end-of-object padding to 0x8008AD60. Native code
+ * does not reference it; the records at 0x8008BD94 and 0x8008C580, which carry
+ * this unit's callbacks, point at it.
+ * Evidence: docs/evidence/data-layout/game_unit_data.md
+ */
+Gfx D_8008AD40[] = {
+    gsDPPipeSync(),
+    gsSPMatrix(&D_80089470, G_MTX_MODELVIEW | G_MTX_LOAD | G_MTX_NOPUSH),
+    gsSPEndDisplayList(),
+};

@@ -1,5 +1,9 @@
 #include "types.h"
 #include "game_functions.h"
+#ifndef F3DEX_GBI_2
+#define F3DEX_GBI_2
+#endif
+#include <PR/mbi.h>
 
 /*
  * Reviewed source unit: src/game/game_182140.c
@@ -172,3 +176,77 @@ void func_1515572C(s32 arg0, u8 arg1) {
     sp18 = D_800A6038;
     func_15169260(&sp18, 2, arg0, arg1);
 }
+
+extern Mtx D_80089470;
+typedef void (*Game182140Event)(void *, s32, u8);
+
+s32 func_15134CEC(void *);
+s32 func_1515B994(void *);
+s32 func_15135BF8(u8 *);
+void func_151CB510(void *);
+s32 func_151CB970(u8 *);
+s32 func_150AFBF4(u8 *);
+s32 func_151CBBE0(u8 *);
+s32 func_151CBC60(u8 *);
+s32 func_151CC77C(void *);
+s32 func_150BE1C4(void *);
+void func_151CD224(u8 *);
+s32 func_150CF800(void *);
+s32 func_150CFC60(void *);
+s32 func_150FB2E0(void *);
+void func_1515B62C(void *, s16 *, u8);
+void func_150CFBEC(u8 *, f32 *, u8);
+void func_151CAACC(void *, void **, u8);
+
+/*
+ * This unit's complete .data section, 0x8008AC70-0x8008AD28 plus end-of-object
+ * padding to 0x8008AD30: two display lists that native code does not reference
+ * (the records at 0x8008C650 and 0x8008C788, which carry this unit's
+ * callbacks, point at them) and two callback tables.
+ * Evidence: docs/evidence/data-layout/game_unit_data.md
+ */
+Gfx D_8008AC70[] = {
+    gsDPPipeSync(),
+    gsDPSetAlphaCompare(G_AC_NONE),
+    gsSPMatrix(&D_80089470, G_MTX_MODELVIEW | G_MTX_LOAD | G_MTX_NOPUSH),
+    gsSPTexture(32768, 32768, 0, 0, 1),
+    gsSPEndDisplayList(),
+};
+
+Gfx D_8008AC98[] = {
+    gsDPPipeSync(),
+    gsDPSetTexturePersp(G_TP_PERSP),
+    gsDPSetDepthSource(G_ZS_PIXEL),
+    gsDPSetAlphaCompare(G_AC_NONE),
+    gsSPTexture(0, 0, 0, 0, 0),
+    gsSPEndDisplayList(),
+};
+
+Game182140Callback D_8008ACC8[] = {
+    NULL,
+    (Game182140Callback)func_15134CEC,
+    (Game182140Callback)func_1515B994,
+    (Game182140Callback)func_15135BF8,
+    (Game182140Callback)func_151CB510,
+    (Game182140Callback)func_151CB970,
+    (Game182140Callback)func_150AFBF4,
+    (Game182140Callback)func_151CBBE0,
+    (Game182140Callback)func_151CBC60,
+    (Game182140Callback)func_151CC77C,
+    (Game182140Callback)func_150BE1C4,
+    (Game182140Callback)func_151CD224,
+    (Game182140Callback)func_150CF800,
+    (Game182140Callback)func_150CFC60,
+    (Game182140Callback)func_150FB2E0,
+};
+Game182140Event D_8008AD04[] = {
+    NULL,
+    (Game182140Event)func_1515B62C,
+    NULL,
+    NULL,
+    NULL,
+    NULL,
+    NULL,
+    (Game182140Event)func_151CAACC,
+    (Game182140Event)func_150CFBEC,
+};

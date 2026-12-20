@@ -78,3 +78,12 @@ void func_1501B660(Game48B10Actor *arg0, f32 *arg1, s32 arg2) {
         }
     }
 }
+
+/*
+ * This unit's .data section, 0x80084040-0x80084054 plus end-of-object padding to 0x80084060:
+ * one colour-ramp pointer per vertex group, into this unit's .rodata after the step counts
+ * at D_80096920 (groups 1 and 2 share a ramp).
+ * Evidence: docs/evidence/data-layout/game_unit_data.md
+ */
+extern Game48B10Color D_80096928[], D_80096934[], D_80096940[], D_8009694C[];
+Game48B10Color *D_80084040[] = { D_80096928, D_80096928, D_80096934, D_80096940, D_8009694C };

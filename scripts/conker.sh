@@ -235,6 +235,8 @@ After the raw base split map is available
       Rebuild reviewed direct-model ranges and alignment or recover their inputs.
   duplicate-models <build|recover>
       Rebuild the reviewed bank-04 duplicate-normal bundle or recover its inputs.
+  unreferenced-normal-models <build|recover --entry N>
+      Rebuild bank-04 entries 5, 8, 32 and 37 (all-zero normal tables) or recover one entry's inputs.
   animation-clips <build|recover> [--part ID]
       Rebuild reviewed clip ranges within partial animation objects or recover inputs.
   scene-fields <build|recover>
@@ -257,7 +259,7 @@ After the raw base split map is available
                                  Rebuild the complete US event bank from typed instructions and strings.
   mp3-assets <build-spectral|recover-spectral|recover-metadata|recover-cues|recover-layout|build-tables|recover-tables|extract|pack|build-bank|verify|cue-extract|cue-verify> [options]
                                  Extract or verify US MP3 streams, tables, and embedded cues.
-  audio-assets <build-adpcm|recover-adpcm|build-sound-bank|recover-sound-bank|build-sequences|recover-sequence|survey|extract|preview|sample-preview|soundtrack-preview|verify> [options]
+  audio-assets <build-adpcm|recover-adpcm|build-sound-bank|recover-sound-bank|build-sequences|recover-sequence|build-layout|recover-layout|survey|extract|preview|sample-preview|soundtrack-preview|verify> [options]
                                  Survey, extract, preview, or byte-verify US non-MP3 audio assets.
   texture-assets <extract|pack|build|verify|survey> [options]
                                  Survey, extract, rebuild, or verify proven US textures.
@@ -1587,6 +1589,10 @@ case "$command" in
         [[ $# -ge 1 ]] || die "usage: ./conker duplicate-models <build|recover>"
         run_in_container python3 scripts/duplicate_model_build.py "$@"
         ;;
+    unreferenced-normal-models)
+        [[ $# -ge 1 ]] || die "usage: ./conker unreferenced-normal-models <build|recover --entry N>"
+        run_in_container python3 scripts/unreferenced_normal_model_build.py "$@"
+        ;;
     direct-models)
         [[ $# -ge 1 ]] || die "usage: ./conker direct-models <build|recover> [--part ID]"
         run_in_container python3 scripts/direct_model_build.py "$@"
@@ -1659,7 +1665,7 @@ case "$command" in
         fi
         ;;
     audio-assets)
-        [[ $# -ge 1 ]] || die "usage: ./conker audio-assets <build-adpcm|recover-adpcm|build-sound-bank|recover-sound-bank|build-sequences|recover-sequence|survey|extract|preview|sample-preview|soundtrack-preview|verify> [options]"
+        [[ $# -ge 1 ]] || die "usage: ./conker audio-assets <build-adpcm|recover-adpcm|build-sound-bank|recover-sound-bank|build-sequences|recover-sequence|build-layout|recover-layout|survey|extract|preview|sample-preview|soundtrack-preview|verify> [options]"
         if [[ "$1" == "build-adpcm" ]]; then
             shift
             run_in_container python3 scripts/adpcm_build.py build-parts "$@"
@@ -1678,6 +1684,12 @@ case "$command" in
         elif [[ "$1" == "recover-sequence" ]]; then
             shift
             run_in_container python3 scripts/sequence_build.py recover "$@"
+        elif [[ "$1" == "build-layout" ]]; then
+            shift
+            run_in_container python3 scripts/audio_bank17_layout_build.py build-parts "$@"
+        elif [[ "$1" == "recover-layout" ]]; then
+            shift
+            run_in_container python3 scripts/audio_bank17_layout_build.py recover "$@"
         else
             python3 scripts/audio_assets.py "$@"
         fi

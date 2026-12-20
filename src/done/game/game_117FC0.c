@@ -46,7 +46,6 @@ s32 func_151602C0(u8 *, s32 *, s32, s32, s32, s32, s32, s32, s32, s32, s32);
 f32 func_150ADA68(void);
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
-extern f32 D_800A1460;
 extern f32 D_800BE9A4;
 
 void func_150EAB10(Game117FC0Actor *arg0) {
@@ -70,7 +69,7 @@ void func_150EAB10(Game117FC0Actor *arg0) {
         effect.hit.flags = 0;
         effect.hit.active = 0;
         effect.hit.field20 = 0;
-        effect.hit.height = D_800A1460;
+        effect.hit.height = -10000.0f;
         effect.height = emitter->values[8];
         effect.field14 = emitter->values[9];
         descriptor.field0 = 2;
@@ -125,7 +124,7 @@ typedef struct {
     s16 y;
 } Game117FC0Position;
 
-typedef struct {
+typedef struct Game117FC0Motion {
     u8 pad0[0x14];
     Game117FC0Position *position;
     Game117FC0Effect effect;

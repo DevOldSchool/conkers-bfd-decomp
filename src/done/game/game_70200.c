@@ -100,7 +100,57 @@ typedef struct Game70200TextNode {
 
 void *func_10003C40(s32, s32, s32, s32);
 s32 func_151EFF94(u8 *, const u8 *, ...);
-extern u8 D_80085CC0[];
+/* Eight-byte HUD selector metadata at D_800859E0; scaleByte is divided by 128. */
+typedef struct Game70200Effect {
+    u8 tileColumns;
+    u8 tileRows;
+    u8 scaleByte;
+    u8 flagsRaw;
+    s32 flatAssetIndex;
+} Game70200Effect;
+
+/*
+ * This unit's .data from 0x800859E0: the 92 HUD selector records func_15043384 indexes
+ * by kindSelector - 1, the conversion buffer of func_15042ECC whose first four bytes
+ * "%s%s" prefix the copied conversion for floats, and (in func_15043384) the frame counter.
+ * Evidence: docs/evidence/data-layout/game_unit_data.md
+ */
+Game70200Effect D_800859E0[] = {
+    { 1, 1, 0x80, 0, 0x894 }, { 1, 1, 0x80, 0, 0x895 }, { 1, 1, 0x80, 0, 0x896 },
+    { 1, 1, 0x80, 0, 0x897 }, { 1, 1, 0x80, 0, 0x87B }, { 1, 1, 0x80, 0, 0x876 },
+    { 1, 1, 0x80, 0, 0x877 }, { 1, 1, 0x80, 0, 0x8A7 }, { 1, 1, 0x80, 0, 0x8A3 },
+    { 1, 1, 0x80, 0, 0x8AC }, { 1, 1, 0x80, 0, 0x89B }, { 2, 1, 0x80, 0, 0x7D3 },
+    { 2, 1, 0x80, 1, 0x7D5 }, { 2, 1, 0x80, 0, 0x7FC }, { 2, 1, 0x80, 1, 0x7FE },
+    { 2, 1, 0x80, 0, 0x7CD }, { 1, 1, 0x80, 0, 0x7C4 }, { 1, 1, 0x80, 0, 0x7C5 },
+    { 2, 1, 0x80, 0, 0x818 }, { 2, 1, 0x80, 0, 0x81A }, { 1, 1, 0x80, 0, 0x7ED },
+    { 2, 1, 0x80, 0, 0x7F7 }, { 2, 1, 0x80, 1, 0x7F9 }, { 2, 1, 0x80, 0, 0x7D7 },
+    { 2, 1, 0x80, 1, 0x7D9 }, { 1, 1, 0x80, 0, 0x7E7 }, { 2, 1, 0x80, 0, 0x812 },
+    { 2, 1, 0x80, 1, 0x814 }, { 1, 1, 0x80, 0, 0x7F1 }, { 1, 1, 0x80, 1, 0x7F2 },
+    { 1, 1, 0x80, 0, 0x82F }, { 1, 1, 0x80, 1, 0x830 }, { 2, 1, 0x80, 0, 0x80E },
+    { 2, 1, 0x80, 1, 0x810 }, { 2, 1, 0x80, 0, 0x800 }, { 2, 1, 0x80, 1, 0x802 },
+    { 2, 1, 0x80, 0, 0x804 }, { 2, 1, 0x80, 1, 0x806 }, { 2, 1, 0x80, 0, 0x81C },
+    { 2, 1, 0x80, 1, 0x81E }, { 2, 1, 0x80, 0, 0x825 }, { 2, 1, 0x80, 1, 0x827 },
+    { 2, 1, 0x80, 0, 0x7C0 }, { 2, 1, 0x80, 1, 0x7C2 }, { 2, 1, 0x80, 0, 0x7CF },
+    { 2, 1, 0x80, 1, 0x7D1 }, { 2, 1, 0x80, 0, 0x7C6 }, { 2, 1, 0x80, 1, 0x7C8 },
+    { 3, 1, 0x80, 0, 0x7EE }, { 2, 1, 0x80, 0, 0x810 }, { 2, 1, 0x80, 0, 0x7FE },
+    { 1, 1, 0x80, 0, 0x87C }, { 1, 1, 0x80, 0, 0x88B }, { 1, 1, 0x80, 0, 0x88A },
+    { 1, 1, 0x80, 0, 0x889 }, { 1, 1, 0x80, 0, 0x8AA }, { 1, 1, 0x80, 0, 0x89A },
+    { 1, 1, 0x80, 0, 0x8A0 }, { 1, 1, 0x80, 2, 0x8B0 }, { 1, 1, 0x80, 2, 0x8B1 },
+    { 1, 1, 0x80, 0, 0x8AE }, { 1, 1, 0x80, 0, 0x89D }, { 1, 1, 0x80, 0, 0x844 },
+    { 1, 1, 0x80, 0, 0x842 }, { 1, 1, 0x80, 0, 0x865 }, { 3, 1, 0x80, 0, 0x83C },
+    { 3, 1, 0x80, 0, 0x84E }, { 3, 1, 0x80, 0, 0x836 }, { 3, 1, 0x80, 0, 0x833 },
+    { 3, 1, 0x80, 0, 0x845 }, { 3, 1, 0x80, 0, 0x84B }, { 3, 1, 0x80, 0, 0x848 },
+    { 3, 1, 0x80, 0, 0x83F }, { 3, 1, 0x80, 0, 0x839 }, { 2, 1, 0x80, 0, 0x816 },
+    { 2, 1, 0x80, 0, 0x863 }, { 2, 1, 0x80, 0, 0x851 }, { 3, 1, 0x80, 0, 0x858 },
+    { 3, 1, 0x80, 0, 0x86F }, { 3, 1, 0x80, 0, 0x866 }, { 2, 1, 0x80, 0, 0x869 },
+    { 2, 1, 0x80, 0, 0x872 }, { 2, 1, 0x80, 0, 0x86B }, { 3, 1, 0x80, 0, 0x860 },
+    { 3, 1, 0x80, 0, 0x855 }, { 2, 1, 0x80, 0, 0x86D }, { 2, 1, 0x80, 0, 0x85B },
+    { 2, 1, 0x80, 0, 0x853 }, { 2, 1, 0x55, 0, 0x863 }, { 2, 1, 0x55, 0, 0x851 },
+    { 3, 1, 0x55, 0, 0x858 }, { 3, 1, 0x55, 0, 0x86F },
+};
+u8 D_80085CC0[] = "%s%s        ";
+/* Record 25 of D_800859E0 and byte 4 of D_80085CC0, addressed by their own symbols. */
+extern Game70200Effect D_80085AA8;
 extern u8 D_80085CC4;
 extern s8 D_8008FD90;
 extern s32 D_80098B90;
@@ -304,16 +354,6 @@ s32 func_1509563C(f32, f32, f32, f32 *, f32 *, f32 *, f32 *, f32);
 void *func_151ED430(void *, Game70200TextureInfo *, s32, s32, s32, s32, f32, s32);
 extern s32 D_80082FA4;
 extern u8 D_800859A0[];
-/* Eight-byte HUD selector metadata at D_800859E0; scaleByte is divided by 128. */
-typedef struct Game70200Effect {
-    u8 tileColumns;
-    u8 tileRows;
-    u8 scaleByte;
-    u8 flagsRaw;
-    s32 flatAssetIndex;
-} Game70200Effect;
-extern Game70200Effect D_800859E0[];
-extern Game70200Effect D_80085AA8;
 extern f32 D_8008FE1C;
 extern f32 D_8008FE20;
 extern s32 D_800BE9AC;

@@ -1446,7 +1446,21 @@ void func_151EDB58(void *uiModel) {
     }
 }
 void func_1503F4B0(void *);
-extern u8 D_507[], D_508[], D_80089470[], D_80090110[], D_80090128[], D_800E0C38[];
+extern u8 D_507[], D_508[], D_80089470[], D_800E0C38[];
+
+/* This unit's .data continues from 0x80090110 to 0x80090140 (maintainer ruling
+ * 2026-12-12, one end fixed): the two display lists func_151EDBDC calls around
+ * the copies and the resource pointer and word that follow. */
+Gfx D_80090110[] = {
+    gsDPPipeSync(),
+    gsSPTexture(0x8000, 0x8000, 0, G_TX_RENDERTILE, G_ON),
+    gsSPEndDisplayList(),
+};
+
+Gfx D_80090128[] = {
+    gsSPTexture(0, 0, 0, G_TX_RENDERTILE, G_OFF),
+    gsSPEndDisplayList(),
+};
 extern s16 D_800E0C30;
 
 Gfx *func_151EDBDC(Gfx *arg0, Game1ED90CObject *arg1,
@@ -1524,7 +1538,8 @@ typedef struct {
 s32 func_10003C40(s32, s32, s32, s32);
 s32 func_1502B6BC(u32 *, s32, s32 *, s32, ...);
 s32 func_1510CE60(s32, s32, u32, s32, void *);
-extern Game215960Resource *D_80090138;
+Game215960Resource *D_80090138 = NULL;
+s32 D_8009013C = 0;
 extern Game215960ResourceState *D_800E0C7C;
 extern s8 D_800E0C80;
 extern s8 D_800E0C81;

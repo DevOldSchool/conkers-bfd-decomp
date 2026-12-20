@@ -14,7 +14,6 @@ s32 func_150AAD98(Game76710CallArgs);
 s32 func_15049260(Game76710CallArgs arg0) {
     return func_150AAD98(arg0);
 }
-extern f32 D_80099080;
 
 
 
@@ -38,7 +37,7 @@ void func_150492CC(f32 arg0, f32 arg1, f32 arg2) {
     D_800CC230 = arg1 / (1.0f + 1.0f);
     D_800CC234 = arg2 / (1.0f + 1.0f);
     if (arg0 == 0.0f) {
-        arg0 = D_80099080;
+        arg0 = 0.001f;
     }
     D_800CC238 = arg1 / arg0;
     D_800CC23C = arg2 / arg0;

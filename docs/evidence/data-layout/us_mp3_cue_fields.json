@@ -53,11 +53,25 @@
   "source_fingerprint": "d3cb8920299e71076c1268812e268c92399c56ae59a8f930978e78219cb24164",
   "snapshot_status": "current",
   "worktree_changes": true,
-  "data_gain_bytes": 68992,
+  "data_gain_bytes": 78848,
+  "historical_v1_data_gain_bytes": 68992,
+  "historical_v1_note": "baseline, current, changed_existing_units, remaining_bytes and historical_v1_data_gain_bytes record the v1 integration (seven credited bytes per record); data_gain_bytes is the total after delimiter_extension (8 x 9856)",
   "records": 9856,
   "streams": 220,
-  "credited_bytes_per_record": 7,
-  "excluded_bytes_per_record": 2,
+  "credited_bytes_per_record": 8,
+  "excluded_bytes_per_record": 1,
+  "delimiter_extension": {
+    "ruling": "RULING 3, 2026-12-20",
+    "field": "unconsumed_delimiter",
+    "source_format": "conker-mp3-l-command-fields-v2",
+    "data_gain_bytes": 9856,
+    "matched_data_before": 64365943,
+    "matched_data_after": 64375799,
+    "total_data": 65120512,
+    "bank16_unreconstructed_before": 146018,
+    "bank16_unreconstructed_after": 136162,
+    "base_commit": "fe2b1c21"
+  },
   "native_consumers": [
     {
       "overlay": "main",

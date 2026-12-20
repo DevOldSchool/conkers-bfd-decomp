@@ -8,7 +8,6 @@
 f32 func_15047C00(f32 arg0);
 f32 func_15047D60(f32 arg0);
 
-extern f32 D_8009DC80;
 
 void func_1508EF80(f32 *arg0, f32 *arg1, f32 arg2, f32 *arg3) {
     f32 sp3C;
@@ -24,7 +23,7 @@ void func_1508EF80(f32 *arg0, f32 *arg1, f32 arg2, f32 *arg3) {
 
     sp3C = arg0[0] - arg1[0];
     sp38 = arg0[2] - arg1[2];
-    temp_f20 = arg2 * D_8009DC80;
+    temp_f20 = arg2 * 0.017453292f;
     sp24 = func_15047C00(temp_f20);
     sp28 = arg1[0] + ((func_15047D60(temp_f20) * sp38) + (sp24 * sp3C));
     sp24 = func_15047D60(temp_f20);

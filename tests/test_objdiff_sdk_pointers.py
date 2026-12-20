@@ -26,6 +26,53 @@ class ReferenceNamesTests(unittest.TestCase):
                          '.L10001234_game .L10001234_main_data_extra x.L10001234_main_data')
         self.assertIn('.word .L10001234', targets.reference_assembly('.section .data\n' + text, '.data'))
 
+    def test_words_outside_every_linked_range_stay_plain(self):
+        ranges = targets.GAME_ADDRESS_RANGES + [(0x15000000, 0x151FA920), (0x00082B20, 0x00200000)]
+        self.assertEqual(targets.plain_non_address_words('    /* 0 80084168 00089470 */ .word D_89470\n', ranges),
+                         '    /* 0 80084168 00089470 */ .word D_89470\n')
+        text = ('    /* 2076CC 800900BC 0000088C */ .word D_88C\n'
+                '    /* 2076D0 800900C0 000007F3 */ .word D_7F2 + 0x1\n'
+                '    /* 2076D4 800900C4 A0000000 */ .word D_A0000000\n'
+                '    /* 2076D8 800900C8 800DBED0 */ .word D_800DBED0\n'
+                '    /* 2076DC 800900CC 15012344 */ .word func_15012340 + 0x4\n'
+                '    /* 2076E0 800900D0 1000BAFC */ .word .L1000BAFC\n'
+                '    /* 2076E4 800900D4 000007DB */ .word 0x000007DB\n')
+        self.assertEqual(targets.plain_non_address_words(text, ranges),
+                         '    /* 2076CC 800900BC 0000088C */ .word 0x0000088C\n'
+                         '    /* 2076D0 800900C0 000007F3 */ .word 0x000007F3\n'
+                         '    /* 2076D4 800900C4 A0000000 */ .word 0xA0000000\n'
+                         '    /* 2076D8 800900C8 800DBED0 */ .word D_800DBED0\n'
+                         '    /* 2076DC 800900CC 15012344 */ .word func_15012340 + 0x4\n'
+                         '    /* 2076E0 800900D0 1000BAFC */ .word .L1000BAFC\n'
+                         '    /* 2076E4 800900D4 000007DB */ .word 0x000007DB\n')
+
+    def test_plain_words_inside_game_ram_are_named_by_their_value(self):
+        text = ('    /* 200854 80089244 800DBED4 */ .word 0x800DBED4\n'
+                '    /* 200858 80089248 80088B10 */ .word 0x80088B10\n'
+                '    /* 20085C 8008924C 80008000 */ .word 0x80008000\n'
+                '    /* 200860 80089250 804000FF */ .word 0x804000FF\n'
+                '    /* 200864 80089254 800DBED0 */ .word D_800DBED0\n')
+        named = targets.named_game_ram_words(text, 0x80082B20, targets.GAME_RAM_END)
+        self.assertEqual(named, text.replace('0x800DBED4\n', 'D_800DBED4\n').replace('0x80088B10\n', 'D_80088B10\n'))
+        rom = bytes(0x200854) + bytes.fromhex('800DBED4')
+        self.assertEqual(targets.reference_definitions(named.splitlines()[0], rom, origin=0x80089244 - 0x200854),
+                         {'D_800DBED4': 0x800DBED4})
+
+    def test_plain_words_inside_game_code_are_named_as_functions(self):
+        text = ('    /* 20417C 8008CB6C 151787A4 */ .word 0x151787A4\n'
+                '    /* 204180 8008CB70 150AE2A0 */ .word 0x150AE2A0\n'
+                '    /* 204184 8008CB74 150AE2A2 */ .word 0x150AE2A2\n'
+                '    /* 204188 8008CB78 15200000 */ .word 0x15200000\n')
+        named = targets.named_game_code_words(text, 0x15000000, 0x151FA920, {'effects_draw': (0x151787A4, 0x40)})
+        self.assertEqual(named, text.replace('0x151787A4\n', 'effects_draw\n').replace('0x150AE2A0\n', 'func_150AE2A0\n'))
+
+    def test_game_data_labels_use_the_address_only_spelling(self):
+        text = '/* 0 80082B20 15194358 */ .word .L15194358_game_data'
+        self.assertEqual(targets.reference_definitions(text, bytes.fromhex('15194358'), origin=0x80082B20),
+                         {'.L15194358': 0x15194358})
+        self.assertEqual(targets.reference_label_names('.L15194358_game_data .L15194358_game_data_x .L15194D70'),
+                         '.L15194358 .L15194358_game_data_x .L15194D70')
+
     def test_only_main_analysis_context_uses_execution_alias(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp);directory = root / 'targets';directory.mkdir()

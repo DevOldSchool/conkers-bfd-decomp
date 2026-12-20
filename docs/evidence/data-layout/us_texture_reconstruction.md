@@ -1,16 +1,49 @@
 # US texture reconstruction
 
-The canonical flat YAML now selects **6,865 distinct textures**. This batch
-adds two scene light texture sources to the passing 6,863-texture checkpoint
-committed as `8d9b984`.
+The canonical flat YAML now selects **7,470 distinct textures**. The latest
+batch adds one 64x127 CI8 source image (runtime ID 3512) that rebuilds
+byte-exact under a reviewed storage contract with no recovered consumer
+([64x127 CI8 record](us_texture_ci8_factored.md), credited under the
+maintainer ruling of 2026-12-20) to the 7,469-texture checkpoint, which added
+ten unreferenced resources whose payloads equal a consumer-classified
+twin and repeat its contract
+([proven-twin record](us_unreferenced_twin_textures.md), credited under the
+maintainer ruling of 2026-12-20) to the 7,459-texture checkpoint, which added
+89 small CI8 and CI4 source images and CI4 mip chains that rebuild
+byte-exact under a reviewed storage contract with no recovered consumer
+([indexed source image record](us_texture_indexed_sources.md), credited under
+the maintainer ruling of 2026-12-20) to the 7,370-texture checkpoint, which
+added 49 complete SDK mip chains whose derived levels regenerate exactly
+from level 0 and the TLUT, with no recovered consumer
+([mip chain record](us_texture_mip_chains.md), credited under the maintainer
+ruling of 2026-12-20) to the 7,321-texture checkpoint, which added 40 RGBA32
+grid tiles that no US code or data selects
+([unreferenced grid artwork record](us_unreferenced_grid_artwork.md), a reviewed
+source-image contract credited under the maintainer ruling of 2026-12-20) to
+the 7,281-texture checkpoint, which added 144 tiled-view edge tiles that the
+retail US game preloads only under a disabled flag and never draws
+([tiled-view edge record](us_tiled_view_edges.md), credited under the
+maintainer ruling of 2026-12-20) to the 7,137-texture checkpoint, which added
+261 CI8 source images that rebuild byte-exact under a reviewed
+storage contract without a recovered consumer
+([CI8 source image record](us_texture_ci8_sources.md), credited under the
+maintainer ruling of 2026-12-20) to the 6,876-texture checkpoint, which added
+eleven text-icon glyph images from the native selector's own frame domain
+([glyph selector record](us_texture_glyph_selector.md)) to the passing
+6,865-texture checkpoint committed as `b6a0720`.
 Batch validation is recorded below; earlier passing checkpoints are retained.
 
 ## Reproducible encoder contracts and input recovery
 
 `config/texture_encoders.us.json` records the encoder choice for each of the
-6,865 selected physical streams: 6,323 use zlib raw DEFLATE and 542 use GNU gzip
-1.12 raw DEFLATE. These choices were transcribed from the fully verified batch
-at the `b6a0720` checkpoint. They are committed source contracts, not inferred
+7,470 selected physical streams: 6,924 use zlib raw DEFLATE and 546 use GNU gzip
+1.12 raw DEFLATE. The first 6,865 choices were transcribed from the fully
+verified batch at the `b6a0720` checkpoint; the eleven glyph selector entries
+the 261 CI8 source images and the 144 tiled-view edge tiles (all zlib), and
+the 40 unreferenced grid tiles (36 zlib, 4 gzip), the 49 regenerable mip
+chains, the 89 indexed source images and the ten proven twins and the 64x127 CI8 image
+(all zlib) were added with their own verified
+batches. They are committed source contracts, not inferred
 from the current compressor. The contract must cover exactly the selected YAML
 texture rows and match the reference ROM hash. A different compressor output
 fails byte verification without changing the manifest or selecting a fallback.
@@ -92,7 +125,15 @@ The selected families, deduplicated in this order, are:
 | Native attachment frame witnesses | 9 |
 | Native I4 source strips | 2 |
 | Authored object light phase | 2 |
-| **Total** | **6,865** |
+| Glyph selector frames outside the count byte | 11 |
+| CI8 source images without a recovered consumer | 261 |
+| Tiled-view edge tiles, preload-only, not drawn in the retail US game | 144 |
+| Unreferenced grid artwork without a runtime consumer | 40 |
+| Regenerable SDK mip chains without a recovered consumer (storage contract only) | 49 |
+| Indexed source images with no recovered consumer (storage contract only) | 89 |
+| Unreferenced proven twins (payload equal to a consumer-classified twin) | 10 |
+| 64x127 CI8 source image with no recovered consumer (storage contract only) | 1 |
+| **Total** | **7,470** |
 
 The tiled runtime catalog has 2,526 resources before deduplication: 1,822 CI4
 and 704 CI8 payloads. Two already have direct contracts. Only actual runtime
@@ -124,7 +165,11 @@ physical storage ordinals.
 A preview qualifies only when decoding its PNG recovers the **entire original
 payload**, including all palette entries. Cropped images, transformed alpha,
 unrepresented mip levels and trailing bytes receive no credit. Missing consumer
-evidence or a changed reference ROM fails closed. Overlapping consumers are
+evidence or a changed reference ROM fails closed for this catalog. (Maintainer
+ruling 2026-12-20: a flat texture that rebuilds byte-exact from a PNG plus
+manifest under a reviewed format contract earns credit even when no consumer is
+located, as for the additional artwork; see the
+[CI8 source image record](us_texture_ci8_sources.md#credit-ruling-maintainer-2026-12-20).) Overlapping consumers are
 counted once and all 4,387 previous source bundles retain their hashes.
 
 The independent census found 1,278 new complete payloads, totaling 1,821,586
@@ -612,10 +657,111 @@ Full native functions, dispatch and phase tables, scene light data, target
 placements and model geometry are guarded. All 6,863 preceding contracts
 and source-input hashes remain unchanged.
 
+## Text-icon glyph frames outside the count byte
+
+`scripts/texture_cpu_glyphs.py` runs after every earlier catalog and adds
+eleven RGBA16 images reached by the text renderer `0x150417AC`. The earlier
+effect and glyph family took its frame list from each descriptor's count byte.
+This family decodes the frame domain from the selector's own switch arms:
+seven literal descriptors with a zero count byte are read at frame 0, and the
+four arrays indexed with `(phase >> 8) & 3` hold a fourth word although their
+count byte is three. `0x15095060` reads `frame_array[frame]` without comparing
+the frame with the count byte. The count gate of the indexed and pointer
+tables is unchanged. Addresses, arm decoding, guards and scope are in the
+[glyph selector record](us_texture_glyph_selector.md).
+
+The eleven sources add 5,130 stored and 13,312 decoded bytes from eleven PNGs,
+all through default zlib. All 6,865 preceding contracts remain selected by the
+earlier catalogs and reach the new module only as excluded resources.
+
+## CI8 source images without a recovered consumer
+
+`scripts/texture_ci8_sources.py` runs last in `load_extended`, after every
+consumer-derived catalog, and admits the rows of its reviewed table `IMAGES`:
+complete single-level CI8 images with a 256-entry RGBA5551 TLUT in the last
+`0x200` bytes (the mode-bit-0 rule of `func_1510CE60`). Filler, palette-order
+and row-coherence guards must keep passing at load time; twenty rows carry a
+bound image-review entry. The contract scope is "no-recovered-consumer": no
+runtime placement is claimed. Under the maintainer ruling of 2026-12-20 the 261
+zlib rows add 439,218 stored and 660,480 decoded bytes from 261 PNGs; ten GNU
+gzip rows of the table stay unclaimed. All 6,876 preceding contracts remain
+selected by the earlier catalogs. Details are in the
+[CI8 source image record](us_texture_ci8_sources.md).
+
+## Tiled-view edge tiles (preload-only)
+
+`scripts/texture_tiled_edges.py` runs after the CI8 source catalog and admits
+two blocks of 72 flat resources (5315..5386 and 5459..5530) that the tiled
+view preload names under `D_80038080`, a flag the retail US game only ever
+clears. No instruction interprets their pixels, so they are kept apart from
+renderer-proven coverage. The format (32x32 CI8, TMEM odd-row swap, 256-entry
+RGBA5551 TLUT at `+0x400`, top-left origin) is fixed by fail-closed texel
+equality with the seams of neighbouring tiles and with sibling view tiles that
+the renderer does decode. Under the maintainer ruling of 2026-12-20 the 144
+zlib rows add 127,911 stored and 221,184 decoded bytes from 144 PNGs; all
+7,137 preceding contracts remain selected by the earlier catalogs. Details are
+in the [tiled-view edge record](us_tiled_view_edges.md).
+
+`scripts/texture_unreferenced_grids.py` runs last and admits runtime resources
+2442..2481, the exact ID gap between the proven UI grids of descriptors
+`0x800917F8` (2412..2441) and `0x80091828` (2482..2505). No descriptor, table
+word or code immediate names them. The format is the neighbours' loader
+contract (RGBA32 32x32, dxt-0 LoadBlock rows, top-left origin), pinned by the
+loader and descriptor hashes; each tile is one 32x32 PNG. Under the maintainer
+ruling of 2026-12-20 the 40 rows (36 zlib, 4 GNU gzip) add 74,702 stored and
+163,840 decoded bytes; all 7,281 preceding contracts remain selected by the
+earlier catalogs. Details are in the
+[unreferenced grid artwork record](us_unreferenced_grid_artwork.md).
+
+`scripts/texture_mip_chain.py` runs after it and admits 49 reviewed resources
+whose complete payload is the TMEM image of `guLoadTextureBlockMipMap`: every
+derived level, line-padding and alignment byte regenerates from level 0 and the
+TLUT (filtering TLUT colours for indexed formats), under five reviewed layouts
+calibrated on 149 of 149 display-list-proven siblings of the same layouts. No
+display list, descriptor or table names them. Under the maintainer ruling of
+2026-12-20 the 49 zlib rows add 56,395 stored and 92,384 decoded bytes from
+244 level PNGs; seven reviewed I8 chains that need GNU gzip stay raw. All 7,321
+preceding contracts remain selected by the earlier catalogs. Details are in
+the [mip chain record](us_texture_mip_chains.md).
+
+`scripts/texture_indexed_sources.py` runs last and admits 89 reviewed rows:
+77 single-level CI8 images with a 256-entry TLUT, 3 single-level CI4 images
+and 9 CI4 32x64 five-level chains, each with its TLUT at the end of the payload
+by the two palette rules of `func_1510CE60`. Admission rests on storage
+evidence (TLUT coupling and order statistics, calibrated geometry, and for the
+chains exact regeneration of levels 1-4 by the `texture_mip_chain` generator);
+no selector, descriptor or display list names these resources, and none is
+described as a proven model, character or HUD texture. Under the maintainer
+ruling of 2026-12-20 the 89 zlib rows add 57,886 stored and 111,456 decoded
+bytes from 125 PNGs; all 7,370 preceding contracts remain selected by the
+earlier catalogs. Details are in the
+[indexed source image record](us_texture_indexed_sources.md).
+
+`scripts/texture_unreferenced.py` runs after every other catalog and admits ten
+reviewed records (runtime IDs 706-709, 1026, 3203, 4019, 4020, 4034, 4372) that
+no consumer names but whose decoded payloads equal, byte for byte, a twin
+already classified with a consumer-backed single-image contract (model
+sequence, model material, model selector or CPU texture descriptor). Each
+record must repeat the twin's format, width, height, row layout and source
+origin, and the catalog refuses to load if a record's own ID gains a contract.
+Under the maintainer ruling of 2026-12-20 the ten zlib rows add 24,347 stored
+and 40,960 decoded bytes from 10 PNGs; all 7,459 preceding contracts remain
+selected by the earlier catalogs. Details are in the
+[proven-twin record](us_unreferenced_twin_textures.md).
+
+`scripts/texture_ci8_factored.py` admits one reviewed row, runtime ID 3512
+(stream 3510): a 64x127 CI8 image in TMEM odd-row layout with its 256-entry
+TLUT at the end of the payload by the palette rule of `func_1510CE60`. The
+geometry is a reviewed table row guarded by a calibrated row-difference
+measure; the module is not a classifier. No consumer was recovered. Under the
+maintainer ruling of 2026-12-20 the zlib row adds 1,152 stored and 8,640
+decoded bytes from one PNG; all 7,469 preceding contracts remain selected.
+Details are in the [64x127 CI8 record](us_texture_ci8_factored.md).
+
 ## Exact reconstruction
 
-All 6,865 texture source bundles round-trip to their complete original payloads.
-Default zlib level-9 compression reproduces 6,323 entries. The remaining 542
+All 7,470 texture source bundles round-trip to their complete original payloads.
+Default zlib level-9 compression reproduces 6,924 entries. The remaining 546
 select **GNU gzip 1.12 at level 9**; every selected encoder must reproduce the
 original compressed bytes before any output in the batch is replaced.
 
@@ -629,11 +775,12 @@ changes fail closed. This workflow does not support asset editing.
 `./conker texture-assets build` runs in the pinned toolchain container, which
 provides GNU gzip 1.12. Surveys and extraction retain host dispatch.
 
-Selected storage is **8,284,692 bytes**, with **14,239,792 decoded bytes**.
-The selection requires 8,321 PNGs. The flat archive has 7,186 nonoverlapping rows:
-6,865 rebuilt entries and 321 raw intervals. The selected Data denominator is
-**8,491,764 bytes**, including 201,632 initialized CPU bytes and 5,440 font
-bytes. Decoded bytes and raw ranges receive no additional credit.
+Selected storage is **9,071,433 bytes**, with **15,552,048 decoded bytes**.
+The selection requires 9,157 PNGs. The flat archive has 7,627 nonoverlapping rows:
+7,470 rebuilt entries and 157 raw intervals. Decoded bytes and raw ranges
+receive no additional credit. (At the 6,865-texture checkpoint the selected
+Data denominator was 8,491,764 bytes; the published report has since been
+extended to the whole ROM, see [asset storage accounting](us_asset_storage_accounting.md).)
 
 Raw means ROM-backed storage, not necessarily unidentified content. Exhausting
 these reviewed contracts does not prove that all remaining flat payloads are

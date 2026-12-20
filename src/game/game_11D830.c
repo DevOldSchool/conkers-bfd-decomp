@@ -715,7 +715,11 @@ typedef struct Game11D830Weights {
 } Game11D830Weights;
 
 f32 func_15047C00(f32);
-extern Game11D830Weights D_80088B00;
+/* This unit's .data section, 0x80088B00-0x80088B06 plus end-of-object padding
+ * to 0x80088B10 (partial: the byte at 0x80088B10 stays outside).
+ * Evidence: docs/evidence/data-layout/game_unit_data.md
+ */
+Game11D830Weights D_80088B00 = { { 720, 2000, 3000 } };
 extern f32 D_800A18E8;
 extern f32 D_800A18EC;
 extern f32 D_800A18F0;

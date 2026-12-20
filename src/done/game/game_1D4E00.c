@@ -159,7 +159,7 @@ typedef struct {
     Vec3f pos;
 } Game1D4E00Point;
 
-typedef struct {
+typedef struct Game1D4E00Bolt {
     u8 pad0[0x12];
     s16 count;
     u8 pad14[8];
@@ -572,3 +572,37 @@ void func_151A8A78(void *arg0, void *arg1, u8 arg2) {
         }
     }
 }
+
+/*
+ * This unit's complete .data section, 0x8008F910-0x8008F970. The two display
+ * lists are referenced only by the record at 0x8008BDC8, which carries this
+ * unit's callbacks; the tables are indexed by the curve mode and type and by
+ * the state byte at 0x5C.
+ * Evidence: docs/evidence/data-layout/game_unit_data.md
+ */
+extern Mtx D_80089470;
+
+Gfx D_8008F910[] = {
+    gsDPPipeSync(),
+    gsSPMatrix(&D_80089470, G_MTX_MODELVIEW | G_MTX_LOAD | G_MTX_NOPUSH),
+    gsSPTexture(0x8000, 0x8000, 0, G_TX_RENDERTILE, G_ON),
+    gsSPEndDisplayList(),
+};
+
+Gfx D_8008F930[] = {
+    gsSPTexture(0, 0, 0, G_TX_RENDERTILE, G_OFF),
+    gsSPEndDisplayList(),
+};
+
+s32 (*D_8008F940[])(Game1D4E00Curve *) = {
+    (s32 (*)(Game1D4E00Curve *))func_150EFA4C,
+    (s32 (*)(Game1D4E00Curve *))func_151A87F8,
+};
+s32 (*D_8008F948[])(Game1D4E00Curve *) = { NULL };
+void (*D_8008F94C[])(s32) = { NULL, (void (*)(s32))func_150F0260, NULL };
+void (*D_8008F958[])(s32) = { NULL, (void (*)(s32))func_150F0280, NULL };
+Game1D4E00Callback D_8008F964[] = {
+    NULL,
+    func_150F07E4,
+    (Game1D4E00Callback)func_151A8A78,
+};

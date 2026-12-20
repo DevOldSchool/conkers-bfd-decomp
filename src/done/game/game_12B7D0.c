@@ -44,7 +44,12 @@ void func_150FE604(void *, Vec3f *, u8, s32);
 void func_150FE7D4(void *);
 extern s32 D_800A1FC8;
 extern s32 D_800A1FD4;
-extern u8 D_80088B94;
+/* This unit's complete .data section, 0x80088B90-0x80088B95 plus end-of-object
+ * padding to 0x80088BA0. game_981E0 also reads D_80088B90.
+ * Evidence: docs/evidence/data-layout/game_unit_data.md
+ */
+u8 D_80088B90 = 9;
+u8 D_80088B94 = 9;
 
 void func_150FE49C(void *arg0, u8 arg1, s32 arg2,
                    Vec3f *arg3, Vec3f *arg4) {
@@ -116,7 +121,6 @@ void func_150FE604(void *arg0, Vec3f *arg1, u8 arg2, s32 arg3) {
     }
 }
 void func_151D3E04(void *, f32 *, f32 *, u8, f32);
-extern u8 D_80088B94;
 extern s32 D_800A1FC8;
 
 void func_150FE794(s32 arg0, s32 arg1, s32 arg2) {

@@ -10,6 +10,7 @@ from pathlib import Path
 
 try:
     from scripts import texture_assets, texture_catalog, texture_rgba16, texture_native, rzip_pack
+    from scripts import texture_tiled_edges
     from scripts import rzip_gzip
     from scripts.build_files import write_if_changed
     from scripts import asset_receipts
@@ -19,6 +20,7 @@ except ModuleNotFoundError:
     import texture_catalog
     import texture_rgba16
     import texture_native
+    import texture_tiled_edges
     import rzip_pack
     import rzip_gzip
     from build_files import write_if_changed
@@ -122,6 +124,9 @@ def source_png(data: bytes, expected: dict, *, decode: bool = False) -> bytes:
     row = expected['row_layout']
     origin = contract.get('source_origin', 'bottom-left')
     if origin == 'top-left':
+        if fmt == 'ci8':
+            codec = texture_tiled_edges.decode_png if decode else texture_tiled_edges.encode_png
+            return codec(data, row, width, height)
         if fmt == 'rgba16':
             codec = texture_rgba16.decode_png if decode else texture_rgba16.encode_png
             return codec(data, row, width, height, source_origin=origin)

@@ -318,7 +318,7 @@ s32 func_151470FC(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4,
     }
     return 1;
 }
-extern s32 (*D_8008FD04)(void);
+extern s32 (*D_8008FD04[])(void);
 
 void func_15147318(void *arg0, s32 arg1, s32 arg2) {
     f32 position[3];
@@ -331,7 +331,7 @@ void func_15147318(void *arg0, s32 arg1, s32 arg2) {
         if (arg2 >= 0x73) {
             func_15142180(0, position, work[6], 1.0f, 1.0f);
         }
-        func_15141F78(D_8008FD04() & 0xFF, work,
+        func_15141F78(D_8008FD04[0]() & 0xFF, work,
                       (f32)arg2 * 0.0076923077f,
                       (u32)(*(f32 *)((u8 *)arg0 + 0x40) * 0.7111111f) & 0xFF,
                       position, (u8)arg1);

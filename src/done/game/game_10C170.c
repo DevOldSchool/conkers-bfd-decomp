@@ -82,8 +82,12 @@ extern f32 D_800A0E14[15];
 extern f32 D_800A0E50[15];
 extern f32 D_800A0E8C[15];
 extern f32 D_800A0EC8[15];
-extern f32 D_80088960[];
-extern f32 D_8008896C[];
+/* This unit's complete .data section, 0x80088960-0x80088978 plus end-of-object
+ * padding to 0x80088980: base and range tables indexed by D_800A0EC8 (0-2).
+ * Evidence: docs/evidence/data-layout/game_unit_data.md
+ */
+f32 D_80088960[] = { 28.0f, 23.0f, 15.0f };
+f32 D_8008896C[] = { 4.0f, 5.0f, 4.0f };
 
 void func_150DECC0(f32 *arg0, u8 arg1, s32 arg2) {
     s32 bias;

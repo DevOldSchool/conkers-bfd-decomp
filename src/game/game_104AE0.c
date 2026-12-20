@@ -24,7 +24,14 @@ void func_150D7630(s32 arg0) {
     }
 }
 s32 func_1510D0EC(s32, s32 *, s32, s32);
-extern s32 *D_80088900[2];
+extern s32 D_80090230[];
+extern s32 D_80090244[];
+
+/* This unit's .data section, 0x80088900-0x80088908 plus end-of-object padding
+ * to 0x80088910 (partial: the zero block at 0x800888F0 stays outside).
+ * Evidence: docs/evidence/data-layout/game_unit_data.md
+ */
+s32 *D_80088900[2] = { D_80090230, D_80090244 };
 
 typedef struct { s32 *entries[2]; } PointerPair;
 Gfx *func_150D765C(Gfx *gdl) {

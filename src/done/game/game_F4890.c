@@ -20,7 +20,6 @@ typedef struct GameF4890LightOwner {
 } GameF4890LightOwner;
 
 void func_10010F30(s32, s32, s32, s32, s32);
-extern f32 D_800A04B0;
 extern s32 D_800BE9E4;
 
 s32 func_150C73E0(GameF4890LightState *arg0, GameF4890LightOwner *arg1) {
@@ -58,7 +57,7 @@ s32 func_150C73E0(GameF4890LightState *arg0, GameF4890LightOwner *arg1) {
                 brightness = brightness + quarter;
             }
         } else {
-            brightness += (1.0f - brightness) * D_800A04B0;
+            brightness += (1.0f - brightness) * 0.1f;
         }
         if (D_800BE9E4 >= remaining) {
             arg0->remaining = 0;

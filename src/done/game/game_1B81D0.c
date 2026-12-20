@@ -86,10 +86,6 @@ f32 func_150ADA68(void);
 void *func_15132A4C(void *, s32, s32, s32, u8, s32);
 void func_151429E0(u8, u8 *, u8 *, u8 *);
 void func_1518CA80();
-extern f32 D_800A73D0;
-extern f32 D_800A73D4;
-extern f32 D_800A73D8;
-extern f32 D_800A73DC;
 
 s32 func_1518AD20(Game1B81D0Splash *arg0) {
     f32 *ground;
@@ -117,9 +113,9 @@ s32 func_1518AD20(Game1B81D0Splash *arg0) {
         particle.field20 = 1.0f;
         particle.field24 = 1.0f;
         particle.field50 = 0x9E8;
-        particle.field4 = D_800A73D0;
+        particle.field4 = 0.4f;
         particle.field48 = 0.0f;
-        particle.field4C = D_800A73D4;
+        particle.field4C = -1.3f;
         particle.field28 = arg0->x;
         particle.field2C = *ground;
         particle.field30 = arg0->z;
@@ -140,7 +136,7 @@ s32 func_1518AD20(Game1B81D0Splash *arg0) {
         particle.field74 = 0xFF;
         count = (func_150ADA20() & 3) + 4;
         while (count > 0) {
-            size = func_150ADA68() * (arg0->scale * 0.5f) + D_800A73D8;
+            size = func_150ADA68() * (arg0->scale * 0.5f) + 0.05f;
             angle = func_150ADA20() & 0xFF;
             pitch = -0x20 - (func_150ADA20() & 0x1F);
             speed = func_150ADA68() * 10.0f + 5.0f;
@@ -195,7 +191,7 @@ s32 func_1518AD20(Game1B81D0Splash *arg0) {
         func_151429E0(colour, &ring.color0[0], &ring.color0[1], &ring.color0[2]);
         func_151429E0(colour, &ring.color1[0], &ring.color1[1], &ring.color1[2]);
         ring.brightness = 0xFF;
-        ring.alpha = (255.0f < (s32)(arg0->scale * D_800A73DC)) ? 0xFF : (s32)(arg0->scale * D_800A73DC);
+        ring.alpha = (255.0f < (s32)(arg0->scale * 511.0f)) ? 0xFF : (s32)(arg0->scale * 511.0f);
         ring.callback = 0xA;
         ring.callback_flags = 0;
         func_1518CA80(&ring, 1);

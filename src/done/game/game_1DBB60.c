@@ -8,7 +8,6 @@
 void func_10010FFC(s32, s32, s32, s32, s32, void *);
 s32 func_15045800(f32 *, u16, f32, void *);
 void func_151ABE40(f32 *, void *, s32, s32, s32);
-extern f32 D_800A9D70;
 
 void func_151AE6B0(void *arg0) {
     u8 *object;
@@ -20,7 +19,7 @@ void func_151AE6B0(void *arg0) {
 
         position[0] = *(f32 *)(object + 0x14);
         height = *(f32 *)(object + 0x118);
-        if (D_800A9D70 < height) {
+        if (-9500.0f < height) {
             position[1] = height + 100.0f;
         } else {
             position[1] = *(f32 *)(object + 0x18) + 150.0f;

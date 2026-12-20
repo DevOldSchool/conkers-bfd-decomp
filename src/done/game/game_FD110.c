@@ -5,8 +5,6 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_pointer_singletons_final.md
  */
 
-extern f32 D_800A0878;
-extern f32 D_800A087C;
 extern f32 D_800BE9A4;
 
 f32 fabsf(f32);
@@ -27,8 +25,8 @@ s32 func_150CFC60(void *arg0) {
     if (*(f32 *)((u8 *)arg0 + 0x7C) < *(f32 *)((u8 *)arg0 + 0x14)) {
         *(f32 *)((u8 *)arg0 + 0x14) = *(f32 *)(state + 0xC);
         temp_fv0 = fabsf(*(f32 *)(state + 4));
-        *(f32 *)state *= D_800A0878;
-        *(f32 *)(state + 4) = temp_fv0 * D_800A087C;
+        *(f32 *)state *= 0.3f;
+        *(f32 *)(state + 4) = temp_fv0 * -0.15f;
     }
     return 1;
 }

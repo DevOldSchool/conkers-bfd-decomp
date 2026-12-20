@@ -69,8 +69,6 @@ typedef struct Game197C20Object {
 void func_150428D4(void *, s32 *, s32 *, s32 *);
 u8 *func_1516C878(void *, s32, s16);
 s32 func_1516A770(u8 *);
-extern f32 D_800A6CD0;
-extern f32 D_800A6CD4;
 extern u8 D_800CC4B3[];
 extern Game197C20BankEntry *D_800DD254;
 extern Game197C20BankEntry *D_800DD258;
@@ -145,8 +143,8 @@ void *func_1516A7B0(u32 arg0, s32 arg1, s32 arg2, s32 arg3, Game197C20Descriptor
         } else {
             margin = 18.0f;
         }
-        object->width = (object->width + margin * 0.5f) * D_800A6CD0;
-        object->height = (object->height + margin) * D_800A6CD4;
+        object->width = (object->width + margin * 0.5f) * 1.15f;
+        object->height = (object->height + margin) * 1.04f;
         object->data = func_1516C878(descriptor, 0, object->mode);
         object->field20 = 0;
         descriptor->flags &= ~0x7000;

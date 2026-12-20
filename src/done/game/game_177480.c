@@ -58,9 +58,6 @@ void *func_15149FD0(Game177480Owner *arg0, s16 arg1) {
     return result;
 }
 f32 func_150ADA68();                                /* extern */
-extern f32 D_800A5794;
-extern f32 D_800A5798;
-extern f32 D_800A579C;
 extern s32 D_800BE9E4;
 
 typedef struct Game177480Interpolation {
@@ -93,26 +90,22 @@ s32 func_1514A19C(Game177480InterpolationOwner *arg0) {
             state->target1 = func_150ADA68() * (state->high1 - state->split1) + state->split1;
         }
     }
-    arg0->height += (state->target1 - arg0->height) * D_800A5794;
+    arg0->height += (state->target1 - arg0->height) * 0.359f;
     state->timer0 -= D_800BE9E4;
     if (state->timer0 < 0) {
         state->timer0 = func_150ADA20() % 17U;
         state->target0 = func_150ADA68() * (state->high0 - state->low0) + state->low0;
     }
-    arg0->scale += (state->target0 - arg0->scale) * D_800A5798;
+    arg0->scale += (state->target0 - arg0->scale) * 0.186f;
     state->timer2 -= D_800BE9E4;
     if (state->timer2 < 0) {
         state->timer2 = func_150ADA20() % 15U;
         state->target2 = func_150ADA68() * (state->high2 - state->low2) + state->low2;
     }
-    arg0->integer += (s32)((state->target2 - arg0->integer) * D_800A579C);
+    arg0->integer += (s32)((state->target2 - arg0->integer) * 0.231f);
     return 1;
 }
 
-extern f32 D_800A57A0;
-extern f32 D_800A57A4;
-extern f32 D_800A57A8;
-extern f32 D_800A57AC;
 
 s32 func_1514A380(void *arg0) {
     u8 *ext;
@@ -121,16 +114,16 @@ s32 func_1514A380(void *arg0) {
     ok = 1;
     ext = (u8 *)arg0 + 0x110;
     if (!(*(u8 *)((u8 *)arg0 + 0x74) & 2)) {
-        *(f32 *)((u8 *)arg0 + 0x2C) += (*(f32 *)(ext + 8) - *(f32 *)((u8 *)arg0 + 0x2C)) * D_800A57A0;
-        if ((*(f32 *)(ext + 8) * D_800A57A4) < *(f32 *)((u8 *)arg0 + 0x2C)) {
+        *(f32 *)((u8 *)arg0 + 0x2C) += (*(f32 *)(ext + 8) - *(f32 *)((u8 *)arg0 + 0x2C)) * 0.7f;
+        if ((*(f32 *)(ext + 8) * 0.95f) < *(f32 *)((u8 *)arg0 + 0x2C)) {
             *(u8 *)((u8 *)arg0 + 0x74) |= 2;
         } else {
             ok = 0;
         }
     }
     if (!(*(u8 *)((u8 *)arg0 + 0x74) & 8)) {
-        *(f32 *)((u8 *)arg0 + 0x30) += (*(f32 *)(ext + 0x18) - *(f32 *)((u8 *)arg0 + 0x30)) * D_800A57A8;
-        if ((*(f32 *)(ext + 0x18) * D_800A57AC) < *(f32 *)((u8 *)arg0 + 0x30)) {
+        *(f32 *)((u8 *)arg0 + 0x30) += (*(f32 *)(ext + 0x18) - *(f32 *)((u8 *)arg0 + 0x30)) * 0.7f;
+        if ((*(f32 *)(ext + 0x18) * 0.95f) < *(f32 *)((u8 *)arg0 + 0x30)) {
             *(u8 *)((u8 *)arg0 + 0x74) |= 8;
         } else {
             ok = 0;

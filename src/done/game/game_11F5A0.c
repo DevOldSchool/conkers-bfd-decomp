@@ -8,7 +8,6 @@
 
 void func_10010F30(s32, s32, s32, s32, s32);
 void func_100114D0(s32, s32, s32, s32, s32, s32, s32 *, s32 *, s32 *);
-extern f32 D_800A191C;
 extern s32 D_800BE9E4;
 extern u8 D_800CC2D0[];
 extern u8 D_800D98F0;
@@ -35,7 +34,7 @@ void func_150F20F0(s32 arg0) {
         D_800D98F0 = 0;
         return;
     }
-    if (D_800A191C < temp_fv1) {
+    if (6760000.0f < temp_fv1) {
         func_100114D0(0, (s32)*(f32 *)(arg0 * 0x32C + D_800CC2D0 + 0x18), 0, 0x7FFF,
                        0x4E20, 0x4A38, &sp4C, &sp48, &sp44);
         sp4C += 0x80;

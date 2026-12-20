@@ -1,4 +1,8 @@
 #include "types.h"
+#ifndef F3DEX_GBI_2
+#define F3DEX_GBI_2
+#endif
+#include <PR/mbi.h>
 #include "game_functions.h"
 
 /*
@@ -21,7 +25,7 @@ typedef struct {
 } Game58F80DrawActor;
 extern u8 D_800CC2D0;
 extern u32 D_8003C8E0;
-extern u32 D_80084160[], D_80084190[];
+extern Gfx D_80084160[], D_80084190[];
 void *func_1502C408(void *, s32);
 s32 func_1502C974(s32, s32, s32, s32, s32);
 void *func_150368C4(s32, s32, s32);
@@ -2008,3 +2012,26 @@ set3:
         }
     }
 }
+
+/*
+ * This unit's .data section, 0x80084160-0x800841B8 plus end-of-object padding to 0x800841C0:
+ * the display lists func_1502BAD0 and func_1502CCFC open and close their command
+ * lists with (game_BC510 calls them too). 0x00400000 has no name in this GBI.
+ * Evidence: docs/evidence/data-layout/game_unit_data.md
+ */
+extern Mtx D_89470;
+Gfx D_80084160[] = {
+    gsDPPipeSync(),
+    gsSPMatrix(&D_89470, G_MTX_MODELVIEW | G_MTX_LOAD | G_MTX_NOPUSH),
+    gsSPSetGeometryMode(G_SHADE | G_LIGHTING | G_SHADING_SMOOTH | 0x00400000),
+    gsSPClearGeometryMode(G_FOG | G_LOD),
+    gsDPSetConvert(0, 0, 0, 0, 0, 255),
+    gsSPEndDisplayList(),
+};
+Gfx D_80084190[] = {
+    gsDPPipeSync(),
+    gsSPClearGeometryMode(G_FOG | G_LIGHTING | G_TEXTURE_GEN | G_LOD | 0x00400000),
+    gsDPSetEnvColor(0, 0, 0, 0),
+    gsDPSetPrimColor(0, 0, 0, 0, 0, 255),
+    gsSPEndDisplayList(),
+};

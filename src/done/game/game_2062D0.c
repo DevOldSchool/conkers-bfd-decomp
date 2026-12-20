@@ -1832,3 +1832,57 @@ void func_151DC484(Game2062D0Vector3 *arg0, s32 arg1, u8 arg2, u8 arg3, s32 arg4
         func_15150178(&secondary.field00, (f32 *)&secondary.vector, arg1, arg3, arg4);
     }
 }
+
+/*
+ * This unit's complete .data section, 0x8008FCD0-0x8008FD6C plus end-of-object
+ * padding to 0x8008FD70 (maintainer ruling 2026-12-07, bounded): three 13-entry
+ * tables of this unit's functions. game_FC9E0 and game_1BF090 read the first,
+ * game_11D030 its last entry (D_8008FD00), game_173D40 and game_188440 the
+ * second (game_173D40 also its entries 6 and 11, D_8008FD1C and D_8008FD30).
+ * Evidence: docs/evidence/data-layout/game_unit_data.md
+ */
+s32 (*D_8008FCD0[])(void) = {
+    (s32 (*)(void))func_151D8E6C,
+    func_151D8EB0,
+    func_151D8EBC,
+    func_151D8EC8,
+    func_151D8EFC,
+    (s32 (*)(void))func_151D8F30,
+    func_151D8F7C,
+    func_151D8FB0,
+    func_151D8FB0,
+    func_151D8FBC,
+    func_151D8FC8,
+    func_151D8FD4,
+    func_151D8FE0,
+};
+s32 (*D_8008FD04[])(void) = {
+    (s32 (*)(void))func_151D97A8,
+    (s32 (*)(void))func_151D9878,
+    (s32 (*)(void))func_151D98D0,
+    (s32 (*)(void))func_151D9820,
+    (s32 (*)(void))func_151D9918,
+    (s32 (*)(void))func_151D9960,
+    (s32 (*)(void))func_151D99C8,
+    (s32 (*)(void))func_151D9A20,
+    (s32 (*)(void))func_151D9A20,
+    (s32 (*)(void))func_151D9A68,
+    (s32 (*)(void))func_151D9AC0,
+    (s32 (*)(void))func_151D9ADC,
+    (s32 (*)(void))func_151D9B34,
+};
+void (*D_8008FD38[])(void *) = {
+    func_151DB004,
+    func_151DB068,
+    func_151DB0CC,
+    func_151DB15C,
+    func_151DB1EC,
+    func_151DB27C,
+    func_151DB2A8,
+    func_151DB2CC,
+    func_151DB330,
+    func_151DB3D8,
+    func_151DB43C,
+    func_151DB068,
+    func_151DB4CC,
+};

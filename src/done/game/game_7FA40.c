@@ -18,7 +18,6 @@ void func_15053750(u8 *);
 void func_15054F74(u8 *);
 void func_150562FC(u8 *);
 void func_150597FC();
-extern f32 D_80099344;
 extern u8 D_800C35EA;
 extern u8 D_800C3654;
 extern u8 D_800C3E78;
@@ -73,7 +72,7 @@ void func_15052590(Game7FA40Owner *arg0) {
         if (arg0->mode != 0) {
             func_150562FC((u8 *)arg0);
         } else {
-            arg0->smooth += (0.0f - arg0->smooth) * D_80099344;
+            arg0->smooth += (0.0f - arg0->smooth) * 0.2f;
         }
         func_15054F74((u8 *)arg0);
         if (func_150535F4((u8 *)arg0) == 0) {

@@ -1146,8 +1146,6 @@ void func_1503A678(void) {
     motion->z = original[2];
     D_800C3FFA++;
 }
-void func_15036F34(void);
-void func_1503A678(void);
 extern u8 D_800C3FFA;
 
 void func_1503A7F0(void) {
@@ -1182,3 +1180,24 @@ void func_1503B708(void *arg0, s32 arg1, s32 arg2, s32 arg3, f32 arg4,
                       arg8, arg9, arg10);
     }
 }
+
+/*
+ * This unit's .data section, 0x80084380-0x80084409 plus end-of-object padding to 0x80084410:
+ * the 24 animation-id lists func_15039CC8 selects by group (u16 arrays in this unit's
+ * .rodata, D_80098050 holds their lengths), the eight-word initializer func_150379DC copies
+ * into its frame, the ring index func_150379DC keeps, and the motion offsets func_1503A678
+ * selects by D_800C3FFA.
+ * Evidence: docs/evidence/data-layout/game_unit_data.md
+ */
+extern u16 D_80097D90[], D_80097F38[], D_80097F48[], D_80097F54[], D_80097F58[], D_80097F64[];
+extern u16 D_80097F74[], D_80097F8C[], D_80097F98[], D_80097FA0[], D_80097FA8[], D_80097FB4[];
+extern u16 D_80097FE4[], D_80097FEC[], D_80097FF0[], D_80097FFC[], D_80098000[], D_8009800C[];
+extern u16 D_80098010[], D_80098034[], D_80098038[], D_8009803C[], D_80098040[], D_80098048[];
+u16 *D_80084380[] = {
+    D_80097F8C, D_80097F98, D_80097FA0, D_80097FA8, D_80097FB4, D_80097FE4, D_80097FEC, D_80097FF0,
+    D_80097FFC, D_80098000, D_8009800C, D_80097D90, D_80098010, D_80097F74, D_80097F64, D_80098034,
+    D_80098038, D_80097F38, D_80097F48, D_80097F54, D_80097F58, D_80098040, D_8009803C, D_80098048,
+};
+s32 D_800843E0[8] = { 10, 21, 22, 23, 19, 20, 25, 72 };
+u32 D_80084400 = 0;
+u8 D_80084404[5] = { 1, 4, 14, 18, 22 };

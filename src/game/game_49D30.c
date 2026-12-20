@@ -2705,3 +2705,24 @@ void func_1502378C(void) {
     }
     func_15061B4C();
 }
+
+/*
+ * This unit's .data section from 0x80084070 to 0x80084100 (one end fixed): the last
+ * overlay index and adjustment func_1501CC3C loaded, and the ROM ranges it loads
+ * for each index (offsets from D_2D4B0).
+ * Evidence: docs/evidence/data-layout/game_unit_data.md
+ */
+s8 D_80084070 = -1;
+s8 D_80084074 = -1;
+Game1CC3CEntry D_80084078[] = {
+    { 0x4560, 0x5A70, 0x10460, 0x10B20 }, { 0x6F80, 0x84B0, 0x111E0, 0x118A0 },
+    { 0x5A70, 0x6F80, 0x10B20, 0x111E0 }, { 0x84B0, 0x99E0, 0x118A0, 0x11F60 },
+    { 0x99E0, 0xAE80, 0x11F60, 0x12620 }, { 0xC320, 0xD7C0, 0x12CE0, 0x133A0 },
+    { 0xAE80, 0xC320, 0x12620, 0x12CE0 }, { 0xD7C0, 0xEC60, 0x133A0, 0x13A60 },
+};
+/*
+ * Two zero words. The first is not referenced by native code; the second is
+ * D_800840FC[0], which func_1501D348 never reads (it calls D_800840FC[arg3] only
+ * for a non-zero arg3). The word at 0x80084100 stays outside this placement.
+ */
+u8 D_800840F8[8] = { 0 };
