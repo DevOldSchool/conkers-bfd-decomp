@@ -234,6 +234,7 @@ record when extending the same claim.
 - [US regenerable SDK mip chains, no recovered consumer](us_texture_mip_chains.md)
 - [US small indexed source images without a recovered consumer](us_texture_indexed_sources.md)
 - [US unreferenced flat textures with a consumer-proven twin](us_unreferenced_twin_textures.md)
+- [US 64x127 CI8 source image without a recovered consumer](us_texture_ci8_factored.md)
 
 - [US native character reconstruction](us_character_reconstruction.md) · [JSON](us_character_reconstruction.json)
 

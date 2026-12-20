@@ -476,7 +476,7 @@ Canonical YAML boundaries must agree. Changed glyphs remain in the denominator
 but cannot retain completion when their rebuilt bytes differ. This does
 not change function match records or certify original source-object boundaries.
 
-[The 7,469 selected textures](evidence/data-layout/us_texture_reconstruction.md) are independently
+[The 7,470 selected textures](evidence/data-layout/us_texture_reconstruction.md) are independently
 rebuilt from indexed or truecolor PNGs through fresh RZIP compression.
 Mipmap bundles require every declared level and a consistent shared palette.
 Explicitly verified zero alignment is regenerated; opaque tails are unsupported.
@@ -484,7 +484,7 @@ Independent texture references use four bounded workers with unchanged byte and 
 Each candidate is the actual ROM link object, checked against a fresh encode;
 each target comes from the checksum-validated ROM. Changed texture pixels,
 palette, metadata or compressed output fail this exact-reconstruction pilot.
-The 9,070,281 reconstructed stored bytes enter Data once; decoded bytes do not
+The 9,071,433 reconstructed stored bytes enter Data once; decoded bytes do not
 add storage, and adjacent raw storage remains in the denominator without credit. Native matching and source/link-input verification gate completion.
 
 [The 914 selected assets in banks 01, 02, 03, 04 and 09](evidence/data-layout/us_model_reconstruction.md)

@@ -41,7 +41,7 @@ These 33 remainder units have no base object and are explicitly incomplete.
 Native objdiff measures their bytes; the generator never patches native totals.
 Validation rejects any credit, candidate or completion for these remainder units.
 
-The existing reconstructed font (5,440 bytes), textures (9,070,281 bytes) and
+The existing reconstructed font (5,440 bytes), textures (9,071,433 bytes) and
 models (28,216 bytes) retain their actual linker-input, fresh encode, independent
 reference and source-stability checks. A copied raw asset or rewrapped encoded
 MP3 stream does not automatically earn reconstruction credit. Model storage
