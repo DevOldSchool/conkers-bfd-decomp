@@ -237,6 +237,7 @@ record when extending the same claim.
 - [US 64x127 CI8 source image without a recovered consumer](us_texture_ci8_factored.md)
 - [US flat textures of the flat-referenced remainder (descriptor, twin, heading, split and storage contracts)](us_texture_referenced_sources.md)
 - [US structured flat source images (storage property plus image review, no recovered consumer)](us_texture_structured_sources.md)
+- [US flat RGBA textures read from their own TMEM structure (measurement plus image review, no recovered consumer)](us_tmem_structure_textures.md) · [review table](us_tmem_structure_textures_review.md)
 
 - [US native character reconstruction](us_character_reconstruction.md) · [JSON](us_character_reconstruction.json)
 
