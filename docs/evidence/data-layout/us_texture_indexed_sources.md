@@ -35,6 +35,12 @@ and 111,456 decoded bytes, 125 PNGs, 45 merged ROM spans).
 `texture_indexed_sources` runs last in `texture_catalog.load_extended`, so any
 consumer-derived contract for the same resource takes precedence.
 
+Round 44 batch 6 (lane `flat-rest`) adds eight table rows (7,137 stored bytes;
+the table now has 97 rows, 65,023 bytes): the CI4 32x64 chains 380, 1265 and
+7664 (3,243 bytes, GNU gzip) and the single-level CI8 images 900 (64x16),
+1257, 1892, 1893 (32x32) and 1705 (16x16) (3,894 bytes, zlib). See
+[Round 44 batch 6](#round-44-batch-6-flat-rest) below.
+
 ## Credit ruling (maintainer, 2026-12-20)
 
 A flat texture that rebuilds byte-exact from a PNG plus manifest under a
@@ -360,21 +366,109 @@ applicable.
 
 `texture_build.packed_texture` decodes the PNGs, checks the payload and
 compresses it with the encoder named in `config/texture_encoders.us.json`:
-`zlib` (level 9, raw, window 15, memLevel 8) for all 89. No original compressed
-byte is read. One compression contract covers every entry; there is no
+`zlib` (level 9, raw, window 15, memLevel 8) for the 89 round-43 rows and the
+five round-44 single-level rows, and `gzip` (GNU gzip 1.12 `-9`, pinned
+toolchain container) for the three round-44 chains 380, 1265 and 7664. No
+original compressed byte is read. One compression contract covers every entry; there is no
 per-asset parameter.
 
 `load` raises when a listed row is missing or fails its storage contract; a
 row is skipped only when a consumer-derived catalog already owns the resource.
 
+## Round 44 batch 6 (flat-rest)
+
+Lane `flat-rest` (round-44 scratch evidence, not committed), adversarial
+review, credited under the maintainer ruling of 2026-12-20. Every row passes
+this module's landed rules unchanged; only table rows were added.
+
+**CI4 32x64 chains 380, 1265, 7664 (3,243 bytes).** Round 43 removed 380 and
+1265 only because their GNU gzip streams had matched a host emulation, and made
+restoring their `MIP_CHAINS` rows conditional on the streams matching and the
+rows still passing `mip_chain_evidence`. Both conditions hold, and 7664 meets
+the same contract:
+
+- zero padding and filler coupling hold;
+- box ratio 0.4731 / 0.2231 / 0.5113 against the 2/3 margin;
+- TLUT order 0 of 999 for all three (stored statistic 7,085 / 10,709 / 5,160
+  against the smallest permuted 14,433 / 16,755 / 9,212);
+- SDK regeneration: `ci4-32x64-5` is the only one of the nine layouts of that
+  size that regenerates each;
+- in the pinned toolchain container, GNU gzip 1.12
+  `rzip_gzip.encode_payload(payload, 9)` equals the stored stream for each,
+  from the ROM payload and from the payload rebuilt from the level PNGs (380:
+  1,127 bytes, 1265: 852, 7664: 1,264), and host zlib level 9 does not.
+
+Level 0 (lane review): 380 a brown wavy bark or rope pattern; 1265 a cream
+dripping candle with a black wick on transparent ground; 7664 a vertical brown
+wood plank with a dark knot. The CI8 32x32 reading of the same bytes is noise;
+CI8 32x32 / 64x16 / 16x64 readings, 380 as a 64x32 CI4 chain and each chain
+with TLUT slots 0 and 1 exchanged are all refused.
+
+**Single-level CI8 900, 1257, 1892, 1893, 1705 (3,894 bytes).** Each passes
+the three guards without a review entry: filler coupling (every unused TLUT
+slot shares one word), the calibrated row margin, and (shown for strength;
+not required by this module) the palette order. Exactly one geometry is
+admitted per row; the 1,536-byte rows do not pass the CI4 32x64 chain rule; no
+SDK layout regenerates any of them; no palette-less reading is coherent.
+
+| ID | Bytes | Filler: used colours / unused slots | Row ratio vs each other geometry (margin 2/3) | Palette order |
+| ---: | ---: | --- | --- | ---: |
+| 900 | 1,005 | 117 / 139 | 0.362, 0.454 | 15.8 SD |
+| 1257 | 791 | 67 / 189 | 0.266, 0.182 | 5.1 SD |
+| 1892 | 880 | 97 / 159 | 0.361, 0.384 | 5.8 SD |
+| 1893 | 949 | 102 / 154 | 0.402, 0.456 | 5.7 SD |
+| 1705 | 269 | 37 / 219 | 0.175, 0.244 | 4.0 SD |
+
+Property plus guard is not a classifier (round-44 `flat-native2` review), so
+per-row image review is the gate. Both the lane and the reviewer rendered each
+committed reading, every other geometry of the same size, the unswapped
+reading and the RGBA16 / I8 readings of the whole payload:
+
+| ID | Committed | Lane observation | Reviewer observation | Alternatives (both) |
+| ---: | --- | --- | --- | --- |
+| 900 | CI8 64x16 | gold bar with a bright central highlight | gold bar with a bright central highlight | 32x32 and 16x64 horizontal stripes; unswapped combs |
+| 1257 | CI8 32x32 | round brown boss with studs on transparent ground | round brown shield on transparent ground: a central boss and three outer studs | 64x16 doubled, 16x64 torn; unswapped combs |
+| 1892 | CI8 32x32 | metal grate (dark holes) in a mauve frame, cut corner top right | metal grate in a mauve frame, curved corner top right | torn / doubled; unswapped combs |
+| 1893 | CI8 32x32 | the same grate, cut corner top left (mirror of 1892) | the same grate, mirrored, curved corner top left | torn / doubled; unswapped combs |
+| 1705 | CI8 16x16 | small purple downward cone or heart shape | purple downward cone on a pink ground | 32x8 and 8x32 torn |
+
+(The lane counted five studs on 1257; the reviewer counts a central boss and
+three outer studs.) 3079 and 4033 also pass the CI8 guards but stay out:
+`flat-native2` found a second coherent (IA16) reading.
+
+Integration (round-44 batch 6): `IMAGES` gains the row `(('ci8', 64, 16),
+(900,))`, 1257, 1892 and 1893 at CI8 32x32 and 1705 at CI8 16x16;
+`MIP_CHAINS` gains 380, 1265 and 7664. Eight `flat.yaml` texture rows; five
+`zlib` and three `gzip` encoder keys. Changed assertions in
+`tests/test_texture_indexed_sources.py`: table 89 -> 97, `IMAGES` 80 -> 85,
+`MIP_CHAINS` 9 -> 12; the encoder hold `assertFalse({380, 1265, 3352} & table)`
+is narrowed to `{3352}` (the only removed guard assertion: the hold is lifted
+by the pinned GNU gzip proof); the ROM test checks the zlib stream of every
+row except 380, 1265 and 7664 and asserts that host zlib does **not**
+reproduce those three, with (97 rows, 61,780 zlib bytes); the CI4 order list
+gains 380, 1265 and 7664 (still only 2392 has a nonzero count).
+`tests/test_texture_flat_rest_additions.py` checks the new rows' contracts,
+that every other geometry of the single-level rows is refused, that 3352 stays
+refused, and that the eleven ruling-flagged structured readings (blueprint
+tiles 133-142, 1587, 2367, 3425) have no table row, encoder key or
+`flat.yaml` texture row.
+Gates, run once on the batch-6 tree with the three round-44 batch-6
+families (27 rows): `./conker test -p 'test_texture*'` 328 OK,
+`-p 'test_objdiff*'` 228 OK (1 skipped), `-p 'test_asset_build*'` 55 OK;
+`./conker build --assets` byte-identical US ROM (291 s), the 27 built bundles
+equal the lane's reviewed bundles; `./conker objdiff report` 0 compile errors,
+Data matched 64,796,972 -> 64,836,795 / 65,120,512 (+39,823), total Data
+unchanged, all 27 new `flat/textures` units fully matched,
+`assets/storage/flat/unreconstructed` 185,273 -> 145,450 bytes;
+`./conker progress check` valid; `git diff --check` clean.
+
 ## Not in this module
 
-Three further entries of the lane have the same layouts (380 and 1265, CI4
-chains; 3352, CI4 16x16) but are stored as GNU gzip streams. They matched only
-a host emulation of gzip -9, not the pinned GNU gzip 1.12 encoder, and their
-table rows were removed. They stay unreconstructed until the pinned GNU gzip
-1.12 encoder reproduces each stream (3352 would also need its 160-byte CI4
-size restored in `GEOMETRIES` with its own calibration).
+3352 (CI4 16x16, 160 bytes) has the same layout family and its GNU gzip stream
+is reproduced by the pinned encoder, but it stays out: at 16x16 the landed
+TLUT order test returns None (more than 9 of 999 permuted orders at or below
+the stored one), and it would also need its 160-byte CI4 size restored in
+`GEOMETRIES` with its own calibration.
 
 ## Verification
 
