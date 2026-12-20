@@ -715,7 +715,9 @@ ANIMATION_CONTROL_INPUTS := $(wildcard build/assets/animation-control/us/bank0F 
 ANIMATION_CONTROL_REQUIRED_INPUTS := $(addprefix build/assets/animation-control/us/bank0F/,manifest.json backing.bin controls.json collision-controls/manifest.json collision-controls/controls.json)
 ANIMATION_CONTROL_INPUTS += $(wildcard build/assets/animation-control/us/bank0F/bank-index/*)
 ANIMATION_CONTROL_REQUIRED_INPUTS += $(addprefix build/assets/animation-control/us/bank0F/bank-index/,manifest.json index.json)
-ANIMATION_CONTROL_DEPS := $(BANK_INDEX_DEPS) scripts/collision_control_codec.py scripts/collision_control_inputs.py scripts/asset_inputs.py scripts/animation_control_build.py scripts/animation_control_codec.py scripts/model_character_alpha.py scripts/model_assets.py scripts/texture_build.py
+ANIMATION_CONTROL_INPUTS += $(wildcard build/assets/animation-control/us/bank0F/animation-programs/*)
+ANIMATION_CONTROL_REQUIRED_INPUTS += $(addprefix build/assets/animation-control/us/bank0F/animation-programs/,manifest.json controls.json)
+ANIMATION_CONTROL_DEPS := $(BANK_INDEX_DEPS) $(BOUNDED_DEFLATE_DEPS) scripts/animation_program_codec.py scripts/animation_program_inputs.py scripts/collision_control_codec.py scripts/collision_control_inputs.py scripts/asset_inputs.py scripts/animation_control_build.py scripts/animation_control_codec.py scripts/model_character_alpha.py scripts/model_assets.py scripts/texture_build.py
 $(eval $(call ASSET_FAMILY_RULES,ANIMATION_CONTROL,animation-control,ANIMATION_CONTROL_DEPS,scripts/animation_control_build.py build,))
 endif
 

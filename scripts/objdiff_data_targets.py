@@ -43,6 +43,7 @@ import spawn_record_inputs
 import model_placement_inputs
 import scene_structure_inputs
 import collision_control_inputs
+import animation_program_inputs
 import mp3_layout
 import animation_bank_build
 import scene_volume_build
@@ -1446,21 +1447,21 @@ def prepare_animation_bank(rom: bytes, *, output: Path) -> tuple[list[dict], lis
     return units, configs
 
 
-def prepare_animation_control_bank(rom: bytes, expected: dict, *, output: Path, receipts=None, include_collisions=False, include_directory=False) -> tuple[dict, dict]:
+def prepare_animation_control_bank(rom: bytes, expected: dict, *, output: Path, receipts=None, include_collisions=False, include_directory=False, include_programs=False) -> tuple[dict, dict]:
     """Report only regenerated physical ranges of the actual linked object."""
     source = animation_control_build.input_directory(expected['bank'])
     if receipts is None:
         receipts = family_receipts('animation-control', 'scripts/animation_control_build.py')
     packed, fresh_spans, hashes, provenance = asset_candidate(
-        receipts, animation_control_build.part_name(expected['bank']), hashes=animation_control_build.input_hashes(ROOT / source, expected, include_collisions=include_collisions, include_directory=include_directory),
-        extent=expected, encode=lambda: animation_control_build.packed_bank(ROOT / source, expected, include_collisions=include_collisions, include_directory=include_directory), ranged=True)
+        receipts, animation_control_build.part_name(expected['bank']), hashes=animation_control_build.input_hashes(ROOT / source, expected, include_collisions=include_collisions, include_directory=include_directory, include_programs=include_programs),
+        extent=expected, encode=lambda: animation_control_build.packed_bank(ROOT / source, expected, include_collisions=include_collisions, include_directory=include_directory, include_programs=include_programs), ranged=True)
     key = f'animation-control-bank{expected["bank"]:02X}'
     name = f'animation-controls/bank{expected["bank"]:02X}'
     return prepare_rebuilt_ranges(
         rom[expected['rom_start']:expected['rom_end']], expected, source=source,
         packed=packed, fresh_spans=fresh_spans, hashes=hashes, key=key, name=name,
         linked=ROOT / ('build/us/assets/' + animation_control_build.part_name(expected['bank']) + '.o'), ranges=expected['rom_ranges'],
-        read_hashes=lambda: animation_control_build.input_hashes(ROOT / source, expected, include_collisions=include_collisions, include_directory=include_directory), output=output,
+        read_hashes=lambda: animation_control_build.input_hashes(ROOT / source, expected, include_collisions=include_collisions, include_directory=include_directory, include_programs=include_programs), output=output,
         provenance=provenance)
 
 
@@ -1531,6 +1532,7 @@ def prepare_bank_indexes(rom: bytes, *, output: Path) -> tuple[list[dict], list[
         options = {'include_directory': True}
         if bank == 15:
             options['include_collisions'] = True
+            options['include_programs'] = True
         tasks.append((expected, module, source, part, options, False))
     checked, parents = asset_directory_build.reviewed_directories(ROOT)
     if checked != rom:
@@ -1732,7 +1734,7 @@ def prepare_animation_controls(rom: bytes, *, output: Path) -> tuple[list[dict],
         if checked_rom != rom:
             raise ValueError('animation control reference ROM differs from validated report ROM')
         build_rebuilt_objects(['build/us/assets/' + animation_control_build.part_name(bank) + '.o'], 'animation controls', output)
-        unit, item = prepare_animation_control_bank(rom, expected, output=output, include_collisions=True, include_directory=True)
+        unit, item = prepare_animation_control_bank(rom, expected, output=output, include_collisions=True, include_directory=True, include_programs=True)
         units.append(unit); configs.append(item)
     return units, configs
 
@@ -1757,6 +1759,31 @@ def prepare_collision_controls(rom: bytes, *, output: Path) -> tuple[list[dict],
         raise ValueError('collision control reference differs from validated report ROM')
     build_rebuilt_objects(['build/us/assets/asset_bank_0f.o'], 'collision controls', output)
     unit, config = prepare_collision_control_bank(rom, expected, output=output)
+    return [unit], [config]
+
+
+def prepare_animation_program_bank(rom: bytes, expected: dict, *, output: Path) -> tuple[dict, dict]:
+    source = animation_control_build.input_directory(expected['bank'])
+    directory = ROOT / source
+    packed, _, hashes = animation_control_build.packed_bank(
+        directory, expected, include_collisions=True, include_programs=True)
+    spans = animation_program_inputs.encoded(directory, expected, (directory / 'backing.bin').read_bytes())
+    ranges = [[expected['rom_start'] + at, expected['rom_start'] + at + len(data)] for at, data in spans]
+    return prepare_rebuilt_ranges(
+        rom[expected['rom_start']:expected['rom_end']], expected, source=source,
+        packed=packed, fresh_spans=spans, hashes=hashes,
+        key='animation-programs-bank0F', name='animation-programs/bank0F',
+        linked=ROOT / 'build/us/assets/asset_bank_0f.o', ranges=ranges,
+        read_hashes=lambda: animation_control_build.input_hashes(
+            directory, expected, include_collisions=True, include_programs=True), output=output)
+
+
+def prepare_animation_programs(rom: bytes, *, output: Path) -> tuple[list[dict], list[dict]]:
+    checked_rom, expected, _ = animation_control_build.reviewed_bank(15, ROOT)
+    if checked_rom != rom:
+        raise ValueError('animation program reference differs from validated report ROM')
+    build_rebuilt_objects(['build/us/assets/asset_bank_0f.o'], 'animation programs', output)
+    unit, config = prepare_animation_program_bank(rom, expected, output=output)
     return [unit], [config]
 
 

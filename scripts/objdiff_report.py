@@ -292,6 +292,10 @@ def prepare_collision_controls() -> tuple[list[dict], list[dict]]:
     return objdiff_data_targets.prepare_collision_controls(main_private_data.validated_rom(ROOT), output=OUTPUT)
 
 
+def prepare_animation_programs() -> tuple[list[dict], list[dict]]:
+    return objdiff_data_targets.prepare_animation_programs(main_private_data.validated_rom(ROOT), output=OUTPUT)
+
+
 def prepare_mp3_layout() -> tuple[list[dict], list[dict]]:
     return objdiff_data_targets.prepare_mp3_layout(main_private_data.validated_rom(ROOT), output=OUTPUT)
 
@@ -716,6 +720,7 @@ ASSET_FAMILIES = (
     ('direct auxiliary models', 'prepare_direct_models'),
     ('duplicate normal models', 'prepare_duplicate_models'),
     ('collision controls', 'prepare_collision_controls'),
+    ('animation programs', 'prepare_animation_programs'),
     ('MP3 directory/alignment', 'prepare_mp3_layout'),
     ('animation controls', 'prepare_animation_controls'), ('scripts', 'prepare_scripts'),
     ('animation bank', 'prepare_animation_bank'), ('scene fields', 'prepare_scene_fields'),

@@ -686,7 +686,8 @@ write_if_changed(Path('build/us/animation-bank/parts/asset_bank_0a.bin'),(source
 
     def test_animation_control_rebuilds_incrementally_and_missing_sources_fail(self):
         shutil.copy(ROOT / 'scripts/build_files.py', self.root / 'scripts/build_files.py')
-        for name in ('model_character_alpha', 'animation_control_codec', 'collision_control_codec', 'collision_control_inputs'):
+        for name in ('model_character_alpha', 'animation_control_codec', 'collision_control_codec', 'collision_control_inputs',
+                     'animation_program_codec', 'animation_program_inputs'):
             (self.root / f'scripts/{name}.py').touch()
         (self.root / 'scripts/animation_control_build.py').write_text("""from pathlib import Path
 from build_files import write_if_changed
@@ -695,7 +696,8 @@ assert (source/'manifest.json').read_text() == '{}'
 assert (source/'backing.bin').read_bytes() == b'backing'
 assert (source/'bank-index/manifest.json').read_text() == '{}'
 assert (source/'collision-controls/manifest.json').read_text() == '{}'
-write_if_changed(Path('build/us/animation-control/parts/asset_bank_0f.bin'),(source/'controls.json').read_bytes()+(source/'collision-controls/controls.json').read_bytes()+(source/'bank-index/index.json').read_bytes())
+assert (source/'animation-programs/manifest.json').read_text() == '{}'
+write_if_changed(Path('build/us/animation-control/parts/asset_bank_0f.bin'),(source/'controls.json').read_bytes()+(source/'collision-controls/controls.json').read_bytes()+(source/'animation-programs/controls.json').read_bytes()+(source/'bank-index/index.json').read_bytes())
 """)
         source = self.root / 'build/assets/animation-control/us/bank0F'
         source.mkdir(parents=True)
@@ -708,6 +710,9 @@ write_if_changed(Path('build/us/animation-control/parts/asset_bank_0f.bin'),(sou
         (source / 'collision-controls').mkdir()
         (source / 'collision-controls/manifest.json').write_text('{}')
         (source / 'collision-controls/controls.json').write_text('')
+        (source / 'animation-programs').mkdir()
+        (source / 'animation-programs/manifest.json').write_text('{}')
+        (source / 'animation-programs/controls.json').write_text('')
         def run():
             return subprocess.run([MAKE, 'ASSETS=1', f'LD={sys.executable} {self.ld}',
                                    'build/us/assets/asset_bank_0f.o'],
@@ -728,14 +733,20 @@ write_if_changed(Path('build/us/animation-control/parts/asset_bank_0f.bin'),(sou
         (source / 'collision-controls/controls.json').write_text(' collision response')
         self.assertEqual(run().returncode, 0)
         self.assertEqual(linked_payload(linked), b'changed frame collision response')
+        time.sleep(1.05)
+        (source / 'animation-programs/controls.json').write_text(' program fill')
+        self.assertEqual(run().returncode, 0)
+        self.assertEqual(linked_payload(linked), b'changed frame collision response program fill')
         for name in ('bank-index/manifest.json', 'bank-index/index.json', 'manifest.json', 'controls.json', 'backing.bin',
-                     'collision-controls/manifest.json', 'collision-controls/controls.json'):
+                     'collision-controls/manifest.json', 'collision-controls/controls.json',
+                     'animation-programs/manifest.json', 'animation-programs/controls.json'):
             file = source / name; data = file.read_bytes(); file.unlink()
             os.utime(source / 'bank-index', ns=(1000000000, 1000000000))
             os.utime(source, ns=(1000000000, 1000000000))
             os.utime(source / 'collision-controls', ns=(1000000000, 1000000000))
+            os.utime(source / 'animation-programs', ns=(1000000000, 1000000000))
             self.assertNotEqual(run().returncode, 0)
-            self.assertEqual(linked_payload(linked), b'changed frame collision response')
+            self.assertEqual(linked_payload(linked), b'changed frame collision response program fill')
             file.write_bytes(data)
         time.sleep(1.05)
         (source / 'bank-index/index.json').write_text(' changed index')

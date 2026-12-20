@@ -122,6 +122,7 @@ class CoveragePlanTests(unittest.TestCase):
                     patch.object(report, 'prepare_direct_models', return_value=([], [])),
                     patch.object(report, 'prepare_duplicate_models', return_value=([], [])),
                     patch.object(report, 'prepare_collision_controls', return_value=([], [])),
+                    patch.object(report, 'prepare_animation_programs', return_value=([], [])),
                     patch.object(report, 'prepare_mp3_layout', return_value=([], [])),
                     patch.object(report, 'prepare_sound_bank', return_value=([], [])),
                     patch.object(report, 'prepare_animation_controls', return_value=([], [])),
