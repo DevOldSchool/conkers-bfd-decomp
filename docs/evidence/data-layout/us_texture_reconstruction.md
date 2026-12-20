@@ -1,7 +1,44 @@
 # US texture reconstruction
 
-The canonical flat YAML now selects **7,470 distinct textures**. The latest
-batch adds one 64x127 CI8 source image (runtime ID 3512) that rebuilds
+The canonical flat YAML now selects **7,672 distinct textures**. The latest
+batch adds eight structured source images admitted on image review alone
+under maintainer RULING 7 (2026-12-21): the controller buttons 84-89 and 811
+(RGBA16) and the blood splash 2865 (RGBA32)
+([structured source record](us_texture_structured_sources.md)), to the
+7,664-texture checkpoint, which added seven indexed mip chains whose reduced levels are authored data,
+each level its own PNG, under maintainer RULING 6 (2026-12-21)
+([authored mip chain record](us_texture_authored_chains.md)), to the
+7,657-texture checkpoint, which added ten structured source images under maintainer RULING 5
+(2026-12-21): the blueprint tiles 133-136, 138 and 140-142 and the images
+1587 and 2367, which pass the landed structured-source rule but sit below the
+TMEM-structure 13/10 margin
+([structured source record](us_texture_structured_sources.md)), to the
+7,647-texture checkpoint, which added 27 rows to three landed table families under their unchanged rules
+(round-44 lane `flat-rest`, credited under the maintainer ruling of
+2026-12-20): the ten GNU gzip CI8 source images held since round 43 and two
+more CI8 source images ([CI8 source record](us_texture_ci8_sources.md)),
+seven SDK mip chains, two of them on new level tables with consumer-proven
+siblings ([mip chain record](us_texture_mip_chains.md)), and three GNU gzip
+CI4 32x64 chains and five single-level CI8 images
+([indexed source record](us_texture_indexed_sources.md)) to the
+7,620-texture checkpoint, which added seven GNU gzip I8 mip chains held since round 43 (runtime 273,
+375, 395, 400, 507, 630, 661, [mip chain record](us_texture_mip_chains.md))
+and 74 consumer-less RGBA16/RGBA32 images whose format, geometry and
+TMEM row layout a measurement of their own bytes plus a per-record image
+review fix ([TMEM-structure record](us_tmem_structure_textures.md), credited
+under the maintainer ruling of 2026-12-20) to the 7,539-texture checkpoint,
+which added 21 flat source images whose format one storage property of their
+own bytes fixes, with geometry by per-row image review
+([structured source record](us_texture_structured_sources.md), credited under
+the maintainer ruling of 2026-12-20), and one GNU gzip I8 mip chain (runtime
+305, [mip chain record](us_texture_mip_chains.md)) to the 7,517-texture
+checkpoint, which added 47 images of the round-43 flat-referenced remainder that rebuild
+byte-exact under reviewed table contracts (character descriptor images, glyph
+twins, a menu heading, the full bank-1D split image 3018, padded-row and
+indexed source images, partly loaded mip chains)
+([referenced-remainder record](us_texture_referenced_sources.md), credited
+under the maintainer ruling of 2026-12-20) to the 7,470-texture checkpoint,
+which added one 64x127 CI8 source image (runtime ID 3512) that rebuilds
 byte-exact under a reviewed storage contract with no recovered consumer
 ([64x127 CI8 record](us_texture_ci8_factored.md), credited under the
 maintainer ruling of 2026-12-20) to the 7,469-texture checkpoint, which added
@@ -36,15 +73,21 @@ Batch validation is recorded below; earlier passing checkpoints are retained.
 ## Reproducible encoder contracts and input recovery
 
 `config/texture_encoders.us.json` records the encoder choice for each of the
-7,470 selected physical streams: 6,924 use zlib raw DEFLATE and 546 use GNU gzip
+7,672 selected physical streams: 7,094 use zlib raw DEFLATE and 578 use GNU gzip
 1.12 raw DEFLATE. The first 6,865 choices were transcribed from the fully
 verified batch at the `b6a0720` checkpoint; the eleven glyph selector entries
 the 261 CI8 source images and the 144 tiled-view edge tiles (all zlib), and
 the 40 unreferenced grid tiles (36 zlib, 4 gzip), the 49 regenerable mip
-chains, the 89 indexed source images and the ten proven twins and the 64x127 CI8 image
-(all zlib) were added with their own verified
-batches. They are committed source contracts, not inferred
-from the current compressor. The contract must cover exactly the selected YAML
+chains, the 89 indexed source images, the ten proven twins, the 64x127 CI8
+image, the 47 referenced-remainder images and the 21 structured source images
+(all zlib), the I8 mip chain 305 (gzip, confirmed in the pinned
+container), the 74 TMEM-structure images (65 zlib, 9 gzip confirmed in the
+pinned container), the seven further I8 mip chains (gzip, confirmed in the
+pinned container), the 27 `flat-rest` rows (12 zlib, 15 gzip confirmed in
+the pinned container), the ten RULING 5 structured source images, the
+seven RULING 6 authored mip chains and the eight RULING 7 image-review-only
+images (all zlib) were added with their own verified batches. They are committed
+source contracts, not inferred from the current compressor. The contract must cover exactly the selected YAML
 texture rows and match the reference ROM hash. A different compressor output
 fails byte verification without changing the manifest or selecting a fallback.
 
@@ -126,14 +169,19 @@ The selected families, deduplicated in this order, are:
 | Native I4 source strips | 2 |
 | Authored object light phase | 2 |
 | Glyph selector frames outside the count byte | 11 |
-| CI8 source images without a recovered consumer | 261 |
+| CI8 source images without a recovered consumer | 273 |
 | Tiled-view edge tiles, preload-only, not drawn in the retail US game | 144 |
 | Unreferenced grid artwork without a runtime consumer | 40 |
-| Regenerable SDK mip chains without a recovered consumer (storage contract only) | 49 |
-| Indexed source images with no recovered consumer (storage contract only) | 89 |
+| Regenerable SDK mip chains without a recovered consumer (storage contract only) | 64 |
+| Indexed source images with no recovered consumer (storage contract only) | 97 |
 | Unreferenced proven twins (payload equal to a consumer-classified twin) | 10 |
 | 64x127 CI8 source image with no recovered consumer (storage contract only) | 1 |
-| **Total** | **7,470** |
+| Flat-referenced remainder: descriptor, glyph-twin, heading, split, padded-row, indexed and mip-chain storage contracts | 47 |
+| Indexed mip chains with authored reduced levels, size-forced level table (storage contract only, RULING 6) | 7 |
+| Structured source images: storage property plus per-row image review (storage contract only) | 31 |
+| Structured source images admitted on image review alone (storage contract only, RULING 7) | 8 |
+| RGBA images read from their TMEM structure, no recovered consumer (storage contract only) | 74 |
+| **Total** | **7,672** |
 
 The tiled runtime catalog has 2,526 resources before deduplication: 1,822 CI4
 and 704 CI8 payloads. Two already have direct contracts. Only actual runtime
@@ -422,6 +470,10 @@ preserves top-left source order. The even 22-row split preserves the odd-row
 TMEM phase. The shared RGBA16 codec now accepts this explicit origin while
 retaining its previous default and exact channel/alpha checks. Resource 3018
 is excluded because its 8,064-byte payload would leave an unconsumed tail.
+It is now credited separately as one complete 64x63 image under the
+consumer's format, width and origin (rows 44-62 have no consumer; maintainer
+ruling of 2026-12-20); see the
+[referenced-remainder record](us_texture_referenced_sources.md).
 
 These contracts prove complete native storage consumption, not runtime
 activation. Every admitted payload independently round-trips through PNG and
@@ -758,10 +810,107 @@ maintainer ruling of 2026-12-20 the zlib row adds 1,152 stored and 8,640
 decoded bytes from one PNG; all 7,469 preceding contracts remain selected.
 Details are in the [64x127 CI8 record](us_texture_ci8_factored.md).
 
+`scripts/texture_referenced_sources.py` runs last in the late-module loop and
+admits 47 reviewed table rows of the round-43 flat-referenced remainder, in
+seven families: `character-descriptor-image` (15: twelve whose own model
+material decodes the complete payload when the descriptor index is selected,
+three with descriptor dimensions only), `indexed-source-image` (20, the
+unchanged `texture_indexed_sources` contract), `padded-row-source-image` (1),
+`mip-chain-storage` (3 chains that display lists load with fewer levels; every
+stored level regenerates), `cpu-glyph-twin` (4), `menu-heading-artwork` (3,
+the BATS heading) and `bank-split-full-image` (3018, all 63 rows). Each row is
+an inspected reading; the rules are guards, and a listed row that fails them
+stops the build. Under the maintainer ruling of 2026-12-20 the 47 zlib rows add
+66,080 stored and 110,720 decoded bytes from 58 PNGs; all 7,470 preceding
+contracts remain selected by the earlier catalogs. Details are in the
+[referenced-remainder record](us_texture_referenced_sources.md).
+
+`scripts/texture_structured_sources.py` runs after the proven-twin pass and
+admits 21 reviewed rows (family `structured-source-image`): 12 CI8 images
+whose pixel indices are exactly 0..N-1 with the TLUT filler run starting at
+slot N, five white IA8 text labels and one IA4 line mask next to reviewed
+siblings of the same intensity domain, and three RGBA32/RGBA16 images with
+fully opaque alpha. The property and a margin-free geometry guard are not a
+classifier (they also admit readings of 73 other unclassified IDs); each row
+is admitted by its own image review, and source origin is a convention the
+bytes cannot prove. Under the maintainer ruling of 2026-12-20 the 21 zlib rows
+add 18,462 stored and 53,248 decoded bytes from 21 PNGs. In the same batch
+`texture_mip_chain` admits runtime 305, an `i8-32x32-5` chain whose GNU gzip
+stream the pinned container reproduces (544 stored, 1,408 decoded bytes, five
+level PNGs). All 7,517 preceding contracts remain selected. Details are in the
+[structured source record](us_texture_structured_sources.md).
+
+`scripts/texture_tmem_structure.py` runs last, after the structured sources,
+and admits 74 reviewed records (family `tmem-structure-source-image`): RGBA16
+and RGBA32 images whose smoothest palette-less reading, measured in exact
+arithmetic over every format, width and row layout, is their own swapped TMEM
+reading in a shape at least two consumer-backed resources use, ahead of every
+alternative and of the unswapped layout by the margin 13/10. That margin is the
+in-sample maximum of the calibration set, so each record is also admitted by
+its own image review, which alone guards against homogeneous textures and
+width doubling; the 13 records within 10% of the margin stand on that review.
+Source origin is unproven presentation, and one bounded negative search found
+no consumer. Under the maintainer ruling of 2026-12-20 the 74 rows (65 zlib,
+nine GNU gzip streams confirmed in the pinned container) add 149,274 stored
+and 252,416 decoded bytes from 74 PNGs. All 7,539 preceding contracts remain
+selected. Details are in the [TMEM-structure record](us_tmem_structure_textures.md).
+In the same batch `texture_mip_chain` admits the seven remaining
+`i8-32x32-5` chains (273, 375, 395, 400, 507, 630, 661): each regenerates
+from level 0 and its GNU gzip stream is reproduced by the pinned container
+(3,815 stored, 9,856 decoded bytes, 35 level PNGs).
+
+Round-44 batch 6 (lane `flat-rest`, core variant) adds 27 table rows to
+`texture_ci8_sources`, `texture_mip_chain` and `texture_indexed_sources`,
+each proven by its module's unchanged rule: the ten GNU gzip CI8 rows round 43
+held only for the encoder (20,417 bytes) and 1880/1881 (3,414); 7689, 7690,
+7691, 7693 and 4523 on landed mip layouts (7,392) and 615 and 7699 on two new
+level tables (`ci8-32x16-4`, `ci8-16x16-4`) whose three model-storage siblings
+each regenerate exactly (1,463); the CI4 32x64 chains 380, 1265 and 7664
+(3,243); and the single-level CI8 images 900, 1257, 1705, 1892 and 1893
+(3,894). All 15 GNU gzip streams were confirmed in the pinned container. They
+add 39,823 stored and 53,456 decoded bytes from 65 PNGs; all 7,620 preceding
+contracts remain selected. Eleven further structured readings of the lane
+(blueprint tiles 133-142, 1587, 2367, 3425; 26,995 bytes) awaited a maintainer
+ruling and stayed raw in that batch.
+
+Round-44 batch 7 wires ten of them under maintainer RULING 5 (2026-12-21) as
+`texture_structured_sources` rows: the blueprint tiles 133, 134, 135, 136,
+138, 140, 141 and 142 (RGBA32 32x32) and 1587 (RGBA16 64x32) and 2367 (RGBA16
+32x64), all zlib, 24,322 stored and 40,960 decoded bytes from 10 PNGs. They
+pass the landed structured-source rule but sit below the TMEM-structure 13/10
+margin; the tiles join four landed tiles across every seam and 1587/2367 rest
+on image review (2367 is the weaker). 3425 stays raw, and the module's new
+`REVIEW_REJECTED` list refuses it and every image-review refusal
+([structured source record](us_texture_structured_sources.md)). All 7,647
+preceding contracts remain selected.
+
+In the same batch `scripts/texture_authored_chains.py` (family
+`authored-mip-chain`, maintainer RULING 6, 2026-12-21) admits seven indexed
+mip chains by table: CI8 1691 and 4361 (32x32, four levels), 4599 and 7717
+(16x32, three levels), CI4 7732 and 7735 (32x64, four levels) and 3101 (16x32,
+three levels), all zlib, 6,325 stored and 9,696 decoded bytes from 25 level
+PNGs. Their reduced levels regenerate under no filter tried, so each level is
+an authored PNG and the build calls no generator. Each level table is forced
+by the payload size plus zero padding content, level 0 is coherent, the CI8
+format is fixed by the landed TLUT filler rule and the CI4 chains pass the
+landed TLUT-order test. 1971 and 1692 stay raw
+([authored mip chain record](us_texture_authored_chains.md)). The module runs
+after the referenced-remainder module in the late loop; all 7,657 preceding
+contracts remain selected.
+
+Also in batch 7, `texture_structured_sources` gains a separate
+image-review-only table (`IMAGE_REVIEW_TABLE`, maintainer RULING 7,
+2026-12-21): the controller buttons 84-89 (RGBA16 16x18) and 811 (RGBA16
+32x30) and the blood splash 2865 (RGBA32 32x44), all zlib, 6,357 stored and
+11,008 decoded bytes from 8 PNGs. No storage property singles out their
+format; an independent reviewer judged every alternative reading visibly
+wrong. 739 (IA16 cloud puff) is held because its RGBA32 reading is also
+plausible, and stays raw. All 7,664 preceding contracts remain selected.
+
 ## Exact reconstruction
 
-All 7,470 texture source bundles round-trip to their complete original payloads.
-Default zlib level-9 compression reproduces 6,924 entries. The remaining 546
+All 7,672 texture source bundles round-trip to their complete original payloads.
+Default zlib level-9 compression reproduces 7,094 entries. The remaining 578
 select **GNU gzip 1.12 at level 9**; every selected encoder must reproduce the
 original compressed bytes before any output in the batch is replaced.
 
@@ -775,9 +924,9 @@ changes fail closed. This workflow does not support asset editing.
 `./conker texture-assets build` runs in the pinned toolchain container, which
 provides GNU gzip 1.12. Surveys and extraction retain host dispatch.
 
-Selected storage is **9,071,433 bytes**, with **15,552,048 decoded bytes**.
-The selection requires 9,157 PNGs. The flat archive has 7,627 nonoverlapping rows:
-7,470 rebuilt entries and 157 raw intervals. Decoded bytes and raw ranges
+Selected storage is **9,386,435 bytes**, with **16,094,816 decoded bytes**.
+The selection requires 9,458 PNGs. The flat archive has 7,738 nonoverlapping rows:
+7,672 rebuilt entries and 66 raw intervals. Decoded bytes and raw ranges
 receive no additional credit. (At the 6,865-texture checkpoint the selected
 Data denominator was 8,491,764 bytes; the published report has since been
 extended to the whole ROM, see [asset storage accounting](us_asset_storage_accounting.md).)

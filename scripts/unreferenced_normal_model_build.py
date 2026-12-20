@@ -1,4 +1,4 @@
-"""Reconstruct bank-04 models 5, 8, 32 and 37 and their index-derived alignment."""
+"""Reconstruct bank-04 models 5, 8, 32, 34 and 37 and their index-derived alignment."""
 from __future__ import annotations
 
 import hashlib
@@ -21,10 +21,16 @@ ROOT = Path(__file__).resolve().parent.parent
 SOURCE_ROOT = Path('build/assets')
 DIRECTORY = SOURCE_ROOT / 'unreferenced-normal-models/us'
 # Existing raw objects of config/profiles/us/assets/models04.yaml, one model each.
-# Entry 34 (models/raw/0107437E) also declares unselected tables, but they hold
-# authored nonzero pairs with no located consumer; the codec rejects it.
 PARTS = {5: 'models/raw/00FC1BF3', 8: 'models/raw/00FDD7DC', 32: 'models/raw/01072C32',
-         37: 'models/raw/010845BF'}
+         34: 'models/raw/0107437E', 37: 'models/raw/010845BF'}
+# Entry 34's unselected tables hold 38 authored nonzero pairs with no located
+# consumer.  RULING 4 (2026-12-20, maintainer) admits them as the named field
+# unconsumed_normal_xy_s8 for this entry only; every other entry stays zero-only.
+UNCONSUMED_ENTRIES = frozenset({34})
+
+
+def unconsumed(entry):
+    return entry in UNCONSUMED_ENTRIES
 CODE_SPANS = (
     # Bundle loader: relocates header +0x00/+0x08/+0x10 and stores +0x08 for slots 0..3.
     (0x150031EC, 712, 'ed48d58ffb38dab90c140a0d547dbdae13f3225a'),
@@ -70,8 +76,8 @@ def reviewed(root=ROOT):
             raise ValueError('unreferenced-normal model exceeds its original raw object')
         original = rom[entry.start:entry.end]
         chunk = rzip_archive.decode_rzip_chunk(original)
-        source = codec.decode(chunk.data)
-        if (chunk.consumed != len(original) or codec.encode(source) != chunk.data
+        source = codec.decode(chunk.data, unconsumed=unconsumed(number))
+        if (chunk.consumed != len(original) or codec.encode(source, unconsumed=unconsumed(number)) != chunk.data
                 or rzip_bounded.encode_payload(chunk.data) != original):
             raise ValueError('unreferenced-normal model is not an exact fresh reconstruction')
         alignment = [[a, b] for a, b in gaps if start <= a < b <= stop]
@@ -119,7 +125,7 @@ def packed_part(root, expected):
     before = input_hashes(root, expected)
     try:
         source = json.loads((root / input_directory(expected['entry']) / 'model.json').read_text())
-        decoded = codec.encode(source)
+        decoded = codec.encode(source, unconsumed=unconsumed(expected['entry']))
         if expected['encoder'] != rzip_bounded.ENCODER:
             raise ValueError('unreferenced-normal model encoder contract changed')
         fresh = rzip_bounded.encode_payload(decoded)

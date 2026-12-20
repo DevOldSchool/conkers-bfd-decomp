@@ -70,8 +70,8 @@ This builds the mapped SDK archives and active C implementations, prepares
 independent splat targets for every range in `config/overlays.json`, and
 invokes the pinned native `objdiff-cli report generate`. It covers tracked
 main/game/debugger US CPU code and initialized data, including raw/unassigned ranges,
-plus all bounded asset storage. The font, 7,470 reviewed textures and 914 reviewed
-assets in model banks, 149 compact audio sequences, 27 sound-bank parts, three MP3 decoder tables, the complete character morph and event banks, reviewed frames from 453 MP3 streams, 56 sprite entries, 20 visibility codebooks, 16 visibility bitmaps, 69 actor path tables, 31 navigation graphs, bounded scene fields and volumes, 29 native-format bank-0A animation bundles, the complete 483-script bank, 82 animation-control entries and 2,258 complete ADPCM samples have reconstructed candidates; remaining asset storage stays unmatched.
+plus all bounded asset storage. The font, 7,672 reviewed textures and 914 reviewed
+assets in model banks, 149 compact audio sequences, 27 sound-bank parts, three MP3 decoder tables, the complete character morph and event banks, reviewed frames from 453 MP3 streams, 56 sprite entries, 20 visibility codebooks, 19 visibility bitmaps, 69 actor path tables, 31 navigation graphs, bounded scene fields and volumes, 29 native-format bank-0A animation bundles, the complete 483-script bank, 82 animation-control entries and 2,258 complete ADPCM samples have reconstructed candidates; remaining asset storage stays unmatched.
 The command uses four object-preparation workers and validates cached base object hashes before
 reuse. The first run requires the pinned `lib/ultralib` submodule (`git
 submodule update --init lib/ultralib`).
@@ -476,7 +476,7 @@ Canonical YAML boundaries must agree. Changed glyphs remain in the denominator
 but cannot retain completion when their rebuilt bytes differ. This does
 not change function match records or certify original source-object boundaries.
 
-[The 7,470 selected textures](evidence/data-layout/us_texture_reconstruction.md) are independently
+[The 7,672 selected textures](evidence/data-layout/us_texture_reconstruction.md) are independently
 rebuilt from indexed or truecolor PNGs through fresh RZIP compression.
 Mipmap bundles require every declared level and a consistent shared palette.
 Explicitly verified zero alignment is regenerated; opaque tails are unsupported.
@@ -484,7 +484,7 @@ Independent texture references use four bounded workers with unchanged byte and 
 Each candidate is the actual ROM link object, checked against a fresh encode;
 each target comes from the checksum-validated ROM. Changed texture pixels,
 palette, metadata or compressed output fail this exact-reconstruction pilot.
-The 9,071,433 reconstructed stored bytes enter Data once; decoded bytes do not
+The 9,386,435 reconstructed stored bytes enter Data once; decoded bytes do not
 add storage, and adjacent raw storage remains in the denominator without credit. Native matching and source/link-input verification gate completion.
 
 [The 914 selected assets in banks 01, 02, 03, 04 and 09](evidence/data-layout/us_model_reconstruction.md)
@@ -720,8 +720,13 @@ credit. Unknown payloads and gaps remain in the unreconstructed remainder.
 rebuild 12,545 stored bytes from explicit byte-symbol Huffman codes. Tree
 allocation is derived from unique prefixes, and fresh compression must match.
 Sixteen paired bitmaps also rebuild from [visible-node sets](evidence/data-layout/us_visibility_bitmaps.md),
-adding 151,949 bytes. Three bitmaps with unexplained node bits, the bank index
-and padding remain unmatched.
+adding 151,949 bytes. The remaining three bitmaps (entries 24, 46 and 58,
+13,372 bytes) rebuild from node sets plus a typed `row_padding` list of the set
+flags in skipped row padding ([visibility row padding](evidence/data-layout/us_visibility_padding.md)).
+Those bits are neither derived nor consumed; their credit is an explicit
+exception under RULING 4 (2026-12-20, maintainer), limited to these three
+entries. The strict node-set codec still rejects bits at or above the node
+count. The bank index and alignment are owned by the bank-index family.
 
 [Actor paths and navigation graphs](evidence/data-layout/us_route_reconstruction.md)
 rebuild 43,813 stored bytes across banks 10 and 19. Editable path indices retain
@@ -754,14 +759,32 @@ the spectral units to final typed headers and complete coefficient bytes.
 The terminal alignment bits and the main-data bytes no frame can address are
 regenerated as zero by
 [MP3 terminal zero stuffing](evidence/data-layout/us_mp3_terminal_stuffing.md)
-(19,722 bytes). The last up to 255 main-data bytes, cue byte 2 (the subtype) and
-arbitrary stream tails stay uncredited, except the block residue credited
-under the 2026-12-20 ruling.
+(19,722 bytes). The last up to 255 main-data bytes after the last granule, the
+fill window a further frame could still address, rebuild from one typed
+bank-wide rule (`fill_word`, `build/assets/mp3-stuffing/us/reservoir.json`;
+110,463 bytes). That fill is nonzero; its extent is proven by the 8-bit
+`main_data_begin` field width, but it has no consumer and no specification and
+its pattern is observed, not derived, so its credit is an explicit exception
+under RULING 4 (2026-12-20, maintainer), limited to this window; a window that
+does not follow one uniform fill word stays uncredited, and one that follows a
+word other than the rule's fails the build. Cue byte 2 (the subtype) is the
+typed field `unconsumed_subtype` under RULING 4 (see below); arbitrary stream
+tails stay uncredited, except the block residue credited under the 2026-12-20
+ruling.
 
 [MP3 source metadata fields](evidence/data-layout/us_mp3_metadata_fields.md)
 add 14,532 bytes from 156 ID3v1-shaped tags at the audio boundary. Only printable
-text, its explicit terminators, the marker and genre are regenerated. Bytes
-after a field terminator and storage after the tag remain excluded.
+text, its explicit terminators, the marker and genre are regenerated.
+Non-uniform bytes after a field terminator and storage after the tag remain
+excluded.
+
+[MP3 source metadata field fill](evidence/data-layout/us_mp3_metadata_fill.md)
+adds 2,265 bytes under maintainer RULING 4 (credit rests on the ruling): the
+uniform space fill after the artist terminator in 151 of those tags,
+regenerated from one typed character (`build/assets/mp3-metadata-padding/us/<entry>/padding.json`)
+with its extent derived from the field width and the typed tag text. No game
+code reads these bytes. The 3,171 bytes after the title terminator are not
+uniform and stay unreconstructed.
 
 [Collision-control records](evidence/data-layout/us_collision_controls.md)
 add a separate bounded family for 16 bank-0F entries. The existing animation
@@ -802,22 +825,23 @@ the 524 real pointers retain symbolic references. Exact byte-array extents keep
 string alignment outside the string symbols. INFO placements preserve the
 original runtime backing and leave complete data unchanged.
 
-MP3 stream comparisons also include eight reconstructed bytes
-per reviewed animation cue, composed with the existing spectral and metadata spans.
+MP3 stream comparisons also include all nine bytes
+of each reviewed animation cue, composed with the existing spectral and metadata spans.
 Editable `build/assets/mp3-cues/us/<entry>/commands.json` files store typed
-actions, duration numerators and the unread delimiter as the named field
-`unconsumed_delimiter` (RULING 3, 2026-12-20); the unconsumed subtype byte
-remains excluded;
+actions, duration numerators, the unread delimiter as the named field
+`unconsumed_delimiter` (RULING 3, 2026-12-20) and the unread subtype as
+`unconsumed_subtype` (RULING 4, 2026-12-20; credit rests on that ruling);
 missing or edited sources fail without overwrite. Explicit
 `./conker mp3-assets recover-cues --entry <id>` backs up that cue child before
-restoring it. A checkout still holding v1 cue inputs (before
-`conker-mp3-l-command-fields-v2`) migrates in one step: delete
+restoring it. A checkout still holding v1 or v2 cue inputs (before
+`conker-mp3-l-command-fields-v3`) migrates in one step: delete
 `build/assets/mp3-cues/us` and the next asset build regenerates it.
 See [the native path and boundaries](evidence/data-layout/us_mp3_cue_fields.md).
 
 MP3 stream comparisons also include the [block residue](evidence/data-layout/us_mp3_block_residue.md)
-after each stream's runtime end, 129,930 bytes in 599 ranges at HEAD (125,653 in
-663 before the terminal-stuffing child), where its source
+after each stream's runtime end, 140,211 bytes in 459 ranges at HEAD (125,653 in
+663 before the terminal-stuffing child, 129,930 in 599 before the fill window,
+140,121 in 465 before the ID3v1 artist fill), where its source
 bytes are regenerated in the same build. The family has no input; it is
 credited under the maintainer ruling of 2026-12-20 on derived fill: storage
 the game does not interpret, whose extent a consumed typed field fixes and
@@ -837,8 +861,11 @@ rejects edited or missing sources without replacing them.
 rebuild four whole bank-04 raw objects (models 5, 8, 32 and 37, 1,520 bytes)
 whose declared normal table is unselected by any display list and all zero,
 with fresh compression and index-derived alignment. The codec rejects a
-nonzero byte in an unselected table, so model 34 (9,938 bytes) stays in
-`assets/storage/bank04/unreconstructed`.
+nonzero byte in an unselected table. Model 34 (`models/raw/0107437E`, 9,938
+bytes) holds 38 such pairs with no located consumer; under RULING 4
+(2026-12-20, maintainer) they are carried as the explicitly named field
+`unconsumed_normal_xy_s8` for that entry only, and the model is rebuilt by the
+same family.
 
 [Small storage remainders](evidence/data-layout/us_small_storage_remainders.md)
 cover 773 bytes in five places: the raw block `1D` flat-texture ID table and
@@ -891,3 +918,10 @@ source file: it regenerates the count and identifier of each cylinder-table
 terminator record from the same directory and cylinder sources and is reported
 with the scene structure units. See the
 [cylinder terminator evidence](evidence/data-layout/us_scene_cylinder_terminators.md).
+
+Under maintainer RULING 4 two further derived units are reported with them:
+`assets/scenes/record-alignment` (zero gaps between natively proved members of
+child 2 and child 6 records, 3,504 bytes) and `assets/scenes/group-reference-slot`
+(slot 1 of the one-member groups, 668 bytes); `assets/scenes/fields` also owns the
+typed group field `unconsumed_state_04` (2,044 bytes). Credit rests on the ruling;
+see the [record layout evidence](evidence/data-layout/us_scene_record_layout.md).

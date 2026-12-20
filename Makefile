@@ -91,7 +91,7 @@ MODEL_BINS := $(filter $(foreach bank,$(MODEL_BANKS),assets/models/bank$(bank)/%
 ANIMATION_CLIP_BINS := $(filter assets/models/raw/00D3CBA0.bin assets/models/raw/00E86CF8.bin assets/models/raw/00EEC120.bin,$(MODEL_BANK_BINS_02))
 DIRECT_MODEL_BINS := $(filter $(addprefix assets/models/raw/,$(addsuffix .bin,00F90626 00F954D8 00F969E2 00F97590 00F9BB68 00F9C0B2)),$(MODEL_BANK_BINS_03))
 DUPLICATE_MODEL_BINS := $(filter assets/models/raw/010F8131.bin,$(MODEL_BANK_BINS_04))
-UNREFERENCED_NORMAL_MODEL_BINS := $(filter $(addprefix assets/models/raw/,$(addsuffix .bin,00FC1BF3 00FDD7DC 01072C32 010845BF)),$(MODEL_BANK_BINS_04))
+UNREFERENCED_NORMAL_MODEL_BINS := $(filter $(addprefix assets/models/raw/,$(addsuffix .bin,00FC1BF3 00FDD7DC 01072C32 0107437E 010845BF)),$(MODEL_BANK_BINS_04))
 endif
 endif
 ifneq ($(PROFILE_ASSETS),)
@@ -691,7 +691,7 @@ endif
 
 ifneq ($(UNREFERENCED_NORMAL_MODEL_OBJS),)
 UNREFERENCED_NORMAL_MODEL_PARTS := $(patsubst assets/%,$(BUILD_DIR)/unreferenced-normal-models/parts/%,$(UNREFERENCED_NORMAL_MODEL_BINS))
-UNREFERENCED_NORMAL_MODEL_DIRS := $(addprefix build/assets/unreferenced-normal-models/us/,05 08 32 37)
+UNREFERENCED_NORMAL_MODEL_DIRS := $(addprefix build/assets/unreferenced-normal-models/us/,05 08 32 34 37)
 UNREFERENCED_NORMAL_MODEL_INDEX_DIR := build/assets/asset-directories/us/bank04
 UNREFERENCED_NORMAL_MODEL_INPUTS := $(wildcard $(UNREFERENCED_NORMAL_MODEL_DIRS) $(addsuffix /*,$(UNREFERENCED_NORMAL_MODEL_DIRS)) $(UNREFERENCED_NORMAL_MODEL_INDEX_DIR) $(UNREFERENCED_NORMAL_MODEL_INDEX_DIR)/*)
 UNREFERENCED_NORMAL_MODEL_REQUIRED_INPUTS := $(foreach dir,$(UNREFERENCED_NORMAL_MODEL_DIRS),$(addprefix $(dir)/,manifest.json model.json)) $(addprefix $(UNREFERENCED_NORMAL_MODEL_INDEX_DIR)/,manifest.json backing.bin directory.json)
@@ -785,10 +785,10 @@ endif
 ifneq ($(VISIBILITY_OBJS),)
 VISIBILITY_PARTS := $(BUILD_DIR)/visibility/parts/asset_bank_05.bin
 VISIBILITY_INPUTS := $(wildcard build/assets/visibility/us build/assets/visibility/us/*)
-VISIBILITY_REQUIRED_INPUTS := build/assets/visibility/us/backing.bin build/assets/visibility/us/manifest.json build/assets/visibility/us/codebooks.json build/assets/visibility/us/bitmaps.json
+VISIBILITY_REQUIRED_INPUTS := build/assets/visibility/us/backing.bin build/assets/visibility/us/manifest.json build/assets/visibility/us/codebooks.json build/assets/visibility/us/bitmaps.json build/assets/visibility/us/padded_bitmaps.json
 VISIBILITY_INPUTS += $(wildcard build/assets/visibility/us/bank-index/*)
 VISIBILITY_REQUIRED_INPUTS += $(addprefix build/assets/visibility/us/bank-index/,manifest.json index.json)
-VISIBILITY_CODEC_DEPS := $(BANK_INDEX_DEPS) $(BOUNDED_DEFLATE_DEPS) scripts/visibility_geometry.py scripts/asset_inputs.py scripts/visibility_build.py scripts/visibility_codec.py scripts/model_character_alpha.py scripts/model_assets.py scripts/texture_build.py
+VISIBILITY_CODEC_DEPS := $(BANK_INDEX_DEPS) $(BOUNDED_DEFLATE_DEPS) scripts/visibility_geometry.py scripts/asset_inputs.py scripts/visibility_build.py scripts/visibility_codec.py scripts/visibility_padding_codec.py scripts/visibility_padding_inputs.py scripts/model_character_alpha.py scripts/model_assets.py scripts/texture_build.py
 $(eval $(call ASSET_FAMILY_RULES,VISIBILITY,visibility,VISIBILITY_CODEC_DEPS,scripts/visibility_build.py build,))
 endif
 
@@ -844,7 +844,17 @@ MP3_CUE_SELECTED := $(filter $(patsubst assets/audio/mp3/streams/%.bin,%,$(MP3_S
 MP3_SPECTRAL_REQUIRED_INPUTS += $(foreach entry,$(MP3_CUE_SELECTED),$(addprefix build/assets/mp3-cues/us/$(entry)/,manifest.json commands.json))
 MP3_SPECTRAL_INPUTS += $(wildcard build/assets/mp3-cues/us build/assets/mp3-cues/us/* build/assets/mp3-cues/us/*/*)
 MP3_SPECTRAL_CODEC_DEPS += scripts/mp3_cue_build.py scripts/mp3_cue_codec.py scripts/model_character_alpha.py scripts/rzip_archive.py
+MP3_METADATA_PADDING_ENTRIES := $(shell python3 scripts/mp3_metadata_padding_build.py list-entries || printf '__INVALID_METADATA_PADDING_ENTRIES__')
+ifneq ($(filter __INVALID_METADATA_PADDING_ENTRIES__,$(MP3_METADATA_PADDING_ENTRIES)),)
+$(error Cannot enumerate reviewed MP3 metadata padding entries)
+endif
+MP3_METADATA_PADDING_SELECTED := $(filter $(patsubst assets/audio/mp3/streams/%.bin,%,$(MP3_SPECTRAL_BINS)),$(MP3_METADATA_PADDING_ENTRIES))
+MP3_SPECTRAL_REQUIRED_INPUTS += $(foreach entry,$(MP3_METADATA_PADDING_SELECTED),$(addprefix build/assets/mp3-metadata-padding/us/$(entry)/,manifest.json padding.json))
+MP3_SPECTRAL_INPUTS += $(wildcard build/assets/mp3-metadata-padding/us build/assets/mp3-metadata-padding/us/* build/assets/mp3-metadata-padding/us/*/*)
+MP3_SPECTRAL_CODEC_DEPS += scripts/mp3_metadata_padding_build.py scripts/mp3_metadata_padding_codec.py
 MP3_SPECTRAL_CODEC_DEPS += scripts/mp3_stuffing_build.py scripts/mp3_stuffing_codec.py
+MP3_SPECTRAL_REQUIRED_INPUTS += $(addprefix build/assets/mp3-stuffing/us/,manifest.json reservoir.json)
+MP3_SPECTRAL_INPUTS += $(wildcard build/assets/mp3-stuffing/us build/assets/mp3-stuffing/us/*)
 # The block residue is derived from the spans of the children above; it has no input tree.
 MP3_SPECTRAL_CODEC_DEPS += scripts/mp3_residue_build.py scripts/mp3_residue_codec.py
 $(eval $(call ASSET_FAMILY_RULES,MP3_SPECTRAL,mp3-spectral,MP3_SPECTRAL_CODEC_DEPS,scripts/mp3_spectral_build.py build-parts,$(BUILD_DIR)/audio/parts.stamp))

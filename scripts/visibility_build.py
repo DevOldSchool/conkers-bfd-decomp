@@ -1,4 +1,7 @@
-"""Rebuild reviewed US visibility ranges from editable Huffman codes and visible-node sets."""
+"""Rebuild reviewed US visibility ranges from editable Huffman codes and visible-node sets.
+
+Three node sets also name the set flags of their skipped row padding bytes.
+"""
 from __future__ import annotations
 import hashlib
 import json
@@ -8,12 +11,14 @@ import zlib
 
 try:
     from scripts import asset_inputs, model_assets, rzip_archive, visibility_codec as codec, texture_build, visibility_geometry, rzip_bounded
+    from scripts import visibility_padding_inputs as padded
     from scripts.build_files import write_if_changed
     from scripts import asset_receipts, bank_index_inputs
     from scripts.model_character_alpha import checked_spans
     from scripts.profile_config import load_profile
 except ModuleNotFoundError:
     import asset_inputs, model_assets, rzip_archive, visibility_codec as codec, texture_build, visibility_geometry, rzip_bounded
+    import visibility_padding_inputs as padded
     from build_files import write_if_changed
     import asset_receipts, bank_index_inputs
     from model_character_alpha import checked_spans
@@ -34,7 +39,9 @@ CODE_SPANS = (
 CODEBOOK_ENCODERS = dict.fromkeys((5, 13, 15, 23, 25, 39, 47, 53, 55, 57, 59, 61, 73, 87, 89, 91, 97, 105, 111, 121), 6)
 
 BITMAP_ENTRIES = (4, 12, 14, 22, 38, 52, 54, 60, 72, 86, 88, 90, 96, 104, 110, 120)
-ENCODERS = dict(sorted({**CODEBOOK_ENCODERS, **dict.fromkeys(BITMAP_ENTRIES, 'bounded6')}.items()))
+PADDED_BITMAP_ENTRIES = padded.ENTRIES
+ENCODERS = dict(sorted({**CODEBOOK_ENCODERS, **dict.fromkeys(BITMAP_ENTRIES + PADDED_BITMAP_ENTRIES, 'bounded6')}.items()))
+INPUT_NAMES = ('manifest.json', 'backing.bin', 'codebooks.json', 'bitmaps.json', padded.SOURCE)
 
 
 def sha256(data):
@@ -43,7 +50,8 @@ def sha256(data):
 
 def verify_consumers(game, layout):
     return {'code': checked_spans(game.code, layout['game_vram'], CODE_SPANS),
-            'geometry': checked_spans(game.code, layout['game_vram'], visibility_geometry.CODE_SPANS)}
+            'geometry': checked_spans(game.code, layout['game_vram'], visibility_geometry.CODE_SPANS),
+            'padding': padded.verify_consumers(game.code, layout['game_vram'])}
 
 
 def encode_payload(data, encoder):
@@ -86,13 +94,16 @@ def reviewed_bank(root=ROOT):
         entry, data = stored_entries[index], payloads[index]
         row = {'entry': index, 'rom_start': entry.start, 'rom_end': entry.end,
                'decoded_sha256': sha256(data), 'encoder': encoder}
-        if index in BITMAP_ENTRIES:
+        if index in BITMAP_ENTRIES or index in PADDED_BITMAP_ENTRIES:
             scene_entry = scenes[index // 2]
             source = rom[scene_entry.start:scene_entry.end]
             scene = rzip_archive.decode_rzip_chunk(source).data if scene_entry.compressed else source
             geometry = visibility_geometry.scene_dimensions(scene)
-            decoded[str(index)] = codec.decode_bitmap(data, geometry['node_count'], decoded[str(index + 1)])
+            decode = padded.decode_entry if index in PADDED_BITMAP_ENTRIES else codec.decode_bitmap
+            decoded[str(index)] = decode(data, geometry['node_count'], decoded[str(index + 1)])
             row['geometry'] = {'scene': index // 2, **geometry}
+            if index in PADDED_BITMAP_ENTRIES:
+                row['padding'] = padded.padding_summary(decoded[str(index)])
         else:
             row['symbol_count'] = sum(bits is not None for bits in decoded[str(index)]['codes'])
         if encode_payload(data, encoder) != rom[entry.start:entry.end]:
@@ -107,11 +118,12 @@ def reviewed_bank(root=ROOT):
     if (segment.get('type') != 'bin' or segment.get('start') != bank.start or end != bank.end
             or segment.get('align') != 1 or segment.get('subalign') != 1):
         raise ValueError('visibility YAML extent differs from reviewed ROM bank')
-    expected = {'schema_version': 2, 'profile': 'us', 'bank': 5, 'rom_sha1': ROM_SHA1,
+    expected = {'schema_version': 3, 'profile': 'us', 'bank': 5, 'rom_sha1': ROM_SHA1,
                 'rom_start': bank.start, 'rom_end': bank.end, 'original_sha256': sha256(rom[bank.start:bank.end]),
                 'entries': entries, 'consumers': consumers,
                 'rom_ranges': [[r['rom_start'], r['rom_end']] for r in entries],
-                'format': codec.FORMAT, 'bitmap_format': codec.BITMAP_FORMAT}
+                'format': codec.FORMAT, 'bitmap_format': codec.BITMAP_FORMAT,
+                'padded_bitmap_format': padded.codec.FORMAT}
     return rom, expected, decoded
 
 
@@ -119,7 +131,8 @@ def input_files(rom, expected, decoded):
     return {'manifest.json': (json.dumps(expected, indent=2) + '\n').encode(),
             'backing.bin': rom[expected['rom_start']:expected['rom_end']],
             'codebooks.json': (json.dumps({k: v for k, v in decoded.items() if int(k) % 2}, indent=2) + '\n').encode(),
-            'bitmaps.json': (json.dumps({k: v for k, v in decoded.items() if not int(k) % 2}, indent=2) + '\n').encode()}
+            'bitmaps.json': (json.dumps({k: v for k, v in decoded.items() if v['format'] == codec.BITMAP_FORMAT}, indent=2) + '\n').encode(),
+            padded.SOURCE: padded.source_file(decoded)}
 
 
 def input_error(directory, reason):
@@ -129,8 +142,7 @@ def input_error(directory, reason):
 
 def input_hashes(directory, expected, *, include_directory=False):
     try:
-        hashes = asset_inputs.manifest_hashes(directory, expected,
-            ('manifest.json', 'backing.bin', 'codebooks.json', 'bitmaps.json'), 'visibility bank')
+        hashes = asset_inputs.manifest_hashes(directory, expected, INPUT_NAMES, 'visibility bank')
         if hashes['backing.bin'] != expected['original_sha256']:
             raise ValueError('visibility backing changed; restore it before reconstruction')
         if include_directory:
@@ -146,15 +158,23 @@ def packed_bank(directory, expected, *, include_directory=False):
         packed = bytearray((directory / 'backing.bin').read_bytes())
         codebooks = json.loads((directory / 'codebooks.json').read_text())
         bitmaps = json.loads((directory / 'bitmaps.json').read_text())
+        padded_entries = [row['entry'] for row in expected['entries'] if 'padding' in row]
+        padded_bitmaps = padded.read_sources(directory, padded_entries)
         for records, parity in ((codebooks, 1), (bitmaps, 0)):
             if (not isinstance(records, dict)
-                    or set(records) != {str(row['entry']) for row in expected['entries'] if row['entry'] % 2 == parity}):
+                    or set(records) != {str(row['entry']) for row in expected['entries']
+                                        if row['entry'] % 2 == parity and 'padding' not in row}):
                 raise ValueError('visibility source entry set changed')
         spans = []
         for row in expected['entries']:
             index = row['entry']
             if index % 2:
                 data = codec.encode_codebook(codebooks[str(index)])
+            elif 'padding' in row:
+                record = padded_bitmaps[str(index)]
+                data = padded.encode_entry(record, codebooks[str(index + 1)], row)
+                if padded.padding_summary(record) != row['padding']:
+                    raise ValueError('visibility row padding differs from the reviewed manifest')
             else:
                 record = bitmaps[str(index)]
                 data = codec.encode_bitmap(record, codebooks[str(index + 1)])

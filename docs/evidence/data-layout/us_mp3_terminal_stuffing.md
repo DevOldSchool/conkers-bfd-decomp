@@ -1,8 +1,9 @@
-# US MP3 terminal zero stuffing
+# US MP3 terminal zero stuffing and fill window
 
-Status: accepted in round 43 as a child of the MP3 spectral stream build
-(`scripts/mp3_stuffing_build.py`, `scripts/mp3_stuffing_codec.py`); see
-"Acceptance" for the gates and report numbers.
+Status: zero stuffing accepted in round 43 as a child of the MP3 spectral
+stream build (`scripts/mp3_stuffing_build.py`, `scripts/mp3_stuffing_codec.py`);
+the fill window added in round 44 under maintainer **RULING 4 (2026-12-20)**
+(see "Fill window"). "Acceptance" lists the gates and report numbers.
 
 After the last granule of a bank-16 stream, two kinds of main data can belong
 to no granule, whatever frame might follow. They are zero stuffing, and they
@@ -14,12 +15,16 @@ are regenerated from the stream's existing typed frames: **19,722 bytes** in
 | Final byte shared by coefficient bits and zero alignment bits | 54 | 54 |
 | Bytes no frame can address | 19,668 | 334 |
 
-No stream in the ROM has both kinds. There is no new source file, no rule file
-and no fill value. The coefficient, metadata and cue sources are unchanged.
+No stream in the ROM has both kinds. The zero stuffing has no source file of
+its own and no fill value. The coefficient, metadata and cue sources are
+unchanged.
 
 The remaining 110,463 main-data bytes after the last granule lie within reach
-of a further frame. They are **not** generated, not inspected and not credited
-(see "Not credited").
+of a further frame: the **fill window**. Since round 44 they are generated from
+one typed bank-wide rule, `fill_word`, and credited under RULING 4 only. The
+fill is nonzero, its extent is proven by the 8-bit `main_data_begin` field
+width, no code consumes it, no specification defines it, and its pattern is
+observed, not derived (see "Fill window").
 
 ## Native evidence
 
@@ -98,8 +103,9 @@ refuses a stream that breaks it; the extents above do not depend on it.
 
 ## Representation
 
-There is no source of this family's own. `scripts/mp3_stuffing_codec.py`
-reads the stream's existing `build/assets/mp3-spectral/us/NNNN/stream.json`:
+The zero stuffing has no source of its own (the fill window's one rule file
+is described under "Fill window"). `scripts/mp3_stuffing_codec.py` reads the
+stream's existing `build/assets/mp3-spectral/us/NNNN/stream.json`:
 
 - header fields of every frame give frame sizes and cue gaps, hence `L` and
   each frame's physical offset;
@@ -114,7 +120,9 @@ its side information), as are field-width violations and overlapping granules.
 `review(original)` reads original framing only and refuses a stream when a
 granule is not placed by the rule above, when an alignment bit after the last
 granule is nonzero, or when any byte from `ceil(end_bit / 8)` to `L - 255` is
-nonzero. It does not read the bytes from `max(ceil(end_bit / 8), L - 255)` on.
+nonzero. It never refuses a stream for the bytes from
+`max(ceil(end_bit / 8), L - 255)` on; `review_window` reads them only to
+decide whether the fill window is credited.
 `scripts/mp3_stuffing_build.py` keeps the per-stream contract (ranges and a
 digest of their original bytes) and compares every fresh encode with it.
 The stuffing codec encodes only the final granule; coefficient and
@@ -122,29 +130,100 @@ granule-length checks for earlier frames come from the spectral encoder,
 which runs first on the same records in the same `packed_stream` call.
 
 The spectral builder composes these spans with its own, the metadata and the
-cue spans; overlap is rejected. A failure reports the spectral recovery
-command, because `stream.json` is the only input.
+cue spans; overlap is rejected. A failure of the zero stuffing reports the
+spectral recovery command. A missing, malformed or planted rule file, and a
+`fill_word` that differs from the reviewed word while the typed frames still
+reproduce the contract, report `./conker mp3-assets recover-stuffing`; when
+the frames and the word both differ, the spectral error names both commands.
 
-## Not credited
+## Fill window (RULING 4)
 
-The last `min(255, L - ceil(end_bit / 8))` main-data bytes of every stream
-(110,463 bytes) stay in raw backing without credit. A further frame could
-address them, so the format does not prove them unused, and the game never
-reads them.
+The last `min(255, L - ceil(end_bit / 8))` main-data bytes of every stream,
+main data `[max(ceil(end_bit / 8), L - 255), L)`, are the fill window:
+**110,463 bytes** in 453 streams (338 full 255-byte windows, 115 shorter ones
+of 121 to 254 bytes, 68 even and 47 odd).
 
-Observation only: in the US ROM these bytes hold just two values, `0x00`
-(55,424) and `0x20` (55,039). An earlier draft of this family and its review
-found them to be the pair `20 00` repeated from the start of that window, with
-a single `00` at the end of an odd window; the current scripts only count the
-two values. No game code reads these bytes and no source for the pattern is
-known; several descriptions fit the same bytes equally well. The earlier draft
-generated them from a fill constant and was rejected in review for that
-reason. Crediting them needs a maintainer ruling on nonzero authoring-encoder
-constants, or outside evidence for the pattern (the authoring encoder, or
-streams the observation was not drawn from).
+What is and is not known:
 
-Cue byte 2 and storage after the last frame are also unchanged and
-uncredited.
+- **Extent: proven by the format.** The window starts where the zero stuffing
+  ends, so its start comes from typed fields and the width of the 8-bit
+  `main_data_begin` field (`decoder.c:2758`), the same bound as above. It ends
+  at `L`, the sum of typed frame sizes. Nothing about the extent is fitted.
+- **Content: observed, not derived.** In all 453 streams the window is the
+  16-bit word `0x0020`, stored low byte first (`20 00`), repeated from the
+  window's first byte, with a single `00` when the window has an odd length:
+  55,039 bytes `0x20` and 55,424 bytes `0x00`. The bytes are nonzero fill from
+  the authoring encoder; they are not zero padding.
+- **No consumer.** The native decoder appends the bytes to its main-data
+  buffer and no granule ever reads them: the last granule ends before the
+  window and no further frame exists (`mp3main_read_frame` stops).
+- **No specification.** No format document gives the content of these bytes,
+  and the authoring encoder is not identified. Other descriptions fit the same
+  bytes (for example the big-endian word `0x2000`, or alternating `20 00`
+  bytes from the window start); this record chooses one and claims no more.
+- **Credit rests on RULING 4 (2026-12-20, maintainer)**, which admits exactly
+  this class: main-data bytes after the last granule within reach of a further
+  frame, holding a nonzero authoring-encoder fill pattern with a
+  format-proven extent, no consumer and no specification. Its window clause
+  covers only this window. The ID3v1 artist fill is a separate RULING 4 item,
+  credited in [MP3 metadata fill](us_mp3_metadata_fill.md); the ID3v1 title
+  residue stays excluded as in
+  [MP3 source metadata fields](us_mp3_metadata_fields.md).
+
+### Typed description
+
+`build/assets/mp3-stuffing/us/reservoir.json` holds the whole description:
+
+```json
+{"format": "conker-mp3-terminal-fill-v1", "fill_word": 32}
+```
+
+`fill_word` is an integer in 0..65535 (a `bool`, a float or any other type is
+refused); it is written low byte first. The phase rule is fixed in the codec:
+whole words from the window's first byte, an unpaired last byte zero. The
+window length is the format bound above, not a field. Any other key in the
+file is refused. One value occurs: 32 (`0x0020`), the same for all 453
+streams; there are no per-stream parameters. `manifest.json` beside it pins
+the format, the ROM, the field width and the five consumer spans.
+`./conker mp3-assets recover-stuffing` backs up and restores both files; the
+spectral build publishes them once, before its workers start, when they are
+missing.
+
+### What the codec does with a window
+
+- `review_window(original)` first applies every zero-stuffing check above
+  (placement, alignment bits, unreachable bytes), failing closed. It then
+  reads the window: if the window is exactly the fill of its first word under
+  the phase rule, the window joins the credited ranges and the contract
+  records that word; otherwise the window is **left uncredited** (it stays raw
+  backing) and the stream still builds. A planted byte anywhere in the window
+  therefore removes the window from credit; it never enters it.
+- The per-stream contract (`reviewed_stream`) records the credited ranges,
+  a digest of their original bytes, whether the window is credited and the
+  observed word. `reviewed_rule` requires every credited window of the bank
+  to show one word, otherwise recovery is refused.
+- `encode(records, rule)` appends the window from the rule after the zero
+  stuffing; `encode(records)` still produces the zero stuffing only. The
+  builder passes the rule only for streams whose window is credited, and the
+  rule files are then part of that stream's source hashes, so an edit
+  reschedules and re-verifies the build.
+- A `fill_word` edit changes exactly the bytes the word owns: an edit of its
+  low byte changes every even window byte, an edit of both bytes every byte of
+  every whole word, and never the unpaired byte, the zero stuffing or anything
+  outside the window. The build accepts only the reviewed value (32): any
+  other word fails the original-stream contract with the fill-rule recovery
+  hint (`recover-stuffing`), as every other typed edit of this family fails
+  closed.
+- `review_window` credits a window that follows one uniform word, not
+  necessarily the rule's (an all-zero window counts as word 0). Such a window
+  enters the contract and then fails the build against the bank rule, and
+  `reviewed_rule` refuses recovery when credited windows disagree; this fails
+  closed and does not occur on the US ROM (453/453 windows are `0x0020`).
+
+This child leaves cue byte 2 to the cue family, where it is the typed field
+`unconsumed_subtype` under RULING 4 ([cue fields](us_mp3_cue_fields.md)).
+Storage after the last frame is unchanged by this child; its block residue is
+credited by [block residue](us_mp3_block_residue.md).
 
 ## Change to an earlier record
 
@@ -153,8 +232,9 @@ one unknown bit is wholly excluded." That remains the rule of the bounded
 spectral encoder. The terminal alignment bits are no longer unknown: this
 record proves them unownable and regenerates them as zero, so the final shared
 byte of 54 streams is now credited through this child. The "unresolved
-reservoir suffix" named there shrinks to the bytes within reach of a further
-frame.
+reservoir suffix" named there shrank to the bytes within reach of a further
+frame, and since round 44 (RULING 4) those are generated as the fill window,
+so no reservoir byte of any stream is left unresolved.
 
 ## Verification
 
@@ -196,6 +276,39 @@ contain), tails that cross frame boundaries and a cue, composition with the
 spectral output, five different fills of the reach, typed edits, planted
 fields, every nonzero stuffing bit, foreign placement and the build contract.
 
+### Fill window (round 44)
+
+Host Python over the 453 ROM streams, through the integrated codec:
+
+- `review_window` credits the window of 453 of 453 streams, every one with
+  the observed word `0x0020`: 110,463 window bytes, 2,078 per-frame ranges
+  with the zero stuffing (130,185 bytes). The figures equal the first lane
+  revision's independent derivation (`round-43/bank16-stuffing/superseded`).
+- Of the 110,463 window bytes, 90,879 lie in the stuffing lane's own spans
+  and 19,584 in the 296 span prefixes the survey had accounted to the block
+  residue lane (`mirror_prefix_spans.json`); none lies elsewhere.
+- `report_ranges` over all streams grows from 23,444,847 to 23,565,501 bytes
+  (+120,654): the 110,463 window bytes plus 10,191
+  [block residue](us_mp3_block_residue.md) copies of window bytes, which the
+  residue child now credits through its existing derivation from sibling
+  coverage (140,121 bytes in 465 ranges, was 129,930 in 599; 140,211 in 459
+  since the ID3v1 artist fill). The residue code was not changed.
+
+Nine further focused tests in `test_mp3_stuffing.py` (window fixtures built
+without the codec): round trip for full, even, odd and cue-crossing windows
+with every main-data byte covered; phase and unpaired byte; `fill_word` edits
+change exactly the bytes the word owns (low-byte, both-byte and all-ones
+edits) and round-trip through review; an exact rule schema (planted keys,
+`bool`, float, string, out-of-range values refused); noise, a planted byte,
+`0xFF` fill and a nonzero unpaired byte each leave the window uncredited
+without failing the stream; every zero-stuffing bit still refused with a fill
+window present; the build contract needs and follows the rule; one rule for
+the bank; rule files publish, load, keep user edits and refuse planted
+fields with the recovery hint. `test_mp3_spectral_build.py` drives a fill
+window through `packed_stream`, `report_ranges` and the source hashes, and
+`test_asset_build.py` checks that a rule edit reschedules the spectral build
+and a deleted rule fails it.
+
 ## Acceptance
 
 Integrated on round-43 (base `765c6350`): the child runs in
@@ -215,3 +328,26 @@ family or report unit was added.
   are [block residue](us_mp3_block_residue.md) copies whose source bytes this
   child now regenerates: the residue child is derived from whatever its
   sibling children cover (2026-12-20 ruling) and needed no change.
+
+### Round 44: fill window (RULING 4)
+
+Integrated on `claude/matching-round-44` (heavy gates on the batch tree; the
+objdiff report on `9dd7392e` plus this change): the child generates the fill
+window from `build/assets/mp3-stuffing/us/reservoir.json`, which the spectral
+build publishes once and every stream with a credited window lists in its
+source hashes; Make treats both rule files as required MP3 spectral inputs.
+
+- Focused tests: `test_mp3*` 106 OK, `test_asset_build*` 54 OK,
+  `test_objdiff*` 228 OK (1 skipped).
+- `./conker build --assets`: `build/us/conker.us.z64: OK` (byte-identical US
+  ROM); 453 streams, 23,565,501 reconstructed bytes; the rule file was
+  published with `fill_word` 32. `./conker mp3-assets recover-stuffing`
+  restores byte-identical rule files.
+- Native objdiff report: data matched 64,419,716 -> 64,540,370 of 65,120,512
+  (+120,654); `assets/storage/bank16/unreconstructed` 136,162 -> 15,508; all
+  453 `audio/mp3/spectral/NNNN` units fully matched at 23,565,501 bytes;
+  0 compile errors; total data unchanged.
+- Of the +120,654 bytes, 110,463 are window bytes generated by this child
+  (90,879 in the stuffing lane's spans, 19,584 in the residue lane's span
+  prefixes) and 10,191 are block residue copies of window bytes, credited by
+  the residue child's existing derivation (RULING 2), unchanged.

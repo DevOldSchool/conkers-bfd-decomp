@@ -114,10 +114,15 @@ if __name__ == '__main__':
         (self.root / 'scripts/mp3_metadata_codec.py').touch()
         (self.root / 'scripts/mp3_cue_build.py').write_text('print("")\n')
         (self.root / 'scripts/mp3_cue_codec.py').touch()
+        (self.root / 'scripts/mp3_metadata_padding_build.py').write_text('print("")\n')
+        (self.root / 'scripts/mp3_metadata_padding_codec.py').touch()
         (self.root / 'scripts/mp3_residue_build.py').touch()
         (self.root / 'scripts/mp3_residue_codec.py').touch()
         (self.root / 'scripts/mp3_stuffing_build.py').touch()
         (self.root / 'scripts/mp3_stuffing_codec.py').touch()
+        # The bank-wide terminal fill rule (RULING 4) is a required MP3 spectral input.
+        fill_rule = self.root / 'build/assets/mp3-stuffing/us'; fill_rule.mkdir(parents=True)
+        (fill_rule / 'manifest.json').write_text('{}'); (fill_rule / 'reservoir.json').write_text('{}')
         self.ld = self.root / 'scripts/fake_ld.py'
         self.ld.write_text('''from pathlib import Path
 import sys
@@ -854,7 +859,8 @@ with Path('scene-volumes.calls').open('a') as log:log.write('packed\\n')
 
     def test_visibility_bank_rebuilds_from_codebooks_and_missing_sources_fail(self):
         shutil.copy(ROOT / 'scripts/build_files.py', self.root / 'scripts/build_files.py')
-        for name in ('visibility_codec', 'visibility_geometry', 'model_character_alpha'):
+        for name in ('visibility_codec', 'visibility_geometry', 'model_character_alpha',
+                     'visibility_padding_codec', 'visibility_padding_inputs'):
             (self.root / f'scripts/{name}.py').touch()
         (self.root / 'scripts/visibility_build.py').write_text("""from pathlib import Path
 from build_files import write_if_changed
@@ -863,6 +869,7 @@ assert (source/'manifest.json').read_text() == '{}'
 assert (source/'backing.bin').read_bytes() == b'backing'
 assert (source/'bank-index/manifest.json').read_text() == '{}'
 assert (source/'bitmaps.json').read_text() == '{}'
+assert (source/'padded_bitmaps.json').read_text() == '{}'
 write_if_changed(Path('build/us/visibility/parts/asset_bank_05.bin'),(source/'codebooks.json').read_bytes()+(source/'bank-index/index.json').read_bytes())
 with Path('visibility.calls').open('a') as log:log.write('packed\\n')
 """)
@@ -875,6 +882,7 @@ with Path('visibility.calls').open('a') as log:log.write('packed\\n')
         (source / 'backing.bin').write_bytes(b'backing')
         (source / 'codebooks.json').write_text('visibility codes')
         (source / 'bitmaps.json').write_text('{}')
+        (source / 'padded_bitmaps.json').write_text('{}')
         target = 'build/us/assets/asset_bank_05.o'
         def run():
             return subprocess.run([MAKE, 'ASSETS=1', f'LD={sys.executable} {self.ld}', target],
@@ -894,7 +902,8 @@ with Path('visibility.calls').open('a') as log:log.write('packed\\n')
         part.unlink()
         self.assertEqual(run().returncode, 0)
         self.assertEqual(part.read_bytes(), b'changed instructions')
-        for name in ('bank-index/manifest.json', 'bank-index/index.json', 'manifest.json', 'codebooks.json', 'bitmaps.json', 'backing.bin'):
+        for name in ('bank-index/manifest.json', 'bank-index/index.json', 'manifest.json', 'codebooks.json', 'bitmaps.json',
+                     'padded_bitmaps.json', 'backing.bin'):
             file = source / name
             data = file.read_bytes()
             file.unlink()
@@ -1924,6 +1933,63 @@ if __name__ == '__main__':
         missing, _ = self.run_make('mp3')
         self.assertNotEqual(missing.returncode, 0)
         self.assertEqual(linked_payload(objects[0]), b'edited text')
+
+    def test_metadata_fill_edits_and_missing_sources_reach_spectral_builder(self):
+        (self.root / 'scripts/mp3_metadata_padding_build.py').write_text("print('0000')\n")
+        directory = self.root / 'build/assets/mp3-metadata-padding/us/0000'
+        directory.mkdir(parents=True)
+        (directory / 'manifest.json').write_text('{}')
+        source = directory / 'padding.json'; source.write_text('text')
+        builder = self.root / 'scripts/mp3_spectral_build.py'
+        builder.write_text(builder.read_text().replace('    payload=override or raw',
+            "    if index == 0:\n"
+            "        metadata=Path('build/assets/mp3-metadata-padding/us/0000')\n"
+            "        (metadata/'manifest.json').read_bytes()\n"
+            "        override=(metadata/'padding.json').read_bytes()\n"
+            "    payload=override or raw"))
+        first, objects = self.run_make('mp3')
+        self.assertEqual(first.returncode, 0, first.stderr)
+        before = [p.stat().st_mtime_ns for p in objects]
+        unchanged, _ = self.run_make('mp3')
+        self.assertEqual(unchanged.returncode, 0, unchanged.stderr)
+        self.assertEqual([p.stat().st_mtime_ns for p in objects], before)
+        time.sleep(1.05)
+        source.write_text('edited text')
+        changed, _ = self.run_make('mp3')
+        self.assertEqual(changed.returncode, 0, changed.stderr)
+        self.assertEqual(linked_payload(objects[0]), b'edited text')
+        self.assertEqual(objects[1].stat().st_mtime_ns, before[1])
+        source.unlink()
+        os.utime(directory, ns=(1000000000, 1000000000))
+        missing, _ = self.run_make('mp3')
+        self.assertNotEqual(missing.returncode, 0)
+        self.assertEqual(linked_payload(objects[0]), b'edited text')
+
+    def test_fill_rule_edits_and_deletion_reach_spectral_builder(self):
+        directory = self.root / 'build/assets/mp3-stuffing/us'
+        source = directory / 'reservoir.json'; source.write_text('rule')
+        builder = self.root / 'scripts/mp3_spectral_build.py'
+        builder.write_text(builder.read_text().replace('    payload=override or raw',
+            "    if index == 0:\n"
+            "        override=Path('build/assets/mp3-stuffing/us/reservoir.json').read_bytes()\n"
+            "    payload=override or raw"))
+        first, objects = self.run_make('mp3')
+        self.assertEqual(first.returncode, 0, first.stderr)
+        before = [p.stat().st_mtime_ns for p in objects]
+        unchanged, _ = self.run_make('mp3')
+        self.assertEqual(unchanged.returncode, 0, unchanged.stderr)
+        self.assertEqual([p.stat().st_mtime_ns for p in objects], before)
+        time.sleep(1.05)
+        source.write_text('edited rule')
+        changed, _ = self.run_make('mp3')
+        self.assertEqual(changed.returncode, 0, changed.stderr)
+        self.assertEqual(linked_payload(objects[0]), b'edited rule')
+        self.assertEqual(objects[1].stat().st_mtime_ns, before[1])
+        source.unlink()
+        os.utime(directory, ns=(1000000000, 1000000000))
+        missing, _ = self.run_make('mp3')
+        self.assertNotEqual(missing.returncode, 0)
+        self.assertEqual(linked_payload(objects[0]), b'edited rule')
 
     def test_residue_modules_invalidate_spectral_packing_without_an_input_tree(self):
         result, objects = self.run_make('mp3')

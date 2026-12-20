@@ -3,8 +3,9 @@
 Accepted reconstruction: **68,992 bytes**, comprising seven consumed or structural bytes in each of 9,856 nine-byte
 records across 220 MP3 streams. Maintainer RULING 3 of 2026-12-20 adds the unread
 delimiter at offset 1 as the explicitly named field `unconsumed_delimiter`:
-9,856 further bytes, 78,848 in total. The subtype byte at offset 2 remains
-opaque and excluded.
+9,856 further bytes, 78,848 in total. Maintainer RULING 4 of 2026-12-20 adds
+the unread subtype at offset 2 as the named field `unconsumed_subtype`: 9,856
+further bytes, 88,704 (every byte of every record) in total.
 
 ## Native transport and consumer
 
@@ -39,7 +40,7 @@ to grant matching credit or to assert a physical unit for the integer.
 | --- | --- | --- |
 | 0 | Native command discriminator | `L` |
 | 1 | Unread delimiter (`unconsumed_delimiter`, 1–255; `:` in all records) | One nonzero byte from the typed field |
-| 2 | Unconsumed subtype byte | Excluded |
+| 2 | Unread subtype (`unconsumed_subtype`, 1–255; 1 or 2, see below) | One nonzero byte from the typed field (RULING 4) |
 | 3 | Animation action plus one | One nonzero byte |
 | 4–7 | Duration numerator | Four seven-bit groups, each with its high bit set |
 | 8 | Transport terminator | NUL |
@@ -47,11 +48,10 @@ to grant matching credit or to assert a physical unit for the integer.
 The high-bit-set encoding preserves every seven-bit group while preventing a
 zero group from terminating the transport string. All reviewed records use
 this form; other encodings are rejected. The editable source stores an integer
-action, duration numerator and the named `unconsumed_delimiter` integer, never
-raw byte arrays or an opaque override.
-Field widths and frame placements are checked. Byte 2, incomplete MPEG
-reservoir bytes and unrelated stream tails remain backed by original inputs
-without credit.
+action, duration numerator and the named `unconsumed_delimiter` and
+`unconsumed_subtype` integers, never raw byte arrays or an opaque override.
+Field widths and frame placements are checked. Incomplete MPEG reservoir bytes
+and unrelated stream tails remain backed by original inputs without credit.
 
 ## Bytes 1–2: closed consumer set and transport domain
 
@@ -126,10 +126,27 @@ Byte 1 is therefore an editable field. Each `commands.json` record carries
 byte at offset 0 and rejects a missing, zero, out-of-range or non-integer
 value; the source format is `conker-mp3-l-command-fields-v2`. Its position
 and extent are fixed by the consumer. The name records that nothing reads
-it; this does not establish what the delimiter means. Byte 2 stays excluded: it takes
-two values of unknown meaning, nothing reads it, and it is not exposed as an
-editable opaque field. A reader can only come from another build or the
+it; this does not establish what the delimiter means. Byte 2 stayed excluded
+under RULING 3: it takes two values of unknown meaning, nothing reads it, and
+the review held that a typed integer would expose it as an editable opaque
+field (`us_collision_controls.md` byte 33 and `us_spawn_records.md` byte 12
+decline the same shape). A reader can only come from another build or the
 authoring tool.
+
+**RULING 4 (maintainer, 2026-12-20):** after being shown the ruling-gated
+round-43 items and told that accepting them loosens the credit standard, the
+maintainer directed that they be integrated; the cue subtype is one of them.
+Credit for byte 2 rests on that ruling, not on a proved role. Each
+`commands.json` record carries `unconsumed_subtype`, an integer 1–255 (the
+same nonzero transport domain as the delimiter); the source format is
+`conker-mp3-l-command-fields-v3`. The observed values are 1 in 9,837 records
+and 2 in the 19 records of entries 9 (12 records) and 10 (7 records); they
+are stored per record as observed; the build accepts only the reviewed value
+of each record (the original-stream contract refuses any other). There is no
+per-entry table and no derived rule (the value does not follow from the action,
+see above). **Not proved:**
+what the value means, or that any build reads it. The round-43 header family
+that carried the two bytes as a separate child stays withdrawn.
 
 ## Build and validation
 
@@ -169,6 +186,18 @@ Data matching is **63,194,272 / 65,120,512 bytes (97.04204%)**, leaving
 63,148,384. The MP3 unreconstructed remainder is now 295,670 bytes, including
 19,712 unconsumed cue bytes. Tested base commit:
 `38f3c3348cf5dbeeb0a0b191f3f4576c85a97bc7`, with local changes.
+
+### Subtype extension (round 44, RULING 4)
+
+The 220 cue `commands.json` and `manifest.json` pairs were regenerated through
+the same recover path as the v2 bump (`mp3_cue_build.recover_inputs` per
+entry, `reviewed_streams` cached; backups under
+`build/assets/mp3-cues/recovery/us/`); each record gained
+`unconsumed_subtype` and each manifest's first range per record grew from two
+to three bytes. No script outside the codec, no Make rule, receipt family or
+report unit changed. Checkouts holding v2 inputs migrate the same way as v1
+(below): delete `build/assets/mp3-cues/us`, or `recover-cues` per entry.
+Acceptance: +9,856 bytes (one per record) in the 220 spectral units; Gates on the batch-5 tree (the three batch-5 commits): test_scene* 44 OK, test_mp3* 117 OK, test_asset_build* 55 OK, test_objdiff* 228 OK (1 skipped); `./conker build --assets` byte-identical US ROM (`build/us/conker.us.z64: OK`, 305 s); native objdiff report 0 compile errors, data matched 64,778,545 -> 64,796,972 / 65,120,512 (+18,427 for the batch), report sha256 `4141a1eae955530b2162ae1ab526356fb78e0905f8f5d08bdc0a57570632c96a`; progress check valid; diff --check clean.
 
 ### Delimiter extension (round 43)
 

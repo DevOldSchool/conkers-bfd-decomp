@@ -25,8 +25,10 @@ that endpoint. Later frames still contribute their typed prefixes.
 A byte with even one unknown bit is wholly excluded. The terminal alignment
 bits were later proven unownable and are regenerated as zero by the
 [terminal zero stuffing](us_mp3_terminal_stuffing.md) child, which credits
-the final shared byte of 54 streams; the rule above still governs this
-encoder, and the numbers in this record stay historical. Conker's nine-byte cue
+the final shared byte of 54 streams; the same child generates the remaining
+reservoir suffix, the fill window, from a typed rule under RULING 4
+(2026-12-20). The rule above still governs this encoder, and the numbers in
+this record stay historical. Conker's nine-byte cue
 records, unresolved reservoir suffix and arbitrary trailing storage remain
 uncredited, except the [block residue](us_mp3_block_residue.md) credited under
 the maintainer ruling of 2026-12-20. Physical advancement always uses the full stored frame size and

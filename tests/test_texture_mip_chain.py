@@ -14,8 +14,8 @@ from scripts import texture_mip_chain as chain
 SIZES = {'ci8-32x32-5': 1920, 'ci4-64x32-5': 1440, 'rgba16-32x32-5': 2752,
          'i8-32x32-5': 1408, 'ia8-32x32-5': 1408, 'ci8-16x32-4': 1248}
 RESOURCE = {name: resources[0] for name, resources in chain.RESOURCES}
-# The I8 layout keeps its codec and its double-fit guard against IA8, but its
-# seven GNU gzip streams are not admitted (no reviewed I8 resource).
+# The I8 layout keeps its double-fit guard against IA8; its eight reviewed
+# chains are GNU gzip streams confirmed in the pinned container.
 ADMITTED = tuple(name for name in SIZES if name in RESOURCE)
 
 
@@ -97,8 +97,12 @@ class MipChainCodecTests(unittest.TestCase):
         self.assertEqual([(lv['width'], lv['visible_width'], lv['bytes']) for lv in table],
                          [(32, 32, 2048), (16, 16, 512), (8, 8, 128), (4, 4, 32), (4, 2, 16)])
         self.assertEqual(chain.alignment_size(chain.LAYOUTS['ci8-16x32-4']), 0)
-        self.assertEqual(len(chain.RESOURCE_LAYOUT), 49)
-        self.assertNotIn('i8-32x32-5', RESOURCE)
+        self.assertEqual(len(chain.RESOURCE_LAYOUT), 64)
+        self.assertEqual(dict(chain.RESOURCES)['ci8-32x16-4'], (615,))
+        self.assertEqual(dict(chain.RESOURCES)['ci8-16x16-4'], (7699,))
+        self.assertEqual(chain.payload_size(chain.LAYOUTS['ci8-32x16-4']), 1216)
+        self.assertEqual(chain.payload_size(chain.LAYOUTS['ci8-16x16-4']), 880)
+        self.assertEqual(dict(chain.RESOURCES)['i8-32x32-5'], (273, 305, 375, 395, 400, 507, 630, 661))
 
     def test_direct_colour_chains_equal_the_sdk_routine(self):
         for name in ('rgba16-32x32-5', 'ia8-32x32-5', 'i8-32x32-5'):
@@ -213,11 +217,15 @@ class MipChainCodecTests(unittest.TestCase):
         blank = bytes(1408)
         self.assertEqual(sorted(chain.regenerating_layouts(blank)), ['i8-32x32-5', 'ia8-32x32-5'])
         self.assertIsNone(chain.storage_contract(RESOURCE['ia8-32x32-5'], blank))
-        # An I8 chain regenerates only under its own layout but no resource admits it.
+        for resource in dict(chain.RESOURCES)['i8-32x32-5']:
+            self.assertIsNone(chain.storage_contract(resource, blank))
+        # An I8 chain regenerates only under its own layout and only the
+        # reviewed I8 resources admit it.
         i8_payload = fixture('i8-32x32-5')[3]
         self.assertEqual(chain.regenerating_layouts(i8_payload), ['i8-32x32-5'])
         self.assertEqual([resource for resource in chain.RESOURCE_LAYOUT
-                          if chain.storage_contract(resource, i8_payload)], [])
+                          if chain.storage_contract(resource, i8_payload)],
+                         [273, 305, 375, 395, 400, 507, 630, 661])
         constant = chain.generate(bytes([7]) * 1024, bytes(512), chain.LAYOUTS['ci8-32x32-5'])
         self.assertIsNone(chain.storage_contract(RESOURCE['ci8-32x32-5'], constant))
 

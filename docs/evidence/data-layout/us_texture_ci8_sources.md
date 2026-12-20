@@ -13,7 +13,11 @@ pixel followed by a 256-entry RGBA5551 TLUT in the last `0x200` bytes. 265 hold
 256 (768 bytes). Together they occupy **459,635 stored bytes**. 261 of them
 (439,218 bytes) are compressed with zlib level 9 and were rebuilt and compared
 on the host. Ten (20,417 bytes) need GNU gzip 1.12 `-9`, which the host lacks;
-they are not claimed and are in no proposed configuration file.
+round 43 left them unclaimed. Round 44 batch 6 wires them after the pinned
+GNU gzip 1.12 of the toolchain container reproduced each stream, and adds two
+more 32x64 rows, 1880 and 1881 (3,414 bytes, zlib): the table now has 273
+rows, all 273 claimed (463,049 stored bytes). See
+[Round 44 batch 6](#round-44-batch-6-flat-rest) below.
 
 No game code or asset data that the reviewed catalogs read names these
 resources. The contract is therefore a **storage contract**: it states the
@@ -29,7 +33,9 @@ reviewed format contract earns credit even when no game consumer is located
 alike. Under this ruling all 261 zlib rows of the table (439,218 bytes),
 including the twenty rows that rest on a bound review entry, are integrated and
 credited. The adversarial review found no technical defect in any of them; it
-had held 253 rows only for this ruling. The ten GNU gzip rows stay unclaimed.
+had held 253 rows only for this ruling. The ten GNU gzip rows stayed
+unclaimed in round 43 for the encoder alone; round 44 batch 6 credits them and
+1880/1881 under the same ruling.
 The contract scope remains "no-recovered-consumer": these entries are not
 proven model or HUD textures.
 
@@ -265,8 +271,9 @@ applicable, `byte_identical_resource` and `preload_group`.
 
 `texture_build.packed_texture` decodes the PNG, checks the payload and
 compresses it with the encoder named in `config/texture_encoders.us.json`:
-`zlib` (level 9, raw, window 15, memLevel 8) for the 261 claimed entries. No
-original compressed byte is read.
+`zlib` (level 9, raw, window 15, memLevel 8) for 263 entries and `gzip`
+(GNU gzip 1.12 `-9`, pinned toolchain container) for the ten round-44 rows
+listed below. No original compressed byte is read.
 
 ## Verification performed (host, not Docker)
 
@@ -310,3 +317,62 @@ encoder rows regenerated against the tree (identical to the lane's proposal).
   `assets/storage/flat/unreconstructed` fell from 1,205,059 to 765,841 bytes;
   Data matched 63,331,357 -> 63,770,575 of an unchanged 65,120,512.
 - `./conker progress check` valid; whitespace check clean.
+
+## Round 44 batch 6 (flat-rest)
+
+Lane `flat-rest` (round-44 scratch evidence, not committed), adversarial
+review, credited under the maintainer ruling of 2026-12-20. No rule, guard or
+margin of the module changed.
+
+**The ten GNU gzip rows (20,417 bytes).** They have been table rows since
+round 43 and the tracked catalog already returned their contracts; only the
+`flat.yaml` texture rows and `gzip` encoder keys were missing. In the toolchain
+container (GNU gzip 1.12), `rzip_gzip.encode_payload(payload, 9)` equals the
+stored stream for each, from the ROM payload and from the payload rebuilt from
+the PNG input:
+
+| ID | Physical | Geometry | Stored bytes | Picture (round-44 re-inspection) |
+| ---: | ---: | --- | ---: | --- |
+| 415 | 0415 | 64x32 | 1,940 | lower part of a framed painting: white flower and purple shape |
+| 418 | 0418 | 64x32 | 1,827 | framed still life: grey plate and a small bottle |
+| 2229 | 2227 | 64x32 | 2,046 | grey capital lettering "FEDE" on a dark band |
+| 2973 | 2971 | 32x64 | 2,183 | half of a round lamp: red studs around a glowing red centre |
+| 3448 | 3446 | 32x64 | 2,188 | oval engraved silver plate |
+| 3919 | 3917 | 64x32 | 2,383 | green marble panels with a wooden edge bar |
+| 3945 | 3943 | 64x32 | 2,354 | blue carved stone blocks |
+| 7695 | 7693 | 64x32 | 1,844 | bowl of a wooden smoking pipe on black |
+| 7696 | 7694 | 128x16 | 1,876 | long red-brown pipe stem with silver ferrules |
+| 7698 | 7696 | 64x32 | 1,776 | polished red wooden grip with a dark end cap |
+
+Other geometries (7696 at 64x32 and 16x128, 2973 at 64x32, 415 at 32x64, 3448
+at 64x32) are refused by `storage_contract`.
+
+**1880 and 1881 (32x64, 3,414 bytes, zlib).** Both pass the guards without a
+review entry: filler coupling 131 / 125 and 136 / 120 (used colours / unused
+slots, every unused slot one word), row ratio against each other geometry
+0.340, 0.329, 0.196 and 0.340, 0.325, 0.204 (margin 2/3), palette order
+6.2 SD, and the strict palette-prefix property. Exactly one geometry is
+admitted. Property plus guard is not a classifier (round-44 `flat-native2`
+review), so per-row image review is the gate:
+
+| ID | Lane observation | Reviewer observation | Alternatives (both) |
+| ---: | --- | --- | --- |
+| 1880 | round dark porthole with eight rivet plates on blue-grey | dark porthole ringed by riveted plates | 64x32 two squashed combed copies; 128x16 and 16x128 torn |
+| 1881 | the same porthole, second variant | the same porthole, second variant | as 1880 |
+
+No palette-less reading of either is coherent.
+
+Integration (round-44 batch 6): `IMAGES` (32, 64) gains 1880 and 1881; twelve
+`flat.yaml` texture rows; ten `gzip` and two `zlib` encoder keys.
+`tests/test_texture_ci8_sources.py`: table count 271 -> 273 (both
+assertions). `tests/test_texture_flat_rest_additions.py` checks that 1880 and
+1881 meet the contract and every other 2,560-byte geometry is refused.
+Gates, run once on the batch-6 tree with the three round-44 batch-6
+families (27 rows): `./conker test -p 'test_texture*'` 328 OK,
+`-p 'test_objdiff*'` 228 OK (1 skipped), `-p 'test_asset_build*'` 55 OK;
+`./conker build --assets` byte-identical US ROM (291 s), the 27 built bundles
+equal the lane's reviewed bundles; `./conker objdiff report` 0 compile errors,
+Data matched 64,796,972 -> 64,836,795 / 65,120,512 (+39,823), total Data
+unchanged, all 27 new `flat/textures` units fully matched,
+`assets/storage/flat/unreconstructed` 185,273 -> 145,450 bytes;
+`./conker progress check` valid; `git diff --check` clean.

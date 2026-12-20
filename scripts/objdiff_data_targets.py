@@ -1305,12 +1305,13 @@ def prepare_mp3_spectral_stream(original: bytes, expected: dict, *, output: Path
         receipts = family_receipts('mp3-spectral', 'scripts/mp3_spectral_build.py', extra=MP3_DECODER_SOURCE)
     packed, fresh_spans, hashes, provenance = asset_candidate(
         receipts, mp3_spectral_build.part_name(index),
-        hashes=mp3_spectral_build.input_hashes(ROOT / source, expected, include_metadata=True, include_cues=True),
+        hashes=mp3_spectral_build.input_hashes(ROOT / source, expected, include_metadata=True, include_cues=True,
+                                               include_stuffing=True, include_padding=True),
         extent={'rom_start': expected['rom_start'], 'rom_end': expected['rom_end']},
         encode=lambda: mp3_spectral_build.packed_stream(
             ROOT / source, expected, include_partial=True, include_metadata=True, include_cues=True,
             include_stuffing=True,
-            include_residue=True,
+            include_residue=True, include_padding=True,
             # The audit mode re-encodes from coefficients; the span cache is
             # another receipt-like shortcut it must not take.
             cache_directory=None if FRESH_ENCODE else ROOT / 'build/us/mp3-spectral/cache'), ranged=True)
@@ -1320,7 +1321,8 @@ def prepare_mp3_spectral_stream(original: bytes, expected: dict, *, output: Path
         key=f'mp3-spectral-{index:04d}', name=f'audio/mp3/spectral/{index:04d}',
         linked=ROOT / ('build/us/assets/' + mp3_spectral_build.part_name(index) + '.o'),
         ranges=[[expected['rom_start'] + a, expected['rom_start'] + z] for a, z in ranges],
-        read_hashes=lambda: mp3_spectral_build.input_hashes(ROOT / source, expected, include_metadata=True, include_cues=True), output=output,
+        read_hashes=lambda: mp3_spectral_build.input_hashes(ROOT / source, expected, include_metadata=True, include_cues=True,
+                                                            include_stuffing=True, include_padding=True), output=output,
         provenance=provenance)
 
 

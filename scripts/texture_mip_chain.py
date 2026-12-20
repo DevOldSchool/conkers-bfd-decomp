@@ -56,19 +56,27 @@ LAYOUTS = {
     'i8-32x32-5': {'format': 'i8', 'width': 32, 'height': 32, 'level_count': 5, 'alignment': ALIGNMENT},
     'ia8-32x32-5': {'format': 'ia8', 'width': 32, 'height': 32, 'level_count': 5, 'alignment': ALIGNMENT},
     'ci8-16x32-4': {'format': 'ci8', 'width': 16, 'height': 32, 'level_count': 4, 'alignment': None},
+    'ci8-32x16-4': {'format': 'ci8', 'width': 32, 'height': 16, 'level_count': 4, 'alignment': ALIGNMENT},
+    'ci8-16x16-4': {'format': 'ci8', 'width': 16, 'height': 16, 'level_count': 4, 'alignment': None},
 }
 # Reviewed runtime resource IDs (compressed-size-table IDs), by layout.
 RESOURCES = (
     ('ci8-32x32-5', (1108, 1109, 1110, 1120, 1121, 1122, 1123,
                      1484, 1485, 1486, 1487, 1488, 1489, 1490, 1491, 1492, 1493, 1494, 1495, 1500,
                      1782, 1783, 1784, 1785, 1882, 1883, 1884, 1885, 1890, 1891,
-                     2943, 2947, 3305, 3439, 7185)),
-    ('ci4-64x32-5', (373, 611, 1259, 1453, 1454, 2871, 3395, 7671)),
+                     2943, 2947, 3305, 3439, 7185, 7689, 7690, 7691, 7693)),
+    ('ci4-64x32-5', (373, 611, 1259, 1453, 1454, 2871, 3395, 4523, 7671)),
     ('rgba16-32x32-5', (1112, 1113, 1114, 1115)),
-    # i8-32x32-5 (273, 375, 395, 400, 507, 630, 661) stays out: those seven
-    # streams need the GNU gzip encoder and are not credited in this change.
+    # The eight i8-32x32-5 chains are GNU gzip streams, admitted after the pinned
+    # GNU gzip 1.12 encoder in the toolchain container reproduced their stored
+    # bytes (round 44: 305 in batch 3, the other seven in batch 4).
+    ('i8-32x32-5', (273, 305, 375, 395, 400, 507, 630, 661)),
     ('ia8-32x32-5', (861,)),
     ('ci8-16x32-4', (3304,)),
+    # Round 44 (flat-rest): the generator is bit-exact on the three model-storage
+    # siblings of each of these two layouts (1614/2336/2727 and 1070/1651/3929).
+    ('ci8-32x16-4', (615,)),
+    ('ci8-16x16-4', (7699,)),
 )
 RESOURCE_LAYOUT = {resource: name for name, resources in RESOURCES for resource in resources}
 if len(RESOURCE_LAYOUT) != sum(len(resources) for _, resources in RESOURCES):

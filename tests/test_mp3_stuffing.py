@@ -1,5 +1,8 @@
-"""Terminal MPEG zero stuffing: alignment bits, unreachable bytes, and nothing else."""
+"""Terminal MPEG main data: zero stuffing from typed frames, the fill window from one typed rule."""
 import copy
+import json
+import tempfile
+from pathlib import Path
 import unittest
 from scripts import mp3_spectral_codec as spectral
 from scripts import mp3_metadata_codec, mp3_stuffing_codec as codec, mp3_stuffing_build as stuffing
@@ -10,6 +13,15 @@ CUE = b'L:\x01\x05\x80\x80\x87\xe8\0'
 def noise(count, seed=0):
     """Deliberately rule-free bytes for the main data a further frame could reach."""
     return bytes(0xA1 + (seed + 5 * i) % 89 for i in range(count))
+
+
+def fill(count, word=0x0020):
+    """A window as the authoring encoder left it, built without the codec:
+    whole little-endian words from the window start, an unpaired last byte zero."""
+    return (word.to_bytes(2, 'little') * count)[:count - count % 2] + bytes(count % 2)
+
+
+RULE = {'format': codec.FILL_FORMAT, 'fill_word': 0x0020}
 
 
 def fixture(coded=3, flush=5, dropped_quads=1, cue_frame=4, window=noise):
@@ -266,8 +278,10 @@ class StuffingBuildTests(unittest.TestCase):
 
     def test_contract_ranges_digest_and_backing_checks(self):
         records, original, stream, expected = self.contract(coded=9, flush=0)
-        self.assertEqual(sorted(expected), ['entry', 'fields_sha256', 'ranges', 'stream_sha256'])
+        self.assertEqual(sorted(expected), ['entry', 'fields_sha256', 'fill_word', 'ranges', 'stream_sha256', 'window'])
         self.assertEqual((expected['entry'], expected['stream_sha256']), (7, stream['original_sha256']))
+        # The fixture's window follows no fill rule: only the zero stuffing is in the contract.
+        self.assertEqual((expected['window'], expected['fill_word']), (False, None))
         self.assertEqual(sum(z - a for a, z in expected['ranges']), 33)
         spans = stuffing.packed_tail(expected, records)
         self.assertEqual(ranges(spans), expected['ranges'])
@@ -294,6 +308,22 @@ class StuffingBuildTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'frame source fields'):
             stuffing.packed_tail(expected, changed)
 
+    def test_a_rule_only_mismatch_names_the_rule_recovery(self):
+        records, original, stream, expected = self.contract(coded=9, flush=0, cue_frame=0, window=fill)
+        rule = {'format': codec.FILL_FORMAT, 'fill_word': expected['fill_word']}
+        stuffing.packed_tail(expected, records, rule, Path('rule'))
+        wrong = dict(rule, fill_word=expected['fill_word'] ^ 1)
+        with self.assertRaisesRegex(stuffing.InputError, 'fill_word .* no longer reproduces.*recover-stuffing'):
+            stuffing.packed_tail(expected, records, wrong, Path('rule'))
+        # Frames and rule both changed: a frame error that also names the rule command.
+        changed = copy.deepcopy(records)
+        quads = changed['frames'][-1]['count1_quads']
+        quads[0], quads[-1] = [0, 0, 0, 0], [0, 0, 0, 1]
+        with self.assertRaises(ValueError) as caught:
+            stuffing.packed_tail(expected, changed, wrong, Path('rule'))
+        self.assertNotIsInstance(caught.exception, stuffing.InputError)
+        self.assertRegex(str(caught.exception), 'typed frames no longer reproduce.*rule also differs.*recover-stuffing')
+
     def test_a_changed_coefficient_bit_of_the_original_shared_byte_is_not_reproduced(self):
         records, original, stream, _ = self.contract(flush=0)
         # Review reads framing only, so it accepts the byte; the fresh encode
@@ -314,6 +344,162 @@ class StuffingBuildTests(unittest.TestCase):
         self.assertEqual([hex(address) for address, _, _ in stuffing.GAME_SPANS],
                          ['0x151f63c4', '0x151f6fd0', '0x151f78b4', '0x151f7f60', '0x151f8088'])
         self.assertTrue(all(size % 4 == 0 and len(digest) == 40 for _, size, digest in stuffing.GAME_SPANS))
+
+
+class FillWindowCodecTests(unittest.TestCase):
+    """RULING 4 (2026-12-20): the fill window, generated from ``fill_word`` alone."""
+    CASES = ((dict(), 255), (dict(flush=0, cue_frame=1), 96), (dict(coded=9, flush=0), 255),
+             (dict(coded=3, flush=1, dropped_quads=1, cue_frame=None), 161))
+
+    def test_window_round_trips_from_the_rule_and_completes_main_data(self):
+        for arguments, size in self.CASES:
+            with self.subTest(arguments=arguments):
+                records, original, end_bit, stop = fixture(window=fill, **arguments)
+                reviewed, word = codec.review_window(original)
+                self.assertEqual(word, 0x0020)
+                spans = codec.encode(records, RULE)
+                self.assertEqual(ranges(spans), reviewed)
+                self.assertTrue(all(original[a:a + len(b)] == b for a, b in spans))
+                # Zero stuffing first, then exactly ``size`` window bytes.
+                zero = codec.encode(records)
+                self.assertEqual(ranges(zero), codec.review(original))
+                self.assertEqual(len(flat(spans)) - len(flat(zero)), size)
+                self.assertEqual(flat(spans)[len(flat(zero)):], fill(size))
+                # With the bounded spectral output every main-data byte is covered.
+                merged = mp3_metadata_codec.merge([*spectral.encode_stream(records, include_partial=True), *spans])
+                covered = {at for a, z in ranges(merged) for at in range(a, z)}
+                total = 65 * len(records['frames'])
+                self.assertTrue({physical(records, at) for at in range(total)} <= covered)
+                self.assertTrue(all(original[a:a + len(b)] == b for a, b in merged))
+
+    def test_unpaired_last_byte_is_zero_and_the_phase_starts_at_the_window(self):
+        records, original, _, stop = fixture(window=fill)
+        window = bytes(original[at] for at in sorted(physical(records, i) for i in range(stop, 520)))
+        self.assertEqual((len(window), window[:4], window[-3:]), (255, b' \0 \0', b' \0\0'))
+        self.assertEqual(codec.fill_window(0x0020, 5), b' \0 \0\0')
+        self.assertEqual(codec.fill_window(0x1234, 4), b'\x34\x12\x34\x12')
+        self.assertEqual((codec.fill_window(0x0020, 1), codec.fill_window(0x0020, 0)), (b'\0', b''))
+
+    def test_fill_word_edits_change_only_the_bytes_the_word_owns(self):
+        for arguments, size in self.CASES:
+            records, _, _, _ = fixture(window=fill, **arguments)
+            base = flat(codec.encode(records, RULE))
+            offset = len(flat(codec.encode(records)))
+            words = size // 2
+            for word, owned in ((0x0021, {offset + 2 * i for i in range(words)}),
+                                (0x2000, {offset + i for i in range(2 * words)}),
+                                (0xFFFF, {offset + i for i in range(2 * words)})):
+                with self.subTest(arguments=arguments, word=word):
+                    edited = codec.encode(records, dict(RULE, fill_word=word))
+                    self.assertEqual(ranges(edited), ranges(codec.encode(records, RULE)))
+                    changed = {i for i, (a, b) in enumerate(zip(base, flat(edited))) if a != b}
+                    self.assertEqual(changed, owned)
+                    # The edit round-trips: an original with that window shows that word.
+                    other = fixture(window=lambda n: fill(n, word), **arguments)[1]
+                    self.assertEqual(codec.review_window(other)[1], word)
+
+    def test_rule_schema_is_exact(self):
+        records = fixture(window=fill)[0]
+        for name, rule in {'planted key': dict(RULE, window_bytes=255), 'planted bytes': dict(RULE, tail_hex='2000'),
+                           'missing word': {'format': codec.FILL_FORMAT}, 'format': dict(RULE, format='other'),
+                           'bool': dict(RULE, fill_word=True), 'float': dict(RULE, fill_word=32.0),
+                           'string': dict(RULE, fill_word='0020'), 'negative': dict(RULE, fill_word=-1),
+                           'width': dict(RULE, fill_word=0x10000), 'list': [RULE]}.items():
+            with self.subTest(rule=name), self.assertRaisesRegex(ValueError, 'fill rule'):
+                codec.encode(records, rule)
+        self.assertEqual(codec.check_rule(dict(RULE)), RULE)
+
+    def test_windows_outside_the_rule_stay_uncredited_and_never_fail(self):
+        def planted(n):
+            window = bytearray(fill(n)); window[n // 2] ^= 0x40; return bytes(window)
+        for name, window in {'noise': noise, 'planted byte': planted, 'ones': lambda n: b'\xff' * n,
+                             'nonzero unpaired byte': lambda n: (b' \0' * n)[:n]}.items():
+            with self.subTest(window=name):
+                records, original, _, _ = fixture(window=window)
+                self.assertEqual(codec.review_window(original), (codec.review(original), False))
+        # A zero window is the rule with fill_word 0; a window shorter than a
+        # word is all zero or uncredited.
+        self.assertEqual(codec.review_window(fixture(window=bytes)[1])[1], 0)
+        self.assertEqual((codec.observed_fill(b'\0'), codec.observed_fill(b'\1'), codec.observed_fill(b'')),
+                         (None, False, None))
+
+    def test_zero_stuffing_stays_fail_closed_with_a_fill_window(self):
+        for arguments, count in ((dict(), 65), (dict(flush=0), 1), (dict(coded=9, flush=0), 33)):
+            records, original, end_bit, _ = fixture(window=fill, **arguments)
+            offsets = [at for a, z in codec.review(original) for at in range(a, z)]
+            self.assertEqual(len(offsets), count)
+            for index, at in enumerate(offsets):
+                bit = 0 if index or not end_bit % 8 else 8 - end_bit % 8 - 1
+                changed = bytearray(original); changed[at] ^= 1 << bit
+                with self.subTest(arguments=arguments, at=at), self.assertRaises(ValueError):
+                    codec.review_window(bytes(changed))
+
+
+class FillRuleBuildTests(unittest.TestCase):
+    def contract(self, window=fill, **arguments):
+        records, original, _, _ = fixture(window=window, **arguments)
+        stream = {'entry': 7, 'original_sha256': stuffing.sha256(original)}
+        return records, original, stream, stuffing.reviewed_stream(original, stream)
+
+    def test_credited_window_needs_and_follows_the_bank_rule(self):
+        records, original, stream, expected = self.contract()
+        self.assertEqual((expected['window'], expected['fill_word']), (True, 0x0020))
+        self.assertEqual(sum(z - a for a, z in expected['ranges']), 65 + 255)
+        with self.assertRaisesRegex(ValueError, 'needs the bank fill rule'):
+            stuffing.packed_tail(expected, records)
+        spans = stuffing.packed_tail(expected, records, RULE)
+        self.assertEqual(ranges(spans), expected['ranges'])
+        self.assertTrue(all(original[a:a + len(b)] == b for a, b in spans))
+        with self.assertRaisesRegex(ValueError, 'no longer reproduce'):
+            stuffing.packed_tail(expected, records, dict(RULE, fill_word=0x0021))
+        with self.assertRaisesRegex(ValueError, 'fill rule'):
+            stuffing.packed_tail(expected, records, dict(RULE, extra=0))
+        # An uncredited window never reads the rule.
+        records, original, stream, expected = self.contract(window=noise)
+        self.assertEqual(stuffing.packed_tail(expected, records, {'not': 'a rule'}), codec.encode(records))
+
+    def test_one_rule_for_the_bank(self):
+        streams = []
+        for arguments in (dict(), dict(flush=0, cue_frame=1), dict(coded=9, flush=0)):
+            original = fixture(window=fill, **arguments)[1]
+            streams.append(({'entry': len(streams), 'original_sha256': stuffing.sha256(original)}, original))
+        self.assertEqual(stuffing.reviewed_rule(streams), RULE)
+        noisy = fixture(window=noise)[1]
+        self.assertEqual(stuffing.reviewed_rule(streams + [({'entry': 9, 'original_sha256': stuffing.sha256(noisy)}, noisy)]), RULE)
+        self.assertIsNone(stuffing.reviewed_rule([({'entry': 9, 'original_sha256': stuffing.sha256(noisy)}, noisy)]))
+        other = fixture(window=lambda n: fill(n, 0x0021))[1]
+        with self.assertRaisesRegex(ValueError, 'one terminal fill word'):
+            stuffing.reviewed_rule(streams + [({'entry': 9, 'original_sha256': stuffing.sha256(other)}, other)])
+
+    def test_rule_inputs_publish_load_and_refuse_planted_fields(self):
+        original = fixture(window=fill)[1]
+        selected = [({'entry': 0, 'original_sha256': stuffing.sha256(original)}, original)]
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            stuffing.initialize(root, selected)
+            directory = root / stuffing.INPUT_DIRECTORY
+            self.assertEqual(sorted(p.name for p in directory.iterdir()), ['manifest.json', 'reservoir.json'])
+            self.assertEqual(json.loads((directory / 'reservoir.json').read_text()), RULE)
+            self.assertEqual(stuffing.load_rule(directory), RULE)
+            self.assertEqual(sorted(stuffing.input_hashes(directory)), list(stuffing.SOURCE_NAMES))
+            # Existing files are kept.
+            (directory / 'reservoir.json').write_text(json.dumps(dict(RULE, fill_word=7)))
+            stuffing.initialize(root, selected)
+            self.assertEqual(stuffing.load_rule(directory)['fill_word'], 7)
+            for name, text in (('reservoir.json', json.dumps(dict(RULE, tail_hex='20'))),
+                               ('reservoir.json', '{'), ('manifest.json', '{}')):
+                (directory / 'reservoir.json').write_text(json.dumps(RULE))
+                (directory / 'manifest.json').write_bytes(stuffing.input_files(RULE)['manifest.json'])
+                (directory / name).write_text(text)
+                with self.subTest(name=name, text=text), self.assertRaisesRegex(stuffing.InputError, 'recover-stuffing'):
+                    stuffing.load_rule(directory) if name == 'reservoir.json' else stuffing.input_hashes(directory)
+            (directory / 'reservoir.json').unlink()
+            with self.assertRaisesRegex(stuffing.InputError, 'recover-stuffing'):
+                stuffing.input_hashes(directory)
+        with tempfile.TemporaryDirectory() as temporary:
+            noisy = fixture(window=noise)[1]
+            stuffing.initialize(Path(temporary), [({'entry': 0, 'original_sha256': stuffing.sha256(noisy)}, noisy)])
+            self.assertFalse((Path(temporary) / stuffing.INPUT_DIRECTORY).exists())
 
 
 if __name__ == '__main__':

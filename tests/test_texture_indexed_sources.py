@@ -376,11 +376,12 @@ class StorageContractTests(unittest.TestCase):
 class ReviewedTableTests(unittest.TestCase):
     def test_table_is_unique_and_evidence_tables_agree(self):
         table = sources.image_table()
-        self.assertEqual(len(table), 89)
-        self.assertEqual(sum(len(resources) for _, resources in sources.IMAGES), 80)
-        self.assertEqual(len(sources.MIP_CHAINS), 9)
-        # Entries whose stream needs GNU gzip stay out until that encoder has matched them.
-        self.assertFalse({380, 1265, 3352} & set(table))
+        self.assertEqual(len(table), 97)
+        self.assertEqual(sum(len(resources) for _, resources in sources.IMAGES), 85)
+        self.assertEqual(len(sources.MIP_CHAINS), 12)
+        # 380, 1265 and 7664 are GNU gzip streams that the pinned GNU gzip 1.12
+        # reproduced (round 44); 3352 (160 bytes) fails the CI4 TLUT order test.
+        self.assertFalse({3352} & set(table))
         self.assertEqual(set(sources.GEOMETRIES['ci4']), {1056})
         bits = {'ci8': 8, 'ci4': 4}
         for (fmt, width, height), resources in sources.IMAGES:
@@ -535,21 +536,26 @@ class RomTests(unittest.TestCase):
         self.assertEqual(sorted(contracts), sorted(sources.image_table()))
         by_id = {entry.index: entry for entry in entries}
         zlib_bytes = 0
-        for resource in contracts:
+        for resource in sorted(set(contracts) - {380, 1265, 7664}):
             entry = by_id[resource]
             stored = rom[layout['flat_assets_start'] + entry.start:
                          layout['flat_assets_start'] + entry.end]
-            # Every listed row is a zlib level 9 stream; none needs GNU gzip.
+            # Every other listed row is a zlib level 9 stream.
             self.assertEqual(rzip_pack.encode_rzip_chunk(entry.data), stored, resource)
             zlib_bytes += len(stored)
-        self.assertEqual((len(contracts), zlib_bytes), (89, 57886))
+        self.assertEqual((len(contracts), zlib_bytes), (97, 61780))
+        for resource in (380, 1265, 7664):
+            entry = by_id[resource]
+            stored = rom[layout['flat_assets_start'] + entry.start:
+                         layout['flat_assets_start'] + entry.end]
+            self.assertNotEqual(rzip_pack.encode_rzip_chunk(entry.data), stored, resource)
         self.assertEqual(contracts[1043]['storage_evidence']['byte_identical_resource'], 3963)
         self.assertEqual(contracts[2880]['storage_evidence']['geometry']['rule'], 'reviewed-image')
         order = {resource: contract['storage_evidence']['tlut_order']['at_or_below_stored']
                  for resource, contract in contracts.items()
                  if contract['format'] == 'ci4'}
-        self.assertEqual(sorted(order), [379, 515, 517, 1655, 2392, 3360, 3937, 4131, 4524,
-                                         4691, 4806, 7205])
+        self.assertEqual(sorted(order), [379, 380, 515, 517, 1265, 1655, 2392, 3360, 3937, 4131,
+                                         4524, 4691, 4806, 7205, 7664])
         # 2392 has a near-monochrome palette: four permuted orders do as well.
         self.assertEqual({resource: count for resource, count in order.items() if count},
                          {2392: 4})

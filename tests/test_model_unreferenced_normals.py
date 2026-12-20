@@ -33,6 +33,18 @@ def two_load_payload():
             + vertices + display + bytes(128))
 
 
+AUTHORED_PAIRS = [[48, 37], [-59, -7], [127, -128]]
+
+
+def authored_payload(*, primary=False):
+    """The unreferenced table with authored pairs in its three loaded slots (entry-34 shape)."""
+    raw = bytearray(unreferenced_payload(primary=primary))
+    table = struct.unpack_from('>I', raw, 8)[0]
+    for slot, pair in enumerate(AUTHORED_PAIRS):
+        struct.pack_into('>bb', raw, table + 2 * slot, *pair)
+    return bytes(raw)
+
+
 def bundle_payload(child=None):
     primary = unreferenced_payload()
     child = unreferenced_payload(primary=False) if child is None else child
@@ -126,6 +138,66 @@ class UnreferencedNormalCodecTests(unittest.TestCase):
         cases.append(changed)
         for changed in cases:
             with self.assertRaises(ValueError): codec.encode(changed)
+
+
+
+class UnconsumedNormalPairTests(unittest.TestCase):
+    """RULING 4 (2026-12-20): entry 34's authored pairs as the named unconsumed field."""
+
+    def test_authored_pairs_need_the_named_field_and_round_trip(self):
+        raw = bundle_payload(authored_payload())
+        with self.assertRaisesRegex(ValueError, 'not zero'): codec.decode(raw)
+        source = codec.decode(raw, unconsumed=True)
+        self.assertEqual(codec.encode(source, unconsumed=True), raw)
+        model = source['segments'][4]
+        self.assertNotIn('normal_xy_s8', model)
+        self.assertEqual(model[codec.UNCONSUMED_FIELD], [AUTHORED_PAIRS])
+        self.assertEqual(source['segments'][0][codec.UNCONSUMED_FIELD], [[[0, 0]] * 3])
+        # The strict schema and the unconsumed schema never accept each other's source.
+        with self.assertRaises(ValueError): codec.encode(source)
+        with self.assertRaises(ValueError): codec.encode(codec.decode(bundle_payload()), unconsumed=True)
+
+    def test_every_pair_edit_changes_only_its_own_byte(self):
+        raw = bundle_payload(authored_payload()); source = codec.decode(raw, unconsumed=True)
+        table = source['descriptors'][4][0] + source['segments'][4]['header_words'][2]
+        for slot in range(3):
+            for component in (0, 1):
+                for value in (0, 1, -1, 127, -128):
+                    changed = deepcopy(source)
+                    changed['segments'][4][codec.UNCONSUMED_FIELD][0][slot][component] = value
+                    packed = codec.encode(changed, unconsumed=True)
+                    self.assertEqual(codec.decode(packed, unconsumed=True), changed)
+                    differ = [i for i, (a, b) in enumerate(zip(raw, packed)) if a != b]
+                    self.assertTrue(set(differ) <= {table + 2 * slot + component})
+                    self.assertEqual(packed[table + 2 * slot + component], value & 255)
+                for value in (128, -129, True, 0.0, None, '1'):
+                    changed = deepcopy(source)
+                    changed['segments'][4][codec.UNCONSUMED_FIELD][0][slot][component] = value
+                    with self.assertRaises(ValueError): codec.encode(changed, unconsumed=True)
+        for value in ([], [AUTHORED_PAIRS[:2]], [AUTHORED_PAIRS + [[0, 0]]], [[[0, 0, 0]] * 3], [[0, 0, 0]]):
+            changed = deepcopy(source); changed['segments'][4][codec.UNCONSUMED_FIELD] = value
+            with self.assertRaises(ValueError): codec.encode(changed, unconsumed=True)
+
+    def test_nonzero_bytes_outside_the_named_field_are_still_rejected(self):
+        raw = bundle_payload(authored_payload()); source = codec.decode(raw, unconsumed=True)
+        start = source['descriptors'][4][0]; model = source['segments'][4]
+        table = start + model['header_words'][2]
+        for at in range(6, 64):          # slots 3..31 are not loaded
+            changed = bytearray(raw); changed[table + at] = 1
+            with self.assertRaisesRegex(ValueError, 'outside the vertex load'):
+                codec.decode(bytes(changed), unconsumed=True)
+        changed = bytearray(raw); changed[-1] = 1  # child zero suffix
+        with self.assertRaises(ValueError): codec.decode(bytes(changed), unconsumed=True)
+        changed = deepcopy(source); changed['segments'][4]['zero_suffix_bytes'] = 2
+        with self.assertRaises(ValueError): codec.encode(changed, unconsumed=True)
+        changed = deepcopy(source); changed['segments'][4]['opaque'] = []
+        with self.assertRaises(ValueError): codec.encode(changed, unconsumed=True)
+        changed = deepcopy(source); changed['segments'][4]['normal_xy_s8'] = [[[0, 0]] * 3]
+        with self.assertRaises(ValueError): codec.encode(changed, unconsumed=True)
+        # Without the ruling's flag the same bytes stay rejected, as for entries 5, 8, 32 and 37.
+        for primary in (True, False):
+            with self.assertRaisesRegex(ValueError, 'not zero'):
+                codec.model_decode(authored_payload(primary=primary), primary=primary)
 
 
 if __name__ == '__main__':

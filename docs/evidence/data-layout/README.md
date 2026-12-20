@@ -235,6 +235,10 @@ record when extending the same claim.
 - [US small indexed source images without a recovered consumer](us_texture_indexed_sources.md)
 - [US unreferenced flat textures with a consumer-proven twin](us_unreferenced_twin_textures.md)
 - [US 64x127 CI8 source image without a recovered consumer](us_texture_ci8_factored.md)
+- [US flat textures of the flat-referenced remainder (descriptor, twin, heading, split and storage contracts)](us_texture_referenced_sources.md)
+- [US indexed mip chains with authored reduced levels (RULING 6)](us_texture_authored_chains.md)
+- [US structured flat source images (storage property plus image review; RULING 7 image-review-only rows; no recovered consumer)](us_texture_structured_sources.md)
+- [US flat RGBA textures read from their own TMEM structure (measurement plus image review, no recovered consumer)](us_tmem_structure_textures.md) · [review table](us_tmem_structure_textures_review.md)
 
 - [US native character reconstruction](us_character_reconstruction.md) · [JSON](us_character_reconstruction.json)
 
@@ -261,6 +265,7 @@ record when extending the same claim.
 
 - [US scene structures](us_scene_structures.md): native directories, generated alignment and bounded collision-cylinder groups.
 - [US scene cylinder terminators](us_scene_cylinder_terminators.md): count and identifier of each cylinder-table terminator record, derived from the typed group lists.
+- [US scene record alignment, group slot 1 and word 4](us_scene_record_layout.md): RULING 4 credits in bank 0C: generated zero alignment gaps (children 2/6) and slot 1 of one-member groups, plus the typed group field `unconsumed_state_04` (6,216 bytes).
 - [US model placements](us_model_placements.md): compressed prop records and additional typed scene parameters with disjoint ownership.
 - [US spawn records](us_spawn_records.md): typed compressed scene lists with an explicitly excluded unresolved record stream.
 - [US character defaults](us_character_defaults.md): all 186 bank-11 defaults and expression streams (12,271 bytes) from typed native fields and the named `unconsumed_u8_16/31/32` bytes (RULING 3, 2026-12-20).
@@ -268,7 +273,8 @@ record when extending the same claim.
 - [US standalone model-bank alignment](us_model_alignment.md): padding derived from typed directory boundaries.
 - [US small storage remainders](us_small_storage_remainders.md): raw block 1D flat-texture ID table, bank-0D backdrop tile formats, bank-0A outer directory, the flat archive gap and bank-09 entry-447 alignment (773 bytes); the bank-18 morph target awaits a ruling.
 - [US native asset directories](us_asset_directory_reconstruction.md): typed offsets, sizes and flags; backing excluded from credit.
-- [US MP3 source metadata fields](us_mp3_metadata_fields.md): bounded text fields with post-terminator residue excluded.
+- [US MP3 source metadata fields](us_mp3_metadata_fields.md): bounded text fields; non-uniform post-terminator residue excluded.
+- [US MP3 source metadata field fill](us_mp3_metadata_fill.md): uniform fill after 151 artist terminators from one typed character (RULING 4); title residue excluded.
 - [US save-field widths](us_save_field_widths.md): 69 native save/load bit widths, with trailing storage excluded.
 - [US camera tracks](us_camera_tracks.md): four native six-float delta streams with fresh compression.
 - [US collision-control subset](us_collision_controls.md): 16 bank-0F entries with 42 typed response records; unresolved byte 33 is constrained to zero, and other entries remain excluded.
@@ -280,11 +286,12 @@ record when extending the same claim.
 - [US dialogue](us_dialogue.md): language directories, pages with native renderer controls and 16-bit audio IDs, with fresh compression and separate external gaps.
 - [US chapter scene tables](us_chapter_scenes.md): bank-08 nested directory, nine compressed chapter tables of starting scores and resource descriptors, and their alignment (856 bytes).
 - [US actor sound slots](us_actor_sounds.md): all 17 bank-12 sound-slot tables as typed native fields (1,632 bytes).
-- [US MP3 animation-command fields](us_mp3_cue_fields.md): native action and duration fields and the named `unconsumed_delimiter` (RULING 3, 2026-12-20); the unconsumed subtype byte per record remains excluded.
-- [US MP3 terminal zero stuffing](us_mp3_terminal_stuffing.md): alignment bits and unaddressable main data after the last granule, regenerated as zero from the typed frames (19,722 bytes); bytes within reach of a further frame remain excluded.
-- [US MP3 block residue](us_mp3_block_residue.md): 129,930 derived bytes in 599 ranges after the runtime stream end (125,653 before the terminal-stuffing child), reflected from credited bytes; credited under the 2026-12-20 ruling (ROM-fitted rule, no consumer).
+- [US MP3 animation-command fields](us_mp3_cue_fields.md): native action and duration fields, the named `unconsumed_delimiter` (RULING 3, 2026-12-20) and `unconsumed_subtype` (RULING 4, 2026-12-20).
+- [US MP3 terminal zero stuffing and fill window](us_mp3_terminal_stuffing.md): alignment bits and unaddressable main data after the last granule, regenerated as zero from the typed frames (19,722 bytes); the fill window within reach of a further frame, generated from one typed `fill_word` rule under RULING 4 (110,463 bytes; nonzero, no consumer, no specification).
+- [US MP3 block residue](us_mp3_block_residue.md): 140,211 derived bytes in 459 ranges after the runtime stream end (125,653 before the terminal-stuffing child, 129,930 before the fill window, 140,121 before the ID3v1 artist fill), reflected from credited bytes; credited under the 2026-12-20 ruling (ROM-fitted rule, no consumer).
+- [US visibility row padding](us_visibility_padding.md) · [JSON](us_visibility_padding.json): bank-05 bitmaps 24, 46 and 58 with the set flags of skipped row padding as a typed `row_padding` field (13,372 bytes; RULING 4, 2026-12-20).
 - [US duplicated model normals](us_duplicate_model_normals.md): bank-04 model 58, whose unexplained child prefix duplicates the primary model's 28 typed normal tables.
-- [US unreferenced model normals](us_unreferenced_model_normals.md): bank-04 models 5, 8, 32 and 37 whose declared normal table is unselected and all zero (1,520 bytes); model 34 remains excluded.
+- [US unreferenced model normals](us_unreferenced_model_normals.md): bank-04 models 5, 8, 32 and 37 whose declared normal table is unselected and all zero (1,520 bytes), and model 34, whose 38 unselected pairs with no located consumer are the named `unconsumed_normal_xy_s8` field (9,938 bytes; RULING 4, 2026-12-20).
 - [US short model normals](us_short_model_normals.md): bank-03 model 66, with an explicit 16-pair normal table verified against every loaded cache slot.
 
 - [Light nested switch tables](effects_light_jump_tables.md): both ROM-backed dispatch tables for `func_151604A0`.

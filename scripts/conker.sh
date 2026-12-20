@@ -268,7 +268,7 @@ After the raw base split map is available
     Rebuild native script tracks, bindings, commands and text.
   event-assets <build|recover>
                                  Rebuild the complete US event bank from typed instructions and strings.
-  mp3-assets <build-spectral|recover-spectral|recover-metadata|recover-cues|recover-layout|build-tables|recover-tables|extract|pack|build-bank|verify|cue-extract|cue-verify> [options]
+  mp3-assets <build-spectral|recover-spectral|recover-metadata|recover-metadata-padding|recover-cues|recover-stuffing|recover-layout|build-tables|recover-tables|extract|pack|build-bank|verify|cue-extract|cue-verify> [options]
                                  Extract or verify US MP3 streams, tables, and embedded cues.
   audio-assets <build-adpcm|recover-adpcm|build-sound-bank|recover-sound-bank|build-sequences|recover-sequence|build-layout|recover-layout|survey|extract|preview|sample-preview|soundtrack-preview|verify> [options]
                                  Survey, extract, preview, or byte-verify US non-MP3 audio assets.
@@ -1670,7 +1670,7 @@ case "$command" in
         run_in_container python3 scripts/event_build.py "$@"
         ;;
     mp3-assets)
-        [[ $# -ge 1 ]] || die "usage: ./conker mp3-assets <build-spectral|recover-spectral|recover-metadata|recover-cues|recover-layout|build-tables|recover-tables|extract|pack|build-bank|verify|cue-extract|cue-verify> [options]"
+        [[ $# -ge 1 ]] || die "usage: ./conker mp3-assets <build-spectral|recover-spectral|recover-metadata|recover-metadata-padding|recover-cues|recover-stuffing|recover-layout|build-tables|recover-tables|extract|pack|build-bank|verify|cue-extract|cue-verify> [options]"
         if [[ "$1" == "build-tables" ]]; then
             shift
             run_in_container python3 scripts/mp3_table_build.py build-parts "$@"
@@ -1683,9 +1683,15 @@ case "$command" in
         elif [[ "$1" == "recover-cues" ]]; then
             shift
             run_in_container python3 scripts/mp3_cue_build.py recover "$@"
+        elif [[ "$1" == "recover-metadata-padding" ]]; then
+            shift
+            run_in_container python3 scripts/mp3_metadata_padding_build.py recover "$@"
         elif [[ "$1" == "recover-metadata" ]]; then
             shift
             run_in_container python3 scripts/mp3_metadata_build.py recover "$@"
+        elif [[ "$1" == "recover-stuffing" ]]; then
+            shift
+            run_in_container python3 scripts/mp3_stuffing_build.py recover "$@"
         elif [[ "$1" == "recover-layout" ]]; then
             shift
             run_in_container python3 scripts/mp3_layout.py recover "$@"

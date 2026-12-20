@@ -1,4 +1,4 @@
-"""Zero stuffing after the final granule of a US MPEG Layer III stream.
+"""Main data after the final granule of a US MPEG Layer III stream.
 
 Layer III main data is one byte sequence shared by all frames. A granule
 starts ``main_data_begin`` bytes before its own frame's main data, on a byte
@@ -12,9 +12,16 @@ whatever frame might follow:
 
 Both are zero stuffing, as between granules. This codec regenerates them from
 the stream's typed frames; the granule bits that share the last byte come from
-the typed coefficients. It has no source of its own and no fill value. The
-main data a further frame could still address (at most the last 255 bytes) is
-neither generated nor inspected.
+the typed coefficients. They have no source of their own and no fill value.
+
+The remaining main data, at most the last ``REACH_LIMIT`` bytes, is the fill
+window a further frame could still address. No code reads it and no
+specification gives its content; the authoring encoder left it filled with one
+16-bit word repeated from the window's first byte, low byte first, with an
+unpaired last byte zero. Under maintainer RULING 4 (2026-12-20) the window is
+generated from one typed rule, ``{"format", "fill_word"}``, whose only field is
+that observed word. A window that does not follow the rule is not generated
+and stays uncredited; it never makes the stream fail.
 """
 from __future__ import annotations
 
@@ -30,6 +37,10 @@ except ModuleNotFoundError:
 REACH_BITS = 8
 REACH_LIMIT = (1 << REACH_BITS) - 1
 PREFIX_BYTES = 13  # four header bytes and nine MPEG-2 mono side-info bytes
+# The fill window's one typed field: a 16-bit word, stored low byte first.
+FILL_FORMAT = 'conker-mp3-terminal-fill-v1'
+WORD_BYTES = 2
+RULE_FIELDS = {'format', 'fill_word'}
 SCAN_FIELDS = {'header', 'side_info'}  # what original framing alone provides
 
 
@@ -76,6 +87,22 @@ def stuffing_extent(total, end_bit):
     return end_bit // 8, max((end_bit + 7) // 8, total - REACH_LIMIT)
 
 
+def check_rule(rule):
+    """The fill rule: exactly ``format`` and an integer ``fill_word`` in 0..65535."""
+    if (type(rule) is not dict or set(rule) != RULE_FIELDS or rule['format'] != FILL_FORMAT
+            or type(rule['fill_word']) is not int or not 0 <= rule['fill_word'] < 1 << (8 * WORD_BYTES)):
+        raise ValueError('invalid MPEG terminal fill rule')
+    return rule
+
+
+def fill_window(fill_word, size):
+    """``size`` window bytes: whole words from the window start, then zero."""
+    word, window = fill_word.to_bytes(WORD_BYTES, 'little'), bytearray(size)
+    for at in range(0, size - WORD_BYTES + 1, WORD_BYTES):
+        window[at:at + WORD_BYTES] = word
+    return bytes(window)
+
+
 def shared_granule_bits(frames, starts, end_bit):
     """Typed coefficient bits of a partly used final byte, in its high bits."""
     first, used = divmod(end_bit, 8)
@@ -99,8 +126,12 @@ def physical_spans(rows, first, tail):
     return spans
 
 
-def encode(records):
-    """Fresh stuffing bytes as ``(stream offset, bytes)`` spans, one per frame."""
+def encode(records, rule=None):
+    """Fresh bytes as ``(stream offset, bytes)`` spans, one per frame.
+
+    Without ``rule`` only the zero stuffing; with a fill rule the window from
+    the end of the stuffing to the end of main data follows it.
+    """
     if (not isinstance(records, dict) or set(records) != {'format', 'frames'}
             or records['format'] != spectral.FORMAT):
         raise ValueError('invalid MPEG coefficient source schema')
@@ -110,6 +141,8 @@ def encode(records):
     tail = bytearray(stop - first)
     if stop > first and end_bit % 8:
         tail[0] = shared_granule_bits(frames, starts, end_bit)
+    if rule is not None:
+        tail += fill_window(check_rule(rule)['fill_word'], total - stop)
     return physical_spans(rows, first, bytes(tail))
 
 
@@ -139,8 +172,8 @@ def check_placement(frames, rows, starts):
 def check_stuffing(main, end_bit):
     """Refuse original main data whose unownable bits are not zero.
 
-    Only ``[first, stop)`` is inspected. Bytes from ``stop`` on stay within a
-    further frame's reach; they are left to raw backing and never read here.
+    Only ``[first, stop)`` is checked. Bytes from ``stop`` on stay within a
+    further frame's reach; no content of theirs is ever refused here.
     """
     first, stop = stuffing_extent(len(main), end_bit)
     used = end_bit % 8
@@ -151,8 +184,32 @@ def check_stuffing(main, end_bit):
     return first, stop
 
 
+def observed_fill(window):
+    """The fill word a window follows, ``None`` for one too short to hold a
+    word, or ``False`` when the window follows no fill rule."""
+    if len(window) < WORD_BYTES:
+        return None if not any(window) else False
+    word = int.from_bytes(window[:WORD_BYTES], 'little')
+    return word if fill_window(word, len(window)) == window else False
+
+
+def review_window(data):
+    """The zero stuffing is checked as in ``review``; then the fill window.
+
+    Returns ``(ranges, fill)``: ``fill`` is the observed word (``None`` when
+    the window holds no whole word) and ``ranges`` cover the stuffing and the
+    window, or ``fill`` is ``False`` and ``ranges`` cover the stuffing only.
+    """
+    frames, rows, main, starts, end_bit = scan(data)
+    check_placement(frames, rows, starts)
+    first, stop = check_stuffing(main, end_bit)
+    fill = observed_fill(main[stop:])
+    end = stop if fill is False else len(main)
+    return [[start, start + len(payload)] for start, payload in physical_spans(rows, first, main[first:end])], fill
+
+
 def review(data):
-    """Stream ranges of the stuffing in one original stream, or a refusal."""
+    """Stream ranges of the zero stuffing in one original stream, or a refusal."""
     frames, rows, main, starts, end_bit = scan(data)
     check_placement(frames, rows, starts)
     first, stop = check_stuffing(main, end_bit)
