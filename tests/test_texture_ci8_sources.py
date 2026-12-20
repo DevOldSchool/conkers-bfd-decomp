@@ -304,8 +304,8 @@ class StorageContractTests(unittest.TestCase):
 class ReviewedTableTests(unittest.TestCase):
     def test_table_is_unique_and_evidence_tables_agree(self):
         table = sources.image_table()
-        self.assertEqual(len(table), 271)
-        self.assertEqual(sum(len(resources) for _, resources in sources.IMAGES), 271)
+        self.assertEqual(len(table), 273)
+        self.assertEqual(sum(len(resources) for _, resources in sources.IMAGES), 273)
         for geometry, resources in sources.IMAGES:
             self.assertEqual(list(resources), sorted(resources))
             self.assertIn(geometry[0] * geometry[1] + sources.TLUT_BYTES, sources.GEOMETRIES)
