@@ -116,6 +116,7 @@ class CoveragePlanTests(unittest.TestCase):
                     patch.object(report, 'prepare_dialogue', return_value=([], [])),
                     patch.object(report, 'prepare_scene_headers', return_value=([], [])),
                     patch.object(report, 'prepare_spawn_records', return_value=([], [])),
+                    patch.object(report, 'prepare_character_defaults', return_value=([], [])),
                     patch.object(report, 'prepare_model_placements', return_value=([], [])),
                     patch.object(report, 'prepare_scene_structures', return_value=([], [])),
                     patch.object(report, 'prepare_bank_indexes', return_value=([], [])),

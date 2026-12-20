@@ -264,6 +264,10 @@ def prepare_spawn_records() -> tuple[list[dict], list[dict]]:
     return objdiff_data_targets.prepare_spawn_records(main_private_data.validated_rom(ROOT), output=OUTPUT)
 
 
+def prepare_character_defaults() -> tuple[list[dict], list[dict]]:
+    return objdiff_data_targets.prepare_character_defaults(main_private_data.validated_rom(ROOT), output=OUTPUT)
+
+
 def prepare_model_placements() -> tuple[list[dict], list[dict]]:
     return objdiff_data_targets.prepare_model_placements(main_private_data.validated_rom(ROOT), output=OUTPUT)
 
@@ -714,6 +718,7 @@ ASSET_FAMILIES = (
     ('dialogue', 'prepare_dialogue'),
     ('scene headers', 'prepare_scene_headers'),
     ('spawn records', 'prepare_spawn_records'),
+    ('character defaults', 'prepare_character_defaults'),
     ('model placements', 'prepare_model_placements'),
     ('scene structures', 'prepare_scene_structures'),
     ('bank indexes and alignment', 'prepare_bank_indexes'),

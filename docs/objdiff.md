@@ -834,6 +834,12 @@ owned ranges, with editable inputs preserved on failure.
 keeps entry 14 excluded; outer alignment remains backing. Source preservation
 and complete linked-object checks apply before the selected stream comparison.
 
+[Character defaults](evidence/data-layout/us_character_defaults.md) reconstruct
+all 186 bank `11` streams (12,271 bytes) from typed 64-byte defaults and
+ten-byte expression records. Three stored bytes with no native load are the
+named `unconsumed_u8_16/31/32` fields (RULING 3, 2026-12-20). Whole linked-bank
+verification precedes the per-stream comparison.
+
 [Model placements](evidence/data-layout/us_model_placements.md) reconstruct
 bank `0B` compressed lists and additional bank-`0C` child-2 parameters through
 the shared native 68-byte schema. Separate child inputs preserve the previous
