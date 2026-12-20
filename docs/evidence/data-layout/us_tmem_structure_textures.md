@@ -255,10 +255,45 @@ banks beyond round 43's display-list scans.
 **Scope.** The claim covers the round-43 parked tmem-structure family (95
 entries) plus the reviewed extension below, not every flat entry the rule admits.
 
-25 of the 95 parked entries (58,304 bytes) are not claimed: 19 fail the 13/10
-margin, among them the three former run records 133, 140 and 3381, and 6 were
-dropped by the image review. `texture_tmem_structure.DROPPED` lists all 25 with
-reasons. `load()` refuses them even if a record with a review line is re-added.
+25 of the 95 parked entries (58,304 bytes) are not claimed by this module: 19
+fail the 13/10 margin, among them the three former run records 133, 140 and
+3381, and 6 were dropped by the image review. `texture_tmem_structure.DROPPED`
+lists all 25 with reasons. `load()` refuses them even if a record with a review
+line is re-added.
+
+**Margin refusals credited elsewhere (RULING 5, maintainer, 2026-12-21).** A
+margin refusal refuses this module's measurement, not the reading. Ten of the
+margin refusals (24,322 bytes) are credited by `texture_structured_sources`
+([record](us_texture_structured_sources.md)): the blueprint tiles 133, 134,
+135, 136, 138, 140, 141, 142 and the RGBA16 images 1587 and 2367. The
+statistic above measures each of them with the committed reading ranked first,
+but below 13/10 on at least one ratio:
+
+| ID | Reading | Alternative ratio | Layout ratio |
+| ---: | --- | ---: | ---: |
+| 133 | RGBA32 32×32 | 1.156 | 1.404 |
+| 134 | RGBA32 32×32 | 1.285 | 1.467 |
+| 135 | RGBA32 32×32 | 1.289 | 1.379 |
+| 136 | RGBA32 32×32 | 1.261 | 1.253 |
+| 138 | RGBA32 32×32 | 1.270 | 1.441 |
+| 140 | RGBA32 32×32 | 1.243 | 1.203 |
+| 141 | RGBA32 32×32 | 1.272 | 1.279 |
+| 142 | RGBA32 32×32 | 1.291 | 1.617 |
+| 1587 | RGBA16 64×32 | 1.447 | 1.257 |
+| 2367 | RGBA16 32×64 | 1.286 | 2.019 |
+
+They are admitted by the structured-source rule (every RGBA32 alpha byte 0xFF,
+or every RGBA16 alpha bit set; the committed TMEM geometry is the strict
+minimum of the geometry guard) plus, for the eight tiles, seam continuity with
+the four landed blueprint tiles 131, 132, 137 and 139 (one 4×3 chalk drawing,
+"S = Rodent / 2"), and for 1587 and 2367 an image review in which every
+alternative is torn or doubled; 2367 is the weaker of the two. The other
+margin refusals stay unreconstructed: 3381 and 7220-7222 because an
+alternative picture is also plausible, 3425 likewise (its double-width
+reading), and 304, 2832, 3300 and 7259 have no format property. The
+image-review refusals of this module, and
+3381, 3425 and 7220-7222, are listed in
+`texture_structured_sources.REVIEW_REJECTED`, so neither module admits them.
 
 **Extension, round-44 second pass.** Seven further entries (16,064 bytes)
 outside the parked family pass the same measurement. All seven are zlib,

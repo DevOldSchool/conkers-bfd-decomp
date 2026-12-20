@@ -235,6 +235,10 @@ REVIEW = {
 }
 # Measured by round 43 but refused after review. A record for any of these
 # IDs is an error in validate_records() and in load(), even with a review line.
+# A margin refusal is a refusal of this module's measurement only: 133-136,
+# 138, 140-142, 1587 and 2367 are credited by texture_structured_sources under
+# their own image review (RULING 5). The image-review refusals are also refused
+# there (texture_structured_sources.REVIEW_REJECTED).
 DROPPED = {
     **{resource: 'margin below 13/10' for resource in (
         134, 135, 136, 138, 141, 142, 304, 1587, 2367, 2832, 3300, 3425, 7220, 7221, 7222, 7259)},

@@ -1,8 +1,8 @@
 # US structured flat source images
 
 Round-44 lane `flat-native2`. Module `scripts/texture_structured_sources.py`
-(family `structured-source-image`, 21 records, 18,462 stored / 53,248 decoded
-bytes, 21 PNGs, all zlib), run by `texture_catalog.load_extended` after the
+(family `structured-source-image`, 31 records: 21 under RULING 1 and ten
+under RULING 5, 42,784 stored / 94,208 decoded bytes, 31 PNGs, all zlib), run by `texture_catalog.load_extended` after the
 proven-twin pass; tests `tests/test_texture_structured_sources.py`. US ROM
 SHA-1 `4cbadd3c4e0729dec46af64ad018050eada4f47a`. Runtime IDs are
 compressed-size-table IDs. Scripts and files named without a repository path
@@ -18,7 +18,8 @@ under this ruling and were independently reviewed under it (adversarial
 review: accept, with the two documentation fixes in "Source origin" and
 "What admits a row" below). The image-only readings of 84-89, 811, 2865 and
 739 (a separate ruling question), the 120-byte tables 2-6 and entry 184 are
-not credited.
+not credited. The ten rows of "RULING 5 rows" below are credited under
+maintainer RULING 5 (2026-12-21).
 
 ## What kind of evidence this is
 
@@ -76,7 +77,7 @@ first two on every build (it raises, it never skips):
    margin, so it cannot admit anything; it only rejects. On classified
    single-level TMEM textures it agrees with 1,052 of 1,095 consumer-backed and
    178 of 183 reviewed contracts (`calibration.json`, CI8 sampled every 10th
-   ID), so it is a consistency check, not an identification rule. All 21 rows
+   ID), so it is a consistency check, not an identification rule. All 31 rows
    pass; 3185 and 1586 (same RGBA16 property) fail it and are not claimed.
 
 3. **An image review** of the committed reading and its alternatives,
@@ -147,6 +148,30 @@ in GAME data are not evidence. One unexplored lead: `func_150311C4`
 and +0x1A of runtime attachment objects into segment 6 (`DB060018`,
 `DB06001C`); where those fields come from was not traced. 184 also needs GNU
 gzip. One-byte entries 4018 (and 1035, 1036): unchanged since round 43.
+
+## RULING 5 rows (maintainer, 2026-12-21)
+
+Ten rows, 24,322 bytes, all zlib: the blueprint tiles 133, 134, 135, 136, 138,
+140, 141, 142 (`rgba32-opaque-alpha`, 32×32) and 1587 (`rgba16-opaque-alpha`,
+64×32) and 2367 (32×64). `texture_tmem_structure.DROPPED` lists all ten as
+margin refusals: its statistic ranks the committed reading first but below its
+13/10 margin ([tmem record](us_tmem_structure_textures.md), table of ratios).
+Here they pass the storage property and the geometry guard unchanged. The
+eight tiles complete one 4×3 chalk drawing on a blue board ("S = Rodent / 2",
+a mouse figure, a table, dimension arrows) whose other four tiles 131, 132,
+137 and 139 are landed tmem-structure records; the edges join across every
+seam. For 1587 (hazard chevron strips) and 2367 (wood board beside a green
+ribbed strip) every rendered alternative is torn or doubled; 2367 is the
+weaker row. 3425 (vertical wood grain) is not credited: its double-width
+reading is also a plausible picture.
+
+**Refusal list.** `REVIEW_REJECTED` names every reading an image review
+refused because an alternative picture is also plausible: 795, 797, 865,
+3379, 3380, 3382, 4262, 4642, 4643 (flat-tmem), 3185 (flat-native2), 3381,
+3425, 7220, 7221, 7222 (flat-rest). The property and guard admit each of them
+from a single added row (adversarial review of the flat-rest lane), so
+`validate_records()` and `load()` raise for any record with one of these IDs,
+review line or not. A test replays the reviewer's forged rows.
 
 ## Honest limits
 

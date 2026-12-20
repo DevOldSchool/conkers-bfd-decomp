@@ -168,7 +168,7 @@ class RomTests(unittest.TestCase):
         s.validate_records()
         result = s.load(ROOT, self.rom, self.entries, self.classified)
         self.assertEqual(tuple(sorted(result)), s.RESOURCE_IDS)
-        self.assertEqual(len(result), 21)
+        self.assertEqual(len(result), 31)
 
     def test_forged_readings_are_rejected(self):
         forged = {

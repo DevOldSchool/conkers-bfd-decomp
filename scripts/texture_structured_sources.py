@@ -81,14 +81,24 @@ CANDIDATE_WIDTHS = (8, 16, 32, 64, 128, 256)
 # resource, kind, format, width, height, source origin, SHA-1 of the payload
 RECORDS = (
     (0, 'ci8-palette-prefix', 'ci8', 32, 32, 'bottom-left', 'f4352e770680ffd021adec38d254eb92770c16e3'),
+    (133, 'rgba32-opaque-alpha', 'rgba32', 32, 32, 'bottom-left', '34fce68b4c0b3236cfce15563618f01c5af272a6'),
+    (134, 'rgba32-opaque-alpha', 'rgba32', 32, 32, 'bottom-left', '399751246d4a6ac9233648584afa05ffb3b72943'),
+    (135, 'rgba32-opaque-alpha', 'rgba32', 32, 32, 'bottom-left', '49e00b9840e96625d494637b42071b489e603413'),
+    (136, 'rgba32-opaque-alpha', 'rgba32', 32, 32, 'bottom-left', 'ce6389cb77a6e474c7e9c97c184ac0870383ed17'),
+    (138, 'rgba32-opaque-alpha', 'rgba32', 32, 32, 'bottom-left', 'ccdadcf36136730dfd994fb69385f53639425813'),
+    (140, 'rgba32-opaque-alpha', 'rgba32', 32, 32, 'bottom-left', '47997dbfead91ae291c40c9c7c7dccebd4bbf708'),
+    (141, 'rgba32-opaque-alpha', 'rgba32', 32, 32, 'bottom-left', '7ab274494fe0c20e0b2a67eac46e613efe361e9b'),
+    (142, 'rgba32-opaque-alpha', 'rgba32', 32, 32, 'bottom-left', 'a87764bbfcb7d8fcc02c423313920a2069d04dab'),
     (303, 'ci8-palette-prefix', 'ci8', 32, 32, 'bottom-left', 'ff716ea4473aa21f057fb51a9b571d56c4f65cc5'),
     (833, 'rgba32-opaque-alpha', 'rgba32', 32, 16, 'bottom-left', '04d52622ac62822d2dc96f9abbe5516c10ff55f5'),
+    (1587, 'rgba16-opaque-alpha', 'rgba16', 64, 32, 'bottom-left', '508b85dc83b47bc5ec50c9c32dcae2d44f5f288d'),
     (1622, 'ia4-maximum-intensity', 'ia4', 128, 64, 'bottom-left', 'd17f927ee3020f9cd6b1b3a1dfa69342588eef3f'),
     (2170, 'ia8-maximum-intensity', 'ia8', 64, 32, 'top-left', 'dc66ed20ce52681db45b5f27f1362d7d29974200'),
     (2175, 'ia8-maximum-intensity', 'ia8', 64, 32, 'top-left', 'aa6f8507cd6449a580a5eb7c52d540284535e042'),
     (2179, 'ia8-maximum-intensity', 'ia8', 64, 32, 'top-left', '961ce601079a864f97210f23bcfac34d57ca4782'),
     (2221, 'ia8-maximum-intensity', 'ia8', 64, 32, 'top-left', '87b54df02d8998fbf8d10d873a44abd29b7595af'),
     (2223, 'ia8-maximum-intensity', 'ia8', 64, 32, 'top-left', 'bb1bcf780c1175d5c54f90f98fca0ac27fa50d7b'),
+    (2367, 'rgba16-opaque-alpha', 'rgba16', 32, 64, 'bottom-left', '1bdb1ecbf1584750804b964d8eb70c71a565ed65'),
     (2410, 'rgba32-opaque-alpha', 'rgba32', 32, 16, 'bottom-left', '967ad95c0fca6ca9285529fb3e1f0e6a1a921870'),
     (2657, 'ci8-palette-prefix', 'ci8', 64, 64, 'bottom-left', 'b7770b4f6dddffeccd623b9a9853348c393a18ce'),
     (2688, 'ci8-palette-prefix', 'ci8', 32, 64, 'bottom-left', '44024f5a85746efda8463dd7cfa27ba21785df89'),
@@ -108,14 +118,26 @@ RESOURCE_IDS = tuple(record[0] for record in RECORDS)
 # readings are recorded in the evidence record (review_table.md).
 REVIEW = {
     0: 'red splatter of round drops on transparent ground',
+    # 131-142 are one 4x3 chalk drawing on a blue board; 131, 132, 137 and 139
+    # are tmem-structure records and the tiles join them across every seam (RULING 5).
+    133: "blueprint 131-142: 'den' of the chalk formula 'S = Rodent / 2' and the '2'",
+    134: "blueprint 131-142: final 't' of 'Rodent', the board's top-right corner",
+    135: 'blueprint 131-142: chalk mouse head with round ears',
+    136: 'blueprint 131-142: blue board with a long diagonal chalk line',
+    138: 'blueprint 131-142: right end of the chalk table top and its leg',
+    140: 'blueprint 131-142: chalk mouse arms and hands',
+    141: 'blueprint 131-142: diagonal chalk line with a dimension arrow',
+    142: 'blueprint 131-142: chalk U-shaped post and a faint circle, bottom-right corner',
     303: 'orange-brown carved wooden knot or boss',
     833: 'back of a green banknote',
+    1587: 'two yellow-on-grey hazard chevron strips with bolts at the ends (RULING 5)',
     1622: 'white branching crack line on transparent ground',
     2170: "white italic 'BOSS' label",
     2175: "white italic 'Dogzilla' label",
     2179: "white italic 'Granite' label",
     2221: "white italic 'War' label",
     2223: "white italic 'Windy' label",
+    2367: 'orange wood grain board beside a green ribbed strip (RULING 5; weakest row)',
     2410: 'front of a green banknote with a portrait and a green seal',
     2657: 'brown diagonal splinter streaks on transparent ground',
     2688: 'green grass field with small coloured flowers and soft yellow glows',
@@ -138,6 +160,28 @@ LABEL_CONTRACT = ('ia8', 64, 32, 'top-left')
 
 # Consumer-backed IA4 textures whose texels use the same two nibbles.
 DOMAIN_TWINS = {1622: (4525, 4526, 4527, 4528, 4529, 4530, 4531, 4532, 4533, 4534)}
+
+# Readings that an image review refused because an alternative picture of the
+# same bytes is also plausible.  The property and the guard admit each of them
+# from a single added row, so a record for any of these IDs is an error in
+# validate_records() and load(), even with a review line (RULING 5, review H1).
+REVIEW_REJECTED = {
+    795: 'flat-tmem: the 128x16 alternative is a plausible longer arch strip',
+    797: 'flat-tmem: the 128x16 alternative is a plausible longer arch strip',
+    865: 'flat-tmem: the 64x32 alternative is also a plausible grass strip',
+    3185: 'flat-native2: no geometry singled out; the guard prefers 8x256',
+    3379: 'flat-tmem: the 128x16 alternative is also a plausible tile strip',
+    3380: 'flat-tmem: the 128x16 alternative is also a plausible tile strip',
+    3381: 'flat-rest: the 128x16 alternative is also a plausible tile strip',
+    3382: 'flat-tmem: the 128x16 alternative is also a plausible tile strip',
+    3425: 'flat-rest (RULING 5): the double-width 64x32 reading is also a plausible wood-grain picture',
+    4262: 'flat-tmem: homogeneous pebble strip; the 128x16 alternative is plausible',
+    4642: 'flat-tmem: stochastic fur; the 64x16 alternative is also plausible',
+    4643: 'flat-tmem: stochastic sand; the 64x16 alternative is also plausible',
+    7220: 'flat-rest: homogeneous blue marble; the 128x16 alternative is also plausible',
+    7221: 'flat-rest: homogeneous blue marble; the 128x16 alternative is also plausible',
+    7222: 'flat-rest: homogeneous blue marble; the 128x16 alternative is also plausible',
+}
 
 
 # --- storage properties ------------------------------------------------------
@@ -295,6 +339,10 @@ def validate_records(records=None, review=None) -> None:
     resources = [record[0] for record in records]
     if resources != sorted(set(resources)) or set(review) != set(resources):
         raise ValueError('structured source records must be unique, ordered and reviewed')
+    refused = sorted(set(resources) & set(REVIEW_REJECTED))
+    if refused:
+        raise ValueError(f'structured source {refused[0]} was refused by image review: '
+                         f'{REVIEW_REJECTED[refused[0]]}')
     for resource, kind, fmt, width, height, origin, digest in records:
         if (type(resource) is not int or KINDS.get(kind) != fmt
                 or type(width) is not int or type(height) is not int or width <= 0 or height <= 0
@@ -354,6 +402,9 @@ def record_contract(record, payloads: Mapping[int, bytes],
                     classified: Mapping[int, dict | None]) -> dict:
     """Prove one record or raise."""
     resource, kind, fmt, width, height, origin, digest = record
+    if resource in REVIEW_REJECTED:
+        raise ValueError(f'structured source {resource} was refused by image review: '
+                         f'{REVIEW_REJECTED[resource]}')
     if resource in classified:
         raise ValueError(f'structured source {resource} already has a contract; remove its record')
     payload = payloads.get(resource)

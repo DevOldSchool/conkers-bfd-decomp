@@ -451,7 +451,10 @@ gains 380, 1265 and 7664 (still only 2392 has a nonzero count).
 that every other geometry of the single-level rows is refused, that 3352 stays
 refused, and that the eleven ruling-flagged structured readings (blueprint
 tiles 133-142, 1587, 2367, 3425) have no table row, encoder key or
-`flat.yaml` texture row.
+`flat.yaml` texture row. Since round-44 batch 7 (maintainer RULING 5,
+2026-12-21) ten of them are wired as structured source rows and the test
+asserts their rows and keys; only 3425 stays pinned out
+([structured source record](us_texture_structured_sources.md)).
 Gates, run once on the batch-6 tree with the three round-44 batch-6
 families (27 rows): `./conker test -p 'test_texture*'` 328 OK,
 `-p 'test_objdiff*'` 228 OK (1 skipped), `-p 'test_asset_build*'` 55 OK;

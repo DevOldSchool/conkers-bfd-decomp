@@ -1,7 +1,12 @@
 # US texture reconstruction
 
-The canonical flat YAML now selects **7,647 distinct textures**. The latest
-batch adds 27 rows to three landed table families under their unchanged rules
+The canonical flat YAML now selects **7,657 distinct textures**. The latest
+batch adds ten structured source images under maintainer RULING 5
+(2026-12-21): the blueprint tiles 133-136, 138 and 140-142 and the images
+1587 and 2367, which pass the landed structured-source rule but sit below the
+TMEM-structure 13/10 margin
+([structured source record](us_texture_structured_sources.md)), to the
+7,647-texture checkpoint, which added 27 rows to three landed table families under their unchanged rules
 (round-44 lane `flat-rest`, credited under the maintainer ruling of
 2026-12-20): the ten GNU gzip CI8 source images held since round 43 and two
 more CI8 source images ([CI8 source record](us_texture_ci8_sources.md)),
@@ -61,7 +66,7 @@ Batch validation is recorded below; earlier passing checkpoints are retained.
 ## Reproducible encoder contracts and input recovery
 
 `config/texture_encoders.us.json` records the encoder choice for each of the
-7,647 selected physical streams: 7,069 use zlib raw DEFLATE and 578 use GNU gzip
+7,657 selected physical streams: 7,079 use zlib raw DEFLATE and 578 use GNU gzip
 1.12 raw DEFLATE. The first 6,865 choices were transcribed from the fully
 verified batch at the `b6a0720` checkpoint; the eleven glyph selector entries
 the 261 CI8 source images and the 144 tiled-view edge tiles (all zlib), and
@@ -71,8 +76,9 @@ image, the 47 referenced-remainder images and the 21 structured source images
 (all zlib), the I8 mip chain 305 (gzip, confirmed in the pinned
 container), the 74 TMEM-structure images (65 zlib, 9 gzip confirmed in the
 pinned container), the seven further I8 mip chains (gzip, confirmed in the
-pinned container) and the 27 `flat-rest` rows (12 zlib, 15 gzip confirmed in
-the pinned container) were added with their own verified batches. They are committed
+pinned container), the 27 `flat-rest` rows (12 zlib, 15 gzip confirmed in
+the pinned container) and the ten RULING 5 structured source images (all
+zlib) were added with their own verified batches. They are committed
 source contracts, not inferred from the current compressor. The contract must cover exactly the selected YAML
 texture rows and match the reference ROM hash. A different compressor output
 fails byte verification without changing the manifest or selecting a fallback.
@@ -163,9 +169,9 @@ The selected families, deduplicated in this order, are:
 | Unreferenced proven twins (payload equal to a consumer-classified twin) | 10 |
 | 64x127 CI8 source image with no recovered consumer (storage contract only) | 1 |
 | Flat-referenced remainder: descriptor, glyph-twin, heading, split, padded-row, indexed and mip-chain storage contracts | 47 |
-| Structured source images: storage property plus per-row image review (storage contract only) | 21 |
+| Structured source images: storage property plus per-row image review (storage contract only) | 31 |
 | RGBA images read from their TMEM structure, no recovered consumer (storage contract only) | 74 |
-| **Total** | **7,647** |
+| **Total** | **7,657** |
 
 The tiled runtime catalog has 2,526 resources before deduplication: 1,822 CI4
 and 704 CI8 payloads. Two already have direct contracts. Only actual runtime
@@ -854,13 +860,24 @@ each regenerate exactly (1,463); the CI4 32x64 chains 380, 1265 and 7664
 (3,894). All 15 GNU gzip streams were confirmed in the pinned container. They
 add 39,823 stored and 53,456 decoded bytes from 65 PNGs; all 7,620 preceding
 contracts remain selected. Eleven further structured readings of the lane
-(blueprint tiles 133-142, 1587, 2367, 3425; 26,995 bytes) await a maintainer
-ruling and stay raw.
+(blueprint tiles 133-142, 1587, 2367, 3425; 26,995 bytes) awaited a maintainer
+ruling and stayed raw in that batch.
+
+Round-44 batch 7 wires ten of them under maintainer RULING 5 (2026-12-21) as
+`texture_structured_sources` rows: the blueprint tiles 133, 134, 135, 136,
+138, 140, 141 and 142 (RGBA32 32x32) and 1587 (RGBA16 64x32) and 2367 (RGBA16
+32x64), all zlib, 24,322 stored and 40,960 decoded bytes from 10 PNGs. They
+pass the landed structured-source rule but sit below the TMEM-structure 13/10
+margin; the tiles join four landed tiles across every seam and 1587/2367 rest
+on image review (2367 is the weaker). 3425 stays raw, and the module's new
+`REVIEW_REJECTED` list refuses it and every image-review refusal
+([structured source record](us_texture_structured_sources.md)). All 7,647
+preceding contracts remain selected.
 
 ## Exact reconstruction
 
-All 7,647 texture source bundles round-trip to their complete original payloads.
-Default zlib level-9 compression reproduces 7,069 entries. The remaining 578
+All 7,657 texture source bundles round-trip to their complete original payloads.
+Default zlib level-9 compression reproduces 7,079 entries. The remaining 578
 select **GNU gzip 1.12 at level 9**; every selected encoder must reproduce the
 original compressed bytes before any output in the batch is replaced.
 
@@ -874,9 +891,9 @@ changes fail closed. This workflow does not support asset editing.
 `./conker texture-assets build` runs in the pinned toolchain container, which
 provides GNU gzip 1.12. Surveys and extraction retain host dispatch.
 
-Selected storage is **9,349,431 bytes**, with **16,033,152 decoded bytes**.
-The selection requires 9,415 PNGs. The flat archive has 7,726 nonoverlapping rows:
-7,647 rebuilt entries and 79 raw intervals. Decoded bytes and raw ranges
+Selected storage is **9,373,753 bytes**, with **16,074,112 decoded bytes**.
+The selection requires 9,425 PNGs. The flat archive has 7,732 nonoverlapping rows:
+7,657 rebuilt entries and 75 raw intervals. Decoded bytes and raw ranges
 receive no additional credit. (At the 6,865-texture checkpoint the selected
 Data denominator was 8,491,764 bytes; the published report has since been
 extended to the whole ROM, see [asset storage accounting](us_asset_storage_accounting.md).)
