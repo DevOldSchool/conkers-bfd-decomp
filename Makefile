@@ -534,10 +534,13 @@ BOUNDED_DEFLATE_DEPS := scripts/rzip_bounded.py scripts/deflate_encoder.py
 
 ifneq ($(ANIMATION_CLIP_PARTS),)
 ANIMATION_CLIP_DIRS := $(patsubst assets/models/raw/%.bin,build/assets/animation-clips/us/%,$(ANIMATION_CLIP_BINS))
-ANIMATION_CLIP_INPUTS := $(wildcard $(ANIMATION_CLIP_DIRS) $(addsuffix /*,$(ANIMATION_CLIP_DIRS)) $(addsuffix /indexes/*,$(ANIMATION_CLIP_DIRS)))
-ANIMATION_CLIP_REQUIRED := $(foreach dir,$(ANIMATION_CLIP_DIRS),$(addprefix $(dir)/,manifest.json backing.bin clips.json indexes/manifest.json indexes/indexes.json))
+# Objects that hold a reviewed residual clip (entries 124 and 146); 00D3CBA0 has no residual child.
+ANIMATION_RESIDUAL_DIRS := $(filter %/00E86CF8 %/00EEC120,$(ANIMATION_CLIP_DIRS))
+ANIMATION_CLIP_INPUTS := $(wildcard $(ANIMATION_CLIP_DIRS) $(addsuffix /*,$(ANIMATION_CLIP_DIRS)) $(addsuffix /indexes/*,$(ANIMATION_CLIP_DIRS)) $(addsuffix /residual/*,$(ANIMATION_RESIDUAL_DIRS)))
+ANIMATION_CLIP_REQUIRED := $(foreach dir,$(ANIMATION_CLIP_DIRS),$(addprefix $(dir)/,manifest.json backing.bin clips.json indexes/manifest.json indexes/indexes.json)) \
+	$(foreach dir,$(ANIMATION_RESIDUAL_DIRS),$(addprefix $(dir)/residual/,manifest.json clips.json))
 ANIMATION_CLIP_MISSING := $(filter-out $(wildcard $(ANIMATION_CLIP_PARTS) $(ANIMATION_CLIP_REQUIRED)),$(ANIMATION_CLIP_PARTS) $(ANIMATION_CLIP_REQUIRED))
-ANIMATION_CLIP_DEPS := scripts/animation_clips_build.py scripts/animation_index_inputs.py scripts/asset_directory_codec.py scripts/asset_inputs.py scripts/model_animation_build.py scripts/model_assets.py scripts/model_build.py scripts/model_character_alpha.py scripts/texture_build.py scripts/profile_config.py
+ANIMATION_CLIP_DEPS := scripts/animation_clips_build.py scripts/animation_index_inputs.py scripts/animation_residual_inputs.py scripts/animation_residual_codec.py scripts/asset_directory_codec.py scripts/asset_inputs.py scripts/model_animation_build.py scripts/model_assets.py scripts/model_build.py scripts/model_character_alpha.py scripts/texture_build.py scripts/profile_config.py
 $(BUILD_DIR)/animation-clips/parts.stamp: $(ASSET_PACK_DEPS) $(ANIMATION_CLIP_DEPS) $(ANIMATION_CLIP_INPUTS) $(if $(ANIMATION_CLIP_MISSING),asset-parts-missing)
 	$(TIMING) --stage animation-clips -- python3 scripts/animation_clips_build.py build
 	@touch $@

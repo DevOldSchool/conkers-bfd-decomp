@@ -238,6 +238,8 @@ record when extending the same claim.
 
 - [US native character animation reconstruction](us_animation_reconstruction.md)
 
+- [US residual bank-02 animation clips](us_residual_animation_clips.md) · [JSON](us_residual_animation_clips.json): descriptor and runtime-reached frames of two clips whose frame segment outlasts the runtime duration; unplayed tails and two unrouted clips stay raw.
+
 - [Extended US scene-model reconstruction](us_model_extended_reconstruction.md)
 
 - [US MP3 decoder table reconstruction](us_mp3_table_reconstruction.md)

@@ -24,6 +24,11 @@ Subsequent work reconstructs the four container directories separately; see
 [partial animation indexes](us_partial_animation_indexes.md). That additive
 batch retains these accepted clip inputs and unresolved-clip exclusions.
 
+A later child contract rebuilds the descriptor and the runtime-reached frames
+of pair 36 of entry 124 and pair 21 of entry 146; see
+[residual animation clips](us_residual_animation_clips.md). Both duration tails and the
+excluded clips of entries 82 and 83 stay raw.
+
 ## Character 146 runtime routing
 
 Most clips use the descriptor/default duration. Entry 146 pairs 18, 19 and
@@ -40,7 +45,9 @@ checks the complete native functions, the five representative-group counts,
 pointers and member arrays, and all three duration halfwords. It parses the
 original route table, rejects absent/out-of-range routes, and requires every
 alias for a clip to agree on duration. The unexplained tail of pair 21 stays
-excluded even though its logical route and duration are known. Route and
+excluded even though its logical route and duration are known (it is one stored
+frame plus alignment that the 585-tick limit never fetches; see
+[residual animation clips](us_residual_animation_clips.md)). Route and
 runtime-table evidence receives no new Data credit.
 
 ## Sources, build and report bounds

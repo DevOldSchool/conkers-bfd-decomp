@@ -644,6 +644,13 @@ rebuilds another 117 complete clips (219,664 bytes) inside entries 82, 83,
 to the independently verified descriptor/frame ranges. The four unexplained
 sibling clips and all container directory bytes remain uncredited.
 
+[Residual animation clips](evidence/data-layout/us_residual_animation_clips.md)
+rebuild the descriptor and the runtime-reached frames of entry 124 pair 36 and
+entry 146 pair 21 (43,817 bytes) in the same linker objects. Their 590- and
+145-byte frame tails past the runtime duration are stored frames the game does
+not fetch and stay uncredited, as do the unrouted clips 82/0 and 83/18 (2,080
+bytes), which the descriptor consumer does not parse to their stored extent.
+
 
 ### MP3 decoder tables
 

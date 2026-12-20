@@ -1805,7 +1805,7 @@ def prepare_animation_clips_object(rom: bytes, expected: dict, *, output: Path, 
         rom[expected['rom_start']:expected['rom_end']], expected, source=source,
         packed=packed, fresh_spans=fresh_spans, hashes=hashes, key=key, name=name,
         linked=ROOT / ('build/us/assets/' + animation_clips_build.part_name(expected['part']) + '.o'),
-        ranges=animation_clips_build.indexes.owned_ranges(expected),
+        ranges=animation_clips_build.residual.owned_ranges(expected),
         read_hashes=lambda: animation_clips_build.input_hashes(ROOT / source, expected), output=output,
         provenance=provenance)
 

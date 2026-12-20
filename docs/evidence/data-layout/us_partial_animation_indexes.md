@@ -35,6 +35,7 @@ The actual three linker objects keep their existing paths and exact bytes.
 Make tracks both child files and their encoder. The report verifies the current
 inputs and linked objects, then includes only the sorted, disjoint fresh index
 and clip ranges. Rebuilt coverage rises from 219,664 to 221,600 bytes. The remaining 46,632 bytes in those objects stay raw.
+The later [residual animation clips](us_residual_animation_clips.md) contract rebuilds 43,817 of them.
 
 ## Validation
 

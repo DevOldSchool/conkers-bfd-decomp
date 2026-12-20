@@ -6,13 +6,14 @@ from pathlib import Path
 try:
     from scripts import asset_inputs, model_animation_build as codec, model_assets, model_build, rzip_archive, texture_build
     from scripts.build_files import write_if_changed
-    from scripts import asset_receipts, animation_index_inputs as indexes
+    from scripts import asset_receipts, animation_index_inputs as indexes, animation_residual_inputs as residual
     from scripts.model_character_alpha import checked_spans
 except ModuleNotFoundError:
     import asset_inputs, model_animation_build as codec, model_assets, model_build, rzip_archive, texture_build
     from build_files import write_if_changed
     import asset_receipts
     import animation_index_inputs as indexes
+    import animation_residual_inputs as residual
     from model_character_alpha import checked_spans
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -73,6 +74,7 @@ def reviewed_objects(root=ROOT):
         raise ValueError('US partial animation ROM checksum mismatch')
     game = rzip_archive.game_archive(rom, layout['game_start'], layout['game_end'])
     codec.verify_consumers(game.code, int(layout['game_vram']))
+    residual.verify_runtime(rom, layout, game)
     consumers = checked_spans(game.code, int(layout['game_vram']), (*codec.CONSUMER_SPANS, *CODE_SPANS))
     tables = checked_spans(game.data, int(layout['game_data_vram']), DATA_SPANS)
     banks = {b.index: b for b in rzip_archive.parse_asset_banks(rom, layout['asset_table'])}
@@ -164,6 +166,8 @@ def input_hashes(directory, expected):
             raise ValueError('animation backing changed')
         child = indexes.input_hashes(directory, expected)
         hashes.update({'indexes/' + p: h for p, h in child.items()})
+        child = residual.input_hashes(directory, expected)
+        hashes.update({residual.DIRECTORY + '/' + p: h for p, h in child.items()})
         return hashes
     except (OSError, ValueError) as error:
         raise input_error(directory, expected, str(error)) from error
@@ -200,10 +204,13 @@ def packed_object(directory, expected):
         for offset, fresh in indexes.packed_spans(directory, expected):
             packed[offset:offset + len(fresh)] = fresh
             spans.append((offset, fresh))
+        for offset, fresh in residual.packed_spans(directory, expected):
+            packed[offset:offset + len(fresh)] = fresh
+            spans.append((offset, fresh))
         spans.sort(key=lambda span: span[0])
         ranges = [[expected['rom_start'] + offset, expected['rom_start'] + offset + len(data)] for offset, data in spans]
-        if ranges != indexes.owned_ranges(expected):
-            raise ValueError('combined animation index and clip ranges changed')
+        if ranges != residual.owned_ranges(expected):
+            raise ValueError('combined animation index, clip and residual ranges changed')
         if sha256(packed) != expected['original_sha256']:
             raise ValueError('partial animation output differs from original storage')
     except (OSError, ValueError, TypeError, KeyError, IndexError) as error:
@@ -219,6 +226,8 @@ def recover_inputs(part, root=ROOT):
     expected, records = next(pair for pair in selected if pair[0]['part'] == part)
     files = input_files(rom, expected, records)
     files.update({'indexes/' + p: data for p, data in indexes.input_files(files['backing.bin'], expected).items()})
+    files.update({residual.DIRECTORY + '/' + p: data
+                  for p, data in residual.input_files(files['backing.bin'], expected).items()})
     backup = asset_inputs.recover_directory(root / input_directory(part), root / 'build/assets/animation-clips/recovery',
                                            f'us-{part}-', files)
     return {'input_directory': str(root / input_directory(part)), 'backup_directory': backup}
@@ -234,6 +243,9 @@ def build_parts(root=ROOT):
         if not (directory / 'indexes').exists():
             texture_build.publish_inputs(directory / 'indexes',
                 indexes.input_files(rom[expected['rom_start']:expected['rom_end']], expected))
+        if residual.has_clips(expected) and not (directory / residual.DIRECTORY).exists():
+            texture_build.publish_inputs(directory / residual.DIRECTORY,
+                residual.input_files(rom[expected['rom_start']:expected['rom_end']], expected))
         packed, spans, hashes = packed_object(directory, expected)
         if packed != rom[expected['rom_start']:expected['rom_end']]:
             raise ValueError('partial animation differs from independent original ROM')
@@ -243,7 +255,7 @@ def build_parts(root=ROOT):
     for expected, directory, (packed, spans), hashes in candidates:
         name = part_name(expected['part'])
         write_if_changed(root / 'build/us/animation-clips/parts' / (name + '.bin'), packed)
-        proofs.append({**expected, 'rom_ranges': indexes.owned_ranges(expected), 'source_inputs': hashes, 'rebuilt_bytes': sum(len(data) for _, data in spans),
+        proofs.append({**expected, 'rom_ranges': residual.owned_ranges(expected), 'source_inputs': hashes, 'rebuilt_bytes': sum(len(data) for _, data in spans),
                        'matches_original': True})
         receipts[name] = asset_receipts.part_record(
             output=f'build/us/animation-clips/parts/{name}.bin', payload=packed, source_inputs=hashes,

@@ -364,6 +364,8 @@ with Path('sprite.calls').open('a') as log:log.write('packed\\n')
         shutil.copy(ROOT / 'scripts/build_files.py', self.root / 'scripts/build_files.py')
         (self.root / 'scripts/model_character_alpha.py').touch()
         (self.root / 'scripts/animation_index_inputs.py').touch()
+        (self.root / 'scripts/animation_residual_inputs.py').touch()
+        (self.root / 'scripts/animation_residual_codec.py').touch()
         (self.root / 'scripts/asset_directory_codec.py').touch()
         profile = self.root / 'config/profiles/us.yaml'
         profile.write_text(profile.read_text() + '  - name: asset_bank_02\n    type: group\n')
@@ -380,6 +382,7 @@ for part in ('00D3CBA0','00E86CF8','00EEC120'):
  assert (source/'manifest.json').read_text()=='{}'
  assert (source/'backing.bin').read_bytes()==b'backing'
  assert (source/'indexes/manifest.json').read_text()=='{}'
+ assert (source/'residual/manifest.json').is_file()==(source/'residual/clips.json').is_file()==(part!='00D3CBA0')
  write_if_changed(Path('build/us/animation-clips/parts/models/raw')/(part+'.bin'),(source/'clips.json').read_bytes()+(source/'indexes/indexes.json').read_bytes())
 with Path('animation-clips.calls').open('a') as log:log.write('packed\\n')
 """)
@@ -393,6 +396,10 @@ with Path('animation-clips.calls').open('a') as log:log.write('packed\\n')
             (source / 'indexes').mkdir()
             (source / 'indexes/manifest.json').write_text('{}')
             (source / 'indexes/indexes.json').write_bytes(b'')
+            if part != '00D3CBA0':     # only objects with a reviewed residual clip have the child
+                (source / 'residual').mkdir()
+                (source / 'residual/manifest.json').write_text('{}')
+                (source / 'residual/clips.json').write_text('{}')
         raw = self.root / 'assets/models/raw/UNREVIEWED.bin'
         raw.parent.mkdir(parents=True); raw.write_bytes(b'unreviewed storage')
         names = ['build/us/assets/models/raw/' + part + '.o' for part in (*parts, 'UNREVIEWED')]
