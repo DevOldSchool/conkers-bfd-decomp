@@ -51,6 +51,7 @@ def candidates(snapshot, base):
     old = functions(snapshot)
     current = functions(base)
     units = json.loads(read_at(base, 'progress/source_units.json'))['source_units']
+    sizes = project_state.active_function_sizes(list(current.values()), units, 'us')
     mixed = {unit['source'] for unit in units if unit['integration'] == 'mixed'}
     code, start, _ = rom_span.game_code(ROOT)
     sources = {}
@@ -62,7 +63,7 @@ def candidates(snapshot, base):
             continue
         raw = before['regions'].get('us', {})
         us = row['regions'].get('us', {})
-        size = us.get('size_bytes', 0)
+        size = sizes.get(name, 0)
         if (raw.get('state') != 'raw_asm' or raw.get('symbol') != name or us.get('symbol') != name
                 or raw.get('vram') != us.get('vram') or not 0 < size <= 800 or size % 4
                 or us['state'] not in {'raw_asm', 'matched'}):
@@ -188,7 +189,7 @@ def main():
             output = dict(snapshot=snapshot, base=base, seed=args.seed, rows=rows)
         else:
             output = summarize(json.loads(args.plan.read_text())['rows'], json.loads(args.records.read_text()))
-    except (OSError, ValueError, KeyError, subprocess.CalledProcessError) as exc:
+    except (OSError, ValueError, KeyError, project_state.ProjectStateError, subprocess.CalledProcessError) as exc:
         parser.error(str(exc))
     print(json.dumps(output, indent=2))
 

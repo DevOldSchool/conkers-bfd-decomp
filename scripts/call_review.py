@@ -34,16 +34,26 @@ def result_reads(assembly, wanted):
             op, args = following.op, following.args
             if op.startswith(('jal', 'jr')) or not args:
                 break
-            stores = op in ('sw', 'sb', 'sh', 'sd', 'swc1', 'sdc1', 'mtc1', 'dmtc1')
-            sources = args if stores or op.startswith(('b', 'c.')) else args[1:]
+            # The shared parser leaves FP suffixes (including .lt.s) on operand one.
+            if args[0].startswith('.'):
+                parts = args[0].split(None, 1)
+                if len(parts) == 2:
+                    op += parts[0]
+                    args = (parts[1], *args[1:])
+            if op in ('mtc1', 'dmtc1'):
+                sources, dest = args[:1], args[-1]
+            elif (op in ('sw', 'sb', 'sh', 'sd', 'swc1', 'sdc1', 'mult', 'multu', 'div', 'divu')
+                  or op.startswith(('b', 'c.'))):
+                sources, dest = args, None
+            else:
+                sources, dest = args[1:], args[0]
             for reg in sorted(live):
                 if any(reg in (a, a.partition('(')[2].rstrip(')')) for a in sources):
                     yield ins.args[0], reg, step
                     live.remove(reg)
             if op.startswith(('b', 'j')):
                 break
-            dest = args[-1] if op in ('mtc1', 'dmtc1') else args[0]
-            if not stores or op.endswith('mtc1'):
+            if dest is not None:
                 live.discard(dest)
                 if dest in ('$fv0', '$f0'):
                     live -= {'$fv0', '$f0'}

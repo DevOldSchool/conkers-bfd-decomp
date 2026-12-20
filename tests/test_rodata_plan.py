@@ -1,7 +1,10 @@
+import json
 import struct
 import sys
 from pathlib import Path
+import tempfile
 import unittest
+from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 import rodata_plan as plan
@@ -10,6 +13,29 @@ from test_candidate_tables import object_fixture
 
 
 class RodataPlanTests(unittest.TestCase):
+    def test_missing_size_enforces_source_unit_span(self):
+        name = "func_test"
+        us = dict(symbol=name, vram="0x15000000")
+        entry = dict(symbol=name, overlay="game", regions=dict(us=us))
+        unit = dict(functions=[name], regions=dict(us=dict(start="0x100", end="0x120")))
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            progress = root / "progress"
+            progress.mkdir()
+            (progress / "functions.json").write_text(json.dumps(dict(functions=[entry])))
+            (progress / "source_units.json").write_text(json.dumps(dict(source_units=[unit])))
+            obj = mock.Mock(sections={1: (0, 1, 4)})
+            obj.section.return_value = bytes(36)
+            archive = (mock.Mock(code=b""), {"game_vram": us["vram"]}, "")
+            with mock.patch.object(plan.diff, "ROOT", root), \
+                    mock.patch.object(plan, "Object32", return_value=obj), \
+                    mock.patch.object(plan.linked_aliases, "game_rodata", return_value=2), \
+                    mock.patch.object(plan.rom_span, "game_archive", return_value=archive):
+                for size, error in [(32, "outside GAME text"), (36, "unsupported function extent")]:
+                    obj.non_section_symbols = [(name, 0, size, 1)]
+                    with self.subTest(size=size), self.assertRaisesRegex(ValueError, error):
+                        plan.plan(root, entry, mock.Mock())
+
     def test_table_relocated_from_nonzero_origin(self):
         obj = Object32(object_fixture())
         data, cases = plan.relocate(obj, 2, 1, 32, 32, 0x15000000)

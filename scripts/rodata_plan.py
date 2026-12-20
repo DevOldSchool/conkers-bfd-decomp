@@ -10,8 +10,10 @@ import subprocess
 import sys
 
 from candidate_tables import Object32
+import diff
 import linked_aliases
 import matching_history
+import project_state
 import rom_span
 import split_game_rodata
 
@@ -159,7 +161,8 @@ def plan(root, entry, path):
     if rodata is None or len(funcs) != 1:
         raise ValueError("need one target definition and one allocated .rodata section")
     _, origin, size, text = funcs[0]
-    if (size <= 0 or size % 4 or origin % 4 or size > region["size_bytes"]
+    expected = diff.expected_function_size("us", region["symbol"])
+    if (size <= 0 or size % 4 or origin % 4 or size > expected
             or origin + size > len(obj.section(text)) or not obj.sections[text][2] & 4):
         raise ValueError("unsupported function extent or non-executable section")
     game, layout, digest = rom_span.game_archive(root)
@@ -220,7 +223,8 @@ def main():
             except probe.ProbeError as error:
                 raise ValueError(str(error)) from error
         plan(ROOT, entry, path)
-    except (ValueError, OSError, KeyError, IndexError, struct.error, subprocess.CalledProcessError) as error:
+    except (ValueError, OSError, KeyError, IndexError, struct.error,
+            project_state.ProjectStateError, subprocess.CalledProcessError) as error:
         print(f"error: rodata plan: {error}", file=sys.stderr)
         return 2
     return 0
