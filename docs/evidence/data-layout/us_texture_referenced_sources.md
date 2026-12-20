@@ -222,6 +222,12 @@ parameter exists.
   guard is parameter-free (exact column equality); the glyph-twin guard uses
   the fixed majority bound 1/2 plus two argmax tests.
 - 3018's rows 44-62 have no consumer: their credit rests on RULING 1.
+- The lane's ruling request on eight mip chains whose reduced levels do not
+  regenerate (Q1) was answered by maintainer RULING 6 (2026-12-21): seven of
+  them (1691, 4361, 4599, 7717, 7732, 7735, 3101; 6,325 bytes) are credited as
+  authored per-level PNGs by a separate module
+  ([authored mip chain record](us_texture_authored_chains.md)); 1971, whose
+  size admits four CI8 chains, and the single-level 1692 (Q2) stay raw.
 - Event-program census: 39 of 203 bank-0x14 programs did not decode under the
   research decoder; actor resolution was not attempted.
 

@@ -1,7 +1,10 @@
 # US texture reconstruction
 
-The canonical flat YAML now selects **7,657 distinct textures**. The latest
-batch adds ten structured source images under maintainer RULING 5
+The canonical flat YAML now selects **7,664 distinct textures**. The latest
+batch adds seven indexed mip chains whose reduced levels are authored data,
+each level its own PNG, under maintainer RULING 6 (2026-12-21)
+([authored mip chain record](us_texture_authored_chains.md)), to the
+7,657-texture checkpoint, which added ten structured source images under maintainer RULING 5
 (2026-12-21): the blueprint tiles 133-136, 138 and 140-142 and the images
 1587 and 2367, which pass the landed structured-source rule but sit below the
 TMEM-structure 13/10 margin
@@ -66,7 +69,7 @@ Batch validation is recorded below; earlier passing checkpoints are retained.
 ## Reproducible encoder contracts and input recovery
 
 `config/texture_encoders.us.json` records the encoder choice for each of the
-7,657 selected physical streams: 7,079 use zlib raw DEFLATE and 578 use GNU gzip
+7,664 selected physical streams: 7,086 use zlib raw DEFLATE and 578 use GNU gzip
 1.12 raw DEFLATE. The first 6,865 choices were transcribed from the fully
 verified batch at the `b6a0720` checkpoint; the eleven glyph selector entries
 the 261 CI8 source images and the 144 tiled-view edge tiles (all zlib), and
@@ -77,8 +80,8 @@ image, the 47 referenced-remainder images and the 21 structured source images
 container), the 74 TMEM-structure images (65 zlib, 9 gzip confirmed in the
 pinned container), the seven further I8 mip chains (gzip, confirmed in the
 pinned container), the 27 `flat-rest` rows (12 zlib, 15 gzip confirmed in
-the pinned container) and the ten RULING 5 structured source images (all
-zlib) were added with their own verified batches. They are committed
+the pinned container), the ten RULING 5 structured source images and the
+seven RULING 6 authored mip chains (all zlib) were added with their own verified batches. They are committed
 source contracts, not inferred from the current compressor. The contract must cover exactly the selected YAML
 texture rows and match the reference ROM hash. A different compressor output
 fails byte verification without changing the manifest or selecting a fallback.
@@ -169,9 +172,10 @@ The selected families, deduplicated in this order, are:
 | Unreferenced proven twins (payload equal to a consumer-classified twin) | 10 |
 | 64x127 CI8 source image with no recovered consumer (storage contract only) | 1 |
 | Flat-referenced remainder: descriptor, glyph-twin, heading, split, padded-row, indexed and mip-chain storage contracts | 47 |
+| Indexed mip chains with authored reduced levels, size-forced level table (storage contract only, RULING 6) | 7 |
 | Structured source images: storage property plus per-row image review (storage contract only) | 31 |
 | RGBA images read from their TMEM structure, no recovered consumer (storage contract only) | 74 |
-| **Total** | **7,657** |
+| **Total** | **7,664** |
 
 The tiled runtime catalog has 2,526 resources before deduplication: 1,822 CI4
 and 704 CI8 payloads. Two already have direct contracts. Only actual runtime
@@ -874,10 +878,24 @@ on image review (2367 is the weaker). 3425 stays raw, and the module's new
 ([structured source record](us_texture_structured_sources.md)). All 7,647
 preceding contracts remain selected.
 
+In the same batch `scripts/texture_authored_chains.py` (family
+`authored-mip-chain`, maintainer RULING 6, 2026-12-21) admits seven indexed
+mip chains by table: CI8 1691 and 4361 (32x32, four levels), 4599 and 7717
+(16x32, three levels), CI4 7732 and 7735 (32x64, four levels) and 3101 (16x32,
+three levels), all zlib, 6,325 stored and 9,696 decoded bytes from 25 level
+PNGs. Their reduced levels regenerate under no filter tried, so each level is
+an authored PNG and the build calls no generator. Each level table is forced
+by the payload size plus zero padding content, level 0 is coherent, the CI8
+format is fixed by the landed TLUT filler rule and the CI4 chains pass the
+landed TLUT-order test. 1971 and 1692 stay raw
+([authored mip chain record](us_texture_authored_chains.md)). The module runs
+after the referenced-remainder module in the late loop; all 7,657 preceding
+contracts remain selected.
+
 ## Exact reconstruction
 
-All 7,657 texture source bundles round-trip to their complete original payloads.
-Default zlib level-9 compression reproduces 7,079 entries. The remaining 578
+All 7,664 texture source bundles round-trip to their complete original payloads.
+Default zlib level-9 compression reproduces 7,086 entries. The remaining 578
 select **GNU gzip 1.12 at level 9**; every selected encoder must reproduce the
 original compressed bytes before any output in the batch is replaced.
 
@@ -891,9 +909,9 @@ changes fail closed. This workflow does not support asset editing.
 `./conker texture-assets build` runs in the pinned toolchain container, which
 provides GNU gzip 1.12. Surveys and extraction retain host dispatch.
 
-Selected storage is **9,373,753 bytes**, with **16,074,112 decoded bytes**.
-The selection requires 9,425 PNGs. The flat archive has 7,732 nonoverlapping rows:
-7,657 rebuilt entries and 75 raw intervals. Decoded bytes and raw ranges
+Selected storage is **9,380,078 bytes**, with **16,083,808 decoded bytes**.
+The selection requires 9,450 PNGs. The flat archive has 7,733 nonoverlapping rows:
+7,664 rebuilt entries and 69 raw intervals. Decoded bytes and raw ranges
 receive no additional credit. (At the 6,865-texture checkpoint the selected
 Data denominator was 8,491,764 bytes; the published report has since been
 extended to the whole ROM, see [asset storage accounting](us_asset_storage_accounting.md).)

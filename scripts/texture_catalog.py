@@ -16,6 +16,7 @@ try:
                          texture_unreferenced_grids, texture_mip_chain,
                          texture_indexed_sources, texture_ci8_factored,
                          texture_unreferenced, texture_referenced_sources,
+                         texture_authored_chains,
                          texture_structured_sources, texture_tmem_structure)
 except ModuleNotFoundError:
     import texture_assets as t
@@ -42,6 +43,7 @@ except ModuleNotFoundError:
     import texture_ci8_factored
     import texture_unreferenced
     import texture_referenced_sources
+    import texture_authored_chains
     import texture_structured_sources
     import texture_tmem_structure
 
@@ -165,7 +167,7 @@ def load_extended(root: Path, rom: bytes, *, excluded_indices=()) -> dict[int, t
                    texture_ci8_sources, texture_tiled_edges,
                    texture_unreferenced_grids, texture_mip_chain,
                    texture_indexed_sources, texture_ci8_factored,
-                   texture_referenced_sources):
+                   texture_referenced_sources, texture_authored_chains):
         # The consumer-less source-image contract stays last: any module that
         # proves a real consumer for the same resources takes precedence.
         for resource, contract in module.load(root, rom, entries, excluded_ids).items():
