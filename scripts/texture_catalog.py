@@ -14,7 +14,8 @@ try:
                          texture_cpu_glyphs,
                          texture_ci8_sources, texture_tiled_edges,
                          texture_unreferenced_grids, texture_mip_chain,
-                         texture_indexed_sources)
+                         texture_indexed_sources,
+                         texture_unreferenced)
 except ModuleNotFoundError:
     import texture_assets as t
     import texture_ci8
@@ -37,6 +38,7 @@ except ModuleNotFoundError:
     import texture_unreferenced_grids
     import texture_mip_chain
     import texture_indexed_sources
+    import texture_unreferenced
 
 
 def runtime_context(path: Path, rom: bytes):
@@ -170,4 +172,15 @@ def load_extended(root: Path, rom: bytes, *, excluded_indices=()) -> dict[int, t
             result[index] = (texture, {'identity': 'runtime-resource',
                                       'runtime_resource_id': resource, **contract})
             excluded_ids.add(resource)
+    # Last: resources no consumer names whose bytes equal a classified twin.
+    # The module needs the contracts, not only the IDs, to prove each record.
+    classified = dict.fromkeys(excluded_ids)
+    classified.update((contract['runtime_resource_id'], contract) for _, contract in result.values())
+    for resource, contract in texture_unreferenced.load(root, rom, entries, classified).items():
+        entry = by_id[resource]
+        index = ordinals[resource]
+        texture = t.TextureAsset(index, layout['flat_assets_start'] + entry.start,
+                                 layout['flat_assets_start'] + entry.end, entry.data)
+        result[index] = (texture, {'identity': 'runtime-resource',
+                                  'runtime_resource_id': resource, **contract})
     return result
