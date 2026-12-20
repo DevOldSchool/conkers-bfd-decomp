@@ -71,7 +71,7 @@ independent splat targets for every range in `config/overlays.json`, and
 invokes the pinned native `objdiff-cli report generate`. It covers tracked
 main/game/debugger US CPU code and initialized data, including raw/unassigned ranges,
 plus all bounded asset storage. The font, 7,470 reviewed textures and 914 reviewed
-assets in model banks, 149 compact audio sequences, 27 sound-bank parts, three MP3 decoder tables, the complete character morph and event banks, reviewed frames from 453 MP3 streams, 56 sprite entries, 20 visibility codebooks, 16 visibility bitmaps, 69 actor path tables, 31 navigation graphs, bounded scene fields and volumes, 29 native-format bank-0A animation bundles, the complete 483-script bank, 82 animation-control entries and 2,258 complete ADPCM samples have reconstructed candidates; remaining asset storage stays unmatched.
+assets in model banks, 149 compact audio sequences, 27 sound-bank parts, three MP3 decoder tables, the complete character morph and event banks, reviewed frames from 453 MP3 streams, 56 sprite entries, 20 visibility codebooks, 19 visibility bitmaps, 69 actor path tables, 31 navigation graphs, bounded scene fields and volumes, 29 native-format bank-0A animation bundles, the complete 483-script bank, 82 animation-control entries and 2,258 complete ADPCM samples have reconstructed candidates; remaining asset storage stays unmatched.
 The command uses four object-preparation workers and validates cached base object hashes before
 reuse. The first run requires the pinned `lib/ultralib` submodule (`git
 submodule update --init lib/ultralib`).
@@ -720,8 +720,13 @@ credit. Unknown payloads and gaps remain in the unreconstructed remainder.
 rebuild 12,545 stored bytes from explicit byte-symbol Huffman codes. Tree
 allocation is derived from unique prefixes, and fresh compression must match.
 Sixteen paired bitmaps also rebuild from [visible-node sets](evidence/data-layout/us_visibility_bitmaps.md),
-adding 151,949 bytes. Three bitmaps with unexplained node bits, the bank index
-and padding remain unmatched.
+adding 151,949 bytes. The remaining three bitmaps (entries 24, 46 and 58,
+13,372 bytes) rebuild from node sets plus a typed `row_padding` list of the set
+flags in skipped row padding ([visibility row padding](evidence/data-layout/us_visibility_padding.md)).
+Those bits are neither derived nor consumed; their credit is an explicit
+exception under RULING 4 (2026-12-20, maintainer), limited to these three
+entries. The strict node-set codec still rejects bits at or above the node
+count. The bank index and alignment are owned by the bank-index family.
 
 [Actor paths and navigation graphs](evidence/data-layout/us_route_reconstruction.md)
 rebuild 43,813 stored bytes across banks 10 and 19. Editable path indices retain

@@ -854,7 +854,8 @@ with Path('scene-volumes.calls').open('a') as log:log.write('packed\\n')
 
     def test_visibility_bank_rebuilds_from_codebooks_and_missing_sources_fail(self):
         shutil.copy(ROOT / 'scripts/build_files.py', self.root / 'scripts/build_files.py')
-        for name in ('visibility_codec', 'visibility_geometry', 'model_character_alpha'):
+        for name in ('visibility_codec', 'visibility_geometry', 'model_character_alpha',
+                     'visibility_padding_codec', 'visibility_padding_inputs'):
             (self.root / f'scripts/{name}.py').touch()
         (self.root / 'scripts/visibility_build.py').write_text("""from pathlib import Path
 from build_files import write_if_changed
@@ -863,6 +864,7 @@ assert (source/'manifest.json').read_text() == '{}'
 assert (source/'backing.bin').read_bytes() == b'backing'
 assert (source/'bank-index/manifest.json').read_text() == '{}'
 assert (source/'bitmaps.json').read_text() == '{}'
+assert (source/'padded_bitmaps.json').read_text() == '{}'
 write_if_changed(Path('build/us/visibility/parts/asset_bank_05.bin'),(source/'codebooks.json').read_bytes()+(source/'bank-index/index.json').read_bytes())
 with Path('visibility.calls').open('a') as log:log.write('packed\\n')
 """)
@@ -875,6 +877,7 @@ with Path('visibility.calls').open('a') as log:log.write('packed\\n')
         (source / 'backing.bin').write_bytes(b'backing')
         (source / 'codebooks.json').write_text('visibility codes')
         (source / 'bitmaps.json').write_text('{}')
+        (source / 'padded_bitmaps.json').write_text('{}')
         target = 'build/us/assets/asset_bank_05.o'
         def run():
             return subprocess.run([MAKE, 'ASSETS=1', f'LD={sys.executable} {self.ld}', target],
@@ -894,7 +897,8 @@ with Path('visibility.calls').open('a') as log:log.write('packed\\n')
         part.unlink()
         self.assertEqual(run().returncode, 0)
         self.assertEqual(part.read_bytes(), b'changed instructions')
-        for name in ('bank-index/manifest.json', 'bank-index/index.json', 'manifest.json', 'codebooks.json', 'bitmaps.json', 'backing.bin'):
+        for name in ('bank-index/manifest.json', 'bank-index/index.json', 'manifest.json', 'codebooks.json', 'bitmaps.json',
+                     'padded_bitmaps.json', 'backing.bin'):
             file = source / name
             data = file.read_bytes()
             file.unlink()

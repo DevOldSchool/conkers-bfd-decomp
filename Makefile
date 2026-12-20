@@ -785,10 +785,10 @@ endif
 ifneq ($(VISIBILITY_OBJS),)
 VISIBILITY_PARTS := $(BUILD_DIR)/visibility/parts/asset_bank_05.bin
 VISIBILITY_INPUTS := $(wildcard build/assets/visibility/us build/assets/visibility/us/*)
-VISIBILITY_REQUIRED_INPUTS := build/assets/visibility/us/backing.bin build/assets/visibility/us/manifest.json build/assets/visibility/us/codebooks.json build/assets/visibility/us/bitmaps.json
+VISIBILITY_REQUIRED_INPUTS := build/assets/visibility/us/backing.bin build/assets/visibility/us/manifest.json build/assets/visibility/us/codebooks.json build/assets/visibility/us/bitmaps.json build/assets/visibility/us/padded_bitmaps.json
 VISIBILITY_INPUTS += $(wildcard build/assets/visibility/us/bank-index/*)
 VISIBILITY_REQUIRED_INPUTS += $(addprefix build/assets/visibility/us/bank-index/,manifest.json index.json)
-VISIBILITY_CODEC_DEPS := $(BANK_INDEX_DEPS) $(BOUNDED_DEFLATE_DEPS) scripts/visibility_geometry.py scripts/asset_inputs.py scripts/visibility_build.py scripts/visibility_codec.py scripts/model_character_alpha.py scripts/model_assets.py scripts/texture_build.py
+VISIBILITY_CODEC_DEPS := $(BANK_INDEX_DEPS) $(BOUNDED_DEFLATE_DEPS) scripts/visibility_geometry.py scripts/asset_inputs.py scripts/visibility_build.py scripts/visibility_codec.py scripts/visibility_padding_codec.py scripts/visibility_padding_inputs.py scripts/model_character_alpha.py scripts/model_assets.py scripts/texture_build.py
 $(eval $(call ASSET_FAMILY_RULES,VISIBILITY,visibility,VISIBILITY_CODEC_DEPS,scripts/visibility_build.py build,))
 endif
 

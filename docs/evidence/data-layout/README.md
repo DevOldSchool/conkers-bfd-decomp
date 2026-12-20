@@ -283,6 +283,7 @@ record when extending the same claim.
 - [US MP3 animation-command fields](us_mp3_cue_fields.md): native action and duration fields and the named `unconsumed_delimiter` (RULING 3, 2026-12-20); the unconsumed subtype byte per record remains excluded.
 - [US MP3 terminal zero stuffing](us_mp3_terminal_stuffing.md): alignment bits and unaddressable main data after the last granule, regenerated as zero from the typed frames (19,722 bytes); bytes within reach of a further frame remain excluded.
 - [US MP3 block residue](us_mp3_block_residue.md): 129,930 derived bytes in 599 ranges after the runtime stream end (125,653 before the terminal-stuffing child), reflected from credited bytes; credited under the 2026-12-20 ruling (ROM-fitted rule, no consumer).
+- [US visibility row padding](us_visibility_padding.md) · [JSON](us_visibility_padding.json): bank-05 bitmaps 24, 46 and 58 with the set flags of skipped row padding as a typed `row_padding` field (13,372 bytes; RULING 4, 2026-12-20).
 - [US duplicated model normals](us_duplicate_model_normals.md): bank-04 model 58, whose unexplained child prefix duplicates the primary model's 28 typed normal tables.
 - [US unreferenced model normals](us_unreferenced_model_normals.md): bank-04 models 5, 8, 32 and 37 whose declared normal table is unselected and all zero (1,520 bytes); model 34 remains excluded.
 - [US short model normals](us_short_model_normals.md): bank-03 model 66, with an explicit 16-pair normal table verified against every loaded cache slot.
