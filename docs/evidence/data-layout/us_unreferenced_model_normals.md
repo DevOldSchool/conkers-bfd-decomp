@@ -1,4 +1,4 @@
-# US bank-04 models 5, 8, 32 and 37: declared, unselected zero normal table
+# US bank-04 models 5, 8, 32, 34 and 37: declared, unselected normal tables
 
 Round 43, bank04 lane (revised after review), integrated in batch small-lanes.
 ROM: US, SHA-1 `4cbadd3c4e0729dec46af64ad018050eada4f47a`. Lane verification
@@ -21,8 +21,9 @@ with a single 840-byte primary model (a 25-vertex flat grid, 36 faces). The
 earlier duplicate-normal record
 (`docs/evidence/data-layout/us_duplicate_model_normals.md`) left models 5, 8,
 32, 34 and 37 excluded because their secondary regions have no `DC38000E`
-reference. This record covers the four whose region is entirely zero.
-**Entry 34 is not covered** (see "Entry 34 stays excluded").
+reference. This record covers the four whose region is entirely zero and,
+since round 44, entry 34, whose unselected tables hold authored pairs carried
+as a named unconsumed field under RULING 4 (see "Entry 34").
 
 ## What blocked the existing codecs
 
@@ -127,6 +128,14 @@ loaded cache slot. **Only zero is accepted**: the decoder rejects any nonzero
 byte anywhere in a declared table and the encoder rejects any pair that is not
 exactly two integer zeros. The table bytes are regenerated as zero.
 
+For entry 34 only, the build passes `unconsumed=True` (`UNCONSUMED_ENTRIES =
+{34}` in `unreferenced_normal_model_build.py`, RULING 4). The segment then has
+`unconsumed_normal_xy_s8` instead of `normal_xy_s8`: one list per vertex load
+with one signed-byte `[x, y]` pair per loaded cache slot, stored at the slot's
+own table position. Every byte of a table outside its loaded slots must still
+be zero, every other field is unchanged, and the two schemas never accept each
+other's source. Entries 5, 8, 32 and 37 keep the zero-only field.
+
 The decoder also rejects: any `DC38000E` command (such a model belongs to the
 accepted codecs), a region that is not directly after the display list or not
 exactly one 64-byte table per vertex load, a vertex load outside the 32-slot
@@ -142,23 +151,31 @@ reproduces the stored 374-byte stream exactly from the re-encoded payload. The
 `bank_index_inputs.alignment_spans` from the existing typed bank-04 directory.
 No compressed bytes, token sequences, opaque tails or patch tables are inputs.
 
-## Entry 34 stays excluded
+## Entry 34: authored unselected pairs (RULING 4)
 
-`models/raw/0107437E` (`0x107437E..0x1076A50`, 9,938 bytes) also declares
-unselected tables, in segments 4 and 5, but they hold 8 and 30 authored
-nonzero pairs. No instruction, no selecting command and no public
-specification consumes those 76 bytes, so they do not meet the credit standard
-and the earlier record's exclusion stands. The codec rejects the bundle
-(`unselected normal table is not zero`); `verify.py` checks that it does. The
-object stays in `assets/storage/bank04/unreconstructed`.
+`models/raw/0107437E` (`0x107437E..0x1076A50`, 9,938 bytes: 9,933 stored RZIP
+bytes and 2 + 3 alignment bytes) is a six-slot bundle: an accepted primary
+surface model (segment 0, 22,680 bytes), an accepted child (segment 3) and two
+children (segments 4 and 5, 376 and 760 bytes) that declare unselected tables
+exactly as above, with one vertex load each (cache slots 0..7 and 0..29).
+Unlike entries 5, 8, 32 and 37, these tables hold **38 authored nonzero pairs
+(76 bytes)**, one in every loaded slot; the unloaded slots are zero.
 
-Two things could change that; neither is claimed here:
+**No consumer is located.** No instruction, no selecting `DC38000E` command and
+no public specification reads these 76 bytes. The only search for a reader,
+`research/pool_9c_readers.py` over placed-object `+0x9C` (see Limits), is a
+register-name heuristic over disassembly text, not a proof of absence. No
+runtime trace was taken. The values look like signed X/Y normals, but that
+meaning is not claimed.
 
-- a maintainer ruling that header pair 2 plus the cache-slot law identifies
-  normal storage without a selecting command; or
-- a located consumer: a reader of placed-object `+0x9C`, or a runtime read
-  breakpoint on the two table addresses in scene 34
-  (`docs/runtime-tracing.md`).
+Credit for entry 34 rests on **RULING 4 (2026-12-20, maintainer)**: after being
+shown the ruling-gated round-43 items and told that accepting them loosens the
+credit standard, the maintainer directed that they be integrated. Following
+the RULING 3 precedent for audited unconsumed bytes
+([character defaults](us_character_defaults.md)), the pairs are carried as an
+explicitly named typed field, `unconsumed_normal_xy_s8`, in entry 34's
+`model.json` only; they are not an opaque blob and not a constant in the codec.
+The ruling covers this entry alone.
 
 ## Pre-integration verification (lane, host Python)
 
@@ -183,7 +200,7 @@ Two things could change that; neither is claimed here:
   their own decoded bytes;
 - checks 18 fail-closed cases, including a nonzero byte at each of the 64
   region offsets and six truncations;
-- checks that the codec rejects entry 34;
+- checks that the codec rejects entry 34 (strict mode; see Acceptance (round 44));
 - runs the draft build module's `reviewed()` on the real checkout and
   `packed_part()` on a scratch input tree for the four parts, and checks that
   an edited model is refused.
@@ -240,3 +257,33 @@ differs from the tested tree only by a trailing blank line removed from
   Docker suite was not run.
 
 `assets/models/raw/00FC1BF3` (381), `00FDD7DC` (380), `01072C32` (382) and `010845BF` (377) fully matched, 1,520 bytes; `assets/storage/bank04/unreconstructed` 11,458 -> 9,938 bytes (entry 34 only).
+
+## Acceptance (round 44, entry 34)
+
+Tested on branch `claude/matching-round-44` (base `7d5503e1`) on the batch-1
+tree (bank-05 visibility row padding and bank-04 entry 34 integrated
+together), US ROM SHA-1 `4cbadd3c4e0729dec46af64ad018050eada4f47a`:
+
+- `./conker build --assets`: `build/us/conker.us.z64: OK`, byte-identical US
+  ROM (258 s), with the visibility and unreferenced-normal-model builders run
+  by Make;
+- `./conker objdiff report`: 0 compile errors; Data matched 64,396,142 (round-43
+  final) -> 64,419,716 of 65,120,512, total unchanged. The two families account
+  for +23,310 (13,372 + 9,938); the other 264 bytes are not from this batch
+  (source-unit data from PR #316, merged into main after the round-43
+  measurement). Report SHA-256
+  `3c87638170d00c83b42214061b984827cf564fb6ef7d9a34603f924aea9f0645`;
+- `./conker progress check` valid; `git diff --check` clean;
+- focused Docker tests: `test_[abuv]*.py` 371 OK, `test_m*.py` 1,322 OK
+  (3 skipped), `test_objdiff*.py` 228 OK (1 skipped). The full Docker suite was
+  not run.
+- new tests: under the named field every pair component edit round-trips and
+  changes only its own byte; out-of-range or non-integer values, a nonzero
+  byte in an unloaded slot or the suffix, and the strict field name are
+  rejected; without the flag the same bytes are rejected
+  (`unselected normal table is not zero`); the build accepts the field for
+  entry 34 only.
+
+`assets/models/raw/0107437E` fully matched, 9,938 bytes;
+`assets/storage/bank04/unreconstructed` 9,938 -> 0 (unit removed). The
+family now covers 11,458 bytes in five objects.

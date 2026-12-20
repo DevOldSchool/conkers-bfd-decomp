@@ -8,10 +8,14 @@ declare the same region with the same one-table-per-vertex-load extent, but the
 display list never selects it and every byte of it is zero.  This codec types
 exactly that case and rejects every other.
 
-An unselected table with a nonzero pair (bank-04 entry 34 segments 4 and 5) is
-rejected: no instruction, command or specification consumes those authored
-values, so they stay unreconstructed until a consumer is located or the
-maintainers rule on them.
+An unselected table with a nonzero pair is rejected by default: no instruction,
+command or specification consumes such authored values.  Bank-04 entry 34
+(segments 4 and 5, 38 nonzero pairs) is admitted only through the explicitly
+named ``unconsumed_normal_xy_s8`` field, which the build enables for that entry
+alone under RULING 4 (2026-12-20, maintainer).  That field replaces
+``normal_xy_s8``; it carries one signed X/Y pair per loaded cache slot at the
+slot's own table position, and every byte of a table outside its loaded slots
+must still be zero.
 """
 from __future__ import annotations
 
@@ -30,6 +34,13 @@ CACHE_SLOTS = 32
 TABLE_BYTES = 2 * CACHE_SLOTS
 MODEL_FIELDS = {'format', 'primary', 'header_words', 'vertices', 'display_commands', 'normal_xy_s8',
                 'surface_header', 'face_words', 'zero_suffix_bytes'}
+# Audited unconsumed bytes (RULING 4): named apart from the strict zero field.
+UNCONSUMED_FIELD = 'unconsumed_normal_xy_s8'
+UNCONSUMED_MODEL_FIELDS = MODEL_FIELDS - {'normal_xy_s8'} | {UNCONSUMED_FIELD}
+
+
+def table_field(unconsumed):
+    return UNCONSUMED_FIELD if unconsumed else 'normal_xy_s8'
 
 
 def vertex_loads(commands):
@@ -59,7 +70,7 @@ def is_unreferenced(payload):
     return all(command != NORMAL_BASE for command, _ in struct.iter_unpack('>II', payload[start:start + size]))
 
 
-def model_decode(payload, *, primary):
+def model_decode(payload, *, primary, unconsumed=False):
     geometry = model_assets.parse_model_geometry(payload)
     header = list(geometry.header_words)
     display_end = header[0] + header[1]
@@ -73,6 +84,13 @@ def model_decode(payload, *, primary):
     tables = []
     for index, (start, stop) in enumerate(loads):
         at = display_end + TABLE_BYTES * index
+        if unconsumed:
+            # RULING 4: loaded slots carry their stored pairs as audited unconsumed
+            # values; the slots no vertex load fills must still be zero.
+            if any(payload[at:at + 2 * start]) or any(payload[at + 2 * stop:at + TABLE_BYTES]):
+                raise ValueError('unselected normal table slot outside the vertex load is not zero')
+            tables.append([list(pair) for pair in struct.iter_unpack('>bb', payload[at + 2 * start:at + 2 * stop])])
+            continue
         # Only a zero table is typed here: nothing consumes an unselected table, so a
         # nonzero pair would be an authored value without evidence for its meaning.
         if any(payload[at:at + TABLE_BYTES]):
@@ -98,24 +116,35 @@ def model_decode(payload, *, primary):
         raise ValueError('unreferenced-normal model has unsupported trailing storage')
     return {'format': MODEL_FORMAT, 'primary': primary, 'header_words': header,
             'vertices': [[v.x, v.y, v.z, v.flag, v.s, v.t, *v.color] for v in geometry.vertices],
-            'display_commands': commands, 'normal_xy_s8': tables,
+            'display_commands': commands, table_field(unconsumed): tables,
             'surface_header': surface_header, 'face_words': words, 'zero_suffix_bytes': suffix}
 
 
-def model_encode(source):
-    if (type(source) is not dict or set(source) != MODEL_FIELDS or source['format'] != MODEL_FORMAT
-            or type(source['primary']) is not bool or type(source['normal_xy_s8']) is not list
+def model_encode(source, *, unconsumed=False):
+    field = table_field(unconsumed)
+    if (type(source) is not dict or set(source) != (UNCONSUMED_MODEL_FIELDS if unconsumed else MODEL_FIELDS)
+            or source['format'] != MODEL_FORMAT
+            or type(source['primary']) is not bool or type(source[field]) is not list
             or type(source['zero_suffix_bytes']) is not int
             or source['zero_suffix_bytes'] not in (0, 4, 8, 12)):
         raise ValueError('invalid unreferenced-normal model schema')
     try:
         loads = vertex_loads(source['display_commands'])
-        if len(loads) != len(source['normal_xy_s8']):
+        if len(loads) != len(source[field]):
             raise ValueError('normal tables do not match the vertex loads')
         normals = bytearray()
-        for (start, stop), pairs in zip(loads, source['normal_xy_s8']):
+        for (start, stop), pairs in zip(loads, source[field]):
             if type(pairs) is not list or len(pairs) != stop - start:
                 raise ValueError('normal table does not cover exactly its loaded cache slots')
+            if unconsumed:
+                if any(type(pair) is not list or len(pair) != 2
+                       or any(type(value) is not int or not -128 <= value <= 127 for value in pair)
+                       for pair in pairs):
+                    raise ValueError('unconsumed normal pair is not two signed bytes')
+                # Each loaded slot's pair at its own position; the other slots are zero.
+                normals += (bytes(2 * start) + b''.join(struct.pack('>bb', *pair) for pair in pairs)
+                            + bytes(2 * (CACHE_SLOTS - stop)))
+                continue
             if any(type(pair) is not list or len(pair) != 2 or any(type(value) is not int or value for value in pair)
                    for pair in pairs):
                 raise ValueError('unselected normal table is not zero')
@@ -127,7 +156,7 @@ def model_encode(source):
                    + bytes(normals)
                    + b''.join(struct.pack('>I', word) for word in source['surface_header'] + source['face_words'])
                    + bytes(source['zero_suffix_bytes']))
-        checked = model_decode(payload, primary=source['primary'])
+        checked = model_decode(payload, primary=source['primary'], unconsumed=unconsumed)
     except (struct.error, TypeError, IndexError, KeyError, OverflowError) as error:
         raise ValueError('invalid unreferenced-normal model fields') from error
     if checked != source:
@@ -157,7 +186,8 @@ def regular_encode(source, index):
     return model_build.encode_records(source, bank=3)
 
 
-def decode(payload):
+def decode(payload, *, unconsumed=False):
+    """Type a bundle; ``unconsumed`` admits the RULING 4 field (build: entry 34 only)."""
     segments = model_assets.parse_model_bundle(payload)
     if len(segments) < 4 or not segments[0].data:
         raise ValueError('bundle lacks its primary model or initial slots')
@@ -166,7 +196,7 @@ def decode(payload):
         if not segment.data:
             rows.append(None)
         elif is_unreferenced(segment.data):
-            rows.append(model_decode(segment.data, primary=segment.index == 0))
+            rows.append(model_decode(segment.data, primary=segment.index == 0, unconsumed=unconsumed))
         else:
             rows.append(regular_decode(segment.data, segment.index))
     if not any(row is not None and row.get('format') == MODEL_FORMAT for row in rows):
@@ -175,7 +205,7 @@ def decode(payload):
                                              for s in segments], 'segments': rows}
 
 
-def encode(source):
+def encode(source, *, unconsumed=False):
     if (type(source) is not dict or set(source) != {'format', 'descriptors', 'segments'}
             or source['format'] != FORMAT or type(source['segments']) is not list
             or type(source['descriptors']) is not list or len(source['segments']) < 4
@@ -191,11 +221,11 @@ def encode(source):
             elif row.get('format') == MODEL_FORMAT:
                 if row.get('primary') != (index == 0):
                     raise ValueError('unreferenced-normal model role disagrees with its slot')
-                parts.append(model_encode(row))
+                parts.append(model_encode(row, unconsumed=unconsumed))
             else:
                 parts.append(regular_encode(row, index))
         payload = b''.join(struct.pack('>II', *row) for row in source['descriptors']) + b''.join(parts)
-        checked = decode(payload)
+        checked = decode(payload, unconsumed=unconsumed)
     except (struct.error, TypeError, IndexError, KeyError, OverflowError) as error:
         raise ValueError('invalid unreferenced-normal bundle fields') from error
     if checked != source:

@@ -53,6 +53,13 @@ record as a declared, unselected all-zero table; the paragraph above stays as
 the result of this record. Model 34 remains excluded under the requirement
 above.
 
+Follow-up (round 44): model 34 is now credited in the unreferenced model
+normals record, not under this record's requirement. Its 38 nonzero pairs in
+unselected tables have no located consumer (the reader search for placed-object
+`+0x9C` is a heuristic); they are carried as the named field
+`unconsumed_normal_xy_s8`, and credit rests on RULING 4 (2026-12-20,
+maintainer).
+
 ## Source, build and report
 
 `./conker duplicate-models build` publishes `manifest.json` and editable

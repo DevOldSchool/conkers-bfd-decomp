@@ -91,7 +91,7 @@ MODEL_BINS := $(filter $(foreach bank,$(MODEL_BANKS),assets/models/bank$(bank)/%
 ANIMATION_CLIP_BINS := $(filter assets/models/raw/00D3CBA0.bin assets/models/raw/00E86CF8.bin assets/models/raw/00EEC120.bin,$(MODEL_BANK_BINS_02))
 DIRECT_MODEL_BINS := $(filter $(addprefix assets/models/raw/,$(addsuffix .bin,00F90626 00F954D8 00F969E2 00F97590 00F9BB68 00F9C0B2)),$(MODEL_BANK_BINS_03))
 DUPLICATE_MODEL_BINS := $(filter assets/models/raw/010F8131.bin,$(MODEL_BANK_BINS_04))
-UNREFERENCED_NORMAL_MODEL_BINS := $(filter $(addprefix assets/models/raw/,$(addsuffix .bin,00FC1BF3 00FDD7DC 01072C32 010845BF)),$(MODEL_BANK_BINS_04))
+UNREFERENCED_NORMAL_MODEL_BINS := $(filter $(addprefix assets/models/raw/,$(addsuffix .bin,00FC1BF3 00FDD7DC 01072C32 0107437E 010845BF)),$(MODEL_BANK_BINS_04))
 endif
 endif
 ifneq ($(PROFILE_ASSETS),)
@@ -691,7 +691,7 @@ endif
 
 ifneq ($(UNREFERENCED_NORMAL_MODEL_OBJS),)
 UNREFERENCED_NORMAL_MODEL_PARTS := $(patsubst assets/%,$(BUILD_DIR)/unreferenced-normal-models/parts/%,$(UNREFERENCED_NORMAL_MODEL_BINS))
-UNREFERENCED_NORMAL_MODEL_DIRS := $(addprefix build/assets/unreferenced-normal-models/us/,05 08 32 37)
+UNREFERENCED_NORMAL_MODEL_DIRS := $(addprefix build/assets/unreferenced-normal-models/us/,05 08 32 34 37)
 UNREFERENCED_NORMAL_MODEL_INDEX_DIR := build/assets/asset-directories/us/bank04
 UNREFERENCED_NORMAL_MODEL_INPUTS := $(wildcard $(UNREFERENCED_NORMAL_MODEL_DIRS) $(addsuffix /*,$(UNREFERENCED_NORMAL_MODEL_DIRS)) $(UNREFERENCED_NORMAL_MODEL_INDEX_DIR) $(UNREFERENCED_NORMAL_MODEL_INDEX_DIR)/*)
 UNREFERENCED_NORMAL_MODEL_REQUIRED_INPUTS := $(foreach dir,$(UNREFERENCED_NORMAL_MODEL_DIRS),$(addprefix $(dir)/,manifest.json model.json)) $(addprefix $(UNREFERENCED_NORMAL_MODEL_INDEX_DIR)/,manifest.json backing.bin directory.json)

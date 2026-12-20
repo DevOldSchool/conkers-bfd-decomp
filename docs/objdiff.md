@@ -842,8 +842,11 @@ rejects edited or missing sources without replacing them.
 rebuild four whole bank-04 raw objects (models 5, 8, 32 and 37, 1,520 bytes)
 whose declared normal table is unselected by any display list and all zero,
 with fresh compression and index-derived alignment. The codec rejects a
-nonzero byte in an unselected table, so model 34 (9,938 bytes) stays in
-`assets/storage/bank04/unreconstructed`.
+nonzero byte in an unselected table. Model 34 (`models/raw/0107437E`, 9,938
+bytes) holds 38 such pairs with no located consumer; under RULING 4
+(2026-12-20, maintainer) they are carried as the explicitly named field
+`unconsumed_normal_xy_s8` for that entry only, and the model is rebuilt by the
+same family.
 
 [Small storage remainders](evidence/data-layout/us_small_storage_remainders.md)
 cover 773 bytes in five places: the raw block `1D` flat-texture ID table and
