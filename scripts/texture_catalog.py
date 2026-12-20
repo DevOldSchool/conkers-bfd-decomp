@@ -15,7 +15,8 @@ try:
                          texture_ci8_sources, texture_tiled_edges,
                          texture_unreferenced_grids, texture_mip_chain,
                          texture_indexed_sources, texture_ci8_factored,
-                         texture_unreferenced, texture_referenced_sources)
+                         texture_unreferenced, texture_referenced_sources,
+                         texture_structured_sources)
 except ModuleNotFoundError:
     import texture_assets as t
     import texture_ci8
@@ -41,6 +42,7 @@ except ModuleNotFoundError:
     import texture_ci8_factored
     import texture_unreferenced
     import texture_referenced_sources
+    import texture_structured_sources
 
 
 def runtime_context(path: Path, rom: bytes):
@@ -180,6 +182,16 @@ def load_extended(root: Path, rom: bytes, *, excluded_indices=()) -> dict[int, t
     classified = dict.fromkeys(excluded_ids)
     classified.update((contract['runtime_resource_id'], contract) for _, contract in result.values())
     for resource, contract in texture_unreferenced.load(root, rom, entries, classified).items():
+        entry = by_id[resource]
+        index = ordinals[resource]
+        texture = t.TextureAsset(index, layout['flat_assets_start'] + entry.start,
+                                 layout['flat_assets_start'] + entry.end, entry.data)
+        result[index] = (texture, {'identity': 'runtime-resource',
+                                  'runtime_resource_id': resource, **contract})
+    # Then: resources whose own bytes fix the format (storage property + image
+    # review, RULING 1).  The label and domain-twin rows need the contracts.
+    classified.update((contract['runtime_resource_id'], contract) for _, contract in result.values())
+    for resource, contract in texture_structured_sources.load(root, rom, entries, classified).items():
         entry = by_id[resource]
         index = ordinals[resource]
         texture = t.TextureAsset(index, layout['flat_assets_start'] + entry.start,

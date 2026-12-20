@@ -18,7 +18,16 @@ Seven further entries of the reviewed family (IDs 273, 375, 395, 400, 507, 630,
 need the GNU gzip -9 encoder and were reproduced only by a host emulation
 during the review; they stay in `assets/storage/flat/unreconstructed`. The
 module keeps the `i8-32x32-5` layout (its codec and its double-fit guard
-against IA8) but lists no I8 resource.
+against IA8).
+
+Round 44 (lane `flat-native2`) admits one I8 chain of the same layout:
+runtime 305 (physical 0305, ROM `0x21C52E..0x21C74E`, 544 stored bytes, a
+white serif "H"; levels 1-4 regenerate exactly from level 0, the
+`ia8-32x32-5` reading does not). Its stream is GNU gzip class; in the pinned
+toolchain container `rzip_gzip.encode_payload(payload, 9)` (GNU gzip 1.12)
+returned the 544 stored bytes exactly, so it is listed in `RESOURCES` with
+encoder `gzip` and credited under the same ruling. The seven entries above
+were not rechecked in that step and stay out.
 
 ## Credit ruling (maintainer, 2026-12-20)
 
@@ -175,6 +184,7 @@ a different proven contract (reproduced by the reviewer from
 | `ci4-64x32-5` | 1,440 | 373, 611, 1259, 1453, 1454, 2871, 3395, 7671 | 8 | 10,351 | 51 |
 | `rgba16-32x32-5` | 2,752 | 1112-1115 | 4 | 6,002 | 4 |
 | `i8-32x32-5` (not integrated, GNU gzip) | 1,408 | 273, 375, 395, 400, 507, 630, 661 | 7 | 3,815 | 0 |
+| `i8-32x32-5` (round 44, GNU gzip, container-confirmed) | 1,408 | 305 | 1 | 544 | 0 |
 | `ia8-32x32-5` | 1,408 | 861 | 1 | 439 | 1 |
 | `ci8-16x32-4` | 1,248 | 3304 | 1 | 911 | 1 |
 

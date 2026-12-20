@@ -242,4 +242,14 @@ loop of `texture_catalog.load_extended` (after `texture_ci8_factored`, before
 the proven-twin pass); `flat.yaml` rows and encoder keys were regenerated
 against the tracked tree (30 raw rows replaced by 56 rows: 47 textures and 9
 raw remainders; 47 zlib keys). The heavy gates ran once on the combined
-batch-3 tree and are recorded below.
+batch-3 tree:
+
+Gates, run once on the combined batch-3 tree (flat-ref2 + flat-native2 +
+runtime 305): `./conker test -p 'test_texture*'` 309 OK, `-p 'test_objdiff*'`
+228 OK (1 skipped), `-p 'test_asset_build*'` 54 OK; `./conker build --assets`
+byte-identical US ROM, and every built bundle under
+`build/assets/texture-build/us/runtime/` equals the lane's reviewed bundle
+(47 + 21); `./conker objdiff report` 0 compile errors, Data matched
+64,540,370 -> 64,625,456 / 65,120,512 (+85,086 = 66,080 + 18,462 + 544),
+total Data unchanged, every new unit fully matched; `./conker progress check`
+valid; `git diff --check` clean.

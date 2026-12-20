@@ -236,6 +236,7 @@ record when extending the same claim.
 - [US unreferenced flat textures with a consumer-proven twin](us_unreferenced_twin_textures.md)
 - [US 64x127 CI8 source image without a recovered consumer](us_texture_ci8_factored.md)
 - [US flat textures of the flat-referenced remainder (descriptor, twin, heading, split and storage contracts)](us_texture_referenced_sources.md)
+- [US structured flat source images (storage property plus image review, no recovered consumer)](us_texture_structured_sources.md)
 
 - [US native character reconstruction](us_character_reconstruction.md) · [JSON](us_character_reconstruction.json)
 

@@ -61,6 +61,7 @@ class TextureCatalogTests(unittest.TestCase):
             factored = mock(catalog.texture_ci8_factored, 'load', return_value={})
             referenced = mock(catalog.texture_referenced_sources, 'load', return_value={})
             twins = mock(catalog.texture_unreferenced, 'load', return_value={})
+            structured = mock(catalog.texture_structured_sources, 'load', return_value={})
             result = catalog.load_extended(Path('/synthetic'), rom)
             self.assertEqual(ci8.call_args.kwargs['flat_entries'], entries)
             self.assertIn(3, cpu.call_args.args[3])
@@ -79,6 +80,8 @@ class TextureCatalogTests(unittest.TestCase):
             self.assertIn(3, factored.call_args.args[3])
             self.assertIn(3, referenced.call_args.args[3])
             self.assertEqual(twins.call_args.args[3][3]['runtime_resource_id'], 3)
+            # The structured sources receive contracts, not a bare ID set.
+            self.assertEqual(structured.call_args.args[3][3]['runtime_resource_id'], 3)
             return result
 
     def test_runtime_gap_and_duplicate_consumers_use_one_physical_range(self):

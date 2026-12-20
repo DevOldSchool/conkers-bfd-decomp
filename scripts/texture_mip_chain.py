@@ -65,8 +65,11 @@ RESOURCES = (
                      2943, 2947, 3305, 3439, 7185)),
     ('ci4-64x32-5', (373, 611, 1259, 1453, 1454, 2871, 3395, 7671)),
     ('rgba16-32x32-5', (1112, 1113, 1114, 1115)),
-    # i8-32x32-5 (273, 375, 395, 400, 507, 630, 661) stays out: those seven
-    # streams need the GNU gzip encoder and are not credited in this change.
+    # 305 is a GNU gzip stream, admitted after the pinned GNU gzip 1.12 encoder in the
+    # toolchain container reproduced its stored bytes (round 44).  The other
+    # i8-32x32-5 chains (273, 375, 395, 400, 507, 630, 661) stay out until the
+    # same check is run for them.
+    ('i8-32x32-5', (305,)),
     ('ia8-32x32-5', (861,)),
     ('ci8-16x32-4', (3304,)),
 )
