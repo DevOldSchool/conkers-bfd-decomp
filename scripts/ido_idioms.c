@@ -1,13 +1,13 @@
-#include "types.h"
+/* Standalone IDO controls. US o32 uses 32-bit long and 8-bit unsigned char. */
 
-extern s32 produce(s32);
-extern s32 consume(s32, s32);
-extern void pair(s32 *, s32);
+extern long produce(long);
+extern long consume(long, long);
+extern void pair(long *, long);
 
 /* Address escape makes slot placement measurable. */
-s32 split(s32 x) {
-    s32 a, b, c, d;
-    s32 result;
+long split(long x) {
+    long a, b, c, d;
+    long result;
     a = produce(x);
     b = produce(a);
     c = produce(b);
@@ -16,9 +16,9 @@ s32 split(s32 x) {
     return result;
 }
 
-s32 reuse(s32 x) {
-    s32 a;
-    s32 result;
+long reuse(long x) {
+    long a;
+    long result;
     a = produce(x);
     a = produce(a);
     a = produce(a);
@@ -28,8 +28,8 @@ s32 reuse(s32 x) {
 }
 
 /* Same value flow with no named memory requirement. */
-s32 split_reg(s32 x) {
-    s32 a, b, c, d;
+long split_reg(long x) {
+    long a, b, c, d;
     a = produce(x);
     b = produce(a);
     c = produce(b);
@@ -37,8 +37,8 @@ s32 split_reg(s32 x) {
     return d;
 }
 
-s32 reuse_reg(s32 x) {
-    s32 a;
+long reuse_reg(long x) {
+    long a;
     a = produce(x);
     a = produce(a);
     a = produce(a);
@@ -46,10 +46,10 @@ s32 reuse_reg(s32 x) {
     return a;
 }
 
-s32 nested(s32 x) {
+long nested(long x) {
     return consume(produce(produce(produce(x))), 7);
 }
-s32 staged(s32 x) {
+long staged(long x) {
     x = produce(x);
     x = produce(x);
     x = produce(x);
@@ -57,36 +57,36 @@ s32 staged(s32 x) {
 }
 
 /* Preserve both original and advanced pointers across a call. */
-s32 base_first(s32 *p) {
-    s32 *base = p;
-    s32 *next = p + 1;
-    s32 a = produce(*base);
+long base_first(long *p) {
+    long *base = p;
+    long *next = p + 1;
+    long a = produce(*base);
     return consume(a + *base, *next);
 }
-s32 next_first(s32 *p) {
-    s32 *next = p + 1;
-    s32 *base = p;
-    s32 a = produce(*base);
+long next_first(long *p) {
+    long *next = p + 1;
+    long *base = p;
+    long a = produce(*base);
     return consume(a + *base, *next);
 }
 
-s32 branch(s32 x) {
+long branch(long x) {
     if (x) return consume(x, 0);
     return produce(0);
 }
-s32 branch_local(s32 x) {
-    s32 value = 0;
+long branch_local(long x) {
+    long value = 0;
     if (x) return consume(x, value);
     return produce(value);
 }
 
-s32 nested_out(s32 x) {
-    s32 result;
+long nested_out(long x) {
+    long result;
     pair(&result, produce(produce(produce(x))));
     return result;
 }
-s32 staged_out(s32 x) {
-    s32 result;
+long staged_out(long x) {
+    long result;
     x = produce(x);
     x = produce(x);
     x = produce(x);
@@ -95,16 +95,16 @@ s32 staged_out(s32 x) {
 }
 
 /* Keep four independent values live across the producer and output calls. */
-s32 pressure_split(s32 x, s32 y, s32 z, s32 w) {
-    s32 result, a, b, c;
+long pressure_split(long x, long y, long z, long w) {
+    long result, a, b, c;
     a = produce(x);
     b = produce(a);
     c = produce(b);
     pair(&result, c);
     return result + x + y + z + w;
 }
-s32 pressure_reuse(s32 x, s32 y, s32 z, s32 w) {
-    s32 result, a;
+long pressure_reuse(long x, long y, long z, long w) {
+    long result, a;
     a = produce(x);
     a = produce(a);
     a = produce(a);
@@ -113,16 +113,16 @@ s32 pressure_reuse(s32 x, s32 y, s32 z, s32 w) {
 }
 
 /* A join before the escaped output. */
-s32 join_split(s32 x) {
-    s32 a, b, result;
+long join_split(long x) {
+    long a, b, result;
     a = produce(x);
     if (a < 0) b = produce(a);
     else b = consume(a, x);
     pair(&result, b);
     return result;
 }
-s32 join_reuse(s32 x) {
-    s32 result, original = x;
+long join_reuse(long x) {
+    long result, original = x;
     x = produce(x);
     if (x < 0) x = produce(x);
     else x = consume(x, original);
@@ -131,19 +131,19 @@ s32 join_reuse(s32 x) {
 }
 
 /* Same sequence of even-indexed loads through a byte or word cursor. */
-s32 word_step(s32 *p, s32 count) {
-    s32 total = 0;
+long word_step(long *p, long count) {
+    long total = 0;
     while (count-- > 0) {
         total += produce(*p);
         p += 2;
     }
     return total;
 }
-s32 byte_step(s32 *base, s32 count) {
-    u8 *p = (u8 *)base;
-    s32 total = 0;
+long byte_step(long *base, long count) {
+    unsigned char *p = (unsigned char *)base;
+    long total = 0;
     while (count-- > 0) {
-        total += produce(*(s32 *)p);
+        total += produce(*(long *)p);
         p += 8;
     }
     return total;
