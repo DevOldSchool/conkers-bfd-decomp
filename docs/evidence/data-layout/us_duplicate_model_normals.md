@@ -47,6 +47,12 @@ A bounded sibling check of the other unresolved bank-04 models (5, 8, 32, 34,
 regions. They remain excluded. This extension does not relax the old codec's
 requirement for positively identified normal storage.
 
+Follow-up (round 43): models 5, 8, 32 and 37 have since been reconstructed by
+the separate [unreferenced model normals](us_unreferenced_model_normals.md)
+record as a declared, unselected all-zero table; the paragraph above stays as
+the result of this record. Model 34 remains excluded under the requirement
+above.
+
 ## Source, build and report
 
 `./conker duplicate-models build` publishes `manifest.json` and editable

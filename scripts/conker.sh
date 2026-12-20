@@ -235,6 +235,8 @@ After the raw base split map is available
       Rebuild reviewed direct-model ranges and alignment or recover their inputs.
   duplicate-models <build|recover>
       Rebuild the reviewed bank-04 duplicate-normal bundle or recover its inputs.
+  unreferenced-normal-models <build|recover --entry N>
+      Rebuild bank-04 entries 5, 8, 32 and 37 (all-zero normal tables) or recover one entry's inputs.
   animation-clips <build|recover> [--part ID]
       Rebuild reviewed clip ranges within partial animation objects or recover inputs.
   scene-fields <build|recover>
@@ -1586,6 +1588,10 @@ case "$command" in
     duplicate-models)
         [[ $# -ge 1 ]] || die "usage: ./conker duplicate-models <build|recover>"
         run_in_container python3 scripts/duplicate_model_build.py "$@"
+        ;;
+    unreferenced-normal-models)
+        [[ $# -ge 1 ]] || die "usage: ./conker unreferenced-normal-models <build|recover --entry N>"
+        run_in_container python3 scripts/unreferenced_normal_model_build.py "$@"
         ;;
     direct-models)
         [[ $# -ge 1 ]] || die "usage: ./conker direct-models <build|recover> [--part ID]"

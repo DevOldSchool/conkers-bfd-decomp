@@ -829,6 +829,13 @@ and independent ROM references are compared in full. Mixed raw objects remain
 unreconstructed. The builder reuses the existing typed directory inputs and
 rejects edited or missing sources without replacing them.
 
+[Unreferenced model normals](evidence/data-layout/us_unreferenced_model_normals.md)
+rebuild four whole bank-04 raw objects (models 5, 8, 32 and 37, 1,520 bytes)
+whose declared normal table is unselected by any display list and all zero,
+with fresh compression and index-derived alignment. The codec rejects a
+nonzero byte in an unselected table, so model 34 (9,938 bytes) stays in
+`assets/storage/bank04/unreconstructed`.
+
 
 [Scene headers](evidence/data-layout/us_scene_headers.md) reconstruct bank `15`
 containers from typed header fields and counted lookup IDs. Nested indexes and

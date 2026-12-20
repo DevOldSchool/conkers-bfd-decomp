@@ -34,6 +34,7 @@ import bank_index_inputs
 import model_alignment_build
 import direct_model_build
 import duplicate_model_build
+import unreferenced_normal_model_build
 import save_layout_inputs
 import camera_tracks_inputs
 import menu_text_inputs
@@ -1626,6 +1627,31 @@ def prepare_duplicate_models(rom: bytes, *, output: Path) -> tuple[list[dict], l
     build_rebuilt_objects(['build/us/assets/' + duplicate_model_build.PART + '.o'], 'duplicate model', output)
     unit, item = prepare_duplicate_model_object(rom, expected, output=output)
     return [unit], [item]
+
+
+def prepare_unreferenced_normal_model_object(rom, expected, *, output, receipts=None):
+    module = unreferenced_normal_model_build
+    if receipts is None:
+        receipts = family_receipts('unreferenced-normal-models', 'scripts/unreferenced_normal_model_build.py')
+    read_hashes = lambda: module.input_hashes(ROOT, expected)
+    packed, hashes, provenance = asset_candidate(receipts, expected['part'], hashes=read_hashes(),
+        extent=expected, encode=lambda: module.packed_part(ROOT, expected))
+    return prepare_rebuilt_asset(rom, key=f"unreferenced-normal-model-{expected['entry']:02d}",
+        name=expected['part'], extent=expected, packed=packed, hashes=hashes,
+        source_directory=module.SOURCE_ROOT, read_hashes=read_hashes,
+        label='unreferenced normal model', output=output, provenance=provenance)
+
+
+def prepare_unreferenced_normal_models(rom: bytes, *, output: Path) -> tuple[list[dict], list[dict]]:
+    checked, selected = unreferenced_normal_model_build.reviewed(ROOT)
+    if checked != rom:
+        raise ValueError('unreferenced-normal model reference differs from validated ROM')
+    build_rebuilt_objects(['build/us/assets/' + expected['part'] + '.o' for expected, _ in selected],
+                          'unreferenced normal models', output)
+    receipts = family_receipts('unreferenced-normal-models', 'scripts/unreferenced_normal_model_build.py')
+    pairs = [prepare_unreferenced_normal_model_object(rom, expected, output=output, receipts=receipts)
+             for expected, _ in selected]
+    return [unit for unit, _ in pairs], [item for _, item in pairs]
 
 
 def prepare_model_alignment_part(rom, part, *, output):

@@ -283,6 +283,7 @@ record when extending the same claim.
 - [US MP3 terminal zero stuffing](us_mp3_terminal_stuffing.md): alignment bits and unaddressable main data after the last granule, regenerated as zero from the typed frames (19,722 bytes); bytes within reach of a further frame remain excluded.
 - [US MP3 block residue](us_mp3_block_residue.md): 125,653 derived bytes after the runtime stream end, reflected from credited bytes; credited under the 2026-12-20 ruling (ROM-fitted rule, no consumer).
 - [US duplicated model normals](us_duplicate_model_normals.md): bank-04 model 58, whose unexplained child prefix duplicates the primary model's 28 typed normal tables.
+- [US unreferenced model normals](us_unreferenced_model_normals.md): bank-04 models 5, 8, 32 and 37 whose declared normal table is unselected and all zero (1,520 bytes); model 34 remains excluded.
 - [US short model normals](us_short_model_normals.md): bank-03 model 66, with an explicit 16-pair normal table verified against every loaded cache slot.
 
 - [Light nested switch tables](effects_light_jump_tables.md): both ROM-backed dispatch tables for `func_151604A0`.

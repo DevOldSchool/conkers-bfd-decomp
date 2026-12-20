@@ -300,6 +300,10 @@ def prepare_duplicate_models() -> tuple[list[dict], list[dict]]:
     return objdiff_data_targets.prepare_duplicate_models(main_private_data.validated_rom(ROOT), output=OUTPUT)
 
 
+def prepare_unreferenced_normal_models() -> tuple[list[dict], list[dict]]:
+    return objdiff_data_targets.prepare_unreferenced_normal_models(main_private_data.validated_rom(ROOT), output=OUTPUT)
+
+
 def prepare_bank_indexes() -> tuple[list[dict], list[dict]]:
     return objdiff_data_targets.prepare_bank_indexes(main_private_data.validated_rom(ROOT), output=OUTPUT)
 
@@ -741,6 +745,7 @@ ASSET_FAMILIES = (
     ('bank indexes and alignment', 'prepare_bank_indexes'),
     ('direct auxiliary models', 'prepare_direct_models'),
     ('duplicate normal models', 'prepare_duplicate_models'),
+    ('unreferenced normal models', 'prepare_unreferenced_normal_models'),
     ('collision controls', 'prepare_collision_controls'),
     ('animation programs', 'prepare_animation_programs'),
     ('MP3 directory/alignment', 'prepare_mp3_layout'),

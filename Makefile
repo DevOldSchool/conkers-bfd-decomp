@@ -91,6 +91,7 @@ MODEL_BINS := $(filter $(foreach bank,$(MODEL_BANKS),assets/models/bank$(bank)/%
 ANIMATION_CLIP_BINS := $(filter assets/models/raw/00D3CBA0.bin assets/models/raw/00E86CF8.bin assets/models/raw/00EEC120.bin,$(MODEL_BANK_BINS_02))
 DIRECT_MODEL_BINS := $(filter $(addprefix assets/models/raw/,$(addsuffix .bin,00F90626 00F954D8 00F969E2 00F97590 00F9BB68 00F9C0B2)),$(MODEL_BANK_BINS_03))
 DUPLICATE_MODEL_BINS := $(filter assets/models/raw/010F8131.bin,$(MODEL_BANK_BINS_04))
+UNREFERENCED_NORMAL_MODEL_BINS := $(filter $(addprefix assets/models/raw/,$(addsuffix .bin,00FC1BF3 00FDD7DC 01072C32 010845BF)),$(MODEL_BANK_BINS_04))
 endif
 endif
 ifneq ($(PROFILE_ASSETS),)
@@ -143,6 +144,7 @@ TEXTURE_OBJS := $(patsubst assets/%.bin,$(BUILD_DIR)/assets/%.o,$(TEXTURE_BINS))
 MODEL_OBJS := $(patsubst assets/%.bin,$(BUILD_DIR)/assets/%.o,$(MODEL_BINS))
 DIRECT_MODEL_OBJS := $(patsubst assets/%.bin,$(BUILD_DIR)/assets/%.o,$(DIRECT_MODEL_BINS))
 DUPLICATE_MODEL_OBJS := $(patsubst assets/%.bin,$(BUILD_DIR)/assets/%.o,$(DUPLICATE_MODEL_BINS))
+UNREFERENCED_NORMAL_MODEL_OBJS := $(patsubst assets/%.bin,$(BUILD_DIR)/assets/%.o,$(UNREFERENCED_NORMAL_MODEL_BINS))
 ANIMATION_CLIP_OBJS := $(patsubst assets/%.bin,$(BUILD_DIR)/assets/%.o,$(ANIMATION_CLIP_BINS))
 ifeq ($(ASSETS),1)
 DIRECTORY_NAMES := $(shell python3 scripts/asset_directory_build.py list-parts || printf '__INVALID_DIRECTORY_PARTS__')
@@ -183,7 +185,7 @@ ASSET_OBJS := $(patsubst assets/%.bin,$(BUILD_DIR)/assets/%.o,$(ASSET_BINS))
 REBUILT_ASSET_OBJS := $(FONT_OBJS) $(SOUND_BANK_OBJS) $(ADPCM_OBJS) $(SEQUENCE_OBJS) $(SPRITE_OBJS) \
 	$(SCENE_VOLUME_OBJS) $(ANIMATION_BANK_OBJS) $(ANIMATION_CONTROL_OBJS) $(ROUTE_OBJS) $(VISIBILITY_OBJS) \
 	$(SCRIPT_OBJS) $(EVENT_OBJS) $(MORPH_OBJS) $(MP3_TABLE_OBJS) $(MP3_SPECTRAL_OBJS) $(TEXTURE_OBJS) \
-	$(MODEL_OBJS) $(ANIMATION_CLIP_OBJS) $(DIRECT_MODEL_OBJS) $(DUPLICATE_MODEL_OBJS) $(DIRECTORY_OBJS) $(MP3_LAYOUT_OBJS) $(MODEL_ALIGNMENT_OBJS) \
+	$(MODEL_OBJS) $(ANIMATION_CLIP_OBJS) $(DIRECT_MODEL_OBJS) $(DUPLICATE_MODEL_OBJS) $(UNREFERENCED_NORMAL_MODEL_OBJS) $(DIRECTORY_OBJS) $(MP3_LAYOUT_OBJS) $(MODEL_ALIGNMENT_OBJS) \
 	$(AUDIO_LAYOUT_OBJS)
 .PHONY: asset-objects
 asset-objects: $(REBUILT_ASSET_OBJS)
@@ -683,6 +685,16 @@ DUPLICATE_MODEL_DEPS := $(BOUNDED_DEFLATE_DEPS) $(DIRECTORY_DEPS) scripts/duplic
 $(eval $(call ASSET_FAMILY_RULES,DUPLICATE_MODEL,duplicate-models,DUPLICATE_MODEL_DEPS,scripts/duplicate_model_build.py build,$(if $(DIRECTORY_OBJS),$(BUILD_DIR)/asset-directories/parts.stamp)))
 endif
 
+ifneq ($(UNREFERENCED_NORMAL_MODEL_OBJS),)
+UNREFERENCED_NORMAL_MODEL_PARTS := $(patsubst assets/%,$(BUILD_DIR)/unreferenced-normal-models/parts/%,$(UNREFERENCED_NORMAL_MODEL_BINS))
+UNREFERENCED_NORMAL_MODEL_DIRS := $(addprefix build/assets/unreferenced-normal-models/us/,05 08 32 37)
+UNREFERENCED_NORMAL_MODEL_INDEX_DIR := build/assets/asset-directories/us/bank04
+UNREFERENCED_NORMAL_MODEL_INPUTS := $(wildcard $(UNREFERENCED_NORMAL_MODEL_DIRS) $(addsuffix /*,$(UNREFERENCED_NORMAL_MODEL_DIRS)) $(UNREFERENCED_NORMAL_MODEL_INDEX_DIR) $(UNREFERENCED_NORMAL_MODEL_INDEX_DIR)/*)
+UNREFERENCED_NORMAL_MODEL_REQUIRED_INPUTS := $(foreach dir,$(UNREFERENCED_NORMAL_MODEL_DIRS),$(addprefix $(dir)/,manifest.json model.json)) $(addprefix $(UNREFERENCED_NORMAL_MODEL_INDEX_DIR)/,manifest.json backing.bin directory.json)
+UNREFERENCED_NORMAL_MODEL_DEPS := $(BOUNDED_DEFLATE_DEPS) $(DIRECTORY_DEPS) scripts/unreferenced_normal_model_build.py scripts/model_unreferenced_normals.py scripts/model_build.py scripts/model_bundle_build.py scripts/model_extended_build.py scripts/model_color_build.py scripts/profile_config.py
+$(eval $(call ASSET_FAMILY_RULES,UNREFERENCED_NORMAL_MODEL,unreferenced-normal-models,UNREFERENCED_NORMAL_MODEL_DEPS,scripts/unreferenced_normal_model_build.py build,$(if $(DIRECTORY_OBJS),$(BUILD_DIR)/asset-directories/parts.stamp)))
+endif
+
 ifneq ($(MODEL_ALIGNMENT_OBJS),)
 MODEL_ALIGNMENT_PARTS := $(addprefix $(BUILD_DIR)/model-alignment/parts/,$(addsuffix .bin,$(MODEL_ALIGNMENT_NAMES)))
 MODEL_ALIGNMENT_KEYS := bank01 bank03 bank04 bank09
@@ -858,6 +870,7 @@ $(eval $(call BINARY_OBJECT_RULES,$(BUILD_DIR)/fonts/objects.stamp,$(BUILD_DIR)/
 $(eval $(call BINARY_OBJECT_RULES,$(BUILD_DIR)/asset-directories/objects.stamp,$(BUILD_DIR)/asset-directories/parts,$(DIRECTORY_OBJS)))
 $(eval $(call BINARY_OBJECT_RULES,$(BUILD_DIR)/direct-models/objects.stamp,$(BUILD_DIR)/direct-models/parts,$(DIRECT_MODEL_OBJS)))
 $(eval $(call BINARY_OBJECT_RULES,$(BUILD_DIR)/duplicate-models/objects.stamp,$(BUILD_DIR)/duplicate-models/parts,$(DUPLICATE_MODEL_OBJS)))
+$(eval $(call BINARY_OBJECT_RULES,$(BUILD_DIR)/unreferenced-normal-models/objects.stamp,$(BUILD_DIR)/unreferenced-normal-models/parts,$(UNREFERENCED_NORMAL_MODEL_OBJS)))
 $(eval $(call BINARY_OBJECT_RULES,$(BUILD_DIR)/model-alignment/objects.stamp,$(BUILD_DIR)/model-alignment/parts,$(MODEL_ALIGNMENT_OBJS)))
 $(eval $(call BINARY_OBJECT_RULES,$(BUILD_DIR)/sound-bank/objects.stamp,$(BUILD_DIR)/sound-bank/parts,$(SOUND_BANK_OBJS),$(AUDIO_OBJECT_ORDER)))
 $(eval $(call BINARY_OBJECT_RULES,$(BUILD_DIR)/adpcm/objects.stamp,$(BUILD_DIR)/adpcm/parts,$(ADPCM_OBJS),$(AUDIO_OBJECT_ORDER)))
