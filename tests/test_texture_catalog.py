@@ -53,6 +53,7 @@ class TextureCatalogTests(unittest.TestCase):
             strips = mock(catalog.texture_cpu_strips, 'load', return_value={})
             lights = mock(catalog.texture_object_light, 'load', return_value={})
             glyphs = mock(catalog.texture_cpu_glyphs, 'load', return_value={})
+            sources = mock(catalog.texture_ci8_sources, 'load', return_value={})
             result = catalog.load_extended(Path('/synthetic'), rom)
             self.assertEqual(ci8.call_args.kwargs['flat_entries'], entries)
             self.assertIn(3, cpu.call_args.args[3])
