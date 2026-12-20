@@ -93,7 +93,14 @@ Getting started
   data-owners [--status S] [--matched] [--json]
                                  List GAME units whose .data extent the reference code fixes
                                  (ready, placed, start-/end-ambiguous, shared, split; read-only).
-  matching-history <command>     Show, annotate, export or import saved finish attempts.
+  historical-benchmark plan|report  Allocate blinded pairs or check a timed US run.
+  typed-starter ID INPUT         Prepare a typed C draft or check byte strides and storage.
+  ido-lab [--json]               Verify paired compiler idioms under the US flags.
+  matching-history reject-probe ID SHA256 --reason TEXT | restore-probe ID SHA256
+  matching-history <command>     Show, annotate, export, import or recover local matching evidence.
+  matching-history recover --from PATH [--task NAME]... [--revision REF] [--function ID]
+  rodata-plan <work-item-id> [--variant FILE | --object FILE]
+                                 Compare GAME candidate pools and switch entries with the US ROM.
   matching-context <id>          Retrieve bounded contract/storage matching hypotheses.
   matching-callers <callee>...   List possible matched direct callers needing review.
   blockers [--limit N] [--json]  Rank saved declaration and placeholder blockers (read-only).
@@ -141,8 +148,12 @@ Getting started
                                  rescored with the project differ and applied through finish.
                                  --natural drops the passes the code rules reject; --variant
                                  searches a saved probe variant and never applies a result.
-  probe <work-item-id> [<variant.c>...] [--layout | [--diff [--context N]] [--unit] [--asm]]
+  probe <work-item-id> [<variant.c>...] [--record] [--layout | [--diff [--context N]] [--unit] [--asm] [--explain] [--compare BASE.c]]
                                  Score function variants in one pass without editing source;
+                                 --record retains probe history; --hypothesis TEXT and --expected TEXT
+                                 also enable recording and document the batch.
+                                 --compare BASE.c contrasts each trial with an unrecorded baseline.
+                                 --explain traces stack, register and scheduling differences.
                                  --layout prints frame size and named-local stack offsets,
                                  plus a local-area word account when the frames differ.
                                  --diff prints the best variant's instruction diff against the
@@ -907,6 +918,9 @@ case "$command" in
     help|-h|--help)
         usage
         ;;
+    historical-benchmark)
+        python3 scripts/historical_benchmark.py "$@"
+        ;;
     matching-history)
         python3 scripts/matching_history.py "$@"
         ;;
@@ -1112,8 +1126,26 @@ case "$command" in
         run_in_warm_container python3 scripts/prepare_nonmatching_asm.py \
             --profile us --identifier "$reopened_symbol"
         ;;
+    rodata-plan)
+        for option in "$@"; do
+            case "$option" in
+                --object|--object=*|--help|-h) exec python3 scripts/rodata_plan.py "$@" ;;
+            esac
+        done
+        [[ $# -gt 0 ]] || die "usage: ./conker rodata-plan <id> [--variant FILE | --object FILE]"
+        python3 "$state_tool" setup-check --profile us
+        ensure_warm_container
+        run_in_warm_container python3 scripts/rodata_plan.py "$@"
+        ;;
+    typed-starter)
+        python3 scripts/starter_types.py "$@"
+        ;;
+    ido-lab)
+        ensure_warm_container
+        run_in_warm_container python3 scripts/ido_lab.py "$@"
+        ;;
     probe)
-        [[ $# -ge 1 ]] || die "usage: ./conker probe <work-item-id> [<variant.c>...] [--layout | [--diff [--context N]] [--unit] [--asm]]"
+        [[ $# -ge 1 ]] || die "usage: ./conker probe <work-item-id> [<variant.c>...] [--layout | [--diff [--context N]] [--unit] [--asm] [--explain] [--compare BASE.c]]"
         python3 "$state_tool" setup-check --profile us
         ensure_warm_container
         run_in_warm_container python3 scripts/probe.py us "$@"

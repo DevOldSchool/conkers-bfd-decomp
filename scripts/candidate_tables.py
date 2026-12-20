@@ -147,6 +147,56 @@ def written_gprs(word: int) -> set[int] | None:
     return None
 
 
+def guarded_shift_path(words, edges, start, shift, guard, end):
+    """Prove the two taken branches carrying a pre-scaled index in func_15031FC8.
+
+    Each destination follows an unconditional exit, so no fallthrough can
+    bypass the shift. Reject any other direct entry into either basic block.
+    """
+    if shift == 0 or shift + 6 >= guard or guard < 7:
+        return False
+    middle = (edges[shift - 1] - start) // 4 if edges[shift - 1] is not None else -1
+    if not shift + 3 < middle < guard - 3:
+        return False
+    index = (words[shift] >> 16) & 31
+    scaled = (words[shift] >> 11) & 31
+    test = (words[middle] >> 16) & 31
+    if (scaled == index or test in (0, index, scaled)
+            or words[middle] >> 26 != 10 or (words[middle] >> 21) & 31 != index
+            or words[middle + 1] >> 16 != (5 << 10 | test << 5)
+            or edges[middle + 1] != start + guard * 4
+            or not is_constant(words[middle + 2])
+            or (words[middle + 2] >> 16) & 31 in (index, scaled)):
+        return False
+    for origin, dest in ((shift - 1, middle), (middle + 1, guard)):
+        if (words[origin] >> 26 != 5 or (words[origin] >> 16) & 31
+                or words[dest - 2] >> 16 != 0x1000
+                or is_transfer(words[dest - 1], start + (dest - 1) * 4)
+                or is_transfer(words[dest - 3], start + (dest - 3) * 4)):
+            return False
+    allowed = {(shift - 1, middle), (middle + 1, guard)}
+    for i, target in enumerate(edges):
+        if target is None:
+            continue
+        j = (target - start) // 4
+        if (middle - 1 <= j <= middle + 2 or guard - 1 <= j <= end) and (i, j) not in allowed:
+            return False
+    return True
+
+
+def guarded_entry(words, edges, start, guard, end):
+    """An incoming branch may repeat the identical bounds check in its slot."""
+    for i, target in enumerate(edges):
+        if target is None or not start + 4 * guard < target <= start + 4 * end:
+            continue
+        # The taken bc1f/t path executes its delay slot even for branch-likely.
+        if (target != start + (guard + 1) * 4 or i + 1 >= guard
+                or words[i] >> 18 != 0x45000000 >> 18
+                or words[i + 1] != words[guard]):
+            return False
+    return True
+
+
 def reference_tables(assembly: str, code: bytes, data: bytes,
                      code_vram: int, data_vram: int) -> tuple[int, list[Table]]:
     rows = list(re.finditer(
@@ -272,6 +322,10 @@ def reference_tables(assembly: str, code: bytes, data: bytes,
                      and 0 < (guard & 0xFFFF) <= 1024
                      and branch >> 26 == 4 and rs(branch) == rt(guard) and rt(branch) == 0
                      and default_target in addresses and default_target > dispatch_end)
+            # Also accept a proven two-hop path with the shift in the
+            # first branch delay slot. Exiting paths need not preserve it.
+            carried = sound and guarded_shift_path(
+                words, direct_edges, start, shift_index, guard_index, index + 2)
             for i in between:
                 written = written_gprs(words[i])
                 target = direct_edges[i]
@@ -287,7 +341,7 @@ def reference_tables(assembly: str, code: bytes, data: bytes,
                    and not shift_index <= i < index + 2
                    for i, target in enumerate(direct_edges)):
                 sound = False
-            if sound:
+            if sound or carried:
                 counts.append(guard & 0xFFFF)
                 strict_guards.append(shift_address)
         if early:
@@ -396,8 +450,7 @@ def reference_tables(assembly: str, code: bytes, data: bytes,
                     guard_address = start + guard_index * 4
                     dispatch_end = start + (index + 2) * 4  # jr delay slot
                     if (guard_index and is_transfer(words[guard_index - 1], guard_address - 4)
-                            or any(target is not None and guard_address < target <= dispatch_end
-                                   for target in direct_edges)):
+                            or not guarded_entry(words, direct_edges, start, guard_index, index + 2)):
                         continue
                 protected = {rs(guard), rt(guard)}
                 if any(not (independent_word(word, protected)

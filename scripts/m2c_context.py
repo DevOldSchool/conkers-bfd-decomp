@@ -7,6 +7,9 @@ import argparse
 import json
 import re
 import subprocess
+import tempfile
+
+from candidate_syntax import TOKEN
 from pathlib import Path
 
 import call_signatures
@@ -116,6 +119,17 @@ def preprocess_source(profile: str, source: Path) -> str:
                *(flag for flag in compile_c.compiler_flags(profile) if flag != '-c'),
                '-E', str(relative)]
     result = subprocess.run(command, cwd=ROOT, capture_output=True, text=True, check=False)
+    if result.returncode and 'Unterminated string or character constant' in result.stderr:
+        # IDO -E lexes apostrophes even in C++ comments. Retry without those
+        # comments, preserving line numbers, quoted strings and block comments.
+        original = source.read_text()
+        masked = TOKEN.sub(lambda m: '' if m[0].startswith('//') else m[0], original)
+        if masked != original:
+            with tempfile.TemporaryDirectory() as scratch:
+                copy = Path(scratch) / source.name
+                copy.write_text(masked)
+                retry = [command[0], '-I', str(source.parent), *command[1:-1], str(copy)]
+                result = subprocess.run(retry, cwd=ROOT, capture_output=True, text=True, check=False)
     if result.returncode:
         raise ValueError(f'IDO preprocessing failed: {result.stderr.strip()}')
     return clean_context(result.stdout)

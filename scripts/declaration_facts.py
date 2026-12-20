@@ -22,7 +22,7 @@ FUNCTION_PLACEHOLDER = re.compile(
     r"(?P<symbol>[A-Za-z_]\w*)\((?P<args>[^()]*)\)\s*;.*$"
 )
 FUNCTION_EVIDENCE = re.compile(
-    rf"(?m)^\s*(?:extern\s+|static\s+)?(?P<return>{TYPE_TEXT})\s+"
+    rf"(?m)^\s*(?:extern\s+|static\s+)?(?P<return>{TYPE_TEXT})(?:\s+|(?<=\*))"
     r"(?P<symbol>[A-Za-z_]\w*)\((?P<args>[^(){};]*)\)\s*(?:;|\{)"
 )
 OBJECT_EVIDENCE = re.compile(

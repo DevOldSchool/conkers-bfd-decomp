@@ -14,6 +14,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import call_signatures
+import call_review
 import m2c_context
 import project_state
 import rzip_archive
@@ -391,53 +392,26 @@ def add_game_jump_tables(
     )
     instructions = list(pattern.finditer(assembly))
     addresses = {int(item[1], 16): item for item in instructions}
-    # Validate the extracted instructions against the original overlay bytes.
-    for item in instructions:
-        offset = int(item[1], 16) - code_vram
-        if offset < 0 or code[offset:offset + 4] != bytes.fromhex(item[2]):
-            return assembly
+    # Use the same bounds, delay-slot, relocation and ROM checks as the
+    # candidate verifier. Never attach a partial set on an ambiguous dispatch.
+    from candidate_tables import TableEvidenceError, reference_tables
+
+    try:
+        start, verified = reference_tables(assembly, code, data, code_vram, data_vram)
+    except TableEvidenceError:
+        return assembly
     tables: dict[str, tuple[int, ...]] = {}
-    for index in range(len(instructions) - 6):
-        window = instructions[index:index + 7]
-        if any(int(b[1], 16) != int(a[1], 16) + 4 for a, b in zip(window, window[1:])):
-            continue
-        words = [int(item[2], 16) for item in window]
-        guard, branch, shift, upper, add, load, jump = words
-        rs = lambda word: (word >> 21) & 31
-        rt = lambda word: (word >> 16) & 31
-        rd = lambda word: (word >> 11) & 31
-        count = guard & 0xFFFF
-        if not (
-            guard >> 26 == 0x0B and rt(guard) != 0 and 0 < count <= 1024
-            and branch >> 26 == 4 and rs(branch) == rt(guard) and rt(branch) == 0
-            and 0 < (branch & 0xFFFF) < 0x8000
-            and shift >> 26 == 0 and shift & 0x7FF == 0x80 and rs(shift) == 0
-            and rt(shift) == rs(guard) and rd(shift) != 0
-            and upper >> 26 == 0x0F and rs(upper) == 0 and rt(upper) != 0
-            and rt(upper) != rd(shift)
-            and add >> 26 == 0 and add & 0x7FF == 0x21
-            and {rs(add), rt(add)} == {rt(upper), rd(shift)} and rd(add) != 0
-            and load >> 26 == 0x23 and rs(load) == rd(add) and rt(load) != 0
-            and jump == ((rt(load) << 21) | 8)
-        ):
-            continue
-        default = int(window[1][1], 16) + 4 + (branch & 0xFFFF) * 4
-        if default not in addresses:
-            continue
-        name = re.search(r"%lo\((jtbl_([0-9A-Fa-f]{8})(?:_\w+)?)\)", window[5][0])
-        if name is None or re.search(rf"(?m)^\s*(?:glabel|dlabel)\s+{re.escape(name[1])}\s*$", assembly):
-            continue
-        low = load & 0xFFFF
-        table_vram = (((upper & 0xFFFF) << 16) + (low if low < 0x8000 else low - 0x10000)) & 0xFFFFFFFF
-        offset = table_vram - data_vram
-        if table_vram != int(name[2], 16) or offset < 0 or offset % 4 or offset + count * 4 > len(data):
-            continue
-        targets = tuple(int.from_bytes(data[pos:pos + 4], "big") for pos in range(offset, offset + count * 4, 4))
-        if any(target not in addresses for target in targets):
-            continue
-        if name[1] in tables and tables[name[1]] != targets:
+    for table in verified:
+        row = addresses[start + table.load]
+        name = re.search(r"%lo\((jtbl_[0-9A-Fa-f]{8}(?:_\w+)?)\)", row[0])
+        if name is None:
             return assembly
-        tables[name[1]] = targets
+        label = name[1]
+        if re.search(rf"(?m)^\s*(?:glabel|dlabel)\s+{re.escape(label)}\s*$", assembly):
+            continue
+        if label in tables and tables[label] != table.targets:
+            return assembly
+        tables[label] = table.targets
     if not tables:
         return assembly
     labels: dict[int, str] = {}
@@ -925,6 +899,9 @@ def generate_with_call_context(command: list[str], assembly: str, symbol: str,
                  + list(emitted))
         if block:
             starter = "\n".join(block) + "\n\n" + starter
+    reviews = call_review.review(source_text, symbol, assembly, starter, header_text)
+    if reviews:
+        starter = "".join(f"/* ABI review: {note} */\n" for note in reviews) + starter
     evidence_path = ROOT / "build/m2c/calls" / f"{symbol}.json"
     evidence_path.parent.mkdir(parents=True, exist_ok=True)
     context_path = ROOT / command[command.index("--context") + 1] if "--context" in command else None
@@ -932,7 +909,7 @@ def generate_with_call_context(command: list[str], assembly: str, symbol: str,
     evidence_path.write_text(json.dumps({"symbol": symbol, "profile": profile,
         "declarations": recovery.declarations, "evidence": recovery.evidence,
         "emitted_declarations": emitted, "required_includes": includes,
-        "header_conflicts": conflicts,
+        "header_conflicts": conflicts, "abi_review": reviews,
         "generator": generator_evidence(command), "source_context_sha256": context_digest,
         "source_context_fallback": context_fallback,
         "callee_fingerprint": call_signatures.dependency_digest(ROOT, assembly, profile=profile)}, indent=2) + "\n")
