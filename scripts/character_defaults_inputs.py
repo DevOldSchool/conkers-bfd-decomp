@@ -3,8 +3,9 @@
 Strict by default: a stream is selected only when every stored byte is a
 natively loaded field, generated structure or a constrained zero lane. No US
 stream qualifies, because defaults bytes 0x31 and 0x32 are nonzero in every
-record and have no native consumer. `UNCONSUMED_RULING` must stay false until a
-maintainer accepts explicitly named unconsumed bytes; see EVIDENCE.md.
+record and have no native consumer. `UNCONSUMED_RULING` is true under RULING 3
+(maintainer, 2026-12-20), which accepts these as explicitly named unconsumed
+bytes; see docs/evidence/data-layout/us_character_defaults.md.
 """
 from __future__ import annotations
 

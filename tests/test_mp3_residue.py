@@ -1,6 +1,7 @@
 """Derived block residue: independent buffer model, explicit holes, no input of its own.
 
-Draft for a family that is NOT credited; see docs/evidence/data-layout/us_mp3_block_residue.md.
+The family is credited under the maintainer ruling of 2026-12-20 (derived fill);
+see docs/evidence/data-layout/us_mp3_block_residue.md.
 """
 import copy
 from pathlib import Path

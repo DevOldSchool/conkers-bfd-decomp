@@ -81,9 +81,14 @@ from the checksum-validated ROM).
 The blink rows need one remark. `1502F01C` loops over two channels
 (`1502F15C`, `bne` against 2), multiplies the channel by three
 (`1502F0C4..1502F0C8`) and adds the actor's blink code when it is below ten
-(`1502F0A8`). The second load uses displacement 10 with no code, that is, the
-third byte of the row. Stride three and two channels fix the six bytes
-`08..0D`; the matched C view is `u8 choices[2][3]` (`src/game/game_58F80.c`).
+(`1502F0A8`, `slti 0xA` on the `lbu` code). The second load uses displacement
+10 with no code, that is, the third byte of the row. Stride three and two
+channels define the six row bytes `08..0D`, the matched C view
+`u8 choices[2][3]` (`src/game/game_58F80.c`). The indexed load
+(`lbu 8(t3)` at `1502F0D8`, address `defaults + 3*channel + code`) is bounded
+only by the code being below ten, so it can address `defaults+08..+14`: channel
+0 reaches `08..11` and channel 1 `0B..14`. That reach includes the zero lane
+`13` but cannot reach `16`, `31` or `32`.
 
 Names keep native offsets and widths, as in the spawn-record precedent. The
 "use" column is context, not a claim about gameplay meaning.
@@ -137,7 +142,9 @@ research aids kept outside the tree under
 | `32` | 100 in 184 records, 200 in two | `30` s8, `33` s8 |
 | `3D` | 0 in 186 records | `3C` u8, `3E` u16 |
 
-`13` and `3D` are constrained zero lanes. `16`, `31` and `32` cannot be: they
+`13` and `3D` are constrained zero lanes. `13` is not free of native loads: it
+lies inside the indexed blink-row reach above (channel 1, code 8), and it stays
+a constrained zero lane. `16`, `31` and `32` cannot be: they
 are nonzero storage with no load. This is a bounded static negative, not proof
 that no execution reads them; a computed address outside the modelled pointer
 flow would escape it. No runtime trace was taken. RULING 3 (2026-12-20)

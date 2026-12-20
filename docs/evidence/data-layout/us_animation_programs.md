@@ -286,6 +286,8 @@ no other bank-0F entry has, both now typed:
   consumer-defined; the codec writes it as `event_record: 6` (a key written
   only when nonzero). Pointers off the twelve-byte record grid, past the
   stream's sentinel or between streams are refused.
+  An `event_record` equal to the stream's record count points at the sentinel,
+  the native empty-run form, and is accepted.
 
 The inputs module pins both facts (`unconsumed_collision_byte`,
 `interior_event_record`) to entries 0 and 128 only, together with

@@ -146,6 +146,10 @@ backs up only that entry's cue sources before restoring the reviewed record.
 Field widths, extra keys, record counts and frame placements are checked;
 input changes during encoding are rejected.
 
+The figures in this and the next paragraph are historical: they are from the
+v1 integration (seven credited bytes per record), before the round-43 delimiter
+extension below.
+
 The 31 focused tests pass, including actual build dependency and report tests.
 The full Docker suite passes 2,965 tests with eight expected skips (180.154
 seconds). The rebuilt 67,108,864-byte US ROM is byte-identical (151 seconds
@@ -183,3 +187,11 @@ or report unit changed.
   146,018 -> 136,162; all 453 spectral units fully matched; 0 compile errors;
   total data unchanged.
 - Progress check valid; whitespace check clean.
+
+Checkouts initialized before the cue format bump to
+`conker-mp3-l-command-fields-v2` (`5399daee`) hold v1 cue inputs under
+`build/assets/mp3-cues/us/`; they fail the manifest contract one entry at a
+time. Migrate in one step by deleting `build/assets/mp3-cues/us` (local edits
+there are lost; copy them first): the next `./conker build --assets` finds the
+required cue inputs missing and the spectral build's initialization republishes
+every reviewed entry, preserving only directories that already exist.

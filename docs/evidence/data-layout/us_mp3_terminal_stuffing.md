@@ -185,7 +185,9 @@ all 453 streams: every composed stream equals the ROM stream, reported ranges
 grow from 23,285,339 to 23,305,061 bytes, the added ranges are exactly the
 716 verified ones, the per-stream source-hash set is unchanged, and output
 without the new flag is unchanged. Stream bytes outside reported ranges fall
-from 295,670 to 275,948.
+from 295,670 to 275,948 (historical lane sandbox figure, before the block
+residue was integrated; the integrated build moved bank16 unreconstructed
+from 170,017 to 146,018, residue copies included).
 
 Fifteen focused tests (`test_mp3_stuffing.py`) use a synthetic stream built
 without the codec whose bytes within reach are deliberately rule-free: a

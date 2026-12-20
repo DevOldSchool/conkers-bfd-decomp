@@ -70,7 +70,7 @@ This builds the mapped SDK archives and active C implementations, prepares
 independent splat targets for every range in `config/overlays.json`, and
 invokes the pinned native `objdiff-cli report generate`. It covers tracked
 main/game/debugger US CPU code and initialized data, including raw/unassigned ranges,
-plus all bounded asset storage. The font, 6,892 reviewed textures and 914 reviewed
+plus all bounded asset storage. The font, 7,470 reviewed textures and 914 reviewed
 assets in model banks, 149 compact audio sequences, 27 sound-bank parts, three MP3 decoder tables, the complete character morph and event banks, reviewed frames from 453 MP3 streams, 56 sprite entries, 20 visibility codebooks, 16 visibility bitmaps, 69 actor path tables, 31 navigation graphs, bounded scene fields and volumes, 29 native-format bank-0A animation bundles, the complete 483-script bank, 82 animation-control entries and 2,258 complete ADPCM samples have reconstructed candidates; remaining asset storage stays unmatched.
 The command uses four object-preparation workers and validates cached base object hashes before
 reuse. The first run requires the pinned `lib/ultralib` submodule (`git
@@ -810,10 +810,14 @@ actions, duration numerators and the unread delimiter as the named field
 remains excluded;
 missing or edited sources fail without overwrite. Explicit
 `./conker mp3-assets recover-cues --entry <id>` backs up that cue child before
-restoring it. See [the native path and boundaries](evidence/data-layout/us_mp3_cue_fields.md).
+restoring it. A checkout still holding v1 cue inputs (before
+`conker-mp3-l-command-fields-v2`) migrates in one step: delete
+`build/assets/mp3-cues/us` and the next asset build regenerates it.
+See [the native path and boundaries](evidence/data-layout/us_mp3_cue_fields.md).
 
 MP3 stream comparisons also include the [block residue](evidence/data-layout/us_mp3_block_residue.md)
-after each stream's runtime end, 125,653 bytes in 663 ranges, where its source
+after each stream's runtime end, 129,930 bytes in 599 ranges at HEAD (125,653 in
+663 before the terminal-stuffing child), where its source
 bytes are regenerated in the same build. The family has no input; it is
 credited under the maintainer ruling of 2026-12-20 on derived fill: storage
 the game does not interpret, whose extent a consumed typed field fixes and

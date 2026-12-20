@@ -5,12 +5,12 @@ relocate two eight-byte child records. Child 0 is the 64-byte defaults record
 stored in `D_800D1C90[model]`; child 1 is an array of ten-byte expression
 records reached through the relocated directory at defaults `-8` / `-4`.
 
-Every exposed field has a direct native load (see EVIDENCE.md). Three defaults
-bytes are stored nonzero but have NO native load: 0x16, 0x31 and 0x32. They are
-never exposed by default: strict mode rejects any record that needs them, which
-is every record in the US ROM. `unconsumed=True` exposes them as explicitly
-named `unconsumed_u8_XX` values; that mode needs a maintainer ruling before it
-may earn credit.
+Every exposed field has a direct native load (see
+docs/evidence/data-layout/us_character_defaults.md). Three defaults bytes are
+stored nonzero but have NO native load: 0x16, 0x31 and 0x32. Strict mode rejects
+any record that needs them, which is every record in the US ROM.
+`unconsumed=True` exposes them as explicitly named `unconsumed_u8_XX` values;
+RULING 3 (maintainer, 2026-12-20) accepts that mode for credit.
 """
 from __future__ import annotations
 
