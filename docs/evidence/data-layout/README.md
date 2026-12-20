@@ -225,6 +225,7 @@ Keep new evidence with its topic and link it from this index; amend an existing
 record when extending the same claim.
 
 - [Continuing US texture reconstruction](us_texture_reconstruction.md)
+- [US text-icon glyph textures outside the descriptor count byte](us_texture_glyph_selector.md)
 
 - [US native character reconstruction](us_character_reconstruction.md) · [JSON](us_character_reconstruction.json)
 

@@ -1,16 +1,18 @@
 # US texture reconstruction
 
-The canonical flat YAML now selects **6,865 distinct textures**. This batch
-adds two scene light texture sources to the passing 6,863-texture checkpoint
-committed as `8d9b984`.
+The canonical flat YAML now selects **6,876 distinct textures**. The latest
+batch adds eleven text-icon glyph images from the native selector's own frame
+domain ([glyph selector record](us_texture_glyph_selector.md)) to the passing
+6,865-texture checkpoint committed as `b6a0720`.
 Batch validation is recorded below; earlier passing checkpoints are retained.
 
 ## Reproducible encoder contracts and input recovery
 
 `config/texture_encoders.us.json` records the encoder choice for each of the
-6,865 selected physical streams: 6,323 use zlib raw DEFLATE and 542 use GNU gzip
-1.12 raw DEFLATE. These choices were transcribed from the fully verified batch
-at the `b6a0720` checkpoint. They are committed source contracts, not inferred
+6,876 selected physical streams: 6,334 use zlib raw DEFLATE and 542 use GNU gzip
+1.12 raw DEFLATE. The first 6,865 choices were transcribed from the fully
+verified batch at the `b6a0720` checkpoint; the eleven glyph selector entries
+(all zlib) were added with their own verified batch. They are committed source contracts, not inferred
 from the current compressor. The contract must cover exactly the selected YAML
 texture rows and match the reference ROM hash. A different compressor output
 fails byte verification without changing the manifest or selecting a fallback.
@@ -92,7 +94,8 @@ The selected families, deduplicated in this order, are:
 | Native attachment frame witnesses | 9 |
 | Native I4 source strips | 2 |
 | Authored object light phase | 2 |
-| **Total** | **6,865** |
+| Glyph selector frames outside the count byte | 11 |
+| **Total** | **6,876** |
 
 The tiled runtime catalog has 2,526 resources before deduplication: 1,822 CI4
 and 704 CI8 payloads. Two already have direct contracts. Only actual runtime
@@ -612,10 +615,27 @@ Full native functions, dispatch and phase tables, scene light data, target
 placements and model geometry are guarded. All 6,863 preceding contracts
 and source-input hashes remain unchanged.
 
+## Text-icon glyph frames outside the count byte
+
+`scripts/texture_cpu_glyphs.py` runs after every earlier catalog and adds
+eleven RGBA16 images reached by the text renderer `0x150417AC`. The earlier
+effect and glyph family took its frame list from each descriptor's count byte.
+This family decodes the frame domain from the selector's own switch arms:
+seven literal descriptors with a zero count byte are read at frame 0, and the
+four arrays indexed with `(phase >> 8) & 3` hold a fourth word although their
+count byte is three. `0x15095060` reads `frame_array[frame]` without comparing
+the frame with the count byte. The count gate of the indexed and pointer
+tables is unchanged. Addresses, arm decoding, guards and scope are in the
+[glyph selector record](us_texture_glyph_selector.md).
+
+The eleven sources add 5,130 stored and 13,312 decoded bytes from eleven PNGs,
+all through default zlib. All 6,865 preceding contracts remain selected by the
+earlier catalogs and reach the new module only as excluded resources.
+
 ## Exact reconstruction
 
-All 6,865 texture source bundles round-trip to their complete original payloads.
-Default zlib level-9 compression reproduces 6,323 entries. The remaining 542
+All 6,876 texture source bundles round-trip to their complete original payloads.
+Default zlib level-9 compression reproduces 6,334 entries. The remaining 542
 select **GNU gzip 1.12 at level 9**; every selected encoder must reproduce the
 original compressed bytes before any output in the batch is replaced.
 
@@ -629,11 +649,12 @@ changes fail closed. This workflow does not support asset editing.
 `./conker texture-assets build` runs in the pinned toolchain container, which
 provides GNU gzip 1.12. Surveys and extraction retain host dispatch.
 
-Selected storage is **8,284,692 bytes**, with **14,239,792 decoded bytes**.
-The selection requires 8,321 PNGs. The flat archive has 7,186 nonoverlapping rows:
-6,865 rebuilt entries and 321 raw intervals. The selected Data denominator is
-**8,491,764 bytes**, including 201,632 initialized CPU bytes and 5,440 font
-bytes. Decoded bytes and raw ranges receive no additional credit.
+Selected storage is **8,289,822 bytes**, with **14,253,104 decoded bytes**.
+The selection requires 8,332 PNGs. The flat archive has 7,193 nonoverlapping rows:
+6,876 rebuilt entries and 317 raw intervals. Decoded bytes and raw ranges
+receive no additional credit. (At the 6,865-texture checkpoint the selected
+Data denominator was 8,491,764 bytes; the published report has since been
+extended to the whole ROM, see [asset storage accounting](us_asset_storage_accounting.md).)
 
 Raw means ROM-backed storage, not necessarily unidentified content. Exhausting
 these reviewed contracts does not prove that all remaining flat payloads are
