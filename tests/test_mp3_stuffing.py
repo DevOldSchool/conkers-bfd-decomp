@@ -308,6 +308,22 @@ class StuffingBuildTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'frame source fields'):
             stuffing.packed_tail(expected, changed)
 
+    def test_a_rule_only_mismatch_names_the_rule_recovery(self):
+        records, original, stream, expected = self.contract(coded=9, flush=0, cue_frame=0, window=fill)
+        rule = {'format': codec.FILL_FORMAT, 'fill_word': expected['fill_word']}
+        stuffing.packed_tail(expected, records, rule, Path('rule'))
+        wrong = dict(rule, fill_word=expected['fill_word'] ^ 1)
+        with self.assertRaisesRegex(stuffing.InputError, 'fill_word .* no longer reproduces.*recover-stuffing'):
+            stuffing.packed_tail(expected, records, wrong, Path('rule'))
+        # Frames and rule both changed: a frame error that also names the rule command.
+        changed = copy.deepcopy(records)
+        quads = changed['frames'][-1]['count1_quads']
+        quads[0], quads[-1] = [0, 0, 0, 0], [0, 0, 0, 1]
+        with self.assertRaises(ValueError) as caught:
+            stuffing.packed_tail(expected, changed, wrong, Path('rule'))
+        self.assertNotIsInstance(caught.exception, stuffing.InputError)
+        self.assertRegex(str(caught.exception), 'typed frames no longer reproduce.*rule also differs.*recover-stuffing')
+
     def test_a_changed_coefficient_bit_of_the_original_shared_byte_is_not_reproduced(self):
         records, original, stream, _ = self.contract(flush=0)
         # Review reads framing only, so it accepts the byte; the fresh encode

@@ -78,7 +78,8 @@ fields, see [us_mp3_cue_fields.md](us_mp3_cue_fields.md)), it enters the group
 record as the typed field `unconsumed_state_04` (unsigned 32-bit,
 `0..0xFFFFFFFF`). The record format becomes
 `conker-scene-group-references-v2`. An edit round-trips and changes only that
-record's bytes `4..7`.
+record's bytes `4..7` in the codec; the build accepts only the reviewed value
+(the field digest refuses any other).
 
 **Not proved:** any reader, hence any role for the stored value. Halfword 0
 (1,022 bytes, 66 values, only cleared at `1508EE00`) stays raw.

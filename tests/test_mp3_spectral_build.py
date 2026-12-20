@@ -319,8 +319,12 @@ class SpectralBuildTests(unittest.TestCase):
         self.assertEqual(build.report_ranges(self.original, self.expected), [[0, 711]])
         before = rule.read_bytes()
         rule.write_text(json.dumps(dict(json.loads(before), fill_word=0x0021)))
-        with self.assertRaisesRegex(ValueError, 'fill rule no longer reproduce.*recover-spectral --entry 0'):
+        # The frames still reproduce the contract with the reviewed word, so only
+        # the rule is at fault and the hint names the command that restores it.
+        with self.assertRaises(build.stuffing.InputError) as caught:
             build.packed_stream(self.directory, self.expected, include_partial=True, include_stuffing=True)
+        self.assertRegex(str(caught.exception), 'fill_word 0x0021 no longer reproduces.*recover-stuffing')
+        self.assertNotIn('recover-spectral', str(caught.exception))
         rule.write_text(json.dumps(dict(json.loads(before), tail_hex='2000')))
         with self.assertRaisesRegex(build.stuffing.InputError, 'invalid MPEG terminal fill rule.*recover-stuffing'):
             build.packed_stream(self.directory, self.expected, include_partial=True, include_stuffing=True)

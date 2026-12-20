@@ -258,8 +258,9 @@ def packed_stream(directory, expected, *, include_partial=False, cache_directory
             # frames; a credited fill window also from the bank fill rule
             # (RULING 4). Merge rejects any overlap.
             reviewed = stuffing.reviewed_stream(original, expected)
-            rule = stuffing.load_rule(directory / stuffing.RELATIVE_DIRECTORY) if reviewed['window'] else None
-            extra = stuffing.packed_tail(reviewed, records, rule)
+            rule_directory = directory / stuffing.RELATIVE_DIRECTORY
+            rule = stuffing.load_rule(rule_directory) if reviewed['window'] else None
+            extra = stuffing.packed_tail(reviewed, records, rule, rule_directory)
             spans = metadata.codec.merge([*spans, *extra])
         if include_residue:
             # Keep this the last child. It has no input of its own: every byte repeats a

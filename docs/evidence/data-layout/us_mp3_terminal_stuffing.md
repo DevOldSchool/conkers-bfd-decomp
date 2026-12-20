@@ -130,9 +130,11 @@ granule-length checks for earlier frames come from the spectral encoder,
 which runs first on the same records in the same `packed_stream` call.
 
 The spectral builder composes these spans with its own, the metadata and the
-cue spans; overlap is rejected. A failure of the zero stuffing or a fill
-mismatch reports the spectral recovery command; a missing, malformed or
-planted rule file reports `./conker mp3-assets recover-stuffing`.
+cue spans; overlap is rejected. A failure of the zero stuffing reports the
+spectral recovery command. A missing, malformed or planted rule file, and a
+`fill_word` that differs from the reviewed word while the typed frames still
+reproduce the contract, report `./conker mp3-assets recover-stuffing`; when
+the frames and the word both differ, the spectral error names both commands.
 
 ## Fill window (RULING 4)
 
@@ -162,9 +164,11 @@ What is and is not known:
 - **Credit rests on RULING 4 (2026-12-20, maintainer)**, which admits exactly
   this class: main-data bytes after the last granule within reach of a further
   frame, holding a nonzero authoring-encoder fill pattern with a
-  format-proven extent, no consumer and no specification. It extends to no
-  other nonzero fill; in particular the ID3v1 field fill excluded by
-  [MP3 source metadata fields](us_mp3_metadata_fields.md) stays excluded.
+  format-proven extent, no consumer and no specification. Its window clause
+  covers only this window. The ID3v1 artist fill is a separate RULING 4 item,
+  credited in [MP3 metadata fill](us_mp3_metadata_fill.md); the ID3v1 title
+  residue stays excluded as in
+  [MP3 source metadata fields](us_mp3_metadata_fields.md).
 
 ### Typed description
 
@@ -206,10 +210,20 @@ missing.
 - A `fill_word` edit changes exactly the bytes the word owns: an edit of its
   low byte changes every even window byte, an edit of both bytes every byte of
   every whole word, and never the unpaired byte, the zero stuffing or anything
-  outside the window. The build then fails the original-stream contract with
-  the fill-rule recovery hint, as every other typed edit of this family does.
+  outside the window. The build accepts only the reviewed value (32): any
+  other word fails the original-stream contract with the fill-rule recovery
+  hint (`recover-stuffing`), as every other typed edit of this family fails
+  closed.
+- `review_window` credits a window that follows one uniform word, not
+  necessarily the rule's (an all-zero window counts as word 0). Such a window
+  enters the contract and then fails the build against the bank rule, and
+  `reviewed_rule` refuses recovery when credited windows disagree; this fails
+  closed and does not occur on the US ROM (453/453 windows are `0x0020`).
 
-Cue byte 2 and storage after the last frame are unchanged and uncredited.
+This child leaves cue byte 2 to the cue family, where it is the typed field
+`unconsumed_subtype` under RULING 4 ([cue fields](us_mp3_cue_fields.md)).
+Storage after the last frame is unchanged by this child; its block residue is
+credited by [block residue](us_mp3_block_residue.md).
 
 ## Change to an earlier record
 
@@ -277,8 +291,8 @@ Host Python over the 453 ROM streams, through the integrated codec:
   (+120,654): the 110,463 window bytes plus 10,191
   [block residue](us_mp3_block_residue.md) copies of window bytes, which the
   residue child now credits through its existing derivation from sibling
-  coverage (140,121 bytes in 465 ranges, was 129,930 in 599). The residue code
-  was not changed.
+  coverage (140,121 bytes in 465 ranges, was 129,930 in 599; 140,211 in 459
+  since the ID3v1 artist fill). The residue code was not changed.
 
 Nine further focused tests in `test_mp3_stuffing.py` (window fixtures built
 without the codec): round trip for full, even, odd and cue-crossing windows

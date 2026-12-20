@@ -31,7 +31,8 @@ contains a high-nibble kind and a 12-bit index; kind 2 receives the static
 model-count offset at relocation. `func_1508ECC0` looks up linked members;
 `func_1508EE0C` routes kind 2 to model handling and kind 3 to sphere handling.
 `func_15113E54` traverses model links. The codec derives count from the member
-list; unused reference slots and the header/state fields stay raw. Round 44
+list; unused reference slots and the header/state fields stay raw except as
+noted below. Round 44
 (RULING 4): word 4 became the typed field `unconsumed_state_04` and slot 1 of
 one-member groups a generated zero; see
 [us_scene_record_layout.md](us_scene_record_layout.md).

@@ -766,9 +766,11 @@ bank-wide rule (`fill_word`, `build/assets/mp3-stuffing/us/reservoir.json`;
 `main_data_begin` field width, but it has no consumer and no specification and
 its pattern is observed, not derived, so its credit is an explicit exception
 under RULING 4 (2026-12-20, maintainer), limited to this window; a window that
-does not follow the rule stays uncredited. Cue byte 2 (the subtype) and
-arbitrary stream tails stay uncredited, except the block residue credited
-under the 2026-12-20 ruling.
+does not follow one uniform fill word stays uncredited, and one that follows a
+word other than the rule's fails the build. Cue byte 2 (the subtype) is the
+typed field `unconsumed_subtype` under RULING 4 (see below); arbitrary stream
+tails stay uncredited, except the block residue credited under the 2026-12-20
+ruling.
 
 [MP3 source metadata fields](evidence/data-layout/us_mp3_metadata_fields.md)
 add 14,532 bytes from 156 ID3v1-shaped tags at the audio boundary. Only printable
@@ -837,8 +839,9 @@ restoring it. A checkout still holding v1 or v2 cue inputs (before
 See [the native path and boundaries](evidence/data-layout/us_mp3_cue_fields.md).
 
 MP3 stream comparisons also include the [block residue](evidence/data-layout/us_mp3_block_residue.md)
-after each stream's runtime end, 140,121 bytes in 465 ranges at HEAD (125,653 in
-663 before the terminal-stuffing child, 129,930 in 599 before the fill window), where its source
+after each stream's runtime end, 140,211 bytes in 459 ranges at HEAD (125,653 in
+663 before the terminal-stuffing child, 129,930 in 599 before the fill window,
+140,121 in 465 before the ID3v1 artist fill), where its source
 bytes are regenerated in the same build. The family has no input; it is
 credited under the maintainer ruling of 2026-12-20 on derived fill: storage
 the game does not interpret, whose extent a consumed typed field fixes and

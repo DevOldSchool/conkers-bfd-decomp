@@ -141,8 +141,10 @@ Credit for byte 2 rests on that ruling, not on a proved role. Each
 same nonzero transport domain as the delimiter); the source format is
 `conker-mp3-l-command-fields-v3`. The observed values are 1 in 9,837 records
 and 2 in the 19 records of entries 9 (12 records) and 10 (7 records); they
-are stored per record as observed. There is no per-entry table and no derived
-rule (the value does not follow from the action, see above). **Not proved:**
+are stored per record as observed; the build accepts only the reviewed value
+of each record (the original-stream contract refuses any other). There is no
+per-entry table and no derived rule (the value does not follow from the action,
+see above). **Not proved:**
 what the value means, or that any build reads it. The round-43 header family
 that carried the two bytes as a separate child stays withdrawn.
 

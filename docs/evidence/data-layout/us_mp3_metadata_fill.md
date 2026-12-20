@@ -141,7 +141,11 @@ the existing family, which has no game consumer either and already credits the
 The builder pins the reviewed scope in `verify_entries`, which the spectral
 builder runs over the whole checked stream set: each of the 151 entries must
 own exactly one range, `[tag + 48, tag + 63)`. A stream that owns nothing,
-another field or a different extent stops the build.
+another field or a different extent stops the build. The artist-only scope
+rests on this check: `packed_stream` and `report_ranges` alone would credit
+any uniform printable remainder, and both the build and the report path call
+`reviewed_streams`, which runs it. The build accepts only the reviewed
+character (the original-stream contract refuses any other).
 `reviewed_padding` returns `None` for a record with no uniform remainder, so
 no source directory is created for it and no credit is added.
 

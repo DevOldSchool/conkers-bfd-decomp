@@ -67,15 +67,32 @@ def reviewed_stream(original, stream):
             'window': fill is not False, 'fill_word': None if fill is False else fill}
 
 
-def packed_tail(expected, records, rule=None):
-    """Fresh bytes for one stream from its typed frames and, for a credited window, the rule."""
+def reproduces(expected, spans):
+    return ([[at, at + len(data)] for at, data in spans] == expected['ranges']
+            and sha256(b''.join(data for _, data in spans)) == expected['fields_sha256'])
+
+
+def packed_tail(expected, records, rule=None, rule_directory=None):
+    """Fresh bytes for one stream from its typed frames and, for a credited window, the rule.
+
+    When the frames still reproduce the contract with the reviewed fill word and
+    only the rule's word differs, the rule is the cause: the error is the fill
+    rule's ``InputError`` (recover-stuffing), not a frame error.
+    """
     if expected['window'] and rule is None:
         raise ValueError('MPEG terminal fill window needs the bank fill rule')
     spans = codec.encode(records, rule if expected['window'] else None)
-    if ([[at, at + len(data)] for at, data in spans] != expected['ranges']
-            or sha256(b''.join(data for _, data in spans)) != expected['fields_sha256']):
-        raise ValueError('MPEG typed frames or fill rule no longer reproduce the reviewed terminal stuffing')
-    return spans
+    if reproduces(expected, spans):
+        return spans
+    rule_differs = (expected['window'] and expected['fill_word'] is not None
+                    and rule['fill_word'] != expected['fill_word'])
+    if rule_differs and reproduces(expected, codec.encode(records, dict(rule, fill_word=expected['fill_word']))):
+        reason = (f'fill_word {rule["fill_word"]:#06x} no longer reproduces the reviewed terminal fill window '
+                  f'({expected["fill_word"]:#06x})')
+        raise input_error(rule_directory, reason) if rule_directory is not None else ValueError(reason)
+    raise ValueError('MPEG typed frames no longer reproduce the reviewed terminal stuffing'
+                     + ('; the fill rule also differs (./conker mp3-assets recover-stuffing restores it)'
+                        if rule_differs else ''))
 
 
 def reviewed_rule(selected):
