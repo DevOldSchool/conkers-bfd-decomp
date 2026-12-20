@@ -419,14 +419,15 @@ Two options narrow the randomized search:
 
 ### Fast probing
 
-Use `probe` to compare several hypotheses without editing source or recording
-attempts:
+Use `probe` to compare several hypotheses without editing source. Recording
+probe results is optional and separate from finish attempts.
 
 ```sh
 ./conker probe <work-item-id> build/us/manual-attempts/<task>/a.c build/us/manual-attempts/<task>/b.c
 ./conker probe <work-item-id> --layout [<variant.c>]
 ./conker probe <work-item-id> --diff [--context N] --unit <variant.c>...
 ./conker probe <work-item-id> --asm <variant.c>
+./conker probe <work-item-id> --explain --diff --unit <variant.c>
 ```
 
 Each variant file holds the function definition, optionally preceded by the
@@ -497,11 +498,199 @@ or a narrowing conversion), or an instruction that sits on the other side of a
 statement boundary. It is evidence about the variant only; there is no such
 listing for the reference.
 
-The three reports combine (`--diff --unit --asm`) and none of them changes the
+Use `--explain` for diagnostic leads on the lowest-scoring compiled variant.
+It combines the reference and candidate object listings with IDO's `-S` output
+and, when available, the candidate's `.mdebug` homes.
+
+- **Stack.** The report groups matching access roles in aligned replacement
+  runs, including when the frame sizes agree. It gives the candidate and
+  expected offsets, the change relative to the frame top, and the relevant
+  names or possible spill slots. A zero top-relative change points to frame
+  growth. For a displaced home, check the other homes and the temporary word
+  budget before adding locals. The local-area account can use the same extra
+  alignment compile as `--layout`. Runs with unequal lengths are skipped.
+- **Registers.** For consistent isolated renames, follow the candidate's
+  definition and last observed use. The report marks overlapping swaps and
+  names stack address expressions when a single home contains the offset.
+  These are linear instruction ranges. Branches, aliases, implicit clobbers
+  and later loop iterations can affect actual liveness.
+- **Scheduling.** For unique moved instructions, compare the order relative
+  to a common anchor, preferring a crossed branch. An inversion from `-S` to
+  the object indicates reordering during assembly. A preserved order puts
+  the difference earlier for that pair. Repeated or unmatched instructions
+  can leave the stage uncertain. Crossed rows count aligned instructions,
+  excluding unmatched rows such as changed relocations.
+
+Source snippets are nearby IDO comments for uniquely identified instructions.
+Optimization can move an operation away from its original source line.
+Check the full `--asm` and `--diff` before revising C. These diagnostics do
+not generate variants or grant credit. Combine `--explain` with `--record`
+when testing a new hypothesis, or omit recording for a diagnostic recheck.
+
+The four reports combine (`--diff --unit --asm --explain`) and preserve the
 scores. A probe score is search evidence only: apply the chosen body and run
 `finish`. One probe batch
 counts as one manual revision for the attempt limits; record its hypothesis and
 best score in the ledger.
+
+### Comparing hand-written variants
+
+```sh
+./conker probe <work-item-id> --compare retained.c trial.c another.c --unit --diff --explain
+```
+
+Use the retained C variant as a separate baseline. Each trial and the baseline
+compile with the normal probe pipeline against the same target. Only the trials
+enter the ranking and optional probe history. A baseline compile failure
+stops the comparison. The usual `--unit` report checks each trial against the
+current unit. The usual `--diff` and `--explain` still compare the best trial to
+the independent reference. Use `--layout` separately.
+
+Each comparison includes three kinds of evidence.
+
+* **Compiler and object differences.** Compare the first instruction edit in
+  the IDO `-S` listing with the first change in the assembled function.
+  Instruction numbers in the compiler listing are one-based and object
+  offsets are relative to the function. If a local destination changes,
+  the report can also show the first difference ignoring destination names.
+  Check the real branch targets before drawing conclusions. A unique moved
+  instruction and anchor can reveal whether assembly reversed their order
+  in the baseline, the trial or both.
+* **Temporary storage.** Contrast the local-area word budgets with the C edits,
+  changed named homes (relative to frame top), expressions containing nested
+  calls and candidate spill stores. The alignment measurement can require
+  one extra diagnostic compile per input. An unknown measurement is shown as
+  `?`. Unassigned words are the inferred remainder after named homes,
+  argument temporaries, extra spills and alignment. Change one expression at
+  a time to isolate its effect. Changes to several expressions do not identify
+  a unique cause. An unchanged total can still hide different lifetimes.
+* **Register provenance.** For a consistent rename, `--explain` follows the
+  producing instruction to possible reads along direct control-flow edges.
+  The report includes delay slots, branch-likely annulment, loop back edges,
+  and calls on paths to later uses. An ordinary call stops a caller-saved
+  register after the delay slot. A saved register can remain live through a
+  call that occurs after its last textual use if a loop goes back to a read.
+  These are possible paths. Indirect jumps, implicit operands, unusual calling
+  conventions and data-dependent branch feasibility limit the analysis.
+  The compiler's internal allocation decisions remain unknown.
+
+### Typed starter and storage checks
+
+Save the output from the one normal selection. Use either that log or an
+existing C probe as the input. Review the emitted draft before compiling it.
+The tool writes C to stdout and diagnostic leads to stderr. It never edits
+the unit or selects a target.
+
+```sh
+./conker typed-starter func_A selection.ready --fields arg0 --vector sp180 > draft.c
+./conker typed-starter func_A draft.c --array sp94:sp98 --stack sp118:sp14C > grouped.c
+./conker typed-starter func_A grouped.c --check --stride cursor=8 --extent colors=3
+./conker typed-starter func_A draft.c --advance cursor=8 --stride cursor=8 > stepped.c
+```
+
+Choose one evidence-backed change at a time. The examples illustrate the syntax.
+Offsets in sp names are hexadecimal. Ranges include both endpoints.
+`--stack` builds a padded record from simple declarations and `--array`
+requires consecutive elements of one type. `--vector` requires three consecutive
+f32 locals. `--fields` combines direct scalar M2C_FIELD accesses and simple
+one-field padded views for one base. Check alignment, aliasing, scope, padding
+and the callee's actual read/write span. A field view describes only observed
+offsets. Do not infer a full object size from its last field. The ready log
+already includes call evidence. `--signatures FILE` can supply reviewed active
+C declarations for missing calls with one supported signature and consistent
+arity. Verify each ABI independently. Context preprocessing retries an IDO
+unterminated-quote error on a temporary copy with line comments removed.
+
+Contracts are explicit byte counts. Use the raw instructions to establish the
+expected advance and minimum storage. Supply `--element cursor=8` for a pointer
+to a reviewed eight-byte structure. `--advance` can convert one simple pointer
+`+=` to an integral element count. A contract mismatch or unknown measurement
+exits 1 and suppresses the draft. Unsupported rewrites exit 2. These lightweight
+checks cover plain declarations, constant advances and simple index additions.
+They do not follow arbitrary casts, macros, conditional compilation, alias chains
+or control flow. Inspect the full compiled source for later declarations.
+Uncontracted warnings, including those printed by `probe --explain`, require
+manual review. No diagnostic certifies semantics.
+
+### US IDO idiom controls
+
+Run `./conker ido-lab` to compare nine pairs in `scripts/ido_idioms.c` with the
+US compiler flags. `--json` includes the flags, words, call targets and stack
+observations. The lab checks the call sequence, instruction equality through
+the return delay slot and both frame sizes. The measured expectations live in
+`scripts/ido_lab.py`. Inspect any drift before changing them. The pressure
+example shrinks from 40 to 32 bytes when a temporary is reused. Across a
+branch join both frames are 40 bytes and the words differ. Check the actual
+target with `probe --compare` before adopting an idiom.
+
+### Recording probe results
+
+Use `--record` on a scored US batch to retain the focused sources, scores,
+frames and instruction diffs in ignored `build/us/probe-history/<id>/`.
+`--hypothesis` and `--expected` also enable recording. Each invocation counts
+as one batch. The separate `--layout` report does not support recording.
+
+```sh
+./conker probe <id> --record --unit --diff a.c b.c
+./conker probe <id> --hypothesis "scope the cursor" --expected "drop its spill" c.c
+./conker matching-history show <id>
+./conker matching-history exhaust <id> --hypothesis "scope the cursor" --reason "same spill across both scopes"
+```
+
+Use the full compiled-source SHA-256 printed by `probe --explain` or
+`matching-history show` to exclude a confirmed incorrect probe. Retain
+the reason and raw evidence in the manual ledger too.
+
+```sh
+./conker matching-history reject-probe <id> <sha256> --reason "Expected 8 bytes, s32 cursor advances 32"
+./conker matching-history restore-probe <id> <sha256>
+```
+
+Exclusions apply to that exact translation unit for the target across contexts.
+Local history keeps the original rows and repeat counts. Ranking and plateau
+tracking ignore rejected sources. An explicit `--compare` control can still
+be measured, and its score and hash are reported separately. A different
+source with identical instructions remains independently reviewable.
+`matching-history recover` copies rejection records with the probe snapshots.
+
+Recording compares every compiled variant, even when `--diff` prints only
+the winner. A repeat means the same score, frame, diff classification and
+changed instruction rows at the same offsets. Unchanged context lines are
+ignored. Identical compiled input source is reported separately. Recording
+never skips compilation. Different source semantics or sibling changes can
+produce identical target diffs. Inspect `--unit` and the source before reuse.
+
+The comparison uses the finish history's checkout fingerprint, including
+the raw reference, declarations, headers and tooling. Two consecutive
+batches without a lower best score in that context prompt a plateau review.
+This is a diagnostic. The manual attempt limits and correctness rules still
+apply across changes of context. `exhaust` preserves a probe hypothesis as a
+lead for future sessions. Use `note` for actual finish attempts, especially
+when rejecting one as invalid.
+
+### Planning a GAME literal pool or switch table
+
+```sh
+./conker rodata-plan <id> --variant build/us/manual-attempts/<task>/candidate.c
+./conker rodata-plan <id> --object path/to/saved.o
+```
+
+The first form compiles a probe in Docker and compares siblings and sections.
+Omit the variant for an active or deferred definition. The object form runs
+on the host and cannot compare siblings. Use an unsplit big-endian MIPS REL
+object. Both forms require the checksum-validated US ROM.
+
+The planner resolves table words targeting the selected function relative
+to its object symbol, pairs HI16/LO16 in relocation order and checks aligned
+instruction operands against GAME code. Reviewed pools that occur uniquely
+in the candidate can anchor moved subranges. The report lists ROM-equal
+ranges, proposed addresses, hashes, changes from reviewed placement and
+unresolved instruction sites. A short zero tail can be alignment even when
+the next ROM word happens to be zero. Review its extent and ownership.
+Unsupported relocations, external cases, conflicting anchors and unequal
+payloads can prevent a plan. The report cannot establish ownership, dispatch
+bounds or match credit. No linker or manifest edits are applied. Review
+shared changes separately and keep the normal finish and integration gates.
 
 ### Diagnosis checklist
 
@@ -1272,6 +1461,36 @@ Follow the [manual attempt limits](../CONTRIBUTING.md#match-a-function) when
 consulting exhausted hypotheses. Preserve candidates transactionally when moving
 on is authorized.
 
+#### Recovering evidence across local worktrees
+
+From the destination checkout, point to a trusted local source worktree.
+Use `--function <id>` to restrict recovery. Omit it for all known US IDs.
+
+```sh
+./conker matching-history recover --from /path/to/other/checkout --function <id>
+./conker matching-history recover --from /path/to/other/checkout --task <task-name> --revision <local-ref>
+./conker matching-history show <id>
+```
+
+Recovery uses the existing validated finish export and import per function,
+and copies recorded probe batches, source snapshots and notes. The optional
+Git revision supplies differing deferred reasons and preserved C snapshots
+from that checkpoint. These snapshots include the old translation unit.
+Review them against current declarations and restore only permitted changes
+through the normal workflow. Repeating an identical recovery is safe.
+Conflicting finish records stop the import. Already imported items remain.
+
+Each optional `--task` reads a named directory under `build/us/manual-attempts/`.
+It indexes historical ledger excerpts and replays saved `.log` instruction
+diffs up to 3 MB with an attributable target and a surviving variant file.
+Only the displayed winner of a multi-variant diff is attributable. Missing
+files, ambiguous results and score-only logs cannot establish repeats.
+Legacy sources are copied as found and grouped separately from fresh probes.
+No recovery updates active C, pending batches, progress or acceptance.
+Keep original ledgers for unindexed observations and approval context.
+`next --ready` includes a compact summary. `show` gives local evidence paths.
+The ordinary ZIP export remains limited to finish records.
+
 ### Low-usage manual m2c mode
 
 When minimizing model/tool-output usage, use one candidate cycle per ready function:
@@ -1304,6 +1523,43 @@ image and mapped data; main/debugger gates require full-ROM equality.
 
 Compare workflow changes on a small, comparable cohort with all acceptance gates.
 Keep model settings unchanged unless an experiment is explicitly requested.
+
+### Historical US replay
+
+Use `./conker historical-benchmark plan SNAPSHOT --base BASE --seed INTEGER`
+in a checkout with the US reference and both inventory revisions. Save stdout
+before inspecting starters. The plan draws 15 pairs of distinct mixed GAME
+units with historical assembly slots, stratifies by later state and size,
+matches indirect dispatch shapes and balances calls, branches and bytes.
+It omits later state from the assignments. Keep the seed, plan and source
+hashes. A replay of previously solved functions measures recovery efficiency
+and earns no new project credit.
+
+Use disposable clones at BASE. Reopen matched items with `reopen-match` and
+restore deferred slots through `resume` before replacing just each selected
+body with its historical pragma. Check progress and preflight the GAME build
+before attempting candidates. A removed definition can affect other code in
+its unit or invalidate pinned literal or jump table relocations. Isolate such
+cases and record them even if blocked. Keep the same source fixture and
+acceptance checks for both arms. Alternate which arm goes first by pair.
+Do not inspect removed bodies or share attempts between arms.
+
+Run `./conker historical-benchmark report PLAN RECORDS` with both paths
+relative to the checkout or absolute. RECORDS is JSON containing
+`targets` (ID to matched, blocked or candidate), `seconds` (A and B wall
+time), `finish` and `rules` (each byte-matched ID to its finish and
+`rules --findings` log paths respectively) and `batches` (A and B
+lists of objects with ordered `ids`, `returncode` and `log` path). Retain the
+actual logs and audit the measured intervals. Incremental, incomplete or
+repeated batch evidence does not earn credit. Report the clean batch byte
+rate separately from the verified rate, which excludes MATCH-PENDING.
+
+The m2c starter uses the same ROM and control flow checks as switch
+verification. An unsupported dispatch leaves tables unresolved. ABI review
+comments and `build/m2c/calls/<symbol>.json` flag local declaration order,
+argument counts and nearby result register reads after calls declared void.
+These are prompts to inspect the allowed source and raw calls. A register
+read alone cannot establish a signature or authorize a shared change.
 
 ## Builds and batch verification
 
