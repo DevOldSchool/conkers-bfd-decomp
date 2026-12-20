@@ -12,7 +12,7 @@ try:
                          texture_cpu_grids, texture_cpu_particles, texture_cpu_literals,
                          texture_cpu_tables, texture_cpu_strips, texture_object_light,
                          texture_cpu_glyphs,
-                         texture_ci8_sources)
+                         texture_ci8_sources, texture_tiled_edges)
 except ModuleNotFoundError:
     import texture_assets as t
     import texture_ci8
@@ -31,6 +31,7 @@ except ModuleNotFoundError:
     import texture_object_light
     import texture_cpu_glyphs
     import texture_ci8_sources
+    import texture_tiled_edges
 
 
 def runtime_context(path: Path, rom: bytes):
@@ -149,7 +150,7 @@ def load_extended(root: Path, rom: bytes, *, excluded_indices=()) -> dict[int, t
     for module in (texture_cpu_descriptors, texture_cpu_effects, texture_cpu_grids,
                    texture_cpu_particles, texture_cpu_literals, texture_cpu_tables,
                    texture_cpu_strips, texture_object_light, texture_cpu_glyphs,
-                   texture_ci8_sources):
+                   texture_ci8_sources, texture_tiled_edges):
         for resource, contract in module.load(root, rom, entries, excluded_ids).items():
             if resource in excluded_ids:
                 raise ValueError('CPU descriptor catalog returned an already classified texture')

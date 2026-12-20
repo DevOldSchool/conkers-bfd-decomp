@@ -54,6 +54,7 @@ class TextureCatalogTests(unittest.TestCase):
             lights = mock(catalog.texture_object_light, 'load', return_value={})
             glyphs = mock(catalog.texture_cpu_glyphs, 'load', return_value={})
             sources = mock(catalog.texture_ci8_sources, 'load', return_value={})
+            edges = mock(catalog.texture_tiled_edges, 'load', return_value={})
             result = catalog.load_extended(Path('/synthetic'), rom)
             self.assertEqual(ci8.call_args.kwargs['flat_entries'], entries)
             self.assertIn(3, cpu.call_args.args[3])
@@ -65,6 +66,7 @@ class TextureCatalogTests(unittest.TestCase):
             self.assertIn(3, strips.call_args.args[3])
             self.assertIn(3, lights.call_args.args[3])
             self.assertIn(3, glyphs.call_args.args[3])
+            self.assertIn(3, edges.call_args.args[3])
             return result
 
     def test_runtime_gap_and_duplicate_consumers_use_one_physical_range(self):

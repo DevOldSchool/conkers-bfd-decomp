@@ -1,7 +1,11 @@
 # US texture reconstruction
 
-The canonical flat YAML now selects **7,137 distinct textures**. The latest
-batch adds 261 CI8 source images that rebuild byte-exact under a reviewed
+The canonical flat YAML now selects **7,281 distinct textures**. The latest
+batch adds 144 tiled-view edge tiles that the retail US game preloads only
+under a disabled flag and never draws
+([tiled-view edge record](us_tiled_view_edges.md), credited under the
+maintainer ruling of 2026-12-20) to the 7,137-texture checkpoint, which added
+261 CI8 source images that rebuild byte-exact under a reviewed
 storage contract without a recovered consumer
 ([CI8 source image record](us_texture_ci8_sources.md), credited under the
 maintainer ruling of 2026-12-20) to the 6,876-texture checkpoint, which added
@@ -13,10 +17,10 @@ Batch validation is recorded below; earlier passing checkpoints are retained.
 ## Reproducible encoder contracts and input recovery
 
 `config/texture_encoders.us.json` records the encoder choice for each of the
-7,137 selected physical streams: 6,595 use zlib raw DEFLATE and 542 use GNU gzip
+7,281 selected physical streams: 6,739 use zlib raw DEFLATE and 542 use GNU gzip
 1.12 raw DEFLATE. The first 6,865 choices were transcribed from the fully
 verified batch at the `b6a0720` checkpoint; the eleven glyph selector entries
-and the 261 CI8 source images (all zlib) were added with their own verified
+the 261 CI8 source images and the 144 tiled-view edge tiles (all zlib) were added with their own verified
 batches. They are committed source contracts, not inferred
 from the current compressor. The contract must cover exactly the selected YAML
 texture rows and match the reference ROM hash. A different compressor output
@@ -101,7 +105,8 @@ The selected families, deduplicated in this order, are:
 | Authored object light phase | 2 |
 | Glyph selector frames outside the count byte | 11 |
 | CI8 source images without a recovered consumer | 261 |
-| **Total** | **7,137** |
+| Tiled-view edge tiles, preload-only, not drawn in the retail US game | 144 |
+| **Total** | **7,281** |
 
 The tiled runtime catalog has 2,526 resources before deduplication: 1,822 CI4
 and 704 CI8 payloads. Two already have direct contracts. Only actual runtime
@@ -656,10 +661,24 @@ gzip rows of the table stay unclaimed. All 6,876 preceding contracts remain
 selected by the earlier catalogs. Details are in the
 [CI8 source image record](us_texture_ci8_sources.md).
 
+## Tiled-view edge tiles (preload-only)
+
+`scripts/texture_tiled_edges.py` runs after the CI8 source catalog and admits
+two blocks of 72 flat resources (5315..5386 and 5459..5530) that the tiled
+view preload names under `D_80038080`, a flag the retail US game only ever
+clears. No instruction interprets their pixels, so they are kept apart from
+renderer-proven coverage. The format (32x32 CI8, TMEM odd-row swap, 256-entry
+RGBA5551 TLUT at `+0x400`, top-left origin) is fixed by fail-closed texel
+equality with the seams of neighbouring tiles and with sibling view tiles that
+the renderer does decode. Under the maintainer ruling of 2026-12-20 the 144
+zlib rows add 127,911 stored and 221,184 decoded bytes from 144 PNGs; all
+7,137 preceding contracts remain selected by the earlier catalogs. Details are
+in the [tiled-view edge record](us_tiled_view_edges.md).
+
 ## Exact reconstruction
 
-All 7,137 texture source bundles round-trip to their complete original payloads.
-Default zlib level-9 compression reproduces 6,595 entries. The remaining 542
+All 7,281 texture source bundles round-trip to their complete original payloads.
+Default zlib level-9 compression reproduces 6,739 entries. The remaining 542
 select **GNU gzip 1.12 at level 9**; every selected encoder must reproduce the
 original compressed bytes before any output in the batch is replaced.
 
@@ -673,9 +692,9 @@ changes fail closed. This workflow does not support asset editing.
 `./conker texture-assets build` runs in the pinned toolchain container, which
 provides GNU gzip 1.12. Surveys and extraction retain host dispatch.
 
-Selected storage is **8,729,040 bytes**, with **14,913,584 decoded bytes**.
-The selection requires 8,593 PNGs. The flat archive has 7,358 nonoverlapping rows:
-7,137 rebuilt entries and 221 raw intervals. Decoded bytes and raw ranges
+Selected storage is **8,856,951 bytes**, with **15,134,768 decoded bytes**.
+The selection requires 8,737 PNGs. The flat archive has 7,500 nonoverlapping rows:
+7,281 rebuilt entries and 219 raw intervals. Decoded bytes and raw ranges
 receive no additional credit. (At the 6,865-texture checkpoint the selected
 Data denominator was 8,491,764 bytes; the published report has since been
 extended to the whole ROM, see [asset storage accounting](us_asset_storage_accounting.md).)
