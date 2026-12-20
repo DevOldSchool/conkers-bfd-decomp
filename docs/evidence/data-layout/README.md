@@ -260,6 +260,7 @@ record when extending the same claim.
 - [US animation-control records](us_animation_control_reconstruction.md): 82 bank-0F entries with typed routes, events, action phases and behavior instructions.
 
 - [US scene structures](us_scene_structures.md): native directories, generated alignment and bounded collision-cylinder groups.
+- [US scene cylinder terminators](us_scene_cylinder_terminators.md): count and identifier of each cylinder-table terminator record, derived from the typed group lists.
 - [US model placements](us_model_placements.md): compressed prop records and additional typed scene parameters with disjoint ownership.
 - [US spawn records](us_spawn_records.md): typed compressed scene lists with an explicitly excluded unresolved record stream.
 - [US character defaults](us_character_defaults.md): all 186 bank-11 defaults and expression streams (12,271 bytes) from typed native fields and the named `unconsumed_u8_16/31/32` bytes (RULING 3, 2026-12-20).

@@ -850,3 +850,9 @@ Scene directory/alignment and cylinder-group units use preserved source children
 under `build/assets/scene-fields/us/`. They compare disjoint regenerated ranges
 after verifying the entire actual linked scene bank. See the
 [scene structure evidence](evidence/data-layout/us_scene_structures.md).
+
+The cylinder-terminator unit (`assets/scenes/cylinder-terminators`) owns no
+source file: it regenerates the count and identifier of each cylinder-table
+terminator record from the same directory and cylinder sources and is reported
+with the scene structure units. See the
+[cylinder terminator evidence](evidence/data-layout/us_scene_cylinder_terminators.md).

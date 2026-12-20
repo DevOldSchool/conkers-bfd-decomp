@@ -698,7 +698,7 @@ SCENE_VOLUME_INPUTS += $(wildcard build/assets/scene-fields/us/model-placements/
 SCENE_VOLUME_REQUIRED_INPUTS += $(addprefix build/assets/scene-fields/us/model-placements/,manifest.json placements.json)
 SCENE_VOLUME_INPUTS += $(wildcard build/assets/scene-fields/us/scene-directories/* build/assets/scene-fields/us/scene-cylinders/*)
 SCENE_VOLUME_REQUIRED_INPUTS += $(addprefix build/assets/scene-fields/us/scene-directories/,manifest.json directories.json) $(addprefix build/assets/scene-fields/us/scene-cylinders/,manifest.json cylinders.json)
-SCENE_VOLUME_DEPS := scripts/scene_structure_codec.py scripts/scene_structure_inputs.py scripts/model_placement_codec.py scripts/model_placement_inputs.py scripts/asset_directory_codec.py scripts/scene_field_build.py scripts/scene_field_codec.py scripts/scene_volume_build.py scripts/scene_volume_codec.py scripts/asset_inputs.py scripts/model_character_alpha.py scripts/model_assets.py scripts/texture_build.py
+SCENE_VOLUME_DEPS := scripts/scene_structure_codec.py scripts/scene_structure_inputs.py scripts/scene_layout_codec.py scripts/scene_layout_inputs.py scripts/model_placement_codec.py scripts/model_placement_inputs.py scripts/asset_directory_codec.py scripts/scene_field_build.py scripts/scene_field_codec.py scripts/scene_volume_build.py scripts/scene_volume_codec.py scripts/asset_inputs.py scripts/model_character_alpha.py scripts/model_assets.py scripts/texture_build.py
 $(eval $(call ASSET_FAMILY_RULES,SCENE_VOLUME,scene-fields,SCENE_VOLUME_DEPS,scripts/scene_field_build.py build,))
 endif
 

@@ -757,7 +757,7 @@ write_if_changed(Path('build/us/animation-control/parts/asset_bank_0f.bin'),(sou
 
     def test_scene_bank_rebuilds_from_records_and_missing_sources_fail(self):
         shutil.copy(ROOT / 'scripts/build_files.py', self.root / 'scripts/build_files.py')
-        for name in ('scene_structure_codec', 'scene_structure_inputs', 'model_placement_codec', 'model_placement_inputs', 'asset_directory_codec', 'scene_volume_codec', 'scene_volume_build', 'scene_field_codec', 'model_character_alpha'):
+        for name in ('scene_structure_codec', 'scene_structure_inputs', 'scene_layout_codec', 'scene_layout_inputs', 'model_placement_codec', 'model_placement_inputs', 'asset_directory_codec', 'scene_volume_codec', 'scene_volume_build', 'scene_field_codec', 'model_character_alpha'):
             (self.root / f'scripts/{name}.py').touch()
         (self.root / 'scripts/scene_field_build.py').write_text("""from pathlib import Path
 from build_files import write_if_changed

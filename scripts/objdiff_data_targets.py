@@ -43,6 +43,7 @@ import spawn_record_inputs
 import character_defaults_inputs
 import model_placement_inputs
 import scene_structure_inputs
+import scene_layout_inputs
 import collision_control_inputs
 import animation_program_inputs
 import mp3_layout
@@ -2000,4 +2001,22 @@ def prepare_scene_structures(rom: bytes, *, output: Path) -> tuple[list[dict], l
     build_rebuilt_objects(['build/us/assets/' + scene_field_build.PART + '.o'], 'scene structures', output)
     pairs = [prepare_scene_structure_object(rom, expected, output=output, family=family)
              for family in scene_structure_inputs.FAMILIES]
+    pairs += [prepare_scene_layout_object(rom, expected, output=output, family=family)
+              for family in scene_layout_inputs.FAMILIES]
     return [unit for unit, _ in pairs], [item for _, item in pairs]
+
+
+def prepare_scene_layout_object(rom: bytes, expected: dict, *, output: Path, family: str) -> tuple[dict, dict]:
+    """A unit derived from the scene structure sources; it owns ranges but no source file."""
+    source = scene_field_build.INPUT_DIRECTORY
+    directory = ROOT / source
+    def hashes_now():
+        return scene_field_build.input_hashes(directory, expected, include_model_placements=True, include_scene_structures=True)
+    packed, _, hashes = scene_field_build.packed_bank(directory, expected, include_model_placements=True, include_scene_structures=True)
+    spans = scene_layout_inputs.encoded(directory, expected, (directory / 'backing.bin').read_bytes(), family)
+    ranges = [[expected['rom_start'] + a, expected['rom_start'] + a + len(data)] for a, data in spans]
+    return prepare_rebuilt_ranges(rom[expected['rom_start']:expected['rom_end']], expected,
+        source=source, packed=packed, fresh_spans=spans, hashes=hashes,
+        key='scene-' + family, name='scenes/' + family,
+        linked=ROOT / ('build/us/assets/' + scene_field_build.PART + '.o'), ranges=ranges,
+        read_hashes=hashes_now, output=output)
