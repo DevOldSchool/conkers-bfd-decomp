@@ -59,6 +59,7 @@ class TextureCatalogTests(unittest.TestCase):
             mips = mock(catalog.texture_mip_chain, 'load', return_value={})
             indexed = mock(catalog.texture_indexed_sources, 'load', return_value={})
             factored = mock(catalog.texture_ci8_factored, 'load', return_value={})
+            referenced = mock(catalog.texture_referenced_sources, 'load', return_value={})
             twins = mock(catalog.texture_unreferenced, 'load', return_value={})
             result = catalog.load_extended(Path('/synthetic'), rom)
             self.assertEqual(ci8.call_args.kwargs['flat_entries'], entries)
@@ -76,6 +77,7 @@ class TextureCatalogTests(unittest.TestCase):
             self.assertIn(3, mips.call_args.args[3])
             self.assertIn(3, indexed.call_args.args[3])
             self.assertIn(3, factored.call_args.args[3])
+            self.assertIn(3, referenced.call_args.args[3])
             self.assertEqual(twins.call_args.args[3][3]['runtime_resource_id'], 3)
             return result
 

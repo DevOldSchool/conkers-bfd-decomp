@@ -1,7 +1,13 @@
 # US texture reconstruction
 
-The canonical flat YAML now selects **7,470 distinct textures**. The latest
-batch adds one 64x127 CI8 source image (runtime ID 3512) that rebuilds
+The canonical flat YAML now selects **7,517 distinct textures**. The latest
+batch adds 47 images of the round-43 flat-referenced remainder that rebuild
+byte-exact under reviewed table contracts (character descriptor images, glyph
+twins, a menu heading, the full bank-1D split image 3018, padded-row and
+indexed source images, partly loaded mip chains)
+([referenced-remainder record](us_texture_referenced_sources.md), credited
+under the maintainer ruling of 2026-12-20) to the 7,470-texture checkpoint,
+which added one 64x127 CI8 source image (runtime ID 3512) that rebuilds
 byte-exact under a reviewed storage contract with no recovered consumer
 ([64x127 CI8 record](us_texture_ci8_factored.md), credited under the
 maintainer ruling of 2026-12-20) to the 7,469-texture checkpoint, which added
@@ -36,13 +42,13 @@ Batch validation is recorded below; earlier passing checkpoints are retained.
 ## Reproducible encoder contracts and input recovery
 
 `config/texture_encoders.us.json` records the encoder choice for each of the
-7,470 selected physical streams: 6,924 use zlib raw DEFLATE and 546 use GNU gzip
+7,517 selected physical streams: 6,971 use zlib raw DEFLATE and 546 use GNU gzip
 1.12 raw DEFLATE. The first 6,865 choices were transcribed from the fully
 verified batch at the `b6a0720` checkpoint; the eleven glyph selector entries
 the 261 CI8 source images and the 144 tiled-view edge tiles (all zlib), and
 the 40 unreferenced grid tiles (36 zlib, 4 gzip), the 49 regenerable mip
-chains, the 89 indexed source images and the ten proven twins and the 64x127 CI8 image
-(all zlib) were added with their own verified
+chains, the 89 indexed source images and the ten proven twins, the 64x127 CI8 image
+and the 47 referenced-remainder images (all zlib) were added with their own verified
 batches. They are committed source contracts, not inferred
 from the current compressor. The contract must cover exactly the selected YAML
 texture rows and match the reference ROM hash. A different compressor output
@@ -133,7 +139,8 @@ The selected families, deduplicated in this order, are:
 | Indexed source images with no recovered consumer (storage contract only) | 89 |
 | Unreferenced proven twins (payload equal to a consumer-classified twin) | 10 |
 | 64x127 CI8 source image with no recovered consumer (storage contract only) | 1 |
-| **Total** | **7,470** |
+| Flat-referenced remainder: descriptor, glyph-twin, heading, split, padded-row, indexed and mip-chain storage contracts | 47 |
+| **Total** | **7,517** |
 
 The tiled runtime catalog has 2,526 resources before deduplication: 1,822 CI4
 and 704 CI8 payloads. Two already have direct contracts. Only actual runtime
@@ -422,6 +429,10 @@ preserves top-left source order. The even 22-row split preserves the odd-row
 TMEM phase. The shared RGBA16 codec now accepts this explicit origin while
 retaining its previous default and exact channel/alpha checks. Resource 3018
 is excluded because its 8,064-byte payload would leave an unconsumed tail.
+It is now credited separately as one complete 64x63 image under the
+consumer's format, width and origin (rows 44-62 have no consumer; maintainer
+ruling of 2026-12-20); see the
+[referenced-remainder record](us_texture_referenced_sources.md).
 
 These contracts prove complete native storage consumption, not runtime
 activation. Every admitted payload independently round-trips through PNG and
@@ -758,10 +769,25 @@ maintainer ruling of 2026-12-20 the zlib row adds 1,152 stored and 8,640
 decoded bytes from one PNG; all 7,469 preceding contracts remain selected.
 Details are in the [64x127 CI8 record](us_texture_ci8_factored.md).
 
+`scripts/texture_referenced_sources.py` runs last in the late-module loop and
+admits 47 reviewed table rows of the round-43 flat-referenced remainder, in
+seven families: `character-descriptor-image` (15: twelve whose own model
+material decodes the complete payload when the descriptor index is selected,
+three with descriptor dimensions only), `indexed-source-image` (20, the
+unchanged `texture_indexed_sources` contract), `padded-row-source-image` (1),
+`mip-chain-storage` (3 chains that display lists load with fewer levels; every
+stored level regenerates), `cpu-glyph-twin` (4), `menu-heading-artwork` (3,
+the BATS heading) and `bank-split-full-image` (3018, all 63 rows). Each row is
+an inspected reading; the rules are guards, and a listed row that fails them
+stops the build. Under the maintainer ruling of 2026-12-20 the 47 zlib rows add
+66,080 stored and 110,720 decoded bytes from 58 PNGs; all 7,470 preceding
+contracts remain selected by the earlier catalogs. Details are in the
+[referenced-remainder record](us_texture_referenced_sources.md).
+
 ## Exact reconstruction
 
-All 7,470 texture source bundles round-trip to their complete original payloads.
-Default zlib level-9 compression reproduces 6,924 entries. The remaining 546
+All 7,517 texture source bundles round-trip to their complete original payloads.
+Default zlib level-9 compression reproduces 6,971 entries. The remaining 546
 select **GNU gzip 1.12 at level 9**; every selected encoder must reproduce the
 original compressed bytes before any output in the batch is replaced.
 
@@ -775,9 +801,9 @@ changes fail closed. This workflow does not support asset editing.
 `./conker texture-assets build` runs in the pinned toolchain container, which
 provides GNU gzip 1.12. Surveys and extraction retain host dispatch.
 
-Selected storage is **9,071,433 bytes**, with **15,552,048 decoded bytes**.
-The selection requires 9,157 PNGs. The flat archive has 7,627 nonoverlapping rows:
-7,470 rebuilt entries and 157 raw intervals. Decoded bytes and raw ranges
+Selected storage is **9,137,513 bytes**, with **15,662,768 decoded bytes**.
+The selection requires 9,215 PNGs. The flat archive has 7,653 nonoverlapping rows:
+7,517 rebuilt entries and 136 raw intervals. Decoded bytes and raw ranges
 receive no additional credit. (At the 6,865-texture checkpoint the selected
 Data denominator was 8,491,764 bytes; the published report has since been
 extended to the whole ROM, see [asset storage accounting](us_asset_storage_accounting.md).)
