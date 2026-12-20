@@ -1,11 +1,11 @@
 #include "types.h"
+#include "game_functions.h"
 
 /*
  * Reviewed source unit: src/game/game_122A40.c
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_pointer_table_runs.md
  */
 
-void func_150F55C8(void *);
 
 void func_150F5590(void *arg0) {
     s32 temp_v0;

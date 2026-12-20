@@ -1641,3 +1641,26 @@ s32 func_15033F70(s32 arg0, void *arg1) {
     }
     return 0;
 }
+
+/*
+ * This unit's .data section from 0x800841C0 to 0x80084224 plus end-of-object padding to
+ * 0x80084230 (one end fixed): the node callbacks func_15030468 calls by a node's
+ * non-zero callback byte (index 0 is unused).
+ * Evidence: docs/evidence/data-layout/game_unit_data.md
+ */
+typedef s32 (*Game5D2C0NodeCallback)(GameCoreNode *, GameCoreNodeObject *);
+s32 func_15031FC8(void *, GameCoreNodeObject *);
+Game5D2C0NodeCallback D_800841C0[] = {
+    NULL, (Game5D2C0NodeCallback)func_150D82BC, (Game5D2C0NodeCallback)func_15031E2C,
+    (Game5D2C0NodeCallback)func_15031E7C, (Game5D2C0NodeCallback)func_150F56B0,
+    (Game5D2C0NodeCallback)func_15031FC8, (Game5D2C0NodeCallback)func_1503327C,
+    (Game5D2C0NodeCallback)func_15033328, (Game5D2C0NodeCallback)func_150C73E0,
+    (Game5D2C0NodeCallback)func_150331B8, (Game5D2C0NodeCallback)func_150C8730,
+    (Game5D2C0NodeCallback)func_15033440, (Game5D2C0NodeCallback)func_150DFDD0,
+    (Game5D2C0NodeCallback)func_150334B8, (Game5D2C0NodeCallback)func_1503378C,
+    (Game5D2C0NodeCallback)func_150337E4, (Game5D2C0NodeCallback)func_15033838,
+    (Game5D2C0NodeCallback)func_150339C8, (Game5D2C0NodeCallback)func_15033AD8,
+    (Game5D2C0NodeCallback)func_150D83D8, (Game5D2C0NodeCallback)func_15033E00,
+    (Game5D2C0NodeCallback)func_150F5A54, (Game5D2C0NodeCallback)func_150333A8,
+    (Game5D2C0NodeCallback)func_15033F0C, (Game5D2C0NodeCallback)func_15033F70,
+};

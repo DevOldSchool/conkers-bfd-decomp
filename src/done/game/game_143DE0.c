@@ -221,7 +221,6 @@ s32 func_10003C40(s32, s32, s32, s32);
 void func_10004514(s32, s32, s32, s32);
 extern Game143DE0RomRange D_8002AAD0[];
 extern Game143DE0MorphAnim D_80089320[];
-extern f32 D_800A2FD4;
 extern u8 D_800BE9C0;
 
 void func_15116EA4(Game143DE0Morph *arg0) {
@@ -250,7 +249,7 @@ void func_15116EA4(Game143DE0Morph *arg0) {
         arg0->buffer = func_10003C40(size, 1, 2, 0);
         func_10004514(D_8002AAD0[bank].start, arg0->buffer, size, 1);
     }
-    position = frames * (current * D_800A2FD4);
+    position = frames * (current * 0.000015259022f);
     frame = position;
     fraction = position - frame;
     if (frames == frame) {
@@ -295,7 +294,6 @@ typedef struct Game143DE0Motion {
 
 
 extern Game143DE0Sound D_80089260[];
-extern f32 D_800A2FD8;
 f32 func_15048A70(f32, f32);
 void func_15114D24(s32, s32, s32, s16, s32, s32);
 f32 fabsf(f32);
@@ -328,7 +326,7 @@ f32 func_151172D8(Game143DE0Motion *arg0, f32 angle) {
             velocity -= magnitude * acceleration;
         }
         velocity *= damping;
-        if (fabsf(delta) < D_800A2FD8 && fabsf(velocity) < D_800A2FD8) {
+        if (fabsf(delta) < 0.01f && fabsf(velocity) < 0.01f) {
             angle = target;
             velocity = 0.0f;
         } else if (angle < 0.0f) {

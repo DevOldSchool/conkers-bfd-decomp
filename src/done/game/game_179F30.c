@@ -369,7 +369,6 @@ s32 func_1514CA80(void *arg0, s32 *arg1, s32 *arg2, s32 *arg3) {
 }
 void *func_15155FD4(s32);
 s32 func_1514CA80(void *, s32 *, s32 *, s32 *);
-extern void (*D_8008AACC)(void *);
 extern void (*D_8008AA70[])(void *);
 extern u8 *D_8008AB90[];
 extern u8 D_800A5EC0[];
@@ -402,7 +401,7 @@ s32 func_1514D15C(u8 *arg0) {
     if (actorIndex == 0 && D_800BE616 == 0) {
         func_15155780(actorIndex, 0xFF);
     }
-    D_8008AACC(arg0);
+    D_8008AA70[23](arg0);
     result = func_1514CA80(arg0, &first, &second, &third);
     mask = result;
     if (result == 0) {
@@ -1883,3 +1882,119 @@ void func_1514F5CC(Game179F30Actor *arg0) {
     packet.field_18 = 4;
     func_150C0AC0(&packet, 0xFF, 1);
 }
+
+typedef void (*Game179F30Action)(void *);
+typedef void (*Game179F30Signal)(s32);
+typedef s32 (*Game179F30Query)(s32, s32, s32);
+
+void func_150F0938(s32);
+void func_15010538(void *);
+void func_150B0C34(void *);
+void func_150F2C8C(void *);
+void func_1501214C(void *);
+extern u8 D_800A5E60[], D_800A5E64[], D_800A5E68[], D_800A5E74[], D_800A5E78[], D_800A5E7C[], D_800A5E80[], D_800A5E84[], D_800A5E88[], D_800A5E8C[], D_800A5E90[], D_800A5E94[], D_800A5E98[], D_800A5E9C[], D_800A5EA0[], D_800A5EA4[], D_800A5EA8[], D_800A5EAC[], D_800A5EB0[], D_800A5EB4[], D_800A5EB8[], D_800A5EBC[];
+extern Game179F30DispatchEntry D_800A5EF4, D_800A5EFC, D_800A5F04, D_800A5F0C, D_800A5F14, D_800A5F1C, D_800A5F24, D_800A5F2C, D_800A5F34, D_800A5F3C, D_800A5F44, D_800A5F4C, D_800A5F54, D_800A5F5C, D_800A5F64, D_800A5F6C, D_800A5F74, D_800A5F7C, D_800A5F84, D_800A5F8C, D_800A5F94, D_800A5F9C, D_800A5FA4, D_800A5FAC, D_800A5FB4, D_800A5FBC, D_800A5FC4, D_800A5FCC;
+
+/*
+ * This unit's complete .data section, 0x8008AA70-0x8008AC58 plus end-of-object
+ * padding to 0x8008AC60: a 58-entry action table (the index lists in .rodata
+ * reach 57; func_1514D15C calls entry 23 directly), signal and query tables,
+ * 22 pointers to index lists in .rodata and 28 pointers to dispatch entries
+ * in .rodata. game_50D80 also reads D_8008ABE8.
+ * Evidence: docs/evidence/data-layout/game_unit_data.md
+ */
+Game179F30Action D_8008AA70[] = {
+    NULL,
+    (Game179F30Action)func_1514E00C,
+    (Game179F30Action)func_1514E194,
+    (Game179F30Action)func_1514E31C,
+    (Game179F30Action)func_1514E5B8,
+    (Game179F30Action)func_1514E668,
+    (Game179F30Action)func_1514E508,
+    (Game179F30Action)func_1514E718,
+    (Game179F30Action)func_1514E7C8,
+    (Game179F30Action)func_1514E824,
+    (Game179F30Action)func_1514D9F4,
+    (Game179F30Action)func_1514D96C,
+    (Game179F30Action)func_1514D64C,
+    (Game179F30Action)func_1514DB58,
+    (Game179F30Action)func_1514DE50,
+    (Game179F30Action)func_1514DFD0,
+    (Game179F30Action)func_1514D564,
+    (Game179F30Action)func_1514DA38,
+    (Game179F30Action)func_1514DAA4,
+    (Game179F30Action)func_1514DB18,
+    (Game179F30Action)func_1514DB64,
+    (Game179F30Action)func_1514DE88,
+    (Game179F30Action)func_1514DB98,
+    (Game179F30Action)func_1514EE70,
+    (Game179F30Action)func_1514DD2C,
+    (Game179F30Action)func_1514DD4C,
+    (Game179F30Action)func_1514DD6C,
+    (Game179F30Action)func_1514DD8C,
+    (Game179F30Action)func_1514EECC,
+    (Game179F30Action)func_1514F110,
+    (Game179F30Action)func_150F0938,
+    (Game179F30Action)func_1514DDAC,
+    (Game179F30Action)func_1514DDCC,
+    (Game179F30Action)func_1514DDEC,
+    (Game179F30Action)func_1514DE38,
+    (Game179F30Action)func_1514DE44,
+    (Game179F30Action)func_1514F308,
+    (Game179F30Action)func_1514DE0C,
+    (Game179F30Action)func_1514DC84,
+    (Game179F30Action)func_1514F3CC,
+    (Game179F30Action)func_1514DE2C,
+    (Game179F30Action)func_1514DC98,
+    (Game179F30Action)func_1514DC38,
+    (Game179F30Action)func_1514DBB8,
+    (Game179F30Action)func_1514F44C,
+    func_15010538,
+    (Game179F30Action)func_1514F4A8,
+    (Game179F30Action)func_1514F4D8,
+    (Game179F30Action)func_1514F508,
+    (Game179F30Action)func_1514F568,
+    (Game179F30Action)func_1514F590,
+    func_150B0C34,
+    (Game179F30Action)func_1514F5CC,
+    func_150F2C8C,
+    func_1501214C,
+    (Game179F30Action)func_1514DC5C,
+    (Game179F30Action)func_1514F538,
+    (Game179F30Action)func_1514D978,
+};
+Game179F30Signal D_8008AB58[] = {
+    (Game179F30Signal)func_1514E830,
+    (Game179F30Signal)func_1514E850,
+    (Game179F30Signal)func_1514E87C,
+};
+Game179F30Query D_8008AB64[] = {
+    (Game179F30Query)func_1514E89C,
+    (Game179F30Query)func_1514E920,
+    (Game179F30Query)func_1514E9DC,
+    (Game179F30Query)func_1514E9FC,
+    (Game179F30Query)func_1514EA1C,
+    (Game179F30Query)func_1514EB6C,
+    (Game179F30Query)func_1514F130,
+    (Game179F30Query)func_1514EB8C,
+    NULL,
+    NULL,
+    NULL,
+};
+u8 *D_8008AB90[] = {
+    D_800A5E64, D_800A5E68, D_800A5E74, D_800A5E60,
+    D_800A5E78, D_800A5E7C, D_800A5E80, D_800A5E84,
+    D_800A5E88, D_800A5E8C, D_800A5E90, D_800A5E94,
+    D_800A5E98, D_800A5E9C, D_800A5EA0, D_800A5EA4,
+    D_800A5EA8, D_800A5EAC, D_800A5EB0, D_800A5EB4,
+    D_800A5EB8, D_800A5EBC,
+};
+Game179F30DispatchEntry *D_8008ABE8[] = {
+    &D_800A5FCC, &D_800A5FC4, &D_800A5FBC, &D_800A5FAC,
+    &D_800A5FA4, &D_800A5FB4, &D_800A5F9C, &D_800A5F94,
+    &D_800A5F2C, &D_800A5F34, &D_800A5F3C, &D_800A5F4C,
+    &D_800A5F7C, &D_800A5F84, &D_800A5F8C, &D_800A5F74,
+    &D_800A5F54, &D_800A5F5C, &D_800A5F44, &D_800A5F64,
+    &D_800A5F6C, &D_800A5F24, &D_800A5F1C, &D_800A5F14,
+    &D_800A5F0C, &D_800A5F04, &D_800A5EFC, &D_800A5EF4,
+};

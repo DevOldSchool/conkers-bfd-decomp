@@ -38,7 +38,6 @@ s32 func_1518ABD0(void *, void *, u8);
  */
 void *D_80088750 = NULL;
 extern s32 D_80082FA4;
-extern f32 D_8009FE70;
 extern struct108 *D_800DBFF0;
 
 void func_150BABE0(u8 *arg0, u8 arg1, u8 arg2) {
@@ -51,7 +50,7 @@ void func_150BABE0(u8 *arg0, u8 arg1, u8 arg2) {
     void *created;
     f32 scale;
 
-    angle = (s32)(D_800DBFF0[D_80082FA4].unk380 * D_8009FE70);
+    angle = (s32)(D_800DBFF0[D_80082FA4].unk380 * 0.7111111f);
     if (arg0 == NULL) {
         return;
     }
@@ -140,8 +139,6 @@ typedef union GameBAFECAngle { s16 value; u8 byte[2]; } GameBAFECAngle;
 void *func_10022EC0(void *, const void *, u32);
 void *func_15130374(s32, u8, s32, u8, s32);
 f32 func_150ADA68(void);
-extern f32 D_8009FE74;
-extern f32 D_8009FE78;
 
 s32 func_150BAFEC(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4, s32 arg5, s32 arg6, s32 arg7,
                   s32 arg8, s32 arg9, s32 arg10, s32 arg11, s32 arg12, s32 arg13, s32 arg14) {
@@ -204,8 +201,8 @@ s32 func_150BAFEC(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4, s32 arg5, s3
     packet.width = 0x16;
     packet.height = 0xB;
     packet.count = 1;
-    packet.factor = D_8009FE74;
-    extra = D_8009FE78;
+    packet.factor = 1.02f;
+    extra = 0.95f;
     created = func_15130374((s32)&packet, 0, 4, arg14, 1);
     if (created != NULL) {
         func_10022EC0((u8 *)created + 0xA8, &extra, 4);

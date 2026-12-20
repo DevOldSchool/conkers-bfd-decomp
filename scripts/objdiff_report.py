@@ -33,6 +33,7 @@ except ModuleNotFoundError:
     import rzip_archive
 import objdiff
 import objdiff_candidate
+import objdiff_game_candidate
 import objdiff_data_targets
 import objdiff_storage
 import objdiff_snapshot
@@ -398,6 +399,239 @@ def canonical_debugger_candidates(units: list[dict], configs: list[dict]) -> Non
         unit['base_sha256'] = objdiff_targets.sha256(path)
 
 
+def game_c_only_layout(unit: dict, raw: bytes, manifest: dict, functions: dict) -> tuple | None:
+    """Linked pieces of a C-only GAME candidate, or None when a range is not linked from this source.
+
+    A unit that still holds ``GLOBAL_ASM`` is compared from a compile without
+    the assembly. Its ``.rodata`` is unsplit and its ``.text`` lacks the
+    assembly functions, so each reviewed placement becomes one piece of the
+    candidate section and each registered function one piece of ``.text``.
+    The verifier then proves that these candidate bytes equal the linked image.
+    """
+    linked = 'build/game-integrated/us/' + unit['source'].removesuffix('.c') + '.o'
+    if not (ROOT / linked).is_file():
+        return None
+    digest = objdiff_targets.sha256(ROOT / linked)
+    prefix = Path(unit['source']).stem.removeprefix('game_').lower()
+    pieces = {}
+    for span in unit['data_ranges']:
+        placed = manifest['by_placement'].get((span['start'], span.get('output')))
+        if (placed is None or span.get('kind') != 'external_payload' or span.get('linker_mode') != 'INFO'
+                or placed.get('kind') != 'source' or placed['size'] != span['size']
+                or placed['sha256'] != span['sha256'] or placed['input_selector'] != span['input_selector']
+                or placed['object'] != linked or placed['object_sha256'] != digest):
+            return None
+        section = span['section']
+        if section in ('.data', '.rodata'):
+            offset = 0
+        else:
+            offset = int(section.rsplit('_', 1)[-1], 16) if section.startswith(f'.rodata.{prefix}_') else -1
+            if section != f'.rodata.{prefix}_{offset:x}':
+                return None
+            section = '.rodata'
+        pieces.setdefault(section, []).append((offset, span['size'], span['start']))
+    obj = objdiff_candidate.Elf(raw)
+    if '.text' not in obj.names:
+        return None  # every function is still assembly: nothing addresses the data
+    text = obj.names.index('.text')
+    low, high = objdiff_targets.origin('game') + unit['start'], objdiff_targets.origin('game') + unit['end']
+    pieces['.text'] = [(value, functions[name][1], functions[name][0])
+                       for name, value, _, info, _, section in obj.symbols
+                       if section == text and info & 15 != 3 and name in functions
+                       and low <= functions[name][0] < high]
+    return objdiff_game_candidate.Layout(pieces), {linked: digest}
+
+
+def canonical_game_candidates(units: list[dict], configs: list[dict]) -> None:
+    """Expose anonymous IDO literals, switch tables and statics of GAME source owners.
+
+    A completed source whose every data range is a linked range of the
+    verified GAME data image is compared through a copy of its integrated
+    object. A source that still holds ``GLOBAL_ASM`` is compared through a copy
+    of its C-only candidate, when every one of its data ranges is linked from
+    that source's integrated object. Names are linked placement addresses;
+    extents and destinations come from the candidate's own relocations
+    (scripts/objdiff_game_candidate.py). Either copy must reproduce the linked
+    image bytes. An owner the discovery cannot describe keeps its actual base
+    and earns no native credit; the reason is recorded as
+    ``comparison_copy_error``. Completion is not changed.
+    """
+    image_path = 'build/game-integrated/us/game.data.bin'
+    image = manifest = functions = None
+    for unit, config in zip(units, configs, strict=True):
+        ranges = unit.get('data_ranges') or []
+        if not (unit.get('overlay') == 'game' and unit.get('kind') == 'source' and ranges
+                and unit.get('base_path')):
+            continue
+        completed = bool(unit.get('complete') and unit.get('data_completion_verified')
+                         and unit.get('candidate_origin') == 'actual_build_object')
+        if not completed and (unit.get('complete') or unit.get('candidate_origin') != 'C_only_assembly_excluded'):
+            continue
+        if image is None:
+            import link_game_data
+            manifest = link_game_data.load_manifest(ROOT)
+            manifest['by_placement'] = {(r['start'], r['output']): r for r in manifest['ranges']
+                                        if r['provenance'] == 'linked'}
+            image = (ROOT / image_path).read_bytes()
+            if (manifest['image']['path'] != image_path or not manifest['image']['matches_rom']
+                    or hashlib.sha256(image).hexdigest() != manifest['image']['sha256']):
+                raise ValueError('GAME comparison copies require the verified linked data image')
+        raw_path = OUTPUT / unit['base_path']
+        raw = raw_path.read_bytes()
+        proof_inputs = {image_path: manifest['image']['sha256']}
+        if completed:
+            if unit.get('linked_inputs', {}).get(image_path) != manifest['image']['sha256']:
+                raise ValueError('GAME comparison copy requires the fresh linked data image proof')
+            linked = 'build/game-integrated/us/' + unit['source'].removesuffix('.c') + '.o'
+            if unit['linked_inputs'].get(linked) != hashlib.sha256(raw).hexdigest():
+                raise ValueError('GAME comparison copy requires the actual integrated object')
+            bases = {'.text': objdiff_targets.origin('game') + unit['start']}
+            extents = {}
+            for span in ranges:
+                if (span['section'] in bases or span.get('kind') != 'external_payload'
+                        or span.get('linker_mode') != 'INFO' or not span.get('data_completion_verified')):
+                    raise ValueError('GAME comparison copy requires one verified placement per section')
+                bases[span['section']] = span['start']
+                extents[span['section']] = span['size']
+            layout = objdiff_game_candidate.Layout.placed(bases, extents)
+            origin = 'integrated_object'
+        else:
+            if functions is None:
+                functions = objdiff_data_targets.registered_game_function_symbols(
+                    ROOT, code_start=objdiff_targets.origin('game'), code_size=0x1000000)
+            try:
+                described = game_c_only_layout(unit, raw, manifest, functions)
+            except objdiff_candidate.AnnotationError as error:
+                unit['comparison_copy_error'] = str(error)
+                continue
+            if described is None:
+                continue
+            layout, source_proof = described
+            proof_inputs.update(source_proof)
+            origin = 'c_only_candidate'
+        try:
+            canonical, proof = objdiff_game_candidate.canonicalize(raw, layout)
+            if canonical == raw:
+                continue
+            proof['semantic_verification'] = objdiff_game_candidate.verify(
+                raw, canonical, layout, image, manifest['image']['vram_start'])
+        except objdiff_candidate.AnnotationError as error:
+            unit['comparison_copy_error'] = str(error)
+            continue
+        directory = OUTPUT / 'owned' / unit['key']
+        directory.mkdir(parents=True, exist_ok=True)
+        path = directory / 'base.o'
+        path.write_bytes(canonical)
+        unit['comparison_copy'] = {'raw_base_path': unit['base_path'], 'candidate': origin,
+                                   'raw_base_sha256': hashlib.sha256(raw).hexdigest(),
+                                   'proof_inputs': proof_inputs, **proof}
+        unit['base_path'] = config['base_path'] = path.relative_to(OUTPUT).as_posix()
+        unit['base_sha256'] = objdiff_targets.sha256(path)
+
+
+def canonical_game_sdk_candidates(units: list[dict], configs: list[dict]) -> None:
+    """Name the unnamed statics and constants of linked GAME SDK members.
+
+    Runs after the reviewed SDK literal owners got their copies and leaves
+    those alone. A member qualifies when its data ranges are verified linked
+    ranges of the GAME data image; its archive object is copied and checked
+    against that image exactly as a completed source's object is.
+    """
+    image_path = 'build/game-integrated/us/game.data.bin'
+    image = manifest = None
+    for unit, config in zip(units, configs, strict=True):
+        ranges = unit.get('data_ranges') or []
+        if not (unit.get('overlay') == 'game' and unit.get('kind') == 'sdk' and ranges
+                and unit.get('complete') and unit.get('data_completion_verified')
+                and unit.get('base_path') and 'comparison_copy' not in unit):
+            continue
+        if image is None:
+            import link_game_data
+            manifest = link_game_data.load_manifest(ROOT)
+            image = (ROOT / image_path).read_bytes()
+            if (manifest['image']['path'] != image_path or not manifest['image']['matches_rom']
+                    or hashlib.sha256(image).hexdigest() != manifest['image']['sha256']):
+                raise ValueError('GAME comparison copies require the verified linked data image')
+        if unit.get('linked_inputs', {}).get(image_path) != manifest['image']['sha256']:
+            raise ValueError('GAME comparison copy requires the fresh linked data image proof')
+        raw = (OUTPUT / unit['base_path']).read_bytes()
+        bases = {'.text': objdiff_targets.origin('game') + unit['start']}
+        extents = {}
+        try:
+            for span in ranges:
+                if (span['section'] in bases or span.get('linker_mode') != 'INFO'
+                        or not span.get('data_completion_verified')):
+                    raise objdiff_candidate.AnnotationError('SDK member needs one verified placement per section')
+                bases[span['section']] = span['start']
+                extents[span['section']] = span['size']
+            layout = objdiff_game_candidate.Layout.placed(bases, extents)
+            canonical, proof = objdiff_game_candidate.canonicalize(raw, layout)
+            if canonical == raw:
+                continue
+            proof['semantic_verification'] = objdiff_game_candidate.verify(
+                raw, canonical, layout, image, manifest['image']['vram_start'])
+        except objdiff_candidate.AnnotationError as error:
+            unit['comparison_copy_error'] = str(error)
+            continue
+        directory = OUTPUT / 'owned' / unit['key']
+        directory.mkdir(parents=True, exist_ok=True)
+        path = directory / 'base.o'
+        path.write_bytes(canonical)
+        unit['comparison_copy'] = {'raw_base_path': unit['base_path'], 'candidate': 'archive_member',
+                                   'raw_base_sha256': hashlib.sha256(raw).hexdigest(),
+                                   'proof_inputs': {image_path: manifest['image']['sha256']}, **proof}
+        unit['base_path'] = config['base_path'] = path.relative_to(OUTPUT).as_posix()
+        unit['base_sha256'] = objdiff_targets.sha256(path)
+
+
+def canonical_main_candidates(units: list[dict], configs: list[dict]) -> None:
+    """Expose anonymous IDO switch tables and statics of completed main sources.
+
+    A completed main source (no ``GLOBAL_ASM``) is compared through a copy of
+    its actual build object, named as for GAME owners. Its reviewed data ranges
+    lie in the main image, which is the ROM itself (vram = 0x80000000 + ROM
+    offset), so the copy must reproduce the checksum-validated ROM bytes at
+    those ranges; switch tables hold the 0x10000000 execution alias of the
+    code. Completion is not changed: ROM-backed main data stays incomplete.
+    """
+    rom = None
+    for unit, config in zip(units, configs, strict=True):
+        ranges = unit.get('data_ranges') or []
+        if not (unit.get('overlay') == 'main' and unit.get('kind') == 'source' and ranges
+                and unit.get('source', '').startswith('src/done/main/')
+                and unit.get('candidate_origin') == 'actual_build_object' and unit.get('base_path')):
+            continue
+        if rom is None:
+            rom = main_private_data.validated_rom(ROOT)
+        raw = (OUTPUT / unit['base_path']).read_bytes()
+        bases = {'.text': 0x10000000 + unit['start']}
+        extents = {}
+        try:
+            for span in ranges:
+                if span['section'] in bases:
+                    raise objdiff_candidate.AnnotationError('two main data ranges share a section')
+                bases[span['section']] = span['start']
+                extents[span['section']] = span['size']
+            # The main link stores switch-table addends for the 0x10000000 alias.
+            layout = objdiff_game_candidate.Layout.placed(bases, extents, code_bias=0x90000000)
+            canonical, proof = objdiff_game_candidate.canonicalize(raw, layout)
+            if canonical == raw:
+                continue
+            proof['semantic_verification'] = objdiff_game_candidate.verify(raw, canonical, layout, rom, 0x80000000)
+        except objdiff_candidate.AnnotationError as error:
+            unit['comparison_copy_error'] = str(error)
+            continue
+        directory = OUTPUT / 'owned' / unit['key']
+        directory.mkdir(parents=True, exist_ok=True)
+        path = directory / 'base.o'
+        path.write_bytes(canonical)
+        unit['comparison_copy'] = {'raw_base_path': unit['base_path'], 'candidate': 'actual_build_object',
+                                   'raw_base_sha256': hashlib.sha256(raw).hexdigest(),
+                                   'proof_inputs': {'rom_sha1': hashlib.sha1(rom).hexdigest()}, **proof}
+        unit['base_path'] = config['base_path'] = path.relative_to(OUTPUT).as_posix()
+        unit['base_sha256'] = objdiff_targets.sha256(path)
+
+
 # Each owner has a full literal-section ROM proof and candidate-only instruction
 # evidence. Unsupported branch-crossing loads and coefficient-array addressing
 # remain outside this list; see docs/evidence/data-layout/us_sdk_literal_symbols.md.
@@ -680,9 +914,12 @@ def prepare(*, fresh: bool = False) -> None:
     data_coverage['asset_candidates'] = asset_candidates
     grouped, grouped_config = objdiff_ownership.group_units(built + data_built, units + data_config, ROOT, OUTPUT)
     canonical_debugger_candidates(grouped, grouped_config)
+    canonical_game_candidates(grouped, grouped_config)
+    canonical_main_candidates(grouped, grouped_config)
     annotate_sdk_literal_candidates(grouped, grouped_config)
     objdiff_sdk_metadata.repair_vi_candidates(grouped, grouped_config, ROOT, OUTPUT)
     objdiff_sdk_pointers.prepare_candidates(grouped, grouped_config, ROOT, OUTPUT)
+    canonical_game_sdk_candidates(grouped, grouped_config)
     coverage = {'scope': 'US main/game/debugger CPU code, initialized data and all bounded font/flat/indexed asset storage; unassigned ROM regions, CPU archive backing, BSS and RSP excluded',
                 'mapped_code_bytes': sum(u['code_bytes'] for u in built),
                 'expected_code_bytes': sum(u['report_code_bytes'] for u in built),
@@ -929,6 +1166,8 @@ def generate(binary: Path, *, fresh: bool = False) -> int:
                   'completion_notes': completion_notes,
                   'comparison_copies': {u['key']: u['comparison_copy'] for u in coverage['units']
                                         if 'comparison_copy' in u},
+                  'comparison_copy_errors': {u['key']: u['comparison_copy_error'] for u in coverage['units']
+                                             if 'comparison_copy_error' in u},
                   'compile_errors': coverage['compile_errors'],
                   'existing_progress': state.summary(state.validate_project()[1])['code_bytes']['regions']['us'],
                   'measures': report['measures']}

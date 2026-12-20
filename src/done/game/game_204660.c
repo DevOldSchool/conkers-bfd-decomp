@@ -770,3 +770,17 @@ void func_151D87AC(void *arg0) {
     func_151D8764(arg0);
     func_15147928(arg0);
 }
+
+/*
+ * This unit's complete .data section, 0x8008FCA0-0x8008FCB4 plus end-of-object
+ * padding to 0x8008FCC0: the test table indexed by the byte at 0x2C, the
+ * message table and the packet table, all holding this unit's functions.
+ * Evidence: docs/evidence/data-layout/game_unit_data.md
+ */
+s32 (*D_8008FCA0[])(void *) = { func_151D75C4 };
+void (*D_8008FCA4[])(void *, s32, u8) = { (void (*)(void *, s32, u8))func_151D7538 };
+s32 (*D_8008FCA8[])(void *) = {
+    (s32 (*)(void *))func_151D7724,
+    func_151D7770,
+    func_151D779C,
+};

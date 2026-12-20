@@ -326,3 +326,10 @@ s32 func_1510FE30(Game13BB20Node *arg0) {
     }
     return 0;
 }
+
+/*
+ * This unit's complete .data section, four flag bytes at 0x80089120 plus
+ * alignment to 0x80089130. game_71820 and game_157840 also use them.
+ * Evidence: docs/evidence/data-layout/game_unit_data.md
+ */
+u8 D_80089120[4] = { 1, 1, 1, 1 };

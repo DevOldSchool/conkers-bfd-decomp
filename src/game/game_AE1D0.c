@@ -262,3 +262,19 @@ s32 func_15081574(s32 arg0, f32 arg1, f32 arg2, void **arg3, s32 arg4, s32 arg5)
     }
     return 0;
 }
+
+/* Collision spheres in this unit's .rodata; D_8009CBCC holds their counts. */
+extern GameAE1D0Sphere D_8009BD8C[], D_8009BDD4[], D_8009BDFC[], D_8009BFA0[];
+extern GameAE1D0Sphere D_8009C114[], D_8009C288[], D_8009C3E8[], D_8009C598[];
+extern GameAE1D0Sphere D_8009C66C[], D_8009C810[], D_8009C948[], D_8009CA58[];
+
+/*
+ * This unit's complete .data section, 0x80086C60-0x80086C90: the twelve
+ * sphere lists func_15080D20 and func_1508114C index in step with D_8009CBCC.
+ * Evidence: docs/evidence/data-layout/game_unit_data.md
+ */
+GameAE1D0Sphere *D_80086C60[] = {
+    D_8009BD8C, D_8009BDFC, D_8009C3E8, D_8009C598,
+    D_8009C288, D_8009C66C, D_8009C810, D_8009C948,
+    D_8009BFA0, D_8009BDD4, D_8009CA58, D_8009C114,
+};

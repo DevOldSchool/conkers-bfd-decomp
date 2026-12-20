@@ -1,4 +1,8 @@
 #include "types.h"
+#ifndef F3DEX_GBI_2
+#define F3DEX_GBI_2
+#endif
+#include <PR/mbi.h>
 #include "game_functions.h"
 
 /*
@@ -181,7 +185,6 @@ s32 func_15142E24(s32, s32, s32, s32, s32, s32, s32, u8, s32, u8 *, s32);
 void *func_15142FBC(void *, s32, s32, u8 *);
 void *func_15095760(void *, Game19A8B0Sprite *);
 
-#define _SHIFTL(v, s, w) ((u32)(((u32)(v) & ((0x01 << (w)) - 1)) << (s)))
 #if 0 /* CONKER_DEFERRED_CANDIDATE func_1516D738 CURRENT (2078) */
 Game19A8B0Command *func_1516D738(Game19A8B0Command *arg0, Game19A8B0Motion *arg1, s32 arg2) {
     struct {
@@ -742,10 +745,10 @@ typedef struct Game19A8B0Table {
     u8 value[11];
 } Game19A8B0Table;
 
-extern const Game19A8B0Table D_8008CBC4;
-extern const Game19A8B0Table D_8008CBD0;
-extern const Game19A8B0Table D_8008CBDC;
-extern const Game19A8B0Table D_8008CBE8;
+extern Game19A8B0Table D_8008CBC4;
+extern Game19A8B0Table D_8008CBD0;
+extern Game19A8B0Table D_8008CBDC;
+extern Game19A8B0Table D_8008CBE8;
 void func_1516F94C(s32, s32);
 
 s32 func_1516F024(Game19A8B0Motion *arg0) {
@@ -1114,9 +1117,9 @@ typedef struct Game19A8B0Color3 {
     u8 value[3][3];
 } Game19A8B0Color3;
 
-extern const Game19A8B0Float3 D_8008CBF4;
-extern const Game19A8B0Float3 D_8008CC00;
-extern const Game19A8B0Color3 D_8008CC0C;
+extern Game19A8B0Float3 D_8008CBF4;
+extern Game19A8B0Float3 D_8008CC00;
+extern Game19A8B0Color3 D_8008CC0C;
 extern f32 D_800A6E84;
 
 #if 0 /* CONKER_DEFERRED_CANDIDATE func_151700D8 CURRENT (1181) */
@@ -1312,3 +1315,44 @@ void func_151709B4(s32 arg0, s32 arg1, s32 arg2, s32 arg3, f32 arg4, u8 arg5, s3
         func_1516D4E8(sx, sy, sz, 0x2F, 0, 0xFF, 0xFF, 0xFF, 0, 0xFF, 0, 0, 7, vx >> 8, vx & 0xFF, vz >> 8, vz & 0xFF, 0, 0, 0, 0, 0, 0, 0x200, 0x200, 0x28, vy, 0, 0, arg5, arg6);
     }
 }
+
+/*
+ * This unit's complete .data section, 0x8008CB70-0x8008CC15 plus end-of-object padding to 0x8008CC20.
+ * Evidence: docs/evidence/data-layout/game_unit_data.md
+ * The two display lists are the start and end lists of this unit's entries in game_1944C0's table.
+ * The byte tables and vectors after the callback table are copied whole into the frames of
+ * func_1516F024 and func_151700D8, the code IDO emits for local initializers.
+ */
+extern Gfx D_800873D0[];
+extern Gfx D_80087408[];
+
+Gfx D_8008CB70[] = {
+    gsSPDisplayList(D_800873D0),
+    gsDPSetCombineLERP(PRIMITIVE, ENVIRONMENT, TEXEL0, ENVIRONMENT, PRIMITIVE, 0, TEXEL0, 0,
+                       PRIMITIVE, ENVIRONMENT, TEXEL0, ENVIRONMENT, PRIMITIVE, 0, TEXEL0, 0),
+    gsDPSetRenderMode(G_RM_AA_ZB_XLU_SURF, G_RM_AA_ZB_XLU_SURF2),
+    gsSPEndDisplayList(),
+};
+
+Gfx D_8008CB90[] = {
+    gsSPDisplayList(D_80087408),
+    gsSPEndDisplayList(),
+};
+s32 (*D_8008CBA0[])(Game19A8B0Motion *) = {
+    func_1516E8CC,
+    func_1516ECAC,
+    func_1516F024,
+    func_1516F9C4,
+    (s32 (*)(Game19A8B0Motion *))func_1516FBCC,
+    func_1516FD50,
+    func_151707E0,
+    (s32 (*)(Game19A8B0Motion *))func_1516A648,
+    (s32 (*)(Game19A8B0Motion *))func_150BF0F4,
+};
+Game19A8B0Table D_8008CBC4 = { { 250, 250, 235, 235, 250, 250, 220, 210, 210, 220, 210 } };
+Game19A8B0Table D_8008CBD0 = { { 16, 7, 7, 7, 20, 8, 40, 40, 40, 20, 20 } };
+Game19A8B0Table D_8008CBDC = { { 255, 255, 255, 255, 190, 170, 120, 200, 60, 120, 200 } };
+Game19A8B0Table D_8008CBE8 = { { 8, 2, 10, 1, 8, 10, 255, 10, 2, 255, 10 } };
+Game19A8B0Float3 D_8008CBF4 = { { 143.0f, 30.0f, 30.0f } };
+Game19A8B0Float3 D_8008CC00 = { { 571.0f, 130.0f, 130.0f } };
+Game19A8B0Color3 D_8008CC0C = { { { 134, 106, 60 }, { 200, 190, 180 }, { 255, 210, 128 } } };

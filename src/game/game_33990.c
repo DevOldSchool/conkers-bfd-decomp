@@ -551,3 +551,17 @@ void func_15007778(void) {
         D_800BE3D8[i] = -1;
     } while (++i < 4);
 }
+
+/*
+ * This unit's .data section, 0x80082BB0-0x80082BC1 plus end-of-object padding to 0x80082BD0.
+ * D_80082BB4 is also read by game_48FD0, and D_80082BBC and D_80082BC0 by game_20BDA0.
+ * Evidence: docs/evidence/data-layout/game_unit_data.md
+ */
+extern Game33990Slot D_800BE2F2[];
+/* Unreferenced by native code: the byte 0xFF and three zero bytes. */
+u8 D_80082BB0[4] = { 0xFF, 0, 0, 0 };
+s8 D_80082BB4 = 0;
+/* Unreferenced by native code: one zero word. */
+u8 D_80082BB8[4] = { 0 };
+Game33990Slot *D_80082BBC = D_800BE2F2;
+u8 D_80082BC0 = 0;

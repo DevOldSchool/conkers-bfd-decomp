@@ -21,8 +21,12 @@ typedef struct {
 } Game770F0IndexCycle;
 
 f32 func_10026530(f32);
-extern Game770F0IndexCycle D_80085FF0;
-extern f32 D_80099090;
+/*
+ * This unit's .data from 0x80085FF0 to 0x80086000: the next-axis cycle {1, 2, 0} that
+ * func_15049CB8 copies when it picks the largest diagonal element.
+ * Evidence: docs/evidence/data-layout/game_unit_data.md
+ */
+Game770F0IndexCycle D_80085FF0 = { { 1, 2, 0 } };
 
 void func_15049CB8(f32 matrix[4][4], f32 *result) {
     f32 root;
@@ -31,7 +35,7 @@ void func_15049CB8(f32 matrix[4][4], f32 *result) {
     s32 k;
 
     root = matrix[0][0] + matrix[1][1] + matrix[2][2] + 1.0f;
-    if (D_80099090 < root) {
+    if (0.01f < root) {
         f32 scale;
 
         root = func_10026530(root);
@@ -66,21 +70,19 @@ void func_15049CB8(f32 matrix[4][4], f32 *result) {
 /* Call context: func_15048360: unique active project prototype */
 f32 func_15047D60(f32);
 f32 func_15048360(f32);
-extern f32 D_80099094;
-extern f32 D_80099098;
 
 void func_15049EDC(f32 *q0, f32 *q1, f32 t, f32 *out) {
     f32 dot;
     f32 inv;
 
     dot = q0[0] * q1[0] + q0[1] * q1[1] + q0[2] * q1[2] + q0[3] * q1[3];
-    if (dot < D_80099094) {
+    if (dot < -0.99999f) {
         inv = 1.0f - t;
         out[0] = inv * q0[0] - q1[0] * t;
         out[1] = inv * q0[1] - q1[1] * t;
         out[2] = inv * q0[2] - q1[2] * t;
         out[3] = inv * q0[3] - q1[3] * t;
-    } else if (dot <= D_80099098) {
+    } else if (dot <= 0.99999f) {
         f32 angleA;
         f32 angleB;
         f32 sinTheta;

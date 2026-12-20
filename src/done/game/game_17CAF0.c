@@ -2109,3 +2109,10 @@ s32 func_15154A88(u8 *arg0) {
     *(f32 *)(arg0 + 0x28) += *(f32 *)(arg0 + 0x58) * D_800BE9A4;
     return 1;
 }
+
+/*
+ * This unit's complete .data section, a one-entry color callback table at
+ * 0x8008AC60 plus end-of-object padding to 0x8008AC70.
+ * Evidence: docs/evidence/data-layout/game_unit_data.md
+ */
+void (*D_8008AC60[])(Game17CAF0Color *) = { func_15152ABC };

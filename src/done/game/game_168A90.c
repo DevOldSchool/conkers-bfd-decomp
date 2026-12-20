@@ -1,5 +1,9 @@
 #include "types.h"
 #include "game_functions.h"
+#ifndef F3DEX_GBI_2
+#define F3DEX_GBI_2
+#endif
+#include <PR/mbi.h>
 
 /*
  * Reviewed source unit: src/game/game_168A90.c
@@ -122,7 +126,7 @@ void func_1513B798(void *arg0) {
         func_1516972C(arg0);
     }
 }
-typedef struct {
+typedef struct Game168A90RenderState {
     u8 pad0[0x10];
     u8 flags;
     u8 pad11;
@@ -133,7 +137,7 @@ typedef struct {
 
 typedef s32 (*Game168A90RenderCallback)(void *, s16);
 
-typedef struct {
+typedef struct Game168A90Command {
     u32 word0;
     u32 word1;
 } Game168A90Command;
@@ -346,3 +350,64 @@ s32 func_1513BEB0(u8 *arg0) {
     }
     return 1;
 }
+
+extern Mtx D_80089470;
+s32 func_15108AB4(u8 *);
+s32 func_15108C38(u8 *);
+s32 func_150F2480(u8 *);
+s32 func_15108D24(u8 *, s32);
+s32 func_151BA084(void *, s16);
+s32 func_15109120(u8 *, s16);
+s32 func_150F2518(u8 *, s32);
+
+/*
+ * This unit's complete .data section, 0x80089BC0-0x80089C64 plus end-of-object
+ * padding to 0x80089C70: two display lists that native code does not reference
+ * (the records at 0x8008C004 and 0x8008C5B4, which carry this unit's
+ * callbacks, point at them) and four callback tables.
+ * Evidence: docs/evidence/data-layout/game_unit_data.md
+ */
+Gfx D_80089BC0[] = {
+    gsDPPipeSync(),
+    gsDPSetTextureFilter(G_TF_BILERP),
+    gsDPSetTexturePersp(G_TP_PERSP),
+    gsDPSetTextureConvert(G_TC_FILT),
+    gsDPSetColorDither(G_CD_NOISE),
+    gsDPSetAlphaDither(G_AD_NOISE),
+    gsSPMatrix(&D_80089470, G_MTX_MODELVIEW | G_MTX_LOAD | G_MTX_NOPUSH),
+    gsSPTexture(32768, 32768, 0, 0, 1),
+    gsSPEndDisplayList(),
+};
+
+Gfx D_80089C08[] = {
+    gsSPTexture(0, 0, 0, 0, 0),
+    gsSPEndDisplayList(),
+};
+
+Game168A90Callback D_80089C18[] = {
+    (Game168A90Callback)func_15108AB4,
+    (Game168A90Callback)func_15108C38,
+    (Game168A90Callback)func_1513BEB0,
+    (Game168A90Callback)func_150F2480,
+};
+Game168A90RenderCallback D_80089C28[] = {
+    (Game168A90RenderCallback)func_1513B968,
+    (Game168A90RenderCallback)func_15108D24,
+    (Game168A90RenderCallback)func_1513BAD4,
+    (Game168A90RenderCallback)func_151BA084,
+    (Game168A90RenderCallback)func_15109120,
+    (Game168A90RenderCallback)func_1513BBFC,
+    (Game168A90RenderCallback)func_150F2518,
+};
+Func_1513BA10 D_80089C44[] = {
+    (Func_1513BA10)func_1513B9A8,
+    (Func_1513BA10)func_1513B9A8,
+    (Func_1513BA10)func_1513B9A8,
+    (Func_1513BA10)func_1513B9A8,
+};
+Func_1513BA10 D_80089C54[] = {
+    (Func_1513BA10)func_1513B9DC,
+    (Func_1513BA10)func_1513B9DC,
+    (Func_1513BA10)func_1513B9DC,
+    (Func_1513BA10)func_1513B9DC,
+};

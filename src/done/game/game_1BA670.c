@@ -351,7 +351,6 @@ typedef s32 (*Game1BA670StateCallback)(struct Game1BB950State *);
 extern Game1BA670Record *D_8008D5E0[];
 extern Game1BA670Callback D_8008D620[];
 extern Game1BA670StateCallback D_8008D628[];
-extern f32 D_800A7B5C;
 extern f32 D_800BE9A8;
 extern s32 D_800BE9E4;
 void func_1518D6E0(void *arg0) {
@@ -383,7 +382,7 @@ void func_1518D6E0(void *arg0) {
         u8 isFree;
 
         if (state->link != NULL) {
-            state->scale = *state->link->unk_18 * D_800A7B5C;
+            state->scale = *state->link->unk_18 * 0.01f;
         }
         if (state->timerFlags & 1) {
             state->timer -= D_800BE9E4;

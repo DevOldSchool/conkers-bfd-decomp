@@ -978,3 +978,179 @@ s32 func_15133FD8(s32 arg0, u8 *arg1, s32 arg2) {
     }
     return arg0;
 }
+
+typedef s32 (*Game15F680ProbeCallback)(void *, f32, f32, f32, f32);
+typedef s32 (*Game15F680Sweep)(void *, void *, f32, f32, f32);
+typedef void (*Game15F680Hook)(void);
+
+s32 func_150CBE88(void *);
+s32 func_150CCCB4(void *);
+s32 func_150CB008(void *);
+void func_151B5E94(void *);
+void func_151B6254(u8 *);
+s32 func_150CA07C(void *);
+s32 func_151B9214(u8 *);
+s32 func_151C1180(void *);
+s32 func_151D3D50(u8 *);
+s32 func_151B8B40(void *);
+s32 func_1515452C(u8 *);
+s32 func_150F23E0(u8 *);
+s32 func_150E971C(void *);
+s32 func_15154A88(u8 *);
+s32 func_150F78B4(void *);
+s32 func_150F81BC(void *);
+s32 func_1519ED24(void *);
+s32 func_150F48D0(void *);
+s32 func_151C7038(void *);
+s32 func_150C5310(void *);
+s32 func_150B963C(void *);
+s32 func_1518AD20(void *);
+s32 func_1518B1AC(void *);
+s32 func_1518B1D8(void *);
+s32 func_151A73EC(void *);
+s32 func_150C7670(void *);
+s32 func_150F4A38(void *);
+s32 func_150B89E0(void *, f32, f32, f32, f32, s32);
+s32 func_150BCFB8(void *, s32, s32, s32, f32);
+s32 func_150E5810(void *, s32, s32, s32, f32, void *);
+s32 func_151A743C(void *, f32, s32, f32, f32);
+s32 func_150B36AC(void *, s32, s32, s32, f32);
+s32 func_151389A8(void *, s32, s32, s32, f32, s32);
+s32 func_15139578(void *, s32, s32, s32, f32, s32);
+s32 func_150C01DC(void *, s32, s32, s32, f32);
+s32 func_150C0648(void *, f32, f32, f32, f32, s32);
+s32 func_150B8F44(void *, void *, f32, f32, f32);
+void func_151A7908(void *);
+void func_151B5FCC(void *);
+s32 func_150B9D14(void *, void *);
+s32 func_150C773C(void *, s32);
+s32 func_151B9310(s32, void *);
+void func_151C15FC(void *);
+void func_150B02F0(void *);
+void func_151C1628(void *);
+void func_150B031C(void *);
+void func_151C1814(u8 *, u8 *, u8);
+void func_1513B0B8(void *, s32, u8);
+void func_150F4CFC(void *, u8, u8);
+s32 func_150AE2A0(Game15F680TransformState *);
+
+/*
+ * This unit's complete .data section, the particle callback tables at
+ * 0x800898B0-0x80089A1C plus end-of-object padding to 0x80089A20.
+ * Evidence: docs/evidence/data-layout/game_unit_data.md
+ */
+Game15F680Update D_800898B0[] = {
+    NULL,
+    (Game15F680Update)func_15132DDC,
+    (Game15F680Update)func_150CBE88,
+    (Game15F680Update)func_150CCCB4,
+    (Game15F680Update)func_150CB008,
+    (Game15F680Update)func_151B5E94,
+    (Game15F680Update)func_151B6254,
+    (Game15F680Update)func_150CA07C,
+    (Game15F680Update)func_151337C0,
+    (Game15F680Update)func_151B9214,
+    (Game15F680Update)func_151C1180,
+    (Game15F680Update)func_150AE2A0,
+    (Game15F680Update)func_151D3D50,
+    (Game15F680Update)func_15133894,
+    (Game15F680Update)func_151B8B40,
+    (Game15F680Update)func_1515452C,
+    (Game15F680Update)func_150F23E0,
+    (Game15F680Update)func_150E971C,
+    (Game15F680Update)func_15154A88,
+    (Game15F680Update)func_150F78B4,
+    (Game15F680Update)func_150F81BC,
+    (Game15F680Update)func_1519ED24,
+    (Game15F680Update)func_150F48D0,
+    (Game15F680Update)func_151C7038,
+    (Game15F680Update)func_150C5310,
+};
+Game15F680Update D_80089914[] = {
+    NULL,
+    (Game15F680Update)func_150B963C,
+    (Game15F680Update)func_1518AD20,
+    (Game15F680Update)func_1518B1AC,
+    (Game15F680Update)func_1518B1D8,
+    (Game15F680Update)func_151A73EC,
+    (Game15F680Update)func_150C7670,
+    (Game15F680Update)func_150F4A38,
+};
+Game15F680MotionCallback D_80089934[] = {
+    NULL,
+    (Game15F680MotionCallback)func_150B89E0,
+    (Game15F680MotionCallback)func_150BCFB8,
+    (Game15F680MotionCallback)func_150E5810,
+    (Game15F680MotionCallback)func_151A743C,
+    (Game15F680MotionCallback)func_150B36AC,
+    (Game15F680MotionCallback)func_151339D4,
+    (Game15F680MotionCallback)func_15133A50,
+    (Game15F680MotionCallback)func_151389A8,
+    (Game15F680MotionCallback)func_15139578,
+    (Game15F680MotionCallback)func_15133B98,
+    (Game15F680MotionCallback)func_15133D20,
+    (Game15F680MotionCallback)func_15133C58,
+    (Game15F680MotionCallback)func_150C01DC,
+    (Game15F680MotionCallback)func_150C0648,
+};
+Game15F680ProbeCallback D_80089970[] = {
+    NULL,
+};
+Game15F680Sweep D_80089974[] = {
+    NULL,
+    (Game15F680Sweep)func_150B8F44,
+};
+Game15F680Cleanup D_8008997C[] = {
+    NULL,
+    (Game15F680Cleanup)func_151A7908,
+    (Game15F680Cleanup)func_151B5FCC,
+};
+Game15F680Update D_80089988[] = {
+    (Game15F680Update)func_151332DC,
+};
+Game15F680Callback D_8008998C[] = {
+    (Game15F680Callback)func_15133510,
+    (Game15F680Callback)func_150B9D14,
+    (Game15F680Callback)func_15133760,
+    (Game15F680Callback)func_150C773C,
+    (Game15F680Callback)func_151B9310,
+    (Game15F680Callback)func_15133A94,
+};
+Game15F680Draw D_800899A4[] = {
+    (Game15F680Draw)func_15133E84,
+    (Game15F680Draw)func_15133EB8,
+    (Game15F680Draw)func_15133FD8,
+};
+Game15F680Hook D_800899B0[] = {
+    (Game15F680Hook)func_15132570,
+    (Game15F680Hook)func_151C15FC,
+    (Game15F680Hook)func_15132570,
+    (Game15F680Hook)func_15132570,
+    (Game15F680Hook)func_15132570,
+    (Game15F680Hook)func_15132570,
+    (Game15F680Hook)func_15132570,
+    (Game15F680Hook)func_150B02F0,
+    (Game15F680Hook)func_15132570,
+};
+Game15F680Hook D_800899D4[] = {
+    (Game15F680Hook)func_1513259C,
+    (Game15F680Hook)func_151C1628,
+    (Game15F680Hook)func_1513259C,
+    (Game15F680Hook)func_1513259C,
+    (Game15F680Hook)func_1513259C,
+    (Game15F680Hook)func_1513259C,
+    (Game15F680Hook)func_1513259C,
+    (Game15F680Hook)func_150B031C,
+    (Game15F680Hook)func_1513259C,
+};
+Game15F680EventCallback D_800899F8[] = {
+    NULL,
+    (Game15F680EventCallback)func_151C1814,
+    NULL,
+    NULL,
+    NULL,
+    (Game15F680EventCallback)func_15133DE8,
+    (Game15F680EventCallback)func_1513B0B8,
+    NULL,
+    (Game15F680EventCallback)func_150F4CFC,
+};

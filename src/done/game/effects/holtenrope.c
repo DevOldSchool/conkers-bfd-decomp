@@ -814,3 +814,48 @@ void func_151B4C98(void *arg0) {
     func_151B4C1C(arg0);
     func_15169824(arg0);
 }
+
+/*
+ * This unit's complete .data section, 0x8008FAF0-0x8008FB74 plus end-of-object
+ * padding to 0x8008FB80: the state, update and render callback tables, the two
+ * display lists referenced only by the record at 0x8008BF00, which carries this
+ * unit's callbacks, and two callback tables indexed by the byte at 0x44.
+ * Evidence: docs/evidence/data-layout/game_unit_data.md
+ */
+extern Mtx D_80089470;
+
+HoltenRopeStateCallback D_8008FAF0[] = {
+    (HoltenRopeStateCallback)func_151B3F28,
+    (HoltenRopeStateCallback)func_151B2FA0,
+};
+HoltenRopeUpdateCallback D_8008FAF8[] = {
+    (HoltenRopeUpdateCallback)func_151B3A7C,
+    func_151B3CF0,
+    func_151B3FDC,
+    func_151B42A4,
+    func_151B48DC,
+    func_151B4B78,
+};
+HoltenRopeRenderCallback D_8008FB10[] = {
+    (HoltenRopeRenderCallback)func_151B498C,
+    (HoltenRopeRenderCallback)func_151B4A14,
+};
+
+Gfx D_8008FB18[] = {
+    gsDPPipeSync(),
+    gsSPMatrix(&D_80089470, G_MTX_MODELVIEW | G_MTX_LOAD | G_MTX_NOPUSH),
+    gsSPTexture(32768, 32768, 0, 0, 1),
+    gsDPSetConvert(0, 0, 0, 0, 0, 255),
+    gsSPEndDisplayList(),
+};
+
+Gfx D_8008FB40[] = {
+    gsDPPipeSync(),
+    gsSPTexture(0, 0, 0, 0, 0),
+    gsDPPipeSync(),
+    gsDPSetConvert(175, -33, 7, 222, 114, 42),
+    gsSPEndDisplayList(),
+};
+
+void (*D_8008FB68[])(void *, s32, u8) = { NULL, NULL };
+void (*D_8008FB70[])(void *) = { (void (*)(void *))func_151B2950 };

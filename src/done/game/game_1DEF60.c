@@ -187,3 +187,12 @@ void func_151B1FAC(void *arg0, void *arg1, u8 arg2) {
         }
     }
 }
+
+/*
+ * This unit's .data from 0x8008FAD0 to 0x8008FAE8 plus end-of-object padding to
+ * 0x8008FAF0 (maintainer ruling 2026-12-12, one end fixed): the left and right
+ * offsets func_151B1B34 copies whole.
+ * Evidence: docs/evidence/data-layout/game_unit_data.md
+ */
+Vec3f D_8008FAD0 = { 19.0f, 0.0f, 25.0f };
+Vec3f D_8008FADC = { 19.0f, 0.0f, 25.0f };

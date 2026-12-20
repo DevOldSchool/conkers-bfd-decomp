@@ -15,6 +15,7 @@ Jump tables, literal pools and private storage have their own proof requirements
 - [US texture 1063 PNG-to-RZIP build and data credit](us_texture_1063_build.md)
 - [US 26-texture CI4 reconstruction batch](us_ci4_texture_batch.md)
 - [US CI4 reconstruction: 50 additional textures, 76 total](us_ci4_texture_batch_50.md)
+- [US GAME float literals formerly read through extern symbols](game_rodata_extern_float_literals.md): 107 completed units, mechanical conversion and its checks.
 - [US jump tables exposed by the September 18 automation batch](automation_jump_tables.md)
 - [Recovered US switch table placement](blocked_switch_jump_tables.md)
 - [Entrypoint switch table](entrypoint_jump_table.md)
@@ -214,6 +215,7 @@ Jump tables, literal pools and private storage have their own proof requirements
 - [B1B0 literal-pool integration](main_b1b0_literal_pool.md)
 - [VI manager source and private storage](main_init_vi_layout.md)
 - [Main text zero-tail classification at `0x226B0`](main_text_zero_tail_226b0.md)
+- [Main unit initialized data](main_unit_data.md)
 - [US jump tables for the manual matching batch](manual_batch_jump_tables.md)
 
 ## Supporting data

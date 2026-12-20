@@ -41,8 +41,6 @@ void func_151A4590(void *, u8);
 void func_151A499C(void *, u8);
 void func_10010154(s32, void *, s32, s32, s32);
 struct225 *func_15160A58();
-extern f32 D_800A8D50;
-extern f32 D_800A8D54;
 
 void func_151A3390(u8 *arg0, u8 arg1) {
     Game1D0840LaunchPacket packet;
@@ -64,9 +62,9 @@ void func_151A3390(u8 *arg0, u8 arg1) {
     packet.field28 = 2;
     packet.field29 = 4;
     packet.field2A = 1;
-    packet.scale = D_800A8D50;
+    packet.scale = 0.018000001f;
     packet.field20 = 30.0f;
-    packet.field24 = D_800A8D54;
+    packet.field24 = 0.98100007f;
     func_151A3504(&packet, arg1);
     func_151A4590(arg0, arg1);
     func_151A499C(arg0, arg1);
@@ -596,7 +594,6 @@ Gfx *func_151A3BE4(u8 *arg0, Gfx *arg1, s16 arg2) {
     }
     return arg1;
 }
-extern f32 D_800A8D5C;
 
 void func_151A4590(void *arg0, u8 arg1) {
     struct {
@@ -627,7 +624,7 @@ void func_151A4590(void *arg0, u8 arg1) {
         packet.y = 0.0f;
         packet.z = 0.0f;
         packet.kind = 1;
-        packet.scale = D_800A8D5C;
+        packet.scale = 14.7f;
         packet.lifetime = 0x64;
         packet.a = 0xA;
         packet.b = 1;
@@ -676,7 +673,6 @@ typedef struct Game1D0840EmitterPacket {
 
 f32 func_150ADA68(void);
 void *func_15130374(s32, u8, s32, u8, s32);
-extern f32 D_800A8D60;
 extern f32 D_800BE9A8;
 
 void func_151A4638(f32 x, f32 y, f32 z, f32 velocityX, f32 velocityY,
@@ -708,7 +704,7 @@ void func_151A4638(f32 x, f32 y, f32 z, f32 velocityX, f32 velocityY,
     packet.position.x = x;
     packet.position.y = y;
     packet.position.z = z;
-    scale = D_800A8D60 * D_800BE9A8;
+    scale = 0.087f * D_800BE9A8;
     packet.velocity.x = -velocityX * scale;
     packet.velocity.y = -velocityY * scale;
     packet.flags58 = 0xD;
@@ -778,7 +774,6 @@ s32 func_151A4900(u8 *arg0, s32 arg1) {
     return 1;
 }
 void *func_10022EC0(void *, const void *, u32);
-extern f32 D_800A8D64;
 
 typedef struct Game1D0840EffectPacket {
     void *field_0;
@@ -800,7 +795,7 @@ void func_151A499C(void *arg0, u8 arg1) {
 
     packet.field_0 = arg0;
     packet.field_4 = *(u8 *)((u8 *)arg0 + 0x3B);
-    packet.field_8 = D_800A8D64;
+    packet.field_8 = 0.722f;
     packet.field_C = 0.0f;
     packet.field_10 = 1;
     packet.field_14 = 0.0f;

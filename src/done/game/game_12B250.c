@@ -48,7 +48,11 @@ void func_150FE0B8(u8 *, Vec3f *, u8, s32);
 void func_150FE288(void *);
 extern s32 D_800A1F70;
 extern s32 D_800A1F88;
-extern u8 D_80088B80;
+/* This unit's .data section, one byte at 0x80088B80 plus alignment to
+ * 0x80088B90 (partial: the start is the nearest boundary).
+ * Evidence: docs/evidence/data-layout/game_unit_data.md
+ */
+u8 D_80088B80 = 9;
 extern s32 D_800BE9F0;
 
 void func_150FDF38(void *arg0, u8 arg1, s32 arg2,

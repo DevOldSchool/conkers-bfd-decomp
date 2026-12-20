@@ -1,4 +1,8 @@
 #include "types.h"
+#ifndef F3DEX_GBI_2
+#define F3DEX_GBI_2
+#endif
+#include <PR/mbi.h>
 #include "game_functions.h"
 
 /*
@@ -31,7 +35,6 @@ typedef struct Game1A7490Motion {
     u8 fadeB3;
 } Game1A7490Motion;
 
-extern f32 D_800A7220;
 
 void func_15179FE0(u8 arg0, s16 arg1, s16 arg2, s16 arg3, s8 arg4,
                    u16 arg5, u16 arg6, u8 arg7, u8 arg8, u8 arg9, s32 arg10) {
@@ -59,7 +62,7 @@ void func_15179FE0(u8 arg0, s16 arg1, s16 arg2, s16 arg3, s8 arg4,
         effect->inc9C = (func_150ADA20() % range) - (range >> 1);
         effect->inc9D = (func_150ADA20() % range) - (range >> 1);
         effect->inc9E = (func_150ADA20() % range) - (range >> 1);
-        effect->fieldA8 = (s32)((func_150ADA20() & 0x7F) + 0x8C) * D_800A7220;
+        effect->fieldA8 = (s32)((func_150ADA20() & 0x7F) + 0x8C) * 0.01f;
         effect->timerA6 = arg5;
         effect->field9F = arg0;
         effect->stateAC = arg6;
@@ -128,7 +131,7 @@ extern f32 D_800D9B1C;
 extern u8 D_800BE9C0;
 extern s16 D_800DD450;
 extern s32 D_800D2C9C;
-extern u8 D_8008CDF0[];
+extern Gfx D_8008CDF0[];
 
 void *func_1517A3A0(u32 *gdl, void *arg1, s16 view) {
     Game1A7490Motion *effect;
@@ -174,8 +177,6 @@ void *func_1517A3A0(u32 *gdl, void *arg1, s16 view) {
 }
 void func_1510E82C(s32, s32, s32, s32, s32, s32,
                    f32, f32, f32, f32, u16, s32);
-extern f32 D_800A7224;
-extern f32 D_800A7228;
 
 void func_1517A644(f32 arg0, u8 arg1, s16 arg2, s16 arg3, s16 arg4) {
     s32 divisor;
@@ -200,8 +201,8 @@ void func_1517A644(f32 arg0, u8 arg1, s16 arg2, s16 arg3, s16 arg4) {
             effect->speedA4 = 0;
             effect->field9F = arg1;
             random = (func_150ADA20() % 80U) + 100;
-            effect->fieldA8 = (f32)random * D_800A7224;
-            effect->speedA2 = (s32)(arg0 * D_800A7228);
+            effect->fieldA8 = (f32)random * 0.01f;
+            effect->speedA2 = (s32)(arg0 * 0.4f);
             random = func_150ADA20() % (u32)divisor;
             half = (s32)(arg0 * 0.5f);
             effect->inc9C = random - half;
@@ -319,3 +320,57 @@ void *func_1510B7B4(s32 arg0, s32 arg1);
 void func_1517AB7C(s32 arg0, s32 arg1, s16 arg2) {
     func_1510B7B4(arg0, arg2);
 }
+
+/*
+ * This unit's complete .data section, 0x8008CD90-0x8008CEA8 plus end-of-object padding to 0x8008CEB0:
+ * the six vertices and display list func_1517A3A0 draws, and the start display lists of its
+ * entries in game_1944C0's table.
+ * Evidence: docs/evidence/data-layout/game_unit_data.md
+ */
+Vtx D_8008CD90[] = {
+    { { { 7, 4, 0 }, 0, { 9234, 8351 }, { 254, 254, 254, 255 } } },
+    { { { -7, 4, 0 }, 0, { 8200, 8334 }, { 254, 254, 254, 255 } } },
+    { { { 0, 1, 3 }, 0, { 8720, 8107 }, { 254, 254, 254, 255 } } },
+    { { { 7, 14, 0 }, 0, { 9202, 9040 }, { 254, 254, 254, 255 } } },
+    { { { -7, 14, 0 }, 0, { 8213, 9024 }, { 254, 254, 254, 255 } } },
+    { { { 0, 21, 4 }, 0, { 8698, 9694 }, { 254, 254, 254, 255 } } },
+};
+
+Gfx D_8008CDF0[] = {
+    gsSPVertex(D_8008CD90, 6, 0),
+    gsSP1Triangle(0, 1, 2, 0),
+    gsSP1Triangle(0, 3, 1, 0),
+    gsSP1Triangle(4, 1, 3, 0),
+    gsSP1Triangle(5, 4, 3, 0),
+    gsSPEndDisplayList(),
+};
+
+extern Gfx D_8008CE60[];
+
+Gfx D_8008CE20[] = {
+    gsDPPipeSync(),
+    gsDPSetRenderMode(G_RM_AA_ZB_XLU_SURF, G_RM_AA_ZB_XLU_SURF2),
+    gsSPDisplayList(D_8008CE60),
+    gsSPEndDisplayList(),
+};
+
+Gfx D_8008CE40[] = {
+    gsDPPipeSync(),
+    gsDPSetRenderMode(G_RM_XLU_SURF, G_RM_XLU_SURF2),
+    gsSPDisplayList(D_8008CE60),
+    gsSPEndDisplayList(),
+};
+
+Gfx D_8008CE60[] = {
+    gsDPSetCycleType(G_CYC_1CYCLE),
+    gsDPSetCombineLERP(TEXEL0, 0, SHADE, 0, TEXEL0, 0, PRIMITIVE, 0,
+                       TEXEL0, 0, SHADE, 0, TEXEL0, 0, PRIMITIVE, 0),
+    gsDPSetTextureLOD(G_TL_TILE),
+    gsSPTexture(0xFFFF, 0xFFFF, 0, G_TX_RENDERTILE, G_ON),
+    gsSPClearGeometryMode(G_CULL_BOTH | G_FOG | G_LOD),
+    gsDPSetTextureDetail(G_TD_CLAMP),
+    gsDPSetTextureFilter(G_TF_BILERP),
+    gsDPSetTile(G_IM_FMT_RGBA, G_IM_SIZ_16b, 0, 0, G_TX_LOADTILE, 0, G_TX_NOMIRROR | G_TX_WRAP,
+                G_TX_NOMASK, G_TX_NOLOD, G_TX_NOMIRROR | G_TX_WRAP, G_TX_NOMASK, G_TX_NOLOD),
+    gsSPEndDisplayList(),
+};

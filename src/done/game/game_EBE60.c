@@ -46,10 +46,6 @@ s32 func_150BEAA8(s32 arg0, s32 arg1) {
 }
 s32 func_150BE9B0(f32 *, void *, void *, u8);
 void func_15141F78(u8, void *, f32, s32, f32 *, u8);
-extern f32 D_800A00C0;
-extern f32 D_800A00C4;
-extern f32 D_800A00C8;
-extern f32 D_800A00CC;
 
 void func_150BEACC(void *arg0, s32 arg1, s32 arg2) {
     f32 position[3];
@@ -60,11 +56,11 @@ void func_150BEACC(void *arg0, s32 arg1, s32 arg2) {
     }
     if (func_150BE9B0(position, arg0, work, (u8)arg1) != 0) {
         func_15141F78(0xB, work,
-                      (f32)arg2 * D_800A00C0 * D_800A00C4,
-                      (u32)(*(f32 *)((u8 *)arg0 + 0x40) * D_800A00C8) & 0xFF,
+                      (f32)arg2 * 0.011764706f * 3.177f,
+                      (u32)(*(f32 *)((u8 *)arg0 + 0x40) * 0.7111111f) & 0xFF,
                       position, (u8)arg1);
         if (arg2 >= 0x4C) {
-            func_15142180(2, position, work[6], 3.232f, D_800A00CC);
+            func_15142180(2, position, work[6], 3.232f, 2.436f);
         }
     }
 }

@@ -237,14 +237,23 @@ free_slot:
     }
 }
 typedef struct Game1B0740Wave {
-    u8 pad0[0x18];
+    u8 maxSpeed;
+    u8 minSpeed;
+    u8 turnTime;
+    u8 turnDelay;
+    f32 rollLimit;
+    f32 pitchLimit;
+    f32 unk_0C;
+    f32 yawStepLimit;
+    f32 unk_14;
     f32 angle;
-    u8 pad1C[8];
+    f32 unk_1C;
+    f32 unk_20;
     f32 velocity;
     f32 amplitude;
     f32 frequency;
     f32 radius;
-    u8 pad34[4];
+    f32 unk_34;
 } Game1B0740Wave;
 
 void func_15165C80(f32 *, void *, f32, f32 *, f32, f32, u8 *, u8);
@@ -323,3 +332,46 @@ s32 func_15184118(void *arg0) {
     }
     return 0;
 }
+
+/*
+ * This unit's complete .data section, 0x8008D0B0-0x8008D3DC plus end-of-object padding to 0x8008D3E0.
+ * Evidence: docs/evidence/data-layout/game_unit_data.md
+ * game_1A20A0 and game_1A7260 read D_8008D0B0 and keep their extern.
+ */
+extern u8 D_800A72DC[], D_800A72E0[], D_800A72E4[];
+
+Game1B0740Wave D_8008D0B0[] = {
+    { 10, 8, 60, 60, 40.0f, 40.0f, 10.0f, 4.0f, 2.0f, 0.0f,
+      0.0f, 0.0f, 17.0f, 45.0f, -45.0f, 35.0f, 0.0f },
+    { 12, 8, 60, 60, 40.0f, 40.0f, 10.0f, 4.0f, 2.0f, 0.0f,
+      0.0f, 0.0f, 15.0f, 45.0f, -45.0f, 35.0f, 0.0f },
+    { 2, 1, 10, 10, 40.0f, 40.0f, 5.0f, 8.0f, 4.0f, 0.0f,
+      0.0f, 0.0f, 10.0f, 75.0f, 10.0f, 49.0f, 0.0f },
+    { 2, 1, 10, 10, 40.0f, 40.0f, 5.0f, 8.0f, 4.0f, 0.0f,
+      0.0f, 0.0f, 9.0f, 75.0f, 10.0f, 49.0f, 0.0f },
+    { 2, 1, 10, 10, 40.0f, 40.0f, 5.0f, 8.0f, 4.0f, 0.0f,
+      0.0f, 0.0f, 8.0f, 75.0f, 10.0f, 49.0f, 0.0f },
+    { 2, 1, 10, 10, 40.0f, 40.0f, 5.0f, 8.0f, 4.0f, 0.0f,
+      0.0f, 0.0f, 10.0f, 75.0f, 10.0f, 49.0f, 0.0f },
+    { 4, 1, 20, 20, 40.0f, 40.0f, 10.0f, 4.0f, 2.0f, 0.0f,
+      0.0f, 0.0f, 10.0f, 20.0f, -20.0f, 471.0f, 0.0f },
+    { 10, 4, 60, 60, 40.0f, 40.0f, 10.0f, 4.0f, 2.0f, 0.0f,
+      35.0f, 17.5f, 12.5f, 45.0f, -45.0f, 29.0f, 72.0f },
+    { 2, 1, 120, 120, 40.0f, 40.0f, 5.0f, 8.0f, 4.0f, 10.0f,
+      40.0f, 0.0f, 0.0f, 21.0f, 5.0f, 25.0f, 0.0f },
+    { 2, 1, 120, 120, 40.0f, 40.0f, 5.0f, 8.0f, 4.0f, 10.0f,
+      40.0f, 0.0f, 0.0f, 21.0f, 5.0f, 25.0f, 0.0f },
+    { 6, 2, 60, 60, 40.0f, 40.0f, 10.0f, 4.0f, 2.0f, 0.0f,
+      35.0f, 17.5f, 12.5f, 45.0f, -45.0f, 29.0f, 72.0f },
+};
+Game1B0740Wave D_8008D318[] = {
+    { 2, 1, 10, 10, 40.0f, 40.0f, 5.0f, 8.0f, 4.0f, 0.0f,
+      0.0f, 0.0f, 0.5f, 75.0f, 40.0f, 49.0f, 0.0f },
+    { 2, 1, 10, 10, 40.0f, 40.0f, 5.0f, 8.0f, 4.0f, 0.0f,
+      0.0f, 0.0f, 0.4f, 75.0f, 40.0f, 49.0f, 0.0f },
+    { 2, 1, 10, 10, 40.0f, 40.0f, 5.0f, 8.0f, 4.0f, 0.0f,
+      0.0f, 0.0f, 0.3f, 75.0f, 40.0f, 49.0f, 0.0f },
+};
+u8 *D_8008D3C0[] = {
+    D_800A72DC, D_800A72DC, D_800A72E0, D_800A72E0, D_800A72E0, D_800A72E0, D_800A72E4,
+};

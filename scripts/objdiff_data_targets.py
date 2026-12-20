@@ -98,6 +98,17 @@ def candidate_provenance(provenance, candidate: bytes) -> dict:
     return record
 
 
+# Addresses a GAME data relocation can resolve to, besides the GAME code itself:
+# RDRAM through KSEG0 (main and GAME data and BSS, the heap) and the main
+# executable's and debugger overlay's code aliases.
+# GAME data and BSS follow the data image; values from here up are colours and
+# flag words in the ROM (0x802008FF, 0x804000FF), not addresses. The same
+# range without its KSEG0 bits is the physical address a display list names
+# (`gsSPMatrix(0x00089470, ...)`), which sources reach through a `D_89470` symbol.
+GAME_RAM_END = 0x80200000
+GAME_ADDRESS_RANGES = [(0x80000000, 0x80800000), (0x10000000, 0x10100000), (0x16000000, 0x16100000)]
+
+
 def target_config(image: dict, directory: Path, binary: Path, code_start: int, code_end: int,
                   *, overlay: str = 'main', origin: int = 0x80000000,
                   code_vram: int | None = None) -> dict:
@@ -157,8 +168,71 @@ def target_extent(path: Path, expected_section: str, expected_size: int) -> None
 
 
 def reference_label_names(assembly: str) -> str:
-    """Give generated main data labels their address-only comparison spelling."""
-    return re.sub(r'(?<![\w.$])(\.L[0-9A-Fa-f]{8})_main_data\b', r'\1', assembly)
+    """Give generated main and GAME data labels their address-only comparison spelling."""
+    return re.sub(r'(?<![\w.$])(\.L[0-9A-Fa-f]{8})_(?:main|game)_data\b', r'\1', assembly)
+
+
+def plain_non_address_words(assembly: str, ranges: list[tuple[int, int]]) -> str:
+    """Keep a data word plain when its ROM value is no linked address.
+
+    Splat names a word as a symbol whenever any known symbol has that value,
+    including low integers (`D_88C` for sprite id 0x88C) and flag words
+    (`D_A0000000`). A relocation can only resolve to an address inside a
+    linked image, so a symbolic row whose original word lies outside every
+    such range is emitted as that word. The rows are independent ROM bytes;
+    the linked reference image is still compared with the ROM.
+    """
+    pattern = re.compile(r'^(\s*/\*\s+[0-9A-Fa-f]+\s+[0-9A-Fa-f]{8}\s+([0-9A-Fa-f]{8})\s*\*/\s*\.word\s+)'
+                         r'[A-Za-z_.$][\w.$]*(?:\s*[+-]\s*0x[0-9A-Fa-f]+)?[ \t]*$', re.M)
+
+    def row(match):
+        value = int(match[2], 16)
+        if any(start <= value < end for start, end in ranges):
+            return match[0]
+        return f'{match[1]}0x{match[2].upper()}'
+    return pattern.sub(row, assembly)
+
+
+def named_game_ram_words(assembly: str, start: int, end: int) -> str:
+    """Spell a plain data word inside GAME data or BSS as ``D_<address>``.
+
+    Splat only names a pointer word when it already knows a symbol at that
+    address, so pointers into BSS and into the middle of other data stay plain
+    numbers, while the compiled object relocates them against `D_<address>`.
+    A word whose ROM value lies in ``[start, end)`` is an address there; the
+    name carries exactly that value, which `reference_definitions` checks
+    against the ROM before the reference is linked and compared.
+    """
+    pattern = re.compile(r'^(\s*/\*\s+[0-9A-Fa-f]+\s+[0-9A-Fa-f]{8}\s+([0-9A-Fa-f]{8})\s*\*/\s*\.word\s+)'
+                         r'0x([0-9A-Fa-f]{8})[ \t]*$', re.M)
+
+    def row(match):
+        value = int(match[2], 16)
+        if int(match[3], 16) != value or not start <= value < end:
+            return match[0]
+        return f'{match[1]}D_{value:08X}'
+    return pattern.sub(row, assembly)
+
+
+def named_game_code_words(assembly: str, start: int, end: int,
+                          code_symbols: dict[str, tuple[int, int]]) -> str:
+    """Spell a plain data word inside the GAME code as the function it addresses.
+
+    Splat leaves a callback pointer plain when no symbol starts at its value.
+    A word-aligned ROM value in ``[start, end)`` is a code address: it gets the
+    name of the registered function that starts there, else ``func_<address>``,
+    the name the build's bootstrap symbols give an unregistered entry.
+    """
+    names = {address: name for name, (address, _) in code_symbols.items()}
+    pattern = re.compile(r'^(\s*/\*\s+[0-9A-Fa-f]+\s+[0-9A-Fa-f]{8}\s+([0-9A-Fa-f]{8})\s*\*/\s*\.word\s+)'
+                         r'0x([0-9A-Fa-f]{8})[ \t]*$', re.M)
+
+    def row(match):
+        value = int(match[2], 16)
+        if int(match[3], 16) != value or value % 4 or not start <= value < end:
+            return match[0]
+        return match[1] + names.get(value, f'func_{value:08X}')
+    return pattern.sub(row, assembly)
 
 
 def registered_game_function_symbols(root: Path, *, code_start: int,
@@ -346,6 +420,12 @@ def prepare_targets(image: dict, rom: bytes, *, overlay: str = 'main',
         source = directory / 'asm' / 'data' / f'{key}{assembly_section}.s'
         normalized, target = directory / f'{key}.s', directory / f'{key}.o'
         assembly = source.read_text()
+        if overlay == 'game':
+            physical = (image['vram_start'] & 0x00FFFFFF, GAME_RAM_END & 0x00FFFFFF)
+            assembly = plain_non_address_words(
+                assembly, GAME_ADDRESS_RANGES + [(base, base + len(code)), physical])
+            assembly = named_game_ram_words(assembly, image['vram_start'], GAME_RAM_END)
+            assembly = named_game_code_words(assembly, base, base + len(code), code_symbols)
         for symbol, value in reference_definitions(assembly, payload, origin=origin,
                                                   code_symbols=code_symbols).items():
             if symbol in definitions and definitions[symbol] != value:

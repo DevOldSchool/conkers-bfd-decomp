@@ -36,8 +36,6 @@ void func_15116110(Game1435C0State *arg0) {
     }
 }
 f32 func_1510F648(f32, f32, f32);                   /* extern */
-extern f32 D_800A2FA8;
-extern f32 D_800A2FAC;
 extern u16 D_800CC354;
 
 f32 fabsf(f32);
@@ -60,14 +58,14 @@ void func_1511617C(void *arg0) {
     }
     if (!(*(u8 *)((u8 *)arg0 + 0x4F) & 4)) {
         delta = -*(s32 *)((u8 *)arg0 + 0x3C);
-        *(s32 *)((u8 *)arg0 + 0x3C) = *(s32 *)((u8 *)arg0 + 0x3C) + delta * D_800A2FA8;
+        *(s32 *)((u8 *)arg0 + 0x3C) = *(s32 *)((u8 *)arg0 + 0x3C) + delta * 0.2f;
     } else {
         var_v1 = -0x14;
         if (D_800CC354 == 0x4B) {
             var_v1 = -0x28;
         }
         delta = var_v1 - *(s32 *)((u8 *)arg0 + 0x3C);
-        *(s32 *)((u8 *)arg0 + 0x3C) = *(s32 *)((u8 *)arg0 + 0x3C) + delta * D_800A2FAC;
+        *(s32 *)((u8 *)arg0 + 0x3C) = *(s32 *)((u8 *)arg0 + 0x3C) + delta * 0.3f;
     }
     *(s16 *)((u8 *)arg0 + 0x12) = (s16) (s32) ((f32) *(s32 *)((u8 *)arg0 + 0x3C) + *(f32 *)((u8 *)arg0 + 0x7C));
     *(s16 *)((u8 *)arg0 + 0x5C) = (s16) (*(s16 *)((u8 *)arg0 + 0x12) - sp1C[1]);

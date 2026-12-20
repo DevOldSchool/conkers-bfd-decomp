@@ -638,3 +638,75 @@ s32 func_151490C8(void *arg0) {
 void func_15149104(void *arg0) {
     func_151478F4(arg0);
 }
+
+s32 func_1518C0B8(void *);
+s32 func_1518C540(void *);
+s32 func_150AED9C(void *);
+s32 func_150AF1C0(void *);
+s32 func_150C251C(void *);
+s32 func_150C1978(void *);
+s32 func_150B378C(void *);
+s32 func_151AC3CC(void *);
+s32 func_151AADBC(void *);
+s32 func_15189EBC(void *);
+s32 func_150BDB3C(void *);
+s32 func_1514B844(void *);
+s32 func_1518C57C(u8 *, s32, s32, s32, f32);
+s32 func_150DDFAC(u8 *, s32, s32, s32, f32, void *);
+s32 func_150DE12C(u8 *, s32, s32, s32, f32, void *);
+s32 func_150B37C8(void *, s32, s32, s32, f32, s32);
+s32 func_151AC408(void *, s32, s32, s32, f32, s32);
+s32 func_151DA938(u8 *, s32, s32, s32, f32, s32);
+s32 func_1518C69C(u8 *, s32, s32, s32, f32, s32);
+s32 func_151AC550(u8 *, s32, s32, s32, f32, s32);
+s32 func_15189FD0(s32, s32, s32, s32);
+s32 func_151DAA88(void *, s32, s32, s32, f32, s32);
+
+/*
+ * This unit's complete .data section, five callback tables at
+ * 0x8008A3E0-0x8008A464 plus end-of-object padding to 0x8008A470.
+ * Evidence: docs/evidence/data-layout/game_unit_data.md
+ */
+Game175250Callback D_8008A3E0[] = {
+    NULL,
+    (Game175250Callback)func_151488C4,
+    (Game175250Callback)func_15148AF4,
+    (Game175250Callback)func_15148BA4,
+    (Game175250Callback)func_15148DE0,
+    (Game175250Callback)func_1518C0B8,
+};
+Game175250Callback D_8008A3F8[] = {
+    NULL,
+    (Game175250Callback)func_1518C540,
+    (Game175250Callback)func_150AED9C,
+    (Game175250Callback)func_150AF1C0,
+    (Game175250Callback)func_150C251C,
+    (Game175250Callback)func_150C1978,
+    (Game175250Callback)func_151490C8,
+    (Game175250Callback)func_150B378C,
+    (Game175250Callback)func_151AC3CC,
+    (Game175250Callback)func_151AADBC,
+    (Game175250Callback)func_15189EBC,
+    (Game175250Callback)func_150BDB3C,
+    (Game175250Callback)func_1514B844,
+};
+Game175250Callback D_8008A42C[] = {
+    NULL,
+};
+Game175250HitCallback D_8008A430[] = {
+    NULL,
+    (Game175250HitCallback)func_15148EF8,
+    (Game175250HitCallback)func_1518C57C,
+    (Game175250HitCallback)func_150DDFAC,
+    (Game175250HitCallback)func_150DE12C,
+    (Game175250HitCallback)func_150B37C8,
+    (Game175250HitCallback)func_151AC408,
+    (Game175250HitCallback)func_151DA938,
+};
+Game175250HitCallback D_8008A450[] = {
+    NULL,
+    (Game175250HitCallback)func_1518C69C,
+    (Game175250HitCallback)func_151AC550,
+    (Game175250HitCallback)func_15189FD0,
+    (Game175250HitCallback)func_151DAA88,
+};

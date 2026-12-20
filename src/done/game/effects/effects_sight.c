@@ -2701,3 +2701,20 @@ void func_151CD224(u8 *arg0) {
         *(f32 *)(arg0 + 0x14) = -92.0f - offset;
     }
 }
+
+/*
+ * This unit's complete .data section, 0x8008FC10-0x8008FC2C plus end-of-object
+ * padding to 0x8008FC30: the message callback table indexed by the byte at
+ * 0x7D, two zero words and the panel colours.
+ * Evidence: docs/evidence/data-layout/game_unit_data.md
+ */
+void (*D_8008FC10[])(void *, void **, u8) = {
+    NULL,
+    (void (*)(void *, void **, u8))func_151CB918,
+    (void (*)(void *, void **, u8))func_151CB918,
+    (void (*)(void *, void **, u8))func_151CC2BC,
+};
+/* Not referenced by native code; the definition only reproduces the two zero
+ * words between the callback table and the colours. */
+s32 D_8008FC20[2] = { 0, 0 };
+SightPanelColors D_8008FC28 = { { 0xB5, 0xB6, 0xB7, 0xB8 } };

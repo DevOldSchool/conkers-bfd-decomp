@@ -1,4 +1,8 @@
 #include "types.h"
+#ifndef F3DEX_GBI_2
+#define F3DEX_GBI_2
+#endif
+#include <PR/mbi.h>
 #include "game_functions.h"
 
 /*
@@ -130,7 +134,7 @@ typedef struct DisplayCommand193E50 {
     u32 word1;
 } DisplayCommand193E50;
 
-extern u8 D_8008B3E0[];
+extern Vtx D_8008B3E0[];
 
 DisplayCommand193E50 *func_15166D68(DisplayCommand193E50 *displayList,
                                      u8 *object, s32 unused) {
@@ -172,3 +176,30 @@ DisplayCommand193E50 *func_15166FD8(DisplayCommand193E50 *arg0, s32 arg1, s32 ar
     { DisplayCommand193E50 *command = arg0++; command->word0 = 0xDA380003; command->word1 = (u32)&D_80089470; }
     return arg0;
 }
+
+/*
+ * This unit's complete .data section, 0x8008B3E0-0x8008B478 plus end-of-object padding to 0x8008B480:
+ * the six vertices func_15166D68 loads and the start display list of its entry in game_1944C0's table.
+ * Evidence: docs/evidence/data-layout/game_unit_data.md
+ */
+Vtx D_8008B3E0[] = {
+    { { { -400, -34, -40 }, 0, { 0, 0 }, { 0, 0, 0, 0 } } },
+    { { { -400, -34, 40 }, 0, { 0, 0 }, { 0, 0, 0, 0 } } },
+    { { { -400, 34, 0 }, 0, { 0, 0 }, { 0, 0, 0, 0 } } },
+    { { { 0, -34, -40 }, 0, { 0, 0 }, { 0, 0, 0, 0 } } },
+    { { { 0, -34, 40 }, 0, { 0, 0 }, { 0, 0, 0, 0 } } },
+    { { { 0, 34, 0 }, 0, { 0, 0 }, { 0, 0, 0, 0 } } },
+};
+
+Gfx D_8008B440[] = {
+    gsSPSetGeometryMode(G_CULL_BACK),
+    gsSPTexture(0xFFFF, 0xFFFF, 0, G_TX_RENDERTILE, G_ON),
+    gsDPPipeSync(),
+    gsDPSetCombineLERP(0, 0, 0, TEXEL0, 0, 0, 0, TEXEL0,
+                       0, 0, 0, TEXEL0, 0, 0, 0, TEXEL0),
+    gsDPSetBlendColor(0, 0, 0, 1),
+    gsDPSetOtherMode(G_AD_NOISE | G_CD_NOISE | G_CK_NONE | G_TC_FILT | G_TF_BILERP | G_TT_NONE |
+                     G_TL_TILE | G_TD_CLAMP | G_TP_PERSP | G_CYC_1CYCLE | G_PM_NPRIMITIVE | 0xF,
+                     G_AC_NONE | G_ZS_PIXEL | G_RM_ZB_CLD_SURF | G_RM_ZB_CLD_SURF2),
+    gsSPEndDisplayList(),
+};

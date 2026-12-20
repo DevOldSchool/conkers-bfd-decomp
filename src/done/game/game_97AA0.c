@@ -121,7 +121,6 @@ typedef struct {
 void *func_10022EC0(void *, const void *, u32);
 s32 func_151602C0(u8 *, s32 *, s32, s32, s32, s32, s32, s32, s32,
                    s32, s32);
-extern f32 D_80099A28;
 
 void func_1506A864(void *arg0, s32 arg1) {
     void *result;
@@ -137,7 +136,7 @@ void func_1506A864(void *arg0, s32 arg1) {
     spawn.descriptor.value = 0x12C;
     spawn.descriptor.count = 5;
     spawn.values[1] = 80.0f;
-    spawn.values[3] = D_80099A28;
+    spawn.values[3] = 0.1021f;
     result = (void *)func_151602C0((u8 *)&spawn.descriptor,
                                    spawn.position, 0, 0xFF, 0xFF, 0x5A,
                                    0xFF, 0, 0x10, 0xFF, 1);

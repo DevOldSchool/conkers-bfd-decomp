@@ -593,3 +593,38 @@ s32 func_1507FFD8(void *arg0) {
     }
     return 0;
 }
+
+/* Frame sequences in this unit's .rodata. */
+extern u8 D_8009BAE0[], D_8009BAE4[], D_8009BAEC[], D_8009BAF0[], D_8009BAF4[], D_8009BAF8[];
+extern u8 D_8009BAFC[], D_8009BB00[], D_8009BB08[], D_8009BB18[], D_8009BB1C[], D_8009BB20[];
+extern u8 D_8009BB24[], D_8009BB2C[], D_8009BB30[], D_8009BB34[], D_8009BB38[], D_8009BB3C[];
+extern u8 D_8009BB44[], D_8009BB58[], D_8009BB5C[], D_8009BB60[], D_8009BB64[], D_8009BB68[];
+extern u8 D_8009BB6C[], D_8009BB70[], D_8009BB74[], D_8009BB78[], D_8009BB7C[], D_8009BB80[];
+extern u8 D_8009BB84[], D_8009BB88[], D_8009BB90[], D_8009BBA4[], D_8009BBAC[], D_8009BBB8[];
+extern u8 D_8009BBBC[], D_8009BBC0[], D_8009BBC4[], D_8009BBCC[], D_8009BBD4[], D_8009BBDC[];
+extern u8 D_8009BBE8[], D_8009BBEC[];
+
+/*
+ * This unit's complete .data section, 0x80086BA0-0x80086C5C plus
+ * end-of-object padding to 0x80086C60, in address order.
+ * Evidence: docs/evidence/data-layout/game_unit_data.md
+ */
+/* Frame sequences, indexed by animation sequence (func_1507F454) and target group. */
+u8 *D_80086BA0[] = {
+    D_8009BAE0, D_8009BB70, D_8009BB74, D_8009BB68,
+    D_8009BB64, D_8009BB60, D_8009BB3C, D_8009BB44,
+    D_8009BB58, D_8009BB34, D_8009BB38, D_8009BB2C,
+    D_8009BB30, D_8009BB24, D_8009BB1C, D_8009BB20,
+    D_8009BB18, D_8009BB00, D_8009BB08, D_8009BAE4,
+    D_8009BAF8, D_8009BAFC, D_8009BB5C, D_8009BAEC,
+    D_8009BAF0, D_8009BAF4, D_8009BB6C, D_8009BB88,
+    D_8009BB90, D_8009BB78, D_8009BB7C, D_8009BB80,
+    D_8009BB84,
+};
+/* Byte strings func_1507EBB8 copies; D_8009BBF0 holds their lengths. */
+void *D_80086C24[] = {
+    D_8009BBA4, D_8009BBAC, D_8009BBB8, D_8009BBBC,
+    D_8009BBC0, D_8009BBC4, D_8009BBDC, D_8009BBE8,
+    D_8009BBEC, D_8009BBCC, D_8009BBD4,
+};
+GameAC030TargetGroups D_80086C50 = { { 21, 22, 23 } };

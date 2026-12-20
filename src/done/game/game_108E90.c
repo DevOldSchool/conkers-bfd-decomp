@@ -73,15 +73,6 @@ void func_15152F70(void *, u8);
 void func_15153298(Game108E90Config *, u8, s32);
 void *func_15196438(void *, s32, u8, s32);
 extern u8 D_80090514[];
-extern f32 D_800A0C00;
-extern f32 D_800A0C04;
-extern f32 D_800A0C08;
-extern f32 D_800A0C0C;
-extern f32 D_800A0C10;
-extern f32 D_800A0C14;
-extern f32 D_800A0C18;
-extern f32 D_800A0C1C;
-extern f32 D_800A0C20;
 
 void func_150DB9E0(void *arg0, s32 arg1, u8 arg2) {
     Game108E90Packet packet;
@@ -91,7 +82,7 @@ void func_150DB9E0(void *arg0, s32 arg1, u8 arg2) {
         switch (arg1) {
         case 0:
             func_15196438(arg0, 1, arg2, 0);
-            packet.field00 = D_800A0C00;
+            packet.field00 = 177.90175f;
             packet.field24 = 8;
             packet.field26 = 8;
             packet.field28 = -0x4B;
@@ -114,11 +105,11 @@ void func_150DB9E0(void *arg0, s32 arg1, u8 arg2) {
             packet.field55 = 0xFF;
             packet.field0C = 3.0f;
             packet.field10 = 3.0f;
-            packet.field04 = D_800A0C04;
-            packet.field08 = D_800A0C08;
+            packet.field04 = -13.388248f;
+            packet.field08 = -1708.0238f;
             packet.field1C = 9.0f;
             packet.field20 = 8.0f;
-            packet.field14 = D_800A0C0C;
+            packet.field14 = 0.32f;
             packet.field18 = 0.0f;
             func_15152F70(&packet, arg2);
             func_151491F4(0x1E, -1, 0, 1, 0, 0, arg2, 0);
@@ -128,11 +119,11 @@ void func_150DB9E0(void *arg0, s32 arg1, u8 arg2) {
             config.pitchBase = -0x26;
             config.yawRange = 0x15;
             config.pitchRange = 0x23;
-            config.x = D_800A0C10;
-            config.y = D_800A0C14;
-            config.z = D_800A0C18;
-            config.speedBase = D_800A0C1C;
-            config.speedRange = D_800A0C20;
+            config.x = 177.90175f;
+            config.y = -13.388248f;
+            config.z = -1708.0238f;
+            config.speedBase = 1285.0f;
+            config.speedRange = 1149.0f;
             config.lifeBase = 0xE;
             config.lifeRange = 0xE;
             config.sizeBase = -0x3D;
@@ -158,15 +149,11 @@ void func_150DB9E0(void *arg0, s32 arg1, u8 arg2) {
     }
 }
 
-extern f32 D_800A0C24;
-extern f32 D_800A0C28;
-extern f32 D_800A0C2C;
-extern f32 D_800A0C30;
 
 void func_150DBC60(void *arg0) {
     Game108E90Packet packet;
 
-    packet.field00 = D_800A0C24;
+    packet.field00 = 177.90175f;
     packet.field24 = 1;
     packet.field26 = 2;
     packet.field28 = -0x4B;
@@ -189,11 +176,11 @@ void func_150DBC60(void *arg0) {
     packet.field50 = 0;
     packet.field54 = 0xFF;
     packet.field55 = 0xFF;
-    packet.field04 = D_800A0C28;
-    packet.field08 = D_800A0C2C;
+    packet.field04 = -13.388248f;
+    packet.field08 = -1708.0238f;
     packet.field1C = 7.0f;
     packet.field20 = 5.0f;
-    packet.field14 = D_800A0C30;
+    packet.field14 = 0.32f;
     packet.field18 = 0.0f;
     func_15152F70(&packet, *(u8 *)((u8 *)arg0 + 0xC));
 }

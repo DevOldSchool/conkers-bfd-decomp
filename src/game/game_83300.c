@@ -1450,9 +1450,15 @@ typedef struct Game83300AnimationRecord {
     u8 pad16[2];
 } Game83300AnimationRecord;
 
-extern u16 D_800860C0[];
-extern f32 D_800860CC[];
-extern u16 D_800860E4[];
+/*
+ * This unit's .data from 0x800860C0 to 0x80086100: three six-entry tables func_1505959C
+ * indexes by its selection (the animation and rate passed to func_1505E650 and the value
+ * passed to func_1505E7CC), then the four morph offsets of func_15061B4C, defined below.
+ * Evidence: docs/evidence/data-layout/game_unit_data.md
+ */
+u16 D_800860C0[6] = { 0xD5, 0x114, 0x17, 0x288, 0x34, 0x1FA };
+f32 D_800860CC[6] = { 3.0f, 1.0f, 1.0f, 1.0f, 1.5f, 1.0f };
+u16 D_800860E4[6] = { 0xD, 0xD, 0x39, 0xD, 0xD, 0xD };
 extern void *D_800D1588[];
 s32 func_1505A630(f32, f32, s32);
 u32 func_1505E7CC(s32, void *);
@@ -2873,7 +2879,7 @@ s32 func_1502B110(u8 *, s32, s32, u32, ...);
 void func_1000480C(s32, s32, s32);
 void func_10004514(s32, s32, s32, s32);
 void func_150627D4(void *);
-extern s32 D_8008630C[];
+extern void (*D_8008630C[])(void);
 extern u16 D_800993F8[];
 extern f32 D_8009953C;
 extern s8 D_8008FD8C;
@@ -2959,7 +2965,7 @@ void func_1505E0C4(Game83300Actor *arg0, u16 *arg1, u8 *arg2, s32 arg3, s32 arg4
         *(f32 *)(arg2 + 0x10) = arg7;
         *(f32 *)(arg2 + 0x20) = arg10;
         if (arg1 != NULL) {
-            *(s32 *)arg2 = D_8008630C[arg1[1]];
+            *(s32 *)arg2 = (s32)D_8008630C[arg1[1]];
         } else {
             *(s32 *)arg2 = 0;
         }
@@ -4171,7 +4177,8 @@ void func_15062FC0(struct Game83300MorphObject *, s32, s32, s32, s32, s32, s32, 
 void func_1501B660(void *, f32 *, s32);
 void func_150F1CB0(void *);
 extern Game83300ModelState D_800CC298;
-extern Game83300MorphOffsets D_800860F0;
+/* The unit's last .data object, 0x800860F0 (see D_800860C0). */
+Game83300MorphOffsets D_800860F0 = { { 4, 6, 4, 5 } };
 extern s32 D_8009942C[];
 extern f32 D_80099690;
 extern s32 *D_800C4020[];

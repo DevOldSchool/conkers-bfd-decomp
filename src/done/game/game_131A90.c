@@ -24,7 +24,6 @@ typedef struct Game131A90Surface {
 
 s32 func_150A3A70(s32, s32);
 void func_1510F800(s32);
-extern f32 D_800A2370;
 extern Game131A90Surface D_800D3300[];
 
 s32 func_15104634(f32 arg0, f32 arg1, f32 arg2, f32 *arg3) {
@@ -75,7 +74,7 @@ s32 func_15104634(f32 arg0, f32 arg1, f32 arg2, f32 *arg3) {
     if (selectedCount == 0) {
         return 0;
     }
-    nearest = D_800A2370;
+    nearest = 10000.0f;
     for (k = 0; k < selectedCount; k++) {
         i = selected[k];
         distance = D_800D3300[i].height * 0.00390625f - arg2;

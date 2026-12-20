@@ -1,6 +1,9 @@
 #include "types.h"
 #include "game_functions.h"
-#include <PR/gbi.h>
+#ifndef F3DEX_GBI_2
+#define F3DEX_GBI_2
+#endif
+#include <PR/mbi.h>
 
 /*
  * Reviewed source unit: src/game/game_13AE20.c
@@ -259,7 +262,7 @@ void func_1510DA84(Game13AE20RenderState *arg0) {
     }
     arg0->visible = 1;
 }
-typedef struct { u32 first, second; } Game13AE20Command;
+typedef struct Game13AE20Command { u32 first, second; } Game13AE20Command;
 
 typedef struct Game13AE20Source {
     u8 unk_0[0x8A];
@@ -406,3 +409,28 @@ Game13AE20Command *func_1510E634(Game13AE20Command *arg0, s32 arg1, s32 arg2) {
     { Game13AE20Command *command = arg0++; command->first = 0xDA380003; command->second = (u32)&D_80089470; }
     return arg0;
 }
+
+/*
+ * This unit's .data section, one display list at 0x800890C0-0x80089120
+ * (partial: the start is the nearest boundary). Native code does not
+ * reference it; the record at 0x8008C3E0, which carries this unit's callbacks,
+ * points at it.
+ * Evidence: docs/evidence/data-layout/game_unit_data.md
+ */
+Gfx D_800890C0[] = {
+    gsSPTexture(0xFFFF, 0xFFFF, 0, G_TX_RENDERTILE, G_ON),
+    gsSPClearGeometryMode(G_CULL_FRONT | G_FOG | G_LIGHTING | G_LOD),
+    gsSPSetGeometryMode(G_CULL_BACK),
+    gsDPPipeSync(),
+    gsDPSetCombineLERP(0, 0, 0, PRIMITIVE, TEXEL0, 0, PRIMITIVE, 0,
+                       0, 0, 0, PRIMITIVE, TEXEL0, 0, PRIMITIVE, 0),
+    gsDPSetPrimColor(0, 0, 0, 0, 0, 0),
+    gsDPSetEnvColor(0, 0, 0, 0),
+    gsDPSetTile(G_IM_FMT_I, G_IM_SIZ_16b, 0, 0, G_TX_LOADTILE, 0, 0, 0, 0, 0, 0, 0),
+    gsDPSetTile(G_IM_FMT_I, G_IM_SIZ_8b, 8, 0, G_TX_RENDERTILE, 0, 0, 0, 0, 0, 0, 0),
+    gsDPSetTileSize(G_TX_RENDERTILE, 0, 0, 63 << G_TEXTURE_IMAGE_FRAC, 63 << G_TEXTURE_IMAGE_FRAC),
+    gsDPSetOtherMode(G_AD_DISABLE | G_CD_MAGICSQ | G_CK_NONE | G_TC_FILT | G_TF_BILERP | G_TT_NONE |
+                     G_TL_TILE | G_TD_CLAMP | G_TP_PERSP | G_CYC_1CYCLE | G_PM_NPRIMITIVE | 0xF,
+                     G_AC_NONE | G_ZS_PIXEL | G_RM_AA_ZB_XLU_DECAL | G_RM_AA_ZB_XLU_DECAL2),
+    gsSPEndDisplayList(),
+};

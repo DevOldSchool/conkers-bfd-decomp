@@ -54,7 +54,7 @@ void func_150C5430(void *arg0) {
 void func_150C5450(void *arg0) {
     func_15169824(arg0);
 }
-typedef struct {
+typedef struct GameF2820State {
     u8 pad_0[0x38];
     u8 field_38;
 } GameF2820State;

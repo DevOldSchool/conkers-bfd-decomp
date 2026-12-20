@@ -356,3 +356,12 @@ void func_150AEDF8(void *arg0, void *arg1, u8 arg2) {
         }
     }
 }
+
+extern GameDBA60Entry D_8009F760[];
+
+/*
+ * This unit's .data section, 0x800886E0-0x800886E8 plus end-of-object padding
+ * to 0x800886F0: one five-entry list in this unit's .rodata.
+ * Evidence: docs/evidence/data-layout/game_unit_data.md
+ */
+GameDBA60EntryList D_800886E0[] = { { 5, D_8009F760 } };

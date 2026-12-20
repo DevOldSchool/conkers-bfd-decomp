@@ -292,3 +292,17 @@ void func_15156028(u8 *arg0, u8 **arg1, u8 arg2) {
         }
     }
 }
+
+extern Mtx D_80089470;
+
+/*
+ * This unit's complete .data section, one display list at
+ * 0x8008AD30-0x8008AD40. Native code does not reference it; the word at
+ * 0x8008C50C points at it, in a record that carries this unit's callbacks
+ * func_1515589C and func_15155CFC.
+ * Evidence: docs/evidence/data-layout/game_unit_data.md
+ */
+Gfx D_8008AD30[] = {
+    gsSPMatrix(&D_80089470, G_MTX_MODELVIEW | G_MTX_LOAD | G_MTX_NOPUSH),
+    gsSPEndDisplayList(),
+};

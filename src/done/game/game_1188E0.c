@@ -21,8 +21,12 @@ void func_150A2864(u32, s32);
 void *func_15083E90(u8);
 s32 func_150A34B0();
 void func_150EBC80(void *, u8, s32);
-extern s32 D_80088AA0[];
-extern s32 D_80088AB0[];
+/* This unit's complete .data section, two id tables at 0x80088AA0-0x80088AD0.
+ * 0x80088AD0 is only the loop bound of D_80088AB0.
+ * Evidence: docs/evidence/data-layout/game_unit_data.md
+ */
+s32 D_80088AA0[] = { 1, 2, 4, 3 };
+s32 D_80088AB0[] = { 45, 46, 47, 48, 49, 50, 51, 52 };
 extern u8 *D_800D3098;
 
 s32 func_150EB484(Vec3f *arg0, f32 *arg1, void *arg2) {

@@ -58,8 +58,6 @@ s32 func_150535F4(u8 *);
 void func_15058EA4(void *, f32, f32, f32, f32, f32, f32);
 void func_15056B08(u8 *);
 void func_15059140(u8 *);
-extern f32 D_8009F8BC;
-extern f32 D_8009F8C0;
 
 void func_150B12FC(u8 *arg0) {
     s16 delta;
@@ -71,7 +69,7 @@ void func_150B12FC(u8 *arg0) {
     {
         f32 height = (f32)D_800D2104[arg0[0x13F]][0].y;
 
-        func_15058EA4(arg0, height, 1.0f, height, D_8009F8BC, 12.0f, -16.0f);
+        func_15058EA4(arg0, height, 1.0f, height, -0.7f, 12.0f, -16.0f);
     }
     func_15056B08(arg0);
     original -= *(u16 *)(arg0 + 0x76);
@@ -85,7 +83,7 @@ void func_150B12FC(u8 *arg0) {
     {
         f32 current = *(f32 *)(arg0 + 0x148);
 
-        *(f32 *)(arg0 + 0x148) += (target - current) * D_8009F8C0;
+        *(f32 *)(arg0 + 0x148) += (target - current) * 0.05f;
         *(f32 *)(arg0 + 0xC4) += *(f32 *)(arg0 + 0x148);
     }
     *(f32 *)(arg0 + 0x40) = (f32)(s16)(*(u16 *)(arg0 + 0x7A) + 0x4000) * 0.005493164f;
@@ -181,8 +179,6 @@ s32 func_1505A630(f32, f32, s32);
 f32 func_150AD78C(f32);
 
 void func_1505A770(void *);
-extern f32 D_8009F8C4;
-extern f32 D_8009F8C8;
 extern u8 D_800BE9A0;
 extern u8 D_800C3E78;
 
@@ -201,11 +197,11 @@ void func_150B17DC(u8 *arg0) {
         *(f32 *)((u8 *)arg0 + 0x1C) = (f32) *(f32 *)((u8 *)temp_s0 + 0x1C);
         *(f32 *)((u8 *)arg0 + 0x18) = ((f32) ((s32) *(u16 *)((u8 *)arg0 + 0x21C) / 5) + 160.0f) + *(f32 *)((u8 *)temp_s0 + 0x18);
         *(f32 *)((u8 *)arg0 + 0x20) = 0.0f;
-        *(f32 *)((u8 *)arg0 + 0x24) = (f32) D_8009F8C4;
+        *(f32 *)((u8 *)arg0 + 0x24) = (f32) -0.35f;
         *(u8 *)((u8 *)arg0 + 0x7E) = 0U;
     } else {
         t = *(u8 *)(arg0 + 0x7E);
-        t *= D_8009F8C8;
+        t *= 0.2f;
         *(f32 *)((u8 *)temp_s0 + 0xB8) = func_150AD78C(t) * 6.0f;
         func_1505A770(arg0);
         *(f32 *)((u8 *)temp_s0 + 0x18) = (f32) (*(f32 *)((u8 *)arg0 + 0x18) - 170.0f);
@@ -228,7 +224,6 @@ void func_150597FC(u8 *);
 void func_1510F800(s32);
 s32 func_1510F8D8(s32, s32, s32, s32 *);
 extern s32 D_8008CAE0;
-extern f32 D_8009F8CC;
 extern u8 D_800B86A4[];
 extern s32 D_800CC250;
 extern f32 D_800CC2E4;
@@ -287,7 +282,7 @@ void func_150B19E0(u8 *arg0) {
             target = -20.0f;
         }
     }
-    *(f32 *)(arg0 + 0xB8) += (target - *(f32 *)(arg0 + 0xB8)) * D_8009F8CC;
+    *(f32 *)(arg0 + 0xB8) += (target - *(f32 *)(arg0 + 0xB8)) * 0.2f;
     *(f32 *)(arg0 + 0x40) = (f32)(s16)(*(u16 *)(arg0 + 0x7A) + 0x4000) * 0.005493164f;
     func_15059140(arg0);
     func_150597FC(arg0);

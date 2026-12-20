@@ -115,6 +115,29 @@ typedef struct {
     s32 values[2][66];
 } AudioEffectParameters;
 
+u8 D_8002AE40 = 0;
+u32 D_8002AE44 = 0;
+u32 D_8002AE48 = 0;
+s32 D_8002AE4C = 0;
+u32 D_8002AE50 = 0;
+AudioEffectParameters D_8002AE54 = { {
+    {
+        8, 0x1A38,
+        0, 192, 0x2666, -0x2666, 0, 0, 0, 0,
+        192, 0x188, 0x2666, -0x2666, 0x2B84, 0, 0, 0x2500,
+        0x370, 0xB00, 0x4000, -0x4000, 0x11EB, 0, 0, 0x3000,
+        0x420, 0x840, 0x2000, -0x2000, 0, 0, 0, 0,
+        0xDC0, 0x1810, 0x4000, -0x4000, 0x11EB, 0, 0, 0x3500,
+        0xE70, 0x14A0, 0x2000, -0x2000, 0, 0, 0, 0,
+        0x14A0, 0x1738, 0x2000, -0x2000, 0, 0, 0, 0,
+        0, 0x1970, 0x32C8, -0x32C8, 0, 0x17C, 10, 0x4500,
+    },
+    {
+        1, 0x6E0,
+        0, 0x600, 0x3334, 0, 0x7335, 0, 0, 0,
+    },
+} };
+
 void func_80012588(s32);
 void *func_80012844(u8 *, s32, AudioHeap *, s32, s32);
 void func_80018DA0(void *, AudioDriverConfig *);
@@ -129,7 +152,6 @@ void D_10009B90(void *);
 void D_10009B4C(void *);
 extern AudioHeap D_8003E370;
 extern void *D_8003E380;
-extern AudioEffectParameters D_8002AE54;
 extern s32 D_80040F90;
 extern s32 D_80040F94;
 extern void *D_8003E620[];
@@ -137,7 +159,6 @@ extern void *D_8003E5E8[];
 extern void *D_800412B0[];
 extern void *D_80041708[];
 void func_800226F0(void *, s32);
-extern u8 D_8002AE40;
 extern u8 D_8003E3A0[];
 extern AudioTaskRecord *D_8003E390[3];
 extern OSMesgQueue D_8003E5D0;
@@ -258,7 +279,6 @@ void func_800051C8(AudioSchedulerClient *, OSMesgQueue *);
 s32 func_800095A0(AudioTaskRecord *, AudioTaskRecord *);
 void func_80018E0C(void *);
 extern u8 D_8002AC5C;
-extern u32 D_8002AE44;
 
 void func_80009400(s32 arg0) {
     u32 done;
@@ -319,7 +339,6 @@ void func_80024F10(void);
 extern u8 D_100290D0[];
 extern u8 D_100291A0[];
 extern u8 D_8002C960[];
-extern s32 D_8002AE4C;
 extern OSMesgQueue D_8003B200;
 
 s32 func_800095A0(AudioTaskRecord *info, AudioTaskRecord *lastInfo) {
@@ -393,7 +412,6 @@ extern AudioDmaManager D_80040F78;
 s32 D_100097CC(s32, s32, void *);
 
 
-extern u32 D_8002AE48;
 
 typedef struct {
     u16 type;
@@ -614,7 +632,6 @@ s32 func_80003C40(s32, s32, s32, s32);
 void func_800043B4(void *, s32);
 void func_80022D10(void *, s32);
 void func_80023D20(void *, s32);
-extern u32 D_8002AE50;
 extern TransferIoMessage D_80041330[];
 
 void *func_80009CBC(void *arg0, s32 mode) {

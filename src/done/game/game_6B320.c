@@ -593,3 +593,20 @@ void func_1503F404(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4,
     }
     func_1503E5F8(sp30, arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8, arg9);
 }
+
+/*
+ * This unit's .data section, 0x80084430-0x80084478 plus end-of-object padding to 0x80084480:
+ * six three-entry tables indexed by the same state, the last three pointing into this
+ * unit's .rodata.
+ * Evidence: docs/evidence/data-layout/game_unit_data.md
+ */
+extern s8 D_80098890[], D_800988B0[], D_800988CC[];
+extern Game6B320MaskPair D_800988FC[];
+void (*D_80084430[])(void *, s32) = {
+    func_1503F078, (void (*)(void *, s32))func_1503F0AC, func_1503F0D8,
+};
+void (*D_8008443C[])(s32) = { func_1503EFC4, func_1503F108, func_1503F16C };
+void (*D_80084448[])(s32) = { func_1503EEC0, func_1503EEC0, func_1503F2B0 };
+s8 *D_80084454[] = { D_800988B0, D_80098890, D_800988CC };
+u8 *D_80084460[] = { NULL, NULL, NULL };
+Game6B320MaskPair *D_8008446C[] = { NULL, NULL, D_800988FC };

@@ -151,3 +151,64 @@ void func_1514C858(f32 arg0, f32 arg1, f32 arg2, f32 arg3,
         }
     }
 }
+
+s32 func_150C1E34(s32, s32, f32, f32, f32, f32, f32, f32, f32, f32, f32, f32, f32);
+s32 func_150C2558(s32, s32, f32, f32, f32, s32, s32, s32, s32, s32, s32, s32, s32, s32, u8);
+s32 func_150C16C0(s32, s32, f32, f32, f32, s32, s32, s32, s32, s32, s32, s32, s32, s32, u8);
+s32 func_150C2700(s32, s32, f32, f32, f32, s32, s32, s32, s32, s32, s32, s32, s32, s32, u8);
+s32 func_151A0C0C(s32, s32, f32, f32, f32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
+s32 func_150BAFEC(s32, s32, f32, f32, f32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
+s32 func_150BB498(s32, s32, f32, f32, f32, s32, s32, s32, s32, s32, s32, s32, s32, s32, u8);
+s32 func_150B2570(s32, s32, f32, f32, f32, s32, s32, s32, s32, s32, s32, s32, s32, s32, u8);
+s32 func_150B3C0C(s32, s32, f32, f32, f32, s32, s32, s32, s32, s32, s32, s32, s32, s32, u8);
+s32 func_150B2EB4(s32, s32, f32, f32, f32, s32, s32, s32, s32, s32, f32, s32, f32, s32, u8);
+s32 func_150B3188(s32, s32, f32, f32, f32, s32, s32, s32, s32, s32, f32, s32, f32, s32, u8);
+s32 func_151AC078(s32, s32, f32, f32, f32, s32, s32, s32, s32, s32, s32, s32, s32, void *, s32);
+s32 func_151AC61C(s32, s16, f32, f32, f32, f32, f32, f32, s32, s32, f32, s32, f32, void *, s32);
+s32 func_150BD954(s32, s32, f32, f32, f32, f32, f32, f32, s32, s32, f32, s32, f32, f32 *, u8);
+s32 func_150CBABC(s32, s32, f32, f32, f32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
+s32 func_150CB800(s32, s32, f32, f32, f32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
+s32 func_151AFC88(s32, s32, f32, f32, f32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
+s32 func_150CC6B8(s32, s32, f32, f32, f32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
+s32 func_150CCA7C(s32, s32, f32, f32, f32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
+s32 func_150CAA04(s32, s32, f32, f32, f32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
+s32 func_150CADD0(s32, s32, f32, f32, f32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
+s32 func_151B0050(s32, s32, f32, f32, f32, s32, s32, s32, s16, s16, s32, s32, s32, s32, u8);
+s32 func_151470FC(s32, s32, f32, f32, f32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
+s32 func_150CDCF4(s32, s32, f32, f32, f32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
+s32 func_150CDF10(s32, s32, f32, f32, f32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
+s32 func_150B879C(s32, s32, f32, f32, f32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
+
+/*
+ * This unit's complete .data section, a 26-entry callback table at
+ * 0x8008AA00-0x8008AA68 plus end-of-object padding to 0x8008AA70.
+ * Evidence: docs/evidence/data-layout/game_unit_data.md
+ */
+Game1797A0Callback D_8008AA00[] = {
+    (Game1797A0Callback)func_150C1E34,
+    (Game1797A0Callback)func_150C2558,
+    (Game1797A0Callback)func_150C16C0,
+    (Game1797A0Callback)func_150C2700,
+    (Game1797A0Callback)func_151A0C0C,
+    (Game1797A0Callback)func_150BAFEC,
+    (Game1797A0Callback)func_150BB498,
+    (Game1797A0Callback)func_150B2570,
+    (Game1797A0Callback)func_150B3C0C,
+    (Game1797A0Callback)func_150B2EB4,
+    (Game1797A0Callback)func_150B3188,
+    (Game1797A0Callback)func_151AC078,
+    (Game1797A0Callback)func_151AC61C,
+    (Game1797A0Callback)func_150BD954,
+    (Game1797A0Callback)func_150CBABC,
+    (Game1797A0Callback)func_150CB800,
+    (Game1797A0Callback)func_151AFC88,
+    (Game1797A0Callback)func_150CC6B8,
+    (Game1797A0Callback)func_150CCA7C,
+    (Game1797A0Callback)func_150CAA04,
+    (Game1797A0Callback)func_150CADD0,
+    (Game1797A0Callback)func_151B0050,
+    (Game1797A0Callback)func_151470FC,
+    (Game1797A0Callback)func_150CDCF4,
+    (Game1797A0Callback)func_150CDF10,
+    (Game1797A0Callback)func_150B879C,
+};

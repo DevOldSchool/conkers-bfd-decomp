@@ -192,7 +192,7 @@ void *func_1513418C(void *arg0, s32 arg1, u8 arg2, s32 arg3) {
     *(f32 *)((u8 *)sp24 + 0x50) = 0.0f;
     return sp24;
 }
-typedef struct {
+typedef struct BloodDrip {
     u8 pad0[0x10];
     s32 target[2];
     u8 field18;
@@ -353,7 +353,7 @@ void func_1513477C(BloodState *arg0) {
     }
     D_80089AD4[temp_v0]();
 }
-typedef struct {
+typedef struct Blood347CCState {
     u8 pad00[0x18];
     u8 field18;
     u8 pad19[3];
@@ -362,7 +362,7 @@ typedef struct {
     u8 field3D;
 } Blood347CCState;
 
-typedef struct {
+typedef struct Blood347CCEvent {
     s32 field00;
     union {
         s32 word;
@@ -432,7 +432,7 @@ void *func_15134908(void *arg0, s32 arg1, u8 arg2, s32 arg3) {
     return v0;
 }
 
-typedef struct {
+typedef struct BloodTrail {
     u8 pad0[0x10];
     f32 *x;
     f32 *y;
@@ -3518,3 +3518,197 @@ void func_1513B0F8(Blood1380B4State *arg0, f32 *arg1, void *arg2, u8 arg3, s32 a
         }
     }
 }
+
+typedef void (*BloodEmitter)(f32, f32, f32, f32, f32, f32, void *);
+typedef s32 (*BloodDripCallback)(void *);
+typedef void (*BloodHook)(void);
+typedef s32 (*BloodSprayCallback)(BloodSpray *);
+typedef void (*BloodSprayShape)(Vec3f *, Vec3f *, Vec3f *, Vec3f *, f32, BloodSpray *);
+typedef f32 (*BloodSprayScale)(BloodSpray *);
+typedef void (*BloodStateHook)(BloodState *);
+
+void func_151A4638(f32, f32, f32, f32, f32, f32, u8 *);
+void func_151AA30C(f32, f32, f32, s32, f32, s32, void *);
+void func_151AB3A4(f32, f32, f32, f32, f32, f32, void *);
+void func_150C60D8(f32, f32, f32, f32, f32, f32, void *);
+void func_150C6A08(f32, f32, f32, f32, f32, f32, void *);
+void func_151AE890(f32, f32, f32, f32, f32, f32, u8 *);
+void func_150EA5CC(f32, f32, f32, f32, f32, f32);
+void func_151B4E4C(f32, f32, f32, f32, f32, f32, void *);
+void func_151B50A4(f32, f32, f32, f32, f32, f32, void *);
+void func_151AF338(f32, f32, f32, f32, f32, f32, void *);
+void func_150E03F8(f32, f32, f32, f32, f32, f32, void *);
+u8 func_151AB6B8(void *);
+s32 func_150C63EC(void *);
+s32 func_150C6D1C(void *);
+void func_151AB788(void *);
+void func_150C6410(u8 *);
+void func_150C6D40(u8 *);
+void func_151AB7D8(void *);
+void func_150C6438(u8 *);
+void func_150C6D68(u8 *);
+void func_151A7610(f32, f32, f32, f32, f32, f32, u8 *);
+void func_15159BB0(f32, f32, f32, s32, s32, s32, void *);
+void func_151B86F4(f32, f32, f32, f32, f32, f32, void *);
+void func_151BC370(f32, f32, f32, f32, f32, f32, void *);
+void func_150C2898(f32, f32, f32, f32, f32, f32, void *);
+s32 func_151BC580(void *);
+s32 func_151AA5A4(void *);
+s32 func_150EA10C(u8 *);
+s32 func_151938E4(u8 *);
+s32 func_151BD42C(u8 *);
+s32 func_150D11B4(void *);
+void func_151AA6D8(Vec3f *, Vec3f *, s32, s32, f32, void *);
+void func_150C71C0(f32 *, f32 *, s32, s32, s32, u8 *);
+void func_150EA11C(Vec3f *, Vec3f *, s32, s32, f32, void *);
+void func_151938FC(Vec3f *, Vec3f *, s32, s32, f32, void *);
+void func_151BD43C(Vec3f *, Vec3f *, s32, s32, f32, void *);
+void func_151C5E74(void *, void *, void *, void *, f32, u8 *);
+void func_150D1204(Vec3f *, Vec3f *, Vec3f *, Vec3f *, f32, void *);
+void func_150F695C(void *, void *, void *, void *, f32, u8 *);
+f32 func_151AAA4C(u8 *);
+f32 func_150EA490(void *);
+f32 func_151BD750(void *);
+s32 func_151AABA0(void *);
+void func_151AAB50(u8 *);
+void func_151AAB78(u8 *);
+
+extern s32 D_800A3C6C[];
+extern s32 D_800A3C94[];
+extern s32 D_800A3CB4[];
+extern s32 D_800A3CD4[];
+extern s32 D_800A3CF4[];
+extern s32 D_800A3D14[];
+extern s32 D_800A3D34[];
+extern s32 D_800A3D54[];
+extern s32 D_800A3D7C[];
+extern s32 D_800A3D9C[];
+extern s32 D_800A3DBC[];
+extern s32 D_800A3DEC[];
+extern s32 D_800A3E0C[];
+extern s32 D_800A3E2C[];
+extern s32 D_800A3E48[];
+extern s32 D_800A3E70[];
+extern s32 D_800A3E90[];
+extern s32 D_800A3EB4[];
+extern s32 D_800A3ED4[];
+extern s32 D_800A3EF0[];
+
+/*
+ * This unit's complete .data section, 0x80089A20-0x80089BBC plus end-of-object
+ * padding to 0x80089BC0: 20 pointers to id lists in .rodata, the
+ * particle callback tables and four kind groups. game_1028F0 also reads
+ * D_80089A20.
+ * Evidence: docs/evidence/data-layout/game_unit_data.md
+ */
+s32 *D_80089A20[] = {
+    D_800A3C6C, D_800A3C94, D_800A3CB4, D_800A3CD4,
+    D_800A3CF4, D_800A3D14, D_800A3D34, D_800A3D54,
+    D_800A3D7C, D_800A3D9C, D_800A3DBC, D_800A3DEC,
+    D_800A3E0C, D_800A3E2C, D_800A3E48, D_800A3E70,
+    D_800A3E90, D_800A3EB4, D_800A3ED4, D_800A3EF0,
+};
+BloodEmitter D_80089A70[] = {
+    (BloodEmitter)func_151348F0,
+    (BloodEmitter)func_151A4638,
+    (BloodEmitter)func_151AA30C,
+    (BloodEmitter)func_151AB3A4,
+    (BloodEmitter)func_150C60D8,
+    (BloodEmitter)func_150C6A08,
+    (BloodEmitter)func_151AE890,
+    (BloodEmitter)func_150EA5CC,
+    (BloodEmitter)func_151B4E4C,
+    (BloodEmitter)func_151B50A4,
+    (BloodEmitter)func_151AF338,
+    (BloodEmitter)func_150E03F8,
+};
+BloodDripCallback D_80089AA0[] = {
+    (BloodDripCallback)func_151AB6B8,
+    (BloodDripCallback)func_150C63EC,
+    (BloodDripCallback)func_150C6D1C,
+};
+BloodHook D_80089AAC[] = {
+    (BloodHook)func_151346EC,
+    (BloodHook)func_151AB788,
+    (BloodHook)func_150C6410,
+    (BloodHook)func_150C6D40,
+    (BloodHook)func_151346EC,
+    (BloodHook)func_151346EC,
+    (BloodHook)func_151346EC,
+    (BloodHook)func_151346EC,
+    (BloodHook)func_151346EC,
+    (BloodHook)func_151346EC,
+};
+BloodHook D_80089AD4[] = {
+    (BloodHook)func_1513470C,
+    (BloodHook)func_151AB7D8,
+    (BloodHook)func_150C6438,
+    (BloodHook)func_150C6D68,
+    (BloodHook)func_1513470C,
+    (BloodHook)func_1513470C,
+    (BloodHook)func_1513470C,
+    (BloodHook)func_1513470C,
+    (BloodHook)func_1513470C,
+    (BloodHook)func_1513470C,
+};
+BloodEmitter D_80089AFC[] = {
+    (BloodEmitter)func_15134CD4,
+    (BloodEmitter)func_151A7610,
+    (BloodEmitter)func_15159BB0,
+    (BloodEmitter)func_151B86F4,
+    (BloodEmitter)func_151BC370,
+    (BloodEmitter)func_15136AE4,
+    (BloodEmitter)func_150C2898,
+};
+BloodDripCallback D_80089B18[] = {
+    (BloodDripCallback)func_151BC580,
+};
+BloodSprayCallback D_80089B1C[] = {
+    (BloodSprayCallback)func_15135658,
+    (BloodSprayCallback)func_151AA5A4,
+    (BloodSprayCallback)func_150EA10C,
+    (BloodSprayCallback)func_151938E4,
+    (BloodSprayCallback)func_151BD42C,
+    (BloodSprayCallback)func_15137E10,
+    (BloodSprayCallback)func_150D11B4,
+};
+BloodSprayShape D_80089B38[] = {
+    (BloodSprayShape)func_151AA6D8,
+    (BloodSprayShape)func_150C71C0,
+    (BloodSprayShape)func_150EA11C,
+    (BloodSprayShape)func_151938FC,
+    (BloodSprayShape)func_151BD43C,
+    (BloodSprayShape)func_15137E60,
+    (BloodSprayShape)func_151C5E74,
+    (BloodSprayShape)func_150D1204,
+    (BloodSprayShape)func_150F695C,
+};
+BloodSprayScale D_80089B5C[] = {
+    (BloodSprayScale)func_15135670,
+    (BloodSprayScale)func_151AAA4C,
+    (BloodSprayScale)func_150EA490,
+    (BloodSprayScale)func_151BD750,
+};
+BloodSprayCallback D_80089B6C[] = {
+    (BloodSprayCallback)func_151AABA0,
+};
+BloodStateHook D_80089B70[] = {
+    (BloodStateHook)func_151352EC,
+    (BloodStateHook)func_151AAB50,
+    (BloodStateHook)func_151352EC,
+    (BloodStateHook)func_151352EC,
+    (BloodStateHook)func_151352EC,
+    (BloodStateHook)func_151352EC,
+};
+BloodStateHook D_80089B88[] = {
+    (BloodStateHook)func_1513530C,
+    (BloodStateHook)func_151AAB78,
+    (BloodStateHook)func_1513530C,
+    (BloodStateHook)func_1513530C,
+    (BloodStateHook)func_1513530C,
+    (BloodStateHook)func_1513530C,
+};
+Blood356D4Kinds D_80089BA0 = { { 0x3A, 0x3B } };
+s32 D_80089BA4 = 2;
+Blood356D4Kinds D_80089BA8 = { { 0x3C, 0x3D } };
+Blood36698Kinds D_80089BAC = { { 0x3A, 0x3B, 0x3C, 0x3D } };

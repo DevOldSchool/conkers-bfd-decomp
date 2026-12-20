@@ -16,13 +16,13 @@ typedef struct Game1BD8B0Object {
     Game1BD8B0Inner *inner;
 } Game1BD8B0Object;
 
-typedef struct {
+typedef struct Game1BD8B0State {
     u8 pad_0[0x18];
     s32 field_18;
     u8 field_1C;
 } Game1BD8B0State;
 
-typedef struct {
+typedef struct Game1BD8B0Data {
     s32 field_0;
     u8 field_4;
 } Game1BD8B0Data;

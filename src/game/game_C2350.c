@@ -29,7 +29,7 @@ void func_15094EA0(s32 arg0) {
     func_151EFEB8(sp18, (s32)((u8 *)D_800BE628 + (arg0 * 0x180) + (D_800BE9C0 << 6) + 0x100));
     func_150A7A48(sp58, sp18, D_800D2CA8 + arg0 * 0x40);
 }
-extern s32 D_800873D0;
+extern Gfx D_800873D0[];
 extern u32 D_800D2CA0;
 
 typedef struct GameC2350Command {
@@ -38,7 +38,7 @@ typedef struct GameC2350Command {
 } GameC2350Command;
 
 GameC2350Command *func_15094F40(GameC2350Command *arg0) {
-    { GameC2350Command *command = arg0++; command->w0 = 0xDE000000; command->w1 = (u32)&D_800873D0; }
+    { GameC2350Command *command = arg0++; command->w0 = 0xDE000000; command->w1 = (u32)D_800873D0; }
     D_800D2CA0 = 0;
     return arg0;
 }
@@ -427,10 +427,32 @@ s32 func_15095D34(Gfx *arg0, GameC2350Owner *arg1, s32 arg2, s32 arg3, s32 arg4)
     return (s32)arg0;
 }
 #pragma GLOBAL_ASM("asm/nonmatchings/game_C2350/func_1509629C.s")
-extern s32 D_80087408;
+extern Gfx D_80087408[];
 
 GameC2350Command *func_15096934(GameC2350Command *arg0) {
-    { GameC2350Command *command = arg0++; command->w0 = 0xDE000000; command->w1 = (u32)&D_80087408; }
+    { GameC2350Command *command = arg0++; command->w0 = 0xDE000000; command->w1 = (u32)D_80087408; }
     D_800D2DAB = 0;
     return arg0;
 }
+
+/*
+ * This unit's .data from 0x800873D0 (partial): the display lists
+ * func_15094F40 and func_15096934 call. game_58F80 and game_6EA90 also call
+ * both.
+ * Evidence: docs/evidence/data-layout/game_unit_data.md
+ */
+Gfx D_800873D0[] = {
+    gsSPTexture(0xFFFF, 0xFFFF, 0, G_TX_RENDERTILE, G_ON),
+    gsDPPipeSync(),
+    gsDPSetCombineLERP(0, 0, 0, TEXEL0, PRIMITIVE, 0, TEXEL0, 0,
+                       0, 0, 0, TEXEL0, PRIMITIVE, 0, TEXEL0, 0),
+    gsDPSetBlendColor(0, 0, 0, 32),
+    gsSPClearGeometryMode(G_FOG | G_LOD),
+    gsDPSetOtherMode(G_AD_PATTERN | G_CD_MAGICSQ | G_CK_NONE | G_TC_FILT | G_TF_BILERP | G_TT_NONE |
+                     G_TL_TILE | G_TD_CLAMP | G_TP_NONE | G_CYC_1CYCLE | G_PM_NPRIMITIVE | 0xF,
+                     G_AC_NONE | G_ZS_PRIM | G_RM_AA_ZB_TEX_EDGE | G_RM_AA_ZB_TEX_EDGE2),
+    gsSPEndDisplayList(),
+};
+Gfx D_80087408[] = {
+    gsSPEndDisplayList(),
+};

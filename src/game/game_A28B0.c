@@ -2472,7 +2472,7 @@ void func_1507BAF8(void) {
 void func_1507BB20(void) {
 }
 typedef struct GameA28B0ScriptEntry {
-    s32 value;
+    u8 *value;
     u8 key;
     u8 pad5[3];
 } GameA28B0ScriptEntry;
@@ -2505,10 +2505,10 @@ s32 func_1507BB28(s32 arg0, s32 arg1) {
                 }
                 index++;
             }
-            return entries[index].value;
+            return (s32)entries[index].value;
         }
     }
-    return entries[index].value;
+    return (s32)entries[index].value;
 }
 
 typedef struct GameA28B0ScriptState {
@@ -2558,3 +2558,75 @@ void func_1507BC14(GameA28B0ScriptState *state) {
         }
     }
 }
+
+void func_15077508(void);
+void func_15079B30(void);
+
+/*
+ * This unit's .data from 0x80086730 (partial), in address order: the script
+ * command handlers func_1507BC14 dispatches by opcode, and the default script
+ * table func_1507BB28 searches.
+ * Evidence: docs/evidence/data-layout/game_unit_data.md
+ */
+GameA28B0ScriptCommand D_80086730[] = {
+    func_1507735C, func_15075548, func_15075BE8, func_1507A774,
+    func_1507A71C, func_1507A7C0, func_15075C24, func_15075CA0,
+    func_15075DE8, func_15075E6C, func_15075E98, func_15075EB4,
+    func_15075F00, func_15075F40, func_1507BA48, func_15075F6C,
+    func_1507602C, func_150761C8, func_1507BAD0, func_150761F4,
+    func_1507AE94, func_1507A7DC, func_1507A838, func_1507A878,
+    func_15076250, func_150762B0, func_1507A8A8, func_1507AA48,
+    func_1507ACB0, func_1507ACE0, func_1507A620, func_1507AF3C,
+    func_15076220, func_15076340, func_15077404, func_15075CCC,
+    func_15075BB8, NULL, func_15075DC8, func_150762D4,
+    func_1507AD30, func_1507AD60, func_1507A8EC, func_1507ADE0,
+    func_15076394, func_150764C8, func_1507AE78, func_150764E4,
+    func_15076500, func_150763B0, func_1507AF98, func_1507652C,
+    func_1507B040, func_1507B058, func_1507659C, func_1507911C,
+    func_1507B15C, func_1507B234, func_1507B280, func_1507B2CC,
+    func_1507B318, func_15076600, func_1507B364, func_1507B3B0,
+    func_1507B3FC, func_15076624, func_1507B178, func_15076608,
+    func_1507B974, func_150766D0, func_15076760, func_15076768,
+    func_1507B578, func_1507BAF8, func_150767F4, func_150768DC,
+    func_15076B5C, func_15076B78, func_15075548, func_15076C7C,
+    func_15076CB4, func_15076B94, func_1507AD7C, func_1507ADAC,
+    func_15076CCC, func_15076D04, func_15076D3C, func_1507B7BC,
+    func_15076DF4, func_1507B448, func_1507B494, func_1507B4E0,
+    func_15075548, func_1507B52C, func_15075B8C, func_1507B7E8,
+    func_15075548, func_1507B8F4, func_150771F0, func_150772E8,
+    func_15076678, func_1507A808, func_15075650, func_15077364,
+    func_150778F0, func_150779A8, func_150779D4, func_15075D64,
+    func_1507BB20, func_15075AAC, func_15077190, func_15075B60,
+    func_15076E10, func_15076E48, func_1507B5C4, func_1507B630,
+    func_1507B6E0, func_15076E50, func_1507B734, func_15076F40,
+    func_15076F78, func_15076FA8, func_15077BE4, func_150770E4,
+    func_15077174, func_1507B958, func_15075D9C, func_15077294,
+    func_15079570, func_1507965C, func_150796CC, func_1507735C,
+    func_1507A2F8, func_1507A3B4, func_1507A528, func_1507735C,
+    func_1507735C, func_1507735C, func_15077AA0, func_1507735C,
+    func_15077ABC, func_15077B14, func_15077B44, func_15077C1C,
+    func_15075938, func_15075884, func_15077C38, func_15075A50,
+    func_15077B80, func_15077BB4, func_15077DA0, NULL,
+    func_15077E9C, func_15077DBC, func_15077EEC, func_15077F08,
+    func_15077F34, func_15077F64, func_15078074, func_1507813C,
+    func_150781A4, func_150781F4, func_150782CC, NULL,
+    func_150782E8, func_15078358, func_1507839C, func_15078520,
+    func_15078544, func_1507879C, func_15078874, func_15078890,
+    func_15078900, func_15078A08, func_1507900C, func_15079228,
+    func_150792E0, func_150792FC, func_15079390, func_1507903C,
+    func_150793D8, func_15079880, func_150798F8, func_15079928,
+    func_15079988, func_15079090, func_150799B4, func_15079790,
+    func_15079334, func_150791F0, func_15079A28, func_15079A58,
+    func_15079B30, func_15079F24, func_15079F50, func_15079F6C,
+    func_15079FBC, func_1507A100, func_1507A164, func_1507A210,
+    func_150790C4, func_15075D38, func_1507A270, func_15075D0C,
+    func_1507A2A4, func_1507A3CC, func_1507A428, func_1507A47C,
+    func_1507A4D4, func_1507A984, func_15077508, func_150774B4,
+    func_15077318, func_1507B884,
+};
+/* Key 1 and 0xFA both select the script D_8009A120; a NULL value ends the table. */
+GameA28B0ScriptEntry D_80086A88[] = {
+    { D_8009A120, 1 },
+    { D_8009A120, 0xFA },
+    { NULL, 0 },
+};

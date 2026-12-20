@@ -734,7 +734,7 @@ typedef struct { u32 first, second; } GameA9D90Command;
 
 s32 func_1510D0EC(s32, s32 *, s32, s32);
 void func_15181DC8(s32);
-extern u8 D_80086B80[];
+extern Gfx D_80086B80[];
 extern u8 D_D0F;
 extern s32 D_800BE628;
 extern u16 D_800D18A2;
@@ -929,3 +929,15 @@ void func_1507E1D0(GameA9D90Player *arg0, f32 *arg1, f32 *arg2, f32 *arg3) {
         *arg3 = arg0->unk_14.z;
     }
 }
+
+/*
+ * This unit's .data from 0x80086B80 (partial): the display list
+ * func_1507DB6C calls first, 0x80086B80-0x80086BA0.
+ * Evidence: docs/evidence/data-layout/game_unit_data.md
+ */
+Gfx D_80086B80[] = {
+    gsSPTexture(0xFFFF, 0xFFFF, 0, G_TX_RENDERTILE, G_ON),
+    gsDPPipeSync(),
+    gsDPSetCombineMode(G_CC_DECALRGBA, G_CC_DECALRGBA),
+    gsSPEndDisplayList(),
+};

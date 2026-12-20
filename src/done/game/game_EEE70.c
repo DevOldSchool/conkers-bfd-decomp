@@ -141,7 +141,6 @@ void func_150C1A40(GameEEE70State *arg0, s32 arg1, s32 arg2) {
 
 void func_151429E0(u8, u8 *, u8 *, u8 *);
 void func_1518CA80();
-extern f64 D_800A0228;
 
 typedef struct GameEEE70EffectPacket {
     f32 position[3];
@@ -162,7 +161,7 @@ s32 func_150C1E34(s32 arg0, s32 arg1, f32 arg2, f32 arg3,
     packet.values[5] = (arg4 - arg7) * 10.0f;
     packet.values[1] = arg12;
     packet.values[0] = packet.values[1];
-    packet.values[2] = arg12 * D_800A0228;
+    packet.values[2] = arg12 * 0.1757;
     packet.values[3] = packet.values[2];
     packet.values[6] = 0x96;
     packet.values[7] = 0x14;

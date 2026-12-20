@@ -16,8 +16,15 @@ typedef struct {
     void *completionMessage;
 } SchedulerTask;
 
-extern SchedulerTask *D_8002AC50;
-extern u8 D_8002AC5C;
+SchedulerTask *D_8002AC50 = 0;
+SchedulerTask *D_8002AC54 = 0;
+SchedulerTask *D_8002AC58 = 0;
+u8 D_8002AC5C = 0;
+s8 D_8002AC60 = 1;
+s16 D_8002AC64 = 800;
+/* Unreferenced by native code; reproduces the ROM word inside this unit's extent. */
+s32 D_8002AC68 = -1;
+s8 D_8002AC6C = 0;
 void func_8515FDA0(s32);
 void func_80024830(void *);
 
@@ -40,8 +47,6 @@ s32 func_80024A40(void *, u64, u64, OSMesgQueue *, void *);
 u32 func_80024B20(u8 *);
 void func_80024BA0(void);
 void func_80024BC0(void *);
-extern SchedulerTask *D_8002AC54;
-extern s8 D_8002AC6C;
 extern s8 D_8003A580;
 extern u8 D_8003A581;
 extern u8 D_8003A583;
@@ -189,7 +194,6 @@ void func_80004DB0(void) {
 }
 void func_80003330(u8 *);
 void func_8000349C(u8 *);
-extern SchedulerTask *D_8002AC58;
 extern s8 D_8003A580;
 extern u8 D_8003A583;
 extern u8 D_8003A584;

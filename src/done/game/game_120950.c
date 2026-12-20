@@ -6,14 +6,12 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_direct_helper_pairs.md
  */
 
-extern f32 D_800A1980;
-extern f32 D_800A1984;
 
 f32 func_150F34A0(s32 arg0, f32 arg1) {
     f32 var_fv1;
 
     if (arg1 < -5.0f) {
-        var_fv1 = (arg1 * D_800A1980) + D_800A1984;
+        var_fv1 = (arg1 * -0.01f) + 0.7f;
     } else {
         var_fv1 = 0.75f;
     }
@@ -98,26 +96,6 @@ void func_15073FA0(void);
 f32 fabsf(f32);
 #pragma intrinsic (fabsf)
 extern s32 D_80082FA0;
-extern f32 D_800A1988;
-extern f32 D_800A198C;
-extern f32 D_800A1990;
-extern f32 D_800A1994;
-extern f32 D_800A1998;
-extern f32 D_800A199C;
-extern f32 D_800A19A0;
-extern f32 D_800A19A4;
-extern f32 D_800A19A8;
-extern f32 D_800A19AC;
-extern f32 D_800A19B0;
-extern f32 D_800A19B4;
-extern f32 D_800A19B8;
-extern f32 D_800A19BC;
-extern f32 D_800A19C0;
-extern f32 D_800A19C4;
-extern f32 D_800A19C8;
-extern f32 D_800A19CC;
-extern f32 D_800A19D0;
-extern f32 D_800A19D4;
 extern u16 D_800BE710;
 extern void **D_800BE728;
 extern s32 D_800BE9F0;
@@ -200,7 +178,7 @@ void func_150F34F4(Game120950Actor *arg0) {
         if (magnitude > 1.0f) {
             arg0->field_78 = angle;
         }
-        arg0->field_44 = magnitude * D_800A1988;
+        arg0->field_44 = magnitude * 0.35f;
         arg0->field_232 = 7;
         arg0->field_218 = 0;
         if ((D_800CC288 & 0xC000) || (arg0->field_28 > 100.0f)) {
@@ -254,7 +232,7 @@ void func_150F34F4(Game120950Actor *arg0) {
         if (pitch > 90.0f) {
             pitch = 90.0f;
         }
-        if (D_800A198C < arg0->field_18) {
+        if (2100.0f < arg0->field_18) {
             if (arg0->field_20 > -30.0f) {
                 arg0->field_20 -= 1.5f;
             }
@@ -262,14 +240,14 @@ void func_150F34F4(Game120950Actor *arg0) {
         }
         // RULE-EXCEPTION: reuse, limit holds the stick value before its fabsf clamp (reference 0x150F3AA8 cvt.s.w $f12 shares limit's $f12 at 0x150F3D14); a separate stick local scores 28
         limit = D_800CC284->stickX;
-        arg0->field_C4 += (limit - arg0->field_C4) * (D_800A1990 * D_800D1550);
-        arg0->field_76 -= (s16) (arg0->field_C4 * D_800D1550 * D_800A1994 * ((100.0f - speed) * D_800A1998) * 220.0f);
+        arg0->field_C4 += (limit - arg0->field_C4) * (0.2f * D_800D1550);
+        arg0->field_76 -= (s16) (arg0->field_C4 * D_800D1550 * 0.04f * ((100.0f - speed) * 0.015f) * 220.0f);
         arg0->field_7E = 0x19;
         func_150599C8((u8 *) arg0, 8, arg0->field_76);
         arg0->field_C0 = 0.0f;
         // RULE-EXCEPTION: reuse, speed carries the clamped forward speed and then the func_1505A3A8 move factor; a separate move local scores 2913 over the 10 alias baseline
         speed = 0.0f;
-        accel = D_800A199C;
+        accel = 1.3f;
         if (arg0->field_18 < arg0->field_118) {
             if (arg0->field_86 == 0) {
                 arg0->field_86 = 1;
@@ -285,21 +263,21 @@ void func_150F34F4(Game120950Actor *arg0) {
             if (buttons & 0x8000) {
                 arg0->field_C0 = -22.0f;
                 speed = 1.0f;
-                accel = D_800A19A0;
+                accel = 1.8f;
                 buttons = D_800CC284->buttons;
             }
             if (buttons & 0x4000) {
                 arg0->field_C0 = 30.0f;
                 if (arg0->field_20 < 0.0f) {
-                    arg0->field_C0 -= arg0->field_20 * D_800A19A4;
+                    arg0->field_C0 -= arg0->field_20 * 0.6f;
                 }
                 speed = 1.5f;
-                accel = D_800A19A8;
+                accel = 0.3f;
             }
         }
         func_1505A3A8(arg0->field_C0, arg0, speed, accel, 1);
         arg0->field_40 = ((s16) arg0->field_7A + 0x4000) * 0.005493164f;
-        arg0->field_24 = pitch * D_800A19AC * (200.0f - arg0->field_3C);
+        arg0->field_24 = pitch * 0.000125f * (200.0f - arg0->field_3C);
         if (arg0->field_13C == 0) {
             if (arg0->field_20 > 26.0f) {
                 arg0->field_20 = 26.0f;
@@ -310,25 +288,25 @@ void func_150F34F4(Game120950Actor *arg0) {
         }
         limit = fabsf(pitch * 0.5f);
         if (arg0->field_86 != 0) {
-            limit *= D_800A19B0;
-            arg0->field_24 *= D_800A19B4;
+            limit *= 0.4f;
+            arg0->field_24 *= 0.6f;
         }
         if (arg0->field_24 == 0.0f) {
             if (fabsf(arg0->field_20) < 1.5f) {
                 arg0->field_20 = 0.0f;
             } else if (arg0->field_20 > 0.0f) {
-                arg0->field_24 = D_800A19B8;
+                arg0->field_24 = 1.6f;
             } else {
-                arg0->field_24 = D_800A19BC;
+                arg0->field_24 = -1.6f;
             }
-        } else if ((limit * D_800A19C0 < arg0->field_20) && (arg0->field_24 < 0.0f)) {
+        } else if ((limit * 1.2f < arg0->field_20) && (arg0->field_24 < 0.0f)) {
             arg0->field_24 = 0.0f;
         } else if ((arg0->field_20 < -limit * 1.5f) && (arg0->field_24 > 0.0f)) {
             arg0->field_24 = 0.0f;
         }
         arg0->field_AD = 0xA;
         if (D_800CC284->buttons & 0x10) {
-            arg0->field_B8 += (D_800CC284->stickY - arg0->field_B8) * D_800A19C4;
+            arg0->field_B8 += (D_800CC284->stickY - arg0->field_B8) * 0.2f;
             arg0->field_20 = 0.0f;
             arg0->field_24 = 0.0f;
         } else {
@@ -393,7 +371,7 @@ void func_150F34F4(Game120950Actor *arg0) {
             }
         }
         if (arg0->field_28 <= floor) {
-            arg0->field_3C *= D_800A19C8;
+            arg0->field_3C *= 0.6f;
             if ((D_800CC284->buttons & 0x4000) || (arg0->field_86 != 0) || (arg0->field_13C != 0)) {
                 if (arg0->field_13C != 0) {
                     if (arg0->field_20 < -10.0f) {
@@ -416,14 +394,14 @@ void func_150F34F4(Game120950Actor *arg0) {
                 // RULE-EXCEPTION: multiply by -1.0f, the reference loads -1.0 (0x150F414C lui $at,0xBF80) and multiplies (0x150F4228 mul.s); -speed scores 1030
                 arg0->field_20 = speed * -1.0f;
                 arg0->field_102 = 0;
-                arg0->field_28 = D_800A19CC;
+                arg0->field_28 = 0.1f;
                 arg0->field_B8 = 0.0f;
             }
         }
         if (!(D_800CC284->buttons & 0x10)) {
             arg0->field_B8 += 20.0f;
         } else {
-            arg0->field_20 = arg0->field_B8 * D_800A19D0;
+            arg0->field_20 = arg0->field_B8 * -0.35f;
         }
         if (arg0->field_86 != 0) {
             arg0->field_83 = 0;
@@ -448,7 +426,7 @@ void func_150F34F4(Game120950Actor *arg0) {
         }
         if (arg0->field_13C != 0) {
             anim = 0x17;
-            animSpeed += D_800A19D4;
+            animSpeed += 0.2f;
         }
         // RULE-EXCEPTION: value-neutral mask, plain anim scores 240 (0x150F430C li $v0,15 keeps anim out of $a1); most units and the callee draft declare arg1 s32
         func_1505E650(arg0, anim & 0xFFFF, animSpeed, 9.0f, 0.0f, 0.0f, 0);

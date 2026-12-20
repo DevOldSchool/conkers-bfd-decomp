@@ -32,8 +32,6 @@ typedef struct Game1DC720Actor {
     u8 field3B;
 } Game1DC720Actor;
 
-extern f32 D_800A9DCC;
-extern f32 D_800A9DD0;
 
 void *func_151AF270(Game1DC720Actor *arg0, u8 arg1, s32 arg2) {
     void *result;
@@ -51,8 +49,8 @@ void *func_151AF270(Game1DC720Actor *arg0, u8 arg1, s32 arg2) {
     packet.field18 = 0.0f;
     packet.field2A = 6;
     packet.field1C = 0.0f;
-    packet.field20 = D_800A9DCC;
-    packet.field24 = D_800A9DD0;
+    packet.field20 = 9.8f;
+    packet.field24 = 0.143f;
     packet.field28 = 0x140;
     packet.field2B = 0xA;
     packet.field2C = -1;
@@ -80,10 +78,6 @@ void func_151AF338(f32 arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5,
 f32 func_150ADA68(void);
 void *func_151D9014(f32 *, f32 *, u8, f32, s16, u8, f32, u8,
                    f32, f32, u8, s32, u8, u8, s32, s32);
-extern const f32 D_800A9DD4;
-extern const f32 D_800A9DD8;
-extern const f32 D_800A9DDC;
-extern const f32 D_800A9DE0;
 
 void func_151AF388(f32 *arg0, f32 arg1, f32 arg2, f32 arg3, s32 arg4) {
     f32 factor = 0.13000001f;

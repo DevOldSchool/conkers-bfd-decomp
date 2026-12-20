@@ -738,8 +738,6 @@ void func_151C0644(void *, u8, s32);
 s32 func_15046C80(f32 *, u16, f32, void *);
 void func_1504715C(void *, void *);
 extern s32 D_80082FA0;
-extern Vec3f D_8008FBA0;
-extern Vec3f D_8008FBAC;
 extern s8 D_8008FD8C;
 extern f32 D_800AA80C;
 extern f32 D_800AA810;
@@ -816,8 +814,8 @@ void func_151BBA9C(s32 arg0, f32 *arg1, f32 *arg2, u8 arg3, s32 arg4) {
         }
         {
             Game1E73B0Config config;
-            Vec3f first = D_8008FBA0;
-            Vec3f second = D_8008FBAC;
+            s32 first[3] = { 45, 46, 42 };
+            f32 second[3] = { 1.0f, 1.0f, 1.0f };
 
             config.countBase = 4;
             config.countRange = 8;
@@ -835,7 +833,7 @@ void func_151BBA9C(s32 arg0, f32 *arg1, f32 *arg2, u8 arg3, s32 arg4) {
             config.sizeBase = D_800AA820;
             config.sizeRange = D_800AA824;
             config.jitter = D_800AA828;
-            func_15152190(&config, &first, &second, 3, 0.0f, 1, arg3, arg4);
+            func_15152190(&config, first, second, 3, 0.0f, 1, arg3, arg4);
         }
     }
 }

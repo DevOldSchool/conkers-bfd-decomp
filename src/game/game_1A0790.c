@@ -194,3 +194,21 @@ void func_151738C4(s32 arg0) {
 s8 func_15173994(s32 arg0) {
     return D_800B0DF0->unk_46;
 }
+
+/*
+ * This unit's complete .data section, 0x8008CC70-0x8008CD00: the nine output
+ * settings func_151733E4 interpolates between (entry 0 is the live copy
+ * func_151732E0 fills from the scene).
+ * Evidence: docs/evidence/data-layout/game_unit_data.md
+ */
+Game1A0790Output D_8008CC70[] = {
+    { { 0, 0, 0, 0 }, 0, 0, 0, 0, 0, 0 },
+    { { 8, 7, 37, 0 }, 821, 943, 1041, 948, 100, 17602 },
+    { { 255, 52, 0, 0 }, 935, 943, 1075, 948, 100, 17602 },
+    { { 0, 0, 0, 0 }, 1200, 3943, 20300, 30948, 100, 17602 },
+    { { 0, 0, 0, 0 }, 0, 943, 0, 948, 0, 0 },
+    { { 0, 0, 0, 0 }, 0, 943, 0, 948, 0, 0 },
+    { { 13, 40, 3, 0 }, 952, 956, 1000, 993, 100, 6962 },
+    { { 119, 158, 255, 0 }, 976, 943, 1024, 948, 100, 10738 },
+    { { 225, 231, 255, 0 }, 886, 943, 1070, 948, 100, 9816 },
+};

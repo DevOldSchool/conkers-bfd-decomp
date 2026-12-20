@@ -262,7 +262,9 @@ context, and each complete linked data image must reproduce the checked ROM.
 Candidates use active C with GLOBAL_ASM removed and deferred code disabled, or
 mapped SDK objects. Reviewed payload extents distinguish compiler padding from
 neighboring ROM data. Candidate sections and relocations are preserved. Split
-rodata without a proved C-only partition keeps its target without a candidate.
+rodata of a unit that still holds assembly is compared through the unit's
+C-only candidate once the [linked GAME data image](#linked-game-data-image)
+proves its partition.
 
 The native report provides `total_data`, `matched_data` and
 `matched_data_percent` to decomp.dev's blue **Data** bar. The site shows
@@ -306,6 +308,71 @@ and the report's candidate is that same linked input. Completed sources use the
 integrated object as their data candidate, as completed code does, so reviewed
 rodata splits need no separate C-only partition. Mixed and raw sources keep
 their existing candidates and remain incomplete.
+
+Stock objdiff gives IDO's anonymous literals, switch tables and function-scope
+statics no credit: it bounds a data comparison by the last named symbol and
+compares a relocated word by its target's name. For GAME source owners,
+generation therefore compares a copy of the candidate object
+(`owned/<key>/base.o`, built by
+[`objdiff_game_candidate.py`](../scripts/objdiff_game_candidate.py)), as it
+does for the debugger:
+
+- A completed source is copied from its integrated object, with one linked
+  piece per placed section.
+- A source that still holds `GLOBAL_ASM` is copied from its C-only candidate,
+  when every one of its data ranges is a `linked` range of the GAME data image
+  that came from that source's integrated object. Its `.rodata` is unsplit and
+  its `.text` lacks the assembly functions, so each reviewed placement is one
+  piece of the candidate section and each registered function one piece of
+  `.text`. The proof below is the C-only partition proof that split rodata
+  needed: the candidate's bytes at those pieces equal the linked image.
+  Completion is not changed; such a unit stays incomplete.
+
+The copy names each unnamed object in `.rodata` and `.data`. An object starts
+at the start of a reviewed placement or where one of the candidate's own
+relocations points. Its symbol reaches the next addressed or source-named
+object, or the end of the reviewed piece, which is the convention the
+independent reference disassembly uses; the loading instruction gives the least
+it must hold (`lwc1` four bytes, `ldc1` eight at an 8-byte-aligned linked
+address, a word load that feeds the following `jr` a run of relocated code
+pointers). Names are the linked addresses of the reviewed placements
+(`D_<address>`, `jtbl_<address>`); the `__game_rodata_*_base` symbols of a
+[reviewed split](../scripts/split_game_rodata.py) select their own sections.
+When the unit still declares `extern` for an address its own section now holds,
+the copy defines that existing symbol instead of adding a second one. A
+source-named symbol whose slot ends in zero alignment padding (`u8 flag = 9;`)
+gets the same reach, so the padding bytes take part in the comparison. Each
+table entry's REL addend moves into a `.L<address>` destination label, the
+spelling the independent reference uses after its generated `_game_data` suffix
+is dropped. No reference object, splat output or ROM byte is read. An
+independent verifier re-derives every permitted change, requires all other
+bytes, symbols and relocations to be unchanged, and requires every linked
+piece of the copy, resolved at its linked address, to equal the linked GAME
+data image that `link_game_data.py` verified against the ROM. The linker input
+is never rewritten. An owner the discovery cannot describe keeps its actual
+base and earns no native credit; `validation.json` lists each proof under
+`comparison_copies` and each refusal under `comparison_copy_errors`.
+
+Linked GAME SDK members without a reviewed literal copy (`cosf.o`, `sinf.o`,
+`rotate.o`, `expf.o`, `logf.o`, `random.o`) get the same copy of their archive
+object, checked against the linked image in the same way.
+
+Completed main sources (`src/done/main/`) get the same copy of their actual
+build object for their switch tables and statics. Their reviewed ranges lie in
+the main image, which is the ROM itself, so that copy must reproduce the
+checksum-validated ROM bytes; ROM-backed main data stays incomplete.
+
+Two corrections apply to the independent GAME data reference before it is
+assembled, both decided by ROM values alone
+([`objdiff_data_targets.py`](../scripts/objdiff_data_targets.py)). A row splat
+wrote as a symbol stays a plain word when its ROM value lies outside every
+linked address range (RDRAM through KSEG0, the main, GAME and debugger code):
+splat names any word that equals some known symbol, such as `D_88C` for a
+sprite id or `D_A0000000` for three colour bytes. A plain word whose value
+lies in the GAME data image or the BSS after it (up to `0x80200000`) is
+spelled `D_<address>`, the name the compiled object relocates against; splat
+names such a pointer only when it already knows a symbol there. The linked
+reference image is still compared with the ROM.
 
 Completion and native matching are independent measures. Generation passes the
 verified eligibility through `metadata.complete` to stock objdiff, which computes
@@ -388,8 +455,8 @@ read-only section must independently match ROM, and NOLOAD backing stays incompl
 Native comparisons determine perfect-match credit. Fully linked data credit
 rests on the linked-input and ROM proofs above, not on native matching, so a
 unit's `complete_data` may exceed its `matched_data`. Stock objdiff gives IDO's
-anonymous literals and jump tables no symbol credit; GAME data in particular
-matches only a few hundred bytes natively. `completion_notes` in validation lists
+anonymous literals and jump tables no symbol credit; the comparison copies above
+supply the names for completed debugger and GAME owners. `completion_notes` in validation lists
 every complete unit whose native data matching is lower, so the two measures stay
 separately visible and neither substitutes for the other. Units whose data is still ROM-backed need actual build integration
 before they can become complete. This includes GAME data that is preserved

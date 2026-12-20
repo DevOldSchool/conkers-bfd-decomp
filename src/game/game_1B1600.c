@@ -1,4 +1,7 @@
 #include "types.h"
+#ifndef F3DEX_GBI_2
+#define F3DEX_GBI_2
+#endif
 #include <PR/mbi.h>
 #include "game_functions.h"
 #include "game_vec.h"
@@ -415,8 +418,8 @@ void *func_1501A680(void *);
 void *func_1502CCFC(void *, s32, s32, Game184150Matrix *, s32, s32 *, s32, s32);
 void *func_1510B7B4(void *, s32);
 extern s16 D_80082FA6;
-extern u8 D_8008D3E8[];
-extern u8 D_8008D448[];
+extern Vp D_8008D3E8[];
+extern Gfx D_8008D448[];
 extern u8 D_800BE9C0;
 extern s32 D_800DF088;
 extern u16 D_800DF0D0[];
@@ -933,3 +936,57 @@ s32 func_151873E4(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s3
     }
     return arg6;
 }
+
+/*
+ * This unit's complete .data section, 0x8008D3E0-0x8008D4E8 plus end-of-object padding to 0x8008D4F0.
+ * Evidence: docs/evidence/data-layout/game_unit_data.md
+ */
+typedef Game1B1600Record *(*Game1B1600Combine)(Game1B1600Record *, Game1B1600Record *, Game1B1600Record *);
+typedef s32 (*Game1B1600Predicate)(Game1B1600Record *);
+
+/* func_15186794 reads and writes this word; IDO places the viewport on the next 8-byte boundary. */
+s32 D_8008D3E0 = 0;
+Vp D_8008D3E8[] = {
+    { { { 128, 128, 511, 0 }, { 128, 128, 511, 0 } } },
+};
+/* The eight corners of a unit cube. */
+s8 D_8008D3F8[8][3] = {
+    { 1, 1, 1 }, { 1, 1, -1 }, { 1, -1, -1 }, { 1, -1, 1 },
+    { -1, 1, 1 }, { -1, 1, -1 }, { -1, -1, -1 }, { -1, -1, 1 },
+};
+/* Unreferenced by native code: its address only ends the loop over D_8008D3F8. */
+Gfx D_8008D410[] = {
+    gsDPPipeSync(),
+    gsDPSetCombineLERP(0, 0, 0, SHADE, 1, TEXEL0, SHADE, 0,
+                       0, 0, 0, SHADE, 1, TEXEL0, SHADE, 0),
+    gsSPTexture(0xFFFF, 0xFFFF, 0, G_TX_RENDERTILE, G_ON),
+    gsSPClearGeometryMode(G_CULL_FRONT | G_FOG | G_LIGHTING | G_TEXTURE_GEN | G_TEXTURE_GEN_LINEAR | G_LOD),
+    gsSPSetGeometryMode(G_SHADE | G_CULL_BACK | G_SHADING_SMOOTH),
+    gsSPEndDisplayList(),
+};
+/* Unreferenced by native code: eight zero bytes. */
+u32 D_8008D440[2] = { 0, 0 };
+Gfx D_8008D448[] = {
+    gsDPSetFillColor(0xFFFFFFFF),
+    gsDPSetOtherMode(G_AD_DISABLE | G_CD_MAGICSQ | G_CK_NONE | G_TC_FILT | G_TF_BILERP | G_TT_NONE |
+                     G_TL_TILE | G_TD_CLAMP | G_TP_NONE | G_CYC_FILL | G_PM_NPRIMITIVE | 0xF,
+                     G_AC_NONE | G_ZS_PIXEL | G_RM_NOOP | G_RM_NOOP2),
+    gsSPClearGeometryMode(G_ZBUFFER | G_FOG | G_LIGHTING | G_TEXTURE_GEN | G_TEXTURE_GEN_LINEAR | G_SHADING_SMOOTH),
+    gsDPSetScissor(G_SC_NON_INTERLACE, 0, 0, 65, 65),
+    gsDPFillRectangle(0, 0, 63, 63),
+    gsDPPipeSync(),
+    gsDPSetScissor(G_SC_NON_INTERLACE, 1, 1, 63, 63),
+    gsSPTexture(0xFFFF, 0xFFFF, 0, G_TX_RENDERTILE, G_OFF),
+    gsDPSetOtherMode(G_AD_DISABLE | G_CD_MAGICSQ | G_CK_NONE | G_TC_FILT | G_TF_BILERP | G_TT_NONE |
+                     G_TL_TILE | G_TD_CLAMP | G_TP_PERSP | G_CYC_1CYCLE | G_PM_NPRIMITIVE | 0xF,
+                     G_AC_NONE | G_ZS_PIXEL | G_RM_NOOP | G_RM_NOOP2),
+    gsSPEndDisplayList(),
+};
+Game1B1600Combine D_8008D498[] = {
+    (Game1B1600Combine)func_15185454, (Game1B1600Combine)func_1518557C, (Game1B1600Combine)func_151856A8, (Game1B1600Combine)func_151857DC, (Game1B1600Combine)func_151858FC,
+    (Game1B1600Combine)func_15185A28, (Game1B1600Combine)func_15185B54, (Game1B1600Combine)func_15185B54, (Game1B1600Combine)func_15185C6C, (Game1B1600Combine)func_15185C6C,
+};
+Game1B1600Predicate D_8008D4C0[] = {
+    (Game1B1600Predicate)func_15185554, (Game1B1600Predicate)func_1518567C, (Game1B1600Predicate)func_151857B0, (Game1B1600Predicate)func_151858D4, (Game1B1600Predicate)func_151859FC,
+    (Game1B1600Predicate)func_15185B28, (Game1B1600Predicate)func_15185C44, (Game1B1600Predicate)func_15185D84, (Game1B1600Predicate)func_15185DAC, (Game1B1600Predicate)func_15185D5C,
+};
