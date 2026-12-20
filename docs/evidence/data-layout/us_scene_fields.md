@@ -31,13 +31,18 @@ contains a high-nibble kind and a 12-bit index; kind 2 receives the static
 model-count offset at relocation. `func_1508ECC0` looks up linked members;
 `func_1508EE0C` routes kind 2 to model handling and kind 3 to sphere handling.
 `func_15113E54` traverses model links. The codec derives count from the member
-list; unused reference slots and the header/state fields stay raw.
+list; unused reference slots and the header/state fields stay raw. Round 44
+(RULING 4): word 4 became the typed field `unconsumed_state_04` and slot 1 of
+one-member groups a generated zero; see
+[us_scene_record_layout.md](us_scene_record_layout.md).
 
 `func_15016690` loads child 6 with a 24-byte stride. `func_15084D70` selects
 spawn records, uses signed XYZ halfwords at 0/2/4, and copies the view selector
 and heading bytes 6/7, three view-position floats 8/12/16, option byte 20,
 and signed transition/alternate-spawn bytes 21/22. `func_1507DFE4` converts
-the heading for the spawn call. Byte 23 remains unexplained and uncredited.
+the heading for the spawn call. Byte 23 remains unexplained and uncredited
+here; round 44 credits it as record alignment under RULING 4
+([us_scene_record_layout.md](us_scene_record_layout.md)).
 The exact gameplay meanings of the option and transition values are not inferred.
 
 `func_15005290` loads child 8 with a 24-byte stride. `func_15096A68` converts

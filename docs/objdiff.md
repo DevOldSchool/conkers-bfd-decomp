@@ -906,3 +906,10 @@ source file: it regenerates the count and identifier of each cylinder-table
 terminator record from the same directory and cylinder sources and is reported
 with the scene structure units. See the
 [cylinder terminator evidence](evidence/data-layout/us_scene_cylinder_terminators.md).
+
+Under maintainer RULING 4 two further derived units are reported with them:
+`assets/scenes/record-alignment` (zero gaps between natively proved members of
+child 2 and child 6 records, 3,504 bytes) and `assets/scenes/group-reference-slot`
+(slot 1 of the one-member groups, 668 bytes); `assets/scenes/fields` also owns the
+typed group field `unconsumed_state_04` (2,044 bytes). Credit rests on the ruling;
+see the [record layout evidence](evidence/data-layout/us_scene_record_layout.md).

@@ -1,0 +1,125 @@
+{
+  "schema_version": 1,
+  "status": "accepted under RULING 4 (2026-12-20, maintainer); round 44 batch 5",
+  "profile": "us",
+  "bank": 12,
+  "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+  "bank_rom_start": 19535416,
+  "bank_rom_end": 19787248,
+  "credit_basis": "RULING 4; not a native proof that the bytes are unused",
+  "candidates": {
+    "A": {
+      "unit": {
+        "name": "assets/scenes/record-alignment",
+        "key": "scene-record-alignment",
+        "format": "scene-record-alignment-native-v1",
+        "ranges": 1971,
+        "bytes": 3504,
+        "rom_ranges_sha256": "26010ef891a161fb1e6430c3e736bc193eb11f3daa8e60f350f9f6fac7327f86",
+        "consumers": [
+          {
+            "address": "0x150039E0",
+            "bytes": 2964,
+            "sha1": "b7b5ae00e5b5a3c5a0d28ad82582a25479a3bc66"
+          },
+          {
+            "address": "0x15084D70",
+            "bytes": 1696,
+            "sha1": "6719f8ecec0d801585f952735b0f11f137f7d123"
+          }
+        ]
+      },
+      "lanes": {
+        "child_2": [
+          [
+            53,
+            56
+          ],
+          [
+            61,
+            62
+          ],
+          [
+            66,
+            68
+          ]
+        ],
+        "child_6": [
+          [
+            23,
+            24
+          ]
+        ]
+      },
+      "records": {
+        "child_2": 511,
+        "child_6": 438
+      },
+      "representation": "generated zero; nonzero refused",
+      "not_proved": "that no unread 1- or 2-byte member occupies a gap"
+    },
+    "B1": {
+      "unit": {
+        "name": "assets/scenes/group-reference-slot",
+        "key": "scene-group-reference-slot",
+        "format": "scene-group-reference-slot-1-v1",
+        "ranges": 334,
+        "bytes": 668,
+        "rom_ranges_sha256": "b31ec35254307535707b02d566430008373c145126a69bca910fc94b8ef2ec70",
+        "consumers": [
+          {
+            "address": "0x150174C0",
+            "bytes": 184,
+            "sha1": "da6f2f90acb6ade2a374542cffb52669d233f55f"
+          },
+          {
+            "address": "0x15017578",
+            "bytes": 104,
+            "sha1": "f6259c9efe9c590262915929790350ea2ea7672e"
+          }
+        ]
+      },
+      "record_bytes": [
+        10,
+        12
+      ],
+      "one_member_records": 334,
+      "two_member_records": 177,
+      "representation": "generated zero for one-member records; two-member records keep their proved element",
+      "not_proved": "that the unread element must be zero"
+    },
+    "C": {
+      "unit": "assets/scenes/fields",
+      "field": "unconsumed_state_04",
+      "type": "u32 0..0xFFFFFFFF",
+      "record_bytes": [
+        4,
+        8
+      ],
+      "records": 511,
+      "bytes": 2044,
+      "observed_values": [
+        0
+      ],
+      "format": "conker-scene-group-references-v2",
+      "store": {
+        "function": "0x1508EDBC",
+        "bytes": 80,
+        "sha1": "a94080d9fa4e6d3e12d95a8f3e87a553265d2b87",
+        "instruction": "sw $zero, 4 at 0x1508EDF4"
+      },
+      "not_proved": "any reader, hence any role for the stored value"
+    }
+  },
+  "total_bytes": 6216,
+  "not_covered": {
+    "B2_group_bytes_12_23": 6132,
+    "without_candidate": {
+      "child_2_1C_1F": 2044,
+      "child_8_6_11": 2022,
+      "child_4_halfword_0": 1022,
+      "child_7": 240
+    }
+  },
+  "scene_field_typed_bytes_after": 44411
+}
