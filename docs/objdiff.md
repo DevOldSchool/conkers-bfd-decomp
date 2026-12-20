@@ -747,7 +747,7 @@ the spectral units to final typed headers and complete coefficient bytes.
 The terminal alignment bits and the main-data bytes no frame can address are
 regenerated as zero by
 [MP3 terminal zero stuffing](evidence/data-layout/us_mp3_terminal_stuffing.md)
-(19,722 bytes). The last up to 255 main-data bytes, cue bytes 1-2 and
+(19,722 bytes). The last up to 255 main-data bytes, cue byte 2 (the subtype) and
 arbitrary stream tails stay uncredited, except the block residue credited
 under the 2026-12-20 ruling.
 
@@ -795,10 +795,12 @@ the 524 real pointers retain symbolic references. Exact byte-array extents keep
 string alignment outside the string symbols. INFO placements preserve the
 original runtime backing and leave complete data unchanged.
 
-MP3 stream comparisons also include seven reconstructed bytes
+MP3 stream comparisons also include eight reconstructed bytes
 per reviewed animation cue, composed with the existing spectral and metadata spans.
 Editable `build/assets/mp3-cues/us/<entry>/commands.json` files store typed
-actions and duration numerators. Two unconsumed header bytes remain excluded;
+actions, duration numerators and the unread delimiter as the named field
+`unconsumed_delimiter` (RULING 3, 2026-12-20); the unconsumed subtype byte
+remains excluded;
 missing or edited sources fail without overwrite. Explicit
 `./conker mp3-assets recover-cues --entry <id>` backs up that cue child before
 restoring it. See [the native path and boundaries](evidence/data-layout/us_mp3_cue_fields.md).

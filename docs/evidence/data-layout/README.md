@@ -273,7 +273,7 @@ record when extending the same claim.
 - [US MP3 directory and alignment](us_mp3_layout.md): 462 typed index records and 368 generated minimal alignment spans, compared through their actual linker objects.
 - [US menu text](us_menu_text.md): 438 editable strings, four named inline icon codes, derived string alignment and a typed nested directory.
 - [US dialogue](us_dialogue.md): language directories, pages with native renderer controls and 16-bit audio IDs, with fresh compression and separate external gaps.
-- [US MP3 animation-command fields](us_mp3_cue_fields.md): native action and duration fields; two unconsumed bytes per record remain excluded.
+- [US MP3 animation-command fields](us_mp3_cue_fields.md): native action and duration fields and the named `unconsumed_delimiter` (RULING 3, 2026-12-20); the unconsumed subtype byte per record remains excluded.
 - [US MP3 terminal zero stuffing](us_mp3_terminal_stuffing.md): alignment bits and unaddressable main data after the last granule, regenerated as zero from the typed frames (19,722 bytes); bytes within reach of a further frame remain excluded.
 - [US MP3 block residue](us_mp3_block_residue.md): 125,653 derived bytes after the runtime stream end, reflected from credited bytes; credited under the 2026-12-20 ruling (ROM-fitted rule, no consumer).
 - [US duplicated model normals](us_duplicate_model_normals.md): bank-04 model 58, whose unexplained child prefix duplicates the primary model's 28 typed normal tables.

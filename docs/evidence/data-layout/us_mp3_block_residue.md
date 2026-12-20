@@ -223,7 +223,9 @@ Limits of the ruling, stated plainly:
   not regenerated stay in `assets/storage/bank16/unreconstructed`.
 - **This class only.** The ruling does not open other unread storage, nonzero
   fill or per-record constants (such as the two unconsumed `L` record bytes in
-  `us_mp3_cue_fields.md`) to credit.
+  `us_mp3_cue_fields.md`) to credit. The first of those bytes, the delimiter,
+  was later exposed as the named field `unconsumed_delimiter` under the
+  separate maintainer RULING 3 (2026-12-20); the subtype byte stays excluded.
 
 The conditions the family met when it was ruled in: (a) its extent is fixed by
 a typed field the game consumes (index `stored_size`, passed to

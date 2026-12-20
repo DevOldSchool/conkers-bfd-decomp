@@ -247,11 +247,11 @@ class SpectralBuildTests(unittest.TestCase):
             unit, item = targets.prepare_mp3_spectral_stream(self.original, self.expected, output=output)
             # Frame 4 is completed by its shared byte and zero stuffing, which
             # runs five bytes into frame 5. Later frames keep typed prefixes only.
-            self.assertEqual(unit['rom_ranges'], [[6, 85], [87, 423], [483, 496], [561, 574], [639, 652]])
-            self.assertEqual(unit['report_data_bytes'], 454)
+            self.assertEqual(unit['rom_ranges'], [[6, 86], [87, 423], [483, 496], [561, 574], [639, 652]])
+            self.assertEqual(unit['report_data_bytes'], 455)
             self.assertTrue(unit['complete'])
             self.assertNotIn('rom_start', unit)
-            wanted = (self.original[:79] + self.original[81:417] + self.original[477:490]
+            wanted = (self.original[:80] + self.original[81:417] + self.original[477:490]
                       + self.original[555:568] + self.original[633:646])
             self.assertEqual(self.original[371:399] + self.original[412:417], b'\xf0' + bytes(32))
             # The 255 bytes a further frame could address are raw holes.

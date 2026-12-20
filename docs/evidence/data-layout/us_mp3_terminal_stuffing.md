@@ -143,7 +143,7 @@ reason. Crediting them needs a maintainer ruling on nonzero authoring-encoder
 constants, or outside evidence for the pattern (the authoring encoder, or
 streams the observation was not drawn from).
 
-Cue bytes 1-2 and storage after the last frame are also unchanged and
+Cue byte 2 and storage after the last frame are also unchanged and
 uncredited.
 
 ## Change to an earlier record
