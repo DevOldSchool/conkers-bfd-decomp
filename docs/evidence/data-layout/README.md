@@ -231,6 +231,7 @@ record when extending the same claim.
 - [US CI8 source images without a recovered consumer](us_texture_ci8_sources.md)
 - [US tiled-view edge tiles, preload-only](us_tiled_view_edges.md)
 - [US unreferenced UI grid artwork, no runtime consumer](us_unreferenced_grid_artwork.md) · [JSON](us_unreferenced_grid_artwork.json)
+- [US regenerable SDK mip chains, no recovered consumer](us_texture_mip_chains.md)
 
 - [US native character reconstruction](us_character_reconstruction.md) · [JSON](us_character_reconstruction.json)
 
