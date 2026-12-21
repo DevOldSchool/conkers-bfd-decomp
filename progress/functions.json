@@ -45904,6 +45904,12 @@
       "symbol": "func_151108C4"
     },
     {
+      "deferred": {
+        "candidate_preserved": true,
+        "current_score": 25218,
+        "reason": "Restored Round-42 candidate from feature/p8-15110cfc@1b3147f45f (scored 25218 in its own context). Round-42 group F1: CURRENT 25447 -> 25218. tileWidth*8, tileHeight*8, axis and column*perRow written inline (each alone scored worse, together with the new layout better); 12 register locals before columnIndex/rowIndex (adds perRow, size), centre floats cx/cy/cz after rowIndex, so named homes match the reference down to offset (0xD8). Remaining: reference keeps x*8/y*8/z*8 and three more floats in",
+        "recorded_revision": "working-tree"
+      },
       "overlay": "game",
       "regions": {
         "us": {
