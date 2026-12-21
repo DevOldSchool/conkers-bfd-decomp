@@ -176,7 +176,8 @@ SECTIONS
     .game_rodata_1fc5d0 0x800AB014 (INFO) : SUBALIGN(4) { *game_1FC5D0.o(.rodata) }
     /* Impact burst literals: docs/evidence/data-layout/game_1fc830_float_constants.md. */
     .game_rodata_1fc830_0 0x800AB028 (INFO) : SUBALIGN(4) { *game_1FC830.o(.rodata.1fc830_0) }
-    .game_rodata_1fc830_28 0x800AB06C (INFO) : SUBALIGN(4) { *game_1FC830.o(.rodata.1fc830_28) }
+    .game_rodata_1fc830_28 0x800AB050 (INFO) : SUBALIGN(4) { *game_1FC830.o(.rodata.1fc830_28) }
+    .game_rodata_1fc830_44 0x800AB06C (INFO) : SUBALIGN(4) { *game_1FC830.o(.rodata.1fc830_44) }
     /* Emitter literals: docs/evidence/data-layout/game_1ff760_float_constants.md. */
     .game_rodata_1ff760 0x800AB118 (INFO) : SUBALIGN(4) { *game_1FF760.o(.rodata) }
     /* Smoke emitter literals: docs/evidence/data-layout/game_188440_float_constants.md. */
@@ -1244,6 +1245,7 @@ __game_rodata_1a20a0_0_base = ADDR(.game_rodata_1a20a0_0);
 __game_rodata_1a20a0_4_base = ADDR(.game_rodata_1a20a0_4) - 0x4;
 __game_rodata_1fc830_0_base = ADDR(.game_rodata_1fc830_0);
 __game_rodata_1fc830_28_base = ADDR(.game_rodata_1fc830_28) - 0x28;
+__game_rodata_1fc830_44_base = ADDR(.game_rodata_1fc830_44) - 0x44;
 __game_rodata_camera_camera_0_base = ADDR(.game_rodata_camera_camera_0);
 __game_rodata_camera_camera_4_base = ADDR(.game_rodata_camera_camera_4) - 0x4;
 __game_rodata_camera_camera_2c_base = ADDR(.game_rodata_camera_camera_2c) - 0x2C;
@@ -1582,7 +1584,8 @@ ASSERT(SIZEOF(.game_rodata_1d8de0) == 0xC, "game_1D8DE0 particle speed literal e
 ASSERT(SIZEOF(.game_rodata_1fbb80) == 0x18, "game_1FBB80 rain emitter literal extent changed")
 ASSERT(SIZEOF(.game_rodata_1fc5d0) == 0xC, "game_1FC5D0 func_151CF120 literal extent changed")
 ASSERT(SIZEOF(.game_rodata_1fc830_0) == 0x28, "game_1FC830 func_151CFA4C literal extent changed")
-ASSERT(SIZEOF(.game_rodata_1fc830_28) == 0x3C, "game_1FC830 func_151D09A8 literal extent changed")
+ASSERT(SIZEOF(.game_rodata_1fc830_28) == 0x1C, "game_1FC830 func_151D014C literal extent changed")
+ASSERT(SIZEOF(.game_rodata_1fc830_44) == 0x3C, "game_1FC830 func_151D09A8 literal extent changed")
 ASSERT(SIZEOF(.game_rodata_1ff760) == 0x28, "game_1FF760 func_151D22B0 literal extent changed")
 ASSERT(SIZEOF(.game_rodata_188440) == 0x34, "game_188440 literal extent changed")
 ASSERT(SIZEOF(.game_rodata_1b8b60) == 0x10, "game_1B8B60 literal extent changed")

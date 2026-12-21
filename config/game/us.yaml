@@ -734,7 +734,7 @@ segments:
       - [0x1CEA20, c, done/game/game_1FBED0]
       - [0x1CEC10, c, done/game/game_1FC0C0]
       - [0x1CF120, c, done/game/game_1FC5D0]
-      - [0x1CF380, c, game/game_1FC830]
+      - [0x1CF380, c, done/game/game_1FC830]
       - [0x1D15D0, c, game/game_1FEA80]
       - [0x1D22B0, c, done/game/game_1FF760]
       - [0x1D26C0, c, done/game/game_1FFB70]

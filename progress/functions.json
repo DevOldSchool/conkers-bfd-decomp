@@ -77995,8 +77995,8 @@
     {
       "deferred": {
         "candidate_preserved": true,
-        "current_score": 1114,
-        "reason": "Restored Round-42 candidate from feature/p6-15114a1c@992cda7541 (scored 1114 in its own context). round-42 p6: CURRENT 1114, typed natural rewrite (R4 clean); left: reference reserves an extra saved register (s3) and orders callee-saved ranges differently (see build/us/manual-attempts/p6-15114A1C/LEDGER.md and shared notes p6-func_15114A1C.md)",
+        "current_score": 734,
+        "reason": "Improved from 1361 with the handle and countdown byte held in locals and typed array indexing. The reference saves one more register (frame 0x40 against 0x38). Lower permuter scores reused variables and added casts and were not used.",
         "recorded_revision": "working-tree"
       },
       "overlay": "game",
@@ -82423,7 +82423,7 @@
           "vram": "0x151CF380"
         }
       },
-      "source": "src/game/game_1FC830.c",
+      "source": "src/done/game/game_1FC830.c",
       "symbol": "func_151CF380"
     },
     {
@@ -82441,7 +82441,7 @@
           "vram": "0x151CF844"
         }
       },
-      "source": "src/game/game_1FC830.c",
+      "source": "src/done/game/game_1FC830.c",
       "symbol": "func_151CF844"
     },
     {
@@ -82459,7 +82459,7 @@
           "vram": "0x151CF898"
         }
       },
-      "source": "src/game/game_1FC830.c",
+      "source": "src/done/game/game_1FC830.c",
       "symbol": "func_151CF898"
     },
     {
@@ -82477,7 +82477,7 @@
           "vram": "0x151CFA4C"
         }
       },
-      "source": "src/game/game_1FC830.c",
+      "source": "src/done/game/game_1FC830.c",
       "symbol": "func_151CFA4C"
     },
     {
@@ -82495,7 +82495,7 @@
           "vram": "0x151D0024"
         }
       },
-      "source": "src/game/game_1FC830.c",
+      "source": "src/done/game/game_1FC830.c",
       "symbol": "func_151D0024"
     },
     {
@@ -82513,7 +82513,7 @@
           "vram": "0x151D0058"
         }
       },
-      "source": "src/game/game_1FC830.c",
+      "source": "src/done/game/game_1FC830.c",
       "symbol": "func_151D0058"
     },
     {
@@ -82531,26 +82531,25 @@
           "vram": "0x151D0128"
         }
       },
-      "source": "src/game/game_1FC830.c",
+      "source": "src/done/game/game_1FC830.c",
       "symbol": "func_151D0128"
     },
     {
-      "deferred": {
-        "candidate_preserved": true,
-        "current_score": 13614,
-        "reason": "Restored Round-42 candidate from feature/p4-151d014c@90b8fcba0c (scored 13614 in its own context). round-42 p4: CURRENT 13614; structure and types in place; s-register count, float register reuse and frame unsolved (see build/us/manual-attempts/p4-151D014C/LEDGER.md and shared notes p4-func_151D014C.md)",
-        "recorded_revision": "working-tree"
-      },
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "current_differences": 0,
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 1956,
-          "state": "raw_asm",
+          "state": "matched",
           "symbol": "func_151D014C",
           "vram": "0x151D014C"
         }
       },
-      "source": "src/game/game_1FC830.c",
+      "source": "src/done/game/game_1FC830.c",
       "symbol": "func_151D014C"
     },
     {
@@ -82568,7 +82567,7 @@
           "vram": "0x151D08F0"
         }
       },
-      "source": "src/game/game_1FC830.c",
+      "source": "src/done/game/game_1FC830.c",
       "symbol": "func_151D08F0"
     },
     {
@@ -82586,7 +82585,7 @@
           "vram": "0x151D09A8"
         }
       },
-      "source": "src/game/game_1FC830.c",
+      "source": "src/done/game/game_1FC830.c",
       "symbol": "func_151D09A8"
     },
     {
@@ -82604,7 +82603,7 @@
           "vram": "0x151D0ED8"
         }
       },
-      "source": "src/game/game_1FC830.c",
+      "source": "src/done/game/game_1FC830.c",
       "symbol": "func_151D0ED8"
     },
     {
@@ -82622,7 +82621,7 @@
           "vram": "0x151D0F08"
         }
       },
-      "source": "src/game/game_1FC830.c",
+      "source": "src/done/game/game_1FC830.c",
       "symbol": "func_151D0F08"
     },
     {
@@ -82640,7 +82639,7 @@
           "vram": "0x151D0F34"
         }
       },
-      "source": "src/game/game_1FC830.c",
+      "source": "src/done/game/game_1FC830.c",
       "symbol": "func_151D0F34"
     },
     {
@@ -82658,7 +82657,7 @@
           "vram": "0x151D0F60"
         }
       },
-      "source": "src/game/game_1FC830.c",
+      "source": "src/done/game/game_1FC830.c",
       "symbol": "func_151D0F60"
     },
     {
@@ -82676,7 +82675,7 @@
           "vram": "0x151D1074"
         }
       },
-      "source": "src/game/game_1FC830.c",
+      "source": "src/done/game/game_1FC830.c",
       "symbol": "func_151D1074"
     },
     {
@@ -82694,7 +82693,7 @@
           "vram": "0x151D10A4"
         }
       },
-      "source": "src/game/game_1FC830.c",
+      "source": "src/done/game/game_1FC830.c",
       "symbol": "func_151D10A4"
     },
     {
@@ -82712,7 +82711,7 @@
           "vram": "0x151D10C4"
         }
       },
-      "source": "src/game/game_1FC830.c",
+      "source": "src/done/game/game_1FC830.c",
       "symbol": "func_151D10C4"
     },
     {
@@ -82730,7 +82729,7 @@
           "vram": "0x151D10E4"
         }
       },
-      "source": "src/game/game_1FC830.c",
+      "source": "src/done/game/game_1FC830.c",
       "symbol": "func_151D10E4"
     },
     {
@@ -82748,7 +82747,7 @@
           "vram": "0x151D1138"
         }
       },
-      "source": "src/game/game_1FC830.c",
+      "source": "src/done/game/game_1FC830.c",
       "symbol": "func_151D1138"
     },
     {
@@ -82766,7 +82765,7 @@
           "vram": "0x151D1328"
         }
       },
-      "source": "src/game/game_1FC830.c",
+      "source": "src/done/game/game_1FC830.c",
       "symbol": "func_151D1328"
     },
     {
@@ -82784,7 +82783,7 @@
           "vram": "0x151D1368"
         }
       },
-      "source": "src/game/game_1FC830.c",
+      "source": "src/done/game/game_1FC830.c",
       "symbol": "func_151D1368"
     },
     {
@@ -82802,7 +82801,7 @@
           "vram": "0x151D1388"
         }
       },
-      "source": "src/game/game_1FC830.c",
+      "source": "src/done/game/game_1FC830.c",
       "symbol": "func_151D1388"
     },
     {
@@ -82820,7 +82819,7 @@
           "vram": "0x151D13B4"
         }
       },
-      "source": "src/game/game_1FC830.c",
+      "source": "src/done/game/game_1FC830.c",
       "symbol": "func_151D13B4"
     },
     {
@@ -82838,7 +82837,7 @@
           "vram": "0x151D13E0"
         }
       },
-      "source": "src/game/game_1FC830.c",
+      "source": "src/done/game/game_1FC830.c",
       "symbol": "func_151D13E0"
     },
     {
@@ -82856,7 +82855,7 @@
           "vram": "0x151D1448"
         }
       },
-      "source": "src/game/game_1FC830.c",
+      "source": "src/done/game/game_1FC830.c",
       "symbol": "func_151D1448"
     },
     {
@@ -92718,8 +92717,8 @@
     {
       "deferred": {
         "candidate_preserved": true,
-        "current_score": 12830,
-        "reason": "round-37: callee func_151D9B8C prototype narrowed to u8/s16 (reference arg-home widths); dropped the now-redundant & 255 on arg2 so the parked candidate does not regress",
+        "current_score": 9215,
+        "reason": "CURRENT (9215), improved from 12830 by porting the matched sibling func_151B03B8: one packet struct for the angle block and params, u8 arg1, inline random calls and a for(;;) loop. The reference reloads its float constants inside the particle loop; every loop form tried hoists them into saved registers.",
         "recorded_revision": "working-tree"
       },
       "overlay": "game",

@@ -47,10 +47,11 @@ the same ROM holds as:
 The C literals are required: as `extern f32` loads IDO reloads each value inside the spawn loop instead of keeping it in
 `$f20..$f30`, and the frame shrinks from 0x248 to 0x218.
 
-The words between the two pools (`0x800AB050..0x800AB068`) belong to the unmatched `func_151D014C`, so the object's
-`.rodata` (0x70 bytes: the 0x28-byte `func_151CFA4C` pool, the 0x3C-byte `func_151D09A8` pool, then zero alignment)
-is split by `scripts/split_game_rodata.py` into `.rodata.1fc830_0` at `0x800AB028` and `.rodata.1fc830_28` at
-`0x800AB06C` (docs/evidence/data-layout/game_rodata_literal_sub_pools.md). `config/game/us-rodata.ld` maps both as INFO
-sections with exact payload assertions (0x28 and 0x3C); `config/data/us.json` records the owner of each. The unit's
+The words between those two pools (`0x800AB050..0x800AB06B`) are the seven literals of `func_151D014C`
+(`1/6`, `0.02`, `0.6`, `0.6`, `pi/6`, `1024/3`, `1/6`, in first-use order), so the object's `.rodata` (0x80 bytes, no
+alignment padding) is split by `scripts/split_game_rodata.py` into `.rodata.1fc830_0` at `0x800AB028`,
+`.rodata.1fc830_28` at `0x800AB050` and `.rodata.1fc830_44` at `0x800AB06C`
+(docs/evidence/data-layout/game_rodata_literal_sub_pools.md). `config/game/us-rodata.ld` maps all three as INFO
+sections with exact payload assertions (0x28, 0x1C and 0x3C); `config/data/us.json` records the owner of each. The unit's
 other literals (`0x800AB020..0x800AB024`, `func_151CF898`) are still reached through externs. No reference assembly,
 compiler flag or verifier change is involved.

@@ -997,38 +997,38 @@ void func_10004074(s32);
 extern s32 D_800DBEF8;
 extern s32 D_800DBEFC;
 
-typedef struct Game13F9D0SoundSlot {
-    u8 pad0[0x4E];
-    u8 mode;
-    u8 pad4F[0x20];
-    u8 flags6F;
-    u8 flags70;
-    u8 pad71[0x2F];
-} Game13F9D0SoundSlot;
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_15114A1C CURRENT (1114) */
+#if 0 /* CONKER_DEFERRED_CANDIDATE func_15114A1C CURRENT (734) */
 void func_15114A1C(void) {
-    s32 i;
+    s32 index;
+    s32 offset;
+    u8 *entry;
     s32 handle;
-    Game13F9D0SoundSlot *entry;
+    u8 value;
 
-    for (i = 0; i < D_800DBEF0; i++) {
-        entry = &((Game13F9D0SoundSlot *)D_800DBEF4)[i];
-        if ((entry->flags70 & 1) != 1) {
-            handle = ((s32 *)D_800DBEF8)[i];
+    index = 0;
+    offset = 0;
+    if (D_800DBEF0 > 0) {
+        do {
+        entry = (u8 *)D_800DBEF4 + offset;
+        if ((entry[0x70] & 1) != 1) {
+            handle = ((s32 *)D_800DBEF8)[index];
             if (handle != 0) {
-                if (entry->mode != 3 && !(entry->flags6F & 0x80)) {
+                if (entry[0x4E] != 3 && !(entry[0x6F] & 0x80)) {
                     func_10004074(handle);
-                    ((s32 *)D_800DBEF8)[i] = 0;
-                } else if (((u8 *)D_800DBEFC)[i] != 0) {
-                    ((u8 *)D_800DBEFC)[i]--;
+                    ((s32 *)D_800DBEF8)[index] = 0;
+                } else if ((value = ((u8 *)D_800DBEFC)[index]) != 0) {
+                    ((u8 *)D_800DBEFC)[index] = value - 1;
                 } else {
                     func_10004074(handle);
-                    ((s32 *)D_800DBEF8)[i] = 0;
+                    ((s32 *)D_800DBEF8)[index] = 0;
                 }
             }
-        } else if (!(entry->flags6F & 0x80)) {
-            ((s32 *)D_800DBEF8)[i] = 0;
+        } else if (!(entry[0x6F] & 0x80)) {
+            ((s32 *)D_800DBEF8)[index] = 0;
         }
+            index += 1;
+            offset += 0xA0;
+        } while (index < D_800DBEF0);
     }
 }
 #endif /* CONKER_DEFERRED_CANDIDATE func_15114A1C */

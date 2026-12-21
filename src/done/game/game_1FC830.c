@@ -9,11 +9,6 @@
 /*
  * Reviewed source unit: src/game/game_1FC830.c
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_dense_pointer_families.md
- *
- * TODO: Implement these source-unit functions:
- * - func_151D014C
- *
- * Unmatched members use generated GLOBAL_ASM placeholders below.
  */
 
 typedef struct Game1FC830RibbonOffset {
@@ -458,203 +453,178 @@ void func_151D0128(u8 *arg0) {
         *(s16 *)(arg0 + 0xE) = -1;
     }
 }
-typedef struct Game1FC830ArcOwner {
-    s32 active;
-    u8 unk_4[0x37];
+f32 sqrtf(f32);
+#pragma intrinsic(sqrtf)
+typedef struct Game1FC830BeamOwner {
+    s32 unk_00;
+    u8 unk_04[0x37];
     u8 unk_3B;
     u8 unk_3C[0x198];
-    f32 (*matrices)[4][4];
-} Game1FC830ArcOwner;
+    s32 unk_1D4;
+} Game1FC830BeamOwner;
 
-typedef struct Game1FC830ArcState {
-    Game1FC830ArcOwner *owner;
-    u8 id;
-    u8 unk_5[0x3];
+typedef struct Game1FC830Beam {
+    Game1FC830BeamOwner *owner;
+    u8 ownerId;
+    u8 unk_05[3];
     f32 width;
     u8 alpha;
-    u8 kind;
-} Game1FC830ArcState;
+    u8 index;
+} Game1FC830Beam;
 
-typedef struct Game1FC830Arc {
-    u8 unk_0[0xE];
-    s16 unk_E;
-    u8 unk_10[0x4];
-    u8 buffers[0x14];
-    Game1FC830ArcState state;
-} Game1FC830Arc;
+typedef struct Game1FC830BeamActor {
+    u8 unk_00[0xE];
+    s16 unk_0E;
+    u8 unk_10[4];
+    u8 unk_14[0x14];
+    Game1FC830Beam beam;
+} Game1FC830BeamActor;
 
-Gfx *func_15142E24(Gfx *, u8 *, s32, s32, s32, s32, s32, u8, s32, u8 *, s32);
+s32 func_15142E24(s32, s32, s32, s32, s32, s32, s32, u8, s32, u8 *, s32);
 extern u8 D_80091154[];
-extern f32 D_800AAF5C[][3];
-extern f32 D_800AAF74;
+extern Vec3f D_800AAF5C[];
+extern Vec3f D_800AAF74;
 extern u8 D_800AAF80[];
-extern f32 D_800AB050;
-extern f32 D_800AB054;
-extern f32 D_800AB058;
-extern f32 D_800AB05C;
-extern f32 D_800AB060;
-extern f32 D_800AB064;
-extern f32 D_800AB068;
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_151D014C CURRENT (13614) */
-Gfx *func_151D014C(Gfx *arg0, Game1FC830Arc *arg1, s16 arg2) {
-    Game1FC830ArcOwner *owner;
+// Draws a wavy six-segment beam between two points on the owner.
+Gfx *func_151D014C(Gfx *gdl, Game1FC830BeamActor *arg1, s16 arg2) {
+    Game1FC830Beam *state;
     Vtx_t *vtx;
-    Game1FC830ArcState *state;
-    u8 flag;
+    s32 i;
+    u8 changed;
+    Vec3f *pos;
     f32 lenSq;
-    f32 k;
-    f32 angle;
-    f32 nextAngle;
-    Vec3f side;
-    f32 texV;
+    f32 inv;
+    Game1FC830BeamOwner *owner;
+    Vec3f perp;
+    f32 w;
     Vec3f start;
     Vec3f end;
     Vec3f dir;
-    f32 nextTexV;
-    f32 dx;
-    f32 dy;
-    Vec3f pos;
-    f32 dz;
-    f32 distance;
+    f32 dx, dy, dz;
+    Vec3f cur;
+    f32 t;
+    f32 count;
     f32 length;
-    f32 wobble;
-    f32 nx;
-    f32 ny;
-    f32 nz;
-    f32 stepX;
-    f32 stepY;
-    f32 stepZ;
-    f32 sx;
-    f32 sy;
-    f32 sz;
-    s32 i;
-    Vec3f *camera;
-    f32 k1;
-    f32 k2;
-    s32 v;
+    f32 fade;
+    f32 stepX, stepY, stepZ;
+    f32 angle;
+    f32 mag;
+    f32 wave;
 
-    owner = arg1->state.owner;
-    state = &arg1->state;
-    if (owner->active == 0 || owner->unk_3B != state->id) {
-        arg1->unk_E = -1;
-        return arg0;
+    state = &arg1->beam;
+    owner = state->owner;
+    if (owner->unk_00 == 0 || owner->unk_3B != state->ownerId) {
+        arg1->unk_0E = -1;
+        return gdl;
     }
-    if (owner->matrices == NULL) {
-        return arg0;
+    if (owner->unk_1D4 == 0) {
+        return gdl;
     }
-    func_151D5D60(arg1->buffers, arg2, 28 * sizeof(Vtx_t), (void **)&vtx, NULL);
+    func_151D5D60(arg1->unk_14, arg2, 0x1C0, (void **)&vtx, NULL);
     if (vtx == NULL) {
-        return arg0;
+        return gdl;
     }
-    flag = 1;
-    func_15143134(D_800AAF5C[state->kind], &start.x, (s32)&owner->matrices[2]);
-    func_15143134(&D_800AAF74, &end.x, (s32)&owner->matrices[D_800AAF80[state->kind]]);
-    camera = (Vec3f *)func_15144B34(arg2);
-    arg0 = func_15142B7C(arg0, 0x200005, 0x60600);
-    arg0 = func_15142E24(arg0, D_80091154, 0, 0, 0, 0, 0x7F, 0, 0, &flag, 3);
-    arg0 = func_1513F4E4(arg0, 0x3B, &flag);
-    arg0 = func_15142C10(arg0, 0xFF, 0xFF, 0xFF, state->alpha, &flag);
-    arg0 = func_15142FBC(arg0, D_800D2C9C | 0x80000 | 0x2000 | 0xC00 | 0x80 | 0x20, D_800A4AC8[3][0] | D_800A4AC8[3][1], &flag);
+    changed = 1;
+    func_15143134(&D_800AAF5C[state->index].x, &start.x, owner->unk_1D4 + 0x80);
+    func_15143134(&D_800AAF74.x, &end.x, owner->unk_1D4 + (D_800AAF80[state->index] << 6));
+    pos = (Vec3f *)func_15144B34(arg2);
+    gdl = func_15142B7C(gdl, 0x200005, 0x60600);
+    gdl = (Gfx *)func_15142E24((s32)gdl, (s32)D_80091154, 0, 0, 0, 0, 0x7F, 0, 0, &changed, 3);
+    gdl = func_1513F4E4(gdl, 0x3B, &changed);
+    gdl = func_15142C10(gdl, 0xFF, 0xFF, 0xFF, state->alpha, &changed);
+    gdl = func_15142FBC(gdl, D_800D2C9C | 0x80000 | 0x2000 | 0xC00 | 0x80 | 0x20, D_800A4AC8[3][0] | D_800A4AC8[3][1], &changed);
     dir.x = end.x - start.x;
     dir.y = end.y - start.y;
     dir.z = end.z - start.z;
     length = func_15143E64(&dir);
-    dx = dir.x * 0.5f + start.x - camera->x;
-    dy = dir.y * 0.5f + start.y - camera->y;
-    dz = dir.z * 0.5f + start.z - camera->z;
-    nx = dir.y * dz - dy * dir.z;
-    ny = dir.z * dx - dz * dir.x;
-    nz = dir.x * dy - dx * dir.y;
-    lenSq = nx * nx + ny * ny + nz * nz;
+    dx = dir.x * 0.5f + start.x - pos->x;
+    dy = dir.y * 0.5f + start.y - pos->y;
+    dz = dir.z * 0.5f + start.z - pos->z;
+    perp.x = dir.y * dz - dy * dir.z;
+    perp.y = dir.z * dx - dz * dir.x;
+    perp.z = dir.x * dy - dx * dir.y;
+    lenSq = perp.x * perp.x + perp.y * perp.y + perp.z * perp.z;
     if (lenSq == 0.0f) {
-        side.x = 0.0f;
-        side.y = 0.0f;
-        side.z = 0.0f;
+        perp.x = 0.0f;
+        perp.y = 0.0f;
+        perp.z = 0.0f;
     } else {
-        k = 35.0f * state->width / sqrtf(lenSq);
-        side.x = nx * k;
-        side.y = ny * k;
-        side.z = nz * k;
+        mag = 35.0f;
+        inv = mag * state->width / sqrtf(lenSq);
+        perp.x *= inv;
+        perp.y *= inv;
+        perp.z *= inv;
     }
-    stepX = dir.x * D_800AB050;
-    stepY = dir.y * D_800AB050;
-    stepZ = dir.z * D_800AB050;
+    stepX = dir.x * 0.16666667f;
+    stepY = dir.y * 0.16666667f;
+    stepZ = dir.z * 0.16666667f;
     if (length < 20.0f) {
-        wobble = 0.0f;
+        fade = 0.0f;
     } else if (length < 70.0f) {
-        wobble = (length - 20.0f) * D_800AB054 * D_800AB058;
+        fade = (length - 20.0f) * 0.02f * 0.6f;
     } else {
-        wobble = D_800AB05C;
+        fade = 0.6f;
     }
-    pos = start;
-    distance = 0.0f;
-    angle = 0.0f;
-    texV = 0.0f;
-    for (i = 0; i != 6; i++) {
-        k1 = 1.0f - func_15047D60(angle) * wobble;
-        sx = side.x * k1;
-        vtx->ob[0] = sx + pos.x;
-        vtx->ob[1] = side.y * k1 + pos.y;
-        vtx->ob[2] = side.z * k1 + pos.z;
-        v = texV;
-        vtx->cn[0] = 0xFF;
-        vtx->cn[1] = 0xFF;
-        vtx->cn[2] = 0xFF;
-        vtx->cn[3] = 0xFF;
-        vtx->tc[0] = 0;
-        vtx->tc[1] = v;
+    // RULE-EXCEPTION: layout, the four initialisers share the for line; on separate lines the &cur address is set up before the hoisted 0x05000406 (0x151D03A4 ori $s6 precedes addiu $t2,$sp,0xDC) and the function scores 60
+    cur = start; angle = 0.0f; t = 0.0f; count = 0.0f; for (i = 0; i != 6;) {
+        wave = func_15047D60(angle);
+        w = 1.0f - wave * fade;
+        vtx[0].ob[0] = perp.x * w + cur.x;
+        vtx[0].ob[1] = perp.y * w + cur.y;
+        vtx[0].ob[2] = perp.z * w + cur.z;
+        vtx[0].cn[0] = 0xFF;
+        vtx[0].cn[1] = 0xFF;
+        vtx[0].cn[2] = 0xFF;
+        vtx[0].cn[3] = 0xFF;
+        vtx[0].tc[0] = 0;
+        vtx[0].tc[1] = t;
         vtx++;
-        vtx->ob[0] = pos.x - sx;
-        vtx->ob[1] = pos.y - side.y * k1;
-        vtx->cn[0] = 0xFF;
-        vtx->cn[1] = 0xFF;
-        vtx->cn[2] = 0xFF;
-        vtx->cn[3] = 0xFF;
-        vtx->tc[0] = 0x7C0;
-        vtx->tc[1] = v;
-        vtx->ob[2] = pos.z - side.z * k1;
+        vtx[0].ob[0] = cur.x - perp.x * w;
+        vtx[0].ob[1] = cur.y - perp.y * w;
+        vtx[0].ob[2] = cur.z - perp.z * w;
+        vtx[0].cn[0] = 0xFF;
+        vtx[0].cn[1] = 0xFF;
+        vtx[0].cn[2] = 0xFF;
+        vtx[0].cn[3] = 0xFF;
+        vtx[0].tc[0] = 0x7C0;
+        vtx[0].tc[1] = t;
         vtx++;
-        nextAngle = angle + D_800AB060;
-        k2 = 1.0f - func_15047D60(nextAngle) * wobble;
-        sx = side.x * k2;
-        vtx->ob[0] = pos.x + stepX - sx;
-        sy = side.y * k2;
-        vtx->ob[1] = pos.y + stepY - sy;
-        sz = side.z * k2;
-        vtx->ob[2] = pos.z + stepZ - sz;
-        vtx->cn[0] = 0xFF;
-        vtx->cn[1] = 0xFF;
-        vtx->cn[2] = 0xFF;
-        vtx->cn[3] = 0xFF;
-        vtx->tc[0] = 0x7C0;
-        nextTexV = texV + D_800AB064;
-        v = nextTexV;
-        vtx->tc[1] = v;
+        wave = func_15047D60(angle + 0.5235988f);
+        w = 1.0f - wave * fade;
+        vtx[0].ob[0] = cur.x + stepX - perp.x * w;
+        vtx[0].ob[1] = cur.y + stepY - perp.y * w;
+        vtx[0].ob[2] = cur.z + stepZ - perp.z * w;
+        vtx[0].cn[0] = 0xFF;
+        vtx[0].cn[1] = 0xFF;
+        vtx[0].cn[2] = 0xFF;
+        vtx[0].cn[3] = 0xFF;
+        vtx[0].tc[0] = 0x7C0;
+        vtx[0].tc[1] = t + 341.33334f;
         vtx++;
-        vtx->ob[0] = pos.x + stepX + sx;
-        vtx->ob[1] = pos.y + stepY + sy;
-        vtx->ob[2] = pos.z + stepZ + sz;
-        vtx->cn[0] = 0xFF;
-        vtx->cn[1] = 0xFF;
-        vtx->cn[2] = 0xFF;
-        vtx->cn[3] = 0xFF;
-        vtx->tc[0] = 0;
-        vtx->tc[1] = v;
+        vtx[0].ob[0] = cur.x + stepX + perp.x * w;
+        vtx[0].ob[1] = cur.y + stepY + perp.y * w;
+        vtx[0].ob[2] = cur.z + stepZ + perp.z * w;
+        vtx[0].cn[0] = 0xFF;
+        vtx[0].cn[1] = 0xFF;
+        vtx[0].cn[2] = 0xFF;
+        vtx[0].cn[3] = 0xFF;
+        vtx[0].tc[0] = 0;
+        vtx[0].tc[1] = t + 341.33334f;
         vtx++;
-        gSPVertex(arg0++, vtx - 4, 4, 0);
-        gSP2Triangles(arg0++, 0, 1, 2, 0, 1, 3, 2, 0);
-        angle = nextAngle;
-        texV = nextTexV;
-        pos.x += stepX;
-        pos.y += stepY;
-        pos.z += stepZ;
-        distance += D_800AB068;
+        i++;
+        gSPVertex(gdl++, vtx - 4, 4, 0);
+        gSP1Triangle(gdl++, 0, 1, 2, 0);
+        gSP1Triangle(gdl++, 0, 2, 3, 0);
+        cur.x += stepX;
+        cur.y += stepY;
+        cur.z += stepZ;
+        angle += 0.5235988f;
+        t += 341.33334f;
+        count += 0.16666667f;
     }
-    return arg0;
+    return gdl;
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_151D014C */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_1FC830/func_151D014C.s")
 /* Call context: func_1516972C: unique active declaration in the allowed source */
 
 void func_151D08F0(void *arg0, u8 *arg1, u8 arg2) {

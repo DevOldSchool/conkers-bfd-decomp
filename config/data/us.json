@@ -6066,8 +6066,18 @@
         }
       },
       {
-        "address": "0x800AB06C",
+        "address": "0x800AB050",
         "section": ".rodata.1fc830_28",
+        "owner": {
+          "sources": [
+            "src/game/game_1FC830.c",
+            "src/done/game/game_1FC830.c"
+          ]
+        }
+      },
+      {
+        "address": "0x800AB06C",
+        "section": ".rodata.1fc830_44",
         "owner": {
           "sources": [
             "src/game/game_1FC830.c",
