@@ -206,21 +206,21 @@ extern s8 D_800BC448[];
 extern s32 D_800D9F58, D_800D9F5C, D_8003809C;
 extern u8 D_800DBDBA;
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_1510D0EC CURRENT (2543) */
-s32 func_1510D0EC(s32 arg0, s32 *arg1, volatile s32 arg2, s32 arg3) {
+#if 0 /* CONKER_DEFERRED_CANDIDATE func_1510D0EC CURRENT (1622) */
+s32 func_1510D0EC(s32 arg0, s32 *arg1, s32 arg2, s32 arg3) {
+    s8 *state;
+    register s32 offset;
+    register s32 alignedSize;
+    register s32 *entry;
+    s32 previousCount;
+    register s32 size;
     register s32 compressedSize;
     register s32 romAddress;
-    register s32 buffer;
     register s32 output;
     register s32 odd;
-    register s32 offset;
-    register s32 *entry;
-    register s32 alignedSize;
-    register s32 size;
+    register s32 buffer;
     register s32 result;
-    s8 *state;
     u8 *count;
-    s32 previousCount;
 
     if (arg0 < D_800D9F58) {
         D_800D9F58 = arg0;
@@ -239,7 +239,8 @@ s32 func_1510D0EC(s32 arg0, s32 *arg1, volatile s32 arg2, s32 arg3) {
         goto ready;
     }
     entry = &D_800B0E58[arg0];
-    if (*entry == -1) {
+    output = *entry;
+    if (output == -1) {
         D_800DBDBA = 5;
         if (arg2 == 0x3F) {
             arg2 = 0x3E;
@@ -276,7 +277,8 @@ s32 func_1510D0EC(s32 arg0, s32 *arg1, volatile s32 arg2, s32 arg3) {
     }
 ready:
     if (arg1 != 0) {
-        *arg1 = *(u16 *)((u8 *)D_800B87A0 + offset);
+        buffer = *(u16 *)((u8 *)D_800B87A0 + offset);
+        *arg1 = buffer;
     }
     result = *entry;
     state = &D_800BC448[arg0];

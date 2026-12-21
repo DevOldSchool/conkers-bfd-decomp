@@ -22,16 +22,16 @@ extern f32 D_8002C210;
 extern f32 D_8002C214;
 extern f64 D_8002C218;
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_8000A420 CURRENT (230) */
+#if 0 /* CONKER_DEFERRED_CANDIDATE func_8000A420 CURRENT (194) */
 s32 func_8000A420(s32 x, s32 unusedY, s32 z, f32 rotation,
                   s32 distanceX, s32 distanceY, s32 distanceZ,
                   s32 flaggedLimit, s32 otherLimit, s32 *panOut,
                   s32 *attenuationOut, s32 *distanceOut) {
     s16 value;
-    s32 distance;
     f32 ratio;
     s32 rounded;
     s32 mode;
+    s32 distance;
     s32 gain;
 
     mode = 0x80;

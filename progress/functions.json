@@ -3263,8 +3263,8 @@
     {
       "deferred": {
         "candidate_preserved": true,
-        "current_score": 1786,
-        "reason": "New manual binding candidate; CURRENT 3114 -> 3746 -> 1786 best. Two revisions exhausted. Separate slot indices align saved registers (3 register-only rows remain). Frame 0x78 vs raw0x60, count home and allocation/return branch scheduling remain. Volatile arg4 preserves raw status-home load/store without ABI width change; existing panel and five-entry arrays retained.",
+        "current_score": 1156,
+        "reason": "CURRENT (1156), improved from 1786 by calling func_15195A84 before clearing status and reading dimensions before the panel pointer. Remaining differences are stack, register and scheduling differences. A later step from 1305 to 1156 came from reordering the local declarations.",
         "recorded_revision": "working-tree"
       },
       "overlay": "game",
@@ -13054,8 +13054,8 @@
     {
       "deferred": {
         "candidate_preserved": true,
-        "current_score": 1849,
-        "reason": "Three attempts4636,5210,1849. Best removes f20 promotion via scalar spills and reuses pitch/node lifetimes; frame40 exact but float homes/register scheduling and constant setup remain different. Grouped workspace worsened. Six-slot helper ABI and nested optional outputs independently verified.",
+        "current_score": 1018,
+        "reason": "CURRENT (1018), improved from 1849 by adding the pitch offset into arg4 in place of the volatile shiftedPitch local. Remaining differences are register, stack and scheduling differences.",
         "recorded_revision": "working-tree"
       },
       "overlay": "game",
@@ -13557,6 +13557,12 @@
       "symbol": "func_15167E0C"
     },
     {
+      "deferred": {
+        "candidate_preserved": true,
+        "current_score": 5698,
+        "reason": "CURRENT (5698) improved from 7838 by naming the clamped sprite width; display-list sprite setup. The call sequence, branches and the sprite struct fields written at 0x94(sp) are reproduced. Remaining: the reference frame is 0xa8 against the candidate 0x90, the frame-table lookup keeps the table word in v0/t0 with the 0x10000000 constant in v1, and integer register numbering differs throughout. Padding the frame to 0xa8 only reaches about 7481, so the frame is not the only gap. A natural permute found no other legitimate improvement. Later steps from 6379 to 5698 came from reordering the local declarations.",
+        "recorded_revision": "working-tree"
+      },
       "overlay": "game",
       "regions": {
         "us": {
@@ -14148,8 +14154,8 @@
     {
       "deferred": {
         "candidate_preserved": true,
-        "current_score": 605,
-        "reason": "CURRENT (605): loop/control and data construction recovered; saved-register assignment, address setup scheduling, and byte-pack temporaries remain after two targeted ordering revisions",
+        "current_score": 140,
+        "reason": "CURRENT (140), improved from 605 by holding the first two byte terms of the packed word in a named local, then reordering the locals and two sets of operands. Remaining: the two table cursors trade saved registers, the third byte and the packed sum use different registers, and a few instructions are scheduled differently.",
         "recorded_revision": "working-tree"
       },
       "overlay": "game",
@@ -29469,8 +29475,8 @@
     {
       "deferred": {
         "candidate_preserved": true,
-        "current_score": 11983,
-        "reason": "manual round-44: CURRENT 11983, float CSE/spill-temp shape; ledger build/us/manual-attempts/round-44-manual/LEDGER.md",
+        "current_score": 7523,
+        "reason": "CURRENT (7523) improved from 8202 by computing view.y in two steps; first typed candidate modelled on the matched beam builder func_150D2D6C (game_FFBA0): frame 0x98 and every named stack home (vertices 0x94, result 0x90, delta 0x80, end 0x74, middle 0x68, view 0x5C, side 0x50, width 0x44, fresh 0x43) and the instruction order through the cross product and normalisation match. Remaining: the reference reloads the vertex pointer from 0x94(sp) only for some vertices (if-branch: first vertex only; else-branch: first, and the y/z/flag fields of the last two) and precomputes vertices+0x20/+0x30, while the candidate reloads after every field store; plus float register numbering at the width/length products. Natural permutes found no other improvement that preserves behaviour. Ported onto main's Game169510ScaledOwner/Game169510ScaledVertex types (replaces the round-44 11983 candidate).",
         "recorded_revision": "working-tree"
       },
       "overlay": "game",
@@ -38321,8 +38327,8 @@
     {
       "deferred": {
         "candidate_preserved": true,
-        "current_score": 230,
-        "reason": "Manual timestep snapshot improves 255 to 230 and fixes global V1 lifetime. Remaining independent constant-one loads A1 versus V0/A2, byte load T5 versus V0; signed byte-store views regressed425, earlier constant-width probes exhausted. Best230 preserved; new evidence required.",
+        "current_score": 220,
+        "reason": "CURRENT (220), improved from 230 by storing the constant 1 directly and toggling both eye bytes in place. Remaining: the reference keeps one copy of the constant 1 in a1, hoisted above the timer test, while the candidate materialises it in v0 twice. A named constant of any integer width compiles identically; a 900 s natural permute found no improvement.",
         "recorded_revision": "working-tree"
       },
       "overlay": "game",
@@ -60829,8 +60835,8 @@
     {
       "deferred": {
         "candidate_preserved": true,
-        "current_score": 4654,
-        "reason": "CURRENT 4654 after three focused comparisons and two bounded probe batches. Matrix ABI, four-link interpolation and normalized direction recovered; original 0x178 frame and named buffer offsets agree. Matrix-base caching, normal temporary spills, FP allocation and instruction scheduling remain. No shared dependency changes.",
+        "current_score": 4460,
+        "reason": "CURRENT (4460), improved from 4654 by inverting the first-segment test and declaring the floats separately. Remaining differences are stack, register and scheduling differences.",
         "recorded_revision": "working-tree"
       },
       "overlay": "game",
@@ -63098,8 +63104,8 @@
     {
       "deferred": {
         "candidate_preserved": true,
-        "current_score": 3031,
-        "reason": "Manual candidate CURRENT (3031): loop call ordering improved, but frame 0x88 versus raw 0x90 with persistent saved-argument, register-allocation, and stack-slot differences after two revisions.",
+        "current_score": 495,
+        "reason": "CURRENT (495), improved from 3031 by reading the effect record through one named local pointer and holding the loop total in an s32. Remaining differences are register and scheduling differences.",
         "recorded_revision": "working-tree"
       },
       "overlay": "game",
@@ -71545,8 +71551,8 @@
     {
       "deferred": {
         "candidate_preserved": true,
-        "current_score": 5261,
-        "reason": "CURRENT (5261), frame 0x130 vs raw 0x120. Payload extents 0x1C/0x20/0x20 are verified from raw helpers. Loop counter duplication, float register order, payload offsets, and motion setup scheduling remain. Two finishes and two bounded probe batches; final union variants reduced frame to 0x128 but worsened scores (best 6423), so retained the simpler lifetime candidate. No shared changes.",
+        "current_score": 2874,
+        "reason": "CURRENT (2874), improved from 5261 by computing speed in two steps, storing motion.vertical before motion.zero, naming the alpha step and reordering the locals. Remaining differences are stack, register and scheduling differences.",
         "recorded_revision": "working-tree"
       },
       "overlay": "game",
@@ -72146,8 +72152,8 @@
     {
       "deferred": {
         "candidate_preserved": true,
-        "current_score": 1520,
-        "reason": "Valid typed first-pass candidate CURRENT 1520 after two finish attempts (initial 1842). Redundant-temporary elimination reduced frame 0x80 to 0x68; raw frame 0x60. Remaining differences: stack homes, conditional global-base hoisting, register allocation, and explicit MIPS shift-count mask. One-pointer func_15052590 ABI follows matched definition. No permutations. Next hypothesis: scope heading/state/index temporaries to disjoint phases; do not invent dummy arguments or remove shift mask without invariant evidence.",
+        "current_score": 358,
+        "reason": "CURRENT (358), improved from 1520 with a block-local angle float, a named shift count, a chained assignment through unk7A and sp50 declared after var_v0. Remaining differences are stack, register and scheduling differences. A later step from 462 to 398 came from reordering the local declarations.",
         "recorded_revision": "working-tree"
       },
       "overlay": "game",
@@ -75100,8 +75106,8 @@
     {
       "deferred": {
         "candidate_preserved": true,
-        "current_score": 1558,
-        "reason": "CURRENT (1558) after two finishes and two bounded probe batches. Original 0x78 frame and main vector/current snapshots recovered; owner-base propagation, two stack rows and FP/register/store scheduling remain. Original assembly retained.",
+        "current_score": 1281,
+        "reason": "CURRENT (1281), improved from 1558 by computing the owner vector base before the timestep test. Remaining differences are register and scheduling differences.",
         "recorded_revision": "working-tree"
       },
       "overlay": "game",
@@ -80742,8 +80748,8 @@
     {
       "deferred": {
         "candidate_preserved": true,
-        "current_score": 2543,
-        "reason": "Best2543 after three bounded candidates. Word parameters and unsigned address wrap preserved; volatile arg2 snapshot avoids duplicate tail load. Frame68 vs50, spill homes, packed-size/odd/entry registers and scheduling remain. No active callee/shared ABI changes.",
+        "current_score": 1622,
+        "reason": "CURRENT (1622), improved from 2543 by comparing the loaded entry through output. The earlier candidate no longer compiled against the unit's prototype because of its volatile parameter, which is removed. Remaining differences are stack, register and scheduling differences. A later step from 2332 to 1938 came from reading the table halfword into buffer before storing it. Note: output and buffer then hold values unrelated to their names (the loaded entry, the table halfword); under the 2026-12-21 unrelated-reuse ruling this shape cannot land as a match without reworking those temporaries.",
         "recorded_revision": "working-tree"
       },
       "overlay": "game",
@@ -84862,8 +84868,8 @@
     {
       "deferred": {
         "candidate_preserved": true,
-        "current_score": 135,
-        "reason": "Retain CURRENT (135), exact frame/offsets/instruction sequence with GPR allocation residual. First authorized permutation compiled32 variants without improvement. Explicit first/second/both RNG flag control-flow probes955/135/955 did not improve. Prior manual hypotheses retained; require new allocator evidence.",
+        "current_score": 125,
+        "reason": "CURRENT (125), improved from 135 by storing the linked object through result->state. Remaining differences are register and scheduling differences. A later step from 130 to 125 came from chaining the first two packet field assignments.",
         "recorded_revision": "working-tree"
       },
       "overlay": "game",
@@ -86333,15 +86339,16 @@
       "symbol": "func_1512ABF8"
     },
     {
-      "blocked": {
-        "reason": "Existing matched func_1512B100 declares func_1512AD54(void) and calls it with no arguments, but raw1512AD54 saves and dereferences incominga0 and raw1512B100 forwards its actor througha0. A typed C implementation conflicts with that active declaration. Requires scoped caller-contract correction and independent caller recheck beyond target-only replacement; no candidate or source edit made.",
+      "deferred": {
+        "candidate_preserved": true,
+        "reason": "Bytes match (probe CURRENT 0), but only with D_800DC1FC as a function-local static f32. An extern, file-scope static, file-scope definition and block-scope extern each leave 6 float-register lines in the tail. Only this function references 0x800DC1FC (address passed to func_1512B730, which ignores its third argument; read in the tail), so no known code writes it. game_defined_globals --verify accepts only reviewed global objects in a unit .bss and rejects function-local statics by design, so landing needs a maintainer decision to extend that check (placement 0x800DC1F0-0x800DC1FF, 16-byte aligned). Also needs the 1.2f literal at 0x800A3674 (game_157840 rodata extent 8). Caller contract fixed: func_1512B100 passes arg0 and still matches.",
         "recorded_revision": "working-tree"
       },
       "overlay": "game",
       "regions": {
         "us": {
           "size_bytes": 940,
-          "state": "blocked",
+          "state": "raw_asm",
           "symbol": "func_1512AD54",
           "vram": "0x1512AD54"
         }
@@ -98404,8 +98411,8 @@
     {
       "deferred": {
         "candidate_preserved": true,
-        "current_score": 230,
-        "reason": "Retain CURRENT230. 2026-10-24 permuter (authorised): deterministic budget32 on named-range body 246 no gain; randomized 60s found 16 only via five empty if(1){} blocks after the second division (block-count fake, rejected); x^0 fake inert. Named range fixes stack rows (246); any 8th local grows frame; ternary single-def 246; tail restructures 1092/1730. Residual is the distance/range T1-T2 priority rank. Evidence: build/us/manual-attempts/main-finish-oct24/A420.",
+        "current_score": 194,
+        "reason": "CURRENT (194), improved from 230 by declaring distance after mode. Remaining differences are stack and register differences.",
         "recorded_revision": "working-tree"
       },
       "overlay": "main",
