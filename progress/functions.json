@@ -98710,8 +98710,8 @@
     {
       "deferred": {
         "candidate_preserved": true,
-        "current_score": 194,
-        "reason": "CURRENT (194), improved from 230 by declaring distance after mode. Remaining differences are stack and register differences.",
+        "current_score": 166,
+        "reason": "Restored Round-42 candidate from feature/p11-8000a420@9f194352cf (scored 166 in its own context). Round-42 group A4: named range = otherLimit - flaggedLimit (declared first, distance last) improves CURRENT 198 -> 166. Caveat: the reference layout matches the original declaration order (value 0x34, distance 0x30, ratio 0x2C, rounded 0x28, mode 0x24, gain 0x20) with range as an unnamed expression spilled to 0x1C, so the named local is probably not the original form. Residual: range still takes t",
         "recorded_revision": "working-tree"
       },
       "overlay": "main",
