@@ -44136,6 +44136,12 @@
       "symbol": "func_15038468"
     },
     {
+      "deferred": {
+        "candidate_preserved": true,
+        "current_score": 40170,
+        "reason": "Restored Round-42 candidate from feature/p10-15038620@39e9b56080 (scored 40170 in its own context). int-zero sweep CURRENT 40170: integer zero in the yawDelta/pitchDelta sign tests; literals at 0x8009864C-0x8009865C need a rodata layout; register allocation residual",
+        "recorded_revision": "working-tree"
+      },
       "overlay": "game",
       "regions": {
         "us": {
