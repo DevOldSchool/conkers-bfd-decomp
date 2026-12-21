@@ -75,10 +75,11 @@ typedef struct GameFE340Packet {
     u8 pad3A[2];
 } GameFE340Packet;
 
-void *func_15134DAC();
-extern f32 D_800A0890;
+void *func_15134DAC(void *, s32);
 
-void func_150D10E4(u8 *arg0, u8 arg1, void *arg2, s32 arg3) {
+// Takes two arguments: the reference never reads $a2/$a3 (0x150D10E4-0x150D11B0), and its
+// callee func_15134DAC (blood.c) is defined with two; callers at 0x15195500/0x1519550C set only $a0/$a1.
+void func_150D10E4(u8 *arg0, u8 arg1) {
     GameFE340Packet packet;
 
     packet.id = arg0[0x3B];
@@ -104,22 +105,17 @@ void func_150D10E4(u8 *arg0, u8 arg1, void *arg2, s32 arg3) {
     packet.value30 = -1;
     packet.value38 = 0;
     packet.value39 = -1;
-    packet.value34 = D_800A0890;
-    func_15134DAC(&packet.id, 0, arg2, arg3);
+    packet.value34 = 0.35085f;
+    func_15134DAC(&packet.id, 0);
 }
 f32 func_150ADA68();                                /* extern */
-extern f32 D_800A0894;
 
 s32 func_150D11B4(void *arg0) {
-    *(f32 *)((u8 *)arg0 + 0x74) = (f32) (((func_150ADA68() * 150.0f) + 350.0f) * D_800A0894);
+    *(f32 *)((u8 *)arg0 + 0x74) = (f32) (((func_150ADA68() * 150.0f) + 350.0f) * 0.001f);
     return 1;
 }
 
-void func_151DB5D0(s32, void *, void *, f32, f32, f32, f32, s32, s32, s32, s32, s32, s32, s32);
-extern f32 D_800A0898;
-extern f32 D_800A089C;
-extern f32 D_800A08A0;
-extern f32 D_800A08A4;
+void *func_151DB5D0(u8, void *, void *, f32, f32, f32, f32, s16, u8, s16, s16, u8, u8, s32);
 
 typedef struct { u8 unk0; u8 unk1; u8 pad2[0xA]; u8 unkC; u8 padD[0x67]; f32 unk74; } Fx150D1204;
 
@@ -142,8 +138,8 @@ void func_150D1204(Vec3f *arg0, Vec3f *arg1,
     delta[1] = (endY - start.y) * arg5->unk74;
     delta[2] = (endZ - start.z) * arg5->unk74;
     func_151DB5D0(0, &start, delta,
-                  func_150ADA68() * 61.0f + 60.0f, D_800A0898, D_800A089C,
-                  func_150ADA68() * D_800A08A0 + D_800A08A4,
+                  func_150ADA68() * 61.0f + 60.0f, 1.035714f, 0.970408f,
+                  func_150ADA68() * 0.157f + -0.080000006f,
                   (func_150ADA20() & 0xF) + 0x23, (func_150ADA20() % 156U) + 0x64,
                   0x1E, 8, 0, arg5->unkC, arg5->unk1);
 }

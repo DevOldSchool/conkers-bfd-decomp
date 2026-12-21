@@ -12,7 +12,7 @@ typedef struct Game126ED0State {
     f32 field190;
 } Game126ED0State;
 
-s32 func_1509BE40(s32, ...);
+s32 func_1509BE40(s32, s32, s32, ...);
 
 void func_150F9A20(Game126ED0State *arg0) {
     if (func_1509BE40(1, 0x4025, 6, 0x2000) != 0) {

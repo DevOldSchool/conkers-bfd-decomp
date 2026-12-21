@@ -13,7 +13,11 @@ typedef struct Game12CCF0State {
 
 void func_15145EA4(s32 *, s32 *, s32, s32);
 
-extern u8 D_80088BB0;
+/* This unit's complete .data section, one byte at 0x80088BB0 plus alignment to
+ * 0x80088BC0. game_981E0 also reads it.
+ * Evidence: docs/evidence/data-layout/game_unit_data.md
+ */
+u8 D_80088BB0 = 9;
 extern s32 D_800A2130;
 
 typedef struct Game12CCF0Actor {
@@ -30,7 +34,7 @@ void func_150FFD84(f32 *, f32 *, u8, s32);
 void func_150FFB6C(Vec3f *, void *, Game12CCF0Actor *, s32);
 void *func_15102B38(s32, u8, s32, s32, f32 *, s16, u8, f32, s32, u8, s32, s16, u8, s32);
 void func_15081690(void *, f32, f32, f32, f32, f32, f32, void *, f32, s32, s32, s32, s8, s32, s32);
-s32 func_15081E78(void *, void *, s32);
+s32 func_15081E78(void *, void *, u32);
 extern u8 D_800A213C[];
 
 void func_150FF840(Game12CCF0Actor *arg0, u8 arg1, u8 arg2, u8 arg3, s32 arg4) {
@@ -128,7 +132,7 @@ void func_150FFC3C(void *arg0) {
     }
 }
 void func_151D3E6C(void *, Vec3f *, Vec3f *, s32);
-void func_151D5A18(void *, void *, void *, void *, void *, s32, s32);
+void func_151D5A18(void *, void *, void *, void *, void *, s32, u8);
 extern s32 D_8008FC8C;
 extern u8 *D_8008FC94;
 

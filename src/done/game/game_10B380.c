@@ -33,7 +33,7 @@ void func_150DDED0(void *arg0) {
         break;
     }
 }
-extern void func_150DBD70(u8, void *);
+extern void *func_150DBD70(u8, void *);
 
 void func_150DDF88(void *arg0) {
     func_150DBD70(*(u8 *)((u8 *)arg0 + 0x28), arg0);

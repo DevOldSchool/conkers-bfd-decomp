@@ -33,7 +33,7 @@ typedef struct {
 
 void func_100226F0(void *, s32);
 void *func_10022EC0(void *, const void *, u32);
-s32 func_15083E90(s32, void *);
+s32 func_15083E90(u8, void *);
 
 void func_151B2060(void *arg0) {
     s32 id;

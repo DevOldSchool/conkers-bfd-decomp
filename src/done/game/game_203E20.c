@@ -5,7 +5,7 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_structural_families_continued.md
  */
 
-extern void func_150D6730(s32 arg0, s32 arg1, s32 arg2);
+extern void func_150D6730(s32 arg0, u8 arg1, s32 arg2);
 extern s32 D_800BE9F0;
 
 void func_151D6970(s32 arg0, s32 arg1) {
@@ -70,7 +70,7 @@ typedef struct {
 } Game203E20Secondary;
 
 void func_1504715C(void *, void *);
-void func_15153F18(s16 *, void *, void *, s32, s32);
+void func_15153F18(s16 *, void *, void *, u8, s32);
 void func_15150178(s16 *, f32 *, void *, u8, s32);
 extern f32 D_800AB25C;
 extern f32 D_800AB260;

@@ -27,9 +27,6 @@ typedef struct Game1045D0Effect {
 } Game1045D0Effect;
 
 void func_1514FCE8(s16 *, u8, s32);
-extern f32 D_800A0AE0;
-extern f32 D_800A0AE4;
-extern f32 D_800A0AE8;
 
 void func_150D7120(Game1045D0Position *arg0, u8 arg1, s32 arg2) {
     Game1045D0Effect effect;
@@ -60,9 +57,9 @@ void func_150D7120(Game1045D0Position *arg0, u8 arg1, s32 arg2) {
     effect.values[4] = 203.0f;
     effect.values[5] = 414.0f;
     effect.values2[0] = 15.0f;
-    effect.values2[1] = D_800A0AE0;
-    effect.values2[2] = D_800A0AE4;
-    effect.values2[3] = D_800A0AE8;
+    effect.values2[1] = 0.87200004f;
+    effect.values2[2] = -0.39800003f;
+    effect.values2[3] = 0.36400002f;
     func_1514FCE8((s16 *)&effect, arg1, arg2);
 }
 typedef struct GameD728CPayload {

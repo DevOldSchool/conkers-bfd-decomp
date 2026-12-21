@@ -6,10 +6,10 @@ try:
 except ModuleNotFoundError:
     from scene_volume_codec import integer, floats, vector16, records
 
-FORMATS = {2: 'conker-scene-model-transforms-v2', 4: 'conker-scene-group-references-v1', 6: 'conker-scene-spawn-fields-v1',
+FORMATS = {2: 'conker-scene-model-transforms-v2', 4: 'conker-scene-group-references-v2', 6: 'conker-scene-spawn-fields-v1',
            8: 'conker-scene-view-pose-fields-v1', 10: 'conker-scene-sprite-choices-v1'}
 STRIDES = {2: 68, 4: 24, 6: 24, 8: 24, 10: 4}
-FIELDS = {2: {'position', 'rotation', 'scale', 'model_source', 'update_handler', 'script_selector', 'initial_state', 'transform_flags'}, 4: {'members'},
+FIELDS = {2: {'position', 'rotation', 'scale', 'model_source', 'update_handler', 'script_selector', 'initial_state', 'transform_flags'}, 4: {'members', 'unconsumed_state_04'},
           6: {'position', 'view_position', 'view_selector', 'heading', 'spawn_option', 'transition', 'alternate_spawn'},
           8: {'position', 'view_parameters'}, 10: {'sprite', 'flags'}}
 
@@ -42,7 +42,10 @@ def encode(source, child):
                 if not isinstance(member, dict) or set(member) != {'kind', 'index'}:
                     raise ValueError('invalid scene group reference')
                 values.append(integer(member['kind'], 0, 15) << 12 | integer(member['index'], 0, 4095))
+            # Word 4 is store-only: func_1508EDBC clears it (sw $zero, 4 at 1508EDF4) and no US code
+            # reads it. It is credited as a typed field under RULING 4 (2026-12-20), not derived.
             output.extend([(at + 2, struct.pack('>H', len(values))),
+                           (at + 4, struct.pack('>I', integer(record['unconsumed_state_04'], 0, 0xFFFFFFFF))),
                            (at + 8, struct.pack(f'>{len(values)}H', *values))])
         elif child == 6:
             payload = (vector16(record['position'])
@@ -77,7 +80,8 @@ def decode(data, child):
             if not 1 <= count <= 8:
                 raise ValueError('invalid scene group member count')
             members = struct.unpack_from(f'>{count}H', data, at + 8)
-            record = {'members': [{'kind': value >> 12, 'index': value & 4095} for value in members]}
+            record = {'members': [{'kind': value >> 12, 'index': value & 4095} for value in members],
+                      'unconsumed_state_04': struct.unpack_from('>I', data, at + 4)[0]}
         elif child == 6:
             selector, heading = struct.unpack_from('>2B', data, at + 6)
             option, transition, alternate = struct.unpack_from('>Bbb', data, at + 20)

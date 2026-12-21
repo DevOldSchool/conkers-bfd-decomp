@@ -6,7 +6,7 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_model_owner_mode_cores.md
  */
 
-s32 func_1509BE40(s32, ...);
+s32 func_1509BE40(s32, s32, s32, ...);
 void func_15124B18(u8 *);
 void func_150F2994(s32, s32);
 
@@ -81,7 +81,7 @@ void func_150F26A0(u8 *actor) {
     }
     *(u32 *)(actor + 0x84) &= ~0x10U;
 }
-void func_1509BFB0(s32, s32, s32);
+s32 func_1509BFB0(s32, s32, s32, ...);
 extern void *D_800D2E4C;
 
 void func_150F2994(s32 arg0, s32 arg1) {

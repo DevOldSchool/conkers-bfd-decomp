@@ -116,17 +116,20 @@ void func_150DE458(void *arg0) {
         }
     }
 }
-extern f32 D_800A0D48;
-extern f32 D_800A0D4C;
-extern f32 D_800A0D50;
-extern f32 D_800A0D54;
 extern s32 D_800BE9E4;
 
 void func_150DE6D8(void *arg0) {
-    *(s16 *)((u8 *)arg0 + 0x12) = (s16) (s32) ((func_15048A40((s32) *(s32 *)((u8 *)arg0 + 0x7C) >> 3) * D_800A0D48) + D_800A0D4C);
-    *(f32 *)((u8 *)arg0 + 0) = (f32) (func_15048A40((s32) *(s32 *)((u8 *)arg0 + 0x80) >> 3) * D_800A0D50);
-    *(f32 *)((u8 *)arg0 + 8) = (f32) (func_15048A40((s32) *(s32 *)((u8 *)arg0 + 0x84) >> 3) * D_800A0D54);
+    *(s16 *)((u8 *)arg0 + 0x12) = (s16) (s32) ((func_15048A40((s32) *(s32 *)((u8 *)arg0 + 0x7C) >> 3) * 10.2f) + 1130.0f);
+    *(f32 *)((u8 *)arg0 + 0) = (f32) (func_15048A40((s32) *(s32 *)((u8 *)arg0 + 0x80) >> 3) * 1.1f);
+    *(f32 *)((u8 *)arg0 + 8) = (f32) (func_15048A40((s32) *(s32 *)((u8 *)arg0 + 0x84) >> 3) * 1.1f);
     *(s32 *)((u8 *)arg0 + 0x7C) = (s32) (*(s32 *)((u8 *)arg0 + 0x7C) + (D_800BE9E4 * 0xC));
     *(s32 *)((u8 *)arg0 + 0x80) = (s32) (*(s32 *)((u8 *)arg0 + 0x80) + (D_800BE9E4 * 0x10));
     *(s32 *)((u8 *)arg0 + 0x84) = (s32) (*(s32 *)((u8 *)arg0 + 0x84) + (D_800BE9E4 * 0x18));
 }
+
+/*
+ * This unit's complete .data section, 0x80088950-0x80088960.
+ * Evidence: docs/evidence/data-layout/game_unit_data.md
+ */
+Game10B7D0Lookup8 D_80088950 = { { 0x18, 0x19, 0x1A, 0x1B, 0x0D, 0x30, 0x31, 0x32 } };
+Game10B7D0Lookup8 D_80088958 = { { 0xF6, 0xF3, 0xF0, 0xED } };

@@ -6,8 +6,6 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_descriptor_attachment_cores.md
  *
  * TODO: Implement these source-unit functions:
- * - func_1519F1C8
- * - func_1519F7F0
  * - func_1519FE6C
  *
  * Unmatched members use generated GLOBAL_ASM placeholders below.
@@ -23,16 +21,41 @@ typedef struct Game1CC440Node {
     u8 pad0[0x18];
     void *field18;
     u8 field1C;
-    u8 pad1D[0x3B];
+    u8 pad1D[0x17];
+    u8 unk_34[0x24];
     Game1CC440NodeData data58;
 } Game1CC440Node;
 
 typedef struct Game1CC440State {
-    u8 pad0[0x20];
+    u8 pad0[0x10];
+    Vec3f position;
+    u8 unk_1C[2];
+    u16 flags;
     s32 mode;
-    u8 pad24[0x74];
+    u8 pad24;
+    u8 capacity;
+    u8 unk_26[6];
+    s8 count;
+    s8 tail;
+    s8 head;
+    u8 unk_2F[0x31];
+    f32 ground;
+    u8 unk_64[0x30];
+    struct Game1CC440TrailPoint *points;
     Game1CC440Node **link98;
 } Game1CC440State;
+
+typedef struct Game1CC440Target {
+    s32 unk_0;
+    u8 unk_4[0x10];
+    Vec3f position;
+    u8 unk_20[0x1B];
+    u8 unk_3B;
+    u8 unk_3C[0xDC];
+    f32 unk_118;
+    u8 unk_11C[0xB8];
+    s32 unk_1D4;
+} Game1CC440Target;
 
 typedef struct Game1CC440Attachments {
     Game1CC440State *field0;
@@ -184,25 +207,24 @@ extern f32 D_800A8CE8;
 extern f32 D_800A8CEC;
 extern u8 D_800AB414[][3];
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_1519F1C8 CURRENT (2508) */
-s32 func_1519F1C8(void *arg0, u8 arg1, ...) {
-    u8 *actor;
+s32 func_1519F1C8(Game1CC440Node *arg0, u8 arg1) {
+    Game1CC440Target *actor;
+    u32 mode;
     Game1CC440Spawn spawn;
     Game1CC440Config config;
-    void *saved;
+    Game1CC440State *result;
     u8 color_id;
     u8 *color;
-    void *result;
 
-    actor = *(u8 **)((u8 *)arg0 + 0x18);
+    actor = arg0->field18;
     color_id = func_151D8E20();
+    config.owner = arg0;
     spawn.flags = 0x42;
     spawn.duration = 0x12C;
     spawn.field15 = 0xA;
     config.field2E = 0xC8;
-    config.field40 = 3;
-    config.owner = arg0;
     config.type = 6;
+    config.field40 = 3;
     config.field41 = 0x55;
     config.field42 = 3;
     config.field43 = 0x55;
@@ -220,11 +242,13 @@ s32 func_1519F1C8(void *arg0, u8 arg1, ...) {
     config.field3C = 1.0f;
     config.fieldC = 0.0f;
     config.field1C = 0.0f;
-    spawn.mode = arg1;
+    // RULE-EXCEPTION: widening copy, mode holds arg1 as u32 for spawn.mode and the call (andi a1,a3,0xff at 0x1519F2D4 narrows it back); using arg1 directly scores 383
+    mode = arg1;
+    spawn.mode = mode;
     config.field4C = 1.5f;
-    config.field20 = *(f32 *)(actor + 0x14);
-    config.field24 = *(f32 *)(actor + 0x1C);
-    if (func_1519EF90((u8 *)&config, arg1 & 0xFF, (u8 *)&spawn.position) != 0) {
+    config.field20 = actor->position.x;
+    config.field24 = actor->position.z;
+    if (func_1519EF90((u8 *)&config, mode, (u8 *)&spawn.position) != 0) {
         config.position = spawn.position;
         spawn.flags |= 4;
     }
@@ -233,17 +257,12 @@ s32 func_1519F1C8(void *arg0, u8 arg1, ...) {
     config.color[1] = color[1];
     config.color[2] = color[2];
     result = func_15147A80(&spawn, (void *)0x50, 0x24, 5, 5, 5, 0, 0,
-                           (s32)((u8 *)arg0 + 0x34), 0xFF, 1);
+                           (s32)&arg0->unk_34, 0xFF, 1);
     if (result != 0) {
-        saved = result;
-        func_10022EC0(*(void **)((u8 *)result + 0x98), &config, 0x50U);
-        result = saved;
+        func_10022EC0(result->link98, &config, 0x50U);
     }
     return (s32)result;
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_1519F1C8 */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_1CC440/func_1519F1C8.s")
-s32 func_1519F1C8(void *, u8, ...);
 
 void func_1519F3B8(void *arg0) {
     void *temp_v1;
@@ -302,13 +321,16 @@ void func_1519F48C(Game1CC440State *arg0) {
     *(u16 *)((u8 *)arg0 + 0x1E) = (u16) (*(u16 *)((u8 *)arg0 + 0x1E) & 0xFFFD);
     *(u8 *)((u8 *)record + 4) = (u8) (*(u8 *)((u8 *)record + 4) | 1);
 }
+typedef struct Game1CC440Velocity {
+    f32 x, z;
+} Game1CC440Velocity;
+
 typedef struct Game1CC440TrailPoint {
     f32 x, z, y, fieldC;
-    s16 size, delay, alpha;
-    u8 pad16[2];
+    s16 size, delay, alpha, unk_16;
     s16 life;
     u8 pad1A[2];
-    f32 velocityX, velocityZ;
+    Game1CC440Velocity velocity;
 } Game1CC440TrailPoint;
 
 s32 func_15045800(Vec3f *, u16, f32, void *);
@@ -337,8 +359,8 @@ s32 func_1519F4F0(u8 *arg0) {
             if (point->delay > 0) point->delay = (u32)point->delay - (u32)D_800BE9E4;
             else point->size = (u32)point->size - (u32)config->field34 * (u32)D_800BE9E4;
             point->fieldC += config->field3C * D_800BE9A4;
-            point->x += point->velocityX * D_800BE9A4;
-            point->z += point->velocityZ * D_800BE9A4;
+            point->x += point->velocity.x * D_800BE9A4;
+            point->z += point->velocity.z * D_800BE9A4;
             {
                 Vec3f probe;
                 probe.x = point->x;
@@ -374,19 +396,202 @@ s32 func_1519F4F0(u8 *arg0) {
     }
     return 1;
 }
-#pragma GLOBAL_ASM("asm/nonmatchings/game_1CC440/func_1519F7F0.s")
+typedef struct Game1CC440TrailSpawn {
+    void *object;
+    s8 mode;
+} Game1CC440TrailSpawn;
+
+typedef struct Game1CC440Spawned {
+    u8 pad0[0x28];
+    Game1CC440TrailSpawn params;
+} Game1CC440Spawned;
+
+s32 func_1519F7F0(Game1CC440State *arg0) {
+    Game1CC440Config *config;
+    Game1CC440TrailPoint *base;
+    Game1CC440Node *node;
+    Game1CC440Target *target;
+    s32 found;
+    f32 dx;
+    f32 dy;
+    f32 dz;
+    f32 invLength;
+    Game1CC440TrailSpawn spawn;
+    Game1CC440Attachments *attachments;
+    void *result;
+    s32 prev;
+    s32 index;
+
+    config = (Game1CC440Config *)arg0->link98;
+    base = arg0->points;
+    node = config->owner;
+    target = node->field18;
+    if (target->unk_0 == 0) {
+        return 0;
+    }
+    if (target->unk_1D4 == 0) {
+        return 0;
+    }
+    if (target->unk_3B != node->field1C) {
+        return 0;
+    }
+    found = 0;
+    if (!(arg0->flags & 4)) {
+        if (func_1519EF90((u8 *)config, arg0->mode, (u8 *)&arg0->position) != 0) {
+            found = 1;
+            config->position = arg0->position;
+            arg0->flags |= 4;
+        } else {
+            return 1;
+        }
+    }
+    if (found == 0 && func_1519EF90((u8 *)config, arg0->mode, (u8 *)&arg0->position) == 0) {
+        func_1519F48C(arg0);
+        attachments = &((Game1CC440AttachmentOwner *)config->owner)->attachments;
+        spawn.object = config->owner;
+        spawn.mode = arg0->mode;
+        result = func_151491F4(0x12C, -1, 0xB, 0, 6, 8, 0xFF, 0);
+        if (result != NULL) {
+            func_10022EC0(&((Game1CC440Spawned *)result)->params, &spawn, 8);
+        }
+        if (arg0->mode == 6) {
+            attachments->field4 = result;
+        } else {
+            attachments->fieldC = result;
+        }
+        return 1;
+    }
+    config->field20 = target->position.x;
+    config->field24 = target->position.z;
+    dx = arg0->position.x - config->position.x;
+    dy = arg0->position.y - config->position.y;
+    dz = arg0->position.z - config->position.z;
+    if (0.0001f < fabsf(dx) || 0.0001f < fabsf(dy) || 0.0001f < fabsf(dz)) {
+        invLength = sqrtf(dx * dx + dy * dy + dz * dz);
+        config->fieldC += invLength * config->field8;
+        invLength = 1.0f / invLength;
+    }
+    if (config->fieldC > 1.0f) {
+        f32 decrement;
+        f32 scale;
+        Vec3f position;
+        f32 fieldC;
+        f32 step;
+        f32 stepX;
+        f32 stepY;
+        f32 stepZ;
+        f32 stepC;
+        Game1CC440Velocity velocity;
+        f32 inv;
+
+        inv = 1.0f / config->fieldC;
+        scale = config->field1C + D_800BE9A4;
+        decrement = scale * inv;
+        position = config->position;
+        fieldC = config->field38 + config->field3C * scale;
+        step = config->field38 - fieldC;
+        if (arg0->mode == 7) {
+            velocity.x = -dz * invLength * config->field4C;
+            velocity.z = dx * invLength * config->field4C;
+        } else {
+            velocity.x = dz * invLength * config->field4C;
+            velocity.z = -dx * invLength * config->field4C;
+        }
+        prev = arg0->head - 1;
+        if (prev < 0) {
+            prev = arg0->capacity - 1;
+        }
+        stepX = dx * inv;
+        stepY = dy * inv;
+        stepZ = dz * inv;
+        stepC = step * inv;
+        if (prev != arg0->tail) {
+            if (arg0->count != 0) {
+                index = prev - 1;
+                if (index < 0) {
+                    index = arg0->capacity - 1;
+                }
+                (base + index)->velocity.x = ((base + index)->velocity.x + velocity.x) * 0.5f;
+                (base + index)->velocity.z = ((base + index)->velocity.z + velocity.z) * 0.5f;
+            }
+        }
+        do {
+            Game1CC440TrailPoint *point;
+            s32 valid;
+            u32 random;
+
+            valid = 1;
+            point = &base[arg0->head];
+            point->velocity = velocity;
+            point->x = position.x;
+            point->z = position.z;
+            point->life = config->field2E;
+            point->fieldC = fieldC;
+            point->size = config->field30;
+            point->delay = config->field32;
+            point->alpha = 0xFF;
+            point->unk_16 = config->field28;
+            random = func_150ADA20();
+            config->field28 = config->field28 + config->field44 + random % (config->field45 + 1);
+            point->x += point->velocity.x * scale;
+            point->z += point->velocity.z * scale;
+            {
+            Vec3f probe;
+            f32 height;
+
+            probe.x = point->x;
+            height = target->unk_118;
+            if (height < -9500.0f) {
+                probe.y = target->position.y + 100.0f;
+            } else {
+                probe.y = height + 100.0f;
+            }
+            probe.z = point->z;
+            if (20000.0f < fabsf(probe.x) || 20000.0f < fabsf(probe.z)) {
+                valid = 0;
+            } else if (func_15045800(&probe, 0, probe.y - 200.0f, &arg0->ground) != 0) {
+                point->y = arg0->ground;
+            } else {
+                valid = 0;
+            }
+            }
+            if (valid != 0) {
+                arg0->head++;
+                if (arg0->head == arg0->capacity) {
+                    arg0->head = 0;
+                }
+                arg0->count++;
+                if (arg0->head == arg0->tail) {
+                    arg0->tail++;
+                    if (arg0->tail == arg0->capacity) {
+                        arg0->tail = 0;
+                    }
+                    arg0->count--;
+                }
+            }
+            position.x += stepX;
+            position.y += stepY;
+            position.z += stepZ;
+            fieldC += stepC;
+            scale -= decrement;
+            config->fieldC -= 1.0f;
+        } while (config->fieldC > 1.0f);
+        config->position = position;
+        config->field1C = scale;
+    }
+    return 1;
+}
 #pragma GLOBAL_ASM("asm/nonmatchings/game_1CC440/func_1519FE6C.s")
 /* Call context: func_151A0928: unique active project prototype */
 void func_151A0928(void *);
-s32 func_1519F1C8(void *, u8, ...);                 /* extern */
+s32 func_1519F1C8(Game1CC440Node *, u8);
 
 void func_151A084C(u8 *arg0) {
     struct Lookup { Game1CC440Node *node; u8 mode; };
-    s32 result;
+    struct Lookup *lookup;
     Game1CC440NodeData *data;
     u8 *object;
     u8 done;
-    struct Lookup *lookup;
 
     done = 0;
     lookup = (struct Lookup *)(arg0 + 0x28);
@@ -399,8 +604,10 @@ void func_151A084C(u8 *arg0) {
         done = 1;
     }
     if ((done == 0) && (*(s32 *)(object + 0x1D4) != 0)) {
+        s32 result;
+
         done = 1;
-        result = func_1519F1C8(lookup->node, lookup->mode, lookup, arg0);
+        result = func_1519F1C8(lookup->node, lookup->mode);
         if (lookup->mode == 6) {
             data->field0 = result;
         } else {

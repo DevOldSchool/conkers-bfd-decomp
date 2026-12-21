@@ -36,10 +36,9 @@ typedef struct GameDC6B0Burst {
 void func_1504715C(Game71820Hit *, void *);
 s32 func_15046C80(Vec3f *, u16, f32, Game71820Hit *);
 f32 func_150ADA68(void);
-void func_150E7FEC(f32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
+void *func_150E7FEC(f32, u8, s32, s32, s16, u8, u8, u8, u8, u8, u8, s32);
 void func_150E83AC(void *, s16, u8, s32);
 void func_15153634(GameDC6B0Burst *, u8, u8, s32);
-extern f32 D_800A0B18, D_800A0B1C, D_800A0B20, D_800A0B24;
 
 void func_150D85AC(void *arg0) {
     f32 position[3];
@@ -91,7 +90,7 @@ void func_150D85AC(void *arg0) {
         packet.field26 = 30;
         packet.field28 = 8;
         packet.field2A = 30;
-        packet.field2C = D_800A0B18;
+        packet.field2C = 1.022876f;
         packet.field30 = 150.0f;
         packet.field34 = 298.0f;
         packet.position.x = position[0];
@@ -103,15 +102,15 @@ void func_150D85AC(void *arg0) {
         packet.pitchRange = 20;
         packet.speed = 18.0f;
         packet.speedRange = 18.0f;
-        packet.field54 = D_800A0B1C;
-        packet.field58 = D_800A0B20;
+        packet.field54 = 0.093f;
+        packet.field58 = 0.30200002f;
         packet.field5C = 0x840E07;
         packet.field60 = 16;
         packet.field61 = -1;
         packet.field62 = 8;
         packet.field63 = 6;
         packet.field64 = 1;
-        packet.field68 = D_800A0B24;
+        packet.field68 = 0.905482f;
         func_15153634(&packet, 255, 255, 1);
     }
 }

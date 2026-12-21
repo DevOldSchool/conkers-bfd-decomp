@@ -22,6 +22,23 @@ spec.loader.exec_module(helper)
 
 
 class M2CContextTests(unittest.TestCase):
+    def test_retry_masks_only_line_comments(self):
+        with tempfile.TemporaryDirectory() as temp, patch.object(m2c_context, "ROOT", Path(temp)):
+            source = Path(temp) / "src/game.c"
+            source.parent.mkdir()
+            original = """char *s = "a//b"; /* // ok */ // local's name\n"""
+            source.write_text(original)
+
+            def run(cmd, **kwargs):
+                if cmd[-1] == "src/game.c":
+                    return SimpleNamespace(returncode=1, stderr="Unterminated string or character constant")
+                self.assertEqual(Path(cmd[-1]).read_text(), original.split("// local")[0] + "\n")
+                return SimpleNamespace(returncode=0, stdout="int x;\n")
+
+            with patch.object(m2c_context.subprocess, "run", side_effect=run):
+                self.assertEqual(m2c_context.preprocess_source("us", source), "int x;\n")
+            self.assertEqual(source.read_text(), original)
+
     def test_cleaning_retains_declarations_and_removes_only_known_metadata(self):
         text = '\n'.join([
             '# 1 "include/types.h"', 'typedef int s32;',

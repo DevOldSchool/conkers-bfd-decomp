@@ -70,8 +70,8 @@ This builds the mapped SDK archives and active C implementations, prepares
 independent splat targets for every range in `config/overlays.json`, and
 invokes the pinned native `objdiff-cli report generate`. It covers tracked
 main/game/debugger US CPU code and initialized data, including raw/unassigned ranges,
-plus all bounded asset storage. The font, 6,892 reviewed textures and 914 reviewed
-assets in model banks, 149 compact audio sequences, 27 sound-bank parts, three MP3 decoder tables, the complete character morph and event banks, reviewed frames from 453 MP3 streams, 56 sprite entries, 20 visibility codebooks, 16 visibility bitmaps, 69 actor path tables, 31 navigation graphs, bounded scene fields and volumes, 29 native-format bank-0A animation bundles, the complete 483-script bank, 82 animation-control entries and 2,258 complete ADPCM samples have reconstructed candidates; remaining asset storage stays unmatched.
+plus all bounded asset storage. The font, 7,672 reviewed textures and 914 reviewed
+assets in model banks, 149 compact audio sequences, 27 sound-bank parts, three MP3 decoder tables, the complete character morph and event banks, reviewed frames from 453 MP3 streams, 56 sprite entries, 20 visibility codebooks, 19 visibility bitmaps, 69 actor path tables, 31 navigation graphs, bounded scene fields and volumes, 29 native-format bank-0A animation bundles, the complete 483-script bank, 82 animation-control entries and 2,258 complete ADPCM samples have reconstructed candidates; remaining asset storage stays unmatched.
 The command uses four object-preparation workers and validates cached base object hashes before
 reuse. The first run requires the pinned `lib/ultralib` submodule (`git
 submodule update --init lib/ultralib`).
@@ -262,7 +262,9 @@ context, and each complete linked data image must reproduce the checked ROM.
 Candidates use active C with GLOBAL_ASM removed and deferred code disabled, or
 mapped SDK objects. Reviewed payload extents distinguish compiler padding from
 neighboring ROM data. Candidate sections and relocations are preserved. Split
-rodata without a proved C-only partition keeps its target without a candidate.
+rodata of a unit that still holds assembly is compared through the unit's
+C-only candidate once the [linked GAME data image](#linked-game-data-image)
+proves its partition.
 
 The native report provides `total_data`, `matched_data` and
 `matched_data_percent` to decomp.dev's blue **Data** bar. The site shows
@@ -278,17 +280,23 @@ GAME placements qualify through the [linked GAME data image](#linked-game-data-i
 ### Linked GAME data image
 
 The integrated game build writes `build/game-integrated/us/game.data.bin`
-beside `game.code.bin`, with [`link_game_data.py`](../scripts/link_game_data.py).
-Every reviewed INFO placement in `config/game/us-rodata.ld` and
-`config/game/us-sdk.ld` inside the GAME data image contributes its linked
-section payload: bytes the integrated link took from the actual C object or
-SDK archive member, with relocations resolved against the integrated game
-code. Only bytes no placement owns are preserved from the checksum-validated
-ROM, as `GLOBAL_ASM` still supplies unmatched code. The build fails unless the
-whole image equals the decoded ROM GAME data. Placements inside the image must
-be INFO (NOLOAD keeps no bytes) and may not overlap; compiler padding beyond a
-payload must be zero. `game.data.json` records each range as `linked` or
-`preserved`, with the link input and its hash and the hashes of the ELF and
+beside `game.code.bin` as link output. A second link of the same integrated
+objects ([`game_data_link.py`](../scripts/game_data_link.py)) turns every
+reviewed INFO placement in `config/game/us-rodata.ld` and
+`config/game/us-sdk.ld` inside the GAME data image into an allocated section
+at its address: bytes the linker takes from the actual C object or SDK archive
+member, with relocations resolved against the integrated game code. Each range
+no placement owns yet becomes a gap section of bytes preserved from the
+checksum-validated ROM, as `GLOBAL_ASM` still supplies unmatched code, and
+`objcopy` writes the sections in address order.
+[`link_game_data.py`](../scripts/link_game_data.py) then verifies the image:
+the build fails unless every placement sits at its reviewed address with its
+reviewed extent, its compiler padding is zero, the sections tile the image and
+the whole image equals the decoded ROM GAME data. Placements inside the image
+must be INFO in the code link (NOLOAD keeps no bytes) and may not overlap or
+run into each other. `game.data.json` records each range as `linked`,
+`padding` or `preserved`, with the link input and its hash and the hashes of
+the data-link ELF and
 image. The ROM itself still ships the preserved compressed streams, for code and
 data alike: the bounded DEFLATE encoder does not reproduce the original game
 streams.
@@ -300,6 +308,71 @@ and the report's candidate is that same linked input. Completed sources use the
 integrated object as their data candidate, as completed code does, so reviewed
 rodata splits need no separate C-only partition. Mixed and raw sources keep
 their existing candidates and remain incomplete.
+
+Stock objdiff gives IDO's anonymous literals, switch tables and function-scope
+statics no credit: it bounds a data comparison by the last named symbol and
+compares a relocated word by its target's name. For GAME source owners,
+generation therefore compares a copy of the candidate object
+(`owned/<key>/base.o`, built by
+[`objdiff_game_candidate.py`](../scripts/objdiff_game_candidate.py)), as it
+does for the debugger:
+
+- A completed source is copied from its integrated object, with one linked
+  piece per placed section.
+- A source that still holds `GLOBAL_ASM` is copied from its C-only candidate,
+  when every one of its data ranges is a `linked` range of the GAME data image
+  that came from that source's integrated object. Its `.rodata` is unsplit and
+  its `.text` lacks the assembly functions, so each reviewed placement is one
+  piece of the candidate section and each registered function one piece of
+  `.text`. The proof below is the C-only partition proof that split rodata
+  needed: the candidate's bytes at those pieces equal the linked image.
+  Completion is not changed; such a unit stays incomplete.
+
+The copy names each unnamed object in `.rodata` and `.data`. An object starts
+at the start of a reviewed placement or where one of the candidate's own
+relocations points. Its symbol reaches the next addressed or source-named
+object, or the end of the reviewed piece, which is the convention the
+independent reference disassembly uses; the loading instruction gives the least
+it must hold (`lwc1` four bytes, `ldc1` eight at an 8-byte-aligned linked
+address, a word load that feeds the following `jr` a run of relocated code
+pointers). Names are the linked addresses of the reviewed placements
+(`D_<address>`, `jtbl_<address>`); the `__game_rodata_*_base` symbols of a
+[reviewed split](../scripts/split_game_rodata.py) select their own sections.
+When the unit still declares `extern` for an address its own section now holds,
+the copy defines that existing symbol instead of adding a second one. A
+source-named symbol whose slot ends in zero alignment padding (`u8 flag = 9;`)
+gets the same reach, so the padding bytes take part in the comparison. Each
+table entry's REL addend moves into a `.L<address>` destination label, the
+spelling the independent reference uses after its generated `_game_data` suffix
+is dropped. No reference object, splat output or ROM byte is read. An
+independent verifier re-derives every permitted change, requires all other
+bytes, symbols and relocations to be unchanged, and requires every linked
+piece of the copy, resolved at its linked address, to equal the linked GAME
+data image that `link_game_data.py` verified against the ROM. The linker input
+is never rewritten. An owner the discovery cannot describe keeps its actual
+base and earns no native credit; `validation.json` lists each proof under
+`comparison_copies` and each refusal under `comparison_copy_errors`.
+
+Linked GAME SDK members without a reviewed literal copy (`cosf.o`, `sinf.o`,
+`rotate.o`, `expf.o`, `logf.o`, `random.o`) get the same copy of their archive
+object, checked against the linked image in the same way.
+
+Completed main sources (`src/done/main/`) get the same copy of their actual
+build object for their switch tables and statics. Their reviewed ranges lie in
+the main image, which is the ROM itself, so that copy must reproduce the
+checksum-validated ROM bytes; ROM-backed main data stays incomplete.
+
+Two corrections apply to the independent GAME data reference before it is
+assembled, both decided by ROM values alone
+([`objdiff_data_targets.py`](../scripts/objdiff_data_targets.py)). A row splat
+wrote as a symbol stays a plain word when its ROM value lies outside every
+linked address range (RDRAM through KSEG0, the main, GAME and debugger code):
+splat names any word that equals some known symbol, such as `D_88C` for a
+sprite id or `D_A0000000` for three colour bytes. A plain word whose value
+lies in the GAME data image or the BSS after it (up to `0x80200000`) is
+spelled `D_<address>`, the name the compiled object relocates against; splat
+names such a pointer only when it already knows a symbol there. The linked
+reference image is still compared with the ROM.
 
 Completion and native matching are independent measures. Generation passes the
 verified eligibility through `metadata.complete` to stock objdiff, which computes
@@ -382,8 +455,8 @@ read-only section must independently match ROM, and NOLOAD backing stays incompl
 Native comparisons determine perfect-match credit. Fully linked data credit
 rests on the linked-input and ROM proofs above, not on native matching, so a
 unit's `complete_data` may exceed its `matched_data`. Stock objdiff gives IDO's
-anonymous literals and jump tables no symbol credit; GAME data in particular
-matches only a few hundred bytes natively. `completion_notes` in validation lists
+anonymous literals and jump tables no symbol credit; the comparison copies above
+supply the names for completed debugger and GAME owners. `completion_notes` in validation lists
 every complete unit whose native data matching is lower, so the two measures stay
 separately visible and neither substitutes for the other. Units whose data is still ROM-backed need actual build integration
 before they can become complete. This includes GAME data that is preserved
@@ -403,7 +476,7 @@ Canonical YAML boundaries must agree. Changed glyphs remain in the denominator
 but cannot retain completion when their rebuilt bytes differ. This does
 not change function match records or certify original source-object boundaries.
 
-[The 6,865 selected textures](evidence/data-layout/us_texture_reconstruction.md) are independently
+[The 7,672 selected textures](evidence/data-layout/us_texture_reconstruction.md) are independently
 rebuilt from indexed or truecolor PNGs through fresh RZIP compression.
 Mipmap bundles require every declared level and a consistent shared palette.
 Explicitly verified zero alignment is regenerated; opaque tails are unsupported.
@@ -411,7 +484,7 @@ Independent texture references use four bounded workers with unchanged byte and 
 Each candidate is the actual ROM link object, checked against a fresh encode;
 each target comes from the checksum-validated ROM. Changed texture pixels,
 palette, metadata or compressed output fail this exact-reconstruction pilot.
-The 8,284,692 reconstructed stored bytes enter Data once; decoded bytes do not
+The 9,386,435 reconstructed stored bytes enter Data once; decoded bytes do not
 add storage, and adjacent raw storage remains in the denominator without credit. Native matching and source/link-input verification gate completion.
 
 [The 914 selected assets in banks 01, 02, 03, 04 and 09](evidence/data-layout/us_model_reconstruction.md)
@@ -513,8 +586,11 @@ architecture-neutral, and first binary launch can add substantial overhead.
 reconstruct 684,228 bytes from native headers, MIDI events, tempo and loop
 fields, and explicit back-reference plans. Actual ROM linker objects and
 independent original-ROM targets enter native Data through the same source
-and object stability checks. Descriptor tables, sequence padding and MP3 streams retain their existing
-reconstruction status.
+and object stability checks. The bank index, three entry-alignment bytes and
+the S1 descriptor table are rebuilt as their own linker objects from typed
+tables ([audio bank 17 layout](evidence/data-layout/us_audio_bank17_layout.md),
+1,255 bytes). Sequence padding (232 bytes between sequences) and MP3 streams
+retain their existing reconstruction status.
 
 
 ### B1 sound-bank records
@@ -571,6 +647,13 @@ rebuilds another 117 complete clips (219,664 bytes) inside entries 82, 83,
 to the independently verified descriptor/frame ranges. The four unexplained
 sibling clips and all container directory bytes remain uncredited.
 
+[Residual animation clips](evidence/data-layout/us_residual_animation_clips.md)
+rebuild the descriptor and the runtime-reached frames of entry 124 pair 36 and
+entry 146 pair 21 (43,817 bytes) in the same linker objects. Their 590- and
+145-byte frame tails past the runtime duration are stored frames the game does
+not fetch and stay uncredited, as do the unrouted clips 82/0 and 83/18 (2,080
+bytes), which the descriptor consumer does not parse to their stored extent.
+
 
 ### MP3 decoder tables
 
@@ -600,7 +683,8 @@ signed quantized coefficients. Actual whole-stream ROM objects are checked
 against fresh encoding, then only proved frame slices enter native candidates.
 Explicit physical ranges preserve provenance and subtract those same bytes
 from unmatched storage. Opaque cues, reservoir tails and trailing storage stay
-unmatched; repacking their original encoded bytes grants no credit.
+unmatched, except the block residue credited under the 2026-12-20 ruling;
+repacking their original encoded bytes grants no credit.
 
 
 ### Event programs
@@ -636,15 +720,24 @@ credit. Unknown payloads and gaps remain in the unreconstructed remainder.
 rebuild 12,545 stored bytes from explicit byte-symbol Huffman codes. Tree
 allocation is derived from unique prefixes, and fresh compression must match.
 Sixteen paired bitmaps also rebuild from [visible-node sets](evidence/data-layout/us_visibility_bitmaps.md),
-adding 151,949 bytes. Three bitmaps with unexplained node bits, the bank index
-and padding remain unmatched.
+adding 151,949 bytes. The remaining three bitmaps (entries 24, 46 and 58,
+13,372 bytes) rebuild from node sets plus a typed `row_padding` list of the set
+flags in skipped row padding ([visibility row padding](evidence/data-layout/us_visibility_padding.md)).
+Those bits are neither derived nor consumed; their credit is an explicit
+exception under RULING 4 (2026-12-20, maintainer), limited to these three
+entries. The strict node-set codec still rejects bits at or above the node
+count. The bank index and alignment are owned by the bank-index family.
 
 [Actor paths and navigation graphs](evidence/data-layout/us_route_reconstruction.md)
 rebuild 43,813 stored bytes across banks 10 and 19. Editable path indices retain
 shared pointers; graph records retain ordered neighbor links and native controls.
 Full native consumers and independent actor-placement counts gate the sources.
-Only selected entry ranges receive credit; two unproved graph variants and all
-bank index/gap bytes remain unmatched.
+Only selected entry ranges receive credit. The bank-19 graph variants 26 and 38
+are a separate child unit (`assets/routes/graph-variants/bank19`, 1,940 bytes):
+the [navigation variant evidence](evidence/data-layout/us_navigation_variants.md)
+names entry 26's second header halfword by the write-only global the loader
+copies it to and stores entry 38's out-of-range neighbour 253 explicitly.
+Index and gap bytes are covered by the bank-index units.
 
 
 ### Scene trigger volumes and spheres
@@ -663,17 +756,49 @@ for unproved fields or directory/padding bytes.
 
 [MPEG partial-frame fields](evidence/data-layout/us_mp3_partial_frames.md) extend
 the spectral units to final typed headers and complete coefficient bytes.
-Incomplete reservoir bytes, cues and arbitrary stream tails stay uncredited.
+The terminal alignment bits and the main-data bytes no frame can address are
+regenerated as zero by
+[MP3 terminal zero stuffing](evidence/data-layout/us_mp3_terminal_stuffing.md)
+(19,722 bytes). The last up to 255 main-data bytes after the last granule, the
+fill window a further frame could still address, rebuild from one typed
+bank-wide rule (`fill_word`, `build/assets/mp3-stuffing/us/reservoir.json`;
+110,463 bytes). That fill is nonzero; its extent is proven by the 8-bit
+`main_data_begin` field width, but it has no consumer and no specification and
+its pattern is observed, not derived, so its credit is an explicit exception
+under RULING 4 (2026-12-20, maintainer), limited to this window; a window that
+does not follow one uniform fill word stays uncredited, and one that follows a
+word other than the rule's fails the build. Cue byte 2 (the subtype) is the
+typed field `unconsumed_subtype` under RULING 4 (see below); arbitrary stream
+tails stay uncredited, except the block residue credited under the 2026-12-20
+ruling.
 
 [MP3 source metadata fields](evidence/data-layout/us_mp3_metadata_fields.md)
 add 14,532 bytes from 156 ID3v1-shaped tags at the audio boundary. Only printable
-text, its explicit terminators, the marker and genre are regenerated. Bytes
-after a field terminator and storage after the tag remain excluded.
+text, its explicit terminators, the marker and genre are regenerated.
+Non-uniform bytes after a field terminator and storage after the tag remain
+excluded.
+
+[MP3 source metadata field fill](evidence/data-layout/us_mp3_metadata_fill.md)
+adds 2,265 bytes under maintainer RULING 4 (credit rests on the ruling): the
+uniform space fill after the artist terminator in 151 of those tags,
+regenerated from one typed character (`build/assets/mp3-metadata-padding/us/<entry>/padding.json`)
+with its extent derived from the field width and the typed tag text. No game
+code reads these bytes. The 3,171 bytes after the title terminator are not
+uniform and stay unreconstructed.
 
 [Collision-control records](evidence/data-layout/us_collision_controls.md)
 add a separate bounded family for 16 bank-0F entries. The existing animation
 control inputs remain intact, and the two families share the actual linked
 bank object while claiming disjoint ranges.
+
+[Animation programs](evidence/data-layout/us_animation_programs.md) add a
+third bank-0F child, `animation-programs/`, for 51 more entries (59,506 stored
+bytes): behavior programs filled to whole five-byte records, present but empty
+behavior maps, event streams no route points at, route pointers to a later
+record of a stream, and collision byte `+33` as the named `unconsumed_33` field
+(maintainer ruling 2026-12-20). It composes into the same linked bank object
+with disjoint ranges; entries 21, 40 and 119 stay in bank 0F unreconstructed
+storage.
 
 [MP3 directory and alignment](evidence/data-layout/us_mp3_layout.md) reconstructs
 462 index records and 368 minimal zero-fill spans through the actual index and
@@ -700,13 +825,29 @@ the 524 real pointers retain symbolic references. Exact byte-array extents keep
 string alignment outside the string symbols. INFO placements preserve the
 original runtime backing and leave complete data unchanged.
 
-MP3 stream comparisons also include seven reconstructed bytes
-per reviewed animation cue, composed with the existing spectral and metadata spans.
+MP3 stream comparisons also include all nine bytes
+of each reviewed animation cue, composed with the existing spectral and metadata spans.
 Editable `build/assets/mp3-cues/us/<entry>/commands.json` files store typed
-actions and duration numerators. Two unconsumed header bytes remain excluded;
+actions, duration numerators, the unread delimiter as the named field
+`unconsumed_delimiter` (RULING 3, 2026-12-20) and the unread subtype as
+`unconsumed_subtype` (RULING 4, 2026-12-20; credit rests on that ruling);
 missing or edited sources fail without overwrite. Explicit
 `./conker mp3-assets recover-cues --entry <id>` backs up that cue child before
-restoring it. See [the native path and boundaries](evidence/data-layout/us_mp3_cue_fields.md).
+restoring it. A checkout still holding v1 or v2 cue inputs (before
+`conker-mp3-l-command-fields-v3`) migrates in one step: delete
+`build/assets/mp3-cues/us` and the next asset build regenerates it.
+See [the native path and boundaries](evidence/data-layout/us_mp3_cue_fields.md).
+
+MP3 stream comparisons also include the [block residue](evidence/data-layout/us_mp3_block_residue.md)
+after each stream's runtime end, 140,211 bytes in 459 ranges at HEAD (125,653 in
+663 before the terminal-stuffing child, 129,930 in 599 before the fill window,
+140,121 in 465 before the ID3v1 artist fill), where its source
+bytes are regenerated in the same build. The family has no input; it is
+credited under the maintainer ruling of 2026-12-20 on derived fill: storage
+the game does not interpret, whose extent a consumed typed field fixes and
+whose every byte is a parameter-free reflection of bytes credited in the same
+build. The rule is fitted to the ROM and has no consumer. Residue that repeats
+bytes no family regenerates stays unmatched.
 
 
 [Standalone model alignment](evidence/data-layout/us_model_alignment.md)
@@ -715,6 +856,25 @@ Lengths follow minimum absolute eight-byte alignment; the actual linked objects
 and independent ROM references are compared in full. Mixed raw objects remain
 unreconstructed. The builder reuses the existing typed directory inputs and
 rejects edited or missing sources without replacing them.
+
+[Unreferenced model normals](evidence/data-layout/us_unreferenced_model_normals.md)
+rebuild four whole bank-04 raw objects (models 5, 8, 32 and 37, 1,520 bytes)
+whose declared normal table is unselected by any display list and all zero,
+with fresh compression and index-derived alignment. The codec rejects a
+nonzero byte in an unselected table. Model 34 (`models/raw/0107437E`, 9,938
+bytes) holds 38 such pairs with no located consumer; under RULING 4
+(2026-12-20, maintainer) they are carried as the explicitly named field
+`unconsumed_normal_xy_s8` for that entry only, and the model is rebuilt by the
+same family.
+
+[Small storage remainders](evidence/data-layout/us_small_storage_remainders.md)
+cover 773 bytes in five places: the raw block `1D` flat-texture ID table and
+the flat archive gap (whole objects rebuilt by `scripts/small_storage_build.py`),
+the two alignment spans around preserved bank-09 entry 447 in
+`models/raw/01259454`, the bank-`0D` backdrop tile formats (a child of the
+asset-directory part) and the bank-`0A` outer directory (bank-index family).
+The `bank1D`, `bank0D`, `bank0A` and `flat-alignment` remainder units are
+exhausted; entry 447 stays in the bank-09 remainder.
 
 
 [Scene headers](evidence/data-layout/us_scene_headers.md) reconstruct bank `15`
@@ -728,6 +888,20 @@ owned ranges, with editable inputs preserved on failure.
 keeps entry 14 excluded; outer alignment remains backing. Source preservation
 and complete linked-object checks apply before the selected stream comparison.
 
+[Character defaults](evidence/data-layout/us_character_defaults.md) reconstruct
+all 186 bank `11` streams (12,271 bytes) from typed 64-byte defaults and
+ten-byte expression records. Three stored bytes with no native load are the
+named `unconsumed_u8_16/31/32` fields (RULING 3, 2026-12-20). Whole linked-bank
+verification precedes the per-stream comparison.
+
+[Chapter scene tables](evidence/data-layout/us_chapter_scenes.md) reconstruct
+bank `08` after its outer directory (856 bytes): a typed nested directory, nine
+level-6 compressed chapter tables of scene starting scores and resource
+descriptors, and their derived alignment.
+[Actor sound slots](evidence/data-layout/us_actor_sounds.md) reconstruct all 17
+bank `12` sound-slot tables (1,632 bytes) from typed native fields. Both units
+verify the whole linked bank before comparing their ranges.
+
 [Model placements](evidence/data-layout/us_model_placements.md) reconstruct
 bank `0B` compressed lists and additional bank-`0C` child-2 parameters through
 the shared native 68-byte schema. Separate child inputs preserve the previous
@@ -738,3 +912,16 @@ Scene directory/alignment and cylinder-group units use preserved source children
 under `build/assets/scene-fields/us/`. They compare disjoint regenerated ranges
 after verifying the entire actual linked scene bank. See the
 [scene structure evidence](evidence/data-layout/us_scene_structures.md).
+
+The cylinder-terminator unit (`assets/scenes/cylinder-terminators`) owns no
+source file: it regenerates the count and identifier of each cylinder-table
+terminator record from the same directory and cylinder sources and is reported
+with the scene structure units. See the
+[cylinder terminator evidence](evidence/data-layout/us_scene_cylinder_terminators.md).
+
+Under maintainer RULING 4 two further derived units are reported with them:
+`assets/scenes/record-alignment` (zero gaps between natively proved members of
+child 2 and child 6 records, 3,504 bytes) and `assets/scenes/group-reference-slot`
+(slot 1 of the one-member groups, 668 bytes); `assets/scenes/fields` also owns the
+typed group field `unconsumed_state_04` (2,044 bytes). Credit rests on the ruling;
+see the [record layout evidence](evidence/data-layout/us_scene_record_layout.md).

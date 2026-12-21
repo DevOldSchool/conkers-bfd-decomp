@@ -1,4 +1,8 @@
 #include "types.h"
+#ifndef F3DEX_GBI_2
+#define F3DEX_GBI_2
+#endif
+#include <PR/mbi.h>
 #include "game_functions.h"
 
 /*
@@ -6,11 +10,7 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_owner_point_lifecycle.md
  *
  * TODO: Implement these source-unit functions:
- * - func_151ACB60
- * - func_151ACBD4
  * - func_151AD174
- * - func_151AD92C
- * - func_151AE3A8
  *
  * Unmatched members use generated GLOBAL_ASM placeholders below.
  */
@@ -64,8 +64,6 @@ s32 func_151ACB38(void *arg0, s8 *arg1) {
 }
 void func_151AE3A8(s32 arg0);
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_151ACB60 CURRENT (200) */
-/* Residual: the reference spills arg0 to 0x18(sp) in the jal delay slot. */
 typedef struct Game1D9F10ModelState {
     u8 pad0[0x9C];
     void *model;
@@ -84,12 +82,13 @@ typedef struct Game1D9F10Owner {
 void func_151ACB60(Game1D9F10Owner *record) {
     void *model = record->actor->nested->model;
 
-    if (model != 0) {
+    if (model != NULL) {
         func_151AE3A8((s32)record);
     }
+    // RULE-EXCEPTION: empty test, the test itself emits no instruction; it keeps record live past the call, which only the reference's $a0 home spill to 0x18($sp) in the jal delay slot at 0x151ACB80 shows; without it the score is 200, a volatile record parameter scores 485
+    if (record != NULL) {
+    }
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_151ACB60 */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_1D9F10/func_151ACB60.s")
 void func_151ACB94(s32 arg0, s32 arg1, u8 arg2) {
     func_15169850(arg1, arg2, arg0 + 0x1C, arg0 + 0x20, arg0);
 }
@@ -113,7 +112,8 @@ typedef struct Game1D9F10LineTexture {
 } Game1D9F10LineTexture;
 
 typedef struct Game1D9F10Line {
-    u8 pad0[0x14];
+    u8 pad0[0x10];
+    s32 unk_10;
     f32 x;
     f32 top;
     f32 z;
@@ -140,7 +140,6 @@ void *func_10003C40(s32, s32, s32, s32);
 extern Game1D9F10LineTexture D_80090B60[];
 extern s32 D_800BE9F0;
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_151ACBD4 CURRENT (15046) */
 Game1D9F10Line *func_151ACBD4(void *arg0, s32 arg1) {
     Game1D9F10Line *line;
     s32 i;
@@ -153,32 +152,35 @@ Game1D9F10Line *func_151ACBD4(void *arg0, s32 arg1) {
     Game1D9F10LineTexture *texture;
     s32 quarter;
     s32 buffer;
-    s32 row;
     s32 t;
+    s32 height;
+    s32 count;
+    s32 index;
 
     line = func_15167A68(D_800BE9F0 == 0x2C ? 0x4E : 0x2F, 0, arg1 + 0x58, 1, 0xFF, 1);
     if (line == NULL) {
         return NULL;
     }
-    func_10022EC0((u8 *)line + 0x10, arg0, 0x24);
-    line->inverseLength = 1.0f / line->length;
+    count = 20;
+    func_10022EC0(&line->unk_10, arg0, 0x24);
     line->field44 = 0;
+    line->inverseLength = 1.0f / line->length;
     line->field52 = 0;
     line->points = func_10003C40(0x1E0, 1, 0, 0);
     x = line->x;
-    top = line->top;
     z = line->z;
+    top = line->top;
+    line->count = count;
     bottom = line->bottom;
-    line->count = 20;
-    for (i = 0; i < 20; i++) {
+    for (i = 0; i < count; i++) {
         line->points[i].x = x;
-        line->points[i].y = (top - bottom) * i / 19 + bottom;
+        line->points[i].y = (top - bottom) * i / (count - 1) + bottom;
         line->points[i].z = z;
-        line->points[i].vx = 0.0f;
-        line->points[i].vy = 0.0f;
-        line->points[i].vz = 0.0f;
+        line->points[i].vx = 0;
+        line->points[i].vy = 0;
+        line->points[i].vz = 0;
     }
-    line->step = (f32)(top - bottom) / 19;
+    line->step = (f32)(top - bottom) / (count - 1);
     line->vertices = func_10003C40(0xA00, 1, 2, 0);
     if (D_800BE9F0 == 0xB) {
         line->texture = 0x37;
@@ -198,47 +200,161 @@ Game1D9F10Line *func_151ACBD4(void *arg0, s32 arg1) {
     }
     texture = &D_80090B60[line->texture];
     quarter = texture->width >> 2;
+    height = texture->height - 1;
     for (buffer = 0; buffer < 2; buffer++) {
-        t = 0x100;
-        for (row = 0; row < 20; row++) {
-            line->vertices[buffer * 80 + row * 4 + 0].flag = 0;
-            line->vertices[buffer * 80 + row * 4 + 0].tc[0] = (0 * quarter + 0x100) << 5;
-            line->vertices[buffer * 80 + row * 4 + 0].tc[1] = t << shift;
-            line->vertices[buffer * 80 + row * 4 + 0].color[0] = r;
-            line->vertices[buffer * 80 + row * 4 + 0].color[1] = g;
-            line->vertices[buffer * 80 + row * 4 + 0].color[2] = b;
-            line->vertices[buffer * 80 + row * 4 + 0].color[3] = 0xFF;
-            line->vertices[buffer * 80 + row * 4 + 1].flag = 0;
-            line->vertices[buffer * 80 + row * 4 + 1].tc[0] = (1 * quarter + 0x100) << 5;
-            line->vertices[buffer * 80 + row * 4 + 1].tc[1] = t << shift;
-            line->vertices[buffer * 80 + row * 4 + 1].color[0] = r;
-            line->vertices[buffer * 80 + row * 4 + 1].color[1] = g;
-            line->vertices[buffer * 80 + row * 4 + 1].color[2] = b;
-            line->vertices[buffer * 80 + row * 4 + 1].color[3] = 0xFF;
-            line->vertices[buffer * 80 + row * 4 + 2].flag = 0;
-            line->vertices[buffer * 80 + row * 4 + 2].tc[0] = (2 * quarter + 0x100) << 5;
-            line->vertices[buffer * 80 + row * 4 + 2].tc[1] = t << shift;
-            line->vertices[buffer * 80 + row * 4 + 2].color[0] = r;
-            line->vertices[buffer * 80 + row * 4 + 2].color[1] = g;
-            line->vertices[buffer * 80 + row * 4 + 2].color[2] = b;
-            line->vertices[buffer * 80 + row * 4 + 2].color[3] = 0xFF;
-            line->vertices[buffer * 80 + row * 4 + 3].flag = 0;
-            line->vertices[buffer * 80 + row * 4 + 3].tc[0] = (3 * quarter + 0x100) << 5;
-            line->vertices[buffer * 80 + row * 4 + 3].tc[1] = t << shift;
-            line->vertices[buffer * 80 + row * 4 + 3].color[0] = r;
-            line->vertices[buffer * 80 + row * 4 + 3].color[1] = g;
-            line->vertices[buffer * 80 + row * 4 + 3].color[2] = b;
-            line->vertices[buffer * 80 + row * 4 + 3].color[3] = 0xFF;
-            t += texture->height - 1;
+        for (i = 0, t = 0x100; i < count; i++) {
+            // RULE-EXCEPTION: compiler-deleted, index is never read; with this dead store uopt propagates the constant count into the inner loop test and one li $s2,20 at 0x151ACC94 serves the count store, both point-loop tests and bne $t2,$s2 at 0x151AD134; without it count is loaded into $s2 before the copy call and again into $t4 (score 225); other dead copies in this body (index = count, index = i) also score 0
+            index = buffer * count + i;
+            line->vertices[(buffer * count + i) * 4].flag = 0;
+            line->vertices[(buffer * count + i) * 4].tc[0] = 0x100 << 5;
+            line->vertices[(buffer * count + i) * 4].tc[1] = t << shift;
+            line->vertices[(buffer * count + i) * 4].color[0] = r;
+            line->vertices[(buffer * count + i) * 4].color[1] = g;
+            line->vertices[(buffer * count + i) * 4].color[2] = b;
+            line->vertices[(buffer * count + i) * 4].color[3] = 0xFF;
+            line->vertices[(buffer * count + i) * 4 + 1].flag = 0;
+            line->vertices[(buffer * count + i) * 4 + 1].tc[0] = (quarter + 0x100) << 5;
+            line->vertices[(buffer * count + i) * 4 + 1].tc[1] = t << shift;
+            line->vertices[(buffer * count + i) * 4 + 1].color[0] = r;
+            line->vertices[(buffer * count + i) * 4 + 1].color[1] = g;
+            line->vertices[(buffer * count + i) * 4 + 1].color[2] = b;
+            line->vertices[(buffer * count + i) * 4 + 1].color[3] = 0xFF;
+            line->vertices[(buffer * count + i) * 4 + 2].flag = 0;
+            line->vertices[(buffer * count + i) * 4 + 2].tc[0] = (quarter * 2 + 0x100) << 5;
+            line->vertices[(buffer * count + i) * 4 + 2].tc[1] = t << shift;
+            line->vertices[(buffer * count + i) * 4 + 2].color[0] = r;
+            line->vertices[(buffer * count + i) * 4 + 2].color[1] = g;
+            line->vertices[(buffer * count + i) * 4 + 2].color[2] = b;
+            line->vertices[(buffer * count + i) * 4 + 2].color[3] = 0xFF;
+            line->vertices[(buffer * count + i) * 4 + 3].flag = 0;
+            line->vertices[(buffer * count + i) * 4 + 3].tc[0] = (quarter * 3 + 0x100) << 5;
+            line->vertices[(buffer * count + i) * 4 + 3].tc[1] = t << shift;
+            line->vertices[(buffer * count + i) * 4 + 3].color[0] = r;
+            line->vertices[(buffer * count + i) * 4 + 3].color[1] = g;
+            line->vertices[(buffer * count + i) * 4 + 3].color[2] = b;
+            line->vertices[(buffer * count + i) * 4 + 3].color[3] = 0xFF;
+            t += height;
         }
     }
     line->field4C = 0.0f;
     return line;
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_151ACBD4 */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_1D9F10/func_151ACBD4.s")
 #pragma GLOBAL_ASM("asm/nonmatchings/game_1D9F10/func_151AD174.s")
-#pragma GLOBAL_ASM("asm/nonmatchings/game_1D9F10/func_151AD92C.s")
+f32 sqrtf(f32);
+#pragma intrinsic(sqrtf)
+s32 func_15094FE8(s32, void *, s32, void *, s32, s32, s32, s32, s32, s32, s32);
+extern u8 D_800BE9C0;
+extern s32 D_800D2C9C;
+
+Gfx *func_151AD92C(Gfx *gdl, Game1D9F10Line *line, s32 arg2) {
+    u16 index;
+    s32 i;
+    s32 count;
+    s32 width;
+    s32 step;
+    s32 shift;
+    s32 s;
+
+    index = line->texture;
+    count = line->count;
+    width = D_80090B60[index].width;
+    step = D_80090B60[index].height - 1;
+    if (index == 0x36) {
+        shift = 5;
+    } else {
+        shift = 4;
+    }
+    for (i = 0; i < count; i++) {
+        Game1D9F10LinePoint *point;
+        f32 length;
+        f32 x, y, z;
+        // RULE-EXCEPTION: compiler-deleted initialiser, dy = 0.0f is dead but its first appearance before the y load
+        // gives dy the f2 tie-break over the point->y/z CSE (ref 0x151AD9FC lwc1 $f12,4(v0)); without it 45 (y in f2); dy = 1.0f also 0
+        f32 dx, dy = 0.0f, dz;
+        f32 inverse;
+        f32 ox, oy, oz;
+
+        point = &line->points[i];
+        x = point->x;
+        y = point->y;
+        z = point->z;
+        if (i != count - 1) {
+            dx = point[1].x - point->x;
+            dy = point[1].y - point->y;
+            dz = point[1].z - point->z;
+        } else {
+            dy = 1.0f;
+            dx = 0.0f;
+            dz = 0.0f;
+        }
+        length = sqrtf(dz * dz + -dy * -dy);
+        if (length != 0.0f) {
+            ox = 0.0f;
+            inverse = 1.0f / length;
+            oy = dz * inverse;
+            oz = -dy * inverse;
+        } else {
+            ox = 100.0f;
+            oy = 0.0f;
+            oz = 0.0f;
+        }
+        ox *= 4.0f;
+        oy *= 4.0f;
+        oz *= 4.0f;
+        line->vertices[(D_800BE9C0 * count + i) * 4 + 0].ob[0] = x + ox;
+        line->vertices[(D_800BE9C0 * count + i) * 4 + 0].ob[1] = y + oy;
+        line->vertices[(D_800BE9C0 * count + i) * 4 + 0].ob[2] = z + oz;
+        line->vertices[(D_800BE9C0 * count + i) * 4 + 2].ob[0] = x - ox;
+        line->vertices[(D_800BE9C0 * count + i) * 4 + 2].ob[1] = y - oy;
+        line->vertices[(D_800BE9C0 * count + i) * 4 + 2].ob[2] = z - oz;
+        length = sqrtf(-dy * -dy + dx * dx);
+        if (length != 0.0f) {
+            oz = 0.0f;
+            inverse = 1.0f / length;
+            ox = -dy * inverse;
+            oy = dx * inverse;
+        } else {
+            ox = 1.0f;
+            oz = 1.0f;
+            oy = 0.0f;
+        }
+        ox *= 4.0f;
+        oy *= 4.0f;
+        oz *= 4.0f;
+        line->vertices[(D_800BE9C0 * count + i) * 4 + 1].ob[0] = x + ox;
+        line->vertices[(D_800BE9C0 * count + i) * 4 + 1].ob[1] = y + oy;
+        line->vertices[(D_800BE9C0 * count + i) * 4 + 1].ob[2] = z + oz;
+        line->vertices[(D_800BE9C0 * count + i) * 4 + 3].ob[0] = x - ox;
+        line->vertices[(D_800BE9C0 * count + i) * 4 + 3].ob[1] = y - oy;
+        line->vertices[(D_800BE9C0 * count + i) * 4 + 3].ob[2] = z - oz;
+    }
+    gSPSetGeometryMode(gdl++, G_CULL_BACK);
+    gSPClearGeometryMode(gdl++, G_CULL_FRONT);
+    gSPTexture(gdl++, 0xFFFF, 0xFFFF, 0, G_TX_RENDERTILE, G_ON);
+    gDPPipeSync(gdl++);
+    gdl = (Gfx *)func_15094FE8((s32)gdl, &D_80090B60[line->texture], 0, NULL, 0, 0, 0, 0, 0x100, 0x100, 0x3E);
+    gDPSetCombineMode(gdl++, G_CC_MODULATEIA, G_CC_MODULATEIA);
+    gDPSetOtherMode(gdl++, D_800D2C9C | 0x80000 | 0x2000 | 0xC00 | 0xF, 0x552078);
+    s = (width + 0x100) << 5;
+    for (i = 0; i < count - 1; i++) {
+        gSPVertex(gdl++, &line->vertices[(D_800BE9C0 * count + i) * 4], 8, 0);
+        gSP1Triangle(gdl++, 0, 1, 4, 0);
+        gSP1Triangle(gdl++, 1, 5, 4, 0);
+        gSP1Triangle(gdl++, 1, 2, 5, 0);
+        gSP1Triangle(gdl++, 2, 6, 5, 0);
+        gSP1Triangle(gdl++, 2, 3, 7, 0);
+        gSP1Triangle(gdl++, 2, 7, 6, 0);
+        gSPModifyVertex(gdl++, 0, G_MWO_POINT_ST, (s << 16) | ((i * step + 0x100) << shift));
+        gSPModifyVertex(gdl++, 4, G_MWO_POINT_ST, (s << 16) | (((i + 1) * step + 0x100) << shift));
+        gSP1Triangle(gdl++, 3, 0, 7, 0);
+        gSP1Triangle(gdl++, 0, 4, 7, 0);
+        if (i == 0) {
+            gSP1Triangle(gdl++, 2, 1, 0, 0);
+            gSP1Triangle(gdl++, 3, 2, 0, 0);
+        }
+    }
+    return gdl;
+}
 typedef struct Game1D9F10MotionKey {
     f32 x, y, z;
     u8 other[12];
@@ -415,54 +531,61 @@ void func_151AE2BC(void *arg0, void *arg1, f32 x, f32 y, f32 z) {
 }
 s32 func_15143E08(u16 *);
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_151AE3A8 CURRENT (5407) */
 void func_151AE3A8(s32 arg0) {
     f32 oldZ;
     f32 oldY;
-    f32 interpolatedY;
+    f32 oldX;
+    f32 radius;
+    f32 interpY;
+    f32 interpX;
+    f32 interpZ;
+    f32 progress;
+    f32 fraction;
     Game1D9F10Actor *actor;
     Game1D9F10MotionModel *model;
     u8 angle;
     f32 cosine;
-    f32 first[3];
-    f32 next[3];
     f32 sine;
-    f32 fraction;
-    f32 progress;
-    f32 oldX;
-    f32 radius;
     s32 reserve;
-    s32 frame;
     Game1D9F10NestedState *state;
+    Game1D9F10Record *record = (Game1D9F10Record *)arg0;
 
-    actor = ((Game1D9F10Record *)arg0)->field1C;
+    actor = record->field1C;
     model = actor->nested->model;
     angle = func_15143E08((u16 *)actor) - 0x80;
-    cosine = func_151423D8((angle - 0x40) & 0xFF);
+    cosine = func_151423D8(angle - 0x40);
     sine = func_151423D8(angle);
     state = actor->nested;
-    oldY = actor->y;
+    radius = record->field28;
     oldX = actor->x;
-    radius = ((Game1D9F10Record *)arg0)->field28;
     progress = state->progress;
+    oldY = actor->y;
     oldZ = actor->z;
     reserve = (s32)(140.0f / model->spacing);
-    frame = (s32)((f32)(model->count - reserve - 1) * progress);
-    state->frame = frame;
-    first[0] = model->keys[frame].x;
-    fraction = (f32)(model->count - reserve - 1) * progress - (f32)frame;
-    first[1] = model->keys[frame].y;
-    first[2] = model->keys[frame].z;
-    next[0] = model->keys[frame + 1].x;
-    next[1] = model->keys[frame + 1].y;
-    next[2] = model->keys[frame + 1].z;
-    interpolatedY = (next[1] - first[1]) * fraction + first[1];
-    actor->x = (((next[0] - first[0]) * fraction + first[0] + radius * cosine) - oldX) + oldX;
-    actor->y = (interpolatedY - oldY) + oldY;
-    actor->z = (((next[2] - first[2]) * fraction + first[2] + radius * sine) - oldZ) + oldZ;
+    {
+        s32 frame;
+        f32 first[3];
+        f32 next[3];
+
+        frame = (s32)((f32)(model->count - reserve - 1) * progress);
+        state->frame = frame;
+        fraction = (f32)(model->count - reserve - 1) * progress - (f32)frame;
+        first[0] = model->keys[frame].x;
+        first[1] = model->keys[frame].y;
+        first[2] = model->keys[frame].z;
+        next[0] = model->keys[frame + 1].x;
+        next[1] = model->keys[frame + 1].y;
+        next[2] = model->keys[frame + 1].z;
+        interpX = first[0] + (next[0] - first[0]) * fraction;
+        interpY = first[1] + (next[1] - first[1]) * fraction;
+        interpZ = first[2] + (next[2] - first[2]) * fraction;
+        interpX += radius * cosine;
+        interpZ += radius * sine;
+    }
+    actor->x = (interpX - oldX) + oldX;
+    actor->y = (interpY - oldY) + oldY;
+    actor->z = (interpZ - oldZ) + oldZ;
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_151AE3A8 */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_1D9F10/func_151AE3A8.s")
 extern s32 D_800A9270[];
 extern void *D_800DCE50[][104];
 

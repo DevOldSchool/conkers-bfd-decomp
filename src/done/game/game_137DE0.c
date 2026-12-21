@@ -37,7 +37,6 @@ typedef struct {
 } Game137DE0Descriptor;
 
 extern u8 D_800917EC;
-extern f32 D_800A26A0;
 
 void func_1510A930(s32 arg0, s32 arg1, s32 arg2) {
     Game137DE0Descriptor descriptor;
@@ -67,6 +66,6 @@ void func_1510A930(s32 arg0, s32 arg1, s32 arg2) {
     descriptor.field_35 = 0;
     descriptor.field_16 = 0;
     descriptor.field_1C = 228.0f;
-    descriptor.field_20 = D_800A26A0;
+    descriptor.field_20 = 252.59259f;
     func_15169968(&descriptor);
 }

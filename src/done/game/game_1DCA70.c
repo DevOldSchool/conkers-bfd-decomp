@@ -74,7 +74,7 @@ typedef struct Game1DCA70SprayTail {
 void func_150CCD90(f32, f32 *, f32 *, f32 *);
 void *func_10022EC0(void *, const void *, u32);
 f32 func_150ADA68(void);
-void func_1514C678(f32, f32, s32, f32, s32, s32, s32, s32, s32, f32, s32, s32);
+void func_1514C678(f32, f32, s32, f32, s16, s16, s16, u8, s32, f32, s32, u8);
 extern f32 D_800AA108;
 extern f32 D_800AA10C;
 extern s32 D_800BE9F0;

@@ -175,6 +175,53 @@ class OriginalAssemblyTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "differ from the US ROM"):
                 original_asm.read_proof(root, entry, proof)
 
+    def test_game_verifier_resolves_cross_span_labels_inside_game_text_only(self):
+        with tempfile.TemporaryDirectory() as temporary, ExitStack() as stack:
+            root = Path(temporary)
+            entry = copy.deepcopy(self.entry)
+            entry["regions"]["us"]["vram"] = "0x15000004"
+            assembly = root / project_state.nonmatching_asm_path(entry["source"], "func_test")
+            assembly.parent.mkdir(parents=True)
+            assembly.write_text("/* 4 15000004 1100FFFE */ beqz $t0, .L15000000\n")
+            code = bytes.fromhex("000000001100fffe")
+            payload = code[4:]
+            stack.enter_context(patch.object(original_asm, "validate_source"))
+            stack.enter_context(patch.object(rom_span, "game_code", return_value=(code, 0x15000000, "a" * 40)))
+            main = stack.enter_context(patch.object(rom_span, "main_code", side_effect=AssertionError("wrong overlay")))
+            stack.enter_context(patch.object(diff, "expected_function_size", return_value=4))
+            raw = stack.enter_context(patch.object(diff, "ensure_reference_function", return_value=assembly))
+            obj = root / "object.o"
+            obj.write_bytes(b"mock object")
+            ref = stack.enter_context(patch.object(diff, "reference_object", return_value=obj))
+            parsed = SimpleNamespace(symbols={0: [(".L15000000", 0, 0, 0), ("func_15000000", 0, 0, 0)]})
+            stack.enter_context(patch.object(original_asm, "Object32", return_value=parsed))
+            link = stack.enter_context(patch.object(original_asm.linked_aliases, "linked_span", return_value=payload))
+            evidence = original_asm.verify(root, entry)
+            self.assertEqual(hashlib.sha256(payload).hexdigest(), evidence["span_sha256"])
+            raw.assert_called_once_with("us", "func_test", game_reference=True)
+            self.assertTrue(ref.call_args.kwargs["game_reference"])
+            main.assert_not_called()
+            self.assertEqual({".L15000000": 0x15000000, "func_15000000": 0x15000000}, link.call_args.args[5])
+            # One past the game text, main addresses, other label spellings and
+            # main-only literal names stay refused.
+            for invalid in (".L15000008", ".L80008120", ".L15000000_suffix", ".L1500000",
+                            ".Llocal", "L15000000", "D_63FFFF", "other_symbol"):
+                parsed.symbols = {0: [(invalid, 0, 0, 0)]}
+                with self.assertRaisesRegex(ValueError, "outside game CPU|unsupported"):
+                    original_asm.verify(root, entry)
+            parsed.symbols = {0: [(".L15000008", 0, 0, 0)]}
+            with self.assertRaisesRegex(ValueError, "outside game CPU text"):
+                original_asm.verify(root, entry)
+            # A defined or sized symbol is not an external reference to resolve.
+            parsed.symbols = {0: [(".L15000000", 1, 0, 0)]}
+            with self.assertRaisesRegex(ValueError, "unsupported"):
+                original_asm.verify(root, entry)
+            # Resolution is only an address; the linked branch must still equal the ROM.
+            parsed.symbols = {0: [(".L15000000", 0, 0, 0)]}
+            link.return_value = bytes.fromhex("1100ffff")
+            with self.assertRaisesRegex(ValueError, "differs from the US ROM"):
+                original_asm.verify(root, entry)
+
     def test_main_image_checks_rom_and_excludes_boot_and_rsp(self):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)

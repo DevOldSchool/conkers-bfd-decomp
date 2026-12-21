@@ -4,7 +4,7 @@
 
 The checksum-validated US game-data archive contains big-endian `42652EE0 42652EE0 3E2E147B 3F19999A 3E99999A 3E99999A BF47AE14 40933333` at 0x800A1140, reproduced by `57.295776f`, `57.295776f`, `0.17f`, `0.6f`, `0.3f`, `0.3f`, `-0.78f` and `4.6f`. ROM SHA1 is `4cbadd3c4e0729dec46af64ad018050eada4f47a`; game-data base 0x80082B20.
 
-The generated `build/us/src/game/game_111670.o` has a 0x20-byte `.rodata` equal to those 32 ROM bytes, with no alignment padding and no data relocations. Only `func_150E5558` references `.rodata`. Earlier unit constants (for example 0x800A1060 used by `func_150E42F8`) keep their extern symbols and are outside this mapping; the next ROM word at 0x800A1160 belongs to the following data and is not replaced.
+The generated `build/us/src/game/game_111670.o` has a 0x20-byte `.rodata` equal to those 32 ROM bytes, with no alignment padding and no data relocations. Only `func_150E5558` references `.rodata`. Earlier unit constants (for example 0x800A1060 used by `func_150E42F8`) keep their extern symbols and are outside this mapping; the words from 0x800A1160 were added later for `func_150E5810` (below).
 
 The INFO mapping retains linked bytes for verification without appending to the code-only payload, and a size assertion detects constant-pool growth. The full registered instruction comparison reached CURRENT (0) with focused layout, progress and whitespace checks passed; the clean linked verify-batch result is recorded in the commit that adds this mapping. No reference assembly, compiler flag or verifier changes are involved.
 
@@ -41,3 +41,15 @@ bytes. `scripts/split_game_rodata.py` splits it into `.rodata.111670_0`
 [literal sub-pools](game_rodata_literal_sub_pools.md). The former 0x34
 payload-size symbol is replaced by two exact section assertions. The
 `extern f32 D_800A1060` declaration is removed from the source.
+
+## Bounce literals (func_150E5810)
+
+`func_150E5810`, the last member in text order, uses `1.1f`, `0.00001f` and
+`0.8f`. With the extern symbols `D_800A1160`/`D_800A1164`/`D_800A1168` it
+scores CURRENT 795; as literals it reaches CURRENT (0). The checksum-validated
+archive holds big-endian `3F8CCCCD 3727C5AC 3F4CCCCD` at 0x800A1160..0x800A116B,
+directly after the 0x800A115C word of `func_150E5558`, so the
+`.rodata.111670_4` payload grows from 0x34 to 0x40 bytes (sixteen words). The
+object `.rodata` is now 0x50 bytes: `C61C4000`, the 0x40-byte pool and 12 zero
+alignment bytes. The word at 0x800A116C is zero; 0x800A1170 belongs to
+`game_112F90`. The extern declaration of the three words is removed.

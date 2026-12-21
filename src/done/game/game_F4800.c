@@ -10,7 +10,7 @@ typedef struct GameF4800State {
     u32 flags;
 } GameF4800State;
 
-s32 func_1509BE40(s32, ...);
+s32 func_1509BE40(s32, s32, s32, ...);
 
 void func_150C7350(GameF4800State *arg0) {
     arg0->flags |= 0x80004000;

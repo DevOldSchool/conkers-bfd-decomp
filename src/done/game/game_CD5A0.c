@@ -1,0 +1,85 @@
+#include "types.h"
+
+/*
+ * Reviewed source unit: src/game/game_CD5A0.c
+ * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_record_transform_state_groups.md
+ */
+
+typedef struct GameCD5A0Record {
+    u32 active : 1;
+    u32 enabled : 1;
+    u32 kind : 4;
+    u32 reserved : 26;
+    u32 field_4;
+    u32 field_8;
+} GameCD5A0Record;
+
+GameCD5A0Record D_800D3010[10];
+
+void func_150A00F0(void) {
+    s32 i;
+
+    for (i = 0; i < 10; i++) {
+        D_800D3010[i].active = 0;
+        D_800D3010[i].field_4 = 0;
+        D_800D3010[i].field_8 = 0;
+    }
+}
+
+extern u16 D_80088510[];
+extern u16 D_8008851C[];
+extern s32 D_800BE9E4;
+
+void func_150A019C(void) {
+    s32 i;
+
+    for (i = 0; i < 10; i++) {
+        if (D_800D3010[i].active && D_800D3010[i].enabled == 1) {
+            D_800D3010[i].field_8 += D_800BE9E4;
+            if (D_800D3010[i].field_8 >= D_80088510[D_800D3010[i].kind]) {
+                D_800D3010[i].field_8 -= D_80088510[D_800D3010[i].kind];
+                D_800D3010[i].field_4++;
+                if (D_8008851C[D_800D3010[i].kind] != 0) {
+                    D_800D3010[i].field_4 %= D_8008851C[D_800D3010[i].kind];
+                }
+            }
+        }
+    }
+}
+
+s32 func_150A0264(s32 arg0, s32 *arg1) {
+    GameCD5A0Record *record;
+
+    record = &D_800D3010[arg0];
+    if (record->active) {
+        return 0;
+    }
+    record->active = 1;
+    record->enabled = 0;
+    record->kind = arg1[1];
+    record->field_4 = 0;
+    return 1;
+}
+
+s32 func_150A02D0(s32 arg0, s32 arg1, s32 *arg2) {
+    switch (arg1) {
+    case 0:
+        D_800D3010[arg0].enabled = 1;
+        return 1;
+    case 1:
+        D_800D3010[arg0].enabled = 0;
+        return 1;
+    case 2:
+        D_800D3010[arg0].field_4 = arg2[2];
+        return 1;
+    default:
+        return 0;
+    }
+}
+
+s32 func_150A0374(s32 arg0, s32 arg1, s32 arg2) {
+    if (arg1 == 3) {
+        return D_800D3010[arg0].field_4;
+    }
+    return 0;
+}

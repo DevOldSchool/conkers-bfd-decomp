@@ -21,8 +21,8 @@ extern u8 D_800CC2D0;
 extern s32 D_800E0A90;
 extern s16 D_800E0B9A;
 extern s8 D_8008FE28;
-extern s8 D_800E0B94;
-extern s8 D_800D2E40;
+extern u8 D_800E0B94;
+extern u8 D_800D2E40;
 extern u8 D_800E0B96;
 
 void func_151DE6D4(void) {
@@ -54,9 +54,9 @@ void func_151DE6D4(void) {
     }
 }
 extern s32 D_800E0A90;
-extern s8 D_800E0B97;
-extern s8 D_800E0B98;
-extern s8 D_800E0A8C;
+extern u8 D_800E0B97;
+extern u8 D_800E0B98;
+extern u8 D_800E0A8C;
 extern s8 D_8008FE28;
 void func_151DE85C(void);
 
@@ -69,7 +69,7 @@ void func_151DE7D4(void) {
     func_151DE85C();
 }
 void func_1500764C(void);
-extern s8 D_8008FD74;
+extern u8 D_8008FD74;
 extern s8 D_8008FE30;
 extern u8 D_800E0B96;
 
@@ -82,11 +82,11 @@ void func_151DE81C(void) {
 }
 /* Call context: func_1501C730: unique active project prototype */
 void func_1501C730(s32, s32, s32, s32, s32);
-extern s8 D_8008FD80;
-extern s8 D_8008FDA4;
+extern u8 D_8008FD80;
+extern u8 D_8008FDA4;
 extern void *D_8008FDD4;
-extern s8 D_800D2E40;
-extern s8 D_800E0B94;
+extern u8 D_800D2E40;
+extern u8 D_800E0B94;
 
 void func_151DE85C(void) {
     D_800D2E40 = 0;

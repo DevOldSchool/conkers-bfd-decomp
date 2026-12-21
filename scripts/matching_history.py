@@ -291,6 +291,8 @@ def prepare(root: Path, identifier: str) -> None:
     write_json(directory / "ready.json", {"source_path": entry["source"],
                "source_sha256": sha(data), "started_ns": time.time_ns()})
     summarize(root, identifier, 3, compact=True)
+    import probe_history
+    probe_history.show(root, identifier)
 
 
 def declaration_changes(root: Path, identifier: str, metadata: dict, source: bytes) -> dict[str, list[str]]:
@@ -543,13 +545,38 @@ def main() -> int:
         elif command == "export":
             sub.add_argument("output", type=Path)
     commands.add_parser("import").add_argument("archive", type=Path)
+    recover = commands.add_parser("recover", help="copy historical leads from another local worktree")
+    recover.add_argument("--from", dest="source", required=True, type=Path)
+    recover.add_argument("--task", action="append", default=[], help="also replay legacy manual task logs")
+    recover.add_argument("--revision", help="read differing deferral reasons from a local Git checkpoint")
+    recover.add_argument("--function", help="restrict recovery to one work item")
+    for command in ("reject-probe", "restore-probe"):
+        sub = commands.add_parser(command)
+        sub.add_argument("identifier")
+        sub.add_argument("digest", help="full probe source SHA-256")
+        if command == "reject-probe":
+            sub.add_argument("--reason", required=True)
+    exhausted = commands.add_parser("exhaust", help="record an exhausted manual probe hypothesis")
+    exhausted.add_argument("identifier")
+    exhausted.add_argument("--hypothesis", required=True)
+    exhausted.add_argument("--reason", required=True)
     args = parser.parse_args()
+    import probe_history
     try:
-        if args.command in {"show", "summary"}:
+        if args.command in {"reject-probe", "restore-probe"}:
+            work_item(ROOT, args.identifier)
+            probe_history.assess(ROOT, args.identifier, args.digest, getattr(args, "reason", None))
+        elif args.command == "exhaust":
+            work_item(ROOT, args.identifier)
+            probe_history.exhaust(ROOT, args.identifier, args.hypothesis, args.reason)
+        elif args.command == "recover":
+            probe_history.recover(ROOT, args.source, args.task, args.revision, args.function)
+        elif args.command in {"show", "summary"}:
             if not 1 <= args.limit <= 20:
                 raise ValueError("limit must be between 1 and 20")
             summarize(ROOT, args.identifier, args.limit, compact=args.command == "summary",
                       current_score=args.current_score)
+            probe_history.show(ROOT, args.identifier, detail=args.command == "show")
         elif args.command == "record":
             signal.signal(signal.SIGTERM, interrupted)
             return record(ROOT, args.identifier)
@@ -566,7 +593,7 @@ def main() -> int:
     except KeyboardInterrupt:
         print("matching-history: interrupted; candidate snapshot retained", file=sys.stderr)
         return 130
-    except (OSError, ValueError, KeyError, TypeError, zipfile.BadZipFile) as error:
+    except (OSError, ValueError, KeyError, TypeError, subprocess.CalledProcessError, zipfile.BadZipFile) as error:
         print(f"error: matching history: {error}", file=sys.stderr)
         if args.command == "record":
             print("AGENT_ACTION: BLOCKED_TOOLING")

@@ -24,9 +24,6 @@ typedef struct Game1B8F40Effect {
     s32 field30;
 } Game1B8F40Effect;
 
-extern f32 D_800A7434;
-extern f32 D_800A7438;
-extern f32 D_800A743C;
 Game1B8F40Effect *func_1518BCD0(void *, u8, s32);
 
 typedef struct Game1B8F40Spawn {
@@ -78,9 +75,9 @@ Game1B8F40Effect *func_1518BA90(void *arg0, u8 arg1, s32 arg2) {
         spawn.field10 = 4;
         spawn.field19 = 5;
         spawn.field1A = 0x13;
-        spawn.x = D_800A7434;
-        spawn.y = D_800A7438;
-        spawn.z = D_800A743C;
+        spawn.x = 2.76f;
+        spawn.y = 5.96f;
+        spawn.z = 3.21f;
         spawn.scale = 5.0f;
         break;
     case 1:

@@ -8,10 +8,6 @@
  * TODO: Implement these source-unit functions:
  * - func_151DE8F0
  * - func_151DF574
- * - func_151E0424
- * - func_151E0B70
- * - func_151E1744
- * - func_151E22BC
  *
  * Unmatched members use generated GLOBAL_ASM placeholders below.
  */
@@ -113,7 +109,7 @@ void func_151DF1BC(void) {
         *(u16 *)(D_8008FDD4 + 0x20) &= 0xFFDF;
         if (D_8008FEF8 != 0) {
             func_1504332C(0xFF, 0, 0, alpha);
-            func_15042D94(0x94, 0x14, 0x81, (s32)D_800AB800, 0x10);
+            func_15042D94(0x94, 0x14, 0x81, D_800AB800, 0x10);
         }
         D_800BE9EC = 0;
         if (D_800E9D00 & 0x400000) D_800BE9EC = 1;
@@ -138,9 +134,9 @@ void func_15017790(void);
 void func_150432BC(f32);
 void func_150432FC(s16, s16);
 void func_151E327C(void);
-extern s8 D_80082BC0;
-extern s8 D_8008FD74;
-extern s8 D_8008FDA4;
+extern u8 D_80082BC0;
+extern u8 D_8008FD74;
+extern u8 D_8008FDA4;
 extern s8 D_8008FDA8;
 extern s8 D_8008FE2C;
 extern u8 D_800AB814[];
@@ -154,11 +150,11 @@ extern u8 D_800AB83C[];
 extern u8 D_800AB840[];
 extern s16 D_800BE3DC;
 extern s8 D_800BE3DF;
-extern s8 D_800BE3E0;
+extern u8 D_800BE3E0;
 extern s32 D_800BE3E4;
 extern Game20BDA0Record D_800BE3F8[];
 extern void (*D_800E0A88)(void);
-extern s8 D_800E0B94;
+extern u8 D_800E0B94;
 
 void func_151DFF38(void) {
     s32 slot;
@@ -199,7 +195,7 @@ void func_151DFF38(void) {
             func_150432BC(0.75f);
             y = 2;
         }
-        func_15042D94(0x70, y + 0x33, 0, (s32)D_800AB814, score);
+        func_15042D94(0x70, y + 0x33, 0, D_800AB814, score);
         func_150432BC(1.0f);
         {
             u32 seconds;
@@ -210,25 +206,25 @@ void func_151DFF38(void) {
             seconds = time % 60;
             time /= 60;
             minutes = time % 60;
-            func_15042D94(0xA4, 0x33, 0, (s32)D_800AB818, time / 60, minutes, seconds);
+            func_15042D94(0xA4, 0x33, 0, D_800AB818, time / 60, minutes, seconds);
         }
     }
     func_1504332C(0xFF, 0xFF, 0xFF, alpha);
     if (D_800BE3F8[slot].index >= 0) {
-        func_15042D94(0x94, 0xAF, 1, (s32)D_800AB828, 0x1A);
+        func_15042D94(0x94, 0xAF, 1, D_800AB828, 0x1A);
         func_150432FC(0x58, 0xAF);
         if (D_8008FE2C < 2) {
-            func_15042E3C((s32)D_800AB82C, (D_8008FE2C == 0) + 0x16);
+            func_15042E3C(D_800AB82C, (D_8008FE2C == 0) + 0x16);
         } else {
-            func_15042D94(0x94, 0x91, 1, (s32)D_800AB830, 0x19);
+            func_15042D94(0x94, 0x91, 1, D_800AB830, 0x19);
         }
     } else {
-        func_15042D94(0x94, 0x6E, 1, (s32)D_800AB834, 0x31);
+        func_15042D94(0x94, 0x6E, 1, D_800AB834, 0x31);
     }
     func_150432FC(0xD0, 0xAF);
     if (D_8008FE2C < 2) {
         if (D_800BE3F8[slot].index >= 0) {
-            func_15042E3C((s32)D_800AB838, (D_8008FE2C != 0) + 0x18);
+            func_15042E3C(D_800AB838, (D_8008FE2C != 0) + 0x18);
         }
         if (D_8008FE2C == 0) {
             if (*(u16 *)(D_8008FDD4 + 0x20) & 0x10) {
@@ -249,8 +245,8 @@ void func_151DFF38(void) {
             sound = 0x500;
         }
     } else {
-        func_15042D94(0x6C, 0xAF, 1, (s32)D_800AB83C, (D_8008FE2C == 3) + 0x1F);
-        func_15042D94(0xBC, 0xAF, 1, (s32)D_800AB840, (D_8008FE2C == 2) + 0x1D);
+        func_15042D94(0x6C, 0xAF, 1, D_800AB83C, (D_8008FE2C == 3) + 0x1F);
+        func_15042D94(0xBC, 0xAF, 1, D_800AB840, (D_8008FE2C == 2) + 0x1D);
         if (*(u16 *)(D_8008FDD4 + 0x20) & 0x10) {
             if (D_8008FE2C == 3) {
                 D_8008FE2C = 0;
@@ -276,7 +272,180 @@ void func_151DFF38(void) {
         func_10010F30(sound, 0x4650, 0x40, 0, 0);
     }
 }
-#pragma GLOBAL_ASM("asm/nonmatchings/game_20BDA0/func_151E0424.s")
+typedef struct Game20BDA0Menu {
+    u8 unk_0[0x20];
+    u16 buttons;
+    u16 playerButtons[4];
+    u8 unk_2A[2];
+    s8 page;
+    u8 unk_2D[0x12];
+    s8 unk_3F;
+    u8 unk_40;
+    s8 cursor;
+    s8 selection;
+} Game20BDA0Menu;
+
+void func_151E22BC(void);
+extern s8 D_8008FDA0;
+extern s8 D_8008FDC4;
+extern s8 D_8008FDDC;
+extern s8 D_8008FDE0;
+extern s8 D_8008FE40;
+extern s8 D_8008FE9C[];
+extern s8 D_8008FEC4[];
+typedef struct Game20BDA0Entry {
+    s16 unk0;
+    s16 unk2;
+    s8 unk4;
+    s8 team;
+    s8 unk6;
+    s8 unk7;
+    s8 unk8;
+    s8 unk9;
+} Game20BDA0Entry;
+
+extern Game20BDA0Entry D_800AB68C[];
+extern s8 D_800AB691[];
+extern u8 D_800AB844[];
+extern u8 D_800AB848[];
+extern u8 D_800AB84C[];
+extern u8 D_800E0B8C;
+extern s8 D_800E0B90[];
+extern s8 D_800E0BE0[];
+
+void func_151E0424(void) {
+    s32 fade;
+    s32 count;
+    s32 i;
+    s32 sel;
+    s32 sum;
+    s32 x;
+    s32 v;
+    s32 alpha;
+    f32 step;
+    s32 team;
+
+    alpha = D_800E0A94;
+    if (((Game20BDA0Menu *)D_8008FDD4)->page != 0) {
+        fade = alpha;
+        if (D_800E0A96 != -1) {
+            ((Game20BDA0Menu *)D_8008FDD4)->buttons &= 0xFFDF;
+            i = D_800E0A95 - (D_800BE9E4 << 5);
+            if (i <= 0) {
+                D_800E0A95 = 0;
+                ((Game20BDA0Menu *)D_8008FDD4)->unk_3F = D_800E0A96;
+                if (D_800E0A96 == 2) {
+                    D_8008FDE0 = 0;
+                    D_8008FDDC = 1;
+                    D_8008FE34 = 0;
+                }
+                func_151E22BC();
+                D_800E0A96 = -1;
+                return;
+            }
+            alpha = D_800E0A95 = i;
+            if (D_800E0A96 != 2) {
+                fade = alpha;
+            }
+        } else {
+            i = D_800E0A95 + (D_800BE9E4 << 5);
+            if (i >= 0x100) {
+                i = 0xFF;
+            }
+            D_800E0A95 = i;
+            alpha = (alpha * i) >> 8;
+            if (alpha >= 0xFE) {
+                alpha = 0xFF;
+            }
+        }
+        count = D_8008FE9C[((Game20BDA0Menu *)D_8008FDD4)->page - 1];
+        D_8008FDA0 = 0;
+        D_8008FDC4 = 0;
+        D_800E0B8C = 0;
+        if (((Game20BDA0Menu *)D_8008FDD4)->buttons & 0xC) {
+            D_8008FE2C = 1 - D_8008FE2C;
+            func_10010F30(0x62D, 0x4650, 0x40, 0, 0);
+        }
+        func_1504332C(0xFF, 0xFF, 0xFF, fade);
+        func_15042D94(0x94, 0x7E, 1, D_800AB844, 0x1A);
+        func_1504332C(0xFF, 0xFF, 0xFF, alpha);
+        func_15042D94(0xD5, 0x7E, 1, D_800AB848, (D_8008FE2C == 1) + 0x1B);
+        if (alpha == 0xFF && D_8008FE2C == 0) {
+            // RULE-EXCEPTION: redundant test, the reference tests count == 5 twice (0x151E066C and 0x151E0674 bne s3,s1); count != 5 || D_8008FDE8 == 0.0f scores 870
+            if (count != 5 || (count == 5 && D_8008FDE8 == 0.0f)) {
+                if (((Game20BDA0Menu *)D_8008FDD4)->buttons & 1) {
+                    D_8008FDE8 = 1.0f;
+                    ((Game20BDA0Menu *)D_8008FDD4)->cursor--;
+                    func_10010F30(0x62D, 0x4650, 0x40, 0, 0);
+                } else if (((Game20BDA0Menu *)D_8008FDD4)->buttons & 2) {
+                    D_8008FDE8 = -1.0f;
+                    ((Game20BDA0Menu *)D_8008FDD4)->cursor++;
+                    func_10010F30(0x62D, 0x4650, 0x40, 0, 0);
+                }
+            }
+        }
+        if (((Game20BDA0Menu *)D_8008FDD4)->cursor < 0) {
+            ((Game20BDA0Menu *)D_8008FDD4)->cursor += count;
+        }
+        if (((Game20BDA0Menu *)D_8008FDD4)->cursor >= count) {
+            ((Game20BDA0Menu *)D_8008FDD4)->cursor -= count;
+        }
+        sel = ((Game20BDA0Menu *)D_8008FDD4)->cursor;
+        sum = 0;
+        for (i = 0; i < ((Game20BDA0Menu *)D_8008FDD4)->page - 1; i++) {
+            sum += D_8008FE9C[i];
+        }
+        ((Game20BDA0Menu *)D_8008FDD4)->selection = ((Game20BDA0Menu *)D_8008FDD4)->cursor + sum;
+        if (count != 5) {
+            x = 0x8C - ((count * 28) >> 1);
+            for (i = 0; i < count; i++) {
+                func_150432FC(0x53, x);
+                v = D_800AB68C[sum + i].unk0;
+                if (i == sel && D_8008FE2C == 0) {
+                    v++;
+                }
+                func_15042E3C(D_800AB84C, v);
+                x += 0x1C;
+            }
+        } else {
+            step = D_800BE9E4 * 0.05f;
+
+            if (D_8008FDE8 < 0.0f) {
+                D_8008FDE8 += step;
+                if (D_8008FDE8 > 0.0f) {
+                    D_8008FDE8 = 0.0f;
+                }
+            } else if (D_8008FDE8 > 0.0f) {
+                D_8008FDE8 -= step;
+                if (D_8008FDE8 < 0.0f) {
+                    D_8008FDE8 = 0.0f;
+                }
+            }
+            if (D_8008FE2C == 0 && D_8008FDE8 != 0.0f) {
+                ((Game20BDA0Menu *)D_8008FDD4)->buttons &= 0xFFEF;
+            }
+        }
+        if (alpha == 0xFF && (((Game20BDA0Menu *)D_8008FDD4)->buttons & 0x10)) {
+            ((Game20BDA0Menu *)D_8008FDD4)->buttons &= 0xFFDF;
+            if (D_8008FE2C == 0) {
+                D_800E0A96 = 4;
+                D_800E0BE0[0] = ((Game20BDA0Menu *)D_8008FDD4)->cursor;
+                team = D_800AB691[((Game20BDA0Menu *)D_8008FDD4)->selection * 10];
+                if (team < 0) {
+                    // RULE-EXCEPTION: shift stride, (-team - 1) * 4 moves li t7,2 (reference 0x151E092C) and scores 960; (-1 - team) * 4 scores 1150
+                    D_800E0B90[0] = D_8008FEC4[(-team - 1) << 2];
+                } else {
+                    D_800E0B90[0] = 0;
+                }
+                D_8008FE40 = 1;
+            } else {
+                D_800E0A96 = 2;
+                // RULE-EXCEPTION: same-value store, the reference repeats the 0xFFDF store (0x151E09B0..0x151E09BC lw/lhu/andi/sh); without it scores 898
+                ((Game20BDA0Menu *)D_8008FDD4)->buttons &= 0xFFDF;
+            }
+        }
+    }
+}
 void func_15042D78(u8);
 void func_151E2404(void);
 extern s8 D_8008FDE0;
@@ -290,7 +459,7 @@ void func_151E09DC(void) {
     s32 var_v1;
 
     func_1504332C(0xFF, 0xFF, 0xFF, 0xFF);
-    func_15042D94(0x94, 0x7E, 1, (s32)D_800AB850, 0x1A);
+    func_15042D94(0x94, 0x7E, 1, D_800AB850, 0x1A);
     func_15042D78(0x81);
     sp24 = D_800AB754[D_800AB690[*(s8 *)(D_8008FDD4 + 0x42) * 10]];
     if (D_800E0A96 == 0) {
@@ -322,12 +491,192 @@ void func_151E09DC(void) {
     }
     *(u16 *)(D_8008FDD4 + 0x20) &= 0xFFDF;
 }
-#pragma GLOBAL_ASM("asm/nonmatchings/game_20BDA0/func_151E0B70.s")
+void func_15060F28(u8 *, s32);
+void func_151E7F60(s32, s32);
+extern s8 D_8008FE44[];
+extern s32 D_8008FEA4[];
+extern u8 D_800AB854[];
+extern u16 D_800BE930[];
+extern u8 *D_800E0BA0[];
+extern s8 D_800E0C00[];
+extern u8 D_8008FD74;
+#define MENU ((Game20BDA0Menu *)D_8008FDD4)
+void func_151E0B70(void) {
+    s32 fade;
+    s32 alpha;
+    s32 i;
+    s32 index;
+    s32 j;
+    s32 flags;
+    s32 mode;
+    s8 *table;
+    u32 mask;
+    s8 limit;
+    s8 refresh;
+    s8 found;
+    s8 step;
+
+    table = NULL;
+    mask = -1;
+    refresh = 0;
+    if (D_800E0A96 != -1) {
+        MENU->buttons &= 0xFFDF;
+        fade = D_800E0A95 - (D_800BE9E4 << 5);
+        if (fade <= 0) {
+            D_800E0A95 = 0;
+            MENU->unk_3F = D_800E0A96;
+            D_800E0A96 = -1;
+            for (i = 0; i < 4; i++) {
+                if (D_800E0BA0[i] != NULL) {
+                    func_15060F28(D_800E0BA0[i], 1);
+                    D_800E0BA0[i] = NULL;
+                }
+            }
+            return;
+        }
+        D_800E0A95 = fade;
+    } else {
+        fade = D_800E0A95 + (D_800BE9E4 << 5);
+        if (fade >= 0x100) {
+            fade = 0xFF;
+        }
+        D_800E0A95 = fade;
+    }
+    alpha = fade;
+    func_1504332C(0xFF, 0xFF, 0xFF, alpha);
+    if (D_800AB68C[MENU->selection].team < 0) {
+        mode = 5;
+        i = -(D_800AB68C[MENU->selection].team + 1);
+        // RULE-EXCEPTION: shift stride, the reference shifts the slot twice (0x151E0CDC, 0x151E0CE4); i * 4 shares one shift with the mask index and scores 2290
+        table = &D_8008FEC4[i << 2];
+        mask = D_8008FEA4[i];
+        flags = D_800E9D00;
+        if (flags & 0x20) {
+            mask |= 0x8000;
+        }
+        if (flags & 0x10) {
+            mask |= 0x10000;
+        }
+        if (flags & 0x40) {
+            mask |= 0x30;
+        }
+        if (flags & 0x80) {
+            mask |= 0x43C0;
+        }
+        if (flags & 0x100) {
+            mask |= 0xE0800;
+        }
+        if (flags & 0x10000) {
+            mask |= 0xA;
+        }
+        if (flags & 0x20000) {
+            mask |= 0x300000;
+        }
+    } else {
+        mode = 1;
+    }
+    if (MENU->page == 7) {
+        limit = 2;
+    } else {
+        limit = 4;
+    }
+    D_800E0B8C = 0;
+    if (mode == 5 && D_800AB68C[MENU->selection].unk8 != 8) {
+        if (D_800E0BA0[0] == NULL) {
+            func_151E7F60(0, D_800E0B90[0]);
+        }
+        func_15042D94(0x94, 0x9B, 1, D_800AB854, 0x1A);
+        D_800E0B8C = 1;
+    }
+    for (i = 1; i < 4; i++) {
+        if (i < limit && alpha == 0xFF && (D_800BE930[i] & 0x1000)) {
+            found = 0;
+            for (index = 0; index < D_8008FE40; index++) {
+                if (i == D_8008FE44[index]) {
+                    D_8008FE40--;
+                    found = 1;
+                    for (j = index; j < D_8008FE40; j++) {
+                        D_8008FE44[j] = D_8008FE44[j + 1];
+                        D_800E0B90[j] = D_800E0B90[j + 1];
+                    }
+                }
+            }
+            if (!found) {
+                index = 0;
+                while (index < D_8008FE40 && D_8008FE44[index] < i) {
+                    index++;
+                }
+                for (j = D_8008FE40; j > index; j--) {
+                    D_8008FE44[j] = D_8008FE44[j - 1];
+                    D_800E0B90[j] = D_800E0B90[j - 1];
+                }
+                D_8008FE44[index] = i;
+                if (table != NULL) {
+                    D_800E0B90[index] = table[i];
+                } else {
+                    D_800E0B90[index] = i;
+                }
+                D_8008FE40++;
+                if (D_800E0BA0[i] != NULL) {
+                    refresh = 1;
+                }
+            }
+        }
+    }
+    for (i = 0; i < D_8008FE40; i++) {
+        D_800E0C00[i] = i;
+        if (D_800E0B8C != 0) {
+            index = D_8008FE44[i];
+            j = D_800E0B90[i];
+            step = 1;
+            if (MENU->playerButtons[index] & 8) {
+                D_800E0B90[i]++;
+                if (D_800E0B90[i] >= 0x16) {
+                    D_800E0B90[i] = 0;
+                }
+            }
+            if (MENU->playerButtons[index] & 4) {
+                D_800E0B90[i]--;
+                step = -1;
+                if (D_800E0B90[i] < 0) {
+                    D_800E0B90[i] = 0x15;
+                }
+            }
+            while (!((1 << D_800E0B90[i]) & mask)) {
+                D_800E0B90[i] += step;
+                if (D_800E0B90[i] < 0) {
+                    D_800E0B90[i] = 0x15;
+                }
+                if (D_800E0B90[i] >= 0x16) {
+                    D_800E0B90[i] = 0;
+                }
+            }
+            if (j != D_800E0B90[i] || refresh != 0) {
+                func_151E7F60(index, D_800E0B90[i]);
+            }
+        }
+    }
+    for (i = D_8008FE40; i < 0x10; i++) {
+        D_8008FE44[i] = -1;
+    }
+    if (alpha == 0xFF) {
+        if (MENU->buttons & 0x10) {
+            D_8008FD74 = 8;
+            func_10010F30(0x500, 0x7D00, 0x40, 0, 0);
+            D_800E0A96 = mode;
+        }
+        if (MENU->buttons & 0x20) {
+            D_800E0A96 = 0;
+            D_8008FE2C = 0;
+        }
+    }
+    MENU->buttons &= 0xFFDF;
+}
 void func_10010F30(s32, s32, s32, s32, s32);
 void func_150432FC(s16, s16);
 void func_151E2834(void);
 void func_151E4314(void);
-extern s8 D_8008FD74;
+extern u8 D_8008FD74;
 extern s8 D_8008FDA0;
 extern s8 D_8008FE40;
 extern s8 D_8008FE44[];
@@ -337,7 +686,7 @@ extern u8 D_800AB858[];
 extern u8 D_800AB85C[];
 extern u8 D_800AB860[];
 extern void (*D_800E0A88)(void);
-extern s8 D_800E0B94;
+extern u8 D_800E0B94;
 extern s8 D_800E0C00[];
 
 void func_151E1214(void) {
@@ -409,15 +758,15 @@ void func_151E1214(void) {
             D_800E0A88 = func_151E4314;
         }
     }
-    func_15042D94(0x94, 0x55, 1, (s32)D_800AB858, 0x1A);
+    func_15042D94(0x94, 0x55, 1, D_800AB858, 0x1A);
     x = 0xA1 - D_8008FE40 * 13 - D_8008FDA0 * 10;
     for (i = 0; i < limit; i++) {
         func_150432FC(x, 0x82);
         if (D_8008FE44[i] >= 0) {
-            func_15042E3C((s32)D_800AB85C, D_8008FE44[i] + 1);
+            func_15042E3C(D_800AB85C, D_8008FE44[i] + 1);
             x += 0x1A;
         } else {
-            func_15042E3C((s32)D_800AB860, 5);
+            func_15042E3C(D_800AB860, 5);
             x += 0x14;
         }
     }
@@ -426,10 +775,295 @@ void func_151E1214(void) {
     }
     *(u16 *)(D_8008FDD4 + 0x20) &= 0xFFDF;
 }
-#pragma GLOBAL_ASM("asm/nonmatchings/game_20BDA0/func_151E1744.s")
+typedef struct Game20BDA0Teams {
+    s8 teams;
+    s8 minPlayers;
+    s8 maxPlayers;
+    s8 teamSize;
+    s8 minPlayersLarge;
+    s8 maxPlayersLarge;
+    s8 teamSizeLarge;
+    s8 otherTeamSize;
+    s8 colors[4];
+} Game20BDA0Teams;
+
+typedef struct Game20BDA0Offsets {
+    s8 offsets[4];
+} Game20BDA0Offsets;
+
+s32 func_151E24F0(s32 *);
+extern Game20BDA0Offsets D_8008FF34;
+extern u8 D_800AB62C[];
+extern Game20BDA0Teams D_800AB710[];
+extern u8 D_800AB864[];
+extern u8 D_800AB868[];
+extern u8 D_800AB86C[];
+extern u8 D_800AB870[];
+extern u8 D_800AB874[];
+extern u8 D_800AB878[];
+extern u8 D_800AB87C[];
+extern u8 D_800AB880[];
+extern u8 D_800AB884[];
+extern u8 D_800AB88C[];
+extern u8 D_800AB890[];
+extern u8 D_800AB894[];
+extern u8 D_800AB898[];
+extern s8 D_800E0BB0;
+extern s8 D_800E0BB1;
+extern s8 D_800E0BC8[];
+void func_151E1744(void) {
+    s32 alpha;
+    s32 i;
+    Game20BDA0Teams *entry;
+    s8 minPlayers;
+    s8 maxPlayers;
+    s32 picks[4];
+    s32 hasPicks;
+    s8 counts[4];
+    s32 team;
+    s32 value;
+    s16 y;
+    s16 x;
+    s16 xs[4];
+    s16 ys[4];
+    Game20BDA0Offsets offs;
+    s8 maxs[4];
+    s8 rows[4];
+    s32 sound;
+    s8 teamSize;
+    s8 other;
+    s8 limit;
+    s8 range;
+    s16 spacing;
+    s16 slot;
+
+    sound = 0;
+    offs = D_8008FF34;
+    if (D_800E0A96 != -1) {
+        ((Game20BDA0Menu *)D_8008FDD4)->buttons &= 0xFFDF;
+        alpha = D_800E0A95 - (D_800BE9E4 << 5);
+        if (alpha <= 0) {
+            D_800E0A95 = 0;
+            ((Game20BDA0Menu *)D_8008FDD4)->unk_3F = D_800E0A96;
+            D_800E0A96 = -1;
+            return;
+        }
+        D_800E0A95 = alpha;
+    } else {
+        alpha = D_800E0A95 + (D_800BE9E4 << 5);
+        if (alpha >= 0x100) {
+            alpha = 0xFF;
+        }
+        D_800E0A95 = alpha;
+    }
+    func_1504332C(0xFF, 0xFF, 0xFF, alpha);
+    entry = &D_800AB710[D_800AB690[((Game20BDA0Menu *)D_8008FDD4)->selection * 10 + 1]];
+    other = entry->otherTeamSize;
+    D_800E0BB0 = entry->teams;
+    D_800E0BC8[0] = entry->colors[0];
+    D_800E0BC8[1] = entry->colors[1];
+    D_800E0BC8[2] = entry->colors[2];
+    D_800E0BC8[3] = entry->colors[3];
+    if (D_8008FE40 < 3) {
+        minPlayers = entry->minPlayers;
+        maxPlayers = entry->maxPlayers;
+        teamSize = entry->teamSize;
+    } else {
+        minPlayers = entry->minPlayersLarge;
+        maxPlayers = entry->maxPlayersLarge;
+        teamSize = entry->teamSizeLarge;
+    }
+    for (i = 0; i < 4; i++) {
+        maxs[i] = teamSize;
+        if (other != 0 && i >= 1) {
+            maxs[i] = other;
+        }
+    }
+    // RULE-EXCEPTION: loop form, the reference steps the ys pointer before the counts pointer (0x151E192C addiu $v0,$v0,2 ... 0x151E1940 addiu $v1,$v1,1); a for loop with ys[i] scores 145
+    i = 0;
+    while (i < D_800E0BB0) {
+        counts[i] = 0;
+        ys[i++] = 0x6E;
+    }
+    for (i = 0; i < D_8008FE40; i++) {
+        counts[D_800E0C00[i]]++;
+    }
+    for (i = D_8008FE40; i < 16; i++) {
+        D_8008FE44[i] = -1;
+    }
+    for (i = 0; i < D_8008FE40; i++) {
+        if (D_8008FE44[i] >= 0) {
+            team = D_800E0C00[i];
+            if (((Game20BDA0Menu *)D_8008FDD4)->playerButtons[D_8008FE44[i]] & 0xF) {
+                sound = 0x4FF;
+            }
+            if (((Game20BDA0Menu *)D_8008FDD4)->playerButtons[D_8008FE44[i]] & 8) {
+                D_800E0C00[i]++;
+            }
+            if (((Game20BDA0Menu *)D_8008FDD4)->playerButtons[D_8008FE44[i]] & 4) {
+                D_800E0C00[i]--;
+            }
+            if (((Game20BDA0Menu *)D_8008FDD4)->playerButtons[D_8008FE44[i]] & 2) {
+                D_8008FDA0++;
+            }
+            if (((Game20BDA0Menu *)D_8008FDD4)->playerButtons[D_8008FE44[i]] & 1) {
+                D_8008FDA0--;
+            }
+            if (D_8008FDA0 < 0) {
+                D_8008FDA0 = 0;
+                sound = 0;
+            }
+            D_800E0C00[i] &= D_800E0BB0 - 1;
+            if (counts[D_800E0C00[i]] >= maxs[D_800E0C00[i]]) {
+                D_800E0C00[i] = team;
+            }
+            counts[D_800E0C00[i]]++;
+            counts[team]--;
+        }
+    }
+    D_800E0BB1 = 1;
+    for (i = 0; i < D_800E0BB0; i++) {
+        if (D_800E0BB1 < counts[i]) {
+            D_800E0BB1 = counts[i];
+        }
+    }
+    D_800E0BB1 += D_8008FDA0;
+    while (D_800E0BB1 * D_800E0BB0 < minPlayers) {
+        D_800E0BB1++;
+        D_8008FDA0++;
+    }
+    while (maxPlayers < D_800E0BB1 * D_800E0BB0) {
+        D_800E0BB1--;
+        D_8008FDA0--;
+        if (D_8008FDA0 < 0) {
+            D_8008FDA0 = 0;
+        }
+    }
+    if (other != 0 && D_800E0BB1 == 1) {
+        other = 1;
+    }
+    for (i = 0; i < 4; i++) {
+        value = D_800E0BB1;
+        if (i == 1 && other != 0) {
+            value = other;
+        }
+        rows[i] = value;
+    }
+    if (D_800E0BB0 == 2) {
+        if (((Game20BDA0Menu *)D_8008FDD4)->buttons & 0x40) {
+            D_8008FDC4++;
+        } else if (((Game20BDA0Menu *)D_8008FDD4)->buttons & 0x80) {
+            D_8008FDC4--;
+        }
+        if (D_8008FE40 >= 3) {
+            D_8008FDC4 = 0;
+        }
+        range = D_800E0BB1;
+        if (D_8008FDC4 < -range) {
+            D_8008FDC4 = -range;
+        } else if (D_8008FDC4 > range) {
+            D_8008FDC4 = range;
+        } else if (((Game20BDA0Menu *)D_8008FDD4)->buttons & 0xC0) {
+            sound = 0x4FF;
+        }
+        rows[0] += D_8008FDC4;
+        rows[1] -= D_8008FDC4;
+        for (i = 0; i < 2; i++) {
+            limit = (i == 1 && other != 0) ? other : 8;
+            if (rows[i] <= 0) {
+                rows[i] = 1;
+            }
+            if (rows[i] > limit) {
+                rows[i] = limit;
+            }
+        }
+    }
+    spacing = 0x128 / D_800E0BB0;
+    x = spacing >> 1;
+    slot = D_8008FE40;
+    for (i = 0; i < D_800E0BB0; i++) {
+        xs[i] = x;
+        x += spacing;
+        // RULE-EXCEPTION: reuse, value holds the row count here as well (0x151E1DE0 lb $a0 loads rows[i] before counts[i], and its range decides $a0/$v0 at 0x151E1BB4); reading rows[i] in the test scores 390
+        value = rows[i];
+        while (counts[i] < value) {
+            D_8008FE44[slot] = -2;
+            D_800E0C00[slot] = i;
+            counts[i]++;
+            slot++;
+        }
+    }
+    if (alpha == 0xFF) {
+        if (((Game20BDA0Menu *)D_8008FDD4)->buttons & 0x10) {
+            D_800E0B94 = 7;
+            D_800E0A88 = func_151E4314;
+            D_8008FD74 = 8;
+            sound = 0x500;
+        } else if (((Game20BDA0Menu *)D_8008FDD4)->buttons & 0x20) {
+            D_800E0A96 = 4;
+        }
+    }
+    ((Game20BDA0Menu *)D_8008FDD4)->buttons &= 0xFFDF;
+    func_1504332C(0xFF, 0xFF, 0, alpha);
+    func_150432FC(0x94, (D_800E0BB0 == 4) * 32 + 0x78);
+    func_15042E3C(D_800AB864, 0x1A);
+    for (i = 0; i < D_800E0BB0; i++) {
+        x = xs[i];
+        // RULE-EXCEPTION: reuse, team holds the colour offset (0x151E1F4C mflo $t0 keeps the product in a coloured register and the frame has no free word for another local); the inline product scores 645
+        team = D_800E0BC8[i] * 3;
+        func_1504332C((D_800AB62C + team)[0], (D_800AB62C + team)[1], (D_800AB62C + team)[2], alpha);
+        func_150432FC(x, 0x50);
+        if (D_800E0BC8[i] == 4) {
+            func_15042E3C(D_800AB868, 9);
+        } else if (D_800E0BC8[i] == 5) {
+            func_15042E3C(D_800AB86C, 8);
+        } else if (D_800E0BC8[i] == 7) {
+            func_15042E3C(D_800AB870, 0xA);
+        } else if (D_800E0BC8[i] == 8) {
+            func_15042E3C(D_800AB874, 0xB);
+        } else if (D_800E0BC8[i] == 9) {
+            func_15042E3C(D_800AB878, 0x34);
+        } else {
+            // RULE-EXCEPTION: reuse, team holds the glyph base (0x151E2038 li $t0,89 uses the same register); the inline form scores 50
+            team = D_800E0BC8[i] < 4 ? 0x59 : 0x4C;
+            func_15042E3C(D_800AB87C, team + D_800E0BC8[i]);
+        }
+    }
+    hasPicks = func_151E24F0(picks);
+    func_1504332C(0xFF, 0xFF, 0xFF, alpha);
+    for (i = 0; i < slot; i++) {
+        team = D_800E0C00[i];
+        if (slot == D_800E0BB0) {
+            offs.offsets[team] = 0;
+        }
+        x = xs[team] + offs.offsets[team];
+        y = ys[team];
+        offs.offsets[team] = -offs.offsets[team];
+        if (offs.offsets[team] < 0) {
+            ys[team] += 0x18;
+        }
+        func_150432FC(x, y);
+        if (D_8008FE44[i] >= 0) {
+            func_15042E3C(D_800AB880, D_8008FE44[i] + 1);
+            if (hasPicks != 0) {
+                func_15042E3C(D_800AB884, picks[i] + 1);
+            }
+        } else {
+            func_15042E3C(D_800AB88C, 5);
+        }
+    }
+    if (sound != 0) {
+        func_10010F30(sound, (u16)(sound == 0x4FF ? 0x4650 : 0x7D00), 0x40, 0, 0);
+    }
+    if (D_800E0BB0 == 2) {
+        func_15042D94(0x94, 0xB4, 0x81, D_800AB890, 0x3A);
+        func_15042D94(0x7B, 0xB4, 0x81, D_800AB894, 0x3B);
+        func_15042D94(0xAD, 0xB4, 0x81, D_800AB898, 0x3C);
+    }
+}
 void func_151E530C(void);
 void func_151E43DC(void);
-extern s8 D_8008FD80;
+extern u8 D_8008FD80;
 
 void func_151E2284(void) {
     D_8008FD80 = 3;
@@ -437,74 +1071,77 @@ void func_151E2284(void) {
     func_151E43DC();
     D_8008FD80 = 0;
 }
-extern volatile s8 D_800E0BE0[];
+extern s8 D_800E0BE0[];
 extern u8 *D_8008FDD4;
 extern s8 D_800AB690[];
 extern s8 *D_80082BBC;
 void func_151DD9E4();
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_151E22BC CURRENT (4755) */
+typedef struct Game20BDA0Profile {
+    u8 unk_0;
+    s8 unk_1;
+    s8 unk_2;
+    u8 unk_3;
+    u8 unk_4;
+    u8 unk_5;
+    u8 unk_6;
+    u8 unk_7;
+    u8 unk_8;
+    u8 unk_9;
+} Game20BDA0Profile;
+
 void func_151E22BC(void) {
+    Game20BDA0Profile *record;
     s32 index;
-    u8 *record;
-    volatile s8 *state;
-    s32 value;
 
     index = D_800AB690[*(s8 *)(D_8008FDD4 + 0x42) * 10];
-    record = (u8 *)D_80082BBC + index * 10;
-    value = record[3];
-    if (value >= 5) {
-        record[3] = 4;
-        value = 4;
+    record = (Game20BDA0Profile *)(D_80082BBC + index * 10);
+    if (record->unk_3 >= 5) {
+        record->unk_3 = 4;
     }
-    if (value < 0) {
-        record[3] = 0;
+    // RULE-EXCEPTION: always-false test, unk_3 is unsigned but the reference tests its sign (0x151E2308 lbu $v1,0x3($v0); 0x151E2320 bgezl $v1; 0x151E2328 sb $zero,0x3($v0))
+    if (record->unk_3 < 0) {
+        record->unk_3 = 0;
     }
-    value = *(s8 *)(record + 1);
-    state = D_800E0BE0;
-    if (value <= 0) {
-        record[1] = 1;
-        value = *(s8 *)(record + 1);
+    if (record->unk_1 <= 0) {
+        record->unk_1 = 1;
     }
-    state[2] = value;
-    state[0xB] = 0;
-    state[3] = *(s8 *)(record + 2);
-    state[0x10] = record[3];
-    state[0x11] = record[4];
+    D_800E0BE0[2] = record->unk_1;
+    D_800E0BE0[3] = record->unk_2;
+    D_800E0BE0[0xB] = 0;
+    D_800E0BE0[0x10] = record->unk_3;
+    D_800E0BE0[0x11] = record->unk_4;
     switch (index) {
         case 0:
-            state[4] = record[5];
+            D_800E0BE0[4] = record->unk_5;
             break;
         case 1:
-            state[0xD] = record[5];
-            state[0xE] = record[6];
-            break;
         case 2:
-            state[0x12] = record[5];
+            D_800E0BE0[0xD] = record->unk_5;
+            D_800E0BE0[0xE] = record->unk_6;
             break;
-        case 3:
-            state[0x11] = 0;
-            state[0x12] = record[5];
-            break;
-        case 4:
-        case 5:
-        case 6:
         case 7:
+            D_800E0BE0[0x12] = record->unk_5;
+            break;
+        case 5:
+            D_800E0BE0[0x11] = 0;
+            D_800E0BE0[0x12] = record->unk_5;
+            break;
         case 8:
         case 9:
-            state[7] = record[5];
-            state[0x11] = 1;
-            state[3] = 2;
-            state[0x13] = record[6];
+            D_800E0BE0[7] = record->unk_5;
+            D_800E0BE0[0x13] = record->unk_6;
+            D_800E0BE0[0x11] = 1;
+            D_800E0BE0[3] = 2;
+            break;
+        default:
             break;
     }
-    state[0x16] = record[8];
-    state[6] = record[9];
+    D_800E0BE0[0x16] = record->unk_8;
+    D_800E0BE0[6] = record->unk_9;
     func_151DD9E4();
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_151E22BC */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_20BDA0/func_151E22BC.s")
-extern volatile s8 D_800E0BE0[];
+extern s8 D_800E0BE0[];
 extern u8 *D_8008FDD4;
 extern s8 D_800AB690[];
 extern s8 *D_80082BBC;

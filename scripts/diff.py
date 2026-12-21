@@ -22,6 +22,7 @@ import layout_check
 import prepare_nonmatching_asm
 from m2c import extract_function, locate_function, registered_symbols, registered_debugger_span
 import project_state
+import trim_game_rodata
 
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -315,6 +316,9 @@ def prepare_game_comparison(source: Path, candidate: Path, reference: Path, asse
     mixed_object.unlink(missing_ok=True)
     fresh_reference = reference_object("us", symbol, game_reference=True, assembly=assembly, force=True)
     compile_c.run_compile("us", mixed_source, mixed_object, cwd=ROOT, check=True)
+    # Pack .rodata as the integrated compile step does, so a whole-object
+    # placement asserting a size that is not a multiple of 16 can be proven.
+    trim_game_rodata.trim_object(mixed_object, Path(relative).with_suffix(".o").name)
     short = None
     try:
         pair = linked_aliases.prepare_game(ROOT, relative, mixed_object, fresh_reference, assembly,

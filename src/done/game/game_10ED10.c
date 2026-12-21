@@ -13,10 +13,17 @@ typedef struct {
 } Game10ED10Actor;
 
 void func_150495B0(f32 *, f32, f32 *, f32, f32, f32);
-s32 func_1509BE40(s32, ...);
-void func_1509BFB0(s32, ...);
-extern f32 D_80088990[], D_800889A0[], D_800889B0[];
-extern s32 D_800889C0[], D_800889D0[], D_800889E0;
+s32 func_1509BE40(s32, s32, s32, ...);
+s32 func_1509BFB0(s32, s32, s32, ...);
+/* This unit's complete .data section, five four-entry tables at
+ * 0x80088990-0x800889E0. 0x800889E0 is only the loop bound of D_800889D0.
+ * Evidence: docs/evidence/data-layout/game_unit_data.md
+ */
+f32 D_80088990[] = { 255.0f, 255.0f, 255.0f, 255.0f };
+f32 D_800889A0[] = { 255.0f, 255.0f, 255.0f, 255.0f };
+f32 D_800889B0[] = { 0.0f, 0.0f, 0.0f, 0.0f };
+s32 D_800889C0[] = { 0x4039, 0x403A, 0x403B, 0x403C };
+s32 D_800889D0[] = { 0x30E4, 0x30E5, 0x30E6, 0x30E7 };
 
 void func_150E1860(Game10ED10Actor *arg0) {
     s32 index;

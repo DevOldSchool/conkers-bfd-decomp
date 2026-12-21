@@ -28,7 +28,7 @@ literals through HI16/LO16 pairs, in the order IDO emits them:
 The words were read from the checksum-validated US ROM (normalized SHA1
 `4cbadd3c4e0729dec46af64ad018050eada4f47a`) using `rom_game_data` from
 `scripts/verify_game_rodata.py` (game-data base `0x80082B20`). The generated
-`game_3E890.o` has a 0x50-byte `.rodata` section: these 72 payload bytes in
+`func_150113E0` alone produced a 0x50-byte `.rodata` section: these 72 payload bytes in
 this order followed by eight zero alignment bytes, with no data relocations.
 With extern symbols the deferred body scored CURRENT 1745; as literals the
 function is `CURRENT (0)`.
@@ -41,16 +41,31 @@ used by other scene-descriptor users such as `game_1FBB80.c`). No other
 function in the file uses either type.
 
 The words up to `0x800964B0` belong to the preceding unit, and
-`0x800964B4..0x800964BF` are zero. `D_80096508` and the following words are
-read by the raw `func_1501175C` of this unit through externs and are not owned
-by this mapping; the eight alignment bytes of the object span
-`0x80096508..0x8009650F` informationally but are not compared with the ROM.
-When `func_1501175C` is matched with literals, its words follow this pool in
-the object and the extent assertion must grow.
+`0x800964B4..0x800964BF` are zero.
+
+`func_1501175C` follows with eight more per-function literals, emitted in the
+order its source first uses them:
+
+| Address | Word | Literal |
+| --- | --- | --- |
+| `0x80096508` | `4170B96F` | 15.045272f |
+| `0x8009650C` | `40BBC3D6` | 5.8676558f |
+| `0x80096510` | `4141C87A` | 12.111444f |
+| `0x80096514` | `3ECAD752` | 0.396174f |
+| `0x80096518` | `3DD58454` | 0.1042563f |
+| `0x8009651C` | `3F050D7E` | 0.5197371f |
+| `0x80096520` | `3EB026C8` | 0.34404588f |
+| `0x80096524` | `434F8000` | 207.5f |
+
+The raw function loads each word with a HI16/LO16 pair (`D_80096508` for
+`field08` through `D_80096524` for `field34`), and the matched object appends
+exactly these words after the 0x48 bytes above: a 0x68-byte payload in a
+0x70-byte `.rodata` section whose eight-byte zero tail
+(`0x80096528..0x8009652F`, zero in the ROM) is trimmed by the game data link.
 
 The mapping in `config/game/us-rodata.ld` places this section at `0x800964C0`
-as informational data with `SUBALIGN(4)`, an exact 0x50-byte size assertion and
-a 0x48-byte payload-size symbol. The existing verifier compares every payload
+as informational data with `SUBALIGN(4)` and an exact 0x68-byte payload-size
+assertion. The existing verifier compares every payload
 byte with the ROM and checks that the alignment bytes are zero. Focused
 matching, source-unit integration and clean batch verification remain separate
 required checks.

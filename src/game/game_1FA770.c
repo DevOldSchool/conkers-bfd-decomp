@@ -6,8 +6,6 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_dense_pointer_families_continued.md
  *
  * TODO: Implement these source-unit functions:
- * - func_151CD4C0
- * - func_151CD7BC
  * - func_151CDE20
  *
  * Unmatched members use generated GLOBAL_ASM placeholders below.
@@ -69,7 +67,14 @@ typedef struct Game1FA770DispatchOwner {
     Game1FA770DispatchState state;
 } Game1FA770DispatchOwner;
 
-s32 func_151CD4C0(void *, u8, s32, u8, s32);
+typedef struct Game1CD4C0Source {
+    s16 x;
+    s16 y;
+    s16 z;
+    s16 vertical;
+    s16 delta;
+} Game1CD4C0Source;
+s32 func_151CD4C0(Game1CD4C0Source *, u8, s32, u8, s32);
 typedef struct Game1FA770Object Game1FA770Object;
 void func_151CE47C(Game1FA770Object *);
 
@@ -96,88 +101,87 @@ void func_151CD3CC(Game1FA770DispatchOwner *arg0, s32 *arg1, u8 arg2) {
         *(s8 *)((u8 *)state->object + 0x14) = 1;
     }
 }
-typedef struct Game1CD4C0Source {
-    s16 x;
-    s16 y;
-    s16 z;
-    s16 vertical;
-    s16 delta;
-} Game1CD4C0Source;
-
-typedef struct Game1CD4C0Locals {
-    f32 values[18];
-    s32 id;
-    u8 shade;
-    u8 pad4D[3];
-    f32 position[3];
-    s16 duration;
-    s16 count;
-    s32 mode;
-    u8 layer;
-    s8 kind;
-    u8 pad66[2];
-    s32 zero;
-} Game1CD4C0Locals;
 
 void *func_15147A80(void *, void *, s32, s32, s32, s32, s32, s32, s32, u8, s32);
 extern f32 D_800AAFB4;
 extern f32 D_800AAFB8;
 extern f32 D_800AAFBC;
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_151CD4C0 CURRENT (7714) */
-s32 func_151CD4C0(void *arg0, u8 arg1, s32 arg2, u8 arg3,
-                   s32 arg4) {
-    Game1CD4C0Source *source;
-    Game1CD4C0Locals locals;
-    f32 vertical;
-    void *result;
+typedef struct Game1CD4C0Spawn {
+    Vec3f position;
+    s16 duration;
+    s16 count;
+    s32 mode;
+    u8 layer;
+    u8 kind;
+    u8 pad16[2];
+    s32 zero;
+} Game1CD4C0Spawn;
 
-    source = arg0;
-    locals.kind = 0x23;
-    vertical = (f32)source->vertical;
-    locals.position[0] = (f32)source->x;
-    locals.position[1] = (f32)(source->y + source->delta);
-    locals.duration = 0x12C;
-    locals.count = 0x34;
-    locals.mode = 0xB;
-    locals.position[2] = (f32)source->z;
-    locals.values[9] = vertical * 0.875f;
-    locals.values[4] = D_800AAFB4;
-    locals.values[0] = vertical * 0.125f;
-    locals.values[1] = locals.values[0];
-    locals.values[5] = D_800AAFB8;
-    locals.values[2] = 0.0f;
-    locals.values[17] = (f32)source->y;
-    locals.values[3] = 0.0f;
-    locals.values[6] = locals.position[0];
-    locals.values[7] = locals.position[2];
-    locals.values[13] = locals.values[9];
-    locals.values[10] = vertical * 0.0625f;
-    locals.values[11] = 0.0f;
-    locals.values[12] = D_800AAFBC;
-    locals.values[16] = 0.0f;
-    locals.id = arg2;
-    locals.values[14] = -16384.0f;
-    locals.values[15] = -16384.0f;
-    locals.values[8] = 0.0f;
-    locals.shade = arg1;
-    locals.zero = 0;
-    locals.layer = 7;
-    result = func_15147A80(locals.position, (void *)0x50, 0x1C,
-                           9, 9, 9, 0, 0, 0, arg3, arg4);
+typedef struct Game1CD4C0Data {
+    f32 values[18];
+    s32 id;
+    u8 shade;
+    u8 pad4D[3];
+} Game1CD4C0Data;
+
+typedef struct Game1CD4C0Element {
+    u8 pad0[0x98];
+    Game1CD4C0Data *data;
+} Game1CD4C0Element;
+
+s32 func_151CD4C0(Game1CD4C0Source *arg0, u8 arg1, s32 arg2, u8 arg3, s32 arg4) {
+    Game1CD4C0Element *result;
+    Game1CD4C0Spawn spawn;
+    Game1CD4C0Data data;
+    f32 vertical;
+
+    vertical = arg0->vertical;
+    spawn.kind = 0x23;
+    spawn.position.x = arg0->x;
+    spawn.position.y = arg0->y + arg0->delta;
+    spawn.position.z = arg0->z;
+    spawn.duration = 0x12C;
+    spawn.count = 0x34;
+    spawn.mode = 0xB;
+    data.values[17] = arg0->y;
+    data.values[0] = vertical * 0.125f;
+    data.values[4] = D_800AAFB4;
+    data.values[2] = 0.0f;
+    data.values[3] = 0.0f;
+    data.values[1] = vertical * 0.125f;
+    data.values[5] = D_800AAFB8;
+    data.values[6] = spawn.position.x;
+    data.values[7] = spawn.position.z;
+    data.values[9] = vertical * 0.875f;
+    data.values[13] = data.values[9];
+    data.values[10] = vertical * 0.0625f;
+    data.values[11] = 0.0f;
+    data.values[12] = D_800AAFBC;
+    data.values[16] = 0.0f;
+    data.id = arg2;
+    data.values[14] = -16384.0f;
+    data.values[15] = -16384.0f;
+    data.values[8] = 0.0f;
+    data.shade = arg1;
+    spawn.zero = 0;
+    spawn.layer = 7;
+    result = func_15147A80(&spawn, (void *)0x50, 0x1C, 9, 9, 9, 0, 0, 0, arg3, arg4);
     if (result != 0) {
-        func_10022EC0(*(void **)((u8 *)result + 0x98), locals.values, 0x50);
+        func_10022EC0(result->data, &data, 0x50);
     }
     return (s32)result;
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_151CD4C0 */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_1FA770/func_151CD4C0.s")
+
 typedef struct Game1FA770Particle {
     f32 x;
     f32 y;
-    u8 pad08[4];
+    f32 z;
     f32 velocity;
-    u8 pad10[0xC];
+    f32 phase;
+    s16 alpha;
+    u8 unk_16[2];
+    f32 angle;
 } Game1FA770Particle;
 
 extern f32 D_800BE9A4;
@@ -236,131 +240,126 @@ s32 func_151CD674(u8 *actor) {
 f32 func_15047D60(f32);
 f32 func_150ADA68();                                /* extern */
 f32 func_15144B68(f32);                             /* extern */
-extern f32 D_800AAFC8;
-extern f32 D_800AAFCC;
-extern f32 D_800AAFD0;
-extern f32 D_800AAFD4;
-extern f32 D_800AAFD8;
-extern f32 D_800AAFDC;
-extern f32 D_800AAFE0;
 extern f32 D_800BE9A4;
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_151CD7BC CURRENT (5037) */
-s32 func_151CD7BC(u8 *arg0) {
-    typedef struct { f32 x, z; } Position;
-    Position position;
-    volatile f32 spB0;
-    volatile f32 spAC;
-    volatile f32 spA8;
-    volatile f32 sp90;
-    volatile f32 sp84;
-    u8 *sp6C;
+typedef struct Game1FA770Position {
+    f32 x, z;
+} Game1FA770Position;
+
+typedef struct Game1FA770Owner {
+    f32 radiusX, radiusZ;
+    f32 angleX, angleZ;
+    f32 spinX, spinZ;
+    Game1FA770Position position;
+    f32 y;
+    f32 phaseBase;
+    f32 phaseRadius;
+    f32 phaseAngle;
+    f32 phaseSpin;
+    f32 phase;
+    f32 angle;
+    f32 targetAngle;
+    f32 steps;
+} Game1FA770Owner;
+
+typedef struct Game1FA770Trail {
+    u8 unk_00[0x10];
+    f32 x, y, z;
+    u8 unk_1C[9];
+    u8 capacity;
+    u8 unk_26[6];
+    s8 count;
+    s8 tail;
+    s8 head;
+    u8 unk_2F[0x65];
+    Game1FA770Particle *particles;
+    Game1FA770Owner *owner;
+} Game1FA770Trail;
+
+s32 func_151CD7BC(Game1FA770Trail *arg0) {
+    Game1FA770Owner *owner;
+    Game1FA770Particle *particles;
+    f32 inv;
+    f32 y;
+    f32 stepY;
+    f32 dz;
+    f32 dx;
+    Game1FA770Position position;
+    f32 phase;
+    f32 angle;
+    f32 dPhase;
     f32 stepX;
     f32 stepZ;
-    f32 stepPhase;
-    f32 stepAngle;
-    f32 gravity;
-    f32 acceleration;
-    f32 baseVelocity;
+    f32 dAngle;
+    Game1FA770Particle *particle;
+    s32 tail;
     f32 step;
-    f32 result;
-    f32 temp_fs4;
-    f32 temp_fs5;
-    f32 temp_ft2;
-    f32 temp_ft4;
-    f32 temp_fv0;
-    f32 var_fa0;
-    f32 var_fa1;
-    f32 var_ft4;
-    u8 *temp_s3;
-    s8 temp_v1;
-    u8 *temp_s1;
-    u8 *temp_v0;
-    u8 *temp_v0_2;
 
-    temp_s1 = (void *)(*(void **)((u8 *)arg0 + 0x98));
-    temp_s3 = *(u8 **)((u8 *)arg0 + 0x94);
-    *(f32 *)((u8 *)temp_s1 + 8) = (f32) (*(f32 *)((u8 *)temp_s1 + 8) + (*(f32 *)((u8 *)temp_s1 + 0x10) * D_800BE9A4));
-    *(f32 *)((u8 *)temp_s1 + 0xC) = (f32) (*(f32 *)((u8 *)temp_s1 + 0xC) + (*(f32 *)((u8 *)temp_s1 + 0x14) * D_800BE9A4));
-    *(f32 *)((u8 *)temp_s1 + 8) = func_15144B68(*(f32 *)((u8 *)temp_s1 + 8));
-    *(f32 *)((u8 *)temp_s1 + 0xC) = func_15144B68(*(f32 *)((u8 *)temp_s1 + 0xC));
-    *(f32 *)((u8 *)temp_s1 + 0x2C) = (f32) (*(f32 *)((u8 *)temp_s1 + 0x2C) + (*(f32 *)((u8 *)temp_s1 + 0x30) * D_800BE9A4));
-    *(f32 *)((u8 *)temp_s1 + 0x2C) = func_15144B68(*(f32 *)((u8 *)temp_s1 + 0x2C));
-    *(f32 *)((u8 *)temp_s1 + 0x40) = (f32) (*(f32 *)((u8 *)temp_s1 + 0x40) + (D_800AAFC8 * D_800BE9A4));
-    *(f32 *)((u8 *)temp_s1 + 0x3C) = (f32) (*(f32 *)((u8 *)temp_s1 + 0x3C) + ((D_800AAFCC + (func_150ADA68() * D_800AAFD0)) * D_800AAFD4 * D_800BE9A4));
-    if (*(f32 *)((u8 *)temp_s1 + 0x3C) >= 16384.0f) {
-        do {
-            *(f32 *)((u8 *)temp_s1 + 0x3C) = (f32) (*(f32 *)((u8 *)temp_s1 + 0x3C) - 16384.0f);
-        } while (*(f32 *)((u8 *)temp_s1 + 0x3C) >= 16384.0f);
+    owner = arg0->owner;
+    particles = arg0->particles;
+    owner->angleX += owner->spinX * D_800BE9A4;
+    owner->angleZ += owner->spinZ * D_800BE9A4;
+    owner->angleX = func_15144B68(owner->angleX);
+    owner->angleZ = func_15144B68(owner->angleZ);
+    owner->phaseAngle += owner->phaseSpin * D_800BE9A4;
+    owner->phaseAngle = func_15144B68(owner->phaseAngle);
+    owner->steps += 0.273013f * D_800BE9A4;
+    owner->targetAngle += (10220.0f + func_150ADA68() * 9434.0f) * 0.01f * D_800BE9A4;
+    while (owner->targetAngle >= 16384.0f) {
+        owner->targetAngle -= 16384.0f;
     }
-    temp_fv0 = *(f32 *)((u8 *)temp_s1 + 0x40);
-    if (temp_fv0 > 1.0f) {
-        temp_fs4 = 1.0f / temp_fv0;
-        temp_v0 = (void *)(temp_s1 + 0x18);
-        temp_ft4 = *(f32 *)((u8 *)temp_s1 + 0x20) + D_800BE9A4;
-        spAC = -(temp_ft4 * temp_fs4);
-        position = *(Position *)(temp_s1 + 0x18);
-        spB0 = temp_ft4;
-        sp6C = temp_v0;
-        temp_fs5 = ((func_15047D60(*(f32 *)((u8 *)temp_s1 + 8)) * *(f32 *)((u8 *)temp_s1 + 0)) + *(f32 *)((u8 *)arg0 + 0x10)) - *(f32 *)((u8 *)temp_s1 + 0x18);
-        spA8 = ((func_15047D60(*(f32 *)((u8 *)temp_s1 + 0xC)) * *(f32 *)((u8 *)temp_s1 + 4)) + *(f32 *)((u8 *)arg0 + 0x18)) - *(f32 *)((u8 *)temp_s1 + 0x1C);
-        result = func_15047D60(*(f32 *)(temp_s1 + 0x2C));
-        var_fa0 = *(f32 *)(temp_s1 + 0x34);
-        var_ft4 = spB0;
-        temp_ft2 = ((result * *(f32 *)(temp_s1 + 0x28)) + *(f32 *)(temp_s1 + 0x24)) - var_fa0;
-        sp90 = temp_ft2;
-        var_fa1 = *(f32 *)((u8 *)temp_s1 + 0x3C);
-        sp84 = var_fa1 - *(f32 *)((u8 *)temp_s1 + 0x38);
-        if (*(f32 *)((u8 *)temp_s1 + 0x40) > 1.0f) {
-            stepX = temp_fs5 * temp_fs4;
-            stepZ = spA8 * temp_fs4;
-            stepPhase = sp90 * temp_fs4;
-            stepAngle = sp84 * temp_fs4;
-            gravity = D_800AAFD8;
-            acceleration = D_800AAFDC;
-            baseVelocity = D_800AAFE0;
-            do {
-                temp_v0_2 = (void *)((*(s8 *)((u8 *)arg0 + 0x2E) * 0x1C) + temp_s3);
-                *(f32 *)((u8 *)temp_v0_2 + 0) = position.x;
-                *(f32 *)((u8 *)temp_v0_2 + 4) = (f32) *(f32 *)((u8 *)arg0 + 0x14);
-                *(f32 *)((u8 *)temp_v0_2 + 0xC) = baseVelocity;
-                *(f32 *)((u8 *)temp_v0_2 + 0x10) = var_fa0;
-                *(s16 *)((u8 *)temp_v0_2 + 0x14) = 0xFF;
-                *(f32 *)((u8 *)temp_v0_2 + 0x18) = var_fa1;
-                *(f32 *)((u8 *)temp_v0_2 + 8) = position.z;
-                var_fa0 += stepPhase;
-                var_fa1 += stepAngle;
-                step = D_800BE9A4;
-                *(f32 *)(temp_v0_2 + 4) = *(f32 *)(temp_v0_2 + 4) + ((baseVelocity * step) + (acceleration * (step * step)));
-                *(f32 *)(temp_v0_2 + 0xC) = baseVelocity + (gravity * D_800BE9A4);
-                *(s8 *)((u8 *)arg0 + 0x2E) = (s8) (*(s8 *)((u8 *)arg0 + 0x2E) + 1);
-                if (*(u8 *)((u8 *)arg0 + 0x25) == *(s8 *)((u8 *)arg0 + 0x2E)) {
-                    *(s8 *)((u8 *)arg0 + 0x2E) = 0;
+    if (owner->steps > 1.0f) {
+        inv = 1.0f / owner->steps;
+        y = owner->y + D_800BE9A4;
+        stepY = -(y * inv);
+        position = owner->position;
+        dx = func_15047D60(owner->angleX) * owner->radiusX + arg0->x - owner->position.x;
+        dz = func_15047D60(owner->angleZ) * owner->radiusZ + arg0->z - owner->position.z;
+        dPhase = func_15047D60(owner->phaseAngle) * owner->phaseRadius + owner->phaseBase - owner->phase;
+        dAngle = owner->targetAngle - owner->angle;
+        phase = owner->phase;
+        angle = owner->targetAngle;
+        stepX = dx * inv;
+        stepZ = dz * inv;
+        while (owner->steps > 1.0f) {
+            particle = &particles[arg0->head];
+            particle->x = position.x;
+            particle->y = arg0->y;
+            particle->z = position.z;
+            particle->velocity = -3.772f;
+            particle->phase = phase;
+            particle->alpha = 0xFF;
+            particle->angle = angle;
+            step = D_800BE9A4;
+            particle->y += -3.772f * step + -0.12750001f * (step * step);
+            particle->velocity += -0.25500003f * D_800BE9A4;
+            arg0->head++;
+            if (arg0->head == arg0->capacity) {
+                arg0->head = 0;
+            }
+            tail = arg0->tail;
+            arg0->count++;
+            if (tail == arg0->head) {
+                arg0->tail = tail + 1;
+                if (arg0->tail == arg0->capacity) {
+                    arg0->tail = 0;
                 }
-                temp_v1 = *(s8 *)((u8 *)arg0 + 0x2D);
-                *(s8 *)((u8 *)arg0 + 0x2C) = (s8) (*(s8 *)((u8 *)arg0 + 0x2C) + 1);
-                if (temp_v1 == *(s8 *)((u8 *)arg0 + 0x2E)) {
-                    *(s8 *)((u8 *)arg0 + 0x2D) = (s8) (temp_v1 + 1);
-                    if (*(u8 *)((u8 *)arg0 + 0x25) == *(s8 *)((u8 *)arg0 + 0x2D)) {
-                        *(s8 *)((u8 *)arg0 + 0x2D) = 0;
-                    }
-                    *(s8 *)((u8 *)arg0 + 0x2C) = (s8) (*(s8 *)((u8 *)arg0 + 0x2C) - 1);
-                }
-                position.x += stepX;
-                var_ft4 += spAC;
-                position.z += stepZ;
-                *(f32 *)((u8 *)temp_s1 + 0x40) = (f32) (*(f32 *)((u8 *)temp_s1 + 0x40) - 1.0f);
-            } while (*(f32 *)((u8 *)temp_s1 + 0x40) > 1.0f);
+                arg0->count--;
+            }
+            phase += dPhase * inv;
+            angle += dAngle * inv;
+            position.x += stepX;
+            position.z += stepZ;
+            y += stepY;
+            owner->steps -= 1.0f;
         }
-        *(Position *)sp6C = position;
-        *(f32 *)((u8 *)temp_s1 + 0x34) = var_fa0;
-        *(f32 *)((u8 *)temp_s1 + 0x38) = var_fa1;
-        *(f32 *)((u8 *)temp_s1 + 0x20) = var_ft4;
+        owner->position = position;
+        owner->phase = phase;
+        owner->angle = angle;
+        owner->y = y;
     }
     return 1;
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_151CD7BC */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_1FA770/func_151CD7BC.s")
 
 f32 fabsf(f32);
 #pragma intrinsic (fabsf)
@@ -501,7 +500,7 @@ void func_151CE51C(void *arg0, void *arg1) {
 }
 extern s32 D_800A5760[];
 extern u8 D_800DCE50[];
-extern u8 D_800DD190[];
+extern s8 D_800DD190[];
 
 void *func_151CE634(s32 arg0) {
     u8 i;

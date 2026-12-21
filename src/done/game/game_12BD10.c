@@ -21,7 +21,7 @@ void func_150FEC28(void *, s32, void *, void *, void *, s32, s32);
 void func_15145740(void *, void *, void *, void *, f32);
 void func_151D4408(void *, void *, s32, void *, f32, s32, s32);
 void func_151D5148(void *);
-void *func_151C229C(void *, void *, void *, void *, u8, s32, f32, f32, f32, f32, f32, u8, void *, u8, u8, u8, u8, u8, u8, s8, s32, f32, u8, s8, s32, u8, s32);
+void *func_151C229C(void *, void *, void *, void *, u8, void *, f32, f32, f32, f32, f32, u8, void *, u8, u8, u8, u8, u8, u8, s8, s32, f32, u8, s8, s32, u8, s32);
 extern u8 D_800A200C[];
 extern u8 D_800A2018[];
 extern u8 D_800A2024[];
@@ -101,8 +101,8 @@ void func_150FEBC8(Game12BD10State *arg0, s32 arg1, s32 arg2) {
     func_15145EA4(&source, &destination, matrix, 1);
 }
 f32 func_150ADA68(void);
-void func_15102B38(s32, u8, s32, s32, f32 *, s32, s32, f32, s32,
-                   s32, s32, s32, s32, s32);
+void *func_15102B38(s32, u8, s32, s32, f32 *, s16, u8, f32, s32,
+                   u8, s32, s16, s32, s32);
 extern f32 D_800A203C;
 extern f32 D_800A2040;
 extern f32 D_800A2044;
@@ -124,3 +124,9 @@ void func_150FEC28(void *arg0, s32 arg1, void *arg2, void *arg3, void *arg4,
                   (func_150ADA68() * 270.0f) + D_800A204C, (s32)arg4, 0xFF, 0,
                   -1, (u8)arg5, arg6);
 }
+
+/*
+ * This unit's complete .data section, 0x80088BA0 plus end-of-object padding to 0x80088BB0.
+ * Evidence: docs/evidence/data-layout/game_unit_data.md
+ */
+u8 D_80088BA0 = 9;

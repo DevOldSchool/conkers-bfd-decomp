@@ -11,12 +11,16 @@ from pathlib import Path
 
 try:
     from scripts import asset_inputs, mp3_assets, mp3_bank, mp3_spectral_codec as codec, mp3_metadata_build as metadata, mp3_cue_build as cues
+    from scripts import mp3_residue_build as residue, mp3_stuffing_build as stuffing
+    from scripts import mp3_metadata_padding_build as padding
     from scripts import mp3_table_build, texture_build
     from scripts.build_files import write_if_changed, cached_sha256
     from scripts import asset_receipts
     from scripts.build_jobs import job_count
 except ModuleNotFoundError:
     import asset_inputs, mp3_assets, mp3_bank, mp3_spectral_codec as codec, mp3_metadata_build as metadata, mp3_cue_build as cues
+    import mp3_residue_build as residue, mp3_stuffing_build as stuffing
+    import mp3_metadata_padding_build as padding
     import mp3_table_build, texture_build
     from build_files import write_if_changed, cached_sha256
     import asset_receipts
@@ -57,6 +61,9 @@ def reviewed_streams(root=ROOT):
         raise ValueError('MP3 decoder table reference differs from stream ROM')
     _, layout = mp3_assets.resolve_rom('us', root / 'roms/baserom.us.z64')
     cues.verify_consumers(rom, layout)
+    padding.verify_reader(rom, layout)
+    stuffing.verify_consumers(rom, layout)
+    residue.verify_consumers(rom, layout)
     bank = mp3_bank.describe_bank(rom, family)
     expected_splits = [(bank['rom_start'], 'audio/mp3/index')] + sorted(
         (bank['rom_start'] + entry['offset'], 'audio/mp3/' + str(Path(entry['file']).with_suffix('')))
@@ -73,6 +80,8 @@ def reviewed_streams(root=ROOT):
                     'seed_source_sha256': seed_sha, 'frame_count': count, 'selected_frames': selected_count,
                     'rom_ranges': [[stream.rom_start + start, stream.rom_start + end] for start, end in ranges]}
         selected.append((expected, stream.data))
+    # Each reviewed tag owns exactly its uniform artist fill (RULING 4); anything else is a contract change.
+    padding.verify_entries(selected)
     return rom, selected
 
 
@@ -92,7 +101,8 @@ def input_error(directory, expected, reason):
                       'to back up and restore typed coefficients. Original MP3 files are never replaced.')
 
 
-def input_hashes(directory, expected, *, include_metadata=False, include_cues=False):
+def input_hashes(directory, expected, *, include_metadata=False, include_cues=False, include_stuffing=False,
+                 include_padding=False):
     try:
         hashes = asset_inputs.manifest_hashes(directory, expected, ('manifest.json', 'stream.json'), 'MPEG coefficients')
         raw = raw_relative_name(expected['entry'])
@@ -111,8 +121,19 @@ def input_hashes(directory, expected, *, include_metadata=False, include_cues=Fa
                 relative = cues.relative_directory(expected['entry'])
                 hashes.update({(relative / name).as_posix(): digest for name, digest in
                                cues.input_hashes(directory / relative, reviewed[0]).items()})
+        if include_padding:
+            reviewed = padding.reviewed_padding((directory / raw).read_bytes(), expected)
+            if reviewed is not None:
+                relative = padding.relative_directory(expected['entry'])
+                hashes.update({(relative / name).as_posix(): digest for name, digest in
+                               padding.input_hashes(directory / relative, reviewed[0]).items()})
+        # The bank fill rule is a source only of streams whose fill window is credited.
+        if include_stuffing and stuffing.reviewed_stream((directory / raw).read_bytes(), expected)['window']:
+            relative = stuffing.RELATIVE_DIRECTORY
+            hashes.update({(relative / name).as_posix(): digest for name, digest in
+                           stuffing.input_hashes(directory / relative).items()})
         return hashes
-    except (metadata.InputError, cues.InputError):
+    except (metadata.InputError, cues.InputError, stuffing.InputError, padding.InputError):
         raise
     except (OSError, ValueError) as error:
         raise input_error(directory, expected, str(error)) from error
@@ -188,8 +209,15 @@ def encoded_spans(records, expected, hashes, include_partial, cache_directory=No
     return spans
 
 
-def packed_stream(directory, expected, *, include_partial=False, cache_directory=None, include_metadata=False, include_cues=False):
-    before = input_hashes(directory, expected, include_metadata=include_metadata, include_cues=include_cues)
+def packed_stream(directory, expected, *, include_partial=False, cache_directory=None, include_metadata=False, include_cues=False,
+                  include_stuffing=False, include_residue=False, include_padding=False):
+    if include_residue and not include_partial:
+        raise ValueError('block residue is derived from the regenerated stream spans')
+    if include_padding and not include_metadata:
+        raise ValueError('MP3 tag padding is placed by the tag text source; enable metadata composition')
+    sources = dict(include_metadata=include_metadata, include_cues=include_cues, include_stuffing=include_stuffing,
+                   include_padding=include_padding)
+    before = input_hashes(directory, expected, **sources)
     try:
         records = json.loads((directory / 'stream.json').read_text())
         spans = encoded_spans(records, expected, before, include_partial, cache_directory)
@@ -217,19 +245,43 @@ def packed_stream(directory, expected, *, include_partial=False, cache_directory
             if reviewed is not None:
                 extra, _ = cues.packed_fields(directory / cues.relative_directory(expected['entry']), reviewed[0])
                 spans = metadata.codec.merge([*spans, *extra])
+        if include_padding:
+            # Uniform artist fill after the tag's terminator (RULING 4); the tag text places it.
+            reviewed = padding.reviewed_padding(original, expected)
+            if reviewed is not None:
+                extra, _ = padding.packed_padding(
+                    directory / padding.relative_directory(expected['entry']), reviewed[0],
+                    directory / metadata.relative_directory(expected['entry']), reviewed[2])
+                spans = metadata.codec.merge([*spans, *extra])
+        if include_stuffing:
+            # Zero stuffing after the last granule comes from the same typed
+            # frames; a credited fill window also from the bank fill rule
+            # (RULING 4). Merge rejects any overlap.
+            reviewed = stuffing.reviewed_stream(original, expected)
+            rule_directory = directory / stuffing.RELATIVE_DIRECTORY
+            rule = stuffing.load_rule(rule_directory) if reviewed['window'] else None
+            extra = stuffing.packed_tail(reviewed, records, rule, rule_directory)
+            spans = metadata.codec.merge([*spans, *extra])
+        if include_residue:
+            # Keep this the last child. It has no input of its own: every byte repeats a
+            # byte encoded above in this call, and a byte whose source was not encoded
+            # above is not emitted. Children added before it extend it without any edit here.
+            reviewed = residue.reviewed_stream(original, expected, [[a, a + len(data)] for a, data in spans])
+            if reviewed is not None:
+                spans = metadata.codec.merge([*spans, *residue.packed_residue(reviewed, records['frames'], spans)])
         packed = bytearray(original)
         if len(packed) != expected['rom_end'] - expected['rom_start']:
             raise ValueError('original MP3 input extent changed')
-        # Only excluded cue fields, tail and gap bytes come from this backing.
+        # Only uncredited reservoir bytes, the tag title residue and their residue copies come from this backing.
         for start, payload in spans:
             packed[start:start + len(payload)] = payload
         if sha256(packed) != expected['original_sha256']:
             raise ValueError('MPEG coefficients no longer reconstruct original stream bytes')
-    except (metadata.InputError, cues.InputError):
+    except (metadata.InputError, cues.InputError, stuffing.InputError, padding.InputError):
         raise
     except (OSError, ValueError) as error:
         raise input_error(directory, expected, str(error)) from error
-    if input_hashes(directory, expected, include_metadata=include_metadata, include_cues=include_cues) != before:
+    if input_hashes(directory, expected, **sources) != before:
         raise ValueError('MPEG inputs changed during packing')
     return bytes(packed), spans, before
 
@@ -242,8 +294,18 @@ def report_ranges(original, expected):
     reviewed = cues.reviewed_stream(original, expected)
     if reviewed is not None:
         ranges += reviewed[0]['ranges']
+    reviewed = padding.reviewed_padding(original, expected)
+    if reviewed is not None:
+        ranges += reviewed[0]['ranges']
+    ranges += stuffing.reviewed_stream(original, expected)['ranges']
     merged = metadata.codec.merge([(a, original[a:z]) for a, z in ranges])
-    return [[a, a + len(data)] for a, data in merged]
+    ranges = [[a, a + len(data)] for a, data in merged]
+    # Last, as in packed_stream: the residue follows the children listed above.
+    reviewed = residue.reviewed_stream(original, expected, ranges)
+    if reviewed is not None:
+        merged = metadata.codec.merge([(a, original[a:z]) for a, z in ranges + reviewed['ranges']])
+        ranges = [[a, a + len(data)] for a, data in merged]
+    return ranges
 
 
 def recover_inputs(entry, root=ROOT):
@@ -266,8 +328,10 @@ def prepare_candidate(task):
         texture_build.publish_inputs(directory, input_files(expected, records))
     metadata.initialize(root, original, expected)
     cues.initialize(root, original, expected)
+    padding.initialize(root, original, expected)
     packed, spans, hashes = packed_stream(directory, expected, include_partial=True,
-                                          cache_directory=root / 'build/us/mp3-spectral/cache', include_metadata=True, include_cues=True)
+                                          cache_directory=root / 'build/us/mp3-spectral/cache', include_metadata=True, include_cues=True,
+                                          include_stuffing=True, include_residue=True, include_padding=True)
     if packed != original:
         raise ValueError('MPEG candidate differs from independent original stream')
     return expected, directory, packed, hashes
@@ -284,10 +348,13 @@ def build_parts(root=ROOT, entries=None):
     # Initialize the established raw inputs only through their existing builder;
     # it preserves existing files. These inputs back uncredited holes only.
     mp3_bank.build_bank(root / 'build/assets/mp3-bank/us', root / 'build/us/audio/asset_bank_16.bin')
+    # One fill rule serves the whole bank: publish it before any stream worker starts.
+    stuffing.initialize(root, selected)
     with ProcessPoolExecutor(max_workers=job_count()) as workers:
         candidates = list(workers.map(prepare_candidate, ((root, e, raw) for e, raw in selected)))
     asset_inputs.check_batch_sources(candidates,
-        lambda directory, expected: input_hashes(directory, expected, include_metadata=True, include_cues=True), 'MPEG spectral')
+        lambda directory, expected: input_hashes(directory, expected, include_metadata=True, include_cues=True,
+                                                 include_stuffing=True, include_padding=True), 'MPEG spectral')
     proofs, receipts = [], {}
     for expected, directory, packed, hashes in candidates:
         name = part_name(expected['entry'])

@@ -6,7 +6,6 @@
  *
  * TODO: Implement these source-unit functions:
  * - func_1501BBB8
- * - func_1501C57C
  *
  * Unmatched members use generated GLOBAL_ASM placeholders below.
  */
@@ -352,7 +351,7 @@ void func_150064E0(void);
 void func_15007168(void);
 s32 func_151DCFD8(s32);
 void func_15006590(s8);
-void func_15006BEC(s8);
+void func_15006BEC(s32);
 void func_1500707C(s8);
 void func_1500727C(void);
 void func_15007360(void);
@@ -364,74 +363,78 @@ extern u8 D_80084068;
 extern s8 D_800BE3EC;
 extern s32 D_800BE3F0;
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_1501C57C CURRENT (2320) */
 void func_1501C57C(void) {
-    s32 count;
-    s8 action;
-    u8 status;
-
     func_151DCFD8(0);
-    action = D_80082BB4;
-    if (action != 0) {
-        status = D_80084068;
-        if (status != 2) {
+    if (D_80082BB4 != 0) {
+        if (D_80084068 != 2) {
             D_80084068 = func_151DD460(&D_800BE900);
-            status = *(volatile u8 *)&D_80084068;
-            action = D_80082BB4;
         }
-        if (status != 2) {
-            switch (action) {
-            case 1:
-            case 2:
-            case 3:
-            case 4:
-            case 5:
-            case 6:
-            case 7:
-                break;
+        if (D_80084068 != 2) {
+            s32 count;
+
+            // RULE-EXCEPTION: empty switch, the reference dispatches cases 1-7 through jtbl_80096964_game (0x1501C5E0..0x1501C5FC), all seven words 0x1501C604; without it scores 1035
+            switch (D_80082BB4) {
+                case 1:
+                case 2:
+                case 3:
+                case 4:
+                case 5:
+                case 6:
+                case 7:
+                    break;
             }
+            // RULE-EXCEPTION: loop form, the reference keeps the blez pre-test on the constant 19 (0x1501C608 blez $v0); a while (count > 0) loop scores 670
             count = 19;
-            if (count > 0) {
-                for (; count > 0; count--) {
+            while (1) {
+                if (count <= 0) {
+                    break;
                 }
+                count--;
             }
-            if (action == 1) {
+            if (D_80082BB4 == 1) {
                 func_150064E0();
-            } else if (action == 4) {
+            } else if (D_80082BB4 == 4) {
                 func_15007168();
             }
             D_80082BB4 = 0;
-            return;
-        }
-        switch (action) {
-        case 1:
-            func_15006590(D_800BE3EC);
-            break;
-        case 2:
-            func_15006BEC(D_800BE3EC);
-            break;
-        case 3:
-            func_1500707C(D_800BE3EC);
-            break;
-        case 4:
-            func_1500727C();
-            break;
-        case 5:
-            func_15007360();
-            break;
-        case 6:
-            func_15007440();
-            break;
-        case 7:
-            func_15007558();
-            break;
-        }
-        D_80082BB4 = 0;
-        if (D_800BE3F0 != 0) {
-            func_10004074(D_800BE3F0 - 8);
-            D_800BE3F0 = 0;
+        } else {
+            switch (D_80082BB4) {
+                case 1:
+                    func_15006590(D_800BE3EC);
+                    break;
+                case 2:
+                    func_15006BEC(D_800BE3EC);
+                    break;
+                case 3:
+                    func_1500707C(D_800BE3EC);
+                    break;
+                case 4:
+                    func_1500727C();
+                    break;
+                case 5:
+                    func_15007360();
+                    break;
+                case 6:
+                    func_15007440();
+                    break;
+                case 7:
+                    func_15007558();
+                    break;
+            }
+            D_80082BB4 = 0;
+            if (D_800BE3F0 != 0) {
+                func_10004074(D_800BE3F0 - 8);
+                D_800BE3F0 = 0;
+            }
         }
     }
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_1501C57C */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_48FD0/func_1501C57C.s")
+
+/*
+ * This unit's .data section, 0x80084060-0x80084069 plus end-of-object padding to 0x80084070.
+ * D_80084060 is also used by game_E7380, game_205C90 and game_20F9A0.
+ * Evidence: docs/evidence/data-layout/game_unit_data.md
+ */
+u8 D_80084060[4] = { 0, 1, 2, 3 };
+u8 D_80084064 = 1;
+u8 D_80084068 = 3;

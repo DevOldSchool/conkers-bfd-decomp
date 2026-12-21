@@ -33,10 +33,8 @@ typedef struct Game7F710MotionObject {
     Game7F710MotionController *controller;
 } Game7F710MotionObject;
 
-void func_1505E650(Game7F710MotionObject *, s32, f32, f32, f32, f32, s32);
+void func_1505E650(Game7F710MotionObject *, u16, f32, f32, f32, f32, s32);
 void func_1505A770(Game7F710MotionObject *);
-extern f32 D_8009933C;
-extern f32 D_80099340;
 
 void func_15052260(Game7F710MotionObject *arg0) {
     Game7F710MotionController *controller;
@@ -44,7 +42,7 @@ void func_15052260(Game7F710MotionObject *arg0) {
 
     controller = arg0->controller;
     if (controller->mode == 1 || controller->mode == 3) {
-        factor = D_8009933C;
+        factor = 0.4f;
     } else {
         factor = 1.0f;
     }
@@ -63,7 +61,7 @@ void func_15052260(Game7F710MotionObject *arg0) {
         }
         func_1505A770(arg0);
     }
-    arg0->field24 = D_80099340;
+    arg0->field24 = 6.2f;
     if (arg0->y < arg0->threshold) {
         arg0->field24 = 0.0f;
         arg0->speed = 0.0f;

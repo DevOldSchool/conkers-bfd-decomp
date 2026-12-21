@@ -1,0 +1,298 @@
+"""Typed inputs for two clips the bounded partial-animation reconstruction left raw.
+
+This is a child contract of ``animation_clips_build`` in the same way as
+``animation_index_inputs``: the accepted parent manifest, ``clips.json`` and
+backing file stay unchanged, and an object that contains a reviewed clip gains
+``residual/manifest.json`` and ``residual/clips.json`` below its input directory.
+
+Entry 124 pair 36 and entry 146 pair 21 have an ordinary descriptor
+(``func_150A8A18``, 0x150A8A18) and fixed-stride frames (``func_1502D824``,
+0x1502D824), but their frame segment is longer than the tick limit stored by
+``func_1505E0C4`` (0x1505E0C4) reaches.  By default this contract credits the
+descriptor and the frames the game can fetch; the stored frames past that limit
+and the segment alignment stay in ``backing.bin`` and in the unreconstructed
+storage unit.  ``CREDIT_UNPLAYED_FRAMES`` extends the credit to the whole
+segment and is a maintainer ruling, not an engineering default.
+
+Entry 82 pair 0 and entry 83 pair 18 (object 00D3CBA0) are not reviewed here:
+no route selects them and the only descriptor consumer contradicts every layout
+that would close their bytes.  Their object gets no ``residual/`` child and
+keeps both raw gaps.
+"""
+from __future__ import annotations
+
+import hashlib
+import json
+
+try:
+    from scripts import animation_index_inputs as indexes, animation_residual_codec as codec
+    from scripts import asset_inputs, model_animation_build, model_assets, rzip_archive
+    from scripts.model_character_alpha import checked_spans
+except ModuleNotFoundError:
+    import animation_index_inputs as indexes
+    import animation_residual_codec as codec
+    import asset_inputs
+    import model_animation_build
+    import model_assets
+    import rzip_archive
+    from model_character_alpha import checked_spans
+
+DIRECTORY = 'residual'
+FILES = ('manifest.json', 'clips.json')
+# False: credit the descriptor and the frames func_1502D824 can fetch (consumer-reached prefix).
+# True: also credit the stored frames past the runtime limit and the derived zero segment
+# alignment.  Those frames are in the consumer's format but are never fetched, and three
+# accepted records say they stay raw; set this only with the maintainer's explicit ruling.
+CREDIT_UNPLAYED_FRAMES = False
+# entry: reviewed pair and the values reviewed() re-derives from the descriptor, the segment
+# records and verify_runtime().  ``runtime_duration`` is the tick limit func_1505E0C4 stores
+# at state + 0x18; ``runtime_frames`` is the number of leading frames func_1502D824 can fetch
+# under that limit; ``stored_frames`` is frame-segment size // stride.
+REVIEWED = {
+    124: {'pair': 36, 'descriptor_size': 88, 'frame_stride': 42, 'stored_frames': 79,
+          'logical_indices': [37], 'runtime_duration': 255, 'runtime_frames': 65},
+    146: {'pair': 21, 'descriptor_size': 272, 'frame_stride': 139, 'stored_frames': 294,
+          'logical_indices': [23], 'runtime_duration': 585, 'runtime_frames': 293},
+}
+# Route loading, logical-route selection and the two record loaders (in addition to
+# model_animation_build.CONSUMER_SPANS, which pins the decoder, frame transfer and
+# duration initializer).
+CODE_SPANS = (
+    (0x1503D5F0, 112, '6b19502694fdcbcee75fc751b4d136adc57685df'),
+    (0x1503D660, 276, '698addad07c12e755805e484a22441109dd90252'),
+    (0x1505E650, 380, '7ff7faebb700286719b32f4b7390b9c9f772236b'),
+)
+# D_800993F8[23], the unsigned halfword func_1505E0C4 reads for character 0x92, logical ID 23.
+DURATION_SPANS = ((0x80099426, 2, 'a84ff83a4730bab984a037e75f131b74e9c5fcdd'),)
+
+
+def sha(data):
+    return hashlib.sha256(data).hexdigest()
+
+
+def _reviewed_rows(expected):
+    """Entries of the object that hold a reviewed clip; every other entry keeps its raw gap."""
+    rows = []
+    for entry in expected['entries']:
+        row = REVIEWED.get(entry['entry'])
+        if row is None:
+            continue
+        if entry.get('excluded_pair') != row['pair'] or not 0 <= row['pair'] < entry['pair_count']:
+            raise ValueError('residual animation clip selection differs from the reviewed entries')
+        rows.append((entry, row))
+    return rows
+
+
+def has_clips(expected):
+    return bool(_reviewed_rows(expected))
+
+
+def _clip_gap(expected, entry):
+    """The single range of a reviewed entry that the parent and index contracts leave raw."""
+    cursor, gaps = entry['rom_start'], []
+    for start, end in indexes.owned_ranges(expected):
+        if entry['rom_start'] <= start and end <= entry['rom_end']:
+            if start > cursor:
+                gaps.append([cursor, start])
+            cursor = max(cursor, end)
+    if cursor < entry['rom_end']:
+        gaps.append([cursor, entry['rom_end']])
+    if len(gaps) != 1:
+        raise ValueError('reviewed animation entry does not have exactly one uncredited clip')
+    return gaps[0]
+
+
+def _credited_frames(row):
+    return row['stored_frames'] if CREDIT_UNPLAYED_FRAMES else row['runtime_frames']
+
+
+def residual_ranges(expected):
+    """Credited range of every reviewed clip, derived from the parent contract and REVIEWED."""
+    ranges = []
+    for entry, row in _reviewed_rows(expected):
+        start, end = _clip_gap(expected, entry)
+        if CREDIT_UNPLAYED_FRAMES:
+            credited = end
+        else:
+            credited = start + row['descriptor_size'] + row['runtime_frames'] * row['frame_stride']
+        if not start < credited <= end:
+            raise ValueError('reviewed animation clip extent leaves its uncredited gap')
+        ranges.append([start, credited])
+    return sorted(ranges)
+
+
+def owned_ranges(expected):
+    """Index, ordinary-clip and residual-clip ranges of the object, in ROM order."""
+    ranges = sorted(indexes.owned_ranges(expected) + residual_ranges(expected))
+    if any(a[1] > b[0] for a, b in zip(ranges, ranges[1:])):
+        raise ValueError('residual animation ranges overlap previously credited ranges')
+    complete = CREDIT_UNPLAYED_FRAMES and len(_reviewed_rows(expected)) == len(expected['entries'])
+    if complete and uncredited_ranges(expected, ranges):
+        raise ValueError('fully reviewed animation object is not completely regenerated')
+    return ranges
+
+
+def uncredited_ranges(expected, ranges=None):
+    """What stays backing storage: raw gaps of unreviewed entries, unplayed tails, object padding."""
+    cursor, gaps = expected['rom_start'], []
+    for start, end in owned_ranges(expected) if ranges is None else ranges:
+        if start > cursor:
+            gaps.append([cursor, start])
+        cursor = max(cursor, end)
+    if cursor < expected['rom_end']:
+        gaps.append([cursor, expected['rom_end']])
+    return gaps
+
+
+def _encoded(record, whole):
+    if whole:
+        return b''.join(codec.encode_clip(record))
+    return codec.encode_descriptor(record) + codec.encode_frames(record)
+
+
+def reviewed(backing, expected):
+    """Derive the child contract and typed records from the hash-checked parent backing."""
+    if len(backing) != expected['rom_end'] - expected['rom_start'] or sha(backing) != expected['original_sha256']:
+        raise ValueError('residual animation backing changed')
+    credited_ranges = residual_ranges(expected)
+    owned_ranges(expected)
+    clips, records = [], {}
+    for entry, row in _reviewed_rows(expected):
+        raw = backing[entry['rom_start'] - expected['rom_start']:entry['rom_end'] - expected['rom_start']]
+        segments = model_animation_build.animation_segments(raw)
+        if len(segments) != entry['pair_count'] * 2:
+            raise ValueError('residual animation pair count changed')
+        descriptor, stream = segments[row['pair'] * 2], segments[row['pair'] * 2 + 1]
+        start, end = entry['rom_start'] + descriptor.offset, entry['rom_start'] + stream.offset + stream.size
+        if [start, end] != _clip_gap(expected, entry):
+            raise ValueError('residual animation clip is not the uncredited gap of its entry')
+        head = codec.decode_descriptor(descriptor.data)
+        stride = codec.frame_stride(head)
+        # Stored frames follow from the eight-byte segment record and descriptor byte 5 alone.
+        count = codec.stored_frame_count(stream.size, stride)
+        reach = codec.runtime_frame_count(row['runtime_duration'], head['keyframe_step'])
+        if (descriptor.size != row['descriptor_size'] or stride != row['frame_stride'] or count != row['stored_frames']
+                or reach != row['runtime_frames'] or head['duration'] != 255):
+            raise ValueError('residual animation descriptor or frame counts changed')
+        if not reach < count:
+            # A clip whose runtime frames cover its segment belongs to the ordinary clip codec.
+            raise ValueError('stored animation frames do not extend the reviewed runtime view')
+        # The whole segment must be this descriptor's frames plus zero alignment, whatever is credited.
+        record = codec.decode_clip(descriptor.data, stream.data, count)
+        # Independent agreement with the accepted clip codec over the whole stored extent.
+        extent_duration = (count - 1) * record['keyframe_step'] + 1
+        accepted = model_animation_build.clip_records(descriptor.data, stream.data, runtime_duration=extent_duration)
+        if (accepted['frames'] != record['frames']
+                or model_animation_build.encode_clip(accepted, runtime_duration=extent_duration)
+                != (descriptor.data, stream.data)):
+            raise ValueError('residual animation frames disagree with the accepted clip codec')
+        credited = _credited_frames(row)
+        record['frames'] = record['frames'][:credited]
+        fresh = _encoded(record, credited == count)
+        finish = start + len(fresh)
+        if [start, finish] not in credited_ranges or finish > end or (credited == count) != (finish == end):
+            raise ValueError('residual animation credited range changed')
+        if fresh != backing[start - expected['rom_start']:finish - expected['rom_start']]:
+            raise ValueError('residual animation fields do not reproduce original clip')
+        records.setdefault(str(entry['entry']), {})[str(row['pair'])] = record
+        clips.append({'entry': entry['entry'], 'pair': row['pair'], 'rom_start': start, 'rom_end': finish,
+                      'descriptor_size': descriptor.size, 'frame_stride': stride, 'stream_size': stream.size,
+                      'stored_frames': count, 'runtime_frames': reach, 'credited_frames': credited,
+                      'uncredited_tail': None if finish == end else [finish, end],
+                      'logical_indices': row['logical_indices'], 'runtime_duration': row['runtime_duration'],
+                      'original_sha256': sha(fresh)})
+    manifest = {'schema_version': 2, 'profile': 'us', 'part': expected['part'], 'format': codec.FORMAT,
+                'parent_sha256': expected['original_sha256'], 'credit_unplayed_frames': CREDIT_UNPLAYED_FRAMES,
+                'clips': clips}
+    return manifest, records
+
+
+def input_files(backing, expected):
+    """Files of the ``residual/`` child; empty for an object without a reviewed clip."""
+    if not has_clips(expected):
+        return {}
+    manifest, records = reviewed(backing, expected)
+    return {name: (json.dumps(value, indent=2) + '\n').encode()
+            for name, value in [('manifest.json', manifest), ('clips.json', records)]}
+
+
+def input_hashes(directory, expected):
+    if not has_clips(expected):
+        if (directory / DIRECTORY).exists():
+            raise ValueError('animation object has residual inputs but no reviewed residual clip')
+        return {}
+    manifest, _ = reviewed((directory / 'backing.bin').read_bytes(), expected)
+    return asset_inputs.manifest_hashes(directory / DIRECTORY, manifest, FILES, 'residual animation clips')
+
+
+def packed_spans(directory, expected):
+    """Encode every reviewed clip from clips.json only; offsets are relative to the object."""
+    before = input_hashes(directory, expected)
+    if not has_clips(expected):
+        return []
+    manifest, _ = reviewed((directory / 'backing.bin').read_bytes(), expected)
+    records = json.loads((directory / DIRECTORY / 'clips.json').read_text())
+    if type(records) is not dict or set(records) != {str(c['entry']) for c in manifest['clips']}:
+        raise ValueError('residual animation source entry set changed')
+    spans = []
+    for clip in manifest['clips']:
+        pairs = records[str(clip['entry'])]
+        if type(pairs) is not dict or set(pairs) != {str(clip['pair'])}:
+            raise ValueError('residual animation source clip selection changed')
+        record = pairs[str(clip['pair'])]
+        if (type(record) is not dict or type(record.get('frames')) is not list
+                or len(record['frames']) != clip['credited_frames']):
+            raise ValueError('residual animation credited frame count changed')
+        fresh = _encoded(record, clip['uncredited_tail'] is None)
+        if len(fresh) != clip['rom_end'] - clip['rom_start'] or sha(fresh) != clip['original_sha256']:
+            raise ValueError('residual animation fields no longer reproduce reviewed storage')
+        spans.append((clip['rom_start'] - expected['rom_start'], fresh))
+    if input_hashes(directory, expected) != before:
+        raise ValueError('residual animation inputs changed during packing')
+    return sorted(spans)
+
+
+def _route_payload(rom, entry):
+    raw = rom[entry.start:entry.end]
+    if not entry.compressed:
+        return raw
+    chunk = rzip_archive.decode_rzip_chunk(raw)
+    if chunk.consumed != len(raw):
+        raise ValueError('animation route has unexplained compressed trailing bytes')
+    return chunk.data
+
+
+def verify_runtime(rom, layout, game):
+    """Check REVIEWED against the route tables, duration data and consumers of the given ROM."""
+    code_base, data_base = int(layout['game_vram']), int(layout['game_data_vram'])
+    model_animation_build.verify_consumers(game.code, code_base)
+    consumers = checked_spans(game.code, code_base, (*model_animation_build.CONSUMER_SPANS, *CODE_SPANS))
+    tables = checked_spans(game.data, data_base, DURATION_SPANS)
+    banks = {bank.index: bank for bank in rzip_archive.parse_asset_banks(rom, layout['asset_table'])}
+    animations = {e.index: e for e in rzip_archive.parse_asset_entries(rom, banks[2])}
+    routes = {e.index: e for e in rzip_archive.parse_asset_entries(rom, banks[model_assets.CHARACTER_ANIMATION_ROUTE_BANK])}
+    _, representatives = model_assets.character_animation_group_routes(game.data, data_base)
+    evidence = []
+    for entry, row in REVIEWED.items():
+        if any(member != entry and representative == entry for member, representative in representatives.items()):
+            raise ValueError('reviewed animation entry became a shared route representative')
+        route_entry = routes.get(representatives.get(entry, entry))
+        if route_entry is None:
+            raise ValueError('reviewed animation entry has no route table')
+        table = model_assets.parse_character_animation_route_table(_route_payload(rom, route_entry))
+        logical = [r['logical_animation_index'] for r in table if r['pair_index'] == row['pair']]
+        if not logical or logical != row['logical_indices']:
+            raise ValueError('reviewed animation logical routes changed')
+        payload = rom[animations[entry].start:animations[entry].end]
+        segments = model_animation_build.animation_segments(payload)
+        descriptor = segments[row['pair'] * 2].data
+        duration = descriptor[3]
+        if duration == 255:
+            duration, _ = model_assets.resolve_character_animation_runtime_duration(
+                entry, tuple(logical), game.data, data_base)
+        frames = codec.runtime_frame_count(duration, descriptor[8] + 1)
+        if duration != row['runtime_duration'] or frames != row['runtime_frames']:
+            raise ValueError('reviewed animation runtime duration changed')
+        evidence.append({'entry': entry, 'pair': row['pair'], 'route_entry': route_entry.index,
+                         'logical_indices': logical, 'runtime_duration': duration, 'runtime_frames': frames})
+    return {'consumers': consumers, 'runtime_tables': tables, 'clips': evidence}

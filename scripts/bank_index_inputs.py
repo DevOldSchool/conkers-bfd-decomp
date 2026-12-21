@@ -14,7 +14,7 @@ except ModuleNotFoundError:
     from model_character_alpha import checked_spans
 
 DIRECTORY = Path('bank-index')
-NEW_BANKS = (0, 5, 15, 16, 25)
+NEW_BANKS = (0, 5, 10, 15, 16, 25)
 ALIGNMENT_KEYS = ('bank07', 'bank0B', 'bank0D', 'bank0E', 'bank11', 'bank18', 'bank1A', 'bank1B', 'bank1C')
 CODE_SPANS = ((0x1502AC88, 636, '24f02469c9605e212ed65a4c75b216d50ef8577e'),
               (0x1502B5C8, 244, '9c411ce6bf78e69583215fa8484bfd0f137edc72'))

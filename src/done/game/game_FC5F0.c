@@ -18,8 +18,7 @@ typedef struct GameFC5F0Surface {
 void func_1504715C(GameFC5F0Surface *, void *);
 f32 func_150ADA68(void);
 void func_15143794(s16, s16, f32, void *);
-void *func_151D9014(f32 *, f32 *, s32, f32, s32, s32, f32, s32,
-                      f32, f32, s32, void *, s32, s32, s32, s32);
+void *func_151D9014(f32 *, f32 *, u8, f32, s16, u8, f32, u8, f32, f32, u8, void *, u8, u8, u8, s32);
 extern f32 D_800BE9A4;
 
 void func_150CF140(u8 *arg0) {

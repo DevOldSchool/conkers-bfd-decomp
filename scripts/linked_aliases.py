@@ -9,7 +9,8 @@ GAME also proves terminal alignment padding using complete reviewed units, and
 places a unit's own .rodata only at its reviewed external address, proving
 those linked bytes against checksum-validated ROM game data. Like main, GAME
 attempts the proof for raw literal address pairs, and leaves exact same-unit
-callback addresses (lui/addiu) to the linker.
+callback addresses (lui/addiu) to the linker. A global the GAME unit defines
+itself resolves only through the reviewed manifest of scripts/game_defined_globals.py.
 Other paths reject local data relocations; no path rewrites originals.
 """
 from __future__ import annotations
@@ -31,6 +32,22 @@ DATA_ADDRESS = re.compile(r"D_([0-9A-Fa-f]{8})")
 # Raw GAME switch dispatches name external original tables by address; the
 # integrated build provides each at exactly that address.
 GAME_TABLE = re.compile(r"jtbl_([0-9A-Fa-f]{8})_game")
+# IDO calls its 64-bit runtime for a u64 shift written with the operator; the
+# raw reference names the same libultra ll.o helper by address. The addresses
+# follow from ll.o's fixed function order and the reviewed __ull_div/__ll_mul
+# entries in config/game/us-sdk.ld. A helper is only ever a jal target of a GAME
+# candidate, and the linked bytes still have to equal the ROM.
+COMPILER_RUNTIME = {"__ull_rshift": 0x10026800, "__ll_lshift": 0x100268A4}
+
+
+def runtime_alias(left: str, right: str) -> bool:
+    """One name is a compiler runtime helper and the other states its address."""
+    for helper, other in ((left, right), (right, left)):
+        match = ADDRESS.fullmatch(other)
+        if (helper in COMPILER_RUNTIME and other.startswith("func_") and match
+                and int(match[1], 16) == COMPILER_RUNTIME[helper]):
+            return True
+    return False
 
 
 def reviewed_empty_companion(obj: Object32, symbol: str, size: int) -> bool:
@@ -110,9 +127,11 @@ def function(obj: Object32, symbol: str, size: int, *, reference: bool = False,
 
 
 def address_alias_present(candidate: Object32, reference: Object32, symbol: str, size: int,
-                          *, literals: bool = False, empty_companion: bool = False) -> bool:
+                          *, literals: bool = False, own_rodata: bool = False,
+                          empty_companion: bool = False) -> bool:
     origin, section = function(candidate, symbol, size, empty_companion=empty_companion)
     raw_origin, raw_section = function(reference, symbol, size, reference=True)
+    rodata = game_rodata(candidate) if own_rodata else None
     for offset in range(0, size, 4):
         left = candidate.relocations.get((section, origin + offset))
         right = reference.relocations.get((raw_section, raw_origin + offset))
@@ -120,11 +139,21 @@ def address_alias_present(candidate: Object32, reference: Object32, symbol: str,
                 and DATA_ADDRESS.fullmatch(left[1][0]) and DATA_ADDRESS.fullmatch(right[1][0])
                 and left[1][0] != right[1][0]):
             return True
+        if (left and right and left[0] == right[0] == 4
+                and runtime_alias(left[1][0], right[1][0])):
+            return True
         # A literal address has no relocation at all. Eligibility is only a
         # reason to attempt the independent linked-byte proof, never equality.
         if literals and ((left is None) != (right is None)):
             relocation = left or right
             if relocation[0] in (5, 6) and DATA_ADDRESS.fullmatch(relocation[1][0]):
+                return True
+            # GAME only: the candidate reads its unit's own .rodata where the
+            # reference spells the address as a bare literal pair. The proof
+            # still places that .rodata only at its reviewed address and
+            # compares it, and every unit byte, with the ROM.
+            if (rodata is not None and right is None and relocation[0] in (5, 6)
+                    and relocation[1][3] == rodata):
                 return True
     return False
 
@@ -133,7 +162,9 @@ def definitions(obj: Object32, *, text_addresses: dict[str, int] | None = None,
                 text_section: int | None = None, text_base: int = 0,
                 private_sections: frozenset[int] = frozenset(),
                 game_tables: bool = False, function_addresses: bool = False,
-                relocations=None) -> dict[str, int] | None:
+                relocations=None, runtime_helpers: bool = False,
+                defined_section: int | None = None,
+                defined_globals: dict[str, int] | None = None) -> dict[str, int] | None:
     result = {}
     for kind, (name, value, extent, section) in (obj.relocations.values()
                                                  if relocations is None else relocations):
@@ -145,7 +176,20 @@ def definitions(obj: Object32, *, text_addresses: dict[str, int] | None = None,
                     or extent < 0 or value + extent > obj.sections[section][5]):
                 return None
             continue
+        if defined_section is not None and section == defined_section:
+            # A reviewed unit-defined global: the assignment written from this
+            # result replaces the object's own .bss definition at link time.
+            if kind not in (5, 6) or name not in (defined_globals or {}):
+                return None
+            result[name] = defined_globals[name]
+            continue
         match = ADDRESS.fullmatch(name)
+        if (runtime_helpers and match is None and kind == 4 and not section
+                and name in COMPILER_RUNTIME):
+            if value != 0:
+                return None
+            result[name] = COMPILER_RUNTIME[name]
+            continue
         if match is None and game_tables and kind in (5, 6) and not section:
             match = GAME_TABLE.fullmatch(name)
         if kind not in (2, 4, 5, 6) or match is None:
@@ -331,7 +375,9 @@ def prepare(root: Path, candidate: Path, reference: Path, assembly: Path,
         eligible = address_alias_present(current, raw, symbol, size, empty_companion=empty_companion)
         if eligible and overlay != "debugger":
             # Preserve the existing game path and its restrictions unchanged.
-            current_symbols, raw_symbols = definitions(current), definitions(raw)
+            # Compiler runtime helpers are resolved for GAME candidates only.
+            current_symbols = definitions(current, runtime_helpers=True)
+            raw_symbols = definitions(raw)
         elif overlay == "debugger" and (eligible or si_literal_equivalent(
                 current, raw, symbol, size, empty_companion=empty_companion)):
             import linked_debugger_data
@@ -402,7 +448,7 @@ def game_eligible(candidate: Path, reference: Path, symbol: str, size: int) -> b
         function(raw, symbol, size, reference=True)
         if game_padding_extent(current, symbol, size) is not None:
             return True
-        return address_alias_present(current, raw, symbol, size, literals=True)
+        return address_alias_present(current, raw, symbol, size, literals=True, own_rodata=True)
     except ValueError:
         return False
 
@@ -569,7 +615,7 @@ GAME_RODATA_SCRIPT = "config/game/us-rodata.ld"
 def game_rodata(obj: Object32) -> int | None:
     """Return the object's one read-only, allocated, nonempty .rodata section.
 
-    Any other allocated data, or a .rodata with other flags, stays unsupported.
+    A .rodata with other flags stays unsupported; see game_data for .data.
     """
     header = obj.unpack(">16sHHIIIIIHHHHHH", 0)
     names = obj.section(header[13])
@@ -608,6 +654,50 @@ def game_rodata_placement(root: Path, source: str) -> tuple[str, int, int | None
         return None
     return (name, address, int(sizes[0], 16) if sizes else None,
             int(payloads[0], 16) if payloads else None)
+
+
+def game_data(obj: Object32) -> int | None:
+    """Return the object's one writable, allocated, nonempty .data section.
+
+    An object without initialized data, or whose .data has any other shape,
+    returns None; game_definitions then rejects the unsupported section.
+    """
+    header = obj.unpack(">16sHHIIIIIHHHHHH", 0)
+    names = obj.section(header[13])
+    found = [index for index, section in enumerate(obj.sections)
+             if names[section[0]:].split(b"\0", 1)[0] == b".data" and section[5]]
+    if len(found) != 1:
+        return None
+    _, kind, flags, _, _, size, _, _, alignment, _ = obj.sections[found[0]]
+    if kind != 1 or flags != 3 or size % 4 or alignment > 16:
+        return None
+    return found[0]
+
+
+def game_data_placement(root: Path, source: str) -> tuple[str, int, int | None, int | None] | None:
+    """Read the unit's single reviewed external .data placement.
+
+    Returns the section name, its reviewed address, the asserted section size
+    and the reviewed payload size. A missing, shared or unasserted placement
+    fails closed: the proof never chooses an address for unreviewed data.
+    """
+    path = root / GAME_RODATA_SCRIPT
+    if not path.is_file():
+        return None
+    script = path.read_text()
+    stem = re.escape(Path(source).stem)
+    if len(re.findall(r"\*" + stem + r"\.o\(\.data", script)) != 1:
+        return None
+    placements = re.findall(r"(\.game_rodata_\w+_data)\s+0x([0-9A-Fa-f]+)\s+\(INFO\)\s*:\s*SUBALIGN\(4\)\s*"
+                            r"\{\s*\*" + stem + r"\.o\(\.data\)\s*\}", script)
+    if len(placements) != 1:
+        return None
+    name, address = placements[0][0], int(placements[0][1], 16)
+    sizes = re.findall(r"ASSERT\(SIZEOF\(" + re.escape(name) + r"\)\s*==\s*0x([0-9A-Fa-f]+)\s*,", script)
+    payloads = re.findall(r"__" + re.escape(name[1:]) + r"_payload_size\s*=\s*0x([0-9A-Fa-f]+)\s*;", script)
+    if len(sizes) != 1 or len(payloads) > 1 or address % 16:
+        return None
+    return name, address, int(sizes[0], 16), int(payloads[0], 16) if payloads else None
 
 
 def game_rodata_split_placements(root: Path, source: str,
@@ -668,15 +758,41 @@ def linked_section(path: Path, name: str) -> tuple[int, bytes]:
 
 
 def game_definitions(obj: Object32, addresses: dict[str, int], section: int,
-                     base: int) -> dict[str, int] | None:
-    """Inspect the entire object, including dependencies outside the target."""
+                     base: int, *, data: int | None = None,
+                     defined: tuple[int, dict[str, int]] | None = None) -> dict[str, int] | None:
+    """Inspect the entire object, including dependencies outside the target.
+
+    ``data`` is the object's .data section when the unit has a reviewed
+    placement for it; without one any initialized data stays unsupported.
+    ``defined`` is the object's .bss section and the reviewed address of each
+    global it defines there (game_defined_globals.reviewed_definitions);
+    without it any storage of the object's own stays unsupported.
+    """
+    bss, defined_globals = defined if defined is not None else (None, None)
     names = [name for symbols in obj.symbols.values() for name, _, _, _ in symbols if name]
     if len(names) != len(set(names)):
         return None
     rodata = game_rodata(obj)
+    private = frozenset(index for index in (rodata, data) if index is not None)
     text_relocations = []
     for (location_section, offset), relocation in obj.relocations.items():
         kind, (_, value, _, defined_section) = relocation
+        if data is not None and location_section == data:
+            # Initialized pointers are whole words to this unit's own text or
+            # reviewed storage, or to an address-named external. The linked
+            # .data is still compared with the ROM before any proof.
+            if kind != 2 or offset % 4:
+                return None
+            target = value + obj.word(data, offset)
+            if defined_section == section:
+                if target % 4 or not 0 <= target < len(obj.section(section)):
+                    return None
+                continue
+            if defined_section and (defined_section not in private
+                                    or not 0 <= target < obj.sections[defined_section][5]):
+                return None
+            text_relocations.append(relocation)
+            continue
         if rodata is not None and location_section == rodata:
             # Jump-table words may only point into this unit's own text. The
             # linked rodata is still compared with the ROM before any proof.
@@ -689,8 +805,13 @@ def game_definitions(obj: Object32, addresses: dict[str, int], section: int,
         if location_section != section:
             return None
         text_relocations.append(relocation)
-        if rodata is not None and defined_section == rodata:
-            # Literal and table addresses resolve to the reviewed placement.
+        if defined_section in private:
+            # Literal, table and variable addresses resolve to the reviewed placement.
+            if kind not in (5, 6):
+                return None
+            continue
+        if bss is not None and defined_section == bss:
+            # Accesses to a reviewed unit-defined global may carry an addend.
             if kind not in (5, 6):
                 return None
             continue
@@ -701,21 +822,23 @@ def game_definitions(obj: Object32, addresses: dict[str, int], section: int,
             # A same-unit function is either a jal target or an exact
             # lui/addiu address (a callback), with no in-place addend.
             return None
-    if any(index not in (section, rodata) and header[1] in (1, 8) and header[2] & 6 and header[5]
+    if any(index not in (section, rodata, data, bss) and header[1] in (1, 8) and header[2] & 6 and header[5]
            for index, header in enumerate(obj.sections)):
         return None
     return definitions(obj, text_addresses=addresses, text_section=section, text_base=base,
-                       private_sections=frozenset() if rodata is None else frozenset({rodata}),
-                       game_tables=True, function_addresses=True, relocations=text_relocations)
+                       private_sections=private,
+                       game_tables=True, function_addresses=True, relocations=text_relocations,
+                       runtime_helpers=True, defined_section=bss, defined_globals=defined_globals)
 
 
 def game_rodata_matches(root: Path, elf: Path, obj: Object32, rodata: int,
-                        placement: tuple[str, int, int | None, int | None]) -> bool:
-    """Compare the unit's linked .rodata with ROM game data at its reviewed address."""
+                        placement: tuple[str, int, int | None, int | None],
+                        section: str = ".rodata") -> bool:
+    """Compare the unit's linked .rodata (or .data) with ROM game data at its reviewed address."""
     import verify_game_rodata
 
     name, address, asserted, payload = placement
-    linked_address, linked = linked_section(elf, ".rodata")
+    linked_address, linked = linked_section(elf, section)
     if (linked_address != address or len(linked) != len(obj.section(rodata))
             or (asserted is not None and len(linked) != asserted)):
         return False
@@ -753,14 +876,28 @@ def prepare_game(root: Path, source: str, candidate: Path, reference: Path, asse
     if short is not None:
         raise ShortInteriorExtent(symbol, short)
     padding = game_terminal_padding(current, symbol, size, start, unit_start + extent)
-    if not padding and not address_alias_present(current, raw, symbol, size, literals=True):
+    if not padding and not address_alias_present(current, raw, symbol, size, literals=True,
+                                                 own_rodata=True):
         return None
     measured, text_size, alignment = layout_check.archived_object_layout(current.data)
     layout_check.validate_layout(entry, unit, measured, text_size, alignment, "us", root=root)
     origin, section = function(current, symbol, size, padding=padding)
     if alignment != 16 or text_size != extent or start - origin != unit_start:
         raise layout_check.LayoutMismatch("game comparison needs the exact unit extent, origin and alignment")
-    current_symbols = game_definitions(current, addresses, section, unit_start)
+    # Initialized data is admitted only at its reviewed whole-unit placement.
+    data = game_data(current)
+    data_placement = game_data_placement(root, source) if data is not None else None
+    # Storage of the unit's own is admitted only as reviewed defined globals.
+    import game_defined_globals
+
+    try:
+        bss, defined_globals, _ = game_defined_globals.reviewed_definitions(
+            current, Path(source).stem, game_defined_globals.manifest(root))
+    except ValueError:
+        return None
+    current_symbols = game_definitions(current, addresses, section, unit_start,
+                                       data=data if data_placement is not None else None,
+                                       defined=(bss, defined_globals) if bss is not None else None)
     raw_origin, raw_section = function(raw, symbol, size, reference=True)
     # A raw reference that spans the unit defines its same-unit callees too;
     # they resolve only at the registered member addresses, as for the candidate.
@@ -824,6 +961,8 @@ def prepare_game(root: Path, source: str, candidate: Path, reference: Path, asse
             if name in current_symbols:
                 return None
             current_symbols[name] = address - offset
+    if data_placement is not None:
+        placements = {**(placements or {}), ".data": (data_placement[1], 4)}
     current_bytes = linked_span(linked_path, linked_object, symbol, start, size, current_symbols,
                                 output / "candidate", reference=False, padding=padding,
                                 section_placements=placements)
@@ -838,6 +977,9 @@ def prepare_game(root: Path, source: str, candidate: Path, reference: Path, asse
             root, output / "candidate.elf", current, rodata, placement):
         return None
     if split is not None and not game_split_rodata_matches(root, output / "candidate.elf", split):
+        return None
+    if data_placement is not None and not game_rodata_matches(
+            root, output / "candidate.elf", current, data, data_placement, ".data"):
         return None
     paths = output / "candidate.o", output / "reference.o"
     for path, payload in zip(paths, (current_bytes, raw_bytes)):

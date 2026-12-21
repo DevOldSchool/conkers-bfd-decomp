@@ -66,8 +66,6 @@ typedef struct Game1D43B0Emitter {
 void *func_10022EC0(void *, const void *, u32);
 void *func_15132A4C(void *, s32, s32, s32, u8, s32);
 f32 func_150ADA68();
-extern f32 D_800A8DC0;
-extern f32 D_800A8DC4;
 
 void func_151A6F00(Game1D43B0Emitter *arg0, u8 arg1, u8 arg2, s32 arg3) {
     void *result;
@@ -91,7 +89,7 @@ void func_151A6F00(Game1D43B0Emitter *arg0, u8 arg1, u8 arg2, s32 arg3) {
     desc.field50 = 0x21E9;
     desc.field58 = 0;
     desc.field54 = arg0->field10;
-    desc.field04 = D_800A8DC0;
+    desc.field04 = 0.2f;
     desc.field56 = 0x1B;
     desc.angles.x = 0.0f;
     desc.angles.y = 0.0f;
@@ -174,7 +172,7 @@ void func_151A6F00(Game1D43B0Emitter *arg0, u8 arg1, u8 arg2, s32 arg3) {
             link.duration = 0x12C;
             link.field16 = 0;
             link.field17 = 1;
-            link.scale = D_800A8DC4;
+            link.scale = 0.358f;
             state->field_4 = NULL;
             linked = func_15134908(&link, 4, arg2, arg3);
             state->field_4 = linked;

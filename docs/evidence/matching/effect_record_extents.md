@@ -41,7 +41,7 @@ similar-looking caller frame.
 
 `func_151BFC40` writes two leading words, a series of scalar fields and six
 halfwords through `+0x4E`, then writes a signed byte at `+0x50`. Its retained
-source in [game_1ED0F0.c](../../../src/game/game_1ED0F0.c) also writes the separate
+source in [game_1ED0F0.c](../../../src/done/game/game_1ED0F0.c) also writes the separate
 float output through its second argument. Under the target's four-byte natural
 alignment, the configuration occupies **0x54 bytes**. Its embedded position is
 three words at `+0x08..+0x13`; the recorded consumer review follows that exact
@@ -74,7 +74,7 @@ forms interchangeable.
 ## Caller copy order and limits
 
 The retained `func_151BFE84` and `func_151BFDA0` forms in
-[game_1ED0F0.c](../../../src/game/game_1ED0F0.c), and `func_150D728C` in
+[game_1ED0F0.c](../../../src/done/game/game_1ED0F0.c), and `func_150D728C` in
 [game_1045D0.c](../../../src/game/game_1045D0.c), use these enclosing records rather
 than adjacent independent scratch locals. In the upper branch, velocity,
 triangle and position are written before configuration initialization. In the

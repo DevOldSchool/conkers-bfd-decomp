@@ -6,10 +6,7 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_child_chain_render_lists.md
  *
  * TODO: Implement these source-unit functions:
- * - func_15188F84
- * - func_15189118
  * - func_151895F4
- * - func_151897A4
  *
  * Unmatched members use generated GLOBAL_ASM placeholders below.
  */
@@ -173,14 +170,23 @@ void func_15188AD0(s32 arg0) {
         } while (temp_s0 != 0);
     }
 }
+typedef struct Game1B5CC0Model {
+    u8 unk_0[0x8A];
+    u8 unk_8A;
+    u8 unk_8B[0x15];
+} Game1B5CC0Model;
+
 typedef struct Game1B5CC0Item {
     u8 type;
-    u8 pad1[2];
+    u8 length;
+    u8 filled;
     u8 fade;
-    u8 pad4[2];
+    u8 unk_4;
+    u8 unk_5;
     s16 timer;
-    u8 pad8[4];
+    s32 buffer;
     struct Game1B5CC0Item *next;
+    Game1B5CC0Model *owner;
 } Game1B5CC0Item;
 
 extern void (*D_8008D580[])(Game1B5CC0Item *);
@@ -301,68 +307,140 @@ void func_15188E48(u8 *arg0) {
         arg0[2]++;
     }
 }
-extern u8 **D_80089240;
+typedef struct Game1B5CC0Entry {
+    u16 index;
+    u16 unk_2;
+} Game1B5CC0Entry;
+
+extern Game1B5CC0Entry **D_80089240[];
 extern u8 **D_80089250[];
 extern u16 D_800DBEE8[];
-extern u8 *D_800DBEF4;
+extern Game1B5CC0Model *D_800DBEF4;
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_15188F84 CURRENT (3198) */
 void func_15188F84(u8 *arg0) {
-    s32 temp_s0;
-    s32 temp_s5;
-    s32 var_s1;
-    s32 var_v1;
-    s32 var_v1_2;
-    u8 *var_v0;
-    u8 temp_t1;
-    u8 temp_v0;
-    u8 *temp_s4;
-    u8 *var_a0;
-    u16 *count = D_800DBEE8;
+    // RULE-EXCEPTION: once-used copy, the handler views its u8 * argument as the item; a Game1B5CC0Item * parameter used directly scores 113 (the reference keeps the item in $s2 from 0x15188F94 or $s2,$a0,$zero and count in $s3; the typed parameter swaps them; an unused declaration also 113)
+    Game1B5CC0Item *item = (Game1B5CC0Item *)arg0;
+    s32 cur;
+    s32 other;
+    s32 i;
+    s32 j;
+    s32 count;
+    u8 *last;
+    u8 *dst;
+    u8 *src;
+    // RULE-EXCEPTION: constant-only local, the reference indexes D_800DBEE8 by a register cleared to 0 (0x15188FC0 or $a1,$zero,$zero; 0x15189010 sll $t6,$a1,1); literal [0] indices score 3125
+    s32 view = 0;
 
-    temp_t1 = arg0[1];
-    var_v1 = 0;
-    temp_s5 = (D_800BE9C0 ^ 1) * temp_t1;
-    if (count[0] > 0) {
-        var_v0 = *D_80089240;
-loop_2:
-        if (*(u8 **)(arg0 + 0x10) != D_800DBEF4 + (*(u16 *)var_v0 * 0xA0)) {
-            var_v1 += 1;
-            var_v0 += 4;
-            if (var_v1 < count[0]) {
-                goto loop_2;
-            }
+    count = item->length;
+    cur = D_800BE9C0 * count;
+    other = (D_800BE9C0 ^ 1) * count;
+    for (i = 0; i < D_800DBEE8[view]; i++) {
+        if (item->owner == &D_800DBEF4[(*D_80089240[view])[i].index]) {
+            break;
         }
     }
-    if (var_v1 == count[0]) {
-        arg0[2] = 0;
+    if (i == D_800DBEE8[view]) {
+        item->filled = 0;
         return;
     }
-    var_v1_2 = 0;
-    var_s1 = D_800BE9C0 * temp_t1;
-    temp_s4 = *D_80089250[D_800BE9C0] +
-              (*(u16 *)(*D_80089240 + (var_v1 * 4)) << 6);
-    if (temp_t1 > 0) {
-        do {
-            temp_s0 = var_v1_2 + 1;
-            if (temp_t1 == temp_s0) {
-                var_a0 = temp_s4;
-            } else {
-                var_a0 = *(u8 **)(arg0 + 8) + ((var_v1_2 + temp_s5 + 1) << 6);
-            }
-            func_10023A10(var_a0, *(u8 **)(arg0 + 8) + (var_s1 << 6), 0x40);
-            var_v1_2 = temp_s0;
-            var_s1 += 1;
-        } while (temp_s0 != temp_t1);
+    last = *D_80089250[D_800BE9C0] + ((*D_80089240[view])[i].index << 6);
+    for (i = 0; i < count; i++) {
+        // RULE-EXCEPTION: once-used local, j is i + 1 in its own register (0x1518909C addiu $s0,$v1,1, reused as the next i at 0x151890D4); i + 1 inline scores 2133 (frame 0x38)
+        j = i + 1;
+        if (count == j) {
+            dst = last;
+        } else {
+            dst = (u8 *)item->buffer + ((i + other + 1) << 6);
+        }
+        src = (u8 *)item->buffer + ((i + cur) << 6);
+        func_10023A10(dst, src, 0x40);
     }
-    temp_v0 = arg0[2];
-    if (arg0[1] != temp_v0) {
-        arg0[2] = temp_v0 + 1;
+    if (item->filled != item->length) {
+        item->filled++;
     }
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_15188F84 */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_1B5CC0/func_15188F84.s")
-#pragma GLOBAL_ASM("asm/nonmatchings/game_1B5CC0/func_15189118.s")
+f32 sqrtf(f32);
+#pragma intrinsic(sqrtf)
+
+typedef struct Game1B5CC0Bone {
+    u8 unk_0[0x18];
+    s16 hi[3];
+    u8 unk_1E[0x1A];
+    s16 lo[3];
+    u8 unk_3E[2];
+} Game1B5CC0Bone;
+
+void func_15189118(s32 arg0) {
+    Game1B5CC0Item *node;
+    Game1B5CC0Bone *cur;
+    Game1B5CC0Bone *prev;
+    s32 scale;
+    s32 rate;
+    s32 base;
+    s32 i;
+    s32 j;
+    f32 length;
+    f32 x1;
+    f32 y1;
+    f32 z1;
+    f32 x2;
+    f32 y2;
+    f32 z2;
+    f32 dist;
+    f32 ratio;
+
+    node = ((Game1B5CC0Item **)&D_800DF7C8)[arg0];
+    while (node != NULL) {
+        if (node->unk_4 != 0) {
+            scale = node->length;
+            rate = func_1502DB20(((struct127 *)node->owner)->id);
+            base = D_800BE9C0 * rate * scale;
+            length = node->unk_4;
+            for (i = node->filled - 1; i >= 0; i--) {
+                cur = (Game1B5CC0Bone *)node->buffer + (i * rate + base);
+                if (i + 1 == node->filled) {
+                    if (((struct127 *)node->owner)->unk1D4 == NULL) {
+                        node->filled = 0;
+                        break;
+                    }
+                    prev = (Game1B5CC0Bone *)((struct127 *)node->owner)->unk1D4;
+                } else {
+                    prev = (Game1B5CC0Bone *)node->buffer + ((i + 1) * rate + base);
+                }
+                x1 = (f32)((cur->hi[0] << 16) + cur->lo[0]) * (1.0f / 65536.0f);
+                y1 = (f32)((cur->hi[1] << 16) + cur->lo[1]) * (1.0f / 65536.0f);
+                z1 = (f32)((cur->hi[2] << 16) + cur->lo[2]) * (1.0f / 65536.0f);
+                x2 = (f32)((prev->hi[0] << 16) + prev->lo[0]) * (1.0f / 65536.0f);
+                y2 = (f32)((prev->hi[1] << 16) + prev->lo[1]) * (1.0f / 65536.0f);
+                z2 = (f32)((prev->hi[2] << 16) + prev->lo[2]) * (1.0f / 65536.0f);
+                dist = sqrtf((x1 - x2) * (x1 - x2) + (y1 - y2) * (y1 - y2) + (z1 - z2) * (z1 - z2));
+                if (length < dist && dist != 0.0f) {
+                    ratio = length / dist;
+                    for (j = 0; j < rate; j++) {
+                        x1 = (f32)((cur->hi[0] << 16) + cur->lo[0]) * (1.0f / 65536.0f);
+                        y1 = (f32)((cur->hi[1] << 16) + cur->lo[1]) * (1.0f / 65536.0f);
+                        z1 = (f32)((cur->hi[2] << 16) + cur->lo[2]) * (1.0f / 65536.0f);
+                        x2 = (f32)((prev->hi[0] << 16) + prev->lo[0]) * (1.0f / 65536.0f);
+                        y2 = (f32)((prev->hi[1] << 16) + prev->lo[1]) * (1.0f / 65536.0f);
+                        z2 = (f32)((prev->hi[2] << 16) + prev->lo[2]) * (1.0f / 65536.0f);
+                        x1 = (x1 - x2) * ratio + x2;
+                        y1 = (y1 - y2) * ratio + y2;
+                        z1 = (z1 - z2) * ratio + z2;
+                        cur->lo[0] = 0;
+                        cur->lo[1] = 0;
+                        cur->lo[2] = 0;
+                        cur->hi[0] = x1;
+                        cur->hi[1] = y1;
+                        cur->hi[2] = z1;
+                        cur++;
+                        prev++;
+                    }
+                }
+            }
+        }
+        node = node->next;
+    }
+}
 void func_100043B4(s32 arg0, s32 arg1, void *arg2);
 
 void func_151895A4(u8 *arg0) {
@@ -376,47 +454,50 @@ s32 func_1503DA9C(void *, s32, s32, s32);
 u8 func_150849CC(u8 *, s32 *);
 extern u8 D_800CC2D0;
 extern s32 D_800DF7C0;
-extern s8 D_800DF7C4;
+extern u8 D_800DF7C4;
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_151895F4 CURRENT (3031) */
+#if 0 /* CONKER_DEFERRED_CANDIDATE func_151895F4 CURRENT (495) */
 s32 func_151895F4(s32 arg0, u8 *arg1, s16 arg2) {
-    s32 output;
-    s32 previous;
-    s32 actor_index;
+    u8 *effect = arg1;
+    s32 channel;
     s32 rate;
+    u8 *owner;
     s32 stride;
+    u8 *actor;
     s32 offset;
     s32 phase;
+    s32 total;
+    s32 actor_index;
+    s32 output;
     s32 count;
-    s32 channel;
-    u8 total;
     u8 scale;
     u8 step;
-    u8 *actor;
+    s32 previous;
 
-    if (arg1[2] == 0) {
+    if (effect[2] == 0) {
         return arg0;
     }
-    func_1503DA9C(*(u8 **)(arg1 + 0x10),
-                   func_150849CC(*(u8 **)(arg1 + 0x10), &output), output, 1);
-    scale = arg1[1];
-    step = arg1[3];
-    rate = func_1502DB20((*(u8 **)(arg1 + 0x10))[4]);
-    actor = *(u8 **)(arg1 + 0x10);
+    func_1503DA9C(*(u8 **)(effect + 0x10),
+                   func_150849CC(*(u8 **)(effect + 0x10), &output), output, 1);
+    scale = effect[1];
+    step = effect[3];
+    owner = *(u8 **)(effect + 0x10);
+    rate = func_1502DB20(owner[4]);
+    actor = *(u8 **)(effect + 0x10);
     stride = D_800BE9C0 * rate * scale;
     actor_index = (actor - &D_800CC2D0) / 0x32C;
-    total = arg1[2];
+    total = effect[2];
     if ((actor_index < 0) || (actor_index >= 0x19)) {
         return arg0;
     }
     previous = *(s32 *)(actor + 0x94);
     count = 0;
-    *(s32 *)(actor + 0x94) = *(s32 *)(arg1 + 0x14);
+    *(s32 *)(actor + 0x94) = *(s32 *)(effect + 0x14);
     if (total > 0) {
         phase = step * 0x60;
         channel = stride;
         do {
-            D_800DF7C0 = *(s32 *)(arg1 + 8) + (channel << 6);
+            D_800DF7C0 = *(s32 *)(effect + 8) + (channel << 6);
             D_800DF7C4 = phase >> 8;
             arg0 = func_1502C974(arg0, actor_index, arg2, 4, 1);
             count += 1;
@@ -424,49 +505,42 @@ s32 func_151895F4(s32 arg0, u8 *arg1, s16 arg2) {
             channel += rate;
         } while (count != total);
     }
-    *(s32 *)(*(u8 **)(arg1 + 0x10) + 0x94) = previous;
+    *(s32 *)(*(u8 **)(effect + 0x10) + 0x94) = previous;
     return arg0;
 }
 #endif /* CONKER_DEFERRED_CANDIDATE func_151895F4 */
 #pragma GLOBAL_ASM("asm/nonmatchings/game_1B5CC0/func_151895F4.s")
 s32 func_151137D4(s32, void *, s32, s32, s32, s32);
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_151897A4 CURRENT (677) */
-s32 func_151897A4(s32 arg0, u8 *arg1, s16 arg2) {
-    s32 saved;
-    register s32 var_s0;
-    register s32 var_s1;
-    register s32 var_s2;
-    register s32 var_s5;
-    u8 temp_a0;
-    u8 temp_a3;
+s32 func_151897A4(s32 arg0, Game1B5CC0Item *arg1, s16 arg2) {
+    s32 stride;
+    s32 phase;
+    s32 count;
+    s32 channel;
+    s32 total;
+    s32 scale;
+    s32 step;
+    Game1B5CC0Model *actor;
+    s32 previous;
 
-    temp_a3 = arg1[2];
-    if (temp_a3 == 0) {
+    if (arg1->filled == 0) {
         return arg0;
     }
-    temp_a0 = arg1[3];
-    var_s1 = temp_a0 * 0x60;
-    var_s0 = 0;
-    var_s5 = temp_a3;
-    var_s2 = D_800BE9C0 * arg1[1];
-    saved = (*(u8 **)(arg1 + 0x10))[0x8A];
-    if (temp_a3 > 0) {
-        do {
-            (*(u8 **)(arg1 + 0x10))[0x8A] = var_s1 >> 8;
-            arg0 = func_151137D4(
-                arg0, *(void **)(arg1 + 0x10),
-                *(s32 *)(arg1 + 8) + (var_s2 << 6), arg2, 0, 0);
-            var_s0++;
-            var_s1 += temp_a0 << 5;
-            var_s2++;
-        } while (var_s0 != var_s5);
+    scale = arg1->length;
+    step = arg1->fade;
+    actor = arg1->owner;
+    stride = D_800BE9C0 * scale;
+    total = arg1->filled;
+    previous = actor->unk_8A;
+    for (count = 0, phase = step * 0x60; count < total; phase += step << 5, count++) {
+        channel = stride + count;
+        arg1->owner->unk_8A = phase >> 8;
+        arg0 = func_151137D4(arg0, arg1->owner, arg1->buffer + (channel << 6), arg2, 0, 0);
     }
-    (*(u8 **)(arg1 + 0x10))[0x8A] = saved;
+    actor = arg1->owner;
+    actor->unk_8A = previous;
     return arg0;
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_151897A4 */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_1B5CC0/func_151897A4.s")
 void func_151898C0(s32 arg0, s32 arg1) {
     void *node;
 
@@ -477,3 +551,24 @@ void func_151898C0(s32 arg0, s32 arg1) {
         }
     }
 }
+
+/*
+ * This unit's complete .data section, 0x8008D580-0x8008D598 plus end-of-object padding to 0x8008D5A0.
+ * Evidence: docs/evidence/data-layout/game_unit_data.md
+ */
+void func_15188F84(u8 *);
+s32 func_151895F4(s32, u8 *, s16);
+s32 func_151897A4(s32, Game1B5CC0Item *, s16);
+
+void (*D_8008D580[])(Game1B5CC0Item *) = {
+    (void (*)(Game1B5CC0Item *))func_15188E48,
+    (void (*)(Game1B5CC0Item *))func_15188F84,
+};
+void (*D_8008D588[])(Game1B5CC0Item *) = {
+    (void (*)(Game1B5CC0Item *))func_151895A4,
+    (void (*)(Game1B5CC0Item *))func_151895CC,
+};
+void *(*D_8008D590[])(void *, void *, s16) = {
+    (void *(*)(void *, void *, s16))func_151895F4,
+    (void *(*)(void *, void *, s16))func_151897A4,
+};

@@ -10,12 +10,12 @@ typedef struct Game1D2480Effect {
     u8 pad_0[0x10];
     s32 field_10;
     s8 field_14;
-    s8 field_15;
-    s8 field_16;
-    s8 field_17;
+    u8 field_15;
+    u8 field_16;
+    u8 field_17;
     s8 field_18;
     u8 field_19;
-    s8 field_1A;
+    u8 field_1A;
 } Game1D2480Effect;
 
 Game1D2480Effect *func_151A4FD0(s32 arg0, s32 arg1, s32 arg2, s32 arg3,
@@ -177,3 +177,15 @@ void func_151A561C(s32 arg0, u8 arg1) {
     sp1C = D_800A8D70;
     func_15169260(&sp1C.value, 1, arg0, arg1);
 }
+
+/*
+ * This unit's complete .data section, 0x8008F900-0x8008F90C plus end-of-object
+ * padding to 0x8008F910: the command callback table indexed by the byte at 0x14
+ * and the message callback table indexed by the byte at 0x19.
+ * Evidence: docs/evidence/data-layout/game_unit_data.md
+ */
+Func151A5130Callback D_8008F900[] = { (Func151A5130Callback)func_151A5170 };
+void (*D_8008F904[])(void *, s32, u8) = {
+    NULL,
+    (void (*)(void *, s32, u8))func_151CBB6C,
+};

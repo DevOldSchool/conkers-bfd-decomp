@@ -6,7 +6,6 @@
  * Boundary evidence: docs/evidence/boundaries/game/mapping/game_early_callback_state_groups.md
  *
  * TODO: Implement these source-unit functions:
- * - func_150031EC
  * - func_15003570
  *
  * Unmatched members use generated GLOBAL_ASM placeholders below.
@@ -65,7 +64,7 @@ typedef struct {
 extern s32 D_800B0E10[4];
 extern s32 D_800B0E20[4];
 extern u32 D_800B0E40[4];
-extern s8 D_800B0E38;
+extern u8 D_800B0E38;
 extern Game305D0AssetEntry *D_800B0E50;
 extern Game305D0Scene *D_800B0DF0;
 extern s32 *D_80082B20[];
@@ -75,34 +74,31 @@ void func_15003120(s32, s32, s32);
 void func_150034B4(void);
 void func_150039BC(s32);
 void func_150049A4(void *, s32, s32);
-void *func_1502B6BC(u32 *, s32, s32 *, s32, s32, s32);
+void *func_1502B6BC(u32 *, s32, s32 *, s32, ...);
 s32 func_1510CE60(s32, s32, s32, s32, void *);
 s32 func_1510D0EC(s32, s32 *, s32, s32);
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_150031EC CURRENT (1837) */
 void func_150031EC(s32 level) {
     Game305D0AssetEntry *entries;
-    Game305D0AssetEntry *entry;
+    Game305D0Asset *asset;
     s32 count;
     s32 success;
-    Game305D0Asset *asset;
-    s32 index;
-    s32 value;
+    u32 index;
+    s32 i;
+    s32 commands;
     s32 ignored;
+    s32 value;
     s32 offset;
-    s32 *commandSlot;
-    s32 *vertexSlot;
-    void *vertices;
 
     if (level >= 0x45) {
         level = 0;
     }
     entries = func_1502B6BC(&success, 0, &count, 2, 4, level);
     D_800B0E50 = entries;
-    for (index = 1; index != 4; index++) {
-        D_800B0E00[index] = 0;
-        D_800B0E10[index] = 0;
-        D_800B0E40[index] = 0;
+    for (i = 1; i < 4; i++) {
+        D_800B0E00[i] = 0;
+        D_800B0E10[i] = 0;
+        D_800B0E40[i] = 0;
     }
     func_150034B4();
     if (success != 0) {
@@ -111,59 +107,48 @@ void func_150031EC(s32 level) {
         func_100226F0((void *)D_800B0E34, count);
         func_100226F0((void *)D_800B0E30, count);
         D_800B0E38 = count;
-        index = 0;
-        if (count != 0) {
-            entry = entries;
-            do {
-                asset = entry->asset;
-                if ((asset != 0) && (entry->present != 0)) {
-                    if (asset->commands != 0) {
-                        asset->commands += (u32)asset;
-                    }
-                    if (asset->field8 != 0) {
-                        asset->field8 += (u32)asset;
-                    }
-                    if (asset->resource != 0) {
-                        asset->resource += (u32)asset;
-                    }
-                    func_15003120(index, (s32)asset, asset->field20);
-                    if ((u32)index < 4) {
-                        value = asset->commands;
-                        commandSlot = &D_800B0E00[index];
-                        vertexSlot = &D_800B0E10[index];
-                        vertices = (u8 *)asset + 0x28;
-                        *vertexSlot = (s32)vertices;
-                        *commandSlot = value;
-                        D_800B0E40[index] = ((u32)value - (u32)vertices) >> 4;
-                        D_800B0E20[index] = asset->field8;
-                        if (index == 0) {
-                            func_150039BC(asset->resource);
-                            value = *commandSlot;
-                        }
-                        func_150049A4((void *)value,
-                                       *vertexSlot + 0xFF000000U, (s32)asset);
-                        func_1510CE60(*commandSlot, 0, 1, 0x3F, 0);
-                    } else {
-                        func_150049A4((void *)asset->commands, 0, (s32)asset);
-                    }
+        for (index = 0; index < count; index++) {
+            asset = entries[index].asset;
+            if ((asset != NULL) && (entries[index].present != 0)) {
+                if (asset->commands != 0) {
+                    asset->commands += (u32)asset;
                 }
-                index++;
-                entry++;
-            } while ((u32)index < (u32)count);
+                if (asset->field8 != 0) {
+                    asset->field8 += (u32)asset;
+                }
+                if (asset->resource != 0) {
+                    asset->resource += (u32)asset;
+                }
+                func_15003120(index, (s32)asset, asset->field20);
+                if (index < 4) {
+                    D_800B0E00[index] = asset->commands;
+                    // RULE-EXCEPTION: re-read, commands is reloaded from the slot just stored (register-only: storing a commands local first scores 190, temporaries from 0x15003374 lui $t5,%hi(D_800B0E10) shift down one)
+                    commands = D_800B0E00[index];
+                    D_800B0E10[index] = (s32)(asset + 1);
+                    D_800B0E40[index] = ((u32)commands - (u32)(asset + 1)) >> 4;
+                    D_800B0E20[index] = asset->field8;
+                    if (index == 0) {
+                        func_150039BC(asset->resource);
+                        commands = D_800B0E00[index];
+                    }
+                    func_150049A4((void *)commands, D_800B0E10[index] + 0xFF000000U, (s32)asset);
+                    func_1510CE60(D_800B0E00[index], 0, 1, 0x3F, 0);
+                } else {
+                    func_150049A4((void *)asset->commands, 0, (s32)asset);
+                }
+            }
         }
     }
     if (D_800B0DF0->assetList != 0) {
         value = D_80082B20[D_800B0DF0->assetList][0];
-        offset = 4;
+        offset = 1;
         while (value != 0) {
             func_1510D0EC(value, &ignored, 0x3E, 0);
-            value = *(s32 *)((u8 *)D_80082B20[D_800B0DF0->assetList] + offset);
-            offset += 4;
+            value = D_80082B20[D_800B0DF0->assetList][offset];
+            offset++;
         }
     }
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_150031EC */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_305D0/func_150031EC.s")
 extern s32 D_800B0E58[];
 extern s8 D_800BC448[];
 extern s32 D_800BE9F0;
@@ -194,15 +179,16 @@ extern u16 D_80091D20;
 extern s16 D_800B87A0;
 extern s16 D_800BC444;
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_15003570 CURRENT (605) */
+#if 0 /* CONKER_DEFERRED_CANDIDATE func_15003570 CURRENT (140) */
 void func_15003570(void) {
-    u8 *var_s0;
-    u16 *var_s2;
-    s16 *var_s3;
-    u8 *temp_s4;
-    s32 temp_t8;
-    s32 var_s1;
     u8 *temp_v0;
+    u8 *var_s0;
+    s16 *var_s3;
+    u16 *var_s2;
+    s32 var_s1;
+    s32 temp_t8;
+    u8 *temp_s4;
+    s32 packed;
 
     temp_s4 = func_10003C40(0x10, 1, 2, 0);
     var_s0 = &D_1A37E0;
@@ -216,12 +202,12 @@ void func_15003570(void) {
             var_s1 = 0;
         }
         func_10004514((s32)var_s0, (s32)temp_s4, 0x10, 1);
-        temp_v0 = temp_s4 + var_s1;
+        temp_v0 = var_s1 + temp_s4;
         var_s3++;
         temp_t8 = *var_s2 + var_s1;
+        packed = temp_v0[3] + (temp_v0[0] << 24);
         var_s2++;
-        var_s3[-1] = (s16)(temp_v0[3] + (temp_v0[0] << 24) +
-                              (temp_v0[1] << 16) + (temp_v0[2] << 8));
+        var_s3[-1] = (s16)((temp_v0[2] << 8) + (packed + (temp_v0[1] << 16)));
         var_s0 += temp_t8;
     } while (var_s3 != &D_800BC444);
     func_10004074((s32)temp_s4);
@@ -243,7 +229,7 @@ void func_150026E8(s32);
 s32 func_15002878(void);
 extern s32 D_8003809C;
 extern s32 D_800D2C2C;
-extern s8 D_800D2C68;
+extern u8 D_800D2C68;
 extern s32 D_800D3668[1];
 extern s32 D_800D366C;
 extern s32 D_800DBE38;
@@ -351,3 +337,11 @@ void func_150039BC(s32 arg0) {
         D_800DBE5C = v;
     }
 }
+
+/*
+ * This unit's .data section, 0x80082B20-0x80082B34 plus end-of-object padding to 0x80082B40:
+ * the per-scene asset lists func_150031EC indexes by D_800B0DF0->assetList (index 0 is unused).
+ * Evidence: docs/evidence/data-layout/game_unit_data.md
+ */
+extern s32 D_8009016C[], D_80090184[], D_800901C4[], D_80090150[];
+s32 *D_80082B20[] = { NULL, D_8009016C, D_80090184, D_800901C4, D_80090150 };

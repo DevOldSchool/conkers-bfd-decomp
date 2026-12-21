@@ -7,7 +7,6 @@
  *
  * TODO: Implement these source-unit functions:
  * - func_151408A4
- * - func_151412BC
  *
  * Unmatched members use generated GLOBAL_ASM placeholders below.
  */
@@ -20,14 +19,22 @@ typedef struct Game16DC80Descriptor {
 } Game16DC80Descriptor;
 
 typedef struct Game16DC80Inner {
-    u8 pad0[0x44];
+    u8 pad0[0x24];
+    s32 x[4];
+    s32 y[4];
     void *field_44;
-    u8 pad48[0x11];
+    u8 pad48[4];
+    u16 value[4];
+    u8 pad54[5];
     s8 field59;
 } Game16DC80Inner;
 
 typedef struct Game16DC80Object {
-    u8 pad0[0x110];
+    u8 pad0[8];
+    struct Game16DC80Object *next;
+    u8 padC[0x4C];
+    s32 flags;
+    u8 pad5C[0xB4];
     Game16DC80Inner inner;
 } Game16DC80Object;
 
@@ -74,7 +81,8 @@ typedef struct Game1411E4State {
 } Game1411E4State;
 
 void func_1517E134(void *);
-extern u8 D_80089F9C[];
+typedef void (*Game16DC80Release)(Game1411E4State *);
+extern Game16DC80Release D_80089F9C[];
 extern s32 D_800DC9F0;
 
 void func_151411E4(Game1411E4State *arg0) {
@@ -84,9 +92,9 @@ void func_151411E4(Game1411E4State *arg0) {
         func_1517E134(*attached);
     }
     D_800DC9F0 -= 1;
-    (*(void (**)(Game1411E4State *))(D_80089F9C + (arg0->field_168 * 4)))(arg0);
+    D_80089F9C[arg0->field_168](arg0);
 }
-extern u8 D_80089FE4[];
+extern Game16DC80Release D_80089FE4[];
 
 void func_15141250(Game1411E4State *arg0) {
     void **attached = &arg0->field_154;
@@ -95,61 +103,55 @@ void func_15141250(Game1411E4State *arg0) {
         func_1517E134(*attached);
     }
     D_800DC9F0 -= 1;
-    (*(void (**)(Game1411E4State *))(D_80089FE4 + (arg0->field_168 * 4)))(arg0);
+    D_80089FE4[arg0->field_168](arg0);
 }
 extern s32 D_80082FA0;
 extern s32 D_800A5168[];
 extern s32 D_800BE620;
 extern s32 D_800BE624;
 extern u16 *D_800BE9C4;
-extern u8 D_800DCE50[];
-extern u8 D_800DD190[];
+extern Game16DC80Object *D_800DCE50[2][0x68];
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_151412BC CURRENT (1460) */
 void func_151412BC(void) {
-    u8 *table = D_800DCE50;
-    s32 object_index;
+    Game16DC80Object *current;
+    s32 group;
+    u8 object_index;
+    Game16DC80Object *object;
+    s32 flags;
+    u8 index;
+    Game16DC80Inner *inner;
 
-    do {
-        object_index = 0;
-        do {
-            u8 *object = *(u8 **)(table + D_800A5168[object_index] * 4);
-            object_index++;
+    for (group = 0; group < 2; group++) {
+        for (object_index = 0; object_index < 4; object_index++) {
+            object = D_800DCE50[group][D_800A5168[object_index]];
             while (object != 0) {
-                s32 flags = *(s32 *)(object + 0x58);
+                flags = object->flags;
                 if (flags & 0x2000) {
-                    *(s16 *)(object + 0x162) = 0;
-                    *(s16 *)(object + 0x160) = 0;
-                    *(s16 *)(object + 0x15E) = 0;
-                    *(s16 *)(object + 0x15C) = 0;
+                    object->inner.value[3] = 0;
+                    object->inner.value[2] = 0;
+                    // RULE-EXCEPTION: pointer copy, the reference keeps &object->inner in $a3 (addiu at 0x15141360) and the D_800BE620 value in $a2 (lw at 0x15141380); taking the last two stores and inner straight from object swaps the two registers (65; 10 is the relocation-only baseline, D_800DD190 = D_800DCE50 + 0x340)
+                    current = object;
+                    current->inner.value[1] = 0;
+                    current->inner.value[0] = 0;
                     if (flags & 0x10) {
-                        s32 index = 0;
-                        u8 *data = object + 0x110;
-                        if (D_80082FA0 >= 0) {
-                            do {
-                                s32 x = *(s32 *)(data + 0x24 + index * 4);
-                                s32 y;
-                                if (x >= 0 && x < D_800BE620 &&
-                                    (y = *(s32 *)(data + 0x34 + index * 4), y >= 0) &&
-                                    y < D_800BE624) {
-                                    *(u16 *)(data + 0x4C + index * 2) = D_800BE9C4[y * D_800BE620 + x];
-                                } else {
-                                    *(s16 *)(data + 0x4C + index * 2) = 0x7FFF;
-                                }
-                                index = (index + 1) & 0xFF;
-                            } while (index <= D_80082FA0);
+                        index = 0;
+                        inner = &current->inner;
+                        while (index <= D_80082FA0) {
+                            if (inner->x[index] >= 0 && inner->x[index] < D_800BE620 &&
+                                inner->y[index] >= 0 && inner->y[index] < D_800BE624) {
+                                inner->value[index] = D_800BE9C4[inner->x[index] + inner->y[index] * D_800BE620];
+                            } else {
+                                inner->value[index] = 0x7FFF;
+                            }
+                            index++;
                         }
                     }
                 }
-                object = *(u8 **)(object + 8);
+                object = object->next;
             }
-            object_index &= 0xFF;
-        } while (object_index < 4);
-        table += 0x1A0;
-    } while (table != D_800DD190);
+        }
+    }
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_151412BC */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_16DC80/func_151412BC.s")
 void func_1514143C(void *arg0) {
     typedef struct {
         f32 unk0;
@@ -341,3 +343,96 @@ s32 func_15141928(void *arg0) {
                   *(f32 *)((u8 *)temp_v0 + 8));
     return 1;
 }
+
+typedef s32 (*Game16DC80Spawn)(void *, s16);
+
+s32 func_151028AC(void *, s16);
+s32 func_151C96DC(void *, s32);
+void func_151012D8(u8 *);
+void func_150F0328(void *);
+void func_151BE7F8(void *);
+void func_150F6484(void *);
+void func_15101300(u8 *);
+void func_150F0354(void *);
+void func_151BE824(void *);
+void func_150F64B0(void *);
+void func_150F088C(void *, u8 *, u8);
+void func_1518A360(u8 *, u8 *, u8);
+void func_150D7420(void *, u8 *, u8);
+void func_150D74DC(void *, u8 *, u8);
+void func_150D758C(void *, u8 *, u8);
+void func_151BE788(s32, s32, u8);
+void func_150FADC8(void *, s32, u8);
+
+/*
+ * This unit's complete .data section, 0x80089F90-0x8008A07C plus end-of-object
+ * padding to 0x8008A080: the spawn, release and event callback tables and one
+ * message id pair.
+ * Evidence: docs/evidence/data-layout/game_unit_data.md
+ */
+Game16DC80Spawn D_80089F90[] = {
+    (Game16DC80Spawn)func_151028AC,
+    (Game16DC80Spawn)func_151C96DC,
+    (Game16DC80Spawn)func_15141818,
+};
+Game16DC80Release D_80089F9C[] = {
+    (Game16DC80Release)func_151411A4,
+    (Game16DC80Release)func_151012D8,
+    (Game16DC80Release)func_151411A4,
+    (Game16DC80Release)func_151411A4,
+    (Game16DC80Release)func_151411A4,
+    (Game16DC80Release)func_151411A4,
+    (Game16DC80Release)func_151411A4,
+    (Game16DC80Release)func_151411A4,
+    (Game16DC80Release)func_151411A4,
+    (Game16DC80Release)func_151411A4,
+    (Game16DC80Release)func_150F0328,
+    (Game16DC80Release)func_151411A4,
+    (Game16DC80Release)func_151411A4,
+    (Game16DC80Release)func_151411A4,
+    (Game16DC80Release)func_151411A4,
+    (Game16DC80Release)func_151BE7F8,
+    (Game16DC80Release)func_150F6484,
+    (Game16DC80Release)func_151411A4,
+};
+Game16DC80Release D_80089FE4[] = {
+    (Game16DC80Release)func_151411C4,
+    (Game16DC80Release)func_15101300,
+    (Game16DC80Release)func_151411C4,
+    (Game16DC80Release)func_151411C4,
+    (Game16DC80Release)func_151411C4,
+    (Game16DC80Release)func_151411C4,
+    (Game16DC80Release)func_151411C4,
+    (Game16DC80Release)func_151411C4,
+    (Game16DC80Release)func_151411C4,
+    (Game16DC80Release)func_151411C4,
+    (Game16DC80Release)func_150F0354,
+    (Game16DC80Release)func_151411C4,
+    (Game16DC80Release)func_151411C4,
+    (Game16DC80Release)func_151411C4,
+    (Game16DC80Release)func_151411C4,
+    (Game16DC80Release)func_151BE824,
+    (Game16DC80Release)func_150F64B0,
+    (Game16DC80Release)func_151411C4,
+};
+Game16DC80Callback D_8008A02C[] = {
+    NULL,
+    NULL,
+    NULL,
+    NULL,
+    NULL,
+    NULL,
+    NULL,
+    NULL,
+    NULL,
+    NULL,
+    (Game16DC80Callback)func_150F088C,
+    (Game16DC80Callback)func_1518A360,
+    (Game16DC80Callback)func_150D7420,
+    (Game16DC80Callback)func_150D74DC,
+    (Game16DC80Callback)func_150D758C,
+    (Game16DC80Callback)func_151BE788,
+    (Game16DC80Callback)func_151BE788,
+    (Game16DC80Callback)func_150FADC8,
+};
+Game16DC80Pair D_8008A074 = { 0x1C, 0x56 };

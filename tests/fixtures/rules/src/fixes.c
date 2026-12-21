@@ -133,3 +133,20 @@ int fix_after_undef(void) {
     return 1;
 }
 #endif
+
+/* ROM-evidenced forms (ruling of 2026-12-17) are exempt with a note. */
+int fix_rom_evidence(int *size, int flag) {
+    // rom-evidence: the ROM reloads and re-stores the field
+    *size = *size;
+    if (flag) { // rom-evidence: the ROM performs this test
+    }
+    return *size;
+}
+
+/* The same forms without a note stay R17. */
+int fix_rom_evidence_missing(int *size, int flag) {
+    *size = *size;
+    if (flag) {
+    }
+    return *size;
+}

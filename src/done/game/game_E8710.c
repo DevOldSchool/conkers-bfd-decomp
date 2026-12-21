@@ -100,11 +100,6 @@ typedef struct GameE8710Packet {
 f32 func_150ADA68(void);
 void *func_15132A4C(void *, s32, s32, s32, u8, s32);
 
-extern const f32 D_8009FE7C;
-extern const f32 D_8009FE80;
-extern const f32 D_8009FE84;
-extern const f32 D_8009FE88;
-extern const f32 D_8009FE8C;
 
 s32 func_150BB498(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4,
                  s32 arg5, s32 arg6, s32 arg7, s32 arg8, s32 arg9,
@@ -126,7 +121,7 @@ s32 func_150BB498(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4,
     packet.field28 = arg2;
     packet.field2C = arg3;
     packet.field30 = arg4;
-    packet.field4 = D_8009FE7C;
+    packet.field4 = 0.2f;
     spBE = (func_150ADA20() % 13U) - 0x34;
     spB0 = func_151423D8((u8)(spBE - 0x40));
     spAC = func_151423D8((u8) spBE);
@@ -139,9 +134,9 @@ s32 func_150BB498(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4,
     packet.field44 = 0.0f;
     packet.field48 = (func_150ADA68() * 50.0f) + -25.0f;
     packet.field54 = (func_150ADA20() % 68U) + 0x26;
-    packet.field4C = func_150ADA68() * D_8009FE80 + D_8009FE84;
+    packet.field4C = func_150ADA68() * -0.1f + -0.3f;
     packet.field0 = 1.0f;
-    temp_fv1 = (func_150ADA68() * D_8009FE88) + D_8009FE8C;
+    temp_fv1 = (func_150ADA68() * 18.800001f) + 5.6f;
     packet.field56 = 0x1F;
     packet.field58 = 0;
     packet.field5C = 0;

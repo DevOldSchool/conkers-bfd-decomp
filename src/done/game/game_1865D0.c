@@ -56,7 +56,11 @@ s32 func_15159230(void *arg0, void *arg1, u8 arg2) {
     }
     return var_v1;
 }
-extern u16 D_8008B040;
+/* This unit's complete .data section, one half-word at 0x8008B040 plus
+ * alignment to 0x8008B050.
+ * Evidence: docs/evidence/data-layout/game_unit_data.md
+ */
+u16 D_8008B040 = 0x3B3C;
 
 s32 func_151592B8(void *arg0, u8 arg1) {
     s32 var_v1;
@@ -179,7 +183,7 @@ u8 func_1515942C(void *arg0, s16 arg1, s16 arg2, s16 arg3, s16 arg4, s16 arg5) {
 }
 u8 func_151596BC(u8 *, s32);
 u8 func_151D8E20(void);
-void func_151DBCBC(s32, f32, u8, s32, f32 *, s32, s32);
+void func_151DBCBC(s32, f32, s16, s32, f32 *, u8, s32);
 s32 func_15046C00(f32 *, u16, f32, u8 *);
 s32 func_1514672C(f32 *);
 extern f32 D_800A63A4;
@@ -751,11 +755,11 @@ typedef struct {
     s32 words[10];
 } Game1865D0Copy40;
 
-typedef struct {
+typedef struct Game1865D0Copy12 {
     s32 words[3];
 } Game1865D0Copy12;
 
-typedef struct {
+typedef struct Game1865D0Arg {
     u8 pad0;
     u8 value1;
     u8 pad2[0xA];

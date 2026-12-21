@@ -55,7 +55,7 @@ extern f32 D_800A2D5C;
 void func_1510E7A4(
     s32 arg0,
     s32 arg1,
-    s32 arg2,
+    f32 *arg2,
     s32 arg3,
     s32 arg4,
     s32 arg5,
@@ -68,7 +68,7 @@ void func_1510E7A4(
     f32 arg12,
     f32 arg13
 ) {
-    func_1510E950(arg0, arg1, 0, arg2, arg3, arg4, arg5, arg6, arg7,
+    func_1510E950(arg0, arg1, 0, (s32)arg2, arg3, arg4, arg5, arg6, arg7,
                   arg8, arg9, (s32)arg10, arg11, arg12, arg13, 0);
 }
 void func_1510E82C(
@@ -88,7 +88,7 @@ void func_1510E82C(
     func_1510E950(arg0, arg1, 0, arg2, arg3, arg4, arg5, arg6, arg7,
                   arg8, arg9, (s32)arg10, arg11, D_800A2D50, D_800A2D54, 0);
 }
-void func_1510E8BC(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, f32 arg6, f32 arg7, f32 arg8, f32 arg9, u16 arg10, s32 arg11, s32 arg12, s32 arg13, s32 arg14) {
+void func_1510E8BC(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, f32 arg6, f32 arg7, f32 arg8, f32 arg9, u16 arg10, s32 arg11, f32 arg12, f32 arg13, s32 arg14) {
     func_1510E950(arg0, arg1, 0, arg2, arg3, arg4, arg5, arg6, arg7, arg8, arg9,
                   (s32)arg10, arg11, D_800A2D58, D_800A2D5C, arg14);
 }
@@ -326,3 +326,10 @@ s32 func_1510FE30(Game13BB20Node *arg0) {
     }
     return 0;
 }
+
+/*
+ * This unit's complete .data section, four flag bytes at 0x80089120 plus
+ * alignment to 0x80089130. game_71820 and game_157840 also use them.
+ * Evidence: docs/evidence/data-layout/game_unit_data.md
+ */
+u8 D_80089120[4] = { 1, 1, 1, 1 };

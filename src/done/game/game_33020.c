@@ -1,11 +1,12 @@
 #include "types.h"
+#include "game_functions.h"
 
 /*
  * Reviewed source unit: src/game/game_33020.c
  * Boundary evidence: docs/evidence/boundaries/game/mapping/game_32F10_33080.md
  */
 
-void func_1509BFB0(s32, s32, s32);
+s32 func_1509BFB0(s32, s32, s32, ...);
 
 void func_15005B70(s32 arg0) {
     s32 var_s0;

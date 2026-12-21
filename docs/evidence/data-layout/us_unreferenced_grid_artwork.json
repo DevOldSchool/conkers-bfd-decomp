@@ -1,0 +1,508 @@
+{
+ "byte_lag_mean_abs_difference": {
+  "1": 57.523,
+  "2": 71.372,
+  "3": 61.703,
+  "4": 17.028,
+  "8": 26.243
+ },
+ "fourth_byte": {
+  "zero": 17323,
+  "full": 18865,
+  "texels": 40960,
+  "share_0_or_255": 0.8835
+ },
+ "other_bytes_share_0_or_255": 0.5128,
+ "vertical_neighbour_distance_per_texel": {
+  "16x64 tmem-swap": 212.89,
+  "16x64 linear": 212.87,
+  "32x32 tmem-swap": 36.38,
+  "32x32 linear": 73.97,
+  "64x16 tmem-swap": 89.59,
+  "64x16 linear": 66.93
+ },
+ "tiles_where_tmem_rows_are_smoother": {
+  "tmem": 37,
+  "tie": 3,
+  "linear": 0
+ },
+ "claimed_seams": [
+  {
+   "grid": "conker-64-portrait",
+   "columns": 4,
+   "rows": 4,
+   "order": "column-major",
+   "confirmed": 23,
+   "undecided": 0,
+   "exceptions": [
+    {
+     "resource": 2443,
+     "direction": "right",
+     "claimed_neighbour": 2447,
+     "rank": 2,
+     "closest": 2451
+    }
+   ]
+  },
+  {
+   "grid": "conker-64-logo",
+   "columns": 8,
+   "rows": 3,
+   "order": "column-major",
+   "confirmed": 26,
+   "undecided": 8,
+   "exceptions": [
+    {
+     "resource": 2466,
+     "direction": "right",
+     "claimed_neighbour": 2469,
+     "rank": 4,
+     "closest": 2457
+    },
+    {
+     "resource": 2474,
+     "direction": "right",
+     "claimed_neighbour": 2477,
+     "rank": 11,
+     "closest": 2442
+    },
+    {
+     "resource": 2475,
+     "direction": "right",
+     "claimed_neighbour": 2478,
+     "rank": 12,
+     "closest": 2459
+    }
+   ]
+  }
+ ],
+ "closest_neighbour_offsets": {
+  "2442..2457 best below neighbour offset": {
+   "+1": 12
+  },
+  "2442..2457 best right neighbour offset": {
+   "+4": 11,
+   "+8": 1
+  },
+  "2458..2481 best below neighbour offset": {
+   "+1": 13
+  },
+  "2458..2481 best right neighbour offset": {
+   "+3": 13,
+   "tie": 2,
+   "-9": 1,
+   "-16": 1,
+   "-20": 1
+  }
+ },
+ "arrangement_alternatives": {
+  "2442..2457 (16)": [
+   {
+    "first": 2442,
+    "columns": 4,
+    "rows": 4,
+    "order": "column-major",
+    "seams": 24,
+    "confirmed": 23,
+    "undecided": 0,
+    "contradicted": 1,
+    "mean_seam_distance": 1060.4
+   },
+   {
+    "first": 2442,
+    "columns": 1,
+    "rows": 16,
+    "order": "column-major",
+    "seams": 15,
+    "confirmed": 12,
+    "undecided": 3,
+    "contradicted": 0,
+    "mean_seam_distance": 649.9
+   },
+   {
+    "first": 2442,
+    "columns": 2,
+    "rows": 8,
+    "order": "column-major",
+    "seams": 22,
+    "confirmed": 13,
+    "undecided": 2,
+    "contradicted": 7,
+    "mean_seam_distance": 3449.1
+   },
+   {
+    "first": 2442,
+    "columns": 8,
+    "rows": 2,
+    "order": "column-major",
+    "seams": 22,
+    "confirmed": 8,
+    "undecided": 4,
+    "contradicted": 10,
+    "mean_seam_distance": 8156.7
+   },
+   {
+    "first": 2442,
+    "columns": 16,
+    "rows": 1,
+    "order": "column-major",
+    "seams": 15,
+    "confirmed": 0,
+    "undecided": 6,
+    "contradicted": 9,
+    "mean_seam_distance": 13516.7
+   },
+   {
+    "first": 2442,
+    "columns": 2,
+    "rows": 8,
+    "order": "row-major",
+    "seams": 22,
+    "confirmed": 0,
+    "undecided": 10,
+    "contradicted": 12,
+    "mean_seam_distance": 12298.6
+   },
+   {
+    "first": 2442,
+    "columns": 8,
+    "rows": 2,
+    "order": "row-major",
+    "seams": 22,
+    "confirmed": 0,
+    "undecided": 10,
+    "contradicted": 12,
+    "mean_seam_distance": 13773.1
+   },
+   {
+    "first": 2442,
+    "columns": 4,
+    "rows": 4,
+    "order": "row-major",
+    "seams": 24,
+    "confirmed": 0,
+    "undecided": 12,
+    "contradicted": 12,
+    "mean_seam_distance": 14137.9
+   }
+  ],
+  "2458..2481 (24)": [
+   {
+    "first": 2458,
+    "columns": 8,
+    "rows": 3,
+    "order": "column-major",
+    "seams": 37,
+    "confirmed": 26,
+    "undecided": 8,
+    "contradicted": 3,
+    "mean_seam_distance": 1651.2
+   },
+   {
+    "first": 2458,
+    "columns": 1,
+    "rows": 24,
+    "order": "column-major",
+    "seams": 23,
+    "confirmed": 13,
+    "undecided": 10,
+    "contradicted": 0,
+    "mean_seam_distance": 1051.9
+   },
+   {
+    "first": 2458,
+    "columns": 2,
+    "rows": 12,
+    "order": "column-major",
+    "seams": 34,
+    "confirmed": 13,
+    "undecided": 14,
+    "contradicted": 7,
+    "mean_seam_distance": 3467.5
+   },
+   {
+    "first": 2458,
+    "columns": 3,
+    "rows": 8,
+    "order": "column-major",
+    "seams": 37,
+    "confirmed": 12,
+    "undecided": 18,
+    "contradicted": 7,
+    "mean_seam_distance": 6250.0
+   },
+   {
+    "first": 2458,
+    "columns": 4,
+    "rows": 6,
+    "order": "column-major",
+    "seams": 38,
+    "confirmed": 13,
+    "undecided": 13,
+    "contradicted": 12,
+    "mean_seam_distance": 3748.3
+   },
+   {
+    "first": 2458,
+    "columns": 6,
+    "rows": 4,
+    "order": "column-major",
+    "seams": 38,
+    "confirmed": 10,
+    "undecided": 18,
+    "contradicted": 10,
+    "mean_seam_distance": 7049.0
+   },
+   {
+    "first": 2458,
+    "columns": 12,
+    "rows": 2,
+    "order": "column-major",
+    "seams": 34,
+    "confirmed": 7,
+    "undecided": 16,
+    "contradicted": 11,
+    "mean_seam_distance": 8241.1
+   },
+   {
+    "first": 2458,
+    "columns": 2,
+    "rows": 12,
+    "order": "row-major",
+    "seams": 34,
+    "confirmed": 0,
+    "undecided": 23,
+    "contradicted": 11,
+    "mean_seam_distance": 12188.6
+   },
+   {
+    "first": 2458,
+    "columns": 24,
+    "rows": 1,
+    "order": "column-major",
+    "seams": 23,
+    "confirmed": 0,
+    "undecided": 11,
+    "contradicted": 12,
+    "mean_seam_distance": 13069.9
+   },
+   {
+    "first": 2458,
+    "columns": 8,
+    "rows": 3,
+    "order": "row-major",
+    "seams": 37,
+    "confirmed": 0,
+    "undecided": 23,
+    "contradicted": 14,
+    "mean_seam_distance": 12224.2
+   },
+   {
+    "first": 2458,
+    "columns": 12,
+    "rows": 2,
+    "order": "row-major",
+    "seams": 34,
+    "confirmed": 0,
+    "undecided": 19,
+    "contradicted": 15,
+    "mean_seam_distance": 12485.5
+   },
+   {
+    "first": 2458,
+    "columns": 3,
+    "rows": 8,
+    "order": "row-major",
+    "seams": 37,
+    "confirmed": 0,
+    "undecided": 21,
+    "contradicted": 16,
+    "mean_seam_distance": 13728.5
+   },
+   {
+    "first": 2458,
+    "columns": 6,
+    "rows": 4,
+    "order": "row-major",
+    "seams": 38,
+    "confirmed": 0,
+    "undecided": 22,
+    "contradicted": 16,
+    "mean_seam_distance": 13089.2
+   },
+   {
+    "first": 2458,
+    "columns": 4,
+    "rows": 6,
+    "order": "row-major",
+    "seams": 38,
+    "confirmed": 0,
+    "undecided": 18,
+    "contradicted": 20,
+    "mean_seam_distance": 8891.0
+   }
+  ],
+  "2442..2481 (40, one grid)": [
+   {
+    "first": 2442,
+    "columns": 1,
+    "rows": 40,
+    "order": "column-major",
+    "seams": 39,
+    "confirmed": 25,
+    "undecided": 14,
+    "contradicted": 0,
+    "mean_seam_distance": 870.3
+   },
+   {
+    "first": 2442,
+    "columns": 10,
+    "rows": 4,
+    "order": "column-major",
+    "seams": 66,
+    "confirmed": 33,
+    "undecided": 22,
+    "contradicted": 11,
+    "mean_seam_distance": 4593.5
+   },
+   {
+    "first": 2442,
+    "columns": 2,
+    "rows": 20,
+    "order": "column-major",
+    "seams": 58,
+    "confirmed": 24,
+    "undecided": 23,
+    "contradicted": 11,
+    "mean_seam_distance": 4722.1
+   },
+   {
+    "first": 2442,
+    "columns": 5,
+    "rows": 8,
+    "order": "column-major",
+    "seams": 67,
+    "confirmed": 25,
+    "undecided": 26,
+    "contradicted": 16,
+    "mean_seam_distance": 6249.6
+   },
+   {
+    "first": 2442,
+    "columns": 4,
+    "rows": 10,
+    "order": "column-major",
+    "seams": 66,
+    "confirmed": 22,
+    "undecided": 27,
+    "contradicted": 17,
+    "mean_seam_distance": 5782.4
+   },
+   {
+    "first": 2442,
+    "columns": 8,
+    "rows": 5,
+    "order": "column-major",
+    "seams": 67,
+    "confirmed": 19,
+    "undecided": 28,
+    "contradicted": 20,
+    "mean_seam_distance": 6856.9
+   },
+   {
+    "first": 2442,
+    "columns": 20,
+    "rows": 2,
+    "order": "column-major",
+    "seams": 58,
+    "confirmed": 15,
+    "undecided": 22,
+    "contradicted": 21,
+    "mean_seam_distance": 7929.1
+   },
+   {
+    "first": 2442,
+    "columns": 40,
+    "rows": 1,
+    "order": "column-major",
+    "seams": 39,
+    "confirmed": 0,
+    "undecided": 18,
+    "contradicted": 21,
+    "mean_seam_distance": 12906.6
+   },
+   {
+    "first": 2442,
+    "columns": 2,
+    "rows": 20,
+    "order": "row-major",
+    "seams": 58,
+    "confirmed": 0,
+    "undecided": 35,
+    "contradicted": 23,
+    "mean_seam_distance": 12314.6
+   },
+   {
+    "first": 2442,
+    "columns": 20,
+    "rows": 2,
+    "order": "row-major",
+    "seams": 58,
+    "confirmed": 0,
+    "undecided": 29,
+    "contradicted": 29,
+    "mean_seam_distance": 12667.9
+   },
+   {
+    "first": 2442,
+    "columns": 8,
+    "rows": 5,
+    "order": "row-major",
+    "seams": 67,
+    "confirmed": 0,
+    "undecided": 37,
+    "contradicted": 30,
+    "mean_seam_distance": 12703.5
+   },
+   {
+    "first": 2442,
+    "columns": 5,
+    "rows": 8,
+    "order": "row-major",
+    "seams": 67,
+    "confirmed": 0,
+    "undecided": 36,
+    "contradicted": 31,
+    "mean_seam_distance": 12193.4
+   },
+   {
+    "first": 2442,
+    "columns": 10,
+    "rows": 4,
+    "order": "row-major",
+    "seams": 66,
+    "confirmed": 0,
+    "undecided": 33,
+    "contradicted": 33,
+    "mean_seam_distance": 11629.9
+   },
+   {
+    "first": 2442,
+    "columns": 4,
+    "rows": 10,
+    "order": "row-major",
+    "seams": 66,
+    "confirmed": 0,
+    "undecided": 32,
+    "contradicted": 34,
+    "mean_seam_distance": 10734.0
+   }
+  ]
+ },
+ "second_frame_of_preceding_grid_5x6": {
+  "confirmed": 16,
+  "undecided": 17,
+  "contradicted": 16
+ },
+ "interior_line_mean_distance": 1183.9
+}

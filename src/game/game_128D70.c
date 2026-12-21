@@ -13,7 +13,7 @@
 
 #pragma GLOBAL_ASM("asm/nonmatchings/game_128D70/func_150FB8C0.s")
 /* Call context: func_151C3B0C: unique active project prototype */
-void func_151C3B0C(void *, f32, f32, f32, f32, s32, s32, s32);
+void func_151C3B0C(void *, f32, f32, f32, f32, u8, u8, u8);
 
 void func_150FC368(void *arg0) {
     u8 var_v0;

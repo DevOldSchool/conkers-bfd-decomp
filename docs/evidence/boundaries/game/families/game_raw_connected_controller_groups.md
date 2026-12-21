@@ -72,6 +72,25 @@ delay slot and one preserved padding word. The next range begins a distinct
 entry at `0x6A5F0`. The call distribution and shared custom state support a
 controller/helper working unit; finer historical subdivisions remain possible.
 
+#### `-Olimit` evidence
+
+The unit carries `/* CONKER_COMPILE_WITH: -Olimit 2000 */`. At the pinned
+flags (default limit 1000), `uopt` prints for the C `func_15065A5C`:
+
+```text
+uopt: Warning: func_15065A5C: this procedure not optimized because it
+      exceeds size threshold; to optimize this procedure, use -Olimit option
+      with value >= 1373.
+```
+
+and emits 5,824 unoptimised instructions with 1,623 stack loads and stores.
+The reference is optimised: 4,837 instructions, a 0x158-byte frame and
+`$s0`-`$s3` holding the actor, `desired`, `pressed` and the animation across
+the 66-case switch. With the directive the function matches the ROM; limits
+1373, 2000 and 5000 produce identical code. The unit's 18 other functions
+compile byte-identically with and without the directive, both before and after
+this match.
+
 ### `game_E4070.c`
 
 `150B6BC0` selects a state using byte `800D9890` and a ten-way jump
@@ -121,6 +140,10 @@ Final `151EEFF0` clears `800E9D00`, also used by `151EE184`; it returns
 before the preserved zero padding through `0x1EF040`. Its exact historical
 ownership is weaker than the dispatcher/core connection. The reviewed
 extent retains that raw tail without assigning a filename or matching credit.
+Since round-40 the sixteen zero words at `0x151EF000` are their own retained
+span, `func_151EF000`, and `func_151EEFF0` is the 0x10-byte function; see
+[the zero-padding split](../mapping/game_terminal_zero_padding_split.md).
+The unit's extent is unchanged.
 This is a game state/rendering group, not a stock library identity.
 
 ## Boundary and integration checks
@@ -199,6 +222,28 @@ Range SHA-1: `6ea9280417cd3155388d9b1242e99d65258acd1e`. Spans include preserved
 | `func_15064A14` | `0x180` |
 | `func_15064B94` | `0xec8` |
 | `func_15065A5C` | `0x4b94` |
+
+#### Raised `-Olimit` (`func_15065A5C`)
+
+The unit carries `/* CONKER_COMPILE_WITH: -Olimit 2000 */` (maintainer ruling 2026-12-17).
+
+- At the pinned flags (`-O2 -g3 -mips2`, default `-Olimit 1000`) IDO 5.3 reports, for the typed draft of
+  `func_15065A5C`:
+
+  ```text
+  uopt: Warning: func_15065A5C: this procedure not optimized because it
+        exceeds size threshold; to optimize this procedure, use -Olimit option
+        with value >= 1362.
+  ```
+
+  The unoptimised object reloads `arg0` and its other locals from the stack at every use (frame 0x3C8 for
+  that draft) and every switch case comes out 20-40% larger than the ROM.
+- The ROM code is optimised: the prologue saves `$s0`-`$s3` and `$ra` (`addiu sp,sp,-0x158`), keeps `arg0` in `$s0`
+  (`or $s0, $a0, $zero` at 0x15065A74) and the flags argument in `$s2`, and the switch cases read fields
+  straight from `$s0` (for example `lw $v1, 0x31C($s0)` in case 4).
+- With `-Olimit 2000` the warning disappears and the same draft compiles optimised with the frame exactly 0x158.
+- The other 18 members are below the default threshold: `./conker probe --unit` with the directive reports
+  all of them identical.
 
 ### `src/game/game_E4070.c`
 

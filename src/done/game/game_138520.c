@@ -7,7 +7,6 @@
 
 void func_151EF954(void *, f32, f32, f32, f32, f32, f32, f32);
 
-extern f32 D_800A2C20;
 extern f32 D_800D3670;
 extern f32 D_800D9B1C;
 extern f32 D_800D9B20;
@@ -21,12 +20,11 @@ void func_1510B070(s32 arg0) {
     D_800D9B1C = (f32)D_800DD2F4;
     D_800D3670 = 100.0f - D_800D9B1C;
     func_151EF954(&D_800D9B28, -*(f32 *)((u8 *)D_800BE628 + 0xC), *(f32 *)((u8 *)D_800BE628 + 0xC),
-                  -*(f32 *)((u8 *)D_800BE628 + 0x10), *(f32 *)((u8 *)D_800BE628 + 0x10), 1.0f, D_800A2C20, 1.0f);
+                  -*(f32 *)((u8 *)D_800BE628 + 0x10), *(f32 *)((u8 *)D_800BE628 + 0x10), 1.0f, 10000.0f, 1.0f);
 }
 f32 func_15047C00(f32);
 f32 func_15047D60(f32);
 void func_1510B5F8(s32, void *, f32, f32, f32, f32, f32);
-extern f32 D_800A2C24, D_800A2C28;
 extern f32 D_800C3648, D_800C364C, D_800C3650;
 
 void func_1510B128(s32 arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4) {
@@ -44,12 +42,12 @@ void func_1510B128(s32 arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4) {
         f32 cosine;
         f32 projection;
 
-        angle = *(f32 *)(D_800BE628 + offset + 0x74) * D_800A2C24;
+        angle = *(f32 *)(D_800BE628 + offset + 0x74) * 0.008726646f;
         cosine = func_15047C00(angle);
         projection = (cosine * *(f32 *)(D_800BE628 + offset + 0xC)) / func_15047D60(angle);
         *(f32 *)(D_800BE628 + offset + 0x1C) = *(f32 *)(D_800BE628 + offset + 0x14) * projection *
                                                 *(f32 *)(D_800BE628 + offset + 0x7C) * arg3;
-        angle = *(f32 *)(D_800BE628 + offset + 0x78) * D_800A2C28;
+        angle = *(f32 *)(D_800BE628 + offset + 0x78) * 0.008726646f;
         cosine = func_15047C00(angle);
         projection = (cosine * *(f32 *)(D_800BE628 + offset + 0x10)) / func_15047D60(angle);
         *(f32 *)(D_800BE628 + offset + 0x20) = *(f32 *)(D_800BE628 + offset + 0x18) * projection *
@@ -74,7 +72,7 @@ void func_1510B128(s32 arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4) {
 }
 void func_1510B128(s32, f32, f32, f32, f32);
 extern f32 D_800D9AC0[];
-extern s8 D_800D9AF0;
+extern u8 D_800D9AF0;
 extern s32 D_80082FA0;
 
 void func_1510B32C(s32 arg0, f32 arg1, f32 arg2, f32 arg3) {
@@ -100,7 +98,7 @@ void func_1510B3B0(void) {
 }
 void func_1510B5F8(s32, void *, f32, f32, f32, f32, f32);
 extern f32 D_800D9AF8[];
-extern s8 D_800D9B18;
+extern u8 D_800D9B18;
 
 void func_1510B458(s32 arg0, f32 arg1, f32 arg2) {
     s32 temp_v1;

@@ -64,6 +64,10 @@ osGetTime = 0x10024F40;
 osClockRate = 0x8002BD10;
 __ll_mul = 0x10026968;
 __ull_div = 0x10026868;
+/* IDO 64-bit shift helpers, called from game C that shifts a u64 with the
+ * operator; same ll.o as __ull_div/__ll_mul (scripts/linked_aliases.py). */
+__ull_rshift = 0x10026800;
+__ll_lshift = 0x100268A4;
 osCreateMesgQueue = 0x10023790;
 osSetTimer = 0x10024A40;
 __osPackRequestData = 0x10025608;
@@ -86,10 +90,10 @@ SECTIONS
 {
     /* The initialized seed lives in the separately preserved RZIP game-data
      * payload at offset 0xEE50. All 16 bytes match random.o .data. INFO binds
-     * its section-relative relocations and retains the linked bytes for the
-     * GAME data image (scripts/link_game_data.py) without adding data to the
-     * code image. Placements inside that image are INFO; the main-bound
-     * sections below stay NOLOAD.
+     * its section-relative relocations in the code link without adding data
+     * to the code image; the GAME data link (scripts/game_data_link.py)
+     * allocates it in the GAME data image. Placements inside that image are
+     * INFO; the main-bound sections below stay NOLOAD.
      */
     .sdk_random_data 0x80091970 (INFO) :
     {

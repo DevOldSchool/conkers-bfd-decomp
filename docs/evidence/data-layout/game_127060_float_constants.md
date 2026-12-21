@@ -22,4 +22,21 @@
 
 `0.5f`, `160.0f`, `95.0f`, `100.0f` and `1.0f` are built with `lui`. The raw function was never matched before; with these literals and local spark, glow and event records it is `CURRENT (0)`. ROM SHA1 is `4cbadd3c4e0729dec46af64ad018050eada4f47a`; game-data base 0x80082B20.
 
-The generated `game_127060.o` has 0x40 bytes of `.rodata` with no data relocations: the `func_150F9BB0` words at object offset 0, the `func_150FB188` word at object offset 0x34 and 8 zero alignment bytes. Between the two ROM ranges lie `0x800A1D94..0x800A1DBF` (`3FA72B03` .. `3E3851EC`), read through externs by other members (`D_800A1D94`, `D_800A1DB8`, `D_800A1DBC`) and raw functions; the game-data archive still supplies them. `scripts/split_game_rodata.py` therefore cuts the object pool into `.rodata.127060_0` (0x34 bytes) and `.rodata.127060_34` (0x4 bytes), and `config/game/us-rodata.ld` maps them as INFO sections at `0x800A1D60` and `0x800A1DC0` with exact extent assertions and per-range base symbols, as described in [game rodata literal sub-pools](game_rodata_literal_sub_pools.md). `config/data/us.json` records both owners. No reference assembly, compiler flag or verifier change is involved.
+`func_150FA520` spawns a spray, a splash and a drop. Its raw HI16/LO16 pairs in `asm/nonmatchings/game_127060/func_150FA520.s` address 8 words at 0x800A1D98..0x800A1DB7 in first-use order:
+
+| Address | Word | Literal |
+| --- | --- | --- |
+| `0x800A1D98` | `407851EB` | 3.8799999f |
+| `0x800A1D9C` | `3F31A9FC` | 0.694f |
+| `0x800A1DA0` | `3EE66667` | 0.45000002f |
+| `0x800A1DA4` | `415E6667` | 13.900001f |
+| `0x800A1DA8` | `BFA20C4A` | -1.266f |
+| `0x800A1DAC` | `3EEE978E` | 0.46600002f |
+| `0x800A1DB0` | `3E99999A` | 0.3f |
+| `0x800A1DB4` | `44AB2DC2` | 1369.4299f |
+
+With these literals and local spray, splash and drop records the raw function is `CURRENT (0)` (round-32).
+
+`func_150FA1B8` loads `0x800A1D94` (`3FA72B03`, 1.3060001f) through one HI16/LO16 pair at 0x150FA3C8/0x150FA3D0, and `func_150FAAEC` loads `0x800A1DB8` (`3DA3D70B`, 0.080000006f) and `0x800A1DBC` (`3E3851EC`, 0.18f). With those literals both functions are `CURRENT (0)` (`func_150FA1B8` was the last raw member of the unit), and the unit's literal words now tile `0x800A1D60..0x800A1DC3` without a gap, in function order: `func_150F9BB0` (0x34 bytes), `func_150FA1B8` (0x4), `func_150FA520` (0x20), `func_150FAAEC` (0x8) and `func_150FB188` (0x4).
+
+The generated `game_127060.o` therefore has one contiguous 0x64-byte literal pool with no data relocations, followed by zero alignment bytes. The earlier sub-pool split in `scripts/split_game_rodata.py` is removed: `config/game/us-rodata.ld` maps the whole object `.rodata` as one INFO section at `0x800A1D60` with an exact 0x64 extent assertion, and `config/data/us.json` records one owner. No reference assembly, compiler flag or verifier change is involved.

@@ -7,7 +7,7 @@
  */
 
 s32 func_150859AC(s16, s16);
-s32 func_1509BE40(s32, s32, s32, s32);
+s32 func_1509BE40(s32, s32, s32, ...);
 
 void func_15107FE0(void *arg0) {
     u8 *state;

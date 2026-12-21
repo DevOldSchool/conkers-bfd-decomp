@@ -1,4 +1,5 @@
 #include "types.h"
+#include "game_functions.h"
 
 /*
  * Reviewed source unit: src/game/game_1A1E50.c
@@ -100,3 +101,44 @@ Game1A1E50DisplayCommand *func_15174B48(Game1A1E50DisplayCommand *arg0, s32 arg1
     GAME1A1E50_MATRIX(arg0++);
     return arg0;
 }
+
+/*
+ * This unit's complete .data section, 0x8008CD00-0x8008CD84 plus end-of-object padding to 0x8008CD90.
+ * Evidence: docs/evidence/data-layout/game_unit_data.md
+ * game_3B920, game_BC510 and effects/sight read D_8008CD00 and keep their extern.
+ */
+u8 D_8008CD00 = 0;
+void (*D_8008CD04[])(s32) = {
+    NULL,
+    func_150D82B0,
+    func_150BEF70,
+    func_150EA8E0,
+    func_150DEC90,
+    func_150B6BC0,
+    func_150CEF60,
+    func_150DF920,
+    func_150C79BC,
+    func_150C84F4,
+    func_15100340,
+    func_150DE320,
+    NULL,
+    func_1510AA20,
+    func_150D0730,
+    func_15103690,
+    func_150FCFB0,
+    func_150FDD10,
+    func_150F568C,
+    func_150D0E90,
+    func_150CF578,
+    func_150F5310,
+    func_150F2A60,
+    func_150B003C,
+    func_150D7630,
+    func_150F20F0,
+    func_150F51E8,
+};
+/* Unreferenced by native code: one zero word. */
+s32 D_8008CD70[] = { 0 };
+/* Index 0 means no callback, so each table has at least two entries. */
+Game1A1E50Callback D_8008CD74[] = { NULL, NULL };
+Game1A1E50Callback D_8008CD7C[] = { NULL, NULL };

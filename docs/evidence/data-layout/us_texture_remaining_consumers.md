@@ -44,6 +44,11 @@ these unused descriptor entries:
 
 This does not exclude another CPU consumer or runtime command mutation. The
 sizes and descriptor dimensions alone do not establish an image format.
+Round 44 credits 944, 1938 and 1973 as storage contracts under the maintainer
+ruling of 2026-12-20: the format comes from the landed CI8 or padded-row
+storage guards plus image review, the descriptor only corroborates the
+geometry ([referenced-remainder record](us_texture_referenced_sources.md)).
+4599 and 7717 stay raw.
 
 ## Resource 3775 and source-plane offsets
 
@@ -114,6 +119,10 @@ seven opcode-13 texture commands:
 
 None selects index 1 or 2, which would identify resources 4197 and 4196.
 This is a stored-command census, not proof that every listed command executes.
+Round 44 credits 4196 and 4197 as CI8 32x32 storage contracts under the
+maintainer ruling of 2026-12-20
+([referenced-remainder record](us_texture_referenced_sources.md)); the table
+still selects neither, and it supplies no format.
 
 The reviewed native queue forwards command pointers rather than manufacturing
 new opcode-13 packets. Track processor `150242F8` calls insertion routine

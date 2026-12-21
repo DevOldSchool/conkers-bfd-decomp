@@ -13,13 +13,12 @@ typedef struct Game115D70State {
 
 f32 func_150ADA68(void);
 void func_150E8930();
-extern f32 D_800A1378;
 extern f32 D_800BE9A4;
 
 void func_150E88C0(Game115D70State *arg0) {
     arg0->timer_28 -= D_800BE9A4;
     if (arg0->timer_28 < 0.0f) {
-        arg0->timer_28 = (func_150ADA68() * D_800A1378) + 201.0f;
+        arg0->timer_28 = (func_150ADA68() * 337.0f) + 201.0f;
         func_150E8930(arg0);
     }
 }
@@ -42,7 +41,7 @@ extern Game115D70Pair D_80088A80;
 extern u8 D_800BE9EB;
 extern s32 D_800DCDC4;
 void func_15169260(Game115D70Pair *, s32, s32, u8);
-void func_15164F0C(u8, u8, void *, u8, s32);
+void *func_15164F0C(u8, u8, void *, u8, s32);
 void *func_151D8868(Game115D70Spawn *, s32, u8, s32);
 void func_150E8A80(void);
 void func_150E90DC(void);
@@ -75,3 +74,9 @@ void func_150E8930(void) {
     func_10010F30(0x4CD, 0x5DC0, 0x40,
                    (s16)(0x200 - (func_150ADA20() & 0x400)), 0);
 }
+
+/*
+ * This unit's complete .data section, 0x80088A80-0x80088A88 plus end-of-object padding to 0x80088A90.
+ * Evidence: docs/evidence/data-layout/game_unit_data.md
+ */
+Game115D70Pair D_80088A80 = { 25, 72 };

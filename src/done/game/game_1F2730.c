@@ -15,7 +15,7 @@ s32 func_1514654C(void *, s32, s32, void **, void **, s32);
 void *func_1503195C(void *, s32, s32);
 void func_151C56A4(void *, u8, s32);
 void func_151C5588(s32, s32, s16, u8, s32);
-s32 func_151C229C(f32 *, f32 *, s32, s32, u8, s32, f32, f32, f32, f32, f32, u8, void *, u8, u8, u8, u8, u8, u8, s8, s32, f32, u8, s8, s32, u8, s32);
+s32 func_151C229C(f32 *, f32 *, s32, s32, u8, void *, f32, f32, f32, f32, f32, u8, void *, u8, u8, u8, u8, u8, u8, s8, s32, f32, u8, s8, s32, u8, s32);
 f32 func_150ADA68(void);
 extern s32 D_800AAA90;
 extern u8 D_800AAAA8[];
@@ -152,8 +152,8 @@ typedef struct {
 s32 func_15137C64(void *, Vec3f *, Vec3f *, Vec3f *, Vec3f *, s32, s32, s32);
 void func_151DC034(void *, f32, u8, s16, u8, u8, s32);
 void *func_151DA6F8(void *, Vec3f *, f32, s16, u8, f32, s32, u8, f32, f32, u8, u8, s32, s16, s16, s32, u8, s32);
-void func_151D9014(f32 *, f32 *, s32, f32, s32, s32, f32, s32, f32,
-                   f32, s32, s32, s32, s32, u8, s32);
+void *func_151D9014(f32 *, f32 *, u8, f32, s16, s32, f32, u8, f32,
+                   f32, u8, s32, u8, u8, u8, s32);
 void func_15143794(s16, s16, f32, void *);
 void *func_10022EC0(void *, const void *, u32);
 

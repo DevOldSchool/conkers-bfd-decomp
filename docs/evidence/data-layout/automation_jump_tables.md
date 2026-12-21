@@ -106,6 +106,34 @@ complete relocation coverage, exact instruction addends and reviewed references.
 Each linker section retains an exact size assertion. Clean batch verification
 remains required after applying the mapping.
 
+## Round-34 table from func_1514306C
+
+The raw dispatch of `func_1514306C` subtracts 1 from its `u8` selector,
+checks the unsigned index against six and loads `jtbl_800A562C_game` at unit
+text offsets 0x171C/0x1724 (0x1514308C/0x15143094). The ROM entries at
+0x800A562C are 0x151430B8, 0x151430C0, 0x151430AC, 0x151430A0, 0x151430D4 and
+0x151430DC, so selectors 1-4 reach the zero, `D_80091564[arg1]`, `D_80091514`
+and `D_800915B0` blocks; the C lists the cases in body order (4, 3, 1, 2, 5, 6).
+The word at 0x800A5644 is not part of this object.
+
+The compiler places the new six-entry table between the `func_15141CC0` and
+`func_151441A4` tables. The object `.rodata` is 0x2C0 bytes of payload with no
+alignment bytes:
+
+| Object offset | Size | Runtime address | HI16 / LO16 instruction sites |
+| --- | --- | --- | --- |
+| 0x0 | 0xB4 | 0x800A5218 | 0x2B8 / 0x2C0 |
+| 0xB4 | 0x164 | 0x800A52CC | 0x2D8 / 0x2E0 |
+| 0x218 | 0x40 | 0x800A5430 | 0x3B4 / 0x3BC |
+| 0x258 | 0x18 | 0x800A562C | 0x171C / 0x1724 |
+| 0x270 | 0x14 | 0x800A5648 | 0x284C / 0x2854 |
+| 0x284 | 0x38 | 0x800A565C | 0x29A0 / 0x29A8 |
+| 0x2BC | 0x4 | 0x800A56A0 | `func_1514470C` literal pool |
+
+Existing runtime addresses are unchanged; the last three ranges move from
+object offsets 0x258, 0x26C and 0x2A4. Each linker section keeps an exact size
+assertion.
+
 ## October 18 game_B4080 switch recovery
 
 Activating `func_15089BC0` adds its eight-entry table before the two existing
@@ -211,3 +239,29 @@ accepted source declares the `group` local inside each case block
 `-O2 -g3`, so the end of a block that declares a local emits a block-end label,
 which keeps the last `sw` out of the following `b` delay slot. No label,
 unused local or other no-op construct remains.
+
+## func_15081E78 table and literal in game_AEB40
+
+`func_15081E78` dispatches its `switch (arg2)` for type-1 hits through the
+17-word `jtbl_8009CBE4_game` (0x8009CBE4..0x8009CC27) and loads its only
+literal, 182.04445f (`43360B61`), from 0x8009CC28. 0x8009CC2C is zero and
+0x8009CC30..0x8009CC3F hold other words outside this object. The compiled
+object `.rodata` grows from 0x190 to 0x1E0: the new table at offset 0, the
+literal at 0x44, then the unchanged `func_150829D8` and `func_15083384`
+tables at 0x48 and 0x15C, and 0xC zero alignment bytes. Mapping the object at
+one base would misplace the existing tables, so `scripts/split_game_rodata.py`
+now splits `game_AEB40`:
+
+| Object offset | Size | Runtime address | Kind / integrated HI16 / LO16 sites |
+| --- | --- | --- | --- |
+| 0x0 | 0x44 | 0x8009CBE4 | table, 0x850 / 0x858 |
+| 0x44 | 0x4 | 0x8009CC28 | pool (func_15081E78) |
+| 0x48 | 0x114 | 0x8009CC40 | table, 0x138C / 0x1394 (unchanged address) |
+| 0x15C | 0x78 | 0x8009CD54 | table, 0x1D14 / 0x1D1C (unchanged address) |
+
+The ROM words of the new table are `15081F04 1508202C 1508202C 15081F50
+15081EFC 15081F0C 1508202C 15081FF4 15081FF4 15081F14 15081F1C 15081F24
+1508202C 1508202C 1508202C 1508202C 15081EF4`; each relocated object word
+differs by the unit text base 0x15081690. `verify_game_rodata.py` matched all
+four linked sections against the US ROM in the round-32 integrated build.
+`D_8009CBE0` (9999999.0f) stays an extern owned by `func_15081690`.

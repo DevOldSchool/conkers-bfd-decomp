@@ -1,5 +1,9 @@
 #include "types.h"
 #include "game_functions.h"
+#ifndef F3DEX_GBI_2
+#define F3DEX_GBI_2
+#endif
+#include <PR/mbi.h>
 
 /*
  * Reviewed source unit: src/game/game_15D730.c
@@ -705,3 +709,177 @@ void *func_15131EE4(void *arg0, f32 arg1, u8 arg2, s32 arg3) {
     }
     return result;
 }
+
+extern Mtx D_80089470;
+typedef s32 (*Game15D730Update)(Game15D730Particle *, Vec3f *);
+typedef void (*Game15D730Kill)(Game15D730Particle *);
+typedef s32 (*Game15D730Spawn)(Game15D730Particle *, s16);
+typedef void (*Game15D730Hook)(void);
+typedef s32 (*Game15D730Landing)();
+
+s32 func_151A483C(u8 *, s32);
+s32 func_151A4900(u8 *, s32);
+s32 func_150BB260(f32 *, s32);
+u8 func_15159594(u8 *, s32);
+u8 func_151596BC(u8 *, s32);
+s32 func_151DB97C(void *, s32);
+s32 func_151AFEA4(void *, s32);
+s32 func_150CBCE0(void *, s32);
+s32 func_150CC8D4(void *, s32);
+s32 func_150CAC28(void *, s32);
+s32 func_151025F4(u8 *, s32);
+s32 func_1515A11C(u8 *, s32);
+s32 func_15192308(s32, s32);
+s32 func_15192358(s32, s32);
+s32 func_1519257C(s32, s32);
+void func_151A2960(u8 *, s32);
+s32 func_151045F4(s32, s32);
+void func_151BD79C(u8 *, s32);
+s32 func_1515A60C(u8 *, s32);
+u8 func_1515A78C(u8 *, s32);
+s32 func_150AF6E4(s32, s32);
+void func_151B8BE0(void *, void *);
+s32 func_15108658(u8 *, s32);
+s32 func_150E8824(s32, s32);
+s32 func_150D6CC4(u8 *, s32);
+s32 func_150D6F0C(u8 *, s32);
+s32 func_151D4D04(s32, s32);
+s32 func_151D93F4(s32, s32);
+s32 func_151D9534(u8 *, s32);
+s32 func_150DA628(s32, s32);
+s32 func_150F0E48(u8 *, s32);
+void func_150C1198(u8 *);
+s32 func_1510281C(void *, s16);
+s32 func_15102884(void *, s32);
+s32 func_15104620(s32, s32);
+void func_15101288(u8 *);
+void func_15101328(u8 *);
+void func_151D0F08(void *);
+void func_151012B0(u8 *);
+void func_15101350(u8 *);
+void func_151D0F34(void *);
+void func_151BE558(void *, void *, u8);
+void func_150D6E60(void *, void *, u8);
+void func_150D7068(void *, void *, u8);
+void func_150F1020(void *, void *, u8);
+
+/*
+ * This unit's complete .data section, 0x80089700-0x800898A4 plus end-of-object
+ * padding to 0x800898B0: two display lists that native code does not reference
+ * (the records at 0x8008BD60, 0x8008C310 and 0x8008C54C, which carry this
+ * unit's callbacks, point at them) and the particle callback tables.
+ * Evidence: docs/evidence/data-layout/game_unit_data.md
+ */
+Gfx D_80089700[] = {
+    gsDPPipeSync(),
+    gsSPMatrix(&D_80089470, G_MTX_MODELVIEW | G_MTX_LOAD | G_MTX_NOPUSH),
+    gsSPTexture(0xFFFF, 0xFFFF, 0, G_TX_RENDERTILE, G_ON),
+    gsDPSetAlphaCompare(G_AC_NONE),
+    gsDPSetBlendColor(0, 0, 0, 32),
+    gsSPEndDisplayList(),
+};
+
+Gfx D_80089730[] = {
+    gsDPPipeSync(),
+    gsDPSetAlphaCompare(G_AC_NONE),
+    gsSPTexture(0, 0, 0, 0, 0),
+    gsSPClearGeometryMode(G_FOG | G_LIGHTING | G_TEXTURE_GEN | G_TEXTURE_GEN_LINEAR),
+    gsSPSetGeometryMode(G_ZBUFFER | G_SHADE | G_SHADING_SMOOTH),
+    gsSPEndDisplayList(),
+};
+
+Game15D730Update D_80089760[] = {
+    (Game15D730Update)func_151A483C,
+    (Game15D730Update)func_151A4900,
+    (Game15D730Update)func_150BB260,
+    (Game15D730Update)func_15159594,
+    (Game15D730Update)func_151596BC,
+    (Game15D730Update)func_151DB97C,
+    (Game15D730Update)func_151AFEA4,
+    (Game15D730Update)func_150CBCE0,
+    (Game15D730Update)func_150CC8D4,
+    (Game15D730Update)func_150CAC28,
+    (Game15D730Update)func_151316DC,
+    (Game15D730Update)func_151025F4,
+    (Game15D730Update)func_1515A11C,
+    (Game15D730Update)func_15192308,
+    (Game15D730Update)func_15192358,
+    (Game15D730Update)func_1519257C,
+    (Game15D730Update)func_1513170C,
+    (Game15D730Update)func_151A2960,
+    (Game15D730Update)func_151045F4,
+    (Game15D730Update)func_151BD79C,
+    (Game15D730Update)func_1515A60C,
+    (Game15D730Update)func_1515A78C,
+    (Game15D730Update)func_150AF6E4,
+    (Game15D730Update)func_151B8BE0,
+    (Game15D730Update)func_15108658,
+    (Game15D730Update)func_150E8824,
+    (Game15D730Update)func_151316AC,
+    (Game15D730Update)func_151319A4,
+    (Game15D730Update)func_15131AFC,
+    (Game15D730Update)func_15131B3C,
+    (Game15D730Update)func_150D6CC4,
+    (Game15D730Update)func_150D6F0C,
+    (Game15D730Update)func_151D4D04,
+    (Game15D730Update)func_151D93F4,
+    (Game15D730Update)func_151D9450,
+    (Game15D730Update)func_151D9534,
+    (Game15D730Update)func_150DA628,
+    (Game15D730Update)func_150F0E48,
+    (Game15D730Update)func_15131D9C,
+    (Game15D730Update)func_15131DEC,
+};
+Game15D730Kill D_80089800[] = {
+    (Game15D730Kill)func_150C1198,
+};
+Game15D730Spawn D_80089804[] = {
+    (Game15D730Spawn)func_1510281C,
+    (Game15D730Spawn)func_15102884,
+    (Game15D730Spawn)func_15104620,
+    (Game15D730Spawn)func_15131814,
+};
+Game15D730Hook D_80089814[] = {
+    (Game15D730Hook)func_1513173C,
+    (Game15D730Hook)func_15101288,
+    (Game15D730Hook)func_1513173C,
+    (Game15D730Hook)func_1513173C,
+    (Game15D730Hook)func_1513173C,
+    (Game15D730Hook)func_15101328,
+    (Game15D730Hook)func_1513173C,
+    (Game15D730Hook)func_1513173C,
+    (Game15D730Hook)func_1513173C,
+    (Game15D730Hook)func_1513173C,
+    (Game15D730Hook)func_1513173C,
+    (Game15D730Hook)func_151D0F08,
+};
+Game15D730Hook D_80089844[] = {
+    (Game15D730Hook)func_1513175C,
+    (Game15D730Hook)func_151012B0,
+    (Game15D730Hook)func_1513175C,
+    (Game15D730Hook)func_1513175C,
+    (Game15D730Hook)func_1513175C,
+    (Game15D730Hook)func_15101350,
+    (Game15D730Hook)func_1513175C,
+    (Game15D730Hook)func_1513175C,
+    (Game15D730Hook)func_1513175C,
+    (Game15D730Hook)func_1513175C,
+    (Game15D730Hook)func_1513175C,
+    (Game15D730Hook)func_151D0F34,
+};
+Game15D730Landing D_80089874[] = {
+    (Game15D730Landing)func_15131B7C,
+};
+Game15D730Callback D_80089878[] = {
+    NULL,
+    NULL,
+    NULL,
+    NULL,
+    NULL,
+    NULL,
+    NULL,
+    (Game15D730Callback)func_151BE558,
+    (Game15D730Callback)func_150D6E60,
+    (Game15D730Callback)func_150D7068,
+    (Game15D730Callback)func_150F1020,
+};

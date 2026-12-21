@@ -1,4 +1,5 @@
 #include "types.h"
+#include "game_functions.h"
 
 /*
  * Reviewed source unit: src/game/game_105760.c
@@ -9,7 +10,6 @@ void func_150D82B0(s32 arg0) {
 
 }
 extern s32 D_80090298[];
-extern f32 D_800A0B10;
 
 s32 func_150D82BC(u8 *arg0, u8 *arg1) {
     s32 index;
@@ -29,7 +29,7 @@ s32 func_150D82BC(u8 *arg0, u8 *arg1) {
         *(s16 *)(arg0 + 0x18) = D_80090298[7];
         display = **(s8 ***)(arg0 + 0x24);
         scaled = *(f32 *)(temp + 8) - 23.0f;
-        scaled *= D_800A0B10;
+        scaled *= 0.05882353f;
         index = 0;
         while (*(s8 *)((index << 3) + (s32)display) != -0xE) {
             index++;
@@ -61,7 +61,6 @@ typedef struct GameD83D8Owner {
     u8 *position;
 } GameD83D8Owner;
 
-extern f32 D_800A0B14;
 extern s32 D_800BE9E4;
 
 s32 func_150D83D8(GameD83D8State *arg0, GameD83D8Owner *arg1) {
@@ -98,7 +97,7 @@ s32 func_150D83D8(GameD83D8State *arg0, GameD83D8Owner *arg1) {
         }
         break;
     }
-    scaled = (f32)arg0->progress * D_800A0B14;
+    scaled = (f32)arg0->progress * 0.01f;
     display = *arg0->display;
     index = 0;
     while (*(s8 *)((index << 3) + (s32)display) != -0xE) {

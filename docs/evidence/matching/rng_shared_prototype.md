@@ -53,6 +53,12 @@ incompatible with type void of function prototype description"), and
 construct to keep those calls compiling would be a fake match, so the `(void)`
 spelling was abandoned.
 
+Update 2026-12-05 (round-35): `func_1507EEF4` no longer needs the argument. It
+is now `void func_1507EEF4(void)` and calls `func_150ADA20()`; with no unused
+parameter there is no `$a0` home, and the function stays byte-identical
+(verify-batch, commit `cfb5cb30`). `func_1507F4C0` still matches only with
+`func_150ADA20(range)`, so the declaration stays unprototyped.
+
 ## Adopted `u32 func_150ADA20();`
 
 Some matched callers pass a value and the rest pass none. The callee ignores

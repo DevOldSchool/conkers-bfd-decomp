@@ -79,15 +79,8 @@ s32 func_15145C90(s32);
 f32 func_150ADA68(void);
 void func_151511FC(GameE7380Spray *, u8, s32);
 void func_151E7EF8(void);
-void func_151E7F60(void);
+void func_151E7F60(s32, s32);
 extern u8 D_80084060;
-extern f32 D_8009FE10;
-extern f32 D_8009FE14;
-extern f32 D_8009FE18;
-extern f32 D_8009FE1C;
-extern f32 D_8009FE20;
-extern f32 D_8009FE24;
-extern f32 D_8009FE28;
 
 void func_150B9ED0(void *arg0, f32 arg1, f32 arg2, u8 arg3, s32 arg4) {
     GameE7380Actor *actor;
@@ -163,11 +156,11 @@ void func_150B9ED0(void *arg0, f32 arg1, f32 arg2, u8 arg3, s32 arg4) {
             spray.normal.y = -dy;
             spray.normal.z = -dz;
             spray.triangle = triangle;
-            spray.spread = D_8009FE10;
+            spray.spread = 675.0f;
             spray.scaleBase = 7.0f;
             spray.scaleRange = 10.0f;
-            spray.durationBase = D_8009FE14;
-            spray.durationRange = D_8009FE18;
+            spray.durationBase = -1.0220001f;
+            spray.durationRange = 0.54200006f;
             spray.field34 = 7;
             spray.field36 = 0x3B01;
             spray.field35 = 0;
@@ -182,10 +175,10 @@ void func_150B9ED0(void *arg0, f32 arg1, f32 arg2, u8 arg3, s32 arg4) {
             spray.field64 = 0xFF;
             spray.field68 = 0xA;
             spray.field6A = 0x19;
-            spray.speedBase = D_8009FE1C;
-            spray.speedRange = D_8009FE20;
-            spray.field6C = D_8009FE24;
-            spray.jitter = D_8009FE28;
+            spray.speedBase = 0.0374f;
+            spray.speedRange = 0.0235f;
+            spray.field6C = 0.940404f;
+            spray.jitter = 1.0840001f;
             func_151511FC(&spray, arg3, arg4);
         }
     }
@@ -206,11 +199,10 @@ s32 func_150BA35C(GameE7380Object *arg0) {
 
     return 1;
 }
-extern f32 D_8009FE2C;
 extern f32 D_800BE9A4;
 
 s32 func_150BA37C(void *arg0) {
-    *(f32 *)((u8 *)arg0 + 0x114) = (f32) (*(f32 *)((u8 *)arg0 + 0x114) + (D_8009FE2C * D_800BE9A4));
+    *(f32 *)((u8 *)arg0 + 0x114) = (f32) (*(f32 *)((u8 *)arg0 + 0x114) + (-0.6f * D_800BE9A4));
     *(f32 *)((u8 *)arg0 + 0x34) += *(f32 *)((u8 *)arg0 + 0x110) * D_800BE9A4;
     *(f32 *)((u8 *)arg0 + 0x38) += *(f32 *)((u8 *)arg0 + 0x114) * D_800BE9A4;
     *(f32 *)((u8 *)arg0 + 0x3C) += *(f32 *)((u8 *)arg0 + 0x118) * D_800BE9A4;

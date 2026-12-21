@@ -29,9 +29,8 @@ typedef struct Game1E30A0Spawn {
 void *func_10022EC0(void *, const void *, u32);
 void *func_15132A4C(void *, s32, s32, s32, u8, s32);
 void func_15002FB4(s32);
-void D_1500310C(void);
+void func_1500310C(void);
 extern s8 D_8008FDA8;
-extern f32 D_800AA430;
 
 void *func_151B5BF0(Vec3f *arg0, Vec3f *arg1,
                    f32 arg2, Vec3f *arg3, Vec3f *arg4,
@@ -46,7 +45,7 @@ void *func_151B5BF0(Vec3f *arg0, Vec3f *arg1,
     extra[0] = 0.0f;
     spawn.fieldC = arg2;
     spawn.field8 = arg2;
-    spawn.field0 = D_800AA430 * arg2;
+    spawn.field0 = 24.7f * arg2;
     spawn.field4 = arg9;
     spawn.rotation = *arg3;
     spawn.scale.x = 1.0f;
@@ -74,7 +73,7 @@ void *func_151B5BF0(Vec3f *arg0, Vec3f *arg1,
     {
         u32 checksum = 0;
         u32 cursor = (u32)func_15002FB4;
-        u32 end = (u32)D_1500310C;
+        u32 end = (u32)func_1500310C;
 
         if (cursor < end) {
             do {
@@ -127,11 +126,7 @@ void func_151B5E8C(void) {
 }
 s32 func_10010F88(s32, u16, s32, s32, s32, s32, s32, s32, s32, s32);
 f32 func_15047D60(f32);
-void func_15133894(void *);
-extern f32 D_800AA434;
-extern f32 D_800AA438;
-extern f32 D_800AA43C;
-extern f32 D_800AA440;
+s8 func_15133894(void *);
 extern f32 D_800BE9A4;
 
 typedef struct Game1E30A0Wobble { f32 a; f32 b; } Game1E30A0Wobble;
@@ -139,14 +134,14 @@ typedef struct Game1E30A0Actor { u8 pad0[0x18]; f32 f18; f32 f1C; u8 pad20[0x18]
 void func_151B5E94(Game1E30A0Actor *arg0) {
     f32 value;
     Game1E30A0Wobble *values = &arg0->s;
-    values->a += D_800AA434 * D_800BE9A4;
-    if (values->a > D_800AA438) {
+    values->a += 1.0020001f * D_800BE9A4;
+    if (values->a > 29.9f) {
         values->a = 0.0f;
         func_10010F88(0x502, 0x5DC0U, 0, 0, -1, (s32)arg0->x, (s32)arg0->y, (s32)arg0->z, 0x64, 0x1F4);
     }
-    if (values->a < D_800AA43C) {
+    if (values->a < 12.566371f) {
         f32 t = func_15047D60(values->a);
-        value = values->b + (t * (D_800AA440 * values->b));
+        value = values->b + (t * (0.05f * values->b));
         arg0->f1C = value;
         arg0->f18 = value;
     } else {

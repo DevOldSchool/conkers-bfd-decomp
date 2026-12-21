@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import argparse
 import functools
+import hashlib
 import re
 import struct
 import subprocess
@@ -22,6 +23,8 @@ import compile_c
 import diff
 import frame_plan
 import linked_aliases
+import probe_compare
+import probe_explain
 import probe_report
 import project_state
 
@@ -498,7 +501,8 @@ def object_data_sections(path: Path) -> dict[str, probe_report.Section]:
         raise ToolingError(f"could not read data sections of {path}: {error}") from error
 
 
-def diff_report(target: Target, candidate: Path, context: int) -> list[str]:
+def comparison(target: Target, candidate: Path) -> tuple[list[probe_report.Instruction],
+                                                        list[probe_report.Instruction], list[str], list[str]]:
     """Instruction diff of the target function: reference ``-`` against candidate ``+``."""
 
     listings = []
@@ -510,6 +514,11 @@ def diff_report(target: Target, candidate: Path, context: int) -> list[str]:
     reference, current = listings
     old, new = probe_report.aligned(reference, current, object_data_sections(target.reference),
                                     object_data_sections(candidate))
+    return reference, current, old, new
+
+
+def diff_report(target: Target, candidate: Path, context: int) -> list[str]:
+    reference, current, old, new = comparison(target, candidate)
     lines = [probe_report.summary(probe_report.classify(old, new))]
     registers = probe_report.register_summary(probe_report.register_map(old, new))
     if registers:
@@ -685,8 +694,8 @@ def pad_alignment(target: Target, candidate: Path, content: str, body: tuple[int
     return {0: 1, 8: 0}.get(after - before)
 
 
-def account_lines(target: Target, candidate: Path, locals_: list[Local],
-                  reference: frame_plan.FramePlan) -> list[str]:
+def local_account(target: Target, candidate: Path, locals_: list[Local]) -> tuple[
+        frame_plan.FramePlan, frame_plan.LocalAccount, str, tuple[int, int] | None]:
     """Word account of the candidate's local area against the reference's."""
 
     plan = frame_plan.object_plan(candidate, target.symbol)
@@ -701,12 +710,61 @@ def account_lines(target: Target, candidate: Path, locals_: list[Local],
         macros = header_macros() | frame_plan.function_like_macros(content)
         statements = frame_plan.call_argument_statements(content[body[0] + 1: body[1]], macros)
     account = frame_plan.account_local_area(plan, homes, statements, None)
+    return plan, account, content, body
+
+
+def account_lines(target: Target, candidate: Path, locals_: list[Local],
+                  reference: frame_plan.FramePlan) -> list[str]:
+    plan, account, content, body = local_account(target, candidate, locals_)
     if account.materialized and body is not None:
         account.alignment = pad_alignment(target, candidate, content, body)
     lines = frame_plan.render_account(account, plan, reference, indent="  ")
     if body is None:
         lines.insert(1, "  (candidate source unavailable: call-arg temps not counted)")
     return lines
+
+
+def explanations(target: Target, candidate: Path, asm: list[str]) -> list[str]:
+    reference, current, old, new = comparison(target, candidate)
+    listing = probe_explain.Listing(asm, current)
+    lines = []
+    homes = []
+    try:
+        expected = frame_plan.reference_plan(target.assembly, target.symbol, target.expected_size)
+        locals_ = mdebug_locals(candidate, target.symbol)
+        plan, account, content, body = local_account(target, candidate, locals_)
+        if account.materialized:
+            homes = account.homes
+        stack = probe_explain.stack(expected, plan, account, current, listing, old, new)
+        if stack:
+            lines.extend(stack)
+            if body is not None:
+                if account.materialized:
+                    account.alignment = pad_alignment(target, candidate, content, body)
+                lines.extend(frame_plan.render_account(account, plan, expected))
+    except (frame_plan.FramePlanError, ProbeError, OSError, ValueError) as error:
+        lines.append(f"stack evidence unavailable ({error})")
+    lines.extend(probe_explain.allocation(old, new, current, listing, homes))
+    lines.extend(probe_explain.scheduling(old, new, reference, current, listing))
+    return lines or ["No isolated stack, register or scheduling differences identified."]
+
+
+def snapshot(target: Target, path: Path, label: str, value: int, asm: list[str]) -> probe_compare.Snapshot:
+    rows = probe_report.function_listings(object_listing(path)).get(target.symbol)
+    if not rows:
+        raise ToolingError(f"{target.symbol} not found in {path}")
+    content = path.with_suffix(".c").read_text(encoding="utf-8")
+    body = function_body(content, target)
+    plan = account = None
+    try:
+        plan, account, _, _ = local_account(target, path, mdebug_locals(path, target.symbol))
+        if body and account.materialized:
+            account.alignment = pad_alignment(target, path, content, body)
+    except (ProbeError, frame_plan.FramePlanError, ValueError, OSError) as error:
+        print(f"note: {label} local details unavailable ({error})", file=sys.stderr)
+    return probe_compare.Snapshot(label, value, asm, probe_report.trim_padding(rows),
+                                  object_data_sections(path), content[body[0]+1:body[1]] if body else "",
+                                  plan, account)
 
 
 def print_layout(target: Target, candidate: Path) -> None:
@@ -750,9 +808,23 @@ def main() -> int:
     parser.add_argument("--unit", action="store_true",
                         help="report what each variant changes besides the target: other functions "
                              "and .rodata/.data/.bss, against the current source")
+    parser.add_argument("--compare", type=Path, metavar="BASE.c",
+                        help="compare each scored trial with a separate, unrecorded C baseline")
+    parser.add_argument("--explain", action="store_true",
+                        help="trace stack slots, register swaps and scheduled instructions of the best variant")
+    parser.add_argument("--record", action="store_true", help="save US probe sources and residual history")
+    parser.add_argument("--hypothesis", default="", help="source hypothesis (implies --record)")
+    parser.add_argument("--expected", default="", help="expected assembly change (implies --record)")
     arguments = parser.parse_intermixed_args()
+    record = arguments.record or arguments.hypothesis or arguments.expected
+    if record and (arguments.layout or arguments.profile != "us"):
+        parser.error("recording requires a scored US variant batch without --layout")
     if arguments.context < 0:
         parser.error("--context must not be negative")
+    if arguments.compare and (arguments.layout or not arguments.variants):
+        parser.error("--compare needs at least one trial and cannot be combined with --layout")
+    if arguments.layout and arguments.explain:
+        parser.error("--explain cannot be combined with --layout")
     if arguments.layout and (arguments.diff or arguments.unit or arguments.asm):
         parser.error("--layout cannot be combined with --diff, --unit or --asm")
     try:
@@ -780,6 +852,26 @@ def main() -> int:
             return diff.EXIT_BLOCKED_TOOLING
         return 0
 
+    import probe_history
+    import starter_types
+    try:
+        invalid = probe_history.exclusions(ROOT, arguments.identifier)
+    except (ValueError, OSError) as error:
+        print(f"error: probe exclusions: {error}", file=sys.stderr)
+        return diff.EXIT_BLOCKED_TOOLING
+    baseline = None
+    if arguments.compare:
+        try:
+            path = build_variant(target, arguments.compare, 0)
+            baseline = snapshot(target, path, str(arguments.compare), score(target, path),
+                                compiler_assembly(target, path))
+            digest = hashlib.sha256(path.with_suffix(".c").read_bytes()).hexdigest()
+            print(f"control: score {baseline.score} source {digest}"
+                  + (" (excluded, control only)" if digest in invalid else ""))
+        except (ProbeError, OSError) as error:
+            print(f"error: comparison baseline: {error}", file=sys.stderr)
+            return diff.EXIT_FIX_COMPILE if isinstance(error, VariantError) else diff.EXIT_BLOCKED_TOOLING
+
     variants: list[Path | None] = list(arguments.variants) or [None]
     results: list[tuple[int, str, str, Path]] = []
     padded: list[str] = []
@@ -795,6 +887,19 @@ def main() -> int:
             print(f"error: {label}: {error}", file=sys.stderr)
             return diff.EXIT_BLOCKED_TOOLING
         try:
+            if invalid or arguments.explain:
+                data = candidate.with_suffix(".c").read_bytes()
+                digest = hashlib.sha256(data).hexdigest()
+                if digest in invalid:
+                    print(f"skip {label}: excluded {digest}: {invalid[digest]}", file=sys.stderr)
+                    continue
+                if arguments.explain:
+                    print(f"probe source {digest}")
+                    text = data.decode()
+                    span = function_body(text, target)
+                    if span:
+                        for warning in starter_types.checks(text[:span[0]], text[span[0]:span[1]], {}, {}):
+                            print(f"  review {label}: {warning}")
             value = score(target, candidate)
             frame = object_frame_size(candidate, target.symbol)
             if terminal_padding_extent(target, candidate) is not None:
@@ -805,10 +910,19 @@ def main() -> int:
             return diff.EXIT_BLOCKED_TOOLING
         results.append((value, label, hex(frame) if frame is not None else "leaf", candidate))
     if not results:
-        print("error: no variant compiled", file=sys.stderr)
+        print("error: no eligible variant compiled" if invalid else "error: no variant compiled", file=sys.stderr)
         return diff.EXIT_FIX_COMPILE
     reference_frame = reference_frame_size(target.assembly, target.symbol)
     print(f"{target.symbol}: reference frame {hex(reference_frame) if reference_frame else 'leaf'}")
+    if record:
+        try:
+            probe_history.record(ROOT, target.identifier, [
+                (value, label, frame, candidate.with_suffix(".c").read_bytes(), diff_report(target, candidate, 0))
+                for value, label, frame, candidate in results
+            ], arguments.hypothesis, arguments.expected)
+        except (ProbeError, OSError, ValueError, KeyError, TypeError) as error:
+            print(f"error: probe history: {error}", file=sys.stderr)
+            return diff.EXIT_BLOCKED_TOOLING
     results.sort(key=lambda item: item[0])
     for value, label, frame, _ in results:
         print(f"CURRENT ({value})\tframe {frame}\t{label}")
@@ -833,10 +947,25 @@ def main() -> int:
                 print("note: the scorer resolves the symbol spellings below; they are not differences")
             for line in lines:
                 print(line)
-        if arguments.asm:
+        if baseline:
+            for value, label, _, candidate in results:
+                trial_asm = compiler_assembly(target, candidate)
+                trial = snapshot(target, candidate, label, value, trial_asm)
+                for line in probe_compare.compare(baseline, trial):
+                    print(line)
+                if candidate == results[0][-1]:
+                    asm = trial_asm
+        if arguments.asm or arguments.explain:
             value, label, _, candidate = results[0]
+            if not baseline:
+                asm = compiler_assembly(target, candidate)
+        if arguments.explain:
+            print(f"--- diagnostic leads for {label} (CURRENT {value}), unverified")
+            for line in explanations(target, candidate, asm):
+                print(line)
+        if arguments.asm:
             print(f"--- compiler assembly of {label} (CURRENT {value}), before assembler scheduling")
-            for line in compiler_assembly(target, candidate):
+            for line in asm:
                 print(line)
     except (ProbeError, OSError) as error:
         print(f"error: report failed: {error}", file=sys.stderr)

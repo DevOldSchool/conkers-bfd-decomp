@@ -1,20 +1,32 @@
-# US game_1ED0F0 trace epsilon constant
+# US game_1ED0F0 literal pool
 
-`func_151C1D5C` repeats a collision trace, stepping past pass-through surfaces by a small epsilon. Its raw
-HI16/LO16 pair in `asm/nonmatchings/game_1ED0F0/func_151C1D5C.s` (`151C1DD0`/`151C1DD4`) addresses the word
-`0x800AA9C4`. No other reference function touches it. The checksum-validated US ROM (SHA1
-`4cbadd3c4e0729dec46af64ad018050eada4f47a`, game-data base `0x80082B20`) holds `3DCCCCCD` there, the
-single-precision value of the literal `0.1f` used in the C source. With `extern f32 D_800AA9C4` the deferred body
-scored CURRENT 2360; as a literal the function is `CURRENT (0)`.
+`func_151C0698`, `func_151C196C` and `func_151C1D5C` own one contiguous literal pool at
+`0x800AA99C..0x800AA9C7` in the checksum-validated US ROM (SHA1
+`4cbadd3c4e0729dec46af64ad018050eada4f47a`, game-data base `0x80082B20`). The raw HI16/LO16 pairs in
+`asm/nonmatchings/game_1ED0F0/func_151C0698.s` address `D_800AA99C..D_800AA9BC`; `func_151C196C` reads
+`0x800AA9C0`; `func_151C1D5C` (`151C1DD0`/`151C1DD4`) reads `0x800AA9C4`. No other reference function touches
+these words.
 
-The matching body also declares its ninth parameter `s8` and passes it straight on to
-`func_15081690`. The file-local prototype used by the matched caller `func_151C196C` now says
-`s8` as well; that caller's 252 instruction words and relocations in the rebuilt `game_1ED0F0.o` are
-identical to the build before the change.
+| Address | Word | Literal | Function |
+| --- | --- | --- | --- |
+| `0x800AA99C` | `3C8EFA35` | `0.017453292f` | `func_151C0698` |
+| `0x800AA9A0` | `3A83126F` | `0.001f` | `func_151C0698` |
+| `0x800AA9A4` | `3D408313` | `0.047000002f` | `func_151C0698` |
+| `0x800AA9A8` | `3BA3D70A` | `0.005f` | `func_151C0698` |
+| `0x800AA9AC` | `3BA3D70A` | `0.005f` | `func_151C0698` |
+| `0x800AA9B0` | `3F8126EA` | `1.0090001f` | `func_151C0698` |
+| `0x800AA9B4` | `4000D4FE` | `2.013f` | `func_151C0698` |
+| `0x800AA9B8` | `44164000` | `601.0f` | `func_151C0698` |
+| `0x800AA9BC` | `44164000` | `601.0f` | `func_151C0698` |
+| `0x800AA9C0` | `459C4000` | `5000.0f` | `func_151C196C` |
+| `0x800AA9C4` | `3DCCCCCD` | `0.1f` | `func_151C1D5C` |
 
-The generated `game_1ED0F0.o` has 0x10 bytes of `.rodata`: the constant and 12 zero alignment bytes, with no data
-relocations. `config/game/us-rodata.ld` maps it as an INFO section at `0x800AA9C4` with a 0x10 extent assertion
-and a 0x4 payload; `config/data/us.json` records the owner. The preceding word `0x800AA9C0` (5000.0) stays an
-extern read of `func_151C196C`. The informational alignment bytes cover `0x800AA9C8..0x800AA9D3`
-(`00000000 00000000 0000006F`), which are not part of the owned payload. No reference assembly, compiler flag or
-verifier change is involved.
+IDO emits each function's literals in source order without merging duplicates, so the generated
+`game_1ED0F0.o` `.rodata` holds exactly these eleven words followed by four zero alignment bytes, with no data
+relocations. `config/game/us-rodata.ld` maps it as an INFO section at `0x800AA99C` with a 0x2C payload
+assertion; `config/data/us.json` records the owner. The alignment word `0x800AA9C8` is zero in the ROM.
+`func_151C196C` now spells `5000.0f` as a literal instead of an extern read of `D_800AA9C0`; its instruction
+words are identical and only the relocation target changes from the symbol to the unit's `.rodata`.
+
+`func_151C1D5C` declares its ninth parameter `s8` and passes it straight on to `func_15081690`. The file-local
+prototype used by the matched caller `func_151C196C` says `s8` as well.

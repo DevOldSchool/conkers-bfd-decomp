@@ -10,7 +10,7 @@ extern s32 D_80042770;
 void func_80011FA0(s32 arg0) {
     D_80042770 = arg0;
 }
-extern s8 D_80041FD9;
+extern u8 D_80041FD9;
 extern s32 D_80042774;
 
 void func_80011FB0(s32 arg0) {
@@ -35,8 +35,8 @@ typedef struct {
     f32 values[2];
 } MainSelectorPair;
 
-extern MainSelectorPair D_8002BA10;
-extern MainSelectorPair D_8002BA18;
+MainSelectorPair D_8002BA10 = { { 0.0f, 0.0f } };
+MainSelectorPair D_8002BA18 = { { 11025.0f, 11025.0f } };
 extern u8 *D_800DBFF0;
 extern u8 *D_800B0DF0;
 extern u8 D_800BE9B4;

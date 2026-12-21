@@ -32,7 +32,7 @@ s32 func_15146890(f32 *arg0, void *arg1, s32 arg2, u8 arg3) {
     return func_15046C80(position, 0, arg0[1] - 50.0f, (void *)arg2);
 }
 s32 func_151420F8();
-s32 func_150A2AEC(s32, s32, s32 *, s32);
+u32 func_150A2AEC(u32, s32, s32 *, s32);
 extern s32 D_800BE9F0;
 extern s32 D_800CC2D0;
 
@@ -137,7 +137,7 @@ void func_15146BB8(s32 arg0, s32 arg1, s32 arg2) {
 void func_15146BD8(s32 arg0, s32 arg1, s32 arg2) {
     func_15146BF8(arg0, arg1, arg2, 1);
 }
-void func_15141F78(s32, void *, f32, s32, f32 *, s32);
+void func_15141F78(s32, void *, f32, s32, f32 *, u8);
 extern f32 D_800A5720;
 extern f32 D_800A5724;
 
@@ -160,7 +160,7 @@ void func_15146BF8(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
         }
     }
 }
-void func_15141F78(s32, void *, f32, s32, f32 *, s32);
+void func_15141F78(s32, void *, f32, s32, f32 *, u8);
 
 void func_15146D60(void *arg0, s32 arg1, s32 arg2) {
     f32 position[3];
@@ -185,8 +185,8 @@ typedef struct Game146E84Work {
 s32 func_15146890(f32 *, void *, s32, u8);
 f32 func_150ADA68(void);
 u8 func_151D8E20(void);
-void func_151D9B8C(u8, f32, s32, s32, f32 *, s32,
-                   s32, s32, s32, s32, s32);
+void func_151D9B8C(u8, f32, u8, s32, f32 *, s16,
+                   u8, u8, u8, u8, s32);
 
 void func_15146E84(void *arg0, s32 arg1, s32 arg2) {
     Game146E84Work work;
@@ -211,7 +211,7 @@ void func_15146E84(void *arg0, s32 arg1, s32 arg2) {
     if (func_150ADA20() & 1) {
         func_151D9B8C(kind,
                        func_150ADA68() * 10.0f + 10.0f,
-                       (func_150ADA20() % 101U + 0x64) & 0xFF,
+                       func_150ADA20() % 101U + 0x64,
                        (s32)(work.data + 4), copy,
                        (func_150ADA20() % 41U) + 0x50,
                        1, 1, 0, 0xFF, 1);
@@ -223,7 +223,7 @@ void func_15146E84(void *arg0, s32 arg1, s32 arg2) {
 }
 s32 func_15146890(f32 *, void *, s32, u8);
 f32 func_150ADA68(void);
-void func_1514C678(f32, f32, s32, f32, s32, s32, s32, s32, s32, f32, s32, s32);
+void func_1514C678(f32, f32, s32, f32, s16, s16, s16, u8, s32, f32, s32, u8);
 
 void func_15147040(void *arg0, s32 arg1, s32 arg2) {
     f32 coordinates[3];
@@ -318,7 +318,7 @@ s32 func_151470FC(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4,
     }
     return 1;
 }
-extern s32 (*D_8008FD04)(void);
+extern s32 (*D_8008FD04[])(void);
 
 void func_15147318(void *arg0, s32 arg1, s32 arg2) {
     f32 position[3];
@@ -331,7 +331,7 @@ void func_15147318(void *arg0, s32 arg1, s32 arg2) {
         if (arg2 >= 0x73) {
             func_15142180(0, position, work[6], 1.0f, 1.0f);
         }
-        func_15141F78(D_8008FD04() & 0xFF, work,
+        func_15141F78(D_8008FD04[0]() & 0xFF, work,
                       (f32)arg2 * 0.0076923077f,
                       (u32)(*(f32 *)((u8 *)arg0 + 0x40) * 0.7111111f) & 0xFF,
                       position, (u8)arg1);

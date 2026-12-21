@@ -1,4 +1,8 @@
 #include "types.h"
+#ifndef F3DEX_GBI_2
+#define F3DEX_GBI_2
+#endif
+#include <PR/mbi.h>
 #include "game_functions.h"
 
 /*
@@ -6,9 +10,7 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_callback_state_groups.md
  *
  * TODO: Implement these source-unit functions:
- * - func_1517F564
  * - func_1517FB9C
- * - func_15180580
  * - func_15181EE0
  *
  * Unmatched members use generated GLOBAL_ASM placeholders below.
@@ -146,7 +148,7 @@ void func_1517F448(s32 arg0) {
     }
 }
 extern Game1AC2F0Color D_800DDD90[];
-extern s8 D_800DDD9C[];
+extern u8 D_800DDD9C[];
 extern u16 D_800DDE10[];
 
 void func_1517F488(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5) {
@@ -173,26 +175,23 @@ s32 func_1517F4D8(s32 arg0, s32 arg1) {
     temp_v0 = (u8 *)D_800DDD90 + (arg1 * 3);
     return func_1517F08C(arg0, (s32)temp_a1, temp_v0[0], temp_v0[1], temp_v0[2], arg1);
 }
-extern s8 D_800DDD88;
-extern s8 D_800DDD89;
-extern s8 D_800DDD8A;
-extern s8 D_800DDD8B;
-extern s8 D_800DDD8C;
-extern s16 D_800DDE08;
+extern u8 D_800DDD88;
+extern u8 D_800DDD89;
+extern u8 D_800DDD8A;
+extern u8 D_800DDD8B;
+extern u8 D_800DDD8C;
+extern u16 D_800DDE08;
 extern u8 D_8008D010[][6];
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_1517F564 CURRENT (3177) */
 s32 func_1517F564(s32 arg0) {
-    f32 fraction;
-    f32 scale;
-    f32 red;
-    f32 green;
-    f32 blue;
     s32 intensity;
     u8 *colors;
-    u8 red0;
-    u8 green0;
-    u8 blue0;
+    f32 scale;
+    // RULE-EXCEPTION: uninitialised read, fraction is loaded from a slot never stored when D_800DDD8C is 0 (0x1517F5B4 lwc1 $fv1,0x20($sp)); initialising it scores 6224 (frame 0x20)
+    f32 fraction;
+    s32 red;
+    s32 green;
+    s32 blue;
 
     if ((u16)D_800DDE08 == 0) {
         return arg0;
@@ -200,23 +199,19 @@ s32 func_1517F564(s32 arg0) {
     if ((u8)D_800DDD8B == 0) {
         return arg0;
     }
-    intensity = (u8)D_800DDD8B;
     if ((u8)D_800DDD8C != 0) {
-        scale = (func_15048A40((u8)D_800DDD89, intensity) + 1.0f) * 0.5f;
-        intensity = (s32)((f32)(u8)D_800DDD8B * scale);
+        scale = (func_15048A40(D_800DDD89) + 1.0f) * 0.5f;
+        intensity = (u8)D_800DDD8B * scale;
         fraction = 0.0f;
+    } else {
+        intensity = (u8)D_800DDD8B;
     }
     colors = D_8008D010[(u8)D_800DDD8A];
-    red0 = colors[0];
-    red = (f32)red0 + (f32)(colors[3] - red0) * fraction;
-    green0 = colors[1];
-    green = (f32)green0 + (f32)(colors[4] - green0) * fraction;
-    blue0 = colors[2];
-    blue = (f32)blue0 + (f32)(colors[5] - blue0) * fraction;
-    return func_1517F08C(arg0, intensity, (s32)red, (s32)green, (s32)blue, 0);
+    red = colors[0] + (colors[3] - colors[0]) * fraction;
+    green = colors[1] + (colors[4] - colors[1]) * fraction;
+    blue = colors[2] + (colors[5] - colors[2]) * fraction;
+    return func_1517F08C(arg0, intensity, red, green, blue, 0);
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_1517F564 */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_1AC2F0/func_1517F564.s")
 
 void func_1517F720(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     D_800DDE08 = arg1;
@@ -256,13 +251,16 @@ void func_1517F7B4(void) {
     }
 }
 typedef struct Game1AC2F0Viewport {
-    u8 pad00[0xC];
+    u8 pad00[4];
+    f32 unk_04;
+    f32 unk_08;
     f32 halfWidth, halfHeight;
     u8 pad14[0x10];
     f32 offsetY;
-    u8 pad28[4];
+    f32 bottom;
     f32 offsetX;
-    u8 pad30[0x150];
+    f32 right;
+    u8 pad34[0x14C];
 } Game1AC2F0Viewport;
 void func_150A7A00(void *, f32, f32, f32, f32 *, f32 *, f32 *, f32 *);
 extern u8 D_800D9D10[];
@@ -347,7 +345,218 @@ void *func_1517F9F4(Game1AC2F0FillCommand *arg0, s32 x1, s32 y1, s32 x2, s32 y2,
     return arg0;
 }
 #pragma GLOBAL_ASM("asm/nonmatchings/game_1AC2F0/func_1517FB9C.s")
-#pragma GLOBAL_ASM("asm/nonmatchings/game_1AC2F0/func_15180580.s")
+typedef struct Game1AC2F0Vector {
+    f32 field_0;
+    f32 field_4;
+} Game1AC2F0Vector;
+
+s32 func_1510D0EC(s32, s32 *, s32, s32);
+Game1AC2F0FillCommand *func_1517FB9C(Game1AC2F0FillCommand *, s32, s32, f32, f32, s32);
+extern Gfx D_8008D018[];
+extern s32 D_80090298[];
+extern u8 D_800C35EA;
+extern u8 D_800DDD78[];
+extern u8 D_800DDE1C[];
+extern u8 D_800DDE40;
+extern f32 *D_800DDE44;
+extern f32 *D_800DDE48;
+extern f32 *D_800DDE4C;
+
+#define GAME1AC2F0_COMMAND(gdl, w0, w1)                     \
+    {                                                       \
+        Game1AC2F0FillCommand *command = (gdl)++;           \
+        command->word0 = (w0);                              \
+        command->word1 = (w1);                              \
+    }
+#define GAME1AC2F0_VIEW(index) (&((Game1AC2F0Viewport *)D_800BE628)[index])
+#define GAME1AC2F0_OFFSET(index) ((Game1AC2F0Vector *)(D_800DDDE8 + (index) * 8))
+
+Game1AC2F0FillCommand *func_15180580(Game1AC2F0FillCommand *gdl, s32 arg1) {
+    f32 alpha;
+    s32 i;
+    s16 x1;
+    s16 y1;
+    s16 x2;
+    s16 y2;
+
+    if (D_800DDE40 != 0) {
+        if (D_800C35EA == 1) {
+            // RULE-EXCEPTION: R17 merged variables, one axis local holds x then y scale: 0x15180658 and 0x15180680 both write mul.s $fv0
+            f32 axis;
+
+            alpha = *D_800DDE44 * 0.01f;
+            if (alpha > 1.0f) {
+                alpha = 1.0f;
+            } else if (alpha < 0.0f) {
+                alpha = 0.0f;
+            }
+            axis = *D_800DDE48 * 0.01f;
+            GAME1AC2F0_OFFSET(arg1)->field_0 = GAME1AC2F0_VIEW(0)->unk_04 * axis;
+            axis = -(*D_800DDE4C * 0.01f);
+            GAME1AC2F0_OFFSET(arg1)->field_4 = GAME1AC2F0_VIEW(0)->unk_08 * axis;
+        } else {
+            alpha = 1.0f;
+        }
+    } else {
+        alpha = D_800DDDC8[arg1];
+    }
+    if (alpha == 0.0f) {
+        return gdl;
+    }
+    GAME1AC2F0_COMMAND(gdl, 0xDE000000, (u32)D_8008D018);
+    GAME1AC2F0_COMMAND(gdl, 0xE7000000, 0);
+    GAME1AC2F0_COMMAND(gdl, 0xF7000000, 0x10001);
+    GAME1AC2F0_COMMAND(gdl, 0xFA000000, 0xFF);
+    GAME1AC2F0_COMMAND(gdl, 0xFCFFFFFF, 0xFFFDF6FB);
+    GAME1AC2F0_COMMAND(gdl, 0xEF000CFF, 0x0F0A4004);
+    GAME1AC2F0_COMMAND(gdl, 0xD9E0FFFE, 0);
+    GAME1AC2F0_COMMAND(gdl, 0xD9FFFFFF, 0x200004);
+    if (alpha < 1.0f) {
+        s16 radius;
+        s16 top;
+        s16 left;
+        s16 bottom;
+        s16 right;
+
+        top = GAME1AC2F0_VIEW(arg1)->offsetY;
+        left = GAME1AC2F0_VIEW(arg1)->offsetX;
+        bottom = GAME1AC2F0_VIEW(arg1)->bottom;
+        right = GAME1AC2F0_VIEW(arg1)->right;
+        radius = -399.0f * alpha + 400.0f;
+        x1 = left;
+        y1 = top;
+        x2 = right;
+        y2 = GAME1AC2F0_VIEW(arg1)->halfHeight + GAME1AC2F0_OFFSET(arg1)->field_4 - radius;
+        gdl = func_1517F9F4(gdl, x1, y1, x2, y2, arg1);
+        x1 = left;
+        y1 = GAME1AC2F0_VIEW(arg1)->halfHeight + GAME1AC2F0_OFFSET(arg1)->field_4 + radius;
+        x2 = right;
+        y2 = bottom;
+        gdl = func_1517F9F4(gdl, x1, y1, x2, y2, arg1);
+        x1 = left;
+        y1 = GAME1AC2F0_VIEW(arg1)->halfHeight + GAME1AC2F0_OFFSET(arg1)->field_4 - radius;
+        y2 = GAME1AC2F0_VIEW(arg1)->halfHeight + GAME1AC2F0_OFFSET(arg1)->field_4 + radius;
+        x2 = GAME1AC2F0_VIEW(arg1)->halfWidth + GAME1AC2F0_OFFSET(arg1)->field_0 - radius;
+        gdl = func_1517F9F4(gdl, x1, y1, x2, y2, arg1);
+        y1 = GAME1AC2F0_VIEW(arg1)->halfHeight + GAME1AC2F0_OFFSET(arg1)->field_4 - radius;
+        x1 = GAME1AC2F0_VIEW(arg1)->halfWidth + GAME1AC2F0_OFFSET(arg1)->field_0 + radius;
+        y2 = GAME1AC2F0_VIEW(arg1)->halfHeight + GAME1AC2F0_OFFSET(arg1)->field_4 + radius;
+        x2 = right;
+        gdl = func_1517F9F4(gdl, x1, y1, x2, y2, arg1);
+        if (D_800DDE1C[arg1] != 0) {
+            GAME1AC2F0_COMMAND(gdl, 0xE7000000, 0);
+            GAME1AC2F0_COMMAND(gdl, 0xEF002C0F, 0x0F0A4004);
+            GAME1AC2F0_COMMAND(gdl, 0xFCFFFFFF, 0xFFFDF6FB);
+            GAME1AC2F0_COMMAND(gdl, 0xFA000000, 0xFF);
+            for (i = 0; i < 2; i++) {
+                x1 = left;
+                y1 = GAME1AC2F0_VIEW(arg1)->halfHeight - 1;
+                x2 = right;
+                y2 = GAME1AC2F0_VIEW(arg1)->halfHeight + 1;
+                gdl = func_1517F9F4(gdl, x1 - i, y1 - i, x2 + i, y2 + i, arg1);
+                x1 = GAME1AC2F0_VIEW(arg1)->halfWidth - 1;
+                y1 = top;
+                x2 = GAME1AC2F0_VIEW(arg1)->halfWidth + 1;
+                y2 = bottom;
+                gdl = func_1517F9F4(gdl, x1 - i, y1 - i, x2 + i, y2 + i, arg1);
+                if (D_800DDE1C[arg1] == 1) {
+                    s32 center[2];
+
+                    center[0] = GAME1AC2F0_VIEW(arg1)->halfWidth + GAME1AC2F0_OFFSET(arg1)->field_0;
+                    center[1] = GAME1AC2F0_VIEW(arg1)->halfHeight + GAME1AC2F0_OFFSET(arg1)->field_4;
+
+                    y1 = center[1] - 60;
+                    x1 = center[0] - 60;
+                    y2 = center[1] - 58;
+                    x2 = center[0] - 30;
+                    gdl = func_1517F9F4(gdl, x1 - i, y1 - i, x2 + i, y2 + i, arg1);
+                    y1 = center[1] - 60;
+                    x1 = center[0] - 60;
+                    y2 = center[1] - 30;
+                    x2 = center[0] - 58;
+                    gdl = func_1517F9F4(gdl, x1 - i, y1 - i, x2 + i, y2 + i, arg1);
+                    y1 = center[1] - 30;
+                    x1 = center[0] + 58;
+                    y2 = center[1] - 60;
+                    x2 = center[0] + 60;
+                    gdl = func_1517F9F4(gdl, x1 - i, y1 - i, x2 + i, y2 + i, arg1);
+                    y1 = center[1] - 58;
+                    x1 = center[0] + 30;
+                    y2 = center[1] - 60;
+                    x2 = center[0] + 60;
+                    gdl = func_1517F9F4(gdl, x1 - i, y1 - i, x2 + i, y2 + i, arg1);
+                    y1 = center[1] + 60;
+                    x1 = center[0] + 60;
+                    y2 = center[1] + 30;
+                    x2 = center[0] + 58;
+                    gdl = func_1517F9F4(gdl, x1 - i, y1 - i, x2 + i, y2 + i, arg1);
+                    y1 = center[1] + 60;
+                    x1 = center[0] + 60;
+                    y2 = center[1] + 58;
+                    x2 = center[0] + 30;
+                    gdl = func_1517F9F4(gdl, x1 - i, y1 - i, x2 + i, y2 + i, arg1);
+                    y1 = center[1] + 60;
+                    x1 = center[0] - 60;
+                    y2 = center[1] + 30;
+                    x2 = center[0] - 58;
+                    gdl = func_1517F9F4(gdl, x1 - i, y1 - i, x2 + i, y2 + i, arg1);
+                    y1 = center[1] + 60;
+                    x1 = center[0] - 60;
+                    y2 = center[1] + 58;
+                    x2 = center[0] - 30;
+                    gdl = func_1517F9F4(gdl, x1 - i, y1 - i, x2 + i, y2 + i, arg1);
+                }
+                if (i == 0) {
+                    GAME1AC2F0_COMMAND(gdl, 0xE7000000, 0);
+                    GAME1AC2F0_COMMAND(gdl, 0xEF002C0F, 0x00504244);
+                    GAME1AC2F0_COMMAND(gdl, 0xF7000000, 0);
+                    GAME1AC2F0_COMMAND(gdl, 0xFA000000, 0xFFFFFF00);
+                }
+            }
+        }
+        GAME1AC2F0_COMMAND(gdl, 0xE7000000, 0);
+        GAME1AC2F0_COMMAND(gdl, 0xFCFFFFFF, 0xFFFFF3F9);
+        GAME1AC2F0_COMMAND(gdl, 0xD7000002, 0xFFFFFFFF);
+        GAME1AC2F0_COMMAND(gdl, 0xFD900000, func_1510D0EC(D_80090298[1], NULL, 3, 0));
+        GAME1AC2F0_COMMAND(gdl, 0xF5900000, 0x07000000);
+        GAME1AC2F0_COMMAND(gdl, 0xF3000000, 0x077FF000);
+        GAME1AC2F0_COMMAND(gdl, 0xF5881000, 0x00098260);
+        GAME1AC2F0_COMMAND(gdl, 0xF2002002, 0x000FE0FE);
+        GAME1AC2F0_COMMAND(gdl, 0xEF002CFF, 0x005011C4);
+        // RULE-EXCEPTION: int 0 for f32 args, both share one zeroed $fs0 (0x15181020 mtc1 $zero, $fs0; 0x15181030 mfc1 $a3, $fs0)
+        gdl = func_1517FB9C(gdl, radius, 0x40, 0, 0, arg1);
+        if (D_800DDE1C[arg1] != 0) {
+            GAME1AC2F0_COMMAND(gdl, 0xE7000000, 0);
+            GAME1AC2F0_COMMAND(gdl, 0xFD700000, func_1510D0EC(D_80090298[2], NULL, 3, 0));
+            GAME1AC2F0_COMMAND(gdl, 0xF5700000, 0x07000000);
+            GAME1AC2F0_COMMAND(gdl, 0xF3000000, 0x077FF000);
+            GAME1AC2F0_COMMAND(gdl, 0xF5681000, 0x00098260);
+            // RULE-EXCEPTION: int 0 for f32 args, reuses the zeroed $fs0 (0x151810D4 mfc1 $a3, $fs0; 0x151810F4 swc1 $fs0)
+            gdl = func_1517FB9C(gdl, radius / 2, 0x40, 0, 0, arg1);
+            if (D_800DDE1C[arg1] == 2) {
+                GAME1AC2F0_COMMAND(gdl, 0xFCFFFFFF, 0xFFFCF279);
+                GAME1AC2F0_COMMAND(gdl, 0xFD100000, func_1510D0EC(D_80090298[D_800DDD78[arg1] + 3], NULL, 3, 0));
+                GAME1AC2F0_COMMAND(gdl, 0xF5100000, 0x07000000);
+                GAME1AC2F0_COMMAND(gdl, 0xF3000000, 0x073FF000);
+                GAME1AC2F0_COMMAND(gdl, 0xF5101000, 0x00094250);
+                gdl = func_1517FB9C(gdl, radius / 4, 0x20, 32.0f, 28.0f, arg1);
+                gdl = func_1517FB9C(gdl, radius / 4, 0x20, 28.0f, 32.0f, arg1);
+                if (D_800DDD78[arg1] < 2) {
+                    D_800DDD78[arg1]++;
+                } else {
+                    D_800DDD78[arg1] = 0;
+                }
+            }
+        }
+    } else {
+        GAME1AC2F0_COMMAND(gdl,
+                           _SHIFTL(0xF6, 24, 8) | _SHIFTL(GAME1AC2F0_VIEW(arg1)->right, 14, 10) |
+                               _SHIFTL(GAME1AC2F0_VIEW(arg1)->bottom, 2, 10),
+                           _SHIFTL(GAME1AC2F0_VIEW(arg1)->offsetX, 14, 10) | _SHIFTL(GAME1AC2F0_VIEW(arg1)->offsetY, 2, 10));
+    }
+    GAME1AC2F0_COMMAND(gdl, 0xD9FFFFFF, 1);
+    return gdl;
+}
 typedef struct Game1AC2F0Mode {
     u8 unknown000[0x120];
     u8 state;
@@ -562,15 +771,9 @@ s32 func_15181CC8(s32 arg0) {
     }
     return 0;
 }
-typedef struct Game1AC2F0Vector {
-    f32 field_0;
-    f32 field_4;
-} Game1AC2F0Vector;
-
 extern f32 D_800A72AC;
 extern f32 D_800DDDD8[];
 extern u8 D_800DDDE8[];
-extern s8 D_800DDE1C[];
 
 void func_15181D00(s32 arg0, s32 arg1) {
     Game1AC2F0Vector *vector;
@@ -774,3 +977,23 @@ s32 func_15182768(s32 arg0, u8 *arg1, s16 arg2) {
     }
     return arg0;
 }
+
+/*
+ * This unit's complete .data section, 0x8008D010-0x8008D050.
+ * Evidence: docs/evidence/data-layout/game_unit_data.md
+ */
+u8 D_8008D010[][6] = {
+    { 0xFF, 0x00, 0x00, 0xFF, 0xFF, 0x00 },
+};
+
+Gfx D_8008D018[] = {
+    gsSPClearGeometryMode(G_ZBUFFER | G_SHADE | G_CULL_BOTH | G_FOG | G_LIGHTING | G_TEXTURE_GEN |
+                          G_TEXTURE_GEN_LINEAR | G_LOD | G_SHADING_SMOOTH),
+    gsSPSetGeometryMode(G_ZBUFFER | G_SHADE | G_SHADING_SMOOTH),
+    gsSPTexture(0, 0, 0, G_TX_RENDERTILE, G_OFF),
+    gsDPPipeSync(),
+    gsDPSetCombineLERP(0, 0, 0, SHADE, 0, 0, 0, SHADE,
+                       0, 0, 0, SHADE, 0, 0, 0, SHADE),
+    gsDPSetConvert(175, -33, 7, 222, 114, 42),
+    gsSPEndDisplayList(),
+};

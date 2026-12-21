@@ -1,0 +1,257 @@
+#include "types.h"
+#include "game_functions.h"
+
+/*
+ * Reviewed source unit: src/game/game_C9EC0.c
+ * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_resource_dependency_core.md
+ */
+
+/* ROM-verified 0x14-byte records; names identify tasks/scenes when present. */
+typedef struct ResourceDescriptor {
+    const char *name;
+    s32 packed_id;
+    u16 field_8;
+    u16 field_A;
+    const u16 *dependencies;
+    const u16 *related_dependencies;
+} ResourceDescriptor;
+
+/* Preserve the original interior-field address used by the ID accessor. */
+typedef struct ResourceDescriptorIdField {
+    s32 packed_id;
+    u8 pad4[0x10];
+} ResourceDescriptorIdField;
+
+extern ResourceDescriptor D_80087430[];
+extern ResourceDescriptorIdField D_80087434[];
+
+typedef struct GameC9EC0HalfwordEntry {
+    u16 field_0;
+    u8 pad2[0x12];
+} GameC9EC0HalfwordEntry;
+
+extern GameC9EC0HalfwordEntry D_80087438[];
+extern GameC9EC0HalfwordEntry D_8008743A[];
+
+/* Resource descriptor name accessor; unnamed records return NULL. */
+const char *func_1509CA10(s32 descriptor_index) {
+    return D_80087430[descriptor_index].name;
+}
+u16 func_1509CA30(s32 arg0) {
+    return D_80087438[arg0].field_0;
+}
+s32 func_1509CA50(s32 arg0) {
+    return D_8008743A[arg0].field_0 & 0xFFF;
+}
+s32 func_1509CA78(s32 arg0) {
+    return D_80087434[arg0].packed_id;
+}
+s32 func_1509CA98(s32 arg0) {
+    s32 i = 0;
+
+    for (; i < 204; i++) {
+        if ((D_80087430[i].name != 0) && (arg0 == ((D_80087430[i].packed_id & 0x1FFFFFFF) + 1))) {
+            return i;
+        }
+    }
+    return 204;
+}
+extern u8 D_80088420[];
+
+s32 func_1509CB68(void) {
+    s32 count;
+    s32 i;
+
+    count = 0;
+    for (i = 0; i < 204; i++) {
+        if (D_80087430[i].name != 0) {
+            count++;
+        }
+    }
+    return count;
+}
+extern s32 D_800D2E4C;
+extern s32 D_8008743C[];
+
+s32 func_1509CBD4(s32 arg0) {
+    const u16 *deps = (const u16 *)((ResourceDescriptorIdField *)D_8008743C)[arg0].packed_id;
+    s32 i;
+    s32 r;
+
+    for (i = 0; deps[i] != 0xFFFF; i++) {
+        r = func_1509CBD4(deps[i]);
+        if (!(((u8 *)D_800D2E4C)[deps[i] >> 3] & (1 << (deps[i] & 7))) || r == 0) {
+            return 0;
+        }
+    }
+    return 1;
+}
+extern s32 D_8008743C[];
+extern void func_1509CE64(s32 arg0, void (*arg1)(s32));
+void func_1509CCB4();
+
+void func_1509CC94(void) {
+    func_1509CCB4();
+}
+
+void func_1509CCB4(s32 arg0) {
+    func_1509CE64(((ResourceDescriptorIdField *)D_8008743C)[arg0].packed_id, func_1509CCB4);
+}
+extern s32 D_80087440;
+extern u8 D_800D2E70[];
+
+s32 func_1509CCF4(s32 arg0) {
+    s32 var_s1;
+    u16 *var_s0;
+    u8 *var_s4;
+    s32 var_s3;
+    u16 var_v1;
+    u8 *temp_v0;
+
+    var_s0 = *(u16 **)((u32)&D_80087440 + ((u32)arg0 * 0x14U));
+    var_s1 = 0;
+    var_v1 = *var_s0;
+    var_s4 = D_800D2E70;
+    var_s3 = 3;
+    if (var_v1 != 0xFFFF) {
+        do {
+            temp_v0 = ((s32)var_v1 >> 3) + (u8 *)D_800D2E4C;
+            *temp_v0 |= 1 << (var_v1 & 7);
+            if (*(u8 *)((u32)var_s4 + *var_s0) != (0, var_s3)) {
+                *(u8 *)((u32)var_s4 + *var_s0) = 3;
+                func_1509CCB4(*var_s0);
+                var_s1 += 1;
+            }
+            var_v1 = var_s0[1];
+            var_s0 += 1;
+        } while (var_v1 != 0xFFFF);
+    }
+    return var_s1;
+}
+
+void func_1509CDDC(s32 arg0) {
+    s32 i;
+    s32 count;
+
+    func_1509CCF4(arg0);
+    do {
+        count = 0;
+        for (i = 0; i < 0xCC; i++) {
+            if (D_800D2E70[i] == 3) {
+                count += func_1509CCF4(i);
+            }
+        }
+    } while (count != 0);
+}
+void func_1509CE64(s32 arg0, void (*arg1)(s32)) {
+    u16 *deps = (u16 *)arg0;
+
+    for (; *deps != 0xFFFF; deps++) {
+        arg1(*deps);
+        D_800D2E70[*deps] = 3;
+        ((u8 *)D_800D2E4C)[*deps >> 3] |= 1 << (*deps & 7);
+    }
+}
+s32 func_1502B6BC(u32 *, s32, u32 *, s32, ...);
+extern u8 *D_800D2FB0;
+
+typedef struct GameC9EC0Reloc {
+    s32 offset;
+    u32 flags;
+} GameC9EC0Reloc;
+
+s32 func_1509CF28(s32 arg0, s32 *arg1) {
+    u8 *base;
+    u32 index;
+    s32 done;
+    u32 count;
+    GameC9EC0Reloc *reloc;
+    void *resource;
+
+    count = 0;
+    base = D_800D2FB0 = (u8 *)func_1502B6BC(0, 0, &count, 3, 8, 0, arg0);
+    if (base == NULL) {
+        *arg1 = 0;
+        return 0;
+    }
+    *(s32 *)(base + 4) = count - 1;
+    *arg1 = count - 1;
+    for (index = 1; index < count; index++) {
+        done = 0;
+        reloc = *(GameC9EC0Reloc **)((u8 (*)[8])D_800D2FB0)[index];
+        while (!done) {
+            reloc->offset += *(s32 *)((u8 (*)[8])D_800D2FB0)[index];
+            if (reloc->flags & 0x80000000) {
+                done = 1;
+            }
+            reloc->flags &= 0x0FFFFFFF;
+            reloc++;
+        }
+        resource = *(void **)(((u8 (*)[8])base)[index - 1] + 8);
+        *(u32 *)((u8 *)resource + 0xC) = (*(u32 *)((u8 *)resource + 0xC) & 0x0FFFFFFF) >> 1;
+    }
+    return 1;
+}
+void func_10004074(s32 arg0);
+extern u8 *D_800D2FB0;
+
+void func_1509D054(void) {
+    if (D_800D2FB0 != 0) {
+        func_10004074((s32)D_800D2FB0);
+        D_800D2FB0 = 0;
+    }
+}
+s32 func_1509D08C(s32 arg0, s32 arg1, s32 *arg2, s32 *arg3) {
+    u8 *base;
+    u8 *entry;
+    s16 **resource;
+    s16 *dependencies;
+    s16 dependency;
+    u32 index;
+    u32 count;
+
+    base = (u8 *)D_800D2FB0;
+    entry = ((u8 (*)[8])base)[arg1];
+    if (base == 0) {
+        if (arg2 != 0) {
+            *arg2 = 0xBF;
+        }
+        if (arg3 != 0) {
+            *arg3 = 0;
+        }
+        return 0;
+    }
+    resource = *(s16 ***)(entry + 8);
+    if (resource == 0) {
+        if (arg2 != 0) {
+            *arg2 = 0xBF;
+        }
+        if (arg3 != 0) {
+            *arg3 = 0;
+        }
+        return 0;
+    }
+    if (arg2 != 0) {
+        *arg2 = resource[2][0];
+        resource = *(s16 ***)(entry + 8);
+    }
+    if (arg3 != 0) {
+        *arg3 = resource[0][0];
+        resource = *(s16 ***)(entry + 8);
+    }
+    index = 0;
+    count = *(u32 *)((u8 *)resource + 0xC);
+    if (count != 0) {
+        dependencies = resource[2];
+        do {
+            dependency = *dependencies;
+            index++;
+            if (!(
+                  ((u8 *)D_800D2E4C)[dependency >> 3] & 1 << (*dependencies & 7))) {
+                return 0;
+            }
+            dependencies++;
+        } while (index < count);
+    }
+    return 1;
+}

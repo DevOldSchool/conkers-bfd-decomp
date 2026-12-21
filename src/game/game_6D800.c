@@ -8,16 +8,124 @@
  * TODO: Implement these source-unit functions:
  * - func_150403C8
  * - func_15040A78
- * - func_15040CC8
  *
  * Unmatched members use generated GLOBAL_ASM placeholders below.
  */
 
-extern s32 D_800848B0[];
-extern void (*D_800844B0[])(void *);
+/* Command handlers named in D_800844B0, defined below. */
+void func_150407A0(void);
+void func_15040748(s32), func_150407A8(s32), func_150407B4(s32), func_150407C0(s32), func_150407CC(s32),
+    func_150407D8(s32), func_150407E4(s32), func_150407F0(s32), func_150407FC(s32), func_15040808(s32),
+    func_15040814(s32), func_15040820(s32), func_1504086C(s32), func_15040878(s32), func_15040884(s32),
+    func_15040890(s32), func_1504089C(s32), func_150408A8(s32), func_150408B4(s32), func_150408C0(s32),
+    func_150408F0(s32), func_150408FC(s32), func_15040908(s32), func_15040914(s32), func_15040920(s32),
+    func_1504092C(s32), func_15040938(s32), func_15040944(s32), func_15040950(s32), func_1504095C(s32),
+    func_15040968(s32), func_15040974(s32), func_15040980(s32), func_1504098C(s32), func_15040998(s32),
+    func_150409A4(s32), func_150409B0(s32), func_150409BC(s32), func_150409C8(s32), func_150409D4(s32),
+    func_150409E0(s32), func_150409EC(s32), func_150409F8(s32), func_15040A04(s32), func_15040A10(s32),
+    func_15040A1C(s32), func_15040A28(s32), func_15040A34(s32), func_15040A40(s32), func_15040A54(s32),
+    func_15040A60(s32), func_15040A6C(s32), func_15040D60(s32), func_15040D6C(s32), func_15040D78(s32);
+
+typedef void (*Game6D800Handler)(void *);
+
+/*
+ * This unit's .data from 0x800844B0: the 256-entry handler table indexed by a display-list
+ * command's opcode byte, then the word func_15040CC8 passes to func_1500390C, with
+ * end-of-object padding to 0x800848C0.
+ * Evidence: docs/evidence/data-layout/game_unit_data.md
+ */
+Game6D800Handler D_800844B0[256] = {
+    (Game6D800Handler)func_1504092C, (Game6D800Handler)func_150407A0, (Game6D800Handler)func_150407A8,
+    (Game6D800Handler)func_150407B4, (Game6D800Handler)func_150407C0, (Game6D800Handler)func_1504086C,
+    (Game6D800Handler)func_15040814, (Game6D800Handler)func_15040808, (Game6D800Handler)func_150407CC,
+    (Game6D800Handler)func_15040748, (Game6D800Handler)func_15040748, (Game6D800Handler)func_15040748,
+    (Game6D800Handler)func_15040748, (Game6D800Handler)func_15040748, (Game6D800Handler)func_15040748,
+    (Game6D800Handler)func_15040748, (Game6D800Handler)func_15040820, (Game6D800Handler)func_15040820,
+    (Game6D800Handler)func_15040820, (Game6D800Handler)func_15040820, (Game6D800Handler)func_15040820,
+    (Game6D800Handler)func_15040820, (Game6D800Handler)func_15040820, (Game6D800Handler)func_15040820,
+    (Game6D800Handler)func_15040820, (Game6D800Handler)func_15040820, (Game6D800Handler)func_15040820,
+    (Game6D800Handler)func_15040820, (Game6D800Handler)func_15040820, (Game6D800Handler)func_15040820,
+    (Game6D800Handler)func_15040820, (Game6D800Handler)func_15040820, (Game6D800Handler)func_15040748,
+    (Game6D800Handler)func_15040748, (Game6D800Handler)func_15040748, (Game6D800Handler)func_15040748,
+    (Game6D800Handler)func_15040748, (Game6D800Handler)func_15040748, (Game6D800Handler)func_15040748,
+    (Game6D800Handler)func_15040748, (Game6D800Handler)func_15040748, (Game6D800Handler)func_15040748,
+    (Game6D800Handler)func_15040748, (Game6D800Handler)func_15040748, (Game6D800Handler)func_15040748,
+    (Game6D800Handler)func_15040748, (Game6D800Handler)func_15040748, (Game6D800Handler)func_15040748,
+    (Game6D800Handler)func_15040748, (Game6D800Handler)func_15040748, (Game6D800Handler)func_15040748,
+    (Game6D800Handler)func_15040748, (Game6D800Handler)func_15040748, (Game6D800Handler)func_15040748,
+    (Game6D800Handler)func_15040748, (Game6D800Handler)func_15040748, (Game6D800Handler)func_15040748,
+    (Game6D800Handler)func_15040748, (Game6D800Handler)func_15040748, (Game6D800Handler)func_15040748,
+    (Game6D800Handler)func_15040748, (Game6D800Handler)func_15040748, (Game6D800Handler)func_15040748,
+    (Game6D800Handler)func_15040748, (Game6D800Handler)func_15040748, (Game6D800Handler)func_15040748,
+    (Game6D800Handler)func_15040748, (Game6D800Handler)func_15040748, (Game6D800Handler)func_15040748,
+    (Game6D800Handler)func_15040748, (Game6D800Handler)func_15040748, (Game6D800Handler)func_15040748,
+    (Game6D800Handler)func_15040748, (Game6D800Handler)func_15040748, (Game6D800Handler)func_15040748,
+    (Game6D800Handler)func_15040748, (Game6D800Handler)func_15040748, (Game6D800Handler)func_15040748,
+    (Game6D800Handler)func_15040748, (Game6D800Handler)func_15040748, (Game6D800Handler)func_15040748,
+    (Game6D800Handler)func_15040748, (Game6D800Handler)func_15040748, (Game6D800Handler)func_15040748,
+    (Game6D800Handler)func_15040748, (Game6D800Handler)func_15040748, (Game6D800Handler)func_15040748,
+    (Game6D800Handler)func_15040748, (Game6D800Handler)func_15040748, (Game6D800Handler)func_15040748,
+    (Game6D800Handler)func_15040748, (Game6D800Handler)func_15040748, (Game6D800Handler)func_15040748,
+    (Game6D800Handler)func_15040748, (Game6D800Handler)func_15040748, (Game6D800Handler)func_15040748,
+    (Game6D800Handler)func_15040748, (Game6D800Handler)func_15040748, (Game6D800Handler)func_15040748,
+    (Game6D800Handler)func_15040748, (Game6D800Handler)func_15040748, (Game6D800Handler)func_15040748,
+    (Game6D800Handler)func_15040748, (Game6D800Handler)func_15040748, (Game6D800Handler)func_15040748,
+    (Game6D800Handler)func_15040748, (Game6D800Handler)func_15040748, (Game6D800Handler)func_15040748,
+    (Game6D800Handler)func_15040748, (Game6D800Handler)func_15040748, (Game6D800Handler)func_15040748,
+    (Game6D800Handler)func_15040748, (Game6D800Handler)func_15040748, (Game6D800Handler)func_15040748,
+    (Game6D800Handler)func_15040748, (Game6D800Handler)func_15040748, (Game6D800Handler)func_15040748,
+    (Game6D800Handler)func_15040748, (Game6D800Handler)func_15040748, (Game6D800Handler)func_15040748,
+    (Game6D800Handler)func_15040748, (Game6D800Handler)func_15040748, (Game6D800Handler)func_15040748,
+    (Game6D800Handler)func_15040748, (Game6D800Handler)func_15040748, (Game6D800Handler)func_15040748,
+    (Game6D800Handler)func_15040748, (Game6D800Handler)func_15040748, (Game6D800Handler)func_15040748,
+    (Game6D800Handler)func_15040748, (Game6D800Handler)func_15040748, (Game6D800Handler)func_15040748,
+    (Game6D800Handler)func_15040748, (Game6D800Handler)func_15040748, (Game6D800Handler)func_15040748,
+    (Game6D800Handler)func_15040748, (Game6D800Handler)func_15040748, (Game6D800Handler)func_15040748,
+    (Game6D800Handler)func_15040748, (Game6D800Handler)func_15040748, (Game6D800Handler)func_15040748,
+    (Game6D800Handler)func_15040748, (Game6D800Handler)func_15040748, (Game6D800Handler)func_15040748,
+    (Game6D800Handler)func_15040748, (Game6D800Handler)func_15040748, (Game6D800Handler)func_15040748,
+    (Game6D800Handler)func_15040748, (Game6D800Handler)func_15040748, (Game6D800Handler)func_15040748,
+    (Game6D800Handler)func_15040748, (Game6D800Handler)func_15040748, (Game6D800Handler)func_15040748,
+    (Game6D800Handler)func_15040748, (Game6D800Handler)func_15040748, (Game6D800Handler)func_15040748,
+    (Game6D800Handler)func_15040748, (Game6D800Handler)func_15040748, (Game6D800Handler)func_15040748,
+    (Game6D800Handler)func_15040748, (Game6D800Handler)func_15040748, (Game6D800Handler)func_15040748,
+    (Game6D800Handler)func_15040748, (Game6D800Handler)func_15040748, (Game6D800Handler)func_15040748,
+    (Game6D800Handler)func_15040748, (Game6D800Handler)func_15040748, (Game6D800Handler)func_15040748,
+    (Game6D800Handler)func_15040748, (Game6D800Handler)func_15040748, (Game6D800Handler)func_15040748,
+    (Game6D800Handler)func_15040748, (Game6D800Handler)func_15040748, (Game6D800Handler)func_15040748,
+    (Game6D800Handler)func_15040748, (Game6D800Handler)func_15040748, (Game6D800Handler)func_15040748,
+    (Game6D800Handler)func_15040748, (Game6D800Handler)func_15040748, (Game6D800Handler)func_15040748,
+    (Game6D800Handler)func_15040748, (Game6D800Handler)func_15040748, (Game6D800Handler)func_15040748,
+    (Game6D800Handler)func_15040748, (Game6D800Handler)func_15040748, (Game6D800Handler)func_15040748,
+    (Game6D800Handler)func_15040748, (Game6D800Handler)func_15040748, (Game6D800Handler)func_15040748,
+    (Game6D800Handler)func_15040748, (Game6D800Handler)func_15040748, (Game6D800Handler)func_15040748,
+    (Game6D800Handler)func_15040748, (Game6D800Handler)func_15040748, (Game6D800Handler)func_15040748,
+    (Game6D800Handler)func_15040748, (Game6D800Handler)func_15040748, (Game6D800Handler)func_15040748,
+    (Game6D800Handler)func_15040748, (Game6D800Handler)func_15040748, (Game6D800Handler)func_15040748,
+    (Game6D800Handler)func_15040748, (Game6D800Handler)func_15040748, (Game6D800Handler)func_15040748,
+    (Game6D800Handler)func_15040748, (Game6D800Handler)func_15040748, (Game6D800Handler)func_15040748,
+    (Game6D800Handler)func_15040748, (Game6D800Handler)func_15040748, (Game6D800Handler)func_15040748,
+    (Game6D800Handler)func_15040748, (Game6D800Handler)func_15040998, (Game6D800Handler)func_150409A4,
+    (Game6D800Handler)func_150409B0, (Game6D800Handler)func_150409BC, (Game6D800Handler)func_15040D6C,
+    (Game6D800Handler)func_15040A28, (Game6D800Handler)func_15040A40, (Game6D800Handler)func_15040A34,
+    (Game6D800Handler)func_15040A6C, (Game6D800Handler)func_15040A60, (Game6D800Handler)func_15040A54,
+    (Game6D800Handler)func_150408F0, (Game6D800Handler)func_15040A1C, (Game6D800Handler)func_15040938,
+    (Game6D800Handler)func_150407D8, (Game6D800Handler)func_15040908, (Game6D800Handler)func_150408FC,
+    (Game6D800Handler)func_150409E0, (Game6D800Handler)func_150409EC, (Game6D800Handler)func_150408B4,
+    (Game6D800Handler)func_150408A8, (Game6D800Handler)func_15040890, (Game6D800Handler)func_1504089C,
+    (Game6D800Handler)func_150407F0, (Game6D800Handler)func_150407FC, (Game6D800Handler)func_15040914,
+    (Game6D800Handler)func_15040920, (Game6D800Handler)func_15040D60, (Game6D800Handler)func_15040D78,
+    (Game6D800Handler)func_15040878, (Game6D800Handler)func_150407E4, (Game6D800Handler)func_15040A10,
+    (Game6D800Handler)func_150409F8, (Game6D800Handler)func_15040884, (Game6D800Handler)func_15040A04,
+    (Game6D800Handler)func_150409D4, (Game6D800Handler)func_150409C8, (Game6D800Handler)func_1504098C,
+    (Game6D800Handler)func_15040980, (Game6D800Handler)func_15040974, (Game6D800Handler)func_15040968,
+    (Game6D800Handler)func_150408C0, (Game6D800Handler)func_1504095C, (Game6D800Handler)func_15040950,
+    (Game6D800Handler)func_15040944,
+};
+s32 D_800848B0[] = { 0 };
 extern s32 D_800C6860[];
-extern s8 D_800C68A0;
-extern s8 D_800C68A1;
+extern u8 D_800C68A0;
+extern u8 D_800C68A1;
 void func_150403C8(s32, s32, s32);
 
 void func_15040350(s32 arg0, s32 arg1) {
@@ -294,26 +402,19 @@ void func_15040A78(u32 arg0, u32 arg1, u32 arg2) {
 #endif /* CONKER_DEFERRED_CANDIDATE func_15040A78 */
 #pragma GLOBAL_ASM("asm/nonmatchings/game_6D800/func_15040A78.s")
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_15040CC8 CURRENT (1908) */
-void func_15040CC8(s32 arg0) {
-    s32 var_s0;
-    u8 *var_s0_2;
+void func_15040CC8(Game6D800Command *arg0) {
+    s32 i;
 
-    var_s0 = 0;
-    do {
-        var_s0 += 1;
-    } while (var_s0 < 0x10);
-    var_s0_2 = (u8 *)arg0 - 0xA0;
-    do {
-        D_800844B0[*var_s0_2](var_s0_2);
-        var_s0_2 += 8;
-    } while (var_s0_2 != (u8 *)arg0 - 0x50);
+    for (i = 0; i < 16; i++) {
+    }
+    for (i = -20; i < 10; i++) {
+        D_800844B0[*(u8 *)&arg0[i]](&arg0[i]);
+    }
     if (D_800848B0[0] != 0) {
-        func_1500390C(D_800848B0[0]);
+        // RULE-EXCEPTION: interchangeable dead re-assignment (v0 is discarded), a later write of i keeps the loop exit slti $at,$s0,0xA at 0x15040D24; a bare call or a separate local scores 837 (li $s2,10; bnel); i = 0 with a mixed [i]/[0] index also scores 0
+        i = func_1500390C(D_800848B0[0]);
     }
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_15040CC8 */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_6D800/func_15040CC8.s")
 void func_15040D60(s32 arg0) {
 
 }

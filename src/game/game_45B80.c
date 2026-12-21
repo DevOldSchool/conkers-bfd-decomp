@@ -6,7 +6,6 @@
  * Boundary evidence: docs/evidence/boundaries/game/mapping/game_remaining_upstream_c_groups.md
  *
  * TODO: Implement these source-unit functions:
- * - func_150198FC
  * - func_15019F20
  *
  * Unmatched members use generated GLOBAL_ASM placeholders below.
@@ -17,7 +16,7 @@ void func_1501A39C(void);
 void func_151E6BFC(void);
 s32 func_1501878C(void);
 s32 func_151DCFD8(s32);
-extern s8 D_800BE5E0;
+extern u8 D_800BE5E0;
 extern u16 D_800D18A0;
 extern u16 D_800D18A2;
 extern s32 D_800D18A4;
@@ -252,7 +251,7 @@ s32 func_1501878C(void) {
     return 1;
 }
 
-s32 func_150A09D0(s32);
+void func_150A09D0(s32);
 void func_150619A8(void);
 void func_1501C870(void);
 void func_1502378C(void);
@@ -408,7 +407,7 @@ void func_15188B74(s32);
 void func_151738C4(s32);
 void func_150242F8(s32, s32);
 void func_151749F8(s32, s32);
-extern s8 D_800DCD27;
+extern u8 D_800DCD27;
 extern u8 D_800CC2B0;
 extern s32 D_80082FA0;
 typedef struct { s32 value, counter; } Game45B80Counter;
@@ -586,13 +585,14 @@ void *func_15096934(void *);
 extern s32 D_8002AAE8[];
 extern s32 D_80082FA0;
 extern s32 D_80082FA4;
-extern s8 D_80082F90;
 extern s32 D_800BE620;
 extern s32 D_800BE624;
 extern s32 D_800BE9C4;
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_150198FC CURRENT (1285) */
-void func_150198FC(Game45B80Command *arg0) {
+s32 func_150198FC(Game45B80Command *arg0) {
+    /* The unit's .data byte at 0x80082F90 (evidence: docs/evidence/data-layout/game_unit_data.md). */
+    static s8 D_80082F90 = 0;
+
     if (D_800BE575 == 1) {
         arg0 = func_151D6778(arg0);
     }
@@ -624,10 +624,8 @@ void func_150198FC(Game45B80Command *arg0) {
     if (D_800BEAC0 == 0 && D_800BEAC1 == 0) {
         arg0 = func_1508FD38(arg0);
     }
-    func_15096934((void *)func_151674F8(func_151674F8((s32)arg0, 3, 0, 0), 3, 0, 1));
+    return (s32)func_15096934((void *)func_151674F8(func_151674F8((s32)arg0, 3, 0, 0), 3, 0, 1));
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_150198FC */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_45B80/func_150198FC.s")
 s32 func_1517F4D8(s32, s32);
 s32 func_1517F3A0(s32, s32);
 s32 func_15180580(s32, s32);

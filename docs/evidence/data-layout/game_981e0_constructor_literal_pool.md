@@ -242,3 +242,53 @@ therefore a split unit. The object's 0x1D0-byte rodata (0x1C4 payload and 12 zer
 0x3170/0x3178), `.rodata.981e0_38` (the leading and constructor literals, 0x10C at `0x80099D8C`) and
 `.rodata.981e0_144` (0x80 at `0x80099EAC`), each with an exact size assertion. `config/data/us.json` records the three
 owners and `tests/test_data_boundaries.py` checks the constructor range by its new section name.
+(Superseded in round-38: the section names and object offsets in this paragraph changed when `func_1506CE6C`
+added rodata in front of them; see the last section.)
+
+## func_1506CE6C pool and table (round-38)
+
+`func_1506CE6C` owns the unit's first rodata: the literals `323.0`, `57.295776`, `-0.2333` and `0.133`
+(`43A18000 42652EE0 BE6EE632 3E083127`) at `0x80099CD8..0x80099CE7`, its 18-entry jump table at
+`0x80099CE8..0x80099D2F` (dispatch at `0x1506D0EC`, table reference sites `0x23CC`/`0x23D4` in the object), and the
+literals `2.2`, `3.3`, `2.4`, `593.0` and `182.04445` (`400CCCCD 40533333 4019999A 44144000 43360B61`) at
+`0x80099D30..0x80099D43`. IDO emits the function's literals in source order around its table, and the compiled
+object's rodata bytes `0x0..0x6B` equal those ROM words; the function is `CURRENT (0)`.
+
+The four words `0x80099D44..0x80099D53` remain extern reads of later, not yet matched members (`D_80099D44`,
+`D_80099D48`, `D_80099D4C`), so the object's rodata is now 0x230 bytes split into six sections:
+`.rodata.981e0_0` (0x10 at `0x80099CD8`), `.rodata.981e0_10` (0x48 at `0x80099CE8`), `.rodata.981e0_58`
+(0x14 at `0x80099D30`), and the three earlier ranges renamed by their new object offsets: `.rodata.981e0_6c`
+(0x38 at `0x80099D54`), `.rodata.981e0_a4` (0x10C at `0x80099D8C`) and `.rodata.981e0_1b0` (0x80 at `0x80099EAC`).
+Each has an exact size assertion in `config/game/us-rodata.ld` and an owner record in `config/data/us.json`.
+
+The switch-bound recogniser (`scripts/candidate_tables.py`) accepts the `lwc1 $f12,0x94($sp)` this function keeps
+in its bound branch's delay slot: like a store, it writes no general register the dispatch reads.
+
+## func_1506C460 tables and literals (lands only with the function's match)
+
+`func_1506C460` precedes `func_1506CE6C` in the unit, so once it is C its rodata is emitted first and occupies
+`0x80099C4C..0x80099CD7`, directly before the existing `0x80099CD8` piece. ROM words, each checked against
+`rom_game_data()` and the compiled object (35 of 35 equal):
+
+- `0x80099C4C..0x80099C8F`: 17-entry jump table for `switch (arg5)` cases 2..18 (dispatch `lui`/`lw` at object
+  `.text` offsets `0x1A9C`/`0x1AA4`, ROM `0x1506C7CC`/`0x1506C7D4`; targets `0x1506C7E0..0x1506C848`).
+- `0x80099C90`, `0x80099C94`: the literals `182.04445f` (`43360B61`) and `10430.378f` (`4622F983`), loaded at
+  `.text` `0x1B2C` and `0x1E4C`.
+- `0x80099C98..0x80099CD7`: 16-entry jump table for the final `switch (arg5)` cases 0..15 (dispatch at `.text`
+  `0x205C`/`0x2064`, ROM `0x1506CD8C`/`0x1506CD94`; targets `0x1506CDA0..0x1506CE54`).
+
+With these the object rodata becomes 0x2C0 bytes (0x2BC of payload plus alignment) in nine sections:
+`.rodata.981e0_0` (0x44), `.rodata.981e0_44` (0x8), `.rodata.981e0_4c` (0x40), and the six existing ranges renamed by
+their new offsets (`_8c`, `_9c`, `_e4`, `_f8`, `_130`, `_23c`; addresses unchanged).
+
+## func_15072B44 jump tables (round-44)
+
+`func_15072B44` dispatches its model switch through two jump tables: the 6-entry table for models `0x26F..0x274` at
+`0x80099F50..0x80099F67` (dispatch `lui`/`lw` at `0x15072B88`/`0x15072B90`, object sites 0x7E58/0x7E60) and the
+75-entry table for models `0x12C..0x176` at `0x80099F68..0x8009A093` (dispatch at `0x15072BF0`/`0x15072BF8`, object
+sites 0x7EC0/0x7EC8). Every word of both tables is a `.text` pointer into the function. IDO emits them after the
+earlier pools, so the object's rodata grows to 0x400 bytes and `scripts/split_game_rodata.py` adds
+`.rodata.981e0_2bc` (0x18 at `0x80099F50`) and `.rodata.981e0_2d4` (0x12C at `0x80099F68`), each with an exact size
+assertion and a `config/data/us.json` owner. The literals `0x80099F2C..0x80099F4C` between the earlier pool and the
+first table stay extern reads of matched members. `./conker game-build` reports both sections' linked payload equal to
+the US ROM.

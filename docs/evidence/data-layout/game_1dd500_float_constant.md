@@ -1,14 +1,22 @@
-# US game_1DD500 quarter-turn constant
+# US game_1DD500 particle and quarter-turn constants
 
-`func_151B14AC` builds a rotated quad and offsets its angle by a quarter turn. Its raw HI16/LO16 pair in
-`asm/nonmatchings/game_1DD500/func_151B14AC.s` (`151B15C0`/`151B15C4`) addresses the word `0x800AA2FC`.
-No other reference function touches it. The checksum-validated US ROM (SHA1 `4cbadd3c4e0729dec46af64ad018050eada4f47a`, game-data base `0x80082B20`) holds `3FC90FDB` there, the single-precision value of the
-literal `1.5707964f` (pi / 2) used in the C source. With `extern f32 D_800AA2FC` the same body scores CURRENT 330
-(the `0.25f` constant is scheduled before the limit load); as a literal the function is `CURRENT (0)`.
+The unit's `.rodata` is one contiguous pool of four words at `0x800AA2F0..0x800AA2FF`, in source order:
 
-The generated `game_1DD500.o` has 0x10 bytes of `.rodata`: the constant and 12 zero alignment bytes, with no data
-relocations. `config/game/us-rodata.ld` maps it as an INFO section at `0x800AA2FC` with a 0x10 extent assertion and a
-0x4 payload; `config/data/us.json` records the owner. The 0x10 extent is IDO's section padding, not the ROM
-boundary: the unit's real ROM extent is the 4-byte payload. The informational alignment bytes cover
-`0x800AA300..0x800AA30B`, which are the first three constants of game_1DEF60's pool
-([record](game_1def60_float_constants.md)). No reference assembly, compiler flag or verifier change is involved.
+| Address | Word | Literal | Reference use |
+| --- | --- | --- | --- |
+| `0x800AA2F0` | `3F34BC6B` | `0.70600003f` | `func_151B118C` previous-position blend (`151B11D4`/`151B12CC`) |
+| `0x800AA2F4` | `3FD9999A` | `1.7f` | `func_151B118C` `func_151D9B8C` effect scale (`151B13D0`/`151B13D8`) |
+| `0x800AA2F8` | `3F2E147B` | `0.68f` | `func_151B118C` `func_151DAB58` effect scale (`151B1424`/`151B1428`) |
+| `0x800AA2FC` | `3FC90FDB` | `1.5707964f` | `func_151B14AC` quarter-turn offset (`151B15C0`/`151B15C4`) |
+
+The HI16/LO16 pairs above are in `asm/nonmatchings/game_1DD500/`. No other reference function touches these
+words. The checksum-validated US ROM (SHA1 `4cbadd3c4e0729dec46af64ad018050eada4f47a`, game-data base
+`0x80082B20`) holds the listed words. `func_151B118C` scores `CURRENT (0)` with its three literals in the C source
+(with `extern f32` symbols the blend is reloaded after every store and the function does not match);
+`func_151B14AC` scores CURRENT 330 with `extern f32 D_800AA2FC` and `CURRENT (0)` with its literal.
+
+The generated `game_1DD500.o` has exactly 0x10 bytes of `.rodata` (the four words, no alignment tail) and no data
+relocations. `config/game/us-rodata.ld` maps it as an INFO section at `0x800AA2F0` with a 0x10 payload assertion;
+`config/data/us.json` records the owner. The preceding words `0x800AA28C..0x800AA2EC` stay `extern f32` symbols
+of the functions before `func_151B118C`. No reference assembly, compiler flag or verifier change is
+involved.

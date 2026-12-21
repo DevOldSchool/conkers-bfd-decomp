@@ -85,7 +85,7 @@ void func_151BBA9C(void *, void *, void *, u8, s32);
 void func_1506A760(void *arg0, s32 arg1) {
     func_151BBA9C(arg0, &D_800D1560, &D_800D1570, 0xFF, 1);
 }
-void func_151D3480(f32 *, f32 *, s32, s32, s32, s32);
+void func_151D3480(f32 *, f32 *, s32, u8, u8, s32);
 
 void func_1506A79C(void *arg0, s32 arg1) {
     f32 sp2C[3];
@@ -99,7 +99,7 @@ void func_1506A79C(void *arg0, s32 arg1) {
     sp20[2] = D_800D1570[2] - D_800D1560[2];
     func_151D3480(sp2C, sp20, 0, 0, 0xFF, 1);
 }
-void func_151BC104(s32 arg0, s32 arg1, s32 arg2);
+void func_151BC104(s32 arg0, u8 arg1, s32 arg2);
 
 void func_1506A83C(s32 arg0, u8 arg1) {
     func_151BC104(arg0, 0xFF, 1);
@@ -121,7 +121,6 @@ typedef struct {
 void *func_10022EC0(void *, const void *, u32);
 s32 func_151602C0(u8 *, s32 *, s32, s32, s32, s32, s32, s32, s32,
                    s32, s32);
-extern f32 D_80099A28;
 
 void func_1506A864(void *arg0, s32 arg1) {
     void *result;
@@ -137,7 +136,7 @@ void func_1506A864(void *arg0, s32 arg1) {
     spawn.descriptor.value = 0x12C;
     spawn.descriptor.count = 5;
     spawn.values[1] = 80.0f;
-    spawn.values[3] = D_80099A28;
+    spawn.values[3] = 0.1021f;
     result = (void *)func_151602C0((u8 *)&spawn.descriptor,
                                    spawn.position, 0, 0xFF, 0xFF, 0x5A,
                                    0xFF, 0, 0x10, 0xFF, 1);

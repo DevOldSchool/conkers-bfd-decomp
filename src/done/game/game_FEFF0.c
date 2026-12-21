@@ -10,11 +10,10 @@ typedef struct GameFEFF0State {
     s32 flags;
 } GameFEFF0State;
 
-s32 func_1509BE40(s32, ...);
+s32 func_1509BE40(s32, s32, s32, ...);
 
 void func_151467A4(f32 *, f32, f32 *, f32, f32, f32, f32, f32 *);
 void func_1515D4D4(s32, s32, s32, u8);
-extern f32 D_800A08E0;
 extern u8 D_800DCD20[];
 
 void func_150D1B40(void *arg0) {
@@ -23,7 +22,7 @@ void func_150D1B40(void *arg0) {
     sp28 = (f32 *)((u8 *)arg0 + 0x28);
     func_151467A4((f32 *)((u8 *)arg0 + 0x30), 10.0f,
                   (f32 *)((u8 *)arg0 + 0x2C), 86.0f,
-                  170.0f, 255.0f, D_800A08E0, sp28);
+                  170.0f, 255.0f, 0.2489f, sp28);
     func_1515D4D4((s32) *sp28, D_800DCD20[1], D_800DCD20[2], 0);
 }
 

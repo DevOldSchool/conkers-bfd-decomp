@@ -8,6 +8,10 @@ from unittest.mock import patch
 from scripts import asset_directory_build as build, asset_directory_codec as codec
 
 
+# A directory part with no child family, so only the directory itself is typed.
+KEY = 'bank01'
+
+
 def source():
     return {'format': codec.FORMAT, 'entries': [
         {'relative_offset': 24, 'stored_size': 4, 'flags': 2},
@@ -47,11 +51,11 @@ class DirectoryBuildTests(unittest.TestCase):
         self.native = codec.encode(source())
         self.payload = self.native + b'abcdGAP!end'
         self.rom = b'prefix' + self.payload + b'tail'
-        self.expected = {'key': 'bank08', 'part': build.PARTS['bank08'],
+        self.expected = {'key': KEY, 'part': build.PARTS[KEY],
             'rom_start': 6, 'rom_end': 6 + len(self.payload), 'rom_ranges': [[6, 30]],
             'directory_size': 24, 'directory_sha256': build.sha256(self.native),
             'original_sha256': build.sha256(self.payload)}
-        self.directory = self.root / build.input_directory('bank08')
+        self.directory = self.root / build.input_directory(KEY)
         self.files = build.input_files(self.rom, self.expected, source())
         build.texture_build.publish_inputs(self.directory, self.files)
 
@@ -83,7 +87,7 @@ class DirectoryBuildTests(unittest.TestCase):
                 build.build_parts(self.root)
             self.assertEqual({p.name: p.read_bytes() for p in self.directory.iterdir()}, before)
             self.assertFalse((self.root / 'build/us/asset-directories/parts').exists())
-        with self.reviewed(): restored = build.recover_inputs('bank08', self.root)
+        with self.reviewed(): restored = build.recover_inputs(KEY, self.root)
         self.assertEqual((Path(restored['backup_directory']) / 'backing.bin').read_bytes(), b'edited')
         self.assertEqual(build.packed_directory(self.directory, self.expected)[0], self.payload)
 
@@ -114,8 +118,8 @@ class DirectoryBuildTests(unittest.TestCase):
             unit, item = targets.prepare_asset_directory(self.rom, self.expected, output=output)
             self.assertEqual(unit['report_data_bytes'], 24)
             self.assertEqual(unit['rom_ranges'], [[6, 30]])
-            self.assertEqual(item['name'], 'assets/directories/bank08')
-            native = targets.sections((output / 'asset-directory-bank08/base.o').read_bytes(), 1)['.data'][1]
+            self.assertEqual(item['name'], 'assets/directories/' + KEY)
+            native = targets.sections((output / ('asset-directory-' + KEY + '/base.o')).read_bytes(), 1)['.data'][1]
             self.assertEqual(native, self.native)
             for at in (0, len(self.payload)-1):
                 changed = bytearray(self.payload); changed[at] ^= 1

@@ -43,6 +43,34 @@ def dropped_flags(source_text: str) -> tuple[str, ...]:
     return flags
 
 
+# A reviewed unit holding a function over IDO's default optimisation threshold
+# (uopt leaves it unoptimised and warns) while the ROM code is optimised names
+# the raised threshold, once: `/* CONKER_COMPILE_WITH: -Olimit 2000 */`.
+# Only -Olimit may be added; it changes nothing for functions under the default.
+COMPILE_WITH_DIRECTIVE = re.compile(
+    r"^[ \t]*/\*[ \t]*CONKER_COMPILE_WITH:[ \t]*([^*\n]*?)[ \t]*\*/[ \t]*$", re.MULTILINE
+)
+DEFAULT_OLIMIT = 1000
+MAXIMUM_OLIMIT = 10000
+
+
+def added_flags(source_text: str) -> tuple[str, ...]:
+    """Flags a source's CONKER_COMPILE_WITH directive adds to the pinned set."""
+    directives = COMPILE_WITH_DIRECTIVE.findall(source_text)
+    if not directives:
+        return ()
+    if len(directives) > 1:
+        raise ValueError("a source may carry at most one CONKER_COMPILE_WITH directive")
+    flags = tuple(directives[0].split())
+    if (len(flags) != 2 or flags[0] != "-Olimit" or not re.fullmatch(r"[1-9][0-9]*", flags[1])
+            or not DEFAULT_OLIMIT < int(flags[1]) <= MAXIMUM_OLIMIT):
+        raise ValueError(
+            f"CONKER_COMPILE_WITH supports only -Olimit <{DEFAULT_OLIMIT + 1}..{MAXIMUM_OLIMIT}>; "
+            f"got {directives[0]!r}"
+        )
+    return flags
+
+
 def compiler_flags(profile: str, source_text: str | None = None) -> list[str]:
     flags = [
         "-c",
@@ -70,6 +98,7 @@ def compiler_flags(profile: str, source_text: str | None = None) -> list[str]:
     if source_text is not None:
         for flag in dropped_flags(source_text):
             flags.remove(flag)
+        flags.extend(added_flags(source_text))
     return flags
 
 

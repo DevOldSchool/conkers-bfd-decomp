@@ -11,6 +11,21 @@
  * Unmatched members use generated GLOBAL_ASM placeholders below.
  */
 
+/*
+ * This unit's .data from 0x80085930: the 95 characters func_15042C40 maps to glyph
+ * indices, then pointers to the glyph bitmap and glyph metric buffers (95 x 224 and
+ * 95 x 4 bytes in .bss), with end-of-object padding to 0x800859A0.
+ * Evidence: docs/evidence/data-layout/game_unit_data.md
+ */
+extern u8 D_800C68B0[][224];
+extern u8 D_800CBBD0[];
+
+u8 D_80085930[] = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ&\\^:,$\"=!.>#{([<-%+?})];/~'\304\344\326\366\334\374\337\300\340\302\342\307\347\311\351\310\353\312\352\313\352\316\356\317\357\324\364\333\364\331\372@";
+/* The typedef keeps IDO's symbol size at one pointer; `u8 (*x[])[224]` is recorded as 224 bytes. */
+typedef u8 Game6EA90GlyphBitmap[224];
+Game6EA90GlyphBitmap *D_80085990[] = { D_800C68B0 };
+u8 *D_80085994[] = { D_800CBBD0 };
+
 void func_150415E0(s32 arg0, s32 *arg1, s32 *arg2, f32 *arg3, s32 *arg4, f32 *arg5) {
     if ((arg0 >= 0xA8) && (arg0 < 0x100)) {
         *arg5 = 1.0f;
@@ -84,7 +99,6 @@ void func_150415E0(s32 arg0, s32 *arg1, s32 *arg2, f32 *arg3, s32 *arg4, f32 *ar
 s32 func_15042C40(u8);
 extern f32 D_800380A0;
 extern f32 D_800380A4;
-extern s32 D_80085994;
 
 #if 0 /* CONKER_DEFERRED_CANDIDATE func_150428D4 CURRENT (4150) */
 void func_150428D4(u8 *arg0, s32 *arg1, s32 *arg2, s32 *arg3) {
@@ -169,9 +183,9 @@ void func_150428D4(u8 *arg0, s32 *arg1, s32 *arg2, s32 *arg3) {
                     var_s2 += 1;
                     if (var_t0 != 0) {
                         temp_v1_2 = temp_s3 * 4;
-                        temp_v0_4 = (u8 *) (D_80085994 + temp_v1_2);
+                        temp_v0_4 = D_80085994[0] + temp_v1_2;
                         *arg1 = (*arg1 + temp_v0_4[0] + temp_v0_4[2]) - 1;
-                        temp_v0_5 = (u8 *) (D_80085994 + temp_v1_2);
+                        temp_v0_5 = D_80085994[0] + temp_v1_2;
                         temp_a0 = temp_v0_5[3] + temp_v0_5[1];
                         if (temp_a0 >= var_s0) {
                             var_s0 = temp_a0;
@@ -193,10 +207,6 @@ void func_150428D4(u8 *arg0, s32 *arg1, s32 *arg2, s32 *arg3) {
 }
 #endif /* CONKER_DEFERRED_CANDIDATE func_150428D4 */
 #pragma GLOBAL_ASM("asm/nonmatchings/game_6EA90/func_150428D4.s")
-extern u8 D_80085930[0x5F];
-extern u8 D_80085931;
-extern u8 D_80085932;
-extern u8 D_80085933[];
 
 s32 func_15042C40(u8 arg0) {
     u8 c;

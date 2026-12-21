@@ -23,6 +23,17 @@ SPEC.loader.exec_module(permute_helper)
 
 
 class PermuteTests(unittest.TestCase):
+    def test_compile_script_uses_the_units_own_compile_directives(self) -> None:
+        plain = permute_helper.compile_script_flags("us", "void f(void) {}\n")
+        self.assertNotIn("-Olimit", plain)
+        self.assertIn("-g3", plain.split())
+        raised = permute_helper.compile_script_flags(
+            "us", "/* CONKER_COMPILE_WITH: -Olimit 2000 */\nvoid f(void) {}\n")
+        self.assertEqual(plain + " -Olimit 2000", raised)
+        without = permute_helper.compile_script_flags(
+            "us", "/* CONKER_COMPILE_WITHOUT: -g3 */\nvoid f(void) {}\n")
+        self.assertNotIn("-g3", without.split())
+
     def test_candidate_span_resolves_profile_macro_alias(self) -> None:
         content = (
             "#if PROFILE_US\n"

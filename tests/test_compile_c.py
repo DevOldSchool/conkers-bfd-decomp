@@ -106,6 +106,41 @@ class CompileCTests(unittest.TestCase):
                 compile_c.compiler_flags("us", text)
         self.assertEqual(compile_c.dropped_flags("/* mentions CONKER_COMPILE_WITHOUT: -g3 in prose */\n"), ())
 
+    def test_compile_with_directive_adds_only_a_bounded_olimit(self) -> None:
+        text = ("/* Reviewed source unit: src/game/unit.c */\n"
+                "/* CONKER_COMPILE_WITH: -Olimit 2000 */\n"
+                "void func_test(void) {}\n")
+        flags = compile_c.compiler_flags("us", text)
+        self.assertEqual(["-Olimit", "2000"], flags[-2:])
+        self.assertEqual(compile_c.compiler_flags("us"), flags[:-2])
+        self.assertNotIn("-Olimit", compile_c.compiler_flags("us", "void f(void) {}\n"))
+        # Both directives compose; a GLOBAL_ASM unit passes the flag to IDO too.
+        both = compile_c.compiler_flags("us", "/* CONKER_COMPILE_WITHOUT: -g3 */\n" + text)
+        self.assertNotIn("-g3", both)
+        self.assertEqual(["-Olimit", "2000"], both[-2:])
+        with tempfile.TemporaryDirectory() as directory:
+            source = Path(directory) / "unit.c"
+            source.write_text(text + '#pragma GLOBAL_ASM("asm/nonmatchings/unit/func_other.s")\n',
+                              encoding="utf-8")
+            command = compile_c.compile_command("us", source, Path("build/unit.o"))
+        self.assertEqual("2000", command[command.index("-Olimit") + 1])
+        self.assertLess(command.index("-Olimit"), command.index("-o"))
+
+    def test_compile_with_directive_rejects_other_flags_values_and_repeats(self) -> None:
+        for text in (
+            "/* CONKER_COMPILE_WITH: -O3 */\n",
+            "/* CONKER_COMPILE_WITH: -Olimit */\n",
+            "/* CONKER_COMPILE_WITH: -Olimit 1000 */\n",
+            "/* CONKER_COMPILE_WITH: -Olimit 10001 */\n",
+            "/* CONKER_COMPILE_WITH: -Olimit 0x800 */\n",
+            "/* CONKER_COMPILE_WITH: -Olimit 2000 -g */\n",
+            "/* CONKER_COMPILE_WITH: */\n",
+            "/* CONKER_COMPILE_WITH: -Olimit 2000 */\n/* CONKER_COMPILE_WITH: -Olimit 2000 */\n",
+        ):
+            with self.subTest(text=text), self.assertRaises(ValueError):
+                compile_c.compiler_flags("us", text)
+        self.assertEqual(compile_c.added_flags("/* mentions CONKER_COMPILE_WITH: -Olimit 2000 in prose */\n"), ())
+
 
 if __name__ == "__main__":
     unittest.main()

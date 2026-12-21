@@ -10,13 +10,13 @@ from pathlib import Path
 import struct
 try:
     from scripts import asset_directory_codec as codec, asset_inputs, asset_receipts, bank_index_inputs
-    from scripts import rzip_archive, model_assets, texture_build, save_layout_inputs, camera_tracks_inputs, menu_text_inputs, dialogue_inputs, scene_header_inputs, spawn_record_inputs, model_placement_inputs
+    from scripts import rzip_archive, model_assets, texture_build, save_layout_inputs, camera_tracks_inputs, menu_text_inputs, dialogue_inputs, scene_header_inputs, spawn_record_inputs, character_defaults_inputs, model_placement_inputs, chapter_scenes_inputs, actor_sounds_inputs, backdrop_tile_inputs
     from scripts.build_files import write_if_changed
     from scripts.model_character_alpha import checked_spans
     from scripts.profile_config import load_profile
 except ModuleNotFoundError:
     import asset_directory_codec as codec, asset_inputs, asset_receipts, bank_index_inputs
-    import rzip_archive, model_assets, texture_build, save_layout_inputs, camera_tracks_inputs, menu_text_inputs, dialogue_inputs, scene_header_inputs, spawn_record_inputs, model_placement_inputs
+    import rzip_archive, model_assets, texture_build, save_layout_inputs, camera_tracks_inputs, menu_text_inputs, dialogue_inputs, scene_header_inputs, spawn_record_inputs, character_defaults_inputs, model_placement_inputs, chapter_scenes_inputs, actor_sounds_inputs, backdrop_tile_inputs
     from build_files import write_if_changed
     from model_character_alpha import checked_spans
     from profile_config import load_profile
@@ -74,7 +74,11 @@ def reviewed_directories(root=ROOT):
     dialogue_inputs.verify_consumers(game.code, layout['game_vram'], game.data, layout['game_data_vram'])
     scene_header_inputs.verify_consumers(rom, game.code, layout['game_vram'])
     spawn_record_inputs.verify_consumers(game.code, layout['game_vram'])
+    character_defaults_inputs.verify_consumers(game.code, layout['game_vram'])
     model_placement_inputs.verify_consumers(game.code, layout['game_vram'])
+    chapter_scenes_inputs.verify_consumers(game.code, layout['game_vram'])
+    actor_sounds_inputs.verify_consumers(game.code, layout['game_vram'], rom)
+    backdrop_tile_inputs.verify_consumers(game.code, layout['game_vram'], game.data, layout['game_data_vram'])
     banks = rzip_archive.parse_asset_banks(rom, layout['asset_table'])
     extents, result = object_extents(root), []
     for key, name in PARTS.items():
@@ -114,7 +118,7 @@ def input_error(directory, expected, reason):
                       'to back up this folder and restore the reviewed sources.')
 
 
-def input_hashes(directory, expected, *, include_save_layout=False, include_camera_tracks=False, include_menu_text=False, include_dialogue=False, include_scene_headers=False, include_spawn_records=False, include_model_placements=False, include_alignment=False):
+def input_hashes(directory, expected, *, include_save_layout=False, include_camera_tracks=False, include_menu_text=False, include_dialogue=False, include_scene_headers=False, include_spawn_records=False, include_character_defaults=False, include_model_placements=False, include_chapter_scenes=False, include_actor_sounds=False, include_backdrop_tiles=False, include_alignment=False):
     try:
         hashes = asset_inputs.manifest_hashes(directory, expected,
             ('manifest.json', 'directory.json', 'backing.bin'), 'asset directory')
@@ -132,16 +136,24 @@ def input_hashes(directory, expected, *, include_save_layout=False, include_came
             hashes.update(scene_header_inputs.input_hashes(directory, expected, (directory / 'backing.bin').read_bytes()))
         if include_spawn_records and expected['key'] == 'bank0E':
             hashes.update(spawn_record_inputs.input_hashes(directory, expected, (directory / 'backing.bin').read_bytes()))
+        if include_character_defaults and expected['key'] == 'bank11':
+            hashes.update(character_defaults_inputs.input_hashes(directory, expected, (directory / 'backing.bin').read_bytes()))
         if include_model_placements and expected['key'] == 'bank0B':
             hashes.update(model_placement_inputs.input_hashes(directory, expected, (directory / 'backing.bin').read_bytes()))
+        if include_chapter_scenes and expected['key'] == 'bank08':
+            hashes.update(chapter_scenes_inputs.input_hashes(directory, expected, (directory / 'backing.bin').read_bytes()))
+        if include_actor_sounds and expected['key'] == 'bank12':
+            hashes.update(actor_sounds_inputs.input_hashes(directory, expected, (directory / 'backing.bin').read_bytes()))
+        if include_backdrop_tiles and expected['key'] == 'bank0D':
+            hashes.update(backdrop_tile_inputs.input_hashes(directory, expected, (directory / 'backing.bin').read_bytes()))
         return hashes
     except (OSError, ValueError, KeyError, TypeError) as error:
         raise input_error(directory, expected, str(error)) from error
 
 
-def packed_directory(directory, expected, *, include_save_layout=False, include_camera_tracks=False, include_menu_text=False, include_dialogue=False, include_scene_headers=False, include_spawn_records=False, include_model_placements=False, include_alignment=False):
+def packed_directory(directory, expected, *, include_save_layout=False, include_camera_tracks=False, include_menu_text=False, include_dialogue=False, include_scene_headers=False, include_spawn_records=False, include_character_defaults=False, include_model_placements=False, include_chapter_scenes=False, include_actor_sounds=False, include_backdrop_tiles=False, include_alignment=False):
     before = input_hashes(directory, expected, include_save_layout=include_save_layout,
-                          include_camera_tracks=include_camera_tracks, include_menu_text=include_menu_text, include_dialogue=include_dialogue, include_scene_headers=include_scene_headers, include_spawn_records=include_spawn_records, include_model_placements=include_model_placements, include_alignment=include_alignment)
+                          include_camera_tracks=include_camera_tracks, include_menu_text=include_menu_text, include_dialogue=include_dialogue, include_scene_headers=include_scene_headers, include_spawn_records=include_spawn_records, include_character_defaults=include_character_defaults, include_model_placements=include_model_placements, include_chapter_scenes=include_chapter_scenes, include_actor_sounds=include_actor_sounds, include_backdrop_tiles=include_backdrop_tiles, include_alignment=include_alignment)
     try:
         fresh = codec.encode(json.loads((directory / 'directory.json').read_text()))
         if len(fresh) != expected['directory_size'] or sha256(fresh) != expected['directory_sha256']:
@@ -166,8 +178,20 @@ def packed_directory(directory, expected, *, include_save_layout=False, include_
         if include_spawn_records and expected['key'] == 'bank0E':
             for offset, payload in spawn_record_inputs.encoded(directory, expected, backing):
                 packed = packed[:offset] + payload + packed[offset + len(payload):]
+        if include_character_defaults and expected['key'] == 'bank11':
+            for offset, payload in character_defaults_inputs.encoded(directory, expected, backing):
+                packed = packed[:offset] + payload + packed[offset + len(payload):]
         if include_model_placements and expected['key'] == 'bank0B':
             for offset, payload in model_placement_inputs.encoded(directory, expected, backing):
+                packed = packed[:offset] + payload + packed[offset + len(payload):]
+        if include_chapter_scenes and expected['key'] == 'bank08':
+            for offset, payload in chapter_scenes_inputs.encoded(directory, expected, backing):
+                packed = packed[:offset] + payload + packed[offset + len(payload):]
+        if include_actor_sounds and expected['key'] == 'bank12':
+            for offset, payload in actor_sounds_inputs.encoded(directory, expected, backing):
+                packed = packed[:offset] + payload + packed[offset + len(payload):]
+        if include_backdrop_tiles and expected['key'] == 'bank0D':
+            for offset, payload in backdrop_tile_inputs.encoded(directory, expected, backing):
                 packed = packed[:offset] + payload + packed[offset + len(payload):]
         if include_alignment:
             for offset, payload in bank_index_inputs.existing_alignment(directory, expected):
@@ -177,7 +201,7 @@ def packed_directory(directory, expected, *, include_save_layout=False, include_
     except (OSError, ValueError, KeyError, TypeError, struct.error) as error:
         raise input_error(directory, expected, str(error)) from error
     if input_hashes(directory, expected, include_save_layout=include_save_layout,
-                          include_camera_tracks=include_camera_tracks, include_menu_text=include_menu_text, include_dialogue=include_dialogue, include_scene_headers=include_scene_headers, include_spawn_records=include_spawn_records, include_model_placements=include_model_placements, include_alignment=include_alignment) != before:
+                          include_camera_tracks=include_camera_tracks, include_menu_text=include_menu_text, include_dialogue=include_dialogue, include_scene_headers=include_scene_headers, include_spawn_records=include_spawn_records, include_character_defaults=include_character_defaults, include_model_placements=include_model_placements, include_chapter_scenes=include_chapter_scenes, include_actor_sounds=include_actor_sounds, include_backdrop_tiles=include_backdrop_tiles, include_alignment=include_alignment) != before:
         raise ValueError('asset directory sources changed during packing')
     return packed, [(0, fresh)], before
 
@@ -203,14 +227,22 @@ def build_parts(root=ROOT, *, include_alignment=False):
             scene_header_inputs.ensure_inputs(directory, expected, rom[expected['rom_start']:expected['rom_end']])
         if expected['key'] == 'bank0E':
             spawn_record_inputs.ensure_inputs(directory, expected, rom[expected['rom_start']:expected['rom_end']])
+        if expected['key'] == 'bank11':
+            character_defaults_inputs.ensure_inputs(directory, expected, rom[expected['rom_start']:expected['rom_end']])
         if expected['key'] == 'bank0B':
             model_placement_inputs.ensure_inputs(directory, expected, rom[expected['rom_start']:expected['rom_end']])
-        packed, spans, hashes = packed_directory(directory, expected, include_save_layout=True, include_camera_tracks=True, include_menu_text=True, include_dialogue=True, include_scene_headers=True, include_spawn_records=True, include_model_placements=True, include_alignment=include_alignment)
+        if expected['key'] == 'bank08':
+            chapter_scenes_inputs.ensure_inputs(directory, expected, rom[expected['rom_start']:expected['rom_end']])
+        if expected['key'] == 'bank12':
+            actor_sounds_inputs.ensure_inputs(directory, expected, rom[expected['rom_start']:expected['rom_end']])
+        if expected['key'] == 'bank0D':
+            backdrop_tile_inputs.ensure_inputs(directory, expected, rom[expected['rom_start']:expected['rom_end']])
+        packed, spans, hashes = packed_directory(directory, expected, include_save_layout=True, include_camera_tracks=True, include_menu_text=True, include_dialogue=True, include_scene_headers=True, include_spawn_records=True, include_character_defaults=True, include_model_placements=True, include_chapter_scenes=True, include_actor_sounds=True, include_backdrop_tiles=True, include_alignment=include_alignment)
         if packed != rom[expected['rom_start']:expected['rom_end']]:
             raise ValueError('directory candidate differs from independent ROM')
         candidates.append((expected, directory, (packed, spans), hashes))
     asset_inputs.check_batch_sources(candidates,
-        lambda directory, expected: input_hashes(directory, expected, include_save_layout=True, include_camera_tracks=True, include_menu_text=True, include_dialogue=True, include_scene_headers=True, include_spawn_records=True, include_model_placements=True, include_alignment=include_alignment), 'asset directory')
+        lambda directory, expected: input_hashes(directory, expected, include_save_layout=True, include_camera_tracks=True, include_menu_text=True, include_dialogue=True, include_scene_headers=True, include_spawn_records=True, include_character_defaults=True, include_model_placements=True, include_chapter_scenes=True, include_actor_sounds=True, include_backdrop_tiles=True, include_alignment=include_alignment), 'asset directory')
     receipts, proof = {}, []
     for expected, _, (packed, spans), hashes in candidates:
         relative = Path('build/us/asset-directories/parts') / (expected['part'] + '.bin')

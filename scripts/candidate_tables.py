@@ -56,9 +56,23 @@ def is_move(word: int) -> bool:
             and ((word >> 16) & 31) == 0)
 
 
+def is_unrelated_shift(word: int) -> bool:
+    """`sll rd,rt,sa` with a nonzero rd: func_1514306C precomputes the default
+    case's own index in its bounds branch's delay slot."""
+    return (word >> 26 == 0 and word & 0x3F == 0 and (word >> 21) & 31 == 0
+            and (word >> 11) & 31 != 0)
+
+
 def independent_word(word: int, protected: set[int]) -> bool:
-    return (word == 0 or word >> 26 in (0x28, 0x29, 0x2B, 0x39)
-            or (word >> 26 in (0x23, 0x0E, 0x0B) and ((word >> 16) & 31) not in protected)
+    # lw/andi/xori/sltiu into an unprotected rt; andi is the flag masking
+    # func_15117F3C schedules around its guard. Stores and lwc1 (func_1506CE6C
+    # reloads an FPR in its bound branch's delay slot) write no GPR at all.
+    if word >> 26 == 0x11 and (word >> 21) & 31 == 16 and word & 0x3F == 6:
+        return True  # mov.s writes an FPR only
+    if is_unrelated_shift(word):
+        return (word >> 11) & 31 not in protected
+    return (word == 0 or word >> 26 in (0x28, 0x29, 0x2B, 0x31, 0x39)
+            or (word >> 26 in (0x23, 0x0C, 0x0E, 0x0B) and ((word >> 16) & 31) not in protected)
             or (is_move(word) and ((word >> 11) & 31) not in protected))
 
 
@@ -68,6 +82,15 @@ def is_constant(word: int) -> bool:
 
 
 DISTANT_LIMIT = 12
+WIDE_GUARD_LIMIT = 12
+
+
+def initialisation_word(word: int) -> bool:
+    """`li rt,imm`, `move rd,zero`, `sw zero,off(sp)` or `mov.s`: writes no live GPR input."""
+    return (is_constant(word)
+            or (is_move(word) and (word >> 21) & 31 == 0)
+            or (word >> 26 == 0x2B and (word >> 21) & 31 == 29 and (word >> 16) & 31 == 0)
+            or (word >> 26 == 0x11 and (word >> 21) & 31 == 16 and word & 0x3F == 6))
 
 
 def is_index_shift(word: int) -> bool:
@@ -89,6 +112,89 @@ def distant_word(word: int, protected: set[int]) -> bool:
                     or word & 0xFFFF07FF in (0x10, 0x12)):
         return (word >> 11) & 31 not in protected
     return False
+
+
+JOINED_LIMIT = 32
+
+
+def written_gprs(word: int) -> set[int] | None:
+    """GPRs an instruction writes, or None when it is not decoded here.
+
+    Calls, register jumps, absolute jumps, traps and unlisted opcodes are not
+    decoded, so a caller that requires a known result fails closed on them.
+    """
+    op, rs, rt, rd, funct = word >> 26, (word >> 21) & 31, (word >> 16) & 31, (word >> 11) & 31, word & 63
+    if op == 0:
+        # jr, jalr, syscall, break, traps; mult/div with a nonzero rd field.
+        if funct in (8, 9, 12, 13) or 0x30 <= funct <= 0x36 or (funct in (0x18, 0x19, 0x1A, 0x1B) and rd):
+            return None
+        if funct in (0x18, 0x19, 0x1A, 0x1B):
+            return set()
+        return {rd} - {0}
+    if op == 1:
+        # bltzal-family links and the trap-immediate forms are not decoded.
+        return None if rt in (16, 17, 18, 19) or 8 <= rt <= 14 else set()
+    if op in (4, 5, 6, 7, 20, 21, 22, 23):
+        return set()
+    if 8 <= op <= 15 or 0x20 <= op <= 0x26:
+        return {rt} - {0}
+    if op == 0x11:
+        if rs in (0, 1, 2):  # mfc1, dmfc1, cfc1
+            return {rt} - {0}
+        return set()
+    if op in (0x28, 0x29, 0x2B, 0x31, 0x35, 0x39, 0x3D):
+        return set()
+    return None
+
+
+def guarded_shift_path(words, edges, start, shift, guard, end):
+    """Prove the two taken branches carrying a pre-scaled index in func_15031FC8.
+
+    Each destination follows an unconditional exit, so no fallthrough can
+    bypass the shift. Reject any other direct entry into either basic block.
+    """
+    if shift == 0 or shift + 6 >= guard or guard < 7:
+        return False
+    middle = (edges[shift - 1] - start) // 4 if edges[shift - 1] is not None else -1
+    if not shift + 3 < middle < guard - 3:
+        return False
+    index = (words[shift] >> 16) & 31
+    scaled = (words[shift] >> 11) & 31
+    test = (words[middle] >> 16) & 31
+    if (scaled == index or test in (0, index, scaled)
+            or words[middle] >> 26 != 10 or (words[middle] >> 21) & 31 != index
+            or words[middle + 1] >> 16 != (5 << 10 | test << 5)
+            or edges[middle + 1] != start + guard * 4
+            or not is_constant(words[middle + 2])
+            or (words[middle + 2] >> 16) & 31 in (index, scaled)):
+        return False
+    for origin, dest in ((shift - 1, middle), (middle + 1, guard)):
+        if (words[origin] >> 26 != 5 or (words[origin] >> 16) & 31
+                or words[dest - 2] >> 16 != 0x1000
+                or is_transfer(words[dest - 1], start + (dest - 1) * 4)
+                or is_transfer(words[dest - 3], start + (dest - 3) * 4)):
+            return False
+    allowed = {(shift - 1, middle), (middle + 1, guard)}
+    for i, target in enumerate(edges):
+        if target is None:
+            continue
+        j = (target - start) // 4
+        if (middle - 1 <= j <= middle + 2 or guard - 1 <= j <= end) and (i, j) not in allowed:
+            return False
+    return True
+
+
+def guarded_entry(words, edges, start, guard, end):
+    """An incoming branch may repeat the identical bounds check in its slot."""
+    for i, target in enumerate(edges):
+        if target is None or not start + 4 * guard < target <= start + 4 * end:
+            continue
+        # The taken bc1f/t path executes its delay slot even for branch-likely.
+        if (target != start + (guard + 1) * 4 or i + 1 >= guard
+                or words[i] >> 18 != 0x45000000 >> 18
+                or words[i + 1] != words[guard]):
+            return False
+    return True
 
 
 def reference_tables(assembly: str, code: bytes, data: bytes,
@@ -123,17 +229,50 @@ def reference_tables(assembly: str, code: bytes, data: bytes,
         # IDO can hoist the shift over an unrelated conditional exit, leaving
         # the table upper address in the bounds branch's delay slot.
         hoisted = index >= 7 and words[index - 3] >> 26 == 4
-        shift_index = index - 6 if hoisted else index - 3
+        # func_1511E780: the bound check sits directly before the hoisted
+        # bounds branch, the index shift is scheduled above an earlier
+        # forward if-chain, and that chain's join branch to the bounds
+        # branch carries a copy of the guard in its delay slot.
+        joined = (hoisted and index >= 8 and not is_index_shift(words[index - 6])
+                  and words[index - 4] >> 26 == 0x0B)
+        if joined:
+            hoisted = False
+            region_end = index - 4  # the guard
+            shift_index = None
+            for i in range(region_end - 1, max(-1, region_end - 1 - JOINED_LIMIT), -1):
+                if (is_index_shift(words[i]) and rt(words[i]) == rs(words[index - 4])
+                        and rd(words[i]) in (rs(words[index - 1]), rt(words[index - 1]))):
+                    shift_index = i
+                    break
+            if shift_index is None:
+                raise TableEvidenceError("unsupported switch dispatch shape")
+        else:
+            shift_index = index - 6 if hoisted else index - 3
         # func_151E2404: the guard and shift can also be scheduled ahead of a
         # straight-line run of record copies, leaving only the bounds branch
         # and its delay slot before the table address.
         distant = (not hoisted and index >= 8 and words[index - 4] >> 26 == 4
                    and not is_index_shift(words[index - 3]))
+        early = False
         if distant:
             shift_index = next((i for i in range(index - 5, max(0, index - 5 - DISTANT_LIMIT), -1)
                                 if is_index_shift(words[i])), None)
             if shift_index is None:
-                raise TableEvidenceError("unsupported switch dispatch shape")
+                # func_151E22BC: the index shift is scheduled above a forward
+                # if-chain, the bound check follows the chain, and a
+                # straight-line run of record stores separates the check from
+                # its branch.
+                distant = False
+                early = True
+                branch_index = index - 4
+                guard_index = next((i for i in range(branch_index - 1, max(0, branch_index - 1 - DISTANT_LIMIT), -1)
+                                    if words[i] >> 26 == 0x0B and rt(words[i]) == rs(words[branch_index])), None)
+                if guard_index is not None:
+                    shift_index = next((i for i in range(guard_index - 1, max(-1, guard_index - 1 - JOINED_LIMIT), -1)
+                                        if is_index_shift(words[i]) and rt(words[i]) == rs(words[guard_index])
+                                        and rd(words[i]) in (rs(add), rt(add))), None)
+                if shift_index is None:
+                    raise TableEvidenceError("unsupported switch dispatch shape")
         shift = words[shift_index]
         if not (shift >> 26 == 0 and shift & 0x7FF == 0x80 and rs(shift) == 0 and rd(shift) != 0
                 and upper >> 26 == 0x0F and rs(upper) == 0 and rt(upper) not in (0, rd(shift))
@@ -167,11 +306,95 @@ def reference_tables(assembly: str, code: bytes, data: bytes,
                                 for target in direct_edges)):
                 counts.append(guard & 0xFFFF)
                 strict_guards.append(guard_address)
+        if joined:
+            guard_index, branch_index = index - 4, index - 3
+            guard, branch = words[guard_index], words[branch_index]
+            protected = {rt(shift), rd(shift)}
+            shift_address = start + shift_index * 4
+            guard_address = start + guard_index * 4
+            branch_address = start + branch_index * 4
+            dispatch_end = start + (index + 2) * 4
+            default_target = direct_target(branch, branch_address)
+            between = range(shift_index + 1, guard_index)
+            sound = (guard_index - shift_index - 1 <= JOINED_LIMIT
+                     and rs(guard) == rt(shift)
+                     and rt(guard) not in (0, rs(guard), rd(shift))
+                     and 0 < (guard & 0xFFFF) <= 1024
+                     and branch >> 26 == 4 and rs(branch) == rt(guard) and rt(branch) == 0
+                     and default_target in addresses and default_target > dispatch_end)
+            # Also accept a proven two-hop path with the shift in the
+            # first branch delay slot. Exiting paths need not preserve it.
+            carried = sound and guarded_shift_path(
+                words, direct_edges, start, shift_index, guard_index, index + 2)
+            for i in between:
+                written = written_gprs(words[i])
+                target = direct_edges[i]
+                if (written is None or written & protected
+                        or words[i] >> 26 in (2, 3)
+                        or target is not None and not shift_address < target <= branch_address
+                        or target == branch_address and words[i + 1] != guard):
+                    sound = False
+                    break
+            # Every direct entry into the shift..dispatch span must come from
+            # inside it; the shift itself may be entered from outside.
+            if any(target is not None and shift_address < target <= dispatch_end
+                   and not shift_index <= i < index + 2
+                   for i, target in enumerate(direct_edges)):
+                sound = False
+            if sound or carried:
+                counts.append(guard & 0xFFFF)
+                strict_guards.append(shift_address)
+        if early:
+            guard, branch = words[guard_index], words[branch_index]
+            protected = {rt(shift), rd(shift)}
+            shift_address = start + shift_index * 4
+            guard_address = start + guard_index * 4
+            dispatch_end = start + (index + 2) * 4
+            default_target = direct_target(branch, start + branch_index * 4)
+            # The shift and the bound check must both run: neither may sit in
+            # a branch delay slot. After the check only straight-line work
+            # that leaves the index, its shift and the result alone is taken.
+            sound = (rs(guard) == rt(shift)
+                     and rt(guard) not in (0, rs(guard), rd(shift))
+                     and 0 < (guard & 0xFFFF) <= 1024
+                     and branch >> 26 == 4 and rs(branch) == rt(guard) and rt(branch) == 0
+                     and default_target in addresses and default_target > dispatch_end
+                     and not (shift_index and is_transfer(words[shift_index - 1], shift_address - 4))
+                     and not is_transfer(words[guard_index - 1], guard_address - 4)
+                     and all(distant_word(word, protected | {rt(guard)})
+                             for word in words[guard_index + 1:branch_index] + [words[index - 3]]))
+            # Between the shift and the check: decoded instructions that
+            # write neither the index nor its shift, and forward or backward
+            # branches that stay between the shift and the check.
+            for i in range(shift_index + 1, guard_index):
+                written = written_gprs(words[i])
+                target = direct_edges[i]
+                if (written is None or written & protected
+                        or words[i] >> 26 in (2, 3)
+                        or target is not None and not shift_address < target <= guard_address):
+                    sound = False
+                    break
+            # Every direct entry into the shift..dispatch span must come from
+            # between the shift and the check.
+            if any(target is not None and shift_address < target <= dispatch_end
+                   and not shift_index <= i < guard_index
+                   for i, target in enumerate(direct_edges)):
+                sound = False
+            if sound:
+                counts.append(guard & 0xFFFF)
+                strict_guards.append(shift_address)
         if distant:
-            guard_index = shift_index - 1
+            # func_15007168: the same straight-line work can also separate
+            # the guard from the shift; there it may still write the shift's
+            # destination, but never the index or the guard result.
+            guard_index = next((i for i in range(shift_index - 1, max(-1, shift_index - 1 - DISTANT_LIMIT), -1)
+                                if words[i] >> 26 == 0x0B and rs(words[i]) == rt(shift)), shift_index - 1)
             branch_index = index - 4
             guard, branch = words[guard_index], words[branch_index]
             protected = {rs(guard), rt(guard), rd(shift)}
+            if not all(distant_word(word, {rs(guard), rt(guard)})
+                       for word in words[guard_index + 1:shift_index]):
+                guard_index = -1
             guard_address = start + guard_index * 4
             dispatch_end = start + (index + 2) * 4
             default_target = direct_target(branch, start + branch_index * 4)
@@ -195,13 +418,13 @@ def reference_tables(assembly: str, code: bytes, data: bytes,
         # there; such a constant load is accepted only into an unprotected GPR
         # and only in this guard window. Direct-edge vetoes below reject
         # bypasses for the new schedule, without inferring a full CFG.
-        for guard_index in (() if hoisted or distant else range(max(0, index - 10), index - 4)):
+        for guard_index in (() if hoisted or distant or joined or early else range(max(0, index - 4 - WIDE_GUARD_LIMIT - 1), index - 4)):
             guard = words[guard_index]
             if not (guard >> 26 == 0x0B and rs(guard) == rt(shift) and rt(guard) != 0
                     and rt(guard) != rs(guard) and 0 < (guard & 0xFFFF) <= 1024):
                 continue
             for branch_index in (index - 4, index - 5):
-                if not guard_index < branch_index <= guard_index + 5:
+                if not guard_index < branch_index <= guard_index + 1 + WIDE_GUARD_LIMIT:
                     continue
                 branch = words[branch_index]
                 if not (branch >> 26 == 4 and rs(branch) == rt(guard) and rt(branch) == 0
@@ -209,8 +432,14 @@ def reference_tables(assembly: str, code: bytes, data: bytes,
                         and start + branch_index * 4 + 4 + (branch & 0xFFFF) * 4 in addresses):
                     continue
                 independent = words[guard_index + 1:branch_index] + words[branch_index + 1:index - 3]
+                # Beyond four, only local initialisation (func_15036F34 zeroes
+                # ten locals between its guard and branch) may sit in between.
+                if branch_index - guard_index > 5 and not all(
+                        initialisation_word(word) for word in words[guard_index + 1:branch_index]):
+                    continue
                 extended = (branch_index - guard_index > 3
-                            or any(word >> 26 in (0x0E, 0x0B) or is_move(word) or is_constant(word)
+                            or any(word >> 26 in (0x0C, 0x0E, 0x0B) or is_move(word) or is_constant(word)
+                                   or is_unrelated_shift(word)
                                    for word in independent))
                 # New boolean schedules require a single direct entry at the
                 # guard. Legacy forms include reviewed guard-in-delay and
@@ -221,8 +450,7 @@ def reference_tables(assembly: str, code: bytes, data: bytes,
                     guard_address = start + guard_index * 4
                     dispatch_end = start + (index + 2) * 4  # jr delay slot
                     if (guard_index and is_transfer(words[guard_index - 1], guard_address - 4)
-                            or any(target is not None and guard_address < target <= dispatch_end
-                                   for target in direct_edges)):
+                            or not guarded_entry(words, direct_edges, start, guard_index, index + 2)):
                         continue
                 protected = {rs(guard), rt(guard)}
                 if any(not (independent_word(word, protected)
@@ -334,6 +562,18 @@ def verify_object(data: bytes, symbol: str, raw_start: int, tables: list[Table],
     _, origin, size, text = functions[0]
     payload = obj.section(text)
     end = origin + expected_size
+    tail = origin + size
+    # func_1501C57C: the candidate object omits the unit's GLOBAL_ASM
+    # functions, so its function origin, and with it the section's final
+    # alignment, can differ from the reference unit's. When the registered
+    # span ends on the reference's own 16-byte boundary and exceeds the
+    # function by less than one alignment, the object's final alignment
+    # stands for the registered one.
+    shifted = (0 < size < expected_size and expected_size - size < 16
+               and (raw_start + expected_size) % 16 == 0
+               and end != len(payload) and len(payload) == ((tail + 15) & ~15))
+    if shifted:
+        end = len(payload)
     if (size <= 0 or origin % 4 or size % 4 or expected_size % 4
             or size > expected_size or end > len(payload)):
         raise TableEvidenceError("candidate function extent differs from registered span")
@@ -342,7 +582,6 @@ def verify_object(data: bytes, symbol: str, raw_start: int, tables: list[Table],
         # still compares every registered instruction, including these bytes.
         # Accept only the section's final zero-filled alignment to 16 bytes;
         # never absorb another symbol, relocation, or executable word.
-        tail = origin + size
         if (end != len(payload) or end != ((tail + 15) & ~15)
                 or any(payload[tail:end])
                 or any(section == text and tail <= offset < end

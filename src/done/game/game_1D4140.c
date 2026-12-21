@@ -26,8 +26,7 @@ void func_151A6F00(s16 *, u8, u8, s32);
 f32 func_150ADA68(void);
 void func_151D5514(f32 *, u8, s32);
 void *func_151541B8(void *, f32, f32, f32, f32, u8, s32);
-void func_151D5334(f32 *, f32, f32, f32, s32, s32, s32);
-extern f32 D_800A8DB0;
+void func_151D5334(f32 *, f32, f32, f32, u8, u8, s32);
 
 void func_151A6C90(void *arg0, u8 arg1, s32 arg2) {
     Vec3f position;
@@ -58,7 +57,7 @@ void func_151A6C90(void *arg0, u8 arg1, s32 arg2) {
         smoke.field38 = 0;
         smoke.field28 = 10.0f;
         smoke.field2C = 40.0f;
-        smoke.field3C = D_800A8DB0;
+        smoke.field3C = 0.2f;
         smoke.field40 = 0.5f;
         smoke.field4C = -2.0f;
         smoke.field50 = 4.0f;

@@ -6,8 +6,7 @@
  * Boundary evidence: docs/evidence/boundaries/game/mapping/game_compact_multi_function_units.md
  */
 
-void func_15177410(s32, s32, s32, s32, s32, f32, s32, f32,
-                   s32, s32, s32, s32, s32, s32, s32, s32);
+void func_15177410(u8, u8, s16, s16, s16, f32, u16, f32, s8, s8, u8, u8, u8, u8, u8, u8);
 void func_150124A0(void);
 
 void func_1500ED80(void) {

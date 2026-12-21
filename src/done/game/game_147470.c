@@ -41,7 +41,7 @@ f32 func_15047D60(f32);
 s32 func_15060BA4(void *, s32);
 s32 func_10010344(s32, void *, u32, s16, s32);
 void func_1507C3E0(void *, s16 *, s16 *, s16 *);
-void func_1508EE0C(s32, s32);
+void func_1508EE0C(u16, s32);
 void func_151D69B4(void *, void *);
 extern s8 D_8008FD8C;
 extern f32 D_800BE9A4;

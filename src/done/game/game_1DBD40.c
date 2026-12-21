@@ -7,12 +7,10 @@
  */
 
 f32 func_150ADA68(void);
-void func_151D9014(f32 *, f32 *, s32, f32, s32, s32, f32, s32, f32,
-                   f32, s32, s32, s32, s32, s32, s32);
+void *func_151D9014(f32 *, f32 *, u8, f32, s16, u8, f32, s32, f32,
+                   f32, u8, s32, u8, u8, s32, s32);
 void func_151AE984(f32 *, f32, f32, f32, s32, s32);
 void func_151AEAB4(f32 *, s32, u8);
-extern f32 D_800A9D84;
-extern f32 D_800A9D88;
 
 void func_151AE890(f32 arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4,
                    f32 arg5, u8 *arg6) {
@@ -25,7 +23,7 @@ void func_151AE890(f32 arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4,
     sp2C[1] = arg1;
     sp2C[2] = arg2;
     temp_fv0 = func_150ADA68();
-    if (!(temp_fv0 < D_800A9D84)) {
+    if (!(temp_fv0 < 0.15f)) {
         if (temp_fv0 < 0.25f) {
             temp_fv0 = func_150ADA68();
             var_a1 = (0.0f < temp_fv0) ? 1 : 0;
@@ -33,7 +31,7 @@ void func_151AE890(f32 arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4,
             return;
         }
         temp_fv0 = func_150ADA68();
-        var_v0 = (D_800A9D88 < temp_fv0) ? 1 : 0;
+        var_v0 = (0.80500007f < temp_fv0) ? 1 : 0;
         func_151AE984(sp2C, arg3, arg4, arg5, var_v0, arg6[0xC]);
     }
 }
@@ -59,12 +57,8 @@ void func_151AE984(f32 *arg0, f32 arg1, f32 arg2, f32 arg3, s32 arg4,
                   shade, (u8)arg4,
                   1.0f, 1.0f, 0, 0, 1, 0, (u8)arg5, 1);
 }
-void func_151DA6F8(f32 *, f32 *, f32, s16, s32, f32, s32, s32,
-                   f32, f32, s32, s32, s32, s32, s32, s32, s32, s32);
-extern f32 D_800A9D98;
-extern f32 D_800A9D9C;
-extern f32 D_800A9DA0;
-extern f32 D_800A9DA4;
+void *func_151DA6F8(f32 *, f32 *, f32, s16, u8, f32, s32, s32,
+                   f32, f32, u8, u8, s32, s16, s16, s32, u8, s32);
 
 void func_151AEAB4(f32 *arg0, s32 arg1, u8 arg2) {
     u32 phase;
@@ -85,7 +79,7 @@ void func_151AEAB4(f32 *arg0, s32 arg1, u8 arg2) {
     yawCos = func_151423D8(phase);
     pitchSin = func_151423D8(pitch);
     pitchCos = func_151423D8(pitch - 0x40);
-    speed = ((func_150ADA68() * 80.0f) + 20.0f) * D_800A9D98;
+    speed = ((func_150ADA68() * 80.0f) + 20.0f) * 0.1f;
     horizontal = speed * pitchSin;
     velocity[0] = horizontal * yawCos;
     velocity[1] = -speed * pitchCos;
@@ -100,9 +94,9 @@ void func_151AEAB4(f32 *arg0, s32 arg1, u8 arg2) {
         randomInt0 = func_150ADA20();
         randomInt1 = func_150ADA20();
         randomFloat1 = func_150ADA68();
-        func_151DA6F8(arg0, velocity, randomFloat0 * D_800A9D9C + D_800A9DA0,
+        func_151DA6F8(arg0, velocity, randomFloat0 * 0.40600002f + 0.21000001f,
                       (s16)(randomInt0 % 41U + 0x3C), randomInt1 % 101U + 0x9B,
-                      randomFloat1 * 4.0f + D_800A9DA4, func_150ADA20() % 5U + 3,
+                      randomFloat1 * 4.0f + 3.1000001f, func_150ADA20() % 5U + 3,
                       (u8)arg1, 1.0f, 1.0f, 0, 0, 0, 0x10, 0xF, 0, arg2, 1);
     }
 }

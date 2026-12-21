@@ -244,7 +244,8 @@ remain required.
 US game candidates with different address-bearing data aliases may use linked comparison.
 This includes a raw reference that spells the address as a bare `lui`/`addiu`
 literal pair (splat loses the pairing across a branch) where the candidate has a
-`D_<address>` relocation.
+`D_<address>` relocation or a relocation against the unit's own `.rodata`, which the
+proof places only at its reviewed address and compares with the ROM.
 Both original objects are linked independently at the registered address; their
 entire registered spans must equal each other and the checksum-validated ROM before
 those bytes enter the same bounded asm-differ gate. Same-unit functions may be
@@ -255,8 +256,18 @@ external original tables (`jtbl_<address>_game`, typically from sibling
 complete-unit ROM check. A unit's own `.rodata` (C float literals and jump tables)
 is linked only at its single reviewed `config/game/us-rodata.ld` placement; its
 HI16/LO16 references and table pointers into the unit's text are resolved there,
-and the linked rodata must equal checksum-validated ROM game data (payload plus
-zero alignment) in addition to the complete text. Units without such a placement,
+and the linked rodata must equal checksum-validated ROM game data in addition to
+the complete text. The placement's `ASSERT(SIZEOF(...))` states the exact
+`.rodata` size: the original link packed each object's `.rodata` on a 4-byte
+boundary, so the integrated compile step trims IDO's 16-byte padding to that size
+(`scripts/trim_game_rodata.py`; evidence in
+`docs/evidence/data-layout/game_rodata_word_packing.md`). An uninitialised global
+the unit defines itself (IDO puts it in the object's `.bss`, and as1 shares a
+`lui` only for symbols defined in the unit) is admitted only when
+`config/game/us-defined-globals.json` lists the global, its size and the unit;
+it then resolves to its reviewed address in the proof and in the integrated
+link (`scripts/game_defined_globals.py`; evidence in
+`docs/evidence/data-layout/game_unit_defined_globals.md`). Units without such a placement,
 split-rodata units and other data sections stay symbolic. Unsupported relocations, and member spans that cannot
 be proven (such as an unregistered symbol inside one), retain symbolic
 comparison; original objects still supply switch-table evidence. Watch
@@ -382,16 +393,41 @@ task permission like any permutation search and does not change the manual
 attempt ceilings; a plateaued randomized search is one exhausted hypothesis.
 `automate` does not use it.
 
+Two options narrow the randomized search:
+
+- `--natural` writes a `[weight_overrides]` table into `settings.toml` that
+  switches off the permuter passes whose results review rejects on sight:
+  `x ^ 0` and other no-op arithmetic, redundant masks and casts, empty
+  statements, empty `if (variable) {}` reads, inserted `if (1)` and
+  `do {} while (0)` blocks, self- and duplicate assignments, padding
+  declarations, array aliases, statement removal, and retyping of declarations
+  the function shares with others (`NATURAL_WEIGHT_OVERRIDES` in
+  `scripts/permute.py`). The remaining passes change how the source is written:
+  temporaries, expression and statement order, declaration order, local types,
+  conditions and assignment forms. With the default weights every exact output
+  of the round-30 sweep was one of the rejected forms, so prefer `--natural`
+  and still review an exact result against the [code rules](code-rules.md)
+  before keeping it.
+- `--variant <file>` searches from a saved probe variant (a function body or a
+  complete source file, as `probe` accepts) instead of the source's own
+  candidate, so a raw item whose best attempt lives under
+  `build/us/manual-attempts/` can be searched without `resume`. It is
+  search-only: an exact result is saved to `best.c` and reported, exits with
+  status 1 and is never applied. `best_source.c` beside it is the whole
+  searched source with the best function in place, ready for `probe` or for a
+  further `--variant` search from the improved candidate.
+
 ### Fast probing
 
-Use `probe` to compare several hypotheses without editing source or recording
-attempts:
+Use `probe` to compare several hypotheses without editing source. Recording
+probe results is optional and separate from finish attempts.
 
 ```sh
 ./conker probe <work-item-id> build/us/manual-attempts/<task>/a.c build/us/manual-attempts/<task>/b.c
 ./conker probe <work-item-id> --layout [<variant.c>]
 ./conker probe <work-item-id> --diff [--context N] --unit <variant.c>...
 ./conker probe <work-item-id> --asm <variant.c>
+./conker probe <work-item-id> --explain --diff --unit <variant.c>
 ```
 
 Each variant file holds the function definition, optionally preceded by the
@@ -462,11 +498,362 @@ or a narrowing conversion), or an instruction that sits on the other side of a
 statement boundary. It is evidence about the variant only; there is no such
 listing for the reference.
 
-The three reports combine (`--diff --unit --asm`) and none of them changes the
+Use `--explain` for diagnostic leads on the lowest-scoring compiled variant.
+It combines the reference and candidate object listings with IDO's `-S` output
+and, when available, the candidate's `.mdebug` homes.
+
+- **Stack.** The report groups matching access roles in aligned replacement
+  runs, including when the frame sizes agree. It gives the candidate and
+  expected offsets, the change relative to the frame top, and the relevant
+  names or possible spill slots. A zero top-relative change points to frame
+  growth. For a displaced home, check the other homes and the temporary word
+  budget before adding locals. The local-area account can use the same extra
+  alignment compile as `--layout`. Runs with unequal lengths are skipped.
+- **Registers.** For consistent isolated renames, follow the candidate's
+  definition and last observed use. The report marks overlapping swaps and
+  names stack address expressions when a single home contains the offset.
+  These are linear instruction ranges. Branches, aliases, implicit clobbers
+  and later loop iterations can affect actual liveness.
+- **Scheduling.** For unique moved instructions, compare the order relative
+  to a common anchor, preferring a crossed branch. An inversion from `-S` to
+  the object indicates reordering during assembly. A preserved order puts
+  the difference earlier for that pair. Repeated or unmatched instructions
+  can leave the stage uncertain. Crossed rows count aligned instructions,
+  excluding unmatched rows such as changed relocations.
+
+Source snippets are nearby IDO comments for uniquely identified instructions.
+Optimization can move an operation away from its original source line.
+Check the full `--asm` and `--diff` before revising C. These diagnostics do
+not generate variants or grant credit. Combine `--explain` with `--record`
+when testing a new hypothesis, or omit recording for a diagnostic recheck.
+
+The four reports combine (`--diff --unit --asm --explain`) and preserve the
 scores. A probe score is search evidence only: apply the chosen body and run
 `finish`. One probe batch
 counts as one manual revision for the attempt limits; record its hypothesis and
 best score in the ledger.
+
+### Comparing hand-written variants
+
+```sh
+./conker probe <work-item-id> --compare retained.c trial.c another.c --unit --diff --explain
+```
+
+Use the retained C variant as a separate baseline. Each trial and the baseline
+compile with the normal probe pipeline against the same target. Only the trials
+enter the ranking and optional probe history. A baseline compile failure
+stops the comparison. The usual `--unit` report checks each trial against the
+current unit. The usual `--diff` and `--explain` still compare the best trial to
+the independent reference. Use `--layout` separately.
+
+Each comparison includes three kinds of evidence.
+
+* **Compiler and object differences.** Compare the first instruction edit in
+  the IDO `-S` listing with the first change in the assembled function.
+  Instruction numbers in the compiler listing are one-based and object
+  offsets are relative to the function. If a local destination changes,
+  the report can also show the first difference ignoring destination names.
+  Check the real branch targets before drawing conclusions. A unique moved
+  instruction and anchor can reveal whether assembly reversed their order
+  in the baseline, the trial or both.
+* **Temporary storage.** Contrast the local-area word budgets with the C edits,
+  changed named homes (relative to frame top), expressions containing nested
+  calls and candidate spill stores. The alignment measurement can require
+  one extra diagnostic compile per input. An unknown measurement is shown as
+  `?`. Unassigned words are the inferred remainder after named homes,
+  argument temporaries, extra spills and alignment. Change one expression at
+  a time to isolate its effect. Changes to several expressions do not identify
+  a unique cause. An unchanged total can still hide different lifetimes.
+* **Register provenance.** For a consistent rename, `--explain` follows the
+  producing instruction to possible reads along direct control-flow edges.
+  The report includes delay slots, branch-likely annulment, loop back edges,
+  and calls on paths to later uses. An ordinary call stops a caller-saved
+  register after the delay slot. A saved register can remain live through a
+  call that occurs after its last textual use if a loop goes back to a read.
+  These are possible paths. Indirect jumps, implicit operands, unusual calling
+  conventions and data-dependent branch feasibility limit the analysis.
+  The compiler's internal allocation decisions remain unknown.
+
+### Typed starter and storage checks
+
+Save the output from the one normal selection. Use either that log or an
+existing C probe as the input. Review the emitted draft before compiling it.
+The tool writes C to stdout and diagnostic leads to stderr. It never edits
+the unit or selects a target.
+
+```sh
+./conker typed-starter func_A selection.ready --fields arg0 --vector sp180 > draft.c
+./conker typed-starter func_A draft.c --array sp94:sp98 --stack sp118:sp14C > grouped.c
+./conker typed-starter func_A grouped.c --check --stride cursor=8 --extent colors=3
+./conker typed-starter func_A draft.c --advance cursor=8 --stride cursor=8 > stepped.c
+```
+
+Choose one evidence-backed change at a time. The examples illustrate the syntax.
+Offsets in sp names are hexadecimal. Ranges include both endpoints.
+`--stack` builds a padded record from simple declarations and `--array`
+requires consecutive elements of one type. `--vector` requires three consecutive
+f32 locals. `--fields` combines direct scalar M2C_FIELD accesses and simple
+one-field padded views for one base. Check alignment, aliasing, scope, padding
+and the callee's actual read/write span. A field view describes only observed
+offsets. Do not infer a full object size from its last field. The ready log
+already includes call evidence. `--signatures FILE` can supply reviewed active
+C declarations for missing calls with one supported signature and consistent
+arity. Verify each ABI independently. Context preprocessing retries an IDO
+unterminated-quote error on a temporary copy with line comments removed.
+
+Contracts are explicit byte counts. Use the raw instructions to establish the
+expected advance and minimum storage. Supply `--element cursor=8` for a pointer
+to a reviewed eight-byte structure. `--advance` can convert one simple pointer
+`+=` to an integral element count. A contract mismatch or unknown measurement
+exits 1 and suppresses the draft. Unsupported rewrites exit 2. These lightweight
+checks cover plain declarations, constant advances and simple index additions.
+They do not follow arbitrary casts, macros, conditional compilation, alias chains
+or control flow. Inspect the full compiled source for later declarations.
+Uncontracted warnings, including those printed by `probe --explain`, require
+manual review. No diagnostic certifies semantics.
+
+### US IDO idiom controls
+
+Run `./conker ido-lab` to compare nine pairs in `scripts/ido_idioms.c` with the
+US compiler flags. `--json` includes the flags, words, call targets and stack
+observations. The lab checks the call sequence, instruction equality through
+the return delay slot and both frame sizes. The measured expectations live in
+`scripts/ido_lab.py`. Inspect any drift before changing them. The pressure
+example shrinks from 40 to 32 bytes when a temporary is reused. Across a
+branch join both frames are 40 bytes and the words differ. Check the actual
+target with `probe --compare` before adopting an idiom.
+
+### uopt and ugen diagnostics
+
+IDO 5.3 assigns registers in two places. The global optimiser (`uopt`) colours
+values that live across statements; the code generator (`ugen`) then picks the
+scratch temporaries inside each statement. When a residual is only registers,
+two diagnostics show which stage chose them and why. Both rebuild their stage
+from the toolchain's pinned ido-static-recomp source into ignored
+`build/tools/` and check its output byte-identical to the image's. Builds,
+`finish` and `probe` never use them, and they are never committed. Start with
+`uopt-listing`; once every coloured range agrees with the reference, the rest
+is ugen's and `ugen-trace` applies.
+
+#### uopt register-allocation listings
+
+`./conker uopt-listing` shows how uopt chose its registers. It reads uopt's own
+listings, not a model of them.
+
+```sh
+./conker uopt-listing build          # once per checkout; fetches, builds, verifies
+./conker uopt-listing show <id> [--variant FILE] [--name M-8=sum]... [--section units]
+./conker uopt-listing show path/to/unit.c --function func_XXXXXXXX
+./conker uopt-listing verify [PATH...]
+./conker uopt-listing rules PATH...
+```
+
+The image's `uopt` aborts in its listing modes because its recompiled C
+library stubs `ecvt`/`fcvt` assert. `build` clones the pinned ido-static-recomp
+release source on the host. It applies `tools/uopt-listing/ecvt-fcvt.patch` and
+builds `uopt` alone in the container into ignored `build/tools/uopt-listing/`.
+Then it checks the result. `verify` replays `cc -K -v`'s own uopt and ugen
+command lines on the same cfe output with both binaries. It requires the
+optimised ucode (`.O`), the ugen output (`.G`) and the assembly (`.s`) to be
+byte-identical. The listing binary runs only from a copy of the image
+toolchain.
+
+`show` compiles the work item's source with the US flags. Like `probe`, it uses
+the deferred candidate or a `--variant`. It passes `-Wo,-l,FILE,-zdbug:5` (live
+ranges) and `-zdbug:6` (colouring order) to uopt and keeps both listings under
+`build/us/uopt-listing/<symbol>/`. It prints three sections:
+
+- The expression table in bit order. `M`/`P` are frame and parameter
+  locations, `R` dedicated registers.
+- Live ranges by uopt's priority (`adjsave`), with a recomputation, the
+  register (`mem` means memory-resident) and forbidden registers.
+- The colouring order, with a priority-order check and the register-choice
+  outcome.
+
+`--section units` adds each range's blocks, loop depth, use and store counts and
+load/store flags. Names come from the `-g3` symbol table in declaration order.
+cfe lays locals out downward from `M-0` in declaration order, and its own
+temporaries come after them. Correct a wrong guess with
+`--name M-24=temp` (or `-24=temp`, `P4=count`); `--no-guess` keeps raw locations.
+Address and literal ranges uopt creates after the table print as `&local`,
+`&blockN` (a global) or the literal.
+
+Rules checked by `rules` on 402 procedures in five units:
+
+- Priority holds: the sum over the range's referenced blocks of
+  `(uses + stores) × 10^(loop depth − 1)`, minus one move per needed entry load
+  and per needed exit store, divided by `n` blocks (referenced plus
+  live-through) compressed to `2 + (n − 2) div 4` from `n = 3`. It recomputed
+  3345 of 3444 ranges exactly. A further 88 had an entry load uopt judged
+  movable (no cost) and 4 were doubled (double precision). Dedicated-register
+  values (call results) are not prioritised.
+- Order holds per register class. Integer ranges are all coloured before
+  floating-point ones. Within a class, constrained ranges go highest priority
+  first (781 of 797), and ties go to the lower range number (288 of 288). The
+  exceptions follow live-range splits, which add ranges with new priorities.
+- Register choice holds only as a default. A range takes the lowest free
+  colour in its class (v0, v1, a0–a3, t0–t5; f0, f2, f12–f18) (904 of 1237),
+  or its parameter/result hint (151). A range crossing calls often takes a
+  callee-saved register (s0–s7, f20–f30) over a free caller-saved one (132),
+  48 took a caller-saved register above the lowest free one, and 2 took a
+  callee-saved register with no caller-saved one free. The cost comparison
+  decides those.
+
+uopt colours only global ranges. When every coloured range already agrees with
+the reference, the residual is in ugen's temporaries, not in uopt: work on
+expression order and statement shape, not on range priorities, with
+`ugen-trace`.
+
+#### ugen temporary traces
+
+`./conker ugen-trace` shows the scratch registers ugen picks inside each
+statement: `t6`–`t9`/`t0`–`t5` and `f4`–`f18` temporaries.
+
+```sh
+./conker ugen-trace build            # once per checkout; fetches, builds, verifies
+./conker ugen-trace show <id> [--variant FILE] [--around N] [--frees] [--cache]
+./conker ugen-trace nodes <id> [--variant FILE] [--poison MTYPE]...
+./conker ugen-trace rules PATH...
+./conker ugen-trace trace FILE.c [--poison MTYPE]   # raw trace only
+./conker ugen-trace verify [PATH...]
+```
+
+`build` regenerates `ugen.c` from the same pinned ido-static-recomp source as
+`uopt-listing` and renames a few of its functions (the free-list, spill, tree,
+load-cache and buffer functions). It appends a wrapper for each that calls
+`tools/ugen-trace/ugen_trace_runtime.c` around the original, then compiles the
+result into ignored `build/tools/ugen-trace/`. Without `UGEN_TRACE` in the
+environment, each wrapper only calls the original. `verify` replays `cc -K -v`'s
+ugen command line and requires `.G` and `.s` byte-identical to the image ugen's,
+with and without tracing. Like the listing uopt, it runs only from a copy of
+the image toolchain.
+
+`show` compiles the unit the way the build does, with the `GLOBAL_ASM`
+placeholders that asm-processor turns into dummy functions, so node memory is
+as in the build. It prints the function's instruction records in ugen's
+emission order (before as1 schedules them), each with its final position, and
+each temporary with the free list it was taken from. Records are matched to the
+final instructions by name, registers and immediate; macros as1 expands (`la`,
+`li.s`, `mul`, branches) stay unmatched (`@-`). Against the reference it marks
+the first record whose registers differ (`>>`) and two checks:
+
+- **Allocation order**: the free list at the first allocation and the order the
+  reference's first allocations imply.
+- **Renaming**: if the reference made the same allocations and frees from a
+  differently ordered list, its temporaries are a fixed renaming of ours. The
+  first record that contradicts the renaming built so far is where the
+  structure differs. A divergence before it is only a different starting order.
+  Fix the break, not the first mismatch.
+
+A body marked `generated 2 times (spill temporaries)` is one where ugen needed
+spill temporaries. It ran its code generator over the procedure once, sized
+the temporary area, rewound its instruction buffer and generated the body
+again. The free lists are not reset, so the output pass starts with the order
+the first pass ended with. Its first temporaries therefore depend on code
+anywhere in the function. Score alone can then go up while the structure
+improves. func_1503A830 needed a stride change that scored 40 worse before the
+next fix brought it from 2265 to 900.
+
+Rules checked by `rules` on 245 procedures in eight units:
+
+- Every temporary is the head of its free list (3647 integer, 2579 float) and
+  every free appends at the tail (6234 of 6234). Temporaries are therefore
+  handed out in the order they were freed. A statement frees its operands
+  before it allocates its result. The integer list starts `t6 t7 t8 t9 t0 t1 t2
+  t3 t4 t5` less uopt's registers. The float list starts `f4 f6 f8 f10 f16 f18`
+  (245 of 245).
+- Some records take a scratch register that never reaches the output:
+  `trunc.w.s` takes an integer temporary for a MIPS I rounding sequence that
+  as1 drops under `-mips2`, and a block copy takes three. They still rotate the
+  list.
+- The load cache (`--cache`) holds up to ten recent `lod`/`str` nodes of
+  named memory variables, which `load_cse` looks loads up in; a label clears
+  it. A store through a pointer (`istr`) never cleared it when the address
+  operand's memory type was P (0 of 57). It always cleared it when the type was
+  R or Z (279 of 279), and usually when it was M (64 of 68; the four exceptions
+  are unexplained).
+- ugen's tree nodes live in memory that every procedure reuses. `new_tree` does
+  not clear the memory type (node byte +33), so a node that its builder never
+  types keeps the type an earlier procedure left at that address (38163 of
+  38163 reused nodes). `nodes --poison 0 --poison 1` regenerates the unit with
+  every new node typed Z or M and lists the functions whose code changes. In
+  game_1E37D0, two functions stop reloading a pointer local before each store
+  through it when the type is M. Earlier functions, asm-processor's dummies
+  included, can therefore change a later function's reloads. None of the six
+  deferred residuals studied depended on it.
+- Node counts: one node per ucode record, including one `loc` per statement,
+  `bgnb`/`endb` for a block that declares, and one `comm` in the next function
+  for each initialised file-scope definition. Blank lines, prototypes,
+  `extern`s and uninitialised definitions add none.
+
+### Recording probe results
+
+Use `--record` on a scored US batch to retain the focused sources, scores,
+frames and instruction diffs in ignored `build/us/probe-history/<id>/`.
+`--hypothesis` and `--expected` also enable recording. Each invocation counts
+as one batch. The separate `--layout` report does not support recording.
+
+```sh
+./conker probe <id> --record --unit --diff a.c b.c
+./conker probe <id> --hypothesis "scope the cursor" --expected "drop its spill" c.c
+./conker matching-history show <id>
+./conker matching-history exhaust <id> --hypothesis "scope the cursor" --reason "same spill across both scopes"
+```
+
+Use the full compiled-source SHA-256 printed by `probe --explain` or
+`matching-history show` to exclude a confirmed incorrect probe. Retain
+the reason and raw evidence in the manual ledger too.
+
+```sh
+./conker matching-history reject-probe <id> <sha256> --reason "Expected 8 bytes, s32 cursor advances 32"
+./conker matching-history restore-probe <id> <sha256>
+```
+
+Exclusions apply to that exact translation unit for the target across contexts.
+Local history keeps the original rows and repeat counts. Ranking and plateau
+tracking ignore rejected sources. An explicit `--compare` control can still
+be measured, and its score and hash are reported separately. A different
+source with identical instructions remains independently reviewable.
+`matching-history recover` copies rejection records with the probe snapshots.
+
+Recording compares every compiled variant, even when `--diff` prints only
+the winner. A repeat means the same score, frame, diff classification and
+changed instruction rows at the same offsets. Unchanged context lines are
+ignored. Identical compiled input source is reported separately. Recording
+never skips compilation. Different source semantics or sibling changes can
+produce identical target diffs. Inspect `--unit` and the source before reuse.
+
+The comparison uses the finish history's checkout fingerprint, including
+the raw reference, declarations, headers and tooling. Two consecutive
+batches without a lower best score in that context prompt a plateau review.
+This is a diagnostic. The manual attempt limits and correctness rules still
+apply across changes of context. `exhaust` preserves a probe hypothesis as a
+lead for future sessions. Use `note` for actual finish attempts, especially
+when rejecting one as invalid.
+
+### Planning a GAME literal pool or switch table
+
+```sh
+./conker rodata-plan <id> --variant build/us/manual-attempts/<task>/candidate.c
+./conker rodata-plan <id> --object path/to/saved.o
+```
+
+The first form compiles a probe in Docker and compares siblings and sections.
+Omit the variant for an active or deferred definition. The object form runs
+on the host and cannot compare siblings. Use an unsplit big-endian MIPS REL
+object. Both forms require the checksum-validated US ROM.
+
+The planner resolves table words targeting the selected function relative
+to its object symbol, pairs HI16/LO16 in relocation order and checks aligned
+instruction operands against GAME code. Reviewed pools that occur uniquely
+in the candidate can anchor moved subranges. The report lists ROM-equal
+ranges, proposed addresses, hashes, changes from reviewed placement and
+unresolved instruction sites. A short zero tail can be alignment even when
+the next ROM word happens to be zero. Review its extent and ownership.
+Unsupported relocations, external cases, conflicting anchors and unequal
+payloads can prevent a plan. The report cannot establish ownership, dispatch
+bounds or match credit. No linker or manifest edits are applied. Review
+shared changes separately and keep the normal finish and integration gates.
 
 ### Diagnosis checklist
 
@@ -532,6 +919,92 @@ Check these before reshaping statements:
 
 After one failed sweep of a hypothesis family, such as statement orders, change
 the hypothesis instead of repeating that family.
+
+### Type audit
+
+A declared type that disagrees with the ROM is a matching lever, and it hides
+in units that are otherwise matched. A byte the ROM only reads with `lbu`
+cannot be `s8`: with the wrong signedness a stored constant takes its own `li`
+and every later temp shifts (`func_15083AC8`). A caller prototype that
+contradicts the callee's definition converts arguments differently.
+`./conker type-audit` reads the US reference assembly and the C sources
+(read-only, no compile) and reports, for each unit that still has unmatched
+functions:
+
+```sh
+./conker type-audit                              # every unit with unmatched functions
+./conker type-audit src/game/game_AEB40.c        # one unit
+./conker type-audit --write-variants build/us/manual-attempts/<task>/variants
+```
+
+- **Struct members and globals against the loads.** `disagree`: every
+  same-width load has the other signedness (`lb`/`lh` against `lbu`/`lhu`).
+  `unconfirmed`: the same, but every such load is in an unmatched function, a
+  deferred candidate or a function whose C casts pointers. `mixed`: most loads
+  disagree. `wide-load`: a narrow declaration read by a wider load (a struct
+  copied word by word through a register other than `$at` also lands here). `kind`: an
+  integer word only ever loaded with `lwc1`. Quiet classes (JSON, or
+  `--verbose`): `mixed-agree` (IDO loads `(u8)field` of an `s8` with `lbu`, so
+  a cast explains the minority), `placeholder` (a byte array read by wider
+  loads) and `indexed-only` (a scalar global read only through an index
+  register, which may be a neighbour's negative index).
+- **Prototypes against the callee's C definition**: parameter count, scalar
+  class and return type; struct pointer names are ignored. A callee with no C
+  definition is listed only when units declare it differently.
+- **Externs declared differently elsewhere**, with the declaration the loads
+  at the symbol's address support.
+
+Each line carries its evidence (load counts and `function@address` sites).
+`build/reports/type-audit.json` holds the same findings with a `proposed`
+type or prototype; `--write-variants DIR` writes one corrected copy of the
+unit per editable finding and `all.c` with all of them, each a complete source
+for `./conker probe <id> --unit <variant.c>`.
+
+What it attributes, and what it does not. A global is attributed by address,
+so a load of a symbol inside a declared struct or array counts for that
+member. A struct member is attributed only through a register whose C type is
+known: a pointer parameter of a function with a C definition (a deferred
+candidate counts, marked `candidate`), a typed global pointer or array of
+structs, a typed pointer member loaded through one of those, or a typed call
+result; the type follows register copies, stack homes and constant member
+offsets through the function's control flow, and a struct copy through `$at`
+is not evidence. It does not attribute loads through locals, through pointer
+arithmetic with a variable index, through pointers to scalars, or through a
+struct that another unit declares under a different name; the report counts
+the loads it left out. SDK types from `lib/ultralib` are opaque.
+
+A finding is a hypothesis: apply it in a variant and keep it only if every
+matched function of the unit stays byte-identical (`probe --unit`). Matched
+bytes are never traded for declaration agreement.
+
+- A global is retyped in every unit that declares it or not at all, so it
+  keeps one type across units.
+- A prototype correction that changes a matched caller means the caller was
+  matched against the contradicting prototype. Try the other direction under
+  the shared-callee rule: give the callee's definition the types its callers
+  declare (or the trailing parameters every caller passes), and keep it only
+  if the callee and every caller in every unit stay byte-identical. Do not add
+  casts at call sites, and do not declare `...` for a callee whose definition
+  is not variadic.
+- When both sides are held by matched bytes the declaration is pinned: the
+  source stays as it is and the case gets a row in
+  `config/type-audit-pinned.json`.
+
+**Pinned declarations.** Each row of `config/type-audit-pinned.json` names
+the `check` (`prototype` or `global`), the `unit`, the `subject`, the
+`declared` type, the `supported` type (the callee's definition for a
+prototype, the type the ROM loads show for a global) and the `evidence`: the
+matched function that changes, or the compile error. The audit reports a
+finding with a matching row as pinned, outside the open counts (`--verbose`
+and the JSON show it with its evidence), and `--write-variants` skips it. A
+row applies only while both the declared and the supported type are the ones
+recorded; once either changes the audit lists the row as stale, and it should
+be removed. The list covers already-matched code only: a new caller prototype
+that contradicts a callee's C definition is still rejected. Two examples from
+the list: every ROM load of `D_80041FD8` is `lbu`, but matched `func_8000F248`
+needs it `s8` (constant stores, `(u8)` casts at the loads); `D_800D2E43` is an
+odd address inside the object at `D_800D2E40`, so its fix is a struct there,
+not a signedness change.
 
 ### IDO source idioms
 
@@ -695,6 +1168,19 @@ layout and CI copy made from its text, so all builds of the unit agree. Only
 evidence in the unit's boundary document; `src/main/init_3920.c` carries one
 because its single-statement leaf fills the `jr $ra` delay slot, which `-g3`
 never produces. It is never a matching tactic for an ordinary residual.
+
+A unit may likewise carry one `/* CONKER_COMPILE_WITH: -Olimit <N> */` directive
+(1001 to 10000). IDO's `uopt` leaves a function over its default threshold of
+1000 unoptimised and warns; when the ROM code of such a function is optimised,
+the original object was built with a raised limit. The flag changes nothing for
+functions under the default, so the unit's other matched functions must stay
+byte-identical (`./conker probe --unit`). It needs the same maintainer approval
+and boundary-document evidence: the `uopt` warning at the default limit and the
+optimised reference code. Two units carry it, both with `-Olimit 2000` and both
+approved by the maintainer on 2026-12-17: `src/game/game_79F10.c` (for
+`func_1504CB98`) and `src/done/game/game_90840.c` (for `func_15065A5C`), with their
+evidence in the units' boundary documents. A probe variant that includes the
+directive is compiled with it.
 
 ## Automation
 
@@ -1138,6 +1624,36 @@ Follow the [manual attempt limits](../CONTRIBUTING.md#match-a-function) when
 consulting exhausted hypotheses. Preserve candidates transactionally when moving
 on is authorized.
 
+#### Recovering evidence across local worktrees
+
+From the destination checkout, point to a trusted local source worktree.
+Use `--function <id>` to restrict recovery. Omit it for all known US IDs.
+
+```sh
+./conker matching-history recover --from /path/to/other/checkout --function <id>
+./conker matching-history recover --from /path/to/other/checkout --task <task-name> --revision <local-ref>
+./conker matching-history show <id>
+```
+
+Recovery uses the existing validated finish export and import per function,
+and copies recorded probe batches, source snapshots and notes. The optional
+Git revision supplies differing deferred reasons and preserved C snapshots
+from that checkpoint. These snapshots include the old translation unit.
+Review them against current declarations and restore only permitted changes
+through the normal workflow. Repeating an identical recovery is safe.
+Conflicting finish records stop the import. Already imported items remain.
+
+Each optional `--task` reads a named directory under `build/us/manual-attempts/`.
+It indexes historical ledger excerpts and replays saved `.log` instruction
+diffs up to 3 MB with an attributable target and a surviving variant file.
+Only the displayed winner of a multi-variant diff is attributable. Missing
+files, ambiguous results and score-only logs cannot establish repeats.
+Legacy sources are copied as found and grouped separately from fresh probes.
+No recovery updates active C, pending batches, progress or acceptance.
+Keep original ledgers for unindexed observations and approval context.
+`next --ready` includes a compact summary. `show` gives local evidence paths.
+The ordinary ZIP export remains limited to finish records.
+
 ### Low-usage manual m2c mode
 
 When minimizing model/tool-output usage, use one candidate cycle per ready function:
@@ -1170,6 +1686,43 @@ image and mapped data; main/debugger gates require full-ROM equality.
 
 Compare workflow changes on a small, comparable cohort with all acceptance gates.
 Keep model settings unchanged unless an experiment is explicitly requested.
+
+### Historical US replay
+
+Use `./conker historical-benchmark plan SNAPSHOT --base BASE --seed INTEGER`
+in a checkout with the US reference and both inventory revisions. Save stdout
+before inspecting starters. The plan draws 15 pairs of distinct mixed GAME
+units with historical assembly slots, stratifies by later state and size,
+matches indirect dispatch shapes and balances calls, branches and bytes.
+It omits later state from the assignments. Keep the seed, plan and source
+hashes. A replay of previously solved functions measures recovery efficiency
+and earns no new project credit.
+
+Use disposable clones at BASE. Reopen matched items with `reopen-match` and
+restore deferred slots through `resume` before replacing just each selected
+body with its historical pragma. Check progress and preflight the GAME build
+before attempting candidates. A removed definition can affect other code in
+its unit or invalidate pinned literal or jump table relocations. Isolate such
+cases and record them even if blocked. Keep the same source fixture and
+acceptance checks for both arms. Alternate which arm goes first by pair.
+Do not inspect removed bodies or share attempts between arms.
+
+Run `./conker historical-benchmark report PLAN RECORDS` with both paths
+relative to the checkout or absolute. RECORDS is JSON containing
+`targets` (ID to matched, blocked or candidate), `seconds` (A and B wall
+time), `finish` and `rules` (each byte-matched ID to its finish and
+`rules --findings` log paths respectively) and `batches` (A and B
+lists of objects with ordered `ids`, `returncode` and `log` path). Retain the
+actual logs and audit the measured intervals. Incremental, incomplete or
+repeated batch evidence does not earn credit. Report the clean batch byte
+rate separately from the verified rate, which excludes MATCH-PENDING.
+
+The m2c starter uses the same ROM and control flow checks as switch
+verification. An unsupported dispatch leaves tables unresolved. ABI review
+comments and `build/m2c/calls/<symbol>.json` flag local declaration order,
+argument counts and nearby result register reads after calls declared void.
+These are prompts to inspect the allowed source and raw calls. A register
+read alone cannot establish a signature or authorize a shared change.
 
 ## Builds and batch verification
 

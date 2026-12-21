@@ -4,13 +4,13 @@ import hashlib
 import json
 from pathlib import Path
 try:
-    from scripts import asset_inputs, model_assets, rzip_archive, scene_field_codec as codec, scene_volume_build as volumes, texture_build, model_placement_inputs, scene_structure_inputs
+    from scripts import asset_inputs, model_assets, rzip_archive, scene_field_codec as codec, scene_volume_build as volumes, texture_build, model_placement_inputs, scene_structure_inputs, scene_layout_inputs
     from scripts.build_files import write_if_changed
     from scripts import asset_receipts
     from scripts.model_character_alpha import checked_spans
     from scripts.profile_config import load_profile
 except ModuleNotFoundError:
-    import asset_inputs, model_assets, rzip_archive, scene_field_codec as codec, scene_volume_build as volumes, texture_build, model_placement_inputs, scene_structure_inputs
+    import asset_inputs, model_assets, rzip_archive, scene_field_codec as codec, scene_volume_build as volumes, texture_build, model_placement_inputs, scene_structure_inputs, scene_layout_inputs
     from build_files import write_if_changed
     import asset_receipts
     from model_character_alpha import checked_spans
@@ -297,6 +297,7 @@ CODE_SPANS = (
     (0x15017578, 104, 'f6259c9efe9c590262915929790350ea2ea7672e'),
     (0x150174C0, 184, 'da6f2f90acb6ade2a374542cffb52669d233f55f'),
     (0x1508ECC0, 252, 'b89c0ae135c17fadb1e51420144b28d4453caaa9'),
+    (0x1508EDBC, 80, 'a94080d9fa4e6d3e12d95a8f3e87a553265d2b87'),  # group word 4 store (RULING 4)
     (0x1508EE0C, 372, '93d0eb954c05c52c27eaa8f8718a20f9178b6ba4'),
     (0x15113E54, 508, '0f7af2433892c364923128e69e707c3178eb2260'),
     (0x15016690, 448, '04c4bc5c7ce31f0b47fa60e4f46261a1132875bc'),
@@ -332,6 +333,7 @@ def reviewed_bank(root=ROOT):
     consumers = verify_consumers(game, layout)
     model_placement_inputs.verify_consumers(game.code, layout['game_vram'])
     scene_structure_inputs.verify_consumers(game.code, layout['game_vram'])
+    scene_layout_inputs.verify_consumers(game.code, layout['game_vram'])
     target = next(b for b in rzip_archive.parse_asset_banks(rom, layout['asset_table']) if b.index == 12)
     if target.flags:
         raise ValueError('scene bank flags differ from reviewed inventory')
@@ -397,6 +399,9 @@ def input_hashes(directory, expected, *, include_model_placements=False, include
         if include_scene_structures:
             for family in scene_structure_inputs.FAMILIES:
                 hashes.update(scene_structure_inputs.input_hashes(directory, expected, (directory / 'backing.bin').read_bytes(), family))
+            # Derived from the two structure sources above: the same files and digests, no new keys.
+            for family in scene_layout_inputs.FAMILIES:
+                hashes.update(scene_layout_inputs.input_hashes(directory, expected, (directory / 'backing.bin').read_bytes(), family))
         return hashes
     except (OSError, ValueError) as error:
         raise input_error(directory, str(error)) from error
@@ -438,6 +443,9 @@ def packed_bank(directory, expected, *, include_model_placements=False, include_
             for family in scene_structure_inputs.FAMILIES:
                 for at, data in scene_structure_inputs.encoded(directory, expected, (directory / 'backing.bin').read_bytes(), family):
                     packed[at:at + len(data)] = data
+            for family in scene_layout_inputs.FAMILIES:
+                for at, data in scene_layout_inputs.encoded(directory, expected, (directory / 'backing.bin').read_bytes(), family):
+                    packed[at:at + len(data)] = data
         if sha256(packed) != expected['original_sha256']:
             raise ValueError('scene records no longer reconstruct original storage')
     except (OSError, ValueError) as error:
@@ -474,6 +482,8 @@ def build_parts(root=ROOT):
     parameter_spans = model_placement_inputs.encoded(directory, expected, (directory / 'backing.bin').read_bytes())
     structure_spans = [span for family in scene_structure_inputs.FAMILIES
                        for span in scene_structure_inputs.encoded(directory, expected, (directory / 'backing.bin').read_bytes(), family)]
+    structure_spans += [span for family in scene_layout_inputs.FAMILIES
+                        for span in scene_layout_inputs.encoded(directory, expected, (directory / 'backing.bin').read_bytes(), family)]
     volume_packed, volume_spans, volume_hashes = volumes.packed_bank(volume_directory, volume_expected)
     all_spans = sorted([*spans, *volume_spans, *parameter_spans, *structure_spans])
     for (at, data), (following, _) in zip(all_spans, all_spans[1:]):

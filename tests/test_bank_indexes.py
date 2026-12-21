@@ -8,8 +8,8 @@ import unittest
 from unittest.mock import patch
 
 from scripts import bank_index_inputs as index, asset_directory_codec as codec
-from scripts import sprite_build, visibility_build, route_build, animation_control_build, asset_directory_build
-import test_sprite_build, test_visibility_build, test_route_build, test_animation_control_build
+from scripts import sprite_build, visibility_build, route_build, animation_control_build, animation_bank_build, asset_directory_build
+import test_sprite_build, test_visibility_build, test_route_build, test_animation_control_build, test_animation_bank_build
 import objdiff_data_targets as report
 import binary_object
 
@@ -23,9 +23,10 @@ class BankIndexTests(unittest.TestCase):
         bad = deepcopy(source); bad['entries'][0]['relative_offset'] = 24
         with self.assertRaises(ValueError): index.alignment_spans(bad, 8, 40)
 
-    def test_all_five_builders_generate_index_and_preserve_payload_ownership(self):
+    def test_all_six_builders_generate_index_and_preserve_payload_ownership(self):
         cases = ((sprite_build, test_sprite_build.SpriteBuildTests, 0),
                  (visibility_build, test_visibility_build.VisibilityBuildTests, 5),
+                 (animation_bank_build, test_animation_bank_build.AnimationBankBuildTests, 10),
                  (animation_control_build, test_animation_control_build.AnimationControlBuildTests, 15),
                  (route_build, test_route_build.RouteBuildTests, 16),
                  (route_build, test_route_build.RouteBuildTests, 25))
@@ -38,7 +39,7 @@ class BankIndexTests(unittest.TestCase):
                 else:
                     _, expected, decoded, old, directory, _ = self.fixtures[bank]
                     source, part = module.input_directory(bank), module.part_name(bank)
-                    family = 'animation-control' if bank == 15 else 'routes'
+                    family = {10: 'animation-bank', 15: 'animation-control'}.get(bank, 'routes')
                 expected = deepcopy(expected); row = expected['entries'][0]
                 stored = old[row['rom_start'] - expected['rom_start']:row['rom_end'] - expected['rom_start']]
                 n = row['entry'] + 2; table_size = n * 8
@@ -112,11 +113,12 @@ class BankIndexTests(unittest.TestCase):
 
     def test_existing_directory_builder_composes_alignment_and_tracks_source(self):
         with tempfile.TemporaryDirectory() as tmp:
-            root = Path(tmp); directory = root / asset_directory_build.input_directory('bank0D')
+            # bank18: an alignment-only parent with no child family of its own.
+            root = Path(tmp); directory = root / asset_directory_build.input_directory('bank18')
             directory.mkdir(parents=True)
             source = codec.decode(struct.pack('>II', 8, 3 | 0x80000000))
             payload = codec.encode(source) + b'raw' + bytes(5)
-            expected = {'key': 'bank0D', 'rom_start': 8, 'rom_end': 24, 'part': 'asset_bank_0d',
+            expected = {'key': 'bank18', 'rom_start': 8, 'rom_end': 24, 'part': 'asset_bank_18',
                         'original_sha256': index.sha(payload), 'directory_size': 8,
                         'directory_sha256': index.sha(payload[:8]), 'rom_ranges': [[8, 16]]}
             rom = bytes(8) + payload
@@ -124,11 +126,11 @@ class BankIndexTests(unittest.TestCase):
                 (directory / name).write_bytes(data)
             with patch.object(asset_directory_build, 'reviewed_directories', return_value=(rom, [(expected, source)])):
                 asset_directory_build.build_parts(root, include_alignment=True)
-            linked = root / 'build/us/assets/asset_bank_0d.o'; linked.parent.mkdir(parents=True)
-            linked.write_bytes(binary_object.binary_object(payload, 'asset_bank_0d.bin'))
+            linked = root / 'build/us/assets/asset_bank_18.o'; linked.parent.mkdir(parents=True)
+            linked.write_bytes(binary_object.binary_object(payload, 'asset_bank_18.bin'))
             with patch.object(report, 'ROOT', root):
                 unit, _ = report.prepare_bank_index_object(rom, expected, module=asset_directory_build,
-                    source=directory.relative_to(root), part='asset_bank_0d', options={'include_alignment': True},
+                    source=directory.relative_to(root), part='asset_bank_18', options={'include_alignment': True},
                     alignment=True, output=root / 'report')
                 self.assertEqual(unit['rom_ranges'], [[19, 24]])
                 self.assertEqual(unit['report_data_bytes'], 5)

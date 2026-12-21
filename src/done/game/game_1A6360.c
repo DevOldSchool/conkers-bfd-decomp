@@ -250,7 +250,6 @@ void func_15179600(s32 arg0, s32 arg1) {
 }
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
-extern f32 D_800A7204;
 extern s32 D_800BE9E4;
 
 void func_151797B0(u8 *arg0) {
@@ -274,7 +273,7 @@ void func_151797B0(u8 *arg0) {
     temp = *(u16 *)(arg0 + 0xAE);
     arg0[0xB4] = value;
     temp += ((u32)(D_800DD433 * 0x10 * ((func_150ADA20() & 0xFF) + 0x80))) >> 9;
-    temp = (f32)temp * D_800A7204;
+    temp = (f32)temp * 0.88889f;
     if (temp > 0x3200) {
         temp = 0x3200;
     }
@@ -357,7 +356,6 @@ void func_15179AB8(void) {
 }
 s32 func_1510F8D8(s32, s32, s32, s32 *);
 void func_1516865C(u8 *, u8, u8, u8, u8);
-extern f32 D_800A7208;
 
 void func_15179B14(s32 arg0) {
     s16 baseX;
@@ -372,7 +370,7 @@ void func_15179B14(s32 arg0) {
     baseZ = D_800DD438[2];
     count = 0;
     if (arg0 > 0) {
-        sentinel = D_800A7208;
+        sentinel = -10000.0f;
         do {
             x = baseX + (s32)func_150ADA20() % 500;
             z = baseZ + (s32)func_150ADA20() % 500;

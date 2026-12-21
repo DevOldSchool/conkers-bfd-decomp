@@ -21,3 +21,14 @@ extent assertion and a 0xC payload; `config/data/us.json` records the owner. The
 (`0.011111111`) stays an extern read of this unit's `func_151298C0`, and the informational alignment
 word `0x800A3620` is an extern of game_1570E0; neither is part of the owned payload. No reference assembly,
 compiler flag or verifier change is involved.
+
+## func_15128CB0 pool and command table (round-37)
+
+`func_15128CB0` became `CURRENT (0)` with its floats as C literals and its command `switch`. Its compiled
+rodata precedes the follow-camera words: `4479C000 3C8EFA35` (999.0f, 0.017453292f) at `0x800A35D0`, the
+10-entry jump table `jtbl_800A35D8_game` (HI16/LO16 sites at object offsets 0x15C/0x164) and `C61C4000`
+(-10000.0f) at `0x800A3600`. ROM `0x800A3604..0x800A360F` is zero and `0x800A3610` stays the extern read of
+`func_151298C0`, so the object rodata (0x40 bytes, no alignment tail) is split by `scripts/split_game_rodata.py`
+into `.rodata.156160_0/_8/_30/_34` at `0x800A35D0`, `0x800A35D8`, `0x800A3600` and `0x800A3614`
+([sub-pool table](game_rodata_literal_sub_pools.md)). `./conker game-build` verified all four linked payloads
+against the US ROM.

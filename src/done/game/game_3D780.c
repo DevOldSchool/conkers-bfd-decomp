@@ -20,7 +20,7 @@ void func_150102D0(void) {
     func_15149130(0x12C, -1, 0x3B, -1, 0, 0, 0, 0xFF, 1);
 }
 /* Call context: func_15177410: unique active project prototype */
-void func_15177410(s32, s32, s32, s32, s32, f32, s32, f32, s32, s32, s32, s32, s32, s32, s32, s32);
+void func_15177410(u8, u8, s16, s16, s16, f32, u16, f32, s8, s8, u8, u8, u8, u8, u8, u8);
 
 void func_150103E0(void) {
     func_15177410(0, 0xFF, -0xD95, -0x3C3, 0x2AC, 0.0f, 0x3A98, 15.0f, -0x6A, 0x1E, 0x7F, 0x7F, 0x7F, 0x7F, 0x7F, 0x7F);

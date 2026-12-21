@@ -38,7 +38,15 @@ typedef struct Game155C90Camera {
 void func_150495B0(f32 *, f32, f32 *, f32, f32, f32);
 f32 fabsf(f32);
 #pragma intrinsic(fabsf)
-extern f32 D_800894F0[][5];
+/* This unit's complete .data section, two five-value rows at
+ * 0x800894F0-0x80089518 indexed by the camera setting, plus end-of-object
+ * padding to 0x80089520.
+ * Evidence: docs/evidence/data-layout/game_unit_data.md
+ */
+f32 D_800894F0[][5] = {
+    { 3.8f, 4.0f, 0.0f, 0.0f, 4.0f },
+    { 5.8f, 6.0f, 0.0f, 8.0f, 0.0f },
+};
 extern s32 D_800D2DB4;
 
 void func_151287E0(Game155C90Camera *arg0, f32 *arg1, f32 *arg2) {

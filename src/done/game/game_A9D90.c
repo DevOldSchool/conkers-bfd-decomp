@@ -57,7 +57,7 @@ void func_1506160C(u8 *, u8, u8, u8, u8);
 void func_1507CD0C(void *);
 void func_1507D4F8(s32);
 void func_1507E1D0(GameA9D90Player *, f32 *, f32 *, f32 *);
-s32 func_150859AC(s32, s32);
+s32 func_150859AC(s32, s16);
 void func_1517F814(s32, f32, f32, f32, s32);
 extern s8 D_8008FD8C;
 extern u16 D_8008FDBC;
@@ -230,7 +230,7 @@ typedef struct GameA9D90Actor {
 void func_1504BAF0(void *);
 void func_1505E650(void *, s32, f32, f32, f32, f32, s32);
 void func_1507CD64(GameA9D90Actor *, s32);
-void func_15085710(s32, s32, s32);
+void func_15085710(s16, s16, s32);
 f32 func_150ADA68(void);
 void *func_150E7994(s16, f32, u8, s32);
 void func_15169040(s32, u8);
@@ -400,7 +400,7 @@ typedef struct GameA9D90EntityIdRecord {
 } GameA9D90EntityIdRecord;
 
 extern GameA9D90EntityIdRecord D_800CC40F[];
-void func_1509BFB0(s32, s32, s32, s32, s32, s32);
+s32 func_1509BFB0(s32, s32, s32, ...);
 
 void func_1507D158(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     u8 temp_v0;
@@ -411,10 +411,10 @@ void func_1507D158(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
 void func_150054C4(u8 *, u32, s16, s32);
 void func_15060F28(u8 *, s32);
 void func_15085430(void *, s32, s32);
-void func_15085710(s32, s32, s32);
-s32 func_150859AC(s32, s32);
+void func_15085710(s16, s16, s32);
+s32 func_150859AC(s32, s16);
 void func_15181DC8(s32);
-void func_15082A44(s32, s32, s32, s32, s32);
+s32 func_15082A44(s32, s32, s32, s32, s32);
 void func_15088D58(GameA9D90Object *);
 extern s16 D_800BE9F2;
 extern s32 D_800BE9F0;
@@ -500,10 +500,10 @@ void func_1507D1D8(GameA9D90Object *arg0) {
     }
 }
 void func_1501C730(s32, s32, s32, s32, s32);
-s32 func_150859AC(s32, s32);
+s32 func_150859AC(s32, s16);
 void func_1509C3A0(void);
 void func_1507D1D8(GameA9D90Object *);
-void func_15085710(s32, s32, s32);
+void func_15085710(s16, s16, s32);
 extern s8 D_80087260;
 extern s8 D_8008726C;
 extern s8 D_8008FD94;
@@ -591,8 +591,8 @@ void func_1507DB44(void *, s32);
 s32 *func_1507515C(s32);
 void func_150AEB9C(void *);
 void func_150B0348(void *, s32, s32);
-void func_150B7B40(void *, s32, s32);
-void func_150BBB5C(void *);
+void func_150B7B40(void *, u8, s32);
+s32 func_150BBB5C(void *);
 s32 func_150BC488(void *);
 void func_150BE494(void *, u8, s32);
 void func_150BFFE0(void *);
@@ -604,8 +604,9 @@ void func_15145A50(u8 *);
 void func_151A6C90(void *, u8, s32);
 void func_151BA518(void *, s32, s32);
 void func_151C9740(u8 *, u8, s32);
-void func_151CFA4C(void *, s32, s32);
-void func_151D22B0(void *, s32, s32);
+void func_151CFA4C(void *, u8, s32);
+// The callee homes a1 and reads it as a byte (sw $a1,0x19C($sp) at 0x151D22C0; lbu $t3,0x19F($sp) at 0x151D23C8).
+void func_151D22B0(void *, u8, s32);
 extern u8 D_800C35EA;
 
 s32 func_1507D754(GameA9D90Actor *arg0) {
@@ -733,7 +734,7 @@ typedef struct { u32 first, second; } GameA9D90Command;
 
 s32 func_1510D0EC(s32, s32 *, s32, s32);
 void func_15181DC8(s32);
-extern u8 D_80086B80[];
+extern Gfx D_80086B80[];
 extern u8 D_D0F;
 extern s32 D_800BE628;
 extern u16 D_800D18A2;
@@ -835,13 +836,13 @@ void func_1507DF10(void *arg0, s32 arg1) {
         return;
     }
 }
-void func_1501D348(s32, s32, s32, u8, s32);
+void func_1501D348(s32, s32, s32, s32, s32);
 void func_15022190(s16, s16, s16, f32);
 void func_15084D70(s32, s32, s32, void *, void *, void *, void *, void *, void *, s32, s32 *);
 extern s32 D_800BE9F0;
 extern u8 D_800C35EA;
-extern s8 D_800C3670;
-extern s8 D_800C3671;
+extern u8 D_800C3670;
+extern u8 D_800C3671;
 
 void func_1507DFE4(s32 arg0, s32 arg1) {
     s32 sp64;
@@ -928,3 +929,15 @@ void func_1507E1D0(GameA9D90Player *arg0, f32 *arg1, f32 *arg2, f32 *arg3) {
         *arg3 = arg0->unk_14.z;
     }
 }
+
+/*
+ * This unit's .data from 0x80086B80 (partial): the display list
+ * func_1507DB6C calls first, 0x80086B80-0x80086BA0.
+ * Evidence: docs/evidence/data-layout/game_unit_data.md
+ */
+Gfx D_80086B80[] = {
+    gsSPTexture(0xFFFF, 0xFFFF, 0, G_TX_RENDERTILE, G_ON),
+    gsDPPipeSync(),
+    gsDPSetCombineMode(G_CC_DECALRGBA, G_CC_DECALRGBA),
+    gsSPEndDisplayList(),
+};

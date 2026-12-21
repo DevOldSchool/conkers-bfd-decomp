@@ -680,7 +680,7 @@ class GameDataCompletionTests(unittest.TestCase):
                      'section': '.rodata.16ee20_0', 'size': 16, 'target_path': 'target.o',
                      'sha256': self.sha(self.payload)}
         self.manifest = {
-            'elf': 'build/game-integrated/us/conker.game.us.integrated.elf', 'elf_sha256': 'e' * 64,
+            'elf': 'build/game-integrated/us/data-link/game.data.linked.elf', 'elf_sha256': 'e' * 64,
             'image': {'path': 'build/game-integrated/us/game.data.bin', 'sha256': 'i' * 64},
             'by_placement': {(0x80099D54, '.game_rodata_16ee20_0'): {
                 'start': 0x80099D54, 'output': '.game_rodata_16ee20_0', 'size': 16,
