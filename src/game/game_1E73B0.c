@@ -587,21 +587,20 @@ extern s32 D_800BE9E4;
 f32 fabsf(f32);
 #pragma intrinsic(fabsf)
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_151BB0E0 CURRENT (172) */
-s32 func_151BB0E0(Game1E73B0SoundRecord *record, s32 *active, u32 *volume,
-                  s32 *pan, s32 *cents, s32 *mix, u16 *sound) {
+#if 0 /* CONKER_DEFERRED_CANDIDATE func_151BB0E0 CURRENT (164) */
+s32 func_151BB0E0(Game1E73B0SoundRecord *record, s32 *active, u32 *volume, s32 *pan, s32 *cents, s32 *mix, u16 *sound)
+{
     struct127 *owner = record->owner;
     s32 state;
-    s32 prev;
     s32 next;
+    s32 prev;
     s32 loudness;
     s32 level;
     s32 timer;
     s32 rising;
-
-    if ((owner != NULL) && (owner->health != 0)) {
+    if ((owner != 0) && (owner->health != 0))
+    {
         s32 changed;
-
         next = 0;
         state = 0;
         level = (record->key >> 8) & 0xFF;
@@ -611,77 +610,96 @@ s32 func_151BB0E0(Game1E73B0SoundRecord *record, s32 *active, u32 *volume,
         record->x = owner->x_position;
         record->y = owner->y_position;
         record->z = owner->z_position;
-        if (((owner->xz_velocity > 1.0f) && (owner->unk44 > 0.0f)) ||
-            ((owner->xz_velocity < -1.0f) && (owner->unk44 < 0.0f))) {
+        if (((owner->xz_velocity > 1.0f) && (owner->unk44 > 0.0f)) || ((owner->xz_velocity < (-1.0f)) && (owner->unk44 < 0.0f)))
+        {
             state = 1;
-        } else if (((owner->xz_velocity > 5.0f) && (owner->unk44 <= 0.0f)) ||
-                   ((owner->xz_velocity < -5.0f) && (owner->unk44 >= 0.0f))) {
+        }
+        else
+            if (((owner->xz_velocity > 5.0f) && (owner->unk44 <= 0.0f)) || ((owner->xz_velocity < (-5.0f)) && (owner->unk44 >= 0.0f)))
+        {
             state = 2;
         }
         changed = (state ^ prev) & 0x7F;
-        if (changed != 0) {
-            if ((changed & 2) && (state & 2)) {
+        if (changed != 0)
+        {
+            if ((changed & 2) && (state & 2))
+            {
                 next = 0x4A5;
-            } else {
+            }
+            else
+            {
                 next = func_1000F568(0x4A3, 4);
             }
-            if (func_10010894(owner) == 0) {
+            if (func_10010894(owner) == 0)
+            {
                 func_10010154(next, owner, 0x6D60, 0x12C, 0x708);
             }
             next = 0;
         }
-        if ((state != 0) && (*sound == 0x4A7)) {
+        if ((state != 0) && ((*sound) == 0x4A7))
+        {
             next = 0x4A8;
             loudness = 0x2EE0;
-        } else if ((state == 0) && ((*sound == 0x4A9) || (*sound == 0x4A8))) {
+        }
+        else
+            if ((state == 0) && (((*sound) == 0x4A9) || ((*sound) == 0x4A8)))
+        {
             next = 0x4A7;
-            if (*sound == 0x4A9) {
+            if ((*sound) == 0x4A9)
+            {
                 return 1;
             }
             loudness = 0x2000;
         }
-        if (next != 0) {
-            func_1000FA64(next, owner->x_position, owner->y_position,
-                          owner->z_position, loudness, 0x320, 0xC8,
-                          (void *)&func_151BB0E0, (s32) owner,
-                          state | 0x012CFF00, 8, 0);
+        if (next != 0)
+        {
+            func_1000FA64(next, owner->x_position, owner->y_position, owner->z_position, loudness, 0x320, 0xC8, (void *) (&func_151BB0E0), (s32) owner, state | 0x012CFF00, 8, 0);
             return 1;
         }
-        if (*sound != 0x4A7) {
-            if (timer == 0) {
-                *volume = (*volume * level) >> 8;
-                if (rising) {
+        if ((*sound) != 0x4A7)
+        {
+            if (timer == 0)
+            {
+                *volume = ((*volume) * level) >> 8;
+                if (rising)
+                {
                     level += 8;
-                    if (level >= 0x100) {
+                    if (level >= 0x100)
+                    {
                         level = 0xFF;
                         timer = (func_150ADA20() & 0x200) + 0x12C;
                         rising = 0;
                     }
-                } else {
+                }
+                else
+                {
                     level -= 8;
-                    if (level <= 0) {
+                    if (level <= 0)
+                    {
                         return 1;
                     }
                 }
-            } else {
+            }
+            else
+            {
                 timer -= D_800BE9E4;
-                if (timer <= 0) {
+                if (timer <= 0)
+                {
                     timer = 0;
-                    if (*sound == 0x4A8) {
-                        func_1000FA64(0x4A9, owner->x_position,
-                                      owner->y_position, owner->z_position,
-                                      0x2EE0, 0x320, 0xC8,
-                                      (void *)&func_151BB0E0, (s32) owner,
-                                      state | 0x880, 8, 0);
+                    if ((*sound) == 0x4A8)
+                    {
+                        func_1000FA64(0x4A9, owner->x_position, owner->y_position, owner->z_position, 0x2EE0, 0x320, 0xC8, (void *) (&func_151BB0E0), (s32) owner, state | 0x880, 8, 0);
                         timer = (func_150ADA20() & 0x200) + 0x384;
                     }
                 }
             }
-            *cents = fabsf(owner->xz_velocity) * owner->unkB8 * 0.5f;
+            *cents = (fabsf(owner->xz_velocity) * owner->unkB8) * 0.5f;
         }
-        record->key = (rising << 7) | state | (level << 8) | (timer << 16);
-        if ((*volume == 0) || (record->flags & 0x80)) {
-            if (record->handle != 0) {
+        record->key = (((rising << 7) | state) | (level << 8)) | (timer << 16);
+        if (((*volume) == 0) || (record->flags & 0x80))
+        {
+            if (record->handle != 0)
+            {
                 func_100111C8(record->handle);
                 record->handle = 0;
             }

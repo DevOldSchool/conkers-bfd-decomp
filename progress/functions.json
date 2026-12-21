@@ -77960,8 +77960,8 @@
     {
       "deferred": {
         "candidate_preserved": true,
-        "current_score": 172,
-        "reason": "manual round-44: CURRENT 172, register-only state/next swap (uopt priority next 1.00 > state 0.71); ledger build/us/manual-attempts/round-44-manual/LEDGER.md",
+        "current_score": 164,
+        "reason": "manual round-44: CURRENT 172, register-only state/next swap (uopt priority next 1.00 > state 0.71); ledger build/us/manual-attempts/round-44-manual/LEDGER.md. Later pass lowered the score from 172 with statement layout and local order.",
         "recorded_revision": "working-tree"
       },
       "overlay": "game",
