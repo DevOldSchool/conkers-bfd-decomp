@@ -24,7 +24,6 @@ s32 func_10023440(OSMesgQueue *, OSMesg *, s32);
 s32 func_10024920(OSIoMesg *, s32, s32, u32, void *, u32, OSMesgQueue *);
 void func_10010F30(s32, s32, s32, s32, s32);
 void func_150432FC(s16, s16);
-u32 func_150ADA20(void);
 s32 func_1517EFDC(void);
 s32 func_151DDB94(s32);
 void func_151DDBA0(void);
