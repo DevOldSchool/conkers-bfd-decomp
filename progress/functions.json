@@ -48680,6 +48680,12 @@
       "symbol": "func_1510E8BC"
     },
     {
+      "deferred": {
+        "candidate_preserved": true,
+        "current_score": 15777,
+        "reason": "Restored Round-42 candidate from feature/p11-1510e950@b3e3eadd12 (scored 15777 in its own context). p11 X5: 15788 -> 15777 (probe 16027 -> 15777). Vertex copy via (&HITS[0] + index)->tri/offset (probe -180); floor clamp compares the recomputed HITS[best].height * 0.00390625f instead of re-reading *arg3 (-70). No gain: (&HITS[0] + best) elsewhere, owner-indexed platform, tri/offset order, *arg0 = tri, compound |= split, literal for lowest at total == 0, operand swap.",
+        "recorded_revision": "working-tree"
+      },
       "overlay": "game",
       "regions": {
         "us": {
