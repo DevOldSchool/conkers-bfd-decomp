@@ -31300,6 +31300,12 @@
       "symbol": "func_150916B4"
     },
     {
+      "deferred": {
+        "candidate_preserved": true,
+        "current_score": 70293,
+        "reason": "Restored Round-42 candidate from feature/p10-150918ec@f3290b86ef (scored 76596 in its own context). p10 HH5: 76808 -> 76596. 0xFC words as gDPSetCombineMode(G_CC_PRIMITIVE, G_CC_PRIMITIVE) and two gDPSetCombineLERP (TEXEL0 x ENVIRONMENT both cycles; 1 x ENVIRONMENT then COMBINED with PRIMITIVE alpha); names for the marker loop. Left: 0xEF SetOtherMode words (macro form scored worse), remaining m2c names, loop shapes, D_800873B0 ownership, jump-table rodata.",
+        "recorded_revision": "working-tree"
+      },
       "overlay": "game",
       "regions": {
         "us": {

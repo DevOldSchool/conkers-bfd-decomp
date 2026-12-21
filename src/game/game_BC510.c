@@ -1055,7 +1055,7 @@ extern u8 D_800873B4[], D_800873BC[], D_800873C4[], D_800873C8[];
  * unit defines D_800873B0; a live build must drop it) and the jump-table rodata ranges (jtbl_8009DD4C,
  * jtbl_8009DE30).
  */
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_150918EC CURRENT (76596) */
+#if 0 /* CONKER_DEFERRED_CANDIDATE func_150918EC CURRENT (70293) */
 GameBC510Command *func_150918EC(GameBC510Command *arg0) {
     s16 rows[33];
     s32 scale;
