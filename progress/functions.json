@@ -91529,6 +91529,12 @@
       "symbol": "func_1508CA88"
     },
     {
+      "deferred": {
+        "candidate_preserved": true,
+        "current_score": 26521,
+        "reason": "Restored Round-42 candidate from feature/p9-1508cad8@104720451f (scored 26521 in its own context). round-42 p9 first draft: CURRENT 26521; the reference saves only ra (no s-registers: every call-crossing value spilled to its home, homes 0x18..0x9C) while ours uses 14 saved registers; frame 0xb0 vs 0xa0; see build/us/manual-attempts/p9-1508CAD8",
+        "recorded_revision": "working-tree"
+      },
       "overlay": "game",
       "regions": {
         "us": {
