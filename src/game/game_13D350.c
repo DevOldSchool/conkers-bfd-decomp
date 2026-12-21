@@ -1,5 +1,9 @@
 #include "types.h"
+#ifndef F3DEX_GBI_2
+#define F3DEX_GBI_2
+#endif
 #include "game_functions.h"
+#include <PR/gbi.h>
 
 /*
  * Reviewed source unit: src/game/game_13D350.c
@@ -383,7 +387,6 @@ s32 func_151108C4(f32 arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4) {
     }
     return result;
 }
-#pragma GLOBAL_ASM("asm/nonmatchings/game_13D350/func_15110CFC.s")
 typedef struct Game13D350State {
     u8 pad0[5];
     u8 unk_5;
@@ -392,6 +395,244 @@ typedef struct Game13D350State {
     u8 mode;
     u8 selection;
 } Game13D350State;
+
+typedef struct Game13D350Vertex {
+    s16 ob[3];
+    u16 flag;
+    s16 tc[2];
+    u8 cn[4];
+} Game13D350Vertex;
+
+typedef struct Game13D350Tile {
+    s32 image;
+    s32 index;
+} Game13D350Tile;
+
+s32 func_1510D0EC(s32, s32 *, s32, s32);
+s32 func_150A6210(s32, f32, f32, f32, f32, f32, f32);
+extern u8 D_1673[];
+extern f32 D_800A2F20;
+extern u8 D_800DBEAB;
+extern u8 D_800DBEAC;
+extern void *D_800DBE80;
+extern Game13D350State *D_800B0DF0;
+
+#if 0 /* CONKER_DEFERRED_CANDIDATE func_15110CFC CURRENT (25218) */
+Game13D350Command *func_15110CFC(Game13D350Command *gdl, Game13D350Vertex **vertexBase, s32 textureBase, s32 arg3,
+                                 s32 arg4, u32 width, u32 height, u32 tileWidth, u32 tileHeight, f32 x, f32 y, f32 z,
+                                 u8 axis, s32 arg13, s32 limit, s32 *vertexCount, s32 *vertexOffset,
+                                 Game13D350Tile *tiles, s32 *lastTile, u8 *sizes, u8 *shifts, s16 *offsets,
+                                 u8 *lines, u8 *palettes, s32 kind) {
+    Game13D350Vertex *base;
+    u32 row;
+    u32 column;
+    s32 last;
+    s32 top;
+    s32 u;
+    s32 v;
+    s32 x0;
+    s32 y0;
+    s32 z0;
+    s32 x2;
+    s32 y2;
+    s32 z2;
+    s32 x1;
+    s32 y1;
+    s32 z1;
+    s32 x3;
+    s32 y3;
+    s32 z3;
+    s32 left;
+    s32 right;
+    s32 image;
+    s32 index;
+    s32 sScale;
+    s32 tScale;
+    Game13D350Vertex *vtx;
+    Game13D350Tile *entry;
+    s32 tile;
+    s32 i;
+    s32 perRow;
+    s32 size;
+    s32 columnIndex;
+    s32 rowIndex;
+    f32 cx;
+    f32 cy;
+    f32 cz;
+    s32 count;
+    s32 offset;
+
+    x *= 8.0f;
+    y *= 8.0f;
+    base = *vertexBase;
+    count = *vertexCount;
+    z *= 8.0f;
+    offset = *vertexOffset;
+    last = *lastTile;
+    if (axis == 'x') {
+        v = y;
+        u = z;
+    } else if (axis == 'y') {
+        v = z;
+        u = x;
+    } else if (axis == 'z') {
+        v = y;
+        u = x;
+    }
+    rowIndex = 0;
+    if (kind < 4) {
+        if (limit > 0x140) {
+            limit = 0x140;
+        }
+        limit = (s32)(limit * (height / tileHeight) + 0x13F) / 320;
+    } else {
+        limit = 0x7FFF;
+    }
+    top = v - (tileHeight * 8);
+    for (row = 0; row < height; row += tileHeight) {
+        columnIndex = 0;
+        left = u;
+        for (column = 0; column < width; column += tileWidth) {
+            right = left + tileWidth * 8;
+            switch (axis) {
+            case 'X':
+            case 'x':
+                x0 = x;
+                y0 = top;
+                z0 = left;
+                x2 = x;
+                y2 = top + (tileHeight * 8);
+                z2 = right;
+                x1 = x;
+                y1 = top;
+                z1 = right;
+                x3 = x;
+                y3 = top + (tileHeight * 8);
+                z3 = left;
+                break;
+            case 'Y':
+            case 'y':
+                x0 = left;
+                y0 = y;
+                z0 = top;
+                x2 = right;
+                y2 = y;
+                z2 = top + (tileHeight * 8);
+                x1 = right;
+                y1 = y;
+                z1 = top;
+                x3 = left;
+                y3 = y;
+                z3 = top + (tileHeight * 8);
+                break;
+            case 'Z':
+            case 'z':
+                x0 = left;
+                y0 = top;
+                z0 = z;
+                x2 = right;
+                y2 = top + (tileHeight * 8);
+                z2 = z;
+                x1 = right;
+                y1 = top;
+                z1 = z;
+                x3 = left;
+                y3 = top + (tileHeight * 8);
+                z3 = z;
+                break;
+            }
+            cx = (x0 + x2) >> 1;
+            cy = (y0 + y2) >> 1;
+            cz = (z0 + z2) >> 1;
+            if (func_150A6210(arg13, cx, cy, cz, (f32)(tileWidth * 8),
+                              (f32)(tileHeight * 8), D_800A2F20) != 0 &&
+                (D_800DBEAB != 0 || rowIndex < limit)) {
+                perRow = height / tileHeight;
+                index = columnIndex * perRow + textureBase + rowIndex;
+                if (D_800DBEAC != 0 && D_800B0DF0->selection == 1 && kind == 2 && rowIndex >= 4 && rowIndex < 7 &&
+                    columnIndex >= 2 && columnIndex < 4) {
+                    index = (s32)&D_1673[columnIndex * 3 + rowIndex - 10];
+                }
+                image = func_1510D0EC(index, NULL, 3, 0);
+                if (D_800DBEAB == 0 || rowIndex < limit) {
+                    sScale = (s32)((tileHeight + 0.5f) * 32.0f) & 0xFFFF;
+                    tScale = (s32)((tileWidth + 0.5f) * 32.0f) & 0xFFFF;
+                    vtx = &base[offset + count];
+                    if (axis == 'y' && (column == 0 || column == width - tileWidth)) {
+                        x0 -= 3;
+                        x3 -= 3;
+                        x2 += 3;
+                        x1 += 3;
+                        z0 -= 3;
+                        z2 += 3;
+                        z1 -= 3;
+                        z3 += 3;
+                    }
+                    vtx[0].ob[0] = x0;
+                    vtx[0].ob[1] = y0;
+                    vtx[0].tc[1] = 0x10;
+                    vtx[0].tc[0] = 0x10;
+                    vtx[0].flag = 0;
+                    vtx[0].ob[2] = z0;
+                    vtx[1].ob[0] = x1;
+                    vtx[1].ob[1] = y1;
+                    vtx[1].tc[1] = 0x10;
+                    vtx[1].tc[0] = tScale;
+                    vtx[1].flag = 0;
+                    vtx[1].ob[2] = z1;
+                    vtx[2].ob[0] = x2;
+                    vtx[2].ob[1] = y2;
+                    vtx[2].tc[1] = sScale;
+                    vtx[2].tc[0] = tScale;
+                    vtx[2].flag = 0;
+                    vtx[2].ob[2] = z2;
+                    vtx[3].ob[0] = x3;
+                    vtx[3].ob[1] = y3;
+                    vtx[3].tc[1] = sScale;
+                    vtx[3].tc[0] = 0x10;
+                    vtx[3].flag = 0;
+                    vtx[3].ob[2] = z3;
+                    entry = &tiles[count >> 2];
+                    count += 4;
+                    entry->image = image;
+                    entry->index = ((u8 *)D_800DBE80)[columnIndex * perRow + rowIndex + kind * (width / tileWidth) * perRow];
+                    if (count == 16) {
+                        gSPVertex(gdl++, &base[offset], 16, 0);
+                        for (i = 0; i != 4; i++) {
+                            entry = &tiles[i];
+                            tile = entry->index;
+                            gDPPipeSync(gdl++);
+                            gDPSetTextureImage(gdl++, G_IM_FMT_RGBA, G_IM_SIZ_16b, 1, entry->image);
+                            size = ((sizes[tile] + 0x800) >> shifts[tile]) - 1;
+                            gDPLoadBlock(gdl++, G_TX_LOADTILE, 0, 0, size, 0);
+                            gDPSetTextureImage(gdl++, G_IM_FMT_RGBA, G_IM_SIZ_16b, 1, offsets[tile] + entry->image);
+                            gDPLoadSync(gdl++);
+                            gDPLoadTLUTCmd(gdl++, 6, lines[tile]);
+                            if (tile != last) {
+                                last = tile;
+                                gSPTexture(gdl++, 0xFFFF, 0xFFFF, 0, palettes[tile], 2);
+                            }
+                            gSP1Triangle(gdl++, i * 4 + 2, i * 4, i * 4 + 1, 0);
+                            gSP1Triangle(gdl++, i * 4 + 3, i * 4, i * 4 + 2, 0);
+                        }
+                        count = 0;
+                        offset += 16;
+                    }
+                }
+            }
+            columnIndex++;
+            left = right;
+        }
+        rowIndex++;
+        top -= (tileHeight * 8);
+    }
+    *vertexCount = count;
+    *vertexOffset = offset;
+    *vertexBase = base;
+    return gdl;
+}
+#endif /* CONKER_DEFERRED_CANDIDATE func_15110CFC */
+#pragma GLOBAL_ASM("asm/nonmatchings/game_13D350/func_15110CFC.s")
 
 void func_10004074(s32);
 void func_1510D694(s32);
@@ -479,9 +720,6 @@ typedef struct Game13D350Panel {
     s16 unk_E;
 } Game13D350Panel;
 
-typedef struct Game13D350Vertex {
-    s16 unk_0[8];
-} Game13D350Vertex;
 
 typedef struct Game13D350TextureSlot {
     u8 *unk_0;

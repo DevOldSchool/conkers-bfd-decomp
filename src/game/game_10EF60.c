@@ -142,6 +142,271 @@ void func_150E1AB0(s32 arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, f
     }
 }
 
+typedef struct Game10EF60Range {
+    s16 frame;
+    s8 state;
+    u8 chance;
+    f32 x;
+    f32 y;
+    f32 z;
+    f32 spread[3];
+} Game10EF60Range;
+
+typedef struct Game10EF60Anim {
+    u8 unk_00[0x12];
+    s16 base;
+} Game10EF60Anim;
+
+typedef struct Game10EF60Actor {
+    u8 unk_00[0x3B];
+    u8 bank;
+    u8 unk_3C[0x3A];
+    u16 frame;
+    u8 unk_78[0xC];
+    u16 serial;
+    u8 unk_86[0xA1];
+    u8 range;
+    u8 unk_128[0xA9];
+    s8 state;
+    u8 unk_1D2[2];
+    u8 *matrices;
+    u8 unk_1D8[0x144];
+    Game10EF60Anim *anim;
+} Game10EF60Actor;
+
+s32 func_10010F88(s32, u16, s32, s32, s32, s32, s32, s32, s32, s32);
+void func_15048F58(void *, void *, void *);
+void func_15049148(void *, f32, void *);
+s32 func_150AC9C0(f32, f32, f32, f32, f32, f32, void *, s16 *, f32 *, f32 *, f32 *, f32 *, s32 *, void *, f32);
+f32 func_150AD780(f32);
+f32 func_150AD78C(f32);
+f32 func_150AD900(f32 *, f32 *);
+void func_150A7960(void *, f32, f32, f32, f32 *, f32 *, f32 *);
+void func_1505A184(u16, f32, f32, f32 *, f32 *, f32 *);
+s32 func_150E1570(u8 *, f32, f32, f32, f32, f32, f32, s32, s32);
+void func_150E4550(f32, f32, f32, s32, s32, s32, s32);
+s32 func_1510F8CC(s32);
+s32 func_151EF610(void);
+extern u8 D_800BE616;
+extern s32 D_800BE9E4;
+extern u8 D_800CC2D0[];
+extern Game10EF60Range D_800D9960[];
+extern s32 D_800DBE3C;
+extern s32 D_800DBE4C;
+extern s32 *D_800DBE5C;
+
+#if 0 /* CONKER_DEFERRED_CANDIDATE func_150E1D14 CURRENT (7107) */
+void func_150E1D14(Game10EF60Effect *effect) {
+    f32 x;
+    f32 y;
+    f32 z;
+    f32 dirX;
+    f32 dirY;
+    f32 dirZ;
+    f32 s;
+    f32 c;
+    f32 hitAlpha;
+    f32 distance;
+    f32 speed;
+    u8 *matrix;
+    s32 range;
+    s32 material;
+    s32 fire;
+    s32 surface;
+    Game10EF60Actor *owner;
+    f32 delta[3];
+    f32 spray[3];
+    Game10EF60Range *entry;
+    s32 frame;
+    f32 hitX;
+    f32 hitY;
+    f32 hitZ;
+    u32 index;
+    s32 hit;
+
+    material = 0x23;
+    distance = 0.0f;
+    effect->lifetime -= D_800BE9E4;
+    if (effect->lifetime < 0 ||
+        (effect->owner != 0 && effect->timeout != -1 && effect->timeout != ((Game10EF60Actor *)effect->owner)->serial)) {
+        func_1516972C(effect);
+        return;
+    }
+    if (effect->mode != 0) {
+        owner = (Game10EF60Actor *)effect->owner;
+        if (effect->fieldE3 == 0) {
+            if (owner != NULL && owner->matrices != NULL && owner->bank == effect->fieldDA && owner->range != 0xFF) {
+                matrix = owner->matrices + (effect->fieldE2 << 6);
+                func_150A7960(matrix, effect->fieldE4, effect->fieldE8, effect->fieldEC, &effect->x, &effect->y, &effect->z);
+                func_150A7960(matrix, effect->fieldF0, effect->fieldF4, effect->fieldF8, &effect->target_x, &effect->target_y, &effect->target_z);
+                effect->fieldE3 = 3;
+            }
+        } else {
+            effect->fieldE3--;
+        }
+        effect->fieldD6 -= D_800BE9E4;
+        if (effect->fieldD6 < -effect->fieldD4) {
+            owner = (Game10EF60Actor *)effect->owner;
+            effect->fieldD6 = effect->fieldD2;
+            if (owner != NULL && owner->matrices != NULL && owner->bank == effect->fieldDA) {
+                matrix = owner->matrices + (effect->fieldE2 << 6);
+                func_150A7960(matrix, effect->fieldE4, effect->fieldE8, effect->fieldEC, &effect->x, &effect->y, &effect->z);
+                range = ((Game10EF60Actor *)effect->owner)->range;
+                func_150A7960(matrix, effect->fieldF0, effect->fieldF4, effect->fieldF8, &effect->target_x, &effect->target_y, &effect->target_z);
+                hitAlpha = 0.0f;
+                if (effect->fieldFD-- == 0) {
+                    effect->fieldFD = 2;
+                    fire = 1;
+                } else {
+                    fire = 0;
+                }
+                if (effect->scale == 0.0f) {
+                    speed = func_151EF610() % 70 + 40;
+                } else {
+                    speed = effect->scale;
+                }
+                surface = 0;
+                if (range != 0xFF) {
+                    Game10EF60Actor *actor = (Game10EF60Actor *)effect->owner;
+
+                    entry = &D_800D9960[range];
+                    frame = actor->frame - actor->anim->base;
+                    if (entry->frame == frame && entry->state == actor->state) {
+                        effect->target_x = entry->x;
+                        effect->target_y = entry->y;
+                        effect->target_z = entry->z;
+                        if (D_800BE616 == 0 && func_151EF610() % 100 < entry->chance) {
+                            delta[0] = effect->target_x - effect->x;
+                            delta[1] = effect->target_y - effect->y;
+                            delta[2] = effect->target_z - effect->z;
+                            func_15049148(entry->spread, 2.0f * func_150AD900(entry->spread, delta), spray);
+                            func_15048F58(delta, spray, spray);
+                            spray[0] += effect->target_x;
+                            spray[1] += effect->target_y;
+                            spray[2] += effect->target_z;
+                            func_150E1AB0(0, effect->target_x, effect->target_y, effect->target_z, spray[0], spray[1], spray[2],
+                                          (func_151EF610() % 35) + 20.0f, 0, 8.0f, 320.0f, 0x1E, 0x23, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+                                          0, 0, 0, 0, 0, 0);
+
+                            func_10010F88((func_151EF610() % 6) + 0x2B, 10000, 0, 0, range, effect->target_x, effect->target_y,
+                                          effect->target_z, 500, 2000);
+                        }
+                        hitAlpha = 1.0f;
+                    } else {
+                        func_1505A184(frame, 2000.0f, (s16)(actor->state * 200) * 0.005493164f, &effect->target_x,
+                                      &effect->target_z, &effect->target_y);
+                        effect->target_x += effect->x;
+                        effect->target_y += effect->y;
+                        effect->target_z += effect->z;
+                    }
+                    effect->rate = (func_151EF610() % 3) * 80.0f + 80.0f;
+                } else {
+                    if (fire) {
+                        f32 scale;
+                        f32 length;
+
+                        hitX = effect->target_x - effect->x;
+                        hitY = effect->target_y - effect->y;
+                        hitZ = effect->target_z - effect->z;
+                        length = sqrtf(hitX * hitX + hitY * hitY + hitZ * hitZ);
+                        scale = (75.0f * speed) / length;
+
+                        if (func_150AC9C0(effect->x, effect->y, effect->z, hitX * scale, hitY * scale, hitZ * scale, &hit, NULL,
+                                          &hitX, &hitY, &hitZ, NULL, NULL, NULL, 0.0f) != 0) {
+                            effect->target_x = hitX;
+                            effect->target_y = hitY;
+                            effect->target_z = hitZ;
+                            hitAlpha = 1.0f;
+                            index = (u32)(hit - D_800DBE3C) / 12;
+                            if ((s32)index >= 0 && (s32)index < D_800DBE4C && D_800DBE5C != NULL) {
+                                surface = func_1510F8CC(D_800DBE5C[index]);
+                            }
+                        }
+                    }
+                    material = 0x43;
+                }
+                effect->yaw = func_150484A0(-(effect->target_x - effect->x), -(effect->target_z - effect->z));
+                effect->pitch = func_150484A0(effect->target_y - effect->y,
+                                              sqrtf((effect->target_x - effect->x) * (effect->target_x - effect->x) +
+                                                    (effect->target_z - effect->z) * (effect->target_z - effect->z)));
+                effect->dx = 0;
+                effect->dy = 0;
+                effect->dz = 0;
+                if (fire) {
+                    func_150E1AB0(0, effect->x, effect->y, effect->z, effect->target_x, effect->target_y, effect->target_z,
+                                  speed, hitAlpha, 15.0f, 820.0f, 0x4B, material, 0, 0, 0, effect->owner, 0, 0, 0, surface,
+                                  effect->fieldFE, 0, 0, 0, 0, 0, 0);
+
+                }
+            } else {
+                func_1516972C(effect);
+                return;
+            }
+        }
+    }
+    if (effect->fieldD6 > 0) {
+        s = func_150AD78C(effect->pitch);
+        c = func_150AD780(effect->pitch);
+        dirX = 0.0f;
+        dirY = 0.0f - s * -1.0f;
+        dirZ = 0.0f + c * -1.0f;
+        s = func_150AD78C(effect->yaw);
+        c = func_150AD780(effect->yaw);
+        x = c * dirX + s * dirZ;
+        y = dirY;
+        z = -s * dirX + c * dirZ;
+        if (effect->speed != 0) {
+            distance = sqrtf((effect->target_x - effect->x) * (effect->target_x - effect->x) +
+                             (effect->target_y - effect->y) * (effect->target_y - effect->y) +
+                             (effect->target_z - effect->z) * (effect->target_z - effect->z));
+        }
+        if (effect->fieldDB == 0) {
+            x *= 0.5f;
+            y *= 0.5f;
+            z *= 0.5f;
+        }
+        effect->dx = x;
+        effect->dy = y;
+        effect->dz = z;
+        speed = effect->scale * D_800BE9E4;
+        if (distance < speed && effect->speed != 0) {
+            x *= distance;
+            effect->rate = distance;
+            y *= distance;
+            z *= distance;
+        } else {
+            x *= speed;
+            y *= speed;
+            z *= speed;
+        }
+        if (effect->fieldFE == 1) {
+            index = 0;
+            if (effect->owner != 0) {
+                index = (s32)((u8 *)effect->owner - D_800CC2D0) / 812;
+            }
+            func_150E1570((u8 *)effect->owner, effect->x, effect->y, effect->z, effect->x + x, effect->y + y,
+                          effect->z + z, index, 0);
+        }
+        effect->x += x;
+        effect->y += y;
+        effect->z += z;
+        if (effect->speed != 0) {
+            s = sqrtf((effect->target_x - effect->x) * (effect->target_x - effect->x) +
+                      (effect->target_y - effect->y) * (effect->target_y - effect->y) +
+                      (effect->target_z - effect->z) * (effect->target_z - effect->z));
+            if (s < effect->speed || distance < s) {
+                if (effect->fieldFC != 0) {
+                    func_150E4550(effect->target_x, effect->target_y, effect->target_z, 1, effect->fieldFC, 0, 0xFF);
+                }
+                func_1516972C(effect);
+            }
+            if (s < effect->rate) {
+                effect->rate = s;
+            }
+        }
+    }
+}
+#endif /* CONKER_DEFERRED_CANDIDATE func_150E1D14 */
 #pragma GLOBAL_ASM("asm/nonmatchings/game_10EF60/func_150E1D14.s")
 typedef struct Game10EF60Owner {
     u8 pad0[0x10];

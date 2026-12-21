@@ -16,7 +16,8 @@
 typedef struct Game64120InitBlock {
     f32 first[3];
     f32 second[3];
-    u8 pad18[0x18];
+    f32 yawSpeed[3];
+    f32 pitchSpeed[3];
     u8 field30[3];
     u8 field33[3];
     u8 field36[3];
@@ -46,6 +47,17 @@ typedef struct Game64120Output {
     u8 pad0[0x40];
     Game64120OutputBlock block;
 } Game64120Output;
+
+typedef struct Game64120Link {
+    u8 unk_00[0x2C];
+    s32 unk_2C;
+    u8 unk_30[0x18];
+    u8 *views;
+    u8 unk_4C[0x6F0];
+    s16 unk_73C;
+    u8 unk_73E[2];
+    Vec3f unk_740;
+} Game64120Link;
 
 typedef struct Game64120Record {
     s32 unk_00;
@@ -87,13 +99,25 @@ typedef struct Game64120Record {
     u8 unk_223;
     u8 unk_224[0x19];
     u8 unk_23D;
-    u8 unk_23E[0x8C];
+    u8 unk_23E[0x38];
+    u8 lookMode;
+    u8 unk_277;
+    u16 lookState;
+    s16 lookAngle[4];
+    u16 lookTimer;
+    s8 lookOffset[4];
+    u8 unk_288[0x42];
     u8 unk_2CA;
     u8 unk_2CB[0x1D];
     s32 unk_2E8;
     u8 pad2EC[0xC];
     u16 unk_2F8;
-    u8 unk_2FA[0x2A];
+    u8 unk_2FA;
+    u8 unk_2FB;
+    u8 unk_2FC[0x1C];
+    struct Game64120Link *unk_318;
+    struct Game64120Anim *anim;
+    u8 unk_320[4];
     Game64120InitBlock *block324;
     u8 pad328[4];
 } Game64120Record;
@@ -656,6 +680,217 @@ s32 func_15037880(s32 arg0, f32 *arg1) {
     }
     return 0;
 }
+typedef struct Game64120Inner {
+    u8 unk_000[0x3E8];
+    struct Game71240TransformSource *unk_3E8[3];
+    u8 unk_3F4[2];
+    u8 unk_3F6;
+} Game64120Inner;
+
+typedef struct Game64120Actor {
+    u8 unk_00;
+    u8 unk_01[0x47];
+    Game64120Inner *unk_48;
+} Game64120Actor;
+
+typedef struct Game64120Model {
+    u8 unk_00[5];
+    u8 unk_05;
+    u8 unk_06[0xE];
+    Vec3f unk_14;
+} Game64120Model;
+
+typedef struct Game64120Waypoint {
+    s16 x;
+    s16 y;
+    s16 z;
+    u16 unk_06;
+    u32 unk_08;
+    u8 unk_0C[2];
+    s16 unk_0E;
+    s16 unk_10;
+    s16 unk_12;
+} Game64120Waypoint;
+
+typedef struct Game64120Node {
+    u8 unk_00[8];
+    struct Game64120Node *next;
+    u8 unk_0C[0x2C];
+    Vec3f unk_38;
+    u8 unk_44[0x22];
+    u16 unk_66;
+    u8 unk_68[0x30];
+    Vec3f unk_98;
+} Game64120Node;
+
+typedef struct Game64120TypeList {
+    s32 types[8];
+} Game64120TypeList;
+
+void *func_150319CC(s32, void *);
+s32 func_150380C0(f32 *, s32, s32, s32, f32, s32, f32 *, s32, s32, s32, s32);
+void func_1507E9E8(s32, s32);
+void *func_15083E90(u8);
+extern s32 D_800843E0[8];
+extern u32 D_80084400;
+extern u8 D_800BE9C0;
+extern Game64120Waypoint *D_800C6650;
+extern u32 D_800C6654;
+extern Game64120Node *D_800DCE50[2][0x68];
+extern f32 D_800C3FD0[];
+
+#if 0 /* CONKER_DEFERRED_CANDIDATE func_150379DC CURRENT (11442) */
+void func_150379DC(f32 *arg0, s32 arg1, s32 arg2, s32 arg3, f32 arg4, s32 arg5, s32 arg6) {
+    s32 mode;
+    s32 found;
+    Game64120Record *record;
+    s16 xi;
+    u32 i;
+    Game64120Waypoint *wp;
+    f32 dist;
+    f32 dx;
+    f32 dy;
+    f32 dz;
+    f32 radius;
+    f32 wx;
+    f32 wy;
+    f32 wz;
+    u32 bestIndex;
+    f32 best;
+    Game64120Actor *actor;
+    Game64120Inner *inner;
+    Vec3f pos;
+    struct Game71240TransformSource *source;
+    Game64120Model *model;
+    s32 ok;
+    Vec3f target;
+    s32 type;
+    f32 point[3];
+    f32 range;
+    Game64120TypeList list;
+    s32 group;
+    s32 k;
+    Game64120Node *node;
+
+    arg0[0] = arg0[1] = arg0[2] = D_800C3FD0[0] = D_800C3FD0[1] = D_800C3FD0[2] = -99999.0f;
+    if (D_800C35EA[0] == 1 || D_800C35EA[1] == 1) {
+        return;
+    }
+    record = &D_800CC2D0[arg3];
+    if (record->unk_318 != NULL && record->unk_318->unk_2C == 0x100 && record->unk_318->unk_73C != 0) {
+        pos = record->unk_318->unk_740;
+        arg0[0] = pos.x;
+        arg0[1] = pos.y;
+        arg0[2] = pos.z;
+        return;
+    }
+    if (func_15037880(arg3, arg0) != 0) {
+        return;
+    }
+    if (arg3 == 0 && record->unk_84 == 0x81 && (actor = func_150319CC(0x1F, record)) != NULL &&
+        (inner = actor->unk_48) != NULL && inner->unk_3F6 != 0 && (source = inner->unk_3E8[D_800BE9C0]) != NULL &&
+        (model = func_15083E90(actor->unk_00)) != NULL) {
+        if (model->unk_05 == 5) {
+            target.x = model->unk_14.x;
+            target.y = model->unk_14.y;
+            target.z = model->unk_14.z;
+        } else {
+            func_15043FF0(&target, source);
+        }
+        if (func_15037698(arg3, arg1, arg2, target.x, target.y, target.z, arg0, arg4, 0, arg6) != 0) {
+            return;
+        }
+    }
+    mode = 0;
+    xi = record->unk_14;
+    best = 1600000000.0f;
+    found = func_150380C0(arg0, arg1, arg2, arg3, arg4, arg5, &best, 0, 0, 0, arg6);
+    if (found != 0 && best != 1600000000.0f) {
+        mode = 1;
+    }
+    if (D_80084400 >= D_800C6654) {
+        D_80084400 = 0;
+    }
+    if (D_800C6654 != 0) {
+        bestIndex = -1;
+        i = D_80084400;
+        do {
+            wp = &D_800C6650[i];
+            if (xi < wp->unk_0E && wp->unk_10 < xi && wp->unk_06 == 0) {
+                radius = wp->unk_08;
+                wx = wp->x;
+                wy = wp->y;
+                wz = wp->z;
+                dz = record->unk_1C - wz;
+                dy = record->y - wy;
+                dx = xi - wx;
+                dz *= dz;
+                dy *= dy;
+                dist = dx * dx + dz + dy;
+                if (dist < radius && dist < best &&
+                    func_15037698(arg3, arg1, arg2, wx, wy + 50.0f, wz, arg0, arg4, 0, arg6) != 0) {
+                    bestIndex = i;
+                    best = dist;
+                }
+            }
+            i++;
+            if (i == D_800C6654) {
+                i = 0;
+            }
+        } while (i != D_80084400);
+        if (bestIndex != -1) {
+            D_80084400 = bestIndex;
+            mode = 2;
+        }
+    }
+    list = *(Game64120TypeList *)D_800843E0;
+    for (group = 0; group < 2; group++) {
+        for (k = 0; k < 8; k++) {
+            type = list.types[k];
+            for (node = D_800DCE50[group][type]; node != NULL; node = node->next) {
+                if (type == 0x19 || type == 0x48) {
+                    ok = 0;
+                    if (node->unk_66 == 0) {
+                        range = 250000.0f;
+                        ok = 1;
+                        point[0] = node->unk_38.x;
+                        point[1] = node->unk_38.y;
+                        point[2] = node->unk_38.z;
+                    }
+                } else {
+                    range = 250000.0f;
+                    ok = 1;
+                    point[0] = node->unk_98.x;
+                    point[1] = node->unk_98.y;
+                    point[2] = node->unk_98.z;
+                }
+                if (ok) {
+                    dz = record->unk_1C - point[2];
+                    dz *= dz;
+                    dy = record->y - point[1];
+                    dx = xi - point[0];
+                    dy *= dy;
+                    dist = dx * dx + dz + dy;
+                    if (dist < range && (xi - point[0]) * (xi - point[0]) + dz + dy < best &&
+                        func_15037698(arg3, arg1, arg2, point[0], point[1], point[2], arg0, arg4, 0, arg6) != 0) {
+                        mode = 3;
+                        best = dist;
+                    }
+                }
+            }
+        }
+    }
+    if (mode == 1) {
+        func_1507E9E8((s32)record, found - 1);
+        return;
+    }
+    if (mode == 2) {
+        if (D_800C6650[bestIndex].unk_12 != 0) {
+            func_1507E9E8((s32)record, D_800C6650[bestIndex].unk_12 - 1);
+        }
+    }
+}
+#endif /* CONKER_DEFERRED_CANDIDATE func_150379DC */
 #pragma GLOBAL_ASM("asm/nonmatchings/game_64120/func_150379DC.s")
 s32 func_15037698(s32, s32, s32, f32, f32, f32, f32 *, f32, s32, s32);
 
@@ -800,6 +1035,458 @@ void func_15038468(f32 *arg0, f32 *arg1, f32 arg2, f32 arg3, f32 arg4, s32 arg5)
         *arg1 = var_fv0 - 360.0f;
     }
 }
+typedef struct Game64120Rate {
+    f32 yawBlend;
+    f32 pitchBlend;
+    f32 yawStep;
+    f32 pitchStep;
+} Game64120Rate;
+
+
+void func_10023A10(void *, void *, s32);
+s32 func_15021DB8(f32 *, f32 *, f32 *, f32 *, s32, s32);
+void func_15039ED0(s32, f32 *, f32 *, f32 *, f32 *, f32, f32, s32, s32);
+void func_15049C40(void *, void *);
+void func_15049CB8(f32 matrix[4][4], f32 *result);
+void func_15049EDC(f32 *q0, f32 *q1, f32 t, f32 *out);
+void func_1504A140(f32 *q, f32 m[4][4]);
+void func_150A7A48(void *, void *, void *);
+void func_150A8050(void *, f32, f32, f32);
+extern Game64120Rate D_800981A0[];
+extern u8 D_800BE9B4;
+extern s32 D_800BE9E4;
+extern u8 D_800BEA0C;
+extern u8 D_800BEAC0;
+extern f32 D_800C3FE0;
+extern f32 D_800C3FE4;
+extern f32 D_800C3FD0[];
+
+#if 0 /* CONKER_DEFERRED_CANDIDATE func_15038620 CURRENT (40170) */
+void func_15038620(s32 arg0, s32 arg1, f32 *arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6, s32 arg7, s32 arg8,
+                   s32 arg9, s32 arg10, s32 arg11, s32 arg12) {
+    f32 (*source)[4][4];
+    f32 (*target)[4][4];
+    f32 result[4][4];
+    f32 scale[3];
+    f32 delta[3];
+    s32 i;
+    s32 j;
+    f32 inverse;
+    f32 yaw;
+    f32 pitch;
+    f32 roll;
+    f32 rotated[4][4];
+    f32 spin[4][4];
+    f32 tilt[4][4];
+    f32 forwardZ;
+    f32 forwardY;
+    f32 forwardX;
+    f32 baseYaw;
+    f32 basePitch;
+    f32 yawOut;
+    f32 pitchOut;
+    f32 yawBlend;
+    f32 pitchBlend;
+    s32 locked;
+    s32 sign;
+    s32 settle;
+    s32 blendMode;
+    f32 blend;
+    f32 yawDelta;
+    f32 pitchDelta;
+    f32 yawStep;
+    f32 pitchStep;
+    s32 centred;
+    s32 hold;
+    f32 lockedPitch;
+    f32 lockedYaw;
+    f32 offsetYaw;
+    f32 offsetPitch;
+    f32 speed;
+    Game64120InitBlock *block;
+    f32 quatA[4];
+    f32 quatB[4];
+    f32 quat[4];
+    s32 limit;
+    s16 value;
+    s16 magnitude;
+    u8 count;
+    Game64120Record *record;
+    Game64120Link *focus;
+    f32 (*matrices)[4][4];
+
+    record = &D_800CC2D0[arg3];
+    block = record->block324;
+    if (block == NULL) {
+        return;
+    }
+    yaw = 0.0f;
+    pitch = 0.0f;
+    roll = 0.0f;
+    if (D_800C3FFA == 0) {
+        record->unk_2CA = 0;
+    }
+    locked = func_15021DB8(&yaw, &pitch, &roll, arg2, arg3, 0);
+    if (locked != 0) {
+        lockedYaw = yaw;
+        lockedPitch = pitch;
+    }
+    blendMode = 0;
+    D_800C3FDC = 0;
+    yawOut = 0.0f;
+    pitchOut = 0.0f;
+    if (-99999.0f == arg2[0] && -99999.0f == arg2[1] && -99999.0f == arg2[2]) {
+        centred = 1;
+    } else {
+        centred = 0;
+    }
+    if (centred != 0 && locked == 0 && block->field30[arg6] == 0) {
+        block->yawSpeed[arg6] = 0.0f;
+        block->pitchSpeed[arg6] = 0.0f;
+        block->field33[arg6] = 10;
+        block->first[arg6] = -99999.0f;
+        block->second[arg6] = -99999.0f;
+        block->field3A[arg6] = 0;
+        block->field40[arg6] = 0;
+        return;
+    }
+    hold = record->unk_2FA[1] & 4;
+    if (locked == 0 && hold != 0) {
+        if (block->field36[arg6] == 0) {
+            block->field33[arg6] = 10;
+        }
+        if (block->field33[arg6] == 0) {
+            block->yawSpeed[arg6] = 0.0f;
+            block->pitchSpeed[arg6] = 0.0f;
+            block->first[arg6] = -99999.0f;
+            block->second[arg6] = -99999.0f;
+            block->field3A[arg6] = 0;
+            block->field40[arg6] = 0;
+            return;
+        }
+    }
+    settle = 0;
+    block->field36[arg6] = hold;
+    if (block->field33[arg6] < 2) {
+        count = block->field30[arg6];
+        if (count > 0) {
+            if (D_800BEAC0 == 0 && D_800BEA0C == 0) {
+                count = --block->field30[arg6];
+            }
+            if (count == 0) {
+                settle = 1;
+            }
+        }
+    }
+    if (centred == 0) {
+        count = block->field30[arg6];
+        if (count != 0 && count < 10) {
+            block->field33[arg6] = (f32) (count * -10 + 100) / 10.0f;
+            block->field30[arg6] = 0;
+        }
+    }
+    forwardY = 0.0f;
+    switch (arg12) {
+    case 0:
+        forwardX = 0.0f;
+        forwardZ = 1.0f;
+        break;
+    case 1:
+        forwardZ = 0.0f;
+        forwardX = 1.0f;
+        break;
+    case 2:
+        forwardZ = 0.0f;
+        forwardX = -1.0f;
+        break;
+    case 3:
+        forwardX = 0.0f;
+        forwardZ = 0.0f;
+        forwardY = -1.0f;
+        break;
+    }
+    matrices = (f32 (*)[4][4]) record->output;
+    target = &matrices[arg1];
+    (*target)[0][3] = (*target)[1][3] = (*target)[2][3] = 0.0f;
+    source = &matrices[arg0];
+    (*source)[0][3] = (*source)[1][3] = (*source)[2][3] = 0.0f;
+    (*target)[3][3] = (*source)[3][3] = 1.0f;
+    if (locked == 0) {
+        delta[0] = forwardX * (*source)[0][0] + forwardY * (*source)[1][0] + (*source)[2][0] * forwardZ;
+        delta[1] = forwardX * (*source)[0][1] + forwardY * (*source)[1][1] + (*source)[2][1] * forwardZ;
+        delta[2] = forwardX * (*source)[0][2] + forwardY * (*source)[1][2] + (*source)[2][2] * forwardZ;
+        func_15038468(&yaw, &pitch,
+                      delta[0] * (*target)[0][0] + delta[1] * (*target)[0][1] + (*target)[0][2] * delta[2],
+                      delta[0] * (*target)[1][0] + delta[1] * (*target)[1][1] + (*target)[1][2] * delta[2],
+                      delta[0] * (*target)[2][0] + delta[1] * (*target)[2][1] + (*target)[2][2] * delta[2], arg12);
+    }
+    if (yaw > 180.0f) {
+        yaw -= 360.0f;
+    }
+    if (pitch > 180.0f) {
+        pitch -= 360.0f;
+    }
+    if (-99999.0f == block->first[arg6]) {
+        block->first[arg6] = yaw;
+        block->yawSpeed[arg6] = 0.0f;
+        block->pitchSpeed[arg6] = 0.0f;
+        block->second[arg6] = pitch;
+    }
+    if (D_800C3FFA == 0) {
+        record->unk_2CA = (s32) (yaw * 0.7111111f);
+    }
+    baseYaw = yaw;
+    basePitch = pitch;
+    if ((settle != 0 && locked == 0) || D_800BE9B4 != 0) {
+        func_15039ED0(arg4, &yaw, &pitch, &yawOut, &pitchOut, baseYaw, basePitch, arg3, arg6);
+        block->yawSpeed[arg6] = 0.0f;
+        block->pitchSpeed[arg6] = 0.0f;
+        block->first[arg6] = yaw;
+        block->field33[arg6] = 10;
+        block->first[arg6] = -99999.0f;
+        block->second[arg6] = -99999.0f;
+    } else {
+        delta[0] = arg2[0] - (*source)[3][0];
+        delta[1] = arg2[1] - (*source)[3][1];
+        delta[2] = arg2[2] - (*source)[3][2];
+        if (centred == 0 || locked != 0) {
+            if (locked == 0) {
+                func_15038468(&yaw, &pitch,
+                              delta[0] * (*target)[0][0] + delta[1] * (*target)[0][1] + (*target)[0][2] * delta[2],
+                              delta[0] * (*target)[1][0] + delta[1] * (*target)[1][1] + (*target)[1][2] * delta[2],
+                              delta[0] * (*target)[2][0] + delta[1] * (*target)[2][1] + (*target)[2][2] * delta[2],
+                              arg12);
+                if (yaw > 0.0f) {
+                    yaw -= arg10;
+                } else if (yaw < 0.0f) {
+                    yaw += arg10;
+                }
+            } else {
+                D_800C3FDC = 1;
+                D_800C3FE0 = yaw;
+                D_800C3FE4 = pitch;
+            }
+            focus = D_800CC2D0[D_800C3E78].unk_318;
+            if (focus != NULL && focus->unk_2C == 0x100 && (yaw > 100.0f || yaw < -100.0f)) {
+                delta[0] = -delta[0];
+                delta[1] = 20.0f - delta[1];
+                delta[2] = -delta[2];
+                func_15038468(&yaw, &pitch,
+                              delta[0] * (*target)[0][0] + delta[1] * (*target)[0][1] + (*target)[0][2] * delta[2],
+                              delta[0] * (*target)[1][0] + delta[1] * (*target)[1][1] + (*target)[1][2] * delta[2],
+                              delta[0] * (*target)[2][0] + delta[1] * (*target)[2][1] + (*target)[2][2] * delta[2],
+                              arg12);
+            }
+            D_800C3FD0[0] = delta[0] * 100.0f + (*source)[3][0];
+            D_800C3FD0[1] = delta[1] * 100.0f + (*source)[3][1];
+            D_800C3FD0[2] = delta[2] * 100.0f + (*source)[3][2];
+            if (arg8 == 0) {
+                func_15039ED0(arg4, &yaw, &pitch, &yawOut, &pitchOut, baseYaw, basePitch, arg3, arg6);
+            }
+        } else {
+            yaw = baseYaw;
+            pitch = basePitch;
+        }
+        if (D_800BEAC0 == 0 && D_800BEA0C == 0) {
+            yawBlend = D_800981A0[arg5].yawBlend;
+            pitchBlend = D_800981A0[arg5].pitchBlend;
+            yawStep = D_800981A0[arg5].yawStep;
+            pitchStep = D_800981A0[arg5].pitchStep;
+            if (D_800C35EA[0] == 1) {
+                pitchBlend = 1.0f;
+                yawStep = 5.0f;
+                pitchStep = 5.0f;
+                yawBlend = 1.0f;
+            }
+            count = block->field33[arg6];
+            if (count > 0) {
+                blendMode = 2;
+                blend = (f32) (10 - count) / 10.0f;
+                if (hold == 0) {
+                    blend = 1.0f - blend;
+                }
+            } else {
+                count = block->field30[arg6];
+                if (count != 0 && count < 10) {
+                    blendMode = 1;
+                    blend = (f32) (10 - count) / 10.0f;
+                }
+            }
+            if (blendMode == 1) {
+                yawBlend += (1.0f - yawBlend) * blend;
+                pitchBlend += (1.0f - pitchBlend) * blend;
+            }
+            if (arg8 != 0) {
+                if (yaw > 90.0f && block->first[arg6] < -90.0f) {
+                    block->first[arg6] += 360.0f;
+                } else if (yaw < -90.0f && block->first[arg6] > 90.0f) {
+                    block->first[arg6] -= 360.0f;
+                }
+            }
+            yawDelta = (yaw - block->first[arg6]) * yawBlend;
+            pitchDelta = (pitch - block->second[arg6]) * pitchBlend;
+            if (blendMode != 0) {
+                yaw = block->first[arg6] + yawDelta;
+                pitch = block->second[arg6] + pitchDelta;
+            } else {
+                speed = block->yawSpeed[arg6];
+                if (fabsf(yawDelta) < fabsf(speed) + yawStep) {
+                    block->yawSpeed[arg6] = yawDelta;
+                } else {
+                    sign = 1;
+                    if (yawDelta < 0) {
+                        sign = -1;
+                    }
+                    block->yawSpeed[arg6] = speed + yawStep * sign;
+                }
+                speed = block->pitchSpeed[arg6];
+                if (fabsf(pitchDelta) < fabsf(speed) + pitchStep) {
+                    block->pitchSpeed[arg6] = pitchDelta;
+                } else {
+                    sign = 1;
+                    if (pitchDelta < 0) {
+                        sign = -1;
+                    }
+                    block->pitchSpeed[arg6] = speed + pitchStep * sign;
+                }
+                yaw = block->yawSpeed[arg6] + block->first[arg6];
+                pitch = block->pitchSpeed[arg6] + block->second[arg6];
+            }
+            if (arg8 == 0) {
+                func_15039ED0(arg4, &yaw, &pitch, NULL, NULL, baseYaw, basePitch, arg3, arg6);
+            }
+        } else {
+            yaw = block->first[arg6];
+            pitch = block->second[arg6];
+        }
+        if (!(arg7 & 1)) {
+            yaw = baseYaw;
+        }
+        if (!(arg7 & 2)) {
+            pitch = basePitch;
+        }
+        if (locked != 0) {
+            blendMode = 0;
+            yaw = lockedYaw;
+            pitch = lockedPitch;
+        }
+        if (D_800C3FFA == 0) {
+            record->unk_2CA = (s32) (yaw * 0.7111111f);
+        }
+        offsetYaw = block->field3A[arg6] + yaw;
+        offsetPitch = block->field40[arg6] + pitch;
+        switch (arg12) {
+        case 0:
+            func_150A8050(spin, 0.0f, 0.0f, roll);
+            func_150A8050(tilt, -offsetPitch, offsetYaw, 0.0f);
+            break;
+        case 1:
+            func_150A8050(spin, 0.0f, 0.0f, offsetPitch);
+            func_150A8050(tilt, roll, offsetYaw, 0.0f);
+            break;
+        case 2:
+            func_150A8050(spin, 0.0f, 0.0f, -offsetPitch);
+            func_150A8050(tilt, roll, offsetYaw, 0.0f);
+            break;
+        case 3:
+            func_150A8050(spin, 0.0f, 0.0f, -offsetPitch);
+            func_150A8050(tilt, -offsetYaw, roll, 0.0f);
+            break;
+        }
+        func_150A7A48(spin, tilt, rotated);
+        func_150A7A48(rotated, target, result);
+        result[3][0] = (*source)[3][0];
+        result[3][1] = (*source)[3][1];
+        result[3][2] = (*source)[3][2];
+        if (blendMode != 0) {
+            func_10023A10(source, spin, 0x40);
+            func_10023A10(result, tilt, 0x40);
+            for (i = 0; i < 3; i++) {
+                scale[i] = sqrtf((*source)[i][0] * (*source)[i][0] + (*source)[i][1] * (*source)[i][1] +
+                                 (*source)[i][2] * (*source)[i][2]);
+                inverse = 1.0f / scale[i];
+                for (j = 0; j < 3; j++) {
+                    spin[j][i] = (*source)[j][i] * inverse;
+                }
+                inverse = 1.0f / sqrtf(result[i][0] * result[i][0] + result[i][1] * result[i][1] +
+                                       result[i][2] * result[i][2]);
+                for (j = 0; j < 3; j++) {
+                    tilt[j][i] = result[j][i] * inverse;
+                }
+            }
+            func_15049CB8(tilt, quatA);
+            func_15049CB8(spin, quatB);
+            func_15049C40(quatA, quatB);
+            func_15049EDC(quatA, quatB, blend, quat);
+            func_1504A140(quat, result);
+        } else {
+            scale[0] = 1.0f;
+            scale[1] = 1.0f;
+            scale[2] = 1.0f;
+        }
+        if (arg9 != 0) {
+            func_150A7A48(rotated, source, spin);
+            func_10023A10(spin, source, 0x40);
+        } else {
+            func_10023A10(result, source, 0x40);
+            if (blendMode != 0) {
+                if (scale[0] != 1.0f) {
+                    (*source)[0][0] *= scale[0];
+                    (*source)[1][0] *= scale[0];
+                    (*source)[2][0] *= scale[0];
+                }
+                if (scale[1] != 1.0f) {
+                    (*source)[0][1] *= scale[1];
+                    (*source)[1][1] *= scale[1];
+                    (*source)[2][1] *= scale[1];
+                }
+                if (scale[2] != 1.0f) {
+                    (*source)[0][2] *= scale[2];
+                    (*source)[1][2] *= scale[2];
+                    (*source)[2][2] *= scale[2];
+                }
+            }
+        }
+        block->first[arg6] = yaw;
+        block->second[arg6] = pitch;
+        if (D_800BEAC0 == 0 && D_800BEA0C == 0) {
+            count = block->field33[arg6];
+            if (count > 0) {
+                block->field33[arg6] = count - 1;
+            }
+        }
+        if (centred == 0) {
+            block->field30[arg6] = 40;
+        }
+        limit = D_800BE9E4 * 10;
+        value = block->field3A[arg6];
+        magnitude = value < 0 ? -value : value;
+        if (limit < magnitude) {
+            sign = 1;
+            if (value < 0) {
+                sign = -1;
+            }
+            block->field3A[arg6] = value - limit * sign;
+        } else {
+            block->field3A[arg6] = 0;
+        }
+        value = block->field40[arg6];
+        magnitude = value;
+        if (value < 0) {
+            magnitude = -value;
+        }
+        if (limit < magnitude) {
+            sign = 1;
+            if (value < 0) {
+                sign = -1;
+            }
+            block->field40[arg6] = value - limit * sign;
+        } else {
+            block->field40[arg6] = 0;
+        }
+    }
+}
+#endif /* CONKER_DEFERRED_CANDIDATE func_15038620 */
 #pragma GLOBAL_ASM("asm/nonmatchings/game_64120/func_15038620.s")
 
 Game64120Entry *func_15039A54(s32 arg0, s32 arg1) {
@@ -908,7 +1595,7 @@ void func_15039CC8(Game64120ControllerView *object) {
 void func_15039A78(f32 *, f32 *, f32 *, f32 *, f32, f32, s32);
 
 void func_15039ED0(s32 arg0, f32 *arg1, f32 *arg2, f32 *arg3,
-                   f32 *arg4, f32 arg5, f32 arg6, s32 arg7) {
+                   f32 *arg4, f32 arg5, f32 arg6, s32 arg7, s32 arg8) {
     f32 *b;
 
     if (arg0 == 0) {
@@ -1158,6 +1845,395 @@ void func_1503A7F0(void) {
     D_800C3FFA = saved;
     func_1503A678();
 }
+typedef struct Game64120Anim {
+    u8 unk_00[0x78];
+    u8 state;
+} Game64120Anim;
+
+
+s32 func_15022024(f32 *, f32 *, s32, s32);
+extern f32 D_800C3FD0[];
+extern u8 D_800C3FDC;
+extern f32 D_800C3FE0;
+extern f32 D_800C3FE4;
+extern u8 D_800BE9C0;
+extern s32 D_800BE9E4;
+
+#if 0 /* CONKER_DEFERRED_CANDIDATE func_1503A830 CURRENT (18948) */
+void func_1503A830(Game64120Record *record) {
+    s32 model;
+    s32 bone;
+    s32 speed;
+    s32 solve;
+    f32 *matrix;
+    f32 delta[3];
+    f32 yawB;
+    f32 yawA;
+    f32 pitchB;
+    f32 pitchA;
+    f32 a;
+    f32 b;
+    f32 c;
+    f32 d;
+    s32 target;
+    s32 diff;
+    f32 forward;
+    f32 up;
+    f32 side;
+    s32 step;
+    Game64120ModelDesc *desc;
+    Game64120Link *link;
+    s32 mirror;
+    s32 clamp;
+    s32 fixed;
+    f32 *source;
+    s32 track;
+    s32 free;
+    s32 phaseA;
+    f32 scale;
+    s32 phaseB;
+    f32 sinValue;
+    f32 cosValue;
+    s32 delta2;
+    f32 amount;
+
+    if (record->output == NULL) {
+        return;
+    }
+    D_800C3FE8[0] = D_800C3FD0[0];
+    D_800C3FE8[1] = D_800C3FD0[1];
+    D_800C3FE8[2] = D_800C3FD0[2];
+    model = record->unk_04;
+    step = 8;
+    speed = 0x100;
+    solve = 1;
+    mirror = 1;
+    clamp = 1;
+    fixed = 0;
+    track = 1;
+    free = 1;
+    switch (model) {
+    case 0x9A:
+        bone = 13;
+        break;
+    case 0x92:
+        bone = 3;
+        break;
+    case 0x52:
+        bone = 0;
+        break;
+    case 0x15:
+        bone = 3;
+        break;
+    case 0x54:
+        bone = 29;
+        break;
+    case 0x45:
+        bone = 3;
+        break;
+    case 0x18:
+    case 0x1E:
+        bone = 2;
+        if (model == 0x1E) {
+            speed = 0x22;
+        }
+        break;
+    case 0:
+    case 1:
+    case 2:
+    case 3:
+    case 4:
+    case 0x82:
+    case 0x96:
+        bone = 12;
+        solve = 0;
+        break;
+    default:
+        return;
+    }
+    if (solve) {
+        func_150379DC(D_800C3FE8, bone, bone, record - D_800CC2D0, 90.0f, speed, 0);
+    }
+    matrix = (f32 *)((u8 *)D_800CC2D0[record - D_800CC2D0].output + (bone << 6));
+    matrix[15] = 1.0f;
+    matrix[11] = 0.0f;
+    matrix[7] = 0.0f;
+    matrix[3] = 0.0f;
+    yawA = 0.0f;
+    pitchA = 0.0f;
+    if (record->lookTimer == 0) {
+        record->lookState = 0;
+        record->lookOffset[0] = 0;
+        record->lookOffset[1] = 0;
+        record->lookOffset[2] = 0;
+        record->lookOffset[3] = 0;
+    }
+    if (record->lookTimer != 0) {
+        track = 0;
+        if (record->lookMode == 0) {
+            record->lookAngle[0] -= record->lookOffset[0];
+            record->lookAngle[2] -= record->lookOffset[1];
+            record->lookAngle[1] -= record->lookOffset[2];
+            record->lookAngle[3] -= record->lookOffset[3];
+            phaseB = (record->lookState >> 8) - D_800BE9E4 * 4;
+            phaseA = (record->lookState & 0xFF) + D_800BE9E4 * 3;
+            record->lookState = (phaseB << 8) | phaseA;
+            if (record->lookTimer < 30) {
+                amount = (u32)record->lookTimer / 30.0f;
+            } else {
+                amount = 1.0f;
+            }
+            sinValue = func_15048A40(phaseA & 0xFF);
+            cosValue = func_150489B0(phaseA & 0xFF);
+            scale = 11.0f * amount;
+            record->lookOffset[0] = sinValue * scale;
+            record->lookOffset[1] = cosValue * scale;
+            sinValue = func_15048A40(phaseB & 0xFF);
+            cosValue = func_150489B0(phaseB & 0xFF);
+            record->lookOffset[2] = sinValue * scale;
+            record->lookOffset[3] = cosValue * scale;
+        } else if (record->lookMode == 1) {
+            if (record->lookState == 0) {
+                record->lookState = 1;
+                record->lookOffset[3] += func_150ADA20() % 20;
+            }
+            delta2 = 30;
+            if (record->lookTimer < 0xAE) {
+                delta2 = record->lookTimer / 6 + 1;
+            }
+            record->lookOffset[0] = 0;
+            record->lookOffset[1] += delta2;
+            record->lookOffset[3] += delta2;
+            record->lookOffset[2] = record->lookOffset[0];
+            fixed = 1;
+            yawA = record->lookOffset[0];
+            pitchA = record->lookOffset[1];
+            yawB = record->lookOffset[2];
+            pitchB = record->lookOffset[3];
+        } else if (record->lookMode == 2) {
+            track = 1;
+            link = func_1503195C(record, 0x2B, 0);
+            if (link != NULL && link->views != NULL) {
+                void *view = *(void **)(link->views + D_800BE9C0 * 4 + 0x3E8);
+
+                if (view != NULL) {
+                    func_15043FF0((Vec3f *)D_800C3FE8, (struct Game71240TransformSource *)((u8 *)view + 0x80));
+                    free = 0;
+                }
+            }
+        } else if (record->lookMode == 3) {
+            if (record->lookState != 0xFFFF && record->output != NULL) {
+                source = (f32 *)((u8 *)record->output + (record->lookState << 6));
+
+                D_800C3FE8[0] = source[12];
+                D_800C3FE8[1] = source[13];
+                D_800C3FE8[2] = source[14];
+            }
+        } else if (record->lookMode == 4) {
+            if (record->unk_84 == 0x26) {
+                if (record->lookState == 0) {
+                    record->lookOffset[0] -= D_800BE9E4;
+                    if (record->lookOffset[0] < -20) {
+                        record->lookOffset[0] = -20;
+                        record->lookState = 1;
+                    }
+                } else {
+                    record->lookOffset[0] += D_800BE9E4 * 3;
+                    if (record->lookOffset[0] >= 21) {
+                        record->lookOffset[0] = 20;
+                        record->lookState = 0;
+                    }
+                }
+                record->lookOffset[3] = 0;
+                record->lookOffset[2] = record->lookOffset[0];
+                record->lookOffset[1] = record->lookOffset[3];
+                fixed = 1;
+            } else {
+                record->lookTimer = 0;
+                track = 1;
+            }
+        } else if (record->lookMode == 5) {
+            yawA = record->lookOffset[0] * 0.35433072f;
+            yawB = record->lookOffset[2] * 0.35433072f;
+            pitchA = record->lookOffset[1] * 0.23622048f;
+            clamp = 0;
+            mirror = 0;
+            pitchB = record->lookOffset[3] * 0.23622048f;
+        } else if (record->lookMode == 6) {
+            if (record->anim->state == 0x2A) {
+                pitchA = 30.0f;
+                yawA = -6.0f;
+                yawB = 6.0f;
+            } else {
+                yawA = 0.0f;
+                yawB = 0.0f;
+                pitchA = 0.0f;
+                if (record->lookAngle[2] == 0) {
+                    record->lookMode = 0;
+                }
+            }
+            mirror = 0;
+            pitchB = pitchA;
+        }
+        if (record->lookTimer != 0xFFFF) {
+            if (record->lookTimer >= D_800BE9E4) {
+                record->lookTimer -= D_800BE9E4;
+            } else {
+                record->lookTimer = 0;
+            }
+        }
+    }
+    if (track) {
+        if ((record->unk_2FB & 4) && free) {
+            pitchA = 0.0f;
+            yawA = 0.0f;
+        } else if (D_800C3FE8[0] == -99999.0f && D_800C3FE8[1] == -99999.0f && D_800C3FE8[2] == -99999.0f) {
+            step = 4;
+        } else if (D_800C3FDC != 0) {
+            D_800C3FDC = 0;
+            pitchA = D_800C3FE4;
+            yawA = D_800C3FE0;
+        } else {
+            delta[0] = D_800C3FE8[0] - matrix[12];
+            delta[1] = D_800C3FE8[1] - matrix[13];
+            delta[2] = D_800C3FE8[2] - matrix[14];
+            forward = matrix[0] * delta[0] + matrix[1] * delta[1] + matrix[2] * delta[2];
+            up = matrix[4] * delta[0] + matrix[5] * delta[1] + matrix[6] * delta[2];
+            side = matrix[8] * delta[0] + matrix[9] * delta[1] + matrix[10] * delta[2];
+            yawA = func_150484A0(forward, side);
+            pitchA = func_150484A0(up, sqrtf(forward * forward + side * side));
+            yawA *= 57.295776f;
+            pitchA *= 57.295776f;
+            if (yawA > 180.0f) {
+                yawA -= 360.0f;
+            }
+            if (pitchA > 180.0f) {
+                pitchA -= 360.0f;
+            }
+        }
+    }
+    if (record->lookTimer == 0) {
+        if (func_15022024(&yawA, &pitchA, record - D_800CC2D0, 0) != 0) {
+            clamp = 1;
+            mirror = 0;
+            fixed = 0;
+            step = 8;
+        }
+    }
+    if (clamp) {
+        if (yawA < -45.0f) {
+            yawA = -45.0f;
+        } else {
+            yawA = (yawA > 45.0f) ? 45.0f : yawA;
+        }
+        if (pitchA < -15.0f) {
+            pitchA = -15.0f;
+        } else {
+            pitchA = (pitchA > 30.0f) ? 30.0f : pitchA;
+        }
+        if (yawB < -45.0f) {
+            yawB = -45.0f;
+        } else {
+            yawB = (yawB > 45.0f) ? 45.0f : yawB;
+        }
+        if (pitchB < -15.0f) {
+            pitchB = -15.0f;
+        } else {
+            pitchB = (pitchB > 30.0f) ? 30.0f : pitchB;
+        }
+    }
+    if (mirror) {
+        pitchB = pitchA;
+        yawB = yawA;
+    }
+    desc = D_800D1C90[model];
+    if (desc != NULL) {
+        s32 distance;
+        s32 sign;
+
+        if (yawA >= 0) {
+            a = (yawA * desc->unk_27[6]) / 45.0f;
+        } else {
+            a = (yawA * desc->unk_27[5]) / -45.0f;
+        }
+        if (yawB >= 0) {
+            b = (yawB * desc->unk_27[5]) / 45.0f;
+        } else {
+            b = (yawB * desc->unk_27[6]) / -45.0f;
+        }
+        if (pitchA >= 0) {
+            c = (pitchA * desc->unk_27[7]) / 30.0f;
+        } else {
+            c = (pitchA * desc->unk_27[8]) / -15.0f;
+        }
+        if (pitchB >= 0.0f) {
+            d = (pitchB * desc->unk_27[7]) / 30.0f;
+        } else {
+            d = (pitchB * desc->unk_27[8]) / -15.0f;
+        }
+        target = (s32)-b;
+        diff = target - record->lookAngle[0];
+        distance = diff < 0 ? -diff : diff;
+        if (distance < step) {
+            record->lookAngle[0] = target;
+        } else {
+            sign = 1;
+            if (diff < 0) {
+                sign = -1;
+            }
+            record->lookAngle[0] += step * sign;
+        }
+        target = (s32)a;
+        diff = target - record->lookAngle[1];
+        distance = diff < 0 ? -diff : diff;
+        if (distance < step) {
+            record->lookAngle[1] = target;
+        } else {
+            sign = 1;
+            if (diff < 0) {
+                sign = -1;
+            }
+            record->lookAngle[1] += step * sign;
+        }
+        target = (s32)d;
+        diff = target - record->lookAngle[2];
+        distance = diff < 0 ? -diff : diff;
+        if (distance < step) {
+            record->lookAngle[2] = target;
+        } else {
+            sign = 1;
+            if (diff < 0) {
+                sign = -1;
+            }
+            record->lookAngle[2] += step * sign;
+        }
+        target = (s32)c;
+        diff = target - record->lookAngle[3];
+        distance = diff < 0 ? -diff : diff;
+        if (distance < step) {
+            record->lookAngle[3] = target;
+        } else {
+            sign = 1;
+            if (diff < 0) {
+                sign = -1;
+            }
+            record->lookAngle[3] += step * sign;
+        }
+        if (fixed) {
+            record->lookAngle[0] = record->lookOffset[0];
+            record->lookAngle[2] = record->lookOffset[1];
+            record->lookAngle[1] = record->lookOffset[2];
+            record->lookAngle[3] = record->lookOffset[3];
+        }
+        if (record->lookTimer != 0 && record->lookMode == 0) {
+            record->lookAngle[0] += record->lookOffset[0];
+            record->lookAngle[2] += record->lookOffset[1];
+            record->lookAngle[1] += record->lookOffset[2];
+            record->lookAngle[3] += record->lookOffset[3];
+        }
+    }
+}
+#endif /* CONKER_DEFERRED_CANDIDATE func_1503A830 */
 #pragma GLOBAL_ASM("asm/nonmatchings/game_64120/func_1503A830.s")
 s32 func_15037880(s32, f32 *);
 s32 func_150380C0(f32 *, s32, s32, s32, f32, s32, f32 *, s32, s32, s32, s32);

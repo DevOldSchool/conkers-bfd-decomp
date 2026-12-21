@@ -21,17 +21,25 @@ typedef struct Game184150Matrix {
 } Game184150Matrix;
 
 typedef struct Game184DF0Actor {
-    u8 unk_0[4];
+    s32 active;
     u8 unk_4;
     u8 unk_5[0xF];
     f32 x;
     f32 y;
     f32 z;
-    u8 pad20[0xAC];
+    u8 pad20[0x45];
+    u8 field_65;
+    u8 field_66;
+    u8 pad67[0xD];
+    u8 field_74;
+    u8 pad75[0xF];
+    u16 field_84;
+    u8 pad86[0x46];
     s16 field_CC;
     u8 padCE[0x55];
     u8 field_123;
-    u8 pad124[3];
+    u8 field_124;
+    u8 pad125[2];
     u8 field_127;
     u8 pad128[0x24];
     f32 scaleXZ;
@@ -42,7 +50,11 @@ typedef struct Game184DF0Actor {
     Game184150Matrix *matrices;
     u8 pad1D8[5];
     u8 field_1DD;
-    u8 pad1DE[0x14E];
+    u8 pad1DE[0xEA];
+    u8 field_2C8;
+    u8 pad2C9[0x53];
+    struct Game1B1600Owner *owner;
+    u8 pad320[0xC];
 } Game184DF0Actor;
 
 extern Game184DF0Actor D_800CC2D0[];
@@ -426,7 +438,7 @@ extern u16 D_800DF0D0[];
 extern u8 D_800DF2F8[];
 extern u8 D_89470[];
 
-void func_15184FA4(Game1B1600Command *arg0, s32 arg1, s32 arg2, s32 arg3) {
+void *func_15184FA4(Game1B1600Command *arg0, s32 arg1, s32 arg2, s32 arg3) {
     s32 count;
     s32 bounds[3];
 
@@ -478,8 +490,9 @@ void func_15184FA4(Game1B1600Command *arg0, s32 arg1, s32 arg2, s32 arg3) {
     { Game1B1600Command *command = arg0++; command->w0 = 0xD9FFFFFF; command->w1 = 0x00200001; }
     arg0 = func_1501A680(arg0);
     arg0 = func_1501A490(arg0, D_80082FA6, 0, 0, 0, 0);
-    func_1510B7B4(arg0, arg3);
+    arg0 = func_1510B7B4(arg0, arg3);
     D_800CC2D0[arg1].field_123 = 1;
+    return arg0;
 }
 void *func_15185454(u8 *arg0, u8 *arg1, u8 *arg2) {
     f32 ratio;
@@ -811,6 +824,309 @@ s32 func_1518652C(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5) {
     }
     return 0;
 }
+typedef struct Game1B1600Owner {
+    u8 unk_00[0x95];
+    u8 busy;
+    u8 unk_96[2];
+    u8 locked;
+} Game1B1600Owner;
+
+typedef struct Game1B1600Settings {
+    u8 unk_00[0x1E];
+    u16 shadowLevel;
+} Game1B1600Settings;
+
+typedef struct Game1B1600View {
+    u8 unk_00[0x40];
+    Vp viewports[4];
+    u8 unk_80[0x100];
+} Game1B1600View;
+
+void *func_10003C40(s32, s32, s32, s32);
+s32 func_151873E4(s32, s32, s32, s32, s32, s32, s32);
+void func_10004074(void *);
+void *func_10022EC0(void *, const void *, u32);
+s32 func_1503DA9C(Game184DF0Actor *, s32, s32, s32);
+u8 func_150849CC(Game184DF0Actor *, s32 *);
+extern s32 D_80082FA4;
+extern s32 D_8008D3E0;
+extern Gfx D_8008D410[];
+extern f32 D_800A737C;
+extern f32 D_800A7380;
+extern Game1B1600Settings *D_800B0DF0;
+extern Game1B1600View *D_800BE628;
+extern Gfx *D_800BE9C8[];
+extern s32 D_800BEBA4;
+extern s32 *D_800C48F0;
+extern s32 D_800DE01C;
+extern s32 D_800DE020;
+extern s32 D_800DE024;
+extern s32 D_800DE030;
+extern Vp D_800DF090[];
+extern u8 D_800DF0E0;
+
+#if 0 /* CONKER_DEFERRED_CANDIDATE func_15186794 CURRENT (30615) */
+Gfx *func_15186794(Gfx *gdl, s32 view) {
+    Game1B1600Record *records;
+    s32 n;
+    s32 count;
+    u32 j;
+    s32 batch;
+    s32 split;
+    u32 pass;
+    Gfx *pending;
+    Gfx *cursor;
+    s32 *end;
+    s32 ends[5];
+    s32 i;
+    s32 drawn;
+    s32 left;
+    s32 base;
+    Gfx *head;
+    s32 index;
+    s32 kind;
+    s32 a;
+    f32 dx;
+    f32 dy;
+    f32 dz;
+    s32 b;
+    Gfx *start;
+    s32 c;
+    s32 d;
+    s32 shift;
+    s32 prev;
+    s32 lo;
+    s32 hi;
+    f32 value;
+    s32 high;
+    s32 twice;
+    u32 next;
+    s32 bit;
+    Game1B1600Owner *link;
+    Vp *vp;
+    Vtx *vtx;
+    u32 total;
+    u8 model;
+    f32 last;
+    Game184DF0Actor *owner;
+    Game184DF0Actor *actor;
+
+    drawn = 0;
+    start = gdl;
+    if (view != 0) {
+        return gdl;
+    }
+    count = D_8008D3E0;
+    if (D_800DE01C < count) {
+        D_8008D3E0 = D_800DE01C;
+        count = D_800DE01C;
+        D_800DE028 *= D_800A737C;
+    } else {
+        if (D_800B0DF0->shadowLevel == 0) {
+            D_800B0DF0->shadowLevel = 400;
+            count = D_8008D3E0;
+        }
+        if (count < D_800DE020) {
+            D_800DE028 += ((u32)D_800B0DF0->shadowLevel - D_800DE028) * D_800A7380;
+        }
+        if (count < D_800DE024) {
+            D_8008D3E0 = D_800DE024;
+            count = D_800DE024;
+        }
+    }
+    vtx = func_10003C40(count * sizeof(Vtx) + 0x1C0, 3, 1, 1);
+    if (vtx == NULL) {
+        return gdl;
+    }
+    records = func_10003C40(D_8008D3E0 * sizeof(Game1B1600Record), 2, 1, 1);
+    if (records == NULL) {
+        func_10004074(vtx);
+        return gdl;
+    }
+    vp = &D_800DF090[view];
+    func_10022EC0(vp, &D_800BE628[D_80082FA4].viewports[D_800BE9C0], sizeof(Vp));
+    head = gdl;
+    total = 0;
+    vp->vp.vtrans[2] = (vp->vp.vtrans[2] * D_800DE030) >> 10;
+    for (i = 0, actor = D_800CC2D0; i != 25; i++, actor++) {
+        if (actor->active == 0 || actor->matrices == NULL || (bit = 1 << view, (actor->field_74 & bit)) ||
+            actor->unk_5[0] != 0 || (actor->field_66 & 0x10) != 0x10 || bit == (actor->field_74 & bit) ||
+            actor->field_84 == 0x2D8 || ((link = actor->owner) != NULL && (link->busy != 0 || link->locked != 0)) ||
+            (D_800DF0E0 & (1 << i))) {
+            continue;
+        }
+        if (actor->field_65 != 0 && actor->unk_4 != 0x62) {
+            continue;
+        }
+        if (actor->field_2C8 != 0) {
+            model = func_150849CC(actor, &kind);
+            func_1503DA9C(actor, model, kind, 0);
+        } else {
+            model = actor->unk_4;
+            kind = 0;
+        }
+        if (D_800C48F0[model] != 0 && func_15184DF0(i, view, &dx, &dy, &dz) != 0) {
+            last = 0.0f;
+            for (pass = 0; D_800DE038 != 0 && drawn < 8 && total < (u32)D_8008D3E0; ) {
+                value = func_15184368(i, drawn, dx, dy, dz, last);
+                last = value;
+                if (value != 0.0f) {
+                    Game184150Matrix *matrix = &D_800DF0F8[drawn];
+                    s32 limit;
+
+                    limit = func_1518652C((s32)actor->x, (s32)actor->z, 0xE6, (s32)records, (s32)matrix,
+                                          (s32)(records + D_8008D3E0 - 2));
+                    n = func_151873E4((s32)actor->x, (s32)actor->z, 0xE6, (s32)records, (s32)matrix,
+                                      (s32)(records + D_8008D3E0 - 2), limit);
+                    if (n != 0) {
+                        Vp *viewport = &D_800DF090[view];
+
+                        j = 0;
+                        batch = 0;
+                        cursor = func_15184FA4(gdl, i, drawn, view);
+                        if (actor->field_127 != 0xFF && actor->field_1C8 < 2) {
+                            split = 1;
+                        } else {
+                            owner = &D_800CC2D0[actor->field_124];
+                            if (i + 1 == owner->field_65 && owner->field_127 != 0xFF && actor->unk_4 == 0x53) {
+                                split = 1;
+                            } else {
+                                split = 0;
+                            }
+                        }
+                        cursor->words.w0 = 0xDE000000;
+                        cursor->words.w1 = (u32)D_8008D410;
+                        cursor++;
+                        cursor->words.w0 = 0xDC080008;
+                        cursor->words.w1 = (u32)viewport;
+                        cursor++;
+                        cursor->words.w0 = 0xEF082C3F;
+                        cursor->words.w1 = 0x5049D8;
+                        cursor++;
+                        cursor->words.w0 = 0xFD900000;
+                        cursor->words.w1 = D_800DF088;
+                        cursor++;
+                        cursor->words.w0 = 0xF5900000;
+                        cursor->words.w1 = 0x07080200;
+                        cursor++;
+                        cursor->words.w0 = 0xE6000000;
+                        cursor->words.w1 = 0;
+                        cursor++;
+                        cursor->words.w0 = 0xF3000000;
+                        cursor->words.w1 = 0x077FF100;
+                        cursor++;
+                        cursor->words.w0 = 0xE7000000;
+                        cursor->words.w1 = 0;
+                        cursor++;
+                        cursor->words.w0 = 0xF5881000;
+                        cursor->words.w1 = 0x00080200;
+                        cursor++;
+                        cursor->words.w0 = 0xF2000000;
+                        cursor->words.w1 = 0x000FC0FC;
+                        cursor++;
+                        pending = cursor++;
+                        while (n != 0 && total < (u32)D_8008D3E0) {
+                            if (j % 3 == 2) {
+                                func_15185F24(&records[j - 2], 3, 0x1A, vtx, ends, split);
+                                for (end = ends; end != &ends[4]; end++) {
+                                    hi = end[1];
+                                    lo = end[0];
+                                    left = hi - lo;
+                                    batch += left;
+                                    vtx += left;
+                                    total += left;
+                                    if (batch > 0x10) {
+                                        prev = batch - left;
+                                        pending->words.w0 = ((prev & 0xFF) << 12) | 0x01000000 | ((prev & 0x7F) << 1);
+                                        pending->words.w1 = (u32)(vtx - batch);
+                                        pending = cursor++;
+                                        batch = left;
+                                    }
+                                    base = batch - left;
+                                    left -= 2;
+                                    index = base + left;
+                                    while (left > 0) {
+                                        if (left >= 4) {
+                                            a = index - 2;
+                                            b = (index - 1) & 0x1F;
+                                            c = base & 0x1F;
+                                            d = index & 0x1F;
+                                            shift = c << 10;
+                                            cursor->words.w0 = (c << 23) | 0x10000000 | (((index - 3) & 0x1F) << 18) |
+                                                               (((a >> 2) & 7) << 15) | shift | ((a & 0x1F) << 5) | b;
+                                            cursor->words.w1 = (a << 30) | (c << 25) | (d << 20) | (((index + 1) & 0x1F) << 15) |
+                                                               shift | (b << 5) | d;
+                                            cursor++;
+                                            left -= 4;
+                                            index -= 4;
+                                        } else {
+                                            high = ((base * 2) & 0xFF) << 16;
+                                            twice = index * 2;
+                                            if (left >= 2) {
+                                                cursor->words.w0 = high | ((twice & 0xFF) << 8) | ((twice + 2) & 0xFF) | 0x06000000;
+                                                cursor->words.w1 = high | (((twice - 2) & 0xFF) << 8) | (twice & 0xFF);
+                                                cursor++;
+                                                left -= 2;
+                                                index -= 2;
+                                            } else {
+                                                cursor->words.w0 = high | ((twice & 0xFF) << 8) | ((twice + 2) & 0xFF) | 0x05000000;
+                                                cursor->words.w1 = 0;
+                                                cursor++;
+                                                left -= 1;
+                                                index -= 1;
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                            j++;
+                            if (j >= (u32)n) {
+                                break;
+                            }
+                        }
+                        if (batch != 0) {
+                            pending->words.w0 = ((batch & 0xFF) << 12) | 0x01000000 | ((batch & 0x7F) << 1);
+                            pending->words.w1 = (u32)(vtx - batch);
+                        } else {
+                            cursor = pending;
+                        }
+                        cursor->words.w0 = 0xE7000000;
+                        cursor->words.w1 = 0;
+                        cursor++;
+                        gdl = cursor;
+                        drawn++;
+                    }
+                }
+                next = pass + 1;
+                if (next >= (u32)D_800DE038 || drawn >= 8) {
+                    break;
+                }
+                pass = next;
+            }
+        }
+    }
+    if (drawn != 0) {
+        gdl = func_1510B7B4(gdl, view);
+        gdl->words.w0 = 0xDC080008;
+        gdl->words.w1 = (u32)&D_800BE628[D_80082FA4].viewports[D_800BE9C0];
+        gdl++;
+    } else {
+        gdl = head;
+    }
+    if (total >= (u32)D_8008D3E0) {
+        D_8008D3E0 = total + 0x30;
+    } else {
+        D_8008D3E0 = total;
+    }
+    D_800DF0E0 = 0;
+    D_800DF0E1 = 0;
+    func_10004074(records);
+    if (D_800BEBA4 < (gdl - D_800BE9C8[D_800BE9C0])) {
+        return start;
+    }
+    return gdl;
+}
+#endif /* CONKER_DEFERRED_CANDIDATE func_15186794 */
 #pragma GLOBAL_ASM("asm/nonmatchings/game_1B1600/func_15186794.s")
 extern s32 D_800DE01C;
 extern s32 D_800DE020;

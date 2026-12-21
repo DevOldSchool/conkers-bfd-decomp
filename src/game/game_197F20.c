@@ -60,7 +60,8 @@ typedef struct Game197F20Camera {
     f32 height;
     f32 outX;
     f32 outY;
-    u8 pad48[8];
+    f32 drawX;
+    f32 drawY;
     f32 screenX;
     f32 screenY;
     f32 angle;
@@ -299,6 +300,233 @@ void func_1516AA70(Game197F20Camera *arg0) {
     }
     func_1516CC58(arg0);
 }
+typedef struct Game197F20Sprite {
+    u8 pad0[6];
+    s16 scaleX;
+    s16 scaleY;
+    u8 alpha;
+    u8 padB[2];
+    u8 flip;
+    u8 padE[2];
+    void *data;
+} Game197F20Sprite;
+
+s32 func_15094F70(Gfx *, u16 *, s32, Game197F20Sprite *, s32, s32, s32, s32, s32);
+Gfx *func_15095A48(Gfx *, Game197F20Sprite *, f32, f32);
+Gfx *func_1516C934(Gfx *, Game197F20Camera *, u8, u8, u8, u8);
+f32 func_15047C00(f32);
+f32 func_15047D60(f32);
+extern u16 D_8009055C[];
+extern u16 D_8009056C[];
+extern u16 D_8009057C[];
+extern u16 D_8009058C[];
+extern u16 D_8009059C[];
+extern u16 D_80090562;
+extern u16 D_80090564;
+extern s32 D_800A4AC8[][2];
+extern u8 D_800BE9C0;
+extern u8 *D_800BE9C8[];
+extern s32 D_800BEBA4;
+extern u8 D_800D2DA8;
+extern u8 D_800D2DA9;
+extern u8 D_800D2DAA;
+extern u8 D_800E0BDC;
+
+#if 0 /* CONKER_DEFERRED_CANDIDATE func_1516B6BC CURRENT (15677) */
+Gfx *func_1516B6BC(Gfx *arg0, Game197F20Camera *arg1, s32 arg2) {
+    Game197F20Sprite sprite;
+    f32 offsetX;
+    f32 offsetY;
+    s32 dim;
+    s32 scale;
+    Gfx *original;
+    s32 full;
+    f32 width;
+    f32 height;
+    s32 fullB;
+    s32 fullC;
+    s32 x;
+    s32 y;
+
+    original = arg0;
+    if (arg1->config->flags & 4) {
+        dim = 1;
+    } else {
+        dim = 0;
+    }
+    if (arg1->unk_E == 0) {
+        return arg0;
+    }
+    if (D_800E0BDC == 0) {
+        return arg0;
+    }
+    D_800D2DA8 = D_800D2DA9 = D_800D2DAA = 0;
+    scale = D_800E0BDC + 1;
+    sprite.flip = 0;
+    sprite.alpha = (scale * 64) >> 8;
+    width = D_8009055C[3];
+    sprite.scaleX = ((2.0f * arg1->width + 1.0f) / width) * 2355.2f * arg1->unk_28;
+    height = D_8009055C[4];
+    sprite.scaleY = ((arg1->height + 1.0f) / height) * 4259.84f * arg1->unk_28;
+    offsetX = D_8009057C[3] * (arg1->width / width) * 0.25f * arg1->unk_28;
+    offsetY = D_8009057C[4] * (arg1->height / height) * 0.5f * arg1->unk_28;
+    arg1->drawX = func_15047C00(arg1->angle + 3.1415927f) * (arg1->width * 0.5f) * 1.15f * arg1->unk_28 + arg1->outX - offsetX;
+    arg1->drawY = func_15047D60(arg1->angle + 3.1415927f) * (arg1->height * 0.5f) * 1.04f * arg1->unk_28 + arg1->outY - offsetY;
+    arg0->words.w0 = 0xE7000000;
+    arg0->words.w1 = 0;
+    arg0++;
+    arg0->words.w0 = 0xFC30B261;
+    arg0->words.w1 = 0xFF67FFFF;
+    arg0++;
+    arg0->words.w0 = 0xEF002C0F;
+    arg0->words.w1 = D_800A4AC8[25][1] | D_800A4AC8[25][0] | 4;
+    arg0++;
+    if (arg1->config->flags & 2) {
+        sprite.alpha = (u32)(arg1->unk_1B[0] * 64.0f / 255.0f);
+        sprite.alpha = (sprite.alpha * scale) >> 8;
+        arg0 = (Gfx *)func_15094F70(arg0, D_8009056C, 0, &sprite, 0, 0, 0, 2, 3);
+    } else {
+        arg0 = (Gfx *)func_15094F70(arg0, D_8009055C, 0, &sprite, 0, 0, 0, 2, 3);
+    }
+    if (dim == 0) {
+        arg0 = func_15095A48(arg0, &sprite, arg1->drawX + 5.0f, arg1->drawY + -5.0f);
+    }
+    if (arg1->angle > 0.0f && arg1->angle < 3.1415927f) {
+        sprite.flip &= ~2;
+    } else {
+        sprite.flip |= 2;
+    }
+    if (1.5707964f < arg1->angle && arg1->angle < 4.712389f) {
+        sprite.flip |= 1;
+    } else {
+        sprite.flip &= ~1;
+    }
+    full = (D_800BEBA4 < ((s32)((u8 *)arg0 - D_800BE9C8[D_800BE9C0]) >> 3)) ? 1 : 0;
+    if (full != 0) {
+        return original;
+    }
+    if (arg1->config->flags & 2) {
+        if (arg1->state == 1) {
+            arg1->unk_70 = arg1->x;
+        }
+        arg0 = (Gfx *)func_15094F70(arg0, D_8009058C, 0, &sprite, 0, 0, 0, 2, 3);
+        sprite.alpha = (u32)(arg1->unk_1B[1] * 64.0f / 255.0f);
+        sprite.alpha = (sprite.alpha * scale) >> 8;
+        if (1.5707964f < arg1->angle) {
+            arg1->unk_70 += ((arg1->outX + offsetX) - arg1->unk_70) * 0.3f;
+            arg0 = func_15095A48(arg0, &sprite, arg1->unk_70, arg1->outY - offsetY);
+        } else {
+            arg1->unk_70 += ((arg1->outX - offsetX) - arg1->unk_70) * 0.3f;
+            arg0 = func_15095A48(arg0, &sprite, arg1->unk_70, arg1->outY - offsetY);
+        }
+        sprite.scaleX /= 2;
+        sprite.scaleY /= 2;
+        sprite.alpha = (u32)(arg1->unk_1B[2] * 64.0f / 255.0f);
+        sprite.alpha = (sprite.alpha * scale) >> 8;
+        arg0 = (Gfx *)func_15094F70(arg0, D_8009058C, 0, &sprite, 0, 0, 0, 2, 3);
+        if (1.5707964f < arg1->angle) {
+            arg0 = func_15095A48(arg0, &sprite, arg1->outX - 2.5f, arg1->outY + -2.5f);
+        } else {
+            arg0 = func_15095A48(arg0, &sprite, arg1->outX + 2.5f, arg1->outY + -2.5f);
+        }
+    } else {
+        arg0 = (Gfx *)func_15094F70(arg0, D_8009057C, 0, &sprite, 0, 0, 0, 2, 3);
+        if (dim == 0) {
+            if (1.5707964f < arg1->angle) {
+                arg0 = func_15095A48(arg0, &sprite, (arg1->outX + offsetX) - 2.5f, (arg1->outY - offsetY) + -2.5f);
+            } else {
+                arg0 = func_15095A48(arg0, &sprite, (arg1->outX - offsetX) + 2.5f, (arg1->outY - offsetY) + -2.5f);
+            }
+        }
+    }
+    fullB = (D_800BEBA4 < ((s32)((u8 *)arg0 - D_800BE9C8[D_800BE9C0]) >> 3)) ? 1 : 0;
+    if (fullB != 0) {
+        return original;
+    }
+    if (dim != 0) {
+        D_800D2DA8 = D_800D2DA9 = D_800D2DAA = 0;
+    } else {
+        D_800D2DA8 = arg1->config->unk_28[0];
+        D_800D2DA9 = arg1->config->unk_28[1];
+        D_800D2DAA = arg1->config->unk_28[2];
+    }
+    sprite.flip = 0;
+    if (dim != 0) {
+        sprite.alpha = 0x55;
+    } else {
+        sprite.alpha = 0xFF;
+    }
+    sprite.alpha = (sprite.alpha * scale) >> 8;
+    arg0->words.w0 = 0xE7000000;
+    arg0->words.w1 = 0;
+    arg0++;
+    arg0->words.w0 = 0xFC30B261;
+    arg0->words.w1 = 0xFF67FFFF;
+    arg0++;
+    arg0->words.w0 = 0xEF002C0F;
+    arg0->words.w1 = D_800A4AC8[25][1] | D_800A4AC8[25][0] | 4;
+    arg0++;
+    if (arg1->angle > 0.0f && arg1->angle < 3.1415927f) {
+        sprite.flip &= ~2;
+    } else {
+        sprite.flip |= 2;
+    }
+    if (1.5707964f < arg1->angle && arg1->angle < 4.712389f) {
+        sprite.flip |= 1;
+    } else {
+        sprite.flip &= ~1;
+    }
+    sprite.scaleX = (arg1->width / D_8009055C[3]) * 2355.2f * arg1->unk_28;
+    sprite.scaleY = (arg1->height / D_8009055C[4]) * 4259.84f * arg1->unk_28;
+    if (arg1->config->flags & 2) {
+        arg0 = (Gfx *)func_15094F70(arg0, D_8009058C, 0, &sprite, 0, 0, 0, 2, 3);
+        sprite.alpha = arg1->unk_1B[1];
+        sprite.alpha = (sprite.alpha * scale) >> 8;
+        arg0 = func_15095A48(arg0, &sprite, arg1->unk_70, arg1->outY - offsetY);
+        sprite.scaleX /= 2;
+        sprite.scaleY /= 2;
+        arg0 = (Gfx *)func_15094F70(arg0, D_8009058C, 0, &sprite, 0, 0, 0, 2, 3);
+        sprite.alpha = arg1->unk_1B[2];
+        sprite.alpha = (sprite.alpha * scale) >> 8;
+        if (1.5707964f < arg1->angle) {
+            arg0 = func_15095A48(arg0, &sprite, arg1->outX, arg1->outY);
+        } else {
+            arg0 = func_15095A48(arg0, &sprite, arg1->outX, arg1->outY);
+        }
+    } else if (arg1->config->flags & 8) {
+        arg0 = (Gfx *)func_15094F70(arg0, D_8009059C, 0, &sprite, 0, 0, 0, 2, 3);
+        if (1.5707964f < arg1->angle) {
+            arg0 = func_15095A48(arg0, &sprite, arg1->outX + offsetX, arg1->outY - offsetY);
+        } else {
+            arg0 = func_15095A48(arg0, &sprite, arg1->outX - offsetX, arg1->outY - offsetY);
+        }
+    } else {
+        arg0 = (Gfx *)func_15094F70(arg0, D_8009057C, 0, &sprite, 0, 0, 0, 2, 3);
+        if (1.5707964f < arg1->angle) {
+            arg0 = func_15095A48(arg0, &sprite, arg1->outX + offsetX, arg1->outY - offsetY);
+        } else {
+            arg0 = func_15095A48(arg0, &sprite, arg1->outX - offsetX, arg1->outY - offsetY);
+        }
+    }
+    sprite.scaleX = (2.0f * arg1->width / D_80090562) * 2355.2f * arg1->unk_28;
+    sprite.scaleY = (arg1->height / D_80090564) * 4259.84f * arg1->unk_28;
+    if (arg1->config->flags & 2) {
+        sprite.alpha = arg1->unk_1B[0];
+        sprite.alpha = (sprite.alpha * scale) >> 8;
+        arg0 = (Gfx *)func_15094F70(arg0, D_8009056C, 0, &sprite, 0, 0, 0, 2, 3);
+    } else {
+        arg0 = (Gfx *)func_15094F70(arg0, D_8009055C, 0, &sprite, 0, 0, 0, 2, 3);
+    }
+    x = arg1->drawX;
+    y = arg1->drawY;
+    arg0 = func_15095A48(arg0, &sprite, x, y);
+    fullC = (D_800BEBA4 < ((s32)((u8 *)arg0 - D_800BE9C8[D_800BE9C0]) >> 3)) ? 1 : 0;
+    if (fullC != 0) {
+        return original;
+    }
+    return func_1516C934(arg0, arg1, 0, 0, 0, (arg1->unk_1A * scale) >> 8);
+}
+#endif /* CONKER_DEFERRED_CANDIDATE func_1516B6BC */
 #pragma GLOBAL_ASM("asm/nonmatchings/game_197F20/func_1516B6BC.s")
 extern s32 D_800DD254;
 extern s32 D_800DD258;

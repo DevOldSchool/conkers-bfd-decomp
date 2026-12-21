@@ -239,6 +239,177 @@ Game1D9F10Line *func_151ACBD4(void *arg0, s32 arg1) {
     line->field4C = 0.0f;
     return line;
 }
+typedef struct Game1D9F10RopeNode {
+    f32 position[3];
+    f32 velocity[3];
+} Game1D9F10RopeNode;
+
+typedef struct Game1D9F10RopeAim {
+    u8 unk_0[0xA8];
+    f32 force;
+    u8 angle;
+    u8 frames;
+    u8 node;
+} Game1D9F10RopeAim;
+
+typedef struct Game1D9F10RopeOwner {
+    u8 unk_0[0x3C];
+    f32 speed;
+    u8 unk_40[0x36];
+    u16 heading;
+    u8 unk_78[0x2A4];
+    Game1D9F10RopeAim *aim;
+} Game1D9F10RopeOwner;
+
+typedef struct Game1D9F10Rope {
+    u8 unk_0[0x38];
+    Game1D9F10RopeNode *nodes;
+    f32 segmentLength;
+    u8 unk_40[0x2];
+    u8 count;
+    u8 unk_43;
+    Game1D9F10RopeOwner *owner;
+    u8 unk_48[0x4];
+    f32 impulse;
+    u8 impulseAngle;
+    u8 impulseNode;
+    s16 timer;
+    u16 sound;
+} Game1D9F10Rope;
+
+f32 sqrtf(f32);
+#pragma intrinsic(sqrtf)
+f32 fabsf(f32);
+#pragma intrinsic(fabsf)
+s32 func_1000F3D0(u16);
+u16 func_10010E78(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
+extern f32 D_800A9278;
+extern f32 D_800A927C;
+extern f32 D_800A9280;
+extern f32 D_800A9284;
+extern f64 D_800A9288;
+extern s32 D_800BE9E4;
+
+#if 0 /* CONKER_DEFERRED_CANDIDATE func_151AD174 CURRENT (15705) */
+void func_151AD174(Game1D9F10Rope *rope) {
+    s32 i;
+    s32 j;
+    f32 scale;
+    s32 last;
+    s32 node;
+    f32 position[3];
+    f32 velocity[3];
+    f32 oldPosition[20][3];
+    f32 oldVelocity[20][3];
+    f32 force;
+    f32 slack;
+    f32 pull[3];
+    f32 push[3];
+    f32 total;
+    s32 angle;
+    s32 frames;
+    f32 radius;
+    f32 length;
+    f32 flat;
+    f32 dx;
+    f32 dy;
+    f32 dz;
+
+    total = 0.0f;
+    if (rope->timer != 0) {
+        rope->timer -= D_800BE9E4;
+        if (rope->timer < 0) {
+            rope->timer = 0;
+        }
+    }
+    last = rope->count - 1;
+    if (rope->owner != NULL) {
+        node = rope->owner->aim->node;
+        angle = (rope->owner->aim->angle + (rope->owner->heading >> 8)) & 0xFF;
+        force = rope->owner->aim->force * D_800A9278;
+        rope->nodes[node].velocity[0] += force * func_150489B0(angle);
+        rope->nodes[node].velocity[2] -= force * func_15048A40(angle);
+        angle = (rope->owner->heading >> 8) & 0xFF;
+        force = rope->owner->speed * 19.0f;
+        rope->nodes[node].velocity[0] += force * func_150489B0(angle);
+        rope->nodes[node].velocity[2] -= force * func_15048A40(angle);
+        rope->nodes[node].velocity[1] -= 1000.0f;
+        frames = rope->owner->aim->frames - 1;
+        if (frames <= 0) {
+            rope->owner->aim->force = 0.0f;
+            frames = 0;
+        }
+        rope->owner->aim->frames = frames;
+    }
+    if (rope->impulse != 0.0f) {
+        rope->nodes[rope->impulseNode].velocity[0] -= rope->impulse * func_150489B0(rope->impulseAngle);
+        rope->nodes[rope->impulseNode].velocity[2] += rope->impulse * func_15048A40(rope->impulseAngle);
+        rope->impulse *= D_800A927C;
+    }
+    for (i = 0; i < last + 1; i++) {
+        for (j = 0; j < 3; j++) {
+            oldPosition[i][j] = rope->nodes[i].position[j];
+            oldVelocity[i][j] = rope->nodes[i].velocity[j];
+        }
+    }
+    radius = 9.0f;
+    for (i = last - 1; i >= 0; i--) {
+        for (j = 0; j < 3; j++) {
+            position[j] = oldPosition[i][j];
+            push[j] = position[j] - oldPosition[i + 1][j];
+            velocity[j] = rope->nodes[i].velocity[j];
+        }
+        dx = position[0] - oldPosition[i + 1][0];
+        dy = position[1] - oldPosition[i + 1][1];
+        dz = position[2] - oldPosition[i + 1][2];
+        length = sqrtf(dx * dx + dy * dy + dz * dz);
+        flat = sqrtf(dx * dx + dz * dz);
+        if (length == 0.0f) {
+            length = 1.0f;
+        }
+        flat = radius * (flat / length);
+        if (flat * flat <= radius * radius) {
+            slack = sqrtf(radius * radius - flat * flat);
+        } else {
+            slack = 0.0f;
+        }
+        slack /= length;
+        push[0] = 0.0f - dx * slack;
+        push[1] = -radius - dy * slack;
+        push[2] = 0.0f - dz * slack;
+        for (j = 0; j < 3; j++) {
+            velocity[j] += push[j];
+            velocity[j] *= D_800A9280;
+            if (i != 0) {
+                pull[j] = (oldPosition[i - 1][j] + oldPosition[i + 1][j]) * 0.5f - position[j];
+                velocity[j] += pull[j] * D_800A9288;
+            }
+            position[j] += velocity[j];
+            if (D_800BE9F0 == 0x39 && D_800A9284 < position[0]) {
+                position[0] = D_800A9284;
+            }
+        }
+        dx = position[0] - rope->nodes[i + 1].position[0];
+        dy = position[1] - rope->nodes[i + 1].position[1];
+        dz = position[2] - rope->nodes[i + 1].position[2];
+        total = total + fabsf(velocity[0]) + fabsf(velocity[2]);
+        length = sqrtf(dx * dx + dy * dy + dz * dz);
+        if (length != 0.0f) {
+            scale = rope->segmentLength / length;
+        } else {
+            scale = 1.0f;
+        }
+        for (j = 0; j < 3; j++) {
+            rope->nodes[i].position[j] = (position[j] - rope->nodes[i + 1].position[j]) * scale + rope->nodes[i + 1].position[j];
+            rope->nodes[i].velocity[j] = rope->nodes[i].position[j] - oldPosition[i][j];
+        }
+    }
+    if (total > 250.0f && (rope->sound == 0 || func_1000F3D0(rope->sound) == 0)) {
+        rope->sound = func_10010E78(0, func_150ADA20() % 9 + 0x507, 0x7530, 0, 0, 0, position[0], position[1], position[2], 0xFA,
+                                    -0x7E0C);
+    }
+}
+#endif /* CONKER_DEFERRED_CANDIDATE func_151AD174 */
 #pragma GLOBAL_ASM("asm/nonmatchings/game_1D9F10/func_151AD174.s")
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
