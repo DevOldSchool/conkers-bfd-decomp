@@ -29475,8 +29475,8 @@
     {
       "deferred": {
         "candidate_preserved": true,
-        "current_score": 7523,
-        "reason": "CURRENT (7523) improved from 8202 by computing view.y in two steps; first typed candidate modelled on the matched beam builder func_150D2D6C (game_FFBA0): frame 0x98 and every named stack home (vertices 0x94, result 0x90, delta 0x80, end 0x74, middle 0x68, view 0x5C, side 0x50, width 0x44, fresh 0x43) and the instruction order through the cross product and normalisation match. Remaining: the reference reloads the vertex pointer from 0x94(sp) only for some vertices (if-branch: first vertex only; else-branch: first, and the y/z/flag fields of the last two) and precomputes vertices+0x20/+0x30, while the candidate reloads after every field store; plus float register numbering at the width/length products. Natural permutes found no other improvement that preserves behaviour. Ported onto main's Game169510ScaledOwner/Game169510ScaledVertex types (replaces the round-44 11983 candidate).",
+        "current_score": 5578,
+        "reason": "Restored Round-42 candidate from feature/p4-1513fab4@b25e086c6a (scored 5578 in its own context). p4 hand candidate CURRENT 5578; pointer-CSE colouring and temp rotation open (ledger p4-1513fab4)",
         "recorded_revision": "working-tree"
       },
       "overlay": "game",
