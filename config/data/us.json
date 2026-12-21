@@ -3446,6 +3446,16 @@
         }
       },
       {
+        "address": "0x8009F750",
+        "section": ".rodata",
+        "owner": {
+          "sources": [
+            "src/game/game_DAFA0.c",
+            "src/done/game/game_DAFA0.c"
+          ]
+        }
+      },
+      {
         "address": "0x8009F774",
         "section": ".rodata",
         "owner": {
