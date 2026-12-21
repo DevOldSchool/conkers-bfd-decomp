@@ -51925,8 +51925,8 @@
     {
       "deferred": {
         "candidate_preserved": true,
-        "current_score": 30615,
-        "reason": "Restored Round-42 candidate from feature/p11-15186794@980add033d (scored 30615 in its own context). p11 X5: 31380 -> 30615. Both G_VTX patch sites write w0 before w1 (pending->words.w0 = ...; pending->words.w1 = (u32)(vtx - batch);): 31175 / 31135 alone, 30615 together. No gain: D_800DF090 + view (frame 0x130, 32177), reuse vp for the viewport (32226), records + j - 2, D_800DE028 compound forms, lo/hi order, total/vtx order, gdl = cursor + 1.",
+        "current_score": 16249,
+        "reason": "Score-reduction pass (30615 -> 16249): gdl-based packet emission with GBI macros for the header packets (gDPLoadTextureBlock 64x64 I8 clamp), D_800CC2D0[i] indexing instead of an actor pointer, split continue chain, signed j, index loop over ends, nested func_1518652C argument and D_800C48F0 typed as its owner declares it; frame 0x138 matches; residual is register allocation (actor pointer reload from 0x74, n spill, fp for &D_8008D3E0)",
         "recorded_revision": "working-tree"
       },
       "overlay": "game",
