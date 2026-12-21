@@ -85484,6 +85484,12 @@
       "symbol": "func_151CDB94"
     },
     {
+      "deferred": {
+        "candidate_preserved": true,
+        "current_score": 7084,
+        "reason": "CURRENT (7084), first typed candidate, ported from the matched sibling func_151D80C4. The control flow, vertex writes and display-list commands are in place. The frame is 0xc8 against 0xc0 (two locals too many) and register numbering differs through the loop.",
+        "recorded_revision": "working-tree"
+      },
       "overlay": "game",
       "regions": {
         "us": {
