@@ -71247,6 +71247,12 @@
       "symbol": "func_15101350"
     },
     {
+      "deferred": {
+        "candidate_preserved": true,
+        "current_score": 11081,
+        "reason": "Restored Round-42 candidate from feature/p4-15101378@39ad5f34c3 (scored 11081 in its own context). round-42 p4: CURRENT 11081; typed structs and control flow in place; 19 words of unidentified locals and the state pointer register (t0) unsolved (see build/us/manual-attempts/p4-15101378/LEDGER.md and shared notes p4-func_15101378.md)",
+        "recorded_revision": "working-tree"
+      },
       "overlay": "game",
       "regions": {
         "us": {
