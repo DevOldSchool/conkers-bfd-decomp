@@ -79585,6 +79585,12 @@
       "symbol": "func_150D7790"
     },
     {
+      "deferred": {
+        "candidate_preserved": true,
+        "current_score": 4070,
+        "reason": "Restored Round-42 candidate from feature/p12-150d7928@3dc827b25e (scored 4070 in its own context). p12 CC5: 4215 -> 4070. Sign test `actor->unk_C4 < 0` (int zero) with the target unk_20 test back to `== 0.0f` (the two int-zero sites cancel: together 4255). Worse: other->unk_20 < 0 (6025 alone, pairs 5285-7385), all four sign/equality sites 6525.",
+        "recorded_revision": "working-tree"
+      },
       "overlay": "game",
       "regions": {
         "us": {
