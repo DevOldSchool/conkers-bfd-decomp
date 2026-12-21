@@ -45351,6 +45351,12 @@
       "symbol": "func_151EDF4C"
     },
     {
+      "deferred": {
+        "candidate_preserved": true,
+        "current_score": 7405,
+        "reason": "Restored Round-42 candidate from feature/p12-151ee184@3d0f086130 (scored 7405 in its own context). p8 (F5): 32-step bitmask loop written as the goto loop the reference compiles (structured for/while/do/continue/block-local forms all unroll by 4; workflow 'keep an m2c goto loop when the structured form makes IDO unroll it'): 11334 -> 7405 (probe 7705). Needs a ruling on the goto loop. Residual: &D_8008FDD4 not in s0 (callee-saved numbering shifts by one), the goto loop's exit is bne against 32 i",
+        "recorded_revision": "working-tree"
+      },
       "overlay": "game",
       "regions": {
         "us": {
