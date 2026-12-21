@@ -100,29 +100,29 @@ s32 func_15042C40(u8);
 extern f32 D_800380A0;
 extern f32 D_800380A4;
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_150428D4 CURRENT (4150) */
+#if 0 /* CONKER_DEFERRED_CANDIDATE func_150428D4 CURRENT (3765) */
 void func_150428D4(u8 *arg0, s32 *arg1, s32 *arg2, s32 *arg3) {
-    s32 sp68;
-    s32 sp64;
-    s32 sp60;
-    f32 sp5C;
     s32 sp58;
-    f32 sp54;
+    s32 sp60;
+    s32 var_t0;
     s32 temp_a0;
+    u8 *temp_v0_4;
+    s32 sp68;
+    s32 var_s0;
     s32 temp_s3;
     s32 temp_v0;
     s32 temp_v0_2;
     s32 temp_v0_3;
-    s32 temp_v1;
     s32 temp_v1_2;
-    s32 var_s0;
+    u8 *temp_v0_5;
+    s32 sp64;
     s32 var_s5;
-    s32 var_t0;
-    u8 *temp_v0_4;
+    u8 var_v0;
     u8 *var_s2;
     u8 var_a0;
-    u8 var_v0;
-    u8 *temp_v0_5;
+    f32 sp5C;
+    f32 sp54;
+    s32 temp_v1;
 
     if (arg0 != NULL) {
         *arg1 = 0;

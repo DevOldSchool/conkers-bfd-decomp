@@ -60538,8 +60538,8 @@
     {
       "deferred": {
         "candidate_preserved": true,
-        "current_score": 4150,
-        "reason": "Best initial full-span CURRENT4150 retained after one finish and two bounded probe batches. Initial frame0xA0 versus0x80; smaller lifetime variants4648/5750 and escaped metric-aggregate variants5930/5950 regressed. Remaining saved-register pressure, ordinary-flag spill, glyph address hoist and operand/load scheduling. No exact match.",
+        "current_score": 3765,
+        "reason": "Best initial full-span CURRENT4150 retained after one finish and two bounded probe batches. Initial frame0xA0 versus0x80; smaller lifetime variants4648/5750 and escaped metric-aggregate variants5930/5950 regressed. Remaining saved-register pressure, ordinary-flag spill, glyph address hoist and operand/load scheduling. No exact match. Later pass lowered the score from 4150 with local declaration order.",
         "recorded_revision": "working-tree"
       },
       "overlay": "game",
