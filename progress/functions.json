@@ -82379,6 +82379,12 @@
       "symbol": "func_151D0128"
     },
     {
+      "deferred": {
+        "candidate_preserved": true,
+        "current_score": 13614,
+        "reason": "Restored Round-42 candidate from feature/p4-151d014c@90b8fcba0c (scored 13614 in its own context). round-42 p4: CURRENT 13614; structure and types in place; s-register count, float register reuse and frame unsolved (see build/us/manual-attempts/p4-151D014C/LEDGER.md and shared notes p4-func_151D014C.md)",
+        "recorded_revision": "working-tree"
+      },
       "overlay": "game",
       "regions": {
         "us": {
