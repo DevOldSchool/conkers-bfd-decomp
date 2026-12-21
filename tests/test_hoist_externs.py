@@ -223,6 +223,24 @@ class HoistExternsTests(unittest.TestCase):
         self.assertIn("GetHandler", [row[2] for row in rows if row[0] == "P"])
         self.assertEqual([row for row in rows if row[0] == "E"], [])
 
+    def test_hoisting_a_scalar_adds_no_r4_finding(self):
+        # a byte view inside a scalar is not a struct offset, wherever the scalar is declared
+        (self.work / "src/view.c").write_text(
+            '#include "types.h"\n\nextern s32 D_80000300;\n\n'
+            "s32 View(void) {\n    return *(s8 *)((u8 *)&D_80000300 + 2);\n}\n")
+
+        def r4_findings() -> list[str]:
+            out = subprocess.run(
+                [str(self.bin / "rules_check"), "--findings"],
+                cwd=self.work, capture_output=True, text=True, check=True,
+            ).stdout
+            return [line for line in out.splitlines() if line.startswith("src/view.c") and " R4 [match] " in line]
+
+        self.assertEqual(r4_findings(), [])
+        self.hoist("--apply")
+        self.assertIn("extern s32 D_80000300;", self.read("include/globals.h"))
+        self.assertEqual(r4_findings(), [])
+
     def test_assembly_function_declared_as_data_stays(self):
         (self.work / "src/asm.c").write_text(
             '#include "types.h"\n\n#pragma GLOBAL_ASM("asm/nonmatchings/asm/func_80000200.s")\n')

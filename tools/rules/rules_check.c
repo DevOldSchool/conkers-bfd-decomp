@@ -2048,8 +2048,8 @@ static int EnclosingCastClose( const unit_t *unit, const function_t *func, int i
 DeclaredType
 
 The type name in the nearest declaration of `name` before token `before`:
-locals and parameters first, then file scope.  Returns NULL when none is
-found.  `Foo *name`, `struct Foo name[4]` and `Foo name =` all give "Foo".
+locals and parameters first, then file scope, then the `extern`s of the
+headers the unit includes.  Returns NULL when none is found.  `Foo *name`, `struct Foo name[4]` and `Foo name =` all give "Foo".
 *isArray and *isPointer, when given, say whether the declarator is an array
 or a pointer.
 
@@ -2088,9 +2088,125 @@ static int IsDeclarationPrefix( const char *text ) {
     return 0;
 }
 
+/*
+================
+FindDeclaration
+
+The type token of the last declaration of `name` in tokens first .. last - 1,
+or NULL.  With externOnly, only `extern` declarations count.
+================
+*/
+static const char *FindDeclaration( const unit_t *unit, int first, int last, const char *name, int externOnly,
+    int *isArray, int *isPointer ) {
+    int found = -1;
+    int foundType = -1;
+    int foundPointer = 0;
+    int k;
+
+    for ( k = first; k < last; k = NextCode( unit, k ) ) {
+        int prev;
+        int next;
+        int type;
+        int start;
+        int isExtern = 0;
+        int pointer = 0;
+
+        if ( unit->tokens[k].kind != TOK_IDENT || strcmp( unit->tokens[k].text, name ) ) {
+            continue;
+        }
+        prev = PrevCode( unit, k );
+        next = NextCode( unit, k );
+        if ( prev < 0 || next >= unit->numTokens ) {
+            continue;
+        }
+        if ( !( Is( &unit->tokens[prev], "*" ) || unit->tokens[prev].kind == TOK_IDENT )
+            || IsStatementKeyword( unit->tokens[prev].text ) ) {
+            continue;
+        }
+        if ( !( Is( &unit->tokens[next], ";" ) || Is( &unit->tokens[next], "," ) || Is( &unit->tokens[next], "=" )
+            || Is( &unit->tokens[next], ")" ) || Is( &unit->tokens[next], "[" ) ) ) {
+            continue;
+        }
+
+        // the type token, past pointers and qualifiers
+        for ( type = prev; type >= 0 && ( Is( &unit->tokens[type], "*" ) || Is( &unit->tokens[type], "const" )
+            || Is( &unit->tokens[type], "volatile" ) ); type = PrevCode( unit, type ) ) {
+            pointer |= Is( &unit->tokens[type], "*" );
+        }
+        if ( type < 0 || unit->tokens[type].kind != TOK_IDENT || IsStatementKeyword( unit->tokens[type].text ) ) {
+            continue;
+        }
+
+        // ... which must start a declaration
+        for ( start = PrevCode( unit, type ); start >= 0 && unit->tokens[start].kind == TOK_IDENT
+            && IsDeclarationPrefix( unit->tokens[start].text ); start = PrevCode( unit, start ) ) {
+            isExtern |= Is( &unit->tokens[start], "extern" );
+        }
+        if ( externOnly && !isExtern ) {
+            continue;
+        }
+        if ( start >= 0 && !Is( &unit->tokens[start], ";" ) && !Is( &unit->tokens[start], "{" )
+            && !Is( &unit->tokens[start], "}" ) && !Is( &unit->tokens[start], "(" ) && !Is( &unit->tokens[start], "," ) ) {
+            continue;
+        }
+        found = k;
+        foundType = type;
+        foundPointer = pointer;
+    }
+    if ( found >= 0 ) {
+        if ( isArray ) {
+            *isArray = Is( &unit->tokens[NextCode( unit, found )], "[" );
+        }
+        if ( isPointer ) {
+            *isPointer = foundPointer;
+        }
+        return unit->tokens[foundType].text;
+    }
+    return NULL;
+}
+
+/*
+================
+HeaderDeclaration
+
+The type of the global `name` as a header (or one it includes) declares it.
+================
+*/
+static const char *HeaderDeclaration( const char *header, const char *name, int depth, int *isArray, int *isPointer ) {
+    int u;
+    int i;
+
+    if ( depth > 16 ) {
+        return NULL;
+    }
+    for ( u = 0; u < numUnits; u++ ) {
+        const unit_t *unit = &units[u];
+        const char   *base = strrchr( unit->path, '/' );
+        const char   *type;
+
+        if ( !unit->isHeader || strcmp( base ? base + 1 : unit->path, header ) ) {
+            continue;
+        }
+        if ( NameList_Find( &unit->externs, name ) >= 0 ) {
+            type = FindDeclaration( unit, 0, unit->numTokens, name, 1, isArray, isPointer );
+            if ( type ) {
+                return type;
+            }
+        }
+        for ( i = 0; i < unit->includes.count; i++ ) {
+            type = HeaderDeclaration( unit->includes.names[i], name, depth + 1, isArray, isPointer );
+            if ( type ) {
+                return type;
+            }
+        }
+    }
+    return NULL;
+}
+
 static const char *DeclaredType( const unit_t *unit, const function_t *func, const char *name, int before,
     int *isArray, int *isPointer ) {
-    int pass;
+    const char *type;
+    int         i;
 
     if ( isArray ) {
         *isArray = 0;
@@ -2098,70 +2214,15 @@ static const char *DeclaredType( const unit_t *unit, const function_t *func, con
     if ( isPointer ) {
         *isPointer = 0;
     }
-    for ( pass = 0; pass < 2; pass++ ) {
-        int first = pass == 0 ? func->paramStart : 0;
-        int last = pass == 0 ? before : func->paramStart;
-        int found = -1;
-        int foundType = -1;
-        int foundPointer = 0;
-        int k;
-
-        for ( k = first; k < last; k = NextCode( unit, k ) ) {
-            int prev;
-            int next;
-            int type;
-            int start;
-            int pointer = 0;
-
-            if ( unit->tokens[k].kind != TOK_IDENT || strcmp( unit->tokens[k].text, name ) ) {
-                continue;
-            }
-            prev = PrevCode( unit, k );
-            next = NextCode( unit, k );
-            if ( prev < 0 || next >= unit->numTokens ) {
-                continue;
-            }
-            if ( !( Is( &unit->tokens[prev], "*" ) || unit->tokens[prev].kind == TOK_IDENT )
-                || IsStatementKeyword( unit->tokens[prev].text ) ) {
-                continue;
-            }
-            if ( !( Is( &unit->tokens[next], ";" ) || Is( &unit->tokens[next], "," ) || Is( &unit->tokens[next], "=" )
-                || Is( &unit->tokens[next], ")" ) || Is( &unit->tokens[next], "[" ) ) ) {
-                continue;
-            }
-
-            // the type token, past pointers and qualifiers
-            for ( type = prev; type >= 0 && ( Is( &unit->tokens[type], "*" ) || Is( &unit->tokens[type], "const" )
-                || Is( &unit->tokens[type], "volatile" ) ); type = PrevCode( unit, type ) ) {
-                pointer |= Is( &unit->tokens[type], "*" );
-            }
-            if ( type < 0 || unit->tokens[type].kind != TOK_IDENT || IsStatementKeyword( unit->tokens[type].text ) ) {
-                continue;
-            }
-
-            // ... which must start a declaration
-            for ( start = PrevCode( unit, type ); start >= 0 && unit->tokens[start].kind == TOK_IDENT
-                && IsDeclarationPrefix( unit->tokens[start].text ); start = PrevCode( unit, start ) ) {
-            }
-            if ( start >= 0 && !Is( &unit->tokens[start], ";" ) && !Is( &unit->tokens[start], "{" )
-                && !Is( &unit->tokens[start], "}" ) && !Is( &unit->tokens[start], "(" ) && !Is( &unit->tokens[start], "," ) ) {
-                continue;
-            }
-            found = k;
-            foundType = type;
-            foundPointer = pointer;
-        }
-        if ( found >= 0 ) {
-            if ( isArray ) {
-                *isArray = Is( &unit->tokens[NextCode( unit, found )], "[" );
-            }
-            if ( isPointer ) {
-                *isPointer = foundPointer;
-            }
-            return unit->tokens[foundType].text;
-        }
+    // the function's parameters and locals, the unit's file scope, then the headers it includes
+    type = FindDeclaration( unit, func->paramStart, before, name, 0, isArray, isPointer );
+    if ( !type ) {
+        type = FindDeclaration( unit, 0, func->paramStart, name, 0, isArray, isPointer );
     }
-    return NULL;
+    for ( i = 0; !type && i < unit->includes.count; i++ ) {
+        type = HeaderDeclaration( unit->includes.names[i], name, 0, isArray, isPointer );
+    }
+    return type;
 }
 
 /*
