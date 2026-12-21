@@ -9801,6 +9801,12 @@
       "symbol": "func_150585F0"
     },
     {
+      "deferred": {
+        "candidate_preserved": true,
+        "current_score": 3437,
+        "reason": "Restored Round-42 candidate from feature/p5-15058898@49d4e724f3 (scored 3437 in its own context). round-42 p5: CURRENT 3437; role-split temporaries fix the a0/v1 swap; flags reuse across the 0x1000 block and tail byte register left (see build/us/manual-attempts/p5-15058898/LEDGER.md and shared notes p5-func_15058898.md)",
+        "recorded_revision": "working-tree"
+      },
       "overlay": "game",
       "regions": {
         "us": {
