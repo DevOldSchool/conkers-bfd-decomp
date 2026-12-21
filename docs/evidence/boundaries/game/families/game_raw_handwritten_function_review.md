@@ -106,6 +106,9 @@ means the routine qualifies but `verify-original-asm` refused it; see
 
 These seven routines stay `raw_asm`.
 
+`func_150AE280` was later classified after splitting off `func_150AE2A0`; see
+[`func_150A43E0` and `func_150AE280`](game_handwritten_branch_out_routines.md).
+
 | Function | What was checked | Result |
 | --- | --- | --- |
 | `func_150A7BC0`, `func_150A7CB0`, `func_150A7DA0` | Every marker above; argument and result registers; delay slots | Leaf matrix initialisers using `$a0`-`$a3` only, one even FP temporary, `jr $ra` with a filled delay slot. Nothing excludes compiled C. |

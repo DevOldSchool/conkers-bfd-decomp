@@ -222,6 +222,221 @@ void func_151303EC(Game15D730Particle *arg0) {
         func_1516972C(arg0);
     }
 }
+typedef struct Game15D730Sprite {
+    u8 unk_0[0x10];
+    s32 unk_10;
+    s32 unk_14;
+    u16 unk_18;
+    u8 unk_1A[2];
+    s32 frame;
+    u8 unk_20[0xB];
+    u8 alpha;
+    u8 unk_2C;
+    u8 sheet;
+    u8 unk_2E[0xA];
+    f32 scaleX;
+    f32 scaleY;
+    Vec3f position;
+    Vec3f offset;
+    u8 unk_58[0x10];
+    s32 flags;
+    struct Game15D730Owner *owner;
+    u8 unk_70[4];
+    s8 test;
+    u8 unk_75;
+    u8 viewMask;
+    u8 unk_77;
+    s16 minimum;
+    u8 unk_7A[2];
+    f32 maximum;
+} Game15D730Sprite;
+typedef struct Game15D730Owner {
+    s16 unk_0;
+    s16 viewMask;
+} Game15D730Owner;
+typedef struct Game15D730View {
+    u8 unk_0[0x1C];
+    f32 scaleX;
+    f32 scaleY;
+    f32 top;
+    f32 bottom;
+    f32 left;
+    f32 right;
+    u8 unk_34[0xC];
+    Vp viewports[2];
+    u8 unk_60[0x120];
+} Game15D730View;
+typedef struct Game15D730Sheet {
+    u8 unk_0[6];
+    u16 width;
+    u16 height;
+    u8 unk_A[2];
+} Game15D730Sheet;
+typedef struct Game15D730Blend {
+    s32 unk_0;
+    s32 unk_4;
+} Game15D730Blend;
+s32 func_15144CEC(f32 *, f32 *, f32 *, f32 *, f32 *, u8);
+void func_1515E888(s32, s32, s32, s32, s32, u8 *, u32, s32);
+Gfx *func_1513F4E4(Gfx *, u8, u8 *);
+Gfx *func_15142B7C(Gfx *, s32, s32);
+Gfx *func_15142CF0(Gfx *, s32, s32, s32, s32, s32, s32, u8 *);
+Gfx *func_15142C10(Gfx *, s32, s32, s32, s32, u8 *);
+s32 func_15142E24(s32, s32, s32, s32, s32, s32, s32, u8, s32, u8 *, s32);
+Gfx *func_15142FBC(Gfx *, s32, s32, u8 *);
+void func_1513164C(s16 *, s16 *, s16 *, s16 *, s16 *, s16 *, s16 *, s16 *, Game15D730ColorState *);
+extern s32 (*D_80089804[])(Game15D730Particle *, s16);
+extern Game15D730Sheet D_80090B60[];
+extern f32 D_800A37FC;
+extern Game15D730Blend D_800A4AC8[];
+extern Game15D730View *D_800BE628;
+extern u8 D_800BE9C0;
+extern s32 D_800D2C9C;
+
+#if 0 /* CONKER_DEFERRED_CANDIDATE func_15130A9C CURRENT (12088) */
+void *func_15130A9C(void *arg0, void *arg1, s16 view) {
+    Gfx *gdl = arg0;
+    Game15D730Sprite *sprite = arg1;
+    Game15D730View *viewport;
+    Vec3f position;
+    u8 sync;
+    u8 blend;
+    u8 mode;
+    s16 red;
+    s16 green;
+    s16 blue;
+    s16 alpha;
+    s16 envRed;
+    s16 envGreen;
+    s16 envBlue;
+    s16 envAlpha;
+    f32 screen[2];
+    f32 depth;
+    f32 w;
+    f32 scale;
+
+    if ((sprite->flags & 0x40000) && !(sprite->viewMask & (1 << view))) {
+        return gdl;
+    }
+    sync = 1;
+    mode = (sprite->unk_18 & 0xFF00) >> 8;
+    blend = sprite->unk_18;
+    if (sprite->flags & 0x8000) {
+        if (sprite->test != -1 && D_80089804[sprite->test]((Game15D730Particle *)sprite, view) == 0) {
+            return gdl;
+        }
+    }
+    if (sprite->flags & 0x20000) {
+        if (sprite->owner != NULL && !(sprite->owner->viewMask & (1 << view))) {
+            return gdl;
+        }
+    }
+    if (sprite->flags & 0x1000) {
+        position.x = sprite->position.x + sprite->offset.x;
+        position.y = sprite->position.y + sprite->offset.y;
+        position.z = sprite->position.z + sprite->offset.z;
+    } else {
+        position = sprite->position;
+    }
+    if (func_15144CEC(&position.x, screen, &depth, &w, &scale, view) != 0) {
+        f32 halfWidth;
+        f32 halfHeight;
+        f32 left;
+        f32 top;
+        f32 right;
+        f32 bottom;
+        Game15D730Sheet *sheet;
+        u32 width;
+        s32 height;
+        f32 widthF;
+        f32 rangeY;
+        s32 s;
+        s32 t;
+        s32 dsdx;
+        s32 dtdy;
+        u8 light[3];
+
+        viewport = &D_800BE628[view];
+        halfWidth = sprite->scaleX * scale * viewport->scaleX * D_800A37FC;
+        halfHeight = sprite->scaleY * scale * viewport->scaleY * D_800A37FC;
+        if (sprite->flags & 0x200000) {
+            if (sprite->maximum < halfWidth) {
+                halfWidth = sprite->maximum;
+            }
+            if (sprite->maximum < halfHeight) {
+                halfHeight = sprite->maximum;
+            }
+        }
+        if (sprite->flags & 0x400000) {
+            if (halfWidth < sprite->minimum) {
+                halfWidth = sprite->minimum;
+            }
+            if (halfHeight < sprite->minimum) {
+                halfHeight = sprite->minimum;
+            }
+        }
+        if (viewport->left <= screen[0] + halfWidth && screen[0] - halfWidth <= viewport->right &&
+            viewport->top <= screen[1] + halfHeight && screen[1] - halfHeight <= viewport->bottom) {
+            left = (screen[0] - halfWidth) * 4.0f;
+            top = (screen[1] - halfHeight) * 4.0f;
+            right = (screen[0] + halfWidth) * 4.0f;
+            bottom = (screen[1] + halfHeight) * 4.0f;
+            if (sync) {
+                gDPPipeSync(gdl++);
+                sync = 0;
+            }
+            gDPSetPrimDepth(gdl++, (s32)((D_800BE628[view].viewports[D_800BE9C0].vp.vtrans[2] +
+                                          depth * scale * D_800BE628[view].viewports[D_800BE9C0].vp.vscale[2]) * 32.0f), 0);
+            sheet = &D_80090B60[sprite->sheet];
+            width = sheet->width;
+            height = sheet->height;
+            widthF = width;
+            if (left < right) {
+                dsdx = (4096.0f * widthF) / (right - left);
+            } else {
+                dsdx = 0;
+            }
+            rangeY = bottom - top;
+            if (rangeY > 0.0f) {
+                dtdy = (4096.0f * height) / rangeY;
+            } else {
+                dtdy = 0;
+            }
+            s = 0;
+            t = 0;
+            if (sprite->flags & 0x40) {
+                s = (width - 1) << 5;
+                dsdx = -dsdx & 0xFFFF;
+            }
+            if (sprite->flags & 0x80) {
+                t = (height - 1) << 5;
+                dtdy = -dtdy & 0xFFFF;
+            }
+            if (sprite->flags & 0x10000) {
+                func_1513137C(&red, &green, &blue, &alpha, (Game15D730ColorState *)sprite);
+                func_1515E888(view, position.x, position.y, position.z, 0xFF, light, 0, 0);
+                envRed = light[0];
+                envGreen = light[1];
+                envBlue = light[2];
+                envAlpha = sprite->alpha;
+            } else {
+                func_1513164C(&red, &green, &blue, &alpha, &envRed, &envGreen, &envBlue, &envAlpha,
+                              (Game15D730ColorState *)sprite);
+            }
+            gdl = func_1513F4E4(gdl, mode, &sync);
+            gdl = func_15142B7C(gdl, sprite->unk_10, sprite->unk_14 | 0x10000 | 0x100000);
+            gdl = func_15142CF0(gdl, 0, 0, red, green, blue, alpha, &sync);
+            gdl = func_15142C10(gdl, envRed, envGreen, envBlue, envAlpha, &sync);
+            gdl = (Gfx *)func_15142E24((s32)gdl, (s32)&D_80090B60[sprite->sheet], sprite->frame, 2, 0, 0,
+                                       sprite->sheet, 0, 0, &sync, (sprite->flags & 0x800000) ? 0x3E : 3);
+            gdl = func_15142FBC(gdl, ((sprite->flags & 0x100) ? 0x100000 : 0) | D_800D2C9C | 0x2CA0,
+                                D_800A4AC8[blend].unk_4 | D_800A4AC8[blend].unk_0 | 4, &sync);
+            gSPScisTextureRectangle(gdl++, left, top, right, bottom, 0, s, t, dsdx, dtdy);
+        }
+    }
+    return gdl;
+}
+#endif /* CONKER_DEFERRED_CANDIDATE func_15130A9C */
 #pragma GLOBAL_ASM("asm/nonmatchings/game_15D730/func_15130A9C.s")
 void func_1513137C(s16 *arg0, s16 *arg1, s16 *arg2, s16 *arg3, Game15D730ColorState *arg4) {
     s16 temp_v0;

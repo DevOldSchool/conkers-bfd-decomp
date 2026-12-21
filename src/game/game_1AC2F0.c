@@ -4,6 +4,7 @@
 #endif
 #include <PR/mbi.h>
 #include "game_functions.h"
+#include <PR/gbi.h>
 
 /*
  * Reviewed source unit: src/game/game_1AC2F0.c
@@ -344,6 +345,49 @@ void *func_1517F9F4(Game1AC2F0FillCommand *arg0, s32 x1, s32 y1, s32 x2, s32 y2,
     { Game1AC2F0FillCommand *command = arg0++; command->word0 = _SHIFTL(0xF6, 24, 8) | _SHIFTL(x2, 14, 10) | _SHIFTL(clamped, 2, 10); command->word1 = _SHIFTL(x1, 14, 10) | _SHIFTL(y1, 2, 10); }
     return arg0;
 }
+#if 0 /* CONKER_DEFERRED_CANDIDATE func_1517FB9C CURRENT (18384) */
+Game1AC2F0FillCommand *func_1517FB9C(Game1AC2F0FillCommand *gdl, s32 size, s32 texel, f32 offsetX, f32 offsetY,
+                                     s32 viewIndex) {
+    Game1AC2F0Viewport *view;
+    f32 *offset;
+    f32 centerX;
+    f32 centerY;
+    f32 length;
+    f32 x0;
+    f32 y0;
+    f32 x1;
+    f32 y1;
+    u16 scale;
+
+    view = (Game1AC2F0Viewport *)((u32)D_800BE628 + (u32)viewIndex * 0x180U);
+    offset = (f32 *)(D_800DDDE8 + viewIndex * 8);
+    centerX = view->halfWidth + offset[0];
+    centerY = view->halfHeight + offset[1];
+    length = size;
+    x0 = centerX + offsetX;
+    y0 = centerY + offsetY;
+    scale = texel / length * 1024.0f;
+    gSPScisTextureRectangle(gdl++, (s32)x0 << 2, (s32)y0 << 2, (s32)(x0 + length) << 2, (s32)(y0 + length) << 2,
+                            G_TX_RENDERTILE, (texel << 5) + ((s32)(x0 * 32.0f) & 0x1F),
+                            (texel << 5) + ((s32)(y0 * 32.0f) & 0x1F), -scale,
+                            -scale);
+    x1 = centerX - offsetX - length;
+    y1 = centerY - offsetY - length;
+    gSPScisTextureRectangle(gdl++, (s32)x1 << 2, (s32)y1 << 2, (s32)(centerX - offsetX) << 2,
+                            (s32)(centerY - offsetY) << 2, G_TX_RENDERTILE, 0x1F - ((s32)(x1 * 32.0f) & 0x1F),
+                            0x1F - ((s32)(y1 * 32.0f) & 0x1F), scale,
+                            scale);
+    gSPScisTextureRectangle(gdl++, (s32)x0 << 2, (s32)y1 << 2, (s32)(x0 + length) << 2, (s32)(centerY - offsetY) << 2,
+                            G_TX_RENDERTILE, (texel << 5) + ((s32)(x0 * 32.0f) & 0x1F),
+                            0x1F - ((s32)(y1 * 32.0f) & 0x1F), -scale,
+                            scale);
+    gSPScisTextureRectangle(gdl++, (s32)x1 << 2, (s32)y0 << 2, (s32)(centerX - offsetX) << 2, (s32)(y0 + length) << 2,
+                            G_TX_RENDERTILE, 0x1F - ((s32)(x1 * 32.0f) & 0x1F),
+                            (texel << 5) + ((s32)(y0 * 32.0f) & 0x1F), scale,
+                            -scale);
+    return gdl;
+}
+#endif /* CONKER_DEFERRED_CANDIDATE func_1517FB9C */
 #pragma GLOBAL_ASM("asm/nonmatchings/game_1AC2F0/func_1517FB9C.s")
 typedef struct Game1AC2F0Vector {
     f32 field_0;
