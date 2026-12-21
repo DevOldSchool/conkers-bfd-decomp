@@ -77750,8 +77750,8 @@
     {
       "deferred": {
         "candidate_preserved": true,
-        "current_score": 1361,
-        "reason": "Manual best valid CURRENT (1361), 2 revisions exhausted: corrected word callback accesses and per-path count reloads; remaining D_800DBEF0 address hoisting, saved-register allocation and LUI/load operands. Baseline byte accesses invalid; no permutation.",
+        "current_score": 832,
+        "reason": "CURRENT (832), improved from 1361 with the handle and countdown byte held in locals and typed array indexing. The reference saves one more register (frame 0x40 against 0x38). Lower permuter scores reused variables and added casts and were not used.",
         "recorded_revision": "working-tree"
       },
       "overlay": "game",
