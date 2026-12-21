@@ -1,4 +1,9 @@
 #include "types.h"
+#ifndef F3DEX_GBI_2
+#define F3DEX_GBI_2
+#endif
+#include <PR/mbi.h>
+#include <PR/gbi.h>
 
 /*
  * Reviewed source unit: src/game/game_6EA90.c
@@ -95,10 +100,7 @@ void func_150415E0(s32 arg0, s32 *arg1, s32 *arg2, f32 *arg3, s32 *arg4, f32 *ar
         *arg2 = 0;
     }
 }
-typedef struct Game6EA90Command {
-    u32 w0;
-    u32 w1;
-} Game6EA90Command;
+typedef Gfx Game6EA90Command;
 
 typedef struct Game6EA90View {
     u8 unk_00[0x14];
@@ -119,7 +121,7 @@ typedef struct Game6EA90SpriteState {
     s8 alpha;
     u8 unk_0B[2];
     u8 flip;
-    u8 unk_0E[0xE];
+    u8 unk_0E[6];
 } Game6EA90SpriteState;
 
 s32 func_15042C40(u8);
@@ -161,82 +163,74 @@ extern s32 D_800BEBA4;
 extern u16 D_800CBD4E;
 extern u8 D_800CBD50;
 extern u8 D_800CBD57;
-extern u8 D_800CBD58[4];
+extern u8 D_800CBD58;
+extern u8 D_800CBD59;
+extern u8 D_800CBD5A;
+extern u8 D_800CBD5B;
 extern u8 D_800CBD5C;
 extern u8 D_800CBD5D;
 extern u8 D_800CBD5E;
 extern s32 D_800D2CA0;
 extern u8 D_800D2DAB;
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_150417AC CURRENT (61017) */
-Game6EA90Command *func_150417AC(Game6EA90Command *gdl, f32 x, f32 y, u8 *text, u8 r, u8 g, u8 b, u8 a, f32 scaleX,
-                                f32 scaleY, s32 length) {
-    u8 *sprite;
+#if 0 /* CONKER_DEFERRED_CANDIDATE func_150417AC CURRENT (22205) */
+Gfx *func_150417AC(Gfx *gdl, f32 x, f32 y, u8 *text, u8 r, u8 g, u8 b, u8 a, f32 scaleX, f32 scaleY, s32 length) {
     u8 glyph;
+    u8 *sprite;
     Game6EA90SpriteState state;
     s32 frame;
+    Game6EA90View *view;
+    u8 alpha;
+    u8 *metrics;
     s32 w;
     s32 h;
     s32 prevW;
     s32 prevH;
+    f32 sx;
+    f32 sy;
+    f32 offsetY;
+    f32 fy;
     s32 i;
+    s32 dsdx;
+    s32 dtdy;
+    s32 sxi;
+    f32 width;
+    f32 height;
+    s32 xl;
     s32 red;
     s32 green;
     s32 blue;
-    s32 alphaBase;
+    u8 cr;
+    u8 cg;
+    u8 cb;
+    u8 alphaBase;
     u8 phase;
     f32 wobble;
     f32 pulse;
     s32 font;
     s32 plain;
-    f32 lift;
-    s32 kind;
-    f32 size;
-    f32 advanceX;
-    f32 advanceY;
-    u8 *cursor;
-    Game6EA90View *view;
-    u8 cr;
-    u8 cg;
-    u8 cb;
-    u8 alpha;
-    u8 *metrics;
-    f32 sx;
-    f32 sy;
-    f32 offsetY;
-    f32 fy;
-    s32 dsdx;
-    s32 dtdy;
-    s32 xl;
     s32 yl;
     s32 xh;
-    s32 yh;
-    s32 s;
-    s32 t;
-    s32 lrs;
-    f32 px;
-    f32 py;
+    Gfx *start;
 
     if (text == NULL) {
         return gdl;
     }
     view = &D_800BE628[D_80082FA4];
+    scaleX = scaleX * view->scaleX * D_800380A0;
+    scaleY = scaleY * view->scaleY * D_800380A4;
     alpha = a;
-    prevH = -1;
     prevW = -1;
+    prevH = -1;
     w = 0;
     i = 0;
-    gdl->w0 = 0xE7000000;
-    gdl->w1 = 0;
-    gdl++;
-    gdl->w0 = 0xFA000100;
-    gdl->w1 = (r << 24) | ((g & 0xFF) << 16) | ((b & 0xFF) << 8) | (alpha & 0xFF);
-    gdl++;
+    gDPPipeSync(gdl++);
+    gDPSetPrimColor(gdl++, 1, 0, r, g, b, alpha);
     D_800CBD57 = r;
-    D_800CBD58[0] = g;
-    D_800CBD58[1] = b;
-    D_800CBD58[2] = alpha;
-    D_800CBD58[3] = 0;
+    D_800CBD58 = g;
+    D_800CBD59 = b;
+    D_800CBD5A = alpha;
+    D_800CBD5B = 0;
     D_800CBD5D = 0;
     cr = r;
     cg = g;
@@ -250,41 +244,32 @@ Game6EA90Command *func_150417AC(Game6EA90Command *gdl, f32 x, f32 y, u8 *text, u
     glyph = 0;
     pulse = 0.0f;
     if (length > 0) {
-        cursor = text + i;
-        scaleX = scaleX * view->scaleX * D_800380A0;
-        scaleY = scaleY * view->scaleY * D_800380A4;
         do {
-            if (D_800CBD57 != cr || D_800CBD58[0] != cg || D_800CBD58[1] != cb || D_800CBD58[2] != alphaBase) {
+            start = gdl;
+            if (cr != D_800CBD57 || cg != D_800CBD58 || cb != D_800CBD59 || alphaBase != D_800CBD5A) {
                 D_800CBD57 = cr;
-                D_800CBD58[0] = cg;
-                D_800CBD58[1] = cb;
-                D_800CBD58[2] = alphaBase;
+                D_800CBD58 = cg;
+                D_800CBD59 = cb;
+                D_800CBD5A = alphaBase;
                 alpha = alphaBase;
-                gdl->w0 = 0xFA000100;
-                gdl->w1 = (D_800CBD57 << 24) | (D_800CBD58[0] << 16) | (D_800CBD58[1] << 8) | D_800CBD58[2];
-                gdl++;
+                gDPSetPrimColor(gdl++, 1, 0, D_800CBD57, D_800CBD58, D_800CBD59, D_800CBD5A);
             }
-            if (D_800CBD58[3] != 0) {
-                u32 faded = (u32)((D_800CBD58[2] - 0x7F) * pulse + 127.0f) & 0xFF;
-
-                alpha = faded;
-                if (D_800CBD58[2] < faded) {
-                    alpha = D_800CBD58[2];
+            if (D_800CBD5B != 0) {
+                alpha = (D_800CBD5A - 0x7F) * pulse + 127.0f;
+                if (D_800CBD5A < alpha) {
+                    alpha = D_800CBD5A;
                 }
-                gdl->w0 = 0xFA000100;
-                gdl->w1 = (D_800CBD57 << 24) | ((D_800CBD58[0] & 0xFF) << 16) | ((D_800CBD58[1] & 0xFF) << 8) |
-                          (alpha & 0xFF);
-                gdl++;
+                gDPSetPrimColor(gdl++, 1, 0, D_800CBD57, D_800CBD58, D_800CBD59, alpha);
             }
             if (D_800CBD5D != 0) {
                 wobble = (func_15047C00(((D_800CBD5E + phase) & 0xFF) * 0.024543693f) + 1.0f) * 1.5f;
                 phase += 0x4E;
             }
-            if (*cursor == 0xBC) {
+            if (text[i] == 0xBC) {
                 D_800CBD50 = 0xFF;
             } else {
                 font = 0;
-                glyph = func_15042C40(*cursor);
+                glyph = func_15042C40(text[i]);
                 if (glyph >= 0xA1) {
                     D_800CBD50 = glyph;
                 } else {
@@ -293,7 +278,7 @@ Game6EA90Command *func_150417AC(Game6EA90Command *gdl, f32 x, f32 y, u8 *text, u
             }
             switch (D_800CBD50) {
                 case 0xA1:
-                    D_800CBD58[3] = 0;
+                    D_800CBD5B = 0;
                     cr = red;
                     cg = green;
                     cb = blue;
@@ -320,7 +305,7 @@ Game6EA90Command *func_150417AC(Game6EA90Command *gdl, f32 x, f32 y, u8 *text, u
                     cb = 0;
                     break;
                 case 0xA6:
-                    D_800CBD58[3] = 1;
+                    D_800CBD5B = 1;
                     D_800CBD5C += D_800BE9E4 * 8;
                     pulse = (func_15047C00((u8)D_800CBD5C * 0.024543693f) + 1.0f) * 0.5f;
                     break;
@@ -408,9 +393,7 @@ Game6EA90Command *func_150417AC(Game6EA90Command *gdl, f32 x, f32 y, u8 *text, u
                     sprite = D_80091690;
                     break;
             }
-            gdl->w0 = 0xE7000000;
-            gdl->w1 = 0;
-            gdl++;
+            gDPPipeSync(gdl++);
             plain = 1;
             if (font != 1) {
                 plain = 0;
@@ -418,7 +401,11 @@ Game6EA90Command *func_150417AC(Game6EA90Command *gdl, f32 x, f32 y, u8 *text, u
                     x += 4.0f * D_800380A0;
                 } else if (glyph < 0xA1 || glyph >= 0xA8) {
                     if (glyph >= 0xA8 && glyph < 0x100) {
-                        Game6EA90Command *dl;
+                        f32 lift;
+                        s32 kind;
+                        f32 size;
+                        f32 advanceX;
+                        f32 advanceY;
 
                         func_150415E0(glyph, &w, &h, &lift, &kind, &size);
                         if (D_800CBD5D != 0) {
@@ -429,44 +416,33 @@ Game6EA90Command *func_150417AC(Game6EA90Command *gdl, f32 x, f32 y, u8 *text, u
                         advanceX = view->scaleX * ((w >> 1) * size) * D_800380A0;
                         state.flip = 0;
                         state.alpha = alpha;
-                        px = x + advanceX;
+                        x += advanceX;
                         advanceY = view->scaleY * ((h >> 1) * size) * D_800380A4;
-                        py = y + advanceY;
+                        y += advanceY;
                         state.scaleX = scaleX * size;
                         state.scaleY = scaleY * size;
-                        gdl->w0 = 0xDE000000;
-                        gdl->w1 = (u32)D_800873D0;
-                        gdl++;
+                        gSPDisplayList(gdl++, D_800873D0);
                         D_800D2DAB = 1;
-                        gdl->w0 = 0xEF002C3F;
-                        gdl->w1 = D_800A4AC8[0xCC / 4] | D_800A4AC8[0xC8 / 4] | 4;
-                        gdl++;
+                        gDPSetOtherMode(gdl++, 0x2C3F, D_800A4AC8[0xCC / 4] | D_800A4AC8[0xC8 / 4] | 4);
                         if (kind == 0) {
-                            gdl->w0 = 0xFCFFB3FF;
-                            gdl->w1 = 0xFF65FEFF;
-                            gdl++;
+                            gDPSetCombine(gdl++, 0xFFB3FF, 0xFF65FEFF);
                         }
-                        dl = func_15094F70(gdl, sprite, frame, &state, 0, 0, 0, 2, 3);
+                        gdl = func_15094F70(gdl, sprite, frame, &state, 0, 0, 0, 2, 3);
                         if (D_800D2CA0 != (s32)0x80000000) {
-                            dl = func_15095A48(dl, &state, px, py - lift);
+                            gdl = func_15095A48(gdl, &state, x, y - lift);
                         }
-                        dl->w0 = 0xDE000000;
-                        dl->w1 = (u32)D_80087408;
-                        dl++;
-                        dl->w0 = 0xDE000000;
-                        dl->w1 = (u32)D_800859A0;
-                        dl++;
-                        gdl = dl;
+                        gSPDisplayList(gdl++, D_80087408);
+                        gSPDisplayList(gdl++, D_800859A0);
                         D_800D2DAB = 0;
-                        y = py - advanceY;
-                        x = px + advanceX * 0.5f;
+                        y -= advanceY;
+                        x += advanceX * 0.5f;
                     } else {
                         plain = 1;
                     }
                 }
             }
             if (plain) {
-                metrics = ((u8 **)&D_80085994)[font] + glyph * 4;
+                metrics = D_80085994[font] + glyph * 4;
                 sx = scaleX * 0.00024414062f;
                 w = metrics[0];
                 offsetY = 0.0f;
@@ -475,74 +451,44 @@ Game6EA90Command *func_150417AC(Game6EA90Command *gdl, f32 x, f32 y, u8 *text, u
                 if (D_800CBD5D != 0) {
                     offsetY = 0.0f + wobble;
                 }
-                px = x + metrics[2] * D_800380A0 * sx;
+                x += metrics[2] * D_800380A0 * sx;
                 fy = (metrics[3] - offsetY) * D_800380A4;
                 view = &D_800BE628[D_80082FA4];
-                py = y + fy * sy;
-                if (view->left <= px + w * D_800380A0 && px < view->right && view->top <= py + h * D_800380A4 &&
-                    py < view->bottom) {
-                    dsdx = 0x400000 / (s32)scaleX;
+                y += fy * sy;
+                if (view->left <= x + w * D_800380A0 && x < view->right && view->top <= y + h * D_800380A4 &&
+                    y < view->bottom) {
+                    s32 t;
+
+                    sxi = scaleX;
+                    dsdx = 0x400000 / sxi;
                     dtdy = 0x400000 / (s32)scaleY;
                     if (w != prevW || h != prevH) {
-                        gdl->w0 = ((((w + 7) >> 3) & 0x1FF) << 9) | 0xF5880000;
-                        gdl->w1 = 0x03080200;
-                        gdl++;
-                        gdl->w0 = 0xF2000000;
-                        gdl->w1 = ((((((w + 7) & 0xFFF8) - 1) * 4) & 0xFFF) << 12) | 0x03000000 | ((h * 4) & 0xFFF);
-                        gdl++;
+                        gDPSetTile(gdl++, G_IM_FMT_I, G_IM_SIZ_8b, (w + 7) >> 3, 0, 3, 0, G_TX_CLAMP, 0, 0,
+                                   G_TX_CLAMP, 0, 0);
+                        gDPSetTileSize(gdl++, 3, 0, 0, (((w + 7) & 0xFFF8) - 1) << G_TEXTURE_IMAGE_FRAC,
+                                       h << G_TEXTURE_IMAGE_FRAC);
                     }
-                    gdl->w0 = 0xFD900000;
-                    gdl->w1 = (s32)D_80085990[font] + glyph * 0xE0;
-                    gdl++;
-                    lrs = ((((w + 7) & 0xFFF8) * (h + 1) + 1) >> 1) - 1;
-                    gdl->w0 = 0xF3000000;
-                    gdl->w1 = ((MIN(lrs, 0x7FF) & 0xFFF) << 12) | 0x01000000;
-                    gdl++;
-                    xl = px * 4.0f;
-                    yl = (s32)py * 4;
-                    xh = (s16)(s32)(px * 4.0f + (f32)((w * (s32)scaleX) / 4096) * 4.0f);
-                    yh = ((s32)(f32)((h * (s32)scaleY) / 4096) + (s32)py) * 4;
-                    gdl->w0 = (MAX(yh, 0) & 0xFFF) | 0xE4000000 | ((MAX((s16)xh, 0) & 0xFFF) << 12);
-                    gdl->w1 = (MAX(yl, 0) & 0xFFF) | 0x03000000 | ((MAX((s16)xl, 0) & 0xFFF) << 12);
-                    gdl++;
-                    if ((s16)xl < 0) {
-                        if ((s16)dsdx < 0) {
-                            s = MAX(((s16)xl * (s16)dsdx) >> 7, 0);
-                        } else {
-                            s = MIN(((s16)xl * (s16)dsdx) >> 7, 0);
-                        }
-                    } else {
-                        s = 0;
-                    }
-                    if ((s32)py & 0x20000000) {
-                        if ((s16)dtdy < 0) {
-                            t = MAX((yl * (s16)dtdy) >> 7, 0);
-                        } else {
-                            t = MIN((yl * (s16)dtdy) >> 7, 0);
-                        }
-                    } else {
-                        t = 0;
-                    }
-                    gdl->w0 = 0xE1000000;
-                    gdl->w1 = ((((s32)((py - (s32)py) * 32.0f) * -0x1000 + 0x20000) / (s32)scaleY - t) & 0xFFFF) |
-                              ((-s & 0xFFFF) << 16);
-                    gdl++;
-                    gdl->w0 = 0xF1000000;
-                    gdl->w1 = (dsdx << 16) | (dtdy & 0xFFFF);
-                    gdl++;
-                    metrics = ((u8 **)&D_80085994)[font] + glyph * 4;
+                    gDPSetTextureImage(gdl++, G_IM_FMT_I, G_IM_SIZ_16b, 1, D_80085990[font][glyph]);
+                    gDPLoadBlock(gdl++, 1, 0, 0, ((((w + 7) & 0xFFF8) * (h + 1) + 1) >> 1) - 1, 0);
+                    width = (w * sxi) / 4096;
+                    height = (h * (s32)scaleY) / 4096;
+                    xl = x * 4.0f;
+                    yl = (s32)y * 4;
+                    xh = x * 4.0f + width * 4.0f;
+                    t = (-(s32)((y - (s32)y) * 32.0f) * 4096 + 0x20000) / (s32)scaleY;
+                    gSPScisTextureRectangle(gdl++, xl, yl, xh, ((s32)height + (s32)y) * 4, 3, 0, t, dsdx, dtdy);
+                    metrics = D_80085994[font] + glyph * 4;
                     fy = (metrics[3] - offsetY) * D_800380A4;
                 }
-                y = py - fy * sx;
-                x = px + (metrics[0] - 1) * D_800380A0 * sy;
+                y -= fy * sx;
+                x += (metrics[0] - 1) * D_800380A0 * sy;
             }
-            cursor++;
             i++;
             prevW = w;
             prevH = h;
-            if (gdl != NULL && D_800BEBA4 < gdl - D_800BE9C8[D_800BE9C0]) {
-                gdl->w0 = 0xE7000000;
-                gdl->w1 = 0;
+            if (gdl != NULL && (D_800BEBA4 < gdl - D_800BE9C8[D_800BE9C0] ? 1 : 0)) {
+                gDPPipeSync(gdl);
+                return start;
             }
         } while (i < length);
     }

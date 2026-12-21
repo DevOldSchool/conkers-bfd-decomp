@@ -60699,8 +60699,8 @@
     {
       "deferred": {
         "candidate_preserved": true,
-        "current_score": 61017,
-        "reason": "Restored Round-42 candidate from feature/p9-150417ac@6c42227c41 (scored 61017 in its own context). round-42 p9 first draft: probe/finish 61017 (finish needs ASSERT(SIZEOF(.game_rodata_6ea90) == 0xD4) while live: jtbl + two pi/128 literals follow the 0x60 glyph rodata, words verified); reference homes mapped (glyph, sprite, state 0x14, frame, w/h/prev, i, colours, phase/wobble/pulse, font/plain/start, lift/kind/size/advance) but it has ~22 more named words low in the frame; see build/us/manual-a",
+        "current_score": 22205,
+        "reason": "Score-reduction pass (61017 -> 22205): gbi.h (F3DEX_GBI_2) supplies MIN/MAX and the display-list macros whose block-scoped packet locals restore the 0x1B8 frame; in-place x/y, text[i] indexing, direct gdl assignment, overflow path returns the loop-top gdl, D_800CBD58..5B colour bytes as separate u8 globals, 0x14-byte sprite state (frame evidence only); residual is a saved-register shift (reference keeps &D_800CBD5A in fp) and sx/sy float spills",
         "recorded_revision": "working-tree"
       },
       "overlay": "game",
