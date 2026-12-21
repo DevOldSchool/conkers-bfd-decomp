@@ -18,7 +18,6 @@ extern s32 D_800BE9E4;
 #if 0 /* CONKER_DEFERRED_CANDIDATE func_1507E2B0 CURRENT (220) */
 void func_1507E2B0(struct GameAB760State *arg0) {
     u8 *state = (u8 *)arg0;
-    u8 temp_t6;
     u8 temp_v0;
     s32 timestep;
 

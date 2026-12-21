@@ -80749,7 +80749,7 @@
       "deferred": {
         "candidate_preserved": true,
         "current_score": 1622,
-        "reason": "CURRENT (1622), improved from 2543 by comparing the loaded entry through output. The earlier candidate no longer compiled against the unit's prototype because of its volatile parameter, which is removed. Remaining differences are stack, register and scheduling differences. A later step from 2332 to 1938 came from reading the table halfword into buffer before storing it.",
+        "reason": "CURRENT (1622), improved from 2543 by comparing the loaded entry through output. The earlier candidate no longer compiled against the unit's prototype because of its volatile parameter, which is removed. Remaining differences are stack, register and scheduling differences. A later step from 2332 to 1938 came from reading the table halfword into buffer before storing it. Note: output and buffer then hold values unrelated to their names (the loaded entry, the table halfword); under the 2026-12-21 unrelated-reuse ruling this shape cannot land as a match without reworking those temporaries.",
         "recorded_revision": "working-tree"
       },
       "overlay": "game",
@@ -86341,7 +86341,7 @@
     {
       "deferred": {
         "candidate_preserved": true,
-        "reason": "Bytes match (probe CURRENT 0), but the candidate needs D_800DC1FC as a function-local static f32. Extern, file-scope static, file-scope definition and block-scope extern all leave 6 float-register lines in the tail. The integrated GAME link rejects it: game_defined_globals --verify reports 'D_800DC1FC: .bss definition is not a reviewed global', and there is no reviewed placement for a unit's .bss section. Needs a maintainer-approved .bss placement (for example 0x800DC1F0-0x800DC1FF, read only by this function). The candidate also needs the 1.2f literal at 0x800A3674 (game_157840 rodata extent 8). The caller contract is fixed: func_1512B100 passes arg0 and still matches.",
+        "reason": "Bytes match (probe CURRENT 0), but only with D_800DC1FC as a function-local static f32. An extern, file-scope static, file-scope definition and block-scope extern each leave 6 float-register lines in the tail. Only this function references 0x800DC1FC (address passed to func_1512B730, which ignores its third argument; read in the tail), so no known code writes it. game_defined_globals --verify accepts only reviewed global objects in a unit .bss and rejects function-local statics by design, so landing needs a maintainer decision to extend that check (placement 0x800DC1F0-0x800DC1FF, 16-byte aligned). Also needs the 1.2f literal at 0x800A3674 (game_157840 rodata extent 8). Caller contract fixed: func_1512B100 passes arg0 and still matches.",
         "recorded_revision": "working-tree"
       },
       "overlay": "game",

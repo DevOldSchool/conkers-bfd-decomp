@@ -768,7 +768,7 @@ void *func_15168118(void *gdl, void *arg1, s16 arg2) {
     } else if (((Game1944C0SpriteState *)arg1)->resource->type != 5) {
         gdl = func_15142FBC(func_1513F4E4(gdl, 0xD, &sync), D_800D2C9C | 0x2CA0,
                             D_800A4AC8[3].word0 | D_800A4AC8[3].word1 | 4, &sync);
-    } else if (((Game1944C0SpriteState *)arg1)->resource->type == 3) {
+    } else if (((Game1944C0SpriteState *)arg1)->resource->type == 3) { /* unreachable, but the ROM tests it (bne v1, 3) */
         gdl = func_15142FBC(func_1513F4E4(gdl, 0xE, &sync), D_800D2C9C | 0x2CA0,
                             D_800A4AC8[3].word0 | D_800A4AC8[3].word1 | 4, &sync);
     } else if (((Game1944C0SpriteState *)arg1)->flags & 0x10) {

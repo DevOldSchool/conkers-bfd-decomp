@@ -72,7 +72,7 @@ void func_1518BD60(u8 *arg0) {
                 sine = func_151423D8((u8)angle);
                 cosine = func_151423D8((u8)(angle - 0x40));
                 speed = func_150ADA68() * *(f32 *)(arg0 + 0x14);
-                    speed = speed + *(f32 *)(arg0 + 0x10);
+                speed = speed + *(f32 *)(arg0 + 0x10);
                 *(s32 *)(slot + 0x2C) = func_150ADA20() % 23U + 5;
                 setup.field00 = 0;
                 setup.field04 = 1;

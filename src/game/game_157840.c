@@ -400,9 +400,10 @@ extern f32 D_800DC1F0;
 extern f32 D_800DC1F4;
 extern f32 D_800DC1F8;
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_1512AD54 */
+#if 0 /* CONKER_DEFERRED_CANDIDATE func_1512AD54 CURRENT (0) */
 void func_1512AD54(Game157840Owner *arg0) {
-    /* Written by func_1512B730; only this function reads 0x800DC1FC. As an extern the tail's float registers differ. */
+    /* Only this function references 0x800DC1FC; func_1512B730 ignores the pointer, so no known code writes it.
+     * As an extern or file-scope definition the tail's float registers differ. */
     static f32 D_800DC1FC;
     s32 x;
     s32 y;
