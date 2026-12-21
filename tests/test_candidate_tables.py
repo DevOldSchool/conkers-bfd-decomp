@@ -528,6 +528,32 @@ class WideGuardWindowTests(unittest.TestCase):
                 with self.subTest(target=target_index):
                     self.reject(words + [0x08000000 | ((address >> 2) & 0x03FFFFFF), 0], 54)
 
+    # func_15065A5C: addiu t9,s1,-1; bc1fl to the bound branch with a copy of
+    # the guard in its delay slot; mtc1/nop/add.s; sltiu at,t9,0x42; beqz at
+    # with an `or v0,s1,zero` delay slot; sll t9,t9,2; lui/addu/lw/jr. The
+    # dispatch words are the US ROM's (table moved to this test's 0x80090000);
+    # the default and case bodies are synthetic.
+    copied = [0x2639FFFF, 0x45020005, 0x2F210042, 0x44818000, 0, 0x46106300,
+              0x2F210042, 0x10200009, 0x02201025, 0x0019C880, 0x3C018009,
+              0x00390821, 0x8C390000, 0x03200008, 0, 0x03E00008, 0, 0x03E00008, 0]
+
+    def test_guard_copied_into_a_branch_to_the_bound_branch(self):
+        self.assertEqual(self.verify(self.copied, 0x42, load=12, target=60),
+                         (0x15000000, [Table(40, 48, (0x1500003C,) * 0x42)]))
+        # The copy must be the guard itself: no other bound, index or result.
+        for word in (0, 0x2F210043, 0x2F010042, 0x2F290042):
+            with self.subTest(delay=hex(word)):
+                bad = self.copied.copy()
+                bad[2] = word
+                self.reject(bad, 0x42, load=12, target=60)
+        # The copy only covers an entry at the bound branch itself (an entry
+        # at the guard is outside the guarded span and stays accepted).
+        for offset in (6, 7, 8):
+            with self.subTest(offset=offset):
+                bad = self.copied.copy()
+                bad[1] = 0x45020000 | offset
+                self.reject(bad, 0x42, load=12, target=60)
+
 
 class DistantGuardDispatchTests(unittest.TestCase):
     # func_151E2404: sltiu at,v1,10 and sll t5,v1,2 are scheduled ahead of

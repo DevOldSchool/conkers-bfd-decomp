@@ -209,7 +209,7 @@ segments:
       - [0x53430, c, done/game/game_808E0]
       - [0x536D0, c, done/game/game_80B80]
       - [0x55E50, c, game/game_83300]
-      - [0x63390, c, game/game_90840]
+      - [0x63390, c, done/game/game_90840]
       - [0x6A5F0, c, done/game/game_97AA0]
       - [0x6AAE0, c, done/game/game_97F90]
       - [0x6AD30, c, done/game/game_981E0]

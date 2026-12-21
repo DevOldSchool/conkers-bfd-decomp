@@ -1015,7 +1015,7 @@ byte-identical (`./conker probe --unit`). It needs the same maintainer approval
 and boundary-document evidence: the `uopt` warning at the default limit and the
 optimised reference code. Two units carry it, both with `-Olimit 2000` and both
 approved by the maintainer on 2026-12-17: `src/game/game_79F10.c` (for
-`func_1504CB98`) and `src/game/game_90840.c` (for `func_15065A5C`), with their
+`func_1504CB98`) and `src/done/game/game_90840.c` (for `func_15065A5C`), with their
 evidence in the units' boundary documents. A probe variant that includes the
 directive is compiled with it.
 

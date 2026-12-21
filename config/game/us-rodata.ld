@@ -808,6 +808,9 @@ SECTIONS
     .game_rodata_90840_b8 0x800997A0 (INFO) : SUBALIGN(4) { *game_90840.o(.rodata.90840_b8) }
     .game_rodata_90840_e8 0x800997D0 (INFO) : SUBALIGN(4) { *game_90840.o(.rodata.90840_e8) }
     .game_rodata_90840_100 0x800997E8 (INFO) : SUBALIGN(4) { *game_90840.o(.rodata.90840_100) }
+    /* func_15065A5C action switch table and constants: same record. */
+    .game_rodata_90840_198 0x80099880 (INFO) : SUBALIGN(4) { *game_90840.o(.rodata.90840_198) }
+    .game_rodata_90840_2a0 0x80099988 (INFO) : SUBALIGN(4) { *game_90840.o(.rodata.90840_2a0) }
     /* Hatch switch and its literal, flame literals: docs/evidence/data-layout/game_rodata_literal_sub_pools.md;
      * sound-event switch: docs/evidence/data-layout/game_1483e0_jump_table.md. */
     .game_rodata_1483e0_0 0x800A3198 (INFO) : SUBALIGN(4) { *game_1483E0.o(.rodata.1483e0_0) }
@@ -1219,6 +1222,8 @@ __game_rodata_90840_0_base = ADDR(.game_rodata_90840_0);
 __game_rodata_90840_b8_base = ADDR(.game_rodata_90840_b8) - 0xB8;
 __game_rodata_90840_e8_base = ADDR(.game_rodata_90840_e8) - 0xE8;
 __game_rodata_90840_100_base = ADDR(.game_rodata_90840_100) - 0x100;
+__game_rodata_90840_198_base = ADDR(.game_rodata_90840_198) - 0x198;
+__game_rodata_90840_2a0_base = ADDR(.game_rodata_90840_2a0) - 0x2A0;
 __game_rodata_111670_0_base = ADDR(.game_rodata_111670_0);
 __game_rodata_111670_4_base = ADDR(.game_rodata_111670_4) - 0x4;
 __game_rodata_114b80_0_base = ADDR(.game_rodata_114b80_0);
@@ -1545,6 +1550,10 @@ ASSERT(SIZEOF(.game_rodata_90840_e8) == 0x18,
        "game_90840 func_150642AC literal extent changed")
 ASSERT(SIZEOF(.game_rodata_90840_100) == 0x98,
        "game_90840 func_15064B94 literal extent changed")
+ASSERT(SIZEOF(.game_rodata_90840_198) == 0x108,
+       "game_90840 func_15065A5C table extent changed")
+ASSERT(SIZEOF(.game_rodata_90840_2a0) == 0x7C,
+       "game_90840 func_15065A5C literal extent changed")
 ASSERT(SIZEOF(.game_rodata_173d40_0) == 0x14,
        "game_173D40 func_15146970 id extent changed")
 ASSERT(SIZEOF(.game_rodata_173d40_14) == 0x24,

@@ -72,6 +72,25 @@ delay slot and one preserved padding word. The next range begins a distinct
 entry at `0x6A5F0`. The call distribution and shared custom state support a
 controller/helper working unit; finer historical subdivisions remain possible.
 
+#### `-Olimit` evidence
+
+The unit carries `/* CONKER_COMPILE_WITH: -Olimit 2000 */`. At the pinned
+flags (default limit 1000), `uopt` prints for the C `func_15065A5C`:
+
+```text
+uopt: Warning: func_15065A5C: this procedure not optimized because it
+      exceeds size threshold; to optimize this procedure, use -Olimit option
+      with value >= 1373.
+```
+
+and emits 5,824 unoptimised instructions with 1,623 stack loads and stores.
+The reference is optimised: 4,837 instructions, a 0x158-byte frame and
+`$s0`-`$s3` holding the actor, `desired`, `pressed` and the animation across
+the 66-case switch. With the directive the function matches the ROM; limits
+1373, 2000 and 5000 produce identical code. The unit's 18 other functions
+compile byte-identically with and without the directive, both before and after
+this match.
+
 ### `game_E4070.c`
 
 `150B6BC0` selects a state using byte `800D9890` and a ten-way jump
