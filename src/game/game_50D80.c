@@ -1413,7 +1413,7 @@ s32 func_1502460C(Game50D80Command *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4
  * func_151A6F00. Still m2c-shaped: temp_/var_ temporaries that the original did not have (they take -g3 homes and
  * shift every packet down; inlining the arg0 field-read ones costs ~35000, so the ROM keeps those reads in
  * locals), and spE0 (type, later arg8).
- * Game50D80ActorView/Game50D80DispatchView stand for fields inside struct127 pad2D4/pad2F0 and
+ * Game50D80ActorView/Game50D80DispatchView265 stand for fields inside struct127 pad2D4/pad2F0 and
  * Game50D80DispatchState.unk_0C (shared types; split them when this function is close). Own the rodata (4 jump
  * tables 0x80096BE4/C00/C90/CEC, literals 0x80096A3C-0x80096DD0, the local array initialisers).
  */
@@ -1470,7 +1470,7 @@ typedef struct Game50D80ActorView {
 } Game50D80ActorView;
 
 /* Game50D80DispatchState view for the fields inside unk_0C */
-typedef struct Game50D80DispatchView {
+typedef struct Game50D80DispatchView265 {
     f32 x, y, z;
     f32 pitch;
     f32 yaw;
@@ -1481,7 +1481,7 @@ typedef struct Game50D80DispatchView {
     u8 pad2C[4];
     Vec3f offset;
     u8 pad3C[8];
-} Game50D80DispatchView;
+} Game50D80DispatchView265;
 
 void func_1001263C(s32, s32, s32);
 void * func_10022EC0(void *, const void *, u32);
@@ -1649,7 +1649,6 @@ extern s16 *D_800C3868[][30];                             /* unknown layout; byt
 extern s8 *D_800C3960[][30];                             /* unknown layout; byte-addressed storage */
 extern u8 D_800CC2D0[];                             /* unknown layout; byte-addressed storage */
 extern s32 D_800D3098;
-extern s32 D_800DBFF0;
 
 typedef struct Game50D80Packet6D4 {
     s32 unk00;
@@ -2418,9 +2417,9 @@ s32 func_150265CC(Game50D80CommandFields *arg0, s32 arg1, s32 arg2, s32 arg3, s3
                                 void *sp544;
                                 temp_a1_2 = var_v1->kind;
                                 if ((spE0 == temp_a1_2) || (temp_t9_4 = D_8008ABE8[sp54A], sp544 = var_v1, (func_1514D4B8(temp_t9_4->group, temp_a1_2) != 0))) {
-                                    Game50D80DispatchView *temp_v0_16;
+                                    Game50D80DispatchView265 *temp_v0_16;
                                     s32 unksp552;
-                                    temp_v0_16 = (Game50D80DispatchView *) &D_800C3958[arg4][arg1];
+                                    temp_v0_16 = (Game50D80DispatchView265 *) &D_800C3958[arg4][arg1];
                                     sp544 = var_v1;
                                     var_v1->target->effect = (func_1519E970(unksp552, (s32) var_v1->target, 0U, (s32) &temp_v0_16->offset, (s32) &temp_v0_16->direction, (u8) arg8, 0));
                                 }
@@ -2550,11 +2549,11 @@ s32 func_150265CC(Game50D80CommandFields *arg0, s32 arg1, s32 arg2, s32 arg3, s3
                         }
                         break;
                     {
-                        Game50D80DispatchView *temp_v0_20;
+                        Game50D80DispatchView265 *temp_v0_20;
                         Game50D80Packet4D4 packet;
 
                     case 3:                         /* switch 5 */
-                        temp_v0_20 = (Game50D80DispatchView *) &D_800C3958[arg4][arg1];
+                        temp_v0_20 = (Game50D80DispatchView265 *) &D_800C3958[arg4][arg1];
                         packet.unk00 = temp_v0_20->x;
                         packet.unk04 = temp_v0_20->y;
                         packet.unk08 = temp_v0_20->z;
@@ -2652,7 +2651,7 @@ s32 func_150265CC(Game50D80CommandFields *arg0, s32 arg1, s32 arg2, s32 arg3, s3
                         func_15107B78(arg5, (s16) ((func_150ADA20()) & 0xFF), (s16) ((func_150ADA20() & 0x7F) - 0x40), (u8) arg8, 1);
                         break;
                     case 13:                        /* switch 5 */
-                        func_151CC290(D_800DBFF0);
+                        func_151CC290((s32)D_800DBFF0);
                         break;
                     case 14:                        /* switch 5 */
                         sp3EC = arg7->x;
@@ -2891,7 +2890,7 @@ s32 func_150265CC(Game50D80CommandFields *arg0, s32 arg1, s32 arg2, s32 arg3, s3
                     return 1;
                 }
                 if (id == 0x33) {
-                    Game50D80DispatchView *temp_v0_24;
+                    Game50D80DispatchView265 *temp_v0_24;
                     s16 var_t0;
                     s32 temp_v0_23;
                     s32 temp_v1_25;
@@ -2902,7 +2901,7 @@ s32 func_150265CC(Game50D80CommandFields *arg0, s32 arg1, s32 arg2, s32 arg3, s3
                     } else {
                         var_a0_2 = temp_v0_23 & 0xFF;
                     }
-                    temp_v0_24 = (Game50D80DispatchView *) &D_800C3958[arg4][arg1];
+                    temp_v0_24 = (Game50D80DispatchView265 *) &D_800C3958[arg4][arg1];
                     temp_v1_25 = arg0->variant;
                     var_t0 = 0x64;
                     if (temp_v1_25 != 0) {
