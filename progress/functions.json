@@ -10138,6 +10138,12 @@
       "symbol": "func_1505A770"
     },
     {
+      "deferred": {
+        "candidate_preserved": true,
+        "current_score": 790,
+        "reason": "Restored Round-42 candidate from feature/p9-1505a9ac@cc255b54e5 (scored 790 in its own context). N4: CURRENT 790; left: rate vs 0.0f constant priority (int-zero stand-in at unk_164/168) and turn vs unk_7F v0/v1. See build/us/manual-attempts/func_1505A9AC/NOTES.md",
+        "recorded_revision": "working-tree"
+      },
       "overlay": "game",
       "regions": {
         "us": {
