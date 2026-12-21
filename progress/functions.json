@@ -55648,6 +55648,12 @@
       "symbol": "func_1517B89C"
     },
     {
+      "deferred": {
+        "candidate_preserved": true,
+        "current_score": 20623,
+        "reason": "Restored Round-42 candidate from feature/p2-1517bbac@7b2eecbbc2 (scored 20623 in its own context). p2: 25828 -> 20623 with a named vertex-index local (tex = count * 4); count still memory-resident vs reference s2, six extra spill words; see build/us/manual-attempts/func_1517BBAC/LEDGER.md",
+        "recorded_revision": "working-tree"
+      },
       "overlay": "game",
       "regions": {
         "us": {
