@@ -59262,6 +59262,12 @@
       "symbol": "func_150E1AB0"
     },
     {
+      "deferred": {
+        "candidate_preserved": true,
+        "current_score": 7549,
+        "reason": "Restored Round-42 candidate from feature/p12-150e1d14@03243a64a2 (scored 7107 in its own context). p12 AA5: 10063 -> 7207 with integer zero literals: effect->speed != 0 at all three tests (8597; one site alone gives the same, two give 10063 - the count of 0.0f literals shifts float temp numbering), effect->dx/dy/dz = 0 (7422), the func_150E1AB0 alpha argument 0 (7207). No gain: 0 == / 1 == / 0 != operand orders, hitAlpha = 1, func_150AC9C0 last arg 0, dirY/dirZ 0 +, reversed float compares; dir",
+        "recorded_revision": "working-tree"
+      },
       "overlay": "game",
       "regions": {
         "us": {

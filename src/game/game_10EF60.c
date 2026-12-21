@@ -195,7 +195,7 @@ extern s32 D_800DBE3C;
 extern s32 D_800DBE4C;
 extern s32 *D_800DBE5C;
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_150E1D14 CURRENT (7107) */
+#if 0 /* CONKER_DEFERRED_CANDIDATE func_150E1D14 CURRENT (7549) */
 void func_150E1D14(void *arg0) {
     Game10EF60Effect *effect = arg0;
     f32 x;
