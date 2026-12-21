@@ -53767,6 +53767,12 @@
       "symbol": "func_151ACBD4"
     },
     {
+      "deferred": {
+        "candidate_preserved": true,
+        "current_score": 16635,
+        "reason": "Restored Round-42 candidate from feature/p4-151ad174@8ca1292b3f (scored 15705 in its own context). round-42 p4: CURRENT 15705; solver structure and types in place; last/node kept in memory by the reference and about 16 more locals unsolved (see build/us/manual-attempts/p4-151AD174/LEDGER.md and shared notes p4-func_151AD174.md)",
+        "recorded_revision": "working-tree"
+      },
       "overlay": "game",
       "regions": {
         "us": {
