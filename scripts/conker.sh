@@ -96,6 +96,11 @@ Getting started
   historical-benchmark plan|report  Allocate blinded pairs or check a timed US run.
   typed-starter ID INPUT         Prepare a typed C draft or check byte strides and storage.
   ido-lab [--json]               Verify paired compiler idioms under the US flags.
+  uopt-listing build | verify [PATH...] | show <id|file.c> [--function NAME] [--variant FILE]
+               [--name M-8=s]... [--section itab|ranges|units|order]... [--json]
+                                 Explain uopt register allocation from its own listings: build
+                                 a listing-only uopt (never used by the build), then print the
+                                 expression table, live-range priorities and colouring order.
   matching-history reject-probe ID SHA256 --reason TEXT | restore-probe ID SHA256
   matching-history <command>     Show, annotate, export, import or recover local matching evidence.
   matching-history recover --from PATH [--task NAME]... [--revision REF] [--function ID]
@@ -1143,6 +1148,17 @@ case "$command" in
     ido-lab)
         ensure_warm_container
         run_in_warm_container python3 scripts/ido_lab.py "$@"
+        ;;
+    uopt-listing)
+        [[ $# -ge 1 ]] || die "usage: ./conker uopt-listing build | verify [PATH...] | show <id|file.c> [options]"
+        if [[ "$1" == "build" ]]; then
+            python3 scripts/uopt_listing.py fetch
+        fi
+        if [[ "$1" == "show" ]]; then
+            python3 "$state_tool" setup-check --profile us
+        fi
+        ensure_warm_container
+        run_in_warm_container python3 scripts/uopt_listing.py "$@"
         ;;
     probe)
         [[ $# -ge 1 ]] || die "usage: ./conker probe <work-item-id> [<variant.c>...] [--layout | [--diff [--context N]] [--unit] [--asm] [--explain] [--compare BASE.c]]"

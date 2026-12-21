@@ -623,6 +623,75 @@ example shrinks from 40 to 32 bytes when a temporary is reused. Across a
 branch join both frames are 40 bytes and the words differ. Check the actual
 target with `probe --compare` before adopting an idiom.
 
+### uopt register-allocation listings
+
+When a residual is only registers, `./conker uopt-listing` shows how IDO 5.3's
+global optimiser (`uopt`) chose them. It reads uopt's own listings, not a model
+of them.
+
+```sh
+./conker uopt-listing build          # once per checkout; fetches, builds, verifies
+./conker uopt-listing show <id> [--variant FILE] [--name M-8=sum]... [--section units]
+./conker uopt-listing show path/to/unit.c --function func_XXXXXXXX
+./conker uopt-listing verify [PATH...]
+./conker uopt-listing rules PATH...
+```
+
+The image's `uopt` aborts in its listing modes because its recompiled C
+library stubs `ecvt`/`fcvt` assert. `build` clones the pinned ido-static-recomp
+release source on the host. It applies `tools/uopt-listing/ecvt-fcvt.patch` and
+builds `uopt` alone in the container into ignored `build/tools/uopt-listing/`.
+Then it checks the result. `verify` replays `cc -K -v`'s own uopt and ugen
+command lines on the same cfe output with both binaries. It requires the
+optimised ucode (`.O`), the ugen output (`.G`) and the assembly (`.s`) to be
+byte-identical. The listing binary runs only from a copy of the image
+toolchain; builds, `finish` and `probe` never use it, and it is never committed.
+
+`show` compiles the work item's source with the US flags. Like `probe`, it uses
+the deferred candidate or a `--variant`. It passes `-Wo,-l,FILE,-zdbug:5` (live
+ranges) and `-zdbug:6` (colouring order) to uopt and keeps both listings under
+`build/us/uopt-listing/<symbol>/`. It prints three sections:
+
+- The expression table in bit order. `M`/`P` are frame and parameter
+  locations, `R` dedicated registers.
+- Live ranges by uopt's priority (`adjsave`), with a recomputation, the
+  register (`mem` means memory-resident) and forbidden registers.
+- The colouring order, with a priority-order check and the register-choice
+  outcome.
+
+`--section units` adds each range's blocks, loop depth, use and store counts and
+load/store flags. Names come from the `-g3` symbol table in declaration order.
+cfe lays locals out downward from `M-0` in declaration order, and its own
+temporaries come after them. Correct a wrong guess with
+`--name M-24=temp` (or `-24=temp`, `P4=count`); `--no-guess` keeps raw locations.
+Address and literal ranges uopt creates after the table print as `&local`,
+`&blockN` (a global) or the literal.
+
+Rules checked by `rules` on 402 procedures in five units:
+
+- Priority holds: the sum over the range's referenced blocks of
+  `(uses + stores) × 10^(loop depth − 1)`, minus one move per needed entry load
+  and per needed exit store, divided by `n` blocks (referenced plus
+  live-through) compressed to `2 + (n − 2) div 4` from `n = 3`. It recomputed
+  3345 of 3444 ranges exactly. A further 88 had an entry load uopt judged
+  movable (no cost) and 4 were doubled (double precision). Dedicated-register
+  values (call results) are not prioritised.
+- Order holds per register class. Integer ranges are all coloured before
+  floating-point ones. Within a class, constrained ranges go highest priority
+  first (781 of 797), and ties go to the lower range number (288 of 288). The
+  exceptions follow live-range splits, which add ranges with new priorities.
+- Register choice holds only as a default. A range takes the lowest free
+  colour, v0, v1, a0–a3, t0–t5 (904 of 1237), or its parameter/result hint
+  (151). A range crossing calls usually prefers s0–s7 over a free
+  caller-saved register (119), and 38 skipped a lower free caller-saved one.
+  The cost comparison decides those.
+
+uopt colours only global ranges. ugen picks the local temporaries
+(`t6`–`t9` and other spare temporaries inside one expression). When every
+coloured range already agrees with the reference, the residual is in ugen's
+temporary rotation, not in uopt: work on expression order and statement
+shape, not on range priorities.
+
 ### Recording probe results
 
 Use `--record` on a scored US batch to retain the focused sources, scores,
