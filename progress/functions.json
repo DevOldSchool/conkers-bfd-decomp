@@ -63109,8 +63109,8 @@
     {
       "deferred": {
         "candidate_preserved": true,
-        "current_score": 495,
-        "reason": "CURRENT (495), improved from 3031 by reading the effect record through one named local pointer and holding the loop total in an s32. Remaining differences are register and scheduling differences.",
+        "current_score": 315,
+        "reason": "CURRENT (495), improved from 3031 by reading the effect record through one named local pointer and holding the loop total in an s32. Remaining differences are register and scheduling differences. Later pass lowered the score from 495 with statement layout.",
         "recorded_revision": "working-tree"
       },
       "overlay": "game",
