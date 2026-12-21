@@ -75969,6 +75969,12 @@
       "symbol": "func_1504CA60"
     },
     {
+      "deferred": {
+        "candidate_preserved": true,
+        "current_score": 76261,
+        "reason": "Restored Round-42 candidate from feature/p10-1504cb98@fff4054cba (scored 76261 in its own context). JJ4: CURRENT 76261 under the -Olimit 2000 directive; frame 0x1C0, arg0 in s0 after splitting var_a1_2 out of temp_v0_2. Left: block_589 goto, temp renames. See shared notes p10-func_1504CB98.md",
+        "recorded_revision": "working-tree"
+      },
       "overlay": "game",
       "regions": {
         "us": {
