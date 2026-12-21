@@ -11491,6 +11491,12 @@
       "symbol": "func_151407D0"
     },
     {
+      "deferred": {
+        "candidate_preserved": true,
+        "current_score": 10574,
+        "reason": "Restored Round-42 candidate from feature/p7-151408a4@835eebbe8e (scored 10574 in its own context). p7 D2 pass: 10574 (was 13103). Slot map: candidate has 9 CSE/PRE temp slots vs 8 in the reference; the extra is upY's product (e569, height*horiz*invDist used twice); the reference has a named word at 0x58 instead.",
+        "recorded_revision": "working-tree"
+      },
       "overlay": "game",
       "regions": {
         "us": {
