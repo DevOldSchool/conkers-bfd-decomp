@@ -78,6 +78,137 @@ void func_151155C0(void *arg0) {
     }
     *(s16 *)((u8 *)arg0 + 0x5C) = *(s16 *)((u8 *)arg0 + 0x12) - start;
 }
+typedef struct Game142A70Mover {
+    u8 unk_00[0x10];
+    s16 x;
+    s16 y;
+    s16 z;
+    u8 unk_16[0x26];
+    s32 params;
+    u8 unk_40[0xF];
+    u8 flags;
+    u8 unk_50[0xA];
+    s16 deltaX;
+    s16 deltaY;
+    s16 deltaZ;
+    u8 unk_60[0x1C];
+    s32 home;
+    s32 state;
+    s32 sound;
+} Game142A70Mover;
+
+s32 func_10010E78(u16, u16, u16, s32, s32, s32, s32, s32, s32, s32, s32);
+s32 func_10010F88(s32, u16, s32, s32, s32, s32, s32, s32, s32, s32);
+void func_100111C8(u16);
+extern f32 D_800A2F98;
+extern f32 D_800A2F9C;
+
+#if 0 /* CONKER_DEFERRED_CANDIDATE func_1511575C CURRENT (930) */
+void func_1511575C(Game142A70Mover *arg0) {
+    u8 speed;
+    s16 offX;
+    s16 offY;
+    s16 offZ;
+    s32 enabled;
+    s16 targetY;
+    s16 targetZ;
+    s32 startX;
+    s32 startY;
+    s32 startZ;
+    s16 homeX;
+    s16 homeY;
+    s16 homeZ;
+    s16 targetX;
+    s16 timer;
+    f32 t;
+    s32 alpha;
+    s32 handle;
+    u16 soundId;
+
+    speed = arg0->params >> 16;
+    offX = (s8)arg0->params << 6;
+    offY = (s8)(arg0->params >> 24) << 6;
+    offZ = (s8)(arg0->params >> 8) << 6;
+    enabled = 0;
+    soundId = arg0->sound;
+    handle = (arg0->sound >> 16) & 0xFFFF;
+    startX = arg0->x;
+    startY = arg0->y;
+    startZ = arg0->z;
+    if ((arg0->flags & 4) == 4) {
+        enabled = 1;
+    }
+    if (arg0->home == 0) {
+        arg0->home = (arg0->x << 16) | (arg0->y & 0xFFFF);
+        arg0->state = arg0->z & 0xFFFF;
+    }
+    homeX = arg0->home >> 16;
+    homeY = arg0->home;
+    homeZ = arg0->state;
+    timer = (s8)(arg0->state >> 16);
+    alpha = (arg0->state >> 24) & 0xFF;
+    targetX = homeX + offX;
+    targetY = homeY + offY;
+    targetZ = homeZ + offZ;
+    if (timer == 0) {
+        if (homeX == arg0->x && homeY == arg0->y && homeZ == arg0->z) {
+            if (enabled) {
+                timer = 100;
+            }
+        } else {
+            alpha -= (u8)(u32)(255.0f / speed);
+            if (alpha <= 0) {
+                alpha = 0;
+                timer = -100;
+                if (handle != 0) {
+                    func_100111C8(handle);
+                    handle = 0;
+                    func_10010F88(0x83, 0x5000, 0, 0, 0, arg0->x, arg0->y, arg0->z, 200, 1000);
+                }
+            } else if (soundId != 0 && handle == 0) {
+                handle = func_10010E78(handle, soundId, 0x7FFF, 0, 0, 0, arg0->x, arg0->y, arg0->z, 200, 1000) & 0xFFFF;
+            }
+            t = alpha * D_800A2F98;
+            arg0->x = homeX + (targetX - homeX) * t;
+            arg0->y = homeY + (targetY - homeY) * t;
+            arg0->z = homeZ + (targetZ - homeZ) * t;
+        }
+    }
+    if (timer > 0) {
+        if (alpha < 0xFF) {
+            timer = 100;
+            alpha += (u8)(u32)(255.0f / speed);
+            if (soundId != 0 && handle == 0) {
+                handle = func_10010E78(handle, soundId, 0x7FFF, 0, 0, 0, arg0->x, arg0->y, arg0->z, 200, 1000) & 0xFFFF;
+            }
+            if (alpha >= 0x100) {
+                alpha = 0xFF;
+            }
+        } else {
+            timer--;
+            alpha = 0xFF;
+            if (handle != 0) {
+                func_100111C8(handle);
+                handle = 0;
+                func_10010F88(0x83, 0x5000, 0, 0, 0, arg0->x, arg0->y, arg0->z, 200, 1000);
+            }
+        }
+        t = alpha * D_800A2F9C;
+        arg0->x = homeX + (targetX - homeX) * t;
+        arg0->y = homeY + (targetY - homeY) * t;
+        arg0->z = homeZ + (targetZ - homeZ) * t;
+    }
+    if (timer < 0) {
+        timer++;
+    }
+    arg0->state &= 0xFFFF;
+    arg0->state = arg0->state | ((timer & 0xFF) << 16) | (alpha << 24);
+    arg0->deltaX = arg0->x - startX;
+    arg0->deltaY = arg0->y - startY;
+    arg0->deltaZ = arg0->z - startZ;
+    arg0->sound = (handle << 16) | soundId;
+}
+#endif /* CONKER_DEFERRED_CANDIDATE func_1511575C */
 #pragma GLOBAL_ASM("asm/nonmatchings/game_142A70/func_1511575C.s")
 f32 func_150AD780(f32);                             /* extern */
 f32 func_150AD78C(f32);                             /* extern */

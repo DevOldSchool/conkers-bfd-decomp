@@ -157,6 +157,269 @@ Game18A8F0Command *func_1515D6D0(Game18A8F0Command *arg0, s32 arg1) {
     { Game18A8F0Command *command = arg0++; command->w0 = 0xDB10002C; command->w1 = GAME18A8F0_PACK16(D_800DCD10[3], 0); }
     return arg0;
 }
+typedef struct Game18A8F0Light {
+    struct Game18A8F0Light *next;
+    u8 unk_4;
+    u8 color[3];
+    u8 unk_8;
+    u8 unk_9;
+    u8 unk_A;
+    u8 unk_B;
+    u8 unk_C;
+    u8 unk_D;
+    s16 position[3];
+    s16 cache[4][3];
+    u8 unk_2C[0x3];
+    u8 unk_2F;
+    u8 cacheMask;
+} Game18A8F0Light;
+
+typedef struct Game18A8F0LightOutput {
+    u8 color[3];
+    u8 unk_3;
+    u8 colorCopy[3];
+    u8 unk_7;
+    s8 direction[3];
+    u8 unk_B;
+    u8 unk_C;
+    u8 unk_D[0x13];
+    s16 position[3];
+    u8 unk_26[0x2];
+    s16 positionCopy[3];
+} Game18A8F0LightOutput;
+
+void func_1515E278(s32, s32, s32, s32, u8 *, u32, s32);
+void func_1515E43C(s32, s32, s32, s32, u8 *, u8 *, u8 *, u8 *);
+void func_1515EC78(Game18A8F0Light *, s32, Game18A8F0LightOutput *, s32, s32, s32, s32);
+f32 sqrtf(f32);
+#pragma intrinsic (sqrtf)
+typedef struct Game18A8F0Camera {
+    u8 pad0[0x2BC];
+    Vec3f eye;
+    u8 pad2C8[0x30];
+    Vec3f position;
+    u8 pad304[0x69C];
+} Game18A8F0Camera; /* 0x9A0 */
+extern Game18A8F0Camera *D_800DBFF0;
+extern s8 D_800DCD30[][3];
+extern u8 D_800DCD40[];
+extern u8 D_800BE9C0;
+
+#if 0 /* CONKER_DEFERRED_CANDIDATE func_1515D914 CURRENT (17260) */
+u32 *func_1515D914(u32 *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, u32 arg5, s32 arg6, s32 arg7, u8 *arg8,
+                   s8 *arg9, s32 arg10, u8 *arg11, s32 arg12, Game18A8F0Light **arg13) {
+    s32 i;
+    s32 count;
+    s32 extra;
+    s32 shaded;
+    s16 target[3];
+    u8 color[4];
+    u8 ambient[4];
+    Game18A8F0Light *lights[12];
+    s32 dists[11];
+    s32 dist;
+    u8 scale[3];
+    u8 tint[3];
+    u8 shadeA;
+    u8 shadeB;
+    f32 length;
+    Vec3f dir;
+    s32 pos[3];
+    Game18A8F0Light *light;
+    s32 j;
+    s32 k;
+    s32 mask;
+    Game18A8F0LightOutput *output;
+    s32 offset;
+
+    func_1515E278(arg2, arg3, arg4, arg10, color, arg5, arg12);
+    shaded = arg12 & 2;
+    if (shaded) {
+        func_1515E43C(arg2, arg3, arg4, arg10, scale, tint, &shadeA, &shadeB);
+        for (i = 0; i < 3; i++) {
+            u8 c;
+
+            c = color[i];
+            ambient[i] = (scale[i] * ((c + (((0xFF - c) * shadeA) >> 8)) & 0xFF)) >> 8;
+            color[i] = (tint[i] * ((c + (((0xFF - c) * shadeB) >> 8)) & 0xFF)) >> 8;
+        }
+    }
+    for (i = 0; i < 3; i++) {
+        if (arg11 != NULL) {
+            if (!(arg12 & 8)) {
+                color[i] = (arg11[i] * 3 + color[i]) >> 2;
+            }
+            arg11[i] = color[i];
+        }
+        arg8[i] = color[i];
+        arg8[i + 4] = color[i];
+    }
+    for (i = 0; i < arg7; i++) {
+        dists[i] = 0x7FFFFFFF;
+    }
+    if (!(arg12 & 1)) {
+        target[0] = arg2;
+        target[1] = arg3;
+        target[2] = arg4;
+    } else {
+        f32 factor;
+
+        dir.x = D_800DBFF0[arg1].eye.x - D_800DBFF0[arg1].position.x;
+        dir.y = D_800DBFF0[arg1].eye.y - D_800DBFF0[arg1].position.y;
+        dir.z = D_800DBFF0[arg1].eye.z - D_800DBFF0[arg1].position.z;
+        length = sqrtf(dir.z * dir.z + (dir.x * dir.x + dir.y * dir.y));
+        if (length != 0.0f) {
+            factor = 1000.0f / length;
+            target[0] = dir.x * factor + arg2;
+            target[1] = dir.y * factor + arg3;
+            target[2] = dir.z * factor + arg4;
+        } else {
+            target[0] = arg2;
+            target[1] = arg3;
+            target[2] = arg4;
+        }
+    }
+    light = (Game18A8F0Light *)D_800DCD78;
+    count = 0;
+    if (light != NULL) {
+        mask = 1 << arg1;
+        do {
+            if (((light->unk_C & mask) || (arg12 & 0x20) || !(light->unk_8 & 1)) && (light->unk_8 & arg10) &&
+                light->unk_9 == 0 && !(light->unk_A & mask)) {
+                if (light->unk_4 == 0) {
+                    s32 dx;
+                    s32 dy;
+                    s32 dz;
+
+                    pos[0] = light->position[0];
+                    if (pos[0] != -0x8000) {
+                        pos[1] = light->position[1];
+                        pos[2] = light->position[2];
+                    } else {
+                        Vec3f *source;
+
+                        source = (Vec3f *)((light->position[2] & 0xFFFF) | (light->position[1] << 16));
+                        pos[0] = source->x;
+                        pos[1] = source->y;
+                        pos[2] = source->z;
+                    }
+                    dz = target[2] - pos[2];
+                    dx = target[0] - pos[0];
+                    dy = target[1] - pos[1];
+                    dist = dz * dz + dx * dx + dy * dy;
+                    if (!(arg12 & 4) && (light->unk_2F << 17) < dist) {
+                        dist = 0x7FFFFFFF;
+                    }
+                }
+                for (j = 0; j < arg7 - 1; j++) {
+                    if (dist < dists[j]) {
+                        for (k = arg7 - 2; k > j; k--) {
+                            dists[k] = dists[k - 1];
+                            lights[k] = lights[k - 1];
+                        }
+                        dists[j] = dist;
+                        lights[j] = light;
+                        if (arg7 != count + 1) {
+                            count++;
+                        }
+                        break;
+                    }
+                }
+            }
+            light = light->next;
+        } while (light != NULL);
+    }
+    if (arg7 != 0) {
+        if (count & 1) {
+            extra = 1;
+            if (arg13 != NULL) {
+                arg13[count] = NULL;
+            }
+        } else {
+            extra = 0;
+        }
+        if (arg9 != NULL) {
+            if (extra) {
+                *arg9 = (count + extra + 1) | 0x80;
+            } else {
+                *arg9 = count + extra + 1;
+            }
+        }
+        {
+            u32 *command = arg0;
+            arg0 += 2;
+            command[0] = 0xDB020000;
+            command[1] = (count + extra) * 0x30 + 0x30;
+        }
+    } else {
+        if (arg9 != NULL) {
+            *arg9 = count;
+        }
+        {
+            u32 *command = arg0;
+            arg0 += 2;
+            command[1] = count * 0x30;
+            command[0] = 0xDB020000;
+        }
+    }
+    if (arg7 != 0) {
+        output = &((Game18A8F0LightOutput *)arg6)[D_800BE9C0 * arg7 + count];
+        output->direction[0] = D_800DCD30[arg1][0];
+        output->direction[1] = D_800DCD30[arg1][1];
+        output->direction[2] = D_800DCD30[arg1][2];
+        if (shaded) {
+            output->colorCopy[0] = output->color[0] = ambient[0];
+            output->colorCopy[1] = output->color[1] = ambient[1];
+            output->colorCopy[2] = output->color[2] = ambient[2];
+        } else {
+            output->colorCopy[0] = output->color[0] = 0;
+            output->colorCopy[1] = output->color[1] = 0;
+            output->colorCopy[2] = output->color[2] = 0;
+        }
+        output -= count;
+        offset = 0x60;
+        for (i = 0; i < count; i++) {
+            light = lights[i];
+            if (arg13 != NULL) {
+                arg13[i] = light;
+            }
+            if (arg12 & 0x20) {
+                light->unk_C |= 1 << arg1;
+            }
+            if (light->unk_4 == 0) {
+                func_1515EC78(light, arg1, output, arg2, arg3, arg4, arg12);
+            }
+            {
+                u32 *command = arg0;
+                arg0 += 2;
+                command[0] = (((offset >> 3) & 0xFF) << 8) | 0xDC280000 | 0xA;
+                command[1] = (u32)output;
+            }
+            offset += 0x30;
+            output++;
+        }
+        if (extra) {
+            u32 *command = arg0;
+            arg0 += 2;
+            command[0] = ((((u32)(i * 0x30 + 0x60) >> 3) & 0xFF) << 8) | 0xDC280000 | 0xA;
+            command[1] = (u32)D_800DCD40;
+        }
+        {
+            u32 *command = arg0;
+            arg0 += 2;
+            command[0] = ((((u32)((i + extra + 1) * 0x30 + 0x30) >> 3) & 0xFF) << 8) | 0xDC280000 | 0xA;
+            command[1] = (D_800BE9C0 * arg7 + i) * 0x30 + arg6;
+        }
+        {
+            u32 *command = arg0;
+            arg0 += 2;
+            command[0] = ((((u32)((i + extra + 2) * 0x30 + 0x30) >> 3) & 0xFF) << 8) | 0xDC280000 | 0xA;
+            command[1] = (u32)arg8;
+        }
+    }
+    return arg0;
+}
+#endif /* CONKER_DEFERRED_CANDIDATE func_1515D914 */
 #pragma GLOBAL_ASM("asm/nonmatchings/game_18A8F0/func_1515D914.s")
 struct Game18A8F0SearchNode;
 typedef struct {
@@ -272,19 +535,6 @@ u32 *func_1515E544(u32 *arg0, s32 arg1, u8 arg2, u8 arg3, s32 arg4) {
 void func_1515E278(s32, s32, s32, s32, u8 *, u32, s32);
 extern u8 D_800D9E21;
 
-typedef struct Game18A8F0Light {
-    u8 unk_0[0x4];
-    u8 unk_4;
-    u8 color[3];
-    u8 unk_8[0x4];
-    u8 unk_C;
-    u8 unk_D;
-    s16 position[3];
-    s16 cache[4][3];
-    u8 unk_2C[0x3];
-    u8 unk_2F;
-    u8 cacheMask;
-} Game18A8F0Light;
 
 extern Game18A8F0Light *D_800D9E28[];
 
@@ -401,19 +651,6 @@ f32 sqrtf(f32);
 #pragma intrinsic (sqrtf)
 extern u8 D_800D9C10[];
 
-typedef struct Game18A8F0LightOutput {
-    u8 color[3];
-    u8 unk_3;
-    u8 colorCopy[3];
-    u8 unk_7;
-    s8 direction[3];
-    u8 unk_B;
-    u8 unk_C;
-    u8 unk_D[0x13];
-    s16 position[3];
-    u8 unk_26[0x2];
-    s16 positionCopy[3];
-} Game18A8F0LightOutput;
 
 void func_1515EC78(Game18A8F0Light *light, s32 slot, Game18A8F0LightOutput *output, s32 x, s32 y,
                    s32 z, s32 flags) {
