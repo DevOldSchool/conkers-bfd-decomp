@@ -54159,6 +54159,12 @@
       "symbol": "func_150ED638"
     },
     {
+      "deferred": {
+        "candidate_preserved": true,
+        "current_score": 36504,
+        "reason": "Restored Round-42 candidate from feature/p10-150ed748@c5c019ca66 (scored 36504 in its own context). Round-42 group U1: CURRENT 37532 -> 36504, rules clean (R2 only). Reused locals split by meaning (heading delta, follow dx/dz/pitch, aim turn/weight/dx/dz/dist/limit/pitch, clamp limit, target height, view pitch/yaw) and declared on the reference stack map. steering/driver/heading sit at stack offsets 0x16A-0x16B (not struct fields) and nothing takes their address, so the field/address-taken forms",
+        "recorded_revision": "working-tree"
+      },
       "overlay": "game",
       "regions": {
         "us": {
