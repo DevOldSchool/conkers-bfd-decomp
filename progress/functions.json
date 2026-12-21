@@ -10253,6 +10253,12 @@
       "symbol": "func_1505C1E4"
     },
     {
+      "deferred": {
+        "candidate_preserved": true,
+        "current_score": 23142,
+        "reason": "Restored Round-42 candidate from feature/p5-1505c7d8@b7dee00f61 (scored 23142 in its own context). p5 first candidate (23142): typed fields added to Game83300Actor/Move/ActorState, control flow follows the reference; the reference has 56 named local words (15 more than any natural local set found): see ledger p5-1505c7d8",
+        "recorded_revision": "working-tree"
+      },
       "overlay": "game",
       "regions": {
         "us": {
