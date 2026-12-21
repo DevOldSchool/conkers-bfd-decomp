@@ -698,7 +698,6 @@ void *func_15142CF0(void *, s32, s32, s32, s32, s32, s32, u8 *);
 f32 fabsf(f32);
 #pragma intrinsic(fabsf)
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_15168118 CURRENT (2294) */
 typedef struct Game1944C0MovingEffectR42 {
     u8 pad00[0x10];
     u8 *data;
@@ -741,6 +740,7 @@ typedef struct Game1944C0View {
     f32 pitch;
     u8 pad38C[0x614];
 } Game1944C0View;
+#if 0 /* CONKER_DEFERRED_CANDIDATE func_15168118 CURRENT (2294) */
 void *func_15168118(void *gdl, Game1944C0MovingEffectR42 *arg1, s16 arg2) {
     Game1944C0EffectData *data;
     Game1944C0DrawParams params;
