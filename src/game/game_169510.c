@@ -1554,41 +1554,28 @@ s32 func_1513F728(Game169510ScaledOwner *owner) {
     return 1;
 }
 
-typedef struct Game169510BeamVertex {
-    s16 x, y, z, flag;
-    u8 other[8];
-} Game169510BeamVertex;
-
-typedef struct Game169510Beam {
-    u8 unknown0[0x2C];
-    f32 width;
-    f32 length;
-    Vec3f start;
-    Vec3f end;
-    u8 unk_4C[0x74];
-    u8 templateData[0x40];
-    u8 *buffers[4];
-} Game169510Beam;
-
-void *func_1513FAB4(Game169510Beam *arg0, u8 arg1, f32 *arg2, s16 arg3);
+void *func_1513FAB4(Game169510ScaledOwner *owner, u8 arg1, f32 *scale, s16 arg3);
 
 void func_1513FA2C(void *arg0, s16 arg1) {
     f32 sp18[2];
 
     sp18[0] = 1.0f;
     sp18[1] = 1.0f;
-    func_1513FAB4((Game169510Beam *)arg0, 0, sp18, arg1);
+    func_1513FAB4(arg0, 0, sp18, arg1);
 }
 void func_1513FA70(void *arg0, s16 arg1) {
     f32 sp18[2];
 
     sp18[0] = 1.0f;
     sp18[1] = 1.0f;
-    func_1513FAB4((Game169510Beam *)arg0, 1, sp18, arg1);
+    func_1513FAB4(arg0, 1, sp18, arg1);
 }
+s32 func_15144B34(s32);
+void func_150AD8B0(f32 *, f32 *, f32 *);
+
 #if 0 /* CONKER_DEFERRED_CANDIDATE func_1513FAB4 CURRENT (7523) */
-void *func_1513FAB4(Game169510Beam *arg0, u8 arg1, f32 *arg2, s16 arg3) {
-    Game169510BeamVertex *vertices;
+void *func_1513FAB4(Game169510ScaledOwner *owner, u8 arg1, f32 *scale, s16 arg3) {
+    Game169510ScaledVertex *vertices;
     void *result;
     Vec3f *camera;
     Vec3f delta;
@@ -1601,34 +1588,34 @@ void *func_1513FAB4(Game169510Beam *arg0, u8 arg1, f32 *arg2, s16 arg3) {
     f32 width;
     u8 fresh;
 
-    func_151D5D60(arg0->buffers, arg3, 0x40, (void **)&vertices, &fresh);
+    func_151D5D60(owner->buffers, arg3, 0x40, (void **)&vertices, &fresh);
     result = vertices;
     if (vertices != NULL) {
         if (fresh != 0) {
-            func_10022EC0(arg0->buffers[arg3], arg0->templateData, 0x40);
-            func_10022EC0(arg0->buffers[arg3] + 0x40, arg0->templateData, 0x40);
+            func_10022EC0(owner->buffers[arg3], owner->templateData, 0x40);
+            func_10022EC0(owner->buffers[arg3] + 0x40, owner->templateData, 0x40);
         }
     } else {
         return NULL;
     }
     camera = (Vec3f *)func_15144B34(arg3);
-    width = arg0->width * arg2[0];
-    length = arg0->length * arg2[1];
-    delta.x = arg0->end.x - arg0->start.x;
-    delta.y = arg0->end.y - arg0->start.y;
-    delta.z = arg0->end.z - arg0->start.z;
+    width = owner->width * scale[0];
+    length = owner->height * scale[1];
+    delta.x = owner->rx - owner->x;
+    delta.y = owner->ry - owner->y;
+    delta.z = owner->rz - owner->z;
     delta.x *= length;
     delta.y *= length;
     delta.z *= length;
-    end.x = arg0->start.x + delta.x;
-    end.y = arg0->start.y + delta.y;
-    end.z = arg0->start.z + delta.z;
-    middle.x = arg0->start.x + delta.x * 0.5f;
-    middle.y = arg0->start.y + delta.y * 0.5f;
-    middle.z = arg0->start.z + delta.z * 0.5f;
+    end.x = owner->x + delta.x;
+    end.y = owner->y + delta.y;
+    end.z = owner->z + delta.z;
+    middle.x = owner->x + delta.x * 0.5f;
+    middle.y = owner->y + delta.y * 0.5f;
+    middle.z = owner->z + delta.z * 0.5f;
     view.x = middle.x - camera->x;
     view.y = middle.y;
-        view.y = view.y - camera->y;
+    view.y = view.y - camera->y;
     view.z = middle.z - camera->z;
     func_150AD8B0(&delta.x, &view.x, &side.x);
     lengthSquared = side.x * side.x + side.y * side.y + side.z * side.z;
@@ -1644,14 +1631,14 @@ void *func_1513FAB4(Game169510Beam *arg0, u8 arg1, f32 *arg2, s16 arg3) {
         side.y = 0;
     }
     if (arg1 != 0) {
-        vertices->x = arg0->start.x + side.x;
-        vertices->y = arg0->start.y + side.y;
-        vertices->z = arg0->start.z + side.z;
+        vertices->x = owner->x + side.x;
+        vertices->y = owner->y + side.y;
+        vertices->z = owner->z + side.z;
         vertices->flag = 0;
         vertices++;
-        vertices->x = arg0->start.x - side.x;
-        vertices->y = arg0->start.y - side.y;
-        vertices->z = arg0->start.z - side.z;
+        vertices->x = owner->x - side.x;
+        vertices->y = owner->y - side.y;
+        vertices->z = owner->z - side.z;
         vertices->flag = 0;
         vertices++;
         vertices->x = end.x - side.x;
@@ -1664,9 +1651,9 @@ void *func_1513FAB4(Game169510Beam *arg0, u8 arg1, f32 *arg2, s16 arg3) {
         vertices->z = end.z + side.z;
         vertices->flag = 0;
     } else {
-        vertices->x = arg0->start.x - side.x;
-        vertices->y = arg0->start.y - side.y;
-        vertices->z = arg0->start.z - side.z;
+        vertices->x = owner->x - side.x;
+        vertices->y = owner->y - side.y;
+        vertices->z = owner->z - side.z;
         vertices->flag = 0;
         vertices++;
         vertices->x = end.x - side.x;
@@ -1679,9 +1666,9 @@ void *func_1513FAB4(Game169510Beam *arg0, u8 arg1, f32 *arg2, s16 arg3) {
         vertices->z = end.z + side.z;
         vertices->flag = 0;
         vertices++;
-        vertices->x = arg0->start.x + side.x;
-        vertices->y = arg0->start.y + side.y;
-        vertices->z = arg0->start.z + side.z;
+        vertices->x = owner->x + side.x;
+        vertices->y = owner->y + side.y;
+        vertices->z = owner->z + side.z;
         vertices->flag = 0;
     }
     return result;

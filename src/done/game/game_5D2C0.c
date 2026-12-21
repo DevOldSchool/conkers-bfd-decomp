@@ -4,11 +4,6 @@
 /*
  * Reviewed source unit: src/game/game_5D2C0.c
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_core_state_groups.md
- *
- * TODO: Implement these source-unit functions:
- * - func_15031FC8
- *
- * Unmatched members use generated GLOBAL_ASM placeholders below.
  */
 
 void func_1510CE60(s32, s32, s32, s32, void *);
@@ -271,17 +266,40 @@ typedef struct GameCoreNode {
     struct GameCoreNode *previous;
 } GameCoreNode;
 
+typedef struct GameCoreNodeLink {
+    u8 unk_0[4];
+    u16 unk_4;
+    u8 unk_6[2];
+    f32 unk_8;
+    u8 unk_C[0xC];
+    f32 unk_18;
+    u8 unk_1C[0x1D];
+    s8 unk_39;
+    s16 unk_3A;
+    s16 unk_3C;
+    u8 unk_3E[0x1D7];
+    u8 unk_215;
+    u8 unk_216[0x1CA];
+    s32 unk_3E0[2];
+} GameCoreNodeLink;
+
 typedef struct GameCoreNodeObject {
-    u8 unk_0[0x84];
+    u8 unk_0[4];
+    u8 unk_4;
+    u8 unk_5;
+    u8 unk_6[0x1E];
+    f32 unk_24;
+    u8 unk_28[0x14];
+    f32 unk_3C;
+    u8 unk_40[0x44];
     u16 unk_84;
     u8 unk_86[0x14E];
     f32 (*unk_1D4)[16];
+    u8 unk_1D8[0xF8];
+    GameCoreNodeLink *unk_2D0;
+    u8 unk_2D4[0x14];
+    s32 unk_2E8;
 } GameCoreNodeObject;
-
-typedef struct GameCoreNodeLink {
-    u8 unk_0[0x3E0];
-    s32 unk_3E0[2];
-} GameCoreNodeLink;
 
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
@@ -1108,7 +1126,1230 @@ s32 func_15031E7C(u8 *arg0, u8 *arg1) {
     commands[index].w0 = (((s32)(25.0f * factor + 2.0f)) & 0xFFF) | 0xF2002000;
     return 0;
 }
-#pragma GLOBAL_ASM("asm/nonmatchings/game_5D2C0/func_15031FC8.s")
+
+extern s32 D_800902D0;
+extern s32 D_800902D4;
+void func_1505E060(u8 *);
+
+s32 func_15031FC8(GameCoreNode *arg0, GameCoreNodeObject *arg1) {
+    GameCoreNodeLink *linked;
+    s32 id;
+    s32 kind;
+    s32 anim;
+    GameCoreNodeLink *head;
+    s32 current;
+    GameCoreNodeLink *link;
+    f32 end;
+    s32 copy;
+
+    linked = arg1->unk_2D0;
+    id = -1;
+    head = arg0->field_48;
+    if (head == NULL) {
+        return 0;
+    }
+    current = head->unk_4 & ~0x8000;
+    copy = 1;
+    anim = arg1->unk_84;
+    switch (arg1->unk_4) {
+    case 0x58:
+        if (arg0->type == 0x9B) {
+            arg0->index = 0x12;
+        }
+        switch (anim) {
+        case 0x27:
+            id = 3;
+            break;
+        case 0x28:
+            id = 4;
+            break;
+        case 2:
+            id = 1;
+            break;
+        case 3:
+            id = 0;
+            break;
+        default:
+            id = 0;
+            if (arg0->type == 0x9B) {
+                id = 3;
+            }
+            break;
+        }
+        break;
+    case 0x5B:
+        id = 0;
+        break;
+    case 0x5A:
+    case 0x74:
+    case 0x7A:
+        if (arg1->unk_2E8 != 0) {
+            arg0->field_18 = D_800902D4;
+        } else {
+            arg0->field_18 = D_800902D0;
+        }
+        switch (anim) {
+        case 6:
+            id = 7;
+            break;
+        case 38:
+        case 39:
+            id = 0xF;
+            break;
+        case 1:
+        case 42:
+            id = 3;
+            break;
+        case 0:
+            id = 5;
+            break;
+        case 3:
+            id = 6;
+            break;
+        case 7:
+            id = 2;
+            break;
+        case 10:
+            id = 4;
+            break;
+        case 15:
+        case 30:
+            id = 8;
+            break;
+        case 19:
+            id = 0xD;
+            break;
+        case 4:
+            id = 9;
+            break;
+        case 5:
+            id = 0xA;
+            break;
+        case 16:
+            id = 0xB;
+            break;
+        case 8:
+            id = 0x10;
+            break;
+        case 20:
+            id = 0xE;
+            break;
+        case 21:
+            id = 0xE;
+            break;
+        case 0x50:
+            id = 0x13;
+            break;
+        case 0x51:
+            id = 0x14;
+            break;
+        default:
+            id = 6;
+            break;
+        }
+        break;
+    default:
+        switch (arg0->type) {
+        case 0x9E:
+            arg0->index = 9;
+            arg0->child = 0x41;
+            arg0->childOffset = 1;
+            switch (anim) {
+            case 0x1D6:
+                id = 1;
+                break;
+            case 0x1D7:
+                id = 2;
+                arg0->index = 0x13;
+                break;
+            case 0x257:
+                id = 4;
+                arg0->index = 0x13;
+                break;
+            case 0x275:
+                id = 5;
+                arg0->index = 0x13;
+                break;
+            case 0x1D8:
+                id = 3;
+                break;
+            }
+            copy = 0;
+            if (arg0->index == 0x13) {
+                arg0->child = 0;
+            }
+            break;
+        case 0x9B:
+            id = 0;
+            if (arg1->unk_5 == 5) {
+                arg0->index = 0;
+            } else if (arg1->unk_4 == 0x8B) {
+                arg0->index = 6;
+                switch (anim) {
+                case 12:
+                    id = 6;
+                    break;
+                case 19:
+                    id = 7;
+                    break;
+                }
+            } else {
+                arg0->index = 9;
+                switch (anim) {
+                case 0x22E:
+                    id = 5;
+                    break;
+                case 0x1B7:
+                    id = 1;
+                    break;
+                case 0x1B8:
+                    id = 2;
+                    break;
+                }
+            }
+            break;
+        case 0x9F:
+            id = 0;
+            if (arg1->unk_5 == 5) {
+                arg0->index = 0;
+            } else if (arg1->unk_4 == 0xB5) {
+                arg0->index = 0x12;
+                switch (anim) {
+                case 0x34:
+                    id = 1;
+                    break;
+                case 0x35:
+                    id = 2;
+                    break;
+                case 0x36:
+                    id = 3;
+                    break;
+                case 0x37:
+                    id = 4;
+                    break;
+                }
+            } else {
+                arg0->index = 9;
+            }
+            break;
+        case 0x9C:
+            id = 8;
+            break;
+        case 0x9D:
+            id = 0;
+            if (arg1->unk_5 == 5) {
+                arg0->index = 0;
+            } else if (arg1->unk_4 == 0x8B) {
+                arg0->index = 6;
+                switch (anim) {
+                case 0x13:
+                case 0x20:
+                    id = 4;
+                    break;
+                case 0x22:
+                    id = 3;
+                    break;
+                }
+            } else {
+                arg0->index = 9;
+                switch (anim) {
+                case 0x21C:
+                    id = 1;
+                    break;
+                case 0x241:
+                    id = 2;
+                    break;
+                }
+            }
+            break;
+        case 0x9A:
+            kind = arg1->unk_4;
+            switch (kind) {
+            case 0x87:
+                arg0->index = 0x12;
+                switch (anim) {
+                default:
+                    id = 0;
+                    break;
+                case 1:
+                    id = 1;
+                    break;
+                case 5:
+                    id = 2;
+                    break;
+                }
+                break;
+            case 0x99:
+                arg0->index = 0x15;
+                switch (anim) {
+                case 20:
+                    id = 3;
+                    break;
+                case 21:
+                    id = 4;
+                    break;
+                case 22:
+                    id = 5;
+                    break;
+                case 23:
+                    id = 6;
+                    break;
+                case 24:
+                    id = 7;
+                    break;
+                case 26:
+                    id = 8;
+                    break;
+                case 27:
+                    id = 9;
+                    break;
+                case 28:
+                    id = 0xA;
+                    break;
+                case 29:
+                    id = 0xB;
+                    break;
+                case 30:
+                    id = 0xC;
+                    break;
+                case 31:
+                    id = 0xD;
+                    break;
+                case 32:
+                    id = 0xE;
+                    break;
+                case 33:
+                    id = 0xF;
+                    break;
+                case 34:
+                    id = 0x10;
+                    break;
+                case 35:
+                    id = 0x11;
+                    break;
+                default:
+                    id = 0;
+                    break;
+                }
+                break;
+            }
+            break;
+        case 0x8D:
+            switch (anim) {
+            default:
+                id = 0;
+                break;
+            case 0x323:
+                id = 1;
+                break;
+            case 0x324:
+                id = 2;
+                break;
+            }
+            break;
+        case 0x8E:
+            switch (anim) {
+            case 0xB4:
+                id = 0;
+                break;
+            case 0xB6:
+                id = 1;
+                break;
+            case 0xB5:
+                id = 2;
+                break;
+            case 0xDD:
+                id = 3;
+                break;
+            case 0xDE:
+                id = 3;
+                break;
+            default:
+                return 1;
+            }
+            break;
+        case 0x8F:
+        case 0x90:
+            switch (anim) {
+            case 0xB9:
+                id = 1;
+                break;
+            case 0xAE:
+                id = 2;
+                break;
+            case 0xDA:
+                id = 3;
+                break;
+            case 0x104:
+                id = 4;
+                break;
+            case 0x107:
+                id = 5;
+                break;
+            case 0x10B:
+                id = 6;
+                break;
+            case 0x11E:
+                id = 7;
+                break;
+            case 0x11F:
+                id = 8;
+                break;
+            case 0x134:
+                id = 9;
+                break;
+            case 0x135:
+                id = 0xA;
+                break;
+            case 0x136:
+                id = 0xB;
+                break;
+            case 0x13B:
+                id = 0xD;
+                break;
+            case 0x13C:
+                id = 0xE;
+                break;
+            case 0x145:
+                id = 0xF;
+                break;
+            case 0x146:
+                id = 0x10;
+                break;
+            case 0x141:
+                id = 0x11;
+                break;
+            case 0x147:
+                id = 0x12;
+                break;
+            case 0x14B:
+                id = 0x16;
+                break;
+            case 0x14A:
+                id = 0x15;
+                break;
+            case 0x149:
+                id = 0x14;
+                break;
+            case 0x148:
+                id = 0x13;
+                break;
+            case 0x151:
+                id = 0x18;
+                break;
+            case 0x17F:
+                id = 0x1A;
+                break;
+            case 0x180:
+                id = 0x1B;
+                break;
+            case 0x181:
+                id = 0x1C;
+                break;
+            case 0x182:
+                id = 0x1D;
+                break;
+            case 0x186:
+                id = 0x1E;
+                break;
+            case 0x187:
+                id = 0x1F;
+                break;
+            case 0x189:
+                id = 0x20;
+                break;
+            case 0x18C:
+                id = 0x21;
+                break;
+            case 0x18D:
+                id = 0x22;
+                break;
+            case 0x18E:
+                id = 0x23;
+                break;
+            case 0x1A0:
+                id = 0x24;
+                break;
+            case 0x1A3:
+                id = 0x25;
+                break;
+            case 0x1B3:
+                id = 0x26;
+                break;
+            case 0x1B4:
+                id = 0x27;
+                break;
+            case 0x1B5:
+                id = 0x28;
+                break;
+            case 0x1B6:
+                id = 0x29;
+                break;
+            case 0x1B7:
+                id = 0x2A;
+                break;
+            case 0x1B8:
+                id = 0x2B;
+                break;
+            case 0x1BD:
+                id = 0x2C;
+                break;
+            case 0x1BE:
+                id = 0x2D;
+                break;
+            case 0x1BF:
+                id = 0x2E;
+                break;
+            case 0x1C0:
+                id = 0x2F;
+                break;
+            case 0x1C1:
+                id = 0x30;
+                break;
+            case 0x1C2:
+                id = 0x31;
+                break;
+            case 0x1C3:
+                id = 0x32;
+                break;
+            case 0x1C4:
+                id = 0x33;
+                break;
+            case 0x1C5:
+                id = 0x34;
+                break;
+            case 0x1C6:
+                id = 0x35;
+                break;
+            case 0x1C7:
+                id = 0x36;
+                break;
+            case 0x1C8:
+                id = 0x37;
+                break;
+            case 0x1C9:
+                id = 0x38;
+                break;
+            case 0x1CA:
+                id = 0x39;
+                break;
+            case 0x1D1:
+                id = 0x3A;
+                break;
+            case 0x1D2:
+                id = 0x3B;
+                break;
+            case 0x1D3:
+                id = 0x3C;
+                break;
+            case 0x1D5:
+                id = 0x3D;
+                break;
+            case 0x1D9:
+                id = 0x3E;
+                break;
+            case 0x1DA:
+                id = 0x3F;
+                break;
+            case 0x1DB:
+                id = 0x40;
+                break;
+            case 0x1E3:
+                id = 0x41;
+                break;
+            case 0x1E4:
+                id = 0x42;
+                break;
+            case 0x1E5:
+                id = 0x43;
+                break;
+            case 0x1E6:
+                id = 0x44;
+                break;
+            case 0x1E7:
+                id = 0x45;
+                break;
+            case 0x1E8:
+                id = 0x47;
+                break;
+            case 0x1E9:
+                id = 0x44;
+                break;
+            case 0x1F0:
+                id = 0x48;
+                break;
+            case 0x1F1:
+                id = 0x49;
+                break;
+            case 0x1F2:
+                id = 0x4A;
+                break;
+            case 0x201:
+                id = 0x4B;
+                break;
+            case 0x202:
+                id = 0x4D;
+                break;
+            case 0x203:
+                id = 0x4E;
+                break;
+            case 0x204:
+                id = 0x4F;
+                break;
+            case 0x200:
+                id = 0x50;
+                break;
+            case 0x205:
+                id = 0x51;
+                break;
+            case 0x208:
+                id = 0x52;
+                break;
+            case 0x209:
+                id = 0x53;
+                break;
+            case 0x20A:
+                id = 0x54;
+                break;
+            case 0x20B:
+                id = 0x55;
+                break;
+            case 0x20C:
+                id = 0x56;
+                break;
+            case 0x211:
+                id = 0x57;
+                break;
+            case 0x212:
+                id = 0x58;
+                break;
+            case 0x216:
+                id = 0x59;
+                break;
+            case 0x217:
+                id = 0x5A;
+                break;
+            case 0x218:
+                id = 0x5B;
+                break;
+            case 0x219:
+                id = 0x5C;
+                break;
+            case 0x21A:
+                id = 0x5D;
+                break;
+            case 0x21B:
+                id = 0x5E;
+                break;
+            case 0xA8:
+                id = 0x5F;
+                break;
+            case 0x1FD:
+                id = 0x4C;
+                break;
+            case 0x228:
+                id = 0x62;
+                break;
+            case 0x22E:
+                id = 0x63;
+                break;
+            case 0x22F:
+                id = 0x64;
+                break;
+            case 0x232:
+                id = 0x61;
+                break;
+            case 0x220:
+                id = 0x60;
+                break;
+            case 0x23A:
+                id = 0x65;
+                break;
+            case 0x23B:
+                id = 0x66;
+                break;
+            case 0x24D:
+                id = 0x6E;
+                break;
+            case 0x21C:
+                id = 0x6F;
+                break;
+            case 0x241:
+                id = 0x70;
+                break;
+            case 0x23C:
+                id = 0x67;
+                break;
+            case 0x24B:
+                id = 0x6D;
+                break;
+            case 0x24A:
+                id = 0x6C;
+                break;
+            case 0x249:
+                id = 0x6B;
+                break;
+            case 0x248:
+                id = 0x6A;
+                break;
+            case 0x246:
+                id = 0x69;
+                break;
+            case 0x245:
+                id = 0x68;
+                break;
+            case 0x25C:
+                id = 0x71;
+                break;
+            case 0x25D:
+                id = 0x72;
+                break;
+            case 0x25E:
+                id = 0x73;
+                break;
+            case 0x260:
+                id = 0x74;
+                break;
+            case 0x266:
+                id = 0x77;
+                break;
+            case 0x267:
+                id = 0x78;
+                break;
+            case 0x268:
+                id = 0x79;
+                break;
+            case 0x26A:
+                id = 0x7A;
+                break;
+            case 0x26B:
+                id = 0x7B;
+                break;
+            case 0x26C:
+                id = 0x7C;
+                break;
+            case 0x26D:
+                id = 0x7D;
+                break;
+            case 0x275:
+                id = 0x7E;
+                break;
+            case 0x1D6:
+                id = 0x7F;
+                break;
+            case 0x1D7:
+                id = 0x86;
+                break;
+            case 0x1D8:
+                id = 0x85;
+                break;
+            case 0x276:
+                id = 0x80;
+                break;
+            case 0x277:
+                id = 0x81;
+                break;
+            case 0x278:
+                id = 0x82;
+                break;
+            case 0x265:
+                id = 0x76;
+                break;
+            case 0x27F:
+                id = 0x83;
+                break;
+            case 0x280:
+                id = 0x84;
+                break;
+            case 0x281:
+                id = 0x87;
+                break;
+            case 0x282:
+                id = 0x88;
+                break;
+            case 0x290:
+                id = 0x89;
+                break;
+            case 0x291:
+                id = 0x8A;
+                break;
+            case 0x292:
+                id = 0x8B;
+                break;
+            case 0x293:
+                id = 0x8C;
+                break;
+            case 0x294:
+                id = 0x8D;
+                break;
+            case 0x295:
+                id = 0x8E;
+                break;
+            case 0x298:
+                id = 0x8F;
+                break;
+            case 0x29A:
+                id = 0x90;
+                break;
+            case 0x29B:
+                id = 0x91;
+                break;
+            case 0x29C:
+                id = 0x92;
+                break;
+            case 0x29D:
+                id = 0x93;
+                break;
+            case 0x2A9:
+                id = 0x94;
+                break;
+            case 0x2AA:
+                id = 0x95;
+                break;
+            case 0x2AC:
+                id = 0x96;
+                break;
+            case 0x2AD:
+                id = 0x97;
+                break;
+            case 0x2AE:
+                id = 0x98;
+                break;
+            case 0x2AF:
+                id = 0x99;
+                break;
+            case 0x2B0:
+                id = 0x9A;
+                break;
+            case 0x2B2:
+                id = 0x9B;
+                break;
+            case 0x2B3:
+                id = 0x9C;
+                break;
+            case 0x2B4:
+                id = 0x9D;
+                break;
+            case 0x2B5:
+                id = 0x9E;
+                break;
+            case 0x2B6:
+                id = 0x9F;
+                break;
+            case 0x2B8:
+                id = 0xA0;
+                break;
+            case 0x2B9:
+                id = 0xA1;
+                break;
+            case 0x2BA:
+                id = 0xA2;
+                break;
+            case 0x2BB:
+                id = 0xA3;
+                break;
+            case 0x2BC:
+                id = 0xA4;
+                break;
+            case 0x2BD:
+                id = 0xA5;
+                break;
+            case 0x2BE:
+                id = 0xA6;
+                break;
+            case 0x2BF:
+                id = 0xA7;
+                break;
+            case 0x2C0:
+                id = 0xA8;
+                break;
+            case 0x2C1:
+                id = 0xA9;
+                break;
+            case 0x2C4:
+                id = 0xAA;
+                break;
+            case 0x2CF:
+                id = 0xAB;
+                break;
+            case 0x2DA:
+                id = 0xAC;
+                break;
+            case 0x2DB:
+                id = 0xAD;
+                break;
+            case 0x2DD:
+                id = 0xAE;
+                break;
+            case 0x2DC:
+                id = 0xAF;
+                break;
+            case 0x2D9:
+                id = 0xB0;
+                break;
+            case 0x2DF:
+                id = 0xB1;
+                break;
+            case 0x2E0:
+                id = 0xB2;
+                break;
+            case 0x2E1:
+                id = 0xB3;
+                break;
+            case 0x2E2:
+                id = 0xB4;
+                break;
+            case 0x2E3:
+                id = 0xB5;
+                break;
+            case 0x2EC:
+                id = 0xB6;
+                break;
+            case 0x2ED:
+                id = 0xB7;
+                break;
+            case 0x2EE:
+                id = 0xB8;
+                break;
+            case 0x2EF:
+                id = 0xB9;
+                break;
+            case 0x2F0:
+                id = 0xBA;
+                break;
+            case 0x2F1:
+                id = 0xBB;
+                break;
+            case 0x2F8:
+                id = 0xBC;
+                break;
+            case 0x2F9:
+                id = 0xBD;
+                break;
+            case 0x301:
+                id = 0xBE;
+                break;
+            case 0x304:
+                id = 0xBF;
+                break;
+            case 0x305:
+                id = 0xC0;
+                break;
+            case 0x306:
+                id = 0xC1;
+                break;
+            case 0x307:
+                id = 0xC2;
+                break;
+            case 0x308:
+                id = 0xC3;
+                break;
+            case 0x309:
+                id = 0xC4;
+                break;
+            case 0x30A:
+                id = 0xC5;
+                break;
+            case 0x30B:
+                id = 0xC6;
+                break;
+            case 0x30C:
+                id = 0xC7;
+                break;
+            case 0x30D:
+                id = 0xC8;
+                break;
+            case 0x30E:
+                id = 0xC9;
+                break;
+            case 0x30F:
+                id = 0xCA;
+                break;
+            case 0x314:
+                id = 0xCB;
+                break;
+            case 0x315:
+                id = 0xCC;
+                break;
+            case 0x316:
+                id = 0xCD;
+                break;
+            case 0x317:
+                id = 0xCE;
+                break;
+            case 0x318:
+                id = 0xCF;
+                break;
+            case 0x319:
+                id = 0xD0;
+                break;
+            case 0x31C:
+                id = 0xD1;
+                break;
+            case 0x31D:
+                id = 0xD2;
+                break;
+            case 0x31E:
+                id = 0xD3;
+                break;
+            case 0x320:
+                id = 0xD4;
+                break;
+            case 0x31F:
+                id = 0xD5;
+                break;
+            case 0x321:
+                id = 0xD6;
+                break;
+            case 0x322:
+                id = 0xD7;
+                break;
+            case 0x323:
+                id = 0xD8;
+                break;
+            case 0x324:
+                id = 0xD9;
+                break;
+            case 0x326:
+                id = 0xDA;
+                break;
+            case 0x327:
+                id = 0xDB;
+                break;
+            case 0x328:
+                id = 0xDC;
+                break;
+            case 0x32B:
+                id = 0xDD;
+                break;
+            case 0x32C:
+                id = 0xDE;
+                break;
+            case 0x32D:
+                id = 0xDF;
+                break;
+            case 0x32E:
+                id = 0xE0;
+                break;
+            case 0x32F:
+                id = 0xE1;
+                break;
+            case 0x330:
+                id = 0xE2;
+                break;
+            case 0x331:
+                id = 0xE3;
+                break;
+            case 0x332:
+                id = 0xE4;
+                break;
+            case 0x333:
+                id = 0xE5;
+                break;
+            case 0x334:
+                id = 0xE6;
+                break;
+            case 0x335:
+                id = 0xE7;
+                break;
+            case 0x345:
+                id = 0xE8;
+                break;
+            case 0x347:
+                id = 0xEA;
+                break;
+            case 0x348:
+                id = 0xEB;
+                break;
+            case 0x349:
+                id = 0xEC;
+                break;
+            case 0x34A:
+                id = 0xED;
+                break;
+            case 0x34B:
+                id = 0xEE;
+                break;
+            case 0x34C:
+                id = 0xEF;
+                break;
+            case 0x34D:
+                id = 0xF0;
+                break;
+            case 0x240:
+                id = 0xE9;
+                break;
+            default:
+                id = 0;
+                break;
+            }
+            break;
+        case 0x83:
+            switch (anim) {
+            case 0x5E:
+                id = 0;
+                break;
+            case 0x5F:
+            case 0xFA:
+                id = 1;
+                break;
+            case 0x60:
+                id = 2;
+                break;
+            case 0xB3:
+                id = 3;
+                break;
+            default:
+                return 1;
+            }
+            break;
+        case 0x85:
+            if (anim == 0x13E) {
+                id = 5;
+            } else if (anim == 0x13F) {
+                id = 4;
+            } else if (anim == 0x7C) {
+                id = 2;
+            } else if (arg1->unk_3C > 0.0f) {
+                id = 1;
+            } else {
+                id = 0;
+            }
+            break;
+        case 0x88:
+            switch (anim) {
+            default:
+                id = 2;
+                break;
+            case 0x11:
+                id = 0;
+                break;
+            case 0x26:
+                id = 1;
+                break;
+            }
+            break;
+        case 0x98:
+            if (arg1->unk_4 == 0x8B) {
+                arg0->index = 6;
+                id = 5;
+                break;
+            }
+            switch (anim) {
+            case 0x12C:
+                id = 0;
+                break;
+            case 0x12D:
+                id = 3;
+                break;
+            case 0x142:
+                id = 4;
+                break;
+            case 0x12E:
+            case 0x358:
+                id = 2;
+                break;
+            case 0x2AA:
+                id = 6;
+                break;
+            default:
+                return 1;
+            }
+            break;
+        case 0x87:
+            switch (anim) {
+            case 0x172:
+                id = 0;
+                break;
+            case 0x174:
+                id = 2;
+                break;
+            case 0x17A:
+                id = 3;
+                break;
+            case 0x171:
+            case 0x173:
+                id = 1;
+                break;
+            default:
+                return 1;
+            }
+            break;
+        case 0x89:
+            if (arg1->unk_5 == 5) {
+                id = 3;
+                arg0->index = 0;
+                break;
+            }
+            switch (anim) {
+            case 0x49:
+                id = 0;
+                arg0->index = 9;
+                break;
+            case 0x47:
+                id = 1;
+                arg0->index = 9;
+                break;
+            case 0x81:
+                id = 2;
+                arg0->index = 0x13;
+                break;
+            default:
+                return 1;
+            }
+            break;
+        case 0x91:
+            if (arg1->unk_5 == 5) {
+                arg0->index = 0;
+                if (arg1->unk_24 == 0.0f) {
+                    id = 3;
+                } else {
+                    id = 0;
+                }
+            } else {
+                arg0->index = 0xE;
+                switch (anim) {
+                default:
+                    id = 4;
+                    break;
+                case 0x12:
+                    id = 2;
+                    break;
+                case 0x10:
+                    id = 1;
+                    break;
+                }
+            }
+            break;
+        }
+        break;
+    }
+    if (id != -1) {
+        link = arg0->field_48;
+        func_1503F5B8((struct Game6C960Actor *)link, 0, id, 0.0f, 0.0f, 1);
+    }
+    if (linked != NULL) {
+        head = arg0->field_48;
+        if (id == current && linked->unk_3C == 0x3FF) {
+            func_1505E060((u8 *)head);
+            head = arg0->field_48;
+        }
+        head->unk_8 = linked->unk_8;
+        head = arg0->field_48;
+        // rom-evidence: beqz t1 at 0x15033144 tests copy before the unk_39/unk_215 tests
+        if (!copy) { // RULE-EXCEPTION: empty test, the ROM keeps id in a2 and head in a3; 2903 with `copy && (...)`
+        } else if (head->unk_39 != 0 || head->unk_215 == 0) {
+            head->unk_3A = linked->unk_3A;
+            arg0->field_48->unk_3C = linked->unk_3C;
+            head = arg0->field_48;
+        }
+        end = head->unk_18 - 1.0f;
+        if (end <= head->unk_8) {
+            head->unk_8 = end;
+        }
+    }
+    return 0;
+}
 
 s32 func_150331B8(void *arg0, void *arg1) {
     void *temp_v0;
@@ -1649,7 +2890,6 @@ s32 func_15033F70(s32 arg0, void *arg1) {
  * Evidence: docs/evidence/data-layout/game_unit_data.md
  */
 typedef s32 (*Game5D2C0NodeCallback)(GameCoreNode *, GameCoreNodeObject *);
-s32 func_15031FC8(void *, GameCoreNodeObject *);
 Game5D2C0NodeCallback D_800841C0[] = {
     NULL, (Game5D2C0NodeCallback)func_150D82BC, (Game5D2C0NodeCallback)func_15031E2C,
     (Game5D2C0NodeCallback)func_15031E7C, (Game5D2C0NodeCallback)func_150F56B0,

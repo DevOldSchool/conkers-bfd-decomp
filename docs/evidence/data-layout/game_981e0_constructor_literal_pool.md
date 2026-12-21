@@ -281,14 +281,14 @@ With these the object rodata becomes 0x2C0 bytes (0x2BC of payload plus alignmen
 `.rodata.981e0_0` (0x44), `.rodata.981e0_44` (0x8), `.rodata.981e0_4c` (0x40), and the six existing ranges renamed by
 their new offsets (`_8c`, `_9c`, `_e4`, `_f8`, `_130`, `_23c`; addresses unchanged).
 
-## func_15072B44 jump tables
+## func_15072B44 jump tables (round-44)
 
-`func_15072B44` switches twice on the actor model, so as C it emits two tables after the existing pool, at object
-rodata `0x2BC..0x3FF`. ROM words, 81 of 81 equal to the compiled object's targets relative to the function:
-
-- `0x80099F50..0x80099F67`: 6 entries (cases `0x26F..0x274`), dispatched at object `.text` `0x7E58`/`0x7E60`
-  (ROM `0x15072B88`/`0x15072B90`).
-- `0x80099F68..0x8009A093`: 75 entries, dispatched at `.text` `0x7EC0`/`0x7EC8` (ROM `0x15072BF0`/`0x15072BF8`).
-
-The object rodata becomes 0x400 bytes with no alignment padding, in eleven sections; the nine earlier ranges are
-unchanged. The words `0x80099F2C..0x80099F4F` are not part of this mapping.
+`func_15072B44` dispatches its model switch through two jump tables: the 6-entry table for models `0x26F..0x274` at
+`0x80099F50..0x80099F67` (dispatch `lui`/`lw` at `0x15072B88`/`0x15072B90`, object sites 0x7E58/0x7E60) and the
+75-entry table for models `0x12C..0x176` at `0x80099F68..0x8009A093` (dispatch at `0x15072BF0`/`0x15072BF8`, object
+sites 0x7EC0/0x7EC8). Every word of both tables is a `.text` pointer into the function. IDO emits them after the
+earlier pools, so the object's rodata grows to 0x400 bytes and `scripts/split_game_rodata.py` adds
+`.rodata.981e0_2bc` (0x18 at `0x80099F50`) and `.rodata.981e0_2d4` (0x12C at `0x80099F68`), each with an exact size
+assertion and a `config/data/us.json` owner. The literals `0x80099F2C..0x80099F4C` between the earlier pool and the
+first table stay extern reads of matched members. `./conker game-build` reports both sections' linked payload equal to
+the US ROM.

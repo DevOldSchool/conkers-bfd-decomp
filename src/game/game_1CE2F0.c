@@ -7,7 +7,6 @@
  *
  * TODO: Implement these source-unit functions:
  * - func_151A1010
- * - func_151A11E4
  *
  * Unmatched members use generated GLOBAL_ASM placeholders below.
  */
@@ -138,19 +137,38 @@ typedef struct Game1CE2F0SparkTrail {
     Game1CE2F0Ramp2 d;
 } Game1CE2F0SparkTrail;
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_151A11E4 CURRENT (654) */
+typedef struct Game1CE2F0SparkTrailEmit {
+    u8 *data;
+    s32 flags;
+    u8 unk_08[4];
+    s16 fieldC, delay;
+    s16 x, y, z;
+    s16 field16, field18;
+    u8 unk_1A[2];
+    s8 fracX, fracZ, fracY;
+    s8 unk_1F;
+    s16 field20, field22, field24, field26;
+    s16 scale;
+    s8 field2A;
+    u8 unk_2B;
+    u8 field2C, field2D, field2E;
+    s8 field2F, field30, field31, field32;
+    u8 unk_33;
+    u16 flags34;
+    u8 unk_36[2];
+} Game1CE2F0SparkTrailEmit;
+
 void func_151A11E4(Game1CE2F0SparkOwner *arg0) {
     Game1CE2F0SparkSource *src;
-    Game1CE2F0SparkEmit emit;
-    Game1CE2F0SparkTrail trail;
+    Game1CE2F0SparkTrailEmit emit;
+    Game1CE2F0SparkTrail motion;
     u8 a;
     u8 b;
     f32 cosA, sinA, cosB, sinB;
     f32 r;
     f32 x, z, y;
     s16 life;
-    f32 inverse;
-    f32 dx, dy, dz;
+    f32 inv;
     u8 *result;
 
     arg0->source.pending += arg0->source.rate * D_800BE9A4;
@@ -176,6 +194,7 @@ void func_151A11E4(Game1CE2F0SparkOwner *arg0) {
         emit.field26 = 0x7D0;
         emit.field24 = 0x7D0;
         do {
+            f32 dx, dy, dz;
             a = func_150ADA20() & 0xFF;
             b = func_150ADA20() & 0xFF;
             cosA = func_151423D8(a - 0x40);
@@ -194,42 +213,42 @@ void func_151A11E4(Game1CE2F0SparkOwner *arg0) {
             }
             emit.delay = func_150ADA20() % (src->delayRange + 1) + src->delayBase;
             life = func_150ADA20() % (src->lifeRange + 1) + src->lifeBase;
-            emit.scale = trail.a.base = trail.b.base = D_80090B60[0x1D8] * (0x100 / emit.delay);
-            trail.b.lim = emit.scale >> 1;
-            trail.a.lim = emit.scale - (emit.scale >> 2);
-            trail.a.mul = 0xFF / (emit.scale - trail.a.lim);
-            trail.b.mul = life / (emit.scale - trail.b.lim);
-            trail.c.lim = emit.scale >> 2;
-            trail.c.mul = 0xFF / trail.c.lim;
-            trail.d.lim = emit.scale >> 1;
-            trail.d.mul = life / trail.d.lim;
-            emit.pos[0] = src->x;
-            emit.pos[1] = src->y;
-            emit.pos[2] = src->z;
-            emit.frac[0] = (s32)(src->x * 256.0f);
-            emit.frac[2] = (s32)(src->y * 256.0f);
-            emit.frac[1] = (s32)(src->z * 256.0f);
-            trail.steps = trail.b.lim;
-            inverse = 1.0f / trail.b.lim;
-            dx = (x - src->x) * inverse;
-            dy = (y - src->y) * inverse;
-            dz = (z - src->z) * inverse;
-            trail.velocity[0] = dx;
-            trail.velocity[1] = dy;
-            trail.velocity[2] = dz;
-            trail.frac[0] = (s32)(dx * 256.0f) & 0xFF;
-            trail.frac[1] = (s32)(dy * 256.0f) & 0xFF;
-            trail.frac[2] = (s32)(dz * 256.0f) & 0xFF;
+            emit.scale = D_80090B60[0x1D8] * (0x100 / emit.delay);
+            motion.a.base = emit.scale;
+            motion.b.base = emit.scale;
+            motion.b.lim = motion.b.base >> 1;
+            motion.a.lim = motion.a.base - (motion.a.base >> 2);
+            motion.a.mul = 0xFF / (motion.a.base - motion.a.lim);
+            motion.b.mul = life / (motion.b.base - motion.b.lim);
+            motion.c.lim = emit.scale >> 2;
+            motion.c.mul = 0xFF / motion.c.lim;
+            motion.d.lim = emit.scale >> 1;
+            motion.d.mul = life / motion.d.lim;
+            emit.x = src->x;
+            emit.y = src->y;
+            emit.z = src->z;
+            emit.fracX = (s32)(src->x * 256.0f) & 0xFF;
+            emit.fracY = (s32)(src->y * 256.0f) & 0xFF;
+            emit.fracZ = (s32)(src->z * 256.0f) & 0xFF;
+            motion.steps = motion.d.lim;
+            inv = 1.0f / motion.d.lim;
+            dx = (x - src->x) * inv;
+            dy = (y - src->y) * inv;
+            dz = (z - src->z) * inv;
+            motion.velocity[0] = dx;
+            motion.velocity[1] = dy;
+            motion.velocity[2] = dz;
+            motion.frac[0] = (s32)(dx * 256.0f) & 0xFF;
+            motion.frac[1] = (s32)(dy * 256.0f) & 0xFF;
+            motion.frac[2] = (s32)(dz * 256.0f) & 0xFF;
             result = func_15167D84(&emit, 0, 0x22, -1, arg0->mode, arg0->group);
             if (result != NULL) {
-                func_10022EC0(result + 0x50, &trail, sizeof(trail));
+                func_10022EC0(result + 0x50, &motion, sizeof(motion));
             }
             src->pending -= 1.0f;
         } while (src->pending > 1.0f);
     }
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_151A11E4 */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_1CE2F0/func_151A11E4.s")
 extern s32 D_800BE9E4;
 
 void func_151A175C(u8 *arg0) {

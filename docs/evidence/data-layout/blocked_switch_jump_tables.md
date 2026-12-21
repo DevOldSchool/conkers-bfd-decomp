@@ -41,3 +41,13 @@ also requires a byte-identical integrated game-code image.
 This recovers placement without changing assembly, compiler output, or reviewed
 source boundaries. It does not establish complete reconstruction of either
 source unit or of the game-data archive.
+
+Matching `func_15031FC8` adds its seven switch tables to `game_5D2C0.o` at object
+offsets `0x19C`-`0xC24` (35, 43, 29, 16, 463, 78 and 10 entries). Their raw
+HI16/LO16 pairs place them at `0x800970E0`, `0x8009716C`, `0x80097218`,
+`0x8009728C`, `0x800972CC`, `0x80097A08` and `0x80097B40`, four bytes after the
+object's contiguous layout: the ROM word at `0x800970DC` (`0x3C088889`, the
+`func_15031E7C` float) is not emitted by the object. The unit's `.rodata` is
+therefore split by `scripts/split_game_rodata.py` into its ten tables, each placed
+at its ROM address with an exact size assertion. The word after the last table,
+`0x80097B68` (`0xC61C4000`), stays external.

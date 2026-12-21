@@ -4,11 +4,6 @@
 /*
  * Reviewed source unit: src/game/game_40490.c
  * Boundary evidence: docs/evidence/boundaries/game/mapping/game_early_callback_state_groups.md
- *
- * TODO: Implement these source-unit functions:
- * - func_150130B4
- *
- * Unmatched members use generated GLOBAL_ASM placeholders below.
  */
 
 extern s32 D_800BE570;
@@ -51,7 +46,257 @@ void func_15013000(void) {
         }
     }
 }
-#pragma GLOBAL_ASM("asm/nonmatchings/game_40490/func_150130B4.s")
+typedef struct Game40490Marker {
+    s16 position[3];
+    s16 width;
+    s16 height;
+    u8 unk_0A[2];
+    f32 yaw;
+    f32 pitch;
+    u8 unk_14[2];
+    u8 flags;
+    u8 unk_17;
+    u32 color;
+    s32 index;
+    u32 settings;
+    u8 unk_24[0x10];
+} Game40490Marker;
+
+typedef struct Game40490SceneDescriptor {
+    u8 kind;
+    u8 mode;
+    s16 texture;
+    s16 lifetime;
+    u8 unk_06[2];
+    s32 field08;
+    s32 field0C;
+    u8 color[4];
+    f32 sizes[2];
+    f32 position[3];
+    f32 target[3];
+    f32 scales[3];
+    s32 flags;
+    u8 channels[4];
+    s32 region;
+    u8 unk_4C[0xC];
+} Game40490SceneDescriptor;
+
+typedef struct Game40490SceneParameters {
+    f32 values[9];
+    s32 handles[8];
+    s32 count;
+    f32 scale;
+    s16 angles[4];
+    u8 colors[4];
+    u8 mode;
+} Game40490SceneParameters;
+
+typedef struct Game40490SceneExtra {
+    f32 values[4];
+} Game40490SceneExtra;
+
+typedef struct Game40490Anchor {
+    u8 unk_00[0x10];
+    s16 position[3];
+} Game40490Anchor;
+
+typedef struct Game40490ObjectExtra {
+    f32 offset;
+    f32 speed;
+    Game40490Anchor *object;
+    f32 position[3];
+} Game40490ObjectExtra;
+
+void *func_10022EC0(void *, const void *, u32);
+void func_150A7960(void *, f32, f32, f32, f32 *, f32 *, f32 *);
+void func_150A8050(f32 *, f32, f32, f32);
+void func_1510F800(s32);
+s32 func_1510FD20();
+s32 func_151407D0(void *, u32, Game40490SceneDescriptor *, u8, u8, u8, u8, s8, u8, s32);
+f32 fabsf(f32);
+#pragma intrinsic(fabsf)
+/*
+ * This unit's .data section, 0x80082E30-0x80082F78 plus end-of-object padding to 0x80082F80:
+ * the object-type dispatch table func_15013000 indexes by the type byte, the six-byte
+ * initializer IDO emits for func_150130B4's local objectIds array (0x80082E98, so the table
+ * is defined ahead of that function), and the sub-type callback tables of
+ * func_1501370C, func_1501396C, func_15013C38 (six entries, bounds-checked),
+ * func_15013FC4 and func_15015300 (two entries, bounds-checked).
+ * Evidence: docs/evidence/data-layout/game_unit_data.md
+ */
+struct Game40490CallbackState;
+struct Game40490Struct134;
+s32 func_1501370C(u8 *);
+s32 func_1501396C(u8 *);
+s32 func_15014144(void *);
+s32 func_150142EC(struct Game40490CallbackState *);
+s32 func_150144B8(u8 *);
+s32 func_1501474C(void *);
+s32 func_15014B60(u8 *);
+s32 func_15014F6C(struct Game40490Struct134 *);
+s32 func_150130B4(Game40490Marker *arg0);
+Game40490DispatchCallback D_80082E30[] = {
+    NULL, NULL, NULL, (Game40490DispatchCallback)func_1501396C, NULL, NULL, NULL, NULL, NULL, NULL,
+    NULL, NULL, (Game40490DispatchCallback)func_1501370C, NULL, NULL, NULL, NULL,
+    (Game40490DispatchCallback)func_150130B4, (Game40490DispatchCallback)func_15014144,
+    (Game40490DispatchCallback)func_150142EC, (Game40490DispatchCallback)func_150144B8,
+    (Game40490DispatchCallback)func_1501474C, (Game40490DispatchCallback)func_15014B60,
+    (Game40490DispatchCallback)func_15014F6C, NULL, NULL,
+};
+s32 func_150130B4(Game40490Marker *arg0) {
+    Game40490SceneParameters parameters;
+    Game40490SceneDescriptor descriptor;
+    s32 index;
+    s32 type;
+    u8 hasRegion;
+    static const s32 kinds[5] = { 3, 0x15, 0x68, 0x69, 0x7E };
+    static const s32 textures[5] = { 0x3400, 0x3400, 0x2200, 0x3400, 0x3400 };
+    static const s32 regionModes[8] = { 2, 3, 4, 5, 6, 7, 8, 9 };
+
+    arg0->flags |= 4;
+    hasRegion = (arg0->settings >> 24) & 0xFF;
+    index = arg0->index;
+    {
+        f32 matrix[4][4];
+
+        descriptor.position[0] = arg0->position[0];
+        descriptor.position[1] = arg0->position[1];
+        descriptor.position[2] = arg0->position[2];
+        func_150A8050((f32 *)matrix, arg0->yaw, arg0->pitch, 0.0f);
+        func_150A7960(matrix, 0.0f, 0.0f, -500.0f,
+                      &descriptor.target[0], &descriptor.target[1], &descriptor.target[2]);
+        descriptor.target[0] += descriptor.position[0];
+        descriptor.target[1] += descriptor.position[1];
+        descriptor.target[2] += descriptor.position[2];
+    }
+    parameters.values[1] = arg0->width;
+    parameters.values[0] = parameters.values[1];
+    parameters.values[3] = arg0->height;
+    parameters.values[2] = parameters.values[3];
+    parameters.values[6] = ((arg0->settings >> 8) & 0xFF) * 0.003921569f;
+    parameters.values[7] = (arg0->settings & 0xFF) * 0.003921569f;
+    type = (arg0->color >> 24) & 0xFF;
+    descriptor.kind = kinds[type];
+    descriptor.texture = textures[type] + 3;
+    descriptor.lifetime = 0x12C;
+    descriptor.field08 = 0;
+    descriptor.field0C = 0;
+    descriptor.color[0] = arg0->color & 0xFF;
+    descriptor.color[1] = (arg0->color >> 8) & 0xFF;
+    descriptor.color[2] = (arg0->color >> 16) & 0xFF;
+    descriptor.color[3] = 0xFF;
+    descriptor.sizes[0] = 0.0f;
+    descriptor.sizes[1] = 0.0f;
+    descriptor.scales[0] = 1.0f;
+    descriptor.scales[1] = 1.0f;
+    descriptor.scales[2] = 1.0f;
+    descriptor.channels[1] = 0xFF;
+    descriptor.channels[0] = 0xFF;
+    descriptor.channels[2] = 0;
+    descriptor.channels[3] = 6;
+    descriptor.mode = 3;
+    parameters.colors[0] = 0;
+    parameters.colors[1] = 0;
+    parameters.colors[2] = 0;
+    parameters.colors[3] = 0;
+    parameters.scale = 1.0f;
+    parameters.values[4] = 0.41f;
+    parameters.values[5] = 0.2f;
+    parameters.values[8] = 0.000001f;
+    if (hasRegion != 0) {
+        func_1510F800(0);
+        descriptor.region = func_1510FD20((s32)descriptor.position[0], (s32)descriptor.position[2]);
+    } else {
+        descriptor.region = 0;
+        // RULE-EXCEPTION: dead store, the reference performs it (sb zero,211(sp) at +0x2AC); without it the score is 390
+        hasRegion = 0;
+    }
+    parameters.mode = 0;
+    descriptor.flags = (((arg0->settings >> 16) & 0xFF) ? 0x10 : 0) | ((hasRegion ? 0x1000000 : 0) | 0x2006) | 0x40000 | 0x80000 | 0x10000 | 0x400000;
+    switch (index) {
+    case 8: {
+        Game40490SceneExtra extra;
+        s32 result;
+
+        extra.values[0] = 0.975f;
+        extra.values[1] = 0.325f;
+        extra.values[2] = 0.0f;
+        extra.values[3] = 0.0596f;
+        result = func_151407D0(&parameters, 0x70, &descriptor, 0, 0x29, 0, 0, -1, 0xFF, 1);
+        if (result != 0) {
+            func_10022EC0((void *)(result + 0x170), &extra, 0x10);
+        }
+        break;
+    }
+    case 1:
+    case 2:
+    case 3:
+    case 4: {
+        // RULE-EXCEPTION: frame, the reference reserves a home that no instruction touches for this call result and the
+        // one in cases 9-12; without both locals the frame is 0x188 not 0x190 (score 678), with one of them 43
+        s32 result;
+
+        parameters.mode = regionModes[index - 1];
+        result = func_151407D0(&parameters, 0x60, &descriptor, 0, 0, 0, 0, -1, 0xFF, 1);
+        break;
+    }
+    case 9:
+    case 10:
+    case 11:
+    case 12: {
+        // RULE-EXCEPTION: frame, see the call result in cases 1-4
+        s32 result;
+
+        parameters.mode = regionModes[index - 5];
+        result = func_151407D0(&parameters, 0x60, &descriptor, 0, 0, 0, 0, -1, 0xFF, 1);
+        break;
+    }
+    case 5:
+    case 6:
+    case 7: {
+        const s32 modes[3] = { 0xC, 0xD, 0xE };
+
+        parameters.mode = modes[index - 5];
+        func_151407D0(&parameters, 0x60, &descriptor, 0, 0, 0, 0, -1, 0xFF, 1);
+        break;
+    }
+    case 13:
+    case 14:
+    case 15:
+    case 16:
+    case 17:
+    case 18: {
+        s32 result;
+        Game40490ObjectExtra extra;
+        u8 objectIds[6] = { 2, 3, 4, 5, 6, 7 };
+
+        extra.object = func_151149AC(objectIds[index - 13]);
+        if (extra.object == NULL) {
+            return 1;
+        }
+        extra.offset = -80.0f;
+        extra.speed = fabsf(-0.0125f);
+        extra.position[0] = extra.object->position[0];
+        extra.position[1] = extra.object->position[1];
+        extra.position[2] = extra.object->position[2];
+        parameters.mode = 0;
+        result = func_151407D0(&parameters, 0x78, &descriptor, 0x25, 0, 0, 0, -1, 0xFF, 1);
+        if (result != 0) {
+            func_10022EC0((void *)(result + 0x170), &extra, 0x18);
+        }
+        break;
+    }
+    case 19:
+        parameters.mode = 0x11;
+        descriptor.flags &= ~2;
+        func_151407D0(&parameters, 0x60, &descriptor, 0, 0, 0, 0, -1, 0xFF, 1);
+        break;
+    default:
+        func_151407D0(&parameters, 0x60, &descriptor, 0, 0, 0, 0, -1, 0xFF, 1);
+        break;
+    }
+    return 1;
+}
 s32 func_1501370C(u8 *arg0) {
     Game40490SimpleCallback callback;
     s32 index;
@@ -1067,24 +1312,6 @@ s32 func_150156F4(u8 *arg0) {
     return 1;
 }
 
-/*
- * This unit's .data section, 0x80082E30-0x80082F78 plus end-of-object padding to 0x80082F80:
- * the object-type dispatch table func_15013000 indexes by the type byte, the six-byte
- * initializer func_150130B4 copies into its frame, and the sub-type callback tables of
- * func_1501370C, func_1501396C, func_15013C38 (six entries, bounds-checked),
- * func_15013FC4 and func_15015300 (two entries, bounds-checked).
- * Evidence: docs/evidence/data-layout/game_unit_data.md
- */
-s32 func_150130B4(u8 *);
-Game40490DispatchCallback D_80082E30[] = {
-    NULL, NULL, NULL, (Game40490DispatchCallback)func_1501396C, NULL, NULL, NULL, NULL, NULL, NULL,
-    NULL, NULL, (Game40490DispatchCallback)func_1501370C, NULL, NULL, NULL, NULL,
-    (Game40490DispatchCallback)func_150130B4, (Game40490DispatchCallback)func_15014144,
-    (Game40490DispatchCallback)func_150142EC, (Game40490DispatchCallback)func_150144B8,
-    (Game40490DispatchCallback)func_1501474C, (Game40490DispatchCallback)func_15014B60,
-    (Game40490DispatchCallback)func_15014F6C, NULL, NULL,
-};
-u8 D_80082E98[6] = { 2, 3, 4, 5, 6, 7 };
 Game40490SimpleCallback D_80082EA0[] = {
     NULL, NULL, NULL, NULL, NULL, func_1501374C, func_15013778, NULL,
     (Game40490SimpleCallback)func_151C71A0, func_15013FC4, (Game40490SimpleCallback)func_15013F9C,

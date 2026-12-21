@@ -4,11 +4,6 @@
 /*
  * Reviewed source unit: src/game/game_1CDEC0.c
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_pointer_selected_segments_continued.md
- *
- * TODO: Implement these source-unit functions:
- * - func_151A0C0C
- *
- * Unmatched members use generated GLOBAL_ASM placeholders below.
  */
 
 void *func_10022EC0(void *, const void *, u32);
@@ -122,7 +117,6 @@ extern u8 D_800918A0[];
 extern f32 D_800A8D14;
 extern f32 D_800A8D18;
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_151A0C0C CURRENT (739) */
 s32 func_151A0C0C(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4,
                   s32 arg5, s32 arg6, s32 arg7, s32 arg8, s32 arg9,
                   s32 arg10, s32 arg11, s32 arg12, s32 arg13, u8 arg14) {
@@ -148,6 +142,11 @@ s32 func_151A0C0C(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4,
     particle.acceleration = (func_150ADA20() % 41U) - 0x82;
     particle.field2A = (func_150ADA20() % 3U) + 6;
     particle.lifetime = particle.initialLifetime = (func_150ADA20() % 451U) + 0xFA;
+    particle.x = (s32)arg2;
+    particle.y = (s32)arg3;
+    particle.z = (s32)arg4;
+    particle.fractionY = particle.fractionX = particle.fractionZ = (s32)(arg2 * 256.0f);
+    particle.green = particle.red = particle.blue = D_8008F8D0[arg11];
     particle.field30 = 0;
     particle.field31 = 0;
     particle.field32 = 0;
@@ -156,11 +155,6 @@ s32 func_151A0C0C(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4,
     particle.field34 = 0;
     particle.fieldC = 0;
     particle.fieldE = 0;
-    particle.x = (s32)arg2;
-    particle.y = (s32)arg3;
-    particle.z = (s32)arg4;
-    particle.fractionX = particle.fractionY = particle.fractionZ = (s32)(arg2 * 256.0f);
-    particle.red = particle.green = particle.blue = D_8008F8D0[arg11];
     switch (arg11) {
         case 0:
             particle.descriptor = D_800918A0;
@@ -170,11 +164,9 @@ s32 func_151A0C0C(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4,
             break;
     }
     particle.field28 = 0xC8;
-    func_15167D84(&particle, 0, 0, -1, (u8)arg14, 1);
+    func_15167D84(&particle, 0, 0, -1, arg14, 1);
     return 1;
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_151A0C0C */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_1CDEC0/func_151A0C0C.s")
 
 /*
  * This unit's complete .data section, 0x8008F8D0-0x8008F8D2 plus end-of-object padding to 0x8008F8E0.

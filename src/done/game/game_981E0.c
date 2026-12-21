@@ -4,12 +4,6 @@
 /*
  * Reviewed source unit: src/game/game_981E0.c
  * Boundary evidence: docs/evidence/boundaries/game/mapping/game_dispatcher_callback_groups.md
- *
- * TODO: Implement these source-unit functions:
- * - func_1506E46C
- * - func_1507490C
- *
- * Unmatched members use generated GLOBAL_ASM placeholders below.
  */
 
 typedef struct {
@@ -1753,84 +1747,70 @@ void func_1506E2CC(void) {
     }
 }
 s32 func_10010894(s32);
-s32 func_100107F8(u8 *, s32 *);
-s32 func_151F2CDC(u8 *, s32 *);
+s32 func_100107F8(u8 *);
+s32 func_151F2CDC(void);
 extern u8 *D_800BE5A8[];
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_1506E46C CURRENT (2114) */
 s32 func_1506E46C(u8 *arg0, s32 *arg1, s32 arg2) {
-    s32 temp_t4;
-    s32 sp28;
-    u32 sp18;
-    s32 temp_t8;
-    s32 temp_v0;
-    s32 temp_t9;
-    u32 temp_v1_2;
-    s32 var_a3;
+    u32 id;
+    u32 value;
+    s32 entry;
+    u8 chance;
 
-    var_a3 = *arg1;
-    temp_v0 = var_a3 & 0x7FFF;
-    if (var_a3 & 0x200000) {
+    value = *arg1;
+    id = value & 0x7FFF;
+    // RULE-EXCEPTION: empty test, the reference masks the id before the flag test and keeps it in $v1 across the three
+    // switch calls (andi $v1,$a3,0x7FFF at 0x1506E48C, sw $v1,0x18($sp) in each arm) with nothing guarded; without it
+    // the mask sinks below the switch and scores 2030
+    if (id == 0) {
+    }
+    if (value & 0x200000) {
         switch (arg2) {
         case 0:
-            sp18 = temp_v0;
-            sp28 = var_a3;
-            if (func_100107F8(arg0, arg1) != 0) {
+            if (func_100107F8(arg0) != 0) {
                 return 0;
             }
-            goto block_11;
+            break;
         case 1:
-            sp18 = temp_v0;
-            sp28 = var_a3;
             if (func_10010894((s32)arg0) != 0) {
                 return 0;
             }
-            goto block_11;
+            break;
         case 2:
-            sp18 = temp_v0;
-            sp28 = var_a3;
-            if (func_151F2CDC(arg0, arg1) == 1) {
+            if (func_151F2CDC() == 1) {
                 return 0;
             }
-            goto block_11;
+            break;
         }
     }
-block_11:
-        if (temp_v0 >= 0x7D0U) {
-            temp_t4 = var_a3 & 0xFF200000;
-            temp_v0 = *(s32 *)(D_800BE5A8[arg0[0x288]] + (temp_v0 * 4) - 0x1F40);
-            if (temp_v0 == 0) {
-                return 0;
-            }
-            if (temp_t4 != 0) {
-                var_a3 = temp_t4 | (temp_v0 & 0xFFFFFF);
-            } else {
-                var_a3 = temp_t4 | temp_v0;
-            }
-            goto block_17;
-        }
-block_17:
-        temp_v1_2 = (u32)var_a3 >> 16;
-        if (temp_v1_2 != 0) {
-            sp18 = temp_v1_2;
-            sp28 = var_a3;
-            temp_t8 = temp_v1_2 & 0x1F;
-            if ((u32)((u32)var_a3 >> 24) >= (u32)(func_150ADA20() & 0xFF)) {
-                temp_t9 = var_a3 & 0x7FFF;
-                var_a3 = temp_t9;
-                if (temp_t8 != 0) {
-                    var_a3 = func_1000F568(temp_t9, temp_t8);
-                }
-                goto block_22;
-            }
+    if (id >= 2000) {
+        entry = ((s32 *)D_800BE5A8[arg0[0x288]])[id - 2000];
+        if (entry == 0) {
             return 0;
         }
-block_22:
-        *arg1 = var_a3;
-        return 1;
+        value &= 0xFF200000;
+        if (value != 0) {
+            value |= entry & 0xFFFFFF;
+        } else {
+            value |= entry;
+        }
+    }
+    if ((value >> 16) != 0) {
+        chance = func_150ADA20();
+        if ((value >> 24) >= chance) {
+            u8 shift = (value >> 16) & 0x1F;
+
+            value &= 0x7FFF;
+            if (shift) {
+                value = func_1000F568(value, shift);
+            }
+        } else {
+            return 0;
+        }
+    }
+    *arg1 = value;
+    return 1;
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_1506E46C */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_981E0/func_1506E46C.s")
 extern void func_1506BA4C(s32 arg0, s32 arg1);
 extern s32 func_1506E46C(u8 *arg0, s32 *arg1, s32 arg2);
 
@@ -3827,12 +3807,28 @@ void func_15072A7C(void) {
 void func_15072AF8(void) {
     func_1505E650(D_800D154C, (*(u16 *)((u8 *)D_800D154C + 0x84) + 1) & 0xFFFF, 1.0f, 6.0f, 0.0f, 0.0f, 0);
 }
+typedef struct Game981E0ModelState {
+    u8 unk_00[0x38];
+    s32 unk_38;
+    u8 unk_3C[0x15B];
+    u8 unk_197;
+} Game981E0ModelState;
+
+typedef struct Game981E0ModelActor {
+    u8 unk_00[0x84];
+    u16 unk_84;
+    u8 unk_86[0x296];
+    Game981E0ModelState *unk_31C;
+} Game981E0ModelActor;
+
 void func_15072B44(void) {
     s32 model;
     s32 next;
+    Game981E0ModelActor *actor;
 
+    actor = (Game981E0ModelActor *)D_800D154C;
     next = -1;
-    model = *(u16 *)(D_800D154C + 0x84);
+    model = actor->unk_84;
     switch (model) {
     case 0x26F:
     case 0x270:
@@ -3884,21 +3880,21 @@ void func_15072B44(void) {
         next = 0x3E;
         break;
     case 0x10C:
-        if ((*(u8 **)(D_800D154C + 0x31C))[0x197] != 0) {
+        if (actor->unk_31C->unk_197 != 0) {
             next = 0x10A;
         } else {
             func_1507F640();
         }
         break;
     case 0x156:
-        if ((*(u8 **)(D_800D154C + 0x31C))[0x197] != 0) {
+        if (actor->unk_31C->unk_197 != 0) {
             next = 0x157;
         } else {
             func_1507F640();
         }
         break;
     case 0x167:
-        if ((*(u8 **)(D_800D154C + 0x31C))[0x197] != 0) {
+        if (actor->unk_31C->unk_197 != 0) {
             next = 0x165;
         } else {
             func_1507F640();
@@ -3906,7 +3902,7 @@ void func_15072B44(void) {
         break;
     default:
         if (model == 0xBE || (model == 0xC1 &&
-            !(*(s32 *)(*(u8 **)(D_800D154C + 0x31C) + 0x38) & 0x2000))) {
+            !(actor->unk_31C->unk_38 & 0x2000))) {
             next = 0xBF;
         }
         break;

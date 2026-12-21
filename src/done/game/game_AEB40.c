@@ -5,11 +5,6 @@
 /*
  * Reviewed source unit: src/game/game_AEB40.c
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_core_state_groups.md
- *
- * TODO: Implement these source-unit functions:
- * - func_15084558
- *
- * Unmatched members use generated GLOBAL_ASM placeholders below.
  */
 
 typedef struct GameAEB40NestedState {
@@ -200,7 +195,7 @@ s32 func_15081C20(void *arg0, void *arg1, GameAEB40State *arg2, s32 arg3, s32 ar
 extern s32 (*D_80086C90[])(GameAEB40State *, void *, s32);
 extern f32 D_8009CBE0;
 extern u8 *D_800DBEF4;
-extern s32 D_800CC2D0;
+extern GameAEB40State D_800CC2D0[];
 
 typedef struct {
     f32 x;
@@ -623,7 +618,7 @@ extern u16 *D_800D2110;
 extern GameAEB40Block2138 D_800D2138;
 extern u8 D_800D9C10[];
 extern GameAEB40Config *D_800D20FC;
-extern s32 D_800CC2D0;
+extern GameAEB40State D_800CC2D0[];
 extern s32 D_80082FA0;
 
 s32 func_150825C0(s32 arg0, s32 arg1) {
@@ -1122,7 +1117,7 @@ s32 func_15083568(s32 arg0, s32 arg1, f32 arg2, s32 arg3) {
 void func_150302F0(void *, s32);
 u8 *func_1505F0AC(s32);
 void func_15060F28(u8 *, s32);
-extern s32 D_800CC2D0;
+extern GameAEB40State D_800CC2D0[];
 
 void func_150836CC(void *arg0, s32 arg1) {
     s32 var_s1;
@@ -1391,7 +1386,7 @@ s32 func_15083E0C(u8 arg0) {
     }
     return -1;
 }
-extern s32 D_800CC2D0;
+extern GameAEB40State D_800CC2D0[];
 extern u8 D_800CC30B;
 extern s32 D_800CC5FC;
 
@@ -1609,49 +1604,53 @@ void func_15084488(u8 *spawnRecord, s32 arg1, s32 arg2) {
         }
     }
 }
-extern s32 D_800C5C08[];
+extern void *D_800C5C08[];
 extern s32 D_800C6070[];
 extern s32 D_800C6360[];
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_15084558 CURRENT (2213) */
 void func_15084558(GameAEB40State *arg0) {
-    void *route;
-    s32 pad0;
-    s32 pad1;
-    s32 pad2;
+    GameAEB40State *other;
+    u8 *entries;
+    u8 n;
+    s32 self;
     s32 count;
     u8 *list;
     s32 model;
     s32 i;
     s32 j;
     s32 k;
-    s32 n;
     s32 freeShared;
     s32 freeRoute;
     s32 freeDefaults;
-    u8 *other;
-    u8 *entries;
-    void *resource;
+    s32 duplicate;
+    u8 *route;
+    u8 *defaults;
 
     model = arg0->id;
     if (model != 0xFF && D_800D19A0[model] != NULL) {
         count = arg0->field_2C9;
         list = arg0->field_2C4;
         func_1508434C(arg0);
+        self = arg0 - D_800CC2D0;
         for (i = 0; i < count; i++) {
             freeShared = 1;
             freeRoute = 1;
             freeDefaults = 1;
+            // RULE-EXCEPTION: compiler-deleted statement, the reference keeps the j < i counting loop with no body
+            // (0x15084604..0x15084648) and one more named home (frame 0x90); without the flag the frame is 0x88
+            // (score 110), without the loop the score is 3422
+            duplicate = 0;
             for (j = 0; j < i; j++) {
                 if (list[j] == list[i]) {
+                    duplicate = 1;
                 }
             }
             for (j = 0; j < 25; j++) {
-                if (j != ((u8 *)arg0 - (u8 *)&D_800CC2D0) / 0x32C) {
-                    other = (u8 *)&D_800CC2D0 + j * 0x32C;
-                    if (*(s32 *)other != 0 && other[4] != 0xFF && other[5] != 2) {
-                        n = other[0x2C9];
-                        entries = *(u8 **)(other + 0x2C4);
+                if (j != self) {
+                    other = &D_800CC2D0[j];
+                    if (other->unk_00 != 0 && other->id != 0xFF && other->unk_05 != 2) {
+                        n = other->field_2C9;
+                        entries = other->field_2C4;
                         for (k = 0; k < n; k++) {
                             if (entries[k] == list[i]) {
                                 freeShared = 0;
@@ -1667,9 +1666,9 @@ void func_15084558(GameAEB40State *arg0) {
                 }
             }
             if (freeRoute) {
-                route = D_800D1588[list[i]];
-                if (route != NULL) {
-                    func_100043B4((s32)((u8 *)route - 0x10), 3);
+                if (D_800D1588[list[i]] != NULL) {
+                    route = D_800D1588[list[i]];
+                    func_100043B4((s32)(route - 0x10), 3);
                     for (k = 0; k < 187; k++) {
                         if (route == D_800D1588[k]) {
                             D_800D1588[k] = NULL;
@@ -1678,16 +1677,18 @@ void func_15084558(GameAEB40State *arg0) {
                 }
             }
             if (freeDefaults) {
-                if (D_800D1C90[list[i]] != NULL) {
-                    func_100043B4((s32)(D_800D1C90[list[i]] - 0x10), 3);
+                defaults = D_800D1C90[list[i]];
+                if (defaults != NULL) {
+                    defaults -= 0x10;
+                    func_100043B4((s32)defaults, 3);
                     D_800D1C90[list[i]] = NULL;
                 }
             }
             if (freeShared) {
                 if (D_800D19A0[list[i]] != NULL) {
-                    if (D_800C5C08[model] != 0) {
-                        func_10004074(D_800C5C08[model]);
-                        D_800C5C08[model] = 0;
+                    if (D_800C5C08[model] != NULL) {
+                        func_10004074((s32)D_800C5C08[model]);
+                        D_800C5C08[model] = NULL;
                         func_10004074(D_800C6070[model]);
                         D_800C6070[model] = 0;
                     }
@@ -1700,8 +1701,6 @@ void func_15084558(GameAEB40State *arg0) {
         }
     }
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_15084558 */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_AEB40/func_15084558.s")
 /* Semantic role: actor_get_override_or_base_representation_model.
  * Override selector zero uses the first model, not the applied ordinal at +1C8.
  * Nonzero selectors are one-based; no sentinel or bounds normalization occurs.
@@ -1741,7 +1740,7 @@ void func_10004074(s32);
 void func_1510D720(s32);
 extern u8 *D_800C5338[];
 extern u16 D_800C5628[];
-extern s32 D_800C5C08[];
+extern void *D_800C5C08[];
 extern u8 D_800D2040[];
 
 void func_15084A18(void) {

@@ -10,7 +10,6 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_state_lifecycle_groups.md
  *
  * TODO: Implement these source-unit functions:
- * - func_1516D738
  * - func_151700D8
  *
  * Unmatched members use generated GLOBAL_ASM placeholders below.
@@ -169,6 +168,8 @@ typedef struct Game19A8B0Sprite {
     u8 alpha;
     u8 padB[2];
     u8 flags;
+    u8 unk_E[2];
+    s32 unk_10;
 } Game19A8B0Sprite;
 
 extern Game19A8B0Resource *D_8008CA4C[];
@@ -185,50 +186,55 @@ s32 func_15142E24(s32, s32, s32, s32, s32, s32, s32, u8, s32, u8 *, s32);
 void *func_15142FBC(void *, s32, s32, u8 *);
 void *func_15095760(void *, Game19A8B0Sprite *);
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_1516D738 CURRENT (2078) */
 Game19A8B0Command *func_1516D738(Game19A8B0Command *arg0, Game19A8B0Motion *arg1, s32 arg2) {
-    struct {
-        s32 renderFlags;
-        u8 pad4[0x18];
-        s32 sync;
-        Game19A8B0Resource *resource;
-        u8 pad24[4];
-        Game19A8B0Sprite sprite;
-        u8 pad36[6];
-    } local;
-    s16 mode;
-    u8 red;
-    u8 green;
-    u8 blue;
+    Game19A8B0Sprite sprite;
+    Game19A8B0Resource *resources[2];
+    s32 sync;
+    s32 frame;
+    Game19A8B0Resource *resource;
+    s32 mode;
+    s32 red;
+    s32 green;
+    s32 blue;
+    s32 renderFlags;
 
-    local.sync = 0;
+    sync = 0;
     D_800D2DAB = 0;
-    local.resource = D_8008CA4C[arg1->pad1A[0]];
-    arg0 = (Game19A8B0Command *)func_15142E24((s32)arg0, (s32)local.resource, arg1->pad1A[1] << 8,
-        2, 0x100, 0x100, 0, 6, (s32)&local.sprite, (u8 *)&local.sync, 3);
-    mode = local.resource->type == 5 ? 2 : 1;
+    resource = D_8008CA4C[arg1->pad1A[0]];
+    resources[0] = resource;
+    frame = arg1->pad1A[1];
+    // RULE-EXCEPTION: empty test, compiler-deleted; uopt drops both branches but keeps the shared index
+    // load as a register candidate in $v1, which as1 then deletes as dead: the reference colours frame
+    // $t0 (0x1516D77C lbu $t0,0x1B($s0)) with $v0 holding the resource and $v1 never appearing, and its
+    // frame is 0x98 where the named locals alone give 0x90; without the test the score is 854; any
+    // upper bound, and two equality tests on the index, also score 0
+    if (arg1->pad1A[0] < 0 || arg1->pad1A[0] > 1) {
+    }
+    arg0 = (Game19A8B0Command *)func_15142E24((s32)arg0, (s32)resources[0], frame << 8,
+        2, 0x100, 0x100, 0, 6, (s32)&sprite, (u8 *)&sync, 3);
+    mode = resources[0]->type == 5 ? 2 : 1;
     if (mode != D_800DD1BC) {
-        if (local.sync == 0) {
+        if (sync == 0) {
             { Game19A8B0Command *command = arg0++; command->word0 = _SHIFTL(0xE7, 24, 8); command->word1 = 0; }
-            local.sync = 1;
+            sync = 1;
         }
         D_800DD1BC = mode;
         if (mode == 1) {
-            local.renderFlags = 0;
+            renderFlags = 0;
             { Game19A8B0Command *command = arg0++; command->word0 = 0xFC30B261; command->word1 = 0x5566FF7F; }
         } else {
-            local.renderFlags = 0x100000;
+            renderFlags = 0x100000;
             { Game19A8B0Command *command = arg0++; command->word0 = 0xFC30B5FF; command->word1 = 0x5FFEFE38; }
         }
     }
-    arg0 = func_15142FBC(arg0, local.renderFlags | D_800D2C9C | 0x2C00, 0x5049DC, (u8 *)&local.sync);
-    local.sprite.x = arg1->x;
-    local.sprite.y = arg1->y;
-    local.sprite.z = arg1->z;
-    local.sprite.scaleX = arg1->scaleX;
-    local.sprite.scaleY = arg1->scaleY;
-    local.sprite.alpha = arg1->alpha;
-    local.sprite.flags = 0;
+    arg0 = func_15142FBC(arg0, renderFlags | D_800D2C9C | 0x2000 | 0xC00, 0x5049DC, (u8 *)&sync);
+    sprite.x = arg1->x;
+    sprite.y = arg1->y;
+    sprite.z = arg1->z;
+    sprite.scaleX = arg1->scaleX;
+    sprite.scaleY = arg1->scaleY;
+    sprite.alpha = arg1->alpha;
+    sprite.flags = 0;
     D_800D2DA8 = arg1->pad1A[2];
     D_800D2DA9 = arg1->pad1A[3];
     D_800D2DAA = arg1->pad1A[4];
@@ -239,15 +245,13 @@ Game19A8B0Command *func_1516D738(Game19A8B0Command *arg0, Game19A8B0Motion *arg1
         D_800DD1C8 = red;
         D_800DD1CA = green;
         D_800DD1CC = blue;
-        if (local.sync == 0) {
+        if (sync == 0) {
             { Game19A8B0Command *command = arg0++; command->word0 = _SHIFTL(0xE7, 24, 8); command->word1 = 0; }
         }
         { Game19A8B0Command *command = arg0++; command->word0 = 0xFB000000; command->word1 = _SHIFTL(red, 24, 8) | _SHIFTL(green, 16, 8) | _SHIFTL(blue, 8, 8) | _SHIFTL(0, 0, 8); }
     }
-    return func_15095760(arg0, &local.sprite, green, blue);
+    return func_15095760(arg0, &sprite);
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_1516D738 */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_19A8B0/func_1516D738.s")
 
 typedef struct Game19A8B0Emitter {
     u8 type;

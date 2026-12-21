@@ -4,11 +4,6 @@
 /*
  * Reviewed source unit: src/game/game_33990.c
  * Boundary evidence: docs/evidence/boundaries/game/mapping/game_early_callback_state_groups.md
- *
- * TODO: Implement these source-unit functions:
- * - func_1500707C
- *
- * Unmatched members use generated GLOBAL_ASM placeholders below.
  */
 
 extern void func_15017790(void);
@@ -300,31 +295,41 @@ void func_15006BEC(s32 slot) {
     }
 }
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_1500707C CURRENT (275) */
 void func_1500707C(s32 arg0) {
-    s32 index;
-    u32 buffer;
-    u16 offset;
-    u8 *bytes;
+    s32 i;
+    u8 *buffer;
+    s8 *flags;
+    s32 id;
+    s32 next;
+    s32 result;
+    s32 status;
 
-    buffer = (u32)&D_800BE358;
-    bytes = (u8 *)buffer;
-    for (index = 0; index < 8; index++) {
-        ((u8 *)buffer)[index] = 0xFF;
+    buffer = (u8 *)&D_800BE358;
+    for (i = 0; i < 8; i++) {
+        buffer[i] = 0xFF;
     }
     func_10024F10();
+    flags = D_800BE3D8;
+    i = 0;
     if (D_8002AC5C == 0) {
-        for (index = 0; index < 4; index++) {
-            if (arg0 == D_800BE3D8[index]) {
-                offset = index * 0x10 + 4;
-                func_151DD4E0(D_800BE900, offset, bytes);
-                func_151DD4E0(D_800BE900, index * 0x10 + 5, bytes);
+        do {
+            id = i * 16 + 4;
+            result = 0;
+            status = 0;
+            if (arg0 == *flags) {
+                next = id + 1;
+                result = func_151DD4E0(D_800BE900, id, buffer);
+                func_151DD4E0(D_800BE900, next, buffer);
+                status = result;
             }
-        }
+            // RULE-EXCEPTION: empty test, the reference keeps the first call result in s1 across the second call (move s1,v0 at +0xa0) and never consumes it; result and status are read only here; without the test and status the move is dropped (score 210)
+            if (status != result) {
+            }
+            i++;
+            flags++;
+        } while (i != 4);
     }
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_1500707C */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_33990/func_1500707C.s")
 typedef struct Game33990Slot {
     s8 f0;
     s8 f1;

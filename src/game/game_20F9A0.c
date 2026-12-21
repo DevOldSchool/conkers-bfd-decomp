@@ -6,7 +6,6 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_extended_code_selected_groups.md
  *
  * TODO: Implement these source-unit functions:
- * - func_151E2834
  * - func_151E3344
  * - func_151E565C
  * - func_151E6C1C
@@ -22,7 +21,7 @@ extern u8 D_800BE740;
 extern s8 D_800E0BCE[];
 s8 D_800E0BE0[23];
 extern s8 D_800E0C00[];
-extern s8 D_80087270;
+extern s8 D_80087270[];
 
 s32 func_151E24F0(s32 *arg0) {
     s32 count;
@@ -74,7 +73,7 @@ s32 func_151E24F0(s32 *arg0) {
                             D_8008FE44[slot] = i;
                             D_800E0C00[slot] = D_800E0C00[old];
                             D_800E0BCE[old] = slot;
-                            (&D_80087270)[slot] = 10;
+                            D_80087270[slot] = 10;
                             slot++;
                         }
                     }
@@ -94,7 +93,291 @@ s32 func_151E24F0(s32 *arg0) {
 }
 
 
-#pragma GLOBAL_ASM("asm/nonmatchings/game_20F9A0/func_151E2834.s")
+typedef struct Game20F9A0SpawnConfig {
+    f32 scale;
+    s8 yOffset;
+    u8 model, appearance, pad7;
+} Game20F9A0SpawnConfig;
+
+void func_15017790(void);
+void func_151E7EF8(void);
+void func_1501C730(s32, s32, s32, s32, s32);
+void func_100226F0(void *, u32);
+typedef struct Game20F9A0MenuState {
+    u8 unk_00[0x20];
+    u16 unk_20;
+    u8 unk_22[0xA];
+    s8 unk_2C;
+    u8 unk_2D[0x12];
+    s8 unk_3F;
+    u8 unk_40[2];
+    s8 unk_42;
+    u8 unk_43[3];
+    u8 unk_46[0x20];
+    u8 unk_66[0x30];
+} Game20F9A0MenuState;
+typedef struct Game20F9A0ModeEntry {
+    s8 unk_00;
+    s8 unk_01;
+    s16 unk_02;
+    s8 unk_04;
+    s8 unk_05;
+    s8 unk_06;
+    s8 unk_07;
+    s8 unk_08;
+    s8 unk_09;
+} Game20F9A0ModeEntry;
+extern Game20F9A0SpawnConfig D_800AB57C[];
+extern s8 D_800AB68C[];
+extern s8 D_8008FD9C;
+extern s8 D_8008FD70;
+extern s8 D_80087260;
+extern s8 D_80087264;
+extern s8 D_80087268;
+extern s32 D_8008FD78;
+extern s8 D_8008FD7C;
+extern s8 D_8008FD88;
+extern s8 D_8008FD8C;
+extern s8 D_8008FD90;
+extern s8 D_8008FD94;
+extern s8 D_8008FDA8;
+extern u16 D_8008FDBC;
+extern u16 D_8008FDC0;
+extern s8 D_8008FDC8;
+extern s8 D_8008FF37[];
+extern s32 D_800AB754[];
+extern s16 D_800AB77C[];
+extern s16 D_800AB790[];
+extern s32 D_800BE3E4;
+extern s8 D_800BE618;
+extern s8 D_800BEAC0;
+extern u8 D_800BEAC1;
+extern s8 D_800D2130;
+extern s16 D_800D2132;
+extern s8 D_800D23A8;
+extern u8 D_800D2E40;
+extern s16 D_800E0AA0[];
+extern u8 D_800E0AA8;
+extern s8 D_800E0AA9;
+extern s8 D_800E0AAA;
+extern s8 D_800E0AB0[];
+extern s8 D_800E0AC0[4];
+extern u8 D_800E0AD0[];
+extern u8 D_800E0B8C;
+extern s8 D_800E0B90[];
+extern u8 D_800E0B94;
+extern u8 D_800E0B99;
+extern u8 D_800E0BB8[];
+extern s8 D_800E0BD0;
+extern s16 D_800E0C10[];
+extern s32 D_800E0C18[];
+extern s8 D_800E0C20;
+extern u8 D_80084060[4];
+
+void func_151E2834(void) {
+    s32 i;
+    // RULE-EXCEPTION: frame, the reference keeps an untouched home at 0x48(sp); passing D_8008FF37[D_8008FD88] directly gives frame 0x48 not 0x50 (score 124)
+    s32 tableValue;
+    s32 flags;
+    s32 value;
+    s32 count;
+    s32 mask;
+    s32 slot;
+    Game20F9A0ModeEntry *mode;
+    s32 used;
+
+    mode = (Game20F9A0ModeEntry *)&D_800AB68C[((Game20F9A0MenuState *)D_8008FDD4)->unk_42 * 10];
+    if (D_800E0BE0[3] < 3) {
+        D_800E0BE0[3] = 0;
+    }
+    if (D_8008FD9C) {
+        if (D_8008FD70) {
+            for (slot = D_8008FD70; slot < 0x10 - D_8008FD70; slot++) {
+                i = slot + D_8008FD70;
+                D_8008FE44[slot] = D_8008FE44[i];
+                D_800E0C00[slot] = D_800E0C00[i];
+            }
+        }
+    }
+    D_8008FD9C = 0;
+    D_8008FD70 = 0;
+    func_15017790();
+    D_800BE3E4 = 0;
+    func_100226F0(((Game20F9A0MenuState *)D_8008FDD4)->unk_66, 0x30);
+    func_100226F0(((Game20F9A0MenuState *)D_8008FDD4)->unk_46, 0x20);
+    func_100226F0(D_800E0AD0, 0x20);
+    D_800BEAC1 = 0;
+    D_800BEAC0 = 0;
+    D_800E0B94 = 0;
+    D_8008FDA8 = -1;
+    D_80084060[1] = 0xFF;
+    D_80084060[2] = 0xFF;
+    D_80084060[3] = 0xFF;
+    value = mode->unk_02;
+    D_8008FDC8 = mode->unk_05 < 0;
+    flags = D_800AB754[mode->unk_04];
+    D_8008FDC0 = D_800AB77C[mode->unk_04];
+    D_8008FDBC = D_800AB790[mode->unk_04] | 1;
+    if (flags & 0x80000) {
+        D_800D23A8 = D_800E0BE0[0x13];
+    } else {
+        D_800D23A8 = 0;
+    }
+    if (flags & 8) {
+        D_8008FD78 = D_800E0BE0[3] * 3600;
+    } else {
+        D_8008FD78 = 0;
+    }
+    if (flags & 0x10000) {
+        D_800E0BD0 = D_800E0BE0[0x10];
+    } else {
+        D_800E0BD0 = 2;
+    }
+    if ((flags & 4) && D_8008FD78 == 0) {
+        D_8008FDC0 |= 2;
+        D_8008FDBC = (u16)D_8008FDBC & 0xFFFE;
+    }
+    if (D_8008FDC0 & 0x80) {
+        D_8008FDC0 |= 0x1000;
+    }
+    if ((flags & 0x20000) && D_800E0BE0[0x11] != 0) {
+        D_8008FDC0 |= 0x20;
+    }
+    if ((D_8008FDC0 & 0x100) && D_8008FD78 != 0) {
+        D_8008FDC0 &= 0xFEFF;
+        D_8008FDC0 |= 0x200;
+    }
+    D_80087260 = D_800E0BE0[2];
+    D_800D2130 = 3;
+    D_80087264 = 0;
+    D_800D2132 = 0;
+    D_80087268 = D_800E0BE0[4];
+    if (D_800E0BE0[3] >= 3) {
+        D_80087260 = 99;
+    }
+    if (mode->unk_08 == 8) {
+        // RULE-EXCEPTION: loop form, the reference's unrolled fill stores -4..-1(v1) in order from 0x151E2B8C and keeps mask in ra; a for loop scores 1256
+        i = 0;
+        do {
+            D_80087270[i] = 8;
+            i++;
+        } while (i < 16);
+        D_8008FD70 = func_151E24F0(NULL);
+    }
+    mask = 1;
+    D_8008FD88 = 1;
+    if (D_8008FE44[1] != -1) {
+        mask |= 2;
+        D_80084060[1] = D_8008FE44[1];
+        D_8008FD88++;
+    }
+    if (D_8008FE44[2] != -1) {
+        mask |= 4;
+        D_8008FD88++;
+        D_80084060[2] = D_8008FE44[2];
+    }
+    if (D_8008FE44[3] != -1) {
+        mask |= 8;
+        D_80084060[3] = D_8008FE44[3];
+        D_8008FD88++;
+    }
+    for (i = 4; i < 16; i++) {
+        // RULE-EXCEPTION: loop form, with the test wrapped around the body the -1 constant takes s0 and the frame is 0x58 not 0x50 (score 2129)
+        if (D_8008FE44[i] == -1) {
+            continue;
+        }
+        mask |= 1 << i;
+        D_8008FD88++;
+    }
+    if (mode->unk_08 != 8) {
+        if (D_800E0B8C != 0) {
+            for (i = 0; D_8008FE44[i] >= 0 && i != 4; i++) {
+                D_80087270[i] = D_800AB57C[D_800E0B90[i]].appearance;
+            }
+            count = i;
+        } else {
+            count = 0;
+        }
+        for (i = count; i < 16; i++) {
+            D_80087270[i] = mode->unk_08;
+            // RULE-EXCEPTION: loop form, as one else-if chain the -1 constant takes s0 and the frame is 0x58 not 0x50 (score 2129); a continue on the first arm alone also scores 0
+            if (((Game20F9A0MenuState *)D_8008FDD4)->unk_42 == 7) {
+                if (D_8008FE44[i] < -1) {
+                    D_80087270[i] = 0xB;
+                }
+                continue;
+            }
+            if (((Game20F9A0MenuState *)D_8008FDD4)->unk_42 == 2) {
+                if (D_800E0C00[i] == 0) {
+                    D_80087270[i] = 0xB;
+                }
+                continue;
+            }
+            if (((Game20F9A0MenuState *)D_8008FDD4)->unk_42 == 8) {
+                if (D_800E0C00[i] != 0) {
+                    D_80087270[i] = 3;
+                } else {
+                    D_80087270[i] = (func_150ADA20() & 0xF) + 0x11;
+                }
+                continue;
+            }
+            if (D_800E0C00[i] != 0 && mode->unk_08 == 4) {
+                D_80087270[i] = 3;
+            } else if (D_8008FE44[i] < -1 && mode->unk_08 == 0xB) {
+                D_80087270[i] = (i & 3) + 0xC;
+            }
+        }
+    }
+    D_800E0B99 = 2;
+    D_8008FD90 = 0;
+    D_800E0AA8 = 0;
+    D_8008FD8C = D_8008FD88;
+    for (i = 0; i < D_8008FD88; i++) {
+        if (D_8008FE44[i] >= 0) {
+            D_8008FD90++;
+            D_800E0AA8 |= 1 << D_800E0C00[i];
+        }
+    }
+    D_8008FD94 = D_8008FD90;
+    D_800BE618 = D_8008FD8C;
+    func_100226F0(D_800E0BB8, 0x10);
+    D_800E0AAA = -1;
+    D_800E0AA9 = 4;
+    for (i = 0; i < 16; i++) {
+        D_800E0AB0[i] = -1;
+        D_800E0AC0[i] = 0;
+    }
+    used = 0;
+    if (D_8008FDC8 != 0) {
+        slot = 0;
+        D_800E0AA9 = D_8008FD8C;
+        for (i = 0; i < D_8008FD88; i++) {
+            if (D_8008FE44[i] >= 0) {
+                D_800E0C00[i] = D_8008FE44[i];
+                used |= 1 << D_800E0C00[i];
+            } else {
+                while ((1 << slot) & used) {
+                    slot++;
+                }
+                D_800E0C00[i] = slot;
+                used |= 1 << slot;
+                slot++;
+            }
+        }
+    }
+    D_800E0C10[0] = -1;
+    D_800E0C10[1] = -1;
+    D_800E0C18[0] = -1;
+    D_800E0C18[1] = -1;
+    D_800E0AA0[0] = 0;
+    D_800E0AA0[1] = 0;
+    func_151E7EF8();
+    D_800E0C20 = 0;
+    D_800D2E40 = 0;
+    D_8008FD7C = D_80087270[0];
+    tableValue = D_8008FF37[D_8008FD88];
+    func_1501C730(6, value, 0, tableValue, mask);
+}
 void func_15017790(void);
 void func_1509CC94();
 void func_1509CDDC(s32);
@@ -106,7 +389,7 @@ void func_15085710(s16, s16, s32);
 void func_151E7EF8(void);
 void func_1501C730(s32, s32, s32, s32, s32);
 extern s8 D_80087260;
-extern s8 D_80087270;
+extern s8 D_80087270[];
 extern s8 D_8008FD70;
 extern s8 D_8008FD8C;
 extern s8 D_8008FD90;
@@ -167,7 +450,7 @@ void func_151E30C4(void) {
     if (D_800E9D00 & 0x200) {
         D_80087260 = 0x33;
     }
-    D_80087270 = 0;
+    D_80087270[0] = 0;
     D_800D18A8 = 0;
     D_800E0BB1 = 1;
     func_151E7EF8();
@@ -177,7 +460,7 @@ void func_151E30C4(void) {
 /* Call context: func_1501C730: unique active declaration in the allowed source */
 void func_1501C730(s32, s32, s32, s32, s32);
 extern s8 D_80087260;
-extern s8 D_80087270;
+extern s8 D_80087270[];
 extern s8 D_8008FD94;
 extern u16 D_8008FDBC;
 extern s8 D_800BE3DF;
@@ -206,7 +489,7 @@ void func_151E327C(void) {
     if (D_800E9D00 & 0x200) {
         D_80087260 = 0x33;
     }
-    D_80087270 = 0;
+    D_80087270[0] = 0;
     D_8008FD8C = 1;
     D_8008FD90 = 1;
     D_8008FD94 = 1;
@@ -282,16 +565,6 @@ extern s8 D_800E0A86;
 extern s32 D_800E0A90;
 
 
-typedef struct Game20F9A0MenuState {
-    u8 unk_00[0x20];
-    u16 unk_20;
-    u8 unk_22[0xA];
-    s8 unk_2C;
-    u8 unk_2D[0x12];
-    s8 unk_3F;
-    u8 unk_40[2];
-    s8 unk_42;
-} Game20F9A0MenuState;
 
 typedef struct Game20F9A0Player {
     u8 unk_00[0x2C];
@@ -775,7 +1048,7 @@ void func_151E53E8(s32 arg0) {
 
     D_800E0A90 = 0;
     D_8008FE2C = 0;
-    D_80087270 = 0;
+    D_80087270[0] = 0;
     if (D_800BE616 != 0) {
         D_800E0B94 = 7;
         D_8008FD74 = 8;
@@ -1272,12 +1545,6 @@ void func_151E7EF8(void) {
         *(s32 *)(u32)D_10003330 = 0;
     }
 }
-typedef struct Game20F9A0SpawnConfig {
-    f32 scale;
-    s8 yOffset;
-    u8 model, appearance, pad7;
-} Game20F9A0SpawnConfig;
-
 typedef struct Game20F9A0SpawnPosition {
     s16 x, y, z;
     u8 angle, pad7;
