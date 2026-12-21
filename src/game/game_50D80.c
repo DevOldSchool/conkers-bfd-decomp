@@ -1433,14 +1433,14 @@ typedef struct Game50D80Smoke {
     u8 unk_5A[2];
 } Game50D80Smoke;
 
-typedef struct Game50D80Command {
+typedef struct Game50D80CommandFields {
     s8 type;
     u8 pad1;
     s16 id;
     s8 mode;
     s8 variant;
     s16 value;
-} Game50D80Command;
+} Game50D80CommandFields;
 
 typedef struct Game50D80LinkTarget {
     u8 pad0[0x30];
@@ -1768,7 +1768,7 @@ typedef struct Game50D80Packet194 {
     s32 unk48;
 } Game50D80Packet194;
 
-s32 func_150265CC(Game50D80Command *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, struct127 *arg5, void *arg6, Vec3f *arg7, s32 arg8) {
+s32 func_150265CC(Game50D80CommandFields *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, struct127 *arg5, void *arg6, Vec3f *arg7, s32 arg8) {
     s32 spE0;
     s32 temp_t6;
     s32 id;
@@ -3359,7 +3359,7 @@ extern Game50D80DispatchEntry *D_800C35F0[];
 extern Game50D80DispatchState *D_800C3958[];
 extern u8 D_800C3C88;
 void *func_15083E90(u8);
-s32 func_1502460C(void *, s32, s32, s32, s32, void *, void *, void *, s32);
+s32 func_1502460C(Game50D80Command *, s32, s32, s32, s32, Game50D80Actor *, Game50D80Target *, void *, s32);
 s32 func_150265CC(void *, s32, s32, s32, s32, void *, void *, void *, s32);
 s32 func_15029BB8(Game50D80Record *, s32, s32, s32, s32, struct127 *, void *, f32 *, s32, s32);
 

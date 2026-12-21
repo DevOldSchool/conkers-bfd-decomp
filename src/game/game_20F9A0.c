@@ -1262,7 +1262,7 @@ s8 func_151E565C(void) {
             }
         } else {
             for (i = 0; i < D_8008FD90; i++) {
-                if ((&D_80087270)[i] != 0xA) {
+                if (D_80087270[i] != 0xA) {
                     if (D_800E0AB0[i] != -1) {
                         D_800E0AC0[i] = D_800E0AB0[i];
                     } else {
@@ -1276,7 +1276,7 @@ s8 func_151E565C(void) {
                         }
                         score -= D_800E0AD0[i];
                         for (j = 0; j < count; j++) {
-                            if (j != i && D_800E0AB0[j] == -1 && (&D_80087270)[j] != 0xA) {
+                            if (j != i && D_800E0AB0[j] == -1 && D_80087270[j] != 0xA) {
                                 other = MENU->unk_46[j];
                                 if (other >= leader) {
                                     other += 1000;
@@ -1363,7 +1363,7 @@ s8 func_151E565C(void) {
     present = 0;
     ready_count = 0;
     for (i = 0; i < D_8008FD8C; i++) {
-        if ((&D_80087270)[i] != 0xA && !(D_800D18A0 & (1 << i))) {
+        if (D_80087270[i] != 0xA && !(D_800D18A0 & (1 << i))) {
             present |= 1 << ACTORS[i].unk_128;
         }
     }

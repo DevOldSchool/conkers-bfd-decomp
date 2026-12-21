@@ -727,9 +727,7 @@ typedef struct Game13D350TextureSlot {
 } Game13D350TextureSlot;
 
 void func_150A7790(void *, s32);
-Game13D350Command *func_15110CFC(Game13D350Command *, Game13D350Vertex **, s32, s32, s32, s32, s32, s32, s32,
-                                 f32, f32, f32, u8, f32 *, s32, s32 *, s32 *, Game13D350TextureSlot *, s32 *,
-                                 u8 *, u8 *, s16 *, u8 *, u8 *, s32);
+Game13D350Command *func_15110CFC(Game13D350Command *, Game13D350Vertex **, s32, s32, s32, u32, u32, u32, u32, f32, f32, f32, u8, s32, s32, s32 *, s32 *, Game13D350Tile *, s32 *, u8 *, u8 *, s16 *, u8 *, u8 *, s32);
 extern s32 D_80082FA0;
 extern s32 D_800BE9F0;
 extern u8 D_800C35E8;

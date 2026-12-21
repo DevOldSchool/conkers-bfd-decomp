@@ -711,8 +711,8 @@ void func_1509093C(void) {
     u16 id;
     GameBC510MorphVertex **frame;
 
-    if (D_800CC2D0.unk_AD != 0) {
-        value = D_800CC2D0.unk_B2;
+    if (D_800CC2D0[0].unk_AD != 0) {
+        value = D_800CC2D0[0].unk_B2;
     } else {
         value = 0;
     }

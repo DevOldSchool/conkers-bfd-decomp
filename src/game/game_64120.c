@@ -1062,6 +1062,7 @@ extern f32 D_800C3FE4;
 extern f32 D_800C3FD0[];
 
 #if 0 /* CONKER_DEFERRED_CANDIDATE func_15038620 CURRENT (40170) */
+extern u8 D_800C3FDC;
 void func_15038620(s32 arg0, s32 arg1, f32 *arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6, s32 arg7, s32 arg8,
                    s32 arg9, s32 arg10, s32 arg11, s32 arg12) {
     f32 (*source)[4][4];
@@ -1150,7 +1151,7 @@ void func_15038620(s32 arg0, s32 arg1, f32 *arg2, s32 arg3, s32 arg4, s32 arg5, 
         block->field40[arg6] = 0;
         return;
     }
-    hold = record->unk_2FA[1] & 4;
+    hold = record->unk_2FB & 4;
     if (locked == 0 && hold != 0) {
         if (block->field36[arg6] == 0) {
             block->field33[arg6] = 10;
