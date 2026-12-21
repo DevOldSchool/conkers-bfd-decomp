@@ -157,7 +157,9 @@ placeholder for data of unknown type, may become a scalar. Among equals it prefe
 rewrites the other units, compiles each of them in the toolchain container
 and keeps the global only when every retyped unit's code (with relocations),
 data, rodata and section sizes are identical. Globals that share a retyped
-unit are retried apart, and failures try the next candidate. Only a compiler
+unit are retried apart, and failures try the next candidate. No build
+compiles a parked `#if 0` candidate, so a unit whose parked candidate uses
+the global keeps its type; the other units may still be retyped to match it. Only a compiler
 diagnostic or a changed object counts against a candidate. If the container
 cannot read a source (Docker Desktop bind mounts can briefly fail after a
 file is replaced), the compile is retried, and a persistent failure stops the

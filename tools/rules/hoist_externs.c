@@ -1228,6 +1228,38 @@ static int IsArray( const char *declaration ) {
 
 /*
 ================
+ParkedCandidateUses
+
+True when a parked candidate (an `#if 0` CONKER_DEFERRED_CANDIDATE block) in
+the unit names the global.  No build compiles a parked body, so comparing
+objects cannot show what a new type would do to it.
+================
+*/
+static int ParkedCandidateUses( const char *path, const char *name ) {
+    static const char marker[] = "#if 0 /* CONKER_DEFERRED_CANDIDATE";
+    char       *text = ReadFile( path );
+    const char *block;
+    size_t      length = strlen( name );
+    int         used = 0;
+
+    for ( block = text ? strstr( text, marker ) : NULL; block && !used; block = strstr( block + 1, marker ) ) {
+        const char *end = strstr( block, "#endif /* CONKER_DEFERRED_CANDIDATE" );
+        const char *p;
+
+        for ( p = strstr( block, name ); p && ( !end || p < end ); p = strstr( p + 1, name ) ) {
+            if ( !isalnum( (unsigned char)p[-1] ) && p[-1] != '_'
+                && !isalnum( (unsigned char)p[length] ) && p[length] != '_' ) {
+                used = 1;
+                break;
+            }
+        }
+    }
+    free( text );
+    return used;
+}
+
+/*
+================
 ChooseTarget
 
 Returns the declaration every unit should use for a global, or NULL with
@@ -1236,7 +1268,8 @@ header can name that rank at least as high as every variant and keep every
 variant's shape: when any variant is a pointer, a candidate is one too; when
 any is an array other than an unbounded byte placeholder (`u8 D_X[]`), a
 candidate is an array or a named type.  So no unit's declaration loses
-information.  Candidates are ordered by how many units use them; `choice`
+information.  A variant is no candidate either when a unit declaring another
+one has a parked candidate that uses the global.  Candidates are ordered by how many units use them; `choice`
 picks one, so a caller can try the next when the first changes object code.
 ================
 */
@@ -1250,6 +1283,8 @@ static const char *ChooseTarget( const global_t *global, int choice, const char 
     int         highest = 0;
     int         needPointer = 0;
     int         needAggregate = 0;
+    int         parkedKey = -1;     /* the variant parked candidates need, or -1 */
+    int         parkedConflict = 0; /* parked candidates need different variants */
     int         best = -1;
     int         i;
     int         k;
@@ -1306,6 +1341,14 @@ static const char *ChooseTarget( const global_t *global, int choice, const char 
             }
         }
         units[k] += newUnit;
+        if ( newUnit && parkedKey != k && ParkedCandidateUses( row->path, global->name ) ) {
+            parkedConflict |= parkedKey >= 0;
+            parkedKey = k;
+        }
+    }
+    if ( parkedConflict ) {
+        *why = "parked candidates use different types";
+        goto fail;
     }
     // no declaration may lose information: candidates rank at least as high as every variant
     for ( k = 0; k < numKeys; k++ ) {
@@ -1320,6 +1363,7 @@ static const char *ChooseTarget( const global_t *global, int choice, const char 
     }
     for ( k = 0; k < numKeys; k++ ) {
         if ( DeclarationRank( keys[k], global->name ) < highest
+            || ( parkedKey >= 0 && k != parkedKey )
             || ( needPointer && !IsPointer( keys[k] ) )
             || ( needAggregate && !IsArray( keys[k] ) && DeclarationRank( keys[k], global->name ) < 3 )
             || !CheckTypes( bounded[k] ? bounded[k] : keys[k], global->name, &usesVec ) ) {

@@ -223,6 +223,30 @@ class HoistExternsTests(unittest.TestCase):
         self.assertIn("GetHandler", [row[2] for row in rows if row[0] == "P"])
         self.assertEqual([row for row in rows if row[0] == "E"], [])
 
+    def test_unify_keeps_the_type_a_parked_candidate_uses(self):
+        def unit(declaration: str, parked: str = "") -> str:
+            text = f'#include "types.h"\n\nextern {declaration};\n'
+            if parked:
+                text += ("#if 0 /* CONKER_DEFERRED_CANDIDATE func_80000400 CURRENT (10) */\n"
+                         f"s32 func_80000400(void) {{\n    return {parked};\n}}\n"
+                         "#endif /* CONKER_DEFERRED_CANDIDATE func_80000400 */\n")
+            return text
+
+        # u8 is seen first, so it would win on equal terms; the parked body was scored with s8
+        (self.work / "src/p0.c").write_text(unit("u8 D_80000400"))
+        (self.work / "src/p1.c").write_text(unit("s8 D_80000400", "D_80000400"))
+        rows = self.unify()
+        self.assertEqual([row[1:5] for row in rows if row[0] == "U" and row[2] == "D_80000400"],
+                         [["src/p0.c", "D_80000400", "u8 D_80000400", "s8 D_80000400"]])
+        self.assertIn(["S", "D_80000400", "no candidate left"], self.unify("--choice", "1"))
+        # a longer name that contains it is not a use
+        (self.work / "src/p1.c").write_text(unit("s8 D_80000400", "D_80000400_2"))
+        self.assertEqual([row[1] for row in self.unify() if row[0] == "U" and row[2] == "D_80000400"], ["src/p1.c"])
+        # two parked bodies with different types leave no safe choice
+        (self.work / "src/p0.c").write_text(unit("u8 D_80000400", "D_80000400"))
+        (self.work / "src/p1.c").write_text(unit("s8 D_80000400", "D_80000400"))
+        self.assertIn(["S", "D_80000400", "parked candidates use different types"], self.unify())
+
     def test_hoisting_a_scalar_adds_no_r4_finding(self):
         # a byte view inside a scalar is not a struct offset, wherever the scalar is declared
         (self.work / "src/view.c").write_text(
