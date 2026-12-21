@@ -550,10 +550,14 @@ IMMEDIATE = re.compile(r"(?<![\w.$])(-?(?:0x[0-9a-f]+|\d+))(?![\w.])")
 NO_IMMEDIATE = re.compile(r"^(?:j|jal|jr|jalr|b\w*)$")
 
 
+# ugen names that as1 writes differently with the same operands.
+RECORD_ALIASES = {"l.s": "lwc1", "s.s": "swc1", "l.d": "ldc1", "s.d": "sdc1"}
+
+
 def record_key(record: Record) -> Key:
     registers = tuple(sorted(register for register in record.registers if register not in ("zero", "r72")))
     immediate = None if NO_IMMEDIATE.match(record.name) else record.immediate
-    return record.name, registers, immediate
+    return RECORD_ALIASES.get(record.name, record.name), registers, immediate
 
 
 def instruction_key(instruction: Instruction) -> Key:
