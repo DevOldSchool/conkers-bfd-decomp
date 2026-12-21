@@ -60933,6 +60933,12 @@
       "symbol": "func_1503B95C"
     },
     {
+      "deferred": {
+        "candidate_preserved": true,
+        "current_score": 32784,
+        "reason": "Restored Round-42 candidate from feature/p9-1503b9bc@3c6cba166f (scored 32784 in its own context). Round-42 group R1 first draft + second pass: CURRENT 39532 -> 32784, rules clean for this function (R2 only; the R4 in func_1503B95C predates this draft). Types extended in place (Game68C70Leaf points[5][3]+fields, Nested field_78, Actor fields to 0x31C) plus new Game68C70Joint/Target; float literal pool and tables kept as externs (no rodata layout yet). Levers: Joint local for the anchor copy (36",
+        "recorded_revision": "working-tree"
+      },
       "overlay": "game",
       "regions": {
         "us": {
