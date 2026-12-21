@@ -737,169 +737,149 @@ extern s32 D_80089470;
 extern Game13D350Vertex *D_800DBE88[][2];
 extern Game13D350Panel D_800A2DA0[];
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_15111AF4 CURRENT (125) */
-typedef struct Game13D350Marker {
-    u16 image;
-    u16 palette;
-    s16 x;
-    s16 y;
-    s16 z;
-    s16 endX;
-    s16 endY;
-    s16 pad;
-} Game13D350Marker;
-typedef struct Game13D350Texture {
-    u32 image;
-    s32 palette;
-} Game13D350Texture;
-typedef struct Game13D350Bytes2 {
-    u8 v[2];
-} Game13D350Bytes2;
-typedef struct Game13D350Shorts2 {
-    s16 v[2];
-} Game13D350Shorts2;
-extern Game13D350Bytes2 D_800891EC;
-extern Game13D350Bytes2 D_800891F0;
-extern Game13D350Shorts2 D_800891F4;
-extern Game13D350Bytes2 D_800891F8;
-extern Game13D350Bytes2 D_800891FC;
-Gfx *func_15111AF4(Gfx *gfx, f32 x, f32 y, f32 z, f32 pitch, f32 yaw, f32 roll, s32 visible) {
+#if 0 /* CONKER_DEFERRED_CANDIDATE func_15111AF4 */
+Game13D350Command *func_15111AF4(Game13D350Command *arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5,
+                                 f32 arg6, s32 arg7) {
     s32 i;
     s32 end;
     s32 start;
-    s32 index;
     s32 kind;
-    Game13D350Marker *marker;
-    s32 *palettes;
-    f32 view[4][4];
-    f32 model[4][4];
-    Vtx *verts;
-    s32 count;
-    s32 first;
-    Game13D350Texture textures[4];
+    s32 slot;
+    Game13D350Panel *panel;
+    s32 *textures;
+    f32 sp184[16];
+    f32 sp144[16];
+    Game13D350Vertex *vertices;
+    s32 vertexCount;
+    s32 vertexBase;
+    Game13D350TextureSlot slots[4];
     s32 j;
-    s32 lastPalette;
+    s32 lastTile;
     f32 fov;
-    u8 rgb[3];
-    Game13D350Bytes2 sp104 = D_800891EC;
-    Game13D350Bytes2 sp100 = D_800891F0;
-    Game13D350Shorts2 offsets = D_800891F4;
-    Game13D350Bytes2 counts = D_800891F8;
-    Game13D350Bytes2 tiles = D_800891FC;
-    s32 palette;
+    u8 color[3];
+    u8 sp104[2] = { 1, 4 };
+    u8 sp100[2] = { 1, 2 };
+    s16 spFC[2] = { 0x800, 0x400 };
+    u8 spF8[2] = { 0xFF, 0x0F };
+    u8 spF4[2] = { 0, 1 };
 
-    gSPTexture(gfx++, 0xFFFF, 0xFFFF, 0, G_TX_RENDERTILE, G_ON);
-    gfx = func_1501A490(gfx, D_80082FA6, 0, 0, 0, 0);
-    gfx = func_1501A680(gfx);
-    fov = (D_80082FA0 != 1) ? 80.0f : 95.0f;
-    if (D_800BE9F0 == 0x41) {
-        yaw -= 119.0f;
-        if (yaw < 0.0f) {
-            yaw += 360.0f;
-        }
-    } else if (D_800BE9F0 == 0x3C || (D_800BE9F0 == 0x13 && D_800C35EA == 1 && (D_800C35E8 == 2 || D_800C35E8 == 1))) {
-        gfx = (Gfx *)func_15110544((Game13D350Command *)gfx, D_800BE628[D_80082FA4].left,
-                                   D_800BE628[D_80082FA4].top, D_800BE628[D_80082FA4].right - 1.0f,
-                                   D_800BE628[D_80082FA4].bottom, 0, 0, 0);
-    }
-    rgb[0] = D_800B0DF0->red;
-    rgb[1] = D_800B0DF0->green;
-    rgb[2] = D_800B0DF0->blue;
-    gDPPipeSync(gfx++);
-    if (rgb[0] + rgb[1] + rgb[2] == 0x2FD) {
-        gDPSetCombine(gfx++, 0xFFFFFF, 0xFFFCF279);
+    { Game13D350Command *command = arg0++; command->w0 = 0xD7000002; command->w1 = -1; }
+    arg0 = func_1501A490(arg0, D_80082FA6, 0, 0, 0, 0);
+    arg0 = func_1501A680(arg0);
+    if (D_80082FA0 != 1) {
+        fov = 80.0f;
     } else {
-        gDPSetEnvColor(gfx++, rgb[0], rgb[1], rgb[2], 0xFF);
-        gDPSetCombine(gfx++, 0x129A25, 0xFF37FFFF);
+        fov = 95.0f;
     }
-    gDPSetOtherMode(gfx++, 0x08AC0F, 0x0F0A4004);
-    gDPSetTile(gfx++, G_IM_FMT_CI, G_IM_SIZ_16b, 0, 0, G_TX_LOADTILE, 0, 0, 0, 0, 0, 0, 0);
-    gDPSetTile(gfx++, G_IM_FMT_CI, G_IM_SIZ_8b, 8, 0, G_TX_RENDERTILE, 0, G_TX_CLAMP, 0, 0, G_TX_CLAMP, 0, 0);
-    gDPSetTileSize(gfx++, G_TX_RENDERTILE, 0, 0, 0xF4, 0x7C);
-    gDPSetTile(gfx++, G_IM_FMT_CI, G_IM_SIZ_4b, 4, 0, 1, 0, G_TX_CLAMP, 0, 0, G_TX_CLAMP, 0, 0);
-    gDPSetTileSize(gfx++, 1, 0, 0, 0xF4, 0x7C);
-    gDPSetTile(gfx++, G_IM_FMT_RGBA, G_IM_SIZ_4b, 0, 0x100, 6, 0, 0, 0, 0, 0, 0, 0);
-    func_151102CC(view, pitch, yaw, roll);
-    func_150A7A48(view, D_800BE628[D_80082FA4].payload, model);
-    func_150A7790(model, &D_800DBEB0[D_80082FA4 * 2 + D_800BE9C0]);
-    gSPMatrix(gfx++, &D_800DBEB0[D_80082FA4 * 2 + D_800BE9C0], G_MTX_NOPUSH | G_MTX_LOAD | G_MTX_PROJECTION);
-    gSPMatrix(gfx++, &D_80089470, G_MTX_NOPUSH | G_MTX_LOAD | G_MTX_MODELVIEW);
-    gSPPerspNormalize(gfx++, D_800BE628[D_80082FA4].perspNorm);
-    palettes = D_800891BC[D_800B0DF0->selection];
-    count = 0;
-    first = 0;
-    verts = D_800DBE88[D_80082FA4][D_800BE9C0];
-    lastPalette = -1;
-    if (visible < 0) {
-        visible = 0;
+    if (D_800BE9F0 == 0x41) {
+        arg5 -= 119.0f;
+        if (arg5 < 0.0f) {
+            arg5 += 360.0f;
+        }
+    } else if (D_800BE9F0 == 0x3C ||
+               (D_800BE9F0 == 0x13 && D_800C35EA == 1 && (D_800C35E8 == 2 || D_800C35E8 == 1))) {
+        arg0 = func_15110544(arg0, (s32)D_800BE628[D_80082FA4].unk_2C, (s32)D_800BE628[D_80082FA4].unk_24, (s32)(D_800BE628[D_80082FA4].unk_30 - 1.0f),
+                             (s32)D_800BE628[D_80082FA4].unk_28, 0, 0, 0);
+    }
+    color[0] = D_800B0DF0->unk_5;
+    color[1] = D_800B0DF0->unk_6;
+    color[2] = D_800B0DF0->unk_7;
+    { Game13D350Command *command = arg0++; command->w0 = 0xE7000000; command->w1 = 0; }
+    if (color[0] + color[1] + color[2] == 0x2FD) {
+        { Game13D350Command *command = arg0++; command->w0 = 0xFCFFFFFF; command->w1 = 0xFFFCF279; }
+    } else {
+        { Game13D350Command *command = arg0++; command->w0 = 0xFB000000; command->w1 = _SHIFTL(color[0], 24, 8) | _SHIFTL(color[1], 16, 8) | _SHIFTL(color[2], 8, 8) | _SHIFTL(0xFF, 0, 8); }
+        { Game13D350Command *command = arg0++; command->w0 = 0xFC129A25; command->w1 = 0xFF37FFFF; }
+    }
+    { Game13D350Command *command = arg0++; command->w0 = 0xEF08AC0F; command->w1 = 0x0F0A4004; }
+    { Game13D350Command *command = arg0++; command->w0 = 0xF5500000; command->w1 = 0x07000000; }
+    { Game13D350Command *command = arg0++; command->w0 = 0xF5481000; command->w1 = 0x00080200; }
+    { Game13D350Command *command = arg0++; command->w0 = 0xF2000000; command->w1 = 0x000F407C; }
+    { Game13D350Command *command = arg0++; command->w0 = 0xF5400800; command->w1 = 0x01080200; }
+    { Game13D350Command *command = arg0++; command->w0 = 0xF2000000; command->w1 = 0x010F407C; }
+    { Game13D350Command *command = arg0++; command->w0 = 0xF5000100; command->w1 = 0x06000000; }
+    func_151102CC(sp184, arg4, arg5, arg6);
+    func_150A7A48(sp184, D_800BE628[D_80082FA4].payload, sp144);
+    func_150A7790(sp144, ((D_80082FA4 * 2 + D_800BE9C0) << 6) + D_800DBEB0);
+    { Game13D350Command *command = arg0++; command->w0 = 0xDA380007; command->w1 = ((D_80082FA4 * 2 + D_800BE9C0) << 6) + D_800DBEB0; }
+    { Game13D350Command *command = arg0++; command->w0 = 0xDA380003; command->w1 = (u32)&D_80089470; }
+    { Game13D350Command *command = arg0++; command->w0 = 0xDB0E0000; command->w1 = D_800BE628[D_80082FA4].unk_B8; }
+    textures = D_800891BC[D_800B0DF0->selection];
+    vertexCount = 0;
+    vertexBase = 0;
+    vertices = D_800DBE88[D_80082FA4][D_800BE9C0];
+    lastTile = -1;
+    if (arg7 < 0) {
+        arg7 = 0;
     }
     end = (D_800BE9F0 == 0xC) ? 6 : 5;
     start = (D_800BE9F0 != 0x19) ? 0 : 4;
     for (i = start; i < end; i++) {
         switch (i) {
-        case 0:
-            if ((yaw <= 180.0f && fov < yaw) || (yaw > 180.0f && yaw < 360.0f - fov)) {
-                continue;
-            }
-            break;
-        case 1:
-            if (yaw > 270.0f + fov || yaw < 270.0f - fov) {
-                continue;
-            }
-            break;
-        case 2:
-            if (yaw > 180.0f + fov || yaw < 180.0f - fov) {
-                continue;
-            }
-            break;
-        case 3:
-            if (yaw > 90.0f + fov || yaw < 90.0f - fov) {
-                continue;
-            }
-            break;
-        case 4:
-            if (pitch > -90.0f + fov || pitch < -90.0f - fov) {
-                continue;
-            }
-            break;
-        case 5:
-            if (pitch > 90.0f + fov || pitch < 90.0f - fov || visible < 300) {
-                continue;
-            }
-            break;
+            case 0:
+                if ((arg5 <= 180.0f && fov < arg5) || (180.0f < arg5 && arg5 < 360.0f - fov)) {
+                    continue;
+                }
+                break;
+            case 1:
+                if (270.0f + fov < arg5 || arg5 < 270.0f - fov) {
+                    continue;
+                }
+                break;
+            case 2:
+                if (180.0f + fov < arg5 || arg5 < 180.0f - fov) {
+                    continue;
+                }
+                break;
+            case 3:
+                if (90.0f + fov < arg5 || arg5 < 90.0f - fov) {
+                    continue;
+                }
+                break;
+            case 4:
+                if (-90.0f + fov < arg4 || arg4 < -90.0f - fov) {
+                    continue;
+                }
+                break;
+            case 5:
+                if (90.0f + fov < arg4 || arg4 < 90.0f - fov || arg7 < 300) {
+                    continue;
+                }
+                break;
         }
-        marker = &D_800A2DA0[i];
-        if (marker->endX == marker->x) {
+        panel = &D_800A2DA0[i];
+        if (panel->unk_A == panel->unk_4) {
             kind = 0x78;
-        } else if (marker->endY == marker->y) {
+        } else if (panel->unk_C == panel->unk_6) {
             kind = 0x79;
         } else {
             kind = 0x7A;
         }
-        index = (i == 5) ? 0 : i;
-        gfx = func_15110CFC(gfx, &verts, palettes[index], 0, 2, marker->image, marker->palette, 60, 30, marker->x,
-                            marker->y, marker->z, kind, view, visible, &count, &first, textures, &lastPalette,
-                            sp104.v, sp100.v, offsets.v, counts.v, tiles.v, index);
+        slot = (i == 5) ? 0 : i;
+        arg0 = func_15110CFC(arg0, &vertices, textures[slot], 0, 2, panel->unk_0, panel->unk_2, 0x3C, 0x1E,
+                             panel->unk_4, panel->unk_6, panel->unk_8, kind, sp184, arg7, &vertexCount,
+                             &vertexBase, slots, &lastTile, sp104, sp100, spFC, spF8, spF4, slot);
     }
-    if (count != 0) {
-        gSPVertex(gfx++, &verts[first], count, 0);
-        for (j = 0; j < count; j += 4) {
-            palette = textures[j >> 2].palette;
-            gDPPipeSync(gfx++);
-            gDPSetTextureImage(gfx++, G_IM_FMT_RGBA, G_IM_SIZ_16b, 1, textures[j >> 2].image);
-            gDPLoadBlock(gfx++, G_TX_LOADTILE, 0, 0, 0x7FF, 0);
-            gDPSetTextureImage(gfx++, G_IM_FMT_RGBA, G_IM_SIZ_16b, 1, textures[j >> 2].image + offsets.v[palette]);
-            gDPLoadSync(gfx++);
-            gDPLoadTLUTCmd(gfx++, 6, counts.v[palette]);
-            if (palette != lastPalette) {
-                lastPalette = palette;
-                gSPTexture(gfx++, 0xFFFF, 0xFFFF, 0, tiles.v[palette], G_ON);
+    if (vertexCount != 0) {
+        { Game13D350Command *command = arg0++; command->w0 = _SHIFTL(0x01, 24, 8) | _SHIFTL(vertexCount, 12, 8) | _SHIFTL(vertexCount, 1, 7); command->w1 = (u32)&vertices[vertexBase]; }
+        for (j = 0; j < vertexCount; j += 4) {
+            s32 tile = slots[j >> 2].unk_4;
+
+            { Game13D350Command *command = arg0++; command->w0 = 0xE7000000; command->w1 = 0; }
+            { Game13D350Command *command = arg0++; command->w0 = 0xFD100000; command->w1 = (u32)slots[j >> 2].unk_0; }
+            { Game13D350Command *command = arg0++; command->w0 = 0xF3000000; command->w1 = 0x077FF000; }
+            { Game13D350Command *command = arg0++; command->w0 = 0xFD100000; command->w1 = (u32)(slots[j >> 2].unk_0 + spFC[tile]); }
+            { Game13D350Command *command = arg0++; command->w0 = 0xE6000000; command->w1 = 0; }
+            { Game13D350Command *command = arg0++; command->w0 = 0xF0000000; command->w1 = _SHIFTL(6, 24, 3) | _SHIFTL(spF8[tile], 14, 10); }
+            if (tile != lastTile) {
+                lastTile = tile;
+                { Game13D350Command *command = arg0++; command->w0 = _SHIFTL(0xD7, 24, 8) | _SHIFTL(0, 16, 8) | _SHIFTL(0, 11, 3) | _SHIFTL(spF4[tile], 8, 3) | _SHIFTL(1, 1, 7); command->w1 = -1; }
             }
-            gSP1Triangle(gfx++, j + 2, j, j + 1, 0);
-            gSP1Triangle(gfx++, j + 3, j, j + 2, 0);
+            { Game13D350Command *command = arg0++; command->w0 = ((((j + 2) * 2) & 0xFF) << 16) | (((j * 2) & 0xFF) << 8) | (((j + 1) * 2) & 0xFF) | 0x05000000; command->w1 = 0; }
+            { Game13D350Command *command = arg0++; command->w0 = ((((j + 3) * 2) & 0xFF) << 16) | (((j * 2) & 0xFF) << 8) | (((j + 2) * 2) & 0xFF) | 0x05000000; command->w1 = 0; }
         }
     }
-    return gfx;
+    return arg0;
 }
 #endif /* CONKER_DEFERRED_CANDIDATE func_15111AF4 */
 #pragma GLOBAL_ASM("asm/nonmatchings/game_13D350/func_15111AF4.s")
