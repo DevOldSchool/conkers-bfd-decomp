@@ -997,51 +997,38 @@ void func_10004074(s32);
 extern s32 D_800DBEF8;
 extern s32 D_800DBEFC;
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_15114A1C CURRENT (1361) */
+#if 0 /* CONKER_DEFERRED_CANDIDATE func_15114A1C CURRENT (1114) */
+typedef struct Game13F9D0SoundSlot {
+    u8 pad0[0x4E];
+    u8 mode;
+    u8 pad4F[0x20];
+    u8 flags6F;
+    u8 flags70;
+    u8 pad71[0x2F];
+} Game13F9D0SoundSlot;
 void func_15114A1C(void) {
-    s32 temp_a1;
-    s32 temp_s1;
-    s32 var_a0;
-    s32 var_s0;
-    s32 var_s4;
-    u8 *temp_v0_2;
-    u8 temp_v1;
-    u8 *temp_v0;
+    s32 i;
+    s32 handle;
+    Game13F9D0SoundSlot *entry;
 
-    var_a0 = D_800DBEF0;
-    var_s0 = 0;
-    var_s4 = 0;
-    if (var_a0 > 0) {
-        do {
-            temp_v0 = (void *)(D_800DBEF4 + var_s4);
-            if ((*(u8 *)((u8 *)temp_v0 + 0x70) & 1) != 1) {
-                temp_s1 = var_s0 * 4;
-                temp_a1 = *(s32 *)(D_800DBEF8 + temp_s1);
-                if (temp_a1 != 0) {
-                    if ((*(u8 *)((u8 *)temp_v0 + 0x4E) != 3) && !(*(u8 *)((u8 *)temp_v0 + 0x6F) & 0x80)) {
-                        func_10004074(temp_a1);
-                        *(s32 *)(D_800DBEF8 + temp_s1) = 0;
-                        var_a0 = D_800DBEF0;
-                    } else {
-                        temp_v0_2 = (void *)(D_800DBEFC + var_s0);
-                        temp_v1 = *temp_v0_2;
-                        if (temp_v1 != 0) {
-                            *temp_v0_2 = temp_v1 - 1;
-                            var_a0 = D_800DBEF0;
-                        } else {
-                            func_10004074(temp_a1);
-                            *(s32 *)(D_800DBEF8 + temp_s1) = 0;
-                            var_a0 = D_800DBEF0;
-                        }
-                    }
+    for (i = 0; i < D_800DBEF0; i++) {
+        entry = &((Game13F9D0SoundSlot *)D_800DBEF4)[i];
+        if ((entry->flags70 & 1) != 1) {
+            handle = ((s32 *)D_800DBEF8)[i];
+            if (handle != 0) {
+                if (entry->mode != 3 && !(entry->flags6F & 0x80)) {
+                    func_10004074(handle);
+                    ((s32 *)D_800DBEF8)[i] = 0;
+                } else if (((u8 *)D_800DBEFC)[i] != 0) {
+                    ((u8 *)D_800DBEFC)[i]--;
+                } else {
+                    func_10004074(handle);
+                    ((s32 *)D_800DBEF8)[i] = 0;
                 }
-            } else if (!(*(u8 *)((u8 *)temp_v0 + 0x6F) & 0x80)) {
-                *(s32 *)(D_800DBEF8 + (var_s0 * 4)) = 0;
-                var_a0 = D_800DBEF0;
             }
-            var_s0 += 1;
-            var_s4 += 0xA0;
-        } while (var_s0 < var_a0);
+        } else if (!(entry->flags6F & 0x80)) {
+            ((s32 *)D_800DBEF8)[i] = 0;
+        }
     }
 }
 #endif /* CONKER_DEFERRED_CANDIDATE func_15114A1C */

@@ -138,7 +138,8 @@ f32 func_15047D60(f32);
 f32 func_15048360(f32);
 f32 func_150484A0(f32, f32);
 f32 func_15048A70(f32, f32);
-void func_1503CB98(s32 arg0, s32 arg1, f32 arg2, u8 *arg3);
+struct Game68C70Chain;
+void func_1503CB98(s32 arg0, s32 arg1, f32 arg2, struct Game68C70Chain *arg3);
 extern f32 D_800986F0[4];
 extern f32 D_80098700[4];
 extern f32 D_80098710[4];
@@ -502,116 +503,106 @@ f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
 extern u8 D_800CC2D0[];
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_1503CB98 CURRENT (4460) */
-void func_1503CB98(s32 arg0, s32 arg1, f32 arg2, u8 *arg3) {
-    u8 *cursor;
+#if 0 /* CONKER_DEFERRED_CANDIDATE func_1503CB98 CURRENT (385) */
+typedef struct Game68C70Bone {
+    f32 m[4][4];
+} Game68C70Bone;
+typedef struct Game68C70Body {
+    u8 pad0[0x40];
+    f32 field_40;
+    u8 pad44[0x74];
+    f32 field_B8;
+    u8 padBC[8];
+    f32 field_C4;
+    u8 padC8[0x84];
+    f32 field_14C;
+    f32 field_150;
+    u8 pad154[0x80];
+    Game68C70Bone *field_1D4;
+    u8 pad1D8[0x154];
+} Game68C70Body;
+typedef struct Game68C70Chain {
+    f32 points[5][3];
+    u8 pad3C[0x12];
+    s8 field_4E;
+} Game68C70Chain;
+void func_1503CB98(s32 arg0, s32 mode, f32 blend, Game68C70Chain *chain) {
     f32 length;
-    f32 normalYSlot;
-    f32 normalZSlot;
-    f32 normalXSlot;
-    f32 y;
-    f32 nextY;
-    f32 z;
-    f32 nextX;
-    u8 *end;
-    u8 *actor;
+    f32 normal[3];
+    f32 x, y, z, nextX, nextY, nextZ;
+    Game68C70Body *body;
     f32 inverse;
     f32 scale;
-    f32 matrix[16];
-    u8 *matrixBase;
-    f32 positions[15];
-    f32 *sample;
-    u8 *current;
-    s32 index;
-    f32 nextZ;
-    s32 positionOffset;
+    Game68C70Bone *bones;
+    Game68C70Bone matrix;
+    f32 positions[5][3];
+    Game68C70Bone *bone;
+    Game68C70Bone *prev;
+    s32 i;
+    s32 joint;
+    s32 k;
     s32 offset;
-    u8 *previous;
-    f32 x;
-    f32 normalY;
-    f32 savedX;
-    f32 normalZ;
+    Game68C70Bone *src;
 
-    actor = (arg0 * 0x32C) + ((u8 *) D_800CC2D0);
-    func_150A9B0C(matrix, *(f32 *)(actor + 0xB8), *(f32 *)(actor + 0x40), *(f32 *)(actor + 0xC4), 1.0f, 1.0f, 1.0f);
-    cursor = arg3;
+    body = (Game68C70Body *)(D_800CC2D0 + arg0 * 0x32C);
+    func_150A9B0C(matrix.m[0], body->field_B8, body->field_40, body->field_C4, 1.0f, 1.0f, 1.0f);
     offset = 0x600;
-    index = 0;
-    positionOffset = 0;
-    end = (u8 *) cursor + 0x30;
+    joint = 0;
+    i = 0;
     do {
-        matrixBase = *(u8 **)(actor + 0x1D4);
-        current = matrixBase + offset;
-        if (index != 0) {
-            previous = (matrixBase + offset) - 0x40;
+        bone = (Game68C70Bone *)((u8 *)body->field_1D4 + offset);
+        bones = body->field_1D4;
+        if (joint == 0) {
+            prev = &matrix;
         } else {
-            previous = (u8 *)matrix;
+            prev = (Game68C70Bone *)(((u8 *)bones + offset) - 0x40);
         }
-        normalXSlot = *(f32 *)(previous + 0x10);
-        normalYSlot = *(f32 *)(previous + 0x14);
-        savedX = *(volatile f32 *)&normalXSlot;
-        normalZSlot = *(f32 *)(previous + 0x18);
-        normalY = *(volatile f32 *)&normalYSlot;
-        normalZ = *(volatile f32 *)&normalZSlot;
-        length = sqrtf((normalZ * normalZ) + ((savedX * savedX) + (normalY * normalY)));
+        normal[0] = prev->m[1][0];
+        normal[1] = prev->m[1][1];
+        normal[2] = prev->m[1][2];
+        length = sqrtf(normal[0] * normal[0] + normal[1] * normal[1] + normal[2] * normal[2]);
         if (length != 0.0f) {
             inverse = 1.0f / length;
-            normalXSlot = savedX * inverse;
-            normalYSlot = normalY * inverse;
-            normalZSlot = normalZ * inverse;
+            normal[0] *= inverse;
+            normal[1] *= inverse;
+            normal[2] *= inverse;
         }
-        x = *(f32 *)(cursor + 0);
-        y = *(f32 *)(cursor + 4);
-        z = *(f32 *)(cursor + 8);
-        nextX = *(f32 *)(cursor + 0xC);
-        nextY = *(f32 *)(cursor + 0x10);
-        nextZ = *(f32 *)(cursor + 0x14);
-        if (arg1 == 2) {
-            sample = (f32 *)((u8 *)positions + positionOffset);
-            if (index == 0) {
-                previous = matrixBase + 0x600;
-                positions[0] = *(f32 *)(previous + 0x30);
-                positions[1] = *(f32 *)(previous + 0x34);
-                positions[2] = *(f32 *)(previous + 0x38);
-                previous = matrixBase + 0x640;
-                positions[3] = *(f32 *)(previous + 0x30);
-                positions[4] = *(f32 *)(previous + 0x34);
-                positions[5] = *(f32 *)(previous + 0x38);
-                previous = matrixBase + 0x680;
-                positions[6] = *(f32 *)(previous + 0x30);
-                positions[7] = *(f32 *)(previous + 0x34);
-                positions[8] = *(f32 *)(previous + 0x38);
-                previous = matrixBase + 0x6C0;
-                positions[9] = *(f32 *)(previous + 0x30);
-                positions[10] = *(f32 *)(previous + 0x34);
-                positions[11] = *(f32 *)(previous + 0x38);
-                savedX = positions[9];
-                normalY = positions[10];
-                normalZ = positions[11];
-                positions[12] = savedX + (savedX - positions[6]);
-                positions[13] = normalY + (normalY - positions[7]);
-                positions[14] = normalZ + (normalZ - positions[8]);
+        x = chain->points[i][0];
+        y = chain->points[i][1];
+        z = chain->points[i][2];
+        nextX = chain->points[i + 1][0];
+        nextY = chain->points[i + 1][1];
+        nextZ = chain->points[i + 1][2];
+        if (mode == 2) {
+            if (joint == 0) {
+                for (k = 0, src = &bones[24]; k < 4; k++, src = &bones[k + 24]) {
+                    positions[k][0] = src->m[3][0];
+                    positions[k][1] = src->m[3][1];
+                    positions[k][2] = src->m[3][2];
+                }
+                positions[4][0] = (positions[3][0] - positions[2][0]) + positions[3][0];
+                positions[4][1] = (positions[3][1] - positions[2][1]) + positions[3][1];
+                positions[4][2] = (positions[3][2] - positions[2][2]) + positions[3][2];
             }
-            x += (sample[0] - x) * arg2;
-            y += (sample[1] - y) * arg2;
-            z += (sample[2] - z) * arg2;
-            nextX += (sample[3] - nextX) * arg2;
-            nextY += (sample[4] - nextY) * arg2;
-            nextZ += (sample[5] - nextZ) * arg2;
+            x += (positions[i][0] - x) * blend;
+            y += (positions[i][1] - y) * blend;
+            z += (positions[i][2] - z) * blend;
+            nextX += (positions[i + 1][0] - nextX) * blend;
+            nextY += (positions[i + 1][1] - nextY) * blend;
+            nextZ += (positions[i + 1][2] - nextZ) * blend;
         }
         if ((x == nextX) && (z == nextZ)) {
             x += 1.0f;
         }
-        func_150440A0(current, x, y, z, nextX, nextY, nextZ, normalXSlot, normalYSlot, normalZSlot);
-        scale = *(f32 *)(actor + 0x14C);
-        func_15043EC8(current, scale, *(f32 *)(actor + 0x150), scale, x, y, z);
-        cursor = (u8 *) cursor + 0xC;
+        func_150440A0(bone, x, y, z, nextX, nextY, nextZ, normal[0], normal[1], normal[2]);
+        scale = body->field_14C;
+        func_15043EC8(bone, scale, body->field_150, scale, x, y, z);
         offset += 0x40;
-        index += 1;
-        positionOffset += 0xC;
-    } while ((u32)cursor < (u32)end);
-    if (arg1 != 2) {
-        *(s8 *)(arg3 + 0x4E) = 0x1E;
+        joint++;
+        i++;
+    } while (chain->points[i] < chain->points[4]);
+    if (mode != 2) {
+        chain->field_4E = 30;
     }
 }
 #endif /* CONKER_DEFERRED_CANDIDATE func_1503CB98 */
