@@ -20,14 +20,13 @@ void func_150F33B0(Game120860Flags *arg0) {
     }
     arg0->flag = 1;
 }
-extern f32 D_800A1970;
 extern s16 *D_800D9A40;
 
 void func_150F33F8(s32 arg0) {
     u8 *temp_v0;
 
     temp_v0 = (void *)(((u8 *)D_800DBFF0) + (arg0 * 0x9A0));
-    if (*(f32 *)((u8 *)temp_v0 + 0x300) < D_800A1970) {
+    if (*(f32 *)((u8 *)temp_v0 + 0x300) < -2100.0f) {
         if (*(f32 *)((u8 *)temp_v0 + 0x2FC) > 840.0f) {
             *D_800D9A40 |= 1 << arg0;
             return;

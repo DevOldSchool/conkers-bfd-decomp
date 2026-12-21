@@ -187,7 +187,11 @@ typedef struct Game130240Descriptor {
 } Game130240Descriptor;
 
 void *func_15130374(s32, u8, s32, u8, s32);
-extern s32 D_80088BD0[];
+/* This unit's complete .data section, a four-entry kind table at
+ * 0x80088BD0-0x80088BE0 indexed by func_150ADA20() & 3.
+ * Evidence: docs/evidence/data-layout/game_unit_data.md
+ */
+s32 D_80088BD0[] = { 0x60, 0x61, 0x62, 0x63 };
 
 // arg5 is a u8: its home byte is read with lbu 0xB7($sp) at 0x1510340C; callers pass u8 values (func_151C0698 reloads lbu 0x31B at 0x151C108C).
 void func_15103254(s32 arg0, s32 arg1, f32 arg2, Vec3f *arg3,

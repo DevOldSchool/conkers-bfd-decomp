@@ -223,6 +223,28 @@ Range SHA-1: `6ea9280417cd3155388d9b1242e99d65258acd1e`. Spans include preserved
 | `func_15064B94` | `0xec8` |
 | `func_15065A5C` | `0x4b94` |
 
+#### Raised `-Olimit` (`func_15065A5C`)
+
+The unit carries `/* CONKER_COMPILE_WITH: -Olimit 2000 */` (maintainer ruling 2026-12-17).
+
+- At the pinned flags (`-O2 -g3 -mips2`, default `-Olimit 1000`) IDO 5.3 reports, for the typed draft of
+  `func_15065A5C`:
+
+  ```text
+  uopt: Warning: func_15065A5C: this procedure not optimized because it
+        exceeds size threshold; to optimize this procedure, use -Olimit option
+        with value >= 1362.
+  ```
+
+  The unoptimised object reloads `arg0` and its other locals from the stack at every use (frame 0x3C8 for
+  that draft) and every switch case comes out 20-40% larger than the ROM.
+- The ROM code is optimised: the prologue saves `$s0`-`$s3` and `$ra` (`addiu sp,sp,-0x158`), keeps `arg0` in `$s0`
+  (`or $s0, $a0, $zero` at 0x15065A74) and the flags argument in `$s2`, and the switch cases read fields
+  straight from `$s0` (for example `lw $v1, 0x31C($s0)` in case 4).
+- With `-Olimit 2000` the warning disappears and the same draft compiles optimised with the frame exactly 0x158.
+- The other 18 members are below the default threshold: `./conker probe --unit` with the directive reports
+  all of them identical.
+
 ### `src/game/game_E4070.c`
 
 Range SHA-1: `4709a82228540148be374bbd658be14adecc6681`. Spans include preserved padding.

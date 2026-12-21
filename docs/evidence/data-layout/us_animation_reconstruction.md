@@ -33,7 +33,9 @@ A generic duration of `0xFF` means **255 ticks**, as the runtime initializer
 proves; it is not permission to decode the entire remaining segment as frames.
 Entries `0x92` and `0xB7` through `0xB9` need separate character-specific duration
 and route evidence and are deliberately excluded from this codec's reviewed
-entry path. Entry 124's post-duration bytes remain raw. Entries 82 and 83
+entry path. Entry 124's post-duration bytes remain raw (the descriptor and
+runtime-reached frames of its pair 36 are rebuilt by the
+[residual animation clips](us_residual_animation_clips.md) contract). Entries 82 and 83
 still have the previously documented truncated descriptor/frame-tail cases.
 The other direct companion payloads remain raw; their table/stream format has
 not been established here. Total unselected count is 26 out of 145 present

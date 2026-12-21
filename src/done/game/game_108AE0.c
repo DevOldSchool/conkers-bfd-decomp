@@ -42,7 +42,6 @@ typedef struct Game108AE0Owner {
 
 void *func_10022EC0(void *, const void *, u32);
 void func_151D5D60(void *, s16, s32, void **, u8 *);
-extern f32 D_800A0BF0;
 
 void *func_150DB714(Game108AE0Owner *owner, s16 bufferIndex) {
     void *vertices;
@@ -65,7 +64,7 @@ void *func_150DB714(Game108AE0Owner *owner, s16 bufferIndex) {
     } else {
         return 0;
     }
-    angle = (s32)(*(owner->values.data[1]) * D_800A0BF0);
+    angle = (s32)(*(owner->values.data[1]) * 0.7111111f);
     values = (Game108AE0Values *)((u8 *)owner + 0x110);
     sine = func_151423D8((u8)angle);
     cosine = func_151423D8((u8)(angle - 0x40));

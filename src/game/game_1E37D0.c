@@ -628,7 +628,7 @@ extern Vec3f D_800A5480;
 extern Game1E37D0FourChoices D_800AA460;
 extern f32 D_800AA480;
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_151B7328 CURRENT (135) */
+#if 0 /* CONKER_DEFERRED_CANDIDATE func_151B7328 CURRENT (125) */
 Game1E37D0RingObject *func_151B7328(void *arg0, s32 arg1, u32 arg2, s32 arg3, s32 arg4) {
     s32 secondFlag;
     Game1E37D0RingConfig config;
@@ -694,13 +694,12 @@ Game1E37D0RingObject *func_151B7328(void *arg0, s32 arg1, u32 arg2, s32 arg3, s3
         packet.fields.flags = secondFlag | firstFlag | 0xC000 | 0x40000;
         packet.fields.mode0 = 6;
         packet.fields.mode1 = 5;
-        packet.fields.negative0 = -1;
-        packet.fields.negative1 = -1;
+        packet.fields.negative0 = packet.fields.negative1 = -1;
         packet.fields.negative2 = -1;
         packet.fields.zero65 = 0;
         packet.fields.field5C = 0;
         ((u8 *)&packet)[0x66] = 0xFF;
-        state->linked = func_15130280(&packet, 1, 0, 0, ((u8 *)&arg3)[3], arg4);
+        result->state->linked = func_15130280(&packet, 1, 0, 0, ((u8 *)&arg3)[3], arg4);
     }
     return result;
 }

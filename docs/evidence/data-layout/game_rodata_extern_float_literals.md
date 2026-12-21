@@ -1,0 +1,178 @@
+# US GAME float literals formerly read through extern symbols
+
+[Data layout index](README.md)
+
+107 completed GAME units read some of their own single-precision constants through
+`extern f32 D_<address>` declarations, so the compiled objects did not contain those
+words and the GAME data image took them from the preserved ROM stream. Each
+unit below now writes the constants as float literals; IDO emits them in the
+unit's `.rodata`, which `config/game/us-rodata.ld` places at the address the
+reference code reads.
+
+## Method
+
+For each completed unit whose read-only `extern` symbols are all plain `f32`
+reads (no address taken, no indexing), and for each such symbol that only this
+unit's reference code addresses (`scripts/data_owners.py` reference map):
+
+1. the `extern` use is replaced by the shortest float literal that round-trips
+   to the ROM word at that address (`sweep.shortest_f32_literal`, as
+   `./conker sweep literals` does for deferred candidates);
+2. the unit is compiled and compared with its previous integrated object: the
+   `.text` section must be byte-identical apart from the `%lo` addend of each
+   converted load, every relocation site and every other relocation target
+   must be unchanged, and `.data`/`.bss` sizes must be unchanged;
+3. every `.rodata` word of the new object is mapped to a runtime address: a
+   converted load maps its literal to the address the old `D_` relocation
+   named, an unchanged load or switch dispatch maps through the unit's
+   existing placement. The mapped words must form one contiguous range, cover
+   the whole emitted payload, equal the checksum-validated ROM game data
+   (base `0x80082B20`; switch-table words resolved at the unit's text
+   address), and overlap no other unit's placement.
+
+A unit that fails any step keeps its `extern` declarations; a changed function means the original source did not hold a literal there. The integrated
+build then links the GAME data image and verifies each placement against the
+ROM (`scripts/link_game_data.py`). No function, compiler flag or verifier was
+changed.
+
+## New placements (82 units, 1008 bytes)
+
+| Unit | Address | Payload | Literals |
+| --- | --- | --- | --- |
+| `game_3C3D0` | `0x80096220` | 40 | 10 |
+| `game_3F4D0` | `0x80096530` | 8 | 2 |
+| `game_3F560` | `0x80096540` | 4 | 1 |
+| `game_44C40` | `0x800968C0` | 4 | 1 |
+| `game_63A20` | `0x80097D80` | 4 | 1 |
+| `game_75810` | `0x80098DD0` | 16 | 4 |
+| `game_75950` | `0x80098DE0` | 28 | 7 |
+| `game_76710` | `0x80099080` | 4 | 1 |
+| `game_770F0` | `0x80099090` | 12 | 3 |
+| `game_7F710` | `0x8009933C` | 8 | 2 |
+| `game_7FA40` | `0x80099344` | 4 | 1 |
+| `game_BC430` | `0x8009DC80` | 4 | 1 |
+| `game_D0960` | `0x8009F674` | 8 | 2 |
+| `game_DF930` | `0x8009F900` | 24 | 6 |
+| `game_E2880` | `0x8009FC20` | 16 | 4 |
+| `game_E7380` | `0x8009FE10` | 32 | 8 |
+| `game_E7DE0` | `0x8009FE60` | 8 | 2 |
+| `game_E8090` | `0x8009FE70` | 12 | 3 |
+| `game_E8710` | `0x8009FE7C` | 20 | 5 |
+| `game_EBD00` | `0x800A00B0` | 8 | 2 |
+| `game_EBE60` | `0x800A00C0` | 16 | 4 |
+| `game_EC0E0` | `0x800A00D0` | 12 | 3 |
+| `game_EDE60` | `0x800A01C0` | 4 | 1 |
+| `game_F4890` | `0x800A04B0` | 4 | 1 |
+| `game_F4B20` | `0x800A04C0` | 4 | 1 |
+| `game_F4D20` | `0x800A04D0` | 8 | 2 |
+| `game_F5BE0` | `0x800A04F0` | 16 | 4 |
+| `game_FA240` | `0x800A0700` | 16 | 4 |
+| `game_FC4F0` | `0x800A0838` | 4 | 1 |
+| `game_FD110` | `0x800A0878` | 8 | 2 |
+| `game_FE340` | `0x800A0890` | 24 | 6 |
+| `game_FE9E0` | `0x800A08D0` | 8 | 2 |
+| `game_FEFF0` | `0x800A08E0` | 4 | 1 |
+| `game_1045D0` | `0x800A0AE0` | 12 | 3 |
+| `game_105760` | `0x800A0B10` | 8 | 2 |
+| `game_105A40` | `0x800A0B18` | 16 | 4 |
+| `game_105D90` | `0x800A0B30` | 8 | 2 |
+| `game_108AE0` | `0x800A0BF0` | 4 | 1 |
+| `game_108E90` | `0x800A0C00` | 52 | 13 |
+| `game_10B7D0` | `0x800A0D48` | 16 | 4 |
+| `game_10CCD0` | `0x800A0F60` | 8 | 2 |
+| `game_1114C0` | `0x800A1050` | 8 | 2 |
+| `game_114740` | `0x800A1340` | 16 | 4 |
+| `game_115D70` | `0x800A1378` | 4 | 1 |
+| `game_117490` | `0x800A1410` | 40 | 10 |
+| `game_117FC0` | `0x800A1460` | 4 | 1 |
+| `game_118400` | `0x800A1470` | 8 | 2 |
+| `game_118670` | `0x800A1480` | 4 | 1 |
+| `game_11F5A0` | `0x800A191C` | 4 | 1 |
+| `game_120860` | `0x800A1970` | 4 | 1 |
+| `game_120950` | `0x800A1980` | 88 | 22 |
+| `game_131A90` | `0x800A2370` | 4 | 1 |
+| `game_137DE0` | `0x800A26A0` | 4 | 1 |
+| `game_137ED0` | `0x800A26B0` | 12 | 3 |
+| `game_138520` | `0x800A2C20` | 12 | 3 |
+| `game_1435C0` | `0x800A2FA8` | 8 | 2 |
+| `game_143DE0` | `0x800A2FD4` | 8 | 2 |
+| `game_14C3F0` | `0x800A3378` | 4 | 1 |
+| `game_15A840` | `0x800A36E0` | 4 | 1 |
+| `game_15B200` | `0x800A3710` | 8 | 2 |
+| `game_176A00` | `0x800A5780` | 20 | 5 |
+| `game_177480` | `0x800A5794` | 28 | 7 |
+| `game_197C20` | `0x800A6CD0` | 8 | 2 |
+| `game_19EAB0` | `0x800A6FC0` | 8 | 2 |
+| `game_1A7490` | `0x800A7220` | 12 | 3 |
+| `game_1B6DB0` | `0x800A73A0` | 20 | 4 |
+| `game_1B74A0` | `0x800A73C0` | 12 | 3 |
+| `game_1C02A0` | `0x800A8194` | 24 | 6 |
+| `game_1C0840` | `0x800A81B0` | 4 | 1 |
+| `game_1D0600` | `0x800A8D3C` | 12 | 3 |
+| `game_1D4140` | `0x800A8DB0` | 4 | 1 |
+| `game_1D43B0` | `0x800A8DC0` | 8 | 2 |
+| `game_1D5FD0` | `0x800A8F50` | 8 | 2 |
+| `game_1D6570` | `0x800A8F58` | 24 | 6 |
+| `game_1DBB60` | `0x800A9D70` | 4 | 1 |
+| `game_1DBC60` | `0x800A9D80` | 4 | 1 |
+| `game_1E30A0` | `0x800AA430` | 20 | 5 |
+| `game_1E67C0` | `0x800AA568` | 4 | 1 |
+| `game_1E6B10` | `0x800AA56C` | 8 | 2 |
+| `game_1EBFD0` | `0x800AA8E0` | 4 | 1 |
+| `game_1FBED0` | `0x800AB008` | 4 | 1 |
+| `game_1FC0C0` | `0x800AB00C` | 8 | 2 |
+
+## Extended placements (25 units, 472 new bytes)
+
+These units already owned literals or switch tables. The converted literals
+join them in source order, so the placement keeps one contiguous range.
+
+| Unit | Previous range | New range | Literals converted |
+| --- | --- | --- | --- |
+| `game_3BA70` | `0x800961D0`-`0x80096210` | `0x800961D0`-`0x80096220` | 4 |
+| `game_61490` | `0x80097C80`-`0x80097D14` | `0x80097C80`-`0x80097D1C` | 2 |
+| `game_71820` | `0x80098D60`-`0x80098D6C` | `0x80098D40`-`0x80098D6C` | 8 |
+| `game_97AA0` | `0x80099A10`-`0x80099A28` | `0x80099A10`-`0x80099A2C` | 1 |
+| `game_DE5A0` | `0x8009F8A0`-`0x8009F8BC` | `0x8009F8A0`-`0x8009F8D0` | 5 |
+| `game_EEE70` | `0x800A0210`-`0x800A0224` | `0x800A0210`-`0x800A0230` | 1 |
+| `game_F44D0` | `0x800A0494`-`0x800A04A8` | `0x800A0490`-`0x800A04A8` | 1 |
+| `game_FA360` | `0x800A0710`-`0x800A07A4` | `0x800A0710`-`0x800A07A8` | 1 |
+| `game_1179B0` | `0x800A143C`-`0x800A1440` | `0x800A1438`-`0x800A145C` | 9 |
+| `game_11D030` | `0x800A1824`-`0x800A1830` | `0x800A1824`-`0x800A1838` | 2 |
+| `game_123D40` | `0x800A1B74`-`0x800A1B80` | `0x800A1B70`-`0x800A1B80` | 1 |
+| `game_135D00` | `0x800A2498`-`0x800A24A8` | `0x800A2470`-`0x800A24A8` | 10 |
+| `game_142560` | `0x800A2F90`-`0x800A2F98` | `0x800A2F8C`-`0x800A2F98` | 1 |
+| `game_143870` | `0x800A2FB8`-`0x800A2FD4` | `0x800A2FB0`-`0x800A2FD4` | 2 |
+| `game_144C70` | `0x800A3004`-`0x800A3108` | `0x800A2FDC`-`0x800A3170` | 36 |
+| `game_159940` | `0x800A36A0`-`0x800A36C0` | `0x800A36A0`-`0x800A36DC` | 7 |
+| `game_1A6360` | `0x800A71F0`-`0x800A7204` | `0x800A71F0`-`0x800A720C` | 2 |
+| `game_1B81D0` | `0x800A73E0`-`0x800A73F4` | `0x800A73D0`-`0x800A73F4` | 4 |
+| `game_1B8F40` | `0x800A7410`-`0x800A7434` | `0x800A7410`-`0x800A7440` | 3 |
+| `game_1BA670` | `0x800A7B14`-`0x800A7B5C` | `0x800A7B14`-`0x800A7B60` | 1 |
+| `game_1D0840` | `0x800A8D58`-`0x800A8D5C` | `0x800A8D50`-`0x800A8D68` | 5 |
+| `game_1D8DE0` | `0x800A9018`-`0x800A9020` | `0x800A9014`-`0x800A9020` | 1 |
+| `game_1DBD40` | `0x800A9D8C`-`0x800A9D98` | `0x800A9D84`-`0x800A9DA8` | 6 |
+| `game_1DC720` | `0x800A9DD4`-`0x800A9DE4` | `0x800A9DCC`-`0x800A9DE4` | 6 |
+| `game_1E2490` | `0x800AA3E8`-`0x800AA3F8` | `0x800AA3E0`-`0x800AA3F8` | 2 |
+
+## Not converted
+
+These float-only units keep their `extern` declarations:
+
+- `game_10D080`: the literal form moves relocation sites.
+- `game_121A20`: the unit already has a reviewed split layout; its remaining constants need new split ranges.
+- `game_14F130`: the literal form changes instructions.
+- `game_156160`: the unit already has a reviewed split layout; its remaining constants need new split ranges.
+- `game_15B960`: the literal form changes instructions.
+- `game_173D40`: the unit already has a reviewed split layout; its remaining constants need new split ranges.
+- `game_188440`: the literal form changes the code size.
+- `game_1C0B10`: the literal form changes the code size.
+- `game_209B50`: the unit already has a reviewed split layout; its remaining constants need new split ranges.
+- `game_476D0`: the literal form changes instructions.
+- `game_7FC10`: the literal form moves relocation sites.
+- `game_C1D70`: the literal form changes instructions.
+- `game_FB060`: the literal form changes instructions.
+- `game_FC410`: the literal form changes the code size.
+- `game_14EE80`: needs a split layout.
+- `game_14F580`: needs a split layout.
+- `game_FE850`: needs a split layout.

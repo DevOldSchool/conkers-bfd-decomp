@@ -166,7 +166,7 @@ void *func_1510FD20(s32, s32);
 f32 func_150ADA68(void);
 void func_151C9198(struct SightSpawnedEffect **, Sight8FCCVector *, void *, s32, s32, u8, u8, u8, s32);
 s32 func_1516284C(u8 *, s32 *, s32, s32, s32, u8, u8, s32, u8, u8, s32);
-void *func_1513D4B8(s32, s32, u8, u8, u8, u8, u8, s32, u8, s32);
+void *func_1513D4B8(void *, void *, u8, u8, u8, u8, u8, s32, u8, s32);
 void *func_10022EC0(void *, const void *, u32);
 s32 func_15145128(f32 *, f32 *, f32 *, f32 *);
 s32 func_151C8FCC(s32, Sight8FCCVector *, Sight8FCCVector *, u8, u8, u8, s32, u8, u8, s32);
@@ -286,7 +286,7 @@ SightBeamEffect *func_151C756C(f32 *start, s16 *triangle0, f32 *end, s16 *triang
     descriptor.channels[1] = 0xFF;
     descriptor.channels[2] = 0;
     descriptor.channels[3] = 6;
-    effect = func_1513D4B8((s32)&descriptor, (s32)&D_800A4AA0, 0x1A, 0, 0, 0x18, 0, 0xA0, arg22, arg23);
+    effect = func_1513D4B8(&descriptor, &D_800A4AA0, 0x1A, 0, 0, 0x18, 0, 0xA0, arg22, arg23);
     if (effect != NULL) {
         SightBeamState *state;
 
@@ -2701,3 +2701,20 @@ void func_151CD224(u8 *arg0) {
         *(f32 *)(arg0 + 0x14) = -92.0f - offset;
     }
 }
+
+/*
+ * This unit's complete .data section, 0x8008FC10-0x8008FC2C plus end-of-object
+ * padding to 0x8008FC30: the message callback table indexed by the byte at
+ * 0x7D, two zero words and the panel colours.
+ * Evidence: docs/evidence/data-layout/game_unit_data.md
+ */
+void (*D_8008FC10[])(void *, void **, u8) = {
+    NULL,
+    (void (*)(void *, void **, u8))func_151CB918,
+    (void (*)(void *, void **, u8))func_151CB918,
+    (void (*)(void *, void **, u8))func_151CC2BC,
+};
+/* Not referenced by native code; the definition only reproduces the two zero
+ * words between the callback table and the colours. */
+s32 D_8008FC20[2] = { 0, 0 };
+SightPanelColors D_8008FC28 = { { 0xB5, 0xB6, 0xB7, 0xB8 } };

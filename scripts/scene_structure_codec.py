@@ -105,8 +105,9 @@ def encode_cylinders(source):
             flags = integer(record['radius'], 0, 32767) | (int(record['inside']) << 15)
             body.extend(struct.pack('>4hH', *coords, flags))
         cursor = (len(groups) + 1) * 8 + len(body)
-    # Native code reads only the terminal zero offset. The following four
-    # sentinel bytes are deliberately absent from the owned spans.
+    # The terminal zero offset ends both native walks. The same record's count
+    # and identifier (the next four bytes) are emitted by scene_layout_codec:
+    # func_15055E50 loads that identifier at 15055F38 when no live group matches.
     spans = [(0, bytes(table) + bytes(4))]
     if body:
         spans.append(((len(groups) + 1) * 8, bytes(body)))

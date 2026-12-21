@@ -501,3 +501,12 @@ void func_1503DD1C(s32 arg0) {
         }
     }
 }
+
+/*
+ * This unit's .data section, 0x80084410-0x80084424 plus end-of-object padding to 0x80084430:
+ * the five model groups func_1503D510 and func_1503D5F0 scan, each a byte list in this
+ * unit's .rodata whose length is the matching entry of D_80098888.
+ * Evidence: docs/evidence/data-layout/game_unit_data.md
+ */
+extern u8 D_80098860[], D_80098874[], D_80098878[], D_8009887C[], D_80098884[];
+u8 *D_80084410[] = { D_80098860, D_80098874, D_80098878, D_8009887C, D_80098884 };

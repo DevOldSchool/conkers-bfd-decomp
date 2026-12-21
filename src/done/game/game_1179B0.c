@@ -26,7 +26,6 @@ typedef struct {
     s8 field2D;
 } Game1179B0Packet;
 
-extern f32 D_800A1438;
 
 void func_150EA500(void *arg0, s16 arg1, s32 arg2, s32 arg3) {
     Game1179B0Packet packet;
@@ -36,7 +35,7 @@ void func_150EA500(void *arg0, s16 arg1, s32 arg2, s32 arg3) {
     packet.field4 = 0;
     packet.field8 = *(u8 *)((u8 *)arg0 + 0x3B);
     packet.field20 = 25.0f;
-    packet.field24 = D_800A1438;
+    packet.field24 = 0.26497f;
     packet.fieldC = arg0;
     packet.field10 = 1;
     packet.field14 = 0.0f;
@@ -86,8 +85,6 @@ typedef struct Game1179B0BurstMotion {
 } Game1179B0BurstMotion;
 
 void *func_151303BC(s32, u8, s32);
-extern f32 D_800A143C, D_800A1440, D_800A1444, D_800A1448;
-extern f32 D_800A144C, D_800A1450, D_800A1454, D_800A1458;
 
 void func_150EA5CC(f32 arg0, f32 arg1, f32 arg2, f32 arg3,
                   f32 arg4, f32 arg5) {
@@ -140,13 +137,13 @@ void func_150EA5CC(f32 arg0, f32 arg1, f32 arg2, f32 arg3,
     motion.size = burst.width = burst.height = func_150ADA68() * 62.0f + 41.0f;
     motion.count0 = func_150ADA20() % 5U + 4;
     motion.count1 = func_150ADA20() % 5U + 4;
-    motion.amount0 = (func_150ADA68() * 0.25f + D_800A1440) * motion.size;
-    motion.amount1 = (func_150ADA68() * 0.25f + D_800A1444) * motion.size;
+    motion.amount0 = (func_150ADA68() * 0.25f + 0.15f) * motion.size;
+    motion.amount1 = (func_150ADA68() * 0.25f + 0.15f) * motion.size;
     motion.count2 = func_150ADA20() % 5U + 4;
     motion.count3 = func_150ADA20() % 5U + 4;
-    motion.amount2 = (func_150ADA68() * D_800A1448 + D_800A144C) * motion.size;
-    motion.amount3 = (func_150ADA68() * D_800A1450 + D_800A1454) * motion.size;
-    burst.rotation = (func_150ADA68() * 60.0f + 21.0f) * D_800A1458;
+    motion.amount2 = (func_150ADA68() * 0.1f + 0.08f) * motion.size;
+    motion.amount3 = (func_150ADA68() * 0.1f + 0.08f) * motion.size;
+    burst.rotation = (func_150ADA68() * 60.0f + 21.0f) * 0.001f;
     spawned = func_151303BC((s32)&burst, 2, 0x28);
     if (spawned != NULL) func_10022EC0((u8 *)spawned + 0xA8, &motion, 0x28);
 }

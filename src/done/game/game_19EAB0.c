@@ -6,19 +6,17 @@
  */
 
 void func_151717FC(void *, f32, f32, f32, f32, f32, s32, s32, s32, s32, f32, u8, s32);
-extern f32 D_800A6FC0;
-extern f32 D_800A6FC4;
 
 void func_15171600(void *arg0, u8 arg1, s32 arg2) {
     switch (*((u8 *)arg0 + 0x72)) { /* irregular */
     case 0xEB:
-        func_151717FC(arg0, 400.0f, 500.0f, 0.0f, D_800A6FC0, 0.0f, 2, 5, 0x14, 0x14, 1.0f, arg1, arg2);
+        func_151717FC(arg0, 400.0f, 500.0f, 0.0f, -1270.0f, 0.0f, 2, 5, 0x14, 0x14, 1.0f, arg1, arg2);
         return;
     case 0xF6:
         func_151717FC(arg0, 200.0f, 400.0f, -1800.0f, -1000.0f, -1200.0f, 2, 5, 4, 0xA, 1.0f, arg1, arg2);
         return;
     case 0xF8:
-        func_151717FC(arg0, 100.0f, 160.0f, -2500.0f, D_800A6FC4, 0.0f, 2, 5, 4, 4, 0.5f, arg1, arg2);
+        func_151717FC(arg0, 100.0f, 160.0f, -2500.0f, -650.0f, 0.0f, 2, 5, 4, 4, 0.5f, arg1, arg2);
         return;
     case 0xF9:
         func_151717FC(arg0, 200.0f, 100.0f, 100.0f, -300.0f, 0.0f, 1, 5, 4, 4, 1.0f, arg1, arg2);

@@ -1,4 +1,8 @@
 #include "types.h"
+#ifndef F3DEX_GBI_2
+#define F3DEX_GBI_2
+#endif
+#include <PR/mbi.h>
 #include "game_functions.h"
 #include "game_vec.h"
 
@@ -7,7 +11,6 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_clipping_resource_families.md
  *
  * TODO: Implement these source-unit functions:
- * - func_15185F24
  * - func_15186794
  *
  * Unmatched members use generated GLOBAL_ASM placeholders below.
@@ -415,8 +418,8 @@ void *func_1501A680(void *);
 void *func_1502CCFC(void *, s32, s32, Game184150Matrix *, s32, s32 *, s32, s32);
 void *func_1510B7B4(void *, s32);
 extern s16 D_80082FA6;
-extern u8 D_8008D3E8[];
-extern u8 D_8008D448[];
+extern Vp D_8008D3E8[];
+extern Gfx D_8008D448[];
 extern u8 D_800BE9C0;
 extern s32 D_800DF088;
 extern u16 D_800DF0D0[];
@@ -616,7 +619,13 @@ s32 func_15185DAC(void *arg0) {
     return *(f32 *)((u8 *)arg0 + 4) > 0.0f;
 }
 typedef struct {
-    s32 words[5];
+    f32 x;
+    f32 y;
+    f32 z;
+    union {
+        s16 color[3];
+        s16 *source;
+    } c;
 } Game1B1600Record;
 
 extern Game1B1600Record *(*D_8008D498[])(Game1B1600Record *, Game1B1600Record *, Game1B1600Record *);
@@ -655,7 +664,76 @@ Game1B1600Record *func_15185DD4(Game1B1600Record *arg0, s32 arg1, s32 arg2,
     }
     return arg3;
 }
-#pragma GLOBAL_ASM("asm/nonmatchings/game_1B1600/func_15185F24.s")
+s32 func_15185F24(Game1B1600Record *verts, s32 count, s32 maxVerts, Vtx *out, s32 *quadEnd, s32 split) {
+    Game1B1600Record buffers[2][26];
+    s32 i;
+    s32 j;
+    f32 scale;
+    s16 *color;
+    Game1B1600Record *dst;
+    Game1B1600Record *src;
+    s32 ends[3];
+    Game1B1600Record *rec;
+    s32 *quad;
+
+    src = verts;
+    dst = buffers[0];
+    for (i = 0; i < count; i++) {
+        color = verts[i].c.source;
+        *dst = *src;
+        dst->c.color[0] = color[0];
+        dst->c.color[1] = color[1];
+        dst->c.color[2] = color[2];
+        dst++;
+        src++;
+    }
+    for (i = 0; i < 6; i++) {
+        dst = func_15185DD4(buffers[i & 1], count, i, buffers[(i & 1) ^ 1]);
+        count = ((u32)dst - (u32)buffers[(i & 1) ^ 1]) / sizeof(Game1B1600Record);
+    }
+    ends[0] = 0;
+    quadEnd[0] = 0;
+    if (split) {
+        for (j = 0; j < 2; j++) {
+            dst = func_15185DD4(buffers[i & 1], count, j + 6, &buffers[(i & 1) ^ 1][ends[j]]);
+            ends[j + 1] = ((u32)dst - (u32)buffers[(i & 1) ^ 1]) / sizeof(Game1B1600Record);
+        }
+        i++;
+        for (j = 0, quad = quadEnd; j < 4;) {
+            count = ends[1] - ends[0];
+            dst = func_15185DD4(&buffers[i & 1][ends[0]], count, (j++ >> 1) + 8, &buffers[(i & 1) ^ 1][*quad++]);
+            *quad = ((u32)dst - (u32)buffers[(i & 1) ^ 1]) / sizeof(Game1B1600Record);
+            count = ends[2] - ends[1];
+            dst = func_15185DD4(&buffers[i & 1][ends[1]], count, (j++ >> 1) + 8, &buffers[(i & 1) ^ 1][*quad++]);
+            *quad = ((u32)dst - (u32)buffers[(i & 1) ^ 1]) / sizeof(Game1B1600Record);
+        }
+        count = *quad;
+        i++;
+    } else {
+        quadEnd[4] = count;
+        quadEnd[3] = count;
+        quadEnd[2] = count;
+        quadEnd[1] = count;
+    }
+    rec = buffers[i & 1];
+    for (i = 0; i < count; i++) {
+        out[i].v.ob[0] = rec->c.color[0];
+        out[i].v.ob[1] = rec->c.color[1];
+        out[i].v.ob[2] = rec->c.color[2];
+        scale = 1020.0f / rec->z;
+        rec->x *= scale;
+        rec->y *= scale;
+        out[i].v.tc[0] = 1024.0f - rec->x;
+        out[i].v.tc[1] = rec->y + 1024.0f;
+        out[i].v.cn[0] = 0;
+        out[i].v.cn[1] = 0;
+        out[i].v.cn[2] = 0;
+        out[i].v.cn[3] = D_800DE02C - (rec->z - D_800D368C) / (D_800D3688 - D_800D368C) * D_800DE02C;
+        out[i].v.flag = 0;
+        rec++;
+    }
+    return count;
+}
 void func_1510F800(s32);
 void func_100226F0(void *, s32);
 s32 func_1510F720(s32, s32, s32, void **);
@@ -858,3 +936,57 @@ s32 func_151873E4(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s3
     }
     return arg6;
 }
+
+/*
+ * This unit's complete .data section, 0x8008D3E0-0x8008D4E8 plus end-of-object padding to 0x8008D4F0.
+ * Evidence: docs/evidence/data-layout/game_unit_data.md
+ */
+typedef Game1B1600Record *(*Game1B1600Combine)(Game1B1600Record *, Game1B1600Record *, Game1B1600Record *);
+typedef s32 (*Game1B1600Predicate)(Game1B1600Record *);
+
+/* func_15186794 reads and writes this word; IDO places the viewport on the next 8-byte boundary. */
+s32 D_8008D3E0 = 0;
+Vp D_8008D3E8[] = {
+    { { { 128, 128, 511, 0 }, { 128, 128, 511, 0 } } },
+};
+/* The eight corners of a unit cube. */
+s8 D_8008D3F8[8][3] = {
+    { 1, 1, 1 }, { 1, 1, -1 }, { 1, -1, -1 }, { 1, -1, 1 },
+    { -1, 1, 1 }, { -1, 1, -1 }, { -1, -1, -1 }, { -1, -1, 1 },
+};
+/* Unreferenced by native code: its address only ends the loop over D_8008D3F8. */
+Gfx D_8008D410[] = {
+    gsDPPipeSync(),
+    gsDPSetCombineLERP(0, 0, 0, SHADE, 1, TEXEL0, SHADE, 0,
+                       0, 0, 0, SHADE, 1, TEXEL0, SHADE, 0),
+    gsSPTexture(0xFFFF, 0xFFFF, 0, G_TX_RENDERTILE, G_ON),
+    gsSPClearGeometryMode(G_CULL_FRONT | G_FOG | G_LIGHTING | G_TEXTURE_GEN | G_TEXTURE_GEN_LINEAR | G_LOD),
+    gsSPSetGeometryMode(G_SHADE | G_CULL_BACK | G_SHADING_SMOOTH),
+    gsSPEndDisplayList(),
+};
+/* Unreferenced by native code: eight zero bytes. */
+u32 D_8008D440[2] = { 0, 0 };
+Gfx D_8008D448[] = {
+    gsDPSetFillColor(0xFFFFFFFF),
+    gsDPSetOtherMode(G_AD_DISABLE | G_CD_MAGICSQ | G_CK_NONE | G_TC_FILT | G_TF_BILERP | G_TT_NONE |
+                     G_TL_TILE | G_TD_CLAMP | G_TP_NONE | G_CYC_FILL | G_PM_NPRIMITIVE | 0xF,
+                     G_AC_NONE | G_ZS_PIXEL | G_RM_NOOP | G_RM_NOOP2),
+    gsSPClearGeometryMode(G_ZBUFFER | G_FOG | G_LIGHTING | G_TEXTURE_GEN | G_TEXTURE_GEN_LINEAR | G_SHADING_SMOOTH),
+    gsDPSetScissor(G_SC_NON_INTERLACE, 0, 0, 65, 65),
+    gsDPFillRectangle(0, 0, 63, 63),
+    gsDPPipeSync(),
+    gsDPSetScissor(G_SC_NON_INTERLACE, 1, 1, 63, 63),
+    gsSPTexture(0xFFFF, 0xFFFF, 0, G_TX_RENDERTILE, G_OFF),
+    gsDPSetOtherMode(G_AD_DISABLE | G_CD_MAGICSQ | G_CK_NONE | G_TC_FILT | G_TF_BILERP | G_TT_NONE |
+                     G_TL_TILE | G_TD_CLAMP | G_TP_PERSP | G_CYC_1CYCLE | G_PM_NPRIMITIVE | 0xF,
+                     G_AC_NONE | G_ZS_PIXEL | G_RM_NOOP | G_RM_NOOP2),
+    gsSPEndDisplayList(),
+};
+Game1B1600Combine D_8008D498[] = {
+    (Game1B1600Combine)func_15185454, (Game1B1600Combine)func_1518557C, (Game1B1600Combine)func_151856A8, (Game1B1600Combine)func_151857DC, (Game1B1600Combine)func_151858FC,
+    (Game1B1600Combine)func_15185A28, (Game1B1600Combine)func_15185B54, (Game1B1600Combine)func_15185B54, (Game1B1600Combine)func_15185C6C, (Game1B1600Combine)func_15185C6C,
+};
+Game1B1600Predicate D_8008D4C0[] = {
+    (Game1B1600Predicate)func_15185554, (Game1B1600Predicate)func_1518567C, (Game1B1600Predicate)func_151857B0, (Game1B1600Predicate)func_151858D4, (Game1B1600Predicate)func_151859FC,
+    (Game1B1600Predicate)func_15185B28, (Game1B1600Predicate)func_15185C44, (Game1B1600Predicate)func_15185D84, (Game1B1600Predicate)func_15185DAC, (Game1B1600Predicate)func_15185D5C,
+};

@@ -28,7 +28,6 @@ typedef struct {
 
 void func_100226F0(void *, s32);
 void func_1516865C(void *, u8, u8, u8, u8);
-extern f32 D_800A81B0;
 
 void func_15193390(void *arg0) {
     s16 *pos = (s16 *)((u8 *)arg0 + 0x28);
@@ -37,7 +36,7 @@ void func_15193390(void *arg0) {
 
     func_100226F0(&packet, 0xA8);
     height = pos[3];
-    if (D_800A81B0 != (f32)height) {
+    if (-10000.0f != (f32)height) {
         packet.field96 = height;
     } else {
         packet.field96 = (s16)((f32)pos[1] - 200.0f);

@@ -13,13 +13,12 @@ typedef struct Game115D70State {
 
 f32 func_150ADA68(void);
 void func_150E8930();
-extern f32 D_800A1378;
 extern f32 D_800BE9A4;
 
 void func_150E88C0(Game115D70State *arg0) {
     arg0->timer_28 -= D_800BE9A4;
     if (arg0->timer_28 < 0.0f) {
-        arg0->timer_28 = (func_150ADA68() * D_800A1378) + 201.0f;
+        arg0->timer_28 = (func_150ADA68() * 337.0f) + 201.0f;
         func_150E8930(arg0);
     }
 }

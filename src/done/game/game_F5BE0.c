@@ -1,4 +1,5 @@
 #include "types.h"
+#include "game_functions.h"
 
 /*
  * Reviewed source unit: src/game/game_F5BE0.c
@@ -8,10 +9,6 @@
 void func_1503E5F8(u8 *, s32, s32, s32, s32, s32, s32, s32, s32, s32);
 void func_151EFEB8(void *, s32);
 void *func_15073118(void *, s32, s32, f32, f32, f32, f32, f32, f32, f32, s32);
-extern f32 D_800A04F0;
-extern f32 D_800A04F4;
-extern f32 D_800A04F8;
-extern f32 D_800A04FC;
 extern u8 D_800BE9C0;
 
 s32 func_150C8730(u8 *arg0, u8 *arg1) {
@@ -53,14 +50,14 @@ s32 func_150C8730(u8 *arg0, u8 *arg1) {
                        (s32)&out3, (s32)&out4, (s32)&out5,
                        (s32)&extra0, (s32)&extra1, (s32)&extra2);
         object = func_15073118(arg1, -1, 0x4E, 0.0f, 0.0f, 0.0f, 0.0f,
-                                D_800A04F0, D_800A04F4, D_800A04F8, 0xC8);
+                                42.8f, 49.9f, 2.9f, 0xC8);
         *(f32 *)((u8 *)object + 0x14) = out0;
         *(f32 *)((u8 *)object + 0x18) = out1;
         *(f32 *)((u8 *)object + 0x1C) = out2;
         *(f32 *)((u8 *)object + 0xB8) = out3;
         *(f32 *)((u8 *)object + 0x40) = out4;
         *(f32 *)((u8 *)object + 0xC4) = out5;
-        *(s16 *)((u8 *)object + 0x7A) = *(s16 *)((u8 *)object + 0x76) = (s32)((*(f32 *)((u8 *)object + 0x40) - 90.0f) * D_800A04FC);
+        *(s16 *)((u8 *)object + 0x7A) = *(s16 *)((u8 *)object + 0x76) = (s32)((*(f32 *)((u8 *)object + 0x40) - 90.0f) * 182.04445f);
         return 1;
     }
     return 0;

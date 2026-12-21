@@ -22,6 +22,101 @@
     },
     {
       "sources": [
+        "src/main/init_30A0.c",
+        "src/done/main/init_30A0.c"
+      ],
+      "evidence_reference": "docs/evidence/data-layout/main_unit_data.md",
+      "sections": [
+        {
+          "input": ".data",
+          "output": ".main_private_30a0_data",
+          "vram": "0x8002AB50",
+          "rom_offset": "0x2AB50",
+          "size": 32,
+          "alignment": 16,
+          "flags": 3,
+          "sha256": "66687aadf862bd776c8fc18b8e9f8e20089714856ee233b3902a591d0d5f2925"
+        }
+      ]
+    },
+    {
+      "sources": [
+        "src/main/init_39C0.c",
+        "src/done/main/init_39C0.c"
+      ],
+      "evidence_reference": "docs/evidence/data-layout/main_unit_data.md",
+      "sections": [
+        {
+          "input": ".data",
+          "output": ".main_private_39c0_data",
+          "vram": "0x8002AB90",
+          "rom_offset": "0x2AB90",
+          "size": 160,
+          "alignment": 16,
+          "flags": 3,
+          "sha256": "e63c9d63b08122b3cef0db876b3679134b6e50558fc0526e25da8b30c23cd236"
+        }
+      ]
+    },
+    {
+      "sources": [
+        "src/main/init_49E0.c",
+        "src/done/main/init_49E0.c"
+      ],
+      "evidence_reference": "docs/evidence/data-layout/main_unit_data.md",
+      "sections": [
+        {
+          "input": ".data",
+          "output": ".main_private_49e0_data",
+          "vram": "0x8002AC50",
+          "rom_offset": "0x2AC50",
+          "size": 32,
+          "alignment": 16,
+          "flags": 3,
+          "sha256": "39c96046218d445d4c9f0c1ef0c5f9b77c9fd5e4552e679c2e1da2b56f7f5980"
+        }
+      ]
+    },
+    {
+      "sources": [
+        "src/main/init_8F90.c",
+        "src/done/main/init_8F90.c"
+      ],
+      "evidence_reference": "docs/evidence/data-layout/main_unit_data.md",
+      "sections": [
+        {
+          "input": ".data",
+          "output": ".main_private_8f90_data",
+          "vram": "0x8002AE40",
+          "rom_offset": "0x2AE40",
+          "size": 560,
+          "alignment": 16,
+          "flags": 3,
+          "sha256": "d50df91bc78bd9724e99701f295d1688880f1c6697bd2121db980eafaa7782c2"
+        }
+      ]
+    },
+    {
+      "sources": [
+        "src/main/init_11FA0.c",
+        "src/done/main/init_11FA0.c"
+      ],
+      "evidence_reference": "docs/evidence/data-layout/main_unit_data.md",
+      "sections": [
+        {
+          "input": ".data",
+          "output": ".main_private_11fa0_data",
+          "vram": "0x8002BA10",
+          "rom_offset": "0x2BA10",
+          "size": 16,
+          "alignment": 16,
+          "flags": 3,
+          "sha256": "3d83d8cf3e33b1a9a424040cf86e2f99b4eceea7c0c3c2bcb6d879c9282aa62f"
+        }
+      ]
+    },
+    {
+      "sources": [
         "src/main/init_B1B0.c",
         "src/done/main/init_B1B0.c"
       ],

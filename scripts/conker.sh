@@ -93,7 +93,14 @@ Getting started
   data-owners [--status S] [--matched] [--json]
                                  List GAME units whose .data extent the reference code fixes
                                  (ready, placed, start-/end-ambiguous, shared, split; read-only).
-  matching-history <command>     Show, annotate, export or import saved finish attempts.
+  historical-benchmark plan|report  Allocate blinded pairs or check a timed US run.
+  typed-starter ID INPUT         Prepare a typed C draft or check byte strides and storage.
+  ido-lab [--json]               Verify paired compiler idioms under the US flags.
+  matching-history reject-probe ID SHA256 --reason TEXT | restore-probe ID SHA256
+  matching-history <command>     Show, annotate, export, import or recover local matching evidence.
+  matching-history recover --from PATH [--task NAME]... [--revision REF] [--function ID]
+  rodata-plan <work-item-id> [--variant FILE | --object FILE]
+                                 Compare GAME candidate pools and switch entries with the US ROM.
   matching-context <id>          Retrieve bounded contract/storage matching hypotheses.
   matching-callers <callee>...   List possible matched direct callers needing review.
   blockers [--limit N] [--json]  Rank saved declaration and placeholder blockers (read-only).
@@ -136,11 +143,17 @@ Getting started
   diagnose-diff <work-item-id>   Classify a live or deferred candidate's focused differences.
   permute <work-item-id> [--budget N] [--exhaustive] [--stack-shapes]
                                  Search safe declaration/lifetime and expression-form variants.
-  permute <work-item-id> --randomized [--seconds N] [--seed S]
+  permute <work-item-id> --randomized [--seconds N] [--seed S] [--natural] [--variant FILE]
                                  Drive the pinned decomp-permuter instead; improvements are
                                  rescored with the project differ and applied through finish.
-  probe <work-item-id> [<variant.c>...] [--layout | [--diff [--context N]] [--unit] [--asm]]
+                                 --natural drops the passes the code rules reject; --variant
+                                 searches a saved probe variant and never applies a result.
+  probe <work-item-id> [<variant.c>...] [--record] [--layout | [--diff [--context N]] [--unit] [--asm] [--explain] [--compare BASE.c]]
                                  Score function variants in one pass without editing source;
+                                 --record retains probe history; --hypothesis TEXT and --expected TEXT
+                                 also enable recording and document the batch.
+                                 --compare BASE.c contrasts each trial with an unrecorded baseline.
+                                 --explain traces stack, register and scheduling differences.
                                  --layout prints frame size and named-local stack offsets,
                                  plus a local-area word account when the frames differ.
                                  --diff prints the best variant's instruction diff against the
@@ -233,6 +246,8 @@ After the raw base split map is available
       Rebuild reviewed direct-model ranges and alignment or recover their inputs.
   duplicate-models <build|recover>
       Rebuild the reviewed bank-04 duplicate-normal bundle or recover its inputs.
+  unreferenced-normal-models <build|recover --entry N>
+      Rebuild bank-04 entries 5, 8, 32 and 37 (all-zero normal tables) or recover one entry's inputs.
   animation-clips <build|recover> [--part ID]
       Rebuild reviewed clip ranges within partial animation objects or recover inputs.
   scene-fields <build|recover>
@@ -253,9 +268,9 @@ After the raw base split map is available
     Rebuild native script tracks, bindings, commands and text.
   event-assets <build|recover>
                                  Rebuild the complete US event bank from typed instructions and strings.
-  mp3-assets <build-spectral|recover-spectral|recover-metadata|recover-cues|recover-layout|build-tables|recover-tables|extract|pack|build-bank|verify|cue-extract|cue-verify> [options]
+  mp3-assets <build-spectral|recover-spectral|recover-metadata|recover-metadata-padding|recover-cues|recover-stuffing|recover-layout|build-tables|recover-tables|extract|pack|build-bank|verify|cue-extract|cue-verify> [options]
                                  Extract or verify US MP3 streams, tables, and embedded cues.
-  audio-assets <build-adpcm|recover-adpcm|build-sound-bank|recover-sound-bank|build-sequences|recover-sequence|survey|extract|preview|sample-preview|soundtrack-preview|verify> [options]
+  audio-assets <build-adpcm|recover-adpcm|build-sound-bank|recover-sound-bank|build-sequences|recover-sequence|build-layout|recover-layout|survey|extract|preview|sample-preview|soundtrack-preview|verify> [options]
                                  Survey, extract, preview, or byte-verify US non-MP3 audio assets.
   texture-assets <extract|pack|build|verify|survey> [options]
                                  Survey, extract, rebuild, or verify proven US textures.
@@ -903,6 +918,9 @@ case "$command" in
     help|-h|--help)
         usage
         ;;
+    historical-benchmark)
+        python3 scripts/historical_benchmark.py "$@"
+        ;;
     matching-history)
         python3 scripts/matching_history.py "$@"
         ;;
@@ -1108,8 +1126,26 @@ case "$command" in
         run_in_warm_container python3 scripts/prepare_nonmatching_asm.py \
             --profile us --identifier "$reopened_symbol"
         ;;
+    rodata-plan)
+        for option in "$@"; do
+            case "$option" in
+                --object|--object=*|--help|-h) exec python3 scripts/rodata_plan.py "$@" ;;
+            esac
+        done
+        [[ $# -gt 0 ]] || die "usage: ./conker rodata-plan <id> [--variant FILE | --object FILE]"
+        python3 "$state_tool" setup-check --profile us
+        ensure_warm_container
+        run_in_warm_container python3 scripts/rodata_plan.py "$@"
+        ;;
+    typed-starter)
+        python3 scripts/starter_types.py "$@"
+        ;;
+    ido-lab)
+        ensure_warm_container
+        run_in_warm_container python3 scripts/ido_lab.py "$@"
+        ;;
     probe)
-        [[ $# -ge 1 ]] || die "usage: ./conker probe <work-item-id> [<variant.c>...] [--layout | [--diff [--context N]] [--unit] [--asm]]"
+        [[ $# -ge 1 ]] || die "usage: ./conker probe <work-item-id> [<variant.c>...] [--layout | [--diff [--context N]] [--unit] [--asm] [--explain] [--compare BASE.c]]"
         python3 "$state_tool" setup-check --profile us
         ensure_warm_container
         run_in_warm_container python3 scripts/probe.py us "$@"
@@ -1127,7 +1163,7 @@ case "$command" in
         run_in_warm_container python3 scripts/diff.py "$selected_profile" "$selected_value" --auto-overlay --diagnose
         ;;
     permute)
-        [[ $# -ge 1 ]] || die "usage: ./conker permute <work-item-id> [--budget N] [--randomized [--seconds N] [--seed S]]"
+        [[ $# -ge 1 ]] || die "usage: ./conker permute <work-item-id> [--budget N] [--randomized [--seconds N] [--seed S] [--natural] [--variant FILE]]"
         permute_symbol="$1"
         shift
         python3 "$state_tool" setup-check --profile us
@@ -1585,6 +1621,10 @@ case "$command" in
         [[ $# -ge 1 ]] || die "usage: ./conker duplicate-models <build|recover>"
         run_in_container python3 scripts/duplicate_model_build.py "$@"
         ;;
+    unreferenced-normal-models)
+        [[ $# -ge 1 ]] || die "usage: ./conker unreferenced-normal-models <build|recover --entry N>"
+        run_in_container python3 scripts/unreferenced_normal_model_build.py "$@"
+        ;;
     direct-models)
         [[ $# -ge 1 ]] || die "usage: ./conker direct-models <build|recover> [--part ID]"
         run_in_container python3 scripts/direct_model_build.py "$@"
@@ -1630,7 +1670,7 @@ case "$command" in
         run_in_container python3 scripts/event_build.py "$@"
         ;;
     mp3-assets)
-        [[ $# -ge 1 ]] || die "usage: ./conker mp3-assets <build-spectral|recover-spectral|recover-metadata|recover-cues|recover-layout|build-tables|recover-tables|extract|pack|build-bank|verify|cue-extract|cue-verify> [options]"
+        [[ $# -ge 1 ]] || die "usage: ./conker mp3-assets <build-spectral|recover-spectral|recover-metadata|recover-metadata-padding|recover-cues|recover-stuffing|recover-layout|build-tables|recover-tables|extract|pack|build-bank|verify|cue-extract|cue-verify> [options]"
         if [[ "$1" == "build-tables" ]]; then
             shift
             run_in_container python3 scripts/mp3_table_build.py build-parts "$@"
@@ -1643,9 +1683,15 @@ case "$command" in
         elif [[ "$1" == "recover-cues" ]]; then
             shift
             run_in_container python3 scripts/mp3_cue_build.py recover "$@"
+        elif [[ "$1" == "recover-metadata-padding" ]]; then
+            shift
+            run_in_container python3 scripts/mp3_metadata_padding_build.py recover "$@"
         elif [[ "$1" == "recover-metadata" ]]; then
             shift
             run_in_container python3 scripts/mp3_metadata_build.py recover "$@"
+        elif [[ "$1" == "recover-stuffing" ]]; then
+            shift
+            run_in_container python3 scripts/mp3_stuffing_build.py recover "$@"
         elif [[ "$1" == "recover-layout" ]]; then
             shift
             run_in_container python3 scripts/mp3_layout.py recover "$@"
@@ -1657,7 +1703,7 @@ case "$command" in
         fi
         ;;
     audio-assets)
-        [[ $# -ge 1 ]] || die "usage: ./conker audio-assets <build-adpcm|recover-adpcm|build-sound-bank|recover-sound-bank|build-sequences|recover-sequence|survey|extract|preview|sample-preview|soundtrack-preview|verify> [options]"
+        [[ $# -ge 1 ]] || die "usage: ./conker audio-assets <build-adpcm|recover-adpcm|build-sound-bank|recover-sound-bank|build-sequences|recover-sequence|build-layout|recover-layout|survey|extract|preview|sample-preview|soundtrack-preview|verify> [options]"
         if [[ "$1" == "build-adpcm" ]]; then
             shift
             run_in_container python3 scripts/adpcm_build.py build-parts "$@"
@@ -1676,6 +1722,12 @@ case "$command" in
         elif [[ "$1" == "recover-sequence" ]]; then
             shift
             run_in_container python3 scripts/sequence_build.py recover "$@"
+        elif [[ "$1" == "build-layout" ]]; then
+            shift
+            run_in_container python3 scripts/audio_bank17_layout_build.py build-parts "$@"
+        elif [[ "$1" == "recover-layout" ]]; then
+            shift
+            run_in_container python3 scripts/audio_bank17_layout_build.py recover "$@"
         else
             python3 scripts/audio_assets.py "$@"
         fi

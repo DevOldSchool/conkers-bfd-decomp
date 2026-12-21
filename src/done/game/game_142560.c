@@ -74,7 +74,6 @@ void func_151151FC(Game142560Rotation *arg0) {
 void func_1511529C(s32 arg0) {
 
 }
-extern f32 D_800A2F8C;
 
 typedef struct Game142560Actor {
     u8 pad00[0x12];
@@ -96,7 +95,7 @@ void func_151152A8(Game142560Actor *arg0) {
             arg0->unk12 -= (s16)(arg0->unk3C >> 16) * D_800BE9E4;
         }
     } else {
-        arg0->unk12 += (arg0->unk7C - arg0->unk12) * D_800A2F8C * D_800BE9E4;
+        arg0->unk12 += (arg0->unk7C - arg0->unk12) * 0.05f * D_800BE9E4;
     }
 }
 f32 func_15047D60(f32);

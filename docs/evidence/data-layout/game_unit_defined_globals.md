@@ -16,6 +16,7 @@ through a single `lui $at`:
 | `func_151E50C8` | `game_20F9A0` | `0x151E50E8` | `D_800E0BE2`, `D_800E0BE1`, `D_800E0BE0` at `0x151E5104`–`0x151E510C` |
 | `func_151E81EC` | `game_20F9A0` | `0x151E81EC`, `0x151E81F8` | `D_800E0BA4`/`D_800E0BA0`, then `D_800E0BA8`/`D_800E0BAC` |
 | `func_15007778` | `game_33990` | `0x150077FC` | `D_800BE3DB` down to `D_800BE3D8` at `0x15007810`–`0x1500781C` |
+| `func_15020EC4` | `game_49D30` | `0x150212EC`, `0x15021380` | `D_800C3620`, `D_800C3624` at `0x150212F0`, `0x15021324` and at `0x15021390`, `0x150213C4` |
 | `func_1509BE40` | `game_C8950` | `0x1509BE8C` | `D_800D2F60`, `D_800D2F64` at `0x1509BEA0`, `0x1509BEB0` |
 | `func_1509BFB0` | `game_C8950` | `0x1509BFFC` | `D_800D2F60`, `D_800D2F64` at `0x1509C010`, `0x1509C020` |
 | `func_150A00F0` | `game_CD5A0` | `0x150A0128` | `D_800D3020`, `D_800D3024` |
@@ -94,6 +95,7 @@ by the next directly referenced label.
 | Global | Size | Type | Units | Extent evidence |
 | --- | ---: | --- | --- | --- |
 | `D_800BE3D8` | 4 | `s8[4]` | `game_33990` | `func_15007778` stores `-1` to four bytes; `D_800BE3DC` (`s16`) follows. |
+| `D_800C3600` | 56 | `Game49D30Event` | `game_49D30` | `func_15020EC4` fills the record from offset 0 to the float at 0x34 and passes its address to `func_1512D560`; `D_800C3638` is the next referenced label. |
 | `D_800D2F60` | 80 | `s32[20]` | `game_C8950` | `func_1509BE40` and `func_1509BFB0` store a descriptor, a first argument and `count` further words; `D_800D2FB0` is the next referenced label. |
 | `D_800D3010` | 120 | `GameCD5A0Record[10]` | `game_CD5A0` | `func_150A00F0` clears ten 12-byte records up to `D_800D3088`; `func_150A019C` loops over the same ten. |
 | `D_800D9898` | 40 | `void *[10]` | `game_E4070` | `func_150B6C90` clears ten words and `func_150B6D78` walks them; both stop at `D_800D98C0`. The unit's other functions index slots 0 to 9. |

@@ -65,6 +65,11 @@ node counts. Their meaning is unproved; the strict codec rejects them.
 Their combined 13,372 stored bytes remain raw and uncredited. Bank index,
 gaps and all other unselected ranges also remain uncredited.
 
+Follow-up (round 44): those bits are skipped row padding. The three entries
+are now rebuilt with a typed `row_padding` field and credited under RULING 4
+(2026-12-20, maintainer); see [visibility row padding](us_visibility_padding.md).
+The strict codec described here is unchanged.
+
 The existing visibility input directory is extended through the normal
 recover transaction after checking every previous source hash. All old
 files are preserved in the recovery backup. Current codebooks.json and

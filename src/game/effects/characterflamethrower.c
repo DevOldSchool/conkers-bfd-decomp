@@ -12,7 +12,6 @@
  *
  * TODO: Implement these source-unit functions:
  * - func_15195AA8
- * - func_15196B4C
  *
  * Unmatched members use generated GLOBAL_ASM placeholders below.
  */
@@ -387,10 +386,9 @@ s16 func_15195A84(s16 arg0, s32 arg1, s32 arg2, s32 arg3) {
 }
 s32 func_15195868(Gfx *, s32, s32, s32 *);
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_15195AA8 CURRENT (1786) */
+#if 0 /* CONKER_DEFERRED_CANDIDATE func_15195AA8 CURRENT (1156) */
 s32 func_15195AA8(s32 arg0, s32 arg1, s32 arg2, s32 arg3,
                   volatile s32 arg4, s32 arg5, s32 arg6, s32 arg7) {
-    s32 count;
     CharacterFlamethrowerPanel *created;
     register CharacterFlamethrowerPanel *panel;
     register s32 dimensions;
@@ -400,6 +398,7 @@ s32 func_15195AA8(s32 arg0, s32 arg1, s32 arg2, s32 arg3,
     register s32 status;
     register s32 selection;
     s32 first_slot;
+    s32 count;
     s32 second_slot;
     s32 position;
 
@@ -422,8 +421,8 @@ s32 func_15195AA8(s32 arg0, s32 arg1, s32 arg2, s32 arg3,
             if (identity == 0) {
                 identity = D_800E08F0;
             }
-            panel = (CharacterFlamethrowerPanel *)D_800E08E8;
             dimensions = *(s32 *)(arg0 + index * 8 + 4);
+            panel = (CharacterFlamethrowerPanel *)D_800E08E8;
             position = *(s32 *)(arg0 + index * 8);
             while (panel != 0 && panel->identity != 0) {
                 panel = (CharacterFlamethrowerPanel *)panel->links.previous;
@@ -438,8 +437,8 @@ s32 func_15195AA8(s32 arg0, s32 arg1, s32 arg2, s32 arg3,
                 created->control12 = arg6;
                 created->control13 = arg7;
             } else {
-                status = 0;
                 index = func_15195A84((s16)index, (s32)panel, dimensions, arg2);
+                status = 0;
             }
             occurrence++;
             if (panel->active < count) {
@@ -749,7 +748,7 @@ typedef struct CharacterFlamethrowerJetTemplate {
 } CharacterFlamethrowerJetTemplate;
 
 typedef struct CharacterFlamethrowerJet {
-    void *owner;
+    CharacterFlamethrowerIdentity *owner;
     u8 unk4;
     u8 unk5;
     u8 unk6;
@@ -1001,7 +1000,123 @@ s32 func_15196748(CharacterFlamethrowerActor *arg0) {
     }
     return 1;
 }
-#pragma GLOBAL_ASM("asm/nonmatchings/effects/characterflamethrower/func_15196B4C.s")
+void func_15198D88(CharacterFlamethrowerActor *arg0, Vec3f *arg1);
+void func_151990AC(CharacterFlamethrowerActor *arg0, Vec3f *arg1);
+
+s32 func_15196B4C(CharacterFlamethrowerActor *arg0, s32 arg1) {
+    CharacterFlamethrowerJet *state;
+    CharacterFlamethrowerRibbonNode *points;
+    Vec3f tip;
+    s32 matrix;
+    f32 inv;
+    f32 t;
+    f32 tStep;
+    Vec3f delta1;
+    Vec3f delta2;
+    f32 dw;
+    f32 dv;
+    Vec3f start;
+    Vec3f end;
+    f32 v;
+    f32 width;
+    f32 step1x;
+    f32 step1y;
+    f32 step1z;
+    f32 step2x;
+    f32 step2y;
+    f32 step2z;
+    f32 stepWidth;
+    f32 stepV;
+
+    state = (CharacterFlamethrowerJet *)arg0->state;
+    points = arg0->points;
+    if (state->owner->unk_1D4 == 0) {
+        return 0;
+    }
+    if (state->unk7 != -1) {
+        state->unk44 = D_8008F870[state->unk7](arg0, arg1);
+    }
+    matrix = state->owner->unk_1D4 + (state->unk5 << 6);
+    func_15143134(&state->unk8.x, arg0->position, matrix);
+    func_15143134(&state->unk14.x, &tip.x, matrix);
+    state->unk4C += state->unk48 * D_800BE9A4;
+    if (state->unk4C > 1.0f) {
+        inv = 1.0f / state->unk4C;
+        t = state->unk3C + D_800BE9A4;
+        start = state->unk20;
+        end = state->unk2C;
+        tStep = t * inv;
+        width = state->unk5C + state->unk58 * t;
+        v = state->unk38;
+        delta1.x = arg0->position[0] - state->unk20.x;
+        delta1.y = arg0->position[1] - state->unk20.y;
+        delta1.z = arg0->position[2] - state->unk20.z;
+        delta2.x = tip.x - state->unk2C.x;
+        delta2.y = tip.y - state->unk2C.y;
+        delta2.z = tip.z - state->unk2C.z;
+        dw = state->unk5C - (state->unk5C + state->unk58 * t);
+        dv = state->unk44 - v;
+        step1x = delta1.x * inv;
+        step1y = delta1.y * inv;
+        step1z = delta1.z * inv;
+        step2x = delta2.x * inv;
+        step2y = delta2.y * inv;
+        step2z = delta2.z * inv;
+        stepWidth = dw * inv;
+        stepV = dv * inv;
+        for (;;) {
+            state->unk7C += state->unk78;
+            if (state->unk7C > 1.0f) {
+                func_15198D88(arg0, &tip);
+            }
+            state->unk88 += state->unk84;
+            if (state->unk88 > 1.0f) {
+                func_151990AC(arg0, &tip);
+            }
+            points[arg0->point_end].emitted = 0;
+            points[arg0->point_end].position.x = start.x;
+            points[arg0->point_end].position.y = start.y;
+            points[arg0->point_end].position.z = start.z;
+            points[arg0->point_end].velocity.x = (end.x - start.x) * v;
+            points[arg0->point_end].velocity.y = (end.y - start.y) * v;
+            points[arg0->point_end].velocity.z = (end.z - start.z) * v;
+            points[arg0->point_end].width = width;
+            points[arg0->point_end].intensity = state->unk53;
+            points[arg0->point_end].delay = state->unk54;
+            points[arg0->point_end].alpha = 0xFF;
+            points[arg0->point_end].texture = state->unk50;
+            state->unk50 += func_150ADA20() % 6U + 3;
+            points[arg0->point_end].velocity.y += state->unk40 * t;
+            points[arg0->point_end].position.x += points[arg0->point_end].velocity.x * t;
+            points[arg0->point_end].position.y += points[arg0->point_end].velocity.y * t;
+            points[arg0->point_end].position.z += points[arg0->point_end].velocity.z * t;
+            t -= tStep;
+            CHARACTER_FLAMETHROWER_NEXT_POINT(arg0->point_end, arg0->point_capacity);
+            arg0->unk2C++;
+            if (arg0->point_end == arg0->point_index) {
+                CHARACTER_FLAMETHROWER_NEXT_POINT(arg0->point_index, arg0->point_capacity);
+                arg0->unk2C--;
+            }
+            start.x += step1x;
+            start.y += step1y;
+            start.z += step1z;
+            end.x += step2x;
+            end.y += step2y;
+            end.z += step2z;
+            v += stepV;
+            width += stepWidth;
+            state->unk4C -= 1.0f;
+            if (!(state->unk4C > 1.0f)) {
+                break;
+            }
+        }
+        state->unk20 = start;
+        state->unk2C = end;
+        state->unk38 = v;
+        state->unk3C = t;
+    }
+    return 1;
+}
 typedef struct CharacterFlamethrowerBeamCamera {
     u8 unknown0[0x2F8];
     Vec3f position;

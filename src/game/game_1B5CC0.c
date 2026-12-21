@@ -456,45 +456,48 @@ extern u8 D_800CC2D0;
 extern s32 D_800DF7C0;
 extern u8 D_800DF7C4;
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_151895F4 CURRENT (3031) */
+#if 0 /* CONKER_DEFERRED_CANDIDATE func_151895F4 CURRENT (495) */
 s32 func_151895F4(s32 arg0, u8 *arg1, s16 arg2) {
-    s32 output;
-    s32 previous;
-    s32 actor_index;
+    u8 *effect = arg1;
+    s32 channel;
     s32 rate;
+    u8 *owner;
     s32 stride;
+    u8 *actor;
     s32 offset;
     s32 phase;
+    s32 total;
+    s32 actor_index;
+    s32 output;
     s32 count;
-    s32 channel;
-    u8 total;
     u8 scale;
     u8 step;
-    u8 *actor;
+    s32 previous;
 
-    if (arg1[2] == 0) {
+    if (effect[2] == 0) {
         return arg0;
     }
-    func_1503DA9C(*(u8 **)(arg1 + 0x10),
-                   func_150849CC(*(u8 **)(arg1 + 0x10), &output), output, 1);
-    scale = arg1[1];
-    step = arg1[3];
-    rate = func_1502DB20((*(u8 **)(arg1 + 0x10))[4]);
-    actor = *(u8 **)(arg1 + 0x10);
+    func_1503DA9C(*(u8 **)(effect + 0x10),
+                   func_150849CC(*(u8 **)(effect + 0x10), &output), output, 1);
+    scale = effect[1];
+    step = effect[3];
+    owner = *(u8 **)(effect + 0x10);
+    rate = func_1502DB20(owner[4]);
+    actor = *(u8 **)(effect + 0x10);
     stride = D_800BE9C0 * rate * scale;
     actor_index = (actor - &D_800CC2D0) / 0x32C;
-    total = arg1[2];
+    total = effect[2];
     if ((actor_index < 0) || (actor_index >= 0x19)) {
         return arg0;
     }
     previous = *(s32 *)(actor + 0x94);
     count = 0;
-    *(s32 *)(actor + 0x94) = *(s32 *)(arg1 + 0x14);
+    *(s32 *)(actor + 0x94) = *(s32 *)(effect + 0x14);
     if (total > 0) {
         phase = step * 0x60;
         channel = stride;
         do {
-            D_800DF7C0 = *(s32 *)(arg1 + 8) + (channel << 6);
+            D_800DF7C0 = *(s32 *)(effect + 8) + (channel << 6);
             D_800DF7C4 = phase >> 8;
             arg0 = func_1502C974(arg0, actor_index, arg2, 4, 1);
             count += 1;
@@ -502,7 +505,7 @@ s32 func_151895F4(s32 arg0, u8 *arg1, s16 arg2) {
             channel += rate;
         } while (count != total);
     }
-    *(s32 *)(*(u8 **)(arg1 + 0x10) + 0x94) = previous;
+    *(s32 *)(*(u8 **)(effect + 0x10) + 0x94) = previous;
     return arg0;
 }
 #endif /* CONKER_DEFERRED_CANDIDATE func_151895F4 */

@@ -22,7 +22,9 @@ copy the old padding files to generate the candidate.
 The index source retains the explicit empty slots and terminal flag. It does
 not resize streams, reinterpret MP3 frame bytes, or classify unknown audio
 tails as padding. Overlaps, nonminimal gaps, unsupported compression flags,
-unaccounted streams and unexpected final storage are rejected.
+unaccounted streams and unexpected final storage are rejected. Part of those
+tails is credited separately as the MP3 [block residue](us_mp3_block_residue.md)
+under the maintainer ruling of 2026-12-20.
 
 ## Inputs and actual link objects
 

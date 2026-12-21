@@ -4,6 +4,14 @@
 /*
  * Reviewed source unit: src/game/game_90840.c
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_connected_controller_groups.md
+ *
+ * Original object compiled with a raised -Olimit: at IDO's default threshold
+ * uopt leaves func_15065A5C unoptimised ("this procedure not optimized because
+ * it exceeds size threshold; to optimize this procedure, use -Olimit option
+ * with value >= 1362"), while the ROM code is optimised (arg0 held in $s0,
+ * $s0-$s3 saved, frame 0x158). The other members are under the default and
+ * compile identically. Maintainer-approved 2026-12-17; evidence in the
+ * boundary document above.
  */
 /* CONKER_COMPILE_WITH: -Olimit 2000 */
 

@@ -179,15 +179,16 @@ extern u16 D_80091D20;
 extern s16 D_800B87A0;
 extern s16 D_800BC444;
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_15003570 CURRENT (605) */
+#if 0 /* CONKER_DEFERRED_CANDIDATE func_15003570 CURRENT (140) */
 void func_15003570(void) {
-    u8 *var_s0;
-    u16 *var_s2;
-    s16 *var_s3;
-    u8 *temp_s4;
-    s32 temp_t8;
-    s32 var_s1;
     u8 *temp_v0;
+    u8 *var_s0;
+    s16 *var_s3;
+    u16 *var_s2;
+    s32 var_s1;
+    s32 temp_t8;
+    u8 *temp_s4;
+    s32 packed;
 
     temp_s4 = func_10003C40(0x10, 1, 2, 0);
     var_s0 = &D_1A37E0;
@@ -201,12 +202,12 @@ void func_15003570(void) {
             var_s1 = 0;
         }
         func_10004514((s32)var_s0, (s32)temp_s4, 0x10, 1);
-        temp_v0 = temp_s4 + var_s1;
+        temp_v0 = var_s1 + temp_s4;
         var_s3++;
         temp_t8 = *var_s2 + var_s1;
+        packed = temp_v0[3] + (temp_v0[0] << 24);
         var_s2++;
-        var_s3[-1] = (s16)(temp_v0[3] + (temp_v0[0] << 24) +
-                              (temp_v0[1] << 16) + (temp_v0[2] << 8));
+        var_s3[-1] = (s16)((temp_v0[2] << 8) + (packed + (temp_v0[1] << 16)));
         var_s0 += temp_t8;
     } while (var_s3 != &D_800BC444);
     func_10004074((s32)temp_s4);
@@ -336,3 +337,11 @@ void func_150039BC(s32 arg0) {
         D_800DBE5C = v;
     }
 }
+
+/*
+ * This unit's .data section, 0x80082B20-0x80082B34 plus end-of-object padding to 0x80082B40:
+ * the per-scene asset lists func_150031EC indexes by D_800B0DF0->assetList (index 0 is unused).
+ * Evidence: docs/evidence/data-layout/game_unit_data.md
+ */
+extern s32 D_8009016C[], D_80090184[], D_800901C4[], D_80090150[];
+s32 *D_80082B20[] = { NULL, D_8009016C, D_80090184, D_800901C4, D_80090150 };

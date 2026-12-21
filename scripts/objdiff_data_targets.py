@@ -34,15 +34,26 @@ import bank_index_inputs
 import model_alignment_build
 import direct_model_build
 import duplicate_model_build
+import unreferenced_normal_model_build
 import save_layout_inputs
 import camera_tracks_inputs
 import menu_text_inputs
 import dialogue_inputs
 import scene_header_inputs
 import spawn_record_inputs
+import character_defaults_inputs
+import chapter_scenes_inputs
+import actor_sounds_inputs
+import backdrop_tile_inputs
+import small_storage_build
+import navigation_variant_inputs
+import audio_bank17_layout
+import audio_bank17_layout_build
 import model_placement_inputs
 import scene_structure_inputs
+import scene_layout_inputs
 import collision_control_inputs
+import animation_program_inputs
 import mp3_layout
 import animation_bank_build
 import scene_volume_build
@@ -96,6 +107,17 @@ def candidate_provenance(provenance, candidate: bytes) -> dict:
     if 'receipt' in provenance:
         record['receipt'] = provenance['receipt']
     return record
+
+
+# Addresses a GAME data relocation can resolve to, besides the GAME code itself:
+# RDRAM through KSEG0 (main and GAME data and BSS, the heap) and the main
+# executable's and debugger overlay's code aliases.
+# GAME data and BSS follow the data image; values from here up are colours and
+# flag words in the ROM (0x802008FF, 0x804000FF), not addresses. The same
+# range without its KSEG0 bits is the physical address a display list names
+# (`gsSPMatrix(0x00089470, ...)`), which sources reach through a `D_89470` symbol.
+GAME_RAM_END = 0x80200000
+GAME_ADDRESS_RANGES = [(0x80000000, 0x80800000), (0x10000000, 0x10100000), (0x16000000, 0x16100000)]
 
 
 def target_config(image: dict, directory: Path, binary: Path, code_start: int, code_end: int,
@@ -157,8 +179,71 @@ def target_extent(path: Path, expected_section: str, expected_size: int) -> None
 
 
 def reference_label_names(assembly: str) -> str:
-    """Give generated main data labels their address-only comparison spelling."""
-    return re.sub(r'(?<![\w.$])(\.L[0-9A-Fa-f]{8})_main_data\b', r'\1', assembly)
+    """Give generated main and GAME data labels their address-only comparison spelling."""
+    return re.sub(r'(?<![\w.$])(\.L[0-9A-Fa-f]{8})_(?:main|game)_data\b', r'\1', assembly)
+
+
+def plain_non_address_words(assembly: str, ranges: list[tuple[int, int]]) -> str:
+    """Keep a data word plain when its ROM value is no linked address.
+
+    Splat names a word as a symbol whenever any known symbol has that value,
+    including low integers (`D_88C` for sprite id 0x88C) and flag words
+    (`D_A0000000`). A relocation can only resolve to an address inside a
+    linked image, so a symbolic row whose original word lies outside every
+    such range is emitted as that word. The rows are independent ROM bytes;
+    the linked reference image is still compared with the ROM.
+    """
+    pattern = re.compile(r'^(\s*/\*\s+[0-9A-Fa-f]+\s+[0-9A-Fa-f]{8}\s+([0-9A-Fa-f]{8})\s*\*/\s*\.word\s+)'
+                         r'[A-Za-z_.$][\w.$]*(?:\s*[+-]\s*0x[0-9A-Fa-f]+)?[ \t]*$', re.M)
+
+    def row(match):
+        value = int(match[2], 16)
+        if any(start <= value < end for start, end in ranges):
+            return match[0]
+        return f'{match[1]}0x{match[2].upper()}'
+    return pattern.sub(row, assembly)
+
+
+def named_game_ram_words(assembly: str, start: int, end: int) -> str:
+    """Spell a plain data word inside GAME data or BSS as ``D_<address>``.
+
+    Splat only names a pointer word when it already knows a symbol at that
+    address, so pointers into BSS and into the middle of other data stay plain
+    numbers, while the compiled object relocates them against `D_<address>`.
+    A word whose ROM value lies in ``[start, end)`` is an address there; the
+    name carries exactly that value, which `reference_definitions` checks
+    against the ROM before the reference is linked and compared.
+    """
+    pattern = re.compile(r'^(\s*/\*\s+[0-9A-Fa-f]+\s+[0-9A-Fa-f]{8}\s+([0-9A-Fa-f]{8})\s*\*/\s*\.word\s+)'
+                         r'0x([0-9A-Fa-f]{8})[ \t]*$', re.M)
+
+    def row(match):
+        value = int(match[2], 16)
+        if int(match[3], 16) != value or not start <= value < end:
+            return match[0]
+        return f'{match[1]}D_{value:08X}'
+    return pattern.sub(row, assembly)
+
+
+def named_game_code_words(assembly: str, start: int, end: int,
+                          code_symbols: dict[str, tuple[int, int]]) -> str:
+    """Spell a plain data word inside the GAME code as the function it addresses.
+
+    Splat leaves a callback pointer plain when no symbol starts at its value.
+    A word-aligned ROM value in ``[start, end)`` is a code address: it gets the
+    name of the registered function that starts there, else ``func_<address>``,
+    the name the build's bootstrap symbols give an unregistered entry.
+    """
+    names = {address: name for name, (address, _) in code_symbols.items()}
+    pattern = re.compile(r'^(\s*/\*\s+[0-9A-Fa-f]+\s+[0-9A-Fa-f]{8}\s+([0-9A-Fa-f]{8})\s*\*/\s*\.word\s+)'
+                         r'0x([0-9A-Fa-f]{8})[ \t]*$', re.M)
+
+    def row(match):
+        value = int(match[2], 16)
+        if int(match[3], 16) != value or value % 4 or not start <= value < end:
+            return match[0]
+        return match[1] + names.get(value, f'func_{value:08X}')
+    return pattern.sub(row, assembly)
 
 
 def registered_game_function_symbols(root: Path, *, code_start: int,
@@ -346,6 +431,12 @@ def prepare_targets(image: dict, rom: bytes, *, overlay: str = 'main',
         source = directory / 'asm' / 'data' / f'{key}{assembly_section}.s'
         normalized, target = directory / f'{key}.s', directory / f'{key}.o'
         assembly = source.read_text()
+        if overlay == 'game':
+            physical = (image['vram_start'] & 0x00FFFFFF, GAME_RAM_END & 0x00FFFFFF)
+            assembly = plain_non_address_words(
+                assembly, GAME_ADDRESS_RANGES + [(base, base + len(code)), physical])
+            assembly = named_game_ram_words(assembly, image['vram_start'], GAME_RAM_END)
+            assembly = named_game_code_words(assembly, base, base + len(code), code_symbols)
         for symbol, value in reference_definitions(assembly, payload, origin=origin,
                                                   code_symbols=code_symbols).items():
             if symbol in definitions and definitions[symbol] != value:
@@ -1050,6 +1141,26 @@ def prepare_mp3_layout(rom: bytes, *, output: Path) -> tuple[list[dict], list[di
     return [unit for unit, _ in pairs], [item for _, item in pairs]
 
 
+def prepare_audio_bank17_layout(rom: bytes, *, output: Path) -> tuple[list[dict], list[dict]]:
+    checked, expected = audio_bank17_layout_build.reviewed_layout(ROOT)
+    if checked != rom:
+        raise ValueError('audio layout reference differs from validated report ROM')
+    directory = ROOT / audio_bank17_layout.INPUT_DIRECTORY
+    packed = audio_bank17_layout_build.packed_parts(ROOT, expected)
+    names = [audio_bank17_layout_build.part_name(part['name']) for part, _, _ in packed]
+    build_rebuilt_objects(['build/us/assets/' + name + '.o' for name in names], 'audio layout', output)
+    pairs = []
+    for (part, data, hashes), name in zip(packed, names):
+        start = expected['rom_start'] + part['offset']
+        pairs.append(prepare_rebuilt_asset(
+            rom, key='audio-bank17-layout-' + part['name'].replace('/', '-'), name=name,
+            extent={'rom_start': start, 'rom_end': start + part['size']}, packed=data, hashes=hashes,
+            source_directory=audio_bank17_layout.INPUT_DIRECTORY,
+            read_hashes=lambda: audio_bank17_layout.input_hashes(directory, expected),
+            label='audio bank layout', output=output))
+    return [unit for unit, _ in pairs], [item for _, item in pairs]
+
+
 def prepare_morph_bank(rom: bytes, expected: dict, *, output: Path, receipts=None) -> tuple[dict, dict]:
     source = model_morph_build.INPUT_DIRECTORY
     if receipts is None:
@@ -1194,10 +1305,13 @@ def prepare_mp3_spectral_stream(original: bytes, expected: dict, *, output: Path
         receipts = family_receipts('mp3-spectral', 'scripts/mp3_spectral_build.py', extra=MP3_DECODER_SOURCE)
     packed, fresh_spans, hashes, provenance = asset_candidate(
         receipts, mp3_spectral_build.part_name(index),
-        hashes=mp3_spectral_build.input_hashes(ROOT / source, expected, include_metadata=True, include_cues=True),
+        hashes=mp3_spectral_build.input_hashes(ROOT / source, expected, include_metadata=True, include_cues=True,
+                                               include_stuffing=True, include_padding=True),
         extent={'rom_start': expected['rom_start'], 'rom_end': expected['rom_end']},
         encode=lambda: mp3_spectral_build.packed_stream(
             ROOT / source, expected, include_partial=True, include_metadata=True, include_cues=True,
+            include_stuffing=True,
+            include_residue=True, include_padding=True,
             # The audit mode re-encodes from coefficients; the span cache is
             # another receipt-like shortcut it must not take.
             cache_directory=None if FRESH_ENCODE else ROOT / 'build/us/mp3-spectral/cache'), ranged=True)
@@ -1207,7 +1321,8 @@ def prepare_mp3_spectral_stream(original: bytes, expected: dict, *, output: Path
         key=f'mp3-spectral-{index:04d}', name=f'audio/mp3/spectral/{index:04d}',
         linked=ROOT / ('build/us/assets/' + mp3_spectral_build.part_name(index) + '.o'),
         ranges=[[expected['rom_start'] + a, expected['rom_start'] + z] for a, z in ranges],
-        read_hashes=lambda: mp3_spectral_build.input_hashes(ROOT / source, expected, include_metadata=True, include_cues=True), output=output,
+        read_hashes=lambda: mp3_spectral_build.input_hashes(ROOT / source, expected, include_metadata=True, include_cues=True,
+                                                            include_stuffing=True, include_padding=True), output=output,
         provenance=provenance)
 
 
@@ -1334,21 +1449,21 @@ def prepare_scene_fields(rom: bytes, *, output: Path) -> tuple[list[dict], list[
     return [unit], [item]
 
 
-def prepare_animation_bank_object(rom: bytes, expected: dict, *, output: Path, receipts=None) -> tuple[dict, dict]:
+def prepare_animation_bank_object(rom: bytes, expected: dict, *, output: Path, receipts=None, include_directory=False) -> tuple[dict, dict]:
     """Report only regenerated physical ranges of the actual linked object."""
     source = animation_bank_build.input_directory(expected['bank'])
     if receipts is None:
         receipts = family_receipts('animation-bank', 'scripts/animation_bank_build.py')
     packed, fresh_spans, hashes, provenance = asset_candidate(
-        receipts, animation_bank_build.part_name(expected['bank']), hashes=animation_bank_build.input_hashes(ROOT / source, expected),
-        extent=expected, encode=lambda: animation_bank_build.packed_bank(ROOT / source, expected), ranged=True)
+        receipts, animation_bank_build.part_name(expected['bank']), hashes=animation_bank_build.input_hashes(ROOT / source, expected, include_directory=include_directory),
+        extent=expected, encode=lambda: animation_bank_build.packed_bank(ROOT / source, expected, include_directory=include_directory), ranged=True)
     key = f'animation-bank{expected["bank"]:02X}'
     name = f'animations/bank{expected["bank"]:02X}'
     return prepare_rebuilt_ranges(
         rom[expected['rom_start']:expected['rom_end']], expected, source=source,
         packed=packed, fresh_spans=fresh_spans, hashes=hashes, key=key, name=name,
         linked=ROOT / ('build/us/assets/' + animation_bank_build.part_name(expected['bank']) + '.o'), ranges=expected['rom_ranges'],
-        read_hashes=lambda: animation_bank_build.input_hashes(ROOT / source, expected), output=output,
+        read_hashes=lambda: animation_bank_build.input_hashes(ROOT / source, expected, include_directory=include_directory), output=output,
         provenance=provenance)
 
 
@@ -1360,26 +1475,26 @@ def prepare_animation_bank(rom: bytes, *, output: Path) -> tuple[list[dict], lis
         if checked_rom != rom:
             raise ValueError('animation reference ROM differs from validated report ROM')
         build_rebuilt_objects(['build/us/assets/' + animation_bank_build.part_name(bank) + '.o'], 'animation bank', output)
-        unit, item = prepare_animation_bank_object(rom, expected, output=output)
+        unit, item = prepare_animation_bank_object(rom, expected, output=output, include_directory=True)
         units.append(unit); configs.append(item)
     return units, configs
 
 
-def prepare_animation_control_bank(rom: bytes, expected: dict, *, output: Path, receipts=None, include_collisions=False, include_directory=False) -> tuple[dict, dict]:
+def prepare_animation_control_bank(rom: bytes, expected: dict, *, output: Path, receipts=None, include_collisions=False, include_directory=False, include_programs=False) -> tuple[dict, dict]:
     """Report only regenerated physical ranges of the actual linked object."""
     source = animation_control_build.input_directory(expected['bank'])
     if receipts is None:
         receipts = family_receipts('animation-control', 'scripts/animation_control_build.py')
     packed, fresh_spans, hashes, provenance = asset_candidate(
-        receipts, animation_control_build.part_name(expected['bank']), hashes=animation_control_build.input_hashes(ROOT / source, expected, include_collisions=include_collisions, include_directory=include_directory),
-        extent=expected, encode=lambda: animation_control_build.packed_bank(ROOT / source, expected, include_collisions=include_collisions, include_directory=include_directory), ranged=True)
+        receipts, animation_control_build.part_name(expected['bank']), hashes=animation_control_build.input_hashes(ROOT / source, expected, include_collisions=include_collisions, include_directory=include_directory, include_programs=include_programs),
+        extent=expected, encode=lambda: animation_control_build.packed_bank(ROOT / source, expected, include_collisions=include_collisions, include_directory=include_directory, include_programs=include_programs), ranged=True)
     key = f'animation-control-bank{expected["bank"]:02X}'
     name = f'animation-controls/bank{expected["bank"]:02X}'
     return prepare_rebuilt_ranges(
         rom[expected['rom_start']:expected['rom_end']], expected, source=source,
         packed=packed, fresh_spans=fresh_spans, hashes=hashes, key=key, name=name,
         linked=ROOT / ('build/us/assets/' + animation_control_build.part_name(expected['bank']) + '.o'), ranges=expected['rom_ranges'],
-        read_hashes=lambda: animation_control_build.input_hashes(ROOT / source, expected, include_collisions=include_collisions, include_directory=include_directory), output=output,
+        read_hashes=lambda: animation_control_build.input_hashes(ROOT / source, expected, include_collisions=include_collisions, include_directory=include_directory, include_programs=include_programs), output=output,
         provenance=provenance)
 
 
@@ -1389,14 +1504,14 @@ def prepare_asset_directory(rom: bytes, expected: dict, *, output: Path, receipt
     if receipts is None:
         receipts = family_receipts('asset-directories', 'scripts/asset_directory_build.py')
     packed, spans, hashes, provenance = asset_candidate(
-        receipts, expected['part'], hashes=asset_directory_build.input_hashes(ROOT / source, expected, include_save_layout=True, include_camera_tracks=True, include_menu_text=True, include_dialogue=True, include_scene_headers=True, include_spawn_records=True, include_model_placements=True, include_alignment=include_alignment),
-        extent=expected, encode=lambda: asset_directory_build.packed_directory(ROOT / source, expected, include_save_layout=True, include_camera_tracks=True, include_menu_text=True, include_dialogue=True, include_scene_headers=True, include_spawn_records=True, include_model_placements=True, include_alignment=include_alignment), ranged=True)
+        receipts, expected['part'], hashes=asset_directory_build.input_hashes(ROOT / source, expected, include_save_layout=True, include_camera_tracks=True, include_menu_text=True, include_dialogue=True, include_scene_headers=True, include_spawn_records=True, include_character_defaults=True, include_chapter_scenes=True, include_actor_sounds=True, include_backdrop_tiles=True, include_model_placements=True, include_alignment=include_alignment),
+        extent=expected, encode=lambda: asset_directory_build.packed_directory(ROOT / source, expected, include_save_layout=True, include_camera_tracks=True, include_menu_text=True, include_dialogue=True, include_scene_headers=True, include_spawn_records=True, include_character_defaults=True, include_chapter_scenes=True, include_actor_sounds=True, include_backdrop_tiles=True, include_model_placements=True, include_alignment=include_alignment), ranged=True)
     return prepare_rebuilt_ranges(
         rom[expected['rom_start']:expected['rom_end']], expected, source=source,
         packed=packed, fresh_spans=spans, hashes=hashes, key='asset-directory-' + expected['key'],
         name='directories/' + expected['key'],
         linked=ROOT / ('build/us/assets/' + expected['part'] + '.o'), ranges=expected['rom_ranges'],
-        read_hashes=lambda: asset_directory_build.input_hashes(ROOT / source, expected, include_save_layout=True, include_camera_tracks=True, include_menu_text=True, include_dialogue=True, include_scene_headers=True, include_spawn_records=True, include_model_placements=True, include_alignment=include_alignment),
+        read_hashes=lambda: asset_directory_build.input_hashes(ROOT / source, expected, include_save_layout=True, include_camera_tracks=True, include_menu_text=True, include_dialogue=True, include_scene_headers=True, include_spawn_records=True, include_character_defaults=True, include_chapter_scenes=True, include_actor_sounds=True, include_backdrop_tiles=True, include_model_placements=True, include_alignment=include_alignment),
         output=output, provenance=provenance)
 
 
@@ -1437,8 +1552,8 @@ def prepare_bank_indexes(rom: bytes, *, output: Path) -> tuple[list[dict], list[
     game = rzip_archive.game_archive(rom, layout['game_start'], layout['game_end'])
     bank_index_inputs.verify_consumers(game.code, layout['game_vram'])
     tasks = []
-    for bank, module in ((0, sprite_build), (5, visibility_build), (15, animation_control_build),
-                         (16, route_build), (25, route_build)):
+    for bank, module in ((0, sprite_build), (5, visibility_build), (10, animation_bank_build),
+                         (15, animation_control_build), (16, route_build), (25, route_build)):
         if bank in (0, 5):
             checked, expected, _ = module.reviewed_bank(ROOT)
             source, part = module.INPUT_DIRECTORY, module.PART_NAME
@@ -1448,14 +1563,17 @@ def prepare_bank_indexes(rom: bytes, *, output: Path) -> tuple[list[dict], list[
         if checked != rom:
             raise ValueError('bank index reference differs from validated report ROM')
         options = {'include_directory': True}
+        if module is route_build:
+            options['include_variants'] = True
         if bank == 15:
             options['include_collisions'] = True
+            options['include_programs'] = True
         tasks.append((expected, module, source, part, options, False))
     checked, parents = asset_directory_build.reviewed_directories(ROOT)
     if checked != rom:
         raise ValueError('directory alignment reference differs from validated report ROM')
     options = dict(include_save_layout=True, include_camera_tracks=True, include_menu_text=True,
-                   include_dialogue=True, include_scene_headers=True, include_spawn_records=True,
+                   include_dialogue=True, include_scene_headers=True, include_spawn_records=True, include_character_defaults=True, include_chapter_scenes=True, include_actor_sounds=True, include_backdrop_tiles=True,
                    include_model_placements=True, include_alignment=True)
     for expected, _ in parents:
         if expected['key'] in bank_index_inputs.ALIGNMENT_KEYS:
@@ -1515,6 +1633,60 @@ def prepare_duplicate_models(rom: bytes, *, output: Path) -> tuple[list[dict], l
     return [unit], [item]
 
 
+def prepare_unreferenced_normal_model_object(rom, expected, *, output, receipts=None):
+    module = unreferenced_normal_model_build
+    if receipts is None:
+        receipts = family_receipts('unreferenced-normal-models', 'scripts/unreferenced_normal_model_build.py')
+    read_hashes = lambda: module.input_hashes(ROOT, expected)
+    packed, hashes, provenance = asset_candidate(receipts, expected['part'], hashes=read_hashes(),
+        extent=expected, encode=lambda: module.packed_part(ROOT, expected))
+    return prepare_rebuilt_asset(rom, key=f"unreferenced-normal-model-{expected['entry']:02d}",
+        name=expected['part'], extent=expected, packed=packed, hashes=hashes,
+        source_directory=module.SOURCE_ROOT, read_hashes=read_hashes,
+        label='unreferenced normal model', output=output, provenance=provenance)
+
+
+def prepare_unreferenced_normal_models(rom: bytes, *, output: Path) -> tuple[list[dict], list[dict]]:
+    checked, selected = unreferenced_normal_model_build.reviewed(ROOT)
+    if checked != rom:
+        raise ValueError('unreferenced-normal model reference differs from validated ROM')
+    build_rebuilt_objects(['build/us/assets/' + expected['part'] + '.o' for expected, _ in selected],
+                          'unreferenced normal models', output)
+    receipts = family_receipts('unreferenced-normal-models', 'scripts/unreferenced_normal_model_build.py')
+    pairs = [prepare_unreferenced_normal_model_object(rom, expected, output=output, receipts=receipts)
+             for expected, _ in selected]
+    return [unit for unit, _ in pairs], [item for _, item in pairs]
+
+
+def prepare_small_storage(rom: bytes, *, output: Path) -> tuple[list[dict], list[dict]]:
+    """Two whole raw objects and the alignment around bank-09 entry 447."""
+    module = small_storage_build
+    checked, parts = module.reviewed(ROOT)
+    if checked != rom:
+        raise ValueError('small storage reference differs from validated report ROM')
+    build_rebuilt_objects(['build/us/assets/' + name + '.o' for name in module.PARTS], 'small storage', output)
+    pairs = []
+    for name, key, label in ((module.RAW_PART, 'texture-table-raw1D', 'flat texture ID table'),
+                             (module.GAP_PART, 'flat-gap', 'flat archive gap')):
+        part = parts[name]
+        original = rom[part['rom_start']:part['rom_end']]
+        packed, _, hashes = module.packed_part(ROOT, part, original)
+        pairs.append(prepare_rebuilt_asset(
+            rom, key=key, name=name, extent=part, packed=packed, hashes=hashes,
+            source_directory=module.SOURCE_ROOT,
+            read_hashes=lambda part=part, original=original: module.input_hashes(ROOT, part, original),
+            label=label, output=output))
+    part = parts[module.MIXED_PART]
+    original = rom[part['rom_start']:part['rom_end']]
+    packed, spans, hashes = module.packed_part(ROOT, part, original)
+    pairs.append(prepare_rebuilt_ranges(
+        original, part, source=module.SOURCE_ROOT, packed=packed, fresh_spans=spans, hashes=hashes,
+        key='entry-alignment-01259454', name='entry-alignment/01259454',
+        linked=ROOT / ('build/us/assets/' + module.MIXED_PART + '.o'), ranges=part['rom_ranges'],
+        read_hashes=lambda: module.input_hashes(ROOT, part, original), output=output))
+    return [unit for unit, _ in pairs], [item for _, item in pairs]
+
+
 def prepare_model_alignment_part(rom, part, *, output):
     source = asset_directory_build.input_directory(part['parent']['key'])
     packed, hashes = model_alignment_build.packed_part(ROOT, part)
@@ -1538,7 +1710,7 @@ def prepare_model_alignment(rom: bytes, *, output: Path) -> tuple[list[dict], li
 def prepare_save_layout_object(rom: bytes, expected: dict, *, output: Path) -> tuple[dict, dict]:
     source = asset_directory_build.input_directory('bank07')
     directory = ROOT / source
-    packed, _, hashes = asset_directory_build.packed_directory(directory, expected, include_save_layout=True, include_camera_tracks=True, include_menu_text=True, include_dialogue=True, include_scene_headers=True, include_spawn_records=True, include_model_placements=True)
+    packed, _, hashes = asset_directory_build.packed_directory(directory, expected, include_save_layout=True, include_camera_tracks=True, include_menu_text=True, include_dialogue=True, include_scene_headers=True, include_spawn_records=True, include_character_defaults=True, include_chapter_scenes=True, include_actor_sounds=True, include_backdrop_tiles=True, include_model_placements=True)
     fresh = save_layout_inputs.encoded(directory, expected, (directory / 'backing.bin').read_bytes())
     ranges = [[expected['rom_start'] + 8, expected['rom_start'] + 8 + len(fresh)]]
     return prepare_rebuilt_ranges(
@@ -1546,7 +1718,7 @@ def prepare_save_layout_object(rom: bytes, expected: dict, *, output: Path) -> t
         packed=packed, fresh_spans=[(8, fresh)], hashes=hashes,
         key='save-layout-bank07', name='save-layout/field-widths',
         linked=ROOT / ('build/us/assets/' + expected['part'] + '.o'), ranges=ranges,
-        read_hashes=lambda: asset_directory_build.input_hashes(directory, expected, include_save_layout=True, include_camera_tracks=True, include_menu_text=True, include_dialogue=True, include_scene_headers=True, include_spawn_records=True, include_model_placements=True),
+        read_hashes=lambda: asset_directory_build.input_hashes(directory, expected, include_save_layout=True, include_camera_tracks=True, include_menu_text=True, include_dialogue=True, include_scene_headers=True, include_spawn_records=True, include_character_defaults=True, include_chapter_scenes=True, include_actor_sounds=True, include_backdrop_tiles=True, include_model_placements=True),
         output=output)
 
 
@@ -1564,7 +1736,7 @@ def prepare_camera_tracks_object(rom: bytes, expected: dict, *, output: Path) ->
     source = asset_directory_build.input_directory('bank1B')
     directory = ROOT / source
     packed, _, hashes = asset_directory_build.packed_directory(
-        directory, expected, include_save_layout=True, include_camera_tracks=True, include_menu_text=True, include_dialogue=True, include_scene_headers=True, include_spawn_records=True, include_model_placements=True)
+        directory, expected, include_save_layout=True, include_camera_tracks=True, include_menu_text=True, include_dialogue=True, include_scene_headers=True, include_spawn_records=True, include_character_defaults=True, include_chapter_scenes=True, include_actor_sounds=True, include_backdrop_tiles=True, include_model_placements=True)
     spans = camera_tracks_inputs.encoded(directory, expected, (directory / 'backing.bin').read_bytes())
     ranges = [[expected['rom_start'] + offset, expected['rom_start'] + offset + len(data)]
               for offset, data in spans]
@@ -1574,7 +1746,7 @@ def prepare_camera_tracks_object(rom: bytes, expected: dict, *, output: Path) ->
         key='camera-tracks-bank1B', name='camera-tracks/frame-deltas',
         linked=ROOT / ('build/us/assets/' + expected['part'] + '.o'), ranges=ranges,
         read_hashes=lambda: asset_directory_build.input_hashes(
-            directory, expected, include_save_layout=True, include_camera_tracks=True, include_menu_text=True, include_dialogue=True, include_scene_headers=True, include_spawn_records=True, include_model_placements=True),
+            directory, expected, include_save_layout=True, include_camera_tracks=True, include_menu_text=True, include_dialogue=True, include_scene_headers=True, include_spawn_records=True, include_character_defaults=True, include_chapter_scenes=True, include_actor_sounds=True, include_backdrop_tiles=True, include_model_placements=True),
         output=output)
 
 
@@ -1592,7 +1764,7 @@ def prepare_menu_text_object(rom: bytes, expected: dict, *, output: Path) -> tup
     source = asset_directory_build.input_directory('bank1C')
     directory = ROOT / source
     packed, _, hashes = asset_directory_build.packed_directory(
-        directory, expected, include_save_layout=True, include_camera_tracks=True, include_menu_text=True, include_dialogue=True, include_scene_headers=True, include_spawn_records=True, include_model_placements=True)
+        directory, expected, include_save_layout=True, include_camera_tracks=True, include_menu_text=True, include_dialogue=True, include_scene_headers=True, include_spawn_records=True, include_character_defaults=True, include_chapter_scenes=True, include_actor_sounds=True, include_backdrop_tiles=True, include_model_placements=True)
     spans = menu_text_inputs.encoded(directory, expected, (directory / 'backing.bin').read_bytes())
     ranges = [[expected['rom_start'] + offset, expected['rom_start'] + offset + len(data)]
               for offset, data in spans]
@@ -1602,7 +1774,7 @@ def prepare_menu_text_object(rom: bytes, expected: dict, *, output: Path) -> tup
         key='menu-text-bank1C', name='menu-text/bank1C',
         linked=ROOT / ('build/us/assets/' + expected['part'] + '.o'), ranges=ranges,
         read_hashes=lambda: asset_directory_build.input_hashes(
-            directory, expected, include_save_layout=True, include_camera_tracks=True, include_menu_text=True, include_dialogue=True, include_scene_headers=True, include_spawn_records=True, include_model_placements=True),
+            directory, expected, include_save_layout=True, include_camera_tracks=True, include_menu_text=True, include_dialogue=True, include_scene_headers=True, include_spawn_records=True, include_character_defaults=True, include_chapter_scenes=True, include_actor_sounds=True, include_backdrop_tiles=True, include_model_placements=True),
         output=output)
 
 
@@ -1620,7 +1792,7 @@ def prepare_dialogue_object(rom: bytes, expected: dict, *, output: Path) -> tupl
     source = asset_directory_build.input_directory('bank1A')
     directory = ROOT / source
     packed, _, hashes = asset_directory_build.packed_directory(
-        directory, expected, include_save_layout=True, include_camera_tracks=True, include_menu_text=True, include_dialogue=True, include_scene_headers=True, include_spawn_records=True, include_model_placements=True)
+        directory, expected, include_save_layout=True, include_camera_tracks=True, include_menu_text=True, include_dialogue=True, include_scene_headers=True, include_spawn_records=True, include_character_defaults=True, include_chapter_scenes=True, include_actor_sounds=True, include_backdrop_tiles=True, include_model_placements=True)
     spans = dialogue_inputs.encoded(directory, expected, (directory / 'backing.bin').read_bytes())
     ranges = [[expected['rom_start'] + offset, expected['rom_start'] + offset + len(data)]
               for offset, data in spans]
@@ -1630,7 +1802,7 @@ def prepare_dialogue_object(rom: bytes, expected: dict, *, output: Path) -> tupl
         key='dialogue-bank1A', name='dialogue/bank1A',
         linked=ROOT / ('build/us/assets/' + expected['part'] + '.o'), ranges=ranges,
         read_hashes=lambda: asset_directory_build.input_hashes(
-            directory, expected, include_save_layout=True, include_camera_tracks=True, include_menu_text=True, include_dialogue=True, include_scene_headers=True, include_spawn_records=True, include_model_placements=True),
+            directory, expected, include_save_layout=True, include_camera_tracks=True, include_menu_text=True, include_dialogue=True, include_scene_headers=True, include_spawn_records=True, include_character_defaults=True, include_chapter_scenes=True, include_actor_sounds=True, include_backdrop_tiles=True, include_model_placements=True),
         output=output)
 
 
@@ -1651,7 +1823,7 @@ def prepare_animation_controls(rom: bytes, *, output: Path) -> tuple[list[dict],
         if checked_rom != rom:
             raise ValueError('animation control reference ROM differs from validated report ROM')
         build_rebuilt_objects(['build/us/assets/' + animation_control_build.part_name(bank) + '.o'], 'animation controls', output)
-        unit, item = prepare_animation_control_bank(rom, expected, output=output, include_collisions=True, include_directory=True)
+        unit, item = prepare_animation_control_bank(rom, expected, output=output, include_collisions=True, include_directory=True, include_programs=True)
         units.append(unit); configs.append(item)
     return units, configs
 
@@ -1679,21 +1851,46 @@ def prepare_collision_controls(rom: bytes, *, output: Path) -> tuple[list[dict],
     return [unit], [config]
 
 
-def prepare_route_bank(rom: bytes, expected: dict, *, output: Path, receipts=None, include_directory=False) -> tuple[dict, dict]:
+def prepare_animation_program_bank(rom: bytes, expected: dict, *, output: Path) -> tuple[dict, dict]:
+    source = animation_control_build.input_directory(expected['bank'])
+    directory = ROOT / source
+    packed, _, hashes = animation_control_build.packed_bank(
+        directory, expected, include_collisions=True, include_programs=True)
+    spans = animation_program_inputs.encoded(directory, expected, (directory / 'backing.bin').read_bytes())
+    ranges = [[expected['rom_start'] + at, expected['rom_start'] + at + len(data)] for at, data in spans]
+    return prepare_rebuilt_ranges(
+        rom[expected['rom_start']:expected['rom_end']], expected, source=source,
+        packed=packed, fresh_spans=spans, hashes=hashes,
+        key='animation-programs-bank0F', name='animation-programs/bank0F',
+        linked=ROOT / 'build/us/assets/asset_bank_0f.o', ranges=ranges,
+        read_hashes=lambda: animation_control_build.input_hashes(
+            directory, expected, include_collisions=True, include_programs=True), output=output)
+
+
+def prepare_animation_programs(rom: bytes, *, output: Path) -> tuple[list[dict], list[dict]]:
+    checked_rom, expected, _ = animation_control_build.reviewed_bank(15, ROOT)
+    if checked_rom != rom:
+        raise ValueError('animation program reference differs from validated report ROM')
+    build_rebuilt_objects(['build/us/assets/asset_bank_0f.o'], 'animation programs', output)
+    unit, config = prepare_animation_program_bank(rom, expected, output=output)
+    return [unit], [config]
+
+
+def prepare_route_bank(rom: bytes, expected: dict, *, output: Path, receipts=None, include_directory=False, include_variants=False) -> tuple[dict, dict]:
     """Report only regenerated physical ranges of the actual linked object."""
     source = route_build.input_directory(expected['bank'])
     if receipts is None:
         receipts = family_receipts('routes', 'scripts/route_build.py')
     packed, fresh_spans, hashes, provenance = asset_candidate(
-        receipts, route_build.part_name(expected['bank']), hashes=route_build.input_hashes(ROOT / source, expected, include_directory=include_directory),
-        extent=expected, encode=lambda: route_build.packed_bank(ROOT / source, expected, include_directory=include_directory), ranged=True)
+        receipts, route_build.part_name(expected['bank']), hashes=route_build.input_hashes(ROOT / source, expected, include_directory=include_directory, include_variants=include_variants),
+        extent=expected, encode=lambda: route_build.packed_bank(ROOT / source, expected, include_directory=include_directory, include_variants=include_variants), ranged=True)
     key = f'route-bank{expected["bank"]:02X}'
     name = f'routes/bank{expected["bank"]:02X}'
     return prepare_rebuilt_ranges(
         rom[expected['rom_start']:expected['rom_end']], expected, source=source,
         packed=packed, fresh_spans=fresh_spans, hashes=hashes, key=key, name=name,
         linked=ROOT / ('build/us/assets/' + route_build.part_name(expected['bank']) + '.o'), ranges=expected['rom_ranges'],
-        read_hashes=lambda: route_build.input_hashes(ROOT / source, expected, include_directory=include_directory), output=output,
+        read_hashes=lambda: route_build.input_hashes(ROOT / source, expected, include_directory=include_directory, include_variants=include_variants), output=output,
         provenance=provenance)
 
 
@@ -1705,7 +1902,7 @@ def prepare_routes(rom: bytes, *, output: Path) -> tuple[list[dict], list[dict]]
         if checked_rom != rom:
             raise ValueError('route reference ROM differs from validated report ROM')
         build_rebuilt_objects(['build/us/assets/' + route_build.part_name(bank) + '.o'], 'routes', output)
-        unit, item = prepare_route_bank(rom, expected, output=output, include_directory=True)
+        unit, item = prepare_route_bank(rom, expected, output=output, include_directory=True, include_variants=True)
         units.append(unit); configs.append(item)
     return units, configs
 
@@ -1724,7 +1921,7 @@ def prepare_animation_clips_object(rom: bytes, expected: dict, *, output: Path, 
         rom[expected['rom_start']:expected['rom_end']], expected, source=source,
         packed=packed, fresh_spans=fresh_spans, hashes=hashes, key=key, name=name,
         linked=ROOT / ('build/us/assets/' + animation_clips_build.part_name(expected['part']) + '.o'),
-        ranges=animation_clips_build.indexes.owned_ranges(expected),
+        ranges=animation_clips_build.residual.owned_ranges(expected),
         read_hashes=lambda: animation_clips_build.input_hashes(ROOT / source, expected), output=output,
         provenance=provenance)
 
@@ -1744,7 +1941,7 @@ def prepare_scene_headers_object(rom: bytes, expected: dict, *, output: Path) ->
     directory = ROOT / source
     packed, _, hashes = asset_directory_build.packed_directory(
         directory, expected, include_save_layout=True, include_camera_tracks=True,
-        include_menu_text=True, include_dialogue=True, include_scene_headers=True, include_spawn_records=True, include_model_placements=True)
+        include_menu_text=True, include_dialogue=True, include_scene_headers=True, include_spawn_records=True, include_character_defaults=True, include_chapter_scenes=True, include_actor_sounds=True, include_backdrop_tiles=True, include_model_placements=True)
     spans = scene_header_inputs.encoded(directory, expected, (directory / 'backing.bin').read_bytes())
     ranges = [[expected['rom_start'] + offset, expected['rom_start'] + offset + len(data)]
               for offset, data in spans]
@@ -1755,7 +1952,7 @@ def prepare_scene_headers_object(rom: bytes, expected: dict, *, output: Path) ->
         linked=ROOT / ('build/us/assets/' + expected['part'] + '.o'), ranges=ranges,
         read_hashes=lambda: asset_directory_build.input_hashes(
             directory, expected, include_save_layout=True, include_camera_tracks=True,
-            include_menu_text=True, include_dialogue=True, include_scene_headers=True, include_spawn_records=True, include_model_placements=True),
+            include_menu_text=True, include_dialogue=True, include_scene_headers=True, include_spawn_records=True, include_character_defaults=True, include_chapter_scenes=True, include_actor_sounds=True, include_backdrop_tiles=True, include_model_placements=True),
         output=output)
 
 
@@ -1774,7 +1971,7 @@ def prepare_spawn_records_object(rom: bytes, expected: dict, *, output: Path) ->
     directory = ROOT / source
     packed, _, hashes = asset_directory_build.packed_directory(
         directory, expected, include_save_layout=True, include_camera_tracks=True,
-        include_menu_text=True, include_dialogue=True, include_scene_headers=True, include_spawn_records=True, include_model_placements=True)
+        include_menu_text=True, include_dialogue=True, include_scene_headers=True, include_spawn_records=True, include_character_defaults=True, include_chapter_scenes=True, include_actor_sounds=True, include_backdrop_tiles=True, include_model_placements=True)
     spans = spawn_record_inputs.encoded(directory, expected, (directory / 'backing.bin').read_bytes())
     ranges = [[expected['rom_start'] + offset, expected['rom_start'] + offset + len(data)]
               for offset, data in spans]
@@ -1785,7 +1982,7 @@ def prepare_spawn_records_object(rom: bytes, expected: dict, *, output: Path) ->
         linked=ROOT / ('build/us/assets/' + expected['part'] + '.o'), ranges=ranges,
         read_hashes=lambda: asset_directory_build.input_hashes(
             directory, expected, include_save_layout=True, include_camera_tracks=True,
-            include_menu_text=True, include_dialogue=True, include_scene_headers=True, include_spawn_records=True, include_model_placements=True),
+            include_menu_text=True, include_dialogue=True, include_scene_headers=True, include_spawn_records=True, include_character_defaults=True, include_chapter_scenes=True, include_actor_sounds=True, include_backdrop_tiles=True, include_model_placements=True),
         output=output)
 
 
@@ -1799,6 +1996,146 @@ def prepare_spawn_records(rom: bytes, *, output: Path) -> tuple[list[dict], list
     return [unit], [config]
 
 
+def prepare_character_defaults_object(rom: bytes, expected: dict, *, output: Path) -> tuple[dict, dict]:
+    source = asset_directory_build.input_directory('bank11')
+    directory = ROOT / source
+    packed, _, hashes = asset_directory_build.packed_directory(
+        directory, expected, include_save_layout=True, include_camera_tracks=True,
+        include_menu_text=True, include_dialogue=True, include_scene_headers=True, include_spawn_records=True, include_character_defaults=True, include_chapter_scenes=True, include_actor_sounds=True, include_backdrop_tiles=True, include_model_placements=True)
+    spans = character_defaults_inputs.encoded(directory, expected, (directory / 'backing.bin').read_bytes())
+    ranges = [[expected['rom_start'] + offset, expected['rom_start'] + offset + len(data)]
+              for offset, data in spans]
+    return prepare_rebuilt_ranges(
+        rom[expected['rom_start']:expected['rom_end']], expected, source=source,
+        packed=packed, fresh_spans=spans, hashes=hashes,
+        key='character-defaults-bank11', name='character-defaults/bank11',
+        linked=ROOT / ('build/us/assets/' + expected['part'] + '.o'), ranges=ranges,
+        read_hashes=lambda: asset_directory_build.input_hashes(
+            directory, expected, include_save_layout=True, include_camera_tracks=True,
+            include_menu_text=True, include_dialogue=True, include_scene_headers=True, include_spawn_records=True, include_character_defaults=True, include_chapter_scenes=True, include_actor_sounds=True, include_backdrop_tiles=True, include_model_placements=True),
+        output=output)
+
+
+def prepare_character_defaults(rom: bytes, *, output: Path) -> tuple[list[dict], list[dict]]:
+    checked_rom, reviewed = asset_directory_build.reviewed_directories(ROOT)
+    if checked_rom != rom:
+        raise ValueError('character defaults reference differs from validated report ROM')
+    expected, _ = next(row for row in reviewed if row[0]['key'] == 'bank11')
+    build_rebuilt_objects(['build/us/assets/' + expected['part'] + '.o'], 'character defaults', output)
+    unit, config = prepare_character_defaults_object(rom, expected, output=output)
+    return [unit], [config]
+
+
+def prepare_chapter_scenes_object(rom: bytes, expected: dict, *, output: Path) -> tuple[dict, dict]:
+    source = asset_directory_build.input_directory('bank08')
+    directory = ROOT / source
+    packed, _, hashes = asset_directory_build.packed_directory(
+        directory, expected, include_save_layout=True, include_camera_tracks=True,
+        include_menu_text=True, include_dialogue=True, include_scene_headers=True, include_spawn_records=True, include_character_defaults=True, include_chapter_scenes=True, include_actor_sounds=True, include_backdrop_tiles=True, include_model_placements=True)
+    spans = chapter_scenes_inputs.encoded(directory, expected, (directory / 'backing.bin').read_bytes())
+    ranges = [[expected['rom_start'] + offset, expected['rom_start'] + offset + len(data)]
+              for offset, data in spans]
+    return prepare_rebuilt_ranges(
+        rom[expected['rom_start']:expected['rom_end']], expected, source=source,
+        packed=packed, fresh_spans=spans, hashes=hashes,
+        key='chapter-scenes-bank08', name='chapter-scenes/bank08',
+        linked=ROOT / ('build/us/assets/' + expected['part'] + '.o'), ranges=ranges,
+        read_hashes=lambda: asset_directory_build.input_hashes(
+            directory, expected, include_save_layout=True, include_camera_tracks=True,
+            include_menu_text=True, include_dialogue=True, include_scene_headers=True, include_spawn_records=True, include_character_defaults=True, include_chapter_scenes=True, include_actor_sounds=True, include_backdrop_tiles=True, include_model_placements=True),
+        output=output)
+
+
+def prepare_chapter_scenes(rom: bytes, *, output: Path) -> tuple[list[dict], list[dict]]:
+    checked_rom, reviewed = asset_directory_build.reviewed_directories(ROOT)
+    if checked_rom != rom:
+        raise ValueError('chapter scenes reference differs from validated report ROM')
+    expected, _ = next(row for row in reviewed if row[0]['key'] == 'bank08')
+    build_rebuilt_objects(['build/us/assets/' + expected['part'] + '.o'], 'chapter scenes', output)
+    unit, config = prepare_chapter_scenes_object(rom, expected, output=output)
+    return [unit], [config]
+
+
+def prepare_actor_sounds_object(rom: bytes, expected: dict, *, output: Path) -> tuple[dict, dict]:
+    source = asset_directory_build.input_directory('bank12')
+    directory = ROOT / source
+    packed, _, hashes = asset_directory_build.packed_directory(
+        directory, expected, include_save_layout=True, include_camera_tracks=True,
+        include_menu_text=True, include_dialogue=True, include_scene_headers=True, include_spawn_records=True, include_character_defaults=True, include_chapter_scenes=True, include_actor_sounds=True, include_backdrop_tiles=True, include_model_placements=True)
+    spans = actor_sounds_inputs.encoded(directory, expected, (directory / 'backing.bin').read_bytes())
+    ranges = [[expected['rom_start'] + offset, expected['rom_start'] + offset + len(data)]
+              for offset, data in spans]
+    return prepare_rebuilt_ranges(
+        rom[expected['rom_start']:expected['rom_end']], expected, source=source,
+        packed=packed, fresh_spans=spans, hashes=hashes,
+        key='actor-sounds-bank12', name='actor-sounds/bank12',
+        linked=ROOT / ('build/us/assets/' + expected['part'] + '.o'), ranges=ranges,
+        read_hashes=lambda: asset_directory_build.input_hashes(
+            directory, expected, include_save_layout=True, include_camera_tracks=True,
+            include_menu_text=True, include_dialogue=True, include_scene_headers=True, include_spawn_records=True, include_character_defaults=True, include_chapter_scenes=True, include_actor_sounds=True, include_backdrop_tiles=True, include_model_placements=True),
+        output=output)
+
+
+def prepare_actor_sounds(rom: bytes, *, output: Path) -> tuple[list[dict], list[dict]]:
+    checked_rom, reviewed = asset_directory_build.reviewed_directories(ROOT)
+    if checked_rom != rom:
+        raise ValueError('actor sounds reference differs from validated report ROM')
+    expected, _ = next(row for row in reviewed if row[0]['key'] == 'bank12')
+    build_rebuilt_objects(['build/us/assets/' + expected['part'] + '.o'], 'actor sounds', output)
+    unit, config = prepare_actor_sounds_object(rom, expected, output=output)
+    return [unit], [config]
+
+
+def prepare_backdrop_tiles_object(rom: bytes, expected: dict, *, output: Path) -> tuple[dict, dict]:
+    source = asset_directory_build.input_directory('bank0D')
+    directory = ROOT / source
+    packed, _, hashes = asset_directory_build.packed_directory(
+        directory, expected, include_save_layout=True, include_camera_tracks=True,
+        include_menu_text=True, include_dialogue=True, include_scene_headers=True, include_spawn_records=True, include_character_defaults=True, include_chapter_scenes=True, include_actor_sounds=True, include_backdrop_tiles=True, include_model_placements=True)
+    spans = backdrop_tile_inputs.encoded(directory, expected, (directory / 'backing.bin').read_bytes())
+    ranges = [[expected['rom_start'] + offset, expected['rom_start'] + offset + len(data)]
+              for offset, data in spans]
+    return prepare_rebuilt_ranges(
+        rom[expected['rom_start']:expected['rom_end']], expected, source=source,
+        packed=packed, fresh_spans=spans, hashes=hashes,
+        key='backdrop-tiles-bank0D', name='backdrop-tiles/bank0D',
+        linked=ROOT / ('build/us/assets/' + expected['part'] + '.o'), ranges=ranges,
+        read_hashes=lambda: asset_directory_build.input_hashes(
+            directory, expected, include_save_layout=True, include_camera_tracks=True,
+            include_menu_text=True, include_dialogue=True, include_scene_headers=True, include_spawn_records=True, include_character_defaults=True, include_chapter_scenes=True, include_actor_sounds=True, include_backdrop_tiles=True, include_model_placements=True),
+        output=output)
+
+
+def prepare_backdrop_tiles(rom: bytes, *, output: Path) -> tuple[list[dict], list[dict]]:
+    checked_rom, reviewed = asset_directory_build.reviewed_directories(ROOT)
+    if checked_rom != rom:
+        raise ValueError('backdrop tiles reference differs from validated report ROM')
+    expected, _ = next(row for row in reviewed if row[0]['key'] == 'bank0D')
+    build_rebuilt_objects(['build/us/assets/' + expected['part'] + '.o'], 'backdrop tiles', output)
+    unit, config = prepare_backdrop_tiles_object(rom, expected, output=output)
+    return [unit], [config]
+
+
+def prepare_navigation_variants(rom: bytes, *, output: Path) -> tuple[list[dict], list[dict]]:
+    checked, expected, _ = route_build.reviewed_bank(navigation_variant_inputs.BANK, ROOT)
+    if checked != rom:
+        raise ValueError('navigation variant reference differs from validated report ROM')
+    bank = navigation_variant_inputs.BANK
+    source, part = route_build.input_directory(bank), route_build.part_name(bank)
+    directory = ROOT / source
+    options = {'include_directory': True, 'include_variants': True}
+    build_rebuilt_objects(['build/us/assets/' + part + '.o'], 'navigation variants', output)
+    packed, _, hashes = route_build.packed_bank(directory, expected, **options)
+    spans = navigation_variant_inputs.encoded(directory, expected, (directory / 'backing.bin').read_bytes())
+    unit, item = prepare_rebuilt_ranges(
+        rom[expected['rom_start']:expected['rom_end']], expected, source=source,
+        packed=packed, fresh_spans=spans, hashes=hashes, key=f'navigation-variants-bank{bank:02X}',
+        name=f'routes/graph-variants/bank{bank:02X}', linked=ROOT / ('build/us/assets/' + part + '.o'),
+        ranges=[[expected['rom_start'] + a, expected['rom_start'] + a + len(data)] for a, data in spans],
+        read_hashes=lambda: route_build.input_hashes(directory, expected, **options), output=output)
+    return [unit], [item]
+
+
 def prepare_model_placement_object(rom: bytes, expected: dict, *, output: Path, props: bool) -> tuple[dict, dict]:
     source = asset_directory_build.input_directory('bank0B') if props else scene_field_build.INPUT_DIRECTORY
     directory = ROOT / source
@@ -1806,10 +2143,10 @@ def prepare_model_placement_object(rom: bytes, expected: dict, *, output: Path, 
         def hashes_now():
             return asset_directory_build.input_hashes(directory, expected, include_save_layout=True,
                 include_camera_tracks=True, include_menu_text=True, include_dialogue=True,
-                include_scene_headers=True, include_spawn_records=True, include_model_placements=True)
+                include_scene_headers=True, include_spawn_records=True, include_character_defaults=True, include_chapter_scenes=True, include_actor_sounds=True, include_backdrop_tiles=True, include_model_placements=True)
         packed, _, hashes = asset_directory_build.packed_directory(directory, expected,
             include_save_layout=True, include_camera_tracks=True, include_menu_text=True, include_dialogue=True,
-            include_scene_headers=True, include_spawn_records=True, include_model_placements=True)
+            include_scene_headers=True, include_spawn_records=True, include_character_defaults=True, include_chapter_scenes=True, include_actor_sounds=True, include_backdrop_tiles=True, include_model_placements=True)
         bank, part = 'bank0B', expected['part']
     else:
         def hashes_now():
@@ -1860,4 +2197,22 @@ def prepare_scene_structures(rom: bytes, *, output: Path) -> tuple[list[dict], l
     build_rebuilt_objects(['build/us/assets/' + scene_field_build.PART + '.o'], 'scene structures', output)
     pairs = [prepare_scene_structure_object(rom, expected, output=output, family=family)
              for family in scene_structure_inputs.FAMILIES]
+    pairs += [prepare_scene_layout_object(rom, expected, output=output, family=family)
+              for family in scene_layout_inputs.FAMILIES]
     return [unit for unit, _ in pairs], [item for _, item in pairs]
+
+
+def prepare_scene_layout_object(rom: bytes, expected: dict, *, output: Path, family: str) -> tuple[dict, dict]:
+    """A unit derived from the scene structure sources; it owns ranges but no source file."""
+    source = scene_field_build.INPUT_DIRECTORY
+    directory = ROOT / source
+    def hashes_now():
+        return scene_field_build.input_hashes(directory, expected, include_model_placements=True, include_scene_structures=True)
+    packed, _, hashes = scene_field_build.packed_bank(directory, expected, include_model_placements=True, include_scene_structures=True)
+    spans = scene_layout_inputs.encoded(directory, expected, (directory / 'backing.bin').read_bytes(), family)
+    ranges = [[expected['rom_start'] + a, expected['rom_start'] + a + len(data)] for a, data in spans]
+    return prepare_rebuilt_ranges(rom[expected['rom_start']:expected['rom_end']], expected,
+        source=source, packed=packed, fresh_spans=spans, hashes=hashes,
+        key='scene-' + family, name='scenes/' + family,
+        linked=ROOT / ('build/us/assets/' + scene_field_build.PART + '.o'), ranges=ranges,
+        read_hashes=hashes_now, output=output)

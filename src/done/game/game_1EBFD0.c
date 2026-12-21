@@ -8,14 +8,13 @@
 
 /* Call context: func_150A8050: unique active project prototype */
 void func_150A8050(void *, f32, f32, f32);
-extern f32 D_800AA8E0;
 extern u8 D_800BE9C0;
 
 s32 func_151BEB20(u8 *arg0) {
     f32 scale;
 
     func_150A8050(((f32 (*)[16])(arg0 + 0x7C))[D_800BE9C0], 0.0f, *(f32 *)(arg0 + 0x120), 0.0f);
-    scale = D_800AA8E0;
+    scale = 0.92300004f;
     ((f32 (*)[16])(arg0 + 0x7C))[D_800BE9C0][12] = *(f32 *)(arg0 + 0x54);
     ((f32 (*)[16])(arg0 + 0x7C))[D_800BE9C0][13] = *(f32 *)(arg0 + 0x58);
     ((f32 (*)[16])(arg0 + 0x7C))[D_800BE9C0][14] = *(f32 *)(arg0 + 0x5C);

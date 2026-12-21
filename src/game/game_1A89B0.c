@@ -3,6 +3,7 @@
 #define F3DEX_GBI_2
 #endif
 #include <PR/mbi.h>
+#include "game_functions.h"
 
 /*
  * Reviewed source unit: src/game/game_1A89B0.c
@@ -405,3 +406,53 @@ void func_1517E05C(s32 arg0, s32 arg1, s32 arg2) {
     D_800DD470[1] = arg1;
     D_800DD470[2] = arg2;
 }
+
+/*
+ * This unit's complete .data section, 0x8008CEB0-0x8008CFE8 plus end-of-object padding to 0x8008CFF0.
+ * Evidence: docs/evidence/data-layout/game_unit_data.md
+ * game_36680 reads the counters, the creator table and the choice table and keeps its extern.
+ */
+typedef struct Game1A89B0Creator {
+    s32 (*create)(s32, s32, s32, s32, s32, s16 **);
+    s32 (*check)(void *, void *, s32 *, s32);
+    s32 unk_8;
+} Game1A89B0Creator;
+
+typedef struct Game1A89B0CreationChoice {
+    s16 creator;
+    s16 count;
+} Game1A89B0CreationChoice;
+
+u8 D_8008CEB0 = 0;
+s32 D_8008CEB4 = 0;
+Game1A89B0Creator D_8008CEB8[] = {
+    { (s32 (*)(s32, s32, s32, s32, s32, s16 **))func_1500B1F4, NULL, 0 },
+    { (s32 (*)(s32, s32, s32, s32, s32, s16 **))func_1500B714, (s32 (*)(void *, void *, s32 *, s32))func_1517B500, 0 },
+    { (s32 (*)(s32, s32, s32, s32, s32, s16 **))func_1500B8F4, (s32 (*)(void *, void *, s32 *, s32))func_1517B6E8, 0 },
+    { (s32 (*)(s32, s32, s32, s32, s32, s16 **))func_1500BAB8, func_1517B7A8, 0 },
+    { (s32 (*)(s32, s32, s32, s32, s32, s16 **))func_1500B3B0, NULL, 0 },
+    { (s32 (*)(s32, s32, s32, s32, s32, s16 **))func_1500BC7C, func_1517B7F8, 0 },
+};
+Game1A89B0CreationChoice D_8008CF00[][8] = {
+    { { 0, 1 }, { 0, 2 }, { 4, 0 }, { 0, 4 }, { 4, 1 }, { 0, 6 }, { 4, 2 }, { 0, 8 } },
+    { { 1, 500 }, { 1, 250 }, { 1, 125 }, { 1, 62 }, { 1, 46 }, { 1, 31 }, { 1, 15 }, { 0, 1 } },
+    { { 2, 1 }, { 2, 2 }, { 2, 3 }, { 2, 4 }, { 2, 5 }, { 2, 6 }, { 2, 7 }, { 0, 1 } },
+    { { 3, 1 }, { 3, 2 }, { 3, 3 }, { 3, 4 }, { 3, 5 }, { 3, 6 }, { 3, 7 }, { 0, 1 } },
+    { { 5, 1 }, { 5, 2 }, { 5, 3 }, { 5, 4 }, { 5, 5 }, { 5, 6 }, { 0, 1 }, { 0, 3 } },
+};
+
+Gfx D_8008CFA0[] = {
+    /* The ROM holds the physical address of the matrix D_80089470 here. */
+    gsSPMatrix(0x00089470, G_MTX_MODELVIEW | G_MTX_LOAD | G_MTX_NOPUSH),
+    gsDPPipeSync(),
+    gsSPClearGeometryMode(0xFFFF),
+    gsSPSetGeometryMode(G_ZBUFFER | G_SHADE | G_LOD),
+    gsDPSetOtherMode(G_AD_DISABLE | G_CD_MAGICSQ | G_CK_NONE | G_TC_FILT | G_TF_BILERP | G_TT_NONE |
+                     G_TL_TILE | G_TD_CLAMP | G_TP_PERSP | G_CYC_2CYCLE | G_PM_NPRIMITIVE | 0xF,
+                     G_AC_NONE | G_ZS_PIXEL | G_RM_PASS | G_RM_ZB_CLD_SURF2),
+    gsDPSetCombineLERP(TEXEL0, 0, SHADE, 0, 0, 0, 0, TEXEL1,
+                       COMBINED, ENVIRONMENT, SHADE, PRIMITIVE, COMBINED, 0, SHADE, 0),
+    gsSPTexture(0xFFFF, 0xFFFF, 0, 1, G_ON),
+    gsSPTexture(0xFFFF, 0xFFFF, 0, G_TX_RENDERTILE, G_ON),
+    gsSPEndDisplayList(),
+};

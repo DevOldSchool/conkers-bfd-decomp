@@ -253,8 +253,21 @@ typedef struct GameF4DECChoices {
 } GameF4DECChoices;
 
 void func_150F4570(Vec3f *, Vec3f *, u8, f32, f32, f32, u8, s32, u8, s32);
-extern GameF4DECChoices D_80088B20[];
-extern s32 (*D_80088B38[])(void);
+extern u8 D_800A19F0[];
+extern f32 D_800A19F8[];
+extern u8 D_800A1A04[];
+extern f32 D_800A1A24[];
+
+/* This unit's .data section, 0x80088B20-0x80088B3C plus end-of-object padding
+ * to 0x80088B40 (partial: the start is the nearest boundary). game_127060 also
+ * reads the second D_80088B20 entry.
+ * Evidence: docs/evidence/data-layout/game_unit_data.md
+ */
+GameF4DECChoices D_80088B20[] = {
+    { 3, { 0 }, D_800A19F0, D_800A19F8 },
+    { 16, { 0 }, D_800A1A04, D_800A1A24 },
+};
+s32 (*D_80088B38[])(void) = { func_150F51BC };
 
 void func_150F4DEC(u8 *arg0) {
     GameF4DECChoices *choices;

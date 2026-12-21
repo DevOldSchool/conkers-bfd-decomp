@@ -649,3 +649,14 @@ void func_1510A40C(u8 *arg0) {
         }
     }
 }
+
+/*
+ * This unit's .data section, 0x80088C60-0x80088C6C plus end-of-object padding
+ * to 0x80088C70 (partial: the records from 0x80088C70 stay outside).
+ * Evidence: docs/evidence/data-layout/game_unit_data.md
+ */
+void (*D_80088C60[])(void *) = { NULL };
+void (*D_80088C64[])(void *, Vec3f *, Vec3f *, Vec3f *, Vec3f *, Vec3f *) = {
+    (void (*)(void *, Vec3f *, Vec3f *, Vec3f *, Vec3f *, Vec3f *))func_15109848,
+    (void (*)(void *, Vec3f *, Vec3f *, Vec3f *, Vec3f *, Vec3f *))func_15109C20,
+};

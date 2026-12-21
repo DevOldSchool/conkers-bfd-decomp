@@ -50,8 +50,6 @@ s32 func_150D8A20(s32 arg0, s32 arg1) {
     return 8;
 }
 void func_151875E0(f32, f32, f32, s32, s32, s32, f32, f32);
-extern f32 D_800A0B30;
-extern f32 D_800A0B34;
 
 void func_150D8A34(void *arg0, s32 arg1, s32 arg2) {
     f32 position[3];
@@ -59,7 +57,7 @@ void func_150D8A34(void *arg0, s32 arg1, s32 arg2) {
     if (*(s32 *)((u8 *)arg0 + 0x1D4) != 0) {
         func_150D88E0(position, arg0, arg1);
         func_151875E0(position[0], position[1], position[2],
-                      0x1E, 0xF, 7, D_800A0B30, D_800A0B34);
+                      0x1E, 0xF, 7, 0.1f, 0.03f);
         func_15165F80(-1, (s32)position[0],
                       (s32)(*(f32 *)((u8 *)arg0 + 0x180) + 4.0f),
                       (s32)position[2], 4, 0x32, 0, 0xFF, 0);

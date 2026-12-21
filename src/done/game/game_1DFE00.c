@@ -1,4 +1,5 @@
 #include "types.h"
+#include "game_functions.h"
 #ifndef F3DEX_GBI_2
 #define F3DEX_GBI_2
 #endif

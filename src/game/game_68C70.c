@@ -91,29 +91,34 @@ f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
 extern u8 D_800CC2D0[];
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_1503CB98 CURRENT (4654) */
+#if 0 /* CONKER_DEFERRED_CANDIDATE func_1503CB98 CURRENT (4460) */
 void func_1503CB98(s32 arg0, s32 arg1, f32 arg2, u8 *arg3) {
+    u8 *cursor;
     f32 length;
-    f32 normalZSlot;
     f32 normalYSlot;
+    f32 normalZSlot;
     f32 normalXSlot;
-    f32 x, y, z, nextX, nextY, nextZ;
+    f32 y;
+    f32 nextY;
+    f32 z;
+    f32 nextX;
+    u8 *end;
     u8 *actor;
     f32 inverse;
     f32 scale;
-    u8 *matrixBase;
     f32 matrix[16];
+    u8 *matrixBase;
     f32 positions[15];
-    s32 offset;
-    s32 index;
-    s32 positionOffset;
-    u8 *cursor;
-    u8 *end;
-    u8 *current;
-    u8 *previous;
     f32 *sample;
-    f32 savedX;
+    u8 *current;
+    s32 index;
+    f32 nextZ;
+    s32 positionOffset;
+    s32 offset;
+    u8 *previous;
+    f32 x;
     f32 normalY;
+    f32 savedX;
     f32 normalZ;
 
     actor = (arg0 * 0x32C) + ((u8 *) D_800CC2D0);
@@ -126,10 +131,10 @@ void func_1503CB98(s32 arg0, s32 arg1, f32 arg2, u8 *arg3) {
     do {
         matrixBase = *(u8 **)(actor + 0x1D4);
         current = matrixBase + offset;
-        if (index == 0) {
-            previous = (u8 *)matrix;
-        } else {
+        if (index != 0) {
             previous = (matrixBase + offset) - 0x40;
+        } else {
+            previous = (u8 *)matrix;
         }
         normalXSlot = *(f32 *)(previous + 0x10);
         normalYSlot = *(f32 *)(previous + 0x14);

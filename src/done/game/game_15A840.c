@@ -6,7 +6,6 @@
  */
 
 void func_1508EF80(f32 *, f32 *, f32, f32 *);
-extern f32 D_800A36E0;
 extern f32 D_800BE9A4;
 
 typedef struct Game15A840State {
@@ -70,7 +69,7 @@ void func_1512D390(Game15A840Owner *arg0) {
         }
     } else {
         if (state->rate != 0.0f) {
-            state->rate -= state->rate * D_800A36E0 * D_800BE9A4;
+            state->rate -= state->rate * 0.2f * D_800BE9A4;
             func_1508EF80(arg0->vector, arg0->target,
                          (state->rate * D_800BE9A4) / 2.5f, arg0->vector);
         }

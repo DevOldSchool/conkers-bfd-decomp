@@ -115,7 +115,11 @@ void func_1518F49C(u8 *arg0, s32 arg1, u8 arg2) {
         }
     }
 }
-extern s32 D_8008D630;
+typedef struct Game1BC650Record {
+    s32 words[20];
+} Game1BC650Record;
+
+extern Game1BC650Record *D_8008D630[];
 s32 func_1518FDC4(void *, s8 *, u8);
 s32 func_1518F5D0(void *, s32, s16, s8, s8, s8, u8, s32, u8, s32);
 
@@ -135,10 +139,6 @@ s32 func_1518F5D0(void *, s32, s16, s8, s8, s8, u8, s32, u8, s32);
         arg0, record,
         arg2, arg3, (s32)arg4, (s32)arg5, (s32)arg6, arg7, (s32)arg8, arg9);
 }
-typedef struct Game1BC650Record {
-    s32 words[20];
-} Game1BC650Record;
-
 typedef struct Game1BC650CreatePacket {
     f32 zero;
     Game1BC650Record record;
@@ -741,3 +741,20 @@ s32 func_1519021C(s32 arg0, u8 *arg1, u8 arg2, s16 arg3, u8 arg4,
     }
     return result;
 }
+
+/*
+ * This unit's .data from 0x8008D630 to 0x8008D680 (maintainer ruling 2026-12-12,
+ * one end fixed): pointers to 19 consecutive 0x50-byte records in an earlier
+ * unit's .rodata and the callback table indexed by the byte at 0x88.
+ * Evidence: docs/evidence/data-layout/game_unit_data.md
+ */
+extern Game1BC650Record D_800A74D8[];
+
+Game1BC650Record *D_8008D630[] = {
+    &D_800A74D8[0], &D_800A74D8[1], &D_800A74D8[2], &D_800A74D8[3],
+    &D_800A74D8[4], &D_800A74D8[5], &D_800A74D8[6], &D_800A74D8[7],
+    &D_800A74D8[8], &D_800A74D8[9], &D_800A74D8[10], &D_800A74D8[11],
+    &D_800A74D8[12], &D_800A74D8[13], &D_800A74D8[14], &D_800A74D8[15],
+    &D_800A74D8[16], &D_800A74D8[17], &D_800A74D8[18],
+};
+s32 (*D_8008D67C[])(void *) = { (s32 (*)(void *))func_151905BC };

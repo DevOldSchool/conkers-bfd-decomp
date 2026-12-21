@@ -151,7 +151,6 @@ void func_15189900(void *, u8);
 void func_15195AA8(s32, s32, s32, s32, s32, s32, s32, s32);
 extern u8 D_1000EF40;
 extern s32 D_800B0E00, D_800B0E04, D_800902E8, D_800BE9F0;
-extern f32 D_80096210, D_80096214, D_80096218, D_8009621C;
 
 void func_1500E8C0(void) {
     func_15195AA8(D_800B0E00, D_800902E8, 0, -1, 0, 0, 0, -6);
@@ -160,7 +159,7 @@ void func_1500E8C0(void) {
     {
         Game3BA70Descriptor descriptor;
 
-        descriptor.field28 = D_80096210;
+        descriptor.field28 = 0.21428572f;
         descriptor.field30 = 5.0f;
         descriptor.field34 = 6.0f;
         descriptor.field20 = 8.0f;
@@ -179,10 +178,10 @@ void func_1500E8C0(void) {
         descriptor.z = 400.0f;
         descriptor.width = 0.0f;
         descriptor.field18 = 0.0f;
-        descriptor.field3C = D_80096214;
-        descriptor.field40 = D_80096218;
+        descriptor.field3C = 0.6f;
+        descriptor.field40 = 0.39999998f;
         descriptor.x = 800.0f;
-        descriptor.y = D_8009621C;
+        descriptor.y = -3000.0f;
         descriptor.depth = 900.0f - descriptor.z;
         func_15189900(&descriptor, 1);
     }

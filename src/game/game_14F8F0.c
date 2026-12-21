@@ -74,8 +74,14 @@ f32 fabsf(f32);
 #pragma intrinsic(fabsf)
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
-extern f32 D_800894C0;
-extern Vec3f D_800894C8;
+/* This unit's .data section, 0x800894C0-0x800894D4 plus end-of-object padding
+ * to 0x800894E0 (partial: the start is the nearest boundary).
+ * Evidence: docs/evidence/data-layout/game_unit_data.md
+ */
+f32 D_800894C0 = 0.0f;
+/* Unreferenced by native code: one zero word between the pitch and the offset. */
+u32 D_800894C4[1] = { 0 };
+Vec3f D_800894C8 = { 0.0f, 0.0f, 0.0f };
 extern f32 D_800A3480;
 extern f32 D_800A3484;
 extern f32 D_800A3488;

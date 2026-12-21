@@ -38,6 +38,14 @@ field. Entries 0 and 128 contain the two nonzero instances (value 14) and remain
 excluded. This subset does not establish the meaning or reachability of that
 byte in those entries.
 
+**Amended by maintainer ruling 3 (2026-12-20):** stored bytes with no native
+consumer may be exposed as explicitly named `unconsumed_*` fields when a
+pointer-flow audit shows no load. The round-43 audit of the five functions that
+hold the collision table pointer finds loads at the 15 fields above and none at
+`+33`, so the [animation-program family](us_animation_programs.md) rebuilds
+entries 0 and 128 with byte `+33` exposed as `unconsumed_33`. This family's own
+codec and its 16 entries are unchanged and still constrain the byte to zero.
+
 Collision arrays follow the action table (or events/routes when no actions
 exist), and end at the first behavior-program pointer. The decoder requires
 exactly contiguous sections and a multiple-of-40 collision extent. The encoder

@@ -7,7 +7,7 @@
  */
 
 void func_15143794(s16, s16, f32, void *);
-void func_151A26EC(f32 *, f32 *, f32 *, f32, f32, f32, s32, s32, s32,
+s32 func_151A26EC(f32 *, f32 *, f32 *, f32, f32, f32, s32, s32, s32,
                     s32, s32, s32, s32, s32, s32, s32, s32);
 f32 func_150ADA68(void);
 extern f32 D_800BE9A8;

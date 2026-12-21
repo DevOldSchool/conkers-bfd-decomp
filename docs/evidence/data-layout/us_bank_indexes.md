@@ -17,11 +17,14 @@ family and all newly claimed ranges are disjoint from previously accepted data.
 | 0B model placements | 0 | 175 | 175 |
 | 0D | 0 | 28 | 28 |
 | 0E spawn records | 0 | 235 | 235 |
-| 11 | 0 | 665 | 665 |
+| 11 character defaults | 0 | 665 | 665 |
 | 18 | 0 | 7 | 7 |
 | 1A dialogue | 0 | 15 | 15 |
 | 1B camera tracks | 0 | 11 | 11 |
 | 1C menu text | 0 | 13 | 13 |
+
+Bank `0A` animations (232 index bytes, no alignment bytes) joined the
+bank-index family later, in round 43; see [small storage remainders](us_small_storage_remainders.md).
 
 ## Native evidence and source contract
 

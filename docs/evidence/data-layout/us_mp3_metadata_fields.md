@@ -17,13 +17,18 @@ Each editable field contains printable ASCII text and an explicit terminator
 flag. A field without a NUL must fill its native width. A terminated field
 rebuilds its text and the single NUL; every subsequent byte in that field is
 excluded. Spaces in a full-width field remain authored text. No arbitrary byte
-override or inferred trailing fill is supported.
+override or inferred trailing fill is supported. Round 44 (RULING 4) credits
+the uniform artist fill of 151 tags from a typed character in a separate
+child; see [field fill](us_mp3_metadata_fill.md).
 
 This distinction matters: 151 tags contain command-line-looking bytes after
 the title's NUL, and spaces after the artist's NUL. The codec excludes all
 **5,436 bytes** after field terminators and all **51,423 bytes** following the
 128-byte tag records. Existing opaque cues, incomplete coefficient bytes and
-other reservoir suffixes remain outside credit as before.
+other reservoir suffixes remain outside credit as before. Part of the storage
+after the tag records is now credited by a separate family, the MP3
+[block residue](us_mp3_block_residue.md), under the maintainer ruling of
+2026-12-20; this family still stores no trailing fill.
 
 ## Build and report integration
 

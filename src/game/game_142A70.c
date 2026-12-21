@@ -1,4 +1,5 @@
 #include "types.h"
+#include <PR/mbi.h>
 
 /*
  * Reviewed source unit: src/game/game_142A70.c
@@ -6,7 +7,6 @@
  *
  * TODO: Implement these source-unit functions:
  * - func_1511575C
- * - func_15116058
  *
  * Unmatched members use generated GLOBAL_ASM placeholders below.
  */
@@ -148,30 +148,24 @@ void func_15115F68(PackedClampValue *arg0) {
 }
 extern u8 D_800BE9C0;
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_15116058 CURRENT (1165) */
-void func_15116058(void *arg0) {
-    u8 *base;
-    s32 delta;
-    s32 index;
-    s32 offset;
-    s16 low;
+typedef struct TexScrollRecord {
+    /* 0x00 */ u8 unk_00[0x16];
+    /* 0x16 */ u16 count;
+    /* 0x18 */ u8 unk_18[0x8];
+    /* 0x20 */ Vtx_t *vertices[2];
+    /* 0x28 */ u8 unk_28[0x14];
+    /* 0x3C */ s32 packed;
+} TexScrollRecord;
 
-    base = arg0;
-    delta = *(s32 *)(base + 0x3C);
-    index = 0;
-    low = (s16)delta;
-    delta = (s16)(delta >> 16);
-    if (*(u16 *)(base + 0x16) > 0) {
-        offset = 0;
-        do {
-            index++;
-            *(s16 *)(*(u8 **)(base + D_800BE9C0 * 4 + 0x20) + offset + 8) =
-                *(s16 *)(*(u8 **)(base + (D_800BE9C0 == 0) * 4 + 0x20) + offset + 8) + delta;
-            *(s16 *)(*(u8 **)(base + D_800BE9C0 * 4 + 0x20) + offset + 0xA) =
-                *(s16 *)(*(u8 **)(base + (D_800BE9C0 == 0) * 4 + 0x20) + offset + 0xA) + low;
-            offset += 0x10;
-        } while (index < *(u16 *)(base + 0x16));
+void func_15116058(TexScrollRecord *arg0) {
+    s16 scrollS;
+    s16 scrollT;
+    s32 i;
+
+    scrollS = (((arg0->packed >> 16) & 0xFFFF) << 16) >> 16;
+    scrollT = ((arg0->packed & 0xFFFF) << 16) >> 16;
+    for (i = 0; i < arg0->count; i++) {
+        arg0->vertices[D_800BE9C0][i].tc[0] = arg0->vertices[!D_800BE9C0][i].tc[0] + scrollS;
+        arg0->vertices[D_800BE9C0][i].tc[1] = arg0->vertices[!D_800BE9C0][i].tc[1] + scrollT;
     }
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_15116058 */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_142A70/func_15116058.s")

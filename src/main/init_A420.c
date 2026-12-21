@@ -6,7 +6,6 @@
  *
  * TODO: Implement these source-unit functions:
  * - func_8000A420
- * - func_8000A750
  *
  * Unmatched members use generated GLOBAL_ASM placeholders below.
  */
@@ -23,16 +22,16 @@ extern f32 D_8002C210;
 extern f32 D_8002C214;
 extern f64 D_8002C218;
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_8000A420 CURRENT (230) */
+#if 0 /* CONKER_DEFERRED_CANDIDATE func_8000A420 CURRENT (194) */
 s32 func_8000A420(s32 x, s32 unusedY, s32 z, f32 rotation,
                   s32 distanceX, s32 distanceY, s32 distanceZ,
                   s32 flaggedLimit, s32 otherLimit, s32 *panOut,
                   s32 *attenuationOut, s32 *distanceOut) {
     s16 value;
-    s32 distance;
     f32 ratio;
     s32 rounded;
     s32 mode;
+    s32 distance;
     s32 gain;
 
     mode = 0x80;
@@ -108,19 +107,18 @@ void func_85049148(f32 *, f32, f32 *);
 s32 func_8000A420(s32, s32, s32, f32, s32, s32, s32, s32, s32,
                   s32 *, s32 *, s32 *);
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_8000A750 CURRENT (1221) */
 s32 func_8000A750(s32 index, s32 panX, s32 panY, s32 panZ, f32 rotation,
                   s32 distanceX, s32 distanceY, s32 distanceZ,
                   s32 nearLimit, s32 farLimit, s32 *panOut,
                   s32 *attenuationOut, s32 *distanceOut) {
     s32 closest;
     s32 bestDistance;
-    u32 previousDistance;
+    s32 previousDistance;
     s32 currentDistance;
     s32 dx;
     s32 dy;
     s32 dz;
-    s32 pointX;
+    SpatialPoint *point;
     s32 leftDistance;
     s32 rightDistance;
     s32 i;
@@ -129,25 +127,19 @@ s32 func_8000A750(s32 index, s32 panX, s32 panY, s32 panZ, f32 rotation,
     s16 selectedX;
     s16 selectedY;
     s16 selectedZ;
-    struct { f32 x, y, z; } direction;
-    struct { f32 x, y, z; } relative;
+    f32 direction[3];
+    f32 relative[3];
     f32 lengthSquared;
     f32 dot;
-    SpatialPoint *point;
-    s32 tableOffset;
-    SpatialPoint **slot;
-    s32 segment;
 
     outside = 0;
     count = D_800D2108[index];
-    bestDistance = previousDistance = 0x7FFFFFFF;
     closest = -2;
     if (count == 0) {
         return 0;
     }
-    tableOffset = index * sizeof(SpatialPoint *);
-    slot = (SpatialPoint **)((u8 *)D_800D2104 + tableOffset);
-    point = *slot;
+    previousDistance = bestDistance = 0x7FFFFFFF;
+    point = D_800D2104[index];
     for (i = 0; i < count; i++, point++) {
         dx = distanceX - point->x;
         dy = distanceY - point->y;
@@ -157,65 +149,58 @@ s32 func_8000A750(s32 index, s32 panX, s32 panY, s32 panZ, f32 rotation,
             closest = i;
             leftDistance = previousDistance;
             bestDistance = currentDistance;
-        } else if (i == closest + 1) {
+        } else if (closest == i - 1) {
             rightDistance = currentDistance;
         }
         previousDistance = currentDistance;
     }
-    segment = closest * 8;
-    point = (SpatialPoint *)((u8 *)*slot + segment);
-    pointX = point->x;
-    selectedX = pointX;
-    selectedY = point->y;
-    selectedZ = point->z;
+    selectedX = D_800D2104[index][closest].x;
+    selectedY = D_800D2104[index][closest].y;
+    selectedZ = D_800D2104[index][closest].z;
     if (count >= 2 && bestDistance >= 0x6D61) {
         if (closest >= count - 1 || leftDistance < rightDistance) {
-            segment -= 8;
-            point--;
-            pointX = point->x;
+            closest--;
         }
-        direction.x = (f32)(point[1].x - pointX);
-        direction.y = (f32)(((SpatialPoint *)((u8 *)*slot + segment))[1].y - ((SpatialPoint *)((u8 *)*slot + segment))->y);
-        direction.z = (f32)(((SpatialPoint *)((u8 *)*slot + segment))[1].z - ((SpatialPoint *)((u8 *)*slot + segment))->z);
-        relative.x = (f32)(distanceX - ((SpatialPoint *)((u8 *)*slot + segment))->x);
-        relative.y = (f32)(distanceY - ((SpatialPoint *)((u8 *)*slot + segment))->y);
-        relative.z = (f32)(distanceZ - ((SpatialPoint *)((u8 *)*slot + segment))->z);
-        dot = func_850AD900((f32 *)&direction, (f32 *)&relative);
+        direction[0] = D_800D2104[index][closest + 1].x - D_800D2104[index][closest].x;
+        direction[1] = D_800D2104[index][closest + 1].y - D_800D2104[index][closest].y;
+        direction[2] = D_800D2104[index][closest + 1].z - D_800D2104[index][closest].z;
+        relative[0] = distanceX - D_800D2104[index][closest].x;
+        relative[1] = distanceY - D_800D2104[index][closest].y;
+        relative[2] = distanceZ - D_800D2104[index][closest].z;
+        dot = func_850AD900(direction, relative);
         if (dot < 0.0f) {
             outside = 1;
         } else {
-            lengthSquared = func_850AD930((f32 *)&direction);
+            lengthSquared = func_850AD930(direction);
             lengthSquared *= lengthSquared;
             if (lengthSquared < dot) {
                 outside = 1;
             }
         }
         if (outside != 0) {
-            func_850AD900((f32 *)&direction, (f32 *)&relative);
+            func_850AD900(direction, relative);
             if (leftDistance < rightDistance) {
-                segment += 8;
+                closest++;
             } else {
-                segment -= 8;
+                closest--;
             }
-            slot = (SpatialPoint **)((u8 *)D_800D2104 + tableOffset);
-            direction.x = (f32)(((SpatialPoint *)((u8 *)*slot + segment))[1].x - ((SpatialPoint *)((u8 *)*slot + segment))->x);
-            direction.y = (f32)(((SpatialPoint *)((u8 *)*slot + segment))[1].y - ((SpatialPoint *)((u8 *)*slot + segment))->y);
-            direction.z = (f32)(((SpatialPoint *)((u8 *)*slot + segment))[1].z - ((SpatialPoint *)((u8 *)*slot + segment))->z);
-            relative.x = (f32)(distanceX - ((SpatialPoint *)((u8 *)*slot + segment))->x);
-            relative.y = (f32)(distanceY - ((SpatialPoint *)((u8 *)*slot + segment))->y);
-            relative.z = (f32)(distanceZ - ((SpatialPoint *)((u8 *)*slot + segment))->z);
-            dot = func_850AD900((f32 *)&direction, (f32 *)&relative);
-            lengthSquared = func_850AD930((f32 *)&direction);
+            direction[0] = D_800D2104[index][closest + 1].x - D_800D2104[index][closest].x;
+            direction[1] = D_800D2104[index][closest + 1].y - D_800D2104[index][closest].y;
+            direction[2] = D_800D2104[index][closest + 1].z - D_800D2104[index][closest].z;
+            relative[0] = distanceX - D_800D2104[index][closest].x;
+            relative[1] = distanceY - D_800D2104[index][closest].y;
+            relative[2] = distanceZ - D_800D2104[index][closest].z;
+            dot = func_850AD900(direction, relative);
+            lengthSquared = func_850AD930(direction);
             lengthSquared *= lengthSquared;
         }
         if (lengthSquared != 0.0f) {
             if (dot < lengthSquared) {
-                func_85049148((f32 *)&direction, dot / lengthSquared, (f32 *)&direction);
+                func_85049148(direction, dot / lengthSquared, direction);
             }
-            point = (SpatialPoint *)((u8 *)*(SpatialPoint **)((u8 *)D_800D2104 + tableOffset) + segment);
-            selectedX = (s16)(s32)((f32)point->x + direction.x);
-            selectedY = (s16)(s32)((f32)point->y + direction.y);
-            selectedZ = (s16)(s32)((f32)point->z + direction.z);
+            selectedX = direction[0] + D_800D2104[index][closest].x;
+            selectedY = direction[1] + D_800D2104[index][closest].y;
+            selectedZ = direction[2] + D_800D2104[index][closest].z;
         }
     }
     return func_8000A420(selectedX - panX, selectedY - panY, selectedZ - panZ,
@@ -223,8 +208,6 @@ s32 func_8000A750(s32 index, s32 panX, s32 panY, s32 panZ, f32 rotation,
                          selectedZ - distanceZ, nearLimit, farLimit,
                          panOut, attenuationOut, distanceOut);
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_8000A750 */
-#pragma GLOBAL_ASM("asm/nonmatchings/main/init_A420/func_8000A750.s")
 
 s32 func_8000B060(f32 x, f32 y, s32 offset) {
     s16 value;

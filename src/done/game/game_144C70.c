@@ -88,12 +88,6 @@ void func_151177C0(Game144C70Object *arg0) {
 f32 func_15047C00(f32);                             /* extern */
 f32 func_15047D60(f32);                             /* extern */
 s32 func_150AD9A0(s32, s32, s32);              /* extern */
-extern f32 D_800A2FDC;
-extern f32 D_800A2FE0;
-extern f32 D_800A2FE4;
-extern f32 D_800A2FE8;
-extern f32 D_800A2FEC;
-extern f32 D_800A2FF0;
 extern s32 D_800BE9E4;
 
 void func_151179BC(void *arg0) {
@@ -166,12 +160,12 @@ void func_151179BC(void *arg0) {
         }
     }
     if (cur != dist) {
-        cx = func_15047C00(*(f32 *)((u8 *)arg0 + 0) * D_800A2FDC);
-        sx = func_15047D60(*(f32 *)((u8 *)arg0 + 0) * D_800A2FE0);
-        cy = func_15047C00(*(f32 *)((u8 *)arg0 + 4) * D_800A2FE4);
-        sy = func_15047D60(*(f32 *)((u8 *)arg0 + 4) * D_800A2FE8);
-        cz = func_15047C00(*(f32 *)((u8 *)arg0 + 8) * D_800A2FEC);
-        sz = func_15047D60(*(f32 *)((u8 *)arg0 + 8) * D_800A2FF0);
+        cx = func_15047C00(*(f32 *)((u8 *)arg0 + 0) * 0.017453292f);
+        sx = func_15047D60(*(f32 *)((u8 *)arg0 + 0) * 0.017453292f);
+        cy = func_15047C00(*(f32 *)((u8 *)arg0 + 4) * 0.017453292f);
+        sy = func_15047D60(*(f32 *)((u8 *)arg0 + 4) * 0.017453292f);
+        cz = func_15047C00(*(f32 *)((u8 *)arg0 + 8) * 0.017453292f);
+        sz = func_15047D60(*(f32 *)((u8 *)arg0 + 8) * 0.017453292f);
         if (speed < 0) {
             dist = -dist;
         }
@@ -249,9 +243,6 @@ void func_15117D3C(Game144C70MotionState *arg0, Game144C70EventState *arg1) {
 }
 f32 func_15047C00(f32);
 f32 func_15047D60(f32);
-extern f32 D_800A2FF4;
-extern f32 D_800A2FF8;
-extern f32 D_800A2FFC;
 extern s32 D_800BE9F0;
 
 void func_15117DA4(u8 *arg0, f32 arg1, f32 arg2, f32 arg3,
@@ -264,17 +255,17 @@ void func_15117DA4(u8 *arg0, f32 arg1, f32 arg2, f32 arg3,
     if (*(u16 *)(arg0 + 0x54) == 0x8006 && D_800BE9F0 == 0x35) {
         arg0 = func_151149AC(0xFD);
         func_1511F31C(arg0);
-        arg2 = D_800A2FF4;
+        arg2 = -555.0f;
         arg1 = 0.0f;
         arg3 = 0.0f;
     }
-    angle = *(f32 *)arg0 * D_800A2FF8;
+    angle = *(f32 *)arg0 * 0.017453292f;
     sine = func_15047D60(angle);
     cosine = func_15047C00(angle);
     arg4[0] = arg1;
     arg4[1] = (arg2 * cosine) - (arg3 * sine);
     arg4[2] = (arg2 * sine) + (arg3 * cosine);
-    angle = *(f32 *)(arg0 + 4) * D_800A2FFC;
+    angle = *(f32 *)(arg0 + 4) * 0.017453292f;
     sine = func_15047D60(angle);
     cosine = func_15047C00(angle);
     x = arg4[0];
@@ -288,19 +279,6 @@ void func_15060A30(s32, void *);
 void func_15114D24(void *, s32, s32, s16, s32, s32);
 extern s8 D_8008FD8C;
 extern Game144C70EventState D_800CC2D0[];
-extern f32 D_800A3000;
-extern f32 D_800A3108;
-extern f32 D_800A310C;
-extern f32 D_800A3110;
-extern f32 D_800A3114;
-extern f32 D_800A3118;
-extern f32 D_800A311C;
-extern f32 D_800A3120;
-extern f32 D_800A3124;
-extern f32 D_800A3128;
-extern f32 D_800A312C;
-extern f32 D_800A3130;
-extern f32 D_800A3134;
 
 void func_15117F3C(Game144C70MotionState *arg0) {
     f32 open;
@@ -331,7 +309,7 @@ void func_15117F3C(Game144C70MotionState *arg0) {
     s32 delta2;
 
     open = 40;
-    radius = D_800A3000;
+    radius = 40000.0f;
     sound = 0x4B8;
     state = arg0->motion & 3;
     flag4 = arg0->motion & 4;
@@ -342,12 +320,12 @@ void func_15117F3C(Game144C70MotionState *arg0) {
             x = -13.0f;
             y = 76.0f;
             z = 354.0f;
-            radius = D_800A3108;
+            radius = 10000.0f;
             break;
         case 11:
             x = 70.0f;
             y = 120.0f;
-            z = D_800A310C;
+            z = 329.0f;
             sound = 0x4BA;
             flag8 = 8;
             break;
@@ -367,11 +345,11 @@ void func_15117F3C(Game144C70MotionState *arg0) {
             open = 20;
             x = 0.0f;
             y = -328.0f;
-            z = D_800A3110;
+            z = 549.0f;
             break;
         case 47:
             open = 90;
-            radius = D_800A3114;
+            radius = 5625.0f;
             x = 0.0f;
             y = 61.0f;
             z = 104.0f;
@@ -379,10 +357,10 @@ void func_15117F3C(Game144C70MotionState *arg0) {
             break;
         case 60:
             open = 30;
-            radius = D_800A3118;
+            radius = 10000.0f;
             x = 22.0f;
             y = 13.0f;
-            z = D_800A311C;
+            z = 419.0f;
             flag8 = 8;
             break;
         case 65:
@@ -401,7 +379,7 @@ void func_15117F3C(Game144C70MotionState *arg0) {
             y = 47.0f;
             z = 72.0f;
             flag8 = 8;
-            radius = D_800A3120;
+            radius = 10000.0f;
             break;
         default:
             return;
@@ -493,8 +471,8 @@ void func_15117F3C(Game144C70MotionState *arg0) {
                 if (speed > 30.0f) {
                     speed = 30.0f;
                 }
-                accel += D_800A3124;
-                if (accel > D_800A3128 && arg0->unk74 == 0) {
+                accel += 0.03f;
+                if (accel > 0.2f && arg0->unk74 == 0) {
                     func_15114D24(arg0, sound, 0x7D00, 0x5DC, 0xDAC, 0);
                 }
                 arg0->angle += speed;
@@ -549,14 +527,14 @@ void func_15117F3C(Game144C70MotionState *arg0) {
         if (arg0->angle > 0.0f) {
             if (!started) {
                 started++;
-                accel = D_800A312C;
+                accel = 0.1f;
             }
             state = 1;
-            speed += D_800A3130;
+            speed += 0.1f;
             if (speed > 30.0f) {
                 speed = 30.0f;
             }
-            accel += D_800A3134;
+            accel += 0.05f;
             arg0->angle -= speed;
             if (arg0->angle <= 0.0f) {
                 arg0->angle = 0.0f;
@@ -606,10 +584,6 @@ void func_1000E75C(s32);
 void func_15114D24(void *, s32, s32, s16, s32, s32);
 extern Game189ACSoundRow D_80089260[];
 extern Game189ACSoundRow D_80089262[];
-extern f32 D_800A3138;
-extern f32 D_800A313C;
-extern f32 D_800A3140;
-extern f32 D_800A3144;
 extern u8 D_800BE9B4;
 extern u8 D_800C35EA;
 extern s32 D_800DBEF4;
@@ -653,17 +627,17 @@ void func_151189AC(void *arg0, s32 arg1) {
     if (angle != target || speed != 0.0f) {
         if (*(f32 *)(((u8 *)arg0) + 0x7C) == 0.0f) {
             if (slow) {
-                *(f32 *)(((u8 *)arg0) + 0x7C) = D_800A3138;
+                *(f32 *)(((u8 *)arg0) + 0x7C) = 0.3f;
             } else {
-                *(f32 *)(((u8 *)arg0) + 0x7C) = D_800A313C;
+                *(f32 *)(((u8 *)arg0) + 0x7C) = 0.3f;
             }
         }
         damping = *(f32 *)(((u8 *)arg0) + 0x7C);
         if (*(f32 *)(((u8 *)arg0) + 0x80) == 0.0f) {
             if (slow) {
-                *(f32 *)(((u8 *)arg0) + 0x80) = D_800A3140;
+                *(f32 *)(((u8 *)arg0) + 0x80) = 0.075f;
             } else {
-                *(f32 *)(((u8 *)arg0) + 0x80) = D_800A3144;
+                *(f32 *)(((u8 *)arg0) + 0x80) = 0.075f;
             }
         }
         accel = *(f32 *)(((u8 *)arg0) + 0x80);
@@ -744,11 +718,6 @@ f32 func_15048A70(f32, f32);
 void func_15173C60(s32, s32);
 void func_1518804C(s32, f32);
 void func_1511F990(void *, s32);
-extern f32 D_800A3148;
-extern f32 D_800A314C;
-extern f32 D_800A3150;
-extern f32 D_800A3154;
-extern f32 D_800A3158;
 extern u8 D_800BE9B4;
 f32 fabsf(f32);
 #pragma intrinsic(fabsf)
@@ -780,11 +749,11 @@ void func_15118F24(u8 *arg0) {
     }
     if (angle != target || speed != 0.0f) {
         if (*(f32 *)(arg0 + 0x7C) == 0.0f) {
-            *(f32 *)(arg0 + 0x7C) = D_800A3148;
+            *(f32 *)(arg0 + 0x7C) = 0.3f;
         }
         damping = *(f32 *)(arg0 + 0x7C);
         if (*(f32 *)(arg0 + 0x80) == 0.0f) {
-            *(f32 *)(arg0 + 0x80) = D_800A314C;
+            *(f32 *)(arg0 + 0x80) = 0.0075f;
         }
         if (angle > 90.0f) {
             accel = *(f32 *)(arg0 + 0x80) * (180.0f - angle);
@@ -793,18 +762,18 @@ void func_15118F24(u8 *arg0) {
         }
         if (speed == 0.0f) {
             if (target == 0.0f) {
-                accel += D_800A3150;
+                accel += 0.1f;
             } else {
                 func_10010F88(0x4BA, 0x5DC0, 0, 0, 0, *(s16 *)(arg0 + 0x10), *(s16 *)(arg0 + 0x12),
                               *(s16 *)(arg0 + 0x14), 0xC8, 0x9C4);
-                accel += D_800A3154;
+                accel += 0.1f;
             }
         }
         angle += speed;
         remaining = func_15048A70(angle, target);
         if (fabsf(remaining) < fabsf(speed)) {
             speed = -speed * damping;
-            if (fabsf(speed) < *(f32 *)(arg0 + 0x80) * D_800A3158) {
+            if (fabsf(speed) < *(f32 *)(arg0 + 0x80) * 133.33334f) {
                 speed = 0.0f;
                 angle = target;
                 if (target == 0.0f) {
@@ -988,7 +957,6 @@ typedef struct {
 
 void func_151194D4(void *, void *, s32, s32);
 f32 func_150484A0(f32, f32);
-extern f32 D_800A315C;
 
 void func_151196D4(Game144C70VertexState *arg0) {
     Game144C70Vertex *vertex;
@@ -1026,7 +994,7 @@ void func_151196D4(Game144C70VertexState *arg0) {
         }
     }
     if (group != 0) {
-        scale = D_800A315C;
+        scale = 40.743664f;
         do {
             base = arg0->vertices;
             sumX = 0;
@@ -1062,10 +1030,6 @@ void func_151196D4(Game144C70VertexState *arg0) {
 }
 s32 func_151EF610(void);
 struct127 *func_1505EFD0(s32);
-extern f32 D_800A3160;
-extern f32 D_800A3164;
-extern f32 D_800A3168;
-extern f32 D_800A316C;
 extern f32 D_800BE9A4;
 extern u8 D_800BE9C0;
 
@@ -1101,12 +1065,12 @@ void func_15119938(Game144C70VertexState *arg0) {
     scaleX = arg0->scaleX;
     scaleY = arg0->scaleY;
     scaleZ = arg0->scaleZ;
-    offset = arg0->unk4 * D_800A3160;
+    offset = arg0->unk4 * 0.7111111f;
     if (arg0->active == 0) {
         func_151196D4(arg0);
     }
     if (arg0->timer >= 0x400) {
-        arg0->phase += ((f32)(arg0->timer - 0x400) - arg0->phase) * D_800A3164 * D_800BE9A4;
+        arg0->phase += ((f32)(arg0->timer - 0x400) - arg0->phase) * 0.1f * D_800BE9A4;
         if (arg0->timer != 0x420) {
             arg0->timer--;
             if (arg0->timer == 0x400) {
@@ -1126,7 +1090,7 @@ void func_15119938(Game144C70VertexState *arg0) {
             rot[i][0] = func_15048A40(arg0->phase);
             rot[i][1] = func_150489B0(arg0->phase);
         } else {
-            angle = arg0->phase * D_800A3168 - D_800A316C * i;
+            angle = arg0->phase * 6.2831855f - 0.3926991f * i;
             if (angle <= 0.0f) {
                 angle = 5.0f;
             } else {

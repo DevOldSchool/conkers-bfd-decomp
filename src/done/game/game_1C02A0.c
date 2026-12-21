@@ -30,12 +30,6 @@ void *func_15130374(void *, u8, s32, u8, s32);
 void func_15143134(f32 *, f32 *, s32);
 void func_15143794(s16, s16, f32, void *);
 f32 func_150ADA68(void);
-extern f32 D_800A8194;
-extern f32 D_800A8198;
-extern f32 D_800A819C;
-extern f32 D_800A81A0;
-extern f32 D_800A81A4;
-extern f32 D_800A81A8;
 extern f32 D_800BE9A4;
 
 void func_15192DF0(void *arg0) {
@@ -50,7 +44,7 @@ void func_15192DF0(void *arg0) {
     s16 base;
 
     data = (u8 *)arg0 + 0x28;
-    *(f32 *)(data + 8) += (792.0f + func_150ADA68() * D_800A8194) * D_800A8198 * D_800BE9A4;
+    *(f32 *)(data + 8) += (792.0f + func_150ADA68() * 1202.0f) * 0.001f * D_800BE9A4;
     if (*(f32 *)(data + 8) > 1.0f) {
         owner = *(u8 **)data;
         if (*(s32 *)(owner + 0x1D4) == 0) {
@@ -81,8 +75,8 @@ void func_15192DF0(void *arg0) {
             packet.field1E = 0x19;
             packet.field20 = 0xA;
             packet.field22 = 0x23;
-            packet.field24 = D_800A819C;
-            factor = D_800A81A0;
+            packet.field24 = 1.02f;
+            factor = 0.9709f;
             do {
                 angle = (func_150ADA20() % 51U) - 0x82;
                 offset[0] = func_150ADA68() * 20.0f + 30.0f;
@@ -100,7 +94,7 @@ void func_15192DF0(void *arg0) {
                 func_15143134(offset, packet.position, *(s32 *)(*(u8 **)data + 0x1D4) + 0x40);
                 random = func_150ADA20();
                 func_15143794(angle, (s16)((random % 28U) - 0x19),
-                              func_150ADA68() * D_800A81A4 * D_800A81A8, packet.direction);
+                              func_150ADA68() * 3998.0f * 0.001f, packet.direction);
                 packet.flags58 &= ~0xC0;
                 if (func_150ADA20() & 1) {
                     packet.flags58 |= 0x40;

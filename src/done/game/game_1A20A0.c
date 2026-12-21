@@ -630,7 +630,7 @@ void func_15175958(Game174BF0Actor *actor) {
     }
 }
 
-typedef struct {
+typedef struct Game17685CActor {
     u8 pad0[0x90];
     u8 group, phase;
     s16 flags;
@@ -880,7 +880,6 @@ typedef struct Game1770C8Packet {
 void func_150A7790(void *, s32);
 void func_150A8050(void *, f32, f32, f32);
 s32 func_1510AEE0(f32 *, f32, f32, f32, f32, f32, f32, f32, f32 *, f32 *);
-void *func_15176DF0(u32 *, Game174BF0Actor *, s16);
 extern u8 D_800BE9C0;
 extern f32 D_800D35E0, D_800D35E4;
 extern f32 D_800D9B20;

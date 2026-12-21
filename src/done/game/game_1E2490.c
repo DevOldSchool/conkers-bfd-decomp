@@ -27,8 +27,6 @@ typedef struct Game1E2490EffectPacket {
     u8 pad2E[2];
 } Game1E2490EffectPacket;
 
-extern f32 D_800AA3E0;
-extern f32 D_800AA3E4;
 
 void *func_151B4FE0(void *arg0, u8 arg1, s32 arg2) {
     void *result;
@@ -45,8 +43,8 @@ void *func_151B4FE0(void *arg0, u8 arg1, s32 arg2) {
     packet.field18 = -27.0f;
     packet.field2A = 2;
     packet.field1C = 16.0f;
-    packet.field20 = D_800AA3E0;
-    packet.field24 = D_800AA3E4;
+    packet.field20 = 9.8f;
+    packet.field24 = 0.143f;
     packet.field28 = 0x12C;
     packet.field2B = 9;
     packet.field2C = -1;

@@ -163,7 +163,14 @@ void func_151102CC(void *arg0, f32 arg1, f32 arg2, f32 arg3) {
     func_150A7A48(arg0, sp28, arg0);
 }
 typedef struct Game13D350Record {
-    u8 pad0[0xBC];
+    u8 pad0[0x24];
+    f32 unk_24;
+    f32 unk_28;
+    f32 unk_2C;
+    f32 unk_30;
+    u8 unk_34[0x84];
+    u16 unk_B8;
+    u8 unk_BA[2];
     u8 payload[0xC4];
 } Game13D350Record;
 
@@ -378,7 +385,10 @@ s32 func_151108C4(f32 arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4) {
 }
 #pragma GLOBAL_ASM("asm/nonmatchings/game_13D350/func_15110CFC.s")
 typedef struct Game13D350State {
-    u8 pad0[8];
+    u8 pad0[5];
+    u8 unk_5;
+    u8 unk_6;
+    u8 unk_7;
     u8 mode;
     u8 selection;
 } Game13D350State;
@@ -458,4 +468,220 @@ void func_15111858(void) {
         var_s0[var_s1].kind = (s8) (func_150ADA20() % 5U);
     }
 }
+typedef struct Game13D350Panel {
+    u16 unk_0;
+    u16 unk_2;
+    s16 unk_4;
+    s16 unk_6;
+    s16 unk_8;
+    s16 unk_A;
+    s16 unk_C;
+    s16 unk_E;
+} Game13D350Panel;
+
+typedef struct Game13D350Vertex {
+    s16 unk_0[8];
+} Game13D350Vertex;
+
+typedef struct Game13D350TextureSlot {
+    u8 *unk_0;
+    s32 unk_4;
+} Game13D350TextureSlot;
+
+void func_150A7790(void *, s32);
+Game13D350Command *func_15110CFC(Game13D350Command *, Game13D350Vertex **, s32, s32, s32, s32, s32, s32, s32,
+                                 f32, f32, f32, u8, f32 *, s32, s32 *, s32 *, Game13D350TextureSlot *, s32 *,
+                                 u8 *, u8 *, s16 *, u8 *, u8 *, s32);
+extern s32 D_80082FA0;
+extern s32 D_800BE9F0;
+extern u8 D_800C35E8;
+extern u8 D_800BE9C0;
+extern s32 D_800DBEB0;
+extern s32 D_80089470;
+extern Game13D350Vertex *D_800DBE88[][2];
+extern Game13D350Panel D_800A2DA0[];
+
+#if 0 /* CONKER_DEFERRED_CANDIDATE func_15111AF4 */
+Game13D350Command *func_15111AF4(Game13D350Command *arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5,
+                                 f32 arg6, s32 arg7) {
+    s32 i;
+    s32 end;
+    s32 start;
+    s32 kind;
+    s32 slot;
+    Game13D350Panel *panel;
+    s32 *textures;
+    f32 sp184[16];
+    f32 sp144[16];
+    Game13D350Vertex *vertices;
+    s32 vertexCount;
+    s32 vertexBase;
+    Game13D350TextureSlot slots[4];
+    s32 j;
+    s32 lastTile;
+    f32 fov;
+    u8 color[3];
+    u8 sp104[2] = { 1, 4 };
+    u8 sp100[2] = { 1, 2 };
+    s16 spFC[2] = { 0x800, 0x400 };
+    u8 spF8[2] = { 0xFF, 0x0F };
+    u8 spF4[2] = { 0, 1 };
+
+    { Game13D350Command *command = arg0++; command->w0 = 0xD7000002; command->w1 = -1; }
+    arg0 = func_1501A490(arg0, D_80082FA6, 0, 0, 0, 0);
+    arg0 = func_1501A680(arg0);
+    if (D_80082FA0 != 1) {
+        fov = 80.0f;
+    } else {
+        fov = 95.0f;
+    }
+    if (D_800BE9F0 == 0x41) {
+        arg5 -= 119.0f;
+        if (arg5 < 0.0f) {
+            arg5 += 360.0f;
+        }
+    } else if (D_800BE9F0 == 0x3C ||
+               (D_800BE9F0 == 0x13 && D_800C35EA == 1 && (D_800C35E8 == 2 || D_800C35E8 == 1))) {
+        arg0 = func_15110544(arg0, (s32)D_800BE628[D_80082FA4].unk_2C, (s32)D_800BE628[D_80082FA4].unk_24, (s32)(D_800BE628[D_80082FA4].unk_30 - 1.0f),
+                             (s32)D_800BE628[D_80082FA4].unk_28, 0, 0, 0);
+    }
+    color[0] = D_800B0DF0->unk_5;
+    color[1] = D_800B0DF0->unk_6;
+    color[2] = D_800B0DF0->unk_7;
+    { Game13D350Command *command = arg0++; command->w0 = 0xE7000000; command->w1 = 0; }
+    if (color[0] + color[1] + color[2] == 0x2FD) {
+        { Game13D350Command *command = arg0++; command->w0 = 0xFCFFFFFF; command->w1 = 0xFFFCF279; }
+    } else {
+        { Game13D350Command *command = arg0++; command->w0 = 0xFB000000; command->w1 = _SHIFTL(color[0], 24, 8) | _SHIFTL(color[1], 16, 8) | _SHIFTL(color[2], 8, 8) | _SHIFTL(0xFF, 0, 8); }
+        { Game13D350Command *command = arg0++; command->w0 = 0xFC129A25; command->w1 = 0xFF37FFFF; }
+    }
+    { Game13D350Command *command = arg0++; command->w0 = 0xEF08AC0F; command->w1 = 0x0F0A4004; }
+    { Game13D350Command *command = arg0++; command->w0 = 0xF5500000; command->w1 = 0x07000000; }
+    { Game13D350Command *command = arg0++; command->w0 = 0xF5481000; command->w1 = 0x00080200; }
+    { Game13D350Command *command = arg0++; command->w0 = 0xF2000000; command->w1 = 0x000F407C; }
+    { Game13D350Command *command = arg0++; command->w0 = 0xF5400800; command->w1 = 0x01080200; }
+    { Game13D350Command *command = arg0++; command->w0 = 0xF2000000; command->w1 = 0x010F407C; }
+    { Game13D350Command *command = arg0++; command->w0 = 0xF5000100; command->w1 = 0x06000000; }
+    func_151102CC(sp184, arg4, arg5, arg6);
+    func_150A7A48(sp184, D_800BE628[D_80082FA4].payload, sp144);
+    func_150A7790(sp144, ((D_80082FA4 * 2 + D_800BE9C0) << 6) + D_800DBEB0);
+    { Game13D350Command *command = arg0++; command->w0 = 0xDA380007; command->w1 = ((D_80082FA4 * 2 + D_800BE9C0) << 6) + D_800DBEB0; }
+    { Game13D350Command *command = arg0++; command->w0 = 0xDA380003; command->w1 = (u32)&D_80089470; }
+    { Game13D350Command *command = arg0++; command->w0 = 0xDB0E0000; command->w1 = D_800BE628[D_80082FA4].unk_B8; }
+    textures = D_800891BC[D_800B0DF0->selection];
+    vertexCount = 0;
+    vertexBase = 0;
+    vertices = D_800DBE88[D_80082FA4][D_800BE9C0];
+    lastTile = -1;
+    if (arg7 < 0) {
+        arg7 = 0;
+    }
+    end = (D_800BE9F0 == 0xC) ? 6 : 5;
+    start = (D_800BE9F0 != 0x19) ? 0 : 4;
+    for (i = start; i < end; i++) {
+        switch (i) {
+            case 0:
+                if ((arg5 <= 180.0f && fov < arg5) || (180.0f < arg5 && arg5 < 360.0f - fov)) {
+                    continue;
+                }
+                break;
+            case 1:
+                if (270.0f + fov < arg5 || arg5 < 270.0f - fov) {
+                    continue;
+                }
+                break;
+            case 2:
+                if (180.0f + fov < arg5 || arg5 < 180.0f - fov) {
+                    continue;
+                }
+                break;
+            case 3:
+                if (90.0f + fov < arg5 || arg5 < 90.0f - fov) {
+                    continue;
+                }
+                break;
+            case 4:
+                if (-90.0f + fov < arg4 || arg4 < -90.0f - fov) {
+                    continue;
+                }
+                break;
+            case 5:
+                if (90.0f + fov < arg4 || arg4 < 90.0f - fov || arg7 < 300) {
+                    continue;
+                }
+                break;
+        }
+        panel = &D_800A2DA0[i];
+        if (panel->unk_A == panel->unk_4) {
+            kind = 0x78;
+        } else if (panel->unk_C == panel->unk_6) {
+            kind = 0x79;
+        } else {
+            kind = 0x7A;
+        }
+        slot = (i == 5) ? 0 : i;
+        arg0 = func_15110CFC(arg0, &vertices, textures[slot], 0, 2, panel->unk_0, panel->unk_2, 0x3C, 0x1E,
+                             panel->unk_4, panel->unk_6, panel->unk_8, kind, sp184, arg7, &vertexCount,
+                             &vertexBase, slots, &lastTile, sp104, sp100, spFC, spF8, spF4, slot);
+    }
+    if (vertexCount != 0) {
+        { Game13D350Command *command = arg0++; command->w0 = _SHIFTL(0x01, 24, 8) | _SHIFTL(vertexCount, 12, 8) | _SHIFTL(vertexCount, 1, 7); command->w1 = (u32)&vertices[vertexBase]; }
+        for (j = 0; j < vertexCount; j += 4) {
+            s32 tile = slots[j >> 2].unk_4;
+
+            { Game13D350Command *command = arg0++; command->w0 = 0xE7000000; command->w1 = 0; }
+            { Game13D350Command *command = arg0++; command->w0 = 0xFD100000; command->w1 = (u32)slots[j >> 2].unk_0; }
+            { Game13D350Command *command = arg0++; command->w0 = 0xF3000000; command->w1 = 0x077FF000; }
+            { Game13D350Command *command = arg0++; command->w0 = 0xFD100000; command->w1 = (u32)(slots[j >> 2].unk_0 + spFC[tile]); }
+            { Game13D350Command *command = arg0++; command->w0 = 0xE6000000; command->w1 = 0; }
+            { Game13D350Command *command = arg0++; command->w0 = 0xF0000000; command->w1 = _SHIFTL(6, 24, 3) | _SHIFTL(spF8[tile], 14, 10); }
+            if (tile != lastTile) {
+                lastTile = tile;
+                { Game13D350Command *command = arg0++; command->w0 = _SHIFTL(0xD7, 24, 8) | _SHIFTL(0, 16, 8) | _SHIFTL(0, 11, 3) | _SHIFTL(spF4[tile], 8, 3) | _SHIFTL(1, 1, 7); command->w1 = -1; }
+            }
+            { Game13D350Command *command = arg0++; command->w0 = ((((j + 2) * 2) & 0xFF) << 16) | (((j * 2) & 0xFF) << 8) | (((j + 1) * 2) & 0xFF) | 0x05000000; command->w1 = 0; }
+            { Game13D350Command *command = arg0++; command->w0 = ((((j + 3) * 2) & 0xFF) << 16) | (((j * 2) & 0xFF) << 8) | (((j + 2) * 2) & 0xFF) | 0x05000000; command->w1 = 0; }
+        }
+    }
+    return arg0;
+}
+#endif /* CONKER_DEFERRED_CANDIDATE func_15111AF4 */
 #pragma GLOBAL_ASM("asm/nonmatchings/game_13D350/func_15111AF4.s")
+
+struct Game13D350Command *func_15111AF4(struct Game13D350Command *, f32, f32, f32, f32, f32, f32, s32);
+void func_150F9AB0(void *, s32, s32, s32, f32, f32, f32);
+
+/*
+ * This unit's .data section, 0x80089130-0x800891FE plus end-of-object padding
+ * to 0x80089200 (partial: the start is fixed by the pointer table, the
+ * unreferenced values at 0x80089200 stay outside). game_2DF70 and game_215960
+ * also read D_800891BC. The five small arrays at 0x800891EC are copied whole
+ * into func_15111AF4's frame, like local initializers; they are file-scope
+ * definitions until that function is matched.
+ * Evidence: docs/evidence/data-layout/game_unit_data.md
+ */
+s32 D_80089130[7][5] = {
+    { 0x17E1, 0x1829, 0x1799, 0x1871, 0x18B9 },
+    { 0x1679, 0x16C1, 0x162B, 0x1709, 0x1751 },
+    { 0x1CCB, 0x1D13, 0x1C83, 0x1D5B, 0x1DA3 },
+    { 0x1949, 0x1991, 0x1901, 0x19D9, 0x1A21 },
+    { 0x147B, 0x150B, 0x12CB, 0x159B, 0x15E3 },
+    { 0x135B, 0x13A3, 0x1313, 0x13EB, 0x1433 },
+    { 0x1AB1, 0x1AF9, 0x1A69, 0x1B41, 0x1B89 },
+};
+s32 *D_800891BC[] = {
+    D_80089130[0], D_80089130[1], D_80089130[2], D_80089130[3],
+    D_80089130[4], D_80089130[6], D_80089130[5],
+};
+Game13D350ViewDraw D_800891D8[] = {
+    (Game13D350ViewDraw)func_151103C8,
+    (Game13D350ViewDraw)func_150F9AB0,
+    (Game13D350ViewDraw)func_150D1810,
+    (Game13D350ViewDraw)func_15110600,
+    func_15111AF4,
+};
+u8 D_800891EC[2] = { 1, 4 };
+u8 D_800891F0[2] = { 1, 2 };
+u8 D_800891F4[4] = { 8, 0, 4, 0 };
+u8 D_800891F8[2] = { 0xFF, 0x0F };
+u8 D_800891FC[2] = { 0, 1 };

@@ -15,7 +15,7 @@ s32 func_1514654C(void *, s32, s32, void **, void **, s32);
 void *func_1503195C(void *, s32, s32);
 void func_151C56A4(void *, u8, s32);
 void func_151C5588(s32, s32, s16, u8, s32);
-s32 func_151C229C(f32 *, f32 *, s32, s32, u8, s32, f32, f32, f32, f32, f32, u8, void *, u8, u8, u8, u8, u8, u8, s8, s32, f32, u8, s8, s32, u8, s32);
+s32 func_151C229C(f32 *, f32 *, s32, s32, u8, void *, f32, f32, f32, f32, f32, u8, void *, u8, u8, u8, u8, u8, u8, s8, s32, f32, u8, s8, s32, u8, s32);
 f32 func_150ADA68(void);
 extern s32 D_800AAA90;
 extern u8 D_800AAAA8[];

@@ -1036,7 +1036,6 @@ u8 func_1508907C(u8 arg0, u8 arg1, u8 arg2, u8 arg3) {
     }
     return fallback;
 }
-#pragma GLOBAL_ASM("asm/nonmatchings/game_B4080/func_150891E8.s")
 typedef struct {
     s32 field0;
     s32 field4;
@@ -1055,7 +1054,9 @@ typedef struct {
 } GameB4080RailPacket;
 
 typedef struct {
-    u8 pad0[0x34];
+    u8 pad0[0x30];
+    s8 state;
+    u8 pad31[3];
     f32 phase;
     f32 x;
     f32 y;
@@ -1063,7 +1064,8 @@ typedef struct {
     u8 nodes[4];
     u8 field48;
     s8 active;
-    u8 pad4A[2];
+    u8 node;
+    u8 nextNode;
     GameB4080RailPacket packet;
 } GameB4080RailEntry;
 
@@ -1085,6 +1087,135 @@ void func_1512D560(void *, s32, void *);
 extern f32 D_8009DA0C;
 extern f32 D_8009DA10;
 extern s32 D_800BE9E4;
+
+typedef struct {
+    u8 pad0[0x19C];
+    f32 field_19C;
+    f32 field_1A0;
+    f32 field_1A4;
+    f32 field_1A8;
+} GameB4080RailModel;
+
+extern f32 D_8009DA08;
+extern u16 D_8008FDBC;
+
+#if 0 /* CONKER_DEFERRED_CANDIDATE func_150891E8 CURRENT (12182) */
+void func_150891E8(void *arg0, void *arg1) {
+    GameB4080RailEntry *entry = arg0;
+    GameB4080RailActor *actor = arg1;
+    GameB4080RailModel *model;
+    GameB4080PathNode *node;
+    GameB4080PathNode *other;
+    GameB4080RailPacket *packet;
+    s32 i;
+    s32 j;
+    u8 link;
+    u8 team;
+    u8 first;
+    u8 current;
+    u8 previous;
+    u8 next;
+    u8 a;
+    u8 b;
+    f32 best;
+    f32 dx;
+    f32 dy;
+    f32 dz;
+    f32 distance;
+    f32 otherDistance;
+
+    if (actor->field_318 == NULL) {
+        return;
+    }
+    if (D_8008FDBC & 0x40) {
+        team = 1;
+    } else {
+        team = 0;
+    }
+    model = (GameB4080RailModel *)actor->field_318;
+    if (entry->state == 2) {
+        for (i = 0; i < D_80087290; i++) {
+            node = &((GameB4080PathNode *)D_800D2350)[i];
+            if (node->type == 5 && node->unk_0F == 2) {
+                entry->node = i;
+                entry->nextNode = i;
+                for (j = 0; j < 5; j++) {
+                    if (node->links[j] != 0xFF &&
+                        ((D_800D23A8 == 0 && ((GameB4080PathNode *)D_800D2350)[node->links[j]].unk_0F == 3) ||
+                         (D_800D23A8 != 0 && ((GameB4080PathNode *)D_800D2350)[node->links[j]].unk_0F != 3))) {
+                        entry->nextNode = node->links[j];
+                    }
+                }
+                i = D_80087290;
+            }
+        }
+        current = entry->nextNode;
+        best = D_8009DA08;
+        previous = entry->node;
+        first = current;
+        do {
+            node = &((GameB4080PathNode *)D_800D2350)[current];
+            next = func_1508907C(current, 0xFF, previous, team);
+            previous = current;
+            current = next;
+            dx = actor->x - node->pos[0];
+            dz = actor->z - node->pos[2];
+            distance = dx * dx + dz * dz;
+            if (distance < best) {
+                best = distance;
+                entry->node = previous;
+                entry->nextNode = next;
+            }
+        } while (first != current);
+        func_1512D560(actor->field_318, 5, NULL);
+        entry->state = 3;
+    }
+    a = entry->nextNode;
+    other = &((GameB4080PathNode *)D_800D2350)[a];
+    b = entry->node;
+    node = &((GameB4080PathNode *)D_800D2350)[b];
+    dx = actor->x - other->pos[0];
+    dz = actor->z - other->pos[2];
+    otherDistance = dx * dx + dz * dz;
+    dx = actor->x - node->pos[0];
+    dz = actor->z - node->pos[2];
+    distance = dx * dx + dz * dz;
+    if (otherDistance < distance) {
+        entry->node = a;
+        node = other;
+        entry->nextNode = func_1508907C(a, 0xFF, b, team);
+        distance = otherDistance;
+        dx = actor->x - node->pos[0];
+        dz = actor->z - node->pos[2];
+    }
+    dy = actor->y - node->pos[1];
+    distance = sqrtf(dy * dy + distance);
+    dx /= distance;
+    dy /= distance;
+    dz /= distance;
+    if (distance > 1000.0f) {
+        distance = 1000.0f;
+    }
+    packet = &entry->packet;
+    packet->field0 = 0;
+    packet->x1 = actor->x;
+    packet->y1 = actor->y;
+    packet->z1 = actor->z;
+    packet->x0 = actor->x - dx * distance;
+    packet->y0 = actor->y - dy * distance;
+    packet->field4 = 0;
+    packet->field30 = 30.0f;
+    packet->field34 = 30.0f;
+    packet->field2C = 0.0f;
+    packet->z0 = actor->z - dz * distance;
+    func_1512D560(actor->field_318, 7, packet);
+    model->field_19C = 30.0f;
+    model->field_1A4 = 30.0f;
+    model->field_1A0 = 30.0f;
+    model->field_1A8 = 30.0f;
+}
+#endif /* CONKER_DEFERRED_CANDIDATE func_150891E8 */
+#pragma GLOBAL_ASM("asm/nonmatchings/game_B4080/func_150891E8.s")
 
 void func_150896EC(void *arg0, void *arg1, s32 arg2) {
     u8 *model;

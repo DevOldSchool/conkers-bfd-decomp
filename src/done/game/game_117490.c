@@ -8,8 +8,6 @@
 
 void *func_10022EC0(void *, const void *, u32);
 void *func_15134DAC(void *, s32);
-extern f32 D_800A1410;
-extern f32 D_800A1414;
 
 typedef struct {
     u8 type;
@@ -64,8 +62,8 @@ s32 func_150E9FE0(void *arg0, s16 arg1, s32 arg2, s32 arg3) {
     descriptor.value18 = -21.0f;
     descriptor.value20 = 41.0f;
     descriptor.scale = 0.5f;
-    *(f32 *) (copy + 0x8) = D_800A1410;
-    *(f32 *) (copy + 0xC) = D_800A1414;
+    *(f32 *) (copy + 0x8) = 0.2f;
+    *(f32 *) (copy + 0xC) = 0.060000002f;
     result = (s32) func_15134DAC(&descriptor, 0x10);
     if (result != 0) {
         func_10022EC0((void *) (result + 0x80), copy, 0x10U);
@@ -102,8 +100,6 @@ typedef struct {
 
 void *func_151303BC(s32, u8, s32);
 f32 func_150ADA68(void);
-extern f32 D_800A1418, D_800A141C, D_800A1420, D_800A1424;
-extern f32 D_800A1428, D_800A142C, D_800A1430, D_800A1434;
 
 typedef struct { u8 pad[0x74]; f32 scale; } Game117490Owner;
 void func_150EA11C(Vec3f *arg0, Vec3f *arg1,
@@ -143,7 +139,7 @@ void func_150EA11C(Vec3f *arg0, Vec3f *arg1,
     extra.modes1[0] = 0;
     extra.modes1[1] = 0;
     extra.values0[2] = 3.5f;
-    extra.values0[3] = D_800A1418;
+    extra.values0[3] = 0.2857143f;
     particle.velocity.x = (arg1->x - arg0->x) * arg5->scale;
     particle.velocity.y = (arg1->y - arg0->y) * arg5->scale;
     particle.velocity.z = (arg1->z - arg0->z) * arg5->scale;
@@ -158,13 +154,13 @@ void func_150EA11C(Vec3f *arg0, Vec3f *arg1,
     extra.scale = particle.scale0 = particle.scale1 = func_150ADA68() * 39.0f + 31.0f;
     extra.modes0[2] = (func_150ADA20() % 5U) + 4;
     extra.modes0[3] = (func_150ADA20() % 5U) + 4;
-    extra.values0[0] = (func_150ADA68() * 0.25f + D_800A141C) * extra.scale;
-    extra.values0[1] = (func_150ADA68() * 0.25f + D_800A1420) * extra.scale;
+    extra.values0[0] = (func_150ADA68() * 0.25f + 0.15f) * extra.scale;
+    extra.values0[1] = (func_150ADA68() * 0.25f + 0.15f) * extra.scale;
     extra.modes1[2] = (func_150ADA20() % 5U) + 4;
     extra.modes1[3] = (func_150ADA20() % 5U) + 4;
-    extra.values1[0] = (func_150ADA68() * D_800A1424 + D_800A1428) * extra.scale;
-    extra.values1[1] = (func_150ADA68() * D_800A142C + D_800A1430) * extra.scale;
-    particle.field54 = (func_150ADA68() * 70.0f + 73.0f) * D_800A1434;
+    extra.values1[0] = (func_150ADA68() * 0.1f + 0.08f) * extra.scale;
+    extra.values1[1] = (func_150ADA68() * 0.1f + 0.08f) * extra.scale;
+    particle.field54 = (func_150ADA68() * 70.0f + 73.0f) * 0.001f;
     result = func_151303BC((s32)&particle, 2U, 0x28);
     if (result != 0) {
         func_10022EC0((u8 *)result + 0xA8, &extra, 0x28U);

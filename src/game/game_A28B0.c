@@ -7,7 +7,6 @@
  *
  * TODO: Implement these source-unit functions:
  * - func_15077508
- * - func_15079B30
  *
  * Unmatched members use generated GLOBAL_ASM placeholders below.
  */
@@ -57,11 +56,16 @@ typedef struct GameA28B0State {
     u8 field_A8;
     u8 padA9[7];
     u8 field_B0;
-    u8 padB1[0x5D];
+    u8 padB1[7];
+    f32 unk_B8;
+    u8 padBC[0xC];
+    f32 unk_C8;
+    u8 padCC[0x42];
     u8 field_10E;
     u8 pad10F[0xD5];
     u8 field_1E4;
-    u8 pad1E5[0x37];
+    u8 pad1E5[0x33];
+    s32 unk_218;
     s16 unk_21C;
     u8 field_21E;
     u8 pad21F[3];
@@ -81,7 +85,9 @@ typedef struct GameA28B0State {
     u8 pad23C;
     u8 field_23D;
     u8 field_23E;
-    u8 pad23F[0xB];
+    u8 pad23F[5];
+    s16 unk_244;
+    u8 unk_246[4];
     u8 field_24A;
     u8 pad24B[6];
     u8 field_251;
@@ -463,11 +469,11 @@ void func_150762D4(void) {
                   (s32)D_800D154C->position_z, 0.45f, 0xFF, 0);
 }
 void func_15076340(void) {
-    if (D_800D154C->padB1[0x56] == 0) {
+    if (D_800D154C->padCC[0x3B] == 0) {
         func_15075400((s32) D_800D1890);
     }
     if (D_800D1891 != 0) {
-        D_800D154C->padB1[0x56] = 0;
+        D_800D154C->padCC[0x3B] = 0;
     }
 }
 void func_15076394(void) {
@@ -825,10 +831,10 @@ void func_150772E8(void) {
 }
 void func_15077318(void) {
     if (D_800D1890 != 0) {
-        D_800D154C->padB1[0x50] |= 1;
+        D_800D154C->padCC[0x35] |= 1;
         return;
     }
-    D_800D154C->padB1[0x50] &= 0xFFFE;
+    D_800D154C->padCC[0x35] &= 0xFFFE;
 }
 void func_1507735C(void) {
 }
@@ -836,10 +842,10 @@ void func_15077364(void) {
     if (D_800D1893 != 0) {
         D_800D1890 += func_150ADA20() % (u8) D_800D1893;
     }
-    D_800D154C->pad23F[7] = D_800D1890;
-    D_800D154C->pad23F[0xA] = 0;
-    D_800D154C->pad23F[8] = D_800D1891;
-    D_800D154C->pad23F[9] = D_800D1892;
+    D_800D154C->unk_246[0] = D_800D1890;
+    D_800D154C->unk_246[3] = 0;
+    D_800D154C->unk_246[1] = D_800D1891;
+    D_800D154C->unk_246[2] = D_800D1892;
 }
 extern s32 D_800BE9E4;
 
@@ -848,16 +854,16 @@ void func_15077404(void) {
         s16 var_v0;
         s16 delta;
 
-        var_v0 = D_800D154C->pad23F[0xA] + ((D_800D154C->pad23F[7] & 0x1F) << 8);
+        var_v0 = D_800D154C->unk_246[3] + ((D_800D154C->unk_246[0] & 0x1F) << 8);
         delta = (D_800D1891 << 8) + D_800D1892;
         var_v0 += delta * D_800BE9E4;
         if (var_v0 < 0) {
             var_v0 = 0;
         }
-        D_800D154C->pad23F[7] = (var_v0 >> 8) | 0x80;
-        D_800D154C->pad23F[0xA] = (u8) var_v0;
+        D_800D154C->unk_246[0] = (var_v0 >> 8) | 0x80;
+        D_800D154C->unk_246[3] = (u8) var_v0;
     } else {
-        D_800D154C->pad23F[7] = D_800D1890;
+        D_800D154C->unk_246[0] = D_800D1890;
     }
 }
 void func_150774B4(void) {
@@ -1369,7 +1375,7 @@ s32 func_15078A60(s32 arg0) {
         value = ((GameA28B0State *)&D_800CC2D0)[arg0].pad10F[0x2D];
         break;
     case 8:
-        value = ((GameA28B0State *)&D_800CC2D0)[arg0].padB1[0x53];
+        value = ((GameA28B0State *)&D_800CC2D0)[arg0].padCC[0x38];
         break;
     case 9: {
         GameA28B0NestedState *nested;
@@ -1391,7 +1397,7 @@ s32 func_15078A60(s32 arg0) {
         value = ((GameA28B0State *)&D_800CC2D0)->nested_31C->unk_7D;
         break;
     case 13:
-        value = ((GameA28B0State *)&D_800CC2D0)->padB1[0x51];
+        value = ((GameA28B0State *)&D_800CC2D0)->padCC[0x36];
         break;
     case 14:
         value = D_800BE9EC;
@@ -1705,74 +1711,81 @@ s32 func_15079A98(s32 arg0) {
                   0);
 }
 extern s16 D_800CC264;
-extern f32 D_800CC388;
-extern f32 D_800CC398;
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_15079B30 CURRENT (1230) */
 void func_15079B30(void) {
-    s32 selection;
-    s32 *counter;
-    GameA28B0State *saved_state;
-    s32 saved_index;
-    u16 angle;
     s32 index;
+    s32 *counter;
 
-    selection = D_800D1891;
-    if ((selection == 0) || (selection == 1)) {
+    switch (D_800D1891) {
+    case 0:
+    case 1:
         index = D_800C3E78;
-    } else {
-        selection = func_15083FB0((selection - 2) & 0xFF);
-        index = selection;
-        if (selection == -1) {
+        break;
+    default:
+        index = func_15083FB0(D_800D1891 - 2);
+        if (index == -1) {
             return;
         }
+        break;
     }
     switch (D_800D1892) {
     case 1:
-        counter = (s32 *)(index * 0x32C + 0x2E4 + (u8 *)&D_800CC2D0);
+        counter = &((GameA28B0State *)&D_800CC2D0)[index].unk_2E4;
         break;
     case 2:
-        counter = (s32 *)(index * 0x32C + 0x2E8 + (u8 *)&D_800CC2D0);
+        counter = &((GameA28B0State *)&D_800CC2D0)[index].unk_2E8;
         break;
     case 3:
-        counter = (s32 *)(index * 0x32C + 0x2EC + (u8 *)&D_800CC2D0);
+        counter = &((GameA28B0State *)&D_800CC2D0)[index].unk_2EC;
         break;
     case 4:
-    case 5:
+    case 5: {
+        GameA28B0State *saved_state;
+        s32 saved_index;
+
         saved_state = D_800D154C;
         saved_index = D_800C3E78;
-        D_800D154C = (GameA28B0State *)((u8 *)&D_800CC2D0 + index * 0x32C);
+        D_800D154C = &((GameA28B0State *)&D_800CC2D0)[index];
         D_800C3E78 = index;
         if (D_800D154C->field_232 != D_800D1890) {
             D_800D154C->field_232 = D_800D1890;
-            *(s32 *)((u8 *)D_800D154C + 0x218) = func_1507BB28(0, D_800D154C->field_232);
-            *(s16 *)((u8 *)D_800D154C + 0x21C) = 0;
+            D_800D154C->unk_218 = func_1507BB28(0, D_800D154C->field_232);
+            D_800D154C->unk_21C = 0;
         }
         D_800C3E78 = saved_index;
         D_800D154C = saved_state;
         return;
+    }
     case 6:
-        *(f32 *)((u8 *)&D_800CC398 + index * 0x32C) = (f32)(u32)D_800D1890;
+        ((GameA28B0State *)&D_800CC2D0)[index].unk_C8 = (u32)D_800D1890;
         return;
     case 7:
-        *(f32 *)((u8 *)&D_800CC388 + index * 0x32C) = 0.0f;
+        ((GameA28B0State *)&D_800CC2D0)[index].unk_B8 = 0.0f;
         return;
-    case 8:
+    case 8: {
+        u16 angle;
+
         angle = func_15079A98(D_800D154C->field_222);
         if ((func_15079A98(D_800C3E78) - angle) & 0x8000) {
             D_800D154C->pad21F[2] = D_800D1890;
         }
         return;
-    case 9:
-        *(s16 *)((u8 *)D_800D154C + 0x244) = (D_800D1893 << 8) | D_800D1890;
+    }
+    case 9: {
+        u16 value;
+
+        value = (D_800D1893 << 8) | D_800D1890;
+        D_800D154C->unk_244 = value;
         return;
+    }
     case 10:
         D_800D154C->field_236 = D_800D154C->field_23D + (s8)D_800D1890;
         return;
     case 11:
         D_800D154C->pad22A[0] = D_800D1890;
         return;
-    }    switch (D_800D1893) {
+    }
+    switch (D_800D1893) {
     case 0:
         *counter = D_800D1890;
         break;
@@ -1796,8 +1809,6 @@ void func_15079B30(void) {
         break;
     }
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_15079B30 */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_A28B0/func_15079B30.s")
 
 void func_15079F24(void) {
     *(f32 *)((u8 *)D_800D154C + 0x48) = D_800D1898[D_800D1890];
@@ -2053,10 +2064,10 @@ void func_1507A984(void) {
         temp_v0 = func_15083E90(D_800D1890);
         if (temp_v0 != 0) {
             if (D_800D1892 == 0) {
-                D_800D154C->padB1[0x50] |= 4;
+                D_800D154C->padCC[0x35] |= 4;
             }
             if (D_800D1893 != 0) {
-                D_800D154C->padB1[0x50] |= 0x40;
+                D_800D154C->padCC[0x35] |= 0x40;
             }
             D_800D154C->unk_65 = ((s32) ((u8 *)temp_v0 - (u8 *)&D_800CC2D0) / 812) + 1;
             *(s32 *)((u8 *)D_800D154C + 0x5C) = (s32) D_800D1891;
@@ -2343,7 +2354,7 @@ void func_1507B52C(void) {
     }
 }
 void func_1507B578(void) {
-    D_800D154C->padB1[0x1F] = D_800D1890;
+    D_800D154C->padCC[4] = D_800D1890;
     *(f32 *)((u8 *)D_800D154C + 0x114) = (f32)(u32)D_800D1891;
 }
 void func_1507B5C4(void) {
@@ -2472,7 +2483,7 @@ void func_1507BAF8(void) {
 void func_1507BB20(void) {
 }
 typedef struct GameA28B0ScriptEntry {
-    s32 value;
+    u8 *value;
     u8 key;
     u8 pad5[3];
 } GameA28B0ScriptEntry;
@@ -2505,10 +2516,10 @@ s32 func_1507BB28(s32 arg0, s32 arg1) {
                 }
                 index++;
             }
-            return entries[index].value;
+            return (s32)entries[index].value;
         }
     }
-    return entries[index].value;
+    return (s32)entries[index].value;
 }
 
 typedef struct GameA28B0ScriptState {
@@ -2558,3 +2569,75 @@ void func_1507BC14(GameA28B0ScriptState *state) {
         }
     }
 }
+
+void func_15077508(void);
+void func_15079B30(void);
+
+/*
+ * This unit's .data from 0x80086730 (partial), in address order: the script
+ * command handlers func_1507BC14 dispatches by opcode, and the default script
+ * table func_1507BB28 searches.
+ * Evidence: docs/evidence/data-layout/game_unit_data.md
+ */
+GameA28B0ScriptCommand D_80086730[] = {
+    func_1507735C, func_15075548, func_15075BE8, func_1507A774,
+    func_1507A71C, func_1507A7C0, func_15075C24, func_15075CA0,
+    func_15075DE8, func_15075E6C, func_15075E98, func_15075EB4,
+    func_15075F00, func_15075F40, func_1507BA48, func_15075F6C,
+    func_1507602C, func_150761C8, func_1507BAD0, func_150761F4,
+    func_1507AE94, func_1507A7DC, func_1507A838, func_1507A878,
+    func_15076250, func_150762B0, func_1507A8A8, func_1507AA48,
+    func_1507ACB0, func_1507ACE0, func_1507A620, func_1507AF3C,
+    func_15076220, func_15076340, func_15077404, func_15075CCC,
+    func_15075BB8, NULL, func_15075DC8, func_150762D4,
+    func_1507AD30, func_1507AD60, func_1507A8EC, func_1507ADE0,
+    func_15076394, func_150764C8, func_1507AE78, func_150764E4,
+    func_15076500, func_150763B0, func_1507AF98, func_1507652C,
+    func_1507B040, func_1507B058, func_1507659C, func_1507911C,
+    func_1507B15C, func_1507B234, func_1507B280, func_1507B2CC,
+    func_1507B318, func_15076600, func_1507B364, func_1507B3B0,
+    func_1507B3FC, func_15076624, func_1507B178, func_15076608,
+    func_1507B974, func_150766D0, func_15076760, func_15076768,
+    func_1507B578, func_1507BAF8, func_150767F4, func_150768DC,
+    func_15076B5C, func_15076B78, func_15075548, func_15076C7C,
+    func_15076CB4, func_15076B94, func_1507AD7C, func_1507ADAC,
+    func_15076CCC, func_15076D04, func_15076D3C, func_1507B7BC,
+    func_15076DF4, func_1507B448, func_1507B494, func_1507B4E0,
+    func_15075548, func_1507B52C, func_15075B8C, func_1507B7E8,
+    func_15075548, func_1507B8F4, func_150771F0, func_150772E8,
+    func_15076678, func_1507A808, func_15075650, func_15077364,
+    func_150778F0, func_150779A8, func_150779D4, func_15075D64,
+    func_1507BB20, func_15075AAC, func_15077190, func_15075B60,
+    func_15076E10, func_15076E48, func_1507B5C4, func_1507B630,
+    func_1507B6E0, func_15076E50, func_1507B734, func_15076F40,
+    func_15076F78, func_15076FA8, func_15077BE4, func_150770E4,
+    func_15077174, func_1507B958, func_15075D9C, func_15077294,
+    func_15079570, func_1507965C, func_150796CC, func_1507735C,
+    func_1507A2F8, func_1507A3B4, func_1507A528, func_1507735C,
+    func_1507735C, func_1507735C, func_15077AA0, func_1507735C,
+    func_15077ABC, func_15077B14, func_15077B44, func_15077C1C,
+    func_15075938, func_15075884, func_15077C38, func_15075A50,
+    func_15077B80, func_15077BB4, func_15077DA0, NULL,
+    func_15077E9C, func_15077DBC, func_15077EEC, func_15077F08,
+    func_15077F34, func_15077F64, func_15078074, func_1507813C,
+    func_150781A4, func_150781F4, func_150782CC, NULL,
+    func_150782E8, func_15078358, func_1507839C, func_15078520,
+    func_15078544, func_1507879C, func_15078874, func_15078890,
+    func_15078900, func_15078A08, func_1507900C, func_15079228,
+    func_150792E0, func_150792FC, func_15079390, func_1507903C,
+    func_150793D8, func_15079880, func_150798F8, func_15079928,
+    func_15079988, func_15079090, func_150799B4, func_15079790,
+    func_15079334, func_150791F0, func_15079A28, func_15079A58,
+    func_15079B30, func_15079F24, func_15079F50, func_15079F6C,
+    func_15079FBC, func_1507A100, func_1507A164, func_1507A210,
+    func_150790C4, func_15075D38, func_1507A270, func_15075D0C,
+    func_1507A2A4, func_1507A3CC, func_1507A428, func_1507A47C,
+    func_1507A4D4, func_1507A984, func_15077508, func_150774B4,
+    func_15077318, func_1507B884,
+};
+/* Key 1 and 0xFA both select the script D_8009A120; a NULL value ends the table. */
+GameA28B0ScriptEntry D_80086A88[] = {
+    { D_8009A120, 1 },
+    { D_8009A120, 0xFA },
+    { NULL, 0 },
+};

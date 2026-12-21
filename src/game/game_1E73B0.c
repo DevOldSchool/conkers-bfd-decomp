@@ -6,8 +6,6 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_complete_code_selected_segments.md
  *
  * TODO: Implement these source-unit functions:
- * - func_151BA084
- * - func_151BA518
  * - func_151BB0E0
  *
  * Unmatched members use generated GLOBAL_ASM placeholders below.
@@ -108,102 +106,132 @@ void *func_151B9F00(void *arg0, u8 arg1, s32 arg2) {
 void func_150A7790(void *, s32);
 void func_150A7960(void *, f32, f32, f32, f32 *, f32 *, f32 *);
 void func_151EFEB8(void *, s32);
-extern f32 D_800AA7B8;
 extern u8 D_800BE616, D_800BE9C0, D_800C3E90;
-extern void *D_800CC5E8, *D_800CC5EC;
-extern u8 D_800D9D10[];
+extern f32 D_800D9D10[][4][4];
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_151BA084 CURRENT (5050) */
-s32 func_151BA084(void *arg0, s16 arg1) {
-    void *temp_v0;
-    void *temp_v0_2;
-    void *temp_v1;
-    f32 matrix[16];
-    s32 temp_a3;
-    f32 camera[16];
-    f32 spB4;
-    f32 spB0;
-    f32 spAC;
-    f32 spA8;
-    f32 spA4;
-    f32 spA0;
-    f32 temp_fs0;
-    f32 temp_fv0;
-    f32 temp_fv1;
-    f32 sp8C;
-    f32 sp88;
-    f32 sp84;
-    f32 sp80;
-    f32 sp7C;
-    f32 sp78;
-    s16 *temp_s0_2;
-    s32 *temp_s0;
-    s32 var_s1;
+typedef struct Game1E73B0Point {
+    s16 x;
+    s16 y;
+    s16 z;
+    s16 pad06;
+    s16 u;
+    s16 v;
+    u8 pad0C[4];
+} Game1E73B0Point;
+typedef struct Game1E73B0Rider {
+    u8 pad000[0x197];
+    u8 active;
+    u8 pad198[0xA5];
+    u8 viewport;
+} Game1E73B0Rider;
+typedef struct Game1E73B0Mtx {
+    s32 m[4][4];
+} Game1E73B0Mtx;
+typedef struct Game1E73B0Source {
+    s32 present;
+    u8 pad04[0x37];
+    u8 code;
+    u8 pad3C[0x38];
+    u8 flags;
+    u8 pad75[0x15F];
+    Game1E73B0Mtx *transforms;
+    u8 pad1D8[0x140];
+    Game1E73B0Rider *rider;
+    Game1E73B0Rider *mount;
+} Game1E73B0Source;
+typedef struct Game1E73B0Actor {
+    u8 pad00[0x50];
+    s32 offset;
+    u8 pad54[4];
+    Game1E73B0Point *points[2][4];
+    f32 mtx[2][4][4];
+} Game1E73B0Actor;
 
-    temp_v0 = (u8 *) arg0 + *(s32 *)((u8 *)(arg0) + 0x50);
-    temp_s0 = *(s32 * *)((u8 *)(temp_v0) + 0xF8);
-    temp_v0 = (u8 *)temp_v0 + 0xF8;
-    if ((*(s32 *)((u8 *)(temp_s0) + 0) == 0) || (*(u8 *)((u8 *)(temp_v0) + 4) != *(u8 *)((u8 *)(temp_s0) + 0x3B))) {
-        func_1516972C(arg0);
+s32 func_151BA084(Game1E73B0Actor *actor, s16 viewport) {
+    Game1E73B0Head *head;
+    Game1E73B0Source *source;
+    Game1E73B0Mtx *transforms;
+    f32 matrix[4][4];
+    s32 i;
+    f32 camera[4][4];
+
+    head = (Game1E73B0Head *)((s32)actor + actor->offset + 0xF8);
+    source = head->source;
+    if (source->present == 0 || source->code != head->code) {
+        func_1516972C(actor);
     }
-    temp_a3 = *(s32 *)((u8 *)(temp_s0) + 0x1D4);
-    if (temp_a3 == 0) {
+    transforms = source->transforms;
+    if (transforms == NULL) {
         return 0;
     }
-    if ((*(u8 *)((u8 *)(temp_s0) + 0x74) & 0xF) == 0xF) {
+    if ((source->flags & 0xF) == 0xF) {
         return 0;
     }
     if (D_800BE616 != 0) {
-        temp_v0_2 = *(void * *)((u8 *)(temp_s0) + 0x318);
-        if (temp_v0_2 != NULL) {
-            temp_v1 = *(void * *)((u8 *)(temp_s0) + 0x31C);
-            if ((temp_v1 != NULL) && (*(u8 *)((u8 *)(temp_v1) + 0x197) != 0) && (arg1 == *(u8 *)((u8 *)(temp_v0_2) + 0x23D))) {
-                return 0;
+        if (source->rider != NULL && source->mount != NULL && source->mount->active != 0 &&
+            viewport == source->rider->viewport) {
+            return 0;
+        }
+    } else {
+        Game1E73B0Source *player = (Game1E73B0Source *)D_800CC2D0;
+
+        if (player->rider != NULL && player->mount != NULL && player->mount->active != 0 &&
+            viewport == player->rider->viewport) {
+            return 0;
+        }
+    }
+    if (D_800C3E90 != 0) {
+        func_151EFEB8(matrix, (s32)&transforms[1]);
+    } else {
+        func_10022EC0(matrix, &transforms[1], sizeof(matrix));
+    }
+    matrix[0][3] = 0.0f;
+    matrix[1][3] = 0.0f;
+    matrix[2][3] = 0.0f;
+    matrix[3][3] = 1.0f;
+    func_150A7790(matrix, (s32)actor->mtx[D_800BE9C0]);
+    func_10022EC0(camera, D_800D9D10[viewport], sizeof(camera));
+    camera[0][3] = 0.0f;
+    camera[1][3] = 0.0f;
+    camera[2][3] = 0.0f;
+    camera[3][3] = 1.0f;
+    {
+        f32 originX;
+        Vec3f view;
+        Vec3f world;
+        f32 originY;
+
+        func_150A7960(matrix, 0.0f, 67.0f, 159.0f, &world.x, &world.y, &world.z);
+        func_150A7960(camera, world.x, world.y, world.z, &view.x, &view.y, &view.z);
+        view.x *= 2.002f;
+        view.y *= 2.002f;
+        originX = (s32)(view.x / 1024.0f) * 1024.0f;
+        originY = (s32)(view.y / 1024.0f) * 1024.0f;
+        {
+            f32 x;
+            f32 y;
+            f32 z;
+
+            for (i = 0; i != 20; i++) {
+                Vec3f in;
+                Vec3f out;
+                Game1E73B0Point *point;
+
+                point = &actor->points[D_800BE9C0][viewport][i];
+                x = point->x;
+                y = point->y;
+                z = point->z;
+                func_150A7960(matrix, x, y, z, &in.x, &in.y, &in.z);
+                func_150A7960(camera, in.x, in.y, in.z, &out.x, &out.y, &out.z);
+                out.x *= 2.002f;
+                out.y *= 2.002f;
+                point->u = out.x - originX;
+                point->v = out.y - originY;
             }
         }
-        goto block_18;
     }
-    if ((D_800CC5E8 != NULL) && (D_800CC5EC != NULL) && (*(u8 *)((u8 *)(D_800CC5EC) + 0x197) != 0) && (arg1 == *(u8 *)((u8 *)(D_800CC5E8) + 0x23D))) {
-        return 0;
-    }
-block_18:
-    if (D_800C3E90 != 0) {
-        func_151EFEB8(&matrix, temp_a3 + 0x40);
-    } else {
-        func_10022EC0(&matrix, (void *)(temp_a3 + 0x40), 0x40U);
-    }
-    matrix[3] = 0.0f;
-    matrix[7] = 0.0f;
-    matrix[11] = 0.0f;
-    matrix[15] = 1.0f;
-    func_150A7790(&matrix, (s32) ((u8 *) ((u8 *) arg0 + (D_800BE9C0 << 6)) + 0x78));
-    func_10022EC0(&camera, (arg1 << 6) + ((u8 *) D_800D9D10), 0x40U);
-    camera[3] = 0.0f;
-    camera[7] = 0.0f;
-    camera[11] = 0.0f;
-    camera[15] = 1.0f;
-    func_150A7960(&matrix, 0.0f, 67.0f, 159.0f, &spA0, &spA4, &spA8);
-    func_150A7960(&camera, spA0, spA4, spA8, &spAC, &spB0, &spB4);
-    temp_fs0 = D_800AA7B8;
-    temp_fv0 = spAC * temp_fs0;
-    var_s1 = 0;
-    temp_fv1 = spB0 * temp_fs0;
-    spAC = temp_fv0;
-    spB0 = temp_fv1;
-    do {
-        temp_s0_2 = (s16 *) (*(s32 *)((u8 *)(((u8 *) ((u8 *) arg0 + (D_800BE9C0 * 0x10)) + (arg1 * 4))) + 0x58) + (var_s1 * 0x10));
-        func_150A7960(&matrix, (f32) *(s16 *)((u8 *)(temp_s0_2) + 0), (f32) *(s16 *)((u8 *)(temp_s0_2) + 2), (f32) *(s16 *)((u8 *)(temp_s0_2) + 4), &sp84, &sp88, &sp8C);
-        func_150A7960(&camera, sp84, sp88, sp8C, &sp78, &sp7C, &sp80);
-        var_s1 += 1;
-        sp78 *= temp_fs0;
-        sp7C *= temp_fs0;
-        *(s16 *)((u8 *)(temp_s0_2) + 8) = (s16) (s32) (sp78 - ((f32) (s32) (temp_fv0 * 0.0009765625f) * 1024.0f));
-        *(s16 *)((u8 *)(temp_s0_2) + 0xA) = (s16) (s32) (sp7C - ((f32) (s32) (temp_fv1 * 0.0009765625f) * 1024.0f));
-    } while (var_s1 != 0x14);
     return 1;
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_151BA084 */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_1E73B0/func_151BA084.s")
 
 void func_151BA468(void *arg0, u8 *arg1, u8 arg2) {
     u8 *slot;
@@ -232,8 +260,316 @@ void func_151BA468(void *arg0, u8 *arg1, u8 arg2) {
         }
     }
 }
-#pragma GLOBAL_ASM("asm/nonmatchings/game_1E73B0/func_151BA518.s")
-extern void func_151BB0E0(void);
+typedef struct Game1E73B0Effect {
+    s16 field00;
+    s16 field02;
+    s16 field04;
+    s16 field06;
+    s32 field08;
+    s32 field0C;
+    Vec3f position;
+    f32 field1C;
+    f32 field20;
+    f32 field24;
+    f32 field28;
+    f32 field2C;
+    f32 field30;
+    s32 field34;
+    s32 field38;
+    f32 field3C;
+    f32 field40;
+    f32 field44;
+    f32 field48;
+    s16 field4C;
+    s16 field4E;
+    s16 field50;
+    s16 field52;
+    s16 field54;
+    s16 field56;
+    s8 field58;
+    u8 pad59[3];
+} Game1E73B0Effect;
+typedef struct Game1E73B0Particle {
+    f32 field00, field04, field08, field0C;
+    Vec3f angles, scale, position, velocity, field40;
+    f32 field4C;
+    s32 field50;
+    s16 field54, field56;
+    u8 field58, pad59[3];
+    s32 field5C;
+    u8 field60, field61, field62, field63;
+    u8 field64, field65, field66, field67;
+    u8 field68, pad69, field6A, pad6B;
+    void *owner;
+    u8 field70, pad71;
+    s16 field72, field74;
+    u8 pad76[2];
+    s32 field78;
+    s32 field7C;
+} Game1E73B0Particle;
+
+extern s32 D_80082FA0;
+extern s8 D_8008FD8C;
+extern Vec3f D_800AA590;
+extern Vec3f D_800AA59C;
+extern Vec3f D_800AA5A8;
+extern Vec3f D_800AA5B4[2];
+extern Vec3f D_800AA5CC[4];
+extern Vec3f D_800AA5FC[4];
+extern f32 D_800AA62C[4];
+extern Vec3f D_800AA63C;
+extern Vec3f D_800AA648[2];
+extern Vec3f D_800AA660[2];
+extern Vec3f D_800AA678[4];
+extern Vec3f D_800AA6A8[4];
+extern Vec3f D_800AA6D8[4];
+extern f32 D_800AA708[4];
+void func_1503F404(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
+void func_1504715C(void *, void *);
+f32 func_150ADA68(void);
+void func_15143134(f32 *, f32 *, s32);
+void func_1514FCE8(s16 *, u8, s32);
+void *func_1513264C(void *, s32, s32, void *, s32, u8, s32);
+
+void func_151BA518(struct127 *arg0, u8 arg1, s32 arg2) {
+    Game1E73B0Effect effect;
+    Game71820Hit hit;
+    Vec3f rotation;
+    Game1E73B0Particle packet;
+    Vec3f origin;
+    Vec3f size;
+    s32 shift;
+    s32 reduce;
+    s32 transform;
+
+    effect.field00 = 0;
+    effect.field02 = 0xFF;
+    effect.field04 = -0x3F;
+    effect.field06 = 0x34;
+    effect.field08 = 6;
+    if (D_80082FA0 >= 2) {
+        shift = 1;
+    } else {
+        shift = 0;
+    }
+    effect.field0C = 5 >> shift;
+    effect.position.x = arg0->x_position;
+    effect.position.y = arg0->y_position + 25.0f;
+    effect.position.z = arg0->z_position;
+    effect.field34 = 6;
+    effect.field1C = 50.0f;
+    effect.field20 = 42.0f;
+    effect.field24 = 98.0f;
+    effect.field28 = 68.0f;
+    effect.field2C = 609.0f;
+    effect.field30 = 271.0f;
+    if (D_80082FA0 >= 2 || D_8008FD8C >= 8) {
+        reduce = 1;
+    } else {
+        reduce = 0;
+    }
+    effect.field38 = 3 >> reduce;
+    effect.field4C = 0x19;
+    effect.field4E = 0xF;
+    effect.field50 = 0x64;
+    effect.field52 = 0x64;
+    effect.field54 = 0xC;
+    effect.field56 = 0x14;
+    effect.field3C = 18.0f;
+    effect.field40 = 0.76900005f;
+    effect.field44 = -0.16900001f;
+    effect.field48 = 0;
+    if (D_80082FA0 >= 2 || D_8008FD8C >= 8) {
+        effect.field58 = -1;
+    } else {
+        effect.field58 = 0;
+    }
+    func_1514FCE8(&effect.field00, arg1, arg2);
+    if (arg0->unk1D4 != NULL && (arg0->unk74 & 0xF) != 0xF) {
+        func_1504715C(&hit, arg0);
+        transform = (s32)arg0->unk1D4 + 0x40;
+        {
+            f32 unit;
+
+            func_1503F404(transform, (s32)&origin.x, (s32)&origin.y, (s32)&origin.z,
+                          (s32)&rotation.x, (s32)&rotation.y, (s32)&rotation.z,
+                          (s32)&size.x, (s32)&size.y, (s32)&size.z);
+            {
+                f32 speed;
+                f32 gravity;
+
+                packet.field00 = 1.0f;
+                packet.field04 = 0.7f;
+                packet.scale.x = 1.0f;
+                packet.scale.y = 1.0f;
+                packet.scale.z = 1.0f;
+                packet.field40.y = 0.0f;
+                packet.field50 = 0x39E9;
+                packet.field58 = 0;
+                packet.field5C = 0;
+                packet.field60 = 0xFF;
+                packet.field61 = 0xD;
+                packet.field62 = 0;
+                packet.field63 = 0xC;
+                packet.field64 = 0;
+                packet.field65 = 0;
+                packet.field66 = 0;
+                packet.field67 = 0;
+                packet.field68 = 2;
+                packet.field6A = 0;
+                packet.owner = arg0;
+                packet.field70 = arg0->unique_id;
+                packet.field72 = 0xC;
+                packet.field74 = 0x15;
+                {
+                    s32 i;
+                    s32 j;
+                    s32 k;
+
+                    // Each particle block sets unit again. The reference keeps -488.0f * unit in one
+                    // named float (saved register $f28, one more named stack word, one fewer spill
+                    // slot); the compiler only does that when unit is assigned after gravity is.
+                    unit = 0.001f;
+                    speed = ((func_150ADA68() * 200.0f) + 83.0f) * unit;
+                    packet.field54 = (func_150ADA20() % 36) + 30;
+                    packet.field56 = 0x27;
+                    packet.field08 = packet.field0C = 0.75f;
+                    func_150ADA68();
+                    gravity = -488.0f * unit;
+                    packet.field4C = gravity;
+                    func_15143134(&D_800AA590.x, &packet.position.x, transform);
+                    func_15143134(&D_800AA59C.x, &packet.velocity.x, transform);
+                    packet.velocity.x -= packet.position.x;
+                    packet.velocity.y -= packet.position.y;
+                    packet.velocity.z -= packet.position.z;
+                    packet.velocity.x *= speed;
+                    packet.velocity.y *= speed;
+                    packet.velocity.z *= speed;
+                    packet.angles = rotation;
+                    packet.angles.x += 109.0f;
+                    packet.field40.x = ((func_150ADA68() * 28864.0f) + -14432.0f) * unit;
+                    packet.field40.z = ((func_150ADA68() * 28864.0f) + -14432.0f) * unit;
+                    func_1513264C(&packet, 3, 0xFF, &hit, 0, arg1, arg2);
+
+                    unit = 0.001f;
+
+                    speed = ((func_150ADA68() * 200.0f) + 83.0f) * unit;
+                    packet.field54 = (func_150ADA20() % 36) + 30;
+                    packet.field56 = 0x28;
+                    packet.field08 = packet.field0C = 0.5f;
+                    func_150ADA68();
+                    packet.field4C = gravity;
+                    func_15143134(&D_800AA5A8.x, &packet.position.x, transform);
+                    func_15143134(&D_800AA5B4[func_150ADA20() & 1].x, &packet.velocity.x, transform);
+                    packet.velocity.x -= packet.position.x;
+                    packet.velocity.y -= packet.position.y;
+                    packet.velocity.z -= packet.position.z;
+                    packet.velocity.x *= speed;
+                    packet.velocity.y *= speed;
+                    packet.velocity.z *= speed;
+                    packet.angles = rotation;
+                    packet.field40.x = ((func_150ADA68() * 28864.0f) + -14432.0f) * unit;
+                    packet.field40.z = ((func_150ADA68() * 28864.0f) + -14432.0f) * unit;
+                    func_1513264C(&packet, 3, 0xFF, &hit, 0, arg1, arg2);
+
+                    packet.field56 = 0x29;
+                    for (i = 0; i != 4; i++) {
+                        if (func_150ADA20() & 1) {
+                            unit = 0.001f;
+                            speed = ((func_150ADA68() * 200.0f) + 83.0f) * unit;
+                            packet.field54 = (func_150ADA20() % 36) + 30;
+                            packet.field08 = packet.field0C = D_800AA62C[i];
+                            func_150ADA68();
+                            packet.field4C = gravity;
+                            func_15143134(&D_800AA5CC[i].x, &packet.position.x, transform);
+                            func_15143134(&D_800AA5FC[i].x, &packet.velocity.x, transform);
+                            packet.velocity.x -= packet.position.x;
+                            packet.velocity.y -= packet.position.y;
+                            packet.velocity.z -= packet.position.z;
+                            packet.velocity.x *= speed;
+                            packet.velocity.y *= speed;
+                            packet.velocity.z *= speed;
+                            packet.angles = rotation;
+                            packet.field40.x = ((func_150ADA68() * 28864.0f) + -14432.0f) * unit;
+                            packet.field40.z = ((func_150ADA68() * 28864.0f) + -14432.0f) * unit;
+                            func_1513264C(&packet, 3, 0xFF, &hit, 0, arg1, arg2);
+                        }
+                    }
+
+                    packet.field56 = 0x2B;
+                    func_15143134(&D_800AA63C.x, &packet.position.x, transform);
+                    packet.field08 = packet.field0C = 0.551f;
+                    for (j = 0; j != 2; j++) {
+                        if (func_150ADA20() & 1) {
+                            unit = 0.001f;
+                            speed = ((func_150ADA68() * 200.0f) + 83.0f) * unit;
+                            packet.field54 = (func_150ADA20() % 36) + 30;
+                            func_150ADA68();
+                            packet.field4C = gravity;
+                            func_15143134(&D_800AA648[j].x, &packet.velocity.x, transform);
+                            packet.velocity.x -= packet.position.x;
+                            packet.velocity.y -= packet.position.y;
+                            packet.velocity.z -= packet.position.z;
+                            packet.velocity.x *= speed;
+                            packet.velocity.y *= speed;
+                            packet.velocity.z *= speed;
+                            packet.angles = rotation;
+                            packet.angles.x += D_800AA660[j].x;
+                            packet.angles.y += D_800AA660[j].y;
+                            packet.angles.z += D_800AA660[j].z;
+                            packet.field40.x = ((func_150ADA68() * 28864.0f) + -14432.0f) * unit;
+                            packet.field40.z = ((func_150ADA68() * 28864.0f) + -14432.0f) * unit;
+                            func_1513264C(&packet, 3, 0xFF, &hit, 0, arg1, arg2);
+                        }
+                    }
+
+                    packet.field56 = 0x2C;
+                    for (k = 0; k != 4; k++) {
+                        if (func_150ADA20() & 1) {
+                            unit = 0.001f;
+                            speed = ((func_150ADA68() * 200.0f) + 83.0f) * unit;
+                            packet.field54 = (func_150ADA20() % 36) + 30;
+                            packet.field08 = packet.field0C = D_800AA708[k];
+                            func_150ADA68();
+                            packet.field4C = gravity;
+                            func_15143134(&D_800AA678[k].x, &packet.position.x, transform);
+                            func_15143134(&D_800AA6A8[k].x, &packet.velocity.x, transform);
+                            packet.velocity.x -= packet.position.x;
+                            packet.velocity.y -= packet.position.y;
+                            packet.velocity.z -= packet.position.z;
+                            packet.velocity.x *= speed;
+                            packet.velocity.y *= speed;
+                            packet.velocity.z *= speed;
+                            packet.angles = rotation;
+                            packet.angles.x += D_800AA6D8[k].x;
+                            packet.angles.y += D_800AA6D8[k].y;
+                            packet.angles.z += D_800AA6D8[k].z;
+                            packet.field40.x = ((func_150ADA68() * 28864.0f) + -14432.0f) * unit;
+                            packet.field40.z = ((func_150ADA68() * 28864.0f) + -14432.0f) * unit;
+                            func_1513264C(&packet, 3, 0xFF, &hit, 0, arg1, arg2);
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+typedef struct Game1E73B0SoundRecord {
+    /* 0x00 */ u16 sound;
+    /* 0x02 */ s16 x;
+    /* 0x04 */ s16 y;
+    /* 0x06 */ s16 z;
+    /* 0x08 */ u8 pad08[8];
+    /* 0x10 */ u32 flags;
+    /* 0x14 */ u8 pad14[4];
+    /* 0x18 */ struct127 *owner;
+    /* 0x1C */ u32 key;
+    /* 0x20 */ u8 pad20[4];
+    /* 0x24 */ u16 handle;
+} Game1E73B0SoundRecord;
+
+s32 func_151BB0E0(Game1E73B0SoundRecord *record, s32 *active, u32 *volume,
+                  s32 *pan, s32 *cents, s32 *mix, u16 *sound);
 
 void func_151BB044(void *arg0) {
     func_1000FA64(0x4A7,
@@ -243,6 +579,121 @@ void func_151BB044(void *arg0) {
                   0x2000, 0x320, 0xC8, (void *)&func_151BB0E0,
                   (s32) arg0, 0, 8, 0);
 }
+s32 func_1000F568(s32, s32);
+s32 func_10010154(u16, struct127 *, s32, s16, u16);
+s32 func_10010894(struct127 *);
+void func_100111C8(u16);
+extern s32 D_800BE9E4;
+f32 fabsf(f32);
+#pragma intrinsic(fabsf)
+
+#if 0 /* CONKER_DEFERRED_CANDIDATE func_151BB0E0 CURRENT (172) */
+s32 func_151BB0E0(Game1E73B0SoundRecord *record, s32 *active, u32 *volume,
+                  s32 *pan, s32 *cents, s32 *mix, u16 *sound) {
+    struct127 *owner = record->owner;
+    s32 state;
+    s32 prev;
+    s32 next;
+    s32 loudness;
+    s32 level;
+    s32 timer;
+    s32 rising;
+
+    if ((owner != NULL) && (owner->health != 0)) {
+        s32 changed;
+
+        next = 0;
+        state = 0;
+        level = (record->key >> 8) & 0xFF;
+        timer = (record->key >> 16) & 0xFFF;
+        rising = (record->key >> 7) & 1;
+        prev = record->key & 0x7F;
+        record->x = owner->x_position;
+        record->y = owner->y_position;
+        record->z = owner->z_position;
+        if (((owner->xz_velocity > 1.0f) && (owner->unk44 > 0.0f)) ||
+            ((owner->xz_velocity < -1.0f) && (owner->unk44 < 0.0f))) {
+            state = 1;
+        } else if (((owner->xz_velocity > 5.0f) && (owner->unk44 <= 0.0f)) ||
+                   ((owner->xz_velocity < -5.0f) && (owner->unk44 >= 0.0f))) {
+            state = 2;
+        }
+        changed = (state ^ prev) & 0x7F;
+        if (changed != 0) {
+            if ((changed & 2) && (state & 2)) {
+                next = 0x4A5;
+            } else {
+                next = func_1000F568(0x4A3, 4);
+            }
+            if (func_10010894(owner) == 0) {
+                func_10010154(next, owner, 0x6D60, 0x12C, 0x708);
+            }
+            next = 0;
+        }
+        if ((state != 0) && (*sound == 0x4A7)) {
+            next = 0x4A8;
+            loudness = 0x2EE0;
+        } else if ((state == 0) && ((*sound == 0x4A9) || (*sound == 0x4A8))) {
+            next = 0x4A7;
+            if (*sound == 0x4A9) {
+                return 1;
+            }
+            loudness = 0x2000;
+        }
+        if (next != 0) {
+            func_1000FA64(next, owner->x_position, owner->y_position,
+                          owner->z_position, loudness, 0x320, 0xC8,
+                          (void *)&func_151BB0E0, (s32) owner,
+                          state | 0x012CFF00, 8, 0);
+            return 1;
+        }
+        if (*sound != 0x4A7) {
+            if (timer == 0) {
+                *volume = (*volume * level) >> 8;
+                if (rising) {
+                    level += 8;
+                    if (level >= 0x100) {
+                        level = 0xFF;
+                        timer = (func_150ADA20() & 0x200) + 0x12C;
+                        rising = 0;
+                    }
+                } else {
+                    level -= 8;
+                    if (level <= 0) {
+                        return 1;
+                    }
+                }
+            } else {
+                timer -= D_800BE9E4;
+                if (timer <= 0) {
+                    timer = 0;
+                    if (*sound == 0x4A8) {
+                        func_1000FA64(0x4A9, owner->x_position,
+                                      owner->y_position, owner->z_position,
+                                      0x2EE0, 0x320, 0xC8,
+                                      (void *)&func_151BB0E0, (s32) owner,
+                                      state | 0x880, 8, 0);
+                        timer = (func_150ADA20() & 0x200) + 0x384;
+                    }
+                }
+            }
+            *cents = fabsf(owner->xz_velocity) * owner->unkB8 * 0.5f;
+        }
+        record->key = (rising << 7) | state | (level << 8) | (timer << 16);
+        if ((*volume == 0) || (record->flags & 0x80)) {
+            if (record->handle != 0) {
+                func_100111C8(record->handle);
+                record->handle = 0;
+            }
+            *sound = 0;
+            record->flags &= ~0x80;
+            *volume = 0;
+        }
+        return 0;
+    }
+    return 1;
+}
+#endif /* CONKER_DEFERRED_CANDIDATE func_151BB0E0 */
 #pragma GLOBAL_ASM("asm/nonmatchings/game_1E73B0/func_151BB0E0.s")
 typedef struct Game1E73B0Surface {
     s16 data[9];
@@ -397,35 +848,6 @@ void func_151BB61C(s32 arg0, f32 *arg1, f32 *arg2, u8 arg3, s32 arg4) {
         }
     }
 }
-typedef struct Game1E73B0Effect {
-    s16 field00;
-    s16 field02;
-    s16 field04;
-    s16 field06;
-    s32 field08;
-    s32 field0C;
-    Vec3i position;
-    f32 field1C;
-    f32 field20;
-    f32 field24;
-    f32 field28;
-    f32 field2C;
-    f32 field30;
-    s32 field34;
-    s32 field38;
-    f32 field3C;
-    f32 field40;
-    f32 field44;
-    f32 field48;
-    s16 field4C;
-    s16 field4E;
-    s16 field50;
-    s16 field52;
-    s16 field54;
-    s16 field56;
-    s8 field58;
-    u8 pad59[3];
-} Game1E73B0Effect;
 
 typedef struct Game1E73B0Config {
     s32 countBase, countRange;
@@ -446,8 +868,6 @@ void func_151C0644(void *, u8, s32);
 s32 func_15046C80(f32 *, u16, f32, void *);
 void func_1504715C(void *, void *);
 extern s32 D_80082FA0;
-extern Vec3f D_8008FBA0;
-extern Vec3f D_8008FBAC;
 extern s8 D_8008FD8C;
 extern f32 D_800AA80C;
 extern f32 D_800AA810;
@@ -484,7 +904,7 @@ void func_151BBA9C(s32 arg0, f32 *arg1, f32 *arg2, u8 arg3, s32 arg4) {
         effect.field06 = 0x47;
         effect.field08 = 6;
         effect.field0C = 4 >> ((D_80082FA0 >= 2) ? 1 : 0);
-        effect.position = *(Vec3i *)&center;
+        effect.position = center;
         effect.field34 = 7;
         effect.field1C = 23.0f;
         effect.field20 = 30.0f;
@@ -524,8 +944,8 @@ void func_151BBA9C(s32 arg0, f32 *arg1, f32 *arg2, u8 arg3, s32 arg4) {
         }
         {
             Game1E73B0Config config;
-            Vec3f first = D_8008FBA0;
-            Vec3f second = D_8008FBAC;
+            s32 first[3] = { 45, 46, 42 };
+            f32 second[3] = { 1.0f, 1.0f, 1.0f };
 
             config.countBase = 4;
             config.countRange = 8;
@@ -543,7 +963,7 @@ void func_151BBA9C(s32 arg0, f32 *arg1, f32 *arg2, u8 arg3, s32 arg4) {
             config.sizeBase = D_800AA820;
             config.sizeRange = D_800AA824;
             config.jitter = D_800AA828;
-            func_15152190(&config, &first, &second, 3, 0.0f, 1, arg3, arg4);
+            func_15152190(&config, first, second, 3, 0.0f, 1, arg3, arg4);
         }
     }
 }

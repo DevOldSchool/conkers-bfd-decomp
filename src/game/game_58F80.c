@@ -1,4 +1,8 @@
 #include "types.h"
+#ifndef F3DEX_GBI_2
+#define F3DEX_GBI_2
+#endif
+#include <PR/mbi.h>
 #include "game_functions.h"
 
 /*
@@ -7,8 +11,6 @@
  *
  * TODO: Implement these source-unit functions:
  * - func_1502DB84
- * - func_1502DF38
- * - func_1502F9FC
  *
  * Unmatched members use generated GLOBAL_ASM placeholders below.
  */
@@ -23,7 +25,7 @@ typedef struct {
 } Game58F80DrawActor;
 extern u8 D_800CC2D0;
 extern u32 D_8003C8E0;
-extern u32 D_80084160[], D_80084190[];
+extern Gfx D_80084160[], D_80084190[];
 void *func_1502C408(void *, s32);
 s32 func_1502C974(s32, s32, s32, s32, s32);
 void *func_150368C4(s32, s32, s32);
@@ -191,7 +193,9 @@ typedef struct Game58F80Actor {
     u16 field_19E;
     u8 pad1A0[0xD4];
     u8 field_274;
-    u8 pad275[0x5B];
+    u8 pad275[5];
+    s16 tileOrigin[2][2];
+    u8 pad282[0x4E];
     struct Game58F80Anim *unk_2D0;
     u8 *effect2D4;
     u8 pad2D8[0x54];
@@ -681,7 +685,7 @@ void func_1502CC34(u8 *arg0, s32 arg1, s32 arg2, s32 *arg3, s32 *arg4, s32 *arg5
 #define SHL(v, s, w) ((u32)(((u32)(v) & ((0x01 << (w)) - 1)) << (s)))
 s32 func_1503DA9C(void *, s32, s32, s32);
 void *func_1502F01C(Game58F80Command *, s32);
-void *func_1502F9FC(void *, s32);
+void *func_1502F9FC(Game58F80Command *, s32);
 void func_1502FD70(void *);
 s32 func_15030F94(s32, void *, s32, s32);
 s32 func_1515D914(s32, s32, s32, s32, s32, s32, s32, s32, s32, void *, s32, s32, s32, s32);
@@ -1095,7 +1099,140 @@ typedef struct Game58F80PoseActor {
 
 #define POSE_ACTORS ((Game58F80PoseActor *)&D_800CC2D0)
 
-#pragma GLOBAL_ASM("asm/nonmatchings/game_58F80/func_1502DF38.s")
+f32 sqrtf(f32);
+#pragma intrinsic(sqrtf)
+extern s32 D_80082FA4;
+extern s8 D_800C3E78;
+void *func_15072208(void *, s32);
+void func_150A9B0C(f32 *, f32, f32, f32, f32, f32, f32);
+void func_10023A10(void *, void *, s32);
+void func_1502DB84(f32 *, s32);
+#define POSE_ACTOR(index) (&(*(Game58F80PoseActor (*)[25])&D_800CC2D0)[index])
+
+void func_1502DF38(s32 arg0, s32 arg1) {
+    f32 mtx[4][4];
+    f32 (*pose)[4][4];
+    f32 scale;
+    f32 len;
+    s32 i;
+    s32 j;
+    s32 max;
+    s32 visible;
+    Game58F80PoseActor *owner;
+    Game58F80PoseActor *child;
+    Game58F80PoseActor *actor;
+
+    actor = POSE_ACTOR(arg0);
+    if (actor->scaleXZ == 0.0f) {
+        actor->scaleXZ = 0.1f;
+        actor->unk_154 = 0.1f;
+    }
+    if (actor->scaleY == 0.0f) {
+        actor->scaleY = 0.1f;
+        actor->unk_158 = 0.1f;
+    }
+    visible = ((actor->flags66 & 0x20) == 0x20) ? 0 : 1;
+    if (actor->rider != NULL && actor->rider->unk_197 != 0) {
+        visible = 0;
+    }
+    if ((1 << arg0) & D_800C3E74) {
+        visible = 0;
+    }
+    if (actor->model == 0x8A) {
+        child = func_15072208(actor, 0);
+        if (child != NULL && child->rider != NULL && child->rider->unk_197 != 0) {
+            visible = 0;
+        }
+    }
+    if (visible != 0) {
+        if ((actor->hiddenViews & 0xF) == 0xF) {
+            return;
+        }
+        max = 0;
+        for (i = 0; i <= D_80082FA4; i++) {
+            s32 level = func_1506196C((u8 *)actor, i);
+            if (max < level) {
+                max = level;
+            }
+        }
+        if (max == 0) {
+            return;
+        }
+    }
+    D_800C3E78 = arg0;
+    if (actor->owner != 0 && !(actor->flags101 & 0x10)) {
+        s32 index;
+        index = actor->owner - 1;
+        pose = POSE_ACTOR(index)->matrices;
+        if (pose == NULL) {
+            return;
+        }
+        pose += actor->bone;
+        if (!(actor->flags101 & 4)) {
+            for (i = 0; i < 3; i++) {
+                if (i == 1) {
+                    scale = actor->scaleY;
+                } else {
+                    scale = actor->scaleXZ;
+                }
+                for (j = 0; j < 3; j++) {
+                    mtx[i][j] = (*pose)[i][j] * scale;
+                }
+                mtx[i][3] = 0.0f;
+                mtx[3][i] = (*pose)[3][i];
+            }
+            mtx[3][3] = 1.0f;
+        } else {
+            for (i = 0; i < 3; i++) {
+                len = sqrtf((*pose)[i][0] * (*pose)[i][0] + (*pose)[i][1] * (*pose)[i][1] + (*pose)[i][2] * (*pose)[i][2]);
+                if (i == 1) {
+                    scale = actor->scaleY / len;
+                } else {
+                    scale = actor->scaleXZ / len;
+                }
+                for (j = 0; j < 3; j++) {
+                    mtx[i][j] = (*pose)[i][j] * scale;
+                }
+                mtx[i][3] = 0.0f;
+                mtx[3][i] = (*pose)[3][i];
+            }
+            mtx[3][3] = 1.0f;
+        }
+    } else {
+        func_150A9B0C(mtx[0], actor->unk_B8, actor->unk_40, actor->unk_C4,
+                      actor->scaleXZ, actor->scaleY, actor->scaleXZ);
+        if (actor->flags101 & 0x10) {
+            pose = POSE_ACTOR(actor->owner - 1)->matrices;
+            owner = POSE_ACTOR(actor->owner - 1);
+            if (pose == NULL) {
+                mtx[3][0] = 0;
+                mtx[3][1] = 0;
+                mtx[3][2] = 0;
+            } else {
+                pose += actor->bone;
+                mtx[3][0] = (*pose)[3][0];
+                mtx[3][1] = (*pose)[3][1];
+                mtx[3][2] = (*pose)[3][2];
+            }
+        } else {
+            owner = actor;
+            mtx[3][0] = actor->x;
+            mtx[3][1] = actor->y + actor->scaleY * actor->unk_C8;
+            mtx[3][2] = actor->z;
+        }
+        if (owner->anim != NULL && owner->anim->unk_28[0] == 0) {
+            mtx[3][1] += owner->unk_CC;
+        }
+    }
+    if (arg1 != 0) {
+        POSE_ACTOR(arg0)->matrices = (void *)D_800C3E88.field_0;
+        func_10023A10(mtx, POSE_ACTOR(arg0)->matrices, 0x40);
+        D_800C3E88.field_0 += 0x40;
+        D_800C3E7A++;
+    } else {
+        func_1502DB84(mtx[0], arg0);
+    }
+}
 extern u8 D_800C3E90;
 
 void func_1502E474(void) {
@@ -1739,28 +1876,22 @@ void func_1502F948(void *arg0) {
 }
 void *func_150C3160(void *, void *);
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_1502F9FC CURRENT (4582) */
-void *func_1502F9FC(void *arg0, s32 arg1) {
+void *func_1502F9FC(Game58F80Command *dl, s32 arg1) {
+    Game58F80Actor *actor;
     Game58F80TileExtent **table;
-    s32 index;
-    s32 tile;
-    s32 kind;
-    u8 *actor;
     Game58F80TileExtent *extent;
-    u8 *coordinates;
-    Game58F80TileCommand *output;
-    Game58F80TileCommand *command;
-    u32 s;
-    u32 t;
-    u32 width;
-    u32 height;
+    s32 kind;
+    s32 tile;
+    s32 i;
+    s32 uls;
+    s32 ult;
+    s32 lrs;
+    s32 lrt;
 
-    output = arg0;
-    actor = &D_800CC2D0 + arg1 * 0x32C;
-    kind = actor[4];
+    actor = &GAME58F80_ACTORS[arg1];
+    kind = actor->model;
     if (kind == 0x89 || kind == 0xBA) {
-        output = func_150C3160(output, actor);
-        goto done;
+        return func_150C3160(dl, actor);
     }
     if (kind == 0) {
         tile = 14;
@@ -1774,33 +1905,18 @@ void *func_1502F9FC(void *arg0, s32 arg1) {
         tile = 0;
     }
     table = &D_800C5338[kind];
-    index = 0;
-    if (*table != 0) {
-        coordinates = &D_800CC2D0 + arg1 * 0x32C;
-        do {
-            extent = *table + tile;
-            s = *(s16 *)(coordinates + 0x27A);
-            t = *(s16 *)(coordinates + 0x27E);
-            width = extent->width;
-            height = extent->height;
-            s = (s + 2) & 0xFFFF;
-            t = (t + 2) & 0xFFFF;
-            width = (width * 4 - 2) & 0xFFFF;
-            height = (height * 4 - 2) & 0xFFFF;
-            command = output;
-            command->word0 = ((s & 0xFFF) << 12) | 0xF2000000U | (t & 0xFFF);
-            command->word1 = (((5 - index) & 7) << 24) |
-                             ((width & 0xFFF) << 12) | (height & 0xFFF);
-            output++;
-            index++;
-            coordinates += 2;
-        } while (index != 2);
+    if (*table != NULL) {
+        for (i = 0; i != 2; i++) {
+            extent = &(*table)[tile];
+            uls = (u16)(GAME58F80_ACTORS[arg1].tileOrigin[0][i] + 2);
+            ult = (u16)(GAME58F80_ACTORS[arg1].tileOrigin[1][i] + 2);
+            lrs = (u16)(extent->width * 4 - 2);
+            lrt = (u16)(extent->height * 4 - 2);
+            { Game58F80Command *g = dl++; g->first = (((u16)uls & 0xFFF) << 12) | 0xF2000000 | ((u16)ult & 0xFFF); g->second = (((5 - i) & 7) << 24) | (((u16)lrs & 0xFFF) << 12) | ((u16)lrt & 0xFFF); }
+        }
     }
-done:
-    return output;
+    return dl;
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_1502F9FC */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_58F80/func_1502F9FC.s")
 extern u8 D_800C35EA;
 extern u8 D_800C3638;
 extern u16 D_800C5A90[];
@@ -1896,3 +2012,26 @@ set3:
         }
     }
 }
+
+/*
+ * This unit's .data section, 0x80084160-0x800841B8 plus end-of-object padding to 0x800841C0:
+ * the display lists func_1502BAD0 and func_1502CCFC open and close their command
+ * lists with (game_BC510 calls them too). 0x00400000 has no name in this GBI.
+ * Evidence: docs/evidence/data-layout/game_unit_data.md
+ */
+extern Mtx D_89470;
+Gfx D_80084160[] = {
+    gsDPPipeSync(),
+    gsSPMatrix(&D_89470, G_MTX_MODELVIEW | G_MTX_LOAD | G_MTX_NOPUSH),
+    gsSPSetGeometryMode(G_SHADE | G_LIGHTING | G_SHADING_SMOOTH | 0x00400000),
+    gsSPClearGeometryMode(G_FOG | G_LOD),
+    gsDPSetConvert(0, 0, 0, 0, 0, 255),
+    gsSPEndDisplayList(),
+};
+Gfx D_80084190[] = {
+    gsDPPipeSync(),
+    gsSPClearGeometryMode(G_FOG | G_LIGHTING | G_TEXTURE_GEN | G_LOD | 0x00400000),
+    gsDPSetEnvColor(0, 0, 0, 0),
+    gsDPSetPrimColor(0, 0, 0, 0, 0, 255),
+    gsSPEndDisplayList(),
+};

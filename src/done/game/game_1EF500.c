@@ -129,7 +129,7 @@ typedef struct Game1EF500TrailSpawn {
     s16 field56;
 } Game1EF500TrailSpawn;
 
-void *func_151C229C(Vec3f *arg0, Vec3f *arg1, s32 arg2, Vec3f *arg3, u8 arg4, s32 arg5,
+void *func_151C229C(Vec3f *arg0, Vec3f *arg1, s32 arg2, Vec3f *arg3, u8 arg4, void *sourcePath,
                     f32 arg6, f32 arg7, f32 arg8, f32 arg9, f32 arg10, u8 arg11, u8 *arg12,
                     u8 arg13, u8 arg14, u8 arg15, u8 arg16, u8 arg17, u8 arg18, s8 arg19,
                     s32 arg20, f32 arg21, u8 arg22, s8 arg23, s32 arg24, u8 arg25, s32 arg26) {
@@ -179,7 +179,7 @@ void *func_151C229C(Vec3f *arg0, Vec3f *arg1, s32 arg2, Vec3f *arg3, u8 arg4, s3
         dir = &sourceDir;
     }
     ext.handle = arg14 ? func_151D5B6C(from, dir, arg12, arg23, 0) : -1;
-    if (func_151C4B0C((struct Game1F1F60Hit *)arg5, (struct Game1F1F60Hit *)ext.path, arg0,
+    if (func_151C4B0C((struct Game1F1F60Hit *)sourcePath, (struct Game1F1F60Hit *)ext.path, arg0,
                       useSource ? &sourceDir : NULL, (f32 *)ext.extra, arg7, arg13, (Vec3f *)arg2,
                       useTarget ? &targetDir : NULL, &ext.flags, 3, arg10, arg12, arg23, arg14, arg15,
                       ext.handle, 0) == 0) {
@@ -1260,3 +1260,21 @@ void func_151C4644(Game1EF500TimedOwner *arg0) {
         emitter->timer = (func_150ADA20() % ((u32)emitter->delayRange + 1)) + emitter->minimumDelay;
     }
 }
+
+/*
+ * This unit's complete .data section, 0x8008FBD0-0x8008FC08 plus end-of-object
+ * padding to 0x8008FC10: the done callback table and eight sound/range pairs.
+ * Evidence: docs/evidence/data-layout/game_unit_data.md
+ */
+Game1EF500DoneCallback D_8008FBD0[] = {
+    (Game1EF500DoneCallback)func_151C2F48,
+    (Game1EF500DoneCallback)func_150E4010,
+    (Game1EF500DoneCallback)func_150E411C,
+    (Game1EF500DoneCallback)func_150EC45C,
+    (Game1EF500DoneCallback)func_150FC368,
+    (Game1EF500DoneCallback)func_1510558C,
+};
+Game1C2734Sound D_8008FBE8[] = {
+    { 0x327, 40 }, { 0x328, 30 }, { 0x329, 60 }, { 0x32A, 20 },
+    { 0x32B, 15 }, { 0x320, 5 }, { 0x321, 5 }, { 0x322, 5 },
+};

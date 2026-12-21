@@ -512,7 +512,7 @@ void func_15194DC8(s32 arg0, s32 arg1, s32 arg2) {
     func_1504715C(sp2C, (void *)arg1);
     func_1514B364((f32 *)((u8 *)arg1 + 0x14), sp2C, 0xFF, 1);
 }
-typedef struct {
+typedef struct Game1C1150Data {
     u8 pad_0[4];
     u8 field_4;
 } Game1C1150Data;
@@ -528,7 +528,6 @@ void func_15194E54(s32 arg0, Game1C1150Data *arg1, s32 arg2) {
     }
 }
 void func_15182670(u8, u8, u8, u8, s16, u8, u8, s32);
-void func_15194BF0(s32, void *, s8 *);
 
 void func_15194EA8(s32 arg0, void *arg1, s32 arg2) {
     struct {

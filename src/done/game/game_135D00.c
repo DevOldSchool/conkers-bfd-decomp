@@ -142,10 +142,6 @@ f32 func_15047D60(f32);
 void func_15108B80(u8 *);
 void func_15108BC0(u8 *);
 f32 func_15144B68(f32);                             /* extern */
-extern f32 D_800A2470;
-extern f32 D_800A2474;
-extern f32 D_800A2478;
-extern f32 D_800A247C;
 extern f32 D_800BE9A4;
 
 s32 func_15108AB4(u8 *arg0) {
@@ -154,12 +150,12 @@ s32 func_15108AB4(u8 *arg0) {
     temp_s0 = arg0;
     temp_s0 += *(s32 *)(arg0 + 0x50);
     temp_s0 += 0xF8;
-    *(f32 *)(temp_s0 + 8) = *(f32 *)(temp_s0 + 8) + (D_800A2470 * D_800BE9A4);
-    *(f32 *)(temp_s0 + 0xC) += D_800A2474 * D_800BE9A4;
+    *(f32 *)(temp_s0 + 8) = *(f32 *)(temp_s0 + 8) + (0.0857f * D_800BE9A4);
+    *(f32 *)(temp_s0 + 0xC) += 0.0783f * D_800BE9A4;
     *(f32 *)(temp_s0 + 8) = func_15144B68(*(f32 *)(temp_s0 + 8));
     *(f32 *)(temp_s0 + 0xC) = func_15144B68(*(f32 *)(temp_s0 + 0xC));
-    *(f32 *)temp_s0 = func_15047D60(*(f32 *)(temp_s0 + 8)) * D_800A2478;
-    *(f32 *)(temp_s0 + 4) = func_15047D60(*(f32 *)(temp_s0 + 0xC)) * D_800A247C;
+    *(f32 *)temp_s0 = func_15047D60(*(f32 *)(temp_s0 + 8)) * 7.1050005f;
+    *(f32 *)(temp_s0 + 4) = func_15047D60(*(f32 *)(temp_s0 + 0xC)) * 7.1050005f;
     func_15108B80(arg0);
     func_15108BC0(arg0);
     return 1;
@@ -201,10 +197,6 @@ void func_15108BC0(u8 *arg0) {
     }
 }
 /* Call context: func_15047D60: unique active project prototype */
-extern f32 D_800A2480;
-extern f32 D_800A2484;
-extern f32 D_800A2488;
-extern f32 D_800A248C;
 
 s32 func_15108C38(u8 *arg0) {
     u8 *temp_s0;
@@ -212,12 +204,12 @@ s32 func_15108C38(u8 *arg0) {
     temp_s0 = arg0;
     temp_s0 += *(s32 *)(arg0 + 0x50);
     temp_s0 += 0xF8;
-    *(f32 *)((u8 *)temp_s0 + 8) = (f32) (*(f32 *)((u8 *)temp_s0 + 8) + (D_800A2480 * D_800BE9A4));
-    *(f32 *)((u8 *)temp_s0 + 0xC) = (f32) (*(f32 *)((u8 *)temp_s0 + 0xC) + (D_800A2484 * D_800BE9A4));
+    *(f32 *)((u8 *)temp_s0 + 8) = (f32) (*(f32 *)((u8 *)temp_s0 + 8) + (0.0857f * D_800BE9A4));
+    *(f32 *)((u8 *)temp_s0 + 0xC) = (f32) (*(f32 *)((u8 *)temp_s0 + 0xC) + (0.0783f * D_800BE9A4));
     *(f32 *)((u8 *)temp_s0 + 8) = func_15144B68(*(f32 *)((u8 *)temp_s0 + 8));
     *(f32 *)((u8 *)temp_s0 + 0xC) = func_15144B68(*(f32 *)((u8 *)temp_s0 + 0xC));
-    *(f32 *)((u8 *)temp_s0 + 0) = (f32) (func_15047D60(*(f32 *)((u8 *)temp_s0 + 8)) * D_800A2488);
-    *(f32 *)((u8 *)temp_s0 + 4) = (f32) (func_15047D60(*(f32 *)((u8 *)temp_s0 + 0xC)) * D_800A248C);
+    *(f32 *)((u8 *)temp_s0 + 0) = (f32) (func_15047D60(*(f32 *)((u8 *)temp_s0 + 8)) * 7.1050005f);
+    *(f32 *)((u8 *)temp_s0 + 4) = (f32) (func_15047D60(*(f32 *)((u8 *)temp_s0 + 0xC)) * 7.1050005f);
     func_15108B80(arg0);
     func_15108BC0(arg0);
     if (*(u8 *)((u8 *)temp_s0 + 0x20) != 0) {
@@ -237,7 +229,6 @@ typedef struct Game135D00MatrixWork {
 
 void func_150A8050(f32 *, f32, f32, f32);
 void func_150A7790(void *, s32);
-extern f32 D_800A2490;
 extern u8 D_800BE9C0;
 
 s32 func_15108D24(u8 *arg0, s32 arg1) {
@@ -250,15 +241,15 @@ s32 func_15108D24(u8 *arg0, s32 arg1) {
     func_150A8050(matrix, *(f32 *)(source + 0), 0.0f,
                   *(f32 *)(source + 4));
     matrix[13] = *(f32 *)(source + 0x10);
-    matrix[0] *= D_800A2490;
-    matrix[1] *= D_800A2490;
-    matrix[2] *= D_800A2490;
-    matrix[4] *= D_800A2490;
-    matrix[5] *= D_800A2490;
-    matrix[6] *= D_800A2490;
-    matrix[8] *= D_800A2490;
-    matrix[9] *= D_800A2490;
-    matrix[10] *= D_800A2490;
+    matrix[0] *= 0.157f;
+    matrix[1] *= 0.157f;
+    matrix[2] *= 0.157f;
+    matrix[4] *= 0.157f;
+    matrix[5] *= 0.157f;
+    matrix[6] *= 0.157f;
+    matrix[8] *= 0.157f;
+    matrix[9] *= 0.157f;
+    matrix[10] *= 0.157f;
     func_150A7790(matrix, (u32)arg0 + (D_800BE9C0 << 6) + 0x78);
     return 1;
 }
@@ -266,7 +257,6 @@ s32 func_15108D24(u8 *arg0, s32 arg1) {
 void func_150A7960(void *, f32, f32, f32, f32 *, f32 *, f32 *);
 s32 func_150AC9C0(f32, f32, f32, f32, f32, f32, void *, s16 *,
                   f32 *, f32 *, f32 *, f32 *, s32 *, void *, f32);
-extern f32 D_800A2494;
 
 s32 func_15108E10(u8 *arg0) {
     u8 *base;
@@ -280,7 +270,7 @@ s32 func_15108E10(u8 *arg0) {
     state += *(s32 *)(base + 0x50) + 0xF8;
     func_150A8050(matrix, *(f32 *)(state + 0), 0.0f, *(f32 *)(state + 4));
     matrix[13] = *(f32 *)(state + 0x10);
-    scale = D_800A2494;
+    scale = 0.157f;
     matrix[0] *= scale;
     matrix[1] *= scale;
     matrix[2] *= scale;
@@ -324,7 +314,12 @@ typedef struct Game135D00DispatchMessage {
     u8 arg2;
 } Game135D00DispatchMessage;
 
-extern Game135D00DispatchDescriptor D_80088C50;
+/* This unit's complete .data section, two dispatch descriptors at
+ * 0x80088C50-0x80088C60.
+ * Evidence: docs/evidence/data-layout/game_unit_data.md
+ */
+Game135D00DispatchDescriptor D_80088C50 = { 0x38, 0x54 };
+Game135D00DispatchDescriptor D_80088C58 = { 0x38, 0x54 };
 void func_15169260(Game135D00DispatchDescriptor *, s32, Game135D00DispatchMessage *, u8);
 
 void func_15108FFC(s32 arg0, s32 arg1, u8 arg2) {
@@ -361,7 +356,6 @@ void func_15109064(u8 *arg0, u8 *arg1, u8 arg2) {
         break;
     }
 }
-extern Game135D00DispatchDescriptor D_80088C58;
 
 void func_151090DC(void) {
     Game135D00DispatchDescriptor sp18;

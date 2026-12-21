@@ -6,6 +6,7 @@ import unittest
 from unittest.mock import patch
 
 from scripts import scene_structure_codec as codec, scene_structure_inputs as inputs
+from scripts import scene_layout_codec as layout_codec, scene_layout_inputs as layout_inputs
 from scripts import scene_field_build as scenes
 import test_scene_field_build as fixtures
 
@@ -16,11 +17,15 @@ def cylinder():
 
 
 class CylinderCodecTests(unittest.TestCase):
-    def test_native_fields_offsets_count_and_unowned_sentinel(self):
+    def test_native_fields_offsets_count_and_separately_owned_terminator_members(self):
         source = cylinder()
         raw = struct.pack('>IHH', 16, 1, 123) + bytes(4) + b'raw!' + struct.pack('>4hH', -32768, 32767, -32, 250, 65535)
         self.assertEqual(codec.decode_cylinders(raw), source)
         self.assertEqual(codec.encode_cylinders(source), [(0, raw[:12]), (16, raw[16:])])
+        # The terminator's count and identifier belong to the terminator unit, which requires zero there.
+        self.assertEqual(layout_codec.encode_terminator(1), [(12, bytes(4))])
+        with self.assertRaises(ValueError): layout_codec.decode_terminator(raw)
+        self.assertEqual(layout_codec.decode_terminator(raw[:12] + bytes(4) + raw[16:])['groups'], 1)
         source['groups'].append({'id': 4, 'cylinders': []})
         spans = codec.encode_cylinders(source)
         self.assertEqual(struct.unpack('>IHHIHH', spans[0][1][:16]), (24, 1, 123, 34, 0, 4))
@@ -65,11 +70,15 @@ class SceneStructureBuildTests(unittest.TestCase):
         ranges += scenes.model_placement_inputs.encoded(self.directory, self.expected, self.payload)
         for family in inputs.FAMILIES:
             ranges += inputs.encoded(self.directory, self.expected, self.payload, family)
+        terminators = layout_inputs.encoded(self.directory, self.expected, self.payload, 'cylinder-terminators')
+        ranges += terminators
         ranges.sort(); self.assertTrue(all(a + len(b) <= c for (a, b), (c, _) in zip(ranges, ranges[1:])))
         cylinders = inputs.encoded(self.directory, self.expected, self.payload, 'cylinders')
         self.assertEqual(sum(len(b) for _, b in cylinders), 22)
-        unknown = self.cylinder_offset + 12
-        self.assertFalse(any(a <= unknown < a + len(b) for a, b in cylinders))
+        # The terminator's count and identifier are owned by the terminator unit, not by the cylinder unit.
+        terminator = self.cylinder_offset + 12
+        self.assertFalse(any(a <= terminator < a + len(b) for a, b in cylinders))
+        self.assertEqual(terminators, [(terminator, bytes(4))])
         part = self.root / 'build/us/scene-fields/parts/asset_bank_0c.bin'
         stamp = part.stat().st_mtime_ns; scenes.build_parts(self.root)
         self.assertEqual(part.stat().st_mtime_ns, stamp)
@@ -116,9 +125,14 @@ class SceneStructureBuildTests(unittest.TestCase):
                 unit, _ = targets.prepare_scene_structure_object(self.rom, self.expected, output=self.root / 'report', family=family)
                 ranges += unit['rom_ranges']
                 self.assertEqual(unit['report_data_bytes'], sum(len(b) for _, b in inputs.encoded(self.directory, self.expected, self.payload, family)))
+            unit, _ = targets.prepare_scene_layout_object(self.rom, self.expected, output=self.root / 'report', family='cylinder-terminators')
+            self.assertEqual(unit['rom_ranges'], [[8 + self.cylinder_offset + 12, 8 + self.cylinder_offset + 16]])
+            self.assertEqual(unit['report_data_bytes'], 4); ranges += unit['rom_ranges']
             ranges.sort(); self.assertTrue(all(a[1] <= b[0] for a, b in zip(ranges, ranges[1:])))
             for at in (0, self.model_offset + 28, self.cylinder_offset + 12):
                 changed = bytearray(self.payload); changed[at] ^= 1
                 linked.write_bytes(object_file([('.data', 1, 3, changed)]))
                 with self.assertRaisesRegex(ValueError, 'candidate differs'):
                     targets.prepare_scene_structure_object(self.rom, self.expected, output=self.root / 'report', family='cylinders')
+                with self.assertRaisesRegex(ValueError, 'candidate differs'):
+                    targets.prepare_scene_layout_object(self.rom, self.expected, output=self.root / 'report', family='cylinder-terminators')

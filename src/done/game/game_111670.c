@@ -309,7 +309,7 @@ void func_150E4928(GameE4928State *arg0) {
 
 extern s32 D_800BE9E4;
 
-typedef struct {
+typedef struct Game111670Fader {
     u8 pad0[0x90];
     s32 f90;
     s16 f94;

@@ -6,7 +6,6 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_direct_call_singletons.md
  */
 
-extern f32 D_800A9D80;
 
 typedef struct Game1DBC60Packet {
     s32 field_00;
@@ -47,7 +46,7 @@ void *func_151AE7B0(void *arg0, f32 arg1, s16 arg2, u8 arg3, s32 arg4) {
     packet.field_14 = 0.0f;
     packet.field_18 = 0.0f;
     packet.field_1C = 0.0f;
-    packet.field_20 = D_800A9D80;
+    packet.field_20 = 15.400001f;
     packet.field_24 = arg1;
     if (temp_v0 != 0) {
         packet.field_28 = temp_v0;

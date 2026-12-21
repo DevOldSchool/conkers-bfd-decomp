@@ -69,7 +69,7 @@ typedef struct {
 } Game1A5440ActorData;
 
 /* Spark child: the spawn record lives at + 0x10. */
-typedef struct {
+typedef struct Game1A5440Actor {
     /* 0x00 */ u8 unk_00[0x10];
     /* 0x10 */ Game1A5440ActorData data;
     /* 0x48 */ s8 unk_48;

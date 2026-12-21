@@ -46,9 +46,12 @@ class MetadataCodecTests(unittest.TestCase):
 
 class MetadataBuildTests(unittest.TestCase):
     def setUp(self):
+        self.install(*fixture())
+
+    def install(self, records, original):
         temporary = tempfile.TemporaryDirectory(); self.addCleanup(temporary.cleanup)
         self.root = Path(temporary.name)
-        self.records, original = fixture()
+        self.records = records
         self.offset = metadata.mp3_assets.parse_mp3_cue_stream(original).trailing_offset
         self.original = original[:self.offset] + tag() + b'unknown tail'
         ranges, count, selected = build.codec.reviewed_ranges(self.original)
@@ -61,23 +64,33 @@ class MetadataBuildTests(unittest.TestCase):
         raw.write_bytes(self.original)
         metadata.initialize(self.root, self.original, self.expected)
         build.cues.initialize(self.root, self.original, self.expected)
+        # 'unknown tail' is deliberately unexplained; keep this fixture outside the residue inventory.
+        inventory = patch.object(build.residue, 'ENTRIES', ()); inventory.start(); self.addCleanup(inventory.stop)
         self.meta = self.root / metadata.input_directory(7)
         self.contract, self.record = metadata.reviewed_tag(self.original, self.expected)
 
     def test_composition_and_report_exclude_unknown_bits_fields_cues_and_tail(self):
+        # The report also regenerates the zero stuffing after the last granule
+        # and refuses nonzero alignment bits, so this stream ends the way real
+        # ones do: a shared byte, 32 unreachable zero bytes, 255 uncredited ones.
+        from test_mp3_stuffing import fixture as stuffing_fixture
+        self.install(*stuffing_fixture(coded=9, flush=0, cue_frame=0)[:2])
         packed, spans, hashes = build.packed_stream(self.directory, self.expected,
             include_partial=True, include_metadata=True)
         self.assertEqual(packed, self.original)
-        self.assertEqual(sum(len(data) for _, data in spans), 233+104)
+        self.assertEqual(sum(len(data) for _, data in spans), 414+104)
         self.assertEqual(len(hashes), 5)
         legacy = build.packed_stream(self.directory, self.expected, include_partial=True)
-        self.assertEqual(sum(len(data) for _, data in legacy[1]), 233)
+        self.assertEqual(sum(len(data) for _, data in legacy[1]), 414)
+        stuffed = build.packed_stream(self.directory, self.expected, include_partial=True, include_stuffing=True)
+        self.assertEqual(sum(len(data) for _, data in stuffed[1]), 414+33)
+        self.assertEqual(stuffed[2], legacy[2])  # the stuffing has no source of its own
         from test_objdiff_data_targets import object_file, targets
         linked = self.root / 'build/us/assets/audio/mp3/streams/0007.o'
         linked.parent.mkdir(parents=True); linked.write_bytes(object_file([('.data',1,3,packed)]))
         with patch.object(targets, 'ROOT', self.root):
             unit, _ = targets.prepare_mp3_spectral_stream(self.original, self.expected, output=self.root/'report')
-            self.assertEqual(unit['report_data_bytes'], 344)
+            self.assertEqual(unit['report_data_bytes'], 414+33+9+104)
             self.assertEqual(len(unit['source_inputs']), 7)
             for at in (self.offset+10, len(packed)-1):
                 changed = bytearray(packed); changed[at] ^= 1

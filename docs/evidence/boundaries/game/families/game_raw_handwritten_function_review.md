@@ -150,11 +150,18 @@ deferred with its candidate preserved rather than dropped for a refusal. These
 three need the verifier to resolve cross-span `.L` labels in GAME as it
 already does for main, or the target labels registered as entries.
 
+The verifier has since been extended that way. `func_150A3A70` and
+`func_150A3FC4` are classified in
+[US handwritten GAME routines: blocked and refused spans](game_blocked_handwritten_function_review.md);
+`func_150A43E0` remains deferred.
+
 ## Blocked members of the same units
 
-Six further members are `blocked`, not `raw_asm`, and were left untouched. The
-same scan shows handwritten markers in each; they can be classified directly
-from `blocked` when their blockers are reviewed.
+Six further members were `blocked`, not `raw_asm`, and this pass left them
+untouched. The same scan shows handwritten markers in each. They were read by
+hand afterwards in
+[US handwritten GAME routines: blocked and refused spans](game_blocked_handwritten_function_review.md),
+which classifies all six.
 
 | Function | Unit | Bytes | Markers seen (not reviewed by hand) |
 | --- | --- | ---: | --- |

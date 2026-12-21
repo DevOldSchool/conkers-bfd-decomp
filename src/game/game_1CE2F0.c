@@ -7,9 +7,6 @@
  *
  * TODO: Implement these source-unit functions:
  * - func_151A1010
- * - func_151A11E4
- * - func_151A26EC
- * - func_151A2C24
  *
  * Unmatched members use generated GLOBAL_ASM placeholders below.
  */
@@ -140,19 +137,38 @@ typedef struct Game1CE2F0SparkTrail {
     Game1CE2F0Ramp2 d;
 } Game1CE2F0SparkTrail;
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_151A11E4 CURRENT (654) */
+typedef struct Game1CE2F0SparkTrailEmit {
+    u8 *data;
+    s32 flags;
+    u8 unk_08[4];
+    s16 fieldC, delay;
+    s16 x, y, z;
+    s16 field16, field18;
+    u8 unk_1A[2];
+    s8 fracX, fracZ, fracY;
+    s8 unk_1F;
+    s16 field20, field22, field24, field26;
+    s16 scale;
+    s8 field2A;
+    u8 unk_2B;
+    u8 field2C, field2D, field2E;
+    s8 field2F, field30, field31, field32;
+    u8 unk_33;
+    u16 flags34;
+    u8 unk_36[2];
+} Game1CE2F0SparkTrailEmit;
+
 void func_151A11E4(Game1CE2F0SparkOwner *arg0) {
     Game1CE2F0SparkSource *src;
-    Game1CE2F0SparkEmit emit;
-    Game1CE2F0SparkTrail trail;
+    Game1CE2F0SparkTrailEmit emit;
+    Game1CE2F0SparkTrail motion;
     u8 a;
     u8 b;
     f32 cosA, sinA, cosB, sinB;
     f32 r;
     f32 x, z, y;
     s16 life;
-    f32 inverse;
-    f32 dx, dy, dz;
+    f32 inv;
     u8 *result;
 
     arg0->source.pending += arg0->source.rate * D_800BE9A4;
@@ -178,6 +194,7 @@ void func_151A11E4(Game1CE2F0SparkOwner *arg0) {
         emit.field26 = 0x7D0;
         emit.field24 = 0x7D0;
         do {
+            f32 dx, dy, dz;
             a = func_150ADA20() & 0xFF;
             b = func_150ADA20() & 0xFF;
             cosA = func_151423D8(a - 0x40);
@@ -196,42 +213,42 @@ void func_151A11E4(Game1CE2F0SparkOwner *arg0) {
             }
             emit.delay = func_150ADA20() % (src->delayRange + 1) + src->delayBase;
             life = func_150ADA20() % (src->lifeRange + 1) + src->lifeBase;
-            emit.scale = trail.a.base = trail.b.base = D_80090B60[0x1D8] * (0x100 / emit.delay);
-            trail.b.lim = emit.scale >> 1;
-            trail.a.lim = emit.scale - (emit.scale >> 2);
-            trail.a.mul = 0xFF / (emit.scale - trail.a.lim);
-            trail.b.mul = life / (emit.scale - trail.b.lim);
-            trail.c.lim = emit.scale >> 2;
-            trail.c.mul = 0xFF / trail.c.lim;
-            trail.d.lim = emit.scale >> 1;
-            trail.d.mul = life / trail.d.lim;
-            emit.pos[0] = src->x;
-            emit.pos[1] = src->y;
-            emit.pos[2] = src->z;
-            emit.frac[0] = (s32)(src->x * 256.0f);
-            emit.frac[2] = (s32)(src->y * 256.0f);
-            emit.frac[1] = (s32)(src->z * 256.0f);
-            trail.steps = trail.b.lim;
-            inverse = 1.0f / trail.b.lim;
-            dx = (x - src->x) * inverse;
-            dy = (y - src->y) * inverse;
-            dz = (z - src->z) * inverse;
-            trail.velocity[0] = dx;
-            trail.velocity[1] = dy;
-            trail.velocity[2] = dz;
-            trail.frac[0] = (s32)(dx * 256.0f) & 0xFF;
-            trail.frac[1] = (s32)(dy * 256.0f) & 0xFF;
-            trail.frac[2] = (s32)(dz * 256.0f) & 0xFF;
+            emit.scale = D_80090B60[0x1D8] * (0x100 / emit.delay);
+            motion.a.base = emit.scale;
+            motion.b.base = emit.scale;
+            motion.b.lim = motion.b.base >> 1;
+            motion.a.lim = motion.a.base - (motion.a.base >> 2);
+            motion.a.mul = 0xFF / (motion.a.base - motion.a.lim);
+            motion.b.mul = life / (motion.b.base - motion.b.lim);
+            motion.c.lim = emit.scale >> 2;
+            motion.c.mul = 0xFF / motion.c.lim;
+            motion.d.lim = emit.scale >> 1;
+            motion.d.mul = life / motion.d.lim;
+            emit.x = src->x;
+            emit.y = src->y;
+            emit.z = src->z;
+            emit.fracX = (s32)(src->x * 256.0f) & 0xFF;
+            emit.fracY = (s32)(src->y * 256.0f) & 0xFF;
+            emit.fracZ = (s32)(src->z * 256.0f) & 0xFF;
+            motion.steps = motion.d.lim;
+            inv = 1.0f / motion.d.lim;
+            dx = (x - src->x) * inv;
+            dy = (y - src->y) * inv;
+            dz = (z - src->z) * inv;
+            motion.velocity[0] = dx;
+            motion.velocity[1] = dy;
+            motion.velocity[2] = dz;
+            motion.frac[0] = (s32)(dx * 256.0f) & 0xFF;
+            motion.frac[1] = (s32)(dy * 256.0f) & 0xFF;
+            motion.frac[2] = (s32)(dz * 256.0f) & 0xFF;
             result = func_15167D84(&emit, 0, 0x22, -1, arg0->mode, arg0->group);
             if (result != NULL) {
-                func_10022EC0(result + 0x50, &trail, sizeof(trail));
+                func_10022EC0(result + 0x50, &motion, sizeof(motion));
             }
             src->pending -= 1.0f;
         } while (src->pending > 1.0f);
     }
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_151A11E4 */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_1CE2F0/func_151A11E4.s")
 extern s32 D_800BE9E4;
 
 void func_151A175C(u8 *arg0) {
@@ -611,7 +628,113 @@ void func_151A25E0(u8 *arg0) {
     *(s8 *)((u8 *)arg0 + 0x41) = temp_lo_3;
     *(s8 *)((u8 *)arg0 + 0x40) = temp_lo_3;
 }
-#pragma GLOBAL_ASM("asm/nonmatchings/game_1CE2F0/func_151A26EC.s")
+typedef struct Game1CE2F0Particle {
+    s32 flags;
+    s32 field4;
+    s16 kind;
+    s16 duration;
+    s32 fieldC;
+    s32 field10;
+    u8 color0[4];
+    u8 color1[4];
+    u8 field1C;
+    u8 field1D;
+    s16 fadeSteps;
+    s16 fadeRate;
+    s16 field22;
+    f32 field24;
+    f32 size0;
+    f32 size1;
+    Vec3f position;
+    Vec3f velocity;
+    Vec3f direction;
+    f32 field54;
+    s32 flags58;
+    u8 unk_5C[4];
+    u8 field60;
+    u8 field61;
+    u8 field62;
+    s8 field63;
+    s8 field64;
+    u8 field65;
+    u8 unk_66[0xA];
+} Game1CE2F0Particle;
+
+typedef struct Game1CE2F0ParticleTrack {
+    s16 threshold;
+    s16 multiplier;
+    s16 current;
+    s8 callbackIndex;
+} Game1CE2F0ParticleTrack;
+
+typedef struct Game1CE2F0ParticleMotion {
+    f32 drag;
+    Game1CE2F0ParticleTrack track;
+} Game1CE2F0ParticleMotion;
+
+void *func_15130374(void *, u8, s32, u8, s32);
+
+s32 func_151A26EC(Vec3f *position, Vec3f *velocity, Vec3f *direction, f32 drag,
+                  f32 field54, f32 size, s16 duration, u8 alpha, s16 fadeSteps,
+                  s16 trackSteps, s16 trackCurrent, s8 callbackIndex, u8 red,
+                  u8 green, u8 blue, u8 mode, s32 arg16) {
+    Game1CE2F0ParticleMotion motion;
+    u8 *result;
+    Game1CE2F0Particle packet;
+
+    if (fadeSteps <= 0) {
+        fadeSteps = 1;
+    }
+    if (trackSteps <= 0) {
+        trackSteps = 1;
+    }
+    motion.drag = drag;
+    motion.track.threshold = trackSteps;
+    motion.track.multiplier = 0xFF / trackSteps;
+    packet.fadeSteps = fadeSteps;
+    packet.fadeRate = 0xFF / fadeSteps;
+    motion.track.current = trackCurrent;
+    motion.track.callbackIndex = callbackIndex;
+    packet.field1D = 0x27;
+    packet.kind = 0x5203;
+    packet.flags = 0x200005;
+    packet.field4 = 0;
+    packet.duration = duration;
+    packet.fieldC = 0;
+    packet.field10 = 0;
+    packet.color0[0] = red;
+    packet.color0[1] = green;
+    packet.color0[2] = blue;
+    packet.color0[3] = 0xFF;
+    packet.color1[0] = 0xFF;
+    packet.color1[1] = 0xFF;
+    packet.color1[2] = 0xFF;
+    packet.color1[3] = alpha;
+    packet.field1C = 0xFF;
+    packet.size0 = packet.size1 = size;
+    packet.position = *position;
+    packet.velocity = *velocity;
+    packet.direction = *direction;
+    packet.field22 = 1;
+    packet.field54 = field54;
+    packet.field24 = 1.0f;
+    packet.flags58 = ((func_150ADA20() & 1) ? 0x40 : 0) |
+                     (((func_150ADA20() & 1) ? 0x80 : 0) | 7) |
+                     0x200 | 0x1000 | 0x4000 | 0x8000 | 0x800000;
+    packet.field60 = 7;
+    packet.field61 = 2;
+    packet.field62 = 0x11;
+    packet.field63 = -1;
+    packet.field64 = -1;
+    packet.field65 = 2;
+    result = func_15130374(&packet, 1, 0x10, mode, arg16);
+    if (result != NULL) {
+        /* The ROM copies 8 bytes from the drag field, overlapping the track copy. */
+        func_10022EC0(result + 0xA8, &motion, 8);
+        func_10022EC0(result + 0xB0, &motion.track, sizeof(motion.track));
+    }
+    return 0;
+}
 extern u8 D_800BE616;
 s32 func_1513170C(u8 *, s32);
 
@@ -636,41 +759,101 @@ void func_151A2960(u8 *arg0, s32 arg1) {
     }
     func_1513170C(arg0, arg1);
 }
-extern void func_151A2C24(s32, s32, s32, s32, f32, f32, f32, s32,
-    f32, f32, f32, f32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
-void func_151A2A14(s32 arg0, s16 arg1, s16 arg2, f32 arg3, f32 arg4, f32 arg5, s32 arg6,
+void func_151A2C24(Vec3f *, Vec3f *, s16, s16, f32, f32, f32, s32,
+    f32, f32, f32, f32, s16, s16, s16, s16, s16, s16, s8, u8, s32, u8);
+void func_151A2A14(Vec3f *arg0, s16 arg1, s16 arg2, f32 arg3, f32 arg4, f32 arg5, s32 arg6,
     f32 arg7, f32 arg8, f32 arg9, f32 arg10, s16 arg11, s16 arg12, s16 arg13,
     s16 arg14, s16 arg15, s16 arg16, s8 arg17, u8 arg18, s32 arg19) {
-    func_151A2C24(arg0, 0, (s32)arg1, (s32)arg2, arg3, arg4, arg5, arg6,
-        arg7, arg8, arg9, arg10, (s32)arg11, (s32)arg12, (s32)arg13,
-        (s32)arg14, (s32)arg15, (s32)arg16, (s32)arg17, (s32)arg18, arg19, 1);
+    func_151A2C24(arg0, NULL, arg1, arg2, arg3, arg4, arg5, arg6,
+        arg7, arg8, arg9, arg10, arg11, arg12, arg13,
+        arg14, arg15, arg16, arg17, arg18, arg19, 1);
 }
-extern void func_151A2C24(s32, s32, s32, s32, f32, f32, f32, s32,
-    f32, f32, f32, f32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
 
 void func_151A2AD4(Vec3f *arg0, Vec3f *arg1, f32 arg2, f32 arg3, s32 arg4,
     f32 arg5, f32 arg6, f32 arg7, f32 arg8, s16 arg9, s16 arg10,
     s16 arg11, s16 arg12, s16 arg13, s16 arg14, s8 arg15, u8 arg16,
     s32 arg17) {
-    func_151A2C24((s32)arg0, (s32)arg1, 0, 0, 0.0f, arg2, arg3, arg4,
+    func_151A2C24(arg0, arg1, 0, 0, 0.0f, arg2, arg3, arg4,
         arg5, arg6, arg7, arg8, arg9, arg10, arg11, arg12, arg13,
         arg14, arg15, arg16, arg17, 0);
 }
-void func_151A2B84(void *arg0, s32 arg1, s32 arg2, s32 arg3, f32 arg4, void *arg5) {
+/* One event-function type for the emitter callbacks: func_151A2C24 calls
+   either through a single jalr with A1/A2 halfwords and A3 float bits. */
+typedef void (*Game1CE2F0EmitFunc)(Vec3f *, s16, s16, f32, f32, Vec3f *);
+
+void func_151A2B84(Vec3f *arg0, s16 arg1, s16 arg2, f32 arg3, f32 arg4, Vec3f *arg5) {
     f32 temp_fv0;
 
     temp_fv0 = 1.0f - arg4;
-    *(f32 *)((u8 *)arg5 + 0) = (f32) (*(f32 *)((u8 *)arg0 + 0) * temp_fv0);
-    *(f32 *)((u8 *)arg5 + 4) = (f32) (*(f32 *)((u8 *)arg0 + 4) * temp_fv0);
-    *(f32 *)((u8 *)arg5 + 8) = (f32) (*(f32 *)((u8 *)arg0 + 8) * temp_fv0);
+    arg5->x = arg0->x * temp_fv0;
+    arg5->y = arg0->y * temp_fv0;
+    arg5->z = arg0->z * temp_fv0;
 }
 /* Call context: func_15143794: unique active project prototype */
 void func_15143794(s16, s16, f32, void *);
 
-void func_151A2BD0(s32 arg0, s16 arg1, s16 arg2, f32 arg3, f32 arg4, void *arg5) {
+void func_151A2BD0(Vec3f *arg0, s16 arg1, s16 arg2, f32 arg3, f32 arg4, Vec3f *arg5) {
     func_15143794(arg1, arg2, (1.0f - arg4) * arg3, arg5);
 }
-#pragma GLOBAL_ASM("asm/nonmatchings/game_1CE2F0/func_151A2C24.s")
+typedef struct Game1CE2F0EmitColors {
+    u8 rgb[4][3];
+} Game1CE2F0EmitColors;
+
+extern Game1CE2F0EmitColors D_8008F8E8;
+
+void func_151A2C24(Vec3f *position, Vec3f *origin, s16 arg2, s16 arg3, f32 arg4,
+    f32 arg5, f32 arg6, s32 count, f32 speed, f32 arg9, f32 arg10, f32 arg11,
+    s16 lifeBase, s16 lifeRange, s16 arg14, s16 arg15, s16 arg16, s16 arg17,
+    s8 eventIndex, u8 owner, s32 list, u8 useAngles) {
+    s16 minLife;
+    u32 randA;
+    u32 randB;
+    Game1CE2F0EmitFunc emit;
+    Vec3f angles;
+    Vec3f offset;
+    s32 pick;
+    Game1CE2F0EmitColors colors;
+    f32 t;
+    f32 step;
+    f32 roll;
+
+    if (useAngles == 0) {
+        emit = func_151A2B84;
+    } else {
+        emit = func_151A2BD0;
+    }
+    if (arg16 < arg17) {
+        minLife = arg16;
+    } else {
+        minLife = arg17;
+    }
+    t = 0.0f;
+    step = 1.0f / count;
+    while (count != 0) {
+        s16 life;
+        life = (func_150ADA20() % (u32)(lifeRange + 1)) + lifeBase;
+        randA = func_150ADA20();
+        randB = func_150ADA20();
+        roll = func_150ADA68();
+        func_15143794(randA & 0xFF, randB & 0xFF, roll * speed, &angles);
+        emit(origin, arg2, arg3, arg4, t, &offset);
+        colors = D_8008F8E8;
+        pick = func_150ADA20() & 3;
+        roll = func_150ADA68();
+        randA = func_150ADA20();
+        if (func_150ADA68() < 0.0802f) {
+            randB = 0x19;
+        } else {
+            randB = -1;
+        }
+        func_151A26EC(position, &angles, &offset, arg9, (roll * arg11) + arg10,
+            (arg6 * t) + arg5, life + minLife, (randA % (u32)(arg15 + 1)) + arg14,
+            arg16, arg17, randB, eventIndex, colors.rgb[pick][0], colors.rgb[pick][1],
+            colors.rgb[pick][2], owner, list);
+        t += step;
+        count--;
+    }
+}
 
 typedef struct Game1CE2F0EmitterParticle {
     s32 field0;
@@ -783,3 +966,17 @@ void func_151A2F0C(Game1CE2F0EmitterOwner *arg0) {
     descriptor.fields70[3] = -1;
     func_15152B38(&descriptor, (s32) arg0->fieldC, (s32) arg0->field1, arg0);
 }
+
+/*
+ * This unit's complete .data section, 0x8008F8E0-0x8008F8F4 plus end-of-object
+ * padding to 0x8008F900: the callback table indexed by the state byte at 0xB6
+ * and the four colours func_151A2C24 picks from.
+ * Evidence: docs/evidence/data-layout/game_unit_data.md
+ */
+void (*D_8008F8E0[])(u8 *) = {
+    (void (*)(u8 *))func_151A2F0C,
+    (void (*)(u8 *))func_151A3150,
+};
+Game1CE2F0EmitColors D_8008F8E8 = {
+    { { 0x00, 0x00, 0x00 }, { 0x59, 0x00, 0x00 }, { 0xFF, 0xFF, 0xFF }, { 0x80, 0x80, 0x80 } },
+};

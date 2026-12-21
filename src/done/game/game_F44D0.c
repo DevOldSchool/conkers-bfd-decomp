@@ -7,7 +7,6 @@
  */
 
 void *func_15134DAC(void *, s32);
-extern f32 D_800A0490;
 
 void func_150C7020(u8 *arg0, s16 arg1, s32 arg2, s32 arg3) {
     struct {
@@ -54,7 +53,7 @@ void func_150C7020(u8 *arg0, s16 arg1, s32 arg2, s32 arg3) {
         effect.z1 = 34.0f;
         effect.x0 = 2.0f;
         effect.x1 = -15.0f;
-        effect.scale = D_800A0490;
+        effect.scale = 0.47200003f;
         if (arg1 != 0) {
             effect.duration = arg1;
             effect.enabled = 2;

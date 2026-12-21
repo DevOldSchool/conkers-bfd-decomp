@@ -8,13 +8,13 @@ import zlib
 try:
     from scripts import asset_inputs, model_assets, rzip_archive, route_codec as codec, texture_build
     from scripts.build_files import write_if_changed
-    from scripts import asset_receipts, bank_index_inputs
+    from scripts import asset_receipts, bank_index_inputs, navigation_variant_inputs
     from scripts.model_character_alpha import checked_spans
     from scripts.profile_config import load_profile
 except ModuleNotFoundError:
     import asset_inputs, model_assets, rzip_archive, route_codec as codec, texture_build
     from build_files import write_if_changed
-    import asset_receipts, bank_index_inputs
+    import asset_receipts, bank_index_inputs, navigation_variant_inputs
     from model_character_alpha import checked_spans
     from profile_config import load_profile
 
@@ -60,6 +60,7 @@ def part_name(bank):
 
 
 def verify_consumers(game, layout):
+    navigation_variant_inputs.verify_consumers(game.code, layout['game_vram'])
     return {'code': checked_spans(game.code, layout['game_vram'], CODE_SPANS)}
 
 
@@ -149,7 +150,7 @@ def input_error(directory, expected, reason):
                       f'./conker route-assets recover --bank {expected["bank"]:02X} to back up this folder and restore reviewed routes.')
 
 
-def input_hashes(directory, expected, *, include_directory=False):
+def input_hashes(directory, expected, *, include_directory=False, include_variants=False):
     try:
         hashes = asset_inputs.manifest_hashes(directory, expected,
             ('manifest.json', 'backing.bin', 'routes.json'), 'route bank')
@@ -157,13 +158,15 @@ def input_hashes(directory, expected, *, include_directory=False):
             raise ValueError('route backing changed; restore it before reconstruction')
         if include_directory:
             hashes.update(bank_index_inputs.input_hashes(directory, expected, (directory / 'backing.bin').read_bytes()))
+        if include_variants and expected['bank'] == navigation_variant_inputs.BANK:
+            hashes.update(navigation_variant_inputs.input_hashes(directory, expected, (directory / 'backing.bin').read_bytes()))
         return hashes
     except (OSError, ValueError) as error:
         raise input_error(directory, expected, str(error)) from error
 
 
-def packed_bank(directory, expected, *, include_directory=False):
-    before = input_hashes(directory, expected, include_directory=include_directory)
+def packed_bank(directory, expected, *, include_directory=False, include_variants=False):
+    before = input_hashes(directory, expected, include_directory=include_directory, include_variants=include_variants)
     try:
         packed = bytearray((directory / 'backing.bin').read_bytes())
         records = json.loads((directory / 'routes.json').read_text())
@@ -188,11 +191,14 @@ def packed_bank(directory, expected, *, include_directory=False):
         if include_directory:
             for offset, payload in bank_index_inputs.encoded(directory, expected, (directory / 'backing.bin').read_bytes()):
                 packed[offset:offset + len(payload)] = payload
+        if include_variants and expected['bank'] == navigation_variant_inputs.BANK:
+            for offset, payload in navigation_variant_inputs.encoded(directory, expected, (directory / 'backing.bin').read_bytes()):
+                packed[offset:offset + len(payload)] = payload
         if sha256(packed) != expected['original_sha256']:
             raise ValueError('routes no longer reconstruct original storage')
     except (OSError, ValueError) as error:
         raise input_error(directory, expected, str(error)) from error
-    if input_hashes(directory, expected, include_directory=include_directory) != before:
+    if input_hashes(directory, expected, include_directory=include_directory, include_variants=include_variants) != before:
         raise ValueError('route inputs changed during packing')
     return bytes(packed), spans, before
 
@@ -204,7 +210,7 @@ def recover_inputs(bank, root=ROOT):
     return {'input_directory': str(root / input_directory(bank)), 'backup_directory': backup}
 
 
-def build_parts(bank, root=ROOT, *, include_directory=False):
+def build_parts(bank, root=ROOT, *, include_directory=False, include_variants=False):
     rom, expected, decoded = reviewed_bank(bank, root)
     directory = root / input_directory(bank)
     if not directory.exists():
@@ -212,10 +218,13 @@ def build_parts(bank, root=ROOT, *, include_directory=False):
     if include_directory:
         input_hashes(directory, expected)
         bank_index_inputs.ensure_inputs(directory, expected, rom[expected['rom_start']:expected['rom_end']])
-    packed, spans, hashes = packed_bank(directory, expected, include_directory=include_directory)
+    if include_variants and bank == navigation_variant_inputs.BANK:
+        input_hashes(directory, expected, include_directory=include_directory)
+        navigation_variant_inputs.ensure_inputs(directory, expected, rom[expected['rom_start']:expected['rom_end']])
+    packed, spans, hashes = packed_bank(directory, expected, include_directory=include_directory, include_variants=include_variants)
     if packed != rom[expected['rom_start']:expected['rom_end']]:
         raise ValueError('route candidate differs from independent original ROM')
-    if input_hashes(directory, expected, include_directory=include_directory) != hashes:
+    if input_hashes(directory, expected, include_directory=include_directory, include_variants=include_variants) != hashes:
         raise ValueError('route inputs changed during batch packing')
     write_if_changed(root / 'build/us/routes/parts' / (part_name(bank) + '.bin'), packed)
     asset_receipts.write(root, 'routes', __file__, {part_name(bank): asset_receipts.part_record(
@@ -240,7 +249,7 @@ def main(argv=None):
             print(json.dumps(recover_inputs(int(args.bank, 16)), indent=2))
         else:
             for bank in (int(args.bank, 16),) if args.bank else BANKS:
-                proof = build_parts(bank, include_directory=True)
+                proof = build_parts(bank, include_directory=True, include_variants=True)
                 print(f"Verified route bank {bank:02X}: {proof['rebuilt_bytes']} ROM bytes")
     except (OSError, ValueError) as error:
         parser.exit(2, f'error: {error}\n')
