@@ -4690,7 +4690,7 @@ extern f32 D_80099680;
 extern f32 D_80099684;
 extern f32 D_80099688;
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_1505F298 CURRENT (9222) */
+#if 0 /* CONKER_DEFERRED_CANDIDATE func_1505F298 CURRENT (4510) */
 void func_1505F298(Game83300Actor *actor, Game83300Input *input) {
     s32 anim;
     s32 sound;

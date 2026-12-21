@@ -10662,6 +10662,12 @@
       "symbol": "func_1505F188"
     },
     {
+      "deferred": {
+        "candidate_preserved": true,
+        "current_score": 4510,
+        "reason": "Restored Round-42 candidate from feature/p10-1505f298@0e53cecd60 (scored 9222 in its own context). U4: CURRENT 9222; head matches; left: constant 1 coloured in t3 in the ROM (temporary shift), D_800CBFA8 alias reloc. See build/us/manual-attempts/func_1505F298/NOTES.md",
+        "recorded_revision": "working-tree"
+      },
       "overlay": "game",
       "regions": {
         "us": {
