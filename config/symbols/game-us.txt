@@ -302,3 +302,4 @@ func_1503EB70 = 0x1503EB70; // type:func size:0x8
 func_1507DB34 = 0x1507DB34; // type:func size:0x8
 func_1507DB3C = 0x1507DB3C; // type:func size:0x8
 func_151EF000 = 0x151EF000; // type:func size:0x40
+func_150AE2A0 = 0x150AE2A0; // type:func size:0xBC

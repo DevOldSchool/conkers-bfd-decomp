@@ -17,10 +17,6 @@
 
 #pragma GLOBAL_ASM("asm/nonmatchings/game_D0F20/func_150A3A70.s")
 #pragma GLOBAL_ASM("asm/nonmatchings/game_D0F20/func_150A3FC4.s")
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_150A43E0 CURRENT (7000) */
-void func_150A43E0(s32 arg0, s32 arg1, s32 arg2, void *arg3) {
-}
-#endif /* CONKER_DEFERRED_CANDIDATE func_150A43E0 */
 #pragma GLOBAL_ASM("asm/nonmatchings/game_D0F20/func_150A43E0.s")
 #pragma GLOBAL_ASM("asm/nonmatchings/game_D0F20/func_150A44F0.s")
 #pragma GLOBAL_ASM("asm/nonmatchings/game_D0F20/func_150A4B04.s")
