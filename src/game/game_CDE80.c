@@ -321,8 +321,8 @@ void func_151AE06C(struct127 *, void *);
 
 struct GameA25D4Event;
 void func_150A25D4(struct GameA25D4Event *, struct127 *, s32, s64);
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_150A11C4 CURRENT (435) */
 #define ZONE (&((GameCDE80Zone *)D_800D3098)[i])
+#if 0 /* CONKER_DEFERRED_CANDIDATE func_150A11C4 CURRENT (435) */
 void func_150A11C4(struct127 *arg0) {
     u32 i;
     u32 base;
@@ -583,9 +583,9 @@ void func_150A11C4(struct127 *arg0) {
         prevBits = func_10026800(prevBits, 1);
     }
 }
-#undef ZONE
 #endif /* CONKER_DEFERRED_CANDIDATE func_150A11C4 */
 #pragma GLOBAL_ASM("asm/nonmatchings/game_CDE80/func_150A11C4.s")
+#undef ZONE
 
 s32 func_150AD960(s32, s32, s32, s32);
 extern f32 D_8009F644;

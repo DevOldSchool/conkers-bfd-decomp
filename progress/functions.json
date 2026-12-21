@@ -46944,6 +46944,12 @@
       "symbol": "func_150A104C"
     },
     {
+      "deferred": {
+        "candidate_preserved": true,
+        "current_score": 435,
+        "reason": "Restored Round-42 candidate from feature/p8-150a11c4@ac1845fbd1 (scored 435 in its own context). W2 pass CURRENT 435-class: truthy mode test, rider reload; left: (u32) angle conversion register (v1 + copy in the reference) and the immune block delay slots",
+        "recorded_revision": "working-tree"
+      },
       "overlay": "game",
       "regions": {
         "us": {
