@@ -76386,6 +76386,12 @@
       "symbol": "func_151DF1BC"
     },
     {
+      "deferred": {
+        "candidate_preserved": true,
+        "current_score": 18592,
+        "reason": "Restored Round-42 candidate from feature/p5-151df574@2c624951e4 (scored 18592 in its own context). p5 first candidate (18592): control flow and named homes follow the reference (again/i/j/sound/previous/fade/list[24]/rows positions); left: register colouring, 3 named words below rows, D_8008FF08 colour reads",
+        "recorded_revision": "working-tree"
+      },
       "overlay": "game",
       "regions": {
         "us": {
