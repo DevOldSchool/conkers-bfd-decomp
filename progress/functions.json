@@ -65425,6 +65425,12 @@
       "symbol": "func_15097A8C"
     },
     {
+      "deferred": {
+        "candidate_preserved": true,
+        "current_score": 11761,
+        "reason": "Restored Round-42 candidate from feature/p10-15099c14@21ff6db827 (scored 11761 in its own context). round-42 p10 X3: CURRENT 11761 (needs ASSERT(SIZEOF(.game_rodata_c4dc0) == 0x4F0) while live). E7 value now single-register but in a0 not v1 (one-register shift through arg2 t3->t4); D0 30000-in-v1 not reproduced. See build/us/manual-attempts/p10-15099C14",
+        "recorded_revision": "working-tree"
+      },
       "overlay": "game",
       "regions": {
         "us": {
