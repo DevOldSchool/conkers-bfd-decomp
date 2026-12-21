@@ -147,7 +147,7 @@ if [[ -s "$out/base/failed" ]]; then
     cat "$out/base/failed" >&2
     # a missing GLOBAL_ASM .s input is a missing build step, not a C problem
     if while read -r unit; do cat "$out/base/$unit.log"; done < "$out/base/failed" \
-        | grep -E "No such file or directory" | grep -q -E "\.s([^A-Za-z0-9_]|$)"; then
+        | grep -E "Cannot open file GLOBAL_ASM:|No such file or directory" | grep -q -E "\.s([^A-Za-z0-9_]|$)"; then
         echo "a GLOBAL_ASM input is missing: run ./conker game-build (or ./conker build) first" >&2
     fi
     exit 1
