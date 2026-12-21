@@ -31308,8 +31308,8 @@
     {
       "deferred": {
         "candidate_preserved": true,
-        "current_score": 70293,
-        "reason": "Restored Round-42 candidate from feature/p10-150918ec@f3290b86ef (scored 76596 in its own context). p10 HH5: 76808 -> 76596. 0xFC words as gDPSetCombineMode(G_CC_PRIMITIVE, G_CC_PRIMITIVE) and two gDPSetCombineLERP (TEXEL0 x ENVIRONMENT both cycles; 1 x ENVIRONMENT then COMBINED with PRIMITIVE alpha); names for the marker loop. Left: 0xEF SetOtherMode words (macro form scored worse), remaining m2c names, loop shapes, D_800873B0 ownership, jump-table rodata.",
+        "current_score": 48668,
+        "reason": "Score-reduction pass (70293 -> 48668): declaration order and block-scoped temporaries give the reference 0x278 frame and slot homes; display-list parameter used as the cursor, D_80087270[player] indexed directly, one s32 player counter, s3 temporaries merged as in the ROM registers, single D_800E0BD8->unk20[idx] dereference, gDPSetOtherMode/gDPFillRectangle for the raw 0xEF/0xF6 words, marker initialised before the minimap loop; generic m2c locals are shared across sections where the reference registers coincide; residual is register pressure in the first two per-player loops (0xF5180000 kept in a saved register, var_s2 in t0)",
         "recorded_revision": "working-tree"
       },
       "overlay": "game",
@@ -40532,8 +40532,8 @@
     {
       "deferred": {
         "candidate_preserved": true,
-        "current_score": 199814,
-        "reason": "Restored Round-42 candidate from feature/p10-150265cc@b0cf71c6ac (scored 199954 in its own context). out-parameter pass CURRENT 199954: probe/target/point vectors, handle and ground out-parameters typed; left: m2c field-read temporaries (inlining them costs), role names, view casts, rodata layout",
+        "current_score": 126685,
+        "reason": "Score-reduction pass (199814 -> 126685): frame now 0x750 like the reference, so parameter offsets line up; arg0->type CSE'd instead of a local, spill-named m2c temporaries inlined, switch-top locals moved into their case blocks in ROM home order, misread arg0->type = arg8 spills and unkspXXX half reads removed, typed packets/Vec3f; some added locals and two padded structs (Game50D80ShardOrigin, Game50D80GroundHit) are sized from stack gaps; residual: spills one word off (0xE4 vs 0xE0), an extra temp home in switch 5 case 2, dispatch-chain bnel/bne and ~330 register-only lines",
         "recorded_revision": "working-tree"
       },
       "overlay": "game",
@@ -51925,8 +51925,8 @@
     {
       "deferred": {
         "candidate_preserved": true,
-        "current_score": 30615,
-        "reason": "Restored Round-42 candidate from feature/p11-15186794@980add033d (scored 30615 in its own context). p11 X5: 31380 -> 30615. Both G_VTX patch sites write w0 before w1 (pending->words.w0 = ...; pending->words.w1 = (u32)(vtx - batch);): 31175 / 31135 alone, 30615 together. No gain: D_800DF090 + view (frame 0x130, 32177), reuse vp for the viewport (32226), records + j - 2, D_800DE028 compound forms, lo/hi order, total/vtx order, gdl = cursor + 1.",
+        "current_score": 16249,
+        "reason": "Score-reduction pass (30615 -> 16249): gdl-based packet emission with GBI macros for the header packets (gDPLoadTextureBlock 64x64 I8 clamp), D_800CC2D0[i] indexing instead of an actor pointer, split continue chain, signed j, index loop over ends, nested func_1518652C argument and D_800C48F0 typed as its owner declares it; frame 0x138 matches; residual is register allocation (actor pointer reload from 0x74, n spill, fp for &D_8008D3E0)",
         "recorded_revision": "working-tree"
       },
       "overlay": "game",
@@ -60699,8 +60699,8 @@
     {
       "deferred": {
         "candidate_preserved": true,
-        "current_score": 61017,
-        "reason": "Restored Round-42 candidate from feature/p9-150417ac@6c42227c41 (scored 61017 in its own context). round-42 p9 first draft: probe/finish 61017 (finish needs ASSERT(SIZEOF(.game_rodata_6ea90) == 0xD4) while live: jtbl + two pi/128 literals follow the 0x60 glyph rodata, words verified); reference homes mapped (glyph, sprite, state 0x14, frame, w/h/prev, i, colours, phase/wobble/pulse, font/plain/start, lift/kind/size/advance) but it has ~22 more named words low in the frame; see build/us/manual-a",
+        "current_score": 22205,
+        "reason": "Score-reduction pass (61017 -> 22205): gbi.h (F3DEX_GBI_2) supplies MIN/MAX and the display-list macros whose block-scoped packet locals restore the 0x1B8 frame; in-place x/y, text[i] indexing, direct gdl assignment, overflow path returns the loop-top gdl, D_800CBD58..5B colour bytes as separate u8 globals, 0x14-byte sprite state (frame evidence only); residual is a saved-register shift (reference keeps &D_800CBD5A in fp) and sx/sy float spills",
         "recorded_revision": "working-tree"
       },
       "overlay": "game",
@@ -77345,8 +77345,8 @@
     {
       "deferred": {
         "candidate_preserved": true,
-        "current_score": 25604,
-        "reason": "Restored Round-42 candidate from feature/p5-151e565c@bed916437a (scored 26845 in its own context). pass 5 first typed candidate (26845): full logic of both branches (team ranking and free-for-all); candidate code is 0xCC bytes longer than the reference and frame 0xD0 vs 0xC0; needs a second pass on loop shapes and named homes",
+        "current_score": 7495,
+        "reason": "Score-reduction pass (25604 -> 7495): bounding the loops with D_8008FD8C instead of a cached count, s32 result/s8 present, matching local order, i + column indexing and the per-team loop fix the 0xC0 frame and homes; residual is mostly callee-saved register choice (i in s2 vs s1) plus small scheduling differences",
         "recorded_revision": "working-tree"
       },
       "overlay": "game",

@@ -1021,7 +1021,7 @@ typedef struct GameBC510Score {
 
 typedef struct GameBC510Track {
     u8 pad00[0x20];
-    s32 unk20;
+    s32 unk20[4];
 } GameBC510Track;
 
 typedef struct GameBC510Lap {
@@ -1031,7 +1031,7 @@ typedef struct GameBC510Lap {
 
 s32 func_150859AC(s16, s16);
 extern s32 D_80082FA0;
-extern s8 D_80087270;
+extern s8 D_80087270[];
 extern GameBC510Score *D_800872A0;
 extern s8 D_8008FD8C;
 extern s8 D_8008FD90;
@@ -1042,7 +1042,7 @@ extern u8 D_8009DCE8[], D_8009DCEC[], D_8009DCF4[], D_8009DCF8[];
 extern f32 D_8009DE6C, D_8009DE70, D_8009DE74, D_8009DE78;
 extern u8 D_800BEAC1;
 extern s8 D_800E0AC0[];
-extern GameBC510Track **D_800E0BD8;
+extern GameBC510Track *D_800E0BD8;
 extern s8 D_800E0BE7;
 extern u8 D_CF1[], D_CF2[], D_D13[], D_D14[];
 extern Gfx D_80087390[];
@@ -1055,91 +1055,53 @@ extern u8 D_800873B4[], D_800873BC[], D_800873C4[], D_800873C8[];
  * unit defines D_800873B0; a live build must drop it) and the jump-table rodata ranges (jtbl_8009DD4C,
  * jtbl_8009DE30).
  */
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_150918EC CURRENT (70293) */
-GameBC510Command *func_150918EC(GameBC510Command *arg0) {
-    s16 rows[33];
-    s32 scale;
-    u8 flags[4] = { 0, 0, 0, 0 };
-    s32 sp68;
-    s32 i;
-    s32 viewWidth;
-    s32 rowShift;
-    s32 sp21C;
-    u8 textured;
-    u8 loaded;
-    u8 meters;
-    s8 flash;
-    s32 barSize;
-    GameBC510Player *other;
-    u8 *mapTexture;
-    GameBC510Player *markerActor;
-    f32 temp_fv0;
-    f32 mapScale;
-    s16 temp_t0_2;
-    s16 temp_t1_2;
-    s16 temp_t9_6;
-    s16 marker;
-    s16 var_s3_5;
-    s16 player;
-    GameBC510Command *temp_v1;
-    u8 *var_a0_3;
-    GameBC510Command *dl;
-    s32 temp_a2_5;
-    s32 temp_ft2;
-    s32 temp_ft3_2;
-    s32 temp_lo;
-    s32 temp_s1;
+#if 0 /* CONKER_DEFERRED_CANDIDATE func_150918EC CURRENT (48668) */
+GameBC510Command *func_150918EC(GameBC510Command *dl) {
+    s32 var_a3;
+    s32 temp_t2;
+    s32 player;
     s32 temp_s3;
     s32 temp_s4;
     s32 temp_s5;
     s32 temp_s6;
-    s32 temp_t0;
-    s32 temp_t1;
-    s32 temp_t2;
-    s32 temp_t6_5;
-    s32 temp_t7_3;
-    s32 temp_t8_6;
     s32 temp_v0_3;
-    s32 var_a3;
+    s32 var_t0_2;
+    s32 temp_t1;
     s32 var_s1_3;
     s32 var_s2;
-    s32 var_s3;
-    s32 markerHalf;
-    s32 var_s6;
-    s32 var_s7_3;
-    s32 var_t1;
-    s32 var_t2;
+    s32 viewWidth;
+    s32 temp_lo;
     s32 var_t3;
-    s32 var_v0_3;
-    s32 var_v1_6;
-    u8 *temp_a0;
-    s8 *mode;
-    s8 *var_t5_2;
-    s8 temp_s2;
-    s8 var_t0_2;
-    GameBC510Model *playerState;
-    GameBC510Model *temp_a1_2;
-    GameBC510Player *actor;
-    GameBC510Camera *camera;
+    s32 var_t1;
     GameBC510Camera *temp_v0_7;
-    GameBC510Score *var_v0_5;
+    GameBC510Player *actor;
+    s32 rowShift;
+    GameBC510Model *temp_a1_2;
+    GameBC510Model *playerState;
+    s32 var_v0_3;
+    s32 sp21C;
+    s32 scale;
+    u8 textured;
+    u8 loaded;
+    u8 meters;
+    u8 flags[4] = { 0, 0, 0, 0 };
+    s8 flash;
+    s16 rows[33];
 
     meters = 0;
     flash = 0;
-    dl = arg0 + 1;
     viewWidth = (s32)(((GameBC510Camera *)D_800BE628)[0].unk30 - ((GameBC510Camera *)D_800BE628)[0].unk2C);
-    arg0->w0 = 0xDE000000;
-    arg0->w1 = (u32)D_80087390;
+    gSPDisplayList(dl++, D_80087390);
     func_1504332C(0xFF, 0xFF, 0xFF, 0xFF);
     scale = 0x400;
     if (D_8008FE1C != 1.0f) {
-        for (i = 0; i < 33; i++) {
-            rows[i] = i * D_8008FE1C;
+        scale = scale / D_8008FE1C;
+        for (var_s1_3 = 0; var_s1_3 < 33; var_s1_3++) {
+            rows[var_s1_3] = var_s1_3 * D_8008FE1C;
         }
-        scale = 0x400 / D_8008FE1C;
     } else {
-        for (i = 0; i < 33; i++) {
-            rows[i] = i;
+        for (var_s1_3 = 0; var_s1_3 < 33; var_s1_3++) {
+            rows[var_s1_3] = var_s1_3;
         }
     }
     if (D_8008FDC0 & 0xC02) {
@@ -1147,12 +1109,11 @@ GameBC510Command *func_150918EC(GameBC510Command *arg0) {
         textured = 0;
         player = 0;
         if (D_80082FA0 >= 0) {
-            mode = &D_80087270;
             do {
-                if (*mode != 0xA) {
-                    camera = &((GameBC510Camera *)D_800BE628)[player];
-                    temp_s6 = (s32) camera->unk2C;
-                    temp_s4 = (s32) ((f32) rows[6] + camera->unk24);
+                if (D_80087270[player] != 0xA) {
+                    temp_v0_7 = &((GameBC510Camera *)D_800BE628)[player];
+                    temp_s6 = (s32) temp_v0_7->unk2C;
+                    temp_s4 = (s32) ((f32) rows[6] + temp_v0_7->unk24);
                     if (D_8008FDC0 & 2) {
                         if (loaded == 0) {
                             loaded = 1;
@@ -1161,16 +1122,14 @@ GameBC510Command *func_150918EC(GameBC510Command *arg0) {
                                 gDPLoadTextureBlockS(dl++, temp_v0_3, G_IM_FMT_RGBA, G_IM_SIZ_32b, 32, 32, 0, G_TX_CLAMP, G_TX_CLAMP, 5, 5, G_TX_NOLOD, G_TX_NOLOD);
                                 textured = 1;
                             }
-                            dl->w0 = 0xEF002C3F;
-                            dl->w1 = 0x504244;
-                            dl++;
+                            gDPSetOtherMode(dl++, 0x2C3F, 0x504244);
                             gDPPipeSync(dl++);
                             gDPSetEnvColor(dl++, 0xFF, 0xFF, 0xFF, 0x80);
                         }
                         temp_s3 = rows[5] + temp_s6;
                         temp_v0_3 = func_150859AC(player, 3);
-                        temp_t1 = D_800873C8[(temp_v0_3 >> 2)] << 5;
-                        temp_t2 = D_800873C4[(temp_v0_3 & 3)] << 5;
+                        temp_t1 = D_800873C8[temp_v0_3 >> 2] << 5;
+                        temp_t2 = D_800873C4[temp_v0_3 & 3] << 5;
                         if (textured != 0) {
                             gSPScisTextureRectangle(dl++, temp_s3 * 4, temp_s4 * 4, (rows[5] + temp_s3) * 4, (rows[7] + temp_s4) * 4,
                                                     G_TX_RENDERTILE, temp_t2, temp_t1, scale, scale);
@@ -1178,23 +1137,22 @@ GameBC510Command *func_150918EC(GameBC510Command *arg0) {
                     }
                     if (D_8008FDC0 & 0x400) {
                         temp_v0_3 = ((viewWidth >> 1) + temp_s6) - 8;
-                        var_s3 = temp_v0_3;
+                        temp_s3 = temp_v0_3;
                         if (D_8008FE1C != 1.0f) {
-                            var_s3 = temp_v0_3 - 8;
+                            temp_s3 = temp_v0_3 - 8;
                         }
-                        func_15042D94(var_s3, temp_s4, 0x41, D_8009DCE8, (s32) D_8008FDD4->laps[player]);
+                        func_15042D94(temp_s3, temp_s4, 0x41, D_8009DCE8, (s32) D_8008FDD4->laps[player]);
                     }
                     if (D_8008FDC0 & 0x800) {
                         temp_v0_3 = (viewWidth >> 1) + temp_s6 + 0x10;
-                        var_s3 = temp_v0_3;
+                        temp_s3 = temp_v0_3;
                         if (D_8008FE1C != 1.0f) {
-                            var_s3 = temp_v0_3 + 0x10;
+                            temp_s3 = temp_v0_3 + 0x10;
                         }
-                        func_15042D94(var_s3, temp_s4, 0x41, D_8009DCEC, D_800E0BD8[D_800E0AC0[player]]->unk20);
+                        func_15042D94(temp_s3, temp_s4, 0x41, D_8009DCEC, D_800E0BD8->unk20[D_800E0AC0[player]]);
                     }
                 }
                 player += 1;
-                mode += 1;
             } while (D_80082FA0 >= player);
         }
     }
@@ -1203,14 +1161,12 @@ GameBC510Command *func_150918EC(GameBC510Command *arg0) {
         textured = 0;
         player = 0;
         if (D_80082FA0 >= 0) {
-            var_t5_2 = &D_80087270;
             do {
-                if (*var_t5_2 != 0xA) {
-                    temp_fv0 = (f32) rows[5];
+                if (D_80087270[player] != 0xA) {
                     temp_v0_7 = &((GameBC510Camera *)D_800BE628)[player];
-                    temp_s6 = (s32) (temp_fv0 + temp_v0_7->unk2C);
-                    var_t3 = (s32) (temp_v0_7->unk30 - temp_fv0);
-                    temp_s4 = (s32) (temp_fv0 + temp_v0_7->unk24);
+                    temp_s6 = (s32) (rows[5] + temp_v0_7->unk2C);
+                    var_t3 = (s32) (temp_v0_7->unk30 - rows[5]);
+                    temp_s4 = (s32) (rows[5] + temp_v0_7->unk24);
                     if (D_8008FDC0 & 4) {
                         actor = &(&D_800CC2D0)[player];
                         playerState = actor->model;
@@ -1219,62 +1175,62 @@ GameBC510Command *func_150918EC(GameBC510Command *arg0) {
                         if (actor->kind == 0x1F) {
                             var_v0_3 = 0;
                         }
-                        switch (var_v0_3) {         /* switch 1 */
-                        case 0x9:                   /* switch 1 */
+                        switch (var_v0_3) {
+                        case 0x9:
                             var_s2 = 0;
                             break;
-                        case 0x16:                  /* switch 1 */
+                        case 0x16:
                             var_s2 = 1;
                             break;
-                        case 0x14:                  /* switch 1 */
-                        case 0x3F:                  /* switch 1 */
+                        case 0x14:
+                        case 0x3F:
                             var_s2 = 3;
                             break;
-                        case 0x20:                  /* switch 1 */
+                        case 0x20:
                             var_s2 = 5;
                             break;
-                        case 0x18:                  /* switch 1 */
-                        case 0x41:                  /* switch 1 */
+                        case 0x18:
+                        case 0x41:
                             var_s2 = 6;
                             break;
-                        case 0x15:                  /* switch 1 */
+                        case 0x15:
                             var_s2 = 7;
                             break;
-                        case 0x22:                  /* switch 1 */
+                        case 0x22:
                             var_s2 = 9;
                             break;
-                        case 0x23:                  /* switch 1 */
+                        case 0x23:
                             var_s2 = 0xA;
                             break;
-                        case 0x21:                  /* switch 1 */
+                        case 0x21:
                             var_s2 = 0xC;
                             break;
-                        case 0x24:                  /* switch 1 */
+                        case 0x24:
                             var_s2 = 0xD;
                             break;
-                        case 0x25:                  /* switch 1 */
+                        case 0x25:
                             var_s2 = 0xE;
                             break;
-                        case 0x26:                  /* switch 1 */
-                        case 0x3A:                  /* switch 1 */
+                        case 0x26:
+                        case 0x3A:
                             var_s2 = -1;
                             if (actor->active != 0) {
                                 flash = 1;
                             }
                             break;
-                        case 0x38:                  /* switch 1 */
+                        case 0x38:
                             var_s2 = -1;
                             break;
-                        case 0x32:                  /* switch 1 */
-                        case 0x33:                  /* switch 1 */
+                        case 0x32:
+                        case 0x33:
                             var_t0_2 = playerState->unk_1AE;
                             var_s2 = 0xB;
                             break;
-                        case 0x40:                  /* switch 1 */
+                        case 0x40:
                             var_s2 = 4;
                             rowShift = -3;
                             break;
-                        default:                    /* switch 1 */
+                        default:
                             var_s2 = -1;
                             if (D_800BE9F0 == 0x1A) {
                                 var_s2 = 4;
@@ -1292,13 +1248,12 @@ GameBC510Command *func_150918EC(GameBC510Command *arg0) {
                                 dl = func_15091534(dl, 0, &textured);
                             }
                             temp_lo = var_s2 / 3;
-                            var_s3 = (var_t3 - rows[25]) * 4;
+                            temp_s3 = (var_t3 - rows[25]) * 4;
                             var_t1 = D_800873B4[temp_lo] << 5;
-                            temp_t7_3 = rows[D_800873BC[temp_lo]] * 4;
-                            var_a3 = temp_t7_3;
+                            var_a3 = rows[D_800873BC[temp_lo]] * 4;
                             if (var_s2 == 4) {
                                 var_s1_3 = 4;
-                                var_a3 = temp_t7_3 - 8;
+                                var_a3 -= 8;
                                 var_t1 += rowShift << 5;
                             }
                             if (var_s2 == 1) {
@@ -1307,47 +1262,49 @@ GameBC510Command *func_150918EC(GameBC510Command *arg0) {
                             do {
                                 var_t0_2 -= 1;
                                 if (textured != 0) {
-                                    gSPTextureRectangle(dl++, var_s3, temp_s4 * 4 + var_s1_3, rows[22] * 4 + var_s3,
-                                                        temp_s4 * 4 + var_a3 + var_s1_3, G_TX_RENDERTILE, (var_s2 % 3) * 0x320, var_t1, scale, scale);
+                                    gSPTextureRectangle(dl++, temp_s3, temp_s4 * 4 + var_s1_3, rows[22] * 4 + temp_s3,
+                                                        temp_s4 * 4 + var_a3 + var_s1_3, G_TX_RENDERTILE, ((var_s2 % 3) * 25) << 5, var_t1, scale, scale);
                                 }
-                                var_s3 -= 0x48;
+                                temp_s3 -= 0x48;
                             } while (var_t0_2 > 0);
                         }
                     }
                     if (D_8008FDC0 & 0x10) {
+                        s32 count;
+
                         if (loaded == 0) {
                             dl = func_15091534(dl, 0, &textured);
                         }
                         temp_v0_3 = func_150859AC(player, 4);
-                        temp_t8_6 = (s32) (temp_v0_3 + 1) >> 1;
+                        count = (s32) (temp_v0_3 + 1) >> 1;
                         temp_s3 = rows[22] + temp_s6;
-                        if (((temp_t8_6 * 5) != 0) && (textured != 0)) {
-                            gSPTextureRectangle(dl++, (temp_s3 - rows[temp_t8_6 * 5]) * 4, temp_s4 * 4, temp_s3 * 4,
+                        if (((count * 5) != 0) && (textured != 0)) {
+                            gSPTextureRectangle(dl++, (temp_s3 - rows[count * 5]) * 4, temp_s4 * 4, temp_s3 * 4,
                                                 (rows[4] + temp_s4) * 4, G_TX_RENDERTILE, 0x620, 0xA0, scale, scale);
                         }
-                        temp_t0 = temp_v0_3 >> 1;
-                        if (((temp_t0 * 5) != 0) && (textured != 0)) {
-                            gSPTextureRectangle(dl++, (temp_s3 - rows[temp_t0 * 5]) * 4, (rows[5] + temp_s4) * 4, temp_s3 * 4,
+                        count = temp_v0_3 >> 1;
+                        if (((count * 5) != 0) && (textured != 0)) {
+                            gSPTextureRectangle(dl++, (temp_s3 - rows[count * 5]) * 4, (rows[5] + temp_s4) * 4, temp_s3 * 4,
                                                 (rows[9] + temp_s4) * 4, G_TX_RENDERTILE, 0x620, 0xA0, scale, scale);
                         }
                     }
                 }
                 player += 1;
-                var_t5_2 += 1;
             } while (D_80082FA0 >= player);
         }
     }
     if (D_8008FDC0 & 4) {
         loaded = 0;
         textured = 0;
-        var_s7_3 = 0;
+        player = 0;
         if (D_80082FA0 >= 0) {
-            var_t5_2 = &D_80087270;
-            var_s6 = sp21C;
             do {
-                if (*var_t5_2 != 0xA) {
-                    temp_v0_7 = &((GameBC510Camera *)D_800BE628)[var_s7_3];
-                    actor = &(&D_800CC2D0)[var_s7_3];
+                if (D_80087270[player] != 0xA) {
+                    s32 var_v1_6;
+                    s32 temp_s1;
+
+                    temp_v0_7 = &((GameBC510Camera *)D_800BE628)[player];
+                    actor = &(&D_800CC2D0)[player];
                     var_t3 = (s32) (temp_v0_7->unk30 - 5.0f);
                     temp_s4 = (s32) (temp_v0_7->unk24 + 5.0f);
                     var_t0_2 = 1;
@@ -1358,45 +1315,44 @@ GameBC510Command *func_150918EC(GameBC510Command *arg0) {
                         temp_s1 = temp_a1_2->unk_128;
                         if (temp_s1 & 1) {
                             var_s2 = 6;
-                            var_s6 = 4;
+                            sp21C = 4;
                         } else if (temp_s1 & 2) {
                             var_s2 = 3;
                         } else if (temp_s1 & 0x80) {
                             var_s2 = 0;
-                            var_s6 = 6;
+                            sp21C = 6;
                         } else if (temp_s1 & 0x10) {
                             var_s2 = 9;
-                            var_s6 = -3;
+                            sp21C = -3;
                         }
                         if ((var_s2 >= 0) && (var_s2 != 3)) {
                             meters = 1;
-                            temp_a0 = &flags[var_s7_3];
-                            if (var_s6 > 0) {
-                                *temp_a0 = (s8) ((s32) temp_a1_2->unk_12C >> var_s6);
+                            if (sp21C > 0) {
+                                flags[player] = (s8) ((s32) temp_a1_2->unk_12C >> sp21C);
                             } else {
-                                *temp_a0 = temp_a1_2->unk_12C << -var_s6;
+                                flags[player] = temp_a1_2->unk_12C << -sp21C;
                             }
                         }
                     } else {
                         temp_a1_2 = actor->model;
                         var_v1_6 = 3;
-                        switch ((temp_a1_2->flags & 0x7F)) {        /* switch 2 */
-                        case 0x37:                  /* switch 2 */
+                        switch ((temp_a1_2->flags & 0x7F)) {
+                        case 0x37:
                             var_s2 = 7;
                             break;
-                        case 0x38:                  /* switch 2 */
+                        case 0x38:
                             var_s2 = 4;
                             break;
-                        case 0x39:                  /* switch 2 */
+                        case 0x39:
                             var_s2 = 0xA;
                             break;
-                        case 0x30:                  /* switch 2 */
-                        case 0x31:                  /* switch 2 */
+                        case 0x30:
+                        case 0x31:
                             var_t0_2 = temp_a1_2->unk_1AE;
                             var_s2 = 6;
                             break;
-                        case 0x3E:                  /* switch 2 */
-                            flags[var_s7_3] = (s8) ((s32) temp_a1_2->unk_12C >> 4);
+                        case 0x3E:
+                            flags[player] = (s8) ((s32) temp_a1_2->unk_12C >> 4);
                             meters = 2;
                             break;
                         }
@@ -1407,32 +1363,30 @@ GameBC510Command *func_150918EC(GameBC510Command *arg0) {
                             dl = func_15091534(dl, 1, &textured);
                         }
                         temp_lo = var_s2 / 3;
-                        var_s3 = var_t3 - rows[25];
+                        temp_s3 = var_t3 - rows[25];
                         do {
                             var_t0_2 -= 1;
                             if (textured != 0) {
-                                gSPTextureRectangle(dl++, var_s3 * 4, temp_s4 * 4, (var_s3 + rows[22]) * 4,
-                                                    (rows[D_800873BC[temp_lo]] + temp_s4) * 4, G_TX_RENDERTILE, (var_s2 % 3) * 0x320,
+                                gSPTextureRectangle(dl++, temp_s3 * 4, temp_s4 * 4, (temp_s3 + rows[22]) * 4,
+                                                    (rows[D_800873BC[temp_lo]] + temp_s4) * 4, G_TX_RENDERTILE, ((var_s2 % 3) * 25) << 5,
                                                     (D_800873B4[temp_lo] + var_v1_6) << 5, scale, scale);
                             }
-                            var_s3 -= 0x12;
+                            temp_s3 -= 0x12;
                         } while (var_t0_2 > 0);
                     }
                 }
-                var_s7_3 += 1;
-                var_t5_2 += 1;
-            } while (D_80082FA0 >= var_s7_3);
-            sp21C = var_s6;
+                player += 1;
+            } while (D_80082FA0 >= player);
         }
     }
     if (meters != 0) {
+        u8 *var_a0_3;
+
         gDPPipeSync(dl++);
-        dl->w0 = 0xEF002C3F;
-        dl->w1 = 0x0F0A4004;
-        dl++;
+        gDPSetOtherMode(dl++, 0x2C3F, 0x0F0A4004);
         gDPSetCombineMode(dl++, G_CC_PRIMITIVE, G_CC_PRIMITIVE);
         gDPSetPrimColor(dl++, 0, 0, 0xFF, 0x00, 0x00, 0xFF);
-        var_s7_3 = 0;
+        player = 0;
         if (meters == 2) {
             var_s1_3 = 0xF;
         } else {
@@ -1441,54 +1395,55 @@ GameBC510Command *func_150918EC(GameBC510Command *arg0) {
         var_a0_3 = flags;
         if (D_80082FA0 >= 0) {
             do {
-                temp_v1 = dl;
                 if (*var_a0_3 != 0) {
-                    temp_v0_7 = &((GameBC510Camera *)D_800BE628)[var_s7_3];
+                    temp_v0_7 = &((GameBC510Camera *)D_800BE628)[player];
                     temp_s3 = (s32) temp_v0_7->unk30 - var_s1_3;
                     temp_s5 = (s32) temp_v0_7->unk24 + 0xA;
-                    temp_v1[0].w0 = ((temp_s3 & 0x3FF) << 0xE) | 0xF6000000 | (((temp_s5 + 4) & 0x3FF) * 4);
-                    dl += 1;
-                    temp_v1[0].w1 = (s32) ((((temp_s3 - *var_a0_3) & 0x3FF) << 0xE) | ((temp_s5 & 0x3FF) * 4));
+                    gDPFillRectangle(dl++, temp_s3 - *var_a0_3, temp_s5, temp_s3, temp_s5 + 4);
                 }
-                var_s7_3 += 1;
+                player += 1;
                 var_a0_3 += 1;
-            } while (D_80082FA0 >= var_s7_3);
+            } while (D_80082FA0 >= player);
         }
     }
     if (flash != 0) {
-        var_s7_3 = 0;
+        GameBC510Player *other;
+        s32 var_t2;
+        s32 rowIndex;
+        s16 temp_t9_6;
+        s16 var_s3_5;
+
+        player = 0;
         temp_v0_3 = func_1510D0EC((s32)D_D13, 0, 3, 0);
         gDPLoadTextureBlockS(dl++, temp_v0_3, G_IM_FMT_RGBA, G_IM_SIZ_16b, 32, 32, 0, G_TX_CLAMP, G_TX_CLAMP, 5, 5, G_TX_NOLOD, G_TX_NOLOD);
         gDPPipeSync(dl++);
-        dl->w0 = 0xEF002C3F;
-        dl->w1 = 0x504244;
-        dl++;
+        gDPSetOtherMode(dl++, 0x2C3F, 0x504244);
         other = &D_800CC2D0;
         if (D_80082FA0 >= 0) {
             do {
                 temp_a1_2 = other->model;
                 if (((temp_a1_2->flags & 0x7F) == 0x26) || ((temp_a1_2->flags & 0x7F) == 0x3A)) {
-                    temp_v0_7 = &((GameBC510Camera *)D_800BE628)[var_s7_3];
+                    temp_v0_7 = &((GameBC510Camera *)D_800BE628)[player];
                     var_v0_3 = 0xB;
                     var_t2 = 0x200;
                     temp_s5 = (s32) temp_v0_7->unk24 + 5;
                     temp_t9_6 = temp_s5 * 4;
                     var_s3_5 = ((s32) temp_v0_7->unk30 - 0xF) * 4;
                     if ((D_800BE9F0 == 0x1A) || (D_800BE9F0 == 0x3F)) {
-                        var_v1_6 = 0xE;
+                        rowIndex = 0xE;
                         var_t1 = 0x1E0;
                     } else {
                         temp_v0_3 = other->unk_04;
-                        var_v1_6 = 0x14;
+                        rowIndex = 0x14;
                         var_t2 = 0xC0;
                         if ((temp_v0_3 == 0x75) || (temp_v0_3 == 0xB1)) {
                             var_v0_3 = 5;
                             var_t1 = 0x100;
                         } else {
-                            var_v1_6 = 9;
+                            rowIndex = 9;
                             if (temp_v0_3 == 0x3B) {
                                 var_v0_3 = 0xB;
-                                var_v1_6 = 0xE;
+                                rowIndex = 0xE;
                                 var_t2 = 0x200;
                                 var_t1 = 0x1E0;
                             } else {
@@ -1502,47 +1457,47 @@ GameBC510Command *func_150918EC(GameBC510Command *arg0) {
                     if ((s32) temp_a1_2->unk_19A > 0) {
                         do {
                             gSPScisTextureRectangle(dl++, var_s3_5, temp_t9_6, rows[var_v0_3] * 4 + var_s3_5,
-                                                    rows[var_v1_6] * 4 + temp_t9_6, G_TX_RENDERTILE, var_t2, var_t1, 0x400, scale);
+                                                    rows[rowIndex] * 4 + temp_t9_6, G_TX_RENDERTILE, var_t2, var_t1, 0x400, scale);
                             var_s1_3 += 1;
                             var_s3_5 -= 0x2C;
                         } while (var_s1_3 < (s32) (other->model)->unk_19A);
                     }
                 }
-                var_s7_3 += 1;
+                player += 1;
                 other = other + 1;
-            } while (D_80082FA0 >= var_s7_3);
+            } while (D_80082FA0 >= player);
         }
     }
     if ((D_8008FDC0 & 0x80) && (D_800872A0 != NULL)) {
         temp_s6 = D_800E0BE7;
-        var_s7_3 = 0;
+        player = 0;
         if (D_80082FA0 >= 0) {
-            var_s1_3 = 0;
-            markerHalf = 0;
-            sp68 = viewWidth >> 1;
             do {
-                temp_s5 = (s32) ((GameBC510Camera *)D_800BE628)[var_s7_3].unk24 + 5;
+                s8 rank;
+
+                temp_s5 = (s32) ((GameBC510Camera *)D_800BE628)[player].unk24 + 5;
                 func_1504332C(0xFF, 0xFF, 0xFF, 0xFF);
-                var_v0_5 = &D_800872A0[var_s7_3];
-                temp_a2_5 = var_v0_5->unk20;
-                if (temp_a2_5 > 0) {
-                    func_150916B4((s32) ((GameBC510Camera *)D_800BE628)[var_s7_3].unk2C + 0x17, temp_s5 + 0x19, temp_a2_5, 0xC0);
-                    var_v0_5 = &D_800872A0[var_s7_3];
+                if (D_800872A0[player].unk20 > 0) {
+                    func_150916B4((s32) ((GameBC510Camera *)D_800BE628)[player].unk2C + 0x17, temp_s5 + 0x19, D_800872A0[player].unk20, 0xC0);
                 }
-                temp_s2 = var_v0_5->unk27 + 1;
-                temp_s3 = (s32) ((GameBC510Camera *)D_800BE628)[var_s7_3].unk2C + sp68;
-                if (temp_s6 >= temp_s2) {
-                    func_15042D94(temp_s3, temp_s5, 0xC1, D_8009DCF4, D_800E0BD8[D_800E0AC0[var_s7_3]]->unk20);
-                    func_15042D94((s32) ((GameBC510Camera *)D_800BE628)[var_s7_3].unk2C + 0x1D, temp_s5 + 0xE, 0xC1, D_8009DCF8, (s32) temp_s2, (s32) temp_s6);
-                    func_150916B4(temp_s3, (s32) ((GameBC510Camera *)D_800BE628)[var_s7_3].unk28 - 0xC, D_800872A0[var_s7_3].unk1C, 0xC0);
+                rank = D_800872A0[player].unk27 + 1;
+                temp_s3 = (s32) ((GameBC510Camera *)D_800BE628)[player].unk2C + (viewWidth >> 1);
+                if (temp_s6 >= rank) {
+                    func_15042D94(temp_s3, temp_s5, 0xC1, D_8009DCF4, D_800E0BD8->unk20[D_800E0AC0[player]]);
+                    func_15042D94((s32) ((GameBC510Camera *)D_800BE628)[player].unk2C + 0x1D, temp_s5 + 0xE, 0xC1, D_8009DCF8, (s32) rank, (s32) temp_s6);
+                    func_150916B4(temp_s3, (s32) ((GameBC510Camera *)D_800BE628)[player].unk28 - 0xC, D_800872A0[player].unk1C, 0xC0);
                 }
-                var_s7_3 += 1;
-                var_s1_3 += 0x180;
-                markerHalf += 0x84;
-            } while (D_80082FA0 >= var_s7_3);
+                player += 1;
+            } while (D_80082FA0 >= player);
         }
     }
     if ((D_800BEAC1 == 0) && (D_8008FDC0 & 0x1000)) {
+        s32 barSize;
+        f32 mapScale;
+        s32 markerHalf;
+        u8 *mapTexture;
+        GameBC510Player *markerActor;
+
         mapScale = D_8009DE6C;
         player = 0;
         temp_s3 = ((s32) ((GameBC510Camera *)D_800BE628)[0].unk30 - rows[32]) * 4;
@@ -1561,44 +1516,42 @@ GameBC510Command *func_150918EC(GameBC510Command *arg0) {
         }
         temp_v0_3 = func_1510D0EC((s32)mapTexture, 0, 3, 0);
         gDPLoadTextureBlockS(dl++, temp_v0_3, G_IM_FMT_IA, G_IM_SIZ_8b, 64, 64, 0, G_TX_CLAMP, G_TX_CLAMP, 6, 6, G_TX_NOLOD, G_TX_NOLOD);
-        dl->w0 = 0xEF002C3F;
-        dl->w1 = 0x504244;
-        dl++;
+        gDPSetOtherMode(dl++, 0x2C3F, 0x504244);
         if (D_8008FD90 > 0) {
             do {
                 if (func_150859AC(player, 3) > 0) {
-                    temp_t8_6 = (rows[24] + (s32) ((GameBC510Camera *)D_800BE628)[player].unk24 + rows[21]) * 4;
-                    temp_t6_5 = rows[32] * 4;
-                    temp_t0_2 = temp_s3 - temp_t6_5;
-                    temp_t1_2 = temp_t8_6 - temp_t6_5;
+                    temp_s5 = (rows[24] + (s32) ((GameBC510Camera *)D_800BE628)[player].unk24 + rows[21]) * 4;
+                    temp_t1 = temp_s3 - rows[32] * 4;
+                    temp_t2 = temp_s5 - rows[32] * 4;
                     gDPPipeSync(dl++);
                     gDPSetEnvColor(dl++, 0xFF, 0xFF, 0xFF, 0x80);
                     gDPSetCombineLERP(dl++, TEXEL0, 0, ENVIRONMENT, 0, TEXEL0, 0, ENVIRONMENT, 0, TEXEL0, 0, ENVIRONMENT, 0, TEXEL0, 0,
                                       ENVIRONMENT, 0);
-                    gSPScisTextureRectangle(dl++, temp_t0_2, temp_t1_2, barSize * 4 + temp_t0_2, barSize * 4 + temp_t1_2,
+                    gSPScisTextureRectangle(dl++, temp_t1, temp_t2, barSize * 4 + temp_t1, barSize * 4 + temp_t2,
                                             G_TX_RENDERTILE, 0, 0, scale, scale);
                     gDPPipeSync(dl++);
                     gDPSetCombineLERP(dl++, 1, 0, ENVIRONMENT, 0, 0, 0, 0, 1, 1, 0, ENVIRONMENT, COMBINED, 0, COMBINED, 0,
                                       PRIMITIVE);
                     markerActor = &D_800CC2D0;
+                    var_s1_3 = 0;
                     do {
-                        if ((marker == player) || ((marker < D_8008FD8C) && (func_150859AC(marker, 3) > 0)) || (markerActor->team != 0)) {
+                        if ((var_s1_3 == player) || ((var_s1_3 < D_8008FD8C) && (func_150859AC(var_s1_3, 3) > 0)) || (markerActor->team != 0)) {
                             gDPPipeSync(dl++);
-                            if (marker == player) {
+                            if (var_s1_3 == player) {
                                 gDPSetEnvColor(dl++, 0x00, 0xFF, 0x00, 0xFF);
-                            } else if (marker < D_8008FD8C) {
+                            } else if (var_s1_3 < D_8008FD8C) {
                                 gDPSetEnvColor(dl++, 0xFF, 0x00, 0x00, 0xFF);
                             } else {
                                 gDPSetEnvColor(dl++, 0xFF, 0xFF, 0xFF, 0xFF);
                             }
-                            temp_ft3_2 = (s32) ((f32) temp_s3 + D_8009DE78 + (f32) (s32) (markerActor->x * mapScale));
-                            temp_ft2 = (s32) ((f32) temp_t8_6 + D_8009DE74 + (f32) (s32) (markerActor->z * mapScale));
-                            gSPScisTextureRectangle(dl++, temp_ft3_2 - markerHalf, temp_ft2 - markerHalf, temp_ft3_2 + markerHalf, temp_ft2 + markerHalf,
+                            var_s2 = (s32) ((f32) temp_s3 + D_8009DE78 + (f32) (s32) (markerActor->x * mapScale));
+                            var_t1 = (s32) ((f32) temp_s5 + D_8009DE74 + (f32) (s32) (markerActor->z * mapScale));
+                            gSPScisTextureRectangle(dl++, var_s2 - markerHalf, var_t1 - markerHalf, var_s2 + markerHalf, var_t1 + markerHalf,
                                                     G_TX_RENDERTILE, 0, 0, 0x400, 0x400);
                         }
-                        marker += 1;
+                        var_s1_3 += 1;
                         markerActor++;
-                    } while (marker != 0x19);
+                    } while (var_s1_3 != 0x19);
                 }
                 player += 1;
             } while (player < D_8008FD90);

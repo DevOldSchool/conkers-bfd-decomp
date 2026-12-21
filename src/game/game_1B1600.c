@@ -857,7 +857,7 @@ extern Game1B1600Settings *D_800B0DF0;
 extern Game1B1600View *D_800BE628;
 extern Gfx *D_800BE9C8[];
 extern s32 D_800BEBA4;
-extern s32 *D_800C48F0;
+extern u32 **D_800C48F0[];
 extern s32 D_800DE01C;
 extern s32 D_800DE020;
 extern s32 D_800DE024;
@@ -865,18 +865,18 @@ extern s32 D_800DE030;
 extern Vp D_800DF090[];
 extern u8 D_800DF0E0;
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_15186794 CURRENT (30615) */
+#if 0 /* CONKER_DEFERRED_CANDIDATE func_15186794 CURRENT (16249) */
 Gfx *func_15186794(Gfx *gdl, s32 view) {
     Game1B1600Record *records;
     s32 n;
     s32 count;
-    u32 j;
+    s32 j;
     s32 batch;
     s32 split;
     u32 pass;
     Gfx *pending;
-    Gfx *cursor;
-    s32 *end;
+    Vtx *vtx;
+    s32 k;
     s32 ends[5];
     s32 i;
     s32 drawn;
@@ -891,25 +891,12 @@ Gfx *func_15186794(Gfx *gdl, s32 view) {
     f32 dz;
     s32 b;
     Gfx *start;
-    s32 c;
-    s32 d;
-    s32 shift;
-    s32 prev;
-    s32 lo;
-    s32 hi;
-    f32 value;
-    s32 high;
     s32 twice;
     u32 next;
-    s32 bit;
-    Game1B1600Owner *link;
-    Vp *vp;
-    Vtx *vtx;
     u32 total;
-    u8 model;
+    s32 model;
     f32 last;
-    Game184DF0Actor *owner;
-    Game184DF0Actor *actor;
+    s32 after;
 
     drawn = 0;
     start = gdl;
@@ -943,103 +930,72 @@ Gfx *func_15186794(Gfx *gdl, s32 view) {
         func_10004074(vtx);
         return gdl;
     }
-    vp = &D_800DF090[view];
-    func_10022EC0(vp, &D_800BE628[D_80082FA4].viewports[D_800BE9C0], sizeof(Vp));
+    func_10022EC0(&D_800DF090[view], &D_800BE628[D_80082FA4].viewports[D_800BE9C0], sizeof(Vp));
     head = gdl;
     total = 0;
-    vp->vp.vtrans[2] = (vp->vp.vtrans[2] * D_800DE030) >> 10;
-    for (i = 0, actor = D_800CC2D0; i != 25; i++, actor++) {
-        if (actor->active == 0 || actor->matrices == NULL || (bit = 1 << view, (actor->field_74 & bit)) ||
-            actor->unk_5[0] != 0 || (actor->field_66 & 0x10) != 0x10 || bit == (actor->field_74 & bit) ||
-            actor->field_84 == 0x2D8 || ((link = actor->owner) != NULL && (link->busy != 0 || link->locked != 0)) ||
-            (D_800DF0E0 & (1 << i))) {
+    D_800DF090[view].vp.vtrans[2] = (D_800DF090[view].vp.vtrans[2] * D_800DE030) >> 10;
+    for (i = 0; i != 25; i++) {
+        if (D_800CC2D0[i].active == 0 || D_800CC2D0[i].matrices == NULL || (D_800CC2D0[i].field_74 & (1 << view)) ||
+            D_800CC2D0[i].unk_5[0] != 0 || (D_800CC2D0[i].field_66 & 0x10) != 0x10 || (1 << view) == (D_800CC2D0[i].field_74 & (1 << view)) ||
+            D_800CC2D0[i].field_84 == 0x2D8) {
             continue;
         }
-        if (actor->field_65 != 0 && actor->unk_4 != 0x62) {
+        if (D_800CC2D0[i].owner != NULL && (D_800CC2D0[i].owner->busy != 0 || D_800CC2D0[i].owner->locked != 0)) {
             continue;
         }
-        if (actor->field_2C8 != 0) {
-            model = func_150849CC(actor, &kind);
-            func_1503DA9C(actor, model, kind, 0);
+        if (D_800DF0E0 & (1 << i)) {
+            continue;
+        }
+        if (D_800CC2D0[i].field_65 != 0 && D_800CC2D0[i].unk_4 != 0x62) {
+            continue;
+        }
+        if (D_800CC2D0[i].field_2C8 != 0) {
+            model = func_150849CC(&D_800CC2D0[i], &kind);
+            func_1503DA9C(&D_800CC2D0[i], model, kind, 0);
         } else {
-            model = actor->unk_4;
+            model = D_800CC2D0[i].unk_4;
             kind = 0;
         }
         if (D_800C48F0[model] != 0 && func_15184DF0(i, view, &dx, &dy, &dz) != 0) {
             last = 0.0f;
             for (pass = 0; D_800DE038 != 0 && drawn < 8 && total < (u32)D_8008D3E0; ) {
-                value = func_15184368(i, drawn, dx, dy, dz, last);
-                last = value;
-                if (value != 0.0f) {
-                    Game184150Matrix *matrix = &D_800DF0F8[drawn];
-                    s32 limit;
-
-                    limit = func_1518652C((s32)actor->x, (s32)actor->z, 0xE6, (s32)records, (s32)matrix,
-                                          (s32)(records + D_8008D3E0 - 2));
-                    n = func_151873E4((s32)actor->x, (s32)actor->z, 0xE6, (s32)records, (s32)matrix,
-                                      (s32)(records + D_8008D3E0 - 2), limit);
+                last = func_15184368(i, drawn, dx, dy, dz, last);
+                if (last != 0.0f) {
+                    n = func_151873E4((s32)D_800CC2D0[i].x, (s32)D_800CC2D0[i].z, 0xE6, (s32)records, (s32)&D_800DF0F8[drawn],
+                                      (s32)(records + D_8008D3E0 - 2),
+                                      func_1518652C((s32)D_800CC2D0[i].x, (s32)D_800CC2D0[i].z, 0xE6, (s32)records, (s32)&D_800DF0F8[drawn],
+                                                    (s32)(records + D_8008D3E0 - 2)));
                     if (n != 0) {
-                        Vp *viewport = &D_800DF090[view];
-
                         j = 0;
                         batch = 0;
-                        cursor = func_15184FA4(gdl, i, drawn, view);
-                        if (actor->field_127 != 0xFF && actor->field_1C8 < 2) {
+                        gdl = func_15184FA4(gdl, i, drawn, view);
+                        if (D_800CC2D0[i].field_127 != 0xFF && D_800CC2D0[i].field_1C8 < 2) {
                             split = 1;
                         } else {
-                            owner = &D_800CC2D0[actor->field_124];
-                            if (i + 1 == owner->field_65 && owner->field_127 != 0xFF && actor->unk_4 == 0x53) {
+                            if (i + 1 == D_800CC2D0[D_800CC2D0[i].field_124].field_65 && D_800CC2D0[D_800CC2D0[i].field_124].field_127 != 0xFF && D_800CC2D0[i].unk_4 == 0x53) {
                                 split = 1;
                             } else {
                                 split = 0;
                             }
                         }
-                        cursor->words.w0 = 0xDE000000;
-                        cursor->words.w1 = (u32)D_8008D410;
-                        cursor++;
-                        cursor->words.w0 = 0xDC080008;
-                        cursor->words.w1 = (u32)viewport;
-                        cursor++;
-                        cursor->words.w0 = 0xEF082C3F;
-                        cursor->words.w1 = 0x5049D8;
-                        cursor++;
-                        cursor->words.w0 = 0xFD900000;
-                        cursor->words.w1 = D_800DF088;
-                        cursor++;
-                        cursor->words.w0 = 0xF5900000;
-                        cursor->words.w1 = 0x07080200;
-                        cursor++;
-                        cursor->words.w0 = 0xE6000000;
-                        cursor->words.w1 = 0;
-                        cursor++;
-                        cursor->words.w0 = 0xF3000000;
-                        cursor->words.w1 = 0x077FF100;
-                        cursor++;
-                        cursor->words.w0 = 0xE7000000;
-                        cursor->words.w1 = 0;
-                        cursor++;
-                        cursor->words.w0 = 0xF5881000;
-                        cursor->words.w1 = 0x00080200;
-                        cursor++;
-                        cursor->words.w0 = 0xF2000000;
-                        cursor->words.w1 = 0x000FC0FC;
-                        cursor++;
-                        pending = cursor++;
+                        gSPDisplayList(gdl++, D_8008D410);
+                        gSPViewport(gdl++, &D_800DF090[view]);
+                        gDPSetOtherMode(gdl++, 0x082C3F, 0x5049D8);
+                        gDPLoadTextureBlock(gdl++, D_800DF088, G_IM_FMT_I, G_IM_SIZ_8b, 64, 64, 0, G_TX_CLAMP, G_TX_CLAMP,
+                                            G_TX_NOMASK, G_TX_NOMASK, G_TX_NOLOD, G_TX_NOLOD);
+                        pending = gdl++;
                         while (n != 0 && total < (u32)D_8008D3E0) {
                             if (j % 3 == 2) {
                                 func_15185F24(&records[j - 2], 3, 0x1A, vtx, ends, split);
-                                for (end = ends; end != &ends[4]; end++) {
-                                    hi = end[1];
-                                    lo = end[0];
-                                    left = hi - lo;
+                                for (k = 0; k < 4; k++) {
+                                    left = ends[k + 1] - ends[k];
                                     batch += left;
                                     vtx += left;
                                     total += left;
                                     if (batch > 0x10) {
-                                        prev = batch - left;
-                                        pending->words.w0 = ((prev & 0xFF) << 12) | 0x01000000 | ((prev & 0x7F) << 1);
-                                        pending->words.w1 = (u32)(vtx - batch);
-                                        pending = cursor++;
+                                        pending->words.w0 = (((batch - left) & 0xFF) << 12) | 0x01000000 | (((batch - left) & 0x7F) << 1);
+                                        pending->words.w1 = (u32)&vtx[-batch];
+                                        pending = gdl++;
                                         batch = left;
                                     }
                                     base = batch - left;
@@ -1049,29 +1005,25 @@ Gfx *func_15186794(Gfx *gdl, s32 view) {
                                         if (left >= 4) {
                                             a = index - 2;
                                             b = (index - 1) & 0x1F;
-                                            c = base & 0x1F;
-                                            d = index & 0x1F;
-                                            shift = c << 10;
-                                            cursor->words.w0 = (c << 23) | 0x10000000 | (((index - 3) & 0x1F) << 18) |
-                                                               (((a >> 2) & 7) << 15) | shift | ((a & 0x1F) << 5) | b;
-                                            cursor->words.w1 = (a << 30) | (c << 25) | (d << 20) | (((index + 1) & 0x1F) << 15) |
-                                                               shift | (b << 5) | d;
-                                            cursor++;
+                                            {
+                                                Gfx *g = gdl++;
+
+                                                g->words.w0 = ((base & 0x1F) << 23) | 0x10000000 | (((index - 3) & 0x1F) << 18) |
+                                                              (((a >> 2) & 7) << 15) | ((base & 0x1F) << 10) | ((a & 0x1F) << 5) | b;
+                                                g->words.w1 = (a << 30) | ((base & 0x1F) << 25) | ((index & 0x1F) << 20) | (((index + 1) & 0x1F) << 15) |
+                                                              ((base & 0x1F) << 10) | (b << 5) | (index & 0x1F);
+                                            }
                                             left -= 4;
                                             index -= 4;
                                         } else {
-                                            high = ((base * 2) & 0xFF) << 16;
                                             twice = index * 2;
+                                            after = twice + 2;
                                             if (left >= 2) {
-                                                cursor->words.w0 = high | ((twice & 0xFF) << 8) | ((twice + 2) & 0xFF) | 0x06000000;
-                                                cursor->words.w1 = high | (((twice - 2) & 0xFF) << 8) | (twice & 0xFF);
-                                                cursor++;
+                                                { Gfx *g = gdl++; g->words.w0 = (((base * 2) & 0xFF) << 16) | ((twice & 0xFF) << 8) | (after & 0xFF) | 0x06000000; g->words.w1 = (((base * 2) & 0xFF) << 16) | (((twice - 2) & 0xFF) << 8) | (twice & 0xFF); }
                                                 left -= 2;
                                                 index -= 2;
                                             } else {
-                                                cursor->words.w0 = high | ((twice & 0xFF) << 8) | ((twice + 2) & 0xFF) | 0x05000000;
-                                                cursor->words.w1 = 0;
-                                                cursor++;
+                                                { Gfx *g = gdl++; g->words.w0 = (((base * 2) & 0xFF) << 16) | ((twice & 0xFF) << 8) | (after & 0xFF) | 0x05000000; g->words.w1 = 0; }
                                                 left -= 1;
                                                 index -= 1;
                                             }
@@ -1086,14 +1038,11 @@ Gfx *func_15186794(Gfx *gdl, s32 view) {
                         }
                         if (batch != 0) {
                             pending->words.w0 = ((batch & 0xFF) << 12) | 0x01000000 | ((batch & 0x7F) << 1);
-                            pending->words.w1 = (u32)(vtx - batch);
+                            pending->words.w1 = (u32)&vtx[-batch];
                         } else {
-                            cursor = pending;
+                            gdl = pending;
                         }
-                        cursor->words.w0 = 0xE7000000;
-                        cursor->words.w1 = 0;
-                        cursor++;
-                        gdl = cursor;
+                        gDPPipeSync(gdl++);
                         drawn++;
                     }
                 }
