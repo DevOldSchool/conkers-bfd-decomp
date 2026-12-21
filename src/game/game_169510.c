@@ -1573,102 +1573,101 @@ void func_1513FA70(void *arg0, s16 arg1) {
 s32 func_15144B34(s32);
 void func_150AD8B0(f32 *, f32 *, f32 *);
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_1513FAB4 CURRENT (7523) */
-void *func_1513FAB4(Game169510ScaledOwner *owner, u8 arg1, f32 *scale, s16 arg3) {
+#if 0 /* CONKER_DEFERRED_CANDIDATE func_1513FAB4 CURRENT (5578) */
+void *func_1513FAB4(Game169510ScaledOwner *owner, u8 arg1, f32 *arg2, s16 arg3) {
     Game169510ScaledVertex *vertices;
     void *result;
     Vec3f *camera;
     Vec3f delta;
     Vec3f end;
+    f32 centerX;
+    f32 centerY;
+    f32 centerZ;
     Vec3f middle;
-    Vec3f view;
-    Vec3f side;
-    f32 lengthSquared;
-    f32 length;
+    Vec3f offset;
+    f32 lengthSq;
+    f32 inverse;
     f32 width;
     u8 fresh;
+    f32 scale;
 
     func_151D5D60(owner->buffers, arg3, 0x40, (void **)&vertices, &fresh);
     result = vertices;
-    if (vertices != NULL) {
+    if (vertices != 0) {
         if (fresh != 0) {
             func_10022EC0(owner->buffers[arg3], owner->templateData, 0x40);
             func_10022EC0(owner->buffers[arg3] + 0x40, owner->templateData, 0x40);
         }
     } else {
-        return NULL;
+        return 0;
     }
     camera = (Vec3f *)func_15144B34(arg3);
-    width = owner->width * scale[0];
-    length = owner->height * scale[1];
+    width = owner->width * arg2[0];
+    scale = owner->height * arg2[1];
     delta.x = owner->rx - owner->x;
     delta.y = owner->ry - owner->y;
     delta.z = owner->rz - owner->z;
-    delta.x *= length;
-    delta.y *= length;
-    delta.z *= length;
+    delta.x *= scale;
+    delta.y *= scale;
+    delta.z *= scale;
     end.x = owner->x + delta.x;
     end.y = owner->y + delta.y;
     end.z = owner->z + delta.z;
-    middle.x = owner->x + delta.x * 0.5f;
-    middle.y = owner->y + delta.y * 0.5f;
-    middle.z = owner->z + delta.z * 0.5f;
-    view.x = middle.x - camera->x;
-    view.y = middle.y;
-    view.y = view.y - camera->y;
-    view.z = middle.z - camera->z;
-    func_150AD8B0(&delta.x, &view.x, &side.x);
-    lengthSquared = side.x * side.x + side.y * side.y + side.z * side.z;
-    if (lengthSquared != 0.0f) {
-        f32 scale = width / sqrtf(lengthSquared);
-
-        side.x *= scale;
-        side.y *= scale;
-        side.z *= scale;
+    centerX = owner->x + delta.x * 0.5f;
+    centerY = owner->y + delta.y * 0.5f;
+    centerZ = owner->z + delta.z * 0.5f;
+    middle.x = centerX - camera->x;
+    middle.y = centerY - camera->y;
+    middle.z = centerZ - camera->z;
+    func_150AD8B0(&delta.x, &middle.x, &offset.x);
+    lengthSq = offset.x * offset.x + offset.y * offset.y + offset.z * offset.z;
+    if (lengthSq != 0.0f) {
+        inverse = width / sqrtf(lengthSq);
+        offset.z *= inverse;
+        offset.x *= inverse;
+        offset.y *= inverse;
     } else {
-        side.z = 0;
-        side.x = 0;
-        side.y = 0;
+        offset.y = offset.x = offset.z = 0.0f;
     }
     if (arg1 != 0) {
-        vertices->x = owner->x + side.x;
-        vertices->y = owner->y + side.y;
-        vertices->z = owner->z + side.z;
+        vertices->x = (s32)(owner->x + offset.x);
+        vertices->y = (s32)(owner->y + offset.y);
+        vertices->z = (s32)(owner->z + offset.z);
         vertices->flag = 0;
         vertices++;
-        vertices->x = owner->x - side.x;
-        vertices->y = owner->y - side.y;
-        vertices->z = owner->z - side.z;
+        vertices->x = (s32)(owner->x - offset.x);
+        vertices->y = (s32)(owner->y - offset.y);
+        vertices->z = (s32)(owner->z - offset.z);
         vertices->flag = 0;
         vertices++;
-        vertices->x = end.x - side.x;
-        vertices->y = end.y - side.y;
-        vertices->z = end.z - side.z;
+        vertices->x = (s32)(end.x - offset.x);
+        vertices->y = (s32)(end.y - offset.y);
+        vertices->z = (s32)(end.z - offset.z);
         vertices->flag = 0;
         vertices++;
-        vertices->x = end.x + side.x;
-        vertices->y = end.y + side.y;
-        vertices->z = end.z + side.z;
+        vertices->x = (s32)(end.x + offset.x);
+        vertices->y = (s32)(end.y + offset.y);
+        vertices->z = (s32)(end.z + offset.z);
         vertices->flag = 0;
     } else {
-        vertices->x = owner->x - side.x;
-        vertices->y = owner->y - side.y;
-        vertices->z = owner->z - side.z;
+        vertices->x = (s32)(owner->x - offset.x);
+        vertices->y = (s32)(owner->y - offset.y);
+        vertices->z = (s32)(owner->z - offset.z);
         vertices->flag = 0;
         vertices++;
-        vertices->x = end.x - side.x;
-        vertices->y = end.y - side.y;
-        vertices->z = end.z - side.z;
+        vertices->x = (s32)(end.x - offset.x);
+        vertices->y = (s32)(end.y - offset.y);
+        vertices->z = (s32)(end.z - offset.z);
         vertices->flag = 0;
         vertices++;
-        vertices->x = end.x + side.x;
-        vertices->y = end.y + side.y;
-        vertices->z = end.z + side.z;
+        vertices->x = (s32)(end.x + offset.x);
+        vertices->y = (s32)(end.y + offset.y);
+        vertices->z = (s32)(end.z + offset.z);
         vertices->flag = 0;
         vertices++;
-        vertices->x = owner->x + side.x;
-        vertices->y = owner->y + side.y;
-        vertices->z = owner->z + side.z;
+        vertices->x = (s32)(owner->x + offset.x);
+        vertices->y = (s32)(owner->y + offset.y);
+        vertices->z = (s32)(owner->z + offset.z);
         vertices->flag = 0;
     }
     return result;

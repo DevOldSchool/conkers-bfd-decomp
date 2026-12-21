@@ -9801,6 +9801,12 @@
       "symbol": "func_150585F0"
     },
     {
+      "deferred": {
+        "candidate_preserved": true,
+        "current_score": 3437,
+        "reason": "Restored Round-42 candidate from feature/p5-15058898@49d4e724f3 (scored 3437 in its own context). round-42 p5: CURRENT 3437; role-split temporaries fix the a0/v1 swap; flags reuse across the 0x1000 block and tail byte register left (see build/us/manual-attempts/p5-15058898/LEDGER.md and shared notes p5-func_15058898.md)",
+        "recorded_revision": "working-tree"
+      },
       "overlay": "game",
       "regions": {
         "us": {
@@ -10138,6 +10144,12 @@
       "symbol": "func_1505A770"
     },
     {
+      "deferred": {
+        "candidate_preserved": true,
+        "current_score": 790,
+        "reason": "Restored Round-42 candidate from feature/p9-1505a9ac@cc255b54e5 (scored 790 in its own context). N4: CURRENT 790; left: rate vs 0.0f constant priority (int-zero stand-in at unk_164/168) and turn vs unk_7F v0/v1. See build/us/manual-attempts/func_1505A9AC/NOTES.md",
+        "recorded_revision": "working-tree"
+      },
       "overlay": "game",
       "regions": {
         "us": {
@@ -10241,6 +10253,12 @@
       "symbol": "func_1505C1E4"
     },
     {
+      "deferred": {
+        "candidate_preserved": true,
+        "current_score": 23142,
+        "reason": "Restored Round-42 candidate from feature/p5-1505c7d8@b7dee00f61 (scored 23142 in its own context). p5 first candidate (23142): typed fields added to Game83300Actor/Move/ActorState, control flow follows the reference; the reference has 56 named local words (15 more than any natural local set found): see ledger p5-1505c7d8",
+        "recorded_revision": "working-tree"
+      },
       "overlay": "game",
       "regions": {
         "us": {
@@ -10650,6 +10668,12 @@
       "symbol": "func_1505F188"
     },
     {
+      "deferred": {
+        "candidate_preserved": true,
+        "current_score": 4510,
+        "reason": "Restored Round-42 candidate from feature/p10-1505f298@0e53cecd60 (scored 9222 in its own context). U4: CURRENT 9222; head matches; left: constant 1 coloured in t3 in the ROM (temporary shift), D_800CBFA8 alias reloc. See build/us/manual-attempts/func_1505F298/NOTES.md",
+        "recorded_revision": "working-tree"
+      },
       "overlay": "game",
       "regions": {
         "us": {
@@ -11473,6 +11497,12 @@
       "symbol": "func_151407D0"
     },
     {
+      "deferred": {
+        "candidate_preserved": true,
+        "current_score": 10574,
+        "reason": "Restored Round-42 candidate from feature/p7-151408a4@835eebbe8e (scored 10574 in its own context). p7 D2 pass: 10574 (was 13103). Slot map: candidate has 9 CSE/PRE temp slots vs 8 in the reference; the extra is upY's product (e569, height*horiz*invDist used twice); the reference has a named word at 0x58 instead.",
+        "recorded_revision": "working-tree"
+      },
       "overlay": "game",
       "regions": {
         "us": {
@@ -13559,8 +13589,8 @@
     {
       "deferred": {
         "candidate_preserved": true,
-        "current_score": 5698,
-        "reason": "CURRENT (5698) improved from 7838 by naming the clamped sprite width; display-list sprite setup. The call sequence, branches and the sprite struct fields written at 0x94(sp) are reproduced. Remaining: the reference frame is 0xa8 against the candidate 0x90, the frame-table lookup keeps the table word in v0/t0 with the 0x10000000 constant in v1, and integer register numbering differs throughout. Padding the frame to 0xa8 only reaches about 7481, so the frame is not the only gap. A natural permute found no other legitimate improvement. Later steps from 6379 to 5698 came from reordering the local declarations.",
+        "current_score": 2294,
+        "reason": "Restored Round-42 candidate from feature/p4-15168118@24d5dfabcd (scored 2294 in its own context). p4 hand candidate; constant register and two temp words open (ledger p4-15168118)",
         "recorded_revision": "working-tree"
       },
       "overlay": "game",
@@ -14154,8 +14184,8 @@
     {
       "deferred": {
         "candidate_preserved": true,
-        "current_score": 140,
-        "reason": "CURRENT (140), improved from 605 by holding the first two byte terms of the packed word in a named local, then reordering the locals and two sets of operands. Remaining: the two table cursors trade saved registers, the third byte and the packed sum use different registers, and a few instructions are scheduled differently.",
+        "current_score": 85,
+        "reason": "Restored Round-42 candidate from feature/p6-15003570@18830c062b (scored 85 in its own context). CURRENT (85): natural index loop (round-28 form); only the s2/s3 induction-variable swap and step a0/t8 remain (IDO LFTR test IV priority, unreachable per round-37/40 models). See build/us/manual-attempts/func_15003570/NOTES.md",
         "recorded_revision": "working-tree"
       },
       "overlay": "game",
@@ -29475,8 +29505,8 @@
     {
       "deferred": {
         "candidate_preserved": true,
-        "current_score": 7523,
-        "reason": "CURRENT (7523) improved from 8202 by computing view.y in two steps; first typed candidate modelled on the matched beam builder func_150D2D6C (game_FFBA0): frame 0x98 and every named stack home (vertices 0x94, result 0x90, delta 0x80, end 0x74, middle 0x68, view 0x5C, side 0x50, width 0x44, fresh 0x43) and the instruction order through the cross product and normalisation match. Remaining: the reference reloads the vertex pointer from 0x94(sp) only for some vertices (if-branch: first vertex only; else-branch: first, and the y/z/flag fields of the last two) and precomputes vertices+0x20/+0x30, while the candidate reloads after every field store; plus float register numbering at the width/length products. Natural permutes found no other improvement that preserves behaviour. Ported onto main's Game169510ScaledOwner/Game169510ScaledVertex types (replaces the round-44 11983 candidate).",
+        "current_score": 5578,
+        "reason": "Restored Round-42 candidate from feature/p4-1513fab4@b25e086c6a (scored 5578 in its own context). p4 hand candidate CURRENT 5578; pointer-CSE colouring and temp rotation open (ledger p4-1513fab4)",
         "recorded_revision": "working-tree"
       },
       "overlay": "game",
@@ -31203,6 +31233,12 @@
       "symbol": "func_15090630"
     },
     {
+      "deferred": {
+        "candidate_preserved": true,
+        "current_score": 10320,
+        "reason": "Restored Round-42 candidate from feature/p4-1509093c@8fc67ae88a (scored 10320 in its own context). round-42 p4 group M: natural candidate CURRENT 10320 (start 15183); colour-block propagation and level spill residual; literals 0x8009DD28-3C read as externs; see build/us/manual-attempts/p4-1509093c/LEDGER.md",
+        "recorded_revision": "working-tree"
+      },
       "overlay": "game",
       "regions": {
         "us": {
@@ -31270,6 +31306,12 @@
       "symbol": "func_150916B4"
     },
     {
+      "deferred": {
+        "candidate_preserved": true,
+        "current_score": 48668,
+        "reason": "Score-reduction pass (70293 -> 48668): declaration order and block-scoped temporaries give the reference 0x278 frame and slot homes; display-list parameter used as the cursor, D_80087270[player] indexed directly, one s32 player counter, s3 temporaries merged as in the ROM registers, single D_800E0BD8->unk20[idx] dereference, gDPSetOtherMode/gDPFillRectangle for the raw 0xEF/0xF6 words, marker initialised before the minimap loop; generic m2c locals are shared across sections where the reference registers coincide; residual is register pressure in the first two per-player loops (0xF5180000 kept in a saved register, var_s2 in t0)",
+        "recorded_revision": "working-tree"
+      },
       "overlay": "game",
       "regions": {
         "us": {
@@ -31337,6 +31379,12 @@
       "symbol": "func_150938BC"
     },
     {
+      "deferred": {
+        "candidate_preserved": true,
+        "current_score": 2055,
+        "reason": "Restored Round-42 candidate from feature/p3-15093b58@6f29083a9d (scored 2055 in its own context). round-42 p3: CURRENT 2055; view address base-first via (D_800BE628 + i)->; left: other kept in memory with view pointer in v1, first-rect s-correction default set early, j/bottom s7/fp (see build/us/manual-attempts/p3-15093B58/LEDGER.md and shared notes p2-func_15093B58.md)",
+        "recorded_revision": "working-tree"
+      },
       "overlay": "game",
       "regions": {
         "us": {
@@ -36642,6 +36690,12 @@
       "symbol": "func_1515D6D0"
     },
     {
+      "deferred": {
+        "candidate_preserved": true,
+        "current_score": 17260,
+        "reason": "Restored Round-42 candidate from feature/p5-1515d914@b73422c596 (scored 17260 in its own context). pass 5 first typed candidate (17260): light selection and Gfx light commands; arg0 must stay the command cursor (reference keeps it in s3); frame 0x158 vs 0x138; selection loop and shift loops need a second pass",
+        "recorded_revision": "working-tree"
+      },
       "overlay": "game",
       "regions": {
         "us": {
@@ -37393,6 +37447,12 @@
       "symbol": "func_1517F9F4"
     },
     {
+      "deferred": {
+        "candidate_preserved": true,
+        "current_score": 18384,
+        "reason": "Restored Round-42 candidate from feature/p7-1517fb9c@6bf028c28c (scored 18384 in its own context). Round-42 group C1 first attempt: four gSPScisTextureRectangle quadrants (unit now includes PR/gbi.h with F3DEX_GBI_2) CURRENT (18384), frame 0xE0 vs 0xD8 with the u16 scale local (21581 at frame 0xD8 without it). Reference keeps x0 in memory (0x54) and computes the float->u16 scale per rectangle with -scale/scale stored at 0x30/0x34. Variants: build/us/manual-attempts/p7-1517fb9c.",
+        "recorded_revision": "working-tree"
+      },
       "overlay": "game",
       "regions": {
         "us": {
@@ -37534,8 +37594,8 @@
     {
       "deferred": {
         "candidate_preserved": true,
-        "current_score": 8017,
-        "reason": "CURRENT (8017) after gbi-macro rewrite, layout/clamp probes and a 1200 s randomized permute; remaining float register allocation and temp-area layout",
+        "current_score": 2372,
+        "reason": "Restored Round-42 candidate from feature/p2-15181ee0@590f5cd887 (scored 2372 in its own context). CURRENT (2372) hand candidate (was 8017): needs #define F3DEX_GBI_2 + <PR/mbi.h> on resume; float regs/clamp/height match; remaining rect-block int regs (left t1, immp word spill) and 2 uopt spill slots (frame 0xF8 vs 0x100); rect2 uses left vs x1 asymmetry; ledger build/us/manual-attempts/func_15181EE0/LEDGER.md",
         "recorded_revision": "working-tree"
       },
       "overlay": "game",
@@ -40451,6 +40511,12 @@
       "symbol": "func_150242F8"
     },
     {
+      "deferred": {
+        "candidate_preserved": true,
+        "current_score": 53664,
+        "reason": "Restored Round-42 candidate from feature/p10-1502460c@87fe103934 (scored 54010 in its own context). Round-42 group GG1: CURRENT 58813 -> 54010, frame 0x160 (reference 0x158). Temporaries now merged only within a role (coalesce_role.py): kind (field_0), code (field_2), flag (field_4), slot (field_5), amount (field_6.value), result* (call results), preset* (constant initialisers), value*/ptr* for other computed values/pointers; s16 temps left unmerged. R4 52, R17 1. TODO: value*/ptr*/preset* group",
+        "recorded_revision": "working-tree"
+      },
       "overlay": "game",
       "regions": {
         "us": {
@@ -40464,6 +40530,12 @@
       "symbol": "func_1502460C"
     },
     {
+      "deferred": {
+        "candidate_preserved": true,
+        "current_score": 126685,
+        "reason": "Score-reduction pass (199814 -> 126685): frame now 0x750 like the reference, so parameter offsets line up; arg0->type CSE'd instead of a local, spill-named m2c temporaries inlined, switch-top locals moved into their case blocks in ROM home order, misread arg0->type = arg8 spills and unkspXXX half reads removed, typed packets/Vec3f; some added locals and two padded structs (Game50D80ShardOrigin, Game50D80GroundHit) are sized from stack gaps; residual: spills one word off (0xE4 vs 0xE0), an extra temp home in switch 5 case 2, dispatch-chain bnel/bne and ~330 register-only lines",
+        "recorded_revision": "working-tree"
+      },
       "overlay": "game",
       "regions": {
         "us": {
@@ -44021,6 +44093,12 @@
       "symbol": "func_15037880"
     },
     {
+      "deferred": {
+        "candidate_preserved": true,
+        "current_score": 11442,
+        "reason": "Restored Round-42 candidate from feature/p4-150379dc@634ccd3633 (scored 11442 in its own context). group K: typed candidate from scratch; spill-slot count and loop register residuals. See NOTES.md",
+        "recorded_revision": "working-tree"
+      },
       "overlay": "game",
       "regions": {
         "us": {
@@ -44070,6 +44148,12 @@
       "symbol": "func_15038468"
     },
     {
+      "deferred": {
+        "candidate_preserved": true,
+        "current_score": 40170,
+        "reason": "Restored Round-42 candidate from feature/p10-15038620@39e9b56080 (scored 40170 in its own context). int-zero sweep CURRENT 40170: integer zero in the yawDelta/pitchDelta sign tests; literals at 0x8009864C-0x8009865C need a rodata layout; register allocation residual",
+        "recorded_revision": "working-tree"
+      },
       "overlay": "game",
       "regions": {
         "us": {
@@ -44227,6 +44311,12 @@
       "symbol": "func_1503A7F0"
     },
     {
+      "deferred": {
+        "candidate_preserved": true,
+        "current_score": 18948,
+        "reason": "Restored Round-42 candidate from feature/p13-1503a830@d991fad8fe (scored 18948 in its own context). BB4: CURRENT 18948; int 0 in the yawA/yawB/pitchA sign tests; layout patch game_64120-rodata.patch in the shared notes lands with a match",
+        "recorded_revision": "working-tree"
+      },
       "overlay": "game",
       "regions": {
         "us": {
@@ -44960,6 +45050,12 @@
       "symbol": "func_151E86E4"
     },
     {
+      "deferred": {
+        "candidate_preserved": true,
+        "current_score": 23535,
+        "reason": "Restored Round-42 candidate from feature/p11-151e89a0@c2f3fc05c0 (scored 23535 in its own context). X4: CURRENT 23535; frame 0x158 matches after dropping single-use mark/lrs locals; see shared notes p9-func_151E89A0.md",
+        "recorded_revision": "working-tree"
+      },
       "overlay": "game",
       "regions": {
         "us": {
@@ -45333,6 +45429,12 @@
       "symbol": "func_151EDF4C"
     },
     {
+      "deferred": {
+        "candidate_preserved": true,
+        "current_score": 7405,
+        "reason": "Restored Round-42 candidate from feature/p12-151ee184@3d0f086130 (scored 7405 in its own context). p8 (F5): 32-step bitmask loop written as the goto loop the reference compiles (structured for/while/do/continue/block-local forms all unroll by 4; workflow 'keep an m2c goto loop when the structured form makes IDO unroll it'): 11334 -> 7405 (probe 7705). Needs a ruling on the goto loop. Residual: &D_8008FDD4 not in s0 (callee-saved numbering shifts by one), the goto loop's exit is bne against 32 i",
+        "recorded_revision": "working-tree"
+      },
       "overlay": "game",
       "regions": {
         "us": {
@@ -45820,6 +45922,12 @@
       "symbol": "func_151108C4"
     },
     {
+      "deferred": {
+        "candidate_preserved": true,
+        "current_score": 25218,
+        "reason": "Restored Round-42 candidate from feature/p8-15110cfc@1b3147f45f (scored 25218 in its own context). Round-42 group F1: CURRENT 25447 -> 25218. tileWidth*8, tileHeight*8, axis and column*perRow written inline (each alone scored worse, together with the new layout better); 12 register locals before columnIndex/rowIndex (adds perRow, size), centre floats cx/cy/cz after rowIndex, so named homes match the reference down to offset (0xD8). Remaining: reference keeps x*8/y*8/z*8 and three more floats in",
+        "recorded_revision": "working-tree"
+      },
       "overlay": "game",
       "regions": {
         "us": {
@@ -45959,6 +46067,12 @@
       "symbol": "func_151303EC"
     },
     {
+      "deferred": {
+        "candidate_preserved": true,
+        "current_score": 12088,
+        "reason": "Restored Round-42 candidate from feature/p4-15130a9c@cd828c61de (scored 9054 in its own context). p4 first candidate (9054): gbi macros (gSPScisTextureRectangle), block-scoped locals and frame 0x100; left: float-size locals and their homes, bound-test float registers, packed-word temp, sync store order",
+        "recorded_revision": "working-tree"
+      },
       "overlay": "game",
       "regions": {
         "us": {
@@ -46944,6 +47058,12 @@
       "symbol": "func_150A104C"
     },
     {
+      "deferred": {
+        "candidate_preserved": true,
+        "current_score": 435,
+        "reason": "Restored Round-42 candidate from feature/p8-150a11c4@ac1845fbd1 (scored 435 in its own context). W2 pass CURRENT 435-class: truthy mode test, rider reload; left: (u32) angle conversion register (v1 + copy in the reference) and the immune block delay slots",
+        "recorded_revision": "working-tree"
+      },
       "overlay": "game",
       "regions": {
         "us": {
@@ -48632,6 +48752,12 @@
       "symbol": "func_1510E8BC"
     },
     {
+      "deferred": {
+        "candidate_preserved": true,
+        "current_score": 15777,
+        "reason": "Restored Round-42 candidate from feature/p11-1510e950@b3e3eadd12 (scored 15777 in its own context). p11 X5: 15788 -> 15777 (probe 16027 -> 15777). Vertex copy via (&HITS[0] + index)->tri/offset (probe -180); floor clamp compares the recomputed HITS[best].height * 0.00390625f instead of re-reading *arg3 (-70). No gain: (&HITS[0] + best) elsewhere, owner-indexed platform, tri/offset order, *arg0 = tri, compound |= split, literal for lowest at total == 0, operand swap.",
+        "recorded_revision": "working-tree"
+      },
       "overlay": "game",
       "regions": {
         "us": {
@@ -50103,6 +50229,12 @@
       "symbol": "func_1519F7F0"
     },
     {
+      "deferred": {
+        "candidate_preserved": true,
+        "current_score": 12778,
+        "reason": "Restored Round-42 candidate from feature/p11-1519fe6c@c594699043 (scored 12778 in its own context). Round-42 group D1 second pass: CURRENT 15510 -> 12778. Offsets written as expressions (no offsetX/offsetZ locals) give the reference frame 0xF0, 0x24 in s2 and the layout above texcoords; points[last] through the point pointer; loop reload via arg0->points. Remaining: register numbering (points t1 vs t4), base/offset operand order in &points[i], changed at 0x93 vs 0x91, width load placement in the",
+        "recorded_revision": "working-tree"
+      },
       "overlay": "game",
       "regions": {
         "us": {
@@ -50440,6 +50572,12 @@
       "symbol": "func_15095D34"
     },
     {
+      "deferred": {
+        "candidate_preserved": true,
+        "current_score": 10060,
+        "reason": "Restored Round-42 candidate from feature/p11-1509629c@59976d854f (scored 10060 in its own context). Round-42 group V1: CURRENT 11071 -> 10060 (finish), rules clean. Store-reload lever: after storing input.field_6/field_8, the flag adjustments are written as input.field_6 += 2 / input.field_8 += 2 (reference reloads the field). Variants: build/us/manual-attempts/p11/96_*.",
+        "recorded_revision": "working-tree"
+      },
       "overlay": "game",
       "regions": {
         "us": {
@@ -51785,6 +51923,12 @@
       "symbol": "func_1518652C"
     },
     {
+      "deferred": {
+        "candidate_preserved": true,
+        "current_score": 16249,
+        "reason": "Score-reduction pass (30615 -> 16249): gdl-based packet emission with GBI macros for the header packets (gDPLoadTextureBlock 64x64 I8 clamp), D_800CC2D0[i] indexing instead of an actor pointer, split continue chain, signed j, index loop over ends, nested func_1518652C argument and D_800C48F0 typed as its owner declares it; frame 0x138 matches; residual is register allocation (actor pointer reload from 0x74, n spill, fp for &D_8008D3E0)",
+        "recorded_revision": "working-tree"
+      },
       "overlay": "game",
       "regions": {
         "us": {
@@ -53472,6 +53616,12 @@
       "symbol": "func_15154C90"
     },
     {
+      "deferred": {
+        "candidate_preserved": true,
+        "current_score": 2107,
+        "reason": "Restored Round-42 candidate from feature/p7-15154d80@8cd8e64c26 (scored 55 in its own context). round-42 p7: CURRENT 55 (test reads arg1->texture: texture load now lands in v0); left: width a1 / height a2 tie at uopt adjsave 0.75, width has the earlier bit; see build/us/manual-attempts/p7-15154D80",
+        "recorded_revision": "working-tree"
+      },
       "overlay": "game",
       "regions": {
         "us": {
@@ -53647,6 +53797,12 @@
       "symbol": "func_151ACBD4"
     },
     {
+      "deferred": {
+        "candidate_preserved": true,
+        "current_score": 16635,
+        "reason": "Restored Round-42 candidate from feature/p4-151ad174@8ca1292b3f (scored 15705 in its own context). round-42 p4: CURRENT 15705; solver structure and types in place; last/node kept in memory by the reference and about 16 more locals unsolved (see build/us/manual-attempts/p4-151AD174/LEDGER.md and shared notes p4-func_151AD174.md)",
+        "recorded_revision": "working-tree"
+      },
       "overlay": "game",
       "regions": {
         "us": {
@@ -54004,8 +54160,8 @@
     {
       "deferred": {
         "candidate_preserved": true,
-        "current_score": 6825,
-        "reason": "Best CURRENT 6825 after three comparisons and one missing-header compile repair; native SQRT.S and B8 frame restored, but matrix54 versus3C, output homes, scalar spills and control/register scheduling remain. Full64byte matrix and one-input cosine proved; no shared edits.",
+        "current_score": 15,
+        "reason": "Restored Round-42 candidate from feature/p2-150ed298-770f24@1c045d1a9a (scored 15 in its own context). hand round-42: CURRENT 15; only residual transform load in v0 vs ref v1 (3 register rows); literal pool needs rodata mapping; see build/us/manual-attempts/hm-150ed298/NOTES.md",
         "recorded_revision": "working-tree"
       },
       "overlay": "game",
@@ -54057,6 +54213,12 @@
       "symbol": "func_150ED638"
     },
     {
+      "deferred": {
+        "candidate_preserved": true,
+        "current_score": 36504,
+        "reason": "Restored Round-42 candidate from feature/p10-150ed748@c5c019ca66 (scored 36504 in its own context). Round-42 group U1: CURRENT 37532 -> 36504, rules clean (R2 only). Reused locals split by meaning (heading delta, follow dx/dz/pitch, aim turn/weight/dx/dz/dist/limit/pitch, clamp limit, target height, view pitch/yaw) and declared on the reference stack map. steering/driver/heading sit at stack offsets 0x16A-0x16B (not struct fields) and nothing takes their address, so the field/address-taken forms",
+        "recorded_revision": "working-tree"
+      },
       "overlay": "game",
       "regions": {
         "us": {
@@ -55564,6 +55726,12 @@
       "symbol": "func_1517B89C"
     },
     {
+      "deferred": {
+        "candidate_preserved": true,
+        "current_score": 20623,
+        "reason": "Restored Round-42 candidate from feature/p2-1517bbac@7b2eecbbc2 (scored 20623 in its own context). p2: 25828 -> 20623 with a named vertex-index local (tex = count * 4); count still memory-resident vs reference s2, six extra spill words; see build/us/manual-attempts/func_1517BBAC/LEDGER.md",
+        "recorded_revision": "working-tree"
+      },
       "overlay": "game",
       "regions": {
         "us": {
@@ -59142,6 +59310,12 @@
       "symbol": "func_150E1AB0"
     },
     {
+      "deferred": {
+        "candidate_preserved": true,
+        "current_score": 7549,
+        "reason": "Restored Round-42 candidate from feature/p12-150e1d14@03243a64a2 (scored 7107 in its own context). p12 AA5: 10063 -> 7207 with integer zero literals: effect->speed != 0 at all three tests (8597; one site alone gives the same, two give 10063 - the count of 0.0f literals shifts float temp numbering), effect->dx/dy/dz = 0 (7422), the func_150E1AB0 alpha argument 0 (7207). No gain: 0 == / 1 == / 0 != operand orders, hitAlpha = 1, func_150AC9C0 last arg 0, dirY/dirZ 0 +, reversed float compares; dir",
+        "recorded_revision": "working-tree"
+      },
       "overlay": "game",
       "regions": {
         "us": {
@@ -60523,6 +60697,12 @@
       "symbol": "func_150415E0"
     },
     {
+      "deferred": {
+        "candidate_preserved": true,
+        "current_score": 22205,
+        "reason": "Score-reduction pass (61017 -> 22205): gbi.h (F3DEX_GBI_2) supplies MIN/MAX and the display-list macros whose block-scoped packet locals restore the 0x1B8 frame; in-place x/y, text[i] indexing, direct gdl assignment, overflow path returns the loop-top gdl, D_800CBD58..5B colour bytes as separate u8 globals, 0x14-byte sprite state (frame evidence only); residual is a saved-register shift (reference keeps &D_800CBD5A in fp) and sx/sy float spills",
+        "recorded_revision": "working-tree"
+      },
       "overlay": "game",
       "regions": {
         "us": {
@@ -60825,6 +61005,12 @@
       "symbol": "func_1503B95C"
     },
     {
+      "deferred": {
+        "candidate_preserved": true,
+        "current_score": 32784,
+        "reason": "Restored Round-42 candidate from feature/p9-1503b9bc@3c6cba166f (scored 32784 in its own context). Round-42 group R1 first draft + second pass: CURRENT 39532 -> 32784, rules clean for this function (R2 only; the R4 in func_1503B95C predates this draft). Types extended in place (Game68C70Leaf points[5][3]+fields, Nested field_78, Actor fields to 0x31C) plus new Game68C70Joint/Target; float literal pool and tables kept as externs (no rodata layout yet). Levers: Joint local for the anchor copy (36",
+        "recorded_revision": "working-tree"
+      },
       "overlay": "game",
       "regions": {
         "us": {
@@ -60840,8 +61026,8 @@
     {
       "deferred": {
         "candidate_preserved": true,
-        "current_score": 4460,
-        "reason": "CURRENT (4460), improved from 4654 by inverting the first-segment test and declaring the floats separately. Remaining differences are stack, register and scheduling differences.",
+        "current_score": 385,
+        "reason": "Restored Round-42 candidate from feature/p3-1503cb98@c7911499d8 (scored 385 in its own context). round-42 p3: CURRENT 385 (probe 285); points/positions typed by one row index (strength-reduced); left: fill copy 1 held in a shared register; bone/prev still use a byte offset (see build/us/manual-attempts/p3-1503CB98/LEDGER.md and shared notes func_1503CB98.md)",
         "recorded_revision": "working-tree"
       },
       "overlay": "game",
@@ -65371,6 +65557,12 @@
       "symbol": "func_15097A8C"
     },
     {
+      "deferred": {
+        "candidate_preserved": true,
+        "current_score": 11761,
+        "reason": "Restored Round-42 candidate from feature/p10-15099c14@21ff6db827 (scored 11761 in its own context). round-42 p10 X3: CURRENT 11761 (needs ASSERT(SIZEOF(.game_rodata_c4dc0) == 0x4F0) while live). E7 value now single-register but in a0 not v1 (one-register shift through arg2 t3->t4); D0 30000-in-v1 not reproduced. See build/us/manual-attempts/p10-15099C14",
+        "recorded_revision": "working-tree"
+      },
       "overlay": "game",
       "regions": {
         "us": {
@@ -71199,6 +71391,12 @@
       "symbol": "func_15101350"
     },
     {
+      "deferred": {
+        "candidate_preserved": true,
+        "current_score": 11081,
+        "reason": "Restored Round-42 candidate from feature/p4-15101378@39ad5f34c3 (scored 11081 in its own context). round-42 p4: CURRENT 11081; typed structs and control flow in place; 19 words of unidentified locals and the state pointer register (t0) unsolved (see build/us/manual-attempts/p4-15101378/LEDGER.md and shared notes p4-func_15101378.md)",
+        "recorded_revision": "working-tree"
+      },
       "overlay": "game",
       "regions": {
         "us": {
@@ -72157,8 +72355,8 @@
     {
       "deferred": {
         "candidate_preserved": true,
-        "current_score": 358,
-        "reason": "CURRENT (358), improved from 1520 with a block-local angle float, a named shift count, a chained assignment through unk7A and sp50 declared after var_v0. Remaining differences are stack, register and scheduling differences. A later step from 462 to 398 came from reordering the local declarations.",
+        "current_score": 75,
+        "reason": "Restored Round-42 candidate from feature/p6-150bdb70@99259afc8f (scored 75 in its own context). p6: typed natural body (round-35 d18) with extern GameEB020Actor D_800CC2D0[] replaces the byte-arithmetic candidate: 75, frame 0x60. Residual register-only in the unk13C block (ref id v1/actor v0/owner a0/state v1; ours id v0/actor v1/owner a0/state a0); chained-store/two-statement/reverse-chain probes 85-2158; ~100 earlier variants recorded in round-31..37 notes",
         "recorded_revision": "working-tree"
       },
       "overlay": "game",
@@ -75111,8 +75309,8 @@
     {
       "deferred": {
         "candidate_preserved": true,
-        "current_score": 1281,
-        "reason": "CURRENT (1281), improved from 1558 by computing the owner vector base before the timestep test. Remaining differences are register and scheduling differences.",
+        "current_score": 240,
+        "reason": "Restored Round-42 candidate from feature/hm-151d15d0-769c40@bf2d7ea301 (scored 240 in its own context). hm-151d15d0: natural typed candidate CURRENT 240 (was 1558): only residual is as1 order of hoisted mtc1 zero,f18 vs li t1,40 at block-A start (ugen emits li 40 before li.s 0.0; reference has 0.0 first); block-A locals must be function-scope (a declaring block adds a -g3 barrier, 248->240). Blocker: the real body's struct copy middle->direction = normal changes ugen output of matched func_151D1C98",
         "recorded_revision": "working-tree"
       },
       "overlay": "game",
@@ -75470,6 +75668,12 @@
       "symbol": "func_151155C0"
     },
     {
+      "deferred": {
+        "candidate_preserved": true,
+        "current_score": 930,
+        "reason": "Restored Round-42 candidate from feature/p5-1511575c@8227bbd7eb (scored 930 in its own context). p5: sound id value coloured a1 instead of v0 (argument hint); temp renames follow. See NOTES.md",
+        "recorded_revision": "working-tree"
+      },
       "overlay": "game",
       "regions": {
         "us": {
@@ -75825,6 +76029,12 @@
       "symbol": "func_1504CA60"
     },
     {
+      "deferred": {
+        "candidate_preserved": true,
+        "current_score": 76261,
+        "reason": "Restored Round-42 candidate from feature/p10-1504cb98@fff4054cba (scored 76261 in its own context). JJ4: CURRENT 76261 under the -Olimit 2000 directive; frame 0x1C0, arg0 in s0 after splitting var_a1_2 out of temp_v0_2. Left: block_589 goto, temp renames. See shared notes p10-func_1504CB98.md",
+        "recorded_revision": "working-tree"
+      },
       "overlay": "game",
       "regions": {
         "us": {
@@ -76253,6 +76463,12 @@
       "symbol": "func_151A26EC"
     },
     {
+      "deferred": {
+        "candidate_preserved": true,
+        "current_score": 6660,
+        "reason": "Restored Round-42 candidate from feature/p7-151de8f0@09f17646cd (scored 6660 in its own context). p7: 7275 -> 6660 with the alpha ramps written as shifts ((t - 0xB4) << 3 keeps the reference's unfolded form). Left: the reference promotes D_8008FEFC into a0 (direct lh, stores at every exit) where we CSE its address and reload; likely needs D_8008FEFC defined in the unit (data ownership), plus the two jump tables before 0x800AB990",
+        "recorded_revision": "working-tree"
+      },
       "overlay": "game",
       "regions": {
         "us": {
@@ -76284,6 +76500,12 @@
       "symbol": "func_151DF1BC"
     },
     {
+      "deferred": {
+        "candidate_preserved": true,
+        "current_score": 18592,
+        "reason": "Restored Round-42 candidate from feature/p5-151df574@2c624951e4 (scored 18592 in its own context). p5 first candidate (18592): control flow and named homes follow the reference (again/i/j/sound/previous/fade/list[24]/rows positions); left: register colouring, 3 named words below rows, D_8008FF08 colour reads",
+        "recorded_revision": "working-tree"
+      },
       "overlay": "game",
       "regions": {
         "us": {
@@ -76603,6 +76825,12 @@
       "symbol": "func_151A9024"
     },
     {
+      "deferred": {
+        "candidate_preserved": true,
+        "current_score": 9578,
+        "reason": "Restored Round-42 candidate from feature/p11-151ddc20@d89829d452 (scored 9578 in its own context). round-42 p8 first draft: CURRENT 9578; frame 0x90 vs 0x98 (reference has two more low words: block locals or uopt temps), constant 1 hoisted where the reference hoists &D_8008FEEC; see build/us/manual-attempts/p8-151DDC20",
+        "recorded_revision": "working-tree"
+      },
       "overlay": "game",
       "regions": {
         "us": {
@@ -77115,6 +77343,12 @@
       "symbol": "func_151E564C"
     },
     {
+      "deferred": {
+        "candidate_preserved": true,
+        "current_score": 7495,
+        "reason": "Score-reduction pass (25604 -> 7495): bounding the loops with D_8008FD8C instead of a cached count, s32 result/s8 present, matching local order, i + column indexing and the per-team loop fix the 0xC0 frame and homes; residual is mostly callee-saved register choice (i in s2 vs s1) plus small scheduling differences",
+        "recorded_revision": "working-tree"
+      },
       "overlay": "game",
       "regions": {
         "us": {
@@ -77218,6 +77452,12 @@
       "symbol": "func_151E6BFC"
     },
     {
+      "deferred": {
+        "candidate_preserved": true,
+        "current_score": 16172,
+        "reason": "Restored Round-42 candidate from feature/p9-151e6c1c@24a3d1a62d (scored 16172 in its own context). round-42 BB3: CURRENT 16172 (int-zero lever: travelSpeed > 0 at the 0x129 site; other 0.0f sites tried singly/in groups, worse). Literal rodata INFO 0x800ABA64..88 size 0x28 applied when matched. See build/us/manual-attempts/p9-151E6C1C",
+        "recorded_revision": "working-tree"
+      },
       "overlay": "game",
       "regions": {
         "us": {
@@ -77755,8 +77995,8 @@
     {
       "deferred": {
         "candidate_preserved": true,
-        "current_score": 1361,
-        "reason": "Manual best valid CURRENT (1361), 2 revisions exhausted: corrected word callback accesses and per-path count reloads; remaining D_800DBEF0 address hoisting, saved-register allocation and LUI/load operands. Baseline byte accesses invalid; no permutation.",
+        "current_score": 1114,
+        "reason": "Restored Round-42 candidate from feature/p6-15114a1c@992cda7541 (scored 1114 in its own context). round-42 p6: CURRENT 1114, typed natural rewrite (R4 clean); left: reference reserves an extra saved register (s3) and orders callee-saved ranges differently (see build/us/manual-attempts/p6-15114A1C/LEDGER.md and shared notes p6-func_15114A1C.md)",
         "recorded_revision": "working-tree"
       },
       "overlay": "game",
@@ -79555,6 +79795,12 @@
       "symbol": "func_150D7790"
     },
     {
+      "deferred": {
+        "candidate_preserved": true,
+        "current_score": 4070,
+        "reason": "Restored Round-42 candidate from feature/p12-150d7928@3dc827b25e (scored 4070 in its own context). p12 CC5: 4215 -> 4070. Sign test `actor->unk_C4 < 0` (int zero) with the target unk_20 test back to `== 0.0f` (the two int-zero sites cancel: together 4255). Worse: other->unk_20 < 0 (6025 alone, pairs 5285-7385), all four sign/equality sites 6525.",
+        "recorded_revision": "working-tree"
+      },
       "overlay": "game",
       "regions": {
         "us": {
@@ -79820,6 +80066,12 @@
       "symbol": "func_150F6394"
     },
     {
+      "deferred": {
+        "candidate_preserved": true,
+        "current_score": 18085,
+        "reason": "Restored Round-42 candidate from feature/p8-150fb8c0@fb6548cad4 (scored 18085 in its own context). Round-42 group H1: CURRENT 19552 -> 18085 (finish, rodata layout live; patch game_128d70-rodata-layout.patch in session notes). Reference frame 0x1C8 now matched: kind local after targets, and joint/from/to selected by three if/else blocks before func_15102B38. Remaining: register numbering through the table selections; named locals for the func_151C229C conditional args scored worse (18573/19585)",
+        "recorded_revision": "working-tree"
+      },
       "overlay": "game",
       "regions": {
         "us": {
@@ -82283,6 +82535,12 @@
       "symbol": "func_151D0128"
     },
     {
+      "deferred": {
+        "candidate_preserved": true,
+        "current_score": 13614,
+        "reason": "Restored Round-42 candidate from feature/p4-151d014c@90b8fcba0c (scored 13614 in its own context). round-42 p4: CURRENT 13614; structure and types in place; s-register count, float register reuse and frame unsolved (see build/us/manual-attempts/p4-151D014C/LEDGER.md and shared notes p4-func_151D014C.md)",
+        "recorded_revision": "working-tree"
+      },
       "overlay": "game",
       "regions": {
         "us": {
@@ -83720,8 +83978,8 @@
     {
       "deferred": {
         "candidate_preserved": true,
-        "current_score": 1532,
-        "reason": "Validity-corrected final-context remeasurement CURRENT 1532; s32 public word parameters with explicit value casts at observed byte uses. All selected bodies and declarations preserved; no artificial homes/storage, padding-only locals, volatile invention or permutation. Earlier narrowed-formal or earlier-context scores are superseded.",
+        "current_score": 10,
+        "reason": "Restored Round-42 candidate from feature/p3-151d40d4@03255aee42 (scored 10 in its own context). pass 3: float literal 10430.378f (ROM word 4622F983 at 0x800AB1CC) replaces the extern and the f32 temporary; CURRENT 10, instructions byte-identical. Left: 2 rows are the reference's bogus %hi/%lo(D_7FFFC000) pairing (lui 0x8000 / addiu -0x4000), and the literal needs the game_200930 rodata mapping grown by one word (.rodata.200930_18 0x44->0x48, later sections +4)",
         "recorded_revision": "working-tree"
       },
       "overlay": "game",
@@ -85484,6 +85742,12 @@
       "symbol": "func_151CDB94"
     },
     {
+      "deferred": {
+        "candidate_preserved": true,
+        "current_score": 2650,
+        "reason": "Restored Round-42 candidate from feature/p2-151cde20@59704a2e06 (scored 2650 in its own context). CURRENT 2750 (was 4039), frame 0xc0 exact, second pass: no cur/next pointers (indexed accesses through an array-typed particle buffer give the base-first adds and the strength-reduced next pointer), owner local, int wrap flag. Left: gdl/prev s3/s2 swap, capacity load for the buffer-size argument lands in a2 instead of a temp (shifts every later temp by one), table index computed before the branch.",
+        "recorded_revision": "working-tree"
+      },
       "overlay": "game",
       "regions": {
         "us": {
@@ -88594,6 +88858,12 @@
       "symbol": "func_1511FC60"
     },
     {
+      "deferred": {
+        "candidate_preserved": true,
+        "current_score": 19616,
+        "reason": "Restored Round-42 candidate from feature/p12-15120158@22340f1b85 (scored 19616 in its own context). p9 Q5 first draft + second pass: 22204 -> 19616. Camera follow update; Game14D110Camera/State/Target/Player padding split for the used fields (+Game14D110Model, Game14D110Pad); reference-ordered homes (turn, floor, distance, kind, aim, state, reach, outside, cosine, lift, offset, rate, limit, delta, mask, sideZ, pitch, sideX, radius; frame 0xB0); reach/lift stored, cosine computed before the 374 s",
+        "recorded_revision": "working-tree"
+      },
       "overlay": "game",
       "regions": {
         "us": {
@@ -90223,6 +90493,12 @@
       "symbol": "func_1516AA70"
     },
     {
+      "deferred": {
+        "candidate_preserved": true,
+        "current_score": 11297,
+        "reason": "Restored Round-42 candidate from feature/p10-1516b6bc@8e13e9abdd (scored 15677 in its own context). R4: CURRENT 15677; frame 0x88 of 0x98 with real locals (x/y, fullB/fullC); 5 more register-only words needed; address colour order open. See build/us/manual-attempts/func_1516B6BC/NOTES.md",
+        "recorded_revision": "working-tree"
+      },
       "overlay": "game",
       "regions": {
         "us": {
@@ -90525,6 +90801,12 @@
       "symbol": "func_150870D0"
     },
     {
+      "deferred": {
+        "candidate_preserved": true,
+        "current_score": 15970,
+        "reason": "Restored Round-42 candidate from feature/p5-15087350@5a1f03b69e (scored 15970 in its own context). p5 first candidate (15970): named homes match the reference (96 words); left: index*0x84 is a named home in the reference (sp68), float register choices, own rodata literals (0.06f, -0.06f, 10000.0f, pi/180 double, 30000.0f, 10000.0f) need the B4080 rodata ranges",
+        "recorded_revision": "working-tree"
+      },
       "overlay": "game",
       "regions": {
         "us": {
@@ -91349,6 +91631,12 @@
       "symbol": "func_1508CA88"
     },
     {
+      "deferred": {
+        "candidate_preserved": true,
+        "current_score": 26521,
+        "reason": "Restored Round-42 candidate from feature/p9-1508cad8@104720451f (scored 26521 in its own context). round-42 p9 first draft: CURRENT 26521; the reference saves only ra (no s-registers: every call-crossing value spilled to its home, homes 0x18..0x9C) while ours uses 14 saved registers; frame 0xb0 vs 0xa0; see build/us/manual-attempts/p9-1508CAD8",
+        "recorded_revision": "working-tree"
+      },
       "overlay": "game",
       "regions": {
         "us": {
@@ -91416,6 +91704,12 @@
       "symbol": "func_1508DAEC"
     },
     {
+      "deferred": {
+        "candidate_preserved": true,
+        "current_score": 6470,
+        "reason": "Restored Round-42 candidate from feature/p11-1508dc24@6740b65fc9 (scored 6470 in its own context). Round-42 group Y1: CURRENT 8680 -> 6470, rules clean. Pickup loops initialise j in the for (guarded, bne end like ROM); owner search is a do-while from the first non-player slot; player == D_80087340 operand order with found = 0 after the sound call; outer player loop body if-wrapped (ROM continue path jumps into the increment). Remaining: D_80087340 wrap still reloads the byte (ROM sll/sra of the",
+        "recorded_revision": "working-tree"
+      },
       "overlay": "game",
       "regions": {
         "us": {
@@ -98439,8 +98733,8 @@
     {
       "deferred": {
         "candidate_preserved": true,
-        "current_score": 194,
-        "reason": "CURRENT (194), improved from 230 by declaring distance after mode. Remaining differences are stack and register differences.",
+        "current_score": 166,
+        "reason": "Restored Round-42 candidate from feature/p11-8000a420@9f194352cf (scored 166 in its own context). Round-42 group A4: named range = otherLimit - flaggedLimit (declared first, distance last) improves CURRENT 198 -> 166. Caveat: the reference layout matches the original declaration order (value 0x34, distance 0x30, ratio 0x2C, rounded 0x28, mode 0x24, gain 0x20) with range as an unnamed expression spilled to 0x1C, so the named local is probably not the original form. Residual: range still takes t",
         "recorded_revision": "working-tree"
       },
       "overlay": "main",

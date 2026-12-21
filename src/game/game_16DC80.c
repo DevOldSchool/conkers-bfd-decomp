@@ -1,5 +1,6 @@
 #include "types.h"
 #include "game_functions.h"
+#include "game_render_view.h"
 
 /*
  * Reviewed source unit: src/game/game_16DC80.c
@@ -18,23 +19,45 @@ typedef struct Game16DC80Descriptor {
     u32 flags40;
 } Game16DC80Descriptor;
 
+typedef struct Game16DC80Light {
+    u8 pad0[0x30];
+    u8 alpha;
+} Game16DC80Light;
+
 typedef struct Game16DC80Inner {
-    u8 pad0[0x24];
+    f32 width_near;
+    f32 height_near;
+    f32 width_far;
+    f32 height_far;
+    f32 offset_near;
+    f32 offset_far;
+    f32 tint_near;
+    f32 tint_far;
+    f32 falloff;
     s32 x[4];
     s32 y[4];
-    void *field_44;
-    u8 pad48[4];
+    Game16DC80Light *field_44;
+    f32 size;
     u16 value[4];
-    u8 pad54[5];
+    u8 alpha[4];
+    u8 pad58;
     s8 field59;
 } Game16DC80Inner;
 
 typedef struct Game16DC80Object {
     u8 pad0[8];
     struct Game16DC80Object *next;
-    u8 padC[0x4C];
+    u8 padC[0x1F];
+    u8 unk2B;
+    u8 pad2C[8];
+    Vec3f start;
+    Vec3f end;
+    u8 pad4C[0xC];
     s32 flags;
-    u8 pad5C[0xB4];
+    u8 unk5C;
+    u8 pad5D[0x63];
+    Vtx quad[4];
+    Vtx *buffers[4];
     Game16DC80Inner inner;
 } Game16DC80Object;
 
@@ -66,6 +89,203 @@ copy_done:
     }
     return result;
 }
+typedef struct Game16DC80DepthEncoding {
+    s32 shift;
+    s32 base;
+} Game16DC80DepthEncoding;
+s32 func_15144B34(s32);
+s32 func_15144CEC(f32 *, f32 *, f32 *, f32 *, f32 *, s32);
+void func_151D5D60(Vtx **, s16, s32, Vtx **, u8 *);
+extern s32 (*D_80089F90[])(void *, s16);
+extern Game16DC80DepthEncoding D_80089630[];
+extern f32 D_800A51F8;
+extern f32 D_800A51FC;
+extern u8 D_800BE9C0;
+f32 fabsf(f32);
+#pragma intrinsic(fabsf)
+f32 sqrtf(f32);
+#pragma intrinsic(sqrtf)
+
+#if 0 /* CONKER_DEFERRED_CANDIDATE func_151408A4 CURRENT (10574) */
+Vtx *func_151408A4(Game16DC80Object *arg0, s16 arg1) {
+    Vtx *vtx;
+    Vtx *result;
+    Game16DC80Inner *inner;
+    Vec3f toTarget;
+    f32 dirZ;
+    f32 dirX;
+    f32 dirY;
+    f32 cx;
+    f32 centerY;
+    f32 cz;
+    Vec3f *target;
+    f32 dot;
+    f32 dist;
+    f32 width;
+    f32 height;
+    f32 horiz;
+    f32 fade;
+    f32 invDist;
+    f32 offset;
+    f32 sy;
+    f32 upX;
+    f32 sideX;
+    f32 upY;
+    f32 upZ;
+    f32 sideZ;
+    f32 invHoriz;
+    f32 tint;
+    f32 scaleX;
+    f32 screen[2];
+    f32 depth;
+    f32 unused90;
+    f32 scale;
+    s32 visible;
+    u8 fresh;
+
+    inner = &arg0->inner;
+    if (inner->field59 != -1 && D_80089F90[inner->field59](arg0, arg1) == 0) {
+        return NULL;
+    }
+    inner->y[arg1] = -1;
+    inner->x[arg1] = -1;
+    if (arg0->flags & 2) {
+        visible = func_15144CEC(&arg0->start.x, screen, &depth, &unused90, &scale, arg1);
+        if (visible == 0 || screen[0] < D_800BE628[arg1].left || D_800BE628[arg1].right < screen[0] ||
+            screen[1] < D_800BE628[arg1].top || D_800BE628[arg1].bottom < screen[1]) {
+            return NULL;
+        }
+        target = (Vec3f *)func_15144B34(arg1);
+        func_151D5D60(arg0->buffers, arg1, 0x40, &vtx, &fresh);
+        result = vtx;
+        if (vtx != NULL) {
+            if (fresh) {
+                func_10022EC0(arg0->buffers[arg1], arg0->quad, sizeof(arg0->quad));
+                func_10022EC0(arg0->buffers[arg1] + 4, arg0->quad, sizeof(arg0->quad));
+            }
+        } else {
+            return NULL;
+        }
+        if (!(arg0->flags & 4)) {
+            f32 dz;
+            f32 dy;
+            f32 dx;
+            f32 lengthSq;
+            f32 factor;
+
+            dx = arg0->end.x - arg0->start.x;
+            dy = arg0->end.y - arg0->start.y;
+            dz = arg0->end.z - arg0->start.z;
+            lengthSq = dx * dx + dy * dy + dz * dz;
+            if (lengthSq == 0.0f) {
+                arg0->end.z = arg0->start.z + 500.0f;
+            } else {
+                factor = 500.0f / sqrtf(lengthSq);
+                arg0->end.x = arg0->start.x + dx * factor;
+                arg0->end.y = arg0->start.y + dy * factor;
+                arg0->end.z = arg0->start.z + dz * factor;
+            }
+            arg0->flags |= 4;
+        }
+        toTarget.x = target->x - arg0->start.x;
+        toTarget.y = target->y - arg0->start.y;
+        toTarget.z = target->z - arg0->start.z;
+        dirX = arg0->end.x - arg0->start.x;
+        dirY = arg0->end.y - arg0->start.y;
+        dirZ = arg0->end.z - arg0->start.z;
+        dot = dirX * toTarget.x + dirY * toTarget.y + dirZ * toTarget.z;
+        if (dot < 0.0f) {
+            dot = 0.0f;
+        }
+        if (dot == 0.0f && !(arg0->flags & 0x10000)) {
+            return NULL;
+        }
+        if (D_800A51F8 < fabsf(toTarget.x) || D_800A51F8 < fabsf(toTarget.z)) {
+            dist = sqrtf(toTarget.x * toTarget.x + toTarget.y * toTarget.y + toTarget.z * toTarget.z);
+            fade = 1.0f - inner->falloff * dist;
+            if (fade > 0.0f) {
+                    Game16DC80DepthEncoding *entry;
+                    u32 limit;
+                    s32 ok;
+                    s32 delta;
+                    s16 z;
+                    u16 packed;
+
+                    packed = inner->value[arg1];
+                    entry = &D_80089630[packed >> 13];
+                    limit = (u32)(entry->base + (((packed >> 2) & 0x7FF) << entry->shift)) >> 3;
+                    ok = 1;
+                    if (arg0->flags & 0x10) {
+                        if (visible) {
+                            inner->x[arg1] = screen[0];
+                            inner->y[arg1] = screen[1];
+                            z = (D_800BE628[arg1].viewports[D_800BE9C0].vp.vtrans[2] +
+                                 depth * scale * D_800BE628[arg1].viewports[D_800BE9C0].vp.vscale[2]) * 32.0f;
+                        } else {
+                            inner->x[arg1] = -1;
+                            inner->y[arg1] = -1;
+                            ok = 0;
+                        }
+                        delta = z - limit;
+                        if (delta >= 0x1F) {
+                            ok = 0;
+                        }
+                        if (ok) {
+                            inner->alpha[arg1] += (0xFF - inner->alpha[arg1]) >> 3;
+                        } else {
+                            inner->alpha[arg1] -= inner->alpha[arg1] >> 3;
+                        }
+                    } else {
+                        inner->alpha[arg1] = 0xFF;
+                    }
+                    invDist = 1.0f / dist;
+                    horiz = sqrtf(toTarget.z * toTarget.z + toTarget.x * toTarget.x);
+                    dot *= fade * invDist * D_800A51FC;
+                    offset = inner->offset_far + (inner->offset_near - inner->offset_far) * dot;
+                    cx = arg0->start.x + offset * toTarget.x;
+                    centerY = arg0->start.y + offset * toTarget.y;
+                    cz = arg0->start.z + offset * toTarget.z;
+                    width = (inner->width_far + (inner->width_near - inner->width_far) * dot) * inner->size;
+                    height = (inner->height_far + (inner->height_near - inner->height_far) * dot) * inner->size;
+                    invHoriz = 1.0f / horiz;
+                    scaleX = width * invHoriz;
+                    sy = height * invHoriz * invDist;
+                    upY = height * horiz * invDist;
+                    upX = -toTarget.x * toTarget.y * sy;
+                    sideX = -toTarget.z * scaleX;
+                    vtx->v.ob[0] = upX + sideX + cx;
+                    vtx->v.ob[1] = upY + centerY;
+                    upZ = -toTarget.z * toTarget.y * sy;
+                    sideZ = -toTarget.x * scaleX;
+                    vtx->v.ob[2] = upZ - sideZ + cz;
+                    vtx->v.flag = 0;
+                    vtx++;
+                    vtx->v.ob[0] = upX - sideX + cx;
+                    vtx->v.ob[1] = upY + centerY;
+                    vtx->v.ob[2] = upZ + sideZ + cz;
+                    vtx->v.flag = 0;
+                    vtx++;
+                    vtx->v.ob[0] = -upX - sideX + cx;
+                    vtx->v.ob[1] = centerY - upY;
+                    vtx->v.ob[2] = -upZ + sideZ + cz;
+                    vtx->v.flag = 0;
+                    vtx++;
+                    vtx->v.ob[0] = -upX + sideX + cx;
+                    vtx->v.ob[1] = centerY - upY;
+                    vtx->v.ob[2] = -upZ - sideZ + cz;
+                    vtx->v.flag = 0;
+                    tint = inner->tint_far + (inner->tint_near - inner->tint_far) * dot;
+                    arg0->unk5C = (inner->alpha[arg1] * (s16)(tint * 255.0f)) >> 8;
+                    if (inner->field_44 != NULL) {
+                        inner->field_44->alpha = (arg0->unk5C * arg0->unk2B) >> 8;
+                    }
+                return result;
+            }
+        }
+    }
+    return NULL;
+}
+#endif /* CONKER_DEFERRED_CANDIDATE func_151408A4 */
 #pragma GLOBAL_ASM("asm/nonmatchings/game_16DC80/func_151408A4.s")
 void func_151411A4(void *arg0) {
     func_1513CA6C(arg0);

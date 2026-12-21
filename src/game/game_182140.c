@@ -1,4 +1,8 @@
 #include "types.h"
+#ifndef F3DEX_GBI_2
+#define F3DEX_GBI_2
+#endif
+#include <PR/mbi.h>
 #include "game_functions.h"
 #ifndef F3DEX_GBI_2
 #define F3DEX_GBI_2
@@ -54,6 +58,178 @@ void func_15154C90(u8 *arg0) {
         func_1516972C(arg0);
     }
 }
+typedef struct Game182140Sprite {
+    u8 unk_00[0x10];
+    f32 x;
+    f32 y;
+    f32 halfWidth;
+    f32 halfHeight;
+    u8 texture;
+    u8 unk_21;
+    s16 timer;
+    u16 flags;
+    s16 unk_26;
+    s16 unk_28;
+    u8 group;
+    u8 env[4];
+    u8 prim[4];
+    u8 unk_33;
+    s32 mode;
+    s32 combineA;
+    s32 combineB;
+    s32 blend;
+    u8 unk_44[3];
+    u8 unk_47;
+    s32 unk_48;
+    s32 unk_4C;
+    s8 unk_50;
+    s8 unk_51;
+    u8 unk_52[2];
+    u8 view;
+    u8 unk_55[3];
+    f32 scaleS;
+    f32 scaleT;
+    f32 offsetS;
+    f32 offsetT;
+    u8 unk_68;
+} Game182140Sprite;
+
+typedef struct Game182140View {
+    u8 unk_00[0x14];
+    f32 scaleX;
+    f32 scaleY;
+    u8 unk_1C[0x18];
+    f32 offsetX;
+    f32 offsetY;
+    u8 unk_3C[0x144];
+} Game182140View;
+
+typedef struct Game182140Texture {
+    u8 unk_00[6];
+    u16 width;
+    u16 height;
+    u8 unk_0A[2];
+} Game182140Texture;
+
+Gfx *func_15142E24(Gfx *, Game182140Texture *, s32, s32, s32, s32, s32, u8, s32, u8 *, s32);
+void func_151441A4(s16 *, s16 *, s16 *, s16 *, u8, u8, u8, s32, u8, u8, u8, u8, u8, u8);
+void func_151442FC(s16 *, s16 *, s16 *, s16 *, u8, u8, u8, u8, u8, u8, u8, u8, u8, u8);
+s32 func_1517EF00(s32);
+s32 func_15181CC8(s32);
+Gfx *func_1513F4E4(Gfx *, u8, u8 *);
+Gfx *func_15142B7C(Gfx *, s32, s32);
+Gfx *func_15142C10(Gfx *, s32, s32, s32, s32, u8 *);
+Gfx *func_15142CF0(Gfx *, s32, s32, s32, s32, s32, s32, u8 *);
+Gfx *func_15142FBC(Gfx *, s32, s32, u8 *);
+extern s32 D_80082FA4;
+extern Game182140Texture D_80090B60[];
+extern s32 D_800A4AC8[][2];
+extern Game182140View *D_800BE628;
+extern u8 D_800C35EA;
+extern s32 D_800D2C9C;
+
+#if 0 /* CONKER_DEFERRED_CANDIDATE func_15154D80 CURRENT (2107) */
+void *func_15154D80(void *arg0, void *sprite, s16 arg2) {
+    Gfx *gdl = arg0;
+    Game182140Sprite *arg1 = sprite;
+    s32 texture;
+    u8 changed;
+    s32 s;
+    s32 t;
+    s32 dsdx;
+    s32 dtdy;
+    f32 x;
+    f32 y;
+    f32 w;
+    f32 sw;
+    f32 sh;
+    f32 xl;
+    f32 yl;
+    f32 h;
+    f32 texW;
+    f32 texH;
+    f32 xh;
+    f32 yh;
+    s16 primR;
+    s16 primG;
+    s16 primB;
+    s16 primA;
+    s16 envR;
+    s16 envG;
+    s16 envB;
+    s16 envA;
+    Game182140View *view;
+
+    changed = 1;
+    view = &D_800BE628[D_80082FA4];
+    if ((arg1->flags & 0x10) && arg2 != arg1->view) {
+        return gdl;
+    }
+    if ((arg1->flags & 0x40) && D_800C35EA == 1) {
+        return gdl;
+    }
+    if ((arg1->flags & (1 << (arg2 + 0xB))) && (func_15181CC8(arg2) == 0 || func_1517EF00(arg2) >= 0xC9)) {
+        return gdl;
+    }
+    texture = arg1->texture;
+    if (arg1->texture != 0xFF) {
+        gdl = func_15142E24(gdl, &D_80090B60[texture], 0, (arg1->flags & 0x200) ? 0 : 2, 0, 0, arg1->texture, 0, 0,
+                            &changed, (arg1->flags & 0x400) ? 0x3E : 3);
+    }
+    gdl = func_15142B7C(gdl, arg1->combineA, arg1->combineB);
+    func_151441A4(&primR, &primG, &primB, &primA, arg1->prim[0], arg1->prim[1], arg1->prim[2], arg1->prim[3], arg1->env[0],
+                  arg1->env[1], arg1->env[2], arg1->env[3], arg1->unk_33, arg1->unk_50);
+    func_151442FC(&envR, &envG, &envB, &envA, arg1->prim[0], arg1->prim[1], arg1->prim[2], arg1->prim[3], arg1->env[0],
+                  arg1->env[1], arg1->env[2], arg1->env[3], arg1->unk_33, arg1->unk_51);
+    gdl = func_15142C10(gdl, envR, envG, envB, envA, &changed);
+    gdl = func_15142CF0(gdl, 0, 0, primR, primG, primB, primA, &changed);
+    gdl = func_1513F4E4(gdl, arg1->unk_47, &changed);
+    gdl = func_15142FBC(gdl, arg1->mode | D_800D2C9C | 0x2000 | 0xC00 | arg1->unk_48 | arg1->unk_4C,
+                        D_800A4AC8[arg1->blend][0] | D_800A4AC8[arg1->blend][1], &changed);
+    x = view->offsetX + arg1->x * view->scaleX;
+    y = view->offsetY + arg1->y * view->scaleY;
+    w = arg1->halfWidth * view->scaleX;
+    h = arg1->halfHeight * view->scaleY;
+    xl = (x - w) * 4.0f;
+    yl = (y - h) * 4.0f;
+    xh = (x + w) * 4.0f;
+    yh = (y + h) * 4.0f;
+    texW = D_80090B60[arg1->texture].width;
+    texH = D_80090B60[arg1->texture].height;
+    sw = xh - xl + 1.0f;
+    sh = yh - yl + 1.0f;
+    if (arg1->flags & 0x80) {
+        sw *= arg1->scaleS;
+        sh *= arg1->scaleT;
+    }
+    if (sw != 0.0f) {
+        dsdx = (4096.0f * texW) / sw;
+    } else {
+        dsdx = 0;
+    }
+    if (sh != 0.0f) {
+        dtdy = (4096.0f * texH) / sh;
+    } else {
+        dtdy = 0;
+    }
+    s = 0;
+    t = 0;
+    if (arg1->flags & 2) {
+        s = (D_80090B60[arg1->texture].width - 1) << 5;
+        dsdx = -dsdx & 0xFFFF;
+    }
+    if (arg1->flags & 4) {
+        t = (D_80090B60[arg1->texture].height - 1) << 5;
+        dtdy = -dtdy & 0xFFFF;
+    }
+    if (arg1->flags & 0x100) {
+        s += arg1->offsetS;
+        t += arg1->offsetT;
+    }
+    gSPScisTextureRectangle(gdl++, (s32)xl, (s32)yl, (s32)xh, (s32)yh, 0, s, t, dsdx, dtdy);
+    return gdl;
+}
+#endif /* CONKER_DEFERRED_CANDIDATE func_15154D80 */
 #pragma GLOBAL_ASM("asm/nonmatchings/game_182140/func_15154D80.s")
 typedef struct Game182140Extent {
     f32 x;

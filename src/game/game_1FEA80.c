@@ -44,96 +44,141 @@ f32 func_15144528(f32, f32, f32);
 extern f32 D_800AB0A8, D_800AB0AC;
 extern s32 D_800BE9E4;
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_151D15D0 CURRENT (1281) */
-s32 func_151D15D0(u8 *arg0) {
-    Game1FEA80TrailState *state;
-    Game1FEA80TrailPoint *points;
-    u8 *ownerBase;
-    Game1FEA80TrailPoint *middle;
-    Game1FEA80TrailPoint *current;
-    f32 length;
-    register f32 x;
-    f32 previousInverse;
-    f32 z;
-    Game1FEA80Vec2 nextDirection;
-    Game1FEA80Vec2 previousDirection;
-    s16 index;
-    s16 previous;
-    f32 currentInverse;
-    Game1FEA80Vec2 normal;
-    f32 inverse;
-    register u8 *owner;
-    Game1FEA80TrailPoint *older;
-    volatile f32 magnitude;
+typedef struct Game1FEA80Body {
+    u8 *model;
+    u8 unk_04[0x14];
+    Vec3f position;
+    f32 velocityX;
+    f32 velocityY;
+    f32 velocityZ;
+    f32 speed;
+} Game1FEA80Body;
+typedef struct Game1FEA80Owner {
+    u8 unk_00[0x28];
+    Game1FEA80Body body;
+} Game1FEA80Owner;
+typedef struct {
+    Game1FEA80Owner *owner;
+    f32 texture;
+    u8 unk_08[4];
+    f32 limit;
+    f32 widthBase;
+    f32 widthScale;
+    f32 alphaScale;
+    f32 ownerScale;
+} Game1FEA80TrailStateR42;
+typedef struct {
+    f32 x, y, z, length;
+    f32 inverseLength;
+    u8 alpha;
+    u8 pad15[3];
+    f32 texture;
+    f32 width;
+    Game1FEA80Vec2 direction;
+} Game1FEA80TrailPointR42;
+typedef struct {
+    u8 pad00[0x10];
+    Vec3f position;
+    s16 field1C;
+    u16 flags;
+    u8 pad20[5];
+    u8 capacity;
+    u8 pad26[6];
+    s8 count;
+    s8 head;
+    s8 tail;
+    u8 pad2F[0x65];
+    Game1FEA80TrailPointR42 *points;
+    Game1FEA80TrailStateR42 *state;
+} Game1FEA80TrailActorR42;
+#if 0 /* CONKER_DEFERRED_CANDIDATE func_151D15D0 CURRENT (240) */
+s32 func_151D15D0(Game1FEA80TrailActorR42 *arg0) {
+    Game1FEA80TrailStateR42 *state;
+    Game1FEA80TrailPointR42 *points;
+    Game1FEA80Owner *owner;
+    Game1FEA80Body *body;
+    Game1FEA80TrailPointR42 *current;
+    f32 speed;
+    f32 texture;
 
-    state = *(Game1FEA80TrailState **)(arg0 + 0x98);
-    points = *(Game1FEA80TrailPoint **)(arg0 + 0x94);
-    ownerBase = state->owner;
-    owner = ownerBase + 0x28;
+    state = arg0->state;
+    points = arg0->points;
+    owner = state->owner;
+    body = &owner->body;
     if (D_800BE9E4 > 0) {
-        *(Vec3f *)(arg0 + 0x10) = *(Vec3f *)(owner + 0x18);
-        *(u16 *)(arg0 + 0x1E) |= 4;
-        current = points + *(s8 *)(arg0 + 0x2E);
-        *(Vec3f *)&current->x = *(Vec3f *)(arg0 + 0x10);
-        current->length = *(f32 *)(owner + 0x30);
-        x = *(f32 *)(owner + 0x24);
-        z = *(f32 *)(owner + 0x2C);
-        length = sqrtf(x * x + z * z);
-        if (length == 0.0f) *(f32 *)current->pad10 = 1.0f;
-        else *(f32 *)current->pad10 = 1.0f / length;
-        current->width = 100.0f;
-        current->alpha = 255;
-        *(f32 *)((u8 *)current + 0x18) = *(f32 *)state->pad04;
-        *(f32 *)state->pad04 += current->length * D_800AB0A8;
-        *(f32 *)state->pad04 = func_15144528(*(f32 *)state->pad04, 8192.0f, 0.0f);
-        if (length != 0.0f) {
-            inverse = *(f32 *)current->pad10;
-            *(f32 *)current->pad20 = -*(f32 *)(owner + 0x2C) * inverse;
-            *(f32 *)(current->pad20 + 4) = *(f32 *)(owner + 0x24) * inverse;
+        arg0->position = body->position;
+        arg0->flags |= 4;
+        current = &points[arg0->tail];
+        *(Vec3f *)&current->x = arg0->position;
+        current->length = body->speed;
+        speed = sqrtf(body->velocityX * body->velocityX + body->velocityZ * body->velocityZ);
+        if (speed == 0.0f) {
+            current->inverseLength = 1.0f;
         } else {
-            *(f32 *)current->pad20 = 0;
-            *(f32 *)(current->pad20 + 4) = 0;
+            current->inverseLength = 1.0f / speed;
         }
-        (*(s8 *)(arg0 + 0x2E))++;
-        if (arg0[0x25] == *(s8 *)(arg0 + 0x2E)) *(s8 *)(arg0 + 0x2E) = 0;
-        (*(s8 *)(arg0 + 0x2C))++;
-        if (*(s8 *)(arg0 + 0x2D) == *(s8 *)(arg0 + 0x2E)) {
-            (*(s8 *)(arg0 + 0x2D))++;
-            if (arg0[0x25] == *(s8 *)(arg0 + 0x2D)) *(s8 *)(arg0 + 0x2D) = 0;
-            (*(s8 *)(arg0 + 0x2C))--;
+        current->width = 100.0f;
+        current->texture = state->texture;
+        current->alpha = 255;
+        state->texture += current->length * D_800AB0A8;
+        texture = func_15144528(state->texture, 8192.0f, 0.0f);
+        state->texture = texture;
+        if (speed != 0) {
+            current->direction.x = -body->velocityZ * current->inverseLength;
+            current->direction.z = body->velocityX * current->inverseLength;
+        } else {
+            current->direction.x = 0.0f;
+            current->direction.z = 0.0f;
         }
-        if (*(s8 *)(arg0 + 0x2C) >= 3) {
-            index = *(s8 *)(arg0 + 0x2E) - 1;
-            if (index < 0) index = arg0[0x25] - 1;
+        arg0->tail++;
+        if (arg0->tail == arg0->capacity) arg0->tail = 0;
+        arg0->count++;
+        if (arg0->tail == arg0->head) {
+            arg0->head++;
+            if (arg0->head == arg0->capacity) arg0->head = 0;
+            arg0->count--;
+        }
+        if (arg0->count >= 3) {
+            s16 index;
+            s16 previous;
+
+            index = arg0->tail - 1;
+            if (index < 0) index = arg0->capacity - 1;
             index--;
-            if (index < 0) index = arg0[0x25] - 1;
+            if (index < 0) index = arg0->capacity - 1;
             previous = index - 1;
-            if (previous < 0) previous = arg0[0x25] - 1;
-            if (current->length != 0.0f) {
-                middle = points + index;
-                if (middle->length != 0.0f) {
-                    older = points + previous;
-                    x = middle->x;
-                    z = middle->z;
-                    currentInverse = *(f32 *)current->pad10;
-                    previousInverse = *(f32 *)middle->pad10;
-                    nextDirection.x = (current->x - x) * currentInverse;
-                    nextDirection.z = (current->z - z) * currentInverse;
-                    previousDirection.x = (older->x - x) * previousInverse;
-                    previousDirection.z = (older->z - z) * previousInverse;
-                    normal.x = -(nextDirection.z - previousDirection.z);
-                    normal.z = nextDirection.x - previousDirection.x;
-                    inverse = normal.x * normal.x + normal.z * normal.z;
-                    magnitude = inverse;
-                    if (D_800AB0AC < inverse) {
-                        inverse = 1.0f / sqrtf(inverse);
+            if (previous < 0) previous = arg0->capacity - 1;
+            if (current->length != 0) {
+                Game1FEA80TrailPointR42 *middle;
+
+                middle = &points[index];
+                if (middle->length != 0) {
+                    Game1FEA80TrailPointR42 *older;
+                    f32 previousInverse;
+                    Game1FEA80Vec2 previousDirection;
+                    f32 nextX;
+                    f32 nextZ;
+                    Game1FEA80Vec2 normal;
+                    f32 magnitude;
+
+                    older = &points[previous];
+                    previousInverse = middle->inverseLength;
+                    nextX = (current->x - middle->x) * current->inverseLength;
+                    nextZ = (current->z - middle->z) * current->inverseLength;
+                    previousDirection.x = (older->x - middle->x) * previousInverse;
+                    previousDirection.z = (older->z - middle->z) * previousInverse;
+                    normal.x = -(nextZ - previousDirection.z);
+                    normal.z = nextX - previousDirection.x;
+                    magnitude = normal.x * normal.x + normal.z * normal.z;
+                    if (D_800AB0AC < magnitude) {
+                        f32 inverse = 1.0f / sqrtf(magnitude);
+
                         normal.x *= inverse;
                         normal.z *= inverse;
-                        *(Game1FEA80Vec2 *)middle->pad20 = normal;
-                        return 1;
+                        middle->direction = normal;
                     } else {
-                        *(f32 *)middle->pad20 = 0;
-                        *(f32 *)(middle->pad20 + 4) = 0;
+                        middle->direction.x = 0.0f;
+                        middle->direction.z = 0.0f;
                     }
                 }
             }

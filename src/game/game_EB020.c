@@ -65,18 +65,15 @@ extern s32 D_800CC268;
 extern u8 D_800CC2D0[];
 extern u16 D_800D18A0;
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_150BDB70 CURRENT (358) */
+#if 0 /* CONKER_DEFERRED_CANDIDATE func_150BDB70 CURRENT (75) */
 void func_150BDB70(GameEB020Actor *arg0) {
-    u8 bitIndex;
-    s32 temp_v1_3;
-    s32 temp_ft3;
-    s32 var_v0;
     s32 var_a1;
     s32 sp58;
     s32 var_t0;
     s32 sp50;
-    GameEB020Actor *actor;
-    GameEB020State *state;
+    f32 var_fv0;
+    s32 mask;
+    s32 i;
 
     var_a1 = 1;
     if (arg0->unk4 == 0x23) {
@@ -96,60 +93,45 @@ void func_150BDB70(GameEB020Actor *arg0) {
         arg0->unk66 &= 0xFFDF;
     }
     if (arg0->unk13C != 0) {
-        f32 var_fv0;
+        GameEB020Actor *actor = &((GameEB020Actor *)D_800CC2D0)[arg0->unk13C - 100];
 
-        /* Raw owner IDs use a 100-entry bias (100 * 0x32C = 0x13D30). */
-        actor = (GameEB020Actor *) ((u32) D_800CC2D0 + arg0->unk13C * 0x32C - 0x13D30);
         if (actor->unk318 != 0) {
-            bitIndex = actor->unk318->unk23D;
-            arg0->unk2FC = (s8) (1U << (bitIndex & 31));
+            arg0->unk2FC = 1 << actor->unk318->unk23D;
         }
-        state = actor->unk31C;
-        if ((actor->unk31C != 0) && (state->unk197 != 0)) {
-            temp_ft3 = arg0->unk7A = (s32) (state->unk16C * D_8009FFF0);
-            arg0->unk76 = temp_ft3;
+        if ((actor->unk31C != 0) && (actor->unk31C->unk197 != 0)) {
+            arg0->unk76 = arg0->unk7A = (s32) (actor->unk31C->unk16C * D_8009FFF0);
             var_fv0 = actor->unk31C->unk170;
             if (var_fv0 > 180.0f) {
                 var_fv0 -= 360.0f;
             }
+            var_fv0 *= 10.0f;
+            arg0->unk2E4 = (s32) var_fv0;
             arg0->unk2E8 = 1;
             arg0->unk66 |= 0x20;
-            arg0->unk2E4 = (s32) (var_fv0 * 10.0f);
         }
     }
     func_15052590(arg0);
     if (sp58 == arg0->unk232) {
-        func_15052F9C((u8 *) arg0, 100.0f, sp50, 4, 0, var_t0, 0, 0, 0, 0);
+        func_15052F9C(arg0, 100.0f, sp50, 4, 0, var_t0, 0, 0, 0, 0);
         return;
     }
     if ((var_a1 == arg0->unk232) && (~D_800D18A0 & D_800CC268) && (func_15072208(arg0, 0) == 0)) {
-        var_v0 = 0;
-        temp_v1_3 = ~D_800D18A0 & D_800CC268;
-loop_19:
-        if (!((1 << var_v0) & temp_v1_3) && (var_v0 < 0x19)) {
-loop_21:
-            var_v0 += 1;
-            if (!((1 << var_v0) & temp_v1_3)) {
-                if (var_v0 < 0x19) {
-                    goto loop_21;
-                }
+        mask = ~D_800D18A0 & D_800CC268;
+        for (i = 0; i < 0x19; i++) {
+            while (!((1 << i) & mask) && (i < 0x19)) {
+                i++;
             }
-        }
-        if (var_v0 < 0x19) {
-            actor = (GameEB020Actor *) (D_800CC2D0 + var_v0 * 0x32C);
-            if ((actor->unk127 != 0xFF) && (actor->unk65 == 0)) {
-                state = actor->unk31C;
-                if ((state->unk19B == 0) && (state->unk197 == 0) && (actor->unk13C == 0)) {
-                    arg0->unk124 = var_v0;
+            if (i >= 0x19) {
+                break;
+            }
+            if ((((GameEB020Actor *)D_800CC2D0)[i].unk127 != 0xFF) && (((GameEB020Actor *)D_800CC2D0)[i].unk65 == 0)) {
+                if ((((GameEB020Actor *)D_800CC2D0)[i].unk31C->unk19B == 0) && (((GameEB020Actor *)D_800CC2D0)[i].unk31C->unk197 == 0) && (((GameEB020Actor *)D_800CC2D0)[i].unk13C == 0)) {
+                    arg0->unk124 = i;
                     func_1505327C((u8 *) arg0, 44.0f, 3.2f, sp58, sp50);
-                    actor->unk31C->unk24 = 0x258;
-                    actor->unk31C->unk19E = 0;
+                    ((GameEB020Actor *)D_800CC2D0)[i].unk31C->unk24 = 0x258;
+                    ((GameEB020Actor *)D_800CC2D0)[i].unk31C->unk19E = 0;
                     return;
                 }
-            }
-            var_v0 += 1;
-            if (var_v0 < 0x19) {
-                goto loop_19;
             }
         }
     }
