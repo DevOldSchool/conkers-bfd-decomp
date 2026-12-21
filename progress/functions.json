@@ -60637,6 +60637,12 @@
       "symbol": "func_150415E0"
     },
     {
+      "deferred": {
+        "candidate_preserved": true,
+        "current_score": 61017,
+        "reason": "Restored Round-42 candidate from feature/p9-150417ac@6c42227c41 (scored 61017 in its own context). round-42 p9 first draft: probe/finish 61017 (finish needs ASSERT(SIZEOF(.game_rodata_6ea90) == 0xD4) while live: jtbl + two pi/128 literals follow the 0x60 glyph rodata, words verified); reference homes mapped (glyph, sprite, state 0x14, frame, w/h/prev, i, colours, phase/wobble/pulse, font/plain/start, lift/kind/size/advance) but it has ~22 more named words low in the frame; see build/us/manual-a",
+        "recorded_revision": "working-tree"
+      },
       "overlay": "game",
       "regions": {
         "us": {
