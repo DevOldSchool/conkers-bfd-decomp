@@ -692,6 +692,90 @@ coloured range already agrees with the reference, the residual is in ugen's
 temporary rotation, not in uopt: work on expression order and statement
 shape, not on range priorities.
 
+### ugen temporary traces
+
+`./conker ugen-trace` covers what `uopt-listing` cannot: the scratch registers
+IDO 5.3's code generator (`ugen`) picks inside each statement. Use it when the
+coloured ranges already agree and the residual is in `t6`–`t9`/`t0`–`t5` or
+`f4`–`f18` temporaries.
+
+```sh
+./conker ugen-trace build            # once per checkout; fetches, builds, verifies
+./conker ugen-trace show <id> [--variant FILE] [--around N] [--frees] [--cache]
+./conker ugen-trace nodes <id> [--variant FILE] [--poison MTYPE]...
+./conker ugen-trace rules PATH...
+./conker ugen-trace trace FILE.c [--poison MTYPE]   # raw trace only
+./conker ugen-trace verify [PATH...]
+```
+
+`build` regenerates `ugen.c` from the same pinned ido-static-recomp source as
+`uopt-listing` and renames a few of its functions (the free-list, spill, tree,
+load-cache and buffer functions). It appends a wrapper for each that calls
+`tools/ugen-trace/ugen_trace_runtime.c` around the original, then compiles the
+result into ignored `build/tools/ugen-trace/`. Without `UGEN_TRACE` in the
+environment, each wrapper only calls the original. `verify` replays `cc -K -v`'s
+ugen command line and requires `.G` and `.s` byte-identical to the image ugen's,
+with and without tracing. Builds, `finish` and `probe` never use the traced
+binary.
+
+`show` compiles the unit the way the build does, with the `GLOBAL_ASM`
+placeholders that asm-processor turns into dummy functions, so node memory is
+as in the build. It prints the function's instruction records in ugen's
+emission order (before as1 schedules them), each with its final position, and
+each temporary with the free list it was taken from. Records are matched to the
+final instructions by name, registers and immediate; macros as1 expands (`la`,
+`li.s`, `mul`, branches) stay unmatched (`@-`). Against the reference it marks
+the first record whose registers differ (`>>`) and two checks:
+
+- **Allocation order**: the free list at the first allocation and the order the
+  reference's first allocations imply.
+- **Renaming**: if the reference made the same allocations and frees from a
+  differently ordered list, its temporaries are a fixed renaming of ours. The
+  first record that contradicts the renaming built so far is where the
+  structure differs. A divergence before it is only a different starting order.
+  Fix the break, not the first mismatch.
+
+A body marked `generated 2 times (spill temporaries)` is one where ugen needed
+spill temporaries. It ran its code generator over the procedure once, sized
+the temporary area, rewound its instruction buffer and generated the body
+again. The free lists are not reset, so the output pass starts with the order
+the first pass ended with. Its first temporaries therefore depend on code
+anywhere in the function. Score alone can then go up while the structure
+improves. func_1503A830 needed a stride change that scored 40 worse before the
+next fix brought it from 2265 to 900.
+
+Rules checked by `rules` on 245 procedures in eight units:
+
+- Every temporary is the head of its free list (3647 integer, 2579 float) and
+  every free appends at the tail (6234 of 6234). Temporaries are therefore
+  handed out in the order they were freed. A statement frees its operands
+  before it allocates its result. The integer list starts `t6 t7 t8 t9 t0 t1 t2
+  t3 t4 t5` less uopt's registers. The float list starts `f4 f6 f8 f10 f16 f18`
+  (245 of 245).
+- Some records take a scratch register that never reaches the output:
+  `trunc.w.s` takes an integer temporary for a MIPS I rounding sequence that
+  as1 drops under `-mips2`, and a block copy takes three. They still rotate the
+  list.
+- The load cache (`--cache`) holds up to ten recent `lod`/`str` nodes of
+  named memory variables, which `load_cse` looks loads up in; a label clears
+  it. A store through a pointer (`istr`) never cleared it when the address
+  operand's memory type was P (0 of 57). It always cleared it when the type was
+  R or Z (279 of 279), and usually when it was M (64 of 68; the four exceptions
+  are unexplained).
+- ugen's tree nodes live in memory that every procedure reuses. `new_tree` does
+  not clear the memory type (node byte +33), so a node that its builder never
+  types keeps the type an earlier procedure left at that address (38163 of
+  38163 reused nodes). `nodes --poison 0 --poison 1` regenerates the unit with
+  every new node typed Z or M and lists the functions whose code changes. In
+  game_1E37D0, two functions stop reloading a pointer local before each store
+  through it when the type is M. Earlier functions, asm-processor's dummies
+  included, can therefore change a later function's reloads. None of the six
+  deferred residuals studied depended on it.
+- Node counts: one node per ucode record, including one `loc` per statement,
+  `bgnb`/`endb` for a block that declares, and one `comm` in the next function
+  for each initialised file-scope definition. Blank lines, prototypes,
+  `extern`s and uninitialised definitions add none.
+
 ### Recording probe results
 
 Use `--record` on a scored US batch to retain the focused sources, scores,

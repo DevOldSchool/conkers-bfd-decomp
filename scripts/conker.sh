@@ -101,6 +101,11 @@ Getting started
                                  Explain uopt register allocation from its own listings: build
                                  a listing-only uopt (never used by the build), then print the
                                  expression table, live-range priorities and colouring order.
+  ugen-trace build | verify [PATH...] | show <id|file.c> [--function NAME] [--variant FILE]
+             | nodes <id|file.c> [--variant FILE]
+                                 Explain ugen's scratch registers: build a traced ugen (never
+                                 used by the build), then print per instruction the temporaries,
+                                 free lists and load/store cache, and per-function node counts.
   matching-history reject-probe ID SHA256 --reason TEXT | restore-probe ID SHA256
   matching-history <command>     Show, annotate, export, import or recover local matching evidence.
   matching-history recover --from PATH [--task NAME]... [--revision REF] [--function ID]
@@ -1159,6 +1164,17 @@ case "$command" in
         fi
         ensure_warm_container
         run_in_warm_container python3 scripts/uopt_listing.py "$@"
+        ;;
+    ugen-trace)
+        [[ $# -ge 1 ]] || die "usage: ./conker ugen-trace build | verify [PATH...] | show <id|file.c> [options] | nodes <id|file.c>"
+        if [[ "$1" == "build" ]]; then
+            python3 scripts/ugen_trace.py fetch
+        fi
+        if [[ "$1" == "show" || "$1" == "nodes" ]]; then
+            python3 "$state_tool" setup-check --profile us
+        fi
+        ensure_warm_container
+        run_in_warm_container python3 scripts/ugen_trace.py "$@"
         ;;
     probe)
         [[ $# -ge 1 ]] || die "usage: ./conker probe <work-item-id> [<variant.c>...] [--layout | [--diff [--context N]] [--unit] [--asm] [--explain] [--compare BASE.c]]"
