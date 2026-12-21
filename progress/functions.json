@@ -79934,6 +79934,12 @@
       "symbol": "func_150F6394"
     },
     {
+      "deferred": {
+        "candidate_preserved": true,
+        "current_score": 18085,
+        "reason": "Restored Round-42 candidate from feature/p8-150fb8c0@fb6548cad4 (scored 18085 in its own context). Round-42 group H1: CURRENT 19552 -> 18085 (finish, rodata layout live; patch game_128d70-rodata-layout.patch in session notes). Reference frame 0x1C8 now matched: kind local after targets, and joint/from/to selected by three if/else blocks before func_15102B38. Remaining: register numbering through the table selections; named locals for the func_151C229C conditional args scored worse (18573/19585)",
+        "recorded_revision": "working-tree"
+      },
       "overlay": "game",
       "regions": {
         "us": {
