@@ -36672,6 +36672,12 @@
       "symbol": "func_1515D6D0"
     },
     {
+      "deferred": {
+        "candidate_preserved": true,
+        "current_score": 17260,
+        "reason": "Restored Round-42 candidate from feature/p5-1515d914@b73422c596 (scored 17260 in its own context). pass 5 first typed candidate (17260): light selection and Gfx light commands; arg0 must stay the command cursor (reference keeps it in s3); frame 0x158 vs 0x138; selection loop and shift loops need a second pass",
+        "recorded_revision": "working-tree"
+      },
       "overlay": "game",
       "regions": {
         "us": {
