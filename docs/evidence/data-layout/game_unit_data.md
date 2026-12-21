@@ -61,7 +61,7 @@ that other units read beyond it stay `extern`.
 | `game_75FC0` | `0x80085FD0`-`0x80085FF0` | 28 | seven `f32` arcsine constants |
 | `game_770F0` | `0x80085FF0`-`0x80086000` | 12 | `s32[3]` next-axis cycle `{1, 2, 0}` |
 | `game_83300` (partial) | `0x800860C0`-`0x80086100` | 52 | three six-entry selection tables, four morph offsets |
-| `game_90840` (partial) | `0x80086100`-`0x80086110` | 8 | `s32[2]` `{57, 53}`: the initializer of a local array in `func_15065A5C` |
+| `game_90840` | `0x80086100`-`0x80086110` | 8 | `s32[2]` `{57, 53}`: the initializer of the local `voices` array in `func_15065A5C` |
 | `game_97F90` | `0x80086110`-`0x80086150` | 60 | 15-entry callback table |
 | `game_981E0` | `0x80086150`-`0x80086730` | 1496 | four handler tables (111, 60, 165 and 37 entries) and one unreferenced word |
 | `game_A28B0` (partial) | `0x80086730`-`0x80086AA0` | 880 | 214-entry script command table and a three-entry default script table |
