@@ -1413,7 +1413,6 @@ s32 func_1502460C(Game50D80Command *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4
 }
 #endif /* CONKER_DEFERRED_CANDIDATE func_1502460C */
 #pragma GLOBAL_ASM("asm/nonmatchings/game_50D80/func_1502460C.s")
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_150265CC CURRENT (199954) */
 /*
  * TODO(func_150265CC draft): the ROM's stack homes descend in source order, so the original declared its locals
  * inside each case block; the draft now does the same, with staged call packets as Game50D80PacketXXX structs
@@ -1765,6 +1764,7 @@ typedef struct Game50D80Packet194 {
     s32 unk48;
 } Game50D80Packet194;
 
+#if 0 /* CONKER_DEFERRED_CANDIDATE func_150265CC CURRENT (199814) */
 s32 func_150265CC(Game50D80CommandFields *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, struct127 *arg5, void *arg6, Vec3f *arg7, s32 arg8) {
     s32 spE0;
     s32 temp_t6;

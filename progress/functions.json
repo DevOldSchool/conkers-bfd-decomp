@@ -40530,6 +40530,12 @@
       "symbol": "func_1502460C"
     },
     {
+      "deferred": {
+        "candidate_preserved": true,
+        "current_score": 199814,
+        "reason": "Restored Round-42 candidate from feature/p10-150265cc@b0cf71c6ac (scored 199954 in its own context). out-parameter pass CURRENT 199954: probe/target/point vectors, handle and ground out-parameters typed; left: m2c field-read temporaries (inlining them costs), role names, view casts, rodata layout",
+        "recorded_revision": "working-tree"
+      },
       "overlay": "game",
       "regions": {
         "us": {
