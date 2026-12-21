@@ -53586,6 +53586,12 @@
       "symbol": "func_15154C90"
     },
     {
+      "deferred": {
+        "candidate_preserved": true,
+        "current_score": 2107,
+        "reason": "Restored Round-42 candidate from feature/p7-15154d80@8cd8e64c26 (scored 55 in its own context). round-42 p7: CURRENT 55 (test reads arg1->texture: texture load now lands in v0); left: width a1 / height a2 tie at uopt adjsave 0.75, width has the earlier bit; see build/us/manual-attempts/p7-15154D80",
+        "recorded_revision": "working-tree"
+      },
       "overlay": "game",
       "regions": {
         "us": {

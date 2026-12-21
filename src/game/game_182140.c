@@ -128,7 +128,7 @@ extern Game182140View *D_800BE628;
 extern u8 D_800C35EA;
 extern s32 D_800D2C9C;
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_15154D80 CURRENT (55) */
+#if 0 /* CONKER_DEFERRED_CANDIDATE func_15154D80 CURRENT (2107) */
 void *func_15154D80(void *arg0, void *sprite, s16 arg2) {
     Gfx *gdl = arg0;
     Game182140Sprite *arg1 = sprite;
