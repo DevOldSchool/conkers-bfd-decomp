@@ -1226,6 +1226,15 @@ static int IsPrototype( const unit_t *unit, int first, int last, const char **na
                 return 0;           // (name)(...) is a function-pointer variable
             }
             if ( after <= last && Is( &unit->tokens[after], "*" ) ) {
+                int inner = NextCode( unit, after );
+                int params = NextCode( unit, inner );
+
+                // type (*name(...))(...) is a function returning a function pointer
+                if ( inner <= last && unit->tokens[inner].kind == TOK_IDENT
+                    && params <= last && Is( &unit->tokens[params], "(" ) ) {
+                    *name = unit->tokens[inner].text;
+                    return 1;
+                }
                 return 0;           // type (*name)(...) is a function-pointer variable
             }
             *name = unit->tokens[i].text;
@@ -1474,8 +1483,12 @@ static void ListDefinition( const unit_t *unit, int first, int last ) {
             isStatic = 1;
             continue;
         }
-        if ( Is( token, "{" ) || Is( token, "=" ) ) {
-            return;                 // an aggregate body or initializer before any name
+        if ( Is( token, "{" ) ) {
+            i = MatchClose( unit, i );      // an aggregate body: the declarator follows it
+            continue;
+        }
+        if ( Is( token, "=" ) ) {
+            return;                 // an initializer before any name
         }
         if ( token->kind != TOK_IDENT || next > last + 1 ) {
             continue;

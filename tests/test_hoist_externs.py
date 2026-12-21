@@ -158,6 +158,77 @@ class HoistExternsTests(unittest.TestCase):
         self.assertIn("applied: 6 globals declared", report)
         self.assertIn("extern s8 D_80000050;", self.read("include/globals.h"))
 
+    def listing(self) -> list[list[str]]:
+        out = subprocess.run(
+            [str(self.bin / "rules_check"), "--list-globals"],
+            cwd=self.work, capture_output=True, text=True, check=True,
+        ).stdout
+        return [line.split("\t") for line in out.splitlines()]
+
+    def hoist_fails(self, *args: str) -> str:
+        listing = subprocess.run(
+            [str(self.bin / "rules_check"), "--list-globals"],
+            cwd=self.work, capture_output=True, text=True, check=True,
+        ).stdout
+        (self.work / "globals.tsv").write_text(listing)
+        result = subprocess.run(
+            [str(self.bin / "hoist_externs"), *args, "globals.tsv"],
+            cwd=self.work, capture_output=True, text=True,
+        )
+        self.assertNotEqual(result.returncode, 0)
+        return result.stderr
+
+    def test_hand_written_header_content_is_kept(self):
+        self.hoist("--apply")
+        header = self.work / "include/globals.h"
+        begin = "/* BEGIN hoist-externs generated section"
+        text = header.read_text()
+        self.assertIn(begin, text)
+        hand = '#include "audio.h"\nextern AudioState D_800F0000;\nextern s32 D_80000010;\n\n'
+        header.write_text(text.replace(begin, hand + begin, 1))
+        report = self.hoist("--apply")
+        text = header.read_text()
+        self.assertIn(hand, text)                      # kept as written
+        self.assertEqual(text.count("D_80000010"), 1)  # a hand-written global is not generated again
+        self.assertIn("applied: 6 globals declared", report)
+        self.assertEqual(self.hoist("--apply"), report)
+        self.assertEqual(header.read_text(), text)
+
+    def test_header_without_generated_section_is_refused(self):
+        (self.work / "include/globals.h").write_text('#include "types.h"\nextern s32 D_80000010;\n')
+        error = self.hoist_fails("--apply")
+        self.assertIn("has no generated section", error)
+        self.assertEqual(self.read("src/first.c"), (FIXTURES / "src/first.c").read_text())
+
+    def test_apply_error_writes_nothing(self):
+        # processed after src/first.c, and has no #include block to extend
+        (self.work / "src/zbare.c").write_text("extern s32 D_80000010;\n\ns32 Bare(void) {\n    return D_80000010;\n}\n")
+        error = self.hoist_fails("--apply")
+        self.assertIn("src/zbare.c has no #include block", error)
+        self.assertEqual(self.read("src/first.c"), (FIXTURES / "src/first.c").read_text())
+        self.assertFalse((self.work / "include/globals.h").exists())
+
+    def test_inline_aggregate_storage_is_left_alone(self):
+        source = ('#include "types.h"\n\nextern s32 D_80000010;\nstatic struct {\n    s32 a;\n} sState;\n\n'
+                  "s32 Inline(void) {\n    return sState.a + D_80000010;\n}\n")
+        (self.work / "src/inline.c").write_text(source)
+        self.assertIn("sState", [row[4] for row in self.listing() if row[0] == "D" and row[1] == "src/inline.c"])
+        report = self.hoist("--apply")
+        self.assertIn("left alone: 2 units that define their own storage", report)
+        self.assertEqual(self.read("src/inline.c"), source)
+
+    def test_function_returning_function_pointer_is_a_prototype(self):
+        (self.work / "src/handler.c").write_text('#include "types.h"\n\nextern s32 (*GetHandler(void))(s32);\n')
+        rows = [row for row in self.listing() if row[1] == "src/handler.c"]
+        self.assertIn("GetHandler", [row[2] for row in rows if row[0] == "P"])
+        self.assertEqual([row for row in rows if row[0] == "E"], [])
+
+    def test_unify_never_replaces_an_array_with_a_scalar(self):
+        (self.work / "src/shape_a.c").write_text('#include "types.h"\n\nextern u8 D_800000B0[16];\n')
+        (self.work / "src/shape_b.c").write_text('#include "types.h"\n\nextern s32 D_800000B0;\n')
+        rows = self.unify()
+        self.assertIn(["S", "D_800000B0", "no candidate keeps every declaration's information"], rows)
+
 
 if __name__ == "__main__":
     unittest.main()

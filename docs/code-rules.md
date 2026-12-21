@@ -128,7 +128,14 @@ takes), every type it names is visible to the header (`types.h`,
 removes the moved declarations from their units and adds
 `#include "globals.h"`. A global that stays is reported with its reason:
 declared with different types, or naming a unit-private type. Run it after
-matching new functions; it needs a host `cc`.
+matching new functions; it needs a host `cc`. With `--apply` it builds every
+file first and writes them only when all succeed, so an error changes nothing.
+
+The tool rewrites only the header's generated section, between its
+`BEGIN hoist-externs generated section` and `END hoist-externs generated
+section` lines. Add hand-written declarations, and any `#include` they need,
+outside that section: the tool keeps them as written and never generates a
+global declared there.
 
 A global declared with different types can often take one declaration
 without changing any code:
@@ -142,7 +149,7 @@ without changing any code:
 For each such global the tool proposes a variant the header can name that
 keeps every declaration's information. Named types outrank sized scalars,
 which outrank byte and `void` placeholders, so `struct OSThread_s` is never
-rewritten to `u8`. Among equals it prefers the variant most units use. It
+rewritten to `u8`, and a pointer or array is never rewritten to a scalar. Among equals it prefers the variant most units use. It
 rewrites the other units, compiles each of them in the toolchain container
 and keeps the global only when every retyped unit's code (with relocations),
 data, rodata and section sizes are identical. Globals that share a retyped
@@ -152,7 +159,10 @@ cannot read a source (Docker Desktop bind mounts can briefly fail after a
 file is replaced), the compile is retried, and a persistent failure stops the
 run without deciding anything, so the result does not depend on the host.
 Sources are restored by rewriting them in place, and each compile first waits
-until the container sees the host's exact file contents. A prior
+until the container sees the host's exact file contents. `src/` and
+`include/` must match `HEAD` before a run (no staged, unstaged or untracked
+files), and any exit before a successful `--apply`, Ctrl-C included, puts
+them back. A prior
 `./conker game-build` supplies the GLOBAL_ASM inputs that game units need.
 What remains has no information-preserving candidate (a unit uses a private
 named type) or changes code under every candidate. It needs a reader's

@@ -19,7 +19,10 @@
  *     declares it as a function.
  *
  * Moved declarations are removed from their units, which gain
- * `#include "globals.h"`.  Units that define storage of their own (file-scope
+ * `#include "globals.h"`.  The tool rewrites only the header's generated
+ * section, between the BEGIN_GENERATED and END_GENERATED marker lines; anything
+ * outside it (hand-added declarations and the #includes they need) is kept
+ * as written, and a global declared there is never generated again.  Units that define storage of their own (file-scope
  * variables or static locals) are left alone: IDO's layout of a unit's own
  * storage can shift when the unit sees thousands more declarations, which
  * the ROM build caught in src/done/main/init_34E0.c.  A line that also declares a global that cannot
@@ -30,7 +33,9 @@
  * emits for a function; the byte gates still verify every application.
  *
  * Usage: hoist_externs [--apply] [--header include/globals.h] listing.tsv
- * Without --apply the tool only reports.  Run from the repository root.
+ * Without --apply the tool only reports.  With it, every output is built and
+ * checked first and only then written, so an error leaves no file changed.
+ * Run from the repository root.
  */
 
 #include <ctype.h>
@@ -68,7 +73,8 @@ typedef struct global_s {
     const char *comment;
     const char *owner;          /* defining unit, or NULL */
     const char *reason;         /* why it stays, or NULL when it moves */
-    int         inHeader;       /* already declared in the target header */
+    int         inHeader;       /* already declared in the target header's generated section */
+    int         manual;         /* declared in the header outside the generated section */
     int         usesVec;        /* names a type from game_vec.h */
 } global_t;
 
@@ -95,6 +101,13 @@ static int               numGlobals;
 static int               maxGlobals;
 
 static const char *headerPath = "include/globals.h";
+
+#define BEGIN_GENERATED "/* BEGIN hoist-externs generated section: ./conker hoist-externs rewrites it */"
+#define END_GENERATED   "/* END hoist-externs generated section */"
+
+static char *headerText;            /* the target header as it is, or NULL when it does not exist */
+static int   headerBegin;           /* line of BEGIN_GENERATED, 1-based */
+static int   headerEnd;             /* line of END_GENERATED */
 
 static const char *const baseTypes[] = {
     "const", "volatile", "unsigned", "signed", "char", "short", "int", "long", "float", "double", "void",
@@ -212,17 +225,85 @@ static char *ReadFile( const char *path ) {
 
 /*
 ================
-WriteFile
+StageWrite / FlushWrites
+
+Outputs are staged in memory and written only once every one of them has
+been built, so an Error() part way through leaves every file as it was.
 ================
 */
-static void WriteFile( const char *path, const char *text ) {
-    FILE *file = fopen( path, "wb" );
+typedef struct pending_write_s {
+    const char *path;
+    char       *text;
+} pending_write_t;
 
-    if ( !file ) {
-        Error( "cannot write %s", path );
+static pending_write_t *pendingWrites;
+static int              numPendingWrites;
+static int              maxPendingWrites;
+
+static void StageWrite( const char *path, const char *text ) {
+    pendingWrites = Grow( pendingWrites, numPendingWrites, &maxPendingWrites, sizeof( *pendingWrites ) );
+    pendingWrites[numPendingWrites].path = path;
+    pendingWrites[numPendingWrites].text = CopyString( text );
+    numPendingWrites++;
+}
+
+static void FlushWrites( void ) {
+    int i;
+
+    // every target must be writable before any is touched
+    for ( i = 0; i < numPendingWrites; i++ ) {
+        FILE *file = fopen( pendingWrites[i].path, "ab" );
+
+        if ( !file ) {
+            Error( "cannot write %s; nothing written", pendingWrites[i].path );
+        }
+        fclose( file );
     }
-    fputs( text, file );
-    fclose( file );
+    for ( i = 0; i < numPendingWrites; i++ ) {
+        FILE *file = fopen( pendingWrites[i].path, "wb" );
+
+        if ( !file || fputs( pendingWrites[i].text, file ) < 0 || fclose( file ) ) {
+            Error( "cannot write %s (%d of %d files written)", pendingWrites[i].path, i, numPendingWrites );
+        }
+        free( pendingWrites[i].text );
+    }
+    numPendingWrites = 0;
+}
+
+/*
+================
+Append
+
+Appends formatted text to a growing buffer.
+================
+*/
+typedef struct buffer_s {
+    char  *text;
+    size_t length;
+    size_t max;
+} buffer_t;
+
+static void Append( buffer_t *buffer, const char *fmt, ... ) {
+    va_list args;
+    int     needed;
+
+    va_start( args, fmt );
+    needed = vsnprintf( NULL, 0, fmt, args );
+    va_end( args );
+    if ( needed < 0 ) {
+        Error( "cannot format output" );
+    }
+    if ( buffer->length + (size_t)needed + 1 > buffer->max ) {
+        buffer->max = ( buffer->length + (size_t)needed + 1 ) * 2;
+        buffer->text = realloc( buffer->text, buffer->max );
+        if ( !buffer->text ) {
+            Error( "out of memory" );
+        }
+    }
+    va_start( args, fmt );
+    vsnprintf( buffer->text + buffer->length, (size_t)needed + 1, fmt, args );
+    va_end( args );
+    buffer->length += (size_t)needed;
 }
 
 /*
@@ -319,6 +400,67 @@ static void LoadListing( const char *path ) {
         line = next;
     }
     free( text );
+}
+
+/*
+================
+LineStart
+
+The start of 1-based line `number` in text (the end of text past the last line).
+================
+*/
+static const char *LineStart( const char *text, int number ) {
+    while ( --number > 0 && *text ) {
+        const char *end = strchr( text, '\n' );
+
+        text = end ? end + 1 : text + strlen( text );
+    }
+    return text;
+}
+
+/*
+================
+LoadHeader
+
+Reads the target header, if it exists, and finds its generated section.
+================
+*/
+static void LoadHeader( void ) {
+    const char *line;
+    int         number = 0;
+
+    headerText = ReadFile( headerPath );
+    if ( !headerText ) {
+        return;
+    }
+    for ( line = headerText; *line; ) {
+        const char *end = strchr( line, '\n' );
+        size_t      length = end ? (size_t)( end - line ) : strlen( line );
+
+        number++;
+        if ( length > 0 && line[length - 1] == '\r' ) {
+            length--;
+        }
+        if ( length == strlen( BEGIN_GENERATED ) && !strncmp( line, BEGIN_GENERATED, length ) ) {
+            if ( headerBegin ) {
+                Error( "%s has two generated sections", headerPath );
+            }
+            headerBegin = number;
+        } else if ( length == strlen( END_GENERATED ) && !strncmp( line, END_GENERATED, length ) ) {
+            if ( headerEnd ) {
+                Error( "%s has two generated sections", headerPath );
+            }
+            headerEnd = number;
+        }
+        if ( !end ) {
+            break;
+        }
+        line = end + 1;
+    }
+    if ( !headerBegin || !headerEnd || headerEnd < headerBegin ) {
+        Error( "%s has no generated section: put the declarations the tool may rewrite between the lines\n  %s\n  %s",
+            headerPath, BEGIN_GENERATED, END_GENERATED );
+    }
 }
 
 /*
@@ -534,9 +676,18 @@ static void Decide( void ) {
             global->name = row->name;
         }
         if ( IsTargetHeader( row->path ) ) {
-            global->inHeader = 1;
-            global->declaration = row->declaration;
-            global->comment = row->comment;
+            // a hand-written declaration (outside the generated section) wins and is never regenerated
+            if ( row->firstLine > headerBegin && row->lastLine < headerEnd ) {
+                global->inHeader = 1;
+                if ( !global->manual ) {
+                    global->declaration = row->declaration;
+                    global->comment = row->comment;
+                }
+            } else {
+                global->manual = 1;
+                global->declaration = row->declaration;
+                global->comment = row->comment;
+            }
         }
     }
 
@@ -581,7 +732,8 @@ static void Decide( void ) {
         if ( !global->reason && HasName( functionNames, numFunctionNames, global->name ) ) {
             global->reason = "also declared as a function";
         }
-        if ( !global->reason && !CheckTypes( global->declaration, global->name, &global->usesVec ) ) {
+        // a hand-written declaration brings its own #includes
+        if ( !global->reason && !global->manual && !CheckTypes( global->declaration, global->name, &global->usesVec ) ) {
             global->reason = "names a type the header cannot see";
         }
         for ( j = 0; j < numDefinitionRows && !global->reason; j++ ) {
@@ -880,7 +1032,7 @@ static int EditUnit( const char *path, int apply ) {
     }
     *p = '\0';
     if ( apply ) {
-        WriteFile( path, out );
+        StageWrite( path, out );
     }
     for ( i = 0; i < count; i++ ) {
         free( extra[i] );
@@ -895,12 +1047,18 @@ static int EditUnit( const char *path, int apply ) {
 /*
 ================
 WriteHeader
+
+Regenerates the generated section of the target header; everything outside
+it is kept as written.  A new header gets the standard frame.  Returns the
+number of globals the header declares.
 ================
 */
 static int WriteHeader( int apply ) {
-    FILE       *file;
+    buffer_t    section = { NULL, 0, 0 };
+    buffer_t    header = { NULL, 0, 0 };
     global_t  **moved;
     int         numMoved = 0;
+    int         numManual = 0;
     int         usesVec = 0;
     const char *group = "";
     int         i;
@@ -911,51 +1069,80 @@ static int WriteHeader( int apply ) {
         Error( "out of memory" );
     }
     for ( i = 0; i < numGlobals; i++ ) {
-        // a global the header already declares stays there even when a unit now disagrees
-        if ( !globals[i].reason || globals[i].inHeader ) {
-            moved[numMoved++] = &globals[i];
-            usesVec |= globals[i].usesVec;
+        int vec = 0;
+
+        if ( globals[i].manual ) {
+            numManual++;
+            continue;
         }
+        // a global the header already declares stays there even when a unit now disagrees
+        if ( globals[i].reason && !globals[i].inHeader ) {
+            continue;
+        }
+        if ( !CheckTypes( globals[i].declaration, globals[i].name, &vec ) ) {
+            Error( "%s declares %s in its generated section with a type the header cannot see; "
+                "move the declaration out of the generated section, next to the #include it needs",
+                headerPath, globals[i].name );
+        }
+        moved[numMoved++] = &globals[i];
+        usesVec |= vec;
     }
-    if ( !apply ) {
+    if ( !apply || ( !headerText && !numMoved ) ) {
         free( moved );
-        return numMoved;
+        return numMoved + numManual;
     }
-    file = fopen( headerPath, "wb" );
-    if ( !file ) {
-        Error( "cannot write %s", headerPath );
-    }
-    fprintf( file, "#ifndef CONKER_GLOBALS_H\n#define CONKER_GLOBALS_H\n\n#include \"types.h\"\n" );
+
+    Append( &section, "%s\n", BEGIN_GENERATED );
     if ( usesVec ) {
-        fprintf( file, "#include \"game_vec.h\"\n" );
+        Append( &section, "#include \"game_vec.h\"\n" );
     }
-    fprintf( file,
-        "\n"
-        "/*\n"
-        " * Globals that matched C uses, each declared once (docs/code-rules.md, R2).\n"
-        " * Globals a C unit defines are grouped under that unit; the rest live in\n"
-        " * data that no C unit owns yet. Sorted by name within each group.\n"
-        " * Maintained by ./conker hoist-externs.\n"
-        " */\n" );
     for ( i = 0; i < numMoved; i++ ) {
         const char *owner = moved[i]->owner ? moved[i]->owner : "";
         char       *declaration = Pretty( moved[i]->declaration );
 
         if ( i == 0 || strcmp( owner, group ) ) {
             group = owner;
-            fprintf( file, "\n/* %s */\n", owner[0] ? owner : "data not yet owned by a C unit" );
+            Append( &section, "\n/* %s */\n", owner[0] ? owner : "data not yet owned by a C unit" );
         }
-        fprintf( file, "extern %s;", declaration );
+        Append( &section, "extern %s;", declaration );
         if ( moved[i]->comment && moved[i]->comment[0] ) {
-            fprintf( file, " %s", moved[i]->comment );
+            Append( &section, " %s", moved[i]->comment );
         }
-        fprintf( file, "\n" );
+        Append( &section, "\n" );
         free( declaration );
     }
-    fprintf( file, "\n#endif\n" );
-    fclose( file );
+    Append( &section, "%s\n", END_GENERATED );
+
+    if ( headerText ) {
+        const char *begin = LineStart( headerText, headerBegin );
+        const char *end = LineStart( headerText, headerEnd + 1 );
+
+        Append( &header, "%.*s%s%s", (int)( begin - headerText ), headerText, section.text, end );
+    } else {
+        Append( &header,
+            "#ifndef CONKER_GLOBALS_H\n"
+            "#define CONKER_GLOBALS_H\n"
+            "\n"
+            "#include \"types.h\"\n"
+            "\n"
+            "/*\n"
+            " * Globals that matched C uses, each declared once (docs/code-rules.md, R2).\n"
+            " * ./conker hoist-externs maintains the generated section below: globals a C\n"
+            " * unit defines are grouped under that unit, the rest under data that no C\n"
+            " * unit owns yet, sorted by name within each group. Hand-written declarations\n"
+            " * and the #includes they need go outside the generated section; the tool\n"
+            " * keeps them and never generates a global declared there.\n"
+            " */\n"
+            "\n"
+            "%s"
+            "\n"
+            "#endif\n", section.text );
+    }
+    StageWrite( headerPath, header.text );
+    free( section.text );
+    free( header.text );
     free( moved );
-    return numMoved;
+    return numMoved + numManual;
 }
 
 /*
@@ -1026,11 +1213,24 @@ static int DeclarationRank( const char *declaration, const char *name ) {
 
 /*
 ================
+HasDeclarator
+
+True when a declaration declares a pointer, an array or a function pointer
+rather than a plain object of its type.
+================
+*/
+static int HasDeclarator( const char *declaration ) {
+    return strpbrk( declaration, "*[(" ) != NULL;
+}
+
+/*
+================
 ChooseTarget
 
 Returns the declaration every unit should use for a global, or NULL with
 *why set when no safe single choice exists.  Candidates are the variants the
-header can name that rank at least as high as every variant (so no unit's
+header can name that rank at least as high as every variant and, when any
+variant is a pointer, array or function pointer, are one too (so no unit's
 declaration loses information), ordered by how many units use them; `choice`
 picks one, so a caller can try the next when the first changes object code.
 ================
@@ -1043,6 +1243,7 @@ static const char *ChooseTarget( const global_t *global, int choice, const char 
     int         numKeys = 0;
     int         numCandidates = 0;
     int         highest = 0;
+    int         anyDeclarator = 0;
     int         best = -1;
     int         i;
     int         k;
@@ -1107,9 +1308,11 @@ static const char *ChooseTarget( const global_t *global, int choice, const char 
         if ( rank > highest ) {
             highest = rank;
         }
+        anyDeclarator |= HasDeclarator( keys[k] );
     }
     for ( k = 0; k < numKeys; k++ ) {
         if ( DeclarationRank( keys[k], global->name ) < highest
+            || ( anyDeclarator && !HasDeclarator( keys[k] ) )
             || !CheckTypes( bounded[k] ? bounded[k] : keys[k], global->name, &usesVec ) ) {
             continue;
         }
@@ -1248,7 +1451,7 @@ static int EditRetype( const char *path, int apply ) {
     }
     *p = '\0';
     if ( apply && retyped ) {
-        WriteFile( path, out );
+        StageWrite( path, out );
     }
     for ( i = 0; i < count; i++ ) {
         free( extra[i] );
@@ -1426,12 +1629,14 @@ int main( int argc, char **argv ) {
         Error( "usage: hoist_externs [--apply] [--unify [--only names.txt] [--choice N]] [--header include/globals.h] listing.tsv" );
     }
     LoadListing( listing );
+    LoadHeader();
     Decide();
     if ( unify ) {
         if ( onlyPath ) {
             LoadNames( onlyPath, &only, &numOnly, &maxOnly );
         }
         Unify( only, numOnly, onlyPath != NULL, choice, apply );
+        FlushWrites();
         return 0;
     }
 
@@ -1460,6 +1665,7 @@ int main( int argc, char **argv ) {
         units += removed > 0;
     }
     moved = WriteHeader( apply );
+    FlushWrites();
 
     printf( "%s: %d globals declared in %s; %d declarations removed from %d units\n",
         apply ? "applied" : "dry run", moved, headerPath, sites, units );

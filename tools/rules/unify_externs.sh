@@ -21,7 +21,9 @@
 # replaced) is retried, and if it persists the run stops without deciding
 # anything. Sources are restored by rewriting them in place, never by
 # `git checkout`, and every compile waits until the container sees exactly the
-# host's file contents.
+# host's file contents. src/ and include/ must match HEAD exactly (no staged,
+# unstaged or untracked files) before the run, and any exit before a
+# successful --apply, including an error or Ctrl-C, puts them back.
 set -euo pipefail
 
 apply=0
@@ -36,7 +38,10 @@ while [[ $# -gt 0 ]]; do
 done
 out="build/unify-$(date +%s)"
 container="${CONKER_WARM_CONTAINER:?run through ./conker unify-externs}"
-git diff --quiet -- src include || { echo "src/ and include/ must be clean" >&2; exit 1; }
+if ! git diff --quiet HEAD -- src include || [[ -n "$(git status --porcelain --untracked-files=all -- src include)" ]]; then
+    echo "src/ and include/ must match HEAD (no staged, unstaged or untracked files)" >&2
+    exit 1
+fi
 
 mkdir -p "$out"
 cc -std=c99 -D_POSIX_C_SOURCE=200809L -O2 -Wall -o "$out/rules_check" tools/rules/rules_check.c
@@ -63,7 +68,8 @@ xargs -P 12 -n 1 sh -c '
             } > "$base.dis"
             break
         fi
-        if ! grep -q -E "FileNotFoundError|No such file or directory|Stale file handle|Input/output error|Permission denied" "$base.log"; then
+        # only a read failure of the unit itself is the bind mount; anything else is the compiler
+        if ! grep -F "$unit" "$base.log" | grep -q -E "FileNotFoundError|No such file or directory|Stale file handle|Input/output error|Permission denied"; then
             echo "$unit" >> "$0/failed"         # a compiler diagnostic: this C does not compile
             break
         fi
@@ -110,15 +116,19 @@ compile() {   # compile DEST LISTFILE
     fi
 }
 
-# restore: put src/ back as committed, rewriting files in place (no unlink)
+# restore: put src/ and include/ back as committed, rewriting files in place (no unlink)
 restore() {
     local file
 
-    git diff --name-only -- src | while read -r file; do
+    git diff --name-only HEAD -- src include | while read -r file; do
         git cat-file --filters "HEAD:$file" > "$file"
     done
-    git diff --quiet -- src || { echo "could not restore src/" >&2; exit 1; }
+    git diff --quiet HEAD -- src include || { echo "could not restore src/ and include/" >&2; exit 1; }
 }
+# any exit before a successful --apply leaves the tree as it was
+trap restore EXIT
+trap 'exit 130' INT
+trap 'exit 143' TERM
 
 identical() {  # identical DEST UNIT -> 0 when the unit compiled to the baseline listing
     ! grep -qxF "$2" "$1/failed" && cmp -s "$out/base/$2.dis" "$1/$2.dis"
@@ -132,7 +142,16 @@ done
 sort -u "$out/all-units" -o "$out/all-units"
 echo "baseline: $(wc -l < "$out/all-units") units"
 compile "$out/base" "$out/all-units"
-[[ ! -s "$out/base/failed" ]] || { echo "baseline compile failed:"; cat "$out/base/failed"; exit 1; }
+if [[ -s "$out/base/failed" ]]; then
+    echo "baseline compile failed (see the .log files under $out/base):" >&2
+    cat "$out/base/failed" >&2
+    # a missing GLOBAL_ASM .s input is a missing build step, not a C problem
+    if while read -r unit; do cat "$out/base/$unit.log"; done < "$out/base/failed" \
+        | grep -E "No such file or directory" | grep -q -E "\.s([^A-Za-z0-9_]|$)"; then
+        echo "a GLOBAL_ASM input is missing: run ./conker game-build (or ./conker build) first" >&2
+    fi
+    exit 1
+fi
 
 # trial NAME-LIST CHOICE DEST: apply, compile changed units, revert; writes DEST/plan
 trial() {
@@ -226,6 +245,7 @@ if [[ "$apply" == 1 && -s "$out/passed" ]]; then
         echo "the combined retypes changed object code; nothing applied" >&2
         exit 1
     fi
+    trap - EXIT
     echo "applied: $(wc -l < "$out/passed") globals retyped in $(wc -l < "$out/final.units") units, all identical"
     echo "next: ./conker hoist-externs --apply, then ./conker build and ./conker game-build"
 fi
