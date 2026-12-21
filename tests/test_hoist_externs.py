@@ -223,6 +223,16 @@ class HoistExternsTests(unittest.TestCase):
         self.assertIn("GetHandler", [row[2] for row in rows if row[0] == "P"])
         self.assertEqual([row for row in rows if row[0] == "E"], [])
 
+    def test_assembly_function_declared_as_data_stays(self):
+        (self.work / "src/asm.c").write_text(
+            '#include "types.h"\n\n#pragma GLOBAL_ASM("asm/nonmatchings/asm/func_80000200.s")\n')
+        address = '#include "types.h"\n\nextern s32 func_80000200[];\n'
+        (self.work / "src/address.c").write_text(address)
+        self.assertIn(["P", "src/asm.c", "func_80000200"], self.listing())
+        self.hoist("--apply")
+        self.assertNotIn("func_80000200", self.read("include/globals.h"))
+        self.assertEqual(self.read("src/address.c"), address)
+
     def test_unify_keeps_pointer_and_array_shapes(self):
         shapes = {
             "D_800000B0": ("u8 D_800000B0[16]", "s32 D_800000B0"),    # a bounded array is not a scalar

@@ -2902,6 +2902,23 @@ int main( int argc, char **argv ) {
             for ( i = 0; i < unit->numFunctions; i++ ) {
                 printf( "P\t%s\t%s\n", unit->path, unit->functions[i].name );
             }
+            // a function that is still assembly: `#pragma GLOBAL_ASM("asm/.../name.s")`
+            for ( i = 0; i < unit->numTokens; i++ ) {
+                const char *p = unit->tokens[i].text;
+                const char *start;
+                const char *end;
+
+                if ( unit->tokens[i].kind != TOK_PP || !DirectiveIs( p, "pragma" ) || !strstr( p, "GLOBAL_ASM(" ) ) {
+                    continue;
+                }
+                end = strstr( p, ".s\"" );
+                if ( !end ) {
+                    continue;
+                }
+                for ( start = end; start > p && start[-1] != '/' && start[-1] != '"'; start-- ) {
+                }
+                printf( "P\t%s\t%.*s\n", unit->path, (int)( end - start ), start );
+            }
             for ( i = 0; i < unit->numTokens; i++ ) {
                 const char *p = unit->tokens[i].text;
                 const char *start;
