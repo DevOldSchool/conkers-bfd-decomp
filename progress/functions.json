@@ -91458,6 +91458,12 @@
       "symbol": "func_1508DAEC"
     },
     {
+      "deferred": {
+        "candidate_preserved": true,
+        "current_score": 6470,
+        "reason": "Restored Round-42 candidate from feature/p11-1508dc24@6740b65fc9 (scored 6470 in its own context). Round-42 group Y1: CURRENT 8680 -> 6470, rules clean. Pickup loops initialise j in the for (guarded, bne end like ROM); owner search is a do-while from the first non-player slot; player == D_80087340 operand order with found = 0 after the sound call; outer player loop body if-wrapped (ROM continue path jumps into the increment). Remaining: D_80087340 wrap still reloads the byte (ROM sll/sra of the",
+        "recorded_revision": "working-tree"
+      },
       "overlay": "game",
       "regions": {
         "us": {
