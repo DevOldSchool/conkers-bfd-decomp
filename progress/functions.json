@@ -90451,6 +90451,12 @@
       "symbol": "func_1516AA70"
     },
     {
+      "deferred": {
+        "candidate_preserved": true,
+        "current_score": 11297,
+        "reason": "Restored Round-42 candidate from feature/p10-1516b6bc@8e13e9abdd (scored 15677 in its own context). R4: CURRENT 15677; frame 0x88 of 0x98 with real locals (x/y, fullB/fullC); 5 more register-only words needed; address colour order open. See build/us/manual-attempts/func_1516B6BC/NOTES.md",
+        "recorded_revision": "working-tree"
+      },
       "overlay": "game",
       "regions": {
         "us": {
