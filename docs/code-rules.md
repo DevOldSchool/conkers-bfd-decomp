@@ -149,7 +149,9 @@ without changing any code:
 For each such global the tool proposes a variant the header can name that
 keeps every declaration's information. Named types outrank sized scalars,
 which outrank byte and `void` placeholders, so `struct OSThread_s` is never
-rewritten to `u8`, and a pointer or array is never rewritten to a scalar. Among equals it prefers the variant most units use. It
+rewritten to `u8`. A pointer stays a pointer, and an array stays an array or
+becomes a named type; only an unbounded byte array (`u8 D_X[]`), a
+placeholder for data of unknown type, may become a scalar. Among equals it prefers the variant most units use. It
 rewrites the other units, compiles each of them in the toolchain container
 and keeps the global only when every retyped unit's code (with relocations),
 data, rodata and section sizes are identical. Globals that share a retyped

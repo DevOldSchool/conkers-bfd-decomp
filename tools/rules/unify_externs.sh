@@ -188,7 +188,10 @@ judge() {
 }
 
 : > "$out/passed"
-"$out/hoist_externs" --unify --choice 0 "$out/listing.tsv" 2>/dev/null | awk -F'\t' '$1=="U"{print $3}' | sort -u > "$out/remaining"
+"$out/hoist_externs" --unify --choice 0 "$out/listing.tsv" 2>/dev/null > "$out/choice0.plan"
+awk -F'\t' '$1=="U"{print $3}' "$out/choice0.plan" | sort -u > "$out/remaining"
+# every type-conflicting global, including those with no candidate at all
+awk -F'\t' '$1=="U"{print $3} $1=="S"{print $2}' "$out/choice0.plan" | sort -u > "$out/conflicting"
 for choice in $(seq 0 "$max_choice"); do
     [[ -s "$out/remaining" ]] || break
     round="$out/round$choice"
@@ -227,7 +230,9 @@ for choice in $(seq 0 "$max_choice"); do
     sort -u "$round/failed" > "$out/remaining"
 done
 sort -u "$out/passed" -o "$out/passed"
-echo "unified: $(wc -l < "$out/passed") globals; still conflicting after trials: $(wc -l < "$out/remaining")"
+cut -f1 "$out/passed" | comm -23 "$out/conflicting" - > "$out/still-conflicting"
+echo "unified: $(wc -l < "$out/passed") of $(wc -l < "$out/conflicting") type-conflicting globals;" \
+    "$(wc -l < "$out/still-conflicting") stay (see $out/still-conflicting)"
 echo "report: $out/passed (global, choice)"
 
 if [[ "$apply" == 1 && -s "$out/passed" ]]; then

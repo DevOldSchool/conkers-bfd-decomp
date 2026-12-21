@@ -1213,14 +1213,15 @@ static int DeclarationRank( const char *declaration, const char *name ) {
 
 /*
 ================
-HasDeclarator
-
-True when a declaration declares a pointer, an array or a function pointer
-rather than a plain object of its type.
+IsPointer / IsArray
 ================
 */
-static int HasDeclarator( const char *declaration ) {
-    return strpbrk( declaration, "*[(" ) != NULL;
+static int IsPointer( const char *declaration ) {
+    return strchr( declaration, '*' ) != NULL;
+}
+
+static int IsArray( const char *declaration ) {
+    return strchr( declaration, '[' ) != NULL;
 }
 
 /*
@@ -1229,9 +1230,11 @@ ChooseTarget
 
 Returns the declaration every unit should use for a global, or NULL with
 *why set when no safe single choice exists.  Candidates are the variants the
-header can name that rank at least as high as every variant and, when any
-variant is a pointer, array or function pointer, are one too (so no unit's
-declaration loses information), ordered by how many units use them; `choice`
+header can name that rank at least as high as every variant and keep every
+variant's shape: when any variant is a pointer, a candidate is one too; when
+any is an array other than an unbounded byte placeholder (`u8 D_X[]`), a
+candidate is an array or a named type.  So no unit's declaration loses
+information.  Candidates are ordered by how many units use them; `choice`
 picks one, so a caller can try the next when the first changes object code.
 ================
 */
@@ -1243,7 +1246,8 @@ static const char *ChooseTarget( const global_t *global, int choice, const char 
     int         numKeys = 0;
     int         numCandidates = 0;
     int         highest = 0;
-    int         anyDeclarator = 0;
+    int         needPointer = 0;
+    int         needAggregate = 0;
     int         best = -1;
     int         i;
     int         k;
@@ -1308,11 +1312,14 @@ static const char *ChooseTarget( const global_t *global, int choice, const char 
         if ( rank > highest ) {
             highest = rank;
         }
-        anyDeclarator |= HasDeclarator( keys[k] );
+        needPointer |= IsPointer( keys[k] );
+        // an unbounded byte array is a placeholder for data of unknown type; any other array is a real shape
+        needAggregate |= IsArray( keys[k] ) && !IsPointer( keys[k] ) && ( bounded[k] || rank > 1 );
     }
     for ( k = 0; k < numKeys; k++ ) {
         if ( DeclarationRank( keys[k], global->name ) < highest
-            || ( anyDeclarator && !HasDeclarator( keys[k] ) )
+            || ( needPointer && !IsPointer( keys[k] ) )
+            || ( needAggregate && !IsArray( keys[k] ) && DeclarationRank( keys[k], global->name ) < 3 )
             || !CheckTypes( bounded[k] ? bounded[k] : keys[k], global->name, &usesVec ) ) {
             continue;
         }

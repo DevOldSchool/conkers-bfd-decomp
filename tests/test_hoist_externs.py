@@ -223,11 +223,22 @@ class HoistExternsTests(unittest.TestCase):
         self.assertIn("GetHandler", [row[2] for row in rows if row[0] == "P"])
         self.assertEqual([row for row in rows if row[0] == "E"], [])
 
-    def test_unify_never_replaces_an_array_with_a_scalar(self):
-        (self.work / "src/shape_a.c").write_text('#include "types.h"\n\nextern u8 D_800000B0[16];\n')
-        (self.work / "src/shape_b.c").write_text('#include "types.h"\n\nextern s32 D_800000B0;\n')
+    def test_unify_keeps_pointer_and_array_shapes(self):
+        shapes = {
+            "D_800000B0": ("u8 D_800000B0[16]", "s32 D_800000B0"),    # a bounded array is not a scalar
+            "D_800000B4": ("u8 *D_800000B4", "s32 D_800000B4"),       # nor is a pointer
+            "D_800000B8": ("u8 D_800000B8[]", "s32 D_800000B8"),      # an unbounded byte array is a placeholder
+            "D_800000BC": ("f32 D_800000BC[]", "Shared D_800000BC"),  # a named type may replace an array
+        }
+        for side in (0, 1):
+            (self.work / f"src/shape_{side}.c").write_text(
+                '#include "types.h"\n\n' + "".join(f"extern {pair[side]};\n" for pair in shapes.values()))
         rows = self.unify()
-        self.assertIn(["S", "D_800000B0", "no candidate keeps every declaration's information"], rows)
+        retyped = {row[2]: row[4] for row in rows if row[0] == "U"}
+        for name in ("D_800000B0", "D_800000B4"):
+            self.assertIn(["S", name, "no candidate keeps every declaration's information"], rows)
+        self.assertEqual(retyped["D_800000B8"], "s32 D_800000B8")
+        self.assertEqual(retyped["D_800000BC"], "Shared D_800000BC")
 
 
 if __name__ == "__main__":
