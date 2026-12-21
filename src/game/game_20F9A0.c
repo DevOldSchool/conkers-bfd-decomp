@@ -1212,19 +1212,19 @@ extern s8 D_800E0C20;
 #define MENU ((Game20F9A0MenuState *)D_8008FDD4)
 #define ACTORS ((Game20F9A0Actor *)D_800CC2D0)
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_151E565C CURRENT (25604) */
+#if 0 /* CONKER_DEFERRED_CANDIDATE func_151E565C CURRENT (7495) */
 s8 func_151E565C(void) {
-    s32 stats[16];
-    s32 result;
     s32 i;
     s32 j;
-    s32 count;
-    s32 limit;
-    s16 leader;
     s32 column;
-    s32 present;
+    s32 limit;
+    s32 team;
+    s16 leader;
     s32 ready;
     s32 ready_count;
+    s32 result;
+    s32 stats[16];
+    s8 present;
 
     result = 0;
     if (D_800E0C20 != 0) {
@@ -1235,9 +1235,8 @@ s8 func_151E565C(void) {
         result = 1;
     }
     if (D_8008FDC8 != 0) {
-        count = D_8008FD8C;
         leader = -1;
-        for (i = 0; i < count; i++) {
+        for (i = 0; i < D_8008FD8C; i++) {
             if (D_800E0BE0[6] != 0 && MENU->unk_46[i] >= D_800E0BE0[6]) {
                 result = 1;
                 leader = D_800E0BE0[6];
@@ -1275,7 +1274,7 @@ s8 func_151E565C(void) {
                             score += 1000;
                         }
                         score -= D_800E0AD0[i];
-                        for (j = 0; j < count; j++) {
+                        for (j = 0; j < D_8008FD8C; j++) {
                             if (j != i && D_800E0AB0[j] == -1 && D_80087270[j] != 0xA) {
                                 other = MENU->unk_46[j];
                                 if (other >= leader) {
@@ -1298,15 +1297,12 @@ s8 func_151E565C(void) {
                 }
             }
         }
-        D_800E0C20 = result;
-        return result;
+        return D_800E0C20 = result;
     }
     for (i = 0; i < 16; i++) {
         stats[i] = 0;
     }
     for (i = 0; i < D_8008FD8C; i++) {
-        s32 team;
-
         team = ACTORS[i].unk_128;
         stats[team] += MENU->unk_46[i];
         stats[team + 4] += func_150859AC(i, 3) * 6 + func_150859AC(i, 4);
@@ -1333,7 +1329,7 @@ s8 func_151E565C(void) {
     }
     if (limit > 0) {
         for (i = 0; i < D_800E0BB0; i++) {
-            if (stats[column + i] >= limit) {
+            if (stats[i + column] >= limit) {
                 result = 1;
                 D_800E0AAA = i;
             }
@@ -1347,9 +1343,9 @@ s8 func_151E565C(void) {
             D_800E0AC0[i] = 1;
             for (j = 0; j < D_800E0BB0; j++) {
                 if (j != i && D_800E0AB0[j] == -1) {
-                    if (stats[column + i] < stats[column + j]) {
+                    if (stats[i + column] < stats[j + column]) {
                         D_800E0AC0[i]++;
-                    } else if (stats[column + i] == stats[column + j]) {
+                    } else if (stats[i + column] == stats[j + column]) {
                         if (stats[i] < stats[j]) {
                             D_800E0AC0[i]++;
                         } else if (stats[i] == stats[j] && stats[j + 12] < stats[i + 12]) {
@@ -1363,42 +1359,23 @@ s8 func_151E565C(void) {
     present = 0;
     ready_count = 0;
     for (i = 0; i < D_8008FD8C; i++) {
-        if (D_80087270[i] != 0xA && !(D_800D18A0 & (1 << i))) {
-            present |= 1 << ACTORS[i].unk_128;
+        if (D_80087270[i] != 0xA) {
+            team = ACTORS[i].unk_128;
+            if (!(D_800D18A0 & (1 << i))) {
+                present |= 1 << team;
+            }
         }
     }
     ready = 0;
-    if (present & 1) {
-        ready_count = 1;
-        if (D_800E0AA8 & 1) {
-            ready = 1;
+    for (i = 0; i < 4; i++) {
+        if (present & (1 << i)) {
+            ready_count++;
+            if (D_800E0AA8 & (1 << i)) {
+                ready++;
+            }
+        } else if (D_800E0AB0[i] == -1) {
+            D_800E0AB0[i] = D_800E0AA9--;
         }
-    } else if (D_800E0AB0[0] == -1) {
-        D_800E0AB0[0] = D_800E0AA9--;
-    }
-    if (present & 2) {
-        ready_count++;
-        if (D_800E0AA8 & 2) {
-            ready++;
-        }
-    } else if (D_800E0AB0[1] == -1) {
-        D_800E0AB0[1] = D_800E0AA9--;
-    }
-    if (present & 4) {
-        ready_count++;
-        if (D_800E0AA8 & 4) {
-            ready++;
-        }
-    } else if (D_800E0AB0[2] == -1) {
-        D_800E0AB0[2] = D_800E0AA9--;
-    }
-    if (present & 8) {
-        ready_count++;
-        if (D_800E0AA8 & 8) {
-            ready++;
-        }
-    } else if (D_800E0AB0[3] == -1) {
-        D_800E0AB0[3] = D_800E0AA9--;
     }
     if (ready == 0 || ready_count < 2) {
         result = 1;
