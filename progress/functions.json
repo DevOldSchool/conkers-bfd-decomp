@@ -90639,6 +90639,12 @@
       "symbol": "func_150870D0"
     },
     {
+      "deferred": {
+        "candidate_preserved": true,
+        "current_score": 15970,
+        "reason": "Restored Round-42 candidate from feature/p5-15087350@5a1f03b69e (scored 15970 in its own context). p5 first candidate (15970): named homes match the reference (96 words); left: index*0x84 is a named home in the reference (sp68), float register choices, own rodata literals (0.06f, -0.06f, 10000.0f, pi/180 double, 30000.0f, 10000.0f) need the B4080 rodata ranges",
+        "recorded_revision": "working-tree"
+      },
       "overlay": "game",
       "regions": {
         "us": {
