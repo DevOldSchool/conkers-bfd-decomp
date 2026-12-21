@@ -7,10 +7,8 @@
  * Boundary evidence: docs/evidence/boundaries/game/mapping/game_state_callback_helper_groups.md
  *
  * TODO: Implement these source-unit functions:
- * - func_150562FC
  * - func_15058898
  * - func_1505A9AC
- * - func_1505C1E4
  * - func_1505C7D8
  * - func_1505F298
  *
@@ -47,9 +45,15 @@ typedef struct Game83300Actor {
     u8 unk_65;
     u8 pad66[0x10];
     u16 unk_76;
-    u8 pad78[0xC];
+    u8 pad78[2];
+    u16 unk_7A;
+    u8 unk_7C[5];
+    u8 unk_81;
+    u8 unk_82;
+    u8 unk_83;
     u16 field_84;
-    u8 pad86[4];
+    u8 pad86[3];
+    u8 unk_89;
     u8 unk_8A;
     u8 pad8B[0x22];
     u8 unk_AD;
@@ -58,7 +62,7 @@ typedef struct Game83300Actor {
     u8 padD1[0x23];
     s32 unk_F4;
     s32 unk_F8;
-    u8 padFC[4];
+    s32 unk_FC;
     u8 unk_100;
     u8 pad101[3];
     u8 unk_104;
@@ -88,7 +92,9 @@ typedef struct Game83300Actor {
     f32 scale;
     u8 pad150[0x34];
     s32 unk_184;
-    u8 pad188[0x42];
+    u8 pad188[0x3C];
+    s32 unk_1C4;
+    u8 unk_1C8[2];
     u8 unk_1CA;
     u8 pad1CB[5];
     s8 pitch;
@@ -114,7 +120,9 @@ typedef struct Game83300Actor {
     u8 strength;
     u8 pad251[0x7F];
     Game83300Inner *field_2D0;
-    u8 pad2D4[0x28];
+    u8 pad2D4[0x18];
+    s32 unk_2EC;
+    u8 unk_2F0[0xC];
     u8 unk_2FC;
     u8 pad2FD[2];
     u8 unk_2FF;
@@ -280,7 +288,245 @@ void func_15056258(void *arg) {
     }
     arg0[0x18 / 4] += scale * delta * D_80099444;
 }
-#pragma GLOBAL_ASM("asm/nonmatchings/game_83300/func_150562FC.s")
+extern u8 D_800CC2D0[];
+
+typedef struct Game83300Rider562FC {
+    s32 kind;
+    u8 model;
+    u8 unk_5[0xF];
+    f32 x;
+    f32 y;
+    f32 z;
+    f32 unk_20;
+    f32 unk_24;
+    f32 unk_28;
+    u8 unk_2C[0x10];
+    f32 speed;
+    u8 unk_40[0x1C];
+    s32 unk_5C;
+    u8 unk_60[5];
+    u8 linkSlot;
+    u8 unk_66[0x14];
+    u16 angle;
+    u8 unk_7C[8];
+    u16 anim;
+    u8 unk_86[0x27];
+    u8 unk_AD;
+    u8 unk_AE[0x16];
+    f32 unk_C4;
+    u8 unk_C8[0x39];
+    u8 flags;
+    u8 unk_102[0xA];
+    s16 unk_10C;
+    u8 unk_10E;
+    u8 unk_10F;
+    u8 unk_110[0x15];
+    u8 unk_125;
+    u8 unk_126[0x17];
+    u8 unk_13D;
+    u8 unk_13E;
+    u8 unk_13F[0x41];
+    f32 unk_180;
+    u8 unk_184[0x48];
+    f32 unk_1CC;
+    u8 unk_1D0[4];
+    struct Game83300RiderMtx562FC *mtx;
+    u8 unk_1D8[0x44];
+    u16 timer;
+    u8 unk_21E[0x10E];
+} Game83300Rider562FC;
+
+typedef struct Game83300RiderMtx562FC {
+    u8 unk_0[0x1A];
+    s16 transY;
+    u8 unk_1C[0x24];
+} Game83300RiderMtx562FC;
+
+typedef struct Game83300RiderAnim562FC {
+    u16 id;
+    u8 rate;
+    u8 unk_3;
+} Game83300RiderAnim562FC;
+
+typedef struct Game83300RiderRecord562FC {
+    u8 unk_0[0xA];
+    Game83300RiderAnim562FC variants[3];
+    u8 unk_16[2];
+} Game83300RiderRecord562FC;
+
+
+extern u8 D_800BE9A0;
+extern u8 D_800BE9B4;
+extern u8 D_800C3E78;
+extern f32 D_80099448;
+extern f32 D_8009944C;
+extern void *D_800D1588[];
+struct Game83300State585F0;
+u8 func_150599C8(struct Game83300State585F0 *, u8, u16);
+u32 func_1505E7CC(s32, void *);
+void func_150649A0(u32, u32);
+void func_1505A184(u16, f32, f32, f32 *, f32 *, f32 *);
+void func_1505E650(Game83300Actor *, u16, f32, f32, f32, f32, s32);
+
+#define RIDER_OTHER ((Game83300Rider562FC *)D_800CC2D0)[index]
+
+void func_150562FC(Game83300Rider562FC *self) {
+    Game83300RiderRecord562FC **bank;
+    Game83300RiderRecord562FC *records;
+    Game83300RiderMtx562FC *mtx;
+    u32 animIndex;
+    f32 offset;
+    f32 dx;
+    f32 dz;
+    f32 dy;
+    f32 targetY;
+    u8 index;
+    f32 lerp;
+    s32 variant;
+    s32 linked;
+    s32 animId;
+    f32 rate;
+    f32 targetX;
+    f32 targetZ;
+
+    index = self->unk_13D - 100;
+    linked = 0;
+    rate = 5.0f;
+    self->unk_125 = 30;
+    variant = 0;
+    animId = 13;
+    self->unk_180 = RIDER_OTHER.unk_180;
+    self->unk_1CC = self->y;
+    self->unk_24 = 4.5f;
+    self->unk_20 = 0.0f;
+    if (self->timer < 30) {
+        self->timer += D_800BE9A0;
+    }
+    if (self->model == 0x57) {
+        self->unk_5C = 9;
+        if (self->timer < 10) {
+            return;
+        }
+        linked = 1;
+        if (RIDER_OTHER.anim == 0x114) {
+            animId = 0x24;
+        }
+        if (RIDER_OTHER.anim == 0x116) {
+            variant = 1;
+        }
+        if (RIDER_OTHER.anim == 0x117) {
+            variant = 2;
+        }
+        func_150649A0(index, D_800C3E78);
+    } else if (self->model == 0x8C) {
+        self->unk_5C = 4;
+        if (self->timer < 10) {
+            return;
+        }
+        linked = 1;
+        if (RIDER_OTHER.anim == 0x1A6) {
+            variant = 1;
+        }
+        if (RIDER_OTHER.anim == 0x1A7) {
+            variant = 2;
+        }
+        func_150649A0(index, D_800C3E78);
+    } else if (self->model == 0xA8 || self->model == 0xA9) {
+        self->unk_5C = 9;
+        linked = 1;
+        if (RIDER_OTHER.anim == 0x1B0) {
+            variant = 1;
+        }
+        if (RIDER_OTHER.anim == 0x1B1) {
+            variant = 2;
+        }
+    } else if (self->model == 0x5E) {
+        self->unk_5C = 9;
+        rate = 16.0f;
+        linked = 1;
+        if (RIDER_OTHER.anim == 0x286) {
+            variant = 2;
+        }
+        if (RIDER_OTHER.anim == 0x27E) {
+            variant = 1;
+        }
+    }
+    animIndex = func_1505E7CC(animId, self);
+    bank = D_800D1588[self->model];
+    records = bank[-2];
+    if (RIDER_OTHER.kind == 1 && RIDER_OTHER.unk_AD != 0) {
+        self->unk_5C = 4;
+        if (records[animIndex].variants[1].id != 0) {
+            variant = 1;
+        }
+        linked = 1;
+    }
+    if (self->timer < 20) {
+        lerp = (f32)self->timer / 50.0f;
+        if (D_800BE9B4 != 0) {
+            lerp = 1.0f;
+        }
+    } else {
+        lerp = D_80099448;
+    }
+    dx = (f32)self->unk_10F;
+    func_150599C8((struct Game83300State585F0 *)self, 16, RIDER_OTHER.angle + (self->unk_13E << 8));
+    if (RIDER_OTHER.mtx != NULL) {
+        // RULE-EXCEPTION: reread, the reference tests the field in $v1 (0x1505666C lw $v1,0x1D4($t0), 0x15056678 beql $v1) and steps a copy in $a0 (0x150566A8 addiu $a0,$v1,0x240); copying first and testing mtx keeps one register (score 15)
+        mtx = RIDER_OTHER.mtx;
+        offset = self->unk_10C / 100;
+        if (RIDER_OTHER.kind != 0x15) {
+            // RULE-EXCEPTION: in-place update, 0x150566A8 addiu $a0,$v1,0x240 is computed before the timer test; mtx = RIDER_OTHER.mtx + 9 scores 485, &mtx[9] also scores 0
+            mtx += 9;
+            if (self->timer >= 7) {
+                self->y = mtx->transY;
+                if (self->timer < 14) {
+                    offset = (f32)self->timer / 14.0f * offset;
+                }
+                self->y += offset;
+            }
+            if (self->model == 0xE) {
+                self->unk_C4 = 0.0f;
+            } else if (self->model == 0x13) {
+                dx = 204.0f;
+                self->unk_C4 = 0.0f;
+            }
+        }
+    }
+    if (RIDER_OTHER.kind == 0x15) {
+        animIndex = func_1505E7CC(0x39, self);
+        self->angle = RIDER_OTHER.angle;
+        self->y = RIDER_OTHER.y - 10.0f;
+        if (self->unk_28 > 100.0f && self->timer >= 21) {
+            variant = 1;
+        } else {
+            rate = 0.0f;
+        }
+        dx = 0.0f;
+        self->unk_C4 += (RIDER_OTHER.unk_C4 - self->unk_C4) * D_8009944C;
+        self->speed = 0.0f;
+    }
+    func_1505A184(RIDER_OTHER.angle, dx, 0.0f, &dx, &dz, &dy);
+    targetX = RIDER_OTHER.x + dx;
+    // RULE-EXCEPTION: compiler-deleted statement, targetY is never read; its two loads end the block after scale is divided so scale takes $f16 behind targetX/targetZ (0x150568B4 cvt.s.w $ft4,$ft3, 0x150568D4 div.s $ft4,$ft4,$ft2); without it scale takes $f0 (score 80); placing it first or last also scores 0
+    targetY = RIDER_OTHER.y + dy;
+    targetZ = RIDER_OTHER.z + dz;
+    self->x += (targetX - self->x) * lerp;
+    self->z += (targetZ - self->z) * lerp;
+    {
+        f32 scale = records[animIndex].variants[variant].rate;
+
+        // RULE-EXCEPTION: in-place update, the reference divides in the register of scale (0x150568D4 div.s $ft4,$ft4,$ft2); passing scale / 100.0f scores 30
+        scale /= 100.0f;
+        func_1505E650((Game83300Actor *)self, records[animIndex].variants[variant].id, scale, rate, 0.0f, 0.0f, 0);
+    }
+    if (linked) {
+        self->linkSlot = index + 1;
+        self->flags |= 4;
+    } else {
+        self->linkSlot = 0;
+    }
+}
 extern u8 D_800CC2D0[];
 
 s32 func_1505693C(void *arg0, s32 arg1) {
@@ -1475,8 +1721,8 @@ void func_1505959C(void *arg0, s32 arg1, void *arg2) {
     other = (Game83300Actor *)((u8 *)&D_800CC2D0 + arg1 * 0x32C);
     *(f32 *)((u8 *)arg0 + 0x24) = 4.0f;
     *(u32 *)((u8 *)arg0 + 0x25C) &= ~8;
-    other->pad78[0xB] = 0xFF;
-    other->pad86[3] = 0xFF;
+    other->unk_83 = 0xFF;
+    other->unk_89 = 0xFF;
     arg2 = (void *)(u32)*((u8 *)arg0 + 4);
     selection = 0;
     if ((u32)arg2 == 0x57) selection = 1;
@@ -2121,13 +2367,17 @@ typedef struct Game83300ActorState {
     s16 unk_46;
     u8 pad48[6];
     u8 unk_4E;
-    u8 pad4F[5];
+    u8 pad4F;
+    u8 unk_50;
+    u8 unk_51[3];
     u8 unk_54;
     u8 pad55[3];
     s8 unk_58;
     u8 pad59[0x12];
     u8 unk_6B;
-    u8 pad6C[0x29];
+    u8 pad6C[0x18];
+    u8 unk_84;
+    u8 unk_85[0x10];
     u8 unk_95;
     u8 pad96[2];
     u8 unk_98;
@@ -2376,9 +2626,167 @@ void *func_1505C1A4(void *arg0) {
     }
     return result;
 }
-#pragma GLOBAL_ASM("asm/nonmatchings/game_83300/func_1505C1E4.s")
+typedef struct {
+    u8 kind;
+    u8 id;
+    u8 action;
+    u8 param;
+} Game83300Rule;
+
+extern u8 D_8009A6A0[];
+extern Game83300Rule *D_80086AA0[];
+extern Game83300Move D_8009A6D8[];
+void func_15060B04(s32, Game83300DispatchState *, s32);
+
+s32 func_1505C1E4(Game83300Actor *arg0, Game83300Actor *arg1, Game83300Move *arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6) {
+    s32 i;
+    u8 done;
+    u8 id;
+    u8 count;
+    Game83300Move *next;
+    s32 angle;
+
+    done = 0;
+    id = arg2[arg3].action & 0x7F;
+    next = arg2;
+    if (arg1->unk_239 & 0x7F) {
+        Game83300Rule *rules;
+
+        count = D_8009A6A0[arg1->unk_239 & 0x7F];
+        rules = D_80086AA0[arg1->unk_239 & 0x7F];
+        for (i = 0; i < count; i++) {
+            if ((!(rules[i].action & 0x80) && id == rules[i].id) || ((rules[i].action & 0x80) && id != rules[i].id)) {
+                u8 action = rules[i].action & 0x7F;
+
+                if (rules[i].kind == 1 && func_1505C140((Game83300Position *)arg0, (Game83300Position *)arg1) > 0x4000) {
+                    action = 0xFF;
+                }
+                if (rules[i].kind == 2 && func_1505C140((Game83300Position *)arg0, (Game83300Position *)arg1) < 0x4000) {
+                    action = 0xFF;
+                }
+                if (rules[i].kind == 3 && arg1->unk_104 == 0) {
+                    action = 0xFF;
+                }
+                if (rules[i].kind == 4 && arg1->unk_104 != 0) {
+                    action = 0xFF;
+                }
+                if (action < 2) {
+                    angle = func_1505A630(arg0->unk_14 - arg1->unk_14, arg1->unk_1C - arg0->unk_1C, 0) - arg1->unk_7A + 0x4000;
+                    if ((angle >> 15 & 0xFFFF) == action) {
+                        arg3 = rules[i].param;
+                    }
+                    break;
+                } else if (action == 2) {
+                    arg3 = rules[i].param;
+                    break;
+                } else if (action == 3) {
+                    done = 1;
+                    break;
+                } else if (action == 4) {
+                    if (rules[i].param != 0xFF) {
+                        arg3 = rules[i].param;
+                    }
+                    arg6 = 0;
+                    break;
+                } else if (action == 5) {
+                    u8 param = rules[i].param;
+
+                    next = &D_8009A6D8[param - arg3];
+                    break;
+                } else if (action == 6) {
+                    u8 param = rules[i].param;
+
+                    arg6 = 0;
+                    next = &D_8009A6D8[param - arg3];
+                    break;
+                } else if (action == 7) {
+                    if ((arg2[arg3].flags & arg6) >= arg1->unk_1CA) {
+                        u8 param = rules[i].param;
+
+                        next = &D_8009A6D8[param - arg3];
+                        arg1->unk_1CA = 0;
+                        break;
+                    }
+                } else if (action == 8) {
+                    done = 1;
+                    arg1->unk_F4 &= 0xFFFBFFBF;
+                    arg5 |= 1 << (arg4 + 0x1F);
+                    arg0->unk_108 = arg4 + 0x7F;
+                    arg0->unk_107 = 0x3C;
+                    arg1->unk_1C4 = 0;
+                    arg1->unk_232 = rules[i].param;
+                    arg1->unk_218 = 0;
+                    arg1->unk_89 = 1;
+                    arg1->unk_D0 = 0;
+                    if ((D_800D1580 = arg2[arg3].sound) != 0) {
+                        func_1506E5FC();
+                    }
+                    if (arg1->kind == 1) {
+                        if (arg1->unk_31C->unk_4E == 2 && arg1->unk_31C->unk_84 == 0) {
+                            arg1->unk_31C->unk_50 = 0x1E;
+                            arg1->unk_81 = 0;
+                            arg1->unk_20 = 50.0f;
+                            arg1->unk_24 = 2.0f;
+                        }
+                    }
+                    break;
+                } else if (action == 9) {
+                    break;
+                } else if (action == 10) {
+                    if (arg1->field_84 == 0x283) {
+                        arg1->unk_76 = arg0->unk_7A;
+                        arg1->speed = 25.0f;
+                        D_800D1580 = 0xFF0102E2;
+                        func_1506E5FC();
+                        arg0->unk_D0 = 0;
+                        arg0->unk_232 = 0xD;
+                        arg0->unk_218 = 0;
+                        done = 1;
+                    }
+                    break;
+                } else if (action == 11) {
+                    if (arg1->vertical > 8.0f) {
+                        done = 1;
+                    }
+                    break;
+                } else if (action == 12) {
+                    if (arg1->vertical == 0.0f) {
+                        arg0->unk_2EC = 0x64;
+                        arg0->unk_D0 = 0;
+                    }
+                    done = 1;
+                    break;
+                } else if (action == 13) {
+                    u8 out[4];
+                    u8 handler;
+                    s32 target;
+
+                    handler = arg2[arg3].handler;
+                    if ((D_800D1580 = arg2[arg3].sound) != 0) {
+                        func_1506E5FC();
+                    }
+                    D_80086694[handler](arg0, arg1, out);
+                    if (arg1->unk_FC != 0) {
+                        target = arg1->unk_FC;
+                        if (func_1506E46C(arg0, &target, 1) != 0) {
+                            func_15060B04(target, (Game83300DispatchState *)arg1, 0x5DC0);
+                        }
+                    }
+                    arg5 |= 1 << (arg4 + 0x1F);
+                    done = 1;
+                    break;
+                }
+            }
+        }
+    }
+    if (done) {
+        return arg5;
+    }
+    func_1505B9C4(arg0, arg1, arg2, next, arg3, arg4, arg6);
+    arg5 |= 1 << (arg4 + 0x1F);
+    return arg5;
+}
 #pragma GLOBAL_ASM("asm/nonmatchings/game_83300/func_1505C7D8.s")
-s32 func_1505C1E4(s32 *, void *, void *, s32, s32, s32, s32);
 void func_1505B9C4(Game83300Actor *arg0, Game83300Actor *arg1, Game83300Move *arg2, Game83300Move *arg3, u8 arg4, s32 arg5, u8 arg6);
 void *func_1505C1A4(void *);
 extern u8 D_800C35EA;
@@ -2472,7 +2880,6 @@ void func_1505D1C4(f32 arg0, f32 arg1, f32 arg2, s32 arg3, s32 arg4, u16 arg5, s
 }
 u32 func_1505E7CC(s32, void *);
 void func_1505E874(s32, void *);
-extern u8 D_8009A6D8[];
 extern u8 D_800C3E78;
 
 void func_1505D2B8(void *arg0, u8 arg1) {

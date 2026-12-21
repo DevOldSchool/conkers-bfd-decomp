@@ -554,7 +554,22 @@ void func_151BA518(struct127 *arg0, u8 arg1, s32 arg2) {
         }
     }
 }
-extern void func_151BB0E0(void);
+typedef struct Game1E73B0SoundRecord {
+    /* 0x00 */ u16 sound;
+    /* 0x02 */ s16 x;
+    /* 0x04 */ s16 y;
+    /* 0x06 */ s16 z;
+    /* 0x08 */ u8 pad08[8];
+    /* 0x10 */ u32 flags;
+    /* 0x14 */ u8 pad14[4];
+    /* 0x18 */ struct127 *owner;
+    /* 0x1C */ u32 key;
+    /* 0x20 */ u8 pad20[4];
+    /* 0x24 */ u16 handle;
+} Game1E73B0SoundRecord;
+
+s32 func_151BB0E0(Game1E73B0SoundRecord *record, s32 *active, u32 *volume,
+                  s32 *pan, s32 *cents, s32 *mix, u16 *sound);
 
 void func_151BB044(void *arg0) {
     func_1000FA64(0x4A7,
@@ -564,6 +579,121 @@ void func_151BB044(void *arg0) {
                   0x2000, 0x320, 0xC8, (void *)&func_151BB0E0,
                   (s32) arg0, 0, 8, 0);
 }
+s32 func_1000F568(s32, s32);
+s32 func_10010154(u16, struct127 *, s32, s16, u16);
+s32 func_10010894(struct127 *);
+void func_100111C8(u16);
+extern s32 D_800BE9E4;
+f32 fabsf(f32);
+#pragma intrinsic(fabsf)
+
+#if 0 /* CONKER_DEFERRED_CANDIDATE func_151BB0E0 CURRENT (172) */
+s32 func_151BB0E0(Game1E73B0SoundRecord *record, s32 *active, u32 *volume,
+                  s32 *pan, s32 *cents, s32 *mix, u16 *sound) {
+    struct127 *owner = record->owner;
+    s32 state;
+    s32 prev;
+    s32 next;
+    s32 loudness;
+    s32 level;
+    s32 timer;
+    s32 rising;
+
+    if ((owner != NULL) && (owner->health != 0)) {
+        s32 changed;
+
+        next = 0;
+        state = 0;
+        level = (record->key >> 8) & 0xFF;
+        timer = (record->key >> 16) & 0xFFF;
+        rising = (record->key >> 7) & 1;
+        prev = record->key & 0x7F;
+        record->x = owner->x_position;
+        record->y = owner->y_position;
+        record->z = owner->z_position;
+        if (((owner->xz_velocity > 1.0f) && (owner->unk44 > 0.0f)) ||
+            ((owner->xz_velocity < -1.0f) && (owner->unk44 < 0.0f))) {
+            state = 1;
+        } else if (((owner->xz_velocity > 5.0f) && (owner->unk44 <= 0.0f)) ||
+                   ((owner->xz_velocity < -5.0f) && (owner->unk44 >= 0.0f))) {
+            state = 2;
+        }
+        changed = (state ^ prev) & 0x7F;
+        if (changed != 0) {
+            if ((changed & 2) && (state & 2)) {
+                next = 0x4A5;
+            } else {
+                next = func_1000F568(0x4A3, 4);
+            }
+            if (func_10010894(owner) == 0) {
+                func_10010154(next, owner, 0x6D60, 0x12C, 0x708);
+            }
+            next = 0;
+        }
+        if ((state != 0) && (*sound == 0x4A7)) {
+            next = 0x4A8;
+            loudness = 0x2EE0;
+        } else if ((state == 0) && ((*sound == 0x4A9) || (*sound == 0x4A8))) {
+            next = 0x4A7;
+            if (*sound == 0x4A9) {
+                return 1;
+            }
+            loudness = 0x2000;
+        }
+        if (next != 0) {
+            func_1000FA64(next, owner->x_position, owner->y_position,
+                          owner->z_position, loudness, 0x320, 0xC8,
+                          (void *)&func_151BB0E0, (s32) owner,
+                          state | 0x012CFF00, 8, 0);
+            return 1;
+        }
+        if (*sound != 0x4A7) {
+            if (timer == 0) {
+                *volume = (*volume * level) >> 8;
+                if (rising) {
+                    level += 8;
+                    if (level >= 0x100) {
+                        level = 0xFF;
+                        timer = (func_150ADA20() & 0x200) + 0x12C;
+                        rising = 0;
+                    }
+                } else {
+                    level -= 8;
+                    if (level <= 0) {
+                        return 1;
+                    }
+                }
+            } else {
+                timer -= D_800BE9E4;
+                if (timer <= 0) {
+                    timer = 0;
+                    if (*sound == 0x4A8) {
+                        func_1000FA64(0x4A9, owner->x_position,
+                                      owner->y_position, owner->z_position,
+                                      0x2EE0, 0x320, 0xC8,
+                                      (void *)&func_151BB0E0, (s32) owner,
+                                      state | 0x880, 8, 0);
+                        timer = (func_150ADA20() & 0x200) + 0x384;
+                    }
+                }
+            }
+            *cents = fabsf(owner->xz_velocity) * owner->unkB8 * 0.5f;
+        }
+        record->key = (rising << 7) | state | (level << 8) | (timer << 16);
+        if ((*volume == 0) || (record->flags & 0x80)) {
+            if (record->handle != 0) {
+                func_100111C8(record->handle);
+                record->handle = 0;
+            }
+            *sound = 0;
+            record->flags &= ~0x80;
+            *volume = 0;
+        }
+        return 0;
+    }
+    return 1;
+}
+#endif /* CONKER_DEFERRED_CANDIDATE func_151BB0E0 */
 #pragma GLOBAL_ASM("asm/nonmatchings/game_1E73B0/func_151BB0E0.s")
 typedef struct Game1E73B0Surface {
     s16 data[9];

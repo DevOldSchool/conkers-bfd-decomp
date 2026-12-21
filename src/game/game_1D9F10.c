@@ -10,7 +10,6 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_owner_point_lifecycle.md
  *
  * TODO: Implement these source-unit functions:
- * - func_151ACBD4
  * - func_151AD174
  *
  * Unmatched members use generated GLOBAL_ASM placeholders below.
@@ -113,7 +112,8 @@ typedef struct Game1D9F10LineTexture {
 } Game1D9F10LineTexture;
 
 typedef struct Game1D9F10Line {
-    u8 pad0[0x14];
+    u8 pad0[0x10];
+    s32 unk_10;
     f32 x;
     f32 top;
     f32 z;
@@ -140,7 +140,6 @@ void *func_10003C40(s32, s32, s32, s32);
 extern Game1D9F10LineTexture D_80090B60[];
 extern s32 D_800BE9F0;
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_151ACBD4 CURRENT (15046) */
 Game1D9F10Line *func_151ACBD4(void *arg0, s32 arg1) {
     Game1D9F10Line *line;
     s32 i;
@@ -153,32 +152,35 @@ Game1D9F10Line *func_151ACBD4(void *arg0, s32 arg1) {
     Game1D9F10LineTexture *texture;
     s32 quarter;
     s32 buffer;
-    s32 row;
     s32 t;
+    s32 height;
+    s32 count;
+    s32 index;
 
     line = func_15167A68(D_800BE9F0 == 0x2C ? 0x4E : 0x2F, 0, arg1 + 0x58, 1, 0xFF, 1);
     if (line == NULL) {
         return NULL;
     }
-    func_10022EC0((u8 *)line + 0x10, arg0, 0x24);
-    line->inverseLength = 1.0f / line->length;
+    count = 20;
+    func_10022EC0(&line->unk_10, arg0, 0x24);
     line->field44 = 0;
+    line->inverseLength = 1.0f / line->length;
     line->field52 = 0;
     line->points = func_10003C40(0x1E0, 1, 0, 0);
     x = line->x;
-    top = line->top;
     z = line->z;
+    top = line->top;
+    line->count = count;
     bottom = line->bottom;
-    line->count = 20;
-    for (i = 0; i < 20; i++) {
+    for (i = 0; i < count; i++) {
         line->points[i].x = x;
-        line->points[i].y = (top - bottom) * i / 19 + bottom;
+        line->points[i].y = (top - bottom) * i / (count - 1) + bottom;
         line->points[i].z = z;
-        line->points[i].vx = 0.0f;
-        line->points[i].vy = 0.0f;
-        line->points[i].vz = 0.0f;
+        line->points[i].vx = 0;
+        line->points[i].vy = 0;
+        line->points[i].vz = 0;
     }
-    line->step = (f32)(top - bottom) / 19;
+    line->step = (f32)(top - bottom) / (count - 1);
     line->vertices = func_10003C40(0xA00, 1, 2, 0);
     if (D_800BE9F0 == 0xB) {
         line->texture = 0x37;
@@ -198,45 +200,45 @@ Game1D9F10Line *func_151ACBD4(void *arg0, s32 arg1) {
     }
     texture = &D_80090B60[line->texture];
     quarter = texture->width >> 2;
+    height = texture->height - 1;
     for (buffer = 0; buffer < 2; buffer++) {
-        t = 0x100;
-        for (row = 0; row < 20; row++) {
-            line->vertices[buffer * 80 + row * 4 + 0].flag = 0;
-            line->vertices[buffer * 80 + row * 4 + 0].tc[0] = (0 * quarter + 0x100) << 5;
-            line->vertices[buffer * 80 + row * 4 + 0].tc[1] = t << shift;
-            line->vertices[buffer * 80 + row * 4 + 0].color[0] = r;
-            line->vertices[buffer * 80 + row * 4 + 0].color[1] = g;
-            line->vertices[buffer * 80 + row * 4 + 0].color[2] = b;
-            line->vertices[buffer * 80 + row * 4 + 0].color[3] = 0xFF;
-            line->vertices[buffer * 80 + row * 4 + 1].flag = 0;
-            line->vertices[buffer * 80 + row * 4 + 1].tc[0] = (1 * quarter + 0x100) << 5;
-            line->vertices[buffer * 80 + row * 4 + 1].tc[1] = t << shift;
-            line->vertices[buffer * 80 + row * 4 + 1].color[0] = r;
-            line->vertices[buffer * 80 + row * 4 + 1].color[1] = g;
-            line->vertices[buffer * 80 + row * 4 + 1].color[2] = b;
-            line->vertices[buffer * 80 + row * 4 + 1].color[3] = 0xFF;
-            line->vertices[buffer * 80 + row * 4 + 2].flag = 0;
-            line->vertices[buffer * 80 + row * 4 + 2].tc[0] = (2 * quarter + 0x100) << 5;
-            line->vertices[buffer * 80 + row * 4 + 2].tc[1] = t << shift;
-            line->vertices[buffer * 80 + row * 4 + 2].color[0] = r;
-            line->vertices[buffer * 80 + row * 4 + 2].color[1] = g;
-            line->vertices[buffer * 80 + row * 4 + 2].color[2] = b;
-            line->vertices[buffer * 80 + row * 4 + 2].color[3] = 0xFF;
-            line->vertices[buffer * 80 + row * 4 + 3].flag = 0;
-            line->vertices[buffer * 80 + row * 4 + 3].tc[0] = (3 * quarter + 0x100) << 5;
-            line->vertices[buffer * 80 + row * 4 + 3].tc[1] = t << shift;
-            line->vertices[buffer * 80 + row * 4 + 3].color[0] = r;
-            line->vertices[buffer * 80 + row * 4 + 3].color[1] = g;
-            line->vertices[buffer * 80 + row * 4 + 3].color[2] = b;
-            line->vertices[buffer * 80 + row * 4 + 3].color[3] = 0xFF;
-            t += texture->height - 1;
+        for (i = 0, t = 0x100; i < count; i++) {
+            // RULE-EXCEPTION: compiler-deleted, index is never read; with this dead store uopt propagates the constant count into the inner loop test and one li $s2,20 at 0x151ACC94 serves the count store, both point-loop tests and bne $t2,$s2 at 0x151AD134; without it count is loaded into $s2 before the copy call and again into $t4 (score 225); other dead copies in this body (index = count, index = i) also score 0
+            index = buffer * count + i;
+            line->vertices[(buffer * count + i) * 4].flag = 0;
+            line->vertices[(buffer * count + i) * 4].tc[0] = 0x100 << 5;
+            line->vertices[(buffer * count + i) * 4].tc[1] = t << shift;
+            line->vertices[(buffer * count + i) * 4].color[0] = r;
+            line->vertices[(buffer * count + i) * 4].color[1] = g;
+            line->vertices[(buffer * count + i) * 4].color[2] = b;
+            line->vertices[(buffer * count + i) * 4].color[3] = 0xFF;
+            line->vertices[(buffer * count + i) * 4 + 1].flag = 0;
+            line->vertices[(buffer * count + i) * 4 + 1].tc[0] = (quarter + 0x100) << 5;
+            line->vertices[(buffer * count + i) * 4 + 1].tc[1] = t << shift;
+            line->vertices[(buffer * count + i) * 4 + 1].color[0] = r;
+            line->vertices[(buffer * count + i) * 4 + 1].color[1] = g;
+            line->vertices[(buffer * count + i) * 4 + 1].color[2] = b;
+            line->vertices[(buffer * count + i) * 4 + 1].color[3] = 0xFF;
+            line->vertices[(buffer * count + i) * 4 + 2].flag = 0;
+            line->vertices[(buffer * count + i) * 4 + 2].tc[0] = (quarter * 2 + 0x100) << 5;
+            line->vertices[(buffer * count + i) * 4 + 2].tc[1] = t << shift;
+            line->vertices[(buffer * count + i) * 4 + 2].color[0] = r;
+            line->vertices[(buffer * count + i) * 4 + 2].color[1] = g;
+            line->vertices[(buffer * count + i) * 4 + 2].color[2] = b;
+            line->vertices[(buffer * count + i) * 4 + 2].color[3] = 0xFF;
+            line->vertices[(buffer * count + i) * 4 + 3].flag = 0;
+            line->vertices[(buffer * count + i) * 4 + 3].tc[0] = (quarter * 3 + 0x100) << 5;
+            line->vertices[(buffer * count + i) * 4 + 3].tc[1] = t << shift;
+            line->vertices[(buffer * count + i) * 4 + 3].color[0] = r;
+            line->vertices[(buffer * count + i) * 4 + 3].color[1] = g;
+            line->vertices[(buffer * count + i) * 4 + 3].color[2] = b;
+            line->vertices[(buffer * count + i) * 4 + 3].color[3] = 0xFF;
+            t += height;
         }
     }
     line->field4C = 0.0f;
     return line;
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_151ACBD4 */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_1D9F10/func_151ACBD4.s")
 #pragma GLOBAL_ASM("asm/nonmatchings/game_1D9F10/func_151AD174.s")
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)

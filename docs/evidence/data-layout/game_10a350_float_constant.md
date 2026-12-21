@@ -14,9 +14,8 @@ zero alignment bytes, with no data relocations. `config/game/us-rodata.ld` maps
 it as an INFO section at `0x800A0CF4` with a 0x10 extent assertion and a 0x4
 payload; `config/data/us.json` records the owner.
 
-The preceding word `0x800A0CF0` (`3FD9999A`, 1.7f) is read by the raw
-`func_150DC558` of game_109220 through an extern and lies just past that
-unit's reviewed 0xB0-byte pool, which ends at `0x800A0CF0`. The informational
+The preceding word `0x800A0CF0` (`3FD9999A`, 1.7f) is the last literal of
+`func_150DC558` in game_109220, whose 0xB4-byte pool ends at `0x800A0CF4`. The informational
 alignment bytes cover `0x800A0CF8..0x800A0D03`: `0x800A0CF8` and `0x800A0CFC`
 are zero in the ROM, and `0x800A0D00` (`000000BE`) is read by game_10BC70
 through an extern. The game-data archive still supplies those words. The other

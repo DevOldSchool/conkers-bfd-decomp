@@ -11,7 +11,6 @@
  *
  * TODO: Implement these source-unit functions:
  * - func_151E89A0
- * - func_151EC648
  * - func_151EE184
  * - func_151EF000
  *
@@ -52,7 +51,7 @@ typedef struct {
 } Game1ED90CObject;
 
 typedef struct Game215960Sprite {
-    s32 resource;
+    u8 *resource;
     u8 unk_4[2];
     u16 width;
     u16 height;
@@ -94,7 +93,7 @@ Gfx D_80090028[] = {
 };
 Game1ED90CObject *D_80090058 = NULL;
 Game1ED90CObject *D_8009005C = NULL;
-Game215960Sprite D_80090060 = { 0x7BC, { 1, 0 }, 32, 32, 0, 3 };
+Game215960Sprite D_80090060 = { (u8 *)0x7BC, { 1, 0 }, 32, 32, 0, 3 };
 u8 D_8009006C[4] = { 1, 8, 15, 21 };
 u8 D_80090070[4] = { 0, 8, 16, 0 };
 s32 D_80090074[10] = { 0x8B2, 0x890, 0x8AB, 0x8A8, 0x882, 0x881, 0x8A2, 0x8A1, 0x880, 0x88F };
@@ -333,11 +332,14 @@ typedef struct {
     f32 amount;
     u8 pad04[4];
     f32 transition;
-    u8 pad0C[0x20];
+    f32 unk_0C;
+    u8 pad10[0x1C];
     s8 selection;
     u8 pad2D[0x11];
     s8 mode;
-    u8 pad3F[3];
+    u8 pad3F[1];
+    s8 unk_40;
+    s8 unk_41;
     s8 rules;
     u8 pad43[3];
     s16 scores[4];
@@ -786,7 +788,7 @@ Game215960Command *func_151EB06C(Game215960Command *arg0) {
     {
         extern u8 D_891[];
 
-        D_80090060.resource = (s32)D_891;
+        D_80090060.resource = D_891;
     }
     func_1510D0EC((s32)D_7D3, &status, 3, 0);
     func_1510D0EC((s32)D_7D4, &status, 3, 0);
@@ -876,7 +878,7 @@ Game215960Command *func_151EB06C(Game215960Command *arg0) {
 
             gDPPipeSync(arg0++);
             gDPSetEnvColor(arg0++, 255, 255, 255, D_8008FDCC);
-            D_80090060.resource = (s32)D_7F6;
+            D_80090060.resource = D_7F6;
             arg0 = func_151EADFC(func_151ED430(arg0, &D_80090060, offset + 0xA5, 0xAA, 1, 1, 1.0f, 0), offset + 0xAD, 0x9B, value);
         }
     } else {
@@ -1041,7 +1043,7 @@ Game215960Command *func_151EBB50(Game215960Command *arg0) {
         func_150432BC(1.0f);
         { Game215960Command *command = arg0++; command->w0 = 0xE7000000; command->w1 = 0; }
         { Game215960Command *command = arg0++; command->w0 = 0xFB000000; command->w1 = _SHIFTL(255, 24, 8) | _SHIFTL(255, 16, 8) | _SHIFTL(255, 8, 8) | _SHIFTL(alpha, 0, 8); }
-        D_80090060.resource = (s32)D_89C;
+        D_80090060.resource = D_89C;
         D_80090060.width = 0x10;
         D_80090060.height = 0x10;
         arg0 = func_151ED430(arg0, &D_80090060, 0xC7, 0xB0, 1, 1, 1.0f, 0);
@@ -1065,7 +1067,7 @@ Game215960Command *func_151EBB50(Game215960Command *arg0) {
         { Game215960Command *command = arg0++; command->w0 = 0xFB000000; command->w1 = _SHIFTL(255, 24, 8) | _SHIFTL(0, 16, 8) | _SHIFTL(0, 8, 8) | _SHIFTL(alpha, 0, 8); }
         D_80090060.format = 4;
         D_80090060.size = 1;
-        D_80090060.resource = (s32)D_85D;
+        D_80090060.resource = D_85D;
         D_80090060.width = 0x40;
         D_80090060.height = 0x40;
         arg0 = func_151ED430(arg0, &D_80090060, 0x94, 0x69, 3, 1, 1.0f, 0);
@@ -1153,7 +1155,7 @@ extern Game215960Record D_800BE3F8[];
 extern s32 D_800BE9E4;
 extern u8 D_800C35EA;
 extern u8 D_800E0A95;
-void *func_151EC648(void *);
+Game215960Command *func_151EC648(Game215960Command *);
 void *func_151EE184(void *);
 Game215960Command *func_151EEBE8(Game215960Command *, s32);
 
@@ -1196,7 +1198,7 @@ Game215960Command *func_151EC3E8(Game215960Command *arg0) {
             }
             { Game215960Command *command = arg0++; command->w0 = 0xFB000000; command->w1 = _SHIFTL(0xFF, 24, 8) | _SHIFTL(0xFF, 16, 8) | _SHIFTL(0xFF, 8, 8) | _SHIFTL(alpha, 0, 8); }
             { Game215960Command *command = arg0++; command->w0 = 0xEF002C3F; command->w1 = 0x504244; }
-            D_80090060.resource = D_800900BC[D_8008FDD4->selection];
+            D_80090060.resource = (u8 *)D_800900BC[D_8008FDD4->selection];
             arg0 = func_151ED430(arg0, &D_80090060, 0x94, 0x1E, 3, 1, 1.0f, 0);
         }
         if (D_8008FDD4->transition >= 0.5f) {
@@ -1211,11 +1213,223 @@ Game215960Command *func_151EC3E8(Game215960Command *arg0) {
 }
 
 s32 D_800900D8[8] = { 0x831, 0x884, 0x8A4, 0x80B, 0x7BC, 0x7B9, 0x822, 0x808 };
-s8 D_800900F8 = 0;
+extern s32 D_800900FC[];
+
+
+f32 func_15047C00(f32);
+f32 func_15047D60(f32);
+void func_15060F28(u8 *, s32);
+s32 func_151E24F0(s32 *);
+void func_151E7F60(s32, s32);
+extern f32 D_8008FDE8;
+extern s8 D_8008FE2C;
+extern s8 D_8008FE40;
+extern u8 D_800ABAC8[];
+extern u8 D_800ABACC[];
+extern u8 D_800ABAD0[];
+extern s32 D_800BE9AC;
+extern s8 D_800E0B90[];
+extern u8 *D_800E0BA0[];
+extern u8 D_800E0C88[];
+extern u8 D_800E0A94;
+extern u8 D_87B[];
+extern u8 D_88C[];
+
+Game215960Command *func_151EC648(Game215960Command *arg0) {
+    static s8 D_800900F8 = 0;
+    s32 alpha;
+    s32 fade;
+    s32 y;
+    s32 width;
+    s32 height;
+    f32 scale;
+    f32 slide;
+    f32 phase;
+    s8 count;
+    s32 shade;
+    f32 angle;
+    s32 prevY;
+    s32 nextY;
+    s32 slot;
+    s32 step;
+    s32 centerY;
+    s32 rows;
+    s32 glow;
+    s32 i;
+    s32 found;
+
+    alpha = (s32)((D_8008FDD4->amount - 0.5f) * 512.0f);
+    if (alpha < 0) alpha = -alpha;
+    if (alpha >= 0x100) alpha = 0xFF;
+    { Game215960Command *command = arg0++; command->w0 = 0xE7000000; command->w1 = 0; }
+    if (D_8008FDD4->transition == 0.0f && D_8008FDD4->unk_0C == 0.0f) {
+        D_800900F8 = D_8008FDD4->selection;
+    } else if (D_8008FDD4->selection == 0 && D_8008FDD4->unk_0C < 0.0f) {
+        D_800900F8 = 4;
+    }
+    if (D_8008FDD4->selection == 0) {
+        y = 0x6A;
+        fade = 0xFF - (s32)(D_8008FDD4->transition * 300.0f);
+    } else {
+        fade = alpha;
+        if (D_800900F8 == 4) {
+            slide = 68.0f;
+        } else {
+            slide = 76.0f;
+        }
+        y = 0x6A - (s32)(D_8008FDD4->transition * slide);
+    }
+    if (D_8008FDD4->unk_40 != 3) {
+        if (fade > 0 && D_800900D8[D_800900F8] != NULL) {
+            { Game215960Command *command = arg0++; command->w0 = 0xFB000000; command->w1 = _SHIFTL(255, 24, 8) | _SHIFTL(255, 16, 8) | _SHIFTL(255, 8, 8) | _SHIFTL(fade, 0, 8); }
+            width = 2;
+            if (D_800900F8 == 4) {
+                scale = 0.8f;
+                height = 2;
+            } else {
+                scale = 1.0f;
+                height = 1;
+                if (D_800900F8 != 0) width = 3;
+            }
+            D_80090060.resource = (u8 *)D_800900D8[D_800900F8];
+            arg0 = func_151ED430(arg0, &D_80090060, 0x94, y, width, height, scale, 0);
+        }
+        fade = 0xFF - (s32)(D_8008FDD4->transition * 300.0f);
+        if (fade > 0) {
+            { Game215960Command *command = arg0++; command->w0 = 0xE7000000; command->w1 = 0; }
+            { Game215960Command *command = arg0++; command->w0 = 0xFB000000; command->w1 = _SHIFTL(255, 24, 8) | _SHIFTL(255, 16, 8) | _SHIFTL(255, 8, 8) | _SHIFTL(fade, 0, 8); }
+            D_80090060.resource = D_88C;
+            arg0 = func_151ED430(arg0, &D_80090060, 0x94, 0x1E, 3, 1, 1.0f, 0);
+        }
+    }
+    switch (D_8008FDD4->unk_40) {
+    case 0:
+        D_800E0C88[0] = 0;
+        D_800E0C88[1] = 0xFF;
+        D_800E0C88[2] = 0xFF;
+        D_800E0C88[3] = 0xFF;
+        if (D_8008FDD4->transition >= 0.5f && D_8008FDD4->selection == 4) {
+            shade = (D_800E0A94 * D_800E0A95) >> 8;
+            if (shade >= 0xFE) shade = 0xFF;
+            angle = 0.62831855f;
+            angle += angle + angle * D_8008FDE8;
+            prevY = 0x7E - (s32)(func_15047C00(angle) * 52.0f);
+            slot = D_8008FDD4->unk_41 - 4;
+            if (slot < 0) slot += 5;
+            for (step = 1; step != 8; step++) {
+                angle -= 0.62831855f;
+                nextY = 0x7E - (s32)(func_15047C00(angle) * 52.0f);
+                if (prevY < nextY) {
+                    rows = nextY - prevY;
+                    { Game215960Command *command = arg0++; command->w0 = 0xE7000000; command->w1 = 0; }
+                    { Game215960Command *command = arg0++; command->w0 = 0xFB000000; command->w1 = _SHIFTL(255, 24, 8) | _SHIFTL(255, 16, 8) | _SHIFTL(255, 8, 8) | _SHIFTL(shade, 0, 8); }
+                    centerY = (rows >> 1) + prevY;
+                    scale = rows * 0.03125f;
+                    D_80090060.resource = (u8 *)D_800900FC[slot];
+                    arg0 = func_151ED430(arg0, &D_80090060, 0x53, centerY, 2, 1, scale, -1);
+                    if (D_8008FDE8 == 0.0f && step == 5 && D_8008FE2C == 0) {
+                        glow = (D_800BE9AC * 2) & 0x7F;
+                        if (glow >= 0x40) glow = 0x7F - glow;
+                        // RULE-EXCEPTION: reuse, alpha holds the pulse level here (0x151ECB78 addu/addu/addiu 0x3F before the multu); folding it into the multiply scores 10, a block local 532; reusing fade instead also scores 0 (interchangeable)
+                        alpha = glow + glow + glow + 0x3F;
+                        glow = (shade * alpha) >> 8;
+                        if (glow >= 0x100) glow = 0xFF;
+                        { Game215960Command *command = arg0++; command->w0 = 0xFB000000; command->w1 = _SHIFTL(255, 24, 8) | _SHIFTL(255, 16, 8) | _SHIFTL(255, 8, 8) | _SHIFTL(glow, 0, 8); }
+                        D_80090060.resource = (u8 *)(D_800900FC[slot] + 2);
+                        arg0 = func_151ED430(arg0, &D_80090060, 0x53, centerY, 2, 1, scale, -1);
+                    }
+                }
+                slot++;
+                if (slot >= 5) slot -= 5;
+                prevY = nextY;
+            }
+        }
+        break;
+    case 4: {
+        s32 dir;
+        s32 x;
+        s32 pulse;
+        s32 remaining;
+        s32 index;
+        s32 scores[3];
+
+        phase = (D_800BE9AC & 0x3F) * 0.09817469f;
+        pulse = (func_15047D60(phase + 0.7853975f) + 1.0f) * 127.0f;
+        pulse = (D_800E0A95 * pulse) >> 8;
+        if (D_8008FDD4->selection == 7) {
+            x = 0x70;
+            count = 2;
+        } else {
+            x = 0x28;
+            count = 4;
+        }
+        remaining = func_151E24F0(scores);
+        if (remaining != 0) index = 0;
+        for (i = 0; i < count; i++, x += 0x48) {
+            s32 j;
+
+            found = -1;
+            dir = 1;
+            for (j = 0; j < D_8008FE40; j++) {
+                if (i == D_8008FE44[j]) {
+                    found = j;
+                    j = D_8008FE40;
+                    dir = -1;
+                }
+            }
+            if (i != 0 && D_800E0BA0[0] != NULL) {
+                if (D_800E0C88[i] != 0xFF) {
+                    if (D_800E0BA0[i] == NULL && found != -1) {
+                        func_151E7F60(i, D_800E0B90[found]);
+                    }
+                } else if (D_800E0BA0[i] != NULL) {
+                    func_15060F28(D_800E0BA0[i], 1);
+                    D_800E0BA0[i] = NULL;
+                }
+            }
+            fade = D_800E0C88[i];
+            fade += dir * (D_800BE9E4 << 3);
+            if (fade >= 0x100) {
+                fade = 0xFF;
+            } else if (fade < 0) {
+                fade = 0;
+            }
+            D_800E0C88[i] = fade;
+            { Game215960Command *command = arg0++; command->w0 = 0xE7000000; command->w1 = 0; }
+            { Game215960Command *command = arg0++; command->w0 = 0xFB000000; command->w1 = _SHIFTL(255, 24, 8) | _SHIFTL(255, 16, 8) | _SHIFTL(255, 8, 8) | _SHIFTL(D_800E0A95, 0, 8); }
+            D_80090060.resource = D_89C + 2;
+            arg0 = func_151ED430(arg0, &D_80090060, x, 0x8C - (s32)(fade * (1.0f / 7.0f)), 1, 1, 1.0f, 0);
+            if (fade > 0) {
+                { Game215960Command *command = arg0++; command->w0 = 0xE7000000; command->w1 = 0; }
+                { Game215960Command *command = arg0++; command->w0 = 0xFB000000; command->w1 = _SHIFTL(255, 24, 8) | _SHIFTL(255, 16, 8) | _SHIFTL(255, 8, 8) | _SHIFTL(pulse, 0, 8); }
+                arg0 = func_151ED430(arg0, &D_80090060, x, 0x8C - (s32)(fade * (1.0f / 7.0f)), 1, 1, 1.0f, 1);
+            }
+            if (fade > 0) {
+                { Game215960Command *command = arg0++; command->w0 = 0xE7000000; command->w1 = 0; }
+                fade = (D_800E0A95 * fade) >> 8;
+                if (fade >= 0xFE) fade = 0xFF;
+                { Game215960Command *command = arg0++; command->w0 = 0xFB000000; command->w1 = _SHIFTL(255, 24, 8) | _SHIFTL(255, 16, 8) | _SHIFTL(255, 8, 8) | _SHIFTL(fade, 0, 8); }
+                D_80090060.resource = D_87B;
+                arg0 = func_151ED430(arg0, &D_80090060, x, 0x82, 1, 1, 1.0f, 0);
+            }
+            func_1504332C(0xFF, 0xFF, 0xFF, D_800E0A95);
+            func_15042D94(x, 0x41, 0x80, D_800ABAC8, i + 1);
+            if (remaining != 0 && found >= 0 && D_8008FE44[found] >= 0) {
+                remaining--;
+                func_15042D94(x, 0xA8, 0, D_800ABACC, 0x38);
+                func_15042D94(x, 0xA2, 0x81, D_800ABAD0, scores[index] + 1);
+                index++;
+            }
+        }
+    }
+        break;
+    case 3:
+        arg0 = func_151EA15C(arg0, 0x6A, 0xFF, 0);
+        break;
+    }
+    return arg0;
+}
 s32 D_800900FC[5] = { 0x7C0, 0x7C6, 0x7CF, 0x825, 0x81C };
-
-
-#pragma GLOBAL_ASM("asm/nonmatchings/game_215960/func_151EC648.s")
 void *func_15096934(void *);
 Game215960Command *func_151ED430(Game215960Command *, void *, s32, s32, s32, s32, f32, s32);
 extern u8 D_8009181C[];
@@ -1313,7 +1527,7 @@ Game215960Command *func_151ED430(Game215960Command *arg0, void *arg1, s32 arg2, 
     } else {
         scale = arg6;
     }
-    resource = ((Game215960Sprite *)arg1)->resource + arg7;
+    resource = (s32)(((Game215960Sprite *)arg1)->resource + arg7);
     width = (u32)((Game215960Sprite *)arg1)->width * scale * D_8008FE1C;
     height = (u32)((Game215960Sprite *)arg1)->height * arg6 * D_8008FE20;
     dtdy = 1024.0f / (arg6 * D_8008FE20);

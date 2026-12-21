@@ -1554,7 +1554,7 @@ s32 func_1513F728(Game169510ScaledOwner *owner) {
     return 1;
 }
 
-extern void func_1513FAB4(void *arg0, s32 arg1, f32 *arg2, s16 arg3);
+void *func_1513FAB4(Game169510ScaledOwner *owner, u8 arg1, f32 *scale, s16 arg3);
 
 void func_1513FA2C(void *arg0, s16 arg1) {
     f32 sp18[2];
@@ -1570,6 +1570,113 @@ void func_1513FA70(void *arg0, s16 arg1) {
     sp18[1] = 1.0f;
     func_1513FAB4(arg0, 1, sp18, arg1);
 }
+s32 func_15144B34(s32);
+void func_150AD8B0(f32 *, f32 *, f32 *);
+
+#if 0 /* CONKER_DEFERRED_CANDIDATE func_1513FAB4 CURRENT (11983) */
+void *func_1513FAB4(Game169510ScaledOwner *owner, u8 arg1, f32 *scale, s16 arg3) {
+    Game169510ScaledVertex *vertices;
+    void *result;
+    Vec3f *camera;
+    f32 delta[3];
+    f32 endZ;
+    f32 endY;
+    f32 endX;
+    f32 midX;
+    f32 midY;
+    f32 midZ;
+    f32 toCamera[3];
+    f32 normal[3];
+    f32 mag;
+    f32 inv;
+    f32 width;
+    u8 fresh;
+    f32 length;
+
+    func_151D5D60(owner->buffers, arg3, 0x40, (void **)&vertices, &fresh);
+    result = vertices;
+    if (vertices != NULL) {
+        if (fresh != 0) {
+            func_10022EC0(owner->buffers[arg3], owner->templateData, 0x40);
+            func_10022EC0(owner->buffers[arg3] + 0x40, owner->templateData, 0x40);
+        }
+    } else {
+        return NULL;
+    }
+    camera = (Vec3f *)func_15144B34(arg3);
+    width = owner->width * scale[0];
+    length = owner->height * scale[1];
+    delta[0] = owner->rx - owner->x;
+    delta[1] = owner->ry - owner->y;
+    delta[2] = owner->rz - owner->z;
+    delta[0] *= length;
+    delta[1] *= length;
+    delta[2] *= length;
+    endX = owner->x + delta[0];
+    endY = owner->y + delta[1];
+    endZ = owner->z + delta[2];
+    midX = owner->x + (delta[0] * 0.5f);
+    midY = owner->y + (delta[1] * 0.5f);
+    midZ = owner->z + (delta[2] * 0.5f);
+    toCamera[0] = midX - camera->x;
+    toCamera[1] = midY - camera->y;
+    toCamera[2] = midZ - camera->z;
+    func_150AD8B0(delta, toCamera, normal);
+    mag = (normal[0] * normal[0]) + (normal[1] * normal[1]) + (normal[2] * normal[2]);
+    if (mag != 0.0f) {
+        inv = width / sqrtf(mag);
+        normal[0] *= inv;
+        normal[1] *= inv;
+        normal[2] *= inv;
+    } else {
+        normal[0] = 0.0f;
+        normal[1] = 0.0f;
+        normal[2] = 0.0f;
+    }
+    if (arg1 != 0) {
+        vertices->x = (s32)(owner->x + normal[0]);
+        vertices->y = (s32)(owner->y + normal[1]);
+        vertices->z = (s32)(owner->z + normal[2]);
+        vertices->flag = 0;
+        vertices++;
+        vertices->x = (s32)(owner->x - normal[0]);
+        vertices->y = (s32)(owner->y - normal[1]);
+        vertices->z = (s32)(owner->z - normal[2]);
+        vertices->flag = 0;
+        vertices++;
+        vertices->x = (s32)(endX - normal[0]);
+        vertices->y = (s32)(endY - normal[1]);
+        vertices->z = (s32)(endZ - normal[2]);
+        vertices->flag = 0;
+        vertices++;
+        vertices->x = (s32)(endX + normal[0]);
+        vertices->y = (s32)(endY + normal[1]);
+        vertices->z = (s32)(endZ + normal[2]);
+        vertices->flag = 0;
+    } else {
+        vertices->x = (s32)(owner->x - normal[0]);
+        vertices->y = (s32)(owner->y - normal[1]);
+        vertices->z = (s32)(owner->z - normal[2]);
+        vertices->flag = 0;
+        vertices++;
+        vertices->x = (s32)(endX - normal[0]);
+        vertices->y = (s32)(endY - normal[1]);
+        vertices->z = (s32)(endZ - normal[2]);
+        vertices->flag = 0;
+        vertices++;
+        vertices->x = (s32)(endX + normal[0]);
+        vertices->y = (s32)(endY + normal[1]);
+        vertices->z = (s32)(endZ + normal[2]);
+        vertices->flag = 0;
+        vertices++;
+        vertices->x = (s32)(owner->x + normal[0]);
+        vertices->y = (s32)(owner->y + normal[1]);
+        vertices->z = (s32)(owner->z + normal[2]);
+        vertices->flag = 0;
+    }
+    return result;
+}
+#endif /* CONKER_DEFERRED_CANDIDATE func_1513FAB4 */
 #pragma GLOBAL_ASM("asm/nonmatchings/game_169510/func_1513FAB4.s")
 void func_1513FFF4(void *arg0, u8 arg1, u8 arg2) {
     typedef struct {
