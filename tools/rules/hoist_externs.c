@@ -29,8 +29,10 @@
  * move keeps that global, one declaration per line.  Declarations that
  * cannot move stay where they are and are reported with the reason.
  *
- * Declarations carry no code, so moving one cannot change what the compiler
- * emits for a function; the byte gates still verify every application.
+ * A block-scope declaration stays where it is, even when its global gets a
+ * header declaration: with -g3 a block that declares something opens a scope,
+ * which changes IDO's scheduling (func_150B963C).  File-scope declarations
+ * carry no code; the byte gates still verify every application.
  *
  * Usage: hoist_externs [--apply] [--header include/globals.h] listing.tsv
  * Without --apply the tool only reports.  With it, every output is built and
@@ -763,7 +765,7 @@ static void Decide( void ) {
     for ( i = 0; i < numExternRows; i++ ) {
         global_t *global = externRows[i].name[0] ? FindGlobal( externRows[i].name ) : NULL;
 
-        externRows[i].moves = global && !global->reason && !IsHeader( externRows[i].path )
+        externRows[i].moves = global && !global->reason && !externRows[i].block && !IsHeader( externRows[i].path )
             && !DefinesStorage( externRows[i].path );
     }
 }

@@ -76,8 +76,8 @@ class HoistExternsTests(unittest.TestCase):
         first = self.read("src/first.c")
         self.assertIn('#include "types.h"\n#include "globals.h"\n', first)
         self.assertNotIn("extern s32 D_80000010;", first)
-        self.assertNotIn("extern s32 D_80000080;", first)            # block scope
-        self.assertIn("s32 First_Read(void) {\n    return", first)      # no blank line left behind
+        # a block-scope declaration opens a -g3 scope, so it stays; the header declares the global too
+        self.assertIn("s32 First_Read(void) {\n    extern s32 D_80000080;\n\n    return", first)
         # the multi-name line keeps only the global that stays
         self.assertIn("extern f32 D_80000090;", first)
         self.assertNotIn("D_80000020", first)

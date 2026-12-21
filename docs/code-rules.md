@@ -126,7 +126,9 @@ alike (an unbounded array agrees with one bounded form, which the header
 takes), every type it names is visible to the header (`types.h`,
 `game_vec.h`), and no macro, function or other header uses the name. It
 removes the moved declarations from their units and adds
-`#include "globals.h"`. A global that stays is reported with its reason:
+`#include "globals.h"`. A block-scope `extern` stays in its block, because
+with `-g3` the declaration opens a scope that changes the emitted code
+(`func_150B963C`). A global that stays is reported with its reason:
 declared with different types, or naming a unit-private type. Run it after
 matching new functions; it needs a host `cc`. With `--apply` it builds every
 file first and writes them only when all succeed, so an error changes nothing.
