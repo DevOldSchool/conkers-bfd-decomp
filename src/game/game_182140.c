@@ -129,7 +129,9 @@ extern u8 D_800C35EA;
 extern s32 D_800D2C9C;
 
 #if 0 /* CONKER_DEFERRED_CANDIDATE func_15154D80 CURRENT (55) */
-Gfx *func_15154D80(Gfx *gdl, Game182140Sprite *arg1, s16 arg2) {
+void *func_15154D80(void *arg0, void *sprite, s16 arg2) {
+    Gfx *gdl = arg0;
+    Game182140Sprite *arg1 = sprite;
     s32 texture;
     u8 changed;
     s32 s;

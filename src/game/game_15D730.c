@@ -294,7 +294,9 @@ extern u8 D_800BE9C0;
 extern s32 D_800D2C9C;
 
 #if 0 /* CONKER_DEFERRED_CANDIDATE func_15130A9C CURRENT (9054) */
-Gfx *func_15130A9C(Gfx *gdl, Game15D730Sprite *sprite, s16 view) {
+void *func_15130A9C(void *arg0, void *arg1, s16 view) {
+    Gfx *gdl = arg0;
+    Game15D730Sprite *sprite = arg1;
     Game15D730View *viewport;
     Vec3f position;
     u8 sync;

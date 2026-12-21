@@ -291,7 +291,8 @@ extern f64 D_800A9288;
 extern s32 D_800BE9E4;
 
 #if 0 /* CONKER_DEFERRED_CANDIDATE func_151AD174 CURRENT (15705) */
-void func_151AD174(Game1D9F10Rope *rope) {
+void func_151AD174(void *arg0) {
+    Game1D9F10Rope *rope = arg0;
     s32 i;
     s32 j;
     f32 scale;

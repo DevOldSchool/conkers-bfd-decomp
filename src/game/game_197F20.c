@@ -333,7 +333,9 @@ extern u8 D_800D2DAA;
 extern u8 D_800E0BDC;
 
 #if 0 /* CONKER_DEFERRED_CANDIDATE func_1516B6BC CURRENT (15677) */
-Gfx *func_1516B6BC(Gfx *arg0, Game197F20Camera *arg1, s32 arg2) {
+void *func_1516B6BC(void *gdl, void *camera, s16 arg2) {
+    Gfx *arg0 = gdl;
+    Game197F20Camera *arg1 = camera;
     Game197F20Sprite sprite;
     f32 offsetX;
     f32 offsetY;
