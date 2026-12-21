@@ -40511,6 +40511,12 @@
       "symbol": "func_150242F8"
     },
     {
+      "deferred": {
+        "candidate_preserved": true,
+        "current_score": 53664,
+        "reason": "Restored Round-42 candidate from feature/p10-1502460c@87fe103934 (scored 54010 in its own context). Round-42 group GG1: CURRENT 58813 -> 54010, frame 0x160 (reference 0x158). Temporaries now merged only within a role (coalesce_role.py): kind (field_0), code (field_2), flag (field_4), slot (field_5), amount (field_6.value), result* (call results), preset* (constant initialisers), value*/ptr* for other computed values/pointers; s16 temps left unmerged. R4 52, R17 1. TODO: value*/ptr*/preset* group",
+        "recorded_revision": "working-tree"
+      },
       "overlay": "game",
       "regions": {
         "us": {

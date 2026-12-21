@@ -620,7 +620,7 @@ typedef struct Game50D80Element {
     void *field_34;
 } Game50D80Element;
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_1502460C CURRENT (54010) */
+#if 0 /* CONKER_DEFERRED_CANDIDATE func_1502460C CURRENT (53664) */
 s32 func_1502460C(Game50D80Command *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, Game50D80Actor *arg5, Game50D80Target *arg6, void *arg7, s32 arg8) {
     Game50D80Element *sp150;
     u8 sp140[9];
