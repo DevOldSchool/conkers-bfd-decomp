@@ -15,17 +15,19 @@ needed the wider guard window described in
 
 The function's 38 non-`lui` float literals follow the table in use order:
 `0x800A0C58..0x800A0CEC` (`-1938.0f`, `40.4f`, `-693.79346f`, ... `2366.0f`,
-`1231.0f`, `0.078f`). The literals from `0x800A0CF0` belong to the raw
-`func_150DC558`, which still reads them through extern symbols.
+`1231.0f`, `0.078f`). `func_150DC558` then adds one literal at `0x800A0CF0`
+(`3FD9999A`, `1.7f`, passed twice to `func_151DA6F8`; its other float
+operands are built with `lui`).
 
-All 44 words were compared with the checksum-validated US ROM using
+All 45 words were compared with the checksum-validated US ROM using
 `build/us/manual-attempts/nov02/lit.py` (game-data base `0x80082B20`). Each
 relocated table word plus the unit text base `0x150DBD70` equals the ROM
-word, and the 38 literal words are byte-identical. The compiled
-`game_109220.o` has a 0xB0-byte `.rodata` section: six R_MIPS_32 relocations
-against `.text`, then the literals, with no alignment tail.
+word, and the 39 literal words are byte-identical. The compiled
+`game_109220.o` has a 0xC0-byte `.rodata` section: six R_MIPS_32 relocations
+against `.text`, the 39 literals (0xB4 bytes of payload), then 12 zero
+alignment bytes that `scripts/trim_game_rodata.py` drops. The payload ends at
+`0x800A0CF4`, where the `game_10A350` constant starts.
 
 `config/game/us-rodata.ld` places this section at `0x800A0C40` as
-informational data with `SUBALIGN(4)`, an exact 0xB0-byte size assertion and
-a 0xB0-byte payload-size symbol. `config/data/us.json` records the owner.
-The raw `func_150DC558` emits no `.rodata`.
+informational data with `SUBALIGN(4)` and an exact 0xB4-byte payload
+assertion. `config/data/us.json` records the owner.

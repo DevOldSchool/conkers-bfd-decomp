@@ -4,11 +4,6 @@
 /*
  * Reviewed source unit: src/game/game_33990.c
  * Boundary evidence: docs/evidence/boundaries/game/mapping/game_early_callback_state_groups.md
- *
- * TODO: Implement these source-unit functions:
- * - func_1500707C
- *
- * Unmatched members use generated GLOBAL_ASM placeholders below.
  */
 
 extern void func_15017790(void);
@@ -300,43 +295,41 @@ void func_15006BEC(s32 slot) {
     }
 }
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_1500707C CURRENT (993) */
 void func_1500707C(s32 arg0) {
     s32 i;
-    s32 index;
-    s32 next_index;
-    s32 unused;
-    u8 *flags;
-    u8 *entry;
-    u32 buffer;
+    u8 *buffer;
+    s8 *flags;
+    s32 id;
+    s32 next;
+    s32 result;
+    s32 status;
 
-    buffer = (u32)&D_800BE358;
-    index = 0;
-clear_loop:
-    entry = (u8 *)(buffer + index);
-    index++;
-    *entry = 0xFF;
-    if (index < 8) {
-        goto clear_loop;
+    buffer = (u8 *)&D_800BE358;
+    for (i = 0; i < 8; i++) {
+        buffer[i] = 0xFF;
     }
     func_10024F10();
-    flags = (u8 *)D_800BE3D8;
-    index = 0;
+    flags = D_800BE3D8;
+    i = 0;
     if (D_8002AC5C == 0) {
         do {
-            i = (index * 0x10) + 4;
-            if (arg0 == *(s8 *)flags) {
-                next_index = i + 1;
-                unused = func_151DD4E0(D_800BE900, i & 0xFF, (u8 *)buffer);
-                func_151DD4E0(D_800BE900, next_index & 0xFF, (u8 *)buffer);
+            id = i * 16 + 4;
+            result = 0;
+            status = 0;
+            if (arg0 == *flags) {
+                next = id + 1;
+                result = func_151DD4E0(D_800BE900, id, buffer);
+                func_151DD4E0(D_800BE900, next, buffer);
+                status = result;
             }
-            index++;
+            // RULE-EXCEPTION: empty test, the reference keeps the first call result in s1 across the second call (move s1,v0 at +0xa0) and never consumes it; result and status are read only here; without the test and status the move is dropped (score 210)
+            if (status != result) {
+            }
+            i++;
             flags++;
-        } while (index != 4);
+        } while (i != 4);
     }
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_1500707C */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_33990/func_1500707C.s")
 typedef struct Game33990Slot {
     s8 f0;
     s8 f1;

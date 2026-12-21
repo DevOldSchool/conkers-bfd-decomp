@@ -129,7 +129,7 @@ typedef struct Game1EF500TrailSpawn {
     s16 field56;
 } Game1EF500TrailSpawn;
 
-void *func_151C229C(Vec3f *arg0, Vec3f *arg1, s32 arg2, Vec3f *arg3, u8 arg4, s32 arg5,
+void *func_151C229C(Vec3f *arg0, Vec3f *arg1, s32 arg2, Vec3f *arg3, u8 arg4, void *sourcePath,
                     f32 arg6, f32 arg7, f32 arg8, f32 arg9, f32 arg10, u8 arg11, u8 *arg12,
                     u8 arg13, u8 arg14, u8 arg15, u8 arg16, u8 arg17, u8 arg18, s8 arg19,
                     s32 arg20, f32 arg21, u8 arg22, s8 arg23, s32 arg24, u8 arg25, s32 arg26) {
@@ -179,7 +179,7 @@ void *func_151C229C(Vec3f *arg0, Vec3f *arg1, s32 arg2, Vec3f *arg3, u8 arg4, s3
         dir = &sourceDir;
     }
     ext.handle = arg14 ? func_151D5B6C(from, dir, arg12, arg23, 0) : -1;
-    if (func_151C4B0C((struct Game1F1F60Hit *)arg5, (struct Game1F1F60Hit *)ext.path, arg0,
+    if (func_151C4B0C((struct Game1F1F60Hit *)sourcePath, (struct Game1F1F60Hit *)ext.path, arg0,
                       useSource ? &sourceDir : NULL, (f32 *)ext.extra, arg7, arg13, (Vec3f *)arg2,
                       useTarget ? &targetDir : NULL, &ext.flags, 3, arg10, arg12, arg23, arg14, arg15,
                       ext.handle, 0) == 0) {

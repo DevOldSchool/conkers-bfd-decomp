@@ -6,7 +6,6 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_connected_controller_groups.md
  *
  * TODO: Implement these source-unit functions:
- * - func_15036CE8
  * - func_150379DC
  * - func_15038620
  * - func_1503A830
@@ -119,28 +118,32 @@ void func_15036C70(Game64120InitState *arg0) {
 }
 void func_150379DC(f32 *, s32, s32, s32, f32, s32, s32);
 void func_15038620(s32, s32, f32 *, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
-extern f32 D_80098354;
-extern f32 D_80098358;
-extern f32 D_8009835C;
 extern u8 D_800C35EA[];
 extern f32 D_800C3FE8[3];
 extern void *D_800D154C;
 extern u8 D_800C3E78;
 extern u8 D_800C3FFA;
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_15036CE8 CURRENT (1995) */
 void func_15036CE8(void) {
     Game64120Record *record;
+    s32 first;
     Game64120InitBlock *block;
     f32 value;
-    s32 first;
+    s32 kind;
+    s32 alpha;
+    f32 range;
     s32 last;
-    s32 mode;
+    u32 id;
+    u8 mode;
 
-    record = &D_800CC2D0[D_800C3E78];
+    alpha = 0xFF;
+    range = 90.0f;
+    id = D_800C3E78;
+    record = &D_800CC2D0[id];
     block = record->block324;
     if (block != 0) {
-        switch (record->unk_04) {
+        kind = record->unk_04;
+        switch (kind) {
         case 0x3B:
         case 0x75:
         case 0x80:
@@ -172,12 +175,11 @@ void func_15036CE8(void) {
             mode = 7;
             last = 0;
             first = 1;
-            if (*(u16 *)((u8 *)D_800D154C + 0x2F8) & 0x100) {
+            if (((Game64120Record *)D_800D154C)->unk_2F8 & 0x100) {
                 block->field3A[0] = 0x2D;
                 block->field40[0] = 0x40;
-                value = D_80098354;
             } else {
-                value = D_80098358;
+                value = -99999.0f;
                 if (value == block->first[0]) {
                     D_800C3FFA = 1;
                     return;
@@ -185,22 +187,21 @@ void func_15036CE8(void) {
             }
         } else {
             mode = 0xC;
-            value = D_8009835C;
+            // RULE-EXCEPTION: compiler-deleted, dead store; value is not read on this path, but the constant fill for the stores below then follows the mode load (0x15036E38 addiu $v1,$zero,0xC between lui $at and 0x15036E3C lwc1 $fv0); without it the fill precedes it (score 200)
+            value = -99999.0f;
         }
-        if (D_800C3FFA == 0 && !(*(u16 *)((u8 *)D_800D154C + 0x2F8) & 0x100)) {
-            D_800C3FE8[0] = value;
-            D_800C3FE8[1] = value;
-            D_800C3FE8[2] = value;
+        if (D_800C3FFA == 0 && !(((Game64120Record *)D_800D154C)->unk_2F8 & 0x100)) {
+            D_800C3FE8[0] = -99999.0f;
+            D_800C3FE8[1] = -99999.0f;
+            D_800C3FE8[2] = -99999.0f;
         } else {
-            func_150379DC(D_800C3FE8, mode, 0, D_800C3E78, 90.0f, 0xFF, 0);
+            func_150379DC(D_800C3FE8, mode, 0, D_800C3E78, range, alpha, 0);
         }
         func_15038620(mode, 0, D_800C3FE8, D_800C3E78, first, 0,
                        D_800C3FFA, 3, 0, 0, 0, last, 0);
         D_800C3FFA++;
     }
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_15036CE8 */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_64120/func_15036CE8.s")
 typedef struct Game64120Entry {
     f32 unk_00;
     f32 unk_04;

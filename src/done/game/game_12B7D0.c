@@ -8,7 +8,7 @@
 
 f32 func_150ADA68();
 void func_15145740(void *, void *, void *, void *, f32);
-s32 func_151C229C(Vec3f *, Vec3f *, s32, s32, u8, s32, f32, f32, f32, f32, f32, u8, void *, u8, u8, u8, u8, u8, u8, s8, s32, f32, u8, s8, s32, u8, s32);
+s32 func_151C229C(Vec3f *, Vec3f *, s32, s32, u8, void *, f32, f32, f32, f32, f32, u8, void *, u8, u8, u8, u8, u8, u8, s8, s32, f32, u8, s8, s32, u8, s32);
 extern f32 D_800A1FEC;
 
 s32 func_150FE320(void *arg0, u8 arg1, s32 arg2) {

@@ -22,3 +22,16 @@ alignment bytes, with no data relocations. `config/game/us-rodata.ld` maps it as
 0x800966B4 (`C61C4000`, -10000.0f), which a later member of this unit still reads through the extern `D_800966B4`; they do not describe ROM contents
 and only the payload is compared. The preceding words (`3A83126F`, `2F0BCDFE`) belong to other functions' pools and
 stay outside this mapping. No reference assembly, compiler flag or verifier changes are involved.
+
+## func_150130B4 tables, switch table and literals (round-44)
+
+`func_150130B4` emits 0xC0 bytes of `.rodata` ahead of the pool above, in ROM at 0x80096580..0x8009663F:
+its local `modes` initializer (`0000000C 0000000D 0000000E`), the static `kinds`
+(`00000003 00000015 00000068 00000069 0000007E`), `textures` (`00003400 00003400 00002200 00003400 00003400`)
+and `regionModes` (`00000002`..`00000009`) tables, the literals `0.003921569f`, `0.41f`, `0.2f` and `0.000001f`
+(`3B808081 3ED1EB85 3E4CCCCD 358637BD`), the 19-entry switch table at 0x800965E4 (sites 0x3F4 / 0x3FC), and
+`0.975f`, `0.325f`, `0.0596f`, `-0.0125f` (`3F79999A 3EA66666 3D741F21 BC4CCCCD`). The 0x48 bytes at
+0x80096640..0x80096687 still belong to later functions' extern symbols, so `scripts/split_game_rodata.py` splits
+the object at 0x0 (0x64 pool), 0x64 (0x4C table), 0xB0 (0x10 pool) and 0xC0 (the 0x2C pool above, still at
+0x80096688). The six-byte `objectIds` initializer is IDO's anonymous `.data` copy at 0x80082E98; the unit defines
+`D_80082E30` ahead of the function so the copy follows it. `./conker game-build` reports every range matching US ROM data.

@@ -10,7 +10,6 @@
  * Boundary evidence: docs/evidence/boundaries/game/mapping/game_state_callback_helper_groups.md
  *
  * TODO: Implement these source-unit functions:
- * - func_15167C58
  * - func_15168118
  *
  * Unmatched members use generated GLOBAL_ASM placeholders below.
@@ -468,56 +467,55 @@ typedef struct {
 } Game1944C0Flags;
 
 typedef struct {
-    s32 mode;
-    u8 pad04[4];
-    s32 value;
-    u8 pad0C[8];
     s16 values[5];
     u8 field1E;
-    u8 pad1F[2];
+    u8 pad0B[2];
     s8 field21;
-} Game1944C0RenderLocals;
+    u8 pad0E[2];
+} Game1944C0RenderVals;
 
 s32 func_15142E24(s32, s32, s32, s32, s32, s32, s32, u8, s32, u8 *, s32);
 void *func_15142FBC(void *, s32, s32, u8 *);
 void *func_15095760(void *, s16 *);
 extern Game1944C0Flags D_800A4AC8[];
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_15167C58 CURRENT (736) */
 void func_15167C58(s32 arg0, Game1944C0RenderInput *arg1, s32 arg2) {
-    Game1944C0RenderLocals locals;
-    s16 frame;
+    void *object;
+    Game1944C0RenderVals vals;
     s32 **table;
-    s32 object;
-    s8 field22;
+    s16 frame;
+    s32 value;
     Game1944C0Flags *flags;
+    s32 mode;
 
-    locals.value = 1;
+    // RULE-EXCEPTION: empty test, compiler-deleted; uopt drops both branches but keeps the shared index
+    // computation, whose shift costs one ugen temp that as1 then deletes as dead: the reference's first
+    // temp is $t7 (0x15167C6C addiu $t7,$zero,1) and every later temp is one further on; without the
+    // test the score is 270; any upper bound, and an empty two-case switch on the index, also score 0
+    if ((arg1->frame >> 8) < 0 || (arg1->frame >> 8) > 1) {
+    }
+    value = 1;
     frame = arg1->frame;
     table = arg1->table;
-    object = func_15142E24(arg0, (s32) table, frame << 8, 2, 0x100, 0x100,
-                          (*table)[frame >> 8], 5, (s32) locals.values,
-                          (u8 *) &locals.value, 3);
-    locals.values[0] = arg1->values[0];
-    locals.values[1] = arg1->values[1];
-    locals.values[2] = arg1->values[2];
-    locals.values[3] = arg1->values[3];
-    locals.values[4] = arg1->values[4];
-    locals.field21 = 0;
-    locals.field1E = arg1->field23;
-    field22 = arg1->field22;
-    if (field22 != 0xFF) {
-        locals.mode = 3;
-    } else if (field22 == 0xFF) {
-        locals.mode = 9;
+    object = (void *) func_15142E24(arg0, (s32) table, frame << 8, 2, 0x100, 0x100,
+                          (*table)[frame >> 8], 5, (s32) vals.values,
+                          (u8 *) &value, 3);
+    vals.values[0] = arg1->values[0];
+    vals.values[1] = arg1->values[1];
+    vals.values[2] = arg1->values[2];
+    vals.values[3] = arg1->values[3];
+    vals.values[4] = arg1->values[4];
+    vals.field1E = arg1->field23;
+    vals.field21 = 0;
+    if (arg1->field22 != 0xFF) {
+        mode = 3;
+    } else if (arg1->field22 == 0xFF) {
+        mode = 9;
     }
-    flags = &D_800A4AC8[locals.mode];
-    func_15095760(func_15142FBC((void *) object, 0x2C00,
-                                flags->word1 | flags->word0 | 4,
-                                (u8 *) &locals.value), locals.values);
+    flags = &D_800A4AC8[mode];
+    object = func_15142FBC(object, 0x2C00, flags->word1 | flags->word0 | 4, (u8 *) &value);
+    func_15095760(object, vals.values);
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_15167C58 */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_1944C0/func_15167C58.s")
 /* Call context: func_10023A10: unique active project prototype */
 
 void *func_15167D84(void *arg0, s32 arg1, s32 arg2, s8 arg3, u8 arg4, s32 arg5) {
