@@ -50151,6 +50151,12 @@
       "symbol": "func_1519F7F0"
     },
     {
+      "deferred": {
+        "candidate_preserved": true,
+        "current_score": 12778,
+        "reason": "Restored Round-42 candidate from feature/p11-1519fe6c@c594699043 (scored 12778 in its own context). Round-42 group D1 second pass: CURRENT 15510 -> 12778. Offsets written as expressions (no offsetX/offsetZ locals) give the reference frame 0xF0, 0x24 in s2 and the layout above texcoords; points[last] through the point pointer; loop reload via arg0->points. Remaining: register numbering (points t1 vs t4), base/offset operand order in &points[i], changed at 0x93 vs 0x91, width load placement in the",
+        "recorded_revision": "working-tree"
+      },
       "overlay": "game",
       "regions": {
         "us": {
