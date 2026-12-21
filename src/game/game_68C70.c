@@ -91,7 +91,6 @@ f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
 extern u8 D_800CC2D0[];
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_1503CB98 CURRENT (385) */
 typedef struct Game68C70Bone {
     f32 m[4][4];
 } Game68C70Bone;
@@ -114,6 +113,7 @@ typedef struct Game68C70Chain {
     u8 pad3C[0x12];
     s8 field_4E;
 } Game68C70Chain;
+#if 0 /* CONKER_DEFERRED_CANDIDATE func_1503CB98 CURRENT (385) */
 void func_1503CB98(s32 arg0, s32 mode, f32 blend, Game68C70Chain *chain) {
     f32 length;
     f32 normal[3];

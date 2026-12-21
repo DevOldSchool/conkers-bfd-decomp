@@ -60840,8 +60840,8 @@
     {
       "deferred": {
         "candidate_preserved": true,
-        "current_score": 4460,
-        "reason": "CURRENT (4460), improved from 4654 by inverting the first-segment test and declaring the floats separately. Remaining differences are stack, register and scheduling differences.",
+        "current_score": 385,
+        "reason": "Restored Round-42 candidate from feature/p3-1503cb98@c7911499d8 (scored 385 in its own context). round-42 p3: CURRENT 385 (probe 285); points/positions typed by one row index (strength-reduced); left: fill copy 1 held in a shared register; bone/prev still use a byte offset (see build/us/manual-attempts/p3-1503CB98/LEDGER.md and shared notes func_1503CB98.md)",
         "recorded_revision": "working-tree"
       },
       "overlay": "game",
