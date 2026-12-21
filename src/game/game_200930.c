@@ -454,32 +454,32 @@ f32 func_150484A0(f32, f32);
 void func_1507C3E0(void *, s16 *, s16 *, s16 *);
 extern f32 D_800AB1CC;
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_151D40D4 CURRENT (1532) */
+#if 0 /* CONKER_DEFERRED_CANDIDATE func_151D40D4 CURRENT (26) */
 void func_151D40D4(void *arg0, void *arg1, s32 arg2, void *arg3,
                    s32 arg4, s32 arg5, s32 arg6, s32 arg7) {
-    typedef struct { f32 x, y, z; } Vec3;
     u16 direction;
-    Vec3 position;
+    Vec3f position;
     s16 height;
-    s32 index;
+    f32 yaw;
 
     if (arg1 != 0) {
-        direction = ((u32)(func_150484A0(*(f32 *)((u8 *)arg1 + 0), *(f32 *)((u8 *)arg1 + 8)) * D_800AB1CC) - 0x4000) | 1;
-        position.x = *(f32 *)((u8 *)arg0 + 0) + (*(f32 *)((u8 *)arg1 + 0) * -90.0f);
-        position.y = *(f32 *)((u8 *)arg0 + 4) + (*(f32 *)((u8 *)arg1 + 4) * -90.0f);
-        position.z = *(f32 *)((u8 *)arg0 + 8) + (*(f32 *)((u8 *)arg1 + 8) * -90.0f);
+        yaw = func_150484A0(((Vec3f *)arg1)->x, ((Vec3f *)arg1)->z);
+        direction = yaw * D_800AB1CC;
+        direction = (direction - 0x4000) | 1;
+        position.x = ((Vec3f *)arg0)->x + (((Vec3f *)arg1)->x * -90.0f);
+        position.y = ((Vec3f *)arg0)->y + (((Vec3f *)arg1)->y * -90.0f);
+        position.z = ((Vec3f *)arg0)->z + (((Vec3f *)arg1)->z * -90.0f);
     } else {
-        position = *(Vec3 *)arg0;
+        position = *(Vec3f *)arg0;
         if (arg3 != 0) {
             func_1507C3E0(arg3, &height, 0, 0);
             position.y += (f32)(height >> 1);
         }
         direction = 0;
     }
-    index = (arg2 - (s32)D_800CC2D0) / 0x32C;
-    func_1505D1C4(*(f32 *)((u8 *)arg0 + 0), *(f32 *)((u8 *)arg0 + 4), *(f32 *)((u8 *)arg0 + 8), arg5, index, direction,
+    func_1505D1C4(((Vec3f *)arg0)->x, ((Vec3f *)arg0)->y, ((Vec3f *)arg0)->z, arg5, (arg2 - (s32)D_800CC2D0) / 0x32C, direction,
                   arg7, (s32)&position);
-    func_1505D1C4(*(f32 *)((u8 *)arg0 + 0), *(f32 *)((u8 *)arg0 + 4), *(f32 *)((u8 *)arg0 + 8), arg6, index, direction,
+    func_1505D1C4(((Vec3f *)arg0)->x, ((Vec3f *)arg0)->y, ((Vec3f *)arg0)->z, arg6, (arg2 - (s32)D_800CC2D0) / 0x32C, direction,
                   arg7, (s32)&position);
 }
 #endif /* CONKER_DEFERRED_CANDIDATE func_151D40D4 */

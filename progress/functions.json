@@ -83720,8 +83720,8 @@
     {
       "deferred": {
         "candidate_preserved": true,
-        "current_score": 1532,
-        "reason": "Validity-corrected final-context remeasurement CURRENT 1532; s32 public word parameters with explicit value casts at observed byte uses. All selected bodies and declarations preserved; no artificial homes/storage, padding-only locals, volatile invention or permutation. Earlier narrowed-formal or earlier-context scores are superseded.",
+        "current_score": 26,
+        "reason": "CURRENT (26), improved from 1532 with typed Vec3f access, the angle held in a yaw local and the owner index computed in the calls. Only two compiler spill slots differ (0x30/0x34 against 0x34/0x38): yaw takes a stack slot the reference does not have, and without it the mul and lui of the u32 conversion swap (CURRENT 130).",
         "recorded_revision": "working-tree"
       },
       "overlay": "game",
