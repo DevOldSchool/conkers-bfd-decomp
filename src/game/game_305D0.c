@@ -179,38 +179,31 @@ extern u16 D_80091D20;
 extern s16 D_800B87A0;
 extern s16 D_800BC444;
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_15003570 CURRENT (140) */
+#if 0 /* CONKER_DEFERRED_CANDIDATE func_15003570 CURRENT (85) */
 void func_15003570(void) {
-    u8 *temp_v0;
-    u8 *var_s0;
-    s16 *var_s3;
-    u16 *var_s2;
-    s32 var_s1;
-    s32 temp_t8;
-    u8 *temp_s4;
-    s32 packed;
+    u8 *buffer;
+    u8 *src;
+    s32 i;
+    s32 odd;
+    s32 value;
+    s32 step;
 
-    temp_s4 = func_10003C40(0x10, 1, 2, 0);
-    var_s0 = &D_1A37E0;
-    var_s3 = &D_800B87A0;
-    var_s2 = &D_80091D20;
-    do {
-        if ((s32)var_s0 & 1) {
-            var_s0--;
-            var_s1 = 1;
+    buffer = func_10003C40(0x10, 1, 2, 0);
+    src = &D_1A37E0;
+    for (i = 0; i < 7762; i++) {
+        if ((s32)src & 1) {
+            src--;
+            odd = 1;
         } else {
-            var_s1 = 0;
+            odd = 0;
         }
-        func_10004514((s32)var_s0, (s32)temp_s4, 0x10, 1);
-        temp_v0 = var_s1 + temp_s4;
-        var_s3++;
-        temp_t8 = *var_s2 + var_s1;
-        packed = temp_v0[3] + (temp_v0[0] << 24);
-        var_s2++;
-        var_s3[-1] = (s16)((temp_v0[2] << 8) + (packed + (temp_v0[1] << 16)));
-        var_s0 += temp_t8;
-    } while (var_s3 != &D_800BC444);
-    func_10004074((s32)temp_s4);
+        func_10004514((s32)src, (s32)buffer, 0x10, 1);
+        value = (buffer[odd] << 24) + (buffer[odd + 1] << 16) + (buffer[odd + 2] << 8) + buffer[odd + 3];
+        step = (&D_80091D20)[i] + odd;
+        (&D_800B87A0)[i] = value;
+        src += step;
+    }
+    func_10004074((s32)buffer);
 }
 #endif /* CONKER_DEFERRED_CANDIDATE func_15003570 */
 #pragma GLOBAL_ASM("asm/nonmatchings/game_305D0/func_15003570.s")

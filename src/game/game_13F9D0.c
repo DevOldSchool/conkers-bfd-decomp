@@ -997,7 +997,7 @@ void func_10004074(s32);
 extern s32 D_800DBEF8;
 extern s32 D_800DBEFC;
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_15114A1C CURRENT (832) */
+#if 0 /* CONKER_DEFERRED_CANDIDATE func_15114A1C CURRENT (734) */
 void func_15114A1C(void) {
     s32 index;
     s32 offset;

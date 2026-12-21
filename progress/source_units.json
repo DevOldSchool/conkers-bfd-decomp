@@ -6440,15 +6440,15 @@
         "func_15064B94",
         "func_15065A5C"
       ],
-      "integration": "mixed",
+      "integration": "c",
       "regions": {
         "us": {
           "end": "0x6A5F0",
           "start": "0x63390",
-          "state": "in_progress"
+          "state": "complete"
         }
       },
-      "source": "src/game/game_90840.c"
+      "source": "src/done/game/game_90840.c"
     },
     {
       "boundary_evidence": {
@@ -17842,6 +17842,7 @@
       "functions": [
         "func_150ADAF0",
         "func_150AE280",
+        "func_150AE2A0",
         "func_150AE35C",
         "func_150AE36C"
       ],

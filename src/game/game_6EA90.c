@@ -1,4 +1,9 @@
 #include "types.h"
+#ifndef F3DEX_GBI_2
+#define F3DEX_GBI_2
+#endif
+#include <PR/mbi.h>
+#include <PR/gbi.h>
 
 /*
  * Reviewed source unit: src/game/game_6EA90.c
@@ -95,10 +100,402 @@ void func_150415E0(s32 arg0, s32 *arg1, s32 *arg2, f32 *arg3, s32 *arg4, f32 *ar
         *arg2 = 0;
     }
 }
-#pragma GLOBAL_ASM("asm/nonmatchings/game_6EA90/func_150417AC.s")
+typedef Gfx Game6EA90Command;
+
+typedef struct Game6EA90View {
+    u8 unk_00[0x14];
+    f32 scaleX;
+    f32 scaleY;
+    u8 unk_1C[8];
+    f32 top;
+    f32 bottom;
+    f32 left;
+    f32 right;
+    u8 unk_34[0x14C];
+} Game6EA90View;
+
+typedef struct Game6EA90SpriteState {
+    u8 unk_00[6];
+    s16 scaleX;
+    s16 scaleY;
+    s8 alpha;
+    u8 unk_0B[2];
+    u8 flip;
+    u8 unk_0E[6];
+} Game6EA90SpriteState;
+
 s32 func_15042C40(u8);
+f32 func_15047C00(f32);
+Game6EA90Command *func_15094F70(Game6EA90Command *, u8 *, s32, Game6EA90SpriteState *, s32, s32, s32, s32, s32);
+Game6EA90Command *func_15095A48(Game6EA90Command *, Game6EA90SpriteState *, f32, f32);
+extern s32 D_80082FA4;
 extern f32 D_800380A0;
 extern f32 D_800380A4;
+extern u8 D_800859A0[];
+extern u8 D_800873D0[];
+extern u8 D_80087408[];
+extern u8 D_800915DC[];
+extern u8 D_800915EC[];
+extern u8 D_800915FC[];
+extern u8 D_8009160C[];
+extern u8 D_8009161C[];
+extern u8 D_8009162C[];
+extern u8 D_8009163C[];
+extern u8 D_8009164C[];
+extern u8 D_8009165C[];
+extern u8 D_80091690[];
+extern u8 D_800916AC[];
+extern u8 D_800916C8[];
+extern u8 D_800916E4[];
+extern u8 D_80091700[];
+extern u8 D_80091710[];
+extern u8 D_80091720[];
+extern u8 D_80091730[];
+extern u8 D_80091740[];
+extern u8 D_80091750[];
+extern u8 D_80091764[];
+extern s32 D_800A4AC8[];
+extern Game6EA90View *D_800BE628;
+extern u8 D_800BE9C0;
+extern Game6EA90Command *D_800BE9C8[];
+extern s32 D_800BE9E4;
+extern s32 D_800BEBA4;
+extern u16 D_800CBD4E;
+extern u8 D_800CBD50;
+extern u8 D_800CBD57;
+extern u8 D_800CBD58;
+extern u8 D_800CBD59;
+extern u8 D_800CBD5A;
+extern u8 D_800CBD5B;
+extern u8 D_800CBD5C;
+extern u8 D_800CBD5D;
+extern u8 D_800CBD5E;
+extern s32 D_800D2CA0;
+extern u8 D_800D2DAB;
+
+#if 0 /* CONKER_DEFERRED_CANDIDATE func_150417AC CURRENT (22205) */
+Gfx *func_150417AC(Gfx *gdl, f32 x, f32 y, u8 *text, u8 r, u8 g, u8 b, u8 a, f32 scaleX, f32 scaleY, s32 length) {
+    u8 glyph;
+    u8 *sprite;
+    Game6EA90SpriteState state;
+    s32 frame;
+    Game6EA90View *view;
+    u8 alpha;
+    u8 *metrics;
+    s32 w;
+    s32 h;
+    s32 prevW;
+    s32 prevH;
+    f32 sx;
+    f32 sy;
+    f32 offsetY;
+    f32 fy;
+    s32 i;
+    s32 dsdx;
+    s32 dtdy;
+    s32 sxi;
+    f32 width;
+    f32 height;
+    s32 xl;
+    s32 red;
+    s32 green;
+    s32 blue;
+    u8 cr;
+    u8 cg;
+    u8 cb;
+    u8 alphaBase;
+    u8 phase;
+    f32 wobble;
+    f32 pulse;
+    s32 font;
+    s32 plain;
+    s32 yl;
+    s32 xh;
+    Gfx *start;
+
+    if (text == NULL) {
+        return gdl;
+    }
+    view = &D_800BE628[D_80082FA4];
+    scaleX = scaleX * view->scaleX * D_800380A0;
+    scaleY = scaleY * view->scaleY * D_800380A4;
+    alpha = a;
+    prevW = -1;
+    prevH = -1;
+    w = 0;
+    i = 0;
+    gDPPipeSync(gdl++);
+    gDPSetPrimColor(gdl++, 1, 0, r, g, b, alpha);
+    D_800CBD57 = r;
+    D_800CBD58 = g;
+    D_800CBD59 = b;
+    D_800CBD5A = alpha;
+    D_800CBD5B = 0;
+    D_800CBD5D = 0;
+    cr = r;
+    cg = g;
+    cb = b;
+    alphaBase = alpha;
+    red = r;
+    green = g;
+    blue = b;
+    phase = 0;
+    D_800CBD5E += D_800BE9E4 * 6;
+    glyph = 0;
+    pulse = 0.0f;
+    if (length > 0) {
+        do {
+            start = gdl;
+            if (cr != D_800CBD57 || cg != D_800CBD58 || cb != D_800CBD59 || alphaBase != D_800CBD5A) {
+                D_800CBD57 = cr;
+                D_800CBD58 = cg;
+                D_800CBD59 = cb;
+                D_800CBD5A = alphaBase;
+                alpha = alphaBase;
+                gDPSetPrimColor(gdl++, 1, 0, D_800CBD57, D_800CBD58, D_800CBD59, D_800CBD5A);
+            }
+            if (D_800CBD5B != 0) {
+                alpha = (D_800CBD5A - 0x7F) * pulse + 127.0f;
+                if (D_800CBD5A < alpha) {
+                    alpha = D_800CBD5A;
+                }
+                gDPSetPrimColor(gdl++, 1, 0, D_800CBD57, D_800CBD58, D_800CBD59, alpha);
+            }
+            if (D_800CBD5D != 0) {
+                wobble = (func_15047C00(((D_800CBD5E + phase) & 0xFF) * 0.024543693f) + 1.0f) * 1.5f;
+                phase += 0x4E;
+            }
+            if (text[i] == 0xBC) {
+                D_800CBD50 = 0xFF;
+            } else {
+                font = 0;
+                glyph = func_15042C40(text[i]);
+                if (glyph >= 0xA1) {
+                    D_800CBD50 = glyph;
+                } else {
+                    D_800CBD50 = 0xFF;
+                }
+            }
+            switch (D_800CBD50) {
+                case 0xA1:
+                    D_800CBD5B = 0;
+                    cr = red;
+                    cg = green;
+                    cb = blue;
+                    D_800CBD5D = 0;
+                    break;
+                case 0xA2:
+                    cr = 0xFF;
+                    cg = 0;
+                    cb = 0;
+                    break;
+                case 0xA3:
+                    cr = 0;
+                    cg = 0xFF;
+                    cb = 0;
+                    break;
+                case 0xA4:
+                    cr = 0;
+                    cg = 0;
+                    cb = 0xFF;
+                    break;
+                case 0xA5:
+                    cr = 0xFF;
+                    cg = 0xFF;
+                    cb = 0;
+                    break;
+                case 0xA6:
+                    D_800CBD5B = 1;
+                    D_800CBD5C += D_800BE9E4 * 8;
+                    pulse = (func_15047C00((u8)D_800CBD5C * 0.024543693f) + 1.0f) * 0.5f;
+                    break;
+                case 0xA7:
+                    D_800CBD5D = 1;
+                    break;
+                case 0xA8:
+                    sprite = D_800915DC;
+                    frame = 0;
+                    break;
+                case 0xA9:
+                    sprite = D_800915EC;
+                    frame = 0;
+                    break;
+                case 0xAE:
+                    sprite = D_800915FC;
+                    frame = 0;
+                    break;
+                case 0xAF:
+                    sprite = D_8009160C;
+                    frame = 0;
+                    break;
+                case 0xB0:
+                    sprite = D_8009161C;
+                    frame = 0;
+                    break;
+                case 0xAA:
+                    sprite = D_8009162C;
+                    frame = 0;
+                    break;
+                case 0xAB:
+                    sprite = D_8009163C;
+                    frame = 0;
+                    break;
+                case 0xAC:
+                    sprite = D_8009164C;
+                    frame = 0;
+                    break;
+                case 0xAD:
+                    sprite = D_8009165C;
+                    frame = 0;
+                    break;
+                case 0xB2:
+                    sprite = D_800916AC;
+                    frame = (D_800CBD4E >> 8) & 3;
+                    break;
+                case 0xB4:
+                    sprite = D_800916C8;
+                    frame = (D_800CBD4E >> 8) & 3;
+                    break;
+                case 0xB3:
+                    sprite = D_800916E4;
+                    frame = (D_800CBD4E >> 8) & 3;
+                    break;
+                case 0xB5:
+                    sprite = D_80091700;
+                    frame = (D_800CBD4E >> 8) & 3;
+                    break;
+                case 0xB6:
+                    sprite = D_80091710;
+                    frame = 0;
+                    break;
+                case 0xB7:
+                    sprite = D_80091720;
+                    frame = 0;
+                    break;
+                case 0xB8:
+                    sprite = D_80091730;
+                    frame = 0;
+                    break;
+                case 0xB9:
+                    sprite = D_80091740;
+                    frame = 0;
+                    break;
+                case 0xBA:
+                    sprite = D_80091750;
+                    frame = 0;
+                    break;
+                case 0xBB:
+                    sprite = D_80091764;
+                    frame = (D_800CBD4E >> 10) & 1;
+                    break;
+                case 0xB1:
+                    frame = (D_800CBD4E >> 8) % 10;
+                    sprite = D_80091690;
+                    break;
+            }
+            gDPPipeSync(gdl++);
+            plain = 1;
+            if (font != 1) {
+                plain = 0;
+                if (glyph == 0x60) {
+                    x += 4.0f * D_800380A0;
+                } else if (glyph < 0xA1 || glyph >= 0xA8) {
+                    if (glyph >= 0xA8 && glyph < 0x100) {
+                        f32 lift;
+                        s32 kind;
+                        f32 size;
+                        f32 advanceX;
+                        f32 advanceY;
+
+                        func_150415E0(glyph, &w, &h, &lift, &kind, &size);
+                        if (D_800CBD5D != 0) {
+                            lift += wobble;
+                        }
+                        view = &D_800BE628[D_80082FA4];
+                        frame <<= 8;
+                        advanceX = view->scaleX * ((w >> 1) * size) * D_800380A0;
+                        state.flip = 0;
+                        state.alpha = alpha;
+                        x += advanceX;
+                        advanceY = view->scaleY * ((h >> 1) * size) * D_800380A4;
+                        y += advanceY;
+                        state.scaleX = scaleX * size;
+                        state.scaleY = scaleY * size;
+                        gSPDisplayList(gdl++, D_800873D0);
+                        D_800D2DAB = 1;
+                        gDPSetOtherMode(gdl++, 0x2C3F, D_800A4AC8[0xCC / 4] | D_800A4AC8[0xC8 / 4] | 4);
+                        if (kind == 0) {
+                            gDPSetCombine(gdl++, 0xFFB3FF, 0xFF65FEFF);
+                        }
+                        gdl = func_15094F70(gdl, sprite, frame, &state, 0, 0, 0, 2, 3);
+                        if (D_800D2CA0 != (s32)0x80000000) {
+                            gdl = func_15095A48(gdl, &state, x, y - lift);
+                        }
+                        gSPDisplayList(gdl++, D_80087408);
+                        gSPDisplayList(gdl++, D_800859A0);
+                        D_800D2DAB = 0;
+                        y -= advanceY;
+                        x += advanceX * 0.5f;
+                    } else {
+                        plain = 1;
+                    }
+                }
+            }
+            if (plain) {
+                metrics = D_80085994[font] + glyph * 4;
+                sx = scaleX * 0.00024414062f;
+                w = metrics[0];
+                offsetY = 0.0f;
+                sy = scaleY * 0.00024414062f;
+                h = metrics[1];
+                if (D_800CBD5D != 0) {
+                    offsetY = 0.0f + wobble;
+                }
+                x += metrics[2] * D_800380A0 * sx;
+                fy = (metrics[3] - offsetY) * D_800380A4;
+                view = &D_800BE628[D_80082FA4];
+                y += fy * sy;
+                if (view->left <= x + w * D_800380A0 && x < view->right && view->top <= y + h * D_800380A4 &&
+                    y < view->bottom) {
+                    s32 t;
+
+                    sxi = scaleX;
+                    dsdx = 0x400000 / sxi;
+                    dtdy = 0x400000 / (s32)scaleY;
+                    if (w != prevW || h != prevH) {
+                        gDPSetTile(gdl++, G_IM_FMT_I, G_IM_SIZ_8b, (w + 7) >> 3, 0, 3, 0, G_TX_CLAMP, 0, 0,
+                                   G_TX_CLAMP, 0, 0);
+                        gDPSetTileSize(gdl++, 3, 0, 0, (((w + 7) & 0xFFF8) - 1) << G_TEXTURE_IMAGE_FRAC,
+                                       h << G_TEXTURE_IMAGE_FRAC);
+                    }
+                    gDPSetTextureImage(gdl++, G_IM_FMT_I, G_IM_SIZ_16b, 1, D_80085990[font][glyph]);
+                    gDPLoadBlock(gdl++, 1, 0, 0, ((((w + 7) & 0xFFF8) * (h + 1) + 1) >> 1) - 1, 0);
+                    width = (w * sxi) / 4096;
+                    height = (h * (s32)scaleY) / 4096;
+                    xl = x * 4.0f;
+                    yl = (s32)y * 4;
+                    xh = x * 4.0f + width * 4.0f;
+                    t = (-(s32)((y - (s32)y) * 32.0f) * 4096 + 0x20000) / (s32)scaleY;
+                    gSPScisTextureRectangle(gdl++, xl, yl, xh, ((s32)height + (s32)y) * 4, 3, 0, t, dsdx, dtdy);
+                    metrics = D_80085994[font] + glyph * 4;
+                    fy = (metrics[3] - offsetY) * D_800380A4;
+                }
+                y -= fy * sx;
+                x += (metrics[0] - 1) * D_800380A0 * sy;
+            }
+            i++;
+            prevW = w;
+            prevH = h;
+            if (gdl != NULL && (D_800BEBA4 < gdl - D_800BE9C8[D_800BE9C0] ? 1 : 0)) {
+                gDPPipeSync(gdl);
+                return start;
+            }
+        } while (i < length);
+    }
+    return gdl;
+}
+#endif /* CONKER_DEFERRED_CANDIDATE func_150417AC */
+#pragma GLOBAL_ASM("asm/nonmatchings/game_6EA90/func_150417AC.s")
 
 #if 0 /* CONKER_DEFERRED_CANDIDATE func_150428D4 CURRENT (4150) */
 void func_150428D4(u8 *arg0, s32 *arg1, s32 *arg2, s32 *arg3) {

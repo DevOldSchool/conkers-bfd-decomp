@@ -1,0 +1,1359 @@
+@ (unwrapped)
+  gp-free zero
+  gp-used zero
+  fp-free zero
+  fp-used zero
+> build_tree(0)
+N 1 10151fb8 ZA
+  < new_tree() = #1:nop/ZA[0,0]
+N 2 10151f70 ZA
+  < new_tree() = #2:nop/ZA[0,0]
+N 3 10151f28 ZA
+  < new_tree() = #3:nop/ZA[0,0]
+N 4 10151ee0 ZA
+  < new_tree() = #4:nop/ZA[0,0]
+N 5 10151e98 ZA
+  < new_tree() = #5:nop/ZA[0,0]
+N 6 10151e50 ZA
+  < new_tree() = #6:nop/ZA[0,0]
+N 7 10151e08 ZA
+  < new_tree() = #7:nop/ZA[0,0]
+N 8 10151dc0 ZA
+  < new_tree() = #8:nop/ZA[0,0]
+N 9 10151d78 ZA
+  < new_tree() = #9:nop/ZA[0,0]
+N 10 10151d30 ZA
+  < new_tree() = #10:nop/ZA[0,0]
+N 11 10151ce8 ZA
+  < new_tree() = #11:nop/ZA[0,0]
+N 12 10151ca0 ZA
+  < new_tree() = #12:nop/ZA[0,0]
+N 13 10151c58 ZA
+  < new_tree() = #13:nop/ZA[0,0]
+N 14 10151c10 ZA
+  < new_tree() = #14:nop/ZA[0,0]
+N 15 10151bc8 ZA
+  < new_tree() = #15:nop/ZA[0,0]
+N 16 10151b80 ZA
+  < new_tree() = #16:nop/ZA[0,0]
+N 17 10151b38 ZA
+  < new_tree() = #17:nop/ZA[0,0]
+N 18 10151af0 ZA
+  < new_tree() = #18:nop/ZA[0,0]
+N 19 10151aa8 ZA
+  < new_tree() = #19:nop/ZA[0,0]
+N 20 10151a60 ZA
+  < new_tree() = #20:nop/ZA[0,0]
+N 21 10151a18 ZA
+  < new_tree() = #21:nop/ZA[0,0]
+N 22 101519d0 ZA
+  < new_tree() = #22:nop/ZA[0,0]
+N 23 10151988 ZA
+  < new_tree() = #23:nop/ZA[0,0]
+N 24 10151940 ZA
+  < new_tree() = #24:nop/ZA[0,0]
+N 25 101518f8 ZA
+  < new_tree() = #25:nop/ZA[0,0]
+N 26 101518b0 ZA
+  < new_tree() = #26:nop/ZA[0,0]
+N 27 10151868 ZA
+  < new_tree() = #27:nop/ZA[0,0]
+N 28 10151820 ZA
+  < new_tree() = #28:nop/ZA[0,0]
+N 29 101517d8 ZA
+  < new_tree() = #29:nop/ZA[0,0]
+N 30 10151790 ZA
+  < new_tree() = #30:nop/ZA[0,0]
+N 31 10151748 ZA
+  < new_tree() = #31:nop/ZA[0,0]
+N 32 10151700 ZA
+  < new_tree() = #32:nop/ZA[0,0]
+N 33 101516b8 ZA
+  < new_tree() = #33:nop/ZA[0,0]
+< build_tree(0) = #2:comm/ZM[0,0]
+> translate_tree(#2:comm/ZM[0,0])
+  < translate(#2:comm/ZM[0,0]) = #2:comm/ZM[0,0] <- - -
+  < translate(#3:loc/ZA[5,0]) = #3:loc/ZA[5,0] <- - -
+  < translate(#4:ent/ZJ[5,0]) = #4:ent/ZJ[5,0] <- - -
+  < translate(#32:def/PJ[7,4]) = #32:def/PJ[7,4] <- #7:pdef/PJ[5,4] -
+  < translate(#31:def/MJ[7,0]) = #31:def/MJ[7,0] <- - -
+  < translate(#6:comm/ZM[0,319356928]) = #6:comm/ZM[0,319356928] <- - -
+  < translate(#8:regs/ZA[1,6]) = #8:regs/ZA[1,6] <- - -
+  < translate(#9:regs/ZA[3,4]) = #9:regs/ZA[3,4] <- - -
+      < cse(#10:lda/SA[3,4]) = #10:lda/SA[3,4]
+    < translate(#10:lda/SA[3,4]) = #10:lda/SA[3,4] <- - -
+    > add_store(#11:str/RA[0,4])
+    < add_store(#11:str/RA[0,4])
+  < translate(#11:str/RA[0,4]) = #11:str/RA[0,4] <- #10:lda/SA[3,4] -
+  < translate(#12:loc/SA[5,5]) = #12:loc/SA[5,5] <- - -
+  < translate(#13:bgnb/SA[6,5]) = #13:bgnb/SA[6,5] <- - -
+  < translate(#14:loc/SA[6,5]) = #14:loc/SA[6,5] <- - -
+  < translate(#15:foo/SC[29,5]) = #15:foo/SC[29,5] <- - -
+        > load_cse(#16:lod/RA[0,4])
+        < load_cse(#16:lod/RA[0,4]) = 269818752
+      < translate(#16:lod/RA[0,4]) = #16:lod/RA[0,4] <- - -
+      < cse(#17:ilod/RJ[0,4]) = #17:ilod/RJ[0,4]
+    < translate(#17:ilod/RJ[0,4]) = #17:ilod/RJ[0,4] <- #16:lod/RA[0,4] -
+    > add_store(#18:str/RJ[0,4])
+    < add_store(#18:str/RJ[0,4])
+  < translate(#18:str/RJ[0,4]) = #18:str/RJ[0,4] <- #17:ilod/RJ[0,4] -
+  < translate(#19:loc/RJ[7,4]) = #19:loc/RJ[7,4] <- - -
+      > load_cse(#20:lod/SA[4,4])
+      < load_cse(#20:lod/SA[4,4]) = 269818464
+@ load_cse
+  cache 1: #20:lod/SA[4,4]
+    < translate(#20:lod/SA[4,4]) = #20:lod/SA[4,4] <- - -
+      > load_cse(#21:lod/RJ[0,4])
+      < load_cse(#21:lod/RJ[0,4]) = 269818392
+    < translate(#21:lod/RJ[0,4]) = #21:lod/RJ[0,4] <- - -
+  < translate(#22:istr/RJ[0,4]) = #22:istr/RJ[0,4] <- #20:lod/SA[4,4] #21:lod/RJ[0,4]
+@ translate
+  cache 0:
+  < translate(#23:loc/RJ[8,4]) = #23:loc/RJ[8,4] <- - -
+        > load_cse(#24:lod/RJ[0,4])
+        < load_cse(#24:lod/RJ[0,4]) = 269818176
+      < translate(#24:lod/RJ[0,4]) = #24:lod/RJ[0,4] <- - -
+          > load_cse(#25:lod/RA[0,4])
+          < load_cse(#25:lod/RA[0,4]) = 269818104
+        < translate(#25:lod/RA[0,4]) = #25:lod/RA[0,4] <- - -
+        < cse(#26:ilod/RJ[0,4]) = #26:ilod/RJ[0,4]
+      < translate(#26:ilod/RJ[0,4]) = #26:ilod/RJ[0,4] <- #25:lod/RA[0,4] -
+      < cse(#27:add/RJ[0,4]) = #27:add/RJ[0,4]
+    < translate(#27:add/RJ[0,4]) = #27:add/RJ[0,4] <- #24:lod/RJ[0,4] #26:ilod/RJ[0,4]
+    > add_store(#28:str/RJ[0,4])
+    < add_store(#28:str/RJ[0,4])
+  < translate(#28:str/RJ[0,4]) = #28:str/RJ[0,4] <- #27:add/RJ[0,4] -
+  < translate(#29:ujp/ZA[0,0]) = #29:ujp/ZA[0,0] <- - #5:lab/ZA[0,0]
+  < translate(#30:endb/RJ[7,4]) = #30:endb/RJ[7,4] <- - -
+  < translate(#5:lab/ZA[0,0]) = #5:lab/ZA[0,0] <- - -
+  < translate(#33:end/ZA[8,4]) = #33:end/ZA[8,4] <- - -
+< translate_tree(#2:comm/ZM[0,0]) = #2:comm/ZM[0,0]
+  > init_regs()
+@ (unwrapped)
+  gp-free
+    > add_to_free_list(t6)
+      > fill_reg(t6,-,0,1)
+      < fill_reg(t6,-,0,1)
+    < add_to_free_list(t6)
+@ add_to_free_list
+  gp-free t6
+    > add_to_free_list(t7)
+      > fill_reg(t7,-,0,1)
+      < fill_reg(t7,-,0,1)
+    < add_to_free_list(t7)
+@ add_to_free_list
+  gp-free t6 t7
+    > add_to_free_list(t8)
+      > fill_reg(t8,-,0,1)
+      < fill_reg(t8,-,0,1)
+    < add_to_free_list(t8)
+@ add_to_free_list
+  gp-free t6 t7 t8
+    > add_to_free_list(t9)
+      > fill_reg(t9,-,0,1)
+      < fill_reg(t9,-,0,1)
+    < add_to_free_list(t9)
+@ add_to_free_list
+  gp-free t6 t7 t8 t9
+    > add_to_free_list(t0)
+      > fill_reg(t0,-,0,1)
+      < fill_reg(t0,-,0,1)
+    < add_to_free_list(t0)
+@ add_to_free_list
+  gp-free t6 t7 t8 t9 t0
+    > add_to_free_list(t1)
+      > fill_reg(t1,-,0,1)
+      < fill_reg(t1,-,0,1)
+    < add_to_free_list(t1)
+@ add_to_free_list
+  gp-free t6 t7 t8 t9 t0 t1
+    > add_to_free_list(t2)
+      > fill_reg(t2,-,0,1)
+      < fill_reg(t2,-,0,1)
+    < add_to_free_list(t2)
+@ add_to_free_list
+  gp-free t6 t7 t8 t9 t0 t1 t2
+    > add_to_free_list(t3)
+      > fill_reg(t3,-,0,1)
+      < fill_reg(t3,-,0,1)
+    < add_to_free_list(t3)
+@ add_to_free_list
+  gp-free t6 t7 t8 t9 t0 t1 t2 t3
+    > add_to_free_list(t4)
+      > fill_reg(t4,-,0,1)
+      < fill_reg(t4,-,0,1)
+    < add_to_free_list(t4)
+@ add_to_free_list
+  gp-free t6 t7 t8 t9 t0 t1 t2 t3 t4
+    > add_to_free_list(t5)
+      > fill_reg(t5,-,0,1)
+      < fill_reg(t5,-,0,1)
+    < add_to_free_list(t5)
+@ add_to_free_list
+  gp-free t6 t7 t8 t9 t0 t1 t2 t3 t4 t5
+@ (unwrapped)
+  fp-free
+    > add_to_fp_free_list(f4,0)
+      > fill_reg(f4,-,0,0)
+      < fill_reg(f4,-,0,0)
+    < add_to_fp_free_list(f4,0)
+@ add_to_fp_free_list
+  fp-free f4
+    > add_to_fp_free_list(f6,0)
+      > fill_reg(f6,-,0,0)
+      < fill_reg(f6,-,0,0)
+    < add_to_fp_free_list(f6,0)
+@ add_to_fp_free_list
+  fp-free f4 f6
+    > add_to_fp_free_list(f8,0)
+      > fill_reg(f8,-,0,0)
+      < fill_reg(f8,-,0,0)
+    < add_to_fp_free_list(f8,0)
+@ add_to_fp_free_list
+  fp-free f4 f6 f8
+    > add_to_fp_free_list(f10,0)
+      > fill_reg(f10,-,0,0)
+      < fill_reg(f10,-,0,0)
+    < add_to_fp_free_list(f10,0)
+@ add_to_fp_free_list
+  fp-free f4 f6 f8 f10
+    > add_to_fp_free_list(f16,0)
+      > fill_reg(f16,-,0,0)
+      < fill_reg(f16,-,0,0)
+    < add_to_fp_free_list(f16,0)
+@ add_to_fp_free_list
+  fp-free f4 f6 f8 f10 f16
+    > add_to_fp_free_list(f18,0)
+      > fill_reg(f18,-,0,0)
+      < fill_reg(f18,-,0,0)
+    < add_to_fp_free_list(f18,0)
+@ add_to_fp_free_list
+  fp-free f4 f6 f8 f10 f16 f18
+  < init_regs()
+@ init_regs
+  gp-used
+  fp-used
+  > save_i_ptrs()
+  < save_i_ptrs()
+  > remove_from_free_list(v0)
+    > fill_reg(v0,-,0,1)
+    < fill_reg(v0,-,0,1)
+  < remove_from_free_list(v0)
+  > remove_from_free_list(v1)
+    > fill_reg(v1,-,0,1)
+    < fill_reg(v1,-,0,1)
+  < remove_from_free_list(v1)
+    > get_reg(a1,#10:lda/SA[3,4],1)
+      > fill_reg(a1,#10:lda/SA[3,4],1,1)
+      < fill_reg(a1,#10:lda/SA[3,4],1,1)
+    < get_reg(a1,#10:lda/SA[3,4],1)
+  < eval(#10:lda/SA[3,4],a1)
+@ eval
+  I 1 la form=1 a1 r72 zero imm=0 sym=3
+  > free_reg(a1)
+    > fill_reg(a1,-,0,1)
+    < fill_reg(a1,-,0,1)
+  < free_reg(a1)
+@ (unwrapped)
+  D 2 form=28 op=0 sym=0 value=5
+  D 3 form=29 op=0 sym=6 value=0
+  D 4 form=28 op=0 sym=0 value=6
+  D 5 form=48 op=314 sym=0 value=0
+      > get_reg1(a1,#16:lod/RA[0,4],1)
+      < get_reg1(a1,#16:lod/RA[0,4],1)
+    < eval(#16:lod/RA[0,4],r72)
+    > free_reg(a1)
+      > fill_reg(a1,-,0,1)
+      < fill_reg(a1,-,0,1)
+    < free_reg(a1)
+    > get_reg(v1,#17:ilod/RJ[0,4],1)
+      > fill_reg(v1,#17:ilod/RJ[0,4],1,1)
+      < fill_reg(v1,#17:ilod/RJ[0,4],1,1)
+    < get_reg(v1,#17:ilod/RJ[0,4],1)
+  < eval(#17:ilod/RJ[0,4],v1)
+@ eval
+  I 6 lw form=0 v1 a1 zero imm=0 sym=0
+  > free_reg(v1)
+    > fill_reg(v1,-,0,1)
+    < fill_reg(v1,-,0,1)
+  < free_reg(v1)
+@ (unwrapped)
+  D 7 form=28 op=0 sym=0 value=7
+    > get_reg1(a0,#21:lod/RJ[0,4],1)
+    < get_reg1(a0,#21:lod/RJ[0,4],1)
+  < eval(#21:lod/RJ[0,4],r72)
+    > get_free_reg(#20:lod/SA[4,4],1)
+      > get_one_free_reg(#20:lod/SA[4,4],1)
+@ (unwrapped)
+  gp-free t7 t8 t9 t0 t1 t2 t3 t4 t5
+  gp-used t6
+        > fill_reg(t6,#20:lod/SA[4,4],1,1)
+        < fill_reg(t6,#20:lod/SA[4,4],1,1)
+      < get_one_free_reg(#20:lod/SA[4,4],1) = t6
+    < get_free_reg(#20:lod/SA[4,4],1) = t6
+  < eval(#20:lod/SA[4,4],r72)
+@ eval
+  I 8 lw form=1 t6 r72 zero imm=0 sym=4
+  > free_reg(a0)
+    > fill_reg(a0,-,0,1)
+    < fill_reg(a0,-,0,1)
+  < free_reg(a0)
+  > free_reg(t6)
+@ (unwrapped)
+  gp-free t7 t8 t9 t0 t1 t2 t3 t4 t5 t6
+  gp-used
+    > fill_reg(t6,-,0,1)
+    < fill_reg(t6,-,0,1)
+  < free_reg(t6)
+@ (unwrapped)
+  I 9 sw form=0 a0 t6 zero imm=0 sym=0
+  D 10 form=28 op=0 sym=0 value=8
+        > get_reg1(a1,#25:lod/RA[0,4],1)
+        < get_reg1(a1,#25:lod/RA[0,4],1)
+      < eval(#25:lod/RA[0,4],r72)
+      > free_reg(a1)
+        > fill_reg(a1,-,0,1)
+        < fill_reg(a1,-,0,1)
+      < free_reg(a1)
+      > get_free_reg(#26:ilod/RJ[0,4],1)
+        > get_one_free_reg(#26:ilod/RJ[0,4],1)
+@ (unwrapped)
+  gp-free t8 t9 t0 t1 t2 t3 t4 t5 t6
+  gp-used t7
+          > fill_reg(t7,#26:ilod/RJ[0,4],1,1)
+          < fill_reg(t7,#26:ilod/RJ[0,4],1,1)
+        < get_one_free_reg(#26:ilod/RJ[0,4],1) = t7
+      < get_free_reg(#26:ilod/RJ[0,4],1) = t7
+    < eval(#26:ilod/RJ[0,4],r72)
+@ eval
+  I 11 lw form=0 t7 a1 zero imm=0 sym=0
+      > get_reg1(v1,#24:lod/RJ[0,4],1)
+      < get_reg1(v1,#24:lod/RJ[0,4],1)
+    < eval(#24:lod/RJ[0,4],r72)
+    > free_reg(v1)
+      > fill_reg(v1,-,0,1)
+      < fill_reg(v1,-,0,1)
+    < free_reg(v1)
+    > free_reg(t7)
+@ (unwrapped)
+  gp-free t8 t9 t0 t1 t2 t3 t4 t5 t6 t7
+  gp-used
+      > fill_reg(t7,-,0,1)
+      < fill_reg(t7,-,0,1)
+    < free_reg(t7)
+    > get_reg(v0,#27:add/RJ[0,4],1)
+      > fill_reg(v0,#27:add/RJ[0,4],1,1)
+      < fill_reg(v0,#27:add/RJ[0,4],1,1)
+    < get_reg(v0,#27:add/RJ[0,4],1)
+  < eval(#27:add/RJ[0,4],v0)
+@ eval
+  I 12 addu form=3 v0 v1 t7 imm=0 sym=0
+  > free_reg(v0)
+    > fill_reg(v0,-,0,1)
+    < fill_reg(v0,-,0,1)
+  < free_reg(v0)
+< eval(#2:comm/ZM[0,0],r72)
+@ eval
+  D 13 form=30 op=0 sym=7 value=0
+  D 14 form=53 op=0 sym=0 value=4095
+  I 15 j form=7 ra r72 zero imm=0 sym=0
+  D 16 form=24 op=0 sym=8 value=0
+> output_inst_bin(268636168,16,269676152,8)
+< output_inst_bin(268636168,16,269676152,8)
+F 16
+> build_tree(0)
+L 1 10151fb8 ZA
+L 2 10151f70 ZM
+L 3 10151f28 ZA
+L 4 10151ee0 ZJ
+L 5 10151e98 ZA
+L 6 10151e50 ZM
+L 7 10151e08 PJ
+L 8 10151dc0 ZA
+L 9 10151d78 ZA
+L 10 10151d30 SA
+L 11 10151ce8 RA
+L 12 10151ca0 SA
+L 13 10151c58 SA
+L 14 10151c10 SA
+L 15 10151bc8 SC
+L 16 10151b80 RA
+L 17 10151b38 RJ
+L 18 10151af0 RJ
+L 19 10151aa8 RJ
+L 20 10151a60 SA
+L 21 10151a18 RJ
+L 22 101519d0 RJ
+L 23 10151988 RJ
+L 24 10151940 RJ
+L 25 101518f8 RA
+L 26 101518b0 RJ
+L 27 10151868 RJ
+L 28 10151820 RJ
+L 29 101517d8 ZA
+L 30 10151790 RJ
+L 31 10151748 MJ
+L 32 10151700 PJ
+L 33 101516b8 ZA
+N 34 10151fb8 ZA
+  < new_tree() = #34:nop/ZA[0,3]
+N 35 10151f70 ZM
+  < new_tree() = #35:nop/ZM[0,0]
+N 36 10151f28 ZA
+  < new_tree() = #36:nop/ZA[5,0]
+N 37 10151ee0 ZJ
+  < new_tree() = #37:nop/ZJ[5,0]
+N 38 10151e98 ZA
+  < new_tree() = #38:nop/ZA[0,0]
+N 39 10151e50 ZM
+  < new_tree() = #39:nop/ZM[0,319356928]
+N 40 10151e08 PJ
+  < new_tree() = #40:nop/PJ[5,4]
+N 41 10151dc0 ZA
+  < new_tree() = #41:nop/ZA[1,6]
+N 42 10151d78 ZA
+  < new_tree() = #42:nop/ZA[3,4]
+N 43 10151d30 SA
+  < new_tree() = #43:nop/SA[3,4]
+N 44 10151ce8 RA
+  < new_tree() = #44:nop/RA[0,4]
+N 45 10151ca0 SA
+  < new_tree() = #45:nop/SA[5,5]
+N 46 10151c58 SA
+  < new_tree() = #46:nop/SA[6,5]
+N 47 10151c10 SA
+  < new_tree() = #47:nop/SA[6,5]
+N 48 10151bc8 SC
+  < new_tree() = #48:nop/SC[29,5]
+N 49 10151b80 RA
+  < new_tree() = #49:nop/RA[0,4]
+N 50 10151b38 RJ
+  < new_tree() = #50:nop/RJ[0,4]
+N 51 10151af0 RJ
+  < new_tree() = #51:nop/RJ[0,4]
+N 52 10151aa8 RJ
+  < new_tree() = #52:nop/RJ[7,4]
+N 53 10151a60 SA
+  < new_tree() = #53:nop/SA[4,4]
+N 54 10151a18 RJ
+  < new_tree() = #54:nop/RJ[0,4]
+N 55 101519d0 RJ
+  < new_tree() = #55:nop/RJ[0,4]
+N 56 10151988 RJ
+  < new_tree() = #56:nop/RJ[8,4]
+N 57 10151940 RJ
+  < new_tree() = #57:nop/RJ[0,4]
+N 58 101518f8 RA
+  < new_tree() = #58:nop/RA[0,4]
+N 59 101518b0 RJ
+  < new_tree() = #59:nop/RJ[0,4]
+N 60 10151868 RJ
+  < new_tree() = #60:nop/RJ[0,4]
+N 61 10151820 RJ
+  < new_tree() = #61:nop/RJ[0,4]
+N 62 101517d8 ZA
+  < new_tree() = #62:nop/ZA[0,0]
+N 63 10151790 RJ
+  < new_tree() = #63:nop/RJ[7,4]
+N 64 10151748 MJ
+  < new_tree() = #64:nop/MJ[7,0]
+N 65 10151700 PJ
+  < new_tree() = #65:nop/PJ[7,4]
+N 66 101516b8 ZA
+  < new_tree() = #66:nop/ZA[8,4]
+N 67 10151670 ZA
+  < new_tree() = #67:nop/ZA[0,0]
+N 68 10151628 ZA
+  < new_tree() = #68:nop/ZA[0,0]
+N 69 101515e0 ZA
+  < new_tree() = #69:nop/ZA[0,0]
+N 70 10151598 ZA
+  < new_tree() = #70:nop/ZA[0,0]
+N 71 10151550 ZA
+  < new_tree() = #71:nop/ZA[0,0]
+N 72 10151508 ZA
+  < new_tree() = #72:nop/ZA[0,0]
+N 73 101514c0 ZA
+  < new_tree() = #73:nop/ZA[0,0]
+N 74 10151478 ZA
+  < new_tree() = #74:nop/ZA[0,0]
+N 75 10151430 ZA
+  < new_tree() = #75:nop/ZA[0,0]
+N 76 101513e8 ZA
+  < new_tree() = #76:nop/ZA[0,0]
+N 77 101513a0 ZA
+  < new_tree() = #77:nop/ZA[0,0]
+N 78 10151358 ZA
+  < new_tree() = #78:nop/ZA[0,0]
+< build_tree(0) = #34:loc/ZA[11,0]
+> translate_tree(#34:loc/ZA[11,0])
+  < translate(#34:loc/ZA[11,0]) = #34:loc/ZA[11,0] <- - -
+  < translate(#35:ent/ZJ[9,0]) = #35:ent/ZJ[9,0] <- - -
+  < translate(#78:def/TA[0,16]) = #78:def/TA[0,16] <- - -
+  < translate(#76:def/PJ[12,8]) = #76:def/PJ[12,8] <- #38:pdef/PA[9,4] -
+  < translate(#75:def/MJ[12,0]) = #75:def/MJ[12,0] <- - -
+  < translate(#50:vreg/PA[9,4]) = #50:vreg/PA[9,4] <- - -
+  < translate(#64:vreg/PJ[9,4]) = #64:vreg/PJ[9,4] <- - -
+  < translate(#37:comm/ZM[0,0]) = #37:comm/ZM[0,0] <- - -
+  < translate(#40:regs/ZA[1,6]) = #40:regs/ZA[1,6] <- - -
+  < translate(#41:regs/ZA[3,4]) = #41:regs/ZA[3,4] <- - -
+      > load_cse(#42:lod/RA[9,4])
+      < load_cse(#42:lod/RA[9,4]) = 269819256
+    < translate(#42:lod/RA[9,4]) = #42:lod/RA[9,4] <- - -
+    > add_store(#43:str/PA[9,4])
+    < add_store(#43:str/PA[9,4])
+  < translate(#43:str/PA[9,4]) = #43:str/PA[9,4] <- #42:lod/RA[9,4] -
+      > load_cse(#44:lod/RJ[9,4])
+      < load_cse(#44:lod/RJ[9,4]) = 269819112
+    < translate(#44:lod/RJ[9,4]) = #44:lod/RJ[9,4] <- - -
+    > add_store(#45:str/PJ[9,4])
+    < add_store(#45:str/PJ[9,4])
+  < translate(#45:str/PJ[9,4]) = #45:str/PJ[9,4] <- #44:lod/RJ[9,4] -
+  < translate(#46:loc/PJ[11,4]) = #46:loc/PJ[11,4] <- - -
+  < translate(#47:bgnb/PJ[10,4]) = #47:bgnb/PJ[10,4] <- - -
+  < translate(#48:loc/PJ[13,4]) = #48:loc/PJ[13,4] <- - -
+  < translate(#49:mst/PJ[13,4]) = #49:mst/PJ[13,4] <- - -
+      > load_cse(#51:lod/PA[9,4])
+      < load_cse(#51:lod/PA[9,4]) = 269818608
+@ load_cse
+  cache 1: #51:lod/PA[9,4]
+    < translate(#51:lod/PA[9,4]) = #51:lod/PA[9,4] <- - -
+    > add_store(#52:str/RA[0,4])
+    < add_store(#52:str/RA[0,4])
+  < translate(#52:str/RA[0,4]) = #52:str/RA[0,4] <- #51:lod/PA[9,4] -
+  < translate(#53:rpar/PA[0,4]) = #53:rpar/PA[0,4] <- - -
+  < translate(#54:cup/ZP[11,16777220]) = #54:cup/ZP[11,16777220] <- - -
+@ translate
+  cache 0:
+      < cse(#55:lda/SA[3,4]) = #55:lda/SA[3,4]
+    < translate(#55:lda/SA[3,4]) = #55:lda/SA[3,4] <- - -
+    > add_store(#56:str/RA[8,4])
+    < add_store(#56:str/RA[8,4])
+  < translate(#56:str/RA[8,4]) = #56:str/RA[8,4] <- #55:lda/SA[3,4] -
+  < translate(#57:loc/SA[14,4]) = #57:loc/SA[14,4] <- - -
+  < translate(#58:foo/SC[29,4]) = #58:foo/SC[29,4] <- - -
+        > load_cse(#59:lod/RA[0,4])
+        < load_cse(#59:lod/RA[0,4]) = 269818032
+      < translate(#59:lod/RA[0,4]) = #59:lod/RA[0,4] <- - -
+      < cse(#60:ilod/RJ[0,4]) = #60:ilod/RJ[0,4]
+    < translate(#60:ilod/RJ[0,4]) = #60:ilod/RJ[0,4] <- #59:lod/RA[0,4] -
+    > add_store(#61:str/RJ[0,4])
+    < add_store(#61:str/RJ[0,4])
+  < translate(#61:str/RJ[0,4]) = #61:str/RJ[0,4] <- #60:ilod/RJ[0,4] -
+  < translate(#62:loc/RJ[15,4]) = #62:loc/RJ[15,4] <- - -
+      > load_cse(#63:lod/PA[9,4])
+      < load_cse(#63:lod/PA[9,4]) = 269817744
+@ load_cse
+  cache 1: #63:lod/PA[9,4]
+    < translate(#63:lod/PA[9,4]) = #63:lod/PA[9,4] <- - -
+      > load_cse(#65:lod/PJ[9,4])
+      < load_cse(#65:lod/PJ[9,4]) = 269817600
+@ load_cse
+  cache 2: #63:lod/PA[9,4] #65:lod/PJ[9,4]
+    < translate(#65:lod/PJ[9,4]) = #65:lod/PJ[9,4] <- - -
+  < translate(#66:istr/PJ[0,4]) = #66:istr/PJ[0,4] <- #63:lod/PA[9,4] #65:lod/PJ[9,4]
+  < translate(#67:loc/PJ[16,4]) = #67:loc/PJ[16,4] <- - -
+        > load_cse(#68:lod/RJ[0,4])
+        < load_cse(#68:lod/RJ[0,4]) = 269817384
+      < translate(#68:lod/RJ[0,4]) = #68:lod/RJ[0,4] <- - -
+          > load_cse(#69:lod/RA[0,4])
+          < load_cse(#69:lod/RA[0,4]) = 269817312
+        < translate(#69:lod/RA[0,4]) = #69:lod/RA[0,4] <- - -
+        < cse(#70:ilod/RJ[0,4]) = #70:ilod/RJ[0,4]
+      < translate(#70:ilod/RJ[0,4]) = #70:ilod/RJ[0,4] <- #69:lod/RA[0,4] -
+      < cse(#71:add/RJ[0,4]) = #71:add/RJ[0,4]
+    < translate(#71:add/RJ[0,4]) = #71:add/RJ[0,4] <- #68:lod/RJ[0,4] #70:ilod/RJ[0,4]
+    > add_store(#72:str/RJ[0,4])
+    < add_store(#72:str/RJ[0,4])
+  < translate(#72:str/RJ[0,4]) = #72:str/RJ[0,4] <- #71:add/RJ[0,4] -
+  < translate(#73:ujp/ZA[0,0]) = #73:ujp/ZA[0,0] <- - #36:lab/ZA[5,0]
+  < translate(#74:endb/RJ[12,4]) = #74:endb/RJ[12,4] <- - -
+  < translate(#36:lab/ZA[5,0]) = #36:lab/ZA[5,0] <- - -
+@ translate
+  cache 0:
+  < translate(#77:end/ZA[13,8]) = #77:end/ZA[13,8] <- - -
+< translate_tree(#34:loc/ZA[11,0]) = #34:loc/ZA[11,0]
+  > init_regs()
+@ (unwrapped)
+  gp-free
+  fp-free f4
+    > add_to_free_list(t6)
+      > fill_reg(t6,-,0,1)
+      < fill_reg(t6,-,0,1)
+    < add_to_free_list(t6)
+@ add_to_free_list
+  gp-free t6
+    > add_to_free_list(t7)
+      > fill_reg(t7,-,0,1)
+      < fill_reg(t7,-,0,1)
+    < add_to_free_list(t7)
+@ add_to_free_list
+  gp-free t6 t7
+    > add_to_free_list(t8)
+      > fill_reg(t8,-,0,1)
+      < fill_reg(t8,-,0,1)
+    < add_to_free_list(t8)
+@ add_to_free_list
+  gp-free t6 t7 t8
+    > add_to_free_list(t9)
+      > fill_reg(t9,-,0,1)
+      < fill_reg(t9,-,0,1)
+    < add_to_free_list(t9)
+@ add_to_free_list
+  gp-free t6 t7 t8 t9
+    > add_to_free_list(t0)
+      > fill_reg(t0,-,0,1)
+      < fill_reg(t0,-,0,1)
+    < add_to_free_list(t0)
+@ add_to_free_list
+  gp-free t6 t7 t8 t9 t0
+    > add_to_free_list(t1)
+      > fill_reg(t1,-,0,1)
+      < fill_reg(t1,-,0,1)
+    < add_to_free_list(t1)
+@ add_to_free_list
+  gp-free t6 t7 t8 t9 t0 t1
+    > add_to_free_list(t2)
+      > fill_reg(t2,-,0,1)
+      < fill_reg(t2,-,0,1)
+    < add_to_free_list(t2)
+@ add_to_free_list
+  gp-free t6 t7 t8 t9 t0 t1 t2
+    > add_to_free_list(t3)
+      > fill_reg(t3,-,0,1)
+      < fill_reg(t3,-,0,1)
+    < add_to_free_list(t3)
+@ add_to_free_list
+  gp-free t6 t7 t8 t9 t0 t1 t2 t3
+    > add_to_free_list(t4)
+      > fill_reg(t4,-,0,1)
+      < fill_reg(t4,-,0,1)
+    < add_to_free_list(t4)
+@ add_to_free_list
+  gp-free t6 t7 t8 t9 t0 t1 t2 t3 t4
+    > add_to_free_list(t5)
+      > fill_reg(t5,-,0,1)
+      < fill_reg(t5,-,0,1)
+    < add_to_free_list(t5)
+@ add_to_free_list
+  gp-free t6 t7 t8 t9 t0 t1 t2 t3 t4 t5
+@ (unwrapped)
+  fp-free
+    > add_to_fp_free_list(f4,0)
+      > fill_reg(f4,-,0,0)
+      < fill_reg(f4,-,0,0)
+    < add_to_fp_free_list(f4,0)
+@ add_to_fp_free_list
+  fp-free f4
+    > add_to_fp_free_list(f6,0)
+      > fill_reg(f6,-,0,0)
+      < fill_reg(f6,-,0,0)
+    < add_to_fp_free_list(f6,0)
+@ add_to_fp_free_list
+  fp-free f4 f6
+    > add_to_fp_free_list(f8,0)
+      > fill_reg(f8,-,0,0)
+      < fill_reg(f8,-,0,0)
+    < add_to_fp_free_list(f8,0)
+@ add_to_fp_free_list
+  fp-free f4 f6 f8
+    > add_to_fp_free_list(f10,0)
+      > fill_reg(f10,-,0,0)
+      < fill_reg(f10,-,0,0)
+    < add_to_fp_free_list(f10,0)
+@ add_to_fp_free_list
+  fp-free f4 f6 f8 f10
+    > add_to_fp_free_list(f16,0)
+      > fill_reg(f16,-,0,0)
+      < fill_reg(f16,-,0,0)
+    < add_to_fp_free_list(f16,0)
+@ add_to_fp_free_list
+  fp-free f4 f6 f8 f10 f16
+    > add_to_fp_free_list(f18,0)
+      > fill_reg(f18,-,0,0)
+      < fill_reg(f18,-,0,0)
+    < add_to_fp_free_list(f18,0)
+@ add_to_fp_free_list
+  fp-free f4 f6 f8 f10 f16 f18
+  < init_regs()
+  > save_i_ptrs()
+  < save_i_ptrs()
+  > remove_from_free_list(v0)
+    > fill_reg(v0,-,0,1)
+    < fill_reg(v0,-,0,1)
+  < remove_from_free_list(v0)
+  > remove_from_free_list(v1)
+    > fill_reg(v1,-,0,1)
+    < fill_reg(v1,-,0,1)
+  < remove_from_free_list(v1)
+    > get_reg1(a0,#42:lod/RA[9,4],1)
+    < get_reg1(a0,#42:lod/RA[9,4],1)
+  < eval(#42:lod/RA[9,4],r72)
+  > free_reg(a0)
+    > fill_reg(a0,-,0,1)
+    < fill_reg(a0,-,0,1)
+  < free_reg(a0)
+@ (unwrapped)
+  I 17 sw form=0 a0 sp zero imm=24 sym=0
+    > get_reg1(a1,#44:lod/RJ[9,4],1)
+    < get_reg1(a1,#44:lod/RJ[9,4],1)
+  < eval(#44:lod/RJ[9,4],r72)
+  > free_reg(a1)
+    > fill_reg(a1,-,0,1)
+    < fill_reg(a1,-,0,1)
+  < free_reg(a1)
+@ (unwrapped)
+  I 18 sw form=0 a1 sp zero imm=28 sym=0
+  D 19 form=28 op=0 sym=0 value=11
+  D 20 form=29 op=0 sym=10 value=0
+  D 21 form=28 op=0 sym=0 value=13
+    > get_reg(a0,#51:lod/PA[9,4],1)
+      > fill_reg(a0,#51:lod/PA[9,4],1,1)
+      < fill_reg(a0,#51:lod/PA[9,4],1,1)
+    < get_reg(a0,#51:lod/PA[9,4],1)
+  < eval(#51:lod/PA[9,4],a0)
+@ eval
+  I 22 lw form=0 a0 sp zero imm=24 sym=0
+  > free_reg(a0)
+    > fill_reg(a0,-,0,1)
+    < fill_reg(a0,-,0,1)
+  < free_reg(a0)
+@ (unwrapped)
+  D 23 form=53 op=0 sym=0 value=0
+  I 24 jal form=6 r72 r72 zero imm=0 sym=11
+    > get_reg(a0,#55:lda/SA[3,4],1)
+      > fill_reg(a0,#55:lda/SA[3,4],1,1)
+      < fill_reg(a0,#55:lda/SA[3,4],1,1)
+    < get_reg(a0,#55:lda/SA[3,4],1)
+  < eval(#55:lda/SA[3,4],a0)
+@ eval
+  I 25 la form=1 a0 r72 zero imm=0 sym=3
+  > free_reg(a0)
+    > fill_reg(a0,-,0,1)
+    < fill_reg(a0,-,0,1)
+  < free_reg(a0)
+@ (unwrapped)
+  D 26 form=28 op=0 sym=0 value=14
+  D 27 form=48 op=58 sym=0 value=0
+      > get_reg1(a0,#59:lod/RA[0,4],1)
+      < get_reg1(a0,#59:lod/RA[0,4],1)
+    < eval(#59:lod/RA[0,4],r72)
+    > free_reg(a0)
+      > fill_reg(a0,-,0,1)
+      < fill_reg(a0,-,0,1)
+    < free_reg(a0)
+    > get_reg(v1,#60:ilod/RJ[0,4],1)
+      > fill_reg(v1,#60:ilod/RJ[0,4],1,1)
+      < fill_reg(v1,#60:ilod/RJ[0,4],1,1)
+    < get_reg(v1,#60:ilod/RJ[0,4],1)
+  < eval(#60:ilod/RJ[0,4],v1)
+@ eval
+  I 28 lw form=0 v1 a0 zero imm=0 sym=0
+  > free_reg(v1)
+    > fill_reg(v1,-,0,1)
+    < fill_reg(v1,-,0,1)
+  < free_reg(v1)
+@ (unwrapped)
+  D 29 form=28 op=0 sym=0 value=15
+    > get_free_reg(#65:lod/PJ[9,4],1)
+      > get_one_free_reg(#65:lod/PJ[9,4],1)
+@ (unwrapped)
+  gp-free t7 t8 t9 t0 t1 t2 t3 t4 t5
+  gp-used t6
+        > fill_reg(t6,#65:lod/PJ[9,4],1,1)
+        < fill_reg(t6,#65:lod/PJ[9,4],1,1)
+      < get_one_free_reg(#65:lod/PJ[9,4],1) = t6
+    < get_free_reg(#65:lod/PJ[9,4],1) = t6
+  < eval(#65:lod/PJ[9,4],r72)
+@ eval
+  I 30 lw form=0 t6 sp zero imm=28 sym=0
+    > get_free_reg(#63:lod/PA[9,4],1)
+      > get_one_free_reg(#63:lod/PA[9,4],1)
+@ (unwrapped)
+  gp-free t8 t9 t0 t1 t2 t3 t4 t5
+  gp-used t6 t7
+        > fill_reg(t7,#63:lod/PA[9,4],1,1)
+        < fill_reg(t7,#63:lod/PA[9,4],1,1)
+      < get_one_free_reg(#63:lod/PA[9,4],1) = t7
+    < get_free_reg(#63:lod/PA[9,4],1) = t7
+  < eval(#63:lod/PA[9,4],r72)
+@ eval
+  I 31 lw form=0 t7 sp zero imm=24 sym=0
+  > free_reg(t6)
+@ (unwrapped)
+  gp-free t8 t9 t0 t1 t2 t3 t4 t5 t6
+  gp-used t7
+    > fill_reg(t6,-,0,1)
+    < fill_reg(t6,-,0,1)
+  < free_reg(t6)
+  > free_reg(t7)
+@ (unwrapped)
+  gp-free t8 t9 t0 t1 t2 t3 t4 t5 t6 t7
+  gp-used
+    > fill_reg(t7,-,0,1)
+    < fill_reg(t7,-,0,1)
+  < free_reg(t7)
+@ (unwrapped)
+  I 32 sw form=0 t6 t7 zero imm=0 sym=0
+  D 33 form=28 op=0 sym=0 value=16
+        > get_reg1(a0,#69:lod/RA[0,4],1)
+        < get_reg1(a0,#69:lod/RA[0,4],1)
+      < eval(#69:lod/RA[0,4],r72)
+      > free_reg(a0)
+        > fill_reg(a0,-,0,1)
+        < fill_reg(a0,-,0,1)
+      < free_reg(a0)
+      > get_free_reg(#70:ilod/RJ[0,4],1)
+        > get_one_free_reg(#70:ilod/RJ[0,4],1)
+@ (unwrapped)
+  gp-free t9 t0 t1 t2 t3 t4 t5 t6 t7
+  gp-used t8
+          > fill_reg(t8,#70:ilod/RJ[0,4],1,1)
+          < fill_reg(t8,#70:ilod/RJ[0,4],1,1)
+        < get_one_free_reg(#70:ilod/RJ[0,4],1) = t8
+      < get_free_reg(#70:ilod/RJ[0,4],1) = t8
+    < eval(#70:ilod/RJ[0,4],r72)
+@ eval
+  I 34 lw form=0 t8 a0 zero imm=0 sym=0
+      > get_reg1(v1,#68:lod/RJ[0,4],1)
+      < get_reg1(v1,#68:lod/RJ[0,4],1)
+    < eval(#68:lod/RJ[0,4],r72)
+    > free_reg(v1)
+      > fill_reg(v1,-,0,1)
+      < fill_reg(v1,-,0,1)
+    < free_reg(v1)
+    > free_reg(t8)
+@ (unwrapped)
+  gp-free t9 t0 t1 t2 t3 t4 t5 t6 t7 t8
+  gp-used
+      > fill_reg(t8,-,0,1)
+      < fill_reg(t8,-,0,1)
+    < free_reg(t8)
+    > get_reg(v0,#71:add/RJ[0,4],1)
+      > fill_reg(v0,#71:add/RJ[0,4],1,1)
+      < fill_reg(v0,#71:add/RJ[0,4],1,1)
+    < get_reg(v0,#71:add/RJ[0,4],1)
+  < eval(#71:add/RJ[0,4],v0)
+@ eval
+  I 35 addu form=3 v0 v1 t8 imm=0 sym=0
+  > free_reg(v0)
+    > fill_reg(v0,-,0,1)
+    < fill_reg(v0,-,0,1)
+  < free_reg(v0)
+< eval(#34:loc/ZA[11,0],r72)
+@ eval
+  D 36 form=30 op=0 sym=12 value=0
+  D 37 form=53 op=0 sym=0 value=4095
+  I 38 lw form=0 ra sp zero imm=20 sym=0
+  I 39 addu form=2 sp r72 zero imm=24 sym=0
+  I 40 j form=7 ra r72 zero imm=0 sym=0
+  D 41 form=24 op=0 sym=13 value=0
+> output_inst_bin(268636168,25,269676152,11)
+< output_inst_bin(268636168,25,269676152,11)
+F 25
+> build_tree(0)
+L 34 10151fb8 ZA
+L 35 10151f70 ZJ
+L 36 10151f28 ZA
+L 37 10151ee0 ZM
+L 38 10151e98 PA
+L 39 10151e50 PJ
+L 40 10151e08 ZA
+L 41 10151dc0 ZA
+L 42 10151d78 RA
+L 43 10151d30 PA
+L 44 10151ce8 RJ
+L 45 10151ca0 PJ
+L 46 10151c58 PJ
+L 47 10151c10 PJ
+L 48 10151bc8 PJ
+L 49 10151b80 PJ
+L 50 10151b38 PA
+L 51 10151af0 PA
+L 52 10151aa8 RA
+L 53 10151a60 PA
+L 54 10151a18 ZP
+L 55 101519d0 SA
+L 56 10151988 RA
+L 57 10151940 SA
+L 58 101518f8 SC
+L 59 101518b0 RA
+L 60 10151868 RJ
+L 61 10151820 RJ
+L 62 101517d8 RJ
+L 63 10151790 PA
+L 64 10151748 PJ
+L 65 10151700 PJ
+L 66 101516b8 PJ
+L 67 10151670 PJ
+L 68 10151628 RJ
+L 69 101515e0 RA
+L 70 10151598 RJ
+L 71 10151550 RJ
+L 72 10151508 RJ
+L 73 101514c0 ZA
+L 74 10151478 RJ
+L 75 10151430 MJ
+L 76 101513e8 PJ
+L 77 101513a0 ZA
+L 78 10151358 TA
+N 79 10151fb8 ZA
+  < new_tree() = #79:nop/ZA[11,0]
+N 80 10151f70 ZJ
+  < new_tree() = #80:nop/ZJ[9,0]
+N 81 10151f28 ZA
+  < new_tree() = #81:nop/ZA[5,0]
+N 82 10151ee0 ZM
+  < new_tree() = #82:nop/ZM[0,0]
+N 83 10151e98 PA
+  < new_tree() = #83:nop/PA[9,4]
+N 84 10151e50 PJ
+  < new_tree() = #84:nop/PJ[9,4]
+N 85 10151e08 ZA
+  < new_tree() = #85:nop/ZA[1,6]
+N 86 10151dc0 ZA
+  < new_tree() = #86:nop/ZA[3,4]
+N 87 10151d78 RA
+  < new_tree() = #87:nop/RA[9,4]
+N 88 10151d30 PA
+  < new_tree() = #88:nop/PA[9,4]
+N 89 10151ce8 RJ
+  < new_tree() = #89:nop/RJ[9,4]
+N 90 10151ca0 PJ
+  < new_tree() = #90:nop/PJ[9,4]
+N 91 10151c58 PJ
+  < new_tree() = #91:nop/PJ[11,4]
+N 92 10151c10 PJ
+  < new_tree() = #92:nop/PJ[10,4]
+N 93 10151bc8 PJ
+  < new_tree() = #93:nop/PJ[13,4]
+N 94 10151b80 PJ
+  < new_tree() = #94:nop/PJ[0,4]
+N 95 10151b38 PA
+  < new_tree() = #95:nop/PA[9,4]
+N 96 10151af0 PA
+  < new_tree() = #96:nop/PA[9,4]
+N 97 10151aa8 RA
+  < new_tree() = #97:nop/RA[0,4]
+N 98 10151a60 PA
+  < new_tree() = #98:nop/PA[0,4]
+N 99 10151a18 ZP
+  < new_tree() = #99:nop/ZP[11,16777220]
+N 100 101519d0 SA
+  < new_tree() = #100:nop/SA[3,4]
+N 101 10151988 RA
+  < new_tree() = #101:nop/RA[8,4]
+N 102 10151940 SA
+  < new_tree() = #102:nop/SA[14,4]
+N 103 101518f8 SC
+  < new_tree() = #103:nop/SC[29,4]
+N 104 101518b0 RA
+  < new_tree() = #104:nop/RA[0,4]
+N 105 10151868 RJ
+  < new_tree() = #105:nop/RJ[0,4]
+N 106 10151820 RJ
+  < new_tree() = #106:nop/RJ[0,4]
+N 107 101517d8 RJ
+  < new_tree() = #107:nop/RJ[15,4]
+N 108 10151790 PA
+  < new_tree() = #108:nop/PA[9,4]
+< build_tree(0) = #79:loc/ZA[19,0]
+> translate_tree(#79:loc/ZA[19,0])
+  < translate(#79:loc/ZA[19,0]) = #79:loc/ZA[19,0] <- - -
+  < translate(#80:ent/ZR[14,0]) = #80:ent/ZR[14,0] <- - -
+  < translate(#107:def/MR[16,0]) = #107:def/MR[16,0] <- - -
+  < translate(#106:def/PR[16,4]) = #106:def/PR[16,4] <- #83:pdef/PA[14,4] -
+  < translate(#82:comm/ZM[0,0]) = #82:comm/ZM[0,0] <- - -
+  < translate(#84:regs/ZA[1,6]) = #84:regs/ZA[1,6] <- - -
+  < translate(#85:regs/ZA[3,4]) = #85:regs/ZA[3,4] <- - -
+  < translate(#86:loc/ZA[19,4]) = #86:loc/ZA[19,4] <- - -
+  < translate(#87:bgnb/ZA[15,4]) = #87:bgnb/ZA[15,4] <- - -
+  < translate(#88:loc/ZA[20,4]) = #88:loc/ZA[20,4] <- - -
+          > load_cse(#89:lod/RA[0,4])
+          < load_cse(#89:lod/RA[0,4]) = 269819112
+        < translate(#89:lod/RA[0,4]) = #89:lod/RA[0,4] <- - -
+        < cse(#90:ilod/RR[16,4]) = #90:ilod/RR[16,4]
+      < translate(#90:ilod/RR[16,4]) = #90:ilod/RR[16,4] <- #89:lod/RA[0,4] -
+              > load_cse(#91:lod/RA[0,4])
+              < load_cse(#91:lod/RA[0,4]) = 269818968
+            < translate(#91:lod/RA[0,4]) = #91:lod/RA[0,4] <- - -
+            < cse(#92:ilod/RR[0,4]) = #92:ilod/RR[0,4]
+          < translate(#92:ilod/RR[0,4]) = #92:ilod/RR[0,4] <- #91:lod/RA[0,4] -
+              > load_cse(#93:lod/RA[0,4])
+              < load_cse(#93:lod/RA[0,4]) = 269818824
+            < translate(#93:lod/RA[0,4]) = #93:lod/RA[0,4] <- - -
+            < cse(#94:ilod/RR[4,4]) = #94:ilod/RR[4,4]
+          < translate(#94:ilod/RR[4,4]) = #94:ilod/RR[4,4] <- #93:lod/RA[0,4] -
+          < cse(#95:mpy/RR[4,4]) = #95:mpy/RR[4,4]
+        < translate(#95:mpy/RR[4,4]) = #95:mpy/RR[4,4] <- #92:ilod/RR[0,4] #94:ilod/RR[4,4]
+              > load_cse(#96:lod/RA[0,4])
+              < load_cse(#96:lod/RA[0,4]) = 269818608
+            < translate(#96:lod/RA[0,4]) = #96:lod/RA[0,4] <- - -
+            < cse(#97:ilod/RR[8,4]) = #97:ilod/RR[8,4]
+          < translate(#97:ilod/RR[8,4]) = #97:ilod/RR[8,4] <- #96:lod/RA[0,4] -
+              > load_cse(#98:lod/RA[0,4])
+              < load_cse(#98:lod/RA[0,4]) = 269818464
+            < translate(#98:lod/RA[0,4]) = #98:lod/RA[0,4] <- - -
+            < cse(#99:ilod/RR[12,4]) = #99:ilod/RR[12,4]
+          < translate(#99:ilod/RR[12,4]) = #99:ilod/RR[12,4] <- #98:lod/RA[0,4] -
+          < cse(#100:mpy/RR[12,4]) = #100:mpy/RR[12,4]
+        < translate(#100:mpy/RR[12,4]) = #100:mpy/RR[12,4] <- #97:ilod/RR[8,4] #99:ilod/RR[12,4]
+        < cse(#101:add/RR[12,4]) = #101:add/RR[12,4]
+      < translate(#101:add/RR[12,4]) = #101:add/RR[12,4] <- #95:mpy/RR[4,4] #100:mpy/RR[12,4]
+      < cse(#102:add/RR[12,4]) = #102:add/RR[12,4]
+    < translate(#102:add/RR[12,4]) = #102:add/RR[12,4] <- #90:ilod/RR[16,4] #101:add/RR[12,4]
+    > add_store(#103:str/RR[0,4])
+    < add_store(#103:str/RR[0,4])
+  < translate(#103:str/RR[0,4]) = #103:str/RR[0,4] <- #102:add/RR[12,4] -
+  < translate(#104:ujp/RA[0,4]) = #104:ujp/RA[0,4] <- - #81:lab/ZA[5,0]
+  < translate(#105:endb/RR[16,4]) = #105:endb/RR[16,4] <- - -
+  < translate(#81:lab/ZA[5,0]) = #81:lab/ZA[5,0] <- - -
+  < translate(#108:end/ZA[17,0]) = #108:end/ZA[17,0] <- - -
+< translate_tree(#79:loc/ZA[19,0]) = #79:loc/ZA[19,0]
+  > init_regs()
+@ (unwrapped)
+  gp-free
+  fp-free f4
+    > add_to_free_list(t6)
+      > fill_reg(t6,-,0,1)
+      < fill_reg(t6,-,0,1)
+    < add_to_free_list(t6)
+@ add_to_free_list
+  gp-free t6
+    > add_to_free_list(t7)
+      > fill_reg(t7,-,0,1)
+      < fill_reg(t7,-,0,1)
+    < add_to_free_list(t7)
+@ add_to_free_list
+  gp-free t6 t7
+    > add_to_free_list(t8)
+      > fill_reg(t8,-,0,1)
+      < fill_reg(t8,-,0,1)
+    < add_to_free_list(t8)
+@ add_to_free_list
+  gp-free t6 t7 t8
+    > add_to_free_list(t9)
+      > fill_reg(t9,-,0,1)
+      < fill_reg(t9,-,0,1)
+    < add_to_free_list(t9)
+@ add_to_free_list
+  gp-free t6 t7 t8 t9
+    > add_to_free_list(t0)
+      > fill_reg(t0,-,0,1)
+      < fill_reg(t0,-,0,1)
+    < add_to_free_list(t0)
+@ add_to_free_list
+  gp-free t6 t7 t8 t9 t0
+    > add_to_free_list(t1)
+      > fill_reg(t1,-,0,1)
+      < fill_reg(t1,-,0,1)
+    < add_to_free_list(t1)
+@ add_to_free_list
+  gp-free t6 t7 t8 t9 t0 t1
+    > add_to_free_list(t2)
+      > fill_reg(t2,-,0,1)
+      < fill_reg(t2,-,0,1)
+    < add_to_free_list(t2)
+@ add_to_free_list
+  gp-free t6 t7 t8 t9 t0 t1 t2
+    > add_to_free_list(t3)
+      > fill_reg(t3,-,0,1)
+      < fill_reg(t3,-,0,1)
+    < add_to_free_list(t3)
+@ add_to_free_list
+  gp-free t6 t7 t8 t9 t0 t1 t2 t3
+    > add_to_free_list(t4)
+      > fill_reg(t4,-,0,1)
+      < fill_reg(t4,-,0,1)
+    < add_to_free_list(t4)
+@ add_to_free_list
+  gp-free t6 t7 t8 t9 t0 t1 t2 t3 t4
+    > add_to_free_list(t5)
+      > fill_reg(t5,-,0,1)
+      < fill_reg(t5,-,0,1)
+    < add_to_free_list(t5)
+@ add_to_free_list
+  gp-free t6 t7 t8 t9 t0 t1 t2 t3 t4 t5
+@ (unwrapped)
+  fp-free
+    > add_to_fp_free_list(f4,0)
+      > fill_reg(f4,-,0,0)
+      < fill_reg(f4,-,0,0)
+    < add_to_fp_free_list(f4,0)
+@ add_to_fp_free_list
+  fp-free f4
+    > add_to_fp_free_list(f6,0)
+      > fill_reg(f6,-,0,0)
+      < fill_reg(f6,-,0,0)
+    < add_to_fp_free_list(f6,0)
+@ add_to_fp_free_list
+  fp-free f4 f6
+    > add_to_fp_free_list(f8,0)
+      > fill_reg(f8,-,0,0)
+      < fill_reg(f8,-,0,0)
+    < add_to_fp_free_list(f8,0)
+@ add_to_fp_free_list
+  fp-free f4 f6 f8
+    > add_to_fp_free_list(f10,0)
+      > fill_reg(f10,-,0,0)
+      < fill_reg(f10,-,0,0)
+    < add_to_fp_free_list(f10,0)
+@ add_to_fp_free_list
+  fp-free f4 f6 f8 f10
+    > add_to_fp_free_list(f16,0)
+      > fill_reg(f16,-,0,0)
+      < fill_reg(f16,-,0,0)
+    < add_to_fp_free_list(f16,0)
+@ add_to_fp_free_list
+  fp-free f4 f6 f8 f10 f16
+    > add_to_fp_free_list(f18,0)
+      > fill_reg(f18,-,0,0)
+      < fill_reg(f18,-,0,0)
+    < add_to_fp_free_list(f18,0)
+@ add_to_fp_free_list
+  fp-free f4 f6 f8 f10 f16 f18
+  < init_regs()
+  > save_i_ptrs()
+  < save_i_ptrs()
+  > remove_from_free_list(v0)
+    > fill_reg(v0,-,0,1)
+    < fill_reg(v0,-,0,1)
+  < remove_from_free_list(v0)
+  > remove_from_free_list(v1)
+    > fill_reg(v1,-,0,1)
+    < fill_reg(v1,-,0,1)
+  < remove_from_free_list(v1)
+@ (unwrapped)
+  D 42 form=28 op=0 sym=0 value=19
+  D 43 form=29 op=0 sym=15 value=0
+  D 44 form=28 op=0 sym=0 value=20
+            > get_reg1(a0,#91:lod/RA[0,4],1)
+            < get_reg1(a0,#91:lod/RA[0,4],1)
+          < eval(#91:lod/RA[0,4],r72)
+          > free_reg(a0)
+            > fill_reg(a0,-,0,1)
+            < fill_reg(a0,-,0,1)
+          < free_reg(a0)
+          > get_free_fp_reg(#92:ilod/RR[0,4],2,1)
+@ (unwrapped)
+  fp-free f6 f8 f10 f16 f18
+  fp-used f4
+            > fill_reg(f4,#92:ilod/RR[0,4],1,2)
+            < fill_reg(f4,#92:ilod/RR[0,4],1,2)
+          < get_free_fp_reg(#92:ilod/RR[0,4],2,1) = f4
+        < eval(#92:ilod/RR[0,4],r72)
+@ eval
+  I 45 l.s form=0 f4 a0 zero imm=0 sym=0
+            > get_reg1(a0,#93:lod/RA[0,4],1)
+            < get_reg1(a0,#93:lod/RA[0,4],1)
+          < eval(#93:lod/RA[0,4],r72)
+          > free_reg(a0)
+            > fill_reg(a0,-,0,1)
+            < fill_reg(a0,-,0,1)
+          < free_reg(a0)
+          > get_free_fp_reg(#94:ilod/RR[4,4],2,1)
+@ (unwrapped)
+  fp-free f8 f10 f16 f18
+  fp-used f4 f6
+            > fill_reg(f6,#94:ilod/RR[4,4],1,2)
+            < fill_reg(f6,#94:ilod/RR[4,4],1,2)
+          < get_free_fp_reg(#94:ilod/RR[4,4],2,1) = f6
+        < eval(#94:ilod/RR[4,4],r72)
+@ eval
+  I 46 l.s form=0 f6 a0 zero imm=4 sym=0
+        > free_fp_reg(f4,2)
+@ (unwrapped)
+  fp-free f8 f10 f16 f18 f4
+  fp-used f6
+          > fill_reg(f4,-,0,2)
+          < fill_reg(f4,-,0,2)
+        < free_fp_reg(f4,2)
+        > free_fp_reg(f6,2)
+@ (unwrapped)
+  fp-free f8 f10 f16 f18 f4 f6
+  fp-used
+          > fill_reg(f6,-,0,2)
+          < fill_reg(f6,-,0,2)
+        < free_fp_reg(f6,2)
+        > get_free_fp_reg(#95:mpy/RR[4,4],2,1)
+@ (unwrapped)
+  fp-free f10 f16 f18 f4 f6
+  fp-used f8
+          > fill_reg(f8,#95:mpy/RR[4,4],1,2)
+          < fill_reg(f8,#95:mpy/RR[4,4],1,2)
+        < get_free_fp_reg(#95:mpy/RR[4,4],2,1) = f8
+      < eval(#95:mpy/RR[4,4],r72)
+@ eval
+  I 47 mul.s form=3 f8 f4 f6 imm=0 sym=0
+            > get_reg1(a0,#96:lod/RA[0,4],1)
+            < get_reg1(a0,#96:lod/RA[0,4],1)
+          < eval(#96:lod/RA[0,4],r72)
+          > free_reg(a0)
+            > fill_reg(a0,-,0,1)
+            < fill_reg(a0,-,0,1)
+          < free_reg(a0)
+          > get_free_fp_reg(#97:ilod/RR[8,4],2,1)
+@ (unwrapped)
+  fp-free f16 f18 f4 f6
+  fp-used f8 f10
+            > fill_reg(f10,#97:ilod/RR[8,4],1,2)
+            < fill_reg(f10,#97:ilod/RR[8,4],1,2)
+          < get_free_fp_reg(#97:ilod/RR[8,4],2,1) = f10
+        < eval(#97:ilod/RR[8,4],r72)
+@ eval
+  I 48 l.s form=0 f10 a0 zero imm=8 sym=0
+            > get_reg1(a0,#98:lod/RA[0,4],1)
+            < get_reg1(a0,#98:lod/RA[0,4],1)
+          < eval(#98:lod/RA[0,4],r72)
+          > free_reg(a0)
+            > fill_reg(a0,-,0,1)
+            < fill_reg(a0,-,0,1)
+          < free_reg(a0)
+          > get_free_fp_reg(#99:ilod/RR[12,4],2,1)
+@ (unwrapped)
+  fp-free f18 f4 f6
+  fp-used f8 f10 f16
+            > fill_reg(f16,#99:ilod/RR[12,4],1,2)
+            < fill_reg(f16,#99:ilod/RR[12,4],1,2)
+          < get_free_fp_reg(#99:ilod/RR[12,4],2,1) = f16
+        < eval(#99:ilod/RR[12,4],r72)
+@ eval
+  I 49 l.s form=0 f16 a0 zero imm=12 sym=0
+        > free_fp_reg(f10,2)
+@ (unwrapped)
+  fp-free f18 f4 f6 f10
+  fp-used f8 f16
+          > fill_reg(f10,-,0,2)
+          < fill_reg(f10,-,0,2)
+        < free_fp_reg(f10,2)
+        > free_fp_reg(f16,2)
+@ (unwrapped)
+  fp-free f18 f4 f6 f10 f16
+  fp-used f8
+          > fill_reg(f16,-,0,2)
+          < fill_reg(f16,-,0,2)
+        < free_fp_reg(f16,2)
+        > get_free_fp_reg(#100:mpy/RR[12,4],2,1)
+@ (unwrapped)
+  fp-free f4 f6 f10 f16
+  fp-used f8 f18
+          > fill_reg(f18,#100:mpy/RR[12,4],1,2)
+          < fill_reg(f18,#100:mpy/RR[12,4],1,2)
+        < get_free_fp_reg(#100:mpy/RR[12,4],2,1) = f18
+      < eval(#100:mpy/RR[12,4],r72)
+@ eval
+  I 50 mul.s form=3 f18 f10 f16 imm=0 sym=0
+      > free_fp_reg(f8,2)
+@ (unwrapped)
+  fp-free f4 f6 f10 f16 f8
+  fp-used f18
+        > fill_reg(f8,-,0,2)
+        < fill_reg(f8,-,0,2)
+      < free_fp_reg(f8,2)
+      > free_fp_reg(f18,2)
+@ (unwrapped)
+  fp-free f4 f6 f10 f16 f8 f18
+  fp-used
+        > fill_reg(f18,-,0,2)
+        < fill_reg(f18,-,0,2)
+      < free_fp_reg(f18,2)
+      > get_free_fp_reg(#101:add/RR[12,4],2,1)
+@ (unwrapped)
+  fp-free f6 f10 f16 f8 f18
+  fp-used f4
+        > fill_reg(f4,#101:add/RR[12,4],1,2)
+        < fill_reg(f4,#101:add/RR[12,4],1,2)
+      < get_free_fp_reg(#101:add/RR[12,4],2,1) = f4
+    < eval(#101:add/RR[12,4],r72)
+@ eval
+  I 51 add.s form=3 f4 f8 f18 imm=0 sym=0
+        > get_reg1(a0,#89:lod/RA[0,4],1)
+        < get_reg1(a0,#89:lod/RA[0,4],1)
+      < eval(#89:lod/RA[0,4],r72)
+      > free_reg(a0)
+        > fill_reg(a0,-,0,1)
+        < fill_reg(a0,-,0,1)
+      < free_reg(a0)
+      > get_free_fp_reg(#90:ilod/RR[16,4],2,1)
+@ (unwrapped)
+  fp-free f10 f16 f8 f18
+  fp-used f4 f6
+        > fill_reg(f6,#90:ilod/RR[16,4],1,2)
+        < fill_reg(f6,#90:ilod/RR[16,4],1,2)
+      < get_free_fp_reg(#90:ilod/RR[16,4],2,1) = f6
+    < eval(#90:ilod/RR[16,4],r72)
+@ eval
+  I 52 l.s form=0 f6 a0 zero imm=16 sym=0
+    > free_fp_reg(f6,2)
+@ (unwrapped)
+  fp-free f10 f16 f8 f18 f6
+  fp-used f4
+      > fill_reg(f6,-,0,2)
+      < fill_reg(f6,-,0,2)
+    < free_fp_reg(f6,2)
+    > free_fp_reg(f4,2)
+@ (unwrapped)
+  fp-free f10 f16 f8 f18 f6 f4
+  fp-used
+      > fill_reg(f4,-,0,2)
+      < fill_reg(f4,-,0,2)
+    < free_fp_reg(f4,2)
+    > get_fp_reg(f0,#102:add/RR[12,4],2,1)
+      > fill_reg(f0,#102:add/RR[12,4],1,2)
+      < fill_reg(f0,#102:add/RR[12,4],1,2)
+    < get_fp_reg(f0,#102:add/RR[12,4],2,1)
+  < eval(#102:add/RR[12,4],f0)
+@ eval
+  I 53 add.s form=3 f0 f6 f4 imm=0 sym=0
+  > free_fp_reg(f0,2)
+    > fill_reg(f0,-,0,2)
+    < fill_reg(f0,-,0,2)
+  < free_fp_reg(f0,2)
+< eval(#79:loc/ZA[19,0],r72)
+@ eval
+  D 54 form=30 op=0 sym=16 value=0
+  D 55 form=53 op=0 sym=0 value=-1610608641
+  I 56 j form=7 ra r72 zero imm=0 sym=0
+  D 57 form=24 op=0 sym=17 value=0
+> output_inst_bin(268636168,16,269676152,8)
+< output_inst_bin(268636168,16,269676152,8)
+F 16
+> build_tree(0)
+L 79 10151fb8 ZA
+L 80 10151f70 ZR
+L 81 10151f28 ZA
+L 82 10151ee0 ZM
+L 83 10151e98 PA
+L 84 10151e50 ZA
+L 85 10151e08 ZA
+L 86 10151dc0 ZA
+L 87 10151d78 ZA
+L 88 10151d30 ZA
+L 89 10151ce8 RA
+L 90 10151ca0 RR
+L 91 10151c58 RA
+L 92 10151c10 RR
+L 93 10151bc8 RA
+L 94 10151b80 RR
+L 95 10151b38 RR
+L 96 10151af0 RA
+L 97 10151aa8 RR
+L 98 10151a60 RA
+L 99 10151a18 RR
+L 100 101519d0 RR
+L 101 10151988 RR
+L 102 10151940 RR
+L 103 101518f8 RR
+L 104 101518b0 RA
+L 105 10151868 RR
+L 106 10151820 PR
+L 107 101517d8 MR
+L 108 10151790 ZA
+N 109 10151fb8 ZA
+  < new_tree() = #109:nop/ZA[19,0]
+N 110 10151f70 ZR
+  < new_tree() = #110:nop/ZR[14,0]
+< build_tree(0) = -
+> output_inst_bin(268636168,0,269676152,4)
+< output_inst_bin(268636168,0,269676152,4)
+F 0
