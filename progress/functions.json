@@ -77755,8 +77755,8 @@
     {
       "deferred": {
         "candidate_preserved": true,
-        "current_score": 1361,
-        "reason": "Manual best valid CURRENT (1361), 2 revisions exhausted: corrected word callback accesses and per-path count reloads; remaining D_800DBEF0 address hoisting, saved-register allocation and LUI/load operands. Baseline byte accesses invalid; no permutation.",
+        "current_score": 1114,
+        "reason": "Restored Round-42 candidate from feature/p6-15114a1c@992cda7541 (scored 1114 in its own context). round-42 p6: CURRENT 1114, typed natural rewrite (R4 clean); left: reference reserves an extra saved register (s3) and orders callee-saved ranges differently (see build/us/manual-attempts/p6-15114A1C/LEDGER.md and shared notes p6-func_15114A1C.md)",
         "recorded_revision": "working-tree"
       },
       "overlay": "game",
