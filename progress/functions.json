@@ -85508,6 +85508,12 @@
       "symbol": "func_151CDB94"
     },
     {
+      "deferred": {
+        "candidate_preserved": true,
+        "current_score": 2650,
+        "reason": "Restored Round-42 candidate from feature/p2-151cde20@59704a2e06 (scored 2650 in its own context). CURRENT 2750 (was 4039), frame 0xc0 exact, second pass: no cur/next pointers (indexed accesses through an array-typed particle buffer give the base-first adds and the strength-reduced next pointer), owner local, int wrap flag. Left: gdl/prev s3/s2 swap, capacity load for the buffer-size argument lands in a2 instead of a temp (shifts every later temp by one), table index computed before the branch.",
+        "recorded_revision": "working-tree"
+      },
       "overlay": "game",
       "regions": {
         "us": {
