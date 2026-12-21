@@ -315,6 +315,11 @@ Both need their `deferred` records cleared, which drops a preserved candidate
 and is a maintainer decision. `func_150AE280` also needs `0x150AE2A0`
 registered as its own function first.
 
+Both are now classified: their placeholder candidates were dropped,
+`0x150AE2A0` was registered as `func_150AE2A0` and split from
+`func_150AE280`, and both are classified in
+[`func_150A43E0` and `func_150AE280`](game_handwritten_branch_out_routines.md).
+
 ## Reproduction
 
 ```sh

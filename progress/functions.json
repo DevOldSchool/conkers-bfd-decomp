@@ -91705,23 +91705,41 @@
       "symbol": "func_150ADAF0"
     },
     {
-      "deferred": {
-        "candidate_preserved": true,
-        "current_score": 5435,
-        "reason": "BLOCKED_TOOLING: registered span begins with stack restoration and branch to external .L150AE0AC, followed by padding and a second prologue; ordinary C cannot represent it and handwritten assembly is forbidden",
-        "recorded_revision": "working-tree"
+      "original_asm": {
+        "reason": "Reviewed handwritten routine: b .L150AE0AC at 0x150AE290 branches into func_150ADAF0 with $sp loaded from D_800D3858 in its delay slot; IDO does not branch out of a function.",
+        "recorded_revision": "working-tree",
+        "reference": "docs/evidence/boundaries/game/families/game_handwritten_branch_out_routines.md"
       },
       "overlay": "game",
       "regions": {
         "us": {
-          "size_bytes": 220,
-          "state": "raw_asm",
+          "evidence": {
+            "assembly_sha256": "629171a1be292b8376c860c88b7c03d48f218da88c079c6f9c673a99d4071283",
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "span_sha256": "e3aac85126d91401d0987cfd00eb9b2093c3bac332ea5b2be07565a51e9ead3a",
+            "verified_revision": "working-tree"
+          },
+          "size_bytes": 32,
+          "state": "original_asm",
           "symbol": "func_150AE280",
           "vram": "0x150AE280"
         }
       },
       "source": "src/game/game_DAFA0.c",
       "symbol": "func_150AE280"
+    },
+    {
+      "overlay": "game",
+      "regions": {
+        "us": {
+          "size_bytes": 188,
+          "state": "raw_asm",
+          "symbol": "func_150AE2A0",
+          "vram": "0x150AE2A0"
+        }
+      },
+      "source": "src/game/game_DAFA0.c",
+      "symbol": "func_150AE2A0"
     },
     {
       "overlay": "game",
@@ -93173,17 +93191,22 @@
       "symbol": "func_150A3FC4"
     },
     {
-      "deferred": {
-        "candidate_preserved": true,
-        "current_score": 7000,
-        "reason": "Skipped by user: registered span is handwritten cross-entry assembly and cannot be represented by the permitted manual C workflow; minimal temporary C body was compiled only to satisfy transactional defer requirements (CURRENT 7000)",
-        "recorded_revision": "working-tree"
+      "original_asm": {
+        "reason": "Reviewed handwritten routine: beqz to .L150A43D8 and beq to func_150A3F5C leave the span, j func_150A3BAC at 0x150A44E8 with no jr $ra, and reads the caller's $s0-$s7/$fp/$gp unsaved; not IDO output.",
+        "recorded_revision": "working-tree",
+        "reference": "docs/evidence/boundaries/game/families/game_handwritten_branch_out_routines.md"
       },
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "assembly_sha256": "bc1697b92f99dc7fe453b490f8acb1278c9839dfc1c7edab38aff41b0ce06415",
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "span_sha256": "221b93c712b016dbb383f60edd5d76bac2d7c5401d00379b9d9bcffdad7e84b0",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 272,
-          "state": "raw_asm",
+          "state": "original_asm",
           "symbol": "func_150A43E0",
           "vram": "0x150A43E0"
         }
