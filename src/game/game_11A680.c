@@ -54,7 +54,6 @@ void func_151EFEB8(void *, s32);
 extern f32 D_800A1590, D_800A1594, D_800A1598, D_800A159C;
 extern f32 D_800A15A0, D_800A15A4, D_800A15A8;
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_150ED298 CURRENT (15) */
 typedef struct {
     u8 pad_0[0x14];
     f32 field_14;
@@ -65,6 +64,7 @@ typedef struct {
     u8 pad_44[0x190];
     s32 field_1D4;
 } Game11A680PositionR42;
+#if 0 /* CONKER_DEFERRED_CANDIDATE func_150ED298 CURRENT (15) */
 f32 func_150ED298(Game11A680PositionR42 *arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5) {
     s32 transform;
     f32 dx;

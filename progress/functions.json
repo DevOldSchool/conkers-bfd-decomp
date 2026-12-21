@@ -54004,8 +54004,8 @@
     {
       "deferred": {
         "candidate_preserved": true,
-        "current_score": 6825,
-        "reason": "Best CURRENT 6825 after three comparisons and one missing-header compile repair; native SQRT.S and B8 frame restored, but matrix54 versus3C, output homes, scalar spills and control/register scheduling remain. Full64byte matrix and one-input cosine proved; no shared edits.",
+        "current_score": 15,
+        "reason": "Restored Round-42 candidate from feature/p2-150ed298-770f24@1c045d1a9a (scored 15 in its own context). hand round-42: CURRENT 15; only residual transform load in v0 vs ref v1 (3 register rows); literal pool needs rodata mapping; see build/us/manual-attempts/hm-150ed298/NOTES.md",
         "recorded_revision": "working-tree"
       },
       "overlay": "game",
