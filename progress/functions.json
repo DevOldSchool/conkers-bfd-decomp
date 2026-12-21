@@ -92406,8 +92406,8 @@
     {
       "deferred": {
         "candidate_preserved": true,
-        "current_score": 12830,
-        "reason": "round-37: callee func_151D9B8C prototype narrowed to u8/s16 (reference arg-home widths); dropped the now-redundant & 255 on arg2 so the parked candidate does not regress",
+        "current_score": 9215,
+        "reason": "CURRENT (9215), improved from 12830 by porting the matched sibling func_151B03B8: one packet struct for the angle block and params, u8 arg1, inline random calls and a for(;;) loop. The reference reloads its float constants inside the particle loop; every loop form tried hoists them into saved registers.",
         "recorded_revision": "working-tree"
       },
       "overlay": "game",
