@@ -698,45 +698,92 @@ void *func_15142CF0(void *, s32, s32, s32, s32, s32, s32, u8 *);
 f32 fabsf(f32);
 #pragma intrinsic(fabsf)
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_15168118 CURRENT (5698) */
-void *func_15168118(void *gdl, void *arg1, s16 arg2) {
-    f32 angle;
-    u8 sync;
-    Game1944C0Sprite sprite;
-    u8 blue;
-    s32 height;
-    u8 green;
-    u32 data;
-    u8 red;
-    s32 spanWidth;
-    s32 width;
-    Game1944C0Flags *flags;
-    u8 entry;
-    u8 mode;
+#if 0 /* CONKER_DEFERRED_CANDIDATE func_15168118 CURRENT (2294) */
+typedef struct Game1944C0MovingEffectR42 {
+    u8 pad00[0x10];
+    u8 *data;
+    s32 unk14;
+    s32 unk18;
+    s16 frame, step;
+    s16 x, y, z;
+    s16 vx, vz;
+    u8 pad2A[2];
+    u8 fx, fz, fy;
+    s8 callback;
+    s16 vy, gravity;
+    s16 scaleX, scaleY;
+    s16 lifetime;
+    s8 fade;
+    u8 pad3B;
+    u8 red, green, blue;
+    u8 alpha;
+    u8 env0, env1, env2;
+    u8 pad43;
+    u16 flags;
+    u8 pad46[2];
+    s8 endCallback;
+} Game1944C0MovingEffectR42;
+typedef struct Game1944C0EffectData {
     u32 texture;
+    u8 pad04[6];
+    u8 type;
+} Game1944C0EffectData;
+typedef struct Game1944C0DrawParams {
+    s16 x, y, z;
+    s16 scaleX, scaleY;
+    u8 padA[3];
+    u8 flags;
+} Game1944C0DrawParams;
+typedef struct Game1944C0View {
+    u8 pad000[0x380];
+    f32 yaw;
+    u8 pad384[4];
+    f32 pitch;
+    u8 pad38C[0x614];
+} Game1944C0View;
+void *func_15168118(void *gdl, Game1944C0MovingEffectR42 *arg1, s16 arg2) {
+    Game1944C0EffectData *data;
+    Game1944C0DrawParams params;
+    u32 texture;
+    u32 table;
+    u8 changed;
+    s32 scale;
+    f32 angle;
+    s32 base;
+    s32 clamped;
+    Game1944C0View *view;
+    s32 red;
+    s32 green;
+    s32 blue;
+    s32 alpha;
+    s32 cycle;
+    Game1944C0Flags *flags;
+    s32 type;
+    u8 mode;
+    u8 kind;
 
-    sprite.flip = 0;
-    if (((Game1944C0SpriteState *)arg1)->flags & 4) {
-        sprite.flip = 1;
+    params.flags = 0;
+    if (arg1->flags & 4) {
+        params.flags = 1;
     }
-    if (((Game1944C0SpriteState *)arg1)->flags & 8) {
-        sprite.flip |= 2;
+    if (arg1->flags & 8) {
+        params.flags |= 2;
     }
-    sync = 1;
-    data = ((Game1944C0SpriteState *)arg1)->resource->frames;
-    if (data < 0x10000000U) {
-        texture = data;
+    changed = 1;
+    data = (Game1944C0EffectData *)arg1->data;
+    table = data->texture;
+    if (table < 0x10000000U) {
+        texture = table;
     } else {
-        texture = ((u32 *)data)[((Game1944C0SpriteState *)arg1)->frame >> 8];
+        texture = ((u32 *)table)[arg1->frame >> 8];
     }
-    gdl = (void *)func_15142E24((s32)gdl, (s32)((Game1944C0SpriteState *)arg1)->resource, ((Game1944C0SpriteState *)arg1)->frame << 8, 2, 0x100, 0x100,
-                                texture, 5, (s32)&sprite, &sync, 3);
-    sprite.x = ((Game1944C0SpriteState *)arg1)->x;
-    sprite.y = ((Game1944C0SpriteState *)arg1)->y;
-    sprite.z = ((Game1944C0SpriteState *)arg1)->z;
-    width = ((Game1944C0SpriteState *)arg1)->width;
-    if (width < 0) {
-        angle = fabsf(*(f32 *)((u8 *)D_800DBFF0 + arg2 * 0x9A0 + 0x380) + (f32)(((Game1944C0SpriteState *)arg1)->angle & 0xFF) * 1.40625f);
+    gdl = (void *)func_15142E24((s32)gdl, (s32)data, arg1->frame << 8, 2, 0x100, 0x100, texture, 5, (s32)&params, &changed, 3);
+    params.x = arg1->x;
+    params.y = arg1->y;
+    params.z = arg1->z;
+    scale = arg1->scaleX;
+    if (scale < 0) {
+        angle = fabsf(((Game1944C0View *)D_800DBFF0)[arg2].yaw + (arg1->unk18 & 0xFF) * 1.40625f);
         while (angle >= 360.0f) {
             angle -= 360.0f;
         }
@@ -746,48 +793,57 @@ void *func_15168118(void *gdl, void *arg1, s16 arg2) {
         if (angle >= 90.0f) {
             angle = 180.0f - angle;
         }
-        width = width * angle * D_800A6CA0;
-        if (width < 0x400) {
-            width = 0x400;
+        scale = scale * angle * D_800A6CA0;
+        if (scale < 0x400) {
+            scale = 0x400;
         }
     }
-    sprite.width = width;
-    height = ((Game1944C0SpriteState *)arg1)->height;
-    if (height < 0) {
-        spanWidth = ((Game1944C0SpriteState *)arg1)->width < 0 ? 0 : ((Game1944C0SpriteState *)arg1)->width;
-        height = fabsf(*(f32 *)((u8 *)D_800DBFF0 + arg2 * 0x9A0 + 0x388)) * (spanWidth + height) * D_800A6CA4 - height;
+    params.scaleX = scale;
+    scale = arg1->scaleY;
+    if (scale < 0) {
+        view = &((Game1944C0View *)D_800DBFF0)[arg2];
+        base = arg1->scaleX;
+        clamped = (base < 0) ? 0 : base;
+        scale = fabsf(view->pitch) * (clamped + scale) * D_800A6CA4 - scale;
     }
-    sprite.height = height;
-    if (((Game1944C0SpriteState *)arg1)->flags & 0x100) {
-        mode = (u32)(((Game1944C0SpriteState *)arg1)->combine & 0xFFFF0000) >> 16;
-        entry = ((Game1944C0SpriteState *)arg1)->combine;
-        gdl = func_1513F4E4(func_15142B7C(gdl, 5, 0), mode, &sync);
-        flags = &D_800A4AC8[entry];
-        gdl = func_15142FBC(gdl, ((((Game1944C0SpriteState *)arg1)->flags & 0x200) ? 0x100000 : 0) | D_800D2C9C | 0x2CA0,
-                            flags->word1 | flags->word0 | 4, &sync);
-    } else if (((Game1944C0SpriteState *)arg1)->resource->type != 5) {
-        gdl = func_15142FBC(func_1513F4E4(gdl, 0xD, &sync), D_800D2C9C | 0x2CA0,
-                            D_800A4AC8[3].word0 | D_800A4AC8[3].word1 | 4, &sync);
-    } else if (((Game1944C0SpriteState *)arg1)->resource->type == 3) { /* unreachable, but the ROM tests it (bne v1, 3) */
-        gdl = func_15142FBC(func_1513F4E4(gdl, 0xE, &sync), D_800D2C9C | 0x2CA0,
-                            D_800A4AC8[3].word0 | D_800A4AC8[3].word1 | 4, &sync);
-    } else if (((Game1944C0SpriteState *)arg1)->flags & 0x10) {
-        gdl = func_15142FBC(func_1513F4E4(gdl, 0xD, &sync), D_800D2C9C | 0x2CA0,
-                            D_800A4AC8[18].word0 | D_800A4AC8[18].word1 | 4, &sync);
+    params.scaleY = scale;
+    if (arg1->flags & 0x100) {
+        kind = (arg1->unk14 & 0xFFFF0000) >> 16;
+        mode = arg1->unk14;
+        gdl = func_1513F4E4(func_15142B7C(gdl, 5, 0), kind, &changed);
+        cycle = (arg1->flags & 0x200) ? 0x100000 : 0;
+        flags = &D_800A4AC8[mode];
+        gdl = func_15142FBC(gdl, cycle | D_800D2C9C | 0x2000 | 0xC00 | 0x80 | 0x20, flags->word0 | flags->word1 | 4, &changed);
     } else {
-        gdl = func_15142FBC(func_1513F4E4(gdl, 0xF, &sync), D_800D2C9C | 0x100000 | 0x2CA0,
-                            D_800A4AC8[17].word0 | D_800A4AC8[17].word1 | 4, &sync);
+        type = ((Game1944C0EffectData *)arg1->data)->type;
+        if (type != 5) {
+            gdl = func_15142FBC(func_1513F4E4(gdl, 13, &changed), D_800D2C9C | 0x2000 | 0xC00 | 0x80 | 0x20,
+                                D_800A4AC8[3].word0 | D_800A4AC8[3].word1 | 4, &changed);
+        } else if (type == 3) {
+            gdl = func_15142FBC(func_1513F4E4(gdl, 14, &changed), D_800D2C9C | 0x2000 | 0xC00 | 0x80 | 0x20,
+                                D_800A4AC8[3].word0 | D_800A4AC8[3].word1 | 4, &changed);
+        } else if (arg1->flags & 0x10) {
+            gdl = func_15142FBC(func_1513F4E4(gdl, 13, &changed), D_800D2C9C | 0x2000 | 0xC00 | 0x80 | 0x20,
+                                D_800A4AC8[18].word0 | D_800A4AC8[18].word1 | 4, &changed);
+        } else {
+            gdl = func_15142FBC(func_1513F4E4(gdl, 15, &changed), 0x100000 | D_800D2C9C | 0x2000 | 0xC00 | 0x80 | 0x20,
+                                D_800A4AC8[17].word0 | D_800A4AC8[17].word1 | 4, &changed);
+        }
     }
-    gdl = func_15142CF0(gdl, 1, 0, ((Game1944C0SpriteState *)arg1)->prim[0], ((Game1944C0SpriteState *)arg1)->prim[1], ((Game1944C0SpriteState *)arg1)->prim[2], ((Game1944C0SpriteState *)arg1)->prim[3], &sync);
-    if (((Game1944C0SpriteState *)arg1)->flags & 1) {
-        red = ((Game1944C0SpriteState *)arg1)->env[0];
-        green = ((Game1944C0SpriteState *)arg1)->env[1];
-        blue = ((Game1944C0SpriteState *)arg1)->env[2];
-    } else if ((u8 *)((Game1944C0SpriteState *)arg1)->resource == D_800907FC) {
+    red = arg1->red;
+    green = arg1->green;
+    blue = arg1->blue;
+    alpha = arg1->alpha;
+    gdl = func_15142CF0(gdl, 1, 0, red, green, blue, alpha, &changed);
+    if (arg1->flags & 1) {
+        red = arg1->env0;
+        green = arg1->env1;
+        blue = arg1->env2;
+    } else if (D_800907FC == arg1->data) {
         red = 0x80;
         green = 0x80;
         blue = 0xFF;
-    } else if ((u8 *)((Game1944C0SpriteState *)arg1)->resource == D_8009053C) {
+    } else if (D_8009053C == arg1->data) {
         red = 0xFF;
         green = 0xFF;
         blue = 0xFF;
@@ -796,7 +852,7 @@ void *func_15168118(void *gdl, void *arg1, s16 arg2) {
         green = 0;
         blue = 0;
     }
-    return (void *)func_15095760(func_15142C10(gdl, red, green, blue, 0, &sync), &sprite.x);
+    return (void *)func_15095760(func_15142C10(gdl, red, green, blue, 0, &changed), &params.x);
 }
 #endif /* CONKER_DEFERRED_CANDIDATE func_15168118 */
 #pragma GLOBAL_ASM("asm/nonmatchings/game_1944C0/func_15168118.s")
@@ -1459,7 +1515,8 @@ void func_15169850(void *arg0, u8 arg1, s32 *arg2, u8 *arg3, u8 *arg4) {
  * inside D_8008CA4C and keep their extern.
  */
 void func_15167C58(s32, Game1944C0RenderInput *, s32);
-void *func_15168118(void *, void *, s16);
+struct Game1944C0MovingEffectR42;
+void *func_15168118(void *, struct Game1944C0MovingEffectR42 *, s16);
 /* Draw callbacks of other units: game_functions.h has no Gfx type. */
 Gfx *func_150C56A4(Gfx *, void *, s16);
 Gfx *func_150C8DB8(Gfx *, void *, s16);
