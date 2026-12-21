@@ -24,7 +24,7 @@ pre::::           0           0
  * *    0. 26 SECONDS IN Patchvectors OF f
  * *    0.  7 SECONDS IN COPY PROPAGATION OF f
  * *    0.  3 SECONDS IN REMOVAL OF REDUNDANT STORES OF f
- index      bit kind    op      l      r  
+ index      bit kind    op      l      r
 { 944|0}      0 isvar   M    3    -8vreg
 """           1
 { 166|0}      2 isop    ustr{ 944|0} {   0|0}
@@ -34,26 +34,26 @@ pre::::           0           0
 { 541|0}      6 isvar   P    3     4vreg
 """           7
 { 555|0}      8 isop    ugeq{ 541|0} {   1|0}
-{1162|0}      9 isop    ucg1{ 541|0} 
+{1162|0}      9 isop    ucg1{ 541|0}
 { 477|0}     10 isvar   P    3     0vreg
 """          11
 { 689|0}     12 isop    umpy{1008|0} {   4|0}
 { 343|0}     13 isop    uixa{ 477|0} { 689|0}
-{1118|0}     14 isop    uilod{ 343|0} 
+{1118|0}     14 isop    uilod{ 343|0}
 { 880|0}     15 isvar   M    3   -12vreg
 """          16
 {1485|0}     17 isvar   R    0     2vreg
 """          18
 {1217|0}     19 isop    ustr{ 880|0} {1485|0}
-{1118|1}     20 isop    uilod{ 343|0} 
+{1118|1}     20 isop    uilod{ 343|0}
 { 319|0}     21 isop    umpy{1485|0} {1118|1}
 { 140|0}     22 isop    uadd{ 944|0} { 319|0}
 { 662|0}     23 isop    ustr{ 944|0} { 140|0}
 { 486|0}     24 isop    uadd{1008|0} {   1|0}
 {1571|0}     25 isop    ustr{1008|0} { 486|0}
 { 292|0}     26 isop    ules{1008|0} { 541|0}
-{ 483|0}     27 isop    ucg1{1008|0} 
-{1168|0}     28 isop    ucg1{ 541|0} 
+{ 483|0}     27 isop    ucg1{1008|0}
+{1168|0}     28 isop    ucg1{ 541|0}
 { 834|0}     29 isop    uadd{ 944|0} { 541|0}
 {1335|0}     30 isop    ustr{1485|0} { 834|0}
 {  33|0}     31 isop    uneq{1008|0} { 541|0}
