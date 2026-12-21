@@ -997,7 +997,6 @@ void func_10004074(s32);
 extern s32 D_800DBEF8;
 extern s32 D_800DBEFC;
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_15114A1C CURRENT (1114) */
 typedef struct Game13F9D0SoundSlot {
     u8 pad0[0x4E];
     u8 mode;
@@ -1006,6 +1005,7 @@ typedef struct Game13F9D0SoundSlot {
     u8 flags70;
     u8 pad71[0x2F];
 } Game13F9D0SoundSlot;
+#if 0 /* CONKER_DEFERRED_CANDIDATE func_15114A1C CURRENT (1114) */
 void func_15114A1C(void) {
     s32 i;
     s32 handle;
