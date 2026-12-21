@@ -37429,6 +37429,12 @@
       "symbol": "func_1517F9F4"
     },
     {
+      "deferred": {
+        "candidate_preserved": true,
+        "current_score": 18384,
+        "reason": "Restored Round-42 candidate from feature/p7-1517fb9c@6bf028c28c (scored 18384 in its own context). Round-42 group C1 first attempt: four gSPScisTextureRectangle quadrants (unit now includes PR/gbi.h with F3DEX_GBI_2) CURRENT (18384), frame 0xE0 vs 0xD8 with the u16 scale local (21581 at frame 0xD8 without it). Reference keeps x0 in memory (0x54) and computes the float->u16 scale per rectangle with -scale/scale stored at 0x30/0x34. Variants: build/us/manual-attempts/p7-1517fb9c.",
+        "recorded_revision": "working-tree"
+      },
       "overlay": "game",
       "regions": {
         "us": {
