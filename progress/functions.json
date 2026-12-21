@@ -31308,8 +31308,8 @@
     {
       "deferred": {
         "candidate_preserved": true,
-        "current_score": 70293,
-        "reason": "Restored Round-42 candidate from feature/p10-150918ec@f3290b86ef (scored 76596 in its own context). p10 HH5: 76808 -> 76596. 0xFC words as gDPSetCombineMode(G_CC_PRIMITIVE, G_CC_PRIMITIVE) and two gDPSetCombineLERP (TEXEL0 x ENVIRONMENT both cycles; 1 x ENVIRONMENT then COMBINED with PRIMITIVE alpha); names for the marker loop. Left: 0xEF SetOtherMode words (macro form scored worse), remaining m2c names, loop shapes, D_800873B0 ownership, jump-table rodata.",
+        "current_score": 48668,
+        "reason": "Score-reduction pass (70293 -> 48668): declaration order and block-scoped temporaries give the reference 0x278 frame and slot homes; display-list parameter used as the cursor, D_80087270[player] indexed directly, one s32 player counter, s3 temporaries merged as in the ROM registers, single D_800E0BD8->unk20[idx] dereference, gDPSetOtherMode/gDPFillRectangle for the raw 0xEF/0xF6 words, marker initialised before the minimap loop; generic m2c locals are shared across sections where the reference registers coincide; residual is register pressure in the first two per-player loops (0xF5180000 kept in a saved register, var_s2 in t0)",
         "recorded_revision": "working-tree"
       },
       "overlay": "game",
