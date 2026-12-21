@@ -7,7 +7,6 @@
  *
  * TODO: Implement these source-unit functions:
  * - func_1506E46C
- * - func_15072B44
  * - func_1507490C
  *
  * Unmatched members use generated GLOBAL_ASM placeholders below.
@@ -3828,7 +3827,6 @@ void func_15072A7C(void) {
 void func_15072AF8(void) {
     func_1505E650(D_800D154C, (*(u16 *)((u8 *)D_800D154C + 0x84) + 1) & 0xFFFF, 1.0f, 6.0f, 0.0f, 0.0f, 0);
 }
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_15072B44 CURRENT (120) */
 void func_15072B44(void) {
     s32 model;
     s32 next;
@@ -3917,8 +3915,6 @@ void func_15072B44(void) {
         func_1505E650(D_800D154C, next & 0xFFFF, 1.0f, 4.0f, 0.0f, 0.0f, 0);
     }
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_15072B44 */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_981E0/func_15072B44.s")
 void func_15072DA0(void) {
     *(u16 *)((u8 *)D_800D154C + 0x2F8) = (u16) (*(u16 *)((u8 *)D_800D154C + 0x2F8) & 0xFFF8);
     *(u16 *)((u8 *)D_800D154C + 0x2F8) = (u16) (*(u16 *)((u8 *)D_800D154C + 0x2F8) | D_800D1580);

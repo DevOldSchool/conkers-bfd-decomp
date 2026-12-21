@@ -280,3 +280,15 @@ in its bound branch's delay slot: like a store, it writes no general register th
 With these the object rodata becomes 0x2C0 bytes (0x2BC of payload plus alignment) in nine sections:
 `.rodata.981e0_0` (0x44), `.rodata.981e0_44` (0x8), `.rodata.981e0_4c` (0x40), and the six existing ranges renamed by
 their new offsets (`_8c`, `_9c`, `_e4`, `_f8`, `_130`, `_23c`; addresses unchanged).
+
+## func_15072B44 jump tables
+
+`func_15072B44` switches twice on the actor model, so as C it emits two tables after the existing pool, at object
+rodata `0x2BC..0x3FF`. ROM words, 81 of 81 equal to the compiled object's targets relative to the function:
+
+- `0x80099F50..0x80099F67`: 6 entries (cases `0x26F..0x274`), dispatched at object `.text` `0x7E58`/`0x7E60`
+  (ROM `0x15072B88`/`0x15072B90`).
+- `0x80099F68..0x8009A093`: 75 entries, dispatched at `.text` `0x7EC0`/`0x7EC8` (ROM `0x15072BF0`/`0x15072BF8`).
+
+The object rodata becomes 0x400 bytes with no alignment padding, in eleven sections; the nine earlier ranges are
+unchanged. The words `0x80099F2C..0x80099F4F` are not part of this mapping.

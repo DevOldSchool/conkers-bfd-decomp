@@ -44,6 +44,9 @@ SECTIONS
     .game_rodata_981e0_f8 0x80099D54 (INFO) : SUBALIGN(4) { *game_981E0.o(.rodata.981e0_f8) }
     .game_rodata_981e0_130 0x80099D8C (INFO) : SUBALIGN(4) { *game_981E0.o(.rodata.981e0_130) }
     .game_rodata_981e0_23c 0x80099EAC (INFO) : SUBALIGN(4) { *game_981E0.o(.rodata.981e0_23c) }
+    /* func_15072B44 jump tables: docs/evidence/data-layout/game_981e0_constructor_literal_pool.md. */
+    .game_rodata_981e0_2bc 0x80099F50 (INFO) : SUBALIGN(4) { *game_981E0.o(.rodata.981e0_2bc) }
+    .game_rodata_981e0_2d4 0x80099F68 (INFO) : SUBALIGN(4) { *game_981E0.o(.rodata.981e0_2d4) }
     /* ROM-verified constant: docs/evidence/data-layout/game_10bc70_float_constant.md. */
     .game_rodata_10bc70 0x800A0D5C (INFO) : SUBALIGN(4)
     {
@@ -1255,6 +1258,8 @@ __game_rodata_981e0_e4_base = ADDR(.game_rodata_981e0_e4) - 0xE4;
 __game_rodata_981e0_f8_base = ADDR(.game_rodata_981e0_f8) - 0xF8;
 __game_rodata_981e0_130_base = ADDR(.game_rodata_981e0_130) - 0x130;
 __game_rodata_981e0_23c_base = ADDR(.game_rodata_981e0_23c) - 0x23C;
+__game_rodata_981e0_2bc_base = ADDR(.game_rodata_981e0_2bc) - 0x2BC;
+__game_rodata_981e0_2d4_base = ADDR(.game_rodata_981e0_2d4) - 0x2D4;
 __game_rodata_131f30_0_base = ADDR(.game_rodata_131f30_0);
 __game_rodata_131f30_c_base = ADDR(.game_rodata_131f30_c) - 0xC;
 __game_rodata_173d40_0_base = ADDR(.game_rodata_173d40_0);
@@ -1449,6 +1454,8 @@ ASSERT(SIZEOF(.game_rodata_981e0_e4) == 0x14, "game_981E0 func_1506CE6C trailing
 ASSERT(SIZEOF(.game_rodata_981e0_f8) == 0x38, "game_981E0 func_1506DE84 table extent changed")
 ASSERT(SIZEOF(.game_rodata_981e0_130) == 0x10C, "game_981E0 leading and constructor literal extent changed")
 ASSERT(SIZEOF(.game_rodata_981e0_23c) == 0x80, "game_981E0 func_15070898 literal extent changed")
+ASSERT(SIZEOF(.game_rodata_981e0_2bc) == 0x18, "game_981E0 func_15072B44 first table extent changed")
+ASSERT(SIZEOF(.game_rodata_981e0_2d4) == 0x12C, "game_981E0 func_15072B44 second table extent changed")
 
 ASSERT(SIZEOF(.game_rodata_entrypoint) == 0x14, "entrypoint table extent changed")
 ASSERT(SIZEOF(.game_rodata_2df70) == 0xA0, "game_2DF70 func_15000AD0 table extent changed")

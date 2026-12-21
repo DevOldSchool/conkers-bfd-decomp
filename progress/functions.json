@@ -23537,17 +23537,16 @@
       "symbol": "func_15072AF8"
     },
     {
-      "deferred": {
-        "candidate_preserved": true,
-        "current_score": 120,
-        "reason": "Manual 3-attempt limit; best CURRENT120 retained. Registers and stack homes agree; two jump-table index subtractions scheduled later, shifting branch offsets. Starter default nesting corrected.",
-        "recorded_revision": "working-tree"
-      },
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "current_differences": 0,
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 604,
-          "state": "raw_asm",
+          "state": "matched",
           "symbol": "func_15072B44",
           "vram": "0x15072B44"
         }
