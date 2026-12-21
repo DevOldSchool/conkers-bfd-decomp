@@ -14184,8 +14184,8 @@
     {
       "deferred": {
         "candidate_preserved": true,
-        "current_score": 140,
-        "reason": "CURRENT (140), improved from 605 by holding the first two byte terms of the packed word in a named local, then reordering the locals and two sets of operands. Remaining: the two table cursors trade saved registers, the third byte and the packed sum use different registers, and a few instructions are scheduled differently.",
+        "current_score": 85,
+        "reason": "Restored Round-42 candidate from feature/p6-15003570@18830c062b (scored 85 in its own context). CURRENT (85): natural index loop (round-28 form); only the s2/s3 induction-variable swap and step a0/t8 remain (IDO LFTR test IV priority, unreachable per round-37/40 models). See build/us/manual-attempts/func_15003570/NOTES.md",
         "recorded_revision": "working-tree"
       },
       "overlay": "game",
