@@ -681,10 +681,12 @@ Rules checked by `rules` on 402 procedures in five units:
   first (781 of 797), and ties go to the lower range number (288 of 288). The
   exceptions follow live-range splits, which add ranges with new priorities.
 - Register choice holds only as a default. A range takes the lowest free
-  colour, v0, v1, a0–a3, t0–t5 (904 of 1237), or its parameter/result hint
-  (151). A range crossing calls usually prefers s0–s7 over a free
-  caller-saved register (119), and 38 skipped a lower free caller-saved one.
-  The cost comparison decides those.
+  colour in its class (v0, v1, a0–a3, t0–t5; f0, f2, f12–f18) (904 of 1237),
+  or its parameter/result hint (151). A range crossing calls often takes a
+  callee-saved register (s0–s7, f20–f30) over a free caller-saved one (132),
+  48 took a caller-saved register above the lowest free one, and 2 took a
+  callee-saved register with no caller-saved one free. The cost comparison
+  decides those.
 
 uopt colours only global ranges. ugen picks the local temporaries
 (`t6`–`t9` and other spare temporaries inside one expression). When every

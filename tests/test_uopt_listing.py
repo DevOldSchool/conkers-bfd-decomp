@@ -61,6 +61,24 @@ class ParserTests(unittest.TestCase):
         self.assertEqual(checks[0]["choice"], "callee-saved over free caller-saved (call cost)")
         self.assertEqual(checks[-1]["status"], "assigned (constrained)")
 
+    def test_float_register_save_classes(self):
+        # f0-f18 are caller-saved and f20-f30 callee-saved: colours 24-29 and 30-35.
+        def choice(colour: int, interferes_with: int | None = None) -> str:
+            procedure = uopt_listing.Procedure("f")
+            live = uopt_listing.LiveRange("1|0", 1, colour, units=[uopt_listing.LiveUnit(0, 1, 0, 0)])
+            procedure.ranges[1] = live
+            if interferes_with is not None:
+                procedure.ranges[2] = uopt_listing.LiveRange("2|0", 2, interferes_with)
+                live.interferes = [2]
+                procedure.order.append(uopt_listing.ColourEvent(2, 2, "assigned (constrained)", interferes_with))
+            procedure.order.append(uopt_listing.ColourEvent(1, 1, "assigned (constrained)", colour))
+            return str(uopt_listing.colour_checks(procedure)[-1]["choice"])
+
+        self.assertEqual(choice(24), "lowest free")
+        self.assertEqual(choice(25), "caller-saved, not lowest free")  # f2 past free f0
+        self.assertEqual(choice(30), "callee-saved over free caller-saved (call cost)")  # f20
+        self.assertEqual(choice(25, interferes_with=24), "lowest free")
+
     def test_report_and_missing_function(self):
         text = "\n".join(uopt_listing.report(loop_call(), {"M-8": "s"}, {"itab", "ranges", "units", "order"}))
         self.assertIn("Colouring order", text)

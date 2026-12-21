@@ -58,7 +58,9 @@ GPR_NAMES = (
     "zero", "at", "v0", "v1", "a0", "a1", "a2", "a3", "t0", "t1", "t2", "t3", "t4", "t5", "t6", "t7",
     "s0", "s1", "s2", "s3", "s4", "s5", "s6", "s7", "t8", "t9", "k0", "k1", "gp", "sp", "s8", "ra",
 )
-CALLER_SAVED_COLOURS = range(1, 13)
+# Caller-saved colours: v0-t5 (1-12) and, for floating point, f0 f2 f12 f14 f16
+# f18 (24-29). f20-f30 (30-35) are callee-saved like s0-s8.
+CALLER_SAVED_COLOURS = frozenset([*range(1, 13), *range(24, 30)])
 GLOBAL_ASM_LINE = re.compile(r"(?m)^[ \t]*#pragma[ \t]+GLOBAL_ASM\([^)]*\)[ \t]*\n?")
 
 
