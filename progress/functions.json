@@ -46037,6 +46037,12 @@
       "symbol": "func_151303EC"
     },
     {
+      "deferred": {
+        "candidate_preserved": true,
+        "current_score": 12088,
+        "reason": "Restored Round-42 candidate from feature/p4-15130a9c@cd828c61de (scored 9054 in its own context). p4 first candidate (9054): gbi macros (gSPScisTextureRectangle), block-scoped locals and frame 0x100; left: float-size locals and their homes, bound-test float registers, packed-word temp, sync store order",
+        "recorded_revision": "working-tree"
+      },
       "overlay": "game",
       "regions": {
         "us": {

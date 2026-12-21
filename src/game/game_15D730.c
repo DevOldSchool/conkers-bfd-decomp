@@ -293,7 +293,7 @@ extern Game15D730View *D_800BE628;
 extern u8 D_800BE9C0;
 extern s32 D_800D2C9C;
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_15130A9C CURRENT (9054) */
+#if 0 /* CONKER_DEFERRED_CANDIDATE func_15130A9C CURRENT (12088) */
 void *func_15130A9C(void *arg0, void *arg1, s16 view) {
     Gfx *gdl = arg0;
     Game15D730Sprite *sprite = arg1;
