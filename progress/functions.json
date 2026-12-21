@@ -77314,6 +77314,12 @@
       "symbol": "func_151E6BFC"
     },
     {
+      "deferred": {
+        "candidate_preserved": true,
+        "current_score": 16172,
+        "reason": "Restored Round-42 candidate from feature/p9-151e6c1c@24a3d1a62d (scored 16172 in its own context). round-42 BB3: CURRENT 16172 (int-zero lever: travelSpeed > 0 at the 0x129 site; other 0.0f sites tried singly/in groups, worse). Literal rodata INFO 0x800ABA64..88 size 0x28 applied when matched. See build/us/manual-attempts/p9-151E6C1C",
+        "recorded_revision": "working-tree"
+      },
       "overlay": "game",
       "regions": {
         "us": {
