@@ -75482,6 +75482,12 @@
       "symbol": "func_151155C0"
     },
     {
+      "deferred": {
+        "candidate_preserved": true,
+        "current_score": 930,
+        "reason": "Restored Round-42 candidate from feature/p5-1511575c@8227bbd7eb (scored 930 in its own context). p5: sound id value coloured a1 instead of v0 (argument hint); temp renames follow. See NOTES.md",
+        "recorded_revision": "working-tree"
+      },
       "overlay": "game",
       "regions": {
         "us": {
