@@ -88744,6 +88744,12 @@
       "symbol": "func_1511FC60"
     },
     {
+      "deferred": {
+        "candidate_preserved": true,
+        "current_score": 19616,
+        "reason": "Restored Round-42 candidate from feature/p12-15120158@22340f1b85 (scored 19616 in its own context). p9 Q5 first draft + second pass: 22204 -> 19616. Camera follow update; Game14D110Camera/State/Target/Player padding split for the used fields (+Game14D110Model, Game14D110Pad); reference-ordered homes (turn, floor, distance, kind, aim, state, reach, outside, cosine, lift, offset, rate, limit, delta, mask, sideZ, pitch, sideX, radius; frame 0xB0); reach/lift stored, cosine computed before the 374 s",
+        "recorded_revision": "working-tree"
+      },
       "overlay": "game",
       "regions": {
         "us": {
