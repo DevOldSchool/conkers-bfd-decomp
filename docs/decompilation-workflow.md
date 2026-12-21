@@ -623,11 +623,22 @@ example shrinks from 40 to 32 bytes when a temporary is reused. Across a
 branch join both frames are 40 bytes and the words differ. Check the actual
 target with `probe --compare` before adopting an idiom.
 
-### uopt register-allocation listings
+### uopt and ugen diagnostics
 
-When a residual is only registers, `./conker uopt-listing` shows how IDO 5.3's
-global optimiser (`uopt`) chose them. It reads uopt's own listings, not a model
-of them.
+IDO 5.3 assigns registers in two places. The global optimiser (`uopt`) colours
+values that live across statements; the code generator (`ugen`) then picks the
+scratch temporaries inside each statement. When a residual is only registers,
+two diagnostics show which stage chose them and why. Both rebuild their stage
+from the toolchain's pinned ido-static-recomp source into ignored
+`build/tools/` and check its output byte-identical to the image's. Builds,
+`finish` and `probe` never use them, and they are never committed. Start with
+`uopt-listing`; once every coloured range agrees with the reference, the rest
+is ugen's and `ugen-trace` applies.
+
+#### uopt register-allocation listings
+
+`./conker uopt-listing` shows how uopt chose its registers. It reads uopt's own
+listings, not a model of them.
 
 ```sh
 ./conker uopt-listing build          # once per checkout; fetches, builds, verifies
@@ -645,7 +656,7 @@ Then it checks the result. `verify` replays `cc -K -v`'s own uopt and ugen
 command lines on the same cfe output with both binaries. It requires the
 optimised ucode (`.O`), the ugen output (`.G`) and the assembly (`.s`) to be
 byte-identical. The listing binary runs only from a copy of the image
-toolchain; builds, `finish` and `probe` never use it, and it is never committed.
+toolchain.
 
 `show` compiles the work item's source with the US flags. Like `probe`, it uses
 the deferred candidate or a `--variant`. It passes `-Wo,-l,FILE,-zdbug:5` (live
@@ -688,18 +699,15 @@ Rules checked by `rules` on 402 procedures in five units:
   callee-saved register with no caller-saved one free. The cost comparison
   decides those.
 
-uopt colours only global ranges. ugen picks the local temporaries
-(`t6`–`t9` and other spare temporaries inside one expression). When every
-coloured range already agrees with the reference, the residual is in ugen's
-temporary rotation, not in uopt: work on expression order and statement
-shape, not on range priorities.
+uopt colours only global ranges. When every coloured range already agrees with
+the reference, the residual is in ugen's temporaries, not in uopt: work on
+expression order and statement shape, not on range priorities, with
+`ugen-trace`.
 
-### ugen temporary traces
+#### ugen temporary traces
 
-`./conker ugen-trace` covers what `uopt-listing` cannot: the scratch registers
-IDO 5.3's code generator (`ugen`) picks inside each statement. Use it when the
-coloured ranges already agree and the residual is in `t6`–`t9`/`t0`–`t5` or
-`f4`–`f18` temporaries.
+`./conker ugen-trace` shows the scratch registers ugen picks inside each
+statement: `t6`–`t9`/`t0`–`t5` and `f4`–`f18` temporaries.
 
 ```sh
 ./conker ugen-trace build            # once per checkout; fetches, builds, verifies
@@ -717,8 +725,8 @@ load-cache and buffer functions). It appends a wrapper for each that calls
 result into ignored `build/tools/ugen-trace/`. Without `UGEN_TRACE` in the
 environment, each wrapper only calls the original. `verify` replays `cc -K -v`'s
 ugen command line and requires `.G` and `.s` byte-identical to the image ugen's,
-with and without tracing. Builds, `finish` and `probe` never use the traced
-binary.
+with and without tracing. Like the listing uopt, it runs only from a copy of
+the image toolchain.
 
 `show` compiles the unit the way the build does, with the `GLOBAL_ASM`
 placeholders that asm-processor turns into dummy functions, so node memory is
