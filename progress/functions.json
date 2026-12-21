@@ -31343,6 +31343,12 @@
       "symbol": "func_150938BC"
     },
     {
+      "deferred": {
+        "candidate_preserved": true,
+        "current_score": 2055,
+        "reason": "Restored Round-42 candidate from feature/p3-15093b58@6f29083a9d (scored 2055 in its own context). round-42 p3: CURRENT 2055; view address base-first via (D_800BE628 + i)->; left: other kept in memory with view pointer in v1, first-rect s-correction default set early, j/bottom s7/fp (see build/us/manual-attempts/p3-15093B58/LEDGER.md and shared notes p2-func_15093B58.md)",
+        "recorded_revision": "working-tree"
+      },
       "overlay": "game",
       "regions": {
         "us": {
