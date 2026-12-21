@@ -45020,6 +45020,12 @@
       "symbol": "func_151E86E4"
     },
     {
+      "deferred": {
+        "candidate_preserved": true,
+        "current_score": 23535,
+        "reason": "Restored Round-42 candidate from feature/p11-151e89a0@c2f3fc05c0 (scored 23535 in its own context). X4: CURRENT 23535; frame 0x158 matches after dropping single-use mark/lrs locals; see shared notes p9-func_151E89A0.md",
+        "recorded_revision": "working-tree"
+      },
       "overlay": "game",
       "regions": {
         "us": {
