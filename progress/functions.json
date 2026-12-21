@@ -44051,6 +44051,12 @@
       "symbol": "func_15037880"
     },
     {
+      "deferred": {
+        "candidate_preserved": true,
+        "current_score": 11442,
+        "reason": "Restored Round-42 candidate from feature/p4-150379dc@634ccd3633 (scored 11442 in its own context). group K: typed candidate from scratch; spill-slot count and loop register residuals. See NOTES.md",
+        "recorded_revision": "working-tree"
+      },
       "overlay": "game",
       "regions": {
         "us": {
