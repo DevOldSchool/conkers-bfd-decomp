@@ -37534,8 +37534,8 @@
     {
       "deferred": {
         "candidate_preserved": true,
-        "current_score": 8017,
-        "reason": "CURRENT (8017) after gbi-macro rewrite, layout/clamp probes and a 1200 s randomized permute; remaining float register allocation and temp-area layout",
+        "current_score": 2372,
+        "reason": "Restored Round-42 candidate from feature/p2-15181ee0@590f5cd887 (scored 2372 in its own context). CURRENT (2372) hand candidate (was 8017): needs #define F3DEX_GBI_2 + <PR/mbi.h> on resume; float regs/clamp/height match; remaining rect-block int regs (left t1, immp word spill) and 2 uopt spill slots (frame 0xF8 vs 0x100); rect2 uses left vs x1 asymmetry; ledger build/us/manual-attempts/func_15181EE0/LEDGER.md",
         "recorded_revision": "working-tree"
       },
       "overlay": "game",

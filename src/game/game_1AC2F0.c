@@ -847,13 +847,13 @@ void func_15181E18(s32 arg0) {
     *(f32 *)((u8 *)temp_v0_2 + 4) = 0.0f;
     D_800DDDD8[arg0] = D_800A72B4;
 }
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_15181EE0 CURRENT (2372) */
 extern s32 D_800902C8;
 extern s32 D_800902CC;
 extern f32 D_800A72B8;
 extern f32 D_800A72BC;
 extern f32 D_800A72C0;
 extern f32 *D_800DDE18;
+#if 0 /* CONKER_DEFERRED_CANDIDATE func_15181EE0 CURRENT (2372) */
 Gfx *func_15181EE0(Gfx *gdl) {
     s16 x1;
     s16 y1;
