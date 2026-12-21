@@ -84884,8 +84884,8 @@
     {
       "deferred": {
         "candidate_preserved": true,
-        "current_score": 125,
-        "reason": "CURRENT (125), improved from 135 by storing the linked object through result->state. Remaining differences are register and scheduling differences. A later step from 130 to 125 came from chaining the first two packet field assignments.",
+        "current_score": 122,
+        "reason": "CURRENT (125), improved from 135 by storing the linked object through result->state. Remaining differences are register and scheduling differences. A later step from 130 to 125 came from chaining the first two packet field assignments. Later pass lowered the score from 125 with statement layout.",
         "recorded_revision": "working-tree"
       },
       "overlay": "game",
