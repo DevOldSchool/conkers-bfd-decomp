@@ -2002,48 +2002,59 @@ void func_1505A184(u16, f32, f32, f32 *, f32 *, f32 *);
 extern f32 D_800A56B4;
 extern f32 D_800A56B8;
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_15145740 CURRENT (1018) */
-void func_15145740(Game145740Actor *arg0, Vec3f *arg1,
-                   Vec3f *arg2, Vec3f *arg3, f32 arg4) {
+#if 0 /* CONKER_DEFERRED_CANDIDATE func_15145740 CURRENT (801) */
+void func_15145740(Game145740Actor *arg0, Vec3f *arg1, Vec3f *arg2, Vec3f *arg3, f32 arg4)
+{
     s16 yaw;
-    Game145740Node *node;
     f32 pitch;
+    f32 pitchRadians;
     volatile f32 radius;
     s16 pitchUnits;
-    f32 pitchRadians;
+    Game145740Node *node;
     f32 yawRadians;
 
     pitchUnits = arg0->kind;
-    if (pitchUnits == 0x96 && (node = arg0->node)->active != 0) {
+    if ((pitchUnits == 0x96) && ((node = arg0->node)->active != 0))
+    {
         yaw = arg0->yaw + node->yaw;
-    } else {
+    }
+    else
+    {
         node = arg0->node;
-        if (node != 0) {
+        if (node != 0)
+        {
             yaw = arg0->yaw - node->rotation;
-        } else {
+        }
+        else
+        {
             yaw = arg0->yaw;
         }
     }
-    if (pitchUnits == 0x96 && node->active != 0) {
+    if ((pitchUnits == 0x96) && (node->active != 0))
+    {
         pitchUnits = node->pitch + 0x400;
-    } else {
+    }
+    else
+    {
         pitchUnits = arg0->pitch * 0xC8;
     }
-    *(volatile f32 *)&pitch = (f32)pitchUnits * 0.0054931640625f;
-    pitchRadians = pitch * D_800A56B4;
-    func_1505A184((u16)yaw, 2000.0f, pitch, &arg1->x, &arg1->z, &arg1->y);
-    if (arg2 != 0) {
+    *((volatile f32 *) (&pitch)) = ((f32) pitchUnits) * 0.0054931640625f;
+    pitchRadians = D_800A56B4 * pitch;
+    func_1505A184((u16) yaw, 2000.0f, pitch, &(*arg1).x, &arg1->z, &arg1->y);
+    if (arg2 != 0)
+    {
         arg2->y = func_15047C00(pitchRadians) * 1000.0f;
         radius = func_15047D60(pitchRadians) * 1000.0f;
-        yawRadians = (f32)yaw * D_800A56B8;
+        yawRadians = ((f32) yaw) * D_800A56B8;
         arg2->x = func_15047C00(yawRadians) * radius;
-        arg2->z = func_15047D60(yawRadians) * -radius;
-        if (arg3 != 0) {
+        arg2->z = func_15047D60(yawRadians) * (-radius);
+        if (arg3 != 0)
+        {
             arg4 = pitchRadians + arg4;
             arg3->y = func_15047C00(arg4) * 1000.0f;
             radius = func_15047D60(arg4) * 1000.0f;
             arg3->x = func_15047C00(yawRadians) * radius;
-            arg3->z = func_15047D60(yawRadians) * -radius;
+            arg3->z = func_15047D60(yawRadians) * (-radius);
         }
     }
 }
