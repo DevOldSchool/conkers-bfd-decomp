@@ -72355,8 +72355,8 @@
     {
       "deferred": {
         "candidate_preserved": true,
-        "current_score": 358,
-        "reason": "CURRENT (358), improved from 1520 with a block-local angle float, a named shift count, a chained assignment through unk7A and sp50 declared after var_v0. Remaining differences are stack, register and scheduling differences. A later step from 462 to 398 came from reordering the local declarations.",
+        "current_score": 75,
+        "reason": "Restored Round-42 candidate from feature/p6-150bdb70@99259afc8f (scored 75 in its own context). p6: typed natural body (round-35 d18) with extern GameEB020Actor D_800CC2D0[] replaces the byte-arithmetic candidate: 75, frame 0x60. Residual register-only in the unk13C block (ref id v1/actor v0/owner a0/state v1; ours id v0/actor v1/owner a0/state a0); chained-store/two-statement/reverse-chain probes 85-2158; ~100 earlier variants recorded in round-31..37 notes",
         "recorded_revision": "working-tree"
       },
       "overlay": "game",
