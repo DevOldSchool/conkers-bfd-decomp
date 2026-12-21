@@ -503,6 +503,500 @@ void func_151E327C(void) {
     D_800E0BB1 = 1;
     func_151E7EF8();
 }
+extern s32 D_800BE9E4;
+f32 func_15047D60(f32);
+extern u8 **D_800E0BD8;
+extern u8 D_8008FE34;
+extern f32 D_8008FE38;
+extern f32 D_8008FE3C;
+extern s8 D_8008FDE0;
+extern s8 D_8008FDE4;
+extern f32 D_8008FDE8;
+extern s8 D_8008FE6C[];
+extern s8 D_8008FE84[];
+extern s16 D_800E0A82;
+extern s8 D_800E0A84;
+extern s8 D_800AB64C[];
+extern u8 D_800AB89C[];
+extern u8 D_800AB8A0[];
+extern u8 D_800AB8A4[];
+extern u8 D_800AB8A8[];
+extern u8 D_800AB8AC[];
+extern u8 D_800AB8B0[];
+extern u8 D_800AB8B4[];
+extern u8 D_800AB8B8[];
+extern u8 D_800AB8BC[];
+extern u8 D_800AB8C4[];
+extern u8 D_800AB8C8[];
+void func_10010F30(s32, s32, s32, s32, s32);
+void func_150432FC(s16, s16);
+f32 func_150497E0(f32 *, s32, f32);
+
+#if 0 /* CONKER_DEFERRED_CANDIDATE func_151E3344 CURRENT (11967) */
+void func_151E3344(s32 flags, s32 carousel, s32 cursor, u8 alpha, s8 fading)
+{
+    s32 x;
+    s32 y;
+    s32 shown;
+    s32 i;
+    s32 count;
+    s32 half;
+    s32 step;
+    s32 yPos;
+    s32 index;
+    s32 slot;
+    s32 offset;
+    s32 kind;
+    s32 selected;
+    s32 textAlpha;
+    f32 xs[15];
+    f32 ys[14];
+    f32 phase;
+    s8 previous;
+    s32 value;
+    s8 *entry;
+    s32 row;
+    s32 down;
+    s32 changed;
+    s32 old;
+    s32 oldRow;
+    s32 width;
+    count = 0;
+    for (i = 0; i < 23; i++)
+    {
+        if ((1 << i) & flags)
+        {
+            count++;
+        }
+    }
+
+    half = count >> 1;
+    index = half;
+    if ((cursor != 0) && (D_8008FDE8 != 0.0f))
+    {
+        ((Game20F9A0MenuState *) D_8008FDD4)->unk_20 &= ~3;
+    }
+    yPos = 0x46;
+    if (carousel != 0)
+    {
+        step = half;
+        if ((count >= 4) && (count & 1))
+        {
+            step = half + 1;
+        }
+        step = 0x82 / (step + 1);
+        if (count >= 4)
+        {
+            step -= 5;
+        }
+        for (i = 0; i < count; i++)
+        {
+            slot = i + 1;
+            ys[slot] = yPos;
+            if (i == 0)
+            {
+                yPos += step;
+                xs[slot] = 148.0f;
+            }
+            else
+                if (i < half)
+            {
+                xs[slot] = 222.0f;
+                yPos += step;
+                if ((slot != half) || (count & 1))
+                {
+                    yPos += 0x10;
+                }
+            }
+            else
+                if (i == half)
+            {
+                if (count & 1)
+                {
+                    xs[slot] = 222.0f;
+                }
+                else
+                {
+                    yPos -= step;
+                    xs[slot] = 148.0f;
+                }
+            }
+            else
+            {
+                yPos -= step;
+                yPos -= 0x10;
+                xs[slot] = 74.0f;
+            }
+        }
+
+        yPos = 0x46;
+        xs[0] = xs[count];
+        ys[0] = ys[count];
+        xs[count + 1] = xs[1];
+        ys[count + 1] = ys[1];
+        xs[count + 2] = xs[2];
+        ys[count + 2] = ys[2];
+        phase = (func_15047D60((D_8008FE38 * 3.141590118408203f) - 1.5707950592041016f) * 0.5f) + 0.5f;
+        index = 0;
+        for (i = 0; i < 23; i++)
+        {
+            if ((i < D_8008FE34) && ((1 << i) & flags))
+            {
+                index++;
+            }
+        }
+
+        if (index >= count)
+        {
+            index = 0;
+        }
+    }
+    if (fading != 0)
+    {
+        D_800E0A82 += 0x5C;
+        if (D_800E0A82 >= 0x100)
+        {
+            D_800E0A82 = 0xFF;
+        }
+        textAlpha = (alpha * ((D_800E0A82 < 0) ? (-D_800E0A82) : (D_800E0A82))) >> 8;
+        if (textAlpha >= 0xFE)
+        {
+            textAlpha = 0xFF;
+        }
+        if (D_800E0A82 < 0)
+        {
+            previous = D_800E0A84;
+        }
+        else
+        {
+            previous = D_800E0BE0[D_8008FE34];
+        }
+    }
+    else
+    {
+        D_800E0A82 = 0xFF;
+        textAlpha = alpha;
+    }
+    selected = 0;
+    offset = 0;
+    shown = 0;
+    for (i = 0; i < 23; i++)
+    {
+        entry = &D_800AB64C[offset];
+        kind = entry[1];
+        if ((1 << i) & flags)
+        {
+            value = D_800E0BE0[i];
+            if (i == D_8008FE34)
+            {
+                selected = shown;
+            }
+            if (carousel != 0)
+            {
+                x = func_150497E0(xs, index, phase);
+                y = func_150497E0(ys, index, phase);
+                index--;
+                if (index < 0)
+                {
+                    index += count;
+                }
+            }
+            else
+            {
+                y = yPos;
+                x = 0x94;
+                yPos += 0x22;
+            }
+            func_1504332C(0xFF, 0xFF, 0xFF, textAlpha);
+            func_150432FC(x, y);
+            if (entry[0] >= 0)
+            {
+                func_15042E3C(D_800E0BD8[entry[0]]);
+            }
+            else
+                if (entry[0] < (-1))
+            {
+                func_150432FC(x, y + 9);
+                func_15042E3C(D_800AB89C, -entry[0]);
+                func_150432FC(x, y + 0x16);
+            }
+            if ((i == D_8008FE34) && (D_8008FE38 <= 0.0f))
+            {
+                func_1504332C(0xFF, 0xFF, 0xFF, textAlpha);
+                if (fading != 0)
+                {
+                    value = previous;
+                }
+            }
+            else
+                if (fading != 0)
+            {
+                func_1504332C(0xFF, 0xFF, 0xFF, alpha);
+            }
+            else
+            {
+                func_1504332C(0xFF, 0xFF, 0xFF, alpha >> 2);
+            }
+            if (kind < 0)
+            {
+                if (kind < (-1))
+                {
+                    func_15042E3C(D_800AB8A0, value - kind);
+                }
+            }
+            else
+            {
+                switch (kind)
+                {
+                    case 0x7F:
+                        func_15042E3C(D_800E0BD8[value != 0]);
+                        break;
+
+                    case 0x7E:
+                        func_15042E3C(D_800AB8A4, value);
+                        break;
+
+                    case 0x7A:
+                        if (value == 0)
+                    {
+                        func_15042E3C(D_800AB8A8, D_800E0BD8[0x73]);
+                    }
+                    else
+                    {
+                        func_15042E3C(D_800AB8AC, value);
+                    }
+                        break;
+
+                    case 0x7B:
+                        if (D_800E0BE0[3] >= 3)
+                    {
+                        func_15042E3C(D_800AB8B0, D_800E0BD8[0x2D]);
+                    }
+                    else
+                    {
+                        func_15042E3C(D_800AB8B4, value);
+                    }
+                        break;
+
+                    case 0x7C:
+                        func_15042E3C(D_800AB8B8, value * 1000);
+                        break;
+
+                    case 0x7D:
+                        if (value >= 3)
+                    {
+                        func_15042E3C(D_800AB8BC, value, D_800E0BD8[0x72]);
+                    }
+                    else
+                    {
+                        func_15042E3C(D_800E0BD8[0x73]);
+                    }
+                        break;
+
+                    default:
+                        func_15042E3C(D_800E0BD8[entry[value + 1]]);
+                        break;
+
+                }
+
+            }
+            shown++;
+        }
+        switch (kind)
+        {
+            case 0x7A:
+
+            case 0x7B:
+
+            case 0x7C:
+
+            case 0x7D:
+
+            case 0x7E:
+
+            case 0x7F:
+                offset += 2;
+                break;
+
+            default:
+                if (kind >= 0)
+            {
+                offset += D_8008FE84[i] + 2;
+            }
+            else
+            {
+                offset += 2;
+            }
+                break;
+
+        }
+
+        if (D_800E0BE0[i] < D_8008FE6C[i])
+        {
+            D_800E0BE0[i] = D_8008FE6C[i];
+            D_8008FDE0 = 1;
+        }
+        if (D_8008FE84[i] < D_800E0BE0[i])
+        {
+            D_800E0BE0[i] = D_8008FE84[i];
+            D_8008FDE0 = 1;
+        }
+    }
+
+    row = D_8008FE34;
+    down = 1;
+    if (D_800E0A82 != 0xFF)
+    {
+        ((Game20F9A0MenuState *) D_8008FDD4)->unk_20 = 0;
+    }
+    old = D_800E0BE0[row];
+    oldRow = row;
+    if (D_8008FE38 <= 0.0f)
+    {
+        changed = 0;
+        if (carousel != 0)
+        {
+            if (((Game20F9A0MenuState *) D_8008FDD4)->unk_20 & 1)
+            {
+                D_800E0BE0[row]++;
+                D_8008FDE0 = 1;
+                changed = 1;
+            }
+            else
+                if (((Game20F9A0MenuState *) D_8008FDD4)->unk_20 & 2)
+            {
+                D_800E0BE0[row]--;
+                D_8008FDE0 = 1;
+                changed = 1;
+            }
+            else
+                if (((Game20F9A0MenuState *) D_8008FDD4)->unk_20 & 8)
+            {
+                D_8008FE3C = 0.07500000298023224f;
+            }
+            else
+                if (((Game20F9A0MenuState *) D_8008FDD4)->unk_20 & 4)
+            {
+                row--;
+                if (row < 0)
+                {
+                    row += 23;
+                }
+                down = 0;
+                D_8008FE3C = -0.07500000298023224f;
+                D_8008FE38 = 1.0f;
+            }
+        }
+        else
+            if (((Game20F9A0MenuState *) D_8008FDD4)->unk_20 & 4)
+        {
+            D_800E0BE0[row]--;
+            D_8008FDE0 = 1;
+            changed = 1;
+        }
+        else
+            if (((Game20F9A0MenuState *) D_8008FDD4)->unk_20 & 8)
+        {
+            D_800E0BE0[row]++;
+            D_8008FDE0 = 1;
+            changed = 1;
+        }
+        else
+            if (((Game20F9A0MenuState *) D_8008FDD4)->unk_20 & 2)
+        {
+            D_8008FE3C = 1.0f;
+        }
+        else
+            if (((Game20F9A0MenuState *) D_8008FDD4)->unk_20 & 1)
+        {
+            row--;
+            if (row < 0)
+            {
+                row += 23;
+            }
+            down = 0;
+            D_8008FE38 = 0.0f;
+        }
+        if ((changed != 0) && (row == 2))
+        {
+            D_800E0BE0[3] = 2;
+        }
+        if (((Game20F9A0MenuState *) D_8008FDD4)->unk_20 & 0xF)
+        {
+            func_10010F30(0x4FF, 0x4650, 0x40, 0, 0);
+        }
+        if (D_800E0BE0[row] < D_8008FE6C[row])
+        {
+            D_800E0BE0[row] = D_8008FE84[row];
+            D_8008FDE0 = 1;
+        }
+        if (D_8008FE84[row] < D_800E0BE0[row])
+        {
+            D_800E0BE0[row] = D_8008FE6C[row];
+            D_8008FDE0 = 1;
+        }
+    }
+    D_8008FE38 += D_8008FE3C * D_800BE9E4;
+    if (D_8008FE38 >= 1.0f)
+    {
+        row++;
+        if (row >= 23)
+        {
+            row -= 23;
+        }
+        D_8008FE3C = 0.0f;
+        D_8008FE38 = 0.0f;
+    }
+    else
+        if (D_8008FE38 <= 0.0f)
+    {
+        D_8008FE3C = 0.0f;
+        D_8008FE38 = 0.0f;
+    }
+    while (down && (!((1 << row) & flags)))
+    {
+        row++;
+        if (row >= 23)
+        {
+            row -= 23;
+        }
+    }
+
+    while ((!down) && (!((1 << row) & flags)))
+    {
+        row--;
+        if (row < 0)
+        {
+            row += 23;
+        }
+    }
+
+    if ((row == oldRow) && (old != D_800E0BE0[row]))
+    {
+        D_800E0A82 = -0xFF;
+        D_800E0A84 = old;
+    }
+    D_8008FE34 = row;
+    if (cursor != 0)
+    {
+        width = (100.0f + (D_8008FDE8 * 0.0f)) * 0.5f;
+        y = ((D_8008FDE4 * 0x22) + 0x46) + (D_8008FDE8 * ((selected - D_8008FDE4) * 0x22));
+        width = width + (20.0f * func_15047D60(D_8008FDE8 * 3.1414999961853027f));
+        func_1504332C(0xFF, 0xFF, 0xFF, alpha);
+        func_15042D94(width + 0x94, y, 1, D_800AB8C4, 0x1A);
+        func_15042D94(0x94 - width, y, 1, D_800AB8C8, 0x1A);
+        if (selected != D_8008FDE4)
+        {
+            D_8008FDE8 += 0.10000000149011612f * D_800BE9E4;
+            if (D_8008FDE8 >= 1.0f)
+            {
+                D_8008FDE4 = selected;
+                D_8008FDE8 = 0.0f;
+            }
+        }
+    }
+}
+#endif /* CONKER_DEFERRED_CANDIDATE func_151E3344 */
 #pragma GLOBAL_ASM("asm/nonmatchings/game_20F9A0/func_151E3344.s")
 void func_151E4264(void) {
     if (D_8008FD80 != 0) {
