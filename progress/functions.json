@@ -50476,6 +50476,12 @@
       "symbol": "func_15095D34"
     },
     {
+      "deferred": {
+        "candidate_preserved": true,
+        "current_score": 10060,
+        "reason": "Restored Round-42 candidate from feature/p11-1509629c@59976d854f (scored 10060 in its own context). Round-42 group V1: CURRENT 11071 -> 10060 (finish), rules clean. Store-reload lever: after storing input.field_6/field_8, the flag adjustments are written as input.field_6 += 2 / input.field_8 += 2 (reference reloads the field). Variants: build/us/manual-attempts/p11/96_*.",
+        "recorded_revision": "working-tree"
+      },
       "overlay": "game",
       "regions": {
         "us": {
