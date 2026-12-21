@@ -44275,6 +44275,12 @@
       "symbol": "func_1503A7F0"
     },
     {
+      "deferred": {
+        "candidate_preserved": true,
+        "current_score": 18948,
+        "reason": "Restored Round-42 candidate from feature/p13-1503a830@d991fad8fe (scored 18948 in its own context). BB4: CURRENT 18948; int 0 in the yawA/yawB/pitchA sign tests; layout patch game_64120-rodata.patch in the shared notes lands with a match",
+        "recorded_revision": "working-tree"
+      },
       "overlay": "game",
       "regions": {
         "us": {
