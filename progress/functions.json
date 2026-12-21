@@ -77325,6 +77325,12 @@
       "symbol": "func_151E564C"
     },
     {
+      "deferred": {
+        "candidate_preserved": true,
+        "current_score": 25604,
+        "reason": "Restored Round-42 candidate from feature/p5-151e565c@bed916437a (scored 26845 in its own context). pass 5 first typed candidate (26845): full logic of both branches (team ranking and free-for-all); candidate code is 0xCC bytes longer than the reference and frame 0xD0 vs 0xC0; needs a second pass on loop shapes and named homes",
+        "recorded_revision": "working-tree"
+      },
       "overlay": "game",
       "regions": {
         "us": {

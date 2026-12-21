@@ -1212,7 +1212,7 @@ extern s8 D_800E0C20;
 #define MENU ((Game20F9A0MenuState *)D_8008FDD4)
 #define ACTORS ((Game20F9A0Actor *)D_800CC2D0)
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_151E565C CURRENT (26845) */
+#if 0 /* CONKER_DEFERRED_CANDIDATE func_151E565C CURRENT (25604) */
 s8 func_151E565C(void) {
     s32 stats[16];
     s32 result;
