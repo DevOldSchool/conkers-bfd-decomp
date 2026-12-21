@@ -75111,8 +75111,8 @@
     {
       "deferred": {
         "candidate_preserved": true,
-        "current_score": 1281,
-        "reason": "CURRENT (1281), improved from 1558 by computing the owner vector base before the timestep test. Remaining differences are register and scheduling differences.",
+        "current_score": 240,
+        "reason": "Restored Round-42 candidate from feature/hm-151d15d0-769c40@bf2d7ea301 (scored 240 in its own context). hm-151d15d0: natural typed candidate CURRENT 240 (was 1558): only residual is as1 order of hoisted mtc1 zero,f18 vs li t1,40 at block-A start (ugen emits li 40 before li.s 0.0; reference has 0.0 first); block-A locals must be function-scope (a declaring block adds a -g3 barrier, 248->240). Blocker: the real body's struct copy middle->direction = normal changes ugen output of matched func_151D1C98",
         "recorded_revision": "working-tree"
       },
       "overlay": "game",

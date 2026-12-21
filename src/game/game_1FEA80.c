@@ -44,7 +44,6 @@ f32 func_15144528(f32, f32, f32);
 extern f32 D_800AB0A8, D_800AB0AC;
 extern s32 D_800BE9E4;
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_151D15D0 CURRENT (240) */
 typedef struct Game1FEA80Body {
     u8 *model;
     u8 unk_04[0x14];
@@ -92,6 +91,7 @@ typedef struct {
     Game1FEA80TrailPointR42 *points;
     Game1FEA80TrailStateR42 *state;
 } Game1FEA80TrailActorR42;
+#if 0 /* CONKER_DEFERRED_CANDIDATE func_151D15D0 CURRENT (240) */
 s32 func_151D15D0(Game1FEA80TrailActorR42 *arg0) {
     Game1FEA80TrailStateR42 *state;
     Game1FEA80TrailPointR42 *points;
