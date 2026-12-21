@@ -40532,8 +40532,8 @@
     {
       "deferred": {
         "candidate_preserved": true,
-        "current_score": 199814,
-        "reason": "Restored Round-42 candidate from feature/p10-150265cc@b0cf71c6ac (scored 199954 in its own context). out-parameter pass CURRENT 199954: probe/target/point vectors, handle and ground out-parameters typed; left: m2c field-read temporaries (inlining them costs), role names, view casts, rodata layout",
+        "current_score": 126685,
+        "reason": "Score-reduction pass (199814 -> 126685): frame now 0x750 like the reference, so parameter offsets line up; arg0->type CSE'd instead of a local, spill-named m2c temporaries inlined, switch-top locals moved into their case blocks in ROM home order, misread arg0->type = arg8 spills and unkspXXX half reads removed, typed packets/Vec3f; some added locals and two padded structs (Game50D80ShardOrigin, Game50D80GroundHit) are sized from stack gaps; residual: spills one word off (0xE4 vs 0xE0), an extra temp home in switch 5 case 2, dispatch-chain bnel/bne and ~330 register-only lines",
         "recorded_revision": "working-tree"
       },
       "overlay": "game",

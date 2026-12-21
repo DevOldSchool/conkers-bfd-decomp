@@ -1734,6 +1734,34 @@ typedef struct Game50D80Packet3D0 {
     u8 pad07[0x1];
 } Game50D80Packet3D0;
 
+/* object read by func_15170B90: s16 origin at 0x10, flag written at 0x6E */
+typedef struct Game50D80ShardOrigin {
+    u8 pad0[0x10];
+    s16 x;
+    s16 y;
+    s16 z;
+    u8 pad16[0x86];
+} Game50D80ShardOrigin;
+
+typedef struct Game50D80Packet644 {
+    void *unk00;
+    u8 unk04;
+    u8 pad05[0x1];
+    s16 unk06;
+    s8 unk08;
+    s8 unk09;
+    s8 unk0A;
+    u8 pad0B[0x1];
+} Game50D80Packet644;
+
+/* result filled by func_15046C80: height first, surface kind at 0x1D */
+typedef struct Game50D80GroundHit {
+    f32 y;
+    u8 unk04[0x19];
+    u8 surface;
+    u8 pad1E[0x6];
+} Game50D80GroundHit;
+
 typedef struct Game50D80Packet194 {
     s16 unk00;
     s16 unk02;
@@ -1764,50 +1792,39 @@ typedef struct Game50D80Packet194 {
     s32 unk48;
 } Game50D80Packet194;
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_150265CC CURRENT (199814) */
+#if 0 /* CONKER_DEFERRED_CANDIDATE func_150265CC CURRENT (126685) */
 s32 func_150265CC(Game50D80CommandFields *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, struct127 *arg5, void *arg6, Vec3f *arg7, s32 arg8) {
-    s32 spE0;
-    s32 temp_t6;
     s32 id;
 
-    temp_t6 = arg0->type;
-    spE0 = (s32) temp_t6;
-    if (temp_t6 == 0xB) {
-        s32 temp_v0;
-        temp_v0 = arg0->mode;
-        if (temp_v0 == 0) {
-            s32 temp_v1;
-            s32 var_a1;
-            temp_v1 = arg0->value;
-            if (temp_v1 == 0) {
-                var_a1 = 0x10000;
+    if (arg0->type == 0xB) {
+        s32 volume;
+        s32 delta;
+        if (arg0->mode == 0) {
+            if (arg0->value == 0) {
+                volume = 0x10000;
             } else {
-                var_a1 = (s32) (temp_v1 << 0x10) / 255;
+                volume = (arg0->value << 0x10) / 255;
             }
-            func_1001263C((s32) arg0->id, var_a1, 0x40);
-        } else if (temp_v0 == 1) {
-            s32 temp_a1;
-            s32 temp_v1_2;
-            s32 var_a0;
+            func_1001263C(arg0->id, volume, 0x40);
+        } else if (arg0->mode == 1) {
             void *sp740;
-            temp_v1_2 = arg0->value;
-            temp_a1 = func_15023BB0((u32) arg0, spE0, arg1, &sp740, 1, (s32) arg0->id, 1, 2, 0, 0, arg4) - arg3;
-            if (temp_v1_2 == 0) {
-                var_a0 = 0x10000;
+            delta = func_15023BB0((u32) arg0, arg0->type, arg1, &sp740, 1, (s32) arg0->id, 1, 2, 0, 0, arg4) - arg3;
+            if (arg0->value == 0) {
+                volume = 0x10000;
             } else {
-                var_a0 = (s32) (temp_v1_2 << 0x10) / 255;
+                volume = (arg0->value << 0x10) / 255;
             }
-            func_151F2D6C(var_a0, (s32) (temp_a1 * 0x5604) / 60);
-        } else if (temp_v0 == 3) {
+            func_151F2D6C(volume, (delta * 0x5604) / 60);
+        } else if (arg0->mode == 3) {
             func_151F2BA8();
-        } else if (temp_v0 == 4) {
+        } else if (arg0->mode == 4) {
             func_151F2BE8();
-        } else if (temp_v0 == 5) {
+        } else if (arg0->mode == 5) {
             func_151F2C4C();
         }
         return 1;
     }
-    if (spE0 == 0x11) {
+    if (arg0->type == 0x11) {
         if (arg0->mode != 0) {
             D_800C3960[arg4][arg1][arg0->id] = arg2;
         } else {
@@ -1815,11 +1832,21 @@ s32 func_150265CC(Game50D80CommandFields *arg0, s32 arg1, s32 arg2, s32 arg3, s3
         }
         return 1;
     }
-    if (spE0 == 5) {
+    if (arg0->type == 5) {
         id = arg0->id;
         if (id == 0x11) {
             s32 sp73C;
             void *handle;
+            s32 sp734;
+            s32 temp_t0;
+            s32 temp_t6_2;
+            s32 hi;
+            s32 lo;
+            s32 x;
+            s32 temp_v1_3;
+            s32 temp_v1_4;
+            s8 var_s0;
+            u8 *temp_v0_3;
             u8 colours[3][6] = {
                 { 255, 255, 255, 0, 255, 255 },
                 { 255, 255, 255, 0, 171, 255 },
@@ -1828,13 +1855,6 @@ s32 func_150265CC(Game50D80CommandFields *arg0, s32 arg1, s32 arg2, s32 arg3, s3
 
             sp73C = func_15023BB0((u32) arg0, (s32) arg0->type, arg1, &handle, 1, (s32) arg0->id, 0, 0, 0, 0, arg4) - arg3;
             if (arg0->mode == 0) {
-                s32 temp_t0;
-                s32 temp_t6_2;
-                s32 temp_v1_3;
-                s32 temp_v1_4;
-                s8 var_s0;
-                u8 *temp_v0_3;
-                s32 sp734;
                 temp_v1_3 = arg0->value;
                 if (temp_v1_3 == 0) {
                     sp734 = 0x1000;
@@ -1851,15 +1871,18 @@ s32 func_150265CC(Game50D80CommandFields *arg0, s32 arg1, s32 arg2, s32 arg3, s3
                 }
                 temp_v0_3 = colours[var_s0];
                 temp_t6_2 = sp734 >> 3;
+                hi = temp_t6_2 >> 8;
+                lo = temp_t6_2 & 0xFF;
                 temp_t0 = ((s32) (sp734 * 0x28) / 4096) & 0xFF;
-                func_1516D99C((s16) ((s32) arg7 >> 0x10), (s16) arg7, 0, 0x1B, 0, (s32) temp_v0_3[0], (s32) temp_v0_3[1], (s32) temp_v0_3[2], (s32) temp_v0_3[3], (s32) temp_v0_3[4], (s32) temp_v0_3[5], 0, 1, 6, 0, 0, 0, 0, 0, temp_t6_2 >> 8, temp_t6_2 & 0xFF, 0, 0, 0xA, 0, 0, 0, 0, 0, 0, 0, sp73C, temp_t0, temp_t0, 0xFF, 0xE, 8, 8, 0x25, 0, 0xFF, 8U, 0, 0, arg4, 0, 0, (u8) arg8, 0);
+                x = (s32) arg7 >> 0x10;
+                func_1516D99C((s16) x, (s16) arg7, 0, 0x1B, 0, (s32) temp_v0_3[0], (s32) temp_v0_3[1], (s32) temp_v0_3[2], (s32) temp_v0_3[3], (s32) temp_v0_3[4], (s32) temp_v0_3[5], 0, 1, 6, 0, 0, 0, 0, 0, hi, lo, 0, 0, 0xA, 0, 0, 0, 0, 0, 0, 0, sp73C, temp_t0, temp_t0, 0xFF, 0xE, 8, 8, 0x25, 0, 0xFF, 8U, 0, 0, arg4, 0, 0, (u8) arg8, 0);
             }
             return 1;
         }
         if (id == 0xA) {
             s32 temp_v1_5;
             void *sp6F4;
-            temp_v1_5 = func_15023BB0((u32) arg0, spE0, arg1, &sp6F4, 1, (s32) id, 0, 0, 0, 0, arg4) - arg3;
+            temp_v1_5 = func_15023BB0((u32) arg0, arg0->type, arg1, &sp6F4, 1, (s32) id, 0, 0, 0, 0, arg4) - arg3;
             if (arg0->mode == 0) {
                 func_151B9BF0(3, 3, 0, 0, 0, 0x320, 0x4B0, 0x190, 0xC8, 0x66, 0x1C7, 2, (s16) temp_v1_5, (s32) arg7, (u8) arg8, 0);
             }
@@ -1868,7 +1891,7 @@ s32 func_150265CC(Game50D80CommandFields *arg0, s32 arg1, s32 arg2, s32 arg3, s3
         if (id == 0xB) {
             s32 temp_v1_6;
             void *sp6EC;
-            temp_v1_6 = func_15023BB0((u32) arg0, spE0, arg1, &sp6EC, 1, (s32) id, 0, 0, 0, 0, arg4) - arg3;
+            temp_v1_6 = func_15023BB0((u32) arg0, arg0->type, arg1, &sp6EC, 1, (s32) id, 0, 0, 0, 0, arg4) - arg3;
             if (arg0->mode == 0) {
                 func_151B9BF0(0x2F, 1, 0, 0, 0, 0x7D0, 0x3E8, 0x190, 0xC8, 0x400, 0x400, 6, (s16) temp_v1_6, (s32) arg7, (u8) arg8, 0);
             }
@@ -1895,7 +1918,7 @@ s32 func_150265CC(Game50D80CommandFields *arg0, s32 arg1, s32 arg2, s32 arg3, s3
         if (id == 0x19) {
             s32 temp_v1_7;
             void *sp6CC;
-            temp_v1_7 = func_15023BB0((u32) arg0, spE0, arg1, &sp6CC, 1, (s32) id, 0, 0, 0, 0, arg4) - arg3;
+            temp_v1_7 = func_15023BB0((u32) arg0, arg0->type, arg1, &sp6CC, 1, (s32) id, 0, 0, 0, 0, arg4) - arg3;
             if (arg0->mode == 0) {
                 s8 var_v0;
                 var_v0 = arg0->variant;
@@ -1907,33 +1930,19 @@ s32 func_150265CC(Game50D80CommandFields *arg0, s32 arg1, s32 arg2, s32 arg3, s3
             return 1;
         }
         if (id == 0x1A) {
-            s32 temp_v0_4;
-            temp_v0_4 = arg0->mode;
-            if ((temp_v0_4 != 0) && (temp_v0_4 == 1)) {
-                {
-                    Game50D80DispatchState *temp_v0_5;
-                    s16 *temp_v1_8;
-                    f32 sp6B8;
-                    f32 sp6B4;
-                    f32 sp6B0;
-                    Game50D80Packet6BC packet;
+            if ((arg0->mode != 0) && (arg0->mode == 1)) {
+                Game50D80Packet6BC packet;
+                Vec3f pos;
 
-                temp_v1_8 = D_800C3868[arg4][arg1];
-                packet.unk00 = (f32) temp_v1_8[0];
-                packet.unk04 = (f32) temp_v1_8[1];
-                temp_v0_5 = &D_800C3958[arg4][arg1];
-                packet.unk08 = (f32) temp_v1_8[2];
-                sp6B0 = temp_v0_5->x;
-                sp6B4 = temp_v0_5->unk_38 + temp_v0_5->y;
-                sp6B8 = temp_v0_5->z;
-                func_150B0094(&packet.unk00, &sp6B0, (u8) arg8, 1);
-                }
+                packet.unk00 = D_800C3868[arg4][arg1][0];
+                packet.unk04 = D_800C3868[arg4][arg1][1];
+                packet.unk08 = D_800C3868[arg4][arg1][2];
+                pos.x = D_800C3958[arg4][arg1].x;
+                pos.y = D_800C3958[arg4][arg1].unk_38 + D_800C3958[arg4][arg1].y;
+                pos.z = D_800C3958[arg4][arg1].z;
+                func_150B0094(&packet.unk00, &pos.x, (u8) arg8, 1);
             } else {
-                Game50D80DispatchState *temp_v0_6;
-                s16 *temp_v1_9;
-                temp_v1_9 = D_800C3868[arg4][arg1];
-                temp_v0_6 = &D_800C3958[arg4][arg1];
-                func_150E1AB0(0, (f32) temp_v1_9[0], (f32) temp_v1_9[1], (f32) temp_v1_9[2], temp_v0_6->x, temp_v0_6->unk_38 + temp_v0_6->y, temp_v0_6->z, 40.0f, 0.0f, 8.0f, 60.0f, 0x258, 0x23U, 0, 0, 0, 0, 0U, 0U, 0, 0U, 0U, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f);
+                func_150E1AB0(0, D_800C3868[arg4][arg1][0], D_800C3868[arg4][arg1][1], D_800C3868[arg4][arg1][2], D_800C3958[arg4][arg1].x, D_800C3958[arg4][arg1].unk_38 + D_800C3958[arg4][arg1].y, D_800C3958[arg4][arg1].z, 40.0f, 0.0f, 8.0f, 60.0f, 0x258, 0x23U, 0, 0, 0, 0, 0U, 0U, 0, 0U, 0U, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f);
             }
             return 1;
         }
@@ -1942,9 +1951,7 @@ s32 func_150265CC(Game50D80CommandFields *arg0, s32 arg1, s32 arg2, s32 arg3, s3
                 s32 temp_v0_7;
                 temp_v0_7 = arg0->mode;
                 if (temp_v0_7 == 0 || temp_v0_7 == 1) {
-                    s16 var_v0_2;
-                    var_v0_2 = (temp_v0_7 == 0) ? 3 : 2;
-                    func_150E2DB4((s32) arg5, arg5->unique_id, var_v0_2, -1, 0.0f, 0.0f, 156.0f, 0.0f, 0.0f, 636.0f, 3, 0xA, 0xF0U, 0U);
+                    func_150E2DB4((s32) arg5, arg5->unique_id, (temp_v0_7 == 0) ? 3 : 2, -1, 0.0f, 0.0f, 156.0f, 0.0f, 0.0f, 636.0f, 3, 0xA, 0xF0U, 0U);
                 }
             }
             return 1;
@@ -1952,19 +1959,9 @@ s32 func_150265CC(Game50D80CommandFields *arg0, s32 arg1, s32 arg2, s32 arg3, s3
         if (id == 0x1B) {
             s32 sp6A8;
             void *handle;
-            sp6A8 = func_15023BB0((u32) arg0, spE0, arg1, &handle, 1, (s32) id, 0, 0, 0, 0, arg4) - arg3;
+            sp6A8 = func_15023BB0((u32) arg0, arg0->type, arg1, &handle, 1, (s32) id, 0, 0, 0, 0, arg4) - arg3;
             if (arg0->mode == 0) {
                 switch (((u16) arg0->value)) {                  /* switch 2 */
-                    f32 temp_ft5;
-                    f32 temp_fv0;
-                    s32 temp_ft1;
-                    s32 temp_s0;
-                    s32 unksp6AA;
-                    f32 sp6A0;
-                    f32 sp69C;
-                    f32 sp698;
-                    f32 sp684;
-                    f32 sp680;
                 case 0:                             /* switch 2 */
                     func_1516E778((u32) arg7, sp6A8, (u8) arg0->variant, (u8) arg8, 0);
                     break;
@@ -1972,6 +1969,19 @@ s32 func_150265CC(Game50D80CommandFields *arg0, s32 arg1, s32 arg2, s32 arg3, s3
                     func_150BEF7C(sp6A8);
                     break;
                 case 2:                             /* switch 2 */
+                {
+                    f32 sp6A0;
+                    f32 sp69C;
+                    f32 sp698;
+                    f32 temp_ft5;
+                    f32 temp_fv0;
+                    s32 temp_ft1;
+                    s32 temp_s0;
+                    f32 sp684;
+                    f32 sp680;
+                    s32 x1;
+                    s32 y1;
+
                     temp_ft5 = arg5->x_position;
                     sp6A0 = temp_ft5;
                     sp69C = arg5->y_position;
@@ -1981,15 +1991,17 @@ s32 func_150265CC(Game50D80CommandFields *arg0, s32 arg1, s32 arg2, s32 arg3, s3
                     temp_fv0 = func_150489B0(temp_s0 & 0xFF);
                     temp_ft1 = (s32) sp698;
                     sp680 = temp_fv0;
-                    spE0 = (s32) (u8) arg8;
-                    func_1516F548((s32) (sp6A0 + 20.0f), (s32) (sp69C + D_80096BF8), temp_ft1, sp6A8, (u8) (s32) (14.0f * sp684), 0xB00, (u8) (s32) (14.0f * temp_fv0), 0xC8, 0x32, 0xAU, 6, 7, 0xBE, 0xBE, 0xBE, (u8) (s32) (u8) arg8, 0);
-                    func_1516F548((s32) (temp_ft5 - 24.0f), (s32) (sp69C + 476.0f), temp_ft1, sp6A8, (u8) (s32) (-23.0f * sp684), 0x800, (u8) (s32) (-23.0f * sp680), 0xC8, 0x32, 0xAU, 6, 7, 0xBE, 0xBE, 0xBE, (u8) spE0, 0);
+                    x1 = (s32) (sp6A0 + 20.0f);
+                    y1 = (s32) (sp69C + D_80096BF8);
+                    func_1516F548(x1, y1, temp_ft1, sp6A8, (u8) (s32) (14.0f * sp684), 0xB00, (u8) (s32) (14.0f * temp_fv0), 0xC8, 0x32, 0xAU, 6, 7, 0xBE, 0xBE, 0xBE, (u8) (s32) (u8) arg8, 0);
+                    func_1516F548((s32) (temp_ft5 - 24.0f), (s32) (sp69C + 476.0f), temp_ft1, sp6A8, (u8) (s32) (-23.0f * sp684), 0x800, (u8) (s32) (-23.0f * sp680), 0xC8, 0x32, 0xAU, 6, 7, 0xBE, 0xBE, 0xBE, (u8) arg8, 0);
                     break;
+                }
                 case 3:                             /* switch 2 */
-                    func_151DC8BC(arg7, unksp6AA, 1U, 1U, (u8) arg8, 0);
+                    func_151DC8BC(arg7, (s16) sp6A8, 1U, 1U, (u8) arg8, 0);
                     break;
                 case 4:                             /* switch 2 */
-                    func_151DC8BC(arg7, unksp6AA, 0U, 0U, (u8) arg8, 0);
+                    func_151DC8BC(arg7, (s16) sp6A8, 0U, 0U, (u8) arg8, 0);
                     break;
                 }
             }
@@ -2016,9 +2028,6 @@ s32 func_150265CC(Game50D80CommandFields *arg0, s32 arg1, s32 arg2, s32 arg3, s3
             return 1;
         }
         if (id != 6) {
-            s32 spF8;
-            f32 spF0;
-            f32 spEC;
             if (id == 7) {
                 func_150B2494(arg5, 9, -1);
                 return 1;
@@ -2026,26 +2035,26 @@ s32 func_150265CC(Game50D80CommandFields *arg0, s32 arg1, s32 arg2, s32 arg3, s3
             if (id == 0x21) {
                 if (arg0->mode == 0) {
                     void *sp674;
-                    func_15136A50((s32) arg7, (s32) ((u8 *) arg7 + 4), (s32) ((u8 *) arg7 + 8), (s16) (func_15023BB0((u32) arg0, spE0, arg1, &sp674, 1, (s32) id, 0, 0, 0, 0, arg4) - arg3), (u8) arg8, 0);
+                    s32 delta;
+                    delta = func_15023BB0((u32) arg0, arg0->type, arg1, &sp674, 1, (s32) id, 0, 0, 0, 0, arg4) - arg3;
+                    func_15136A50((s32) arg7, (s32) ((u8 *) arg7 + 4), (s32) ((u8 *) arg7 + 8), (s16) delta, (u8) arg8, 0);
                 }
                 return 1;
             }
             if (id == 0x60) {
                 if (arg0->mode == 0) {
                     void *sp66C;
-                    func_150CE150(arg5, (s16) (func_15023BB0((u32) arg0, spE0, arg1, &sp66C, 1, (s32) id, 0, 0, 0, 0, arg4) - arg3), (u8) arg8, 0);
+                    func_150CE150(arg5, (s16) (func_15023BB0((u32) arg0, arg0->type, arg1, &sp66C, 1, (s32) id, 0, 0, 0, 0, arg4) - arg3), (u8) arg8, 0);
                 }
                 return 1;
             }
             if (id == 0x65) {
                 if (arg0->mode == 2) {
-                    s32 temp_v1_10;
-                    temp_v1_10 = arg0->variant;
-                    if (temp_v1_10 == 0x11 || temp_v1_10 == 0x12 || temp_v1_10 == 0x15) {
+                    if (arg0->variant == 0x11 || arg0->variant == 0x12 || arg0->variant == 0x15) {
                         s8 sp668;
                         sp668 = (s8) arg0->value;
                         func_151494E0(&sp668, 0x51U);
-                    } else if (temp_v1_10 == 0x13) {
+                    } else if (arg0->variant == 0x13) {
                         func_150CFC38(((f32) arg0->value * D_80096BFC * 300.0f) - 150.0f);
                     }
                 }
@@ -2055,202 +2064,189 @@ s32 func_150265CC(Game50D80CommandFields *arg0, s32 arg1, s32 arg2, s32 arg3, s3
                     void *sp65C;
                     temp_v1_11 = func_15023BB0((u32) arg0, (s32) arg0->type, arg1, &sp65C, 1, (s32) arg0->id, 1, 1, 1, (s32) arg0->variant, arg4) - arg3;
                     sp660 = temp_v1_11;
-                    switch ((arg0->variant)) {            /* switch 3 */
-                        Game50D80DispatchState *temp_v0_11;
-                        s32 temp_v1_12;
-                        s32 temp_v1_13;
-                        s32 temp_v1_14;
-                        s32 var_v0_3;
-                        u16 var_a1_2;
-                        u16 var_a1_3;
-                        void *temp_v0_10;
-                        s32 unksp662;
-                        s8 sp64D;
-                        s8 sp64C;
-                        s16 sp64A;
-                        u8 sp648;
-                        void *sp644;
-                        s16 sp642;
-                        s16 sp640;
-                        Vec3f target;
-                        Vec3f probe;
-                        u8 sp611;
-                        f32 ground;
+                    switch (arg0->variant) {            /* switch 3 */
                     case 1:                         /* switch 3 */
-                        func_15109410(arg5, unksp662, -1, 0, D_80096C68, 0, (u8) arg8, 1);
+                        func_15109410(arg5, (s16) sp660, -1, 0, D_80096C68, 0, (u8) arg8, 1);
                         break;
                     case 2:                         /* switch 3 */
-                        func_15109410(arg5, unksp662, -1, 1, D_80096C6C, 0, (u8) arg8, 1);
+                        func_15109410(arg5, (s16) sp660, -1, 1, D_80096C6C, 0, (u8) arg8, 1);
                         break;
                     case 3:                         /* switch 3 */
-                        func_15109ED4((s32) arg6, unksp662, -1, 0, D_80096C70, 0, (u8) arg8, 1);
+                        func_15109ED4((s32) arg6, (s16) sp660, -1, 0, D_80096C70, 0, (u8) arg8, 1);
                         break;
                     case 4:                         /* switch 3 */
-                        func_15109ED4((s32) arg6, unksp662, -1, 1, D_80096C74, 0, (u8) arg8, 1);
+                        func_15109ED4((s32) arg6, (s16) sp660, -1, 1, D_80096C74, 0, (u8) arg8, 1);
                         break;
                     case 5:                         /* switch 3 */
-                        func_1510A344(arg5, unksp662, (u8) arg8, 1);
+                        func_1510A344(arg5, (s16) sp660, (u8) arg8, 1);
                         break;
                     case 6:                         /* switch 3 */
-                        func_151619A0(arg1, unksp662, (u8) arg8, 1);
+                        func_151619A0(arg1, (s16) sp660, (u8) arg8, 1);
                         break;
                     case 7:                         /* switch 3 */
                         func_15108FFC(arg1, sp660, (u8) arg8);
                         break;
+                    case 8:
                     {
-                        Game50D80DispatchState *temp_v0_8;
                         Game50D80Packet650 packet;
 
-                    case 8:                         /* switch 3 */
-                        temp_v0_8 = &D_800C3958[arg4][arg1];
-                        packet.unk00 = temp_v0_8->x;
-                        packet.unk04 = temp_v0_8->y;
-                        packet.unk08 = temp_v0_8->z;
+                        packet.unk00 = D_800C3958[arg4][arg1].x;
+                        packet.unk04 = D_800C3958[arg4][arg1].y;
+                        packet.unk08 = D_800C3958[arg4][arg1].z;
                         func_151A9390(5U, 1U, NULL, &packet.unk00, D_80096C78, 100.0f, (s16) sp660, (u8) arg8, 1);
+                        break;
                     }
-                        break;
-                    case 9:                         /* switch 3 */
-                        sp644 = arg5;
-                        sp64A = (s16) temp_v1_11;
-                        sp64C = 1;
-                        sp64D = 0;
-                        sp648 = arg5->unique_id;
-                        switch ((arg5->id)) {        /* switch 4; irregular */
-                            s8 sp64E;
-                        default:                    /* switch 4 */
-                            sp64E = 0;
+                    case 9:
+                    {
+                        Game50D80Packet644 packet;
+
+                        packet.unk00 = arg5;
+                        packet.unk06 = (s16) temp_v1_11;
+                        packet.unk08 = 1;
+                        packet.unk09 = 0;
+                        packet.unk04 = arg5->unique_id;
+                        switch (arg5->id) {
+                        default:
+                            packet.unk0A = 0;
                             break;
-                        case 0x57:                  /* switch 4 */
-                        case 0x71:                  /* switch 4 */
-                            sp64E = 1;
+                        case 0x57:
+                        case 0x71:
+                            packet.unk0A = 1;
                             break;
-                        case 0x96:                  /* switch 4 */
-                            sp64E = 3;
+                        case 0x96:
+                            packet.unk0A = 3;
                             break;
                         }
-                        func_15190770(&sp644, 0, (u8) arg8, 1);
+                        func_15190770(&packet.unk00, 0, (u8) arg8, 1);
                         break;
-                    case 10:                        /* switch 3 */
-                        func_150F802C(&D_800C3958[arg4][arg1].x, unksp662, (u8) arg8, 1);
+                    }
+                    case 10:
+                        func_150F802C(&D_800C3958[arg4][arg1].x, (s16) sp660, (u8) arg8, 1);
                         break;
-                    case 11:                        /* switch 3 */
-                        spE0 = (s32) (u8) arg8;
-                        func_150AF738(unksp662, (u8) arg8, (void *)1);
-                        sp640 = 0;
-                        sp642 = 0;
-                        temp_v0_10 = func_15149130(unksp662, -1, 0x4B, -1, 1U, 0U, 4, (u8) spE0, 1);
+                    case 11:
+                    {
+                        s16 sp640[2];
+                        void *temp_v0_10;
+
+                        func_150AF738((s16) sp660, (u8) arg8, (void *)1);
+                        sp640[0] = 0;
+                        sp640[1] = 0;
+                        temp_v0_10 = func_15149130((s16) sp660, -1, 0x4B, -1, 1U, 0U, 4, (u8) arg8, 1);
                         if (temp_v0_10 != NULL) {
-                            func_10022EC0((u8 *) temp_v0_10 + 0x28, &sp640, 4U);
+                            func_10022EC0((u8 *) temp_v0_10 + 0x28, sp640, 4U);
                         }
                         break;
-                    case 12:                        /* switch 3 */
-                        func_150F5C08(arg5, unksp662, (u8) arg8, 1);
+                    }
+                    case 12:
+                        func_150F5C08(arg5, (s16) sp660, (u8) arg8, 1);
                         break;
-                    case 13:                        /* switch 3 */
+                    case 13:
+                    {
+                        u16 var_a1_2;
+
                         var_a1_2 = (u16) arg0->value;
                         if ((s32) var_a1_2 >= 0xE9) {
                             var_a1_2 = 0;
                         }
-                        func_1519EB8C(&D_800C3958[arg4][arg1].x, var_a1_2, unksp662, (u8) arg8, 1);
+                        func_1519EB8C(&D_800C3958[arg4][arg1].x, var_a1_2, (s16) sp660, (u8) arg8, 1);
                         break;
-                    case 15:                        /* switch 3 */
+                    }
+                    case 15:
                         if ((arg5 != NULL) && (temp_v1_11 > 0)) {
                             f32 temp_fv0_2;
                             arg5->unk2EC = 1;
                             temp_fv0_2 = (f32) sp660 * 0.5f;
                             ((Game50D80ActorView *) arg5)->scale = temp_fv0_2;
                             ((Game50D80ActorView *) arg5)->inverseScale = (f32) (1.0f / temp_fv0_2);
-                            func_150C4120((u8 *) arg5, unksp662, (u8) arg8, 1);
+                            func_150C4120((u8 *) arg5, (s16) sp660, (u8) arg8, 1);
                         }
                         break;
-                    case 16:                        /* switch 3 */
+                    case 16:
                         if ((arg5 != NULL) && (temp_v1_11 > 0)) {
-                            func_150F6890(arg5, unksp662, (s32) (u8) arg8, 1);
+                            func_150F6890(arg5, (s16) sp660, (s32) (u8) arg8, 1);
                         }
                         break;
-                    case 17:                        /* switch 3 */
-                        temp_v1_12 = arg0->value;
-                        func_150D0134(temp_v1_12 & 0xFF, *(&D_800C35E0[arg4][temp_v1_12]), unksp662, (u8) arg8, 1);
+                    case 17:
+                        func_150D0134(arg0->value & 0xFF, D_800C35E0[arg4][arg0->value], (s16) sp660, (u8) arg8, 1);
                         break;
-                    case 18:                        /* switch 3 */
-                        temp_v1_13 = arg0->value;
-                        func_150D02B4(temp_v1_13 & 0xFF, *(&D_800C35E0[arg4][temp_v1_13]), unksp662, (u8) arg8, 1);
+                    case 18:
+                        func_150D02B4(arg0->value & 0xFF, D_800C35E0[arg4][arg0->value], (s16) sp660, (u8) arg8, 1);
                         break;
-                    case 19:                        /* switch 3 */
-                        func_150CF680(unksp662, (u8) arg8, 1);
+                    case 19:
+                        func_150CF680((s16) sp660, (u8) arg8, 1);
                         break;
-                    case 20:                        /* switch 3 */
-                        func_151925C4((u8 *) arg5, unksp662, (u8) arg8, 1);
+                    case 20:
+                        func_151925C4((u8 *) arg5, (s16) sp660, (u8) arg8, 1);
                         break;
-                    case 21:                        /* switch 3 */
-                        temp_v1_14 = arg0->value;
-                        func_150D04C4(temp_v1_14 & 0xFF, *(&D_800C35E0[arg4][temp_v1_14]), unksp662, (u8) arg8, 1);
+                    case 21:
+                        func_150D04C4(arg0->value & 0xFF, D_800C35E0[arg4][arg0->value], (s16) sp660, (u8) arg8, 1);
                         break;
-                    case 22:                        /* switch 3 */
+                    case 22:
+                    {
+                        u16 var_a1_3;
+
                         var_a1_3 = (u16) arg0->value;
                         if ((s32) var_a1_3 >= 0xCF) {
                             var_a1_3 = 0;
                         }
-                        func_1519ED84(&D_800C3958[arg4][arg1].x, (s32) var_a1_3, unksp662, (u8) arg8, 1);
+                        func_1519ED84(&D_800C3958[arg4][arg1].x, (s32) var_a1_3, (s16) sp660, (u8) arg8, 1);
                         break;
-                    case 23:                        /* switch 3 */
-                        func_150FAE18(unksp662, (u8) arg8, 1);
+                    }
+                    case 23:
+                        func_150FAE18((s16) sp660, (u8) arg8, 1);
                         break;
-                    case 24:                        /* switch 3 */
-                        temp_v0_11 = &D_800C3958[arg4][arg1];
-                        target.x = temp_v0_11->x;
-                        target.y = temp_v0_11->y + 100.0f;
+                    case 24:
+                    {
+                        Vec3f target;
+                        Vec3f probe;
+                        Game50D80GroundHit hit;
+                        s32 var_v0_3;
+
+                        target.x = D_800C3958[arg4][arg1].x;
+                        target.y = D_800C3958[arg4][arg1].y + 100.0f;
                         probe.x = target.x;
-                        target.z = temp_v0_11->z;
+                        target.z = D_800C3958[arg4][arg1].z;
                         probe.y = target.y + 100.0f;
                         probe.z = target.z;
-                        if (func_15046C80(&probe.x, 0, target.y - 1000.0f, &ground) != 0 && sp611 != 3) {
+                        if (func_15046C80(&probe.x, 0, target.y - 1000.0f, &hit.y) != 0 && hit.surface != 3) {
                             var_v0_3 = 1;
-                            target.y = ground;
+                            target.y = hit.y;
                         } else {
                             var_v0_3 = 0;
                         }
                         if (var_v0_3 != 0) {
-                            u8 sp5F8[0x20];
-                            spEC = func_150ADA68();
-                            spF0 = func_150ADA68();
-                            func_15136698((spEC * D_80096C7C) + D_80096C80, (spF0 * D_80096C84) + D_80096C88, ((func_150ADA20() % 101U) + 0x9B) & 0xFF, 0xFFU, (s16) sp660, (s32) sp5F8, &target.x, (u8) (arg0->value == 0), 1U, (u8) arg8, 1);
+                            func_15136698((func_150ADA68() * D_80096C7C) + D_80096C80, (func_150ADA68() * D_80096C84) + D_80096C88, ((func_150ADA20() % 101U) + 0x9B) & 0xFF, 0xFFU, (s16) sp660, (s32) hit.unk04, &target.x, (u8) (arg0->value == 0), 1U, (u8) arg8, 1);
                         }
                         break;
+                    }
+                    case 25:
                     {
-                        Game50D80DispatchState *temp_t0_2;
-                        Game50D80DispatchState *temp_v0_12;
-                        s16 *temp_v1_15;
+                        Game50D80Packet5E4 packet;
                         s32 sp5E0;
                         s32 sp5DC;
                         s32 sp5D8;
-                        Game50D80Packet5E4 packet;
 
-                    case 25:                        /* switch 3 */
-                        temp_v1_15 = D_800C3868[arg4][arg1];
-                        temp_t0_2 = D_800C3958[arg4];
-                        temp_v0_12 = &temp_t0_2[arg1];
-                        packet.unk00 = (f32) temp_v1_15[0];
-                        packet.unk04 = (f32) temp_v1_15[1];
-                        packet.unk08 = (f32) temp_v1_15[2];
-                        sp5D8 = (s32) temp_v0_12->x;
-                        sp5DC = (s32) temp_v0_12->y;
-                        sp5E0 = (s32) temp_v0_12->z;
-                        func_150E3340(&packet.unk00, &sp5D8, (s32) &temp_t0_2[arg1], unksp662);
-                    }
+                        packet.unk00 = D_800C3868[arg4][arg1][0];
+                        packet.unk04 = D_800C3868[arg4][arg1][1];
+                        packet.unk08 = D_800C3868[arg4][arg1][2];
+                        sp5D8 = D_800C3958[arg4][arg1].x;
+                        sp5DC = D_800C3958[arg4][arg1].y;
+                        sp5E0 = D_800C3958[arg4][arg1].z;
+                        func_150E3340(&packet.unk00, &sp5D8, (s32) &D_800C3958[arg4][arg1], (s16) sp660);
                         break;
+                    }
+                    case 26:
                     {
                         Game50D80Packet5D0 packet;
 
-                    case 26:                        /* switch 3 */
                         packet.unk00 = 1;
                         packet.unk04 = 8;
                         packet.unk05 = 1;
                         packet.unk06 = -1;
                         packet.unk02 = (s16) sp660;
                         func_151D8868(&packet.unk00, 0, (u8) arg8, 1);
-                    }
                         break;
+                    }
                     }
                 }
                 return 1;
@@ -2259,21 +2255,17 @@ s32 func_150265CC(Game50D80CommandFields *arg0, s32 arg1, s32 arg2, s32 arg3, s3
                 if (arg0->mode == 0) {
                     s32 temp_t8;
                     void *sp5C8;
-                    s32 unkspFA;
-                    temp_t8 = func_15023BB0((u32) arg0, spE0, arg1, &sp5C8, 1, (s32) id, 0, 0, 0, 0, arg4) - arg3;
-                    if (arg0->mode != 0) {
-                        spF8 = 0x1388;
-                    } else {
-                        spF8 = temp_t8;
-                    }
-                    func_151B5240(unkspFA, (u8) arg8, 0);
+                    temp_t8 = func_15023BB0((u32) arg0, arg0->type, arg1, &sp5C8, 1, (s32) id, 0, 0, 0, 0, arg4) - arg3;
+                    func_151B5240((arg0->mode != 0) ? 0x1388 : temp_t8, (u8) arg8, 0);
                 }
                 return 1;
             }
             if (id == 0x5D) {
                 if (arg0->mode == 0) {
+                    s32 delta;
                     void *sp5C0;
-                    func_15192D48(arg5, (s16) (func_15023BB0((u32) arg0, spE0, arg1, &sp5C0, 1, (s32) id, 0, 0, 0, 0, arg4) - arg3), (u8) arg8, 0);
+                    delta = func_15023BB0((u32) arg0, arg0->type, arg1, &sp5C0, 1, (s32) id, 0, 0, 0, 0, arg4) - arg3;
+                    func_15192D48(arg5, (s16) delta, (u8) arg8, 0);
                 }
                 return 1;
             }
@@ -2281,33 +2273,31 @@ s32 func_150265CC(Game50D80CommandFields *arg0, s32 arg1, s32 arg2, s32 arg3, s3
                 if (arg0->variant == 1) {
                     func_151B09BC(arg5, 0, 0x3E8, (u8) arg8, 0);
                 } else if (arg0->mode == 0) {
+                    s32 delta;
                     void *sp5B8;
-                    func_151B09BC(arg5, 0, (s16) (func_15023BB0((u32) arg0, spE0, arg1, &sp5B8, 1, (s32) id, 0, 0, 0, 0, arg4) - arg3), (u8) arg8, 0);
+                    delta = func_15023BB0((u32) arg0, arg0->type, arg1, &sp5B8, 1, (s32) id, 0, 0, 0, 0, arg4) - arg3;
+                    func_151B09BC(arg5, 0, (s16) delta, (u8) arg8, 0);
                 }
                 return 1;
             }
             if (id == 0x4C) {
                 if (arg0->mode == 0) {
-                    s16 temp_t0_3;
-                    s32 temp_v1_16;
+                    s16 sp5B4;
                     void *sp5B0;
+                    s32 temp_v1_16;
+                    s32 sp5A8;
+                    u8 *temp_v0_13;
                     temp_v1_16 = arg5->id;
-                    temp_t0_3 = func_15023BB0((u32) arg0, spE0, arg1, &sp5B0, 1, (s32) id, 0, 0, 0, 0, arg4) - arg3;
+                    sp5B4 = func_15023BB0((u32) arg0, arg0->type, arg1, &sp5B0, 1, (s32) id, 0, 0, 0, 0, arg4) - arg3;
                     if ((temp_v1_16 == 0x49) || (temp_v1_16 == 0x58)) {
-                        u8 *temp_v0_13;
-                        s32 sp5B4;
-                        s32 sp5A8;
-                        sp5B4 = (s32) temp_t0_3;
                         temp_v0_13 = func_1519003C((u8 *) arg5, &sp5A8);
                         if (temp_v0_13 != NULL) {
-                            s32 temp_v1_17;
-                            temp_v1_17 = arg0->value;
-                            if (temp_v1_17 < sp5A8) {
-                                func_1518F51C(arg5, temp_v0_13[temp_v1_17], (s16) sp5B4, -1, -1, -1, 0U, 0, (u8) arg8, 1);
+                            if (arg0->value < sp5A8) {
+                                func_1518F51C(arg5, temp_v0_13[arg0->value], sp5B4, -1, -1, -1, 0U, 0, (u8) arg8, 1);
                             }
                         }
                     } else {
-                        func_1518D1C0(arg5, arg0->variant, temp_t0_3, 0, arg8, 1, (u8 *) D_80096A3C);
+                        func_1518D1C0(arg5, arg0->variant, sp5B4, 0, arg8, 1, (u8 *) D_80096A3C);
                     }
                 }
                 return 1;
@@ -2315,11 +2305,11 @@ s32 func_150265CC(Game50D80CommandFields *arg0, s32 arg1, s32 arg2, s32 arg3, s3
             if (id == 0x53) {
                 if (arg0->mode == 0) {
                     {
-                        s32 temp_v0_14;
                         void *sp5A0;
+                        s32 temp_v0_14;
                         Game50D80Packet584 packet;
 
-                    temp_v0_14 = func_15023BB0((u32) arg0, spE0, arg1, &sp5A0, 1, (s32) id, 0, 0, 0, 0, arg4);
+                    temp_v0_14 = func_15023BB0((u32) arg0, arg0->type, arg1, &sp5A0, 1, (s32) id, 0, 0, 0, 0, arg4);
                     packet.unk04 = (u8 *) arg7 + 4;
                     packet.unk08 = (u8 *) arg7 + 8;
                     packet.unk00 = arg7;
@@ -2335,33 +2325,33 @@ s32 func_150265CC(Game50D80CommandFields *arg0, s32 arg1, s32 arg2, s32 arg3, s3
             }
             if (id == 0x50) {
                 if (arg0->mode == 0) {
+                    s32 delta;
                     void *sp57C;
-                    func_150E9FE0(arg5, (s16) (func_15023BB0((u32) arg0, spE0, arg1, &sp57C, 1, (s32) id, 0, 0, 0, 0, arg4) - arg3), (s32) (u8) arg8, 0);
+                    delta = func_15023BB0((u32) arg0, arg0->type, arg1, &sp57C, 1, (s32) id, 0, 0, 0, 0, arg4) - arg3;
+                    func_150E9FE0(arg5, (s16) delta, (s32) (u8) arg8, 0);
                 }
                 return 1;
             }
             if (id == 0x51) {
                 if (arg0->mode == 0) {
+                    s32 delta;
                     void *sp574;
-                    func_150EA500(arg5, (s16) (func_15023BB0((u32) arg0, spE0, arg1, &sp574, 1, (s32) id, 0, 0, 0, 0, arg4) - arg3), (s32) (u8) arg8, 0);
+                    delta = func_15023BB0((u32) arg0, arg0->type, arg1, &sp574, 1, (s32) id, 0, 0, 0, 0, arg4) - arg3;
+                    func_150EA500(arg5, (s16) delta, (s32) (u8) arg8, 0);
                 }
                 return 1;
             }
             if (id == 0x48) {
                 if (arg0->mode == 0) {
                     {
+                        Game50D80Packet56C packet;
                         s32 sp568;
                         void *handle;
-                        f32 spE8;
-                        Game50D80Packet56C packet;
 
-                    sp568 = func_15023BB0((u32) arg0, spE0, arg1, &handle, 1, (s32) id, 0, 0, 1, (s32) arg0->variant, arg4) - arg3;
+                    sp568 = func_15023BB0((u32) arg0, arg0->type, arg1, &handle, 1, (s32) id, 0, 0, 1, (s32) arg0->variant, arg4) - arg3;
                     packet.unk00 = (func_150ADA68() * 200.0f) + -100.0f;
                     packet.unk04 = (func_150ADA68() * 300.0f) + -150.0f;
-                    spE8 = func_150ADA68();
-                    spEC = func_150ADA68();
-                    spF0 = func_150ADA68();
-                    func_151356D4(&packet.unk00, (spE8 * 20.0f) + 10.0f, ((spEC * 65.0f) + 35.0f) * D_80096C8C, ((spF0 * 160.0f) + 200.0f) * D_80096C8C, ((func_150ADA20()) % 101U) + 0x64, 0xFF, (func_150ADA20() % 3U) + 4, sp568, 4, 0x40, arg8, 1);
+                    func_151356D4(&packet.unk00, (func_150ADA68() * 20.0f) + 10.0f, ((func_150ADA68() * 65.0f) + 35.0f) * D_80096C8C, ((func_150ADA68() * 160.0f) + 200.0f) * D_80096C8C, ((func_150ADA20()) % 101U) + 0x64, 0xFF, (func_150ADA20() % 3U) + 4, sp568, 4, 0x40, arg8, 1);
                     }
                 }
                 return 1;
@@ -2369,7 +2359,7 @@ s32 func_150265CC(Game50D80CommandFields *arg0, s32 arg1, s32 arg2, s32 arg3, s3
             if (id == 0xF) {
                 s16 temp_v1_18;
                 void *sp55C;
-                temp_v1_18 = func_15023BB0((u32) arg0, spE0, arg1, &sp55C, 1, (s32) id, 0, 0, 0, 0, arg4) - arg3;
+                temp_v1_18 = func_15023BB0((u32) arg0, arg0->type, arg1, &sp55C, 1, (s32) id, 0, 0, 0, 0, arg4) - arg3;
                 if (arg0->mode == 0) {
                     func_150C7020((u8 *) arg5, temp_v1_18, (s32) (u8) arg8, 1);
                 }
@@ -2379,47 +2369,33 @@ s32 func_150265CC(Game50D80CommandFields *arg0, s32 arg1, s32 arg2, s32 arg3, s3
                 if (id == 0x32) {
                     s32 temp_v1_19;
                     void *sp554;
-                    temp_v1_19 = func_15023BB0((u32) arg0, spE0, arg1, &sp554, 1, (s32) id, 0, 0, 0, 0, arg4) - arg3;
+                    temp_v1_19 = func_15023BB0((u32) arg0, arg0->type, arg1, &sp554, 1, (s32) id, 0, 0, 0, 0, arg4) - arg3;
                     if (arg0->mode == 0) {
-                        Game50D80DispatchState *temp_v0_15;
-                        temp_v0_15 = &D_800C3958[arg4][arg1];
-                        func_150DB518((s32) arg7, (s32) &temp_v0_15->unk_0C[4], (s32) &temp_v0_15->unk_0C[0xC], (s32) &temp_v0_15->unk_0C[0x10], (s32) &temp_v0_15->unk_0C[0x14], (s16) temp_v1_19, (u8) arg8, 0);
+                        func_150DB518((s32) arg7, (s32) &D_800C3958[arg4][arg1].unk_0C[4], (s32) &D_800C3958[arg4][arg1].unk_0C[0xC], (s32) &D_800C3958[arg4][arg1].unk_0C[0x10], (s32) &D_800C3958[arg4][arg1].unk_0C[0x14], (s16) temp_v1_19, (u8) arg8, 0);
                     }
                     return 1;
                 }
                 if (id == 0x34) {
-                    {
-                        Game50D80Packet54C packet;
+                    Game50D80Packet54C packet;
 
-                    packet.unk04 = func_15023BB0((u32) arg0, spE0, arg1, &packet.unk00, 1, (s32) id, 0, 0, 0, 0, arg4) - arg3;
-                    }
+                    packet.unk04 = func_15023BB0((u32) arg0, arg0->type, arg1, &packet.unk00, 1, (s32) id, 0, 0, 0, 0, arg4) - arg3;
                     if (arg0->mode == 0) {
-                        s32 temp_v1_20;
-                        s32 var_v0_4;
-                        Game50D80Link *var_v1;
+                        u8 var_v0_4;
                         u8 sp54A;
-                        temp_v1_20 = arg0->variant;
+                        Game50D80Link *var_v1;
+
                         var_v0_4 = 0;
-                        if (temp_v1_20 <= 0) {
-                            var_v0_4 = temp_v1_20 & 0xFF;
+                        if (arg0->variant <= 0) {
+                            var_v0_4 = arg0->variant;
                         }
                         if (var_v0_4 == 0) {
                             sp54A = 0xD;
                         }
                         var_v1 = ((Game50D80ActorView *) arg5)->links;
                         if (var_v1 != NULL) {
-                            spE0 = (s32) sp54A;
                             do {
-                                s32 temp_a1_2;
-                                Game50D80KindInfo *temp_t9_4;
-                                void *sp544;
-                                temp_a1_2 = var_v1->kind;
-                                if ((spE0 == temp_a1_2) || (temp_t9_4 = D_8008ABE8[sp54A], sp544 = var_v1, (func_1514D4B8(temp_t9_4->group, temp_a1_2) != 0))) {
-                                    Game50D80DispatchView265 *temp_v0_16;
-                                    s32 unksp552;
-                                    temp_v0_16 = (Game50D80DispatchView265 *) &D_800C3958[arg4][arg1];
-                                    sp544 = var_v1;
-                                    var_v1->target->effect = (func_1519E970(unksp552, (s32) var_v1->target, 0U, (s32) &temp_v0_16->offset, (s32) &temp_v0_16->direction, (u8) arg8, 0));
+                                if ((sp54A == var_v1->kind) || (func_1514D4B8(D_8008ABE8[sp54A]->group, var_v1->kind) != 0)) {
+                                    var_v1->target->effect = func_1519E970((s16) packet.unk04, (s32) var_v1->target, 0U, (s32) &((Game50D80DispatchView265 *) &D_800C3958[arg4][arg1])->offset, (s32) &((Game50D80DispatchView265 *) &D_800C3958[arg4][arg1])->direction, (u8) arg8, 0);
                                 }
                                 var_v1 = var_v1->next;
                             } while (var_v1 != NULL);
@@ -2433,7 +2409,7 @@ s32 func_150265CC(Game50D80CommandFields *arg0, s32 arg1, s32 arg2, s32 arg3, s3
                     } else {
                         s32 temp_a1_3;
                         void *sp53C;
-                        temp_a1_3 = func_15023BB0((u32) arg0, spE0, arg1, &sp53C, 1, (s32) id, 0, 0, 0, 0, arg4) - arg3;
+                        temp_a1_3 = func_15023BB0((u32) arg0, arg0->type, arg1, &sp53C, 1, (s32) id, 0, 0, 0, 0, arg4) - arg3;
                         if (arg0->mode == 0) {
                             func_1516F2F8((u8) ((s32) ((u8 *) arg5 - ((u8 *) D_800CC2D0)) / 812), temp_a1_3, temp_a1_3, 0, (u8) arg8, 0);
                         }
@@ -2446,7 +2422,7 @@ s32 func_150265CC(Game50D80CommandFields *arg0, s32 arg1, s32 arg2, s32 arg3, s3
                     } else {
                         s32 temp_a1_4;
                         void *sp534;
-                        temp_a1_4 = func_15023BB0((u32) arg0, spE0, arg1, &sp534, 1, (s32) id, 0, 0, 0, 0, arg4) - arg3;
+                        temp_a1_4 = func_15023BB0((u32) arg0, arg0->type, arg1, &sp534, 1, (s32) id, 0, 0, 0, 0, arg4) - arg3;
                         if (arg0->mode == 0) {
                             func_1516F1C0((s32) ((u8 *) arg5 - ((u8 *) D_800CC2D0)) / 812, temp_a1_4, (u8) arg8, 0);
                         }
@@ -2462,271 +2438,238 @@ s32 func_150265CC(Game50D80CommandFields *arg0, s32 arg1, s32 arg2, s32 arg3, s3
                     return 1;
                 }
                 if (id == 0x5F) {
-                    switch (((u8) arg0->mode)) {            /* switch 5 */
-                        Game50D80DispatchState *temp_v0_21;
-                        f32 temp_fv1;
-                        f32 var_fa0;
-                        f32 var_fv0;
-                        s32 temp_t9_5;
-                        s32 temp_v1_23;
-                        s32 var_a1_4;
-                        f32 sp3F4;
-                        f32 sp3F0;
-                        f32 sp3EC;
-                        s8 sp3E3;
-                        s8 sp3E2;
-                        s8 sp3E1;
-                        s8 sp3E0;
-                        f32 sp3DC;
-                        s16 sp2AC;
-                        s16 sp2AA;
-                        s16 sp2A8;
-                        u8 sp298[0x10];
-                        u32 spE4;
-                    case 0:                         /* switch 5 */
+                    switch ((u8) arg0->mode) {
+                    case 0:
                         if (arg5 != NULL) {
                             Vec3f probe;
-                            f32 ground;
-                            func_1504715C(&ground, arg5, 0x34);
+                            Game50D80GroundHit hit;
+                            func_1504715C(&hit.y, arg5, 0x34);
                             probe.x = arg5->x_position;
                             probe.y = arg5->y_position + 100.0f;
                             probe.z = arg5->z_position;
-                            if (func_15046C80(&probe.x, 0, arg5->y_position - 300.0f, &ground) != 0) {
+                            if (func_15046C80(&probe.x, 0, arg5->y_position - 300.0f, &hit.y) != 0) {
                                 Vec3f point;
 
                                 point.x = probe.x;
-                                point.y = ground;
+                                point.y = hit.y;
                                 point.z = probe.z;
                                 func_150CA930(&point.x);
                             }
                         }
                         break;
-                    case 1:                         /* switch 5 */
+                    case 1:
                         func_151090DC();
                         break;
-                    case 2:                         /* switch 5 */
+                    case 2:
                         if (arg5 != NULL) {
-                            s32 temp_v0_18;
-                            temp_v0_18 = arg5->id;
-                            if ((s32) temp_v0_18 >= 0x5B) {
-                                switch (temp_v0_18) { /* switch 6 */
-                                case 0x86:          /* switch 6 */
-                                    func_150FB324(arg5, (u8) arg8, 1);
-                                    break;
-                                case 0x97:          /* switch 6 */
-                                    func_150F97EC(arg5, (u8) arg8, 1);
-                                    break;
-                                case 0x98:          /* switch 6 */
-                                    func_150F9950((u8 *) arg5, (u8) arg8, 1);
-                                    break;
-                                }
-                            } else if (temp_v0_18 != 0x4A) {
-                                if (temp_v0_18 == 0x5A) {
-                                    void *temp_v0_19;
-                                case 0x74:          /* switch 6 */
-                                case 0x75:          /* switch 6 */
-                                case 0x7A:          /* switch 6 */
-                                    temp_v0_19 = func_1503195C(arg5, 0x46, 0);
-                                    if (temp_v0_19 != NULL) {
-                                        u8 sp4E8[0x10];
-                                        void *sp4E4;
-                                        void *sp4E0;
-                                        sp4E4 = (u8 *) D_800AAA90;
-                                        sp4E0 = sp4E8;
-                                        if (func_1514654C(arg5, temp_v0_19, 0, &sp4E4, &sp4E0, 1) != 0) {
-                                            s32 unkspE3;
-                                            spE0 = (s32) (u8) arg8;
-                                            func_151C5588((s32) arg5, (s32) sp4E8, 0x46, (u8) arg8, 1);
-                                            func_151C56A4(sp4E8, unkspE3, 1);
-                                        }
+                            switch (arg5->id) {
+                            case 0x4A:
+                                func_150E06D8(arg5, (s32) (u8) arg0->variant, (u8) arg8, 1);
+                                break;
+                            case 0x5A:
+                            case 0x74:
+                            case 0x75:
+                            case 0x7A:
+                            {
+                                u8 sp4E8[0x10];
+                                void *sp4E4;
+                                void *sp4E0;
+                                void *temp_v0_19;
+
+                                temp_v0_19 = func_1503195C(arg5, 0x46, 0);
+                                if (temp_v0_19 != NULL) {
+                                    sp4E4 = (u8 *) D_800AAA90;
+                                    sp4E0 = sp4E8;
+                                    if (func_1514654C(arg5, temp_v0_19, 0, &sp4E4, &sp4E0, 1) != 0) {
+                                        func_151C5588((s32) arg5, (s32) sp4E8, 0x46, (u8) arg8, 1);
+                                        func_151C56A4(sp4E8, (u8) arg8, 1);
                                     }
                                 }
-                            } else {
-                                func_150E06D8(arg5, (s32) (u8) arg0->variant, (u8) arg8, 1);
+                                break;
+                            }
+                            case 0x86:
+                                func_150FB324(arg5, (u8) arg8, 1);
+                                break;
+                            case 0x97:
+                                func_150F97EC(arg5, (u8) arg8, 1);
+                                break;
+                            case 0x98:
+                                func_150F9950((u8 *) arg5, (u8) arg8, 1);
+                                break;
                             }
                         }
                         break;
+                    case 3:
                     {
-                        Game50D80DispatchView265 *temp_v0_20;
                         Game50D80Packet4D4 packet;
 
-                    case 3:                         /* switch 5 */
-                        temp_v0_20 = (Game50D80DispatchView265 *) &D_800C3958[arg4][arg1];
-                        packet.unk00 = temp_v0_20->x;
-                        packet.unk04 = temp_v0_20->y;
-                        packet.unk08 = temp_v0_20->z;
-                        func_151BE850(&packet.unk00, temp_v0_20->yaw, 1, 0, 2, arg8, 1);
-                    }
+                        packet.unk00 = D_800C3958[arg4][arg1].x;
+                        packet.unk04 = D_800C3958[arg4][arg1].y;
+                        packet.unk08 = D_800C3958[arg4][arg1].z;
+                        func_151BE850(&packet.unk00, ((Game50D80DispatchView265 *) &D_800C3958[arg4][arg1])->yaw, 1, 0, 2, arg8, 1);
                         break;
-                    case 4:                         /* switch 5 */
+                    }
+                    case 4:
                         func_151CFA4C(arg5, (u8) arg8, 1);
                         break;
-                    case 5:                         /* switch 5 */
+                    case 5:
                         if (arg5 != NULL) {
-                            s32 temp_v1_21;
-                            s32 var_v0_5;
                             void *var_a3;
                             var_a3 = NULL;
                             if (arg0->value != 0) {
-                                if (arg0->variant != 0) {
-                                    spF8 = 0xA4;
-                                } else {
-                                    spF8 = 0xA5;
-                                }
-                                var_a3 = func_1503195C(arg5, spF8, 0);
+                                var_a3 = func_1503195C(arg5, (arg0->variant != 0) ? 0xA4 : 0xA5, 0);
                             }
-                            temp_v1_21 = arg0->variant;
-                            if (temp_v1_21 != 0) {
-                                var_v0_5 = 0xA4;
-                            } else {
-                                var_v0_5 = 0xA5;
-                            }
-                            func_151C62D0(arg5, temp_v1_21 & 0xFF, 1, var_a3, var_v0_5, arg8, 1);
+                            func_151C62D0(arg5, arg0->variant & 0xFF, 1, var_a3, (arg0->variant != 0) ? 0xA4 : 0xA5, arg8, 1);
                         }
                         break;
-                    case 6:                         /* switch 5 */
+                    case 6:
                         func_150BAA14((u8 *) arg5, 9U, -1);
                         break;
-                    case 7:                         /* switch 5 */
+                    case 7:
                         func_150E0870(arg5, (u8) arg8, 1);
                         break;
+                    case 8:
                     {
                         Game50D80Packet4C4 packet;
 
-                    case 8:                         /* switch 5 */
                         packet.unk00 = arg7->x;
                         packet.unk04 = arg7->y;
                         packet.unk08 = arg7->z;
                         func_151D5648(&packet.unk00, (u8) arg8, 1);
-                    }
                         break;
-                    case 9:                         /* switch 5 */
+                    }
+                    case 9:
                         func_15136C3C(arg5, 1, 1, 1, 1, 0, arg8, 1);
                         break;
-                    case 10:                        /* switch 5 */
+                    case 10:
                         if (arg5->unk1D4 != 0) {
                             f32 *sp4C0;
-                            f32 sp40C;
                             Vec3f small[3] = { { 73.0f, 14.0f, 0.0f }, { 68.0f, -10.0f, 8.0f }, { 62.0f, 1.0f, -5.0f } };
                             Vec3f medium[4] = { { -55.0f, -6.0f, -1.0f }, { -47.0f, -1.0f, -10.0f },
                                                 { -53.0f, -14.0f, 6.0f }, { -57.0f, 10.0f, 6.0f } };
                             Vec3f large[6] = { { -1.0f, 123.0f, 10.0f }, { -10.0f, 116.0f, -1.0f }, { -36.0f, 88.0f, 6.0f },
                                                { 4.0f, 112.0f, 6.0f }, { -6.0f, 112.0f, -18.0f }, { -14.0f, 101.0f, 34.0f } };
                             s32 joints[3] = { 21, 32, 3 };
+                            Vec3f sp40C;
 
-                            switch ((arg0->variant)) {   /* switch 7; irregular */
-                            case 0:                 /* switch 7 */
+                            switch ((arg0->variant)) {
+                            case 0:
                                 sp4C0 = &small[func_150ADA20() % 3U];
                                 break;
-                            case 1:                 /* switch 7 */
+                            case 1:
                                 sp4C0 = &medium[func_150ADA20() & 3];
                                 break;
-                            case 2:                 /* switch 7 */
+                            case 2:
                                 sp4C0 = &large[func_150ADA20() % 6U];
                                 break;
                             }
-                            func_15143134(sp4C0, &sp40C, (joints[arg0->variant] << 6) + arg5->unk1D4);
-                            func_151C329C(&sp40C, (u8) arg8, 1);
+                            func_15143134(sp4C0, &sp40C.x, (joints[arg0->variant] << 6) + arg5->unk1D4);
+                            func_151C329C(&sp40C.x, (u8) arg8, 1);
                         }
                         break;
-                    case 11:                        /* switch 5 */
+                    case 11:
                     {
-                        s32 temp_t8_3;
-                        u8 var_v0_6;
+                        u8 i;
                         s32 zones[4] = { 6, 7, 8, 9 };
 
-                        var_v0_6 = 0;
-                        do {
-                            u8 sp40B;
-                            sp40B = var_v0_6;
-                            func_151C970C(1, zones[var_v0_6] * 0x34 + D_800D3098);
-                            temp_t8_3 = (var_v0_6 + 1) & 0xFF;
-                            var_v0_6 = (u8) temp_t8_3;
-                        } while (temp_t8_3 < 4);
+                        for (i = 0; i < 4; i++) {
+                            func_151C970C(1, zones[i] * 0x34 + D_800D3098);
+                        }
                         break;
                     }
-                    case 12:                        /* switch 5 */
+                    case 12:
                         func_15107B78(arg5, (s16) ((func_150ADA20()) & 0xFF), (s16) ((func_150ADA20() & 0x7F) - 0x40), (u8) arg8, 1);
                         break;
-                    case 13:                        /* switch 5 */
+                    case 13:
                         func_151CC290((s32)D_800DBFF0);
                         break;
-                    case 14:                        /* switch 5 */
-                        sp3EC = arg7->x;
-                        sp3F0 = arg7->y;
-                        sp3F4 = arg7->z;
-                        temp_t9_5 = arg0->variant & 0xFFFF;
-                        var_a1_4 = temp_t9_5;
-                        if (temp_t9_5 >= 0xE9) {
+                    case 14:
+                    {
+                        Vec3f pos;
+                        s32 var_a1_4;
+                        f32 var_fv0;
+
+                        pos.x = arg7->x;
+                        pos.y = arg7->y;
+                        pos.z = arg7->z;
+                        var_a1_4 = arg0->variant & 0xFFFF;
+                        if (var_a1_4 >= 0xE9) {
                             var_a1_4 = 0;
                         }
-                        temp_v1_23 = arg0->value;
-                        if (temp_v1_23 != 0) {
-                            var_fv0 = (f32) temp_v1_23 * D_80096D80;
+                        if (arg0->value != 0) {
+                            var_fv0 = (f32) arg0->value * D_80096D80;
                         } else {
                             var_fv0 = 1.0f;
                         }
-                        func_1519EA78(&sp3EC, var_a1_4, var_fv0, (u8) arg8, 1);
+                        func_1519EA78(&pos.x, var_a1_4, var_fv0, (u8) arg8, 1);
                         break;
-                    case 15:                        /* switch 5 */
-                        sp3E0 = 0xAE;
-                        sp3E1 = 0xD2;
-                        sp3E2 = 0xFF;
-                        sp3E3 = (func_150ADA20() % 61U) + 0x96;
-                        temp_fv1 = (func_150ADA68() * 20.0f) + 25.0f;
-                        var_fa0 = temp_fv1;
+                    }
+                    case 15:
+                    {
+                        u8 colour[4];
+                        f32 sp3DC;
+                        f32 var_fa0;
+
+                        colour[0] = 0xAE;
+                        colour[1] = 0xD2;
+                        colour[2] = 0xFF;
+                        colour[3] = (func_150ADA20() % 61U) + 0x96;
+                        var_fa0 = (func_150ADA68() * 20.0f) + 25.0f;
                         if (arg0->variant != 0) {
-                            var_fa0 = temp_fv1 * D_80096D84;
+                            var_fa0 *= D_80096D84;
                         }
                         sp3DC = var_fa0;
-                        spE4 = func_150ADA20();
-                        func_15107700(arg5, (s16) (spE4 & 0xFF), (s16) (((func_150ADA20()) % 129U) - 0x3F), (s16) ((func_150ADA20() % 21U) + 0xA), 4, 40.0f, sp3DC, 0, 2, &sp3E0, arg8, 1);
+                        func_15107700(arg5, (s16) (func_150ADA20() & 0xFF), (s16) (((func_150ADA20()) % 129U) - 0x3F), (s16) ((func_150ADA20() % 21U) + 0xA), 4, 40.0f, sp3DC, 0, 2, (s8 *) colour, arg8, 1);
                         break;
-                    case 16:                        /* switch 5 */
+                    }
+                    case 16:
                         func_150F16DC(arg5, (u8) arg0->variant, ((u8) arg0->value), (u8) arg8, 1);
                         break;
+                    case 17:
                     {
                         Game50D80Packet3D0 packet;
 
-                    case 17:                        /* switch 5 */
                         packet.unk00 = 1;
                         packet.unk02 = 0x32;
                         packet.unk04 = 8;
                         packet.unk05 = 1;
                         packet.unk06 = -1;
                         func_151D8868(&packet.unk00, 0, (u8) arg8, 1);
-                    }
                         break;
-                    case 18:                        /* switch 5 */
+                    }
+                    case 18:
                         if (arg5->unk1D4 != 0) {
-                            f32 sp3C4;
+                            Vec3f sp3C4;
                             Vec3f offsets[2] = { { -65.0f, 172.0f, 9.0f }, { 15.0f, 63.0f, 9.0f } };
 
-                            func_15143134(&offsets[arg0->variant], &sp3C4, arg5->unk1D4);
-                            func_15131EE4(&sp3C4, 0.646f, (u8) arg8, 0);
+                            func_15143134(&offsets[arg0->variant], &sp3C4.x, arg5->unk1D4);
+                            func_15131EE4(&sp3C4.x, 0.646f, (u8) arg8, 0);
                         }
                         break;
-                    case 19:                        /* switch 5 */
+                    case 19:
                         if (arg5->unk1D4 != 0) {
-                            s32 temp_v1_24;
-                            f32 sp3A0;
+                            Vec3f sp3A0;
                             Vec3f points[8] = { { 0.0f, -14.0f, 18.0f }, { 0.0f, -14.0f, 18.0f }, { 0.0f, -14.0f, 18.0f },
                                                 { 0.0f, -14.0f, 18.0f }, { -5.0f, 25.0f, -7.0f }, { -11.0f, 28.0f, -5.0f },
                                                 { -4.0f, 30.0f, -4.0f }, { 3.0f, 30.0f, -8.0f } };
                             u8 bones[8] = { 7, 8, 9, 10, 13, 14, 15, 16 };
+                            s32 temp_v1_24;
 
                             temp_v1_24 = arg0->variant;
-                            func_15143134(&points[temp_v1_24], &sp3A0, (bones[temp_v1_24] << 6) + arg5->unk1D4);
-                            func_15131EE4(&sp3A0, 6.9900002f, (u8) arg8, 0);
+                            func_15143134(&points[temp_v1_24], &sp3A0.x, (bones[temp_v1_24] << 6) + arg5->unk1D4);
+                            func_15131EE4(&sp3A0.x, 6.9900002f, (u8) arg8, 0);
                         }
                         break;
-                    case 20:                        /* switch 5 */
-                        temp_v0_21 = &D_800C3958[arg4][arg1];
-                        sp2A8 = (s16) (s32) temp_v0_21->x;
-                        sp2AA = (s16) (s32) (temp_v0_21->y + 50.0f);
-                        sp2AC = (s16) (s32) temp_v0_21->z;
-                        func_15170B90((s32) sp298, 1, 1, 2, (u8) arg8, 0);
+                    case 20:
+                    {
+                        Game50D80ShardOrigin origin;
+
+                        origin.x = (s16) (s32) D_800C3958[arg4][arg1].x;
+                        origin.y = (s16) (s32) (D_800C3958[arg4][arg1].y + 50.0f);
+                        origin.z = (s16) (s32) D_800C3958[arg4][arg1].z;
+                        func_15170B90((s32) &origin, 1, 1, 2, (u8) arg8, 0);
                         break;
+                    }
                     case 21:                        /* switch 5 */
                         if (arg5 != NULL) {
                             func_1507DE4C(arg5);
@@ -2842,16 +2785,14 @@ s32 func_150265CC(Game50D80CommandFields *arg0, s32 arg1, s32 arg2, s32 arg3, s3
                     return 1;
                 }
                 if (id == 0x24) {
+                    Vec3f sp188;
                     s32 temp_v0_22;
                     s8 var_a1_5;
                     u8 var_a2;
-                    f32 sp190;
-                    f32 sp18C;
-                    f32 sp188;
                     var_a1_5 = 0xA;
-                    sp188 = arg7->x;
-                    sp18C = arg7->y;
-                    sp190 = arg7->z;
+                    sp188.x = arg7->x;
+                    sp188.y = arg7->y;
+                    sp188.z = arg7->z;
                     temp_v0_22 = arg0->mode;
                     if (temp_v0_22 != 0) {
                         var_a1_5 = temp_v0_22;
@@ -2860,7 +2801,7 @@ s32 func_150265CC(Game50D80CommandFields *arg0, s32 arg1, s32 arg2, s32 arg3, s3
                     if ((s32) var_a2 >= 0xD) {
                         var_a2 = 0;
                     }
-                    func_151DBAA8(&sp188, var_a1_5, var_a2, (u8) arg8, 0);
+                    func_151DBAA8(&sp188.x, var_a1_5, var_a2, (u8) arg8, 0);
                     return 1;
                 }
                 if (id == 0x10) {
@@ -2877,10 +2818,9 @@ s32 func_150265CC(Game50D80CommandFields *arg0, s32 arg1, s32 arg2, s32 arg3, s3
                     return 1;
                 }
                 if (id == 0x2E) {
-                    spE0 = (s32) (u8) arg8;
                     func_150C1F60((u8) arg8);
-                    func_150C2290(spE0 & 0xFF);
-                    func_150C2424(spE0 & 0xFF);
+                    func_150C2290((u8) arg8);
+                    func_150C2424((u8) arg8);
                     return 1;
                 }
                 if (id == 0x31) {
@@ -2925,7 +2865,7 @@ s32 func_150265CC(Game50D80CommandFields *arg0, s32 arg1, s32 arg2, s32 arg3, s3
                     } else {
                         s32 temp_v0_26;
                         void *sp158;
-                        temp_v0_26 = func_15023BB0((u32) arg0, spE0, arg1, &sp158, 1, (s32) id, 0, 0, 0, 0, arg4);
+                        temp_v0_26 = func_15023BB0((u32) arg0, arg0->type, arg1, &sp158, 1, (s32) id, 0, 0, 0, 0, arg4);
                         if (arg0->mode == 0) {
                             arg5->unk276 = 1;
                             arg5->unk282 = (s16) (temp_v0_26 - arg3);
@@ -3006,7 +2946,7 @@ s32 func_150265CC(Game50D80CommandFields *arg0, s32 arg1, s32 arg2, s32 arg3, s3
                     }
                     if (id == 0x2C) {
                         void *sp138;
-                        func_15023BB0((u32) arg0, spE0, arg1, &sp138, 1, (s32) id, 0, 0, 0, 0, arg4);
+                        func_15023BB0((u32) arg0, arg0->type, arg1, &sp138, 1, (s32) id, 0, 0, 0, 0, arg4);
                         if (arg0->mode == 0) {
 
                         }
@@ -3016,33 +2956,35 @@ s32 func_150265CC(Game50D80CommandFields *arg0, s32 arg1, s32 arg2, s32 arg3, s3
                         if (arg5 == NULL) {
 
                         } else if (arg0->mode == 0) {
+                            s32 delta;
                             void *sp114;
-                            func_1516ED68((s32) ((u8 *) arg5 - ((u8 *) D_800CC2D0)) / 812, func_15023BB0((u32) arg0, spE0, arg1, &sp114, 1, (s32) id, 0, 0, 0, 0, arg4) - arg3, (u8) arg8, 0);
+                            delta = func_15023BB0((u32) arg0, arg0->type, arg1, &sp114, 1, (s32) id, 0, 0, 0, 0, arg4) - arg3;
+                            func_1516ED68((s32) ((u8 *) arg5 - ((u8 *) D_800CC2D0)) / 812, delta, (u8) arg8, 0);
                         }
                         return 1;
                     }
                     if (id == 0x39) {
                         if (arg0->mode == 0) {
+                            s32 delta;
                             void *sp10C;
-                            func_150C2804((s32) arg7, (s32) ((u8 *) arg7 + 4), (s32) ((u8 *) arg7 + 8), (s16) (func_15023BB0((u32) arg0, spE0, arg1, &sp10C, 1, (s32) id, 0, 0, 0, 0, arg4) - arg3), (u8) arg8, 0);
+                            delta = func_15023BB0((u32) arg0, arg0->type, arg1, &sp10C, 1, (s32) id, 0, 0, 0, 0, arg4) - arg3;
+                            func_150C2804((s32) arg7, (s32) ((u8 *) arg7 + 4), (s32) ((u8 *) arg7 + 8), (s16) delta, (u8) arg8, 0);
                         }
                         return 1;
                     }
                     if (id == 0x3A) {
+                        Vec3f sp100;
                         s32 temp_v0_29;
                         s8 var_a1_8;
-                        f32 sp108;
-                        f32 sp104;
-                        f32 sp100;
                         var_a1_8 = 0xA;
-                        sp100 = arg7->x;
-                        sp104 = arg7->y;
-                        sp108 = arg7->z;
+                        sp100.x = arg7->x;
+                        sp100.y = arg7->y;
+                        sp100.z = arg7->z;
                         temp_v0_29 = arg0->mode;
                         if (temp_v0_29 != 0) {
                             var_a1_8 = temp_v0_29;
                         }
-                        func_151DBAA8(&sp100, var_a1_8, 6U, (u8) arg8, 0);
+                        func_151DBAA8(&sp100.x, var_a1_8, 6U, (u8) arg8, 0);
                         return 1;
                     }
                     return 0;
