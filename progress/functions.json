@@ -63810,6 +63810,12 @@
       "symbol": "func_15016850"
     },
     {
+      "deferred": {
+        "candidate_preserved": true,
+        "current_score": 4953,
+        "reason": "CURRENT (5053), first typed candidate. Both switch tables, every record write and the call sequence are reproduced and the frame is 0x58. The loops need separate counters and func_150859AC an s32 first parameter. Remaining: uopt hoists the D_800CC2D0 element address above the func_150859AC call, where the reference computes it after the switch.",
+        "recorded_revision": "working-tree"
+      },
       "overlay": "game",
       "regions": {
         "us": {
