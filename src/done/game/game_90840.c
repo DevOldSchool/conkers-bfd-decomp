@@ -319,7 +319,6 @@ typedef struct Game90840Requests {
     u8 pending;
 } Game90840Requests;
 
-extern u8 D_800C3E78;
 extern Game90840Actor *D_800D154C;
 void func_15063628(Game90840Actor *, f32);
 void func_15063FA0(Game90840Actor *, s32);
@@ -877,7 +876,6 @@ void func_150649A0(u32 arg0, u32 arg1) {
     }
 }
 void func_150649A0(u32, u32);
-extern u8 D_800C3E78;
 
 void func_15064A14(Game90840Actor *arg0) {
     u8 *actor;

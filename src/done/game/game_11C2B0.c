@@ -179,7 +179,6 @@ s32 func_150EFEC8(u8 *, u8, u8, u8, u8, s32, u8, s32);
 s32 func_150F0198(u8, u8, u8, u8, s32, u8, s32);
 void *func_10022EC0(void *, const void *, u32);
 f32 func_150ADA68(void);
-extern u8 D_800A4AA0[];
 extern Vec3f D_800A5480;
 
 void *func_150EEF80(Game11C2B0Actor *arg0, u8 arg1, u8 arg2, s32 arg3) {

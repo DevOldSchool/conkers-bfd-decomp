@@ -117,7 +117,6 @@ u16 func_1505A630(f32, f32, s32);
 void func_150D7790(u8 *, s32);
 
 extern f32 D_800BE9A4;
-extern u8 D_800C3E78;
 extern Game7FC10Actor D_800CC2D0[];
 
 void func_150528C8(Game7FC10Actor *actor) {

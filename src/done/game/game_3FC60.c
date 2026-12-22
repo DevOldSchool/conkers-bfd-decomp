@@ -42,8 +42,6 @@ extern u32 *D_800B0E00;
 extern u8 *D_800B0E10[4];
 extern Game3FC60Group **D_800B0E30;
 extern u8 *D_800B0E34;
-extern u32 D_800B0E40[4];
-extern u8 (*D_800BE510)[3];
 extern u8 ***D_800BE520;
 extern Game3FC60Record *D_800DBEF4;
 
@@ -123,7 +121,6 @@ void func_150127B0(void) {
         func_15012ED8(D_800B0E00);
     }
 }
-extern u8 (*D_800BE510)[3];
 
 void func_15012C84(u8 *arg0, s32 arg1) {
     u32 i;

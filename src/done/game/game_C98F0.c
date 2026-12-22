@@ -13,8 +13,6 @@ void func_1501D348(s32, s32, s32, s32, s32);
 void func_15022190(s16, s16, s16, f32);
 void func_150221E8(s16, s16, s16, f32);
 void func_1509C8FC(s32, s32);
-extern u8 D_800C35C2;
-extern u8 D_800C35C3;
 extern u8 D_800C35EA;
 
 s32 func_1509C440(s32 arg0, s32 arg1, s32 *arg2) {

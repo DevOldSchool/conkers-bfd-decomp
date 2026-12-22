@@ -33,7 +33,6 @@ void func_151441A4(s16 *, s16 *, s16 *, s16 *, u8, u8, u8, s32, u8, u8, u8, u8, 
 void func_151442FC(s16 *, s16 *, s16 *, s16 *, u8, u8, u8, u8, u8, u8, u8, u8, u8, u8);
 extern s32 D_80090B60[][3];
 extern s32 D_800A4AC8[][2];
-extern u32 D_800D2C9C;
 
 void *func_1515BBF0(s32 *arg0, u8 *arg1, s32 arg2) {
     Gfx *gdl;

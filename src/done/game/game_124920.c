@@ -189,7 +189,6 @@ typedef struct GameF81BCSpawned {
 } GameF81BCSpawned;
 void *func_1513D2F0(void *, void *, u8, u8, u8, u8, u8, s32, s32, s32, u8, s32);
 extern f32 D_800BE9A4;
-extern u8 D_800A4AA0[];
 void func_1000F9D4(s32, s32, s32, s32);
 void func_15081690(void *, f32, f32, f32, f32, f32, f32, void *, f32, s32, s32, s32, s8, s32, s32);
 void func_151D4DAC(void *, s32, void *, void *, void *, s32, s32, s32, s32);

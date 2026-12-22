@@ -30,7 +30,6 @@ void func_1506E5FC(void);
 s32 func_15083568(s32, s32, f32, s32);
 void func_15060F28(u8 *, s32);
 void func_1506160C(u8 *, u8, u8, u8, u8);
-extern u8 D_800C3E78;
 
 typedef struct Game803A0Child {
     u8 unk_0[0x27];

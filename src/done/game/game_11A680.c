@@ -283,7 +283,6 @@ f32 fabsf(f32);
 extern Game11A680Pad D_800BE748[];
 extern u16 D_800BE710[];
 extern Game11A680Camera *D_800DBFF0;
-extern u8 D_800C3E78;
 extern f32 D_800BE9A4;
 
 void func_150ED748(Game11A680Position *arg0) {

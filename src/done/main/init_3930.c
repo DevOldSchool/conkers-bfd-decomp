@@ -8,7 +8,6 @@
 
 extern u32 D_80038090;
 extern u32 D_80038094;
-extern u32 D_8003809C;
 
 void func_80003930(void) {
     if (D_80038080 != 0) {

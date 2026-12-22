@@ -17,7 +17,6 @@ void func_150175E0(void);
 void func_150177F8(void);
 void func_1503FB08(void);
 void func_15089BB0(void);
-extern u8 D_800BE9ED;
 extern s32 D_800D2138;
 extern u8 D_800DD2C0;
 
@@ -126,7 +125,6 @@ void func_15085710(s16, s16, s32);
 void func_150A11C4(void *);
 void func_151E81EC(void);
 extern void *D_800B0DF0;
-extern u8 D_800BEA0C;
 typedef struct Game34F20Actor {
     s32 field_0;
     u8 pad4[0x123];
@@ -136,10 +134,8 @@ typedef struct Game34F20Actor {
 
 extern Game34F20Actor D_800CC2D0[];
 extern u8 D_800D121C[];
-extern u16 D_800D2340;
 extern s8 D_800D2E43;
 extern void *D_800D2E4C;
-extern u8 D_800DDE38;
 extern s32 D_800E0920;
 extern u8 D_800C35EA;
 
@@ -355,9 +351,6 @@ void func_15008230(void) {
     D_800C35C4 = 0;
     D_800C3C88 = 0;
 }
-extern u8 D_800C3681;
-extern u8 D_800C3682;
-extern u8 D_800C3683;
 typedef struct Game34F20Slot {
     s16 field_0;
     u8 pad2[0xA];

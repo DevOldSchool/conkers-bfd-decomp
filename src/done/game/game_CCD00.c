@@ -28,7 +28,6 @@ void *func_1509B5AC(s32, s32);
 void func_150AE280(void);
 extern u8 D_800CC2D0;
 extern u8 D_800D2E43;
-extern u8 D_800DDE38;
 extern u8 *D_800D2E4C;
 extern s32 D_800E9D00;
 

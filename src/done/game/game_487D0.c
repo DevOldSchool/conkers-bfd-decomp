@@ -14,7 +14,6 @@ f32 fabsf(f32);
 #pragma intrinsic(fabsf)
 
 extern s32 D_800DBFF4;
-extern s8 D_800DCD30[][3];
 
 void func_1501B320(s32 arg0) {
     f32 x;

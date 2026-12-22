@@ -148,7 +148,6 @@ void func_15151A38(GameE6A10Burst *, u8, s32);
 extern GameE6A10Target *D_80088720;
 extern Vec3f D_80088724;
 extern GameE6A10Target *D_80088730;
-extern u8 D_800A4AA0[];
 
 s32 func_150B963C(GameE6A10Splash *arg0) {
     f32 distance;

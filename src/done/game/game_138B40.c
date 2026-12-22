@@ -22,7 +22,6 @@ void func_151EFEB8(void *, s32);
 void func_1501B22C(s32);
 
 extern u8 D_800BE9C0;
-extern u8 D_800D9C10[];
 extern u8 D_800D9D10[];
 
 void func_1510B690(void) {
@@ -69,11 +68,9 @@ void func_1510B958(s32 arg0) {
 }
 extern u8 *D_800DBFF0;
 extern u8 D_800C35EA;
-extern u8 D_800C3662;
 extern LookAt D_800D9B90[];
 extern u8 D_800D9BD0[][2][8];
 extern u8 D_800D9E28[];
-extern u8 D_800DBE62;
 extern Gfx *D_800B0E00;
 extern Gfx *D_800B0E04;
 extern Gfx *D_800B0E08;

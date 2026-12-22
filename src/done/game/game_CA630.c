@@ -14,7 +14,6 @@ typedef struct GameCA630Node {
     u8 kind;
 } GameCA630Node;
 
-extern s32 D_800A6060[];
 extern GameCA630Node *D_800DCE50[][104];
 void func_150E36BC(s32, s32 *, s32 *, s32 *);
 
@@ -66,7 +65,6 @@ void func_151D26C0(s16);
 s32 func_15163A60(u8, u8, s32);
 void func_150D5A6C(void *, u8, s32);
 extern u8 D_800CC2D0[];
-extern s8 D_800D9920;
 
 s32 func_1509D180(s32 arg0, GameCA630Command *arg1) {
     s32 result = 0;

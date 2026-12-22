@@ -297,7 +297,6 @@ typedef struct Game79F10Spawn {
     u8 pad14[0x20];
 } Game79F10Spawn;
 
-extern u8 D_800C3E78;
 extern u16 D_800BE710[];
 extern f32 D_800DDDC8[];
 extern Game79F10Actor *D_800D154C;
@@ -364,9 +363,6 @@ void func_150D5A6C(void *, u8, s32);
 void func_15121490(void *, u16 *);
 s32 func_151279A0(void *, u16 *);
 extern f32 D_800BE9A4;
-extern u8 D_800BEA0C;
-extern u8 D_800CBDD3;
-extern u8 D_800CBDD4;
 typedef struct Game79F10Input {
     u16 buttons;
     s8 stickX;
@@ -1944,7 +1940,6 @@ u16 func_1505A630(f32, f32, s32);
 void func_1505E650(void *, s32, f32, f32, f32, f32, s32);
 void func_1506E8D8(void);
 void func_15087EF0(s32, u8 *);
-extern u8 D_800C3E78;
 extern u8 D_800CBFA8[][0x32C];
 
 void func_15051558(Game79F10Actor *arg0, f32 arg1, f32 arg2, u16 arg3) {

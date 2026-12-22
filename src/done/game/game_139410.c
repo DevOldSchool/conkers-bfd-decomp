@@ -15,7 +15,6 @@ typedef struct {
 } Game139410Vertex;
 
 s32 func_1510D0EC(s32, s32 *, s32, s32);
-extern s32 D_800B0E58[];
 
 /* Find the span of vertices addressed by the selected texture's triangles. */
 s32 func_1510BF60(Gfx *cmd, s32 texture, Game139410Vertex **first, s32 skip) {
@@ -162,7 +161,6 @@ typedef struct {
 } Game139410Buffers;
 
 extern Game139410Record *D_800D9E60[];
-extern u8 D_800D9E64;
 extern Game139410Buffers D_800B0E10;
 void *func_10003C40(s32, s32, s32, s32);
 extern Gfx *D_800B0E00;

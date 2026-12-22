@@ -14,7 +14,6 @@ extern u8 D_800D2138[];
 /* Call context: func_15085710: unique active project prototype */
 void func_1501748C(s16);
 void func_15085710(s16, s16, s32);
-extern u16 D_800D2340;
 
 void func_15017300(s16 arg0, s16 arg1) {
     s32 i;

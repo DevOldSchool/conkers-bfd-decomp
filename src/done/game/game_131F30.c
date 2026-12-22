@@ -33,7 +33,6 @@ extern Game131F30Choices D_800A238C;
 extern Game131F30Choices D_800A2398;
 extern Game131F30Actor D_800CC2D0[];
 extern Game131F30Slot *D_800DBEF4;
-extern s32 *D_800DBF94;
 
 void func_15104A80(Game131F30Slot *arg0) {
     Game131F30Actor *selected;
@@ -499,7 +498,6 @@ void func_15105BC8(void *arg0) {
                        (f32)*(s16 *)((u8 *)temp_v0 + 4), 0x43FA0000);
     }
 }
-extern s32 D_800A5770[];
 extern u8 D_800DCE50[];
 
 void *func_15105C24(s32 arg0) {

@@ -56,7 +56,6 @@ typedef struct {
     f32 yawSin;
     f32 yawCos;
 } GameCDE80Zone;
-extern u32 D_800D3094;
 extern s32 D_800D3098;
 extern s32 D_800DBFF0;
 extern u8 D_800CC2D0;
@@ -164,7 +163,6 @@ void func_150A0D14(void *arg0) {
 }
 typedef struct { s32 active; u8 model, kind; } GameCDE80ActorHeader;
 extern u8 D_800CC2D0;
-extern u32 D_800D3094;
 extern s32 D_800D3098;
 s32 func_150AD9A0(s32, s32, s32);
 void func_15035808(s32, s32, f32, f32, f32, f32, f32, f32, f32, f32);
@@ -281,8 +279,6 @@ typedef struct GameCDE80Rider {
 
 
 extern GameCDE80Box *D_800D309C;
-extern u16 D_800D30D0[16];
-extern s32 *D_800D3270;
 u64 func_10026800(u64, u64);
 u64 func_100268A4(u64, u64);
 void func_1000D96C(s32, s32, s32);
@@ -824,7 +820,6 @@ void func_150A25D4(GameA25D4Event *event, struct127 *actor, s32 slot, s64 prevBi
     }
 }
 s32 func_150A1DA0();
-extern u32 D_800D3094;
 extern s32 D_800D3098;
 
 void func_150A278C(void *arg0) {
@@ -882,7 +877,6 @@ void func_150A2940(s32 arg0, s32 arg1, s32 arg2) {
     }
 }
 u64 func_10026800(u64, u64);
-extern u16 D_800D2340;
 extern u8 D_800CC2D0;
 
 s32 func_150A29C8(u32 arg0, u32 arg1) {

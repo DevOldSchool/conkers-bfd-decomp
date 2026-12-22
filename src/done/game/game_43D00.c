@@ -78,10 +78,7 @@ s32 func_150859AC(s16, s16);
 s32 func_15083DA0(void);
 void func_1508295C(s32, s32, s32);
 void func_15172CA8(s32);
-extern u8 D_1A37E0[];
 extern s32 D_800D1548;
-extern u16 D_800D2340;
-extern u16 *D_800D2110;
 extern struct127 D_800CC2D0[];
 
 void func_150169A0(s32 arg0) {

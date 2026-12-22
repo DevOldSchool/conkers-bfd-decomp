@@ -47,9 +47,6 @@ void func_15010538(void *arg0) {
     }
 }
 
-extern s8 D_800D9920;
-extern u8 D_800D9921;
-
 void func_15010600(void) {
     s32 i;
 

@@ -29,7 +29,6 @@ s32 func_10010F88(s32, u16, s32, s32, s32, s32, s32, s32, s32, s32);
 s32 func_150A6360(void *, void *, f32, f32, f32, f32, f32, f32);
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
-extern u8 D_800D9C10[];
 
 typedef struct Game1A5C00Emitter {
     u8 unk_00[0x10];

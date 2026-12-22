@@ -226,7 +226,6 @@ Gfx *func_1513F4E4(Gfx *, u8, u8 *);
 Gfx *func_15142B7C(Gfx *, s32, s32);
 Gfx *func_15142FBC(Gfx *, s32, s32, u8 *);
 extern s32 D_800A4AC8[][2];
-extern u32 D_800D2C9C;
 
 Gfx *func_151BCA90(u8 *arg0, Gfx *arg1, s16 arg2) {
     Vtx_t *vtx;
@@ -651,7 +650,6 @@ void func_151BD7F4(void *arg0) {
 }
 void *func_1513D2F0(void *, void *, u8, u8, u8, u8, u8, s32, s32, s32, u8, s32);
 s32 func_151407D0(void *, u32, void *, u8, u8, u8, u8, s8, u8, s32);
-extern u8 D_800A4AA0[];
 extern Vec3f D_800A5480;
 
 typedef struct Game1E9A30BurstData {

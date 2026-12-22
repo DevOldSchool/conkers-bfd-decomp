@@ -1,5 +1,6 @@
 #include "types.h"
 #include "game_functions.h"
+#include "globals.h"
 
 /*
  * Reviewed source unit: src/game/game_12DAB0.c
@@ -181,7 +182,6 @@ typedef struct Game12DAB0Beam {
     Game12DAB0BeamState state;
 } Game12DAB0Beam;
 
-extern u8 D_800A4AA0[0x28];
 extern u8 D_800CC2D0[];
 void *func_10022EC0(void *, const void *, u32);
 s32 func_10010F30(s32, u16, u8, s16, s32);

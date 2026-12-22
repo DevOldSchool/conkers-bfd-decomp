@@ -588,7 +588,6 @@ Gfx *func_15142B7C(Gfx *, s32, s32);
 Gfx *func_15142C10(Gfx *, s32, s32, s32, s32, u8 *);
 Gfx *func_15142CF0(Gfx *, s32, s32, s32, s32, s32, s32, u8 *);
 Gfx *func_15142FBC(Gfx *, s32, s32, u8 *);
-extern u32 D_800D2C9C;
 
 Gfx *func_1519FE6C(Game1CC440State *arg0, Gfx *arg1, s16 arg2) {
     Game1CC440Vertex *vtx;

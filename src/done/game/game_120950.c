@@ -98,8 +98,6 @@ f32 fabsf(f32);
 #pragma intrinsic (fabsf)
 extern u16 D_800BE710;
 extern void **D_800BE728;
-extern u8 D_800C3E78;
-extern u8 D_800CBDD3;
 extern Game120950Input *D_800CC284;
 extern Game120950Actor D_800CC2D0[];
 extern Game120950Actor D_800CC5FC[];

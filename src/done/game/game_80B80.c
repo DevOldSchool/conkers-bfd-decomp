@@ -172,7 +172,6 @@ f32 sqrtf(f32);
 extern u8 D_800CC2D0;
 #define GAME80B80_OBJECTS (*(Game80B80Object (*)[25])&D_800CC2D0)
 extern Game80B80Track *D_800872A0;
-extern u8 D_800C3E78;
 void func_150538CC(Game80B80Object *arg0) {
     s8 done;
     u16 elapsed;
@@ -723,7 +722,6 @@ void func_1505A184(u16, f32, f32, f32 *, f32 *, f32 *);
 u16 func_1505A630(f32, f32, s32);
 void func_1508B20C(f32, f32, f32, f32);
 s32 func_10010154(s32, void *, s32, s32, s32);
-extern u8 D_800C3E78;
 
 typedef struct Game80B80Actor {
     u8 unk_0[4];

@@ -101,7 +101,6 @@ s32 func_15080738(s32 arg0) {
     return 0;
 }
 void func_1001263C(s32, s32, s32);
-extern u16 *D_800D1998;
 
 void func_15080784(void) {
     s32 value;

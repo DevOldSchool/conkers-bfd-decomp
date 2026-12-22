@@ -170,7 +170,6 @@ f32 func_15047C00(f32);
 f32 func_15047D60(f32);
 void func_1510B32C(s32, f32, f32, f32);
 extern s32 D_800BE638[];
-extern u8 D_800BE630[];
 extern s16 D_800BE668[][5][2];
 
 void func_1501A8C0(s32 arg0, s32 arg1, s32 arg2, s16 arg3) {
