@@ -885,6 +885,10 @@ prepare_next_work() {
     fi
     # Bash 3 treats an empty array as unset under nounset.
     details="$(python3 "$state_tool" next --one --details ${selectors[@]+"${selectors[@]}"})"
+    if [[ "$details" == "No unclaimed raw-ASM functions are registered yet." ]]; then
+        printf '%s\n' "$details"
+        return
+    fi
     first_line="${details%%$'\n'*}"
     [[ "$first_line" == "work-item: "* ]] || die "next --one --details did not emit a work-item"
     identifier="${first_line#work-item: }"
