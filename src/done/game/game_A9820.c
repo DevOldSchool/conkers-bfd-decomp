@@ -45,7 +45,7 @@ void func_1507C370(void) {
     index = 0;
     if (D_8008FD8C > 0) {
         do {
-            nested = (GameA9820Nested *)actor->unk31C;
+            nested = (GameA9820Nested *)actor->extension;
             if (nested != 0) {
                 func_1507C3E0(actor, &nested->field_114, &nested->field_116,
                               &nested->field_118);
@@ -131,7 +131,7 @@ void func_1507C3E0(struct127 *actor, s16 *heightOut, s16 *widthOut, s16 *depthOu
         case 0xB1:
         case 0xB2:
         case 0xB4:
-            nested = (GameA9820Nested *)actor->unk31C;
+            nested = (GameA9820Nested *)actor->extension;
             if (nested != NULL && nested->field_4 != 0) {
                 width = depth = 60.0f;
                 height = 80.0f;

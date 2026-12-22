@@ -15,7 +15,7 @@ s32 func_150F56B0(ActorAttachment *attachment, struct127 *actor) {
     f32 weight;
     s32 frame;
 
-    animation = actor->unk2D0;
+    animation = actor->animation;
     if (animation == 0) {
         return 0;
     }
@@ -79,7 +79,7 @@ s32 func_150F5A54(ActorAttachment *arg0, struct127 *arg1) {
     s32 index;
     s32 value;
 
-    animation = arg1->unk2D0;
+    animation = arg1->animation;
     if (animation == NULL) {
         return 0;
     }

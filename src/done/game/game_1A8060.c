@@ -86,7 +86,7 @@ s32 func_1517AD00(s32 arg0, s32 arg1, s32 arg2) {
     if (config == NULL) {
         return -1;
     }
-    blend = D_800CC2D0[arg2].unk_260;
+    blend = D_800CC2D0[arg2].morphBlend;
     if (index != 0) {
         index = 0;
         type = kind;

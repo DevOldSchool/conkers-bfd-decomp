@@ -218,7 +218,7 @@ void func_150E1D14(void *arg0) {
                 }
                 surface = 0;
                 if (range != 0xFF) {
-                    if (effect->owner->moveAngle - effect->owner->unk31C->unk12 == D_800D9960[range].yaw &&
+                    if (effect->owner->moveAngle - effect->owner->extension->unk12 == D_800D9960[range].yaw &&
                         effect->owner->aimPitch == D_800D9960[range].pitch) {
                         effect->target_x = D_800D9960[range].x;
                         effect->target_y = D_800D9960[range].y;
@@ -241,7 +241,7 @@ void func_150E1D14(void *arg0) {
                         hitAlpha = 1.0f;
                     } else {
                         angle = effect->owner->aimPitch * 200;
-                        func_1505A184(effect->owner->moveAngle - effect->owner->unk31C->unk12, 2000.0f, angle * 0.005493164f,
+                        func_1505A184(effect->owner->moveAngle - effect->owner->extension->unk12, 2000.0f, angle * 0.005493164f,
                                       &effect->target_x, &effect->target_z, &effect->target_y);
                         effect->target_x += effect->x;
                         effect->target_y += effect->y;

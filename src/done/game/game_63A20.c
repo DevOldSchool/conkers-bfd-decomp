@@ -30,7 +30,7 @@ void func_15036570(s32 index, void *firstTransform, void *secondTransform) {
 
     model = D_800C3FC0[index];
     anim = D_800CC2D0[index].animationId.uh;
-    frame = D_800CC2D0[index].unk2D0->unk8;
+    frame = D_800CC2D0[index].animation->unk8;
     position = (s16 *)(D_800C3FC4 + index * 6);
     if (anim == 0x3E || anim == 0x41 ||
         (anim == 0x138 && frame >= 36.0f) ||
@@ -83,8 +83,8 @@ Game63A20Command *func_150368C4(Game63A20Command *arg0, s32 arg1, s32 arg2) {
     u8 *colors;
     s32 index;
 
-    if (D_800CC2D0[arg1].unk31C->unk75 != 2 &&
-        D_800CC2D0[arg1].unk31C->unk75 != 0x13) {
+    if (D_800CC2D0[arg1].extension->unk75 != 2 &&
+        D_800CC2D0[arg1].extension->unk75 != 0x13) {
         return arg0;
     }
     effect = func_1503195C(&D_800CC2D0[arg1], 8, 0);
@@ -106,9 +106,9 @@ Game63A20Command *func_150368C4(Game63A20Command *arg0, s32 arg1, s32 arg2) {
     }
     func_15036570(arg1, transform + 0x240, transform + 0x100);
     { Game63A20Command *command = arg0++; command->w0 = 0xDE000000; command->w1 = (u32)D_80084350; }
-    arg0 = (Game63A20Command *)func_1515E544((s32)arg0, (s32)D_800CC2D0[arg1].unk_304[arg2],
-                                                    D_800CC2D0[arg1].unk301[0], D_800CC2D0[arg1].unk301[1],
-                                                    (u8 *)D_800CC2D0[arg1].unk_314 + D_800BE9C0 * 8);
+    arg0 = (Game63A20Command *)func_1515E544((s32)arg0, (s32)D_800CC2D0[arg1].viewLights[arg2],
+                                                    D_800CC2D0[arg1].lightCounts[0], D_800CC2D0[arg1].lightCounts[1],
+                                                    (u8 *)D_800CC2D0[arg1].ambientLight + D_800BE9C0 * 8);
     if ((D_800CC2D0[arg1].unk_66 & 0xC) == 0xC) {
         { Game63A20Command *command = arg0++; command->w0 = 0xD9FDFFFF; command->w1 = 0; }
     } else if ((D_800CC2D0[arg1].unk_66 & 0xC) != 8 && !(effect->flags & 1)) {

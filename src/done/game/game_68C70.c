@@ -47,10 +47,10 @@ void *func_10003C40(s32, s32, s32, s32);
 void func_100226F0(void *, s32);
 
 void func_1503B7C0(struct127 *arg0) {
-    ((Game68C70Nested *)arg0->unk31C)->field_11C = func_10003C40(0x50, 1, 0, 0);
-    func_100226F0(((Game68C70Nested *)arg0->unk31C)->field_11C, 0x50);
-    ((Game68C70Nested *)arg0->unk31C)->field_11C->field_44 = 30.0f;
-    ((Game68C70Nested *)arg0->unk31C)->field_11C->field_4C = (s16)(func_150ADA20() % 30U);
+    ((Game68C70Nested *)arg0->extension)->field_11C = func_10003C40(0x50, 1, 0, 0);
+    func_100226F0(((Game68C70Nested *)arg0->extension)->field_11C, 0x50);
+    ((Game68C70Nested *)arg0->extension)->field_11C->field_44 = 30.0f;
+    ((Game68C70Nested *)arg0->extension)->field_11C->field_4C = (s16)(func_150ADA20() % 30U);
 }
 
 typedef struct Game68C70Status {
@@ -150,11 +150,11 @@ void func_1503B9BC(s32 arg0) {
     actor = &D_800CC2D0[arg0];
     steered = 0;
     first = 24;
-    if (actor->unk31C != NULL) {
-        if (((Game68C70Nested *)actor->unk31C)->field_11C == NULL) {
+    if (actor->extension != NULL) {
+        if (((Game68C70Nested *)actor->extension)->field_11C == NULL) {
             func_1503B7C0(actor);
         }
-        leaf = ((Game68C70Nested *)actor->unk31C)->field_11C;
+        leaf = ((Game68C70Nested *)actor->extension)->field_11C;
         state = func_1503B95C(arg0, leaf);
         mask = 1 << arg0;
         if (actor->jointMatrices == NULL) {
@@ -167,7 +167,7 @@ void func_1503B9BC(s32 arg0) {
         } else {
             reset = 0;
         }
-        if (*(s32 *)D_800DBFF4 != 0 || actor->unk_2FD != 0) {
+        if (*(s32 *)D_800DBFF4 != 0 || actor->snapUpdates != 0) {
             reset = 1;
         }
         if (reset) {
@@ -303,7 +303,7 @@ void func_1503B9BC(s32 arg0) {
             } else {
                 table = D_80098740;
             }
-            if (actor->unk31C->unk78 == 0x3B && target != NULL && target->field_2C == 0x100 && target->field_388 > -17.0f) {
+            if (actor->extension->unk78 == 0x3B && target != NULL && target->field_2C == 0x100 && target->field_388 > -17.0f) {
                 amount = 0;
             }
             offsets[0][1] += amount * table[0];

@@ -704,18 +704,18 @@ s32 func_150311C4(Game5D2C0Command *dl, ActorAttachment *arg1, struct127 *arg2, 
     }
     if (enabled) {
         // RULE-EXCEPTION: value-neutral casts on the light, the reference keeps the loaded value at 0x50($sp) (0x150314A8, 0x150314C8); with pointer tests it stays in $v1 and gets no stack home
-        if ((s32)arg2->unk_304[arg3] == 0) {
+        if ((s32)arg2->viewLights[arg3] == 0) {
             func_150832AC((u8 *)arg2);
             created = 1;
         } else {
             created = 0;
         }
-        if ((s32)arg2->unk_304[arg3] != 0) {
-            flags = (arg2->unk_2FD != 0 || created) ? 0xA : 2;
-            if (arg2->unk5 != 5 && arg2->unk301[1] != 0 && (arg2->unk_66 & 0xC) && !created) {
-                dl = (Game5D2C0Command *)func_1515E544((u32 *)dl, (s32)arg2->unk_304[arg3], arg2->unk301[0], arg2->unk301[1], (s32)arg2->unk_314 + D_800BE9C0 * 8);
+        if ((s32)arg2->viewLights[arg3] != 0) {
+            flags = (arg2->snapUpdates != 0 || created) ? 0xA : 2;
+            if (arg2->unk5 != 5 && arg2->lightCounts[1] != 0 && (arg2->unk_66 & 0xC) && !created) {
+                dl = (Game5D2C0Command *)func_1515E544((u32 *)dl, (s32)arg2->viewLights[arg3], arg2->lightCounts[0], arg2->lightCounts[1], (s32)arg2->ambientLight + D_800BE9C0 * 8);
             } else {
-                dl = (Game5D2C0Command *)func_1515D914((s32)dl, arg3, (s32)arg2->x_position, (s32)arg2->y_position, (s32)arg2->z_position, arg2->groundMaterial, (s32)arg2->unk_304[arg3], arg2->unk301[0], (s32)arg2->unk_314 + D_800BE9C0 * 8, &arg2->unk301[1], 2, (s32)(arg2->ambientColor), flags, (s32)D_800D9E28);
+                dl = (Game5D2C0Command *)func_1515D914((s32)dl, arg3, (s32)arg2->x_position, (s32)arg2->y_position, (s32)arg2->z_position, arg2->groundMaterial, (s32)arg2->viewLights[arg3], arg2->lightCounts[0], (s32)arg2->ambientLight + D_800BE9C0 * 8, &arg2->lightCounts[1], 2, (s32)(arg2->ambientColor), flags, (s32)D_800D9E28);
             }
         }
     }
@@ -835,7 +835,7 @@ void func_15031A50(ActorAttachment *arg0, struct127 *arg1) {
         func_151001B4(arg1);
         break;
     case 0x5A:
-        node = arg1->unk31C;
+        node = arg1->extension;
         if (node != 0) {
             node->unk_1A6 += 0xAA;
         }
@@ -898,8 +898,8 @@ void func_15031C14(ActorAttachment *arg0) {
     if (object != 0) {
         switch (arg0->type) {
         case 0x5A:
-            if (object->unk31C != 0) {
-                object->unk31C->unk_1A6 -= 0xAA;
+            if (object->extension != 0) {
+                object->extension->unk_1A6 -= 0xAA;
             }
             break;
         case 0x90:
@@ -979,7 +979,7 @@ s32 func_15031E7C(ActorAttachment *arg0, struct127 *arg1) {
     u32 index;
     s32 count;
 
-    object = arg1->unk2D0;
+    object = arg1->animation;
     if (object == 0) {
         return 0;
     }
@@ -1028,7 +1028,7 @@ s32 func_15031FC8(ActorAttachment *arg0, struct127 *arg1) {
     f32 end;
     s32 copy;
 
-    linked = arg1->unk2D0;
+    linked = arg1->animation;
     id = -1;
     head = arg0->model;
     if (head == NULL) {
@@ -2243,7 +2243,7 @@ s32 func_150331B8(ActorAttachment *arg0, struct127 *arg1) {
     s32 temp_t7;
     f32 temp_fv0;
 
-    temp_v0 = arg1->unk2D0;
+    temp_v0 = arg1->animation;
     state = arg0->model;
     if (state == NULL) {
         return 0;
@@ -2302,7 +2302,7 @@ s32 func_150333A8(ActorAttachment *arg0, struct127 *arg1) {
         return 0;
     }
     if (arg1->in_water != 0) {
-        temp_v0 = arg1->unk31C;
+        temp_v0 = arg1->extension;
         if (temp_v0 != 0) {
             temp_v0->unk11A = 0;
         }
@@ -2496,7 +2496,7 @@ s32 func_15033838(ActorAttachment *arg0, struct127 *arg1) {
         mode = 6;
         if ((arg1->animationId.uh == 0x221 || arg1->animationId.uh == 0x223 ||
              arg1->animationId.uh == 0x31B) &&
-            arg1->unk31C->unk198 == 2) {
+            arg1->extension->unk198 == 2) {
             valid = 1;
         }
     } else {
@@ -2507,14 +2507,14 @@ s32 func_15033838(ActorAttachment *arg0, struct127 *arg1) {
     }
     if (arg0->unk_38 == 0) {
         if ((valid != 0) &&
-            ((object = arg1->unk31C, object->unk197 != 0) || (mode == 6)) &&
+            ((object = arg1->extension, object->unk197 != 0) || (mode == 6)) &&
             ((object->unk8A & 0x2000) == 0x2000) &&
             (object->unk19E == 0)) {
             arg0->unk_38 = 1;
             func_151026BC(arg1, -1, mode, 1, 0xFF, 1);
         }
     } else if ((valid == 0) ||
-               (object2 = arg1->unk31C,
+               (object2 = arg1->extension,
                 ((object2->unk8A & 0x2000) == 0)) ||
                ((object2->unk197 == 0) && (mode != 6))) {
         arg0->unk_38 = 0;
@@ -2617,7 +2617,7 @@ s32 func_15033BDC(GameCoreSoundHandle *arg0, s32 arg1, s32 *arg2,
                 }
                 owner->unk_38 = actor->animationId.uh;
             } else {
-                child = actor->unk31C;
+                child = actor->extension;
                 if ((child != 0) && (child->unk_19C < 0x78) && (owner->unk_38 == 0x513)) {
                     owner->unk_38 = 0x3A1;
                     owner->unk_3C = func_1000FA64(
@@ -2709,7 +2709,7 @@ s32 func_15033F0C(ActorAttachment *arg0, struct127 *arg1) {
     if (D_800C35EA[0] == 1) {
         return 0;
     }
-    temp_v1 = arg1->unk31C;
+    temp_v1 = arg1->extension;
     if ((temp_v1 != 0) && (temp_v1->unk78 != 9) && (temp_v1->unk11A != 3)) {
         temp_v1->unk11A = 0U;
         return 1;
@@ -2723,7 +2723,7 @@ s32 func_15033F70(ActorAttachment *arg0, struct127 *arg1) {
     if (D_800C35EA[0] == 1) {
         return 0;
     }
-    temp_v1 = arg1->unk31C;
+    temp_v1 = arg1->extension;
     if (temp_v1 != 0) {
         temp_v0 = temp_v1->unk78;
         if ((temp_v0 != 0xC) && (temp_v0 != 0x16) && (temp_v1->unk11A != 3)) {

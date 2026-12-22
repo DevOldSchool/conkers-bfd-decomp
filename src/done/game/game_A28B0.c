@@ -33,17 +33,17 @@ void func_15075400(s32 arg0) {
     u8 temp;
 
     if (arg0 < 0xF7) {
-        D_800D154C->unk218 += arg0;
+        D_800D154C->scriptCommand += arg0;
         return;
     }
     for (count = 0; count < 100; count++) {
-        if (D_800D154C->unk218->unk0 < 0xF7) {
-            D_800D154C->unk218 += 1;
+        if (D_800D154C->scriptCommand->unk0 < 0xF7) {
+            D_800D154C->scriptCommand += 1;
         } else {
-            temp = *(u8 *)D_800D154C->unk218;
-            *(u8 **)&D_800D154C->unk218 += 1;
+            temp = *(u8 *)D_800D154C->scriptCommand;
+            *(u8 **)&D_800D154C->scriptCommand += 1;
             if (arg0 == temp) {
-                D_800D154C->unk218 -= 1;
+                D_800D154C->scriptCommand -= 1;
                 return;
             }
         }
@@ -55,7 +55,7 @@ void func_15075498(void) {
 
     value = D_800D1893;
     if ((value &= 0x7F) != 0x7F) {
-        D_800D154C->unk244 = value;
+        D_800D154C->wantedAnimation = value;
     }
     D_800D154C->unkF4 = (s32) (D_800D154C->unkF4 & ~0x143E);
     if (D_800D1890 == 0xFA) {
@@ -76,7 +76,7 @@ void func_15075548(void) {
         if (D_800D154C->unk44 == 1.0f) {
             D_800D154C->unk44 = 0.5f;
         }
-        if ((D_800BE616 != 0) && (D_800D154C->id == 0x28) && (D_800D154C->unk31C->unk128 & 1)) {
+        if ((D_800BE616 != 0) && (D_800D154C->id == 0x28) && (D_800D154C->extension->unk128 & 1)) {
             D_800D154C->unk44 = (f32) (D_800D154C->unk44 * D_8009A13C);
         }
     }
@@ -92,33 +92,33 @@ void func_15075650(void) {
     u8 selected;
 
     limit = D_800D2108[D_800D154C->spawnIndex] - 1;
-    override = D_800D154C->unk21F;
+    override = D_800D154C->pathPointLimit;
     if (override != 0) {
         limit = override;
     }
-    count = limit - D_800D154C->unk220;
+    count = limit - D_800D154C->firstPathPoint;
     if (D_800D1891 == 0xFF) {
         if (D_800D154C->unk223 != 13) {
-            D_800D154C->unk21E = D_800D154C->unk220 + func_150ADA20() % count;
+            D_800D154C->pathPointIndex = D_800D154C->firstPathPoint + func_150ADA20() % count;
         }
     } else if (D_800D1891 == 0xFE) {
         if (D_800D154C->unk223 != 13) {
-            s32 current = D_800D154C->unk21E;
+            s32 current = D_800D154C->pathPointIndex;
 
             previous = current - 1;
-            if (current <= D_800D154C->unk220) {
+            if (current <= D_800D154C->firstPathPoint) {
                 previous = limit - 1;
             }
-            selected = D_800D154C->unk220 + func_150ADA20() % count;
+            selected = D_800D154C->firstPathPoint + func_150ADA20() % count;
             if (selected != previous) {
-                D_800D154C->unk21E = selected;
+                D_800D154C->pathPointIndex = selected;
             }
         }
     } else if (D_800D1891 == 0xFF) {
-        D_800D154C->unk21E = limit - 1;
+        D_800D154C->pathPointIndex = limit - 1;
     } else {
         selected = D_800D1891;
-        D_800D154C->unk21E = selected;
+        D_800D154C->pathPointIndex = selected;
     }
     D_800D154C->unk223 = 0;
     D_800D154C->unk21C = D_800D1890 * 100;
@@ -128,8 +128,8 @@ void func_15075650(void) {
             D_800D154C->unk44 = 0.5f;
         }
     }
-    if (D_800D154C->unk21E < D_800D154C->unk220) {
-        D_800D154C->unk21E = D_800D154C->unk220;
+    if (D_800D154C->pathPointIndex < D_800D154C->firstPathPoint) {
+        D_800D154C->pathPointIndex = D_800D154C->firstPathPoint;
     }
     func_15075498();
 }
@@ -142,7 +142,7 @@ void func_15075884(void) {
     GameSpatialPoint *point;
 
     func_15075548();
-    point = &D_800D2104[D_800D154C->spawnIndex][D_800D154C->unk21E];
+    point = &D_800D2104[D_800D154C->spawnIndex][D_800D154C->pathPointIndex];
     x = (f32) point[1].x - D_800D154C->x_position;
     z = (f32) point[1].z - D_800D154C->z_position;
     distance = sqrtf(x * x + z * z);
@@ -155,7 +155,7 @@ void func_15075938(void) {
     s32 matched;
 
     matched = 0;
-    position = D_800D154C->unk21E - D_800D154C->unk221;
+    position = D_800D154C->pathPointIndex - D_800D154C->unk221;
     if (position < 0) {
         position += D_800D2108[D_800D154C->spawnIndex] - 1;
     } else if (position >= D_800D2108[D_800D154C->spawnIndex] - 1) {
@@ -186,7 +186,7 @@ void func_15075938(void) {
 void func_15075A50(void) {
     u8 temp_v0;
 
-    temp_v0 = D_800D154C->unk21E;
+    temp_v0 = D_800D154C->pathPointIndex;
     if (((D_800D1892 == 0) && (D_800D1891 == temp_v0)) || ((D_800D1892 == 1) && (D_800D1891 != temp_v0))) {
         func_15075400((s32) D_800D1890);
     }
@@ -227,7 +227,7 @@ void func_15075BE8(void) {
     if (D_800D1893 != 0) {
         D_800D154C->unk22C = (u16) (D_800D154C->unk22C | 0x80);
     }
-    D_800D154C->unk233 = D_800D1890;
+    D_800D154C->sightScriptKey = D_800D1890;
 }
 void func_15075C24(void) {
     if (D_800D1893 != 1) {
@@ -244,7 +244,7 @@ void func_15075CA0(void) {
 void func_15075CCC(void) {
     func_15075548();
     D_800D154C->unk223 = 0x10;
-    D_800D154C->unk231 = D_800D1891;
+    D_800D154C->interceptSpeed = D_800D1891;
 }
 void func_15075D0C(void) {
     func_15075548();
@@ -270,20 +270,20 @@ s32 func_1507BB28(s32, s32);
 
 void func_15075DE8(void) {
     if (D_800D1891 == 0) {
-        D_800D1891 = D_800D154C->unk232;
+        D_800D1891 = D_800D154C->scriptKey;
     }
     if (D_800D1893 != 0) {
-        D_800D154C->unk232 = D_800D1893;
+        D_800D154C->scriptKey = D_800D1893;
     }
-    D_800D154C->unk218 = (struct216 *)func_1507BB28(0, D_800D1891);
-    D_800D154C->unk218 -= 1;
+    D_800D154C->scriptCommand = (struct216 *)func_1507BB28(0, D_800D1891);
+    D_800D154C->scriptCommand -= 1;
 }
 void func_15075E6C(void) {
     func_15075548();
     D_800D154C->unk223 = 2;
 }
 void func_15075E98(void) {
-    D_800D154C->unk235 = D_800D1890;
+    D_800D154C->wideSightScriptKey = D_800D1890;
 }
 
 void func_15075EB4(void) {
@@ -294,9 +294,9 @@ void func_15075EB4(void) {
 
 
 void func_15075F00(void) {
-    D_800D154C->unk234 = D_800D1890;
-    D_800D154C->unk236 = D_800D1891;
-    D_800D154C->unk237 = D_800D1892;
+    D_800D154C->nearScriptKey = D_800D1890;
+    D_800D154C->nearRange = D_800D1891;
+    D_800D154C->nearAngle = D_800D1892;
 }
 void func_15075F40(void) {
     func_15075548();
@@ -325,7 +325,7 @@ void func_1507602C(void) {
     GameSpatialPoint *temp_v1;
 
     func_15075548();
-    D_800D154C->unk21E = D_800D1891;
+    D_800D154C->pathPointIndex = D_800D1891;
     temp_v1 = &D_800D2104[D_800D154C->spawnIndex][D_800D1891];
     temp_fv1 = (f32) temp_v1[1].x - D_800D154C->x_position;
     temp_fa0 = (f32) temp_v1[1].z - D_800D154C->z_position;
@@ -378,7 +378,7 @@ void func_15076340(void) {
     }
 }
 void func_15076394(void) {
-    D_800D154C->unk236 = D_800D1890;
+    D_800D154C->nearRange = D_800D1890;
 }
 void func_150763B0(void) {
     if (D_800D1890 == 0x80) {
@@ -409,11 +409,11 @@ void func_150764C8(void) {
     D_800D154C->unk238 = D_800D1890;
 }
 void func_150764E4(void) {
-    D_800D154C->unk239 = D_800D1890;
+    D_800D154C->hitRuleSet = D_800D1890;
 }
 
 void func_15076500(void) {
-    D_800D154C->unk22E = (s16) ((D_800D1890 << 8) | D_800D1891);
+    D_800D154C->sightDelay = (s16) ((D_800D1890 << 8) | D_800D1891);
 }
 
 void func_1507652C(void) {
@@ -433,7 +433,7 @@ void func_15076600(void) {
 
 }
 void func_15076608(void) {
-    D_800D154C->unk24A = D_800D1890;
+    D_800D154C->sharpTurnScriptKey = D_800D1890;
 }
 void func_15076624(void) {
     s32 mask = (D_800D1890 << 24) | (D_800D1891 << 16) | (D_800D1892 << 8) | D_800D1893;
@@ -451,7 +451,7 @@ void func_150766D0(void) {
     temp_fv0 = D_800D154C->heightAboveGround;
     if (((temp_fv0 > 0.0f) && (D_800D1890 == 0)) || (((f32) (D_800D1890 * 0x32) < temp_fv0) && (D_800D1890 != 0))) {
         D_800D154C->unk21C = 0x63;
-        D_800D154C->unk218 -= 1;
+        D_800D154C->scriptCommand -= 1;
     }
 }
 void func_15076760(void) {
@@ -523,7 +523,7 @@ void func_150768DC(void) {
                 width = record->cone;
                 direction = func_1505A630(D_800CC2D0[index].x_position - D_800D154C->x_position,
                     D_800D154C->z_position - D_800CC2D0[index].z_position, 0) >> 8;
-                if ((((D_800D154C->moveAngle >> 8) + D_800D154C->unk2CA -
+                if ((((D_800D154C->moveAngle >> 8) + D_800D154C->lookYaw -
                     direction + width / 2) & 0xFF) < width) {
                     D_800D154C->unkA8 = index + 0x80;
                     nearest = distance;
@@ -532,14 +532,14 @@ void func_150768DC(void) {
         }
     }
     if (D_800D154C->unkA8 != 0) {
-        D_800D154C->unk218 = (struct216 *)func_1507BB28(0, D_800D1893);
-        D_800D154C->unk218 -= 1;
+        D_800D154C->scriptCommand = (struct216 *)func_1507BB28(0, D_800D1893);
+        D_800D154C->scriptCommand -= 1;
         if (D_800D1892 != 0) {
             s32 slot = D_800D154C->unkA8 & 0x7F;
 
             selected = &D_800CC2D0[slot];
-            selected->unk218 = NULL;
-            selected->unk232 = D_800D1892;
+            selected->scriptCommand = NULL;
+            selected->scriptKey = D_800D1892;
             selected->unk222 = current_index;
         }
     }
@@ -729,10 +729,10 @@ void func_15077364(void) {
     if (D_800D1893 != 0) {
         D_800D1890 += func_150ADA20() % (u8) D_800D1893;
     }
-    D_800D154C->unk246 = D_800D1890;
-    D_800D154C->unk249 = 0;
-    D_800D154C->unk247 = D_800D1891;
-    D_800D154C->unk248 = D_800D1892;
+    D_800D154C->animationRateControl = D_800D1890;
+    D_800D154C->animationRateControlLow = 0;
+    D_800D154C->acceleration = D_800D1891;
+    D_800D154C->deceleration = D_800D1892;
 }
 
 void func_15077404(void) {
@@ -740,23 +740,23 @@ void func_15077404(void) {
         s16 var_v0;
         s16 delta;
 
-        var_v0 = ((D_800D154C->unk246 & 0x1F) << 8) + D_800D154C->unk249;
+        var_v0 = ((D_800D154C->animationRateControl & 0x1F) << 8) + D_800D154C->animationRateControlLow;
         delta = (D_800D1891 << 8) + D_800D1892;
         var_v0 += delta * D_800BE9E4;
         if (var_v0 < 0) {
             var_v0 = 0;
         }
-        D_800D154C->unk246 = (var_v0 >> 8) | 0x80;
-        D_800D154C->unk249 = (u8) var_v0;
+        D_800D154C->animationRateControl = (var_v0 >> 8) | 0x80;
+        D_800D154C->animationRateControlLow = (u8) var_v0;
     } else {
-        D_800D154C->unk246 = D_800D1890;
+        D_800D154C->animationRateControl = D_800D1890;
     }
 }
 void func_150774B4(void) {
     u8 temp_v1;
 
-    temp_v1 = D_800D154C->unk211;
-    if ((D_800D154C->unk20F == temp_v1) || (temp_v1 == 0xFF)) {
+    temp_v1 = D_800D154C->goalPathNode;
+    if ((D_800D154C->pathNode == temp_v1) || (temp_v1 == 0xFF)) {
         D_800D154C->unk25C |= 0x800;
         func_15075400((s32) D_800D1890);
     }
@@ -786,39 +786,39 @@ void func_15077508(void) {
 
     target = 0xFF;
     if (D_800D1890 != 1) {
-        if (D_800D154C->unk20F == D_800D154C->unk211) {
-            D_800D154C->unk_216 = 0;
+        if (D_800D154C->pathNode == D_800D154C->goalPathNode) {
+            D_800D154C->goalPathDistance = 0;
             D_800D154C->unk25C |= 0x800;
             return;
         }
-        if (D_800D154C->unk211 == 0xFF) {
-            D_800D154C->unk_216 = 0;
+        if (D_800D154C->goalPathNode == 0xFF) {
+            D_800D154C->goalPathDistance = 0;
         }
     }
     D_800D154C->unk25C &= ~0x800;
     if (D_800D2108[D_800D154C->spawnIndex] - 1 > 0) {
         second_flag = 0;
         first_flag = 0;
-        if (D_800D154C->unk211 != 0xFF) {
+        if (D_800D154C->goalPathNode != 0xFF) {
             first_flag = 1;
         }
         if (D_800D154C->unk212[0] != 0xFF) {
             second_flag = 1;
         }
-        if (D_800D154C->unk20F == 0xFF) {
+        if (D_800D154C->pathNode == 0xFF) {
             if (D_800D1890 == 1) {
                 second_flag = 0;
                 first_flag = 0;
-                target = D_800D154C->unk_210;
+                target = D_800D154C->previousPathNode;
             }
             if (target == 0xFF) {
                 target = func_15086098(D_800D154C->x_position, D_800D154C->y_position, D_800D154C->z_position,
-                    first_flag, second_flag, &D_800D154C->unk211, &D_800D154C->unk212[0]);
+                    first_flag, second_flag, &D_800D154C->goalPathNode, &D_800D154C->unk212[0]);
             }
-        } else if (D_800D154C->unk20F != 0xFF) {
+        } else if (D_800D154C->pathNode != 0xFF) {
             if (D_800D1890 == 1) {
                 choice = 0xFF;
-                node = &D_800D2350[D_800D154C->unk20F];
+                node = &D_800D2350[D_800D154C->pathNode];
                 // RULE-EXCEPTION: compiler-deleted body (maintainer ruling 2026-12-22, MATCH-PENDING): this direction from the
                 // previous node is never read. The ROM keeps the outer test (0x15077674 lbu, 0x15077684 beq to the next
                 // instruction) and skips seven temporaries ($t9 at 0x15077664, then $t7 at 0x150776A8), which fits one index
@@ -826,8 +826,8 @@ void func_15077508(void) {
                 // their wording is a guess: `if (distance == 0.0f) distance = 1.0f;` and a `> 0.0f` test give the same bytes.
                 // Without the body the empty test scores 5773; without the guard it scores 5388. The rules checker does not
                 // flag this form.
-                if (D_800D154C->unk_210 != 0xFF) {
-                    previous = &D_800D2350[D_800D154C->unk_210];
+                if (D_800D154C->previousPathNode != 0xFF) {
+                    previous = &D_800D2350[D_800D154C->previousPathNode];
                     dirX = node->pos[0] - previous->pos[0];
                     dirZ = node->pos[2] - previous->pos[2];
                     distance = sqrtf(dirX * dirX + dirZ * dirZ);
@@ -841,7 +841,7 @@ void func_15077508(void) {
                 }
                 best = 10.0f;
                 for (index = 0; index < 5; index++) {
-                    if (node->links[index] != 0xFF && D_800D154C->unk_210 != node->links[index]) {
+                    if (node->links[index] != 0xFF && D_800D154C->previousPathNode != node->links[index]) {
                         random = func_150ADA68();
                         if (random < best) {
                             best = random;
@@ -852,21 +852,21 @@ void func_15077508(void) {
                 target = choice;
                 if (choice == 0xFF) {
                     D_800D154C->unk25C |= 0x800;
-                    target = D_800D154C->unk_210;
+                    target = D_800D154C->previousPathNode;
                 }
             } else {
-                target = func_15086364(D_800D154C->unk20F, first_flag, second_flag, &D_800D154C->unk211,
+                target = func_15086364(D_800D154C->pathNode, first_flag, second_flag, &D_800D154C->goalPathNode,
                     &D_800D154C->unk212[0]);
             }
         }
         if (target != 0xFF) {
-            D_800D154C->unk21E = 0;
+            D_800D154C->pathPointIndex = 0;
             if (func_15086CBC(target, &x, &y, &z) != 0) {
-                D_800D154C->unk_216 = D_800D2354;
-                D_800D154C->unk_210 = D_800D154C->unk20F;
-                D_800D154C->unk20F = target;
+                D_800D154C->goalPathDistance = D_800D2354;
+                D_800D154C->previousPathNode = D_800D154C->pathNode;
+                D_800D154C->pathNode = target;
                 // RULE-EXCEPTION: bare block scope (maintainer ruling 2026-12-22, MATCH-PENDING): the ROM keeps the node
-                // index shift after the unk20F store (0x15077798 sll) and leaves the bc1f delay slot empty (0x15077800
+                // index shift after the pathNode store (0x15077798 sll) and leaves the bc1f delay slot empty (0x15077800
                 // nop); without the block, function-scope locals score 700.
                 {
                     f32 width = D_800D2350[target].radius * 2.0f;
@@ -893,16 +893,16 @@ void func_150778F0(void) {
     u8 minimum;
 
     limit = D_800D2108[D_800D154C->spawnIndex] - 1;
-    override = D_800D154C->unk21F;
+    override = D_800D154C->pathPointLimit;
     if (override != 0) {
         limit = override;
     }
-    D_800D154C->unk21E += D_800D154C->unk221;
-    D_800D154C->unk21E += limit;
-    D_800D154C->unk21E %= limit;
-    minimum = D_800D154C->unk220;
-    if (D_800D154C->unk21E < minimum) {
-        D_800D154C->unk21E = minimum;
+    D_800D154C->pathPointIndex += D_800D154C->unk221;
+    D_800D154C->pathPointIndex += limit;
+    D_800D154C->pathPointIndex %= limit;
+    minimum = D_800D154C->firstPathPoint;
+    if (D_800D154C->pathPointIndex < minimum) {
+        D_800D154C->pathPointIndex = minimum;
     }
 }
 void func_150779A8(void) {
@@ -925,15 +925,15 @@ void func_150779D4(void) {
     }
 }
 void func_15077AA0(void) {
-    D_800D154C->unk239 = D_800D1890;
+    D_800D154C->hitRuleSet = D_800D1890;
 }
 void func_15077ABC(void) {
-    D_800D154C->unk258 = (u8) D_800D1890;
-    D_800D154C->unk257 = D_800D1891;
+    D_800D154C->orbitRadius = (u8) D_800D1890;
+    D_800D154C->orbitStep = D_800D1891;
     D_800D154C->unk86 = (u8) (func_150ADA20() % 255U);
 }
 void func_15077B14(void) {
-    D_800D154C->unk24C = D_800D1890;
+    D_800D154C->landedOnScriptKey = D_800D1890;
     D_800D154C->unk24D = D_800D1891;
 }
 void func_15060A30();
@@ -953,8 +953,8 @@ void func_15077BB4(void) {
     struct127 *temp_v0;
 
     temp_v0 = func_1505F0AC(D_800D1891);
-    temp_v0->unk218 = 0;
-    temp_v0->unk232 = (u8) D_800D1890;
+    temp_v0->scriptCommand = 0;
+    temp_v0->scriptKey = (u8) D_800D1890;
 }
 void func_15077BE4(void) {
     s32 mask;
@@ -964,7 +964,7 @@ void func_15077BE4(void) {
     D_800D154C->unk25C &= mask;
 }
 void func_15077C1C(void) {
-    D_800D154C->unk23D = D_800D1890;
+    D_800D154C->sightRange = D_800D1890;
 }
 
 void func_15077C38(void) {
@@ -994,15 +994,15 @@ void func_15077C38(void) {
     }
 }
 void func_15077DA0(void) {
-    D_800D154C->unk21E = D_800D1890;
+    D_800D154C->pathPointIndex = D_800D1890;
 }
 void func_15077DBC(void) {
     if (D_800D1890 != 0xFA) {
-        D_800D154C->unk21E = D_800D1890;
+        D_800D154C->pathPointIndex = D_800D1890;
     }
-    D_800D154C->x_position = D_800D2104[D_800D154C->spawnIndex][D_800D154C->unk21E + 1].x;
-    D_800D154C->y_position = D_800D2104[D_800D154C->spawnIndex][D_800D154C->unk21E + 1].y;
-    D_800D154C->z_position = D_800D2104[D_800D154C->spawnIndex][D_800D154C->unk21E + 1].z;
+    D_800D154C->x_position = D_800D2104[D_800D154C->spawnIndex][D_800D154C->pathPointIndex + 1].x;
+    D_800D154C->y_position = D_800D2104[D_800D154C->spawnIndex][D_800D154C->pathPointIndex + 1].y;
+    D_800D154C->z_position = D_800D2104[D_800D154C->spawnIndex][D_800D154C->pathPointIndex + 1].z;
 }
 /* Call context: func_10012718: unique active project prototype */
 void func_10012718(u16, u8 *, s32, s16, s32);
@@ -1013,14 +1013,14 @@ void func_15077E9C(void) {
     func_10012718(id, (u8 *) D_800D154C, 0x5DC0, 0x1F4, 0x9C4);
 }
 void func_15077EEC(void) {
-    D_800D154C->unk254 = D_800D1890;
+    D_800D154C->hitPlayerScriptKey = D_800D1890;
 }
 void func_15077F08(void) {
     D_800D154C->maxTurnStepChange = (s16) ((D_800D1890 << 8) | D_800D1891);
 }
 void func_15077F34(void) {
-    D_800D154C->unk24F = D_800D1890;
-    D_800D154C->unk250 = D_800D1891;
+    D_800D154C->turnAnimationSet = D_800D1890;
+    D_800D154C->turnAnimationRate = D_800D1891;
 }
 void func_15056A00(struct127 *, u8, u8);
 
@@ -1033,7 +1033,7 @@ void func_15077F64(void) {
     f32 z;
 
     mode = D_800D1890 - 1;
-    point = &D_800D2104[D_800D154C->spawnIndex][D_800D154C->unk21E];
+    point = &D_800D2104[D_800D154C->spawnIndex][D_800D154C->pathPointIndex];
     x = (f32)point[1].x - D_800D154C->x_position;
     z = D_800D154C->z_position - (f32)point[1].z;
     D_800D154C->targetAngle = func_1505A630(x, z, 0);
@@ -1042,7 +1042,7 @@ void func_15077F64(void) {
         angle = -angle;
     }
     if (D_80099A3C[mode][0] < angle) {
-        D_800D154C->unk250 = D_800D1891;
+        D_800D154C->turnAnimationRate = D_800D1891;
         func_15056A00(D_800D154C, angle, mode);
     }
 }
@@ -1068,10 +1068,10 @@ void func_1507813C(void) {
     }
 }
 void func_150781A4(void) {
-    D_800D154C->unk23F = D_800D1891;
-    D_800D154C->unk240 = D_800D1892;
-    D_800D154C->unk241 = D_800D1890;
-    D_800D154C->unk242 = D_800D1893;
+    D_800D154C->soughtRange = D_800D1891;
+    D_800D154C->soughtId = D_800D1892;
+    D_800D154C->foundScriptKey = D_800D1890;
+    D_800D154C->foundActorScriptKey = D_800D1893;
 }
 void func_150781F4(void) {
     f32 x;
@@ -1092,7 +1092,7 @@ void func_150781F4(void) {
     }
 }
 void func_150782CC(void) {
-    D_800D154C->unk23E = D_800D1890;
+    D_800D154C->arrivalDistance = D_800D1890;
 }
 void func_150782E8(void) {
     if (((D_800D1892 == 0) && (D_800D154C->unique_id == D_800D1891)) || ((D_800D1892 == 1) && (D_800D154C->unique_id != D_800D1891))) {
@@ -1123,7 +1123,7 @@ void func_1507839C(void) {
     }
     var_fv1 = (f32) (D_800D1893 * 8);
     if (D_800D1893 == 0xFF) {
-        var_fv1 = (f32) (D_800D154C->unk23D * 8);
+        var_fv1 = (f32) (D_800D154C->sightRange * 8);
     }
     if (((D_800D1891 == 0) && (var_fv0 < var_fv1)) || ((D_800D1891 == 1) && (var_fv1 < var_fv0))) {
         func_15075400((s32) D_800D1890);
@@ -1212,7 +1212,7 @@ void func_15078A08(void) {
     struct197 *temp_a0;
     struct197 *temp_v0;
 
-    temp_v0 = D_800D154C->unk2D0;
+    temp_v0 = D_800D154C->animation;
     temp_a0 = *(struct197 **)((u8 *)&D_800CC5A0 + (D_800D154C->unk222 * 0x32C));
     temp_v0->unk8 = temp_a0->unk8;
     temp_v0->unkC = temp_a0->unkC;
@@ -1270,7 +1270,7 @@ s32 func_15078A60(s32 arg0) {
     case 9: {
         GameA28B0NestedState *nested;
 
-        nested = (GameA28B0NestedState *)D_800CC2D0[arg0].unk31C;
+        nested = (GameA28B0NestedState *)D_800CC2D0[arg0].extension;
         value = 0;
         if (nested->unk_08 != 0 && nested->unk_16 != 0) {
             value = 2;
@@ -1281,10 +1281,10 @@ s32 func_15078A60(s32 arg0) {
         value = D_800CC2D0[arg0].heightAboveGround;
         break;
     case 11:
-        value = D_800CC2D0[0].unk31C->unk78;
+        value = D_800CC2D0[0].extension->unk78;
         break;
     case 12:
-        value = D_800CC2D0[0].unk31C->matrix_physics;
+        value = D_800CC2D0[0].extension->matrix_physics;
         break;
     case 13:
         value = D_800CC2D0[0].unk102;
@@ -1299,7 +1299,7 @@ s32 func_15078A60(s32 arg0) {
         value = D_800CC2D0[arg0].health;
         break;
     case 17:
-        value = D_800CC2D0[D_800D154C->unk222].unk232;
+        value = D_800CC2D0[D_800D154C->unk222].scriptKey;
         break;
     case 18:
         value = D_800CC2D0[arg0].disable_run;
@@ -1327,8 +1327,8 @@ s32 func_1507BB28(s32, s32);                         /* extern */
 
 void func_1507903C(void) {
     if (func_15078A60(0U) != 0) {
-        D_800D154C->unk218 = (struct216 *)func_1507BB28(0, D_800D1890);
-        D_800D154C->unk218 -= 1;
+        D_800D154C->scriptCommand = (struct216 *)func_1507BB28(0, D_800D1890);
+        D_800D154C->scriptCommand -= 1;
     }
 }
 
@@ -1341,8 +1341,8 @@ s32 func_1507BB28(s32, s32);
 
 void func_150790C4(void) {
     if (func_15078A60(D_800C3E78) != 0) {
-        D_800D154C->unk218 = (struct216 *)func_1507BB28(0, D_800D1890);
-        D_800D154C->unk218 -= 1;
+        D_800D154C->scriptCommand = (struct216 *)func_1507BB28(0, D_800D1890);
+        D_800D154C->scriptCommand -= 1;
     }
 }
 void func_1507911C(void) {
@@ -1394,11 +1394,11 @@ void func_15079228(void) {
         a2 = 1;
     }
     func_1505D024(D_800D154C, D_800D1890, a2, -1);
-    D_800D154C->unk218 -= 1;
+    D_800D154C->scriptCommand -= 1;
     D_800D154C->unk21C = 1;
 }
 void func_150792E0(void) {
-    D_800D154C->unk232 = D_800D1890;
+    D_800D154C->scriptKey = D_800D1890;
 }
 void func_150792FC(void) {
     D_800D154C->unk2F8 = (u16) (D_800D154C->unk2F8 & 0xFFF8);
@@ -1483,8 +1483,8 @@ void func_1507965C(void) {
     index = func_15083FB0(D_800D1890);
     if (index != -1) {
         state = &D_800CC2D0[index];
-        state->unk232 = D_800D1891;
-        state->unk218 = 0;
+        state->scriptKey = D_800D1891;
+        state->scriptCommand = 0;
         state->unk23A = 0;
     }
 }
@@ -1532,7 +1532,7 @@ void func_15079880(void) {
 void func_150781F4(void);
 
 void func_150798F8(void) {
-    D_800D1891 = D_800D154C->unk21E;
+    D_800D1891 = D_800D154C->pathPointIndex;
     func_150781F4();
 }
 void func_1507E7E4(struct127 *, u8, u8, s32, s32);
@@ -1562,8 +1562,8 @@ void func_150799B4(void) {
     func_15060A30(var_a0, D_800D154C);
 }
 void func_15079A28(void) {
-    D_800D154C->unk252 = D_800D1890;
-    D_800D154C->unk253 = D_800D1891;
+    D_800D154C->fallAction = D_800D1890;
+    D_800D154C->fallActionHeight = D_800D1891;
 }
 
 void func_15079A58(void) {
@@ -1619,9 +1619,9 @@ void func_15079B30(void) {
         saved_index = D_800C3E78;
         D_800D154C = &D_800CC2D0[index];
         D_800C3E78 = index;
-        if (D_800D154C->unk232 != D_800D1890) {
-            D_800D154C->unk232 = D_800D1890;
-            D_800D154C->unk218 = (struct216 *)func_1507BB28(0, D_800D154C->unk232);
+        if (D_800D154C->scriptKey != D_800D1890) {
+            D_800D154C->scriptKey = D_800D1890;
+            D_800D154C->scriptCommand = (struct216 *)func_1507BB28(0, D_800D154C->scriptKey);
             D_800D154C->unk21C = 0;
         }
         D_800C3E78 = saved_index;
@@ -1647,14 +1647,14 @@ void func_15079B30(void) {
         u16 value;
 
         value = (D_800D1893 << 8) | D_800D1890;
-        D_800D154C->unk244 = value;
+        D_800D154C->wantedAnimation = value;
         return;
     }
     case 10:
-        D_800D154C->unk236 = D_800D154C->unk23D + (s8)D_800D1890;
+        D_800D154C->nearRange = D_800D154C->sightRange + (s8)D_800D1890;
         return;
     case 11:
-        D_800D154C->unk_22A = D_800D1890;
+        D_800D154C->nearBlockedHeight = D_800D1890;
         return;
     }
     switch (D_800D1893) {
@@ -1686,7 +1686,7 @@ void func_15079F24(void) {
     D_800D154C->timeScale = D_800D1898[D_800D1890];
 }
 void func_15079F50(void) {
-    D_800D154C->unk23B = D_800D1890;
+    D_800D154C->hitActionOverride = D_800D1890;
 }
 void func_15079F6C(void) {
     unsigned tmp0 = D_800D1890;
@@ -1702,13 +1702,13 @@ void func_15079FBC(void) {
 
     if ((D_800CC2D0[0].parentIndexPlusOne == 0) ||
         (D_800CC2D0[0].unk44 < 5.0f)) {
-        D_800D154C->unk232 = D_800D1891;
-        D_800D154C->unk218 = (struct216 *)func_1507BB28(0, D_800D154C->unk232);
-        D_800D154C->unk218 -= 1;
+        D_800D154C->scriptKey = D_800D1891;
+        D_800D154C->scriptCommand = (struct216 *)func_1507BB28(0, D_800D154C->scriptKey);
+        D_800D154C->scriptCommand -= 1;
         return;
     }
-    D_800D154C->targetAngle = D_800CC2D0[0].unk31C->unk4C;
-    if (D_800CC2D0[0].unk31C->chased != 0) {
+    D_800D154C->targetAngle = D_800CC2D0[0].extension->unk4C;
+    if (D_800CC2D0[0].extension->chased != 0) {
         speed = (s32)D_800CC2D0[0].unk44;
     } else {
         speed = (s32)(D_800CC2D0[0].unk44 * D_8009A1E4);
@@ -1786,7 +1786,7 @@ void func_1507A3B4(void) {
     D_800D154C->unk222 = D_800D154C->unkA8;
 }
 void func_1507A3CC(void) {
-    D_800D154C->unk229 = D_800D1890;
+    D_800D154C->sightHeight = D_800D1890;
 }
 
 s32 func_1507A3E8(void) {
@@ -1824,7 +1824,7 @@ void func_1507A528(void) {
         var_a0 = D_800D1892 ? D_800D1892 : D_800D2108[D_800D154C->spawnIndex] - 1;
         D_800D154C->unk221 = -D_800D154C->unk221;
         temp_v1 = D_800D154C->unk221;
-        var_a1 = D_800D154C->unk21E + temp_v1;
+        var_a1 = D_800D154C->pathPointIndex + temp_v1;
         if (temp_v1 > 0) {
             var_a1 += D_800D1893;
         } else {
@@ -1835,7 +1835,7 @@ void func_1507A528(void) {
         } else if (var_a1 < 0) {
             var_a1 += var_a0;
         }
-        D_800D154C->unk21E = (u8) var_a1;
+        D_800D154C->pathPointIndex = (u8) var_a1;
     }
 }
 /* Call context: func_1505A630: unique active declaration in the allowed source */
@@ -1979,8 +1979,8 @@ void func_1507AA48(void) {
     }
 }
 void func_1507ACB0(void) {
-    D_800D154C->unk220 = D_800D1890;
-    D_800D154C->unk21F = D_800D1891;
+    D_800D154C->firstPathPoint = D_800D1890;
+    D_800D154C->pathPointLimit = D_800D1891;
 }
 void func_1507ACE0(void) {
     D_800D154C->moveTurnStep = D_800D1890;
@@ -1989,8 +1989,8 @@ void func_1507ACE0(void) {
     D_800D154C->faceTurnStepLow = D_800D1891;
 }
 void func_1507AD30(void) {
-    D_800D154C->unk255 = D_800D1890;
-    D_800D154C->unk256 = D_800D1891;
+    D_800D154C->dropScriptKey = D_800D1890;
+    D_800D154C->dropHeight = D_800D1891;
 }
 void func_1507AD60(void) {
     D_800D154C->zoneSetId = D_800D1890;
@@ -2031,7 +2031,7 @@ void func_1507ADE0(void) {
     D_800D154C->faceTurnStepLow = temp_lo & 0xFF;
 }
 void func_1507AE78(void) {
-    D_800D154C->unk229 = D_800D1890;
+    D_800D154C->sightHeight = D_800D1890;
 }
 void func_1507AE94(void) {
     D_800D154C->hitRadius = (s16) ((D_800D1890 << 8) | D_800D1891);
@@ -2070,9 +2070,9 @@ void func_1507B058(void) {
             func_1506160C((u8 *) D_800D154C, 1, (s32) D_800D1891, 0, 0U);
             break;
         case 1:
-            D_800D154C->unk232 = D_800D1891;
+            D_800D154C->scriptKey = D_800D1891;
         case 2:
-            D_800D154C->unk218 = (struct216 *)func_1507BB28(0, D_800D1891);
+            D_800D154C->scriptCommand = (struct216 *)func_1507BB28(0, D_800D1891);
             D_800D154C->unk21C = 0;
             break;
         }
@@ -2210,7 +2210,7 @@ void func_1507B578(void) {
     D_800D154C->attackMoveTimeLeft = (f32)(u32)D_800D1891;
 }
 void func_1507B5C4(void) {
-    if (D_800D154C->unk31C->unk75 == D_800D1891) {
+    if (D_800D154C->extension->unk75 == D_800D1891) {
         D_800D1892 ^= 1;
     }
     if (D_800D1892 != 0) {
@@ -2221,22 +2221,22 @@ void func_1507B630(void) {
     GameA28B0NestedState *temp_v1;
 
     if ((D_800D154C->disable_run == 0) && (D_800D154C->heightAboveGround == 0.0f)) {
-        if (D_800D154C->unk31C->unk78 != 0) {
+        if (D_800D154C->extension->unk78 != 0) {
             D_800D1890 ^= 1;
         }
         if (D_800D1890 != 0) {
-            temp_v1 = (GameA28B0NestedState *)D_800D154C->unk31C;
+            temp_v1 = (GameA28B0NestedState *)D_800D154C->extension;
             *(u16 *)((u8 *) temp_v1 + 0x8C) = (u16) (*(u16 *)((u8 *) temp_v1 + 0x8C) | 0x4000);
-            D_800D154C->unk31C->unk8F = 0;
+            D_800D154C->extension->unk8F = 0;
         }
     } else {
-        D_800D154C->unk218 -= 1;
+        D_800D154C->scriptCommand -= 1;
     }
     D_800D154C->unk21C = 0x64;
 }
 void func_1507B6E0(void) {
     if ((D_800D154C->disable_run != 0) || (D_800D154C->heightAboveGround > 5.0f)) {
-        D_800D154C->unk218 -= 1;
+        D_800D154C->scriptCommand -= 1;
         D_800D154C->unk21C = 0x64;
     }
 }
@@ -2245,12 +2245,12 @@ void func_1507B734(void) {
 
     temp_t9 = ((D_800D1890 << 8) | D_800D1891) & 0xFFFF;
     if (D_800D1893 != 0) {
-        D_800D154C->unk31C->unk8C = temp_t9;
-        D_800D154C->unk31C->unk8F = D_800D1892;
+        D_800D154C->extension->unk8C = temp_t9;
+        D_800D154C->extension->unk8F = D_800D1892;
         return;
     }
-    D_800D154C->unk31C->unk8A = temp_t9;
-    D_800D154C->unk31C->unk8E = D_800D1892;
+    D_800D154C->extension->unk8A = temp_t9;
+    D_800D154C->extension->unk8E = D_800D1892;
 }
 void func_1507B7BC(void) {
     func_15075548();
@@ -2288,7 +2288,7 @@ void func_1507B884(void) {
 void func_1507B8F4(void) {
     void *temp_v0;
 
-    if ((D_800BE616 != 0) && ((D_800D1891 != 0) || ((temp_v0 = (void *)D_800D154C->unk31C, (temp_v0 != 0)) && (*(u8 *)((u8 *)temp_v0 + 0x84) != 0)))) {
+    if ((D_800BE616 != 0) && ((D_800D1891 != 0) || ((temp_v0 = (void *)D_800D154C->extension, (temp_v0 != 0)) && (*(u8 *)((u8 *)temp_v0 + 0x84) != 0)))) {
         func_15075400((s32) D_800D1890);
     }
 }
@@ -2304,7 +2304,7 @@ void func_1507B974(void) {
     if (temp_a0 != 0) {
         var_v1 = (struct127 *) ((temp_a0 * 0x32C - 0x32C) + (u8 *)D_800CC2D0);
     }
-    if (D_800D1891 == D_800D2104[var_v1->spawnIndex][var_v1->unk21E + D_800D1893].unk_6) {
+    if (D_800D1891 == D_800D2104[var_v1->spawnIndex][var_v1->pathPointIndex + D_800D1893].unk_6) {
         D_800D1892 ^= 1;
     }
     if (D_800D1892 != 0) {
@@ -2328,7 +2328,7 @@ void func_1507BAD0(void) {
     D_800D154C->unkFC = func_1507A3E8();
 }
 void func_1507BAF8(void) {
-    D_800D154C->unk2CC = func_1507A3E8();
+    D_800D154C->impactSound = func_1507A3E8();
 }
 void func_1507BB20(void) {
 }

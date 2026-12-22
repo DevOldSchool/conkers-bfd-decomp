@@ -168,7 +168,7 @@ void func_150538CC(struct127 *arg0) {
             } else {
                 other = &D_800CC2D0[arg0->unk221];
             }
-            if (other != NULL && (other->unk31C->unk120 != 0 || other->immune > 0)) {
+            if (other != NULL && (other->extension->unk120 != 0 || other->immune > 0)) {
                 other = NULL;
                 arg0->unk221 = -1;
             }
@@ -333,14 +333,14 @@ void func_150538CC(struct127 *arg0) {
         motion[1] *= inverse;
         motion[2] *= inverse;
         func_15081690(arg0, arg0->old_x_position, arg0->old_y_position, arg0->old_z_position, motion[0], motion[1], motion[2],
-                      &((Game80B80State *)arg0->unk31C)->unk_B0, length, 0, 0, 0, -1, 0, 0);
-        result = func_15081E78(arg0, &((Game80B80State *)arg0->unk31C)->unk_B0, mode);
+                      &((Game80B80State *)arg0->extension)->unk_B0, length, 0, 0, 0, -1, 0, 0);
+        result = func_15081E78(arg0, &((Game80B80State *)arg0->extension)->unk_B0, mode);
         if (result != 0) {
             done = TRUE;
             if (result == 1 && arg0->unk124 > 0) {
                 owner = D_800CC2D0 + arg0->unk124 - 1;
 
-                if (owner->unk31C != NULL && ((Game80B80State *)owner->unk31C)->unk_AF != 0) {
+                if (owner->extension != NULL && ((Game80B80State *)owner->extension)->unk_AF != 0) {
                     if (func_10010894(owner) == 0) {
                         func_15060A30(func_150ADA20() % 3 + 0x53B, owner);
                     }
@@ -425,7 +425,7 @@ void func_150538CC(struct127 *arg0) {
         arg0->yaw = (arg0->moveAngle + 0x4000) * 0.005493164f;
         if (arg0->heightAboveGround == 0.0f) {
             arg0->groundedUpdates++;
-            if (arg0->unk232 != 0) {
+            if (arg0->scriptKey != 0) {
                 arg0->y_position = arg0->old_y_position;
                 done = TRUE;
             }
@@ -478,13 +478,13 @@ void func_150548E4(struct127 *arg0) {
 
     other = &D_800CC2D0[arg0->parentIndexPlusOne - 1];
     for (i = 0; i < D_8008FD8C; i++) {
-        if (((arg0 - D_800CC2D0) + 1 == D_800CC2D0[i].unk274) && (other->unk232 == 1)) {
-            other->unk218 = 0;
+        if (((arg0 - D_800CC2D0) + 1 == D_800CC2D0[i].platformIndexPlusOne) && (other->scriptKey == 1)) {
+            other->scriptCommand = 0;
             if (func_150ADA20() & 1) {
-                other->unk232 = 2;
+                other->scriptKey = 2;
                 sfx = 0x1DB;
             } else {
-                other->unk232 = 3;
+                other->scriptKey = 3;
                 sfx = 0x1DC;
             }
             func_10010344(sfx & 0xFFFF, other, 0x7D00, 0x1F4, 0x9C4);
@@ -494,13 +494,13 @@ void func_150548E4(struct127 *arg0) {
 void func_15054A0C(struct127 *arg0) {
     void *temp_v0;
 
-    temp_v0 = arg0->unk2D0;
+    temp_v0 = arg0->animation;
     if ((temp_v0 != 0) && ((*(f32 *)((u8 *)temp_v0 + 0x18) - 1.0f) <= *(f32 *)((u8 *)temp_v0 + 8))) {
         func_15060F28((u8 *)arg0, 0);
     }
 }
 void func_15054A5C(struct127 *arg0, struct127 *arg1) {
-    arg1->unk31C->unk11A = 0;
+    arg1->extension->unk11A = 0;
     func_151027E8(arg1);
     func_15060F28((u8 *)arg0, 0);
 }
@@ -524,12 +524,12 @@ void func_15054A94(struct127 *arg0) {
     s32 index;
     u8 ready;
 
-    anim = (u8 *)arg0->unk2D0;
+    anim = (u8 *)arg0->animation;
     if (anim == NULL || arg0->parentIndexPlusOne == 0) {
         return;
     }
     other = &D_800CC2D0[arg0->parentIndexPlusOne - 1];
-    otherAnim = (u8 *)other->unk2D0;
+    otherAnim = (u8 *)other->animation;
     if (otherAnim == NULL) {
         return;
     }
@@ -556,7 +556,7 @@ void func_15054A94(struct127 *arg0) {
         func_15054A5C(arg0, other);
         return;
     }
-    state = other->unk31C;
+    state = other->extension;
     if (state->unk78 != 0x12 && state->unk78 != 0x18 && state->unk78 != 0x41 && state->unk11A != 3) {
         func_15054A5C(arg0, other);
         return;
@@ -612,7 +612,7 @@ void func_15054A94(struct127 *arg0) {
     if (attach) {
         func_1507C324(arg0, other);
     }
-    state = other->unk31C;
+    state = other->extension;
     if (state->unk78 == 0x12) {
         ready = 1;
     } else {
@@ -648,7 +648,7 @@ void func_15054F74(struct127 *arg0) {
     kind = arg0->id;
     if (kind == 12) {
         if (D_800C3E78 + 1 != D_800CC2D0[arg0->unk124].parentIndexPlusOne) {
-            if (arg0->unk232 == 0x12) {
+            if (arg0->scriptKey == 0x12) {
                 func_15052F9C(arg0, 50.0f, 0, 4, 0, 12, 0, 8, 0, 0);
                 return;
             }
@@ -694,8 +694,8 @@ void func_15054F74(struct127 *arg0) {
                 }
                 arg0->unk2E4.w -= D_800BE9E4;
             } else {
-                arg0->unk232 = 6;
-                arg0->unk218 = 0;
+                arg0->scriptKey = 6;
+                arg0->scriptCommand = 0;
             }
         }
     }
@@ -936,7 +936,7 @@ void func_15055C88(struct127 *arg0) {
     if (!(arg0->hiddenJoints & 0x1000) && func_1506E46C(arg0, &sp2C, 1) != 0) {
         func_15060A30(sp2C, arg0);
     }
-    arg0->unk31C->unk36 = 0x64;
+    arg0->extension->unk36 = 0x64;
     func_1506160C((u8 *)arg0, 2, 0, 6, 0);
     arg0->disable_run = 0xC8;
     arg0->unk83 = 0xC8;
@@ -952,8 +952,8 @@ void func_1506D538(void);
 void func_15055D48(struct127 *arg0) {
     f32 scale;
 
-    arg0->unk31C->unk36 += D_800BE9A0;
-    if (arg0->unk31C->unk36 >= 0x8D) {
+    arg0->extension->unk36 += D_800BE9A0;
+    if (arg0->extension->unk36 >= 0x8D) {
         if ((D_800D18A0 |= (1 << (arg0 - D_800CC2D0))) != 0) {
             arg0->immune = 0xFF;
             arg0->stunned = 0xFF;

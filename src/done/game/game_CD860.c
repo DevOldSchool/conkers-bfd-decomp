@@ -183,7 +183,7 @@ s32 func_150A04D8(s32 arg0, u32 arg1, GameCD860Query *arg2) {
                         return 1;
                     }
                     if (arg2->flag != 0) {
-                        if (D_800CC2D0[index].unk31C->unk78 != 3 &&
+                        if (D_800CC2D0[index].extension->unk78 != 3 &&
                             func_150A2D84(index, arg2->value & 0xFFFF0FFF) == 0) {
                             return 1;
                         }

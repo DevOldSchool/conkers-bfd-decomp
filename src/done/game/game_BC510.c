@@ -1003,7 +1003,7 @@ Gfx *func_150918EC(Gfx *dl) {
                 if (D_8008FDC0 & 4) {
                     racer = &D_800CC2D0[i];
                     count = 1;
-                    kind = racer->unk31C->unk75 & 0x7F;
+                    kind = racer->extension->unk75 & 0x7F;
                     if (racer->interaction_state == 0x1F) {
                         kind = 0;
                     }
@@ -1055,7 +1055,7 @@ Gfx *func_150918EC(Gfx *dl) {
                         break;
                     case 0x32:
                     case 0x33:
-                        count = ((GameBC510Model *)racer->unk31C)->unk_1AE;
+                        count = ((GameBC510Model *)racer->extension)->unk_1AE;
                         icon = 11;
                         break;
                     case 0x40:
@@ -1135,7 +1135,7 @@ Gfx *func_150918EC(Gfx *dl) {
                 icon = -1;
                 toff = 0;
                 if (racer->interaction_state == 0x1E) {
-                    j = racer->unk31C->unk128;
+                    j = racer->extension->unk128;
                     if (j & 1) {
                         icon = 6;
                         shift = 4;
@@ -1155,14 +1155,14 @@ Gfx *func_150918EC(Gfx *dl) {
                         if (bars[i]) {}
                         flags.barMode = 1;
                         if (shift > 0) {
-                            bars[i] = ((GameBC510Model *)racer->unk31C)->unk_12C >> shift;
+                            bars[i] = ((GameBC510Model *)racer->extension)->unk_12C >> shift;
                         } else {
-                            bars[i] = ((GameBC510Model *)racer->unk31C)->unk_12C << -shift;
+                            bars[i] = ((GameBC510Model *)racer->extension)->unk_12C << -shift;
                         }
                     }
                 } else {
                     toff = 3;
-                    switch (racer->unk31C->unk75 & 0x7F) {
+                    switch (racer->extension->unk75 & 0x7F) {
                     case 0x37:
                         icon = 7;
                         break;
@@ -1174,11 +1174,11 @@ Gfx *func_150918EC(Gfx *dl) {
                         break;
                     case 0x30:
                     case 0x31:
-                        count = ((GameBC510Model *)racer->unk31C)->unk_1AE;
+                        count = ((GameBC510Model *)racer->extension)->unk_1AE;
                         icon = 6;
                         break;
                     case 0x3E:
-                        bars[i] = ((GameBC510Model *)racer->unk31C)->unk_12C >> 4;
+                        bars[i] = ((GameBC510Model *)racer->extension)->unk_12C >> 4;
                         flags.barMode = 2;
                         break;
                     }
@@ -1240,7 +1240,7 @@ Gfx *func_150918EC(Gfx *dl) {
         { Gfx *packet = dl++; packet->words.w0 = 0xE7000000; packet->words.w1 = 0; }
         { Gfx *packet = dl++; packet->words.w0 = 0xEF002C3F; packet->words.w1 = 0x00504244; }
         for (i = 0; i <= D_80082FA0; i++) {
-            j = D_800CC2D0[i].unk31C->unk75 & 0x7F;
+            j = D_800CC2D0[i].extension->unk75 & 0x7F;
             if (j == 0x26 || j == 0x3A) {
                 x = ((s32)D_800BE628[i].right - 15) << 2;
                 y = ((s32)D_800BE628[i].top + 5) << 2;
@@ -1271,7 +1271,7 @@ Gfx *func_150918EC(Gfx *dl) {
                     }
                     break;
                 }
-                for (j = 0; j < D_800CC2D0[i].unk31C->grenade_count; j++) {
+                for (j = 0; j < D_800CC2D0[i].extension->grenade_count; j++) {
                     gSPScisTextureRectangle(dl++, x, y, (rows[rowA] << 2) + x, (rows[rowB] << 2) + y,
                                             G_TX_RENDERTILE, tileS, tileT, 0x400, step);
                     x -= 0x2C;
@@ -1554,7 +1554,7 @@ Gfx *func_15093B58(Gfx *dl, s32 step, s16 *rows, s32 mode, u8 zoomed) {
                             team = -1;
                         } else if (actor->health == 0) {
                             team = -1;
-                        } else if ((actor->unk31C->unk75 & 0x7F) == 0x21) {
+                        } else if ((actor->extension->unk75 & 0x7F) == 0x21) {
                             team = -1;
                         }
                     }

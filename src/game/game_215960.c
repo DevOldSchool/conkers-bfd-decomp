@@ -242,7 +242,7 @@ Game215960Command *func_151E89A0(Game215960Command *arg0, s32 arg1, s32 arg2) {
     for (i = 0; i < D_8008FD8C; i++) {
         player = &D_800CC2D0[i];
         mask = 1 << i;
-        owner = (Game215960Link *)player->unk31C;
+        owner = (Game215960Link *)player->extension;
         kind = owner->mode & 0x7F;
         if (player->carriedActor != 0 || (owner->flags & 0x20)) {
             team = player->team;
@@ -2054,10 +2054,10 @@ Game215960Command *func_151EE184(Game215960Command *arg0) {
                 }
                 actor = func_15083E90(9);
                 if (actor != NULL) {
-                    actor->unk232 = animation;
+                    actor->scriptKey = animation;
                     D_800D154C = actor;
                     D_800C3E78 = D_800D154C - D_800CC2D0;
-                    actor->unk218 = (struct216 *)func_1507BB28(0, actor->unk232);
+                    actor->scriptCommand = (struct216 *)func_1507BB28(0, actor->scriptKey);
                     actor->unk21C = 0;
                 }
                 D_800E0C83 = 0;

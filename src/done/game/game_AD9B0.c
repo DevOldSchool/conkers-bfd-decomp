@@ -63,12 +63,12 @@ void func_150806A8(s32 arg0) {
     u8 value_75;
 
     actor = &D_800CC2D0[arg0];
-    nested = (GameAD9B0Nested *)actor->unk31C;
+    nested = (GameAD9B0Nested *)actor->extension;
     value_74 = nested->field_74;
     if ((value_74 != 0) && !(value_74 & 0x80)) {
         nested->field_74 = 0;
     }
-    nested = (GameAD9B0Nested *)actor->unk31C;
+    nested = (GameAD9B0Nested *)actor->extension;
     value_75 = nested->field_75;
     if ((value_75 != 0) && !(value_75 & 0x80)) {
         nested->field_75 = 0;

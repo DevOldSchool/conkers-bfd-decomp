@@ -65,7 +65,7 @@ void func_150D8B88(struct127 *arg0) {
     Vec3f position;
     struct126 *entity;
 
-    if (arg0->unk31C != 0) {
+    if (arg0->extension != 0) {
         if (D_800BE9F0 == 0xA) {
             func_1000D96C(0xA, 0x37, 0);
         }
@@ -86,7 +86,7 @@ void func_150D8B88(struct127 *arg0) {
         payload.offset.y = 0.0f;
         payload.offset.z = 0.0f;
         payload.value38 = -16384.0f;
-        entity = arg0->unk31C;
+        entity = arg0->extension;
         if (entity != 0 && entity->unk84 != 0) {
             payload.flags &= 0xFFFE;
         }

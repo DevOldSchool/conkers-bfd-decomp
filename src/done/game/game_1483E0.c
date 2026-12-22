@@ -570,7 +570,7 @@ void func_1511BEBC(Game1483E0Lift *arg0) {
         }
         if (actor == NULL && (mode == 2 || mode == 1)) {
             for (i = 0; i < D_8008FD8C; i++) {
-                if (D_800CC2D0[i].unk31C->unk6B != 0) {
+                if (D_800CC2D0[i].extension->unk6B != 0) {
                     actor = &D_800CC2D0[i];
                     break;
                 }
@@ -592,9 +592,9 @@ void func_1511BEBC(Game1483E0Lift *arg0) {
                 }
                 if (actor != NULL) {
                     if (timer != 0) {
-                        actor->unk31C->unk6B = 1;
+                        actor->extension->unk6B = 1;
                     } else {
-                        actor->unk31C->unk6B = 2;
+                        actor->extension->unk6B = 2;
                     }
                 }
                 if (timer != 0) {
@@ -613,26 +613,26 @@ void func_1511BEBC(Game1483E0Lift *arg0) {
                         mode = 3;
                         count = 0;
                         if (actor != NULL) {
-                            actor->unk31C->unk6B = 0;
+                            actor->extension->unk6B = 0;
                         }
                         func_10010F88(0x1A5, 0x7FFF, 0, 0, 0, arg0->x, arg0->y, arg0->z, 0x5DC, 0xDAC);
                     }
                 }
                 // RULE-EXCEPTION: repeated stores, the reference writes the link position here (0x1511C36C) and again after the branch (0x1511C430); without these 8053
                 if (actor != NULL) {
-                    actor->unk31C->unk_6C = pos[0];
-                    actor->unk31C->unk_6E = pos[1];
-                    actor->unk31C->unk_70 = pos[2];
+                    actor->extension->unk_6C = pos[0];
+                    actor->extension->unk_6E = pos[1];
+                    actor->extension->unk_70 = pos[2];
                 }
             } else if (actor != NULL) {
-                if (count == 0 && actor->unk31C->unk6B == 0) {
+                if (count == 0 && actor->extension->unk6B == 0) {
                     timer = 50;
                     count++;
                 }
                 if (timer != 0) {
-                    actor->unk31C->unk6B = 3;
-                } else if (actor->unk31C->unk6B == 3) {
-                    actor->unk31C->unk6B = 4;
+                    actor->extension->unk6B = 3;
+                } else if (actor->extension->unk6B == 3) {
+                    actor->extension->unk6B = 4;
                     count = 0;
                 }
                 if (timer != 0) {
@@ -644,9 +644,9 @@ void func_1511BEBC(Game1483E0Lift *arg0) {
                 }
             }
             if (actor != NULL) {
-                actor->unk31C->unk_6C = pos[0];
-                actor->unk31C->unk_6E = pos[1];
-                actor->unk31C->unk_70 = pos[2];
+                actor->extension->unk_6C = pos[0];
+                actor->extension->unk_6E = pos[1];
+                actor->extension->unk_70 = pos[2];
             }
         } else if (flag8 == 0 || mode == 1) {
             if (arg0->y < target) {
@@ -664,7 +664,7 @@ void func_1511BEBC(Game1483E0Lift *arg0) {
                 }
             }
             if (actor != NULL) {
-                actor->unk31C->unk6B = 0;
+                actor->extension->unk6B = 0;
             }
         }
         arg0->count = count;
@@ -1485,7 +1485,7 @@ void func_1511DF6C(Game1483E0Sway *arg0) {
             if (player->interaction_state == 0 || player->health <= 0 || player->playerIndex == 0xFF) {
                 continue;
             }
-            if (player->unk300 == 0) {
+            if (player->moved == 0) {
                 continue;
             }
             if ((arg0->unk_84 == 1 && player->team != 0) || (arg0->unk_84 == 2 && player->team == 0) ||
@@ -1497,8 +1497,8 @@ void func_1511DF6C(Game1483E0Sway *arg0) {
             }
             radius = 100.0f;
             dist = (arg0->unk_10 - player->x_position) * (arg0->unk_10 - player->x_position) + (arg0->unk_14 - player->z_position) * (arg0->unk_14 - player->z_position);
-            size = (player->unk31C->unk_1AF & 0xFF) * 0.015625f;
-            if (player->unk31C->unk84 != 0) {
+            size = (player->extension->unk_1AF & 0xFF) * 0.015625f;
+            if (player->extension->unk84 != 0) {
                 size *= 1.4f;
             }
             radius *= size;

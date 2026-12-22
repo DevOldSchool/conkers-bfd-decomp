@@ -82,7 +82,7 @@ void func_150528C8(struct127 *actor) {
     if (actor->id == 0xA) {
         targetY = D_800CC2D0[actor->unk222].y_position + 80.0f;
     } else {
-        targetY = D_800D2104[actor->spawnIndex][actor->unk21E + 1].y;
+        targetY = D_800D2104[actor->spawnIndex][actor->pathPointIndex + 1].y;
     }
     if (actor->unk224 != 0) {
         targetY = actor->unk224;
@@ -133,17 +133,17 @@ void func_150528C8(struct127 *actor) {
     if (count == 0xFF) {
         f32 speed;
 
-        if (actor->unk31C != NULL) {
-            if (D_800BE9E4 < ((Game7FC10Rider *)actor->unk31C)->unk_12C) {
-                ((Game7FC10Rider *)actor->unk31C)->unk_12C -= D_800BE9E4;
+        if (actor->extension != NULL) {
+            if (D_800BE9E4 < ((Game7FC10Rider *)actor->extension)->unk_12C) {
+                ((Game7FC10Rider *)actor->extension)->unk_12C -= D_800BE9E4;
                 if (actor->health > 0) {
                     actor->xz_velocity = 254.0f;
                 }
             } else {
-                ((Game7FC10Rider *)actor->unk31C)->unk_12C = 0;
+                ((Game7FC10Rider *)actor->extension)->unk_12C = 0;
             }
-            if ((actor->unk31C->unk8C & 0x2000) && actor->health != 0) {
-                func_150D7790((u8 *)actor, actor->unk31C->unk75 & 0x7F);
+            if ((actor->extension->unk8C & 0x2000) && actor->health != 0) {
+                func_150D7790((u8 *)actor, actor->extension->unk75 & 0x7F);
             }
         }
         func_1504CA60(actor);

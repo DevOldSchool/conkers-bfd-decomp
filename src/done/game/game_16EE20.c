@@ -603,7 +603,7 @@ void func_151429E0(u8 arg0, u8 *arg1, u8 *arg2, u8 *arg3) {
     *arg3 = entry[2];
 }
 s32 func_15142A5C(struct127 *arg0) {
-    s16 *state = (s16 *)arg0->unk2D0;
+    s16 *state = (s16 *)arg0->animation;
 
     if (state[0x1E] > 0) {
         return 1;
@@ -1117,7 +1117,7 @@ s32 func_15143E08(u16 *arg0) {
 s16 func_15143E24(struct127 *arg0) {
     void *temp_v1;
 
-    temp_v1 = arg0->unk31C;
+    temp_v1 = arg0->extension;
     if (temp_v1 != 0) {
         return (s16)((arg0->facingAngle - *(s16 *)((u8 *)temp_v1 + 0x12)) >> 8);
     }

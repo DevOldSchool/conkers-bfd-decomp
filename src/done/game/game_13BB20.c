@@ -398,9 +398,9 @@ void func_1510E950(s16 *(**arg0)[3], s16 (*arg1)[3], s16 (*arg2)[3], f32 *arg3, 
             D_800DBF94[D_800DBE60 - 1] |= mask;
         }
         if (platform != 0 && arg8 - *arg3 < 10.0f) {
-            arg12->unk274 = platform;
+            arg12->platformIndexPlusOne = platform;
         } else {
-            arg12->unk274 = 0;
+            arg12->platformIndexPlusOne = 0;
         }
     }
     if (total == 0) {

@@ -104,7 +104,7 @@ void func_150054C4(struct108 *view, u32 index, s16 resource, s32 mode) {
     state->unk368 = actorIndex;
     actor = &D_800CC2D0[actorIndex];
     state->unk3D0 = actor;
-    state->unk3D4 = actor->unk31C;
+    state->unk3D4 = actor->extension;
     func_151298C0(view, resource, actor);
     state->unk7CC = 2;
     state->unk3F4 = -1.0f;

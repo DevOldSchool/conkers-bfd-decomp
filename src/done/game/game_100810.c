@@ -395,7 +395,7 @@ s32 func_150D3A68(Game100810Trail *arg0) {
             }
             arg0->count--;
         }
-        control = (Game100810Control *)actor->unk31C;
+        control = (Game100810Control *)actor->extension;
         if (control != NULL) {
             sub = (link->effects[1] != NULL) ? &link->effects[1]->effect : NULL;
             oldMode = link->active;

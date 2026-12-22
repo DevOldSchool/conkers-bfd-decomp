@@ -83,8 +83,8 @@ void func_150F34F4(struct127 *arg0) {
             rider = &D_800CC2D0[slot];
             rider->carrierActor = 0;
             rider->xz_velocity = arg0->xz_velocity;
-            rider->unk232 = 0x21;
-            rider->unk218 = 0;
+            rider->scriptKey = 0x21;
+            rider->scriptCommand = 0;
             rider->stunned = 0;
             rider->unkF8 &= ~0x400;
             arg0->carriedActor = 0;
@@ -102,10 +102,10 @@ void func_150F34F4(struct127 *arg0) {
             arg0->targetAngle = angle;
         }
         arg0->unk44 = magnitude * 0.35f;
-        arg0->unk232 = 7;
-        arg0->unk218 = 0;
+        arg0->scriptKey = 7;
+        arg0->scriptCommand = 0;
         if ((D_800CC288 & 0xC000) || (arg0->heightAboveGround > 100.0f)) {
-            arg0->unk232 = 8;
+            arg0->scriptKey = 8;
             arg0->unk102 = 1;
         }
         func_15052590(arg0);
@@ -140,7 +140,7 @@ void func_150F34F4(struct127 *arg0) {
         } else {
             best = 1000.0f;
             for (i = 0; i < 25; i++) {
-                if ((D_800CC2D0[i].interaction_state != 0) && (D_800CC2D0[i].health != 0) && (D_800CC2D0[i].heightAboveGround == 0.0f) && (D_800CC2D0[i].unk232 != 0x21) && ((D_800CC2D0[i].id == 0x9C) || (D_800CC2D0[i].id == 0x9D))) {
+                if ((D_800CC2D0[i].interaction_state != 0) && (D_800CC2D0[i].health != 0) && (D_800CC2D0[i].heightAboveGround == 0.0f) && (D_800CC2D0[i].scriptKey != 0x21) && ((D_800CC2D0[i].id == 0x9C) || (D_800CC2D0[i].id == 0x9D))) {
                     dist = func_1505A6F8(D_800D154C, &D_800CC2D0[i]);
                     if (dist < best) {
                         arg0->unk222 = i;
@@ -268,8 +268,8 @@ void func_150F34F4(struct127 *arg0) {
                     rider = &D_800CC2D0[slot];
                     rider->carrierActor = 0;
                     rider->xz_velocity = arg0->xz_velocity;
-                    rider->unk232 = 0x21;
-                    rider->unk218 = 0;
+                    rider->scriptKey = 0x21;
+                    rider->scriptCommand = 0;
                     rider->stunned = 0;
                     rider->unkF8 &= ~0x400;
                     arg0->carriedActor = 0;

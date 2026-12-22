@@ -656,7 +656,7 @@ s32 func_1515A920(struct127 *arg0, s32 *arg1) {
     void *sp1C;
     s32 temp_v1;
 
-    if (func_1514ECE0(arg0->unk_2F4, 0x13, &sp1C, arg0) == 0) {
+    if (func_1514ECE0(arg0->attachedEffects, 0x13, &sp1C, arg0) == 0) {
         return 0;
     }
     temp_v1 = *(s32 *)((u8 *)sp1C + 0x10);

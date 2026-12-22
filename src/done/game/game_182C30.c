@@ -75,7 +75,7 @@ void func_1515589C(Game182C30Effect *arg0) {
     index = (u8)arg0->field10;
     switch (arg0->field11) {
     case 0:
-        owner = (u8 *)D_800CC2D0[index].unk31C;
+        owner = (u8 *)D_800CC2D0[index].extension;
         if (owner != NULL) {
             kind = owner[0x75];
         } else {
@@ -94,7 +94,7 @@ void func_1515589C(Game182C30Effect *arg0) {
     case 1:
         timer = arg0->fieldE;
         timer -= D_800BE9E4;
-        if (timer <= 0 || D_800CC2D0[index].unk31C->unk75 == 0) {
+        if (timer <= 0 || D_800CC2D0[index].extension->unk75 == 0) {
             arg0->field11 = 2;
             timer = 0;
         }
@@ -103,7 +103,7 @@ void func_1515589C(Game182C30Effect *arg0) {
         if (arg0->field14 != NULL) {
             f32 height;
 
-            if (D_800CC2D0[index].unk31C->unk75 == 5) {
+            if (D_800CC2D0[index].extension->unk75 == 5) {
                 height = 85.0f;
             } else {
                 height = 0.0f;
@@ -117,7 +117,7 @@ void func_1515589C(Game182C30Effect *arg0) {
         }
         break;
     case 2:
-        if (D_800CC2D0[index].unk31C->unk75 == 0) {
+        if (D_800CC2D0[index].extension->unk75 == 0) {
             arg0->field11 = 0;
         }
         if (arg0->field14 != NULL) {
@@ -160,7 +160,7 @@ Gfx *func_15155CFC(Gfx *gdl, Game182C30Effect *arg1, s16 arg2) {
     index = arg1->field10;
     if (state == 1 || state == 3) {
         actor = &D_800CC2D0[index];
-        if (actor->unk31C->unk75 == 5) {
+        if (actor->extension->unk75 == 5) {
             height = 85.0f;
         } else {
             height = 0.0f;

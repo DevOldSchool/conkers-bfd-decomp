@@ -155,7 +155,7 @@ void func_150D7928(struct127 *actor) {
     if (actor->collisionRadius != 0) {
         actor->unk90 = actor->collisionRadius;
     }
-    if (actor->carriedActor != 0 && D_800CC2D0[target].unk31C->unk4E != 0) {
+    if (actor->carriedActor != 0 && D_800CC2D0[target].extension->unk4E != 0) {
         other = &D_800CC2D0[target];
         heading = other->facingAngle;
         actor->collisionRadius = 0;
@@ -177,7 +177,7 @@ void func_150D7928(struct127 *actor) {
             actor->x_position += (other->x_position - actor->x_position) * 0.5f;
             actor->z_position += (other->z_position - actor->z_position) * 0.5f;
             other->disable_jump = 0xA;
-            if (((Game104AE0State *)other->unk31C)->unk_4F == 2) {
+            if (((Game104AE0State *)other->extension)->unk_4F == 2) {
                 minSpeed = other->unk44 * 1.35f;
                 if (speed < minSpeed) {
                     speed = minSpeed;
@@ -213,7 +213,7 @@ void func_150D7928(struct127 *actor) {
         func_15059140(actor);
         actor->xz_velocity = savedSpeed;
         turn = (actor->roll - actor->unk44) * 0.8f;
-        if (actor->unk232 == 4) {
+        if (actor->scriptKey == 4) {
             if (type == 0x48) {
                 D_800CC2D0[0].zoneSetId = 1;
             }
@@ -222,7 +222,7 @@ void func_150D7928(struct127 *actor) {
             }
         } else {
             for (i = 0; i != 2; i++) {
-                if (D_800CC2D0[i].interaction_state == 1 && D_800CC2D0[i].unk31C->unk78 == 0 && D_800CC2D0[i].unk31C->unk11A == 0 &&
+                if (D_800CC2D0[i].interaction_state == 1 && D_800CC2D0[i].extension->unk78 == 0 && D_800CC2D0[i].extension->unk11A == 0 &&
                     ((1 << i) & D_800CC268) && D_800CC2D0[i].y_velocity < 0.0f) {
                     actor->unk124 = i;
                     lift = 39.0f;
@@ -261,10 +261,10 @@ void func_150D7928(struct127 *actor) {
         if (actor->unk102 >= 0xB) {
             other = &D_800CC2D0[target];
             if (other->heightAboveGround == 0.0f || actor->in_water != 0 ||
-                (actor->unk124 != 0 && ((Game104AE0State *)other->unk31C)->unk_4F == 2)) {
+                (actor->unk124 != 0 && ((Game104AE0State *)other->extension)->unk_4F == 2)) {
                 if (actor->carriedActor != 0) {
                     D_800CC2D0[actor->unk124].rootOffsetY = 0;
-                    D_800CC2D0[actor->unk124].unk31C->unk4E = 0;
+                    D_800CC2D0[actor->unk124].extension->unk4E = 0;
                     D_800CC2D0[actor->unk124].in_water = 0;
                     D_800CC2D0[actor->unk124].gravity = 4.0f;
                 }

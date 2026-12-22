@@ -492,7 +492,7 @@ void func_151C0698(Game1ED0F0Object *arg0, Game1ED0F0Object *arg1, Game1ED0F0Que
 
         source = (arg1 != NULL) ? arg1 : arg0;
         hasTarget = 1;
-        // RULE-EXCEPTION: once-used pointer, the reference materialises the address (addiu v1,v1,316 at 0x151C08A8) before the copy; reading source->unk31C->position directly scores 2313
+        // RULE-EXCEPTION: once-used pointer, the reference materialises the address (addiu v1,v1,316 at 0x151C08A8) before the copy; reading source->extension->position directly scores 2313
         sourcePosition = &source->unk31C->position;
         targetPosition = *sourcePosition;
         targetDirection.x = source->unk31C->direction.x;

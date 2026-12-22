@@ -990,9 +990,9 @@ s32 func_1502460C(Game50D80Record *record, s32 arg1, s32 arg2, s32 arg3, s32 arg
             }
         } else if (record->value == 0x71) {
             D_800CC2D0[0].rootOffsetY = 0;
-            ((Game50D80ActorLink *)D_800CC2D0[0].unk31C)->unk_4E = 0;
+            ((Game50D80ActorLink *)D_800CC2D0[0].extension)->unk_4E = 0;
             D_800CC2D0[0].parentIndexPlusOne = 0;
-            ((Game50D80ActorLink *)D_800CC2D0[0].unk31C)->unk_27 = 0;
+            ((Game50D80ActorLink *)D_800CC2D0[0].extension)->unk_27 = 0;
             D_800CC2D0[0].unkF8 &= ~0x01000000;
             if (actor != NULL) {
                 actor->carriedActor = 0;
@@ -1096,18 +1096,18 @@ s32 func_1502460C(Game50D80Record *record, s32 arg1, s32 arg2, s32 arg3, s32 arg
                     D_800C3E78 = actor - D_800CC2D0;
                     D_800CC2D0[0].carriedActor = D_800C3E78 + 100;
                     D_800CC2D0[0].xz_velocity = 0.0f;
-                    ((Game50D80ActorLink *)D_800CC2D0[0].unk31C)->unk_18 = 0;
+                    ((Game50D80ActorLink *)D_800CC2D0[0].extension)->unk_18 = 0;
                     func_1505959C(actor, 0, &D_800C3E78);
                     actor->parentJoint = 9;
                     actor->parentIndexPlusOne = 1;
                     actor->unk101 |= 4;
                 } else if (record->field4 == 4) {
-                    ((Game50D80ActorLink *)D_800CC2D0[0].unk31C)->unk_17 = 1;
+                    ((Game50D80ActorLink *)D_800CC2D0[0].extension)->unk_17 = 1;
                 } else if (record->field4 == 5) {
                     D_800D154C = actor;
                     func_15073F1C();
                 } else if (record->field4 == 6) {
-                    ((Game50D80ActorLink *)actor->unk31C)->unk_4E = 0;
+                    ((Game50D80ActorLink *)actor->extension)->unk_4E = 0;
                 }
             }
         } else if (record->value == 0x6A) {
@@ -1209,7 +1209,7 @@ typedef struct Game50D80Link {
     s16 kind;
 } Game50D80Link;
 
-/* struct127 view: unk_2F4 as the list of effect links */
+/* struct127 view: attachedEffects as the list of effect links */
 typedef struct Game50D80ActorView {
     u8 pad0[0x2F4];
     Game50D80Link *links;
@@ -2448,7 +2448,7 @@ s32 func_150265CC(Game50D80CommandFields *arg0, s32 arg1, s32 arg2, s32 arg3, s3
             }
             delta = func_15023BB0((u32) arg0, arg0->type, arg1, &handle, 1, arg0->id, 0, 0, 0, 0, arg4) - arg3;
             if (arg0->mode == 0) {
-                arg5->unk276 = 1;
+                arg5->tileMotion = 1;
                 arg5->unk282 = delta;
             }
         } else if (arg0->id == 0x27) {
@@ -2690,7 +2690,7 @@ s32 func_15029BB8(Game50D80Record *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4,
         {
             time = func_15023BB0((u32)arg0, arg0->kind, arg1, (void **)&rec2, 0, 0, 0, 0, 0, 0, arg4) - arg3;
             if (arg0->field4 == 0) {
-                if (arg5->unk2D0 == NULL) {
+                if (arg5->animation == NULL) {
                     return 1;
                 }
                 speed = 5.0f;
@@ -2716,7 +2716,7 @@ s32 func_15029BB8(Game50D80Record *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4,
                     func_1505E650(arg5, id, 1.0f, speed, 0.0f, 0.0f, flag);
                 }
                 if (time > 0.0f) {
-                    rate = 2.0f * (arg5->unk2D0->unk18 / time);
+                    rate = 2.0f * (arg5->animation->unk18 / time);
                 } else {
                     rate = 0.0f;
                 }

@@ -10,8 +10,8 @@ void func_15016370(void) {
     s32 i;
 
     for (i = 0; i < D_8008FD8C; i++) {
-        D_800CC2D0[i].unk31C->unk114 = 0xB4;
-        D_800CC2D0[i].unk31C->unk116 = 0x3C;
-        D_800CC2D0[i].unk31C->unk118 = 0x3C;
+        D_800CC2D0[i].extension->unk114 = 0xB4;
+        D_800CC2D0[i].extension->unk116 = 0x3C;
+        D_800CC2D0[i].extension->unk118 = 0x3C;
     }
 }

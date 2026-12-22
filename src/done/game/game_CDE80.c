@@ -358,7 +358,7 @@ void func_150A11C4(struct127 *arg0) {
                         func_15055C88(arg0);
                         break;
                     case 5:
-                        rider = (GameCDE80Rider *)arg0->unk31C;
+                        rider = (GameCDE80Rider *)arg0->extension;
                         if (rider->zone == 0 && arg0->stunned == 0 && arg0->health != 0 && arg0->disable_run == 0 &&
                             (rider->unk11A == 0 || D_800BE9F0 == 6) && arg0->unk44 > 8.0f) {
                             f32 height;
@@ -373,11 +373,11 @@ void func_150A11C4(struct127 *arg0) {
                             }
                             if (angle > 0x2000 && angle < 0x6000) {
                                 rider->flip = flip;
-                                ((GameCDE80Rider *)arg0->unk31C)->unk96 = 0;
+                                ((GameCDE80Rider *)arg0->extension)->unk96 = 0;
                                 arg0->disable_jump = 0x12;
-                                ((GameCDE80Rider *)arg0->unk31C)->zone = i + 1;
+                                ((GameCDE80Rider *)arg0->extension)->zone = i + 1;
                                 if (D_800D3098[i].unk_18.w != 0) {
-                                    rider = (GameCDE80Rider *)arg0->unk31C;
+                                    rider = (GameCDE80Rider *)arg0->extension;
                                     rider->zone |= 0x80;
                                 }
                             }

@@ -69,8 +69,8 @@ void func_1504A730(void) {
         if (p->interaction_state == 0) {
             continue;
         }
-        p->unk274 = 0;
-        p->unk300 = 0;
+        p->platformIndexPlusOne = 0;
+        p->moved = 0;
         p->unkF4 &= 0xFFEE5FFF;
         D_800C3E78 = i;
         if (p->y_position <= p->removeBelowY) {
@@ -83,7 +83,7 @@ void func_1504A730(void) {
                 continue;
             }
         }
-        if (p->unk2FA == 0) {
+        if (p->visibleFlags == 0) {
             continue;
         }
         D_800D154C = p;
@@ -99,11 +99,11 @@ void func_1504A730(void) {
         }
         limit = 2.0f;
         if (i < D_8008FD8C) {
-            ((Game77BE0Inner *)p->unk31C)->unk_195 -= D_800BE9E4;
-            if (((Game77BE0Inner *)p->unk31C)->unk_195 < 0) {
-                ((Game77BE0Inner *)p->unk31C)->unk_195 = 0;
+            ((Game77BE0Inner *)p->extension)->unk_195 -= D_800BE9E4;
+            if (((Game77BE0Inner *)p->extension)->unk_195 < 0) {
+                ((Game77BE0Inner *)p->extension)->unk_195 = 0;
             }
-            p->unk31C->unk57 = 0;
+            p->extension->unk57 = 0;
             if (i < 4) {
                 D_800CC284 = D_800BE728[i];
             } else {
@@ -159,7 +159,7 @@ void func_1504A730(void) {
                 func_15085710(p->playerIndex, 5, p->health);
             }
         }
-        p->unk2FF = 1;
+        p->hasUpdated = 1;
         if (result == 2) {
             D_800BE9E4 = (u16)D_800CC2BA;
             D_800BE9A4 = D_800BE9E4 * 0.5f;
@@ -171,7 +171,7 @@ void func_1504A730(void) {
         }
         if (p->old_x_position != p->x_position || p->old_y_position != p->y_position ||
             p->old_z_position != p->z_position) {
-            p->unk300 = 1;
+            p->moved = 1;
         }
         if (D_800B0DF0->unk_4A != 0) {
             D_8008600C[D_800B0DF0->unk_4A](p);
@@ -185,7 +185,7 @@ void func_1504A730(void) {
             if (p->interaction_state == 0) {
                 continue;
             }
-            if (p->unk31C == NULL) {
+            if (p->extension == NULL) {
                 continue;
             }
             if (p->unk137 != 0) {
@@ -193,9 +193,9 @@ void func_1504A730(void) {
                     D_800DBEF4[D_800CBDA0[j] - 1].flags |= 0x84;
                     D_800DBF94[D_800CBDA0[j] - 1] |= 1 << j;
                 }
-                ((Game77BE0Inner *)p->unk31C)->unk_56 = 5;
-            } else if (((Game77BE0Inner *)p->unk31C)->unk_56 != 0) {
-                ((Game77BE0Inner *)p->unk31C)->unk_56--;
+                ((Game77BE0Inner *)p->extension)->unk_56 = 5;
+            } else if (((Game77BE0Inner *)p->extension)->unk_56 != 0) {
+                ((Game77BE0Inner *)p->extension)->unk_56--;
             }
         }
     }
@@ -306,20 +306,20 @@ f32 func_1504B0FC(struct127 *arg0, f32 arg1) {
     f32 pitch;
 
     result = 0.0f;
-    ((Game77BE0Inner *)arg0->unk31C)->unk_68 = 0;
+    ((Game77BE0Inner *)arg0->extension)->unk_68 = 0;
     arg0->unk_110 = 0;
-    if (arg0->stunned == 0 && arg0->health != 0 && arg0->unk31C->unk198 == 0) {
+    if (arg0->stunned == 0 && arg0->health != 0 && arg0->extension->unk198 == 0) {
         stick = D_800CC284->stick_x;
         boost = D_800CC284->stick_y;
     } else {
         stick = 0;
         boost = 0;
     }
-    if (((Game77BE0Inner *)arg0->unk31C)->unk_22 > 100) {
+    if (((Game77BE0Inner *)arg0->extension)->unk_22 > 100) {
         boost = 80;
     }
     depth = (arg0->y_position - ((arg0->waterY - 60.0f) - 170.0f)) * 2.0f;
-    if ((((Game77BE0Inner *)arg0->unk31C)->unk_20 & 1) || ((Game77BE0Inner *)arg0->unk31C)->unk_21 != 0) {
+    if ((((Game77BE0Inner *)arg0->extension)->unk_20 & 1) || ((Game77BE0Inner *)arg0->extension)->unk_21 != 0) {
         arg0->unkB2 = 0;
         if (depth < 400.0f) {
             step = 8.0f * D_800D1550;
@@ -344,7 +344,7 @@ f32 func_1504B0FC(struct127 *arg0, f32 arg1) {
         } else {
             target = arg0->pitch;
         }
-        if (((Game77BE0Inner *)arg0->unk31C)->unk_21 != 0) {
+        if (((Game77BE0Inner *)arg0->extension)->unk_21 != 0) {
             target = 0.0f;
         }
         func_15059444((s32)arg0);
@@ -366,7 +366,7 @@ f32 func_1504B0FC(struct127 *arg0, f32 arg1) {
     if (arg0->in_water != 1U || arg0->heightAboveGround >= 10.0f ||
         arg0->y_position < (arg0->waterY - 60.0f) + 20.0f) {
         if (arg0->in_water == 1U) {
-            if ((((arg0->waterY - 50.0f) < arg0->unk1A6) || (((Game77BE0Inner *)arg0->unk31C)->unk_20 & 1)) &&
+            if ((((arg0->waterY - 50.0f) < arg0->unk1A6) || (((Game77BE0Inner *)arg0->extension)->unk_20 & 1)) &&
                 arg0->health != 0) {
                 if (arg0->unkB2 > 30) {
                     if (arg0->unkB2 > 1500) {
@@ -378,7 +378,7 @@ f32 func_1504B0FC(struct127 *arg0, f32 arg1) {
                 arg0->unkB2 = 0;
             } else {
                 arg0->unkB2 += D_800BE9E4;
-                if (arg0->unkB2 > 1560 || (arg0->health == 0 && arg0->unk31C->unk120 == 0)) {
+                if (arg0->unkB2 > 1560 || (arg0->health == 0 && arg0->extension->unk120 == 0)) {
                     arg0->unkB2 -= 60;
                     if (arg0->health >= 2) {
                         if (arg0->health == 4) {
@@ -407,18 +407,18 @@ f32 func_1504B0FC(struct127 *arg0, f32 arg1) {
                 arg0->y_velocity = 0.0f;
             }
             if (((arg0->waterY - 60.0f) - 175.0f) < arg0->y_position && arg0->animationId.uh != 0x28) {
-                if (((Game77BE0Inner *)arg0->unk31C)->unk_1C < 2.5f) {
-                    ((Game77BE0Inner *)arg0->unk31C)->unk_1C += 0.05f;
+                if (((Game77BE0Inner *)arg0->extension)->unk_1C < 2.5f) {
+                    ((Game77BE0Inner *)arg0->extension)->unk_1C += 0.05f;
                 }
             } else {
-                ((Game77BE0Inner *)arg0->unk31C)->unk_1C = 0.0f;
+                ((Game77BE0Inner *)arg0->extension)->unk_1C = 0.0f;
             }
-            arg0->y_position += ((Game77BE0Inner *)arg0->unk31C)->unk_1C * D_800D1550;
+            arg0->y_position += ((Game77BE0Inner *)arg0->extension)->unk_1C * D_800D1550;
             excess = arg0->y_position - ((arg0->waterY - 60.0f) + 14.0f);
             if (excess > 0.0f) {
                 excess *= 0.65f;
                 arg0->y_position -= excess;
-                ((Game77BE0Inner *)arg0->unk31C)->unk_1C = 0.0f;
+                ((Game77BE0Inner *)arg0->extension)->unk_1C = 0.0f;
             }
             if (((arg0->waterY - 60.0f) - 75.0f) < arg0->y_position) {
                 target -= 30.0f;
@@ -453,7 +453,7 @@ f32 func_1504B0FC(struct127 *arg0, f32 arg1) {
         if (arg0->pitch > 90.0f) {
             arg0->pitch = 90.0f;
         }
-        if (((Game77BE0Inner *)arg0->unk31C)->unk_21 == 0) {
+        if (((Game77BE0Inner *)arg0->extension)->unk_21 == 0) {
             if ((stick + 8) / 18 != 0) {
                 arg0->moveAngle -= ((stick + 8) / 18 * D_800CC264 << 8) / 100;
                 arg0->unk7E = 23;
@@ -469,7 +469,7 @@ f32 func_1504B0FC(struct127 *arg0, f32 arg1) {
         }
         result = arg0->xz_velocity;
     }
-    if (((Game77BE0Inner *)arg0->unk31C)->unk_95 != 0) {
+    if (((Game77BE0Inner *)arg0->extension)->unk_95 != 0) {
         arg0->y_position = arg0->old_y_position;
         if ((arg0->waterY != -10000.0f && arg0->y_position < arg0->waterY - 60.0f) == 0) {
             arg0->in_water = 0;
@@ -705,7 +705,7 @@ void func_1507F640(void);
 s32 func_1504C078(void) {
     void *temp_v0;
 
-    temp_v0 = (void *)D_800D154C->unk31C;
+    temp_v0 = (void *)D_800D154C->extension;
     if (*(u8 *)((u8 *)temp_v0 + 0x58) != 1) {
         *(s8 *)((u8 *)temp_v0 + 0x59) = 0;
         func_1507F640();

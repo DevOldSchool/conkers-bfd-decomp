@@ -381,7 +381,7 @@ s32 func_1514D15C(struct127 *arg0) {
     first = -1;
     second = -1;
     third = -1;
-    if (arg0->unk_2F4 != 0) {
+    if (arg0->attachedEffects != 0) {
         return 0;
     }
     actorIndex = ((s32)arg0 - (s32)D_800CC2D0) / 0x32C;
@@ -454,7 +454,7 @@ s32 func_1514D3B0(struct127 *arg0, s16 arg1, s32 arg2, s32 arg3) {
     Game179F30Node *node;
 
     result = 0;
-    node = arg0->unk_2F4;
+    node = arg0->attachedEffects;
     while (node != 0) {
         if (arg1 == node->dispatch_index ||
             func_1514D4B8((*D_8008ABE8[arg1])[2], node->dispatch_index) != 0) {
@@ -1498,8 +1498,8 @@ s32 func_1514ED8C(void *arg0, struct127 *arg1) {
     void *temp_v0;
     void *temp_v0_2;
 
-    if (arg0 == arg1->unk_2F4) {
-        arg1->unk_2F4 = *(void **)((u8 *)arg0 + 0x14);
+    if (arg0 == arg1->attachedEffects) {
+        arg1->attachedEffects = *(void **)((u8 *)arg0 + 0x14);
     }
     temp_v0 = *(void **)((u8 *)arg0 + 0x14);
     if (temp_v0 != 0) {
@@ -1519,7 +1519,7 @@ void func_1514EDF0(void *arg0, struct127 *arg1) {
     s32 temp_v0;
     void *var_s1;
 
-    var_s1 = arg1->unk_2F4;
+    var_s1 = arg1->attachedEffects;
     {
         void *sp34 = 0;
         u8 loop_flag;

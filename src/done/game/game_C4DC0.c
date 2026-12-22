@@ -246,28 +246,28 @@ s32 func_15097A8C(s32 arg0, s32 arg1, s32 *arg2) {
         actor->immune = arg2[2];
         break;
     case 0x14:
-        actor->unk232 = arg2[2];
+        actor->scriptKey = arg2[2];
         D_800D154C = actor;
         D_800C3E78 = D_800D154C - D_800CC2D0;
-        actor->unk218 = (struct216 *)func_1507BB28(0, actor->unk232);
+        actor->scriptCommand = (struct216 *)func_1507BB28(0, actor->scriptKey);
         actor->unk21C = 0;
         break;
     case 0x61: {
         s32 value;
 
         value = arg2[2];
-        if (actor->unk31C != NULL) {
+        if (actor->extension != NULL) {
             if (value == -1) {
                 value = 0x8000;
             }
-            ((struct GameC4DC0Owner *)actor->unk31C)->unk_8C = value;
-            ((struct GameC4DC0Owner *)actor->unk31C)->unk_8F = 0;
+            ((struct GameC4DC0Owner *)actor->extension)->unk_8C = value;
+            ((struct GameC4DC0Owner *)actor->extension)->unk_8F = 0;
             switch (arg2[2]) {
             case -1:
             case 4:
             case 0x2000:
-                actor->unk31C->unk8A = value;
-                ((struct GameC4DC0Owner *)actor->unk31C)->unk_8E = 2;
+                actor->extension->unk8A = value;
+                ((struct GameC4DC0Owner *)actor->extension)->unk_8E = 2;
                 break;
             }
         }
@@ -339,30 +339,30 @@ s32 func_15097A8C(s32 arg0, s32 arg1, s32 *arg2) {
         break;
     case 0x60:
         if (arg2[2] < 0) {
-            actor->unk211 = 0xFF;
+            actor->goalPathNode = 0xFF;
         } else {
-            actor->unk211 = func_15086D48(arg2[2]);
+            actor->goalPathNode = func_15086D48(arg2[2]);
         }
-        actor->unk20F = 0xFF;
+        actor->pathNode = 0xFF;
         actor->unk25C &= ~0x800;
-        actor->unk232 = arg2[3];
+        actor->scriptKey = arg2[3];
         D_800D154C = actor;
         D_800C3E78 = D_800D154C - D_800CC2D0;
-        actor->unk218 = (struct216 *)func_1507BB28(0, actor->unk232);
+        actor->scriptCommand = (struct216 *)func_1507BB28(0, actor->scriptKey);
         actor->unk21C = 0;
         break;
     case 0x5B:
         if (arg2[2] < 0) {
-            actor->unk211 = 0xFF;
+            actor->goalPathNode = 0xFF;
         } else {
-            actor->unk211 = func_15086D48(arg2[2]);
+            actor->goalPathNode = func_15086D48(arg2[2]);
         }
         break;
     case 0x5C:
         if (arg2[2] < 0) {
-            actor->unk20F = 0xFF;
+            actor->pathNode = 0xFF;
         } else {
-            actor->unk20F = func_15086D48(arg2[2]);
+            actor->pathNode = func_15086D48(arg2[2]);
         }
         break;
     case 0x5D:
@@ -391,7 +391,7 @@ s32 func_15097A8C(s32 arg0, s32 arg1, s32 *arg2) {
     case 0x72: {
         GameC4DC0Owner *owner;
 
-        owner = (struct GameC4DC0Owner *)actor->unk31C;
+        owner = (struct GameC4DC0Owner *)actor->extension;
         if (owner != NULL) {
             owner->unk_129 = arg2[2];
         } else {
@@ -400,7 +400,7 @@ s32 func_15097A8C(s32 arg0, s32 arg1, s32 *arg2) {
         break;
     }
     case 0x18:
-        actor->unk247 = arg2[2];
+        actor->acceleration = arg2[2];
         break;
     case 0x19:
         if (arg2[2] < 0) {
@@ -426,9 +426,9 @@ s32 func_15097A8C(s32 arg0, s32 arg1, s32 *arg2) {
         break;
     case 0x1E:
         if (arg2[2] != 0) {
-            actor->unk2FA |= 0x80;
+            actor->visibleFlags |= 0x80;
         } else {
-            actor->unk2FA &= ~0x80;
+            actor->visibleFlags &= ~0x80;
         }
         break;
     case 0x1F:
@@ -483,21 +483,21 @@ s32 func_15097A8C(s32 arg0, s32 arg1, s32 *arg2) {
     }
         break;
     case 0x25:
-        ((struct GameC4DC0Owner *)actor->unk31C)->unk_8 = arg2[2];
-        ((struct GameC4DC0Owner *)actor->unk31C)->unk_E = 0xA6;
+        ((struct GameC4DC0Owner *)actor->extension)->unk_8 = arg2[2];
+        ((struct GameC4DC0Owner *)actor->extension)->unk_E = 0xA6;
         break;
     case 0x24:
         if (arg2[2] == 0) {
             func_1507EB2C((struct GameAB760State *)actor);
-            ((struct GameC4DC0Owner *)actor->unk31C)->unk_8 = 0;
-            actor->unk31C->unk16 = 0;
+            ((struct GameC4DC0Owner *)actor->extension)->unk_8 = 0;
+            actor->extension->unk16 = 0;
         } else {
-            ((struct GameC4DC0Owner *)actor->unk31C)->unk_8 = 1;
+            ((struct GameC4DC0Owner *)actor->extension)->unk_8 = 1;
             if (arg2[2] == 1) {
                 func_1507EB4C(actor, 0x15);
             } else if (arg2[2] == 2) {
                 func_1507EB4C(actor, 0x2A);
-                actor->unk31C->unk16 = 0xFF;
+                actor->extension->unk16 = 0xFF;
             }
         }
         break;
@@ -507,18 +507,18 @@ s32 func_15097A8C(s32 arg0, s32 arg1, s32 *arg2) {
     case 0x27:
         func_15080620(arg0, 1, arg2[2], 0);
         if (D_800D3840 == 3 && arg2[2] == 0) {
-            actor->unk31C->unk78 = 0;
+            actor->extension->unk78 = 0;
         }
         break;
     case 0x70:
         if (arg2[3] == 0) {
-            actor->unk31C->unk128 &= ~arg2[2];
+            actor->extension->unk128 &= ~arg2[2];
         } else {
-            actor->unk31C->unk128 |= arg2[2];
+            actor->extension->unk128 |= arg2[2];
         }
         break;
     case 0x28:
-        ((struct GameC4DC0Owner *)actor->unk31C)->unk_76 = arg2[2];
+        ((struct GameC4DC0Owner *)actor->extension)->unk_76 = arg2[2];
         break;
     case 0x29:
         actor->unk251 = arg2[2];
@@ -533,7 +533,7 @@ s32 func_15097A8C(s32 arg0, s32 arg1, s32 *arg2) {
         func_1505D1C4(arg2[3], arg2[4], arg2[5], arg2[2], arg2[6], arg2[7], 0, 0);
         break;
     case 0x2D:
-        actor->unk21E = arg2[2];
+        actor->pathPointIndex = arg2[2];
         break;
     case 0x2E:
         D_800BE710[arg2[2]] = arg2[3];
@@ -555,8 +555,8 @@ s32 func_15097A8C(s32 arg0, s32 arg1, s32 *arg2) {
                 func_1505E650(other, (u16)arg2[4], arg2[5] * (1.0f / 65536.0f), arg2[6] * (1.0f / 65536.0f), 0.0f, 0.0f, 0);
                 break;
             case 2:
-                other->unk218 = 0;
-                other->unk232 = arg2[4];
+                other->scriptCommand = 0;
+                other->scriptKey = arg2[4];
                 break;
             }
         }
@@ -566,7 +566,7 @@ s32 func_15097A8C(s32 arg0, s32 arg1, s32 *arg2) {
         actor->stunned = arg2[2];
         break;
     case 0x31:
-        actor->unk239 = arg2[2];
+        actor->hitRuleSet = arg2[2];
         break;
     case 0x32:
         actor->lastHitBy = arg2[2];
@@ -605,21 +605,21 @@ s32 func_15097A8C(s32 arg0, s32 arg1, s32 *arg2) {
     case 0x35:
         D_800D154C = actor;
         D_800C3E78 = D_800D154C - D_800CC2D0;
-        actor->unk218 = (struct216 *)func_1507BB28(0, arg2[2]);
+        actor->scriptCommand = (struct216 *)func_1507BB28(0, arg2[2]);
         actor->unk21C = 0;
         break;
     case 0x36:
         if (arg2[2] != 0) {
-            ((struct GameC4DC0Owner *)actor->unk31C)->unk_20 |= arg2[3];
+            ((struct GameC4DC0Owner *)actor->extension)->unk_20 |= arg2[3];
         } else {
-            ((struct GameC4DC0Owner *)actor->unk31C)->unk_20 &= ~arg2[3];
+            ((struct GameC4DC0Owner *)actor->extension)->unk_20 &= ~arg2[3];
         }
         break;
     case 0x37:
         actor->zoneSetId = arg2[2];
         break;
     case 0x38:
-        actor->unk232 = arg2[2];
+        actor->scriptKey = arg2[2];
         break;
     case 0x39:
         actor->unk221 = arg2[2];
@@ -632,16 +632,16 @@ s32 func_15097A8C(s32 arg0, s32 arg1, s32 *arg2) {
     }
         break;
     case 0x3B:
-        ((struct GameC4DC0Owner *)actor->unk31C)->unk_32 |= arg2[2];
+        ((struct GameC4DC0Owner *)actor->extension)->unk_32 |= arg2[2];
         if (D_800D3840 == 4) {
-            ((struct GameC4DC0Owner *)actor->unk31C)->unk_34 = arg2[3];
+            ((struct GameC4DC0Owner *)actor->extension)->unk_34 = arg2[3];
         }
         break;
     case 0x3C:
         if (arg2[2] != 0) {
-            ((struct GameC4DC0Owner *)actor->unk31C)->unk_1A = 1;
+            ((struct GameC4DC0Owner *)actor->extension)->unk_1A = 1;
         } else {
-            ((struct GameC4DC0Owner *)actor->unk31C)->unk_1A = 0;
+            ((struct GameC4DC0Owner *)actor->extension)->unk_1A = 0;
         }
         break;
     case 0x3D:
@@ -670,8 +670,8 @@ s32 func_15097A8C(s32 arg0, s32 arg1, s32 *arg2) {
         actor->fallStartY = arg2[2];
         break;
     case 0x42:
-        actor->unk246 = arg2[2] >> 8;
-        actor->unk249 = arg2[2] & 0xFF;
+        actor->animationRateControl = arg2[2] >> 8;
+        actor->animationRateControlLow = arg2[2] & 0xFF;
         break;
     case 0x43:
         D_800D2104[actor->spawnIndex][arg2[2] + 1].x = arg2[3];
@@ -693,15 +693,15 @@ s32 func_15097A8C(s32 arg0, s32 arg1, s32 *arg2) {
         break;
     }
     case 0x45:
-        ((struct GameC4DC0Owner *)actor->unk31C)->unk_7B = arg2[2];
+        ((struct GameC4DC0Owner *)actor->extension)->unk_7B = arg2[2];
         break;
     case 0x46:
-        actor->unk234 = arg2[2];
-        actor->unk236 = arg2[3];
-        actor->unk237 = arg2[4];
+        actor->nearScriptKey = arg2[2];
+        actor->nearRange = arg2[3];
+        actor->nearAngle = arg2[4];
         break;
     case 0x47:
-        ((struct GameC4DC0Owner *)actor->unk31C)->unk_1B = arg2[2];
+        ((struct GameC4DC0Owner *)actor->extension)->unk_1B = arg2[2];
         break;
     case 0x48:
         actor->attackMoveIndexPlusOne = arg2[2];
@@ -765,7 +765,7 @@ s32 func_15097A8C(s32 arg0, s32 arg1, s32 *arg2) {
         actor->hiddenViews = (actor->hiddenViews & ~arg2[3]) | arg2[2];
         break;
     case 0x51:
-        ((struct GameC4DC0Owner *)actor->unk31C)->unk_4A = arg2[2];
+        ((struct GameC4DC0Owner *)actor->extension)->unk_4A = arg2[2];
         break;
     case 0x54: {
         // RULE-EXCEPTION: once-used copy, the reference loads arg2[2] (0x150992B0 lw $t0,0x8($s0)) before the D_800D3840 test; reading it at the call scores 719 (unused declaration 655)
@@ -801,7 +801,7 @@ s32 func_15097A8C(s32 arg0, s32 arg1, s32 *arg2) {
     }
         break;
     case 0x59:
-        actor->unk_20B[arg2[3]] = arg2[2];
+        actor->visibleWithIds[arg2[3]] = arg2[2];
         break;
     case 0x68:
         actor->drawDistance = arg2[2];
@@ -880,7 +880,7 @@ s32 func_15097A8C(s32 arg0, s32 arg1, s32 *arg2) {
         actor->interaction_state = arg2[2];
         break;
     case 0x74:
-        actor->unk31C->unk31 = arg2[2];
+        actor->extension->unk31 = arg2[2];
         break;
     case 0x75:
         if (arg2[2] != 0) {
@@ -892,7 +892,7 @@ s32 func_15097A8C(s32 arg0, s32 arg1, s32 *arg2) {
     case 0x76: {
         GameC4DC0Owner *owner;
 
-        owner = (struct GameC4DC0Owner *)actor->unk31C;
+        owner = (struct GameC4DC0Owner *)actor->extension;
         if (owner != NULL) {
             owner->unk_1AE = arg2[2];
         }
@@ -911,7 +911,7 @@ s32 func_15097A8C(s32 arg0, s32 arg1, s32 *arg2) {
             func_15083568((s32)actor, 0x79, 0.0f, 0);
             index = actor - D_800CC2D0;
             if (index < D_8008FD90) {
-                actor->unk31C->unk4E = 2;
+                actor->extension->unk4E = 2;
                 func_1505E650(actor, 5, 1.0f, 0.0f, 0.0f, 0.0f, 0);
             }
             break;
@@ -920,7 +920,7 @@ s32 func_15097A8C(s32 arg0, s32 arg1, s32 *arg2) {
             func_1514DE94(actor);
             break;
         case 2:
-            ((struct GameC4DC0Owner *)actor->unk31C)->unk_17 = 1;
+            ((struct GameC4DC0Owner *)actor->extension)->unk_17 = 1;
             actor->representationOverride = 6;
             break;
         case 3: {
@@ -928,7 +928,7 @@ s32 func_15097A8C(s32 arg0, s32 arg1, s32 *arg2) {
 
             other = (struct127 *)func_1505EEF4(arg2[3] & 0xFFFF0FFF);
             if (other != NULL) {
-                actor->unk31C->unk4E = 1;
+                actor->extension->unk4E = 1;
                 func_15052F9C(other, 50.0f, 0x17, 4, 0, 1, 0, 0, 1, 0);
             }
             break;
@@ -945,9 +945,9 @@ s32 func_15097A8C(s32 arg0, s32 arg1, s32 *arg2) {
         break;
     case 0x79:
         if (arg2[2] != 0) {
-            actor->unk31C->matrix_physics = 1;
+            actor->extension->matrix_physics = 1;
         } else {
-            actor->unk31C->matrix_physics = 0;
+            actor->extension->matrix_physics = 0;
         }
         break;
     case 0x7A: {
@@ -964,16 +964,16 @@ s32 func_15097A8C(s32 arg0, s32 arg1, s32 *arg2) {
     }
         break;
     case 0x7B:
-        ((struct GameC4DC0Owner *)actor->unk31C)->unk_1AF = arg2[2];
+        ((struct GameC4DC0Owner *)actor->extension)->unk_1AF = arg2[2];
         break;
     case 0x7C:
-        actor->unk23E = arg2[2];
+        actor->arrivalDistance = arg2[2];
         break;
     case 0x7D:
         actor->unk_328 = arg2[2] + 1;
         break;
     case 0x7E:
-        ((struct GameC4DC0Owner *)actor->unk31C)->unk_7C = arg2[2];
+        ((struct GameC4DC0Owner *)actor->extension)->unk_7C = arg2[2];
         break;
     case 0x7F:
         actor->spawnRecord->spawnFlags = arg2[2];
@@ -986,7 +986,7 @@ s32 func_15097A8C(s32 arg0, s32 arg1, s32 *arg2) {
         break;
     }
     case 0x81:
-        actor->unk_275 = arg2[2];
+        actor->touchedIndexPlusOne = arg2[2];
         break;
     case 0x82: {
         u16 saved;
@@ -1001,13 +1001,13 @@ s32 func_15097A8C(s32 arg0, s32 arg1, s32 *arg2) {
         actor->unk238 = arg2[2];
         break;
     case 0x84:
-        actor->unk31C->unk4E = arg2[2];
+        actor->extension->unk4E = arg2[2];
         break;
     case 0x85:
         func_1507D4F8(actor - D_800CC2D0);
         break;
     case 0x86:
-        actor->unk23D = arg2[2];
+        actor->sightRange = arg2[2];
         break;
     case 0x87:
         func_1507CD64(actor, 0xF);
@@ -1016,7 +1016,7 @@ s32 func_15097A8C(s32 arg0, s32 arg1, s32 *arg2) {
         func_1507CD64(actor, 9);
         break;
     case 0x89:
-        actor->unk22E = arg2[2];
+        actor->sightDelay = arg2[2];
         break;
     case 0x8A:
         actor->unk_A4 = arg2[2];
@@ -1026,7 +1026,7 @@ s32 func_15097A8C(s32 arg0, s32 arg1, s32 *arg2) {
         actor->unk_A7 = arg2[6];
         break;
     case 0x8C:
-        actor->unk31C->unk11A = arg2[2];
+        actor->extension->unk11A = arg2[2];
         break;
     case 0x8B: {
         s32 index;
@@ -1108,7 +1108,7 @@ s32 func_15099C14(s32 arg0, s32 arg1, s32 *arg2) {
     case 0xA5:
         return func_150859AC(arg0, arg2[2]);
     case 0x91:
-        return obj->unk232;
+        return obj->scriptKey;
     case 0x92:
         return obj->unk21C;
     case 0x93:
@@ -1193,14 +1193,14 @@ s32 func_15099C14(s32 arg0, s32 arg1, s32 *arg2) {
     case 0xA0:
         return obj->unk223;
     case 0xA1:
-        return obj->unk234;
+        return obj->nearScriptKey;
     case 0xB3:
         return obj->yaw * 65536.0f;
     case 0xA4:
         return obj->facingAngle;
     case 0xA2:
         result = 0;
-        if (obj->unk31C->unk57 != 0) {
+        if (obj->extension->unk57 != 0) {
             result = 1;
         }
         return result;
@@ -1211,11 +1211,11 @@ s32 func_15099C14(s32 arg0, s32 arg1, s32 *arg2) {
     case 0xA7:
         return func_15085420(obj) | 0xD000;
     case 0xA9:
-        return ((struct GameC4DC0Owner *)obj->unk31C)->unk_77;
+        return ((struct GameC4DC0Owner *)obj->extension)->unk_77;
     case 0xAA:
-        return obj->unk31C->unk78;
+        return obj->extension->unk78;
     case 0xAB:
-        return ((struct GameC4DC0Owner *)obj->unk31C)->unk_79;
+        return ((struct GameC4DC0Owner *)obj->extension)->unk_79;
     case 0xAC:
         result = func_150A2AEC(obj - D_800CC2D0, D_800D3840 - 2, &arg2[2]);
         if (result != -1) {
@@ -1227,7 +1227,7 @@ s32 func_15099C14(s32 arg0, s32 arg1, s32 *arg2) {
     case 0xAE:
         return obj->xz_velocity;
     case 0xAF: {
-        GameC4DC0Owner *owner = (struct GameC4DC0Owner *)obj->unk31C;
+        GameC4DC0Owner *owner = (struct GameC4DC0Owner *)obj->extension;
 
         if (owner->unk_16 != 0) {
             return 2;
@@ -1256,7 +1256,7 @@ s32 func_15099C14(s32 arg0, s32 arg1, s32 *arg2) {
         return value;
     }
     case 0xB8:
-        return obj->unk2CA;
+        return obj->lookYaw;
     case 0xB9: {
         s32 x = D_800D2104[obj->spawnIndex][arg2[2]].x;
         s32 z = D_800D2104[obj->spawnIndex][arg2[2]].z;
@@ -1284,9 +1284,9 @@ s32 func_15099C14(s32 arg0, s32 arg1, s32 *arg2) {
     case 0xBF:
         return (s32)obj->heightAboveGround * 65536.0f;
     case 0xC0:
-        return ((struct GameC4DC0Owner *)obj->unk31C)->unk_1B;
+        return ((struct GameC4DC0Owner *)obj->extension)->unk_1B;
     case 0xC1:
-        return obj->unk31C->unk4E;
+        return obj->extension->unk4E;
     case 0xC2:
         return obj->unique_id;
     case 0xC3:
@@ -1296,21 +1296,21 @@ s32 func_15099C14(s32 arg0, s32 arg1, s32 *arg2) {
     case 0xC5:
         return obj->disable_run;
     case 0xC7:
-        if (obj->unk211 == 0xFF) {
+        if (obj->goalPathNode == 0xFF) {
             return 1;
         }
         return obj->unk25C & 0x800;
     case 0xDB:
         if (arg2[2] == 1) {
-            if (obj->unk20F == 0xFF) {
+            if (obj->pathNode == 0xFF) {
                 return 0xFF;
             }
-            return D_800D2350[obj->unk20F].id;
+            return D_800D2350[obj->pathNode].id;
         }
-        if (obj->unk211 == 0xFF) {
+        if (obj->goalPathNode == 0xFF) {
             return 0xFF;
         }
-        return D_800D2350[obj->unk211].id;
+        return D_800D2350[obj->goalPathNode].id;
     case 0xC8: {
         f32 x;
         f32 y;
@@ -1319,17 +1319,17 @@ s32 func_15099C14(s32 arg0, s32 arg1, s32 *arg2) {
         s32 dist;
         s32 dist2;
 
-        if (obj->unk20F == 0xFF || obj->unk211 == 0xFF) {
+        if (obj->pathNode == 0xFF || obj->goalPathNode == 0xFF) {
             return 0;
         }
-        found = func_15086CBC(obj->unk20F, &x, &y, &z);
+        found = func_15086CBC(obj->pathNode, &x, &y, &z);
         if (found != 0) {
             x -= obj->x_position;
             y -= obj->y_position;
             z -= obj->z_position;
-            dist = (s32)sqrtf(x * x + y * y + z * z) + obj->unk_216;
-            if (obj->unk20F != obj->unk211) {
-                found = func_15086CBC(obj->unk211, &x, &y, &z);
+            dist = (s32)sqrtf(x * x + y * y + z * z) + obj->goalPathDistance;
+            if (obj->pathNode != obj->goalPathNode) {
+                found = func_15086CBC(obj->goalPathNode, &x, &y, &z);
                 if (found != 0) {
                     x -= obj->x_position;
                     y -= obj->y_position;
@@ -1350,8 +1350,8 @@ s32 func_15099C14(s32 arg0, s32 arg1, s32 *arg2) {
     case 0xCA: {
         u8 none = 0xFF;
 
-        if (obj->unk20F != 0xFF) {
-            return D_800D2350[obj->unk20F].id;
+        if (obj->pathNode != 0xFF) {
+            return D_800D2350[obj->pathNode].id;
         }
         D_8008729C = obj->unk212[1];
         result = func_15086098(obj->x_position, obj->y_position, obj->z_position, 0, 0, &none, &none);
@@ -1503,7 +1503,7 @@ s32 func_15099C14(s32 arg0, s32 arg1, s32 *arg2) {
         return flags & 0x200;
     }
     case 0xD4: {
-        GameC4DC0Owner *owner = (struct GameC4DC0Owner *)obj->unk31C;
+        GameC4DC0Owner *owner = (struct GameC4DC0Owner *)obj->extension;
         s32 result = 0;
 
         if (owner != NULL) {
@@ -1512,7 +1512,7 @@ s32 func_15099C14(s32 arg0, s32 arg1, s32 *arg2) {
         return result;
     }
     case 0xD3: {
-        GameC4DC0Owner *owner = (struct GameC4DC0Owner *)obj->unk31C;
+        GameC4DC0Owner *owner = (struct GameC4DC0Owner *)obj->extension;
         s32 result = 0;
 
         if (owner != NULL) {
@@ -1559,13 +1559,13 @@ s32 func_15099C14(s32 arg0, s32 arg1, s32 *arg2) {
     case 0xDA:
         return obj->groundY;
     case 0xDC:
-        if (((struct GameC4DC0Owner *)obj->unk31C)->unk_195 != 0) {
-            return ((struct GameC4DC0Owner *)obj->unk31C)->unk_196 | 0x80;
+        if (((struct GameC4DC0Owner *)obj->extension)->unk_195 != 0) {
+            return ((struct GameC4DC0Owner *)obj->extension)->unk_196 | 0x80;
         }
         return 0;
     case 0xDD:
-        if (obj->unk31C != NULL) {
-            return ((struct GameC4DC0Owner *)obj->unk31C)->unk_23;
+        if (obj->extension != NULL) {
+            return ((struct GameC4DC0Owner *)obj->extension)->unk_23;
         }
         return 0;
     case 0xDE:
@@ -1579,8 +1579,8 @@ s32 func_15099C14(s32 arg0, s32 arg1, s32 *arg2) {
         break;
     }
     case 0xDF:
-        if (obj->unk31C != NULL) {
-            return ((struct GameC4DC0Owner *)obj->unk31C)->unk_1AE;
+        if (obj->extension != NULL) {
+            return ((struct GameC4DC0Owner *)obj->extension)->unk_1AE;
         }
         return 0;
     case 0xE0:
@@ -1588,17 +1588,17 @@ s32 func_15099C14(s32 arg0, s32 arg1, s32 *arg2) {
     case 0xE1:
         return obj->immune;
     case 0xE2:
-        return obj->unk31C->matrix_physics;
+        return obj->extension->matrix_physics;
     case 0xE3:
         return D_800D18A9;
     case 0xE4:
         return D_800D18A8;
     case 0xE5:
-        return obj->unk_275;
+        return obj->touchedIndexPlusOne;
     case 0xE6:
-        if (obj->unk_275 != 0) {
-            other = &D_800CC2D0[obj->unk_275 - 1];
-            obj->unk_275 = 0;
+        if (obj->touchedIndexPlusOne != 0) {
+            other = &D_800CC2D0[obj->touchedIndexPlusOne - 1];
+            obj->touchedIndexPlusOne = 0;
             if (other->id == arg2[2]) {
                 return 1;
             }
@@ -1658,7 +1658,7 @@ s32 func_15099C14(s32 arg0, s32 arg1, s32 *arg2) {
     case 0xE8:
         return obj->animationId.uh;
     case 0xE9:
-        return ((struct GameC4DC0Owner *)obj->unk31C)->unk_51;
+        return ((struct GameC4DC0Owner *)obj->extension)->unk_51;
     case 0xEA: {
         // RULE-EXCEPTION: frame, the ROM frame (0x1E0) has room for two more locals here that no instruction touches;
         // 895 with arg2[2] and arg2[3] in the call.
@@ -1704,7 +1704,7 @@ s32 func_15099C14(s32 arg0, s32 arg1, s32 *arg2) {
         return (x << 16) | (z & 0xFFFF);
     }
     case 0xEC:
-        return ((struct GameC4DC0Owner *)obj->unk31C)->unk_95;
+        return ((struct GameC4DC0Owner *)obj->extension)->unk_95;
     case 0xED:
         return D_800BE710[arg0];
     case 0xEE: {

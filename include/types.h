@@ -561,8 +561,8 @@ struct struct127 {
     u32 pad1F0;
     f32 unk1F4;
     f32 unk_1F8;
-    u8  unk1FC;  // animation flags
-    u8  unk1FD;
+    /* 0x1FC */ u8  motionFlags;  // 1 animation travel valid, 2 animation restarted, 4 animation looped, 8 skip the next move
+    /* 0x1FD */ u8  animationEndTurn;  // heading change when the animation ends, 1/256 turn
     u8  pad1FE;
     u8  unk1FF;
     s8  unk200;
@@ -574,99 +574,99 @@ struct struct127 {
     s8  unk_208;
     u8  pad209;
     u8  unk_20A;
-    u8  unk_20B[4];
-    u8  unk20F;
-    u8  unk_210;
-    u8  unk211;
+    /* 0x20B */ u8  visibleWithIds[4];  // unique ids of actors; this actor counts as visible when one of them is
+    /* 0x20F */ u8  pathNode;  // node the actor walks to next or stands at, index in D_800D2350; 0xFF if none
+    /* 0x210 */ u8  previousPathNode;  // the node before pathNode, 0xFF if none
+    /* 0x211 */ u8  goalPathNode;  // last node of the walk, index in D_800D2350; 0xFF if none
     u8  unk212[0x2];
     s16 unk214;
-    s16 unk_216;
-    struct216 *unk218; // struct216 is 5 bytes long
+    /* 0x216 */ s16 goalPathDistance;  // path length from pathNode to goalPathNode; no meaning while goalPathNode is 0xFF
+    /* 0x218 */ struct216 *scriptCommand;  // next command of the actor's script; NULL starts the script of scriptKey
     u16 unk21C;
-    u8  unk21E;
-    u8  unk21F;
-    u8  unk220;
+    /* 0x21E */ u8  pathPointIndex;  // point the actor goes to: entry + 1 of D_800D2104[spawnIndex]
+    /* 0x21F */ u8  pathPointLimit;  // one past the last point; 0 for the whole path
+    /* 0x220 */ u8  firstPathPoint;  // lowest value of pathPointIndex
     s8  unk221;
     u8  unk222;
     u8  unk223;  // mode
     s16 unk224;
     u8  unk226;  // tilt scale; for path flyers the height-tracking width (0 off, 0xFF falls)
     u8  pad227;
-    u8  unk228;
-    u8  unk229;
-    u8  unk_22A;
+    /* 0x228 */ u8  inputBlockTime;  // time left without player input, counted down by D_800BE9A0
+    /* 0x229 */ u8  sightHeight;  // units of 8; 0 any height, 0xFF same as sightRange
+    /* 0x22A */ u8  nearBlockedHeight;  // units of 8; no near check while the height to actor 0 is less than this; 0 unused
     s8  unk22B;
     u16 unk22C;  // flags
-    u16 unk22E;
+    /* 0x22E */ u16 sightDelay;  // time until the sight and near checks run again, counted down by D_800BE9A0; stands still in unk223 modes 1, 2, 3 and most of 6
     u8  pad230;
-    u8  unk231;
-    u8  unk232; // used
-    u8  unk233;
-    u8  unk234;
-    u8  unk235;
-    u8  unk236;
-    u8  unk237;
+    /* 0x231 */ u8  interceptSpeed;  // speed assumed when leading the target (unk223 0x10)
+    /* 0x232 */ u8  scriptKey;  // key of the script that starts when scriptCommand is NULL, see func_1507BB28; the running script can be another one
+    /* 0x233 */ u8  sightScriptKey;  // script started when actor 0 is seen; 0 off. With unk25C bit 0 also when actor unk_25B is inside the circle of path entry 0
+    /* 0x234 */ u8  nearScriptKey;  // script started when the target is within nearRange and nearAngle; 0 off
+    /* 0x235 */ u8  wideSightScriptKey;  // used instead of sightScriptKey, with a cone three times as wide; 0 off
+    /* 0x236 */ u8  nearRange;  // units of 8; 0 uses defaultNearRange, 0xFF any distance
+    /* 0x237 */ u8  nearAngle;  // full width of the near check, 1/256 turn; 0 turns the near check off
     u8  unk238;
-    u8  unk239; // used
+    /* 0x239 */ u8  hitRuleSet;  // low 7 bits: row of D_80086AA0 and D_8009A6A0, 0 none
     u8  unk23A;
-    u8  unk23B;
-    u8  unk_23C;
-    u8  unk23D;
-    u8  unk23E;
-    u8  unk23F;
-    u8  unk240;
-    u8  unk241;
-    u8  unk242;
+    /* 0x23B */ u8  hitActionOverride;  // action that picks this actor's reaction when it is hit, in place of that of the hit; 0 off
+    /* 0x23C */ u8  defaultNearRange;  // units of 8; used when nearRange is 0
+    /* 0x23D */ u8  sightRange;  // units of 8; 0xFF no own limit, sight then ends at 10000 units
+    /* 0x23E */ u8  arrivalDistance;  // units of 8; the path point counts as reached inside it
+    /* 0x23F */ u8  soughtRange;  // units of 8; range of the search for soughtId
+    /* 0x240 */ u8  soughtId;  // model id of the actors looked for
+    /* 0x241 */ u8  foundScriptKey;  // script started when an actor with soughtId is seen; 0 off
+    /* 0x242 */ u8  foundActorScriptKey;  // script the found actor starts; 0 none
     u8  pad243;
-    u16 unk244;  // animation id
-    u8  unk246;  // animation rate: flags and high bits
-    u8  unk247;
-    u8  unk248;
-    u8  unk249;  // animation rate: low byte
-    u8  unk24A;
+    /* 0x244 */ u16 wantedAnimation;  // animation id func_1505841C plays
+    /* 0x246 */ u8  animationRateControl;  // low 5 bits: bits 8 to 12 of a value; 0x80 value / 2560 is the rate, else xz_velocity is divided by the value; 0x20, 0x40 flags; 0xFF stopped
+    /* 0x247 */ u8  acceleration;  // tenths, added to xz_velocity per time step (D_800D1550); value / 10 is also the animation rate while standing
+    /* 0x248 */ u8  deceleration;  // tenths, taken from xz_velocity per time step (D_800D1550)
+    /* 0x249 */ u8  animationRateControlLow;  // bits 0 to 7 of the value in animationRateControl
+    /* 0x24A */ u8  sharpTurnScriptKey;  // script started when a fast actor must turn more than maxTurn; 0 off
     u8  pad24B;
-    u8  unk24C;
+    /* 0x24C */ u8  landedOnScriptKey;  // script started when a player's slam (unkA9 2) lands on this actor; 0 off. An ordinary landing does not start it
     u8  unk24D;
-    u8  unk24E;
-    u8  unk24F;
-    u8  unk250;
+    /* 0x24E */ u8  wallScriptKey;  // script started when the collision check moves the actor in x or z; 0 off; cleared then and whenever an animation starts
+    /* 0x24F */ u8  turnAnimationSet;  // row + 1 of D_80099A3C, 0 none
+    /* 0x250 */ u8  turnAnimationRate;  // low 7 bits: rate of the turn animation
     u8  unk251;
-    u8  unk252;
-    u8  unk253;
-    u8  unk254;
-    u8  unk255;
-    u8  unk256;
-    u8  unk257;
-    u8  unk258;
+    /* 0x252 */ u8  fallAction;  // action that picks the reaction once the actor is more than fallActionHeight below fallStartY; 0 none
+    /* 0x253 */ u8  fallActionHeight;  // units of 8
+    /* 0x254 */ u8  hitPlayerScriptKey;  // script started when its attack hits an actor with interaction_state 1; 0 off
+    /* 0x255 */ u8  dropScriptKey;  // script started when the ground falls away by dropHeight; 0 off
+    /* 0x256 */ u8  dropHeight;  // units of 8
+    /* 0x257 */ u8  orbitStep;  // 1/256 turn added to the orbit angle per update
+    /* 0x258 */ u8  orbitRadius;  // units of 16
     u8  pad259;
     u8  unk_25A;
     u8  unk_25B;
     s32 unk25C;
-    void *unk_260;
+    /* 0x260 */ void *morphBlend;  // blend between two vertex sets of the model: amount, rate and the two set numbers, 12 bytes; NULL for most models
     u8  pad264[0xC];
-    f32 unk_270;
-    u8  unk274;
-    u8  unk_275;
-    u8  unk276;  // look mode
+    /* 0x270 */ f32 scaledRadius;  // model radius times xz_scale
+    /* 0x274 */ u8  platformIndexPlusOne;  // actor this one stands on, 0 if none
+    /* 0x275 */ u8  touchedIndexPlusOne;  // last actor whose triangles the collision check met, 0 if none
+    /* 0x276 */ u8  tileMotion;  // what drives tileOffsets while unk282 is not 0: 0 circles, 1 scrolls, 2 aims at attached model 0x2B, 3 centres, 4 swings, 5 set angles, 6 fixed
     u8  pad277;
     u16 unk278;  // look state; kind of a spawned object
-    s16 unk27A[4];  // look offsets, used as texture tile origins
+    /* 0x27A */ s16 tileOffsets[4];  // [0] and [1] s, [2] and [3] t of texture tiles 5 and 4, quarter texels
     u16 unk282;  // look timer; countdown of a spawned object
     s8  unk284;  // 0x284-0x287: look offset steps
     s8  unk285;
     s8  unk286;
     s8  unk287;
-    /* 0x288 */ u8  unk288;
+    /* 0x288 */ u8  soundTableIndex;  // index in D_800BE5A8
     u8  pad289[0x3];
     /* 0x28C */ void *unk_28C[7][2]; // vertex buffers, one per frame, for each entry of representationModels
     /* 0x2C4 */ u8  *representationModels;  // model ids
     /* 0x2C8 */ u8  automaticRepresentationCount;  // entries the distance to the view can select
     /* 0x2C9 */ u8  representationCount;  // all entries
-    s8  unk2CA;
-    s8  unk2CB;
-    s32 unk2CC;  // sound id
-    struct197 *unk2D0;  // animation
-    u8  *unk_2D4;  // effect
+    /* 0x2CA */ s8  lookYaw;  // 1/256 turn, yaw of the first joint turned to the look target; added to the facing angle in the sight checks
+    /* 0x2CB */ s8  bounceFactor;  // percent of the fall speed kept on landing
+    /* 0x2CC */ s32 impactSound;  // sound event for landing and wall hits, 0 none
+    /* 0x2D0 */ struct197 *animation;  // playback state (time, speed, length), 0x3E0 bytes
+    /* 0x2D4 */ u8  *groundShadow;  // effect 0x4B: textured square laid on the ground below the actor, smaller and fainter with height (model 0x4D: fades in to full instead)
     f32 unk_2D8[3];
     union {
         s32 w;
@@ -675,22 +675,22 @@ struct struct127 {
     s32 unk2E8;
     s32 unk2EC;
     u8  pad2F0[0x4];
-    void *unk_2F4;      // attached effects (func_1514EC1C adds, func_1514ECE0 finds); game_83300.c reads the head's first floats as a position
+    /* 0x2F4 */ void *attachedEffects;  // list head: func_1514EC1C adds, func_1514ECE0 finds, func_1514ED8C removes
     u16 unk2F8;  // animation flags; wait animation?
-    u8  unk2FA;  // visible
+    /* 0x2FA */ u8  visibleFlags;  // the actor is updated only while this is not 0: 1 a view may show it or a player is near path entry 0 (always for players), 0x80 kept on by a script
     u8  unk2FB;
-    u8  unk_2FC;
-    u8  unk_2FD;
+    /* 0x2FC */ u8  forcedHiddenViews;  // one bit per view, added to hiddenViews when the actor is drawn
+    /* 0x2FD */ u8  snapUpdates;  // updates left in which fades and lights jump to their goal; 2 for a new actor
     u8  pad2FE;
-    u8  unk2FF;
-    u8  unk300;
-    u8  unk301[0x3];  // [0] and [1]: lighting
-    void *unk_304[4];  // lights
-    void *unk_314;  // light data
+    /* 0x2FF */ u8  hasUpdated;  // 0 until the first update; while it is 0 animations start without a blend
+    /* 0x300 */ u8  moved;  // 1 if the last update changed the position
+    /* 0x301 */ u8  lightCounts[0x3];  // [0] most lights the buffers hold, [1] lights of the last draw without the ambient one (bit 7: the shared D_800DCD40 is one of them)
+    /* 0x304 */ void *viewLights[4];  // light buffers, one per view, 0x60 bytes per light
+    /* 0x314 */ void *ambientLight;  // ambient light, 8 bytes per frame buffer
     /* 0x318 */ struct108 *camera;
-    struct126 *unk31C; // used (is this actually 127?)
+    /* 0x31C */ struct126 *extension;  // extra 0x1C0-byte state; NULL for most actors
     u8  pad320[0x4];
-    void *unk_324;
+    /* 0x324 */ void *lookJoints;  // up to three joints that turn to a look target: yaw, pitch and speeds of each, 0x48 bytes; NULL if the model has none
     s8  unk_328;  // team + 1, 0 if none
     u8  pad329[0x3];
 };

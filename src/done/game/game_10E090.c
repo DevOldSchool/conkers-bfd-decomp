@@ -31,10 +31,10 @@ void func_150E0BE0(struct127 *actor) {
             counter = actor->unk251;
             if (counter != 3) {
                 actor->targetAngle = D_800CC346;
-                actor->unk218 = 0;
-                actor->unk232 = 4;
+                actor->scriptCommand = 0;
+                actor->scriptKey = 4;
                 if (counter == 2) {
-                    actor->unk232 = 2;
+                    actor->scriptKey = 2;
                 }
             }
         }
@@ -47,7 +47,7 @@ void func_150E0BE0(struct127 *actor) {
         }
         actor->unk83 = 0;
     }
-    if (actor->unk232 == 4) {
+    if (actor->scriptKey == 4) {
         if (actor->unk83 == 0) {
             actor->targetAngle = actor->moveAngle;
         }

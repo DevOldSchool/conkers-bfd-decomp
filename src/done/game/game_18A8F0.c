@@ -867,7 +867,7 @@ void func_1515FC60(struct127 *arg0, struct178 *arg1) {
     f32 limit;
     f32 scaled;
 
-    if (arg0->unk31C != 0 && arg0->unk31C->unk120 == 0) {
+    if (arg0->extension != 0 && arg0->extension->unk120 == 0) {
         if (arg1->unk_1C.w != 0) {
             scaled = (f32)arg1->unk_1C.w * D_800A6534;
             distance = func_150AD960(arg1->unk0, arg1->unk4,

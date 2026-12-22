@@ -275,8 +275,8 @@ s32 func_15081E78(struct127 *arg0, HitAEB40 *arg1, u32 arg2) {
     s32 far;
 
     collide = 1;
-    if (arg0->unk31C != NULL) {
-        arg0->unk31C->unk1AA++;
+    if (arg0->extension != NULL) {
+        arg0->extension->unk1AA++;
     }
     if (arg1->type == 0) {
         return 0;
@@ -364,11 +364,11 @@ s32 func_15081E78(struct127 *arg0, HitAEB40 *arg1, u32 arg2) {
         if (D_800BE616 == 0 && (actor->id == 0x9F || actor->id == 0xA0) && arg1->dist > 1000.0f) {
             far = 1;
         }
-        if (arg1->field_58 == 10 && (actor->unk31C == NULL || ((GameAEB40NestedState *)actor->unk31C)->field_1AD == 0) && far == 0) {
+        if (arg1->field_58 == 10 && (actor->extension == NULL || ((GameAEB40NestedState *)actor->extension)->field_1AD == 0) && far == 0) {
             if (arg2 != 2 && arg2 != 0x12 && arg2 != 0xB && arg2 != 0xC) {
                 func_1507DE4C(actor);
-                if (actor->unk31C != NULL) {
-                    ((GameAEB40NestedState *)actor->unk31C)->field_1AD = 1;
+                if (actor->extension != NULL) {
+                    ((GameAEB40NestedState *)actor->extension)->field_1AD = 1;
                 }
                 if (actor->id == 0x80 && arg1->field_5A == 0 && arg1->normal.y < arg1->hit.y - 5.5f) {
                     func_15060A9C((func_150ADA20() & 7) + 0x2E3, actor);
@@ -536,7 +536,7 @@ void func_1508295C(s32 arg0, s32 arg1, s32 arg2) {
 void func_150829D8(struct127 *arg0) {
     arg0->unkF8 &= 0xF7FFFFFD;
     arg0->unkF8 |= 4;
-    if ((arg0->unk31C != 0) && (((GameAEB40NestedState *)arg0->unk31C)->field_56 == 0)) {
+    if ((arg0->extension != 0) && (((GameAEB40NestedState *)arg0->extension)->field_56 == 0)) {
         switch (D_800BE9F0) {
             case 0:
             case 10:
@@ -621,9 +621,9 @@ s32 func_15082A44(SpawnRecord *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     actor->spawnRecord = arg0;
     func_15084488((u8 *)arg0, actor->spawnIndex, arg3);
     if ((index < D_8008FD8C) || (model == 0x98) || (model == 0x28)) {
-        actor->unk31C = (struct126 *)func_10003C40(0x1C0, 1, 0, 0);
-        func_100226F0(actor->unk31C, 0x1C0);
-        ((GameAEB40NestedState *)actor->unk31C)->unk_1B8 = 5.0f;
+        actor->extension = (struct126 *)func_10003C40(0x1C0, 1, 0, 0);
+        func_100226F0(actor->extension, 0x1C0);
+        ((GameAEB40NestedState *)actor->extension)->unk_1B8 = 5.0f;
     }
     actor->unique_id = arg0->id;
     actor->unk1D0 = 2;
@@ -636,9 +636,9 @@ s32 func_15082A44(SpawnRecord *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     actor->y_position = arg0->y;
     actor->z_position = arg0->z;
     actor->unk212[0] = 0xFF;
-    actor->unk20F = 0xFF;
-    actor->unk_210 = 0xFF;
-    actor->unk211 = 0xFF;
+    actor->pathNode = 0xFF;
+    actor->previousPathNode = 0xFF;
+    actor->goalPathNode = 0xFF;
     actor->team = 0xFF;
     actor->old_x_position = actor->x_position;
     actor->old_y_position = actor->y_position;
@@ -648,26 +648,26 @@ s32 func_15082A44(SpawnRecord *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     if ((arg0->spawnFlags & 6) || (arg0->spawnFlags & 4) || (arg0->spawnFlags & 2)) {
         func_1506160C((u8 *)actor, 4, 0, 0, 0);
     }
-    actor->unk232 = arg0->unk_D;
+    actor->scriptKey = arg0->unk_D;
     if ((arg1 < D_8008FD8C) && (D_8008FE44[arg1] == -2)) {
-        actor->unk31C->unk84 = 1;
-        actor->unk232 = 1;
+        actor->extension->unk84 = 1;
+        actor->scriptKey = 1;
     }
     {
         s32 low;
 
         if (actor->playerIndex != 0xFF) {
             actor->team = func_151E5F64(actor->playerIndex);
-            actor->unk31C->grenade_count = D_800D2130;
-            ((GameAEB40NestedState *)actor->unk31C)->unk_1AF = 0x40;
-            ((GameAEB40NestedState *)actor->unk31C)->unk_1B0 = -1;
+            actor->extension->grenade_count = D_800D2130;
+            ((GameAEB40NestedState *)actor->extension)->unk_1AF = 0x40;
+            ((GameAEB40NestedState *)actor->extension)->unk_1B0 = -1;
         }
         actor->health = arg0->unk_E & 0xF;
         actor->moveTurnStep = arg0->unk_F;
         actor->faceTurnStep = actor->moveTurnStep;
         actor->unk221 = 1;
-        actor->unk_23C = arg0->unk_1C;
-        actor->unk23D = arg0->unk_1D;
+        actor->defaultNearRange = arg0->unk_1C;
+        actor->sightRange = arg0->unk_1D;
         actor->moveAngle = arg0->heading << 8;
         actor->facingAngle = actor->moveAngle;
         actor->targetAngle = actor->moveAngle;
@@ -692,11 +692,11 @@ s32 func_15082A44(SpawnRecord *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
         actor->unk_1E0[0] = 0xFF;
         actor->unk_1E0[1] = 0xFF;
         actor->unk_1E0[2] = 0xFF;
-        actor->unk23E = 4;
-        actor->unk246 = 1;
-        actor->unk247 = 0x64;
-        actor->unk248 = 0x64;
-        actor->unk1FC |= 2;
+        actor->arrivalDistance = 4;
+        actor->animationRateControl = 1;
+        actor->acceleration = 0x64;
+        actor->deceleration = 0x64;
+        actor->motionFlags |= 2;
         func_150839B8(actor, model, arg0);
         low = arg0->unk_13 & 0x7F;
         actor->unk92 = ((arg0->unk_13 & 0x80) << 8) | low;
@@ -723,9 +723,9 @@ s32 func_15082A44(SpawnRecord *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     if (((actor->unk_66 & 0xC) == 8) || ((actor->unk_66 & 0xC) == 0xC)) {
         func_150832AC((u8 *)actor);
     } else {
-        actor->unk_314 = 0;
+        actor->ambientLight = 0;
     }
-    actor->unk288 = func_15084CB0(model);
+    actor->soundTableIndex = func_15084CB0(model);
     if (D_800BE616 != 0) {
         variant = func_151E5F64(actor->playerIndex);
         if (variant >= 4) {
@@ -759,7 +759,7 @@ s32 func_15082A44(SpawnRecord *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
         }
     }
     if (found) {
-        actor->unk_260 = alloc = func_10003C40(0xC, 1, 0, 2);
+        actor->morphBlend = alloc = func_10003C40(0xC, 1, 0, 2);
         if (alloc != 0) {
             alloc->unk_08 = 0;
             alloc->unk_09 = 0xFF;
@@ -1076,7 +1076,7 @@ s32 func_15083AC8(s32 arg0, s32 arg1, s32 arg2, s32 arg3,
     actor->unkAB = arg3;
     actor->interaction_state = arg4;
     func_150615DC(actor);
-    actor->unk232 = 1;
+    actor->scriptKey = 1;
     actor->health = 1;
     actor->immune = 0xFF;
     actor->parentIndexPlusOne = (parent - D_800CC2D0) + 1;
@@ -1108,19 +1108,19 @@ s32 func_15083AC8(s32 arg0, s32 arg1, s32 arg2, s32 arg3,
     func_1503D774(arg2, 0);
     if (arg5 & 1) {
         actor->unkF8 |= 0x4000;
-        actor->unk_270 = actor->xz_scale * (f32)D_800D1C90[arg2]->radius;
+        actor->scaledRadius = actor->xz_scale * (f32)D_800D1C90[arg2]->radius;
     }
     mode = 0;
     if (arg5 & 2) {
         mode = 1;
     }
     for (index = 0; index <= D_80082FA0; index++) {
-        actor->unk_304[index] = func_1515D480(1);
+        actor->viewLights[index] = func_1515D480(1);
     }
-    if (actor->unk_304[index - 1] != 0) {
-        actor->unk301[0] = 1;
+    if (actor->viewLights[index - 1] != 0) {
+        actor->lightCounts[0] = 1;
     }
-    actor->unk_314 = func_1515D440();
+    actor->ambientLight = func_1515D440();
     if (D_800C35EA[0] == 1) {
         restore = 1;
     } else {
@@ -1573,7 +1573,7 @@ void func_15084C30(struct127 *arg0) {
     f32 value;
 
     if (arg0->id == 0x94) {
-        local.ptr = arg0->unk2D0;
+        local.ptr = arg0->animation;
         value = (f32)(func_150ADA20() % (u32)(s32)*(f32 *)((u8 *)local.ptr + 0x18));
         *(f32 *)((u8 *)local.ptr + 8) = value;
     }

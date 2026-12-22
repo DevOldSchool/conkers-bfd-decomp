@@ -281,7 +281,7 @@ void func_15183D28(void) {
 s32 func_15184118(struct127 *arg0) {
     struct126 *temp_v0;
 
-    temp_v0 = arg0->unk31C;
+    temp_v0 = arg0->extension;
     if ((temp_v0 != 0) && (temp_v0->unk57 != 0)) {
         return 1;
     }

@@ -1549,7 +1549,7 @@ s32 func_15126378(struct108 *arg0) {
             func_1000FA64(0x622, 0, 0, 0, 0x3E80, 0x12C, 0x12B, func_151277B0, (s32)arg0,
                           *(s32 *)&sound, 0x100, 0);
         }
-        player->unk_2FC |= 1 << arg0->unk23D;
+        player->forcedHiddenViews |= 1 << arg0->unk23D;
         player->hiddenViews |= 1 << arg0->unk23D;
     }
     status = state->unk197;
@@ -1810,7 +1810,7 @@ s32 func_151279A0(struct127 *arg0, OSContPad *arg1) {
     s32 buttons;
     f32 angle;
 
-    target = arg0->unk31C;
+    target = arg0->extension;
     mode = target->unk78;
     scale = (f32)D_800BE9E4 * 0.016666668f;
     if (mode == 0xC || mode == 0x1B) {
@@ -1910,7 +1910,7 @@ void func_15127EB8(struct108 *arg0)
   {
     v0 = v1;
   }
-  v0->unk_2FC &= ~(1 << arg0->unk23D);
+  v0->forcedHiddenViews &= ~(1 << arg0->unk23D);
   v0->hiddenViews &= ~(1 << arg0->unk23D);
   arg0->unk23C = 1;
 }
@@ -2148,7 +2148,7 @@ void func_1512868C(struct108 *arg0) {
     arg0->unk3D0 = temp_v1;
     arg0->unk3CC = (s16) temp_v0;
     arg0->unk368 = (s16) temp_v0;
-    arg0->unk3D4 = temp_v1->unk31C;
+    arg0->unk3D4 = temp_v1->extension;
     arg0->unk190 = 0.0f;
     arg0->unk198 = 0.0f;
     arg0->unk18C = 0.0f;

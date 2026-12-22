@@ -30,7 +30,7 @@ s32 func_150C8730(ActorAttachment *arg0, struct127 *arg1) {
     f32 out4;
     f32 out5;
 
-    state = arg1->unk2D0;
+    state = arg1->animation;
     if (state == NULL) {
         return 0;
     }

@@ -217,7 +217,7 @@ void func_15117D3C(Game144C70MotionState *arg0, struct127 *arg1) {
     lo = arg0->packed & 0xFFFF;
     if ((arg1->interaction_state == 1) && (arg0->flags & 4)) {
         motion = arg0->motion;
-        if (!(motion & 3) && !(motion & 4) && (lo == 0 || arg1->unk31C->unk57 == 1)) {
+        if (!(motion & 3) && !(motion & 4) && (lo == 0 || arg1->extension->unk57 == 1)) {
             arg0->motion = motion & 0xFFFC;
             arg0->motion |= 2;
         }
@@ -389,13 +389,13 @@ void func_15117F3C(Game144C70MotionState *arg0) {
             if (actor->stunned != 0) {
                 continue;
             }
-            if (((Game144C70NestedState *)actor->unk31C)->unk17 != 0) {
+            if (((Game144C70NestedState *)actor->extension)->unk17 != 0) {
                 continue;
             }
-            if (actor->unk31C->unk27 != 0) {
+            if (actor->extension->unk27 != 0) {
                 continue;
             }
-            if (actor->unk31C->unk6B >= 4) {
+            if (actor->extension->unk6B >= 4) {
                 continue;
             }
             top = actor->y_position;
@@ -414,7 +414,7 @@ void func_15117F3C(Game144C70MotionState *arg0) {
     if (found == NULL && state == 2) {
         for (i = 0; i < D_8008FD8C; i++) {
             other = &D_800CC2D0[i];
-            if (other->unk31C->unk6B != 0) {
+            if (other->extension->unk6B != 0) {
                 found = other;
                 break;
             }
@@ -433,9 +433,9 @@ void func_15117F3C(Game144C70MotionState *arg0) {
             }
             if (found != NULL) {
                 if (timer != 0) {
-                    found->unk31C->unk6B = 1;
+                    found->extension->unk6B = 1;
                 } else {
-                    found->unk31C->unk6B = 2;
+                    found->extension->unk6B = 2;
                 }
             }
             if (timer != 0) {
@@ -463,18 +463,18 @@ void func_15117F3C(Game144C70MotionState *arg0) {
                     accel = 0.0f;
                     func_15114D24(arg0, 0x14, 0x7D00, 0x5DC, 0xDAC, 4);
                     if (found != NULL) {
-                        found->unk31C->unk6B = 0;
+                        found->extension->unk6B = 0;
                     }
                 }
             }
             if (found != NULL) {
                 func_15117DA4((PlacedObject *)arg0, x, y, z, pos);
-                ((Game144C70NestedState *)found->unk31C)->unk6C = pos[0];
-                ((Game144C70NestedState *)found->unk31C)->unk6E = pos[1];
-                ((Game144C70NestedState *)found->unk31C)->unk70 = pos[2];
+                ((Game144C70NestedState *)found->extension)->unk6C = pos[0];
+                ((Game144C70NestedState *)found->extension)->unk6E = pos[1];
+                ((Game144C70NestedState *)found->extension)->unk70 = pos[2];
             }
         } else if (found != NULL) {
-            nested = (Game144C70NestedState *)found->unk31C;
+            nested = (Game144C70NestedState *)found->extension;
             if (nested != NULL) {
                 if (!started && nested->unk6B == 0) {
                     timer = 50;
@@ -496,11 +496,11 @@ void func_15117F3C(Game144C70MotionState *arg0) {
                 }
             }
         }
-        if (found != NULL && found->unk31C != NULL) {
+        if (found != NULL && found->extension != NULL) {
             func_15117DA4((PlacedObject *)arg0, x, y, z, pos);
-            ((Game144C70NestedState *)found->unk31C)->unk6C = pos[0];
-            ((Game144C70NestedState *)found->unk31C)->unk6E = pos[1];
-            ((Game144C70NestedState *)found->unk31C)->unk70 = pos[2];
+            ((Game144C70NestedState *)found->extension)->unk6C = pos[0];
+            ((Game144C70NestedState *)found->extension)->unk6E = pos[1];
+            ((Game144C70NestedState *)found->extension)->unk70 = pos[2];
         }
     } else if (!flag8 || state == 1) {
         if (arg0->angle > 0.0f) {
@@ -524,7 +524,7 @@ void func_15117F3C(Game144C70MotionState *arg0) {
             }
         }
         if (found != NULL) {
-            found->unk31C->unk6B = 0;
+            found->extension->unk6B = 0;
         }
     }
     arg0->motion &= ~3;
@@ -1075,7 +1075,7 @@ void func_15119938(Game144C70VertexState *arg0) {
             z = player->z_position - arg0->z;
             dist = x * x + y * y + z * z;
             if (dist < 3072.0f) {
-                if (player->unk31C->unk57 == 1) {
+                if (player->extension->unk57 == 1) {
                     arg0->timer = 0x420;
                 } else {
                     arg0->timer = 0x41F;

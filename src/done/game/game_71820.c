@@ -36,7 +36,7 @@ s32 func_15044380(f32 arg0, f32 arg1, f32 arg2, struct127 *arg3, s32 arg4, s32 a
     D_800CBDF4 = -32768.0f;
     D_800CBDF8 = -32768.0f;
     total = 0;
-    arg3->unk_275 = 0;
+    arg3->touchedIndexPlusOne = 0;
     func_15044660(arg3, arg0, arg1, arg2);
     saved_mode = D_800CBDD3;
     for (active = &D_80089123, index = 3; index >= 0; index--, active--) {
@@ -261,7 +261,7 @@ s32 func_15044B78(TriggerVolume *arg0) {
     s32 depth_extent;
 
     global = D_800CC2D0;
-    bounds = (Game71820Bounds *)global->unk31C;
+    bounds = (Game71820Bounds *)global->extension;
     vertical_offset = bounds->vertical_offset >> 1;
     horizontal_extent = bounds->horizontal_extent;
     depth_extent = bounds->depth_extent;

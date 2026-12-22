@@ -41,7 +41,7 @@ void func_150CE740(struct127 *arg0) {
 
         var_a1 = 0;
         if (D_800BE616 != 0) {
-            if (arg0->unk31C->unk84 != 0) {
+            if (arg0->extension->unk84 != 0) {
                 func_1504C854(arg0);
             } else {
                 D_800CC288 = D_800BE710[D_800C3E78];
@@ -63,21 +63,21 @@ void func_150CE740(struct127 *arg0) {
                 var_a1 += 2;
             }
             arg0->disable_run = 0xB4;
-            arg0->unk232 = D_800A080F[var_a1];
-            arg0->unk218 = 0;
-            if ((arg0->unk232 == 0x22) && (arg0->unk2E4.w == 0)) {
-                arg0->unk31C->unk1AA++;
+            arg0->scriptKey = D_800A080F[var_a1];
+            arg0->scriptCommand = 0;
+            if ((arg0->scriptKey == 0x22) && (arg0->unk2E4.w == 0)) {
+                arg0->extension->unk1AA++;
             }
         }
         arg0->unk124 = 0;
-        if ((arg0->disable_run == 0) && ((D_800BE616 == 0) || (arg0->unk31C->unk84 == 0))) {
+        if ((arg0->disable_run == 0) && ((D_800BE616 == 0) || (arg0->extension->unk84 == 0))) {
             if (D_800BE616 != 0) {
                 D_800CC280 = D_800DBFF0[D_800C3E78].unk37C * D_800A0820;
                 sp42 = func_1505A630(D_800CC284->stick_x, D_800CC284->stick_y, 0) + D_800CC280;
                 arg0->unk44 = func_1505A5CC(D_800CC284);
             } else {
                 arg0->unk44 = D_800CC2D0[arg0->unk124].unk44 * 1.75f;
-                sp42 = D_800CC2D0[arg0->unk124].unk31C->unk4C;
+                sp42 = D_800CC2D0[arg0->unk124].extension->unk4C;
             }
             if (arg0->unk223 == 0xD) {
                 arg0->unk44 = 0.0f;
@@ -90,12 +90,12 @@ void func_150CE740(struct127 *arg0) {
                 arg0->targetAngle = ((func_150ADA20() % 10000U) + sp42) - 0x1388;
                 arg0->unk44 = (arg0->unk44 * 0.5f) + 22.0f;
                 if (((((s32)(arg0->moveAngle - arg0->targetAngle) >> 8) - 0x50) & 0xFF) < 0x60) {
-                    arg0->unk218 = 0;
-                    arg0->unk232 = 0x10;
+                    arg0->scriptCommand = 0;
+                    arg0->scriptKey = 0x10;
                 }
             } else if (arg0->unk44 < 5.0f) {
                 arg0->unk44 = 0.0f;
-                if (arg0->unk232 != 5) {
+                if (arg0->scriptKey != 5) {
                     arg0->targetAngle = arg0->moveAngle;
                 }
             } else {
@@ -109,30 +109,30 @@ void func_150CE740(struct127 *arg0) {
                     arg0->moveTurnStep = var_v1;
                     if (((((s32)(arg0->moveAngle - arg0->targetAngle) >> 8) - 0x50) & 0xFF) < 0x60) {
                         if (arg0->xz_velocity > 35.0f) {
-                            arg0->unk232 = 4;
+                            arg0->scriptKey = 4;
                         } else {
-                            arg0->unk232 = 5;
+                            arg0->scriptKey = 5;
                         }
                     } else {
-                        arg0->unk232 = 3;
+                        arg0->scriptKey = 3;
                     }
-                    arg0->unk218 = 0;
+                    arg0->scriptCommand = 0;
                 }
             }
         }
     }
-    if ((D_800BE616 == 0) || (D_800C3E78 >= D_8008FD8C) || (arg0->unk31C->unk120 == 0)) {
+    if ((D_800BE616 == 0) || (D_800C3E78 >= D_8008FD8C) || (arg0->extension->unk120 == 0)) {
         func_15052590(arg0);
     }
-    if ((D_800CC2D0[0].unk31C->unk27 != 0) && ((arg0->unk232 != D_800A0818[0][var_t0]) || (arg0->stunned != 0))) {
-        D_800CC2D0[0].unk31C->unk27 = 0;
+    if ((D_800CC2D0[0].extension->unk27 != 0) && ((arg0->scriptKey != D_800A0818[0][var_t0]) || (arg0->stunned != 0))) {
+        D_800CC2D0[0].extension->unk27 = 0;
         D_800CC2D0[0].disable_run = 0;
         D_800CC2D0[0].unk83 = 0;
         D_800CC2D0[0].immune = 0;
-        arg0->unk232 = 0x11;
+        arg0->scriptKey = 0x11;
     }
     if (D_800BE616 == 0) {
-        if (arg0->unk232 == D_800A0818[0][var_t0]) {
+        if (arg0->scriptKey == D_800A0818[0][var_t0]) {
             func_15052F9C((u8 *)arg0, 156.0f, D_800A0818[2][var_t0], 4, 0, D_800A0818[1][var_t0], 0xFF, 0, 0, 0);
         } else if ((D_800CC268 & 1) && (D_800CC2D0[arg0->unk124].parentIndexPlusOne == 0) && (arg0->unk25C & 0x400)) {
             arg0->unk124 = 0;
@@ -158,7 +158,7 @@ void func_150CE740(struct127 *arg0) {
         arg0->unk2E8 += (-var_a0 - arg0->unk2E8) / 8;
     }
     if ((D_800BE616 != 0) && (D_800CC268 != 0)) {
-        owner = (GameFBBF0State *)arg0->unk31C;
+        owner = (GameFBBF0State *)arg0->extension;
         if ((owner != NULL) && (owner->active1AC != 0)) {
             func_15063168(arg0);
         }

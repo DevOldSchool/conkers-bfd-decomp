@@ -92,7 +92,7 @@ void func_151A9CA0(void *arg0) {
     Vec3f position;
 
     object = *(struct127 **)((u8 *)arg0 + 0x18);
-    if ((object->unk31C == 0) || (object->unk31C->unk95 == 0)) {
+    if ((object->extension == 0) || (object->extension->unk95 == 0)) {
         position.x = object->x_position;
         if (D_800A8F80 < object->waterY) {
             position.y = object->waterY + 100.0f;
@@ -1093,7 +1093,7 @@ void func_151AB854(u8 *arg0) {
             event.valueA = 0;
         }
         if (object->playerIndex != 0xFF) {
-            object->unk31C->unk66 = 0x1F4;
+            object->extension->unk66 = 0x1F4;
         }
         func_15190770(&event, 0, arg0[0xC], arg0[1]);
     }

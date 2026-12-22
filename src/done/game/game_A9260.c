@@ -65,7 +65,7 @@ void func_1507BDB0(GameA9260Anim *arg0, f32 arg1, struct127 *arg2, s32 arg3) {
     flags = arg0->flags & 0x8000;
     if (arg2 != NULL) {
         flags |= arg2->unkF4 & 0xE;
-        arg2->unk1FC &= 0xFFFB;
+        arg2->motionFlags &= 0xFFFB;
         D_800C3E78 = arg2 - D_800CC2D0;
         D_800D154C = arg2;
     }
@@ -93,7 +93,7 @@ void func_1507BDB0(GameA9260Anim *arg0, f32 arg1, struct127 *arg2, s32 arg3) {
                 changed = 1;
             }
         }
-        if (arg2 != NULL && (step = arg2->unk1FD) != 0 && arg0->end - 1.0f <= time) {
+        if (arg2 != NULL && (step = arg2->animationEndTurn) != 0 && arg0->end - 1.0f <= time) {
             arg2->moveAngle += step << 8;
             arg2->facingAngle = arg2->moveAngle;
             arg2->targetAngle = arg2->moveAngle;
@@ -105,7 +105,7 @@ void func_1507BDB0(GameA9260Anim *arg0, f32 arg1, struct127 *arg2, s32 arg3) {
             changed = 1;
             arg0->time = (time - limit) + arg0->start;
             if (arg2 != NULL) {
-                arg2->unk1FC |= 4;
+                arg2->motionFlags |= 4;
             }
         } else if (flags != 0 && (limit = arg0->end - 1.0f) <= time) {
             if ((arg2 != NULL && (arg2->unkF4 & 0xA)) || (arg0->flags & 0x8000)) {
@@ -119,7 +119,7 @@ void func_1507BDB0(GameA9260Anim *arg0, f32 arg1, struct127 *arg2, s32 arg3) {
                 arg0->time = arg0->start;
                 if (arg2 != NULL) {
                     arg2->unk138 = 0;
-                    arg2->unk1FC |= 2;
+                    arg2->motionFlags |= 2;
                 }
             }
             if (arg2 != NULL && (arg2->unkF4 & 8)) {
@@ -164,8 +164,8 @@ void func_1507C22C(s32 arg0) {
         if (entry->unk25C & 0x200) continue;
         if ((arg0 != 0) && (entry->unk5 != 4)) continue;
         if ((D_800C3638 != 0) && (D_800C3654[0] == 0) && (func_150229E4(entry) == 0)) continue;
-        temp_a0 = (s32)entry->unk2D0;
-        if ((temp_a0 != 0) && (entry->unk2FA != 0)) {
+        temp_a0 = (s32)entry->animation;
+        if ((temp_a0 != 0) && (entry->visibleFlags != 0)) {
             func_1507BDB0((GameA9260Anim *)temp_a0, entry->timeScale, entry, arg0);
         }
     }
@@ -175,8 +175,8 @@ void func_1507C324(struct127 *arg0, struct127 *arg1) {
     void *temp_v0;
     void *temp_v1;
 
-    temp_v0 = arg0->unk2D0;
-    temp_v1 = arg1->unk2D0;
+    temp_v0 = arg0->animation;
+    temp_v1 = arg1->animation;
     if ((temp_v0 != 0) && (temp_v1 != 0)) {
         *(f32 *)((u8 *)temp_v0 + 8) = (f32) *(f32 *)((u8 *)temp_v1 + 8);
         temp_fv0 = *(f32 *)((u8 *)temp_v0 + 0x18) - 1.0f;

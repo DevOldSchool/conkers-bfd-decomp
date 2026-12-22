@@ -497,10 +497,10 @@ void func_150C9BDC(GameF5D80Wave *arg0, s32 arg1) {
             if ((delta >= 0.0f) && (delta < 250.0f)) {
                 if (actor->id == 0x53) {
                     actor->disable_run = 0xA;
-                    actor->unk218 = 0;
-                    actor->unk232 = 0x13;
+                    actor->scriptCommand = 0;
+                    actor->scriptKey = 0x13;
                     if (D_800CC2D0[actor->unk124].parentIndexPlusOne != 0) {
-                        actor->unk232 = 0x14;
+                        actor->scriptKey = 0x14;
                     }
                 } else {
                     func_1505D024(actor, 0x6000E, actor->facingAngle, -1);

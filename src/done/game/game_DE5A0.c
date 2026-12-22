@@ -251,7 +251,7 @@ void func_150B19E0(struct127 *arg0) {
     }
     random = arg0->unk25C;
     arg0->stunned = 10;
-    arg0->unk239 = 3;
+    arg0->hitRuleSet = 3;
     arg0->unkFC = 0xA7;
     arg0->unk80 = 1;
     if (random & 0x40) {

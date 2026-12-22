@@ -2495,7 +2495,7 @@ void func_150235DC(s32 arg0) {
         temp_v0 = (struct127 *)func_15083E90(1);
         if (temp_v0 != 0) {
             D_800C3E78 = (s8)(temp_v0 - D_800CC2D0);
-            temp_a0 = (Game49D30Inner235DC *)temp_v0->unk31C;
+            temp_a0 = (Game49D30Inner235DC *)temp_v0->extension;
             temp_v0->xz_velocity = 0.0f;
             if (temp_a0 != 0) {
                 temp_a0->field0 = 0.0f;
@@ -2507,7 +2507,7 @@ void func_150235DC(s32 arg0) {
                 temp_v0->in_water = 1;
                 temp_v0->y_velocity = 0.0f;
                 temp_v0->gravity = 0.0f;
-                if (((temp_v0->waterY - 50.0f) < (f32)temp_v0->unk1A6) || (((Game49D30Inner235DC *)temp_v0->unk31C)->field20 & 1)) {
+                if (((temp_v0->waterY - 50.0f) < (f32)temp_v0->unk1A6) || (((Game49D30Inner235DC *)temp_v0->extension)->field20 & 1)) {
                     temp_v0->unkB2 = 0;
                     func_1508F060(temp_a0, (u8 *)D_800CC2D0);
                 }
@@ -2528,10 +2528,10 @@ void func_150235DC(s32 arg0) {
             temp_v0->heightAboveGround = temp_v0->y_position - temp_v0->groundY;
             D_800D154C = temp_v0;
             func_1507F640();
-            ((Game49D30Inner235DC *)temp_v0->unk31C)->field23 = 0;
+            ((Game49D30Inner235DC *)temp_v0->extension)->field23 = 0;
             temp_v0->unk287 = 0;
             temp_v0_2 = temp_v0->unk287;
-            temp_v0->unk276 = 0;
+            temp_v0->tileMotion = 0;
             temp_v0->unk282 = 0;
             temp_v0->unk278 = 0;
             temp_v0->unk286 = temp_v0_2;

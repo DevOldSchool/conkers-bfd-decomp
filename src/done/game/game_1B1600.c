@@ -802,7 +802,7 @@ Gfx *func_15186794(Gfx *gdl, s32 view) {
         if (D_800CC2D0[i].interaction_state == 0 || D_800CC2D0[i].jointMatrices == NULL || (D_800CC2D0[i].hiddenViews & (1 << view)) ||
             D_800CC2D0[i].unk5 != 0 || (D_800CC2D0[i].unk_66 & 0x10) != 0x10 || (D_800CC2D0[i].hiddenViews & mask) == mask ||
             D_800CC2D0[i].animationId.uh == 0x2D8 ||
-            (D_800CC2D0[i].unk31C != NULL && (((struct Game1B1600Owner *)D_800CC2D0[i].unk31C)->busy != 0 || ((struct Game1B1600Owner *)D_800CC2D0[i].unk31C)->locked != 0)) ||
+            (D_800CC2D0[i].extension != NULL && (((struct Game1B1600Owner *)D_800CC2D0[i].extension)->busy != 0 || ((struct Game1B1600Owner *)D_800CC2D0[i].extension)->locked != 0)) ||
             (D_800DF0E0 & (1 << i))) {
             continue;
         }

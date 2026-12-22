@@ -594,10 +594,10 @@ void func_151DF1BC(void) {
                 func_1001263C(func_150ADA20() % 3U + 0xBE, 0x7D00, 0x40);
             }
             if (actor != NULL) {
-                actor->unk232 = animation;
+                actor->scriptKey = animation;
                 D_800D154C = actor;
                 D_800C3E78 = D_800D154C - D_800CC2D0;
-                actor->unk218 = (struct216 *)func_1507BB28(0, actor->unk232);
+                actor->scriptCommand = (struct216 *)func_1507BB28(0, actor->scriptKey);
                 actor->unk21C = 0;
                 actor->unk_201 = 0x14;
             }
@@ -3046,7 +3046,7 @@ void func_151E53E8(s32 arg0) {
             D_800E0A88 = func_151DDBA0;
         }
         for (i = 0; i < D_8008FD90; i++) {
-            D_8008FDD4->players[i].unk_06 = D_800CC2D0[i].unk31C->unk1AA;
+            D_8008FDD4->players[i].unk_06 = D_800CC2D0[i].extension->unk1AA;
         }
         D_8008FDC0 &= 0xE35F;
         D_800E0A86 = arg0;
@@ -3185,9 +3185,9 @@ s32 func_151E565C(void) {
                                 if (score < other) {
                                     D_800E0AC0[i]++;
                                 } else if (score == other) {
-                                    if (((Game20F9A0ActorState *)D_800CC2D0[j].unk31C)->unk_1AA < ((Game20F9A0ActorState *)D_800CC2D0[i].unk31C)->unk_1AA) {
+                                    if (((Game20F9A0ActorState *)D_800CC2D0[j].extension)->unk_1AA < ((Game20F9A0ActorState *)D_800CC2D0[i].extension)->unk_1AA) {
                                         D_800E0AC0[i]++;
-                                    } else if (((Game20F9A0ActorState *)D_800CC2D0[i].unk31C)->unk_1AA == ((Game20F9A0ActorState *)D_800CC2D0[j].unk31C)->unk_1AA && j < i && D_80082FA0 < j) {
+                                    } else if (((Game20F9A0ActorState *)D_800CC2D0[i].extension)->unk_1AA == ((Game20F9A0ActorState *)D_800CC2D0[j].extension)->unk_1AA && j < i && D_80082FA0 < j) {
                                         D_800E0AC0[i]++;
                                     }
                                 }
@@ -3208,7 +3208,7 @@ s32 func_151E565C(void) {
         totals[team] += D_8008FDD4->scores[i];
         totals[team + 4] += func_150859AC(i, 3) * 6 + func_150859AC(i, 4);
         totals[team + 8] = func_150859AC(team, 6);
-        totals[team + 12] += ((Game20F9A0ActorState *)D_800CC2D0[i].unk31C)->unk_1AA;
+        totals[team + 12] += ((Game20F9A0ActorState *)D_800CC2D0[i].extension)->unk_1AA;
     }
     category = 8;
     // RULE-EXCEPTION: constant-only local (maintainer ruling 2026-12-22, MATCH-PENDING): the tie-break row is always 0. The ROM
@@ -3374,13 +3374,13 @@ void func_151E5FF4(struct127 *arg0, struct127 *arg1, s32 arg2) {
         if (victim < D_8008FD90) {
             D_8008FDD4->players[victim].unk_08++;
         }
-        if (source != arg1 && arg1->unk31C != NULL && source->health != 0) {
+        if (source != arg1 && arg1->extension != NULL && source->health != 0) {
             sound = 0;
             delay = 0;
-            ((Game20F9A0ActorState *)source->unk31C)->unk_AF = 0;
+            ((Game20F9A0ActorState *)source->extension)->unk_AF = 0;
             variant = 0;
             if (arg2 == 0x33) {
-                kind = ((Game20F9A0ActorState *)arg1->unk31C)->unk_78;
+                kind = ((Game20F9A0ActorState *)arg1->extension)->unk_78;
                 if (kind == 0x21 || kind == 0x22) {
                     func_10010630(0x510, arg1, 25000, 300, 400);
                 }
@@ -3421,7 +3421,7 @@ void func_151E5FF4(struct127 *arg0, struct127 *arg1, s32 arg2) {
                             variant = 3;
                             sound = 0x571;
                         }
-                    } else if (((Game20F9A0ActorState *)arg1->unk31C)->unk_1AC != 0) {
+                    } else if (((Game20F9A0ActorState *)arg1->extension)->unk_1AC != 0) {
                         if (arg2 != 0x21 && (arg1->health <= 0 || (func_150ADA20() & 3) == 3)) {
                             variant = 4;
                             sound = 0x582;
@@ -3429,7 +3429,7 @@ void func_151E5FF4(struct127 *arg0, struct127 *arg1, s32 arg2) {
                         }
                     } else if (arg2 == 0x2E) {
                         delay = 30;
-                        if (((Game20F9A0ActorState *)source->unk31C)->unk_78 == 0x23 && (func_150ADA20() & 3) == 0) {
+                        if (((Game20F9A0ActorState *)source->extension)->unk_78 == 0x23 && (func_150ADA20() & 3) == 0) {
                             sound = 0x587;
                         } else {
                             sound = 0x579;
@@ -4105,8 +4105,8 @@ void func_151E7F60(s32 arg0, s32 arg1) {
         actor->y_scale = D_800AB57C[arg1].scale;
         actor->xz_scale = D_800AB57C[arg1].scale;
         if (actor->id == 0 || actor->id == 0x80) {
-            actor->unk31C = func_10003C40(0x1C0, 1, 0, 0);
-            func_100226F0(actor->unk31C, 0x1C0);
+            actor->extension = func_10003C40(0x1C0, 1, 0, 0);
+            func_100226F0(actor->extension, 0x1C0);
         }
         if (model == 0x3B) {
             actor->textureIndex[0] = arg0 + 1;
