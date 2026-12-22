@@ -80,7 +80,7 @@ reference the tiles, and the retail US game does not execute them.
 
 ### The renderer cannot reach them
 
-`func_15111AF4` (`asm/nonmatchings/game_13D350/func_15111AF4.s`) draws up to six
+`func_15111AF4` (`src/game/game_13D350.c`, matched) draws up to six
 faces. For each it reads a 16-byte row of `D_800A2DA0`, passes the row's first
 two halfwords as width and height (`0x15112228:0x1511225C`), tile size 60x30
 (`0x15112244`, `0x1511226C`) and the view base `record[face]`, with face 5

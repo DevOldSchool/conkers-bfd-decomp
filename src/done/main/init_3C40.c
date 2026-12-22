@@ -3,11 +3,6 @@
 /*
  * Reviewed source unit: src/main/init_3C40.c
  * Boundary evidence: docs/evidence/boundaries/main/main_allocator_transfer_controller_boundaries.md
- *
- * TODO: Implement these source-unit functions:
- * - func_80003C6C
- *
- * Unmatched members use generated GLOBAL_ASM placeholders below.
  */
 
 typedef struct AllocatorBlock {
@@ -50,17 +45,12 @@ extern s32 D_8003C8E0;
 void func_850AD770(void);
 void func_8000440C(void);
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_80003C6C CURRENT (1375) */
 s32 func_80003C6C(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     AllocatorBlock *allocated;
-    u8 *end;
-    s32 aligned;
+    AllocatorFreeBlock *block;
     u32 remainder;
-    /* The size is consumed before the free-list link is loaded. */
-    union {
-        u32 size;
-        AllocatorFreeBlock *next;
-    } blockPhase;
+    u32 size;
+    AllocatorFreeBlock *nextFree;
     AllocatorBlock *previous;
     AllocatorBlock *following;
     AllocatorBlock *oldNext;
@@ -70,7 +60,6 @@ s32 func_80003C6C(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     AllocatorAlignmentTable offsets;
     AllocatorAlignmentTable masks;
     s32 interruptMask;
-    AllocatorFreeBlock *block;
 
     offsets = D_8002AC34;
     masks = D_8002AC40;
@@ -80,12 +69,12 @@ s32 func_80003C6C(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     D_800380CC = arg3;
     D_800380D0 = arg4;
     if (arg2 == 2) {
-        arg0 = (s32)(((u32)arg0 + 0xF) & ~0xFU);
+        arg0 = (arg0 + 0xF) & ~0xF;
     }
     if (arg0 < 8) {
         arg0 = 8;
     }
-    arg0 = (s32)(((u32)arg0 + 3) & ~3U);
+    arg0 = (arg0 + 3) & ~3;
     offset = offsets.values[arg2];
     mask = masks.values[arg2];
     if (arg4 == 1 && D_8002AC30 < 0x7800) {
@@ -106,10 +95,10 @@ s32 func_80003C6C(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
             }
             return 0;
         }
-        blockPhase.size = block->header.taggedSize;
-        aligned = (s32)((u8 *)block + offset + 0xC) & mask;
-        end = (u8 *)block + blockPhase.size + 0xC;
-        if ((u32)end >= aligned + (u32)arg0) {
+        size = block->header.taggedSize;
+        /* The aligned payload address; the block header sits just below it. */
+        allocated = (AllocatorBlock *)(((s32)block + offset + sizeof(AllocatorBlock)) & mask);
+        if ((u32)((u8 *)block + size + sizeof(AllocatorBlock)) >= (u32)allocated + arg0) {
             break;
         }
         if (arg3 == 0) {
@@ -119,32 +108,32 @@ s32 func_80003C6C(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
         }
     }
     if (arg3 == 0) {
-        allocated = (AllocatorBlock *)((u32)aligned - 0xC);
-        following = (AllocatorBlock *)((u32)allocated + (u32)arg0 + 0xC);
-        remainder = (u32)block + blockPhase.size -
-                    ((u32)allocated + (u32)arg0);
+        // RULE-EXCEPTION: in-place update, reference keeps allocated in $a3 from 0x80003E2C (addiu $a3,$v0,-12); repeating the alignment expression here instead scores 245; allocated = allocated - 1 also scores 0
+        allocated--;
+        following = (AllocatorBlock *)((u32)allocated + arg0 + sizeof(AllocatorBlock));
+        remainder = (u32)block + size -
+                    ((u32)allocated + arg0);
     } else {
-        allocated = (AllocatorBlock *)((((u32)block + blockPhase.size -
-                                        (u32)arg0 + 0xC) & mask) - 0xC);
+        allocated = (AllocatorBlock *)((((u32)block + size -
+                                        arg0 + sizeof(AllocatorBlock)) & mask) - sizeof(AllocatorBlock));
         following = block->header.next;
         remainder = (u32)allocated - (u32)block;
     }
     previous = block->header.prev;
-    blockPhase.next = block->nextFree;
+    nextFree = block->nextFree;
     prevFree = block->prevFree;
     if (arg3 == 0) {
-        oldNext = block->header.next;
-        if (remainder >= 0x14) {
-            following->next = oldNext;
-            following->taggedSize = remainder - 0xC;
-            if (oldNext != 0) {
-                oldNext->prev = following;
+        if (remainder >= sizeof(AllocatorFreeBlock)) {
+            following->next = block->header.next;
+            following->taggedSize = remainder - sizeof(AllocatorBlock);
+            if (following->next != 0) {
+                following->next->prev = following;
             }
             remainder = 0;
-            ((AllocatorFreeBlock *)following)->nextFree = blockPhase.next;
+            ((AllocatorFreeBlock *)following)->nextFree = nextFree;
             ((AllocatorFreeBlock *)following)->prevFree = prevFree;
-            if (blockPhase.next != 0) {
-                blockPhase.next->prevFree = (AllocatorFreeBlock *)following;
+            if (nextFree != 0) {
+                nextFree->prevFree = (AllocatorFreeBlock *)following;
             } else {
                 D_800380BC = (AllocatorFreeBlock *)following;
             }
@@ -154,16 +143,16 @@ s32 func_80003C6C(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
                 D_800380B8 = (AllocatorFreeBlock *)following;
             }
         } else {
-            following = oldNext;
-            if (blockPhase.next != 0) {
-                blockPhase.next->prevFree = prevFree;
+            following = block->header.next;
+            if (nextFree != 0) {
+                nextFree->prevFree = prevFree;
             } else {
                 D_800380BC = prevFree;
             }
             if (prevFree != 0) {
-                prevFree->nextFree = blockPhase.next;
+                prevFree->nextFree = nextFree;
             } else {
-                D_800380B8 = blockPhase.next;
+                D_800380B8 = nextFree;
             }
         }
         if (previous == 0) {
@@ -171,66 +160,61 @@ s32 func_80003C6C(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
         } else {
             previous->next = allocated;
             previous->taggedSize = (previous->taggedSize & 0xFF000000) |
-                                   ((u32)allocated - (u32)previous - 0xC);
+                                   ((u32)allocated - (u32)previous - sizeof(AllocatorBlock));
         }
         allocated->next = following;
         allocated->prev = previous;
-        allocated->taggedSize = ((u32)arg1 << 24) | (remainder + (u32)arg0);
+        allocated->taggedSize = ((u32)arg1 << 24) | (remainder + arg0);
         if (following != 0) {
             following->prev = allocated;
         }
-    } else if (remainder >= 0x14) {
+    } else if (remainder >= sizeof(AllocatorFreeBlock)) {
         allocated->next = block->header.next;
         allocated->prev = &block->header;
         allocated->taggedSize = ((u32)arg1 << 24) |
-                               ((u32)end - (u32)allocated - 0xC);
+                               ((u32)((u8 *)block + size + sizeof(AllocatorBlock)) - (u32)allocated - sizeof(AllocatorBlock));
         oldNext = allocated->next;
         if (oldNext != 0) {
             oldNext->prev = allocated;
         }
         block->header.next = allocated;
-        block->header.taggedSize = remainder - 0xC;
+        block->header.taggedSize = remainder - sizeof(AllocatorBlock);
     } else {
-        aligned = ((u32)block + offset + 0xC) & mask;
-        allocated = (AllocatorBlock *)aligned - 1;
+        allocated = (AllocatorBlock *)((((u32)block + offset + sizeof(AllocatorBlock)) & mask) - sizeof(AllocatorBlock));
         allocated->next = following;
         allocated->prev = previous;
         allocated->taggedSize = ((u32)arg1 << 24) |
-                               ((u32)end - (u32)allocated - 0xC);
-        if (blockPhase.next != 0) {
-            blockPhase.next->prevFree = prevFree;
+                               ((u32)((u8 *)block + size + sizeof(AllocatorBlock)) - (u32)allocated - sizeof(AllocatorBlock));
+        if (nextFree != 0) {
+            nextFree->prevFree = prevFree;
         } else {
             D_800380BC = prevFree;
         }
         if (prevFree != 0) {
-            prevFree->nextFree = blockPhase.next;
+            prevFree->nextFree = nextFree;
         } else {
-            D_800380B8 = blockPhase.next;
+            D_800380B8 = nextFree;
         }
         if (previous == 0) {
             D_800380B4 = allocated;
         } else {
             previous->next = allocated;
             previous->taggedSize = (previous->taggedSize & 0xFF000000) |
-                                   ((u32)allocated - (u32)previous - 0xC);
+                                   ((u32)allocated - (u32)previous - sizeof(AllocatorBlock));
         }
-        oldNext = allocated->next;
-        if (oldNext != 0) {
-            oldNext->prev = allocated;
+        if (allocated->next != 0) {
+            allocated->next->prev = allocated;
         }
-        oldNext = allocated->prev;
-        if (oldNext != 0) {
-            oldNext->next = allocated;
+        if (allocated->prev != 0) {
+            allocated->prev->next = allocated;
         }
     }
     if (block == D_800380B0) {
         func_8000440C();
     }
     func_80024880(interruptMask);
-    return (s32)((u32)allocated + 0xC);
+    return (s32)(allocated + 1);
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_80003C6C */
-#pragma GLOBAL_ASM("asm/nonmatchings/main/init_3C40/func_80003C6C.s")
 void func_80004074(void *arg0) {
     AllocatorFreeBlock *block;
     AllocatorFreeBlock *neighbor;

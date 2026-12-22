@@ -10144,17 +10144,16 @@
       "symbol": "func_1505A770"
     },
     {
-      "deferred": {
-        "candidate_preserved": true,
-        "current_score": 790,
-        "reason": "Restored Round-42 candidate from feature/p9-1505a9ac@cc255b54e5 (scored 790 in its own context). N4: CURRENT 790; left: rate vs 0.0f constant priority (int-zero stand-in at unk_164/168) and turn vs unk_7F v0/v1. See build/us/manual-attempts/func_1505A9AC/NOTES.md",
-        "recorded_revision": "working-tree"
-      },
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "current_differences": 0,
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 3148,
-          "state": "raw_asm",
+          "state": "matched",
           "symbol": "func_1505A9AC",
           "vram": "0x1505A9AC"
         }
@@ -45050,17 +45049,16 @@
       "symbol": "func_151E86E4"
     },
     {
-      "deferred": {
-        "candidate_preserved": true,
-        "current_score": 23535,
-        "reason": "Restored Round-42 candidate from feature/p11-151e89a0@c2f3fc05c0 (scored 23535 in its own context). X4: CURRENT 23535; frame 0x158 matches after dropping single-use mark/lrs locals; see shared notes p9-func_151E89A0.md",
-        "recorded_revision": "working-tree"
-      },
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "current_differences": 0,
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 3276,
-          "state": "raw_asm",
+          "state": "matched",
           "symbol": "func_151E89A0",
           "vram": "0x151E89A0"
         }
@@ -45977,16 +45975,16 @@
       "symbol": "func_15111858"
     },
     {
-      "deferred": {
-        "candidate_preserved": true,
-        "reason": "round-44: local array initializers move D_800891EC..FC from .data to .rodata; integrated build fails (reviewed rodata extent changed)",
-        "recorded_revision": "working-tree"
-      },
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "current_differences": 0,
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 2604,
-          "state": "raw_asm",
+          "state": "matched",
           "symbol": "func_15111AF4",
           "vram": "0x15111AF4"
         }
@@ -46982,7 +46980,7 @@
           "vram": "0x150A09D0"
         }
       },
-      "source": "src/game/game_CDE80.c",
+      "source": "src/done/game/game_CDE80.c",
       "symbol": "func_150A09D0"
     },
     {
@@ -47000,7 +46998,7 @@
           "vram": "0x150A0D14"
         }
       },
-      "source": "src/game/game_CDE80.c",
+      "source": "src/done/game/game_CDE80.c",
       "symbol": "func_150A0D14"
     },
     {
@@ -47018,7 +47016,7 @@
           "vram": "0x150A0D8C"
         }
       },
-      "source": "src/game/game_CDE80.c",
+      "source": "src/done/game/game_CDE80.c",
       "symbol": "func_150A0D8C"
     },
     {
@@ -47036,7 +47034,7 @@
           "vram": "0x150A1040"
         }
       },
-      "source": "src/game/game_CDE80.c",
+      "source": "src/done/game/game_CDE80.c",
       "symbol": "func_150A1040"
     },
     {
@@ -47054,26 +47052,25 @@
           "vram": "0x150A104C"
         }
       },
-      "source": "src/game/game_CDE80.c",
+      "source": "src/done/game/game_CDE80.c",
       "symbol": "func_150A104C"
     },
     {
-      "deferred": {
-        "candidate_preserved": true,
-        "current_score": 435,
-        "reason": "Restored Round-42 candidate from feature/p8-150a11c4@ac1845fbd1 (scored 435 in its own context). W2 pass CURRENT 435-class: truthy mode test, rider reload; left: (u32) angle conversion register (v1 + copy in the reference) and the immune block delay slots",
-        "recorded_revision": "working-tree"
-      },
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "current_differences": 0,
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 3036,
-          "state": "raw_asm",
+          "state": "matched",
           "symbol": "func_150A11C4",
           "vram": "0x150A11C4"
         }
       },
-      "source": "src/game/game_CDE80.c",
+      "source": "src/done/game/game_CDE80.c",
       "symbol": "func_150A11C4"
     },
     {
@@ -47091,7 +47088,7 @@
           "vram": "0x150A1DA0"
         }
       },
-      "source": "src/game/game_CDE80.c",
+      "source": "src/done/game/game_CDE80.c",
       "symbol": "func_150A1DA0"
     },
     {
@@ -47109,7 +47106,7 @@
           "vram": "0x150A23E4"
         }
       },
-      "source": "src/game/game_CDE80.c",
+      "source": "src/done/game/game_CDE80.c",
       "symbol": "func_150A23E4"
     },
     {
@@ -47127,7 +47124,7 @@
           "vram": "0x150A24C0"
         }
       },
-      "source": "src/game/game_CDE80.c",
+      "source": "src/done/game/game_CDE80.c",
       "symbol": "func_150A24C0"
     },
     {
@@ -47145,7 +47142,7 @@
           "vram": "0x150A25D4"
         }
       },
-      "source": "src/game/game_CDE80.c",
+      "source": "src/done/game/game_CDE80.c",
       "symbol": "func_150A25D4"
     },
     {
@@ -47163,7 +47160,7 @@
           "vram": "0x150A278C"
         }
       },
-      "source": "src/game/game_CDE80.c",
+      "source": "src/done/game/game_CDE80.c",
       "symbol": "func_150A278C"
     },
     {
@@ -47181,7 +47178,7 @@
           "vram": "0x150A2864"
         }
       },
-      "source": "src/game/game_CDE80.c",
+      "source": "src/done/game/game_CDE80.c",
       "symbol": "func_150A2864"
     },
     {
@@ -47199,7 +47196,7 @@
           "vram": "0x150A2940"
         }
       },
-      "source": "src/game/game_CDE80.c",
+      "source": "src/done/game/game_CDE80.c",
       "symbol": "func_150A2940"
     },
     {
@@ -47217,7 +47214,7 @@
           "vram": "0x150A29C8"
         }
       },
-      "source": "src/game/game_CDE80.c",
+      "source": "src/done/game/game_CDE80.c",
       "symbol": "func_150A29C8"
     },
     {
@@ -47235,7 +47232,7 @@
           "vram": "0x150A2AEC"
         }
       },
-      "source": "src/game/game_CDE80.c",
+      "source": "src/done/game/game_CDE80.c",
       "symbol": "func_150A2AEC"
     },
     {
@@ -47253,7 +47250,7 @@
           "vram": "0x150A2CA4"
         }
       },
-      "source": "src/game/game_CDE80.c",
+      "source": "src/done/game/game_CDE80.c",
       "symbol": "func_150A2CA4"
     },
     {
@@ -47271,7 +47268,7 @@
           "vram": "0x150A2D84"
         }
       },
-      "source": "src/game/game_CDE80.c",
+      "source": "src/done/game/game_CDE80.c",
       "symbol": "func_150A2D84"
     },
     {
@@ -47289,7 +47286,7 @@
           "vram": "0x150A2E4C"
         }
       },
-      "source": "src/game/game_CDE80.c",
+      "source": "src/done/game/game_CDE80.c",
       "symbol": "func_150A2E4C"
     },
     {
@@ -47307,7 +47304,7 @@
           "vram": "0x150A2EE4"
         }
       },
-      "source": "src/game/game_CDE80.c",
+      "source": "src/done/game/game_CDE80.c",
       "symbol": "func_150A2EE4"
     },
     {
@@ -47325,7 +47322,7 @@
           "vram": "0x150A2FA4"
         }
       },
-      "source": "src/game/game_CDE80.c",
+      "source": "src/done/game/game_CDE80.c",
       "symbol": "func_150A2FA4"
     },
     {
@@ -47343,7 +47340,7 @@
           "vram": "0x150A3058"
         }
       },
-      "source": "src/game/game_CDE80.c",
+      "source": "src/done/game/game_CDE80.c",
       "symbol": "func_150A3058"
     },
     {
@@ -47361,7 +47358,7 @@
           "vram": "0x150A3194"
         }
       },
-      "source": "src/game/game_CDE80.c",
+      "source": "src/done/game/game_CDE80.c",
       "symbol": "func_150A3194"
     },
     {
@@ -47379,7 +47376,7 @@
           "vram": "0x150A32B4"
         }
       },
-      "source": "src/game/game_CDE80.c",
+      "source": "src/done/game/game_CDE80.c",
       "symbol": "func_150A32B4"
     },
     {
@@ -47397,7 +47394,7 @@
           "vram": "0x150A3330"
         }
       },
-      "source": "src/game/game_CDE80.c",
+      "source": "src/done/game/game_CDE80.c",
       "symbol": "func_150A3330"
     },
     {
@@ -47415,7 +47412,7 @@
           "vram": "0x150A3398"
         }
       },
-      "source": "src/game/game_CDE80.c",
+      "source": "src/done/game/game_CDE80.c",
       "symbol": "func_150A3398"
     },
     {
@@ -47433,7 +47430,7 @@
           "vram": "0x150A3444"
         }
       },
-      "source": "src/game/game_CDE80.c",
+      "source": "src/done/game/game_CDE80.c",
       "symbol": "func_150A3444"
     },
     {
@@ -60697,17 +60694,16 @@
       "symbol": "func_150415E0"
     },
     {
-      "deferred": {
-        "candidate_preserved": true,
-        "current_score": 22205,
-        "reason": "Score-reduction pass (61017 -> 22205): gbi.h (F3DEX_GBI_2) supplies MIN/MAX and the display-list macros whose block-scoped packet locals restore the 0x1B8 frame; in-place x/y, text[i] indexing, direct gdl assignment, overflow path returns the loop-top gdl, D_800CBD58..5B colour bytes as separate u8 globals, 0x14-byte sprite state (frame evidence only); residual is a saved-register shift (reference keeps &D_800CBD5A in fp) and sx/sy float spills",
-        "recorded_revision": "working-tree"
-      },
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "current_differences": 0,
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 4392,
-          "state": "raw_asm",
+          "state": "matched",
           "symbol": "func_150417AC",
           "vram": "0x150417AC"
         }
@@ -92025,8 +92021,13 @@
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "current_differences": 0,
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 188,
-          "state": "raw_asm",
+          "state": "matched",
           "symbol": "func_150AE2A0",
           "vram": "0x150AE2A0"
         }
@@ -94944,26 +94945,25 @@
           "vram": "0x80003C40"
         }
       },
-      "source": "src/main/init_3C40.c",
+      "source": "src/done/main/init_3C40.c",
       "symbol": "func_80003C40"
     },
     {
-      "deferred": {
-        "candidate_preserved": true,
-        "current_score": 1375,
-        "reason": "Retain CURRENT1375: outer cast before first end store changed ingress ADD-bias forwarding to UCVT whole-expression forwarding but produced identical target bytes and relocations. Converted expression retains priority30/V0 while named end remains priority4/A2; full-span1032/frame0x70 and all observer parity checks passed. No improved candidate.",
-        "recorded_revision": "working-tree"
-      },
       "overlay": "main",
       "regions": {
         "us": {
+          "evidence": {
+            "current_differences": 0,
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 1032,
-          "state": "raw_asm",
+          "state": "matched",
           "symbol": "func_80003C6C",
           "vram": "0x80003C6C"
         }
       },
-      "source": "src/main/init_3C40.c",
+      "source": "src/done/main/init_3C40.c",
       "symbol": "func_80003C6C"
     },
     {
@@ -94981,7 +94981,7 @@
           "vram": "0x80004074"
         }
       },
-      "source": "src/main/init_3C40.c",
+      "source": "src/done/main/init_3C40.c",
       "symbol": "func_80004074"
     },
     {
@@ -94999,7 +94999,7 @@
           "vram": "0x80004250"
         }
       },
-      "source": "src/main/init_3C40.c",
+      "source": "src/done/main/init_3C40.c",
       "symbol": "func_80004250"
     },
     {
@@ -95017,7 +95017,7 @@
           "vram": "0x80004308"
         }
       },
-      "source": "src/main/init_3C40.c",
+      "source": "src/done/main/init_3C40.c",
       "symbol": "func_80004308"
     },
     {
@@ -95035,7 +95035,7 @@
           "vram": "0x800043B4"
         }
       },
-      "source": "src/main/init_3C40.c",
+      "source": "src/done/main/init_3C40.c",
       "symbol": "func_800043B4"
     },
     {
@@ -95053,7 +95053,7 @@
           "vram": "0x8000440C"
         }
       },
-      "source": "src/main/init_3C40.c",
+      "source": "src/done/main/init_3C40.c",
       "symbol": "func_8000440C"
     },
     {

@@ -7,14 +7,45 @@
  * TODO: Implement these source-unit functions:
  * - func_150ADAF0
  * - func_150AE280
- * - func_150AE2A0
  *
  * Unmatched members use generated GLOBAL_ASM placeholders below.
  */
 
 #pragma GLOBAL_ASM("asm/nonmatchings/game_DAFA0/func_150ADAF0.s")
 #pragma GLOBAL_ASM("asm/nonmatchings/game_DAFA0/func_150AE280.s")
-#pragma GLOBAL_ASM("asm/nonmatchings/game_DAFA0/func_150AE2A0.s")
+typedef struct {
+    u8 unk_0[8];
+    f32 phaseX;
+    f32 phaseZ;
+} GameDAFA0Sway;
+
+typedef struct {
+    u8 unk_0[0x20];
+    f32 unk_20;
+    f32 unk_24;
+    f32 unk_28;
+    u8 unk_2C[0x144];
+    GameDAFA0Sway sway;
+} GameDAFA0Swayer;
+
+extern f32 D_800BE9A4;
+f32 func_15047D60(f32);
+f32 func_15144B68(f32);
+
+/* Advances two phases by the frame step, wraps them and scales their sines into unk_20 and unk_28. */
+s32 func_150AE2A0(GameDAFA0Swayer *arg0) {
+    GameDAFA0Sway *sway;
+
+    arg0->sway.phaseX += 0.065f * D_800BE9A4;
+    arg0->sway.phaseZ += 0.0484f * D_800BE9A4;
+    sway = &arg0->sway;
+    sway->phaseX = func_15144B68(sway->phaseX);
+    sway->phaseZ = func_15144B68(sway->phaseZ);
+    arg0->unk_20 = func_15047D60(sway->phaseX) * 3.0860002f;
+    arg0->unk_28 = func_15047D60(sway->phaseZ) * 5.9140005f;
+    return 1;
+}
+
 s32 func_150AE35C(s32 arg0) {
     return 1;
 }

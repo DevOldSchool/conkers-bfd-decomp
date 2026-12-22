@@ -4,11 +4,6 @@
 /*
  * Reviewed source unit: src/game/game_CDE80.c
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_state_lifecycle_groups.md
- *
- * TODO: Implement these source-unit functions:
- * - func_150A11C4
- *
- * Unmatched members use generated GLOBAL_ASM placeholders below.
  */
 
 typedef struct {
@@ -219,7 +214,6 @@ void func_150A0D8C(void) {
 s32 func_150A1040(s32 arg0) {
     return arg0 + 0x400;
 }
-extern f32 D_8009F5AC;
 
 void func_150A104C(u8 *arg0, u8 **arg1, s32 arg2) {
     GameCDE80Actor actor;
@@ -232,7 +226,7 @@ void func_150A104C(u8 *arg0, u8 **arg1, s32 arg2) {
     actor.field2C = *(f32 *)(arg0 + 0x304);
     actor.field30 = *(f32 *)(arg0 + 0x308);
     actor.field34 = *(f32 *)(arg0 + 0x30C);
-    *(f32 *)(arg0 + 0x364) = D_8009F5AC;
+    *(f32 *)(arg0 + 0x364) = -10000.0f;
     *(s32 *)(arg0 + 0x84) &= ~0x40000;
     for (; arg2 != 0; arg2--, arg1++) {
         entry = *arg1;
@@ -291,8 +285,8 @@ typedef struct GameCDE80Rider {
 
 extern GameCDE80Box *D_800D309C;
 extern u16 D_800D30D0[16];
-extern GameCDE80Mask D_800D30B8;
-extern GameCDE80Mask D_800D30A0;
+extern u64 D_800D30B8[];
+extern u64 D_800D30A0[];
 extern u8 **D_800D3270;
 extern s32 D_800D3274;
 extern s32 D_800D3278;
@@ -301,7 +295,6 @@ extern u8 D_800DF0E1;
 extern s8 D_80041FD8;
 extern u8 D_800E0B94;
 extern s32 D_800BE9F0;
-extern f32 D_8009F640;
 extern u8 D_800D30F0[];
 u64 func_10026800(u64, u64);
 u64 func_100268A4(u64, u64);
@@ -322,7 +315,6 @@ void func_151AE06C(struct127 *, void *);
 struct GameA25D4Event;
 void func_150A25D4(struct GameA25D4Event *, struct127 *, s32, s64);
 #define ZONE (&((GameCDE80Zone *)D_800D3098)[i])
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_150A11C4 CURRENT (435) */
 void func_150A11C4(struct127 *arg0) {
     u32 i;
     u32 base;
@@ -341,12 +333,11 @@ void func_150A11C4(struct127 *arg0) {
     u64 bits;
     u64 prevBits;
     GameCDE80Rider *rider;
-    s32 angle;
+    u16 angle;
     s32 flip;
-    s32 bit;
     u16 *entry;
-    s32 word;
     s32 slotIndex;
+    s32 word;
 
     best = 1000;
     slot = arg0->unk127;
@@ -382,7 +373,7 @@ void func_150A11C4(struct127 *arg0) {
     }
     if (!found) {
         for (i = 0; i < 3; i++) {
-            mask.words[i] = D_800D30B8.words[i];
+            mask.words[i] = D_800D30B8[i];
         }
     }
     current = mask.words;
@@ -416,13 +407,15 @@ void func_150A11C4(struct127 *arg0) {
     current = mask.words;
     base = 0;
     for (i = 0; i < 3; i++) {
-        mask.words[i] |= D_800D30A0.words[i];
+        mask.words[i] |= D_800D30A0[i];
     }
     if (slotIndex < 16) {
         previous = ((u64 (*)[3])D_800D30F0)[slotIndex];
         prevBits = previous[0];
         previous[0] = 0;
     } else {
+        // RULE-EXCEPTION: prevBits stays unset for actors past the 16 tracked slots; this path in the ROM
+        // (0x150A1644) stores nothing to 0x80($sp), which is still read at 0x150A1D48
         previous = NULL;
     }
     bits = mask.words[0];
@@ -475,9 +468,10 @@ void func_150A11C4(struct127 *arg0) {
 
                             height = ZONE->y + ZONE->height;
                             flip = 0;
-                            angle = ((u32)(ZONE->strength * D_8009F640) - rider->angle) & 0xFFFF;
+                            angle = ZONE->strength * 182.04445f;
+                            angle -= rider->angle;
                             if (height < arg0->y_position + 250.0f && arg0->unk28 == 0.0f) {
-                                angle = (angle - 0x8000) & 0xFFFF;
+                                angle -= 0x8000;
                                 flip = 1;
                             }
                             if (angle > 0x2000 && angle < 0x6000) {
@@ -499,11 +493,10 @@ void func_150A11C4(struct127 *arg0) {
                         arg0->unkF4 |= 0x100000;
                         break;
                     case 8:
-                        bit = 1 << slotIndex;
                         if (ZONE->value.word != 0) {
-                            D_800DF0E1 |= bit;
+                            D_800DF0E1 |= 1 << slotIndex;
                         } else {
-                            D_800DF0E0 |= bit;
+                            D_800DF0E0 |= 1 << slotIndex;
                         }
                         break;
                     case 9:
@@ -546,7 +539,12 @@ void func_150A11C4(struct127 *arg0) {
                     func_100267A0(func_150A1040(0xB0000054), &word);
                     func_10023764();
                     if (func_150A1040(word) == 0x01090C2B && D_800C35EA == 0 && arg0->health != 0) {
-                        func_15172E7C((struct Game1A0100Actor *)arg0, ZONE->mode, ZONE->value.word);
+                        // RULE-EXCEPTION: block-scoped local; without this block the constant 0xFF is loaded above the
+                        // branch at 0x150A1BDC, but the ROM loads it below (0x150A1BE8) and leaves the delay slot at
+                        // 0x150A1BF8 empty. The compare below reloads the zone table (0x150A1BC8)
+                        GameCDE80Zone *zone = ZONE;
+
+                        func_15172E7C((struct Game1A0100Actor *)arg0, zone->mode, zone->value.word);
                         if (D_800BE9F0 != ZONE->mode) {
                             arg0->immune = 0xFF;
                             arg0->unk1CC = arg0->y_position;
@@ -583,12 +581,9 @@ void func_150A11C4(struct127 *arg0) {
         prevBits = func_10026800(prevBits, 1);
     }
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_150A11C4 */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_CDE80/func_150A11C4.s")
 #undef ZONE
 
 s32 func_150AD960(s32, s32, s32, s32);
-extern f32 D_8009F644;
 f32 fabsf(f32);
 #pragma intrinsic(fabsf)
 
@@ -618,7 +613,7 @@ s32 func_150A1DA0(GameCDE80Actor *actor, s32 address, s32 useRadius) {
     if (!(ZONE->conditions & 1) || (s32)actor->y - actor->field180 <= 5.0f) {
         switch (ZONE->flags & 3) {
             case 0: /* Cylinder */
-                if (ZONE->pitch > D_8009F644 || ZONE->strength > D_8009F644) {
+                if (ZONE->pitch > 0.01f || ZONE->strength > 0.01f) {
                     sin = ZONE->yawSin;
                     cos = ZONE->yawCos;
                     temp = x;
@@ -870,7 +865,6 @@ void func_150A278C(void *arg0) {
 }
 u64 func_100268A4(u64, u64);
 extern u8 D_800D30F0[];
-extern u8 **D_800D3270;
 
 void func_150A2864(u32 arg0, s32 arg1) {
     s32 i;

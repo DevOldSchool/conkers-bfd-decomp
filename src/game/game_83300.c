@@ -8,7 +8,6 @@
  *
  * TODO: Implement these source-unit functions:
  * - func_15058898
- * - func_1505A9AC
  * - func_1505C7D8
  * - func_1505F298
  *
@@ -2552,236 +2551,235 @@ void func_1507CD64(void *, s32);
 void func_15060B70(u16, s32);
 void func_15060A9C(s32, Game83300DispatchState *);
 void func_1513783C(void *, u8, s32);
-extern f32 D_800994E8;
-extern f32 D_800994EC;
-extern f32 D_800994F0;
-extern f32 D_800994F4;
-extern f32 D_800994F8;
-extern f32 D_800994FC;
-extern f32 D_80099500;
-extern f32 D_80099504;
-extern f32 D_80099508;
 extern u8 D_800CC27C;
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_1505A9AC CURRENT (790) */
 void func_1505A9AC(Game83300Actor *actor, f32 floor) {
-    f32 height;
-    u32 bits;
-    u8 bounce;
-    u8 keep;
-    f32 limit;
-    Game83300ActorState *state;
-    u8 next;
-    s32 skip;
-    s32 anim;
-    s32 kind;
-    f32 rate;
-    s32 hold;
-    u8 linked;
-    Game83300AiActor *other;
-    s32 turn;
-    s32 sound;
-    u32 mode;
+    f32 drop;
+    // RULE-EXCEPTION: frame, the reference reserves a home at 0x70 that no instruction touches; without this local the frame is 0x70 not 0x78 (score 238)
+    f32 groundOffset = 34.0f;
+    u8 landing = 0;
+    u8 resetFlags = 1;
 
-    bounce = 0;
-    keep = 1;
-    height = actor->unk_18 - floor;
+    drop = actor->unk_18 - floor;
     if (actor->unk_31C->unk_4F != 0) {
-        if (height < 0.0f) {
+        if (drop < 0.0f) {
             actor->unk_1CC = floor;
-            height = 0.0f;
+            drop = 0.0f;
         }
-        actor->vertical = height;
-        height = actor->unk_18 - (actor->unk_118 - 34.0f);
-        if (height < 70.0f && actor->unk_20 < 18.0f) {
+        actor->vertical = drop;
+        // RULE-EXCEPTION: reuse, drop holds the second height above ground too (sub.s $fv1 at 0x1505AA28 as at 0x1505A9E0); a separate local scores 215
+        drop = actor->unk_18 - (actor->unk_118 - groundOffset);
+        if (drop < 70.0f && actor->unk_20 < 18.0f) {
             if (actor->unk_20 > -25.0f) {
                 actor->unk_31C->unk_4F = 2;
             }
-            if (height < 0.0f) {
+            if (drop < 0.0f) {
                 if (actor->unk_20 < -12.0f) {
                     actor->unk_81 = 0;
                     if (actor->unk_20 < -25.0f) {
-                        actor->speed *= D_800994E8;
+                        actor->speed *= 0.4f;
                         actor->unk_20 = -30.0f;
                     }
-                    actor->unk_20 *= D_800994EC;
+                    actor->unk_20 *= 0.85f;
                 }
-                actor->unk_24 = D_800994F0;
+                actor->unk_24 = -1.9f;
                 return;
             }
             if (actor->unk_20 > 10.0f && actor->unk_20 < 25.0f) {
                 actor->unk_20 = 10.0f;
             }
-            actor->unk_24 = D_800994F4;
+            actor->unk_24 = 2.2f;
         }
+        return;
+    }
+    if (actor->unk_65 != 0) {
+        if (drop < 0.0f) {
+            actor->unk_1CC = floor;
+            drop = 0.0f;
+            actor->unk_18 = floor;
+        }
+        actor->vertical = drop;
     } else {
-        if (actor->unk_65 != 0) {
-            if (height < 0.0f) {
-                actor->unk_1CC = floor;
-                height = 0.0f;
-                actor->unk_18 = floor;
+        if (drop < 0.0f) {
+            f32 fallLimit;
+            f32 minFall = 600.0f;
+            u8 recoil;
+            u8 turn;
+
+            recoil = 0;
+            if (actor->unk_AD == 0) {
+                actor->unk_137 = 0;
+                actor->unk_24 = 5.0f;
             }
-            actor->vertical = height;
-        } else {
-            if (height < 0.0f) {
-                next = 0;
-                if (actor->unk_AD == 0) {
-                    actor->unk_137 = 0;
-                    actor->unk_24 = 5.0f;
-                }
-                if (actor->unk_AD == 0) {
-                    actor->unk_31C->unk_55 = 4;
-                }
-                if (actor->vertical > 0.0f) {
-                    actor->unk_31C->unk_51 = 1;
-                    actor->unk_31C->unk_31 = 0;
-                }
-                actor->unk_100 &= 0xFD;
-                if ((((u32)actor->unk_184 >> 12) & 0xF) == 1) {
-                    if (D_800BE9F0 == 0x14) {
-                        func_1513783C(actor, 0xFF, 1);
-                        func_1507CD64(actor, 8);
-                        return;
-                    }
-                    func_15055C88((u8 *)actor);
+            if (actor->unk_AD == 0) {
+                actor->unk_31C->unk_55 = 4;
+            }
+            if (actor->vertical > 0.0f) {
+                actor->unk_31C->unk_51 = 1;
+                actor->unk_31C->unk_31 = 0;
+            }
+            actor->unk_100 &= 0xFD;
+            if ((((u32)actor->unk_184 >> 12) & 0xF) == 1) {
+                if (D_800BE9F0 == 0x14) {
+                    func_1513783C(actor, 0xFF, 1);
+                    func_1507CD64(actor, 8);
                     return;
                 }
-                if (D_800BE9F0 == 0x43) {
-                    limit = 1000.0f;
-                } else {
-                    limit = 600.0f;
-                    limit *= 3.0f;
-                }
-                if (actor->unk_1CC - actor->unk_18 > 600.0f) {
-                    state = actor->unk_31C;
-                    if (state->unk_120 == 0 && state->unk_78 != 1) {
-                        rate = D_800994F8;
-                        state->unk_95 = 0;
-                        skip = 0;
-                        actor->unk_31C->unk_51 = 2;
-                        kind = 0;
-                        hold = 0;
-                        anim = 0x30;
-                        if (D_800BE9F0 != 0x29) {
-                            bits = actor->unk_184;
-                            if (((bits >> 12) & 0xF) == 2 || (bits == 0x13) & 0x1F) {
-                                anim = 200;
-                                func_15060B70(0x1B8, (s32)actor);
-                                rate = 1.0f;
-                            } else {
-                                if (actor->unk_1CA != 0) {
-                                    if (actor->unk_31C->unk_78 == 0x21) {
-                                        kind = 1;
-                                    }
-                                    if (actor->modelIndex == 0x75) {
-                                        kind |= 2;
-                                    }
+                func_15055C88((u8 *)actor);
+                return;
+            }
+            // RULE-EXCEPTION: interchangeable, this switch and those on unk_A9 and type emit the same code as if/else but add uopt blocks,
+            // which orders the 0.0f and -25.0f registers ($fa1/$fa0 at 0x1505A9EC and 0x1505AA58); any one of them as an if scores 240
+            switch (D_800BE9F0) {
+                case 0x43:
+                    fallLimit = 1000.0f;
+                    break;
+                default:
+                    fallLimit = minFall * 3.0f;
+                    break;
+            }
+            if (actor->unk_1CC - actor->unk_18 > minFall) {
+                if (actor->unk_31C->unk_120 == 0 && actor->unk_31C->unk_78 != 1) {
+                    s32 landed;
+                    s32 animation;
+                    s32 kind;
+                    f32 rate;
+                    s32 retry;
+
+                    rate = 1.3f;
+                    actor->unk_31C->unk_95 = 0;
+                    actor->unk_31C->unk_51 = 2;
+                    landed = 0;
+                    kind = 0;
+                    retry = 0;
+                    animation = 0x30;
+                    if (D_800BE9F0 != 0x29) {
+                        // RULE-EXCEPTION: mask, the reference masks the comparison result (xori, sltiu, andi 0x1F at 0x1505AD24)
+                        if ((((u32)actor->unk_184 >> 12) & 0xF) == 2 || ((actor->unk_184 == 0x13) & 0x1F)) {
+                            animation = 0xC8;
+                            func_15060B70(0x1B8, (s32)actor);
+                            rate = 1.0f;
+                        } else {
+                            if (actor->unk_1CA != 0) {
+                                if (actor->unk_31C->unk_78 == 0x21) {
+                                    kind = 1;
                                 }
-                                if (actor->unk_1CC < D_800994FC && limit < actor->unk_1CC - actor->unk_18) {
-                                    if (!(kind & 2)) {
-                                        actor->unk_1CA = 0;
-                                        if ((bits & 0x1F) != 0xE) {
-                                            func_1513783C(actor, 0xFF, 1);
-                                            skip = 1;
-                                        }
-                                    } else {
-                                        hold = 1;
-                                        if (actor->unk_1CA != 0) {
-                                            actor->unk_1CA = actor->unk_1CA - 1;
-                                        }
-                                    }
+                                if (actor->modelIndex == 0x75) {
+                                    kind |= 2;
                                 }
-                                if (kind == 0) {
-                                    actor->unk_104 = 8;
+                            }
+                            if (actor->unk_1CC < 90000.0f && fallLimit < actor->unk_1CC - actor->unk_18) {
+                                if (!(kind & 2)) {
+                                    actor->unk_1CA = 0;
+                                    if ((actor->unk_184 & 0x1F) != 0xE) {
+                                        func_1513783C(actor, 0xFF, 1);
+                                        landed = 1;
+                                    }
+                                } else {
+                                    retry = 1;
                                     if (actor->unk_1CA != 0) {
                                         actor->unk_1CA = actor->unk_1CA - 1;
                                     }
                                 }
-                                if (kind & 1) {
-                                    rate = 1.0f;
-                                    anim = 0x19D;
-                                } else if (kind & 2) {
-                                    if (hold) {
-                                        anim = 0x27;
-                                    } else {
-                                        anim = 9;
-                                    }
-                                } else if (actor->unk_1CA != 0) {
-                                    anim = 0x27;
-                                }
-                                if (anim == 0x27 && actor->unk_31C->unk_78 == 0x25) {
-                                    anim = 0x1AA;
+                            }
+                            if (kind == 0) {
+                                actor->unk_104 = 8;
+                                if (actor->unk_1CA != 0) {
+                                    actor->unk_1CA = actor->unk_1CA - 1;
                                 }
                             }
+                            if (kind & 1) {
+                                rate = 1.0f;
+                                animation = 0x19D;
+                            } else if (kind & 2) {
+                                if (retry) {
+                                    animation = 0x27;
+                                } else {
+                                    animation = 9;
+                                }
+                            } else if (actor->unk_1CA != 0) {
+                                animation = 0x27;
+                            }
+                            if (animation == 0x27 && actor->unk_31C->unk_78 == 0x25) {
+                                animation = 0x1AA;
+                            }
                         }
-                        if (skip == 0) {
-                            func_1505E650(actor, anim, rate, 2.0f, 6.0f, 0.0f, 0);
-                        }
-                        actor->unk_104 = 0;
-                        actor->unk_83 = 0xFF;
-                        actor->unk_89 = 0xFE;
-                        if (kind != 0) {
-                            actor->unk_228 = 10;
-                        } else {
-                            actor->unk_228 = 30;
-                        }
-                        actor->vertical = 0.0f;
-                        actor->unk_76 = actor->unk_7A;
-                        actor->unk_100 &= 0x8B;
-                        actor->unk_18 = floor;
-                        actor->unk_A9 = 0;
-                        actor->unk_20 = -4.0f;
-                        actor->unk_1CC = floor;
-                        if (skip == 0) {
-                            func_15174690(D_800C3E78, 0, 0x1F, 0, 0x199, 4, 0xAA, 0xFF, 0);
-                            return;
-                        }
-                        func_1507CD64(actor, 8);
+                    }
+                    if (!landed) {
+                        func_1505E650(actor, animation, rate, 2.0f, 6.0f, 0.0f, 0);
+                    }
+                    actor->unk_104 = 0;
+                    actor->unk_83 = 0xFF;
+                    actor->unk_89 = 0xFE;
+                    if (kind != 0) {
+                        actor->unk_228 = 10;
+                    } else {
+                        actor->unk_228 = 30;
+                    }
+                    actor->vertical = 0.0f;
+                    actor->unk_76 = actor->unk_7A;
+                    actor->unk_100 &= 0x8B;
+                    actor->unk_18 = floor;
+                    actor->unk_A9 = 0;
+                    actor->unk_20 = -4.0f;
+                    actor->unk_1CC = floor;
+                    if (!landed) {
+                        func_15174690(D_800C3E78, 0, 0x1F, 0, 0x199, 4, 0xAA, 0xFF, 0);
                         return;
                     }
-                }
-                actor->unk_1CC = floor;
-                if (actor->unk_AD != 0) {
-                    actor->unk_18 = floor;
-                    actor->vertical = 0.0f;
+                    func_1507CD64(actor, 8);
                     return;
                 }
-                if (actor->unk_104 == 0) {
-                    if (actor->unk_7F == 0 && actor->speed < 9.0f) {
-                        actor->unk_76 = actor->unk_7A;
-                    }
-                    turn = ((actor->unk_76 - actor->unk_7A) >> 8) & 0xFF;
-                    if (turn > 0x80) {
-                        turn = -turn & 0xFF;
-                    }
-                    if (actor->unk_7F == 0 && turn < 0x50) {
-                        actor->unk_7F = 10;
-                    }
-                    if (actor->unk_A9 == 2) {
-                        linked = 0;
+            }
+            actor->unk_1CC = floor;
+            if (actor->unk_AD != 0) {
+                actor->unk_18 = floor;
+                actor->vertical = 0.0f;
+                return;
+            }
+            if (actor->unk_104 == 0) {
+                if (actor->unk_7F == 0 && actor->speed < 9.0f) {
+                    actor->unk_76 = actor->unk_7A;
+                }
+                turn = (actor->unk_76 - actor->unk_7A) >> 8;
+                if (turn > 0x80) {
+                    turn = -turn;
+                }
+                if (actor->unk_7F == 0 && turn < 0x50) {
+                    actor->unk_7F = 10;
+                }
+                switch (actor->unk_A9) {
+                    case 2: {
+                        u8 woken;
+                        Game83300AiActor *partner;
+
+                        woken = 0;
                         if (actor->unk_274 != 0) {
-                            other = &AI_ACTORS[actor->unk_274 - 1];
-                            if (other->unk_24C != 0) {
-                                linked = 1;
-                                other->unk_218 = 0;
-                                other->unk_232 = other->unk_24C;
+                            partner = &AI_ACTORS[actor->unk_274 - 1];
+                            if (partner->unk_24C != 0) {
+                                woken = 1;
+                                partner->unk_218 = 0;
+                                partner->unk_232 = partner->unk_24C;
                             }
                         }
                         actor->speed = 0.0f;
                         actor->unk_83 = 0xFF;
-                        next = 0xFF;
+                        recoil = 0xFF;
                         func_1505E650(actor, 0x4B, 1.0f, 2.0f, 0.0f, 0.0f, 0);
                         if (D_800C3E78 < 4) {
                             actor->unk_31C->unk_57 = 1;
                         }
-                        if (linked == 0) {
+                        if (!woken) {
                             func_15060A9C(0x19, (Game83300DispatchState *)actor);
                         }
-                    } else {
-                        sound = 0;
+                    } break;
+                    default: {
+                        u32 type;
+                        s32 animation;
+
+                        animation = 0;
                         if ((s32)actor->vertical > 0) {
-                            state = actor->unk_31C;
-                            if (state->unk_11A != 1 && state->unk_11A != 3 && state->unk_4E == 0 &&
+                            if (actor->unk_31C->unk_11A != 1 && actor->unk_31C->unk_11A != 3 && actor->unk_31C->unk_4E == 0 &&
                                 ((actor->unk_100 & 0x10) ||
                                  (!(actor->unk_100 & 8) &&
                                   ((actor->unk_44 == 0.0f && actor->unk_A8 == 0) || (actor->unk_100 & 4))))) {
@@ -2790,113 +2788,116 @@ void func_1505A9AC(Game83300Actor *actor, f32 floor) {
                                     if (!(actor->unk_100 & 0x40)) {
                                         actor->speed = 0.0f;
                                         actor->unk_83 = 0xD;
-                                        next = 5;
+                                        recoil = 5;
                                     }
                                 } else if (actor->unk_100 & 4) {
-                                    actor->speed *= D_80099500;
+                                    actor->speed *= 0.7f;
                                     actor->unk_83 = 0x14;
                                 } else {
                                     actor->speed = 0.0f;
                                     actor->unk_83 = 0x10;
                                 }
                                 if (actor->unk_31C->unk_78 == 0x21) {
-                                    sound = 0x19D;
+                                    animation = 0x19D;
                                 } else if (actor->unk_31C->unk_78 == 0x25) {
-                                    sound = 0xD8;
+                                    animation = 0xD8;
                                 } else {
-                                    sound = 0x36;
+                                    animation = 0x36;
                                 }
                             }
                         }
                         if (actor->field_84 == 0x3B || actor->field_84 == 0x3C) {
-                            mode = actor->unk_184 & 0x1F;
-                            next = 0xFE;
-                            keep = 0;
+                            type = actor->unk_184 & 0x1F;
+                            recoil = 0xFE;
+                            resetFlags = 0;
                             actor->unk_83 = 0xFF;
-                            if (mode == 0xA || mode == 0xB || mode == 0xC || mode == 0xF || mode == 0x13) {
-                                sound = 200;
+                            if (type == 0xA || type == 0xB || type == 0xC || type == 0xF || type == 0x13) {
+                                animation = 0xC8;
                                 func_15060B70(0x1B8, (s32)actor);
-                            } else if (mode == 1 || mode == 2 || mode == 7 || mode == 0x11) {
-                                sound = 200;
-                                func_15060B70(0xA7, (s32)actor);
                             } else {
-                                sound = 0x27;
-                                func_15060B70(0xA7, (s32)actor);
+                                switch (type) {
+                                    case 1:
+                                    case 2:
+                                    case 7:
+                                    case 0x11:
+                                        animation = 0xC8;
+                                        func_15060B70(0xA7, (s32)actor);
+                                        break;
+                                    default:
+                                        animation = 0x27;
+                                        func_15060B70(0xA7, (s32)actor);
+                                        break;
+                                }
                             }
                         }
-                        if (sound != 0 && !(actor->unk_100 & 0x20)) {
-                            func_1505E650(actor, sound, 1.0f, 2.0f, 0.0f, 0.0f, 0);
+                        if (animation != 0 && !(actor->unk_100 & 0x20)) {
+                            func_1505E650(actor, animation, 1.0f, 2.0f, 0.0f, 0.0f, 0);
                         }
                         if (!(actor->unk_100 & 0x80)) {
                             actor->unk_100 = 1;
                         }
-                        if (keep == 0) {
+                        if (!resetFlags) {
                             actor->unk_100 = 0x90;
                         }
-                    }
-                    {
-                        f32 value = actor->vertical;
-
-                        if (value > 0.0f && !(actor->unk_100 & 8)) {
-                            if (D_800CC27C != 0) {
-                                if (actor->speed > 20.0f) {
-                                    actor->speed = 20.0f;
-                                }
-                            } else if (actor->unk_110 == 0) {
-                                actor->unk_164 = 0;
-                                actor->unk_168 = 0;
-                            }
-                            actor->unk_89 = next;
-                            if (actor->unk_31C->unk_4E == 1 && actor->unk_20 < -10.0f) {
-                                bounce = 2;
-                            }
+                    } break;
+                }
+                if (actor->vertical > 0.0f && !(actor->unk_100 & 8)) {
+                    if (D_800CC27C != 0) {
+                        if (actor->speed > 20.0f) {
+                            actor->speed = 20.0f;
                         }
+                    } else if (actor->unk_110 == 0) {
+                        actor->unk_164 = 0.0f;
+                        actor->unk_168 = 0.0f;
                     }
-                    actor->unk_A9 = 0;
+                    actor->unk_89 = recoil;
+                    if (actor->unk_31C->unk_4E == 1 && actor->unk_20 < -10.0f) {
+                        landing = 2;
+                    }
                 }
-                if (!(actor->unk_100 & 8)) {
-                    height = 0.0f;
+                actor->unk_A9 = 0;
+            }
+            if (!(actor->unk_100 & 8)) {
+                drop = 0.0f;
+            } else {
+                drop = 0.1f;
+            }
+            actor->unk_18 = floor;
+            if (actor->unk_104 == 0 && !(landing & 2)) {
+                actor->unk_20 = -4.0f;
+            } else {
+                if (actor->unk_F4 & 0x80) {
+                    actor->unk_20 = -20.0f;
+                } else if (actor->unk_20 > -10.0f) {
+                    actor->unk_20 = 0.0f;
                 } else {
-                    height = D_80099504;
-                }
-                actor->unk_18 = floor;
-                if (actor->unk_104 == 0 && !(bounce & 2)) {
-                    actor->unk_20 = -4.0f;
-                } else {
-                    if (actor->unk_F4 & 0x80) {
-                        actor->unk_20 = -20.0f;
-                    } else if (actor->unk_20 > -10.0f) {
-                        actor->unk_20 = 0.0f;
-                    } else {
-                        actor->unk_20 *= -0.5f;
-                        if (actor->unk_20 > 28.0f) {
-                            actor->unk_20 = 28.0f;
-                        }
-                    }
-                    if (actor->unk_109 != 0) {
-                        actor->speed *= D_80099508;
+                    actor->unk_20 *= -0.5f;
+                    if (actor->unk_20 > 28.0f) {
+                        actor->unk_20 = 28.0f;
                     }
                 }
-                actor->unk_81 = 0;
-                if (actor->unk_7F < 250) {
-                    actor->unk_7F++;
+                if (actor->unk_109 != 0) {
+                    actor->speed *= 0.6f;
                 }
-                actor->unk_100 &= 0x9F;
-            } else if (height < 1.0f && actor->vertical > 0.0f) {
-                height = 1.0f;
             }
-            if (height > 20.0f) {
-                actor->unk_7F = 0;
+            actor->unk_81 = 0;
+            if (actor->unk_7F < 250) {
+                actor->unk_7F = actor->unk_7F + 1;
             }
-            if (actor->unk_AD != 0) {
-                actor->unk_1CC = actor->unk_18;
-            }
-            actor->vertical = height;
+            actor->unk_100 &= 0x9F;
+        } else if (drop < 1.0f && actor->vertical > 0.0f) {
+            drop = 1.0f;
         }
+        if (drop > 20.0f) {
+            actor->unk_7F = 0;
+        }
+        if (actor->unk_AD != 0) {
+            actor->unk_1CC = actor->unk_18;
+        }
+        actor->vertical = drop;
     }
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_1505A9AC */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_83300/func_1505A9AC.s")
+
 void func_1506E5FC(void);
 extern f32 D_8009950C;
 extern f32 D_80099510;

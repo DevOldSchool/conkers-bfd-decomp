@@ -119,7 +119,7 @@ that other units read beyond it stay `extern`.
 | `game_1368C0` (partial) | `0x80088C60`-`0x80088C70` | 12 | one- and two-entry callback tables |
 | `game_13AE20` (partial) | `0x800890C0`-`0x80089120` | 96 | one unreferenced display list |
 | `game_13BB20` | `0x80089120`-`0x80089130` | 4 | `u8[4]` flags |
-| `game_13D350` (partial) | `0x80089130`-`0x80089200` | 206 (208) | `s32[7][5]` id table, its seven row pointers, five view callbacks, five small copy sources |
+| `game_13D350` (partial) | `0x80089130`-`0x80089200` | 206 (208) | `s32[7][5]` id table, its seven row pointers, five view callbacks, `func_15111AF4`'s five local array initializers |
 | `game_13F9D0` (partial) | `0x80089230`-`0x80089260` | 40 | two unreferenced half-words, `func_15112520`'s static `s16` sound delay, two unreferenced zero words, four per-view draw-list pointers and two per-frame matrix pointers |
 | `game_14F8F0` (partial) | `0x800894C0`-`0x800894E0` | 20 | `f32` pitch, an unreferenced zero word, `Vec3f` offset |
 | `camera/camera_camera` | `0x800894E0`-`0x800894F0` | 12 | `u16[2][3]` ids |
@@ -680,8 +680,9 @@ and `game_157840` (bounded). The seven row pointers at `0x800891BC` point into
 the `s32[7][5]` id table at `0x80089130`, so the table is `game_13D350`'s and
 ends `game_13BB20`. `func_15111AF4` copies the five small arrays at
 `0x800891EC`-`0x800891FD` whole into its frame (`lhu`/`lw` at
-`0x15111B10`-`0x15111B38`), like local initializers; they are file-scope
-definitions until that function is matched. `game_13D350`'s end is the nearest
+`0x15111B10`-`0x15111B38`); in the matched C they are its local array
+initializers. IDO emits `.data` in definition order, so the three tables are
+defined before the function. `game_13D350`'s end is the nearest
 boundary, `0x80089200` (maintainer ruling 2026-12-12); the values at
 `0x80089200` stay open as described for `game_13F9D0`. `game_2DF70` and
 `game_215960` read `0x800891BC`.

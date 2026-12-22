@@ -2827,7 +2827,7 @@
       },
       {
         "address": "0x80099540",
-        "section": ".rodata.83300_18",
+        "section": ".rodata.83300_3c",
         "owner": {
           "sources": [
             "src/game/game_83300.c",
@@ -2837,7 +2837,7 @@
       },
       {
         "address": "0x8009962C",
-        "section": ".rodata.83300_104",
+        "section": ".rodata.83300_128",
         "owner": {
           "sources": [
             "src/game/game_83300.c",
@@ -2847,7 +2847,7 @@
       },
       {
         "address": "0x8009968C",
-        "section": ".rodata.83300_10c",
+        "section": ".rodata.83300_130",
         "owner": {
           "sources": [
             "src/game/game_83300.c",
@@ -2857,7 +2857,7 @@
       },
       {
         "address": "0x80099694",
-        "section": ".rodata.83300_110",
+        "section": ".rodata.83300_134",
         "owner": {
           "sources": [
             "src/game/game_83300.c",
@@ -3427,7 +3427,7 @@
       },
       {
         "address": "0x8009F5A8",
-        "section": ".rodata.cde80_0",
+        "section": ".rodata",
         "owner": {
           "sources": [
             "src/game/game_CDE80.c",
@@ -3436,12 +3436,12 @@
         }
       },
       {
-        "address": "0x8009F648",
-        "section": ".rodata.cde80_4",
+        "address": "0x8009F750",
+        "section": ".rodata",
         "owner": {
           "sources": [
-            "src/game/game_CDE80.c",
-            "src/done/game/game_CDE80.c"
+            "src/game/game_DAFA0.c",
+            "src/done/game/game_DAFA0.c"
           ]
         }
       },
@@ -4408,6 +4408,16 @@
       {
         "address": "0x800A2F24",
         "section": ".rodata.13d350_120",
+        "owner": {
+          "sources": [
+            "src/game/game_13D350.c",
+            "src/done/game/game_13D350.c"
+          ]
+        }
+      },
+      {
+        "address": "0x800A2F30",
+        "section": ".rodata.13d350_12c",
         "owner": {
           "sources": [
             "src/game/game_13D350.c",
@@ -6216,7 +6226,7 @@
         }
       },
       {
-        "address": "0x800ABAEC",
+        "address": "0x800ABAD8",
         "section": ".rodata",
         "owner": {
           "sources": [

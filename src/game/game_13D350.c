@@ -11,7 +11,6 @@
  *
  * TODO: Implement these source-unit functions:
  * - func_15110CFC
- * - func_15111AF4
  *
  * Unmatched members use generated GLOBAL_ASM placeholders below.
  */
@@ -409,7 +408,7 @@ typedef struct Game13D350Tile {
 } Game13D350Tile;
 
 s32 func_1510D0EC(s32, s32 *, s32, s32);
-s32 func_150A6210(s32, f32, f32, f32, f32, f32, f32);
+s32 func_150A6210(f32 *, f32, f32, f32, f32, f32, f32);
 extern u8 D_1673[];
 extern f32 D_800A2F20;
 extern u8 D_800DBEAB;
@@ -420,7 +419,7 @@ extern Game13D350State *D_800B0DF0;
 #if 0 /* CONKER_DEFERRED_CANDIDATE func_15110CFC CURRENT (25218) */
 Game13D350Command *func_15110CFC(Game13D350Command *gdl, Game13D350Vertex **vertexBase, s32 textureBase, s32 arg3,
                                  s32 arg4, u32 width, u32 height, u32 tileWidth, u32 tileHeight, f32 x, f32 y, f32 z,
-                                 u8 axis, s32 arg13, s32 limit, s32 *vertexCount, s32 *vertexOffset,
+                                 u8 axis, f32 *arg13, s32 limit, s32 *vertexCount, s32 *vertexOffset,
                                  Game13D350Tile *tiles, s32 *lastTile, u8 *sizes, u8 *shifts, s16 *offsets,
                                  u8 *lines, u8 *palettes, s32 kind) {
     Game13D350Vertex *base;
@@ -720,24 +719,49 @@ typedef struct Game13D350Panel {
     s16 unk_E;
 } Game13D350Panel;
 
-
-typedef struct Game13D350TextureSlot {
-    u8 *unk_0;
-    s32 unk_4;
-} Game13D350TextureSlot;
-
 void func_150A7790(void *, s32);
-Game13D350Command *func_15110CFC(Game13D350Command *, Game13D350Vertex **, s32, s32, s32, u32, u32, u32, u32, f32, f32, f32, u8, s32, s32, s32 *, s32 *, Game13D350Tile *, s32 *, u8 *, u8 *, s16 *, u8 *, u8 *, s32);
+Game13D350Command *func_15110CFC(Game13D350Command *, Game13D350Vertex **, s32, s32, s32, u32, u32, u32, u32, f32, f32, f32, u8, f32 *, s32, s32 *, s32 *, Game13D350Tile *, s32 *, u8 *, u8 *, s16 *, u8 *, u8 *, s32);
 extern s32 D_80082FA0;
 extern s32 D_800BE9F0;
 extern u8 D_800C35E8;
 extern u8 D_800BE9C0;
-extern s32 D_800DBEB0;
-extern s32 D_80089470;
+extern u8 *D_800DBEB0;
+extern Mtx D_80089470;
 extern Game13D350Vertex *D_800DBE88[][2];
 extern Game13D350Panel D_800A2DA0[];
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_15111AF4 */
+struct Game13D350Command *func_15111AF4(struct Game13D350Command *, f32, f32, f32, f32, f32, f32, s32);
+void func_150F9AB0(void *, s32, s32, s32, f32, f32, f32);
+
+/*
+ * This unit's .data section, 0x80089130-0x800891FE plus end-of-object padding
+ * to 0x80089200 (partial: the start is fixed by the pointer table, the
+ * unreferenced values at 0x80089200 stay outside). game_2DF70 and game_215960
+ * also read D_800891BC. func_15111AF4's local array initializers follow these
+ * tables at 0x800891EC-0x800891FD, so the tables are defined before it.
+ * Evidence: docs/evidence/data-layout/game_unit_data.md
+ */
+s32 D_80089130[7][5] = {
+    { 0x17E1, 0x1829, 0x1799, 0x1871, 0x18B9 },
+    { 0x1679, 0x16C1, 0x162B, 0x1709, 0x1751 },
+    { 0x1CCB, 0x1D13, 0x1C83, 0x1D5B, 0x1DA3 },
+    { 0x1949, 0x1991, 0x1901, 0x19D9, 0x1A21 },
+    { 0x147B, 0x150B, 0x12CB, 0x159B, 0x15E3 },
+    { 0x135B, 0x13A3, 0x1313, 0x13EB, 0x1433 },
+    { 0x1AB1, 0x1AF9, 0x1A69, 0x1B41, 0x1B89 },
+};
+s32 *D_800891BC[] = {
+    D_80089130[0], D_80089130[1], D_80089130[2], D_80089130[3],
+    D_80089130[4], D_80089130[6], D_80089130[5],
+};
+Game13D350ViewDraw D_800891D8[] = {
+    (Game13D350ViewDraw)func_151103C8,
+    (Game13D350ViewDraw)func_150F9AB0,
+    (Game13D350ViewDraw)func_150D1810,
+    (Game13D350ViewDraw)func_15110600,
+    func_15111AF4,
+};
+
 Game13D350Command *func_15111AF4(Game13D350Command *arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5,
                                  f32 arg6, s32 arg7) {
     s32 i;
@@ -752,7 +776,7 @@ Game13D350Command *func_15111AF4(Game13D350Command *arg0, f32 arg1, f32 arg2, f3
     Game13D350Vertex *vertices;
     s32 vertexCount;
     s32 vertexBase;
-    Game13D350TextureSlot slots[4];
+    Game13D350Tile slots[4];
     s32 j;
     s32 lastTile;
     f32 fov;
@@ -800,8 +824,8 @@ Game13D350Command *func_15111AF4(Game13D350Command *arg0, f32 arg1, f32 arg2, f3
     { Game13D350Command *command = arg0++; command->w0 = 0xF5000100; command->w1 = 0x06000000; }
     func_151102CC(sp184, arg4, arg5, arg6);
     func_150A7A48(sp184, D_800BE628[D_80082FA4].payload, sp144);
-    func_150A7790(sp144, ((D_80082FA4 * 2 + D_800BE9C0) << 6) + D_800DBEB0);
-    { Game13D350Command *command = arg0++; command->w0 = 0xDA380007; command->w1 = ((D_80082FA4 * 2 + D_800BE9C0) << 6) + D_800DBEB0; }
+    func_150A7790(sp144, (s32)(D_800DBEB0 + ((D_80082FA4 * 2 + D_800BE9C0) << 6)));
+    { Game13D350Command *command = arg0++; command->w0 = 0xDA380007; command->w1 = (u32)(D_800DBEB0 + ((D_80082FA4 * 2 + D_800BE9C0) << 6)); }
     { Game13D350Command *command = arg0++; command->w0 = 0xDA380003; command->w1 = (u32)&D_80089470; }
     { Game13D350Command *command = arg0++; command->w0 = 0xDB0E0000; command->w1 = D_800BE628[D_80082FA4].unk_B8; }
     textures = D_800891BC[D_800B0DF0->selection];
@@ -863,12 +887,12 @@ Game13D350Command *func_15111AF4(Game13D350Command *arg0, f32 arg1, f32 arg2, f3
     if (vertexCount != 0) {
         { Game13D350Command *command = arg0++; command->w0 = _SHIFTL(0x01, 24, 8) | _SHIFTL(vertexCount, 12, 8) | _SHIFTL(vertexCount, 1, 7); command->w1 = (u32)&vertices[vertexBase]; }
         for (j = 0; j < vertexCount; j += 4) {
-            s32 tile = slots[j >> 2].unk_4;
+            s32 tile = slots[j >> 2].index;
 
             { Game13D350Command *command = arg0++; command->w0 = 0xE7000000; command->w1 = 0; }
-            { Game13D350Command *command = arg0++; command->w0 = 0xFD100000; command->w1 = (u32)slots[j >> 2].unk_0; }
+            { Game13D350Command *command = arg0++; command->w0 = 0xFD100000; command->w1 = slots[j >> 2].image; }
             { Game13D350Command *command = arg0++; command->w0 = 0xF3000000; command->w1 = 0x077FF000; }
-            { Game13D350Command *command = arg0++; command->w0 = 0xFD100000; command->w1 = (u32)(slots[j >> 2].unk_0 + spFC[tile]); }
+            { Game13D350Command *command = arg0++; command->w0 = 0xFD100000; command->w1 = slots[j >> 2].image + spFC[tile]; }
             { Game13D350Command *command = arg0++; command->w0 = 0xE6000000; command->w1 = 0; }
             { Game13D350Command *command = arg0++; command->w0 = 0xF0000000; command->w1 = _SHIFTL(6, 24, 3) | _SHIFTL(spF8[tile], 14, 10); }
             if (tile != lastTile) {
@@ -881,43 +905,3 @@ Game13D350Command *func_15111AF4(Game13D350Command *arg0, f32 arg1, f32 arg2, f3
     }
     return arg0;
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_15111AF4 */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_13D350/func_15111AF4.s")
-
-struct Game13D350Command *func_15111AF4(struct Game13D350Command *, f32, f32, f32, f32, f32, f32, s32);
-void func_150F9AB0(void *, s32, s32, s32, f32, f32, f32);
-
-/*
- * This unit's .data section, 0x80089130-0x800891FE plus end-of-object padding
- * to 0x80089200 (partial: the start is fixed by the pointer table, the
- * unreferenced values at 0x80089200 stay outside). game_2DF70 and game_215960
- * also read D_800891BC. The five small arrays at 0x800891EC are copied whole
- * into func_15111AF4's frame, like local initializers; they are file-scope
- * definitions until that function is matched.
- * Evidence: docs/evidence/data-layout/game_unit_data.md
- */
-s32 D_80089130[7][5] = {
-    { 0x17E1, 0x1829, 0x1799, 0x1871, 0x18B9 },
-    { 0x1679, 0x16C1, 0x162B, 0x1709, 0x1751 },
-    { 0x1CCB, 0x1D13, 0x1C83, 0x1D5B, 0x1DA3 },
-    { 0x1949, 0x1991, 0x1901, 0x19D9, 0x1A21 },
-    { 0x147B, 0x150B, 0x12CB, 0x159B, 0x15E3 },
-    { 0x135B, 0x13A3, 0x1313, 0x13EB, 0x1433 },
-    { 0x1AB1, 0x1AF9, 0x1A69, 0x1B41, 0x1B89 },
-};
-s32 *D_800891BC[] = {
-    D_80089130[0], D_80089130[1], D_80089130[2], D_80089130[3],
-    D_80089130[4], D_80089130[6], D_80089130[5],
-};
-Game13D350ViewDraw D_800891D8[] = {
-    (Game13D350ViewDraw)func_151103C8,
-    (Game13D350ViewDraw)func_150F9AB0,
-    (Game13D350ViewDraw)func_150D1810,
-    (Game13D350ViewDraw)func_15110600,
-    func_15111AF4,
-};
-u8 D_800891EC[2] = { 1, 4 };
-u8 D_800891F0[2] = { 1, 2 };
-u8 D_800891F4[4] = { 8, 0, 4, 0 };
-u8 D_800891F8[2] = { 0xFF, 0x0F };
-u8 D_800891FC[2] = { 0, 1 };
