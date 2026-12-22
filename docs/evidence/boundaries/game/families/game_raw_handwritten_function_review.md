@@ -104,7 +104,8 @@ means the routine qualifies but `verify-original-asm` refused it; see
 
 ## Not proven handwritten
 
-These seven routines stay `raw_asm`.
+These seven routines stayed `raw_asm` after this review, as the tables on this
+page record. None of them is `raw_asm` now.
 
 `func_150AE280` was later classified after splitting off `func_150AE2A0`; see
 [`func_150A43E0` and `func_150AE280`](game_handwritten_branch_out_routines.md).
