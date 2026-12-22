@@ -54158,17 +54158,16 @@
       "symbol": "func_150ED234"
     },
     {
-      "deferred": {
-        "candidate_preserved": true,
-        "current_score": 15,
-        "reason": "Restored Round-42 candidate from feature/p2-150ed298-770f24@1c045d1a9a (scored 15 in its own context). hand round-42: CURRENT 15; only residual transform load in v0 vs ref v1 (3 register rows); literal pool needs rodata mapping; see build/us/manual-attempts/hm-150ed298/NOTES.md",
-        "recorded_revision": "working-tree"
-      },
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "current_differences": 0,
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 736,
-          "state": "raw_asm",
+          "state": "matched",
           "symbol": "func_150ED298",
           "vram": "0x150ED298"
         }

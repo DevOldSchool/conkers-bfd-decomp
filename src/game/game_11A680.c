@@ -6,7 +6,6 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_state_resource_helpers.md
  *
  * TODO: Implement these source-unit functions:
- * - func_150ED298
  * - func_150ED748
  *
  * Unmatched members use generated GLOBAL_ASM placeholders below.
@@ -28,11 +27,11 @@ f32 func_150ED1D0(f32 arg0, f32 arg1) {
     return var_fv1;
 }
 typedef struct {
-    u8 pad_0[0x14];
+    u8 unk_0[0x14];
     f32 field_14;
     u8 pad_18[4];
     f32 field_1C;
-    u8 pad_20[0x20];
+    u8 unk_20[0x20];
     f32 field_40;
 } Game11A680Position;
 
@@ -51,21 +50,18 @@ f32 func_15048408(f32);
 f32 func_150484A0(f32, f32);
 void func_150A7960(void *, f32, f32, f32, f32 *, f32 *, f32 *);
 void func_151EFEB8(void *, s32);
-extern f32 D_800A1590, D_800A1594, D_800A1598, D_800A159C;
-extern f32 D_800A15A0, D_800A15A4, D_800A15A8;
 
 typedef struct {
-    u8 pad_0[0x14];
+    u8 unk_0[0x14];
     f32 field_14;
     f32 field_18;
     f32 field_1C;
-    u8 pad_20[0x20];
+    u8 unk_20[0x20];
     f32 field_40;
-    u8 pad_44[0x190];
+    u8 unk_44[0x190];
     s32 field_1D4;
-} Game11A680PositionR42;
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_150ED298 CURRENT (15) */
-f32 func_150ED298(Game11A680PositionR42 *arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5) {
+} Game11A680ArcSource;
+f32 func_150ED298(Game11A680ArcSource *arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5) {
     s32 transform;
     f32 dx;
     f32 discriminant;
@@ -86,7 +82,7 @@ f32 func_150ED298(Game11A680PositionR42 *arg0, f32 arg1, f32 arg2, f32 arg3, f32
 
     transform = arg0->field_1D4;
     if (transform != 0) {
-        func_151EFEB8(matrix, transform + 0xC0);
+        func_151EFEB8(matrix, arg0->field_1D4 + 0xC0);
         func_150A7960(matrix, 0.0f, 0.0f, 1.0f, &x, &y, &z);
         x -= matrix[12];
         y -= matrix[13];
@@ -134,8 +130,6 @@ f32 func_150ED298(Game11A680PositionR42 *arg0, f32 arg1, f32 arg2, f32 arg3, f32
     }
     return result;
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_150ED298 */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_11A680/func_150ED298.s")
 extern u8 D_800BE616;
 extern u32 *D_800BE728;
 extern u8 D_800CC2D0[];
@@ -311,7 +305,7 @@ void func_1505327C(void *, f32, f32, s32, s32);
 s32 func_1507BB28(s32, s32);
 s32 func_1508DAEC(s32, s32);
 s32 func_150AC9C0(f32, f32, f32, f32, f32, f32, void *, s16 *, f32 *, f32 *, f32 *, f32 *, s32 *, void *, f32);
-f32 func_150ED298(Game11A680PositionR42 *, f32, f32, f32, f32, f32);
+f32 func_150ED298(Game11A680ArcSource *, f32, f32, f32, f32, f32);
 s32 func_1514D3B0(void *, s16, s32, s32);
 void func_15052F9C(void *, f32, s32, s32, s32, s32, s32, s32, s32, s32);
 s32 func_151452C4(f32 *, f32 *, f32 *, f32, f32 *, f32 *, f32 *, f32 *);

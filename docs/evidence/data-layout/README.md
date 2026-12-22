@@ -41,6 +41,7 @@ Jump tables, literal pools and private storage have their own proof requirements
 - [US game_79F10 actor tilt and drift constants](game_79f10_float_constants.md)
 - [US game_1FC5D0 gust constants](game_1fc5d0_float_constants.md)
 - [US game_DAFA0 phase constants](game_dafa0_float_constants.md)
+- [US game_11A680 launch arc constants](game_11a680_float_constants.md)
 - [US game_1FC830 impact burst and debris constants](game_1fc830_float_constants.md)
 - [US game_1FF760 emitter constants](game_1ff760_float_constants.md)
 - [US game_1368C0 emitter constants](game_1368c0_float_constants.md)

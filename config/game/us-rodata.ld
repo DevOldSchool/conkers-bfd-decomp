@@ -871,6 +871,8 @@ SECTIONS
     .game_rodata_109220 0x800A0C40 (INFO) : SUBALIGN(4) { *game_109220.o(.rodata) }
     /* ROM-verified constant: docs/evidence/data-layout/game_10a350_float_constant.md. */
     .game_rodata_10a350 0x800A0CF4 (INFO) : SUBALIGN(4) { *game_10A350.o(.rodata) }
+    /* ROM-verified constants: docs/evidence/data-layout/game_11a680_float_constants.md. */
+    .game_rodata_11a680_0 0x800A1590 (INFO) : SUBALIGN(4) { *game_11A680.o(.rodata.11a680_0) }
     /* ROM-verified constants: docs/evidence/data-layout/game_dafa0_float_constants.md. */
     .game_rodata_dafa0 0x8009F750 (INFO) : SUBALIGN(4) { *game_DAFA0.o(.rodata) }
     /* ROM-verified constants: docs/evidence/data-layout/game_dba60_float_constants.md. */
@@ -1237,6 +1239,7 @@ __game_rodata_40490_64_base = ADDR(.game_rodata_40490_64) - 0x64;
 __game_rodata_40490_b0_base = ADDR(.game_rodata_40490_b0) - 0xB0;
 __game_rodata_40490_c0_base = ADDR(.game_rodata_40490_c0) - 0xC0;
 __game_rodata_114b80_4_base = ADDR(.game_rodata_114b80_4) - 0x4;
+__game_rodata_11a680_0_base = ADDR(.game_rodata_11a680_0);
 __game_rodata_200930_0_base = ADDR(.game_rodata_200930_0);
 __game_rodata_200930_18_base = ADDR(.game_rodata_200930_18) - 0x18;
 __game_rodata_200930_60_base = ADDR(.game_rodata_200930_60) - 0x60;
@@ -1542,6 +1545,7 @@ ASSERT(SIZEOF(.game_rodata_10e510) == 0x14, "game_10E510 emitter literal extent 
 ASSERT(SIZEOF(.game_rodata_109220) == 0xB4, "game_109220 table and literal extent changed")
 ASSERT(SIZEOF(.game_rodata_10a350) == 0x4, "game_10A350 literal extent changed")
 ASSERT(SIZEOF(.game_rodata_dba60) == 0x14, "game_DBA60 literal extent changed")
+ASSERT(SIZEOF(.game_rodata_11a680_0) == 0x1C, "game_11A680 literal extent changed")
 ASSERT(SIZEOF(.game_rodata_dafa0) == 0x10, "game_DAFA0 literal extent changed")
 ASSERT(SIZEOF(.game_rodata_108320) == 0x10, "game_108320 constant pool extent changed")
 
