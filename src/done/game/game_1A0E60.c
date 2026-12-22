@@ -24,7 +24,6 @@ typedef struct {
 } Game1A0E60Object; /* 0xA0 */
 extern Game1A0E60State *D_800B0DF0;
 extern Game1A0E60Group **D_800B0E30;
-extern u8 D_800BE9C0;
 extern Game1A0E60Object *D_800DBEF4;
 
 void func_151739B0(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {

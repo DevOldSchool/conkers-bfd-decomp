@@ -101,7 +101,6 @@ f32 func_150484A0(f32, f32);
 f32 func_15048A70(f32, f32);
 void func_1503CB98(s32 arg0, s32 arg1, f32 arg2, Game68C70Leaf *arg3);
 extern s32 D_800DBFF4;
-extern struct127 D_800CC2D0[26];
 f32 fabsf(f32);
 #pragma intrinsic(fabsf)
 f32 sqrtf(f32);

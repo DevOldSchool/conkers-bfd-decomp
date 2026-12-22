@@ -21,7 +21,6 @@ s32 func_15086CBC(s32, f32 *, f32 *, f32 *);
 s32 func_15086D48(s32);
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
-extern struct127 D_800CC2D0[26];
 extern s32 D_800DBFF0;
 
 void func_1511EF40(u8 *arg0) {

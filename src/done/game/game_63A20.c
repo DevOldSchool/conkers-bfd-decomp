@@ -14,7 +14,6 @@ extern u8 D_800C3FC0[];
 extern u8 D_800C3FC4[];
 extern struct127 D_800CC2D0[26];
 
-#define GAME63A20_STATE(index) (&D_800CC2D0[index])
 
 void func_15036570(s32 index, void *firstTransform, void *secondTransform) {
     f32 x;
@@ -32,8 +31,8 @@ void func_15036570(s32 index, void *firstTransform, void *secondTransform) {
     f32 blend;
 
     model = *(Vtx **)(D_800C3FC0 + index * 4);
-    anim = GAME63A20_STATE(index)->unk84.uh;
-    frame = GAME63A20_STATE(index)->unk2D0->unk8;
+    anim = D_800CC2D0[index].unk84.uh;
+    frame = D_800CC2D0[index].unk2D0->unk8;
     position = (s16 *)(D_800C3FC4 + index * 6);
     if (anim == 0x3E || anim == 0x41 ||
         (anim == 0x138 && frame >= 36.0f) ||
@@ -92,11 +91,11 @@ Game63A20Command *func_150368C4(Game63A20Command *arg0, s32 arg1, s32 arg2) {
     u8 *colors;
     s32 index;
 
-    if (GAME63A20_STATE(arg1)->unk31C->unk75 != 2 &&
-        GAME63A20_STATE(arg1)->unk31C->unk75 != 0x13) {
+    if (D_800CC2D0[arg1].unk31C->unk75 != 2 &&
+        D_800CC2D0[arg1].unk31C->unk75 != 0x13) {
         return arg0;
     }
-    effect = func_1503195C(GAME63A20_STATE(arg1), 8, 0);
+    effect = func_1503195C((&D_800CC2D0[arg1]), 8, 0);
     if (effect == NULL) {
         return arg0;
     }
@@ -109,18 +108,18 @@ Game63A20Command *func_150368C4(Game63A20Command *arg0, s32 arg1, s32 arg2) {
         (*(u8 **)(D_800C3FC0 + arg1 * 4))[index * 0x10 + 0xD] = colors[0xD];
         (*(u8 **)(D_800C3FC0 + arg1 * 4))[index * 0x10 + 0xE] = colors[0xE];
     }
-    transform = (u8 *)GAME63A20_STATE(arg1)->unk1D4;
+    transform = (u8 *)D_800CC2D0[arg1].unk1D4;
     if (transform == NULL) {
         return arg0;
     }
     func_15036570(arg1, transform + 0x240, transform + 0x100);
     { Game63A20Command *command = arg0++; command->w0 = 0xDE000000; command->w1 = (u32)D_80084350; }
-    arg0 = (Game63A20Command *)func_1515E544((s32)arg0, (s32)GAME63A20_STATE(arg1)->unk_304[arg2],
-                                                    GAME63A20_STATE(arg1)->unk301[0], GAME63A20_STATE(arg1)->unk301[1],
-                                                    (u8 *)GAME63A20_STATE(arg1)->unk_314 + D_800BE9C0 * 8);
-    if ((GAME63A20_STATE(arg1)->unk_66 & 0xC) == 0xC) {
+    arg0 = (Game63A20Command *)func_1515E544((s32)arg0, (s32)D_800CC2D0[arg1].unk_304[arg2],
+                                                    D_800CC2D0[arg1].unk301[0], D_800CC2D0[arg1].unk301[1],
+                                                    (u8 *)D_800CC2D0[arg1].unk_314 + D_800BE9C0 * 8);
+    if ((D_800CC2D0[arg1].unk_66 & 0xC) == 0xC) {
         { Game63A20Command *command = arg0++; command->w0 = 0xD9FDFFFF; command->w1 = 0; }
-    } else if ((GAME63A20_STATE(arg1)->unk_66 & 0xC) != 8 && !(effect[4] & 1)) {
+    } else if ((D_800CC2D0[arg1].unk_66 & 0xC) != 8 && !(effect[4] & 1)) {
         { Game63A20Command *command = arg0++; command->w0 = 0xD9FDFFFF; command->w1 = 0; }
     } else if (D_800DCD7C != 0) {
         { Game63A20Command *command = arg0++; command->w0 = 0xD9FFFFFF; command->w1 = 0x20000; }

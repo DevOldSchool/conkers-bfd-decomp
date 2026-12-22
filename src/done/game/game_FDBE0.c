@@ -10,7 +10,6 @@
 s32 func_10010F88(s32, u16, s32, s32, s32, s32, s32, s32, s32, s32);
 s32 func_150A29C8(u32, u32);
 void func_151827D0(void);
-extern struct178 *D_800D3098;
 
 void func_150D0730(s32 arg0) {
     s32 selected = 0;

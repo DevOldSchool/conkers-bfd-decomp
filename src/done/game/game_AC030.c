@@ -403,7 +403,6 @@ typedef struct GameAC030Playback {
     u8 unk_1B2;
 } GameAC030Playback;
 
-#define CURRENT_ACTOR D_800D154C
 
 void func_1507CD64(void *, s32);
 extern s8 D_8008FD8C;
@@ -420,12 +419,12 @@ void func_1507F640(void) {
 
     duration = 4.0f;
     speed = 1.0f;
-    if (D_800C35EA[0] == 1 || CURRENT_ACTOR->unk5 == 4 || D_800C3E78 >= D_8008FD8C) {
+    if (D_800C35EA[0] == 1 || D_800D154C->unk5 == 4 || D_800C3E78 >= D_8008FD8C) {
         return;
     }
-    animation = &((GameAC030Playback *)CURRENT_ACTOR->unk31C)->animation;
+    animation = &((GameAC030Playback *)D_800D154C->unk31C)->animation;
     animation->mode = 1;
-    if ((CURRENT_ACTOR->unk2F8 & 0x20) || CURRENT_ACTOR->unk31C->unk120) {
+    if ((D_800D154C->unk2F8 & 0x20) || D_800D154C->unk31C->unk120) {
         return;
     }
     if (animation->pad1 > 0) {
@@ -433,24 +432,24 @@ void func_1507F640(void) {
         animation->timer = 0;
         return;
     }
-    if (!CURRENT_ACTOR->health) {
+    if (!D_800D154C->health) {
         func_1507CD64(D_800D154C, 0);
         return;
     }
-    if (CURRENT_ACTOR->disable_run >= 250) {
-        CURRENT_ACTOR->disable_run = 0;
+    if (D_800D154C->disable_run >= 250) {
+        D_800D154C->disable_run = 0;
     }
-    if (CURRENT_ACTOR->disable_jump == 255) {
-        CURRENT_ACTOR->disable_jump = 0;
+    if (D_800D154C->disable_jump == 255) {
+        D_800D154C->disable_jump = 0;
     }
-    CURRENT_ACTOR->unk83 = 0;
-    CURRENT_ACTOR->unkAA = 0;
-    CURRENT_ACTOR->unk76 = CURRENT_ACTOR->unk7A;
-    CURRENT_ACTOR->unk100 &= 0xFE;
-    CURRENT_ACTOR->unk2F8 &= 0xFFF8;
+    D_800D154C->unk83 = 0;
+    D_800D154C->unkAA = 0;
+    D_800D154C->unk76 = D_800D154C->unk7A;
+    D_800D154C->unk100 &= 0xFE;
+    D_800D154C->unk2F8 &= 0xFFF8;
     // rom-evidence: lhu t4,0x2F8(a0) then sh t4,0x2F8(a0) after clearing flags
-    CURRENT_ACTOR->unk2F8 = CURRENT_ACTOR->unk2F8;
-    playback = (GameAC030Playback *)CURRENT_ACTOR->unk31C;
+    D_800D154C->unk2F8 = D_800D154C->unk2F8;
+    playback = (GameAC030Playback *)D_800D154C->unk31C;
     if (playback->unk_17) {
         s32 choice = 0x4F;
 
@@ -512,7 +511,7 @@ void func_1507F640(void) {
         func_1505E650(D_800D154C, id, speed, duration, 0.0f, 0.0f, 0);
         return;
     }
-    if (CURRENT_ACTOR->unk13C >= 100) {
+    if (D_800D154C->unk13C >= 100) {
         func_1507F54C(D_800D154C);
         return;
     }
@@ -525,7 +524,7 @@ void func_1507F640(void) {
         s32 cursor;
 
         if (func_1507F454()) {
-            playback = (GameAC030Playback *)CURRENT_ACTOR->unk31C;
+            playback = (GameAC030Playback *)D_800D154C->unk31C;
             if (playback->unk_198 && !animation->sequence) {
                 switch (playback->kind) {
                 case 3: id = 0x2C; break;
@@ -549,13 +548,13 @@ void func_1507F640(void) {
         frame = &((GameAC030Frame *)D_8009B8B0)[id];
         if (id == 0) {
             choice = -1;
-            playback = (GameAC030Playback *)CURRENT_ACTOR->unk31C;
+            playback = (GameAC030Playback *)D_800D154C->unk31C;
             switch (playback->kind) {
             case 9: choice = 0x3A; break;
             case 35: choice = 0x42; break;
             case 22: choice = 0x44; break;
             default:
-                if (CURRENT_ACTOR->health == 1) {
+                if (D_800D154C->health == 1) {
                     choice = 0xE;
                 } else if (playback->unk_1A) {
                     choice = 0x25;
@@ -573,7 +572,6 @@ void func_1507F640(void) {
     }
 }
 
-#undef CURRENT_ACTOR
 typedef struct GameFC2CFrame { u8 pad0[6]; u8 flags; u8 pad7; } GameFC2CFrame;
 typedef struct GameFC2CSequence { u8 pad0[4]; u8 id; u8 frame; u8 flags; u8 pad7; } GameFC2CSequence;
 extern GameFC2CFrame D_8009B8B0[];

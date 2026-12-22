@@ -653,7 +653,6 @@ void func_1507C324(void *, void *);
 void func_1508B20C(f32, f32, f32, f32);
 void func_15060F28(u8 *, s32);
 void func_1506AC8C(void *, s32, void *);
-extern struct127 D_800CC2D0[26];
 
 typedef struct GameEF410Release {
     void *owner;
@@ -758,7 +757,6 @@ s32 func_100107F8(u8 *);
 void func_1001091C(u8 *, s32);
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
-extern struct127 *D_800D154C;
 
 void func_150C3574(u8 *arg0) {
     f32 speed;

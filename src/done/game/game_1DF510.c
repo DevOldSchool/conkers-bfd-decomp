@@ -134,8 +134,6 @@ typedef struct {
     Game1DF510Entry *field_30;
 } Game1DF510State;
 
-extern struct127 D_800CC2D0[26];
-
 s32 func_151B22F4(Game1DF510State *arg0) {
     u8 *owner;
     Game1DF510Entry *entry;

@@ -8,7 +8,6 @@
  */
 
 s32 func_15080738(s32);
-extern struct178 *D_800D3098;
 
 void func_15080500(u8 *arg0, struct178 *arg1, s32 arg2, s32 arg3, s32 arg4) {
     u8 *temp_v0;
@@ -56,8 +55,6 @@ typedef struct GameAD9B0Nested {
     u8 field_74;
     u8 field_75;
 } GameAD9B0Nested;
-
-extern struct127 D_800CC2D0[26];
 
 void func_150806A8(s32 arg0) {
     struct127 *actor;

@@ -23,7 +23,6 @@ u16 func_1505A630(f32, f32, s32);
 
 f32 func_1505A5CC(void *);                          /* extern */
 void func_15063168(void *);                        /* extern */
-extern struct127 D_800CC2D0[26];
 extern GameFBBF0Camera *D_800DBFF0;
 
 void func_150CE740(struct127 *arg0) {

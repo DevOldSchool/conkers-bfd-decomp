@@ -135,7 +135,6 @@ void func_1512D2F8(Game159940Object *);
 void func_1512D368(s32);
 void func_151F00E0(void *, void *, void *);
 void func_151F0140(void *, f32, f32, f32, f32 *, f32 *, f32 *);
-extern u8 D_800BE9C0;
 extern Game159940Pose D_800DC2C0[];
 
 void func_1512C490(Game159940Motion *arg0) {
@@ -354,7 +353,6 @@ void func_150A7790(void *, s32);
 f32 func_150AD780(f32);
 f32 func_150AD78C(f32);
 void func_151F00E0(void *, void *, void *);
-extern u8 D_800BE9C0;
 
 void func_1512D070(Game159940Motion *arg0) {
     u32 fixedMatrix[16];

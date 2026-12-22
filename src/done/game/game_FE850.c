@@ -37,7 +37,6 @@ void func_150D13A0(GameFE850State *arg0) {
     func_15059C84(arg0);
 }
 /* Call context: func_151149AC: unique active project prototype */
-extern struct127 D_800CC2D0[26];
 
 void func_150D1410(s32 arg0) {
     u8 *temp_v0;

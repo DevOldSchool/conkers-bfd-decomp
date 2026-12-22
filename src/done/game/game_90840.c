@@ -113,7 +113,6 @@ typedef struct Game90840Value {
 } Game90840Value;
 
 u16 func_1505A630(f32, f32, s32);
-extern struct127 D_800CC2D0[26];
 
 s16 func_15063390(struct127 *arg0) {
     struct127 *other = &D_800CC2D0[arg0->unk222];
@@ -201,7 +200,6 @@ typedef struct Game90840Requests {
     u8 pending;
 } Game90840Requests;
 
-extern struct127 *D_800D154C;
 void func_15063628(struct127 *, f32);
 void func_15063FA0(struct127 *, s32);
 void func_151D57F8(struct127 *, s32);
@@ -1205,7 +1203,6 @@ s32 func_151F2CDC(void);
 void D_1000EC24(void);
 void D_1000EFB4(void);
 extern s32 D_800D1958;
-extern struct178 *D_800D3098;
 s32 func_151037DC(s32, s32, s32, s32);
 f32 fabsf(f32);
 #pragma intrinsic(fabsf)

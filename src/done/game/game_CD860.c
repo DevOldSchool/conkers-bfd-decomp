@@ -11,7 +11,6 @@ void func_151C970C(s32, void *);
 void func_150A2864(u32, s32);
 void func_150A2940(s32, s32, s32);
 void func_150A3398(s32, u16, s32, s32, s32, s32);
-extern struct178 *D_800D3098;
 
 typedef struct {
     u8 pad0[8];
@@ -19,7 +18,6 @@ typedef struct {
     s32 flag;
 } GameCD860Query;
 
-extern struct127 D_800CC2D0[26];
 struct127 *func_1505EEF4(s32);
 s32 func_150A29C8(u32, u32);
 s32 func_150A2D84(s32, s32);

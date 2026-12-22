@@ -1,6 +1,7 @@
 #include "types.h"
 #include "game_functions.h"
 #include "game_vec.h"
+#include "globals.h"
 
 /*
  * Reviewed source unit: src/game/game_15BD90.c
@@ -168,7 +169,6 @@ void func_151287E0(void *, f32 *, f32 *);
 void func_1512DD50(u8 *);
 void func_1512E140(void *);
 void func_1512FE00(Game15BD90Actor *arg0, s32 arg1);
-extern struct127 D_800CC2D0[26];
 extern Game15BD90Node *D_800D2350;
 extern Game15BD90Point *D_800DC020;
 extern Game15BD90Point *D_800DC024;

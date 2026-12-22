@@ -186,7 +186,6 @@ void func_150BE2E8(void *arg0) {
     *(s16 *)((u8 *)arg0 + 0x3C) = (s16) (s32) (temp_fs0 * 16384.0f);
     *(s16 *)((u8 *)arg0 + 0x3E) = (s16) (s32) (var_fs1 * 16384.0f);
 }
-extern struct127 D_800CC2D0[26];
 
 void *func_150BE438(void *arg0, s32 arg1) {
     u8 *temp_v1;

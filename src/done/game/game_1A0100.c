@@ -48,8 +48,6 @@ typedef struct Game1A0100Attachment {
     s8 state;
 } Game1A0100Attachment;
 
-extern struct127 D_800CC2D0[26];
-
 void func_15172D80(s32 arg0) {
     if (D_800DD2B0[arg0] != -1) {
         if (D_800CC2D0[arg0].health == 0) {

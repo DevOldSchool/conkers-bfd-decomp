@@ -861,7 +861,6 @@ s32 func_8000CDA0(u8 arg0, SequenceRecordState *record) {
     }
     return arg0 == 0;
 }
-extern struct127 D_800CC2D0[26];
 void func_8507E7E4(void *, u8, u8, s32, s32);
 void func_800084D8(u8);
 void func_80008F58(u8);

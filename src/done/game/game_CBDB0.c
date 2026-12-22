@@ -1,5 +1,6 @@
 #include "types.h"
 #include "game_functions.h"
+#include "globals.h"
 
 /*
  * Reviewed source unit: src/game/game_CBDB0.c
@@ -198,7 +199,6 @@ s32 func_1509E900(s32 arg0, s32 arg1, GameCBDB0Query *arg2) {
 s32 func_15084000(s32);
 s32 func_151140C4(GameCBDB0Object *);
 s32 func_15114050(GameCBDB0Object *, s32);
-extern struct127 D_800CC2D0[26];
 
 s32 func_1509ED74(s32 arg0, s32 arg1, GameCBDB0Query *arg2) {
     GameCBDB0Object *object;

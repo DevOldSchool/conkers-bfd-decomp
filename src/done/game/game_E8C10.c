@@ -796,7 +796,6 @@ typedef struct GameE8C10SmokeObject {
     f32 scale;
 } GameE8C10SmokeObject;
 
-extern struct178 *D_800D3098;
 void *func_10022EC0(void *, const void *, u32);
 void func_15143794(s16, s16, f32, void *);
 void func_1514470C(void *, Vec3f *);

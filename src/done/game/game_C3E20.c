@@ -151,7 +151,6 @@ void func_15096D08(void) {
         }
     }
 }
-extern struct127 D_800CC2D0[26];
 s32 func_15084000(s32);
 void func_151254F4(void *, s32);
 void func_15124770(void *, s32);

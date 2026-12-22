@@ -448,7 +448,6 @@ void func_1510F800(s32);
 void func_151150B0(s32);
 void func_15116058(void *);
 void func_15116110(void *);
-extern u8 D_800BE9C0;
 
 void func_150045C4(s32 arg0) {
     s32 index;

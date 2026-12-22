@@ -16,7 +16,6 @@ typedef struct Game1D3FC0Node {
 
 s32 func_1505D024(void *, s32, u16, s32);
 Game1D3FC0Node *func_151A6BD8(s32);
-extern struct127 D_800CC2D0[26];
 
 void func_151A6B10(void *arg0) {
     func_151A6AB8(arg0);

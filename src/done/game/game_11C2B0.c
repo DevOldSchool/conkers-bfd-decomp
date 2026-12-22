@@ -298,7 +298,6 @@ f32 func_15144B68(f32);
 s32 func_15145128(f32 *, f32 *, f32 *, f32 *);
 void func_15081690(void *, f32, f32, f32, f32, f32, f32, void *, f32, s32, s32, s32, s8, s32, s32);
 s32 func_1505D024(void *, s32, u16, s32);
-extern struct127 D_800CC2D0[26];
 
 s32 func_150EF38C(Game11C2B0Beam *arg0) {
     Game11C2B0Link *link;

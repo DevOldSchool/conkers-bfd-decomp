@@ -14,7 +14,6 @@
 void func_1505A184(u16, f32, f32, f32 *, f32 *, f32 *);
 u16 func_1505A630(f32, f32, s32);
 void func_1505E650(u8 *, u16, f32, f32, f32, f32, s32);
-extern struct127 D_800CC2D0[26];
 
 void func_150B10F0(u8 *arg0) {
     f32 temp_fv0;

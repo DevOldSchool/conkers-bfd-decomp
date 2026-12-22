@@ -26,7 +26,6 @@ typedef struct Game131F30Slot {
 extern Game131F30Choices D_800A2380;
 extern Game131F30Choices D_800A238C;
 extern Game131F30Choices D_800A2398;
-extern struct127 D_800CC2D0[26];
 extern Game131F30Slot *D_800DBEF4;
 
 void func_15104A80(Game131F30Slot *arg0) {

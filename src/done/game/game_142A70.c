@@ -265,7 +265,6 @@ void func_15115F68(PackedClampValue *arg0) {
     arg0->unk_80 = 0.0f;
     arg0->unk_7C = 0.0f;
 }
-extern u8 D_800BE9C0;
 
 typedef struct TexScrollRecord {
     /* 0x00 */ u8 unk_00[0x16];

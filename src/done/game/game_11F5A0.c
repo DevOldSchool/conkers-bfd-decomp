@@ -9,7 +9,6 @@
 
 void func_10010F30(s32, s32, s32, s32, s32);
 void func_100114D0(s32, s32, s32, s32, s32, s32, s32 *, s32 *, s32 *);
-extern struct127 D_800CC2D0[26];
 
 void func_150F20F0(s32 arg0) {
     f32 temp_fv0;

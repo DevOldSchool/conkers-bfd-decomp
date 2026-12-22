@@ -128,7 +128,6 @@ void func_150A7960(void *, f32, f32, f32, f32 *, f32 *, f32 *);
 void func_150A7A48(void *, void *, void *);
 void func_150A7DA0(void *, f32, f32, f32);
 void func_15043F6C(void *, f32, f32, f32, f32, f32, f32, f32, f32, f32);
-extern u8 D_800BE9C0;
 f32 fabsf(f32);
 #pragma intrinsic(fabsf)
 
@@ -341,7 +340,6 @@ void func_1518B6B0(f32, f32, f32, u8, s32);
 void func_1518CD20(void *, u8, s32);
 void *func_151D8868(u8 *, s32, u8, s32);
 s32 func_151EF610(void);
-extern struct127 D_800CC2D0[26];
 extern GameEC420Lift *D_800DBEF4;
 
 /* Move the platform and keep its paired section at the same displacement. */

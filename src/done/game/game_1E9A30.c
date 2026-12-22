@@ -917,7 +917,6 @@ typedef struct Game1E9A30GlowObject {
 } Game1E9A30GlowObject;
 
 void func_15145EA4(f32 **, f32 **, s32, s32);
-extern struct127 D_800CC2D0[26];
 
 void func_151BDD8C(Game1E9A30BurstObject *arg0) {
     Game1E9A30BurstData *data = &arg0->data;

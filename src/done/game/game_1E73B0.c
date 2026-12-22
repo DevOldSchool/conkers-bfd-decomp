@@ -9,7 +9,6 @@
 
 s32 func_15160CDC(s32 arg0, u8 arg1, void *arg2, void *arg3, f32 arg4, u8 arg5, s16 arg6, s32 arg7, s32 arg8, s32 arg9, s32 arg10, u8 arg11, u8 arg12, u8 arg13, u8 arg14, s32 arg15);
 
-extern struct127 D_800CC2D0[26];
 struct Game168A90SpawnParams;
 void *func_1513B5E0(struct Game168A90SpawnParams *, u8, s32, u8, s32);
 void *func_10022EC0(void *, const void *, u32);
@@ -97,7 +96,6 @@ void *func_151B9F00(void *arg0, u8 arg1, s32 arg2) {
 void func_150A7790(void *, s32);
 void func_150A7960(void *, f32, f32, f32, f32 *, f32 *, f32 *);
 void func_151EFEB8(void *, s32);
-extern u8 D_800BE9C0;
 
 typedef struct Game1E73B0Point {
     s16 x;

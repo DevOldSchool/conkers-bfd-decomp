@@ -101,7 +101,6 @@ Gfx *func_1501A490(Gfx *arg0, s16 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5) 
     }
     return arg0;
 }
-extern u8 D_800BE9C0;
 
 Gfx *func_1501A680(Gfx *arg0) {
     {

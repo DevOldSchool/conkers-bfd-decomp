@@ -155,7 +155,6 @@ void func_1512D66C(void *);
 void func_1512D6F0(void *);
 void func_151298C0(u8 *, s32, void *);
 extern void *D_800B0DF0;
-extern struct127 D_800CC2D0[26];
 
 void func_150054C4(u8 *view, u32 index, s16 resource, s32 mode) {
     Game32740View *state = (Game32740View *)view;

@@ -8,7 +8,6 @@
 
 f32 func_15047D60(f32);
 f32 func_15047C00(f32);
-extern struct127 D_800CC2D0[26];
 
 void func_1512E4B0(void *arg0) {
     s16 angle;

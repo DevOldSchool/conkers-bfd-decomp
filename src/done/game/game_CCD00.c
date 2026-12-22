@@ -26,7 +26,6 @@ void func_100226F0(void *, s32);
 s32 func_10024770(void);
 void *func_1509B5AC(s32, s32);
 void func_150AE280(void);
-extern struct127 D_800CC2D0[26];
 
 s32 func_1509F850(s32 arg0, s32 arg1, s32 *arg2) {
     GameCCD00Node *node3;

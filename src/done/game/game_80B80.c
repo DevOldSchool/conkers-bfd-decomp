@@ -101,8 +101,6 @@ void func_150D728C(void *, void *, f32 *, u8, s32);
 void func_15088780(s32);
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
-extern struct127 D_800CC2D0[26];
-#define GAME80B80_OBJECTS D_800CC2D0
 extern Game80B80Track *D_800872A0;
 void func_150538CC(struct127 *arg0) {
     s8 done;
@@ -173,11 +171,11 @@ void func_150538CC(struct127 *arg0) {
             arg0->unk_328 = 1;
             if (arg0->unk221 == -1) {
                 other = func_150883B0(index, dir, &blend, &tracking);
-                if (arg0->unk124 != 0 && other == &GAME80B80_OBJECTS[arg0->unk124 - 1]) {
+                if (arg0->unk124 != 0 && other == &D_800CC2D0[arg0->unk124 - 1]) {
                     other = NULL;
                 }
             } else {
-                other = &GAME80B80_OBJECTS[arg0->unk221];
+                other = &D_800CC2D0[arg0->unk221];
             }
             if (other != NULL && (other->unk31C->unk120 != 0 || other->immune > 0)) {
                 other = NULL;
@@ -202,7 +200,7 @@ void func_150538CC(struct127 *arg0) {
                 D_800872A0[index].unk_0 += (blend - D_800872A0[index].unk_0) * 0.125f;
                 D_800872A0[index].unk_2F = tracking;
             } else {
-                arg0->unk221 = other - GAME80B80_OBJECTS;
+                arg0->unk221 = other - D_800CC2D0;
             }
             dist = sqrtf(dx * dx + dy * dy + dz * dz);
             if (dist > 1.0f) {
@@ -249,12 +247,12 @@ void func_150538CC(struct127 *arg0) {
         if (arg0->unk102 != 0) {
             arg0->unk82 = 40;
         }
-        arg0->unk78 = func_1505A630(GAME80B80_OBJECTS[arg0->unk_126].x_position - arg0->x_position,
-                              arg0->z_position - GAME80B80_OBJECTS[arg0->unk_126].z_position, 0);
+        arg0->unk78 = func_1505A630(D_800CC2D0[arg0->unk_126].x_position - arg0->x_position,
+                              arg0->z_position - D_800CC2D0[arg0->unk_126].z_position, 0);
         if (((((arg0->unk78 - arg0->unk76) >> 8) + arg0->unk82) & 0xFF) < arg0->unk82 * 2) {
 
-            pitch = ((GAME80B80_OBJECTS[arg0->unk_126].y_position + arg0->unk224) - arg0->y_position) * 0.18f;
-            range = func_1505A72C(&GAME80B80_OBJECTS[arg0->unk_126], arg0);
+            pitch = ((D_800CC2D0[arg0->unk_126].y_position + arg0->unk224) - arg0->y_position) * 0.18f;
+            range = func_1505A72C(&D_800CC2D0[arg0->unk_126], arg0);
             func_15059B54(arg0, 0x300);
             if (arg0->unk102 != 0 && range < arg0->xz_velocity * 16.0f) {
                 if (pitch > 90.0f) {
@@ -349,7 +347,7 @@ void func_150538CC(struct127 *arg0) {
         if (result != 0) {
             done = TRUE;
             if (result == 1 && arg0->unk124 > 0) {
-                owner = GAME80B80_OBJECTS + arg0->unk124 - 1;
+                owner = D_800CC2D0 + arg0->unk124 - 1;
 
                 if (owner->unk31C != NULL && ((Game80B80State *)owner->unk31C)->unk_AF != 0) {
                     if (func_10010894(owner) == 0) {
@@ -393,8 +391,8 @@ void func_150538CC(struct127 *arg0) {
                 } else {
                     slot = arg0->unk_108 & 0x7F;
                     if (slot < 25) {
-                        arg0->unk76 = func_1505A630(arg0->old_x_position - GAME80B80_OBJECTS[slot].x_position,
-                                                     GAME80B80_OBJECTS[slot].z_position - arg0->old_z_position, 0);
+                        arg0->unk76 = func_1505A630(arg0->old_x_position - D_800CC2D0[slot].x_position,
+                                                     D_800CC2D0[slot].z_position - arg0->old_z_position, 0);
                     }
                     arg0->y_velocity = 35.0f;
                     arg0->gravity = 6.0f;
@@ -408,7 +406,7 @@ void func_150538CC(struct127 *arg0) {
                 struct127 *leader;
 
                 leader = func_15083E90(6);
-                bit = 1 << (leader - GAME80B80_OBJECTS);
+                bit = 1 << (leader - D_800CC2D0);
                 if (D_800CC268 & bit) {
 
                     D_800D1580 = 0xFF0100A7;
@@ -481,7 +479,6 @@ void func_150548D8(s32 arg0) {
 
 }
 s32 func_10010344(s32, void *, u32, s16, s32);
-extern struct127 D_800CC2D0[26];
 
 void func_150548E4(u8 *arg0) {
     u8 *other;
@@ -960,7 +957,6 @@ void func_15055C88(u8 *arg0) {
     func_1507CD64(arg0, 9);
 }
 void func_1506D538(void);
-extern struct127 D_800CC2D0[26];
 
 void func_15055D48(u8 *arg0) {
     f32 scale;

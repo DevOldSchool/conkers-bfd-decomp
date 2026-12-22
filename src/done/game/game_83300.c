@@ -211,7 +211,6 @@ void func_150649A0(u32, u32);
 void func_1505A184(u16, f32, f32, f32 *, f32 *, f32 *);
 void func_1505E650(struct127 *, u16, f32, f32, f32, f32, s32);
 
-#define RIDER_OTHER D_800CC2D0[index]
 
 void func_150562FC(struct127 *self) {
     Game83300RiderRecord562FC **bank;
@@ -238,7 +237,7 @@ void func_150562FC(struct127 *self) {
     self->immune = 30;
     variant = 0;
     animId = 13;
-    self->unk180 = RIDER_OTHER.unk180;
+    self->unk180 = D_800CC2D0[index].unk180;
     self->unk1CC = self->y_position;
     self->gravity = 4.5f;
     self->y_velocity = 0.0f;
@@ -251,13 +250,13 @@ void func_150562FC(struct127 *self) {
             return;
         }
         linked = 1;
-        if (RIDER_OTHER.unk84.uh == 0x114) {
+        if (D_800CC2D0[index].unk84.uh == 0x114) {
             animId = 0x24;
         }
-        if (RIDER_OTHER.unk84.uh == 0x116) {
+        if (D_800CC2D0[index].unk84.uh == 0x116) {
             variant = 1;
         }
-        if (RIDER_OTHER.unk84.uh == 0x117) {
+        if (D_800CC2D0[index].unk84.uh == 0x117) {
             variant = 2;
         }
         func_150649A0(index, D_800C3E78);
@@ -267,37 +266,37 @@ void func_150562FC(struct127 *self) {
             return;
         }
         linked = 1;
-        if (RIDER_OTHER.unk84.uh == 0x1A6) {
+        if (D_800CC2D0[index].unk84.uh == 0x1A6) {
             variant = 1;
         }
-        if (RIDER_OTHER.unk84.uh == 0x1A7) {
+        if (D_800CC2D0[index].unk84.uh == 0x1A7) {
             variant = 2;
         }
         func_150649A0(index, D_800C3E78);
     } else if (self->id == 0xA8 || self->id == 0xA9) {
         self->unk5C = 9;
         linked = 1;
-        if (RIDER_OTHER.unk84.uh == 0x1B0) {
+        if (D_800CC2D0[index].unk84.uh == 0x1B0) {
             variant = 1;
         }
-        if (RIDER_OTHER.unk84.uh == 0x1B1) {
+        if (D_800CC2D0[index].unk84.uh == 0x1B1) {
             variant = 2;
         }
     } else if (self->id == 0x5E) {
         self->unk5C = 9;
         rate = 16.0f;
         linked = 1;
-        if (RIDER_OTHER.unk84.uh == 0x286) {
+        if (D_800CC2D0[index].unk84.uh == 0x286) {
             variant = 2;
         }
-        if (RIDER_OTHER.unk84.uh == 0x27E) {
+        if (D_800CC2D0[index].unk84.uh == 0x27E) {
             variant = 1;
         }
     }
     animIndex = func_1505E7CC(animId, self);
     bank = (Game83300RiderRecord562FC **)D_800D1588[self->id];
     records = bank[-2];
-    if (RIDER_OTHER.interaction_state == 1 && RIDER_OTHER.in_water != 0) {
+    if (D_800CC2D0[index].interaction_state == 1 && D_800CC2D0[index].in_water != 0) {
         self->unk5C = 4;
         if (records[animIndex].variants[1].id != 0) {
             variant = 1;
@@ -313,13 +312,13 @@ void func_150562FC(struct127 *self) {
         lerp = D_80099448;
     }
     dx = (f32)self->unk10F;
-    func_150599C8((struct Game83300State585F0 *)self, 16, RIDER_OTHER.unk7A + (self->unk13E << 8));
-    if (RIDER_OTHER.unk1D4 != NULL) {
+    func_150599C8((struct Game83300State585F0 *)self, 16, D_800CC2D0[index].unk7A + (self->unk13E << 8));
+    if (D_800CC2D0[index].unk1D4 != NULL) {
         // RULE-EXCEPTION: reread, the reference tests the field in $v1 (0x1505666C lw $v1,0x1D4($t0), 0x15056678 beql $v1) and steps a copy in $a0 (0x150566A8 addiu $a0,$v1,0x240); copying first and testing mtx keeps one register (score 15)
-        mtx = (struct Game83300RiderMtx562FC *)RIDER_OTHER.unk1D4;
+        mtx = (struct Game83300RiderMtx562FC *)D_800CC2D0[index].unk1D4;
         offset = self->unk10C / 100;
-        if (RIDER_OTHER.interaction_state != 0x15) {
-            // RULE-EXCEPTION: in-place update, 0x150566A8 addiu $a0,$v1,0x240 is computed before the timer test; mtx = RIDER_OTHER.mtx + 9 scores 485, &mtx[9] also scores 0
+        if (D_800CC2D0[index].interaction_state != 0x15) {
+            // RULE-EXCEPTION: in-place update, 0x150566A8 addiu $a0,$v1,0x240 is computed before the timer test; mtx = D_800CC2D0[index].mtx + 9 scores 485, &mtx[9] also scores 0
             mtx += 9;
             if (self->unk21C >= 7) {
                 self->y_position = mtx->transY;
@@ -336,24 +335,24 @@ void func_150562FC(struct127 *self) {
             }
         }
     }
-    if (RIDER_OTHER.interaction_state == 0x15) {
+    if (D_800CC2D0[index].interaction_state == 0x15) {
         animIndex = func_1505E7CC(0x39, self);
-        self->unk7A = RIDER_OTHER.unk7A;
-        self->y_position = RIDER_OTHER.y_position - 10.0f;
+        self->unk7A = D_800CC2D0[index].unk7A;
+        self->y_position = D_800CC2D0[index].y_position - 10.0f;
         if (self->unk28 > 100.0f && self->unk21C >= 21) {
             variant = 1;
         } else {
             rate = 0.0f;
         }
         dx = 0.0f;
-        self->unkC4 += (RIDER_OTHER.unkC4 - self->unkC4) * D_8009944C;
+        self->unkC4 += (D_800CC2D0[index].unkC4 - self->unkC4) * D_8009944C;
         self->xz_velocity = 0.0f;
     }
-    func_1505A184(RIDER_OTHER.unk7A, dx, 0.0f, &dx, &dz, &dy);
-    targetX = RIDER_OTHER.x_position + dx;
+    func_1505A184(D_800CC2D0[index].unk7A, dx, 0.0f, &dx, &dz, &dy);
+    targetX = D_800CC2D0[index].x_position + dx;
     // RULE-EXCEPTION: compiler-deleted statement, targetY is never read; its two loads end the block after scale is divided so scale takes $f16 behind targetX/targetZ (0x150568B4 cvt.s.w $ft4,$ft3, 0x150568D4 div.s $ft4,$ft4,$ft2); without it scale takes $f0 (score 80); placing it first or last also scores 0
-    targetY = RIDER_OTHER.y_position + dy;
-    targetZ = RIDER_OTHER.z_position + dz;
+    targetY = D_800CC2D0[index].y_position + dy;
+    targetZ = D_800CC2D0[index].z_position + dz;
     self->x_position += (targetX - self->x_position) * lerp;
     self->z_position += (targetZ - self->z_position) * lerp;
     {
@@ -483,7 +482,6 @@ extern f32 D_8009945C;
 extern f32 D_80099460;
 extern f32 D_80099464;
 
-#define AI_ACTORS D_800CC2D0
 
 void func_15056B08(struct127 *arg0) {
     f32 targetX;
@@ -590,7 +588,7 @@ void func_15056B08(struct127 *arg0) {
     if (mode == 1 || mode == 0xC || mode == 2 || mode == 3 || mode == 9 || mode == 0xA ||
         (mode == 6 && !(arg0->unk22C & 1))) {
         targetIndex = arg0->unk222;
-        target = &AI_ACTORS[targetIndex];
+        target = &D_800CC2D0[targetIndex];
         targetX = target->x_position;
         targetZ = target->z_position;
         targetY = target->y_position;
@@ -688,9 +686,9 @@ void func_15056B08(struct127 *arg0) {
             best = 0;
             bestDist = arg0->unk23F * 8;
             for (i = 0; i < 25; i++) {
-                if (AI_ACTORS[i].interaction_state != 0 && arg0->unk240 == AI_ACTORS[i].id && AI_ACTORS[i].unk2FA != 0) {
-                    odx = AI_ACTORS[i].x_position - arg0->x_position;
-                    odz = arg0->z_position - AI_ACTORS[i].z_position;
+                if (D_800CC2D0[i].interaction_state != 0 && arg0->unk240 == D_800CC2D0[i].id && D_800CC2D0[i].unk2FA != 0) {
+                    odx = D_800CC2D0[i].x_position - arg0->x_position;
+                    odz = arg0->z_position - D_800CC2D0[i].z_position;
                     d = sqrtf(odx * odx + odz * odz);
                     if (d < bestDist) {
                         cone = info->cone * 3;
@@ -710,10 +708,10 @@ void func_15056B08(struct127 *arg0) {
                 arg0->unkA8 = best + 0x7F;
                 arg0->unk22E = 5;
                 if (arg0->unk242 != 0) {
-                    D_800D154C = AI_ACTORS + best - 1;
-                    (AI_ACTORS + best - 1)->unk218 = (struct216 *)func_1507BB28(0, arg0->unk242);
-                    (AI_ACTORS + best - 1)->unk21C = 0;
-                    (AI_ACTORS + best - 1)->unk222 = D_800C3E78;
+                    D_800D154C = D_800CC2D0 + best - 1;
+                    (D_800CC2D0 + best - 1)->unk218 = (struct216 *)func_1507BB28(0, arg0->unk242);
+                    (D_800CC2D0 + best - 1)->unk21C = 0;
+                    (D_800CC2D0 + best - 1)->unk222 = D_800C3E78;
                     D_800D154C = arg0;
                 }
             }
@@ -785,9 +783,9 @@ void func_15056B08(struct127 *arg0) {
         }
         if (mode != 9) {
             if (mode == 6 || mode == 0xC) {
-                targetX = AI_ACTORS[arg0->unk222].x_position;
-                targetZ = AI_ACTORS[arg0->unk222].z_position;
-                targetY = AI_ACTORS[arg0->unk222].y_position;
+                targetX = D_800CC2D0[arg0->unk222].x_position;
+                targetZ = D_800CC2D0[arg0->unk222].z_position;
+                targetY = D_800CC2D0[arg0->unk222].y_position;
             } else {
                 targetX = ((Game83300AiRoute **)D_800D2104)[arg0->unk13F]->nodes[arg0->unk21E].x;
                 targetZ = ((Game83300AiRoute **)D_800D2104)[arg0->unk13F]->nodes[arg0->unk21E].z;
@@ -799,7 +797,7 @@ void func_15056B08(struct127 *arg0) {
                 f32 offY;
 
                 if (mode == 6 && (arg0->unk22C & 1)) {
-                    arg0->unk86 = AI_ACTORS[arg0->unk222].unk7A >> 8;
+                    arg0->unk86 = D_800CC2D0[arg0->unk222].unk7A >> 8;
                 }
                 arg0->unk86 += arg0->unk257;
                 offX = arg0->unk258 * 16.0f;
@@ -816,8 +814,8 @@ void func_15056B08(struct127 *arg0) {
         targetY = arg0->y_position - targetY;
         if (mode == 6 && (arg0->unk22C & 1) && fabsf(targetX) + fabsf(targetZ) < 100.0f) {
             speed = 0.0f;
-            targetX = AI_ACTORS[arg0->unk222].x_position - arg0->x_position;
-            targetZ = arg0->z_position - AI_ACTORS[arg0->unk222].z_position;
+            targetX = D_800CC2D0[arg0->unk222].x_position - arg0->x_position;
+            targetZ = arg0->z_position - D_800CC2D0[arg0->unk222].z_position;
             arg0->unk78 = func_1505A630(targetX, targetZ, 0);
         } else if (arg0->unk44 >= 0.5f && !(arg0->unkF4 & 0x40)) {
             arg0->unk78 = func_1505A630(targetX, targetZ, 0);
@@ -898,7 +896,7 @@ void func_15056B08(struct127 *arg0) {
         }
         angle = arg0->unk78;
         if (arg0->unkF4 & 0x20000) {
-            angle = func_1505A630(AI_ACTORS[arg0->unk222].x_position - arg0->x_position, arg0->z_position - AI_ACTORS[arg0->unk222].z_position, 0);
+            angle = func_1505A630(D_800CC2D0[arg0->unk222].x_position - arg0->x_position, arg0->z_position - D_800CC2D0[arg0->unk222].z_position, 0);
         }
         turnResult = func_150599C8((struct Game83300State585F0 *)arg0, accel, angle);
         rate2 = arg0->unk248 / 10.0f;
@@ -2350,7 +2348,7 @@ void func_1505A9AC(struct127 *actor, f32 floor) {
 
                         woken = 0;
                         if (actor->unk274 != 0) {
-                            partner = &AI_ACTORS[actor->unk274 - 1];
+                            partner = &D_800CC2D0[actor->unk274 - 1];
                             if (partner->unk24C != 0) {
                                 woken = 1;
                                 partner->unk218 = 0;
@@ -5337,7 +5335,7 @@ void func_150619A8(void) {
 
     count = 0;
     for (i = 0; i < 25; i++) {
-        struct127 *actor = &AI_ACTORS[i];
+        struct127 *actor = &D_800CC2D0[i];
 
         if (actor->interaction_state == 0) {
             continue;
@@ -5358,9 +5356,9 @@ void func_150619A8(void) {
     }
     if (count != 0) {
         for (i = 0; i < count; i++) {
-            // RULE-EXCEPTION: once-used index copy, without it IDO hoists the 0x32C multiply (li s7,812 + multu replace the sll/subu chain at 0x15061AA0); AI_ACTORS[indices[i]] scores 2325
+            // RULE-EXCEPTION: once-used index copy, without it IDO hoists the 0x32C multiply (li s7,812 + multu replace the sll/subu chain at 0x15061AA0); D_800CC2D0[indices[i]] scores 2325
             s32 index = indices[i];
-            struct127 *target = &AI_ACTORS[index];
+            struct127 *target = &D_800CC2D0[index];
 
             for (j = 0; j < 4; j++) {
                 if (target->unk_20B[j] != 0) {

@@ -170,8 +170,6 @@ void *func_1518BA90(void *, u8, s32);
 void func_1518BBF4(void *);
 void func_15193660(u8 *, u8, s32);
 void func_151D6BFC(u8 *, u8, s32);
-extern struct127 D_800CC2D0[26];
-extern struct127 *D_800D154C;
 
 s32 func_15097A8C(s32 arg0, s32 arg1, s32 *arg2) {
     struct127 *actor;
@@ -1089,7 +1087,6 @@ f32 func_15144BC8(f32);
 s8 func_151E564C(void);
 s32 func_151E565C(void);
 extern GameC4DC0Node *D_800D2350;
-extern struct178 *D_800D3098;
 
 s32 func_15099C14(s32 arg0, s32 arg1, s32 *arg2) {
     struct127 *obj;

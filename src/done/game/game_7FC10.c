@@ -60,8 +60,6 @@ void func_15059140(u8 *);
 u16 func_1505A630(f32, f32, s32);
 void func_150D7790(u8 *, s32);
 
-extern struct127 D_800CC2D0[26];
-
 void func_150528C8(struct127 *actor) {
     f32 targetY;
     f32 scale;

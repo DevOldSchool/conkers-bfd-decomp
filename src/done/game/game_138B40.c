@@ -21,8 +21,6 @@ void func_150A7A48(void *, void *, void *);
 void func_151EFEB8(void *, s32);
 void func_1501B22C(s32);
 
-extern u8 D_800BE9C0;
-
 void func_1510B690(void) {
     s16 i;
     Game138B40Work sp4C;

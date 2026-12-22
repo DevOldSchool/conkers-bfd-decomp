@@ -17,8 +17,6 @@ typedef struct {
     f32 eye_z;
 } Game14EE80Bounds;
 
-extern struct127 D_800CC2D0[26];
-
 void func_151219D0(Game14EE80Bounds *arg0) {
     s32 i;
     f32 x;

@@ -270,7 +270,6 @@ typedef struct Game125A50Smoke {
     f32 field6C;
 } Game125A50Smoke;
 
-extern struct127 D_800CC2D0[26];
 s32 func_10010F88(s32, u16, s32, s32, s32, s32, s32, s32, s32, s32);
 void *func_15164F0C(u8, u8, void *, u8, s32);
 void *func_151D8868(void *, s32, u8, s32);

@@ -639,7 +639,6 @@ typedef struct Game17685CActor {
     u8 padE8[5];
     u8 model;
 } Game17685CActor;
-extern struct127 D_800CC2D0[26];
 s32 func_150AD960(s32, s32, s32, s32);
 
 void func_1517685C(Game17685CActor *arg0) {
@@ -795,7 +794,6 @@ void func_150A7790(void *, s32);
 void func_150A8050(void *, f32, f32, f32);
 void func_150A7A48(void *, void *, void *);
 void *func_15142FBC(void *, s32, s32, u8 *);
-extern u8 D_800BE9C0;
 extern u8 D_800DDE80[];
 
 void *func_15176DF0(u32 *gdl, Game174BF0Actor *state, s16 arg2) {
@@ -863,7 +861,6 @@ typedef struct Game1770C8Packet {
 void func_150A7790(void *, s32);
 void func_150A8050(void *, f32, f32, f32);
 s32 func_1510AEE0(f32 *, f32, f32, f32, f32, f32, f32, f32, f32 *, f32 *);
-extern u8 D_800BE9C0;
 extern u8 D_800DDE80[];
 
 void *func_151770C8(u32 *gdl, u8 *arg1, s16 arg2) {

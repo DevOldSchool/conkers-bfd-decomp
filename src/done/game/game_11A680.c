@@ -136,7 +136,6 @@ f32 func_150ED298(struct127 *arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 a
     }
     return result;
 }
-extern struct127 D_800CC2D0[26];
 
 void func_150ED578(void *arg0) {
     u8 var_v0;

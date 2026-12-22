@@ -307,7 +307,6 @@ s32 func_15095A48(s32, void *, f32, f32);
 Gfx *func_1516C934(Gfx *, Game197F20Camera *, u8, u8, u8, u8);
 f32 func_15047C00(f32);
 f32 func_15047D60(f32);
-extern u8 D_800BE9C0;
 
 Gfx *func_1516B6BC(Gfx *arg0, Game197F20Camera *arg1, s16 arg2) {
     Game197F20Sprite sprite;

@@ -29,7 +29,6 @@ void func_15190550(Game1BDA00CallbackState *arg0, void *arg1, u8 arg2) {
     }
 }
 s32 func_1505D024(void *, s32, u16, s32);
-extern struct127 D_800CC2D0[26];
 
 s32 func_151905BC(u8 *arg0) {
     s32 temp_v0;

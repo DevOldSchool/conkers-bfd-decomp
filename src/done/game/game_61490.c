@@ -7,8 +7,6 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_internal_call_callback_clusters.md
  */
 
-extern struct127 D_800CC2D0[26];
-
 GameCommand *func_150341BC(GameCommand *, s32);
 GameCommand *func_15034340(GameCommand *, s32);
 GameCommand *func_150343B0(GameCommand *, s32);

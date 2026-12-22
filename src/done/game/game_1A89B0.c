@@ -240,7 +240,7 @@ f32 func_15047D60(f32);
      (axis != 0 && ((dir == 1 && (i) < D_800DDD20 && D_800DDD18[i].unk4 < maxZ) || \
                     (dir == -1 && (i) >= 0 && minZ < D_800DDD18[i].unk4))))
 #define RECORDS ((Game1A89B0ActiveRecord *)&D_800DDA90)
-#define VTX ((Vtx *)D_800DDD10[D_800BE9C0])
+#define VTX(buffer) ((Vtx *)D_800DDD10[buffer])
 void func_1517BBAC(s32 x, s32 y, s32 z, s32 radius, f32 angle, s32 camX, s32 camY, s32 camZ) {
     s32 i;
     s32 low;
@@ -385,7 +385,7 @@ void func_1517BBAC(s32 x, s32 y, s32 z, s32 radius, f32 angle, s32 camX, s32 cam
                     RECORDS[slot].active = 1;
                     func_100043B4((void *)D_800DD478[slot * 26], 4);
                 }
-                v = &VTX[count << 2];
+                v = &VTX(D_800BE9C0)[count << 2];
                 level = D_800DDC90[D_800DDD18[i].unk7];
                 if (level < 0) {
                     level = 0;
@@ -441,8 +441,8 @@ void func_1517BBAC(s32 x, s32 y, s32 z, s32 radius, f32 angle, s32 camX, s32 cam
                 }
                 v++;
                 v->v.flag = D_800DDBF0[slot];
-                VTX[(count << 2) + 1].v.tc[0] = VTX[(count << 2) + 2].v.tc[0] = D_800DDB80[slot][0];
-                VTX[(count << 2) + 2].v.tc[1] = VTX[(count << 2) + 3].v.tc[1] = D_800DDB80[slot][1];
+                VTX(D_800BE9C0)[(count << 2) + 1].v.tc[0] = VTX(D_800BE9C0)[(count << 2) + 2].v.tc[0] = D_800DDB80[slot][0];
+                VTX(D_800BE9C0)[(count << 2) + 2].v.tc[1] = VTX(D_800BE9C0)[(count << 2) + 3].v.tc[1] = D_800DDB80[slot][1];
                 count++;
             }
         }
@@ -500,30 +500,30 @@ void func_1517BBAC(s32 x, s32 y, s32 z, s32 radius, f32 angle, s32 camX, s32 cam
         // RULE-EXCEPTION: variable reuse (maintainer ruling 2026-12-22, MATCH-PENDING): count holds the loop counter, then
         // the vertex frame number; the ROM loads it into count's register, lhu $s2,6($v0) at 0x1517CCB0; every other
         // variable tried scores at least 15 more.
-        count = VTX[i].v.flag;
+        count = VTX(D_800BE9C0)[i].v.flag;
         if (count % 26 == 0 && D_800DDBC0[count / 26] == 0) {
-            func_15170500(VTX[i].v.ob[0], VTX[i].v.ob[1] + 0x44, VTX[i].v.ob[2], 0, 1, 0xFF, 0);
+            func_15170500(VTX(D_800BE9C0)[i].v.ob[0], VTX(D_800BE9C0)[i].v.ob[1] + 0x44, VTX(D_800BE9C0)[i].v.ob[2], 0, 1, 0xFF, 0);
         }
     }
     angle *= 0.01745329238f;
     cosv = func_15047C00(angle) * 128.0f;
     sinv = func_15047D60(angle);
     for (i = 0; i < D_800DDD58; i++) {
-        width = VTX[(i << 2) + 2].v.flag;
-        x = VTX[i << 2].v.ob[0];
-        height = VTX[(i << 2) + 3].v.flag * 4;
-        y = VTX[i << 2].v.ob[1];
-        z = VTX[i << 2].v.ob[2];
+        width = VTX(D_800BE9C0)[(i << 2) + 2].v.flag;
+        x = VTX(D_800BE9C0)[i << 2].v.ob[0];
+        height = VTX(D_800BE9C0)[(i << 2) + 3].v.flag * 4;
+        y = VTX(D_800BE9C0)[i << 2].v.ob[1];
+        z = VTX(D_800BE9C0)[i << 2].v.ob[2];
         dx = (width * cosv) >> 5;
         dz = (width * (s16)(sinv * 128.0f)) >> 5;
-        VTX[i << 2].v.ob[0] = VTX[(i << 2) + 3].v.ob[0] = x + dx;
-        VTX[i << 2].v.ob[1] = VTX[(i << 2) + 1].v.ob[1] = y;
-        VTX[i << 2].v.ob[2] = VTX[(i << 2) + 3].v.ob[2] = z - dz;
-        VTX[(i << 2) + 1].v.ob[0] = VTX[(i << 2) + 2].v.ob[0] = x - dx;
-        VTX[(i << 2) + 2].v.ob[1] = VTX[(i << 2) + 3].v.ob[1] = y + height;
-        VTX[(i << 2) + 1].v.ob[2] = VTX[(i << 2) + 2].v.ob[2] = z + dz;
-        VTX[i << 2].v.tc[0] = VTX[i << 2].v.tc[1] = 0;
-        VTX[(i << 2) + 1].v.tc[1] = VTX[(i << 2) + 3].v.tc[0] = 0;
+        VTX(D_800BE9C0)[i << 2].v.ob[0] = VTX(D_800BE9C0)[(i << 2) + 3].v.ob[0] = x + dx;
+        VTX(D_800BE9C0)[i << 2].v.ob[1] = VTX(D_800BE9C0)[(i << 2) + 1].v.ob[1] = y;
+        VTX(D_800BE9C0)[i << 2].v.ob[2] = VTX(D_800BE9C0)[(i << 2) + 3].v.ob[2] = z - dz;
+        VTX(D_800BE9C0)[(i << 2) + 1].v.ob[0] = VTX(D_800BE9C0)[(i << 2) + 2].v.ob[0] = x - dx;
+        VTX(D_800BE9C0)[(i << 2) + 2].v.ob[1] = VTX(D_800BE9C0)[(i << 2) + 3].v.ob[1] = y + height;
+        VTX(D_800BE9C0)[(i << 2) + 1].v.ob[2] = VTX(D_800BE9C0)[(i << 2) + 2].v.ob[2] = z + dz;
+        VTX(D_800BE9C0)[i << 2].v.tc[0] = VTX(D_800BE9C0)[i << 2].v.tc[1] = 0;
+        VTX(D_800BE9C0)[(i << 2) + 1].v.tc[1] = VTX(D_800BE9C0)[(i << 2) + 3].v.tc[0] = 0;
     }
     D_800DD470[0] = 0;
 }

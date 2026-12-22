@@ -57,7 +57,6 @@ f32 func_15047D60(f32);
 f32 func_150484A0(f32, f32);
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
-extern u8 D_800BE9C0;
 extern Game1A48C0Effect *D_800DD410[];
 
 /* Register a vertex effect on an object and precompute its per-vertex weights. */

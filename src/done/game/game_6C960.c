@@ -30,7 +30,6 @@ void func_1502D824(void *, void *, s32);
 void func_150A81D0(s32 *, s32, void *, s32, s32, s16 *, s32, s32);
 void func_150A9984(void *, u16);
 void func_1507BDB0(s32, f32, void *, s32);
-extern u8 D_800BE9C0;
 
 typedef struct {
     s32 handle;

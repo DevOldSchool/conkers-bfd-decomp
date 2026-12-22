@@ -34,8 +34,6 @@ typedef struct GameA9820Owner {
     f32 field_960;
 } GameA9820Owner;
 
-extern struct127 D_800CC2D0[26];
-
 void func_1507C3E0(struct127 *, s16 *, s16 *, s16 *);
 
 void func_1507C370(void) {

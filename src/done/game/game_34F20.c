@@ -124,7 +124,6 @@ void func_15085710(s16, s16, s32);
 void func_150A11C4(void *);
 void func_151E81EC(void);
 extern void *D_800B0DF0;
-extern struct127 D_800CC2D0[26];
 extern struct Game1CA420Effect *D_800E0920;
 
 void func_15007B3C(void) {

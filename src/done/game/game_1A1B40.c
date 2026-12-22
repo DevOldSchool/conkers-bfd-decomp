@@ -21,7 +21,6 @@ typedef struct Game1A1B40Effect {
 f32 func_15047D60(f32);
 f32 func_15047C00(f32);
 extern s32 D_8008CA4C;
-extern struct127 D_800CC2D0[26];
 
 void func_15174690(s32 arg0, s32 arg1, s32 arg2, u32 arg3, s32 arg4, s32 arg5, s32 arg6, u8 arg7, s32 arg8) {
     f32 angle;

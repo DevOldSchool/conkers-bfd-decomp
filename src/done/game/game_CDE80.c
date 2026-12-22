@@ -8,9 +8,7 @@
  */
 
 s32 func_150A1DA0(struct127 *, struct178 *, s32);
-extern struct178 *D_800D3098;
 extern s32 D_800DBFF0;
-extern struct127 D_800CC2D0[26];
 s32 func_1000E46C(s32, s32, s32, s32);
 void func_1000FC18(s32, s16, s16, s16, s32);
 void func_150A23E4(struct178 *);
@@ -27,67 +25,66 @@ typedef struct GameCDE80Listener {
 } GameCDE80Listener;
 
 // ZONE is the zone the loop's index selects (it reads index from the enclosing scope)
-#define ZONE (&D_800D3098[index])
 void func_150A09D0(s32 arg0) {
     u32 index;
     s32 remaining;
 
     for (index = 0; index < D_800D3094; index++) {
-        switch (ZONE->unk_15 >> 2) {
+        switch (D_800D3098[index].unk_15 >> 2) {
         case 2:
-            if (ZONE->unk_20 == 1) {
-                ZONE->unk_20 ^= 3;
-            } else if (ZONE->unk_20 == 2) {
-                func_1000FC18((ZONE->unk_1C.w >> 16) & 0xFFFF, ZONE->unk0, ZONE->unk_2, ZONE->unk4, ZONE->unk_18.w);
-                ZONE->unk_20 = 0;
+            if (D_800D3098[index].unk_20 == 1) {
+                D_800D3098[index].unk_20 ^= 3;
+            } else if (D_800D3098[index].unk_20 == 2) {
+                func_1000FC18((D_800D3098[index].unk_1C.w >> 16) & 0xFFFF, D_800D3098[index].unk0, D_800D3098[index].unk_2, D_800D3098[index].unk4, D_800D3098[index].unk_18.w);
+                D_800D3098[index].unk_20 = 0;
             }
-            if (D_800C35EA[0] == 1 && func_150A1DA0(D_800CC2D0, ZONE, 0) == 0) {
-                func_150A23E4(ZONE);
+            if (D_800C35EA[0] == 1 && func_150A1DA0(D_800CC2D0, (&D_800D3098[index]), 0) == 0) {
+                func_150A23E4((&D_800D3098[index]));
             }
             break;
         case 7:
-            if ((ZONE->unk_15 & 3) == 3) {
-                ZONE->unk_20 = 0;
-            } else if (ZONE->unk_20 == 1) {
-                ZONE->unk_20 = 2;
-            } else if (ZONE->unk_20 == 2 && func_1000E46C(ZONE->unk_17, 0, ZONE->unk_18.w, 0) != 0) {
-                if (func_1000E46C(ZONE->unk_17, 100, ZONE->unk_1C.w, 0) != 0) {
-                    ZONE->unk_20 = 0;
+            if ((D_800D3098[index].unk_15 & 3) == 3) {
+                D_800D3098[index].unk_20 = 0;
+            } else if (D_800D3098[index].unk_20 == 1) {
+                D_800D3098[index].unk_20 = 2;
+            } else if (D_800D3098[index].unk_20 == 2 && func_1000E46C(D_800D3098[index].unk_17, 0, D_800D3098[index].unk_18.w, 0) != 0) {
+                if (func_1000E46C(D_800D3098[index].unk_17, 100, D_800D3098[index].unk_1C.w, 0) != 0) {
+                    D_800D3098[index].unk_20 = 0;
                 }
             }
             break;
         case 4:
-            if (ZONE->unk_17 != 9) {
-                remaining = ZONE->unk_1C.w & 0xFF;
+            if (D_800D3098[index].unk_17 != 9) {
+                remaining = D_800D3098[index].unk_1C.w & 0xFF;
                 if (remaining != 0) {
-                    if (ZONE->unk_14 == 0) {
+                    if (D_800D3098[index].unk_14 == 0) {
                         remaining--;
                     } else {
                         remaining = 0;
                     }
-                    ZONE->unk_1C.w = (ZONE->unk_1C.w & ~0xFF) | remaining;
+                    D_800D3098[index].unk_1C.w = (D_800D3098[index].unk_1C.w & ~0xFF) | remaining;
                     if (remaining == 0) {
                         // RULE-EXCEPTION: once-used local, packed holds the reloaded word (0x150A0BD4 lw $v1,0x1C($v0)); inline and an unused declaration score 275; a function-scope copy or reusing remaining as (u32) also score 0 (plain s32 reuse 200)
-                        u32 packed = ZONE->unk_1C.w;
+                        u32 packed = D_800D3098[index].unk_1C.w;
 
                         D_800DDF5C[(packed >> 8) & 0xFF] = 0;
-                        ZONE->unk_1C.w &= 0xFFFF0000;
+                        D_800D3098[index].unk_1C.w &= 0xFFFF0000;
                     }
                 }
             }
             /* fallthrough */
         case 0:
-            if (ZONE->unk_17 == 12 && ZONE->unk_14 == 0) {
+            if (D_800D3098[index].unk_17 == 12 && D_800D3098[index].unk_14 == 0) {
                 s32 actorIndex;
 
                 for (actorIndex = 0; actorIndex <= D_80082FA0; actorIndex++) {
                     GameCDE80Listener *actor = (GameCDE80Listener *)(D_800DBFF0 + actorIndex * 0x9A0);
 
-                    actor->unk_93C = ZONE->unk0;
-                    actor->unk_940 = ZONE->unk_2;
-                    actor->unk_944 = ZONE->unk4;
-                    actor->unk_938 = ZONE->unk_6;
-                    actor->unk_949 = ZONE->unk_18.w;
+                    actor->unk_93C = D_800D3098[index].unk0;
+                    actor->unk_940 = D_800D3098[index].unk_2;
+                    actor->unk_944 = D_800D3098[index].unk4;
+                    actor->unk_938 = D_800D3098[index].unk_6;
+                    actor->unk_949 = D_800D3098[index].unk_18.w;
                     actor->unk_948 = 1;
                 }
             }
@@ -95,7 +92,6 @@ void func_150A09D0(s32 arg0) {
         }
     }
 }
-#undef ZONE
 
 f32 func_150AD780(f32);                             /* extern */
 f32 func_150AD78C(f32);                             /* extern */
@@ -111,8 +107,6 @@ void func_150A0D14(struct178 *arg0) {
     arg0->unk_30 = func_150AD780(temp_fs0);
 }
 typedef struct { s32 active; u8 model, kind; } GameCDE80ActorHeader;
-extern struct127 D_800CC2D0[26];
-extern struct178 *D_800D3098;
 s32 func_150AD9A0(s32, s32, s32);
 void func_15035808(s32, s32, f32, f32, f32, f32, f32, f32, f32, f32);
 
@@ -245,7 +239,6 @@ void func_1512D560(void *, s32, void *);
 void func_151AE06C(struct127 *, void *);
 
 void func_150A25D4(struct178 *, struct127 *, s32, s64);
-#define ZONE (&D_800D3098[i])
 void func_150A11C4(struct127 *arg0) {
     u32 i;
     u32 base;
@@ -366,16 +359,16 @@ void func_150A11C4(struct127 *arg0) {
             }
         }
         if (bits & 1) {
-            if (func_150A1DA0(arg0, ZONE, 0) == 0) {
-                switch (ZONE->unk_15 >> 2) {
+            if (func_150A1DA0(arg0, (&D_800D3098[i]), 0) == 0) {
+                switch (D_800D3098[i].unk_15 >> 2) {
                 case 0:
-                    if (camera != NULL && ZONE->unk_17 != 12) {
-                        func_1512D560(camera, 1, ZONE);
+                    if (camera != NULL && D_800D3098[i].unk_17 != 12) {
+                        func_1512D560(camera, 1, (&D_800D3098[i]));
                         camera->zone = i;
                     }
                     break;
                 case 1:
-                    switch (ZONE->unk_17) {
+                    switch (D_800D3098[i].unk_17) {
                     case 0:
                         arg0->unkF8 &= ~4;
                         break;
@@ -383,7 +376,7 @@ void func_150A11C4(struct127 *arg0) {
                         arg0->unkF8 &= ~2;
                         break;
                     case 2:
-                        arg0->unk120 = ZONE->unk_2 + ZONE->unk_8;
+                        arg0->unk120 = D_800D3098[i].unk_2 + D_800D3098[i].unk_8;
                         break;
                     case 3:
                         arg0->unkF8 |= 2;
@@ -397,9 +390,9 @@ void func_150A11C4(struct127 *arg0) {
                             (rider->unk11A == 0 || D_800BE9F0 == 6) && arg0->unk44 > 8.0f) {
                             f32 height;
 
-                            height = ZONE->unk_2 + ZONE->unk_8;
+                            height = D_800D3098[i].unk_2 + D_800D3098[i].unk_8;
                             flip = 0;
-                            angle = ZONE->unk_10 * 182.04445f;
+                            angle = D_800D3098[i].unk_10 * 182.04445f;
                             angle -= rider->angle;
                             if (height < arg0->y_position + 250.0f && arg0->unk28 == 0.0f) {
                                 angle -= 0x8000;
@@ -410,7 +403,7 @@ void func_150A11C4(struct127 *arg0) {
                                 ((GameCDE80Rider *)arg0->unk31C)->unk96 = 0;
                                 arg0->disable_jump = 0x12;
                                 ((GameCDE80Rider *)arg0->unk31C)->zone = i + 1;
-                                if (ZONE->unk_18.w != 0) {
+                                if (D_800D3098[i].unk_18.w != 0) {
                                     rider = (GameCDE80Rider *)arg0->unk31C;
                                     rider->zone |= 0x80;
                                 }
@@ -424,7 +417,7 @@ void func_150A11C4(struct127 *arg0) {
                         arg0->unkF4 |= 0x100000;
                         break;
                     case 8:
-                        if (ZONE->unk_18.w != 0) {
+                        if (D_800D3098[i].unk_18.w != 0) {
                             D_800DF0E1 |= 1 << slotIndex;
                         } else {
                             D_800DF0E0 |= 1 << slotIndex;
@@ -436,34 +429,34 @@ void func_150A11C4(struct127 *arg0) {
                     }
                     break;
                 case 2:
-                    func_150A23E4(ZONE);
+                    func_150A23E4((&D_800D3098[i]));
                     break;
                 case 7:
-                    if (ZONE->unk_20 == 0) {
-                        if (func_1000E46C(ZONE->unk_17, 100, ZONE->unk_18.w, 0) != 0) {
-                            if (func_1000E46C(ZONE->unk_17, 0, ZONE->unk_1C.w, 0) != 0) {
-                                ZONE->unk_20 = 1;
+                    if (D_800D3098[i].unk_20 == 0) {
+                        if (func_1000E46C(D_800D3098[i].unk_17, 100, D_800D3098[i].unk_18.w, 0) != 0) {
+                            if (func_1000E46C(D_800D3098[i].unk_17, 0, D_800D3098[i].unk_1C.w, 0) != 0) {
+                                D_800D3098[i].unk_20 = 1;
                             }
                         }
                     } else {
-                        ZONE->unk_20 = 1;
+                        D_800D3098[i].unk_20 = 1;
                     }
                     break;
                 case 14:
                     if (slot != 0xFF && !(prevBits & 1)) {
-                        func_1000D96C(ZONE->unk_17, ZONE->unk_18.w, ZONE->unk_1C.w & 0xFF);
-                        if (ZONE->unk_17) {
-                            func_1000E46C(ZONE->unk_17, 0, ZONE->unk_20 & 0xFFFF, 0);
+                        func_1000D96C(D_800D3098[i].unk_17, D_800D3098[i].unk_18.w, D_800D3098[i].unk_1C.w & 0xFF);
+                        if (D_800D3098[i].unk_17) {
+                            func_1000E46C(D_800D3098[i].unk_17, 0, D_800D3098[i].unk_20 & 0xFFFF, 0);
                         }
                     }
                     break;
                 case 25:
-                    if (ZONE->unk_17 == 0) {
-                        D_80041FD8 = ZONE->unk_18.w;
+                    if (D_800D3098[i].unk_17 == 0) {
+                        D_80041FD8 = D_800D3098[i].unk_18.w;
                     }
                     break;
                 case 4:
-                    func_150A24C0(ZONE, slot);
+                    func_150A24C0((&D_800D3098[i]), slot);
                     break;
                 case 8:
                     func_10023720();
@@ -473,34 +466,34 @@ void func_150A11C4(struct127 *arg0) {
                         // RULE-EXCEPTION: block-scoped local; without this block the constant 0xFF is loaded above the
                         // branch at 0x150A1BDC, but the ROM loads it below (0x150A1BE8) and leaves the delay slot at
                         // 0x150A1BF8 empty. The compare below reloads the zone table (0x150A1BC8). The table comes first in the
-                        // address sum at 0x150A1BB8 (addu $v0,$t5,$s0); ZONE here puts the index first and swaps the operands
+                        // address sum at 0x150A1BB8 (addu $v0,$t5,$s0); (&D_800D3098[i]) here puts the index first and swaps the operands
                         struct178 *zone = &D_800D3098[0] + i;
 
                         func_15172E7C(arg0, zone->unk_17, zone->unk_18.w);
-                        if (D_800BE9F0 != ZONE->unk_17) {
+                        if (D_800BE9F0 != D_800D3098[i].unk_17) {
                             arg0->immune = 0xFF;
                             arg0->unk1CC = arg0->y_position;
                         }
                     }
                     break;
                 case 11:
-                    func_15080500(arg0, ZONE, 1, ZONE->unk_17, ZONE->unk_18.w);
+                    func_15080500(arg0, (&D_800D3098[i]), 1, D_800D3098[i].unk_17, D_800D3098[i].unk_18.w);
                     break;
                 case 12:
-                    func_150A25D4(ZONE, arg0, slot, prevBits);
+                    func_150A25D4((&D_800D3098[i]), arg0, slot, prevBits);
                     break;
                 case 3:
-                    if (ZONE->unk_17 == 5) {
-                        func_151AE06C(arg0, ZONE);
+                    if (D_800D3098[i].unk_17 == 5) {
+                        func_151AE06C(arg0, (&D_800D3098[i]));
                     }
                     break;
                 case 13:
                     if (slot != 0xFF && !(prevBits & 1) && D_800E0B94 == 0 && arg0->health != 0 && D_800C35EA[0] == 0) {
-                        if (ZONE->unk_17 == 0) {
-                            ZONE->unk_14 = 1;
+                        if (D_800D3098[i].unk_17 == 0) {
+                            D_800D3098[i].unk_14 = 1;
                         }
-                        func_1501D348(D_800BE9F0, ZONE->unk_18.w, 0, 0, 0);
-                        ZONE->unk_1C.w++;
+                        func_1501D348(D_800BE9F0, D_800D3098[i].unk_18.w, 0, 0, 0);
+                        D_800D3098[i].unk_1C.w++;
                     }
                     break;
                 }
@@ -513,7 +506,6 @@ void func_150A11C4(struct127 *arg0) {
         prevBits = func_10026800(prevBits, 1);
     }
 }
-#undef ZONE
 
 s32 func_150AD960(s32, s32, s32, s32);
 f32 fabsf(f32);
@@ -753,7 +745,6 @@ void func_150A25D4(struct178 *event, struct127 *actor, s32 slot, s64 prevBits) {
     }
 }
 s32 func_150A1DA0();
-extern struct178 *D_800D3098;
 
 void func_150A278C(void *arg0) {
     u32 index;
@@ -803,7 +794,6 @@ void func_150A2940(s32 arg0, s32 arg1, s32 arg2) {
     }
 }
 u64 func_10026800(u64, u64);
-extern struct127 D_800CC2D0[26];
 
 s32 func_150A29C8(u32 arg0, u32 arg1) {
     arg1 &= 0xFFF;
@@ -935,7 +925,6 @@ s32 func_150A2E4C(struct178 *zone, f32 x, f32 y, f32 z) {
 }
 
 s32 func_150A2E4C(struct178 *, f32, f32, f32);
-extern struct127 D_800CC2D0[26];
 
 s32 func_150A2EE4(s32 arg0, s32 arg1) {
     struct127 *actor;
@@ -1025,7 +1014,6 @@ s32 func_150A32B4(struct178 *arg0, s32 arg1, s32 arg2, s32 arg3) {
     }
     return 0;
 }
-extern struct178 *D_800D3098;
 
 void func_150A3330(s32 arg0, s32 *arg1, s32 *arg2, s32 *arg3, s32 *arg4) {
     *arg1 = D_800D3098[arg0].unk_17;

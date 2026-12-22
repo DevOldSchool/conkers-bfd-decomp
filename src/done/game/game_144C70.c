@@ -258,7 +258,6 @@ void func_15117DA4(u8 *arg0, f32 arg1, f32 arg2, f32 arg3,
 }
 void func_15060A30(s32, void *);
 void func_15114D24(void *, s32, s32, s16, s32, s32);
-extern struct127 D_800CC2D0[26];
 
 void func_15117F3C(Game144C70MotionState *arg0) {
     f32 open;
@@ -998,7 +997,6 @@ void func_151196D4(Game144C70VertexState *arg0) {
 }
 s32 func_151EF610(void);
 struct127 *func_1505EFD0(s32);
-extern u8 D_800BE9C0;
 
 void func_15119938(Game144C70VertexState *arg0) {
     f32 dist;

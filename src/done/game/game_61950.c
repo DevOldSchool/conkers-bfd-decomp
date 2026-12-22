@@ -11,7 +11,6 @@ typedef struct Game61950Matrix {
     f32 values[16];
 } Game61950Matrix;
 
-extern struct127 D_800CC2D0[26];
 void func_1503B9BC(void);
 
 s16 *func_150344A0(s16 *arg0, s32 arg1) {

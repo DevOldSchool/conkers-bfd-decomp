@@ -3636,7 +3636,6 @@ extern s8 D_800E0AAA;
 extern s8 D_800E0BB0;
 extern s8 D_800E0C20;
 
-#define ACTORS D_800CC2D0
 
 s32 func_151E565C(void) {
     s32 i;
@@ -3709,9 +3708,9 @@ s32 func_151E565C(void) {
                                 if (score < other) {
                                     D_800E0AC0[i]++;
                                 } else if (score == other) {
-                                    if (((Game20F9A0ActorState *)ACTORS[j].unk31C)->unk_1AA < ((Game20F9A0ActorState *)ACTORS[i].unk31C)->unk_1AA) {
+                                    if (((Game20F9A0ActorState *)D_800CC2D0[j].unk31C)->unk_1AA < ((Game20F9A0ActorState *)D_800CC2D0[i].unk31C)->unk_1AA) {
                                         D_800E0AC0[i]++;
-                                    } else if (((Game20F9A0ActorState *)ACTORS[i].unk31C)->unk_1AA == ((Game20F9A0ActorState *)ACTORS[j].unk31C)->unk_1AA && j < i && D_80082FA0 < j) {
+                                    } else if (((Game20F9A0ActorState *)D_800CC2D0[i].unk31C)->unk_1AA == ((Game20F9A0ActorState *)D_800CC2D0[j].unk31C)->unk_1AA && j < i && D_80082FA0 < j) {
                                         D_800E0AC0[i]++;
                                     }
                                 }
@@ -3728,11 +3727,11 @@ s32 func_151E565C(void) {
         totals[i] = 0;
     }
     for (i = 0; i < D_8008FD8C; i++) {
-        team = ACTORS[i].unk_128;
+        team = D_800CC2D0[i].unk_128;
         totals[team] += ((Game20F9A0MenuState *)D_8008FDD4)->unk_46[i];
         totals[team + 4] += func_150859AC(i, 3) * 6 + func_150859AC(i, 4);
         totals[team + 8] = func_150859AC(team, 6);
-        totals[team + 12] += ((Game20F9A0ActorState *)ACTORS[i].unk31C)->unk_1AA;
+        totals[team + 12] += ((Game20F9A0ActorState *)D_800CC2D0[i].unk31C)->unk_1AA;
     }
     category = 8;
     // RULE-EXCEPTION: constant-only local (maintainer ruling 2026-12-22, MATCH-PENDING): the tie-break row is always 0. The ROM
@@ -3799,7 +3798,7 @@ s32 func_151E565C(void) {
     j = 0;
     for (i = 0; i < D_8008FD8C; i++) {
         if (D_80087270[i] != 10) {
-            team = ACTORS[i].unk_128;
+            team = D_800CC2D0[i].unk_128;
             if (!(D_800D18A0 & (1 << i))) {
                 mask |= 1 << team;
             }

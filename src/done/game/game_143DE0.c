@@ -210,7 +210,6 @@ s32 func_10003C40(s32, s32, s32, s32);
 void func_10004514(s32, s32, s32, s32);
 extern Game143DE0RomRange D_8002AAD0[];
 extern Game143DE0MorphAnim D_80089320[];
-extern u8 D_800BE9C0;
 
 void func_15116EA4(Game143DE0Morph *arg0) {
     s32 size;

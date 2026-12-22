@@ -421,7 +421,6 @@ void func_15194B94(s32 arg0, void *arg1, s32 arg2) {
 void func_15145A50(u8 *);
 void func_1507CD64(void *, s32);
 void func_15063B64(void *);
-extern struct127 D_800CC2D0[26];
 
 void func_15194BF0(s32 arg0, void *arg1, s8 *arg2) {
     switch (*((u8 *)arg1 + 4)) {

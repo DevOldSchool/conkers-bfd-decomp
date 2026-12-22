@@ -99,7 +99,6 @@ void func_151152A8(Game142560Actor *arg0) {
     }
 }
 f32 func_15047D60(f32);
-extern struct127 D_800CC2D0[26];
 
 typedef struct Game142560Motion {
     f32 angle_x;

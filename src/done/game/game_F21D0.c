@@ -71,7 +71,6 @@ void *func_10003C40(s32, s32, s32, s32);
 s32 func_1511A410(s8 *, s32 *);
 s32 func_1510D0EC(s32, s32 *, s32, s32);
 void func_1510D874(s32, s32, s32, s32, s32);
-extern u8 D_800BE9C0;
 
 typedef struct GameF21D0Vertex {
     s16 ob[3];

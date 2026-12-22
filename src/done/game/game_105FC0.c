@@ -368,7 +368,6 @@ s32 func_1505D024(void *, s32, u16, s32);
 f32 func_15144528(f32, f32, f32);
 void func_15081690(void *, f32, f32, f32, f32, f32, f32, void *, f32, s32, s32, s32, s8, s32, s32);
 void func_150DA67C(Game105FC0State *, Game105FC0Hit *, Vec3f *);
-extern struct127 D_800CC2D0[26];
 
 s32 func_150D942C(Game105FC0State *arg0) {
     Game105FC0Timer *timer;

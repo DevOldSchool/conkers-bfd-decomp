@@ -65,8 +65,6 @@ void func_15085710(s16, s16, s32);
 void func_150A11C4(void *);
 void func_150A278C(void *);
 extern Game77BE0Config *D_800B0DF0;
-extern struct127 D_800CC2D0[26];
-extern struct127 *D_800D154C;
 extern s32 D_800DBEF4;
 
 void func_1504A730(void) {
@@ -226,8 +224,6 @@ void func_1504A730(void) {
 }
 void func_100226F0(void *, s32);
 void func_150ED578(void *);
-extern struct127 D_800CC2D0[26];
-extern struct127 *D_800D154C;
 
 void func_1504ADD0(void) {
     s32 i;
@@ -524,7 +520,6 @@ void func_1504BA38(void *arg0) {
 }
 void func_1506EBC0(void);
 void func_1507490C(void);
-extern struct127 D_800CC2D0[26];
 
 void func_1504BAF0(void *arg0) {
     s16 temp_v0;
@@ -727,7 +722,6 @@ void func_1504BE2C(Game77BE0State *arg0, u16 *arg1, f32 *arg2, s8 *arg3) {
 }
 
 void func_1507F640(void);
-extern struct127 *D_800D154C;
 
 s32 func_1504C078(void) {
     void *temp_v0;

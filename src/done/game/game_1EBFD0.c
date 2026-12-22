@@ -9,7 +9,6 @@
 
 /* Call context: func_150A8050: unique active project prototype */
 void func_150A8050(void *, f32, f32, f32);
-extern u8 D_800BE9C0;
 
 s32 func_151BEB20(u8 *arg0) {
     f32 scale;
@@ -67,7 +66,6 @@ void func_10010F30(s32, s32, s32, s32, s32);
 void func_151BF340(u8, s32);
 void func_151BF0C8(f32 *);
 void *func_151BEEE0(f32, f32 *, s32, u8, u8, u8, s32, u8, s32);
-extern struct127 D_800CC2D0[26];
 
 s32 func_151BECB8(Game1EBFD0Owner *arg0) {
     s32 ready;

@@ -297,7 +297,6 @@ void func_1511B51C(Game1483E0Rotation *arg0) {
 
 f32 func_15047C00(f32);
 f32 func_15047D60(f32);
-extern u8 D_800BE9C0;
 
 typedef struct Game1483E0RotateVertex {
     s16 x, y, z;
@@ -420,7 +419,6 @@ typedef struct Game1483E0State {
 } Game1483E0State;
 
 void *func_10003C40(s32, s32, s32, s32);
-extern u8 D_800BE9C0;
 
 void func_1511BB04(Game1483E0State *arg0, f32 arg1, f32 arg2,
                    f32 arg3, f32 arg4) {
@@ -505,8 +503,6 @@ typedef struct Game1483E0SwayRider {
     u8 unk_085[0x12A];
     s8 unk_1AF;
 } Game1483E0SwayRider;
-
-extern struct127 D_800CC2D0[26];
 
 typedef struct Game1483E0LiftPlayer {
     u8 unk_000[0x3D0];
@@ -883,7 +879,6 @@ typedef struct Game1483E0Flame {
 
 void *func_10003C40(s32, s32, s32, s32);
 void func_15094AB8(void *, void *, s32, f32, s32, s32);
-extern u8 D_800BE9C0;
 
 void func_1511CB44(Game1483E0Flame *arg0) {
     Game1483E0Vertex *dst;
@@ -1246,7 +1241,6 @@ typedef struct Game1483E0Mesh {
 } Game1483E0Mesh;
 void *func_10003C40(s32, s32, s32, s32);
 void func_15094AB8(void *, void *, s32, f32, s32, s32);
-extern u8 D_800BE9C0;
 
 void func_1511D9E4(Game1483E0Mesh *arg0) {
     Game1483E0Texcoord *coords;

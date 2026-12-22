@@ -25,8 +25,6 @@ typedef struct GameA9260Anim {
 } GameA9260Anim;
 
 f32 func_1506AD30(void *, f32, u8);
-extern struct127 *D_800D154C;
-extern struct127 D_800CC2D0[26];
 
 void func_1507BDB0(GameA9260Anim *arg0, f32 arg1, struct127 *arg2, s32 arg3) {
     f32 time;

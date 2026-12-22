@@ -1,5 +1,6 @@
 #include "types.h"
 #include "game_functions.h"
+#include "globals.h"
 
 /*
  * Reviewed source unit: src/game/game_1227F0.c
@@ -12,7 +13,6 @@ typedef struct Game1227F0Indices {
 
 void func_151C970C(s32, void *);
 extern Game1227F0Indices D_800A1AB0;
-extern struct178 *D_800D3098;
 
 void func_150F5340(void) {
     u8 var_s0;

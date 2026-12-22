@@ -128,7 +128,6 @@ void func_1510B51C(void) {
 void func_150A7790(void *, s32);
 void func_15047F00(void *, void *, f32, f32, f32, f32, f32);
 extern s32 D_800BE628;
-extern u8 D_800BE9C0;
 
 void func_1510B5F8(s32 arg0, void *arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, f32 arg6) {
     func_15047F00((u8 *)D_800BE628 + arg0 * 0x180 + 0xBC, arg1, arg2, arg3, arg4, arg5, arg6);

@@ -201,7 +201,6 @@ void func_150A7960(void *, f32, f32, f32, f32 *, f32 *, f32 *);
 void func_1510F800(s32);
 s32 func_151EF610(void);
 void func_1511490C(void *, void *);
-extern u8 D_800BE9C0;
 typedef struct GameE4928Surface {
     s32 height;
     u32 *vertexOffsets;

@@ -332,7 +332,6 @@ void func_15141F78(u8 arg0, void *arg1, f32 arg2, u8 arg3,
                    *(f32 *)arg4, *(f32 *)arg1, *(f32 *)((u8 *)arg4 + 8),
                    scale, scale, arg3, arg5 == 2 ? 1 : 0, 3, 1, 0, 0xFF, 1);
 }
-extern struct127 D_800CC2D0[26];
 u32 func_150A2AEC(u32, s32, s32 *, s32);
 
 s32 func_151420F8(s32 arg0) {
@@ -948,7 +947,6 @@ void func_15143874(s16 arg0, f32 arg1, f32 *arg2, f32 *arg3) {
     *arg2 = arg1 * cosine;
     *arg3 = arg1 * sp1C;
 }
-extern struct178 *D_800D3098;
 
 void func_15143D18(s32 *, s32 *, s32, s32);
 
@@ -2259,7 +2257,6 @@ s32 func_15146078(f32 *direction, Vec3f *first,
 s32 func_1515D914(s32, s32, s32, s32, s32, s32, s32, s32,
                    s32, void *, s32, s32, s32, s32);
 s32 func_1515E544(s32, s32, u8, u8, void *);
-extern u8 D_800BE9C0;
 
 s32 func_151462C8(s32 arg0, u8 *arg1, u8 arg2, u8 *arg3,
                    u8 arg4, s16 arg5, f32 *arg6, u8 arg7, s32 arg8) {
@@ -2347,7 +2344,6 @@ typedef struct Game16EE20TransformNode {
 s32 func_15031070(void *, void *, s32 *, s32 *);
 void *func_1503195C(void *, s32, s32);
 void func_15145EA4(f32 **, f32 **, s32, s32);
-extern u8 D_800BE9C0;
 
 s32 func_1514654C(u8 *arg0, Game16EE20TransformNode *arg1, s32 arg2,
                    f32 **arg3, f32 **arg4, s32 arg5) {

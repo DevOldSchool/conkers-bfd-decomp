@@ -85,7 +85,6 @@ f32 func_150ADA68(void);
 f32 func_15047C00(f32);
 f32 func_15047D60(f32);
 
-#define PLAYERS D_800CC2D0
 
 s32 func_15084D70(s32 arg0, s32 arg1, s32 arg2, s16 *arg3, f32 *arg4, u8 *arg5, u8 *arg6, s32 *arg7, s32 *arg8, s32 arg9, s32 *arg10) {
     s32 update;
@@ -109,10 +108,10 @@ s32 func_15084D70(s32 arg0, s32 arg1, s32 arg2, s16 *arg3, f32 *arg4, u8 *arg5, 
     }
     if (arg0 != 0xFF) {
         if (arg1 == -1) {
-            arg1 = ((GameB21B0Inner *)PLAYERS[arg0].unk31C)->field_11B;
+            arg1 = ((GameB21B0Inner *)D_800CC2D0[arg0].unk31C)->field_11B;
         }
         if (update != 0) {
-            ((GameB21B0Inner *)PLAYERS[arg0].unk31C)->field_11B = 0;
+            ((GameB21B0Inner *)D_800CC2D0[arg0].unk31C)->field_11B = 0;
         }
     }
     arg1 &= 0xFFF;
@@ -128,8 +127,8 @@ s32 func_15084D70(s32 arg0, s32 arg1, s32 arg2, s16 *arg3, f32 *arg4, u8 *arg5, 
             f32 r;
             u8 candidates[24];
 
-            team = PLAYERS[arg0].unk_128;
-            inner = (GameB21B0Inner *)PLAYERS[arg0].unk31C;
+            team = D_800CC2D0[arg0].unk_128;
+            inner = (GameB21B0Inner *)D_800CC2D0[arg0].unk31C;
             count = 0;
             best = 0;
             if (team == 0) {
@@ -148,9 +147,9 @@ s32 func_15084D70(s32 arg0, s32 arg1, s32 arg2, s16 *arg3, f32 *arg4, u8 *arg5, 
                 if (cur != candidates[j]) {
                     minDist = D_8009D960;
                     for (player = 0; player < D_8008FD8C; player++) {
-                        if (team != PLAYERS[player].unk_128) {
-                            dx = PLAYERS[player].x_position - D_800D212C[candidates[j]].x;
-                            dz = PLAYERS[player].z_position - D_800D212C[candidates[j]].z;
+                        if (team != D_800CC2D0[player].unk_128) {
+                            dx = D_800CC2D0[player].x_position - D_800D212C[candidates[j]].x;
+                            dz = D_800CC2D0[player].z_position - D_800D212C[candidates[j]].z;
                             dx = dx * dx + dz * dz;
                             if (dx < minDist) {
                                 minDist = dx;
@@ -165,7 +164,7 @@ s32 func_15084D70(s32 arg0, s32 arg1, s32 arg2, s16 *arg3, f32 *arg4, u8 *arg5, 
                     }
                 }
             }
-            inner = (GameB21B0Inner *)PLAYERS[arg0].unk31C;
+            inner = (GameB21B0Inner *)D_800CC2D0[arg0].unk31C;
             if (D_8008FDD4->unk_42 != 0 || D_800E0BE3 == 0) {
                 arg1 = candidates[best];
             }
@@ -215,7 +214,7 @@ s32 func_15084D70(s32 arg0, s32 arg1, s32 arg2, s16 *arg3, f32 *arg4, u8 *arg5, 
             arg3[2] += offset;
         }
         if (arg0 != 0xFF && update != 0) {
-            ((GameB21B0Inner *)PLAYERS[arg0].unk31C)->field_11B = arg1;
+            ((GameB21B0Inner *)D_800CC2D0[arg0].unk31C)->field_11B = arg1;
         }
         return 0;
     }
@@ -254,7 +253,7 @@ void func_15085430(struct127 *arg0, s32 arg1, s32 arg2) {
     previous = D_800D154C;
     previousIndex = D_800C3E78;
     D_800D154C = arg0;
-    D_800C3E78 = arg0 - PLAYERS;
+    D_800C3E78 = arg0 - D_800CC2D0;
     func_1506AD30(arg0, 800.0f, 1);
     D_800D154C = previous;
     D_800C3E78 = previousIndex;
@@ -287,7 +286,7 @@ void func_15085430(struct127 *arg0, s32 arg1, s32 arg2) {
     if (arg0->unk127 != 0xFF) {
         ((GameB21B0Inner *)arg0->unk31C)->unk_23 = group;
         if (D_800BE616 != 0 && D_800D18A8 != 0) {
-            func_1505D6F0((u8 *)arg0, arg0 - PLAYERS);
+            func_1505D6F0((u8 *)arg0, arg0 - D_800CC2D0);
         }
         if (arg0->unk31C->unk78 == 0 && arg0->unk31C->unk19B != 4 && arg0->unk31C->unk19B != 7) {
             arg0->unk83 = 0;

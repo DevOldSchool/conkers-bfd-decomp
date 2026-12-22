@@ -9,7 +9,6 @@
 
 f32 func_15144AA8(s32);
 void func_150A8050(void *, f32, f32, f32);
-extern u8 D_800BE9C0;
 
 s32 func_151D6E60(u8 *arg0) {
     f32 scale;

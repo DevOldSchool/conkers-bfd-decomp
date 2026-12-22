@@ -13,7 +13,6 @@ typedef struct Game10CD70Indices {
 } Game10CD70Indices;
 
 extern Game10CD70Indices D_80088984;
-extern struct178 *D_800D3098;
 
 s32 func_150DF8C0(s32 arg0) {
     Game10CD70Indices indices = D_80088984;

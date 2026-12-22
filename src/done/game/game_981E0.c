@@ -546,7 +546,6 @@ typedef struct Game981E0SoundDef {
     u8 unk_5;
 } Game981E0SoundDef;
 
-#define SOUND_ACTOR D_800D154C
 
 /* Quietest fraction of the full volume, reached at zero speed. */
 #define SOUND_MIN_SCALE 0.5f
@@ -563,7 +562,7 @@ void func_1506BF5C(void) {
     Game981E0SoundDef *definition;
 
     sound = D_800D1580 & 0x7FF;
-    type = SOUND_ACTOR->id;
+    type = D_800D154C->id;
     definition = (Game981E0SoundDef *)D_800D1C90[type];
     requestedKind = (u32)D_800D1580 >> 24;
     kind = (definition->unk_4 != 0) ? *D_80086CAC[definition->unk_5] : type;
@@ -590,10 +589,10 @@ void func_1506BF5C(void) {
         if (D_80082FA0 >= 2) {
             return;
         }
-        material = func_1510F8CC(SOUND_ACTOR->unk184);
-        if (material == 12 && SOUND_ACTOR->unkCC > -17.0f) {
+        material = func_1510F8CC(D_800D154C->unk184);
+        if (material == 12 && D_800D154C->unkCC > -17.0f) {
             sound = func_1000F568(156, 2);
-        } else if (D_80099C48 != SOUND_ACTOR->unk118 && SOUND_ACTOR->y_position <= SOUND_ACTOR->unk118) {
+        } else if (D_80099C48 != D_800D154C->unk118 && D_800D154C->y_position <= D_800D154C->unk118) {
             sound = func_10011EB8(8, NULL, sound);
             material = 8;
         } else {
@@ -602,10 +601,10 @@ void func_1506BF5C(void) {
         if (sound == 0) {
             return;
         }
-        if (SOUND_ACTOR->unk31C != NULL) {
-            speed = *(f32 *)SOUND_ACTOR->unk31C;
+        if (D_800D154C->unk31C != NULL) {
+            speed = *(f32 *)D_800D154C->unk31C;
         } else {
-            speed = SOUND_ACTOR->y_velocity;
+            speed = D_800D154C->y_velocity;
         }
         if (material == 12) {
             limit = 10.0f;
@@ -635,7 +634,7 @@ void func_1506BF5C(void) {
         func_10010344((u16)sound, (u8 *)D_800D154C, 32000, 500, 2500);
         return;
     case 0x3800:
-        if (func_1001147C(SOUND_ACTOR->unk8E) != sound) {
+        if (func_1001147C(D_800D154C->unk8E) != sound) {
             func_10010154((u16)sound, (u8 *)D_800D154C, volume, 500, 2500);
             return;
         }
@@ -4092,8 +4091,6 @@ void func_1506AC8C(void *, s32, s32);
 
 extern f32 D_800CC2E4;
 extern f32 D_800CC2EC;
-#define ACTOR D_800D154C
-#define ACTORS D_800CC2D0
 #define PATH_POINTS(o) (((GameSpatialPoint **)D_800D2104)[(o)->unk13F])
 
 void func_15073FA0(void) {
@@ -4128,10 +4125,10 @@ void func_15073FA0(void) {
         return;
     }
     index--;
-    obj = &ACTORS[index];
+    obj = &D_800CC2D0[index];
     obj->unk124 = D_800C3E78 + 1;
     obj->unique_id = D_800C3E78 + 0x96;
-    actor = ACTOR;
+    actor = D_800D154C;
     height = 40.0f;
     useDefault = 1;
     if (actor->unk1D4 != 0) {
@@ -4161,7 +4158,7 @@ void func_15073FA0(void) {
 
                 func_15143134(NULL, &obj->x_position, transform);
             }
-            actor = ACTOR;
+            actor = D_800D154C;
         }
     }
     if (useDefault != 0) {
@@ -4175,10 +4172,10 @@ void func_15073FA0(void) {
         obj->unk2E4.w = ((Game981E0ActorState *)actor->unk31C)->unk_19C;
         state = 5;
         ((Game981E0ActorState *)actor->unk31C)->unk_19B = 0;
-        ((Game981E0ActorState *)ACTOR->unk31C)->unk_78 = 0;
+        ((Game981E0ActorState *)D_800D154C->unk31C)->unk_78 = 0;
         flag = (D_800D1580 >> 16) & 1;
         obj->gravity = 4.0f;
-        actor = ACTOR;
+        actor = D_800D154C;
         height = (0xF0 - ((Game981E0ActorState *)actor->unk31C)->unk_19C) * 60.0f / 240.0f;
         height += 40.0f;
         if (flag) {
@@ -4194,7 +4191,7 @@ void func_15073FA0(void) {
                 func_1505A184((s16)((45.0f - ((Game981E0ActorState *)actor->unk31C)->unk_170) * D_8009A0DC), height * 4, 0.0f, &sp60, &sp5C, &sp58);
                 obj->y_velocity = -sp5C;
             }
-            actor = ACTOR;
+            actor = D_800D154C;
         } else {
             obj->y_velocity = 50.0f;
         }
@@ -4207,7 +4204,7 @@ void func_15073FA0(void) {
             obj->unk8E = model->unk_3C;
             func_100100E0(func_15033BDC, model, D_800D154C, D_1000EE70, obj, obj->unique_id);
         }
-        actor = ACTOR;
+        actor = D_800D154C;
     }
     yaw = actor->unk7A;
     if (actor->unk31C != NULL) {
@@ -4249,10 +4246,10 @@ void func_15073FA0(void) {
         angle = (func_150ADA20() & 0xFFF) - 0x800;
         offset = func_150ADA20() % 800U;
         state = 7;
-        func_1505A184(ACTOR->unk76 + angle, 30.0f - offset * D_8009A0E0, 0.0f, &sp54, &sp50, &sp4C);
+        func_1505A184(D_800D154C->unk76 + angle, 30.0f - offset * D_8009A0E0, 0.0f, &sp54, &sp50, &sp4C);
         obj->x_position -= sp54;
         obj->z_position -= sp50;
-        actor = ACTOR;
+        actor = D_800D154C;
         obj->xz_velocity = actor->xz_velocity * D_8009A0E4 + 6.0f;
         obj->y_velocity = actor->y_velocity;
         obj->immune = 0xFF;

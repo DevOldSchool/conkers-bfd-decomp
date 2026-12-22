@@ -149,8 +149,6 @@ typedef struct Game79F10Motion {
     f32 unk_2C;
 } Game79F10Motion;
 
-extern struct127 *D_800D154C;
-extern struct178 *D_800D3098;
 void func_1506045C(void *, s32, s32, f32, s32);
 void func_15051558(struct127 *, f32, f32, u16);
 f32 fabsf(f32);
@@ -212,7 +210,6 @@ void func_1507FEA0(void *);
 void func_150D5A6C(void *, u8, s32);
 void func_15121490(void *, u16 *);
 s32 func_151279A0(void *, u16 *);
-extern struct127 D_800CC2D0[26];
 
 /* Per-frame update of a player-controlled actor: reads the pad, picks heading and speed for the current state, moves the
  * actor against the world and starts the matching animations. */

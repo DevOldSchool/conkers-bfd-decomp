@@ -62,7 +62,6 @@ void func_15017868(void) {
 void *func_10003C40(s32, s32, s32, s32);
 void func_15017B20(struct178 *, s32);
 s32 func_1502B7F0(s32 *, s32, ...);
-extern struct178 *D_800D3098;
 
 void func_15017930(s32 arg0) {
     s32 offset;

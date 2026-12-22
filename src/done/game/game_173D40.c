@@ -34,7 +34,6 @@ s32 func_15146890(f32 *arg0, void *arg1, s32 arg2, u8 arg3) {
 }
 s32 func_151420F8();
 u32 func_150A2AEC(u32, s32, s32 *, s32);
-extern struct127 D_800CC2D0[26];
 
 s32 func_15146970(u32 arg0, void *arg1) {
     switch (arg0) {

@@ -33,7 +33,6 @@ s32 func_10010344(s32, void *, u32, s16, s32);
 void func_1507C3E0(void *, s16 *, s16 *, s16 *);
 void func_1508EE0C(u16, s32);
 void func_151D69B4(void *, void *);
-extern struct127 D_800CC2D0[26];
 extern u8 *D_800DBEF4;
 
 void func_15119FC0(Game147470Object *arg0) {

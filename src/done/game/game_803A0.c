@@ -15,7 +15,6 @@ void func_15052EF0(u8 *arg0) {
     *(f32 *)((u8 *)arg0 + 0x40) = (f32) ((f32) (s16) (*(u16 *)((u8 *)arg0 + 0x7A) + 0x4000) * 0.005493164f);
     func_1505E650(arg0, 0, 1.0f, 0.0f, 0.0f, 0.0f, 0);
 }
-extern struct127 D_800CC2D0[26];
 
 void func_15052F58(s32 arg0, s32 arg1) {
     u8 *temp_v0;

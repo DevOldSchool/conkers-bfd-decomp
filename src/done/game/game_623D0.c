@@ -209,12 +209,9 @@ void func_1502D54C(s32, void *);
 s32 func_15031070(void *, void *, s32 *, s32 *);
 s32 func_150AD9A0(s32, s32, s32);
 s32 func_10003C40(s32, s32, s32, s32);
-extern u8 D_800BE9C0;
 extern struct GameCoreNode *D_800C3EE0;
-extern struct127 D_800CC2D0[26];
 extern u8 *D_800DBFF0;
 
-#define GAME623D0_ACTOR(i) (D_800CC2D0 + (i))
 
 /* Queue reflected matrices and colour for an actor and its attachments. */
 void func_15035808(s32 mode, s32 index, f32 x, f32 y, f32 z, f32 pitch, f32 yaw,
@@ -241,10 +238,10 @@ void func_15035808(s32 mode, s32 index, f32 x, f32 y, f32 z, f32 pitch, f32 yaw,
     if (D_800C3F00 == 15) {
         return;
     }
-    if (mode == 0 && GAME623D0_ACTOR(index)->interaction_state != 1) {
+    if (mode == 0 && (D_800CC2D0 + (index))->interaction_state != 1) {
         return;
     }
-    actor = GAME623D0_ACTOR(index);
+    actor = (D_800CC2D0 + (index));
     if (actor->unk1D4 == NULL || (actor->unk74 & 15) == 15) {
         return;
     }
@@ -287,7 +284,7 @@ void func_15035808(s32 mode, s32 index, f32 x, f32 y, f32 z, f32 pitch, f32 yaw,
     entry->field8 = index;
     entry->fieldB = 0;
     /* Read the ID from the table for both the actor and its attachments. */
-    entry->actorId = GAME623D0_ACTOR(index)->unique_id;
+    entry->actorId = (D_800CC2D0 + (index))->unique_id;
     matrix = (s32)actor->unk1D4;
     dest = (void *)entry->word;
     func_15034F30((u8 *)actor, (u8 *)entry, mode, (void *)matrix, dest,
@@ -306,7 +303,7 @@ void func_15035808(s32 mode, s32 index, f32 x, f32 y, f32 z, f32 pitch, f32 yaw,
     part = (Game623D0Attachment *)D_800C3EE0;
     while (part != NULL) {
         next = part->next;
-        if (GAME623D0_ACTOR(index)->unique_id != part->actorId || part->opacity == 0) {
+        if ((D_800CC2D0 + (index))->unique_id != part->actorId || part->opacity == 0) {
             part = next;
             continue;
         }
@@ -319,7 +316,7 @@ void func_15035808(s32 mode, s32 index, f32 x, f32 y, f32 z, f32 pitch, f32 yaw,
         entry->field7 = color[2];
         entry->field8 = index;
         entry->fieldB = 1;
-        entry->actorId = GAME623D0_ACTOR(index)->unique_id;
+        entry->actorId = (D_800CC2D0 + (index))->unique_id;
         entry->attachmentId = part->id;
         if (!func_15031070(part, actor, &matrix, &parentMatrix)) {
             part = next;
@@ -346,7 +343,6 @@ void func_15035808(s32 mode, s32 index, f32 x, f32 y, f32 z, f32 pitch, f32 yaw,
     }
 }
 
-#undef GAME623D0_ACTOR
 
 typedef struct Game35D6CCommand { u32 word0, word1; } Game35D6CCommand;
 
