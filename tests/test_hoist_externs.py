@@ -206,6 +206,19 @@ class HoistExternsTests(unittest.TestCase):
         self.assertEqual(self.hoist("--apply"), report)
         self.assertEqual(header.read_text(), text)
 
+    def test_types_of_a_header_the_target_includes_are_known(self):
+        (self.work / "include/objects.h").write_text("typedef struct Shelf { s32 count; } Shelf;\n")
+        (self.work / "include/unused.h").write_text("typedef struct Crate { s32 count; } Crate;\n")
+        (self.work / "src/shelf.c").write_text(
+            '#include "types.h"\n\nextern Shelf *D_80000240;\nextern Crate *D_80000250;\n')
+        self.hoist("--apply")
+        path = self.work / "include/globals.h"
+        self.assertNotIn("D_80000240", path.read_text())
+        path.write_text(path.read_text().replace('#include "types.h"\n', '#include "types.h"\n#include "objects.h"\n', 1))
+        self.hoist("--apply")
+        self.assertIn("extern Shelf *D_80000240;", path.read_text())
+        self.assertNotIn("D_80000250", path.read_text())
+
     def test_header_without_generated_section_is_refused(self):
         (self.work / "include/globals.h").write_text('#include "types.h"\nextern s32 D_80000010;\n')
         error = self.hoist_fails("--apply")

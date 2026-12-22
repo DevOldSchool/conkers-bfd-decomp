@@ -1,6 +1,7 @@
 #include "types.h"
 #include "PR/os_thread.h"
 #include "globals.h"
+#include <PRinternal/viint.h>
 
 /*
  * Debugger source unit: debugger UI, rendering, and controller I/O.
@@ -240,8 +241,6 @@ void func_160006CC(struct OSThread_s *thread) {
         descriptor += 3;
     } while (descriptor[0] != 0);
 }
-extern u8 D_8002D4B0[];
-extern u8 D_8002D8B0[];
 
 void func_1600078C(void) {
     u32 *stack;
@@ -331,20 +330,6 @@ s32 func_16000A5C(void) {
     }
     return result;
 }
-/* SDK OSContPad and __OSContReadFormat layouts used by this debugger copy. */
-typedef struct {
-    u16 button;
-    s8 stick_x;
-    s8 stick_y;
-    u8 errno;
-} DebuggerControllerPad;
-/* Reviewed SDK __osViCurr object; __OSViContext.framep is at +4. */
-typedef struct {
-    u16 state;
-    u16 retraceCount;
-    void *framep;
-} DebuggerViContext;
-extern DebuggerViContext *D_8002BDE0;
 typedef struct {
     u8 reserved00[8];
     u32 tlb[4];
@@ -353,12 +338,12 @@ typedef struct {
 /* DebuggerCapture.tlb at +8 in the 0x18-byte D_8003C8E0 region.
  * func_16000B14 loads four words through this subobject address. */
 /* COP0 EntryLo0, EntryLo1, EntryHi and PageMask captured by func_16003650. */
-extern DebuggerControllerPad D_160036F0[4];
 void func_16003650(void);
 void func_16001678(void);
 void func_10024F10(void);
 s32 func_16001700(void);
-void func_16001830(DebuggerControllerPad *data);
+extern __OSViContext *D_8002BDE0; /* its SDK header brings macros that globals.h must not spread */
+void func_16001830(OSContPad *data);
 
 s32 func_16000B14(struct OSThread_s *thread) {
     u32 *context;
@@ -416,7 +401,7 @@ s32 func_16000B14(struct OSThread_s *thread) {
     if ((((u32)D_8003C8E0 >> 24) & 0xFF) == 0xC) {
         thread = &D_80031AE0;
     }
-    frame = (u32 *)D_8002BDE0->framep;
+    frame = (u32 *)D_8002BDE0->framep; /* the SDK __osViCurr */
     if ((saved = frame) == (u32 *)D_8002AAE8[1]) {
         *(s8 *)&D_16003888 = 1;
     }
@@ -723,6 +708,7 @@ s32 func_16001700(void) {
 
 
 
+/* SDK __OSContReadFormat layout used by this debugger copy. */
 typedef struct {
     u8 dummy;
     u8 txsize;
@@ -733,7 +719,7 @@ typedef struct {
     s8 stick_y;
 } DebuggerControllerRead;
 
-void func_16001830(DebuggerControllerPad *data) {
+void func_16001830(OSContPad *data) {
     u8 *ptr = D_80042A10;
     DebuggerControllerRead packet;
     s32 i;
@@ -831,7 +817,7 @@ void func_16001AB0(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
  * words. Global visibility preserves their symbols in IDO ELF output; it does
  * not establish the original source linkage or assign meaning to reserved data.
  */
-DebuggerControllerPad D_160036F0[4] = {{0, 0, 0, 0}};
+OSContPad D_160036F0[4] = {{0, 0, 0, 0}};
 const u8 * D_16003708[57] = {D_16003FE0, D_16003FE4, D_16003FF4, D_16004000, D_16004010, D_1600401C, D_16004024, D_16004030, D_16004038, D_16004048, D_16004058, D_16004070, D_1600407C, D_1600408C, D_160040A4, D_160040B0, D_160040BC, D_160040D4, D_160040F0, D_1600411C, D_16004154, D_16004170, D_16004190, D_160041B0, D_160041D4, D_160041EC, D_16004218, D_16004244, D_16004274, D_16004298, D_160042C4, D_160042E8, D_16004304, D_1600431C, D_16004330, D_16004340, D_1600434C, D_16004364, D_16004378, D_16004398, D_160043C8, D_160043EC, D_16004410, D_16004428, D_16004440, D_16004454, D_16004474, D_16004494, D_160044B4, D_160044D0, D_160044F0, D_16004514, D_16004534, D_16004554, D_16004570, D_16004588, D_160045A0};
 u32 debuggerReserved37EC = 0;
 u8 D_160037F0[85] = {

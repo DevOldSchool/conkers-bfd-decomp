@@ -2,6 +2,7 @@
 #define CONKER_GLOBALS_H
 
 #include "types.h"
+#include "game_objects.h"
 
 /*
  * Globals that matched C uses, each declared once (docs/code-rules.md, R2).
@@ -25,29 +26,49 @@
 #include <PR/os_pi.h>
 #include <PR/os_cont.h>
 #include <PR/os_pfs.h>
+#include <PR/sptask.h>
 #include <PR/libaudio.h>
 
+extern Mtx D_89470; /* physical address of D_80089470 */
+extern OSContPad D_160036F0[4];
 extern OSThread *D_1600389C;
+extern u8 D_16003C70[33];
+extern u8 D_16003C94[33];
+extern OSDevMgr D_8002AB70;
 extern OSThread *D_8002BDFC;
 extern OSThread *D_8002BE00;
+extern u8 D_8002D4B0[0x400]; /* start of the main .bss */
+extern u8 D_8002D8B0[0x4000];
+extern OSThread D_800318B0;
 extern OSThread D_80031AE0;
 extern OSThread D_80035910;
 extern OSMesgQueue D_80036B40;
+extern OSTask D_80036B60;
 extern OSThread D_80036BA0;
 extern OSMesgQueue D_800388B0;
 extern OSMesgQueue D_800388C8;
 extern OSIoMesg D_800388E0;
 extern OSMesgQueue D_80038908[3];
+extern OSIoMesg D_80038950[300];
 extern OSMesgQueue D_8003B1E8;
 extern OSMesgQueue D_8003B200;
 extern OSMesgQueue D_8003B218;
 extern OSMesgQueue *D_8003B230;
+extern SchedulerClient *D_8003B234;
+extern ALCSeq D_8003CA58[3];
+extern ALSeqFile *D_8003CD40;
+extern ALCSeqMarker D_8003CD48[3][8];
 extern ALBank *D_8003E368;
+extern ALHeap D_8003E370;
+extern Acmd *D_8003E388[2];
 extern OSMesgQueue D_8003E5D0;
 extern OSMesgQueue D_8003E608;
+extern OSIoMesg D_80040F98[32];
 extern OSMesgQueue D_80041298;
+extern OSIoMesg D_80041330[40];
 extern OSMesgQueue D_800416F0;
 extern OSMesgQueue D_800428F8;
+extern s32 D_80043B40[508][2]; /* page table of the TLB fault handler: value, counter; the boot clear of the main .bss stops here */
 extern Gfx D_80084160[];
 extern Gfx D_80084190[];
 extern Vtx D_80084300[];

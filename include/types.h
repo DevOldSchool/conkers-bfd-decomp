@@ -1064,9 +1064,6 @@ typedef struct {
     s32 unk40;
 } struct37;
 
-
-typedef s32 OSIntMask;
-
 /* One trigger zone of the current level's zone table. The shape (unk_15 & 3) is 0 cylinder, 1 sphere, 2 box, 3 plane. */
 typedef struct struct178 {
     s16 unk0;  // x position

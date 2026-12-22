@@ -11,7 +11,8 @@
  *     that an unbounded array (`D_X[]`) agrees with one bounded form
  *     (`D_X[4]`), which the header then uses;
  *   - every type the declaration names is available to the header
- *     (the SDK base types, include/types.h, include/game_vec.h);
+ *     (the SDK base types, include/types.h, include/game_vec.h, and the
+ *     headers its hand-written part includes by name);
  *   - no unit defines it `static`, and a C definition, if any, agrees with
  *     the declaration apart from array bounds;
  *   - no other header declares it, and no declaration sits inside an #if;
@@ -94,6 +95,9 @@ static int               maxDefinitionRows;
 static char            **headerTypes;      /* types the target header can name */
 static int               numHeaderTypes;
 static int               maxHeaderTypes;
+static char            **otherTypes;       /* header, type, header, type: types of every other project header */
+static int               numOtherTypes;
+static int               maxOtherTypes;
 static char            **vecTypes;         /* the subset from include/game_vec.h */
 static int               numVecTypes;
 static int               maxVecTypes;
@@ -200,6 +204,17 @@ static int HasName( char *const *names, int count, const char *name ) {
         }
     }
     return 0;
+}
+
+/*
+================
+IsHeader
+================
+*/
+static int IsHeader( const char *path ) {
+    size_t length = strlen( path );
+
+    return length > 2 && !strcmp( path + length - 2, ".h" );
 }
 
 /*
@@ -409,6 +424,9 @@ static void LoadListing( const char *path ) {
             } else if ( !strcmp( fields[1], "include/game_vec.h" ) ) {
                 AddName( &headerTypes, &numHeaderTypes, &maxHeaderTypes, fields[2] );
                 AddName( &vecTypes, &numVecTypes, &maxVecTypes, fields[2] );
+            } else if ( IsHeader( fields[1] ) ) {
+                AddName( &otherTypes, &numOtherTypes, &maxOtherTypes, fields[1] );
+                AddName( &otherTypes, &numOtherTypes, &maxOtherTypes, fields[2] );
             }
         }
         line = next;
@@ -434,9 +452,37 @@ static const char *LineStart( const char *text, int number ) {
 
 /*
 ================
+AddIncludedTypes
+
+A hand-written `#include "name.h"` line lets the target header name the types
+that include/name.h defines.
+================
+*/
+static void AddIncludedTypes( const char *line, size_t length ) {
+    static const char include[] = "#include \"";
+    size_t            prefix = sizeof( include ) - 1;
+    int               i;
+
+    if ( length <= prefix + 1 || strncmp( line, include, prefix ) || line[length - 1] != '"' ) {
+        return;
+    }
+    length -= prefix + 1;
+    for ( i = 0; i < numOtherTypes; i += 2 ) {
+        const char *base = strrchr( otherTypes[i], '/' );
+
+        base = base ? base + 1 : otherTypes[i];
+        if ( strlen( base ) == length && !strncmp( base, line + prefix, length ) ) {
+            AddName( &headerTypes, &numHeaderTypes, &maxHeaderTypes, otherTypes[i + 1] );
+        }
+    }
+}
+
+/*
+================
 LoadHeader
 
-Reads the target header, if it exists, and finds its generated section.
+Reads the target header, if it exists, finds its generated section, and
+collects the types its hand-written part can name.
 ================
 */
 static void LoadHeader( void ) {
@@ -465,6 +511,8 @@ static void LoadHeader( void ) {
                 Error( "%s has two generated sections", headerPath );
             }
             headerEnd = number;
+        } else if ( !headerBegin || headerEnd ) {
+            AddIncludedTypes( line, length );
         }
         if ( !end ) {
             break;
@@ -576,17 +624,6 @@ IsTargetHeader
 */
 static int IsTargetHeader( const char *path ) {
     return !strcmp( path, headerPath );
-}
-
-/*
-================
-IsHeader
-================
-*/
-static int IsHeader( const char *path ) {
-    size_t length = strlen( path );
-
-    return length > 2 && !strcmp( path + length - 2, ".h" );
 }
 
 /*

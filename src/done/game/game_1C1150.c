@@ -17,7 +17,6 @@ void func_151C329C(f32 *, u8, s32);
 void func_151DC260(f32 *, void *, u8, u8, s32);
 void func_151DC484(f32 *, void *, u8, u8, s32);
 u32 func_10024770(void);
-extern s32 D_80043B40[508][2];
 void func_150A11C4(void *);
 s32 func_150A1DA0(struct127 *, struct178 *, s32);
 

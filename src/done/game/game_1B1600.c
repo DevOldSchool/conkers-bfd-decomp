@@ -343,7 +343,6 @@ void *func_1501A490(void *, s16, s32, s32, s32, s32);
 void *func_1501A680(void *);
 void *func_1502CCFC(void *, s32, s32, Game184150Matrix *, s32, s32 *, s32, s32);
 void *func_1510B7B4(void *, s32);
-extern Mtx D_89470;
 
 void *func_15184FA4(Game1B1600Command *arg0, s32 arg1, s32 arg2, s32 arg3) {
     s32 count;

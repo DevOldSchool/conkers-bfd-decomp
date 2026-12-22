@@ -1813,7 +1813,6 @@ set3:
  * lists with (game_BC510 calls them too). 0x00400000 has no name in this GBI.
  * Evidence: docs/evidence/data-layout/game_unit_data.md
  */
-extern Mtx D_89470;
 Gfx D_80084160[] = {
     gsDPPipeSync(),
     gsSPMatrix(&D_89470, G_MTX_MODELVIEW | G_MTX_LOAD | G_MTX_NOPUSH),

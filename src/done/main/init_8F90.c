@@ -38,31 +38,12 @@ typedef struct {
     AudioTaskRecord *record;
 } AudioCompletionMessage;
 typedef struct {
-    u32 type;
-    u32 flags;
-    void *boot;
-    u32 bootSize;
-    void *microcode;
-    u32 microcodeSize;
-    void *microcodeData;
-    u32 microcodeDataSize;
-    void *stack;
-    u32 stackSize;
-    void *output;
-    void *outputSize;
-    Acmd *commands;
-    u32 commandSize;
-    void *yieldData;
-    u32 yieldSize;
-} AudioRspTask;
-
-typedef struct {
     void *next;
     u8 pad4[8];
     u32 flags;
     void *framebuffer;
     u8 pad14[4];
-    AudioRspTask task;
+    OSTask task;
     OSMesgQueue *completionQueue;
     void *completionMessage;
 } AudioSchedulerTask;
@@ -84,8 +65,6 @@ typedef struct AudioDmaNode {
     u8 *buffer;
 } AudioDmaNode;
 
-typedef struct AudioHeap AudioHeap;
-
 typedef struct {
     s32 maxVoices;
     s32 maxPhysicalVoices;
@@ -97,7 +76,7 @@ typedef struct {
     void (*retain)(void *);
     void (*releaseNow)(void *);
     void *waveBase;
-    AudioHeap *heap;
+    ALHeap *heap;
     s32 outputRate;
     u8 fxTypes[2];
     u8 pad32[2];
@@ -138,7 +117,7 @@ AudioEffectParameters D_8002AE54 = { {
 } };
 
 void func_80012588(s32);
-void *func_80012844(u8 *, s32, AudioHeap *, s32, s32);
+void *func_80012844(u8 *, s32, ALHeap *, s32, s32);
 void func_80018DA0(void *, AudioDriverConfig *);
 void func_80022A60(OSThread *);
 s32 func_800263D0(u32);
@@ -149,10 +128,8 @@ ConkerBankFetch D_10009FFC(void);
 void D_10009B2C(void *);
 void D_10009B90(void *);
 void D_10009B4C(void *);
-extern AudioHeap D_8003E370;
 void func_800226F0(void *, s32);
 extern AudioTaskRecord *D_8003E390[3];
-extern Acmd *D_8003E388[];
 extern AudioDmaNode D_800406B8[];
 extern AudioBufferState D_80040AC8[];
 
@@ -251,14 +228,7 @@ void func_800093CC(void) {
     }
 }
 
-typedef struct AudioSchedulerClient {
-    struct AudioSchedulerClient *next;
-    OSMesgQueue *queue;
-    u32 flags;
-} AudioSchedulerClient;
-
-
-void func_800051C8(AudioSchedulerClient *, OSMesgQueue *);
+void func_800051C8(SchedulerClient *, OSMesgQueue *);
 s32 func_800095A0(AudioTaskRecord *, AudioTaskRecord *);
 void func_80018E0C(void *);
 
@@ -267,7 +237,7 @@ void func_80009400(s32 arg0) {
     AudioTaskRecord *previous;
     void *message;
     s32 first;
-    AudioSchedulerClient client;
+    SchedulerClient client;
     u32 cadence;
     s16 type;
 
@@ -360,18 +330,18 @@ s32 func_800095A0(AudioTaskRecord *info, AudioTaskRecord *lastInfo) {
     t->completionMessage = &info->completion;
     t->flags = 2;
     t->framebuffer = NULL;
-    t->task.commands = D_8003E388[D_8002AE4C];
-    t->task.commandSize = (cmdp - D_8003E388[D_8002AE4C]) * sizeof(Acmd);
-    t->task.type = 2;
-    t->task.boot = D_100290D0;
-    t->task.bootSize = (s32)D_100291A0 - (s32)D_100290D0;
-    t->task.flags = 0;
+    t->task.t.data_ptr = (u64 *)D_8003E388[D_8002AE4C];
+    t->task.t.data_size = (cmdp - D_8003E388[D_8002AE4C]) * sizeof(Acmd);
+    t->task.t.type = 2;
+    t->task.t.ucode_boot = (u64 *)D_100290D0;
+    t->task.t.ucode_boot_size = (s32)D_100291A0 - (s32)D_100290D0;
+    t->task.t.flags = 0;
     /* aspMain text begins where the 0xD0-byte rspboot text ends. */
-    t->task.microcode = D_100290D0 + 0xD0;
-    t->task.microcodeData = D_8002C960;
-    t->task.microcodeDataSize = 0x800;
-    t->task.yieldData = NULL;
-    t->task.yieldSize = 0x400;
+    t->task.t.ucode = (u64 *)(D_100290D0 + 0xD0);
+    t->task.t.ucode_data = (u64 *)D_8002C960;
+    t->task.t.ucode_data_size = 0x800;
+    t->task.t.yield_data_ptr = NULL;
+    t->task.t.yield_data_size = 0x400;
     func_80024F10();
     func_80023580(&D_8003B200, t, 1);
     D_8002AE4C ^= 1;
@@ -389,22 +359,8 @@ typedef struct {
 extern AudioDmaManager D_80040F78;
 s32 D_100097CC(s32, s32, void *);
 
-
-
-typedef struct {
-    u16 type;
-    u8 priority;
-    u8 status;
-    OSMesgQueue *returnQueue;
-    void *dramAddress;
-    u32 deviceAddress;
-    u32 size;
-    void *piHandle;
-} TransferIoMessage;
-
-s32 func_80024920(TransferIoMessage *, s32, s32, u32, void *, u32,
+s32 func_80024920(OSIoMesg *, s32, s32, u32, void *, u32,
                  OSMesgQueue *);
-extern TransferIoMessage D_80040F98[];
 
 s32 func_800097CC(s32 addr, s32 len, void *state) {
     u8 *foundBuffer;
@@ -609,7 +565,6 @@ s32 func_80003C40(s32, s32, s32, s32);
 void func_800043B4(void *, s32);
 void func_80022D10(void *, s32);
 void func_80023D20(void *, s32);
-extern TransferIoMessage D_80041330[];
 
 void *func_80009CBC(void *arg0, s32 mode) {
     AudioBufferState *record;
@@ -779,7 +734,7 @@ void func_8000A03C(void) {
             received++;
             found = 0;
             while (record != 0 && found == 0) {
-                if (record->buffer == ((TransferIoMessage *)message)->dramAddress) {
+                if (record->buffer == ((OSIoMesg *)message)->dramAddr) {
                     if (record == D_800406A0.pending) {
                         D_800406A0.pending = record->next;
                     }

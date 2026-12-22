@@ -124,9 +124,11 @@ the host has none. `--fail-on-pending` exits 1 when any function is
 The tool moves a global into `include/globals.h` when every unit declares it
 alike (an unbounded array agrees with one bounded form, which the header
 takes), every type it names is one the tool knows (the base types and those of
-`types.h` and `game_vec.h`), and no macro, function (in C or still
-`GLOBAL_ASM`) or other header uses the name. It removes the moved declarations from their units and
-adds `#include "globals.h"`. A block-scope `extern` stays in its block,
+`types.h`, `game_vec.h` and the project headers that the hand-written part of
+`globals.h` includes), no macro is another name for it, and no function (in C
+or still `GLOBAL_ASM`) or other header has the name. A macro that only uses the
+global inside a larger replacement does not hold it back. The tool removes the
+moved declarations from their units and adds `#include "globals.h"`. A block-scope `extern` stays in its block,
 because with `-g3` the declaration opens a scope that changes the emitted code
 (`func_150B963C`). A global that stays is reported with its reason: declared
 with different types, or naming a type the tool does not know. Run it after

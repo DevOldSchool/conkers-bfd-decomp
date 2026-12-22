@@ -13,7 +13,7 @@ a function-local static `u16 retrace`. `PRinternal/macros.h` defines the stack
 as a `u64` array and `STACK_START` as its one-past byte endpoint;
 `PR/os.h` gives `OS_VIM_STACKSIZE = 4096`. `PR/os_message.h` defines the
 24-byte queue and `PR/os_pi.h` the 8-byte header and 24-byte I/O message.
-Source-local types retain these exact fields and contracts. The external
+The unit uses the SDK types from `include/PRinternal`, which have these exact fields and contracts. The external
 thread object and the 0x80-byte gap preceding the stack are not reconstructed.
 
 | Object | Original address | Size | Compiled BSS offset |

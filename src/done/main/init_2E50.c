@@ -7,43 +7,20 @@
  * Boundary evidence: docs/evidence/boundaries/main/main_system_wrapper_boundaries.md
  */
 
-typedef struct PiHandle PiHandle;
-
-typedef struct DeviceManager {
-    s32 active;
-    OSThread *thread;
-    OSMesgQueue *commandQueue;
-    OSMesgQueue *eventQueue;
-    OSMesgQueue *accessQueue;
-    s32 (*dma)(s32, u32, void *, u32);
-    s32 (*extendedDma)(PiHandle *, s32, u32, void *, u32);
-} DeviceManager;
-
-typedef struct IoMessage {
-    u16 type;
-    u8 priority;
-    u8 status;
-    OSMesgQueue *returnQueue;
-    void *dramAddress;
-    u32 deviceAddress;
-    u32 size;
-    PiHandle *handle;
-} IoMessage;
-
 void func_80022E00(OSThread *);
 
 void func_80002E50(void *argument) {
-    IoMessage *message;
+    OSIoMesg *message;
     void *event;
     void *dummy;
     s32 result;
-    DeviceManager *manager;
+    OSDevMgr *manager;
 
     message = 0;
     manager = argument;
     while (1) {
-        func_80023440(manager->commandQueue, (void **) &message, 1);
-        switch (message->type) {
+        func_80023440(manager->cmdQueue, (void **) &message, 1);
+        switch (message->hdr.type) {
         case 0xB:
             if (D_8003A572 != 0) {
                 D_8003A575 = 1;
@@ -51,29 +28,29 @@ void func_80002E50(void *argument) {
                 D_8003A575 = 0;
             }
             D_8003A573 = 1;
-            func_80023440(manager->accessQueue, &dummy, 1);
-            result = manager->dma(0, message->deviceAddress,
-                                  message->dramAddress, message->size);
+            func_80023440(manager->acsQueue, &dummy, 1);
+            result = manager->dma(0, message->devAddr,
+                                  message->dramAddr, message->size);
             break;
         case 0xC:
-            func_80023440(manager->accessQueue, &dummy, 1);
-            result = manager->dma(1, message->deviceAddress,
-                                  message->dramAddress, message->size);
+            func_80023440(manager->acsQueue, &dummy, 1);
+            result = manager->dma(1, message->devAddr,
+                                  message->dramAddr, message->size);
             break;
         case 0xF:
-            func_80023440(manager->accessQueue, &dummy, 1);
-            result = manager->extendedDma(message->handle, 0,
-                                          message->deviceAddress,
-                                          message->dramAddress, message->size);
+            func_80023440(manager->acsQueue, &dummy, 1);
+            result = manager->edma(message->piHandle, 0,
+                                          message->devAddr,
+                                          message->dramAddr, message->size);
             break;
         case 0x10:
-            func_80023440(manager->accessQueue, &dummy, 1);
-            result = manager->extendedDma(message->handle, 1,
-                                          message->deviceAddress,
-                                          message->dramAddress, message->size);
+            func_80023440(manager->acsQueue, &dummy, 1);
+            result = manager->edma(message->piHandle, 1,
+                                          message->devAddr,
+                                          message->dramAddr, message->size);
             break;
         case 0xA:
-            func_80023580(message->returnQueue, message, 0);
+            func_80023580(message->hdr.retQueue, message, 0);
             result = -1;
             break;
         default:
@@ -81,10 +58,10 @@ void func_80002E50(void *argument) {
             break;
         }
         if (result == 0) {
-            func_80023440(manager->eventQueue, &event, 1);
-            func_80023580(message->returnQueue, message, 0);
-            func_80023580(manager->accessQueue, 0, 0);
-            if (message->type == 0xB) {
+            func_80023440(manager->evtQueue, &event, 1);
+            func_80023580(message->hdr.retQueue, message, 0);
+            func_80023580(manager->acsQueue, 0, 0);
+            if (message->hdr.type == 0xB) {
                 D_8003A573 = 0;
             }
         }

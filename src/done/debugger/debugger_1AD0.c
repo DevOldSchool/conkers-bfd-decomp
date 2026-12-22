@@ -74,8 +74,6 @@ typedef struct {
     u8 qual;
 } ConkerPft;
 
-extern u8 D_16003C70[33];
-extern u8 D_16003C94[33];
 u8 *func_10022F14(const u8 *text, s32 code);
 void func_160021FC(ConkerPft *px, va_list *args, u8 type, u8 *buffer);
 

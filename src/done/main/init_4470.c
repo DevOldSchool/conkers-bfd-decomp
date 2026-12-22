@@ -7,19 +7,8 @@
  * Boundary evidence: docs/evidence/boundaries/main/main_allocator_transfer_controller_boundaries.md
  */
 
-typedef struct {
-    u16 type;
-    u8 priority;
-    u8 status;
-    OSMesgQueue *returnQueue;
-    void *dramAddress;
-    u32 deviceAddress;
-    u32 size;
-    void *piHandle;
-} TransferIoMessage;
-
 void func_80022D10(void *, s32);
-s32 func_80024920(TransferIoMessage *, s32, s32, u32, void *, u32, OSMesgQueue *);
+s32 func_80024920(OSIoMesg *, s32, s32, u32, void *, u32, OSMesgQueue *);
 
 void func_800030A0(s32, OSMesgQueue *, void **, s32);
 
@@ -40,12 +29,11 @@ void func_80004470(void) {
     D_8003A571 = 0;
 }
 void func_8000480C(u32, void *, u32);
-extern TransferIoMessage D_80038950[];
 
 void func_80004514(u32 source, void *destination, u32 size, s32 blocking) {
     OSMesgQueue *queue;
-    TransferIoMessage request;
-    TransferIoMessage *message;
+    OSIoMesg request;
+    OSIoMesg *message;
     s32 index;
     u8 messageIndex;
 
@@ -89,7 +77,7 @@ void func_80004674(void) {
     D_8003A571 = 0;
 }
 void func_800046E4(u32 source, void *destination, u32 size) {
-    TransferIoMessage request;
+    OSIoMesg request;
     void *response;
     s32 index;
     u32 chunk;
