@@ -58,7 +58,7 @@ These never block a match; they list open readability work.
 | Parking | Unmatched functions are `GLOBAL_ASM`. Unfinished C candidates are parked in `#if 0 /* CONKER_DEFERRED_CANDIDATE <function> CURRENT (<score>) */` blocks, which the checker skips and R37 exempts. |
 | Byte gates | `./conker build` (full ROM, main and debugger) and `./conker game-build` (game overlay); `verify-batch` for function batches. |
 | Rule checker | `./conker rules` |
-| Globals | Globals that matched C uses are declared in `include/globals.h`, maintained by `./conker hoist-externs`. Units that define storage of their own (file-scope variables or `static` locals) do not include it, because IDO's layout of a unit's own storage can shift when the unit sees thousands more declarations; their `extern`s stay local and remain R2 work. |
+| Globals | Globals that matched C uses are declared in `include/globals.h`, maintained by `./conker hoist-externs`. Units that define storage of their own (file-scope variables or `static` locals) include it too. **Ruling of 2026-12-23:** such a unit is excluded only when the byte gates show that the header moves its storage; it then carries a `hoist-externs: leave` comment with the reason, and its `extern`s stay local as R2 work. |
 | Rule changes | Padding members (`pad*`) are advisory R27 rather than R17, because they name untouched ranges, the honest form R27 allows; `--strict-padding` restores R17. R2 is not relaxed: no surviving source shows the original declared externs in units. **R2 ruling for new `extern`s:** when the global's owning module is clear, adding its `extern` to that module's header is a pre-approved shared change, as long as the edit only adds the declaration; it still goes through `finish` / the byte gates as usual. Until modules have their own headers, that header is `include/globals.h`. Otherwise a unit-local `extern` is allowed and recorded as R2 debt for the R2 cleanup pass, which `./conker hoist-externs` runs. **R17 ruling of 2026-12-17:** an empty `if` whose test (and any call in it) the ROM really performs, and a self-assignment whose reload and store the ROM really performs, are accepted with a `// rom-evidence:` note naming the ROM instructions; `|= 0`, `if (1)` and other code-neutral forms stay R17. |
 | Tooling | New standalone tools are written in C where practical (as `tools/rules/rules_check.c` is); the existing Python tooling stays. |
 
@@ -132,6 +132,12 @@ because with `-g3` the declaration opens a scope that changes the emitted code
 with different types, or naming a type the tool does not know. Run it after
 matching new functions; it needs a host `cc`. With `--apply` it builds every file first and
 writes them only when all succeed, so an error changes nothing.
+
+A unit with a `hoist-externs: leave` comment is left alone. Seeing thousands
+more declarations can move the storage a unit defines itself: in
+`game_45B80.c` the `static` locals land at other `.bss` offsets. When the byte
+gates fail for such a unit after a hoist, restore its declarations and add the
+comment with what moved.
 
 The tool rewrites only the header's generated section, between its
 `BEGIN hoist-externs generated section` and `END hoist-externs generated

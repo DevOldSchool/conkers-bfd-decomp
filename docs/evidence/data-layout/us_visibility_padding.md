@@ -52,7 +52,7 @@ searches").
 
 ## Native evidence
 
-**Stride and loads.** `func_150038A0` (`src/done/game/game_305D0.c:291`) builds the
+**Stride and loads.** `func_150038A0` (`src/done/game/game_305D0.c:264`) builds the
 mode-zero quadtree with `func_15001BC8(0, &D_800DBE2A, &D_800DBE2C)`, selects it
 with `func_1510F800(0)` and calls `func_150025FC`, which loads bank-05 entries
 `scene * 2` and `scene * 2 + 1`, computes the stride from the node count
@@ -92,9 +92,9 @@ value the stride is computed from, and stores the root in `D_800DBE08[0]`, which
 copies to `D_800DBE48`.
 
 **No other reader.** The GAME code contains one `jal func_150A6760`
-(`0x1510FCE8`, in `func_1510FC34`, `src/done/game/game_13BB20.c:591`) and one
+(`0x1510FCE8`, in `func_1510FC34`, `src/done/game/game_13BB20.c:570`) and one
 `jal func_1510FC34` (`0x15019240`, in `func_15019130`,
-`src/done/game/game_45B80.c:442–444`, directly after `func_1510F800(0)`). A scan of
+`src/done/game/game_45B80.c:445–444`, directly after `func_1510F800(0)`). A scan of
 the GAME code and of the uncompressed main segment for `lui 0x800C` followed by
 a load, store or address with low half `0xE5D0` finds only the store in
 `func_150183D0`, the clearing store in `func_150025FC` (`0x1500269C`) and the

@@ -45,7 +45,7 @@ element of the array, not a gap after it. Its size is fixed twice over:
 ## The search reads the terminator's identifier
 
 `func_15055E50(actor, wanted)` selects a group (compiled C at
-`src/done/game/game_83300.c:74..86`; the instructions below are from the US ROM):
+`src/done/game/game_83300.c:75..86`; the instructions below are from the US ROM):
 
 | Address | Instruction | Meaning |
 | --- | --- | --- |

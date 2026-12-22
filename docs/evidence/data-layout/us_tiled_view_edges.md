@@ -61,7 +61,7 @@ loader. It reads the stored size from `D_80091D20[id]` and the decoded size
 from `D_800B87A0[id]`, copies the stored bytes from ROM and inflates them with `func_10006240`. That fixes the unit: one
 resource is one RZIP chunk with a table-defined extent.
 
-`func_1511172C` (`src/done/game/game_13D350.c:616`, matched) releases the same 360
+`func_1511172C` (`src/done/game/game_13D350.c:560`, matched) releases the same 360
 IDs through `func_1510D694` (test at `0x151117C4:0x151117D0`, bound `0x168` at
 `0x151117CC`, call at `0x151117F4`), under the same `D_80038080` test.
 
