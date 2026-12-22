@@ -45,5 +45,24 @@ and `scripts/split_game_rodata.py` `LAYOUTS`; `config/game/us-rodata.ld` places
 the whole object `.rodata` at `0x800A7280` and asserts its 0x2C payload, and
 `scripts/trim_game_rodata.py` drops the zero tail. The two base symbols and
 the per-pool assertions are gone, and `config/data/us.json` names the single
-`.rodata` owner again. The words at `0x800A72B8..0x800A72C0` still belong to
-the assembly member `func_15181EE0`.
+`.rodata` owner again.
+
+## func_15181EE0 and its neighbours complete the pool (round-45)
+
+`func_15181EE0` draws the two closing bars and their soft edges. Its raw
+HI16/LO16 pairs address `0x800A72B8`, `0x800A72BC` and `0x800A72C0`, where the
+ROM holds `3C23D70A 3F333333 3F333333` (`0.01f` and two copies of `0.7f`). The
+C assigns `0.7f` once to a local, used as `scale` and `1.0f - scale`, and IDO
+emits a pool entry for each use.
+
+The three words before them belong to matched functions that read them through
+`extern` symbols until now: `3F3AE148` at `0x800A72AC` (`0.73f`,
+`func_15181D00`), `3C23D70A` at `0x800A72B0` (`0.01f`, `func_15181D70`) and
+`BB83126F` at `0x800A72B4` (`-0.004f`, `func_15181E18`). Those functions now
+write the literals, which IDO emits in function order between
+`func_151814FC`'s six words and `func_15181EE0`'s three.
+
+The object `.rodata` is one contiguous 0x44 payload at
+`0x800A7280..0x800A72C3`, plus twelve zero alignment bytes that
+`scripts/trim_game_rodata.py` drops. The placement and the `.rodata` owner are
+unchanged; `config/game/us-rodata.ld` now asserts 0x44 instead of 0x2C.

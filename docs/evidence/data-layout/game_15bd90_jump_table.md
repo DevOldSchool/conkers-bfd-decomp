@@ -21,7 +21,7 @@ The mapping in `config/game/us-rodata.ld` places this section at `0x800A376C`
 as informational data with `SUBALIGN(4)`, an exact 128-byte size assertion
 and a 120-byte payload-size symbol, so the verifier compares only the
 relocated payload and checks that the alignment bytes are zero. It ends at
-`0x800A37EC`, before the `game_15D730` tables at `0x800A3800`. No padding is
+`0x800A37EC`, before the `game_15D730` literal at `0x800A37FC`. No padding is
 added and no verification rule is changed.
 
 The unit's other member, `func_1512E8E0`, remains raw assembly and loads

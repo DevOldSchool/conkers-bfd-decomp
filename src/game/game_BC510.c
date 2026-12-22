@@ -15,7 +15,6 @@
  * TODO: Implement these source-unit functions:
  * - func_1509093C
  * - func_150918EC
- * - func_15093B58
  *
  * Unmatched members use generated GLOBAL_ASM placeholders below.
  */
@@ -1633,168 +1632,153 @@ s32 func_150859AC(s16, s16);
 u8 func_15085DA8(f32);
 extern s8 D_8008FD8C;
 extern s8 D_8008FD90;
-extern u8 D_800AB62C[][3];
+extern u8 D_800AB62C[];
 extern u16 D_800E0BCC;
 extern u8 D_CF2[];
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_15093B58 CURRENT (2055) */
-GameBC510Command *func_15093B58(GameBC510Command *dl, s32 step, s16 *scaled, s32 renderMode, u8 large) {
-    f32 scale;
-    f32 mapScale;
-    f32 px;
-    f32 pz;
+GameBC510Command *func_15093B58(GameBC510Command *dl, s32 step, s16 *rows, s32 mode, u8 zoomed) {
+    s32 texture;
+    f32 range;
+    f32 zoom;
+    f32 sinA;
+    f32 cosA;
+    s32 j;
+    f32 angle;
+    s32 team;
+    f32 rangeSq;
     f32 dx;
     f32 dz;
-    f32 angle;
-    f32 cosA;
-    f32 radiusSq;
-    f32 sinA;
-    s32 address;
     s32 i;
-    s32 j;
-    s32 dotStep;
-    s32 offset;
+    GameBC510Player *actor;
+    s32 dsdx;
+    s32 radius;
     s32 size;
-    s8 height;
+    s8 otherLevel;
     s8 level;
     s32 other;
-    struct108 *target;
-    GameBC510Player *player;
-    GameBC510Player *actor;
-    u8 *colour;
-    s32 half;
-    s32 dsdx;
-    s32 x;
-    s32 y;
-    s32 left;
-    s32 top;
-    s32 cx;
-    s32 cy;
-    struct108 *camera;
 
-    scale = 0.01349999942f;
-    radiusSq = 3136.0f;
-    dotStep = step;
-    offset = scaled[16];
-    if (large) {
-        mapScale = 1.329000115f;
+    range = 0.013499999f;
+    rangeSq = 3136.0f;
+    dsdx = step;
+    radius = rows[16];
+    if (zoomed) {
+        zoom = 1.3290001f;
     } else {
-        mapScale = 1.0f;
+        zoom = 1.0f;
     }
     if (D_8008FD90 == 1) {
-        scale = 0.02025f;
-        radiusSq = 7744.0f;
-        dotStep = step * 2 / 3;
-        offset = scaled[24];
+        range = 0.02025f;
+        rangeSq = 7744.0f;
+        dsdx = step * 2 / 3;
+        radius = rows[24];
     }
-    scale *= D_8008FE1C;
+    range *= D_8008FE1C;
+    rangeSq *= D_8008FE1C;
     size = (D_8008FE1C == 1.0f) ? 4 : 6;
-    radiusSq *= D_8008FE1C;
-    address = func_1510D0EC((s32)&D_CF2[1], NULL, 3, 0);
-    if (address == 0x80000000) {
+    texture = func_1510D0EC((s32)&D_CF2[1], NULL, 3, 0);
+    if (texture == (s32)0x80000000) {
         return dl;
     }
-    gDPLoadTextureBlockS(dl++, address, G_IM_FMT_IA, G_IM_SIZ_8b, 32, 32, 0, G_TX_CLAMP, G_TX_CLAMP, 5, 5,
-                         G_TX_NOLOD, G_TX_NOLOD);
-    gDPSetOtherMode(dl++, renderMode | 0xF, 0x504244);
+    gDPLoadTextureBlockS(dl++, texture, G_IM_FMT_IA, G_IM_SIZ_8b, 32, 32, 0, G_TX_CLAMP, G_TX_CLAMP, 5, 5, G_TX_NOLOD, G_TX_NOLOD);
+    gDPSetOtherMode(dl++, mode | 0xF, 0x504244);
     for (i = 0; i < D_8008FD90; i++) {
         if (func_150859AC(i, 3) > 0) {
-            cx = ((s32)(D_800BE628 + i)->right - scaled[7] - offset) * 4;
-            cy = (scaled[21] + (s32)(D_800BE628 + i)->top + offset) * 4;
-            player = &D_800CC2D0[i];
-            if (large) {
-                cx -= 0x1C6;
-                cy -= 0x46;
+            s32 rectSize;
+            s32 scale;
+            s32 x;
+            s32 y;
+            f32 px;
+            f32 pz;
+            s32 sx;
+            s32 sy;
+            GameBC510Player *target;
+            struct108 *camera;
+            struct108 *view;
+
+            x = ((s32)(D_800BE628 + i)->right - rows[7] - radius) * 4;
+            y = (rows[21] + (s32)(D_800BE628 + i)->top + radius) * 4;
+            if (zoomed) {
+                x -= 0x1C6;
+                y -= 0x46;
             }
             gDPPipeSync(dl++);
-            gDPSetEnvColor(dl++, 255, 255, 255, 128);
-            { GameBC510Command *packet = dl++; packet->w0 = 0xFC129A25; packet->w1 = 0xFF37FFFF; }
-            if (large) {
-                half = (s32)((f32)(offset * 4) * 0.8580000401f);
-                dsdx = (s32)((s32)(f32)dotStep * 1.165501118f);
+            gDPSetEnvColor(dl++, 0xFF, 0xFF, 0xFF, 0x80);
+            gDPSetCombineLERP(dl++, TEXEL0, 0, ENVIRONMENT, 0, TEXEL0, 0, ENVIRONMENT, 0, TEXEL0, 0, ENVIRONMENT, 0, TEXEL0, 0, ENVIRONMENT, 0);
+            if (zoomed) {
+                rectSize = radius * 4 * 0.85800004f;
+                // RULE-EXCEPTION: cast, the reference converts the step to float and back (cvt.s.w at 0x15093ED0; trunc.w.s at 0x15093ED8) before scaling it; without the casts it scores 5209
+                scale = (s32)(f32)dsdx * 1.1655011f;
             } else {
-                half = offset * 4;
-                dsdx = dotStep;
+                rectSize = radius * 4;
+                scale = dsdx;
             }
-            gSPScisTextureRectangle(dl++, cx - half, cy - half, cx + half, cy + half, G_TX_RENDERTILE, 0, 0, dsdx,
-                                    dsdx);
+            gSPScisTextureRectangle(dl++, x - rectSize, y - rectSize, x + rectSize, y + rectSize, G_TX_RENDERTILE, 0, 0, scale, scale);
             gDPPipeSync(dl++);
-            { GameBC510Command *packet = dl++; packet->w0 = 0xFC62FEC5; packet->w1 = 0xFFFFFBFD; }
-            gDPSetEnvColor(dl++, 255, 0, 0, 255);
+            gDPSetCombineLERP(dl++, 1, 0, ENVIRONMENT, 0, 0, 0, 0, ENVIRONMENT, 1, 0, ENVIRONMENT, 0, 0, 0, 0, ENVIRONMENT);
+            gDPSetEnvColor(dl++, 0xFF, 0x00, 0x00, 0xFF);
             camera = &D_800DBFF0[i];
-            angle = camera->unk37C * 0.01745327935f;
-            cosA = func_15047D60(angle);
-            sinA = func_15047C00(angle);
-            if (player->kind != 0x25) {
+            angle = camera->unk37C * 0.01745328f;
+            sinA = func_15047D60(angle);
+            cosA = func_15047C00(angle);
+            if (D_800CC2D0[i].kind != 0x25) {
+                px = D_800CC2D0[i].x;
+                pz = D_800CC2D0[i].z;
                 other = -1;
-                px = player->x;
-                pz = player->z;
-                level = func_15085DA8(player->y);
+                level = func_15085DA8(D_800CC2D0[i].y);
             } else {
-                target = player->view;
-                if (target != NULL && target->unk23D == 3) {
-                    other = 1;
-                } else {
-                    other = 0;
+                other = 0;
+                if (D_800CC2D0[i].view != NULL) {
+                    view = D_800CC2D0[i].view;
+                    if (view->unk23D == 3) {
+                        other = 1;
+                    }
                 }
-                px = D_800CC2D0[other].x;
-                pz = D_800CC2D0[other].z;
-                level = func_15085DA8(D_800CC2D0[other].y);
+                target = &D_800CC2D0[other];
+                px = target->x;
+                pz = target->z;
+                level = func_15085DA8(target->y);
             }
             for (j = 0; j < 25; j++) {
-                s32 slot;
-
                 if (j == i || j == other) {
                     continue;
                 }
                 actor = &D_800CC2D0[j];
-                if (actor->kind == 0 || actor->team == 0) {
-                    continue;
-                }
-                slot = actor->team - 1;
-                if (j < D_8008FD8C) {
-                    if (func_150859AC(j, 3) <= 0) {
-                        slot = -1;
-                    } else if (func_150859AC(j, 4) <= 0) {
-                        slot = -1;
-                    } else if (D_800E0BCC & (1 << j)) {
-                        slot = -1;
-                    } else if (actor->active == 0) {
-                        slot = -1;
-                    } else if ((actor->model->flags & 0x7F) == 0x21) {
-                        slot = -1;
+                if (actor->kind != 0 && actor->team != 0) {
+                    team = actor->team - 1;
+                    if (j < D_8008FD8C) {
+                        if (func_150859AC(j, 3) <= 0) {
+                            team = -1;
+                        } else if (func_150859AC(j, 4) <= 0) {
+                            team = -1;
+                        } else if (D_800E0BCC & (1 << j)) {
+                            team = -1;
+                        } else if (actor->active == 0) {
+                            team = -1;
+                        } else if ((actor->model->flags & 0x7F) == 0x21) {
+                            team = -1;
+                        }
                     }
-                }
-                if (slot == -1) {
-                    continue;
-                }
-                slot = slot + slot + slot;
-                dx = (actor->x - px) * scale;
-                dz = (actor->z - pz) * scale;
-                colour = D_800AB62C[0] + slot;
-                if (dx * dx + dz * dz < radiusSq) {
-                    s32 right;
-                    s32 bottom;
-
-                    gDPPipeSync(dl++);
-                    gDPSetEnvColor(dl++, colour[0], colour[1], colour[2], 255);
-                    x = (s32)((dx * sinA - dz * cosA) * mapScale) + cx;
-                    right = x + size;
-                    left = x - size;
-                    y = (s32)((dx * cosA + dz * sinA) * mapScale) + cy;
-                    bottom = y + size;
-                    top = y - size;
-                    gSPScisTextureRectangle(dl++, left, top, right, bottom, G_TX_RENDERTILE, 0, 0, 0x400, 0x400);
-                    height = func_15085DA8(actor->y);
-                    if (level != height) {
-                        gDPPipeSync(dl++);
-                        gDPSetEnvColor(dl++, 0, 0, 0, 255);
-                        if (level < height) {
-                            gSPScisTextureRectangle(dl++, left, top - size, right, top, G_TX_RENDERTILE, 0, 0, 0x400,
-                                                    0x400);
-                        } else if (height < level) {
-                            gSPScisTextureRectangle(dl++, left, bottom, right, bottom + size, G_TX_RENDERTILE, 0, 0,
-                                                    0x400, 0x400);
+                    if (team != -1) {
+                        // RULE-EXCEPTION: in-place update, team becomes the offset of its three-byte colour in its own register (addu $t8,$s0,$s0 at 0x15094378; addu $s0,$t8,$s0 at 0x15094384); a separate local scores 2550, team *= 3 930, D_800AB62C[team][k] 485
+                        team += team + team;
+                        dx = (actor->x - px) * range;
+                        dz = (actor->z - pz) * range;
+                        if (dx * dx + dz * dz < rangeSq) {
+                            gDPPipeSync(dl++);
+                            gDPSetEnvColor(dl++, D_800AB62C[team], D_800AB62C[team + 1], D_800AB62C[team + 2], 0xFF);
+                            sx = (s32)((dx * cosA - dz * sinA) * zoom) + x;
+                            sy = (s32)((dx * sinA + dz * cosA) * zoom) + y;
+                            gSPScisTextureRectangle(dl++, sx - size, sy - size, sx + size, sy + size, G_TX_RENDERTILE, 0, 0, 0x400, 0x400);
+                            otherLevel = func_15085DA8(actor->y);
+                            if (level != otherLevel) {
+                                gDPPipeSync(dl++);
+                                gDPSetEnvColor(dl++, 0x00, 0x00, 0x00, 0xFF);
+                                if (level < otherLevel) {
+                                    gSPScisTextureRectangle(dl++, sx - size, sy - size - size, sx + size, sy - size, G_TX_RENDERTILE, 0, 0, 0x400, 0x400);
+                                } else if (otherLevel < level) {
+                                    gSPScisTextureRectangle(dl++, sx - size, sy + size, sx + size, sy + size + size, G_TX_RENDERTILE, 0, 0, 0x400, 0x400);
+                                }
+                            }
                         }
                     }
                 }
@@ -1803,8 +1787,6 @@ GameBC510Command *func_15093B58(GameBC510Command *dl, s32 step, s16 *scaled, s32
     }
     return dl;
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_15093B58 */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_BC510/func_15093B58.s")
 
 /*
  * This unit's complete .data section, 0x80087390-0x800873CC plus end-of-object padding to 0x800873D0.

@@ -9,9 +9,6 @@
  *
  * TODO: Implement these source-unit functions:
  * - func_15087350
- * - func_150891E8
- * - func_1508CAD8
- * - func_1508DC24
  *
  * Unmatched members use generated GLOBAL_ASM placeholders below.
  */
@@ -1335,32 +1332,27 @@ typedef struct {
 extern f32 D_8009DA08;
 extern u16 D_8008FDBC;
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_150891E8 CURRENT (12182) */
 void func_150891E8(void *arg0, void *arg1) {
-    GameB4080RailEntry *entry = arg0;
-    GameB4080RailActor *actor = arg1;
-    GameB4080RailModel *model;
-    GameB4080PathNode *node;
-    GameB4080PathNode *other;
-    GameB4080RailPacket *packet;
     s32 i;
     s32 j;
-    u8 link;
-    u8 team;
+    GameB4080PathNode *node;
+    GameB4080RailPacket *packet;
+    f32 dx;
+    f32 dz;
+    f32 nextDistance;
+    f32 dy;
+    s32 to;
+    f32 distance;
+    u8 from;
+    GameB4080PathNode *nextNode;
+    u8 previous;
     u8 first;
     u8 current;
-    u8 previous;
-    u8 next;
-    u8 a;
-    u8 b;
-    f32 best;
-    f32 dx;
-    f32 dy;
-    f32 dz;
-    f32 distance;
-    f32 otherDistance;
+    u8 team;
+    s32 next;
+    GameB4080RailModel *model;
 
-    if (actor->field_318 == NULL) {
+    if (((GameB4080RailActor *)arg1)->field_318 == NULL) {
         return;
     }
     if (D_8008FDBC & 0x40) {
@@ -1368,63 +1360,69 @@ void func_150891E8(void *arg0, void *arg1) {
     } else {
         team = 0;
     }
-    model = (GameB4080RailModel *)actor->field_318;
-    if (entry->state == 2) {
+    model = (GameB4080RailModel *)((GameB4080RailActor *)arg1)->field_318;
+    if (((GameB4080RailEntry *)arg0)->state == 2) {
         for (i = 0; i < D_80087290; i++) {
-            node = &((GameB4080PathNode *)D_800D2350)[i];
+            node = (GameB4080PathNode *)(D_800D2350 + i * 0x10);
             if (node->type == 5 && node->unk_0F == 2) {
-                entry->node = i;
-                entry->nextNode = i;
+                ((GameB4080RailEntry *)arg0)->node = i;
+                ((GameB4080RailEntry *)arg0)->nextNode = i;
                 for (j = 0; j < 5; j++) {
-                    if (node->links[j] != 0xFF &&
-                        ((D_800D23A8 == 0 && ((GameB4080PathNode *)D_800D2350)[node->links[j]].unk_0F == 3) ||
-                         (D_800D23A8 != 0 && ((GameB4080PathNode *)D_800D2350)[node->links[j]].unk_0F != 3))) {
-                        entry->nextNode = node->links[j];
+                    if (node->links[j] != 0xFF) {
+                        nextNode = &((GameB4080PathNode *)D_800D2350)[node->links[j]];
+                        // The ROM unrolls this five-link loop by four. IDO sizes the body by
+                        // operation count, and `== 0` / `!= 0` here make it too large for that.
+                        if ((!D_800D23A8 && nextNode->unk_0F == 3) || (D_800D23A8 && nextNode->unk_0F != 3)) {
+                            ((GameB4080RailEntry *)arg0)->nextNode = node->links[j];
+                        }
                     }
                 }
                 i = D_80087290;
             }
         }
-        current = entry->nextNode;
-        best = D_8009DA08;
-        previous = entry->node;
+        current = ((GameB4080RailEntry *)arg0)->nextNode;
+        distance = D_8009DA08;
+        previous = ((GameB4080RailEntry *)arg0)->node;
         first = current;
         do {
-            node = &((GameB4080PathNode *)D_800D2350)[current];
+            // RULE-EXCEPTION: operand order, the ROM has the scaled index in $t6 (0x15089460) and the
+            // base in $t7 (0x1508945C); &((GameB4080PathNode *)D_800D2350)[current] swaps them.
+            node = current + (GameB4080PathNode *)D_800D2350;
             next = func_1508907C(current, 0xFF, previous, team);
             previous = current;
             current = next;
-            dx = actor->x - node->pos[0];
-            dz = actor->z - node->pos[2];
-            distance = dx * dx + dz * dz;
-            if (distance < best) {
-                best = distance;
-                entry->node = previous;
-                entry->nextNode = next;
+            dx = ((GameB4080RailActor *)arg1)->x - node->pos[0];
+            dz = ((GameB4080RailActor *)arg1)->z - node->pos[2];
+            nextDistance = dx * dx + dz * dz;
+            if (nextDistance < distance) {
+                distance = nextDistance;
+                ((GameB4080RailEntry *)arg0)->node = previous;
+                ((GameB4080RailEntry *)arg0)->nextNode = next;
             }
-        } while (first != current);
-        func_1512D560(actor->field_318, 5, NULL);
-        entry->state = 3;
+        } while (current != first);
+        func_1512D560(((GameB4080RailActor *)arg1)->field_318, 5, NULL);
+        ((GameB4080RailEntry *)arg0)->state = 3;
     }
-    a = entry->nextNode;
-    other = &((GameB4080PathNode *)D_800D2350)[a];
-    b = entry->node;
-    node = &((GameB4080PathNode *)D_800D2350)[b];
-    dx = actor->x - other->pos[0];
-    dz = actor->z - other->pos[2];
-    otherDistance = dx * dx + dz * dz;
-    dx = actor->x - node->pos[0];
-    dz = actor->z - node->pos[2];
+    node = (GameB4080PathNode *)(D_800D2350 + ((GameB4080RailEntry *)arg0)->node * 0x10);
+    nextNode = (GameB4080PathNode *)(D_800D2350 + ((GameB4080RailEntry *)arg0)->nextNode * 0x10);
+    dx = ((GameB4080RailActor *)arg1)->x - nextNode->pos[0];
+    dz = ((GameB4080RailActor *)arg1)->z - nextNode->pos[2];
+    nextDistance = dx * dx + dz * dz;
+    dx = ((GameB4080RailActor *)arg1)->x - node->pos[0];
+    dz = ((GameB4080RailActor *)arg1)->z - node->pos[2];
     distance = dx * dx + dz * dz;
-    if (otherDistance < distance) {
-        entry->node = a;
-        node = other;
-        entry->nextNode = func_1508907C(a, 0xFF, b, team);
-        distance = otherDistance;
-        dx = actor->x - node->pos[0];
-        dz = actor->z - node->pos[2];
+    if (nextDistance < distance) {
+        to = ((GameB4080RailEntry *)arg0)->nextNode;
+        from = ((GameB4080RailEntry *)arg0)->node;
+        ((GameB4080RailEntry *)arg0)->node = to;
+        ((GameB4080RailEntry *)arg0)->nextNode = func_1508907C(to, 0xFF, from, team);
+        node = nextNode;
+        distance = nextDistance;
+        dx = ((GameB4080RailActor *)arg1)->x - node->pos[0];
+        dz = ((GameB4080RailActor *)arg1)->z - node->pos[2];
     }
-    dy = actor->y - node->pos[1];
+    packet = &((GameB4080RailEntry *)arg0)->packet;
+    dy = ((GameB4080RailActor *)arg1)->y - node->pos[1];
     distance = sqrtf(dy * dy + distance);
     dx /= distance;
     dy /= distance;
@@ -1432,26 +1430,23 @@ void func_150891E8(void *arg0, void *arg1) {
     if (distance > 1000.0f) {
         distance = 1000.0f;
     }
-    packet = &entry->packet;
     packet->field0 = 0;
-    packet->x1 = actor->x;
-    packet->y1 = actor->y;
-    packet->z1 = actor->z;
-    packet->x0 = actor->x - dx * distance;
-    packet->y0 = actor->y - dy * distance;
+    packet->x1 = ((GameB4080RailActor *)arg1)->x;
+    packet->y1 = ((GameB4080RailActor *)arg1)->y;
+    packet->z1 = ((GameB4080RailActor *)arg1)->z;
+    packet->x0 = ((GameB4080RailActor *)arg1)->x - dx * distance;
+    packet->y0 = ((GameB4080RailActor *)arg1)->y - dy * distance;
+    packet->z0 = ((GameB4080RailActor *)arg1)->z - dz * distance;
     packet->field4 = 0;
     packet->field30 = 30.0f;
     packet->field34 = 30.0f;
     packet->field2C = 0.0f;
-    packet->z0 = actor->z - dz * distance;
-    func_1512D560(actor->field_318, 7, packet);
+    func_1512D560(((GameB4080RailActor *)arg1)->field_318, 7, packet);
     model->field_19C = 30.0f;
     model->field_1A4 = 30.0f;
     model->field_1A0 = 30.0f;
     model->field_1A8 = 30.0f;
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_150891E8 */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_B4080/func_150891E8.s")
 
 void func_150896EC(void *arg0, void *arg1, s32 arg2) {
     u8 *model;
@@ -1593,15 +1588,23 @@ typedef struct {
     u8 unk_E1C[0x48];
     s32 unk_E64[16];
     s32 unk_EA4;
-    u8 unk_EA8[8];
-    s32 unk_EB0[48];
+    s32 unk_EA8;
+    s32 unk_EAC;
+    s32 unk_EB0[16];
+    s32 unk_EF0[32];
     s32 unk_F70[32];
     s32 unk_FF0[32];
     s32 unk_1070[32];
     s32 unk_10F0[32];
-    u8 unk_1170[0x184];
+    s32 unk_1170;
+    s32 unk_1174[32];
+    s32 unk_11F4[32];
+    s32 unk_1274[32];
     s32 unk_12F4[32];
-    u8 unk_1374[0x200];
+    s32 unk_1374[32];
+    s32 unk_13F4[32];
+    s32 unk_1474[32];
+    s32 unk_14F4[32];
     s32 unk_1574[16];
     u8 unk_15B4[0x100];
     f32 unk_16B4;
@@ -2814,307 +2817,302 @@ f32 func_15047D60(f32);
 void func_15048758(f32 *);
 void func_150DA5EC(GameB4080CameraActor *, f32);
 f32 func_15144BC8(f32);
-extern f32 D_8009DA6C;
-extern f32 D_8009DA70;
-extern f32 D_8009DA74;
-extern f32 D_8009DA78;
-extern f32 D_8009DA7C;
-extern f32 D_8009DA80;
-extern f32 D_8009DA84;
-extern f32 D_8009DA88;
 extern s32 D_800BE9AC;
 extern s8 D_800E0BD0;
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_1508CAD8 CURRENT (26521) */
 s32 func_1508CAD8(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5) {
-    GameB4080CameraActor *actor;
-    GameB4080CameraVehicle *vehicle;
     GameB4080CameraTarget *target;
-    GameB4080CameraLink *link;
-    f32 *pitch;
-    s32 kind;
-    s32 aim;
-    s32 face;
-    s32 steer;
-    s32 turning;
-    s32 drive;
-    f32 aspect;
-    f32 lift;
+    f32 amount;
     f32 dx;
-    f32 dz;
-    f32 ox;
-    f32 oz;
-    f32 scale;
-    f32 rate;
-    f32 distance;
-    f32 heading;
-    f32 facing;
-    f32 delta;
-    f32 tilt;
     f32 dy;
-    f32 roll;
-    f32 swing;
-    f32 range;
-    f32 phase;
-    f32 offset;
+    f32 dz;
+    f32 speed;
+    f32 wanted;
+    f32 current;
+    f32 yawDiff;
+    f32 pitchDiff;
+    f32 tilt;
+    f32 dist;
+    f32 side;
+    f32 yaw;
+    f32 *out;
+    f32 aspect;
+    f32 height;
+    s32 held;
+    s32 headAim;
+    s32 mode;
+    f32 rise;
+    f32 pitch;
+    s32 kind;
+    s32 hasVehicle;
+    s32 turned;
+    GameB4080CameraVehicle *vehicle;
+    GameB4080CameraActor *actor;
 
-    drive = 1;
-    turning = 0;
+    headAim = 1;
+    turned = 0;
     actor = &((GameB4080CameraActor *)&D_800CC2D0)[arg0];
     aspect = D_800BE628->scale_y / D_800BE628->scale_x;
-    if (arg1 == -1) {
-        return 0;
-    }
-    vehicle = actor->vehicle;
-    if (vehicle != NULL) {
-        steer = 1;
-    } else {
-        steer = 0;
-    }
-    kind = actor->link->kind;
-    if (kind == 9 || kind == 0x38 || kind == 0x15) {
-        steer = 0;
-    }
-    target = (GameB4080CameraTarget *)func_1505EEF4(arg1 & 0xFFFF0FFF);
-    if (target == NULL) {
-        return 1;
-    }
-    aim = 0;
-    face = 0;
-    if (kind == 0x24 || kind == 0x18 || kind == 0x23 || kind == 0x41) {
-        aim = 1;
-    } else if (kind == 9) {
-        face = 1;
-    } else if (kind == 0x15 || kind == 0x1B || kind == 3) {
-        face = 1;
-        if (kind != 0x1B) {
-            face = 3;
+    if (arg1 != -1) {
+        vehicle = actor->vehicle;
+        if (vehicle != NULL) {
+            hasVehicle = 1;
+        } else {
+            hasVehicle = 0;
         }
-        drive = 0;
-    } else if (kind == 0x38) {
-        face = 2;
-    }
-    if (kind == 3) {
-        arg3 = 0;
-    }
-    lift = 40.0f;
-    if (target->type == 0x1F) {
-        arg3 = 0;
-        lift = 80.0f;
-    }
-    ox = 0.0f;
-    oz = 0.0f;
-    if (D_800D23B0->unk_16BC == 0xB9 || D_800E0BD0 >= 3) {
-        switch (actor->link->kind) {
+        kind = actor->link->kind;
+        if (kind == 9 || kind == 0x38 || kind == 0x15) {
+            hasVehicle = 0;
+        }
+        target = func_1505EEF4(arg1 & 0xFFFF0FFF);
+        if (target == NULL) {
+            return 1;
+        }
+        held = 0;
+        mode = 0;
+        if (kind == 0x24 || kind == 0x18 || kind == 0x23 || kind == 0x41) {
+            held = 1;
+        } else if (kind == 9) {
+            mode = 1;
+        } else if (kind == 0x15 || kind == 0x1B || kind == 3) {
+            mode = 1;
+            if (kind != 0x1B) {
+                mode = 3;
+            }
+            headAim = 0;
+        } else if (kind == 0x38) {
+            mode = 2;
+        }
+        if (kind == 3) {
+            arg3 = 0;
+        }
+        height = 40.0f;
+        if (target->type == 0x1F) {
+            arg3 = 0;
+            height = 80.0f;
+        }
+        dx = 0.0f;
+        dz = 0.0f;
+        if (D_800D23B0->unk_16BC == 0xB9 || D_800E0BD0 >= 3) {
+            switch (actor->link->kind) {
             case 0x18:
             case 0x41:
-                scale = D_8009DA6C;
+                amount = 0.016f;
                 break;
             case 0x14:
             case 0x3F:
-                scale = D_8009DA70;
+                amount = 0.024767801f;
                 break;
             case 0x1B:
-                scale = D_8009DA74;
+                amount = 0.016f;
                 break;
             case 0x16:
-                scale = D_8009DA78;
+                amount = 0.032f;
                 break;
             default:
-                scale = 0.0f;
+                amount = 0.0f;
                 break;
-        }
-        if (scale != 0.0f) {
-            dx = target->x - actor->x;
-            dz = target->z - actor->z;
-            dy = target->y - actor->y;
-            scale = (sqrtf(dx * dx + dy * dy + dz * dz) * scale) / D_800D23B0->unk_16B4;
-            ox = (target->x - target->aimX) * scale;
-            oz = (target->z - target->aimZ) * scale;
-        }
-    }
-    if (arg3 == 0) {
-        dx = (target->x + ox) - D_800D23B0->unk_17A8[arg0];
-        dz = (target->z + oz) - D_800D23B0->unk_1828[arg0];
-    } else {
-        dx = (target->nodeX + ox) - D_800D23B0->unk_17A8[arg0];
-        dz = (target->nodeZ + oz) - D_800D23B0->unk_1828[arg0];
-    }
-    rate = D_800D23B0->unk_1868[arg0] * D_800BE9E4;
-    if (kind == 3) {
-        rate = 1.0f;
-        arg5 = 0;
-        arg4 = 0;
-    }
-    if (rate > 1.0f) {
-        rate = 1.0f;
-    }
-    D_800D23B0->unk_17A8[arg0] += dx * rate;
-    D_800D23B0->unk_1828[arg0] += dz * rate;
-    dx = D_800D23B0->unk_17A8[arg0] - actor->x;
-    dz = D_800D23B0->unk_1828[arg0] - actor->z;
-    distance = sqrtf(dx * dx + dz * dz);
-    if (distance < 1.0f) {
-        distance = 1.0f;
-    } else {
-        if ((distance < 100.0f || kind == 3) && arg5 != 0) {
-            arg5 = 0;
-            if (arg4 == 0) {
-                arg4 = 0x32;
+            }
+            if (amount != 0.0f) {
+                dx = target->x - actor->x;
+                dz = target->z - actor->z;
+                dy = target->y - actor->y;
+                amount = sqrtf(dx * dx + dy * dy + dz * dz) * amount / D_800D23B0->unk_16B4;
+                dx = (target->x - target->aimX) * amount;
+                dz = (target->z - target->aimZ) * amount;
             }
         }
-        range = arg4;
-        if (kind == 9) {
-            range *= 1.25f;
-        }
-        range /= distance;
-        phase = dx - dz * range;
-        dz += dx * range;
-        dx = phase;
-    }
-    heading = func_1505A630(dx, -dz, 0) * 0.005493164f;
-    if (kind != 3) {
-        facing = actor->link->angles[0];
-    } else {
-        facing = actor->yaw - 90.0f;
-    }
-    heading = func_15144BC8(heading);
-    delta = func_15144BC8(func_15144BC8(facing) - heading);
-    if (delta > 180.0f) {
-        delta = -360.0f + delta;
-    }
-    if (delta > 45.0f || delta < -45.0f) {
-        turning = 1;
-    }
-    if (arg3 == 0) {
-        offset = ((target->y + lift) - arg5) - D_800D23B0->unk_17E8[arg0];
-    } else {
-        offset = (target->nodeY - arg5) - D_800D23B0->unk_17E8[arg0];
-    }
-    D_800D23B0->unk_17E8[arg0] += offset * rate;
-    tilt = func_1505A630(distance, actor->link->height - D_800D23B0->unk_17E8[arg0], 0) * 0.005493164f;
-    roll = actor->link->angles[1];
-    while (tilt > 180.0f) {
-        tilt -= 360.0f;
-    }
-    while (roll > 180.0f) {
-        roll -= 360.0f;
-    }
-    swing = func_15144BC8(roll - tilt);
-    while (swing > 180.0f) {
-        swing -= 360.0f;
-    }
-    delta *= 8.0f;
-    swing *= 8.0f;
-    if (delta < -90.0f) {
-        delta = -90.0f;
-    }
-    if (delta > 90.0f) {
-        delta = 90.0f;
-    }
-    if (swing < -30.0f) {
-        swing = -30.0f;
-    }
-    if (swing > 30.0f) {
-        swing = 30.0f;
-    }
-    scale = sqrtf(delta * delta + swing * swing) * 1.5f;
-    lift = scale - 20.0f;
-    if (scale < 20.0f) {
-        lift = 0.0f;
-    }
-    lift = -80.0f + lift;
-    if (kind == 3) {
-        lift = 35.0f;
-        swing = 0.0f;
-    }
-    if (drive) {
-        link = actor->link;
-        pitch = &link->pitch;
-        link->angles[0] -= delta / 8.0f;
-        actor->link->angles[1] = tilt;
-        func_15048758(actor->link->angles);
-        actor->link->previous[0] = actor->link->angles[0];
-        actor->link->previous[1] = actor->link->angles[1];
-        actor->link->stickX = 0;
-        actor->link->stickY = 0;
-    } else if (steer) {
-        pitch = &vehicle->pitch;
-        vehicle->control->x = delta;
-        vehicle->control->y = -swing;
-    } else {
-        pitch = &actor->link->pitch;
-        actor->link->stickX = delta;
-        actor->link->stickY = -swing;
-    }
-    if (face != 0) {
-        if (kind == 0x1B) {
-            if (lift < -50.0f && (D_800D23B0->unk_16C0[arg0] & (0x10001 << arg1))) {
-                actor->link->buttons |= 0x2000;
-                actor->link->mode = 2;
-            }
-        } else if (kind == 3) {
-            f32 zoom = (distance - 136.0f) / 664.0f;
-            f32 wave;
-
-            if (zoom < 0.0f) {
-                zoom = 0.0f;
-            }
-            wave = func_15047D60((D_800BE9AC & 0x3F) * D_8009DA7C) * D_8009DA80 + zoom;
-            if (wave > 1.0f) {
-                wave = 1.0f;
-            }
-            actor->link->stickY = 0;
-            actor->link->stickX = 0;
-            actor->angle -= (s32)(delta * 16.0f);
-            actor->targetAngle = actor->angle;
-            actor->yaw = (s16)(actor->angle + 0x4000) * 0.005493164f;
-            func_150DA5EC(actor, wave * D_8009DA84 + D_8009DA88);
-        } else if (D_800D23B0->unk_29C[arg0] >= 0) {
-            actor->link->buttons = 0x2000;
-            if (face == 1) {
-                actor->link->mode = 2;
-                if (D_800872D8[D_800E0BD0] < D_800D23B0->unk_29C[arg0]) {
-                    actor->link->buttons &= ~0x2000;
-                    actor->link->mode = 0;
-                }
-            } else if (face == 2) {
-                if (arg2 != 0) {
-                    actor->link->mode = 10;
-                } else {
-                    actor->link->buttons &= ~0x2000;
-                }
-            } else {
-                actor->link->mode = 2;
-            }
-        }
-    } else if (arg2 != 0) {
-        if (aim) {
-            actor->link->held = 0;
-            actor->link->buttons = 0;
+        if (arg3 == 0) {
+            dx = target->x + dx - D_800D23B0->unk_17A8[arg0];
+            dz = target->z + dz - D_800D23B0->unk_1828[arg0];
         } else {
-            actor->link->held = 0x2000;
-            actor->link->latch = 1;
+            dx = target->nodeX + dx - D_800D23B0->unk_17A8[arg0];
+            dz = target->nodeZ + dz - D_800D23B0->unk_1828[arg0];
         }
-    } else if (aim) {
+        speed = D_800D23B0->unk_1868[arg0] * D_800BE9E4;
+        if (kind == 3) {
+            speed = 1.0f;
+            arg5 = 0;
+            arg4 = 0;
+        }
+        if (speed > 1.0f) {
+            speed = 1.0f;
+        }
+        D_800D23B0->unk_17A8[arg0] += dx * speed;
+        D_800D23B0->unk_1828[arg0] += dz * speed;
+        dx = D_800D23B0->unk_17A8[arg0] - actor->x;
+        dz = D_800D23B0->unk_1828[arg0] - actor->z;
+        dist = sqrtf(dx * dx + dz * dz);
+        if (dist < 1.0f) {
+            dist = 1.0f;
+        } else {
+            f32 oldDx;
+
+            if ((dist < 100.0f || kind == 3) && arg5 != 0) {
+                arg5 = 0;
+                if (arg4 == 0) {
+                    arg4 = 50;
+                }
+            }
+            side = arg4;
+            if (kind == 9) {
+                side *= 1.25f;
+            }
+            side /= dist;
+            oldDx = dx;
+            dx -= dz * side;
+            dz += oldDx * side;
+        }
+        wanted = (u32)func_1505A630(dx, -dz, 0) * 0.005493164f;
+        if (kind != 3) {
+            current = actor->link->angles[0];
+        } else {
+            current = actor->yaw - 90.0f;
+        }
+        wanted = func_15144BC8(wanted);
+        current = func_15144BC8(current);
+        yawDiff = func_15144BC8(current - wanted);
+        if (yawDiff > 180.0f) {
+            // RULE-EXCEPTION: operand order, 0x1508D0AC add.s $fv1,$ft1,$fv0 adds to a loaded -360.0; `-= 360.0f` scores 2483 and `+= -360.0f` scores 10
+            yawDiff = -360.0f + yawDiff;
+        }
+        if (yawDiff > 45.0f || yawDiff < -45.0f) {
+            turned = 1;
+        }
+        if (arg3 == 0) {
+            rise = target->y + height - arg5 - D_800D23B0->unk_17E8[arg0];
+        } else {
+            rise = (f32)target->nodeY - arg5 - D_800D23B0->unk_17E8[arg0];
+        }
+        D_800D23B0->unk_17E8[arg0] += rise * speed;
+        // RULE-EXCEPTION: reuse, rise holds both height offsets (0x1508D128 and 0x1508D15C sub.s $fa1 use the argument register of 0x1508D1A8); passing the second one directly scores 1305
+        rise = actor->link->height - D_800D23B0->unk_17E8[arg0];
+        wanted = (u32)func_1505A630(dist, rise, 0) * 0.005493164f;
+        // RULE-EXCEPTION: reuse, current holds the pitch heading here as it held the yaw heading above (0x1508D1F4 lwc1 $fa1,0x170($t6) takes the same register); a separate local scores 4322
+        current = actor->link->angles[1];
+        while (wanted > 180.0f) {
+            wanted -= 360.0f;
+        }
+        while (current > 180.0f) {
+            current -= 360.0f;
+        }
+        pitchDiff = func_15144BC8(current - wanted);
+        while (pitchDiff > 180.0f) {
+            pitchDiff -= 360.0f;
+        }
+        yaw = yawDiff * 8.0f;
+        pitch = pitchDiff * 8.0f;
+        if (yaw < -90.0f) {
+            yaw = -90.0f;
+        }
+        if (yaw > 90.0f) {
+            yaw = 90.0f;
+        }
+        if (pitch < -30.0f) {
+            pitch = -30.0f;
+        }
+        if (pitch > 30.0f) {
+            pitch = 30.0f;
+        }
+        // RULE-EXCEPTION: reuse, amount holds a second scaled length (0x1508D36C sqrt.s, 0x1508D370 mul.s); the frame has 29 homes, 0x9C($sp) to 0x2C($sp), and a separate local is a 30th that moves the spills at 0x24($sp) and 0x1C($sp) (scores 112 at best); reusing dy, side, rise, pitchDiff or current instead also scores 0
+        amount = sqrtf(yaw * yaw + pitch * pitch) * 1.5f;
+        tilt = amount - 20.0f;
+        if (amount < 20.0f) {
+            tilt = 0.0f;
+        }
+        // RULE-EXCEPTION: operand order, 0x1508D394 add.s $ft5,$ft1,$ft5 adds to a loaded -80.0; `-= 80.0f` scores 205 and `+= -80.0f` scores 10
+        tilt = -80.0f + tilt;
+        if (kind == 3) {
+            tilt = 35.0f;
+            pitch = 0.0f;
+        }
+        if (headAim) {
+            out = &actor->link->pitch;
+            actor->link->angles[0] -= yawDiff;
+            actor->link->angles[1] = wanted;
+            func_15048758(actor->link->angles);
+            actor->link->previous[0] = actor->link->angles[0];
+            actor->link->previous[1] = actor->link->angles[1];
+            actor->link->stickX = 0;
+            actor->link->stickY = 0;
+        } else if (hasVehicle) {
+            out = &vehicle->pitch;
+            vehicle->control->x = yaw;
+            vehicle->control->y = -pitch;
+        } else {
+            out = &actor->link->pitch;
+            actor->link->stickX = yaw;
+            actor->link->stickY = -pitch;
+        }
+        if (mode != 0) {
+            if (kind == 0x1B) {
+                if (tilt < -50.0f && (D_800D23B0->unk_16C0[arg0] & (0x10001 << arg1))) {
+                    actor->link->buttons |= 0x2000;
+                    actor->link->mode = 2;
+                }
+            } else if (kind == 3) {
+                f32 rate;
+
+                rate = (dist - 136.0f) / 664.0f;
+                if (rate < 0.0f) {
+                    rate = 0.0f;
+                }
+                rate = func_15047D60((D_800BE9AC & 0x3F) * 0.09815625f) * 0.175f + rate;
+                if (rate > 1.0f) {
+                    rate = 1.0f;
+                }
+                rate = rate * 0.025690002f + 0.017241f;
+                actor->link->stickY = 0;
+                actor->link->stickX = 0;
+                actor->angle -= (s32)(yaw * 16.0f);
+                actor->targetAngle = actor->angle;
+                actor->yaw = (s16)(actor->targetAngle + 0x4000) * 0.005493164f;
+                func_150DA5EC(actor, rate);
+            } else if (D_800D23B0->unk_29C[arg0] >= 0) {
+                actor->link->buttons = 0x2000;
+                if (mode == 1) {
+                    actor->link->mode = 2;
+                    if (D_800872D8[D_800E0BD0] < D_800D23B0->unk_29C[arg0]) {
+                        actor->link->buttons &= ~0x2000;
+                        actor->link->mode = 0;
+                    }
+                } else if (mode == 2) {
+                    if (arg2 != 0) {
+                        actor->link->mode = 10;
+                    } else {
+                        actor->link->buttons &= ~0x2000;
+                    }
+                } else {
+                    actor->link->mode = 2;
+                }
+            }
+        } else if (arg2 != 0) {
+            if (held) {
+                actor->link->held = 0;
+                actor->link->buttons = 0;
+            } else {
+                actor->link->held = 0x2000;
+                actor->link->latch = 1;
+            }
+        } else if (held) {
+            if (vehicle != NULL) {
+                vehicle->control->flags |= 0x2000;
+            }
+            actor->link->buttons = 0x2000;
+            actor->link->mode = 2;
+        }
+        actor->link->buttons |= 0x10;
+        actor->link->mode = 1;
+        *out += (tilt - *out) * 0.125f;
+        if (hasVehicle) {
+            vehicle->scaledPitch = vehicle->pitch * aspect;
+        }
         if (vehicle != NULL) {
-            vehicle->control->flags |= 0x2000;
+            vehicle->control->flags |= 0x10;
         }
-        actor->link->buttons = 0x2000;
-        actor->link->mode = 2;
     }
-    actor->link->buttons |= 0x10;
-    actor->link->mode = 1;
-    *pitch += (lift - *pitch) * 0.125f;
-    if (steer) {
-        vehicle->scaledPitch = vehicle->pitch * aspect;
-    }
-    if (vehicle != NULL) {
-        vehicle->control->flags |= 0x10;
-    }
+    return turned;
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_1508CAD8 */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_B4080/func_1508CAD8.s")
 typedef struct GameB4080TargetState {
     u8 pad0[0x129];
     s8 target129;
@@ -3243,22 +3241,6 @@ s32 func_1508DAEC(s32 arg0, s32 arg1) {
     }
     return 0;
 }
-/* func_1508DC24's counter, then the rest of this unit's .data. */
-s8 D_80087340 = 0;
-/* Unreferenced by native code; three zero words. */
-s32 D_80087344[] = { 0, 0, 0 };
-/* Unreferenced by native code. */
-u8 D_80087350[] = { 0, 2, 4, 6, 8 };
-/* Read by game_DAFA0 (func_150ADAF0). */
-u8 D_80087358[] = {
-    1, 4, 4, 4, 4, 4, 3, 3,
-    3, 4, 4, 4, 4, 4, 3, 2,
-    3, 3, 4, 4, 4, 4, 4, 4,
-    2, 2, 2, 2, 1, 4, 4, 0,
-};
-/* Unreferenced by native code; two zero words. */
-s32 D_80087378[] = { 0, 0 };
-u32 D_80087380 = 0;
 typedef struct GameB4080PlayerState {
     u8 pad0[0x75];
     u8 field75;
@@ -3289,11 +3271,6 @@ typedef struct GameB4080Player {
     u8 pad320[0xC];
 } GameB4080Player;
 
-typedef struct GameB4080MarkerSlot {
-    u8 pad0[3];
-    u8 id;
-} GameB4080MarkerSlot;
-
 typedef struct GameB4080Pickup {
     u8 pad0[6];
     u8 kind;
@@ -3319,33 +3296,33 @@ void func_15080620(s32, s32, s32, s32);
 s32 func_15083568(GameB4080Player *, s32, f32, s32);
 s32 func_1508E780(s32);
 void func_151027E8(GameB4080Player *);
-extern f32 D_8009DA90;
 extern s32 D_800BE9E4;
-extern GameB4080Player D_800D121C[];
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_1508DC24 CURRENT (6470) */
-void func_1508DC24(void) {
-    s32 *slots;
-    s32 player;
-    GameB4080Player *actor;
-    s32 wanted;
-    s32 previous;
+/* Per-frame multiplayer update: refreshes each player's carried-item effects, then
+ * the item markers' delay, respawn and pickup timers. */
+s32 func_1508DC24(void) {
+    s32 target;
+    s32 i;
+    // prev is unsigned: with s32 the k loop below no longer reloads i on each pass (lw $t8,0x110($sp) at 0x1508E1C4; score 1840)
+    u32 prev;
+    s32 next;
     s32 sound;
+    s32 effect;
     s32 count;
-    s32 found;
     s32 j;
+    s32 item;
     f32 x;
     f32 y;
     f32 z;
-    f32 scale;
-    s32 index;
-    s32 owner;
-    s32 *assigned;
-    GameB4080MarkerSlot *markers;
-    s32 *spawned;
-    s32 *current;
-    s32 *timers;
     GameB4080Marker *marker;
+    s32 value;
+    s32 node;
+    s32 *assigned;
+    s32 *markers;
+    s32 *owners;
+    s32 *carried;
+    s32 *timers;
+    s32 *spawned;
     s32 *items;
     s32 *flags;
     s32 *fixed;
@@ -3353,141 +3330,152 @@ void func_1508DC24(void) {
     s32 *posX;
     s32 *posY;
     s32 *posZ;
-    GameB4080Pickup *pickups[14];
-    GameB4080Pickup **entry;
+    GameB4080Pickup *list[10];
+    GameB4080Player *actor;
     GameB4080Player *other;
+    s32 k;
+    s32 n;
+    static s8 D_80087340 = 0;
 
-    scale = 1.0f;
     assigned = D_800D23B0->unk_EB0;
-    markers = (GameB4080MarkerSlot *)&D_800D23B0->unk_EB0[16];
-    spawned = D_800D23B0->unk_F70;
-    current = D_800D23B0->unk_FF0;
+    markers = D_800D23B0->unk_EF0;
+    owners = D_800D23B0->unk_F70;
+    carried = D_800D23B0->unk_FF0;
     timers = D_800D23B0->unk_1070;
-    items = (s32 *)&D_800D23B0->unk_1170[4];
-    flags = (s32 *)&D_800D23B0->unk_1170[0x84];
-    fixed = (s32 *)&D_800D23B0->unk_1170[0x104];
+    spawned = D_800D23B0->unk_10F0;
+    items = D_800D23B0->unk_1174;
+    flags = D_800D23B0->unk_11F4;
+    fixed = D_800D23B0->unk_1274;
     delays = D_800D23B0->unk_12F4;
-    posX = (s32 *)D_800D23B0->unk_1374;
-    posY = (s32 *)&D_800D23B0->unk_1374[0x80];
-    posZ = (s32 *)&D_800D23B0->unk_1374[0x100];
-    actor = (GameB4080Player *)&D_800CC2D0;
-    slots = D_800D23B0->unk_10F0;
-    for (player = 0; player < D_800D23B0->unk_10; player++, actor++) {
-        if (D_800D23B0->unk_16BC != 0xB9 || actor->field128 == 0) {
-            previous = actor->state->field75 & 0x7F;
-            wanted = current[player];
-            if (actor->state->field19B >= 5) {
-                wanted = 0x3A;
-            } else if (actor->state->field19B > 0) {
-                wanted = 0x26;
+    posX = D_800D23B0->unk_1374;
+    posY = D_800D23B0->unk_13F4;
+    posZ = D_800D23B0->unk_1474;
+    for (i = 0; i < D_800D23B0->unk_10; i++) {
+        actor = &((GameB4080Player *)&D_800CC2D0)[i];
+        if (D_800D23B0->unk_16BC == 0xB9 && actor->field128 != 0) {
+            continue;
+        }
+        prev = actor->state->field75 & 0x7F;
+        next = carried[i];
+        if (actor->state->field19B >= 5) {
+            next = 0x3A;
+        } else if (actor->state->field19B > 0) {
+            next = 0x26;
+        }
+        if (next == 0) {
+            if (assigned[i] != -1) {
+                next = items[assigned[i]];
+            } else {
+                next = D_800D23B0->unk_1170;
             }
-            if (wanted == 0) {
-                if (assigned[player] != -1) {
-                    wanted = items[assigned[player]];
-                } else {
-                    wanted = *(s32 *)D_800D23B0->unk_1170;
+        } else if (next == 0x457) {
+            next = 0;
+        }
+        if (D_800D23B0->unk_16BC == 0xB8) {
+            prev = actor->state->field128 & ~0x20;
+        }
+        if (next != prev) {
+            sound = func_1508E780(prev);
+            if (sound != -1) {
+                sound &= ~0x1000;
+                func_1508EB90(i, 0x4C, sound);
+                if (sound == 0x1D) {
+                    func_1508EB90(i, 0x4C, 0x1E);
                 }
-            } else if (wanted == 0x457) {
-                wanted = 0;
+                actor->state->field11A = 0;
+            }
+            effect = func_1508E780(next);
+            if (effect > 0x1000) {
+                effect &= ~0x1000;
+                func_1508EB90(i, 0x4B, effect);
             }
             if (D_800D23B0->unk_16BC == 0xB8) {
-                previous = actor->state->field128 & ~0x20;
+                if (prev == 0x80) {
+                    func_1502EA50(actor);
+                    actor->field125 = 0;
+                }
+                actor->state->field128 = next;
+                if (next == 1) {
+                    actor->state->field12C = 600;
+                } else if (next == 0x80) {
+                    actor->state->field12C = 1800;
+                    func_1502EA0C(actor, 0, 0, 0xFF, 0xBF, 4);
+                } else if (next == 0x10) {
+                    actor->state->field12C = 3;
+                }
+            } else {
+                func_15080620(i, 1, next, 0);
+                if (next == 0 && prev != 3) {
+                    actor->state->field78 = 0;
+                }
+                if (prev == 0x20) {
+                    func_1508EB90(i, 0x45, 4);
+                }
+                if (next == 0x20) {
+                    func_1508EB90(i, 0x45, 3);
+                }
             }
-            if (wanted != previous) {
-                sound = func_1508E780(previous);
+        }
+        if (D_80087340 == i && D_800D23B0->unk_16BC != 0xB8) {
+            s32 found;
+
+            sound = func_1508E780(next);
+            found = 0;
+            count = func_15033E28(actor, list);
+            if (count == 0 && actor->state->field11A == 2 && sound != 0x55 && sound != 0x2E) {
+                func_15083568(actor, sound, 1.0f, 0);
+                if (sound == 0x1D) {
+                    func_15083568(actor, 0x1E, 1.0f, 0);
+                }
+            }
+            if (count != 0 && next != 0x20) {
                 if (sound != -1) {
                     sound &= ~0x1000;
-                    func_1508EB90(player, 0x4C, sound);
-                    if (sound == 0x1D) {
-                        func_1508EB90(player, 0x4C, 0x1E);
+                    for (j = 0; j < count; j++) {
+                        if ((list[j]->kind != 0x1E || sound != 0x1D) && sound != list[j]->kind &&
+                            list[j]->kind != 0x2A && list[j]->kind != 0x22 && list[j]->kind != 0x2D &&
+                            list[j]->kind != 0x72 && list[j]->kind != 0x73 && list[j]->kind != 0x76 &&
+                            list[j]->kind != 0x77 && list[j]->kind != 0x78 && list[j]->kind != 7) {
+                            func_15030158(list[j], 0);
+                            actor->state->field11A = 0;
+                        } else if (sound == list[j]->kind) {
+                            found = 1;
+                        }
                     }
-                    actor->state->field11A = 0;
-                }
-                sound = func_1508E780(wanted);
-                if (sound > 0x1000) {
-                    func_1508EB90(player, 0x4B, sound & ~0x1000);
-                }
-                if (D_800D23B0->unk_16BC == 0xB8) {
-                    if (previous == 0x80) {
-                        func_1502EA50(actor);
-                        actor->field125 = 0;
-                    }
-                    actor->state->field128 = wanted;
-                    if (wanted == 1) {
-                        actor->state->field12C = 0x258;
-                    } else if (wanted == 0x80) {
-                        actor->state->field12C = 0x708;
-                        func_1502EA0C(actor, 0, 0, 0xFF, 0xBF, 4);
-                    } else if (wanted == 0x10) {
-                        actor->state->field12C = 3;
+                    if (!found && actor->state->field11A == 2 && sound != 0x55 && sound != 0x2E) {
+                        func_15083568(actor, sound, 1.0f, 0);
+                        if (sound == 0x1D) {
+                            func_15083568(actor, 0x1E, 1.0f, 0);
+                        }
                     }
                 } else {
-                    func_15080620(player, 1, wanted, 0);
-                    if (wanted == 0 && previous != 3) {
-                        actor->state->field78 = 0;
-                    }
-                    if (previous == 0x20) {
-                        func_1508EB90(player, 0x45, 4);
-                    }
-                    if (wanted == 0x20) {
-                        func_1508EB90(player, 0x45, 3);
+                    for (j = 0; j < count; j++) {
+                        if (list[j]->kind != 0x2A && list[j]->kind != 0x22 && list[j]->kind != 0x2C &&
+                            list[j]->kind != 0x64 && list[j]->kind != 0x2D && list[j]->kind != 0x72 &&
+                            list[j]->kind != 0x73 && list[j]->kind != 0x76 && list[j]->kind != 0x77 &&
+                            list[j]->kind != 0x78 && list[j]->kind != 7) {
+                            func_15030158(list[j], 0);
+                            actor->state->field11A = 0;
+                        }
                     }
                 }
             }
-            if (player == D_80087340 && D_800D23B0->unk_16BC != 0xB8) {
-                sound = func_1508E780(wanted);
-                found = 0;
-                count = func_15033E28(actor, pickups);
-                if (count == 0 && actor->state->field11A == 2 && sound != 0x55 && sound != 0x2E) {
-                    func_15083568(actor, sound, scale, 0);
-                    if (sound == 0x1D) {
-                        func_15083568(actor, 0x1E, scale, 0);
+            if (sound != 0x55) {
+                for (k = D_800D23B0->unk_10; k < 25; k++) {
+                    other = &((GameB4080Player *)&D_800CC2D0)[k];
+                    // RULE-EXCEPTION: interchangeable, split skips keep found in $s5 and actor in $s6; one && condition scores 415 (other splits also score 0)
+                    if (other->active == 0) {
+                        continue;
                     }
-                }
-                if (count != 0 && wanted != 0x20) {
-                    if (sound != -1) {
-                        sound &= ~0x1000;
-                        for (j = 0, entry = pickups; j < count; j++, entry++) {
-                            if (((*entry)->kind != 0x1E || sound != 0x1D) && sound != (*entry)->kind &&
-                                (*entry)->kind != 0x2A && (*entry)->kind != 0x22 && (*entry)->kind != 0x2D &&
-                                (*entry)->kind != 0x72 && (*entry)->kind != 0x73 && (*entry)->kind != 0x76 &&
-                                (*entry)->kind != 0x77 && (*entry)->kind != 0x78 && (*entry)->kind != 7) {
-                                func_15030158(*entry, 0);
-                                actor->state->field11A = 0;
-                            } else if (sound == (*entry)->kind) {
-                                found = 1;
-                            }
-                        }
-                        if (found == 0 && actor->state->field11A == 2 && sound != 0x55 && sound != 0x2E) {
-                            func_15083568(actor, sound, scale, 0);
-                            if (sound == 0x1D) {
-                                func_15083568(actor, 0x1E, scale, 0);
-                            }
-                        }
-                    } else {
-                        for (j = 0, entry = pickups; j < count; j++, entry++) {
-                            if ((*entry)->kind != 0x2A && (*entry)->kind != 0x22 && (*entry)->kind != 0x2C &&
-                                (*entry)->kind != 0x64 && (*entry)->kind != 0x2D && (*entry)->kind != 0x72 &&
-                                (*entry)->kind != 0x73 && (*entry)->kind != 0x76 && (*entry)->kind != 0x77 &&
-                                (*entry)->kind != 0x78 && (*entry)->kind != 7) {
-                                func_15030158(*entry, 0);
-                                actor->state->field11A = 0;
-                            }
-                        }
+                    if (other->owner != i + 1) {
+                        continue;
                     }
-                }
-                if (sound != 0x55) {
-                    if (D_800D23B0->unk_10 < 0x19) {
-                        other = &((GameB4080Player *)&D_800CC2D0)[D_800D23B0->unk_10];
-                        do {
-                            if (other->active != 0 && player + 1 == other->owner && other->type == 0x6E) {
-                                func_151027E8(other);
-                                func_15060F28(other, 0);
-                                break;
-                            }
-                            other++;
-                        } while (other < D_800D121C);
+                    if (other->type != 0x6E) {
+                        continue;
                     }
+                    func_151027E8(other);
+                    func_15060F28(other, 0);
+                    break;
                 }
             }
         }
@@ -3496,90 +3484,94 @@ void func_1508DC24(void) {
     if (D_80087340 >= D_800D23B0->unk_10) {
         D_80087340 = 0;
     }
-    scale = D_8009DA90;
-    for (player = 0; player < D_800D23B0->unk_EA4; player++) {
-        marker = func_151149AC(markers[player].id);
+    for (i = 0; i < D_800D23B0->unk_EA4; i++) {
+        marker = func_151149AC(markers[i]);
         if (marker == NULL) {
             continue;
         }
-        if (delays[player] != 0) {
-            delays[player] -= D_800BE9E4;
-            if (delays[player] <= 0) {
-                timers[player] = 4;
-                delays[player] = 0;
+        if (delays[i] != 0) {
+            delays[i] -= D_800BE9E4;
+            if (delays[i] <= 0) {
+                timers[i] = 4;
+                delays[i] = 0;
             }
         }
-        if (timers[player] > 0) {
-            timers[player] -= D_800BE9E4;
-            if (timers[player] <= 0) {
-                timers[player] = 0;
+        if (timers[i] > 0) {
+            timers[i] -= D_800BE9E4;
+            if (timers[i] <= 0) {
+                timers[i] = 0;
                 marker->field6E = 0;
-                if (delays[player] != 0) {
-                    marker->x = posX[player];
-                    marker->y = posY[player];
-                    marker->z = posZ[player];
-                } else if (!(flags[player] & 4)) {
-                    if (flags[player] & 1) {
-                        x = *(s32 *)&D_800D23B0->unk_EA8[0];
+                if (delays[i] != 0) {
+                    marker->x = posX[i];
+                    marker->y = posY[i];
+                    marker->z = posZ[i];
+                } else if (!(flags[i] & 4)) {
+                    if (flags[i] & 1) {
+                        // RULE-EXCEPTION: reuse, x holds the node count in the out-parameter's home, swc1 0xF0($sp) at 0x1508E384; a separate local scores 1422
+                        x = D_800D23B0->unk_EA8;
                         do {
-                            j = 0;
-                            index = func_150ADA68() * scale * x;
-                            for (; j < *(s32 *)&D_800D23B0->unk_EA8[0]; j++) {
-                                if (index == slots[j]) {
-                                    index = -1;
-                                    j = 1000;
+                            value = func_150ADA68() * 0.99999f * x;
+                            for (n = 0; n < D_800D23B0->unk_EA8; n++) {
+                                if (value == spawned[n]) {
+                                    value = -1;
+                                    n = 1000;
                                 }
                             }
-                        } while (index == -1);
+                        } while (value == -1);
                     } else {
-                        index = fixed[player];
+                        value = fixed[i];
                     }
-                    slots[player] = index;
-                    index = func_15086D48(((s32 *)D_800D23B0)[index + 0x53D]);
-                    if (index != -1) {
-                        func_15086CBC(index, &x, &y, &z);
+                    spawned[i] = value;
+                    node = func_15086D48(D_800D23B0->unk_14F4[value]);
+                    if (node != -1) {
+                        func_15086CBC(node, &x, &y, &z);
                         marker->x = x;
-                        marker->y = (s32)y + 0x3C;
+                        // RULE-EXCEPTION: value-neutral cast, addiu $t9,$t8,0x3C at 0x1508E45C is an integer add; y + 60 scores 1335, (s32)y + 60 scores 710
+                        marker->y = (s16)y + 60;
                         marker->z = z;
                     }
                 }
             }
-        } else if (timers[player] == 0) {
-            owner = marker->owner - 1;
-            if (owner != -1) {
+        } else if (timers[i] == 0) {
+            target = marker->owner - 1;
+            if (target != -1) {
                 marker->owner = 0;
-                if (items[player] == 0x8AE) {
-                    other = &((GameB4080Player *)&D_800CC2D0)[owner];
-                    other->state->field19A += 3;
-                    if (other->state->field19A >= 7) {
-                        other->state->field19A = 6;
+                if (items[i] == 0x8AE) {
+                    ((GameB4080Player *)&D_800CC2D0)[target].state->field19A += 3;
+                    if (((GameB4080Player *)&D_800CC2D0)[target].state->field19A >= 7) {
+                        ((GameB4080Player *)&D_800CC2D0)[target].state->field19A = 6;
                     }
-                    timers[player] = *(s32 *)&D_800D23B0->unk_EA8[4];
+                    timers[i] = D_800D23B0->unk_EAC;
                 } else {
-                    func_1508DAEC(owner, 0);
-                    if (flags[player] & 2) {
-                        timers[player] = *(s32 *)&D_800D23B0->unk_EA8[4];
+                    func_1508DAEC(target, 0);
+                    if (flags[i] & 2) {
+                        timers[i] = D_800D23B0->unk_EAC;
                     } else {
-                        timers[player] = -1;
-                        spawned[player] = owner | 0x2000;
-                        slots[player] = -1;
+                        timers[i] = -1;
+                        owners[i] = target | 0x2000;
+                        spawned[i] = -1;
                     }
-                    delays[player] = 0;
-                    assigned[owner] = player;
-                    D_800D23B0->unk_5C[owner] = 1;
+                    delays[i] = 0;
+                    assigned[target] = i;
+                    D_800D23B0->unk_5C[target] = 1;
                 }
                 if (D_800D23B0->unk_16BC == 0xB9) {
-                    ((GameB4080Player *)&D_800CC2D0)[owner].state->field12C = 0x258;
+                    ((GameB4080Player *)&D_800CC2D0)[target].state->field12C = 600;
                 }
                 if (D_800D23B0->unk_16BC == 0xB8) {
-                    other = &((GameB4080Player *)&D_800CC2D0)[owner];
-                    if (items[player] == other->state->field128) {
-                        if (items[player] == 1) {
-                            other->state->field12C = 0x258;
-                        } else if (items[player] == 0x80) {
-                            other->state->field12C = 0x708;
-                        } else if (items[player] == 0x10) {
-                            other->state->field12C = 3;
+                    u8 current;
+
+                    // RULE-EXCEPTION: once-used copy, current takes $a0 for lbu $a0,0x128($v0) at 0x1508E628; the direct field compare scores 60
+                    // RULE-EXCEPTION: frame, item owns the untouched home at 0xF4($sp); reading items[i] directly swaps the compare operands (score 20; 178 without the local)
+                    item = items[i];
+                    current = ((GameB4080Player *)&D_800CC2D0)[target].state->field128;
+                    if (item == current) {
+                        if (item == 1) {
+                            ((GameB4080Player *)&D_800CC2D0)[target].state->field12C = 600;
+                        } else if (item == 0x80) {
+                            ((GameB4080Player *)&D_800CC2D0)[target].state->field12C = 1800;
+                        } else if (item == 0x10) {
+                            ((GameB4080Player *)&D_800CC2D0)[target].state->field12C = 3;
                         }
                     }
                 }
@@ -3587,8 +3579,20 @@ void func_1508DC24(void) {
         }
     }
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_1508DC24 */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_B4080/func_1508DC24.s")
+/* Unreferenced by native code; three zero words. */
+s32 D_80087344[] = { 0, 0, 0 };
+/* Unreferenced by native code. */
+u8 D_80087350[] = { 0, 2, 4, 6, 8 };
+/* Read by game_DAFA0 (func_150ADAF0). */
+u8 D_80087358[] = {
+    1, 4, 4, 4, 4, 4, 3, 3,
+    3, 4, 4, 4, 4, 4, 3, 2,
+    3, 3, 4, 4, 4, 4, 4, 4,
+    2, 2, 2, 2, 1, 4, 4, 0,
+};
+/* Unreferenced by native code; two zero words. */
+s32 D_80087378[] = { 0, 0 };
+u32 D_80087380 = 0;
 void func_1508E6C8(void) {
 
 }

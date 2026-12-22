@@ -7,7 +7,6 @@
  *
  * TODO: Implement these source-unit functions:
  * - func_1504CB98
- * - func_150511E8
  *
  * Unmatched members use generated GLOBAL_ASM placeholders below.
  *
@@ -2144,94 +2143,100 @@ void func_1505A250(f32, f32, f32, f32 *, f32 *);
 f32 fabsf(f32);
 f32 sqrtf(f32);
 #pragma intrinsic(fabsf, sqrtf)
-extern f32 D_800992D8, D_800992DC, D_800992E0;
-extern f32 D_800992E4, D_800992E8, D_800992EC;
-extern f32 D_800992F0, D_800992F4, D_800992F8, D_800992FC, D_80099300;
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_150511E8 CURRENT (4619) */
+/* Tilts an actor standing on a surface: samples the surface slope, eases the
+ * actor's pitch and roll toward it, then turns the clamped slope into the
+ * tiltX/tiltZ heading. Two constants are written in two ways because the ROM
+ * keeps them apart: 0.7 has a separate pool word for gain (0x800992D8) and for
+ * rise (0x800992E0), and the 1 compared with |x| and |z| stays in $f16 while
+ * the 1.0f stored to x and z is built again. Equal spellings merge them; which
+ * use had which spelling is not known. */
 void func_150511E8(Game79F10Actor *arg0) {
     f32 x;
     f32 z;
     f32 normalX;
     f32 normalZ;
     f32 length;
-    f32 result;
-    f32 gain;
-    f32 damping;
-    f32 scale;
-    f32 rise;
-    f32 absoluteX;
-    f32 pitch;
-    f32 *position;
-    u32 flag;
 
-    position = arg0->position;
     if (arg0->height <= 0.0f) {
-        gain = D_800992D8;
-        damping = D_800992DC;
+        f32 result;
+        f32 gain;
+        f32 damping;
+        f32 scale;
+        f32 rise;
+        u32 tilt;
+
+        gain = 0.7f;
+        damping = 0.3f;
         scale = 35.0f;
-        flag = arg0->kind;
-        rise = D_800992E0;
-        if (flag == 0x28 || flag == 0x77) {
-            gain = D_800992E4;
-            damping = D_800992E8;
+        rise = 0.7;
+        if (arg0->kind == 0x28 || arg0->kind == 0x77) {
+            gain = 0.9f;
+            damping = 0.2f;
             scale = 7.0f;
-            rise = D_800992EC;
+            rise = 0.6f;
         }
-        func_1510F820(arg0->surface, position, &normalX, &normalZ,
-                      &length, &x, &z);
+        func_1510F820(arg0->surface, arg0->position, &normalX, &normalZ, &length, &x, &z);
         if (arg0->flags & 0x100000) {
-            func_1510F820(arg0->surface, position, &normalX, &normalZ,
-                          &length, &x, &z);
+            f32 pitch;
+
+            func_1510F820(arg0->surface, arg0->position, &normalX, &normalZ, &length, &x, &z);
             result = func_1505210C(arg0, x, z, &pitch, 50.0f);
             pitch *= gain;
-            arg0->pitch = arg0->pitch + (pitch - arg0->pitch) * damping;
-            arg0->roll = arg0->roll + (result * gain - arg0->roll) * damping;
+            arg0->pitch += (pitch - arg0->pitch) * damping;
+            arg0->roll += (result * gain - arg0->roll) * damping;
         }
-        if (arg0->flags & 0x80000) {
-            flag = arg0->tiltScale;
-            if (flag != 0) {
-                scale = (f32)flag;
+        if (!(arg0->flags & 0x80000)) {
+            return;
+        }
+        tilt = arg0->tiltScale;
+        if (tilt != 0) {
+            scale = tilt;
+        }
+        if (fabsf(x) < 0.09f && fabsf(z) < 0.09f) {
+            x = 0.0f;
+            length = 0.2f;
+            z = 0.0f;
+        } else {
+            s32 clamped;
+
+            clamped = 0;
+            if (fabsf(x) > 1) {
+                if (x < 0.0f) {
+                    x = -1.0f;
+                } else {
+                    x = 1.0f;
+                }
+                clamped = 1;
             }
-            absoluteX = fabsf(x);
-            if (absoluteX < D_800992F0 && fabsf(z) < D_800992F0) {
-                x = 0.0f;
-                length = D_800992F4;
-                z = 0.0f;
-            } else {
-                flag = 0;
-                gain = fabsf(z);
-                if (absoluteX > 1.0f) {
-                    flag = 1;
-                    if (x < 0.0f) x = -1.0f;
-                    else x = 1.0f;
+            if (fabsf(z) > 1) {
+                if (z < 0.0f) {
+                    z = -1.0f;
+                } else {
+                    z = 1.0f;
                 }
-                if (gain > 1.0f) {
-                    flag = 1;
-                    if (z < 0.0f) z = -1.0f;
-                    else z = 1.0f;
-                }
-                if (flag && arg0->kind == 0x77) {
-                    result = arg0->speed;
-                    if (result > 15.0f) arg0->speed = result * D_800992F8;
-                    if (arg0->state < 8) arg0->state = 6;
-                }
-                length = sqrtf(x * x + z * z) * rise + D_800992FC;
-                x *= scale;
-                z *= scale;
+                clamped = 1;
             }
-            goto apply;
+            if (clamped && arg0->kind == 0x77) {
+                if (arg0->speed > 15.0f) {
+                    arg0->speed *= 0.8f;
+                }
+                if (arg0->state < 8) {
+                    arg0->state = 6;
+                }
+            }
+            length = sqrtf(x * x + z * z);
+            x *= scale;
+            z *= scale;
+            length = length * rise + 0.05f;
         }
     } else {
         x = 0.0f;
-        length = D_80099300;
+        length = 0.1f;
         z = 0.0f;
-apply:
-        func_1505A250(-x, -z, length, &arg0->tiltX, &arg0->tiltZ);
     }
+    func_1505A250(-x, -z, length, &arg0->tiltX, &arg0->tiltZ);
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_150511E8 */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_79F10/func_150511E8.s")
 s32 func_1505A630(f32, f32, s32);
 // RULE-EXCEPTION: prototype, the callee definition (game_83300) takes u16 arg1 (lhu a3,78(sp) reload at 0x1505E65C), but func_15051558 passes anim un-narrowed (li a1,0xD0/0x101 then jal); a u16 prototype here scores 1520 (u16 anim too: 769)
 void func_1505E650(void *, s32, f32, f32, f32, f32, s32);

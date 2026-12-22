@@ -426,8 +426,7 @@ and `0x80087378`-`0x8008737F` are not referenced by native code; their
 variable boundaries are not known and the C definitions only reproduce the
 bytes. `func_1508DC24` reads and writes the byte at `0x80087340` as a
 function-scope static (the register-promoted `lb`/`addiu`/`sb` at
-`0x1508E248`-`0x1508E25C`); it is a file-scope definition until that function
-is matched.
+`0x1508E248`-`0x1508E25C`).
 
 `game_E8090`, `game_122650`, `game_12CCF0` and `game_200930` are bounded in the
 same way as `game_B4080`: both ends meet the alignment rules and the only

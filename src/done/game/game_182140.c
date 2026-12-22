@@ -12,11 +12,6 @@
 /*
  * Reviewed source unit: src/game/game_182140.c
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_emission_descriptor_groups.md
- *
- * TODO: Implement these source-unit functions:
- * - func_15154D80
- *
- * Unmatched members use generated GLOBAL_ASM placeholders below.
  */
 
 typedef s32 (*Game182140Callback)(u8 *, s8);
@@ -111,7 +106,7 @@ typedef struct Game182140Texture {
     u8 unk_0A[2];
 } Game182140Texture;
 
-Gfx *func_15142E24(Gfx *, Game182140Texture *, s32, s32, s32, s32, s32, u8, s32, u8 *, s32);
+s32 func_15142E24(s32, s32, s32, s32, s32, s32, s32, u8, s32, u8 *, s32);
 void func_151441A4(s16 *, s16 *, s16 *, s16 *, u8, u8, u8, s32, u8, u8, u8, u8, u8, u8);
 void func_151442FC(s16 *, s16 *, s16 *, s16 *, u8, u8, u8, u8, u8, u8, u8, u8, u8, u8);
 s32 func_1517EF00(s32);
@@ -128,109 +123,109 @@ extern Game182140View *D_800BE628;
 extern u8 D_800C35EA;
 extern s32 D_800D2C9C;
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_15154D80 CURRENT (2107) */
-void *func_15154D80(void *arg0, void *sprite, s16 arg2) {
-    Gfx *gdl = arg0;
-    Game182140Sprite *arg1 = sprite;
-    s32 texture;
-    u8 changed;
-    s32 s;
-    s32 t;
+Gfx *func_15154D80(Gfx *gdl, Game182140Sprite *sprite, s16 player) {
     s32 dsdx;
-    s32 dtdy;
-    f32 x;
-    f32 y;
-    f32 w;
-    f32 sw;
-    f32 sh;
+    u8 sync;
     f32 xl;
     f32 yl;
-    f32 h;
-    f32 texW;
-    f32 texH;
     f32 xh;
     f32 yh;
-    s16 primR;
-    s16 primG;
-    s16 primB;
-    s16 primA;
-    s16 envR;
-    s16 envG;
-    s16 envB;
-    s16 envA;
+    f32 x;
+    f32 y;
+    f32 width;
+    f32 dx;
+    f32 dy;
+    u8 texture;
+    s32 dtdy;
+    f32 height;
+    f32 texWidth;
+    f32 texHeight;
+    s32 s;
+    s32 t;
+    s16 red, green, blue, alpha;
+    s16 red2, green2, blue2, alpha2;
     Game182140View *view;
 
-    changed = 1;
+    sync = 1;
     view = &D_800BE628[D_80082FA4];
-    if ((arg1->flags & 0x10) && arg2 != arg1->view) {
+    if ((sprite->flags & 0x10) && player != sprite->view) {
         return gdl;
     }
-    if ((arg1->flags & 0x40) && D_800C35EA == 1) {
+    if ((sprite->flags & 0x40) && D_800C35EA == 1) {
         return gdl;
     }
-    if ((arg1->flags & (1 << (arg2 + 0xB))) && (func_15181CC8(arg2) == 0 || func_1517EF00(arg2) >= 0xC9)) {
+    if ((sprite->flags & (1 << (player + 0xB))) && (func_15181CC8(player) == 0 || func_1517EF00(player) > 200)) {
         return gdl;
     }
-    texture = arg1->texture;
-    if (arg1->texture != 0xFF) {
-        gdl = func_15142E24(gdl, &D_80090B60[texture], 0, (arg1->flags & 0x200) ? 0 : 2, 0, 0, arg1->texture, 0, 0,
-                            &changed, (arg1->flags & 0x400) ? 0x3E : 3);
+    texture = sprite->texture;
+    if (texture != 0xFF) {
+        gdl = (Gfx *)func_15142E24((s32)gdl, (s32)&D_80090B60[texture], 0, (sprite->flags & 0x200) ? 0 : 2, 0, 0,
+                             texture, 0, 0, &sync, (sprite->flags & 0x400) ? 0x3E : 3);
     }
-    gdl = func_15142B7C(gdl, arg1->combineA, arg1->combineB);
-    func_151441A4(&primR, &primG, &primB, &primA, arg1->prim[0], arg1->prim[1], arg1->prim[2], arg1->prim[3], arg1->env[0],
-                  arg1->env[1], arg1->env[2], arg1->env[3], arg1->unk_33, arg1->unk_50);
-    func_151442FC(&envR, &envG, &envB, &envA, arg1->prim[0], arg1->prim[1], arg1->prim[2], arg1->prim[3], arg1->env[0],
-                  arg1->env[1], arg1->env[2], arg1->env[3], arg1->unk_33, arg1->unk_51);
-    gdl = func_15142C10(gdl, envR, envG, envB, envA, &changed);
-    gdl = func_15142CF0(gdl, 0, 0, primR, primG, primB, primA, &changed);
-    gdl = func_1513F4E4(gdl, arg1->unk_47, &changed);
-    gdl = func_15142FBC(gdl, arg1->mode | D_800D2C9C | 0x2000 | 0xC00 | arg1->unk_48 | arg1->unk_4C,
-                        D_800A4AC8[arg1->blend][0] | D_800A4AC8[arg1->blend][1], &changed);
-    x = view->offsetX + arg1->x * view->scaleX;
-    y = view->offsetY + arg1->y * view->scaleY;
-    w = arg1->halfWidth * view->scaleX;
-    h = arg1->halfHeight * view->scaleY;
-    xl = (x - w) * 4.0f;
-    yl = (y - h) * 4.0f;
-    xh = (x + w) * 4.0f;
-    yh = (y + h) * 4.0f;
-    texW = D_80090B60[arg1->texture].width;
-    texH = D_80090B60[arg1->texture].height;
-    sw = xh - xl + 1.0f;
-    sh = yh - yl + 1.0f;
-    if (arg1->flags & 0x80) {
-        sw *= arg1->scaleS;
-        sh *= arg1->scaleT;
+    gdl = func_15142B7C(gdl, sprite->combineA, sprite->combineB);
+    func_151441A4(&red, &green, &blue, &alpha,
+        sprite->prim[0], sprite->prim[1], sprite->prim[2], sprite->prim[3],
+        sprite->env[0], sprite->env[1], sprite->env[2], sprite->env[3],
+        sprite->unk_33, sprite->unk_50);
+    func_151442FC(&red2, &green2, &blue2, &alpha2,
+        sprite->prim[0], sprite->prim[1], sprite->prim[2], sprite->prim[3],
+        sprite->env[0], sprite->env[1], sprite->env[2], sprite->env[3],
+        sprite->unk_33, sprite->unk_51);
+    gdl = func_15142C10(gdl, red2, green2, blue2, alpha2, &sync);
+    gdl = func_15142CF0(gdl, 0, 0, red, green, blue, alpha, &sync);
+    gdl = func_1513F4E4(gdl, sprite->unk_47, &sync);
+    gdl = func_15142FBC(gdl, sprite->mode | D_800D2C9C | 0x2000 | 0xC00 | sprite->unk_48 | sprite->unk_4C,
+                        D_800A4AC8[sprite->blend][0] | D_800A4AC8[sprite->blend][1], &sync);
+    x = view->offsetX + sprite->x * view->scaleX;
+    y = view->offsetY + sprite->y * view->scaleY;
+    width = sprite->halfWidth * view->scaleX;
+    height = sprite->halfHeight * view->scaleY;
+    xl = (x - width) * 4.0f;
+    yl = (y - height) * 4.0f;
+    xh = (x + width) * 4.0f;
+    yh = (y + height) * 4.0f;
+    texWidth = D_80090B60[sprite->texture].width;
+    texHeight = D_80090B60[sprite->texture].height;
+    dx = xh - xl + 1.0f;
+    dy = yh - yl + 1.0f;
+    if (sprite->flags & 0x80) {
+        dx *= sprite->scaleS;
+        dy *= sprite->scaleT;
     }
-    if (sw != 0.0f) {
-        dsdx = (4096.0f * texW) / sw;
+    if (dx != 0.0f) {
+        dsdx = 4096.0f * texWidth / dx;
     } else {
         dsdx = 0;
     }
-    if (sh != 0.0f) {
-        dtdy = (4096.0f * texH) / sh;
+    if (dy != 0.0f) {
+        dtdy = 4096.0f * texHeight / dy;
     } else {
         dtdy = 0;
     }
     s = 0;
     t = 0;
-    if (arg1->flags & 2) {
-        s = (D_80090B60[arg1->texture].width - 1) << 5;
+    if (sprite->flags & 2) {
+        s = (D_80090B60[sprite->texture].width - 1) << 5;
         dsdx = -dsdx & 0xFFFF;
     }
-    if (arg1->flags & 4) {
-        t = (D_80090B60[arg1->texture].height - 1) << 5;
+    if (sprite->flags & 4) {
+        // RULE-EXCEPTION: compiler-deleted test (maintainer ruling 2026-12-22, MATCH-PENDING): the ROM shows no test
+        // here, so its wording and position are a guess; an unsigned value is never below zero. The (u32) cast only
+        // makes the test fold: without the cast, or without the test, 0x151550CC lhu $a2 (texture width) loads $a1
+        // instead and the height at 0x151550EC takes $a2 (score 40). `(u32) height >= 0` around the assignment, and
+        // the ternary and if/else forms of the same test, give the same bytes.
+        if ((u32) D_80090B60[sprite->texture].height < 0) {
+        }
+        t = (D_80090B60[sprite->texture].height - 1) << 5;
         dtdy = -dtdy & 0xFFFF;
     }
-    if (arg1->flags & 0x100) {
-        s += arg1->offsetS;
-        t += arg1->offsetT;
+    if (sprite->flags & 0x100) {
+        s = s + sprite->offsetS;
+        t = t + sprite->offsetT;
     }
     gSPScisTextureRectangle(gdl++, (s32)xl, (s32)yl, (s32)xh, (s32)yh, 0, s, t, dsdx, dtdy);
     return gdl;
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_15154D80 */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_182140/func_15154D80.s")
 typedef struct Game182140Extent {
     f32 x;
     f32 y;
