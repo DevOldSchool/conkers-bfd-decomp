@@ -4,9 +4,9 @@
 #include "types.h"
 
 /*
- * Globals of the main loop unit, src/done/game/game_45B80.c, and of the units
- * around it. That unit cannot include globals.h (see its hoist-externs note),
- * so they are declared here and globals.h includes this header.
+ * Globals that the main loop unit, src/done/game/game_45B80.c, uses. That unit
+ * cannot include globals.h (see its hoist-externs note), so they are declared
+ * here and globals.h includes this header. Ten more stay in the unit itself.
  */
 #ifndef F3DEX_GBI_2
 #define F3DEX_GBI_2
@@ -19,7 +19,7 @@ extern u16 *D_8002AAE8[2];
 extern s8 D_8002AC60;
 extern s16 D_8002AC64;
 extern s32 D_8003C8E0;
-extern s32 D_80043B40[508][2]; /* page table of the TLB fault handler: value, counter; the boot clear of the main .bss stops here */
+extern s32 D_80043B40[508][2]; /* page table of the TLB fault handler: [0] RAM address of the page or 0, [1] its age, the oldest page goes first; the first boot clear of the main .bss stops here */
 extern s32 D_80082FA0;
 extern s32 D_80082FA4;
 extern s16 D_80084480;

@@ -95,8 +95,8 @@ typedef struct FlareNode {
 typedef struct FlyerPreset {
     u8  maxSpeed;
     u8  minSpeed;
-    u8  turnTime;
-    u8  turnDelay;
+    u8  turnTime;       // ticks to the next turn, after a random turn
+    u8  turnDelay;      // the same, after a turn toward or away from home
     f32 rollLimit;
     f32 pitchLimit;
     f32 unk_0C;
@@ -106,7 +106,7 @@ typedef struct FlyerPreset {
     f32 unk_1C;         // step of the angle at 0x24 (func_1517725C), second step (func_15179DB0)
     f32 unk_20;         // the up and down models swap only within this wing angle (func_15175958), first angle (func_15179DB0)
     f32 unk_24;         // velocity (func_15165C80), angle (func_1517725C), second angle (func_15179DB0)
-    f32 amplitude;      // largest wing angle, the upper limit in func_15165C80
+    f32 amplitude;      // largest wing angle, the upper limit in func_15165C80; largest vertex x in func_15179DB0
     f32 minAngle;       // lower limit in func_15165C80
     f32 radius;
     f32 secondRadius;
@@ -134,23 +134,26 @@ typedef struct LevelColorGroup {
 /*
  * Start of a loaded level or object model. In the scene's list the pointers are offsets until func_150031EC adds the
  * address; colorGroups stays an offset, D_800B0E30 holds the relocated list.
+ * The header is five pairs of offset and size in bytes, bit 31 of the last size ends it.
  */
 typedef struct LevelModel {
     Gfx *commands;
-    u8  pad04[0x4];
+    s32 commandsSize;
     s32 unk_08;         // also an address, goes to PlacedObject.unk_9C
-    u8  pad0C[0x4];
-    s32 *materials;     // surface flags per triangle
-    u8  pad14[0xC];
+    s32 unk_0C;         // size of the data at unk_08
+    s32 *materials;     // surface flags per triangle, 8 bytes in for model 0
+    s32 materialsSize;
+    s32 unk_18;
+    s32 unk_1C;
     LevelColorGroup *colorGroups;
-    u8  pad24[0x4];
+    s32 colorGroupsSize;
     Vtx vertices[1];    // up to commands
 } LevelModel;
 
 /* The scene's model list, D_800B0E50 points to it. */
 typedef struct LevelModelEntry {
     LevelModel *model;
-    s32 present;
+    s32 size;  // in bytes, 0 for an empty entry
 } LevelModelEntry;
 
 /* One upright sprite on the ground, D_800DDD18 points to D_800DDD20 of them sorted by x or z. */
@@ -163,9 +166,9 @@ typedef struct GroundSprite {
     u8  texture;        // index into D_80095CE0
     u8  pad09;
     u8  variant;        // second index into D_8008CF00
-    u8  timer;          // set to 0x22 when the sprite is touched, then 0x21
-    s8  width;
-    s8  height;
+    u8  touched;        // 0, or 0x22 and then 0x21 once something came near; shows the frame in D_800DDBE0
+    s8  width;          // half the width, divided by 4
+    s8  height;         // divided by 4
 } GroundSprite;
 
 /* A ground sprite texture, D_80095CE0 holds them. */
@@ -173,17 +176,17 @@ typedef struct GroundSpriteTexture {
     u8  flags;
     u8  frames;         // code also reaches it as D_80095CE1
     u16 frameSize;      // in bytes
-    s16 width;          // of the sprite
-    s16 height;
+    s16 width;          // half the width of the sprite
+    s16 height;         // negative when the sprite hangs down
     u8  textureWidth;
-    u8  pad09;
+    u8  unk_09;         // 5 for two textures, otherwise 0
 } GroundSpriteTexture;
 
-/* The loaded texture of one of the 15 slots at D_800DDA90. */
+/* Source of the texture in one of the 15 slots at D_800DDA90; D_800DD478 points to the unpacked frames. */
 typedef struct GroundSpriteResource {
     void *source;       // ROM address, NULL when the slot is not used
     s32 size;
-    s32 buffer;         // compressed copy in RAM, 0 when not loaded
+    s32 buffer;         // compressed copy waiting for func_1517CFC4 to unpack it, otherwise 0
     u8  active;         // drawn in this frame
     u8  pad0D[3];
 } GroundSpriteResource;
@@ -191,14 +194,14 @@ typedef struct GroundSpriteResource {
 /* How one kind of ground sprite is placed and moved, D_8008CEB8 holds them. */
 typedef struct GroundSpriteCreator {
     s32 (*create)(s32, s32, s32, s32, s32, s16 **);
-    s32 (*check)(GroundSprite *, Vtx *, s32 *, u8 *);  // nonzero drops the sprite
+    s32 (*update)(GroundSprite *, Vtx *, s32 *, u8 *);  // sets position, frame and alpha; nonzero skips the sprite
     s32 unk_08;
 } GroundSpriteCreator;
 
-/* Kind and number of the sprites for one variant, D_8008CF00 holds eight per row. */
+/* Creator and its first argument for one variant, D_8008CF00 holds eight per row. */
 typedef struct GroundSpriteChoice {
     s16 creator;        // index into D_8008CEB8
-    s16 count;
+    s16 value;          // number of sprites; row of D_80082D80 (func_1500B3B0); sound distance (func_1500B714)
 } GroundSpriteChoice;
 
 /* Placement of an ActorAttachment on its joint; func_15030D54 allocates it. */
@@ -276,7 +279,7 @@ typedef struct ViewCommand {
     } data;
 } ViewCommand;
 
-/* One 20-entry command ring per view, D_800DC2B0; game_32740 allocates them. */
+/* One 20-entry command ring per view, D_800DC2B0; func_15005290 allocates them. */
 typedef struct ViewCommandQueue {
     ViewCommand commands[20];
     u8  padA0[0x8];
@@ -371,31 +374,32 @@ typedef struct ModelResourceNode {
     struct ModelResourceNode *next;
     struct ModelResourceNode *prev;
     u16 index;
-    u8  unk_0E;  // set to keep the resource loaded without users
+    u8  keepLoaded;  // keep the resource without users
 } ModelResourceNode;
 
-/* One 8-bit glyph; the typedef keeps the size of the symbol D_80085990 at one pointer. */
+/* Space for one glyph, one byte per pixel. D_80085990 needs the typedef: IDO records u8 (*x[])[224] as a 224-byte symbol. */
 typedef u8 GlyphBitmap[224];
 
 /*
  * Current values of one track of a loaded path set. D_800C3958 holds one array per set; func_1501EC38 fills in the
- * values from the keys and the channel kind in GameTrackChannel decides what the later ones drive.
+ * position from the points at D_800C3868 and the rest from the keys. The kind in GameTrackChannel and the commands of
+ * the track decide what the later members drive.
  */
 typedef struct GameTrackState {
     f32 x;
     f32 y;
     f32 z;
-    f32 unk_C;   // x of a text box in percent
+    f32 unk_C;   // vertical angle of a camera, x angle of a prop or actor, in degrees; x of a text box in percent
     f32 yaw;     // degrees; y of a text box in percent
-    f32 unk_14;  // unk_20 of a text box
-    f32 unk_18;  // unk_18 to unk_20: scales in percent, -9999 for none; unk_18 is also the alpha of a light
+    f32 unk_14;  // third angle of a camera, prop or actor; unk_20 of a text box
+    f32 unk_18;  // unk_18 to unk_20: scales of a prop in percent, -9999 for none; an actor uses the first two; unk_18 is also the range of a light
     f32 unk_1C;
     f32 unk_20;
     f32 unk_24;  // red of a light
     f32 unk_28;  // green of a light
     f32 unk_2C;  // blue of a light
     f32 unk_30;
-    f32 unk_34;  // actor or prop alpha
+    f32 unk_34;  // alpha of an actor or prop; limited to -20 to 40 for a camera
     f32 height;  // added to y
     f32 unk_3C;
     f32 unk_40;
@@ -403,10 +407,10 @@ typedef struct GameTrackState {
 
 /* What one track of a path set drives; D_800C35F0 holds one array per set. */
 typedef struct GameTrackChannel {
-    u16 kind;  // 1 camera, 2 actor, 3 prop, 4 light, 5 to 7 see game_50D80.c
-    u8  index;  // actor or prop number; for kinds 1 and 6 the sort of object, with its number in target
-    s8  target;
-    s16 offsetY;
+    u16 kind;  // 0 none of these, 1 camera, 2 actor, 3 prop, 4 light, 5 see func_15020EC4, 6 and 7 move the whole set, see func_15022BA4
+    u8  index;  // actor or prop number; kind 1 looks at: 0 nothing, 1 a track, 2 an actor, 3 a prop; kind 6: 0 an actor, 1 a prop
+    s8  target;  // number of that track, actor or prop
+    s16 offsetY;  // kind 1: added to the y of the target
     u8  pad06[2];
 } GameTrackChannel;
 
@@ -465,7 +469,10 @@ typedef struct ZoneSet {
     u16 id;
 } ZoneSet;
 
-/* Saved multiplayer settings of one game mode; D_80082BBC points to the ten in the save block at D_800BE2F0. */
+/*
+ * Saved multiplayer settings; D_80082BBC points to the ten records in the save block at D_800BE2F0. D_800AB690 gives
+ * the record of each set of rules; several can share one.
+ */
 typedef struct MatchSettings {
     u8 unk_00;
     s8 unk_01;
@@ -522,11 +529,11 @@ typedef struct MotionTrail {
     u8 type;
     u8 length;  // steps kept
     u8 filled;  // steps recorded so far
-    u8 fade;
-    u8 unk_4;  // greatest distance between two steps, 0 for no limit
+    u8 fade;  // opacity
+    u8 maxStep;  // greatest distance between two steps, 0 for no limit
     u8 pad5;
     s16 timer;
-    s32 buffer;  // two frames of length steps, one 0x40 byte matrix per bone
+    s32 buffer;  // two frames of length steps, one 0x40 byte matrix per bone of an actor or one per object
     struct MotionTrail *next;
     union {
         struct127 *actor;
@@ -581,7 +588,7 @@ typedef struct AirBubble {
     s16 size;
     s16 radius;
     s16 timer;
-    u8 acceleration;
+    u8 speed;  // upward, in 1/16 per tick, grows by 1 per tick up to 0x20
     u8 state;  // 0 free, 1 growing, 2 rising, 3 bursting
     u8 angle;
     u8 phase;
@@ -599,27 +606,30 @@ typedef struct FallingHealthPiece {
     u8 padB5[3];
 } FallingHealthPiece;
 
-/* Target position and color of one vertex of a model whose vertices are blended. */
+/* Position and color of one vertex in one shape of a model whose vertices are blended. */
 typedef struct MorphVertex {
     s16 pos[3];
     u8 color[4];
 } MorphVertex;
 
-/* The model shown next to the air gauge at D_800D24C8, blended between two shapes; 0xC0 bytes, cleared by func_15017640. */
+/*
+ * The air gauge model at D_800D24C8, blended between two shapes; 0xC0 bytes, cleared by func_15017640.
+ * Its shape and color follow unkB2 of the player.
+ */
 typedef struct AirGaugeModel {
     Mtx matrices[2];  // one per frame
     u32 displayList;
     u32 buffers[2];  // vertices, one buffer per frame
-    MorphVertex *frames[2];  // the two shapes
+    MorphVertex *shapes[2];
     f32 blend;
     f32 blendSpeed;
     f32 progress;
-    f32 x;
-    f32 xSpeed;
-    f32 y;
-    f32 ySpeed;
-    u16 resources[4];
-    s16 timer;
+    f32 angleX;  // degrees, drawn as -1 - angleX
+    f32 angleXSpeed;
+    f32 angleY;  // degrees, swings between -2 and 2, drawn as angleY - 11
+    f32 angleYSpeed;
+    u16 resources[4];  // textures
+    s16 timer;  // ticks to the next swing
     u8 alpha;  // 0 hides the model
     u8 count;  // vertices
 } AirGaugeModel;
@@ -640,12 +650,12 @@ typedef struct ResolvedTexture {
  * func_15061B4C holds one part per model id; func_150F1A00 and func_150F1B48 own the last two members.
  */
 typedef struct ModelAnimationState {
-    f32 spin;  // degrees, model 0x24
-    f32 tilt;  // degrees, model 0x24
-    s8 jitter;
-    s8 pulse;  // model 0x2C
-    s8 pulseStep;
-    u8 morph[4];  // angles, model 0x3A
+    f32 spin;  // degrees, turns the texture coordinates of one part of model 0x24
+    f32 slowSpin;  // the same for another part
+    s8 jitter;  // texture step, -2 to 2
+    s8 scroll;  // texture offset, 0 to 0x29 and back, model 0x2C
+    s8 scrollStep;  // 1 or -1
+    u8 colorAngle[4];  // 256 steps a turn, one per vertex color group, model 0x3A
     u8 timer;  // model 0x4B
     u8 fade;  // model 0x54
     u8 pad11;

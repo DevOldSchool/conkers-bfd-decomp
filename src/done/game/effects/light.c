@@ -741,7 +741,7 @@ s32 func_15161A68(void *arg0) {
         f32 red;
         f32 green;
         f32 blue;
-        f32 alpha;
+        f32 range;
         f32 value;
 
         light = *(s32 *)(object + 0x18) + D_800C3958[0];
@@ -760,8 +760,8 @@ s32 func_15161A68(void *arg0) {
         value = (blue < 0.0f) ? 0.0f : (blue > 255.0f) ? 255.0f : blue;
         light->unk_2C = value;
         (*(u8 **)(object + 0x14))[7] = value;
-        alpha = light->unk_18;
-        value = (alpha < 0.0f) ? 0.0f : (alpha > 255.0f) ? 255.0f : alpha;
+        range = light->unk_18;
+        value = (range < 0.0f) ? 0.0f : (range > 255.0f) ? 255.0f : range;
         light->unk_18 = value;
         (*(u8 **)(object + 0x14))[0x2F] = value;
     }

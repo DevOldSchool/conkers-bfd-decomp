@@ -27,7 +27,7 @@ void func_15188810(void *arg0, s32 arg1, s32 arg2) {
             if (var_s0->timer < arg1) {
                 var_s0->timer = arg1;
             }
-            var_s0->unk_4 = arg2;
+            var_s0->maxStep = arg2;
             return;
         }
     }
@@ -49,7 +49,7 @@ void func_15188810(void *arg0, s32 arg1, s32 arg2) {
         var_s0->length = 3;
         var_s0->filled = 0;
         var_s0->fade = 0x14;
-        var_s0->unk_4 = arg2;
+        var_s0->maxStep = arg2;
         var_s0->timer = arg1;
         var_s0->buffer = (s32)buffer;
         var_s0->owner.actor = arg0;
@@ -67,7 +67,7 @@ void func_1518894C(s32 arg0, s32 arg1, s32 arg2) {
             if (node->timer < arg1) {
                 node->timer = arg1;
             }
-            node->unk_4 = arg2;
+            node->maxStep = arg2;
             return;
         }
     }
@@ -82,7 +82,7 @@ void func_1518894C(s32 arg0, s32 arg1, s32 arg2) {
         node->length = 3;
         node->filled = 0;
         node->fade = 0x14;
-        node->unk_4 = arg2;
+        node->maxStep = arg2;
         node->timer = arg1;
         node->buffer = (s32)buffer;
         node->owner.object = (PlacedObject *)arg0;
@@ -350,11 +350,11 @@ void func_15189118(s32 arg0) {
 
     node = D_800DF7C8[arg0];
     while (node != NULL) {
-        if (node->unk_4 != 0) {
+        if (node->maxStep != 0) {
             scale = node->length;
             rate = func_1502DB20(node->owner.actor->id);
             base = D_800BE9C0 * rate * scale;
-            length = node->unk_4;
+            length = node->maxStep;
             for (i = node->filled - 1; i >= 0; i--) {
                 cur = (Game1B5CC0Bone *)node->buffer + (i * rate + base);
                 if (i + 1 == node->filled) {

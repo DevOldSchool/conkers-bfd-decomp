@@ -253,7 +253,7 @@ void func_1508F9F4(void) {
                 entry->x = 0xFC;
                 entry->y = 0x60;
                 entry->size = 0;
-                entry->acceleration = 0;
+                entry->speed = 0;
                 entry->angle = func_150ADA20();
                 entry->radius = 0x500;
                 entry->originX = 0xFC - ((s32)(func_15048A40(entry->angle) * (f32)entry->radius) >> 8);
@@ -275,23 +275,23 @@ void func_1508F9F4(void) {
         }
         case 2: {
             s32 i;
-            s32 accel;
+            s32 speed;
 
             step = D_800BE9E4;
-            accel = entry->acceleration;
+            speed = entry->speed;
             i = 0;
-            if (accel < 0x20) {
-                accel += step;
-                if (accel >= 0x21) {
-                    accel = 0x20;
+            if (speed < 0x20) {
+                speed += step;
+                if (speed >= 0x21) {
+                    speed = 0x20;
                 }
-                entry->acceleration = accel;
+                entry->speed = speed;
             }
             {
                 s32 y = entry->y;
 
                 // RULE-EXCEPTION: in-place update, y drops after the copy (lh t4,0xA(s0) at 0x1508FB24 moves); a combined initializer scores 250
-                y -= (step * entry->acceleration) >> 4;
+                y -= (step * entry->speed) >> 4;
                 entry->y = y;
             }
             timer = entry->size;
@@ -592,13 +592,13 @@ void func_1509093C(void) {
         if (D_800D24C8.alpha == 0) {
             D_800D24C8.alpha = 0xFF;
             // RULE-EXCEPTION: mixed zero spelling, blend takes its own zero (mtc1 zero,$ft0 at 0x15090994) apart from the
-            // 0.0f of x, y and ySpeed (mtc1 zero,$fv0 at 0x150909A8); 0.0f here scores 945.
+            // 0.0f of angleX, angleY and angleYSpeed (mtc1 zero,$fv0 at 0x150909A8); 0.0f here scores 945.
             D_800D24C8.blend = 0;
             D_800D24C8.blendSpeed = 0.02f;
-            D_800D24C8.x = 0.0f;
-            D_800D24C8.xSpeed = 3.2f;
-            D_800D24C8.y = 0.0f;
-            D_800D24C8.ySpeed = 0.0f;
+            D_800D24C8.angleX = 0.0f;
+            D_800D24C8.angleXSpeed = 3.2f;
+            D_800D24C8.angleY = 0.0f;
+            D_800D24C8.angleYSpeed = 0.0f;
             D_800D24C8.timer = (func_150ADA20() & 0x3F) + 60;
         }
     } else {
@@ -637,10 +637,10 @@ void func_1509093C(void) {
         D_800D24C8.buffers[0] = (u32)vertices;
         D_800D24C8.buffers[1] = (u32)func_10003C40(D_800D24C8.count * sizeof(Vtx), 1, 2, 0);
         func_10023A10(vertices, (void *)D_800D24C8.buffers[1], D_800D24C8.count * sizeof(Vtx));
-        D_800D24C8.frames[0] = func_10003C40(D_800D24C8.count * sizeof(MorphVertex), 1, 0, 0);
-        // RULE-EXCEPTION: same-role reuse, target walks frame 0 here and frame 1 in the blend loop: $v0 holds both
+        D_800D24C8.shapes[0] = func_10003C40(D_800D24C8.count * sizeof(MorphVertex), 1, 0, 0);
+        // RULE-EXCEPTION: same-role reuse, target walks shape 0 here and shape 1 in the blend loop: $v0 holds both
         // pointers (sh at 0x15090C10, lh at 0x15090D04); using base here scores 315.
-        target = D_800D24C8.frames[0];
+        target = D_800D24C8.shapes[0];
         for (i = 0; i < D_800D24C8.count; i++) {
             target[i].pos[0] = vertices[i].v.ob[0];
             target[i].pos[1] = vertices[i].v.ob[1];
@@ -651,12 +651,12 @@ void func_1509093C(void) {
             target[i].color[3] = vertices[i].v.cn[3];
         }
         for (i = 1; i < 2; i++) {
-            func_1502B7F0((void **)&D_800D24C8.frames[i], 2, 0x18, i - 1);
+            func_1502B7F0((void **)&D_800D24C8.shapes[i], 2, 0x18, i - 1);
         }
     }
-    base = D_800D24C8.frames[0];
+    base = D_800D24C8.shapes[0];
     out = (Vtx *)D_800D24C8.buffers[D_800BE9C0];
-    target = D_800D24C8.frames[1];
+    target = D_800D24C8.shapes[1];
     blend = D_800D24C8.blend;
     for (i = 0; i < D_800D24C8.count; i++) {
         out[i].v.ob[0] = base[i].pos[0] + ((f32)target[i].pos[0] - base[i].pos[0]) * blend;
@@ -725,38 +725,38 @@ void func_1509093C(void) {
         }
     }
     if (level > 1440) {
-        D_800D24C8.ySpeed = 0.0f;
+        D_800D24C8.angleYSpeed = 0.0f;
     } else if (level > 1200) {
-        speed = fabsf(D_800D24C8.ySpeed);
+        speed = fabsf(D_800D24C8.angleYSpeed);
         if (speed < 0.6f) {
-            D_800D24C8.ySpeed = 0.6f;
+            D_800D24C8.angleYSpeed = 0.6f;
         }
     } else if (D_800D24C8.timer != 0) {
         s32 timer = D_800D24C8.timer - D_800BE9E4;
 
         if (timer <= 0) {
             timer = 0;
-            D_800D24C8.ySpeed = 0.2f;
-            D_800D24C8.y = D_800BE9E4 * D_800D24C8.ySpeed;
+            D_800D24C8.angleYSpeed = 0.2f;
+            D_800D24C8.angleY = D_800BE9E4 * D_800D24C8.angleYSpeed;
         }
         D_800D24C8.timer = timer;
     }
-    D_800D24C8.y += D_800D24C8.ySpeed * D_800BE9E4;
-    if (D_800D24C8.y > 2.0f) {
-        D_800D24C8.y = 4.0f - D_800D24C8.y;
-        D_800D24C8.ySpeed = -D_800D24C8.ySpeed;
-    } else if (D_800D24C8.y < -2.0f) {
-        D_800D24C8.y = -4.0f - D_800D24C8.y;
-        D_800D24C8.ySpeed = -D_800D24C8.ySpeed;
-    } else if (D_800D24C8.timer == 0 && level < 1200 && D_800D24C8.y >= 0.0f &&
-               D_800D24C8.y < D_800D24C8.ySpeed * D_800BE9E4) {
+    D_800D24C8.angleY += D_800D24C8.angleYSpeed * D_800BE9E4;
+    if (D_800D24C8.angleY > 2.0f) {
+        D_800D24C8.angleY = 4.0f - D_800D24C8.angleY;
+        D_800D24C8.angleYSpeed = -D_800D24C8.angleYSpeed;
+    } else if (D_800D24C8.angleY < -2.0f) {
+        D_800D24C8.angleY = -4.0f - D_800D24C8.angleY;
+        D_800D24C8.angleYSpeed = -D_800D24C8.angleYSpeed;
+    } else if (D_800D24C8.timer == 0 && level < 1200 && D_800D24C8.angleY >= 0.0f &&
+               D_800D24C8.angleY < D_800D24C8.angleYSpeed * D_800BE9E4) {
         D_800D24C8.timer = (func_150ADA20() & 0x3F) + 60;
-        D_800D24C8.y = 0.0f;
-        D_800D24C8.ySpeed = 0.0f;
+        D_800D24C8.angleY = 0.0f;
+        D_800D24C8.angleYSpeed = 0.0f;
     }
-    if (level >= 1440 && D_800D24C8.x > -22.0f) {
-        D_800D24C8.xSpeed -= 0.25f * D_800BE9E4;
-        D_800D24C8.x += D_800D24C8.xSpeed;
+    if (level >= 1440 && D_800D24C8.angleX > -22.0f) {
+        D_800D24C8.angleXSpeed -= 0.25f * D_800BE9E4;
+        D_800D24C8.angleX += D_800D24C8.angleXSpeed;
     }
 }
 void func_15043D90(s32, f32, f32, f32, f32, f32, f32, f32, f32, f32);
@@ -781,8 +781,8 @@ Gfx *func_150911F4(Gfx *dl) {
     } else {
         gSPSegment(dl++, 8, D_800835C0);
     }
-    y = -11.0f + D_800D24C8.y;
-    x = -1.0f - D_800D24C8.x;
+    y = -11.0f + D_800D24C8.angleY;
+    x = -1.0f - D_800D24C8.angleX;
     func_15043D90((s32)&D_800D24C8.matrices[D_800BE9C0], x, y, 0.0f,
                   scale, scale, scale, 667.0f, 152.0f, -1668.0f);
     gSPMatrix(dl++, &D_800D24C8.matrices[D_800BE9C0], G_MTX_NOPUSH | G_MTX_LOAD | G_MTX_MODELVIEW);

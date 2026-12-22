@@ -5218,26 +5218,26 @@ void func_15061B4C(void) {
                 }
                 func_15062D10(kind, 4, -4, D_800CC298.jitter, 0, 0);
                 if (D_800C4020[kind] != NULL) {
-                    func_15062E24(kind, D_800C4020[kind][0], 0x37, 0, D_800CC298.tilt, 2, 1);
+                    func_15062E24(kind, D_800C4020[kind][0], 0x37, 0, D_800CC298.slowSpin, 2, 1);
                     func_15062E24(kind, D_800C4020[kind][1], 0x27, 0x37, D_800CC298.spin, 1, 0);
                 }
                 D_800CC298.spin += -4.0f * D_800BE9E4;
                 if (D_800CC298.spin <= 0.0f) {
                     D_800CC298.spin += 360.0f;
                 }
-                D_800CC298.tilt += -0.5f * D_800BE9E4;
-                if (D_800CC298.tilt <= 0.0f) {
-                    D_800CC298.tilt += 360.0f;
+                D_800CC298.slowSpin += -0.5f * D_800BE9E4;
+                if (D_800CC298.slowSpin <= 0.0f) {
+                    D_800CC298.slowSpin += 360.0f;
                 }
                 done[2] = 1;
             } else if (kind == 0x2C && done[3] == 0) {
-                if (D_800CC298.pulse > 0x28) {
-                    D_800CC298.pulseStep = -1;
-                } else if (D_800CC298.pulse <= 0) {
-                    D_800CC298.pulseStep = 1;
+                if (D_800CC298.scroll > 0x28) {
+                    D_800CC298.scrollStep = -1;
+                } else if (D_800CC298.scroll <= 0) {
+                    D_800CC298.scrollStep = 1;
                 }
-                D_800CC298.pulse += D_800CC298.pulseStep;
-                func_15062D10(kind, 0xAA, D_800CC298.pulse, 0, 0, 1);
+                D_800CC298.scroll += D_800CC298.scrollStep;
+                func_15062D10(kind, 0xAA, D_800CC298.scroll, 0, 0, 1);
                 done[3] = 1;
             } else if (kind == 0x3A && done[4] == 0) {
                 f32 weights[4];
@@ -5247,8 +5247,8 @@ void func_15061B4C(void) {
                 offsets = D_800860F0;
                 if (actor->unk1D4 != 0) {
                     for (i = 0; i < 4; i++) {
-                        weights[i] = (func_150489B0(D_800CC298.morph[i]) + 1.0f) * 0.5f;
-                        D_800CC298.morph[i] += offsets.values[i];
+                        weights[i] = (func_150489B0(D_800CC298.colorAngle[i]) + 1.0f) * 0.5f;
+                        D_800CC298.colorAngle[i] += offsets.values[i];
                     }
                     func_1501B660(actor, weights, 1);
                     done[4] = 1;

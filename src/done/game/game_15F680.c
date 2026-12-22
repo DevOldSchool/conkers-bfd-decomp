@@ -170,7 +170,7 @@ void func_15132444(u8 *arg0) {
     D_800DC63C--;
     D_800DC468[owner->index]--;
     if (D_800DC468[owner->index] == 0) {
-        if (owner->node->unk_0E != 0) {
+        if (owner->node->keepLoaded != 0) {
             D_800DC468[owner->index] = 1;
         } else {
             func_1510D630(*(struct Game13AAE0ValueList **) (D_800DC640 + (owner->index * 4)));
@@ -306,12 +306,12 @@ void *func_1513264C(Game15F680Source *src, s32 arg1, s32 arg2, Game15F680Params 
             if (src->flags & 0x100000) {
                 if (D_800BE9F0 == 0x3B || D_800BE9F0 == 6 || D_800BE9F0 == 0x13 || D_800BE616 != 0 ||
                     D_800BE9F0 == 2) {
-                    node->unk_0E = 0;
+                    node->keepLoaded = 0;
                 } else {
-                    node->unk_0E = 1;
+                    node->keepLoaded = 1;
                 }
             } else {
-                node->unk_0E = 0;
+                node->keepLoaded = 0;
             }
         } else {
             func_15168A9C(obj);

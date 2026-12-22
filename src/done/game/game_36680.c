@@ -764,20 +764,20 @@ u32 func_1500B3B0(s16 arg0, s32 arg1, s32 arg2, s32 arg3, u32 arg4, s16 **arg5) 
 }
 
 u32 func_1500B714(s16 arg0, u8 arg1, s32 arg2, s32 arg3, u32 arg4, s16 **arg5) {
-    u16 volume;
+    u16 distance;
     s32 x;
     s32 y;
     s32 z;
 
-    volume = arg0;
+    distance = arg0;
     x = (arg5[0][0] + arg5[1][0] + arg5[2][0]) / 3;
     y = (arg5[0][1] + arg5[1][1] + arg5[2][1]) / 3;
     z = (arg5[0][2] + arg5[1][2] + arg5[2][2]) / 3;
     arg4 = func_1500AF08(arg4, arg2, arg3, (s16)x, (s16)y, (s16)z, 0x80, arg1, arg4);
     if ((f32)(u16)arg0 > 62.5f) {
-        volume = 62;
+        distance = 62;
     }
-    func_1000FA64(0x4D, (s16)x, (s16)y, (s16)z, 0x8000, volume, volume >> 3, 0, 0, 0, 0, 0);
+    func_1000FA64(0x4D, (s16)x, (s16)y, (s16)z, 0x8000, distance, distance >> 3, 0, 0, 0, 0, 0);
     return arg4;
 }
 void func_1500B8F4(s16 arg0, u8 arg1, s32 arg2, s32 arg3, u32 arg4, s16 **arg5) {
@@ -895,14 +895,14 @@ void func_1500BEC0(void) {
                     resource = ((packed >> 16) & 15) - 1;
                     variant = (packed >> 20) & 7;
                     D_800DDD20 = D_8008CEB8[D_8008CF00[D_800DDC80[resource]][variant].creator].create(
-                        D_8008CF00[D_800DDC80[resource]][variant].count, (u8)variant, resource, ((packed >> 5) & 3) ^ 3,
+                        D_8008CF00[D_800DDC80[resource]][variant].value, (u8)variant, resource, ((packed >> 5) & 3) ^ 3,
                         D_800DDD20, &D_800DBE3C[i][0]);
                     D_800BE478[resource]++;
                 }
             }
         }
         for (i = 0; i < D_800DDD20; i++) {
-            D_800DDD18[i].timer = 0;
+            D_800DDD18[i].touched = 0;
         }
         D_8008CEB4 = 0;
         func_1517B89C(0, D_800DDD20 - 1);

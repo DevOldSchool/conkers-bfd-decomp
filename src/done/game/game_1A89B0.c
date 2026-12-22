@@ -327,20 +327,20 @@ void func_1517BBAC(s32 x, s32 y, s32 z, s32 radius, f32 angle, s32 camX, s32 cam
                 if (D_800DD470[0] != 0) {
                     if (func_150AD9A0(D_800DDD18[i].x - D_800DD470[0], D_800DDD18[i].y - D_800DD470[1],
                                       D_800DDD18[i].z - D_800DD470[2]) < 80 && D_800DDBC0[slot] == 0) {
-                        if (D_800DDD18[i].timer != 0x21) {
-                            D_800DDD18[i].timer = 0x21;
+                        if (D_800DDD18[i].touched != 0x21) {
+                            D_800DDD18[i].touched = 0x21;
                             func_15170500(D_800DDD18[i].x, D_800DDD18[i].y + 0x44, D_800DDD18[i].z, 0, 0, 0xFF, 0);
                         }
                     }
                 }
-                if (D_800DDD18[i].timer > 0x20) {
-                    if (D_800DDD18[i].timer > 0x21) {
-                        D_800DDD18[i].timer--;
+                if (D_800DDD18[i].touched > 0x20) {
+                    if (D_800DDD18[i].touched > 0x21) {
+                        D_800DDD18[i].touched--;
                     }
                     v[3].v.flag = D_800DDD18[i].height;
                 } else {
                     if (dist < 48 && D_800DDBC0[slot] == 0) {
-                        D_800DDD18[i].timer = 0x22;
+                        D_800DDD18[i].touched = 0x22;
                         func_15170500(D_800DDD18[i].x, D_800DDD18[i].y + 0x44, D_800DDD18[i].z, 0, 0, 0xFF, 0);
                     }
                     v[3].v.flag = D_800DDD18[i].height;
@@ -354,8 +354,8 @@ void func_1517BBAC(s32 x, s32 y, s32 z, s32 radius, f32 angle, s32 camX, s32 cam
                     dist = 0xFF;
                 }
                 v[0].v.cn[3] = dist;
-                if (D_8008CEB8[D_8008CF00[D_800DDC80[slot]][D_800DDD18[i].variant].creator].check != NULL) {
-                    if (D_8008CEB8[D_8008CF00[D_800DDC80[slot]][D_800DDD18[i].variant].creator].check(&D_800DDD18[i], v, &level, &v[0].v.cn[3]) != 0) {
+                if (D_8008CEB8[D_8008CF00[D_800DDC80[slot]][D_800DDD18[i].variant].creator].update != NULL) {
+                    if (D_8008CEB8[D_8008CF00[D_800DDC80[slot]][D_800DDD18[i].variant].creator].update(&D_800DDD18[i], v, &level, &v[0].v.cn[3]) != 0) {
                         continue;
                     }
                 } else {
@@ -368,7 +368,7 @@ void func_1517BBAC(s32 x, s32 y, s32 z, s32 radius, f32 angle, s32 camX, s32 cam
                 v[2].v.cn[0] = v[2].v.cn[1] = v[2].v.cn[2] = v[0].v.cn[0];
                 v[3].v.cn[0] = v[3].v.cn[1] = v[3].v.cn[2] = v[0].v.cn[0];
                 v[1].v.cn[3] = v[2].v.cn[3] = v[3].v.cn[3] = v[0].v.cn[3];
-                if (D_800DDD18[i].timer > 0x20) {
+                if (D_800DDD18[i].touched > 0x20) {
                     v[0].v.flag = D_800DDBE0[slot] + slot * 26;
                 } else {
                     v[0].v.flag = slot * 26 + (level >> 8);

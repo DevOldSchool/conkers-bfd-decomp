@@ -69,7 +69,7 @@ void func_150031EC(s32 level) {
         D_800B0E38 = count;
         for (index = 0; index < count; index++) {
             model = entries[index].model;
-            if ((model != NULL) && (entries[index].present != 0)) {
+            if ((model != NULL) && (entries[index].size != 0)) {
                 if (model->commands != NULL) {
                     model->commands = (Gfx *)((u32)model->commands + (u32)model);
                 }
