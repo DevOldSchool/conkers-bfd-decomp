@@ -206,6 +206,262 @@ Game215960Command *func_151E86E4(Game215960Command *arg0, s32 xl, s32 yl, s32 xh
     return arg0;
 }
 
+typedef struct Game215960Link {
+    u8 unk_00[0x75];
+    u8 mode;
+    u8 unk_76[0xB2];
+    u8 flags;
+} Game215960Link;
+
+typedef struct Game215960Actor {
+    u8 unk_00[0x14];
+    f32 x;
+    u8 unk_18[4];
+    f32 z;
+    u8 unk_20[0x108];
+    u8 team;
+    u8 unk_129[0x13];
+    u8 carrying;
+    u8 unk_13D[0x1A7];
+    s32 holding;
+    u8 unk_2E8[0x34];
+    Game215960Link *link;
+    u8 unk_320[0xC];
+} Game215960Actor;
+
+s32 func_150859AC(s16, s16);
+s32 func_15086CBC(s32, f32 *, f32 *, f32 *);
+s32 func_15086D48(s32);
+s32 func_1510D0EC(s32, s32 *, s32, s32);
+Game215960Command *func_151E86E4(Game215960Command *, s32, s32, s32, s32, s32, s32, s32, s32, s32);
+Game215960Command *func_151E966C(Game215960Command *, s32, s32, s8, u8);
+Game215960Command *func_151E9D18(Game215960Command *, s32, s32);
+extern s32 D_80082FA0;
+extern s8 D_8008FD8C;
+extern u16 D_8008FDBC;
+extern u16 D_8008FDC0;
+extern u8 D_800ABA90[][4];
+extern f32 D_800ABAD8;
+extern s32 D_800BE9AC;
+extern u8 D_800CC2D0[];
+extern s8 D_800E0BB0;
+extern u16 D_800E0BCC;
+extern u8 D_D10[];
+extern u8 D_D14[];
+extern u8 D_D16[];
+
+#if 0 /* CONKER_DEFERRED_CANDIDATE func_151E89A0 CURRENT (23535) */
+Game215960Command *func_151E89A0(Game215960Command *arg0, s32 arg1, s32 arg2) {
+    s32 texture;
+    s32 x;
+    s32 y;
+    s32 i;
+    Game215960Actor *actor;
+    Game215960Link *link;
+    s32 j;
+    s32 spacing;
+    s32 score;
+    s32 divisor;
+    s32 team;
+    s32 started;
+    s32 done;
+    s32 digit;
+    s32 left;
+    u8 near;
+    u8 flags;
+    u8 *color;
+    s32 resource;
+    f32 dx;
+    f32 dy;
+    f32 dz;
+    s32 size;
+    s32 row;
+    s32 column;
+
+    flags = 0;
+    D_8008FDBC &= ~0x10;
+    { Game215960Command *command = arg0++; command->w0 = 0xDE000000; command->w1 = (u32)D_80090028; }
+    { Game215960Command *command = arg0++; command->w1 = 0xFFFFF3F9; command->w0 = 0xFC12FE25; }
+    if (D_80082FA0 == 0) {
+        y = 0x320;
+    } else {
+        y = 0x198;
+    }
+    spacing = 0x124;
+    if (D_800E0BB0 > 0) {
+        spacing = 0x124 / D_800E0BB0;
+    }
+    D_800E0BCC = 0;
+    near = 0;
+    team = -1;
+    for (i = 0, actor = (Game215960Actor *)D_800CC2D0; i < D_8008FD8C; i++, actor++) {
+        link = actor->link;
+        if (actor->carrying != 0 || (link->flags & 0x20)) {
+            team = actor->team;
+            D_800E0BCC |= 1 << i;
+        }
+        if (team != -1 && (D_8008FDC0 & 0x8000)) {
+            if (team == 0) {
+                flags |= 2;
+            } else {
+                flags |= 1;
+            }
+            team = -1;
+        }
+        if (actor->team == 1 && actor->holding != 0 && (D_8008FDC0 & 0x4000)) {
+            flags |= 4;
+        }
+        if ((link->mode & 0x7F) == 0x25) {
+            func_15086CBC(func_15086D48(0x49), &dx, &dy, &dz);
+            dx -= actor->x;
+            dz -= actor->z;
+            dz = dx * dx + dz * dz;
+            if (dz < D_800ABAD8) {
+                near = 1;
+                D_8008FDBC |= 0x10;
+            }
+            D_800E0BCC |= 1 << i;
+        }
+    }
+    texture = 0;
+    if ((D_800BE9AC & 0x1F) < 11) {
+        D_800E0BCC = 0;
+        near = 0;
+        team = -1;
+        flags = 0;
+    }
+    if (D_8008FDC0 & 9) {
+        texture = func_1510D0EC((s32)D_D14, NULL, 3, 0);
+        if (texture != (s32)0x80000000) {
+            { Game215960Command *command = arg0++; command->w1 = texture; command->w0 = 0xFD180000; }
+            { Game215960Command *command = arg0++; command->w1 = 0x07094250; command->w0 = 0xF5180000; }
+            { Game215960Command *command = arg0++; command->w1 = 0; command->w0 = 0xE6000000; }
+            { Game215960Command *command = arg0++; command->w1 = 0x073FF000; command->w0 = 0xF3000000; }
+            { Game215960Command *command = arg0++; command->w1 = 0; command->w0 = 0xE7000000; }
+            { Game215960Command *command = arg0++; command->w0 = 0xF5181000; command->w1 = 0x00094250; }
+            { Game215960Command *command = arg0++; command->w0 = 0xF2000000; command->w1 = 0x0007C07C; }
+            { Game215960Command *command = arg0++; command->w0 = 0xEF002C3F; command->w1 = 0x00504244; }
+        } else {
+            texture = 0;
+        }
+    }
+    if ((D_8008FDC0 & 8) && texture != 0) {
+        x = spacing >> 1;
+        for (j = 0; j < D_800E0BB0; j++) {
+            started = 0;
+            done = 0;
+            score = func_150859AC(j, 6);
+            { Game215960Command *command = arg0++; command->w1 = 0; command->w0 = 0xE7000000; }
+            {
+                Game215960Command *command = arg0++;
+
+                command->w0 = 0xFB000000;
+                color = D_800ABA90[j];
+                command->w1 = (color[2] << 8) | (color[0] << 24) | (color[1] << 16) | (arg2 & 0xFF);
+            }
+            left = (x + 10) * 4;
+            arg0 = func_151E86E4(arg0, (x + 3) * 4, y, left, y + 0x1C, 0, 0x1C0, 0x200, 0x400, 0x400);
+            for (divisor = 10000; !done; divisor /= 10) {
+                digit = score / divisor;
+                if (digit != 0 || started || divisor == 1) {
+                    started = 1;
+                    arg0 = func_151E86E4(arg0, left, y, left + 0x14, y + 0x1C, 0, D_8009006C[digit & 3] << 5,
+                                         D_80090070[digit >> 2] << 5, 0x400, 0x400);
+                    left += 0x18;
+                }
+                score %= divisor;
+                if (divisor == 1) {
+                    done = 1;
+                }
+            }
+            x += spacing;
+        }
+    }
+    if (D_8008FDC0 & 1) {
+        arg0 = func_151E966C(arg0, y, team, 0, 1);
+    }
+    if (near || team != -1) {
+        if (D_8008FDC0 & 0x4000) {
+            resource = (s32)D_D16 + 1;
+        } else {
+            resource = (s32)D_D16;
+        }
+        texture = func_1510D0EC(resource, NULL, 3, 0);
+        if (texture != (s32)0x80000000) {
+            { Game215960Command *command = arg0++; command->w0 = 0xFD500000; command->w1 = texture; }
+            { Game215960Command *command = arg0++; command->w0 = 0xF5500000; command->w1 = 0x07098260; }
+            { Game215960Command *command = arg0++; command->w1 = 0; command->w0 = 0xE6000000; }
+            { Game215960Command *command = arg0++; command->w1 = 0x073FF000; command->w0 = 0xF3000000; }
+            { Game215960Command *command = arg0++; command->w0 = 0xE7000000; command->w1 = 0; }
+            { Game215960Command *command = arg0++; command->w1 = 0x00098260; command->w0 = 0xF5400800; }
+            { Game215960Command *command = arg0++; command->w0 = 0xF2000000; command->w1 = 0x000FC0FC; }
+            { Game215960Command *command = arg0++; command->w1 = texture + 0x800; command->w0 = 0xFD100000; }
+            { Game215960Command *command = arg0++; command->w1 = 0; command->w0 = 0xE6000000; }
+            { Game215960Command *command = arg0++; command->w1 = 0x0603C000; command->w0 = 0xF0000000; }
+            { Game215960Command *command = arg0++; command->w0 = 0xEF00AC3F; command->w1 = 0x00504244; }
+            { Game215960Command *command = arg0++; command->w0 = 0xFB000000; command->w1 = (arg2 & 0xFF) | ~0xFF; }
+            if (near) {
+                arg0 = func_151E86E4(arg0, 0x238, 0xC, 0x268, 0x48, 0, 0x640, 0x660, 0x400, 0x400);
+            }
+            if (team != -1) {
+                if (D_8008FDC0 & 0x4000) {
+                    arg0 = func_151E86E4(arg0, 0x220, 0xC, 0x250, 0x48, 0, 0x600, 0x540, 0x400, 0x400);
+                } else {
+                    row = 0;
+                    if (D_8008FDC0 & 1) {
+                        column = 0x1A;
+                    } else {
+                        column = 0x26;
+                        row = 0xB;
+                    }
+                    arg0 = func_151E86E4(arg0, 0x238, (row + 3) * 4, 0x268, (row + 14) * 4, 0, 0x640, column << 5, 0x400,
+                                         0x400);
+                }
+            }
+        }
+    }
+    size = 0x20;
+    if (flags != 0) {
+        if (flags & 4) {
+            resource = (s32)D_D10 + 1;
+            size = 0x10;
+        } else {
+            resource = (s32)D_D10;
+        }
+        texture = func_1510D0EC(resource, NULL, 3, 0);
+        if (texture != (s32)0x80000000) {
+            { Game215960Command *command = arg0++; command->w0 = 0xE7000000; command->w1 = 0; }
+            { Game215960Command *command = arg0++; command->w1 = texture; command->w0 = 0xFD180000; }
+            { Game215960Command *command = arg0++; command->w1 = 0x07094250; command->w0 = 0xF5180000; }
+            { Game215960Command *command = arg0++; command->w1 = 0; command->w0 = 0xE6000000; }
+            {
+                Game215960Command *command = arg0++;
+
+                command->w0 = 0xF3000000;
+                command->w1 = ((MIN((size << 5) - 1, 0x7FF) & 0xFFF) << 12) | 0x07000000;
+            }
+            { Game215960Command *command = arg0++; command->w1 = 0; command->w0 = 0xE7000000; }
+            { Game215960Command *command = arg0++; command->w1 = 0x00094250; command->w0 = ((((size * 2 + 7) >> 3) & 0x1FF) << 9) | 0xF5180000; }
+            { Game215960Command *command = arg0++; command->w0 = 0xF2000000; command->w1 = ((((size - 1) * 4) & 0xFFF) << 12) | 0x7C; }
+            { Game215960Command *command = arg0++; command->w0 = 0xEF000C3F; command->w1 = 0x00504244; }
+            { Game215960Command *command = arg0++; command->w1 = 0xFFFFFFFF; command->w0 = 0xFB000000; }
+            if (flags & 1) {
+                arg0 = func_151E86E4(arg0, 0xA0, y - 0x10, 0xE0, y - 0x10 + 0x40, 0, 0, 0x200, 0x400, 0x400);
+            }
+            if (flags & 2) {
+                arg0 = func_151E86E4(arg0, 0x3B0, y - 0x10, 0x3F0, y - 0x10 + 0x40, 0, 0x200, 0x200, 0x400, 0x400);
+            }
+            if (flags & 4) {
+                arg0 = func_151E86E4(arg0, 0x250, 0xC, 0x280, 0x48, 0, 0, 0x200, 0x400, 0x400);
+            }
+        }
+    }
+    if (D_8008FDC0 & 0x6340) {
+        arg0 = func_151E9D18(arg0, y, 1);
+    }
+    return arg0;
+}
+#endif /* CONKER_DEFERRED_CANDIDATE func_151E89A0 */
 #pragma GLOBAL_ASM("asm/nonmatchings/game_215960/func_151E89A0.s")
 s32 func_150859AC(s16, s16);
 s32 func_1510D0EC(s32, s32 *, s32, s32);
@@ -333,7 +589,9 @@ typedef struct {
     u8 pad04[4];
     f32 transition;
     f32 unk_0C;
-    u8 pad10[0x1C];
+    u8 pad10[0x10];
+    u16 buttons;
+    u8 pad22[0xA];
     s8 selection;
     u8 pad2D[0x11];
     s8 mode;
@@ -1156,7 +1414,7 @@ extern s32 D_800BE9E4;
 extern u8 D_800C35EA;
 extern u8 D_800E0A95;
 Game215960Command *func_151EC648(Game215960Command *);
-void *func_151EE184(void *);
+Game215960Command *func_151EE184(Game215960Command *);
 Game215960Command *func_151EEBE8(Game215960Command *, s32);
 
 Game215960Command *func_151EC3E8(Game215960Command *arg0) {
@@ -1211,6 +1469,22 @@ Game215960Command *func_151EC3E8(Game215960Command *arg0) {
     }
     return arg0;
 }
+
+f32 func_15047C00(f32);
+f32 func_15047D60(f32);
+void func_15060F28(u8 *, s32);
+s32 func_151E24F0(s32 *);
+void func_151E7F60(s32, s32);
+extern f32 D_8008FDE8;
+extern s8 D_8008FE2C;
+extern s8 D_8008FE40;
+extern u8 D_800ABAC8[], D_800ABACC[], D_800ABAD0[];
+extern s32 D_800BE9AC;
+extern u8 D_800E0A94;
+extern s8 D_800E0B90[];
+extern u8 *D_800E0BA0[];
+extern u8 D_800E0C88[];
+extern u8 D_87B[], D_88C[];
 
 s32 D_800900D8[8] = { 0x831, 0x884, 0x8A4, 0x80B, 0x7BC, 0x7B9, 0x822, 0x808 };
 extern s32 D_800900FC[];
@@ -1832,6 +2106,278 @@ void func_151EDF4C(void) {
  * and submits all thirty key display lists with selected-key state.
  * Evidence: docs/evidence/assets/naming/text_entry_model_role_names.md.
  */
+typedef struct Game215960EntryActor {
+    u8 pad0[0x218];
+    s32 unk_218;
+    s16 unk_21C;
+    u8 pad21E[0x14];
+    u8 unk_232;
+} Game215960EntryActor;
+
+s32 func_10003C40(s32, s32, s32, s32);
+void func_10010F30(s32, s32, s32, s32, s32);
+void func_1001263C(s32, s32, s32);
+void func_150428D4(void *, s32 *, s32 *, s32 *);
+void func_15043E68(s32, f32, f32, f32, f32, f32, f32);
+void func_15048134(void *, void *, f32, f32, f32, f32, f32);
+void func_150A7D00(void *, f32, f32, f32);
+s32 func_1507BB28(s32, s32);
+void *func_15083E90(u8);
+extern u8 D_800ABAD4[];
+extern f32 D_800ABB04, D_800ABB08;
+extern u16 D_800BE748;
+extern s32 D_800BE9AC;
+extern s8 D_800C3E78;
+extern Game215960EntryActor *D_800D154C;
+extern s32 D_800E9D00;
+
+#if 0 /* CONKER_DEFERRED_CANDIDATE func_151EE184 CURRENT (7405) */
+Game215960Command *func_151EE184(Game215960Command *gfx) {
+    s32 key;
+    s32 sound;
+    s32 changed;
+    s32 columns;
+    s32 index;
+    s32 i;
+    s32 matrix;
+    s32 j;
+    u32 mask;
+    u16 perspective;
+    s32 x;
+    s32 type;
+    s32 found;
+    s32 width;
+    s32 height;
+    s32 depth;
+
+    sound = 0;
+    if (D_80090138 == NULL) {
+        return gfx;
+    }
+    changed = 0;
+    if (D_8008FDD4->buttons & 1) {
+        changed = 1;
+        D_800E0C81--;
+    }
+    if (D_8008FDD4->buttons & 2) {
+        D_800E0C81++;
+        changed = 1;
+        if (D_800E0C81 == 4 && D_800E0C80 >= 5) {
+            D_800E0C80 = 4;
+        }
+    }
+    if (D_800E0C81 < 0) {
+        D_800E0C81 = 5;
+    }
+    if (D_800E0C81 >= 6) {
+        D_800E0C81 = 0;
+    }
+    if (D_8008FDD4->buttons & 8) {
+        D_800E0C80++;
+        changed = 1;
+    }
+    if (D_8008FDD4->buttons & 4) {
+        D_800E0C80--;
+        changed = 1;
+    }
+    if (D_800E0C81 == 4) {
+        columns = 5;
+    } else {
+        columns = 6;
+        if (D_800E0C81 == 5) {
+            columns = 1;
+        }
+    }
+    if (D_800E0C80 < 0) {
+        D_800E0C80 = columns - 1;
+    }
+    if (D_800E0C80 >= columns) {
+        D_800E0C80 = 0;
+    }
+    if (changed) {
+        func_10010F30(0x62D, 0x4650, 0x40, 0, 0);
+    }
+    index = D_800E0C81 * 6 + D_800E0C80;
+    if (D_800E0C81 == 5) {
+        index--;
+    }
+    matrix = func_10003C40(0x80, 4, 2, 0);
+    if (D_800BE748 & 0x8000) {
+        D_800E0C82 += 8;
+    } else {
+        D_800E0C82 -= 8;
+    }
+    if (D_800E0C82 < 0) {
+        D_800E0C82 = 0;
+    }
+    if (D_800E0C82 >= 13) {
+        D_800E0C82 = 12;
+    }
+    key = index + 0x41;
+    if (D_8008FDD4->buttons & 0x10) {
+        func_10010F30(0x500, 0x7D00, 0x40, 0, 0);
+        if (D_800E0C81 == 5) {
+            key = ' ';
+        } else if (D_800E0C81 == 4) {
+            if (D_800E0C80 == 0) {
+                if (D_800E0C83 > 0) {
+                    D_800E0C83--;
+                }
+                key = 0;
+                D_800E0C7C->text[0][D_800E0C83] = 0;
+            } else if (D_800E0C80 == 1) {
+                key = '.';
+            } else if (D_800E0C80 == 4) {
+                mask = 0xFFC3FFFE;
+
+
+
+                for (i = 0x90; i < 0xA3; i++) {
+                    u8 *code = ((u8 **)D_800E0BD8)[i];
+                    u32 c = (i - 0x90 < D_800E0C83) ? D_800E0C7C->text[0][i - 0x90] : ' ';
+
+                    j = 0;
+                next_bit:
+                    if (c != code[j]) {
+                        mask &= ~(1 << j);
+                    }
+                    j++;
+                    if (j < 32) {
+                        goto next_bit;
+                    }
+
+                }
+                found = -1;
+                for (i = 0; i < 33; i++) {
+                    if (mask & 1) {
+                        found = i;
+                    }
+                    mask >>= 1;
+                }
+                if (found >= 0) {
+                    s32 bit = 1 << found;
+
+                    D_800E9D00 |= bit;
+                    if (bit == 0x400) {
+                        D_800E9D00 &= ~0x800;
+                    } else if (bit == 0x800) {
+                        D_800E9D00 &= ~0x400;
+                    }
+                    type = 0x10;
+                    sound = (func_150ADA20() & 1) + 0xC3;
+                } else {
+                    type = 0x11;
+                    for (i = 0xA3; i < 0xC8 && sound == 0; i++) {
+                        u8 *text = D_800E0C7C->text[0];
+                        u8 *word;
+
+                        while (text != NULL && (word = ((u8 **)D_800E0BD8)[i]) != NULL) {
+                            s32 c = *text;
+
+                            for (j = 0; word[j] == c && c != 0 && word[j] != 0; j++) {
+                                c = *++text;
+                            }
+                            if (word[j] == 0 && (c == ' ' || c == 0)) {
+                                text = NULL;
+                                sound = (func_150ADA20() & 1) + 0xC1;
+                            } else if (c == ' ') {
+                                text++;
+                            } else {
+                                while (*text != 0 && *text != ' ') {
+                                    text++;
+                                }
+                                if (*text == 0) {
+                                    text = NULL;
+                                }
+
+                            }
+                        }
+                    }
+                    if (sound == 0) {
+                        sound = (func_150ADA20() & 1) + 0xC5;
+                        for (i = 0; D_800E0C7C->text[1][i] != 0 && D_800E0C7C->text[0][i] != 0 && D_800E0C7C->text[1][i] == D_800E0C7C->text[0][i]; i++) {
+                        }
+                        if (D_800E0C7C->text[1][i] == 0 && D_800E0C7C->text[0][i] == 0) {
+                            D_800E0C84++;
+                            if (D_800E0C84 == 1) {
+                                sound = 0xC7;
+                            }
+                        } else {
+                            D_800E0C84 = 0;
+                        }
+                    } else {
+                        D_800E0C84 = 0;
+                    }
+                }
+                for (i = 0; D_800E0C7C->text[0][i] != 0; i++) {
+                    D_800E0C7C->text[1][i] = D_800E0C7C->text[0][i];
+                }
+                D_800E0C7C->text[1][i] = 0;
+                key = 0;
+                if (sound != 0) {
+                    func_1001263C(sound, 0x7D00, 0x40);
+                }
+                {
+                    Game215960EntryActor *actor = func_15083E90(9);
+
+                    if (actor != NULL) {
+                        actor->unk_232 = type;
+                        D_800D154C = actor;
+                        D_800C3E78 = ((u8 *)actor - D_800CC2D0) / 0x32C;
+                        actor->unk_218 = func_1507BB28(0, actor->unk_232);
+                        actor->unk_21C = 0;
+                    }
+                }
+                D_800E0C83 = 0;
+                D_800E0C7C->text[0][D_800E0C83] = 0;
+            } else {
+                key -= 2;
+            }
+        }
+        if (key > 0) {
+            D_800E0C7C->text[0][D_800E0C83] = key;
+            if (D_800E0C83 < 0x13) {
+                D_800E0C83++;
+            }
+            D_800E0C7C->text[0][D_800E0C83] = 0;
+        }
+    }
+    func_15043E68(matrix, -30.0f, -10.0f, 0.0f, -115.0f, 10.0f, D_800ABB04);
+    func_150A7D00((void *)(matrix + 0x40), 0.0f, 0.0f, -(f32)D_800E0C82);
+    func_15048134(D_800E0C38, &perspective, 50.0f, 60.6f, 53.0f, D_800ABB08, 1.0f);
+    { Game215960Command *command = gfx++; command->w0 = 0xDB0E0000; command->w1 = perspective; }
+    { Game215960Command *command = gfx++; command->w0 = 0xDA380007; command->w1 = (u32)D_800E0C38; }
+    { Game215960Command *command = gfx++; command->w0 = 0xD9000000; command->w1 = 0; }
+    { Game215960Command *command = gfx++; command->w0 = 0xD9FFFFFF; command->w1 = 0x200404; }
+    { Game215960Command *command = gfx++; command->w0 = 0xDA380003; command->w1 = matrix; }
+    for (i = 0; i < 30; i++) {
+        { Game215960Command *command = gfx++; command->w0 = 0xE7000000; command->w1 = 0; }
+        if (i == index) {
+            { Game215960Command *command = gfx++; command->w0 = 0xFB000000; command->w1 = _SHIFTL(0xFF, 24, 8) | _SHIFTL(0, 16, 8) | _SHIFTL(0xFF, 8, 8) | _SHIFTL(D_800E0A95, 0, 8); }
+            { Game215960Command *command = gfx++; command->w0 = 0xDA380001; command->w1 = matrix + 0x40; }
+        } else {
+            { Game215960Command *command = gfx++; command->w0 = 0xFB000000; command->w1 = _SHIFTL(0xFF, 24, 8) | _SHIFTL(0xFF, 16, 8) | _SHIFTL(0xFF, 8, 8) | _SHIFTL(D_800E0A95, 0, 8); }
+        }
+        { Game215960Command *command = gfx++; command->w0 = 0xDE000000; command->w1 = (u32)D_80090138[i].commands; }
+        if (i == index) {
+            { Game215960Command *command = gfx++; command->w0 = 0xDA380003; command->w1 = matrix; }
+        }
+    }
+    func_1504332C(0xFF, 0xB1, 0x1E, D_800E0A95);
+    func_150428D4(D_800E0C7C, &width, &height, &depth);
+    x = 0x4B - (width >> 1);
+    if (x < 10) {
+        x = 10;
+    }
+    func_15042D94(x, 0xB4, 0x80, D_800E0C7C->text[0]);
+    if ((D_800BE9AC & 0x1F) >= 10) {
+        width = x + width + 2;
+        func_1504332C(0xFF, 0xFF, 0xFF, 0xFF);
+        func_15042D94(width, 0xB4, 0x80, D_800ABAD4);
+    }
+    return gfx;
+}
+#endif /* CONKER_DEFERRED_CANDIDATE func_151EE184 */
 #pragma GLOBAL_ASM("asm/nonmatchings/game_215960/func_151EE184.s")
 u32 func_1502B7F0(s32 *, s32, ...);
 extern u8 D_7FB[], D_887[];

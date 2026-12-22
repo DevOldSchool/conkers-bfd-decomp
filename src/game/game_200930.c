@@ -454,33 +454,29 @@ f32 func_150484A0(f32, f32);
 void func_1507C3E0(void *, s16 *, s16 *, s16 *);
 extern f32 D_800AB1CC;
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_151D40D4 CURRENT (26) */
-void func_151D40D4(void *arg0, void *arg1, s32 arg2, void *arg3,
-                   s32 arg4, s32 arg5, s32 arg6, s32 arg7) {
-    u16 direction;
-    Vec3f position;
+#if 0 /* CONKER_DEFERRED_CANDIDATE func_151D40D4 CURRENT (10) */
+void func_151D40D4(Vec3f *arg0, Vec3f *arg1, Game200930Actor *arg2, void *arg3,
+                   void *arg4, s32 arg5, s32 arg6, s32 arg7) {
+    u16 angle;
+    Vec3f point;
     s16 height;
-    f32 yaw;
 
-    if (arg1 != 0) {
-        yaw = func_150484A0(((Vec3f *)arg1)->x, ((Vec3f *)arg1)->z);
-        direction = yaw * D_800AB1CC;
-        direction = (direction - 0x4000) | 1;
-        position.x = ((Vec3f *)arg0)->x + (((Vec3f *)arg1)->x * -90.0f);
-        position.y = ((Vec3f *)arg0)->y + (((Vec3f *)arg1)->y * -90.0f);
-        position.z = ((Vec3f *)arg0)->z + (((Vec3f *)arg1)->z * -90.0f);
+    if (arg1 != NULL) {
+        angle = func_150484A0(arg1->x, arg1->z) * 10430.378f;
+        angle = (angle - 0x4000) | 1;
+        point.x = arg0->x + arg1->x * -90.0f;
+        point.y = arg0->y + arg1->y * -90.0f;
+        point.z = arg0->z + arg1->z * -90.0f;
     } else {
-        position = *(Vec3f *)arg0;
-        if (arg3 != 0) {
-            func_1507C3E0(arg3, &height, 0, 0);
-            position.y += (f32)(height >> 1);
+        point = *arg0;
+        if (arg3 != NULL) {
+            func_1507C3E0(arg3, &height, NULL, NULL);
+            point.y += height >> 1;
         }
-        direction = 0;
+        angle = 0;
     }
-    func_1505D1C4(((Vec3f *)arg0)->x, ((Vec3f *)arg0)->y, ((Vec3f *)arg0)->z, arg5, (arg2 - (s32)D_800CC2D0) / 0x32C, direction,
-                  arg7, (s32)&position);
-    func_1505D1C4(((Vec3f *)arg0)->x, ((Vec3f *)arg0)->y, ((Vec3f *)arg0)->z, arg6, (arg2 - (s32)D_800CC2D0) / 0x32C, direction,
-                  arg7, (s32)&position);
+    func_1505D1C4(arg0->x, arg0->y, arg0->z, arg5, arg2 - (Game200930Actor *)D_800CC2D0, angle, arg7, (s32)&point);
+    func_1505D1C4(arg0->x, arg0->y, arg0->z, arg6, arg2 - (Game200930Actor *)D_800CC2D0, angle, arg7, (s32)&point);
 }
 #endif /* CONKER_DEFERRED_CANDIDATE func_151D40D4 */
 #pragma GLOBAL_ASM("asm/nonmatchings/game_200930/func_151D40D4.s")

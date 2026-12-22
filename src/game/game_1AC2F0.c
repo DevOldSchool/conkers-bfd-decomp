@@ -4,6 +4,7 @@
 #endif
 #include <PR/mbi.h>
 #include "game_functions.h"
+#include <PR/gbi.h>
 
 /*
  * Reviewed source unit: src/game/game_1AC2F0.c
@@ -344,6 +345,49 @@ void *func_1517F9F4(Game1AC2F0FillCommand *arg0, s32 x1, s32 y1, s32 x2, s32 y2,
     { Game1AC2F0FillCommand *command = arg0++; command->word0 = _SHIFTL(0xF6, 24, 8) | _SHIFTL(x2, 14, 10) | _SHIFTL(clamped, 2, 10); command->word1 = _SHIFTL(x1, 14, 10) | _SHIFTL(y1, 2, 10); }
     return arg0;
 }
+#if 0 /* CONKER_DEFERRED_CANDIDATE func_1517FB9C CURRENT (18384) */
+Game1AC2F0FillCommand *func_1517FB9C(Game1AC2F0FillCommand *gdl, s32 size, s32 texel, f32 offsetX, f32 offsetY,
+                                     s32 viewIndex) {
+    Game1AC2F0Viewport *view;
+    f32 *offset;
+    f32 centerX;
+    f32 centerY;
+    f32 length;
+    f32 x0;
+    f32 y0;
+    f32 x1;
+    f32 y1;
+    u16 scale;
+
+    view = (Game1AC2F0Viewport *)((u32)D_800BE628 + (u32)viewIndex * 0x180U);
+    offset = (f32 *)(D_800DDDE8 + viewIndex * 8);
+    centerX = view->halfWidth + offset[0];
+    centerY = view->halfHeight + offset[1];
+    length = size;
+    x0 = centerX + offsetX;
+    y0 = centerY + offsetY;
+    scale = texel / length * 1024.0f;
+    gSPScisTextureRectangle(gdl++, (s32)x0 << 2, (s32)y0 << 2, (s32)(x0 + length) << 2, (s32)(y0 + length) << 2,
+                            G_TX_RENDERTILE, (texel << 5) + ((s32)(x0 * 32.0f) & 0x1F),
+                            (texel << 5) + ((s32)(y0 * 32.0f) & 0x1F), -scale,
+                            -scale);
+    x1 = centerX - offsetX - length;
+    y1 = centerY - offsetY - length;
+    gSPScisTextureRectangle(gdl++, (s32)x1 << 2, (s32)y1 << 2, (s32)(centerX - offsetX) << 2,
+                            (s32)(centerY - offsetY) << 2, G_TX_RENDERTILE, 0x1F - ((s32)(x1 * 32.0f) & 0x1F),
+                            0x1F - ((s32)(y1 * 32.0f) & 0x1F), scale,
+                            scale);
+    gSPScisTextureRectangle(gdl++, (s32)x0 << 2, (s32)y1 << 2, (s32)(x0 + length) << 2, (s32)(centerY - offsetY) << 2,
+                            G_TX_RENDERTILE, (texel << 5) + ((s32)(x0 * 32.0f) & 0x1F),
+                            0x1F - ((s32)(y1 * 32.0f) & 0x1F), -scale,
+                            scale);
+    gSPScisTextureRectangle(gdl++, (s32)x1 << 2, (s32)y0 << 2, (s32)(centerX - offsetX) << 2, (s32)(y0 + length) << 2,
+                            G_TX_RENDERTILE, 0x1F - ((s32)(x1 * 32.0f) & 0x1F),
+                            (texel << 5) + ((s32)(y0 * 32.0f) & 0x1F), scale,
+                            -scale);
+    return gdl;
+}
+#endif /* CONKER_DEFERRED_CANDIDATE func_1517FB9C */
 #pragma GLOBAL_ASM("asm/nonmatchings/game_1AC2F0/func_1517FB9C.s")
 typedef struct Game1AC2F0Vector {
     f32 field_0;
@@ -847,40 +891,36 @@ void func_15181E18(s32 arg0) {
     *(f32 *)((u8 *)temp_v0_2 + 4) = 0.0f;
     D_800DDDD8[arg0] = D_800A72B4;
 }
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_15181EE0 CURRENT (8017) */
-typedef struct Game1AC2F0RectView {
-    u8 unknown00[4];
-    f32 width;
-    f32 field08;
-    u8 unknown0C[0x18];
-    f32 top;
-    f32 bottom;
-    f32 left;
-    f32 right;
-} Game1AC2F0RectView;
-
-s32 func_1510D0EC(s32, s32 *, s32, s32);
 extern s32 D_800902C8;
 extern s32 D_800902CC;
 extern f32 D_800A72B8;
 extern f32 D_800A72BC;
 extern f32 D_800A72C0;
 extern f32 *D_800DDE18;
-
+#if 0 /* CONKER_DEFERRED_CANDIDATE func_15181EE0 CURRENT (2372) */
 Gfx *func_15181EE0(Gfx *gdl) {
-    f32 topf;
+    s16 x1;
+    s16 y1;
+    s16 x2;
+    s16 y2;
+    s16 top;
     s16 left;
     s16 bottom;
     s16 right;
-    s32 y1;
-    s32 y2;
+    s32 upper;
+    s32 lower;
+    s32 upperEnd;
+    s32 lowerStart;
     s32 dsdx;
+    f32 height;
+    f32 height2;
     f32 alpha;
 
     if (D_800DDE18 == NULL) {
         return gdl;
     }
-    alpha = *D_800DDE18 * D_800A72B8;
+    alpha = *D_800DDE18;
+    alpha *= D_800A72B8;
     alpha = (alpha < 0.0f) ? 0.0f : ((alpha > 1.0f) ? 1.0f : alpha);
     if (alpha == 0.0f) {
         return gdl;
@@ -890,16 +930,30 @@ Gfx *func_15181EE0(Gfx *gdl) {
     gSPClearGeometryMode(gdl++, G_ZBUFFER | G_FOG | G_LIGHTING | G_TEXTURE_GEN | G_TEXTURE_GEN_LINEAR | G_LOD);
     gSPSetGeometryMode(gdl++, G_SHADE | G_SHADING_SMOOTH);
     gDPSetOtherMode(gdl++, 0x302C0F, 4);
-    bottom = ((Game1AC2F0RectView *)D_800BE628)->bottom;
-    left = ((Game1AC2F0RectView *)D_800BE628)->left;
-    topf = ((Game1AC2F0RectView *)D_800BE628)->top;
-    right = ((Game1AC2F0RectView *)D_800BE628)->right;
-    y1 = (topf - 30.0f) +
-         ((((Game1AC2F0RectView *)D_800BE628)->field08 * D_800A72BC) + 30.0f) * alpha;
-    gdl = func_1517F9F4((Game1AC2F0FillCommand *)gdl, left, (s16)topf, right, (s16)y1, 0);
-    y2 = (((Game1AC2F0RectView *)D_800BE628)->bottom + 30.0f) -
-         ((((Game1AC2F0RectView *)D_800BE628)->field08 * (1.0f - D_800A72C0)) + 30.0f) * alpha;
-    gdl = func_1517F9F4((Game1AC2F0FillCommand *)gdl, left, (s16)y2, right, bottom, 0);
+    top = GAME1AC2F0_VIEW(0)->offsetY;
+    left = GAME1AC2F0_VIEW(0)->offsetX;
+    bottom = GAME1AC2F0_VIEW(0)->bottom;
+    right = GAME1AC2F0_VIEW(0)->right;
+    height = GAME1AC2F0_VIEW(0)->unk_08 * D_800A72BC;
+    height += 30.0f;
+    height *= alpha;
+    upper = (GAME1AC2F0_VIEW(0)->offsetY - 30.0f) + height;
+    upperEnd = upper + 30;
+    x1 = left;
+    y1 = top;
+    x2 = right;
+    y2 = upper;
+    gdl = func_1517F9F4(gdl, x1, y1, x2, y2, 0);
+    height2 = GAME1AC2F0_VIEW(0)->unk_08 * (1.0f - D_800A72C0);
+    height2 += 30.0f;
+    height2 *= alpha;
+    lower = (GAME1AC2F0_VIEW(0)->bottom + 30.0f) - height2;
+    lowerStart = lower - 30;
+    x1 = left;
+    y1 = lower;
+    x2 = right;
+    y2 = bottom;
+    gdl = func_1517F9F4(gdl, x1, y1, x2, y2, 0);
     gDPPipeSync(gdl++);
     gSPTexture(gdl++, 0xFFFF, 0xFFFF, 0, G_TX_RENDERTILE, G_ON);
     gDPSetOtherMode(gdl++, 0x2CFF, 0x5011C4);
@@ -909,14 +963,21 @@ Gfx *func_15181EE0(Gfx *gdl) {
     gDPLoadBlock(gdl++, G_TX_LOADTILE, 0, 0, 0x7FF, 0);
     gDPSetTile(gdl++, G_IM_FMT_I, G_IM_SIZ_4b, 8, 0, G_TX_RENDERTILE, 0, G_TX_CLAMP, 7, G_TX_NOLOD, G_TX_CLAMP, 7, G_TX_NOLOD);
     gDPSetTileSize(gdl++, G_TX_RENDERTILE, 2, 2, 0x1FE, 0xFE);
-    dsdx = (128.0f / ((Game1AC2F0RectView *)D_800BE628)->width) * 1024.0f;
-    gSPScisTextureRectangle(gdl++, left << 2, (s16)y1 << 2, right << 2, (s16)(y1 + 30) << 2, G_TX_RENDERTILE, 0, 0, dsdx, 0x222);
+    dsdx = (128.0f / GAME1AC2F0_VIEW(0)->unk_04) * 1024.0f;
+    x1 = left;
+    x2 = right;
+    y1 = upper;
+    y2 = upperEnd;
+    gSPScisTextureRectangle(gdl++, x1 << 2, y1 << 2, x2 << 2, y2 << 2, G_TX_RENDERTILE, 0, 0, dsdx, 0x222);
     gDPSetTextureImage(gdl++, G_IM_FMT_I, G_IM_SIZ_16b, 1, func_1510D0EC(D_800902CC, NULL, 3, 0));
     gDPSetTile(gdl++, G_IM_FMT_I, G_IM_SIZ_16b, 0, 0, G_TX_LOADTILE, 0, 0, 0, 0, 0, 0, 0);
     gDPLoadBlock(gdl++, G_TX_LOADTILE, 0, 0, 0x7FF, 0);
     gDPSetTile(gdl++, G_IM_FMT_I, G_IM_SIZ_4b, 8, 0, G_TX_RENDERTILE, 0, G_TX_CLAMP, 7, G_TX_NOLOD, G_TX_CLAMP, 7, G_TX_NOLOD);
     gDPSetTileSize(gdl++, G_TX_RENDERTILE, 2, 2, 0x1FE, 0xFE);
-    gSPScisTextureRectangle(gdl++, left << 2, (s16)(y2 - 30) << 2, right << 2, (s16)y2 << 2, G_TX_RENDERTILE, 0, 0, dsdx, 0x222);
+    x2 = right;
+    y1 = lowerStart;
+    y2 = lower;
+    gSPScisTextureRectangle(gdl++, left << 2, y1 << 2, x2 << 2, y2 << 2, G_TX_RENDERTILE, 0, 0, dsdx, 0x222);
     gSPSetGeometryMode(gdl++, G_ZBUFFER);
     return gdl;
 }

@@ -1,9 +1,6 @@
 #include "types.h"
-#ifndef F3DEX_GBI_2
-#define F3DEX_GBI_2
-#endif
-#include <PR/mbi.h>
 #include "game_functions.h"
+#include <PR/mbi.h>
 
 /*
  * Reviewed source unit: src/game/game_1FA770.c
@@ -178,9 +175,7 @@ s32 func_151CD4C0(Game1CD4C0Source *arg0, u8 arg1, s32 arg2, u8 arg3, s32 arg4) 
 }
 
 typedef struct Game1FA770Particle {
-    f32 x;
-    f32 y;
-    f32 z;
+    Vec3f position;
     f32 velocity;
     f32 phase;
     s16 alpha;
@@ -221,9 +216,9 @@ s32 func_151CD674(u8 *actor) {
             step = D_800BE9A4;
             travel = velocity * step;
             squared = step * step;
-            particle->y = particle->y + (travel + acceleration * squared);
+            particle->position.y = particle->position.y + (travel + acceleration * squared);
             particle->velocity = (f32)velocity + gravity * D_800BE9A4;
-            if (particle->y < *(f32 *)(owner + 0x44)) {
+            if (particle->position.y < *(f32 *)(owner + 0x44)) {
                 if (cursor != *(s8 *)(actor + 0x2D)) {
                     do {
                         *(s8 *)(actor + 0x2D) += 1;
@@ -233,7 +228,7 @@ s32 func_151CD674(u8 *actor) {
                         *(s8 *)(actor + 0x2C) -= 1;
                     } while (cursor != *(s8 *)(actor + 0x2D));
                 }
-                particles[*(s8 *)(actor + 0x2D)].y = *(f32 *)(owner + 0x44);
+                particles[*(s8 *)(actor + 0x2D)].position.y = *(f32 *)(owner + 0x44);
             }
         } while (cursor != *(s8 *)(actor + 0x2D));
     }
@@ -264,18 +259,24 @@ typedef struct Game1FA770Owner {
     f32 angle;
     f32 targetAngle;
     f32 steps;
+    f32 floor;
+    s32 id;
+    u8 texture;
 } Game1FA770Owner;
 
 typedef struct Game1FA770Trail {
     u8 unk_00[0x10];
-    f32 x, y, z;
-    u8 unk_1C[9];
+    Vec3f position;
+    u8 unk_1C[2];
+    u16 flags;
+    u8 unk_20[5];
     u8 capacity;
     u8 unk_26[6];
     s8 count;
     s8 tail;
     s8 head;
-    u8 unk_2F[0x65];
+    u8 unk_2F[0x55];
+    void *buffers[4];
     Game1FA770Particle *particles;
     Game1FA770Owner *owner;
 } Game1FA770Trail;
@@ -317,8 +318,8 @@ s32 func_151CD7BC(Game1FA770Trail *arg0) {
         y = owner->y + D_800BE9A4;
         stepY = -(y * inv);
         position = owner->position;
-        dx = func_15047D60(owner->angleX) * owner->radiusX + arg0->x - owner->position.x;
-        dz = func_15047D60(owner->angleZ) * owner->radiusZ + arg0->z - owner->position.z;
+        dx = func_15047D60(owner->angleX) * owner->radiusX + arg0->position.x - owner->position.x;
+        dz = func_15047D60(owner->angleZ) * owner->radiusZ + arg0->position.z - owner->position.z;
         dPhase = func_15047D60(owner->phaseAngle) * owner->phaseRadius + owner->phaseBase - owner->phase;
         dAngle = owner->targetAngle - owner->angle;
         phase = owner->phase;
@@ -327,15 +328,15 @@ s32 func_151CD7BC(Game1FA770Trail *arg0) {
         stepZ = dz * inv;
         while (owner->steps > 1.0f) {
             particle = &particles[arg0->head];
-            particle->x = position.x;
-            particle->y = arg0->y;
-            particle->z = position.z;
+            particle->position.x = position.x;
+            particle->position.y = arg0->position.y;
+            particle->position.z = position.z;
             particle->velocity = -3.772f;
             particle->phase = phase;
             particle->alpha = 0xFF;
             particle->angle = angle;
             step = D_800BE9A4;
-            particle->y += -3.772f * step + -0.12750001f * (step * step);
+            particle->position.y += -3.772f * step + -0.12750001f * (step * step);
             particle->velocity += -0.25500003f * D_800BE9A4;
             arg0->head++;
             if (arg0->head == arg0->capacity) {
@@ -413,167 +414,154 @@ s32 func_151CDB94(void *arg0) {
     } while (i != *(s8 *)((u8 *)arg0 + 0x2E));
     return 1;
 }
-typedef struct {
-    Vec3f position;
-    f32 unkC;
-    f32 width;
-    s16 alpha;
-    u8 unk16[2];
-    f32 s;
-} Game1FA770RibbonPoint;
-typedef struct {
-    u8 unk0[0x4C];
-    u8 type;
-} Game1FA770RibbonState;
-typedef struct {
-    u8 unk0[0x10];
-    Vec3f position;
-    u8 unk1C[2];
-    u16 flags;
-    u8 unk20[5];
-    u8 capacity;
-    u8 unk26[6];
-    s8 count;
-    s8 start;
-    s8 end;
-    u8 unk2F[0x65];
-    Game1FA770RibbonPoint *points;
-    Game1FA770RibbonState *state;
-} Game1FA770Ribbon;
-typedef struct {
-    s16 x, y, z;
-    s16 flag;
-    s16 s, t;
-    u8 r, g, b, a;
-} Game1FA770Vertex;
+typedef struct Game1FA770TextureInfo {
+    u8 data[0xC];
+} Game1FA770TextureInfo;
 
-s32 func_15142E24(s32, s32, s32, s32, s32, s32, s32, u8, s32, u8 *, s32);
 void func_151D5D60(void *, s16, s32, void **, u8 *);
-Gfx *func_15142B7C(Gfx *, s32, s32);
+s32 func_15142E24(s32, s32, s32, s32, s32, s32, s32, u8, s32, u8 *, s32);
 Gfx *func_1513F4E4(Gfx *, u8, u8 *);
+Gfx *func_15142B7C(Gfx *, s32, s32);
 Gfx *func_15142FBC(Gfx *, s32, s32, u8 *);
+extern Game1FA770TextureInfo D_80090B60[];
+extern s32 D_800AAEE0[];
 extern s32 D_800A4AC8[][2];
 extern s32 D_800D2C9C;
-extern s32 D_800AAEE0[];
-extern u8 D_80090B60[];
-extern f32 D_800DD1D8[];
-extern f32 D_800DD1E8[];
+extern f32 D_800DD1D8[], D_800DD1E8[];
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_151CDE20 CURRENT (7084) */
-Gfx *func_151CDE20(Game1FA770Ribbon *trail, Gfx *gdl, s16 arg2) {
-    Game1FA770Vertex *vtx;
-    Game1FA770RibbonState *state;
+typedef struct Game1FA770ParticleBuffer {
+    Game1FA770Particle entries[1];
+} Game1FA770ParticleBuffer;
+
+#if 0 /* CONKER_DEFERRED_CANDIDATE func_151CDE20 CURRENT (2650) */
+Gfx *func_151CDE20(Game1FA770Trail *trail, Gfx *gdl, s16 view) {
+    Vtx *vtx;
+    Game1FA770ParticleBuffer *points;
+    Game1FA770Owner *owner;
+    u8 changed;
+    s32 wrap;
     s32 index;
-    u8 flag;
-    s32 last;
-    Game1FA770RibbonPoint *points;
-    Vec3f next;
-    Vec3f previous;
-    Game1FA770RibbonPoint *lastPoint;
-    f32 xOffset;
-    f32 zOffset;
+    Vec3f to;
+    Vec3f from;
+    s32 prev;
+    f32 dz;
+    f32 dx;
 
     if (trail->count >= 2) {
-    func_151D5D60((u8 *)trail + 0x84, arg2, (trail->capacity * 2 + 10) * sizeof(Game1FA770Vertex), (void **)&vtx, NULL);
-    if (vtx != NULL) {
-    state = trail->state;
-    points = trail->points;
-    flag = 1;
-    gdl = (Gfx *)func_15142E24((s32)gdl, (s32)&D_80090B60[D_800AAEE0[state->type] * 12], 0, 0, 0, 0, D_800AAEE0[state->type], 0, 0, &flag, 3);
-    gdl = func_1513F4E4(gdl, 0x4E, &flag);
-    gdl = func_15142B7C(gdl, 0x200005, 0x1F0600);
-    gdl = func_15142FBC(gdl, D_800D2C9C | 0x80000 | 0x2000 | 0xC00 | 0x80 | 0x20, D_800A4AC8[3][0] | D_800A4AC8[3][1], &flag);
-    if (trail->flags & 2) {
-        index = trail->end - 1;
-        if (index < 0) {
-            index = trail->capacity - 1;
-        }
-        lastPoint = &points[index];
-        previous = trail->position;
-    } else {
-        s32 cursor;
+        func_151D5D60(trail->buffers, view, (trail->capacity << 5) + 0xA0, (void **)&vtx, NULL);
+        if (vtx != NULL) {
+            points = (Game1FA770ParticleBuffer *)trail->particles;
+            owner = trail->owner;
+            changed = 1;
+            gdl = (Gfx *)func_15142E24((s32)gdl, (s32)&D_80090B60[D_800AAEE0[owner->texture]], 0, 0, 0, 0,
+                                       D_800AAEE0[owner->texture], 0, 0, &changed, 3);
+            gdl = func_1513F4E4(gdl, 0x4E, &changed);
+            gdl = func_15142B7C(gdl, 0x200005, 0x1F0600);
+            gdl = func_15142FBC(gdl, D_800D2C9C | 0x80000 | 0x2000 | 0xC00 | 0x80 | 0x20,
+                                D_800A4AC8[3][0] | D_800A4AC8[3][1], &changed);
+            if (trail->flags & 2) {
+                prev = trail->head - 1;
+                if (prev < 0) { prev = trail->capacity - 1; }
+                from = trail->position;
+                index = prev;
+            } else {
+                index = trail->head - 1;
+                if (index < 0) { index = trail->capacity - 1; }
+                prev = index - 1;
+                if (prev < 0) { prev = trail->capacity - 1; }
+                from = points->entries[index].position;
+            }
+            to = points->entries[prev].position;
+            dz = points->entries[index].phase;
+            dx = dz;
+            dz *= D_800DD1D8[view];
+            dx *= D_800DD1E8[view];
+            vtx->v.ob[0] = from.x + dx;
+            vtx->v.ob[1] = from.y;
+            vtx->v.ob[2] = from.z - dz;
+            vtx->v.tc[0] = 0;
+            vtx->v.tc[1] = points->entries[index].angle;
+            vtx->v.cn[0] = 0xFF;
+            vtx->v.cn[1] = 0xFF;
+            vtx->v.cn[2] = 0xFF;
+            vtx->v.cn[3] = points->entries[index].alpha;
+            vtx->v.flag = 0;
+            vtx++;
+            vtx->v.ob[0] = from.x - dx;
+            vtx->v.ob[1] = from.y;
+            vtx->v.ob[2] = from.z + dz;
+            vtx->v.tc[0] = 0x7FF;
+            vtx->v.tc[1] = points->entries[index].angle;
+            vtx->v.cn[0] = 0xFF;
+            vtx->v.cn[1] = 0xFF;
+            vtx->v.cn[2] = 0xFF;
+            vtx->v.cn[3] = points->entries[index].alpha;
+            vtx->v.flag = 0;
+            vtx++;
+            do {
+                dz = points->entries[prev].phase;
+                dx = points->entries[prev].phase;
+                dz *= D_800DD1D8[view];
+                dx *= D_800DD1E8[view];
+                vtx->v.ob[0] = to.x + dx;
+                vtx->v.ob[1] = to.y;
+                vtx->v.ob[2] = to.z - dz;
+                vtx->v.tc[0] = 0;
+                vtx->v.tc[1] = points->entries[prev].angle;
+                vtx->v.cn[0] = 0xFF;
+                vtx->v.cn[1] = 0xFF;
+                vtx->v.cn[2] = 0xFF;
+                vtx->v.cn[3] = points->entries[prev].alpha;
+                vtx->v.flag = 0;
+                vtx++;
+                {
+                    Vtx *v = vtx;
 
-        cursor = trail->end - 1;
-        if (cursor < 0) {
-            cursor = trail->capacity - 1;
+                    v->v.ob[0] = to.x - dx;
+                    v->v.ob[1] = to.y;
+                    v->v.ob[2] = to.z + dz;
+                    v->v.tc[0] = 0x7FF;
+                    v->v.tc[1] = points->entries[prev].angle;
+                    v->v.cn[0] = 0xFF;
+                    v->v.cn[1] = 0xFF;
+                    v->v.cn[2] = 0xFF;
+                    v->v.cn[3] = points->entries[prev].alpha;
+                    v->v.flag = 0;
+                    vtx = v + 1;
+                }
+                {
+                    Gfx *packet = gdl++;
+
+                    packet->words.w0 = 0x01004008;
+                    packet->words.w1 = (u32)(vtx - 4);
+                }
+                {
+                    Gfx *packet = gdl++;
+
+                    packet->words.w0 = 0x05000204;
+                    packet->words.w1 = 0;
+                }
+                {
+                    Gfx *packet = gdl++;
+
+                    packet->words.w0 = 0x05020604;
+                    packet->words.w1 = 0;
+                }
+                wrap = points->entries[index].angle < points->entries[prev].angle;
+                index = prev;
+                if (wrap) {
+                    func_10022EC0(vtx, vtx - 2, sizeof(Vtx) * 2);
+                    vtx[-2].v.tc[1] -= 0x4000;
+                    vtx++;
+                    vtx[-2].v.tc[1] -= 0x4000;
+                    vtx++;
+                }
+                prev--;
+                if (prev < 0) { prev = trail->capacity - 1; }
+                from = points->entries[index].position;
+                to = points->entries[prev].position;
+            } while (index != trail->tail);
         }
-        index = cursor - 1;
-        if (index < 0) {
-            index = trail->capacity - 1;
-        }
-        lastPoint = &points[cursor];
-        previous = lastPoint->position;
-    }
-    next = points[index].position;
-    zOffset = D_800DD1D8[arg2] * lastPoint->width;
-    xOffset = D_800DD1E8[arg2] * lastPoint->width;
-    vtx->x = previous.x + xOffset;
-    vtx->y = previous.y;
-    vtx->z = previous.z - zOffset;
-    vtx->s = 0;
-    vtx->t = lastPoint->s;
-    vtx->r = 0xFF;
-    vtx->g = 0xFF;
-    vtx->b = 0xFF;
-    vtx->a = lastPoint->alpha;
-    vtx->flag = 0;
-    vtx++;
-    vtx->x = previous.x - xOffset;
-    vtx->y = previous.y;
-    vtx->z = previous.z + zOffset;
-    vtx->s = 0x7FF;
-    vtx->t = lastPoint->s;
-    vtx->r = 0xFF;
-    vtx->g = 0xFF;
-    vtx->b = 0xFF;
-    vtx->a = lastPoint->alpha;
-    vtx->flag = 0;
-    vtx++;
-    do {
-        zOffset = D_800DD1D8[arg2] * points[index].width;
-        xOffset = D_800DD1E8[arg2] * points[index].width;
-        vtx->x = next.x + xOffset;
-        vtx->y = next.y;
-        vtx->z = next.z - zOffset;
-        vtx->s = 0;
-        vtx->t = points[index].s;
-        vtx->r = 0xFF;
-        vtx->g = 0xFF;
-        vtx->b = 0xFF;
-        vtx->a = points[index].alpha;
-        vtx->flag = 0;
-        vtx++;
-        vtx->x = next.x - xOffset;
-        vtx->y = next.y;
-        vtx->z = next.z + zOffset;
-        vtx->s = 0x7FF;
-        vtx->t = points[index].s;
-        vtx->r = 0xFF;
-        vtx->g = 0xFF;
-        vtx->b = 0xFF;
-        vtx->a = points[index].alpha;
-        vtx->flag = 0;
-        vtx++;
-        gSPVertex(gdl++, vtx - 4, 4, 0);
-        gSP1Triangle(gdl++, 0, 1, 2, 0);
-        gSP1Triangle(gdl++, 1, 3, 2, 0);
-        if (lastPoint->s < points[index].s) {
-            func_10022EC0(vtx, vtx - 2, 0x20);
-            vtx[-2].t -= 0x4000;
-            vtx++;
-            vtx[-2].t -= 0x4000;
-            vtx++;
-        }
-        last = index;
-        index--;
-        if (index < 0) {
-            index = trail->capacity - 1;
-        }
-        lastPoint = &points[last];
-            previous = lastPoint->position;
-        next = points[index].position;
-    } while (last != trail->start);
-    }
     }
     return gdl;
 }

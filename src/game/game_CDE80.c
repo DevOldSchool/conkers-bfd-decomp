@@ -255,7 +255,337 @@ void func_150A104C(u8 *arg0, u8 **arg1, s32 arg2) {
         }
     }
 }
+typedef struct GameCDE80Mask {
+    u64 words[3];
+} GameCDE80Mask;
+
+typedef struct GameCDE80Box {
+    GameCDE80Mask mask;
+    u8 priority;
+    u8 pad19;
+    s16 minX;
+    s16 maxX;
+    s16 minY;
+    s16 maxY;
+    s16 minZ;
+    s16 maxZ;
+    u8 pad26[2];
+} GameCDE80Box;
+
+typedef struct GameCDE80Camera {
+    u8 pad0[0x700];
+    u16 zone;
+} GameCDE80Camera;
+
+typedef struct GameCDE80Rider {
+    u8 pad0[0x4C];
+    u16 angle;
+    u8 pad4E[0x47];
+    u8 zone;
+    u8 unk96;
+    u8 flip;
+    u8 pad98[0x82];
+    u8 unk11A;
+} GameCDE80Rider;
+
+
+extern GameCDE80Box *D_800D309C;
+extern u16 D_800D30D0[16];
+extern GameCDE80Mask D_800D30B8;
+extern GameCDE80Mask D_800D30A0;
+extern u8 **D_800D3270;
+extern s32 D_800D3274;
+extern s32 D_800D3278;
+extern u8 D_800DF0E0;
+extern u8 D_800DF0E1;
+extern s8 D_80041FD8;
+extern u8 D_800E0B94;
+extern s32 D_800BE9F0;
+extern f32 D_8009F640;
+extern u8 D_800D30F0[];
+u64 func_10026800(u64, u64);
+u64 func_100268A4(u64, u64);
+void func_1000D96C(s32, s32, s32);
+void func_10023720(void);
+void func_10023764(void);
+void func_100267A0(s32, s32 *);
+void func_1501D348(s32, s32, s32, s32, s32);
+void func_15055C88(struct127 *);
+void func_15080500(struct127 *, void *, s32, s32, s32);
+void func_150806A8(s32);
+void func_150829D8(struct127 *);
+void func_150A104C(u8 *, u8 **, s32);
+void func_150A24C0(void *, s32);
+void func_1512D560(void *, s32, void *);
+void func_151AE06C(struct127 *, void *);
+
+struct GameA25D4Event;
+void func_150A25D4(struct GameA25D4Event *, struct127 *, s32, s64);
+#define ZONE (&((GameCDE80Zone *)D_800D3098)[i])
+#if 0 /* CONKER_DEFERRED_CANDIDATE func_150A11C4 CURRENT (435) */
+void func_150A11C4(struct127 *arg0) {
+    u32 i;
+    u32 base;
+    u64 *current;
+    u64 *previous;
+    u32 best;
+    s32 slot;
+    s16 x;
+    s16 y;
+    s32 found;
+    s16 z;
+    GameCDE80Camera *camera;
+    s32 k;
+    GameCDE80Mask mask;
+    GameCDE80Box *box;
+    u64 bits;
+    u64 prevBits;
+    GameCDE80Rider *rider;
+    s32 angle;
+    s32 flip;
+    s32 bit;
+    u16 *entry;
+    s32 word;
+    s32 slotIndex;
+
+    best = 1000;
+    slot = arg0->unk127;
+    camera = (GameCDE80Camera *)arg0->camera;
+    if (camera == NULL) {
+        slot = 0xFF;
+    } else if (D_800D3274 != 0) {
+        func_150A104C((u8 *)camera, D_800D3270, D_800D3274);
+    }
+    x = arg0->x_position;
+    y = arg0->y_position;
+    z = arg0->z_position;
+    if (arg0->unk127 != 0xFF) {
+        func_150806A8(arg0->unk127);
+    }
+    func_150829D8(arg0);
+    *(s16 *)&arg0->unk120 = -10000;
+    D_800D3278 = 0;
+    slotIndex = arg0 - (struct127 *)&D_800CC2D0;
+    found = 0;
+    if (slotIndex < 16) {
+        entry = &D_800D30D0[slotIndex];
+        if (*entry > 0) {
+            box = &D_800D309C[*entry - 1];
+            if (box->minX < x && x < box->maxX && box->minY < y && y < box->maxY && box->minZ < z && z < box->maxZ) {
+                for (i = 0; i < 3; i++) {
+                    mask.words[i] = box->mask.words[i];
+                }
+                found = 1;
+            }
+        }
+        *entry = 0;
+    }
+    if (!found) {
+        for (i = 0; i < 3; i++) {
+            mask.words[i] = D_800D30B8.words[i];
+        }
+    }
+    current = mask.words;
+    bits = mask.words[0];
+    for (i = 0, base = 0; i < D_800D3094; i++) {
+        if (bits == 0) {
+            bits = current[1];
+            base += 64;
+            i = base;
+            current++;
+            if (i >= D_800D3094) {
+                continue;
+            }
+        }
+        if (bits & 1) {
+            box = &D_800D309C[i];
+            if (box->minX < x && x < box->maxX && box->minY < y && y < box->maxY && box->minZ < z && z < box->maxZ) {
+                for (k = 0; k < 3; k++) {
+                    mask.words[k] &= box->mask.words[k];
+                }
+                if (slotIndex < 16 && box->priority < best) {
+                    D_800D30D0[slotIndex] = i + 1;
+                    best = box->priority;
+                }
+            } else {
+                *current ^= func_100268A4(1, i - base);
+            }
+        }
+        bits = func_10026800(bits, 1);
+    }
+    current = mask.words;
+    base = 0;
+    for (i = 0; i < 3; i++) {
+        mask.words[i] |= D_800D30A0.words[i];
+    }
+    if (slotIndex < 16) {
+        previous = ((u64 (*)[3])D_800D30F0)[slotIndex];
+        prevBits = previous[0];
+        previous[0] = 0;
+    } else {
+        previous = NULL;
+    }
+    bits = mask.words[0];
+    for (i = 0; i < D_800D3094; i++) {
+        if (bits == 0) {
+            base += 64;
+            i = base;
+            if (i >= D_800D3094) {
+                continue;
+            }
+            bits = current[1];
+            current++;
+            if (previous != NULL) {
+                prevBits = previous[1];
+                previous++;
+                *previous = 0;
+            }
+        }
+        if (bits & 1) {
+            if (func_150A1DA0((GameCDE80Actor *)arg0, (s32)(i + (GameCDE80Zone *)D_800D3098), 0) == 0) {
+                switch (ZONE->flags >> 2) {
+                case 0:
+                    if (camera != NULL && ZONE->mode != 12) {
+                        func_1512D560(camera, 1, i + (GameCDE80Zone *)D_800D3098);
+                        camera->zone = i;
+                    }
+                    break;
+                case 1:
+                    switch (ZONE->mode) {
+                    case 0:
+                        arg0->unkF8 &= ~4;
+                        break;
+                    case 1:
+                        arg0->unkF8 &= ~2;
+                        break;
+                    case 2:
+                        *(s16 *)&arg0->unk120 = ZONE->y + ZONE->height;
+                        break;
+                    case 3:
+                        arg0->unkF8 |= 2;
+                        break;
+                    case 4:
+                        func_15055C88(arg0);
+                        break;
+                    case 5:
+                        rider = (GameCDE80Rider *)arg0->unk31C;
+                        if (rider->zone == 0 && arg0->stunned == 0 && arg0->health != 0 && arg0->disable_run == 0 &&
+                            (rider->unk11A == 0 || D_800BE9F0 == 6) && arg0->unk44 > 8.0f) {
+                            f32 height;
+
+                            height = ZONE->y + ZONE->height;
+                            flip = 0;
+                            angle = ((u32)(ZONE->strength * D_8009F640) - rider->angle) & 0xFFFF;
+                            if (height < arg0->y_position + 250.0f && arg0->unk28 == 0.0f) {
+                                angle = (angle - 0x8000) & 0xFFFF;
+                                flip = 1;
+                            }
+                            if (angle > 0x2000 && angle < 0x6000) {
+                                rider->flip = flip;
+                                ((GameCDE80Rider *)arg0->unk31C)->unk96 = 0;
+                                arg0->disable_jump = 0x12;
+                                ((GameCDE80Rider *)arg0->unk31C)->zone = i + 1;
+                                if (ZONE->value.word != 0) {
+                                    rider = (GameCDE80Rider *)arg0->unk31C;
+                                    rider->zone |= 0x80;
+                                }
+                            }
+                        }
+                        break;
+                    case 6:
+                        arg0->unkF8 |= 4;
+                        break;
+                    case 7:
+                        arg0->unkF4 |= 0x100000;
+                        break;
+                    case 8:
+                        bit = 1 << slotIndex;
+                        if (ZONE->value.word != 0) {
+                            D_800DF0E1 |= bit;
+                        } else {
+                            D_800DF0E0 |= bit;
+                        }
+                        break;
+                    case 9:
+                        arg0->unkF8 |= 0x08000000;
+                        break;
+                    }
+                    break;
+                case 2:
+                    func_150A23E4(i + (GameCDE80Zone *)D_800D3098);
+                    break;
+                case 7:
+                    if (ZONE->state == 0) {
+                        if (func_1000E46C(ZONE->mode, 100, ZONE->value.word, 0) != 0) {
+                            if (func_1000E46C(ZONE->mode, 0, ZONE->packed.word, 0) != 0) {
+                                ZONE->state = 1;
+                            }
+                        }
+                    } else {
+                        ZONE->state = 1;
+                    }
+                    break;
+                case 14:
+                    if (slot != 0xFF && !(prevBits & 1)) {
+                        func_1000D96C(ZONE->mode, ZONE->value.word, ZONE->packed.word & 0xFF);
+                        if (ZONE->mode) {
+                            func_1000E46C(ZONE->mode, 0, ZONE->state & 0xFFFF, 0);
+                        }
+                    }
+                    break;
+                case 25:
+                    if (ZONE->mode == 0) {
+                        D_80041FD8 = ZONE->value.word;
+                    }
+                    break;
+                case 4:
+                    func_150A24C0(i + (GameCDE80Zone *)D_800D3098, slot);
+                    break;
+                case 8:
+                    func_10023720();
+                    func_100267A0(func_150A1040(0xB0000054), &word);
+                    func_10023764();
+                    if (func_150A1040(word) == 0x01090C2B && D_800C35EA == 0 && arg0->health != 0) {
+                        func_15172E7C((struct Game1A0100Actor *)arg0, ZONE->mode, ZONE->value.word);
+                        if (D_800BE9F0 != ZONE->mode) {
+                            arg0->immune = 0xFF;
+                            arg0->unk1CC = arg0->y_position;
+                        }
+                    }
+                    break;
+                case 11:
+                    func_15080500(arg0, i + (GameCDE80Zone *)D_800D3098, 1, ZONE->mode, ZONE->value.word);
+                    break;
+                case 12:
+                    func_150A25D4((struct GameA25D4Event *)(i + (GameCDE80Zone *)D_800D3098), arg0, slot, prevBits);
+                    break;
+                case 3:
+                    if (ZONE->mode == 5) {
+                        func_151AE06C(arg0, i + (GameCDE80Zone *)D_800D3098);
+                    }
+                    break;
+                case 13:
+                    if (slot != 0xFF && !(prevBits & 1) && D_800E0B94 == 0 && arg0->health != 0 && D_800C35EA == 0) {
+                        if (ZONE->mode == 0) {
+                            ZONE->disabled = 1;
+                        }
+                        func_1501D348(D_800BE9F0, ZONE->value.word, 0, 0, 0);
+                        ZONE->packed.word++;
+                    }
+                    break;
+                }
+                if (previous != NULL) {
+                    *previous |= func_100268A4(1, i - base);
+                }
+            }
+        }
+        bits = func_10026800(bits, 1);
+        prevBits = func_10026800(prevBits, 1);
+    }
+}
+#endif /* CONKER_DEFERRED_CANDIDATE func_150A11C4 */
 #pragma GLOBAL_ASM("asm/nonmatchings/game_CDE80/func_150A11C4.s")
+#undef ZONE
 
 s32 func_150AD960(s32, s32, s32, s32);
 extern f32 D_8009F644;
@@ -540,7 +870,7 @@ void func_150A278C(void *arg0) {
 }
 u64 func_100268A4(u64, u64);
 extern u8 D_800D30F0[];
-extern u8 D_800D3270[];
+extern u8 **D_800D3270;
 
 void func_150A2864(u32 arg0, s32 arg1) {
     s32 i;

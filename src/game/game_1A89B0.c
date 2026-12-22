@@ -40,9 +40,13 @@ typedef struct {
     s16 unk0;
     s16 unk2;
     s16 unk4;
-    u8 pad6[2];
+    u8 unk6;
+    u8 unk7;
     u8 unk8;
-    u8 pad9[4];
+    u8 unk9;
+    u8 unkA;
+    u8 unkB;
+    s8 unkC;
     s8 unkD;
 } Game1A89B0Position;
 
@@ -185,6 +189,360 @@ void func_1517B89C(s32 first, s32 last) {
         }
     }
 }
+typedef struct Game1A89B0ActiveRecord {
+    s32 data0, data4, data8;
+    u8 active;
+    u8 padD[3];
+} Game1A89B0ActiveRecord;
+typedef struct {
+    u8 unk0;
+    u8 unk1;
+    u16 unk2;
+    u8 pad4[6];
+} Game1A89B0TextureInfo;
+typedef struct {
+    s16 unk0;
+    s16 unk2;
+} Game1A89B0TexCoord;
+typedef struct {
+    s32 (*update)(Game1A89B0Position *, Vtx *, s32 *, u8 *);
+    s32 unk4;
+    s32 unk8;
+} Game1A89B0Behavior;
+typedef struct Game1A89B0CreationChoice {
+    s16 creator;
+    s16 count;
+} Game1A89B0CreationChoice;
+
+extern s32 D_800DDD10[];
+extern u8 D_800BE9C0;
+extern u32 D_800DDD0C;
+extern s32 D_800DDD20;
+extern Game1A89B0Behavior D_8008CEBC[];
+extern Game1A89B0CreationChoice D_8008CF00[][8];
+extern Game1A89B0TextureInfo D_80095CE0[];
+extern s32 D_800BE9E4;
+extern u8 D_800BEAC0;
+extern Game1A89B0TexCoord D_800DDB80[];
+extern u8 D_800DDBC0[];
+extern u8 D_800DDBD0[];
+extern u8 D_800DDBE0[];
+extern u8 D_800DDBF0[];
+extern s32 D_800DDC04;
+extern s32 D_800DDC08;
+extern u8 D_800DDC10[];
+extern u32 D_800DDC40[];
+extern u8 D_800DDC80[];
+extern s16 D_800DDC90[];
+void *func_10003C40(s32, s32, s32, s32);
+s32 func_10003C6C(s32, s32, s32, s32, s32);
+void func_100043B4(s32, s32);
+void func_10004514(s32, s32, s32, s32);
+s32 func_150AD9A0(s32, s32, s32);
+void func_15170500(s32, s32, s32, s32, s32, s32, s32);
+f32 func_15047C00(f32);
+f32 func_15047D60(f32);
+
+#if 0 /* CONKER_DEFERRED_CANDIDATE func_1517BBAC CURRENT (20623) */
+void func_1517BBAC(s32 x, s32 y, s32 z, s32 radius, f32 angle, s32 fadeX, s32 fadeY, s32 fadeZ) {
+    s32 i;
+    s32 low;
+    s32 high;
+    s32 count;
+    s32 slot;
+    s32 dist;
+    s32 level;
+    s32 dir;
+    s32 axis;
+    s32 fade;
+    s16 maxX;
+    s16 minX;
+    s16 maxZ;
+    s16 minZ;
+    s32 size;
+    s32 k;
+    s32 limit;
+    s32 height;
+    s32 tex;
+    s32 speed;
+    s32 (*update)(Game1A89B0Position *, Vtx *, s32 *, u8 *);
+    Game1A89B0ActiveRecord *record;
+    Vtx *v;
+    u32 j;
+    f32 cosAngle;
+    s16 sinScale;
+    s16 scale;
+    s16 dx;
+    s16 dz;
+    s16 left;
+
+    D_800DDD58 = 0;
+    dir = 1;
+    axis = 1;
+    maxX = x + radius;
+    minX = x - radius;
+    maxZ = z + radius;
+    minZ = z - radius;
+    high = D_800DDD20 - 1;
+    low = 0;
+    slot = 0;
+    if ((angle > 45.0f && angle < 135.0f) || (angle > 225.0f && angle < 315.0f)) {
+        axis = 0;
+        if (angle > 180.0f) {
+            dir = -1;
+        }
+    } else if (angle > 90.0f && angle < 270.0f) {
+        dir = -1;
+    }
+    if (axis != D_8008CEB4) {
+        D_8008CEB4 = axis;
+        func_1517B89C(0, D_800DDD20 - 1);
+    }
+    while (low <= high) {
+        slot = (low + high) / 2;
+        if (axis == 0) {
+            if (dir == 1) {
+                if (minX < D_800DDD18[slot].unk0) {
+                    high = slot - 1;
+                } else if (D_800DDD18[slot].unk0 < minX) {
+                    low = slot + 1;
+                } else if (minX == D_800DDD18[slot].unk0) {
+                    break;
+                }
+            } else {
+                if (maxX < D_800DDD18[slot].unk0) {
+                    high = slot - 1;
+                } else if (D_800DDD18[slot].unk0 < maxX) {
+                    low = slot + 1;
+                } else if (maxX == D_800DDD18[slot].unk0) {
+                    break;
+                }
+            }
+        } else {
+            if (dir == 1) {
+                if (minZ < D_800DDD18[slot].unk4) {
+                    high = slot - 1;
+                } else if (D_800DDD18[slot].unk4 < minZ) {
+                    low = slot + 1;
+                } else if (minZ == D_800DDD18[slot].unk4) {
+                    break;
+                }
+            } else {
+                if (maxZ < D_800DDD18[slot].unk4) {
+                    high = slot - 1;
+                } else if (D_800DDD18[slot].unk4 < maxZ) {
+                    low = slot + 1;
+                } else if (maxZ == D_800DDD18[slot].unk4) {
+                    break;
+                }
+            }
+        }
+    }
+    for (i = 0; i < 15; i++) {
+        D_800DDC40[i] = 0x7FFF;
+    }
+    i = slot;
+    if ((axis == 0 && ((dir == 1 && i < D_800DDD20 && D_800DDD18[i].unk0 < maxX) ||
+                       (dir == -1 && i >= 0 && minX < D_800DDD18[i].unk0))) ||
+        (axis != 0 && ((dir == 1 && i < D_800DDD20 && D_800DDD18[i].unk4 < maxZ) ||
+                       (dir == -1 && i >= 0 && minZ < D_800DDD18[i].unk4)))) {
+        count = (D_800DDD20 < D_800DDD0C) ? D_800DDD20 : D_800DDD0C;
+        if ((D_800DDD10[D_800BE9C0] = (s32)func_10003C40(count * 64, 4, 2, 0)) == 0) {
+            return;
+        }
+    } else {
+        D_800DDD10[D_800BE9C0] = 0;
+        return;
+    }
+    for (count = 0; count < D_800DDD0C &&
+         ((axis == 0 && ((dir == 1 && i < D_800DDD20 && D_800DDD18[i].unk0 < maxX) ||
+                         (dir == -1 && i >= 0 && minX < D_800DDD18[i].unk0))) ||
+          (axis != 0 && ((dir == 1 && i < D_800DDD20 && D_800DDD18[i].unk4 < maxZ) ||
+                         (dir == -1 && i >= 0 && minZ < D_800DDD18[i].unk4))));
+         i += dir) {
+        dist = func_150AD9A0(D_800DDD18[i].unk0 - x, D_800DDD18[i].unk2 - y, D_800DDD18[i].unk4 - z);
+        if (dist < radius) {
+            slot = D_800DDD18[i].unk6 & 0xF;
+            if (dist < D_800DDC40[slot]) {
+                D_800DDC40[slot] = dist;
+            }
+            fade = func_150AD9A0(D_800DDD18[i].unk0 - fadeX, D_800DDD18[i].unk2 - fadeY, D_800DDD18[i].unk4 - fadeZ);
+            if (fade > 140) {
+                tex = count * 4;
+                if (fade < 240) {
+                    dist = radius - ((radius - dist) * (fade - 140)) / 100;
+                }
+                if (D_800DD478[slot * 26] == 0) {
+                    record = &((Game1A89B0ActiveRecord *)&D_800DDA90)[slot];
+                    if (record->data0 != 0) {
+                        size = D_80095CE0[D_800DDBC0[slot]].unk1 * D_80095CE0[D_800DDBC0[slot]].unk2;
+                        if ((record->data8 = func_10003C6C(record->data4, 1, 2, 1, 0)) != 0) {
+                            if ((D_800DD478[slot * 26] = func_10003C6C(size, 4, 1, 0, 0)) != 0) {
+                                func_10004514(record->data0, record->data8, record->data4, 1);
+                                record->active = 1;
+                                size = D_80095CE0[D_800DDBC0[slot]].unk2;
+                                for (k = 1; k < 26; k++) {
+                                    D_800DD478[slot * 26 + k] = D_800DD478[slot * 26 + k - 1] + size;
+                                }
+                            } else {
+                                func_10004074(record->data8);
+                            }
+                        }
+                    }
+                } else if (((Game1A89B0ActiveRecord *)&D_800DDA90)[slot].active == 0) {
+                    ((Game1A89B0ActiveRecord *)&D_800DDA90)[slot].active = 1;
+                    func_100043B4(D_800DD478[slot * 26], 4);
+                }
+                v = &((Vtx *)D_800DDD10[D_800BE9C0])[tex];
+                level = D_800DDC90[D_800DDD18[i].unk7];
+                if (level < 0) {
+                    level = 0;
+                }
+                if (D_800DD470[0] != 0) {
+                    if (func_150AD9A0(D_800DDD18[i].unk0 - D_800DD470[0], D_800DDD18[i].unk2 - D_800DD470[1],
+                                      D_800DDD18[i].unk4 - D_800DD470[2]) < 80 &&
+                        D_800DDBC0[slot] == 0 && D_800DDD18[i].unkB != 0x21) {
+                        D_800DDD18[i].unkB = 0x21;
+                        func_15170500(D_800DDD18[i].unk0, D_800DDD18[i].unk2 + 0x44, D_800DDD18[i].unk4, 0, 0, 0xFF, 0);
+                    }
+                }
+                if (D_800DDD18[i].unkB >= 0x21) {
+                    if (D_800DDD18[i].unkB >= 0x22) {
+                        D_800DDD18[i].unkB--;
+                    }
+                    v[3].v.flag = D_800DDD18[i].unkD;
+                } else {
+                    if (dist < 48 && D_800DDBC0[slot] == 0) {
+                        D_800DDD18[i].unkB = 0x22;
+                        func_15170500(D_800DDD18[i].unk0, D_800DDD18[i].unk2 + 0x44, D_800DDD18[i].unk4, 0, 0, 0xFF, 0);
+                    }
+                    v[3].v.flag = D_800DDD18[i].unkD;
+                }
+                v[2].v.flag = D_800DDD18[i].unkC;
+                dist = (u32)(radius - dist) >> 1;
+                if (dist > 255) {
+                    dist = 255;
+                }
+                v[0].v.cn[3] = dist;
+                update = D_8008CEBC[D_8008CF00[D_800DDC80[slot]][D_800DDD18[i].unkA].creator].update;
+                if (update != NULL) {
+                    if (update(&D_800DDD18[i], v, &level, &v[0].v.cn[3]) != 0) {
+                        continue;
+                    }
+                } else {
+                    v[0].v.ob[0] = D_800DDD18[i].unk0;
+                    v[0].v.ob[1] = D_800DDD18[i].unk2;
+                    v[0].v.ob[2] = D_800DDD18[i].unk4;
+                }
+                v[3].v.cn[0] = v[3].v.cn[1] = v[3].v.cn[2] = v[2].v.cn[0] = v[2].v.cn[1] = v[2].v.cn[2] =
+                    v[1].v.cn[0] = v[1].v.cn[1] = v[1].v.cn[2] = v[0].v.cn[0] = v[0].v.cn[1] = v[0].v.cn[2] =
+                        D_800DDD18[i].unk6 | 0x9F;
+                v[1].v.cn[3] = v[2].v.cn[3] = v[3].v.cn[3] = v[0].v.cn[3];
+                if (D_800DDD18[i].unkB >= 0x21) {
+                    v[0].v.flag = D_800DDBE0[slot] + slot * 26;
+                } else {
+                    v[0].v.flag = slot * 26 + (level >> 8);
+                }
+                v[1].v.flag = D_800DDBF0[slot];
+                ((Vtx *)D_800DDD10[D_800BE9C0])[tex + 1].v.tc[0] = ((Vtx *)D_800DDD10[D_800BE9C0])[tex + 2].v.tc[0] = D_800DDB80[slot].unk0;
+                ((Vtx *)D_800DDD10[D_800BE9C0])[tex + 2].v.tc[1] = ((Vtx *)D_800DDD10[D_800BE9C0])[tex + 3].v.tc[1] = D_800DDB80[slot].unk2;
+                count++;
+            }
+        }
+    }
+    D_800DDD58 = count;
+    if (D_800BEAC0 == 0) {
+        for (i = 0; i < 15; i++) {
+            limit = (D_800DDBD0[i] << 8) - 1;
+            if (limit > 256) {
+                if ((1 << i) & D_800DDC04) {
+                    if ((1 << i) & D_800DDC08) {
+                        speed = func_151EF610() % 10;
+                        if (speed == 0) {
+                            D_800DDC10[i] |= func_151EF610() % 16;
+                        } else if (speed == 1) {
+                            D_800DDC10[i] &= func_151EF610() % 16;
+                        } else {
+                            speed = D_800BE9E4 << 5;
+                        }
+                    } else {
+                        speed = D_800BE9E4 << 6;
+                    }
+                    for (tex = 0; tex < 4; tex++) {
+                        if (D_800DDC10[i] & (1 << tex)) {
+                            D_800DDC90[i * 4 + tex] -= speed;
+                            if (D_800DDC90[i * 4 + tex] <= 0) {
+                                D_800DDC90[i * 4 + tex] = -D_800DDC90[i * 4 + tex];
+                                D_800DDC10[i] ^= (1 << tex);
+                            }
+                        } else {
+                            D_800DDC90[i * 4 + tex] += speed;
+                            if (D_800DDC90[i * 4 + tex] >= limit) {
+                                D_800DDC90[i * 4 + tex] = limit * 2 - D_800DDC90[i * 4 + tex];
+                                D_800DDC10[i] ^= (1 << tex);
+                            }
+                        }
+                    }
+                } else {
+                    speed = D_800BE9E4 * 48;
+                    tex = i * 4;
+                    D_800DDC90[tex] += speed;
+                    if (D_800DDC90[tex] >= limit) {
+                        D_800DDC90[tex] -= limit;
+                    }
+                    tex++;
+                    D_800DDC90[tex] += speed;
+                    if (D_800DDC90[tex] >= limit) {
+                        D_800DDC90[tex] -= limit;
+                    }
+                    tex++;
+                    D_800DDC90[tex] += speed;
+                    if (D_800DDC90[tex] >= limit) {
+                        D_800DDC90[tex] -= limit;
+                    }
+                    tex++;
+                    D_800DDC90[tex] += speed;
+                    if (D_800DDC90[tex] >= limit) {
+                        D_800DDC90[tex] -= limit;
+                    }
+                }
+            }
+        }
+    }
+    j = func_151EF610() % D_800DDD0C;
+    if (j < D_800DDD58) {
+        j *= 4;
+        tex = ((Vtx *)D_800DDD10[D_800BE9C0])[j].v.flag;
+        if (tex % 26 == 0 && D_800DDBC0[tex / 26] == 0) {
+            func_15170500(((Vtx *)D_800DDD10[D_800BE9C0])[j].v.ob[0], ((Vtx *)D_800DDD10[D_800BE9C0])[j].v.ob[1] + 0x44,
+                          ((Vtx *)D_800DDD10[D_800BE9C0])[j].v.ob[2], 0, 1, 0xFF, 0);
+        }
+    }
+    angle *= 0.01745329238f;
+    sinScale = func_15047C00(angle) * 128.0f;
+    cosAngle = func_15047D60(angle);
+    for (j = 0; j < D_800DDD58; j++) {
+        scale = ((Vtx *)D_800DDD10[D_800BE9C0])[j * 4 + 2].v.flag;
+        left = ((Vtx *)D_800DDD10[D_800BE9C0])[j * 4].v.ob[0];
+        height = ((Vtx *)D_800DDD10[D_800BE9C0])[j * 4 + 3].v.flag * 4;
+        y = ((Vtx *)D_800DDD10[D_800BE9C0])[j * 4].v.ob[1];
+        z = ((Vtx *)D_800DDD10[D_800BE9C0])[j * 4].v.ob[2];
+        dx = (scale * sinScale) >> 5;
+        dz = (scale * (s16)(cosAngle * 128.0f)) >> 5;
+        ((Vtx *)D_800DDD10[D_800BE9C0])[j * 4].v.ob[0] = ((Vtx *)D_800DDD10[D_800BE9C0])[j * 4 + 3].v.ob[0] = left + dx;
+        ((Vtx *)D_800DDD10[D_800BE9C0])[j * 4].v.ob[1] = ((Vtx *)D_800DDD10[D_800BE9C0])[j * 4 + 1].v.ob[1] = y;
+        ((Vtx *)D_800DDD10[D_800BE9C0])[j * 4].v.ob[2] = ((Vtx *)D_800DDD10[D_800BE9C0])[j * 4 + 3].v.ob[2] = z - dz;
+        ((Vtx *)D_800DDD10[D_800BE9C0])[j * 4 + 1].v.ob[0] = ((Vtx *)D_800DDD10[D_800BE9C0])[j * 4 + 2].v.ob[0] = left - dx;
+        ((Vtx *)D_800DDD10[D_800BE9C0])[j * 4 + 2].v.ob[1] = ((Vtx *)D_800DDD10[D_800BE9C0])[j * 4 + 3].v.ob[1] = height + y;
+        ((Vtx *)D_800DDD10[D_800BE9C0])[j * 4 + 1].v.ob[2] = ((Vtx *)D_800DDD10[D_800BE9C0])[j * 4 + 2].v.ob[2] = dz + z;
+        ((Vtx *)D_800DDD10[D_800BE9C0])[j * 4].v.tc[1] = 0;
+        ((Vtx *)D_800DDD10[D_800BE9C0])[j * 4].v.tc[0] = ((Vtx *)D_800DDD10[D_800BE9C0])[j * 4].v.tc[1];
+        ((Vtx *)D_800DDD10[D_800BE9C0])[j * 4 + 3].v.tc[0] = 0;
+        ((Vtx *)D_800DDD10[D_800BE9C0])[j * 4 + 1].v.tc[1] = ((Vtx *)D_800DDD10[D_800BE9C0])[j * 4 + 3].v.tc[0];
+    }
+    D_800DD470[0] = 0;
+}
+#endif /* CONKER_DEFERRED_CANDIDATE func_1517BBAC */
 #pragma GLOBAL_ASM("asm/nonmatchings/game_1A89B0/func_1517BBAC.s")
 void func_1517CFC4(void) {
     s32 i;
@@ -199,13 +557,8 @@ void func_1517CFC4(void) {
         }
     }
 }
-extern s32 D_800DDD10[];
-extern u8 D_800BE9C0;
-extern u32 D_800DDD0C;
 extern Gfx D_8008CFA0[];
 extern f32 D_800A7248;
-f32 func_15047C00(f32);
-f32 func_15047D60(f32);
 s32 func_1517D074(Gfx *gdl, s16 arg1, s16 arg2, s16 arg3, f32 angle, s32 radius, s32 height, u8 width, u8 texHeight, s32 texture) {
     s32 count = D_800DDD58;
     s16 dx;
@@ -291,7 +644,6 @@ s32 func_1517D690(s32 arg0, s32 arg1) {
     return arg0;
 }
 extern s32 D_800DDD24;
-extern s32 D_800DDD20;
 Gfx *func_1510CDB8(Gfx *, s32, s32, s32);
 
 void func_1517D7B0(Gfx **gdl, s32 arg1) {
@@ -366,18 +718,12 @@ void func_1517D7B0(Gfx **gdl, s32 arg1) {
     gDPPipeSync((*gdl)++);
 }
 
-typedef struct Game1A89B0ActiveRecord {
-    s32 data0, data4, data8;
-    u8 active;
-    u8 padD[3];
-} Game1A89B0ActiveRecord;
 typedef struct Game1A89B0StateSlot {
     s32 active;
     u8 pad4[0x64];
 } Game1A89B0StateSlot;
 void func_1517BBAC(s32, s32, s32, s32, f32, s32, s32, s32);
 extern u8 D_800CC2D0[];
-extern u8 D_800DDB80[];
 
 void func_1517DE5C(void) {
     s32 i;
@@ -417,11 +763,6 @@ typedef struct Game1A89B0Creator {
     s32 (*check)(void *, void *, s32 *, s32);
     s32 unk_8;
 } Game1A89B0Creator;
-
-typedef struct Game1A89B0CreationChoice {
-    s16 creator;
-    s16 count;
-} Game1A89B0CreationChoice;
 
 u8 D_8008CEB0 = 0;
 s32 D_8008CEB4 = 0;

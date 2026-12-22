@@ -22,17 +22,18 @@ extern f32 D_8002C210;
 extern f32 D_8002C214;
 extern f64 D_8002C218;
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_8000A420 CURRENT (194) */
+#if 0 /* CONKER_DEFERRED_CANDIDATE func_8000A420 CURRENT (166) */
 s32 func_8000A420(s32 x, s32 unusedY, s32 z, f32 rotation,
                   s32 distanceX, s32 distanceY, s32 distanceZ,
                   s32 flaggedLimit, s32 otherLimit, s32 *panOut,
                   s32 *attenuationOut, s32 *distanceOut) {
+    s32 range;
     s16 value;
     f32 ratio;
     s32 rounded;
     s32 mode;
-    s32 distance;
     s32 gain;
+    s32 distance;
 
     mode = 0x80;
     if (flaggedLimit & 0x8000) {
@@ -41,7 +42,8 @@ s32 func_8000A420(s32 x, s32 unusedY, s32 z, f32 rotation,
     } else {
         distance = func_850AD9A0(distanceX, distanceY, distanceZ);
     }
-    gain = 0x7FFF - ((s32)(((u32)otherLimit - (u32)distance) << 15) / (otherLimit - flaggedLimit));
+    range = otherLimit - flaggedLimit;
+    gain = 0x7FFF - ((s32)(((u32)otherLimit - (u32)distance) << 15) / range);
     if (gain >= 0x191) {
         if (panOut != 0) {
             if (func_850AD960(x, z, 0, 0) >= 0x1F) {
@@ -75,7 +77,7 @@ s32 func_8000A420(s32 x, s32 unusedY, s32 z, f32 rotation,
                 *panOut = 0x40;
             }
         }
-        if (0x7FFF - ((s32)(((u32)otherLimit - (u32)distance) << 15) / (otherLimit - flaggedLimit)) < 0) {
+        if (0x7FFF - ((s32)(((u32)otherLimit - (u32)distance) << 15) / range) < 0) {
             gain = 0;
         }
         if (gain >= 0x8000) {
