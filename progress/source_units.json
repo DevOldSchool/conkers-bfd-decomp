@@ -5897,7 +5897,7 @@
         "us": {
           "end": "0x2AAF0",
           "start": "0x238D0",
-          "state": "in_progress"
+          "state": "candidate"
         }
       },
       "source": "src/game/game_50D80.c"
@@ -9698,7 +9698,7 @@
         "us": {
           "end": "0x17300",
           "start": "0x16850",
-          "state": "in_progress"
+          "state": "candidate"
         }
       },
       "source": "src/game/game_43D00.c"

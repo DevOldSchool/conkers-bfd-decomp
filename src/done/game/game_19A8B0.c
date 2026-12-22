@@ -607,8 +607,8 @@ void func_1516DB90(void *arg0) {
         func_1516972C(emitter);
     }
 }
-void func_1516E778(u32 arg0, s32 arg1, u8 arg2, u8 arg3, s32 arg4) {
-    func_1516D99C((s16)(arg0 >> 16), (s16)(arg0 & 0xFFFF), 0, arg2,
+void func_1516E778(u32 arg0, s32 arg1, s32 arg2, u8 arg3, s32 arg4) {
+    func_1516D99C((s16)(arg0 >> 16), (s16)(arg0 & 0xFFFF), 0, (u8) arg2,
         0, 0, 0, 0, 0, 0, 0, 0, 4, 0, 0, 0, 0xFF, 0xFF, 0xFF, 0,
         8, 8, 1, 0, 0, 0, 0, 0x155, 0x155, 0x155, 0x155, arg1,
         0x1E, 0, 0xFF, 0x28, 0x168, 0x18, 0x21, 4, 0, 1,
@@ -805,16 +805,16 @@ void func_1516F1C0(s32 arg0, s32 arg1, u8 arg2, s32 arg3) {
         0xA, 0xA, arg0, 0x3C, 0, 0, 0x81, 4, 0, 1,
         0, 0, 0, 4, 2, arg2, arg3);
 }
-void func_1516F2F8(u8 arg0, s32 arg1, s32 arg2, s32 arg3, u8 arg4, s32 arg5) {
+void func_1516F2F8(s32 arg0, s32 arg1, s32 arg2, s32 arg3, u8 arg4, s32 arg5) {
     func_1516D99C(3, 0, 0, 0x2B, 0, 0xFF, 0xFF, 0xFF,
         0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 2,
         0, 0, 0, 0, 0, 0, 0, 0x50, 0x50, 0, 0, arg1,
-        4, 4, arg0, 0x10, 0, 0, 0x81, 4, 0, 1,
+        4, 4, (u8) arg0, 0x10, 0, 0, 0x81, 4, 0, 1,
         0, 0, 0, 1, 0, arg4, arg5);
     func_1516D99C(3, 0, 0, 0x2B, 0, 0xFF, 0xFF, 0xFF,
         0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 3,
         0, 0, 0, 0, 0, 0, 0, 0x50, 0x50, 0, 0, 7,
-        4, 4, arg0, arg2, 0, 0, 0x81, 5, 0, 1,
+        4, 4, (u8) arg0, arg2, 0, 0, 0x81, 5, 0, 1,
         0, 0, 0, 1, arg3, arg4, arg5);
 }
 extern u8 D_1000EBC4;

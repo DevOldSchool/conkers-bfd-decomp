@@ -40498,17 +40498,16 @@
       "symbol": "func_150242F8"
     },
     {
-      "deferred": {
-        "candidate_preserved": true,
-        "current_score": 53664,
-        "reason": "Restored Round-42 candidate from feature/p10-1502460c@87fe103934 (scored 54010 in its own context). Round-42 group GG1: CURRENT 58813 -> 54010, frame 0x160 (reference 0x158). Temporaries now merged only within a role (coalesce_role.py): kind (field_0), code (field_2), flag (field_4), slot (field_5), amount (field_6.value), result* (call results), preset* (constant initialisers), value*/ptr* for other computed values/pointers; s16 temps left unmerged. R4 52, R17 1. TODO: value*/ptr*/preset* group",
-        "recorded_revision": "working-tree"
-      },
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "current_differences": 0,
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 8128,
-          "state": "raw_asm",
+          "state": "matched",
           "symbol": "func_1502460C",
           "vram": "0x1502460C"
         }
@@ -40517,17 +40516,16 @@
       "symbol": "func_1502460C"
     },
     {
-      "deferred": {
-        "candidate_preserved": true,
-        "current_score": 126685,
-        "reason": "Score-reduction pass (199814 -> 126685): frame now 0x750 like the reference, so parameter offsets line up; arg0->type CSE'd instead of a local, spill-named m2c temporaries inlined, switch-top locals moved into their case blocks in ROM home order, misread arg0->type = arg8 spills and unkspXXX half reads removed, typed packets/Vec3f; some added locals and two padded structs (Game50D80ShardOrigin, Game50D80GroundHit) are sized from stack gaps; residual: spills one word off (0xE4 vs 0xE0), an extra temp home in switch 5 case 2, dispatch-chain bnel/bne and ~330 register-only lines",
-        "recorded_revision": "working-tree"
-      },
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "current_differences": 0,
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 13804,
-          "state": "raw_asm",
+          "state": "matched",
           "symbol": "func_150265CC",
           "vram": "0x150265CC"
         }
@@ -63970,8 +63968,13 @@
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "current_differences": 0,
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 1908,
-          "state": "raw_asm",
+          "state": "matched",
           "symbol": "func_150169A0",
           "vram": "0x150169A0"
         }

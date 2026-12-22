@@ -1177,11 +1177,23 @@ the original object was built with a raised limit. The flag changes nothing for
 functions under the default, so the unit's other matched functions must stay
 byte-identical (`./conker probe --unit`). It needs the same maintainer approval
 and boundary-document evidence: the `uopt` warning at the default limit and the
-optimised reference code. Two units carry it, both with `-Olimit 2000` and both
-approved by the maintainer on 2026-12-17: `src/game/game_79F10.c` (for
-`func_1504CB98`) and `src/done/game/game_90840.c` (for `func_15065A5C`), with their
-evidence in the units' boundary documents. A probe variant that includes the
-directive is compiled with it.
+optimised reference code.
+
+`as1` applies `-Olimit` too, with its own lower default: without the flag it
+behaves as it does with 300 to 520. In a function over that limit it stops
+filling delay slots across blocks and prints no warning, although `uopt` has
+optimised the function. The evidence is then of another class: `uopt` and `ugen`
+output that is identical with and without the flag, an `as1` object that changes
+at a measured limit, and reference code that has the cross-block fills. Suspect it
+when a large function's draft has the right frame and registers but plain
+branches and `nop`s where the ROM has filled slots.
+
+Three units carry the directive, all with `-Olimit 2000`:
+`src/game/game_79F10.c` (for `func_1504CB98`) and `src/done/game/game_90840.c`
+(for `func_15065A5C`), approved by the maintainer on 2026-12-17 on the `uopt`
+warning, and `src/game/game_50D80.c` (for `func_1502460C` and `func_150265CC`),
+approved on 2026-12-22 on the `as1` limit. Their evidence is in the units'
+boundary documents. A probe variant that includes the directive is compiled with it.
 
 ## Automation
 

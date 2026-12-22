@@ -158,6 +158,8 @@ Jump tables, literal pools and private storage have their own proof requirements
 - [US game_125A50 debris and smoke float constants](game_125a50_float_constants.md)
 - [US game_127060 burst and transform float constants](game_127060_float_constants.md)
 - [US game_48FD0 switch tables](game_48fd0_jump_tables.md)
+- [US game_43D00 switch tables and scale constants](game_43d00_jump_tables.md)
+- [US game_50D80 command switch tables and constants](game_50d80_command_tables.md)
 - [US game_1C1150 jump tables and literal pool](game_1c1150_jump_tables.md)
 - [US game_FFBA0 particle colour table and constants](game_ffba0_literal_pool.md)
 - [US game_1FA770 particle constants](game_1fa770_float_constants.md)

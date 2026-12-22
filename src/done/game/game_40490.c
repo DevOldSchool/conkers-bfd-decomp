@@ -534,7 +534,7 @@ typedef struct Game40490DispatchState {
     s16 value_y;
     s16 value_z;
     u8 pad6[0xA];
-    s32 callback_arg;
+    f32 callback_arg;
     u8 pad14[2];
     u8 flags;
     u8 pad17;
@@ -543,7 +543,7 @@ typedef struct Game40490DispatchState {
     u8 callback_index;
 } Game40490DispatchState;
 
-extern s32 func_151BE850(f32 *arg0, s32 arg1, s32 arg2, u8 arg3, u8 arg4, s32 arg5, s32 arg6);
+extern s32 func_151BE850(f32 *arg0, f32 arg1, u8 arg2, u8 arg3, u8 arg4, s32 arg5, s32 arg6);
 
 s32 func_15013D38(Game40490DispatchState *arg0) {
     f32 position[3];
@@ -554,7 +554,7 @@ s32 func_15013D38(Game40490DispatchState *arg0) {
     position[1] = (f32)arg0->value_y;
     position[2] = (f32)arg0->value_z;
     temp_v0 = arg0->callback_result;
-    func_151BE850(&position[0], arg0->callback_arg, (temp_v0 != 0 ? temp_v0 : 1) & 0xFF, arg0->callback_index, 1, 0xFF, 1);
+    func_151BE850(&position[0], arg0->callback_arg, temp_v0 != 0 ? temp_v0 : 1, arg0->callback_index, 1, 0xFF, 1);
     return 1;
 }
 void *func_15149550(f32 *, u8, u8, s32, u8, s32);
