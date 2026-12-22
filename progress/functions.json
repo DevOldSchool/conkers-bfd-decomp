@@ -76832,8 +76832,8 @@
     {
       "deferred": {
         "candidate_preserved": true,
-        "current_score": 9578,
-        "reason": "Restored Round-42 candidate from feature/p11-151ddc20@d89829d452 (scored 9578 in its own context). round-42 p8 first draft: CURRENT 9578; frame 0x90 vs 0x98 (reference has two more low words: block locals or uopt temps), constant 1 hoisted where the reference hoists &D_8008FEEC; see build/us/manual-attempts/p8-151DDC20",
+        "current_score": 9486,
+        "reason": "Statement and declaration layout from an iterated search, reviewed for behaviour-preserving edits, improves 9578 to 9486.",
         "recorded_revision": "working-tree"
       },
       "overlay": "game",
