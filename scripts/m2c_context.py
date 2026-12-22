@@ -121,14 +121,23 @@ def preprocess_source(profile: str, source: Path) -> str:
     result = subprocess.run(command, cwd=ROOT, capture_output=True, text=True, check=False)
     if result.returncode and 'Unterminated string or character constant' in result.stderr:
         # IDO -E lexes apostrophes even in C++ comments. Retry without those
-        # comments, preserving line numbers, quoted strings and block comments.
-        original = source.read_text()
-        masked = TOKEN.sub(lambda m: '' if m[0].startswith('//') else m[0], original)
-        if masked != original:
-            with tempfile.TemporaryDirectory() as scratch:
-                copy = Path(scratch) / source.name
-                copy.write_text(masked)
-                retry = [command[0], '-I', str(source.parent), *command[1:-1], str(copy)]
+        # comments in the source and the project headers, preserving line
+        # numbers, quoted strings and block comments.
+        with tempfile.TemporaryDirectory() as scratch:
+            headers = Path(scratch) / 'include'
+            headers.mkdir()
+            changed = False
+            for path, copy in [(source, Path(scratch) / source.name),
+                               *((header, headers / header.name)
+                                 for header in sorted((ROOT / 'include').glob('*.h')))]:
+                original = path.read_text()
+                masked = TOKEN.sub(lambda m: '' if m[0].startswith('//') else m[0], original)
+                changed |= masked != original
+                if path == source or masked != original:
+                    copy.write_text(masked)
+            if changed:
+                retry = [command[0], '-I', str(headers), '-I', str(source.parent),
+                         *command[1:-1], str(Path(scratch) / source.name)]
                 result = subprocess.run(retry, cwd=ROOT, capture_output=True, text=True, check=False)
     if result.returncode:
         raise ValueError(f'IDO preprocessing failed: {result.stderr.strip()}')
