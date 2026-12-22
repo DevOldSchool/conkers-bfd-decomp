@@ -90,7 +90,7 @@ s32 func_15084D70(s32 arg0, s32 arg1, s32 arg2, s16 *arg3, f32 *arg4, u8 *arg5, 
             f32 r;
             u8 candidates[24];
 
-            team = D_800CC2D0[arg0].unk_128;
+            team = D_800CC2D0[arg0].team;
             inner = (GameB21B0Inner *)D_800CC2D0[arg0].unk31C;
             count = 0;
             best = 0;
@@ -110,7 +110,7 @@ s32 func_15084D70(s32 arg0, s32 arg1, s32 arg2, s16 *arg3, f32 *arg4, u8 *arg5, 
                 if (cur != candidates[j]) {
                     minDist = D_8009D960;
                     for (player = 0; player < D_8008FD8C; player++) {
-                        if (team != D_800CC2D0[player].unk_128) {
+                        if (team != D_800CC2D0[player].team) {
                             dx = D_800CC2D0[player].x_position - D_800D212C[candidates[j]].x;
                             dz = D_800CC2D0[player].z_position - D_800D212C[candidates[j]].z;
                             dx = dx * dx + dz * dz;
@@ -209,7 +209,7 @@ void func_15085430(struct127 *arg0, s32 arg1, s32 arg2) {
         u8 kind;
     } descriptor;
 
-    func_15084D70(arg0->unk127, arg1, D_800D18A8, position, &spawn.x, &pitch, &facing, &kind, &group, arg2, NULL);
+    func_15084D70(arg0->playerIndex, arg1, D_800D18A8, position, &spawn.x, &pitch, &facing, &kind, &group, arg2, NULL);
     previous = D_800D154C;
     previousIndex = D_800C3E78;
     D_800D154C = arg0;
@@ -227,23 +227,23 @@ void func_15085430(struct127 *arg0, s32 arg1, s32 arg2) {
     // RULE-EXCEPTION: compiler-deleted store, the reference stores +0x40 once (swc1 at 0x15085588) and afterwards keeps y in $f0 and 0.0 in $f2 (lwc1 at 0x15085600, mtc1 at 0x150855FC); the single-expression form (f32)(s16)(arg0->facingAngle + 0x4000) * 0.0054931640625f swaps the two registers (probe 1270)
     arg0->yaw = (s16)(arg0->facingAngle + 0x4000);
     arg0->yaw *= 0.0054931640625f;
-    arg0->unkB8 = (pitch * 360) >> 8;
-    while (arg0->unkB8 > 180.0f) {
-        arg0->unkB8 -= 360.0f;
+    arg0->pitch = (pitch * 360) >> 8;
+    while (arg0->pitch > 180.0f) {
+        arg0->pitch -= 360.0f;
     }
     arg0->heightAboveGround = 0.0f;
-    arg0->unk180 = arg0->y_position;
+    arg0->groundY = arg0->y_position;
     if (arg0->unk31C != NULL) {
         func_1507C3E0(arg0, &((GameB21B0Inner *)arg0->unk31C)->unk_114, &((GameB21B0Inner *)arg0->unk31C)->unk_116, &((GameB21B0Inner *)arg0->unk31C)->unk_118);
     }
-    arg0->unk1CC = arg0->y_position;
+    arg0->fallStartY = arg0->y_position;
     arg0->unk2F8 &= ~0x10;
     arg0->unk22C |= 0x200;
-    arg0->unk164 = 0.0f;
-    arg0->unk168 = 0.0f;
-    arg0->unk16C = 0.0f;
-    arg0->unk170 = 0.0f;
-    if (arg0->unk127 != 0xFF) {
+    arg0->extraVelocityX = 0.0f;
+    arg0->extraVelocityZ = 0.0f;
+    arg0->extraVelocity2X = 0.0f;
+    arg0->extraVelocity2Z = 0.0f;
+    if (arg0->playerIndex != 0xFF) {
         ((GameB21B0Inner *)arg0->unk31C)->unk_23 = group;
         if (D_800BE616 != 0 && D_800D18A8 != 0) {
             func_1505D6F0((u8 *)arg0, arg0 - D_800CC2D0);

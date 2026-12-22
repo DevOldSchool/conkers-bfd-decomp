@@ -925,7 +925,7 @@ void func_151BDD8C(Game1E9A30BurstObject *arg0) {
         arg0->unk_0E = -1;
         return;
     }
-    if ((owner->unk1D4 != 0) && ((owner->hiddenViews & 0xF) != 0xF)) {
+    if ((owner->jointMatrices != 0) && ((owner->hiddenViews & 0xF) != 0xF)) {
         Vec3f starts[2];
         Vec3f ends[2];
         u8 i;
@@ -940,7 +940,7 @@ void func_151BDD8C(Game1E9A30BurstObject *arg0) {
         outputs[1] = &starts[1];
         outputs[2] = &ends[0];
         outputs[3] = &ends[1];
-        func_15145EA4((f32 **)inputs, (f32 **)outputs, (s32)owner->unk1D4 + 0x40, 4);
+        func_15145EA4((f32 **)inputs, (f32 **)outputs, (s32)owner->jointMatrices + 0x40, 4);
         for (i = 0; i < 2; i++) {
             if (data->sparks[i] != NULL) {
                 Game1E9A30SparkObject *sparkObject = data->sparks[i];

@@ -13,7 +13,7 @@ void func_15107FE0(struct108 *arg0) {
     struct108 *state;
 
     state = arg0;
-    if (func_150859AC(state->unk3D0->unk127, 1) == 9) {
+    if (func_150859AC(state->unk3D0->playerIndex, 1) == 9) {
         func_151239CC(arg0, 2);
         if (func_15123934(arg0, 8, 0, state->unk134, 3) != 0) {
             state->unk73C = 0;

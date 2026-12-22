@@ -61,9 +61,9 @@ f32 func_150ED298(struct127 *arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 a
     // RULE-EXCEPTION: constant local, one mtc1 at 0x150ED448 feeds the mul/div at 0x150ED468-0x150ED52C from $f18; literals score 860
     f32 gravity = -2.5f;
 
-    if (arg0->unk1D4 != 0) {
+    if (arg0->jointMatrices != 0) {
         // RULE-EXCEPTION: reread, the reference keeps the field in $v1 with $v0 unused (0x150ED2AC lw $v1,0x1D4($a0)); copying before the test, or using the field directly, scores 15
-        transform = (s32)arg0->unk1D4;
+        transform = (s32)arg0->jointMatrices;
         func_151EFEB8(matrix, transform + 0xC0);
         func_150A7960(matrix, 0.0f, 0.0f, 1.0f, &x, &y, &z);
         x -= matrix[12];
@@ -122,7 +122,7 @@ void func_150ED578(struct127 *arg0) {
     temp_v0 = arg0->unk31C;
     if ((temp_v0 != 0) && (temp_v0->unk84 == 0)) {
         if (D_800BE616 != 0) {
-            var_v0 = arg0->unk127;
+            var_v0 = arg0->playerIndex;
         } else {
             var_v0 = arg0->unk124;
         }
@@ -177,7 +177,7 @@ void func_150ED748(struct127 *arg0) {
 
     active = 1;
     if (D_800BE616) {
-        other = arg0->unk127;
+        other = arg0->playerIndex;
     } else {
         other = 0;
     }
@@ -189,20 +189,20 @@ void func_150ED748(struct127 *arg0) {
     arg0->unk247 = 0x10;
     arg0->unk248 = 8;
     if (!D_800BE616) {
-        if (arg0->unk13C) {
+        if (arg0->carriedActor) {
             hasPad = 1;
             if (fabsf(arg0->xz_velocity) > 5.0f) {
-                arg0->unkD0 = 1;
-                arg0->unk114 = 2.0f;
+                arg0->attackMoveIndexPlusOne = 1;
+                arg0->attackMoveTimeLeft = 2.0f;
                 if (arg0->xz_velocity < 0.0f) {
-                    arg0->unkD0 = 2;
+                    arg0->attackMoveIndexPlusOne = 2;
                 }
             }
         }
     } else {
-        idx = arg0->unk127;
-        if (arg0->unk127 != 0xFF) {
-            if (!D_800CC2D0[arg0->unk127].unk31C->unk84) {
+        idx = arg0->playerIndex;
+        if (arg0->playerIndex != 0xFF) {
+            if (!D_800CC2D0[arg0->playerIndex].unk31C->unk84) {
                 hasPad = 1;
             }
             if (D_800CC2D0[idx].health) {
@@ -398,14 +398,14 @@ void func_150ED748(struct127 *arg0) {
             target->x_position += offsetX;
             target->z_position += offsetZ;
             heading = func_150ED234(arg0, target) * 0.017453292f;
-            pitch = func_15047D60(heading) * func_15047C00(arg0->unkC4 * 0.017453292f);
-            yaw = func_15047C00(heading) * func_15047C00(arg0->unkB8 * 0.017453292f);
+            pitch = func_15047D60(heading) * func_15047C00(arg0->roll * 0.017453292f);
+            yaw = func_15047C00(heading) * func_15047C00(arg0->pitch * 0.017453292f);
             tilt = func_150484A0(pitch * 1000.0f, yaw * 1000.0f);
             radius = arg0->unk31C->unk12A * 400.0f;
             arg0->unk31C->unk_1BC -=
                 func_150ED1D0(tilt * 57.295776f + arg0->unk31C->unk12A * 10.0f, arg0->unk31C->unk_1BC) * 0.125f;
             arg0->unk31C->unk_1B8 +=
-                func_150ED298(arg0, arg0->unk31C->unk_1B8 - arg0->unkB8,
+                func_150ED298(arg0, arg0->unk31C->unk_1B8 - arg0->pitch,
                               target->x_position, target->y_position, target->z_position, radius) * 0.001f;
             target->x_position -= offsetX;
             target->z_position -= offsetZ;
@@ -527,7 +527,7 @@ void func_150ED748(struct127 *arg0) {
 
                 pitch = -state->unk_170;
                 turn = state->unk_16C;
-                pitch -= arg0->unkB8;
+                pitch -= arg0->pitch;
                 turn = arg0->yaw - 90.0f - turn;
                 while (pitch > 180.0f) {
                     pitch -= 360.0f;
@@ -563,7 +563,7 @@ void func_150ED748(struct127 *arg0) {
                     result = 1;
                 }
                 for (j = 0; j < D_8008FD8C; j++) {
-                    if (arg0->unk_128 != D_800CC2D0[j].unk_128) {
+                    if (arg0->team != D_800CC2D0[j].team) {
                         hitX = D_800CC2D0[j].x_position - cam->position.x;
                         hitZ = D_800CC2D0[j].z_position - cam->position.z;
                         if (sqrtf(hitX * hitX + hitZ * hitZ) + 200.0f < range) {
@@ -614,7 +614,7 @@ void func_150EEC84(struct127 *arg0) {
     struct108 *temp_s0;
     s32 var_a1;
     arg0->unk5 = 3;
-    arg0->unkE4 = 0;
+    arg0->collisionRadius = 0;
     arg0->immune = 0xFF;
     arg0->unk_328 = 0;
     if (arg0->camera != NULL) {
@@ -640,7 +640,7 @@ void func_150EEDA8(struct127 *arg0) {
     if (arg0->unk5 != 3) {
         func_151045E0((s32)arg0, 0xF, 0x437A0000);
         arg0->unk5 = 3;
-        arg0->unkE4 = 0;
+        arg0->collisionRadius = 0;
         arg0->immune = 0xFF;
     }
     func_15052590(arg0);

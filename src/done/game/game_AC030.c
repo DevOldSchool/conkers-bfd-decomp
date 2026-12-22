@@ -333,7 +333,7 @@ void func_1507F54C(struct127 *arg0) {
     s32 id;
     s32 index;
 
-    index = arg0->unk13C;
+    index = arg0->carriedActor;
     if (index >= 0x64) {
         switch (D_800B85A4[index * 0x32C]) {
         default:
@@ -430,7 +430,7 @@ void func_1507F640(void) {
         D_800D154C->disable_jump = 0;
     }
     D_800D154C->unk83 = 0;
-    D_800D154C->unkAA = 0;
+    D_800D154C->speedPercent = 0;
     D_800D154C->moveAngle = D_800D154C->facingAngle;
     D_800D154C->unk100 &= 0xFE;
     D_800D154C->unk2F8 &= 0xFFF8;
@@ -498,7 +498,7 @@ void func_1507F640(void) {
         func_1505E650(D_800D154C, id, speed, duration, 0.0f, 0.0f, 0);
         return;
     }
-    if (D_800D154C->unk13C >= 100) {
+    if (D_800D154C->carriedActor >= 100) {
         func_1507F54C(D_800D154C);
         return;
     }
@@ -636,7 +636,7 @@ void func_1507FEA0(struct127 *arg0) {
     s16 delay;
     s32 limit;
 
-    if ((arg0->unk31C == NULL) || (arg0->unk127 == 0xFF)) {
+    if ((arg0->unk31C == NULL) || (arg0->playerIndex == 0xFF)) {
         return;
     }
     cooldown = arg0->unk_13A;

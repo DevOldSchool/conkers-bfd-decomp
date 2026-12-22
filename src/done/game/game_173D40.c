@@ -22,7 +22,7 @@ s32 func_15146890(f32 *arg0, struct127 *arg1, s32 arg2, u8 arg3) {
     } else {
         var_a1 = 0x17;
     }
-    func_15142314(arg1->unk1D4, var_a1, arg0);
+    func_15142314(arg1->jointMatrices, var_a1, arg0);
     if (arg2 == 0) {
         return 1;
     }
@@ -78,7 +78,7 @@ void func_15146A98(struct127 *arg0, s32 arg1, s32 arg2) {
     Vec3f position;
     ParticleBurstConfig effect;
 
-    if (arg0->unk1D4 == 0) {
+    if (arg0->jointMatrices == 0) {
         return;
     }
     func_15146890((f32 *)&position, arg0, 0, (u8)arg1);
@@ -137,7 +137,7 @@ void func_15146D60(struct127 *arg0, s32 arg1, s32 arg2) {
     f32 position[3];
     s32 work[9];
 
-    if (arg0->unk1D4 == 0) {
+    if (arg0->jointMatrices == 0) {
         return;
     }
     if (func_15146890(position, arg0, (s32)work, (u8)arg1) != 0) {
@@ -200,7 +200,7 @@ void func_15147040(struct127 *arg0, s32 arg1, s32 arg2) {
     f32 coordinates[3];
     s16 sp42;
 
-    if (arg0->unk1D4 == 0) {
+    if (arg0->jointMatrices == 0) {
         return;
     }
     func_15146890(coordinates, arg0, 0, (u8)arg1);
@@ -293,7 +293,7 @@ void func_15147318(struct127 *arg0, s32 arg1, s32 arg2) {
     f32 position[3];
     s32 work[9];
 
-    if (arg0->unk1D4 == 0) {
+    if (arg0->jointMatrices == 0) {
         return;
     }
     if (func_15146890(position, arg0, (s32)work, (u8)arg1) != 0) {
@@ -311,7 +311,7 @@ void func_15147478(struct127 *arg0, s32 arg1, s32 arg2) {
     f32 position[3];
     s32 work[9];
 
-    if (arg0->unk1D4 == 0) {
+    if (arg0->jointMatrices == 0) {
         return;
     }
     if (func_15146890(position, arg0, (s32)work, (u8)arg1) != 0) {
@@ -329,7 +329,7 @@ void func_151475D8(struct127 *arg0, s32 arg1, s32 arg2) {
     f32 position[3];
     s32 work[9];
 
-    if (arg0->unk1D4 == 0) {
+    if (arg0->jointMatrices == 0) {
         return;
     }
     if (func_15146890(position, arg0, (s32)work, (u8)arg1) != 0) {

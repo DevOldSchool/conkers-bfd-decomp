@@ -344,7 +344,7 @@ void func_150AFE64(s32 arg0) {
     void *matrix[1];
     u8 *matrices;
 
-    matrices = (u8 *)D_800D154C->unk1D4;
+    matrices = (u8 *)D_800D154C->jointMatrices;
     if (matrices != 0) {
         if (arg0 == 0) {
             index = 3;

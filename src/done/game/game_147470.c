@@ -37,7 +37,7 @@ void func_15119FC0(PlacedObject *arg0) {
         arg0->y = (s32)(func_15047C00(arg0->unk_7C.f + arg0->unk_7C.f) * 10.0f) + arg0->unk_80.w + 10;
         if (arg0->unk_84.w == 0) {
             for (i = 0; i < D_8008FD8C; i++) {
-                if (D_800CC2D0[i].interaction_state == 0 || D_800CC2D0[i].unk127 == 0xFF || arg0->settings.w < 0) {
+                if (D_800CC2D0[i].interaction_state == 0 || D_800CC2D0[i].playerIndex == 0xFF || arg0->settings.w < 0) {
                     continue;
                 }
                 distance = ((f32)arg0->x - D_800CC2D0[i].x_position) * ((f32)arg0->x - D_800CC2D0[i].x_position) +

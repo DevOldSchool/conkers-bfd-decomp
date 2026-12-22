@@ -2163,7 +2163,7 @@ void func_15128774(struct108 *arg0, struct127 *arg1) {
     struct127 *object = arg1;
     f32 coordinate;
 
-    camera->unk35C = object->unk180;
+    camera->unk35C = object->groundY;
     coordinate = object->x_position;
     camera->position.x = coordinate;
     camera->unk304.x = coordinate;

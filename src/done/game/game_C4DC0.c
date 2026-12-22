@@ -90,7 +90,7 @@ s32 func_15097910(s32 arg0, u8 arg1) {
             index = func_15083E0C(((u8 *)&selector)[3]);
             result = index;
         } else {
-            result = entry->unk13F;
+            result = entry->spawnIndex;
         }
     }
     if (result != 0) {
@@ -373,10 +373,10 @@ s32 func_15097A8C(s32 arg0, s32 arg1, s32 *arg2) {
         }
         break;
     case 0xB:
-        actor->unk13D = arg2[2];
+        actor->carrierActor = arg2[2];
         break;
     case 0x15:
-        actor->unkB8 = arg2[2] * (1.0f / 65536.0f);
+        actor->pitch = arg2[2] * (1.0f / 65536.0f);
         break;
     case 0x16:
         actor->timeScale = arg2[2] * (1.0f / 65536.0f);
@@ -420,9 +420,9 @@ s32 func_15097A8C(s32 arg0, s32 arg1, s32 *arg2) {
         }
         break;
     case 0x1C:
-        actor->unk154 = arg2[2] * (1.0f / 65536.0f);
-        actor->unk158 = arg2[3] * (1.0f / 65536.0f);
-        actor->unk15C = arg2[4] * (1.0f / 65536.0f);
+        actor->targetXzScale = arg2[2] * (1.0f / 65536.0f);
+        actor->targetYScale = arg2[3] * (1.0f / 65536.0f);
+        actor->scaleStep = arg2[4] * (1.0f / 65536.0f);
         break;
     case 0x1E:
         if (arg2[2] != 0) {
@@ -569,7 +569,7 @@ s32 func_15097A8C(s32 arg0, s32 arg1, s32 *arg2) {
         actor->unk239 = arg2[2];
         break;
     case 0x32:
-        actor->unk_10A = arg2[2];
+        actor->lastHitBy = arg2[2];
         break;
     case 0x33:
         D_800D1898[arg2[2]] = arg2[3] * (1.0f / 65536.0f);
@@ -616,7 +616,7 @@ s32 func_15097A8C(s32 arg0, s32 arg1, s32 *arg2) {
         }
         break;
     case 0x37:
-        actor->unk1E4 = arg2[2];
+        actor->zoneSetId = arg2[2];
         break;
     case 0x38:
         actor->unk232 = arg2[2];
@@ -667,16 +667,16 @@ s32 func_15097A8C(s32 arg0, s32 arg1, s32 *arg2) {
         }
         break;
     case 0x41:
-        actor->unk1CC = arg2[2];
+        actor->fallStartY = arg2[2];
         break;
     case 0x42:
         actor->unk246 = arg2[2] >> 8;
         actor->unk249 = arg2[2] & 0xFF;
         break;
     case 0x43:
-        D_800D2104[actor->unk13F][arg2[2] + 1].x = arg2[3];
-        D_800D2104[actor->unk13F][arg2[2] + 1].y = arg2[4];
-        D_800D2104[actor->unk13F][arg2[2] + 1].z = arg2[5];
+        D_800D2104[actor->spawnIndex][arg2[2] + 1].x = arg2[3];
+        D_800D2104[actor->spawnIndex][arg2[2] + 1].y = arg2[4];
+        D_800D2104[actor->spawnIndex][arg2[2] + 1].z = arg2[5];
         break;
     case 0x44: {
         f32 px;
@@ -686,9 +686,9 @@ s32 func_15097A8C(s32 arg0, s32 arg1, s32 *arg2) {
         point = func_15086D48(arg2[3]);
         if (point != -1) {
             func_15086CBC(point, &px, &py, &pz);
-            D_800D2104[actor->unk13F][arg2[2] + 1].x = px;
-            D_800D2104[actor->unk13F][arg2[2] + 1].y = py;
-            D_800D2104[actor->unk13F][arg2[2] + 1].z = pz;
+            D_800D2104[actor->spawnIndex][arg2[2] + 1].x = px;
+            D_800D2104[actor->spawnIndex][arg2[2] + 1].y = py;
+            D_800D2104[actor->spawnIndex][arg2[2] + 1].z = pz;
         }
         break;
     }
@@ -704,8 +704,8 @@ s32 func_15097A8C(s32 arg0, s32 arg1, s32 *arg2) {
         ((struct GameC4DC0Owner *)actor->unk31C)->unk_1B = arg2[2];
         break;
     case 0x48:
-        actor->unkD0 = arg2[2];
-        actor->unk114 = arg2[3];
+        actor->attackMoveIndexPlusOne = arg2[2];
+        actor->attackMoveTimeLeft = arg2[3];
         break;
     case 0x49:
         actor->representationOverride = arg2[2];
@@ -957,7 +957,7 @@ s32 func_15097A8C(s32 arg0, s32 arg1, s32 *arg2) {
         other = func_15083E90(arg2[2] & 0xFF);
         if (other != NULL) {
             index = other - D_800CC2D0;
-            actor->unk13C = index + 100;
+            actor->carriedActor = index + 100;
             actor->xz_velocity = 0.0f;
             func_1505959C(other, actor - D_800CC2D0);
         }
@@ -976,7 +976,7 @@ s32 func_15097A8C(s32 arg0, s32 arg1, s32 *arg2) {
         ((struct GameC4DC0Owner *)actor->unk31C)->unk_7C = arg2[2];
         break;
     case 0x7F:
-        actor->unk144->spawnFlags = arg2[2];
+        actor->spawnRecord->spawnFlags = arg2[2];
         break;
     case 0x80: {
         f32 speed;
@@ -1051,7 +1051,7 @@ s32 func_15097A8C(s32 arg0, s32 arg1, s32 *arg2) {
     }
         break;
     case 0x8E:
-        actor->unk180 = arg2[2];
+        actor->groundY = arg2[2];
         break;
     default:
         return 0;
@@ -1119,12 +1119,12 @@ s32 func_15099C14(s32 arg0, s32 arg1, s32 *arg2) {
         }
         break;
     case 0x94:
-        if (obj->unk13D != 0) {
+        if (obj->carrierActor != 0) {
             return 1;
         }
         break;
     case 0x95:
-        if (obj->unk13C != 0 && func_15084000(arg2[2] & 0xFFFF0FFF) + 100 == obj->unk13C) {
+        if (obj->carriedActor != 0 && func_15084000(arg2[2] & 0xFFFF0FFF) + 100 == obj->carriedActor) {
             return 1;
         }
         break;
@@ -1207,7 +1207,7 @@ s32 func_15099C14(s32 arg0, s32 arg1, s32 *arg2) {
     case 0xA3:
         return obj->unk25C & 0x40;
     case 0xA6:
-        return obj->unk1CC - obj->y_position > 150.0f;
+        return obj->fallStartY - obj->y_position > 150.0f;
     case 0xA7:
         return func_15085420(obj) | 0xD000;
     case 0xA9:
@@ -1241,9 +1241,9 @@ s32 func_15099C14(s32 arg0, s32 arg1, s32 *arg2) {
         /* word 0 to 2: unk2E4, unk2E8, unk2EC */
         return (&obj->unk2E4.w)[arg2[2]];
     case 0xB4:
-        return obj->unk_10A;
+        return obj->lastHitBy;
     case 0xB5:
-        result = obj->unk_10A;
+        result = obj->lastHitBy;
         if (result & 0x80) {
             return D_800CC2D0[result & ~0x80].interaction_state;
         }
@@ -1258,20 +1258,20 @@ s32 func_15099C14(s32 arg0, s32 arg1, s32 *arg2) {
     case 0xB8:
         return obj->unk2CA;
     case 0xB9: {
-        s32 x = D_800D2104[obj->unk13F][arg2[2]].x;
-        s32 z = D_800D2104[obj->unk13F][arg2[2]].z;
+        s32 x = D_800D2104[obj->spawnIndex][arg2[2]].x;
+        s32 z = D_800D2104[obj->spawnIndex][arg2[2]].z;
 
         return (x << 16) | (z & 0xFFFF);
     }
     case 0xBA:
-        return D_800D2104[obj->unk13F][arg2[2]].y;
+        return D_800D2104[obj->spawnIndex][arg2[2]].y;
     case 0xBB:
         if (obj->parentIndexPlusOne != 0) {
-            return D_800CC2D0[obj->parentIndexPlusOne - 1].unk13F;
+            return D_800CC2D0[obj->parentIndexPlusOne - 1].spawnIndex;
         }
         return -1;
     case 0xBC:
-        return obj->unk13C;
+        return obj->carriedActor;
     case 0xBE:
         return obj->y_velocity;
     case 0xBD: {
@@ -1545,7 +1545,7 @@ s32 func_15099C14(s32 arg0, s32 arg1, s32 *arg2) {
     case 0xD6:
         return func_151E565C();
     case 0xD7:
-        if (obj->unk1CC - obj->y_position > 600.0f && obj->unk118 == -10000.0f) {
+        if (obj->fallStartY - obj->y_position > 600.0f && obj->waterY == -10000.0f) {
             return 1;
         }
         return 0;
@@ -1557,7 +1557,7 @@ s32 func_15099C14(s32 arg0, s32 arg1, s32 *arg2) {
         }
         return 0;
     case 0xDA:
-        return obj->unk180;
+        return obj->groundY;
     case 0xDC:
         if (((struct GameC4DC0Owner *)obj->unk31C)->unk_195 != 0) {
             return ((struct GameC4DC0Owner *)obj->unk31C)->unk_196 | 0x80;
@@ -1606,8 +1606,8 @@ s32 func_15099C14(s32 arg0, s32 arg1, s32 *arg2) {
         }
         return 0;
     case 0xE7: {
-        GameSpatialPoint *points = D_800D2104[obj->unk13F];
-        s32 count = D_800D2108[obj->unk13F];
+        GameSpatialPoint *points = D_800D2104[obj->spawnIndex];
+        s32 count = D_800D2108[obj->spawnIndex];
         s32 best = -1;
         s32 x;
         s32 z;
@@ -1722,12 +1722,12 @@ s32 func_15099C14(s32 arg0, s32 arg1, s32 *arg2) {
     case 0xEF:
         return obj->interaction_state;
     case 0xF0:
-        return D_800E0AC0[obj->unk_128];
+        return D_800E0AC0[obj->team];
     case 0xF1:
         return (obj->hiddenViews & 0xF) == 0xF;
     case 0xF2:
-        if (obj->unk13C != 0) {
-            return D_800CC2D0[obj->unk13C].unk13F | 0x2000;
+        if (obj->carriedActor != 0) {
+            return D_800CC2D0[obj->carriedActor].spawnIndex | 0x2000;
         }
         return 0;
     case 0xF3:

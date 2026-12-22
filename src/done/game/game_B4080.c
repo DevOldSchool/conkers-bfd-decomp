@@ -394,9 +394,9 @@ void func_15087350(s32 arg0, s32 arg1, f32 arg2) {
                     D_800D23A0 = actor->y_position;
                     D_800D23A4 = func_15047C00(angle) * 300.0f + actor->z_position;
                 }
-                D_800D2104[actor->unk13F][1].x = D_800D239C;
-                D_800D2104[actor->unk13F][1].y = D_800D23A0;
-                D_800D2104[actor->unk13F][1].z = D_800D23A4;
+                D_800D2104[actor->spawnIndex][1].x = D_800D239C;
+                D_800D2104[actor->spawnIndex][1].y = D_800D23A0;
+                D_800D2104[actor->spawnIndex][1].z = D_800D23A4;
                 actor->unk44 = arg1;
                 if (D_800D2390 == 1) {
                     actor->y_velocity = 75.0f;
@@ -1553,7 +1553,7 @@ s32 func_1508A1BC(void) {
                 if (dist == -1) {
                     dist = raw;
                 }
-                if (other->unk13C != 0) {
+                if (other->carriedActor != 0) {
                     if (i >= D_8008FD90) {
                         dist *= 2;
                     }
@@ -1664,7 +1664,7 @@ s32 func_1508A6FC(void) {
             actor = &D_800CC2D0[i];
             team = teams[i];
             if (team != 0 && D_800D23B0->unk_16BC == 0xB9) {
-                actor->unk1E4 = 1;
+                actor->zoneSetId = 1;
             }
             previous = timers29C[i];
             // RULE-EXCEPTION: compiler-deleted, dead store; without a non-constant def uopt hoists `trigger = 0` to the targets-block head, trigger lives across calls in $s5 instead of $a2 (ref 1508AD14 or $a2,$zero,$zero) (score 415); other dead non-constant stores also score 0
@@ -1821,7 +1821,7 @@ s32 func_1508A6FC(void) {
         for (index = 0; index <= D_80082FA0; index++) {
             struct127 *entry = &D_800CC2D0[index];
 
-            if (entry->unk_128 == 0) {
+            if (entry->team == 0) {
                 func_15042D94((s32)(D_800BE628[index].left + half), (s32)(D_800BE628[index].top + 6.0f), 1, (u8 *)"%d",
                               timers1574[index] / 60);
             }
@@ -2385,7 +2385,7 @@ s32 func_1508C5B8(s32 arg0, s32 arg1) {
         }
     }
     while (arg1 != 0) {
-        team = D_800CC2D0[a].unk_128;
+        team = D_800CC2D0[a].team;
         count = 0;
         do {
             b++;
@@ -2394,7 +2394,7 @@ s32 func_1508C5B8(s32 arg0, s32 arg1) {
                 if (a >= D_8008FD8C - 1) {
                     a = 0;
                 }
-                team = D_800CC2D0[a].unk_128;
+                team = D_800CC2D0[a].team;
                 b = a + 1;
             }
             D_800D23B0->unk_16C0[a] &= ~(0x10001 << b);
@@ -2402,7 +2402,7 @@ s32 func_1508C5B8(s32 arg0, s32 arg1) {
             bits = (1 << a) | (1 << b);
             count++;
         } while (count < 64 && ((D_800D18A0 & bits) ||
-                                team == D_800CC2D0[b].unk_128));
+                                team == D_800CC2D0[b].team));
         func_1508C1A4(a, b);
         arg1--;
     }
@@ -2980,7 +2980,7 @@ s32 func_1508DC24(void) {
     posZ = D_800D23B0->unk_1474;
     for (i = 0; i < D_800D23B0->unk_10; i++) {
         actor = &D_800CC2D0[i];
-        if (D_800D23B0->unk_16BC == 0xB9 && actor->unk_128 != 0) {
+        if (D_800D23B0->unk_16BC == 0xB9 && actor->team != 0) {
             continue;
         }
         prev = actor->unk31C->unk75 & 0x7F;
@@ -3367,8 +3367,8 @@ s32 func_1508E89C(s32 arg0, s32 arg1) {
             D_800D23B0->unk_16C0[arg0] = D_800D23B0->unk_16C0[arg1];
             saved = actor->unk31C->unk1AA;
             func_15062800(&D_800CC2D0[arg1], actor);
-            if (D_800BE9F0 == 0x3F && actor->unk13C >= 0x64) {
-                other = actor->unk13C - 0x64;
+            if (D_800BE9F0 == 0x3F && actor->carriedActor >= 0x64) {
+                other = actor->carriedActor - 0x64;
                 links = func_1509B570(D_800D2E48);
                 if (links != NULL) {
                     s32 index = actor - D_800CC2D0;

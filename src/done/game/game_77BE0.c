@@ -74,7 +74,7 @@ void func_1504A730(void) {
         p->unkF4 &= 0xFFEE5FFF;
         D_800C3E78 = i;
         if (p->y_position <= p->removeBelowY) {
-            if (p->unk127 == 0xFF) {
+            if (p->playerIndex == 0xFF) {
                 func_15060F28((u8 *)p, 0);
                 continue;
             }
@@ -120,7 +120,7 @@ void func_1504A730(void) {
         } else {
             D_800CC280 = 0;
         }
-        if (p->unk127 != 0xFF) {
+        if (p->playerIndex != 0xFF) {
             func_150A11C4(p);
         } else if (p->unkF8 & 0x400000) {
             func_150A278C(p);
@@ -128,7 +128,7 @@ void func_1504A730(void) {
         p->old_x_position = p->x_position;
         p->old_y_position = p->y_position;
         p->old_z_position = p->z_position;
-        D_800CC27C = (p->unk184 >> 28) & 7;
+        D_800CC27C = (p->groundMaterial >> 28) & 7;
         {
             f32 speed = D_800BE9A4;
 
@@ -156,7 +156,7 @@ void func_1504A730(void) {
             func_1507E73C(p);
             func_1504AF10((Game77BE0AttachmentActor *)p, 0, 0);
             if (i < D_8008FD8C && D_800D18A8 == 0) {
-                func_15085710(p->unk127, 5, p->health);
+                func_15085710(p->playerIndex, 5, p->health);
             }
         }
         p->unk2FF = 1;
@@ -318,7 +318,7 @@ f32 func_1504B0FC(struct127 *arg0, f32 arg1) {
     if (((Game77BE0Inner *)arg0->unk31C)->unk_22 > 100) {
         boost = 80;
     }
-    depth = (arg0->y_position - ((arg0->unk118 - 60.0f) - 170.0f)) * 2.0f;
+    depth = (arg0->y_position - ((arg0->waterY - 60.0f) - 170.0f)) * 2.0f;
     if ((((Game77BE0Inner *)arg0->unk31C)->unk_20 & 1) || ((Game77BE0Inner *)arg0->unk31C)->unk_21 != 0) {
         arg0->unkB2 = 0;
         if (depth < 400.0f) {
@@ -334,15 +334,15 @@ f32 func_1504B0FC(struct127 *arg0, f32 arg1) {
     }
     // RULE-EXCEPTION: constant spelling, 1U keeps the constant in $v1 across the in_water tests (0x1504B22C li $v1,1); plain 1 scores 2735
     if (arg0->in_water == 1U) {
-        arg0->unk1CC = arg0->y_position;
-        if (arg0->unk118 == -10000.0f) {
+        arg0->fallStartY = arg0->y_position;
+        if (arg0->waterY == -10000.0f) {
             func_15052408(arg0);
             return 0.0f;
         }
-        if (boost != 0 || ((arg0->unk118 - 60.0f) - 175.0f) < arg0->y_position) {
+        if (boost != 0 || ((arg0->waterY - 60.0f) - 175.0f) < arg0->y_position) {
             target = boost * 2.25f;
         } else {
-            target = arg0->unkB8;
+            target = arg0->pitch;
         }
         if (((Game77BE0Inner *)arg0->unk31C)->unk_21 != 0) {
             target = 0.0f;
@@ -364,9 +364,9 @@ f32 func_1504B0FC(struct127 *arg0, f32 arg1) {
         arg0->y_velocity = 0.0f;
     }
     if (arg0->in_water != 1U || arg0->heightAboveGround >= 10.0f ||
-        arg0->y_position < (arg0->unk118 - 60.0f) + 20.0f) {
+        arg0->y_position < (arg0->waterY - 60.0f) + 20.0f) {
         if (arg0->in_water == 1U) {
-            if ((((arg0->unk118 - 50.0f) < arg0->unk1A6) || (((Game77BE0Inner *)arg0->unk31C)->unk_20 & 1)) &&
+            if ((((arg0->waterY - 50.0f) < arg0->unk1A6) || (((Game77BE0Inner *)arg0->unk31C)->unk_20 & 1)) &&
                 arg0->health != 0) {
                 if (arg0->unkB2 > 30) {
                     if (arg0->unkB2 > 1500) {
@@ -406,7 +406,7 @@ f32 func_1504B0FC(struct127 *arg0, f32 arg1) {
                 arg0->gravity = 0.0f;
                 arg0->y_velocity = 0.0f;
             }
-            if (((arg0->unk118 - 60.0f) - 175.0f) < arg0->y_position && arg0->animationId.uh != 0x28) {
+            if (((arg0->waterY - 60.0f) - 175.0f) < arg0->y_position && arg0->animationId.uh != 0x28) {
                 if (((Game77BE0Inner *)arg0->unk31C)->unk_1C < 2.5f) {
                     ((Game77BE0Inner *)arg0->unk31C)->unk_1C += 0.05f;
                 }
@@ -414,13 +414,13 @@ f32 func_1504B0FC(struct127 *arg0, f32 arg1) {
                 ((Game77BE0Inner *)arg0->unk31C)->unk_1C = 0.0f;
             }
             arg0->y_position += ((Game77BE0Inner *)arg0->unk31C)->unk_1C * D_800D1550;
-            excess = arg0->y_position - ((arg0->unk118 - 60.0f) + 14.0f);
+            excess = arg0->y_position - ((arg0->waterY - 60.0f) + 14.0f);
             if (excess > 0.0f) {
                 excess *= 0.65f;
                 arg0->y_position -= excess;
                 ((Game77BE0Inner *)arg0->unk31C)->unk_1C = 0.0f;
             }
-            if (((arg0->unk118 - 60.0f) - 75.0f) < arg0->y_position) {
+            if (((arg0->waterY - 60.0f) - 75.0f) < arg0->y_position) {
                 target -= 30.0f;
             }
         }
@@ -428,16 +428,16 @@ f32 func_1504B0FC(struct127 *arg0, f32 arg1) {
             target = -20.0f;
         }
         if (arg0->heightAboveGround < 40.0f) {
-            func_1510F820(arg0->unk_188, (u8 *)&arg0->unk18C, &normalX, &normalZ, &length, &x, &pitch);
+            func_1510F820(arg0->groundTriangle, (u8 *)&arg0->unk18C, &normalX, &normalZ, &length, &x, &pitch);
             // RULE-EXCEPTION: dead store, the reference stores the result to x's home (0x1504B7F0 swc1 $fv0,0x4C($sp))
             x = func_1505210C(arg0, x, pitch, &pitch, 180.0f);
-            if (pitch < arg0->unkB8) {
-                arg0->unkB8 += (pitch - arg0->unkB8) * 0.2f;
+            if (pitch < arg0->pitch) {
+                arg0->pitch += (pitch - arg0->pitch) * 0.2f;
             }
         }
-        arg0->unk_BC = target - arg0->unkB8;
+        arg0->unk_BC = target - arg0->pitch;
         if (fabsf(arg0->unk_BC) < 2.7f * D_800D1550) {
-            arg0->unkB8 = target;
+            arg0->pitch = target;
         } else {
             if (arg0->unk_BC > 2.7f) {
                 arg0->unk_BC = 2.7f;
@@ -445,13 +445,13 @@ f32 func_1504B0FC(struct127 *arg0, f32 arg1) {
             if (arg0->unk_BC < -2.7f) {
                 arg0->unk_BC = -2.7f;
             }
-            arg0->unkB8 += arg0->unk_BC * D_800D1550;
+            arg0->pitch += arg0->unk_BC * D_800D1550;
         }
-        if (arg0->unkB8 < -90.0f) {
-            arg0->unkB8 = -90.0f;
+        if (arg0->pitch < -90.0f) {
+            arg0->pitch = -90.0f;
         }
-        if (arg0->unkB8 > 90.0f) {
-            arg0->unkB8 = 90.0f;
+        if (arg0->pitch > 90.0f) {
+            arg0->pitch = 90.0f;
         }
         if (((Game77BE0Inner *)arg0->unk31C)->unk_21 == 0) {
             if ((stick + 8) / 18 != 0) {
@@ -471,7 +471,7 @@ f32 func_1504B0FC(struct127 *arg0, f32 arg1) {
     }
     if (((Game77BE0Inner *)arg0->unk31C)->unk_95 != 0) {
         arg0->y_position = arg0->old_y_position;
-        if ((arg0->unk118 != -10000.0f && arg0->y_position < arg0->unk118 - 60.0f) == 0) {
+        if ((arg0->waterY != -10000.0f && arg0->y_position < arg0->waterY - 60.0f) == 0) {
             arg0->in_water = 0;
         }
     }
@@ -483,19 +483,19 @@ void func_1504BA38(struct127 *arg0) {
     s8 *entry;
 
     if (arg0->heightAboveGround > 10.0f) {
-        arg0->unkCE = 0;
+        arg0->targetRootOffsetY = 0;
         return;
     }
-    i = arg0->unk184 & 0x1F;
+    i = arg0->groundMaterial & 0x1F;
     entry = &D_80099140[i * 3];
-    if (entry[2] != 0 && arg0->unkAA == 0) {
-        arg0->unkAA = entry[2];
+    if (entry[2] != 0 && arg0->speedPercent == 0) {
+        arg0->speedPercent = entry[2];
     }
     if (entry[1] == 0) {
-        arg0->unkCE = entry[0];
+        arg0->targetRootOffsetY = entry[0];
         return;
     }
-    arg0->unkCE = (entry[0] - arg0->xz_velocity) * (entry[1] * D_800991D4);
+    arg0->targetRootOffsetY = (entry[0] - arg0->xz_velocity) * (entry[1] * D_800991D4);
 }
 void func_1506EBC0(void);
 void func_1507490C(void);
@@ -505,7 +505,7 @@ void func_1504BAF0(struct127 *arg0) {
     u8 temp_v0_2;
     u8 *temp_v1;
 
-    temp_v0 = (s16)(arg0->unk13C - 0x64);
+    temp_v0 = (s16)(arg0->carriedActor - 0x64);
     if (temp_v0 >= 0) {
         temp_v1 = (u8 *)&D_800CC2D0[temp_v0];
         if ((*(u8 *)(temp_v1 + 0x13D) >= 0x64) &&
@@ -532,7 +532,7 @@ void func_1504BB88(struct127 *arg0) {
         var_v0 = (arg0->unk25C &= ~0x10);
     }
     if (var_v0 & 2) {
-        if (arg0->unk13C != 0) {
+        if (arg0->carriedActor != 0) {
             func_1504BAF0(arg0);
             var_v0 = arg0->unk25C;
         }
@@ -903,7 +903,7 @@ void func_1504C9E4(struct127 *arg0, s8 arg1, u8 arg2) {
     s32 old;
     s32 step;
 
-    diff = ((arg0->unk1D1 - arg1) & 0xFF);
+    diff = ((arg0->aimPitch - arg1) & 0xFF);
     if (diff != 0) {
         step = 3;
         if (arg2 == 0x10) {
@@ -911,13 +911,13 @@ void func_1504C9E4(struct127 *arg0, s8 arg1, u8 arg2) {
         }
         old = diff;
         if (diff >= 0x80) {
-            arg0->unk1D1 += step;
+            arg0->aimPitch += step;
         } else {
-            arg0->unk1D1 -= step;
+            arg0->aimPitch -= step;
         }
-        diff = (arg0->unk1D1 - arg1) & 0xFF;
+        diff = (arg0->aimPitch - arg1) & 0xFF;
         if ((old ^ diff) & 0x80) {
-            arg0->unk1D1 = arg1;
+            arg0->aimPitch = arg1;
         }
     }
 }

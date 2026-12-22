@@ -253,7 +253,7 @@ void func_15188E48(MotionTrail *arg0) {
         size = n << 6;
         j = i + 1;
         if (count == j) {
-            src = (u8 *)arg0->owner.actor->unk1D4;
+            src = (u8 *)arg0->owner.actor->jointMatrices;
             if (src == NULL) {
                 arg0->filled = 0;
                 return;
@@ -358,11 +358,11 @@ void func_15189118(s32 arg0) {
             for (i = node->filled - 1; i >= 0; i--) {
                 cur = (Game1B5CC0Bone *)node->buffer + (i * rate + base);
                 if (i + 1 == node->filled) {
-                    if (node->owner.actor->unk1D4 == NULL) {
+                    if (node->owner.actor->jointMatrices == NULL) {
                         node->filled = 0;
                         break;
                     }
-                    prev = (Game1B5CC0Bone *)node->owner.actor->unk1D4;
+                    prev = (Game1B5CC0Bone *)node->owner.actor->jointMatrices;
                 } else {
                     prev = (Game1B5CC0Bone *)node->buffer + ((i + 1) * rate + base);
                 }

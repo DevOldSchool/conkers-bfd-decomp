@@ -22,8 +22,8 @@ void func_15036310(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     f32 swap;
 
     actor = &D_800CC2D0[arg1];
-    if (actor->unk1D4 != 0) {
-        matrix = &((Game637C0Matrix *)actor->unk1D4)[arg2];
+    if (actor->jointMatrices != 0) {
+        matrix = &((Game637C0Matrix *)actor->jointMatrices)[arg2];
         position[0] = matrix->values[12];
         position[1] = matrix->values[13];
         position[2] = matrix->values[14];

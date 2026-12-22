@@ -98,7 +98,7 @@ void func_150FE0B8(struct127 *arg0, Vec3f *arg1, u8 arg2, s32 arg3) {
     u32 random1;
     u32 random0;
 
-    if ((arg0->unk1D4 != 0) && ((arg0->hiddenViews & 0xF) != 0xF)) {
+    if ((arg0->jointMatrices != 0) && ((arg0->hiddenViews & 0xF) != 0xF)) {
         values[1] = (func_150ADA68() * 1.5f) + 2.0f;
         values[0] = (func_150ADA68() * D_800A1F9C) + D_800A1FA0;
         object = (u8 *)arg0->unk31C;

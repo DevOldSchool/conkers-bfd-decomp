@@ -398,7 +398,7 @@ s32 func_1503DA9C(struct127 *arg0, s32 arg1, s32 arg2, s32 arg3) {
     s32 result;
     Gfx *dl;
 
-    node = (u8 *)arg0->unk144;
+    node = (u8 *)arg0->spawnRecord;
     if (D_800D19A0[arg1] == 0) {
         result = func_1503CF20(arg1, 0, node, arg3, arg0->unk_AC);
     } else {

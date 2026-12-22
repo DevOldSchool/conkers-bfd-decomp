@@ -244,8 +244,8 @@ Game215960Command *func_151E89A0(Game215960Command *arg0, s32 arg1, s32 arg2) {
         mask = 1 << i;
         owner = (Game215960Link *)player->unk31C;
         kind = owner->mode & 0x7F;
-        if (player->unk13C != 0 || (owner->flags & 0x20)) {
-            team = player->unk_128;
+        if (player->carriedActor != 0 || (owner->flags & 0x20)) {
+            team = player->team;
             D_800E0BCC |= mask;
         }
         if (team != -1 && (D_8008FDC0 & 0x8000)) {
@@ -256,7 +256,7 @@ Game215960Command *func_151E89A0(Game215960Command *arg0, s32 arg1, s32 arg2) {
             }
             team = -1;
         }
-        if (player->unk_128 == 1 && player->unk2E4.w != 0 && (D_8008FDC0 & 0x4000)) {
+        if (player->team == 1 && player->unk2E4.w != 0 && (D_8008FDC0 & 0x4000)) {
             flags |= 4;
         }
         if (kind == 0x25) {
@@ -543,7 +543,7 @@ Game215960Command *func_151E9D18(Game215960Command *arg0, s32 arg1, s32 arg2) {
                 if (score < 0) {
                     score = 0;
                 }
-                if (player->unk_128 == 0) {
+                if (player->team == 0) {
                     red += score;
                 } else {
                     blue += score;

@@ -94,7 +94,7 @@ void func_151AF6D4(struct127 *arg0, s32 arg1, s32 arg2) {
     if (arg0 == NULL) {
         return;
     }
-    if (arg0->unk1D4 == 0) {
+    if (arg0->jointMatrices == 0) {
         return;
     }
     if (func_151AF5C0(position, arg0, (s32)&ground, (u8)arg1) == 0) {

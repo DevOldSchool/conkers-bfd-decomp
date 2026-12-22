@@ -358,7 +358,7 @@ void func_15113218(void) {
                 func_150A7790(&matrix, dest);
             } else if (motion->unk_4E >= 0x65 && motion->unk_4E < 0x7D) {
                 actor = &D_800CC2D0[motion->unk_4E - 100];
-                if (actor->unk1D4 == NULL) {
+                if (actor->jointMatrices == NULL) {
                     // RULE-EXCEPTION: frame, the reference reserves three homes 0x64..0x6C below translation that no instruction touches; without this block local the frame is 0xD0 not 0xD8 (score 199), one function-scope dest scores 291
                     s32 dest;
 
@@ -374,7 +374,7 @@ void func_15113218(void) {
 
                     translation[0] = translation[2] = 0.0f;
                     translation[1] = actor->unk90;
-                    parent = (Game13F9D0Transform *)actor->unk1D4;
+                    parent = (Game13F9D0Transform *)actor->jointMatrices;
                     func_150A7CB0((Game13F9D0Matrix *)&matrix, motion->scaleX, motion->scaleY, motion->scaleZ);
                     matrix.position_x = parent->position_x;
                     matrix.position_y = parent->position_y;
@@ -650,7 +650,7 @@ void func_15114188(void) {
                     D_800DBF94[index] ^= 1 << bit;
                     if (D_800DBEF4[index].contact != NULL) {
                         actor = &D_800CC2D0[bit];
-                        if (D_800DBEF4[index].unk_92 != 0 || actor->unk127 != 0xFF) {
+                        if (D_800DBEF4[index].unk_92 != 0 || actor->playerIndex != 0xFF) {
                             D_800DBEF4[index].contact(&D_800DBEF4[index], actor);
                         }
                     }

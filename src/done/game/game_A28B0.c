@@ -91,7 +91,7 @@ void func_15075650(void) {
     u8 override;
     u8 selected;
 
-    limit = D_800D2108[D_800D154C->unk13F] - 1;
+    limit = D_800D2108[D_800D154C->spawnIndex] - 1;
     override = D_800D154C->unk21F;
     if (override != 0) {
         limit = override;
@@ -142,7 +142,7 @@ void func_15075884(void) {
     GameSpatialPoint *point;
 
     func_15075548();
-    point = &D_800D2104[D_800D154C->unk13F][D_800D154C->unk21E];
+    point = &D_800D2104[D_800D154C->spawnIndex][D_800D154C->unk21E];
     x = (f32) point[1].x - D_800D154C->x_position;
     z = (f32) point[1].z - D_800D154C->z_position;
     distance = sqrtf(x * x + z * z);
@@ -157,11 +157,11 @@ void func_15075938(void) {
     matched = 0;
     position = D_800D154C->unk21E - D_800D154C->unk221;
     if (position < 0) {
-        position += D_800D2108[D_800D154C->unk13F] - 1;
-    } else if (position >= D_800D2108[D_800D154C->unk13F] - 1) {
-        position -= D_800D2108[D_800D154C->unk13F] - 1;
+        position += D_800D2108[D_800D154C->spawnIndex] - 1;
+    } else if (position >= D_800D2108[D_800D154C->spawnIndex] - 1) {
+        position -= D_800D2108[D_800D154C->spawnIndex] - 1;
     }
-    desired = D_800D1891 == 0xFF ? D_800D2108[D_800D154C->unk13F] - 2 : D_800D1891;
+    desired = D_800D1891 == 0xFF ? D_800D2108[D_800D154C->spawnIndex] - 2 : D_800D1891;
     if (D_800D1892 == 0) {
         if (desired == position) {
             matched = 1;
@@ -200,7 +200,7 @@ void func_15075AAC(void) {
     GameSpatialPoint *point;
 
     func_15075548();
-    point = &D_800D2104[D_800D154C->unk13F][D_800D1891];
+    point = &D_800D2104[D_800D154C->spawnIndex][D_800D1891];
     x = (f32) point->x - D_800D154C->x_position;
     z = (f32) point->z - D_800D154C->z_position;
     absolute_x = fabsf(x);
@@ -326,7 +326,7 @@ void func_1507602C(void) {
 
     func_15075548();
     D_800D154C->unk21E = D_800D1891;
-    temp_v1 = &D_800D2104[D_800D154C->unk13F][D_800D1891];
+    temp_v1 = &D_800D2104[D_800D154C->spawnIndex][D_800D1891];
     temp_fv1 = (f32) temp_v1[1].x - D_800D154C->x_position;
     temp_fa0 = (f32) temp_v1[1].z - D_800D154C->z_position;
     var_fa1 = 2.0f * (sqrtf((temp_fv1 * temp_fv1) + (temp_fa0 * temp_fa0)) / D_800D154C->unk44);
@@ -382,27 +382,27 @@ void func_15076394(void) {
 }
 void func_150763B0(void) {
     if (D_800D1890 == 0x80) {
-        D_800D154C->unk1E5 = D_800D154C->unk144->unk_F;
+        D_800D154C->moveTurnStep = D_800D154C->spawnRecord->unk_F;
     } else {
-        D_800D154C->unk1E5 = D_800D1890;
+        D_800D154C->moveTurnStep = D_800D1890;
     }
-    D_800D154C->unk1E7 = 0;
+    D_800D154C->moveTurnStepLow = 0;
     if (D_800D1892 != 0) {
-        D_800D154C->unk1E5 += func_150ADA20() % (u8) D_800D1892;
+        D_800D154C->moveTurnStep += func_150ADA20() % (u8) D_800D1892;
     }
     if (D_800D1893 == 1) {
-        D_800D154C->unk1E6 = 0;
-        D_800D154C->unk1E8 = 0;
+        D_800D154C->faceTurnStep = 0;
+        D_800D154C->faceTurnStepLow = 0;
         return;
     }
     if (D_800D1893 == 2) {
-        D_800D154C->unk1E6 = D_800D1891;
-        D_800D154C->unk1E8 = 0;
+        D_800D154C->faceTurnStep = D_800D1891;
+        D_800D154C->faceTurnStepLow = 0;
         return;
     }
     if (D_800D1891 == 0) {
-        D_800D154C->unk1E6 = D_800D154C->unk1E5;
-        D_800D154C->unk1E8 = 0;
+        D_800D154C->faceTurnStep = D_800D154C->moveTurnStep;
+        D_800D154C->faceTurnStepLow = 0;
     }
 }
 void func_150764C8(void) {
@@ -594,8 +594,8 @@ void func_15076D3C(void) {
 
     D_800D154C->xz_scale = (f32) x * scale;
     D_800D154C->y_scale = (f32) y * scale;
-    D_800D154C->unk154 = D_800D154C->xz_scale;
-    D_800D154C->unk158 = D_800D154C->y_scale;
+    D_800D154C->targetXzScale = D_800D154C->xz_scale;
+    D_800D154C->targetYScale = D_800D154C->y_scale;
     func_15062BDC((u8 *)D_800D154C, D_800D154C->xz_scale, D_800D154C->y_scale);
 }
 void func_15076DF4(void) {
@@ -628,9 +628,9 @@ void func_15076F78(void) {
     s32 value;
 
     value = *(s8 *)&D_800D1890;
-    D_800D154C->unkCC = value;
+    D_800D154C->rootOffsetY = value;
     value = *(s8 *)&D_800D1891;
-    D_800D154C->unkCE = value;
+    D_800D154C->targetRootOffsetY = value;
 }
 void func_15076FA8(void) {
     f32 *actor;
@@ -796,7 +796,7 @@ void func_15077508(void) {
         }
     }
     D_800D154C->unk25C &= ~0x800;
-    if (D_800D2108[D_800D154C->unk13F] - 1 > 0) {
+    if (D_800D2108[D_800D154C->spawnIndex] - 1 > 0) {
         second_flag = 0;
         first_flag = 0;
         if (D_800D154C->unk211 != 0xFF) {
@@ -880,9 +880,9 @@ void func_15077508(void) {
                         z += dx * length;
                     }
                 }
-                D_800D2104[D_800D154C->unk13F][1].x = x;
-                D_800D2104[D_800D154C->unk13F][1].y = y;
-                D_800D2104[D_800D154C->unk13F][1].z = z;
+                D_800D2104[D_800D154C->spawnIndex][1].x = x;
+                D_800D2104[D_800D154C->spawnIndex][1].y = y;
+                D_800D2104[D_800D154C->spawnIndex][1].z = z;
             }
         }
     }
@@ -892,7 +892,7 @@ void func_150778F0(void) {
     u8 override;
     u8 minimum;
 
-    limit = D_800D2108[D_800D154C->unk13F] - 1;
+    limit = D_800D2108[D_800D154C->spawnIndex] - 1;
     override = D_800D154C->unk21F;
     if (override != 0) {
         limit = override;
@@ -1000,9 +1000,9 @@ void func_15077DBC(void) {
     if (D_800D1890 != 0xFA) {
         D_800D154C->unk21E = D_800D1890;
     }
-    D_800D154C->x_position = D_800D2104[D_800D154C->unk13F][D_800D154C->unk21E + 1].x;
-    D_800D154C->y_position = D_800D2104[D_800D154C->unk13F][D_800D154C->unk21E + 1].y;
-    D_800D154C->z_position = D_800D2104[D_800D154C->unk13F][D_800D154C->unk21E + 1].z;
+    D_800D154C->x_position = D_800D2104[D_800D154C->spawnIndex][D_800D154C->unk21E + 1].x;
+    D_800D154C->y_position = D_800D2104[D_800D154C->spawnIndex][D_800D154C->unk21E + 1].y;
+    D_800D154C->z_position = D_800D2104[D_800D154C->spawnIndex][D_800D154C->unk21E + 1].z;
 }
 /* Call context: func_10012718: unique active project prototype */
 void func_10012718(u16, u8 *, s32, s16, s32);
@@ -1016,7 +1016,7 @@ void func_15077EEC(void) {
     D_800D154C->unk254 = D_800D1890;
 }
 void func_15077F08(void) {
-    D_800D154C->unk1EA = (s16) ((D_800D1890 << 8) | D_800D1891);
+    D_800D154C->maxTurnStepChange = (s16) ((D_800D1890 << 8) | D_800D1891);
 }
 void func_15077F34(void) {
     D_800D154C->unk24F = D_800D1890;
@@ -1033,7 +1033,7 @@ void func_15077F64(void) {
     f32 z;
 
     mode = D_800D1890 - 1;
-    point = &D_800D2104[D_800D154C->unk13F][D_800D154C->unk21E];
+    point = &D_800D2104[D_800D154C->spawnIndex][D_800D154C->unk21E];
     x = (f32)point[1].x - D_800D154C->x_position;
     z = D_800D154C->z_position - (f32)point[1].z;
     D_800D154C->targetAngle = func_1505A630(x, z, 0);
@@ -1081,7 +1081,7 @@ void func_150781F4(void) {
     s32 index;
 
     index = D_800D1891 + 1;
-    point = &D_800D2104[D_800D154C->unk13F][index];
+    point = &D_800D2104[D_800D154C->spawnIndex][index];
     x = (f32)point->x - D_800D154C->x_position;
     z = (f32)point->z - D_800D154C->z_position;
     distance = sqrtf(x * x + z * z);
@@ -1171,9 +1171,9 @@ void func_15078544(void) {
     }
     x += offset_x * sine + offset_z * cosine;
     z += offset_z * sine - offset_x * cosine;
-    D_800D2104[D_800D154C->unk13F][D_800D1890 + 1].x = (s32)x;
-    D_800D2104[D_800D154C->unk13F][D_800D1890 + 1].y = (s32)y;
-    D_800D2104[D_800D154C->unk13F][D_800D1890 + 1].z = (s32)z;
+    D_800D2104[D_800D154C->spawnIndex][D_800D1890 + 1].x = (s32)x;
+    D_800D2104[D_800D154C->spawnIndex][D_800D1890 + 1].y = (s32)y;
+    D_800D2104[D_800D154C->spawnIndex][D_800D1890 + 1].z = (s32)z;
 }
 
 void func_1507879C(void) {
@@ -1262,7 +1262,7 @@ s32 func_15078A60(s32 arg0) {
         break;
     }
     case 7:
-        value = D_800CC2D0[arg0].unk13C;
+        value = D_800CC2D0[arg0].carriedActor;
         break;
     case 8:
         value = D_800CC2D0[arg0].stunned;
@@ -1462,8 +1462,8 @@ void func_150793D8(void) {
     if (z > 1200) {
         z = 1200;
     }
-    D_800D2104[D_800D154C->unk13F][D_800D1890 + 1].x = x;
-    D_800D2104[D_800D154C->unk13F][D_800D1890 + 1].z = z;
+    D_800D2104[D_800D154C->spawnIndex][D_800D1890 + 1].x = x;
+    D_800D2104[D_800D154C->spawnIndex][D_800D1890 + 1].z = z;
 }
 
 void func_15079570(void) {
@@ -1512,8 +1512,8 @@ void func_15079790(void) {
     D_800D154C->id = 0x3A;
     x = (func_150ADA20() % 500U) - 250;
     z = (func_150ADA20() % 500U) - 250;
-    D_800D154C->x_position = (f32) (D_800D2104[D_800D154C->unk13F]->x + x);
-    D_800D154C->z_position = (f32) (D_800D2104[D_800D154C->unk13F]->z + z);
+    D_800D154C->x_position = (f32) (D_800D2104[D_800D154C->spawnIndex]->x + x);
+    D_800D154C->z_position = (f32) (D_800D2104[D_800D154C->spawnIndex]->z + z);
 }
 /* Call context: func_15075548: unique active project prototype */
 
@@ -1567,7 +1567,7 @@ void func_15079A28(void) {
 }
 
 void func_15079A58(void) {
-    D_800D2110[D_800D154C->unk13F] = (D_800D1890 << 8) + D_800D1891;
+    D_800D2110[D_800D154C->spawnIndex] = (D_800D1890 << 8) + D_800D1891;
 }
 
 /* Call context: func_1505A630: unique active declaration in the allowed source */
@@ -1577,7 +1577,7 @@ s32 func_15079A98(s32 arg0) {
     GameSpatialPoint *temp_v0;
     u8 *temp_v1;
 
-    temp_v0 = D_800D2104[D_800D154C->unk13F];
+    temp_v0 = D_800D2104[D_800D154C->spawnIndex];
     temp_v1 = (u8 *)&D_800CC2D0[arg0];
     return func_1505A630((f32)temp_v0->x - *(f32 *)(temp_v1 + 0x14),
                   *(f32 *)(temp_v1 + 0x1C) - (f32)temp_v0->z,
@@ -1629,10 +1629,10 @@ void func_15079B30(void) {
         return;
     }
     case 6:
-        D_800CC2D0[index].unk_C8 = (u32)D_800D1890;
+        D_800CC2D0[index].modelOffsetY = (u32)D_800D1890;
         return;
     case 7:
-        D_800CC2D0[index].unkB8 = 0.0f;
+        D_800CC2D0[index].pitch = 0.0f;
         return;
     case 8: {
         u16 angle;
@@ -1725,7 +1725,7 @@ void func_1507A100(void) {
     s32 value;
 
     value = ((s8)D_800D1892 << 8) | D_800D1893;
-    (&D_800D2104[D_800D154C->unk13F][D_800D1890 + 1].x)[D_800D1891] =
+    (&D_800D2104[D_800D154C->spawnIndex][D_800D1890 + 1].x)[D_800D1891] =
         value;
 }
 
@@ -1821,7 +1821,7 @@ void func_1507A528(void) {
         return;
     }
     if (D_800D1890 == 2) {
-        var_a0 = D_800D1892 ? D_800D1892 : D_800D2108[D_800D154C->unk13F] - 1;
+        var_a0 = D_800D1892 ? D_800D1892 : D_800D2108[D_800D154C->spawnIndex] - 1;
         D_800D154C->unk221 = -D_800D154C->unk221;
         temp_v1 = D_800D154C->unk221;
         var_a1 = D_800D154C->unk21E + temp_v1;
@@ -1960,7 +1960,7 @@ void func_1507AA48(void) {
     default:
         break;
     case 4:
-        points = D_800D2104[D_800D154C->unk13F];
+        points = D_800D2104[D_800D154C->spawnIndex];
         rotation = (u16)(func_150484A0(points[D_800D1891 + 1].x - points[D_800D1890 + 1].x, points[D_800D1891 + 1].z - points[D_800D1890 + 1].z) * 10430.378f) + (D_800D1893 << 8);
         D_800D154C->targetAngle = rotation + 0x4000;
         break;
@@ -1983,17 +1983,17 @@ void func_1507ACB0(void) {
     D_800D154C->unk21F = D_800D1891;
 }
 void func_1507ACE0(void) {
-    D_800D154C->unk1E5 = D_800D1890;
-    D_800D154C->unk1E6 = D_800D1890;
-    D_800D154C->unk1E7 = D_800D1891;
-    D_800D154C->unk1E8 = D_800D1891;
+    D_800D154C->moveTurnStep = D_800D1890;
+    D_800D154C->faceTurnStep = D_800D1890;
+    D_800D154C->moveTurnStepLow = D_800D1891;
+    D_800D154C->faceTurnStepLow = D_800D1891;
 }
 void func_1507AD30(void) {
     D_800D154C->unk255 = D_800D1890;
     D_800D154C->unk256 = D_800D1891;
 }
 void func_1507AD60(void) {
-    D_800D154C->unk1E4 = D_800D1890;
+    D_800D154C->zoneSetId = D_800D1890;
 }
 s32 func_1507A3E8(void);
 void func_1507AD7C(void) {
@@ -2027,27 +2027,27 @@ void func_1507ADE0(void) {
         var_a1 = -var_a1;
     }
     temp_lo = var_a1 / (s32) D_800D1890;
-    D_800D154C->unk1E6 = (u8) (temp_lo >> 8);
-    D_800D154C->unk1E8 = temp_lo & 0xFF;
+    D_800D154C->faceTurnStep = (u8) (temp_lo >> 8);
+    D_800D154C->faceTurnStepLow = temp_lo & 0xFF;
 }
 void func_1507AE78(void) {
     D_800D154C->unk229 = D_800D1890;
 }
 void func_1507AE94(void) {
-    D_800D154C->unkD2 = (s16) ((D_800D1890 << 8) | D_800D1891);
-    D_800D154C->unkD4 = (s16) ((D_800D1892 << 8) | D_800D1893);
-    D_800D154C->unkD2 = (s16) (s32) ((f32) D_800D154C->unkD2 * D_800D154C->xz_scale);
-    D_800D154C->unkD4 = (s16) (s32) ((f32) D_800D154C->unkD4 * D_800D154C->y_scale);
+    D_800D154C->hitRadius = (s16) ((D_800D1890 << 8) | D_800D1891);
+    D_800D154C->hitHalfHeight = (s16) ((D_800D1892 << 8) | D_800D1893);
+    D_800D154C->hitRadius = (s16) (s32) ((f32) D_800D154C->hitRadius * D_800D154C->xz_scale);
+    D_800D154C->hitHalfHeight = (s16) (s32) ((f32) D_800D154C->hitHalfHeight * D_800D154C->y_scale);
 }
 void func_1507AF3C(void) {
-    D_800D154C->unkD6 = (s16) ((D_800D1890 << 8) | D_800D1891);
-    D_800D154C->unkD6 = (s16) (s32) ((f32) D_800D154C->unkD6 * D_800D154C->y_scale);
+    D_800D154C->hitCenterY = (s16) ((D_800D1890 << 8) | D_800D1891);
+    D_800D154C->hitCenterY = (s16) (s32) ((f32) D_800D154C->hitCenterY * D_800D154C->y_scale);
 }
 void func_1507AF98(void) {
-    D_800D154C->unkD8 = (s16) ((D_800D1890 << 8) | D_800D1891);
-    D_800D154C->unkDA = (s16) ((D_800D1892 << 8) | D_800D1893);
-    D_800D154C->unkD8 = (s16) (s32) ((f32) D_800D154C->unkD8 * D_800D154C->xz_scale);
-    D_800D154C->unkDA = (s16) (s32) ((f32) D_800D154C->unkDA * D_800D154C->xz_scale);
+    D_800D154C->hitSideOffset = (s16) ((D_800D1890 << 8) | D_800D1891);
+    D_800D154C->hitForwardOffset = (s16) ((D_800D1892 << 8) | D_800D1893);
+    D_800D154C->hitSideOffset = (s16) (s32) ((f32) D_800D154C->hitSideOffset * D_800D154C->xz_scale);
+    D_800D154C->hitForwardOffset = (s16) (s32) ((f32) D_800D154C->hitForwardOffset * D_800D154C->xz_scale);
 }
 void func_1507B040(void) {
     D_800D154C->moveAngle = D_800D154C->facingAngle;
@@ -2093,7 +2093,7 @@ void func_1507B178(void) {
 
     temp_v1 = (D_800D1891 << 8) | D_800D1890;
     if (D_800D1893 == 2) {
-        D_800D154C->unkE8 = (s16) (s32) ((f32) temp_v1 * D_800D154C->y_scale);
+        D_800D154C->collisionCenterY = (s16) (s32) ((f32) temp_v1 * D_800D154C->y_scale);
         return;
     }
     if (D_800D1893 == 1) {
@@ -2206,8 +2206,8 @@ void func_1507B52C(void) {
     }
 }
 void func_1507B578(void) {
-    D_800D154C->unkD0 = D_800D1890;
-    D_800D154C->unk114 = (f32)(u32)D_800D1891;
+    D_800D154C->attackMoveIndexPlusOne = D_800D1890;
+    D_800D154C->attackMoveTimeLeft = (f32)(u32)D_800D1891;
 }
 void func_1507B5C4(void) {
     if (D_800D154C->unk31C->unk75 == D_800D1891) {
@@ -2293,7 +2293,7 @@ void func_1507B8F4(void) {
     }
 }
 void func_1507B958(void) {
-    D_800D154C->unkB0 = D_800D1890;
+    D_800D154C->floatWeight = D_800D1890;
 }
 void func_1507B974(void) {
     struct127 *var_v1;
@@ -2304,7 +2304,7 @@ void func_1507B974(void) {
     if (temp_a0 != 0) {
         var_v1 = (struct127 *) ((temp_a0 * 0x32C - 0x32C) + (u8 *)D_800CC2D0);
     }
-    if (D_800D1891 == D_800D2104[var_v1->unk13F][var_v1->unk21E + D_800D1893].unk_6) {
+    if (D_800D1891 == D_800D2104[var_v1->spawnIndex][var_v1->unk21E + D_800D1893].unk_6) {
         D_800D1892 ^= 1;
     }
     if (D_800D1892 != 0) {

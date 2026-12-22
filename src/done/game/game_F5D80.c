@@ -490,7 +490,7 @@ void func_150C9BDC(GameF5D80Wave *arg0, s32 arg1) {
             dx = actor->x_position - arg0->x;
             dz = actor->z_position - arg0->z;
             distance = sqrtf(dx * dx + dz * dz) - 100.0f;
-            if ((actor->id == 0x53) && (actor->unk13C == 0)) {
+            if ((actor->id == 0x53) && (actor->carriedActor == 0)) {
                 distance -= 150.0f;
             }
             delta = arg0->radius - distance;
@@ -643,7 +643,7 @@ void func_150CA150(struct127 *arg0) {
             hit = 1;
             pos.y = ground.height;
         } else {
-            pos.y = arg0->unk180;
+            pos.y = arg0->groundY;
         }
         end = (u32 *)func_151942B0;
         start = (u32 *)func_15193CA0;

@@ -194,14 +194,14 @@ s32 func_15081C20(void *arg0, void *arg1, struct127 *arg2,
     f32 world[3];
 
     world[0] = arg2->x_position;
-    world[1] = arg2->y_position + (f32)arg2->unkD6;
+    world[1] = arg2->y_position + (f32)arg2->hitCenterY;
     world[2] = arg2->z_position;
     {
         f32 origin[3];
         f32 direction[3];
         f32 center[3];
-        f32 scale = arg2->unkDC;
-        f32 inverse = arg2->unkE0;
+        f32 scale = arg2->hitRadiusOverHeight;
+        f32 inverse = arg2->hitHeightOverRadius;
 
         origin[0] = ((f32 *)arg0)[0];
         origin[1] = ((f32 *)arg0)[1] * scale;
@@ -215,7 +215,7 @@ s32 func_15081C20(void *arg0, void *arg1, struct127 *arg2,
         center[0] = world[0];
         center[1] = world[1] * scale;
         center[2] = world[2];
-        if (func_151452C4(origin, direction, (Vec3f *)center, (f32)arg2->unkD2,
+        if (func_151452C4(origin, direction, (Vec3f *)center, (f32)arg2->hitRadius,
                            (Vec3f *)arg3, (Vec3f *)arg4, arg5, arg6) == 0) {
             return 0;
         }
@@ -411,9 +411,9 @@ s32 func_15081E78(struct127 *arg0, HitAEB40 *arg1, u32 arg2) {
             spawn.x_position = arg1->hit.x;
             spawn.y_position = arg1->hit.y;
             spawn.z_position = arg1->hit.z;
-            spawn.unkB8 = pitch;
+            spawn.pitch = pitch;
             spawn.yaw = yaw + 180.0f;
-            spawn.unkC4 = 0.0f;
+            spawn.roll = 0.0f;
             spawn.xz_scale = actor->xz_scale;
             spawn.y_scale = actor->y_scale;
             func_150335C8(&spawn, actor, effect2, arg1->field_56, 1, 0);
@@ -475,10 +475,10 @@ s32 func_150825C0(s32 arg0, s32 arg1) {
                 if (D_800CC2D0[i].interaction_state == 0) {
                     continue;
                 }
-                if (D_800CC2D0[i].unk127 == 0xFF) {
+                if (D_800CC2D0[i].playerIndex == 0xFF) {
                     continue;
                 }
-                if ((1 << D_800CC2D0[i].unk127) & D_800D2138.playerMask) {
+                if ((1 << D_800CC2D0[i].playerIndex) & D_800D2138.playerMask) {
                     dx = D_800CC2D0[i].x_position - D_800D20FC[arg0].x;
                     dz = D_800CC2D0[i].z_position - D_800D20FC[arg0].z;
                     // RULE-EXCEPTION: in-place update, the reference squares dx and dz in their own registers (0x150827C8 mul.s $f0,$f0,$f0); dx * dx + dz * dz scores 30
@@ -611,15 +611,15 @@ s32 func_15082A44(SpawnRecord *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
         } else {
             D_800D210C[arg1] = index + 0x81;
         }
-        actor->unk13F = arg1;
+        actor->spawnIndex = arg1;
         if (arg1 < D_8008FD8C) {
-            actor->unk127 = arg1;
+            actor->playerIndex = arg1;
         } else {
-            actor->unk127 = 0xFF;
+            actor->playerIndex = 0xFF;
         }
     }
-    actor->unk144 = arg0;
-    func_15084488((u8 *)arg0, actor->unk13F, arg3);
+    actor->spawnRecord = arg0;
+    func_15084488((u8 *)arg0, actor->spawnIndex, arg3);
     if ((index < D_8008FD8C) || (model == 0x98) || (model == 0x28)) {
         actor->unk31C = (struct126 *)func_10003C40(0x1C0, 1, 0, 0);
         func_100226F0(actor->unk31C, 0x1C0);
@@ -629,8 +629,8 @@ s32 func_15082A44(SpawnRecord *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     actor->unk1D0 = 2;
     actor->xz_scale = arg0->xzScale;
     actor->y_scale = arg0->yScale;
-    actor->unk154 = arg0->xzScale;
-    actor->unk158 = arg0->yScale;
+    actor->targetXzScale = arg0->xzScale;
+    actor->targetYScale = arg0->yScale;
     actor->interaction_state = arg0->interactionState;
     actor->x_position = arg0->x;
     actor->y_position = arg0->y;
@@ -639,10 +639,10 @@ s32 func_15082A44(SpawnRecord *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     actor->unk20F = 0xFF;
     actor->unk_210 = 0xFF;
     actor->unk211 = 0xFF;
-    actor->unk_128 = 0xFF;
+    actor->team = 0xFF;
     actor->old_x_position = actor->x_position;
     actor->old_y_position = actor->y_position;
-    actor->unk1CC = actor->y_position;
+    actor->fallStartY = actor->y_position;
     actor->old_z_position = actor->z_position;
     // RULE-EXCEPTION: redundant condition; the reference tests the flags three times (andi 0x6 at 0x15082D48, andi 0x4 at 0x15082D50, andi 0x2 at 0x15082D58), cf. game_215960.c
     if ((arg0->spawnFlags & 6) || (arg0->spawnFlags & 4) || (arg0->spawnFlags & 2)) {
@@ -656,15 +656,15 @@ s32 func_15082A44(SpawnRecord *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     {
         s32 low;
 
-        if (actor->unk127 != 0xFF) {
-            actor->unk_128 = func_151E5F64(actor->unk127);
+        if (actor->playerIndex != 0xFF) {
+            actor->team = func_151E5F64(actor->playerIndex);
             actor->unk31C->grenade_count = D_800D2130;
             ((GameAEB40NestedState *)actor->unk31C)->unk_1AF = 0x40;
             ((GameAEB40NestedState *)actor->unk31C)->unk_1B0 = -1;
         }
         actor->health = arg0->unk_E & 0xF;
-        actor->unk1E5 = arg0->unk_F;
-        actor->unk1E6 = actor->unk1E5;
+        actor->moveTurnStep = arg0->unk_F;
+        actor->faceTurnStep = actor->moveTurnStep;
         actor->unk221 = 1;
         actor->unk_23C = arg0->unk_1C;
         actor->unk23D = arg0->unk_1D;
@@ -684,11 +684,11 @@ s32 func_15082A44(SpawnRecord *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
         if (actor->unkF8 & 0x800000) {
             D_800C67F0 = 1;
         }
-        actor->unk1E4 = arg0->unk_11;
+        actor->zoneSetId = arg0->unk_11;
         actor->unk_66 = arg0->unk_10;
-        actor->unk_1DD[0] = 0x78;
-        actor->unk_1DD[1] = 0x78;
-        actor->unk_1DD[2] = 0x78;
+        actor->ambientColor[0] = 0x78;
+        actor->ambientColor[1] = 0x78;
+        actor->ambientColor[2] = 0x78;
         actor->unk_1E0[0] = 0xFF;
         actor->unk_1E0[1] = 0xFF;
         actor->unk_1E0[2] = 0xFF;
@@ -714,8 +714,8 @@ s32 func_15082A44(SpawnRecord *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     if (arg0->unk_29) {
         func_15083568((s32)actor, arg0->unk_29, 1.0f, 0);
     }
-    if (actor->unk127 != 0xFF) {
-        actor->health = func_150859AC(actor->unk127, 4);
+    if (actor->playerIndex != 0xFF) {
+        actor->health = func_150859AC(actor->playerIndex, 4);
         actor->unkB2 = D_800D2132;
         func_150829D8(actor);
         func_15083384((struct GameAEB40CommandState *)actor, func_150859AC(index, 1));
@@ -727,7 +727,7 @@ s32 func_15082A44(SpawnRecord *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     }
     actor->unk288 = func_15084CB0(model);
     if (D_800BE616 != 0) {
-        variant = func_151E5F64(actor->unk127);
+        variant = func_151E5F64(actor->playerIndex);
         if (variant >= 4) {
             variant = 3;
         }
@@ -1086,22 +1086,22 @@ s32 func_15083AC8(s32 arg0, s32 arg1, s32 arg2, s32 arg3,
     actor->unk_66 = parent->unk_66;
     // RULE-EXCEPTION: same-value store, the reference stores the cleared flags twice (0x15083BA0 and 0x15083BA4 sb $t0,0x66($s2)); a single `&=` scores 933, the statement written twice 565
     actor->unk_66 = (actor->unk_66 &= ~0x10);
-    actor->unk_1DD[0] = parent->unk_1DD[0];
-    actor->unk_1DD[1] = parent->unk_1DD[1];
-    actor->unk_1DD[2] = parent->unk_1DD[1];
+    actor->ambientColor[0] = parent->ambientColor[0];
+    actor->ambientColor[1] = parent->ambientColor[1];
+    actor->ambientColor[2] = parent->ambientColor[1];
     actor->unk_1E0[0] = parent->unk_1E0[0];
     actor->unk_1E0[1] = parent->unk_1E0[1];
     actor->unk_1E0[2] = parent->unk_1E0[2];
     if (arg6 == 0) {
         actor->xz_scale = 1.0f;
         actor->y_scale = 1.0f;
-        actor->unk154 = 1.0f;
-        actor->unk158 = 1.0f;
+        actor->targetXzScale = 1.0f;
+        actor->targetYScale = 1.0f;
     } else {
         actor->xz_scale = parent->xz_scale;
         actor->y_scale = parent->y_scale;
-        actor->unk154 = parent->unk154;
-        actor->unk158 = parent->unk158;
+        actor->targetXzScale = parent->targetXzScale;
+        actor->targetYScale = parent->targetYScale;
     }
     actor->unk101 = arg6;
     actor->unk_AC = arg5;
@@ -1225,9 +1225,9 @@ s32 func_15084044(struct127 *arg0, s32 arg1) {
 
     parent = arg0->parentIndexPlusOne;
     if (parent != 0) {
-        config = D_800CC2D0[parent - 1].unk144;
+        config = D_800CC2D0[parent - 1].spawnRecord;
     } else {
-        config = arg0->unk144;
+        config = arg0->spawnRecord;
     }
     model = arg0->representationModels[arg1];
     mode = (config != NULL) ? config->unk_10 & 3 : 0;

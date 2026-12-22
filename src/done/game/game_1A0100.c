@@ -67,7 +67,7 @@ void func_15172D80(s32 arg0) {
 void func_15172E7C(struct127 *arg0, s32 arg1, s32 arg2) {
     s32 slot;
 
-    slot = arg0->unk127;
+    slot = arg0->playerIndex;
     if (arg0->health != 0 &&
         (arg0->unk31C == 0 || ((Game1A0100Attachment *)arg0->unk31C)->state <= 0)) {
         if (arg0->camera != 0) {

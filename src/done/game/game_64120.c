@@ -543,11 +543,11 @@ s32 func_15037698(s32 arg0, s32 arg1, s32 arg2, f32 arg3, f32 arg4,
         return 1;
     }
     record = &D_800CC2D0[arg0];
-    if (record->unk1D4 == NULL) {
+    if (record->jointMatrices == NULL) {
         return 0;
     }
-    first = (f32 *)((u8 *)record->unk1D4 + (arg1 << 6));
-    second = (f32 *)((u8 *)record->unk1D4 + (arg2 << 6));
+    first = (f32 *)((u8 *)record->jointMatrices + (arg1 << 6));
+    second = (f32 *)((u8 *)record->jointMatrices + (arg2 << 6));
     first[3] = second[3] = second[7] = second[11] = 0.0f;
     first[7] = first[11] = 0.0f;
     first[15] = second[15] = 1.0f;
@@ -881,10 +881,10 @@ s32 func_150380C0(f32 *output, s32 arg1, s32 arg2, s32 ownerIndex, f32 arg4,
         if (excludedType == D_800CC2D0[index].id) {
             continue;
         }
-        if ((arg8 != 0 || (D_800CC2D0[ownerIndex].unk2F8 & 7) == 4) && D_800CC2D0[index].unk127 == 0xFF) {
+        if ((arg8 != 0 || (D_800CC2D0[ownerIndex].unk2F8 & 7) == 4) && D_800CC2D0[index].playerIndex == 0xFF) {
             continue;
         }
-        if ((D_800CC2D0[ownerIndex].unk2F8 & 7) == 5 && D_800CC2D0[index].unk127 != 0xFF) {
+        if ((D_800CC2D0[ownerIndex].unk2F8 & 7) == 5 && D_800CC2D0[index].playerIndex != 0xFF) {
             continue;
         }
         dx = D_800CC2D0[ownerIndex].x_position - D_800CC2D0[index].x_position;
@@ -1116,8 +1116,8 @@ void func_15038620(s32 arg0, s32 arg1, f32 *arg2, s32 arg3, s32 arg4, s32 arg5, 
         up[1] = -1.0f;
         break;
     }
-    m0 = ((f32 (*)[4][4])record->unk1D4)[arg0];
-    m1 = ((f32 (*)[4][4])record->unk1D4)[arg1];
+    m0 = ((f32 (*)[4][4])record->jointMatrices)[arg0];
+    m1 = ((f32 (*)[4][4])record->jointMatrices)[arg1];
     m1[0][3] = m1[1][3] = m1[2][3] = 0.0f;
     m0[0][3] = m0[1][3] = m0[2][3] = 0.0f;
     m1[3][3] = 1.0f;
@@ -1546,12 +1546,12 @@ void func_1503A08C(struct127 *arg0) {
     if (arg0->id == 0xFF) {
         return;
     }
-    if (arg0->unk1D4 != NULL && D_800D1C90[arg0->id] != NULL) {
+    if (arg0->jointMatrices != NULL && D_800D1C90[arg0->id] != NULL) {
         if (func_1503D774(arg0->id, NULL) != 0) {
             return;
         }
-        // RULE-EXCEPTION: in-place update, v takes unk1D4 and then steps by block; one expression scores 365 (register-only from 0x1503A0CC sll $t6,$v0,2; 0x1503A0F8 lw $v0,0x1D4($s0) loads unk1D4 into $t4)
-        v = (Game64120Motion *)arg0->unk1D4;
+        // RULE-EXCEPTION: in-place update, v takes jointMatrices and then steps by block; one expression scores 365 (register-only from 0x1503A0CC sll $t6,$v0,2; 0x1503A0F8 lw $v0,0x1D4($s0) loads jointMatrices into $t4)
+        v = (Game64120Motion *)arg0->jointMatrices;
         v += D_800D1C90[arg0->id]->unk_26;
         len = D_800D1C90[arg0->id]->unk_3A * arg0->y_scale;
         if (len) {
@@ -1648,7 +1648,7 @@ void func_1503A60C(void) {
     Game64120OutputBlock *temp_v0;
     struct127 *temp_v1;
 
-    temp_v0 = &((Game64120Output *)D_800CC2D0[D_800C3E78].unk1D4)->block;
+    temp_v0 = &((Game64120Output *)D_800CC2D0[D_800C3E78].jointMatrices)->block;
     temp_v1 = &D_800CC2D0[D_800C3E78];
     temp_v0->x = temp_v1->unk_174;
     temp_v0->y = D_800CC2D0[D_800C3E78].y_position;
@@ -1688,7 +1688,7 @@ void func_1503A678(void) {
         scale[1] = 1.0f;
         scale[2] = inverse;
     }
-    motion = ((Game64120Motion *)D_800CC2D0[D_800C3E78].unk1D4) + D_80084404[D_800C3FFA];
+    motion = ((Game64120Motion *)D_800CC2D0[D_800C3E78].jointMatrices) + D_80084404[D_800C3FFA];
     motion->one = 1.0f;
     motion->zero0 = 0.0f;
     motion->zero1 = 0.0f;
@@ -1761,7 +1761,7 @@ void func_1503A830(struct127 *record) {
     s32 targetYawB;
     s32 targetYawA;
 
-    if (record->unk1D4 == NULL) {
+    if (record->jointMatrices == NULL) {
         return;
     }
     D_800C3FE8[0] = D_800C3FD0[0];
@@ -1818,7 +1818,7 @@ void func_1503A830(struct127 *record) {
     if (findTarget) {
         func_150379DC(D_800C3FE8, joint, joint, record - D_800CC2D0, 90.0f, mode, 0);
     }
-    motion = (Game64120Motion *)D_800CC2D0[record - D_800CC2D0].unk1D4 + joint;
+    motion = (Game64120Motion *)D_800CC2D0[record - D_800CC2D0].jointMatrices + joint;
     motion->one = 1.0f;
     motion->zero2 = 0.0f;
     motion->zero1 = 0.0f;
@@ -1900,7 +1900,7 @@ void func_1503A830(struct127 *record) {
         } else if (record->unk276 == 3) {
             // Always true for the u16 unk278; the ROM still compares it with -1 (0x1503AD80, beql at 0x1503AD84).
             if (record->unk278 != -1) {
-                Game64120Motion *target = (Game64120Motion *)record->unk1D4;
+                Game64120Motion *target = (Game64120Motion *)record->jointMatrices;
 
                 if (target != NULL) {
                     target += record->unk278;

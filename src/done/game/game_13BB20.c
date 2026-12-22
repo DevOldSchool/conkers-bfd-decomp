@@ -156,7 +156,7 @@ void func_1510E950(s16 *(**arg0)[3], s16 (*arg1)[3], s16 (*arg2)[3], f32 *arg3, 
     platform = 0;
     D_800DBE60 = 0;
     if (arg12 != NULL) {
-        arg12->unk_19E = 0;
+        arg12->groundTriangleIndex = 0;
     }
     numLayers = 4; // RULE-EXCEPTION: constant local, the ROM homes the bound (sw $t1,0x108($sp) at 0x1510EA70) and reloads it for the loop test
     first = 1;
@@ -288,10 +288,10 @@ void func_1510E950(s16 *(**arg0)[3], s16 (*arg1)[3], s16 (*arg2)[3], f32 *arg3, 
                     base = hit->base;
                     if (layer != 3) {
                         if (arg12 != NULL && base == NULL) {
-                            arg12->unk_19E = hit->tri - D_800DBE3C;
+                            arg12->groundTriangleIndex = hit->tri - D_800DBE3C;
                         }
                     } else if (arg12 != NULL) {
-                        arg12->unk_19E = (s32 (*)[3])hit->tri - D_800C6070[D_800CC2D0[hit->id].id];
+                        arg12->groundTriangleIndex = (s32 (*)[3])hit->tri - D_800C6070[D_800CC2D0[hit->id].id];
                     }
                     if (base == NULL && arg0 != NULL) {
                         *arg0 = hit->tri;
@@ -410,7 +410,7 @@ void func_1510E950(s16 *(**arg0)[3], s16 (*arg1)[3], s16 (*arg2)[3], f32 *arg3, 
         }
     }
     if (arg12 != NULL) {
-        arg12->unk_17C = ceiling;
+        arg12->ceilingY = ceiling;
     }
     D_800DBE58 = ceiling;
 }

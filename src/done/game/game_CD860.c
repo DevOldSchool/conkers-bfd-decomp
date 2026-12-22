@@ -137,7 +137,7 @@ s32 func_150A04D8(s32 arg0, u32 arg1, GameCD860Query *arg2) {
         for (index = 0; index < 25; index++, actor++) {
             if (arg2->value == actor->interaction_state && func_150A29C8(index, arg0) == 0) {
                 if (arg1 == 11) {
-                    return actor->unk13F | 0x2000;
+                    return actor->spawnIndex | 0x2000;
                 }
                 return actor->unique_id;
             }

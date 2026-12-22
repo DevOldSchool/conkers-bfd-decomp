@@ -34,7 +34,7 @@ typedef struct SpawnPoint {
     s16 x;
     s16 y;
     s16 z;
-    u8  pitch;          // 1/256 turns, goes to struct127.unkB8
+    u8  pitch;          // 1/256 turns, goes to struct127.pitch
     u8  heading;        // 1/256 turns
     f32 cameraX;        // first position of the actor's camera
     f32 cameraY;
@@ -667,7 +667,7 @@ typedef struct ModelAnimationState {
 /* Where the shots of one player hit, 0x1C bytes, at D_800D9960: a shot in the same direction reuses the hit. */
 typedef struct ShotImpact {
     s16 yaw;  // the actor's moveAngle less the unk12 of its unk31C
-    s8 pitch;  // the actor's unk1D1
+    s8 pitch;  // the actor's aimPitch
     u8 chance;  // percent chance of a ricochet
     f32 x;
     f32 y;

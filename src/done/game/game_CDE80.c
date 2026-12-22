@@ -129,7 +129,7 @@ void func_150A0D8C(void) {
                             func_15035808(2, actorIndex, zone->unk0, zone->unk_2, zone->unk4, 0.0f, zone->unk_10, zone->unk_6 - edge, zone->unk_6, 255.0f);
                         }
                     } else {
-                        func_15035808(1, actorIndex, actor->x_position, actor->unk180, actor->z_position, 0.0f, 0.0f, 100.0f, 150.0f, 255.0f);
+                        func_15035808(1, actorIndex, actor->x_position, actor->groundY, actor->z_position, 0.0f, 0.0f, 100.0f, 150.0f, 255.0f);
                     }
                 }
             }
@@ -147,7 +147,7 @@ void func_150A104C(struct108 *arg0, struct178 **arg1, s32 arg2) {
     actor.x_position = arg0->position.x;
     actor.y_position = arg0->position.y;
     actor.z_position = arg0->position.z;
-    actor.unk180 = actor.y_position;
+    actor.groundY = actor.y_position;
     actor.old_x_position = arg0->unk304.x;
     actor.old_y_position = arg0->unk304.y;
     actor.old_z_position = arg0->unk304.z;
@@ -237,7 +237,7 @@ void func_150A11C4(struct127 *arg0) {
     s32 word;
 
     best = 1000;
-    slot = arg0->unk127;
+    slot = arg0->playerIndex;
     camera = (GameCDE80Camera *)arg0->camera;
     if (camera == NULL) {
         slot = 0xFF;
@@ -247,11 +247,11 @@ void func_150A11C4(struct127 *arg0) {
     x = arg0->x_position;
     y = arg0->y_position;
     z = arg0->z_position;
-    if (arg0->unk127 != 0xFF) {
-        func_150806A8(arg0->unk127);
+    if (arg0->playerIndex != 0xFF) {
+        func_150806A8(arg0->playerIndex);
     }
     func_150829D8(arg0);
-    arg0->unk120 = -10000;
+    arg0->minWaterY = -10000;
     D_800D3278 = 0;
     slotIndex = arg0 - D_800CC2D0;
     found = 0;
@@ -349,7 +349,7 @@ void func_150A11C4(struct127 *arg0) {
                         arg0->unkF8 &= ~2;
                         break;
                     case 2:
-                        arg0->unk120 = D_800D3098[i].unk_2 + D_800D3098[i].unk_8;
+                        arg0->minWaterY = D_800D3098[i].unk_2 + D_800D3098[i].unk_8;
                         break;
                     case 3:
                         arg0->unkF8 |= 2;
@@ -445,7 +445,7 @@ void func_150A11C4(struct127 *arg0) {
                         func_15172E7C(arg0, zone->unk_17, zone->unk_18.w);
                         if (D_800BE9F0 != D_800D3098[i].unk_17) {
                             arg0->immune = 0xFF;
-                            arg0->unk1CC = arg0->y_position;
+                            arg0->fallStartY = arg0->y_position;
                         }
                     }
                     break;
@@ -501,12 +501,12 @@ s32 func_150A1DA0(struct127 *actor, struct178 *zone, s32 useRadius) {
     y = actor->y_position - zone->unk_2;
     z = actor->z_position - zone->unk4;
     if (useRadius) {
-        margin = actor->unkE4;
+        margin = actor->collisionRadius;
     } else {
         margin = 0;
     }
 
-    if (!(zone->unk_16 & 1) || (s32)actor->y_position - actor->unk180 <= 5.0f) {
+    if (!(zone->unk_16 & 1) || (s32)actor->y_position - actor->groundY <= 5.0f) {
         switch (zone->unk_15 & 3) {
             case 0: /* Cylinder */
                 if (zone->unk_C > 0.01f || zone->unk_10 > 0.01f) {
@@ -847,7 +847,7 @@ s32 func_150A2D84(s32 arg0, s32 arg1) {
     actor.x_position = source->position.x;
     actor.y_position = source->position.y;
     actor.z_position = source->position.z;
-    actor.unk180 = actor.y_position;
+    actor.groundY = actor.y_position;
     actor.old_x_position = source->unk304.x;
     actor.old_y_position = source->unk304.y;
     actor.old_z_position = source->unk304.z;
@@ -917,7 +917,7 @@ s32 func_150A3058(s32 arg0, s16 arg1, s16 arg2, s16 arg3) {
     actor.x_position = (f32)arg1;
     actor.old_x_position = (f32)arg1;
     actor.y_position = (f32)arg2;
-    actor.unk180 = (f32)arg2;
+    actor.groundY = (f32)arg2;
     actor.old_y_position = (f32)arg2;
     actor.z_position = (f32)arg3;
     actor.old_z_position = (f32)arg3;
@@ -938,7 +938,7 @@ struct178 *func_150A3194(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     actor.x_position = (f32)arg2;
     actor.old_x_position = (f32)arg2;
     actor.y_position = (f32)arg3;
-    actor.unk180 = (f32)arg3;
+    actor.groundY = (f32)arg3;
     actor.old_y_position = (f32)arg3;
     actor.z_position = (f32)arg4;
     actor.old_z_position = (f32)arg4;
@@ -962,7 +962,7 @@ s32 func_150A32B4(struct178 *arg0, s32 arg1, s32 arg2, s32 arg3) {
     actor.y_position = (f32)arg2;
     actor.z_position = (f32)arg3;
     actor.old_z_position = (f32)arg3;
-    actor.unk180 = (f32)arg2;
+    actor.groundY = (f32)arg2;
     actor.old_y_position = (f32)arg2;
     actor.old_x_position = (f32)arg1;
     if (func_150A1DA0(&actor, arg0, 0) == 0) {

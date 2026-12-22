@@ -828,7 +828,7 @@ void func_15107A20(struct127 *arg0, s16 arg1, s16 arg2, void *arg3, void *arg4) 
 
     func_1515C244(arg0, sp2C, &sp28, &sp24);
     func_15143794(arg1, arg2, sp28, arg3);
-    *(f32 *)((u8 *)arg3 + 4) *= arg0->unkF0;
+    *(f32 *)((u8 *)arg3 + 4) *= arg0->collisionHeightOverRadius;
     *(f32 *)((u8 *)arg3 + 0) += sp2C[0];
     *(f32 *)((u8 *)arg3 + 4) += sp2C[1];
     *(f32 *)((u8 *)arg3 + 8) += sp2C[2];

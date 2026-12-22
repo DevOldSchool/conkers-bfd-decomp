@@ -763,7 +763,7 @@ void func_15195650(u8 *arg0, s32 arg1, s32 arg2) {
     func_151B09BC(arg0, (u8 *)arg1, 0x3E8, 0xFF, 0);
 }
 void func_15195698(struct127 *arg0, struct127 *arg1, s32 arg2) {
-    if ((arg1->health == 0) && (arg1->unk127 != 0xFF)) {
+    if ((arg1->health == 0) && (arg1->playerIndex != 0xFF)) {
         func_15136C3C(arg1, 1, 1, 1, 1, 0, 0xFF, 1);
         func_15145A50((u8 *)arg1);
         func_1507CD64(arg1, 6);

@@ -314,11 +314,11 @@ s32 func_150C6D90(void *arg0) {
 
     result = 0;
     actor = *(void **)((u8 *)arg0 + 0x18);
-    if (actor->unk1D4) {
+    if (actor->jointMatrices) {
         GameF3BA0Vector anchor = D_800887E0;
 
         func_15143134(anchor.coordinates, position.coordinates,
-                      (s32)actor->unk1D4);
+                      (s32)actor->jointMatrices);
     } else {
         position.coordinates[0] = actor->x_position;
         position.coordinates[1] = actor->y_position;

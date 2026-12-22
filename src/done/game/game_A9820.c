@@ -100,14 +100,14 @@ void func_1507C3E0(struct127 *actor, s16 *heightOut, s16 *widthOut, s16 *depthOu
         height = ((GameA9820Owner *)actor->camera)->field_960;
         width = depth = ((GameA9820Owner *)actor->camera)->field_95C;
     } else if (actor->interaction_state == 4) {
-        height = actor->unkE6 * 6.0f;
-        width = depth = actor->unkE4 * 3.0f;
+        height = actor->collisionHalfHeight * 6.0f;
+        width = depth = actor->collisionRadius * 3.0f;
     } else if (actor->interaction_state == 0x2C) {
         width = depth = 80.0f;
         height = 160.0f;
     } else if (actor->unk5 == 5) {
-        height = actor->unkE6 * 2.0f;
-        width = depth = actor->unkE4;
+        height = actor->collisionHalfHeight * 2.0f;
+        width = depth = actor->collisionRadius;
     } else {
         switch (actor->id) {
         case 0x0:
@@ -199,11 +199,11 @@ void func_1507C3E0(struct127 *actor, s16 *heightOut, s16 *widthOut, s16 *depthOu
             break;
         default:
             scale = FALSE;
-            height = actor->unkE6 * 2.0f;
-            width = depth = actor->unkE4;
+            height = actor->collisionHalfHeight * 2.0f;
+            width = depth = actor->collisionRadius;
             break;
         }
-        if (actor->unk13C > 100 && D_800CC2D0[actor->unk13C - 100].id == 0x13) {
+        if (actor->carriedActor > 100 && D_800CC2D0[actor->carriedActor - 100].id == 0x13) {
             depth += 120.0f * actor->xz_scale;
             height += 100.0f * actor->y_scale;
         }

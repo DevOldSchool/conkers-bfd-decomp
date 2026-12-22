@@ -760,7 +760,7 @@ s32 func_150D4AE0(f32 *arg0, f32 *arg1, struct127 *arg2, s32 arg3) {
     void *sp30[2];
     void *sp28[2];
 
-    if (arg2->unk1D4 != 0) {
+    if (arg2->jointMatrices != 0) {
         sp30[0] = &D_800A09D0;
         sp30[1] = &D_800A09DC;
         sp28[0] = arg0;

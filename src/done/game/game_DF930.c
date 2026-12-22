@@ -15,7 +15,7 @@ void func_150B2494(struct127 *arg0, s32 arg1, s32 arg2) {
     f32 position[3];
 
     position[0] = arg0->x_position;
-    position[1] = arg0->unk180;
+    position[1] = arg0->groundY;
     position[2] = arg0->z_position;
     func_1514C678(position[0], position[1], position[2], 135.0f,
                   0, 0xFF, (func_150ADA20() % 15U) + 0x1B,

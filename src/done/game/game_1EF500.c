@@ -468,7 +468,7 @@ s32 func_151C2E94(struct127 *arg0, struct127 *arg1) {
     if (arg0->id == 0xFF) {
         return 0;
     }
-    if (arg0->unk127 == 0xFF) {
+    if (arg0->playerIndex == 0xFF) {
         return 0;
     }
     return 1;

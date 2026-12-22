@@ -37,7 +37,7 @@ Game58F80Command *func_1502BAD0(Game58F80Command *commands, s32 mode, s16 arg2) 
         if (mode == 6) {
             if (actor->unk5 != 7) continue;
         } else if (mode == 0) {
-            if (!((actor->unk184 >> 9) & 1)) continue;
+            if (!((actor->groundMaterial >> 9) & 1)) continue;
         } else if (mode == 1) {
             if (actor->unk5 == 7 || actor->unk5 == 1) continue;
             if (actor->unk5 == 0 && func_1506196C((u8 *)actor, arg2) < 0xFF) continue;
@@ -241,7 +241,7 @@ void func_1502C1A4(void) {
                 actor->unk123 == 0 && (actor->unk_66 & 0x10) != 0x10 &&
                 actor->unk_160 != 0 && actor->parentIndexPlusOne == 0 &&
                 (D_800C3638 == 0 || D_800C3656[0] != 0 || func_150229E4(actor) != 0) &&
-                (actor->unk88 == 0 || actor->unkCC >= -150)) {
+                (actor->unk88 == 0 || actor->rootOffsetY >= -150)) {
                 index = 0;
                 if (D_80082FA0 >= 0) {
                     do {
@@ -320,7 +320,7 @@ void *func_1502C408(void *arg0, s32 arg1) {
         return arg0;
     }
     alpha = D_800CC2D0[arg1].opacity;
-    scale = D_800CC2D0[arg1].unk122;
+    scale = D_800CC2D0[arg1].spriteSize;
     angle = D_800CC2D0[arg1].spriteFrame;
     if (alpha == 0) {
         return arg0;
@@ -475,7 +475,7 @@ s32 func_1502C974(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     if (func_1506196C((u8 *)(&D_800CC2D0[arg1]), arg2) == 0) {
         return arg0;
     }
-    if (D_800CC2D0[arg1].unk1D4 == 0) {
+    if (D_800CC2D0[arg1].jointMatrices == 0) {
         return arg0;
     }
     if (arg3 != 4 && arg3 != 5 && arg3 != 3) {
@@ -492,14 +492,14 @@ s32 func_1502C974(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     }
     opacity = func_1506196C((u8 *)(&D_800CC2D0[arg1]), arg2);
     if (opacity < 0xFF && D_800CC2D0[arg1].camera != NULL && D_800CC2D0[arg1].camera->unk2C == 0x100 &&
-        arg2 != D_800CC2D0[arg1].unk127) {
+        arg2 != D_800CC2D0[arg1].playerIndex) {
         opacity = 0xFF;
     }
     if (arg3 == 4) {
         opacity = (opacity * D_800DF7C4) >> 8;
         model = D_800DF7C0;
     } else {
-        model = (s32)D_800CC2D0[arg1].unk1D4;
+        model = (s32)D_800CC2D0[arg1].jointMatrices;
     }
     arg0 = (s32)func_1502CCFC((void *)arg0, arg1, (void *)arg2, model, opacity, color, arg3, arg4);
     exceeded = (D_800BEBA4 < (Gfx *)arg0 - D_800BE9C8[D_800BE9C0]) ? 1 : 0;
@@ -887,13 +887,13 @@ void func_1502DB84(f32 *arg0, s32 arg1) {
         // RULE-EXCEPTION: once-used copy, this block-scoped local is the scheduling boundary before 0x1502DBF4..0x1502DBFC (lbu $t4, lw $a2, or $a0); passing the field directly scores 739
         void *node;
 
-        node = D_800CC2D0[arg1].unk144;
+        node = D_800CC2D0[arg1].spawnRecord;
         if (func_1503CF20(model, 0, node, 1, D_800CC2D0[arg1].unk_AC) != 0) {
-            D_800CC2D0[arg1].unk1D4 = 0;
+            D_800CC2D0[arg1].jointMatrices = 0;
             return;
         }
         if (D_800D19A0[model] == 0) {
-            D_800CC2D0[arg1].unk1D4 = 0;
+            D_800CC2D0[arg1].jointMatrices = 0;
             return;
         }
     }
@@ -905,12 +905,12 @@ void func_1502DB84(f32 *arg0, s32 arg1) {
     }
     size = func_1502DB20(model);
     if ((u32)(D_800C3E7C << 6) < (s32)(D_800C3E88 + size) - D_800C3E8C) {
-        D_800CC2D0[arg1].unk1D4 = 0;
+        D_800CC2D0[arg1].jointMatrices = 0;
         return;
     }
     func_1502FD70(&D_800CC2D0[arg1]);
-    D_800CC2D0[arg1].unk1D4 = (struct255 *)D_800C3E88;
-    // RULE-EXCEPTION: block, the boundary keeps the unk1D4 store at 0x1502DCF4 before the reload at 0x1502DCF8; both buffers at function scope score 1260. The ROM does not fix where the block ends: closing it at the end of the function also scores 0
+    D_800CC2D0[arg1].jointMatrices = (struct255 *)D_800C3E88;
+    // RULE-EXCEPTION: block, the boundary keeps the jointMatrices store at 0x1502DCF4 before the reload at 0x1502DCF8; both buffers at function scope score 1260. The ROM does not fix where the block ends: closing it at the end of the function also scores 0
     {
         u8 output[0x320];
         u8 table[0x44];
@@ -931,7 +931,7 @@ void func_1502DB84(f32 *arg0, s32 arg1) {
         func_15033FE0(commands, arg1);
         func_1502D824(NULL, &D_800CC2D0[arg1], (s32)output);
         if (D_800C35EA[0] != 1) {
-            height = D_800CC2D0[arg1].unkCC * D_800CC2D0[arg1].y_scale;
+            height = D_800CC2D0[arg1].rootOffsetY * D_800CC2D0[arg1].y_scale;
         } else {
             height = 0;
         }
@@ -994,11 +994,11 @@ void func_1502DF38(s32 arg0, s32 arg1) {
     actor = (&D_800CC2D0[arg0]);
     if (actor->xz_scale == 0.0f) {
         actor->xz_scale = 0.1f;
-        actor->unk154 = 0.1f;
+        actor->targetXzScale = 0.1f;
     }
     if (actor->y_scale == 0.0f) {
         actor->y_scale = 0.1f;
-        actor->unk158 = 0.1f;
+        actor->targetYScale = 0.1f;
     }
     visible = ((actor->unk_66 & 0x20) == 0x20) ? 0 : 1;
     if (actor->unk31C != NULL && actor->unk31C->unk197 != 0) {
@@ -1032,7 +1032,7 @@ void func_1502DF38(s32 arg0, s32 arg1) {
     if (actor->parentIndexPlusOne != 0 && !(actor->unk101 & 0x10)) {
         s32 index;
         index = actor->parentIndexPlusOne - 1;
-        pose = (f32 (*)[4][4])D_800CC2D0[index].unk1D4;
+        pose = (f32 (*)[4][4])D_800CC2D0[index].jointMatrices;
         if (pose == NULL) {
             return;
         }
@@ -1068,10 +1068,10 @@ void func_1502DF38(s32 arg0, s32 arg1) {
             mtx[3][3] = 1.0f;
         }
     } else {
-        func_150A9B0C(mtx[0], actor->unkB8, actor->yaw, actor->unkC4,
+        func_150A9B0C(mtx[0], actor->pitch, actor->yaw, actor->roll,
                       actor->xz_scale, actor->y_scale, actor->xz_scale);
         if (actor->unk101 & 0x10) {
-            pose = (f32 (*)[4][4])D_800CC2D0[actor->parentIndexPlusOne - 1].unk1D4;
+            pose = (f32 (*)[4][4])D_800CC2D0[actor->parentIndexPlusOne - 1].jointMatrices;
             owner = (&D_800CC2D0[actor->parentIndexPlusOne - 1]);
             if (pose == NULL) {
                 mtx[3][0] = 0;
@@ -1086,16 +1086,16 @@ void func_1502DF38(s32 arg0, s32 arg1) {
         } else {
             owner = actor;
             mtx[3][0] = actor->x_position;
-            mtx[3][1] = actor->y_position + actor->y_scale * actor->unk_C8;
+            mtx[3][1] = actor->y_position + actor->y_scale * actor->modelOffsetY;
             mtx[3][2] = actor->z_position;
         }
         if (owner->unk2D0 != NULL && ((Game58F80Anim *)owner->unk2D0)->unk_28[0] == 0) {
-            mtx[3][1] += owner->unkCC;
+            mtx[3][1] += owner->rootOffsetY;
         }
     }
     if (arg1 != 0) {
-        D_800CC2D0[arg0].unk1D4 = (struct255 *)D_800C3E88;
-        func_10023A10(mtx, D_800CC2D0[arg0].unk1D4, 0x40);
+        D_800CC2D0[arg0].jointMatrices = (struct255 *)D_800C3E88;
+        func_10023A10(mtx, D_800CC2D0[arg0].jointMatrices, 0x40);
         D_800C3E88++;
         D_800C3E7A++;
     } else {
@@ -1146,7 +1146,7 @@ void func_1502E4C4(s32 arg0) {
     if (D_800C3638 != 0 && D_800C3656[0] == 0 && func_150229E4(actor) == 0) {
         return;
     }
-    if (actor->unk127 != 0xFF && !(D_800D2340 & (1 << actor->unk127))) {
+    if (actor->playerIndex != 0xFF && !(D_800D2340 & (1 << actor->playerIndex))) {
         return;
     }
     if ((actor->unk101 & 1) == 1) {
@@ -1162,7 +1162,7 @@ void func_1502E4C4(s32 arg0) {
     slot = &D_800D1C90[type];
     width = (f32)(*slot)->radius * actor->xz_scale;
     offset = (f32)(*slot)->radius * actor->y_scale;
-    limit = (f32)((*slot)->height + actor->unkCC) * actor->y_scale;
+    limit = (f32)((*slot)->height + actor->rootOffsetY) * actor->y_scale;
     actor->unk_270 = width;
     range = actor->drawDistance;
     if (D_800C35EA[0] == 1 && D_800C3660[0] == 0) {
@@ -1174,7 +1174,7 @@ void func_1502E4C4(s32 arg0) {
     } else {
         value = (*slot)->unk_3E;
         if (value == 0) {
-            base = actor->unkE4;
+            base = actor->collisionRadius;
         } else if (value == 1) {
             base = 0.0f;
         } else {
@@ -1498,7 +1498,7 @@ void func_1502F264(s32 arg0) {
     if (actor->parentIndexPlusOne != 0) {
         parent = &D_800CC2D0[actor->parentIndexPlusOne - 1];
         if ((actor->unk101 & 2) != 2) {
-            transform = (f32 (*)[4][4])parent->unk1D4;
+            transform = (f32 (*)[4][4])parent->jointMatrices;
             if (transform == NULL) {
                 actor->x_position = parent->x_position;
                 actor->y_position = parent->y_position;
@@ -1509,7 +1509,7 @@ void func_1502F264(s32 arg0) {
                 actor->y_position = (*transform)[3][1];
                 actor->z_position = (*transform)[3][2];
             }
-            actor->unk180 = parent->unk180;
+            actor->groundY = parent->groundY;
             actor->y_velocity = -4.0f;
             if (!(actor->unk101 & 0x20)) {
                 actor->moveAngle = parent->moveAngle;
@@ -1545,12 +1545,12 @@ void func_1502F3C8(void) {
         if (D_800CC2D0[i].unk274 == 0) {
             continue;
         }
-        D_800CC2D0[i].y_position = D_800CC2D0[i].unk180;
-        func_1502F490(&D_800CC2D0[D_800CC2D0[i].unk274 - 1], &D_800CC2D0[i].x_position, &D_800CC2D0[i].y_position, &D_800CC2D0[i].z_position, D_800CC2D0[i].unk_19E);
-        if (D_800CC2D0[i].y_position < D_800CC2D0[i].unk180) {
-            D_800CC2D0[i].y_position = D_800CC2D0[i].unk180;
+        D_800CC2D0[i].y_position = D_800CC2D0[i].groundY;
+        func_1502F490(&D_800CC2D0[D_800CC2D0[i].unk274 - 1], &D_800CC2D0[i].x_position, &D_800CC2D0[i].y_position, &D_800CC2D0[i].z_position, D_800CC2D0[i].groundTriangleIndex);
+        if (D_800CC2D0[i].y_position < D_800CC2D0[i].groundY) {
+            D_800CC2D0[i].y_position = D_800CC2D0[i].groundY;
         } else {
-            D_800CC2D0[i].unk180 = D_800CC2D0[i].y_position;
+            D_800CC2D0[i].groundY = D_800CC2D0[i].y_position;
         }
     }
 }

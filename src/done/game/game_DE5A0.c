@@ -45,8 +45,8 @@ void func_150B10F0(struct127 *arg0) {
                 D_800CC2E8 = D_800CC2D0[0].y_position - ((temp_fv0_2 - 820.0f) * 0.09f * D_800D1550);
             }
             func_1505A184(temp_v1 - 0x3000, (temp_fv0_2 * 0.045f) + 5.0f, 0.0f, &sp50, &sp4C, &sp48);
-            D_800CC2D0[0].unk164 = sp50;
-            D_800CC2D0[0].unk168 = sp4C;
+            D_800CC2D0[0].extraVelocityX = sp50;
+            D_800CC2D0[0].extraVelocityZ = sp4C;
         }
     }
     func_1505E650((u8 *)arg0, 0, 1.0f, 0.0f, 0.0f, 0.0f, 0);
@@ -65,14 +65,14 @@ void func_150B12FC(struct127 *arg0) {
     original = arg0->moveAngle;
     arg0->unk80 = 0xA;
     {
-        f32 height = (f32)D_800D2104[arg0->unk13F]->y;
+        f32 height = (f32)D_800D2104[arg0->spawnIndex]->y;
 
         func_15058EA4(arg0, height, 1.0f, height, -0.7f, 12.0f, -16.0f);
     }
     func_15056B08((u8 *)arg0);
     original -= arg0->moveAngle;
     delta = original * 6;
-    target = ((f32)delta * 0.00390625f) - arg0->unkC4;
+    target = ((f32)delta * 0.00390625f) - arg0->roll;
     if (target > 6.0f) {
         target = 6.0f;
     } else if (target < -6.0f) {
@@ -82,7 +82,7 @@ void func_150B12FC(struct127 *arg0) {
         f32 current = arg0->unk148;
 
         arg0->unk148 += (target - current) * 0.05f;
-        arg0->unkC4 += arg0->unk148;
+        arg0->roll += arg0->unk148;
     }
     arg0->yaw = (f32)(s16)(arg0->facingAngle + 0x4000) * 0.005493164f;
     func_15059140((u8 *)arg0);
@@ -242,9 +242,9 @@ void func_150B19E0(struct127 *arg0) {
     u8 angle;
 
     target = 0.0f;
-    arg0->unkB0 = 0x19;
+    arg0->floatWeight = 0x19;
     arg0->unkF8 &= ~4;
-    arg0->unk13C = 0;
+    arg0->carriedActor = 0;
     arg0->unkF8 |= 0x80;
     if (arg0->xz_velocity > 1.0f) {
         arg0->unkF8 |= 4;
@@ -259,20 +259,20 @@ void func_150B19E0(struct127 *arg0) {
         arg0->old_x_position = D_800CC2E4;
         arg0->old_z_position = D_800CC2EC;
     }
-    if (arg0->unk13D != 0) {
+    if (arg0->carrierActor != 0) {
         func_150562FC((u8 *)arg0);
-        if ((D_800B86A4[arg0->unk13D * 0x32C] == 0 || (D_800CC250 & 4)) && arg0->unk21C >= 9) {
+        if ((D_800B86A4[arg0->carrierActor * 0x32C] == 0 || (D_800CC250 & 4)) && arg0->unk21C >= 9) {
             target = -20.0f;
         }
     }
-    arg0->unkB8 += (target - arg0->unkB8) * 0.2f;
+    arg0->pitch += (target - arg0->pitch) * 0.2f;
     arg0->yaw = (f32)(s16)(arg0->facingAngle + 0x4000) * 0.005493164f;
     func_15059140((u8 *)arg0);
     func_150597FC((u8 *)arg0);
     target = 0.0f;
     func_1505E650((u8 *)arg0, 0, 1.0f, 0.0f, target, target, 0);
     func_1502178C(arg0, 0, -1);
-    if (arg0->unk13D != 0 && (func_150ADA20() & 0xFF) < 40U) {
+    if (arg0->carrierActor != 0 && (func_150ADA20() & 0xFF) < 40U) {
         cosine = (f32)(func_150ADA20() % 40U);
         radius = arg0->xz_scale * cosine;
         angle = func_150ADA20();

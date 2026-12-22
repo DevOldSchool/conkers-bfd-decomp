@@ -28,9 +28,9 @@ void func_151A0A10(struct127 *arg0, s16 arg1, u8 arg2, s32 arg3) {
         packet.field_0 = arg0->x_position;
         packet.field_8 = arg0->z_position;
         if (D_800C35EA[0] != 1) {
-            packet.field_4 = arg0->unk180;
+            packet.field_4 = arg0->groundY;
             packet.field_10 = 0.0f;
-            temp_v0 = func_1510F8CC(arg0->unk184);
+            temp_v0 = func_1510F8CC(arg0->groundMaterial);
             switch (temp_v0) {
                 default:
                     packet.field_C = 0;

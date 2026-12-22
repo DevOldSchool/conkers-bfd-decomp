@@ -25,7 +25,7 @@ void func_15033FE0(GameCommand *arg0, s32 arg1) {
 
     actor = &D_800CC2D0[arg1];
     cursor = arg0;
-    if (actor->unk1D4 == 0) {
+    if (actor->jointMatrices == 0) {
         arg0->opcode = 0x1000;
         return;
     }
@@ -89,10 +89,10 @@ GameCommand *func_150341BC(GameCommand *arg0, s32 arg1) {
         }
         arg0++;
     }
-    if (actor->unk1D1 != 0) {
+    if (actor->aimPitch != 0) {
         arg0->opcode = 6;
         arg0++;
-        arg0[-1].value = actor->unk1D1 * 0xC8;
+        arg0[-1].value = actor->aimPitch * 0xC8;
     }
     if (D_800CC2D0[D_800C3E78].unk31C != NULL && D_800CC2D0[D_800C3E78].unk31C->unk12 != 0) {
         arg0->opcode = 8;
@@ -106,10 +106,10 @@ GameCommand *func_15034340(GameCommand *arg0, s32 arg1) {
     struct127 *actor;
 
     actor = &D_800CC2D0[arg1];
-    if (actor->unk1D1 != 0) {
+    if (actor->aimPitch != 0) {
         arg0->opcode = 6;
         arg0++;
-        arg0[-1].value = actor->unk1D1 * 0xC8;
+        arg0[-1].value = actor->aimPitch * 0xC8;
     }
     return arg0;
 }
@@ -117,10 +117,10 @@ GameCommand *func_150343B0(GameCommand *arg0, s32 arg1) {
     struct127 *actor;
 
     actor = &D_800CC2D0[arg1];
-    if (actor->unk1D1 != 0) {
+    if (actor->aimPitch != 0) {
         arg0->opcode = 6;
         arg0++;
-        arg0[-1].value = actor->unk1D1 * 0xC8;
+        arg0[-1].value = actor->aimPitch * 0xC8;
     }
     return arg0;
 }

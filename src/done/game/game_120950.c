@@ -68,7 +68,7 @@ void func_150F34F4(struct127 *arg0) {
         D_800CC288 = 0;
     }
     arg0->unkF8 |= 0x40;
-    arg0->unk1CC = arg0->y_position;
+    arg0->fallStartY = arg0->y_position;
     if (arg0->unk103 != 0) {
         arg0->unk103--;
     }
@@ -76,18 +76,18 @@ void func_150F34F4(struct127 *arg0) {
         func_150585F0((u8 *) arg0, 0.25f);
         func_15059140((u8 *) arg0);
         arg0->yaw = ((s16) arg0->facingAngle + 0x4000) * 0.005493164f;
-        if (arg0->unk13C != 0) {
+        if (arg0->carriedActor != 0) {
             s32 slot;
 
-            slot = arg0->unk13C - 100;
+            slot = arg0->carriedActor - 100;
             rider = &D_800CC2D0[slot];
-            rider->unk13D = 0;
+            rider->carrierActor = 0;
             rider->xz_velocity = arg0->xz_velocity;
             rider->unk232 = 0x21;
             rider->unk218 = 0;
             rider->stunned = 0;
             rider->unkF8 &= ~0x400;
-            arg0->unk13C = 0;
+            arg0->carriedActor = 0;
         }
     } else if (arg0->unk102 == 0) {
         arg0->in_water = 0;
@@ -114,12 +114,12 @@ void func_150F34F4(struct127 *arg0) {
                 D_800D1580 = 0xFF010074;
                 func_1506E8D8();
                 func_1505959C(&D_800CC2D0[D_800CC26D - 100], D_800C3E78);
-                arg0->unk13C = D_800CC26D;
+                arg0->carriedActor = D_800CC26D;
                 arg0->unk102 = 1;
             }
             arg0->y_velocity = 23.0f;
         }
-        if (arg0->y_position < arg0->unk118) {
+        if (arg0->y_position < arg0->waterY) {
             arg0->unk102 = 1;
             arg0->unk86 = 1;
             arg0->y_velocity = -6.0f;
@@ -133,7 +133,7 @@ void func_150F34F4(struct127 *arg0) {
         if (D_800CC284->button & 0x10) {
             pitch = 0.0f;
         }
-        if (arg0->unk13C != 0) {
+        if (arg0->carriedActor != 0) {
             if (!(D_800CC284->button & 0x10)) {
                 arg0->y_position -= 16.0f * D_800D1550;
             }
@@ -163,15 +163,15 @@ void func_150F34F4(struct127 *arg0) {
         }
         // RULE-EXCEPTION: reuse, limit holds the stick value before its fabsf clamp (reference 0x150F3AA8 cvt.s.w $f12 shares limit's $f12 at 0x150F3D14); a separate stick local scores 28
         limit = D_800CC284->stick_x;
-        arg0->unkC4 += (limit - arg0->unkC4) * (0.2f * D_800D1550);
-        arg0->moveAngle -= (s16) (arg0->unkC4 * D_800D1550 * 0.04f * ((100.0f - speed) * 0.015f) * 220.0f);
+        arg0->roll += (limit - arg0->roll) * (0.2f * D_800D1550);
+        arg0->moveAngle -= (s16) (arg0->roll * D_800D1550 * 0.04f * ((100.0f - speed) * 0.015f) * 220.0f);
         arg0->unk7E = 0x19;
         func_150599C8((u8 *) arg0, 8, arg0->moveAngle);
         arg0->target_speed = 0.0f;
         // RULE-EXCEPTION: reuse, speed carries the clamped forward speed and then the func_1505A3A8 move factor; a separate move local scores 2913 over the 10 alias baseline
         speed = 0.0f;
         accel = 1.3f;
-        if (arg0->y_position < arg0->unk118) {
+        if (arg0->y_position < arg0->waterY) {
             if (arg0->unk86 == 0) {
                 arg0->unk86 = 1;
                 arg0->xz_velocity = 0.0f;
@@ -201,7 +201,7 @@ void func_150F34F4(struct127 *arg0) {
         func_1505A3A8(arg0->target_speed, arg0, speed, accel, 1);
         arg0->yaw = ((s16) arg0->facingAngle + 0x4000) * 0.005493164f;
         arg0->gravity = pitch * 0.000125f * (200.0f - arg0->xz_velocity);
-        if (arg0->unk13C == 0) {
+        if (arg0->carriedActor == 0) {
             if (arg0->y_velocity > 26.0f) {
                 arg0->y_velocity = 26.0f;
             }
@@ -229,15 +229,15 @@ void func_150F34F4(struct127 *arg0) {
         }
         arg0->in_water = 0xA;
         if (D_800CC284->button & 0x10) {
-            arg0->unkB8 += (D_800CC284->stick_y - arg0->unkB8) * 0.2f;
+            arg0->pitch += (D_800CC284->stick_y - arg0->pitch) * 0.2f;
             arg0->y_velocity = 0.0f;
             arg0->gravity = 0.0f;
         } else {
-            arg0->unkB8 = (arg0->y_velocity - floor) * -2.0f;
-            if (arg0->unkB8 > 40.0f) {
-                arg0->unkB8 = 40.0f;
-            } else if (arg0->unkB8 < -55.0f) {
-                arg0->unkB8 = -55.0f;
+            arg0->pitch = (arg0->y_velocity - floor) * -2.0f;
+            if (arg0->pitch > 40.0f) {
+                arg0->pitch = 40.0f;
+            } else if (arg0->pitch < -55.0f) {
+                arg0->pitch = -55.0f;
             }
         }
         // RULE-EXCEPTION: reuse, speed saves y_velocity in its home (0x150F3EB4 swc1 $fv1,0x68($sp)); a separate local scores 106
@@ -245,34 +245,34 @@ void func_150F34F4(struct127 *arg0) {
         D_800CBDD3 = 1;
         func_15059140((u8 *) arg0);
         D_800CBDD3 = 0;
-        if ((arg0->unk13C != 0) && (arg0->heightAboveGround < 50.0f)) {
+        if ((arg0->carriedActor != 0) && (arg0->heightAboveGround < 50.0f)) {
             floor = 50.0f;
         }
         if (!(D_800CC284->button & 0x10)) {
-            if ((D_800CC26D != 0) && (arg0->unk13C == 0)) {
+            if ((D_800CC26D != 0) && (arg0->carriedActor == 0)) {
                 if (D_800CC2D0[D_800CC26D - 100].heightAboveGround == 0.0f) {
                     arg0->y_position = D_800CC2D0[D_800CC26D - 100].y_position + 70.0f;
                     arg0->y_velocity = 20.0f;
                     func_1505959C(&D_800CC2D0[D_800CC26D - 100], D_800C3E78);
-                    arg0->unk13C = D_800CC26D;
+                    arg0->carriedActor = D_800CC26D;
                     D_800D1580 = 0xFF010074;
                     func_1506E8D8();
                 }
             }
-            if (arg0->unk13C != 0) {
+            if (arg0->carriedActor != 0) {
                 if (arg0->unk25C & 2) {
                     s32 slot;
 
                     arg0->unk25C &= ~2;
-                    slot = arg0->unk13C - 100;
+                    slot = arg0->carriedActor - 100;
                     rider = &D_800CC2D0[slot];
-                    rider->unk13D = 0;
+                    rider->carrierActor = 0;
                     rider->xz_velocity = arg0->xz_velocity;
                     rider->unk232 = 0x21;
                     rider->unk218 = 0;
                     rider->stunned = 0;
                     rider->unkF8 &= ~0x400;
-                    arg0->unk13C = 0;
+                    arg0->carriedActor = 0;
                     arg0->y_velocity = 0.0f;
                     D_800D1580 = 0x76;
                     func_1506E8D8();
@@ -295,8 +295,8 @@ void func_150F34F4(struct127 *arg0) {
         }
         if (arg0->heightAboveGround <= floor) {
             arg0->xz_velocity *= 0.6f;
-            if ((D_800CC284->button & 0x4000) || (arg0->unk86 != 0) || (arg0->unk13C != 0)) {
-                if (arg0->unk13C != 0) {
+            if ((D_800CC284->button & 0x4000) || (arg0->unk86 != 0) || (arg0->carriedActor != 0)) {
+                if (arg0->carriedActor != 0) {
                     if (arg0->y_velocity < -10.0f) {
                         D_800D1580 = 0xFF0100A7;
                         func_1506E5FC();
@@ -307,7 +307,7 @@ void func_150F34F4(struct127 *arg0) {
                     D_800D1580 = 0xFF010072;
                     func_1506E8D8();
                 }
-                if (arg0->unk13C == 0) {
+                if (arg0->carriedActor == 0) {
                     arg0->y_velocity = 20.0f;
                 } else if (arg0->unk86 == 0) {
                     arg0->y_velocity = 38.0f;
@@ -318,13 +318,13 @@ void func_150F34F4(struct127 *arg0) {
                 arg0->y_velocity = speed * -1.0f;
                 arg0->unk102 = 0;
                 arg0->heightAboveGround = 0.1f;
-                arg0->unkB8 = 0.0f;
+                arg0->pitch = 0.0f;
             }
         }
         if (!(D_800CC284->button & 0x10)) {
-            arg0->unkB8 += 20.0f;
+            arg0->pitch += 20.0f;
         } else {
-            arg0->y_velocity = arg0->unkB8 * -0.35f;
+            arg0->y_velocity = arg0->pitch * -0.35f;
         }
         if (arg0->unk86 != 0) {
             arg0->unk83 = 0;
@@ -337,7 +337,7 @@ void func_150F34F4(struct127 *arg0) {
             animSpeed = func_150F34A0((s32) arg0, pitch);
         }
         anim = 0xF;
-        if ((arg0->unkB8 > 40.0f) && (pitch > 20.0f)) {
+        if ((arg0->pitch > 40.0f) && (pitch > 20.0f)) {
             anim = 0x11;
         }
         if ((arg0->xz_velocity < 20.0f) && (arg0->target_speed <= 0.0f) && (pitch == 0.0f)) {
@@ -347,7 +347,7 @@ void func_150F34F4(struct127 *arg0) {
         if (arg0->xz_velocity < 0) {
             anim = 0x1F;
         }
-        if (arg0->unk13C != 0) {
+        if (arg0->carriedActor != 0) {
             anim = 0x17;
             animSpeed += 0.2f;
         }

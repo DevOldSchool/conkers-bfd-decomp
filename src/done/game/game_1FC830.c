@@ -931,7 +931,7 @@ void func_151D0F60(struct127 *arg0, u8 arg1, u8 arg2, s32 arg3) {
 }
 s32 func_151D1074(struct127 *arg0, Vec3f *arg1) {
     arg1->x = arg0->x_position;
-    arg1->y = (arg0->unk180 + 8.0f);
+    arg1->y = (arg0->groundY + 8.0f);
     arg1->z = arg0->z_position;
     return 1;
 }

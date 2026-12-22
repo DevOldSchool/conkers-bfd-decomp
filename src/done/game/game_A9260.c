@@ -148,7 +148,7 @@ void func_1507BDB0(GameA9260Anim *arg0, f32 arg1, struct127 *arg2, s32 arg3) {
         if (changed) {
             func_1506AD30(D_800D154C, arg0->time, 0);
         }
-        arg2->unk_B4 = arg0->time;
+        arg2->animationTime = arg0->time;
     }
 }
 s32 func_150229E4(void *);

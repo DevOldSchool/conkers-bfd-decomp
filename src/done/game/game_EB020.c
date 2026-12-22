@@ -52,8 +52,8 @@ void func_150BDB70(struct127 *arg0) {
     if (D_800BE616 != 0) {
         arg0->unk_66 &= 0xFFDF;
     }
-    if (arg0->unk13C != 0) {
-        struct127 *actor = &D_800CC2D0[arg0->unk13C - 100];
+    if (arg0->carriedActor != 0) {
+        struct127 *actor = &D_800CC2D0[arg0->carriedActor - 100];
 
         if (actor->camera != NULL) {
             arg0->unk_2FC = 1 << actor->camera->unk23D;
@@ -86,8 +86,8 @@ void func_150BDB70(struct127 *arg0) {
                 break;
             }
             other = &D_800CC2D0[i];
-            if ((other->unk127 != 0xFF) && (other->parentIndexPlusOne == 0)) {
-                if ((other->unk31C->unk19B == 0) && (other->unk31C->unk197 == 0) && (other->unk13C == 0)) {
+            if ((other->playerIndex != 0xFF) && (other->parentIndexPlusOne == 0)) {
+                if ((other->unk31C->unk19B == 0) && (other->unk31C->unk197 == 0) && (other->carriedActor == 0)) {
                     arg0->unk124 = i;
                     func_1505327C((u8 *)arg0, 44.0f, 3.2f, sp58, sp50);
                     other->unk31C->unk24 = 0x258;

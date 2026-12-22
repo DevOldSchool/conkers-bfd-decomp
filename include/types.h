@@ -212,7 +212,7 @@ typedef struct {
 
 /*
  * One spawn record, 48 bytes. D_800D20FC holds D_800D2100 of them: five for the players, then bank 0E's list of
- * the current scene. func_15082A44 builds an actor from one and keeps its address in struct127.unk144.
+ * the current scene. func_15082A44 builds an actor from one and keeps its address in struct127.spawnRecord.
  * Evidence: docs/evidence/data-layout/us_spawn_records.md
  */
 typedef struct SpawnRecord {
@@ -405,38 +405,38 @@ struct struct127 {
     u8  unk_A7;
     u8  unkA8;
     u8  unkA9;
-    u8  unkAA;
+    /* 0xAA */ u8  speedPercent;  // percent applied to the wanted speed, 0 leaves it alone
     u8  unkAB;
     u8  unk_AC;
     /* 0xAD */  u8  in_water;
     u8  unkAE;
     u8  padAF;
-    s8  unkB0;
+    /* 0xB0 */ s8  floatWeight;  // percent; below 50 the actor floats, 1.2 lower in the water per point, from 50 it sinks; 0 for no floating
     u8  padB1;
     u16 unkB2;  // (oxygen?)
-    f32 unk_B4;  // animation time
-    f32 unkB8;  // used; pitch
+    /* 0xB4 */ f32 animationTime;  // copy of the time of the actor's animation state
+    /* 0xB8 */ f32 pitch;  // degrees about the model's X axis, positive tips the front down
     f32 unk_BC;
     /* 0xC0 */  f32 target_speed;
-    f32 unkC4;  // roll
-    f32 unk_C8;
-    s16 unkCC;
-    s16 unkCE;
-    u8  unkD0;
+    /* 0xC4 */ f32 roll;  // degrees about the model's Z axis
+    /* 0xC8 */ f32 modelOffsetY;  // the model is drawn this far above y_position, before y_scale
+    /* 0xCC */ s16 rootOffsetY;  // added to the drawn height of the animated root
+    /* 0xCE */ s16 targetRootOffsetY;  // rootOffsetY moves to this by a twelfth of the difference plus 1 per player update
+    /* 0xD0 */ u8  attackMoveIndexPlusOne;  // current entry of the table from func_1505C1A4 (hits on other actors), 0 for none
     s8  padD1;
-    s16 unkD2;  // used; horizontal hit extent
-    s16 unkD4;  // used; vertical hit extent
-    s16 unkD6;  // used; hit centre above y_position
-    s16 unkD8;
-    s16 unkDA;
-    f32 unkDC;    // used
-    f32 unkE0;    // used
-    s16 unkE4;  // used; collision radius
-    s16 unkE6;  // used; collision height
-    s16 unkE8;  // used; collision offset from y_position
+    /* 0xD2 */ s16 hitRadius;  // radius of the volume that hits are tested against
+    /* 0xD4 */ s16 hitHalfHeight;  // half height of the hit volume
+    /* 0xD6 */ s16 hitCenterY;  // centre of the hit volume above y_position
+    /* 0xD8 */ s16 hitSideOffset;  // centre of the hit volume to the actor's right
+    /* 0xDA */ s16 hitForwardOffset;  // centre of the hit volume in front of the actor
+    /* 0xDC */ f32 hitRadiusOverHeight;  // hitRadius / hitHalfHeight, 0 if either was 0 in func_15062B84; some actors store 1.0
+    /* 0xE0 */ f32 hitHeightOverRadius;  // hitHalfHeight / hitRadius, 0 if either was 0 in func_15062B84; some actors store 1.0
+    /* 0xE4 */ s16 collisionRadius;  // 0 turns collision with other actors off; the other actor needs 2 or more
+    /* 0xE6 */ s16 collisionHalfHeight;  // half height of the collision volume
+    /* 0xE8 */ s16 collisionCenterY;  // centre of the collision volume above y_position
     u16 unkEA;
-    f32 unkEC;
-    f32 unkF0;
+    /* 0xEC */ f32 collisionRadiusOverHeight;  // collisionRadius / collisionHalfHeight, 0 if either was 0 in func_15062AC4; some actors store 1.0
+    /* 0xF0 */ f32 collisionHeightOverRadius;  // collisionHalfHeight / collisionRadius, 0 if either was 0 in func_15062AC4; some actors store 1.0
     s32 unkF4;
     s32 unkF8;  // flags
     s32 unkFC;
@@ -445,30 +445,30 @@ struct struct127 {
     u8  unk102;
     u8  unk103;
     /* 0x104 */ u8  stunned; //unk104;
-    u8  unk105;
-    u8  unk106;
+    /* 0x105 */ u8  actionPhase;  // next phase of the action record to play, 0 to 2; 3 when none is left or to cut the action short
+    /* 0x106 */ u8  actionIndex;  // record in the model's action table, from func_1505E7CC; 0 also if none fits
     u8  unk107;
-    u8  unk_108;
+    /* 0x108 */ u8  lastHitActor;  // index of the actor this one hit last, plus 0x80
     u8  unk109;
-    u8  unk_10A;
+    /* 0x10A */ u8  lastHitBy;  // index of the actor that hit this one last, plus 0x80; the owner's index if that actor has one; below 0x80 for none
     u8  unk10B;
     s16 unk10C;
     u8  unk10E;
     u8  unk10F;
     u8  unk_110;
     u8  pad111;
-    u16 unk_112;
-    f32 unk114;
-    f32 unk118;  // surface height, -10000 if none
-    f32 unk11C;
-    s16 unk120;
-    u8  unk122;
+    /* 0x112 */ u16 slideHeading;  // downhill direction, 65536 per turn
+    /* 0x114 */ f32 attackMoveTimeLeft;  // the attack move ends below 0; 254 or more does not run out
+    /* 0x118 */ f32 waterY;  // height of the water here, or of the ground if that has material type 8; 10000 below a surface of type 8; -10000 if none
+    /* 0x11C */ f32 previousWaterY;  // waterY of the update before
+    /* 0x120 */ s16 minWaterY;  // waterY is raised to at least this, set by a zone; -10000 if none
+    /* 0x122 */ u8  spriteSize;  // size of a sprite actor
     u8  unk123;
     u8  unk124;  // owner
     /* 0x125 */ u8  immune; // used
-    u8  unk_126;
-    u8  unk127;  // player slot, 0xFF if none
-    u8  unk_128;  // team
+    /* 0x126 */ u8  homingTarget;  // index of the actor that a homing actor steers to
+    /* 0x127 */ u8  playerIndex;  // 0xFF if not a player
+    /* 0x128 */ u8  team;  // 0xFF if none
     u8  pad129[0x3];
     u32 pad12C;
     u32 pad130;
@@ -480,32 +480,32 @@ struct struct127 {
     u8  unk_139;
     u8  unk_13A;
     u8  unk_13B;
-    u8  unk13C; // used
-    u8  unk13D;
-    u8  unk13E;
-    u8  unk13F;  // used; own index in the actor table
+    /* 0x13C */ u8  carriedActor;  // index + 100 of the actor this one carries or of its rider, 0 if none
+    /* 0x13D */ u8  carrierActor;  // index + 100 of the actor that carries this one, 0 if none or if it rides; scripts can store values below 100
+    /* 0x13E */ u8  yawFromCarrier;  // facingAngle less the carrier's, 256 per turn
+    /* 0x13F */ u8  spawnIndex;  // index of its record in D_800D20FC and of its path in D_800D2104, 0xFF if none; equals the index in D_800CC2D0 only for players
     u8  unk140;
     u8  pad141[0x3];
-    SpawnRecord *unk144; // used
+    /* 0x144 */ SpawnRecord *spawnRecord;
     f32 unk148;
     /* 0x14C */ f32 xz_scale;
     /* 0x150 */ f32 y_scale;
-    f32 unk154;
-    f32 unk158;
-    f32 unk15C;
+    /* 0x154 */ f32 targetXzScale;  // xz_scale moves to this by scaleStep
+    /* 0x158 */ f32 targetYScale;  // y_scale moves to this by scaleStep
+    /* 0x15C */ f32 scaleStep;  // largest change of either scale per update
     u16 unk_160;
     u8  unk_162;
     u8  pad163;
-    f32 unk164;  // x tilt
-    f32 unk168;  // z tilt
-    f32 unk16C;
-    f32 unk170;
+    /* 0x164 */ f32 extraVelocityX;  // added to the movement (xz_velocity counts half); eased to a push down the slope, 0 on flat ground
+    /* 0x168 */ f32 extraVelocityZ;  // as extraVelocityX
+    /* 0x16C */ f32 extraVelocity2X;  // second push, added like extraVelocityX; loses 15% per player update, no slope part
+    /* 0x170 */ f32 extraVelocity2Z;  // as extraVelocity2X
     f32 unk_174;
     f32 unk_178;
-    f32 unk_17C;  // ceiling height
-    f32 unk180;  // ground height
-    u32 unk184;
-    void *unk_188;  // surface
+    /* 0x17C */ f32 ceilingY;  // lowest downward-facing surface above the actor, 20000 if none
+    /* 0x180 */ f32 groundY;  // height of the ground below the actor, -10000 if none
+    /* 0x184 */ u32 groundMaterial;  // material word of the ground triangle; the low five bits are the type
+    /* 0x188 */ void *groundTriangle;  // collision triangle below the actor; NULL when its corners were copied to unk18C, as func_1510E950 always does for actors
     f32 unk18C; // used
     u32 pad190;
     u8  pad194;
@@ -517,9 +517,9 @@ struct struct127 {
     u8  pad19A;
     u8  pad19B;
     u8  pad19C[0x2];
-    u16 unk_19E;  // triangle index
+    /* 0x19E */ u16 groundTriangleIndex;  // index of the ground triangle in the level's list, or in the list of the model stood on for layer 3
     u16 unk_1A0;
-    u16 unk_1A2;
+    /* 0x1A2 */ u16 groundLayer;  // collision layer the ground was found on, 0 to 3
     s16 unk_1A4;
     s16 unk1A6;
     s16 unk_1A8;
@@ -539,24 +539,24 @@ struct struct127 {
     /* 0x1C9 */ u8  representationOverride;  // 0 for automatic, else entry + 1; 0xFF asks for a reset
     /* 0x1CA */ u8  health;
     u8  unk1CB;
-    f32 unk1CC;
+    /* 0x1CC */ f32 fallStartY;  // height that falls are measured from; 70000 or 1000000 forces a long fall, -100000 prevents one
     s8  unk1D0;
-    s8  unk1D1;
+    /* 0x1D1 */ s8  aimPitch;  // 200/65536 turn per unit, positive is down
     u16 pad1D2;
-    struct255 *unk1D4;  // joint matrices
+    /* 0x1D4 */ struct255 *jointMatrices;  // one 4x4 matrix per joint, NULL while not drawn
     u32 pad1D8;
     u8  pad1DC;
-    u8  unk_1DD[3];
+    /* 0x1DD */ u8  ambientColor[3];  // red, green, blue; ambient light of the last draw, smoothed over time
     u8  unk_1E0[3];
     u8  pad1E3;
-    u8  unk1E4;
-    u8  unk1E5;
-    u8  unk1E6;
-    u8  unk1E7;
-    u8  unk1E8;
+    /* 0x1E4 */ u8  zoneSetId;  // id of the ZoneSet in D_800D18B0 whose pillars limit x and z, 0 for none
+    /* 0x1E5 */ u8  moveTurnStep;  // largest turn of moveAngle per update, 256 per turn
+    /* 0x1E6 */ u8  faceTurnStep;  // largest turn of facingAngle per update, 256 per turn
+    /* 0x1E7 */ u8  moveTurnStepLow;  // low byte of moveTurnStep
+    /* 0x1E8 */ u8  faceTurnStepLow;  // low byte of faceTurnStep; func_150599C8 adds it to any step it is given
     u8  pad1E9;
-    u16 unk1EA;
-    u16 unk1EC;
+    /* 0x1EA */ u16 maxTurnStepChange;  // how far a turn step may differ from the last one, 65536 per turn; 0 for no limit
+    /* 0x1EC */ u16 lastTurnStep;  // last signed turn of moveAngle, 65536 per turn
     u8  pad1EE[0x2];
     u32 pad1F0;
     f32 unk1F4;
@@ -1232,7 +1232,7 @@ typedef struct PlacedObject {
     u8  viewAlpha[4];
     u8  unk_8F;
     u16 range;  // draw distance, 0 for the default
-    u8  unk_92;  // 0 ignores contacts by actors whose unk127 is 0xFF
+    u8  unk_92;  // 0 ignores contacts by actors whose playerIndex is 0xFF
     u8  unk_93;
     void *unk_94;  // made by func_1510D970
     s32 unk_98;

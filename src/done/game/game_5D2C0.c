@@ -289,7 +289,7 @@ void func_15030468(void) {
                 continue;
             }
             if (node->matrices != NULL || node->model != NULL) {
-                if (object->unk1D4 != NULL) {
+                if (object->jointMatrices != NULL) {
                     if (node->parentId) {
                         parent = func_1503195C(object, node->parentId, 0);
                         if (parent == NULL) {
@@ -312,7 +312,7 @@ void func_15030468(void) {
                             func_151EFEB8(local, offset);
                         }
                     } else {
-                        matrix = ((f32 (*)[16])object->unk1D4)[node->joint];
+                        matrix = ((f32 (*)[16])object->jointMatrices)[node->joint];
                     }
                     if (node->matrices != NULL) {
                         // RULE-EXCEPTION: in-place update, dest takes matrices and then adds the buffer offset (0x150306B4 addu $s5,$v1,$t3); one expression scores 4593 and moves dest out of $s5
@@ -556,7 +556,7 @@ s32 func_15030E08(s32 arg0, s32 arg1, s32 arg2) {
             continue;
         }
         temp_v0 = func_15083E90(var_s0->actorId);
-        if ((temp_v0 == 0) || (temp_v0->unk1D4 == 0) || (temp_v1 = 1 << arg1, (temp_v1 == (temp_v0->hiddenViews & temp_v1)))) {
+        if ((temp_v0 == 0) || (temp_v0->jointMatrices == 0) || (temp_v1 = 1 << arg1, (temp_v1 == (temp_v0->hiddenViews & temp_v1)))) {
             var_s0 = temp_s2;
             continue;
         }
@@ -588,7 +588,7 @@ s32 func_15030F94(s32 arg0, struct127 *arg1, s32 arg2, s32 arg3) {
     ActorAttachment *temp_s1;
     ActorAttachment *var_s0;
 
-    if ((arg1 == 0) || (arg1->unk1D4 == 0) || (arg1->unique_id == 0)) {
+    if ((arg1 == 0) || (arg1->jointMatrices == 0) || (arg1->unique_id == 0)) {
         return arg0;
     }
     var_s0 = D_800C3EE0;
@@ -614,7 +614,7 @@ s32 func_15031070(ActorAttachment *arg0, struct127 *arg1, s32 *arg2, s32 *arg3) 
         *arg3 = (s32)arg0->model->parentMatrix[D_800BE9C0];
     } else if (arg0->matrices != 0) {
         *arg2 = (s32)arg0->matrices + (D_800BE9C0 << 6);
-        *arg3 = (s32)arg1->unk1D4 + (arg0->joint << 6);
+        *arg3 = (s32)arg1->jointMatrices + (arg0->joint << 6);
     } else if (arg0->parentId) {
         ActorAttachment *object = func_1503195C(arg1, arg0->parentId, 0);
 
@@ -626,7 +626,7 @@ s32 func_15031070(ActorAttachment *arg0, struct127 *arg1, s32 *arg2, s32 *arg3) 
         }
         *arg2 += arg0->parentJoint << 6;
     } else {
-        *arg2 = (s32)arg1->unk1D4;
+        *arg2 = (s32)arg1->jointMatrices;
         *arg2 += arg0->joint << 6;
         *arg3 = *arg2;
     }
@@ -715,7 +715,7 @@ s32 func_150311C4(Game5D2C0Command *dl, ActorAttachment *arg1, struct127 *arg2, 
             if (arg2->unk5 != 5 && arg2->unk301[1] != 0 && (arg2->unk_66 & 0xC) && !created) {
                 dl = (Game5D2C0Command *)func_1515E544((u32 *)dl, (s32)arg2->unk_304[arg3], arg2->unk301[0], arg2->unk301[1], (s32)arg2->unk_314 + D_800BE9C0 * 8);
             } else {
-                dl = (Game5D2C0Command *)func_1515D914((s32)dl, arg3, (s32)arg2->x_position, (s32)arg2->y_position, (s32)arg2->z_position, arg2->unk184, (s32)arg2->unk_304[arg3], arg2->unk301[0], (s32)arg2->unk_314 + D_800BE9C0 * 8, &arg2->unk301[1], 2, (s32)(arg2->unk_1DD), flags, (s32)D_800D9E28);
+                dl = (Game5D2C0Command *)func_1515D914((s32)dl, arg3, (s32)arg2->x_position, (s32)arg2->y_position, (s32)arg2->z_position, arg2->groundMaterial, (s32)arg2->unk_304[arg3], arg2->unk301[0], (s32)arg2->unk_314 + D_800BE9C0 * 8, &arg2->unk301[1], 2, (s32)(arg2->ambientColor), flags, (s32)D_800D9E28);
             }
         }
     }
@@ -2284,7 +2284,7 @@ s32 func_15033328(ActorAttachment *arg0, struct127 *arg1) {
     if (D_800C35EA[0] == 1) {
         return 0;
     }
-    if ((arg1->in_water == 0) && (arg1->unk118 < arg1->unk180)) {
+    if ((arg1->in_water == 0) && (arg1->waterY < arg1->groundY)) {
         if (arg0->unk_38 > D_800BE9E4) {
             arg0->unk_38 = (s32) (arg0->unk_38 - D_800BE9E4);
             return 0;
@@ -2308,7 +2308,7 @@ s32 func_150333A8(ActorAttachment *arg0, struct127 *arg1) {
         }
         return 1;
     }
-    if ((D_80097B68 != arg1->unk118) && (arg1->y_position < (arg1->unk118 + 300.0f))) {
+    if ((D_80097B68 != arg1->waterY) && (arg1->y_position < (arg1->waterY + 300.0f))) {
         arg0->opacity = 0;
     } else {
         arg0->opacity = 0xFF;

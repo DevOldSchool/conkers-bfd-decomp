@@ -95,7 +95,7 @@ s32 func_151BECB8(Game1EBFD0Owner *arg0) {
                 length = func_15143E64(delta);
                 distance = length - radius;
                 if (distance < 43.0f) {
-                    func_15085710(actor->unk127, 3, event->value);
+                    func_15085710(actor->playerIndex, 3, event->value);
                     func_10010F30(0x511, 0x7D00, 0x40, 0, 0);
                     ready = 0;
                     func_151BF340(arg0->group, arg0->category);
@@ -124,7 +124,7 @@ s32 func_151BECB8(Game1EBFD0Owner *arg0) {
     return ready;
 }
 s32 func_151BEE94(struct127 *arg0) {
-    if (arg0->unk127 == 0xFF) {
+    if (arg0->playerIndex == 0xFF) {
         return 0;
     }
     if (arg0->interaction_state == 0) {

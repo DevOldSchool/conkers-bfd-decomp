@@ -219,7 +219,7 @@ void func_15035808(s32 mode, s32 index, f32 x, f32 y, f32 z, f32 pitch, f32 yaw,
         return;
     }
     actor = D_800CC2D0 + index;
-    if (actor->unk1D4 == NULL || (actor->hiddenViews & 15) == 15) {
+    if (actor->jointMatrices == NULL || (actor->hiddenViews & 15) == 15) {
         return;
     }
 
@@ -262,7 +262,7 @@ void func_15035808(s32 mode, s32 index, f32 x, f32 y, f32 z, f32 pitch, f32 yaw,
     entry->fieldB = 0;
     /* Read the ID from the table for both the actor and its attachments. */
     entry->actorId = (D_800CC2D0 + index)->unique_id;
-    matrix = (s32)actor->unk1D4;
+    matrix = (s32)actor->jointMatrices;
     dest = (void *)entry->word;
     func_15034F30((u8 *)actor, (u8 *)entry, mode, (void *)matrix, dest,
                   bones, x, y, z, pitch, yaw,
@@ -403,11 +403,11 @@ void func_15036148(void) {
         for (index = 0; index != 25; index++) {
             actor = &D_800CC2D0[index];
             if (actor->interaction_state != 0 && (actor->unk5 == 0 || actor->unk5 == 1)) {
-                if (actor->unk118 != -10000.0f && actor->unk118 < actor->y_position &&
-                    actor->unk180 < actor->unk118 && actor->heightAboveGround > 5.0f) {
+                if (actor->waterY != -10000.0f && actor->waterY < actor->y_position &&
+                    actor->groundY < actor->waterY && actor->heightAboveGround > 5.0f) {
                     func_1507C3E0(actor, &height, &output1, &output2);
-                    if ((f32)height < actor->unk118 - actor->unk180) {
-                        func_15035808(1, index, actor->x_position, actor->unk118,
+                    if ((f32)height < actor->waterY - actor->groundY) {
+                        func_15035808(1, index, actor->x_position, actor->waterY,
                                        actor->z_position, 0.0f, 0.0f, 100.0f,
                                        150.0f, 127.0f);
                     }

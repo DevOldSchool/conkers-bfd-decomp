@@ -874,8 +874,8 @@ void func_1501EA18(s32 arg0) {
     actor = D_800CC2D0; do {
         if (actor->interaction_state != 0 && func_150229E4(actor) != 0) {
             actor->unk_A4 = 0;
-            actor->unkB8 = 0.0f;
-            actor->unkC4 = 0.0f;
+            actor->pitch = 0.0f;
+            actor->roll = 0.0f;
         }
         actor++;
     } while (actor != &D_800D121C);
@@ -2501,23 +2501,23 @@ void func_150235DC(s32 arg0) {
                 temp_a0->field0 = 0.0f;
             }
             temp_v0->unk_54 = 0.0f;
-            temp_v0->unkCC = 0;
-            temp_v0->unkD0 = 0;
-            if ((D_80096A1C != temp_v0->unk118) && (temp_v0->y_position < temp_v0->unk118)) {
+            temp_v0->rootOffsetY = 0;
+            temp_v0->attackMoveIndexPlusOne = 0;
+            if ((D_80096A1C != temp_v0->waterY) && (temp_v0->y_position < temp_v0->waterY)) {
                 temp_v0->in_water = 1;
                 temp_v0->y_velocity = 0.0f;
                 temp_v0->gravity = 0.0f;
-                if (((temp_v0->unk118 - 50.0f) < (f32)temp_v0->unk1A6) || (((Game49D30Inner235DC *)temp_v0->unk31C)->field20 & 1)) {
+                if (((temp_v0->waterY - 50.0f) < (f32)temp_v0->unk1A6) || (((Game49D30Inner235DC *)temp_v0->unk31C)->field20 & 1)) {
                     temp_v0->unkB2 = 0;
                     func_1508F060(temp_a0, (u8 *)D_800CC2D0);
                 }
             } else {
-                temp_fv0_2 = temp_v0->unk180;
+                temp_fv0_2 = temp_v0->groundY;
                 temp_v0->in_water = 0;
                 temp_v0->unkB2 = 0;
                 temp_v0->y_velocity = -4.0f;
                 temp_v0->y_position = temp_fv0_2;
-                temp_v0->unk1CC = temp_fv0_2;
+                temp_v0->fallStartY = temp_fv0_2;
                 temp_v0->gravity = 5.0f;
             }
             temp_v0->unk81 = 0;
@@ -2525,7 +2525,7 @@ void func_150235DC(s32 arg0) {
             temp_v0->disable_run = 0;
             temp_v0->disable_jump = 0;
             temp_v0->stunned = 0;
-            temp_v0->heightAboveGround = temp_v0->y_position - temp_v0->unk180;
+            temp_v0->heightAboveGround = temp_v0->y_position - temp_v0->groundY;
             D_800D154C = temp_v0;
             func_1507F640();
             ((Game49D30Inner235DC *)temp_v0->unk31C)->field23 = 0;

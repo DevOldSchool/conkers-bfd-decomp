@@ -419,7 +419,7 @@ s32 func_15160E30(Light60E30Object *arg0) {
     if (entity->unique_id != payload->object_value) {
         return 0;
     }
-    if (entity->unk1D4 != NULL && (payload->flags & 1) && (entity->hiddenViews & 0xF) != 0xF) {
+    if (entity->jointMatrices != NULL && (payload->flags & 1) && (entity->hiddenViews & 0xF) != 0xF) {
         Vec3f second;
         Vec3f first;
         LightRayHit hit;
@@ -432,7 +432,7 @@ s32 func_15160E30(Light60E30Object *arg0) {
             inputs[1] = (f32 *)&payload->other_vector;
             outputs[0] = &second.x;
             outputs[1] = &first.x;
-            func_15145EA4(inputs, outputs, (s32)entity->unk1D4 + (payload->arg1 << 6), 2);
+            func_15145EA4(inputs, outputs, (s32)entity->jointMatrices + (payload->arg1 << 6), 2);
         }
         first.x -= second.x;
         first.y -= second.y;

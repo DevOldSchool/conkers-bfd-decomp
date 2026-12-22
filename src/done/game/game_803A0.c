@@ -20,7 +20,7 @@ void func_15052F58(s32 arg0, s32 arg1) {
     struct127 *temp_v0;
 
     temp_v0 = &D_800CC2D0[arg0];
-    temp_v0->unk13C = 0;
+    temp_v0->carriedActor = 0;
     temp_v0->unk218 = 0;
     temp_v0->unk232 = arg1;
 }
@@ -47,12 +47,12 @@ s32 func_15052F9C(struct127 *arg0, f32 arg1, s32 arg2, s32 arg3, s32 arg4,
     }
     actor = &D_800CC2D0[arg0->unk124];
     if (arg8 != 0 || (actor->y_position < arg0->y_position + arg1 * arg0->y_scale && actor->y_velocity < 0.0f)) {
-        arg0->unk13C = arg0->unk124 + 100;
+        arg0->carriedActor = arg0->unk124 + 100;
         if (arg9 != 0) {
             D_800D1580 = arg9;
             func_1506E5FC();
         }
-        actor->unk1CC = actor->y_position;
+        actor->fallStartY = actor->y_position;
         actor->moveAngle = arg0->facingAngle;
         actor->unk31C->unk30 = 0;
         if (arg0->interaction_state == 0x20) {

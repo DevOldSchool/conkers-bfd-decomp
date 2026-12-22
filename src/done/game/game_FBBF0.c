@@ -36,7 +36,7 @@ void func_150CE740(struct127 *arg0) {
     if (arg0->id == 0x21) {
         var_t0 = 1;
     }
-    if ((arg0->unk13C != 0) || (D_800BE616 != 0)) {
+    if ((arg0->carriedActor != 0) || (D_800BE616 != 0)) {
         s8 var_v1;
 
         var_a1 = 0;
@@ -47,7 +47,7 @@ void func_150CE740(struct127 *arg0) {
                 D_800CC288 = D_800BE710[D_800C3E78];
             }
         } else {
-            D_800CC288 = D_800BE648[arg0->unk13C];
+            D_800CC288 = D_800BE648[arg0->carriedActor];
         }
         if ((D_800CC288 & 0x8000) && (arg0->disable_jump == 0) && (arg0->heightAboveGround == 0.0f)) {
             var_a1 = 1;
@@ -105,8 +105,8 @@ void func_150CE740(struct127 *arg0) {
                     if (arg0->xz_velocity < 35.0f) {
                         var_v1 = 4;
                     }
-                    arg0->unk1E6 = var_v1;
-                    arg0->unk1E5 = var_v1;
+                    arg0->faceTurnStep = var_v1;
+                    arg0->moveTurnStep = var_v1;
                     if (((((s32)(arg0->moveAngle - arg0->targetAngle) >> 8) - 0x50) & 0xFF) < 0x60) {
                         if (arg0->xz_velocity > 35.0f) {
                             arg0->unk232 = 4;
@@ -148,11 +148,11 @@ void func_150CE740(struct127 *arg0) {
         if (var_a0 < -0x3000) {
             var_a0 = -0x3000;
         }
-        if ((var_t0) && (arg0->unk13C == 0)) {
+        if ((var_t0) && (arg0->carriedActor == 0)) {
             var_a0 >>= 1;
         }
     }
-    arg0->unkC4 += ((var_a0 * D_800A0824) - arg0->unkC4) * D_800A0828;
+    arg0->roll += ((var_a0 * D_800A0824) - arg0->roll) * D_800A0828;
     if (var_t0) {
         arg0->unk2E4.w += ((s16)((sp40 - arg0->facingAngle) * 4) - (s16)arg0->unk2E4.w) / 8;
         arg0->unk2E8 += (-var_a0 - arg0->unk2E8) / 8;

@@ -43,7 +43,7 @@ void func_150F1A00(void *);
 void func_15036310(s32, s32, s32, s32);
 
 void func_150345E4(s32 arg0) {
-    if (D_800CC2D0[arg0].unk1D4 != 0) {
+    if (D_800CC2D0[arg0].jointMatrices != 0) {
         if (D_800CC2D0[arg0].interaction_state == 1 || D_800CC2D0[arg0].unk5 == 7) {
             func_1503453C(arg0);
         }
@@ -79,9 +79,9 @@ void func_15034728(struct127 *arg0) {
     Game61950Matrix *matrices;
     u8 *matrix;
 
-    if (arg0->unk1D4 != 0 && arg0->hiddenJoints != 0) {
+    if (arg0->jointMatrices != 0 && arg0->hiddenJoints != 0) {
         count = func_1502DB20(arg0->id) - 1;
-        matrices = (Game61950Matrix *)arg0->unk1D4;
+        matrices = (Game61950Matrix *)arg0->jointMatrices;
         i = 31;
         if (count < 31) {
             i = count;

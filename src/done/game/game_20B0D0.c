@@ -3204,7 +3204,7 @@ s32 func_151E565C(void) {
         totals[i] = 0;
     }
     for (i = 0; i < D_8008FD8C; i++) {
-        team = D_800CC2D0[i].unk_128;
+        team = D_800CC2D0[i].team;
         totals[team] += D_8008FDD4->scores[i];
         totals[team + 4] += func_150859AC(i, 3) * 6 + func_150859AC(i, 4);
         totals[team + 8] = func_150859AC(team, 6);
@@ -3275,7 +3275,7 @@ s32 func_151E565C(void) {
     j = 0;
     for (i = 0; i < D_8008FD8C; i++) {
         if (D_80087270[i] != 10) {
-            team = D_800CC2D0[i].unk_128;
+            team = D_800CC2D0[i].team;
             if (!(D_800D18A0 & (1 << i))) {
                 mask |= 1 << team;
             }

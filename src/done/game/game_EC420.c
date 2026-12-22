@@ -500,7 +500,7 @@ void func_150BFFE0(struct127 *arg0) {
     GameEC420Spawn spawn;
 
     position[0] = arg0->x_position;
-    position[1] = arg0->unk180 + 70.0f;
+    position[1] = arg0->groundY + 70.0f;
     position[2] = arg0->z_position;
     func_15136C3C(arg0, 0, 0, 1, 0, 0, 0xFF, 1);
     spawn.field00 = 0x11;

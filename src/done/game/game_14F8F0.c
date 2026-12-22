@@ -98,7 +98,7 @@ void func_15122440(Game14F8F0Actor *arg0) {
     } else if (arg0->owner->health == 0) {
         pitch = 0.0f;
     } else {
-        pitch = (arg0->owner->unk102 ? 10.0f : 0.0f) + arg0->owner->unkB8;
+        pitch = (arg0->owner->unk102 ? 10.0f : 0.0f) + arg0->owner->pitch;
     }
     if (arg0->owner->unk102) {
         pitch *= 0.5f;

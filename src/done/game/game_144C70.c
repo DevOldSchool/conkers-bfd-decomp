@@ -400,7 +400,7 @@ void func_15117F3C(Game144C70MotionState *arg0) {
             }
             top = actor->y_position;
             if (top + 40.0f < pos[1]) {
-                dy = top + actor->unkE6 - pos[1];
+                dy = top + actor->collisionHalfHeight - pos[1];
                 dz = actor->z_position - pos[2];
                 dist = dz * dz;
                 dist += (actor->x_position - pos[0]) * (actor->x_position - pos[0]) + dy * dy;

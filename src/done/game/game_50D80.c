@@ -989,13 +989,13 @@ s32 func_1502460C(Game50D80Record *record, s32 arg1, s32 arg2, s32 arg3, s32 arg
                 func_15052F9C(actor, 156.0f, 0x19, 4, 0, 0xF, 0xFF, 0, 1, 0);
             }
         } else if (record->value == 0x71) {
-            D_800CC2D0[0].unkCC = 0;
+            D_800CC2D0[0].rootOffsetY = 0;
             ((Game50D80ActorLink *)D_800CC2D0[0].unk31C)->unk_4E = 0;
             D_800CC2D0[0].parentIndexPlusOne = 0;
             ((Game50D80ActorLink *)D_800CC2D0[0].unk31C)->unk_27 = 0;
             D_800CC2D0[0].unkF8 &= ~0x01000000;
             if (actor != NULL) {
-                actor->unk13C = 0;
+                actor->carriedActor = 0;
             }
         } else if (record->value == 0x37) {
             s32 time;
@@ -1094,7 +1094,7 @@ s32 func_1502460C(Game50D80Record *record, s32 arg1, s32 arg2, s32 arg3, s32 arg
                     actor->unkA9 = 0;
                 } else if (record->field4 == 3) {
                     D_800C3E78 = actor - D_800CC2D0;
-                    D_800CC2D0[0].unk13C = D_800C3E78 + 100;
+                    D_800CC2D0[0].carriedActor = D_800C3E78 + 100;
                     D_800CC2D0[0].xz_velocity = 0.0f;
                     ((Game50D80ActorLink *)D_800CC2D0[0].unk31C)->unk_18 = 0;
                     func_1505959C(actor, 0, &D_800C3E78);
@@ -1129,7 +1129,7 @@ s32 func_1502460C(Game50D80Record *record, s32 arg1, s32 arg2, s32 arg3, s32 arg
             D_800C3C8C = 1;
         } else if (record->value == 0x72) {
             if (actor != NULL) {
-                actor->unk_C8 = D_800D1C90[actor->id]->unk_06;
+                actor->modelOffsetY = D_800D1C90[actor->id]->unk_06;
             }
         } else if (record->value == 0x78) {
             D_800C3C8D = 1;
@@ -2139,7 +2139,7 @@ s32 func_150265CC(Game50D80CommandFields *arg0, s32 arg1, s32 arg2, s32 arg3, s3
                 func_15136C3C(arg5, 1, 1, 1, 1, 0, arg8, 1);
                 break;
             case 10:
-                if (arg5->unk1D4) {
+                if (arg5->jointMatrices) {
                     const Vec3f *offset;
                     const Vec3f small[3] = { { 73.0f, 14.0f, 0.0f }, { 68.0f, -10.0f, 8.0f }, { 62.0f, 1.0f, -5.0f } };
                     const Vec3f medium[4] = { { -55.0f, -6.0f, -1.0f }, { -47.0f, -1.0f, -10.0f },
@@ -2160,7 +2160,7 @@ s32 func_150265CC(Game50D80CommandFields *arg0, s32 arg1, s32 arg2, s32 arg3, s3
                         offset = &large[func_150ADA20() % 6];
                         break;
                     }
-                    func_15143134((f32 *) offset, &pos.x, (joints[arg0->variant] << 6) + (s32) arg5->unk1D4);
+                    func_15143134((f32 *) offset, &pos.x, (joints[arg0->variant] << 6) + (s32) arg5->jointMatrices);
                     func_151C329C(&pos.x, arg8, 1);
                 }
                 break;
@@ -2235,16 +2235,16 @@ s32 func_150265CC(Game50D80CommandFields *arg0, s32 arg1, s32 arg2, s32 arg3, s3
                 break;
             }
             case 18:
-                if (arg5->unk1D4) {
+                if (arg5->jointMatrices) {
                     Vec3f pos;
                     const Vec3f offsets[2] = { { -65.0f, 172.0f, 9.0f }, { 15.0f, 63.0f, 9.0f } };
 
-                    func_15143134((f32 *) &offsets[arg0->variant], &pos.x, (s32) arg5->unk1D4);
+                    func_15143134((f32 *) &offsets[arg0->variant], &pos.x, (s32) arg5->jointMatrices);
                     func_15131EE4(&pos, 0.646f, arg8, 0);
                 }
                 break;
             case 19:
-                if (arg5->unk1D4) {
+                if (arg5->jointMatrices) {
                     Vec3f pos;
                     const Vec3f points[8] = { { 0.0f, -14.0f, 18.0f }, { 0.0f, -14.0f, 18.0f }, { 0.0f, -14.0f, 18.0f },
                                         { 0.0f, -14.0f, 18.0f }, { -5.0f, 25.0f, -7.0f }, { -11.0f, 28.0f, -5.0f },
@@ -2253,7 +2253,7 @@ s32 func_150265CC(Game50D80CommandFields *arg0, s32 arg1, s32 arg2, s32 arg3, s3
                     const Vec3f *point;  // the ROM keeps an unused frame word for it (sp+0x334); without it scores 619
 
                     point = &points[arg0->variant];
-                    func_15143134((f32 *) point, &pos.x, (bones[arg0->variant] << 6) + (s32) arg5->unk1D4);
+                    func_15143134((f32 *) point, &pos.x, (bones[arg0->variant] << 6) + (s32) arg5->jointMatrices);
                     func_15131EE4(&pos, 6.9900002f, arg8, 0);
                 }
                 break;

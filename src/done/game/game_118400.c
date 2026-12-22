@@ -26,7 +26,7 @@ s32 func_150EAF50(f32 *arg0, struct127 *arg1, Game71820Hit *arg2, u8 arg3) {
     } else {
         var_a1 = 0x1D;
     }
-    func_15142314(arg1->unk1D4, var_a1, arg0);
+    func_15142314(arg1->jointMatrices, var_a1, arg0);
     if (arg2 == 0) {
         return 1;
     }
@@ -56,7 +56,7 @@ void func_150EB090(struct127 *arg0, s32 arg1, s32 arg2) {
     f32 position[3];
     Game71820Hit hit;
 
-    if (arg0->unk1D4 == 0) {
+    if (arg0->jointMatrices == 0) {
         return;
     }
     if (func_150EAF50(position, arg0, &hit, (u8)arg1) != 0) {

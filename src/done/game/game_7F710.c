@@ -130,27 +130,27 @@ void func_15052490(struct127 *arg0, u16 arg1, f32 arg2, f32 arg3) {
     arg3 *= D_800D1550;
     arg0->yaw = (f32) ((f32) (temp_v0 + 0x4000) * 0.005493164f);
     if (((arg1 - temp_v0) + 0x4000) & 0x8000) {
-        arg0->unkB8 = (arg0->unkB8 - (arg2 * arg3));
+        arg0->pitch = (arg0->pitch - (arg2 * arg3));
         return;
     }
-    arg0->unkB8 = (arg0->unkB8 + (arg2 * arg3));
+    arg0->pitch = (arg0->pitch + (arg2 * arg3));
 }
 void func_1505250C(struct127 *arg0, s32 arg1) {
     s16 temp_v0;
     s16 temp_v1;
 
-    temp_v0 = arg0->unkCE;
-    temp_v1 = arg0->unkCC;
+    temp_v0 = arg0->targetRootOffsetY;
+    temp_v1 = arg0->rootOffsetY;
     if (temp_v0 != temp_v1) {
         if (temp_v1 < temp_v0) {
-            arg0->unkCC = (s16) (temp_v1 + ((s32) (temp_v0 - temp_v1) / 12) + 1);
-            if (temp_v0 < arg0->unkCC) {
-                arg0->unkCC = temp_v0;
+            arg0->rootOffsetY = (s16) (temp_v1 + ((s32) (temp_v0 - temp_v1) / 12) + 1);
+            if (temp_v0 < arg0->rootOffsetY) {
+                arg0->rootOffsetY = temp_v0;
             }
         } else {
-            arg0->unkCC = (s16) ((temp_v1 + ((s32) (temp_v0 - temp_v1) / 12)) - 1);
-            if (arg0->unkCC < temp_v0) {
-                arg0->unkCC = temp_v0;
+            arg0->rootOffsetY = (s16) ((temp_v1 + ((s32) (temp_v0 - temp_v1) / 12)) - 1);
+            if (arg0->rootOffsetY < temp_v0) {
+                arg0->rootOffsetY = temp_v0;
             }
         }
     }

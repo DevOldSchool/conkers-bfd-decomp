@@ -677,7 +677,7 @@ void func_150C3230(struct127 *arg0) {
     func_15059C84(arg0);
     func_1505A770(arg0);
     func_15058898((u8 *)arg0, arg0->old_y_position);
-    func_1505B5F8((u8 *)arg0, arg0->unk180);
+    func_1505B5F8((u8 *)arg0, arg0->groundY);
     if (arg0->heightAboveGround == 0.0f) {
         arg0->xz_velocity *= 0.5f;
     }

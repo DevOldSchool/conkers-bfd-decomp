@@ -556,7 +556,7 @@ void func_1511BEBC(Game1483E0Lift *arg0) {
                 }
                 obj = player->unk3D0;
                 if (obj->y_position + 40.0f < pos[1]) {
-                    dy = obj->y_position + obj->unkE6 - pos[1];
+                    dy = obj->y_position + obj->collisionHalfHeight - pos[1];
                     dz = obj->z_position - pos[2];
                     // RULE-EXCEPTION: in-place update, the reference squares dz, then adds the x and y squares to it (0x1511C084 mul.s $ft1,$fv1,$fv1; 0x1511C08C add.s $fa1,$ft1,$ft0); one expression scores 190, the x and y squares first 545 (float registers only)
                     distSq = dz * dz;
@@ -1482,14 +1482,14 @@ void func_1511DF6C(Game1483E0Sway *arg0) {
     if (state->mode < 3 && !blocked) {
         for (i = 0; i < D_8008FD8C; i++) {
             player = &D_800CC2D0[i];
-            if (player->interaction_state == 0 || player->health <= 0 || player->unk127 == 0xFF) {
+            if (player->interaction_state == 0 || player->health <= 0 || player->playerIndex == 0xFF) {
                 continue;
             }
             if (player->unk300 == 0) {
                 continue;
             }
-            if ((arg0->unk_84 == 1 && player->unk_128 != 0) || (arg0->unk_84 == 2 && player->unk_128 == 0) ||
-                (arg0->unk_84 == 3 && (player->unk_128 & 1))) {
+            if ((arg0->unk_84 == 1 && player->team != 0) || (arg0->unk_84 == 2 && player->team == 0) ||
+                (arg0->unk_84 == 3 && (player->team & 1))) {
                 continue;
             }
             if (attack != -1 && func_1503195C(player, attack, 0) != NULL) {
@@ -1504,7 +1504,7 @@ void func_1511DF6C(Game1483E0Sway *arg0) {
             radius *= size;
             if (dist < radius * radius) {
                 func_1507C3E0(player, &height, &width, &depth);
-                if (arg0->unk_12 < player->unk_17C && player->y_position < arg0->unk_12 + radius &&
+                if (arg0->unk_12 < player->ceilingY && player->y_position < arg0->unk_12 + radius &&
                     arg0->unk_12 - radius < player->y_position + height) {
                     arg0->unk_80 = player->unique_id;
                     state->mode = 3;

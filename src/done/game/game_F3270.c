@@ -317,11 +317,11 @@ s32 func_150C6460(void *arg0) {
 
     result = 0;
     actor = *(void **)((u8 *)arg0 + 0x18);
-    if (actor->unk1D4) {
+    if (actor->jointMatrices) {
         Vec3f anchor = D_800887D0;
 
         func_15143134(&anchor.x, &position.x,
-                      (s32)actor->unk1D4);
+                      (s32)actor->jointMatrices);
     } else {
         position.x = actor->x_position;
         position.y = actor->y_position;

@@ -629,11 +629,11 @@ void func_151814FC(void) {
 
             actor = &D_800CC2D0[i];
             D_800DDDC8[i] += D_800DDDD8[i] * D_800BE9E4;
-            if (actor->unk1D4 != NULL) {
+            if (actor->jointMatrices != NULL) {
                 u8 *model;
                 f32 height;
 
-                model = (u8 *)actor->unk1D4;
+                model = (u8 *)actor->jointMatrices;
                 if (actor->interaction_state == 1) {
                     model += 0x300;
                 }

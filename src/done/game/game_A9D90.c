@@ -181,7 +181,7 @@ void func_1507CD64(struct127 *arg0, s32 arg1) {
                 if (slot < 0x10) {
                     D_800E0AD0[slot]++;
                 }
-                if ((D_8008FDBC & 0x20) && arg0->unk_128 == 0) {
+                if ((D_8008FDBC & 0x20) && arg0->team == 0) {
                     func_15085710(1, 0xA, 1);
                 }
             }
@@ -278,11 +278,11 @@ void func_1507CD64(struct127 *arg0, s32 arg1) {
             arg0->stunned = 0xFF;
             arg0->disable_run = 0xFF;
             arg0->unkF8 |= 0x200;
-            arg0->unkE4 = 0;
-            arg0->unkE6 = 0;
+            arg0->collisionRadius = 0;
+            arg0->collisionHalfHeight = 0;
             arg0->xz_velocity = 0.0f;
             ((GameA9D90ActorState *)arg0->unk31C)->field_46 = 0;
-            if (arg0->unk13C != 0) {
+            if (arg0->carriedActor != 0) {
                 void *saved = D_800D154C;
 
                 D_800D154C = arg0;
@@ -550,7 +550,7 @@ s32 func_1507D754(struct127 *arg0) {
         func_15145A50((u8 *)arg0);
         if (D_800BE616 != 0) {
             func_1507CD64(arg0, 6);
-            spawn = func_151149AC(arg0->unk127 + 0xB);
+            spawn = func_151149AC(arg0->playerIndex + 0xB);
         } else {
             if (D_800BE9F0 == 0x23) {
                 spawn = func_151149AC(1);
@@ -565,9 +565,9 @@ s32 func_1507D754(struct127 *arg0) {
             spawn->x = arg0->x_position;
             spawn->y = arg0->y_position;
             spawn->z = arg0->z_position;
-            spawn->field_0 = arg0->unkB8;
+            spawn->field_0 = arg0->pitch;
             spawn->field_4 = arg0->yaw;
-            spawn->field_8 = arg0->unkC4;
+            spawn->field_8 = arg0->roll;
             spawn->field_8A = 0xFF;
             spawn->field_7C = 0;
             spawn->field_80 = 0;
@@ -773,7 +773,7 @@ s32 func_1507E114(s32 arg0) {
 void func_15143134(f32 *, f32 *, s32);
 
 void func_1507E1D0(struct127 *arg0, f32 *arg1, f32 *arg2, f32 *arg3) {
-    if (arg0->unk1D4 != 0) {
+    if (arg0->jointMatrices != 0) {
         s32 var_a2;
         Vec3f input;
         Vec3f output;
@@ -781,7 +781,7 @@ void func_1507E1D0(struct127 *arg0, f32 *arg1, f32 *arg2, f32 *arg3) {
         input.x = 0.0f;
         input.y = arg0->y_scale * 30.0f;
         input.z = 0.0f;
-        var_a2 = (s32)arg0->unk1D4;
+        var_a2 = (s32)arg0->jointMatrices;
         if (arg0->interaction_state == 1) {
             var_a2 += 0x300;
         } else if (arg0->interaction_state == 0x1E) {

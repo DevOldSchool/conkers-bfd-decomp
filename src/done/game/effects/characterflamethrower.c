@@ -801,7 +801,7 @@ void *func_15196438(struct127 *arg0, s32 arg1, u8 arg2, s32 arg3) {
     if (arg0 == NULL) {
         return NULL;
     }
-    if (arg0->unk1D4 == 0) {
+    if (arg0->jointMatrices == 0) {
         return NULL;
     }
     local.owner = (CharacterFlamethrowerIdentity *)arg0;
@@ -1701,13 +1701,13 @@ s32 func_15198570(CharacterFlamethrowerActor *arg0) {
             index = arg0->point_capacity - 1;
         }
         position = points[index].position;
-        radius = actor->unkE4;
-        height = actor->unkE6;
+        radius = actor->collisionRadius;
+        height = actor->collisionHalfHeight;
         dx = position.x - actor->x_position;
         dz = position.z - actor->z_position;
         ratio = radius / height;
         scale = (1.0f + ratio) * 0.5f;
-        dy = position.y - (actor->y_position + (f32)actor->unkE8);
+        dy = position.y - (actor->y_position + (f32)actor->collisionCenterY);
         dy *= scale;
         distance = dx * dx + dy * dy + dz * dz;
         if (distance < radius * radius) {
@@ -1755,13 +1755,13 @@ s32 func_151987CC(CharacterFlamethrowerActor *arg0) {
                 index = arg0->point_capacity - 1;
             }
             position = points[index].position;
-            radius = actor->unkE4;
-            height = actor->unkE6;
+            radius = actor->collisionRadius;
+            height = actor->collisionHalfHeight;
             dx = position.x - actor->x_position;
             dz = position.z - actor->z_position;
             ratio = radius / height;
             scale = (1.0f + ratio) * 0.5f;
-            dy = position.y - (actor->y_position + (f32)actor->unkE8);
+            dy = position.y - (actor->y_position + (f32)actor->collisionCenterY);
             dy *= scale;
             distance = dx * dx + dy * dy + dz * dz;
             if (distance < radius * radius + 2500.0f) {

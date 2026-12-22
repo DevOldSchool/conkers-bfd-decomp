@@ -1071,7 +1071,7 @@ Gfx *func_150918EC(Gfx *dl) {
                         }
                         break;
                     }
-                    if (racer->unk13C != 0) {
+                    if (racer->carriedActor != 0) {
                         icon = -1;
                     }
                     if (icon >= 0) {

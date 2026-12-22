@@ -130,7 +130,7 @@ s32 func_151BA084(Game1E73B0Actor *actor, s16 viewport) {
     if (source->interaction_state == 0 || source->unique_id != head->code) {
         func_1516972C(actor);
     }
-    transforms = (Game1E73B0Mtx *)source->unk1D4;
+    transforms = (Game1E73B0Mtx *)source->jointMatrices;
     if (transforms == NULL) {
         return 0;
     }
@@ -339,9 +339,9 @@ void func_151BA518(struct127 *arg0, u8 arg1, s32 arg2) {
         effect.field58 = 0;
     }
     func_1514FCE8(&effect.field00, arg1, arg2);
-    if (arg0->unk1D4 != NULL && (arg0->hiddenViews & 0xF) != 0xF) {
+    if (arg0->jointMatrices != NULL && (arg0->hiddenViews & 0xF) != 0xF) {
         func_1504715C(&hit, arg0);
-        transform = (s32)arg0->unk1D4 + 0x40;
+        transform = (s32)arg0->jointMatrices + 0x40;
         {
             f32 unit;
 
@@ -641,7 +641,7 @@ s32 func_151BB0E0(Game1E73B0SoundRecord *record, s32 *active, u32 *volume,
                     }
                 }
             }
-            *cents = fabsf(owner->xz_velocity) * owner->unkB8 * 0.5f;
+            *cents = fabsf(owner->xz_velocity) * owner->pitch * 0.5f;
         }
         record->key = (rising << 7) | state | (level << 8) | (timer << 16);
         if ((*volume == 0) || (record->flags & 0x80)) {

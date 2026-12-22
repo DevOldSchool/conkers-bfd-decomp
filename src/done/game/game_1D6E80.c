@@ -19,8 +19,8 @@ void func_151A99D0(void *arg0) {
         Vec3f position;
 
         position.x = object->x_position;
-        if (D_800A8F74 < object->unk118) {
-            position.y = object->unk118 + 100.0f;
+        if (D_800A8F74 < object->waterY) {
+            position.y = object->waterY + 100.0f;
         } else {
             position.y = object->y_position + 150.0f;
         }
@@ -44,7 +44,7 @@ void func_151A9AA4(void *arg0) {
         f32 height;
 
         position.x = object->x_position;
-        height = object->unk118;
+        height = object->waterY;
         if (D_800A8F78 < height) {
             position.y = height + 100.0f;
         } else {
@@ -70,7 +70,7 @@ void func_151A9BA0(void *arg0) {
         f32 height;
 
         position.x = object->x_position;
-        height = object->unk118;
+        height = object->waterY;
         if (D_800A8F7C < height) {
             position.y = height + 100.0f;
         } else {
@@ -94,8 +94,8 @@ void func_151A9CA0(void *arg0) {
     object = *(struct127 **)((u8 *)arg0 + 0x18);
     if ((object->unk31C == 0) || (object->unk31C->unk95 == 0)) {
         position.x = object->x_position;
-        if (D_800A8F80 < object->unk118) {
-            position.y = object->unk118 + 100.0f;
+        if (D_800A8F80 < object->waterY) {
+            position.y = object->waterY + 100.0f;
         } else {
             position.y = object->y_position + 150.0f;
         }
@@ -121,7 +121,7 @@ void func_151A9DC0(void *arg0) {
         f32 height;
 
         position.x = object->x_position;
-        height = object->unk118;
+        height = object->waterY;
         if (D_800A8F84 < height) {
             position.y = height + 100.0f;
         } else {
@@ -147,7 +147,7 @@ void func_151A9EC0(void *arg0) {
         f32 height;
 
         position.x = object->x_position;
-        height = object->unk118;
+        height = object->waterY;
         if (D_800A8F88 < height) {
             position.y = height + 100.0f;
         } else {
@@ -173,8 +173,8 @@ void func_151A9FC8(void *arg0) {
         Vec3f position;
 
         position.x = object->x_position;
-        if (D_800A8F8C < object->unk118) {
-            position.y = object->unk118 + 100.0f;
+        if (D_800A8F8C < object->waterY) {
+            position.y = object->waterY + 100.0f;
         } else {
             position.y = object->y_position + 150.0f;
         }
@@ -195,8 +195,8 @@ void func_151AA09C(void *arg0) {
         Vec3f position;
 
         position.x = object->x_position;
-        if (D_800A8F90 < object->unk118) {
-            position.y = object->unk118 + 100.0f;
+        if (D_800A8F90 < object->waterY) {
+            position.y = object->waterY + 100.0f;
         } else {
             position.y = object->y_position + 150.0f;
         }
@@ -296,7 +296,7 @@ void func_151AA30C(f32 arg0, f32 arg1, f32 arg2, s32 arg3,
     s32 reference;
 
     object = *(void **)((u8 *)arg6 + 0x1C);
-    if (object->unk118 < arg1) {
+    if (object->waterY < arg1) {
         return;
     }
     if (func_1515A920(object, &reference) == 0) {
@@ -744,8 +744,8 @@ void func_151AADF8(void *arg0) {
         u32 firstRandom;
 
         position.x = object->x_position;
-        if (-9500.0f < object->unk118) {
-            position.y = object->unk118 + 100.0f;
+        if (-9500.0f < object->waterY) {
+            position.y = object->waterY + 100.0f;
         } else {
             position.y = object->y_position + 150.0f;
         }
@@ -845,7 +845,7 @@ void func_151AB1C4(void *arg0) {
         f32 height;
 
         position.x = object->x_position;
-        height = object->unk118;
+        height = object->waterY;
         if (D_800A8FEC < height) {
             position.y = height + 100.0f;
         } else {
@@ -1092,7 +1092,7 @@ void func_151AB854(u8 *arg0) {
         } else {
             event.valueA = 0;
         }
-        if (object->unk127 != 0xFF) {
+        if (object->playerIndex != 0xFF) {
             object->unk31C->unk66 = 0x1F4;
         }
         func_15190770(&event, 0, arg0[0xC], arg0[1]);

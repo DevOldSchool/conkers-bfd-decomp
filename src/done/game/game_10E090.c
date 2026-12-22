@@ -18,7 +18,7 @@ void func_150E0BE0(struct127 *actor) {
     s32 counter;
     u16 updated;
 
-    actor->unkB0 = 0xF;
+    actor->floatWeight = 0xF;
     actor->unk80 = 0xA;
     if (actor->unk87 != 0) {
         counter = actor->unk83;

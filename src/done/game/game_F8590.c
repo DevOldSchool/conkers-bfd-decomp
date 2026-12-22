@@ -100,7 +100,7 @@ void func_150CB1F4(struct127 *arg0, s32 arg1, s32 arg2) {
     s16 sparks;
     u8 sparkColor[4];
 
-    if (arg0->unk1D4 == NULL) {
+    if (arg0->jointMatrices == NULL) {
         return;
     }
     if (func_150CB0E0(position, arg0, (s32)&ground, (u8)arg1) == 0) {

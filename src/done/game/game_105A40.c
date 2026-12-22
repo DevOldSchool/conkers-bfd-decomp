@@ -44,7 +44,7 @@ void func_150D85AC(struct127 *arg0) {
     f32 position[3];
 
     position[0] = arg0->x_position;
-    position[1] = arg0->unk180;
+    position[1] = arg0->groundY;
     position[2] = arg0->z_position;
     {
         f32 probe[3];

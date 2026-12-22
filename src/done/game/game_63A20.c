@@ -100,7 +100,7 @@ Game63A20Command *func_150368C4(Game63A20Command *arg0, s32 arg1, s32 arg2) {
         D_800C3FC0[arg1][index].v.cn[1] = colors[0xD];
         D_800C3FC0[arg1][index].v.cn[2] = colors[0xE];
     }
-    transform = (u8 *)D_800CC2D0[arg1].unk1D4;
+    transform = (u8 *)D_800CC2D0[arg1].jointMatrices;
     if (transform == NULL) {
         return arg0;
     }

@@ -682,7 +682,7 @@ void func_151D4794(Game200930TrailEmitter *arg0) {
         arg0->unk_E = -1;
         return;
     }
-    if (owner->unk1D4 != NULL && (owner->hiddenViews & 0xF) != 0xF) {
+    if (owner->jointMatrices != NULL && (owner->hiddenViews & 0xF) != 0xF) {
         D_8008FC70[state->subtype]((u8 *)owner, state->variant, state->callback_data);
         state->flags |= 1;
     }
@@ -855,7 +855,7 @@ void func_151450B4(void *, void *, void *);
 
 void func_151D5174(void *arg0, void *arg1, void *arg2, void *arg3, void *arg4,
                    void *arg5, void *arg6, void **arg7, void **arg8, void *arg9) {
-    if (((struct127 *)arg0)->unk1D4 != 0 && ((struct127 *)arg0)->unk31C != 0 &&
+    if (((struct127 *)arg0)->jointMatrices != 0 && ((struct127 *)arg0)->unk31C != 0 &&
         (((struct127 *)arg0)->unk31C->unk198 == 2 || ((struct127 *)arg0)->unk31C->unk84 != 0)) {
         Vec3f *base;
         Vec3f first;
@@ -1065,7 +1065,7 @@ void func_151D5714(struct127 *arg0, s32 arg1, s32 arg2, u8 arg3,
     Game200930RayLocals locals;
 
     {
-        s32 transforms = (s32)arg0->unk1D4;
+        s32 transforms = (s32)arg0->jointMatrices;
 
         if ((transforms == 0) || ((arg0->hiddenViews & 0xF) == 0xF)) {
             return;

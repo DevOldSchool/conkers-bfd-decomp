@@ -21,7 +21,7 @@ void func_150B1E20(struct108 *arg0) {
         func_1509BE40(1, 0x405B, 6, 0x2000) != 0 &&
         arg0->unk2C != 0x40) {
         state = arg0->unk3D0;
-        state->unk_17C = state->unk180 + 10.0f;
+        state->ceilingY = state->groundY + 10.0f;
     }
 }
 typedef struct GameDF2D0Packet {

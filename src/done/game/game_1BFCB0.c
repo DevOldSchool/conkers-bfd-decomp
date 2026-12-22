@@ -25,7 +25,7 @@ void func_15192800(struct127 *arg0, s32 arg1) {
     s32 var_v0;
 
     if ((arg0 != 0) && (func_151928B0(arg0, &sp2C) != 0)) {
-        temp_v0 = func_1510F8CC(arg0->unk184);
+        temp_v0 = func_1510F8CC(arg0->groundMaterial);
         switch (temp_v0) {
         default:
             var_v0 = 1;
