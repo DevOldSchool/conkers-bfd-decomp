@@ -1356,6 +1356,37 @@ a map boundary, and the transaction inserts the new unit's `c` map entry after
 the original one, so both halves stay mixed. Completed C units cannot be split
 (reopen first), and `withdraw-source-unit` remains game-only.
 
+When reviewed evidence proves the opposite, that adjacent registered units were
+one original object (for example, one literal pool shared across a boundary
+that has no end-of-object padding), merge them. Write the evidence document
+first; the command requires it:
+
+```sh
+./conker merge-source-units \
+  --source src/game/<first>.c \
+  --merge-source src/game/<next>.c \
+  --evidence-reference docs/evidence/<review>.md
+```
+
+Name the units in address order and repeat `--merge-source` for each further
+one; each must start where the previous one ends. The merged unit takes the
+first unit's name. It stays under `src/done/` only when every merged unit is
+completed; otherwise it becomes mixed at the path outside `src/done/`. Match
+records, deferred candidates, blocked state and notes keep their contents and
+only change source path. The file bodies are joined in address order under one
+include block and one reviewed header, later copies of an identical type are
+dropped, and one map entry replaces the old ones. Everything is one transaction
+that rolls back on any failure.
+
+The command refuses gaps, raw-ASM units combined with integrated ones (one map
+entry cannot be both `asm` and `c`), per-file compiler flags, headers with extra
+notes, conditional compilation, and any file-scope name the files define
+differently; it names the conflict so you can fix it first. The comparison is
+textual and does not compile. It does not edit `config/data/us.json`,
+`config/game/us-rodata.ld`, `config/type-audit-pinned.json`, the Makefile object
+lists or evidence documents: update their mentions of the old units by hand,
+recheck the merged matches with `diff`, then run `verify-batch`.
+
 ## Verified original assembly
 
 Reviewed handwritten main/game/debugger routines may remain unchanged `GLOBAL_ASM` bodies

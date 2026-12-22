@@ -17,6 +17,7 @@ from typing import Any, Iterable, NamedTuple
 import original_asm
 import layout_check
 import objdiff_snapshot
+import source_unit_merge
 
 ROOT = Path(__file__).resolve().parent.parent
 ROMS_FILE = ROOT / "config" / "roms.json"
@@ -3189,6 +3190,347 @@ def split_source_unit(args: argparse.Namespace) -> None:
     )
 
 
+def split_reviewed_source(
+    source: str, content: str, reference: str, pending: list[str]
+) -> tuple[str, list[str], str]:
+    """Return a unit file's prelude, include lines and text after its header.
+
+    A header with extra notes or a per-file compiler directive describes one
+    object only, so it is refused rather than dropped or applied to the others.
+    """
+
+    if "\r" in content:
+        raise ProjectStateError(f"{source} uses CRLF line endings; merge supports LF only")
+    span = source_unit_header_span(content)
+    if span is None:
+        raise ProjectStateError(f"{source} lacks a reviewed source-unit header")
+    # Completed units keep the header they had before moving to src/done/.
+    names = dict.fromkeys((source, "src/" + source.removeprefix("src/").removeprefix("done/")))
+    if content[slice(*span)] not in {
+        source_unit_header_comment(name, reference, pending).rstrip("\n") for name in names
+    }:
+        raise ProjectStateError(
+            f"{source} header differs from the generated reviewed header; "
+            "move extra notes out of it first"
+        )
+    body = content[span[1] :]
+    if "Reviewed source unit:" in body:
+        raise ProjectStateError(f"{source} has more than one reviewed source-unit header")
+    if "CONKER_COMPILE_WITH" in content:
+        raise ProjectStateError(
+            f"{source} has its own compiler flags, which cannot apply to a merged unit"
+        )
+    top = content[: span[0]].splitlines()
+    includes = [line.rstrip() for line in top if line.startswith("#include ")]
+    first = next((i for i, line in enumerate(top) if line.startswith("#include ")), len(top))
+    if any(line.strip() and not line.startswith("#include ") for line in top[first:]):
+        raise ProjectStateError(f"{source} has other text inside its include block")
+    return "\n".join(top[:first]).strip("\n"), includes, body.strip("\n")
+
+
+def merge_source_unit_content(
+    target: str, evidence_reference: str, units: list[dict[str, Any]],
+    members: list[list[dict[str, Any]]], contents: list[str],
+) -> str:
+    """Join reviewed unit files in address order into one reviewed C file."""
+
+    preludes: list[str] = []
+    texts: list[source_unit_merge.Member] = []
+    for unit, owned, content in zip(units, members, contents):
+        source = unit["source"]
+        listed = {member["symbol"]: member for member in owned}
+        pending = [name for name in unit["functions"] if not is_complete(listed[name])]
+        prelude, includes, body = split_reviewed_source(
+            source, content, unit["boundary_evidence"]["us"]["reference"], pending
+        )
+        for member in owned:
+            for name in dict.fromkeys((member["symbol"], member["regions"]["us"]["symbol"])):
+                body = body.replace(global_asm_pragma(source, name), global_asm_pragma(target, name))
+        preludes.append(prelude)
+        texts.append(source_unit_merge.Member(source, includes, body))
+    if len(set(preludes)) != 1:
+        raise ProjectStateError(
+            "the merged files have different text above their includes, "
+            "which would change what the shared headers declare"
+        )
+    try:
+        includes, bodies = source_unit_merge.merge(ROOT, texts)
+    except source_unit_merge.MergeConflict as error:
+        raise ProjectStateError(f"cannot merge into one file: {error}") from error
+
+    ordered = [member for owned in members for member in owned]
+    pending = [member["symbol"] for member in ordered if not is_complete(member)]
+    top = "\n".join(filter(None, (preludes[0], "\n".join(includes))))
+    header = source_unit_header_comment(target, evidence_reference, pending)
+    merged = "\n".join(filter(None, (
+        f"{top}\n" if top else "", header,
+        "\n\n".join(filter(None, (body.strip("\n") for body in bodies))) + "\n",
+    )))
+
+    expected = []
+    for member in ordered:
+        names = dict.fromkeys((member["symbol"], member["regions"]["us"]["symbol"]))
+        present = [pragma for name in names
+                   if (pragma := global_asm_pragma(target, name)) in merged]
+        if len(present) != (0 if is_complete(member) else 1):
+            raise ProjectStateError(
+                f"{member['symbol']} must "
+                + ("not use GLOBAL_ASM" if is_complete(member)
+                   else "keep exactly one GLOBAL_ASM; finish or defer its active C first")
+            )
+        expected.extend(present)
+    if re.findall(r"(?m)^[ \t]*(#[ \t]*pragma[ \t]+GLOBAL_ASM\([^\n]*?)[ \t]*$", merged) != expected:
+        raise ProjectStateError(
+            "GLOBAL_ASM placeholders do not match the unfinished members in address order"
+        )
+    previous = 0
+    for member in ordered:
+        start, end = member_source_item_span(merged, target, member)
+        if start < previous:
+            raise ProjectStateError(f"{member['symbol']} is not in address order in its source file")
+        previous = end
+    if not source_unit_header_follows_includes(merged):
+        raise ProjectStateError("the merged header would not follow its includes")
+    return merged
+
+
+def merge_map_entries(
+    content: str, entries: list[tuple[int, str, str | None]], units: list[dict[str, Any]],
+    end: int, target: str, map_name: str,
+) -> str:
+    """Replace the units' consecutive map lines with one entry for the target."""
+
+    raw = units[0]["integration"] == "raw_asm"
+    names = [unit["source"].removeprefix("src/").removesuffix(".c") for unit in units]
+    expected = [
+        (int(unit["regions"]["us"]["start"], 0), "asm" if raw else "c", None if raw else name)
+        for unit, name in zip(units, names)
+    ]
+    start = expected[0][0]
+    if [entry for entry in entries if start <= entry[0] < end] != expected:
+        raise ProjectStateError(
+            f"{map_name} does not hold exactly one "
+            f"{'raw-ASM' if raw else 'C'} entry for each merged unit, so one entry cannot replace them"
+        )
+    lines = content.splitlines(keepends=True)
+    patterns = [
+        re.compile(
+            rf"([ \t]*-[ \t]*\[0x)0*{offset:X}(,[ \t]*"
+            + ("asm" if raw else rf"c,[ \t]*{re.escape(name)}")
+            + r"[ \t]*\][ \t]*\n?)",
+            re.IGNORECASE,
+        )
+        for (offset, _, _), name in zip(expected, names)
+    ]
+    found = [[i for i, line in enumerate(lines) if pattern.fullmatch(line)] for pattern in patterns]
+    first = found[0][0] if found[0] else -1
+    if found != [[first + index] for index in range(len(units))]:
+        raise ProjectStateError(f"{map_name} entries for the merged units are not consecutive plain lines")
+    replacement = lines[first]
+    if not raw:
+        # The offset cannot contain a unit name, so only the name field changes.
+        head, tail = replacement.rsplit(names[0], 1)
+        replacement = head + target.removeprefix("src/").removesuffix(".c") + tail
+    merged = "".join([*lines[:first], replacement, *lines[first + len(units) :]])
+    for name in names:
+        if f"src/{name}.c" != target and re.search(rf"(?<![\w/]){re.escape(name)}(?![\w/])", merged):
+            raise ProjectStateError(f"{map_name} names {name} in another entry; review it first")
+    return merged
+
+
+def merge_source_units(args: argparse.Namespace) -> None:
+    """Merge adjacent reviewed units proven to be one original object.
+
+    This is the inverse of split_source_unit. The merged unit takes the first
+    unit's name; it stays completed only when every merged unit is completed.
+    """
+
+    sources = [args.source, *args.merge_sources]
+    reference = args.evidence_reference
+    if len(sources) < 2 or len(set(sources)) != len(sources):
+        raise ProjectStateError("merge requires two or more distinct source units")
+    if (not reference.startswith("docs/evidence/") or not reference.endswith(".md")
+            or ".." in Path(reference).parts or not (ROOT / reference).is_file()):
+        raise ProjectStateError(
+            f"--evidence-reference must be an existing docs/evidence/ Markdown file: {reference}"
+        )
+    functions_data = load_json(FUNCTIONS_FILE)
+    units_data = load_json(SOURCE_UNITS_FILE)
+    functions = validate_functions(functions_data)
+    units = validate_source_units(units_data, functions)
+    validate_deferred_candidate_sources(functions)
+    validate_blocked_raw_sources(functions)
+    by_source = {unit["source"]: unit for unit in units}
+    by_id = {entry["symbol"]: entry for entry in functions}
+    selected: list[dict[str, Any]] = []
+    overlays: set[str] = set()
+    contents: list[str] = []
+    for source in sources:
+        unit = by_source.get(source)
+        if unit is None:
+            raise ProjectStateError(f"source unit not registered: {source}")
+        evidence = unit.get("boundary_evidence")
+        if not isinstance(evidence, dict) or "us" not in evidence:
+            raise ProjectStateError(f"merge requires reviewed US boundary evidence: {source}")
+        if set(unit["regions"]) != {"us"} or set(evidence) != {"us"}:
+            raise ProjectStateError(f"merge supports source units with US regions only: {source}")
+        path = ROOT / source
+        if not path.is_file() or path.resolve() != ROOT.resolve() / source:
+            raise ProjectStateError(f"source unit file is missing or symlinked: {source}")
+        overlays.update(by_id[name].get("overlay", "main") for name in unit["functions"])
+        selected.append(unit)
+        contents.append(path.read_bytes().decode("utf-8"))
+    if len(overlays) != 1:
+        raise ProjectStateError("merged source units must belong to one overlay")
+    overlay = overlays.pop()
+
+    ranges = [(int(unit["regions"]["us"]["start"], 0), int(unit["regions"]["us"]["end"], 0))
+              for unit in selected]
+    for index, (first, second) in enumerate(zip(ranges, ranges[1:])):
+        if first[1] != second[0]:
+            raise ProjectStateError(
+                f"{sources[index]} ({format_range(*first)}) and {sources[index + 1]} "
+                f"({format_range(*second)}) are not adjacent in address order"
+            )
+    alignment = source_unit_alignment(overlay)
+    if any(offset % alignment or start >= end for start, end in ranges for offset in (start, end)):
+        raise ProjectStateError(f"merged ranges must be non-empty and {alignment}-byte aligned")
+    start, end = ranges[0][0], ranges[-1][1]
+
+    integrations = {unit["integration"] for unit in selected}
+    if "raw_asm" in integrations and len(integrations) > 1:
+        raise ProjectStateError(
+            "raw-ASM units are mapped as asm and integrated units as C, so one map entry "
+            "cannot express both; integrate the raw units first"
+        )
+    integration = integrations.pop() if len(integrations) == 1 else "mixed"
+    target = sources[0]
+    if integration != "c" and target.startswith("src/done/"):
+        # An unfinished unit lives outside src/done/, as after reopen-match.
+        target = "src/" + target.removeprefix("src/done/")
+        validate_registration_source(target, overlay)
+    target_path = ROOT / target
+    if target not in sources and (
+        target in by_source or target_path.exists() or target_path.is_symlink()
+        or target_path.resolve() != ROOT.resolve() / target
+    ):
+        raise ProjectStateError(f"merged source destination already exists: {target}")
+
+    offsets = {function.symbol: function.offset for function in parse_assembly_functions("us", overlay)}
+    ordered: list[list[dict[str, Any]]] = []
+    for unit, (unit_start, unit_end) in zip(selected, ranges):
+        owned = [by_id[name] for name in unit["functions"]]
+        for member in owned:
+            symbol = member["regions"]["us"]["symbol"]
+            if symbol not in offsets:
+                raise ProjectStateError(f"{symbol} is missing from the US reference assembly")
+            if not unit_start <= offsets[symbol] < unit_end:
+                raise ProjectStateError(f"{symbol} lies outside its unit {unit['source']}")
+        ordered.append(sorted(owned, key=lambda member: offsets[member["regions"]["us"]["symbol"]]))
+
+    merged_content = merge_source_unit_content(target, reference, selected, ordered, contents)
+    map_path = profile_map_path("us", overlay)
+    map_content = merge_map_entries(
+        map_path.read_bytes().decode("utf-8"), mapped_subsegments("us", overlay), selected, end,
+        target, str(map_path.relative_to(ROOT)),
+    )
+
+    identifiers = [member["symbol"] for owned in ordered for member in owned]
+    updated_functions = {
+        **functions_data,
+        "functions": [
+            {**entry, "source": target} if entry["symbol"] in identifiers else entry
+            for entry in functions
+        ],
+    }
+    kinds = {unit["boundary_evidence"]["us"]["kind"] for unit in selected}
+    merged_unit = {
+        **selected[0],
+        "source": target,
+        "functions": identifiers,
+        "integration": integration,
+        "boundary_evidence": {
+            "us": {
+                # Differing kinds leave only the review itself as common evidence.
+                "kind": kinds.pop() if len(kinds) == 1 else "structural_analysis",
+                "reference": reference,
+                "reviewed": True,
+            }
+        },
+        "regions": {
+            "us": {
+                **selected[0]["regions"]["us"],
+                "start": f"0x{start:X}",
+                "end": f"0x{end:X}",
+                "state": "complete" if integration == "c" else source_unit_work_state(
+                    [by_id[identifier] for identifier in identifiers]
+                ),
+            }
+        },
+    }
+    updated_units = {
+        **units_data,
+        "source_units": [
+            merged_unit if unit is selected[0] else unit
+            for unit in units
+            if unit is selected[0] or unit["source"] not in sources
+        ],
+    }
+    validated_functions = validate_functions(updated_functions)
+
+    source_paths = [ROOT / source for source in sources]
+    paths = dict.fromkeys((*source_paths, target_path, map_path, FUNCTIONS_FILE,
+                           SOURCE_UNITS_FILE, SUMMARY_FILE, DOCUMENT_FILE))
+    snapshots = {path: path.read_bytes() if path.exists() else None for path in paths}
+    created_directories: list[Path] = []
+    try:
+        parent = target_path.parent
+        while not parent.exists():
+            created_directories.append(parent)
+            parent = parent.parent
+        target_path.parent.mkdir(parents=True, exist_ok=True)
+        target_path.write_bytes(merged_content.encode("utf-8"))
+        for path in source_paths:
+            if path != target_path:
+                path.unlink()
+        map_path.write_bytes(map_content.encode("utf-8"))
+        validate_source_units(updated_units, validated_functions)
+        validate_deferred_candidate_sources(validated_functions)
+        validate_blocked_raw_sources(validated_functions)
+        for entry in validated_functions:
+            if entry["symbol"] in identifiers and entry.get("original_asm"):
+                try:
+                    original_asm.validate_source(ROOT, entry)
+                except ValueError as error:
+                    raise ProjectStateError(f"{entry['symbol']}: {error}") from error
+        write_json(FUNCTIONS_FILE, updated_functions)
+        write_json(SOURCE_UNITS_FILE, updated_units)
+        render_progress(validated_functions)
+    except BaseException:
+        for path, snapshot in snapshots.items():
+            if snapshot is None:
+                path.unlink(missing_ok=True)
+            else:
+                path.write_bytes(snapshot)
+        for directory in created_directories:
+            if directory.is_dir():
+                directory.rmdir()
+        raise
+    old_references = dict.fromkeys(
+        unit["boundary_evidence"]["us"]["reference"] for unit in selected
+    )
+    print(
+        f"Merged {len(selected)} source units into {target}={format_range(start, end)} "
+        f"({len(identifiers)} functions, integration={integration}); "
+        f"removed {', '.join(source for source in sources if source != target)}.\n"
+        "Not updated; review by hand every mention of the old units in config/data/us.json, "
+        "config/game/us-rodata.ld, config/type-audit-pinned.json, Makefile object lists "
+        "and the boundary evidence: "
+        f"{', '.join(dict.fromkeys((reference, *old_references)))}.\n"
+        "Then recheck the merged matches with diff and run verify-batch."
+    )
+
+
 def register_source_unit(args: argparse.Namespace) -> None:
     """Register one separately reviewed US source/object boundary."""
 
@@ -4073,6 +4415,16 @@ def parse_args() -> argparse.Namespace:
         required=True,
         help="aligned member start that begins the new unit",
     )
+    merge_units_parser = subparsers.add_parser("merge-source-units")
+    merge_units_parser.add_argument("--source", required=True, help="first unit in address order")
+    merge_units_parser.add_argument(
+        "--merge-source",
+        dest="merge_sources",
+        action="append",
+        required=True,
+        help="next adjacent unit in address order; repeat for each further unit",
+    )
+    merge_units_parser.add_argument("--evidence-reference", required=True)
     retire_library_parser = subparsers.add_parser("retire-library-units")
     retire_library_parser.add_argument("--evidence-reference", required=True)
     retire_library_parser.add_argument("--source", dest="sources", action="append")
@@ -4162,6 +4514,8 @@ def main() -> int:
             withdraw_source_unit(args)
         elif args.command == "split-source-unit":
             split_source_unit(args)
+        elif args.command == "merge-source-units":
+            merge_source_units(args)
         elif args.command == "retire-library-units":
             retire_library_units(args)
     except ProjectStateError as error:
