@@ -140,6 +140,7 @@ ROM SHA1 `4cbadd3c4e0729dec46af64ad018050eada4f47a`, game-data base
 | game_20B0D0 | 0xD4 | 0x18 | 0x800ABA04 | table, sites 0x6004 / 0x600C | 6 targets (func_151E3344) |
 | game_20B0D0 | 0xEC | 0x10 | 0x800ABA1C | pool (func_151E3344) | `3D99999A BD99999A 40490E56 3DCCCCCD` (0.075, -0.075, 3.1415, 0.1) |
 | game_20B0D0 | 0xFC | 0x2C | 0x800ABA38 | table, sites 0x7F74 / 0x7F7C | 11 targets (func_151E565C; round-45) |
+| game_20B0D0 | 0x128 | 0x2C | 0x800ABA64 | pool (func_151E6C1C, func_151E7DC0) | `BD4CCCCD 3D4CCCCD 3F19999A 40490FD0 3FC90FD0 40490FD0 3FC90FD0 3F59999A 3C23D70A 3F7D70A4 3F4CCCCD` (-0.05, 0.05, 0.6, 3.14159, 1.570795, 3.14159, 1.570795, 0.85, 0.01, 0.99; 0.8; round-45) |
 | camera_camera | 0x0 | 0x4 | 0x800A352C | pool (func_151254F4) | `3C8EFA35` (unchanged, [record](game_second_batch_literals.md)) |
 | camera_camera | 0x4 | 0x28 | 0x800A3558 | pool (func_15126378) | `3CA3D70A 3C8EFA35 3F19999A 461C4000 461C4000` + `BC8EFA35` ×4 + `BF70A3D7` (0.02, pi/180, 0.6, 10000 ×2, -pi/180 ×4, -0.94; round-38); the word `0x800A3580` between this pool and the next stays an extern read (`D_800A3580`) of a later, not yet matched member |
 | camera_camera | 0x2C | 0x1C | 0x800A3584 | pool (func_151279A0) | `3C888889 3C8EFA35 3CCCCCCD` + `BC8EFA35` ×4 (1/60, pi/180, 0.025, -pi/180 ×4; round-35) |

@@ -6,8 +6,8 @@ strings of `func_151E3344` at `0x800AB89C`. The constants and jump tables follow
 in function order from `0x800AB960`: two six-entry word tables of
 `func_151DE8F0`, the `func_151E0424` constant `0.05f`, the ten-entry tables of
 `func_151E22BC` (`jtbl_800AB994_game`) and `func_151E2404`, two constants, two
-six-entry tables and four constants of `func_151E3344`, and the eleven-entry
-table of `func_151E565C`.
+six-entry tables and four constants of `func_151E3344`, the eleven-entry
+table of `func_151E565C`, ten constants of `func_151E6C1C` and one of `func_151E7DC0`.
 
 ## func_151DE8F0
 
@@ -93,14 +93,23 @@ teams. It dispatches the game mode (`s8` at `0x42` in the menu record), 0 throug
 | 9 | `0x151E5BB8` | rank by totals row 4 if `D_800E0BE0[3] < 3`, else row 0 |
 | 1, 3, 4, 5, 6, 7 | `0x151E5BD4` | none (shared tail) |
 
+## func_151E6C1C and func_151E7DC0
+
+`func_151E6C1C` moves the camera between the menu pages and has no jump table. Its
+ten constants fill `0x800ABA64`..`0x800ABA8B`: `-0.05f`, `0.05f`, `0.6f`, `3.14159f`,
+`1.570795f`, `3.14159f`, `1.570795f`, `0.85f`, `0.01f` and `0.99f`. The word after
+them, `0x800ABA8C`, is `0.8f`, the page fade `func_151E7DC0` waits for. Both
+functions are in this unit and nothing else reads these words, so they form one
+range that ends where the data of `game_215960` starts (`0x800ABA90`).
+
 ## Placement
 
 All fifty-five relocated words, the strings and the constants were compared with the checksum-validated US ROM
 (game-data base `0x80082B20`). The word at `0x800AB990` is `0x3D4CCCCD`
 (`0.05f`), the step factor `func_151E0424` multiplies by `D_800BE9E4`
 (`lwc1` at `0x151E085C`); the compiler emits every string first, then every
-constant and table in function order. The object's `.rodata` is 296 bytes of
-payload; the compiled section is 304 bytes and its zero tail is trimmed.
+constant and table in function order. The object's `.rodata` is 340 bytes of
+payload; the compiled section is 352 bytes and its zero tail is trimmed.
 
 The object is not contiguous in ROM. The strings `0x800AB8CC`..`0x800AB907` and the
 data words `0x800AB908`..`0x800AB95F` lie between its strings and its first table,
@@ -109,7 +118,7 @@ still reaches all of them through `extern` declarations.
 `scripts/split_game_rodata.py` therefore splits the object into one range per table
 and per literal group, and `config/game/us-rodata.ld` places each as informational
 data with `SUBALIGN(4)`, an exact size assertion and a base symbol;
-`config/data/us.json` records the eleven owners.
+`config/data/us.json` records the twelve owners.
 
 | Object offset | Size | Runtime address | Contents |
 | --- | --- | --- | --- |
@@ -124,9 +133,9 @@ data with `SUBALIGN(4)`, an exact size assertion and a base symbol;
 | `0xD4` | `0x18` | `0x800ABA04` | `func_151E3344`, step table |
 | `0xEC` | `0x10` | `0x800ABA1C` | `func_151E3344`, `0.075f`, `-0.075f`, `3.1415f`, `0.1f` |
 | `0xFC` | `0x2C` | `0x800ABA38` | `func_151E565C` table |
+| `0x128` | `0x2C` | `0x800ABA64` | `func_151E6C1C` ten constants, `func_151E7DC0` `0.8f` |
 
-The remaining `GLOBAL_ASM` member (`func_151E6C1C`) emits no `.rodata`. Matching
-it adds a range to the reviewed layout described in the
+Every member of the unit is C. The ranges are also listed in the
 [sub-pool record](game_rodata_literal_sub_pools.md).
 
 ## Dispatch shape

@@ -252,8 +252,9 @@ unit is open, since no code or data word refers to `0x80089200`. `game_1B5CC0` r
 `0x80089250`, and `game_30E90` reads `0x80089250`; both keep their `extern`.
 
 `game_20B0D0` has only its end fixed (maintainer ruling 2026-12-12, one end
-fixed): its last referenced address is `0x8008FFBC` and `game_215960`'s first is
-`0x8008FFC0`. The unit is the
+fixed): its last referenced address is `0x8008FFBC`, the end of the 12-byte table at
+`0x8008FFB0` that `func_151E6C1C` uses as a loop bound (`0x151E72B0`), and
+`game_215960`'s first is `0x8008FFC0`. The unit is the
 [merge](../boundaries/game/families/game_raw_reconciled_empty_stub_splits.md#merged-object-at-0x1ddc200x1e84b0)
 of the former `game_20B0D0`, `game_20BDA0` and `game_20F9A0`. While they were
 separate, `game_20F9A0` owned only `0x8008FF30`-`0x8008FFC0`; the merge supersedes
@@ -283,7 +284,7 @@ that start.
   (four `s8` of -12) into a local. No instruction names `0x8008FF38` (`00020304`),
   but `func_151E2834` reads `0x8008FF37 + D_8008FD88` after counting
   `D_8008FD88` up from 1, so it reads these four bytes.
-- **Tables.** Those from `0x8008FF40` to `0x8008FFBC` are referenced only by
+- **Tables.** Those from `0x8008FF40` to `0x8008FFBB` are referenced only by
   `func_151E6C1C` and `func_151E7DC0`.
 
 `game_215960` has only its start fixed (maintainer ruling 2026-12-12, one end
