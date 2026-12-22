@@ -83987,17 +83987,16 @@
       "symbol": "func_151D3FF4"
     },
     {
-      "deferred": {
-        "candidate_preserved": true,
-        "current_score": 10,
-        "reason": "Restored Round-42 candidate from feature/p3-151d40d4@03255aee42 (scored 10 in its own context). pass 3: float literal 10430.378f (ROM word 4622F983 at 0x800AB1CC) replaces the extern and the f32 temporary; CURRENT 10, instructions byte-identical. Left: 2 rows are the reference's bogus %hi/%lo(D_7FFFC000) pairing (lui 0x8000 / addiu -0x4000), and the literal needs the game_200930 rodata mapping grown by one word (.rodata.200930_18 0x44->0x48, later sections +4)",
-        "recorded_revision": "working-tree"
-      },
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "current_differences": 0,
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 532,
-          "state": "raw_asm",
+          "state": "matched",
           "symbol": "func_151D40D4",
           "vram": "0x151D40D4"
         }

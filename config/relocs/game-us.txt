@@ -20,3 +20,9 @@ rom:0x3930 reloc:MIPS_LO16 symbol:D_800B0E58 addend:0x8
 // these overrides the pair is symbolised as %hi/%lo(D_7FFFFFC0).
 rom:0x1433DC reloc:MIPS_NONE symbol:D_7FFFFFC0
 rom:0x143400 reloc:MIPS_NONE symbol:D_7FFFFFC0
+
+// func_151D40D4 converts f32 to u32 (lui 0x8000 bias) and later computes
+// (angle - 0x4000) with addiu -0x4000. Neither immediate addresses data; without
+// these overrides the pair is symbolised as %hi/%lo(D_7FFFC000).
+rom:0x1D4178 reloc:MIPS_NONE symbol:D_7FFFC000
+rom:0x1D41B0 reloc:MIPS_NONE symbol:D_7FFFC000

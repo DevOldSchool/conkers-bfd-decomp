@@ -16088,7 +16088,7 @@
         "us": {
           "end": "0x1D5E90",
           "start": "0x1D3480",
-          "state": "in_progress"
+          "state": "candidate"
         }
       },
       "source": "src/game/game_200930.c"
