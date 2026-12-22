@@ -367,7 +367,7 @@
         "us": {
           "end": "0x19CF70",
           "start": "0x1957B0",
-          "state": "in_progress"
+          "state": "candidate"
         }
       },
       "source": "src/game/effects/characterflamethrower.c"
@@ -4611,7 +4611,7 @@
         "us": {
           "end": "0x7BDB0",
           "start": "0x75400",
-          "state": "in_progress"
+          "state": "candidate"
         }
       },
       "source": "src/game/game_A28B0.c"
@@ -5789,7 +5789,7 @@
         "us": {
           "end": "0x19E970",
           "start": "0x19CF70",
-          "state": "in_progress"
+          "state": "candidate"
         }
       },
       "source": "src/game/game_1CA420.c"
@@ -7117,7 +7117,7 @@
         "us": {
           "end": "0x1A0A10",
           "start": "0x19EF90",
-          "state": "in_progress"
+          "state": "candidate"
         }
       },
       "source": "src/game/game_1CC440.c"
@@ -15395,7 +15395,7 @@
         "us": {
           "end": "0xD82B0",
           "start": "0xD7630",
-          "state": "in_progress"
+          "state": "candidate"
         }
       },
       "source": "src/game/game_104AE0.c"
@@ -16941,7 +16941,7 @@
         "us": {
           "end": "0x1219D0",
           "start": "0x11FC60",
-          "state": "in_progress"
+          "state": "candidate"
         }
       },
       "source": "src/game/game_14D110.c"

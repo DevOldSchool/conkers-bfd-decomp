@@ -88,8 +88,8 @@ typedef struct Game803A0Info {
     u8 unk_6;
 } Game803A0Info;
 
-void func_15052F9C(Game803A0Actor *arg0, f32 arg1, s32 arg2, s32 arg3, s32 arg4,
-                   s32 arg5, s32 arg6, s32 arg7, s32 arg8, s32 arg9) {
+s32 func_15052F9C(Game803A0Actor *arg0, f32 arg1, s32 arg2, s32 arg3, s32 arg4,
+                  s32 arg5, s32 arg6, s32 arg7, s32 arg8, s32 arg9) {
     Game803A0Actor *actor;
     s32 subtype;
     s32 removeOwner;
@@ -114,7 +114,8 @@ void func_15052F9C(Game803A0Actor *arg0, f32 arg1, s32 arg2, s32 arg3, s32 arg4,
         actor->unk_76 = arg0->unk_7A;
         actor->unk_31C->unk_30 = 0;
         if (arg0->unk_0 == 0x20) {
-            s32 angle;
+            // RULE-EXCEPTION: frame, the reference reserves a home at 0x34 above mode (sw $v1,0x30($sp) at 0x15053118) that no instruction touches; an unused local fills it too, and without one mode moves to 0x34 (score 8)
+            f32 scale;
             s32 mode;
 
             actor->unk_20 = 0.0f;
@@ -137,11 +138,9 @@ void func_15052F9C(Game803A0Actor *arg0, f32 arg1, s32 arg2, s32 arg3, s32 arg4,
                     mode = 0x81;
                 }
             }
-            actor->unk_76 = arg0->unk_7A;
-            angle = actor->unk_76;
-            actor->unk_78 = angle;
-            actor->unk_7A = angle;
-            actor->unk_40 = (f32)(s16)(angle + 0x4000) * 0.0054931640625f;
+            actor->unk_7A = actor->unk_78 = actor->unk_76 = arg0->unk_7A;
+            scale = 0.0054931640625f;
+            actor->unk_40 = (f32)(s16)(actor->unk_7A + 0x4000) * scale;
             actor->unk_31C->unk_4E = mode;
             actor->unk_83 = 0;
             actor->unk_89 = 0;
@@ -164,6 +163,7 @@ void func_15052F9C(Game803A0Actor *arg0, f32 arg1, s32 arg2, s32 arg3, s32 arg4,
     if (removeOwner != 0) {
         func_15060F28((u8 *)arg0, 0);
     }
+    // RULE-EXCEPTION: falls off the end, the reference sets no return value before its epilogue at 0x1505326C, but func_150D7928 tests $v0 right after the call (beql at 0x150D7CC0)
 }
 
 void func_1505327C(u8 *arg0, f32 arg1, f32 arg2, s32 arg3, s32 arg4) {

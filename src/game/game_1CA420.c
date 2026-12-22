@@ -8,11 +8,6 @@
 /*
  * Reviewed source unit: src/game/game_1CA420.c
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_resource_helper_groups.md
- *
- * TODO: Implement these source-unit functions:
- * - func_1519D454
- *
- * Unmatched members use generated GLOBAL_ASM placeholders below.
  */
 
 void func_15147D64(u8 *arg0, u8 arg1);
@@ -301,177 +296,166 @@ s32 func_1519D240(Game1CA420Trail *arg0) {
 }
 extern f32 D_800BE9A8;
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_1519D454 CURRENT (10755) */
+typedef struct Game1CA420Link {
+    u8 *actor;
+    u8 generation;
+    u8 pad5[3];
+    s32 value;
+} Game1CA420Link;
+
+typedef struct Game1CA420LinkedEffect {
+    u8 pad0[0x28];
+    Game1CA420Link link;
+} Game1CA420LinkedEffect;
+
 s32 func_1519D454(Game1CA420Trail *arg0) {
+    Game1CA420TrailData *data;
+    Game1CA420Particle *base;
+    Game1CA420TrailOwner *actor;
     f32 oldX;
     f32 oldZ;
-    struct {
-        Game1CA420TrailOwner *actor;
-        u8 generation;
-        u8 pad5[3];
-        s32 value;
-    } link;
-    f32 time;
-    f32 stepTime;
-    Vec3f delta;
-    f32 angleDelta;
-    Vec3f position;
-    f32 inverse;
-    f32 currentX;
-    f32 currentZ;
-    f32 previousAngle;
-    f32 differenceX;
-    Vec3f velocity;
-    Vec3f *previous;
-    f32 stepX;
-    f32 stepY;
-    f32 stepZ;
-    f32 stepAngle;
-    f32 angle;
-    f32 originX;
-    f32 differenceZ;
-    Game1CA420TrailData *data;
-    s32 base;
-    Game1CA420TrailOwner *actor;
-    Vec3f *current;
-    Game1CA420Particle *particle;
+    Game1CA420Link link;
     s32 initialized;
-    s32 spawnFlags;
-    s32 effect;
-    s32 index;
-    s32 head;
+    Game1CA420LinkedEffect *effect;
 
     data = arg0->data;
-    base = (s32)arg0->particles;
+    base = arg0->particles;
     actor = data->owner;
     if (actor->active == 0) {
         return 0;
     }
-    if (data->generation != actor->generation) {
+    if (actor->generation != data->generation) {
         return 0;
     }
     initialized = 0;
     if (!(arg0->flags & 4)) {
-        current = &arg0->current;
-        if (func_1519E304((struct Game1CA420Transform *)data,
-                          &current->x, 0.0f, 0.0f, 0.0f, 1.0f) != 0) {
+        if (func_1519E304((struct Game1CA420Transform *)data, &arg0->current.x, 0.0f, 0.0f, 0.0f, 1.0f) != 0) {
             initialized = 1;
-            data->transformed = *current;
+            data->transformed = arg0->current;
             arg0->flags |= 4;
         } else {
             return 1;
         }
     }
-    currentX = arg0->current.x;
-    oldX = currentX;
-    currentZ = arg0->current.z;
-    oldZ = currentZ;
+    oldX = arg0->current.x;
+    oldZ = arg0->current.z;
     if (initialized == 0 &&
         func_1519E304((struct Game1CA420Transform *)data, &arg0->current.x,
-                      currentX, arg0->current.y, currentZ, data->field3C) == 0) {
+                      arg0->current.x, arg0->current.y, arg0->current.z, data->field3C) == 0) {
         func_1519CFA0((Game1CA420Actor *)arg0);
         link.actor = data->owner;
-        spawnFlags = 0;
         link.generation = ((Game1CA420TrailOwner *)data->owner)->generation;
         link.value = data->field4C;
-        spawnFlags = (arg0->flags & 1) ? 1 : 0;
-        effect = func_151491F4(arg0->lifetime, -1, 8, spawnFlags & 0xFF,
-                              2, 0xC, 0xFF, 0);
-        if (effect != 0) {
-            func_10022EC0((u8 *)effect + 0x28, &link, sizeof(link));
-            if (func_1514ED3C(((Game1CA420TrailOwner *)data->owner)->links,
-                              (s32)arg0, 0) != 0) {
-                func_1514EC1C(effect, (s32)data->owner, 0x11);
+        effect = func_151491F4(arg0->lifetime, -1, 8, (arg0->flags & 1) ? 1 : 0, 2, 0xC, 0xFF, 0);
+        if (effect != NULL) {
+            func_10022EC0(&effect->link, &link, sizeof(link));
+            if (func_1514ED3C(((Game1CA420TrailOwner *)data->owner)->links, arg0, NULL) != 0) {
+                func_1514EC1C((s32)effect, (s32)data->owner, 0x11);
             }
         }
         return 1;
     }
     data->field2C += data->field28 * D_800BE9A4;
     if (data->field2C > 1.0f) {
+        f32 time;
+        f32 stepTime;
+        Vec3f delta;
+        f32 angleDelta;
+        Vec3f position;
+        f32 angle;
+        f32 stepX;
+        f32 stepY;
+        f32 stepZ;
+        f32 stepAngle;
+        Vec3f velocity;
+        f32 inverse;
+
         inverse = 1.0f / data->field2C;
-        previous = &data->transformed;
-        position = *previous;
         time = data->field20 + D_800BE9A4;
-        currentX = arg0->current.x;
-        previousAngle = data->field38;
-        differenceX = currentX - data->transformed.x;
         stepTime = time * inverse;
-        delta.x = differenceX;
-        angle = previousAngle + data->field34 * time;
+        position = data->transformed;
+        angle = data->field38 + data->field34 * time;
+        delta.x = arg0->current.x - data->transformed.x;
         delta.y = arg0->current.y - data->transformed.y;
-        angleDelta = previousAngle - angle;
         delta.z = arg0->current.z - data->transformed.z;
-        velocity.y = 0.0f;
-        velocity.x = (currentX - oldX) * D_800BE9A8;
-        velocity.z = (arg0->current.z - oldZ) * D_800BE9A8;
-        stepX = differenceX * inverse;
+        angleDelta = data->field38 - angle;
+        stepX = delta.x * inverse;
         stepY = delta.y * inverse;
         stepZ = delta.z * inverse;
         stepAngle = angleDelta * inverse;
+        velocity.x = (arg0->current.x - oldX) * D_800BE9A8;
+        velocity.y = 0.0f;
+        velocity.z = (arg0->current.z - oldZ) * D_800BE9A8;
         do {
-            particle = (Game1CA420Particle *)(arg0->tail * 0x24 + base);
+            Game1CA420Particle *particle;
+
+            particle = &base[arg0->tail];
             particle->position.x = position.x;
             particle->position.y = position.y;
             particle->position.z = position.z;
             particle->velocity = velocity;
-            particle->angle = angle;
             particle->shade = data->pad7;
+            particle->angle = angle;
             particle->fade = data->field42;
             particle->delay = data->field44;
-            data->pad7 = data->pad7 + data->field48 +
-                         func_150ADA20() % (u32)(data->field4A + 1);
+            data->pad7 += data->field48 + func_150ADA20() % (u32)(data->field4A + 1);
             particle->active = 0xFF;
             particle->velocity.y += data->field24 * time;
             particle->position.x += particle->velocity.x * time;
-            differenceZ = particle->velocity.z * time;
             particle->position.y += particle->velocity.y * time;
+            particle->position.z += particle->velocity.z * time;
             time -= stepTime;
-            particle->position.z += differenceZ;
             arg0->tail++;
-            if (arg0->capacity == arg0->tail) {
+            if (arg0->tail == arg0->capacity) {
                 arg0->tail = 0;
             }
-            head = arg0->head;
             arg0->count++;
-            if (head == arg0->tail) {
-                arg0->head = head + 1;
-                if (arg0->capacity == arg0->head) {
+            if (arg0->tail == arg0->head) {
+                arg0->head++;
+                if (arg0->head == arg0->capacity) {
                     arg0->head = 0;
                 }
                 arg0->count--;
             }
             position.x += stepX;
             position.y += stepY;
-            angle += stepAngle;
             position.z += stepZ;
+            angle += stepAngle;
             data->field2C -= 1.0f;
         } while (data->field2C > 1.0f);
-        *previous = position;
+        data->transformed = position;
         data->field20 = time;
     }
-    actor = data->owner;
-    index = arg0->tail;
-    originX = actor->position.x;
-    if (index != arg0->head) {
-        do {
-            index--;
-            if (index < 0) {
-                index = arg0->capacity - 1;
-            }
-            particle = (Game1CA420Particle *)(index * 0x24 + base);
-            particle->position.x += originX - data->origin.x;
-            particle->position.y += actor->position.y - data->origin.y;
-            particle->position.z += actor->position.z - data->origin.z;
-        } while (index != arg0->head);
-        originX = ((Game1CA420TrailOwner *)data->owner)->position.x;
+    // RULE-EXCEPTION: block scope, the reference has no function-scope homes for these locals (time is at 0xCC, 16 bytes lower otherwise) and keeps li $s3,36 (0x1519D924) ahead of lw $a1,0($s2) (0x1519D928); at function scope the score is 664
+    {
+        s32 index;
+        f32 dx;
+        f32 dy;
+        f32 dz;
+
+        actor = data->owner;
+        dx = actor->position.x - data->origin.x;
+        dy = actor->position.y - data->origin.y;
+        dz = actor->position.z - data->origin.z;
+        index = arg0->tail;
+        if (index != arg0->head) {
+            do {
+                index--;
+                if (index < 0) {
+                    index = arg0->capacity - 1;
+                }
+                (base + index)->position.x += dx;
+                (base + index)->position.y += dy;
+                (base + index)->position.z += dz;
+            } while (index != arg0->head);
+            actor = data->owner;
+        }
+        data->origin.x = actor->position.x;
+        data->origin.y = actor->position.y;
+        data->origin.z = actor->position.z;
     }
-    data->origin.x = originX;
-    data->origin.y = ((Game1CA420TrailOwner *)data->owner)->position.y;
-    data->origin.z = ((Game1CA420TrailOwner *)data->owner)->position.z;
     return 1;
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_1519D454 */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_1CA420/func_1519D454.s")
 typedef struct Game1CA420Vertex {
     s16 x, y, z;
     u16 flags;
@@ -797,18 +781,6 @@ void func_1519E464(Game1CA420Effect *arg0) {
         arg0->flags |= 1;
     }
 }
-
-typedef struct Game1CA420Link {
-    u8 *actor;
-    u8 generation;
-    u8 pad5[3];
-    s32 value;
-} Game1CA420Link;
-
-typedef struct Game1CA420LinkedEffect {
-    u8 pad0[0x28];
-    Game1CA420Link link;
-} Game1CA420LinkedEffect;
 
 typedef union Game1CA420Event {
     Game1CA420Link removed;

@@ -9,11 +9,6 @@
 /*
  * Reviewed source unit: src/game/effects/characterflamethrower.c
  * Boundary evidence: docs/evidence/boundaries/effects/effects_characterflamethrower.md
- *
- * TODO: Implement these source-unit functions:
- * - func_15195AA8
- *
- * Unmatched members use generated GLOBAL_ASM placeholders below.
  */
 
 extern f32 D_800A8AA4;
@@ -386,93 +381,92 @@ s16 func_15195A84(s16 arg0, s32 arg1, s32 arg2, s32 arg3) {
 }
 s32 func_15195868(Gfx *, s32, s32, s32 *);
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_15195AA8 CURRENT (1156) */
-s32 func_15195AA8(s32 arg0, s32 arg1, s32 arg2, s32 arg3,
-                  volatile s32 arg4, s32 arg5, s32 arg6, s32 arg7) {
-    CharacterFlamethrowerPanel *created;
-    register CharacterFlamethrowerPanel *panel;
-    register s32 dimensions;
-    register s32 index;
-    register s32 identity;
-    register s32 occurrence;
-    register s32 status;
-    register s32 selection;
-    s32 first_slot;
+s32 func_15195AA8(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6, s32 arg7) {
+    s32 occurrence;
+    s32 index;
+    s32 dimensions;
     s32 count;
-    s32 second_slot;
+    s32 key;
     s32 position;
+    CharacterFlamethrowerPanel *panel;
 
-    identity = arg1;
-    selection = arg3;
-    occurrence = selection;
+    occurrence = arg3;
     panel = 0;
     if (arg0 == 0) {
         return 0;
     }
-    status = arg4;
-    if (selection == -1) {
+    if (arg3 == -1) {
         occurrence = 0;
     }
     do {
-        index = func_15195868(arg0, identity, occurrence, &count);
+        index = func_15195868((Gfx *)arg0, arg1, occurrence, &count);
         if (index == -1) {
-            selection = 0;
+            arg3 = 0;
+            continue;
+        }
+        if (arg1 == 0) {
+            arg1 = D_800E08F0;
+        }
+        // RULE-EXCEPTION: compiler-deleted selection (maintainer ruling 2026-12-22, MATCH-PENDING): the search below compares with 0, so key is
+        // never read here and the ROM shows no test. The statement is copied from func_15195DD4; other arm values and the ?: form give the same
+        // bytes. The ROM only shows arg4 loaded at 0x15195B00 (lw $s6,0x70($sp)) and stored back at 0x15195CBC (sw $s6,0x70($sp)); without the
+        // selection it scores 1408, with an empty if 2935. The rules checker does not flag this form.
+        if (arg4 != 0) {
+            key = -1;
         } else {
-            if (identity == 0) {
-                identity = D_800E08F0;
-            }
-            dimensions = *(s32 *)(arg0 + index * 8 + 4);
-            panel = (CharacterFlamethrowerPanel *)D_800E08E8;
-            position = *(s32 *)(arg0 + index * 8);
-            while (panel != 0 && panel->identity != 0) {
-                panel = (CharacterFlamethrowerPanel *)panel->links.previous;
-            }
-            if (panel == 0) {
-                created = func_15195984(identity, dimensions, position, arg2);
-                panel = created;
-                if (created == 0) {
-                    return 0;
-                }
-                status = 0;
-                created->control12 = arg6;
-                created->control13 = arg7;
+            key = arg1;
+        }
+        dimensions = ((Gfx *)arg0)[index].words.w1;
+        position = ((Gfx *)arg0)[index].words.w0;
+        panel = (CharacterFlamethrowerPanel *)D_800E08E8;
+        while (panel != 0 && panel->identity != 0) {
+            panel = (CharacterFlamethrowerPanel *)panel->links.previous;
+        }
+        if (panel == 0) {
+            panel = func_15195984(arg1, dimensions, position, arg2);
+            if (panel != 0) {
+                arg4 = 0;
+                panel->control12 = arg6;
+                panel->control13 = arg7;
             } else {
-                index = func_15195A84((s16)index, (s32)panel, dimensions, arg2);
-                status = 0;
+                return 0;
             }
-            occurrence++;
-            if (panel->active < count) {
-                panel->active = count;
+        } else {
+            index = func_15195A84(index, (s32)panel, dimensions, arg2);
+            arg4 = 0;
+        }
+        if (panel->active < count) {
+            panel->active = count;
+        }
+        // RULE-EXCEPTION: variable reuse (maintainer ruling 2026-12-22, MATCH-PENDING): key holds the panel key selection above, then the free slot
+        // index here. The ROM does not show which local was shared: the index is only ever in $v0 (0x15195C08, 0x15195C5C) and the 0x60 frame
+        // (0x15195AA8) has no room for another local; a separate local in each arm grows it to 0x68 and scores 374, one shared by both arms 3041.
+        if (arg5 == 0) {
+            key = 0;
+            while (key < 5 && panel->first[key] != -1) {
+                key++;
             }
-            if (arg5 == 0) {
-                first_slot = 0;
-                while (first_slot < 5 && panel->first[first_slot] != -1) {
-                    first_slot++;
-                }
-                if (first_slot < 5) {
-                    panel->first[first_slot] = index;
-                    panel->unk_30[first_slot] = count;
-                }
-            } else {
-                second_slot = 0;
-                while (second_slot < 5 && panel->second[second_slot] != -1) {
-                    second_slot++;
-                }
-                if (second_slot < 5) {
-                    panel->second[second_slot] = index;
-                    panel->unk_35[second_slot] = count;
-                }
+            if (key < 5) {
+                panel->first[key] = index;
+                panel->unk_30[key] = count;
+            }
+        } else {
+            key = 0;
+            while (key < 5 && panel->second[key] != -1) {
+                key++;
+            }
+            if (key < 5) {
+                panel->second[key] = index;
+                panel->unk_35[key] = count;
             }
         }
-    } while (selection == -1);
-    arg4 = status;
-    if (identity == D_800E08F0) {
+        occurrence++;
+    } while (arg3 == -1);
+    if (arg1 == D_800E08F0) {
         D_800E08F0--;
     }
     return (s32)panel;
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_15195AA8 */
-#pragma GLOBAL_ASM("asm/nonmatchings/effects/characterflamethrower/func_15195AA8.s")
 typedef struct CharacterFlamethrowerBinding {
     CharacterFlamethrowerListNode links;
     s32 identity;
