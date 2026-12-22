@@ -76470,8 +76470,8 @@
     {
       "deferred": {
         "candidate_preserved": true,
-        "current_score": 6660,
-        "reason": "Restored Round-42 candidate from feature/p7-151de8f0@09f17646cd (scored 6660 in its own context). p7: 7275 -> 6660 with the alpha ramps written as shifts ((t - 0xB4) << 3 keeps the reference's unfolded form). Left: the reference promotes D_8008FEFC into a0 (direct lh, stores at every exit) where we CSE its address and reload; likely needs D_8008FEFC defined in the unit (data ownership), plus the two jump tables before 0x800AB990",
+        "current_score": 6345,
+        "reason": "Statement and declaration layout from an iterated search, reviewed for behaviour-preserving edits, improves 6660 to 6345.",
         "recorded_revision": "working-tree"
       },
       "overlay": "game",

@@ -98,15 +98,14 @@ extern Game20BDA0Strings *D_800E0BD8;
 extern s8 D_800E0C00[];
 #define MENU ((Game20BDA0Menu *)D_8008FDD4)
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_151DE8F0 CURRENT (6660) */
+#if 0 /* CONKER_DEFERRED_CANDIDATE func_151DE8F0 CURRENT (6345) */
 void func_151DE8F0(void) {
     s32 i;
-    s32 j;
     s32 alpha;
+    s32 j;
     s32 value;
     Game20BDA0Pad *pad;
     u16 *held;
-
     if (D_8008FDA4 < 5) {
         if (D_8008FDA4 == 0) {
             func_151EDF4C();
@@ -116,11 +115,14 @@ void func_151DE8F0(void) {
         }
         if (D_8008FDA4 < 4) {
             func_150076BC(D_8008FDA4);
-        } else {
+        }
+        else {
             func_15007684();
         }
         D_8008FDA4++;
-    } else if (D_8008FE30 == 0) {
+    }
+    else
+        if (D_8008FE30 == 0) {
         func_1500764C();
     }
     if (D_8008FD80 != 0) {
@@ -130,81 +132,88 @@ void func_151DE8F0(void) {
         return;
     }
     if (D_8008FD70 != 0) {
-        for (i = D_8008FD70; i < 0x10 - D_8008FD70; i++) {
+        for (i = D_8008FD70; i < (0x10 - D_8008FD70); i++) {
             j = i + D_8008FD70;
             D_8008FE44[i] = D_8008FE44[j];
             D_800E0C00[i] = D_800E0C00[j];
         }
+
         D_8008FD70 = 0;
     }
     if (D_8008FDA4 >= 5) {
         func_151E530C();
     }
     for (i = 0; i != 4; i++) {
-        MENU->playerButtons[i] = 0;
+        ((Game20BDA0Menu *) D_8008FDD4)->playerButtons[i] = 0;
         if (D_800E0B96 == 0) {
             pad = &D_800BE918[i];
             held = &D_800BE930[i];
-            if (MENU->stickY[i] >= -0x31 && pad->stickY < -0x31) {
-                MENU->playerButtons[i] |= 2;
+            if ((((Game20BDA0Menu *) D_8008FDD4)->stickY[i] >= (-0x31)) && (pad->stickY < (-0x31))) {
+                ((Game20BDA0Menu *) D_8008FDD4)->playerButtons[i] |= 2;
             }
-            if (MENU->stickY[i] < 0x32 && pad->stickY >= 0x32) {
-                MENU->playerButtons[i] |= 1;
+            if ((((Game20BDA0Menu *) D_8008FDD4)->stickY[i] < 0x32) && (pad->stickY >= 0x32)) {
+                ((Game20BDA0Menu *) D_8008FDD4)->playerButtons[i] |= 1;
             }
-            if (MENU->stickX[i] >= -0x31 && pad->stickX < -0x31) {
-                MENU->playerButtons[i] |= 4;
+            if ((((Game20BDA0Menu *) D_8008FDD4)->stickX[i] >= (-0x31)) && (pad->stickX < (-0x31))) {
+                ((Game20BDA0Menu *) D_8008FDD4)->playerButtons[i] |= 4;
             }
-            if (MENU->stickX[i] < 0x32 && pad->stickX >= 0x32) {
-                MENU->playerButtons[i] |= 8;
+            if ((((Game20BDA0Menu *) D_8008FDD4)->stickX[i] < 0x32) && (pad->stickX >= 0x32)) {
+                ((Game20BDA0Menu *) D_8008FDD4)->playerButtons[i] |= 8;
             }
-            if (*held & 0x1000) {
-                MENU->playerButtons[i] |= 0x10;
+            if ((*held) & 0x1000) {
+                ((Game20BDA0Menu *) D_8008FDD4)->playerButtons[i] |= 0x10;
             }
-            if (*held & 0x8000) {
-                MENU->playerButtons[i] |= 0x10;
+            if ((*held) & 0x8000) {
+                ((Game20BDA0Menu *) D_8008FDD4)->playerButtons[i] |= 0x10;
             }
-            if (*held & 0x4000) {
-                MENU->playerButtons[i] |= 0x20;
+            if ((*held) & 0x4000) {
+                ((Game20BDA0Menu *) D_8008FDD4)->playerButtons[i] |= 0x20;
             }
-            if (*held & 2) {
-                MENU->playerButtons[i] |= 0x40;
+            if ((*held) & 2) {
+                ((Game20BDA0Menu *) D_8008FDD4)->playerButtons[i] |= 0x40;
             }
-            if (*held & 1) {
-                MENU->playerButtons[i] |= 0x80;
+            if ((*held) & 1) {
+                ((Game20BDA0Menu *) D_8008FDD4)->playerButtons[i] |= 0x80;
             }
-            MENU->stickY[i] = pad->stickY;
-            MENU->stickX[i] = pad->stickX;
-        } else {
-            MENU->stickX[i] = 0;
-            MENU->stickY[i] = 0;
+            ((Game20BDA0Menu *) D_8008FDD4)->stickY[i] = pad->stickY;
+            ((Game20BDA0Menu *) D_8008FDD4)->stickX[i] = pad->stickX;
         }
-        if (MENU->stickX[i] >= -0x31 && MENU->stickX[i] < 0x32) {
-            MENU->holdX[i] = 0;
-            D_8008FDDC = D_8008FDDC & ~(1 << i);
-        } else if (!(D_8008FDDC & (1 << i))) {
-            MENU->holdX[i] += D_800BE9E4;
-            if (MENU->holdX[i] >= 0x33) {
-                MENU->holdX[i] = 0x28;
-                MENU->stickX[i] = 0;
+        else {
+            ((Game20BDA0Menu *) D_8008FDD4)->stickX[i] = 0;
+            ((Game20BDA0Menu *) D_8008FDD4)->stickY[i] = 0;
+        }
+        if ((((Game20BDA0Menu *) D_8008FDD4)->stickX[i] >= (-0x31)) && (((Game20BDA0Menu *) D_8008FDD4)->stickX[i] < 0x32)) {
+            ((Game20BDA0Menu *) D_8008FDD4)->holdX[i] = 0;
+            D_8008FDDC = D_8008FDDC & (~(1 << i));
+        }
+        else
+            if (!(D_8008FDDC & (1 << i))) {
+            ((Game20BDA0Menu *) D_8008FDD4)->holdX[i] += D_800BE9E4;
+            if (((Game20BDA0Menu *) D_8008FDD4)->holdX[i] >= 0x33) {
+                ((Game20BDA0Menu *) D_8008FDD4)->holdX[i] = 0x28;
+                ((Game20BDA0Menu *) D_8008FDD4)->stickX[i] = 0;
             }
         }
-        if (MENU->stickY[i] >= -0x31 && MENU->stickY[i] < 0x32) {
-            MENU->holdY[i] = 0;
-        } else {
-            MENU->holdY[i] += D_800BE9E4;
-            if (MENU->holdY[i] >= 0x33) {
-                MENU->holdY[i] = 0x28;
-                MENU->stickY[i] = 0;
+        if ((((Game20BDA0Menu *) D_8008FDD4)->stickY[i] >= (-0x31)) && (((Game20BDA0Menu *) D_8008FDD4)->stickY[i] < 0x32)) {
+            ((Game20BDA0Menu *) D_8008FDD4)->holdY[i] = 0;
+        }
+        else {
+            ((Game20BDA0Menu *) D_8008FDD4)->holdY[i] += D_800BE9E4;
+            if (((Game20BDA0Menu *) D_8008FDD4)->holdY[i] >= 0x33) {
+                ((Game20BDA0Menu *) D_8008FDD4)->holdY[i] = 0x28;
+                ((Game20BDA0Menu *) D_8008FDD4)->stickY[i] = 0;
             }
         }
     }
-    MENU->buttons = MENU->playerButtons[0];
+
+    ((Game20BDA0Menu *) D_8008FDD4)->buttons = ((Game20BDA0Menu *) D_8008FDD4)->playerButtons[0];
     if (D_800C35EA == 1) {
         D_8008FE24 = 0;
-        if (D_800E0A90 < 0x546 && D_800BE930[0] != 0) {
+        if ((D_800E0A90 < 0x546) && (D_800BE930[0] != 0)) {
             D_8008FD84 = 1;
         }
-    } else {
+    }
+    else {
         if (D_8008FEFC > 0) {
             D_8008FEFC -= D_800BE9E4;
             if (D_8008FEFC >= 0x3D) {
@@ -213,15 +222,16 @@ void func_151DE8F0(void) {
                     if (alpha < 0) {
                         alpha = 0;
                     }
-                } else {
+                }
+                else {
                     alpha = (D_8008FEFC - 0x3C) << 3;
                     if (alpha >= 0x100) {
                         alpha = 0xFF;
                     }
-                    if (alpha == 0xFF && D_8008FEFC >= 0x79) {
+                    if ((alpha == 0xFF) && (D_8008FEFC >= 0x79)) {
                         D_8008FEFC = 0x8C;
                     }
-                    if (MENU->buttons & 0x10) {
+                    if (((Game20BDA0Menu *) D_8008FDD4)->buttons & 0x10) {
                         D_8008FEFC = 0x78;
                     }
                 }
@@ -230,79 +240,101 @@ void func_151DE8F0(void) {
             }
         }
         D_800DBFF0->flags = 0x80000;
-        func_1000E7A0(4, MENU->mode);
-        if (D_8008FDD4 != NULL && D_8008FDA4 >= 5) {
-            MENU->unk_40 = MENU->unk_3F;
-            value = (MENU->fade - 0.5f) * 512.0f;
+        func_1000E7A0(4, ((Game20BDA0Menu *) D_8008FDD4)->mode);
+        if ((D_8008FDD4 != 0) && (D_8008FDA4 >= 5)) {
+            ((Game20BDA0Menu *) D_8008FDD4)->unk_40 = ((Game20BDA0Menu *) D_8008FDD4)->unk_3F;
+            value = (((Game20BDA0Menu *) D_8008FDD4)->fade - 0.5f) * 512.0f;
             if (value < 0) {
                 value = 0;
-            } else if (value >= 0x100) {
+            }
+            else
+                if (value >= 0x100) {
                 value = 0xFF;
             }
             D_800E0A94 = value;
-            if (MENU->fade >= 0.5f) {
-                if (MENU->fade < 1.0f) {
-                    MENU->buttons &= 0xFFEF;
+            if (((Game20BDA0Menu *) D_8008FDD4)->fade >= 0.50f) {
+                if (((Game20BDA0Menu *) D_8008FDD4)->fade < 1.0f) {
+                    ((Game20BDA0Menu *) D_8008FDD4)->buttons &= 0xFFEF;
                 }
-                switch (MENU->mode) {
+                switch (((Game20BDA0Menu *) D_8008FDD4)->mode) {
                     case 0:
-                        if (MENU->page != 1) {
-                            D_8008FEF8 = 0;
-                        }
-                        switch (MENU->page) {
-                            case 1:
-                                func_151DF1BC();
-                                break;
-                            case 2:
-                                func_151DF574();
-                                break;
-                            case 3:
-                            case 4:
-                            case 5:
-                                func_151DFF38();
-                                break;
-                            case 6:
-                                break;
-                        }
+                        if (((Game20BDA0Menu *) D_8008FDD4)->page != 1) {
+                        D_8008FEF8 = 0;
+                    }
+                        switch (((Game20BDA0Menu *) D_8008FDD4)->page) {
+                        case 1:
+                            func_151DF1BC();
+                            break;
+
+                        case 2:
+                            func_151DF574();
+                            break;
+
+                        case 3:
+
+                        case 4:
+
+                        case 5:
+                            func_151DFF38();
+                            break;
+
+                        case 6:
+                            break;
+
+                    }
+
                         break;
+
                     case 1:
                         D_8008FDA8 = -1;
-                        switch ((u8)MENU->unk_3F) {
-                            case 0:
-                                func_151E0424();
-                                break;
-                            case 2:
-                                func_151E09DC();
-                                break;
-                            case 3:
-                                func_151E2284();
-                                break;
-                            case 4:
-                                func_151E0B70();
-                                break;
-                            case 1:
-                                func_151E1744();
-                                break;
-                            case 5:
-                                func_151E1214();
-                                break;
-                        }
+                        switch ((u8) ((Game20BDA0Menu *) D_8008FDD4)->unk_3F) {
+                        case 0:
+                            func_151E0424();
+                            break;
+
+                        case 2:
+                            func_151E09DC();
+                            break;
+
+                        case 3:
+                            func_151E2284();
+                            break;
+
+                        case 4:
+                            func_151E0B70();
+                            break;
+
+                        case 1:
+                            func_151E1744();
+                            break;
+
+                        case 5:
+                            func_151E1214();
+                            break;
+
+                    }
+
                         break;
+
                 }
-            } else {
+
+            }
+            else {
                 D_800E0A96 = -1;
                 D_800E0A95 = 0xFF;
-                MENU->unk_3F = 0;
-                MENU->cursor = 0;
+                ((Game20BDA0Menu *) D_8008FDD4)->unk_3F = 0;
+                ((Game20BDA0Menu *) D_8008FDD4)->cursor = 0;
                 D_8008FE40 = 1;
                 D_8008FE44[0] = 0;
                 D_8008FE2C = 0;
                 for (i = 1; i < 16; i++) {
                     D_8008FE44[i] = -1;
                 }
+
                 for (i = 0; i < 16; i++) {
                     D_800E0C00[i] = 0;
                 }
+
                 D_8008FE34 = 0;
                 D_8008FE38 = 0.0f;
                 D_8008FE3C = 0.0f;
