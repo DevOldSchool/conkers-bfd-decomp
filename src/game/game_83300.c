@@ -2563,13 +2563,13 @@ extern f32 D_80099504;
 extern f32 D_80099508;
 extern u8 D_800CC27C;
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_1505A9AC CURRENT (790) */
+#if 0 /* CONKER_DEFERRED_CANDIDATE func_1505A9AC CURRENT (725) */
 void func_1505A9AC(Game83300Actor *actor, f32 floor) {
     f32 height;
     u32 bits;
     u8 bounce;
     u8 keep;
-    f32 limit;
+    Game83300AiActor *other;
     Game83300ActorState *state;
     u8 next;
     s32 skip;
@@ -2578,9 +2578,7 @@ void func_1505A9AC(Game83300Actor *actor, f32 floor) {
     f32 rate;
     s32 hold;
     u8 linked;
-    Game83300AiActor *other;
-    s32 turn;
-    s32 sound;
+    f32 limit;
     u32 mode;
 
     bounce = 0;
@@ -2624,6 +2622,9 @@ void func_1505A9AC(Game83300Actor *actor, f32 floor) {
             actor->vertical = height;
         } else {
             if (height < 0.0f) {
+                s32 sound;
+                s32 turn;
+
                 next = 0;
                 if (actor->unk_AD == 0) {
                     actor->unk_137 = 0;
