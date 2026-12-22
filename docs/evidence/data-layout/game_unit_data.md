@@ -988,10 +988,10 @@ end at `0x8008D0B0`; `game_1B0740`'s seven pointers (`func_15183D28` loops
 `game_1B1600` (`0x8008D3E0`-`0x8008D4F0`) reads and writes the word at
 `0x8008D3E0` in `func_15186794`; the next object is a viewport (`0xDC080008`
 in `func_15184FA4`), which IDO aligns to 8 bytes, leaving `0x8008D3E4` zero.
-The display list at `0x8008D410` is referenced only as the end of the eight
-cube corners `D_8008D3F8` (`addiu %lo(D_8008D410)` at `0x151849EC`), and the
-zero pair at `0x8008D440` is not referenced by native code; both are kept as
-the bytes show. `game_1B4A90`'s placed start ends the unit.
+The display list at `0x8008D410` is drawn by `func_15186794` (`gSPDisplayList`,
+address at `0x15186C6C`) and also ends the loop over the eight cube corners
+`D_8008D3F8` (`addiu %lo(D_8008D410)` at `0x151849EC`). The zero pair at
+`0x8008D440` is not referenced by native code and is kept as the bytes show. `game_1B4A90`'s placed start ends the unit.
 
 `game_1BC650` has only its start fixed (maintainer ruling 2026-12-12, one end
 fixed): `game_1BA670`'s placed extent ends at `0x8008D630`. `func_1518F51C`

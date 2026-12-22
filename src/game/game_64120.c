@@ -5,11 +5,6 @@
 /*
  * Reviewed source unit: src/game/game_64120.c
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_connected_controller_groups.md
- *
- * TODO: Implement these source-unit functions:
- * - func_15038620
- *
- * Unmatched members use generated GLOBAL_ASM placeholders below.
  */
 
 typedef struct Game64120InitBlock {
@@ -1097,59 +1092,54 @@ extern f32 D_800C3FE4;
 extern f32 D_800C3FD0[];
 
 extern u8 D_800C3FDC;
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_15038620 CURRENT (40170) */
-void func_15038620(s32 arg0, s32 arg1, f32 *arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6, s32 arg7, s32 arg8,
-                   s32 arg9, s32 arg10, s32 arg11, s32 arg12) {
-    f32 (*source)[4][4];
-    f32 (*target)[4][4];
+f32 fabsf(f32);
+#pragma intrinsic(fabsf)
+
+void func_15038620(s32 arg0, s32 arg1, f32 *arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6,
+                   s32 arg7, s32 arg8, s32 arg9, s32 arg10, s32 arg11, s32 arg12) {
+    f32 (*m0)[4];
+    f32 (*m1)[4];
     f32 result[4][4];
     f32 scale[3];
-    f32 delta[3];
-    s32 i;
-    s32 j;
-    f32 inverse;
+    f32 dir[3];
+    f32 x;
+    f32 y;
+    f32 z;
     f32 yaw;
     f32 pitch;
     f32 roll;
-    f32 rotated[4][4];
-    f32 spin[4][4];
-    f32 tilt[4][4];
-    f32 forwardZ;
-    f32 forwardY;
-    f32 forwardX;
-    f32 baseYaw;
-    f32 basePitch;
-    f32 yawOut;
-    f32 pitchOut;
-    f32 yawBlend;
-    f32 pitchBlend;
-    s32 locked;
-    s32 sign;
-    s32 settle;
-    s32 blendMode;
-    f32 blend;
-    f32 yawDelta;
-    f32 pitchDelta;
-    f32 yawStep;
-    f32 pitchStep;
-    s32 centred;
-    s32 hold;
-    f32 lockedPitch;
-    f32 lockedYaw;
-    f32 offsetYaw;
-    f32 offsetPitch;
-    f32 speed;
-    Game64120InitBlock *block;
-    f32 quatA[4];
-    f32 quatB[4];
-    f32 quat[4];
-    s32 limit;
-    s16 value;
-    s16 magnitude;
-    u8 count;
+    f32 rotB[4][4];
+    f32 rotA[4][4];
+    f32 rotC[4][4];
+    f32 up[3];
+    f32 origYaw;
+    f32 origPitch;
+    f32 clampYaw;
+    f32 clampPitch;
+    s32 step;
+    Game64120Link *target;
+    s32 found;
     Game64120Record *record;
-    Game64120Link *focus;
-    f32 (*matrices)[4][4];
+    s32 fade;
+    s32 blendMode;
+    f32 factor;
+    f32 rateX;
+    f32 rateY;
+    f32 limitX;
+    f32 limitY;
+    s32 unset;
+    s32 flag;
+    f32 foundAngles[2];
+    f32 totalYaw;
+    f32 totalPitch;
+    // RULE-EXCEPTION: frame-only pointer local (maintainer ruling 2026-12-22, MATCH-PENDING): the ROM frame of 0x268 holds one more
+    // local word that no instruction touches, so its name and type are a guess and another used one-word local also fits;
+    // without it the frame is 0x260 (score 2301).
+    Game64120Rate *rate;
+    Game64120InitBlock *block;
+    f32 quatB[4];
+    f32 quatA[4];
+    f32 quatC[4];
 
     record = &D_800CC2D0[arg3];
     block = record->block324;
@@ -1162,21 +1152,23 @@ void func_15038620(s32 arg0, s32 arg1, f32 *arg2, s32 arg3, s32 arg4, s32 arg5, 
     if (D_800C3FFA == 0) {
         record->unk_2CA = 0;
     }
-    locked = func_15021DB8(&yaw, &pitch, &roll, arg2, arg3, 0);
-    if (locked != 0) {
-        lockedYaw = yaw;
-        lockedPitch = pitch;
+    found = func_15021DB8(&yaw, &pitch, &roll, arg2, arg3, 0);
+    if (found) {
+        foundAngles[0] = yaw;
+        foundAngles[1] = pitch;
     }
     blendMode = 0;
     D_800C3FDC = 0;
-    yawOut = 0.0f;
-    pitchOut = 0.0f;
-    if (-99999.0f == arg2[0] && -99999.0f == arg2[1] && -99999.0f == arg2[2]) {
-        centred = 1;
+    // RULE-EXCEPTION: integer zeros for floats (maintainer ruling 2026-12-22, MATCH-PENDING): the ROM makes a separate zero for each of
+    // these (0x150386E0 and 0x150386E4 mtc1 $zero) although $f18 already holds 0.0f; with 0.0f the score is 3825.
+    clampPitch = 0;
+    clampYaw = 0;
+    if (arg2[0] == -99999.0f && arg2[1] == -99999.0f && arg2[2] == -99999.0f) {
+        unset = 1;
     } else {
-        centred = 0;
+        unset = 0;
     }
-    if (centred != 0 && locked == 0 && block->field30[arg6] == 0) {
+    if (unset && !found && block->field30[arg6] == 0) {
         block->yawSpeed[arg6] = 0.0f;
         block->pitchSpeed[arg6] = 0.0f;
         block->field33[arg6] = 10;
@@ -1186,8 +1178,8 @@ void func_15038620(s32 arg0, s32 arg1, f32 *arg2, s32 arg3, s32 arg4, s32 arg5, 
         block->field40[arg6] = 0;
         return;
     }
-    hold = record->unk_2FB & 4;
-    if (locked == 0 && hold != 0) {
+    flag = record->unk_2FB & 4;
+    if (!found && flag) {
         if (block->field36[arg6] == 0) {
             block->field33[arg6] = 10;
         }
@@ -1201,60 +1193,56 @@ void func_15038620(s32 arg0, s32 arg1, f32 *arg2, s32 arg3, s32 arg4, s32 arg5, 
             return;
         }
     }
-    settle = 0;
-    block->field36[arg6] = hold;
+    fade = 0;
+    block->field36[arg6] = flag;
     if (block->field33[arg6] < 2) {
-        count = block->field30[arg6];
-        if (count > 0) {
+        if (block->field30[arg6] > 0) {
             if (D_800BEAC0 == 0 && D_800BEA0C == 0) {
-                count = --block->field30[arg6];
+                block->field30[arg6]--;
             }
-            if (count == 0) {
-                settle = 1;
+            if (block->field30[arg6] == 0) {
+                fade = 1;
             }
         }
     }
-    if (centred == 0) {
-        count = block->field30[arg6];
-        if (count != 0 && count < 10) {
-            block->field33[arg6] = (f32) (count * -10 + 100) / 10.0f;
-            block->field30[arg6] = 0;
-        }
+    if (!unset && block->field30[arg6] && block->field30[arg6] < 10) {
+        block->field33[arg6] = (10 - block->field30[arg6]) * 10 / 10.0f;
+        block->field30[arg6] = 0;
     }
-    forwardY = 0.0f;
+    up[1] = 0.0f;
     switch (arg12) {
     case 0:
-        forwardX = 0.0f;
-        forwardZ = 1.0f;
+        up[0] = 0.0f;
+        up[2] = 1.0f;
         break;
     case 1:
-        forwardZ = 0.0f;
-        forwardX = 1.0f;
+        up[2] = 0.0f;
+        up[0] = 1.0f;
         break;
     case 2:
-        forwardZ = 0.0f;
-        forwardX = -1.0f;
+        up[2] = 0.0f;
+        up[0] = -1.0f;
         break;
     case 3:
-        forwardX = 0.0f;
-        forwardZ = 0.0f;
-        forwardY = -1.0f;
+        up[0] = 0.0f;
+        up[2] = 0.0f;
+        up[1] = -1.0f;
         break;
     }
-    matrices = (f32 (*)[4][4]) record->output;
-    target = &matrices[arg1];
-    (*target)[0][3] = (*target)[1][3] = (*target)[2][3] = 0.0f;
-    source = &matrices[arg0];
-    (*source)[0][3] = (*source)[1][3] = (*source)[2][3] = 0.0f;
-    (*target)[3][3] = (*source)[3][3] = 1.0f;
-    if (locked == 0) {
-        delta[0] = forwardX * (*source)[0][0] + forwardY * (*source)[1][0] + (*source)[2][0] * forwardZ;
-        delta[1] = forwardX * (*source)[0][1] + forwardY * (*source)[1][1] + (*source)[2][1] * forwardZ;
-        delta[2] = forwardX * (*source)[0][2] + forwardY * (*source)[1][2] + (*source)[2][2] * forwardZ;
-        func_15038468(&yaw, &pitch,
-                      delta[0] * (*target)[0][0] + delta[1] * (*target)[0][1] + (*target)[0][2] * delta[2],
-                      delta[0] * (*target)[1][0] + delta[1] * (*target)[1][1] + (*target)[1][2] * delta[2],
-                      delta[0] * (*target)[2][0] + delta[1] * (*target)[2][1] + (*target)[2][2] * delta[2], arg12);
+    m0 = ((f32 (*)[4][4])record->output)[arg0];
+    m1 = ((f32 (*)[4][4])record->output)[arg1];
+    m1[0][3] = m1[1][3] = m1[2][3] = 0.0f;
+    m0[0][3] = m0[1][3] = m0[2][3] = 0.0f;
+    m1[3][3] = 1.0f;
+    m0[3][3] = 1.0f;
+    if (!found) {
+        dir[0] = up[0] * m0[0][0] + up[1] * m0[1][0] + up[2] * m0[2][0];
+        dir[1] = up[0] * m0[0][1] + up[1] * m0[1][1] + up[2] * m0[2][1];
+        dir[2] = up[0] * m0[0][2] + up[1] * m0[1][2] + up[2] * m0[2][2];
+        x = dir[0] * m1[0][0] + dir[1] * m1[0][1] + dir[2] * m1[0][2];
+        y = dir[0] * m1[1][0] + dir[1] * m1[1][1] + dir[2] * m1[1][2];
+        z = dir[0] * m1[2][0] + dir[1] * m1[2][1] + dir[2] * m1[2][2];
+        func_15038468(&yaw, &pitch, x, y, z, arg12);
     }
     if (yaw > 180.0f) {
         yaw -= 360.0f;
@@ -1262,268 +1250,247 @@ void func_15038620(s32 arg0, s32 arg1, f32 *arg2, s32 arg3, s32 arg4, s32 arg5, 
     if (pitch > 180.0f) {
         pitch -= 360.0f;
     }
-    if (-99999.0f == block->first[arg6]) {
+    if (block->first[arg6] == -99999.0f) {
         block->first[arg6] = yaw;
+        block->second[arg6] = pitch;
         block->yawSpeed[arg6] = 0.0f;
         block->pitchSpeed[arg6] = 0.0f;
-        block->second[arg6] = pitch;
     }
     if (D_800C3FFA == 0) {
-        record->unk_2CA = (s32) (yaw * 0.7111111f);
+        record->unk_2CA = (s32)(yaw * 0.7111111f);
     }
-    baseYaw = yaw;
-    basePitch = pitch;
-    if ((settle != 0 && locked == 0) || D_800BE9B4 != 0) {
-        func_15039ED0(arg4, &yaw, &pitch, &yawOut, &pitchOut, baseYaw, basePitch, arg3, arg6);
+    origYaw = yaw;
+    origPitch = pitch;
+    if ((fade && !found) || D_800BE9B4 != 0) {
+        func_15039ED0(arg4, &yaw, &pitch, &clampYaw, &clampPitch, origYaw, origPitch, arg3, arg6);
         block->yawSpeed[arg6] = 0.0f;
         block->pitchSpeed[arg6] = 0.0f;
+        // RULE-EXCEPTION: compiler-deleted dead store (maintainer ruling 2026-12-22, MATCH-PENDING): second[arg6] = pitch is overwritten
+        // below and leaves nothing in the ROM; the ROM does keep the equally dead first[arg6] = yaw at 0x15038CF8, which
+        // 0x15038D04 overwrites. Without the second[] store the first[] store disappears too (score 9317).
         block->first[arg6] = yaw;
+        block->second[arg6] = pitch;
         block->field33[arg6] = 10;
         block->first[arg6] = -99999.0f;
         block->second[arg6] = -99999.0f;
+        return;
+    }
+    dir[0] = arg2[0] - m0[3][0];
+    dir[1] = arg2[1] - m0[3][1];
+    dir[2] = arg2[2] - m0[3][2];
+    if (!unset || found) {
+        if (!found) {
+            x = dir[0] * m1[0][0] + dir[1] * m1[0][1] + dir[2] * m1[0][2];
+            y = dir[0] * m1[1][0] + dir[1] * m1[1][1] + dir[2] * m1[1][2];
+            z = dir[0] * m1[2][0] + dir[1] * m1[2][1] + dir[2] * m1[2][2];
+            func_15038468(&yaw, &pitch, x, y, z, arg12);
+            if (yaw > 0.0f) {
+                yaw -= arg10;
+            } else if (yaw < 0.0f) {
+                yaw += arg10;
+            }
+        } else {
+            D_800C3FDC = 1;
+            D_800C3FE0 = yaw;
+            D_800C3FE4 = pitch;
+        }
+        target = D_800CC2D0[D_800C3E78].unk_318;
+        if (target != NULL && target->unk_2C == 0x100 && (yaw > 100.0f || yaw < -100.0f)) {
+            dir[0] = -dir[0];
+            dir[1] = 20.0f - dir[1];
+            dir[2] = -dir[2];
+            x = dir[0] * m1[0][0] + dir[1] * m1[0][1] + dir[2] * m1[0][2];
+            y = dir[0] * m1[1][0] + dir[1] * m1[1][1] + dir[2] * m1[1][2];
+            z = dir[0] * m1[2][0] + dir[1] * m1[2][1] + dir[2] * m1[2][2];
+            func_15038468(&yaw, &pitch, x, y, z, arg12);
+        }
+        D_800C3FD0[0] = m0[3][0] + dir[0] * 100.0f;
+        D_800C3FD0[1] = m0[3][1] + dir[1] * 100.0f;
+        D_800C3FD0[2] = m0[3][2] + dir[2] * 100.0f;
+        if (arg8 == 0) {
+            func_15039ED0(arg4, &yaw, &pitch, &clampYaw, &clampPitch, origYaw, origPitch, arg3, arg6);
+        }
     } else {
-        delta[0] = arg2[0] - (*source)[3][0];
-        delta[1] = arg2[1] - (*source)[3][1];
-        delta[2] = arg2[2] - (*source)[3][2];
-        if (centred == 0 || locked != 0) {
-            if (locked == 0) {
-                func_15038468(&yaw, &pitch,
-                              delta[0] * (*target)[0][0] + delta[1] * (*target)[0][1] + (*target)[0][2] * delta[2],
-                              delta[0] * (*target)[1][0] + delta[1] * (*target)[1][1] + (*target)[1][2] * delta[2],
-                              delta[0] * (*target)[2][0] + delta[1] * (*target)[2][1] + (*target)[2][2] * delta[2],
-                              arg12);
-                if (yaw > 0.0f) {
-                    yaw -= arg10;
-                } else if (yaw < 0.0f) {
-                    yaw += arg10;
-                }
-            } else {
-                D_800C3FDC = 1;
-                D_800C3FE0 = yaw;
-                D_800C3FE4 = pitch;
+        yaw = origYaw;
+        pitch = origPitch;
+    }
+    if (D_800BEAC0 == 0 && D_800BEA0C == 0) {
+        f32 deltaYaw;
+        f32 deltaPitch;
+
+        rate = &D_800981A0[arg5];
+        rateX = rate->yawBlend;
+        rateY = rate->pitchBlend;
+        limitX = rate->yawStep;
+        limitY = rate->pitchStep;
+        if (D_800C35EA[0] == 1) {
+            rateY = rateX = 1.0f;
+            limitY = limitX = 5.0f;
+        }
+        if (block->field33[arg6] > 0) {
+            blendMode = 2;
+            factor = 10 - block->field33[arg6];
+            factor /= 10.0f;
+            if (!flag) {
+                factor = 1.0f - factor;
             }
-            focus = D_800CC2D0[D_800C3E78].unk_318;
-            if (focus != NULL && focus->unk_2C == 0x100 && (yaw > 100.0f || yaw < -100.0f)) {
-                delta[0] = -delta[0];
-                delta[1] = 20.0f - delta[1];
-                delta[2] = -delta[2];
-                func_15038468(&yaw, &pitch,
-                              delta[0] * (*target)[0][0] + delta[1] * (*target)[0][1] + (*target)[0][2] * delta[2],
-                              delta[0] * (*target)[1][0] + delta[1] * (*target)[1][1] + (*target)[1][2] * delta[2],
-                              delta[0] * (*target)[2][0] + delta[1] * (*target)[2][1] + (*target)[2][2] * delta[2],
-                              arg12);
-            }
-            D_800C3FD0[0] = delta[0] * 100.0f + (*source)[3][0];
-            D_800C3FD0[1] = delta[1] * 100.0f + (*source)[3][1];
-            D_800C3FD0[2] = delta[2] * 100.0f + (*source)[3][2];
-            if (arg8 == 0) {
-                func_15039ED0(arg4, &yaw, &pitch, &yawOut, &pitchOut, baseYaw, basePitch, arg3, arg6);
-            }
+        } else if (block->field30[arg6] && block->field30[arg6] < 10) {
+            blendMode = 1;
+            factor = 10 - block->field30[arg6];
+            factor /= 10.0f;
         } else {
-            yaw = baseYaw;
-            pitch = basePitch;
-        }
-        if (D_800BEAC0 == 0 && D_800BEA0C == 0) {
-            yawBlend = D_800981A0[arg5].yawBlend;
-            pitchBlend = D_800981A0[arg5].pitchBlend;
-            yawStep = D_800981A0[arg5].yawStep;
-            pitchStep = D_800981A0[arg5].pitchStep;
-            if (D_800C35EA[0] == 1) {
-                pitchBlend = 1.0f;
-                yawStep = 5.0f;
-                pitchStep = 5.0f;
-                yawBlend = 1.0f;
-            }
-            count = block->field33[arg6];
-            if (count > 0) {
-                blendMode = 2;
-                blend = (f32) (10 - count) / 10.0f;
-                if (hold == 0) {
-                    blend = 1.0f - blend;
-                }
-            } else {
-                count = block->field30[arg6];
-                if (count != 0 && count < 10) {
-                    blendMode = 1;
-                    blend = (f32) (10 - count) / 10.0f;
-                }
-            }
-            if (blendMode == 1) {
-                yawBlend += (1.0f - yawBlend) * blend;
-                pitchBlend += (1.0f - pitchBlend) * blend;
-            }
-            if (arg8 != 0) {
-                if (yaw > 90.0f && block->first[arg6] < -90.0f) {
-                    block->first[arg6] += 360.0f;
-                } else if (yaw < -90.0f && block->first[arg6] > 90.0f) {
-                    block->first[arg6] -= 360.0f;
-                }
-            }
-            yawDelta = (yaw - block->first[arg6]) * yawBlend;
-            pitchDelta = (pitch - block->second[arg6]) * pitchBlend;
-            if (blendMode != 0) {
-                yaw = block->first[arg6] + yawDelta;
-                pitch = block->second[arg6] + pitchDelta;
-            } else {
-                speed = block->yawSpeed[arg6];
-                if (fabsf(yawDelta) < fabsf(speed) + yawStep) {
-                    block->yawSpeed[arg6] = yawDelta;
-                } else {
-                    sign = 1;
-                    if (yawDelta < 0) {
-                        sign = -1;
-                    }
-                    block->yawSpeed[arg6] = speed + yawStep * sign;
-                }
-                speed = block->pitchSpeed[arg6];
-                if (fabsf(pitchDelta) < fabsf(speed) + pitchStep) {
-                    block->pitchSpeed[arg6] = pitchDelta;
-                } else {
-                    sign = 1;
-                    if (pitchDelta < 0) {
-                        sign = -1;
-                    }
-                    block->pitchSpeed[arg6] = speed + pitchStep * sign;
-                }
-                yaw = block->yawSpeed[arg6] + block->first[arg6];
-                pitch = block->pitchSpeed[arg6] + block->second[arg6];
-            }
-            if (arg8 == 0) {
-                func_15039ED0(arg4, &yaw, &pitch, NULL, NULL, baseYaw, basePitch, arg3, arg6);
-            }
-        } else {
-            yaw = block->first[arg6];
-            pitch = block->second[arg6];
-        }
-        if (!(arg7 & 1)) {
-            yaw = baseYaw;
-        }
-        if (!(arg7 & 2)) {
-            pitch = basePitch;
-        }
-        if (locked != 0) {
+            // RULE-EXCEPTION: compiler-deleted same-value store (maintainer ruling 2026-12-22, MATCH-PENDING): blendMode is already 0 here
+            // and the ROM shows no store; without this arm the score is 5347.
             blendMode = 0;
-            yaw = lockedYaw;
-            pitch = lockedPitch;
         }
-        if (D_800C3FFA == 0) {
-            record->unk_2CA = (s32) (yaw * 0.7111111f);
+        if (blendMode == 1) {
+            rateX += (1.0f - rateX) * factor;
+            rateY += (1.0f - rateY) * factor;
         }
-        offsetYaw = block->field3A[arg6] + yaw;
-        offsetPitch = block->field40[arg6] + pitch;
-        switch (arg12) {
-        case 0:
-            func_150A8050(spin, 0.0f, 0.0f, roll);
-            func_150A8050(tilt, -offsetPitch, offsetYaw, 0.0f);
-            break;
-        case 1:
-            func_150A8050(spin, 0.0f, 0.0f, offsetPitch);
-            func_150A8050(tilt, roll, offsetYaw, 0.0f);
-            break;
-        case 2:
-            func_150A8050(spin, 0.0f, 0.0f, -offsetPitch);
-            func_150A8050(tilt, roll, offsetYaw, 0.0f);
-            break;
-        case 3:
-            func_150A8050(spin, 0.0f, 0.0f, -offsetPitch);
-            func_150A8050(tilt, -offsetYaw, roll, 0.0f);
-            break;
-        }
-        func_150A7A48(spin, tilt, rotated);
-        func_150A7A48(rotated, target, result);
-        result[3][0] = (*source)[3][0];
-        result[3][1] = (*source)[3][1];
-        result[3][2] = (*source)[3][2];
-        if (blendMode != 0) {
-            func_10023A10(source, spin, 0x40);
-            func_10023A10(result, tilt, 0x40);
-            for (i = 0; i < 3; i++) {
-                scale[i] = sqrtf((*source)[i][0] * (*source)[i][0] + (*source)[i][1] * (*source)[i][1] +
-                                 (*source)[i][2] * (*source)[i][2]);
-                inverse = 1.0f / scale[i];
-                for (j = 0; j < 3; j++) {
-                    spin[j][i] = (*source)[j][i] * inverse;
-                }
-                inverse = 1.0f / sqrtf(result[i][0] * result[i][0] + result[i][1] * result[i][1] +
-                                       result[i][2] * result[i][2]);
-                for (j = 0; j < 3; j++) {
-                    tilt[j][i] = result[j][i] * inverse;
-                }
+        if (arg8 != 0) {
+            if (yaw > 90.0f && block->first[arg6] < -90.0f) {
+                block->first[arg6] += 360.0f;
+            } else if (yaw < -90.0f && block->first[arg6] > 90.0f) {
+                block->first[arg6] -= 360.0f;
             }
-            func_15049CB8(tilt, quatA);
-            func_15049CB8(spin, quatB);
-            func_15049C40(quatA, quatB);
-            func_15049EDC(quatA, quatB, blend, quat);
-            func_1504A140(quat, result);
+        }
+        deltaYaw = (yaw - block->first[arg6]) * rateX;
+        deltaPitch = (pitch - block->second[arg6]) * rateY;
+        if (blendMode) {
+            yaw = block->first[arg6] + deltaYaw;
+            pitch = block->second[arg6] + deltaPitch;
         } else {
-            scale[0] = 1.0f;
-            scale[1] = 1.0f;
-            scale[2] = 1.0f;
+            if (fabsf(deltaYaw) < fabsf(block->yawSpeed[arg6]) + limitX) {
+                block->yawSpeed[arg6] = deltaYaw;
+            } else {
+                block->yawSpeed[arg6] += limitX * (deltaYaw < 0 ? -1 : 1);
+            }
+            if (fabsf(deltaPitch) < fabsf(block->pitchSpeed[arg6]) + limitY) {
+                block->pitchSpeed[arg6] = deltaPitch;
+            } else {
+                block->pitchSpeed[arg6] += limitY * (deltaPitch < 0 ? -1 : 1);
+            }
+            yaw = block->first[arg6] + block->yawSpeed[arg6];
+            pitch = block->second[arg6] + block->pitchSpeed[arg6];
         }
-        if (arg9 != 0) {
-            func_150A7A48(rotated, source, spin);
-            func_10023A10(spin, source, 0x40);
-        } else {
-            func_10023A10(result, source, 0x40);
-            if (blendMode != 0) {
-                if (scale[0] != 1.0f) {
-                    (*source)[0][0] *= scale[0];
-                    (*source)[1][0] *= scale[0];
-                    (*source)[2][0] *= scale[0];
-                }
-                if (scale[1] != 1.0f) {
-                    (*source)[0][1] *= scale[1];
-                    (*source)[1][1] *= scale[1];
-                    (*source)[2][1] *= scale[1];
-                }
-                if (scale[2] != 1.0f) {
-                    (*source)[0][2] *= scale[2];
-                    (*source)[1][2] *= scale[2];
-                    (*source)[2][2] *= scale[2];
-                }
+        if (arg8 == 0) {
+            func_15039ED0(arg4, &yaw, &pitch, NULL, NULL, origYaw, origPitch, arg3, arg6);
+        }
+    } else {
+        yaw = block->first[arg6];
+        pitch = block->second[arg6];
+    }
+    if (!(arg7 & 1)) {
+        yaw = origYaw;
+    }
+    if (!(arg7 & 2)) {
+        pitch = origPitch;
+    }
+    if (found) {
+        blendMode = 0;
+        yaw = foundAngles[0];
+        pitch = foundAngles[1];
+    }
+    if (D_800C3FFA == 0) {
+        record->unk_2CA = (s32)(yaw * 0.7111111f);
+    }
+    totalYaw = block->field3A[arg6] + yaw;
+    totalPitch = block->field40[arg6] + pitch;
+    switch (arg12) {
+    case 0:
+        func_150A8050(rotA, 0.0f, 0.0f, roll);
+        func_150A8050(rotC, -totalPitch, totalYaw, 0.0f);
+        break;
+    case 2:
+        func_150A8050(rotA, 0.0f, 0.0f, -totalPitch);
+        func_150A8050(rotC, roll, totalYaw, 0.0f);
+        break;
+    case 1:
+        func_150A8050(rotA, 0.0f, 0.0f, totalPitch);
+        func_150A8050(rotC, roll, totalYaw, 0.0f);
+        break;
+    case 3:
+        func_150A8050(rotA, 0.0f, 0.0f, -totalPitch);
+        func_150A8050(rotC, -totalYaw, roll, 0.0f);
+        break;
+    }
+    func_150A7A48(rotA, rotC, rotB);
+    func_150A7A48(rotB, m1, result);
+    result[3][0] = m0[3][0];
+    result[3][1] = m0[3][1];
+    result[3][2] = m0[3][2];
+    if (blendMode) {
+        s32 i;
+        s32 j;
+        f32 inv;
+
+        func_10023A10(m0, rotA, 0x40);
+        func_10023A10(result, rotC, 0x40);
+        for (i = 0; i < 3; i++) {
+            scale[i] = sqrtf(m0[i][0] * m0[i][0] + m0[i][1] * m0[i][1] + m0[i][2] * m0[i][2]);
+            inv = 1.0f / scale[i];
+            for (j = 0; j < 3; j++) {
+                rotA[j][i] = m0[j][i] * inv;
+            }
+            inv = 1.0f / sqrtf(result[i][0] * result[i][0] + result[i][1] * result[i][1] +
+                               result[i][2] * result[i][2]);
+            for (j = 0; j < 3; j++) {
+                rotC[j][i] = result[j][i] * inv;
             }
         }
-        block->first[arg6] = yaw;
-        block->second[arg6] = pitch;
-        if (D_800BEAC0 == 0 && D_800BEA0C == 0) {
-            count = block->field33[arg6];
-            if (count > 0) {
-                block->field33[arg6] = count - 1;
+        func_15049CB8(rotC, quatB);
+        func_15049CB8(rotA, quatA);
+        func_15049C40(quatB, quatA);
+        func_15049EDC(quatB, quatA, factor, quatC);
+        func_1504A140(quatC, result);
+    } else {
+        scale[0] = 1.0f;
+        scale[1] = 1.0f;
+        scale[2] = 1.0f;
+    }
+    if (arg9 != 0) {
+        func_150A7A48(rotB, m0, rotA);
+        func_10023A10(rotA, m0, 0x40);
+    } else {
+        func_10023A10(result, m0, 0x40);
+        if (blendMode) {
+            if (scale[0] != 1.0f) {
+                m0[0][0] *= scale[0];
+                m0[1][0] *= scale[0];
+                m0[2][0] *= scale[0];
             }
-        }
-        if (centred == 0) {
-            block->field30[arg6] = 40;
-        }
-        limit = D_800BE9E4 * 10;
-        value = block->field3A[arg6];
-        magnitude = value < 0 ? -value : value;
-        if (limit < magnitude) {
-            sign = 1;
-            if (value < 0) {
-                sign = -1;
+            if (scale[1] != 1.0f) {
+                m0[0][1] *= scale[1];
+                m0[1][1] *= scale[1];
+                m0[2][1] *= scale[1];
             }
-            block->field3A[arg6] = value - limit * sign;
-        } else {
-            block->field3A[arg6] = 0;
-        }
-        value = block->field40[arg6];
-        magnitude = value;
-        if (value < 0) {
-            magnitude = -value;
-        }
-        if (limit < magnitude) {
-            sign = 1;
-            if (value < 0) {
-                sign = -1;
+            if (scale[2] != 1.0f) {
+                m0[0][2] *= scale[2];
+                m0[1][2] *= scale[2];
+                m0[2][2] *= scale[2];
             }
-            block->field40[arg6] = value - limit * sign;
-        } else {
-            block->field40[arg6] = 0;
         }
     }
+    block->first[arg6] = yaw;
+    block->second[arg6] = pitch;
+    if (D_800BEAC0 == 0 && D_800BEA0C == 0 && block->field33[arg6] > 0) {
+        block->field33[arg6]--;
+    }
+    if (!unset) {
+        block->field30[arg6] = 40;
+    }
+    step = D_800BE9E4 * 10;
+    if (step < (block->field3A[arg6] < 0 ? -block->field3A[arg6] : block->field3A[arg6])) {
+        block->field3A[arg6] -= step * (block->field3A[arg6] < 0 ? -1 : 1);
+    } else {
+        block->field3A[arg6] = 0;
+    }
+    if (step < (block->field40[arg6] < 0 ? -block->field40[arg6] : block->field40[arg6])) {
+        block->field40[arg6] -= step * (block->field40[arg6] < 0 ? -1 : 1);
+    } else {
+        block->field40[arg6] = 0;
+    }
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_15038620 */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_64120/func_15038620.s")
 
 Game64120Entry *func_15039A54(s32 arg0, s32 arg1) {
     return &D_80098068[arg1];

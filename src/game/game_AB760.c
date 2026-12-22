@@ -4,56 +4,79 @@
 /*
  * Reviewed source unit: src/game/game_AB760.c
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_resource_helper_groups.md
- *
- * TODO: Implement these source-unit functions:
- * - func_1507E2B0
- *
- * Unmatched members use generated GLOBAL_ASM placeholders below.
  */
 
-struct GameAB760State;
+/* Attached object at actor +0x31C; only the tested byte is named. */
+typedef struct GameAB760Attachment {
+    u8 pad0[0x120];
+    u8 unk_120;
+} GameAB760Attachment;
+
+/* Source-local actor byte view; channel order is numeric, not left/right.
+ * The expression timer retains its 0xFFFE/0xFFFF sentinel meanings.
+ * Evidence: docs/evidence/assets/naming/character_expression_semantics.md.
+ */
+typedef struct GameAB760State {
+    u8 pad0[0x4];
+    u8 modelIndex;
+    u8 unk_5;
+    u8 pad6[0x64];
+    u8 blinkControl0;
+    u8 blinkControl1;
+    u8 blinkCode0;
+    u8 blinkCode1;
+    u8 unk_6E;
+    u8 expression;
+    u8 field_70;
+    u8 expressionPriority;
+    u16 expressionTimer;
+    u8 pad74[0xB3];
+    u8 unk_127;
+    u8 pad128[0x1F4];
+    GameAB760Attachment *unk_31C;
+} GameAB760State;
 extern u8 D_800C35EA;
 extern s32 D_800BE9E4;
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_1507E2B0 CURRENT (220) */
-void func_1507E2B0(struct GameAB760State *arg0) {
-    u8 *state = (u8 *)arg0;
-    u8 temp_v0;
+void func_1507E2B0(GameAB760State *actor) {
+    s32 timer;
     s32 timestep;
 
-    if ((state[4] != 0x2B) && (D_800C35EA != 1)) {
-        if ((state[0x127] != 0xFF) &&
-            (*(u8 *)((u8 *)*(void **)(state + 0x31C) + 0x120) != 0)) {
-            state[0x6A] = 1;
-            state[0x6B] = 1;
+    if ((actor->modelIndex != 0x2B) && (D_800C35EA != 1)) {
+        if ((actor->unk_127 != 0xFF) && (actor->unk_31C->unk_120 != 0)) {
+            actor->blinkControl0 = 1;
+            actor->blinkControl1 = 1;
             return;
         }
-        if ((s32)state[0x6A] >= 3) {
-            state[0x6A] = 0;
+        if (actor->blinkControl0 >= 3) {
+            actor->blinkControl0 = 0;
         }
-        if ((s32)state[0x6B] >= 3) {
-            state[0x6B] = 0;
+        if (actor->blinkControl1 >= 3) {
+            actor->blinkControl1 = 0;
         }
-        temp_v0 = state[0x6E];
+        timer = actor->unk_6E;
+        // RULE-EXCEPTION: compiler-deleted test (maintainer ruling 2026-12-22, MATCH-PENDING): the ROM shows no test here,
+        // only the 1 loaded at 0x1507E340 (addiu $a1,$zero,1); without it the 1 is in $v0 (score 235). Other deleted
+        // tests of the timer against an unsigned 1 also score 0, so the original statement is not determined
+        if (timer == 1U) {
+        }
         timestep = D_800BE9E4;
-        if ((s32)temp_v0 >= timestep) {
-            state[0x6E] = temp_v0 - timestep;
+        if (timer >= timestep) {
+            actor->unk_6E = timer - timestep;
             return;
         }
-        state[0x6E] = 0;
-        if (state[0x6C] != 1) {
-            state[0x6A] ^= 1;
-            state[0x6B] ^= 1;
-            if (!state[0x6A]) {
-                state[0x6E] = (func_150ADA20() % 140U) + 0xA;
+        actor->unk_6E = 0;
+        if (actor->blinkCode0 != 1) {
+            actor->blinkControl0 ^= 1;
+            actor->blinkControl1 ^= 1;
+            if (actor->blinkControl0 == 0) {
+                actor->unk_6E = (func_150ADA20() % 140U) + 0xA;
                 return;
             }
-            state[0x6E] = 1;
+            actor->unk_6E = 1;
         }
     }
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_1507E2B0 */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_AB760/func_1507E2B0.s")
 /* Descriptive role: actor_update_lady_cog_eye_parts.
  * Models 15/70/76 select paired eye parts from actor +0x6C/+0x6D; set bits
  * in actor +0x94 hide parts. Channel order does not establish left/right.
@@ -194,30 +217,10 @@ s32 func_1507E6B8(void *actor) {
     return 0;
 }
 
-/* Source-local actor byte view; channel order is numeric, not left/right.
- * The expression timer retains its 0xFFFE/0xFFFF sentinel meanings.
- * Evidence: docs/evidence/assets/naming/character_expression_semantics.md.
- */
-typedef struct GameAB760State {
-    u8 pad0[0x6A];
-    u8 blinkControl0;
-    u8 blinkControl1;
-    u8 blinkCode0;
-    u8 blinkCode1;
-    u8 unk_6E;
-    u8 expression;
-    u8 field_70;
-    u8 expressionPriority;
-    u16 expressionTimer;
-} GameAB760State;
-
-void func_1507E2B0(GameAB760State *);
-extern s32 D_800BE9E4;
-
 void func_1507E73C(GameAB760State *arg0) {
     s32 t;
 
-    if (arg0->pad0[5] != 2) {
+    if (arg0->unk_5 != 2) {
         if (arg0->expressionTimer != 0) {
             t = arg0->expressionTimer;
             if (t == 0xFFFE) {
@@ -259,7 +262,7 @@ void func_1507E7E4(GameAB760State *actor, u8 expression, u8 priority, u16 timer,
             actor->expression = expression;
             actor->expressionTimer = timer;
             actor->expressionPriority = priority;
-            func_1507E5C8(actor->pad0, morphDuration);
+            func_1507E5C8((u8 *)actor, morphDuration);
         }
     }
 }

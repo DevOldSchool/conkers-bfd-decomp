@@ -5,15 +5,11 @@
 #include <PR/mbi.h>
 #include "game_functions.h"
 #include "game_vec.h"
+#include "game_render_view.h"
 
 /*
  * Reviewed source unit: src/game/game_1B1600.c
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_clipping_resource_families.md
- *
- * TODO: Implement these source-unit functions:
- * - func_15186794
- *
- * Unmatched members use generated GLOBAL_ASM placeholders below.
  */
 
 typedef struct Game184150Matrix {
@@ -388,7 +384,6 @@ typedef struct Game184DF0Camera {
 s32 func_150AD9A0(s32, s32, s32);
 s32 func_15184150(s32, f32 *, f32 *, f32 *);
 extern Game184DF0Camera *D_800DBFF0;
-extern f32 D_800A7378;
 extern f32 D_800D3688;
 extern f32 D_800D368C;
 
@@ -409,7 +404,7 @@ s32 func_15184DF0(s32 arg0, s32 arg1, f32 *arg2, f32 *arg3, f32 *arg4) {
         return 0;
     }
     func_15184150(arg0, arg2, arg3, arg4);
-    scale = D_800A7378;
+    scale = 1.3f;
     *arg2 *= scale;
     *arg3 *= scale;
     *arg4 *= scale;
@@ -836,12 +831,6 @@ typedef struct Game1B1600Settings {
     u16 shadowLevel;
 } Game1B1600Settings;
 
-typedef struct Game1B1600View {
-    u8 unk_00[0x40];
-    Vp viewports[4];
-    u8 unk_80[0x100];
-} Game1B1600View;
-
 void *func_10003C40(s32, s32, s32, s32);
 s32 func_151873E4(s32, s32, s32, s32, s32, s32, s32);
 void func_10004074(void *);
@@ -851,10 +840,7 @@ u8 func_150849CC(Game184DF0Actor *, s32 *);
 extern s32 D_80082FA4;
 extern s32 D_8008D3E0;
 extern Gfx D_8008D410[];
-extern f32 D_800A737C;
-extern f32 D_800A7380;
 extern Game1B1600Settings *D_800B0DF0;
-extern Game1B1600View *D_800BE628;
 extern Gfx *D_800BE9C8[];
 extern s32 D_800BEBA4;
 extern u32 **D_800C48F0[];
@@ -865,17 +851,29 @@ extern s32 D_800DE030;
 extern Vp D_800DF090[];
 extern u8 D_800DF0E0;
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_15186794 CURRENT (16249) */
+/* Rare's packed four-triangle command (0x10): twelve 5-bit vertex indices, the third split across the words. */
+#define gSP4Triangles(pkt, v00, v01, v02, v10, v11, v12, v20, v21, v22, v30, v31, v32)          \
+    {                                                                                           \
+        Gfx *_g = (Gfx *)(pkt);                                                                 \
+                                                                                                \
+        _g->words.w0 = _SHIFTL(0x10, 24, 8) | _SHIFTL(v00, 23, 5) | _SHIFTL(v01, 18, 5) |       \
+                       _SHIFTL((v02) >> 2, 15, 3) | _SHIFTL(v10, 10, 5) | _SHIFTL(v11, 5, 5) |  \
+                       _SHIFTL(v12, 0, 5);                                                      \
+        _g->words.w1 = _SHIFTL(v02, 30, 2) | _SHIFTL(v20, 25, 5) | _SHIFTL(v21, 20, 5) |       \
+                       _SHIFTL(v22, 15, 5) | _SHIFTL(v30, 10, 5) | _SHIFTL(v31, 5, 5) |         \
+                       _SHIFTL(v32, 0, 5);                                                      \
+    }
+
 Gfx *func_15186794(Gfx *gdl, s32 view) {
     Game1B1600Record *records;
-    s32 n;
-    s32 count;
-    s32 j;
+    u32 n;
+    Vtx *vtx;
+    u32 total;
     s32 batch;
     s32 split;
     u32 pass;
     Gfx *pending;
-    Vtx *vtx;
+    s32 j;
     s32 k;
     s32 ends[5];
     s32 i;
@@ -883,45 +881,36 @@ Gfx *func_15186794(Gfx *gdl, s32 view) {
     s32 left;
     s32 base;
     Gfx *head;
-    s32 index;
+    u32 model;
     s32 kind;
-    s32 a;
+    u32 mask;
     f32 dx;
     f32 dy;
     f32 dz;
-    s32 b;
-    Gfx *start;
-    s32 twice;
-    u32 next;
-    u32 total;
-    s32 model;
     f32 last;
-    s32 after;
+    Gfx *start;
+    s32 overflow;
 
     drawn = 0;
     start = gdl;
     if (view != 0) {
         return gdl;
     }
-    count = D_8008D3E0;
-    if (D_800DE01C < count) {
+    if (D_800DE01C < D_8008D3E0) {
         D_8008D3E0 = D_800DE01C;
-        count = D_800DE01C;
-        D_800DE028 *= D_800A737C;
+        D_800DE028 *= 0.8f;
     } else {
         if (D_800B0DF0->shadowLevel == 0) {
             D_800B0DF0->shadowLevel = 400;
-            count = D_8008D3E0;
         }
-        if (count < D_800DE020) {
-            D_800DE028 += ((u32)D_800B0DF0->shadowLevel - D_800DE028) * D_800A7380;
+        if (D_8008D3E0 < D_800DE020) {
+            D_800DE028 += (D_800B0DF0->shadowLevel - D_800DE028) * 0.95f;
         }
-        if (count < D_800DE024) {
+        if (D_8008D3E0 < D_800DE024) {
             D_8008D3E0 = D_800DE024;
-            count = D_800DE024;
         }
     }
-    vtx = func_10003C40(count * sizeof(Vtx) + 0x1C0, 3, 1, 1);
+    vtx = func_10003C40(D_8008D3E0 * sizeof(Vtx) + 0x1C0, 3, 1, 1);
     if (vtx == NULL) {
         return gdl;
     }
@@ -931,19 +920,19 @@ Gfx *func_15186794(Gfx *gdl, s32 view) {
         return gdl;
     }
     func_10022EC0(&D_800DF090[view], &D_800BE628[D_80082FA4].viewports[D_800BE9C0], sizeof(Vp));
+    D_800DF090[view].vp.vtrans[2] = (D_800DF090[view].vp.vtrans[2] * D_800DE030) >> 10;
     head = gdl;
     total = 0;
-    D_800DF090[view].vp.vtrans[2] = (D_800DF090[view].vp.vtrans[2] * D_800DE030) >> 10;
-    for (i = 0; i != 25; i++) {
+    mask = 1 << view;
+    for (i = 0; i < 25; i++) {
+        // RULE-EXCEPTION: interchangeable, the first view test spells out 1 << view and the second uses mask: the ROM
+        // computes field_74 & bit twice (0x151869E8 and 0x15186A08), and one spelling in both tests shares the AND
+        // (score 11364). Setting mask inside the loop, or comparing the second AND with 1 << view, also scores 0.
         if (D_800CC2D0[i].active == 0 || D_800CC2D0[i].matrices == NULL || (D_800CC2D0[i].field_74 & (1 << view)) ||
-            D_800CC2D0[i].unk_5[0] != 0 || (D_800CC2D0[i].field_66 & 0x10) != 0x10 || (1 << view) == (D_800CC2D0[i].field_74 & (1 << view)) ||
-            D_800CC2D0[i].field_84 == 0x2D8) {
-            continue;
-        }
-        if (D_800CC2D0[i].owner != NULL && (D_800CC2D0[i].owner->busy != 0 || D_800CC2D0[i].owner->locked != 0)) {
-            continue;
-        }
-        if (D_800DF0E0 & (1 << i)) {
+            D_800CC2D0[i].unk_5[0] != 0 || (D_800CC2D0[i].field_66 & 0x10) != 0x10 || (D_800CC2D0[i].field_74 & mask) == mask ||
+            D_800CC2D0[i].field_84 == 0x2D8 ||
+            (D_800CC2D0[i].owner != NULL && (D_800CC2D0[i].owner->busy != 0 || D_800CC2D0[i].owner->locked != 0)) ||
+            (D_800DF0E0 & (1 << i))) {
             continue;
         }
         if (D_800CC2D0[i].field_65 != 0 && D_800CC2D0[i].unk_4 != 0x62) {
@@ -956,113 +945,88 @@ Gfx *func_15186794(Gfx *gdl, s32 view) {
             model = D_800CC2D0[i].unk_4;
             kind = 0;
         }
-        if (D_800C48F0[model] != 0 && func_15184DF0(i, view, &dx, &dy, &dz) != 0) {
-            last = 0.0f;
-            for (pass = 0; D_800DE038 != 0 && drawn < 8 && total < (u32)D_8008D3E0; ) {
-                last = func_15184368(i, drawn, dx, dy, dz, last);
-                if (last != 0.0f) {
-                    n = func_151873E4((s32)D_800CC2D0[i].x, (s32)D_800CC2D0[i].z, 0xE6, (s32)records, (s32)&D_800DF0F8[drawn],
-                                      (s32)(records + D_8008D3E0 - 2),
-                                      func_1518652C((s32)D_800CC2D0[i].x, (s32)D_800CC2D0[i].z, 0xE6, (s32)records, (s32)&D_800DF0F8[drawn],
-                                                    (s32)(records + D_8008D3E0 - 2)));
-                    if (n != 0) {
-                        j = 0;
-                        batch = 0;
-                        gdl = func_15184FA4(gdl, i, drawn, view);
-                        if (D_800CC2D0[i].field_127 != 0xFF && D_800CC2D0[i].field_1C8 < 2) {
-                            split = 1;
-                        } else {
-                            if (i + 1 == D_800CC2D0[D_800CC2D0[i].field_124].field_65 && D_800CC2D0[D_800CC2D0[i].field_124].field_127 != 0xFF && D_800CC2D0[i].unk_4 == 0x53) {
-                                split = 1;
-                            } else {
-                                split = 0;
-                            }
-                        }
-                        gSPDisplayList(gdl++, D_8008D410);
-                        gSPViewport(gdl++, &D_800DF090[view]);
-                        gDPSetOtherMode(gdl++, 0x082C3F, 0x5049D8);
-                        gDPLoadTextureBlock(gdl++, D_800DF088, G_IM_FMT_I, G_IM_SIZ_8b, 64, 64, 0, G_TX_CLAMP, G_TX_CLAMP,
-                                            G_TX_NOMASK, G_TX_NOMASK, G_TX_NOLOD, G_TX_NOLOD);
+        if (D_800C48F0[model] == NULL) {
+            continue;
+        }
+        if (func_15184DF0(i, view, &dx, &dy, &dz) == 0) {
+            continue;
+        }
+        last = 0.0f;
+        for (pass = 0; pass < D_800DE038 && drawn < 8 && total < D_8008D3E0; pass++) {
+            last = func_15184368(i, drawn, dx, dy, dz, last);
+            if (last == 0.0f) {
+                break;
+            }
+            n = func_151873E4((s32)D_800CC2D0[i].x, (s32)D_800CC2D0[i].z, 0xE6, (s32)records, (s32)&D_800DF0F8[drawn],
+                              (s32)&records[D_8008D3E0 - 2],
+                              func_1518652C((s32)D_800CC2D0[i].x, (s32)D_800CC2D0[i].z, 0xE6, (s32)records,
+                                            (s32)&D_800DF0F8[drawn], (s32)&records[D_8008D3E0 - 2]));
+            if (n == 0) {
+                continue;
+            }
+            gdl = func_15184FA4((Game1B1600Command *)gdl, i, drawn, view);
+            if (D_800CC2D0[i].field_127 != 0xFF && D_800CC2D0[i].field_1C8 < 2) {
+                split = 1;
+            } else if (D_800CC2D0[D_800CC2D0[i].field_124].field_65 == i + 1 &&
+                       D_800CC2D0[D_800CC2D0[i].field_124].field_127 != 0xFF && D_800CC2D0[i].unk_4 == 0x53) {
+                split = 1;
+            } else {
+                split = 0;
+            }
+            gSPDisplayList(gdl++, D_8008D410);
+            gSPViewport(gdl++, &D_800DF090[view]);
+            gDPSetOtherMode(gdl++, 0x082C3F, 0x5049D8);
+            gDPLoadTextureBlock(gdl++, D_800DF088, G_IM_FMT_I, G_IM_SIZ_8b, 64, 64, 0, G_TX_CLAMP, G_TX_CLAMP,
+                                G_TX_NOMASK, G_TX_NOMASK, G_TX_NOLOD, G_TX_NOLOD);
+            pending = gdl++;
+            for (j = 0, batch = 0; j < n && total < D_8008D3E0; j++) {
+                if (j % 3 != 2) {
+                    continue;
+                }
+                func_15185F24(&records[j - 2], 3, 0x1A, vtx, ends, split);
+                for (k = 0; k < 4; k++) {
+                    left = ends[k + 1] - ends[k];
+                    batch += left;
+                    vtx += left;
+                    total += left;
+                    if (batch > 16) {
+                        gSPVertex(pending, &vtx[-batch], batch - left, 0);
                         pending = gdl++;
-                        while (n != 0 && total < (u32)D_8008D3E0) {
-                            if (j % 3 == 2) {
-                                func_15185F24(&records[j - 2], 3, 0x1A, vtx, ends, split);
-                                for (k = 0; k < 4; k++) {
-                                    left = ends[k + 1] - ends[k];
-                                    batch += left;
-                                    vtx += left;
-                                    total += left;
-                                    if (batch > 0x10) {
-                                        pending->words.w0 = (((batch - left) & 0xFF) << 12) | 0x01000000 | (((batch - left) & 0x7F) << 1);
-                                        pending->words.w1 = (u32)&vtx[-batch];
-                                        pending = gdl++;
-                                        batch = left;
-                                    }
-                                    base = batch - left;
-                                    left -= 2;
-                                    index = base + left;
-                                    while (left > 0) {
-                                        if (left >= 4) {
-                                            a = index - 2;
-                                            b = (index - 1) & 0x1F;
-                                            {
-                                                Gfx *g = gdl++;
-
-                                                g->words.w0 = ((base & 0x1F) << 23) | 0x10000000 | (((index - 3) & 0x1F) << 18) |
-                                                              (((a >> 2) & 7) << 15) | ((base & 0x1F) << 10) | ((a & 0x1F) << 5) | b;
-                                                g->words.w1 = (a << 30) | ((base & 0x1F) << 25) | ((index & 0x1F) << 20) | (((index + 1) & 0x1F) << 15) |
-                                                              ((base & 0x1F) << 10) | (b << 5) | (index & 0x1F);
-                                            }
-                                            left -= 4;
-                                            index -= 4;
-                                        } else {
-                                            twice = index * 2;
-                                            after = twice + 2;
-                                            if (left >= 2) {
-                                                { Gfx *g = gdl++; g->words.w0 = (((base * 2) & 0xFF) << 16) | ((twice & 0xFF) << 8) | (after & 0xFF) | 0x06000000; g->words.w1 = (((base * 2) & 0xFF) << 16) | (((twice - 2) & 0xFF) << 8) | (twice & 0xFF); }
-                                                left -= 2;
-                                                index -= 2;
-                                            } else {
-                                                { Gfx *g = gdl++; g->words.w0 = (((base * 2) & 0xFF) << 16) | ((twice & 0xFF) << 8) | (after & 0xFF) | 0x05000000; g->words.w1 = 0; }
-                                                left -= 1;
-                                                index -= 1;
-                                            }
-                                        }
-                                    }
-                                }
-                            }
-                            j++;
-                            if (j >= (u32)n) {
-                                break;
-                            }
-                        }
-                        if (batch != 0) {
-                            pending->words.w0 = ((batch & 0xFF) << 12) | 0x01000000 | ((batch & 0x7F) << 1);
-                            pending->words.w1 = (u32)&vtx[-batch];
+                        batch = left;
+                    }
+                    base = batch - left;
+                    left -= 2;
+                    while (left > 0) {
+                        if (left >= 4) {
+                            gSP4Triangles(gdl++, base, base + left - 3, base + left - 2, base, base + left - 2, base + left - 1,
+                                          base, base + left, base + left + 1, base, base + left - 1, base + left);
+                            left -= 4;
+                        } else if (left >= 2) {
+                            gSP2Triangles(gdl++, base, base + left, base + left + 1, 0, base, base + left - 1, base + left, 0);
+                            left -= 2;
                         } else {
-                            gdl = pending;
+                            gSP1Triangle(gdl++, base, base + left, base + left + 1, 0);
+                            left -= 1;
                         }
-                        gDPPipeSync(gdl++);
-                        drawn++;
                     }
                 }
-                next = pass + 1;
-                if (next >= (u32)D_800DE038 || drawn >= 8) {
-                    break;
-                }
-                pass = next;
             }
+            if (batch != 0) {
+                gSPVertex(pending, &vtx[-batch], batch, 0);
+            } else {
+                gdl = pending;
+            }
+            gDPPipeSync(gdl++);
+            drawn++;
         }
     }
     if (drawn != 0) {
         gdl = func_1510B7B4(gdl, view);
-        gdl->words.w0 = 0xDC080008;
-        gdl->words.w1 = (u32)&D_800BE628[D_80082FA4].viewports[D_800BE9C0];
-        gdl++;
+        gSPViewport(gdl++, &D_800BE628[D_80082FA4].viewports[D_800BE9C0]);
     } else {
         gdl = head;
     }
-    if (total >= (u32)D_8008D3E0) {
+    if (total >= D_8008D3E0) {
         D_8008D3E0 = total + 0x30;
     } else {
         D_8008D3E0 = total;
@@ -1070,13 +1034,12 @@ Gfx *func_15186794(Gfx *gdl, s32 view) {
     D_800DF0E0 = 0;
     D_800DF0E1 = 0;
     func_10004074(records);
-    if (D_800BEBA4 < (gdl - D_800BE9C8[D_800BE9C0])) {
+    overflow = (D_800BEBA4 < gdl - D_800BE9C8[D_800BE9C0]) ? 1 : 0;
+    if (overflow) {
         return start;
     }
     return gdl;
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_15186794 */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_1B1600/func_15186794.s")
 extern s32 D_800DE01C;
 extern s32 D_800DE020;
 extern s32 D_800DE024;
@@ -1219,7 +1182,7 @@ s8 D_8008D3F8[8][3] = {
     { 1, 1, 1 }, { 1, 1, -1 }, { 1, -1, -1 }, { 1, -1, 1 },
     { -1, 1, 1 }, { -1, 1, -1 }, { -1, -1, -1 }, { -1, -1, 1 },
 };
-/* Unreferenced by native code: its address only ends the loop over D_8008D3F8. */
+/* func_15186794 draws every shadow with this list; its address also ends the loop over D_8008D3F8. */
 Gfx D_8008D410[] = {
     gsDPPipeSync(),
     gsDPSetCombineLERP(0, 0, 0, SHADE, 1, TEXEL0, SHADE, 0,
