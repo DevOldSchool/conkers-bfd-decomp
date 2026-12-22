@@ -1502,27 +1502,47 @@ void func_151CA6A0(u8 *arg0, u8 arg1) {
     }
 }
 
-void func_151CAACC(void *arg0, void **arg1, volatile u8 arg2) {
-    s32 type;
-    void *other;
+typedef struct SightActor {
+    u8 pad0[0x318];
+    void *field_318;
+} SightActor;
+
+typedef struct SightMessage {
+    SightActor *actor;
+} SightMessage;
+
+typedef struct SightPayload70 {
+    SightActor *owner;
+    u8 pad4[9];
+    u8 selector;
+} SightPayload70;
+
+typedef struct SightEffect70 {
+    u8 pad0[0x70];
+    SightPayload70 payload;
+} SightEffect70;
+
+void func_151CAACC(SightEffect70 *arg0, SightMessage *arg1, u8 arg2) {
     void (*callback)(void *, void **, u8);
 
-    type = arg2;
-    if (type == 0x21) {
-        if (*(void **)((u8 *)arg0 + 0x70) == *arg1) {
-            void *owner = arg0;
+    if (arg2 == 0x21) {
+        // RULE-EXCEPTION: block, the reference ends this arm with its own branch and a second `lbu` of selector (0x40 and 0x44 into
+        // the function); without this block's local that branch goes (score 265)
+        SightPayload70 *payload = &arg0->payload;
 
-            func_1516972C(owner);
+        if (arg1->actor == payload->owner) {
+            func_1516972C(arg0);
         }
-    } else if (type == 0) {
-        other = *arg1;
-        if (*(void **)((u8 *)arg0 + 0x70) == *(void **)((u8 *)other + 0x318)) {
+    } else if (arg2 == 0) {
+        SightActor *actor = arg1->actor;
+
+        if (actor->field_318 == arg0->payload.owner) {
             func_1516972C(arg0);
         }
     }
-    callback = D_8008FC10[*(u8 *)((u8 *)arg0 + 0x7D)];
-    if (callback != 0) {
-        callback(arg0, arg1, arg2);
+    callback = D_8008FC10[arg0->payload.selector];
+    if (callback != NULL) {
+        callback(arg0, (void **)arg1, arg2);
     }
 }
 void *func_10022EC0(void *, const void *, u32);
@@ -1811,19 +1831,10 @@ void func_151CB110(SightWarpObject *arg0, void *arg1) {
     }
 }
 
-typedef struct SightActor {
-    u8 pad0[0x318];
-    void *field_318;
-} SightActor;
-
 typedef struct SightEffect {
     u8 pad0[0x18];
     SightActor *owner;
 } SightEffect;
-
-typedef struct SightMessage {
-    SightActor *actor;
-} SightMessage;
 
 void func_151CB49C(SightEffect *arg0, SightMessage *arg1, u8 arg2) {
     if (arg2 == 0x21) {

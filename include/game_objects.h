@@ -5,7 +5,8 @@
 
 /*
  * Objects behind shared globals (docs/decompilation-workflow.md, ruling of 2026-12-23) and argument blocks that several
- * units fill for one function, one structure each. Sizes and members come from the allocations, clears, loads and stores of the matched code. globals.h includes this header.
+ * units fill for one function, one structure each. Sizes and members come from the allocations, clears, loads and stores
+ * of the matched code. globals.h includes this header.
  * New shared structures go here and not into types.h: src/done/main/init_34E0.c sees types.h, and IDO moves that
  * unit's static storage when the number of types in view changes.
  */

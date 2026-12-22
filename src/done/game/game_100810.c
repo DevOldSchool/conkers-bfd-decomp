@@ -434,7 +434,7 @@ s32 func_150D3A68(Game100810Trail *arg0) {
                     sub->scale = D_800A0A08;
                 }
                 link->field18 = 10.0f;
-                // RULE-EXCEPTION: empty test, the reference reloads active (lbu v0,0x5(t0) at 0x150D3F60) and tests it against oldMode (beq v0,a1 at 0x150D3F6C) with no body; without it 800
+                // rom-evidence: lbu $v0,0x5($t0) at 0x150D3F60 reloads active and beq $v0,$a1 at 0x150D3F6C tests it against oldMode; the other arm holds only the join code. Without it 800
                 if (oldMode != link->active) {
                 }
             } else {

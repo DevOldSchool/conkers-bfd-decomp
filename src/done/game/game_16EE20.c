@@ -414,23 +414,30 @@ s32 func_151422F8(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     return arg4;
 }
 
-void func_15142314(void *arg0, s32 arg1, f32 *arg2) {
-    u8 *p;
+/* One joint matrix, in the RSP's fixed-point layout (integer halves, then fractions) or as floats. */
+typedef struct Game16EE20FixedMatrix {
+    s16 whole[4][4];
+    s16 fraction[4][4];
+} Game16EE20FixedMatrix;
 
-    p = ((u8 *)arg0) + (arg1 << 6);
+typedef struct Game16EE20FloatMatrix {
+    f32 m[4][4];
+} Game16EE20FloatMatrix;
+
+void func_15142314(void *arg0, s32 arg1, f32 *arg2) {
     if (D_800C3E90 != 0) {
-        p = ((u8 *)arg0) + (arg1 << 6);
-        do {
-            f32 scale = 0.000015258789f;
-            arg2[0] = (((f32)((*((s16 *)(p + 0x18))) << 0x10)) + ((f32)(*((s16 *)(p + 0x38))))) * scale;
-            arg2[1] = (((f32)((*((s16 *)(p + 0x1A))) << 0x10)) + ((f32)(*((s16 *)(p + 0x3A))))) * scale;
-            arg2[2] = (((f32)((*((s16 *)(p + 0x1C))) << 0x10)) + ((f32)(*((s16 *)(p + 0x3C))))) * scale;
-        } while (0);
-        return;
+        Game16EE20FixedMatrix *matrix = &((Game16EE20FixedMatrix *)arg0)[arg1];
+
+        arg2[0] = ((f32)(matrix->whole[3][0] << 16) + (f32)matrix->fraction[3][0]) * 0.000015258789f;
+        arg2[1] = ((f32)(matrix->whole[3][1] << 16) + (f32)matrix->fraction[3][1]) * 0.000015258789f;
+        arg2[2] = ((f32)(matrix->whole[3][2] << 16) + (f32)matrix->fraction[3][2]) * 0.000015258789f;
+    } else {
+        Game16EE20FloatMatrix *matrix = &((Game16EE20FloatMatrix *)arg0)[arg1];
+
+        arg2[0] = matrix->m[3][0];
+        arg2[1] = matrix->m[3][1];
+        arg2[2] = matrix->m[3][2];
     }
-    arg2[0] = *((f32 *)(p + 0x30));
-    arg2[1] = *((f32 *)(p + 0x34));
-    arg2[2] = *((f32 *)(p + 0x38));
 }
 
 f32 func_151423D8(u8 arg0) {
@@ -680,23 +687,22 @@ s32 func_15094FE8();
 u32 func_1514306C(s32, s32, s32, u8);               /* extern */
 
 s32 func_15142E24(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6, u8 arg7, s32 arg8, u8 *arg9, s32 arg10) {
-    u32 temp_v0;
-    s32 temp_v0_2;
+    u32 texture;
 
-    temp_v0 = func_1514306C(arg1, arg6, arg2 >> 0x10, arg7);
-    if ((temp_v0 != D_800DD1B0) || (arg3 != D_800DD208) || (arg4 != D_800DD20C) || (arg5 != D_800DD210) || (arg8 != D_800DD214)) {
+    texture = func_1514306C(arg1, arg6, arg2 >> 16, arg7);
+    if ((texture != D_800DD1B0) || (arg3 != D_800DD208) || (arg4 != D_800DD20C) || (arg5 != D_800DD210) || (arg8 != D_800DD214)) {
         if (*arg9 == 1) {
             *arg9 = 0;
         }
         if ((D_800BE9F0 == 0x18) || (D_800BE9F0 == 0x13) || (D_800BE9F0 == 6) || (D_800BE9F0 == 0x3B) || (D_800BE9F0 == 2) || (D_800BE616 != 0)) {
             arg10 = 3;
         }
-        temp_v0_2 = func_15094FE8(arg0, arg1, arg2 >> 8, arg8, 0, 0, 0, arg3, arg4, arg5, arg10);
-        D_800DD1B0 = temp_v0;
+        arg0 = func_15094FE8(arg0, arg1, arg2 >> 8, arg8, 0, 0, 0, arg3, arg4, arg5, arg10);
+        D_800DD1B0 = texture;
         D_800DD208 = arg3;
         D_800DD20C = arg4;
         D_800DD210 = arg5;
-        arg0 = temp_v0_2;
+        // rom-evidence: lw $t7,0x0($a0) at 0x15142F9C and sw $t7,0x0($a0) at 0x15142FA4 load and store D_800DD214 itself; arg8 scores 610
         D_800DD214 = D_800DD214;
     }
     return arg0;

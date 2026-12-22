@@ -60,7 +60,7 @@ of 16 (`func_10004514`), so for 146/21 (two frames = 278 bytes) up to 15 bytes b
 can be copied to RAM; `func_150A8A18` never reads past the stride of the frames it was given, and
 this record takes no credit from that rounding.
 
-**Limit.** `func_1505E0C4` (`0x1505E0C4`, `src/done/game/game_83300.c:3524`, lines 3796–3811;
+**Limit.** `func_1505E0C4` (`0x1505E0C4`, `src/done/game/game_83300.c:3515`, lines 3796–3811;
 `reference/game/us/asm/55E50.s`) copies the descriptor to state `+0x40` and stores descriptor
 byte 3 as the limit at `+0x18` (`0x1505E484:0x1505E4AC`). Only when that byte is `0xFF` and the
 actor's model index is `0x92` (`0x1505E4E8:0x1505E51C`, `D_800993F8[logical ID]`) or `0xB7..0xB9`

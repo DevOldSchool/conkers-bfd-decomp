@@ -65,29 +65,30 @@ s32 func_150C5EFC(void *arg0) {
     return 0;
 }
 typedef struct {
-    u8 pad_0[0x5C];
-    s8 field_5C;
-} GameF3270Data;
-
-typedef struct {
     u8 pad_0[0x18];
-    s32 field_18;
+    void *actor;
     u8 pad_1C[0x40];
-    GameF3270Data *field_5C;
+    /*
+     * One object pointer: func_150C5F94 returns it as s32. The ROM loads it twice, at 0x150C5F4C for the test and at
+     * 0x150C5F5C for the use; with one member for both it loads once (score 420).
+     */
+    union {
+        s32 word;
+        u8 *object;
+    } field_5C;
 } GameF3270State;
 
 s32 func_150C5F94(void *, void *);
 
 void func_150C5F40(GameF3270State *arg0) {
-    s32 temp_a2;
+    void *actor = arg0->actor;
 
-    temp_a2 = arg0->field_18;
-    if (*(GameF3270Data *volatile *)&arg0->field_5C != 0) {
-        GameF3270Timer *timer = (GameF3270Timer *)((u8 *)arg0->field_5C + 0x58);
+    if (arg0->field_5C.word != 0) {
+        GameF3270Timer *timer = (GameF3270Timer *)(arg0->field_5C.object + 0x58);
 
         timer->unk4 = 1;
     } else {
-        arg0->field_5C = (GameF3270Data *)func_150C5F94((void *)temp_a2, arg0);
+        arg0->field_5C.word = func_150C5F94(actor, arg0);
     }
 }
 s32 func_15045800(f32 *, u16, f32, void *);

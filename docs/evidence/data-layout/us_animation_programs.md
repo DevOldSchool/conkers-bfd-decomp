@@ -58,7 +58,7 @@ Every function below is guarded by SHA-1 in one of the three families.
   eight-byte behavior-map records until a zero pointer. `func_1503D484`
   (`:192`) walks eight-byte routes to descriptor 999 and relocates every
   nonzero event pointer.
-- `func_1505E0C4` (`src/done/game/game_83300.c:3524`) copies a route's event
+- `func_1505E0C4` (`src/done/game/game_83300.c:3515`) copies a route's event
   pointer to the actor. `func_1506AD30` (`0x1506AD30`,
   `src/done/game/game_981E0.c:41`) indexes twelve-byte records from that pointer:
   float time at `+0`, id byte at `+7`, parameter word at `+8`. It handles a
@@ -82,11 +82,11 @@ Every function below is guarded by SHA-1 in one of the three families.
   requested key it searches the built-in table `D_80086A88`. An absent map
   (header word 0) and a present map whose first record is the zero sentinel
   are therefore different native states.
-- `func_1505E7CC` (`src/done/game/game_83300.c:3727`) and `func_1505959C` (`:1487`)
+- `func_1505E7CC` (`src/done/game/game_83300.c:3718`) and `func_1505959C` (`:1487`)
   read the action table through header words 2 and 3.
 - Collision records are reached only through `func_1505C1A4`
-  (`src/done/game/game_83300.c:2706`), called by `func_1505D024` (`:3109`) and
-  `func_1505C7D8`, which pass the table to `func_1505B9C4` (`:2501`) and
+  (`src/done/game/game_83300.c:2697`), called by `func_1505D024` (`:3100`) and
+  `func_1505C7D8`, which pass the table to `func_1505B9C4` (`:2492`) and
   `func_1505C1E4`.
 
 | Function | Size | SHA-1 | Guarded by |

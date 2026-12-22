@@ -535,15 +535,15 @@ Gfx *func_151CDE20(Game1FA770Trail *trail, Gfx *gdl, s16 view) {
 }
 struct Game1FA770Object {
     u8 pad0[0x1E];
-    volatile u16 flags;
+    u16 flags;
     u8 pad20[0x10];
     s8 field_30;
 };
 
 void func_151CE47C(Game1FA770Object *arg0) {
     arg0->field_30 = 0;
-    *(u16 *)&arg0->flags &= 0xFFFD;
-    arg0->flags = *(u16 *)&arg0->flags | 8;
+    arg0->flags &= 0xFFFD;
+    arg0->flags |= 8;
 }
 void func_151CE49C(void *arg0) {
     s32 sp1C;

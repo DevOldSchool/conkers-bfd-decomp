@@ -1,4 +1,6 @@
 #include "types.h"
+#define F3DEX_GBI_2
+#include "PR/gbi.h"
 #include "globals.h"
 
 /*
@@ -6,9 +8,7 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_type4b_framebuffer_groups.md
  */
 
-typedef struct Game203340Command { u32 first, second; } Game203340Command;
-
-Game203340Command *func_151D5E90(Game203340Command *arg0, u16 *arg1, s32 arg2, s32 arg3) {
+Gfx *func_151D5E90(Gfx *arg0, u16 *arg1, s32 arg2, s32 arg3) {
     u32 width;
     u32 y;
     u32 height;
@@ -21,22 +21,25 @@ Game203340Command *func_151D5E90(Game203340Command *arg0, u16 *arg1, s32 arg2, s
     height = D_800BE624;
     // RULE-EXCEPTION: frame, the reference reserves a home at sp+0x88 that no instruction touches; without this local the frame is 0x90 not 0x98 (score 84), an unused declaration scores 26; copying arg2/arg3 or leaving address unread also scores 0 (interchangeable), the read copy follows func_151D6418
     address = arg1;
-    { Game203340Command *command = arg0++; command->first = _SHIFTL(0xE7, 24, 8); command->second = 0; }
-    { Game203340Command *command = arg0++; command->first = 0xFCFFFFFF; command->second = 0xFFFCF279; }
-    { Game203340Command *command = arg0++; command->first = 0xEF000CFF; command->second = 0x0F0A4000; }
-    { Game203340Command *command = arg0++; command->first = 0xD9000000; command->second = 0; }
-    { Game203340Command *command = arg0++; command->first = 0xD7000002; command->second = 0xFFFFFFFF; }
+    gDPPipeSync(arg0++);
+    gDPSetCombineMode(arg0++, G_CC_DECALRGBA, G_CC_DECALRGBA);
+    gDPSetOtherMode(arg0++, G_AD_DISABLE | G_CD_DISABLE | G_CK_NONE | G_TC_FILT | G_TF_POINT | G_TT_NONE | G_TL_TILE | G_TD_CLAMP | G_TP_NONE | G_CYC_1CYCLE | G_PM_NPRIMITIVE | 0xF,
+        G_RM_OPA_SURF | G_RM_OPA_SURF2);
+    gSPLoadGeometryMode(arg0++, 0);
+    gSPTexture(arg0++, 0xFFFF, 0xFFFF, 0, G_TX_RENDERTILE, G_ON);
     rows = 16;
     for (y = 0; y < height; y += rows) {
         if (y + rows > height) rows = height - y;
         for (x = 0, cols = 128; x < width; x += cols) {
             if (x + cols > width) cols = width - x;
-            { Game203340Command *command = arg0++; command->first = _SHIFTL(0xFD, 24, 8) | _SHIFTL(0, 21, 3) | _SHIFTL(2, 19, 2) | _SHIFTL(width - 1, 0, 12); command->second = (u32)address; } { Game203340Command *command = arg0++; command->first = _SHIFTL(0xF5, 24, 8) | _SHIFTL(0, 21, 3) | _SHIFTL(2, 19, 2) | _SHIFTL(((((x + cols - 1) - x + 1) * 2) + 7) >> 3, 9, 9) | _SHIFTL(0, 0, 9); command->second = _SHIFTL(7, 24, 3) | _SHIFTL(0, 20, 4) | _SHIFTL(0, 18, 2) | _SHIFTL(0, 14, 4) | _SHIFTL(0, 10, 4) | _SHIFTL(0, 8, 2) | _SHIFTL(0, 4, 4) | _SHIFTL(0, 0, 4); } { Game203340Command *command = arg0++; command->first = _SHIFTL(0xE6, 24, 8); command->second = 0; } { Game203340Command *command = arg0++; command->first = _SHIFTL(0xF4, 24, 8) | _SHIFTL(x << 2, 12, 12) | _SHIFTL(y << 2, 0, 12); command->second = _SHIFTL(7, 24, 3) | _SHIFTL((x + cols - 1) << 2, 12, 12) | _SHIFTL((y + rows - 1) << 2, 0, 12); } { Game203340Command *command = arg0++; command->first = _SHIFTL(0xE7, 24, 8); command->second = 0; } { Game203340Command *command = arg0++; command->first = _SHIFTL(0xF5, 24, 8) | _SHIFTL(0, 21, 3) | _SHIFTL(2, 19, 2) | _SHIFTL(((((x + cols - 1) - x + 1) * 2) + 7) >> 3, 9, 9) | _SHIFTL(0, 0, 9); command->second = _SHIFTL(0, 24, 3) | _SHIFTL(0, 20, 4) | _SHIFTL(0, 18, 2) | _SHIFTL(0, 14, 4) | _SHIFTL(0, 10, 4) | _SHIFTL(0, 8, 2) | _SHIFTL(0, 4, 4) | _SHIFTL(0, 0, 4); } { Game203340Command *command = arg0++; command->first = _SHIFTL(0xF2, 24, 8) | _SHIFTL(x << 2, 12, 12) | _SHIFTL(y << 2, 0, 12); command->second = _SHIFTL(0, 24, 3) | _SHIFTL((x + cols - 1) << 2, 12, 12) | _SHIFTL((y + rows - 1) << 2, 0, 12); }
-            { Game203340Command *command = arg0++; command->first = _SHIFTL(0xE4, 24, 8) | _SHIFTL((x + cols) << 2, 12, 12) | _SHIFTL((y + rows) << 2, 0, 12); command->second = _SHIFTL(0, 24, 3) | _SHIFTL(x << 2, 12, 12) | _SHIFTL(y << 2, 0, 12); } { Game203340Command *command = arg0++; command->first = _SHIFTL(0xE1, 24, 8); command->second = _SHIFTL(x << 5, 16, 16) | _SHIFTL(y << 5, 0, 16); } { Game203340Command *command = arg0++; command->first = _SHIFTL(0xF1, 24, 8); command->second = _SHIFTL(1 << 10, 16, 16) | _SHIFTL(1 << 10, 0, 16); }
-            { Game203340Command *command = arg0++; command->first = _SHIFTL(0xE7, 24, 8); command->second = 0; }
+            gDPLoadTextureTile(arg0++, address, G_IM_FMT_RGBA, G_IM_SIZ_16b, width, height, x, y, x + cols - 1, y + rows - 1, 0,
+                G_TX_NOMIRROR | G_TX_WRAP, G_TX_NOMIRROR | G_TX_WRAP, G_TX_NOMASK, G_TX_NOMASK, G_TX_NOLOD, G_TX_NOLOD);
+            gSPTextureRectangle(arg0++, x << 2, y << 2, (x + cols) << 2, (y + rows) << 2, G_TX_RENDERTILE, x << 5, y << 5, 1 << 10, 1 << 10);
+            gDPPipeSync(arg0++);
         }
     }
-    { Game203340Command *command = arg0++; command->first = 0xEF080C3F; command->second = 0x0F0A4000; }
+    gDPSetOtherMode(arg0++, G_AD_DISABLE | G_CD_MAGICSQ | G_CK_NONE | G_TC_FILT | G_TF_POINT | G_TT_NONE | G_TL_TILE | G_TD_CLAMP | G_TP_PERSP | G_CYC_1CYCLE | G_PM_NPRIMITIVE | 0xF,
+        G_RM_OPA_SURF | G_RM_OPA_SURF2);
     return arg0;
 }
 
@@ -81,7 +84,7 @@ void func_151D61B0(void *arg0) {
         row += width;
     }
 }
-Game203340Command *func_151D6418(Game203340Command *arg0, s32 arg1, s32 arg2, s32 arg3) {
+Gfx *func_151D6418(Gfx *arg0, s32 arg1, s32 arg2, s32 arg3) {
     u32 width;
     u32 y;
     u32 height;
@@ -92,15 +95,17 @@ Game203340Command *func_151D6418(Game203340Command *arg0, s32 arg1, s32 arg2, s3
     height = D_800BE624;
     address = arg1;
     stride = width * 8;
-    { Game203340Command *command = arg0++; command->first = _SHIFTL(0xFA, 24, 8) | _SHIFTL(0, 8, 8) | _SHIFTL(0, 0, 8); command->second = _SHIFTL(255, 24, 8) | _SHIFTL(255, 16, 8) | _SHIFTL(255, 8, 8) | _SHIFTL(arg3, 0, 8); }
-    { Game203340Command *command = arg0++; command->first = 0xFC11FE23; command->second = 0xFFFFF7FB; }
-    { Game203340Command *command = arg0++; command->first = 0xEF000CFF; command->second = 0x00504340; }
-    { Game203340Command *command = arg0++; command->first = 0xD9000000; command->second = 0; }
-    { Game203340Command *command = arg0++; command->first = 0xD7000002; command->second = 0xFFFFFFFF; }
+    gDPSetPrimColor(arg0++, 0, 0, 255, 255, 255, arg3);
+    gDPSetCombineMode(arg0++, G_CC_MODULATEI_PRIM, G_CC_MODULATEI_PRIM);
+    gDPSetOtherMode(arg0++, G_AD_DISABLE | G_CD_DISABLE | G_CK_NONE | G_TC_FILT | G_TF_POINT | G_TT_NONE | G_TL_TILE | G_TD_CLAMP | G_TP_NONE | G_CYC_1CYCLE | G_PM_NPRIMITIVE | 0xF,
+        G_RM_CLD_SURF | G_RM_CLD_SURF2);
+    gSPLoadGeometryMode(arg0++, 0);
+    gSPTexture(arg0++, 0xFFFF, 0xFFFF, 0, G_TX_RENDERTILE, G_ON);
     for (y = 0; y < height; y += 4) {
-        { Game203340Command *command = arg0++; command->first = _SHIFTL(0xFD, 24, 8) | _SHIFTL(0, 21, 3) | _SHIFTL(2, 19, 2) | _SHIFTL(1 - 1, 0, 12); command->second = address + 0x80000000; } { Game203340Command *command = arg0++; command->first = _SHIFTL(0xF5, 24, 8) | _SHIFTL(0, 21, 3) | _SHIFTL(2, 19, 2) | _SHIFTL(0, 9, 9) | _SHIFTL(0, 0, 9); command->second = _SHIFTL(7, 24, 3) | _SHIFTL(0, 20, 4) | _SHIFTL(0, 18, 2) | _SHIFTL(0, 14, 4) | _SHIFTL(0, 10, 4) | _SHIFTL(0, 8, 2) | _SHIFTL(0, 4, 4) | _SHIFTL(0, 0, 4); } { Game203340Command *command = arg0++; command->first = _SHIFTL(0xE6, 24, 8); command->second = 0; } { Game203340Command *command = arg0++; command->first = _SHIFTL(0xF3, 24, 8) | _SHIFTL(0, 12, 12) | _SHIFTL(0, 0, 12); command->second = _SHIFTL(7, 24, 3) | _SHIFTL(MIN(((width * 4) + 0 >> 0) - 1, 0x7FF), 12, 12) | _SHIFTL(CALC_DXT(width, 2), 0, 12); } { Game203340Command *command = arg0++; command->first = _SHIFTL(0xE7, 24, 8); command->second = 0; } { Game203340Command *command = arg0++; command->first = _SHIFTL(0xF5, 24, 8) | _SHIFTL(0, 21, 3) | _SHIFTL(2, 19, 2) | _SHIFTL(((width * 2) + 7) >> 3, 9, 9) | _SHIFTL(0, 0, 9); command->second = _SHIFTL(0, 24, 3) | _SHIFTL(0, 20, 4) | _SHIFTL(0, 18, 2) | _SHIFTL(0, 14, 4) | _SHIFTL(0, 10, 4) | _SHIFTL(0, 8, 2) | _SHIFTL(0, 4, 4) | _SHIFTL(0, 0, 4); } { Game203340Command *command = arg0++; command->first = _SHIFTL(0xF2, 24, 8) | _SHIFTL(0, 12, 12) | _SHIFTL(0, 0, 12); command->second = _SHIFTL(0, 24, 3) | _SHIFTL((width - 1) << 2, 12, 12) | _SHIFTL((4 - 1) << 2, 0, 12); }
-        { Game203340Command *command = arg0++; command->first = _SHIFTL(0xE4, 24, 8) | _SHIFTL((width - arg2) << 2, 12, 12) | _SHIFTL((y + 4) << 2, 0, 12); command->second = _SHIFTL(0, 24, 3) | _SHIFTL(0 << 2, 12, 12) | _SHIFTL(y << 2, 0, 12); } { Game203340Command *command = arg0++; command->first = _SHIFTL(0xE1, 24, 8); command->second = _SHIFTL(0, 16, 16) | _SHIFTL(0, 0, 16); } { Game203340Command *command = arg0++; command->first = _SHIFTL(0xF1, 24, 8); command->second = _SHIFTL(1 << 10, 16, 16) | _SHIFTL(1 << 10, 0, 16); }
-        { Game203340Command *command = arg0++; command->first = _SHIFTL(0xE7, 24, 8); command->second = 0; }
+        gDPLoadTextureBlock(arg0++, address + 0x80000000, G_IM_FMT_RGBA, G_IM_SIZ_16b, width, 4, 0,
+            G_TX_NOMIRROR | G_TX_WRAP, G_TX_NOMIRROR | G_TX_WRAP, G_TX_NOMASK, G_TX_NOMASK, G_TX_NOLOD, G_TX_NOLOD);
+        gSPTextureRectangle(arg0++, 0 << 2, y << 2, (width - arg2) << 2, (y + 4) << 2, G_TX_RENDERTILE, 0, 0, 1 << 10, 1 << 10);
+        gDPPipeSync(arg0++);
         address += stride;
     }
     return arg0;
@@ -124,13 +129,13 @@ void func_151D66F0(s32 arg0, s32 arg1) {
         }
     }
 }
-void *func_1501A680(void *);
+Gfx *func_1501A680(Gfx *);
 s32 func_10003C40(s32, s32, s32, s32);
-Game203340Command *func_151D6418(Game203340Command *, s32, s32, s32);
-Game203340Command *func_151D5E90(Game203340Command *, u16 *, s32, s32);
+Gfx *func_151D6418(Gfx *, s32, s32, s32);
+Gfx *func_151D5E90(Gfx *, u16 *, s32, s32);
 
 
-Game203340Command *func_151D6778(Game203340Command *arg0) {
+Gfx *func_151D6778(Gfx *arg0) {
     u32 flags;
 
     if (((u8)D_800BE574 == 0 && D_800BE9F0 != 0x32 && D_800BE9F0 != 0x33) || D_800BEAC0 != 0) {
@@ -138,7 +143,7 @@ Game203340Command *func_151D6778(Game203340Command *arg0) {
     }
     flags = (u8)D_800BE574;
     if (flags != 0) {
-        { Game203340Command *command = arg0++; command->first = _SHIFTL(0xE7, 24, 8); command->second = 0; }
+        gDPPipeSync(arg0++);
         if (D_800BE570 != 0) {
             arg0 = func_151D6418(arg0, D_800BE570, 0, flags);
         } else {
@@ -147,11 +152,12 @@ Game203340Command *func_151D6778(Game203340Command *arg0) {
                 return arg0;
             }
         }
-        { Game203340Command *command = arg0++; command->first = _SHIFTL(0xFF, 24, 8) | _SHIFTL(0, 21, 3) | _SHIFTL(2, 19, 2) | _SHIFTL(D_800BE620 - 1, 0, 12); command->second = D_800BE570; }
-        { Game203340Command *command = arg0++; command->first = _SHIFTL(0xED, 24, 8) | _SHIFTL((s32)((f32)(0) * 4.0f), 12, 12) | _SHIFTL((s32)((f32)(0) * 4.0f), 0, 12); command->second = _SHIFTL(0, 24, 2) | _SHIFTL((s32)((f32)(D_800BE620) * 4.0f), 12, 12) | _SHIFTL((s32)((f32)(D_800BE624) * 4.0f), 0, 12); }
+        gDPSetColorImage(arg0++, G_IM_FMT_RGBA, G_IM_SIZ_16b, D_800BE620, D_800BE570);
+        gDPSetScissor(arg0++, G_SC_NON_INTERLACE, 0, 0, D_800BE620, D_800BE624);
         arg0 = func_151D5E90(arg0, D_8002AAE8[D_800BE9C0], 0, 4);
-        { Game203340Command *command = arg0++; command->first = 0xEF082C3F; command->second = 0x552230; }
-        { Game203340Command *command = arg0++; command->first = 0xD9FFFFFF; command->second = 0x220405; }
+        gDPSetOtherMode(arg0++, G_AD_DISABLE | G_CD_MAGICSQ | G_CK_NONE | G_TC_FILT | G_TF_BILERP | G_TT_NONE | G_TL_TILE | G_TD_CLAMP | G_TP_PERSP | G_CYC_1CYCLE | G_PM_NPRIMITIVE | 0xF,
+            G_RM_ZB_OPA_SURF | G_RM_ZB_OPA_SURF2);
+        gSPSetGeometryMode(arg0++, G_ZBUFFER | G_SHADE | G_CULL_BACK | G_LIGHTING | G_SHADING_SMOOTH);
         arg0 = func_1501A680(arg0);
     }
     return arg0;

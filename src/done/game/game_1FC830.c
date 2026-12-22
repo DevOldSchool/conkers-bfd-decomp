@@ -1022,7 +1022,7 @@ typedef struct Game1FC830Actor {
     u8 pad20[0x10];
     s8 mode;
     u8 pad31[0x67];
-    Game1FC830ActorState * volatile state;
+    Game1FC830ActorState *state;
 } Game1FC830Actor;
 
 typedef struct Game1FC830ActorLink {
@@ -1038,17 +1038,15 @@ typedef struct Game1FC830ActorContext {
 void func_151D13E0(Game1FC830ActorContext *arg0) {
     Game1FC830ActorState *temp_v1;
     Game1FC830ActorLink *temp_v0;
-    s32 temp_t3;
 
     temp_v0 = &arg0->link;
     if (temp_v0->actor != 0) {
-        temp_t3 = 0x28;
         temp_v1 = temp_v0->actor->state;
         temp_v0->actor->mode = 0;
         temp_v0->actor->flags &= 0xFFFD;
         temp_v0->actor->flags |= 8;
         temp_v0->actor->flags |= 1;
-        temp_v0->actor->timer = temp_t3;
+        temp_v0->actor->timer = 0x28;
         temp_v1->active = 0;
         temp_v0->actor = 0;
     }

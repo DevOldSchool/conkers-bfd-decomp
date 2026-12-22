@@ -1511,7 +1511,7 @@ struct Game13AAE0ValueList;
 /*
  * Start of a loaded model, bank 9, entries 0xAD to 0xB7. The header is four pairs of offset and size in bytes, bit 31
  * marks the last size. func_1502B4A8 clears the top four bits of each size and turns the offsets into addresses, NULL for
- * a pair of size 0.
+ * a pair of size 0 or offset -1.
  */
 typedef struct ModelResource {
     Vtx *upVertices;

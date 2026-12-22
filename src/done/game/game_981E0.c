@@ -4128,53 +4128,36 @@ void func_15074664(void) {
 }
 void func_1517F488(s32, s32, s32, s32, s32, s32);
 
-void func_150746F0(void)
-{
-  struct108 *temp_v0;
-  struct126 *temp_a1;
-  struct127 *var_a0;
-  u8 temp_v1;
-  struct127 *new_var;
-  var_a0 = 0;
-  if (D_800BE616 != 0)
-  {
-    var_a0 = D_800D154C;
-  }
-  else
-  {
-    new_var = D_800CC2D0;
-    if (D_800D154C->unk13C != 0)
-    {
-      var_a0 = new_var;
+void func_150746F0(void) {
+    struct127 *actor;
+    struct126 *state;
+    struct108 *camera;
+
+    actor = NULL;
+    if (D_800BE616 != 0) {
+        actor = D_800D154C;
+    } else if (D_800D154C->unk13C != 0) {
+        actor = D_800CC2D0;
     }
-  }
-  if (var_a0 != 0)
-  {
-    ;
-    if (D_800D1580 >= ((s32) var_a0->health))
-    {
-      var_a0->health = 0;
-      D_800D154C->health = 0;
-      if (var_a0->interaction_state == 1)
-      {
-        var_a0->immune = 0xFF;
-        func_1507CD64(var_a0, 6);
-      }
-    }
-    else
-    {
-      temp_a1 = var_a0->unk31C;
-      var_a0->health = var_a0->health - D_800D1580;
-      if (temp_a1 != 0)
-      {
-        temp_v0 = var_a0->camera;
-        if ((temp_v0 != 0) && (temp_a1->unk197 != 0))
-        {
-          func_1517F488(0xFF, 0, 0, 0xB4, 0x14, (s32) temp_v0->unk23D);
+    if (actor != NULL) {
+        if (D_800D1580 >= actor->health) {
+            actor->health = 0;
+            D_800D154C->health = 0;
+            if (actor->interaction_state == 1) {
+                actor->immune = 0xFF;
+                func_1507CD64(actor, 6);
+            }
+        } else {
+            state = actor->unk31C;
+            actor->health -= D_800D1580;
+            if (state != NULL) {
+                camera = actor->camera;
+                if (camera != NULL && state->unk197 != 0) {
+                    func_1517F488(0xFF, 0, 0, 0xB4, 0x14, camera->unk23D);
+                }
+            }
         }
-      }
     }
-  }
 }
 void func_150747E4(void) {
     s32 v0 = D_800D154C->unk65;
