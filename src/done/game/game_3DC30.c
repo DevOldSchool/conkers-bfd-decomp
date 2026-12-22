@@ -35,7 +35,7 @@ void func_15010880(void) {
 
     func_15177410(0x10, 0xE9, -437, 0x463, -0xCBF, 90.0f, 15000, 36.0f, 0x4D, 15, 127, 127, 127, 127, 127, 127);
     {
-        void (*callback)(void) = func_150DE32C;
+        void (*callback)(s32, s32, s32) = func_150DE32C;
 
         D_800E0934 = callback;
     }

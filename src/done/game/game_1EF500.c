@@ -1166,11 +1166,10 @@ void func_151C4510(void *arg0, void *arg1, f32 arg2) {
     *(f32 *)((u8 *)arg0 + 0x38) = (f32) ((*(f32 *)((u8 *)arg1 + 8) * arg2) + *(f32 *)((u8 *)arg0 + 0x38));
     *(f32 *)((u8 *)arg0 + 0x3C) = (f32) ((*(f32 *)((u8 *)arg1 + 0xC) * arg2) + *(f32 *)((u8 *)arg0 + 0x3C));
 }
-typedef void (*Game1EF500TimerCallback)(void *, s32);
 typedef void (*Game1EF500DoneCallback)(s32);
 extern Game1EF500DoneCallback D_8008FBD0[];
 extern s32 D_800DBEF4;
-extern void (*D_800E0940)(s32, s32);
+extern void (*D_800E0940)(void *, s32);
 
 s32 func_151C455C(s32 arg0, u8 *arg1, f32 arg2) {
     s32 temp_v1;

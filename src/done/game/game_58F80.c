@@ -821,7 +821,7 @@ void *func_1502CCFC(Game58F80Command *dl, s32 arg1, void *arg2, s32 arg3, s32 ar
             }
             if (arg6 == 3) {
                 if (D_800C48F0[model] != 0) {
-                    { Game58F80Command *g = dl++; g->first = 0xDE000000; g->second = D_800C48F0[model][i]; }
+                    { Game58F80Command *g = dl++; g->first = 0xDE000000; g->second = (u32)D_800C48F0[model][i]; }
                     continue;
                 }
             } else {

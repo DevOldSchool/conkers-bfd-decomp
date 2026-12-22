@@ -709,7 +709,7 @@ s32 func_151C1180(Game1ED0F0UpdateActor *arg0) {
     if (D_800E0930 != NULL) {
         Vec3f callbackHit;
 
-        if (D_800E0930(&arg0->position, &delta.x, &callbackHit.x) != 0) {
+        if (D_800E0930(&arg0->position, &delta, &callbackHit) != 0) {
             func_15055A2C(0, callbackHit.x, callbackHit.y, callbackHit.z, 0);
             func_151C1654(&callbackHit, (s32)&state->trace.normal, (s32)state->object, state->kind, 0);
             func_151BFDA0(&callbackHit, &state->trace.normal.x, (u8)!(state->flags & 1),

@@ -1048,7 +1048,7 @@ void func_15002FB4(s32 arg0) {
     temp_v1 = *((u8 *)D_800B0DF0 + 0x12);
     if (temp_v1 != 0) {
         D_800D2F3C = temp_v1;
-        D_800D2F40 = *(s32 *)((u8 *)sp3C + 8);
+        D_800D2F40 = *(u16 **)((u8 *)sp3C + 8);
     } else {
         D_800D2F3C = 0;
         D_800D2F40 = 0;

@@ -12,7 +12,7 @@ void func_150EA8E0(s32 arg0) {
 }
 extern s32 D_800DBEF4;
 
-void func_150EA904(s32 arg0, s32 arg1) {
+void func_150EA904(void *arg0, s32 arg1) {
     short tmp3;
     void *temp_v0;
     u8 *tmp1;

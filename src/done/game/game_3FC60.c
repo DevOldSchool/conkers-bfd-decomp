@@ -66,9 +66,9 @@ void func_150127B0(void) {
                 total += D_800DBEF4[i].count;
             }
         }
-        ((u8 **)&D_800BE510)[0] = func_10003C40(total * 3, 1, 0, 0);
-        if (((u8 **)&D_800BE510)[0] == NULL) {
-            ((u8 **)&D_800BE510)[1] = NULL;
+        D_800BE510[0] = func_10003C40(total * 3, 1, 0, 0);
+        if (D_800BE510[0] == NULL) {
+            D_800BE510[1] = NULL;
             return;
         }
         D_800BE528 = 0;
@@ -76,10 +76,10 @@ void func_150127B0(void) {
         if (D_800B0DF0->flags & 1) {
             for (i = 0; i < 4; i++) {
                 if (D_800B0E10[i] != NULL) {
-                    ((u8 **)&D_800BE510)[i] = ((u8 **)&D_800BE510)[0] + D_800BE528 * 3U;
+                    D_800BE510[i] = D_800BE510[0] + D_800BE528 * 3U;
                     func_15012C84(D_800B0E10[i], D_800B0E40[i]);
                 } else {
-                    ((u8 **)&D_800BE510)[i] = NULL;
+                    D_800BE510[i] = NULL;
                 }
             }
         }
@@ -126,9 +126,9 @@ void func_15012C84(u8 *arg0, s32 arg1) {
     u32 i;
 
     for (i = 0; i < (u32)arg1; i++) {
-        ((u8 **)&D_800BE510)[0][D_800BE528 * 3U] = ((Game3FC60Color *)arg0)[i].r;
-        ((u8 **)&D_800BE510)[0][D_800BE528 * 3U + 1] = ((Game3FC60Color *)arg0)[i].g;
-        ((u8 **)&D_800BE510)[0][D_800BE528 * 3U + 2] = ((Game3FC60Color *)arg0)[i].b;
+        D_800BE510[0][D_800BE528 * 3U] = ((Game3FC60Color *)arg0)[i].r;
+        D_800BE510[0][D_800BE528 * 3U + 1] = ((Game3FC60Color *)arg0)[i].g;
+        D_800BE510[0][D_800BE528 * 3U + 2] = ((Game3FC60Color *)arg0)[i].b;
         D_800BE528++;
     }
 }

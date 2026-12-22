@@ -17,7 +17,7 @@ extern s32 D_800DBFF4;
 
 void func_1501B320(s32 arg0) {
     f32 x;
-    u8 *dir;
+    s8 *dir;
     f32 angle;
     f32 rate;
     f32 pitch;

@@ -22,7 +22,7 @@ typedef struct Game1A0420ViewportPrefix {
 extern u8 *D_800BE628;
 
 Game1A0420Command *func_15172F70(Game1A0420Command *cursor) {
-    s32 alpha = (u8)D_800DD2D0;
+    s32 alpha = D_800DD2D0;
 
     if (alpha != 0) {
         { Game1A0420Command *command = cursor++; command->word0 = 0xD9E0FFFE; command->word1 = 0; }

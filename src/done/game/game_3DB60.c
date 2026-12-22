@@ -7,8 +7,7 @@
  * Boundary evidence: docs/evidence/boundaries/game/mapping/game_small_units_3D6F0_3FC30.md
  */
 
-struct Game1188E0Vector;
-void func_150EB430(struct Game1188E0Vector *, struct Game1188E0Vector *, void *);
+s32 func_150EB430(Vec3f *, Vec3f *, void *);
 
 void func_150106B0(void) {
     D_800E0930 = func_150EB430;

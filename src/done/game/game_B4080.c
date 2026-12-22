@@ -3598,7 +3598,7 @@ u8 D_80087358[] = {
 };
 /* Unreferenced by native code; two zero words. */
 s32 D_80087378[] = { 0, 0 };
-u32 D_80087380 = 0;
+s32 D_80087380 = 0;
 void func_1508E6C8(void) {
 
 }

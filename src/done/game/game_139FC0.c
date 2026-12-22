@@ -209,7 +209,7 @@ s32 func_1510D0EC(s32 arg0, s32 *arg1, s32 arg2, s32 arg3) {
     if (arg0 >= 0x1E52 || arg0 < 0) {
         return 0x80000000;
     }
-    resourceSize = ((u16 *)&D_80091D20)[arg0];
+    resourceSize = D_80091D20[arg0];
     if (resourceSize == 0) {
         D_800B0E58[arg0] = 0x80000000;
     } else if (D_800B0E58[arg0] == -1) {
@@ -278,10 +278,10 @@ u8 *func_1510D374(s32 resourceIndex) {
     u8 *romAddress;
     s32 sizeIndex;
 
-    romAddress = &D_1A37E0;
+    romAddress = D_1A37E0;
     sizeIndex = 0;
     while (sizeIndex < resourceIndex) {
-        romAddress += ((u16 *)&D_80091D20)[sizeIndex];
+        romAddress += D_80091D20[sizeIndex];
         sizeIndex++;
     }
     return romAddress;

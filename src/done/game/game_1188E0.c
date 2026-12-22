@@ -8,14 +8,14 @@
 
 s32 func_150EB484(Vec3f *, f32 *, void *);
 
-void func_150EB430(Vec3f *arg0, Vec3f *arg1, void *arg2) {
+s32 func_150EB430(Vec3f *arg0, Vec3f *arg1, void *arg2) {
     f32 sp1C[3];
     Vec3f *temp_a3 = arg1;
 
     sp1C[0] = arg0->x + temp_a3->x;
     sp1C[1] = arg0->y + temp_a3->y;
     sp1C[2] = arg0->z + temp_a3->z;
-    func_150EB484(arg0, sp1C, arg2);
+    return func_150EB484(arg0, sp1C, arg2);
 }
 void func_150A2864(u32, s32);
 void *func_15083E90(u8);

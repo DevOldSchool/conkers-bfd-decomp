@@ -87,7 +87,7 @@ rule; that rests on the data alone.
 
 | Function | Size | SHA-1 | Role |
 | --- | ---: | --- | --- |
-| `0x8001263C` (`func_8001263C`, `src/done/main/init_12560.c:57`) | 172 | `f6ad9d222cfa0f41da6e1e301eb988304e7e0a9a` | loads bank `0x16` entry through `func_8502B020`, passes ROM address and stored size to `mp3_play_file` |
+| `0x8001263C` (`func_8001263C`, `src/done/main/init_12560.c:55`) | 172 | `f6ad9d222cfa0f41da6e1e301eb988304e7e0a9a` | loads bank `0x16` entry through `func_8502B020`, passes ROM address and stored size to `mp3_play_file` |
 | `0x151F2960` `mp3_play_file` (`lib/libultrare/src/libultrare/mp3/playback.c:92`) | 584 | `74aadcf8d5ba2966d309942aa17a294dd25a04e6` | stores `romaddr` and `filesize` |
 | `0x151F3C4C` `mp3_handle_dma` (`playback.c:424`) | 300 | `9750a8e24b982adb20a6e2409ea664bce4186f13` | clamps every read to `filesize` (`playback.c:429`) |
 | `0x151F85C4` `mp3main_start_file` (`mp3/main.c:160`) | 236 | `d9968272ac6ed79d6535b85a6530530db9fc86d2` | records the size, reads the first frame |

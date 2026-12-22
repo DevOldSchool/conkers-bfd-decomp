@@ -30,7 +30,6 @@ extern Game1A0E60State *D_800B0DF0;
 extern Game1A0E60Vertex *D_800B0E10;
 extern Game1A0E60Group **D_800B0E30;
 extern u8 *D_800B0E34;
-/* Palette of RGB byte triples; D_800BE524[] gives each object's first triple. */
 extern Game1A0E60Color ***D_800BE520;
 extern u8 D_800BE9C0;
 extern Game1A0E60Object *D_800DBEF4;
@@ -71,8 +70,9 @@ void func_151739B0(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
             for (i = 0; i < groups[groupIndex].count; i++) {
                 index = indices[i];
                 if (!(D_800B0DF0->flags & 4)) {
+                    /* D_800BE524[] gives each object's first triple in the palette. */
                     if (arg1 == 0) color = &D_800BE510[0][index * 3];
-                    else color = &D_800BE510[D_800BE524[arg4]][index * 3];
+                    else color = &((u8 (*)[3])D_800BE510[0])[D_800BE524[arg4]][index * 3];
                 } else {
                     color = &D_800BE520[arg0][groupIndex][i].red;
                 }

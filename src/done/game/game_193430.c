@@ -255,7 +255,7 @@ extern s16 D_800DCE40;
 extern s32 D_800DD220;
 extern s32 D_800DD224;
 extern void *D_800DD228;
-extern s32 D_800DD230;
+extern u8 D_800DD230[];
 
 void func_151668B8(void *arg0, s32 arg1, s32 arg2, s32 arg3) {
     u8 changed;
@@ -270,7 +270,7 @@ void func_151668B8(void *arg0, s32 arg1, s32 arg2, s32 arg3) {
         D_800DCE40 = 0;
     }
     D_800DD224 = 1;
-    func_15142FBC((void *)func_15094F70(arg0, D_800DD228, D_800DD220, &D_800DD230, 0, 0, 0, D_800DD224, 3),
+    func_15142FBC((void *)func_15094F70(arg0, D_800DD228, D_800DD220, D_800DD230, 0, 0, 0, D_800DD224, 3),
                   D_800D2C9C | 0x80000 | 0x2000 | 0xC00 | 0x80 | 0x20,
                   D_800A4AC8[3][0] | D_800A4AC8[3][1], &changed);
 }

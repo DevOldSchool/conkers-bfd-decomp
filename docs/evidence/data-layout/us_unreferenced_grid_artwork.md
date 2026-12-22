@@ -135,7 +135,7 @@ and `bank_scan.py` scans.
    (`0x800917F8`, the preceding grid); the next is 2355. There is no `lui 0`
    resource constant in 2300..2481. So the only base an offset could start
    from is 2412, through `func_151ED430` (item 1) or through the effect path:
-   `func_150F5420` (`src/done/game/game_1228D0.c:44`) spawns the logo effect on
+   `func_150F5420` (`src/done/game/game_1228D0.c:40`) spawns the logo effect on
    descriptor `0x800917F8` with start frame `zero3A = 0` (`:91`), frame rate
    `zero3C = 0` (`:82`) and frame count `byte55 = 1` (`:85`). `func_15169988`
    (`src/done/game/game_196DB0.c`) advances the frame at `+0x26` by

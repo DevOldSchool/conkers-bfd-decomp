@@ -317,10 +317,10 @@ void func_150039BC(s32 arg0) {
     s32 v;
 
     v = arg0;
-    D_800DBE5C = v;
+    D_800DBE5C = (s32 *)v;
     if (v != 0) {
         v = (s32)(((u32)v + 8U) & 0xFFFFFFFFFFFFFFFFu);
-        D_800DBE5C = v;
+        D_800DBE5C = (s32 *)v;
     }
 }
 

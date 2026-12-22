@@ -42,7 +42,6 @@ void func_1501748C(s16 arg0) {
 void func_15017498(void) {
     func_100226F0(D_800D2138, 0x20C);
 }
-extern s32 D_80087380;
 
 typedef struct Game447B0Record {
     u16 unk0;
@@ -55,7 +54,7 @@ void func_150174C0(s32 arg0) {
     s32 i;
     s32 j;
 
-    for (i = 0; i < (s32)D_80087380; i++) {
+    for (i = 0; i < D_80087380; i++) {
         for (j = 0; j < ((Game447B0Record *)D_800D23C0)[i].count; j++) {
             if ((((Game447B0Record *)D_800D23C0)[i].entries[j] >> 12) == 2) {
                 ((Game447B0Record *)D_800D23C0)[i].entries[j] += arg0;
@@ -65,7 +64,6 @@ void func_150174C0(s32 arg0) {
 }
 void *func_1502B5C8(u32 *, s32, ...);
 void func_150174C0(s32);
-extern s32 D_80087380;
 
 void func_15017578(s32 arg0) {
     u32 sp24;

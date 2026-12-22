@@ -107,7 +107,7 @@ void func_15017930(s32 arg0) {
     if (D_800D3274 != 0) {
         D_800D3270 = func_10003C40(D_800D3274 * 4, 1, 0, 0);
         if (D_800D3270 != NULL) {
-            s32 *out = D_800D3270;
+            u8 **out = D_800D3270;
 
             index = 0;
             if (D_800D3094 != 0) {
@@ -116,7 +116,7 @@ void func_15017930(s32 arg0) {
                     index++;
                     entry = (Game44C40Entry *)((u8 *)D_800D3098 + offset);
                     if ((entry->type >> 2) == 1 && (entry->mode == 2 || entry->mode == 0 || entry->mode == 6)) {
-                        *out = offset + D_800D3098;
+                        *out = (u8 *)(offset + D_800D3098);
                         out++;
                     }
                     offset += sizeof(Game44C40Entry);

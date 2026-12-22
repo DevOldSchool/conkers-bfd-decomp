@@ -102,7 +102,7 @@ s32 func_15044380(f32 arg0, f32 arg1, f32 arg2, Game71820Global *arg3, s32 arg4,
             total += func_150AB1F0(arg0, arg1, arg2, arg3, arg4);
         }
     }
-    active = &D_80089120;
+    active = D_80089120;
     index = 0;
     if (arg5 != 0) {
         do {
@@ -518,7 +518,7 @@ s32 func_150450CC(Vec3f *arg0, f32 arg1, Game71820Hit *arg2) {
         u32 copy_index;
         u8 *output;
         s32 offset;
-        s32 **objects;
+        s32 *objects;
 
         candidate = &D_800D3300[best];
         source = candidate->sources;
@@ -535,7 +535,7 @@ s32 func_150450CC(Vec3f *arg0, f32 arg1, Game71820Hit *arg2) {
         objects = D_800DBE5C;
         if (objects) {
             s32 diff = (u8 *)candidate->sources - D_800DBE3C;
-            arg2->object = (s32)objects[diff / 12];
+            arg2->object = objects[diff / 12];
         } else {
             arg2->object = 0;
         }

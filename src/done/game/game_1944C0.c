@@ -1135,7 +1135,6 @@ void func_15168B44(void *arg0)
     a->unk38 = (a2, 0);
   }
 }
-typedef void (*Game1944C0Callback)(void);
 extern void (*D_8008CA20[])(void);
 
 void func_15168BAC(void *arg0) {

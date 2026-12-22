@@ -27,8 +27,6 @@ typedef struct Game122B60ActorPrefix {
     Game122B60AnimationPrefix *animation2D0;
 } Game122B60ActorPrefix;
 
-/* Existing ROM symbols only. No array capacity or new alias symbol is claimed. */
-
 s32 func_150F56B0(Game122B60TextureAttachment *attachment,
                   Game122B60ActorPrefix *actor) {
     Game122B60AnimationPrefix *animation;
