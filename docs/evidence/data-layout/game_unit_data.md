@@ -817,9 +817,10 @@ at `u16` lists between `game_63A20`'s last `.rodata` object (`0x80097D80`) and
 `.rodata` address `0x80097E7C`, and `func_15039CC8` reads their lengths from
 `D_80098050`. The end is fixed by the alignment rule (last reference
 `0x80084404`, a five-byte table, then `game_6A3D0`'s first at `0x80084410`).
-`func_150379DC`, still assembly, copies the eight words at `0x800843E0` into its
-frame and keeps a ring index in the word at `0x80084400`; both are file-scope
-definitions until that function is matched.
+`func_150379DC` copies the eight words at `0x800843E0` into its frame and keeps a
+ring index in the word at `0x80084400`; since round-45 they are the initializer
+of its local `types` array and its function static `sIndex`, and the compiled
+`.data` is unchanged.
 `game_6A3D0`'s five pointers at `0x80084410` point at byte lists in this unit's
 `.rodata` (`0x80098860`-`0x80098887`, after `game_68C70`'s last referenced
 `.rodata` word at `0x8009885C`), whose lengths `func_1503D510` reads from

@@ -8,41 +8,7 @@
 /*
  * Reviewed source unit: src/game/game_1FEA80.c
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_recovered_pointer_helper_groups_final.md
- *
- * TODO: Implement these source-unit functions:
- * - func_151D15D0
- *
- * Unmatched members use generated GLOBAL_ASM placeholders below.
  */
-
-typedef struct {
-    u8 *owner;
-    u8 pad04[8];
-    f32 limit;
-    f32 widthBase;
-    f32 widthScale;
-    f32 alphaScale;
-    f32 ownerScale;
-} Game1FEA80TrailState;
-
-typedef struct {
-    f32 x, y, z, length;
-    u8 pad10[4];
-    u8 alpha;
-    u8 pad15[7];
-    f32 width;
-    u8 pad20[8];
-} Game1FEA80TrailPoint;
-
-typedef struct Game1FEA80Vec2 {
-    f32 x, z;
-} Game1FEA80Vec2;
-
-f32 sqrtf(f32);
-#pragma intrinsic(sqrtf)
-f32 func_15144528(f32, f32, f32);
-extern f32 D_800AB0A8, D_800AB0AC;
-extern s32 D_800BE9E4;
 
 typedef struct Game1FEA80Body {
     u8 *model;
@@ -53,10 +19,12 @@ typedef struct Game1FEA80Body {
     f32 velocityZ;
     f32 speed;
 } Game1FEA80Body;
+
 typedef struct Game1FEA80Owner {
     u8 unk_00[0x28];
     Game1FEA80Body body;
 } Game1FEA80Owner;
+
 typedef struct {
     Game1FEA80Owner *owner;
     f32 texture;
@@ -66,130 +34,31 @@ typedef struct {
     f32 widthScale;
     f32 alphaScale;
     f32 ownerScale;
-} Game1FEA80TrailStateR42;
+} Game1FEA80TrailState;
+
+typedef struct Game1FEA80Vec2 {
+    f32 x, z;
+} Game1FEA80Vec2;
+
 typedef struct {
-    f32 x, y, z, length;
+    Vec3f position;
+    f32 length;
     f32 inverseLength;
     u8 alpha;
     u8 pad15[3];
     f32 texture;
     f32 width;
     Game1FEA80Vec2 direction;
-} Game1FEA80TrailPointR42;
+} Game1FEA80TrailPoint;
+
+f32 sqrtf(f32);
+#pragma intrinsic(sqrtf)
+f32 func_15144528(f32, f32, f32);
+extern s32 D_800BE9E4;
+
 typedef struct {
     u8 pad00[0x10];
     Vec3f position;
-    s16 field1C;
-    u16 flags;
-    u8 pad20[5];
-    u8 capacity;
-    u8 pad26[6];
-    s8 count;
-    s8 head;
-    s8 tail;
-    u8 pad2F[0x65];
-    Game1FEA80TrailPointR42 *points;
-    Game1FEA80TrailStateR42 *state;
-} Game1FEA80TrailActorR42;
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_151D15D0 CURRENT (240) */
-s32 func_151D15D0(Game1FEA80TrailActorR42 *arg0) {
-    Game1FEA80TrailStateR42 *state;
-    Game1FEA80TrailPointR42 *points;
-    Game1FEA80Owner *owner;
-    Game1FEA80Body *body;
-    Game1FEA80TrailPointR42 *current;
-    f32 speed;
-    f32 texture;
-
-    state = arg0->state;
-    points = arg0->points;
-    owner = state->owner;
-    body = &owner->body;
-    if (D_800BE9E4 > 0) {
-        arg0->position = body->position;
-        arg0->flags |= 4;
-        current = &points[arg0->tail];
-        *(Vec3f *)&current->x = arg0->position;
-        current->length = body->speed;
-        speed = sqrtf(body->velocityX * body->velocityX + body->velocityZ * body->velocityZ);
-        if (speed == 0.0f) {
-            current->inverseLength = 1.0f;
-        } else {
-            current->inverseLength = 1.0f / speed;
-        }
-        current->width = 100.0f;
-        current->texture = state->texture;
-        current->alpha = 255;
-        state->texture += current->length * D_800AB0A8;
-        texture = func_15144528(state->texture, 8192.0f, 0.0f);
-        state->texture = texture;
-        if (speed != 0) {
-            current->direction.x = -body->velocityZ * current->inverseLength;
-            current->direction.z = body->velocityX * current->inverseLength;
-        } else {
-            current->direction.x = 0.0f;
-            current->direction.z = 0.0f;
-        }
-        arg0->tail++;
-        if (arg0->tail == arg0->capacity) arg0->tail = 0;
-        arg0->count++;
-        if (arg0->tail == arg0->head) {
-            arg0->head++;
-            if (arg0->head == arg0->capacity) arg0->head = 0;
-            arg0->count--;
-        }
-        if (arg0->count >= 3) {
-            s16 index;
-            s16 previous;
-
-            index = arg0->tail - 1;
-            if (index < 0) index = arg0->capacity - 1;
-            index--;
-            if (index < 0) index = arg0->capacity - 1;
-            previous = index - 1;
-            if (previous < 0) previous = arg0->capacity - 1;
-            if (current->length != 0) {
-                Game1FEA80TrailPointR42 *middle;
-
-                middle = &points[index];
-                if (middle->length != 0) {
-                    Game1FEA80TrailPointR42 *older;
-                    f32 previousInverse;
-                    Game1FEA80Vec2 previousDirection;
-                    f32 nextX;
-                    f32 nextZ;
-                    Game1FEA80Vec2 normal;
-                    f32 magnitude;
-
-                    older = &points[previous];
-                    previousInverse = middle->inverseLength;
-                    nextX = (current->x - middle->x) * current->inverseLength;
-                    nextZ = (current->z - middle->z) * current->inverseLength;
-                    previousDirection.x = (older->x - middle->x) * previousInverse;
-                    previousDirection.z = (older->z - middle->z) * previousInverse;
-                    normal.x = -(nextZ - previousDirection.z);
-                    normal.z = nextX - previousDirection.x;
-                    magnitude = normal.x * normal.x + normal.z * normal.z;
-                    if (D_800AB0AC < magnitude) {
-                        f32 inverse = 1.0f / sqrtf(magnitude);
-
-                        normal.x *= inverse;
-                        normal.z *= inverse;
-                        middle->direction = normal;
-                    } else {
-                        middle->direction.x = 0.0f;
-                        middle->direction.z = 0.0f;
-                    }
-                }
-            }
-        }
-    }
-    return 1;
-}
-#endif /* CONKER_DEFERRED_CANDIDATE func_151D15D0 */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_1FEA80/func_151D15D0.s")
-typedef struct {
-    u8 pad00[0x1C];
     s16 field1C;
     u16 flags;
     u8 pad20[5];
@@ -203,6 +72,112 @@ typedef struct {
     Game1FEA80TrailState *state;
 } Game1FEA80TrailActor;
 
+s32 func_151D15D0(Game1FEA80TrailActor *arg0) {
+    Game1FEA80TrailState *state;
+    Game1FEA80TrailPoint *points;
+    Game1FEA80Owner *owner;
+    Game1FEA80Body *body;
+
+    state = arg0->state;
+    points = arg0->points;
+    owner = state->owner;
+    body = &owner->body;
+    if (D_800BE9E4 > 0) {
+        arg0->position = body->position;
+        arg0->flags |= 4;
+        {
+            // RULE-EXCEPTION: block scope, the reference loads arg0->tail (lb $t3,46($a0) at 0x151D1624) only after the flags store; with these locals declared at the top of the if body the assembler moves it ahead of the store
+            Game1FEA80TrailPoint *current = &points[arg0->tail];
+            f32 length;
+
+            current->position = arg0->position;
+            current->length = body->speed;
+            length = sqrtf(body->velocityX * body->velocityX + body->velocityZ * body->velocityZ);
+            if (length == 0.0f) {
+                current->inverseLength = 1.0f;
+            } else {
+                current->inverseLength = 1.0f / length;
+            }
+            current->width = 100.0f;
+            current->texture = state->texture;
+            current->alpha = 255;
+            state->texture += current->length * 21.85f;
+            state->texture = func_15144528(state->texture, 8192.0f, 0.0f);
+            if (length) {
+                current->direction.x = -body->velocityZ * current->inverseLength;
+                current->direction.z = body->velocityX * current->inverseLength;
+            } else {
+                current->direction.x = 0.0f;
+                current->direction.z = 0.0f;
+            }
+            arg0->tail++;
+            if (arg0->tail == arg0->capacity) {
+                arg0->tail = 0;
+            }
+            arg0->count++;
+            if (arg0->tail == arg0->head) {
+                arg0->head++;
+                if (arg0->head == arg0->capacity) {
+                    arg0->head = 0;
+                }
+                arg0->count--;
+            }
+            if (arg0->count >= 3) {
+                Game1FEA80TrailPoint *middle;
+                Game1FEA80TrailPoint *older;
+                s16 index, previous;
+                f32 nextX;
+                f32 nextZ;
+                Game1FEA80Vec2 previousDirection;
+                f32 currentInverse;
+                f32 previousInverse;
+                Game1FEA80Vec2 normal;
+                f32 magnitude;
+
+                index = arg0->tail - 1;
+                if (index < 0) {
+                    index = arg0->capacity - 1;
+                }
+                index--;
+                if (index < 0) {
+                    index = arg0->capacity - 1;
+                }
+                previous = index - 1;
+                if (previous < 0) {
+                    previous = arg0->capacity - 1;
+                }
+                if (current->length) {
+                    middle = &points[index];
+                    if (middle->length) {
+                        older = &points[previous];
+                        // RULE-EXCEPTION: frame, the ROM never touches sp+0x40, this local's home; reading current->inverseLength directly moves the homes of normal, magnitude and body up 4 bytes
+                        currentInverse = current->inverseLength;
+                        previousInverse = middle->inverseLength;
+                        nextX = (current->position.x - middle->position.x) * currentInverse;
+                        nextZ = (current->position.z - middle->position.z) * currentInverse;
+                        previousDirection.x = (older->position.x - middle->position.x) * previousInverse;
+                        previousDirection.z = (older->position.z - middle->position.z) * previousInverse;
+                        normal.x = -(nextZ - previousDirection.z);
+                        normal.z = nextX - previousDirection.x;
+                        magnitude = normal.x * normal.x + normal.z * normal.z;
+                        if (magnitude > 0.0001f) {
+                            f32 inverse = 1.0f / sqrtf(magnitude);
+
+                            normal.x *= inverse;
+                            normal.z *= inverse;
+                            middle->direction = normal;
+                        } else {
+                            middle->direction.x = 0.0f;
+                            middle->direction.z = 0.0f;
+                        }
+                    }
+                }
+            }
+        }
+    }
+    return 1;
+}
+
 s32 func_151D197C(Game1FEA80TrailActor *arg0) {
     Game1FEA80TrailState *state;
     Game1FEA80TrailPoint *points;
@@ -213,7 +188,7 @@ s32 func_151D197C(Game1FEA80TrailActor *arg0) {
     state = arg0->state;
     points = arg0->points;
     if (state->owner != NULL) {
-        u8 *model = *(u8 **)(state->owner + 0x28);
+        u8 *model = state->owner->body.model;
 
         state->ownerScale = *(f32 *)(model + 0x14C);
     }
@@ -226,13 +201,17 @@ s32 func_151D197C(Game1FEA80TrailActor *arg0) {
 
         total = 0.0f;
         index = arg0->tail - 1;
-        if (index < 0) index = arg0->capacity - 1;
+        if (index < 0) {
+            index = arg0->capacity - 1;
+        }
         if (index != arg0->head) {
             limit = state->limit;
             do {
                 current = index;
                 index--;
-                if (index < 0) index = arg0->capacity - 1;
+                if (index < 0) {
+                    index = arg0->capacity - 1;
+                }
                 point = &points[current];
                 total += point->length;
                 if (limit < total) {
@@ -244,11 +223,15 @@ s32 func_151D197C(Game1FEA80TrailActor *arg0) {
 
                         ratio = (total - limit) / point->length;
                         next = &points[index];
-                        nx = next->x; ny = next->y; nz = next->z;
-                        dx = nx - point->x; dy = ny - point->y; dz = nz - point->z;
-                        next->x = nx - dx * ratio;
-                        next->y = ny - dy * ratio;
-                        next->z = nz - dz * ratio;
+                        nx = next->position.x;
+                        ny = next->position.y;
+                        nz = next->position.z;
+                        dx = nx - point->position.x;
+                        dy = ny - point->position.y;
+                        dz = nz - point->position.z;
+                        next->position.x = nx - dx * ratio;
+                        next->position.y = ny - dy * ratio;
+                        next->position.z = nz - dz * ratio;
                         point->length *= 1.0f - ratio;
                     }
                     if (index != arg0->head) {
@@ -266,7 +249,11 @@ s32 func_151D197C(Game1FEA80TrailActor *arg0) {
             } while (index != arg0->head);
             count = arg0->count;
         }
-        inverse = total != 0 ? 1.0f / total : 0.0f;
+        if (total != 0) {
+            inverse = 1.0f / total;
+        } else {
+            inverse = 0.0f;
+        }
     }
     if (count >= 2) {
         f32 remaining;
@@ -282,7 +269,9 @@ s32 func_151D197C(Game1FEA80TrailActor *arg0) {
             Game1FEA80TrailPoint *point;
 
             index--;
-            if (index < 0) index = arg0->capacity - 1;
+            if (index < 0) {
+                index = arg0->capacity - 1;
+            }
             point = &points[index];
             point->width = state->widthBase * state->ownerScale + remaining * widthFactor;
             point->alpha = remaining * alphaFactor;
@@ -294,17 +283,6 @@ s32 func_151D197C(Game1FEA80TrailActor *arg0) {
     }
     return 1;
 }
-typedef struct Game1FEA80RibbonPoint {
-    Vec3f position;
-    u8 pad0C[8];
-    u8 alpha;
-    u8 pad15[3];
-    f32 texture;
-    f32 width;
-    f32 directionX;
-    f32 directionZ;
-} Game1FEA80RibbonPoint;
-
 typedef struct Game1FEA80RibbonVertex {
     s16 x, y, z;
     s16 flag;
@@ -331,7 +309,7 @@ Gfx *func_151D1C98(u8 *arg0, Gfx *arg1, s16 arg2) {
     Game1FEA80RibbonState *state;
     Vec3f next;
     Vec3f first;
-    Game1FEA80RibbonPoint *points;
+    Game1FEA80TrailPoint *points;
     s32 index;
     s32 previous;
     u8 flag;
@@ -349,7 +327,7 @@ Gfx *func_151D1C98(u8 *arg0, Gfx *arg1, s16 arg2) {
         return arg1;
     }
     state = *(Game1FEA80RibbonState **)(arg0 + 0x98);
-    points = *(Game1FEA80RibbonPoint **)(arg0 + 0x94);
+    points = *(Game1FEA80TrailPoint **)(arg0 + 0x94);
     func_151D5D60(arg0 + 0x84, arg2, (arg0[0x25] * 2 + 10) * sizeof(Game1FEA80RibbonVertex), (void **)&vtx, NULL);
     if (vtx == NULL) {
         return arg1;
@@ -368,13 +346,13 @@ Gfx *func_151D1C98(u8 *arg0, Gfx *arg1, s16 arg2) {
         index = arg0[0x25] - 1;
     }
     first = points[previous].position;
-    firstX = points[previous].width * points[previous].directionX;
-    firstZ = points[previous].width * points[previous].directionZ;
+    firstX = points[previous].width * points[previous].direction.x;
+    firstZ = points[previous].width * points[previous].direction.z;
     firstAlpha = (points[previous].alpha * state->alpha) >> 8;
     firstTexture = points[previous].texture;
     next = points[index].position;
-    nextX = points[index].width * points[index].directionX;
-    nextZ = points[index].width * points[index].directionZ;
+    nextX = points[index].width * points[index].direction.x;
+    nextZ = points[index].width * points[index].direction.z;
     nextAlpha = (points[index].alpha * state->alpha) >> 8;
     nextTexture = points[index].texture;
     vtx->x = first.x + firstX;
@@ -426,9 +404,9 @@ Gfx *func_151D1C98(u8 *arg0, Gfx *arg1, s16 arg2) {
         }
         if (previous != *(s8 *)(arg0 + 0x2D)) {
             next = points[index].position;
-            nextX = points[index].width * points[index].directionX;
+            nextX = points[index].width * points[index].direction.x;
             firstTexture = points[previous].texture;
-            nextZ = points[index].width * points[index].directionZ;
+            nextZ = points[index].width * points[index].direction.z;
             nextTexture = points[index].texture;
             nextAlpha = (points[index].alpha * state->alpha) >> 8;
         }

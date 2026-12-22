@@ -10,7 +10,6 @@
  * Boundary evidence: docs/evidence/boundaries/game/mapping/game_dispatcher_callback_groups.md
  *
  * TODO: Implement these source-unit functions:
- * - func_1513E2AC
  * - func_1513FAB4
  *
  * Unmatched members use generated GLOBAL_ASM placeholders below.
@@ -194,7 +193,7 @@ void *func_1513C5B0(void *arg0, void *arg1, u8 arg2, u8 arg3, f32 arg4,
     func_1513E13C(temp_v0, arg4, arg5, arg6, arg7, arg8, (u8) (s32) arg9);
     return sp3C;
 }
-s32 func_1513E2AC(void *, s32, s32, f32, f32, f32, f32, f32, u8);
+s32 func_1513E2AC(Game169510DrawOwner *, s32, s32, f32, f32, f32, f32, f32, u8);
 
 void *func_1513C650(s32 arg0, u8 arg1, u8 arg2, s32 arg3, f32 arg4,
     f32 arg5, f32 arg6, f32 arg7, f32 arg8, u8 arg9, u8 arg10, s32 arg11,
@@ -1038,54 +1037,53 @@ void func_1513E13C(Game169510DrawOwner *quad, f32 x, f32 y, f32 z, f32 width, f3
 void func_1513E2A4(void) {
 
 }
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_1513E2AC CURRENT (1675) */
-s32 func_1513E2AC(void *arg0, s32 arg1, s32 arg2, f32 arg3, f32 arg4, f32 arg5, f32 arg6, f32 arg7, u8 arg8) {
+s32 func_1513E2AC(Game169510DrawOwner *owner, s32 arg1, s32 arg2, f32 arg3, f32 arg4, f32 arg5, f32 arg6, f32 arg7, u8 arg8) {
     Vtx *vtx;
     f32 cosA;
     f32 sinA;
-    f32 p;
-    f32 q;
-    f32 r;
-    f32 s;
-    f32 dx;
-    f32 dz;
+    f32 ax;
+    f32 ay;
+    f32 az;
+    f32 bx;
+    f32 by;
+    f32 bz;
     Vec3f u;
     Vec3f v;
-    f32 absZ;
-    f32 zz;
-    f32 sx;
-    f32 sz;
+    f32 ws;
+    f32 dc;
+    f32 ds;
+    f32 wc;
     f32 slopeX;
     f32 slopeZ;
     s16 i;
     f32 corners[4][2];
 
-    vtx = (Vtx *)((u8 *)arg0 + 0x40);
+    vtx = owner->vertices;
     cosA = func_151423D8(arg8 - 0x40);
     sinA = func_151423D8(arg8);
     if (arg2 != 0) {
-        f32 ax;
-        f32 ay;
-        f32 az;
-        f32 bx;
-        f32 by;
-        f32 bz;
-
         if (func_15144E80((void *)arg2, &u, &v, NULL) == 0) {
             return 0;
         }
         func_15145128(&u, &u, NULL, NULL);
         func_15145128(&v, &v, NULL, NULL);
-        p = arg6 * sinA;
-        q = arg6 * cosA;
-        ax = p * u.x + q * v.x;
-        ay = p * u.y + q * v.y;
-        az = p * u.z + q * v.z;
-        r = -arg7 * cosA;
-        s = arg7 * sinA;
-        bx = r * u.x + s * v.x;
-        by = r * u.y + s * v.y;
-        bz = r * u.z + s * v.z;
+        {
+            f32 p;
+            f32 q;
+            f32 r;
+            f32 s;
+
+            p = arg6 * sinA;
+            q = arg6 * cosA;
+            ax = p * u.x + q * v.x;
+            ay = p * u.y + q * v.y;
+            az = p * u.z + q * v.z;
+            r = -arg7 * cosA;
+            s = arg7 * sinA;
+            bx = r * u.x + s * v.x;
+            by = r * u.y + s * v.y;
+            bz = r * u.z + s * v.z;
+        }
         vtx[0].v.ob[0] = arg3 - ax + bx;
         vtx[0].v.ob[1] = arg4 - ay + by;
         vtx[0].v.ob[2] = arg5 - az + bz;
@@ -1103,49 +1101,48 @@ s32 func_1513E2AC(void *arg0, s32 arg1, s32 arg2, f32 arg3, f32 arg4, f32 arg5, 
     if (func_1510E388((s16 **)arg1, (s16 (*)[3])arg2, &slopeX, &slopeZ) == 0) {
         return 0;
     }
-    p = arg6 * sinA;
-    q = arg7 * cosA;
-    r = arg7 * sinA;
-    s = arg6 * cosA;
-    corners[0][0] = p - q;
-    corners[0][1] = s + r;
-    corners[1][0] = -p - q;
-    corners[1][1] = r - s;
-    corners[2][0] = -p + q;
-    corners[2][1] = -r - s;
-    corners[3][0] = p + q;
-    corners[3][1] = -r + s;
+    ws = arg6 * sinA;
+    dc = arg7 * cosA;
+    ds = arg7 * sinA;
+    wc = arg6 * cosA;
+    corners[0][0] = ws - dc;
+    corners[0][1] = ds + wc;
+    corners[1][0] = -ws - dc;
+    corners[1][1] = ds - wc;
+    corners[2][0] = -ws + dc;
+    corners[2][1] = -ds - wc;
+    corners[3][0] = ws + dc;
+    corners[3][1] = -ds + wc;
     for (i = 0; i < 4; i++) {
-        f32 x;
-        f32 z;
+        f32 dx;
+        f32 dz;
+        f32 sx;
+        f32 sz;
 
-        x = corners[i][0];
-        z = corners[i][1];
-        dz = z * slopeZ;
-        absZ = fabsf(z);
-        zz = z * z;
-        if (x != 0.0f) {
-            dx = x * slopeX;
-            sx = fabsf(x) / sqrtf(x * x + dx * dx);
+        // RULE-EXCEPTION: compiler-deleted, the reference takes z * slopeZ, z * z and abs.s of z at 0x1513E5D4-0x1513E5EC before the x test and reuses them in the z branch; without these two dead stores the score is 4543
+        dz = corners[i][1] * slopeZ;
+        sz = fabsf(corners[i][1]) / sqrtf(corners[i][1] * corners[i][1] + dz * dz);
+        if (corners[i][0] != 0) {
+            dx = corners[i][0] * slopeX;
+            sx = fabsf(corners[i][0]) / sqrtf(corners[i][0] * corners[i][0] + dx * dx);
         } else {
             dx = 0.0f;
             sx = 0.0f;
         }
-        if (z != 0.0f) {
-            sz = absZ / sqrtf(zz + dz * dz);
+        if (corners[i][1] != 0) {
+            dz = corners[i][1] * slopeZ;
+            sz = fabsf(corners[i][1]) / sqrtf(corners[i][1] * corners[i][1] + dz * dz);
         } else {
             dz = 0.0f;
             sz = 0.0f;
         }
-        vtx->v.ob[0] = x * sx + arg3;
+        vtx->v.ob[0] = corners[i][0] * sx + arg3;
         vtx->v.ob[1] = sx * dx + arg4 + sz * dz + 0.5f;
         vtx->v.ob[2] = corners[i][1] * sz + arg5;
         vtx++;
     }
     return 1;
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_1513E2AC */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_169510/func_1513E2AC.s")
 
 extern f32 D_800BE9A4;
 

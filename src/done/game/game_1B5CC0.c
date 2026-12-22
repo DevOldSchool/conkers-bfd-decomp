@@ -4,11 +4,6 @@
 /*
  * Reviewed source unit: src/game/game_1B5CC0.c
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_child_chain_render_lists.md
- *
- * TODO: Implement these source-unit functions:
- * - func_151895F4
- *
- * Unmatched members use generated GLOBAL_ASM placeholders below.
  */
 
 extern void *D_800DF7C8;
@@ -187,6 +182,7 @@ typedef struct Game1B5CC0Item {
     s32 buffer;
     struct Game1B5CC0Item *next;
     Game1B5CC0Model *owner;
+    s32 unk_14;
 } Game1B5CC0Item;
 
 extern void (*D_8008D580[])(Game1B5CC0Item *);
@@ -451,65 +447,56 @@ void func_151895CC(u8 *arg0) {
 }
 s32 func_1502C974(s32, s32, s32, s32, s32);
 s32 func_1503DA9C(void *, s32, s32, s32);
-u8 func_150849CC(u8 *, s32 *);
-extern u8 D_800CC2D0;
+u8 func_150849CC(void *, s32 *);
+extern struct127 D_800CC2D0[];
 extern s32 D_800DF7C0;
 extern u8 D_800DF7C4;
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_151895F4 CURRENT (495) */
-s32 func_151895F4(s32 arg0, u8 *arg1, s16 arg2) {
-    u8 *effect = arg1;
-    s32 channel;
-    s32 rate;
-    u8 *owner;
-    s32 stride;
-    u8 *actor;
-    s32 offset;
-    s32 phase;
+s32 func_151895F4(s32 arg0, void *arg1, s16 arg2) {
+    // RULE-EXCEPTION: once-used copy, the handler views its void * argument as the item; using the parameter directly, typed or cast, scores 1853 (the reference stores D_800DF7C0 through $at at 0x15189720 and keeps &D_800DF7C4 in $s5; the direct parameter hoists &D_800DF7C0 into $s5)
+    Game1B5CC0Item *item = arg1;
+    s32 filled;
     s32 total;
+    s32 rate;
+    s32 stride;
+    struct127 *actor;
+    s32 step;
+    s32 phase;
+    s32 model;
     s32 actor_index;
     s32 output;
     s32 count;
-    u8 scale;
-    u8 step;
+    s32 scale;
     s32 previous;
 
-    if (effect[2] == 0) {
+    // RULE-EXCEPTION: once-used local, the reference loads the tested filled count into $v0 (0x1518962C lbu $v0,2($s4)); a direct item->filled test scores 210
+    filled = item->filled;
+    if (filled == 0) {
         return arg0;
     }
-    func_1503DA9C(*(u8 **)(effect + 0x10),
-                   func_150849CC(*(u8 **)(effect + 0x10), &output), output, 1);
-    scale = effect[1];
-    step = effect[3];
-    owner = *(u8 **)(effect + 0x10);
-    rate = func_1502DB20(owner[4]);
-    actor = *(u8 **)(effect + 0x10);
+    model = func_150849CC(item->owner, &output);
+    func_1503DA9C(item->owner, model, output, 1);
+    scale = item->length;
+    step = item->fade;
+    rate = func_1502DB20(((struct127 *)item->owner)->id);
+    actor = (struct127 *)item->owner;
     stride = D_800BE9C0 * rate * scale;
-    actor_index = (actor - &D_800CC2D0) / 0x32C;
-    total = effect[2];
-    if ((actor_index < 0) || (actor_index >= 0x19)) {
+    actor_index = actor - D_800CC2D0;
+    total = item->filled;
+    if ((actor_index < 0) || (actor_index >= 25)) {
         return arg0;
     }
-    previous = *(s32 *)(actor + 0x94);
-    count = 0;
-    *(s32 *)(actor + 0x94) = *(s32 *)(effect + 0x14);
-    if (total > 0) {
-        phase = step * 0x60;
-        channel = stride;
-        do {
-            D_800DF7C0 = *(s32 *)(effect + 8) + (channel << 6);
-            D_800DF7C4 = phase >> 8;
-            arg0 = func_1502C974(arg0, actor_index, arg2, 4, 1);
-            count += 1;
-            phase += step << 5;
-            channel += rate;
-        } while (count != total);
+    previous = actor->unk94;
+    actor->unk94 = item->unk_14;
+    for (count = 0; count < total; count++) {
+        phase = step * (count * 0x20 + 0x60);
+        D_800DF7C0 = item->buffer + ((stride + count * rate) << 6);
+        D_800DF7C4 = phase >> 8;
+        arg0 = func_1502C974(arg0, actor_index, arg2, 4, 1);
     }
-    *(s32 *)(*(u8 **)(effect + 0x10) + 0x94) = previous;
+    ((struct127 *)item->owner)->unk94 = previous;
     return arg0;
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_151895F4 */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_1B5CC0/func_151895F4.s")
 s32 func_151137D4(s32, void *, s32, s32, s32, s32);
 
 s32 func_151897A4(s32 arg0, Game1B5CC0Item *arg1, s16 arg2) {
@@ -557,7 +544,7 @@ void func_151898C0(s32 arg0, s32 arg1) {
  * Evidence: docs/evidence/data-layout/game_unit_data.md
  */
 void func_15188F84(u8 *);
-s32 func_151895F4(s32, u8 *, s16);
+s32 func_151895F4(s32, void *, s16);
 s32 func_151897A4(s32, Game1B5CC0Item *, s16);
 
 void (*D_8008D580[])(Game1B5CC0Item *) = {

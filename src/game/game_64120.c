@@ -6,7 +6,6 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_connected_controller_groups.md
  *
  * TODO: Implement these source-unit functions:
- * - func_150379DC
  * - func_15038620
  * - func_1503A830
  *
@@ -644,7 +643,6 @@ s32 func_15037698(s32 arg0, s32 arg1, s32 arg2, f32 arg3, f32 arg4,
     }
     return 0;
 }
-extern f32 D_8009862C;
 extern s16 D_800C3FF4[];
 extern void *D_800DBFF0;
 
@@ -666,7 +664,7 @@ s32 func_15037880(s32 arg0, f32 *arg1) {
         if (temp_v0->unk_05 == 4) {
             temp_fv0 = *(f32 *)((u8 *)temp_v0 + 0x14) - (f32)D_800C3FF4[0];
             temp_fv1 = *(f32 *)((u8 *)temp_v0 + 0x1C) - (f32)D_800C3FF4[2];
-            if (D_8009862C < ((temp_fv0 * temp_fv0) + (temp_fv1 * temp_fv1))) {
+            if (62500.0f < ((temp_fv0 * temp_fv0) + (temp_fv1 * temp_fv1))) {
                 return 1;
             }
         }
@@ -715,120 +713,138 @@ typedef struct Game64120Waypoint {
 typedef struct Game64120Node {
     u8 unk_00[8];
     struct Game64120Node *next;
-    u8 unk_0C[0x2C];
-    Vec3f unk_38;
-    u8 unk_44[0x22];
-    u16 unk_66;
-    u8 unk_68[0x30];
+    u8 unk_0C[0x8C];
     Vec3f unk_98;
 } Game64120Node;
 
-typedef struct Game64120TypeList {
-    s32 types[8];
-} Game64120TypeList;
+/* The nodes on lists 25 and 72 keep their position at 0x38 and a flag at 0x66. */
+typedef struct Game64120FlagNode {
+    u8 unk_00[0x38];
+    Vec3f unk_38;
+    u8 unk_44[0x22];
+    u16 unk_66;
+} Game64120FlagNode;
 
 void *func_150319CC(s32, void *);
 s32 func_150380C0(f32 *, s32, s32, s32, f32, s32, f32 *, s32, s32, s32, s32);
 void func_1507E9E8(s32, s32);
 void *func_15083E90(u8);
-extern s32 D_800843E0[8];
-extern u32 D_80084400;
 extern u8 D_800BE9C0;
 extern Game64120Waypoint *D_800C6650;
 extern u32 D_800C6654;
 extern Game64120Node *D_800DCE50[2][0x68];
 extern f32 D_800C3FD0[];
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_150379DC CURRENT (11442) */
+/*
+ * This unit's .data section, 0x80084380-0x80084409 plus end-of-object padding to 0x80084410:
+ * the 24 animation-id lists func_15039CC8 selects by group (u16 arrays in this unit's
+ * .rodata, D_80098050 holds their lengths), the eight-word initializer func_150379DC copies
+ * into its frame, the ring index func_150379DC keeps, and the motion offsets func_1503A678
+ * selects by D_800C3FFA.
+ * Evidence: docs/evidence/data-layout/game_unit_data.md
+ */
+extern u16 D_80097D90[], D_80097F38[], D_80097F48[], D_80097F54[], D_80097F58[], D_80097F64[];
+extern u16 D_80097F74[], D_80097F8C[], D_80097F98[], D_80097FA0[], D_80097FA8[], D_80097FB4[];
+extern u16 D_80097FE4[], D_80097FEC[], D_80097FF0[], D_80097FFC[], D_80098000[], D_8009800C[];
+extern u16 D_80098010[], D_80098034[], D_80098038[], D_8009803C[], D_80098040[], D_80098048[];
+u16 *D_80084380[] = {
+    D_80097F8C, D_80097F98, D_80097FA0, D_80097FA8, D_80097FB4, D_80097FE4, D_80097FEC, D_80097FF0,
+    D_80097FFC, D_80098000, D_8009800C, D_80097D90, D_80098010, D_80097F74, D_80097F64, D_80098034,
+    D_80098038, D_80097F38, D_80097F48, D_80097F54, D_80097F58, D_80098040, D_8009803C, D_80098048,
+};
+
 void func_150379DC(f32 *arg0, s32 arg1, s32 arg2, s32 arg3, f32 arg4, s32 arg5, s32 arg6) {
-    s32 mode;
-    s32 found;
+    static u32 sIndex = 0;
     Game64120Record *record;
-    s16 xi;
+    s32 result;
+    s16 height;
+    s32 state;
     u32 i;
-    Game64120Waypoint *wp;
+    f32 radius;
     f32 dist;
     f32 dx;
     f32 dy;
     f32 dz;
-    f32 radius;
-    f32 wx;
-    f32 wy;
-    f32 wz;
+    f32 x;
     u32 bestIndex;
     f32 best;
-    Game64120Actor *actor;
-    Game64120Inner *inner;
-    Vec3f pos;
-    struct Game71240TransformSource *source;
-    Game64120Model *model;
-    s32 ok;
-    Vec3f target;
-    s32 type;
-    f32 point[3];
-    f32 range;
-    Game64120TypeList list;
-    s32 group;
-    s32 k;
-    Game64120Node *node;
+    f32 y;
+    f32 z;
 
-    arg0[0] = arg0[1] = arg0[2] = D_800C3FD0[0] = D_800C3FD0[1] = D_800C3FD0[2] = -99999.0f;
+    arg0[0] = -99999.0f;
+    arg0[1] = -99999.0f;
+    arg0[2] = -99999.0f;
+    D_800C3FD0[0] = -99999.0f;
+    D_800C3FD0[1] = -99999.0f;
+    D_800C3FD0[2] = -99999.0f;
     if (D_800C35EA[0] == 1 || D_800C35EA[1] == 1) {
         return;
     }
     record = &D_800CC2D0[arg3];
-    if (record->unk_318 != NULL && record->unk_318->unk_2C == 0x100 && record->unk_318->unk_73C != 0) {
-        pos = record->unk_318->unk_740;
-        arg0[0] = pos.x;
-        arg0[1] = pos.y;
-        arg0[2] = pos.z;
+    if (D_800CC2D0[arg3].unk_318 != NULL && D_800CC2D0[arg3].unk_318->unk_2C == 0x100 &&
+        D_800CC2D0[arg3].unk_318->unk_73C != 0) {
+        Vec3f lockPos;
+
+        lockPos = D_800CC2D0[arg3].unk_318->unk_740;
+        arg0[0] = lockPos.x;
+        arg0[1] = lockPos.y;
+        arg0[2] = lockPos.z;
         return;
     }
     if (func_15037880(arg3, arg0) != 0) {
         return;
     }
-    if (arg3 == 0 && record->unk_84 == 0x81 && (actor = func_150319CC(0x1F, record)) != NULL &&
-        (inner = actor->unk_48) != NULL && inner->unk_3F6 != 0 && (source = inner->unk_3E8[D_800BE9C0]) != NULL &&
-        (model = func_15083E90(actor->unk_00)) != NULL) {
-        if (model->unk_05 == 5) {
-            target.x = model->unk_14.x;
-            target.y = model->unk_14.y;
-            target.z = model->unk_14.z;
-        } else {
-            func_15043FF0(&target, source);
-        }
-        if (func_15037698(arg3, arg1, arg2, target.x, target.y, target.z, arg0, arg4, 0, arg6) != 0) {
-            return;
+    if (arg3 == 0 && D_800CC2D0[arg3].unk_84 == 0x81) {
+        Game64120Actor *actor;
+        Game64120Inner *inner;
+        struct Game71240TransformSource *source;
+        Vec3f target;
+        Game64120Model *model;
+
+        if ((actor = func_150319CC(0x1F, record)) != NULL && (inner = actor->unk_48) != NULL &&
+            inner->unk_3F6 != 0 && (source = inner->unk_3E8[D_800BE9C0]) != NULL &&
+            (model = func_15083E90(actor->unk_00)) != NULL) {
+            if (model->unk_05 == 5) {
+                target.x = model->unk_14.x;
+                target.y = model->unk_14.y;
+                target.z = model->unk_14.z;
+            } else {
+                func_15043FF0(&target, source);
+            }
+            if (func_15037698(arg3, arg1, arg2, target.x, target.y, target.z, arg0, arg4, 0, arg6) != 0) {
+                return;
+            }
         }
     }
-    mode = 0;
-    xi = record->unk_14;
+    height = D_800CC2D0[arg3].unk_14;
+    state = 0;
     best = 1600000000.0f;
-    found = func_150380C0(arg0, arg1, arg2, arg3, arg4, arg5, &best, 0, 0, 0, arg6);
-    if (found != 0 && best != 1600000000.0f) {
-        mode = 1;
+    result = func_150380C0(arg0, arg1, arg2, arg3, arg4, arg5, &best, 0, 0, 0, arg6);
+    if (result != 0 && best != 1600000000.0f) {
+        state = 1;
     }
-    if (D_80084400 >= D_800C6654) {
-        D_80084400 = 0;
+    if (sIndex >= D_800C6654) {
+        sIndex = 0;
     }
     if (D_800C6654 != 0) {
+        i = sIndex;
         bestIndex = -1;
-        i = D_80084400;
         do {
-            wp = &D_800C6650[i];
-            if (xi < wp->unk_0E && wp->unk_10 < xi && wp->unk_06 == 0) {
-                radius = wp->unk_08;
-                wx = wp->x;
-                wy = wp->y;
-                wz = wp->z;
-                dz = record->unk_1C - wz;
-                dy = record->y - wy;
-                dx = xi - wx;
+            if (height < D_800C6650[i].unk_0E && D_800C6650[i].unk_10 < height && D_800C6650[i].unk_06 == 0) {
+                radius = D_800C6650[i].unk_08;
+                x = D_800C6650[i].x;
+                y = D_800C6650[i].y;
+                z = D_800C6650[i].z;
+                // RULE-EXCEPTION: in-place update, the ROM squares dz and dy in their own registers (0x15037D74 mul.s
+                // $fv0,$fv0,$fv0; 0x15037F48 likewise in the node loop); dx * dx + dz * dz + dy * dy scores 5139.
+                dz = D_800CC2D0[arg3].unk_1C - z;
                 dz *= dz;
+                dy = D_800CC2D0[arg3].y - y;
                 dy *= dy;
+                dx = height - x;
                 dist = dx * dx + dz + dy;
                 if (dist < radius && dist < best &&
-                    func_15037698(arg3, arg1, arg2, wx, wy + 50.0f, wz, arg0, arg4, 0, arg6) != 0) {
+                    func_15037698(arg3, arg1, arg2, x, y + 50.0f, z, arg0, arg4, 0, arg6) != 0) {
                     bestIndex = i;
                     best = dist;
                 }
@@ -837,61 +853,80 @@ void func_150379DC(f32 *arg0, s32 arg1, s32 arg2, s32 arg3, f32 arg4, s32 arg5, 
             if (i == D_800C6654) {
                 i = 0;
             }
-        } while (i != D_80084400);
+        } while (i != sIndex);
         if (bestIndex != -1) {
-            D_80084400 = bestIndex;
-            mode = 2;
+            sIndex = bestIndex;
+            state = 2;
         }
     }
-    list = *(Game64120TypeList *)D_800843E0;
-    for (group = 0; group < 2; group++) {
-        for (k = 0; k < 8; k++) {
-            type = list.types[k];
-            for (node = D_800DCE50[group][type]; node != NULL; node = node->next) {
-                if (type == 0x19 || type == 0x48) {
-                    ok = 0;
-                    if (node->unk_66 == 0) {
+    {
+        f32 point[3];
+        f32 range;
+        s32 types[8] = { 10, 21, 22, 23, 19, 20, 25, 72 };
+        s32 group;
+        s32 slot;
+        Game64120Node *node;
+        s32 found;
+        s32 type;
+
+        for (group = 0; group < 2; group++) {
+            for (slot = 0; slot < 8; slot++) {
+                type = types[slot];
+                for (node = D_800DCE50[group][type]; node != NULL; node = node->next) {
+                    if (type == 25 || type == 72) {
+                        // RULE-EXCEPTION: frame, the ROM has a declaring block with a one-word local here (move $v0,$zero
+                        // stays above the bnez at 0x15037ED0, and 0x15037EFC is b with a nop in its delay slot). Casting
+                        // node instead gives frame 0x148 (score 795); other one-word locals give the same bytes.
+                        Game64120FlagNode *flagNode = (Game64120FlagNode *)node;
+
+                        if (flagNode->unk_66 == 0) {
+                            range = 250000.0f;
+                            found = 1;
+                            point[0] = flagNode->unk_38.x;
+                            point[1] = flagNode->unk_38.y;
+                            point[2] = flagNode->unk_38.z;
+                        } else {
+                            found = 0;
+                        }
+                    } else {
                         range = 250000.0f;
-                        ok = 1;
-                        point[0] = node->unk_38.x;
-                        point[1] = node->unk_38.y;
-                        point[2] = node->unk_38.z;
+                        found = 1;
+                        point[0] = node->unk_98.x;
+                        point[1] = node->unk_98.y;
+                        point[2] = node->unk_98.z;
                     }
-                } else {
-                    range = 250000.0f;
-                    ok = 1;
-                    point[0] = node->unk_98.x;
-                    point[1] = node->unk_98.y;
-                    point[2] = node->unk_98.z;
-                }
-                if (ok) {
-                    dz = record->unk_1C - point[2];
-                    dz *= dz;
-                    dy = record->y - point[1];
-                    dx = xi - point[0];
-                    dy *= dy;
-                    dist = dx * dx + dz + dy;
-                    if (dist < range && (xi - point[0]) * (xi - point[0]) + dz + dy < best &&
-                        func_15037698(arg3, arg1, arg2, point[0], point[1], point[2], arg0, arg4, 0, arg6) != 0) {
-                        mode = 3;
-                        best = dist;
+                    if (found != 0) {
+                        z = point[2];
+                        y = point[1];
+                        x = point[0];
+                        dz = D_800CC2D0[arg3].unk_1C - z;
+                        dz *= dz;
+                        dy = D_800CC2D0[arg3].y - y;
+                        dy *= dy;
+                        dx = height - x;
+                        dist = dx * dx + dz + dy;
+                        if (dist < range && dist < best &&
+                            func_15037698(arg3, arg1, arg2, x, y, z, arg0, arg4, 0, arg6) != 0) {
+                            state = 3;
+                            best = dist;
+                        }
                     }
                 }
             }
         }
     }
-    if (mode == 1) {
-        func_1507E9E8((s32)record, found - 1);
-        return;
-    }
-    if (mode == 2) {
+    if (state == 1) {
+        func_1507E9E8((s32)record, result - 1);
+    } else if (state == 2) {
         if (D_800C6650[bestIndex].unk_12 != 0) {
             func_1507E9E8((s32)record, D_800C6650[bestIndex].unk_12 - 1);
         }
+    } else if (state == 3) {
+        // RULE-EXCEPTION: compiler-deleted test (maintainer ruling 2026-12-22, MATCH-PENDING): the ROM shows no test
+        // here, so its wording and position are a guess; any other test the compiler deletes after the state 2 arm
+        // gives the same bytes. Without it 0x15038074, a branch to the next instruction, disappears (score 430).
     }
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_150379DC */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_64120/func_150379DC.s")
 s32 func_15037698(s32, s32, s32, f32, f32, f32, f32 *, f32, s32, s32);
 
 s32 func_150380C0(f32 *output, s32 arg1, s32 arg2, s32 ownerIndex, f32 arg4,
@@ -1545,7 +1580,6 @@ typedef struct Game64120ControllerView {
     Game64120InitBlock *block324;
 } Game64120ControllerView;
 
-extern u16 *D_80084380[];
 extern u8 D_80097E7C[];
 extern u8 D_80098050[];
 extern u8 D_800BE9B4;
@@ -2259,23 +2293,4 @@ void func_1503B708(void *arg0, s32 arg1, s32 arg2, s32 arg3, f32 arg4,
     }
 }
 
-/*
- * This unit's .data section, 0x80084380-0x80084409 plus end-of-object padding to 0x80084410:
- * the 24 animation-id lists func_15039CC8 selects by group (u16 arrays in this unit's
- * .rodata, D_80098050 holds their lengths), the eight-word initializer func_150379DC copies
- * into its frame, the ring index func_150379DC keeps, and the motion offsets func_1503A678
- * selects by D_800C3FFA.
- * Evidence: docs/evidence/data-layout/game_unit_data.md
- */
-extern u16 D_80097D90[], D_80097F38[], D_80097F48[], D_80097F54[], D_80097F58[], D_80097F64[];
-extern u16 D_80097F74[], D_80097F8C[], D_80097F98[], D_80097FA0[], D_80097FA8[], D_80097FB4[];
-extern u16 D_80097FE4[], D_80097FEC[], D_80097FF0[], D_80097FFC[], D_80098000[], D_8009800C[];
-extern u16 D_80098010[], D_80098034[], D_80098038[], D_8009803C[], D_80098040[], D_80098048[];
-u16 *D_80084380[] = {
-    D_80097F8C, D_80097F98, D_80097FA0, D_80097FA8, D_80097FB4, D_80097FE4, D_80097FEC, D_80097FF0,
-    D_80097FFC, D_80098000, D_8009800C, D_80097D90, D_80098010, D_80097F74, D_80097F64, D_80098034,
-    D_80098038, D_80097F38, D_80097F48, D_80097F54, D_80097F58, D_80098040, D_8009803C, D_80098048,
-};
-s32 D_800843E0[8] = { 10, 21, 22, 23, 19, 20, 25, 72 };
-u32 D_80084400 = 0;
 u8 D_80084404[5] = { 1, 4, 14, 18, 22 };

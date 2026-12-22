@@ -7,7 +7,6 @@
  *
  * TODO: Implement these source-unit functions:
  * - func_1503B9BC
- * - func_1503CB98
  *
  * Unmatched members use generated GLOBAL_ASM placeholders below.
  */
@@ -66,7 +65,9 @@ typedef struct Game68C70Actor {
     u16 field_84;
     u8 pad86[0x32];
     f32 field_B8;
-    u8 padBC[0x90];
+    u8 padBC[8];
+    f32 field_C4;
+    u8 padC8[0x84];
     f32 field_14C;
     f32 field_150;
     u8 pad154[0x80];
@@ -76,6 +77,7 @@ typedef struct Game68C70Actor {
     u8 pad2FE[0x1A];
     Game68C70Target *field_318;
     Game68C70Nested *field_31C;
+    u8 pad320[0xC];
 } Game68C70Actor;
 
 void *func_10003C40(s32, s32, s32, s32);
@@ -138,8 +140,7 @@ f32 func_15047D60(f32);
 f32 func_15048360(f32);
 f32 func_150484A0(f32, f32);
 f32 func_15048A70(f32, f32);
-struct Game68C70Chain;
-void func_1503CB98(s32 arg0, s32 arg1, f32 arg2, struct Game68C70Chain *arg3);
+void func_1503CB98(s32 arg0, s32 arg1, f32 arg2, Game68C70Leaf *arg3);
 extern f32 D_800986F0[4];
 extern f32 D_80098700[4];
 extern f32 D_80098710[4];
@@ -492,7 +493,7 @@ void func_1503B9BC(s32 arg0) {
         leaf->points[i + 1][1] = lengths[i] * dir[1] * actor->field_150 + leaf->points[i][1];
         leaf->points[i + 1][2] = lengths[i] * dir[2] * actor->field_14C + leaf->points[i][2];
     }
-    func_1503CB98(arg0, mode, fade, (u8 *)leaf);
+    func_1503CB98(arg0, mode, fade, leaf);
 }
 #endif /* CONKER_DEFERRED_CANDIDATE func_1503B9BC */
 #pragma GLOBAL_ASM("asm/nonmatchings/game_68C70/func_1503B9BC.s")
@@ -501,61 +502,38 @@ void func_150440A0(void *, f32, f32, f32, f32, f32, f32, f32, f32, f32);
 void func_150A9B0C(f32 *, f32, f32, f32, f32, f32, f32);
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
-extern u8 D_800CC2D0[];
 
-typedef struct Game68C70Bone {
-    f32 m[4][4];
-} Game68C70Bone;
-typedef struct Game68C70Body {
-    u8 pad0[0x40];
-    f32 field_40;
-    u8 pad44[0x74];
-    f32 field_B8;
-    u8 padBC[8];
-    f32 field_C4;
-    u8 padC8[0x84];
-    f32 field_14C;
-    f32 field_150;
-    u8 pad154[0x80];
-    Game68C70Bone *field_1D4;
-    u8 pad1D8[0x154];
-} Game68C70Body;
-typedef struct Game68C70Chain {
-    f32 points[5][3];
-    u8 pad3C[0x12];
-    s8 field_4E;
-} Game68C70Chain;
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_1503CB98 CURRENT (385) */
-void func_1503CB98(s32 arg0, s32 mode, f32 blend, Game68C70Chain *chain) {
+void func_1503CB98(s32 arg0, s32 mode, f32 blend, Game68C70Leaf *chain) {
     f32 length;
     f32 normal[3];
     f32 x, y, z, nextX, nextY, nextZ;
-    Game68C70Body *body;
+    Game68C70Actor *body;
     f32 inverse;
     f32 scale;
-    Game68C70Bone *bones;
-    Game68C70Bone matrix;
+    Game68C70Joint *bones;
+    Game68C70Joint matrix;
     f32 positions[5][3];
-    Game68C70Bone *bone;
-    Game68C70Bone *prev;
+    Game68C70Joint *bone;
+    Game68C70Joint *prev;
     s32 i;
+    // RULE-EXCEPTION: second counter, joint always equals i. The evidence is the score: one counter for both scores 1922.
+    // The separate steps at 0x1503CEB4 ($s2 += 1) and 0x1503CEBC ($s4 += 12) fit two counters but do not prove them.
     s32 joint;
     s32 k;
     s32 offset;
-    Game68C70Bone *src;
 
-    body = (Game68C70Body *)(D_800CC2D0 + arg0 * 0x32C);
+    body = &((Game68C70Actor *)D_800CC2D0)[arg0];
     func_150A9B0C(matrix.m[0], body->field_B8, body->field_40, body->field_C4, 1.0f, 1.0f, 1.0f);
-    offset = 0x600;
+    offset = 24 * sizeof(Game68C70Joint);
     joint = 0;
     i = 0;
     do {
-        bone = (Game68C70Bone *)((u8 *)body->field_1D4 + offset);
-        bones = body->field_1D4;
+        bone = (Game68C70Joint *)((u8 *)body->joints + offset);
+        bones = body->joints;
         if (joint == 0) {
             prev = &matrix;
         } else {
-            prev = (Game68C70Bone *)(((u8 *)bones + offset) - 0x40);
+            prev = (Game68C70Joint *)((u8 *)bones + offset) - 1;
         }
         normal[0] = prev->m[1][0];
         normal[1] = prev->m[1][1];
@@ -574,8 +552,15 @@ void func_1503CB98(s32 arg0, s32 mode, f32 blend, Game68C70Chain *chain) {
         nextY = chain->points[i + 1][1];
         nextZ = chain->points[i + 1][2];
         if (mode == 2) {
+            // RULE-EXCEPTION: compiler-deleted copy, interchangeable. The reference reads the first fill row through this
+            // variable's register (0x1503CD20 addiu $v0,$v1,0x600; 0x1503CD24 lwc1 0x30($v0)); one `src = &bones[24]` at
+            // the fill scores 285. The copy's position is a guess: before the chain->points loads it also scores 0, as do
+            // k running from 24 and stepping src with `bones + 24 + k`.
+            Game68C70Joint *src = bones;
+
             if (joint == 0) {
-                for (k = 0, src = &bones[24]; k < 4; k++, src = &bones[k + 24]) {
+                src += 24;
+                for (k = 0; k < 4; k++, src = &bones[k + 24]) {
                     positions[k][0] = src->m[3][0];
                     positions[k][1] = src->m[3][1];
                     positions[k][2] = src->m[3][2];
@@ -597,13 +582,11 @@ void func_1503CB98(s32 arg0, s32 mode, f32 blend, Game68C70Chain *chain) {
         func_150440A0(bone, x, y, z, nextX, nextY, nextZ, normal[0], normal[1], normal[2]);
         scale = body->field_14C;
         func_15043EC8(bone, scale, body->field_150, scale, x, y, z);
-        offset += 0x40;
+        offset += sizeof(Game68C70Joint);
         joint++;
         i++;
-    } while (chain->points[i] < chain->points[4]);
+    } while (&chain->points[i] < &chain->points[4]);
     if (mode != 2) {
         chain->field_4E = 30;
     }
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_1503CB98 */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_68C70/func_1503CB98.s")

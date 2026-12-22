@@ -3,11 +3,6 @@
 /*
  * Reviewed source unit: src/main/init_EB00.c
  * Boundary evidence: docs/evidence/boundaries/main/main_sound_record_family_boundary.md
- *
- * TODO: Implement these source-unit functions:
- * - func_80010630
- *
- * Unmatched members use generated GLOBAL_ASM placeholders below.
  */
 
 typedef struct {
@@ -171,7 +166,7 @@ s32 func_8000ECCC(SoundQueuedState *state, s32 arg1, s32 arg2,
     return 0;
 }
 
-void func_80010630(u16, SoundOwnerState *, s32, s16, u16);
+void func_80010630(u16, SoundOwnerState *, u32, s16, u16);
 
 s32 func_8000EDA0(SoundQueuedState *state, s32 arg1, s32 arg2,
                  s32 arg3, s32 arg4, s32 arg5, u16 *output) {
@@ -863,27 +858,33 @@ void func_80010558(u16 sound, SoundOwnerState *owner, s32 volume,
 }
 s32 D_1000EE70(SoundArrayRecord *, s32, s32 *, s32, s32, s32 *, s32);
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_80010630 CURRENT (1732) */
-void func_80010630(u16 sound, SoundOwnerState *owner, s32 volume,
+void func_80010630(u16 sound, SoundOwnerState *owner, u32 volume,
                   s16 arg3, u16 arg4) {
-    u32 mixFlags;
-
     if (owner->field0 != 0) {
         if (owner->field318 != 0) {
-            volume = (u16)volume;
-            mixFlags = owner->field184;
-            func_80010F30(sound, volume, 0x40, 0,
+            u32 mixFlags = owner->field184;
+
+            func_80010F30(sound, (u16)volume, 0x40, 0,
                           ((mixFlags >> 3) & 0x30) * 2);
-            return;
+        } else {
+            s32 flags = 0;
+
+            // RULE-EXCEPTION: compiler-deleted test (maintainer ruling 2026-12-22, MATCH-PENDING): the ROM shows no
+            // test here, so its wording and position are a guess; without it 0x80010634 (sw $s1, 0x38($sp)) changes,
+            // because volume stays in its stack home instead of $s1. The block is copied from func_80010344, which
+            // tests (s32)volume; here volume is unsigned without the cast, so the test is always false and the
+            // compiler deletes the block (the ROM passes $zero for flags). ./conker rules does not flag this form.
+            if (volume < 0) {
+                volume = -volume;
+                flags = 0x100;
+            }
+            func_8000FA64(sound, (s16)(s32)owner->field14,
+                          (s16)(s32)owner->field18, (s16)(s32)owner->field1C,
+                          volume, arg4, arg3, D_1000EE70,
+                          (s32)owner, owner->field3B, flags, 0);
         }
-        func_8000FA64(sound, (s16)(s32)owner->field14,
-                      (s16)(s32)owner->field18, (s16)(s32)owner->field1C,
-                      volume, arg4, arg3, D_1000EE70,
-                      (s32)owner, owner->field3B, 0, 0);
     }
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_80010630 */
-#pragma GLOBAL_ASM("asm/nonmatchings/main/init_EB00/func_80010630.s")
 extern u8 D_1000EDA0[];
 
 void func_80010720(u16 arg0, SoundOwnerState *owner, s32 volume,

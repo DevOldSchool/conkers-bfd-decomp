@@ -11,6 +11,6 @@ across the first `func_15047D60` call and the candidate scores CURRENT 1966; wit
 The generated `game_142560.o` has 0x10 bytes of `.rodata`: the 0x8-byte payload and 8 zero alignment bytes, with no
 data relocations; no other member of the unit emits rodata (`func_151152A8` still reads `0.05f` at `0x800A2F8C`
 through the `D_800A2F8C` extern). `config/game/us-rodata.ld` maps it as an INFO section at `0x800A2F90` with a 0x8
-extent assertion; `config/data/us.json` records the owner. The following word `0x800A2F98` belongs to another pool
-and is not described by this mapping; only the payload is compared. No reference assembly, compiler flag or verifier
+extent assertion; `config/data/us.json` records the owner. The following word `0x800A2F98` starts the
+[game_142A70](game_142a70_float_constants.md) pool; only the payload is compared. No reference assembly, compiler flag or verifier
 change is involved.

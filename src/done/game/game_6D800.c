@@ -1,15 +1,16 @@
 #include "types.h"
+#ifndef F3DEX_GBI_2
+#define F3DEX_GBI_2
+#endif
+#include <PR/mbi.h>
+#include <PR/gbi.h>
 #include "game_functions.h"
 
 /*
  * Reviewed source unit: src/game/game_6D800.c
  * Boundary evidence: docs/evidence/boundaries/game/mapping/game_dispatcher_callback_groups.md
  *
- * TODO: Implement these source-unit functions:
- * - func_150403C8
- * - func_15040A78
- *
- * Unmatched members use generated GLOBAL_ASM placeholders below.
+ * Implements every member of this source unit.
  */
 
 /* Command handlers named in D_800844B0, defined below. */
@@ -126,9 +127,9 @@ s32 D_800848B0[] = { 0 };
 extern s32 D_800C6860[];
 extern u8 D_800C68A0;
 extern u8 D_800C68A1;
-void func_150403C8(s32, s32, s32);
+void func_150403C8(Gfx *, Gfx *, Gfx *);
 
-void func_15040350(s32 arg0, s32 arg1) {
+void func_15040350(Gfx *arg0, Gfx *arg1) {
     s32 i;
 
     D_800C68A0 = D_800848B0[0] = 0;
@@ -139,7 +140,180 @@ void func_15040350(s32 arg0, s32 arg1) {
     D_800C6860[0] = 0;
     func_150403C8(arg0, arg1, 0);
 }
-#pragma GLOBAL_ASM("asm/nonmatchings/game_6D800/func_150403C8.s")
+extern u8 D_800BE9C0;
+extern s32 D_8003C8E0;
+void func_150AD770(void);
+void func_10007DA0(void);
+s32 func_15040754(u32 *);
+s32 func_1504082C(u32 *);
+s32 func_150408CC(s32 *);
+void func_15040CC8(Gfx *);
+
+void func_150403C8(Gfx *arg0, Gfx *arg1, Gfx *arg2) {
+    Gfx *cmd;
+    s32 sync;
+    u32 address;
+    s32 pending;
+    u32 segment;
+
+    pending = 0;
+    cmd = arg0;
+    while ((arg1 == 0 && cmd->dma.cmd != (s8) G_ENDDL) || (arg1 != 0 && cmd < arg1)) {
+        sync = 0;
+        switch (cmd->dma.cmd) {
+            case (s8) G_DL:
+                address = cmd->words.w1;
+                pending = func_150408CC((s32 *) cmd);
+                segment = (address >> 24) & 0xF;
+                address &= 0xFFFFFF;
+                address += D_800C6860[segment];
+                address |= 0x80000000;
+                if (++D_800C68A1 == 20) {
+                    func_15040CC8(cmd);
+                    D_8003C8E0 = 0xC00005B;
+                    func_150AD770();
+                }
+                if (address > 0x80000000 && address < 0xA0000000 && !(address & 7)) {
+                    func_150403C8((Gfx *) address, 0, cmd);
+                } else {
+                    func_15040CC8(cmd);
+                    D_8003C8E0 = 0xC00005B;
+                    func_150AD770();
+                    D_800BE9C0 = 1 - D_800BE9C0;
+                    func_10007DA0();
+                    D_800BE9C0 = 1 - D_800BE9C0;
+                }
+                if (D_800C68A1 > 0) {
+                    D_800C68A1--;
+                } else {
+                    D_8003C8E0 = 0xC00005B;
+                    func_150AD770();
+                    D_800BE9C0 = 1 - D_800BE9C0;
+                    func_10007DA0();
+                    D_800BE9C0 = 1 - D_800BE9C0;
+                }
+                break;
+            case (s8) G_RDPPIPESYNC:
+                D_800C68A0 = 0;
+                break;
+            case -0x1C:
+            case -0x1B:
+            case -0x0A:
+            case 6:
+            case 7:
+            case 16:
+            case 17:
+            case 18:
+            case 19:
+            case 20:
+            case 21:
+            case 22:
+            case 23:
+            case 24:
+            case 25:
+            case 26:
+            case 27:
+            case 28:
+            case 29:
+            case 30:
+            case 31:
+                D_800C68A0 = 1;
+                break;
+            case 5:
+                pending = func_1504082C(&cmd->words.w0);
+                D_800C68A0 = 1;
+                break;
+            case 1:
+                pending = func_15040754(&cmd->words.w0);
+                break;
+            case (s8) G_SETTIMG:
+                D_800848B0[0] = cmd->words.w1;
+                break;
+            case -0x01:
+                sync = 1;
+                break;
+            case -0x1E:
+            case -0x1D:
+            case -0x14:
+            case -0x13:
+            case -0x12:
+            case -0x09:
+            case -0x08:
+            case -0x07:
+            case -0x05:
+            case -0x04:
+            case -0x02:
+                sync = 1;
+                break;
+            case -0x16:
+            case -0x15:
+                sync = 1;
+                break;
+            case (s8) G_MOVEWORD: {
+                u32 index = (cmd->words.w0 >> 16) & 0xFF;
+                s32 offset = cmd->words.w0 & 0xFFFF;
+                u32 value = cmd->words.w1;
+
+                if (index == G_MW_SEGMENT) {
+                    D_800C6860[offset / 4] = value;
+                }
+            } break;
+            case -0x2D:
+            case -0x2C:
+            case -0x2B:
+            case -0x2A:
+            case -0x29:
+            case -0x28:
+            case -0x27:
+            case -0x26:
+            case -0x24:
+            case -0x23:
+            case -0x21:
+            case -0x20:
+            case -0x1F:
+            case -0x1A:
+            case -0x18:
+            case -0x17:
+            case -0x11:
+            case -0x10:
+            case -0x0F:
+            case -0x0E:
+            case -0x0D:
+            case -0x0C:
+            case -0x0B:
+            case -0x06:
+            case 0:
+            case 2:
+            case 3:
+            case 4:
+            case 8:
+                break;
+            default:
+                D_8003C8E0 = 0xC00005B;
+                func_150AD770();
+                break;
+        }
+        if (sync && D_800C68A0) {
+            func_15040CC8(cmd);
+            D_800C68A0 = 0;
+            D_8003C8E0 = 0xC00005B;
+            func_150AD770();
+            D_800BE9C0 = 1 - D_800BE9C0;
+            func_10007DA0();
+            D_800BE9C0 = 1 - D_800BE9C0;
+        }
+        if (pending) {
+            pending = 0;
+            func_15040CC8(cmd);
+            D_8003C8E0 = 0xC00005B;
+            func_150AD770();
+            D_800BE9C0 = 1 - D_800BE9C0;
+            func_10007DA0();
+            D_800BE9C0 = 1 - D_800BE9C0;
+        }
+        cmd++;
+    }
+}
 s32 func_1504072C(s32 arg0) {
     if (arg0 & 7) {
         return 1;
@@ -209,8 +383,8 @@ void func_150408B4(s32 arg0) {
 }
 void func_150408C0(s32 arg0) {
 }
-void func_150408CC(s32 *arg0) {
-    func_1504072C(arg0[1]);
+s32 func_150408CC(s32 *arg0) {
+    return func_1504072C(arg0[1]);
 }
 void func_150408F0(s32 arg0) {
 }
@@ -310,99 +484,107 @@ void func_15040A60(s32 arg0) {
 void func_15040A6C(s32 arg0) {
 
 }
-typedef struct {
-    u32 word0;
-    u32 word1;
-} Game6D800Command;
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_15040A78 CURRENT (5288) */
-void func_15040A78(u32 arg0, u32 arg1, u32 arg2) {
-    u32 stack[20];
-    u8 active;
-    s32 depth;
-    s32 *segment;
-    u32 current;
+void func_15040A78(Gfx *arg0, Gfx *arg1, Gfx *arg2) {
+    Gfx *cmd;
+    Gfx *stack[20];
     u8 opcode;
+    u8 active;
     u32 address;
-    u32 word;
+    u32 segment;
     s32 offset;
     s32 count;
-    s32 index;
+    s32 i;
+    s32 depth;
+    u32 type;
+    u32 value;
+    u32 vtxSegment;
+    Vtx *vtx;
 
     depth = 0;
-    for (segment = D_800C6860; segment != D_800C6860 + 16; segment++) {
-        *segment = -1;
-    }
+    // One line on purpose: the store order at 0x15040AB0-0x15040AC0 depends on it.
+    for (i = 0; i < 16; i++) { D_800C6860[i] = -1; }
     D_800C6860[0] = 0;
     active = 0;
-    current = arg0;
-    if (arg2 >= current) {
-        do {
-            if (current == arg1) {
-                active = 1;
-            }
-            opcode = *(u8 *)current;
-            if (active) {
-                D_800844B0[opcode]((void *)current);
-            }
-            if (current == arg2) {
-                active = 0;
-            }
-            switch (opcode) {
-            case 0xDF:
+    cmd = arg0;
+    while (arg2 >= cmd || depth > 0) {
+        if (cmd == arg1) {
+            active = 1;
+        }
+        opcode = cmd->dma.cmd;
+        if (active) {
+            D_800844B0[opcode](cmd);
+        }
+        if (cmd == arg2) {
+            active = 0;
+        }
+        switch (opcode) {
+            case (u8) G_ENDDL:
                 depth--;
-                current = stack[depth];
+                cmd = stack[depth];
                 break;
-            case 0xDE:
-                stack[depth] = current + 8;
-                address = ((Game6D800Command *)current)->word1;
+            case (u8) G_DL:
+                stack[depth] = cmd + 1;
+                address = cmd->words.w1;
                 depth++;
-                current += 8;
-                if (D_800C6860[(address >> 24) & 0xF] != -1) {
-                    current = ((address & 0xFFFFFF) + D_800C6860[(address >> 24) & 0xF]) | 0x80000000;
+                segment = (address >> 24) & 0xF;
+                if (D_800C6860[segment] != -1) {
+                    address &= 0xFFFFFF;
+                    address += D_800C6860[segment];
+                    address |= 0x80000000;
+                    cmd = (Gfx *) address;
                 } else {
                     depth--;
+                    cmd++;
                 }
                 break;
-            case 0xDB:
-                word = ((Game6D800Command *)current)->word0;
-                address = ((Game6D800Command *)current)->word1;
-                offset = word & 0xFFFF;
-                if (((word >> 16) & 0xFF) == 6) {
-                    D_800C6860[offset >> 2] = address;
+            case (u8) G_MOVEWORD:
+                type = (cmd->words.w0 >> 16) & 0xFF;
+                offset = cmd->words.w0 & 0xFFFF;
+                value = cmd->words.w1;
+                if (type == G_MW_SEGMENT) {
+                    D_800C6860[offset >> 2] = value;
                 }
-                current += 8;
+                cmd++;
                 break;
-            case 1:
+            case G_VTX:
                 if (active) {
-                    word = ((Game6D800Command *)current)->word0;
-                    count = (word >> 12) & 0xFF;
-                    index = 0;
-                    if (count > 0) {
-                        do {
-                            index++;
-                        } while (index != count);
+                    count = (cmd->words.w0 >> 12) & 0xFF;
+                    address = cmd->words.w1;
+                    vtxSegment = (address >> 24) & 0xF;
+                    address &= 0xFFFFFF;
+                    address += D_800C6860[vtxSegment];
+                    address |= 0x80000000;
+                    // RULE-EXCEPTION: compiler-deleted dead store: the ROM keeps 0xFFFFFF and 0x80000000 in $t3/$t4 across
+                    // the command loop (0x15040AE4-0x15040AF4), which needs this second address conversion. Without the
+                    // store the conversion goes too (score 665).
+                    vtx = (Vtx *) address;
+                    // The ROM has this empty loop too, unrolled by four (0x15040C58-0x15040C7C).
+                    for (i = 0; i < count; i++) {
                     }
                 }
-                current += 8;
+                cmd++;
                 break;
-            case 0xDA:
-                current += 8;
+            case (u8) G_MTX:
+                // RULE-EXCEPTION: compiler-deleted test (maintainer ruling 2026-12-22, MATCH-PENDING): the ROM shows no test
+                // here, so its wording and position are a guess; the same test in most other cases, or a
+                // deleted store guarded by it, gives the same bytes. Without it 0x15040AA8 addiu $t0,$zero,-1 writes $a2
+                // instead, and active and the constant -1 swap $a2 and $t0 throughout (score 725).
+                if (active) {
+                }
+                cmd++;
                 break;
-            case 0xDC:
-                current += 8;
+            case (u8) G_MOVEMEM:
+                cmd++;
                 break;
             default:
-                current += 8;
+                cmd++;
                 break;
-            }
-        } while (arg2 >= current || depth > 0);
+        }
     }
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_15040A78 */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_6D800/func_15040A78.s")
 
-void func_15040CC8(Game6D800Command *arg0) {
+void func_15040CC8(Gfx *arg0) {
     s32 i;
 
     for (i = 0; i < 16; i++) {

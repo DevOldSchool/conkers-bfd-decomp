@@ -8,11 +8,6 @@
 /*
  * Reviewed source unit: src/game/game_19A8B0.c
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_state_lifecycle_groups.md
- *
- * TODO: Implement these source-unit functions:
- * - func_151700D8
- *
- * Unmatched members use generated GLOBAL_ASM placeholders below.
  */
 
 typedef struct Game19A8B0Link {
@@ -1124,16 +1119,15 @@ typedef struct Game19A8B0Color3 {
 extern Game19A8B0Float3 D_8008CBF4;
 extern Game19A8B0Float3 D_8008CC00;
 extern Game19A8B0Color3 D_8008CC0C;
-extern f32 D_800A6E84;
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_151700D8 CURRENT (1181) */
 void func_151700D8(Game19A8B0Vec3 *arg0, f32 arg1, f32 arg2, s32 arg3, f32 arg4, s32 arg5,
                    s32 arg6, s32 arg7, u8 arg8, s32 arg9) {
     s32 i;
     s32 j;
     s32 k;
-    u8 *color;
+    Game19A8B0Vec3 *vertex;
     s32 mx;
+    s32 my;
     s32 mz;
     s32 baseLife;
     s32 lifeRange;
@@ -1142,30 +1136,27 @@ void func_151700D8(Game19A8B0Vec3 *arg0, f32 arg1, f32 arg2, s32 arg3, f32 arg4,
     s32 size;
     f32 t;
     f32 x;
-    f32 step;
     u8 mxHi;
     u8 mxLo;
     u8 mzHi;
     u8 mzLo;
     s32 sizeRange;
+    f32 step;
     f32 y;
     f32 z;
     u32 rnd;
     u32 rnd0;
-    s32 last;
     s32 count;
-    Game19A8B0Float3 unused;
-    Game19A8B0Float3 range;
-    Game19A8B0Color3 colors;
+    Game19A8B0Float3 base = D_8008CBF4; // The ROM copies this table too (0x15170130-0x1517015C) and never reads it.
+    Game19A8B0Float3 range = D_8008CC00;
+    Game19A8B0Color3 colors = D_8008CC0C;
 
-    unused = D_8008CBF4;
-    range = D_8008CC00;
-    colors = D_8008CC0C;
     baseLife = 731.0f * arg4;
     lifeRange = 836.0f * arg4;
     sizeBase = 143.0f * arg4;
     sizeRange = range.value[arg5] * arg4;
-    for (i = 0; i < 4; i++) {
+    vertex = arg0;
+    for (i = 0; i < 4; i++, vertex++) {
         if (i != 3) {
             j = i + 1;
         } else {
@@ -1176,33 +1167,41 @@ void func_151700D8(Game19A8B0Vec3 *arg0, f32 arg1, f32 arg2, s32 arg3, f32 arg4,
         } else {
             count = arg7;
         }
-        color = colors.value[arg5];
-        mx = (((arg0[i].x + arg0[j].x) * 0.5f) - arg1) * 2.0f;
-        mz = (((arg0[i].z + arg0[j].z) * 0.5f) - arg2) * 2.0f;
-        mxHi = mx >> 8;
-        mxLo = mx;
-        mzHi = mz >> 8;
-        mzLo = mz;
-        last = count - 1;
+        mx = (((vertex->x + arg0[j].x) * 0.5f) - arg1) * 2.0f;
+        // RULE-EXCEPTION: compiler-deleted store: my is never read, and its value is a guess (a plain read of vertex->y
+        // gives the same bytes). It loads vertex->y before vertex->z: without it 0x15170328 lwc1 $f12,0x4($s5) loads
+        // $f14 instead, and y and z swap $f12 and $f14 (score 30).
+        my = (vertex->y + arg0[j].y) * 0.5f;
+        mz = (((vertex->z + arg0[j].z) * 0.5f) - arg2) * 2.0f;
+        mxHi = (mx >> 8) & 0xFF;
+        mxLo = mx & 0xFF;
+        mzHi = (mz >> 8) & 0xFF;
+        mzLo = mz & 0xFF;
         for (k = 0; k < count; k++) {
-            step = 1.0f / (f32)last;
+            step = 1.0f / (f32)(count - 1);
             t = k * step;
-            x = arg0[i].x + (arg0[j].x - arg0[i].x) * t;
-            y = arg0[i].y + (arg0[j].y - arg0[i].y) * t;
-            z = arg0[i].z + (arg0[j].z - arg0[i].z) * t;
-            rnd0 = func_150ADA20(i);
+            x = vertex->x + (arg0[j].x - vertex->x) * t;
+            y = vertex->y + (arg0[j].y - vertex->y) * t;
+            z = vertex->z + (arg0[j].z - vertex->z) * t;
+            // RULE-EXCEPTION: compiler-deleted test (maintainer ruling 2026-12-22, MATCH-PENDING): the ROM shows no test
+            // here, so its wording and position are a guess; the opposite test, or a deleted store guarded by either,
+            // gives the same bytes. Without it 0x15170130 addiu $v0,$sp,0x120 writes $v1, i
+            // stays in $v0 instead of $a1, and the reload and save of i at 0x15170334 and 0x15170348 disappear
+            // (score 6867).
+            if (i) {
+            }
+            rnd0 = func_150ADA20();
             size = (rnd0 & 0x1F) + 0xF;
             rnd = func_150ADA20();
             life = rnd % lifeRange + baseLife;
             rnd0 = func_150ADA20();
-            func_1516D4E8((s16)x, (s16)y, (s16)z, 0xD, 0, color[0], color[1], color[2], 0, 0, 0, 0,
+            func_1516D4E8((s16)x, (s16)y, (s16)z, 0xD, 0, colors.value[arg5][0], colors.value[arg5][1],
+                colors.value[arg5][2], 0, 0, 0, 0,
                 2, mxHi, mxLo, mzHi, mzLo, 0, 0, arg3, 0, 0, 0, (s16)life, (s16)life, size,
                 rnd0 % sizeRange + sizeBase, 0, 0, arg8, arg9);
         }
     }
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_151700D8 */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_19A8B0/func_151700D8.s")
 extern u16 D_800CC34A;
 
 void func_15170500(s16 arg0, s16 arg1, s16 arg2, s32 arg3, s32 arg4, u8 arg5, s32 arg6) {

@@ -83,7 +83,7 @@ segments:
       - [0x8F90, c, done/main/init_8F90]
       - [0xA420, c, done/main/init_A420]
       - [0xB1B0, c, done/main/init_B1B0]
-      - [0xEB00, asm]
+      - [0xEB00, c, done/main/init_EB00]
       - [0x11FA0, c, done/main/init_11FA0]
       - [0x12560, c, done/main/init_12560]
       - [0x12820, lib, libultrare, heap, .text]

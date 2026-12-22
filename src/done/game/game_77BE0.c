@@ -5,11 +5,6 @@
 /*
  * Reviewed source unit: src/game/game_77BE0.c
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_dense_pointer_families_continued.md
- *
- * TODO: Implement these source-unit functions:
- * - func_1504BE2C
- *
- * Unmatched members use generated GLOBAL_ASM placeholders below.
  */
 
 typedef struct Game77BE0AttachmentActor {
@@ -680,7 +675,19 @@ void func_1504BB88(u8 *arg0) {
     }
 }
 typedef struct {
-    u8 pad0[0x44];
+    u8 pad0[8];
+    s16 unk_8;
+    u8 unk_A;
+    u8 unk_B;
+    u8 unk_C[2];
+    u16 unk_E;
+    s16 unk_10;
+    u8 unk_12[2];
+    u16 unk_14;
+    u8 unk_16;
+    u8 unk_17[0x25];
+    u8 unk_3C;
+    u8 unk_3D[7];
     s8 field44;
     u8 pad45[5];
     s8 field4A;
@@ -701,10 +708,16 @@ typedef struct {
 } Game77BE0TimerState;
 
 typedef struct Game77BE0State {
-    u8 pad0[0x89];
+    u8 pad0[0x54];
+    f32 unk_54;
+    u8 unk_58[0x2C];
+    u16 unk_84;
+    u8 unk_86[3];
     u8 field89;
     u8 field8A;
-    u8 pad8B[0x23];
+    u8 pad8B[0x1F];
+    u8 unk_AA;
+    u8 unk_AB[3];
     u8 fieldAE;
     u8 padAF[0x58];
     u8 field107;
@@ -714,7 +727,11 @@ typedef struct Game77BE0State {
     s8 field1D0;
     u8 pad1D1[0x57];
     u8 field228;
-    u8 pad229[0xF3];
+    u8 pad229[0x4D];
+    u8 unk_276;
+    u8 unk_277[0xB];
+    s16 unk_282;
+    u8 unk_284[0x98];
     Game77BE0TimerState *field_31C;
 } Game77BE0State;
 
@@ -767,58 +784,62 @@ extern f32 D_800991D8;
 extern s16 D_800CC2B2;
 extern f32 D_800CC2B4;
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_1504BE2C CURRENT (1853) */
 void func_1504BE2C(Game77BE0State *arg0, u16 *arg1, f32 *arg2, s8 *arg3) {
+    // RULE-EXCEPTION: constant-only local; see the compiler-deleted test on it below
+    s32 swayHeading = FALSE;
+    f32 sway;
     f32 phase;
-    u8 *state;
-    u16 type;
 
-    phase = (f32)(u32)*((u8 *)arg0->field_31C + 0xB) * D_800991D8;
+    phase = arg0->field_31C->unk_B * D_800991D8;
     D_800CC2B4 = 16.0f;
-    if (*((u8 *)arg0->field_31C + 0x16) != 0) {
-        if (*((u8 *)arg0->field_31C + 0x16) == 0) {
-            func_1507EB2C(arg0);
-            *(s16 *)((u8 *)arg0->field_31C + 8) = 0;
+    if (arg0->field_31C->unk_16 != 0) {
+        if (arg0->field_31C->unk_16 == 0) {
+            func_1507EB2C((struct GameAB760State *)arg0);
+            arg0->field_31C->unk_8 = 0;
         }
     }
-    if (*(u16 *)((u8 *)arg0->field_31C + 0xE) == 0) {
-        *(u16 *)((u8 *)arg0->field_31C + 0xE) = 0xA6;
+    if (arg0->field_31C->unk_E == 0) {
+        arg0->field_31C->unk_E = 0xA6;
     }
-    *((u8 *)arg0->field_31C + 0x3C) = 5;
-    if ((*arg2 > 4.0f) && (*(u16 *)((u8 *)arg0 + 0x84) == 0xAA)) {
-        *((u8 *)arg0->field_31C + 0x3C) = 1;
-        *(u16 *)((u8 *)arg0->field_31C + 0x10) = *arg1;
+    arg0->field_31C->unk_3C = 5;
+    if (*arg2 > 4.0f && arg0->unk_84 == 0xAA) {
+        arg0->field_31C->unk_3C = 1;
+        arg0->field_31C->unk_10 = *arg1;
     }
-    func_150AD78C(phase);
-    state = (u8 *)arg0->field_31C;
-    state[0xB] += 2;
-    if (*((u8 *)arg0->field_31C + 0x16) != 0) {
-        *((u8 *)arg0 + 0xAA) = 0x19;
-    } else if (*(u16 *)((u8 *)arg0 + 0x84) == 0xA7) {
-        *((u8 *)arg0 + 0xAA) = 0x32;
+    sway = func_150AD78C(phase);
+    // RULE-EXCEPTION: compiler-deleted test (maintainer ruling 2026-12-22, MATCH-PENDING): the ROM shows no test or heading
+    // write here, so the flag, the block's wording and its position are a guess; without it arg1 is saved at entry and the
+    // sw $a1, 0x2C($sp) at 0x1504BE98 and in the delay slot at 0x1504BF2C go. The second is never reloaded, so arg1 was
+    // still live after this call, whose result the ROM discards. `./conker rules` does not flag this form (a switched-off
+    // block behind a constant flag), so its silence is not approval.
+    if (swayHeading) {
+        *arg1 += sway;
+    }
+    arg0->field_31C->unk_B += 2;
+    if (arg0->field_31C->unk_16 != 0) {
+        arg0->unk_AA = 0x19;
+    } else if (arg0->unk_84 == 0xA7) {
+        arg0->unk_AA = 0x32;
     } else {
-        *((u8 *)arg0 + 0xAA) = 0x20;
+        arg0->unk_AA = 0x20;
     }
-    type = *(u16 *)((u8 *)arg0 + 0x84);
-    *(f32 *)((u8 *)arg0 + 0x54) *= 0.5f;
-    if ((type == 0x2C) || (type == 0xE0)) {
-        *arg3 = *((s8 *)D_800CC284 + 3) >> 1;
+    arg0->unk_54 *= 0.5f;
+    if (arg0->unk_84 == 0x2C || arg0->unk_84 == 0xE0) {
+        *arg3 = ((OSContPad *)D_800CC284)->stick_y >> 1;
     } else {
         if (!(func_150ADA20() & 0x3F)) {
-            *(s16 *)((u8 *)arg0->field_31C + 0x14) = func_150ADA20() % 25000U - 0x30D4;
+            arg0->field_31C->unk_14 = func_150ADA20() % 25000U - 0x30D4;
         }
-        D_800CC2B2 = *(u16 *)((u8 *)arg0->field_31C + 0x14);
-        if (*((u8 *)arg0->field_31C + 0x16) != 0) {
-            D_800CC2B2 = (s16)D_800CC2B2 / 3;
+        D_800CC2B2 = arg0->field_31C->unk_14;
+        if (arg0->field_31C->unk_16 != 0) {
+            D_800CC2B2 /= 3;
         }
     }
-    if ((D_800C35EA == 0) && (*((u8 *)arg0->field_31C + 0x16) == 0)) {
-        *(s16 *)((u8 *)arg0 + 0x282) = 0x1E;
-        *((u8 *)arg0 + 0x276) = 0;
+    if (D_800C35EA == 0 && arg0->field_31C->unk_16 == 0) {
+        arg0->unk_282 = 0x1E;
+        arg0->unk_276 = 0;
     }
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_1504BE2C */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_77BE0/func_1504BE2C.s")
 
 void func_1507F640(void);
 extern void *D_800D154C;

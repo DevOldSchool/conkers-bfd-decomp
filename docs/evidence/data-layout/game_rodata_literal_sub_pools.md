@@ -76,9 +76,11 @@ ROM SHA1 `4cbadd3c4e0729dec46af64ad018050eada4f47a`, game-data base
 | game_64120 | 0x10C | 0x4 | 0x80098360 | pool (func_15036F34) | `4EBEBC20` (1600000000.0; round-33) |
 | game_64120 | 0x110 | 0x2C4 | 0x80098364 | table, sites 0x370 / 0x378 | 177 targets (func_15036F34 cases 5..0xB5; round-33) |
 | game_64120 | 0x3D4 | 0x4 | 0x80098628 | pool (func_15036F34) | `C7C34F80` (-99999.0; round-33) |
-| game_64120 | 0x3D8 | 0xC | 0x8009863C | pool (func_150380C0) | `C7C34F80 4EBEBC20 C7C34F80` (-99999.0, 1600000000.0, -99999.0; round-34) |
-| game_64120 | 0x3E4 | 0x4 | 0x80098648 | pool (func_15038468) | `42652EE0` (57.295776) |
-| game_64120 | 0x3E8 | 0x4 | 0x800986EC | pool (func_1503B708) | `C7C34F80` (-99999.0) |
+| game_64120 | 0x3D8 | 0x4 | 0x8009862C | pool (func_15037880) | `47742400` (62500.0; round-45) |
+| game_64120 | 0x3DC | 0xC | 0x80098630 | pool (func_150379DC) | `C7C34F80 4EBEBC20 48742400` (-99999.0, 1600000000.0, 250000.0; round-45) |
+| game_64120 | 0x3E8 | 0xC | 0x8009863C | pool (func_150380C0) | `C7C34F80 4EBEBC20 C7C34F80` (-99999.0, 1600000000.0, -99999.0; round-34) |
+| game_64120 | 0x3F4 | 0x4 | 0x80098648 | pool (func_15038468) | `42652EE0` (57.295776) |
+| game_64120 | 0x3F8 | 0x4 | 0x800986EC | pool (func_1503B708) | `C7C34F80` (-99999.0) |
 | game_114B80 | 0x0 | 0x4 | 0x800A1350 | pool (func_150E7C9C) | `3EDCEE77` (0.43150684) |
 | game_114B80 | 0x4 | 0x4 | 0x800A1374 | pool (func_150E8470) | `3A83126F` (0.001, [record](game_114b80_float_constant.md)) |
 | game_200930 | 0x0 | 0x18 | 0x800AB170 | table, sites 0x34 / 0x3C | 6 targets (func_151D3480; round-33, [record](game_200930_float_constants.md)) |
@@ -412,6 +414,16 @@ keep their runtime addresses.
   offset 0x2CC and the two later pools move to 0x2D8 and 0x2DC. The object
   `.rodata` stays 0x2E0 bytes, now all payload. The words
   0x8009862C..0x8009863B still belong to other members through externs.
+- **game_64120 (round-45):** `func_150379DC` loads `-99999.0f` (0x80098630,
+  the default target), `1600000000.0f` (0x80098634, the starting best
+  distance) and `250000.0f` (0x80098638, the node range, 500 squared).
+  `func_15037880`, just before it in the file, already matched through an
+  extern for 0x8009862C and now writes that word as `62500.0f` (250 squared).
+  The two pools take object offsets 0x3D8 and 0x3DC, between the
+  `func_15036F34` and `func_150380C0` words, and the three later pools move to
+  0x3E8, 0x3F4 and 0x3F8. The object `.rodata` grows from 0x3F0 to 0x400
+  bytes: 0x3FC of payload and 4 zero alignment bytes. The ranges
+  0x80098628..0x8009864B are now contiguous.
 - **game_197F20 (round-23):** `func_1516CC58` loads `0.01f`, `0.017453292f`, the double
   `-90.0`, then `0.017453292f`, `3.1415927f`, `1.15f`, `3.1415927f` and `1.04f` in first-use
   order. The checksum-validated ROM holds them at 0x800A6DBC..0x800A6DE3, with the double at the

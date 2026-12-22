@@ -1,8 +1,8 @@
 # US game_215960 float constants
 
-Four functions of the unit load float literals from one contiguous pool,
-`0x800ABAD8..0x800ABB03`. Their eleven HI16/LO16 pairs in the reference code are
-the only ones in the US game image that address the range. The
+Five functions of the unit load float literals from one contiguous pool,
+`0x800ABAD8..0x800ABB0B`. Their thirteen HI16/LO16 pairs in the reference code
+are the only ones in the US game image that address the range. The
 checksum-validated US ROM (SHA1 `4cbadd3c4e0729dec46af64ad018050eada4f47a`,
 game-data base `0x80082B20`) holds:
 
@@ -19,18 +19,20 @@ game-data base `0x80082B20`) holds:
 | `0x800ABAF8` | `3DC90FD0` | `0.09817469f` (pulse phase step) | `func_151EC648` | `151ECC1C` |
 | `0x800ABAFC` | `3F490FD0` | `0.7853975f` (pulse phase offset) | `func_151EC648` | `151ECC2C` |
 | `0x800ABB00` | `3E124925` | `1.0f / 7.0f` (slot rise) | `func_151EC648` | `151ECE2C` |
+| `0x800ABB04` | `C4048000` | `-530.0f` (`func_15043E68` argument) | `func_151EE184` | `151EE8F4` |
+| `0x800ABB08` | `469C4000` | `20000.0f` (`func_15048134` argument) | `func_151EE184` | `151EE960` |
 
 `0x800ABAE0` is one unit below the nearest float to 0.27 (`3E8A3D71`), so the
 source spells it `0.26999998f`.
 
-The compiler emits exactly these eleven words, in this order, as the unit's only
-`.rodata`: the other float operands are built with `lui`, and the colour table
+The compiler emits exactly these thirteen words, in this order, as the unit's
+only `.rodata`: the other float operands are built with `lui`, and the colour table
 and format strings before the pool (`0x800ABA90..0x800ABAD7`) are still read
 through externs, so they add nothing to the section. `config/game/us-rodata.ld`
-maps the section as an INFO placement at `0x800ABAD8` with a 0x2C extent
+maps the section as an INFO placement at `0x800ABAD8` with a 0x34 extent
 assertion; `scripts/trim_game_rodata.py` drops the assembler's zero padding and
 `config/data/us.json` records the owner.
 
-The following word `0x800ABB04` (`C4048000`, -530.0f) belongs to a later
-function and stays in the game-data archive. No reference assembly, compiler
-flag or verifier change is involved.
+The following word `0x800ABB0C` is zero, has no HI16/LO16 reference in the image
+and stays in the game-data archive. No reference assembly, compiler flag or
+verifier change is involved.

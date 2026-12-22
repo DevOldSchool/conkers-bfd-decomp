@@ -4025,15 +4025,15 @@
         "func_15040D6C",
         "func_15040D78"
       ],
-      "integration": "mixed",
+      "integration": "c",
       "regions": {
         "us": {
           "end": "0x40D90",
           "start": "0x40350",
-          "state": "in_progress"
+          "state": "complete"
         }
       },
-      "source": "src/game/game_6D800.c"
+      "source": "src/done/game/game_6D800.c"
     },
     {
       "boundary_evidence": {
@@ -6783,15 +6783,15 @@
         "func_151707E0",
         "func_151709B4"
       ],
-      "integration": "mixed",
+      "integration": "c",
       "regions": {
         "us": {
           "end": "0x170B90",
           "start": "0x16D400",
-          "state": "in_progress"
+          "state": "complete"
         }
       },
-      "source": "src/game/game_19A8B0.c"
+      "source": "src/done/game/game_19A8B0.c"
     },
     {
       "boundary_evidence": {
@@ -9435,15 +9435,15 @@
         "func_151897A4",
         "func_151898C0"
       ],
-      "integration": "mixed",
+      "integration": "c",
       "regions": {
         "us": {
           "end": "0x189900",
           "start": "0x188810",
-          "state": "in_progress"
+          "state": "complete"
         }
       },
-      "source": "src/game/game_1B5CC0.c"
+      "source": "src/done/game/game_1B5CC0.c"
     },
     {
       "boundary_evidence": {
@@ -14432,15 +14432,15 @@
         "func_151D2258",
         "func_151D2284"
       ],
-      "integration": "mixed",
+      "integration": "c",
       "regions": {
         "us": {
           "end": "0x1D22B0",
           "start": "0x1D15D0",
-          "state": "in_progress"
+          "state": "complete"
         }
       },
-      "source": "src/game/game_1FEA80.c"
+      "source": "src/done/game/game_1FEA80.c"
     },
     {
       "boundary_evidence": {
@@ -14531,15 +14531,15 @@
         "func_15115F68",
         "func_15116058"
       ],
-      "integration": "mixed",
+      "integration": "c",
       "regions": {
         "us": {
           "end": "0x116110",
           "start": "0x1155C0",
-          "state": "in_progress"
+          "state": "complete"
         }
       },
-      "source": "src/game/game_142A70.c"
+      "source": "src/done/game/game_142A70.c"
     },
     {
       "boundary_evidence": {
@@ -16334,15 +16334,15 @@
         "func_1504C8BC",
         "func_1504C9E4"
       ],
-      "integration": "mixed",
+      "integration": "c",
       "regions": {
         "us": {
           "end": "0x4CA60",
           "start": "0x4A730",
-          "state": "in_progress"
+          "state": "complete"
         }
       },
-      "source": "src/game/game_77BE0.c"
+      "source": "src/done/game/game_77BE0.c"
     },
     {
       "boundary_evidence": {
@@ -20115,15 +20115,15 @@
         "func_80011E94",
         "func_80011EB8"
       ],
-      "integration": "raw_asm",
+      "integration": "c",
       "regions": {
         "us": {
           "end": "0x11FA0",
           "start": "0xEB00",
-          "state": "in_progress"
+          "state": "complete"
         }
       },
-      "source": "src/main/init_EB00.c"
+      "source": "src/done/main/init_EB00.c"
     },
     {
       "boundary_evidence": {

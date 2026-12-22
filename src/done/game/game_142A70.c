@@ -4,11 +4,6 @@
 /*
  * Reviewed source unit: src/game/game_142A70.c
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_code_selected_callback_groups.md
- *
- * TODO: Implement these source-unit functions:
- * - func_1511575C
- *
- * Unmatched members use generated GLOBAL_ASM placeholders below.
  */
 
 void func_151155C0(void *arg0) {
@@ -97,13 +92,10 @@ typedef struct Game142A70Mover {
     s32 sound;
 } Game142A70Mover;
 
-s32 func_10010E78(u16, u16, u16, s32, s32, s32, s32, s32, s32, s32, s32);
+u16 func_10010E78(u16, s32, u16, s32, s32, s32, s32, s32, s32, s32, s32);
 s32 func_10010F88(s32, u16, s32, s32, s32, s32, s32, s32, s32, s32);
 void func_100111C8(u16);
-extern f32 D_800A2F98;
-extern f32 D_800A2F9C;
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_1511575C CURRENT (930) */
 void func_1511575C(Game142A70Mover *arg0) {
     u8 speed;
     s16 offX;
@@ -156,7 +148,7 @@ void func_1511575C(Game142A70Mover *arg0) {
                 timer = 100;
             }
         } else {
-            alpha -= (u8)(u32)(255.0f / speed);
+            alpha -= (u8)(255.0f / speed);
             if (alpha <= 0) {
                 alpha = 0;
                 timer = -100;
@@ -165,10 +157,10 @@ void func_1511575C(Game142A70Mover *arg0) {
                     handle = 0;
                     func_10010F88(0x83, 0x5000, 0, 0, 0, arg0->x, arg0->y, arg0->z, 200, 1000);
                 }
-            } else if (soundId != 0 && handle == 0) {
+            } else if (soundId && handle == 0) {
                 handle = func_10010E78(handle, soundId, 0x7FFF, 0, 0, 0, arg0->x, arg0->y, arg0->z, 200, 1000) & 0xFFFF;
             }
-            t = alpha * D_800A2F98;
+            t = alpha * 0.003921569f;
             arg0->x = homeX + (targetX - homeX) * t;
             arg0->y = homeY + (targetY - homeY) * t;
             arg0->z = homeZ + (targetZ - homeZ) * t;
@@ -176,9 +168,9 @@ void func_1511575C(Game142A70Mover *arg0) {
     }
     if (timer > 0) {
         if (alpha < 0xFF) {
+            alpha += (u8)(255.0f / speed);
             timer = 100;
-            alpha += (u8)(u32)(255.0f / speed);
-            if (soundId != 0 && handle == 0) {
+            if (soundId && handle == 0) {
                 handle = func_10010E78(handle, soundId, 0x7FFF, 0, 0, 0, arg0->x, arg0->y, arg0->z, 200, 1000) & 0xFFFF;
             }
             if (alpha >= 0x100) {
@@ -193,7 +185,7 @@ void func_1511575C(Game142A70Mover *arg0) {
                 func_10010F88(0x83, 0x5000, 0, 0, 0, arg0->x, arg0->y, arg0->z, 200, 1000);
             }
         }
-        t = alpha * D_800A2F9C;
+        t = alpha * 0.003921569f;
         arg0->x = homeX + (targetX - homeX) * t;
         arg0->y = homeY + (targetY - homeY) * t;
         arg0->z = homeZ + (targetZ - homeZ) * t;
@@ -202,18 +194,14 @@ void func_1511575C(Game142A70Mover *arg0) {
         timer++;
     }
     arg0->state &= 0xFFFF;
-    arg0->state = arg0->state | ((timer & 0xFF) << 16) | (alpha << 24);
+    arg0->state |= ((timer & 0xFF) << 16) | ((alpha & 0xFF) << 24);
     arg0->deltaX = arg0->x - startX;
     arg0->deltaY = arg0->y - startY;
     arg0->deltaZ = arg0->z - startZ;
     arg0->sound = (handle << 16) | soundId;
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_1511575C */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_142A70/func_1511575C.s")
 f32 func_150AD780(f32);                             /* extern */
 f32 func_150AD78C(f32);                             /* extern */
-extern f32 D_800A2FA0;
-extern f32 D_800A2FA4;
 
 void func_15115E0C(void *arg0, void *arg1) {
     f32 sp1C;
@@ -221,8 +209,8 @@ void func_15115E0C(void *arg0, void *arg1) {
     f32 temp_fa1;
     f32 temp_fv0;
 
-    sp1C = func_150AD780(*(f32 *)((u8 *)arg0 + 4) * D_800A2FA0);
-    temp_fv0 = func_150AD78C(*(f32 *)((u8 *)arg0 + 4) * D_800A2FA4);
+    sp1C = func_150AD780(*(f32 *)((u8 *)arg0 + 4) * 0.017453292f);
+    temp_fv0 = func_150AD78C(*(f32 *)((u8 *)arg0 + 4) * 0.017453292f);
     temp_fa0 = *(f32 *)((u8 *)arg1 + 0x14) - (f32) *(s16 *)((u8 *)arg0 + 0x10);
     temp_fa1 = *(f32 *)((u8 *)arg1 + 0x1C) - (f32) *(s16 *)((u8 *)arg0 + 0x14);
     if ((*(u8 *)((u8 *)arg0 + 0x4F) & 4) == 4) {
