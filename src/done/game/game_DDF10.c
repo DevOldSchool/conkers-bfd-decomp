@@ -71,8 +71,9 @@ void func_150B0A60(void *, void *, void *, void *, void *, s16 *);
 void func_1514373C(f32, f32, f32 *, f32 *);
 void func_15143794(s16, s16, f32, void *);
 void *func_151D9014(f32 *, f32 *, u8, f32, s16, u8, f32, u8, f32, f32, u8, s32, u8, u8, u8, s32);
-extern f32 D_800A5480[3], D_800BE9A4;
-extern u8 D_800CC2D0[];
+extern Vec3f D_800A5480;
+extern f32 D_800BE9A4;
+extern struct127 D_800CC2D0[26];
 
 void func_150B0D20(u8 *arg0) {
     f32 randomSize;
@@ -82,7 +83,7 @@ void func_150B0D20(u8 *arg0) {
     u8 *player;
     s32 big;
     f32 forward[2], side[2];
-    u8 *motion;
+    Vec3f *motion;
     f32 position[3], velocity[3];
     s16 angle;
     u8 idx;
@@ -96,7 +97,7 @@ void func_150B0D20(u8 *arg0) {
         return;
     }
     idx = owner[0x124];
-    player = D_800CC2D0 + idx * 0x32C;
+    player = (u8 *)&D_800CC2D0[idx];
     big = 0;
     if ((*(u8 **)(player + 0x31C))[0x4F] == 2) {
         f32 size;
@@ -114,8 +115,8 @@ void func_150B0D20(u8 *arg0) {
     if (big != 0) {
         state->value += (D_8009F860[big] + func_150ADA68() * D_8009F868[big]) * D_800BE9A4;
         if (state->value > 1.0f) {
-            if (func_1515C0F8((struct Game1890A0State *)owner, &motion) == 0) {
-                motion = (u8 *)D_800A5480;
+            if (func_1515C0F8((struct Game1890A0State *)owner, (u8 **)&motion) == 0) {
+                motion = &D_800A5480;
             }
             func_1514373C(*(f32 *)(owner + 0x40) * 0.017453292f, 1.0f,
                           &forward[0], &forward[1]);
@@ -126,8 +127,8 @@ void func_150B0D20(u8 *arg0) {
                 choice = func_150ADA20();
                 func_15143794(angle, (s16)(choice % 26U - 41),
                               func_150ADA68() * 3.77f + 4.06f, velocity);
-                velocity[0] -= *(f32 *)(motion + 0) * 0.9250001f;
-                velocity[2] -= *(f32 *)(motion + 8) * 0.9250001f;
+                velocity[0] -= motion->x * 0.9250001f;
+                velocity[2] -= motion->z * 0.9250001f;
                 randomSize = func_150ADA68();
                 other = func_150ADA20();
                 choice = func_150ADA20();

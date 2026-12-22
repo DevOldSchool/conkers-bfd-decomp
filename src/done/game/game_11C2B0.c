@@ -300,7 +300,7 @@ s32 func_15145128(f32 *, f32 *, f32 *, f32 *);
 void func_15081690(void *, f32, f32, f32, f32, f32, f32, void *, f32, s32, s32, s32, s8, s32, s32);
 s32 func_1505D024(void *, s32, u16, s32);
 extern f32 D_800BE9A4;
-extern u8 D_800CC2D0[];
+extern struct127 D_800CC2D0[26];
 
 s32 func_150EF38C(Game11C2B0Beam *arg0) {
     Game11C2B0Link *link;
@@ -359,7 +359,7 @@ s32 func_150EF38C(Game11C2B0Beam *arg0) {
         if (hit.count >= 2) {
             object = hit.object;
             func_1502EA98(object, 0xFF, 0, 0, 0x90, 0, 1);
-            func_1505D024(object, 0xA0038, 0, (actor - D_800CC2D0) / 0x32C);
+            func_1505D024(object, 0xA0038, 0, ((struct127 *)actor - D_800CC2D0));
         }
     } else if (link->effect != NULL) {
         link->effect->sprite->hidden = 1;

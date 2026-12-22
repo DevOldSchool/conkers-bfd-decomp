@@ -250,7 +250,7 @@ void func_15143134(f32 *, f32 *, s32);
 void *func_1514B8E4(Vec3f *, f32 *, s16, u8, Vec3f *, f32, f32, f32,
                     u8, u8, u8, s32, u8, s16, s16, s32, u8, s32);
 void *func_151D2BA4(void *, void *, s32, u8, s32);
-extern u8 D_800A5480[];
+extern Vec3f D_800A5480;
 extern s16 D_800E0968[];
 extern s32 D_800E0990[];
 
@@ -290,7 +290,7 @@ void func_1518F8E0(void *arg0) {
                     func_15143134((f32 *)(entry + 4), (f32 *)&position, (entry[0] << 6) + *(s32 *)(source + 0x1D4));
                     effect = func_1514B8E4(&position, sizes, -1,
                         state[0x24] + func_150ADA20() % (u32)(state[0x25] + 1),
-                        (Vec3f *)D_800A5480, 0.0f, 1.0f, *(f32 *)(state + 0x50),
+                        &D_800A5480, 0.0f, 1.0f, *(f32 *)(state + 0x50),
                         0, 0x23, 0, (func_150ADA20() & 1) ? 0x13 : 0x14, 1, 1, 255, 0,
                         *((u8 *)arg0 + 0xC), *((u8 *)arg0 + 1));
                     if (effect != NULL) {

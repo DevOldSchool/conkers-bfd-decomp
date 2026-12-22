@@ -175,7 +175,7 @@ void func_15108B80(u8 *arg0) {
         }
     }
 }
-extern u8 D_800C35EA;
+extern u8 D_800C35EA[2];
 extern s32 D_800C3958;
 
 void func_15108BC0(u8 *arg0) {
@@ -188,7 +188,7 @@ void func_15108BC0(u8 *arg0) {
     temp_v0 += 0xF8;
     if (temp_v1 == 0x3E7) {
         *(f32 *)(temp_v0 + 0x10) = 226.0f;
-    } else if (D_800C35EA == 1) {
+    } else if (D_800C35EA[0] == 1) {
         u8 *entry = ((u8 (*)[0x44])D_800C3958)[temp_v1];
 
         *(f32 *)(temp_v0 + 0x10) = *(f32 *)(entry + 4);

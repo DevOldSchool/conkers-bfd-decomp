@@ -15,9 +15,9 @@ void func_1512ABF8(void);
 void func_1512D238(void);
 
 extern u8 D_800DBFF4[];
-extern u8 *D_800DC010;
+extern struct108 *D_800DC010;
 extern u8 *D_800DC020;
-extern u8 *D_800DC2B0;
+extern struct Game15AA10Queue *D_800DC2B0;
 
 void func_15005290(s32 resource, s32 mode) {
     u32 index;
@@ -30,7 +30,7 @@ void func_15005290(s32 resource, s32 mode) {
     count = D_80082FA0 + 1;
     D_800DBFF0 = (struct108 *)func_10003C40(count * 0x9A0, 1, 1, 0);
     matrix_bytes = count << 6;
-    D_800DC2B0 = (u8 *)func_10003C40(count * 0xB0, 1, 0, 0);
+    D_800DC2B0 = (struct Game15AA10Queue *)func_10003C40(count * 0xB0, 1, 0, 0);
     D_800DC2A0[0] = (u8 *)func_10003C40(matrix_bytes, 1, 1, 0);
     D_800DC2A0[1] = (u8 *)func_10003C40(matrix_bytes, 1, 1, 0);
     for (index = 0; index <= (u32)D_80082FA0; index++) {
@@ -43,7 +43,7 @@ void func_15005290(s32 resource, s32 mode) {
     func_1512ABF8();
     func_1512D238();
     D_800894B0 = 0;
-    D_800DC010 = (u8 *)func_10003C40(D_80082FA0 * 0x9A0 + 0x9A0, 1, 2, 0);
+    D_800DC010 = (struct108 *)func_10003C40(D_80082FA0 * 0x9A0 + 0x9A0, 1, 2, 0);
 }
 typedef struct Game32740View {
     u8 pad0[0x2C];
@@ -156,7 +156,7 @@ void func_1512D66C(void *);
 void func_1512D6F0(void *);
 void func_151298C0(u8 *, s32, void *);
 extern void *D_800B0DF0;
-extern u8 D_800CC2D0[];
+extern struct127 D_800CC2D0[26];
 
 void func_150054C4(u8 *view, u32 index, s16 resource, s32 mode) {
     Game32740View *state = (Game32740View *)view;
@@ -174,7 +174,7 @@ void func_150054C4(u8 *view, u32 index, s16 resource, s32 mode) {
     state->field5D4 = ((f32)D_800BE624 * 60.0f) / 216.0f;
     state->field5D8 = ((f32)D_800BE624 * 40.0f) / 216.0f;
     actorIndex = state->field23D;
-    actor = D_800CC2D0 + actorIndex * 0x32C;
+    actor = (u8 *)&D_800CC2D0[actorIndex];
     state->field2C = 1;
     state->fieldDC = 0;
     state->field3D0 = actor;
@@ -208,7 +208,7 @@ void func_150054C4(u8 *view, u32 index, s16 resource, s32 mode) {
     state->field238 = -1;
     state->field3CC = actorIndex;
     state->field368 = actorIndex;
-    actor = D_800CC2D0 + actorIndex * 0x32C;
+    actor = (u8 *)&D_800CC2D0[actorIndex];
     state->field3D0 = actor;
     state->field3D4 = *(u8 **)(actor + 0x31C);
     func_151298C0(view, resource, actor);
@@ -245,7 +245,7 @@ void func_1512523C(void *);
 void func_15125330(void *);
 void func_1512D560(void *, s32, void *);
 void func_15124B18(u8 *);
-extern u8 D_800C35EA;
+extern u8 D_800C35EA[2];
 typedef struct {
     u8 pad0[0xC];
     f32 fieldC;
@@ -284,7 +284,7 @@ void func_15005818(Game32740View *view, struct127 *actor, Vec3f *position) {
     func_1512523C(view);
     func_15123070((struct108 *)view);
     view->field5F0 |= 4;
-    if (D_800BE9F0 != 0x21 && D_800C35EA != 1) {
+    if (D_800BE9F0 != 0x21 && D_800C35EA[0] != 1) {
         func_1512D560(view, 5, NULL);
         D_800C3600.fieldC = view->unk_37C;
         func_1512D560(view, 8, &D_800C3600);

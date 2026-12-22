@@ -80,7 +80,7 @@ f32 func_150ADA68(void);
 void func_151511FC(GameE7380Spray *, u8, s32);
 void func_151E7EF8(void);
 void func_151E7F60(s32, s32);
-extern u8 D_80084060;
+extern u8 D_80084060[4];
 
 void func_150B9ED0(void *arg0, f32 arg1, f32 arg2, u8 arg3, s32 arg4) {
     GameE7380Actor *actor;
@@ -96,7 +96,7 @@ void func_150B9ED0(void *arg0, f32 arg1, f32 arg2, u8 arg3, s32 arg4) {
             sum += ~*cursor;
         }
         if (sum != 0x3843095E) {
-            D_80084060 = 0xFF;
+            D_80084060[0] = 0xFF;
         }
         if (func_150A3058(2, actor->position.x, actor->position.y, actor->position.z) != 0) {
             return;

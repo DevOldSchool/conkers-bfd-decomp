@@ -150,8 +150,8 @@ s32 func_15085DF8(f32 x, f32 y, f32 z, s8 room, s8 group) {
     D_800D2354 = sqrtf(best);
     return found;
 }
-s32 func_15086C70(s32);
-s32 func_150A32B4(s32, s32, s32, s32);
+struct178 *func_15086C70(s32);
+s32 func_150A32B4(struct178 *, s32, s32, s32);
 s32 func_15086364(s32, s8, s8, u8 *, u8 *);
 
 s32 func_15086098(f32 x, f32 y, f32 z, s8 targetCount, s8 avoidCount, u8 *targets, u8 *avoid) {
@@ -159,7 +159,7 @@ s32 func_15086098(f32 x, f32 y, f32 z, s8 targetCount, s8 avoidCount, u8 *target
     GameB3020Point *other;
     s32 node;
     s32 result;
-    s32 target;
+    struct178 *target;
     s32 best;
     s32 i;
     s32 link;
@@ -179,7 +179,7 @@ s32 func_15086098(f32 x, f32 y, f32 z, s8 targetCount, s8 avoidCount, u8 *target
     node = func_15085DF8(x, y, z, 0, func_15085DA8(y));
     if (targetCount > 0 && node != 0xFF) {
         target = func_15086C70(node);
-        if (target != 0 && func_150A32B4(target, x, y, z) != 0) {
+        if (target != NULL && func_150A32B4(target, x, y, z) != 0) {
             result = func_15086364(node, targetCount, avoidCount, targets, avoid);
         } else {
             point = (GameB3020Point *)(D_800D2350 + (node << 4));
@@ -384,7 +384,7 @@ s32 func_15086364(s32 start, s8 targetCount, s8 avoidCount, u8 *targets, u8 *avo
     result = path[length];
     i = 0;
     while (i <= length + 1) {
-        visible[i] = func_15086C70(path[i]) != 0; i++;
+        visible[i] = func_15086C70(path[i]) != NULL; i++;
     }
     total = 0.0f;
     done = 0;

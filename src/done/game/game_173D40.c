@@ -34,7 +34,7 @@ s32 func_15146890(f32 *arg0, void *arg1, s32 arg2, u8 arg3) {
 }
 s32 func_151420F8();
 u32 func_150A2AEC(u32, s32, s32 *, s32);
-extern s32 D_800CC2D0;
+extern struct127 D_800CC2D0[26];
 
 s32 func_15146970(u32 arg0, void *arg1) {
     switch (arg0) {
@@ -63,7 +63,7 @@ s32 func_15146970(u32 arg0, void *arg1) {
     case 6: {
         const s32 ids[5] = { 0x401D, 0x401E, 0x401F, 0x4020, 0x4021 };
 
-        if (func_150A2AEC(((u8 *)arg1 - (u8 *)&D_800CC2D0) / 0x32C, 5, (s32 *)ids,
+        if (func_150A2AEC(((struct127 *)arg1 - D_800CC2D0), 5, (s32 *)ids,
                           (s32)arg1) == -1) {
             return -1;
         }

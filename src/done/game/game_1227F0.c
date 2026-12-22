@@ -12,7 +12,7 @@ typedef struct Game1227F0Indices {
 
 void func_151C970C(s32, void *);
 extern Game1227F0Indices D_800A1AB0;
-extern s32 D_800D3098;
+extern struct178 *D_800D3098;
 
 void func_150F5340(void) {
     u8 var_s0;
@@ -21,7 +21,7 @@ void func_150F5340(void) {
     var_s0 = 0;
     indices = D_800A1AB0;
     for (var_s0 = 0; var_s0 < 0x11; var_s0++) {
-        func_151C970C(1, (void *)((indices.values[var_s0] * 0x34) + D_800D3098));
+        func_151C970C(1, &D_800D3098[indices.values[var_s0]]);
     }
     func_1515F170(9, 1);
 }

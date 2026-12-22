@@ -33,12 +33,6 @@ s32 func_151BEC94(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s8 *arg4) {
     *arg4 = 1;
     return arg0;
 }
-typedef struct Game1EBFD0Actor {
-    u8 pad0[0x127];
-    u8 player;
-    u8 pad128[0x204];
-} Game1EBFD0Actor;
-
 typedef struct Game1EBFD0Event {
     f32 scale;
     f32 position[3];
@@ -72,15 +66,15 @@ void func_10010F30(s32, s32, s32, s32, s32);
 void func_151BF340(u8, s32);
 void func_151BF0C8(f32 *);
 void *func_151BEEE0(f32, f32 *, s32, u8, u8, u8, s32, u8, s32);
-extern Game1EBFD0Actor D_800CC2D0[];
-extern Game1EBFD0Actor D_800D1548;
+extern struct127 D_800CC2D0[26];
+extern s32 D_800D1548;
 
 s32 func_151BECB8(Game1EBFD0Owner *arg0) {
     s32 ready;
 
     ready = 1;
     {
-        Game1EBFD0Actor *actor;
+        struct127 *actor;
         Game1EBFD0Event *event;
         f32 distance;
         f32 radius;
@@ -103,7 +97,7 @@ s32 func_151BECB8(Game1EBFD0Owner *arg0) {
                 length = func_15143E64(delta);
                 distance = length - radius;
                 if (distance < 43.0f) {
-                    func_15085710(actor->player, 3, event->value);
+                    func_15085710(actor->unk127, 3, event->value);
                     func_10010F30(0x511, 0x7D00, 0x40, 0, 0);
                     ready = 0;
                     func_151BF340(arg0->group, arg0->category);
@@ -127,7 +121,7 @@ s32 func_151BECB8(Game1EBFD0Owner *arg0) {
                 }
             }
             actor++;
-        } while (actor != &D_800D1548);
+        } while (actor != (struct127 *)&D_800D1548);
     }
     return ready;
 }

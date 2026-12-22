@@ -1,4 +1,5 @@
 #include "types.h"
+#include "PR/gbi.h"
 #include "game_functions.h"
 #include "globals.h"
 
@@ -9,7 +10,7 @@
 
 void func_151EF954(void *, f32, f32, f32, f32, f32, f32, f32);
 extern u8 *D_800BE628;
-extern u8 D_800DCC10[];
+extern Mtx D_800DCC10[4];
 
 void func_15012370(void) {
     s32 i;
@@ -19,7 +20,7 @@ void func_15012370(void) {
     if (D_80082FA0 >= 0) {
         foo = D_80096560;
         do {
-            func_151EF954((void *)((u8 *)D_800DCC10 + (i << 6)),
+            func_151EF954(&D_800DCC10[i],
                     -(((Cam180 *)D_800BE628)[i].unk4 * 0.5f),
                     (((Cam180 *)D_800BE628)[i].unk4 * 0.5f),
                     -(((Cam180 *)D_800BE628)[i].unk8 * 0.5f),

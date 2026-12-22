@@ -15,7 +15,7 @@
  * Unmatched members use generated GLOBAL_ASM placeholders below.
  */
 
-extern f32 D_800D35E0[2];
+extern f32 D_800D35E0;
 
 #pragma GLOBAL_ASM("asm/nonmatchings/game_D36C0/func_150A6210.s")
 #pragma GLOBAL_ASM("asm/nonmatchings/game_D36C0/func_150A6354.s")

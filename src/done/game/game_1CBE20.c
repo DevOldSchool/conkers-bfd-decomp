@@ -108,15 +108,14 @@ void func_1519EA78(Vec3i *arg0, u16 arg1, f32 arg2, u8 arg3,
 }
 void *func_10022EC0(void *, const void *, u32);
 void *func_1513264C(void *, s32, s32, s32, s32, u8, s32);
-extern s32 D_800A5480[3];
+extern Vec3f D_800A5480;
 
 void func_1519EB8C(f32 *arg0, u16 arg1, s16 arg2, u8 arg3, s32 arg4) {
-    typedef struct { s32 words[3]; } Copy3;
     struct {
         f32 *owner;
         f32 values[13];
-        Copy3 copy38;
-        Copy3 copy44;
+        Vec3f copy38;
+        Vec3f copy44;
         f32 field50;
         s32 field54;
         s16 field58;
@@ -152,8 +151,8 @@ void func_1519EB8C(f32 *arg0, u16 arg1, s16 arg2, u8 arg3, s32 arg4) {
     packet.values[10] = arg0[0];
     packet.values[11] = arg0[1];
     packet.values[12] = arg0[2];
-    packet.copy38 = *(Copy3 *)D_800A5480;
-    packet.copy44 = *(Copy3 *)D_800A5480;
+    packet.copy38 = D_800A5480;
+    packet.copy44 = D_800A5480;
     packet.field50 = 0.0f;
     packet.field54 = 0x980;
     packet.field58 = arg2;

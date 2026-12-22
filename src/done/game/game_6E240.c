@@ -9,9 +9,9 @@
 void func_15040D90(s32 arg0) {
 
 }
-extern s32 D_8002AAE8[];
+extern u16 *D_8002AAE8[2];
 extern u8 D_800BE9C0;
-extern s32 D_800BE9C4;
+extern u16 *D_800BE9C4;
 
 void func_15040D9C(s32 arg0) {
     s32 current;
@@ -20,13 +20,13 @@ void func_15040D9C(s32 arg0) {
     u16 *buffer;
 
     current = D_800BE9C0;
-    buffer = (u16 *)D_8002AAE8[current == 0];
+    buffer = D_8002AAE8[current == 0];
     for (y = 0; y != 8; y++) {
         for (x = 0; x != 8; x++) {
             buffer[arg0 + x + D_800BE620 * (y + 0xE1) + 0xC8] = 0xF800;
-            buffer = (u16 *)D_8002AAE8[D_800BE9C0];
+            buffer = D_8002AAE8[D_800BE9C0];
             buffer[arg0 + x + D_800BE620 * (y + 0xE1) + 0xC8] = 0xF800;
-            buffer = (u16 *)D_800BE9C4;
+            buffer = D_800BE9C4;
             buffer[arg0 + x + D_800BE620 * (y + 0xE1) + 0xC8] = 0;
         }
     }
@@ -39,9 +39,9 @@ void func_15040FCC(s32 arg0) {
     u16 *second;
     u16 *third;
 
-    first = (u16 *)D_8002AAE8[!D_800BE9C0];
-    second = (u16 *)D_8002AAE8[D_800BE9C0];
-    third = (u16 *)D_800BE9C4;
+    first = D_8002AAE8[!D_800BE9C0];
+    second = D_8002AAE8[D_800BE9C0];
+    third = D_800BE9C4;
     y = 0;
     for (x = 0; x < 8; x++) {
         s32 index = arg0 + x + D_800BE620 * (y + 0xE1) + 0xC8;

@@ -43,47 +43,14 @@ typedef struct Game68C70Target {
     f32 field_754;
 } Game68C70Target;
 
-typedef struct Game68C70Actor {
-    u8 pad0[4];
-    u8 field_4;
-    u8 pad5[0xF];
-    f32 field_14;
-    u8 pad18[4];
-    f32 field_1C;
-    u8 pad20[8];
-    f32 field_28;
-    u8 pad2C[0x10];
-    f32 field_3C;
-    f32 field_40;
-    u8 pad44[0x32];
-    u16 field_76;
-    u8 pad78[0xC];
-    u16 field_84;
-    u8 pad86[0x32];
-    f32 field_B8;
-    u8 padBC[8];
-    f32 field_C4;
-    u8 padC8[0x84];
-    f32 field_14C;
-    f32 field_150;
-    u8 pad154[0x80];
-    Game68C70Joint *joints;
-    u8 pad1D8[0x125];
-    u8 field_2FD;
-    u8 pad2FE[0x1A];
-    Game68C70Target *field_318;
-    Game68C70Nested *field_31C;
-    u8 pad320[0xC];
-} Game68C70Actor;
-
 void *func_10003C40(s32, s32, s32, s32);
 void func_100226F0(void *, s32);
 
-void func_1503B7C0(Game68C70Actor *arg0) {
-    arg0->field_31C->field_11C = func_10003C40(0x50, 1, 0, 0);
-    func_100226F0(arg0->field_31C->field_11C, 0x50);
-    arg0->field_31C->field_11C->field_44 = 30.0f;
-    arg0->field_31C->field_11C->field_4C = (s16)(func_150ADA20() % 30U);
+void func_1503B7C0(struct127 *arg0) {
+    ((Game68C70Nested *)arg0->unk31C)->field_11C = func_10003C40(0x50, 1, 0, 0);
+    func_100226F0(((Game68C70Nested *)arg0->unk31C)->field_11C, 0x50);
+    ((Game68C70Nested *)arg0->unk31C)->field_11C->field_44 = 30.0f;
+    ((Game68C70Nested *)arg0->unk31C)->field_11C->field_4C = (s16)(func_150ADA20() % 30U);
 }
 
 typedef struct Game68C70Status {
@@ -133,9 +100,9 @@ f32 func_15048360(f32);
 f32 func_150484A0(f32, f32);
 f32 func_15048A70(f32, f32);
 void func_1503CB98(s32 arg0, s32 arg1, f32 arg2, Game68C70Leaf *arg3);
-extern u8 D_800C35EA;
+extern u8 D_800C35EA[2];
 extern s32 D_800DBFF4;
-extern Game68C70Actor D_800CC2D0[];
+extern struct127 D_800CC2D0[26];
 f32 fabsf(f32);
 #pragma intrinsic(fabsf)
 f32 sqrtf(f32);
@@ -143,7 +110,7 @@ f32 sqrtf(f32);
 
 // Moves a character's five-point chain (joints 24 to 27): bob, steering, sway, then one constrained update per point.
 void func_1503B9BC(s32 arg0) {
-    Game68C70Actor *actor;
+    struct127 *actor;
     s32 i;
     s32 j;
     f32 dir[3];
@@ -186,14 +153,14 @@ void func_1503B9BC(s32 arg0) {
     actor = &D_800CC2D0[arg0];
     steered = 0;
     first = 24;
-    if (actor->field_31C != NULL) {
-        if (actor->field_31C->field_11C == NULL) {
+    if (actor->unk31C != NULL) {
+        if (((Game68C70Nested *)actor->unk31C)->field_11C == NULL) {
             func_1503B7C0(actor);
         }
-        leaf = actor->field_31C->field_11C;
+        leaf = ((Game68C70Nested *)actor->unk31C)->field_11C;
         state = func_1503B95C(arg0, leaf);
         mask = 1 << arg0;
-        if (actor->joints == NULL) {
+        if (actor->unk1D4 == NULL) {
             D_800C4000 |= mask;
             return;
         }
@@ -203,7 +170,7 @@ void func_1503B9BC(s32 arg0) {
         } else {
             reset = 0;
         }
-        if (D_800DBFF4 != 0 || actor->field_2FD != 0) {
+        if (D_800DBFF4 != 0 || actor->unk_2FD != 0) {
             reset = 1;
         }
         if (reset) {
@@ -223,25 +190,25 @@ void func_1503B9BC(s32 arg0) {
                 leaf->field_4E = 0;
             }
         }
-        mtx = actor->joints;
+        mtx = (Game68C70Joint *)actor->unk1D4;
         D_800C4008[0] = mtx->m[3][0];
         D_800C4008[1] = mtx->m[3][1];
         D_800C4008[2] = mtx->m[3][2];
         if (state == 0) {
             for (k = first; k < 28; k++) {
                 offset = k * sizeof(Game68C70Joint);
-                mtx = (Game68C70Joint *)((u8 *)actor->joints + offset);
+                mtx = (Game68C70Joint *)((u8 *)actor->unk1D4 + offset);
                 leaf->points[k - first][0] = mtx->m[3][0];
                 leaf->points[k - first][1] = mtx->m[3][1];
                 leaf->points[k - first][2] = mtx->m[3][2];
             }
             return;
         }
-        mtx = &actor->joints[24];
+        mtx = &((Game68C70Joint *)actor->unk1D4)[24];
         leaf->points[0][0] = mtx->m[3][0];
         leaf->points[0][1] = mtx->m[3][1];
         leaf->points[0][2] = mtx->m[3][2];
-        if (actor->field_4 == 0x80 || actor->field_4 == 0xB0) {
+        if (actor->id == 0x80 || actor->id == 0xB0) {
             lengths = D_80098700;
         } else {
             lengths = D_800986F0;
@@ -251,9 +218,9 @@ void func_1503B9BC(s32 arg0) {
             offsets[j][1] = 0.0f;
             offsets[j][2] = 0.0f;
         }
-        x = actor->field_3C;
+        x = actor->xz_velocity;
         x = (x < 0.0f) ? 0.0f : ((x > 60.0f) ? 60.0f : x);
-        if (actor->field_28 > 3.0f) {
+        if (actor->unk28 > 3.0f) {
             x *= 0.5f;
         }
         bob = func_15047D60(leaf->field_3C * 0.017453292f) * x;
@@ -270,16 +237,16 @@ void func_1503B9BC(s32 arg0) {
         z = func_15047D60((leaf->field_3C + 180.0f) * 0.017453292f) * x;
         offsets[0][1] += bob;
         offsets[4][1] += z;
-        target = actor->field_318;
+        target = (Game68C70Target *)actor->camera;
         if (target != NULL && target->field_2C == 0x100 && target->field_388 > -17.0f) {
             snapped = 0;
-            angle = func_150484A0((target->field_2F8 + target->field_74C) - actor->field_14,
-                                  (target->field_300 + target->field_754) - actor->field_1C) * 57.295776f + 90.0f;
+            angle = func_150484A0((target->field_2F8 + target->field_74C) - actor->x_position,
+                                  (target->field_300 + target->field_754) - actor->z_position) * 57.295776f + 90.0f;
             wrapped = angle;
             if (angle >= 360.0f) {
                 wrapped = angle - 360.0f;
             }
-            diff = func_15048A70(actor->field_76 * 0.005493164f, wrapped);
+            diff = func_15048A70(actor->unk76 * 0.005493164f, wrapped);
             error = fabsf(diff);
             if (error < 90.0f) {
                 if (error < 0.5f) {
@@ -305,30 +272,30 @@ void func_1503B9BC(s32 arg0) {
                 steered = 1;
             }
         }
-        heading = actor->field_40 * 0.017453292f;
-        if (actor->field_84 == 0x122 || actor->field_84 == 0x128 || actor->field_84 == 0x129 || actor->field_84 == 0x12A) {
+        heading = actor->unk40 * 0.017453292f;
+        if (actor->unk84.uh == 0x122 || actor->unk84.uh == 0x128 || actor->unk84.uh == 0x129 || actor->unk84.uh == 0x12A) {
             heading -= 0.7853982f;
         }
         sinH = func_15047D60(heading);
         cosH = func_15047C00(heading);
-        anim = D_800CC2D0[arg0].field_84;
+        anim = D_800CC2D0[arg0].unk84.uh;
         if (anim == 0x24 || anim == 0x22 || anim == 0xD1) {
             D_800C4008[1] = leaf->points[0][1];
-            if (actor->field_B8 > 0.0f) {
+            if (actor->unkB8 > 0.0f) {
                 D_800C4008[0] = leaf->points[0][0] + sinH;
                 D_800C4008[2] = leaf->points[0][2] + cosH;
             }
             offsets[0][1] -= bob;
             offsets[1][1] += bob;
-        } else if (actor->field_28 < 0.5f) {
-            x = actor->field_3C;
+        } else if (actor->unk28 < 0.5f) {
+            x = actor->xz_velocity;
             x = (x < 0.0f) ? 0.0f : ((x > 30.0f) ? 30.0f : x);
             amount = 60.0f - 2.0f * x;
-            if (D_800C35EA == 1 && D_800C3C9D < 100) {
+            if (D_800C35EA[0] == 1 && D_800C3C9D < 100) {
                 amount *= D_800C3C9D;
                 amount *= 0.01f;
             }
-            if (actor->field_4 == 0x80 || actor->field_4 == 0xB0) {
+            if (actor->id == 0x80 || actor->id == 0xB0) {
                 table = D_80098768;
             } else if (anim == 0x1B || anim == 0x18B) {
                 table = D_80098754;
@@ -339,7 +306,7 @@ void func_1503B9BC(s32 arg0) {
             } else {
                 table = D_80098740;
             }
-            if (actor->field_31C->field_78 == 0x3B && target != NULL && target->field_2C == 0x100 && target->field_388 > -17.0f) {
+            if (actor->unk31C->unk78 == 0x3B && target != NULL && target->field_2C == 0x100 && target->field_388 > -17.0f) {
                 amount = 0;
             }
             offsets[0][1] += amount * table[0];
@@ -402,9 +369,9 @@ void func_1503B9BC(s32 arg0) {
             // (0x1503BDF8, 0x1503C244), then this segment x (0x1503C74C), all in $f22. The register fits one shared
             // local but does not prove it; the speed in heading instead scores 420, a separate local 5084 (frame 0x158,
             // not 0x150).
-            x = leaf->points[i][0] + offsets[i][0] * actor->field_14C;
-            y = leaf->points[i][1] + offsets[i][1] * actor->field_150;
-            z = leaf->points[i][2] + offsets[i][2] * actor->field_14C;
+            x = leaf->points[i][0] + offsets[i][0] * actor->xz_scale;
+            y = leaf->points[i][1] + offsets[i][1] * actor->y_scale;
+            z = leaf->points[i][2] + offsets[i][2] * actor->xz_scale;
             if (i == 0) {
                 x -= D_800C4008[0];
                 y -= D_800C4008[1];
@@ -418,9 +385,9 @@ void func_1503B9BC(s32 arg0) {
             x *= inv;
             y *= inv;
             z *= inv;
-            goal[0] = leaf->points[i][0] + lengths[i] * x * actor->field_14C;
-            goal[1] = leaf->points[i][1] + lengths[i] * y * actor->field_150;
-            goal[2] = leaf->points[i][2] + lengths[i] * z * actor->field_14C;
+            goal[0] = leaf->points[i][0] + lengths[i] * x * actor->xz_scale;
+            goal[1] = leaf->points[i][1] + lengths[i] * y * actor->y_scale;
+            goal[2] = leaf->points[i][2] + lengths[i] * z * actor->xz_scale;
             if (D_800BEAC0 == 0 && D_800BEA0C == 0) {
                 delta = goal[0] - leaf->points[j][0];
                 if (!reset) {
@@ -467,9 +434,9 @@ void func_1503B9BC(s32 arg0) {
             dir[0] *= inv;
             dir[1] *= inv;
             dir[2] *= inv;
-            leaf->points[j][0] = leaf->points[i][0] + dir[0] * lengths[i] * actor->field_14C;
-            leaf->points[j][1] = leaf->points[i][1] + dir[1] * lengths[i] * actor->field_150;
-            leaf->points[j][2] = leaf->points[i][2] + dir[2] * lengths[i] * actor->field_14C;
+            leaf->points[j][0] = leaf->points[i][0] + dir[0] * lengths[i] * actor->xz_scale;
+            leaf->points[j][1] = leaf->points[i][1] + dir[1] * lengths[i] * actor->y_scale;
+            leaf->points[j][2] = leaf->points[i][2] + dir[2] * lengths[i] * actor->xz_scale;
         }
         func_1503CB98(arg0, state, blend, leaf);
     }
@@ -482,7 +449,7 @@ void func_1503CB98(s32 arg0, s32 mode, f32 blend, Game68C70Leaf *chain) {
     f32 length;
     f32 normal[3];
     f32 x, y, z, nextX, nextY, nextZ;
-    Game68C70Actor *body;
+    struct127 *body;
     f32 inverse;
     f32 scale;
     Game68C70Joint *bones;
@@ -498,13 +465,13 @@ void func_1503CB98(s32 arg0, s32 mode, f32 blend, Game68C70Leaf *chain) {
     s32 offset;
 
     body = &D_800CC2D0[arg0];
-    func_150A9B0C(matrix.m[0], body->field_B8, body->field_40, body->field_C4, 1.0f, 1.0f, 1.0f);
+    func_150A9B0C(matrix.m[0], body->unkB8, body->unk40, body->unkC4, 1.0f, 1.0f, 1.0f);
     offset = 24 * sizeof(Game68C70Joint);
     joint = 0;
     i = 0;
     do {
-        bone = (Game68C70Joint *)((u8 *)body->joints + offset);
-        bones = body->joints;
+        bone = (Game68C70Joint *)((u8 *)body->unk1D4 + offset);
+        bones = (Game68C70Joint *)body->unk1D4;
         if (joint == 0) {
             prev = &matrix;
         } else {
@@ -555,8 +522,8 @@ void func_1503CB98(s32 arg0, s32 mode, f32 blend, Game68C70Leaf *chain) {
             x += 1.0f;
         }
         func_150440A0(bone, x, y, z, nextX, nextY, nextZ, normal[0], normal[1], normal[2]);
-        scale = body->field_14C;
-        func_15043EC8(bone, scale, body->field_150, scale, x, y, z);
+        scale = body->xz_scale;
+        func_15043EC8(bone, scale, body->y_scale, scale, x, y, z);
         offset += sizeof(Game68C70Joint);
         joint++;
         i++;

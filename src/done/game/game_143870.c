@@ -37,7 +37,7 @@ s32 func_10010F88(s32, u16, s32, s32, s32, s32, s32, s32, s32, s32);
 s32 func_15116888(s32, s32, s32, void *);
 void func_100111C8(u16);
 void func_1511515C(void *);
-extern u8 D_800CC2D0[];
+extern struct127 D_800CC2D0[26];
 f32 fabsf(f32);
 #pragma intrinsic(fabsf)
 

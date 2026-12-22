@@ -503,7 +503,7 @@ void func_1515E278(s32, s32, s32, s32, u8 *, u32, s32);
 extern u8 D_800D9E21;
 
 
-extern Game18A8F0Light *D_800D9E28[];
+extern struct Game18A8F0Light *D_800D9E28[14];
 
 void func_1515E888(s32 arg0, s32 x, s32 y, s32 z, s32 mode,
                    u8 *color, u32 flags, s32 options) {
@@ -557,54 +557,32 @@ void func_1515E888(s32 arg0, s32 x, s32 y, s32 z, s32 mode,
     color[2] = value;
 }
 
-typedef struct Game18A8F0SearchActor {
-    u8 pad0[0x14];
-    f32 x;
-    f32 y;
-    f32 z;
-    u8 pad20[0xC];
-    f32 field_2C;
-    f32 field_30;
-    f32 field_34;
-    u8 pad38[0x148];
-    f32 field_180;
-    u8 pad184[0x1A8];
-} Game18A8F0SearchActor;
-
-typedef struct Game18A8F0SearchEntry {
-    u8 pad0[0x14];
-    u8 field_14;
-    u8 field_15;
-    u8 pad16[2];
-    u32 flags_18;
-} Game18A8F0SearchEntry;
-
 typedef struct Game18A8F0SearchNode {
     struct Game18A8F0SearchNode *next;
-    Game18A8F0SearchEntry *entry;
+    struct178 *entry;
 } Game18A8F0SearchNode;
 
-s32 func_150A1DA0(Game18A8F0SearchActor *, Game18A8F0SearchEntry *, s32);
+s32 func_150A1DA0(struct127 *, struct178 *, s32);
 
 Game18A8F0ColorResult *func_1515EB84(s32 arg0, s32 arg1, s32 arg2, s32 arg3,
                                      Game18A8F0SearchNode *arg4) {
-    Game18A8F0SearchActor actor;
-    Game18A8F0SearchEntry *entry;
+    struct127 actor;
+    struct178 *entry;
 
-    actor.x = (f32)arg0;
-    actor.y = (f32)arg1;
-    actor.field_180 = (f32)arg1;
-    actor.field_30 = (f32)arg1;
-    actor.field_2C = (f32)arg0;
-    actor.z = (f32)arg2;
-    actor.field_34 = (f32)arg2;
+    actor.x_position = (f32)arg0;
+    actor.y_position = (f32)arg1;
+    actor.unk180 = (f32)arg1;
+    actor.old_y_position = (f32)arg1;
+    actor.old_x_position = (f32)arg0;
+    actor.z_position = (f32)arg2;
+    actor.old_z_position = (f32)arg2;
     if (arg4 != 0) {
         do {
             entry = arg4->entry;
-            if ((entry->field_14 == 0) &&
-                ((arg3 == 0) || (((entry->flags_18 >> 24) & arg3) != 0)) &&
-                (((entry->field_15 >> 2) == 0x18) ||
-                 ((entry->flags_18 >> 31) == 0)) &&
+            if ((entry->unk_14 == 0) &&
+                ((arg3 == 0) || (((entry->unk_18.w >> 24) & arg3) != 0)) &&
+                (((entry->unk_15 >> 2) == 0x18) ||
+                 ((entry->unk_18.w >> 31) == 0)) &&
                 (func_150A1DA0(&actor, entry, 0) == 0)) {
                 return (Game18A8F0ColorResult *)arg4->entry;
             }
@@ -938,23 +916,17 @@ void func_1515FB70(Game18A8F0State *arg0, Game18A8F0Selection *arg1) {
 void func_1515FB94(void *arg0, s32 arg1) {
     func_1505D024(arg0, 0x6002D, *(u16 *)((u8 *)arg0 + 0x7A), -1);
 }
-typedef struct Game18A8F0Actor {
-    u8 pad0[0x7A];
-    u16 field_7A;
-    u8 pad7C[0x2B0];
-} Game18A8F0Actor;
-
 typedef struct Game18A8F0LookupResult {
     u8 pad0[0x98];
-    Game18A8F0Actor *actor_98;
+    struct127 *actor_98;
 } Game18A8F0LookupResult;
 
 Game18A8F0LookupResult *func_15105C24(s32);
-extern Game18A8F0Actor D_800CC2D0[];
+extern struct127 D_800CC2D0[26];
 
-void func_1515FBC4(Game18A8F0Actor *arg0, s32 arg1) {
+void func_1515FBC4(struct127 *arg0, s32 arg1) {
     Game18A8F0LookupResult *result;
-    Game18A8F0Actor *actor = 0;
+    struct127 *actor = 0;
     s32 actor_index;
 
     result = func_15105C24(arg1);
@@ -966,7 +938,7 @@ void func_1515FBC4(Game18A8F0Actor *arg0, s32 arg1) {
     } else {
         actor_index = -1;
     }
-    func_1505D024(arg0, 0x6002E, arg0->field_7A, actor_index);
+    func_1505D024(arg0, 0x6002E, arg0->unk7A, actor_index);
 }
 s32 func_1505D024(void *arg0, s32 arg1, u16 arg2, s32 arg3);
 

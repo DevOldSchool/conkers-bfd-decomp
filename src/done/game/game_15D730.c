@@ -260,7 +260,7 @@ s32 func_15142E24(s32, s32, s32, s32, s32, s32, s32, u8, s32, u8 *, s32);
 Gfx *func_15142FBC(Gfx *, s32, s32, u8 *);
 extern s32 (*D_80089804[])(Game15D730Particle *, s16);
 extern Game15D730TextureInfo D_80090B60[];
-extern s32 D_800A4AC8[][2];
+extern s32 D_800A4AC8[28][2];
 extern u8 D_800BE9C0;
 extern u32 D_800D2C9C;
 
@@ -807,9 +807,9 @@ typedef struct Game131EE4Spawn {
     f32 resizeRate;
     f32 width;
     f32 height;
-    Game15D730Args position;
-    Game15D730Args offset;
-    Game15D730Args velocity;
+    Vec3f position;
+    Vec3f offset;
+    Vec3f velocity;
     f32 acceleration;
     s32 behavior;
     s32 attachment;
@@ -835,7 +835,7 @@ typedef struct Game131EE4Fade {
 
 f32 func_150ADA68(void);
 extern f32 D_800A3850;
-extern Game15D730Args D_800A5480;
+extern Vec3f D_800A5480;
 
 void *func_15131EE4(void *arg0, f32 arg1, u8 arg2, s32 arg3) {
     Game131EE4Spawn spawn;
@@ -864,7 +864,7 @@ void *func_15131EE4(void *arg0, f32 arg1, u8 arg2, s32 arg3) {
     spawn.primaryG = 0xFF;
     spawn.primaryB = 0xFF;
     spawn.intensity = 0xFF;
-    spawn.position = *(Game15D730Args *)arg0;
+    spawn.position = *(Vec3f *)arg0;
     spawn.offset = D_800A5480;
     spawn.fadeStart = 1;
     spawn.fadeRate = 0xFF;

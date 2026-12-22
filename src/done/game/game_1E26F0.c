@@ -70,7 +70,7 @@ f32 sqrtf(f32);
 extern u8 D_8008FB80;
 extern u8 D_8008FB84;
 extern u8 D_80090F68[];
-extern s32 D_800A4AC8[][2];
+extern s32 D_800A4AC8[28][2];
 extern f32 D_800AA400[];
 extern f32 D_800AA40C[];
 extern u8 D_800BE9C0;

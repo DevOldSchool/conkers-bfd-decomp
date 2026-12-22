@@ -1,4 +1,5 @@
 #include "types.h"
+#include <PR/os_message.h>
 #include "globals.h"
 
 /*
@@ -29,18 +30,18 @@ void func_151DD970(void);
 void func_151E50C8(void);
 void func_151EEFF0(void);
 
-extern u8 D_800BEA10[];
-extern s16 D_800BEA68[];
+extern OSMesgQueue D_800BEA10;
+extern s16 D_800BEA68[2][16];
 extern s32 D_800D2C28;
 
 void func_15007830(void) {
     func_15007A20();
     D_800D2C28 = 0;
-    func_10023790(D_800BEA10, D_800BEA28, 0x10);
-    D_800BEA68[0] = 2;
-    D_800BEA68[16] = 2;
+    func_10023790(&D_800BEA10, D_800BEA28, 0x10);
+    D_800BEA68[0][0] = 2;
+    D_800BEA68[1][0] = 2;
     D_800BE617 = 0;
-    func_100050A0(D_800BEA10);
+    func_100050A0(&D_800BEA10);
     func_15003570();
     D_800BEAAB = 0;
     func_10008180();

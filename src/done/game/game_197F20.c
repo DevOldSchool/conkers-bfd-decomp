@@ -71,9 +71,9 @@ typedef struct Game197F20Camera {
 } Game197F20Camera;
 
 extern struct108 *D_800DBFF0;
-extern u8 D_800C35EA;
+extern u8 D_800C35EA[2];
 extern f32 D_800BE9A4;
-extern u16 D_800BE710;
+extern u16 D_800BE710[4];
 void func_150428D4(void *, s32 *, s32 *, s32 *);
 s32 func_151F2CDC(void);
 u8 *func_1516C878(void *arg0, s32 arg1, s16 arg2);
@@ -92,7 +92,7 @@ void func_1516AA70(Game197F20Camera *arg0) {
     player = D_800DBFF0;
     instant = arg0->config->flags & 0x400;
 
-    if (arg0->config->unk_2B != 0 && D_800C35EA != 1) {
+    if (arg0->config->unk_2B != 0 && D_800C35EA[0] != 1) {
         arg0->config->count = 0;
         func_1516972C(arg0);
         return;
@@ -241,16 +241,16 @@ void func_1516AA70(Game197F20Camera *arg0) {
         if (((u16)arg0->config->flags & 0x10) && arg0->unk_14 == 0) {
             if (!(arg0->config->flags & 0x20) || func_151F2CDC() == 0) {
                 if ((arg0->config->flags & 0x80) && arg0->unk_20 + 1 == arg0->config->count) {
-                    if (D_800BE710 & 0x4000) {
+                    if (D_800BE710[0] & 0x4000) {
                         arg0->unk_20 = -1;
                         advance = 1;
                         D_800D1994 = 0;
-                    } else if (D_800BE710 & 0x8000) {
+                    } else if (D_800BE710[0] & 0x8000) {
                         advance = 1;
                     }
-                } else if (D_800BE710 & 0x8000) {
+                } else if (D_800BE710[0] & 0x8000) {
                     advance = 1;
-                } else if (!(arg0->config->flags & 0x40) && (D_800BE710 & 0x4000)) {
+                } else if (!(arg0->config->flags & 0x40) && (D_800BE710[0] & 0x4000)) {
                     advance = 1;
                     arg0->unk_20 = arg0->config->count;
                 }
@@ -310,9 +310,9 @@ s32 func_15095A48(s32, void *, f32, f32);
 Gfx *func_1516C934(Gfx *, Game197F20Camera *, u8, u8, u8, u8);
 f32 func_15047C00(f32);
 f32 func_15047D60(f32);
-extern s32 D_800A4AC8[][2];
+extern s32 D_800A4AC8[28][2];
 extern u8 D_800BE9C0;
-extern u8 *D_800BE9C8[];
+extern Gfx *D_800BE9C8[2];
 
 Gfx *func_1516B6BC(Gfx *arg0, Game197F20Camera *arg1, s16 arg2) {
     Game197F20Sprite sprite;
@@ -379,7 +379,7 @@ Gfx *func_1516B6BC(Gfx *arg0, Game197F20Camera *arg1, s16 arg2) {
     } else {
         sprite.flip &= ~1;
     }
-    full = (D_800BEBA4 < ((s32)((u8 *)arg0 - D_800BE9C8[D_800BE9C0]) >> 3)) ? 1 : 0;
+    full = (D_800BEBA4 < arg0 - D_800BE9C8[D_800BE9C0]) ? 1 : 0;
     if (full != 0) {
         return original;
     }
@@ -417,7 +417,7 @@ Gfx *func_1516B6BC(Gfx *arg0, Game197F20Camera *arg1, s16 arg2) {
             }
         }
     }
-    full = (D_800BEBA4 < ((s32)((u8 *)arg0 - D_800BE9C8[D_800BE9C0]) >> 3)) ? 1 : 0;
+    full = (D_800BEBA4 < arg0 - D_800BE9C8[D_800BE9C0]) ? 1 : 0;
     if (full != 0) {
         return original;
     }
@@ -491,14 +491,14 @@ Gfx *func_1516B6BC(Gfx *arg0, Game197F20Camera *arg1, s16 arg2) {
         arg0 = (Gfx *)func_15094F70((s32)arg0, D_8009055C, 0, &sprite, 0, 0, 0, 2, 3);
     }
     arg0 = (Gfx *)func_15095A48((s32)arg0, &sprite, (s32)arg1->drawX, (s32)arg1->drawY);
-    full = (D_800BEBA4 < ((s32)((u8 *)arg0 - D_800BE9C8[D_800BE9C0]) >> 3)) ? 1 : 0;
+    full = (D_800BEBA4 < arg0 - D_800BE9C8[D_800BE9C0]) ? 1 : 0;
     if (full != 0) {
         return original;
     }
     return func_1516C934(arg0, arg1, 0, 0, 0, (arg1->unk_1A * scale) >> 8);
 }
-extern s32 D_800DD254;
-extern s32 D_800DD258;
+extern struct Game197C20BankEntry *D_800DD254;
+extern struct Game197C20BankEntry *D_800DD258;
 
 u8 *func_1516C878(void *arg0, s32 arg1, s16 arg2) {
     s32 count;
@@ -573,7 +573,7 @@ Gfx *func_1516C934(Gfx *arg0, Game197F20Camera *arg1, u8 arg2, u8 arg3, u8 arg4,
             index++;
         }
         do {
-            if ((D_800BEBA4 < ((s32)((u8 *)arg0 - D_800BE9C8[D_800BE9C0]) >> 3)) ? 1 : 0) {
+            if ((D_800BEBA4 < arg0 - D_800BE9C8[D_800BE9C0]) ? 1 : 0) {
                 return original;
             }
             // RULE-EXCEPTION: interchangeable, 0x1516CA4C adds the index first (addu $a0,$s3,$v1);
@@ -622,12 +622,7 @@ Gfx *func_1516C934(Gfx *arg0, Game197F20Camera *arg1, u8 arg2, u8 arg3, u8 arg4,
         return arg0;
     }
 }
-typedef struct Game197F20Heading {
-    f32 value;
-    u8 pad4[0x328];
-} Game197F20Heading;
-
-extern Game197F20Heading D_800CC310[];
+extern f32 D_800CC310;
 void func_1501A764(s16, f32, f32, f32, f32 *, f32 *, f32 *);
 void func_1516D0CC(Game197F20Camera *, f32 *, f32 *, f32 *);
 f32 func_15047C00(f32);
@@ -662,7 +657,7 @@ void func_1516CC58(Game197F20Camera *arg0) {
         if (arg0->initialised == 0) {
             arg0->baseX = x;
             arg0->baseY = y;
-            arg0->yaw = D_800CC310[arg0->config->index9].value - D_800DBFF0->unk37C - 180.0f;
+            arg0->yaw = *(f32 *)((u8 *)&D_800CC310 + arg0->config->index9 * 0x32C) - D_800DBFF0->unk37C - 180.0f;
             arg0->initialised = 1;
         }
         value = arg0->yaw;

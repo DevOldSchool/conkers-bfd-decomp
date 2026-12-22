@@ -10,8 +10,8 @@
 
 /* Raw 1502B7F0 consumes count-selected word varargs and returns its size word. */
 s32 func_1502B7F0(s32 *, s32, ...);
-extern u16 D_800BE598[];
-extern s32 D_800BE5A8[];
+extern u16 D_800BE598[8];
+extern s32 *D_800BE5A8[];
 typedef struct Game43D00Slot {
     u8 pad0[2];
     u8 inactive;
@@ -39,11 +39,11 @@ void func_15016850(void) {
     s32 i;
     s32 j;
     s32 found;
-    s32 size;
+    s32 *table;
     s32 id;
 
     D_800BE590 = 0;
-    size = 0;
+    table = NULL;
     for (i = 0; i < D_800D2100; i++) {
         id = D_800D20FC[i].kind;
         found = 0;
@@ -57,10 +57,10 @@ void func_15016850(void) {
             continue;
         }
         if (id < 0xBB) {
-            func_1502B7F0(&size, 2, 0x12, id);
+            func_1502B7F0((s32 *)&table, 2, 0x12, id);
         }
-        if (size != 0) {
-            D_800BE5A8[D_800BE590] = size;
+        if (table != NULL) {
+            D_800BE5A8[D_800BE590] = table;
             D_800BE598[D_800BE590] = id;
             D_800BE590++;
         }
@@ -79,7 +79,7 @@ s32 func_15083DA0(void);
 void func_1508295C(s32, s32, s32);
 void func_15172CA8(s32);
 extern s32 D_800D1548;
-extern struct127 D_800CC2D0[];
+extern struct127 D_800CC2D0[26];
 
 void func_150169A0(s32 arg0) {
     s32 j;

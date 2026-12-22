@@ -145,7 +145,7 @@ void func_1512A390(Game1512A390Camera *arg0) {
     if (!(arg0->unk_84 & 0x10)) {
         if (arg0->unk_3D0->unk_102 == 0 && D_800C3671 == 0 && arg0->unk_92C == 0 &&
             arg0->unk_3D0->unk_17C < arg0->unk_35C) {
-            func_15128774((struct CameraCameraTargetState *)arg0, (struct CameraCameraTarget *)arg0->unk_3D0);
+            func_15128774((struct CameraCameraTargetState *)arg0, (struct127 *)arg0->unk_3D0);
         }
     }
     if (arg0->unk_35C == -10000.0f) {
@@ -488,13 +488,8 @@ void func_1512B100(void *arg0) {
         *(s16 *)(base + 0x5FE) = 0x3C;
     }
 }
-typedef struct Game157840DepthEncoding {
-    s32 shift;
-    s32 base;
-} Game157840DepthEncoding;
-
 s32 func_1512B630(void *, u8 *, s32, s32, s32, s32);
-extern Game157840DepthEncoding D_80089630[];
+extern DepthEncoding D_80089630[8];
 
 void func_1512B1B8(Game157840Owner *arg0, s32 arg1, s32 arg2, s32 arg3) {
     s16 radius;
@@ -517,7 +512,7 @@ void func_1512B1B8(Game157840Owner *arg0, s32 arg1, s32 arg2, s32 arg3) {
         if (D_800BE628[arg0->unk_23D].left < (f32)(arg1 - index)) {
             packed = arg0->unk_8BC[arg1 - index];
             {
-                Game157840DepthEncoding *entry = &D_80089630[packed >> 13];
+                DepthEncoding *entry = &D_80089630[packed >> 13];
 
                 depths[radius - index] = arg3 - ((u32)(entry->base + (((packed >> 2) & 0x7FF) << entry->shift)) >> 3);
                 hit = func_1512B630(arg0, &D_800DC0C0[arg0->unk_23D].slots[0].state, depths[radius - index], index,
@@ -532,7 +527,7 @@ void func_1512B1B8(Game157840Owner *arg0, s32 arg1, s32 arg2, s32 arg3) {
         if ((f32)(arg1 + index) < D_800BE628[arg0->unk_23D].right) {
             packed = arg0->unk_8BC[arg1 + index];
             {
-                Game157840DepthEncoding *entry = &D_80089630[packed >> 13];
+                DepthEncoding *entry = &D_80089630[packed >> 13];
 
                 depths[index + radius] = arg3 - ((u32)(entry->base + (((packed >> 2) & 0x7FF) << entry->shift)) >> 3);
                 hit = func_1512B630(arg0, &D_800DC0C0[arg0->unk_23D].slots[1].state, depths[index + radius], index,

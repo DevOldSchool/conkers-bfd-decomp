@@ -1,5 +1,6 @@
 #include "types.h"
 #include "globals.h"
+#include <PR/gbi.h>
 
 /*
  * Reviewed source unit: src/game/game_30E90.c
@@ -151,11 +152,11 @@ typedef struct Game30E90ModelEntry {
 } Game30E90ModelEntry;
 
 extern s32 D_800DBEF4;
-extern s32 D_800DBEF8;
-extern s32 D_800DBEFC;
-extern s32 D_800DBED0[4];
-extern s32 D_800DBEE0;
-extern s32 D_800DBEE4;
+extern Vtx **D_800DBEF8;
+extern u8 *D_800DBEFC;
+extern u8 *D_800DBED0[4];
+extern u8 *D_800DBEE0;
+extern u8 *D_800DBEE4;
 extern Game30E90Callback D_80088C90[];
 extern Game30E90Type D_800A26C0[];
 extern Game30E90ModelEntry *D_800B0E50;
@@ -409,12 +410,12 @@ void func_150039E0(s32 arg0, s32 arg1) {
             }
         }
     }
-    D_800DBEE0 = func_10003C40(D_800DBEF0 * 0x40, 1, 2, 0);
-    D_800DBEE4 = func_10003C40(D_800DBEF0 * 0x40, 1, 2, 0);
-    D_800DBEF8 = func_10003C40(D_800DBEF0 * 4, 1, 0, 0);
-    D_800DBEFC = func_10003C40(D_800DBEF0, 1, 0, 0);
+    D_800DBEE0 = (u8 *)func_10003C40(D_800DBEF0 * 0x40, 1, 2, 0);
+    D_800DBEE4 = (u8 *)func_10003C40(D_800DBEF0 * 0x40, 1, 2, 0);
+    D_800DBEF8 = (Vtx **)func_10003C40(D_800DBEF0 * 4, 1, 0, 0);
+    D_800DBEFC = (u8 *)func_10003C40(D_800DBEF0, 1, 0, 0);
     for (index = 0; index < 4; index++) {
-        D_800DBED0[index] = func_10003C40(D_800DBEF0 * 4, 1, 0, 0);
+        D_800DBED0[index] = (u8 *)func_10003C40(D_800DBEF0 * 4, 1, 0, 0);
     }
     D_800DBF94 = (s32 *)func_10003C40(D_800DBEF0 * 4, 1, 0, 0);
     for (index = 0; index < D_800DBEF0; index++) {
@@ -453,7 +454,7 @@ void func_151150B0(s32);
 void func_15116058(void *);
 void func_15116110(void *);
 extern u8 D_800BE9C0;
-extern u16 D_800D37E0;
+extern u16 D_800D37E0[40];
 
 void func_150045C4(s32 arg0) {
     s32 index;
@@ -501,8 +502,8 @@ void func_150045C4(s32 arg0) {
         }
         func_1510F800(2);
         if ((object->unk_6F & 0x80) == 0x80 && (object->unk_4F & 0x60) != 0x20) {
-            D_800D37E0 = index;
-            func_150A44F0(1, &D_800D37E0, 1);
+            D_800D37E0[0] = index;
+            func_150A44F0(1, D_800D37E0, 1);
         }
     }
     for (index = 0; index < D_800DBEF0; index++) {
@@ -549,8 +550,8 @@ void func_150049A4(s8 *arg0, s32 arg1, s32 arg2) {
         }
     }
 }
-extern s32 D_800DBEF8;
-extern s32 D_800DBEFC;
+extern Vtx **D_800DBEF8;
+extern u8 *D_800DBEFC;
 
 /* Semantic role: placed_object_reset_vertex_cache_slots.
  * Clear per-object cache-pointer/countdown slots without freeing payloads.
@@ -558,17 +559,10 @@ extern s32 D_800DBEFC;
  */
 void func_15004A4C(void) {
     s32 objectIndex;
-    s32 cacheSlotOffset;
 
-    objectIndex = 0;
-    cacheSlotOffset = 0;
-    if (D_800DBEF0 > 0) {
-        do {
-            *(s32 *)(D_800DBEF8 + cacheSlotOffset) = 0;
-            cacheSlotOffset += 4;
-            *(u8 *)(D_800DBEFC + objectIndex) = 0;
-            objectIndex += 1;
-        } while (objectIndex < D_800DBEF0);
+    for (objectIndex = 0; objectIndex < D_800DBEF0; objectIndex++) {
+        D_800DBEF8[objectIndex] = 0;
+        D_800DBEFC[objectIndex] = 0;
     }
 }
 

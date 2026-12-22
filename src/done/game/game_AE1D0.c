@@ -48,7 +48,7 @@ extern u8 D_8009CBCC[];
 extern f32 D_8009CBD8;
 extern f32 D_8009CBDC;
 extern GameAE1D0Bounds *D_800D1C90[];
-extern u8 D_800CC2D0;
+extern struct127 D_800CC2D0[26];
 
 s32 func_15080D20(s32 arg0, void *arg1, s32 arg2, f32 arg3, f32 arg4, s32 arg5) {
     f32 dx;
@@ -115,7 +115,7 @@ s32 func_15080D20(s32 arg0, void *arg1, s32 arg2, f32 arg3, f32 arg4, s32 arg5) 
         }
         if (((GameAE1D0Actor *)arg1)->suppressEffect == 0) {
             func_1505D1C4(((GameAE1D0Actor *)arg1)->x, ((GameAE1D0Actor *)arg1)->y, ((GameAE1D0Actor *)arg1)->z, arg5,
-                (arg0 - (s32)&D_800CC2D0) / 0x32C, 0, 0, 0);
+                (arg0 - (s32)D_800CC2D0) / 0x32C, 0, 0, 0);
         }
         return spheres[index].joint + 1;
     }
@@ -220,7 +220,7 @@ s32 func_1508114C(GameAE1D0Actor *arg0, void *arg1, void *arg2, Vec3f *arg3, Vec
 }
 s32 func_15080D20(s32, void *, s32, f32, f32, s32);
 s32 func_1508108C(void *);
-extern u8 D_800CC2D0;
+extern struct127 D_800CC2D0[26];
 
 s32 func_15081574(s32 arg0, f32 arg1, f32 arg2, void **arg3, s32 arg4, s32 arg5) {
     u8 *var_s0;
@@ -230,7 +230,7 @@ s32 func_15081574(s32 arg0, f32 arg1, f32 arg2, void **arg3, s32 arg4, s32 arg5)
 
     *arg3 = 0;
     for (i = 0; i < 25; i++) {
-        var_s0 = &D_800CC2D0 + i * 0x32C;
+        var_s0 = (u8 *)&D_800CC2D0[i];
         if ((*(s32 *)(var_s0 + 0) == 0) || (*(s32 *)(var_s0 + 0x1D4) == 0) || (arg5 != var_s0[4])) continue;
         temp_v0_2 = func_1508108C(var_s0);
         if (temp_v0_2 != -1) {

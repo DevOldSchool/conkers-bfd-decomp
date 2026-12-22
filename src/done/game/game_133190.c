@@ -89,7 +89,7 @@ typedef struct Game133190EndpointDescriptor {
     u8 channel, kind;
     s16 field1E, field20, field22;
     f32 scale, width, height;
-    Vec3i position, axis0, axis1;
+    Vec3f position, axis0, axis1;
     f32 field54;
     u32 flips;
     s32 field5C;
@@ -103,7 +103,7 @@ typedef struct Game133190EndpointDescriptor {
 
 void *func_10022EC0(void *, const void *, u32);
 void func_100226F0(void *, s32);
-extern Vec3i D_800A5480;
+extern Vec3f D_800A5480;
 extern f32 D_800A2410, D_800A2414;
 
 Game133190Object *func_15105CE0(Game133190Beam *arg0, s32 arg1, u8 arg2, s32 arg3) {
@@ -169,7 +169,7 @@ Game133190Object *func_15105CE0(Game133190Beam *arg0, s32 arg1, u8 arg2, s32 arg
         descriptor.height = arg0->scale * D_800A2414 * 200.0f;
         descriptor.width = descriptor.height;
         for (index = 0; index < 2; index++) {
-            descriptor.position = ((Vec3i *)&arg0->position)[index == 0 ? 0 : 3];
+            descriptor.position = (&arg0->position)[index == 0 ? 0 : 3];
             flipX = func_150ADA20() ? 0x40 : 0;
             descriptor.flips = (func_150ADA20() ? 0x80 : 0) | flipX;
             result->ends[index] = func_15130280(&descriptor, 0, NULL, 0, arg2, arg3);
@@ -373,7 +373,7 @@ Gfx *func_15142B7C(Gfx *, s32, s32);
 Gfx *func_1513F4E4(Gfx *, u8, u8 *);
 Gfx *func_15142FBC(Gfx *, s32, s32, u8 *);
 extern u8 D_80090D70[];
-extern s32 D_800A4AC8[][2];
+extern s32 D_800A4AC8[28][2];
 extern u32 D_800D2C9C;
 
 Gfx *func_151067B8(Gfx *gdl, u8 *arg1, s16 arg2) {

@@ -7,7 +7,7 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_child_chain_render_lists.md
  */
 
-extern s32 D_800A5480;
+extern Vec3f D_800A5480;
 
 typedef struct {
     u8 pad_0[0x18];
@@ -101,7 +101,7 @@ void func_150D1F6C(u8 *arg0, u8 *arg1, u8 arg2) {
             }
         }
     } else if (arg2 == 0x4E) {
-        *(Vec3f *)(arg0 + 0x40) = *(Vec3f *)&D_800A5480;
+        *(Vec3f *)(arg0 + 0x40) = D_800A5480;
     } else if (arg2 == 0x4F) {
         func_1516972C(arg0);
     }

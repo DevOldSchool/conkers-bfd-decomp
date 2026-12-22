@@ -119,10 +119,6 @@ typedef struct Game185560RenderColor {
     s16 alpha, blue, green, red;
 } Game185560RenderColor;
 
-typedef struct Game185560RenderPreset {
-    s32 first, second;
-} Game185560RenderPreset;
-
 typedef struct Game185560Command {
     u32 opcode, data;
 } Game185560Command;
@@ -130,7 +126,7 @@ typedef struct Game185560Command {
 typedef s32 (*Game185560DrawCallback)(void *, Game185560RenderActor *);
 extern Game185560DrawCallback D_8008AE0C[];
 extern Gfx *D_8008AFB8[];
-extern Game185560RenderPreset D_800A4AC8[];
+extern s32 D_800A4AC8[28][2];
 extern u8 D_800BE9C0;
 s32 *func_15142B7C(s32 *, s32, s32);
 void *func_15142C10(void *, s32, s32, s32, s32, u8 *);
@@ -167,7 +163,7 @@ Game185560Command *func_151582C8(Game185560Command *arg0, Game185560RenderActor 
     arg0 = func_15142CF0(arg0, 0, 0, first.red, first.green, first.blue, first.alpha, &sync);
     arg0 = func_1513F4E4(arg0, arg1->combine, &sync);
     arg0 = func_15142FBC(arg0, arg1->state | 0x80000 | 0x2000 | 0xC00 | arg1->flags2C | arg1->flags30,
-                        D_800A4AC8[arg1->presetIndex].first | D_800A4AC8[arg1->presetIndex].second, &sync);
+                        D_800A4AC8[arg1->presetIndex][0] | D_800A4AC8[arg1->presetIndex][1], &sync);
     flags = arg1->flags;
     if (flags & 2) {
         if (flags & 4) {

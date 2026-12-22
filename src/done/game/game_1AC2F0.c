@@ -67,7 +67,7 @@ s32 func_1517EFAC(s32 arg0) {
     return 0;
 }
 extern s32 D_80082FA0;
-extern f32 D_800DDDC8[];
+extern f32 D_800DDDC8[4];
 
 s32 func_1517EFDC(void) {
     s32 temp_v0;
@@ -144,7 +144,7 @@ void func_1517F448(s32 arg0) {
 }
 extern Game1AC2F0Color D_800DDD90[];
 extern u8 D_800DDD9C[];
-extern u16 D_800DDE10[];
+extern u16 D_800DDE10[4];
 
 void func_1517F488(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5) {
     Game1AC2F0Color *color = &D_800DDD90[arg5];
@@ -160,7 +160,7 @@ s32 func_1517F4D8(s32 arg0, s32 arg1) {
     u8 *temp_v0;
     u8 *entry = (u8 *)D_800DDD9C + arg1;
 
-    if (*(u16 *)((u8 *)D_800DDE10 + (arg1 * 2)) == 0) {
+    if (D_800DDE10[arg1] == 0) {
         return arg0;
     }
     temp_a1 = *entry;
@@ -258,7 +258,7 @@ typedef struct Game1AC2F0Viewport {
     u8 pad34[0x14C];
 } Game1AC2F0Viewport;
 void func_150A7A00(void *, f32, f32, f32, f32 *, f32 *, f32 *, f32 *);
-extern u8 D_800D9D10[];
+extern f32 D_800D9D10[4][4][4];
 extern s32 D_800BE628;
 extern u8 D_800DDDE8[];
 
@@ -271,7 +271,7 @@ void func_1517F814(s32 arg0, f32 arg1, f32 arg2, f32 arg3, s32 arg4) {
     f32 *output;
 
     if (arg0 == 0) {
-        func_150A7A00((void *)((u32)D_800D9D10 + ((u32)arg4 << 6)), arg1, arg2, arg3, &x, &y, &z, &w);
+        func_150A7A00(D_800D9D10[arg4], arg1, arg2, arg3, &x, &y, &z, &w);
         if (w == 0.0f) {
             w = 1.0f;
         }
@@ -409,7 +409,7 @@ Game1AC2F0FillCommand *func_1517FB9C(Game1AC2F0FillCommand *gdl, s32 size, s32 t
 s32 func_1510D0EC(s32, s32 *, s32, s32);
 extern Gfx D_8008D018[];
 extern s32 D_80090298[];
-extern u8 D_800C35EA;
+extern u8 D_800C35EA[2];
 extern u8 D_800DDD78[];
 extern u8 D_800DDE1C[];
 extern u8 D_800DDE40;
@@ -433,7 +433,7 @@ Game1AC2F0FillCommand *func_15180580(Game1AC2F0FillCommand *gdl, s32 arg1) {
     s16 y2;
 
     if (D_800DDE40 != 0) {
-        if (D_800C35EA == 1) {
+        if (D_800C35EA[0] == 1) {
             // RULE-EXCEPTION: R17 merged variables, one axis local holds x then y scale: 0x15180658 and 0x15180680 both write mul.s $fv0
             f32 axis;
 
@@ -610,37 +610,16 @@ Game1AC2F0FillCommand *func_15180580(Game1AC2F0FillCommand *gdl, s32 arg1) {
     GAME1AC2F0_COMMAND(gdl, 0xD9FFFFFF, 1);
     return gdl;
 }
-typedef struct Game1AC2F0Mode {
-    u8 unknown000[0x120];
-    u8 state;
-    u8 unknown121[3];
-    s16 timer;
-} Game1AC2F0Mode;
-
-typedef struct Game1AC2F0Player {
-    s32 kind;
-    u8 unknown004[0x10];
-    f32 x;
-    f32 y;
-    f32 z;
-    u8 unknown020[0x130];
-    f32 height;
-    u8 unknown154[0x80];
-    u8 *model;
-    u8 unknown1D8[0x144];
-    Game1AC2F0Mode *mode;
-    u8 unknown320[0xC];
-} Game1AC2F0Player;
 
 void func_150A7960(void *, f32, f32, f32, f32 *, f32 *, f32 *);
 extern f32 D_800A7260[];
 extern f32 D_800A7270[];
 extern u8 D_800BE9B4;
-extern Game1AC2F0Player D_800CC2D0[];
+extern struct127 D_800CC2D0[26];
 extern u8 D_800DDD70[];
 extern u8 D_800DDD74[];
 extern u16 D_800DDD80[];
-extern f32 D_800DDDD8[];
+extern f32 D_800DDDD8[4];
 extern u8 D_800DDE20[];
 extern u8 D_800DDE3C[];
 f32 fabsf(f32);
@@ -648,23 +627,23 @@ f32 fabsf(f32);
 
 void func_151814FC(void) {
     s32 i;
-    Game1AC2F0Player *player;
+    struct127 *player;
 
     for (i = 0; i <= D_80082FA0; i++) {
         if (D_800DDE20[i] != 0) {
 
             player = &D_800CC2D0[i];
             D_800DDDC8[i] += D_800DDDD8[i] * D_800BE9E4;
-            if (player->mode == NULL) {
+            if (player->unk31C == NULL) {
                 D_800DDDC8[i] = 1.0f;
-            } else if (player->mode->state == 3) {
+            } else if (player->unk31C->unk120 == 3) {
                 if (D_800A7260[D_80082FA0] <= D_800DDDC8[i]) {
                     D_800DDDC8[i] = D_800A7260[D_80082FA0];
-                    player->mode->state = 4;
+                    player->unk31C->unk120 = 4;
                     D_800DDD70[i] = 30;
                     D_800DDD74[i] = 0;
                 }
-            } else if (player->mode->state == 4) {
+            } else if (player->unk31C->unk120 == 4) {
                 if (D_800DDD70[i]) {
                     f32 scale;
 
@@ -682,27 +661,27 @@ void func_151814FC(void) {
                     D_800DDDC8[i] = D_800A7260[D_80082FA0] + scale * func_15048A40(D_800DDD74[i]);
                 } else {
                     D_800DDDC8[i] = D_800A7260[D_80082FA0];
-                    player->mode->state = 5;
+                    player->unk31C->unk120 = 5;
                 }
-            } else if (player->mode->state == 5) {
+            } else if (player->unk31C->unk120 == 5) {
                 D_800DDDC8[i] = D_800A7260[D_80082FA0];
-            } else if (player->mode->state == 6) {
+            } else if (player->unk31C->unk120 == 6) {
                 D_800DDDD8[i] = 0.009f;
                 if (D_800A7270[D_80082FA0] <= D_800DDDC8[i]) {
                     D_800DDDC8[i] = D_800A7270[D_80082FA0];
-                    player->mode->state = 7;
-                    player->mode->timer = 30;
+                    player->unk31C->unk120 = 7;
+                    player->unk31C->unk124 = 30;
                     D_800DDDD8[i] = 0.0f;
                 }
-            } else if (player->mode->state == 8) {
+            } else if (player->unk31C->unk120 == 8) {
                 D_800DDDD8[i] = 0.004f;
                 if (D_800DDDC8[i] >= 1.0f) {
                     D_800DDDC8[i] = 1.0f;
-                    player->mode->state = 9;
+                    player->unk31C->unk120 = 9;
                 }
             }
         } else if (D_800DDE3C[i] != 0) {
-            Game1AC2F0Player *actor;
+            struct127 *actor;
             f32 x;
             f32 y;
             f32 z;
@@ -715,20 +694,20 @@ void func_151814FC(void) {
 
             actor = &D_800CC2D0[i];
             D_800DDDC8[i] += D_800DDDD8[i] * D_800BE9E4;
-            if (actor->model != NULL) {
+            if (actor->unk1D4 != NULL) {
                 u8 *model;
                 f32 height;
 
-                model = actor->model;
-                if (actor->kind == 1) {
+                model = (u8 *)actor->unk1D4;
+                if (actor->interaction_state == 1) {
                     model += 0x300;
                 }
-                height = actor->height * 40.0f;
+                height = actor->y_scale * 40.0f;
                 func_150A7960(model, 0.0f, height, 0.0f, &x, &y, &z);
             } else {
-                x = actor->x;
-                y = actor->y;
-                z = actor->z;
+                x = actor->x_position;
+                y = actor->y_position;
+                z = actor->z_position;
             }
             prevX = ((f32 *)(D_800DDDE8 + i * 8))[0];
             prevY = ((f32 *)(D_800DDDE8 + i * 8))[1];
@@ -816,7 +795,7 @@ void func_151814FC(void) {
         }
     }
 }
-extern f32 D_800DDDC8[];
+extern f32 D_800DDDC8[4];
 
 s32 func_15181CC8(s32 arg0) {
     if (D_800DDDC8[arg0] == 0.0f) {
@@ -824,7 +803,7 @@ s32 func_15181CC8(s32 arg0) {
     }
     return 0;
 }
-extern f32 D_800DDDD8[];
+extern f32 D_800DDDD8[4];
 extern u8 D_800DDDE8[];
 
 void func_15181D00(s32 arg0, s32 arg1) {
@@ -841,8 +820,8 @@ void func_15181D00(s32 arg0, s32 arg1) {
     }
     D_800DDE1C[arg0] = arg1;
 }
-extern f32 D_800DDDD8[];
-extern f32 D_800DDDC8[];
+extern f32 D_800DDDD8[4];
+extern f32 D_800DDDC8[4];
 extern u8 D_800DDDE8[];
 extern u8 D_800DDE20[];
 
@@ -856,7 +835,7 @@ void func_15181D70(s32 arg0) {
     *(f32 *)((u8 *)temp_v1 + 4) = 0.0f;
     D_800DDE20[arg0] = 1;
 }
-extern f32 D_800DDDD8[];
+extern f32 D_800DDDD8[4];
 extern u8 D_800DDDE8[];
 extern u8 D_800DDE20[];
 

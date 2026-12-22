@@ -332,7 +332,7 @@ void func_15141F78(u8 arg0, void *arg1, f32 arg2, u8 arg3,
                    *(f32 *)arg4, *(f32 *)arg1, *(f32 *)((u8 *)arg4 + 8),
                    scale, scale, arg3, arg5 == 2 ? 1 : 0, 3, 1, 0, 0xFF, 1);
 }
-extern u8 D_800CC2D0[];
+extern struct127 D_800CC2D0[26];
 u32 func_150A2AEC(u32, s32, s32 *, s32);
 
 s32 func_151420F8(s32 arg0) {
@@ -677,11 +677,11 @@ Gfx *func_15142CF0(Gfx *gdl, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s
     return gdl;
 }
 s32 func_15094FE8();
-s32 func_1514306C(s32, s32, s32, u8);               /* extern */
-extern s32 D_800DD1B0;
+u32 func_1514306C(s32, s32, s32, u8);               /* extern */
+extern u32 D_800DD1B0;
 
 s32 func_15142E24(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6, u8 arg7, s32 arg8, u8 *arg9, s32 arg10) {
-    s32 temp_v0;
+    u32 temp_v0;
     s32 temp_v0_2;
 
     temp_v0 = func_1514306C(arg1, arg6, arg2 >> 0x10, arg7);
@@ -734,8 +734,8 @@ typedef union Game16EE20Slot {
     u32 raw;
 } Game16EE20Slot;
 
-s32 func_1514306C(s32 arg0, s32 arg1, s32 arg2, u8 arg3) {
-    s32 value;
+u32 func_1514306C(s32 arg0, s32 arg1, s32 arg2, u8 arg3) {
+    u32 value;
     s32 *table;
 
     switch (arg3) {
@@ -949,27 +949,13 @@ void func_15143874(s16 arg0, f32 arg1, f32 *arg2, f32 *arg3) {
     *arg2 = arg1 * cosine;
     *arg3 = arg1 * sp1C;
 }
-extern s32 D_800D3098;
+extern struct178 *D_800D3098;
 
 void func_15143D18(s32 *, s32 *, s32, s32);
-typedef struct {
-    /* 0x00 */ s16 pos[3];
-    /* 0x06 */ s16 rot[3];
-    /* 0x0C */ f32 scale;
-    /* 0x10 */ f32 radius;
-    /* 0x14 */ u8 unk14;
-    /* 0x15 */ u8 flags;
-    /* 0x16 */ u8 unk16;
-    /* 0x17 */ u8 unk17;
-    /* 0x18 */ s32 unk18;
-    /* 0x1C */ s32 unk1C;
-    /* 0x20 */ s32 unk20;
-    /* 0x24 */ u8 pad24[0x10];
-} Game16EE20Entry;
 
-s32 func_151438D8(s32 arg0, s32 arg1, u16 arg2, Game16EE20Entry *arg3) {
+struct178 *func_151438D8(s32 arg0, s32 arg1, u16 arg2, struct178 *arg3) {
     s32 i;
-    s32 result;
+    struct178 *result;
     u16 flags;
     u16 matched;
 
@@ -982,9 +968,9 @@ s32 func_151438D8(s32 arg0, s32 arg1, u16 arg2, Game16EE20Entry *arg3) {
         flags = 0;
         matched = 0;
         if (arg2 & 1) {
-            if (arg3->pos[0] == ((Game16EE20Entry *)D_800D3098)[i].pos[0] &&
-                arg3->pos[1] == ((Game16EE20Entry *)D_800D3098)[i].pos[1] &&
-                arg3->pos[2] == ((Game16EE20Entry *)D_800D3098)[i].pos[2]) {
+            if (arg3->unk0 == D_800D3098[i].unk0 &&
+                arg3->unk_2 == D_800D3098[i].unk_2 &&
+                arg3->unk4 == D_800D3098[i].unk4) {
                 flags = 1;
                 matched = 1;
             }
@@ -992,9 +978,9 @@ s32 func_151438D8(s32 arg0, s32 arg1, u16 arg2, Game16EE20Entry *arg3) {
             flags = 1;
         }
         if (arg2 & 2) {
-            if (arg3->rot[0] == ((Game16EE20Entry *)D_800D3098)[i].rot[0] &&
-                arg3->rot[1] == ((Game16EE20Entry *)D_800D3098)[i].rot[1] &&
-                arg3->rot[2] == ((Game16EE20Entry *)D_800D3098)[i].rot[2]) {
+            if (arg3->unk_6 == D_800D3098[i].unk_6 &&
+                arg3->unk_8 == D_800D3098[i].unk_8 &&
+                arg3->unk_A == D_800D3098[i].unk_A) {
                 flags |= 2;
                 matched |= 2;
             }
@@ -1002,7 +988,7 @@ s32 func_151438D8(s32 arg0, s32 arg1, u16 arg2, Game16EE20Entry *arg3) {
             flags |= 2;
         }
         if (arg2 & 4) {
-            if (arg3->scale == ((Game16EE20Entry *)D_800D3098)[i].scale) {
+            if (arg3->unk_C == D_800D3098[i].unk_C) {
                 flags |= 4;
                 matched |= 4;
             }
@@ -1010,7 +996,7 @@ s32 func_151438D8(s32 arg0, s32 arg1, u16 arg2, Game16EE20Entry *arg3) {
             flags |= 4;
         }
         if (arg2 & 8) {
-            if (arg3->radius == ((Game16EE20Entry *)D_800D3098)[i].radius) {
+            if (arg3->unk_10 == D_800D3098[i].unk_10) {
                 flags |= 8;
                 matched |= 8;
             }
@@ -1018,7 +1004,7 @@ s32 func_151438D8(s32 arg0, s32 arg1, u16 arg2, Game16EE20Entry *arg3) {
             flags |= 8;
         }
         if (arg2 & 0x10) {
-            if (arg3->unk14 == ((Game16EE20Entry *)D_800D3098)[i].unk14) {
+            if (arg3->unk_14 == D_800D3098[i].unk_14) {
                 flags |= 0x10;
                 matched |= 0x10;
             }
@@ -1026,7 +1012,7 @@ s32 func_151438D8(s32 arg0, s32 arg1, u16 arg2, Game16EE20Entry *arg3) {
             flags |= 0x10;
         }
         if (arg2 & 0x20) {
-            if (arg3->flags == ((Game16EE20Entry *)D_800D3098)[i].flags >> 2) {
+            if (arg3->unk_15 == D_800D3098[i].unk_15 >> 2) {
                 flags |= 0x20;
                 matched |= 0x20;
             }
@@ -1034,7 +1020,7 @@ s32 func_151438D8(s32 arg0, s32 arg1, u16 arg2, Game16EE20Entry *arg3) {
             flags |= 0x20;
         }
         if (arg2 & 0x40) {
-            if (arg3->unk16 == ((Game16EE20Entry *)D_800D3098)[i].unk16) {
+            if (arg3->unk_16 == D_800D3098[i].unk_16) {
                 flags |= 0x40;
                 matched |= 0x40;
             }
@@ -1042,7 +1028,7 @@ s32 func_151438D8(s32 arg0, s32 arg1, u16 arg2, Game16EE20Entry *arg3) {
             flags |= 0x40;
         }
         if (arg2 & 0x80) {
-            if (arg3->unk17 == ((Game16EE20Entry *)D_800D3098)[i].unk17) {
+            if (arg3->unk_17 == D_800D3098[i].unk_17) {
                 flags |= 0x80;
                 matched |= 0x80;
             }
@@ -1050,7 +1036,7 @@ s32 func_151438D8(s32 arg0, s32 arg1, u16 arg2, Game16EE20Entry *arg3) {
             flags |= 0x80;
         }
         if (arg2 & 0x100) {
-            if (arg3->unk18 == ((Game16EE20Entry *)D_800D3098)[i].unk18) {
+            if (arg3->unk_18.w == D_800D3098[i].unk_18.w) {
                 flags |= 0x100;
                 matched |= 0x100;
             }
@@ -1058,7 +1044,7 @@ s32 func_151438D8(s32 arg0, s32 arg1, u16 arg2, Game16EE20Entry *arg3) {
             flags |= 0x100;
         }
         if (arg2 & 0x200) {
-            if (arg3->unk1C == ((Game16EE20Entry *)D_800D3098)[i].unk1C) {
+            if (arg3->unk_1C.w == D_800D3098[i].unk_1C.w) {
                 flags |= 0x200;
                 matched |= 0x200;
             }
@@ -1066,7 +1052,7 @@ s32 func_151438D8(s32 arg0, s32 arg1, u16 arg2, Game16EE20Entry *arg3) {
             flags |= 0x200;
         }
         if (arg2 & 0x400) {
-            if (arg3->unk20 == ((Game16EE20Entry *)D_800D3098)[i].unk20) {
+            if (arg3->unk_20 == D_800D3098[i].unk_20) {
                 flags |= 0x400;
                 matched |= 0x400;
             }
@@ -1075,10 +1061,10 @@ s32 func_151438D8(s32 arg0, s32 arg1, u16 arg2, Game16EE20Entry *arg3) {
         }
         if (arg2 & 0x1000) {
             if (flags == 0x7FF) {
-                result = D_800D3098 + i * 0x34;
+                result = &D_800D3098[i];
             }
         } else if (matched != 0) {
-            result = D_800D3098 + i * 0x34;
+            result = &D_800D3098[i];
         }
     }
     return result;
@@ -1180,7 +1166,7 @@ u8 func_15143E94(s32 arg0, s32 arg1) {
         s8 effect_found;
 
         while (!found && index < limit) {
-            if (D_800CC2D0[index * 0x32C + 0x1CA] != 0) {
+            if (D_800CC2D0[index].health != 0) {
                 found = 1;
             } else {
                 index++;
@@ -1664,7 +1650,7 @@ f32 func_15144C8C(f32 arg0, f32 arg1) {
     }
 }
 void func_150A7A00(void *, f32, f32, f32, f32 *, f32 *, f32 *, f32 *);
-extern u8 D_800D9D10[];
+extern f32 D_800D9D10[4][4][4];
 
 s32 func_15144CEC(f32 *arg0, f32 *arg1, f32 *arg2, f32 *arg3,
                   f32 *arg4, u8 arg5) {
@@ -1683,7 +1669,7 @@ s32 func_15144CEC(f32 *arg0, f32 *arg1, f32 *arg2, f32 *arg3,
     if (arg4 == NULL) {
         arg4 = &sp3C;
     }
-    func_150A7A00(&D_800D9D10[arg5 << 6], arg0[0], arg0[1], arg0[2],
+    func_150A7A00(D_800D9D10[arg5], arg0[0], arg0[1], arg0[2],
                    arg1, arg1 + 1, arg2, arg3);
     if ((D_800A56B0 <= *arg3) || (*arg3 <= D_800D9B20)) {
         return 0;
@@ -2276,7 +2262,7 @@ s32 func_1515D914(s32, s32, s32, s32, s32, s32, s32, s32,
                    s32, void *, s32, s32, s32, s32);
 s32 func_1515E544(s32, s32, u8, u8, void *);
 extern u8 D_800BE9C0;
-extern u8 D_800D9BD0[];
+extern Ambient D_800D9BD0[4][2];
 
 s32 func_151462C8(s32 arg0, u8 *arg1, u8 arg2, u8 *arg3,
                    u8 arg4, s16 arg5, f32 *arg6, u8 arg7, s32 arg8) {
@@ -2307,7 +2293,7 @@ s32 func_151462C8(s32 arg0, u8 *arg1, u8 arg2, u8 *arg3,
                 case 2:
                     arg0 = func_1515E544(arg0, *(s32 *)((u8 *)D_800D9E10 + index),
                         D_800D9E20, D_800D9E21,
-                        D_800D9BD0 + (arg5 * 0x10) + (D_800BE9C0 * 8));
+                        &D_800D9BD0[arg5][D_800BE9C0]);
                     break;
                 default:
                 case 0:

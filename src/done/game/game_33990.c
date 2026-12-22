@@ -1,4 +1,5 @@
 #include "types.h"
+#include "PR/os_message.h"
 #include "game_functions.h"
 
 /*
@@ -12,7 +13,6 @@ extern s32 D_800BE3E8;
 extern u64 D_800C3A60[69];
 extern s32 D_800C3A64;
 extern s32 D_800C3A68[];
-extern s32 D_800C3C88[];
 extern s8 D_800D2E45;
 
 void func_150064E0(void) {
@@ -30,7 +30,7 @@ void func_150064E0(void) {
     D_800D2E45 = 1;
 }
 void func_10024F10(void);
-s32 func_151DD4E0(u8 *, u8, u8 *);
+s32 func_151DD4E0(OSMesgQueue *, u8, u8 *);
 extern u8 D_8002AC5C;
 typedef struct Game33990SaveBlock {
     u16 checksum;
@@ -39,7 +39,7 @@ typedef struct Game33990SaveBlock {
 
 extern Game33990SaveBlock D_800BE358;
 s8 D_800BE3D8[4];
-extern u8 D_800BE900[];
+extern OSMesgQueue D_800BE900;
 typedef struct Game33990Record {
     u32 time;
     s32 score;
@@ -57,7 +57,7 @@ typedef struct Game33990EepromBlock {
     u8 bytes[8];
 } Game33990EepromBlock;
 
-s32 func_151DCEF0(u8 *, u8, u8 *, s32);
+s32 func_151DCEF0(OSMesgQueue *, u8, u8 *, s32);
 s32 func_1502B5C8(u32 *, s32, ...);
 s32 func_150859AC(s16, s16);
 extern u8 *D_800BE3F0;
@@ -69,7 +69,7 @@ extern u8 D_800D2E60[9];
 void func_10022D10(void *, s32);
 void func_10023D20(void *, s32);
 void func_15085710(s16, s16, s32);
-void func_151DD3A0(u8 *, s32, s16 *, s32);
+void func_151DD3A0(OSMesgQueue *, s32, s16 *, s32);
 extern s16 D_800BE3DC;
 extern u8 D_800BE3DE;
 extern u8 D_80082BC0;
@@ -100,7 +100,7 @@ void func_15006590(s32 arg0) {
     save = &D_800BE358;
     func_10023D20(save, 0x80);
     func_10022D10(save, 0x80);
-    func_151DD3A0(D_800BE900, (arg0 * 16 + 4) & 0xFF, (s16 *)save, 0x80);
+    func_151DD3A0(&D_800BE900, (arg0 * 16 + 4) & 0xFF, (s16 *)save, 0x80);
     src = (u8 *)save;
     sum = 0xCC;
     i = 2;
@@ -234,7 +234,7 @@ void func_15006BEC(s32 slot) {
         // RULE-EXCEPTION: layout, the fill loop and its body must share a line (+20 when split).
         for (i = 0; i < 8; i++) ((Game33990EepromBlock *)&D_800BE358)->bytes[i] = 0xFE;
         func_10024F10();
-        func_151DD4E0(D_800BE900, character * 16 + 0x13, (u8 *)&D_800BE358);
+        func_151DD4E0(&D_800BE900, character * 16 + 0x13, (u8 *)&D_800BE358);
     }
     if (D_800BE3F0 == NULL) {
         D_800BE3F0 = (u8 *)(func_1502B5C8(NULL, 1, 7, character) + 8);
@@ -291,7 +291,7 @@ void func_15006BEC(s32 slot) {
     D_800BE358.checksum = checksum;
     func_10024F10();
     if (D_8002AC5C == 0) {
-        result = func_151DCEF0(D_800BE900, character * 16 + 4, (u8 *)&D_800BE358, 0x80);
+        result = func_151DCEF0(&D_800BE900, character * 16 + 4, (u8 *)&D_800BE358, 0x80);
     }
 }
 
@@ -318,8 +318,8 @@ void func_1500707C(s32 arg0) {
             status = 0;
             if (arg0 == *flags) {
                 next = id + 1;
-                result = func_151DD4E0(D_800BE900, id, buffer);
-                func_151DD4E0(D_800BE900, next, buffer);
+                result = func_151DD4E0(&D_800BE900, id, buffer);
+                func_151DD4E0(&D_800BE900, next, buffer);
                 status = result;
             }
             // RULE-EXCEPTION: empty test, the reference keeps the first call result in s1 across the second call (move s1,v0 at +0xa0) and never consumes it; result and status are read only here; without the test and status the move is dropped (score 210)
@@ -379,14 +379,14 @@ void func_15007168(void) {
     }
 }
 void func_15007168(void);
-void func_151DD3A0(u8 *, s32, s16 *, s32);
-extern u8 D_800BE900[];
+void func_151DD3A0(OSMesgQueue *, s32, s16 *, s32);
+extern OSMesgQueue D_800BE900;
 
 void func_1500727C(void) {
     s32 i;
     u16 sum;
 
-    func_151DD3A0(D_800BE900, 0x44, (s16 *)D_800BE2F0, 0x70);
+    func_151DD3A0(&D_800BE900, 0x44, (s16 *)D_800BE2F0, 0x70);
     sum = 0xCC;
     i = 2;
     do {
@@ -397,10 +397,10 @@ void func_1500727C(void) {
         func_15007168();
     }
 }
-s32 func_151DCEF0(u8 *, u8, u8 *, s32);
+s32 func_151DCEF0(OSMesgQueue *, u8, u8 *, s32);
 extern u8 D_8002AC5C;
 extern u8 D_800BE2F0[];
-extern u8 D_800BE900[];
+extern OSMesgQueue D_800BE900;
 
 void func_15007360(void) {
     s32 i;
@@ -415,7 +415,7 @@ void func_15007360(void) {
     } while (i < 0x68);
     *(u16 *)D_800BE2F0 = sum;
     if (D_8002AC5C == 0) {
-        result = func_151DCEF0(D_800BE900, 0x44, D_800BE2F0, 0x70);
+        result = func_151DCEF0(&D_800BE900, 0x44, D_800BE2F0, 0x70);
     }
 }
 extern s8 D_800E0BE0[];
@@ -428,7 +428,7 @@ void func_15007440(void) {
     u16 sum;
     s8 saved;
 
-    func_151DD3A0(D_800BE900, 0, (s16 *)&D_800BE358, 0x20);
+    func_151DD3A0(&D_800BE900, 0, (s16 *)&D_800BE358, 0x20);
     sum = 0xCC;
     // RULE-EXCEPTION: layout, the checksum loop and its body must share a line (90 when split).
     for (i = 2; i < 0x1E; i++) sum += D_800BE358.data[i - 2] << (i & 3);
@@ -466,7 +466,7 @@ void func_15007558(void) {
     for (i = 2; i < 0x1E; i++) sum += D_800BE358.data[i - 2] << (i & 3);
     D_800BE358.checksum = sum;
     if (D_8002AC5C == 0) {
-        result = func_151DCEF0(D_800BE900, 0, (u8 *)&D_800BE358, 0x20);
+        result = func_151DCEF0(&D_800BE900, 0, (u8 *)&D_800BE358, 0x20);
     }
 }
 void func_15007644(void) {

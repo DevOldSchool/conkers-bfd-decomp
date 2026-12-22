@@ -114,78 +114,6 @@ typedef struct Game104AE0Info {
     u8 unk_0[6];
     u8 unk_6;
 } Game104AE0Info;
-typedef struct Game104AE0Actor {
-    s32 kind;
-    u8 model;
-    u8 unk_5[0xF];
-    f32 x;
-    f32 y;
-    f32 z;
-    f32 unk_20;
-    f32 unk_24;
-    f32 height;
-    u8 unk_2C[0x10];
-    f32 speed;
-    f32 yaw;
-    f32 unk_44;
-    u8 unk_48[0xC];
-    f32 unk_54;
-    u8 unk_58[0xD];
-    s8 unk_65;
-    u8 unk_66[0x10];
-    u16 unk_76;
-    u8 unk_78[2];
-    u16 unk_7A;
-    u8 unk_7C[0xE];
-    s8 unk_8A;
-    u8 unk_8B[5];
-    s16 unk_90;
-    u8 unk_92[0x18];
-    s8 unk_AA;
-    u8 unk_AB[2];
-    u8 unk_AD;
-    u8 unk_AE[2];
-    s8 unk_B0;
-    u8 unk_B1[0xB];
-    f32 unk_BC;
-    f32 unk_C0;
-    f32 unk_C4;
-    f32 unk_C8;
-    s16 unk_CC;
-    u8 unk_CE[2];
-    u8 unk_D0;
-    u8 unk_D1[0x13];
-    s16 unk_E4;
-    u8 unk_E6[0x12];
-    s32 unk_F8;
-    u8 unk_FC[6];
-    u8 unk_102;
-    u8 unk_103;
-    u8 unk_104;
-    u8 unk_105[0x1F];
-    u8 unk_124;
-    u8 unk_125;
-    u8 unk_126[0x16];
-    u8 unk_13C;
-    u8 unk_13D[0x13];
-    f32 unk_150;
-    u8 unk_154[0x2C];
-    f32 ground;
-    s32 unk_184;
-    u8 unk_188[4];
-    s16 unk_18C[9];
-    u8 unk_19E[0x2C];
-    u8 unk_1CA;
-    u8 unk_1CB[0x19];
-    s8 unk_1E4;
-    u8 unk_1E5[0x37];
-    u16 unk_21C;
-    u8 unk_21E[0x14];
-    u8 unk_232;
-    u8 unk_233[0xE9];
-    Game104AE0State *unk_31C;
-    u8 unk_320[0xC];
-} Game104AE0Actor;
 void *func_15033E84(void *);
 void func_15052490(void *, u16, f32, f32);
 void func_1505327C(void *, f32, f32, s32, s32);
@@ -203,15 +131,15 @@ s32 func_100107F8(void *);
 f32 fabsf(f32);
 #pragma intrinsic(fabsf)
 extern s32 D_800CC268;
-extern u8 D_800C35EA;
-extern Game104AE0Actor D_800CC2D0[];
+extern u8 D_800C35EA[2];
+extern struct127 D_800CC2D0[26];
 
-void func_150D7928(Game104AE0Actor *actor) {
+void func_150D7928(struct127 *actor) {
     f32 turn;
     u8 target;
     u8 type;
     f32 speed;
-    Game104AE0Actor *other;
+    struct127 *other;
     s32 variant;
     u16 old;
     f32 minSpeed;
@@ -225,9 +153,9 @@ void func_150D7928(Game104AE0Actor *actor) {
     Game104AE0Info *info;
     s32 volume;
 
-    target = actor->unk_124;
-    speed = actor->speed;
-    type = actor->model;
+    target = actor->unk124;
+    speed = actor->xz_velocity;
+    type = actor->id;
     variant = -1;
     if (type == 0x48) {
         info = func_15033E84(actor);
@@ -235,83 +163,83 @@ void func_150D7928(Game104AE0Actor *actor) {
             variant = info->unk_6;
         }
     }
-    actor->unk_B0 = 0x19;
-    if (actor->unk_E4 != 0) {
-        actor->unk_90 = actor->unk_E4;
+    actor->unkB0 = 0x19;
+    if (actor->unkE4 != 0) {
+        actor->unk90 = actor->unkE4;
     }
-    if (actor->unk_13C != 0 && D_800CC2D0[target].unk_31C->unk_4E != 0) {
+    if (actor->unk13C != 0 && D_800CC2D0[target].unk31C->unk4E != 0) {
         other = &D_800CC2D0[target];
-        heading = other->unk_7A;
-        actor->unk_E4 = 0;
-        actor->ground = other->ground;
-        actor->unk_184 = other->unk_184;
-        dst = actor->unk_18C;
-        src = other->unk_18C;
+        heading = other->unk7A;
+        actor->unkE4 = 0;
+        actor->unk180 = other->unk180;
+        actor->unk184 = other->unk184;
+        dst = (s16 *)&actor->unk18C;
+        src = (s16 *)&other->unk18C;
         for (j = 0; j < 9; j++) {
             dst[j] = src[j];
         }
-        actor->unk_24 = 6.0f;
+        actor->gravity = 6.0f;
         turn = other->unk_54 * 0.45f;
-        actor->unk_44 = other->unk_C4;
+        actor->unk44 = other->unkC4;
         if (type == 0x7F) {
-            other->unk_125 = 0x14;
-            other->unk_184 &= ~0x1F;
-            other->unk_184 |= 4;
-            actor->y = other->y;
-            actor->x += (other->x - actor->x) * 0.5f;
-            actor->z += (other->z - actor->z) * 0.5f;
-            other->unk_8A = 0xA;
-            if (other->unk_31C->unk_4F == 2) {
-                minSpeed = other->unk_44 * 1.35f;
+            other->immune = 0x14;
+            other->unk184 &= ~0x1F;
+            other->unk184 |= 4;
+            actor->y_position = other->y_position;
+            actor->x_position += (other->x_position - actor->x_position) * 0.5f;
+            actor->z_position += (other->z_position - actor->z_position) * 0.5f;
+            other->disable_jump = 0xA;
+            if (((Game104AE0State *)other->unk31C)->unk_4F == 2) {
+                minSpeed = other->unk44 * 1.35f;
                 if (speed < minSpeed) {
                     speed = minSpeed;
                 }
-                other->unk_AA = 0x46;
+                other->unkAA = 0x46;
             }
         } else {
-            actor->unk_20 = 0.0f;
+            actor->y_velocity = 0.0f;
         }
-        old = actor->unk_21C;
-        actor->unk_21C += (s16)(heading - old) / 3;
-        actor->unk_7A = old;
-        actor->unk_76 = old;
-        actor->speed = other->speed;
-        if (actor->unk_D0 != 0) {
+        old = actor->unk21C;
+        actor->unk21C += (s16)(heading - old) / 3;
+        actor->unk7A = old;
+        actor->unk76 = old;
+        actor->xz_velocity = other->xz_velocity;
+        if (actor->unkD0 != 0) {
             func_1505C7D8(actor, D_800C3E78);
         }
     } else {
-        actor->unk_21C = actor->unk_7A;
-        if (actor->unk_13C != 0) {
-            if (D_800CC2D0[target].unk_104 != 0) {
-                actor->unk_C0 = 15.0f;
-                actor->unk_20 = 80.0f;
+        actor->unk21C = actor->unk7A;
+        if (actor->unk13C != 0) {
+            if (D_800CC2D0[target].stunned != 0) {
+                actor->target_speed = 15.0f;
+                actor->y_velocity = 80.0f;
             }
-            actor->unk_13C = 0;
+            actor->unk13C = 0;
         }
         target = D_800C3E78;
-        actor->unk_65 = 0;
-        actor->unk_E4 = actor->unk_90;
+        actor->unk65 = 0;
+        actor->unkE4 = actor->unk90;
         func_1505A3A8(0.0f, actor, 0.0f, 0.5f, 1);
-        savedSpeed = actor->speed;
-        actor->unk_104 = 0x1E;
+        savedSpeed = actor->xz_velocity;
+        actor->stunned = 0x1E;
         func_15059140(actor);
-        actor->speed = savedSpeed;
-        turn = (actor->unk_C4 - actor->unk_44) * 0.8f;
-        if (actor->unk_232 == 4) {
+        actor->xz_velocity = savedSpeed;
+        turn = (actor->unkC4 - actor->unk44) * 0.8f;
+        if (actor->unk232 == 4) {
             if (type == 0x48) {
-                D_800CC2D0[0].unk_1E4 = 1;
+                D_800CC2D0[0].unk1E4 = 1;
             }
             if (func_15052F9C(actor, 50.0f, 0x17, 4, 0, 5, 0, 0, 0, 0) != 0) {
                 return;
             }
         } else {
             for (i = 0; i != 2; i++) {
-                if (D_800CC2D0[i].kind == 1 && D_800CC2D0[i].unk_31C->unk_78 == 0 && D_800CC2D0[i].unk_31C->unk_11A == 0 &&
-                    ((1 << i) & D_800CC268) && D_800CC2D0[i].unk_20 < 0.0f) {
-                    actor->unk_124 = i;
+                if (D_800CC2D0[i].interaction_state == 1 && D_800CC2D0[i].unk31C->unk78 == 0 && D_800CC2D0[i].unk31C->unk11A == 0 &&
+                    ((1 << i) & D_800CC268) && D_800CC2D0[i].y_velocity < 0.0f) {
+                    actor->unk124 = i;
                     lift = 39.0f;
                     if (type == 0x48) {
-                        D_800CC2D0[i].unk_104 = 0;
+                        D_800CC2D0[i].stunned = 0;
                         lift = 0.0f;
                     }
                     func_1505327C(actor, lift, 3.0f, 4, -1);
@@ -319,68 +247,68 @@ void func_150D7928(Game104AE0Actor *actor) {
             }
         }
     }
-    actor->unk_125 = 0xFF;
-    actor->height = actor->y - actor->ground;
+    actor->immune = 0xFF;
+    actor->unk28 = actor->y_position - actor->unk180;
     if (type == 0x48) {
         if (variant == 0x7A) {
-            f32 base = actor->ground + 180.0f;
+            f32 base = actor->unk180 + 180.0f;
 
-            actor->unk_F8 |= 0x10000;
+            actor->unkF8 |= 0x10000;
             func_15058EA4(actor, base + 10.0f, 1.2f, base, -1.1f, 4.0f, -4.0f);
-            if (actor->unk_13C != 0) {
-                D_800CC2D0[actor->unk_124].unk_CC = 0x1E;
+            if (actor->unk13C != 0) {
+                D_800CC2D0[actor->unk124].unkCC = 0x1E;
             }
-            actor->unk_C4 = -actor->unk_20;
-            actor->yaw = actor->unk_7A * 0.005493164f;
+            actor->unkC4 = -actor->y_velocity;
+            actor->unk40 = actor->unk7A * 0.005493164f;
         }
     } else {
         func_1506B100(0, 2.0f, 4.0f);
-        if (actor->height > 75.0f) {
-            if (actor->unk_102 < 0x1E) {
-                actor->unk_102++;
+        if (actor->unk28 > 75.0f) {
+            if (actor->unk102 < 0x1E) {
+                actor->unk102++;
             }
-        } else if (actor->unk_102 < 0xA) {
-            actor->unk_102 = 0;
+        } else if (actor->unk102 < 0xA) {
+            actor->unk102 = 0;
         }
-        if (actor->unk_102 >= 0xB) {
+        if (actor->unk102 >= 0xB) {
             other = &D_800CC2D0[target];
-            if (other->height == 0.0f || actor->unk_AD != 0 ||
-                (actor->unk_124 != 0 && other->unk_31C->unk_4F == 2)) {
-                if (actor->unk_13C != 0) {
-                    D_800CC2D0[actor->unk_124].unk_CC = 0;
-                    D_800CC2D0[actor->unk_124].unk_31C->unk_4E = 0;
-                    D_800CC2D0[actor->unk_124].unk_AD = 0;
-                    D_800CC2D0[actor->unk_124].unk_24 = 4.0f;
+            if (other->unk28 == 0.0f || actor->in_water != 0 ||
+                (actor->unk124 != 0 && ((Game104AE0State *)other->unk31C)->unk_4F == 2)) {
+                if (actor->unk13C != 0) {
+                    D_800CC2D0[actor->unk124].unkCC = 0;
+                    D_800CC2D0[actor->unk124].unk31C->unk4E = 0;
+                    D_800CC2D0[actor->unk124].in_water = 0;
+                    D_800CC2D0[actor->unk124].gravity = 4.0f;
                 }
                 func_100109D0((s32)actor);
                 func_10010FFC(0, 0x51, 0x6D60, 0, 0, actor);
-                actor->unk_1CA = 0;
+                actor->health = 0;
             }
         }
-        if (actor->unk_150 < 1.0f) {
-            actor->unk_150 += 0.05f;
+        if (actor->y_scale < 1.0f) {
+            actor->y_scale += 0.05f;
         }
-        if (actor->height == 0.0f) {
-            actor->unk_C0 = 0.0f;
+        if (actor->unk28 == 0.0f) {
+            actor->target_speed = 0.0f;
             actor->unk_BC *= 0.5f;
         }
-        if (actor->unk_C0 == 0.0f) {
-            actor->unk_C4 = actor->unk_44 + turn;
+        if (actor->target_speed == 0.0f) {
+            actor->unkC4 = actor->unk44 + turn;
         } else {
-            actor->unk_C4 += actor->unk_C0;
-            if (actor->unk_C4 < 0.0f) {
-                actor->unk_C4 += 360.0f;
-            } else if (actor->unk_C4 > 360.0f) {
-                actor->unk_C4 -= 360.0f;
+            actor->unkC4 += actor->target_speed;
+            if (actor->unkC4 < 0.0f) {
+                actor->unkC4 += 360.0f;
+            } else if (actor->unkC4 > 360.0f) {
+                actor->unkC4 -= 360.0f;
             }
         }
-        if (actor->unk_13C != 0) {
-            actor->unk_C8 = (s16)(fabsf(actor->unk_C4 * 0.7f) + 44.0f);
-            D_800CC2D0[actor->unk_124].unk_CC = (s16)(actor->unk_C8 + 44) * actor->unk_150;
+        if (actor->unk13C != 0) {
+            actor->unk_C8 = (s16)(fabsf(actor->unkC4 * 0.7f) + 44.0f);
+            D_800CC2D0[actor->unk124].unkCC = (s16)(actor->unk_C8 + 44) * actor->y_scale;
         } else {
             actor->unk_C8 = 44.0f;
         }
-        if (0.2f < speed && actor->height < 10.0f && actor->unk_1CA != 0 && D_800C35EA != 1) {
+        if (0.2f < speed && actor->unk28 < 10.0f && actor->health != 0 && D_800C35EA[0] != 1) {
             volume = 1000.0f * speed;
             if (volume > 0x4650) {
                 volume = 0x4650;
@@ -393,7 +321,7 @@ void func_150D7928(Game104AE0Actor *actor) {
         } else {
             func_100109D0((s32)actor);
         }
-        func_15052490(actor, actor->unk_76, speed, 0.55f);
+        func_15052490(actor, actor->unk76, speed, 0.55f);
     }
     func_150535F4(actor);
 }

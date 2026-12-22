@@ -825,20 +825,20 @@ void func_1519E688(void) {
 }
 void func_1519E688(void);
 void *func_10022EC0(void *, const void *, u32);
-extern void *D_800E0920[1];
+extern struct Game1CA420Effect *D_800E0920;
 
 void func_1519E6BC(u8 *arg0) {
     Game1CA420Link link;
-    u8 *result;
+    Game1CA420Effect *result;
 
     func_1519E688();
-    if (D_800E0920[0] == 0) {
+    if (D_800E0920 == 0) {
         link.value = 0;
         link.actor = arg0;
         link.generation = arg0[0x3B];
         result = func_151491F4(0x12C, -1, 9, 0, 4, 0xC, 0xFF, 0);
-        if ((D_800E0920[0] = result) != 0) {
-            func_10022EC0((u8 *)result + 0x28, &link, sizeof(link));
+        if ((D_800E0920 = result) != 0) {
+            func_10022EC0(&result->link, &link, sizeof(link));
         }
     }
 }
@@ -865,7 +865,7 @@ void func_1519E754(Game1CA420Effect *arg0) {
         }
     }
     if (remove != 0) {
-        D_800E0920[0] = 0;
+        D_800E0920 = 0;
         arg0->timer = -1;
         arg0->flags |= 1;
     }
@@ -882,7 +882,7 @@ void func_1519E818(void *arg0, void *arg1, u8 arg2) {
             u8 *owner = arg0;
 
             func_1516972C(owner);
-            D_800E0920[0] = 0;
+            D_800E0920 = 0;
         }
     } else if (temp_t6 == 0x2D) {
         if (*(s32 *)arg1 == *(s32 *)temp_v0) {
@@ -908,13 +908,13 @@ void func_1519E8F8(void *arg0) {
     func_15149368(arg0);
 }
 /* Call context: func_1514933C: unique active project prototype */
-extern void *D_800E0920[1];
+extern struct Game1CA420Effect *D_800E0920;
 
 void func_1519E924(void *arg0) {
-    D_800E0920[0] = 0;
+    D_800E0920 = 0;
     func_1514933C(arg0);
 }
 void func_1519E948(void *arg0) {
-    D_800E0920[0] = 0;
+    D_800E0920 = 0;
     func_15149368(arg0);
 }

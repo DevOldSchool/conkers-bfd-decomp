@@ -8,19 +8,12 @@
 
 typedef struct { f32 values[16]; } Game637C0Matrix;
 typedef struct {
-    u8 pad00[0x14C];
-    f32 scaleXZ, scaleY;
-    u8 pad154[0x80];
-    Game637C0Matrix *matrices;
-    u8 pad1D8[0x154];
-} Game637C0Actor;
-typedef struct {
     u8 pad00[0x2F8];
     Vec3f position;
 } Game637C0Target;
 
 void func_150440A0(void *, f32, f32, f32, f32, f32, f32, f32, f32, f32);
-extern Game637C0Actor D_800CC2D0[];
+extern struct127 D_800CC2D0[26];
 extern Game637C0Target *D_800DBFF0;
 
 void func_15036310(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
@@ -29,12 +22,12 @@ void func_15036310(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     f32 position[3];
     f32 direction[3];
     f32 side[3];
-    Game637C0Actor *actor;
+    struct127 *actor;
     f32 swap;
 
     actor = &D_800CC2D0[arg1];
-    if (actor->matrices != 0) {
-        matrix = &actor->matrices[arg2];
+    if (actor->unk1D4 != 0) {
+        matrix = &((Game637C0Matrix *)actor->unk1D4)[arg2];
         position[0] = matrix->values[12];
         position[1] = matrix->values[13];
         position[2] = matrix->values[14];
@@ -58,18 +51,18 @@ void func_15036310(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
         func_150440A0(matrix, position[0], position[1], position[2],
                        position[0] - direction[0], position[1] - direction[1],
                        position[2] - direction[2], up[0], up[1], up[2]);
-        if (actor->scaleXZ != 1.0f) {
-            matrix->values[0] *= actor->scaleXZ;
-            matrix->values[4] *= actor->scaleXZ;
-            matrix->values[8] *= actor->scaleXZ;
-            matrix->values[2] *= actor->scaleXZ;
-            matrix->values[6] *= actor->scaleXZ;
-            matrix->values[10] *= actor->scaleXZ;
+        if (actor->xz_scale != 1.0f) {
+            matrix->values[0] *= actor->xz_scale;
+            matrix->values[4] *= actor->xz_scale;
+            matrix->values[8] *= actor->xz_scale;
+            matrix->values[2] *= actor->xz_scale;
+            matrix->values[6] *= actor->xz_scale;
+            matrix->values[10] *= actor->xz_scale;
         }
-        if (actor->scaleY != 1.0f) {
-            matrix->values[1] *= actor->scaleY;
-            matrix->values[5] *= actor->scaleY;
-            matrix->values[9] *= actor->scaleY;
+        if (actor->y_scale != 1.0f) {
+            matrix->values[1] *= actor->y_scale;
+            matrix->values[5] *= actor->y_scale;
+            matrix->values[9] *= actor->y_scale;
         }
     }
 }

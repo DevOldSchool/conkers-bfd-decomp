@@ -1,4 +1,8 @@
 #include "types.h"
+#ifndef F3DEX_GBI_2
+#define F3DEX_GBI_2
+#endif
+#include <PR/mbi.h>
 #include "globals.h"
 
 /*
@@ -207,7 +211,7 @@ void func_15000940(s32);
 void *func_1515D480(s32);
 extern void *D_800B0DF0;
 extern u8 D_800D9B68[4][3], D_800D9B78[4][3];
-extern u8 D_800D9BD0[];
+extern Ambient D_800D9BD0[4][2];
 
 void func_150006E0(s32 arg0) {
     s32 i;
@@ -237,9 +241,9 @@ void func_150006E0(s32 arg0) {
     }
     for (j = 0; j <= D_80082FA0; j++) {
         for (i = 0; i < 2; i++) {
-            D_800D9BD0[j * 16 + i * 8 + 0] = D_800D9BD0[j * 16 + i * 8 + 4] = 0xFF;
-            D_800D9BD0[j * 16 + i * 8 + 1] = D_800D9BD0[j * 16 + i * 8 + 5] = 0xFF;
-            D_800D9BD0[j * 16 + i * 8 + 2] = D_800D9BD0[j * 16 + i * 8 + 6] = 0xFF;
+            D_800D9BD0[j][i].l.col[0] = D_800D9BD0[j][i].l.colc[0] = 0xFF;
+            D_800D9BD0[j][i].l.col[1] = D_800D9BD0[j][i].l.colc[1] = 0xFF;
+            D_800D9BD0[j][i].l.col[2] = D_800D9BD0[j][i].l.colc[2] = 0xFF;
         }
     }
     for (j = 0; j <= D_80082FA0; j++) {

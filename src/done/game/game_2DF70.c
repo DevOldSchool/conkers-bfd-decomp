@@ -1,4 +1,5 @@
 #include "types.h"
+#include <PR/gbi.h>
 #include "game_functions.h"
 #include "globals.h"
 
@@ -7,6 +8,7 @@
  * Boundary evidence: docs/evidence/boundaries/game/mapping/game_2DF70.md
  */
 
+/* A display list command read as two signed words: func_150028BC shifts them with sra. */
 typedef struct {
     s32 w0;
     s32 w1;
@@ -24,24 +26,13 @@ typedef struct Game2DF70State {
     u8 mode;
     u8 selection;
 } Game2DF70State;
-typedef struct Game2DF70Vertex {
-    s16 position[3];
-    u16 flag;
-    s16 texcoord[2];
-    u8 color[4];
-} Game2DF70Vertex;
-typedef struct Game2DF70Config {
-    u8 unk_0[0x14];
-    u8 unk_14;
-} Game2DF70Config;
-
 s32 func_10003C40(s32, s32, s32, s32);
 s32 func_1510D0EC(s32, s32 *, s32, s32);
 void func_15111858(void);
 s32 func_1502B7F0(void **, s32, ...);
-extern Game2DF70Config *D_800D2E4C;
+extern u8 *D_800D2E4C;
 extern Game2DF70State *D_800B0DF0;
-extern Game2DF70Vertex *D_800DBE88[][2];
+extern Vtx *D_800DBE88[4][2];
 
 void func_15000AD0(s32 arg0) {
     s32 mode;
@@ -70,7 +61,7 @@ void func_15000AD0(s32 arg0) {
             count = 0x1C0;
         }
         for (i = 0; i <= D_80082FA0; i++) {
-            D_800DBE88[i][0] = (Game2DF70Vertex *) func_10003C40(count * 32, 1, 2, 0);
+            D_800DBE88[i][0] = (Vtx *) func_10003C40(count * (2 * sizeof(Vtx)), 1, 2, 0);
             D_800DBE88[i][1] = D_800DBE88[i][0] + count;
         }
         func_1502B7F0(&D_800DBE80, 2, 0xD, D_800B0DF0->selection);
@@ -261,35 +252,35 @@ void func_15000AD0(s32 arg0) {
         }
         D_800DBEB0 = (u8 *) func_10003C40((D_80082FA0 + 1) * 0x80, 1, 1, 0);
         for (i = 0; i <= D_80082FA0; i++) {
-            D_800DBE88[i][0] = (Game2DF70Vertex *) func_10003C40(8 * sizeof(Game2DF70Vertex), 1, 1, 0);
+            D_800DBE88[i][0] = (Vtx *) func_10003C40(8 * sizeof(Vtx), 1, 1, 0);
             D_800DBE88[i][1] = D_800DBE88[i][0] + 4;
             for (k = 0; k < 2; k++) {
-                D_800DBE88[i][k][0].position[0] = -0x6D6;
-                D_800DBE88[i][k][0].position[1] = 0x6D6;
-                D_800DBE88[i][k][0].position[2] = -1000;
-                D_800DBE88[i][k][0].flag = 0;
-                D_800DBE88[i][k][0].texcoord[0] = 0x2000;
-                D_800DBE88[i][k][1].position[0] = 0x6D6;
-                D_800DBE88[i][k][1].position[1] = 0x6D6;
-                D_800DBE88[i][k][1].position[2] = -1000;
-                D_800DBE88[i][k][1].flag = 0;
-                D_800DBE88[i][k][1].texcoord[0] = 0x2000;
-                D_800DBE88[i][k][2].position[0] = 0x6D6;
-                D_800DBE88[i][k][2].position[1] = -0x6D6;
-                D_800DBE88[i][k][2].position[2] = -1000;
-                D_800DBE88[i][k][2].flag = 0;
-                D_800DBE88[i][k][2].texcoord[0] = 0x2000;
-                D_800DBE88[i][k][3].position[0] = -0x6D6;
-                D_800DBE88[i][k][3].position[1] = -0x6D6;
-                D_800DBE88[i][k][3].position[2] = -1000;
-                D_800DBE88[i][k][3].flag = 0;
-                D_800DBE88[i][k][3].texcoord[0] = 0x2000;
+                D_800DBE88[i][k][0].v.ob[0] = -0x6D6;
+                D_800DBE88[i][k][0].v.ob[1] = 0x6D6;
+                D_800DBE88[i][k][0].v.ob[2] = -1000;
+                D_800DBE88[i][k][0].v.flag = 0;
+                D_800DBE88[i][k][0].v.tc[0] = 0x2000;
+                D_800DBE88[i][k][1].v.ob[0] = 0x6D6;
+                D_800DBE88[i][k][1].v.ob[1] = 0x6D6;
+                D_800DBE88[i][k][1].v.ob[2] = -1000;
+                D_800DBE88[i][k][1].v.flag = 0;
+                D_800DBE88[i][k][1].v.tc[0] = 0x2000;
+                D_800DBE88[i][k][2].v.ob[0] = 0x6D6;
+                D_800DBE88[i][k][2].v.ob[1] = -0x6D6;
+                D_800DBE88[i][k][2].v.ob[2] = -1000;
+                D_800DBE88[i][k][2].v.flag = 0;
+                D_800DBE88[i][k][2].v.tc[0] = 0x2000;
+                D_800DBE88[i][k][3].v.ob[0] = -0x6D6;
+                D_800DBE88[i][k][3].v.ob[1] = -0x6D6;
+                D_800DBE88[i][k][3].v.ob[2] = -1000;
+                D_800DBE88[i][k][3].v.flag = 0;
+                D_800DBE88[i][k][3].v.tc[0] = 0x2000;
             }
         }
     } else if (mode == 1) {
         func_15111858();
     }
-    if (D_800D2E4C->unk_14 & 1) {
+    if (D_800D2E4C[0x14] & 1) {
         D_800DBEAC = 1;
     } else {
         D_800DBEAC = 0;
@@ -401,7 +392,7 @@ void func_15001460(s8 *arg0) {
     }
     D_800DBE38 = n;
 }
-extern s32 D_800B0DC0[];
+extern s32 D_800B0DC0;
 s32 func_10003C40(s32, s32, s32, s32);
 
 void func_15001970(void) {
@@ -417,8 +408,8 @@ void func_15001970(void) {
     sp18 = D_80091C04[D_800BE9F0];
     D_800DBE24 = 0;
     temp_v0 = func_10003C40(sp18, 1, 0, 0);
-    D_800B0DC0[0] = temp_v0;
-    base = D_800B0DC0[0];
+    D_800B0DC0 = temp_v0;
+    base = D_800B0DC0;
     D_800B0DC8 = sp18 + base;
     D_800B0DC4 = temp_v0;
 }
@@ -632,7 +623,7 @@ void func_15002008(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s16 *arg4) {
     func_150492CC((f32)(arg1 - arg0), 32000.0f, (f32)(arg3 - arg2));
     for (i = 1; i <= count; i++) {
         index = (u16)arg4[i];
-        src = (s16 **)((u8 *)D_800DBE3C + index * 12);
+        src = D_800DBE3C[index];
         for (j = 0; j < 3; j++) {
             if ((u32)src[j] > 0x80000000U) {
                 tri[j].x = src[j][0] - (arg0 + arg1) / 2;
@@ -688,7 +679,7 @@ s32 func_15002248(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 *arg4, s32 *arg5, 
     initialized = 0;
     for (i = 1; i < total; i++) {
         index = (u16)arg6[i];
-        src = (s16 **)((u8 *)D_800DBE3C + index * 12);
+        src = D_800DBE3C[index];
         for (j = 0; j < 3; j++) {
             if ((u32)src[j] > 0x80000000U) {
                 tri[j].x = src[j][0] - ((arg0 + arg1) >> 1);
@@ -753,7 +744,7 @@ loop_1:
         }
     }
 }
-extern s32 D_800BE5D0;
+extern u8 *D_800BE5D0;
 s32 func_1502B5C8(u32 *, s32, ...);
 void func_150183D0(s16, s32, s32, s32);
 
@@ -788,20 +779,20 @@ void func_150026E8(s32 arg0) {
 void func_15002724(s32 arg0) {
     D_800DBE38 += func_150027F8(arg0);
 }
-extern s32 D_800DBDD8[];
+extern s16 *(*D_800DBDD8[4])[3];
 
 void func_15002754(void) {
-    D_800B0DC0[0] = (D_800B0DC0[0] + 3) & ~3;
-    D_800DBDD8[D_800DBE50] = D_800B0DC0[0];
-    D_800B0DC0[0] += D_800DBE38 * 12;
-    D_800DBDE8[D_800DBE50] = D_800B0DC0[0];
-    D_800B0DC0[0] += D_800DBE38 * 8;
-    D_800DBDF8[D_800DBE50] = D_800B0DC0[0];
-    D_800B0DC0[0] += D_800DBE38 * 4;
+    D_800B0DC0 = (D_800B0DC0 + 3) & ~3;
+    D_800DBDD8[D_800DBE50] = (s16 *(*)[3])D_800B0DC0;
+    D_800B0DC0 += D_800DBE38 * 12;
+    D_800DBDE8[D_800DBE50] = D_800B0DC0;
+    D_800B0DC0 += D_800DBE38 * 8;
+    D_800DBDF8[D_800DBE50] = D_800B0DC0;
+    D_800B0DC0 += D_800DBE38 * 4;
     func_1510F800(D_800DBE50);
     D_800DBE38 = 0;
 }
-s32 func_150027F8(ConkerGfx *arg0) {
+s32 func_150027F8(Gfx *arg0) {
     s32 var_v0;
     s32 ret;
     s32 i;
@@ -843,19 +834,15 @@ s32 func_15002878(void) {
 }
 
 typedef struct Game2DF70Batch {
-    u32 vertices;
+    Vtx *vertices;
     s32 count;
     u32 matrix;
 } Game2DF70Batch;
 
-typedef struct Game2DF70Tri {
-    s32 vertex[3];
-} Game2DF70Tri;
-
-extern ConkerGfx **D_800C4488[];
+extern Gfx **D_800C4488[187];
 extern Game2DF70Batch *D_800C5C08[];
-extern Game2DF70Tri *D_800C6070[];
-extern s32 D_800D19A0[];
+extern s32 (*D_800C6070[187])[3];
+extern Vtx *D_800D19A0[187];
 
 s32 func_150028BC(s32 arg0) {
     s32 j;
@@ -871,7 +858,7 @@ s32 func_150028BC(s32 arg0) {
     s32 addr;
     u32 offset;
     ConkerGfx *list;
-    s32 base;
+    Vtx *base;
     s32 verts[32];
     u32 matrix;
 
@@ -882,7 +869,7 @@ s32 func_150028BC(s32 arg0) {
     n = 1;
     count = 0;
     for (i = 0; i < n; i++) {
-        cmd = D_800C4488[arg0][i];
+        cmd = (ConkerGfx *)D_800C4488[arg0][i];
         for (j = 0; *(s8 *)&cmd[j] != -0x21; j++) {
             if (*(s8 *)&cmd[j] == 1) {
                 count++;
@@ -893,7 +880,7 @@ s32 func_150028BC(s32 arg0) {
     if (D_800C5C08[arg0] == 0) {
         return 1;
     }
-    D_800C6070[arg0] = (Game2DF70Tri *) func_10003C40(D_800C5918[arg0] * sizeof(Game2DF70Tri), 1, 0, 2);
+    D_800C6070[arg0] = (s32 (*)[3]) func_10003C40(D_800C5918[arg0] * sizeof(s32 [3]), 1, 0, 2);
     if (D_800C6070[arg0] == 0) {
         func_10004074((s32) D_800C5C08[arg0]);
         D_800C5C08[arg0] = 0;
@@ -903,7 +890,7 @@ s32 func_150028BC(s32 arg0) {
     nTri = 0;
     base = D_800D19A0[arg0];
     for (i = 0; i < n; i++) {
-        list = D_800C4488[arg0][i];
+        list = (ConkerGfx *)D_800C4488[arg0][i];
         for (j = 0; *(s8 *)&list[j] != -0x21; j++) {
             cmd = &list[j];
             op = *(u8 *)cmd;
@@ -920,11 +907,11 @@ s32 func_150028BC(s32 arg0) {
                     verts[k + start] = addr + (k << 4);
                 }
                 if (nBatch != 0 &&
-                    base + offset * 16 == D_800C5C08[arg0][nBatch - 1].vertices + D_800C5C08[arg0][nBatch - 1].count * 16 &&
+                    base + offset == D_800C5C08[arg0][nBatch - 1].vertices + D_800C5C08[arg0][nBatch - 1].count &&
                     matrix == D_800C5C08[arg0][nBatch - 1].matrix) {
                     D_800C5C08[arg0][nBatch - 1].count += count;
                 } else {
-                    D_800C5C08[arg0][nBatch].vertices = offset * 16 + base;
+                    D_800C5C08[arg0][nBatch].vertices = base + offset;
                     D_800C5C08[arg0][nBatch].matrix = matrix;
                     D_800C5C08[arg0][nBatch].count = count;
                     nBatch++;
@@ -935,14 +922,14 @@ s32 func_150028BC(s32 arg0) {
             } else if (op == 5) {
                 for (k = 0; k < 3; k++) {
                     addr = ((u8 *)cmd)[k + 1];
-                    D_800C6070[arg0][nTri].vertex[k] = verts[addr >> 1];
+                    D_800C6070[arg0][nTri][k] = verts[addr >> 1];
                 }
                 nTri++;
             } else if (op == 6) {
                 for (m = 0; m < 8; m += 4) {
                     for (k = 0; k < 3; k++) {
                         addr = ((u8 *)cmd)[m + k + 1];
-                        D_800C6070[arg0][nTri].vertex[k] = verts[addr >> 1];
+                        D_800C6070[arg0][nTri][k] = verts[addr >> 1];
                     }
                     nTri++;
                 }
@@ -969,7 +956,7 @@ s32 func_150028BC(s32 arg0) {
                         idx[2] = ((cmd->w1 >> 30) & 3) | ((cmd->w0 >> 13) & 0x1C);
                     }
                     for (k = 0; k < 3; k++) {
-                        D_800C6070[arg0][nTri].vertex[k] = verts[idx[k]];
+                        D_800C6070[arg0][nTri][k] = verts[idx[k]];
                     }
                     nTri++;
                 }

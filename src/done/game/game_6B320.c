@@ -11,14 +11,14 @@ typedef struct Game6B320MaskPair {
     u32 second;
 } Game6B320MaskPair;
 
-extern u8 D_800CC2D0[];
+extern struct127 D_800CC2D0[26];
 extern Game6B320MaskPair *D_8008446C[];
 void func_1503DF0C(s32, s32, s32, s32);
 
 void func_1503DE70(void *arg0, s32 arg1, s32 arg2) {
     s32 temp_a0;
 
-    temp_a0 = ((u8 *)arg0 - D_800CC2D0) / 812;
+    temp_a0 = ((struct127 *)arg0 - D_800CC2D0);
     if (arg2 != -1) {
         func_1503DF0C(temp_a0, arg1, (&D_8008446C[arg1][arg2])->first, (&D_8008446C[arg1][arg2])->second);
         return;
@@ -80,7 +80,7 @@ void func_1503DF48(s32 arg0) {
     slot = &D_800C6660[arg0];
     state = slot->pad_E[1];
     if (state == 2) {
-        actor = D_800CC2D0 + arg0 * 0x32C;
+        actor = (u8 *)&D_800CC2D0[arg0];
         actor[0x74] |= 0x80;
         state = 3;
         if (*(s32 *)(actor + 0x1D4) == 0) {
@@ -158,7 +158,7 @@ void func_1503E260(s32 arg0) {
             count = D_80098914[D_800C6660[arg0].pad_E[0]];
             for (i = 0; i < count; i++) {
                 if (list[i] != 0xFF && func_1503E1F4(i, arg0) != 0) {
-                    *(s32 *)(D_800CC2D0 + arg0 * 0x32C + 0x94) |= 1 << list[i];
+                    D_800CC2D0[arg0].unk94 |= 1 << list[i];
                 }
             }
         }
@@ -167,7 +167,7 @@ void func_1503E260(s32 arg0) {
             func_10004074((s32)D_800C6660[arg0].entity);
         }
         D_800C6660[arg0].entity = 0;
-        (D_800CC2D0 + arg0 * 0x32C)[0x74] &= 0xFF7F;
+        D_800CC2D0[arg0].unk74 &= 0xFF7F;
     }
 }
 /* Call context: func_10023A10: unique active project prototype */
@@ -192,7 +192,7 @@ void func_1503E3C4(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     f32 var_fv1;
     u8 *temp_s1;
 
-    temp_s1 = (arg0 * 0x32C) + D_800CC2D0;
+    temp_s1 = (u8 *)&D_800CC2D0[arg0];
     func_10023A10(*(u8 **)(temp_s1 + 0x1D4) + ((arg1 + arg2) << 6), (u8 *)matrix, 0x40);
     if (arg4 != 0) {
         var_v0 = -1;
@@ -313,18 +313,18 @@ void func_1503E82C(s32 arg0) {
     u8 *bone;
     f32 matrix[4][4];
 
-    if (*(s32 *)((arg0 * 0x32C) + D_800CC2D0 + 0x1D4) != 0) {
+    if (D_800CC2D0[arg0].unk1D4 != 0) {
         count = D_80098914[D_800C6660[arg0].pad_E[0]];
         list = D_80084454[D_800C6660[arg0].pad_E[0]];
         for (i = 0; i < count; i++) {
             if ((list[i] == -2) || (D_800C6660[arg0].entity[i].active == 0)) {
                 continue;
             }
-            bone = *(u8 **)((arg0 * 0x32C) + D_800CC2D0 + 0x1D4) + (i << 6);
+            bone = (u8 *)D_800CC2D0[arg0].unk1D4 + (i << 6);
             parentIndex = D_80084454[D_800C6660[arg0].pad_E[0]][i];
             if (parentIndex != -1) {
                 func_150A7DA0(matrix, D_800C6660[arg0].entity[i].rot[0], D_800C6660[arg0].entity[i].rot[1], D_800C6660[arg0].entity[i].rot[2]);
-                func_150A7A48(matrix, *(u8 **)((arg0 * 0x32C) + D_800CC2D0 + 0x1D4) + (parentIndex << 6), matrix);
+                func_150A7A48(matrix, (u8 *)D_800CC2D0[arg0].unk1D4 + (parentIndex << 6), matrix);
                 func_150A8050(bone, D_800C6660[arg0].entity[i].pos[0], D_800C6660[arg0].entity[i].pos[1], D_800C6660[arg0].entity[i].pos[2]);
                 func_150A7A48(bone, matrix, bone);
                 func_150A7CB0(matrix, D_800C6660[arg0].entity[i].scale[0], D_800C6660[arg0].entity[i].scale[1], D_800C6660[arg0].entity[i].scale[2]);
@@ -455,7 +455,7 @@ void func_1503EEB8(void) {
 void func_15060F28(u8 *, s32);
 void func_1503ECA0(s32);
 extern s32 D_800BE9E4;
-extern u8 D_800CC2D0[];
+extern struct127 D_800CC2D0[26];
 
 void func_1503EEC0(s32 arg0) {
     Game6B320Slot *temp_v1;
@@ -467,7 +467,7 @@ void func_1503EEC0(s32 arg0) {
     temp_v0 -= D_800BE9E4;
     temp_v1->field_C = temp_v0;
     if (temp_v0 <= 0) {
-        func_15060F28(D_800CC2D0 + (arg0 * 0x32C), 1);
+        func_15060F28((u8 *)&D_800CC2D0[arg0], 1);
     }
 }
 s32 func_1503EF4C(s32 arg0, s32 arg1, s32 arg2) {
@@ -537,17 +537,17 @@ void func_1503F16C(s32 arg0) {
 
     *(s16 *)((u8 *)&D_800C666C + arg0 * 0x10) = 0x12C;
     if (func_1503EF4C(2, 0, arg0) != 0) {
-        entity = D_800CC2D0 + arg0 * 0x32C;
+        entity = (u8 *)&D_800CC2D0[arg0];
         *(s32 *)(entity + 0x94) |= 0x40;
         *(s32 *)(entity + 0x94) &= ~0x200;
     }
     if (func_1503EF4C(2, 1, arg0) != 0) {
-        entity = D_800CC2D0 + arg0 * 0x32C;
+        entity = (u8 *)&D_800CC2D0[arg0];
         *(s32 *)(entity + 0x94) |= 0x80;
         *(s32 *)(entity + 0x94) &= ~0x100;
     }
     if (func_1503EF4C(2, 2, arg0) != 0) {
-        entity = D_800CC2D0 + arg0 * 0x32C;
+        entity = (u8 *)&D_800CC2D0[arg0];
         *(s32 *)(entity + 0x94) &= ~0x400;
     }
 }
@@ -565,15 +565,15 @@ void func_1503F2B0(s32 arg0) {
     }
     func_1503E260(arg0);
     if (func_1503EF4C(2, 0, arg0) != 0) {
-        entity = D_800CC2D0 + arg0 * 0x32C;
+        entity = (u8 *)&D_800CC2D0[arg0];
         *(s32 *)(entity + 0x94) |= 8;
     }
     if (func_1503EF4C(2, 1, arg0) != 0) {
-        entity = D_800CC2D0 + arg0 * 0x32C;
+        entity = (u8 *)&D_800CC2D0[arg0];
         *(s32 *)(entity + 0x94) |= 4;
     }
     if (func_1503EF4C(2, 2, arg0) != 0) {
-        entity = D_800CC2D0 + arg0 * 0x32C;
+        entity = (u8 *)&D_800CC2D0[arg0];
         *(s32 *)(entity + 0x94) |= 2;
     }
 }

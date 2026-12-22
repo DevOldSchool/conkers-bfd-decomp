@@ -7,14 +7,6 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_pointer_table_runs.md
  */
 
-typedef struct Game11FF10Actor {
-    u8 pad0[0x120];
-    u8 disabled;
-    u8 pad121[0x1C3];
-    s32 scroll;
-    u8 pad2E8[0x44];
-} Game11FF10Actor;
-
 void func_10010630(u16, void *, s32, s16, u16);
 void func_15060F28(u8 *, s32);
 void func_1507CD64(void *, s32);
@@ -22,38 +14,38 @@ void *func_15083E90(u8);
 struct Blood36C3CActor;
 void func_15136C3C(struct Blood36C3CActor *, u8, u8, u8, u8, u8, u8, s32);
 void func_15145A50(u8 *);
-extern u8 D_800CC2D0;
-extern Game11FF10Actor *D_800CC5EC;
+extern struct127 D_800CC2D0[26];
+extern struct126 *D_800CC5EC;
 extern s32 D_800DBEF4;
 
 void func_150F2A60(s32 arg0) {
     s32 resource;
     s32 i;
     s32 index;
-    Game11FF10Actor *actor;
+    struct127 *actor;
 
     // RULE-EXCEPTION: two spellings of the player target pointer, the reference loads D_800CC5EC twice (0x150F2A84 lw $t6 and 0x150F2A94 lw $t7); one spelling shares the load and scores 3065
-    if (((struct127 *)&D_800CC2D0)->unk31C != NULL) {
-        if (D_800CC5EC->disabled == 0) {
+    if (D_800CC2D0[0].unk31C != NULL) {
+        if (D_800CC5EC->unk120 == 0) {
             for (i = 0; i < 2; i++) {
                 resource = (s32)func_151149AC(0xFA - i);
                 index = (resource - D_800DBEF4) / 160;
                 if (D_800DBF94[index] & 1) {
                     if (D_800CC40C != 0) {
-                        func_15060F28(&D_800CC2D0 + (D_800CC40C - 100) * 0x32C, 0);
+                        func_15060F28((u8 *)&D_800CC2D0[D_800CC40C - 100], 0);
                     }
                     D_800CC49A = 0;
-                    func_15136C3C((struct Blood36C3CActor *)&D_800CC2D0, 0, 0, 1, 1, 0, 0xFF, 1);
-                    func_10010630(0x627, &D_800CC2D0, 0x6D60, 0x1F4, 0x3E8);
-                    func_15145A50(&D_800CC2D0);
-                    func_1507CD64(&D_800CC2D0, 6);
+                    func_15136C3C((struct Blood36C3CActor *)D_800CC2D0, 0, 0, 1, 1, 0, 0xFF, 1);
+                    func_10010630(0x627, D_800CC2D0, 0x6D60, 0x1F4, 0x3E8);
+                    func_15145A50((u8 *)D_800CC2D0);
+                    func_1507CD64(D_800CC2D0, 6);
                     break;
                 }
             }
             actor = func_15083E90(0xE);
             // RULE-EXCEPTION: reuse, i holds the scroll after the loop; the reference keeps both in $s0 (0x150F2AA4 or $s0,$zero,$zero; 0x150F2C0C lw $s0,0x2E4($v0)) with five saved registers; a separate scroll local scores 1393 (extra $s5), holding it in resource 1393, in index 1853
             if (actor != NULL) {
-                i = actor->scroll;
+                i = actor->unk2E4.w;
             } else {
                 i = 0;
             }
@@ -162,7 +154,7 @@ void *func_1513D2F0(s32, s32, u8, u8, u8, u8, u8, s32, s32, s32, u8, s32);
 void func_15145EA4(f32 **, f32 **, s32, s32);
 s32 func_15146078(void *, void *, void *);
 f32 func_150ADA68(void);
-extern u8 D_800C35EA;
+extern u8 D_800C35EA[2];
 extern Vec3f D_800A5480;
 extern f32 D_800BE9A4;
 
@@ -174,7 +166,7 @@ void func_150F2D14(Game11FF10Owner *arg0) {
     u8 *result;
 
     emitter = &arg0->emitter;
-    if (D_800C35EA == 1) {
+    if (D_800C35EA[0] == 1) {
         return;
     }
     target = emitter->target;
@@ -190,7 +182,7 @@ void func_150F2D14(Game11FF10Owner *arg0) {
     }
     emitter->field5 = target->field222;
     if (target->field222) {
-        func_1502EA98(&D_800CC2D0 + target->field222 * 0x32C, 0xFF, 0, 0, 0x50, 0, 0xF);
+        func_1502EA98((u8 *)&D_800CC2D0[target->field222], 0xFF, 0, 0, 0x50, 0, 0xF);
     }
     if (target->field1D4 != 0 && emitter->count > 0) {
         emitter->timer += 0.148f * D_800BE9A4;

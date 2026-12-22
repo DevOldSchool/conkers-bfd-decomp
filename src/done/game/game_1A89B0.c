@@ -16,7 +16,7 @@ extern u8 D_8008CEB0;
 extern u8 D_80095CE1[];
 extern u8 D_800DDD1C;
 extern u32 D_8003809C;
-extern s32 D_800DD478[];
+extern s32 D_800DD478[390];
 extern s32 D_800DDA90;
 extern u32 D_800DDD58;
 
@@ -195,10 +195,6 @@ typedef struct {
     u16 unk2;
     u8 pad4[6];
 } Game1A89B0TextureInfo;
-typedef struct {
-    s16 unk0;
-    s16 unk2;
-} Game1A89B0TexCoord;
 typedef struct Game1A89B0Creator {
     s32 (*create)(s32, s32, s32, s32, s32, s16 **);
     s32 (*check)(Game1A89B0Position *, Vtx *, s32 *, u8 *);
@@ -218,7 +214,7 @@ extern Game1A89B0CreationChoice D_8008CF00[][8];
 extern Game1A89B0TextureInfo D_80095CE0[];
 extern s32 D_800BE9E4;
 extern u8 D_800BEAC0;
-extern Game1A89B0TexCoord D_800DDB80[];
+extern s16 D_800DDB80[16][2];
 extern u8 D_800DDBC0[];
 extern u8 D_800DDBD0[];
 extern u8 D_800DDBE0[];
@@ -445,8 +441,8 @@ void func_1517BBAC(s32 x, s32 y, s32 z, s32 radius, f32 angle, s32 camX, s32 cam
                 }
                 v++;
                 v->v.flag = D_800DDBF0[slot];
-                VTX[(count << 2) + 1].v.tc[0] = VTX[(count << 2) + 2].v.tc[0] = D_800DDB80[slot].unk0;
-                VTX[(count << 2) + 2].v.tc[1] = VTX[(count << 2) + 3].v.tc[1] = D_800DDB80[slot].unk2;
+                VTX[(count << 2) + 1].v.tc[0] = VTX[(count << 2) + 2].v.tc[0] = D_800DDB80[slot][0];
+                VTX[(count << 2) + 2].v.tc[1] = VTX[(count << 2) + 3].v.tc[1] = D_800DDB80[slot][1];
                 count++;
             }
         }
@@ -704,12 +700,8 @@ void func_1517D7B0(Gfx **gdl, s32 arg1) {
     gDPPipeSync((*gdl)++);
 }
 
-typedef struct Game1A89B0StateSlot {
-    s32 active;
-    u8 pad4[0x64];
-} Game1A89B0StateSlot;
 void func_1517BBAC(s32, s32, s32, s32, f32, s32, s32, s32);
-extern u8 D_800CC2D0[];
+extern struct127 D_800CC2D0[26];
 
 void func_1517DE5C(void) {
     s32 i;
@@ -718,16 +710,16 @@ void func_1517DE5C(void) {
         for (i = 0; i < 15; i++) {
             ((Game1A89B0ActiveRecord *)&D_800DDA90)[i].active = 0;
         }
-        func_1517BBAC((s32)*(f32 *)(D_800CC2D0 + 0x14),
-            (s32)*(f32 *)(D_800CC2D0 + 0x18),
-            (s32)*(f32 *)(D_800CC2D0 + 0x1C), 1500,
+        func_1517BBAC((s32)D_800CC2D0[0].x_position,
+            (s32)D_800CC2D0[0].y_position,
+            (s32)D_800CC2D0[0].z_position, 1500,
             *(f32 *)((u8 *)D_800DBFF0 + 0x380),
             (s32)*(f32 *)((u8 *)D_800DBFF0 + 0x2F8),
             (s32)*(f32 *)((u8 *)D_800DBFF0 + 0x2FC),
             (s32)*(f32 *)((u8 *)D_800DBFF0 + 0x300));
         for (i = 0; i < 15; i++) {
-            if (((Game1A89B0StateSlot *)D_800DD478)[i].active != 0 && ((Game1A89B0ActiveRecord *)&D_800DDA90)[i].active == 0) {
-                ((Game1A89B0StateSlot *)D_800DD478)[i].active = 0;
+            if (D_800DD478[i * 26] != 0 && ((Game1A89B0ActiveRecord *)&D_800DDA90)[i].active == 0) {
+                D_800DD478[i * 26] = 0;
                 ((Game1A89B0ActiveRecord *)&D_800DDA90)[i].data8 = 0;
             }
         }

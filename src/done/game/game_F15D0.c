@@ -138,7 +138,7 @@ void func_1504715C(void *, void *);
 void func_151C36D8(Vec3f *, u8, s32);
 void *func_151D9014(f32 *, f32 *, u8, f32, s16, u8, f32, u8, f32, f32, u8, void *, u8, u8, u8, s32);
 extern f32 D_800BE9A4;
-extern u8 D_800CC2D0[];
+extern struct127 D_800CC2D0[26];
 
 void func_150C44A4(u8 *arg0) {
     GameF15D0State *state;
@@ -218,7 +218,7 @@ void func_150C44A4(u8 *arg0) {
         *(Vec3f *)((u8 *)state->child + 0x40) = pos;
     }
     enabled = 1;
-    if (D_800BE9F0 == 2 && func_150A29C8((owner - D_800CC2D0) / 812, 0x4065) == 0) {
+    if (D_800BE9F0 == 2 && func_150A29C8(((struct127 *)owner - D_800CC2D0), 0x4065) == 0) {
         enabled = 0;
     }
     if (enabled) {

@@ -1,4 +1,5 @@
 #include "types.h"
+#include "game_functions.h"
 
 /*
  * Reviewed source unit: src/game/game_1F4350.c
@@ -7,19 +8,15 @@
 
 void *func_1513264C(void *, s32, s32, s32, s32, u8, s32);
 void *func_10022EC0(void *, const void *, u32);
-extern s32 D_800A5480[3];
-
-typedef struct Game1F4350Copy3 {
-    s32 words[3];
-} Game1F4350Copy3;
+extern Vec3f D_800A5480;
 
 typedef struct {
     u8 flags;
     u8 pad1[3];
     f32 field04, field08, field0C, field10;
-    Game1F4350Copy3 angles;
+    Vec3f angles;
     f32 scale[3];
-    Game1F4350Copy3 position, velocity, field44;
+    Vec3f position, velocity, field44;
     f32 field50;
     s32 field54;
     s16 field58, field5A;
@@ -47,13 +44,13 @@ void func_151C6EA0(u8 *arg0, u8 arg1, s32 arg2) {
     packet.field08 = 1.0f;
     packet.field10 = 1.0f;
     packet.field0C = 1.0f;
-    packet.angles = *(Game1F4350Copy3 *)D_800A5480;
+    packet.angles = D_800A5480;
     packet.scale[0] = 1.0f;
     packet.scale[1] = 1.0f;
     packet.scale[2] = 1.0f;
-    packet.position = *(Game1F4350Copy3 *)D_800A5480;
-    packet.velocity = *(Game1F4350Copy3 *)D_800A5480;
-    packet.field44 = *(Game1F4350Copy3 *)D_800A5480;
+    packet.position = D_800A5480;
+    packet.velocity = D_800A5480;
+    packet.field44 = D_800A5480;
     packet.field54 = 0x11900;
     packet.field58 = 0x12C;
     packet.field5A = 0xF;

@@ -36,13 +36,13 @@ typedef struct GameAB760State {
     u8 pad128[0x1F4];
     GameAB760Attachment *unk_31C;
 } GameAB760State;
-extern u8 D_800C35EA;
+extern u8 D_800C35EA[2];
 
 void func_1507E2B0(GameAB760State *actor) {
     s32 timer;
     s32 timestep;
 
-    if ((actor->modelIndex != 0x2B) && (D_800C35EA != 1)) {
+    if ((actor->modelIndex != 0x2B) && (D_800C35EA[0] != 1)) {
         if ((actor->unk_127 != 0xFF) && (actor->unk_31C->unk_120 != 0)) {
             actor->blinkControl0 = 1;
             actor->blinkControl1 = 1;

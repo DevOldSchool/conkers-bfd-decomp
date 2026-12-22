@@ -7,15 +7,15 @@
  */
 
 void *func_15083E90(u8);
-extern void *D_80088720;
-extern f32 D_80088724[];
-extern void *D_80088730;
+extern struct127 *D_80088720;
+extern Vec3f D_80088724;
+extern struct127 *D_80088730;
 
 void func_15008A10(void) {
     D_80088720 = func_15083E90(1);
-    D_80088724[0] = 0.0f;
-    D_80088724[1] = 0.0f;
-    D_80088724[2] = 0.0f;
+    D_80088724.x = 0.0f;
+    D_80088724.y = 0.0f;
+    D_80088724.z = 0.0f;
     D_80088730 = func_15083E90(1);
 }
 extern f32 D_800DDDC8[4];

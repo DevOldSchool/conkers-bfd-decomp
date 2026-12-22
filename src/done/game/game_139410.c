@@ -8,21 +8,16 @@
  */
 
 typedef struct { s16 x, y; } Game139410Point;
-typedef struct {
-    u8 pad0[8];
-    s16 x, y;
-    u8 padC[4];
-} Game139410Vertex;
 
 s32 func_1510D0EC(s32, s32 *, s32, s32);
 
 /* Find the span of vertices addressed by the selected texture's triangles. */
-s32 func_1510BF60(Gfx *cmd, s32 texture, Game139410Vertex **first, s32 skip) {
-    Game139410Vertex *end;
+s32 func_1510BF60(Gfx *cmd, s32 texture, Vtx **first, s32 skip) {
+    Vtx *end;
     s32 size;
     s32 state;
     s32 highest;
-    Game139410Vertex *vertices;
+    Vtx *vertices;
     s32 depth;
     s32 adjust;
     s32 op;
@@ -81,7 +76,7 @@ s32 func_1510BF60(Gfx *cmd, s32 texture, Game139410Vertex **first, s32 skip) {
                     break;
                 }
             } else if (op == 1) {
-                vertices = (Game139410Vertex *)cmd->words.w1;
+                vertices = (Vtx *)cmd->words.w1;
                 highest = 0;
                 if (*first == NULL || vertices < *first) {
                     *first = vertices;
@@ -156,18 +151,15 @@ typedef struct {
     u8 disabled, padD;
     u16 phase, rate, amplitude;
 } Game139410Record;
-typedef struct {
-    Game139410Vertex *primary, *secondary;
-} Game139410Buffers;
 
 extern Game139410Record *D_800D9E60[];
-extern Game139410Buffers D_800B0E10;
+extern Vtx *D_800B0E10[4];
 void *func_10003C40(s32, s32, s32, s32);
-extern Gfx *D_800B0E00;
+extern Gfx *D_800B0E00[4];
 extern Gfx *D_800B0E04;
 
 Game139410Record *func_1510C4AC(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
-    Game139410Vertex *vertices;
+    Vtx *vertices;
     s32 count;
     s32 i;
     Game139410Record *record;
@@ -186,24 +178,24 @@ Game139410Record *func_1510C4AC(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     record->phase = 0;
     record->rate = arg2;
     record->amplitude = arg3;
-    count = func_1510BF60(D_800B0E00, arg0, &vertices, 0);
+    count = func_1510BF60(D_800B0E00[0], arg0, &vertices, 0);
     if (count != 0) {
         record->primaryCount = count;
-        record->primaryIndex = vertices - D_800B0E10.primary;
+        record->primaryIndex = vertices - D_800B0E10[0];
         record->primary = func_10003C40(count * 4, 1, 0, 0);
         for (i = 0; i < count; i++) {
-            record->primary[i].x = vertices[i].x;
-            record->primary[i].y = vertices[i].y;
+            record->primary[i].x = vertices[i].v.tc[0];
+            record->primary[i].y = vertices[i].v.tc[1];
         }
     }
     count = func_1510BF60(D_800B0E04, D_800917B8, &vertices, 0);
     if (count != 0) {
         record->secondaryCount = count;
-        record->secondaryIndex = vertices - D_800B0E10.secondary;
+        record->secondaryIndex = vertices - D_800B0E10[1];
         record->secondary = func_10003C40(count * 4, 1, 0, 0);
         for (i = 0; i < count; i++) {
-            record->secondary[i].x = vertices[i].x;
-            record->secondary[i].y = vertices[i].y;
+            record->secondary[i].x = vertices[i].v.tc[0];
+            record->secondary[i].y = vertices[i].v.tc[1];
         }
     }
     return record;
@@ -215,7 +207,7 @@ void func_1510C8A8(void) {
     s32 entry;
     s32 index;
     Game139410Record *record;
-    Game139410Vertex *buffer;
+    Vtx *buffer;
     f32 angle;
     s16 offsetX;
     s16 offsetY;
@@ -228,7 +220,7 @@ void func_1510C8A8(void) {
             if (record->primary != NULL) {
                 record->phase += record->rate * D_800BE9E4;
                 // RULE-EXCEPTION: in-place update, the reference loads the base then adds the index into the same register (0x1510C960 lw $s2,0x0($s5); 0x1510C968 addu $s2,$s2,$t5; secondary 0x1510CA50/0x1510CA5C); the one-expression form scores 340
-                buffer = D_800B0E10.primary;
+                buffer = D_800B0E10[0];
                 buffer += record->primaryIndex;
                 angle = record->phase * 0.0000958738f;
                 cosine = func_15047D60(angle);
@@ -236,17 +228,17 @@ void func_1510C8A8(void) {
                 offsetX = record->amplitude * cosine;
                 offsetY = record->amplitude * sine;
                 for (index = 0; index < record->primaryCount; index++) {
-                    buffer[index].x = record->primary[index].x + offsetX;
-                    buffer[index].y = record->primary[index].y + offsetY;
+                    buffer[index].v.tc[0] = record->primary[index].x + offsetX;
+                    buffer[index].v.tc[1] = record->primary[index].y + offsetY;
                 }
             }
             // RULE-EXCEPTION: uninitialised read, a record without primary points reuses offsetX/offsetY, which the reference loads from slots never stored on entry (0x1510C910 lh $a1,0x50($sp), 0x1510C914 lh $a0,0x52($sp)); initialising them scores 1195 (frame 0x50)
             if (record->secondary != NULL) {
-                buffer = D_800B0E10.secondary;
+                buffer = D_800B0E10[1];
                 buffer += record->secondaryIndex;
                 for (index = 0; index < record->secondaryCount; index++) {
-                    buffer[index].x = record->secondary[index].x + offsetX;
-                    buffer[index].y = record->secondary[index].y + offsetY;
+                    buffer[index].v.tc[0] = record->secondary[index].x + offsetX;
+                    buffer[index].v.tc[1] = record->secondary[index].y + offsetY;
                 }
             }
         }

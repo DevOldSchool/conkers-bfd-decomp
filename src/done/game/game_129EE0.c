@@ -42,7 +42,7 @@ void func_150FCA30(void) {
 f32 func_150ADA68(void);
 void func_1514FCE8(s16 *, u8, s32);
 void *func_151541B8(void *, f32, f32, f32, f32, u8, s32);
-extern void *D_800D9AA0;
+extern void *D_800D9AA0[3];
 
 typedef struct Game129EE0Values {
     f32 value0;
@@ -69,7 +69,7 @@ void func_150FCBC0(u8 arg0) {
     s16 *region;
 
     if (arg0 < 3) {
-        region = ((s16 **)&D_800D9AA0)[arg0];
+        region = D_800D9AA0[arg0];
         if (region != 0) {
             position.value0 = (f32)region[0];
             position.value1 = (f32)region[4] * 0.5f + (f32)region[1];
@@ -121,7 +121,7 @@ f32 func_150FCF1C(void *arg0) {
     s16 *source;
     Game129EE0Values sp20;
 
-    source = (s16 *)D_800D9AA0;
+    source = D_800D9AA0[0];
 
     if (source == 0) {
         return 1.0f;

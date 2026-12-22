@@ -29,7 +29,7 @@ void func_15190550(Game1BDA00CallbackState *arg0, void *arg1, u8 arg2) {
     }
 }
 s32 func_1505D024(void *, s32, u16, s32);
-extern s32 D_800CC2D0;
+extern struct127 D_800CC2D0[26];
 
 s32 func_151905BC(u8 *arg0) {
     s32 temp_v0;
@@ -42,7 +42,7 @@ s32 func_151905BC(u8 *arg0) {
         do {
             func_1505D024(*(void **)(arg0 + 0x10), 0x60021, 0,
                           ((s32)(*(u8 **)(temp_s0 + 8) -
-                                 (u8 *)&D_800CC2D0)) /
+                                 (u8 *)D_800CC2D0)) /
                               812);
             temp_v0 = *(s32 *)temp_s0;
         } while ((*(s32 *)(temp_s0 + 4) -= temp_v0) >= temp_v0);

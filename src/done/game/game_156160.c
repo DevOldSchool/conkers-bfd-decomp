@@ -1,6 +1,8 @@
 #include "types.h"
+#include <PR/os_cont.h>
 #include "game_functions.h"
 #include "game_vec.h"
+#include "game_view.h"
 
 /*
  * Reviewed source unit: src/game/game_156160.c
@@ -132,24 +134,6 @@ typedef struct Game156160Camera {
     u8 unk_8EE[0xB2];
 } Game156160Camera;
 
-typedef struct Game156160Point {
-    s16 unk_0;
-    s16 unk_2;
-    s16 unk_4;
-    s16 unk_6;
-    s16 unk_8;
-    s16 unk_A;
-    u8 unk_C[0xB];
-    u8 unk_17;
-    s32 unk_18;
-    s32 unk_1C;
-    s32 unk_20;
-    f32 unk_24;
-    f32 unk_28;
-    f32 unk_2C;
-    f32 unk_30;
-} Game156160Point;
-
 typedef struct Game156160Shot {
     s32 mode;
     s32 unk_4;
@@ -175,7 +159,7 @@ typedef struct Game156160Command {
     s32 type;
     union {
         s32 index;
-        Game156160Point *point;
+        struct178 *point;
         Game156160Shot *shot;
         Game156160Setting *setting;
     } data;
@@ -195,7 +179,7 @@ void func_150A09D0(s32);
 void func_150A11C4(void *);
 void func_151287E0(void *, f32 *, f32 *);
 void func_151283B8(void *);
-void func_15127FEC(void *, void *, void *);
+void func_15127FEC(void *, s32, f32);
 f32 func_15047C00(f32);
 f32 func_15047D60(f32);
 f32 func_15048A70(f32, f32);
@@ -214,21 +198,20 @@ s32 D_80089524[] = { 0, 0, 0, 0 };
 s32 D_80089534[] = { 0, 0, 0, 0 };
 Vec3f D_80089544 = { 0.0f, 0.0f, -400.0f };
 s16 D_80089550 = 0;
-extern u16 D_800BE710[];
-extern u16 **D_800BE728;
+extern u16 D_800BE710[4];
+extern OSContPad **D_800BE728;
 extern s32 D_800BE9E4;
 extern u8 D_800BEAC0;
-extern u8 D_800C35EA[];
+extern u8 D_800C35EA[2];
 extern f32 D_800C3648;
 extern u8 D_800C3672;
-extern void *D_800C3678;
-extern void *D_800C367C;
-extern u8 D_800CC2D0[][0x32C];
+extern f32 D_800C3678;
+extern s32 D_800C367C;
+extern struct127 D_800CC2D0[26];
 extern f32 D_800D2DB0;
-extern Game156160Point *D_800D3098;
-extern Game156160Camera *D_800DBFF0;
+extern struct178 *D_800D3098;
 extern u8 D_800DBFF4;
-extern Game156160Camera *D_800DC010;
+extern struct108 *D_800DC010;
 
 void func_15128CB0(Game156160Camera *camera) {
     Game156160Command *command;
@@ -298,7 +281,7 @@ void func_15128CB0(Game156160Camera *camera) {
                     }
                     if (camera->unk_834 == 0) {
                         D_800DBFF0[camera->unk_23D] = D_800DC010[command->data.index];
-                        camera->unk_36C = D_800BE728[camera->unk_23D];
+                        camera->unk_36C = &D_800BE728[camera->unk_23D]->button;
                         camera->unk_36A = D_800BE710[camera->unk_23D];
                         camera->unk_23E = camera->unk_3D4->unk_78;
                         camera->unk_23C = 1;
@@ -338,7 +321,7 @@ void func_15128CB0(Game156160Camera *camera) {
                         camera->unk_2C8 = camera->unk_2BC;
                         camera->unk_304 = camera->unk_2F8;
                         func_150A09D0(D_800BE9E4);
-                        func_150A11C4(D_800CC2D0[camera->unk_23D]);
+                        func_150A11C4(&D_800CC2D0[camera->unk_23D]);
                         func_1512E8E0(camera);
                         func_151287E0(camera, NULL, NULL);
                         func_151283B8(camera);
@@ -350,7 +333,7 @@ void func_15128CB0(Game156160Camera *camera) {
                         camera->unk_23C = 1;
                         camera->unk_674 = 1.0f;
                     } else {
-                        camera->unk_36C = D_800BE728[camera->unk_23D];
+                        camera->unk_36C = &D_800BE728[camera->unk_23D]->button;
                         camera->unk_36A = D_800BE710[camera->unk_23D];
                         func_15127FEC(camera, D_800C367C, D_800C3678);
                         camera->unk_23C = 0;
@@ -461,12 +444,12 @@ void func_15128CB0(Game156160Camera *camera) {
             } break;
             case 1:
                 camera->unk_6FC = command->data.point->unk_17;
-                camera->unk_718 = command->data.point->unk_18;
-                camera->unk_71C = command->data.point->unk_1C;
+                camera->unk_718 = command->data.point->unk_18.w;
+                camera->unk_71C = command->data.point->unk_1C.w;
                 camera->unk_704 = command->data.point->unk_20;
-                camera->unk_70C = command->data.point->unk_0;
+                camera->unk_70C = command->data.point->unk0;
                 camera->unk_70E = command->data.point->unk_2;
-                camera->unk_710 = command->data.point->unk_4;
+                camera->unk_710 = command->data.point->unk4;
                 camera->unk_712 = command->data.point->unk_6;
                 camera->unk_714 = command->data.point->unk_8;
                 camera->unk_716 = command->data.point->unk_A;

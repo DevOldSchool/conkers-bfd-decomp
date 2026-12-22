@@ -8,15 +8,7 @@
  */
 
 s32 func_1505D024(void *, s32, u16, s32);
-typedef struct GameCollisionHeightActor {
-    u8 pad00[0x18];
-    f32 y;
-    u8 pad1C[0x2FC];
-    void *entity;
-    u8 pad31C[0x10];
-} GameCollisionHeightActor;
-
-extern GameCollisionHeightActor D_800CC2D0[];
+extern struct127 D_800CC2D0[26];
 extern u8 D_800CC3D4;
 extern s32 D_800DBEF4;
 
@@ -27,13 +19,13 @@ void func_150AF200(s32 arg0, s32 arg1) {
         delta = (s32)((u32)func_151149AC((u8)arg0) - (u32)D_800DBEF4);
         delta /= 160;
         if (*(s32 *)((u32)D_800DBF94 + (u32)delta * 4U) & 1) {
-            func_1505D024(&D_800CC2D0, 0x3F, 0x6E00, -1);
+            func_1505D024(D_800CC2D0, 0x3F, 0x6E00, -1);
             return;
         }
         delta = (s32)((u32)func_151149AC((u8)arg1) - (u32)D_800DBEF4);
         delta /= 160;
         if (*(s32 *)((u32)D_800DBF94 + (u32)delta * 4U) & 1) {
-            func_1505D024(&D_800CC2D0, 0x3F, 0xEE00, -1);
+            func_1505D024(D_800CC2D0, 0x3F, 0xEE00, -1);
         }
     }
 }
@@ -347,7 +339,7 @@ void func_150AFDB0(void) {
 void func_150A7960(void *, f32, f32, f32, f32 *, f32 *, f32 *);
 void func_150E1AB0(s32, f32, f32, f32, f32, f32, f32, f32, f32, f32, f32, s16, u16, s8, s16, s16, s32, u8, u8, s32, u8, u8, f32, f32, f32, f32, f32, f32);
 void func_150E2DB4(s32, u8, s16, s32, f32, f32, f32, f32, f32, f32, s16, s16, u16, u8);
-extern void *D_800D154C;
+extern struct127 *D_800D154C;
 
 void func_150AFE64(s32 arg0) {
     f32 near_x;
@@ -361,7 +353,7 @@ void func_150AFE64(s32 arg0) {
     void *matrix[1];
     u8 *matrices;
 
-    matrices = *(u8 **)((u8 *)D_800D154C + 0x1D4);
+    matrices = (u8 *)D_800D154C->unk1D4;
     if (matrices != 0) {
         if (arg0 == 0) {
             index = 3;

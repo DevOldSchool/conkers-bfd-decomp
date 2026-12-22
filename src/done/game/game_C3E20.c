@@ -139,12 +139,12 @@ s32 func_15096A68(s32 arg0) {
 }
 
 s32 func_15096A68(s32);                             /* extern */
-extern u8 D_800C35EA;
+extern u8 D_800C35EA[2];
 
 void func_15096D08(void) {
     s32 i;
 
-    if (D_800C35EA != 1) {
+    if (D_800C35EA[0] != 1) {
         for (i = 0; i < 3; i++) {
             if ((&D_800D2DC0)[i * 0x24] != 0 && func_15096A68(i) != 0) {
                 return;
@@ -152,8 +152,8 @@ void func_15096D08(void) {
         }
     }
 }
-extern s8 D_800C365C;
-extern u8 D_800CC2D0[];
+extern u8 D_800C365C[2];
+extern struct127 D_800CC2D0[26];
 s32 func_15084000(s32);
 void func_151254F4(void *, s32);
 void func_15124770(void *, s32);
@@ -232,16 +232,16 @@ s32 func_15096D78(s32 arg0, s32 arg1, s32 *arg2) {
         packet->value24 = pose->valueC;
         packet->value28 = pose->value10;
         packet->time = 0.0f;
-        D_800C365C = 0;
+        D_800C365C[0] = 0;
         func_1512D560(actor, 5, 0);
         func_1512D560(actor, 7, packet);
-        *(s32 *)(D_800CC2D0 + 0x25C) |= 0x200;
+        D_800CC2D0[0].unk25C |= 0x200;
     }
         break;
     case 11:
         func_1512D560(actor, 6, 0);
         D_800D2DB4 = 0;
-        *(s32 *)(D_800CC2D0 + 0x25C) &= ~0x200;
+        D_800CC2D0[0].unk25C &= ~0x200;
         break;
     case 14:
         *(f32 *)(actor + 0x2A4) = arg2[2];

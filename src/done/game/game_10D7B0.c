@@ -16,10 +16,9 @@ void func_150E0300(void) {
         D_80088980 = 1;
     }
 }
-extern s32 D_800A5480[];
+extern Vec3f D_800A5480;
 
 void func_150E0348(void *arg0, u8 arg1, s32 arg2) {
-    typedef struct { s32 words[3]; } Copy3;
     struct {
         s32 sp18;
         s32 sp1C;
@@ -28,7 +27,7 @@ void func_150E0348(void *arg0, u8 arg1, s32 arg2) {
         void *sp24;
         s8 sp28;
         u8 pad29[3];
-        Copy3 sp2C;
+        Vec3f sp2C;
         f32 sp38;
         f32 sp3C;
         s16 sp40;
@@ -43,7 +42,7 @@ void func_150E0348(void *arg0, u8 arg1, s32 arg2) {
     packet.sp20 = *(u8 *)((u8 *)arg0 + 0x3B);
     packet.sp28 = 0;
     packet.sp24 = arg0;
-    packet.sp2C = *(Copy3 *)D_800A5480;
+    packet.sp2C = D_800A5480;
     packet.sp40 = 0x12C;
     packet.sp42 = 0x1B;
     packet.sp43 = 0xB;

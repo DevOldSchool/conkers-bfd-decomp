@@ -1,4 +1,5 @@
 #include "types.h"
+#include "PR/os_thread.h"
 
 /*
  * Debugger source unit: debugger UI, rendering, and controller I/O.
@@ -374,7 +375,7 @@ typedef struct {
     u8 errno;
 } DebuggerControllerPad;
 extern u8 D_16003888;
-extern u8 *D_8002AAE8[];
+extern u16 *D_8002AAE8[2];
 /* Reviewed SDK __osViCurr object; __OSViContext.framep is at +4. */
 typedef struct {
     u16 state;
@@ -383,7 +384,7 @@ typedef struct {
 } DebuggerViContext;
 extern DebuggerViContext *D_8002BDE0;
 extern u8 D_8002AC5C;
-extern struct OSThread_s D_80031AE0;
+extern OSThread D_80031AE0;
 typedef struct {
     u8 reserved00[8];
     u32 tlb[4];
@@ -436,8 +437,8 @@ s32 func_16000B14(struct OSThread_s *thread) {
     }
     D_16003888 = 0;
     if ((D_8002AAE8[0] == 0) || (D_8002AAE8[1] == 0)) {
-        D_8002AAE8[0] = (u8 *)0x80350000;
-        D_8002AAE8[1] = (u8 *)0x80350000;
+        D_8002AAE8[0] = (u16 *)0x80350000;
+        D_8002AAE8[1] = (u16 *)0x80350000;
         return 0;
     }
     func_16003650();
@@ -714,7 +715,7 @@ u8 *func_160014F0(u8 *destination, u8 character) {
 }
 extern u8 D_16003888;
 extern s32 D_160038A8;
-extern u8 *D_8002AAE8[];
+extern u16 *D_8002AAE8[2];
 
 u8 *func_1600160C(s32 position) {
     s32 row = position & 0xFFE0;
@@ -727,7 +728,7 @@ u8 *func_1600160C(s32 position) {
     offset += (position & 0x1F) << 4;
     offset += D_160038A8 << 2;
     offset += 0x10;
-    return D_8002AAE8[D_16003888] + offset;
+    return (u8 *)D_8002AAE8[D_16003888] + offset;
 }
 void func_16001678(void) {
     u32 *cursor = (u32 *)D_8002AAE8[D_16003888];

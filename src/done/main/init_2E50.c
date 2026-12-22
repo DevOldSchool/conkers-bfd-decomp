@@ -7,12 +7,11 @@
  * Boundary evidence: docs/evidence/boundaries/main/main_system_wrapper_boundaries.md
  */
 
-typedef struct ThreadState ThreadState;
 typedef struct PiHandle PiHandle;
 
 typedef struct DeviceManager {
     s32 active;
-    ThreadState *thread;
+    OSThread *thread;
     OSMesgQueue *commandQueue;
     OSMesgQueue *eventQueue;
     OSMesgQueue *accessQueue;
@@ -31,8 +30,8 @@ typedef struct IoMessage {
     PiHandle *handle;
 } IoMessage;
 
-void func_80022E00(ThreadState *);
-extern ThreadState D_80035910;
+void func_80022E00(OSThread *);
+extern OSThread D_80035910;
 
 void func_80002E50(void *argument) {
     IoMessage *message;

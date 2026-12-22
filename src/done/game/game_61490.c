@@ -7,19 +7,7 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_internal_call_callback_clusters.md
  */
 
-typedef struct Game61490Actor {
-    s32 active;
-    u8 type;
-    u8 pad5[0x1CC];
-    s8 field_1D1;
-    u8 pad1D2[2];
-    void *resources;
-    u8 pad1D8[0x10C];
-    s32 field_2E4;
-    u8 pad2E8[0x44];
-} Game61490Actor;
-
-extern Game61490Actor D_800CC2D0[];
+extern struct127 D_800CC2D0[26];
 
 GameCommand *func_150341BC(GameCommand *, s32);
 GameCommand *func_15034340(GameCommand *, s32);
@@ -30,23 +18,23 @@ void *func_150BE438(void *, s32);
 GameCommand *func_150B58F0(GameCommand *, s32);
 GameCommand *func_150F1B48(GameCommand *, s32);
 s32 func_1503DA3C(s32, s32);
-s16 *func_15034860(GameCommand *, Game61490Actor *, s32, s32);
+s16 *func_15034860(GameCommand *, struct127 *, s32, s32);
 
 void func_15033FE0(GameCommand *arg0, s32 arg1) {
-    Game61490Actor *actor;
+    struct127 *actor;
     s32 first;
     GameCommand *cursor;
 
     actor = &D_800CC2D0[arg1];
     cursor = arg0;
-    if (actor->resources == 0) {
+    if (actor->unk1D4 == 0) {
         arg0->opcode = 0x1000;
         return;
     }
-    if (actor->active == 1) {
+    if (actor->interaction_state == 1) {
         cursor = func_150341BC(arg0, arg1);
     } else {
-        switch (actor->type) {
+        switch (actor->id) {
         case 0x2B:
             cursor = func_150D8590(arg0, arg1);
             break;
@@ -77,17 +65,17 @@ void func_15033FE0(GameCommand *arg0, s32 arg1) {
             break;
         }
     }
-    first = func_1503DA3C(actor->type, 0);
-    *func_15034860(cursor, actor, first, func_1503DA3C(actor->type, 1)) = 0x1000;
+    first = func_1503DA3C(actor->id, 0);
+    *func_15034860(cursor, actor, first, func_1503DA3C(actor->id, 1)) = 0x1000;
 }
 
 GameCommand *func_150341BC(GameCommand *arg0, s32 arg1) {
-    Game61490Actor *actor = &D_800CC2D0[arg1];
+    struct127 *actor = &D_800CC2D0[arg1];
     u8 *nested = *(u8 **)((u8 *)actor + 0x31C);
 
-    if (nested != 0 && !(*(u16 *)((u8 *)actor + 0x2F8) & 0x80)) {
-        s16 scaled = (s32)(*(f32 *)((u8 *)actor + 0x54) * 182.04445f);
-        s32 kind = *(u16 *)((u8 *)actor + 0x84);
+    if (nested != 0 && !(actor->unk2F8 & 0x80)) {
+        s16 scaled = (s32)(actor->unk_54 * 182.04445f);
+        s32 kind = actor->unk84.uh;
 
         if (kind != 0x42 && kind != 0x14 && kind != 0x76) {
             s32 mode = (*(u8 *)(nested + 0x78) == 0xA) ? 0 : 4;
@@ -103,38 +91,38 @@ GameCommand *func_150341BC(GameCommand *arg0, s32 arg1) {
         }
         arg0++;
     }
-    if (actor->field_1D1 != 0) {
+    if (actor->unk1D1 != 0) {
         arg0->opcode = 6;
         arg0++;
-        arg0[-1].value = actor->field_1D1 * 0xC8;
+        arg0[-1].value = actor->unk1D1 * 0xC8;
     }
-    if (*(u8 **)((u8 *)&D_800CC2D0[D_800C3E78] + 0x31C) != 0 && *(s16 *)(*(u8 **)((u8 *)&D_800CC2D0[D_800C3E78] + 0x31C) + 0x12) != 0) {
+    if (D_800CC2D0[D_800C3E78].unk31C != NULL && D_800CC2D0[D_800C3E78].unk31C->unk12 != 0) {
         arg0->opcode = 8;
         arg0++;
-        arg0[-1].value = -*(s16 *)(*(u8 **)((u8 *)&D_800CC2D0[D_800C3E78] + 0x31C) + 0x12);
+        arg0[-1].value = -D_800CC2D0[D_800C3E78].unk31C->unk12;
     }
     return arg0;
 }
 
 GameCommand *func_15034340(GameCommand *arg0, s32 arg1) {
-    Game61490Actor *actor;
+    struct127 *actor;
 
     actor = &D_800CC2D0[arg1];
-    if (actor->field_1D1 != 0) {
+    if (actor->unk1D1 != 0) {
         arg0->opcode = 6;
         arg0++;
-        arg0[-1].value = actor->field_1D1 * 0xC8;
+        arg0[-1].value = actor->unk1D1 * 0xC8;
     }
     return arg0;
 }
 GameCommand *func_150343B0(GameCommand *arg0, s32 arg1) {
-    Game61490Actor *actor;
+    struct127 *actor;
 
     actor = &D_800CC2D0[arg1];
-    if (actor->field_1D1 != 0) {
+    if (actor->unk1D1 != 0) {
         arg0->opcode = 6;
         arg0++;
-        arg0[-1].value = actor->field_1D1 * 0xC8;
+        arg0[-1].value = actor->unk1D1 * 0xC8;
     }
     return arg0;
 }
@@ -143,7 +131,7 @@ GameCommand *func_15034420(GameCommand *arg0, s32 arg1) {
     s16 part;
     s16 value;
 
-    value = (f32)D_800CC2D0[arg1].field_2E4 * 18.204445f;
+    value = (f32)D_800CC2D0[arg1].unk2E4.w * 18.204445f;
     part = value >> 4;
     value -= part;
     arg0[0].value = part;

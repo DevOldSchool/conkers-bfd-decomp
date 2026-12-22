@@ -142,7 +142,7 @@ f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
 s32 func_150AC9C0(f32, f32, f32, f32, f32, f32, void *, s16 *, f32 *, f32 *, f32 *, f32 *, s32 *, void *, f32);
 void func_15143134(f32 *, f32 *, s32);
-extern u8 D_800C35EA;
+extern u8 D_800C35EA[2];
 
 typedef struct Game12E540Hit {
     s16 data[9];
@@ -287,7 +287,7 @@ s8 func_15101378(Game12E540Beam *arg0) {
         result = 0;
     } else {
         valid = 1;
-        if (owner->model != NULL && (D_800C35EA != 1 || (owner->flags & 0xF) != 0xF)) {
+        if (owner->model != NULL && (D_800C35EA[0] != 1 || (owner->flags & 0xF) != 0xF)) {
             Game12E540Matrix *matrix = &owner->model[state->joint];
 
             func_15143134(&state->start.x, &arg0->start.x, (s32)matrix);

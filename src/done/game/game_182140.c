@@ -118,9 +118,9 @@ Gfx *func_15142CF0(Gfx *, s32, s32, s32, s32, s32, s32, u8 *);
 Gfx *func_15142FBC(Gfx *, s32, s32, u8 *);
 extern s32 D_80082FA4;
 extern Game182140Texture D_80090B60[];
-extern s32 D_800A4AC8[][2];
+extern s32 D_800A4AC8[28][2];
 extern Game182140View *D_800BE628;
-extern u8 D_800C35EA;
+extern u8 D_800C35EA[2];
 extern u32 D_800D2C9C;
 
 Gfx *func_15154D80(Gfx *gdl, Game182140Sprite *sprite, s16 player) {
@@ -151,7 +151,7 @@ Gfx *func_15154D80(Gfx *gdl, Game182140Sprite *sprite, s16 player) {
     if ((sprite->flags & 0x10) && player != sprite->view) {
         return gdl;
     }
-    if ((sprite->flags & 0x40) && D_800C35EA == 1) {
+    if ((sprite->flags & 0x40) && D_800C35EA[0] == 1) {
         return gdl;
     }
     if ((sprite->flags & (1 << (player + 0xB))) && (func_15181CC8(player) == 0 || func_1517EF00(player) > 200)) {

@@ -10,8 +10,8 @@ void func_100226F0(void *, s32);
 void func_1509BA04(s32);
 void func_1509C120(void);
 void func_150A00F0(void);
-extern void *D_800D2E4C;
-extern u8 D_800D2F48[];
+extern u8 *D_800D2E4C;
+extern struct GameC8950List D_800D2F48;
 
 void func_15017790(void) {
     func_1509C120();
@@ -23,7 +23,7 @@ void func_15017790(void) {
 }
 void func_150177F8(void) {
     func_1509BA04(1);
-    func_100226F0(D_800D2F48, 0xC);
+    func_100226F0(&D_800D2F48, 0xC);
     func_150A00F0();
     D_800D2DB0 = 999.0f;
     D_800D2E41 = 0xA;
@@ -59,30 +59,21 @@ void func_15017868(void) {
     func_1509BA04(0);
     func_1509B4A0(*(s16 *) ((u8 *) &D_800BE9F0 + 2), 1);
 }
-typedef struct Game44C40Entry {
-    u8 pad0[0x15];
-    u8 type;
-    u8 pad16;
-    u8 mode;
-    u8 pad18[8];
-    s32 state;
-    u8 pad24[0x10];
-} Game44C40Entry;
 
 void *func_10003C40(s32, s32, s32, s32);
-void func_15017B20(s32, s32);
+void func_15017B20(struct178 *, s32);
 s32 func_1502B7F0(s32 *, s32, ...);
-extern s32 D_800D3098;
+extern struct178 *D_800D3098;
 
 void func_15017930(s32 arg0) {
     s32 offset;
     u32 index;
     s32 type;
-    Game44C40Entry *entry;
+    struct178 *entry;
     u32 count;
 
-    D_800D3094 = func_1502B7F0(&D_800D3098, 3, 12, arg0, 5);
-    count = D_800D3094 / sizeof(Game44C40Entry);
+    D_800D3094 = func_1502B7F0((s32 *)&D_800D3098, 3, 12, arg0, 5);
+    count = D_800D3094 / sizeof(struct178);
     D_800D3094 = count;
     func_15017B20(D_800D3098, count);
     D_800D3274 = 0;
@@ -92,34 +83,34 @@ void func_15017930(s32 arg0) {
         offset = 0;
         do {
             index++;
-            entry = (Game44C40Entry *)((u8 *)D_800D3098 + offset);
-            if ((entry->type >> 2) == 1 && (entry->mode == 2 || entry->mode == 0 || entry->mode == 6)) {
+            entry = (struct178 *)((u8 *)D_800D3098 + offset);
+            if ((entry->unk_15 >> 2) == 1 && (entry->unk_17 == 2 || entry->unk_17 == 0 || entry->unk_17 == 6)) {
                 D_800D3274++;
             }
-            // RULE-EXCEPTION: direct read beside its copy, the reference loads entry->type again after the D_800D3274 store (0x15017A08 lbu $a0,0x15($v1)); assigning type before the first test scores 650 and testing without the local scores 20
-            type = entry->type >> 2;
+            // RULE-EXCEPTION: direct read beside its copy, the reference loads entry->unk_15 again after the D_800D3274 store (0x15017A08 lbu $a0,0x15($v1)); assigning type before the first test scores 650 and testing without the local scores 20
+            type = entry->unk_15 >> 2;
             if (type == 2 || type == 7) {
-                entry->state = 0;
+                entry->unk_20 = 0;
             }
-            offset += sizeof(Game44C40Entry);
+            offset += sizeof(struct178);
         } while (index < D_800D3094);
     }
     if (D_800D3274 != 0) {
         D_800D3270 = func_10003C40(D_800D3274 * 4, 1, 0, 0);
         if (D_800D3270 != NULL) {
-            u8 **out = D_800D3270;
+            struct178 **out = (struct178 **)D_800D3270;
 
             index = 0;
             if (D_800D3094 != 0) {
                 offset = 0;
                 do {
                     index++;
-                    entry = (Game44C40Entry *)((u8 *)D_800D3098 + offset);
-                    if ((entry->type >> 2) == 1 && (entry->mode == 2 || entry->mode == 0 || entry->mode == 6)) {
-                        *out = (u8 *)(offset + D_800D3098);
+                    entry = (struct178 *)((u8 *)D_800D3098 + offset);
+                    if ((entry->unk_15 >> 2) == 1 && (entry->unk_17 == 2 || entry->unk_17 == 0 || entry->unk_17 == 6)) {
+                        *out = (struct178 *)(offset + (u32)D_800D3098);
                         out++;
                     }
-                    offset += sizeof(Game44C40Entry);
+                    offset += sizeof(struct178);
                 } while (index < D_800D3094);
             }
         }
@@ -127,16 +118,6 @@ void func_15017930(s32 arg0) {
     func_100226F0(D_800D30F0, 0x180);
     func_100226F0(D_800D30D0, 0x20);
 }
-
-typedef struct {
-    s16 x, y, z;
-    s16 sizeX, sizeY, sizeZ;
-    f32 angleX, angleY;
-    u8 pad14;
-    u8 flags;
-    u8 unk_16;
-    u8 unk_17[0x1D];
-} Game15017FA4Shape;
 
 typedef struct {
     u64 mask[3];
@@ -151,13 +132,13 @@ void func_150A7CB0(void *, f32, f32, f32);
 void func_150A7DA0(void *, f32, f32, f32);
 void func_150A8050(void *, f32, f32, f32);
 
-void func_150A0D14(void *);
-void func_15017FA4(Game15017FA4Shape *arg0, Game15017FA4Bounds *arg1);
+void func_150A0D14(struct178 *);
+void func_15017FA4(struct178 *arg0, Game15017FA4Bounds *arg1);
 extern Game15017FA4Bounds *D_800D309C;
-void func_15017B20(s32 arg0, s32 arg1) {
+void func_15017B20(struct178 *arg0, s32 arg1) {
     s32 i;
     s32 j;
-    Game15017FA4Shape *entry;
+    struct178 *entry;
     u64 *outerBits;
     u64 *innerBits;
     u64 *dest;
@@ -166,20 +147,20 @@ void func_15017B20(s32 arg0, s32 arg1) {
 
     D_800D309C = func_10003C40(arg1 * sizeof(Game15017FA4Bounds), 1, 1, 0);
     for (i = 0; i < arg1; i++) {
-        func_150A0D14((Game15017FA4Shape *) arg0 + i);
-        func_15017FA4((Game15017FA4Shape *) arg0 + i, &D_800D309C[i]);
+        func_150A0D14(arg0 + i);
+        func_15017FA4(arg0 + i, &D_800D309C[i]);
     }
     func_100226F0(D_800D30A0, 0x18);
     for (i = 0; i < arg1; i++) {
-        entry = (Game15017FA4Shape *) arg0 + i;
-        if (((entry->flags & 3) == 3 || (entry->unk_16 & 8)) && !(entry->unk_16 & 4)) {
+        entry = arg0 + i;
+        if (((entry->unk_15 & 3) == 3 || (entry->unk_16 & 8)) && !(entry->unk_16 & 4)) {
             D_800D30A0[i >> 6] |= (u64)1 << (i & 0x3F);
         }
     }
     func_100226F0(D_800D30B8, 0x18);
     for (i = 0; i < arg1; i++) {
-        entry = (Game15017FA4Shape *) arg0 + i;
-        if ((entry->flags & 3) != 3 && !(entry->unk_16 & 8) && !(entry->unk_16 & 4)) {
+        entry = arg0 + i;
+        if ((entry->unk_15 & 3) != 3 && !(entry->unk_16 & 8) && !(entry->unk_16 & 4)) {
             D_800D30B8[i >> 6] |= (u64)1 << (i & 0x3F);
         }
     }
@@ -220,7 +201,7 @@ void func_15017B20(s32 arg0, s32 arg1) {
     }
 }
 
-void func_15017FA4(Game15017FA4Shape *arg0, Game15017FA4Bounds *arg1) {
+void func_15017FA4(struct178 *arg0, Game15017FA4Bounds *arg1) {
     s32 i;
     s32 shape;
     s32 invalid;
@@ -231,26 +212,26 @@ void func_15017FA4(Game15017FA4Shape *arg0, Game15017FA4Bounds *arg1) {
     f32 x, y, z;
 
     invalid = 0;
-    shape = arg0->flags & 3;
+    shape = arg0->unk_15 & 3;
     switch (shape) {
     default:
         invalid = 1;
         break;
     case 0:
         func_150A7DA0(rotation, 0.0f, 1.0f, 0.0f);
-        func_150A7CB0(transform, arg0->sizeX, arg0->sizeY * 0.5f, arg0->sizeX);
+        func_150A7CB0(transform, arg0->unk_6, arg0->unk_8 * 0.5f, arg0->unk_6);
         func_150A7A48(rotation, transform, transform);
-        func_150A8050(rotation, arg0->angleX, arg0->angleY, 0.0f);
+        func_150A8050(rotation, arg0->unk_C, arg0->unk_10, 0.0f);
         func_150A7A48(transform, rotation, transform);
         break;
     case 1:
-        func_150A7CB0(transform, arg0->sizeX, arg0->sizeX, arg0->sizeX);
+        func_150A7CB0(transform, arg0->unk_6, arg0->unk_6, arg0->unk_6);
         break;
     case 2:
         func_150A7DA0(rotation, 0.0f, 1.0f, 0.0f);
-        func_150A7CB0(transform, arg0->sizeX, arg0->sizeY * 0.5f, arg0->sizeZ);
+        func_150A7CB0(transform, arg0->unk_6, arg0->unk_8 * 0.5f, arg0->unk_A);
         func_150A7A48(rotation, transform, transform);
-        func_150A8050(rotation, arg0->angleX, arg0->angleY, 0.0f);
+        func_150A8050(rotation, arg0->unk_C, arg0->unk_10, 0.0f);
         func_150A7A48(transform, rotation, transform);
         break;
     }
@@ -295,10 +276,10 @@ void func_15017FA4(Game15017FA4Shape *arg0, Game15017FA4Bounds *arg1) {
             }
         }
     }
-    arg1->minX = arg0->x + minX;
-    arg1->maxX = arg0->x + maxX;
-    arg1->minY = arg0->y + minY;
-    arg1->maxY = arg0->y + maxY;
-    arg1->minZ = arg0->z + minZ;
-    arg1->maxZ = arg0->z + maxZ;
+    arg1->minX = arg0->unk0 + minX;
+    arg1->maxX = arg0->unk0 + maxX;
+    arg1->minY = arg0->unk_2 + minY;
+    arg1->maxY = arg0->unk_2 + maxY;
+    arg1->minZ = arg0->unk4 + minZ;
+    arg1->maxZ = arg0->unk4 + maxZ;
 }

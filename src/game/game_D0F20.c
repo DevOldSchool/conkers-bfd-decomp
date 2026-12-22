@@ -22,6 +22,6 @@
 #pragma GLOBAL_ASM("asm/nonmatchings/game_D0F20/func_150A44F0.s")
 #pragma GLOBAL_ASM("asm/nonmatchings/game_D0F20/func_150A4B04.s")
 s32 func_150A3BAC(u8 *, u8 *);
-extern u8 D_800CC2D0;
+extern struct127 D_800CC2D0[26];
 
 #pragma GLOBAL_ASM("asm/nonmatchings/game_D0F20/func_150A4FA0.s")

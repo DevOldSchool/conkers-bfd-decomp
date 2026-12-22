@@ -1,5 +1,6 @@
 #include "types.h"
 #include "game_functions.h"
+#include <PR/gbi.h>
 
 /*
  * Reviewed source unit: src/game/game_5D2C0.c
@@ -99,7 +100,7 @@ s32 func_1502FFD8(u8 *arg0, u8 *arg1) {
 void func_15031C14(void *);
 void func_100043B4(s32, s32);
 void func_1518CA04(s32);
-extern void *D_800C3EE0;
+extern struct GameCoreNode *D_800C3EE0;
 
 void func_15030158(u8 *arg0, s32 arg1) {
     if (arg1 == 0) {
@@ -144,7 +145,7 @@ void func_15030158(u8 *arg0, s32 arg1) {
             func_100043B4(*(s32 *)(arg0 + 0x50), 4);
         }
     }
-    if (arg0 == D_800C3EE0) {
+    if (arg0 == (u8 *)D_800C3EE0) {
         D_800C3EE0 = *(void **)(arg0 + 0x54);
     }
     if (*(void **)(arg0 + 0x58) != NULL) {
@@ -162,7 +163,7 @@ void func_150302F0(void *arg0, s32 arg1) {
 }
 /* Call context: func_15030158: unique active declaration in the allowed source */
 void func_15030158(u8 *, s32);
-extern void * D_800C3EE0;
+extern struct GameCoreNode *D_800C3EE0;
 
 s32 func_15030310(void *arg0, s32 arg1, s32 arg2) {
     u8 *ptr;
@@ -172,7 +173,7 @@ s32 func_15030310(void *arg0, s32 arg1, s32 arg2) {
     if (((u8 *)arg0)[0x3B] == 0) {
         return 0;
     }
-    ptr = D_800C3EE0;
+    ptr = (u8 *)D_800C3EE0;
     found = 0;
     while (ptr != NULL) {
         next = *(u8 **)(ptr + 0x54);
@@ -192,7 +193,7 @@ s32 func_15030310(void *arg0, s32 arg1, s32 arg2) {
     }
     return found;
 }
-extern void *D_800C3EE0;
+extern struct GameCoreNode *D_800C3EE0;
 void func_15030158(u8 *, s32);
 
 s32 func_150303E4(void *arg0) {
@@ -541,7 +542,7 @@ GameCoreNode *func_15030AF4(u8 *arg0, s32 arg1, s32 arg2, s32 arg3,
     }
     failed = 0;
     if (D_800C3EE0 != 0) {
-        ((GameCoreNode *)D_800C3EE0)->previous = node;
+        D_800C3EE0->previous = node;
     }
     node->next = D_800C3EE0;
     node->previous = 0;
@@ -628,7 +629,7 @@ typedef struct Game5D2C0Command {
     u32 w1;
 } Game5D2C0Command;
 s32 func_150311C4(Game5D2C0Command *, u8 *, u8 *, s32, s32);
-extern void * D_800C3EE0;
+extern struct GameCoreNode *D_800C3EE0;
 
 s32 func_15030E08(s32 arg0, s32 arg1, s32 arg2) {
     s32 temp_v0_2;
@@ -734,10 +735,10 @@ Game5D2C0Command *func_15035D6C(Game5D2C0Command *, u8 *, s32, s32, s32);
 extern u8 D_80082FC0[];
 extern u8 D_80083140[];
 extern u8 *D_800B0DF0;
-extern s32 D_800BE9C8[];
+extern Gfx *D_800BE9C8[2];
 extern s32 D_800BEBA4;
-extern u8 D_800CC2D0[];
-extern u8 D_800D9E28[];
+extern struct127 D_800CC2D0[26];
+extern struct Game18A8F0Light *D_800D9E28[14];
 extern s32 D_800DCD7C;
 extern u8 D_800DD2E4[];
 
@@ -779,9 +780,9 @@ s32 func_150311C4(Game5D2C0Command *dl, u8 *arg1, u8 *arg2, s32 arg3, s32 arg4) 
     if (func_15031070(arg1, arg2, &matrix, &parent) == 0) {
         return (s32)dl;
     }
-    func_1502D54C((arg2 - D_800CC2D0) / 0x32C, color);
+    func_1502D54C(((struct127 *)arg2 - D_800CC2D0), color);
     if (*(s16 *)(D_800B0DF0 + 0x3E) != 0) {
-        func_1502D630(D_800CC2D0 + ((arg2 - D_800CC2D0) / 0x32C) * 0x32C, color, arg3);
+        func_1502D630((u8 *)&D_800CC2D0[((struct127 *)arg2 - D_800CC2D0)], color, arg3);
     } else {
         color[3] = 0xFF;
     }
@@ -846,7 +847,7 @@ s32 func_150311C4(Game5D2C0Command *dl, u8 *arg1, u8 *arg2, s32 arg3, s32 arg4) 
         { Game5D2C0Command *g = dl++; g->w0 = 0xD9FFFFFF; g->w1 = 0x200; }
         dl = func_15035D6C(dl, arg1, envR, envG, envB);
     }
-    exceeded = (D_800BEBA4 < (((s32)dl - D_800BE9C8[D_800BE9C0]) >> 3)) ? 1 : 0;
+    exceeded = (D_800BEBA4 < (Gfx *)dl - D_800BE9C8[D_800BE9C0]) ? 1 : 0;
     if (exceeded) {
         return original;
     }
@@ -862,7 +863,7 @@ void func_1503192C(void *arg0, s32 arg1, s32 arg2, s32 arg3) {
         *(u8 *)((u8 *)temp_v0 + 3) = (u8) arg2;
     }
 }
-extern void * D_800C3EE0;
+extern struct GameCoreNode *D_800C3EE0;
 
 void *func_1503195C(void *arg0, s32 arg1, s32 arg2) {
     s32 key;
@@ -2394,10 +2395,10 @@ s32 func_1503327C(void *arg0, s32 arg1) {
     return 0;
 }
 extern s32 D_800BE9E4;
-extern u8 D_800C35EA;
+extern u8 D_800C35EA[2];
 
 s32 func_15033328(void *arg0, void *arg1) {
-    if (D_800C35EA == 1) {
+    if (D_800C35EA[0] == 1) {
         return 0;
     }
     if ((*(u8 *)((u8 *)arg1 + 0xAD) == 0) && (*(f32 *)((u8 *)arg1 + 0x118) < *(f32 *)((u8 *)arg1 + 0x180))) {
@@ -2415,7 +2416,7 @@ extern f32 D_80097B68;
 s32 func_150333A8(void *arg0, void *arg1) {
     void *temp_v0;
 
-    if (D_800C35EA == 1) {
+    if (D_800C35EA[0] == 1) {
         return 0;
     }
     if (*(u8 *)((u8 *)arg1 + 0xAD) != 0) {
@@ -2649,7 +2650,7 @@ extern u8 D_800BEA0C;
 
 s32 func_150339C8(u8 *arg0, void *arg1) {
     func_150334B8(arg0, arg1);
-    if (D_800C35EA != 1) {
+    if (D_800C35EA[0] != 1) {
         if (D_800BEA0C != 0) {
             if (*(s32 *)(arg0 + 0x3C) != 0) {
                 func_1000FD38((void *)&func_15033BDC, arg0, (s32)arg1);
@@ -2794,7 +2795,7 @@ s32 func_15033E00(s32 arg0, void *arg1) {
     }
     return 0;
 }
-extern void *D_800C3EE0;
+extern struct GameCoreNode *D_800C3EE0;
 
 s32 func_15033E28(void *arg0, void **arg1) {
     s32 var_v1;
@@ -2834,28 +2835,28 @@ void *func_15033E84(void *arg0) {
     return 0;
 }
 void func_15033EC4(s32 arg0, s32 arg1) {
-    void *next;
-    u8 *node;
+    GameCoreNode *next;
+    GameCoreNode *node;
 
     node = D_800C3EE0;
     if (node != NULL) {
         do {
-            next = *(void **)(node + 0x54);
-            if (arg0 == node[0]) {
-                node[0] = arg1;
-            } else if (arg1 == node[0]) {
-                node[0] = arg0;
+            next = node->next;
+            if (arg0 == node->owner) {
+                node->owner = arg1;
+            } else if (arg1 == node->owner) {
+                node->owner = arg0;
             }
             node = next;
         } while (next != NULL);
     }
 }
-extern u8 D_800C35EA;
+extern u8 D_800C35EA[2];
 
 s32 func_15033F0C(s32 arg0, void *arg1) {
     void *temp_v1;
 
-    if (D_800C35EA == 1) {
+    if (D_800C35EA[0] == 1) {
         return 0;
     }
     temp_v1 = *(void **)((u8 *)arg1 + 0x31C);
@@ -2869,7 +2870,7 @@ s32 func_15033F70(s32 arg0, void *arg1) {
     u8 temp_v0;
     void *temp_v1;
 
-    if (D_800C35EA == 1) {
+    if (D_800C35EA[0] == 1) {
         return 0;
     }
     temp_v1 = *(void **)((u8 *)arg1 + 0x31C);

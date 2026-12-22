@@ -758,7 +758,7 @@ void func_150F1A00(void *arg0) {
         }
     }
 }
-extern u8 D_800CC354[];
+extern u16 D_800CC354;
 extern f32 D_800A18F4;
 extern f32 D_800A18F8;
 
@@ -768,7 +768,7 @@ GameCommand *func_150F1B48(GameCommand *arg0, s32 arg1) {
     s32 value;
     s32 i;
 
-    if (*(u16 *)(D_800CC354 + arg1 * 0x32C) == 0x21) {
+    if (*(u16 *)((u8 *)&D_800CC354 + arg1 * 0x32C) == 0x21) {
         matched = 1;
     } else {
         matched = 0;

@@ -6,7 +6,7 @@
  * Boundary evidence: docs/evidence/boundaries/game/mapping/game_small_multi_function_units.md
  */
 
-extern s32 D_800C3EE0;
+extern struct GameCoreNode *D_800C3EE0;
 
 void func_15004F00(void) {
     D_800C3EE0 = 0;

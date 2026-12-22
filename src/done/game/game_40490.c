@@ -21,10 +21,10 @@ void func_15012FE0(void) {
     D_800BE574 = 0;
     D_800BE575 = 0;
 }
-typedef void (*Game40490DispatchCallback)(u8 *, void *);
+typedef void (*Game40490DispatchCallback)(struct178 *, void *);
 extern Game40490DispatchCallback D_80082E30[];
 extern u32 D_800D3094;
-extern u8 *D_800D3098;
+extern struct178 *D_800D3098;
 extern f32 D_800DCD90;
 extern void *D_800DCDC4;
 
@@ -33,35 +33,18 @@ void func_15013000(void) {
     D_800DCD90 = 0.0f;
     {
         u32 i;
-        s32 offset;
 
-        for (i = 0, offset = 0; i < D_800D3094; i++, offset += 0x34) {
-            u8 *base = D_800D3098;
-            s32 index = *(u8 *)((s32)base + offset + 0x15);
+        for (i = 0; i < D_800D3094; i++) {
+            struct178 *base = D_800D3098;
+            s32 index = base[i].unk_15;
             Game40490DispatchCallback callback = D_80082E30[(index >> 2) & 0xFF];
 
             if (callback != 0) {
-                callback(offset + base, callback);
+                callback(&base[i], callback);
             }
         }
     }
 }
-typedef struct Game40490Marker {
-    s16 position[3];
-    s16 width;
-    s16 height;
-    u8 unk_0A[2];
-    f32 yaw;
-    f32 pitch;
-    u8 unk_14[2];
-    u8 flags;
-    u8 unk_17;
-    u32 color;
-    s32 index;
-    u32 settings;
-    u8 unk_24[0x10];
-} Game40490Marker;
-
 typedef struct Game40490SceneDescriptor {
     u8 kind;
     u8 mode;
@@ -134,7 +117,7 @@ s32 func_150144B8(u8 *);
 s32 func_1501474C(void *);
 s32 func_15014B60(u8 *);
 s32 func_15014F6C(struct Game40490Struct134 *);
-s32 func_150130B4(Game40490Marker *arg0);
+s32 func_150130B4(struct178 *arg0);
 Game40490DispatchCallback D_80082E30[] = {
     NULL, NULL, NULL, (Game40490DispatchCallback)func_1501396C, NULL, NULL, NULL, NULL, NULL, NULL,
     NULL, NULL, (Game40490DispatchCallback)func_1501370C, NULL, NULL, NULL, NULL,
@@ -143,7 +126,7 @@ Game40490DispatchCallback D_80082E30[] = {
     (Game40490DispatchCallback)func_1501474C, (Game40490DispatchCallback)func_15014B60,
     (Game40490DispatchCallback)func_15014F6C, NULL, NULL,
 };
-s32 func_150130B4(Game40490Marker *arg0) {
+s32 func_150130B4(struct178 *arg0) {
     Game40490SceneParameters parameters;
     Game40490SceneDescriptor descriptor;
     s32 index;
@@ -153,37 +136,37 @@ s32 func_150130B4(Game40490Marker *arg0) {
     static const s32 textures[5] = { 0x3400, 0x3400, 0x2200, 0x3400, 0x3400 };
     static const s32 regionModes[8] = { 2, 3, 4, 5, 6, 7, 8, 9 };
 
-    arg0->flags |= 4;
-    hasRegion = (arg0->settings >> 24) & 0xFF;
-    index = arg0->index;
+    arg0->unk_16 |= 4;
+    hasRegion = (arg0->unk_20 >> 24) & 0xFF;
+    index = arg0->unk_1C.w;
     {
         f32 matrix[4][4];
 
-        descriptor.position[0] = arg0->position[0];
-        descriptor.position[1] = arg0->position[1];
-        descriptor.position[2] = arg0->position[2];
-        func_150A8050((f32 *)matrix, arg0->yaw, arg0->pitch, 0.0f);
+        descriptor.position[0] = arg0->unk0;
+        descriptor.position[1] = arg0->unk_2;
+        descriptor.position[2] = arg0->unk4;
+        func_150A8050((f32 *)matrix, arg0->unk_C, arg0->unk_10, 0.0f);
         func_150A7960(matrix, 0.0f, 0.0f, -500.0f,
                       &descriptor.target[0], &descriptor.target[1], &descriptor.target[2]);
         descriptor.target[0] += descriptor.position[0];
         descriptor.target[1] += descriptor.position[1];
         descriptor.target[2] += descriptor.position[2];
     }
-    parameters.values[1] = arg0->width;
+    parameters.values[1] = arg0->unk_6;
     parameters.values[0] = parameters.values[1];
-    parameters.values[3] = arg0->height;
+    parameters.values[3] = arg0->unk_8;
     parameters.values[2] = parameters.values[3];
-    parameters.values[6] = ((arg0->settings >> 8) & 0xFF) * 0.003921569f;
-    parameters.values[7] = (arg0->settings & 0xFF) * 0.003921569f;
-    type = (arg0->color >> 24) & 0xFF;
+    parameters.values[6] = ((arg0->unk_20 >> 8) & 0xFF) * 0.003921569f;
+    parameters.values[7] = (arg0->unk_20 & 0xFF) * 0.003921569f;
+    type = (arg0->unk_18.w >> 24) & 0xFF;
     descriptor.kind = kinds[type];
     descriptor.texture = textures[type] + 3;
     descriptor.lifetime = 0x12C;
     descriptor.field08 = 0;
     descriptor.field0C = 0;
-    descriptor.color[0] = arg0->color & 0xFF;
-    descriptor.color[1] = (arg0->color >> 8) & 0xFF;
-    descriptor.color[2] = (arg0->color >> 16) & 0xFF;
+    descriptor.color[0] = arg0->unk_18.w & 0xFF;
+    descriptor.color[1] = (arg0->unk_18.w >> 8) & 0xFF;
+    descriptor.color[2] = (arg0->unk_18.w >> 16) & 0xFF;
     descriptor.color[3] = 0xFF;
     descriptor.sizes[0] = 0.0f;
     descriptor.sizes[1] = 0.0f;
@@ -212,7 +195,7 @@ s32 func_150130B4(Game40490Marker *arg0) {
         hasRegion = 0;
     }
     parameters.mode = 0;
-    descriptor.flags = (((arg0->settings >> 16) & 0xFF) ? 0x10 : 0) | ((hasRegion ? 0x1000000 : 0) | 0x2006) | 0x40000 | 0x80000 | 0x10000 | 0x400000;
+    descriptor.flags = (((arg0->unk_20 >> 16) & 0xFF) ? 0x10 : 0) | ((hasRegion ? 0x1000000 : 0) | 0x2006) | 0x40000 | 0x80000 | 0x10000 | 0x400000;
     switch (index) {
     case 8: {
         Game40490SceneExtra extra;
@@ -316,7 +299,7 @@ s32 func_1501374C(u8 *arg0) {
 void *func_10022EC0(void *, const void *, u32);
 void func_150A7960(void *, f32, f32, f32, f32 *, f32 *, f32 *);
 void func_150A8050(f32 *, f32, f32, f32);
-extern u8 D_1000EF40[];
+s32 D_1000EF40(void *, s32, s32 *, s32, s32, s32, s16 *);
 extern f32 D_80096640;
 extern f32 D_80096644;
 
@@ -501,8 +484,8 @@ typedef void (*Game40490Callback)(Game40490CallbackState *, f32);
 extern Game40490Callback D_80082F28[];
 extern f32 D_80096650;
 extern s32 D_800BE9F0;
-extern u8 D_800C35E8;
-extern u8 D_800C35EA;
+extern u8 D_800C35E8[2];
+extern u8 D_800C35EA[2];
 extern u8 *D_800D2E4C;
 
 s32 func_15013C38(Game40490CallbackState *state) {
@@ -515,8 +498,8 @@ s32 func_15013C38(Game40490CallbackState *state) {
     if ((D_800D2E4C[0x11] & 4) && (D_800BE9F0 == 0x13)) {
         return 1;
     }
-    if ((D_800C35EA == 1) &&
-        ((D_800C35E8 == 0xF) || (D_800C35E8 == 0x10) || (D_800C35E8 == 0x11))) {
+    if ((D_800C35EA[0] == 1) &&
+        ((D_800C35E8[0] == 0xF) || (D_800C35E8[0] == 0x10) || (D_800C35E8[0] == 0x11))) {
         return 1;
     }
     if (index >= 6) {
@@ -747,7 +730,7 @@ s32 func_15014220(void *arg0) {
     }
     return 1;
 }
-extern void *D_800D9AA0[];
+extern void *D_800D9AA0[3];
 
 s32 func_150142AC(void *arg0) {
     s32 temp_v1;

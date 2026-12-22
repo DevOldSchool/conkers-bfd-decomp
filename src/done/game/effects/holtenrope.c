@@ -132,7 +132,7 @@ Gfx *func_15142B7C(Gfx *, s32, s32);
 Gfx *func_15142FBC(Gfx *, s32, s32, u8 *);
 extern HoltenRopeRenderCallback D_8008FB10[];
 extern u8 D_80090DE8[];
-extern s32 D_800A4AC8[][2];
+extern s32 D_800A4AC8[28][2];
 extern u32 D_800D2C9C;
 
 Gfx *func_151B32C8(Gfx *arg0, HoltenRopeEffect *arg1, s16 arg2) {

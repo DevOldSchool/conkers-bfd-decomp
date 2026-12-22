@@ -249,12 +249,13 @@ Gfx *func_15166268(Gfx *gdl, u8 *effect, s32 arg2) {
 void *func_15142FBC(void *, s32, s32, u8 *);
 s32 func_15094F70();
 extern s32 D_800903F4;
-extern s32 D_800A4AC8[][2];
+extern s32 D_800A4AC8[28][2];
 extern u32 D_800D2C9C;
 extern s16 D_800DCE40;
 extern s32 D_800DD220;
 extern s32 D_800DD224;
-extern void *D_800DD228;
+struct GameC2350Input;
+extern struct GameC2350Input *D_800DD228;
 extern u8 D_800DD230[];
 
 void func_151668B8(void *arg0, s32 arg1, s32 arg2, s32 arg3) {
@@ -262,7 +263,7 @@ void func_151668B8(void *arg0, s32 arg1, s32 arg2, s32 arg3) {
     s16 offset;
 
     offset = D_800DCE40;
-    D_800DD228 = &D_800903F4;
+    D_800DD228 = (struct GameC2350Input *)&D_800903F4;
     D_800DCE40 = offset + 0x80;
     changed = 1;
     D_800DD220 = offset;

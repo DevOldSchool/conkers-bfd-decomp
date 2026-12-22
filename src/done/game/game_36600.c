@@ -13,12 +13,12 @@ typedef struct Game36600State {
 
 typedef struct Game36600Result {
     u8 pad0[0x2E];
-    s8 field_2E;
+    u8 field_2E;
 } Game36600Result;
 
 Game36600Result *func_1517E080(s32, s32);
 extern Game36600State *D_800B0DF0;
-extern s32 D_800DDD64;
+extern struct Game1AB530Node *D_800DDD64;
 
 void func_15009150(s32 arg0) {
     D_800DDD64 = 0;

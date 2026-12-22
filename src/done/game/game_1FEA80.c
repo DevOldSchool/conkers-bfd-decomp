@@ -301,7 +301,7 @@ s32 func_15142E24(s32, s32, s32, s32, s32, s32, s32, u8, s32, u8 *, s32);
 Gfx *func_15142B7C(Gfx *, s32, s32);
 Gfx *func_1513F4E4(Gfx *, u8, u8 *);
 Gfx *func_15142FBC(Gfx *, s32, s32, u8 *);
-extern s32 D_800A4AC8[][2];
+extern s32 D_800A4AC8[28][2];
 
 Gfx *func_151D1C98(u8 *arg0, Gfx *arg1, s16 arg2) {
     Game1FEA80RibbonState *state;

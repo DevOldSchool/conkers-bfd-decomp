@@ -1,4 +1,5 @@
 #include "types.h"
+#include <PR/libaudio.h>
 
 /*
  * Reviewed source unit: src/main/init_EB00.c
@@ -1007,7 +1008,7 @@ void func_80010AA8(SoundOwnerState *owner) {
     owner->handle8C = 0;
     owner->handle8E = 0;
 }
-extern void *D_8003E368;
+extern ALBank *D_8003E368;
 struct sndstate *func_80017438(void *, s16, u16, u8, f32, u8, u8,
                                struct sndstate **);
 

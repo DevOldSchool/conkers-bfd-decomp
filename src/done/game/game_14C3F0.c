@@ -21,7 +21,7 @@ s32 func_15086CBC(s32, f32 *, f32 *, f32 *);
 s32 func_15086D48(s32);
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
-extern u8 D_800CC2D0[];
+extern struct127 D_800CC2D0[26];
 extern s32 D_800DBFF0;
 
 void func_1511EF40(u8 *arg0) {
@@ -45,7 +45,7 @@ void func_1511EF40(u8 *arg0) {
         }
     }
     if (*(s32 *)(arg0 + 0x80) == 1) {
-        player = D_800CC2D0 + *(s32 *)(arg0 + 0x84) * 0x32C;
+        player = (u8 *)&D_800CC2D0[*(s32 *)(arg0 + 0x84)];
         *(s16 *)(arg0 + 0x10) = (s32)*(f32 *)(player + 0x14);
         *(s16 *)(arg0 + 0x12) = (s16)*(f32 *)(player + 0x18) + 100;
         *(s16 *)(arg0 + 0x14) = (s32)*(f32 *)(player + 0x1C);

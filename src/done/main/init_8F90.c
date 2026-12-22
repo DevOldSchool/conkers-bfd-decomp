@@ -85,7 +85,6 @@ typedef struct AudioDmaNode {
 } AudioDmaNode;
 
 typedef struct AudioHeap AudioHeap;
-typedef struct ThreadState ThreadState;
 
 typedef struct {
     s32 maxVoices;
@@ -141,9 +140,9 @@ AudioEffectParameters D_8002AE54 = { {
 void func_80012588(s32);
 void *func_80012844(u8 *, s32, AudioHeap *, s32, s32);
 void func_80018DA0(void *, AudioDriverConfig *);
-void func_80022A60(ThreadState *);
+void func_80022A60(OSThread *);
 s32 func_800263D0(u32);
-void func_800037F0(ThreadState *, s32, void (*)(void *), void *, void *, s32);
+void func_800037F0(OSThread *, s32, void (*)(void *), void *, void *, s32);
 void D_10009400(void *);
 ALDMAproc D_10009980(void *);
 ConkerBankFetch D_10009FFC(void);
@@ -256,15 +255,15 @@ void func_80008F90(AudioDriverConfig *c, s32 pri, AudioDeviceConfig *amc) {
     func_80023790(&D_8003E5D0, D_8003E5E8, 8);
     func_80023790(&D_80041298, D_800412B0, 0x20);
     func_80023790(&D_800416F0, D_80041708, 0x28);
-    func_800037F0((ThreadState *)D_8003E3A0, 4, D_10009400, 0, &D_800406A0, pri);
+    func_800037F0((OSThread *)D_8003E3A0, 4, D_10009400, 0, &D_800406A0, pri);
     D_8002AE40 = 1;
-    func_80022A60((ThreadState *)D_8003E3A0);
+    func_80022A60((OSThread *)D_8003E3A0);
 }
-void func_80022E00(void *);
+void func_80022E00(OSThread *);
 
 void func_800093CC(void) {
     if (D_8002AE40 != 0) {
-        func_80022E00(D_8003E3A0);
+        func_80022E00((OSThread *)D_8003E3A0);
     }
 }
 

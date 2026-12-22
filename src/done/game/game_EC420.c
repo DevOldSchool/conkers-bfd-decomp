@@ -130,7 +130,7 @@ void func_150A7DA0(void *, f32, f32, f32);
 void func_15043F6C(void *, f32, f32, f32, f32, f32, f32, f32, f32, f32);
 extern f32 D_800BE9A4;
 extern u8 D_800BE9C0;
-extern u8 D_800C35E8, D_800C35EA;
+extern u8 D_800C35E8[2], D_800C35EA[2];
 f32 fabsf(f32);
 #pragma intrinsic(fabsf)
 
@@ -153,9 +153,9 @@ void func_150BF21C(Game150BF21CObj *arg0) {
     spE4 = arg0->pos;
     scale = 0.0f;
     rate = step;
-    if (D_800C35EA == 0) {
+    if (D_800C35EA[0] == 0) {
         skip = 0;
-    } else if (D_800C35E8 == 1) {
+    } else if (D_800C35E8[0] == 1) {
         skip = 0;
     } else {
         skip = 1;
@@ -250,7 +250,7 @@ void func_150BF760(u8 *arg0) {
     s32 index;
     f32 ratio = 0.0f;
 
-    if (D_800C35EA != 1 || D_800C35E8 == 1) {
+    if (D_800C35EA[0] != 1 || D_800C35E8[0] == 1) {
         func_1511B51C(arg0);
         if (*(void **)(arg0 + 0x124) == 0) {
             *(void **)(arg0 + 0x124) = func_15195FB0((struct CharacterFlamethrowerDispatch *)arg0, D_800902B8, 1, -1, 0, 0, -8);
@@ -343,7 +343,7 @@ void func_1518B6B0(f32, f32, f32, u8, s32);
 void func_1518CD20(void *, u8, s32);
 void *func_151D8868(u8 *, s32, u8, s32);
 s32 func_151EF610(void);
-extern struct127 D_800CC2D0[];
+extern struct127 D_800CC2D0[26];
 extern GameEC420Lift *D_800DBEF4;
 
 /* Move the platform and keep its paired section at the same displacement. */

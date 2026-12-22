@@ -1,4 +1,5 @@
 #include "types.h"
+#include "game_functions.h"
 #include "globals.h"
 
 /*
@@ -135,7 +136,6 @@ void func_151D69B4(void *arg0, void *arg1) {
         func_15150178(&secondary.field00, &secondary.position[0], &hit, 0xFFU, 1);
     }
 }
-typedef struct { s32 words[3]; } Game203E20Copy3;
 typedef struct {
     s8 type, field1, field2, field3, field4, pad5;
     s16 lifetime;
@@ -145,7 +145,7 @@ typedef struct {
     u8 field38, pad39[3];
     void *owner;
     u8 mode, enabled, pad42[2];
-    Game203E20Copy3 position;
+    Vec3f position;
     u8 pad50[4];
     s16 field54, field56;
 } Game203E20Spawn;
@@ -165,7 +165,7 @@ s32 func_150859AC(s16, s16);
 s32 func_15157010(s32, s32, f32, s32, s32, s32, s32, s32);
 void *func_1509B570(s32);
 void *func_150CFF10(u8, u8 *, s16, s32, s8, u8, u8, s32);
-extern Game203E20Copy3 D_800A5480;
+extern Vec3f D_800A5480;
 
 void func_151D6BFC(u8 *arg0, u8 arg1, s32 arg2) {
     Game203E20Spawn packet;

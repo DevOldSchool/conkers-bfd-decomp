@@ -131,7 +131,8 @@ typedef struct {
     u16 unk66;
     u8  pad68[0x3];
     u8  unk6B;
-    u8  pad6C[0x9];
+    u8  pad6C[0x8];
+    u8  unk_74;
     u8  unk75;
     u8  pad76[0x2];
     u8  unk78;
@@ -159,12 +160,16 @@ typedef struct {
     /* 0xA8 */ f32 unkA8;
     /* 0xAC */ u8  unkAC;
     /* 0xAD */ u8  unkAD;
-    u8  padAE[0x66];
+    u8  padAE[0x2E];
+    f32 unk_DC[3];  // position
+    f32 unk_E8[3];  // direction
+    u8  padF4[0x20];
     u16 unk114;
     u16 unk116;
     u16 unk118;
     u8  unk11A;
-    u8  pad11B[0x5];
+    u8  unk_11B;  // group
+    u8  pad11C[0x4];
     u8  unk120;
     u8  unk121;
     u8  unk122;
@@ -270,8 +275,8 @@ struct struct255 {
 
 struct struct127 {
     /* 0x00 */  s32 interaction_state;
-    /* 0x04 */  u8  id;
-    u8  unk5;
+    /* 0x04 */  u8  id; // bank-01 model index; not an actor-instance ID
+    u8  unk5;  // kind
     u8  unk6;
     u8  unk7;
     u8  unk8;
@@ -284,43 +289,43 @@ struct struct127 {
       s16 h;
       u8  ub[2];
     } unkE;
-    s8  unk10;
-    s8  unk11;
-    u8  unk12;
-    u8  unk13;
+    u16 unk10;
+    u16 unk12;
     /* 0x14 */  f32 x_position;
     /* 0x18 */  f32 y_position;
     /* 0x1C */  f32 z_position;
     /* 0x20 */  f32 y_velocity;
     /* 0x24 */  f32 gravity;
-    f32 unk28;
+    f32 unk28;  // height above the ground
     /* 0x2C */  f32 old_x_position;
     /* 0x30 */  f32 old_y_position;
     /* 0x34 */  f32 old_z_position;
-    u8  unk38;
-    u8  pad39;
+    s16 unk38;
     s8  unk3A;
     /* 0x3B */  u8  unique_id;
     /* 0x3C */  f32 xz_velocity;
-    f32 unk40;  // used
+    f32 unk40;  // used; yaw in degrees
     f32 unk44;
     f32 unk48;
     /* 0x4C */  f32 animation_speed;
     u32 pad50;
-    u32 pad54;
+    f32 unk_54;
     u32 pad58;
-    s32 unk5C;  // used
-    s32 unk60;
+    u32 unk5C;  // used; joint index on the owner
+    s16 unk60;
+    s16 unk_62;
     s8  unk64;
-    u8  unk65;  // used
-    u8  pad66;
+    u8  unk65;  // used; index + 1 of the owning actor, 0 if none
+    u8  unk_66;  // flags
     u8  pad67;
-    u32 pad68;
-    s16 pad6C;
+    u8  unk_68[2];  // per texture layer
+    u8  pad6A[0x2];
+    u8  unk_6C[2];  // per texture layer
     s8  unk6E;
-    s8  pad6F;
-    u32 pad70;
-    u8  unk74;
+    u8  unk_6F;
+    u8  unk_70;
+    u8  pad71[0x3];
+    u8  unk74;  // hidden views, one bit each
     s8  pad75;
     u16 unk76;  // moving_angle
     u16 unk78;
@@ -335,7 +340,7 @@ struct struct127 {
     union {
         u16 uh;
         u8  ub[2];
-    }   unk84;
+    }   unk84;  // animation id
     u8  unk86;
     u8  unk87;
     u8  unk88;
@@ -343,89 +348,99 @@ struct struct127 {
     /* 0x8A */  u8  disable_jump; // unk8A;
     u16 unk8C;  // used
     u16 unk8E;  // used
-    u16 unk90;
+    s16 unk90;
     u16 unk92;
-    s32 unk94;
+    s32 unk94;  // flags
     u32 pad98;
-    u32 unk9C;
-    u32 padA0;
-    u32 padA4;
+    s32 unk9C;
+    void *unk_A0;
+    u8  unk_A4;
+    u8  unk_A5;
+    u8  unk_A6;
+    u8  unk_A7;
     u8  unkA8;
     u8  unkA9;
     u8  unkAA;
     u8  unkAB;
-    u8  padAC;
+    u8  unk_AC;
     /* 0xAD */  u8  in_water;
     u8  unkAE;
     u8  padAF;
     s8  unkB0;
     u8  padB1;
     u16 unkB2;  // (oxygen?)
-    s32 padB4;
-    f32 unkB8;  // used
-    u32 padBC;
+    f32 unk_B4;  // animation time
+    f32 unkB8;  // used; pitch
+    f32 unk_BC;
     /* 0xC0 */  f32 target_speed;
-    f32 unkC4;
-    u32 padC8;
+    f32 unkC4;  // roll
+    f32 unk_C8;
     s16 unkCC;
     s16 unkCE;
     u8  unkD0;
     s8  padD1;
-    s16 unkD2;    // used
-    s16 unkD4;    // used
-    s16 unkD6;    // used
+    s16 unkD2;  // used; horizontal hit extent
+    s16 unkD4;  // used; vertical hit extent
+    s16 unkD6;  // used; hit centre above y_position
     s16 unkD8;
     s16 unkDA;
     f32 unkDC;    // used
     f32 unkE0;    // used
-    s16 unkE4;    // used
-    s16 unkE6;    // used
-    u16 unkE8;    // used
+    s16 unkE4;  // used; collision radius
+    s16 unkE6;  // used; collision height
+    s16 unkE8;  // used; collision offset from y_position
     u16 unkEA;
     f32 unkEC;
     f32 unkF0;
     s32 unkF4;
-    s32 unkF8;
+    s32 unkF8;  // flags
     s32 unkFC;
-    u8  unk100;   // used
-    u8  unk101;
+    u8  unk100;  // used; flags
+    u8  unk101;  // flags
     u8  unk102;
     u8  unk103;
     /* 0x104 */ u8  stunned; //unk104;
     u8  unk105;
     u8  unk106;
     u8  unk107;
-    u8  pad108;
+    u8  unk_108;
     u8  unk109;
-    u8  pad10A;
+    u8  unk_10A;
     u8  unk10B;
     s16 unk10C;
     u8  unk10E;
     u8  unk10F;
-    u32 pad110;
+    u8  unk_110;
+    u8  pad111;
+    u16 unk_112;
     f32 unk114;
-    f32 unk118;
+    f32 unk118;  // surface height, -10000 if none
     f32 unk11C;
-    u8  unk120;
-    u8  unk121;
+    s16 unk120;
     u8  unk122;
     u8  unk123;
-    u8  unk124;
+    u8  unk124;  // owner
     /* 0x125 */ u8  immune; // used
-    u8  pad126;
-    u8  unk127;
-    u32 pad128;
+    u8  unk_126;
+    u8  unk127;  // player slot, 0xFF if none
+    u8  unk_128;  // team
+    u8  pad129[0x3];
     u32 pad12C;
     u32 pad130;
-    u8  pad134[3];
+    s8  unk_134;
+    s8  unk_135;
+    u8  unk_136;
     u8  unk137;
     u8  unk138;
-    u8  pad139[0x3];
+    u8  unk_139;
+    u8  unk_13A;
+    u8  unk_13B;
     u8  unk13C; // used
     u8  unk13D;
     u8  unk13E;
-    u8  unk13F; // used
-    s32 unk140;
+    u8  unk13F;  // used; own index in the actor table
+    u8  unk140;
+    u8  pad141[0x3];
     struct129 *unk144; // used
     f32 unk148;
     /* 0x14C */ f32 xz_scale;
@@ -433,17 +448,19 @@ struct struct127 {
     f32 unk154;
     f32 unk158;
     f32 unk15C;
-    u32 pad160;
-    f32 unk164;
-    f32 unk168;
+    u16 unk_160;
+    u8  unk_162;
+    u8  pad163;
+    f32 unk164;  // x tilt
+    f32 unk168;  // z tilt
     f32 unk16C;
     f32 unk170;
-    u32 pad174;
-    u32 pad178;
-    u32 pad17C;
-    f32 unk180;
-    s32 unk184;
-    u32 pad188;
+    f32 unk_174;
+    f32 unk_178;
+    f32 unk_17C;  // ceiling height
+    f32 unk180;  // ground height
+    u32 unk184;
+    void *unk_188;  // surface
     f32 unk18C; // used
     u32 pad190;
     u8  pad194;
@@ -454,30 +471,39 @@ struct struct127 {
     u8  pad199;
     u8  pad19A;
     u8  pad19B;
-    u32 pad19C;
-    u32 pad1A0;
-    u16 pad1A4;
+    u8  pad19C[0x2];
+    u16 unk_19E;  // triangle index
+    u16 unk_1A0;
+    u16 unk_1A2;
+    s16 unk_1A4;
     s16 unk1A6;
-    u32 pad1A8;
-    u32 pad1AC;
-    u32 pad1B0;
-    u32 pad1B4;
-    u32 pad1B8;
+    s16 unk_1A8;
+    s16 unk_1AA;
+    s16 unk_1AC;
+    s16 unk_1AE;
+    s16 unk_1B0;
+    s16 unk_1B2;
+    s16 unk_1B4;
+    s16 unk_1B6;
+    s8  unk_1B8[3];
+    u8  pad1BB;
     u32 pad1BC;
     u32 pad1C0;
-    u32 pad1C4;
-    u8  pad1C8;
-    u8  unk1C9;
+    s32 unk_1C4;
+    u8  unk_1C8;  // current level of detail
+    u8  unk1C9;  // level of detail locked
     /* 0x1CA */ u8  health;
     u8  unk1CB;
     f32 unk1CC;
     s8  unk1D0;
     s8  unk1D1;
     u16 pad1D2;
-    struct255 *unk1D4;
+    struct255 *unk1D4;  // joint matrices
     u32 pad1D8;
-    u32 pad1DC;
-    u32 pad1E0;
+    u8  pad1DC;
+    u8  unk_1DD[3];
+    u8  unk_1E0[3];
+    u8  pad1E3;
     u8  unk1E4;
     u8  unk1E5;
     u8  unk1E6;
@@ -488,22 +514,28 @@ struct struct127 {
     u16 unk1EC;
     u8  pad1EE[0x2];
     u32 pad1F0;
-    s32 unk1F4;
-    u32 pad1F8;
-    u8  unk1FC;
+    f32 unk1F4;
+    f32 unk_1F8;
+    u8  unk1FC;  // animation flags
     u8  unk1FD;
     u8  pad1FE;
     u8  unk1FF;
     s8  unk200;
-    u8  pad201[0x3];
-    s32 unk204;
-    u32 pad208;
-    u8  pad20C[0x3];
+    s8  unk_201;
+    u8  pad202[0x2];
+    s16 unk204;
+    u8  unk_206;
+    u8  pad207;
+    s8  unk_208;
+    u8  pad209;
+    u8  unk_20A;
+    u8  unk_20B[4];
     u8  unk20F;
-    u8  pad210;
+    u8  unk_210;
     u8  unk211;
     u8  unk212[0x2];
-    s32 unk214;
+    s16 unk214;
+    s16 unk_216;
     struct216 *unk218; // struct216 is 5 bytes long
     u16 unk21C;
     u8  unk21E;
@@ -511,16 +543,16 @@ struct struct127 {
     u8  unk220;
     s8  unk221;
     u8  unk222;
-    u8  unk223;
-    u16 unk224;
-    u8  unk226;
+    u8  unk223;  // mode
+    s16 unk224;
+    u8  unk226;  // tilt scale
     u8  pad227;
     u8  unk228;
     u8  unk229;
-    u8  pad22A;
-    u8  unk22B;
-    u16 unk22C;
-    s16 unk22E;
+    u8  unk_22A;
+    s8  unk22B;
+    u16 unk22C;  // flags
+    u16 unk22E;
     u8  pad230;
     u8  unk231;
     u8  unk232; // used
@@ -530,10 +562,10 @@ struct struct127 {
     u8  unk236;
     u8  unk237;
     u8  unk238;
-    s8  unk239; // used
+    u8  unk239; // used
     u8  unk23A;
     u8  unk23B;
-    u8  pad23C;
+    u8  unk_23C;
     u8  unk23D;
     u8  unk23E;
     u8  unk23F;
@@ -541,17 +573,17 @@ struct struct127 {
     u8  unk241;
     u8  unk242;
     u8  pad243;
-    s16 unk244;
-    u8  unk246;
+    u16 unk244;  // animation id
+    u8  unk246;  // animation rate: flags and high bits
     u8  unk247;
     u8  unk248;
-    u8  unk249;
+    u8  unk249;  // animation rate: low byte
     u8  unk24A;
     u8  pad24B;
     u8  unk24C;
     u8  unk24D;
     u8  unk24E;
-    s8  unk24F;
+    u8  unk24F;
     u8  unk250;
     u8  unk251;
     u8  unk252;
@@ -561,42 +593,61 @@ struct struct127 {
     u8  unk256;
     u8  unk257;
     u8  unk258;
-    u8  pad259[0x3];
+    u8  pad259;
+    u8  unk_25A;
+    u8  unk_25B;
     s32 unk25C;
-    u8  pad260[0x14];
+    void *unk_260;
+    u8  pad264[0xC];
+    f32 unk_270;
     u8  unk274;
-    u8  pad275;
-    s8  unk276;
+    u8  unk_275;
+    u8  unk276;  // look mode
     u8  pad277;
-    s16 unk278;
-    u8  unk27A[0x8];
-    s16 unk282;
-    u8  unk284;
-    u8  unk285;
-    u8  unk286;
-    u8  unk287;
+    u16 unk278;  // look state
+    s16 unk27A[4];  // look offsets, used as texture tile origins
+    u16 unk282;  // look timer
+    s8  unk284;  // 0x284-0x287: look offset steps
+    s8  unk285;
+    s8  unk286;
+    s8  unk287;
     /* 0x288 */ u8  unk288;
-    u8  pad289[0x40];
+    u8  pad289[0x3];
+    /* 0x28C */ void *unk_28C[7][2]; // vertex buffers, one per frame, for each level of detail
+    u8  *unk_2C4;  // model id for each level of detail
+    u8  unk_2C8;  // number of levels of detail
     u8  unk2C9;
     s8  unk2CA;
     s8  unk2CB;
-    s32 unk2CC;
-    struct197 *unk2D0;
-    u8  pad2D4[0x10];
-    s32 unk2E4;
+    s32 unk2CC;  // sound id
+    struct197 *unk2D0;  // animation
+    u8  *unk_2D4;  // effect
+    f32 unk_2D8[3];
+    union {
+        s32 w;
+        s16 h[2];
+    }   unk2E4;
     s32 unk2E8;
     s32 unk2EC;
-    u8  pad2F0[0x8];
-    u16 unk2F8; // wait animation?
-    u8  unk2FA;
+    u8  pad2F0[0x4];
+    struct17 *unk_2F4;
+    u16 unk2F8;  // animation flags; wait animation?
+    u8  unk2FA;  // visible
     u8  unk2FB;
-    u8  pad2FC[0x3];
+    u8  unk_2FC;
+    u8  unk_2FD;
+    u8  pad2FE;
     u8  unk2FF;
     u8  unk300;
-    u8  unk301[0x17];
+    u8  unk301[0x3];  // [0] and [1]: lighting
+    void *unk_304[4];  // lights
+    void *unk_314;  // light data
     /* 0x318 */ struct108 *camera;
     struct126 *unk31C; // used (is this actually 127?)
-    u8  pad320[0xC];
+    u8  pad320[0x4];
+    void *unk_324;
+    s8  unk_328;  // team
+    u8  pad329[0x3];
 };
 
 struct struct108 {
@@ -704,7 +755,7 @@ struct struct108 {
     /* 0x3CC */ s16 unk3CC;
     /* 0x3CE */ u16 pad3CE;
     /* 0x3D0 */ struct127 *unk3D0;
-    /* 0x3D4 */ struct127 *unk3D4;
+    /* 0x3D4 */ struct126 *unk3D4;
     /* 0x3D8 */ u8  pad3D8[0x8];
     /* 0x3E0 */ f32 unk3E0;
     /* 0x3E4 */ u32 pad3E4;
@@ -870,11 +921,34 @@ typedef struct {
     u8  pad2C[0x30];
     f32 unk5C;
 } struct168;
-typedef struct {
-    s16 unk0;
-    s16 pad2;
-    s16 unk4;
-    u8  unk6[0x2E];
+/* One trigger zone of the current level's zone table. The shape (unk_15 & 3) is 0 cylinder, 1 sphere, 2 box, 3 plane. */
+typedef struct struct178 {
+    s16 unk0;  // x position
+    s16 unk_2;  // y position
+    s16 unk4;  // z position
+    s16 unk_6;  // radius, or half width of a box
+    s16 unk_8;  // height
+    s16 unk_A;  // half depth of a box
+    f32 unk_C;  // pitch in degrees
+    f32 unk_10;  // yaw in degrees; strength or radius for some kinds
+    u8  unk_14;  // disabled
+    u8  unk_15;  // kind in bits 2-7, shape in bits 0-1
+    u8  unk_16;  // conditions, flags
+    u8  unk_17;  // mode, the sub-type within the kind
+    union {
+        u32 w;
+        s16 h[2];
+        u8  ub[4];
+    }   unk_18;  // value; packed light colour for kinds 9, 10, 15 to 17 and 24
+    union {
+        u32 w;
+        u8  ub[4];
+    }   unk_1C;  // packed settings
+    u32 unk_20;  // state, or action
+    f32 unk_24;  // sine of the pitch
+    f32 unk_28;  // cosine of the pitch
+    f32 unk_2C;  // sine of the yaw
+    f32 unk_30;  // cosine of the yaw
 } struct178;
 typedef struct {
     u8  pad0[0x48];
@@ -884,5 +958,11 @@ typedef struct {
     u8  pad4B;
     s32 unk4C; // used
 } struct132;
+
+/* One exponent of the packed 16-bit z-buffer format: z = base + (mantissa << shift). */
+typedef struct DepthEncoding {
+    s32 shift;
+    s32 base;
+} DepthEncoding;
 
 #endif

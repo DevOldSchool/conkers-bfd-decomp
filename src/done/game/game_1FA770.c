@@ -420,7 +420,7 @@ Gfx *func_1513F4E4(Gfx *, u8, u8 *);
 Gfx *func_15142B7C(Gfx *, s32, s32);
 Gfx *func_15142FBC(Gfx *, s32, s32, u8 *);
 extern Game1FA770TextureInfo D_80090B60[];
-extern s32 D_800A4AC8[][2];
+extern s32 D_800A4AC8[28][2];
 extern f32 D_800DD1D8[], D_800DD1E8[];
 
 /*
@@ -630,7 +630,7 @@ void func_151CE51C(void *arg0, void *arg1) {
     }
 }
 extern u8 D_800DCE50[];
-extern s8 D_800DD190[];
+extern s8 D_800DD190;
 
 void *func_151CE634(s32 arg0) {
     u8 i;

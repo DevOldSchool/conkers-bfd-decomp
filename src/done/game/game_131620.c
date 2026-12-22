@@ -144,11 +144,11 @@ s32 func_1510448C(s32 arg0, Game131620ScaleState *arg1, s16 arg2) {
     }
     return func_1517F08C(arg0, (state->scale * 0x3F) >> 8, 0, 0, 0, arg2);
 }
-extern void *D_800CC5EC;
+extern struct126 *D_800CC5EC;
 
 u8 func_151044F4(void) {
     if (D_800CC5EC != 0) {
-        return *(u8 *)((u8 *)D_800CC5EC + 0x7D);
+        return D_800CC5EC->matrix_physics;
     }
     return 0U;
 }

@@ -24,7 +24,7 @@ typedef struct Game1D9F10Record {
 } Game1D9F10Record;
 
 s32 func_151ACB38(void *, s8 *);
-extern u8 D_800CC2D0;
+extern struct127 D_800CC2D0[26];
 
 Game1D9F10Record *func_151ACA60(void *arg0, f32 arg1, s32 arg2) {
     Game1D9F10Record *record;
@@ -42,7 +42,7 @@ Game1D9F10Record *func_151ACA60(void *arg0, f32 arg1, s32 arg2) {
     }
     *(void **)((u8 *)record + 0x1C) = arg0;
     *(u8 *)((u8 *)record + 0x20) = *(u8 *)((u8 *)arg0 + 0x3B);
-    *(s32 *)((u8 *)record + 0x24) = ((s32)arg0 - (s32)&D_800CC2D0) / 0x32C;
+    *(s32 *)((u8 *)record + 0x24) = ((s32)arg0 - (s32)D_800CC2D0) / 0x32C;
     *(f32 *)((u8 *)record + 0x28) = arg1;
     *(s32 *)((u8 *)record + 0x10) = 1;
     *(s32 *)((u8 *)record + 0x14) = 0;

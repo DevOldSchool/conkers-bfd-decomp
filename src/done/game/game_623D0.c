@@ -186,31 +186,6 @@ typedef struct Game623D0Entry {
     u8 fieldB; /* set for attachments */
 } Game623D0Entry;
 
-typedef struct Game623D0Actor {
-    s32 active;
-    u8 model;
-    u8 kind;
-    u8 unk_6;
-    u8 opacity;
-    u8 unk_8[0xC];
-    f32 x;
-    f32 y;
-    f32 z;
-    u8 unk_20[8];
-    f32 speed;
-    u8 unk_2C[0xF];
-    u8 id;
-    u8 unk_3C[0x38];
-    u8 flags;
-    u8 unk_75[0xA3];
-    f32 surface;
-    u8 unk_11C[0x64];
-    f32 floor;
-    u8 unk_184[0x50];
-    f32 (*matrices)[4][4];
-    u8 unk_1D8[0x154];
-} Game623D0Actor;
-
 typedef struct Game623D0Model {
     u8 unk_0[0x3F4];
     u8 boneCount;
@@ -235,18 +210,18 @@ s32 func_15031070(void *, void *, s32 *, s32 *);
 s32 func_150AD9A0(s32, s32, s32);
 s32 func_10003C40(s32, s32, s32, s32);
 extern u8 D_800BE9C0;
-extern u8 D_800C35EA;
+extern u8 D_800C35EA[2];
 extern f32 (*D_800C3E88)[4][4];
-extern void *D_800C3EE0;
-extern u8 D_800CC2D0[];
+extern struct GameCoreNode *D_800C3EE0;
+extern struct127 D_800CC2D0[26];
 extern u8 *D_800DBFF0;
 
-#define GAME623D0_ACTOR(i) ((Game623D0Actor *)D_800CC2D0 + (i))
+#define GAME623D0_ACTOR(i) (D_800CC2D0 + (i))
 
 /* Queue reflected matrices and colour for an actor and its attachments. */
 void func_15035808(s32 mode, s32 index, f32 x, f32 y, f32 z, f32 pitch, f32 yaw,
                    f32 nearDist, f32 farDist, f32 alpha) {
-    Game623D0Actor *actor;
+    struct127 *actor;
     Game623D0Entry *entry;
     s32 color[3];
     s32 matrix;
@@ -268,27 +243,27 @@ void func_15035808(s32 mode, s32 index, f32 x, f32 y, f32 z, f32 pitch, f32 yaw,
     if (D_800C3F00 == 15) {
         return;
     }
-    if (mode == 0 && GAME623D0_ACTOR(index)->active != 1) {
+    if (mode == 0 && GAME623D0_ACTOR(index)->interaction_state != 1) {
         return;
     }
     actor = GAME623D0_ACTOR(index);
-    if (actor->matrices == NULL || (actor->flags & 15) == 15) {
+    if (actor->unk1D4 == NULL || (actor->unk74 & 15) == 15) {
         return;
     }
 
-    opacity = actor->opacity;
+    opacity = actor->unk7;
     if (opacity == 0) {
         return;
     }
-    bones = func_1502DB20(actor->model);
+    bones = func_1502DB20(actor->id);
     if ((u32)(D_800C3E7C << 6) < (u32)(D_800C3E88 + bones) - D_800C3E8C) {
         return;
     }
 
-    limit = (D_800C35EA == 1) ? 10000 : limit;
-    distance = func_150AD9A0(((struct108 *)D_800DBFF0)->unk2F8 - actor->x,
-                              ((struct108 *)D_800DBFF0)->unk2FC - actor->y,
-                              ((struct108 *)D_800DBFF0)->unk300 - actor->z);
+    limit = (D_800C35EA[0] == 1) ? 10000 : limit;
+    distance = func_150AD9A0(((struct108 *)D_800DBFF0)->unk2F8 - actor->x_position,
+                              ((struct108 *)D_800DBFF0)->unk2FC - actor->y_position,
+                              ((struct108 *)D_800DBFF0)->unk300 - actor->z_position);
     if (distance > limit) {
         return;
     }
@@ -314,12 +289,12 @@ void func_15035808(s32 mode, s32 index, f32 x, f32 y, f32 z, f32 pitch, f32 yaw,
     entry->field8 = index;
     entry->fieldB = 0;
     /* Read the ID from the table for both the actor and its attachments. */
-    entry->actorId = GAME623D0_ACTOR(index)->id;
-    matrix = (s32)actor->matrices;
+    entry->actorId = GAME623D0_ACTOR(index)->unique_id;
+    matrix = (s32)actor->unk1D4;
     dest = (void *)entry->word;
     func_15034F30((u8 *)actor, (u8 *)entry, mode, (void *)matrix, dest,
                   bones, x, y, z, pitch, yaw,
-                  actor->x, actor->y, actor->z,
+                  actor->x_position, actor->y_position, actor->z_position,
                   nearDist, farDist, alpha, 0, 0);
     entry->field4 = (entry->field4 * fade) >> 8;
     if (func_15035714(mode, (u8 *)actor, (u8 *)matrix, y)) {
@@ -330,10 +305,10 @@ void func_15035808(s32 mode, s32 index, f32 x, f32 y, f32 z, f32 pitch, f32 yaw,
     D_800C3E88 = (void *)((f32 (*)[4])D_800C3E88 + bones * 4);
     D_800C3E7A += bones;
 
-    part = D_800C3EE0;
+    part = (Game623D0Attachment *)D_800C3EE0;
     while (part != NULL) {
         next = part->next;
-        if (GAME623D0_ACTOR(index)->id != part->actorId || part->opacity == 0) {
+        if (GAME623D0_ACTOR(index)->unique_id != part->actorId || part->opacity == 0) {
             part = next;
             continue;
         }
@@ -346,7 +321,7 @@ void func_15035808(s32 mode, s32 index, f32 x, f32 y, f32 z, f32 pitch, f32 yaw,
         entry->field7 = color[2];
         entry->field8 = index;
         entry->fieldB = 1;
-        entry->actorId = GAME623D0_ACTOR(index)->id;
+        entry->actorId = GAME623D0_ACTOR(index)->unique_id;
         entry->attachmentId = part->id;
         if (!func_15031070(part, actor, &matrix, &parentMatrix)) {
             part = next;
@@ -366,7 +341,7 @@ void func_15035808(s32 mode, s32 index, f32 x, f32 y, f32 z, f32 pitch, f32 yaw,
         fixed = (part->matrix == 0 && part->model == NULL) ? 0 : 1;
         func_15034F30(NULL, (u8 *)entry, mode, (void *)matrix, dest,
                       partBones, x, y, z, pitch, yaw,
-                      actor->x, actor->y, actor->z,
+                      actor->x_position, actor->y_position, actor->z_position,
                       nearDist, farDist, partAlpha, fixed, 1);
         entry->field4 = (entry->field4 * fade) >> 8;
         part = next;
@@ -447,7 +422,7 @@ void func_15035808(s32, s32, f32, f32, f32, f32, f32, f32, f32, f32);
 void func_1507C3E0(void *, s16 *, s16 *, s16 *);
 
 void func_15036148(void) {
-    Game623D0Actor *actor;
+    struct127 *actor;
     s16 height;
     s16 output1;
     s16 output2;
@@ -455,14 +430,14 @@ void func_15036148(void) {
 
     if (!(*(s32 *)(D_800DBFF0 + 0x5F0) & 1)) {
         for (index = 0; index != 25; index++) {
-            actor = (Game623D0Actor *)(D_800CC2D0 + index * 0x32C);
-            if (actor->active != 0 && (actor->kind == 0 || actor->kind == 1)) {
-                if (actor->surface != -10000.0f && actor->surface < actor->y &&
-                    actor->floor < actor->surface && actor->speed > 5.0f) {
+            actor = &D_800CC2D0[index];
+            if (actor->interaction_state != 0 && (actor->unk5 == 0 || actor->unk5 == 1)) {
+                if (actor->unk118 != -10000.0f && actor->unk118 < actor->y_position &&
+                    actor->unk180 < actor->unk118 && actor->unk28 > 5.0f) {
                     func_1507C3E0(actor, &height, &output1, &output2);
-                    if ((f32)height < actor->surface - actor->floor) {
-                        func_15035808(1, index, actor->x, actor->surface,
-                                       actor->z, 0.0f, 0.0f, 100.0f,
+                    if ((f32)height < actor->unk118 - actor->unk180) {
+                        func_15035808(1, index, actor->x_position, actor->unk118,
+                                       actor->z_position, 0.0f, 0.0f, 100.0f,
                                        150.0f, 127.0f);
                     }
                 }

@@ -191,23 +191,6 @@ typedef struct Game144C70NestedState {
     s16 unk70;
 } Game144C70NestedState;
 
-typedef struct Game144C70EventState {
-    s32 kind;
-    u8 pad4[0x10];
-    f32 x;
-    f32 y;
-    f32 z;
-    u8 pad20[0x45];
-    u8 unk65;
-    u8 pad66[0x80];
-    s16 unkE6;
-    u8 padE8[0x1C];
-    u8 unk104;
-    u8 pad105[0x217];
-    Game144C70NestedState *nested;
-    u8 pad320[0xC];
-} Game144C70EventState;
-
 typedef struct Game144C70MotionState {
     f32 angle;
     u8 pad4[0x28];
@@ -227,14 +210,14 @@ typedef struct Game144C70MotionState {
     f32 unk84;
 } Game144C70MotionState;
 
-void func_15117D3C(Game144C70MotionState *arg0, Game144C70EventState *arg1) {
+void func_15117D3C(Game144C70MotionState *arg0, struct127 *arg1) {
     s32 lo;
     s32 motion;
 
     lo = arg0->packed & 0xFFFF;
-    if ((arg1->kind == 1) && (arg0->flags & 4)) {
+    if ((arg1->interaction_state == 1) && (arg0->flags & 4)) {
         motion = arg0->motion;
-        if (!(motion & 3) && !(motion & 4) && (lo == 0 || arg1->nested->enabled == 1)) {
+        if (!(motion & 3) && !(motion & 4) && (lo == 0 || arg1->unk31C->unk57 == 1)) {
             arg0->motion = motion & 0xFFFC;
             arg0->motion |= 2;
         }
@@ -275,14 +258,14 @@ void func_15117DA4(u8 *arg0, f32 arg1, f32 arg2, f32 arg3,
 }
 void func_15060A30(s32, void *);
 void func_15114D24(void *, s32, s32, s16, s32, s32);
-extern Game144C70EventState D_800CC2D0[];
+extern struct127 D_800CC2D0[26];
 
 void func_15117F3C(Game144C70MotionState *arg0) {
     f32 open;
     s32 i;
     f32 speed;
     f32 accel;
-    Game144C70EventState *actor;
+    struct127 *actor;
     Game144C70NestedState *nested;
     f32 dy;
     f32 dz;
@@ -291,13 +274,13 @@ void func_15117F3C(Game144C70MotionState *arg0) {
     s32 sound;
     f32 radius;
     f32 scale;
-    Game144C70EventState *found;
+    struct127 *found;
     f32 top;
     f32 x;
     f32 y;
     f32 z;
     f32 pos[3];
-    Game144C70EventState *other;
+    struct127 *other;
     s32 state;
     s32 started;
     s32 flag4;
@@ -404,24 +387,24 @@ void func_15117F3C(Game144C70MotionState *arg0) {
             if (actor->unk65 != 0) {
                 continue;
             }
-            if (actor->unk104 != 0) {
+            if (actor->stunned != 0) {
                 continue;
             }
-            if (actor->nested->unk17 != 0) {
+            if (((Game144C70NestedState *)actor->unk31C)->unk17 != 0) {
                 continue;
             }
-            if (actor->nested->unk27 != 0) {
+            if (actor->unk31C->unk27 != 0) {
                 continue;
             }
-            if (actor->nested->unk6B >= 4) {
+            if (actor->unk31C->unk6B >= 4) {
                 continue;
             }
-            top = actor->y;
+            top = actor->y_position;
             if (top + 40.0f < pos[1]) {
                 dy = top + actor->unkE6 - pos[1];
-                dz = actor->z - pos[2];
+                dz = actor->z_position - pos[2];
                 dist = dz * dz;
-                dist += (actor->x - pos[0]) * (actor->x - pos[0]) + dy * dy;
+                dist += (actor->x_position - pos[0]) * (actor->x_position - pos[0]) + dy * dy;
                 if (dist < radius) {
                     found = actor;
                     break;
@@ -432,7 +415,7 @@ void func_15117F3C(Game144C70MotionState *arg0) {
     if (found == NULL && state == 2) {
         for (i = 0; i < D_8008FD8C; i++) {
             other = &D_800CC2D0[i];
-            if (other->nested->unk6B != 0) {
+            if (other->unk31C->unk6B != 0) {
                 found = other;
                 break;
             }
@@ -451,9 +434,9 @@ void func_15117F3C(Game144C70MotionState *arg0) {
             }
             if (found != NULL) {
                 if (timer != 0) {
-                    found->nested->unk6B = 1;
+                    found->unk31C->unk6B = 1;
                 } else {
-                    found->nested->unk6B = 2;
+                    found->unk31C->unk6B = 2;
                 }
             }
             if (timer != 0) {
@@ -481,18 +464,18 @@ void func_15117F3C(Game144C70MotionState *arg0) {
                     accel = 0.0f;
                     func_15114D24(arg0, 0x14, 0x7D00, 0x5DC, 0xDAC, 4);
                     if (found != NULL) {
-                        found->nested->unk6B = 0;
+                        found->unk31C->unk6B = 0;
                     }
                 }
             }
             if (found != NULL) {
                 func_15117DA4((u8 *)arg0, x, y, z, pos);
-                found->nested->unk6C = pos[0];
-                found->nested->unk6E = pos[1];
-                found->nested->unk70 = pos[2];
+                ((Game144C70NestedState *)found->unk31C)->unk6C = pos[0];
+                ((Game144C70NestedState *)found->unk31C)->unk6E = pos[1];
+                ((Game144C70NestedState *)found->unk31C)->unk70 = pos[2];
             }
         } else if (found != NULL) {
-            nested = found->nested;
+            nested = (Game144C70NestedState *)found->unk31C;
             if (nested != NULL) {
                 if (!started && nested->unk6B == 0) {
                     timer = 50;
@@ -514,11 +497,11 @@ void func_15117F3C(Game144C70MotionState *arg0) {
                 }
             }
         }
-        if (found != NULL && found->nested != NULL) {
+        if (found != NULL && found->unk31C != NULL) {
             func_15117DA4((u8 *)arg0, x, y, z, pos);
-            found->nested->unk6C = pos[0];
-            found->nested->unk6E = pos[1];
-            found->nested->unk70 = pos[2];
+            ((Game144C70NestedState *)found->unk31C)->unk6C = pos[0];
+            ((Game144C70NestedState *)found->unk31C)->unk6E = pos[1];
+            ((Game144C70NestedState *)found->unk31C)->unk70 = pos[2];
         }
     } else if (!flag8 || state == 1) {
         if (arg0->angle > 0.0f) {
@@ -542,7 +525,7 @@ void func_15117F3C(Game144C70MotionState *arg0) {
             }
         }
         if (found != NULL) {
-            found->nested->unk6B = 0;
+            found->unk31C->unk6B = 0;
         }
     }
     arg0->motion &= ~3;
@@ -564,13 +547,6 @@ void func_1511896C(void *arg0) {
 void func_1511898C(void *arg0) {
     func_151189AC(arg0, 3);
 }
-typedef struct Game189ACSoundRow {
-    s16 open;
-    s16 close;
-    s16 opened;
-    s16 closed;
-    u8 pad8[4];
-} Game189ACSoundRow;
 f32 func_15048A70(f32, f32);
 void func_15173C60(s32, s32);
 void func_15173C90(s32, s32, s32);
@@ -579,9 +555,9 @@ void func_1511F990(void *, s32);
 s32 func_15022B08(s32, s32);
 void func_1000E75C(s32);
 void func_15114D24(void *, s32, s32, s16, s32, s32);
-extern Game189ACSoundRow D_80089260[];
-extern Game189ACSoundRow D_80089262[];
-extern u8 D_800C35EA;
+extern s16 D_80089260[16][6];
+extern s16 D_80089262[][6];
+extern u8 D_800C35EA[2];
 extern s32 D_800DBEF4;
 f32 fabsf(f32);
 #pragma intrinsic(fabsf)
@@ -639,9 +615,9 @@ void func_151189AC(void *arg0, s32 arg1) {
         accel = *(f32 *)(((u8 *)arg0) + 0x80);
         if (speed == 0.0f) {
             if (target == 0.0f) {
-                sound = D_80089262[row].open;
+                sound = D_80089262[row][0];
             } else {
-                sound = D_80089260[row].open;
+                sound = D_80089260[row][0];
             }
         }
         angle += speed;
@@ -653,10 +629,10 @@ void func_151189AC(void *arg0, s32 arg1) {
                 angle = target;
                 if (target == 0.0f) {
                     mode = 0;
-                    sound = D_80089260[row].closed;
+                    sound = D_80089260[row][3];
                 } else {
                     mode = 3;
-                    sound = D_80089260[row].opened;
+                    sound = D_80089260[row][2];
                 }
             } else {
                 accel *= 0.5f;
@@ -689,7 +665,7 @@ void func_151189AC(void *arg0, s32 arg1) {
     }
     *(f32 *)(((u8 *)arg0) + 0x84) = speed;
     if (D_800BE9B4 != 0 || angle != *(f32 *)(((u8 *)arg0) + 4)) {
-        if (D_800C35EA == 1 && func_15022B08(((s32)arg0 - D_800DBEF4) / 160, 0) != 0) {
+        if (D_800C35EA[0] == 1 && func_15022B08(((s32)arg0 - D_800DBEF4) / 160, 0) != 0) {
             angle = *(f32 *)(((u8 *)arg0) + 4);
         } else {
             *(f32 *)(((u8 *)arg0) + 4) = angle;

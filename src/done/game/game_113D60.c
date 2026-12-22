@@ -45,8 +45,8 @@ extern Game113D60StartCallback D_80088A20[];
 extern Game113D60EndCallback D_80088A2C[];
 extern Game113D60MotionCallback D_80088A34[];
 extern Game113D60Source D_800A1190[];
-extern u8 D_800C35E8;
-extern u8 D_800C35EA;
+extern u8 D_800C35E8[2];
+extern u8 D_800C35EA[2];
 f32 func_150ADA68();
 
 void func_150E68B0(s32 arg0, s32 arg1, s32 arg2, u8 arg3) {
@@ -57,7 +57,7 @@ void func_150E68B0(s32 arg0, s32 arg1, s32 arg2, u8 arg3) {
     Game113D60Emission emission;
     void *result;
 
-    if ((arg0 != 0) && ((D_800C35EA != 1) || (D_800C35E8 != 9))) {
+    if ((arg0 != 0) && ((D_800C35EA[0] != 1) || (D_800C35E8[0] != 9))) {
         source = &D_800A1190[arg3];
         if ((func_150ADA68() < source->chance) && (source->start != -1)) {
             if (source->end != -1) {

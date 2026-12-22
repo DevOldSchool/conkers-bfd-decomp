@@ -1,4 +1,5 @@
 #include "types.h"
+#include <PR/os_cont.h>
 #include "game_functions.h"
 #include "game_view.h"
 #ifndef F3DEX_GBI_2
@@ -266,18 +267,6 @@ typedef struct Game100810Control {
     u8 unk_84;
 } Game100810Control;
 
-typedef struct Game100810Actor {
-    s32 unk_00;
-    u8 unk_04[0x37];
-    u8 slot;
-    u8 unk_3C[4];
-    f32 unk_40;
-    f32 unk_44;
-    u8 unk_48[0x2D4];
-    Game100810Control *control;
-    u8 unk_320[0xC];
-} Game100810Actor;
-
 typedef struct Game100810TrailPoint {
     Vec3f position;
     f32 unk_0C;
@@ -319,15 +308,15 @@ typedef struct Game100810Trail {
     Game100810Link *link;
 } Game100810Trail;
 
-extern s8 **D_800BE728;
-extern Game100810Actor D_800CC2D0[];
+extern OSContPad **D_800BE728;
+extern struct127 D_800CC2D0[26];
 extern Vec3f D_800A5480;
 void func_150D4D58(Vec3f *arg0, Vec3f *arg1, f32 arg2, u8 arg3, s32 arg4);
 
 s32 func_150D3A68(Game100810Trail *arg0) {
     Game100810Link *link;
     Game100810TrailPoint *points;
-    Game100810Actor *actor;
+    struct127 *actor;
     s32 key;
     Vec3f prev;
     Vec3f delta;
@@ -339,9 +328,9 @@ s32 func_150D3A68(Game100810Trail *arg0) {
 
     link = arg0->link;
     points = arg0->points;
-    actor = (Game100810Actor *)link->id;
+    actor = (struct127 *)link->id;
     key = (s32)link->handle;
-    if (actor->unk_00 == 0 || actor->slot != link->slot) {
+    if (actor->interaction_state == 0 || actor->unique_id != link->slot) {
         return 0;
     }
     if (D_800BE9E4 > 0) {
@@ -410,23 +399,23 @@ s32 func_150D3A68(Game100810Trail *arg0) {
             }
             arg0->count--;
         }
-        control = actor->control;
+        control = (Game100810Control *)actor->unk31C;
         if (control != NULL) {
             sub = (link->effects[1] != NULL) ? &link->effects[1]->effect : NULL;
             oldMode = link->active;
             if (control->unk_84 != 0) {
-                if (actor->unk_44 > 6.0f) {
+                if (actor->unk44 > 6.0f) {
                     link->active = 0;
-                } else if (actor->unk_44 > 3.0f) {
+                } else if (actor->unk44 > 3.0f) {
                     link->active = 1;
                 } else {
                     link->active = 2;
                 }
             } else if ((u8)(actor - D_800CC2D0) >= 4) {
                 link->active = 1;
-            } else if (D_800BE728[(u8)(actor - D_800CC2D0)][3] > 20) {
+            } else if (D_800BE728[(u8)(actor - D_800CC2D0)]->stick_y > 20) {
                 link->active = 0;
-            } else if (D_800BE728[(u8)(actor - D_800CC2D0)][3] < -20) {
+            } else if (D_800BE728[(u8)(actor - D_800CC2D0)]->stick_y < -20) {
                 link->active = 2;
             } else {
                 link->active = 1;
@@ -442,7 +431,7 @@ s32 func_150D3A68(Game100810Trail *arg0) {
                     if (func_1515C0F8((struct Game1890A0State *)actor, &out) == 0) {
                         out = (u8 *)&D_800A5480;
                     }
-                    func_150D4D58(&arg0->position, (Vec3f *)out, actor->unk_40, arg0->unk_0C, arg0->unk_01);
+                    func_150D4D58(&arg0->position, (Vec3f *)out, actor->unk40, arg0->unk_0C, arg0->unk_01);
                 }
             } else if (link->active == 2) {
                 if (sub != NULL) {
@@ -463,7 +452,7 @@ s32 func_150D3A68(Game100810Trail *arg0) {
     link->field14 += (link->field18 - link->field14) * D_800A0A0C;
     return 1;
 }
-extern u8 D_800C35EA;
+extern u8 D_800C35EA[2];
 
 s32 func_150D3FD4(Game100810Trail *arg0) {
     Game100810Link *link;
@@ -481,7 +470,7 @@ s32 func_150D3FD4(Game100810Trail *arg0) {
 
     link = arg0->link;
     points = arg0->points;
-    if (D_800C35EA != 1) {
+    if (D_800C35EA[0] != 1) {
         if (func_1515C0F8((struct Game1890A0State *)link->id, &object) != 0) {
             volume = func_15143E64(object);
         } else {
@@ -576,7 +565,7 @@ Gfx *func_15142C10(Gfx *, s32, s32, s32, s32, u8 *);
 Gfx *func_15142B7C(Gfx *, s32, s32);
 Gfx *func_1513F4E4(Gfx *, u8, u8 *);
 Gfx *func_15142FBC(Gfx *, s32, s32, u8 *);
-extern s32 D_800A4AC8[][2];
+extern s32 D_800A4AC8[28][2];
 
 Gfx *func_150D4300(Game100810Trail *arg0, Gfx *gdl, s16 arg2) {
     Game100810Link *link;
@@ -1013,7 +1002,7 @@ s32 func_150D5124(u8 *arg0, s32 arg1, u32 *arg2, s32 arg3, s32 *arg4, s32 arg5, 
     *(s16 *)(arg0 + 2) = (s32)*(f32 *)(*(u8 **)state + 0x14);
     *(s16 *)(arg0 + 4) = (s32)*(f32 *)(*(u8 **)state + 0x18);
     *(s16 *)(arg0 + 6) = (s32)*(f32 *)(*(u8 **)state + 0x1C);
-    if (D_800C35EA == 1) {
+    if (D_800C35EA[0] == 1) {
         *(s32 *)(arg0 + 0xC) = level >> 1;
         *arg2 >>= 1;
     } else {

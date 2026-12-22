@@ -1,4 +1,5 @@
 #include "types.h"
+#include <PR/os_cont.h>
 #ifndef F3DEX_GBI_2
 #define F3DEX_GBI_2
 #endif
@@ -225,7 +226,7 @@ Gfx *func_15142C10(Gfx *, s32, s32, s32, s32, u8 *);
 Gfx *func_1513F4E4(Gfx *, u8, u8 *);
 Gfx *func_15142B7C(Gfx *, s32, s32);
 Gfx *func_15142FBC(Gfx *, s32, s32, u8 *);
-extern s32 D_800A4AC8[][2];
+extern s32 D_800A4AC8[28][2];
 
 Gfx *func_151BCA90(u8 *arg0, Gfx *arg1, s16 arg2) {
     Vtx_t *vtx;
@@ -522,26 +523,13 @@ typedef struct Game1E9A30Owner {
 void *func_15130374(void *, u8, s32, u8, s32);
 f32 func_150ADA68(void);
 
-typedef struct Game1E9A30BurstActor {
-    s32 unk_00;
-    u8 unk_04[0x10];
-    Vec3f unk_14;
-    u8 unk_20[0x1B];
-    u8 unk_3B;
-    u8 unk_3C[0x38];
-    u8 unk_74;
-    u8 unk_75[0x15F];
-    s32 unk_1D4;
-    u8 unk_1D8[0x154];
-} Game1E9A30BurstActor;
-
 typedef struct Game1E9A30Emitter {
     u8 pad00;
     u8 field01;
     u8 pad02[0xA];
     u8 field0C;
     u8 pad0D[0xF];
-    Game1E9A30BurstActor *owner;
+    struct127 *owner;
     u8 pad20[0x54];
     f32 scale;
 } Game1E9A30Emitter;
@@ -559,9 +547,9 @@ void func_151BD43C(Vec3f *arg0, Vec3f *arg1, s32 arg2, s32 arg3, f32 arg4, Game1
     Game1E9A30Spawned *spawned;
     Game1E9A30Owner owner;
     // RULE-EXCEPTION: once-used copy, obj holds arg5->owner in $v0 at 0x151BD460 (lw $v0,0x1C($s0)) and its home sizes the 0xB8 frame; reading arg5->owner directly scores 895 with frame 0xB0
-    Game1E9A30BurstActor *obj = arg5->owner;
+    struct127 *obj = arg5->owner;
 
-    if ((obj->unk_74 & 0xF) != 0xF) {
+    if ((obj->unk74 & 0xF) != 0xF) {
         particle.kind = 0x29;
         particle.texture = 0xE03;
         particle.flags = 0x200005;
@@ -594,18 +582,18 @@ void func_151BD43C(Vec3f *arg0, Vec3f *arg1, s32 arg2, s32 arg3, f32 arg4, Game1
         particle.vx = (arg1->x - arg0->x) * arg5->scale;
         particle.vy = (arg1->y - arg0->y) * arg5->scale;
         particle.vz = (arg1->z - arg0->z) * arg5->scale;
-        particle.x = arg0->x - arg5->owner->unk_14.x;
-        particle.y = arg0->y - arg5->owner->unk_14.y;
-        particle.z = arg0->z - arg5->owner->unk_14.z;
+        particle.x = arg0->x - arg5->owner->x_position;
+        particle.y = arg0->y - arg5->owner->y_position;
+        particle.z = arg0->z - arg5->owner->z_position;
         particle.x += particle.vx * arg4;
         particle.y += particle.vy * arg4;
         particle.z += particle.vz * arg4;
         owner.object = arg5->owner;
-        owner.id = arg5->owner->unk_3B;
+        owner.id = arg5->owner->unique_id;
         particle.field62 = 0x13;
-        particle.originX = arg5->owner->unk_14.x;
-        particle.originY = arg5->owner->unk_14.y;
-        particle.originZ = arg5->owner->unk_14.z;
+        particle.originX = arg5->owner->x_position;
+        particle.originY = arg5->owner->y_position;
+        particle.originZ = arg5->owner->z_position;
         spawned = func_15130374(&particle, 1, 0x10, arg5->field0C, arg5->field01);
         if (spawned != NULL) {
             func_10022EC0(&spawned->unk_A8, &scale, 4);
@@ -932,18 +920,18 @@ typedef struct Game1E9A30GlowObject {
 } Game1E9A30GlowObject;
 
 void func_15145EA4(f32 **, f32 **, s32, s32);
-extern u16 **D_800BE728;
-extern Game1E9A30BurstActor D_800CC2D0[];
+extern OSContPad **D_800BE728;
+extern struct127 D_800CC2D0[26];
 
 void func_151BDD8C(Game1E9A30BurstObject *arg0) {
     Game1E9A30BurstData *data = &arg0->data;
-    Game1E9A30BurstActor *owner = data->owner;
+    struct127 *owner = data->owner;
 
-    if ((owner->unk_00 == 0) || (owner->unk_3B != data->id)) {
+    if ((owner->interaction_state == 0) || (owner->unique_id != data->id)) {
         arg0->unk_0E = -1;
         return;
     }
-    if ((owner->unk_1D4 != 0) && ((owner->unk_74 & 0xF) != 0xF)) {
+    if ((owner->unk1D4 != 0) && ((owner->unk74 & 0xF) != 0xF)) {
         Vec3f starts[2];
         Vec3f ends[2];
         u8 i;
@@ -958,7 +946,7 @@ void func_151BDD8C(Game1E9A30BurstObject *arg0) {
         outputs[1] = &starts[1];
         outputs[2] = &ends[0];
         outputs[3] = &ends[1];
-        func_15145EA4((f32 **)inputs, (f32 **)outputs, owner->unk_1D4 + 0x40, 4);
+        func_15145EA4((f32 **)inputs, (f32 **)outputs, (s32)owner->unk1D4 + 0x40, 4);
         for (i = 0; i < 2; i++) {
             if (data->sparks[i] != NULL) {
                 Game1E9A30SparkObject *sparkObject = data->sparks[i];
@@ -1000,7 +988,7 @@ void func_151BDD8C(Game1E9A30BurstObject *arg0) {
                 if (data->sparks[i] != NULL) {
                     Game1E9A30BurstSpark *spark = &data->sparks[i]->spark;
 
-                    if (*D_800BE728[(u8)player] & 0x8000) {
+                    if (D_800BE728[(u8)player]->button & 0x8000) {
                         spark->field48 = 6.0f;
                         spark->field4C = 21.0f;
                     } else {
@@ -1011,7 +999,7 @@ void func_151BDD8C(Game1E9A30BurstObject *arg0) {
                 if (data->glows[i] != NULL) {
                     Game1E9A30BurstGlow *glow = &data->glows[i]->glow;
 
-                    if (*D_800BE728[(u8)player] & 0x8000) {
+                    if (D_800BE728[(u8)player]->button & 0x8000) {
                         glow->field04 = 1.5f;
                     } else {
                         glow->field04 = 1.0f;

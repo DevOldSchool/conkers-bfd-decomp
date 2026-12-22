@@ -8,9 +8,9 @@
  */
 
 s32 func_15080738(s32);
-extern s32 D_800D3098;
+extern struct178 *D_800D3098;
 
-void func_15080500(u8 *arg0, void *arg1, s32 arg2, s32 arg3, s32 arg4) {
+void func_15080500(u8 *arg0, struct178 *arg1, s32 arg2, s32 arg3, s32 arg4) {
     u8 *temp_v0;
 
     if ((arg0 != 0) && (*(s32 *)arg0 != 0) && (arg0[0x127] != 0xFF)) {
@@ -35,23 +35,22 @@ void func_15080500(u8 *arg0, void *arg1, s32 arg2, s32 arg3, s32 arg4) {
             temp_v0 = *(u8 **)(arg0 + 0x31C);
             if (!(temp_v0[0x75] & 0x80)) {
                 temp_v0[0x75] = arg3;
-                (*(u8 **)(arg0 + 0x31C))[0x7A] =
-                    ((s32)arg1 - D_800D3098) / 52;
+                (*(u8 **)(arg0 + 0x31C))[0x7A] = arg1 - D_800D3098;
             }
         }
     }
 }
-extern void * D_800CC5EC;
+extern struct126 *D_800CC5EC;
 
 void func_15080620(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     if (arg2 != 0) {
         arg2 |= 0x80;
     }
     if (arg1 == 0) {
-        *(s8 *)((u8 *)*(u8 **)((u8 *)&D_800CC5EC + (arg0 * 0x32C)) + 0x74) = arg2;
+        (*(struct126 **)((u8 *)&D_800CC5EC + arg0 * 0x32C))->unk_74 = arg2;
         return;
     }
-    *(s8 *)((u8 *)*(u8 **)((u8 *)&D_800CC5EC + (arg0 * 0x32C)) + 0x75) = arg2;
+    (*(struct126 **)((u8 *)&D_800CC5EC + arg0 * 0x32C))->unk75 = arg2;
 }
 typedef struct GameAD9B0Nested {
     u8 pad0[0x74];
@@ -59,27 +58,21 @@ typedef struct GameAD9B0Nested {
     u8 field_75;
 } GameAD9B0Nested;
 
-typedef struct GameAD9B0Actor {
-    u8 pad0[0x31C];
-    GameAD9B0Nested *nested;
-    u8 pad320[0xC];
-} GameAD9B0Actor;
-
-extern GameAD9B0Actor D_800CC2D0[];
+extern struct127 D_800CC2D0[26];
 
 void func_150806A8(s32 arg0) {
-    GameAD9B0Actor *actor;
+    struct127 *actor;
     GameAD9B0Nested *nested;
     u8 value_74;
     u8 value_75;
 
     actor = &D_800CC2D0[arg0];
-    nested = actor->nested;
+    nested = (GameAD9B0Nested *)actor->unk31C;
     value_74 = nested->field_74;
     if ((value_74 != 0) && !(value_74 & 0x80)) {
         nested->field_74 = 0;
     }
-    nested = actor->nested;
+    nested = (GameAD9B0Nested *)actor->unk31C;
     value_75 = nested->field_75;
     if ((value_75 != 0) && !(value_75 & 0x80)) {
         nested->field_75 = 0;
@@ -143,7 +136,7 @@ void func_10023A10(void *, void *, s32);
 void *func_10003C40(s32, s32, s32, s32);
 void *func_1502B6BC(u32 *, s32, s32 *, s32, ...);
 void *func_1516A7B0(u32, s32, s32, void (*)(s32, s32, s32), void *, s32);
-extern void *D_800D1948;
+extern struct GameAD9B0TextResource *D_800D1948;
 extern void *D_800D1950;
 extern GameAD9B0TextDescriptor D_800D1958;
 
@@ -177,19 +170,19 @@ void func_15080828(s32 arg0) {
             if (D_800D1944 == 0) {
                 return;
             }
-            firstLength = func_10022EEC(((GameAD9B0TextResource *)D_800D1948)->text) + 1;
+            firstLength = func_10022EEC(D_800D1948->text) + 1;
             secondLength = func_10022EEC(((GameAD9B0TextResource *)D_800D1944)->text) + 1;
             length = firstLength + secondLength + 1;
             D_800D194C = (s32)func_10003C40(length, 1, 0, 0);
-            func_10023A10(((GameAD9B0TextResource *)D_800D1948)->text,
+            func_10023A10(D_800D1948->text,
                          (void *)D_800D194C, firstLength);
             ((u8 *)D_800D194C)[firstLength - 1] = 0xBD;
             func_10023A10(((GameAD9B0TextResource *)D_800D1944)->text,
                          (u8 *)D_800D194C + firstLength, secondLength);
-            codeBytes = ((GameAD9B0TextResource *)D_800D1948)->codeBytes >> 1;
+            codeBytes = D_800D1948->codeBytes >> 1;
             total = D_800D1995 + codeBytes;
             D_800D1998 = func_10003C40(total * 2, 1, 0, 0);
-            func_10023A10(((GameAD9B0TextResource *)D_800D1948)->codes,
+            func_10023A10(D_800D1948->codes,
                          D_800D1998, codeBytes * 2);
             func_10023A10(((GameAD9B0TextResource *)D_800D1944)->codes,
                          D_800D1998 + codeBytes, D_800D1995 * 2);
@@ -238,11 +231,11 @@ void func_15080BE8(void) {
     D_800D1941 = 0;
     func_1516D2E0((void *)D_800D1950);
     func_10004074(D_800D1944);
-    if ((void *)D_800D1948 != 0) {
+    if (D_800D1948 != NULL) {
         func_10004074((s32)D_800D1948);
         func_10004074(D_800D194C);
         func_10004074((s32)D_800D1998);
-        D_800D1948 = 0;
+        D_800D1948 = NULL;
     }
     func_151F2D6C(0, 0x5622);
 }

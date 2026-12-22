@@ -14,10 +14,10 @@ typedef struct {
 } Game10B7D0Lookup8;
 
 void func_150A2864(u32, s32);
-s32 func_150A32B4(s32, s32, s32, s32);
+s32 func_150A32B4(struct178 *, s32, s32, s32);
 extern Game10B7D0Lookup8 D_80088950;
 extern Game10B7D0Lookup8 D_80088958;
-extern s32 D_800D3098;
+extern struct178 *D_800D3098;
 
 void func_150DE32C(s32 arg0, s32 arg1, s32 arg2) {
     void *object;
@@ -28,7 +28,7 @@ void func_150DE32C(s32 arg0, s32 arg1, s32 arg2) {
     ids = D_80088950;
     actions = D_80088958;
     for (i = 0; i < 8; i++) {
-        if (func_150A32B4((ids.bytes[i] * 0x34) + D_800D3098, arg0, arg1, arg2) != 0) {
+        if (func_150A32B4(&D_800D3098[ids.bytes[i]], arg0, arg1, arg2) != 0) {
             if (actions.bytes[i] != 0) {
                 object = func_151149AC(actions.bytes[i]);
                 *((u8 *) object + 0x73) = (*((u8 *) object + 0x73) & ~3) | 3;

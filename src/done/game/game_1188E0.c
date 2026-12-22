@@ -27,7 +27,7 @@ void func_150EBC80(void *, u8, s32);
  */
 s32 D_80088AA0[] = { 1, 2, 4, 3 };
 s32 D_80088AB0[] = { 45, 46, 47, 48, 49, 50, 51, 52 };
-extern u8 *D_800D3098;
+extern struct178 *D_800D3098;
 
 s32 func_150EB484(Vec3f *arg0, f32 *arg1, void *arg2) {
     s32 i;
@@ -37,35 +37,25 @@ s32 func_150EB484(Vec3f *arg0, f32 *arg1, void *arg2) {
     if (spawned != 0) {
         for (i = 0; i < 4; i++) {
             id = D_80088AA0[i];
-            if (func_150A34B0(id * 0x34 + D_800D3098, arg0, arg1, arg2) != 0) {
+            if (func_150A34B0(&D_800D3098[id], arg0, arg1, arg2) != 0) {
                 func_150A2864(id, 1);
                 *(s32 *)(spawned + 0x2E8) = i + 1;
-                func_150EBC80(id * 0x34 + D_800D3098, 0xFF, 1);
+                func_150EBC80(&D_800D3098[id], 0xFF, 1);
                 return 1;
             }
         }
         for (i = 0; i < 8; i++) {
-            if (func_150A34B0(D_800D3098 + D_80088AB0[i] * 0x34, arg0, arg1, arg2) != 0) {
+            if (func_150A34B0(&D_800D3098[D_80088AB0[i]], arg0, arg1, arg2) != 0) {
                 return 1;
             }
         }
         return 0;
     }
-    if (func_150A34B0(D_800D3098 + 0xF70, arg0, arg1, arg2) != 0) {
-        *(s32 *)(D_800D3098 + 0xF88) = 1;
+    if (func_150A34B0(&D_800D3098[76], arg0, arg1, arg2) != 0) {
+        D_800D3098[76].unk_18.w = 1;
     }
     return 0;
 }
-typedef struct Game1188E0ChildB614 {
-    u8 pad0[0x57];
-    u8 enabled;
-} Game1188E0ChildB614;
-typedef struct Game1188E0OwnerB614 {
-    u8 pad0[0x14];
-    Vec3f position;
-    u8 pad20[0x2FC];
-    Game1188E0ChildB614 *child;
-} Game1188E0OwnerB614;
 typedef struct Game1188E0StateB614 {
     f32 angle;
     u8 pad4[0xC];
@@ -85,7 +75,7 @@ void func_15117770(f32 *);
 f32 sqrtf(f32);
 f32 fabsf(f32);
 #pragma intrinsic(sqrtf, fabsf)
-extern Game1188E0OwnerB614 D_800CC2D0;
+extern struct127 D_800CC2D0[26];
 extern f32 D_800A14DC, D_800A14E0, D_800A14E4;
 extern s32 D_800BE9E4;
 
@@ -108,7 +98,7 @@ void func_150EB614(f32 *arg0) {
     if ((flags & 3) != 3) {
         if ((flags & 3) != 2) {
             if (state->flags & 4) {
-                if (D_800CC2D0.child->enabled != 0) {
+                if (D_800CC2D0[0].unk31C->unk57 != 0) {
                     state->mode = flags & 0xFFFC;
                     state->mode |= 2;
                     state->packedTarget = 0;
@@ -116,9 +106,9 @@ void func_150EB614(f32 *arg0) {
                     state->acceleration = D_800A14DC;
                     state->velocity = 0.0f;
                 }
-                dz = (f32)state->z - D_800CC2D0.position.z;
-                dx = (f32)state->x - D_800CC2D0.position.x;
-                dy = (f32)state->y - D_800CC2D0.position.y;
+                dz = (f32)state->z - D_800CC2D0[0].z_position;
+                dx = (f32)state->x - D_800CC2D0[0].x_position;
+                dy = (f32)state->y - D_800CC2D0[0].y_position;
                 distance = sqrtf(dz * dz + (dx * dx + dy * dy));
                 if (distance > 740.0f) {
                     distance = 740.0f;

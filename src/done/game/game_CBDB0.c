@@ -35,11 +35,6 @@ typedef struct GameCBDB0Object {
     u8 field92;
 } GameCBDB0Object;
 
-typedef struct GameCBDB0Actor {
-    s32 id;
-    u8 pad4[0x328];
-} GameCBDB0Actor;
-
 typedef struct GameCBDB0Query {
     s32 args[5];
 } GameCBDB0Query;
@@ -203,7 +198,7 @@ s32 func_1509E900(s32 arg0, s32 arg1, GameCBDB0Query *arg2) {
 s32 func_15084000(s32);
 s32 func_151140C4(GameCBDB0Object *);
 s32 func_15114050(GameCBDB0Object *, s32);
-extern GameCBDB0Actor D_800CC2D0[];
+extern struct127 D_800CC2D0[26];
 
 s32 func_1509ED74(s32 arg0, s32 arg1, GameCBDB0Query *arg2) {
     GameCBDB0Object *object;
@@ -221,7 +216,7 @@ s32 func_1509ED74(s32 arg0, s32 arg1, GameCBDB0Query *arg2) {
         return func_15114050(object, func_15084000(arg2->args[2] & 0xFFFF0FFF));
     case 21:
         for (i = 0; i < 25; i++) {
-            if (D_800CC2D0[i].id == arg2->args[2] && func_15114050(object, i) != 0) {
+            if (D_800CC2D0[i].interaction_state == arg2->args[2] && func_15114050(object, i) != 0) {
                 return 1;
             }
         }

@@ -6,12 +6,11 @@
  * Boundary evidence: docs/evidence/boundaries/main/main_system_wrapper_boundaries.md
  */
 
-typedef struct ThreadState ThreadState;
 typedef struct PiHandle PiHandle;
 
 typedef struct DeviceManager {
     s32 active;
-    ThreadState *thread;
+    OSThread *thread;
     OSMesgQueue *commandQueue;
     OSMesgQueue *eventQueue;
     OSMesgQueue *accessQueue;
@@ -21,18 +20,18 @@ typedef struct DeviceManager {
 
 s32 func_80022DC0(void);
 void func_80022DE0(s32);
-void func_800037F0(ThreadState *, s32, void (*)(void *), void *, void *, s32);
-void func_80022A60(ThreadState *);
-void func_80022BB0(ThreadState *, s32);
+void func_800037F0(OSThread *, s32, void (*)(void *), void *, void *, s32);
+void func_80022A60(OSThread *);
+void func_80022BB0(OSThread *, s32);
 void func_800236D0(void);
-s32 func_80023830(ThreadState *);
+s32 func_80023830(OSThread *);
 void D_10002E50(void *);
 s32 D_10023850(s32, u32, void *, u32);
 s32 D_10023930(PiHandle *, s32, u32, void *, u32);
 DeviceManager D_8002AB50 = { 0 };
 PiHandle *D_8002AB6C = 0;
 extern u32 D_8002BD60;
-extern ThreadState D_80035910;
+extern OSThread D_80035910;
 extern OSMesgQueue D_80036B40;
 extern void *D_80036B58[1];
 extern OSMesgQueue D_800428F8;

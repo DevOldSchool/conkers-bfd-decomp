@@ -201,9 +201,9 @@ typedef struct Game1E58B0ActorDescriptor {
     f32 field24;
     f32 field28;
     f32 field2C;
-    Vec3i field30;
-    Vec3i field3C;
-    Vec3i field48;
+    Vec3f field30;
+    Vec3f field3C;
+    Vec3f field48;
     f32 field54;
     s32 field58;
     s32 field5C;
@@ -218,7 +218,7 @@ typedef struct Game1E58B0ChoiceTable {
 
 struct Game15D730CopyBlock;
 extern Game1E58B0ChoiceTable D_800AA4B8;
-extern Vec3i D_800A5480;
+extern Vec3f D_800A5480;
 
 void *func_151B8908(void *arg0) {
     s32 flags;
@@ -243,7 +243,7 @@ void *func_151B8908(void *arg0) {
     descriptor.fields14[7] = 0xFF;
     descriptor.fields14[8] = 0xFF;
     descriptor.field28 = descriptor.field2C = (func_150ADA68() * 500.0f) + 900.0f;
-    descriptor.field30 = *(Vec3i *)((u8 *)arg0 + 0x38);
+    descriptor.field30 = *(Vec3f *)((u8 *)arg0 + 0x38);
     descriptor.field3C = D_800A5480;
     descriptor.field48 = D_800A5480;
     descriptor.field1E = 1;

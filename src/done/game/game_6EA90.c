@@ -135,7 +135,7 @@ extern s32 D_80082FA4;
 extern Game6EA90View *D_800BE628;
 extern s32 D_800BE9E4;
 extern u8 D_800BE9C0;
-extern s32 D_800BE9C8[];
+extern Gfx *D_800BE9C8[2];
 extern s32 D_800BEBA4;
 extern u8 D_800CBD50;
 extern u8 D_800CBD57;
@@ -149,8 +149,8 @@ extern u8 D_800CBD5E;
 extern u16 D_800CBD4E;
 extern u32 D_800D2CA0;
 extern u8 D_800D2DAB;
-extern s32 D_800A4AC8[][2];
-extern u8 D_800859A0[];
+extern s32 D_800A4AC8[28][2];
+extern Gfx D_800859A0[];
 extern Gfx D_800873D0[];
 extern Gfx D_80087408[];
 extern u8 D_800915DC[];
@@ -494,7 +494,7 @@ Gfx *func_150417AC(Gfx *dl, f32 x, f32 y, u8 *text, u8 red, u8 green, u8 blue,
         prevWidth = width;
         prevHeight = height;
         if (dl != NULL) {
-            overflow = (D_800BEBA4 < (((s32)dl - D_800BE9C8[D_800BE9C0]) >> 3)) ? 1 : 0;
+            overflow = (D_800BEBA4 < dl - D_800BE9C8[D_800BE9C0]) ? 1 : 0;
             if (overflow) {
                 gDPPipeSync(dl);
                 return start;

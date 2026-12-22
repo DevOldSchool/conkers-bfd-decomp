@@ -23,19 +23,14 @@ typedef struct Game131F30Slot {
     u8 unk_73[0x2D];
 } Game131F30Slot;
 
-typedef struct Game131F30Actor {
-    s32 unk_0;
-    u8 unk_4[0x328];
-} Game131F30Actor;
-
 extern Game131F30Choices D_800A2380;
 extern Game131F30Choices D_800A238C;
 extern Game131F30Choices D_800A2398;
-extern Game131F30Actor D_800CC2D0[];
+extern struct127 D_800CC2D0[26];
 extern Game131F30Slot *D_800DBEF4;
 
 void func_15104A80(Game131F30Slot *arg0) {
-    Game131F30Actor *selected;
+    struct127 *selected;
     s32 mask;
     s32 index;
 
@@ -47,7 +42,7 @@ void func_15104A80(Game131F30Slot *arg0) {
 
         if (mask != 0) {
             for (index = 0; index < 0x19 && selected == NULL; index++) {
-                if ((D_800CC2D0[index].unk_0 != 0) && (mask & (1U << index))) {
+                if ((D_800CC2D0[index].interaction_state != 0) && (mask & (1U << index))) {
                     selected = &D_800CC2D0[index];
                 }
             }
@@ -111,7 +106,7 @@ struct Game133190Object;
 struct Game133190Object *func_15105CE0(Game104C44Beam *, s32, u8, s32);
 s32 func_15046C80(f32 *, u16, f32, void *);
 s32 func_1000FD38();
-s32 D_1000EF40();
+s32 D_1000EF40(void *, s32, s32 *, s32, s32, s32, s16 *);
 f32 func_150ADA68(void);
 extern f32 D_800BE9A4;
 
@@ -200,7 +195,7 @@ void func_15104FF8(struct207 *arg0, s32 arg1, u8 arg2) {
             0x4000,
             0x5DC,
             0x3E8,
-            (s32)D_1000EF40,
+            D_1000EF40,
             m->unk0,
             0,
             8,

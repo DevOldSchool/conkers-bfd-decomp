@@ -133,15 +133,13 @@ typedef struct Game3E890Motion {
     s8 active;
 } Game3E890Motion;
 
-typedef struct Game3E890Words { s32 words[3]; } Game3E890Words;
-
 typedef struct Game3E890Effect {
     u8 kind, mode;
     s16 texture, lifetime;
     s32 field08, field0C;
     u8 red, green, blue, alpha;
     f32 field14, field18;
-    Game3E890Words first, second;
+    Vec3f first, second;
     f32 scaleX, scaleY, scaleZ;
     s32 field40;
     u8 field44, field45, field46, field47;
@@ -177,7 +175,7 @@ typedef struct Game3E890Object {
 void *func_10022EC0(void *, const void *, u32);
 void *func_1513D2F0(void *, void *, u8, u8, u8, u8, u8, s32, s32, s32, u8, s32);
 s32 func_151602C0(u8 *, s32 *, s32, s32, s32, s32, s32, s32, s32, s32, s32);
-extern Game3E890Words D_800A5480;
+extern Vec3f D_800A5480;
 
 void func_1501175C(struct127 *arg0, u8 arg1, s32 arg2) {
     Game3E890Object *created;

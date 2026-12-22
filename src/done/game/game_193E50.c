@@ -163,14 +163,15 @@ s32 func_15094F70();
 extern u8 D_8009054C;
 extern s32 D_800DD220;
 extern s32 D_800DD224;
-extern u8 *D_800DD228;
+struct GameC2350Input;
+extern struct GameC2350Input *D_800DD228;
 extern u8 D_800DD230[];
 
 void func_15166F6C(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
-    func_15094F70(arg0, D_800DD228 = &D_8009054C, D_800DD220, D_800DD230, 0, 0, 0,
+    func_15094F70(arg0, D_800DD228 = (struct GameC2350Input *)&D_8009054C, D_800DD220, D_800DD230, 0, 0, 0,
                    D_800DD224, 3);
 }
-extern u8 D_80089470;
+extern Mtx D_80089470;
 
 DisplayCommand193E50 *func_15166FD8(DisplayCommand193E50 *arg0, s32 arg1, s32 arg2) {
     { DisplayCommand193E50 *command = arg0++; command->word0 = 0xDA380003; command->word1 = (u32)&D_80089470; }

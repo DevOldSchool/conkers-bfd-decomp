@@ -7,13 +7,9 @@
  *
  */
 
-typedef struct Game13BB20Tri {
-    u8 *vertex[3];
-} Game13BB20Tri;
-
 typedef struct Game13BB20Hit {
     s32 height;
-    Game13BB20Tri *tri;
+    s16 *(*tri)[3];
     s32 base;
     s32 id;
 } Game13BB20Hit;
@@ -22,7 +18,7 @@ void func_150AD8B0(f32 *, f32 *, f32 *);
 extern Game13BB20Hit D_800D3300[];
 
 s32 func_1510E670(s32 arg0) {
-    Game13BB20Tri *tri;
+    s16 *(*tri)[3];
     s32 offset;
     s16 *v0;
     s16 *v1;
@@ -35,9 +31,9 @@ s32 func_1510E670(s32 arg0) {
     tri = D_800D3300[arg0].tri;
     offset = D_800D3300[arg0].base;
     if (tri != NULL) {
-        v0 = (s16 *)(tri->vertex[0] + offset);
-        v1 = (s16 *)(tri->vertex[1] + offset);
-        v2 = (s16 *)(tri->vertex[2] + offset);
+        v0 = (s16 *)((s32)(*tri)[0] + offset);
+        v1 = (s16 *)((s32)(*tri)[1] + offset);
+        v2 = (s16 *)((s32)(*tri)[2] + offset);
         edge1[0] = v1[0] - v0[0];
         edge1[1] = v1[1] - v0[1];
         edge1[2] = v1[2] - v0[2];
@@ -53,10 +49,8 @@ s32 func_1510E670(s32 arg0) {
     }
     return 0;
 }
-typedef struct Game13BB20Actor Game13BB20Actor;
-
-void func_1510E950(Game13BB20Tri **, s16 (*)[3], s16 (*)[3], f32 *, f32 *, s32 *, s16 *, f32, f32, f32, f32, s32,
-                   Game13BB20Actor *, f32, f32, s32);
+void func_1510E950(s16 *(**)[3], s16 (*)[3], s16 (*)[3], f32 *, f32 *, s32 *, s16 *, f32, f32, f32, f32, s32,
+                   struct127 *, f32, f32, s32);
 
 void func_1510E7A4(
     s32 arg0,
@@ -74,8 +68,8 @@ void func_1510E7A4(
     f32 arg12,
     f32 arg13
 ) {
-    func_1510E950((Game13BB20Tri **)arg0, (s16 (*)[3])arg1, NULL, arg2, (f32 *)arg3, (s32 *)arg4, (s16 *)arg5, arg6, arg7,
-                  arg8, arg9, (s32)arg10, (Game13BB20Actor *)arg11, arg12, arg13, 0);
+    func_1510E950((s16 *(**)[3])arg0, (s16 (*)[3])arg1, NULL, arg2, (f32 *)arg3, (s32 *)arg4, (s16 *)arg5, arg6, arg7,
+                  arg8, arg9, (s32)arg10, (struct127 *)arg11, arg12, arg13, 0);
 }
 void func_1510E82C(
     s32 arg0,
@@ -91,28 +85,13 @@ void func_1510E82C(
     u16 arg10,
     s32 arg11
 ) {
-    func_1510E950((Game13BB20Tri **)arg0, (s16 (*)[3])arg1, NULL, (f32 *)arg2, (f32 *)arg3, (s32 *)arg4, (s16 *)arg5, arg6, arg7,
-                  arg8, arg9, (s32)arg10, (Game13BB20Actor *)arg11, -10000.0f, 20000.0f, 0);
+    func_1510E950((s16 *(**)[3])arg0, (s16 (*)[3])arg1, NULL, (f32 *)arg2, (f32 *)arg3, (s32 *)arg4, (s16 *)arg5, arg6, arg7,
+                  arg8, arg9, (s32)arg10, (struct127 *)arg11, -10000.0f, 20000.0f, 0);
 }
 void func_1510E8BC(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, f32 arg6, f32 arg7, f32 arg8, f32 arg9, u16 arg10, s32 arg11, f32 arg12, f32 arg13, s32 arg14) {
-    func_1510E950((Game13BB20Tri **)arg0, (s16 (*)[3])arg1, NULL, (f32 *)arg2, (f32 *)arg3, (s32 *)arg4, (s16 *)arg5, arg6, arg7, arg8, arg9,
-                  (s32)arg10, (Game13BB20Actor *)arg11, -10000.0f, 20000.0f, arg14);
+    func_1510E950((s16 *(**)[3])arg0, (s16 (*)[3])arg1, NULL, (f32 *)arg2, (f32 *)arg3, (s32 *)arg4, (s16 *)arg5, arg6, arg7, arg8, arg9,
+                  (s32)arg10, (struct127 *)arg11, -10000.0f, 20000.0f, arg14);
 }
-struct Game13BB20Actor {
-    u8 unk_0[4];
-    u8 model;
-    u8 unk_5[0xF3];
-    s32 flags;
-    u8 unk_FC[0x80];
-    f32 ceiling;
-    u8 unk_180[0x1E];
-    s16 triIndex;
-    u16 record;
-    u8 unk_1A2[0xD2];
-    u8 platform;
-    u8 unk_275[0xB7];
-};
-
 typedef struct Game13BB20Record {
     u8 unk_0[0x40];
     s32 defaultFlags;
@@ -131,11 +110,11 @@ void func_150A44F0(s32, void *, s32);
 s32 func_150A4FA0(s32, s32);
 void func_1510F800(s32);
 extern u8 D_80089120[];
-extern Game13BB20Tri *D_800C6070[];
-extern Game13BB20Actor D_800CC2D0[];
-extern u8 D_800D37E0[];
+extern s32 (*D_800C6070[187])[3];
+extern struct127 D_800CC2D0[26];
+extern u16 D_800D37E0[40];
 extern u8 D_800D3830[];
-extern Game13BB20Tri *D_800DBE3C;
+extern s16 *(*D_800DBE3C)[3];
 extern f32 D_800DBE54;
 extern f32 D_800DBE58;
 extern s32 *D_800DBE5C;
@@ -147,7 +126,7 @@ extern f32 D_800DBE70;
 extern Game13BB20Record *D_800DBEF4;
 extern s32 *D_800DBF94;
 
-void func_1510E950(Game13BB20Tri **arg0, s16 (*arg1)[3], s16 (*arg2)[3], f32 *arg3, f32 *arg4, s32 *arg5, s16 *arg6, f32 arg7, f32 arg8, f32 arg9, f32 arg10, s32 arg11, Game13BB20Actor *arg12, f32 arg13, f32 arg14, s32 arg15) {
+void func_1510E950(s16 *(**arg0)[3], s16 (*arg1)[3], s16 (*arg2)[3], f32 *arg3, f32 *arg4, s32 *arg5, s16 *arg6, f32 arg7, f32 arg8, f32 arg9, f32 arg10, s32 arg11, struct127 *arg12, f32 arg13, f32 arg14, s32 arg15) {
     s32 j;
     s32 bestIndex;
     s32 layer;
@@ -160,7 +139,7 @@ void func_1510E950(Game13BB20Tri **arg0, s16 (*arg1)[3], s16 (*arg2)[3], f32 *ar
     s32 found;
     f32 best;
     f32 height;
-    Game13BB20Tri *surface;
+    s16 *(*surface)[3];
     s32 pending;
     s32 base;
     s32 numLayers;
@@ -172,7 +151,7 @@ void func_1510E950(Game13BB20Tri **arg0, s16 (*arg1)[3], s16 (*arg2)[3], f32 *ar
     s32 defaultFlags;
     Game13BB20Hit *hit;
     s32 index;
-    Game13BB20Tri *tri;
+    s16 *(*tri)[3];
     f32 gap;
     Game13BB20Hit *floorHit;
     s32 actorIndex;
@@ -210,7 +189,7 @@ void func_1510E950(Game13BB20Tri **arg0, s16 (*arg1)[3], s16 (*arg2)[3], f32 *ar
     platform = 0;
     D_800DBE60 = 0;
     if (arg12 != NULL) {
-        arg12->triIndex = 0;
+        arg12->unk_19E = 0;
     }
     numLayers = 4; // RULE-EXCEPTION: constant local, the ROM homes the bound (sw $t1,0x108($sp) at 0x1510EA70) and reloads it for the loop test
     first = 1;
@@ -220,7 +199,7 @@ void func_1510E950(Game13BB20Tri **arg0, s16 (*arg1)[3], s16 (*arg2)[3], f32 *ar
     }
     for (layer = 0; layer < numLayers; layer++) {
         if (D_80089120[layer] == 1) {
-            if (layer == 3 && arg12 != NULL && (arg12->flags & 0x200)) {
+            if (layer == 3 && arg12 != NULL && (arg12->unkF8 & 0x200)) {
                 continue;
             }
             x = arg7;
@@ -249,7 +228,7 @@ void func_1510E950(Game13BB20Tri **arg0, s16 (*arg1)[3], s16 (*arg2)[3], f32 *ar
                         *arg4 = top;
                     }
                     if (*arg4 != -10000.0f && arg2 != NULL) {
-                        Game13BB20Tri *floorTri;
+                        s16 *(*floorTri)[3];
                         s32 floorBase;
                         s16 *vertex;
 
@@ -257,7 +236,7 @@ void func_1510E950(Game13BB20Tri **arg0, s16 (*arg1)[3], s16 (*arg2)[3], f32 *ar
                         floorTri = floorHit->tri;
                         floorBase = floorHit->base;
                         for (j = 0; j < 3; j++) {
-                            vertex = (s16 *)(floorTri->vertex[j] + floorBase);
+                            vertex = (s16 *)((s32)(*floorTri)[j] + floorBase);
                             arg2[j][0] = vertex[0];
                             arg2[j][1] = vertex[1];
                             arg2[j][2] = vertex[2];
@@ -342,10 +321,10 @@ void func_1510E950(Game13BB20Tri **arg0, s16 (*arg1)[3], s16 (*arg2)[3], f32 *ar
                     base = hit->base;
                     if (layer != 3) {
                         if (arg12 != NULL && base == 0) {
-                            arg12->triIndex = hit->tri - D_800DBE3C;
+                            arg12->unk_19E = hit->tri - D_800DBE3C;
                         }
                     } else if (arg12 != NULL) {
-                        arg12->triIndex = hit->tri - D_800C6070[D_800CC2D0[hit->id].model];
+                        arg12->unk_19E = (s32 (*)[3])hit->tri - D_800C6070[D_800CC2D0[hit->id].id];
                     }
                     if (base == 0 && arg0 != NULL) {
                         *arg0 = hit->tri;
@@ -432,7 +411,7 @@ void func_1510E950(Game13BB20Tri **arg0, s16 (*arg1)[3], s16 (*arg2)[3], f32 *ar
         s16 *vertex;
 
         for (j = 0; j < 3; j++) {
-            vertex = (s16 *)(surface->vertex[j] + base);
+            vertex = (s16 *)((s32)(*surface)[j] + base);
             arg1[j][0] = vertex[0];
             arg1[j][1] = vertex[1];
             arg1[j][2] = vertex[2];
@@ -442,7 +421,7 @@ void func_1510E950(Game13BB20Tri **arg0, s16 (*arg1)[3], s16 (*arg2)[3], f32 *ar
         }
     }
     if (arg12 != NULL) {
-        arg12->record = D_800DBE60;
+        arg12->unk_1A0 = D_800DBE60;
         if (D_800DBE60 != 0 && arg8 - *arg3 < 10.0f) {
             s32 mask;
 
@@ -452,9 +431,9 @@ void func_1510E950(Game13BB20Tri **arg0, s16 (*arg1)[3], s16 (*arg2)[3], f32 *ar
             D_800DBF94[D_800DBE60 - 1] |= mask;
         }
         if (platform != 0 && arg8 - *arg3 < 10.0f) {
-            arg12->platform = platform;
+            arg12->unk274 = platform;
         } else {
-            arg12->platform = 0;
+            arg12->unk274 = 0;
         }
     }
     if (total == 0) {
@@ -464,7 +443,7 @@ void func_1510E950(Game13BB20Tri **arg0, s16 (*arg1)[3], s16 (*arg2)[3], f32 *ar
         }
     }
     if (arg12 != NULL) {
-        arg12->ceiling = ceiling;
+        arg12->unk_17C = ceiling;
     }
     D_800DBE58 = ceiling;
 }

@@ -117,8 +117,8 @@ typedef struct Game12FDD0Extra {
     s32 count;
     u8 field14;
     u8 pad15[3];
-    Game12FDD0Copy3 field18;
-    Game12FDD0Copy3 field24;
+    Vec3f field18;
+    Vec3f field24;
 } Game12FDD0Extra;
 
 typedef struct Game12FDD0Effect {
@@ -152,7 +152,7 @@ typedef struct Game12FDD0Effect {
 void *func_10022EC0(void *, const void *, u32);
 void *func_1513D2F0(s32, s32, u8, u8, u8, u8, u8, s32, s32, s32, u8, s32);
 void func_15103254(s32, s32, f32, s32, s32, u8, s32);
-extern s32 D_800A5480[3];
+extern Vec3f D_800A5480;
 
 void *func_15102B38(Game12FDD0Object *arg0, u8 arg1, Game12FDD0Copy3 *arg2,
     Game12FDD0Copy3 *arg3, Game12FDD0Copy2 *arg4, s16 arg5, u8 arg6,
@@ -166,8 +166,8 @@ void *func_15102B38(Game12FDD0Object *arg0, u8 arg1, Game12FDD0Copy3 *arg2,
         return 0;
     }
     extra.field14 = 0;
-    extra.field18 = *(Game12FDD0Copy3 *)D_800A5480;
-    extra.field24 = *(Game12FDD0Copy3 *)D_800A5480;
+    extra.field18 = D_800A5480;
+    extra.field24 = D_800A5480;
     extra.count = arg1;
     extra.object = arg0;
     extra.fieldC = arg11;

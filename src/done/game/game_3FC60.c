@@ -1,4 +1,5 @@
 #include "types.h"
+#include "PR/gbi.h"
 #include "globals.h"
 
 /*
@@ -15,17 +16,9 @@ typedef struct Game3FC60Record {
     u8 pad0[0x16];
     u16 count;
     u8 pad18[0x10];
-    u8 *colors;
+    Vtx *colors;
     u8 pad2C[0x74];
 } Game3FC60Record;
-
-typedef struct Game3FC60Color {
-    u8 pad0[0xC];
-    u8 r;
-    u8 g;
-    u8 b;
-    u8 padF;
-} Game3FC60Color;
 
 typedef struct Game3FC60Group {
     s32 pad0;
@@ -35,14 +28,14 @@ typedef struct Game3FC60Group {
 
 void *func_10003C40(s32, s32, s32, s32);
 void func_100226F0(void *, s32);
-void func_15012C84(u8 *, s32);
-void func_15012ED8(u32 *);
+void func_15012C84(Vtx *, s32);
+void func_15012ED8(Gfx *);
 extern Game3FC60Scene *D_800B0DF0;
-extern u32 *D_800B0E00;
-extern u8 *D_800B0E10[4];
+extern Gfx *D_800B0E00[4];
+extern Vtx *D_800B0E10[4];
 extern Game3FC60Group **D_800B0E30;
 extern u8 *D_800B0E34;
-extern u8 ***D_800BE520;
+extern u8 (***D_800BE520)[3];
 extern Game3FC60Record *D_800DBEF4;
 
 void func_150127B0(void) {
@@ -50,7 +43,7 @@ void func_150127B0(void) {
     s32 i;
     s32 j;
     s32 k;
-    u8 *colors;
+    Vtx *colors;
     Game3FC60Group *groups;
 
     D_800BE520 = NULL;
@@ -111,38 +104,38 @@ void func_150127B0(void) {
                         colors = D_800DBEF4[i - 4].colors;
                     }
                     for (k = 0; k < groups[j].count; k++) {
-                        D_800BE520[i][j][k * 3 + 0] = ((Game3FC60Color *)colors)[groups[j].indices[k]].r;
-                        D_800BE520[i][j][k * 3 + 1] = ((Game3FC60Color *)colors)[groups[j].indices[k]].g;
-                        D_800BE520[i][j][k * 3 + 2] = ((Game3FC60Color *)colors)[groups[j].indices[k]].b;
+                        D_800BE520[i][j][k][0] = colors[groups[j].indices[k]].v.cn[0];
+                        D_800BE520[i][j][k][1] = colors[groups[j].indices[k]].v.cn[1];
+                        D_800BE520[i][j][k][2] = colors[groups[j].indices[k]].v.cn[2];
                     }
                 }
             }
         }
-        func_15012ED8(D_800B0E00);
+        func_15012ED8(D_800B0E00[0]);
     }
 }
 
-void func_15012C84(u8 *arg0, s32 arg1) {
+void func_15012C84(Vtx *arg0, s32 arg1) {
     u32 i;
 
     for (i = 0; i < (u32)arg1; i++) {
-        D_800BE510[0][D_800BE528 * 3U] = ((Game3FC60Color *)arg0)[i].r;
-        D_800BE510[0][D_800BE528 * 3U + 1] = ((Game3FC60Color *)arg0)[i].g;
-        D_800BE510[0][D_800BE528 * 3U + 2] = ((Game3FC60Color *)arg0)[i].b;
+        D_800BE510[0][D_800BE528 * 3U] = arg0[i].v.cn[0];
+        D_800BE510[0][D_800BE528 * 3U + 1] = arg0[i].v.cn[1];
+        D_800BE510[0][D_800BE528 * 3U + 2] = arg0[i].v.cn[2];
         D_800BE528++;
     }
 }
 
-void func_15012ED8(u32 *arg0) {
+void func_15012ED8(Gfx *arg0) {
     s32 i;
     s32 op;
 
-    for (i = 0; (op = (s8)(arg0[i * 2] >> 24)) != -0x21; i++) {
+    for (i = 0; (op = (s8)(arg0[i].words.w0 >> 24)) != -0x21; i++) {
         if (op == -5) {
             D_800BE550[D_800BE564] = i;
-            D_800BE530[D_800BE564 * 3] = (arg0[i * 2 + 1] >> 24) & 0xFF;
-            D_800BE530[D_800BE564 * 3 + 1] = (arg0[i * 2 + 1] >> 16) & 0xFF;
-            D_800BE530[D_800BE564 * 3 + 2] = (arg0[i * 2 + 1] >> 8) & 0xFF;
+            D_800BE530[D_800BE564 * 3] = (arg0[i].words.w1 >> 24) & 0xFF;
+            D_800BE530[D_800BE564 * 3 + 1] = (arg0[i].words.w1 >> 16) & 0xFF;
+            D_800BE530[D_800BE564 * 3 + 2] = (arg0[i].words.w1 >> 8) & 0xFF;
             D_800BE564++;
         }
     }

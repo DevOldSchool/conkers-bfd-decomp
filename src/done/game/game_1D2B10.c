@@ -368,7 +368,7 @@ void *func_1513D2F0(s32, s32, u8, u8, u8, u8, u8, s32, s32, s32, u8, s32);
 void *func_10022EC0(void *, const void *, u32);
 s32 func_1516284C(u8 *, s32 *, s32, s32, s32, u8, u8, s32, u8, u8, s32);
 f32 func_150ADA68(void);
-extern u8 D_1000EF40[];
+s32 D_1000EF40(void *, s32, s32 *, s32, s32, s32, s16 *);
 
 #define RANDOM_U8() ((u8)func_150ADA20())
 #define RAND_RANGE(min, range) (func_150ADA68() * (range) + (min))

@@ -99,14 +99,7 @@ void func_151152A8(Game142560Actor *arg0) {
     }
 }
 f32 func_15047D60(f32);
-typedef struct Game142560Player {
-    u8 pad0[0x14];
-    f32 x;
-    f32 y;
-    f32 z;
-} Game142560Player;
-
-extern Game142560Player D_800CC2D0;
+extern struct127 D_800CC2D0[26];
 
 typedef struct Game142560Motion {
     f32 angle_x;
@@ -175,8 +168,8 @@ void func_15115368(Game142560Motion *actor) {
                 f32 dx;
                 f32 dz;
 
-                dx = D_800CC2D0.x - actor->x;
-                dz = D_800CC2D0.z - actor->z;
+                dx = D_800CC2D0[0].x_position - actor->x;
+                dz = D_800CC2D0[0].z_position - actor->z;
                 // RULE-EXCEPTION: in-place square, the reference squares into the difference registers (mul.s $fv0,$fv0,$fv0 at 0x15115560); dist = dx * dx + dz * dz scores 230
                 dx *= dx;
                 dz *= dz;

@@ -7,18 +7,10 @@
  */
 
 extern void func_151CF898(void *arg0, f32 arg1, f32 arg2);
-typedef struct GameCollisionHeightActor {
-    u8 pad00[0x18];
-    f32 y;
-    u8 pad1C[0x2FC];
-    void *entity;
-    u8 pad31C[0x10];
-} GameCollisionHeightActor;
-
-extern GameCollisionHeightActor D_800CC2D0[];
+extern struct127 D_800CC2D0[26];
 
 void func_150CF530(s32 arg0) {
-    func_151CF898(&D_800CC2D0[0], D_800CC2D0[0].y + 300.0f, -10000.0f);
+    func_151CF898(&D_800CC2D0[0], D_800CC2D0[0].y_position + 300.0f, -10000.0f);
 }
 /* This unit's complete .data section, four zero words at 0x80088890-0x800888A0.
  * game_FE340 also updates them.

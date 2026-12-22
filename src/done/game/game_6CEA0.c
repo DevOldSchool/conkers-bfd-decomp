@@ -1,4 +1,5 @@
 #include "types.h"
+#include <PR/os_cont.h>
 #ifndef F3DEX_GBI_2
 #define F3DEX_GBI_2
 #endif
@@ -10,14 +11,14 @@
  */
 
 s16 D_80084480 = 0;
-extern s8 **D_800BE728;
+extern OSContPad **D_800BE728;
 
 void func_1503F9F0(s16 arg0, s16 *arg1, s16 *arg2) {
     /* The unit's .data half-word at 0x80084484 (evidence: docs/evidence/data-layout/game_unit_data.md). */
     static s16 D_80084484 = 5;
     s8 first;
     s8 second;
-    s8 *entry;
+    OSContPad *entry;
 
     entry = D_800BE728[arg0];
     D_80084484--;
@@ -26,21 +27,21 @@ void func_1503F9F0(s16 arg0, s16 *arg1, s16 *arg2) {
         *arg2 = 0;
         return;
     }
-    first = entry[2];
+    first = entry->stick_x;
     D_80084484 = 5;
     if ((first < -0x14) || (first > 0x14)) {
         *arg1 = first;
     } else {
         *arg1 = 0;
     }
-    second = entry[3];
+    second = entry->stick_y;
     if ((second < -0x14) || (second > 0x14)) {
         *arg2 = second;
     } else {
         *arg2 = 0;
     }
-    entry[2] = 0;
-    entry[3] = 0;
+    entry->stick_x = 0;
+    entry->stick_y = 0;
     *arg1 = (*arg1 < -1) ? -1 : (*arg1 > 1) ? 1 : *arg1;
     *arg2 = (*arg2 < -1) ? -1 : (*arg2 > 1) ? 1 : *arg2;
 }
@@ -71,12 +72,12 @@ const char *func_1509CA10(s32);
 s32 func_1509CA78(s32);
 s32 func_1509CA98(s32);
 s32 func_1509CB68(void);
-extern u8 D_800859A0[];
+extern Gfx D_800859A0[];
 extern char D_80098930[]; /* "RESETTING ALL TASKS" */
 extern char D_80098944[]; /* "." */
 extern char D_80098948[]; /* "RESET TO PLAY !" */
 extern s32 D_800BE620;
-extern u16 D_800BE710[];
+extern u16 D_800BE710[4];
 extern s32 D_800BE9E4;
 extern u8 *D_800D2E4C;
 
@@ -135,7 +136,7 @@ s32 func_1503FB40(Gfx **gdl, u16 cancel, u16 select) {
         D_800C6850 += 1.25f * (D_80084488 * D_800BE9E4);
         D_800C6850 = (D_800C6850 < -11.0f) ? -11.0f : (D_800C6850 > 11.0f) ? 11.0f : D_800C6850;
         if (fabsf(D_800C6850) >= 11.0f) {
-            if (*(u16 *)D_800BE728[0] & 0x2000) {
+            if (D_800BE728[0]->button & 0x2000) {
                 step = 3;
             } else {
                 step = 1;

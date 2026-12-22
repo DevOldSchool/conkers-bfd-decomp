@@ -1,4 +1,5 @@
 #include "types.h"
+#include "PR/gbi.h"
 #include "game_functions.h"
 
 /*
@@ -241,7 +242,7 @@ void func_15188B74(s32 arg0) {
         } while (next != 0);
     }
 }
-extern u8 D_80089470[];
+extern Mtx D_80089470;
 extern void *(*D_8008D590[])(void *, void *, s16);
 
 typedef struct Game1B5CC0Command {
@@ -256,7 +257,7 @@ Game1B5CC0Command *func_15188D00(Game1B5CC0Command *arg0, s32 arg1, s16 arg2) {
     if (node == 0) {
         return arg0;
     }
-    { Game1B5CC0Command *command = arg0++; command->w0 = 0xDA380003; command->w1 = (u32)D_80089470; }
+    { Game1B5CC0Command *command = arg0++; command->w0 = 0xDA380003; command->w1 = (u32)&D_80089470; }
     { Game1B5CC0Command *command = arg0++; command->w0 = 0xD9FFFFFF; command->w1 = 0x200004; }
     { Game1B5CC0Command *command = arg0++; command->w0 = 0xD9EEFFFF; command->w1 = 0; }
     { Game1B5CC0Command *command = arg0++; command->w0 = 0xE7000000; command->w1 = 0; }
@@ -448,7 +449,7 @@ void func_151895CC(u8 *arg0) {
 s32 func_1502C974(s32, s32, s32, s32, s32);
 s32 func_1503DA9C(void *, s32, s32, s32);
 u8 func_150849CC(void *, s32 *);
-extern struct127 D_800CC2D0[];
+extern struct127 D_800CC2D0[26];
 extern s32 D_800DF7C0;
 extern u8 D_800DF7C4;
 

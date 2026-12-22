@@ -173,7 +173,7 @@ void func_100043B4(void *, s32);
 void func_151325C8(void *);
 extern Game15F680ListNode *D_800DC460;
 extern Game15F680ListNode *D_800DC464;
-extern s16 D_800DC468[];
+extern s16 D_800DC468[233];
 extern s32 D_800DC63C;
 extern u8 D_800DC640[];
 

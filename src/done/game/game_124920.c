@@ -16,12 +16,11 @@ void func_15145974(void *, f32 *, f32 *);
 s32 func_10010F88(s32, u16, s32, s32, s32, s32, s32, s32, s32, s32);
 void *func_1513264C(void *, s32, s32, s32, s32, u8, s32);
 void *func_10022EC0(void *, const void *, u32);
-extern u32 D_800A5480[3];
+extern Vec3f D_800A5480;
 
 void func_150F7470(Vec3f *arg0, Vec3f *arg1, s32 arg2, Vec3f *arg3, u8 arg4, s32 arg5, f32 arg6,
                    f32 arg7, f32 arg8, u8 *arg9, u8 arg10, u8 arg11, u8 arg12, u8 arg13,
                    s32 arg14, s8 arg15, s32 arg16, u8 arg17, u8 arg18, s32 arg19) {
-    typedef struct { u32 words[3]; } Copy3;
     u8 packet[0x130];
     void *result;
     Vec3f sourceDir;
@@ -80,7 +79,7 @@ void func_150F7470(Vec3f *arg0, Vec3f *arg1, s32 arg2, Vec3f *arg3, u8 arg4, s32
     *(f32 *)(packet + 0x34) = *(f32 *)(packet + 0x7C + 0x38) * arg6;
     *(f32 *)(packet + 0x38) = *(f32 *)(packet + 0x7C + 0x3C) * arg6;
     *(f32 *)(packet + 0x3C) = *(f32 *)(packet + 0x7C + 0x40) * arg6;
-    *(Copy3 *)(packet + 0x40) = *(Copy3 *)D_800A5480;
+    *(Vec3f *)(packet + 0x40) = D_800A5480;
     *(s32 *)(packet + 0x50) = 0x120;
     *(s16 *)(packet + 0x54) = 0x12C;
     *(s16 *)(packet + 0x56) = 0x2F;
@@ -273,7 +272,7 @@ s32 func_150F78B4(Game78B4Actor *arg0) {
             packet.field14 = 0.0f;
             packet.field18 = 0.0f;
             motion.amplitude = 0.467f;
-            packet.velocity = *(Vec3f *)D_800A5480;
+            packet.velocity = D_800A5480;
             packet.scaleX = 1.0f;
             packet.scaleY = 1.0f;
             packet.scaleZ = 1.0f;
@@ -346,10 +345,9 @@ void func_150F7F8C(void *arg0, u8 arg1, s32 arg2) {
 }
 void *func_1513264C(void *, s32, s32, s32, s32, u8, s32);
 void *func_10022EC0(void *, const void *, u32);
-extern u32 D_800A5480[3];
+extern Vec3f D_800A5480;
 
 void func_150F802C(f32 *arg0, s16 arg1, u8 arg2, s32 arg3) {
-    typedef struct { u32 words[3]; } Copy3;
     u8 packet[0x90];
     void *result;
 
@@ -374,7 +372,7 @@ void func_150F802C(f32 *arg0, s16 arg1, u8 arg2, s32 arg3) {
     *(f32 *)(packet + 0x34) = 0.0f;
     *(f32 *)(packet + 0x38) = 0.0f;
     *(f32 *)(packet + 0x3C) = 0.0f;
-    *(Copy3 *)(packet + 0x40) = *(Copy3 *)D_800A5480;
+    *(Vec3f *)(packet + 0x40) = D_800A5480;
     *(f32 *)(packet + 0x4C) = 0.0f;
     *(s32 *)(packet + 0x50) = 0x980;
     *(s16 *)(packet + 0x54) = arg1;
@@ -474,7 +472,7 @@ s32 func_150F81BC(GameF81BCOwner *arg0) {
                 packet.field18 = 0.0f;
                 packet.field14 = 0.0f;
                 motion.scale = 3.889f;
-                packet.velocity = *(Vec3f *)D_800A5480;
+                packet.velocity = D_800A5480;
                 packet.scaleX = 1.0f;
                 packet.scaleY = 1.0f;
                 packet.scaleZ = 1.0f;

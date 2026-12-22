@@ -32,7 +32,7 @@ void func_15136C3C(struct Blood36C3CActor *, u8, u8, u8, u8, u8, u8, s32);
 void func_151D40D4(void *, s32, s32, s32, s32, s32, s32, s32);
 void func_151D5334(void *, f32, f32, f32, u8, u8, s32);
 void func_151D5514(void *, u8, s32);
-extern u8 D_800C35EA;
+extern u8 D_800C35EA[2];
 
 void func_150E0870(Game10DD20Object *arg0, u8 arg1, s32 arg2) {
     Vec3f origin;
@@ -40,7 +40,7 @@ void func_150E0870(Game10DD20Object *arg0, u8 arg1, s32 arg2) {
     u8 hitValid;
 
     if (arg0 != NULL) {
-        if (D_800C35EA != 1) {
+        if (D_800C35EA[0] != 1) {
             func_10010630(0x2BB, arg0, 0x7FFF, 0x3E8, 0x7D0);
             func_10010630(0x2BA, arg0, 0x7FFF, 0x3E8, 0x7D0);
         }

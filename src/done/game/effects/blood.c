@@ -210,7 +210,7 @@ typedef struct BloodDrip {
 
 extern s32 D_800BE9E4;
 extern u8 D_800BE9C0;
-extern u8 D_800C35EA;
+extern u8 D_800C35EA[2];
 extern void (*D_80089A70[])(f32, f32, f32, f32, f32, f32, void *);
 extern s32 (*D_80089AA0[])(void *);
 f32 func_150ADA68(void);
@@ -275,7 +275,7 @@ void func_151342BC(BloodDrip *drip) {
     if (drip->accumulator > 7.0f) {
         drip->accumulator = 7.0f;
     }
-    if ((drip->flags & 0x20) && (D_800C35EA == 1)) {
+    if ((drip->flags & 0x20) && (D_800C35EA[0] == 1)) {
         while (drip->accumulator > 1.0f) {
             drip->accumulator -= 1.0f;
         }

@@ -102,8 +102,8 @@ typedef struct Game15BD90Actor {
     u8 unk388[0x14];
     f32 unk39C;
     u8 unk3A0[0x30];
-    struct CameraCameraTarget *target;
-    struct127 *unk3D4;
+    struct127 *target;
+    struct126 *unk3D4;
     u8 unk3D8[0x204];
     f32 unk5DC;
     u8 unk5E0[0x10];
@@ -168,7 +168,7 @@ void func_151287E0(void *, f32 *, f32 *);
 void func_1512DD50(u8 *);
 void func_1512E140(void *);
 void func_1512FE00(Game15BD90Actor *arg0, s32 arg1);
-extern struct127 D_800CC2D0[];
+extern struct127 D_800CC2D0[26];
 extern Game15BD90Node *D_800D2350;
 extern Game15BD90Point *D_800DC020;
 extern Game15BD90Point *D_800DC024;
@@ -290,7 +290,7 @@ void func_1512E8E0(Game15BD90Actor *arg0) {
                 arg0->unk910 *= 0.25f;
                 arg0->unk914 *= 0.25f;
             } else if (arg0->unk920 & 0x40) {
-                if (((struct127 *)arg0->target)->xz_velocity > 30.0f) {
+                if ((arg0->target)->xz_velocity > 30.0f) {
                     arg0->unk910 *= 7.0f;
                     arg0->unk914 *= 7.0f;
                 } else {

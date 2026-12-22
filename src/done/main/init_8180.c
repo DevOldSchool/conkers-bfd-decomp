@@ -1,4 +1,5 @@
 #include "types.h"
+#include <PR/libaudio.h>
 #include "globals.h"
 
 /*
@@ -19,13 +20,6 @@ typedef struct {
 } SequenceFile;
 
 typedef struct AudioHeap AudioHeap;
-typedef struct AudioBank AudioBank;
-
-typedef struct {
-    s16 revision;
-    s16 count;
-    AudioBank *banks[1];
-} AudioBankFile;
 
 typedef struct {
     s32 maxVoices;
@@ -77,17 +71,17 @@ void func_80008F90(AudioDriverConfig *, s32, AudioDeviceConfig *);
 void func_80012820(AudioHeap *, u8 *, s32);
 void *func_80012844(u8 *, s32, AudioHeap *, s32, s32);
 void func_800128D0(SequenceFile *, u8 *);
-void func_80012934(AudioBankFile *, u8 *, s32);
+void func_80012934(ALBankFile *, u8 *, s32);
 void func_800131FC(SequencePlayerConfig *, s32);
 void func_80013320(SequencePlayer *, SequencePlayerConfig *);
-void func_80015550(SequencePlayer *, AudioBank *);
+void func_80015550(SequencePlayer *, ALBank *);
 void func_800155A0(AudioSoundConfig *);
 void func_80017870(u8);
 void func_80017944(s32, s32);
 void *func_8502B020(s32 *, s32, ...);
 s32 func_8502B8E0(void *, s32, s32, ...);
 s32 func_8502B9B4(s32, ...);
-extern AudioBank *D_8003E368;
+extern ALBank *D_8003E368;
 extern AudioHeap D_8003E370;
 s32 func_80003C40(s32, s32, s32, s32);
 void func_80004074(void *);
@@ -102,7 +96,7 @@ void func_80008180(void) {
     s32 sequenceSize;
     SequencePlayerConfig playerConfig;
     AudioDeviceConfig deviceConfig;
-    AudioBankFile *bankFile;
+    ALBankFile *bankFile;
     SequenceFile *header;
     u32 sequenceAddress;
     u8 *waveBase;
@@ -124,12 +118,12 @@ void func_80008180(void) {
     driverConfig.waveBase = func_8502B020(0, 2, 0x17, 2);
     func_80008F90(&driverConfig, 0xC, &deviceConfig);
     bankSize = func_8502B9B4(2, 0x17, 0);
-    bankFile = (AudioBankFile *)func_80003C40(bankSize, 0xFF, 2, 0);
+    bankFile = (ALBankFile *)func_80003C40(bankSize, 0xFF, 2, 0);
     func_8502B8E0(bankFile, bankSize, 2, 0x17, 0);
     bankAddress = (u32)func_8502B020(0, 2, 0x17, 1);
     waveBase = func_8502B020(0, 2, 0x17, 2);
     func_80012934(bankFile, waveBase, bankAddress);
-    D_8003E368 = bankFile->banks[0];
+    D_8003E368 = bankFile->bankArray[0];
     sequenceAddress = (u32)func_8502B020(0, 2, 0x17, 3);
     header = (SequenceFile *)func_80003C40(0x10, 1, 2, 0);
     func_800046E4(sequenceAddress, header, 0x10);
@@ -156,7 +150,7 @@ void func_80008180(void) {
         D_8003CA48[i] = 0;
         D_8003C900[i] = func_80012844(0, 0, &D_8003E370, 1, 0x90);
         func_80013320(D_8003C900[i], &playerConfig);
-        func_80015550(D_8003C900[i], bankFile->banks[0]);
+        func_80015550(D_8003C900[i], bankFile->bankArray[0]);
         i++;
     } while ((SequencePlayer **)D_8003C90C != &D_8003C900[i]);
     soundConfig.maxEvents = 0x40;

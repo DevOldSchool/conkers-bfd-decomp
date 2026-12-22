@@ -7,14 +7,6 @@
  */
 
 typedef struct {
-    u8 pad_0[0x14];
-    f32 x;
-    f32 y;
-    f32 z;
-    u8 pad_20[0x30C];
-} Game14EE80Actor;
-
-typedef struct {
     u8 pad_0[0x2BC];
     f32 target_x;
     f32 target_y;
@@ -25,7 +17,7 @@ typedef struct {
     f32 eye_z;
 } Game14EE80Bounds;
 
-extern Game14EE80Actor D_800CC2D0[];
+extern struct127 D_800CC2D0[26];
 
 void func_151219D0(Game14EE80Bounds *arg0) {
     s32 i;
@@ -47,15 +39,15 @@ void func_151219D0(Game14EE80Bounds *arg0) {
     max_x = -10000.0f;
     sum_y = 0.0f;
     for (i = 0; i < D_8008FD8C; i++) {
-        x = D_800CC2D0[i].x;
+        x = D_800CC2D0[i].x_position;
         if (x < min_x) {
             min_x = x;
         }
         if (max_x < x) {
             max_x = x;
         }
-        z = D_800CC2D0[i].z;
-        sum_y += D_800CC2D0[i].y;
+        z = D_800CC2D0[i].z_position;
+        sum_y += D_800CC2D0[i].y_position;
         if (z < min_z) {
             min_z = z;
         }
@@ -70,11 +62,11 @@ void func_151219D0(Game14EE80Bounds *arg0) {
     arg0->target_z = center_z;
     extent = 0.0f;
     for (i = 0; i < D_8008FD8C; i++) {
-        x_extent = (D_800CC2D0[i].x - max_x) * 0.5f;
+        x_extent = (D_800CC2D0[i].x_position - max_x) * 0.5f;
         if (x_extent < 0.0f) {
             x_extent = 0.0f;
         }
-        z_extent = D_800CC2D0[i].z - center_z;
+        z_extent = D_800CC2D0[i].z_position - center_z;
         if (z_extent < 0.0f) {
             z_extent = -z_extent;
         }

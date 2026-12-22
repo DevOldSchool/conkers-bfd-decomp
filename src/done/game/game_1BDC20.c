@@ -385,7 +385,7 @@ f32 func_15047C00(f32);
 f32 func_15047D60(f32);
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
-extern u8 D_800DD1D8[], D_800DD1E8[];
+extern f32 D_800DD1D8[], D_800DD1E8[];
 
 void *func_1519108C(u8 *arg0, s16 arg1) {
     void *vertices;
@@ -413,8 +413,8 @@ void *func_1519108C(u8 *arg0, s16 arg1) {
         return 0;
     }
     sign = -1.0f;
-    x = (*(f32 *)(D_800DD1E8 + arg1 * 4) * (*(f32 *)(arg0 + 0x40) - *(f32 *)(arg0 + 0x34)) -
-         (*(f32 *)(arg0 + 0x48) - *(f32 *)(arg0 + 0x3C)) * *(f32 *)(D_800DD1D8 + arg1 * 4)) * D_800BE9A8;
+    x = (D_800DD1E8[arg1] * (*(f32 *)(arg0 + 0x40) - *(f32 *)(arg0 + 0x34)) -
+         (*(f32 *)(arg0 + 0x48) - *(f32 *)(arg0 + 0x3C)) * D_800DD1D8[arg1]) * D_800BE9A8;
     if (x < 0.0f) {
         sign = 1.0f;
         x = -x;
@@ -429,21 +429,21 @@ void *func_1519108C(u8 *arg0, s16 arg1) {
     heightCos = *(f32 *)(arg0 + 0x30) * cosine;
     heightSin = *(f32 *)(arg0 + 0x30) * sine;
     neg = -widthCos;
-    *(s16 *)vertices = (s32)(*(f32 *)(arg0 + 0x34) + *(f32 *)(D_800DD1E8 + arg1 * 4) * neg);
+    *(s16 *)vertices = (s32)(*(f32 *)(arg0 + 0x34) + D_800DD1E8[arg1] * neg);
     *(s16 *)((u8 *)vertices + 2) = (s32)(*(f32 *)(arg0 + 0x38) + widthSin);
-    *(s16 *)((u8 *)vertices + 4) = (s32)(*(f32 *)(arg0 + 0x3C) - *(f32 *)(D_800DD1D8 + arg1 * 4) * neg);
+    *(s16 *)((u8 *)vertices + 4) = (s32)(*(f32 *)(arg0 + 0x3C) - D_800DD1D8[arg1] * neg);
     *(s16 *)((u8 *)vertices + 6) = 0;
-    *(s16 *)((u8 *)vertices + 0x10) = (s32)(*(f32 *)(arg0 + 0x34) + *(f32 *)(D_800DD1E8 + arg1 * 4) * widthCos);
+    *(s16 *)((u8 *)vertices + 0x10) = (s32)(*(f32 *)(arg0 + 0x34) + D_800DD1E8[arg1] * widthCos);
     *(s16 *)((u8 *)vertices + 0x12) = (s32)(*(f32 *)(arg0 + 0x38) - widthSin);
-    *(s16 *)((u8 *)vertices + 0x14) = (s32)(*(f32 *)(arg0 + 0x3C) - *(f32 *)(D_800DD1D8 + arg1 * 4) * widthCos);
+    *(s16 *)((u8 *)vertices + 0x14) = (s32)(*(f32 *)(arg0 + 0x3C) - D_800DD1D8[arg1] * widthCos);
     *(s16 *)((u8 *)vertices + 0x16) = 0;
-    *(s16 *)((u8 *)vertices + 0x20) = (s32)(*(f32 *)(arg0 + 0x34) + *(f32 *)(D_800DD1E8 + arg1 * 4) * (widthCos - heightSin));
+    *(s16 *)((u8 *)vertices + 0x20) = (s32)(*(f32 *)(arg0 + 0x34) + D_800DD1E8[arg1] * (widthCos - heightSin));
     *(s16 *)((u8 *)vertices + 0x22) = (s32)(*(f32 *)(arg0 + 0x38) - widthSin - heightCos);
-    *(s16 *)((u8 *)vertices + 0x24) = (s32)(*(f32 *)(arg0 + 0x3C) - *(f32 *)(D_800DD1D8 + arg1 * 4) * (widthCos - heightSin));
+    *(s16 *)((u8 *)vertices + 0x24) = (s32)(*(f32 *)(arg0 + 0x3C) - D_800DD1D8[arg1] * (widthCos - heightSin));
     *(s16 *)((u8 *)vertices + 0x26) = 0;
-    *(s16 *)((u8 *)vertices + 0x30) = (s32)(*(f32 *)(arg0 + 0x34) + *(f32 *)(D_800DD1E8 + arg1 * 4) * -(widthCos + heightSin));
+    *(s16 *)((u8 *)vertices + 0x30) = (s32)(*(f32 *)(arg0 + 0x34) + D_800DD1E8[arg1] * -(widthCos + heightSin));
     *(s16 *)((u8 *)vertices + 0x32) = (s32)(*(f32 *)(arg0 + 0x38) + widthSin - heightCos);
-    *(s16 *)((u8 *)vertices + 0x34) = (s32)(*(f32 *)(arg0 + 0x3C) - *(f32 *)(D_800DD1D8 + arg1 * 4) * -(widthCos + heightSin));
+    *(s16 *)((u8 *)vertices + 0x34) = (s32)(*(f32 *)(arg0 + 0x3C) - D_800DD1D8[arg1] * -(widthCos + heightSin));
     *(s16 *)((u8 *)vertices + 0x36) = 0;
     return base;
 }

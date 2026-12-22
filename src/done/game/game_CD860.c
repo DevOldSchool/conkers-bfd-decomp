@@ -11,36 +11,7 @@ void func_151C970C(s32, void *);
 void func_150A2864(u32, s32);
 void func_150A2940(s32, s32, s32);
 void func_150A3398(s32, u16, s32, s32, s32, s32);
-extern s32 D_800D3098;
-
-typedef struct {
-    s16 x, y, z;
-    u8 pad6[0xA];
-    f32 strength;
-    u8 kind;
-    u8 pad15[2];
-    u8 mode;
-    s32 value;
-    s32 packed;
-    s32 state;
-    u8 pad24[0x10];
-} GameCD860Zone;
-
-typedef struct {
-    u8 pad0[0x78];
-    u8 state;
-} GameCD860ActorOwner;
-
-typedef struct {
-    s32 id;
-    u8 pad4[0x37];
-    u8 field3B;
-    u8 pad3C[0x103];
-    u8 field13F;
-    u8 pad140[0x1DC];
-    GameCD860ActorOwner *owner;
-    u8 pad320[0xC];
-} GameCD860Actor;
+extern struct178 *D_800D3098;
 
 typedef struct {
     u8 pad0[8];
@@ -48,9 +19,9 @@ typedef struct {
     s32 flag;
 } GameCD860Query;
 
-extern GameCD860Actor D_800CC2D0[];
-extern u8 D_800C35EA;
-GameCD860Actor *func_1505EEF4(s32);
+extern struct127 D_800CC2D0[26];
+extern u8 D_800C35EA[2];
+struct127 *func_1505EEF4(s32);
 s32 func_150A29C8(u32, u32);
 s32 func_150A2D84(s32, s32);
 s32 func_150A2EE4(s32, s32);
@@ -97,7 +68,7 @@ s32 func_150A03B0(s32 arg0, u32 arg1, void *arg2) {
             }
             var_a0 = var_v0;
         }
-        func_151C970C(var_a0, (void *)(D_800D3098 + (arg0 * 0x34)));
+        func_151C970C(var_a0, &D_800D3098[arg0]);
         break;
     }
     return 0;
@@ -114,7 +85,7 @@ s32 func_150A04D8(s32 arg0, u32 arg1, GameCD860Query *arg2) {
         type = arg2->value & 0xF000;
         switch (type) {
         case 0x2000: {
-            GameCD860Actor *actor;
+            struct127 *actor;
 
             actor = func_1505EEF4(id);
             if (actor == 0) {
@@ -138,7 +109,7 @@ s32 func_150A04D8(s32 arg0, u32 arg1, GameCD860Query *arg2) {
         s32 a, b, c, d;
 
         func_150A3330(arg0, &a, &b, &c, &d);
-        if (c != 0 && D_800C35EA == 0) {
+        if (c != 0 && D_800C35EA[0] == 0) {
             return 1;
         }
         break;
@@ -147,7 +118,7 @@ s32 func_150A04D8(s32 arg0, u32 arg1, GameCD860Query *arg2) {
         s32 a, b, c, d;
 
         func_150A3330(arg0, &a, &b, &c, &d);
-        if (c != 0 && D_800C35EA == 1) {
+        if (c != 0 && D_800C35EA[0] == 1) {
             return 1;
         }
         break;
@@ -156,34 +127,34 @@ s32 func_150A04D8(s32 arg0, u32 arg1, GameCD860Query *arg2) {
         s32 x;
         s32 z;
 
-        x = ((GameCD860Zone *)D_800D3098)[arg0].x;
-        z = ((GameCD860Zone *)D_800D3098)[arg0].z;
+        x = D_800D3098[arg0].unk0;
+        z = D_800D3098[arg0].unk4;
         return (x << 16) | (z & 0xFFFF);
     }
     case 11:
     case 12: {
-        GameCD860Actor *actor;
+        struct127 *actor;
         s32 index;
 
         actor = D_800CC2D0;
         for (index = 0; index < 25; index++, actor++) {
-            if (arg2->value == actor->id && func_150A29C8(index, arg0) == 0) {
+            if (arg2->value == actor->interaction_state && func_150A29C8(index, arg0) == 0) {
                 if (arg1 == 11) {
-                    return actor->field13F | 0x2000;
+                    return actor->unk13F | 0x2000;
                 }
-                return actor->field3B;
+                return actor->unique_id;
             }
         }
         return 0;
     }
     case 7:
-        return ((GameCD860Zone *)D_800D3098)[arg0].kind;
+        return D_800D3098[arg0].unk_14;
     case 13: {
         s32 value;
         s32 id;
         s32 result;
         s32 type;
-        GameCD860Actor *actor;
+        struct127 *actor;
 
         id = arg2->value & 0xFFFF0FFF;
         type = arg2->value & 0xF000;
@@ -199,7 +170,7 @@ s32 func_150A04D8(s32 arg0, u32 arg1, GameCD860Query *arg2) {
         return result;
     }
     case 14:
-        return ((GameCD860Zone *)D_800D3098)[arg0].y;
+        return D_800D3098[arg0].unk_2;
     case 15:
         if (func_150A2CA4(arg0) == -1) {
             return 0;
@@ -215,7 +186,7 @@ s32 func_150A04D8(s32 arg0, u32 arg1, GameCD860Query *arg2) {
                         return 1;
                     }
                     if (arg2->flag != 0) {
-                        if (D_800CC2D0[index].owner->state != 3 &&
+                        if (D_800CC2D0[index].unk31C->unk78 != 3 &&
                             func_150A2D84(index, arg2->value & 0xFFFF0FFF) == 0) {
                             return 1;
                         }
@@ -229,20 +200,20 @@ s32 func_150A04D8(s32 arg0, u32 arg1, GameCD860Query *arg2) {
         return 1;
     case 17:
         if (arg2->value == 0) {
-            return ((GameCD860Zone *)D_800D3098)[arg0].mode;
+            return D_800D3098[arg0].unk_17;
         }
         if (arg2->value == 1) {
-            return ((GameCD860Zone *)D_800D3098)[arg0].value;
+            return D_800D3098[arg0].unk_18.w;
         }
         if (arg2->value == 2) {
-            return ((GameCD860Zone *)D_800D3098)[arg0].packed;
+            return D_800D3098[arg0].unk_1C.w;
         }
         if (arg2->value == 3) {
-            return ((GameCD860Zone *)D_800D3098)[arg0].state;
+            return D_800D3098[arg0].unk_20;
         }
         break;
     case 18:
-        return ((GameCD860Zone *)D_800D3098)[arg0].strength;
+        return D_800D3098[arg0].unk_10;
     }
     return 0;
 }

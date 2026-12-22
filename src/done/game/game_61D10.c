@@ -9,7 +9,7 @@
 
 /*
  * Actor fields used by func_15034860; the full actor is 0x32C bytes
- * (see Game61490Actor in game_61490.c).
+ * (see struct127 in include/types.h).
  */
 typedef struct Game61D10Actor {
     u8 pad0[4];

@@ -45,7 +45,7 @@ s32 func_1510F8CC(s32);
 
 void func_150E4550(f32, f32, f32, s32, s32, s32, s32); /* extern */
 s32 func_1510F8D8(s32, s32, s32, s32 *);        /* extern */
-extern s32 D_800DBE3C;
+extern s16 *(*D_800DBE3C)[3];
 
 void func_150E42F8(s32 arg0) {
     s32 x;
@@ -57,9 +57,9 @@ void func_150E42F8(s32 arg0) {
     s32 index;
     s32 i;
     f32 limit;
-    s32 surface;
+    s16 *(*surface)[3];
 
-    surface = 0;
+    surface = NULL;
     limit = -10000.0f;
     baseX = (s32) D_800D99F0[0];
     baseZ = (s32) D_800D99F0[2];
@@ -67,13 +67,13 @@ void func_150E42F8(s32 arg0) {
         y = 10000;
         x = ((s32)func_150ADA20() % 500) + baseX;
         z = ((s32)func_150ADA20() % 500) + baseZ;
-        y = func_1510F8D8(x, y, z, &surface);
-        if ((limit != (f32) y) && (surface != 0)) {
-            index = (s32) (surface - D_800DBE3C) / 12;
+        y = func_1510F8D8(x, y, z, (s32 *)&surface);
+        if ((limit != (f32) y) && (surface != NULL)) {
+            index = surface - D_800DBE3C;
             if ((index >= 0) && (index < D_800DBE4C)) {
                 result = func_1510F8CC(D_800DBE5C[index]);
                 if (result != 0) {
-                    func_150E4550((f32) x, (f32) y, (f32) z, 0, result, surface, 0xFF);
+                    func_150E4550((f32) x, (f32) y, (f32) z, 0, result, (s32)surface, 0xFF);
                 }
             }
         }
@@ -268,7 +268,7 @@ void func_150E4928(GameE4928State *arg0) {
 
             if (arg0->materials != NULL) {
                 // RULE-EXCEPTION: reuse, index holds the actor index and then the surface index (as in func_150E42F8); a separate surface local scores 152 (frame 0x128)
-                index = (s32)((u32)selected - D_800DBE3C) / 12;
+                index = (s16 *(*)[3])selected - D_800DBE3C;
                 material = arg0->materials[index - arg0->firstSurface];
             } else {
                 material = arg0->material;

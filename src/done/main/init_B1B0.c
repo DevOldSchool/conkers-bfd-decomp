@@ -423,7 +423,7 @@ s32 func_8000BCBC(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4) {
     }
     return arg0;
 }
-extern u8 D_800C35EA;
+extern u8 D_800C35EA[2];
 void func_800086FC(u8, u8, u8);
 void func_80008744(u8, u8, u8);
 void func_8000886C(u8, s32, u8);
@@ -446,7 +446,7 @@ s32 func_8000BF60(u32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     packed = arg0 >> 8;
     if (!(arg0 & 0x80)) {
         func_8000E40C(0x22, 0x5DC0);
-        if (D_800C35EA == 1) {
+        if (D_800C35EA[0] == 1) {
             func_8000DF68(0x22, 0x14, 1);
         }
         arg0 = 0x80;
@@ -526,8 +526,8 @@ s32 func_8000BF60(u32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     }
     return arg0 | packed;
 }
-extern u8 D_800C35E8;
-extern u8 D_800C35EA;
+extern u8 D_800C35E8[2];
+extern u8 D_800C35EA[2];
 void func_85178EFC(s32);
 void func_80008790(u8, s32, u8, s32);
 void func_8000886C(u8, s32, u8);
@@ -538,14 +538,14 @@ s32 func_8000C350(s32 arg0, u8 arg1, s32 arg2, s32 arg3) {
 
     if (!(arg0 & 0x80)) {
         arg0 |= 0x80;
-        if (D_800C35EA != 1) {
+        if (D_800C35EA[0] != 1) {
             func_8000886C(arg1, 0x1E, 1);
             func_8000886C(arg1, 1, 1);
             func_8000E40C(0x23, 0x61A8);
-        } else if (D_800C35E8 == 3) {
+        } else if (D_800C35E8[0] == 3) {
             func_8000E40C(0x23, 0xFA);
             func_85178EFC(2);
-        } else if (D_800C35E8 == 6) {
+        } else if (D_800C35E8[0] == 6) {
             func_8000886C(arg1, 0x1E, 1);
             func_8000886C(arg1, 1, 0x40);
             func_85178EFC(2);
@@ -864,7 +864,7 @@ s32 func_8000CDA0(u8 arg0, SequenceRecordState *record) {
     }
     return arg0 == 0;
 }
-extern u8 D_800CC2D0[];
+extern struct127 D_800CC2D0[26];
 void func_8507E7E4(void *, u8, u8, s32, s32);
 void func_800084D8(u8);
 void func_80008F58(u8);

@@ -1,4 +1,5 @@
 #include "types.h"
+#include "PR/gbi.h"
 #include "game_functions.h"
 #include "globals.h"
 
@@ -19,11 +20,11 @@ typedef struct Game3D5C0Request {
     s8 unused;
 } Game3D5C0Request;
 
-void func_15195AA8(s32, s32, s32, s32, s32, s32, s32, s32);
+void func_15195AA8(Gfx *, s32, s32, s32, s32, s32, s32, s32);
 void func_151ACBD4(Game3D5C0Request *, s32);
 f32 fabsf(f32);
 #pragma intrinsic(fabsf)
-extern s32 D_800B0E00[];
+extern Gfx *D_800B0E00[4];
 
 void func_15010110(void) {
     Game3D5C0Request request;

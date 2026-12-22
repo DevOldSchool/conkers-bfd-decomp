@@ -172,10 +172,6 @@ typedef struct Game1844C0Mask {
     s16 bits;
 } Game1844C0Mask;
 
-typedef struct Game1844C0RenderPreset {
-    s32 first, second;
-} Game1844C0RenderPreset;
-
 typedef struct Game1844C0RenderActor {
     u8 pad0[0x10];
     u8 flags;
@@ -217,7 +213,7 @@ typedef Gfx *(*Game1844C0PreCallback)(Gfx *, Game1844C0RenderActor *, s16, u8 *,
 typedef Gfx *(*Game1844C0PostCallback)(Gfx *, Game1844C0RenderActor *, s16, u8 *);
 extern Game1844C0PreCallback D_8008ADBC[];
 extern Game1844C0PostCallback D_8008ADCC[];
-extern Game1844C0RenderPreset D_800A4AC8[];
+extern s32 D_800A4AC8[28][2];
 extern u8 D_800BE9C0;
 extern u8 D_80083740[];
 extern u8 D_800838C0[];
@@ -268,7 +264,7 @@ Gfx *func_15157420(Gfx *arg0, Game1844C0RenderActor *arg1, s16 arg2) {
     arg0 = func_15142CF0(arg0, 0, 0, red0, green0, blue0, alpha0, &sync);
     arg0 = func_1513F4E4(arg0, arg1->combine, &sync);
     arg0 = func_15142FBC(arg0, arg1->state | 0x80000 | 0x2000 | 0xC00 | arg1->flags34 | arg1->flags38,
-                        D_800A4AC8[arg1->presetIndex].first | D_800A4AC8[arg1->presetIndex].second, &sync);
+                        D_800A4AC8[arg1->presetIndex][0] | D_800A4AC8[arg1->presetIndex][1], &sync);
     if (arg1->flags & 2) {
         if (arg1->flags & 4) {
             attached = 1;
@@ -458,12 +454,8 @@ typedef struct Game1844C0DisplayCommand {
     void *word1;
 } Game1844C0DisplayCommand;
 
-typedef struct Game1844C0Matrix {
-    u8 bytes[0x40];
-} Game1844C0Matrix;
-
-extern u8 D_80089470;
-extern Game1844C0Matrix D_800DCC10[];
+extern Mtx D_80089470;
+extern Mtx D_800DCC10[4];
 
 Game1844C0DisplayCommand *func_15157F80(Game1844C0DisplayCommand *arg0, s32 arg1,
                                        s32 arg2, s32 arg3, u8 *arg4) {

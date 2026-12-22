@@ -13,8 +13,8 @@ void func_150585F0(u8 *, f32);
 void func_15059140(u8 *);
 u8 func_150599C8(u8 *, u8, u16);
 void func_1506E8D8(void);
-extern u8 D_800CC2D0;
-extern u8 *D_800D154C;
+extern struct127 D_800CC2D0[26];
+extern struct127 *D_800D154C;
 
 void func_150E0BE0(u8 *actor) {
     s32 counter;
@@ -43,9 +43,9 @@ void func_150E0BE0(u8 *actor) {
     } else {
         if (actor[0x83] >= 0x3D) {
             D_800D1580 = 0xFF020133;
-            D_800D154C = &D_800CC2D0;
+            D_800D154C = D_800CC2D0;
             func_1506E8D8();
-            D_800D154C = actor;
+            D_800D154C = (struct127 *)actor;
         }
         actor[0x83] = 0;
     }

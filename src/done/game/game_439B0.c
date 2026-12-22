@@ -7,17 +7,17 @@
  */
 
 void func_100226F0(void *, s32);
-extern s32 D_800D1948;
-extern s32 D_800D1950;
+extern struct GameAD9B0TextResource *D_800D1948;
+extern void *D_800D1950;
 extern u8 D_800D1958[];
 
 void func_15016500(void) {
     D_800D1940 = 0;
     D_800D1941 = 0;
     D_800D1944 = 0;
-    D_800D1948 = 0;
+    D_800D1948 = NULL;
     D_800D194C = 0;
-    D_800D1950 = 0;
+    D_800D1950 = NULL;
     func_100226F0(D_800D1958, 0x30);
     D_800D1988 = 0.0f;
     D_800D198C = 0.0f;

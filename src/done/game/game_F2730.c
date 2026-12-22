@@ -6,11 +6,11 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_direct_helper_pairs.md
  */
 
-extern u8 D_800C35E8;
-extern u8 D_800C35EA;
+extern u8 D_800C35E8[2];
+extern u8 D_800C35EA[2];
 
 s32 func_150C5280(void) {
-    if ((D_800C35EA == 1) && ((D_800C35E8 == 0xB) || (D_800C35E8 == 0xC) || (D_800C35E8 == 0xD))) {
+    if ((D_800C35EA[0] == 1) && ((D_800C35E8[0] == 0xB) || (D_800C35E8[0] == 0xC) || (D_800C35E8[0] == 0xD))) {
         return 1;
     }
     return 0;

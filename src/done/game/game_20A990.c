@@ -1,4 +1,5 @@
 #include "types.h"
+#include "PR/os_cont.h"
 #include "globals.h"
 
 /*
@@ -10,11 +11,11 @@ void func_10025750(void);
 void func_10025794(void);
 /* __osSiRawStartDma: verified SDK address in config/game/us-sdk.ld. */
 s32 func_100257C0(s32, void *);
-s32 func_10023440(u8 *, s32, s32);
-s32 func_151DD710(u8 *, u16 *);
+s32 func_10023440(OSMesgQueue *, OSMesg *, s32);
+s32 func_151DD710(OSMesgQueue *, u16 *);
 void func_151DD65C(u8, const u8 *);
 
-s32 func_151DD4E0(u8 *arg0, u8 arg1, u8 *arg2) {
+s32 func_151DD4E0(OSMesgQueue *arg0, u8 arg1, u8 *arg2) {
     typedef struct { u8 bytes[12]; } Packet12;
     typedef struct { u16 type; u8 status; u8 err; } Status;
     s32 ret;
@@ -52,10 +53,10 @@ s32 func_151DD4E0(u8 *arg0, u8 arg1, u8 *arg2) {
     }
     func_151DD65C(arg1, arg2);
     func_100257C0(1, D_800E0A30);
-    func_10023440(arg0, 0, 1);
+    func_10023440(arg0, NULL, 1);
     func_100257C0(0, D_800E0A30);
     D_80042A50 = 5;
-    func_10023440(arg0, 0, 1);
+    func_10023440(arg0, NULL, 1);
     ptr += 4;
     packet = *(Packet12 *)ptr;
     ret = (packet.bytes[1] & 0xC0) >> 4;
@@ -102,7 +103,7 @@ typedef struct Game20A990Request {
     u8 dummy1;
 } Game20A990Request;
 
-s32 func_151DD710(u8 *arg0, u16 *arg1) {
+s32 func_151DD710(OSMesgQueue *arg0, u16 *arg1) {
     s32 result;
     s32 i;
     u8 *ptr;
@@ -128,13 +129,13 @@ s32 func_151DD710(u8 *arg0, u16 *arg1) {
     ptr += sizeof(request);
     *ptr = 0xFE;
     result = func_100257C0(1, D_800E0A30);
-    func_10023440(arg0, 0, 1);
+    func_10023440(arg0, NULL, 1);
     D_80042A50 = 0xFE;
     if (result != 0) {
         return result;
     }
     result = func_100257C0(0, D_800E0A30);
-    func_10023440(arg0, 0, 1);
+    func_10023440(arg0, NULL, 1);
     if (result != 0) {
         return result;
     }
@@ -148,23 +149,22 @@ s32 func_151DD710(u8 *arg0, u16 *arg1) {
     ((u8 *)arg1)[2] = request.status;
     return ((u8 *)arg1)[3];
 }
-extern u8 D_800BE748[];
+extern OSContPad D_800BE748[4];
 
 void func_151DD8C0(void) {
     typedef struct { s8 x; s8 y; u16 time; u16 buttons; } Entry;
-    typedef struct { u16 buttons; s8 x; s8 y; } Input;
-    Input *input = (Input *)D_800BE748;
+    OSContPad *input = D_800BE748;
     Entry *e;
     s32 idx;
     s32 next;
     s32 time;
     u16 held;
-    held = input->buttons & 0x1000;
+    held = input->button & 0x1000;
     idx = D_800E0A74;
     e = (Entry *)D_800E0A70 + idx;
-    input->x = e->x;
-    input->y = e->y;
-    input->buttons = e->buttons | held;
+    input->stick_x = e->x;
+    input->stick_y = e->y;
+    input->button = e->buttons | held;
     D_800E0BD2 = 0;
     if (idx < 0x1F3) {
         next = e[1].time;
