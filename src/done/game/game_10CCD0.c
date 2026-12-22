@@ -11,14 +11,14 @@ void func_150DF820(struct108 *arg0) {
     arg0->unk84 &= ~0x4000;
     arg0->unk84 |= 4;
     arg0->unk84 &= ~0x1010;
-    if (arg0->unk3D0->in_water != 0) {
+    if (arg0->actor->in_water != 0) {
         arg0->unk84 |= 0x1010;
         arg0->unk84 &= ~4;
-        arg0->unk374 = 750.0f;
+        arg0->targetDistance = 750.0f;
         return;
     }
-    if (750.0f == arg0->unk374) {
-        arg0->unk1B4 = 3;
+    if (750.0f == arg0->targetDistance) {
+        arg0->distancePreset = 3;
         func_15124B18(arg0);
     }
 }

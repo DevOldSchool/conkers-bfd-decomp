@@ -316,7 +316,7 @@ void func_150CD7F8(u8 *arg0) {
             index = func_150ADA20() % 5U;
             angle = func_150ADA68() * 0.59999996f;
             angle += angles.values[index];
-            yaw = D_800DBFF0[D_80082FA4].unk380 - 180.0f;
+            yaw = D_800DBFF0[D_80082FA4].viewYaw - 180.0f;
             while (yaw > 360.0f) {
                 yaw -= 360.0f;
             }

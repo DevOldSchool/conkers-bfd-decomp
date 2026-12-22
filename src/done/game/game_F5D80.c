@@ -132,7 +132,7 @@ void func_150C8A68(GameF5D80RadialEffect *arg0) {
         if (arg0->emitCallback != -1) {
             arg0->pending += arg0->emissionRate * D_800BE9A4 * (6.2831855f * arg0->radius);
             while (arg0->pending > 1.0f) {
-                bias = D_800DBFF0[D_80082FA4].unk380 * 0.7111111f;
+                bias = D_800DBFF0[D_80082FA4].viewYaw * 0.7111111f;
                 angle = func_150ADA20() % 81U + bias - 0x28;
                 cosine = func_151423D8(angle - 0x40);
                 sine = func_151423D8(angle);

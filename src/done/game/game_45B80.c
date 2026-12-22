@@ -297,7 +297,7 @@ void func_15018F80(s16 arg0) {
         func_1517F448(arg0);
     }
     func_1501B640(arg0);
-    D_800D3674 = (sp24->unk388 < 0.0f) ? -0x3E8 : 0x1388;
+    D_800D3674 = (sp24->pitch < 0.0f) ? -0x3E8 : 0x1388;
     func_15172D80(arg0);
     D_8003C8E0 = 0;
 }
@@ -322,9 +322,9 @@ void func_1501905C(void) {
     func_1501C1B0();
     func_1501BB20();
     func_1502C380();
-    func_1000D758(D_800DBFF0->unk2A4.x,
-                  D_800DBFF0->unk2A4.y,
-                  D_800DBFF0->unk2A4.z);
+    func_1000D758(D_800DBFF0->focus.x,
+                  D_800DBFF0->focus.y,
+                  D_800DBFF0->focus.z);
     func_10011BB8();
     if (D_800E0B94 == 2) {
         func_150ADACC(0x81280783);

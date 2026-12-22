@@ -150,10 +150,10 @@ void func_1509C8FC(s32 arg0, s32 arg1) {
 
     temp_v0 = (struct127 *)func_1505EEF4(arg0 & 0xFFF);
     if (temp_v0 != 0) {
-        if (D_800DBFF0->unk2C & 0x100) {
+        if (D_800DBFF0->movementMode & 0x100) {
             var_fv0 = D_800DBFF0->unk_760;
         } else {
-            var_fv0 = D_800DBFF0->unk37C;
+            var_fv0 = D_800DBFF0->yaw;
         }
         if (arg1 != 0) {
             func_150221E8((s16)(s32)temp_v0->x_position, (s16)(s32)temp_v0->y_position, (s16)(s32)temp_v0->z_position, var_fv0 + 180.0f);

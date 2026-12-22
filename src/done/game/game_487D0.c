@@ -33,8 +33,8 @@ void func_1501B320(s32 arg0) {
         } else {
             rate = 0.03f;
         }
-        pitch = D_800DBFF0[arg0].unk388;
-        heading = D_800DBFF0[arg0].unk380;
+        pitch = D_800DBFF0[arg0].pitch;
+        heading = D_800DBFF0[arg0].viewYaw;
         if (pitch < 0.0f) {
             pitch += 360.0f;
         } else if (pitch >= 360.0f) {

@@ -56,7 +56,7 @@ void func_150BDB70(struct127 *arg0) {
         struct127 *actor = &D_800CC2D0[arg0->carriedActor - 100];
 
         if (actor->camera != NULL) {
-            arg0->forcedHiddenViews = 1 << actor->camera->unk23D;
+            arg0->forcedHiddenViews = 1 << actor->camera->viewIndex;
         }
         if ((actor->extension != NULL) && (actor->extension->firstPersonView != 0)) {
             arg0->facingAngle = (s32)(((GameEB020State *)actor->extension)->unk16C * 182.04445f);

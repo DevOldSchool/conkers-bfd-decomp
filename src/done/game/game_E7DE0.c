@@ -56,7 +56,7 @@ void func_150BAA14(struct127 *arg0, u8 arg1, s32 arg2) {
     if (found == 0) {
         return;
     }
-    angle = (s32)(D_800DBFF0[D_80082FA4].unk380 * 0.7111111f);
+    angle = (s32)(D_800DBFF0[D_80082FA4].viewYaw * 0.7111111f);
     func_15165F80(-1, (s32)position[0], (s32)(position[1] + 6.0f),
                  (s32)position[2], 0x19, 0x12, 0, 0xFF, 1);
     func_1514C678(position[0], position[1], position[2], func_150ADA68() * 50.0f + 40.0f,

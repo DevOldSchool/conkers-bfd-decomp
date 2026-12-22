@@ -135,11 +135,11 @@ void func_15167310(void) {
         f32 angle;
 
         for (i = 0; i < D_80082FA0 + 1; i++) {
-            angle = D_800DBFF0[i].unk3A0;
+            angle = D_800DBFF0[i].viewYawRadians;
             D_800DD1D8[i] = func_15047D60(angle);
             D_800DD1E8[i] = func_15047C00(angle);
         }
-        angle = D_800DBFF0->unk3A0;
+        angle = D_800DBFF0->viewYawRadians;
         D_800DD1D0[0] = func_15047D60(angle);
         D_800DD1D0[1] = func_15047C00(angle);
     }
@@ -636,7 +636,7 @@ void *func_15168118(void *gdl, Game1944C0MovingEffectR42 *arg1, s16 arg2) {
     params.z = arg1->z;
     scale = arg1->scaleX;
     if (scale < 0) {
-        angle = fabsf(D_800DBFF0[arg2].unk380 + (arg1->unk18 & 0xFF) * 1.40625f);
+        angle = fabsf(D_800DBFF0[arg2].viewYaw + (arg1->unk18 & 0xFF) * 1.40625f);
         while (angle >= 360.0f) {
             angle -= 360.0f;
         }
@@ -660,7 +660,7 @@ void *func_15168118(void *gdl, Game1944C0MovingEffectR42 *arg1, s16 arg2) {
 
         base = arg1->scaleX;
         clamped = (base < 0) ? 0 : base;
-        pitch = fabsf(D_800DBFF0[arg2].unk388) * (clamped + scale);
+        pitch = fabsf(D_800DBFF0[arg2].pitch) * (clamped + scale);
         scale = pitch * 0.011111111f - scale;
     }
     params.scaleY = scale;

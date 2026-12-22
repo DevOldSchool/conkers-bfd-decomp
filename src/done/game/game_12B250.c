@@ -139,7 +139,7 @@ void func_150FE288(struct127 *arg0) {
     if (arg0->camera != 0) {
         packet.field_0 = 1;
         packet.field_2 = (func_150ADA20(arg0) % 9U) + 0xF;
-        packet.field_5 = 1 << arg0->camera->unk23D;
+        packet.field_5 = 1 << arg0->camera->viewIndex;
         packet.field_4 = (func_150ADA20(arg0) & 3) + 3;
         packet.field_6 = -1;
         func_151D8868(&packet.field_0, 0, 0xFF, 1);

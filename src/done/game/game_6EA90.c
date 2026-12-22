@@ -162,8 +162,8 @@ Gfx *func_150417AC(Gfx *dl, f32 x, f32 y, u8 *text, u8 red, u8 green, u8 blue,
     }
     // RULE-EXCEPTION: interchangeable, the reference adds base then index (0x1504181C addu v1,t6,t8); &D_800BE628[D_80082FA4] adds index then base and does not match
     view = (GameRenderView *)((u8 *)D_800BE628 + D_80082FA4 * sizeof(GameRenderView));
-    scaleX *= view->unk_14;
-    scaleY *= view->unk_18;
+    scaleX *= view->spriteScaleX;
+    scaleY *= view->spriteScaleY;
     scaleX *= D_800380A0;
     scaleY *= D_800380A4;
     prevWidth = prevHeight = -1;
@@ -364,9 +364,9 @@ Gfx *func_150417AC(Gfx *dl, f32 x, f32 y, u8 *text, u8 red, u8 green, u8 blue,
                         lift += wobble;
                     }
                     view = (GameRenderView *)((u8 *)D_800BE628 + D_80082FA4 * sizeof(GameRenderView));
-                    dx = view->unk_14 * ((width >> 1) * scale) * D_800380A0;
+                    dx = view->spriteScaleX * ((width >> 1) * scale) * D_800380A0;
                     x += dx;
-                    dy = view->unk_18 * ((height >> 1) * scale) * D_800380A4;
+                    dy = view->spriteScaleY * ((height >> 1) * scale) * D_800380A4;
                     y += dy;
                     sprite.flip = 0;
                     sprite.alpha = alpha;

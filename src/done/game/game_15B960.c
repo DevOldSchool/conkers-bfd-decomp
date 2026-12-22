@@ -19,18 +19,18 @@ void func_1512E4B0(void *arg0) {
 
     state = arg0;
     var_a1 = 0;
-    if (state->unk23D == 3) {
+    if (state->viewIndex == 3) {
         var_a1 = 1;
     }
     temp_v0 = &D_800CC2D0[var_a1];
-    state->unk2BC.x = temp_v0->x_position;
-    state->unk2BC.y = temp_v0->y_position + 150.0f;
-    state->unk2BC.z = temp_v0->z_position;
+    state->lookAt.x = temp_v0->x_position;
+    state->lookAt.y = temp_v0->y_position + 150.0f;
+    state->lookAt.z = temp_v0->z_position;
     angle = -temp_v0->unk2E4.h[0];
     angle += temp_v0->yaw * 10.0f;
     temp_fa0 = ((f32)angle * D_800A3730) / 1800.0f;
     temp_ft2 = func_15047D60(temp_fa0) * 60.0f;
-    state->position.x = state->unk2BC.x - temp_ft2;
-    state->position.y = state->unk2BC.y;
-    state->position.z = state->unk2BC.z - (func_15047C00(temp_fa0) * 60.0f);
+    state->position.x = state->lookAt.x - temp_ft2;
+    state->position.y = state->lookAt.y;
+    state->position.z = state->lookAt.z - (func_15047C00(temp_fa0) * 60.0f);
 }

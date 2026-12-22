@@ -117,7 +117,7 @@ void func_150FFC3C(struct127 *arg0) {
     if (arg0->camera != 0) {
         sp18.field_0 = 1;
         sp18.field_2 = (s16)((func_150ADA20(arg0) % 11U) + 0x14);
-        sp18.field_5 = (s8)(1 << arg0->camera->unk23D);
+        sp18.field_5 = (s8)(1 << arg0->camera->viewIndex);
         sp18.field_4 = (s8)((func_150ADA20(arg0) & 1) + 7);
         sp18.field_6 = -1;
         func_151D8868(&sp18.field_0, 0, 0xFF, 1);

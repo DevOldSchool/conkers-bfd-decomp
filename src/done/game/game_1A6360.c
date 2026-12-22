@@ -173,12 +173,12 @@ void func_151794C8(void) {
     x = (s32)D_800DBFF0->position.x;
     y = (s32)D_800DBFF0->position.y;
     z = (s32)D_800DBFF0->position.z;
-    angle = D_800DBFF0->unk398;
+    angle = D_800DBFF0->pitchRadians;
     trig = func_150AD78C(angle);
     cosine = func_150AD780(angle);
     horizontal = 500.0f * trig;
     depth = -500.0f * cosine;
-    angle = D_800DBFF0->unk3A0;
+    angle = D_800DBFF0->viewYawRadians;
     trig = func_150AD78C(angle);
     cosine = func_150AD780(angle);
     x = (s32)((f32)x + (zero + (depth * trig)));

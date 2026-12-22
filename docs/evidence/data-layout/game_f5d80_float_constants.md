@@ -2,7 +2,7 @@
 
 `func_150C8A68` updates a radial effect ring. Its emission step multiplies
 the ring radius by a full turn, and its emit loop scales the stage value at
-`D_800DBFF0[D_80082FA4].unk380` into a byte angle bias and rejects positions
+`D_800DBFF0[D_80082FA4].viewYaw` into a byte angle bias and rejects positions
 whose squared horizontal distance reaches a fixed bound. The three values are
 per-function rodata literals, loaded in source order.
 

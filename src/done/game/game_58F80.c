@@ -491,7 +491,7 @@ s32 func_1502C974(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
         color[3] = 0xFF;
     }
     opacity = func_1506196C((u8 *)(&D_800CC2D0[arg1]), arg2);
-    if (opacity < 0xFF && D_800CC2D0[arg1].camera != NULL && D_800CC2D0[arg1].camera->unk2C == 0x100 &&
+    if (opacity < 0xFF && D_800CC2D0[arg1].camera != NULL && D_800CC2D0[arg1].camera->movementMode == 0x100 &&
         arg2 != D_800CC2D0[arg1].playerIndex) {
         opacity = 0xFF;
     }
@@ -1239,7 +1239,7 @@ void func_1502E4C4(s32 arg0) {
         bit <<= 1;
     }
     func_1502E9FC((s32)actor, max);
-    if (actor->camera != NULL && (actor->camera->unk2C == 0x10000 || actor->extension->firstPersonView != 0)) {
+    if (actor->camera != NULL && (actor->camera->movementMode == 0x10000 || actor->extension->firstPersonView != 0)) {
         actor->hiddenViews |= 1 << arg0;
     }
     if (D_800C35EA[0] != 1) {

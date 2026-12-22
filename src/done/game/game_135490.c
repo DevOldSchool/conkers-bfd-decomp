@@ -13,18 +13,18 @@ void func_15107FE0(struct108 *arg0) {
     struct108 *state;
 
     state = arg0;
-    if (func_150859AC(state->unk3D0->playerIndex, 1) == 9) {
+    if (func_150859AC(state->actor->playerIndex, 1) == 9) {
         func_151239CC(arg0, 2);
-        if (func_15123934(arg0, 8, 0, state->unk134, 3) != 0) {
+        if (func_15123934(arg0, 8, 0, state->angleOffsetPreset, 3) != 0) {
             state->unk73C = 0;
             state->unk84 |= 0x1300000;
             state->unk84 = state->unk84 & ~4;
             func_15123070(arg0);
         }
-        state->unk348 = 150.0f;
-        state->unk34C = 150.0f;
-        state->unk374 = 340.0f;
-        state->unk190 = -6.0f;
+        state->targetHeight = 150.0f;
+        state->defaultHeight = 150.0f;
+        state->targetDistance = 340.0f;
+        state->targetVerticalOffset = -6.0f;
         state->unk5F0 |= 0x800;
     } else {
         state->unk5F0 &= ~0x800;

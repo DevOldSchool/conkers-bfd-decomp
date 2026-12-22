@@ -112,10 +112,10 @@ void func_1504A730(void) {
             }
         }
         if (p->camera != NULL) {
-            if (p->camera->unk384 == 999.0f) {
-                D_800CC280 = p->camera->unk37C * 182.04445f;
+            if (p->camera->controlYaw == 999.0f) {
+                D_800CC280 = p->camera->yaw * 182.04445f;
             } else {
-                D_800CC280 = p->camera->unk384 * 182.04445f;
+                D_800CC280 = p->camera->controlYaw * 182.04445f;
             }
         } else {
             D_800CC280 = 0;

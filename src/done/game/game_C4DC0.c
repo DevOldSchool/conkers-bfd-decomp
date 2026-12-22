@@ -581,8 +581,8 @@ s32 func_15097A8C(s32 arg0, s32 arg1, s32 *arg2) {
 
         x = D_800DBFF0->position.x;
         z = D_800DBFF0->position.z;
-        x -= func_15047D60(D_800DBFF0->unk3A0) * 1800.0f;
-        z -= func_15047C00(D_800DBFF0->unk3A0) * 1800.0f;
+        x -= func_15047D60(D_800DBFF0->viewYawRadians) * 1800.0f;
+        z -= func_15047C00(D_800DBFF0->viewYawRadians) * 1800.0f;
         x += func_150ADA20() % 800 - 400;
         z += func_150ADA20() % 800 - 400;
         if (x < arg2[2]) {

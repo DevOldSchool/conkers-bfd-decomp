@@ -366,7 +366,7 @@ void func_151DE8F0(void) {
     }
 loaded:
     if (D_8008FD80 != 0) {
-        D_800DBFF0->unk2C = 0x80000;
+        D_800DBFF0->movementMode = 0x80000;
         func_1501D348(D_800BE9F0, 1, 0, 0, 0);
         D_8008FD80 = 0;
         return;
@@ -474,7 +474,7 @@ loaded:
                 func_15042D94(0x94, 0xC0, 0x81, D_800E0BD8[0x8F]);
             }
         }
-        D_800DBFF0->unk2C = 0x80000;
+        D_800DBFF0->movementMode = 0x80000;
         func_1000E7A0(4, D_8008FDD4->mode);
         if (D_8008FDD4 != NULL && D_8008FDA4 >= 5) {
             D_8008FDD4->unk_40 = D_8008FDD4->unk_3F;
@@ -2708,7 +2708,7 @@ void func_151E43DC(void) {
         func_1504332C(0xFF, 0xFF, 0xFF, D_8008FDCC);
         func_150432FC(0x94, 0x32);
         if (D_8008FD80 == 4) {
-            D_800DBFF0->unk2C = 0x80000;
+            D_800DBFF0->movementMode = 0x80000;
         }
         if (D_800AB691[D_8008FDD4->rules * 10] < 0) {
             if (D_8008FDD4->rules == 11 || D_8008FDD4->rules == 12) {
@@ -3779,8 +3779,8 @@ void func_151E6C1C(s32 arg0) {
             }
         }
     }
-    camera->unk3D0->unk25C |= 0x200;
-    camera->unk3D0->y_position = 1000.0f;
+    camera->actor->unk25C |= 0x200;
+    camera->actor->y_position = 1000.0f;
     if (travel > 0.0f) {
         path[0] = func_15086D48(home);
         path[1] = func_15086D48(stops[D_8008FDD4->stop]);
@@ -3823,9 +3823,9 @@ void func_151E6C1C(s32 arg0) {
             camera->position.x = func_150497E0(xs, seg, phase);
             camera->position.y = func_150497E0(ys, seg, phase);
             camera->position.z = func_150497E0(zs, seg, phase);
-            camera->unk2A4.x = func_150497E0(xs, seg + 1, phase);
-            camera->unk2A4.y = func_150497E0(ys, seg + 1, phase);
-            camera->unk2A4.z = func_150497E0(zs, seg + 1, phase);
+            camera->focus.x = func_150497E0(xs, seg + 1, phase);
+            camera->focus.y = func_150497E0(ys, seg + 1, phase);
+            camera->focus.z = func_150497E0(zs, seg + 1, phase);
         } else {
             func_15086CBC(path[0], &xs[0], &ys[0], &zs[0]);
             func_15086CBC(path[1], &xs[1], &ys[1], &zs[1]);
@@ -3839,9 +3839,9 @@ void func_151E6C1C(s32 arg0) {
             camera->position.x = xs[0] + (xs[1] - xs[0]) * spline;
             camera->position.y = ys[0] + (ys[1] - ys[0]) * spline;
             camera->position.z = zs[0] + (zs[1] - zs[0]) * spline;
-            camera->unk2A4.x = xs[1] + (xs[2] - xs[1]) * spline;
-            camera->unk2A4.y = ys[1] + (ys[2] - ys[1]) * spline;
-            camera->unk2A4.z = zs[1] + (zs[2] - zs[1]) * spline;
+            camera->focus.x = xs[1] + (xs[2] - xs[1]) * spline;
+            camera->focus.y = ys[1] + (ys[2] - ys[1]) * spline;
+            camera->focus.z = zs[1] + (zs[2] - zs[1]) * spline;
         }
     } else {
         k = D_8008FDD4->stop - 1;
@@ -3855,21 +3855,21 @@ void func_151E6C1C(s32 arg0) {
                 k -= count;
             }
         }
-        camera->unk2A4.x = func_150497E0(xs, 0, phase);
-        camera->unk2A4.y = func_150497E0(ys, 0, phase);
-        camera->unk2A4.z = func_150497E0(zs, 0, phase);
+        camera->focus.x = func_150497E0(xs, 0, phase);
+        camera->focus.y = func_150497E0(ys, 0, phase);
+        camera->focus.z = func_150497E0(zs, 0, phase);
     }
     if (D_8008FDD4->route != 0) {
-        dx = camera->position.x - camera->unk2A4.x;
-        dy = camera->position.y - camera->unk2A4.y;
-        dz = camera->position.z - camera->unk2A4.z;
-        camera->unk2A4.x = camera->position.x + dx;
-        camera->unk2A4.y = camera->position.y + dy;
-        camera->unk2A4.z = camera->position.z + dz;
+        dx = camera->position.x - camera->focus.x;
+        dy = camera->position.y - camera->focus.y;
+        dz = camera->position.z - camera->focus.z;
+        camera->focus.x = camera->position.x + dx;
+        camera->focus.y = camera->position.y + dy;
+        camera->focus.z = camera->position.z + dz;
     }
-    camera->unk2A4.x += D_8008FDD4->sway * D_8008FDD4->swayDir[0];
-    camera->unk2A4.y += D_8008FDD4->sway * D_8008FDD4->swayDir[1];
-    camera->unk2A4.z += D_8008FDD4->sway * D_8008FDD4->swayDir[2];
+    camera->focus.x += D_8008FDD4->sway * D_8008FDD4->swayDir[0];
+    camera->focus.y += D_8008FDD4->sway * D_8008FDD4->swayDir[1];
+    camera->focus.z += D_8008FDD4->sway * D_8008FDD4->swayDir[2];
     if (D_8008FDD4->route != 3) {
         D_8008FDD4->sway *= 0.85f;
     } else {
@@ -3960,15 +3960,15 @@ void func_151E6C1C(s32 arg0) {
     if (D_8008FDD4->mode == 1) {
         D_8008FDD4->page = D_800AB570[D_8008FDD4->page];
     }
-    camera->unk2BC.x = camera->unk2A4.x;
-    camera->unk2BC.y = camera->unk2A4.y;
-    camera->unk2BC.z = camera->unk2A4.z;
-    camera->unk390 = 0.0f;
-    camera->unk1A4 = 20.0f;
-    camera->unk19C = 20.0f;
-    camera->unk1A8 = 15.0f;
-    camera->unk1A0 = 15.0f;
-    camera->unk2A4 = camera->unk2BC;
+    camera->lookAt.x = camera->focus.x;
+    camera->lookAt.y = camera->focus.y;
+    camera->lookAt.z = camera->focus.z;
+    camera->relativeYaw = 0.0f;
+    camera->targetFovOffsetX = 20.0f;
+    camera->fovOffsetX = 20.0f;
+    camera->targetFovOffsetY = 15.0f;
+    camera->fovOffsetY = 15.0f;
+    camera->focus = camera->lookAt;
     // RULE-EXCEPTION: block scope, the reference keeps li $a0,0xF8 in the delay slot at 0x151E7D44 instead of moving it above
     // the camera stores, so a block with declarations starts here; the same three locals at function level score 130.
     // Reusing lamp instead of camLamp loses a stack home (frame 0x1A0 not 0x1A8, score 1352). The reference does not show

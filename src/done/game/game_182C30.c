@@ -165,7 +165,7 @@ Gfx *func_15155CFC(Gfx *gdl, Game182C30Effect *arg1, s16 arg2) {
         } else {
             height = 0.0f;
         }
-        angle = D_800DBFF0[arg2].unk380;
+        angle = D_800DBFF0[arg2].viewYaw;
         gdl = func_15096934(gdl);
         func_15043D90((s32)&arg1->matrices[D_800BE9C0],
             0.0f, angle, 0.0f, 2.25f, 2.25f, 2.25f,

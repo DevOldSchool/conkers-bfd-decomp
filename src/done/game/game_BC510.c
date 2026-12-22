@@ -1517,7 +1517,7 @@ Gfx *func_15093B58(Gfx *dl, s32 step, s16 *rows, s32 mode, u8 zoomed) {
             gDPSetCombineLERP(dl++, 1, 0, ENVIRONMENT, 0, 0, 0, 0, ENVIRONMENT, 1, 0, ENVIRONMENT, 0, 0, 0, 0, ENVIRONMENT);
             gDPSetEnvColor(dl++, 0xFF, 0x00, 0x00, 0xFF);
             camera = &D_800DBFF0[i];
-            angle = camera->unk37C * 0.01745328f;
+            angle = camera->yaw * 0.01745328f;
             sinA = func_15047D60(angle);
             cosA = func_15047C00(angle);
             if (D_800CC2D0[i].interaction_state != 0x25) {
@@ -1529,7 +1529,7 @@ Gfx *func_15093B58(Gfx *dl, s32 step, s16 *rows, s32 mode, u8 zoomed) {
                 other = 0;
                 if (D_800CC2D0[i].camera != NULL) {
                     view = D_800CC2D0[i].camera;
-                    if (view->unk23D == 3) {
+                    if (view->viewIndex == 3) {
                         other = 1;
                     }
                 }

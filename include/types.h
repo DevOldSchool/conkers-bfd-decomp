@@ -697,215 +697,215 @@ struct struct127 {
 
 /* Blend of a view between two camera set-ups, part of struct108. */
 typedef struct CameraBlend {
-    u16 unk_0;  // 0 when no blend runs
-    Vec3f unk_4;
-    Vec3f unk_10;
-    f32 unk_1C;
-    f32 unk_20;
+    /* 0x0 */ u16 stage;  // 0 no blend, 1 to be set up, 2 running
+    /* 0x4 */ Vec3f startLookAt;  // lookAt at the start, taken from focus
+    /* 0x10 */ Vec3f endLookAt;  // lookAt at the end: x and z of the followed actor, y from func_15124C38
+    /* 0x1C */ f32 startDistance;
+    /* 0x20 */ f32 startYaw;  // degrees
     u8  pad24[0x4];
-    f32 unk_28;
-    f32 unk_2C;
+    /* 0x28 */ f32 endDistance;
+    /* 0x2C */ f32 endYaw;  // degrees, 999 when not set
     u8  pad30[0x4];
-    f32 unk_34;
-    f32 unk_38;
-    f32 unk_3C;
-    u16 unk_40;
+    /* 0x34 */ f32 endYawOffset;  // degrees
+    /* 0x38 */ f32 endPitchOffset;  // degrees
+    /* 0x3C */ f32 fraction;  // 0 at the start, 1 at the end
+    /* 0x40 */ u16 duration;  // frames
 } CameraBlend;
 
 /* Camera of one view; func_15005290 allocates one per view behind D_800DBFF0. */
 struct struct108 {
-    /* 0x000 */ u16 unk0;
-    /* 0x002 */ u16 unk2[21];  // saved copies of unk0, one per slot; func_15123934 fills a slot and func_151239CC restores it
-    /* 0x02C */ s32 unk2C;  // mode, one bit each
-    /* 0x030 */ s32 unk30[21];
+    /* 0x000 */ u16 movementModeIndex;  // number of the bit set in movementMode
+    /* 0x002 */ u16 savedMovementModeIndex[21];  // one per save slot
+    /* 0x02C */ s32 movementMode;  // one bit; selects the function that moves the camera
+    /* 0x030 */ s32 savedMovementMode[21];  // one per save slot
     /* 0x084 */ s32 unk84;  // flags
     /* 0x088 */ s32 unk88[21];
     /* 0x0DC */ s32 unkDC;
     /* 0x0E0 */ s32 unkE0[21];
-    /* 0x134 */ s32 unk134;
-    /* 0x138 */ s32 unk138[21];
-    /* 0x18C */ f32 unk18C;
-    /* 0x190 */ f32 unk190;
-    /* 0x194 */ f32 unk194;
-    /* 0x198 */ f32 unk198;
-    /* 0x19C */ f32 unk19C;
-    /* 0x1A0 */ f32 unk1A0;
-    /* 0x1A4 */ f32 unk1A4;  // value unk19C moves towards
-    /* 0x1A8 */ f32 unk1A8;  // value unk1A0 moves towards
+    /* 0x134 */ s32 angleOffsetPreset;  // row of D_800894F0, the settings for pitchOffset and yawOffset
+    /* 0x138 */ s32 savedAngleOffsetPreset[21];  // one per save slot
+    /* 0x18C */ f32 verticalOffset;  // upward shift of position and lookAt, world units
+    /* 0x190 */ f32 targetVerticalOffset;  // value verticalOffset moves to
+    /* 0x194 */ f32 sideOffset;  // shift of position and lookAt to the left of the view, world units; negative to the right
+    /* 0x198 */ f32 targetSideOffset;  // value sideOffset moves to
+    /* 0x19C */ f32 fovOffsetX;  // degrees added to the field of view of GameRenderView.scale_x; below 0 zooms in
+    /* 0x1A0 */ f32 fovOffsetY;  // the same for GameRenderView.scale_y
+    /* 0x1A4 */ f32 targetFovOffsetX;  // value fovOffsetX moves to
+    /* 0x1A8 */ f32 targetFovOffsetY;  // value fovOffsetY moves to
     /* 0x1AC */ u8  pad1AC[0x8];
-    /* 0x1B4 */ s16 unk1B4;
-    /* 0x1B6 */ s16 unk1B6[21];
-    /* 0x1E0 */ s16 unk1E0;
-    /* 0x1E2 */ s16 unk1E2[21];
-    /* 0x20C */ s16 unk20C[21];  // slot in use
+    /* 0x1B4 */ s16 distancePreset;  // row of D_800A34B0: targetDistance and defaultHeight; button 0x8 goes down to the next allowed one and from the lowest back to 3, but does nothing at 1
+    /* 0x1B6 */ s16 savedDistancePreset[21];  // one per save slot
+    /* 0x1E0 */ s16 allowedPresets;  // bit n set: distancePreset n can be chosen with the button
+    /* 0x1E2 */ s16 savedAllowedPresets[21];  // one per save slot
+    /* 0x20C */ s16 savedSlotUsed[21];  // 1 while the save slot holds a copy
     /* 0x236 */ u8  pad236[0x2];
     /* 0x238 */ s32 unk238;
-    /* 0x23C */ u8  unk23C;  // no blending while set; counts down
-    /* 0x23D */ u8  unk23D;  // index of this view
+    /* 0x23C */ u8  snapUpdates;  // while not 0 the camera jumps to its goals with no smoothing; 1 less each camera update, only 1 is ever set
+    /* 0x23D */ u8  viewIndex;  // index of this view in D_800DBFF0 and in the per-view tables
     /* 0x23E */ u8  unk23E;  // mode of the actor's extension, its currentAction
     /* 0x23F */ u8  unk23F;
     /* 0x240 */ s32 unk240;
-    /* 0x244 */ s16 unk244;  // index of a second actor, 0 if none
+    /* 0x244 */ s16 secondActorIndex;  // 0 when there is none
     /* 0x246 */ u8  pad246[0x2];
-    /* 0x248 */ struct127 *unk248;  // that actor
+    /* 0x248 */ struct127 *secondActor;  // focus is the middle of this and actor
     /* 0x24C */ f32 unk24C;
     /* 0x250 */ f32 unk250;
     /* 0x254 */ u8  pad254[0x4];
-    /* 0x258 */ f32 unk_258;
-    /* 0x25C */ f32 unk_25C;
+    /* 0x258 */ f32 distanceVelocity;
+    /* 0x25C */ f32 heightVelocity;
     /* 0x260 */ u8  pad260[0x4];
-    /* 0x264 */ f32 unk_264;
+    /* 0x264 */ f32 rollVelocity;
     /* 0x268 */ u8  pad268[0x4];
     /* 0x26C */ f32 unk26C;
     /* 0x270 */ u8  pad270[0x2];
-    /* 0x272 */ s16 unk272;
+    /* 0x272 */ s16 cameraPointIndex;  // entry of D_800DC020 used by the fixed camera, -1 for none
     /* 0x274 */ s16 unk_274;
     /* 0x276 */ u8  pad276[0x2];
-    /* 0x278 */ f32 unk_278;
+    /* 0x278 */ f32 fixedMaxDistance;  // the fixed camera stays put until lookAt is farther away than this
     /* 0x27C */ Vec3f unk_27C;
-    /* 0x288 */ Vec3f unk_288;
+    /* 0x288 */ Vec3f fixedPosition;  // position of the camera point in use
     /* 0x294 */ u8  pad294[0x4];
-    /* 0x298 */ s16 unk298;
+    /* 0x298 */ s16 actorMoved;  // 1 if the actor is not where it was last frame; always 0 in movementMode 0x100
     /* 0x29A */ u8  pad29A[0x2];
-    /* 0x29C */ f32 unk_29C;
-    /* 0x2A0 */ f32 unk_2A0;
-    /* 0x2A4 */ Vec3f unk2A4;  // target
-    /* 0x2B0 */ Vec3f unk2B0;  // position of the actor
-    /* 0x2BC */ Vec3f unk2BC;  // point looked at
-    /* 0x2C8 */ Vec3f unk2C8;  // previous unk2BC
+    /* 0x29C */ f32 swayPhase;  // radians; its sine drives roll while the camera sways
+    /* 0x2A0 */ f32 lookAtVelocityY;  // velocity of lookAt.y in the smoothing
+    /* 0x2A4 */ Vec3f focus;  // x and z ease to the actor, or to the middle of two actors, and are copied to lookAt; lookAt.y does not come from it; in scenes it is the point looked at
+    /* 0x2B0 */ Vec3f previousActorPosition;  // position of the followed actor at the end of the last frame
+    /* 0x2BC */ Vec3f lookAt;  // the point the camera looks at, world units
+    /* 0x2C8 */ Vec3f previousLookAt;  // lookAt of the frame before
     /* 0x2D4 */ u8  pad2D4[0xC];
-    /* 0x2E0 */ Vec3f unk2E0;  // saved unk2BC
-    /* 0x2EC */ Vec3f unk2EC;  // saved position
+    /* 0x2E0 */ Vec3f savedLookAt;  // lookAt before the view offsets are added; put back at the start of the next frame unless snapUpdates or movementMode bit 0x400000 is set; not a save slot
+    /* 0x2EC */ Vec3f savedPosition;  // position before the view offsets are added; put back like savedLookAt; not a save slot
     /* 0x2F8 */ Vec3f position;
-    /* 0x304 */ Vec3f unk304;  // previous position
+    /* 0x304 */ Vec3f previousPosition;  // position of the frame before
     /* 0x310 */ u8  pad310[0x34];
-    /* 0x344 */ f32 unk_344;
-    /* 0x348 */ f32 unk348;
-    /* 0x34C */ f32 unk34C;
+    /* 0x344 */ f32 height;  // height of position above baseY; 5 while the camera is held 5 above the water
+    /* 0x348 */ f32 targetHeight;  // height above baseY the camera moves to
+    /* 0x34C */ f32 defaultHeight;  // in movementMode 1, 2, 8, 0x400 and 0x800 targetHeight is set to this each frame, unless the zone gives a height
     /* 0x350 */ u8  pad350[0x4];
-    /* 0x354 */ f32 unk354;
+    /* 0x354 */ f32 baseY;  // level that the camera height is measured from; usually the floor or water under the camera, or focus.y if that is higher; lookAt.y in movementMode 0x100
     /* 0x358 */ f32 unk358;  // previous unk35C
     /* 0x35C */ f32 unk35C;  // floor
-    /* 0x360 */ f32 unk_360;
-    /* 0x364 */ f32 unk364;
-    /* 0x368 */ s16 unk368;
-    /* 0x36A */ u16 unk36A;  // buttons newly pressed
-    /* 0x36C */ OSContPad *unk36C;  // controls
-    /* 0x370 */ f32 unk_370;  // distance
-    /* 0x374 */ f32 unk374;
+    /* 0x360 */ f32 waterY;  // y of the water surface, or of the floor if that has material type 8; -10000 if none, 10000 below a surface of type 8; replaced by waterYOverride
+    /* 0x364 */ f32 waterYOverride;  // water level that replaces waterY, from a zone or view command 9; -10000 when there is none
+    /* 0x368 */ s16 controllerIndex;  // controller whose newly pressed buttons are read while unk23E is not 0; always the same as viewIndex
+    /* 0x36A */ u16 pressedButtons;  // buttons that went down this frame; some bits are masked or forced
+    /* 0x36C */ OSContPad *controller;
+    /* 0x370 */ f32 distance;  // horizontal distance from lookAt to position
+    /* 0x374 */ f32 targetDistance;  // horizontal distance the camera moves to; in movementMode 0x80 the full distance
     /* 0x378 */ u8  pad378[0x4];
-    /* 0x37C */ f32 unk37C;  // yaw, degrees
-    /* 0x380 */ f32 unk380;  // yaw less unk5E8
-    /* 0x384 */ f32 unk384;
-    /* 0x388 */ f32 unk388;  // pitch, degrees
+    /* 0x37C */ f32 yaw;  // degrees, direction from lookAt to the camera
+    /* 0x380 */ f32 viewYaw;  // degrees, yaw less yawOffset; the one the drawing code uses
+    /* 0x384 */ f32 controlYaw;  // degrees; reference yaw for stick input; 999: use yaw
+    /* 0x388 */ f32 pitch;  // degrees, negative when the camera looks down; pitchOffset is already taken off, as in viewYaw, not as in yaw
     /* 0x38C */ f32 unk38C;
-    /* 0x390 */ f32 unk390;
+    /* 0x390 */ f32 relativeYaw;  // degrees, 0 to 360, 0 when the camera is behind the actor; in zone sub-types 10 and 14 yaw less the direction from focus to the point of the zone
     /* 0x394 */ u8  pad394[0x4];
-    /* 0x398 */ f32 unk398;  // unk388 in radians
-    /* 0x39C */ f32 unk39C;  // unk37C in radians
-    /* 0x3A0 */ f32 unk3A0;  // unk380 in radians
-    /* 0x3A4 */ f32 unk_3A4;
-    /* 0x3A8 */ f32 unk3A8;
+    /* 0x398 */ f32 pitchRadians;  // pitch in radians
+    /* 0x39C */ f32 yawRadians;  // yaw in radians
+    /* 0x3A0 */ f32 viewYawRadians;  // viewYaw in radians
+    /* 0x3A4 */ f32 returnYaw;  // degrees; yaw the camera takes when a scene ends without a blend; -1 at the start of a scene; D_800D2DB0 replaces it when not 999
+    /* 0x3A8 */ f32 pitchOffset;  // degrees added to the pitch of the view matrix
     /* 0x3AC */ u8  pad3AC[0x8];
-    /* 0x3B4 */ f32 unk_3B4;
-    /* 0x3B8 */ f32 unk_3B8;
+    /* 0x3B4 */ f32 followRate;  // rate of the smoothing of distance and height; a quarter of it for focusFollowFraction
+    /* 0x3B8 */ f32 followResponse;  // response of the same smoothing; a quarter of it for focusFollowFraction
     /* 0x3BC */ u8  pad3BC[0x4];
-    /* 0x3C0 */ Vec3f unk_3C0;
+    /* 0x3C0 */ Vec3f positionVelocity;  // units per second; velocity of position in movementMode 0x40, 0x80 and 0x800000
     /* 0x3CC */ s16 unk3CC;
     /* 0x3CE */ u8  pad3CE[0x2];
-    /* 0x3D0 */ struct127 *unk3D0;  // actor followed
+    /* 0x3D0 */ struct127 *actor;  // the actor the camera follows
     /* 0x3D4 */ struct126 *unk3D4;  // extension of that actor
     /* 0x3D8 */ u8  pad3D8[0x4];
     /* 0x3DC */ f32 unk_3DC;
     /* 0x3E0 */ f32 unk3E0;
     /* 0x3E4 */ u8  pad3E4[0x4];
-    /* 0x3E8 */ u8  unk3E8;
+    /* 0x3E8 */ u8  collisionFree;  // 0 when the collision step hit something this frame; 1 when it did not or was skipped
     /* 0x3E9 */ u8  pad3E9[0x3];
-    /* 0x3EC */ f32 unk_3EC;
-    /* 0x3F0 */ s16 unk_3F0;
+    /* 0x3EC */ f32 swingAngle;  // degrees to turn round lookAt to get past what hides it
+    /* 0x3F0 */ s16 closeUpTicks;  // 1/60 s left with targetDistance 150 because the view is blocked on both sides; starts at 30
     /* 0x3F2 */ u8  pad3F2[0x2];
-    /* 0x3F4 */ f32 unk3F4;
-    /* 0x3F8 */ f32 unk3F8;
-    /* 0x3FC */ Vec3f unk_3FC;
+    /* 0x3F4 */ f32 distanceBeforeCloseUp;  // targetDistance kept while closeUpTicks runs, -1 when nothing is kept
+    /* 0x3F8 */ f32 heightBeforeCloseUp;  // targetHeight kept while closeUpTicks runs, -1 when nothing is kept
+    /* 0x3FC */ Vec3f swingVelocity;  // velocity of position while the camera swings round something that hides the view
     /* 0x408 */ u8  pad408[0x1C4];
-    /* 0x5CC */ f32 unk5CC;
+    /* 0x5CC */ f32 controlYawFraction;  // 0 to 1, share of the way controlYaw moves to yaw per step; grows by 0.006 each step, at 1 controlYaw becomes 999
     /* 0x5D0 */ f32 unk_5D0;
     /* 0x5D4 */ f32 unk5D4;
     /* 0x5D8 */ f32 unk5D8;
     /* 0x5DC */ f32 unk_5DC;
     /* 0x5E0 */ u8  pad5E0[0x8];
-    /* 0x5E8 */ f32 unk5E8;
-    /* 0x5EC */ f32 unk_5EC;  // roll, degrees
+    /* 0x5E8 */ f32 yawOffset;  // degrees added to the yaw of the view matrix
+    /* 0x5EC */ f32 roll;  // degrees
     /* 0x5F0 */ s32 unk5F0;  // flags
     /* 0x5F4 */ u8  pad5F4[0x4];
     /* 0x5F8 */ s16 unk_5F8;
     /* 0x5FA */ s16 unk5FA;
-    /* 0x5FC */ s16 unk5FC;
-    /* 0x5FE */ s16 unk5FE;
-    /* 0x600 */ u8  unk_600;
+    /* 0x5FC */ s16 clearDepthFrames;  // frames for which rowDepths is cleared and not scanned
+    /* 0x5FE */ s16 blockedFramesLeft;  // counts down from 60 while both sides are blocked; at 0 the camera is put on the actor
+    /* 0x600 */ u8  distanceBlocked;  // 1 when a wall shortened targetDistance this frame
     /* 0x601 */ u8  pad601[0x3];
-    /* 0x604 */ f32 unk_604;
+    /* 0x604 */ f32 freeDistance;  // distance to the wall less 12 or 16, at least 50; targetDistance when none is hit
     /* 0x608 */ u8  pad608[0x4];
-    /* 0x60C */ f32 unk_60C;
+    /* 0x60C */ f32 depthScanRadius;  // pixels to each side of lookAt that are scanned, smoothed
     /* 0x610 */ f32 unk_610;
-    /* 0x614 */ Vec3f *unk_614;
-    /* 0x618 */ Vec3f unk618;
+    /* 0x614 */ Vec3f *activeFacedPoint;  // &facedPoint, or NULL when it is not used
+    /* 0x618 */ Vec3f facedPoint;  // world point the camera faces across the actor: yaw is kept on the far side of the actor from it (movementMode 0x400)
     /* 0x624 */ u8  pad624[0x4];
     /* 0x628 */ s32 unk_628;
     /* 0x62C */ f32 unk_62C;
     /* 0x630 */ u8  pad630[0x10];
     /* 0x640 */ s32 unk_640;
-    /* 0x644 */ s32 unk_644;
-    /* 0x648 */ s32 unk_648;
+    /* 0x644 */ s32 floorTriangle;  // collision triangle below the camera; always 0, as func_1510E950 clears it when the corners go to floorVertices
+    /* 0x648 */ s32 floorVertices;  // the 3 corners of floorTriangle, 9 s16; this is the first word
     /* 0x64C */ u8  pad64C[0x10];
-    /* 0x65C */ f32 unk_65C;
-    /* 0x660 */ f32 unk_660;
+    /* 0x65C */ f32 pitchOffsetVelocity;
+    /* 0x660 */ f32 yawOffsetVelocity;
     /* 0x664 */ f32 unk664;
     /* 0x668 */ f32 unk668;
     /* 0x66C */ f32 unk66C;
-    /* 0x670 */ f32 unk670;
-    /* 0x674 */ f32 unk674;  // value unk670 moves towards
-    /* 0x678 */ f32 unk_678;
+    /* 0x670 */ f32 focusFollowFraction;  // 0 to 1, share of the way focus moves to the actor per frame, x and z only
+    /* 0x674 */ f32 targetFocusFollowFraction;  // value focusFollowFraction moves to
+    /* 0x678 */ f32 focusFollowFractionVelocity;
     /* 0x67C */ f32 unk67C;
     /* 0x680 */ u8  pad680[0x18];
     /* 0x698 */ s32 unk698;
     /* 0x69C */ u8  pad69C[0x14];
     /* 0x6B0 */ s32 unk6B0;
     /* 0x6B4 */ u8  pad6B4[0x14];
-    /* 0x6C8 */ s32 unk6C8;
-    /* 0x6CC */ s16 unk_6CC;
+    /* 0x6C8 */ s32 zoneCommandApplied;  // 1 while the settings of a zone are in force; sub-types 0xB, 0xD and 0xF do not set it
+    /* 0x6CC */ s16 zoneCommandReceived;  // set each frame a zone command comes, else 0
     /* 0x6CE */ u8  pad6CE[0x22];
-    /* 0x6F0 */ f32 unk_6F0;
-    /* 0x6F4 */ f32 unk_6F4;
-    /* 0x6F8 */ f32 unk_6F8;
-    /* 0x6FC */ u32 unk6FC;
-    /* 0x700 */ s16 unk_700;
+    /* 0x6F0 */ f32 minHeight;  // lowest targetHeight that a zone allows; used only when maxHeight is not 0 either
+    /* 0x6F4 */ f32 maxHeight;  // highest targetHeight that a zone allows; used only when minHeight is not 0 either
+    /* 0x6F8 */ f32 maxDistance;  // limit of targetDistance from a zone, 0 for none
+    /* 0x6FC */ u32 zoneSubtype;  // unk_17 of the zone; selects what func_1512E8E0 does; set to 0xD when the settings of a zone are undone
+    /* 0x700 */ s16 zoneIndex;  // entry of D_800D3098 that gives the camera settings
     /* 0x702 */ u8  pad702[0x2];
     /* 0x704 */ u32 unk_704;
     /* 0x708 */ u8  pad708[0x4];
-    /* 0x70C */ s16 unk70C;
-    /* 0x70E */ s16 unk70E;
-    /* 0x710 */ s16 unk710;
-    /* 0x712 */ s16 unk712;
+    /* 0x70C */ s16 zoneX;  // position of the zone
+    /* 0x70E */ s16 zoneY;
+    /* 0x710 */ s16 zoneZ;
+    /* 0x712 */ s16 zoneRadius;  // radius, half width of a box, or half length of the line of the line camera
     /* 0x714 */ s16 unk_714;
     /* 0x716 */ s16 unk_716;
     /* 0x718 */ u32 unk_718;
     /* 0x71C */ u32 unk_71C;
-    /* 0x720 */ f32 unk720;
-    /* 0x724 */ f32 unk724;
-    /* 0x728 */ f32 unk728;
-    /* 0x72C */ f32 unk72C;
-    /* 0x730 */ s16 unk_730;
+    /* 0x720 */ f32 zoneCosPitch;
+    /* 0x724 */ f32 zoneSinPitch;
+    /* 0x728 */ f32 zoneCosYaw;
+    /* 0x72C */ f32 zoneSinYaw;
+    /* 0x730 */ s16 zoneCameraHeight;  // used instead of defaultHeight when not 0
     /* 0x732 */ u8  pad732[0x2];
-    /* 0x734 */ s32 unk_734;
+    /* 0x734 */ s32 heldZone;  // zone index | 0x4000 of a zone that stays in force while the camera of view 0 is inside it, even if the actor has left; 0 for none
     /* 0x738 */ s32 unk_738;
     /* 0x73C */ s16 unk73C;
     /* 0x73E */ u8  pad73E[0xE];
-    /* 0x74C */ f32 unk_74C;
+    /* 0x74C */ f32 offsetX;  // shift of position and lookAt along x, world units
     /* 0x750 */ u8  pad750[0x4];
-    /* 0x754 */ f32 unk_754;
+    /* 0x754 */ f32 offsetZ;  // shift of position and lookAt along z, world units
     /* 0x758 */ u8  pad758[0x8];
-    /* 0x760 */ f32 unk_760;  // yaw while bit 0x100 of unk2C is set
+    /* 0x760 */ f32 unk_760;  // yaw while bit 0x100 of movementMode is set
     /* 0x764 */ u8  pad764[0x10];
     /* 0x774 */ f32 unk_774;
     /* 0x778 */ u8  pad778[0x4];
@@ -918,117 +918,117 @@ struct struct108 {
     /* 0x790 */ f32 unk_790;
     /* 0x794 */ f32 unk_794;
     /* 0x798 */ f32 unk_798;
-    /* 0x79C */ f32 unk_79C;
-    /* 0x7A0 */ f32 unk_7A0;
+    /* 0x79C */ f32 offsetVelocityX;
+    /* 0x7A0 */ f32 offsetVelocityZ;
     /* 0x7A4 */ u8  pad7A4[0xC];
-    /* 0x7B0 */ f32 unk_7B0;
-    /* 0x7B4 */ f32 unk7B4;  // time step
-    /* 0x7B8 */ s32 unk7B8;
+    /* 0x7B0 */ f32 stretchPhase;  // radians, -pi to pi; the view is stretched by its sine and cosine (under water, in movementMode 0x80000, or with bit 0x8 of unk5F0)
+    /* 0x7B4 */ f32 timeStep;  // seconds since the last update; not slowed by D_800BEA0C
+    /* 0x7B8 */ s32 distanceChangeTicks;  // 1/60 s left of a change of distance; the preset button waits for 0
     /* 0x7BC */ f32 unk7BC;
     /* 0x7C0 */ f32 unk_7C0;
     /* 0x7C4 */ u8  pad7C4[0x4];
-    /* 0x7C8 */ f32 unk7C8;
-    /* 0x7CC */ s32 unk7CC;  // timer
-    /* 0x7D0 */ f32 unk_7D0;
-    /* 0x7D4 */ f32 unk_7D4;
-    /* 0x7D8 */ f32 unk_7D8;
-    /* 0x7DC */ f32 unk_7DC;
-    /* 0x7E0 */ f32 unk_7E0;
-    /* 0x7E4 */ u8  unk7E4;
+    /* 0x7C8 */ f32 yawVelocity;  // degrees per second; only for the turn of yaw to behind the actor in movementMode 8
+    /* 0x7CC */ s32 forcedButtonDelay;  // frames until button 0x10 is forced down for the player (actor modes 3 and 0x1A); 2 in other modes, 1 while it is forced
+    /* 0x7D0 */ f32 sideOffsetVelocity;
+    /* 0x7D4 */ f32 verticalOffsetVelocity;
+    /* 0x7D8 */ f32 stretchAmplitudeVelocity;
+    /* 0x7DC */ f32 stretchAmplitude;
+    /* 0x7E0 */ f32 spinDirection;  // 1 or -1, picked at random; way the camera turns while D_800BEA0C is not 0
+    /* 0x7E4 */ u8  placedViewActive;  // 1 while func_15125A6C runs a scene camera in front of the actor, facing it (actor mode 0x2A)
     /* 0x7E5 */ u8  pad7E5;
     /* 0x7E6 */ u16 unk7E6;
     /* 0x7E8 */ f32 unk7E8;
     /* 0x7EC */ u8  pad7EC[0x8];
-    /* 0x7F4 */ CameraBlend unk7F4;
-    /* 0x838 */ f32 unk_838;
-    /* 0x83C */ f32 unk_83C;
-    /* 0x840 */ s16 unk_840;
+    /* 0x7F4 */ CameraBlend blend;
+    /* 0x838 */ f32 blendEndHeight;  // camera height at the end of the blend
+    /* 0x83C */ f32 blendStartHeight;  // camera height at the start of the blend
+    /* 0x840 */ s16 blendFramesLeft;
     /* 0x842 */ u8  pad842[0x2];
     /* 0x844 */ f32 unk_844;
     /* 0x848 */ u8  unk_848;
     /* 0x849 */ u8  pad849;
     /* 0x84A */ s16 unk_84A;
     /* 0x84C */ u8  unk_84C;
-    /* 0x84D */ u8  unk_84D;
-    /* 0x84E */ u8  unk_84E;
+    /* 0x84D */ u8  viewAnimationStage;  // 0 none, 1 start, 2 playing; moves on only in the first-person view
+    /* 0x84E */ u8  viewAnimationFrame;
     /* 0x84F */ u8  unk_84F;
-    /* 0x850 */ s32 unk_850;
-    /* 0x854 */ f32 unk_854;
-    /* 0x858 */ f32 unk_858;
-    /* 0x85C */ f32 unk_85C;
+    /* 0x850 */ s32 viewAnimation;  // entry of D_800DC280 and D_800DC290
+    /* 0x854 */ f32 animationRoll;  // degrees, sum of the animation frames; fades out when none plays
+    /* 0x858 */ f32 animationPitch;  // degrees, the same
+    /* 0x85C */ f32 animationYaw;  // degrees, the same
     /* 0x860 */ f32 unk_860;
     /* 0x864 */ f32 unk_864;
     /* 0x868 */ f32 unk_868;
-    /* 0x86C */ f32 unk86C;
-    /* 0x870 */ u8  unk870;  // 0 to 3, switched on in func_1512DEA4
+    /* 0x86C */ f32 pitchOverride;  // degrees, used in movementMode 0x80 instead of the pitch of the actor; 999 for none
+    /* 0x870 */ u8  lineOffsetDirection;  // side on which the camera keeps off the line: 0 and 1 to the sides, 2 forward, 3 back
     /* 0x871 */ u8  pad871[0x3];
-    /* 0x874 */ f32 unk874;
-    /* 0x878 */ f32 unk878;
-    /* 0x87C */ f32 unk87C;
+    /* 0x874 */ f32 lineOriginX;  // start of the line through the zone that the camera moves along
+    /* 0x878 */ f32 lineOriginY;
+    /* 0x87C */ f32 lineOriginZ;
     /* 0x880 */ u8  pad880[0x18];
-    /* 0x898 */ f32 unk_898;
-    /* 0x89C */ f32 unk_89C;
+    /* 0x898 */ f32 lineFollowRate;  // rate of the smoothing of position in the line camera
+    /* 0x89C */ f32 lineFollowResponse;  // response of the same smoothing
     /* 0x8A0 */ u8  pad8A0[0x14];
     /* 0x8B4 */ f32 unk_8B4;
-    /* 0x8B8 */ u8  unk_8B8;
+    /* 0x8B8 */ u8  depthRowValid;  // 0 when lookAt is off the right or bottom edge; then no row is copied to rowDepths
     /* 0x8B9 */ u8  unk_8B9;
-    /* 0x8BA */ u16 unk_8BA;
-    /* 0x8BC */ u16 *unk8BC;  // buffer of this view, D_800BE2B0
+    /* 0x8BA */ u16 depthRow;  // screen row of lookAt
+    /* 0x8BC */ u16 *rowDepths;  // 16-bit depths of screen row depthRow, one per column
     /* 0x8C0 */ u8  pad8C0[0x4];
-    /* 0x8C4 */ f32 unk_8C4;
-    /* 0x8C8 */ f32 unk_8C8;
-    /* 0x8CC */ f32 unk_8CC;
+    /* 0x8C4 */ f32 targetBaseYOffset;  // value baseYOffset moves to, -300 to 300
+    /* 0x8C8 */ f32 baseYOffsetVelocity;
+    /* 0x8CC */ f32 baseYOffset;  // added to baseY while bit 0x40 of unk5F0 is set: up when the actor falls, down when it rises
     /* 0x8D0 */ s32 unk_8D0;
-    /* 0x8D4 */ f32 unk_8D4;
-    /* 0x8D8 */ f32 unk_8D8;
-    /* 0x8DC */ f32 unk_8DC;
-    /* 0x8E0 */ f32 unk_8E0;
-    /* 0x8E4 */ u8  unk_8E4;
+    /* 0x8D4 */ f32 targetYawTurnFraction;  // value yawTurnFraction moves to: 0, 0.5 or 0.75
+    /* 0x8D8 */ f32 yawTurnFractionVelocity;
+    /* 0x8DC */ f32 yawTurnFraction;  // share of the change of direction between camera and lookAt since the last frame that is added to yaw
+    /* 0x8E0 */ f32 recenterYawVelocity;  // velocity of yaw while the camera turns behind the actor
+    /* 0x8E4 */ u8  recenterHeldFrames;  // button 0x4: 1 at the press, counts to 15 while held; keeps its value while the turn goes on after a short press, 0 when no turn runs
     /* 0x8E5 */ u8  pad8E5[0x3];
-    /* 0x8E8 */ s32 unk_8E8;
-    /* 0x8EC */ u8  unk_8EC;
+    /* 0x8E8 */ s32 recenterFrames;  // frames left to turn behind the actor after button 0x4 is let go
+    /* 0x8EC */ u8  recenterDistanceSet;  // 1 while the held button has replaced the distance preset by 300 and 150
     /* 0x8ED */ u8  unk8ED;
     /* 0x8EE */ u8  pad8EE[0x2];
     /* 0x8F0 */ f32 unk_8F0;
-    /* 0x8F4 */ f32 unk_8F4;
+    /* 0x8F4 */ f32 pathVelocityX;
     /* 0x8F8 */ f32 unk_8F8;
-    /* 0x8FC */ f32 unk_8FC;
+    /* 0x8FC */ f32 pathVelocityY;
     /* 0x900 */ f32 unk_900;
-    /* 0x904 */ f32 unk_904;
-    /* 0x908 */ f32 unk_908;
-    /* 0x90C */ f32 unk_90C;
-    /* 0x910 */ f32 unk_910;
-    /* 0x914 */ f32 unk_914;
-    /* 0x918 */ f32 unk_918;
-    /* 0x91C */ f32 unk_91C;
-    /* 0x920 */ u16 unk_920;
+    /* 0x904 */ f32 pathVelocityZ;
+    /* 0x908 */ f32 pathFollowRate;  // rate of the smoothing of position on the path
+    /* 0x90C */ f32 pathFollowResponse;  // response of the same smoothing
+    /* 0x910 */ f32 targetPathFollowRate;  // value pathFollowRate moves to
+    /* 0x914 */ f32 targetPathFollowResponse;  // value pathFollowResponse moves to
+    /* 0x918 */ f32 pathFollowRateVelocity;
+    /* 0x91C */ f32 pathFollowResponseVelocity;
+    /* 0x920 */ u16 pathFlags;  // 0x8: y not on the path; 0x10: x, z not on the path; 0x40: faster; 0x4: also sets heldZone; 0x2: slower while buttons 0x7 are held; 1, 2, 4, 0x20 set camera flags
     /* 0x922 */ u8  pad922[0x2];
-    /* 0x924 */ f32 unk_924;
+    /* 0x924 */ f32 pathDistance;  // targetDistance on the path
     /* 0x928 */ f32 unk_928;
-    /* 0x92C */ u8  unk_92C;
+    /* 0x92C */ u8  pathActive;  // 1 while the camera moves along the path nodes
     /* 0x92D */ u8  pad92D[0xB];
-    /* 0x938 */ f32 unk_938;
-    /* 0x93C */ f32 unk_93C;
-    /* 0x940 */ f32 unk_940;
-    /* 0x944 */ f32 unk_944;
-    /* 0x948 */ u8  unk_948;
+    /* 0x938 */ f32 keepOutRadius;
+    /* 0x93C */ f32 keepOutX;  // axis of an upright cylinder the camera is pushed out of
+    /* 0x940 */ f32 keepOutY;  // y of the same zone; no effect, the push works in x and z only
+    /* 0x944 */ f32 keepOutZ;
+    /* 0x948 */ u8  keepOutActive;  // set by a zone, cleared after each use
     /* 0x949 */ s8  unk_949;
     /* 0x94A */ u8  pad94A[0x1A];
-    /* 0x964 */ f32 unk_964;
-    /* 0x968 */ f32 unk_968;
-    /* 0x96C */ f32 unk_96C;
-    /* 0x970 */ f32 unk_970;
-    /* 0x974 */ f32 unk_974;
-    /* 0x978 */ f32 unk_978;
-    /* 0x97C */ f32 unk_97C;
-    /* 0x980 */ f32 unk_980;
-    /* 0x984 */ f32 unk_984;
-    /* 0x988 */ f32 unk_988;
-    /* 0x98C */ f32 unk_98C;
-    /* 0x990 */ f32 unk_990;
-    /* 0x994 */ f32 unk_994;
-    /* 0x998 */ f32 unk_998;
-    /* 0x99C */ f32 unk_99C;
+    /* 0x964 */ f32 easedFollowRate;  // followRate while it changes slowly
+    /* 0x968 */ f32 easedFollowResponse;  // followResponse while it changes slowly
+    /* 0x96C */ f32 yawFollowRate;  // rate of the smoothing of yaw while D_800BE616 is not 0
+    /* 0x970 */ f32 yawFollowResponse;  // response of the smoothing of yaw while D_800BE616 is not 0
+    /* 0x974 */ f32 targetFollowRate;  // value easedFollowRate moves to
+    /* 0x978 */ f32 targetFollowResponse;  // value easedFollowResponse moves to
+    /* 0x97C */ f32 targetYawFollowRate;  // value yawFollowRate moves to
+    /* 0x980 */ f32 targetYawFollowResponse;  // value yawFollowResponse moves to
+    /* 0x984 */ f32 followRateVelocity;
+    /* 0x988 */ f32 followResponseVelocity;
+    /* 0x98C */ f32 yawFollowRateVelocity;
+    /* 0x990 */ f32 yawFollowResponseVelocity;
+    /* 0x994 */ f32 focusSideOffset;  // shift of focus to the left of the view, world units; negative to the right
+    /* 0x998 */ f32 focusSideOffsetVelocity;
+    /* 0x99C */ f32 targetFocusSideOffset;  // value focusSideOffset moves to
 };
 
 typedef struct {
@@ -1115,9 +1115,9 @@ typedef struct DepthEncoding {
 typedef struct CameraPacket {
     /* 0x00 */ s32 unk_0;  // 1: 0x20 to 0x28 are angles in degrees; 0 or 2: they are the target
     /* 0x04 */ s32 unk_4;  // entry of D_800C35EA
-    /* 0x08 */ f32 unk_8;
-    /* 0x0C */ f32 unk_C;  // yaw in commands 8 and 10
-    /* 0x10 */ s32 unk_10;  // duration in command 10
+    /* 0x08 */ f32 fovOffset;  // degrees added to both field of view angles
+    /* 0x0C */ f32 returnYaw;  // commands 8 and 10: yaw of the camera after the scene; 999 in command 10: behind the actor
+    /* 0x10 */ s32 blendDuration;  // command 10: frames of the blend back to the actor
     /* 0x14 */ Vec3f position;
     /* 0x20 */ f32 unk_20;  // target x, or roll
     /* 0x24 */ f32 unk_24;  // target y, or pitch

@@ -1556,7 +1556,7 @@ f32 func_15144A74(void *arg0, void *arg1) {
 f32 func_15144AA8(s32 arg0) {
     f32 var_fv1;
 
-    var_fv1 = D_800DBFF0[arg0].unk380;
+    var_fv1 = D_800DBFF0[arg0].viewYaw;
     if (var_fv1 > 360.0f) {
         do {
             var_fv1 -= 360.0f;

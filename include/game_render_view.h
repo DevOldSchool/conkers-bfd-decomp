@@ -16,10 +16,10 @@ typedef struct GameRenderView {
     f32 height;
     f32 field0C; /* half of width */
     f32 field10; /* half of height */
-    f32 unk_14; /* x scale of sprites and text drawn in this view */
-    f32 unk_18; /* y scale of the same */
-    f32 unk_1C;
-    f32 unk_20;
+    /* 0x14 */ f32 spriteScaleX;  // size of 2D drawing in this view, 1 for the full screen layout
+    /* 0x18 */ f32 spriteScaleY;  // the same for y
+    /* 0x1C */ f32 zoomedSpriteScaleX;  // spriteScaleX * tan(base field of view / 2) / tan(field of view / 2) * scale of the projection matrix; for sprites in the world, whose size is divided by w
+    /* 0x20 */ f32 zoomedSpriteScaleY;  // the same for y
     f32 top;
     f32 bottom;
     f32 left;
@@ -35,8 +35,8 @@ typedef struct GameRenderView {
     f32 scale_y;
     f32 value_x;
     f32 value_y;
-    f32 unk_7C;
-    f32 unk_80;
+    /* 0x7C */ f32 tangentPerPixelX;  // tangent of half the base field of view / half the width
+    /* 0x80 */ f32 tangentPerPixelY;  // tangent of half the base field of view / half the height
     f32 field84;
     u8 unknown88[0x30];
     u16 normalization;

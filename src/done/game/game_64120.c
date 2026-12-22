@@ -671,7 +671,7 @@ void func_150379DC(f32 *arg0, s32 arg1, s32 arg2, s32 arg3, f32 arg4, s32 arg5, 
         return;
     }
     record = &D_800CC2D0[arg3];
-    if (D_800CC2D0[arg3].camera != NULL && D_800CC2D0[arg3].camera->unk2C == 0x100 &&
+    if (D_800CC2D0[arg3].camera != NULL && D_800CC2D0[arg3].camera->movementMode == 0x100 &&
         D_800CC2D0[arg3].camera->unk73C != 0) {
         Vec3f lockPos;
 
@@ -1389,7 +1389,7 @@ void func_15039A78(f32 *arg0, f32 *arg1, f32 *arg2, f32 *arg3, f32 arg4, f32 arg
 
     obj = *(struct108 **)((u8 *)&D_800CC5E8 + arg6 * 0x32C);
     b = (f32 *)func_15039A54(arg6, 0);
-    if ((obj != NULL) && (obj->unk2C != 0x100)) {
+    if ((obj != NULL) && (obj->movementMode != 0x100)) {
         if (((b[0] + b[4]) < *arg0) || (*arg0 < (b[1] - b[4]))) {
             *arg0 = arg4;
             *arg1 = arg5;

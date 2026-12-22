@@ -527,7 +527,7 @@ void func_15194EA8(s32 arg0, struct127 *arg1, s32 arg2) {
         locals.sp2C = func_150ADA20();
         func_15182670(0xFF, 0xFF, 0xFF, 0xFF,
                       (func_150ADA20() % 11U) + 0x23,
-                      arg1->camera->unk23D,
+                      arg1->camera->viewIndex,
                       0xFF, 1);
     }
     func_15194BF0(arg0, arg1, &locals.sp37);

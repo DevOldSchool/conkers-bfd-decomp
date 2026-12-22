@@ -69,21 +69,21 @@ Game13D350ViewWord *func_1510FEA0(Game13D350ViewWord *arg0, s32 arg1) {
     if (D_800C35EA[0] == 1 && D_800C3681 != 0) {
         return arg0;
     }
-    pitch = 360.0f - (D_800DBFF0[D_80082FA4].unk388 + D_800DCDE0[D_80082FA4][1].x);
+    pitch = 360.0f - (D_800DBFF0[D_80082FA4].pitch + D_800DCDE0[D_80082FA4][1].x);
     while (pitch < -180.0f) {
         pitch += 360.0f;
     }
     while (pitch >= 180.0f) {
         pitch -= 360.0f;
     }
-    yaw = 360.0f - (D_800DBFF0[D_80082FA4].unk380 + D_800DCDE0[D_80082FA4][1].y);
+    yaw = 360.0f - (D_800DBFF0[D_80082FA4].viewYaw + D_800DCDE0[D_80082FA4][1].y);
     while (yaw < 0.0f) {
         yaw += 360.0f;
     }
     while (yaw >= 360.0f) {
         yaw -= 360.0f;
     }
-    roll = D_800DBFF0[D_80082FA4].unk_5EC + D_800DCDE0[D_80082FA4][1].z;
+    roll = D_800DBFF0[D_80082FA4].roll + D_800DCDE0[D_80082FA4][1].z;
     while (roll < -180.0f) {
         roll += 360.0f;
     }

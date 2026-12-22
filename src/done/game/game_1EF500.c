@@ -329,7 +329,7 @@ s8 func_151C2734(Game1C2734Owner *arg0) {
         if (selected != NULL) {
             pan = 0x40;
             func_1000A420(arg0->position.x - selected->position.x, arg0->position.y - selected->position.y,
-                          arg0->position.z - selected->position.z, selected->unk380,
+                          arg0->position.z - selected->position.z, selected->viewYaw,
                           arg0->position.x - selected->position.x, arg0->position.y - selected->position.y,
                           arg0->position.z - selected->position.z, 10000, 9999, &pan, &attenuation, NULL);
             if (sound != 0) {

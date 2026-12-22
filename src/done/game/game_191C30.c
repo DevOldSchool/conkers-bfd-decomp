@@ -17,7 +17,7 @@ void *func_15164780(u8 *arg0, s32 arg1, u8 arg2, s32 arg3) {
 
     /* Reuse v0 for the owner base and linked object, matching their disjoint lifetimes. */
     temp_v0 = &D_800DBFF0[arg0[6]];
-    temp_v1 = ((struct108 *)temp_v0)->unk3D0;
+    temp_v1 = ((struct108 *)temp_v0)->actor;
     if (temp_v1 != 0) {
         temp_v0 = *(void **)((u8 *)temp_v1 + 0x31C);
         if ((temp_v0 != 0) && (*(u8 *)((u8 *)temp_v0 + 0x198) != 0)) {

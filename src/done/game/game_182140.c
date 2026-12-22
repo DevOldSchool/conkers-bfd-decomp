@@ -152,10 +152,10 @@ Gfx *func_15154D80(Gfx *gdl, Game182140Sprite *sprite, s16 player) {
     gdl = func_1513F4E4(gdl, sprite->unk_47, &sync);
     gdl = func_15142FBC(gdl, sprite->mode | D_800D2C9C | 0x2000 | 0xC00 | sprite->unk_48 | sprite->unk_4C,
                         D_800A4AC8[sprite->blend][0] | D_800A4AC8[sprite->blend][1], &sync);
-    x = view->center_x + sprite->x * view->unk_14;
-    y = view->center_y + sprite->y * view->unk_18;
-    width = sprite->halfWidth * view->unk_14;
-    height = sprite->halfHeight * view->unk_18;
+    x = view->center_x + sprite->x * view->spriteScaleX;
+    y = view->center_y + sprite->y * view->spriteScaleY;
+    width = sprite->halfWidth * view->spriteScaleX;
+    height = sprite->halfHeight * view->spriteScaleY;
     xl = (x - width) * 4.0f;
     yl = (y - height) * 4.0f;
     xh = (x + width) * 4.0f;

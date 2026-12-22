@@ -793,7 +793,7 @@ void func_1501E81C(s32 arg0, s32 arg1) {
         D_800C3648 = 0.0f;
         D_800C364C = 0.0f;
         D_800C3650 = 0.0f;
-        func_1510B32C(0, view->unk19C, view->unk1A0, 1.0f);
+        func_1510B32C(0, view->fovOffsetX, view->fovOffsetY, 1.0f);
         if (D_800C35C2 != 0) {
             // RULE-EXCEPTION: uninitialised read on the non-0x25 path, the reference stores 0x38($sp) only at 0x1501E984 yet loads it at 0x1501E9B0; initialising it scores 645
             s32 previousMode;
@@ -845,17 +845,17 @@ void func_1501EA18(s32 arg0) {
     D_800C3600.position.y = owner->position.y;
     D_800C3600.position.z = owner->position.z;
     D_800C3600.unk_20 = 0.0f;
-    D_800C3600.unk_24 = owner->unk388;
-    D_800C3600.unk_28 = owner->unk37C;
+    D_800C3600.unk_24 = owner->pitch;
+    D_800C3600.unk_28 = owner->yaw;
     if (D_800C3671 == 0) {
         func_1512D560(owner, 7, &D_800C3600);
         if (D_800C3674 != D_800969C4) {
-            D_800C3600.unk_C = D_800C3674;
+            D_800C3600.returnYaw = D_800C3674;
             func_1512D560(owner, 8, &D_800C3600);
         }
         if (D_800C3678 != D_800969C8) {
-            D_800C3600.unk_C = D_800C3678;
-            D_800C3600.unk_10 = D_800C367C;
+            D_800C3600.returnYaw = D_800C3678;
+            D_800C3600.blendDuration = D_800C367C;
             func_1512D560(owner, 0xA, &D_800C3600);
         }
     }
@@ -1524,14 +1524,14 @@ void func_15020EC4(s32 arg0) {
                 if (i != D_800C35F8) {
                     continue;
                 }
-                if (!(owner->unk2C & 0x40000)) {
+                if (!(owner->movementMode & 0x40000)) {
                     if (D_800C3671 == 0) {
                         func_1512D560(owner, 5, (void *)arg0);
                     }
                     func_15128CB0(owner);
                 }
                 if (-9999.0f == TRACK(arg0, i).unk_34) {
-                    D_800C3600.unk_8 = 0.0f;
+                    D_800C3600.fovOffset = 0.0f;
                 } else {
                     if (TRACK(arg0, i).unk_34 < -20.0f) {
                         TRACK(arg0, i).unk_34 = -20.0f;
@@ -1543,7 +1543,7 @@ void func_15020EC4(s32 arg0) {
                         }
                         TRACK(arg0, i).unk_34 = limited;
                     }
-                    D_800C3600.unk_8 = TRACK(arg0, i).unk_34;
+                    D_800C3600.fovOffset = TRACK(arg0, i).unk_34;
                 }
                 if (-9999.0f == TRACK(arg0, i).unk_3C) {
                     field3C = 0.0f;

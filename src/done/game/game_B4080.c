@@ -1272,8 +1272,8 @@ void func_150896EC(RaceEntry *arg0, void *arg1, s32 arg2) {
     }
     model = ((GameB4080RailActor *)arg1)->field_318;
     if (arg2 != 0) {
-        packet->unk_10 = 0x78;
-        packet->unk_C = D_8009DA0C;
+        packet->blendDuration = 0x78;
+        packet->returnYaw = D_8009DA0C;
         func_1512D560(((GameB4080RailActor *)arg1)->field_318, 0xA, packet);
         func_1512D560(((GameB4080RailActor *)arg1)->field_318, 6, (void *)model[0x23D]);
         arg0->cameraActive = 0;
@@ -2704,9 +2704,9 @@ s32 func_1508CAD8(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5) {
             ((GameB4080CameraLink *)actor->extension)->stickX = 0;
             ((GameB4080CameraLink *)actor->extension)->stickY = 0;
         } else if (hasVehicle) {
-            out = &vehicle->unk1A4;
-            vehicle->unk36C->stick_x = yaw;
-            vehicle->unk36C->stick_y = -pitch;
+            out = &vehicle->targetFovOffsetX;
+            vehicle->controller->stick_x = yaw;
+            vehicle->controller->stick_y = -pitch;
         } else {
             out = &((GameB4080CameraLink *)actor->extension)->pitch;
             ((GameB4080CameraLink *)actor->extension)->stickX = yaw;
@@ -2764,7 +2764,7 @@ s32 func_1508CAD8(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5) {
             }
         } else if (held) {
             if (vehicle != NULL) {
-                vehicle->unk36C->button |= 0x2000;
+                vehicle->controller->button |= 0x2000;
             }
             ((GameB4080CameraLink *)actor->extension)->buttons = 0x2000;
             actor->extension->heldButtonsTicks = 2;
@@ -2773,10 +2773,10 @@ s32 func_1508CAD8(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5) {
         actor->extension->heldButtonsTicks = 1;
         *out += (tilt - *out) * 0.125f;
         if (hasVehicle) {
-            vehicle->unk1A8 = vehicle->unk1A4 * aspect;
+            vehicle->targetFovOffsetY = vehicle->targetFovOffsetX * aspect;
         }
         if (vehicle != NULL) {
-            vehicle->unk36C->button |= 0x10;
+            vehicle->controller->button |= 0x10;
         }
     }
     return turned;

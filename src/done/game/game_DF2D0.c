@@ -19,8 +19,8 @@ void func_150B1E20(struct108 *arg0) {
     }
     if (func_1509BE40(1, 0x405C, 6, 0x9000) == 0 &&
         func_1509BE40(1, 0x405B, 6, 0x2000) != 0 &&
-        arg0->unk2C != 0x40) {
-        state = arg0->unk3D0;
+        arg0->movementMode != 0x40) {
+        state = arg0->actor;
         state->ceilingY = state->groundY + 10.0f;
     }
 }
@@ -150,14 +150,14 @@ void func_150B2340(struct108 *arg0) {
             state->unk84 |= 0x4000;
         }
         state->unk84 |= 0x400000;
-        state->unk190 = 0.0f;
+        state->targetVerticalOffset = 0.0f;
     } else if (func_1509BE40(1, 0x4030, 6, 0x2000) != 0) {
-        state->unk190 = 235.0f;
+        state->targetVerticalOffset = 235.0f;
     } else {
-        state->unk348 = 114.0f;
-        state->unk34C = 114.0f;
-        state->unk374 = 384.0f;
-        state->unk190 = 60.0f;
+        state->targetHeight = 114.0f;
+        state->defaultHeight = 114.0f;
+        state->targetDistance = 384.0f;
+        state->targetVerticalOffset = 60.0f;
     }
     if ((sp24 != 0) && (sp20 != -1)) {
         state->unk5F0 |= 0x100;

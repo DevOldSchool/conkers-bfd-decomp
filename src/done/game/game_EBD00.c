@@ -22,27 +22,27 @@ void func_150BE850(struct108 *arg0) {
     temp_v0 = func_1509BE40(0, 0x2000, 0xBB);
     if (handle != 0 && temp_v0 != -1) {
         func_1509BFB0(0, 0x400E, 1);
-        if (arg0->unk2C != 8) {
+        if (arg0->movementMode != 8) {
             func_1512868C(arg0);
         }
-        if (func_15123934(arg0, 8, 0, arg0->unk134, 3) != 0) {
+        if (func_15123934(arg0, 8, 0, arg0->angleOffsetPreset, 3) != 0) {
             func_151254F4(arg0, D_800CC335 - 1);
             arg0->unk84 |= 0x01000200;
             arg0->unk73C = 0;
             arg0->unk84 &= ~4;
-            arg0->unk674 = 0.0f;
+            arg0->targetFocusFollowFraction = 0.0f;
         }
         value = 575.0f;
-        arg0->unk374 = 778.0f;
-        arg0->unk348 = value;
-        arg0->unk34C = value;
-        arg0->unk190 = 0.0f;
+        arg0->targetDistance = 778.0f;
+        arg0->targetHeight = value;
+        arg0->defaultHeight = value;
+        arg0->targetVerticalOffset = 0.0f;
         func_15123070(arg0);
         return;
     }
     if (func_151239CC(arg0, 3) != 0) {
         func_151254F4(arg0, 0);
-        arg0->unk674 = 0.0f;
+        arg0->targetFocusFollowFraction = 0.0f;
         func_1509BFB0(0, 0x400E, 0);
     }
 }

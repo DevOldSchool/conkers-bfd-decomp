@@ -83,7 +83,7 @@ void func_150DECC0(f32 *arg0, u8 arg1, s32 arg2) {
     s32 bias;
     Game10C170Effect *result;
 
-    bias = (s32)(D_800DBFF0[D_80082FA4].unk380 * 0.7111111f);
+    bias = (s32)(D_800DBFF0[D_80082FA4].viewYaw * 0.7111111f);
     {
         Game10C170Packet packet;
         s32 i;

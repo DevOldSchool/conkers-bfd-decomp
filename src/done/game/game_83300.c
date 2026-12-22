@@ -3814,7 +3814,7 @@ void func_1505E874(s32 arg0, void *arg1) {
             if (state != NULL) {
                 camera = actor->camera;
                 if (camera != NULL && state->unk_197 != 0) {
-                    func_1517F488(0xFF, 0, 0, 0xB4, 0x14, camera->unk23D);
+                    func_1517F488(0xFF, 0, 0, 0xB4, 0x14, camera->viewIndex);
                 }
             }
         }

@@ -68,12 +68,12 @@ void func_150A09D0(s32 arg0) {
                 for (actorIndex = 0; actorIndex <= D_80082FA0; actorIndex++) {
                     struct108 *actor = &D_800DBFF0[actorIndex];
 
-                    actor->unk_93C = D_800D3098[index].x;
-                    actor->unk_940 = D_800D3098[index].y;
-                    actor->unk_944 = D_800D3098[index].z;
-                    actor->unk_938 = D_800D3098[index].halfWidth;
+                    actor->keepOutX = D_800D3098[index].x;
+                    actor->keepOutY = D_800D3098[index].y;
+                    actor->keepOutZ = D_800D3098[index].z;
+                    actor->keepOutRadius = D_800D3098[index].halfWidth;
                     actor->unk_949 = D_800D3098[index].unk_18.w;
-                    actor->unk_948 = 1;
+                    actor->keepOutActive = 1;
                 }
             }
             break;
@@ -148,10 +148,10 @@ void func_150A104C(struct108 *arg0, struct178 **arg1, s32 arg2) {
     actor.y_position = arg0->position.y;
     actor.z_position = arg0->position.z;
     actor.groundY = actor.y_position;
-    actor.old_x_position = arg0->unk304.x;
-    actor.old_y_position = arg0->unk304.y;
-    actor.old_z_position = arg0->unk304.z;
-    arg0->unk364 = -10000.0f;
+    actor.old_x_position = arg0->previousPosition.x;
+    actor.old_y_position = arg0->previousPosition.y;
+    actor.old_z_position = arg0->previousPosition.z;
+    arg0->waterYOverride = -10000.0f;
     arg0->unk84 &= ~0x40000;
     for (; arg2 != 0; arg2--, arg1++) {
         entry = *arg1;
@@ -162,7 +162,7 @@ void func_150A104C(struct108 *arg0, struct178 **arg1, s32 arg2) {
             }
             switch (entry->unk_17) {
             case 2:
-                arg0->unk364 = (f32)(entry->height + entry->y);
+                arg0->waterYOverride = (f32)(entry->height + entry->y);
                 break;
             case 0:
                 arg0->unk84 |= 0x40000;
@@ -848,9 +848,9 @@ s32 func_150A2D84(s32 arg0, s32 arg1) {
     actor.y_position = source->position.y;
     actor.z_position = source->position.z;
     actor.groundY = actor.y_position;
-    actor.old_x_position = source->unk304.x;
-    actor.old_y_position = source->unk304.y;
-    actor.old_z_position = source->unk304.z;
+    actor.old_x_position = source->previousPosition.x;
+    actor.old_y_position = source->previousPosition.y;
+    actor.old_z_position = source->previousPosition.z;
     return func_150A1DA0(&actor, &D_800D3098[arg1], 0);
 }
 

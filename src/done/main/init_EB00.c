@@ -1439,19 +1439,19 @@ void func_80011BB8(void) {
         for (index = 0; index <= D_80082FA0; index++) {
             struct108 *current = &D_800DBFF0[index];
 
-            if ((D_80082FA0 != 0) || (current->unk2C & 0x80000)) {
+            if ((D_80082FA0 != 0) || (current->movementMode & 0x80000)) {
                 D_80041F68[index].x0 = (s32)current->position.x;
                 D_80041F68[index].y4 = (s32)current->position.y;
                 D_80041F68[index].z8 = (s32)current->position.z;
             } else {
-                D_80041F68[index].x0 = (s32)current->unk2A4.x;
-                D_80041F68[index].y4 = (s32)current->unk2A4.y;
-                D_80041F68[index].z8 = (s32)current->unk2A4.z;
+                D_80041F68[index].x0 = (s32)current->focus.x;
+                D_80041F68[index].y4 = (s32)current->focus.y;
+                D_80041F68[index].z8 = (s32)current->focus.z;
             }
             D_80041F68[index].xC = (s32)current->position.x;
             D_80041F68[index].y10 = (s32)current->position.y;
             D_80041F68[index].z14 = (s32)current->position.z;
-            D_80041F68[index].field18 = current->unk380;
+            D_80041F68[index].field18 = current->viewYaw;
         }
         func_80011310();
         func_80011624(D_80041FE0, &D_80042760, 0, D_80042760);

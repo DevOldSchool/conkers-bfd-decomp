@@ -2,7 +2,7 @@
 
 `func_1512B1B8` samples a depth row on both sides of a screen column and
 blends two owner fields toward the sampled values:
-`owner->unk_60C += (...) * 0.05f` and `owner->unk_610 += (...) * 0.05f`. The
+`owner->depthScanRadius += (...) * 0.05f` and `owner->unk_610 += (...) * 0.05f`. The
 raw code loads the factor once with `lui`/`lwc1` from `0x800A3678` and keeps it
 in a callee-saved float register, an IDO per-function literal rather than a
 named global.

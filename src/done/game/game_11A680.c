@@ -131,7 +131,7 @@ void func_150ED578(struct127 *arg0) {
             if (temp_v1->extension->firstPersonView != 0) {
                 temp_v0_2 = temp_v1->camera;
                 if (temp_v0_2 != 0) {
-                    arg0->forcedHiddenViews |= (1 << temp_v0_2->unk23D);
+                    arg0->forcedHiddenViews |= (1 << temp_v0_2->viewIndex);
                 }
             }
         }
@@ -549,9 +549,9 @@ void func_150ED748(struct127 *arg0) {
                     arg0->extension->turretYaw = turn;
                 }
             } else {
-                dir.x = cam->unk2BC.x - cam->position.x;
-                dir.y = cam->unk2BC.y - cam->position.y;
-                dir.z = cam->unk2BC.z - cam->position.z;
+                dir.x = cam->lookAt.x - cam->position.x;
+                dir.y = cam->lookAt.y - cam->position.y;
+                dir.z = cam->lookAt.z - cam->position.z;
                 inv = 1.0f / sqrtf(dir.z * dir.z + (dir.x * dir.x + dir.y * dir.y));
                 dir.x *= inv;
                 dir.y *= inv;
@@ -620,16 +620,16 @@ void func_150EEC84(struct127 *arg0) {
     if (arg0->camera != NULL) {
         temp_s0 = arg0->camera;
         var_a1 = 0;
-        if (temp_s0->unk23D == 3) {
+        if (temp_s0->viewIndex == 3) {
             var_a1 = 1;
         }
         func_151254F4(temp_s0, var_a1);
         arg0->extension->currentAction = 0x29;
         D_800BE748[var_a1].button &= 0xFFEF;
         temp_v1 = (u8 *)&D_800CC2D0[var_a1];
-        temp_v1[0x2FC] |= 1 << temp_s0->unk23D;
+        temp_v1[0x2FC] |= 1 << temp_s0->viewIndex;
         if (temp_v1[0x10A] != 0) {
-            func_1517F488(0xFF, 0, 0, 0xB4, 0x14, temp_s0->unk23D);
+            func_1517F488(0xFF, 0, 0, 0xB4, 0x14, temp_s0->viewIndex);
             temp_v1[0x10A] = 0;
         }
     }

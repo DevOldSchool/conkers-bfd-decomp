@@ -1025,7 +1025,7 @@ void func_1506CE6C(void) {
             rotX = angle;
         }
     } else {
-        if (D_800D154C->camera != NULL && D_800D154C->camera->unk2C == 0x100) {
+        if (D_800D154C->camera != NULL && D_800D154C->camera->movementMode == 0x100) {
             rotX = D_800D154C->camera->unk780;
             if (rotX < 0.0f) {
                 rotX = rotX * -0.5f + rotX * -0.2333f + 7.0f;
@@ -2804,7 +2804,7 @@ void func_150712AC(s32 arg0) {
     if (D_800D154C->camera != 0) {
         packet.field_0 = 1;
         packet.field_2 = (s16) ((func_150ADA20() % 7U) + 0xA);
-        packet.field_5 = (s8) (1 << D_800D154C->camera->unk23D);
+        packet.field_5 = (s8) (1 << D_800D154C->camera->viewIndex);
         packet.field_4 = (s8) ((func_150ADA20() % 7U) + 2);
         packet.field_6 = -1;
         func_151D8868(&packet.field_0, 0, 0xFF, 1);
@@ -2832,7 +2832,7 @@ void func_15071360(s32 arg0) {
     if (D_800D154C->camera != 0) {
         packet.field_0 = 1;
         packet.field_2 = (s16)((func_150ADA20() % 5U) + 0xF);
-        packet.field_5 = (s8)(1 << D_800D154C->camera->unk23D);
+        packet.field_5 = (s8)(1 << D_800D154C->camera->viewIndex);
         packet.field_4 = (s8)((func_150ADA20() & 3) + 3);
         packet.field_6 = -1;
         func_151D8868(&packet.field_0, 0, 0xFF, 1);
@@ -4153,7 +4153,7 @@ void func_150746F0(void) {
             if (state != NULL) {
                 camera = actor->camera;
                 if (camera != NULL && state->firstPersonView != 0) {
-                    func_1517F488(0xFF, 0, 0, 0xB4, 0x14, camera->unk23D);
+                    func_1517F488(0xFF, 0, 0, 0xB4, 0x14, camera->viewIndex);
                 }
             }
         }

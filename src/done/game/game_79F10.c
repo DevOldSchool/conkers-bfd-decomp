@@ -694,7 +694,7 @@ void func_1504CB98(struct127 *arg0) {
                 }
             } else {
                 if ((D_800CC288 & 0x4000) && (D_800BE616 == 0) && (D_800BE9F0 != 0x29)) {
-                    if ((arg0->camera != NULL) && (arg0->camera->unk2C != 0x100) && !(((Game79F10ActorState *)arg0->extension)->unk_20 & 1)) {
+                    if ((arg0->camera != NULL) && (arg0->camera->movementMode != 0x100) && !(((Game79F10ActorState *)arg0->extension)->unk_20 & 1)) {
                         ((Game79F10ActorState *)arg0->extension)->unk_21 = 0;
                         ((Game79F10ActorState *)arg0->extension)->unk_22 = 0x76;
                         if (((arg0->waterY - 60.0f) - 30.0f) < arg0->y_position) {
@@ -1076,7 +1076,7 @@ void func_1504CB98(struct127 *arg0) {
         arg0->y_velocity = 0.0f;
         arg0->gravity = 0.0f;
         arg0->unk81 = 1;
-        if ((arg0->camera != NULL) && (arg0->camera->unk2C == 0x100)) {
+        if ((arg0->camera != NULL) && (arg0->camera->movementMode == 0x100)) {
             stickY = 0.0f;
             stickX = 0;
         }
@@ -1110,7 +1110,7 @@ void func_1504CB98(struct127 *arg0) {
         arg0->moveAngle = arg0->facingAngle = arg0->targetAngle = arg0->moveAngle + ((stickX * D_800CC264) / 5);
         func_1505E650(arg0, (u16) climbAnimation, rate * 0.025f, 6.0f, 0.0f, 0.0f, 0);
     }
-    if ((((Game79F10ActorState *)arg0->extension)->unk_95 != 0) && (arg0->stunned == 0) && (arg0->camera != NULL) && (arg0->camera->unk2C != 0x100)) {
+    if ((((Game79F10ActorState *)arg0->extension)->unk_95 != 0) && (arg0->stunned == 0) && (arg0->camera != NULL) && (arg0->camera->movementMode != 0x100)) {
         s32 index;
         struct178 *point;
         f32 climb;
@@ -1420,7 +1420,7 @@ void func_1504CB98(struct127 *arg0) {
         }
         if (((Game79F10ActorState *)arg0->extension)->unk_95 != 0) {
             arg0->pitch = 0.0f;
-            if ((arg0->stunned == 0) && (arg0->camera != NULL) && (arg0->camera->unk2C != 0x100)) {
+            if ((arg0->stunned == 0) && (arg0->camera != NULL) && (arg0->camera->movementMode != 0x100)) {
                 s32 index;
                 s32 climbAnimation;
                 struct178 *point;

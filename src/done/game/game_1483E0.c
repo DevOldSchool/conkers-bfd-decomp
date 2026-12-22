@@ -554,7 +554,7 @@ void func_1511BEBC(Game1483E0Lift *arg0) {
                 if (player->unk3D4->unk6B >= 4) {
                     continue;
                 }
-                obj = player->unk3D0;
+                obj = player->actor;
                 if (obj->y_position + 40.0f < pos[1]) {
                     dy = obj->y_position + obj->collisionHalfHeight - pos[1];
                     dz = obj->z_position - pos[2];

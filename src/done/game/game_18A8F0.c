@@ -211,9 +211,9 @@ Game18A8F0Command *func_1515D914(Game18A8F0Command *gdl, s32 viewport, s32 x, s3
         pos[1] = y;
         pos[2] = z;
     } else {
-        dir[0] = D_800DBFF0[viewport].unk2BC.x - D_800DBFF0[viewport].position.x;
-        dir[1] = D_800DBFF0[viewport].unk2BC.y - D_800DBFF0[viewport].position.y;
-        dir[2] = D_800DBFF0[viewport].unk2BC.z - D_800DBFF0[viewport].position.z;
+        dir[0] = D_800DBFF0[viewport].lookAt.x - D_800DBFF0[viewport].position.x;
+        dir[1] = D_800DBFF0[viewport].lookAt.y - D_800DBFF0[viewport].position.y;
+        dir[2] = D_800DBFF0[viewport].lookAt.z - D_800DBFF0[viewport].position.z;
         len = sqrtf(dir[0] * dir[0] + dir[1] * dir[1] + dir[2] * dir[2]);
         if (len != 0.0f) {
             pos[0] = dir[0] * (1000.0f / len) + x;

@@ -64,13 +64,13 @@ void func_1511EF40(u8 *arg0) {
     if (*(s32 *)(arg0 + 0x80) == 2) {
         if (D_80082FA0 >= *(s32 *)(arg0 + 0x84)) {
             actor = &D_800DBFF0[*(s32 *)(arg0 + 0x84)];
-            if (actor->unk2C != 0x400000) {
-                func_15123934(actor, 0x400000, 0, actor->unk134, 0xA);
+            if (actor->movementMode != 0x400000) {
+                func_15123934(actor, 0x400000, 0, actor->angleOffsetPreset, 0xA);
             }
-            actor->unk2BC.x = *(s16 *)(arg0 + 0x10);
-            actor->unk2BC.y = *(s16 *)(arg0 + 0x12);
-            actor->unk2BC.z = *(s16 *)(arg0 + 0x14);
-            actor->unk2A4 = actor->unk2BC;
+            actor->lookAt.x = *(s16 *)(arg0 + 0x10);
+            actor->lookAt.y = *(s16 *)(arg0 + 0x12);
+            actor->lookAt.z = *(s16 *)(arg0 + 0x14);
+            actor->focus = actor->lookAt;
             actor->position.x = 0.0f;
             actor->position.z = 0.0f;
             actor->position.y = 300.0f;

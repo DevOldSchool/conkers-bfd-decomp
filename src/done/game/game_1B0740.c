@@ -35,7 +35,7 @@ s32 func_15183290(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s3
     arg7 *= 16;
     arg8 *= 16;
     arg9 *= 16;
-    target = D_800DBFF0[arg6].unk3D0;
+    target = D_800DBFF0[arg6].actor;
     switch (arg4) {
     case 0:
         func_15177F90(arg3, 0, 0xFE, arg0, arg1, arg2, 0, 0x7FFF, 0xFF, 1, 0);
