@@ -44,7 +44,7 @@ that other units read beyond it stay `extern`.
 | `game_48B10` | `0x80084040`-`0x80084060` | 20 | five colour-ramp pointers into its `.rodata` |
 | `game_48FD0` | `0x80084060`-`0x80084070` | 9 (12) | `u8[4]` `{0, 1, 2, 3}` and two flag bytes |
 | `game_49D30` (partial) | `0x80084070`-`0x80084100` | 144 | two `s8` load keys, eight ROM-range records and two zero words |
-| `game_50D80` (partial) | `0x80084110`-`0x80084160` | 74 (76) | two RGB colours and five aggregates copied into frames |
+| `game_50D80` (partial) | `0x80084110`-`0x80084160` | 74 (76) | two RGB colours, four local initializers of `func_1502460C` and one of `func_150265CC` |
 | `game_58F80` | `0x80084160`-`0x800841C0` | 88 | two display lists |
 | `game_5D2C0` (partial) | `0x800841C0`-`0x80084230` | 100 | 25-entry node callback table |
 | `game_63A20` (partial) | `0x80084350`-`0x80084380` | 48 | one display list |
@@ -865,8 +865,10 @@ which ends at `0x8008415A`, and `game_58F80`'s first referenced address is
 reaches back to `0x80084118` and starts at or before `0x80084110`, the nearest
 boundary, where the extent is placed. The two RGB triples at `0x80084110` are
 read by `func_15029BB8` and by `game_49D30`'s `func_1501DAAC`, which keeps its
-`extern`. The aggregates are file-scope definitions until the two functions are
-matched.
+`extern`. In round-45 `func_1502460C` matched with the first four aggregates as
+initialized locals; the compiler emits them right after `D_80084110` in order of
+use, with the same bytes at the same addresses. `func_150265CC` then matched with
+`0x80084148` as its initialized local `colours`, which the compiler emits after them.
 `game_58F80` is bounded: its display lists at `0x80084160` (six commands) and
 `0x80084190` (five commands, end at `0x800841B0`) follow `game_50D80`'s last
 object, and `game_5D2C0`'s first referenced address is `0x800841C0`.

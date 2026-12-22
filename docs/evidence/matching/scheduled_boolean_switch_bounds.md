@@ -71,3 +71,25 @@ functions, ROM words) keeps all 110 previously accepted results byte-identical
 (same table offsets, bounds and targets). It admits four more: `func_150DBD70`
 (6), `func_1511B07C` (8), `func_15146970` (9) and `func_1514CA80` (187, 54, 19,
 10).
+
+### Longer runs between the guard and the branch
+
+A branch six to thirteen words after its guard is accepted only when every word
+between them is local initialisation (`func_15036F34`: `li`, `move rd,zero`,
+`sw zero,off(sp)`, `mov.s`), an `addiu`/`ori` into a register other than the
+index, the guard result, `zero` or `sp` (`func_150403C8`), or an unrelated
+`addu`.
+
+`func_150169A0` needs the `addu`. Its second switch checks `sltiu at,v0,0x29`
+at `0x15016BBC`, computes `addu t6,t9,v1` at `0x15016BC0`, and branches with
+`beqz at` at `0x15016BE4`; the delay slot stores through `t6`. The `addu` must
+have a zero shift field, and its destination must not be `zero`, `sp` or any
+register the switch uses: the index, the guard result, the scaled index, the
+table address registers or the loaded target. Other register arithmetic, an
+`addu` in the delay slot and an `addu` in a window of four words or fewer are
+still rejected.
+
+A comparison of the old and new recognizer over the ROM words of all 131 US
+game and debugger functions with a `lui`/`addu`/`lw`/`jr` dispatch keeps the
+130 previously accepted results identical (table offsets, bounds and targets)
+and admits only `func_150169A0` (38 and 41 cases).

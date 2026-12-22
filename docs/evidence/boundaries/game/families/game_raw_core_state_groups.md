@@ -66,6 +66,35 @@ pattern, or used as evidence of this boundary. Its original file ownership is
 weaker than the connected processor core. The working extent retains it
 without changing any instruction or claiming a matched implementation.
 
+#### Raised `-Olimit` (`func_1502460C`, `func_150265CC`)
+
+The unit carries `/* CONKER_COMPILE_WITH: -Olimit 2000 */` (maintainer ruling 2026-12-22). The
+evidence differs from the other two units with the directive: the limit is hit in `as1`, not in
+`uopt`, so the compiler prints no warning at the default limit.
+
+These figures are for the matched C of both functions, with `cfe`, `uopt`, `ugen` and `as1` run
+separately on the unit:
+
+- `uopt` optimises both functions at the pinned flags (default `-Olimit 1000`). It accepts
+  `func_1502460C` from 659 and `func_150265CC` from 705; one below, it warns and leaves the function
+  unoptimised. With the default, 1000 and 2000 its output, and the `ugen` output made from it, is
+  byte-identical.
+- `as1` has its own, lower default. Given that `ugen` output, it writes the same object with no
+  `-Olimit` as with any limit from 192 to 520. The object changes at 521, only in `func_1502460C`,
+  and at 613, only in `func_150265CC`. Every limit from 1 to 1100 was tried, then 1500, 2000, 5000
+  and 10000; nothing changes above 613.
+- Below its threshold `as1` stops filling delay slots across blocks. The ROM's `func_1502460C` has
+  those fills: for example the `bnel` that ends the opening kind tests carries the first load of its
+  target, `lb a1,0(s2)`, in its delay slot, where the object built at the default limit has a plain `bne`.
+
+| Function | Default limit | `-Olimit 2000` |
+| --- | ---: | ---: |
+| `func_1502460C` (matched C) | `CURRENT (32320)` | `CURRENT (0)` |
+| `func_150265CC` (matched C) | `CURRENT (83966)` | `CURRENT (0)` |
+
+- The unit's nine other functions are identical with and without the directive; only the two large
+  ones change (`./conker probe <function> --unit` on a copy without the directive).
+
 ### `game_58F80.c`
 
 The opening `1502BAD0` traverses the object pool rooted at `800CC2D0` and

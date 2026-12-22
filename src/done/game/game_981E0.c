@@ -1592,7 +1592,7 @@ void func_1506DE04(void) {
     }
 }
 void func_1516F1C0(s32, s32, u8, s32);
-void func_1516F2F8(u8, s32, s32, s32, u8, s32);
+void func_1516F2F8(s32, s32, s32, s32, u8, s32);
 void func_151875E0(f32, f32, f32, s32, s32, s32, f32, f32);
 void func_150AFDB0(void);
 void func_150AFE64(s32);
