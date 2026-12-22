@@ -13,7 +13,7 @@ Each accepted range has 16-byte-aligned endpoints, exact owned-ROM words, comple
 - `src/game/game_147C70.c`, `0x11A7C0:0x11AF30`: table word `80088E28` selects `1511A838`, which calls local helper `1511A7C0` at `0x11AB70`.
 - `src/game/game_197C20.c`, `0x16A770:0x16AA70`: `1516A7B0` calls the preceding local helper `1516A770` at `0x16A8EC`.
 - `src/game/game_19EAB0.c`, `0x171600:0x1718F0`: `15171600` calls its sole local companion `151717FC` four times at `0x1716A0`, `0x171708`, `0x171778`, and `0x1717E4`.
-- `src/game/game_1D3420.c`, `0x1A5F70:0x1A6350`: table word `8008A988` selects `151A5F70`, which calls local `151A6068` at `0x1A6038`.
+- `src/game/game_1D3420.c`, `0x1A5F70:0x1A6350`: table word `8008A988` selects `151A5F70`, which calls local `151A6068` at `0x1A6038`. Later evidence shows this range is the middle of a larger object, so it is no longer a separate unit: it is part of `src/game/game_1D2B10.c`, `0x1A5660:0x1A6600` ([merge evidence](game_raw_pointer_selected_segments_extended.md#merged-object-at-0x1a56600x1a6600)).
 - `src/game/game_1FC0C0.c`, `0x1CEC10:0x1CF120`: table word `8008A278` selects `151CEC54`, which calls local helper `151CEC10` at `0x1CECD8`.
 
 The neighboring proposed subranges at `0x84D70`, `0x85710`, `0xFE860`, `0x18BA90`, and `0x18D1C0` remain unregistered. Although each contains local call edges, one or more intervening members are not connected by that evidence. Adjacency alone is insufficient.
@@ -133,6 +133,8 @@ ects: 2 correlations, 2 strong.
 | `func_151717FC` | `0xf4` |
 
 ### `src/game/game_1D3420.c`
+
+Merged into `src/game/game_1D2B10.c`; the range below is not an object boundary.
 
 Range `0x1a5f70:0x1a6350`; 2 entries, 992 bytes.
 SHA-1: `19dd39ebf09287196cdf8eac2ed2c99735816638`.
