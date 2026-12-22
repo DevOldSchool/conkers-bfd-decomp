@@ -8,19 +8,14 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_reconciled_empty_stub_splits.md
  *
  * TODO: Implement these source-unit functions:
- * - func_151DDC20
- * - func_151DE8F0
- * - func_151DF574
- * - func_151E3344
- * - func_151E565C
  * - func_151E6C1C
  *
  * Unmatched members use generated GLOBAL_ASM placeholders below.
  */
 
 typedef struct Game20B0D0Menu {
-    u8 unk00[0x3F];
-    u8 mode;
+    u8 unk_00[0x3F];
+    s8 unk_3F;
 } Game20B0D0Menu;
 
 void func_10022D10(void *, s32);
@@ -43,7 +38,7 @@ extern s8 D_8008FD98;
 extern s8 D_8008FD9C;
 extern s8 D_8008FDA8;
 extern u8 D_8008FDB8;
-extern u8 D_8008FDCD;
+extern s16 D_8008FDCC;
 extern u8 *D_8008FDD4;
 extern s8 D_8008FE2C;
 extern s8 D_8008FEEC;
@@ -66,7 +61,7 @@ extern s32 D_800BE9F0;
 extern s32 D_800BEA08;
 extern u8 D_800BEAC0;
 extern u8 D_800BEAC1;
-extern s8 D_800BEAC3;
+extern u8 D_800BEAC3;
 extern u8 D_800C35E8;
 extern u8 D_800C35EA;
 extern u8 D_800C3683;
@@ -82,27 +77,26 @@ extern s16 D_800E0B9A;
 extern s8 D_800E0BE3;
 
 /* This unit's .data runs from 0x8008FEF0 to 0x8008FFC0. game_unit_data.md records
- * the evidence. Most of it is defined just before the functions that use it.
- * func_151DDC20 needs D_8008FEF4 as a function-scope static, so move it there when
- * that function is matched. */
+ * the evidence. Most of it is defined just before the functions that use it. */
 s8 D_8008FEF0 = 0;
-s8 D_8008FEF4 = 0;
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_151DDC20 CURRENT (9578) */
 void func_151DDC20(void) {
+    static s8 D_8008FEF4 = 0;
     s8 stickX;
     s8 stickY;
     u8 blocked;
     u8 single;
-    s32 choice;
+    s32 i;
     s32 offset;
     s32 count;
     s32 sound;
-    s32 i;
     s32 y;
+    OSContPad *pad;
     s32 seconds;
     s32 x;
     u32 buf[8];
+    s32 addr;
+    u8 player;
 
     D_800E0B96 = 0;
     sound = 0;
@@ -111,19 +105,19 @@ void func_151DDC20(void) {
     if (D_800BE9F0 == 0x22) {
         single = 1;
     }
-    if (D_800C35EA != 1 || D_800BE9F0 != 0x18 || D_800C35E8 != 1) {
+    if ((D_800C35EA != 1) || (D_800BE9F0 != 0x18) || (D_800C35E8 != 1)) {
         if (func_1517EFDC() != 0) {
             blocked = 1;
         }
     }
-    if (D_800C35EA == 1 && D_800C3683 != 0) {
+    if ((D_800C35EA == 1) && (D_800C3683 != 0)) {
         blocked = 1;
     }
     if (D_8008FEEC > 0) {
         D_8008FEEC--;
     }
-    if (D_800BEAC0 == 0 && D_800BEAC1 == 0 && !blocked && D_8008FEEC == 0) {
-        for (i = 0; i <= D_80082FA0 && D_800BEAC1 == 0; i++) {
+    if ((D_800BEAC0 == 0) && (D_800BEAC1 == 0) && (blocked == 0) && (D_8008FEEC == 0)) {
+        for (i = 0; (D_80082FA0 >= i) && (D_800BEAC1 == 0); i++) {
             if ((D_800BE930[i] & 0x1000) && !(D_800D18A0 & (1 << i))) {
                 D_800BEAC1 = 1;
                 D_800BEAC3 = 1;
@@ -134,18 +128,17 @@ void func_151DDC20(void) {
             }
         }
     }
-    if (D_800BEAC0 == 0 && D_800D2E48 != 0xC7) {
+    if ((D_800BEAC0 == 0) && (D_800D2E48 != 0xC7)) {
         D_800E0A99 += D_800BE9E4;
         if (D_800E0A99 >= 60) {
             D_800E0A99 -= 60;
             D_800BE3E8++;
         }
     }
-    if (D_800BE616 != 0 && D_800BEAC1 == 0 && D_800E0BE3 >= 3) {
+    if ((D_800BE616 != 0) && (D_800BEAC1 == 0) && (D_800E0BE3 >= 3)) {
         x = 0xC6;
-        if (D_80082FA0 > 0) {
-            x = 0x64;
-        }
+        // One source line: the ROM schedules 0x151DDE84 before the branch at 0x151DDE90; split over lines it scores 120.
+        if (D_80082FA0 > 0) { x = 0x64; }
         if (D_8008FD78 > 0) {
             D_8008FD78 -= D_800BEA08;
         } else {
@@ -168,14 +161,19 @@ void func_151DDC20(void) {
             offset = 5;
             count = 2;
         }
-        D_800E0B9A = D_800BE930[D_800E0A98];
+        player = D_800E0A98;
+        D_800E0B9A = D_800BE930[player];
         if (D_8008FEEC != 0) {
             D_800E0B9A = 0;
         }
-        stickX = D_800BE918[D_800E0A98].stick_x;
-        stickY = D_800BE918[D_800E0A98].stick_y;
+        // RULE-EXCEPTION: unneeded pointer local (maintainer ruling 2026-12-22, MATCH-PENDING): the ROM shows
+        // only its size, an untouched home at 0x7C-0x83(sp) between seconds (0x78) and sound (0x84) in the 0x98 frame.
+        // An unused declaration also scores 0; without it the frame is 0x90 and the score 303.
+        pad = &D_800BE918[player];
+        stickX = pad->stick_x;
+        stickY = pad->stick_y;
         if (D_8008FE2C < count) {
-            if ((D_8008FEF4 < 31 && stickX >= 31) || (D_8008FEF4 >= -30 && stickX < -30)) {
+            if (((D_8008FEF4 < 0x1F) && (stickX >= 0x1F)) || ((D_8008FEF4 >= -0x1E) && (stickX < -0x1E))) {
                 if (D_8008FE2C == 2) {
                     D_8008FE2C = 0;
                 } else {
@@ -183,8 +181,8 @@ void func_151DDC20(void) {
                 }
                 sound = 0x62D;
             }
-            if (D_8008FE2C != 0 && count == 3 &&
-                ((D_800E0A85 >= -30 && stickY < -30) || (D_800E0A85 < 31 && stickY >= 31))) {
+            if ((D_8008FE2C != 0) && (count == 3) &&
+                (((D_800E0A85 >= -0x1E) && (stickY < -0x1E)) || ((D_800E0A85 < 0x1F) && (stickY >= 0x1F)))) {
                 sound = 0x62D;
                 if (D_8008FE2C == 2) {
                     D_8008FE2C = 1;
@@ -192,46 +190,51 @@ void func_151DDC20(void) {
                     D_8008FE2C = 2;
                 }
             }
-        } else if ((D_8008FEF4 >= -30 && stickX < -30) || (D_8008FEF4 < 31 && stickX >= 31)) {
+        } else if (((D_8008FEF4 >= -0x1E) && (stickX < -0x1E)) || ((D_8008FEF4 < 0x1F) && (stickX >= 0x1F))) {
             D_8008FD98 = 1 - D_8008FD98;
             sound = 0x62D;
         }
         D_8008FEF4 = stickX;
         D_800E0A85 = stickY;
-        func_1504332C(0xFF, 0xFF, 0xFF, D_8008FDCD);
-        if (single) {
-            y = offset + 0x73;
+        func_1504332C(0xFF, 0xFF, 0xFF, D_8008FDCC);
+        y = offset + 0x73;
+        // RULE-EXCEPTION: mask without effect on a u8 (maintainer ruling 2026-12-22, MATCH-PENDING): the ROM has
+        // no andi; the lbu at 0x151DE188 takes $t9 instead of $t7, so one more temporary was used before it.
+        // The mask value is a guess (0x1FF and 0xFFFF also score 0); without it 760.
+        if (single & 0xFF) {
             D_8008FE2C = 0;
-            func_15042D94(0x94, y, 1, D_800AB7DC, 13);
+            func_15042D94(0x94, y, 1, D_800AB7DC, 0xD);
         } else {
-            y = offset + 0x73;
-            func_15042D94(0x94, y, 1, D_800AB7E0, 26);
+            func_15042D94(0x94, y, 1, D_800AB7E0, 0x1A);
             if (D_8008FE2C < count) {
-                func_15042D94(0xD5, y, 1, D_800AB7E4, (D_8008FE2C == 0) + 12);
+                func_15042D94(0xD5, y, 1, D_800AB7E4, (D_8008FE2C == 0) + 0xC);
             }
             func_150432FC(0x94, offset + 0x55);
             if (count == D_8008FE2C) {
-                func_15042E3C(D_800AB7E8, 50);
+                func_15042E3C(D_800AB7E8, 0x32);
             } else if (count < D_8008FE2C) {
-                func_15042E3C(D_800AB7EC, 51);
+                func_15042E3C(D_800AB7EC, 0x33);
             }
         }
         func_150432FC(0x53, y);
         if (D_8008FE2C < count) {
             if (!single) {
-                choice = 1;
+                // RULE-EXCEPTION: variable reuse (maintainer ruling 2026-12-22, MATCH-PENDING): i holds the
+                // pad index, then the menu row; the ROM keeps the row in $v0 with the loop counter's home 0x90(sp)
+                // (sw 0x151DE324, lw 0x151DE348). A separate local takes $s0 and scores 535.
+                i = 1;
                 if (count == 3) {
                     func_150432FC(0x53, offset + 0x63);
                     func_15042E3C(D_800AB7F0, (D_8008FE2C == 1) + 0x21);
-                    choice = 2;
+                    i = 2;
                     func_150432FC(0x53, offset + 0x82);
                 }
-                func_15042E3C(D_800AB7F4, (choice == D_8008FE2C) + 0xE);
+                func_15042E3C(D_800AB7F4, (i == D_8008FE2C) + 0xE);
             }
             if (D_800E0B9A & 0x1000) {
                 D_8008FEF0 = 5;
                 D_8008FEEC = 10;
-            } else if (D_8008FE2C == 0 || (D_800E0B9A & 0x4000)) {
+            } else if ((D_8008FE2C == 0) || (D_800E0B9A & 0x4000)) {
                 if (D_800E0B9A & 0xC000) {
                     D_8008FEF0 = 5;
                     D_8008FEEC = 10;
@@ -253,7 +256,7 @@ void func_151DDC20(void) {
                     D_800E0A88 = func_151DDBA0;
                     D_8008FD74 = 8;
                     if (D_800BE616 != 0) {
-                        ((Game20B0D0Menu *)D_8008FDD4)->mode = 4;
+                        ((Game20B0D0Menu *)D_8008FDD4)->unk_3F = 4;
                         if (count == D_8008FE2C) {
                             D_8008FD9C = 1;
                             D_800E0A88 = func_151E2834;
@@ -264,10 +267,8 @@ void func_151DDC20(void) {
                     D_8008FE2C = 0;
                     D_80087270[0] = 0;
                 } else {
-                    s32 addr;
-                    u32 *p;
+                    u32 *p = buf;
 
-                    p = buf;
                     while ((u32)p & 0xF) {
                         p++;
                     }
@@ -278,11 +279,8 @@ void func_151DDC20(void) {
                     func_10022D10(p, 0x10);
                     p[0] -= 0x3E0EF0F0;
                     p[1] -= 0x3E0EF0F0;
-                    if (p[0] != 0x3050A14A || p[1] != 0xBCFCF506) {
-                        s32 rom;
-
-                        rom = func_150ADA20();
-                        func_10024920(&D_800388E0, 0, 0, rom & 0xFFFF,
+                    if ((p[0] != 0x3050A14A) || (p[1] != 0xBCFCF506)) {
+                        func_10024920(&D_800388E0, 0, 0, func_150ADA20() & 0xFFFF,
                                       (void *)((func_150ADA20() & 0xFFFFE) + 0x80300000), 0x100, &D_80038908);
                         func_10023440(&D_80038908, NULL, 1);
                     }
@@ -298,8 +296,6 @@ void func_151DDC20(void) {
         }
     }
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_151DDC20 */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_20B0D0/func_151DDC20.s")
 void func_151DE6CC(void) {
 
 }
@@ -489,22 +485,18 @@ extern u8 **D_800E0BD8;
 extern s8 D_800E0C00[];
 
 s8 D_8008FEF8 = 0;
-/* func_151DE8F0 needs this as a function-scope static: move it there when matched. */
-s16 D_8008FEFC = 0xF0;
 
 #define MENU ((Game20BDA0Menu *)D_8008FDD4)
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_151DE8F0 CURRENT (6660) */
 void func_151DE8F0(void) {
+    static s16 D_8008FEFC = 0xF0;
     s32 i;
     s32 j;
-    s32 alpha;
-    s32 value;
-    OSContPad *pad;
-    u16 *held;
 
     if (D_8008FDA4 < 5) {
-        if (D_8008FDA4 == 0) {
+        s32 state = D_8008FDA4;
+
+        if (state == 0) {
             func_151EDF4C();
             func_15007778();
             func_151E7DC0();
@@ -516,9 +508,15 @@ void func_151DE8F0(void) {
             func_15007684();
         }
         D_8008FDA4++;
-    } else if (D_8008FE30 == 0) {
+        // RULE-EXCEPTION: goto (maintainer ruling 2026-12-22, MATCH-PENDING): the ROM jumps from here past the
+        // D_8008FE30 test (b at 0x151DE974) and leaves the delay slot of the branch at 0x151DE904 empty.
+        // Without it (else if) that slot is filled and the score is 1575.
+        goto loaded;
+    }
+    if (D_8008FE30 == 0) {
         func_1500764C();
     }
+loaded:
     if (D_8008FD80 != 0) {
         D_800DBFF0->unk_2C = 0x80000;
         func_1501D348(D_800BE9F0, 1, 0, 0, 0);
@@ -526,58 +524,59 @@ void func_151DE8F0(void) {
         return;
     }
     if (D_8008FD70 != 0) {
-        for (i = D_8008FD70; i < 0x10 - D_8008FD70; i++) {
-            j = i + D_8008FD70;
-            D_8008FE44[i] = D_8008FE44[j];
-            D_800E0C00[i] = D_800E0C00[j];
+        for (j = D_8008FD70; j < 16 - D_8008FD70; j++) {
+            i = j + D_8008FD70;
+            D_8008FE44[j] = D_8008FE44[i];
+            D_800E0C00[j] = D_800E0C00[i];
         }
         D_8008FD70 = 0;
     }
     if (D_8008FDA4 >= 5) {
         func_151E530C();
     }
+    // The ROM ends this loop on equality (li $at, 4 at 0x151DED9C, then bne); i < 4 gives slti and scores 430.
     for (i = 0; i != 4; i++) {
+        s32 mask = 1 << i;
+
         MENU->playerButtons[i] = 0;
         if (D_800E0B96 == 0) {
-            pad = &D_800BE918[i];
-            held = &D_800BE930[i];
-            if (MENU->stickY[i] >= -0x31 && pad->stick_y < -0x31) {
+            if (MENU->stickY[i] >= -0x31 && D_800BE918[i].stick_y < -0x31) {
                 MENU->playerButtons[i] |= 2;
             }
-            if (MENU->stickY[i] < 0x32 && pad->stick_y >= 0x32) {
+            if (MENU->stickY[i] < 0x32 && D_800BE918[i].stick_y >= 0x32) {
                 MENU->playerButtons[i] |= 1;
             }
-            if (MENU->stickX[i] >= -0x31 && pad->stick_x < -0x31) {
+            if (MENU->stickX[i] >= -0x31 && D_800BE918[i].stick_x < -0x31) {
                 MENU->playerButtons[i] |= 4;
             }
-            if (MENU->stickX[i] < 0x32 && pad->stick_x >= 0x32) {
+            if (MENU->stickX[i] < 0x32 && D_800BE918[i].stick_x >= 0x32) {
                 MENU->playerButtons[i] |= 8;
             }
-            if (*held & 0x1000) {
+            if (D_800BE930[i] & 0x1000) {
                 MENU->playerButtons[i] |= 0x10;
             }
-            if (*held & 0x8000) {
+            if (D_800BE930[i] & 0x8000) {
                 MENU->playerButtons[i] |= 0x10;
             }
-            if (*held & 0x4000) {
+            if (D_800BE930[i] & 0x4000) {
                 MENU->playerButtons[i] |= 0x20;
             }
-            if (*held & 2) {
+            if (D_800BE930[i] & 2) {
                 MENU->playerButtons[i] |= 0x40;
             }
-            if (*held & 1) {
+            if (D_800BE930[i] & 1) {
                 MENU->playerButtons[i] |= 0x80;
             }
-            MENU->stickY[i] = pad->stick_y;
-            MENU->stickX[i] = pad->stick_x;
+            MENU->stickY[i] = D_800BE918[i].stick_y;
+            MENU->stickX[i] = D_800BE918[i].stick_x;
         } else {
             MENU->stickX[i] = 0;
             MENU->stickY[i] = 0;
         }
         if (MENU->stickX[i] >= -0x31 && MENU->stickX[i] < 0x32) {
             MENU->holdX[i] = 0;
-            D_8008FDDC = D_8008FDDC & ~(1 << i);
-        } else if (!(D_8008FDDC & (1 << i))) {
+            D_8008FDDC &= ~mask;
+        } else if (!(D_8008FDDC & mask)) {
             MENU->holdX[i] += D_800BE9E4;
             if (MENU->holdX[i] >= 0x33) {
                 MENU->holdX[i] = 0x28;
@@ -604,6 +603,8 @@ void func_151DE8F0(void) {
         if (D_8008FEFC > 0) {
             D_8008FEFC -= D_800BE9E4;
             if (D_8008FEFC >= 0x3D) {
+                s32 alpha;
+
                 if (D_8008FEFC >= 0xB5) {
                     alpha = 0xFF - ((D_8008FEFC - 0xB4) << 3);
                     if (alpha < 0) {
@@ -629,14 +630,21 @@ void func_151DE8F0(void) {
         func_1000E7A0(4, MENU->mode);
         if (D_8008FDD4 != NULL && D_8008FDA4 >= 5) {
             MENU->unk_40 = MENU->unk_3F;
-            value = (MENU->fade - 0.5f) * 512.0f;
-            if (value < 0) {
-                value = 0;
-            } else if (value >= 0x100) {
-                value = 0xFF;
+            {
+                s32 value;
+
+                value = (MENU->fade - 0.5f) * 512.0f;
+                if (value < 0) {
+                    value = 0;
+                } else if (value >= 0x100) {
+                    value = 0xFF;
+                }
+                D_800E0A94 = value;
             }
-            D_800E0A94 = value;
-            if (MENU->fade >= 0.5f) {
+            // RULE-EXCEPTION: second spelling of 0.5f (maintainer ruling 2026-12-22, MATCH-PENDING): the ROM loads the
+            // constant again (lui 0x3F00 at 0x151DEFAC) after its use at 0x151DEF58; the source spelling is a guess.
+            // Without it (0.5f in both places) one register holds it and the score is 880.
+            if (MENU->fade >= .5f) {
                 if (MENU->fade < 1.0f) {
                     MENU->buttons &= 0xFFEF;
                 }
@@ -663,7 +671,7 @@ void func_151DE8F0(void) {
                         break;
                     case 1:
                         D_8008FDA8 = -1;
-                        switch ((u8)MENU->unk_3F) {
+                        switch (MENU->unk_3F) {
                             case 0:
                                 func_151E0424();
                                 break;
@@ -708,8 +716,6 @@ void func_151DE8F0(void) {
         }
     }
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_151DE8F0 */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_20B0D0/func_151DE8F0.s")
 typedef struct GameDF1BCActor {
     u8 pad0[0x1FF];
     u8 active;
@@ -740,7 +746,7 @@ extern u8 D_800E0A94, D_800E0A97;
 extern s8 D_800E0BE9;
 extern s32 D_800E9D00;
 extern u8 *D_8008FDD4;
-void func_151E3344(s32, s32, s32, s32, s32);
+void func_151E3344(s32, s32, s32, u8, s8);
 extern s32 D_800BE9E4;
 extern u8 D_800E0A95;
 extern s8 D_800E0A96;
@@ -813,10 +819,6 @@ void func_151DF1BC(void) {
         if (D_800E9D00 & 0x800000) D_800BE9EC = 2;
     }
 }
-typedef struct Game20BDA0Input {
-    u8 pad0[0x20];
-    u16 buttons;
-} Game20BDA0Input;
 void func_10010F30(s32, s32, s32, s32, s32);
 u8 func_1509CF28(s32, s32 *);
 void func_1509D054(void);
@@ -832,50 +834,47 @@ extern void (*D_800E0A88)(void);
 extern u8 D_800E0B94;
 extern s32 D_800E9D00;
 
+/* Page and selected entry; func_151E30C4 reads both. */
 s8 D_8008FF00 = 0;
 u8 D_8008FF04 = 0;
-/* func_151DF574 needs the rest as function-scope statics: move them there when matched. */
-u8 D_8008FF08[9][3] = {
-    { 0xD0, 0x3A, 0xFF }, { 0x70, 0xB0, 0x31 }, { 0xFF, 0x29, 0x16 },
-    { 0xFF, 0xD9, 0x00 }, { 0xD1, 0x64, 0x00 }, { 0xFF, 0x80, 0x00 },
-    { 0x98, 0x83, 0x95 }, { 0x29, 0xA6, 0x60 }, { 0xFF, 0xD9, 0x00 },
-};
-s8 D_8008FF24 = 0;
-s8 D_8008FF28 = -1;
-s8 D_8008FF2C = 1;
-u8 D_8008FF30 = 0;
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_151DF574 CURRENT (18592) */
 void func_151DF574(void) {
-    s32 bit;
-    s32 again;
+    s32 pulse;
+    s32 retry;
     s32 i;
     s32 j;
-    s32 page;
-    s32 first;
     s32 mask;
     s32 count;
+    s32 firstName;
     s32 alpha;
-    s32 level;
     s32 y;
     s32 height;
-    s32 wrap;
-    s32 found;
+    s32 glow;
+    s32 opacity;
+    s32 colorIndex;
+    s32 red;
     s32 sound;
     s8 previous;
-    s32 glow;
-    s32 pulse;
-    s32 bright;
+    s8 row;
+    u8 loaded;
+    s32 green;
+    s32 blue;
     s32 fade;
     s8 list[24];
-    s32 opacity;
-    s32 rows;
+    static u8 D_8008FF08[27] = {
+        0xD0, 0x3A, 0xFF, 0x70, 0xB0, 0x31, 0xFF, 0x29, 0x16, 0xFF, 0xD9, 0x00, 0xD1, 0x64,
+        0x00, 0xFF, 0x80, 0x00, 0x98, 0x83, 0x95, 0x29, 0xA6, 0x60, 0xFF, 0xD9, 0x00,
+    };
+    static s8 D_8008FF24 = 0;
+    static s8 D_8008FF28 = -1;
+    static s8 D_8008FF2C = 1;
+    static u8 D_8008FF30 = 0;
 
     sound = 0;
     fade = D_800E0A94;
     do {
         previous = D_8008FF00;
-        again = 0;
+        retry = 0;
         if (D_800E0A96 == 1) {
             D_8008FF00--;
             if (D_8008FF00 < 0) {
@@ -890,42 +889,39 @@ void func_151DF574(void) {
             D_8008FF2C = 1;
         }
         do {
-            page = D_8008FF00;
-            first = 1;
-            mask = 0;
-            count = 0;
-            for (i = 0; i < page; i++) {
-                first += D_800AB804[i];
+            firstName = 1;
+            for (i = 0, mask = 0, count = 0; i < D_8008FF00; i++) {
+                firstName += D_800AB804[i];
             }
             if (D_800E9D00 & 0x8000) {
                 mask = -1;
             }
-            if (page == 8 && (D_800E9D00 & 2)) {
+            if (D_8008FF00 == 8 && (D_800E9D00 & 2)) {
                 mask |= 1;
             }
-            if (page == 7 && (D_800E9D00 & 4)) {
+            if (D_8008FF00 == 7 && (D_800E9D00 & 4)) {
                 mask |= 1;
             }
-            if (page == 6 && (D_800E9D00 & 0x1000)) {
+            if (D_8008FF00 == 6 && (D_800E9D00 & 0x1000)) {
                 mask |= 1;
             }
-            if (page == 5 && (D_800E9D00 & 0x4000)) {
+            if (D_8008FF00 == 5 && (D_800E9D00 & 0x4000)) {
                 mask |= 1;
             }
-            if (page == 4 && (D_800E9D00 & 0x01000000)) {
+            if (D_8008FF00 == 4 && (D_800E9D00 & 0x1000000)) {
                 mask |= 1;
             }
-            if (page == 3 && (D_800E9D00 & 0x02000000)) {
+            if (D_8008FF00 == 3 && (D_800E9D00 & 0x2000000)) {
                 mask |= 1;
             }
-            if (page == 2 && (D_800E9D00 & 0x04000000)) {
+            if (D_8008FF00 == 2 && (D_800E9D00 & 0x4000000)) {
                 mask |= 1;
             }
-            found = func_1509CF28(page, &i);
+            loaded = func_1509CF28(D_8008FF00, &i);
             if (D_8008FF00 == 0) {
                 mask |= 1;
             }
-            if (found != 0) {
+            if (loaded != 0) {
                 for (i = 0; i < D_800AB804[D_8008FF00] - 1; i++) {
                     if (func_1509D08C(D_8008FF00, i, &j, NULL) != 0) {
                         mask |= 1 << i;
@@ -960,28 +956,27 @@ void func_151DF574(void) {
                 D_800E0A96 += 2;
                 D_8008FF00 = previous;
             }
-            again = 1;
+            retry = 1;
         }
-    } while (again);
+    } while (retry != 0);
     if (D_800E0A96 > 0) {
         alpha = D_800E0A95 - (D_800BE9E4 << 5);
         if (alpha <= 0) {
             alpha = 0;
             if (D_800E0A96 == 3) {
-                D_800E0A96 = -1;
                 D_8008FF00--;
                 if (D_8008FF00 < 0) {
                     D_8008FF00 = 8;
                 }
                 D_8008FF2C = -1;
             } else {
-                D_800E0A96 = -1;
                 D_8008FF00++;
                 if (D_8008FF00 >= 9) {
                     D_8008FF00 = 0;
                 }
                 D_8008FF2C = 1;
             }
+            D_800E0A96 = -1;
         }
     } else {
         alpha = D_800E0A95 + (D_800BE9E4 << 5);
@@ -990,9 +985,9 @@ void func_151DF574(void) {
         }
     }
     D_800E0A95 = alpha;
-    level = (alpha * fade) >> 8;
-    if (level >= 0xFE) {
-        level = 0xFF;
+    alpha = (alpha * fade) >> 8;
+    if (alpha >= 0xFE) {
+        alpha = 0xFF;
     }
     if (D_8008FF24 > 0) {
         D_8008FF24 -= 2;
@@ -1003,13 +998,13 @@ void func_151DF574(void) {
         if (D_800BE91B < -0x31) {
             D_8008FF28 = D_8008FDB0;
             D_8008FDB0++;
-            D_8008FF24 = -0xA;
+            D_8008FF24 = -10;
             sound = 0x4FF;
         } else if (D_800BE91B >= 0x32) {
             D_8008FF28 = D_8008FDB0;
             D_8008FDB0--;
+            D_8008FF24 = 10;
             sound = 0x4FF;
-            D_8008FF24 = 0xA;
         }
     }
     if (D_8008FDB0 < 0) {
@@ -1022,56 +1017,59 @@ void func_151DF574(void) {
         D_8008FF24 = 0;
         sound = 0;
     }
-    func_1504332C(0xFF, 0xFF, 0xFF, level);
+    func_1504332C(0xFF, 0xFF, 0xFF, alpha);
     func_15042D94(0x94, 0x4D, 0x81, D_800AB810, D_8008FF00 + 0x42);
-    for (i = 0, bit = 0; i < count; i++, bit++) {
-        while (!((1 << bit) & mask)) {
-            bit++;
+    j = 0;
+    for (i = 0; i < count; i++) {
+        while (!((1 << j) & mask)) {
+            j++;
         }
-        list[i] = bit;
+        list[i] = j++;
     }
-    func_1504332C(0xFF, 0, 0, level);
-    wrap = -1;
+    /* The ROM adds the page twice (addu at 0x151DFB60 and 0x151DFB70); `* 3` compiles to a shift. */
+    colorIndex = D_8008FF00 + D_8008FF00 + D_8008FF00;
+    func_1504332C(0xFF, 0, 0, alpha);
     if (count < 6) {
         y = 0x2F;
-        height = count * 0xB;
+        height = count * 11;
     } else {
-        y = 0x45 - D_8008FDB0 * 0xB - D_8008FF24;
+        y = 0x45 - D_8008FDB0 * 11 - D_8008FF24;
         height = 0x37;
         if (y >= 0x30) {
             y = 0x2F;
         }
     }
-    rows = count + 3;
-    for (j = -3, i = count - 3; j < rows; j++) {
-        pulse = D_8008FF24 * 0xC;
-        if (pulse < 0) {
-            pulse = -pulse;
+    row = -1;
+    i = count - 3;
+    for (j = -3; j < count + 3; j++) {
+        glow = D_8008FF24 * 12;
+        if (glow < 0) {
+            glow = -glow;
         }
         if (i == D_8008FDB0) {
-            bright = 0xFF - pulse;
-            if (bright == 0xFF) {
-                glow = (D_8008FF30 * 2) & 0x7F;
-                if (glow >= 0x40) {
-                    glow = 0x7F - glow;
+            glow = 0xFF - glow;
+            if (glow == 0xFF) {
+                pulse = (D_8008FF30 * 2) & 0x7F;
+                if (pulse >= 0x40) {
+                    pulse = 0x7F - pulse;
                 }
-                bright = glow + 0xC0;
+                glow = pulse + 0xC0;
                 D_8008FF30 += D_800BE9E4;
             } else {
                 D_8008FF30 = 0x1F;
             }
         } else if (D_8008FF28 == i) {
-            bright = pulse + 0x80;
+            glow += 0x80;
         } else {
-            bright = 0x80;
+            glow = 0x80;
         }
         if (i == D_8008FDB0) {
             D_8008FF04 = list[i];
         }
         if (y < 0x50) {
-            opacity = y * 0x19 - 0x6D6;
+            opacity = (y - 70) * 25;
         } else if (height + 0x46 < y && y < height + 0x50) {
-            opacity = (height - y + 0xA) * 0x19 + 0x6D6;
+            opacity = (10 - (y - height - 70)) * 25;
         } else {
             opacity = 0xFF;
         }
@@ -1081,30 +1079,32 @@ void func_151DF574(void) {
         if (opacity >= 0xFA) {
             opacity = 0xFF;
         }
-        if (level < opacity) {
-            opacity = level;
+        if (opacity > alpha) {
+            opacity = alpha;
         }
-        func_1504332C((D_8008FF08[D_8008FF00][0] * bright) >> 8, (D_8008FF08[D_8008FF00][1] * bright) >> 8,
-                      (D_8008FF08[D_8008FF00][2] * bright) >> 8, opacity);
-        if (y >= 0x46 && y < height + 0x50 && wrap == 0) {
-            func_15042D94(0x94, y + 0xF, 0x81, D_800E0B88[list[i] + first]);
+        red = (D_8008FF08[colorIndex] * glow) >> 8;
+        green = (D_8008FF08[colorIndex + 1] * glow) >> 8;
+        blue = (D_8008FF08[colorIndex + 2] * glow) >> 8;
+        func_1504332C(red, green, blue, opacity);
+        if (y >= 0x46 && y < height + 0x50 && row == 0) {
+            func_15042D94(0x94, y + 0xF, 0x81, D_800E0B88[firstName + list[i]]);
         }
-        y += 0xB;
+        y += 11;
         i++;
         if (i >= count) {
-            wrap++;
+            row++;
             i = 0;
         }
     }
     if (D_800E0A95 == 0xFF) {
-        if (((Game20BDA0Input *)D_8008FDD4)->buttons & 4) {
+        if (((Game20BDA0Menu *)D_8008FDD4)->buttons & 4) {
             D_800E0A96 = 1;
             sound = 0x4FF;
-        } else if (((Game20BDA0Input *)D_8008FDD4)->buttons & 8) {
+        } else if (((Game20BDA0Menu *)D_8008FDD4)->buttons & 8) {
             D_800E0A96 = 2;
             sound = 0x4FF;
         }
-        if ((((Game20BDA0Input *)D_8008FDD4)->buttons & 0x10) && D_8008FF04 != 0xFF) {
+        if ((((Game20BDA0Menu *)D_8008FDD4)->buttons & 0x10) && D_8008FF04 != 0xFF) {
             D_800E0B94 = 7;
             D_800E0A88 = func_151E30C4;
             D_8008FD74 = 3;
@@ -1115,8 +1115,7 @@ void func_151DF574(void) {
         func_10010F30(sound, 0x4650, 0x40, 0, 0);
     }
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_151DF574 */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_20B0D0/func_151DF574.s")
+
 typedef struct Game20BDA0Record {
     u32 time;
     s32 score;
@@ -1473,7 +1472,7 @@ void func_151E09DC(void) {
     if (var_v1 != 0xFF) {
         *(u16 *)(D_8008FDD4 + 0x20) = 0;
     }
-    func_151E3344(sp24, 1, 0, var_v1 & 0xFF, 0);
+    func_151E3344(sp24, 1, 0, var_v1, 0);
     if (*(u16 *)(D_8008FDD4 + 0x20) & 0x20) {
         D_800E0A96 = 0;
     }
@@ -2682,7 +2681,363 @@ void func_151E327C(void) {
     D_800E0BB1 = 1;
     func_151E7EF8();
 }
-#pragma GLOBAL_ASM("asm/nonmatchings/game_20B0D0/func_151E3344.s")
+f32 func_15047D60(f32);
+f32 func_150497E0(f32 *, s32, f32);
+extern s8 D_8008FE6C[23];
+extern s8 D_8008FE84[23];
+extern s8 D_800AB64C[];
+extern s16 D_800E0A82;
+extern s8 D_800E0A84;
+
+/* Draws the option menu as a carousel (curved) or a list, then applies the pad input to the selected option. */
+void func_151E3344(s32 mask, s32 curved, s32 arg2, u8 alpha, s8 fade) {
+    s32 i;
+    s32 count;
+    s32 x;
+    s32 y;
+    s32 row;
+    s32 half;
+    s32 rows;
+    s32 spacing;
+    s32 pos;
+    s32 cursor; // offset into the option table, then the selected option
+    s32 index;
+    s32 forward;
+    s32 value;
+    s32 next;
+    s32 type;
+    s32 selected;
+    s32 shade;
+    f32 xs[15];
+    f32 ys[14];
+    f32 t;
+    s8 shown;
+    s32 width;
+    s32 top;
+    s32 old;
+    s32 start;
+
+    count = 0;
+    for (i = 0; i < 23; i++) {
+        if (mask & (1 << i)) {
+            count++;
+        }
+    }
+    half = count >> 1;
+    index = half;
+    if (arg2 != 0 && D_8008FDE8 != 0.0f) {
+        ((Game20F9A0MenuState *)D_8008FDD4)->unk_20 &= ~3;
+    }
+    pos = 0x46;
+    if (curved != 0) {
+        rows = half;
+        if (count >= 4 && (count & 1)) {
+            rows = half + 1;
+        }
+        spacing = 0x82 / (rows + 1);
+        if (count >= 4) {
+            spacing -= 5;
+        }
+        for (i = 0; i < count; i++) {
+            // RULE-EXCEPTION: one value under two names (maintainer ruling 2026-12-22, MATCH-PENDING): next indexes the
+            // arrays and i + 1 stands in the half test. The ROM computes i + 1 again for that test (0x151E351C) and
+            // steps i + 2 in its own register ($t0, 0x151E34BC and 0x151E35F8); without it (i + 1 everywhere) scores
+            // 10813, next everywhere 4905.
+            next = i + 1;
+            ys[next] = pos;
+            if (i == 0) {
+                xs[next] = 148.0f;
+                pos += spacing;
+            } else if (i < half) {
+                xs[next] = 222.0f;
+                pos += spacing;
+                if (i + 1 != half || (count & 1)) {
+                    pos += 0x10;
+                }
+            } else if (i == half) {
+                if (count & 1) {
+                    xs[next] = 222.0f;
+                } else {
+                    xs[next] = 148.0f;
+                    pos -= spacing;
+                }
+            } else {
+                pos -= spacing + 0x10;
+                xs[next] = 74.0f;
+            }
+        }
+        pos = 0x46;
+        xs[0] = xs[count];
+        ys[0] = ys[count];
+        xs[count + 1] = xs[1];
+        ys[count + 1] = ys[1];
+        xs[count + 2] = xs[2];
+        ys[count + 2] = ys[2];
+        t = func_15047D60(D_8008FE38 * 3.14159f - 1.570795f) * 0.5f + 0.5f;
+        index = 0;
+        for (i = 0; i < 23; i++) {
+            if (i < D_8008FE34 && (mask & (1 << i))) {
+                index++;
+            }
+        }
+        if (index >= count) {
+            index = 0;
+        }
+    }
+    if (fade) {
+        D_800E0A82 += 0x5C;
+        if (D_800E0A82 >= 0x100) {
+            D_800E0A82 = 0xFF;
+        }
+        shade = D_800E0A82;
+        if (shade < 0) {
+            shade = -shade;
+        }
+        shade = (alpha * shade) >> 8;
+        if (shade >= 0xFE) {
+            shade = 0xFF;
+        }
+        if (D_800E0A82 < 0) {
+            shown = D_800E0A84;
+        } else {
+            shown = D_800E0BE0[D_8008FE34];
+        }
+    } else {
+        D_800E0A82 = 0xFF;
+        shade = alpha;
+    }
+    selected = 0;
+    cursor = 0;
+    row = 0;
+    for (i = 0; i < 23; i++) {
+        type = D_800AB64C[cursor + 1];
+        if (mask & (1 << i)) {
+            value = D_800E0BE0[i];
+            if (i == D_8008FE34) {
+                selected = row;
+            }
+            if (curved != 0) {
+                x = func_150497E0(xs, index, t);
+                y = func_150497E0(ys, index, t);
+                index--;
+                if (index < 0) {
+                    index += count;
+                }
+            } else {
+                y = pos;
+                x = 0x94;
+                pos += 0x22;
+            }
+            func_1504332C(0xFF, 0xFF, 0xFF, shade);
+            func_150432FC(x, y);
+            if (D_800AB64C[cursor] >= 0) {
+                func_15042E3C(D_800E0BD8[D_800AB64C[cursor]]);
+            } else if (D_800AB64C[cursor] < -1) {
+                func_150432FC(x, y + 9);
+                func_15042E3C("#", -D_800AB64C[cursor]);
+                func_150432FC(x, y + 0x16);
+            }
+            if (i == D_8008FE34 && D_8008FE38 <= 0.0f) {
+                func_1504332C(0xFF, 0xFF, 0xFF, shade);
+                if (fade) {
+                    value = shown;
+                }
+            } else if (fade) {
+                func_1504332C(0xFF, 0xFF, 0xFF, alpha);
+            } else {
+                func_1504332C(0xFF, 0xFF, 0xFF, alpha >> 2);
+            }
+            if (type < 0) {
+                if (type < -1) {
+                    func_15042E3C("#", value - type);
+                }
+            } else {
+                switch (type) {
+                case 0x7F:
+                    func_15042E3C(D_800E0BD8[value != 0]);
+                    break;
+                case 0x7E:
+                    func_15042E3C("%d", value);
+                    break;
+                case 0x7A:
+                    if (value == 0) {
+                        func_15042E3C("%s", D_800E0BD8[0x73]);
+                    } else {
+                        func_15042E3C("%d", value);
+                    }
+                    break;
+                case 0x7B:
+                    if (D_800E0BE0[3] >= 3) {
+                        func_15042E3C("%s", D_800E0BD8[0x2D]);
+                    } else {
+                        func_15042E3C("%d", value);
+                    }
+                    break;
+                case 0x7C:
+                    func_15042E3C("%d", value * 1000);
+                    break;
+                case 0x7D:
+                    if (value >= 3) {
+                        func_15042E3C("%d %s", value, D_800E0BD8[0x72]);
+                    } else {
+                        func_15042E3C(D_800E0BD8[0x73]);
+                    }
+                    break;
+                default:
+                    func_15042E3C(D_800E0BD8[D_800AB64C[cursor + 1 + value]]);
+                    break;
+                }
+            }
+            row++;
+        }
+        switch (type) {
+        case 0x7A:
+        case 0x7B:
+        case 0x7C:
+        case 0x7D:
+        case 0x7E:
+        case 0x7F:
+            cursor += 2;
+            break;
+        default:
+            if (type >= 0) {
+                cursor += D_8008FE84[i] + 2;
+            } else {
+                cursor += 2;
+            }
+            break;
+        }
+        if (D_800E0BE0[i] < D_8008FE6C[i]) {
+            D_800E0BE0[i] = D_8008FE6C[i];
+            D_8008FDE0 = 1;
+        }
+        if (D_8008FE84[i] < D_800E0BE0[i]) {
+            D_800E0BE0[i] = D_8008FE84[i];
+            D_8008FDE0 = 1;
+        }
+    }
+    // RULE-EXCEPTION: variable reuse (maintainer ruling 2026-12-22, MATCH-PENDING): cursor holds the offset into the
+    // option table, then the selected option; the ROM keeps both in $s3 (cleared at 0x151E3880, set from $a1 at
+    // 0x151E3CE8). Without it a separate local for the option scores 681, one for the offset 820.
+    cursor = D_8008FE34;
+    forward = 1;
+    if (D_800E0A82 != 0xFF) {
+        ((Game20F9A0MenuState *)D_8008FDD4)->unk_20 = 0;
+    }
+    old = D_800E0BE0[cursor];
+    start = cursor;
+    if (D_8008FE38 <= 0.0f) {
+        // RULE-EXCEPTION: variable reuse (maintainer ruling 2026-12-22, MATCH-PENDING): i holds the loop index, then
+        // the value-changed flag; the ROM clears the loop register $s0 for the flag at 0x151E3D30, although the flag
+        // does not live across a call. Without it a separate flag (function or block scope, s32 or s8) scores 1581.
+        i = 0;
+        if (curved != 0) {
+            if (((Game20F9A0MenuState *)D_8008FDD4)->unk_20 & 1) {
+                D_800E0BE0[cursor]++;
+                D_8008FDE0 = 1;
+                i = 1;
+            } else if (((Game20F9A0MenuState *)D_8008FDD4)->unk_20 & 2) {
+                D_800E0BE0[cursor]--;
+                D_8008FDE0 = 1;
+                i = 1;
+            } else if (((Game20F9A0MenuState *)D_8008FDD4)->unk_20 & 8) {
+                D_8008FE3C = 0.075f;
+            } else if (((Game20F9A0MenuState *)D_8008FDD4)->unk_20 & 4) {
+                cursor--;
+                if (cursor < 0) {
+                    cursor += 23;
+                }
+                forward = 0;
+                D_8008FE3C = -0.075f;
+                D_8008FE38 = 1.0f;
+            }
+            if (i && cursor == 2) {
+                D_800E0BE0[3] = 2;
+            }
+        } else {
+            if (((Game20F9A0MenuState *)D_8008FDD4)->unk_20 & 4) {
+                D_800E0BE0[cursor]--;
+                D_8008FDE0 = 1;
+                i = 1;
+            } else if (((Game20F9A0MenuState *)D_8008FDD4)->unk_20 & 8) {
+                D_800E0BE0[cursor]++;
+                D_8008FDE0 = 1;
+                i = 1;
+            } else if (((Game20F9A0MenuState *)D_8008FDD4)->unk_20 & 2) {
+                D_8008FE3C = 1.0f;
+            } else if (((Game20F9A0MenuState *)D_8008FDD4)->unk_20 & 1) {
+                cursor--;
+                if (cursor < 0) {
+                    cursor += 23;
+                }
+                forward = 0;
+                D_8008FE38 = 0.0f;
+            }
+            if (i && cursor == 2) {
+                D_800E0BE0[3] = 2;
+            }
+        }
+        if (((Game20F9A0MenuState *)D_8008FDD4)->unk_20 & 0xF) {
+            func_10010F30(0x4FF, 0x4650, 0x40, 0, 0);
+        }
+        if (D_800E0BE0[cursor] < D_8008FE6C[cursor]) {
+            D_800E0BE0[cursor] = D_8008FE84[cursor];
+            D_8008FDE0 = 1;
+        }
+        if (D_8008FE84[cursor] < D_800E0BE0[cursor]) {
+            D_800E0BE0[cursor] = D_8008FE6C[cursor];
+            D_8008FDE0 = 1;
+        }
+    }
+    D_8008FE38 += D_8008FE3C * D_800BE9E4;
+    if (D_8008FE38 >= 1.0f) {
+        cursor++;
+        if (cursor >= 23) {
+            cursor -= 23;
+        }
+        D_8008FE3C = 0.0f;
+        D_8008FE38 = 0.0f;
+    } else if (D_8008FE38 <= 0.0f) {
+        D_8008FE3C = 0.0f;
+        D_8008FE38 = 0.0f;
+    }
+    while (forward && !(mask & (1 << cursor))) {
+        cursor++;
+        if (cursor >= 23) {
+            cursor -= 23;
+        }
+    }
+    while (!forward && !(mask & (1 << cursor))) {
+        cursor--;
+        if (cursor < 0) {
+            cursor += 23;
+        }
+    }
+    if (cursor == start && old != D_800E0BE0[cursor]) {
+        D_800E0A82 = -0xFF;
+        D_800E0A84 = old;
+    }
+    D_8008FE34 = cursor;
+    if (arg2 != 0) {
+        // RULE-EXCEPTION: constant-only start value (maintainer ruling 2026-12-22, MATCH-PENDING): width slides from
+        // 100 to 100. The ROM converts an integer zero (0x151E40D0 mtc1 $zero, 0x151E40DC cvt.s.w); without it the
+        // literal difference 100 - 100 scores 2465.
+        width = 100;
+        width = (width + D_8008FDE8 * (100 - width)) * 0.5f;
+        top = (D_8008FDE4 * 0x22 + 0x46) + D_8008FDE8 * ((selected - D_8008FDE4) * 0x22);
+        width += 20.0f * func_15047D60(D_8008FDE8 * 3.1415f);
+        func_1504332C(0xFF, 0xFF, 0xFF, alpha);
+        func_15042D94(width + 0x94, top, 1, "#", 0x1A);
+        func_15042D94(0x94 - width, top, 1, "#", 0x1A);
+        if (selected != D_8008FDE4) {
+            D_8008FDE8 += 0.1f * D_800BE9E4;
+            if (D_8008FDE8 >= 1.0f) {
+                D_8008FDE4 = selected;
+                D_8008FDE8 = 0.0f;
+            }
+        }
+    }
+}
 void func_151E4264(void) {
     if (D_8008FD80 != 0) {
         D_8008FD80 = 0;
@@ -3316,23 +3671,26 @@ extern u16 D_800D18A0;
 extern u8 D_800E0AA8;
 extern s8 D_800E0AA9;
 extern s8 D_800E0AAA;
-extern s8 D_800E0AB0[4];
 extern s8 D_800E0BB0;
 extern s8 D_800E0C20;
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_151E565C CURRENT (7495) */
-s8 func_151E565C(void) {
+#define ACTORS ((Game20F9A0Actor *)D_800CC2D0)
+
+s32 func_151E565C(void) {
     s32 i;
     s32 j;
-    s32 column;
-    s32 limit;
+    s16 best;
+    s16 score;
+    s16 other;
+    s8 mask;
     s32 team;
-    s16 leader;
+    s32 category;
+    s32 threshold;
     s32 ready;
-    s32 ready_count;
     s32 result;
-    s32 stats[16];
-    s8 present;
+    s32 totals[16];
+    s32 tiebreak;
+    s32 k;
 
     result = 0;
     if (D_800E0C20 != 0) {
@@ -3343,20 +3701,20 @@ s8 func_151E565C(void) {
         result = 1;
     }
     if (D_8008FDC8 != 0) {
-        leader = -1;
+        best = -1;
         for (i = 0; i < D_8008FD8C; i++) {
             if (D_800E0BE0[6] != 0 && ((Game20F9A0MenuState *)D_8008FDD4)->unk_46[i] >= D_800E0BE0[6]) {
                 result = 1;
-                leader = D_800E0BE0[6];
+                best = D_800E0BE0[6];
             }
             if ((D_800D18A0 & (1 << i)) && D_800E0AB0[i] == -1) {
                 D_800E0AB0[i] = D_800E0AA9--;
             }
         }
-        D_800E0AAA = -1;
         if (D_800BE618 - D_8008FD70 < 2 || D_8008FD94 - D_8008FD70 <= 0) {
             result = 1;
         }
+        D_800E0AAA = -1;
         if (D_8008FDC0 & 0x80) {
             for (i = 0; i < D_8008FD90; i++) {
                 if (D_800E0AB0[i] != -1) {
@@ -3369,33 +3727,29 @@ s8 func_151E565C(void) {
             }
         } else {
             for (i = 0; i < D_8008FD90; i++) {
-                if (D_80087270[i] != 0xA) {
+                if (D_80087270[i] != 10) {
                     if (D_800E0AB0[i] != -1) {
                         D_800E0AC0[i] = D_800E0AB0[i];
                     } else {
-                        s16 score;
-                        s16 other;
-
                         D_800E0AC0[i] = 1;
                         score = ((Game20F9A0MenuState *)D_8008FDD4)->unk_46[i];
-                        if (score >= leader) {
+                        if (score >= best) {
                             score += 1000;
                         }
                         score -= D_800E0AD0[i];
                         for (j = 0; j < D_8008FD8C; j++) {
-                            if (j != i && D_800E0AB0[j] == -1 && D_80087270[j] != 0xA) {
+                            if (j != i && D_800E0AB0[j] == -1 && D_80087270[j] != 10) {
                                 other = ((Game20F9A0MenuState *)D_8008FDD4)->unk_46[j];
-                                if (other >= leader) {
+                                if (other >= best) {
                                     other += 1000;
                                 }
                                 other -= D_800E0AD0[j];
                                 if (score < other) {
                                     D_800E0AC0[i]++;
                                 } else if (score == other) {
-                                    if (((Game20F9A0ActorState *)((Game20F9A0Actor *)D_800CC2D0)[j].unk_31C)->unk_1AA < ((Game20F9A0ActorState *)((Game20F9A0Actor *)D_800CC2D0)[i].unk_31C)->unk_1AA) {
+                                    if (((Game20F9A0ActorState *)ACTORS[j].unk_31C)->unk_1AA < ((Game20F9A0ActorState *)ACTORS[i].unk_31C)->unk_1AA) {
                                         D_800E0AC0[i]++;
-                                    } else if (((Game20F9A0ActorState *)((Game20F9A0Actor *)D_800CC2D0)[i].unk_31C)->unk_1AA == ((Game20F9A0ActorState *)((Game20F9A0Actor *)D_800CC2D0)[j].unk_31C)->unk_1AA &&
-                                               j < i && D_80082FA0 < j) {
+                                    } else if (((Game20F9A0ActorState *)ACTORS[i].unk_31C)->unk_1AA == ((Game20F9A0ActorState *)ACTORS[j].unk_31C)->unk_1AA && j < i && D_80082FA0 < j) {
                                         D_800E0AC0[i]++;
                                     }
                                 }
@@ -3405,39 +3759,51 @@ s8 func_151E565C(void) {
                 }
             }
         }
-        return D_800E0C20 = result;
+        D_800E0C20 = result;
+        return result;
     }
     for (i = 0; i < 16; i++) {
-        stats[i] = 0;
+        totals[i] = 0;
     }
     for (i = 0; i < D_8008FD8C; i++) {
-        team = ((Game20F9A0Actor *)D_800CC2D0)[i].unk_128;
-        stats[team] += ((Game20F9A0MenuState *)D_8008FDD4)->unk_46[i];
-        stats[team + 4] += func_150859AC(i, 3) * 6 + func_150859AC(i, 4);
-        stats[team + 8] = func_150859AC(team, 6);
-        stats[team + 12] += ((Game20F9A0ActorState *)((Game20F9A0Actor *)D_800CC2D0)[i].unk_31C)->unk_1AA;
+        team = ACTORS[i].unk_128;
+        totals[team] += ((Game20F9A0MenuState *)D_8008FDD4)->unk_46[i];
+        totals[team + 4] += func_150859AC(i, 3) * 6 + func_150859AC(i, 4);
+        totals[team + 8] = func_150859AC(team, 6);
+        totals[team + 12] += ((Game20F9A0ActorState *)ACTORS[i].unk_31C)->unk_1AA;
     }
-    column = 8;
-    limit = -1;
+    category = 8;
+    // RULE-EXCEPTION: constant-only local (maintainer ruling 2026-12-22, MATCH-PENDING): the tie-break row is always 0. The ROM
+    // shares &totals[i] and &totals[j] between the first two compares ($v1/$a1 at 0x151E5C84 and 0x151E5C94) and computes them
+    // again for the third (0x151E5CF8); without it, reading totals[i] and totals[j] directly scores 4730.
+    tiebreak = 0;
+    threshold = -1;
     switch (((Game20F9A0MenuState *)D_8008FDD4)->unk_42) {
-    case 0:
-        limit = D_800E0BE0[4];
-        break;
-    case 2:
-    case 8:
-    case 10:
-        limit = D_800E0BE0[0x12];
-        break;
-    case 9:
-        column = 0;
-        if (D_800E0BE0[3] < 3) {
-            column = 4;
-        }
-        break;
+        case 0:
+            threshold = D_800E0BE0[4];
+            break;
+        case 2:
+        case 8:
+        case 10:
+            threshold = D_800E0BE0[0x12];
+            break;
+        case 9:
+            if (D_800E0BE0[3] < 3) {
+                category = 4;
+            } else {
+                category = 0;
+            }
+            break;
+        default:
+            break;
     }
-    if (limit > 0) {
+    if (threshold > 0) {
         for (i = 0; i < D_800E0BB0; i++) {
-            if (stats[i + column] >= limit) {
+            // RULE-EXCEPTION: variable reuse (maintainer ruling 2026-12-22, MATCH-PENDING): j holds the loop index then the team
+            // total; the ROM loads the total into $t0 (0x151E5BF4 lw $t0,0($v0)), the register of j. $t0 is caller-saved, so the
+            // ROM does not show which local was shared; a separate local scores 2148, or 2035 at the same 0xC0 frame without k.
+            j = totals[i + category];
+            if (j >= threshold) {
                 result = 1;
                 D_800E0AAA = i;
             }
@@ -3451,12 +3817,12 @@ s8 func_151E565C(void) {
             D_800E0AC0[i] = 1;
             for (j = 0; j < D_800E0BB0; j++) {
                 if (j != i && D_800E0AB0[j] == -1) {
-                    if (stats[i + column] < stats[j + column]) {
+                    if (totals[i + category] < totals[j + category]) {
                         D_800E0AC0[i]++;
-                    } else if (stats[i + column] == stats[j + column]) {
-                        if (stats[i] < stats[j]) {
+                    } else if (totals[i + category] == totals[j + category]) {
+                        if (totals[i + tiebreak] < totals[j + tiebreak]) {
                             D_800E0AC0[i]++;
-                        } else if (stats[i] == stats[j] && stats[j + 12] < stats[i + 12]) {
+                        } else if (totals[i + tiebreak] == totals[j + tiebreak] && totals[j + 12] < totals[i + 12]) {
                             D_800E0AC0[i]++;
                         }
                     }
@@ -3464,36 +3830,37 @@ s8 func_151E565C(void) {
             }
         }
     }
-    present = 0;
-    ready_count = 0;
+    mask = 0;
+    // RULE-EXCEPTION: variable reuse (maintainer ruling 2026-12-22, MATCH-PENDING): j holds the loop index then the count of teams
+    // still playing; the ROM clears and increments it in $t0 (0x151E5D54, 0x151E5E44), the register of j. $t0 is caller-saved, so
+    // the ROM does not show which local was shared; a separate local scores 2773, or 2660 at the same 0xC0 frame without k.
+    j = 0;
     for (i = 0; i < D_8008FD8C; i++) {
-        if (D_80087270[i] != 0xA) {
-            team = ((Game20F9A0Actor *)D_800CC2D0)[i].unk_128;
+        if (D_80087270[i] != 10) {
+            team = ACTORS[i].unk_128;
             if (!(D_800D18A0 & (1 << i))) {
-                present |= 1 << team;
+                mask |= 1 << team;
             }
         }
     }
     ready = 0;
-    for (i = 0; i < 4; i++) {
-        if (present & (1 << i)) {
-            ready_count++;
-            if (D_800E0AA8 & (1 << i)) {
+    for (k = 0; k < 4; k++) {
+        if (mask & (1 << k)) {
+            j++;
+            if (D_800E0AA8 & (1 << k)) {
                 ready++;
             }
-        } else if (D_800E0AB0[i] == -1) {
-            D_800E0AB0[i] = D_800E0AA9--;
+        } else if (D_800E0AB0[k] == -1) {
+            D_800E0AB0[k] = D_800E0AA9--;
         }
     }
-    if (ready == 0 || ready_count < 2) {
+    if (ready == 0 || j < 2) {
         result = 1;
         D_800E0AAA = -1;
     }
     D_800E0C20 = result;
     return result;
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_151E565C */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_20B0D0/func_151E565C.s")
 extern u8 D_800BE616;
 extern s8 D_800E0C00[];
 

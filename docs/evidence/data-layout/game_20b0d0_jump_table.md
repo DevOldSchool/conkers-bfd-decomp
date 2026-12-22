@@ -1,10 +1,33 @@
-# US switch tables for game_20B0D0
+# US switch tables and literals for game_20B0D0
 
 The unit's `.rodata` (named `game_20BDA0` before its
-[merge](../boundaries/game/families/game_raw_reconciled_empty_stub_splits.md#merged-object-at-0x1ddc200x1e84b0)) holds the `func_151E0424` constant `0.05f` at
-`0x800AB990`, followed by two consecutive ten-entry word tables at
-`0x800AB994` (`jtbl_800AB994_game`, `func_151E22BC`) and `0x800AB9BC`
-(`func_151E2404`), 84 bytes in all.
+[merge](../boundaries/game/families/game_raw_reconciled_empty_stub_splits.md#merged-object-at-0x1ddc200x1e84b0)) starts with the
+strings of `func_151E3344` at `0x800AB89C`. The constants and jump tables follow
+in function order from `0x800AB960`: two six-entry word tables of
+`func_151DE8F0`, the `func_151E0424` constant `0.05f`, the ten-entry tables of
+`func_151E22BC` (`jtbl_800AB994_game`) and `func_151E2404`, two constants, two
+six-entry tables and four constants of `func_151E3344`, and the eleven-entry
+table of `func_151E565C`.
+
+## func_151DE8F0
+
+`func_151DE8F0` runs the menu handlers once the menu has faded in. With menu
+mode 0 it dispatches the page (`0x2C` in the menu record) less one through
+`jtbl_800AB960_game`; with mode 1 it dispatches the byte at `0x3F` through
+`jtbl_800AB978_game`.
+
+| Table | Selector | Target | Body |
+| --- | --- | --- | --- |
+| `0x800AB960` | page 1 | `0x151DF058` | `func_151DF1BC()` |
+| `0x800AB960` | page 2 | `0x151DF068` | `func_151DF574()` |
+| `0x800AB960` | pages 3, 4, 5 | `0x151DF078` | `func_151DFF38()` |
+| `0x800AB960` | page 6 | `0x151DF1AC` | none (function exit) |
+| `0x800AB978` | 0 | `0x151DF0B4` | `func_151E0424()` |
+| `0x800AB978` | 1 | `0x151DF0F4` | `func_151E1744()` |
+| `0x800AB978` | 2 | `0x151DF0C4` | `func_151E09DC()` |
+| `0x800AB978` | 3 | `0x151DF0D4` | `func_151E2284()` |
+| `0x800AB978` | 4 | `0x151DF0E4` | `func_151E0B70()` |
+| `0x800AB978` | 5 | `0x151DF104` | `func_151E1214()` |
 
 ## func_151E22BC
 
@@ -34,27 +57,77 @@ through 9 through ten word-sized jump targets. The raw HI16/LO16 address pair
 | 5, 7 | `0x151E24B0` | `record[5] = source[0x12]` |
 | 8, 9 | `0x151E24BC` | `record[5] = source[7]`, `record[6] = source[0x13]` |
 
+## func_151E3344
+
+`func_151E3344` draws the option menu and applies the pad input to the selected
+option. The option type is the second byte of each `D_800AB64C` entry. Types
+`0x7A` through `0x7F` select how the value is printed, through
+`jtbl_800AB9EC_game` (HI16/LO16 at `0x151E3AB0`/`0x151E3AB8`). A second switch on
+the same types, `jtbl_800ABA04_game` (`0x151E3C24`/`0x151E3C2C`), steps to the next
+entry; all six of its targets are `0x151E3C38`, the two-byte step.
+
+| Selector | Target | Body |
+| --- | --- | --- |
+| `0x7A` | `0x151E3AFC` | `"%s"` with text `0x73` if the value is 0, else `"%d"` |
+| `0x7B` | `0x151E3B34` | `"%s"` with text `0x2D` if `D_800E0BE0[3] >= 3`, else `"%d"` |
+| `0x7C` | `0x151E3B7C` | `"%d"` with the value times 1000 |
+| `0x7D` | `0x151E3BA4` | `"%d %s"` with text `0x72` if the value is at least 3, else text `0x73` |
+| `0x7E` | `0x151E3AE4` | `"%d"` with the value |
+| `0x7F` | `0x151E3AC4` | text 0 or 1 |
+
+The eleven strings fill `0x800AB89C`..`0x800AB8CB`, each padded to four bytes:
+`"#"` twice, `"%d"`, `"%s"`, `"%d"`, `"%s"`, `"%d"`, `"%d"`, `"%d %s"` and `"#"`
+twice. The constants are `3.14159f` and `1.570795f` at `0x800AB9E4` (carousel
+phase) and `0.075f`, `-0.075f`, `3.1415f` and `0.1f` at `0x800ABA1C`.
+
+## func_151E565C
+
+`func_151E565C` decides whether a multiplayer round has ended and ranks the
+teams. It dispatches the game mode (`s8` at `0x42` in the menu record), 0 through
+10, through `jtbl_800ABA38_game` (HI16/LO16 at `0x151E5B94`/`0x151E5B9C`).
+
+| Selector | Target | Body |
+| --- | --- | --- |
+| 0 | `0x151E5BA8` | threshold `D_800E0BE0[4]` |
+| 2, 8, 10 | `0x151E5BB0` | threshold `D_800E0BE0[0x12]` |
+| 9 | `0x151E5BB8` | rank by totals row 4 if `D_800E0BE0[3] < 3`, else row 0 |
+| 1, 3, 4, 5, 6, 7 | `0x151E5BD4` | none (shared tail) |
+
 ## Placement
 
-All twenty relocated words were compared with the checksum-validated US ROM
+All fifty-five relocated words, the strings and the constants were compared with the checksum-validated US ROM
 (game-data base `0x80082B20`). The word at `0x800AB990` is `0x3D4CCCCD`
 (`0.05f`), the step factor `func_151E0424` multiplies by `D_800BE9E4`
-(`lwc1` at `0x151E085C`); the compiler emits it ahead of the two tables,
-which follow in source order. The object's `.rodata` is 84 bytes of payload;
-the compiled section is 96 bytes and its zero tail is trimmed. The ROM words after the second table
-(`0x40490FD0 0x3FC90FD0` at `0x800AB9E4`) are constants of `func_151E3344`, a
-raw function of this unit.
+(`lwc1` at `0x151E085C`); the compiler emits every string first, then every
+constant and table in function order. The object's `.rodata` is 296 bytes of
+payload; the compiled section is 304 bytes and its zero tail is trimmed.
 
-The mapping in `config/game/us-rodata.ld` places this section at `0x800AB990`
-as informational data with `SUBALIGN(4)` and an exact 0x54-byte payload
-assertion; `config/data/us.json` records the owner at `0x800AB990`. The
-remaining `GLOBAL_ASM` members emit no `.rodata`; their tables
-(`jtbl_800AB960`, `jtbl_800AB978`) precede the constant in ROM, and
-the pools of `func_151E3344`, `func_151E4EE8`, `func_151E565C`, `func_151E6C1C`
-and `func_151E7DC0` follow the tables up to `0x800ABA8F`.
-Matching one of them grows the object's `.rodata`, which fails the exact size
-assertion, so the unit then needs a `scripts/split_game_rodata.py` layout as
-described in the [sub-pool record](game_rodata_literal_sub_pools.md).
+The object is not contiguous in ROM. The strings `0x800AB8CC`..`0x800AB907` and the
+data words `0x800AB908`..`0x800AB95F` lie between its strings and its first table,
+and `func_151E4EE8` reads the three floats at `0x800ABA2C`..`0x800ABA37`; the unit
+still reaches all of them through `extern` declarations.
+`scripts/split_game_rodata.py` therefore splits the object into one range per table
+and per literal group, and `config/game/us-rodata.ld` places each as informational
+data with `SUBALIGN(4)`, an exact size assertion and a base symbol;
+`config/data/us.json` records the eleven owners.
+
+| Object offset | Size | Runtime address | Contents |
+| --- | --- | --- | --- |
+| `0x0` | `0x30` | `0x800AB89C` | `func_151E3344` strings |
+| `0x30` | `0x18` | `0x800AB960` | `func_151DE8F0`, page table |
+| `0x48` | `0x18` | `0x800AB978` | `func_151DE8F0`, mode 1 table |
+| `0x60` | `0x4` | `0x800AB990` | `func_151E0424`, `0.05f` |
+| `0x64` | `0x28` | `0x800AB994` | `func_151E22BC` table |
+| `0x8C` | `0x28` | `0x800AB9BC` | `func_151E2404` table |
+| `0xB4` | `0x8` | `0x800AB9E4` | `func_151E3344`, `3.14159f` and `1.570795f` |
+| `0xBC` | `0x18` | `0x800AB9EC` | `func_151E3344`, print table |
+| `0xD4` | `0x18` | `0x800ABA04` | `func_151E3344`, step table |
+| `0xEC` | `0x10` | `0x800ABA1C` | `func_151E3344`, `0.075f`, `-0.075f`, `3.1415f`, `0.1f` |
+| `0xFC` | `0x2C` | `0x800ABA38` | `func_151E565C` table |
+
+The remaining `GLOBAL_ASM` member (`func_151E6C1C`) emits no `.rodata`. Matching
+it adds a range to the reviewed layout described in the
+[sub-pool record](game_rodata_literal_sub_pools.md).
 
 ## Dispatch shape
 

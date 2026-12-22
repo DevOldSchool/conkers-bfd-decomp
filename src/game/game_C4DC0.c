@@ -1254,7 +1254,7 @@ s32 func_150A3194(s32, s32, s32, s32, s32);
 s32 func_150AC9C0(f32, f32, f32, f32, f32, f32, void *, s16 *, f32 *, f32 *, f32 *, f32 *, s32 *, void *, f32);
 f32 func_15144BC8(f32);
 s8 func_151E564C(void);
-s8 func_151E565C(void);
+s32 func_151E565C(void);
 extern u8 D_80087298;
 extern u8 D_8008729C;
 extern u8 D_800D18A8;

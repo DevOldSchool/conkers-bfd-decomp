@@ -86,7 +86,8 @@ Limits of this evidence:
 
 - `func_151DDC20`, `func_151DE8F0` and `func_151DF574` were still raw assembly
   when the units were merged. Their scores come from trial C bodies compiled in
-  the merged file. The `.rodata` order does not depend on them.
+  the merged file. All three have since been matched in the merged unit with their
+  statics at function scope. The `.rodata` order does not depend on them.
 - The start at `0x1DDC20` still rests on the first review. The preceding unit
   `game_20B050` ends without padding and has no `.rodata` or static of its own, so
   it is not excluded that it belongs to this object too.

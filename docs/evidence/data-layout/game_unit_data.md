@@ -273,9 +273,9 @@ that start.
   `0x8008FF08`, `0x8008FF24`, `0x8008FF28`, `0x8008FF2C` and `0x8008FF30`, and
   `func_151E43DC` needs `0x8008FF3C` (`lb`/`sb` in the reference; the
   register-promoted store-back after the argument setup only appears for the
-  static, which scores 0 apart from relocations, the `extern` form 650). While the
-  first two functions and `func_151DDC20` are raw assembly, their statics are
-  defined at file scope with the same bytes.
+  static, which scores 0 apart from relocations, the `extern` form 650).
+  `func_151DDC20`, `func_151DE8F0`, `func_151DF574` and `func_151E43DC` are matched
+  and hold their statics.
 - **Other readers.** `game_215960` reads `0x8008FEF0` and `0x8008FEF8` and keeps
   its `extern` declarations. It links after this unit, and its own `.data` starts at
   `0x8008FFC0`, so it cannot own them.
