@@ -2478,6 +2478,10 @@ class GameInventoryTests(unittest.TestCase):
 
         The third unit holds a deferred candidate and a blocked raw function.
         """
+        # A subtest may follow one whose merge succeeded.
+        for name in self.MERGE_BODIES:
+            for directory in ("src/game", "src/done/game"):
+                (self.root / directory / f"{name}.c").unlink(missing_ok=True)
         assembly = self.root / "reference/game/us/asm/sample.s"
         lines = []
         for offset in (0x0, 0x10, 0x20, 0x28, 0x30):
@@ -2606,20 +2610,41 @@ class GameInventoryTests(unittest.TestCase):
         project_state.validate_project()
         self.assertTrue(project_state.DOCUMENT_FILE.is_file())
 
-    def test_merge_source_units_keeps_an_all_complete_unit_completed(self) -> None:
+    def test_merge_source_units_leaves_a_fully_matched_unit_for_integration_to_verify(self) -> None:
         sources = self.prepare_mergeable_units("c", "c")
-        with redirect_stdout(io.StringIO()):
+        with redirect_stdout(io.StringIO()) as output:
             project_state.merge_source_units(self.merge_arguments(sources))
         unit, = json.loads(project_state.SOURCE_UNITS_FILE.read_text(encoding="utf-8"))["source_units"]
-        self.assertEqual(("src/done/game/first.c", "c"), (unit["source"], unit["integration"]))
-        self.assertEqual({"start": "0x0", "end": "0x20", "state": "complete"}, unit["regions"]["us"])
-        self.assertIn("      - [0x0, c, done/game/first]\n      - [0x20, asm]\n",
+        self.assertEqual(("src/game/first.c", "mixed"), (unit["source"], unit["integration"]))
+        self.assertEqual({"start": "0x0", "end": "0x20", "state": "candidate"}, unit["regions"]["us"])
+        self.assertIn("      - [0x0, c, game/first]\n      - [0x20, asm]\n",
                       (self.root / "config/game/us.yaml").read_text(encoding="utf-8"))
-        merged = (self.root / "src/done/game/first.c").read_text(encoding="utf-8")
-        self.assertIn(" * Reviewed source unit: src/done/game/first.c\n", merged)
+        merged = (self.root / "src/game/first.c").read_text(encoding="utf-8")
+        self.assertIn(" * Reviewed source unit: src/game/first.c\n", merged)
         self.assertNotIn("TODO", merged)
-        self.assertFalse((self.root / "src/game/first.c").exists())
+        for source in sources:
+            self.assertFalse((self.root / source).exists())
+        self.assertIn("progress integrate func_15000000", output.getvalue())
         project_state.validate_project()
+
+    def test_merge_source_units_says_what_it_did_not_verify(self) -> None:
+        sources = self.prepare_mergeable_units("c", "c", "mixed")
+        with redirect_stdout(io.StringIO()) as output:
+            project_state.merge_source_units(self.merge_arguments(sources))
+        self.assertIn("recheck the merged matches with diff and run verify-batch", output.getvalue())
+        self.assertNotIn("progress integrate", output.getvalue())
+
+    def test_merge_source_units_keeps_only_a_shared_evidence_kind(self) -> None:
+        for kind, expected in (("linker_map", "linker_map"), ("object_symbols", "structural_analysis")):
+            with self.subTest(kind=kind):
+                sources = self.prepare_mergeable_units("c", "c")
+                for source, name, own_kind in zip(sources, ("first", "second"), ("linker_map", kind)):
+                    self.edit_unit(source, boundary_evidence={"us": {
+                        "kind": own_kind, "reference": f"docs/evidence/{name}.md", "reviewed": True}})
+                with redirect_stdout(io.StringIO()):
+                    project_state.merge_source_units(self.merge_arguments(sources))
+                unit, = json.loads(project_state.SOURCE_UNITS_FILE.read_text(encoding="utf-8"))["source_units"]
+                self.assertEqual(expected, unit["boundary_evidence"]["us"]["kind"])
 
     def test_merge_source_units_joins_raw_units_under_one_asm_entry(self) -> None:
         sources = self.prepare_mergeable_units("raw_asm", "raw_asm", "raw_asm")
@@ -2651,6 +2676,23 @@ class GameInventoryTests(unittest.TestCase):
         self.assertEqual({**entry, "source": "src/game/first.c"}, merged)
         project_state.validate_project()
 
+    def test_merge_source_units_rechecks_carried_original_assembly(self) -> None:
+        sources = self.prepare_mergeable_units("c", "c", "mixed")
+        functions = json.loads(project_state.FUNCTIONS_FILE.read_text(encoding="utf-8"))
+        entry = functions["functions"][-1]
+        del entry["blocked"]
+        entry["original_asm"] = {"reason": "custom ABI", "reference": self.MERGE_EVIDENCE,
+                                 "recorded_revision": "working-tree"}
+        entry["regions"]["us"].update(state="original_asm", evidence={
+            "rom_sha1": "a" * 40, "span_sha256": "b" * 64, "assembly_sha256": "c" * 64,
+            "verified_revision": "working-tree"})
+        project_state.write_json(project_state.FUNCTIONS_FILE, functions)
+        # The merged unit reads its retained assembly from the first unit's directory.
+        stale = self.root / project_state.nonmatching_asm_path("src/game/first.c", entry["symbol"])
+        stale.parent.mkdir(parents=True)
+        stale.write_text("changed\n", encoding="utf-8")
+        self.assert_merge_rejected(sources, "func_15000028: retained original assembly changed")
+
     def test_merge_source_units_rejects_bad_selections(self) -> None:
         first, second, third = self.prepare_mergeable_units("c", "c", "mixed")
         self.assert_merge_rejected([first], "two or more distinct")
@@ -2658,12 +2700,32 @@ class GameInventoryTests(unittest.TestCase):
         self.assert_merge_rejected([first, "src/game/missing.c"], "not registered")
         self.assert_merge_rejected([first, third], "not adjacent")
         self.assert_merge_rejected([second, first], "not adjacent")
-        for reference in ("docs/evidence/missing.md", "review.md", "docs/evidence/../evidence/merged.md"):
+        (self.root / "review.md").write_text("# Not evidence\n", encoding="utf-8")
+        (self.root / "docs/evidence/merged.txt").write_text("not Markdown\n", encoding="utf-8")
+        for reference in ("docs/evidence/missing.md", "review.md", "docs/evidence/merged.txt",
+                          "docs/evidence/../evidence/merged.md"):
             self.assert_merge_rejected([first, second], "existing docs/evidence", reference=reference)
         self.edit_unit(second, regions={"us": {"start": "0x0", "end": "0x20", "state": "complete"}})
         self.replace_in("config/game/us.yaml", "[0x10, c, done/game/second]", "[0x10, asm]")
         self.replace_in("config/game/us.yaml", "      - [0x0, c", "      - [0x0, c, done/game/second]\n      - [0x0, c")
         self.assert_merge_rejected([first, second], "not adjacent")
+
+    def test_merge_source_units_rejects_members_that_do_not_fit_their_ranges(self) -> None:
+        for boundary, message in (("0x18", "16-byte aligned"), ("0x20", "func_15000010 lies outside its unit")):
+            with self.subTest(boundary=boundary):
+                first, second = self.prepare_mergeable_units("raw_asm", "raw_asm")
+                end = f"0x{int(boundary, 0) + 0x10:X}"
+                self.edit_unit(first, regions={"us": {"start": "0x0", "end": boundary, "state": "raw_asm"}})
+                self.edit_unit(second, regions={"us": {"start": boundary, "end": end, "state": "raw_asm"}})
+                self.assert_merge_rejected([first, second], message)
+        sources = self.prepare_mergeable_units("raw_asm", "raw_asm")
+        self.replace_in("reference/game/us/asm/sample.s", "glabel func_15000010", "glabel func_renamed")
+        self.assert_merge_rejected(sources, "func_15000010 is missing from the US reference assembly")
+
+    def test_merge_source_units_rejects_functions_out_of_address_order(self) -> None:
+        sources = self.prepare_mergeable_units("c", "c", "c", bodies={
+            "third": "void func_15000028(void) {\n}\n\nvoid func_15000020(void) {\n}\n"})
+        self.assert_merge_rejected(sources, "func_15000028 is not in address order")
 
     def test_merge_source_units_rejects_unreviewed_regional_or_cross_overlay_units(self) -> None:
         first, second = self.prepare_mergeable_units("raw_asm", "raw_asm")
@@ -2740,11 +2802,50 @@ class GameInventoryTests(unittest.TestCase):
             ("s32 counter;\n", "s32 counter;\nvoid func_15000010(void) {\n}\n", "both define .*: counter"),
             ("#pragma intrinsic(sqrtf)\n", "void func_15000010(void) {\n    sqrtf(1.0f);\n}\n", "intrinsic .*: sqrtf"),
             ("void early(void) {\n    hidden(1);\n}\n", "void hidden(f32);\nvoid func_15000010(void) {\n}\n",
-             "calls hidden without a declaration"),
+             "first.c calls hidden without a declaration, but .*second.c declares it"),
+            ("f32 scale(f32);\n", "void func_15000010(void) {\n    scale(2.0f);\n}\n",
+             "second.c calls scale without a declaration, but .*first.c declares it"),
+            ("", "void func_15000010(void) {\n    func_15000000(0);\n}\n",
+             "second.c calls func_15000000 without a declaration"),
+            ("f32 scale(f32);\n", "void func_15000010(void) {\n    scale(2.0f);\n}\nf32 scale(f32);\n",
+             "second.c calls scale without a declaration"),
+            ("void early(void) {\n    extern s32 D_1;\n}\n",
+             "extern f32 D_1;\nvoid func_15000010(void) {\n}\n", "same name differently: D_1"),
+            ("extern s32 D_1;\n",
+             "void func_15000010(void) {\n    extern f32 D_1;\n}\n", "same name differently: D_1"),
+            ("void early(void) {\n    extern s32 D_1;\n}\n",
+             "void func_15000010(void) {\n    extern f32 D_1;\n}\n", "same name differently: D_1"),
         ):
             with self.subTest(message=message):
                 sources = self.prepare_mergeable_units("c", "c", bodies={"first": leading + first, "second": second})
                 self.assert_merge_rejected(sources, message)
+
+    def test_merge_source_units_accepts_calls_the_later_file_already_declares(self) -> None:
+        for name, second in (
+            ("file", "f32 scale(f32);\nvoid func_15000010(void) {\n    scale(2.0f);\n}\n"),
+            ("block", "void func_15000010(void) {\n    extern f32 scale(f32);\n    scale(2.0f);\n}\n"),
+            ("header", "void func_15000010(void) {\n    scale(2.0f);\n}\n"),
+        ):
+            with self.subTest(declared_in=name):
+                sources = self.prepare_mergeable_units("c", "c", bodies={
+                    "first": "f32 scale(f32);\n" + self.MERGE_BODIES["first"], "second": second})
+                if name == "header":
+                    (self.root / "include/types.h").write_text("f32 scale(f32);\n", encoding="utf-8")
+                with redirect_stdout(io.StringIO()):
+                    project_state.merge_source_units(self.merge_arguments(sources))
+
+    def test_merge_source_units_does_not_take_a_header_comment_for_a_declaration(self) -> None:
+        sources = self.prepare_mergeable_units("c", "c", bodies={
+            "first": "f32 scale(f32);\n" + self.MERGE_BODIES["first"],
+            "second": "void func_15000010(void) {\n    scale(2.0f);\n}\n"})
+        (self.root / "include/types.h").write_text("/* scale */\n", encoding="utf-8")
+        self.assert_merge_rejected(sources, "calls scale without a declaration")
+
+    def test_merge_source_units_keeps_directives_inside_repeated_types(self) -> None:
+        second = ("typedef struct Shared {\n#define SHARED_FLAG 4\n    s32 value;\n} Shared;\n\n"
+                  "void func_15000010(Shared *other) {\n    other->value = SHARED_FLAG;\n}\n")
+        sources = self.prepare_mergeable_units("c", "c", bodies={"second": second})
+        self.assert_merge_rejected(sources, "directive inside it: #define SHARED_FLAG 4")
 
     def test_merge_source_units_checks_headers_a_file_newly_sees(self) -> None:
         sources = self.prepare_mergeable_units("c", "c")
@@ -2757,6 +2858,10 @@ class GameInventoryTests(unittest.TestCase):
             with self.subTest(text=text):
                 header.write_text(text, encoding="utf-8")
                 self.assert_merge_rejected(sources, message)
+        sources = self.prepare_mergeable_units("c", "c", bodies={
+            "first": "void func_15000000(void) {\n    scale(2.0f);\n}\n"})
+        header.write_text("f32 scale(f32);\n", encoding="utf-8")
+        self.assert_merge_rejected(sources, "calls scale without a declaration, but would newly include")
 
     def test_merge_source_units_rejects_files_with_unexpected_text(self) -> None:
         for path, old, new, message in (
@@ -2765,11 +2870,17 @@ class GameInventoryTests(unittest.TestCase):
             ("src/done/game/second.c", '#include "types.h"\n', '#define EARLY\n#include "types.h"\n', "text above their includes"),
             ("src/game/third.c", "func_15000028.s\")\n", "func_15000028.s\")\n#pragma GLOBAL_ASM(\"asm/other.s\")\n",
              "do not match the unfinished members"),
+            ("src/done/game/second.c", "/* second */\n",
+             "/* second */\n/*\n * Reviewed source unit: src/game/other.c\n */\n", "more than one reviewed"),
         ):
             with self.subTest(message=message):
                 sources = self.prepare_mergeable_units("c", "c", "mixed")
                 self.replace_in(path, old, new)
                 self.assert_merge_rejected(sources, message)
+        sources = self.prepare_mergeable_units("c", "c")
+        path = self.root / sources[1]
+        path.write_bytes(path.read_bytes().replace(b"\n", b"\r\n"))
+        self.assert_merge_rejected(sources, "CRLF line endings")
 
     def test_merge_source_units_requires_unfinished_c_to_be_deferred(self) -> None:
         sources = self.prepare_mergeable_units("c", "c", "mixed")
@@ -2778,7 +2889,8 @@ class GameInventoryTests(unittest.TestCase):
         self.assert_merge_rejected(sources, "finish or defer its active C first")
 
     def test_merge_source_units_rolls_back_every_file_on_failure(self) -> None:
-        for step in ("validate_blocked_raw_sources", "write_json", "render_progress"):
+        for step in ("validate_source_units", "validate_deferred_candidate_sources",
+                     "validate_blocked_raw_sources", "write_json", "render_progress"):
             with self.subTest(step=step):
                 sources = self.prepare_mergeable_units("c", "c", "mixed")
                 with redirect_stdout(io.StringIO()):
@@ -2787,13 +2899,17 @@ class GameInventoryTests(unittest.TestCase):
                 original = getattr(project_state, step)
                 calls = []
 
-                def fail(*arguments: object) -> None:
+                def fail(*arguments: object) -> object:
                     calls.append(arguments)
                     # Both inputs and the merged result are validated; let the first pass.
                     if len(calls) == (1 if step == "render_progress" else 2):
                         self.assertNotEqual(before, self.merge_snapshot())
+                        if step.startswith("validate_"):
+                            # The result is validated before the inventories record it.
+                            self.assertEqual(before[project_state.SOURCE_UNITS_FILE],
+                                             project_state.SOURCE_UNITS_FILE.read_bytes())
                         raise RuntimeError("injected failure")
-                    original(*arguments)
+                    return original(*arguments)
 
                 with patch.object(project_state, step, side_effect=fail):
                     with self.assertRaisesRegex(RuntimeError, "injected failure"):

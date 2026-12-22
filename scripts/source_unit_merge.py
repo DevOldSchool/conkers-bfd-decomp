@@ -40,6 +40,7 @@ class Statement:
     types: set[str] = field(default_factory=set)
     # name -> (type key, whether this statement defines storage or code)
     values: dict[str, tuple[tuple, bool]] = field(default_factory=dict)
+    is_function: bool = False
 
 
 @dataclass
@@ -54,6 +55,8 @@ class Unit:
     locals: dict[str, tuple]
     words: set[str]
     calls: set[str]
+    # Calls made where neither the file nor the function has declared the name yet.
+    undeclared: set[str]
 
 
 @dataclass
@@ -201,7 +204,9 @@ def read_statements(masked: str, source: str) -> tuple[list[Statement], list[tup
                     + " ".join(words[:12])
                 )
             types, values = read_declaration(words, is_function, source)
-            statements.append(Statement(tuple(flatten(words)), start, end, types, values))
+            statements.append(Statement(
+                tuple(flatten(words)), start, end, types, values, is_function
+            ))
         words.clear()
 
     while index < len(tokens):
@@ -256,21 +261,45 @@ def local_declarations(bodies: list[tuple[str, ...]], source: str) -> dict[str, 
     return found
 
 
+def called_names(body: tuple[str, ...]) -> set[str]:
+    return {
+        body[index]
+        for index in range(len(body) - 1)
+        if body[index + 1] == "(" and dc.is_ident(body[index])
+        and body[index] not in CALL_KEYWORDS
+    }
+
+
+def undeclared_calls(
+    statements: list[Statement], bodies: list[tuple[str, ...]], source: str
+) -> set[str]:
+    """Names some function calls before the file declares them.
+
+    C89 gives such a call an implicit prototype, so a declaration that a merge
+    puts in front of it can change how its arguments are passed.
+    """
+
+    remaining = iter(bodies)
+    declared: set[str] = set()
+    found: set[str] = set()
+    for item in statements:
+        declared |= set(item.values)
+        if item.is_function:
+            body = next(remaining)
+            found |= called_names(body) - declared - set(local_declarations([body], source))
+    return found
+
+
 def read_unit(source: str, body: str) -> Unit:
     masked, macros, intrinsics = mask_directives(mask_comments(body), source)
     statements, bodies = read_statements(masked, source)
     names = {match[0] for match in re.finditer(r"[A-Za-z_]\w*", masked)}
     for replacement in macros.values():
         names.update(re.findall(r"[A-Za-z_]\w*", replacement))
-    calls = {
-        tokens[index]
-        for tokens in bodies
-        for index in range(len(tokens) - 1)
-        if tokens[index + 1] == "(" and dc.is_ident(tokens[index])
-        and tokens[index] not in CALL_KEYWORDS
-    }
+    calls = {name for tokens in bodies for name in called_names(tokens)}
     return Unit(source, body, statements, macros, intrinsics,
-                local_declarations(bodies, source), names, calls)
+                local_declarations(bodies, source), names, calls,
+                undeclared_calls(statements, bodies, source) - set(macros))
 
 
 def compatible(first: tuple, second: tuple) -> bool:
@@ -359,6 +388,13 @@ def included_text(root: Path, names: list[str], seen: dict[str, str]) -> dict[st
     return seen
 
 
+def header_words(headers: dict[str, str]) -> set[str]:
+    """Every identifier the headers contain outside comments."""
+
+    return {word for text in headers.values()
+            for word in re.findall(r"[A-Za-z_]\w*", mask_comments(text))}
+
+
 def header_names(includes: list[str]) -> list[str]:
     names = []
     for line in includes:
@@ -374,6 +410,7 @@ def check_headers(root: Path, member: Member, unit: Unit, merged: list[str]) -> 
 
     own = included_text(root, header_names(member.includes), {})
     everything = included_text(root, header_names(merged), {})
+    implicit = unit.undeclared - header_words(own)
     for path, text in everything.items():
         if path in own:
             continue
@@ -391,7 +428,13 @@ def check_headers(root: Path, member: Member, unit: Unit, merged: list[str]) -> 
                 f"it already names: {clash[0]}"
             )
         statements, _ = read_statements("\n".join(dc.preprocess(text)), label)
-        header = Unit(label, text, statements, {}, {}, {}, set(), set())
+        header = Unit(label, text, statements, {}, {}, {}, set(), set(), set())
+        exposed = sorted(implicit & {name for item in statements for name in item.values})
+        if exposed:
+            raise MergeConflict(
+                f"{member.source} calls {exposed[0]} without a declaration, but would "
+                f"newly include {label}, which declares it"
+            )
         if compare(header, unit):
             raise MergeConflict(
                 f"{member.source} would newly include {label}, which repeats one of its types"
@@ -399,27 +442,28 @@ def check_headers(root: Path, member: Member, unit: Unit, merged: list[str]) -> 
 
 
 def check_implicit_calls(root: Path, members: list[Member], units: list[Unit]) -> None:
-    """A call before any declaration makes a later real declaration an error."""
+    """Refuse a call without a declaration when a neighbouring file declares it.
 
+    A later declaration makes the merged file an error. An earlier one replaces
+    the implicit prototype, which can change the code of a matched function.
+    """
+
+    def refuse(unit: Unit, name: str, other: Unit) -> None:
+        raise MergeConflict(
+            f"{unit.source} calls {name} without a declaration, but "
+            f"{other.source} declares it; declare it in {unit.source} and recheck that file first"
+        )
+
+    values = [{name for item in unit.statements for name in item.values} for unit in units]
     for index, unit in enumerate(units):
-        declared = {name for item in unit.statements for name in item.values}
-        undeclared = unit.calls - declared - set(unit.locals) - set(unit.macros)
-        for later in units[index + 1 :]:
-            candidates = sorted(
-                undeclared & {name for item in later.statements for name in item.values}
-            )
-            if not candidates:
-                continue
-            headers = included_text(root, header_names(members[index].includes), {})
-            visible = set(re.findall(r"[A-Za-z_]\w*", " ".join(headers.values())))
-            earlier = {name for other in units[:index] for item in other.statements
-                       for name in item.values}
-            for name in candidates:
-                if name not in visible and name not in earlier:
-                    raise MergeConflict(
-                        f"{unit.source} calls {name} without a declaration, but "
-                        f"{later.source} declares it"
-                    )
+        visible = header_words(included_text(root, header_names(members[index].includes), {}))
+        for earlier, names in zip(units[:index], values):
+            for name in sorted((unit.undeclared - visible) & names):
+                refuse(unit, name, earlier)
+        undeclared = unit.calls - values[index] - set(unit.locals) - set(unit.macros) - visible
+        for later, names in zip(units[index + 1 :], values[index + 1 :]):
+            for name in sorted(undeclared & names):
+                refuse(unit, name, later)
 
 
 def without(body: str, spans: list[tuple[int, int]]) -> str:
@@ -435,6 +479,20 @@ def without(body: str, spans: list[tuple[int, int]]) -> str:
                 end += 1
         body = body[:start] + body[end:]
     return body
+
+
+def repeated_type_span(unit: Unit, item: Statement) -> tuple[int, int]:
+    """The text of a repeated type, unless dropping it would lose a directive."""
+
+    text = mask_comments(unit.body)
+    line_start = text.rfind("\n", 0, item.start) + 1
+    for line in text[line_start : item.end].splitlines():
+        if DIRECTIVE.match(line):
+            raise MergeConflict(
+                f"{unit.source} repeats a type that has a preprocessor directive inside it: "
+                + line.strip()
+            )
+    return item.start, item.end
 
 
 def merge(root: Path, members: list[Member]) -> tuple[list[str], list[str]]:
@@ -454,7 +512,7 @@ def merge(root: Path, members: list[Member]) -> tuple[list[str], list[str]]:
     for index, unit in enumerate(units):
         spans: set[tuple[int, int]] = set()
         for earlier in units[:index]:
-            spans.update((item.start, item.end) for item in compare(earlier, unit))
+            spans.update(repeated_type_span(unit, item) for item in compare(earlier, unit))
             spans.update(span for name, span in unit.intrinsics.items()
                          if name in earlier.intrinsics)
         bodies.append(without(unit.body, sorted(spans)))

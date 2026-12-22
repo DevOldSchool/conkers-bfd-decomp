@@ -3342,7 +3342,9 @@ def merge_source_units(args: argparse.Namespace) -> None:
     """Merge adjacent reviewed units proven to be one original object.
 
     This is the inverse of split_source_unit. The merged unit takes the first
-    unit's name; it stays completed only when every merged unit is completed.
+    unit's name. Nothing is built here, so integrated units always become one
+    mixed unit outside src/done/; ``progress integrate`` completes it again
+    after building the merged object.
     """
 
     sources = [args.source, *args.merge_sources]
@@ -3403,10 +3405,10 @@ def merge_source_units(args: argparse.Namespace) -> None:
             "raw-ASM units are mapped as asm and integrated units as C, so one map entry "
             "cannot express both; integrate the raw units first"
         )
-    integration = integrations.pop() if len(integrations) == 1 else "mixed"
+    integration = "raw_asm" if integrations == {"raw_asm"} else "mixed"
     target = sources[0]
-    if integration != "c" and target.startswith("src/done/"):
-        # An unfinished unit lives outside src/done/, as after reopen-match.
+    if target.startswith("src/done/"):
+        # An unverified unit lives outside src/done/, as after reopen-match.
         target = "src/" + target.removeprefix("src/done/")
         validate_registration_source(target, overlay)
     target_path = ROOT / target
@@ -3462,9 +3464,7 @@ def merge_source_units(args: argparse.Namespace) -> None:
                 **selected[0]["regions"]["us"],
                 "start": f"0x{start:X}",
                 "end": f"0x{end:X}",
-                "state": "complete" if integration == "c" else source_unit_work_state(
-                    [by_id[identifier] for identifier in identifiers]
-                ),
+                "state": source_unit_work_state([by_id[identifier] for identifier in identifiers]),
             }
         },
     }
@@ -3527,7 +3527,12 @@ def merge_source_units(args: argparse.Namespace) -> None:
         "config/game/us-rodata.ld, config/type-audit-pinned.json, Makefile object lists "
         "and the boundary evidence: "
         f"{', '.join(dict.fromkeys((reference, *old_references)))}.\n"
-        "Then recheck the merged matches with diff and run verify-batch."
+        + (
+            "Every member is matched, but the merged object is unverified: after those updates run "
+            f"progress integrate {identifiers[0]} to build it and move it under src/done/.\n"
+            if merged_unit["regions"]["us"]["state"] == "candidate" else ""
+        )
+        + "Then recheck the merged matches with diff and run verify-batch."
     )
 
 
