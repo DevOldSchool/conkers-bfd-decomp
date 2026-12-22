@@ -1009,7 +1009,7 @@ void func_151DFF38(void) {
         }
         if (D_8008FE2C == 0) {
             if (D_8008FDD4->buttons & 0x10) {
-                s32 character;
+                s32 copy;
 
                 D_800E0B94 = 7;
                 D_800E0A88 = func_151E327C;
@@ -1017,8 +1017,8 @@ void func_151DFF38(void) {
                 D_8008FDA8 = slot;
                 D_800BE3DC = -1;
                 D_80082BC0 = 0;
-                character = D_800BE3F8[slot].character;
-                func_150076BC(character);
+                copy = D_800BE3F8[slot].unk_0E;
+                func_150076BC(copy);
                 sound = 0x500;
             }
         } else if (D_8008FDD4->buttons & 0x10) {

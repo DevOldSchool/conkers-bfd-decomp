@@ -151,7 +151,7 @@ void func_15006590(s32 arg0) {
             D_800BE3F8[slotIndex].status = D_800BE3DF;
             D_800BE3F8[slotIndex].score = D_800BE3E4;
             D_800BE3F8[slotIndex].index = value;
-            D_800BE3F8[slotIndex].character = arg0;
+            D_800BE3F8[slotIndex].unk_0E = arg0;
             if (D_800BE3F8[slotIndex].count >= D_800BE3DC) {
                 D_800BE3DC = D_800BE3F8[slotIndex].count;
                 if (D_800D2E68 & 0x20) {
@@ -179,7 +179,7 @@ void func_15006BEC(s32 slot) {
     s32 i;
     volatile s32 result; // volatile: the ROM stores this unused call result to its stack home at 0x4C(sp)
     s32 bits;
-    s32 character;
+    s32 copy;
     s32 index;
     u8 bit;
     u8 byte;
@@ -192,25 +192,25 @@ void func_15006BEC(s32 slot) {
     bits = -1;
     for (i = 0; i < 3; i++) {
         if (D_800BE3F8[i].index >= 0) {
-            bits &= ~(1 << D_800BE3F8[i].character);
+            bits &= ~(1 << D_800BE3F8[i].unk_0E);
         }
     }
-    character = 0;
+    copy = 0;
     for (i = 0; i < 4; i++) {
         if ((1 << i) & bits) {
-            character = i;
+            copy = i;
         }
     }
-    record->character = character;
+    record->unk_0E = copy;
     record->index = index;
     if (D_8002AC5C == 0) {
         // RULE-EXCEPTION: layout, the fill loop and its body must share a line (+20 when split).
         for (i = 0; i < 8; i++) ((Game33990EepromBlock *)&D_800BE358)->bytes[i] = 0xFE;
         func_10024F10();
-        func_151DD4E0(&D_800BE900, character * 16 + 0x13, (u8 *)&D_800BE358);
+        func_151DD4E0(&D_800BE900, copy * 16 + 0x13, (u8 *)&D_800BE358);
     }
     if (D_800BE3F0 == NULL) {
-        D_800BE3F0 = (u8 *)(func_1502B5C8(NULL, 1, 7, character) + 8);
+        D_800BE3F0 = (u8 *)(func_1502B5C8(NULL, 1, 7, copy) + 8);
     }
     /* The ROM builds the cursor from the buffer address as an integer, like func_1500707C. */
     out = (u8 *)(u32)D_800BE358.data;
@@ -264,7 +264,7 @@ void func_15006BEC(s32 slot) {
     D_800BE358.checksum = checksum;
     func_10024F10();
     if (D_8002AC5C == 0) {
-        result = func_151DCEF0(&D_800BE900, character * 16 + 4, (u8 *)&D_800BE358, 0x80);
+        result = func_151DCEF0(&D_800BE900, copy * 16 + 4, (u8 *)&D_800BE358, 0x80);
     }
 }
 
@@ -485,9 +485,9 @@ void func_15007778(void) {
     D_800BE3F8[0].index = -1;
     D_800BE3F8[1].index = -1;
     D_800BE3F8[2].index = -1;
-    D_800BE3F8[0].character = -1;
-    D_800BE3F8[1].character = -1;
-    D_800BE3F8[2].character = -1;
+    D_800BE3F8[0].unk_0E = -1;
+    D_800BE3F8[1].unk_0E = -1;
+    D_800BE3F8[2].unk_0E = -1;
     D_800BE3DC = -1;
     D_800BE3DE = 0;
     D_80082BC0 = 1;

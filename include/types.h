@@ -1142,12 +1142,12 @@ typedef struct CameraShake {
     /* 0x1C */ f32 release_time;
     /* 0x20 */ f32 peak_level;
     /* 0x24 */ f32 sustain_level;
-    /* 0x28 */ f32 elapsed;  // -1 when no shake runs
+    /* 0x28 */ f32 elapsed;  // -1 after func_1512D6F0 resets the shake
     /* 0x2C */ f32 amplitude;
     /* 0x30 */ f32 threshold[4];
     /* 0x40 */ f32 rate[4];
     /* 0x50 */ s32 state;  // 5 when no shake runs; also reached as D_800DC310
-    /* 0x54 */ Vec3f offset;  // waves 0 to 2, added to the position
+    /* 0x54 */ Vec3f offset;  // waves 0 to 2, a translation along the view's axes
     /* 0x60 */ f32 roll;  // wave 3, half of it added to the roll
     /* 0x64 */ s32 mode;
 } CameraShake;
@@ -1397,14 +1397,14 @@ typedef struct TextureSource {
 typedef struct WaveSurfacePreset {
     f32 force;
     f32 damping;
-    f32 scale;          // local z to sample index
+    f32 scale;          // 1 / minZ; local z times this times 40 is the sample index
     s16 minZ;           // the surface covers minZ to 0 by 0 to maxX
     s16 maxX;
     s16 yaw;
     s16 placement;      // index into the placements at D_800DBEF4
     s16 edgeHeight;     // initial height of the last sample
     s8  push;           // what one actor adds to the sample below it
-    u8  timer;          // frames left until the surface may sound again
+    u8  timer;          // no new sound while nonzero; counts down in each of the three passes while the surface is calm
 } WaveSurfacePreset;
 
 /* One loose part of an actor's model, moving on its own. */
@@ -1428,7 +1428,7 @@ typedef struct DetachedPartSlot {
     u32 mask[2];        // the parts to detach, one bit per bone
     s16 timer;
     u8  kind;           // row of the part tables in game_6B320.c
-    u8  state;          // 0 is off, 1 moving, 2 requested, 3 waiting to start
+    u8  state;          // 0 is off, 1 moving, 2 requested (stays 2 until the actor has its matrices)
 } DetachedPartSlot;
 
 /* The start of every effect object; the payload follows. func_15167A68 fills it in and puts the byte at 0x0C after it. */
@@ -1440,15 +1440,17 @@ typedef struct EffectLink {
     struct EffectLink *next;
 } EffectLink;
 
-/* State of the menu camera, the menu pages and the match being set up, D_8008FDD4 points to it. */
+/* Match counters of one player, part of MenuState. */
 typedef struct MenuPlayerStats {
     s16 unk_00;
-    s16 unk_02;
+    u8  pad02[0x2];
     s16 unk_04;
     s16 unk_06;
     s16 unk_08;
     s16 unk_0A;
 } MenuPlayerStats;
+
+/* State of the menu camera, the menu pages and the match being set up, D_8008FDD4 points to it. */
 typedef struct MenuState {
     f32 turn;  // 0 to 1, progress between two stops
     f32 turnSpeed;
@@ -1501,11 +1503,11 @@ struct Game13AAE0ValueList;
 /* Start of a loaded model with two poses. */
 typedef struct ModelResource {
     Vtx *upVertices;
-    s32 unk_04;
+    u8  pad04[0x4];
     Vtx *downVertices;
-    s32 unk_0C;
+    u8  pad0C[0x4];
     Gfx *unk_10;  // display list
-    s32 unk_14;
+    u8  pad14[0x4];
     Gfx *displayList;
 } ModelResource;
 /* One of the 11 model slots at D_800DDE80. */
@@ -1534,8 +1536,9 @@ typedef struct BotPoint {
     s16 pad0A;
 } BotPoint;
 /*
- * State of the computer players in a match, D_800D23B0 points to it. The arrays of 16 have one element per
- * player, those of 32 one per item.
+ * State of the computer players in a match, D_800D23B0 points to it. Most arrays of 16 have one element per
+ * player and most of 32 one per item; unk_DDC is per team, unk_FF0 is also indexed by player, and unk_14F4
+ * holds the path nodes of the unk_EA8 places where items appear.
  */
 typedef struct BotTable {
     u8  pad00[4];
@@ -1616,14 +1619,14 @@ typedef struct BotTable {
     f32 unk_1868[16];
 } BotTable;
 
-/* Best result of one save slot, D_800BE3F8 holds the three slots. */
+/* The newest save of one slot, D_800BE3F8 holds the three slots. */
 typedef struct SlotRecord {
     u32 time;  // in seconds
     s32 score;
     s32 index;  // save counter, -1 when the slot is empty
     u8  status;
     u8  count;
-    s8  character;
+    s8  unk_0E;  // which of the four EEPROM copies holds the save, -1 for none
     u8  pad0F;
 } SlotRecord;
 
