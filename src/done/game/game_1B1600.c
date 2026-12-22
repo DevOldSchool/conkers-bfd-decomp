@@ -797,16 +797,16 @@ Gfx *func_15186794(Gfx *gdl, s32 view) {
     mask = 1 << view;
     for (i = 0; i < 25; i++) {
         // RULE-EXCEPTION: interchangeable, the first view test spells out 1 << view and the second uses mask: the ROM
-        // computes unk74 & bit twice (0x151869E8 and 0x15186A08), and one spelling in both tests shares the AND
+        // computes hiddenViews & bit twice (0x151869E8 and 0x15186A08), and one spelling in both tests shares the AND
         // (score 11364). Setting mask inside the loop, or comparing the second AND with 1 << view, also scores 0.
-        if (D_800CC2D0[i].interaction_state == 0 || D_800CC2D0[i].unk1D4 == NULL || (D_800CC2D0[i].unk74 & (1 << view)) ||
-            D_800CC2D0[i].unk5 != 0 || (D_800CC2D0[i].unk_66 & 0x10) != 0x10 || (D_800CC2D0[i].unk74 & mask) == mask ||
-            D_800CC2D0[i].unk84.uh == 0x2D8 ||
+        if (D_800CC2D0[i].interaction_state == 0 || D_800CC2D0[i].unk1D4 == NULL || (D_800CC2D0[i].hiddenViews & (1 << view)) ||
+            D_800CC2D0[i].unk5 != 0 || (D_800CC2D0[i].unk_66 & 0x10) != 0x10 || (D_800CC2D0[i].hiddenViews & mask) == mask ||
+            D_800CC2D0[i].animationId.uh == 0x2D8 ||
             (D_800CC2D0[i].unk31C != NULL && (((struct Game1B1600Owner *)D_800CC2D0[i].unk31C)->busy != 0 || ((struct Game1B1600Owner *)D_800CC2D0[i].unk31C)->locked != 0)) ||
             (D_800DF0E0 & (1 << i))) {
             continue;
         }
-        if (D_800CC2D0[i].unk65 != 0 && D_800CC2D0[i].id != 0x62) {
+        if (D_800CC2D0[i].parentIndexPlusOne != 0 && D_800CC2D0[i].id != 0x62) {
             continue;
         }
         if (D_800CC2D0[i].automaticRepresentationCount != 0) {
@@ -838,7 +838,7 @@ Gfx *func_15186794(Gfx *gdl, s32 view) {
             gdl = func_15184FA4((Game1B1600Command *)gdl, i, drawn, view);
             if (D_800CC2D0[i].unk127 != 0xFF && D_800CC2D0[i].representationIndex < 2) {
                 split = 1;
-            } else if (D_800CC2D0[D_800CC2D0[i].unk124].unk65 == i + 1 &&
+            } else if (D_800CC2D0[D_800CC2D0[i].unk124].parentIndexPlusOne == i + 1 &&
                        D_800CC2D0[D_800CC2D0[i].unk124].unk127 != 0xFF && D_800CC2D0[i].id == 0x53) {
                 split = 1;
             } else {

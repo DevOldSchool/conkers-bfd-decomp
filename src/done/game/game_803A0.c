@@ -12,7 +12,7 @@ void func_1505E650(u8 *, u16, f32, f32, f32, f32, s32);
 
 void func_15052EF0(struct127 *arg0) {
     arg0->immune = 0x64;
-    arg0->unk40 = ((f32)(s16)(arg0->unk7A + 0x4000) * 0.005493164f);
+    arg0->yaw = ((f32)(s16)(arg0->facingAngle + 0x4000) * 0.005493164f);
     func_1505E650((u8 *)arg0, 0, 1.0f, 0.0f, 0.0f, 0.0f, 0);
 }
 
@@ -53,7 +53,7 @@ s32 func_15052F9C(struct127 *arg0, f32 arg1, s32 arg2, s32 arg3, s32 arg4,
             func_1506E5FC();
         }
         actor->unk1CC = actor->y_position;
-        actor->unk76 = arg0->unk7A;
+        actor->moveAngle = arg0->facingAngle;
         actor->unk31C->unk30 = 0;
         if (arg0->interaction_state == 0x20) {
             // RULE-EXCEPTION: frame, the reference reserves a home at 0x34 above mode (sw $v1,0x30($sp) at 0x15053118) that no instruction touches; an unused local fills it too, and without one mode moves to 0x34 (score 8)
@@ -65,8 +65,8 @@ s32 func_15052F9C(struct127 *arg0, f32 arg1, s32 arg2, s32 arg3, s32 arg4,
             arg0->y_velocity = 0.0f;
             if (arg0->id == 0x48) {
                 if (subtype == 0x7A) {
-                    arg0->unk65 = arg0->unk124 + 1;
-                    arg0->unk5C = arg2;
+                    arg0->parentIndexPlusOne = arg0->unk124 + 1;
+                    arg0->parentJoint = arg2;
                     arg0->unk101 |= arg3;
                     func_1505E650((u8 *)actor, 5, 1.0f, 0.0f, 0.0f, 0.0f, 0);
                     func_15083568((s32)actor, 0x79, 1.0f, 0);
@@ -80,15 +80,15 @@ s32 func_15052F9C(struct127 *arg0, f32 arg1, s32 arg2, s32 arg3, s32 arg4,
                     mode = 0x81;
                 }
             }
-            actor->unk7A = actor->unk78 = actor->unk76 = arg0->unk7A;
+            actor->facingAngle = actor->targetAngle = actor->moveAngle = arg0->facingAngle;
             scale = 0.0054931640625f;
-            actor->unk40 = (f32)(s16)(actor->unk7A + 0x4000) * scale;
+            actor->yaw = (f32)(s16)(actor->facingAngle + 0x4000) * scale;
             actor->unk31C->unk4E = mode;
             actor->unk83 = 0;
             actor->disable_run = 0;
         } else {
-            actor->unk65 = D_800C3E78 + 1;
-            actor->unk5C = arg2;
+            actor->parentIndexPlusOne = D_800C3E78 + 1;
+            actor->parentJoint = arg2;
             actor->unk101 |= arg3;
             actor->disable_run = 0;
         }

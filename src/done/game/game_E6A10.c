@@ -159,8 +159,8 @@ s32 func_150B963C(GameE6A10Splash *arg0) {
                 extern f32 D_8009FDE4;
                 extern f32 D_8009FDE8;
 
-                sine = func_151423D8(D_80088730->unk76 >> 8);
-                cosine = func_151423D8((D_80088730->unk76 >> 8) + 0x40);
+                sine = func_151423D8(D_80088730->moveAngle >> 8);
+                cosine = func_151423D8((D_80088730->moveAngle >> 8) + 0x40);
                 arg0->field71 = 1;
                 arg0->flags |= 0x7D;
                 arg0->field73 = 1;

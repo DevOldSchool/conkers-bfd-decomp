@@ -63,7 +63,7 @@ s32 func_15096A68(s32 arg0) {
         func_1512D560(actor, 5, 0);
         func_1512D560(actor, 7, packet);
         if (!(((GameC3E20Command *)&D_800D2DC0)[arg0].flags & 1)) {
-            actor->unk3D0->unk7 = 0;
+            actor->unk3D0->opacity = 0;
             actor->unk3D0->unk25C |= 0x200;
         }
         D_800D2E30[arg0] = ((GameC3E20Command *)&D_800D2DC0)[arg0].duration;
@@ -86,7 +86,7 @@ s32 func_15096A68(s32 arg0) {
             D_800D2DB4 = 0;
             if (!(((GameC3E20Command *)&D_800D2DC0)[arg0].flags & 1)) {
                 actor->unk3D0->unk25C &= ~0x200;
-                actor->unk3D0->unk7 = 0xFF;
+                actor->unk3D0->opacity = 0xFF;
             }
             ((GameC3E20Command *)&D_800D2DC0)[arg0].timer = 0;
             ((GameC3E20Command *)&D_800D2DC0)[arg0].state = 0;

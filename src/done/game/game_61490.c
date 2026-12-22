@@ -73,7 +73,7 @@ GameCommand *func_150341BC(GameCommand *arg0, s32 arg1) {
 
     if (nested != 0 && !(actor->unk2F8 & 0x80)) {
         s16 scaled = (s32)(actor->unk_54 * 182.04445f);
-        s32 kind = actor->unk84.uh;
+        s32 kind = actor->animationId.uh;
 
         if (kind != 0x42 && kind != 0x14 && kind != 0x76) {
             s32 mode = (nested->unk78 == 0xA) ? 0 : 4;

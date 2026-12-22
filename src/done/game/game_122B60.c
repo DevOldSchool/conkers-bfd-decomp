@@ -20,7 +20,7 @@ s32 func_150F56B0(ActorAttachment *attachment, struct127 *actor) {
         return 0;
     }
     frame = 6;
-    if (actor->unk84.uh == 0xAE) {
+    if (actor->animationId.uh == 0xAE) {
         if ((36.0f <= animation->unk8) && (animation->unk8 <= 51.0f)) {
             weight = animation->unk8 - 36.0f;
             weight *= 0.0625f;
@@ -88,7 +88,7 @@ s32 func_150F5A54(ActorAttachment *arg0, struct127 *arg1) {
     flag = 0;
     switch (arg0->unk_38) {
     case 0:
-        if (arg1->unk84.uh == 5) {
+        if (arg1->animationId.uh == 5) {
             arg0->unk_38 = 1;
             weight = 1.0f;
         } else {
@@ -102,7 +102,7 @@ s32 func_150F5A54(ActorAttachment *arg0, struct127 *arg1) {
         weight = 0.0f;
         break;
     }
-    if (arg1->unk84.uh == 5) {
+    if (arg1->animationId.uh == 5) {
         if (animation->unk8 < 69.0f) {
             weight = 1.0f;
         } else if (animation->unk8 > 84.0f) {

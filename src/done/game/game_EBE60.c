@@ -57,7 +57,7 @@ void func_150BEACC(struct127 *arg0, s32 arg1, s32 arg2) {
     if (func_150BE9B0(position, arg0, &hit, (u8)arg1) != 0) {
         func_15141F78(0xB, &hit,
                       (f32)arg2 * 0.011764706f * 3.177f,
-                      (u32)(arg0->unk40 * 0.7111111f) & 0xFF,
+                      (u32)(arg0->yaw * 0.7111111f) & 0xFF,
                       position, (u8)arg1);
         if (arg2 >= 0x4C) {
             func_15142180(2, position, hit.object, 3.232f, 2.436f);

@@ -380,9 +380,9 @@ void func_151D3E6C(struct127 *arg0, Vec3f *arg1, Vec3f *arg2, s32 arg3) {
         u16 value;
 
         if (arg0->unk31C != NULL) {
-            value = arg0->unk76 - arg0->unk31C->unk12;
+            value = arg0->moveAngle - arg0->unk31C->unk12;
         } else {
-            value = arg0->unk76;
+            value = arg0->moveAngle;
         }
         func_1505D1C4(x, y, z, arg3, index, value, 0, 0);
     }
@@ -682,7 +682,7 @@ void func_151D4794(Game200930TrailEmitter *arg0) {
         arg0->unk_E = -1;
         return;
     }
-    if (owner->unk1D4 != NULL && (owner->unk74 & 0xF) != 0xF) {
+    if (owner->unk1D4 != NULL && (owner->hiddenViews & 0xF) != 0xF) {
         D_8008FC70[state->subtype]((u8 *)owner, state->variant, state->callback_data);
         state->flags |= 1;
     }
@@ -1067,7 +1067,7 @@ void func_151D5714(struct127 *arg0, s32 arg1, s32 arg2, u8 arg3,
     {
         s32 transforms = (s32)arg0->unk1D4;
 
-        if ((transforms == 0) || ((arg0->unk74 & 0xF) == 0xF)) {
+        if ((transforms == 0) || ((arg0->hiddenViews & 0xF) == 0xF)) {
             return;
         }
         locals.transform = (s32)((u8 *)transforms + (arg3 << 6));

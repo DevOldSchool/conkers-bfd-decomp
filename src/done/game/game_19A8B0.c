@@ -435,7 +435,7 @@ void func_1516DB90(void *arg0) {
                     dy = (endY - startY) * 8.0f;
                     dz = (endZ - startZ) * 8.0f;
                     velocityY = dy;
-                    heading = 0x40 - D_800CC2D0[emitter->data[0x1B]].unk76;
+                    heading = 0x40 - D_800CC2D0[emitter->data[0x1B]].moveAngle;
                     headingCos = func_15048A40(heading);
                     dx -= D_800CC2D0[emitter->data[0x1B]].xz_velocity * headingCos * 64.0f;
                     headingSin = func_150489B0(heading);

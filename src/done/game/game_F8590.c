@@ -170,7 +170,7 @@ void func_150CB1F4(struct127 *arg0, s32 arg1, s32 arg2) {
     arg2 = (arg1 == 1) ? -8 : 8;
     result = func_1513D668(
         (s32)&packet, (s32)colors, 0, 0x17, 0, 0,
-        (arg0->unk7A >> 8) - arg2, 500.0f, 500.0f, 0,
+        (arg0->facingAngle >> 8) - arg2, 500.0f, 500.0f, 0,
         (s32)buffer, 1, 8, 0xFF, 0);
     if (result != NULL) {
         func_10022EC0(&result->tail, &tail, 8);

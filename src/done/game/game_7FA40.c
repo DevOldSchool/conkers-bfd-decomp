@@ -38,9 +38,9 @@ void func_15052590(struct127 *arg0) {
         } else if (arg0->unk13D == 0) {
             func_150585F0((u8 *)arg0, 0.05f);
         }
-        arg0->unk40 = (f32)(s16)(arg0->unk7A + 0x4000) * 0.0054931640625f;
+        arg0->yaw = (f32)(s16)(arg0->facingAngle + 0x4000) * 0.0054931640625f;
         func_15059140((u8 *)arg0);
-        if ((arg0->unk28 == 0.0f) && ((arg0->unk184 & 0x1F) == 0xE)) {
+        if ((arg0->heightAboveGround == 0.0f) && ((arg0->unk184 & 0x1F) == 0xE)) {
             arg0->health = 0;
         }
         func_150597FC((u8 *)arg0);

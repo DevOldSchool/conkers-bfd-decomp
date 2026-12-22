@@ -219,11 +219,11 @@ void func_15035808(s32 mode, s32 index, f32 x, f32 y, f32 z, f32 pitch, f32 yaw,
         return;
     }
     actor = D_800CC2D0 + index;
-    if (actor->unk1D4 == NULL || (actor->unk74 & 15) == 15) {
+    if (actor->unk1D4 == NULL || (actor->hiddenViews & 15) == 15) {
         return;
     }
 
-    opacity = actor->unk7;
+    opacity = actor->opacity;
     if (opacity == 0) {
         return;
     }
@@ -404,7 +404,7 @@ void func_15036148(void) {
             actor = &D_800CC2D0[index];
             if (actor->interaction_state != 0 && (actor->unk5 == 0 || actor->unk5 == 1)) {
                 if (actor->unk118 != -10000.0f && actor->unk118 < actor->y_position &&
-                    actor->unk180 < actor->unk118 && actor->unk28 > 5.0f) {
+                    actor->unk180 < actor->unk118 && actor->heightAboveGround > 5.0f) {
                     func_1507C3E0(actor, &height, &output1, &output2);
                     if ((f32)height < actor->unk118 - actor->unk180) {
                         func_15035808(1, index, actor->x_position, actor->unk118,

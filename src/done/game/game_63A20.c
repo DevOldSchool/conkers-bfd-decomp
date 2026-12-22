@@ -29,7 +29,7 @@ void func_15036570(s32 index, void *firstTransform, void *secondTransform) {
     f32 blend;
 
     model = D_800C3FC0[index];
-    anim = D_800CC2D0[index].unk84.uh;
+    anim = D_800CC2D0[index].animationId.uh;
     frame = D_800CC2D0[index].unk2D0->unk8;
     position = (s16 *)(D_800C3FC4 + index * 6);
     if (anim == 0x3E || anim == 0x41 ||

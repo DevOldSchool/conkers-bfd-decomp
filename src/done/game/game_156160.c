@@ -132,7 +132,7 @@ void func_15128CB0(struct108 *camera) {
                             camera->unk36C->button |= 0x10;
                             angle = camera->unk_774;
                         } else if (D_80089524[camera->unk23D] != 0) {
-                            if ((camera->unk23E == 0xC && camera->unk3D0->unk84.uh != 0x76) ||
+                            if ((camera->unk23E == 0xC && camera->unk3D0->animationId.uh != 0x76) ||
                                 camera->unk23E == 0x1B || (camera->unk36C->button & 0x10)) {
                                 camera->unk36A |= 0x10;
                                 camera->unk36C->button |= 0x10;
@@ -153,7 +153,7 @@ void func_15128CB0(struct108 *camera) {
                         }
                         func_15126138((u8 *)camera);
                         if (camera->unk5F0 & 2) {
-                            angle = camera->unk3D0->unk40 - 180.0f;
+                            angle = camera->unk3D0->yaw - 180.0f;
                         }
                         camera->unk37C = angle;
                         camera->unk39C = angle * 0.017453292f;
@@ -194,7 +194,7 @@ void func_15128CB0(struct108 *camera) {
 
                 camera->unk7F4.unk_40 = setting->unk_10;
                 if (setting->unk_C == 999.0f) {
-                    camera->unk7F4.unk_2C = camera->unk3D0->unk40 - 180.0f;
+                    camera->unk7F4.unk_2C = camera->unk3D0->yaw - 180.0f;
                 } else {
                     camera->unk7F4.unk_2C = setting->unk_C;
                 }

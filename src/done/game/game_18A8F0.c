@@ -715,7 +715,7 @@ void func_1515F270(struct127 *arg0, struct178 *arg1) {
 s32 func_1505D024(void *arg0, s32 arg1, u16 arg2, s32 arg3);
 
 void func_1515F2B8(struct127 *arg0, s32 arg1) {
-    func_1505D024(arg0, 0x6001D, arg0->unk7A, -1);
+    func_1505D024(arg0, 0x6001D, arg0->facingAngle, -1);
 }
 typedef struct {
     u8 pad_0[0x3B];
@@ -827,7 +827,7 @@ void func_1515FB70(Game18A8F0State *arg0, Game18A8F0Selection *arg1) {
     }
 }
 void func_1515FB94(struct127 *arg0, s32 arg1) {
-    func_1505D024(arg0, 0x6002D, arg0->unk7A, -1);
+    func_1505D024(arg0, 0x6002D, arg0->facingAngle, -1);
 }
 typedef struct Game18A8F0LookupResult {
     u8 pad0[0x98];
@@ -850,7 +850,7 @@ void func_1515FBC4(struct127 *arg0, s32 arg1) {
     } else {
         actor_index = -1;
     }
-    func_1505D024(arg0, 0x6002E, arg0->unk7A, actor_index);
+    func_1505D024(arg0, 0x6002E, arg0->facingAngle, actor_index);
 }
 s32 func_1505D024(void *arg0, s32 arg1, u16 arg2, s32 arg3);
 

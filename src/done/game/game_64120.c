@@ -287,7 +287,7 @@ void func_15036F34(void) {
             yOffset = -165.0f;
             entry = 10;
             speed = 7;
-            switch (D_800CC2D0[D_800C3E78].unk84.uh) {
+            switch (D_800CC2D0[D_800C3E78].animationId.uh) {
             case 7:
             case 9:
                 lock = 1;
@@ -684,7 +684,7 @@ void func_150379DC(f32 *arg0, s32 arg1, s32 arg2, s32 arg3, f32 arg4, s32 arg5, 
     if (func_15037880(arg3, arg0) != 0) {
         return;
     }
-    if (arg3 == 0 && D_800CC2D0[arg3].unk84.uh == 0x81) {
+    if (arg3 == 0 && D_800CC2D0[arg3].animationId.uh == 0x81) {
         ActorAttachment *actor;
         AttachedModel *inner;
         struct Game71240TransformSource *source;
@@ -869,10 +869,10 @@ s32 func_150380C0(f32 *output, s32 arg1, s32 arg2, s32 ownerIndex, f32 arg4,
         if (index == ownerIndex) {
             continue;
         }
-        if (ownerLink == D_800CC2D0[index].unk65) {
+        if (ownerLink == D_800CC2D0[index].parentIndexPlusOne) {
             continue;
         }
-        if (D_800CC2D0[ownerIndex].unk65 == index + 1) {
+        if (D_800CC2D0[ownerIndex].parentIndexPlusOne == index + 1) {
             continue;
         }
         if (includeSameType == 0 && type == D_800CC2D0[index].id) {
@@ -1910,7 +1910,7 @@ void func_1503A830(struct127 *record) {
                 }
             }
         } else if (record->unk276 == 4) {
-            if (record->unk84.uh == 0x26) {
+            if (record->animationId.uh == 0x26) {
                 if (record->unk278 == 0) {
                     record->unk284 -= D_800BE9E4;
                     if (record->unk284 < -20) {

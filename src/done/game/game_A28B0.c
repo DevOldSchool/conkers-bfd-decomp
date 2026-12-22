@@ -313,7 +313,7 @@ void func_15075F6C(void) {
     if (D_800D1891 != 0) {
         D_800D154C->gravity = (f32)(u32)D_800D1891;
     }
-    D_800D154C->unk3A = D_800D1893;
+    D_800D154C->hopVelocity = D_800D1893;
 }
 /* Call context: func_15075548: unique active declaration in the allowed source */
 void func_15075548(void);
@@ -448,7 +448,7 @@ void func_15076678(void) {
 void func_150766D0(void) {
     f32 temp_fv0;
 
-    temp_fv0 = D_800D154C->unk28;
+    temp_fv0 = D_800D154C->heightAboveGround;
     if (((temp_fv0 > 0.0f) && (D_800D1890 == 0)) || (((f32) (D_800D1890 * 0x32) < temp_fv0) && (D_800D1890 != 0))) {
         D_800D154C->unk21C = 0x63;
         D_800D154C->unk218 -= 1;
@@ -523,7 +523,7 @@ void func_150768DC(void) {
                 width = record->cone;
                 direction = func_1505A630(D_800CC2D0[index].x_position - D_800D154C->x_position,
                     D_800D154C->z_position - D_800CC2D0[index].z_position, 0) >> 8;
-                if ((((D_800D154C->unk76 >> 8) + D_800D154C->unk2CA -
+                if ((((D_800D154C->moveAngle >> 8) + D_800D154C->unk2CA -
                     direction + width / 2) & 0xFF) < width) {
                     D_800D154C->unkA8 = index + 0x80;
                     nearest = distance;
@@ -574,7 +574,7 @@ void func_15076C7C(void) {
     func_1506160C((u8 *)D_800D154C, 1, D_800D1890, 0, 0);
 }
 void func_15076CB4(void) {
-    D_800D154C->unk76 = D_800D154C->unk78;
+    D_800D154C->moveAngle = D_800D154C->targetAngle;
 }
 /* Call context: func_15060F28: unique active project prototype */
 void func_15060F28(u8 *, s32);
@@ -613,7 +613,7 @@ void func_15076E50(void) {
     func_15075548();
     D_800D154C->y_velocity = (f32) ((f32) (func_150ADA20() % 20U) + 55.0f);
     D_800D154C->gravity = 2.0f;
-    D_800D154C->unk78 = (u16) (func_150ADA20(&D_800D154C) % 65535U);
+    D_800D154C->targetAngle = (u16) (func_150ADA20(&D_800D154C) % 65535U);
     D_800D154C->xz_velocity = (f32) ((func_150ADA20(&D_800D154C) % 20U) + 0xF);
     D_800D154C->unk44 = (f32) D_800D154C->xz_velocity;
     D_800D154C->unk223 = 7;
@@ -920,7 +920,7 @@ void func_150779D4(void) {
     if (D_800D1892 != 0) {
         var_v0 = D_800D154C->unk222;
     }
-    if ((var_v0 != *(u8 *) &D_800C3E78) && ((temp_a1 = &D_800CC2D0[var_v0], (temp_a1->interaction_state != 1)) || (temp_a1->unk65 == 0)) && ((distance = func_1505A6F8(D_800D154C, temp_a1)) < (threshold = (f32) (D_800D1893 * 8)))) {
+    if ((var_v0 != *(u8 *) &D_800C3E78) && ((temp_a1 = &D_800CC2D0[var_v0], (temp_a1->interaction_state != 1)) || (temp_a1->parentIndexPlusOne == 0)) && ((distance = func_1505A6F8(D_800D154C, temp_a1)) < (threshold = (f32) (D_800D1893 * 8)))) {
         func_15075400((s32) D_800D1890);
     }
 }
@@ -1036,8 +1036,8 @@ void func_15077F64(void) {
     point = &D_800D2104[D_800D154C->unk13F][D_800D154C->unk21E];
     x = (f32)point[1].x - D_800D154C->x_position;
     z = D_800D154C->z_position - (f32)point[1].z;
-    D_800D154C->unk78 = func_1505A630(x, z, 0);
-    angle = (D_800D154C->unk78 - D_800D154C->unk76) >> 8;
+    D_800D154C->targetAngle = func_1505A630(x, z, 0);
+    angle = (D_800D154C->targetAngle - D_800D154C->moveAngle) >> 8;
     if (angle & 0x80) {
         angle = -angle;
     }
@@ -1158,7 +1158,7 @@ void func_15078544(void) {
     offset_x = (((s8)D_800D1891 * 16) | (D_800D1893 >> 4)) * 8;
     offset_z = (((s8)D_800D1892 * 16) | (D_800D1893 & 15)) * 8;
     if (mode == 0) {
-        angle = (u8)(D_800CC2D0[D_800D154C->unk222].unk7A >> 8) - 0x40;
+        angle = (u8)(D_800CC2D0[D_800D154C->unk222].facingAngle >> 8) - 0x40;
         cosine = func_15048A40(angle);
         sine = func_150489B0(angle);
     } else if (mode == 1) {
@@ -1249,8 +1249,8 @@ s32 func_15078A60(s32 arg0) {
         s32 difference;
 
         other = &D_800CC2D0[arg0];
-        // RULE-EXCEPTION: in-place update, heading -= 0x40 as its own statement; (unk7A >> 8) - 0x40 in one expression scores 2420 against the 170 relocation-only baseline (0x15078AC4 mfc1 $a2 becomes $a1)
-        heading = other->unk7A >> 8;
+        // RULE-EXCEPTION: in-place update, heading -= 0x40 as its own statement; (facingAngle >> 8) - 0x40 in one expression scores 2420 against the 170 relocation-only baseline (0x15078AC4 mfc1 $a2 becomes $a1)
+        heading = other->facingAngle >> 8;
         heading -= 0x40;
         dx = other->x_position - D_800D154C->x_position;
         dz = other->z_position - D_800D154C->z_position;
@@ -1278,7 +1278,7 @@ s32 func_15078A60(s32 arg0) {
         break;
     }
     case 10:
-        value = D_800CC2D0[arg0].unk28;
+        value = D_800CC2D0[arg0].heightAboveGround;
         break;
     case 11:
         value = D_800CC2D0[0].unk31C->unk78;
@@ -1683,7 +1683,7 @@ void func_15079B30(void) {
 }
 
 void func_15079F24(void) {
-    D_800D154C->unk48 = D_800D1898[D_800D1890];
+    D_800D154C->timeScale = D_800D1898[D_800D1890];
 }
 void func_15079F50(void) {
     D_800D154C->unk23B = D_800D1890;
@@ -1700,14 +1700,14 @@ void func_15079F6C(void) {
 void func_15079FBC(void) {
     s16 speed;
 
-    if ((D_800CC2D0[0].unk65 == 0) ||
+    if ((D_800CC2D0[0].parentIndexPlusOne == 0) ||
         (D_800CC2D0[0].unk44 < 5.0f)) {
         D_800D154C->unk232 = D_800D1891;
         D_800D154C->unk218 = (struct216 *)func_1507BB28(0, D_800D154C->unk232);
         D_800D154C->unk218 -= 1;
         return;
     }
-    D_800D154C->unk78 = D_800CC2D0[0].unk31C->unk4C;
+    D_800D154C->targetAngle = D_800CC2D0[0].unk31C->unk4C;
     if (D_800CC2D0[0].unk31C->chased != 0) {
         speed = (s32)D_800CC2D0[0].unk44;
     } else {
@@ -1794,18 +1794,18 @@ s32 func_1507A3E8(void) {
 }
 void func_1507A428(void) {
     s32 tmp = ((((D_800D1890 << 12) << 12) | ((D_800D1891 << 8) << 8)) | ((D_800D1892 << 4) << 4)) | (D_800D1893 & 0xFF);
-    D_800D154C->unk94 = ~(tmp | 1);
+    D_800D154C->hiddenParts = ~(tmp | 1);
 }
 void func_1507A47C(void)
 {
   struct127 *new_var;
   s32 tmp = ((((D_800D1890 << 16) << 8) | (((((((((((D_800D1891 & 0xFFFF) & 0xFFFF) & 0xFFFF) & 0xFFFF) & 0xFFFF) & 0xFFFF) & 0xFFFF) & 0xFFFF) & 0xFFFF) & 0xFFFF) << 0x10)) | ((D_800D1892 << 3) << 5)) | (D_800D1893 & 0xFFu);
   new_var = (0, D_800D154C);
-  new_var->unk94 &= ~tmp;
+  new_var->hiddenParts &= ~tmp;
 }
 void func_1507A4D4(void) {
     s32 tmp = ((((D_800D1890 << 12) << 12) | ((D_800D1891 << 8) << 8)) | ((D_800D1892 << 4) << 4)) | (D_800D1893 & 0xFF);
-    D_800D154C->unk94 |= tmp;
+    D_800D154C->hiddenParts |= tmp;
 }
 void func_1507A528(void) {
     s32 var_a1;
@@ -1848,10 +1848,10 @@ void func_1507A620(void) {
     state = D_800D154C;
     angle = state->unk222;
     if (D_800D1891 != 0) {
-        angle = state->unk78 >> 8;
+        angle = state->targetAngle >> 8;
     } else {
         other = &D_800CC2D0[angle];
-        angle = (D_800D154C->unk7A - func_1505A630(other->x_position - state->x_position,
+        angle = (D_800D154C->facingAngle - func_1505A630(other->x_position - state->x_position,
                            state->z_position - other->z_position, 0)) >> 8;
     }
     if (((angle - D_800D1892) & 0xFF) < ((D_800D1893 - D_800D1892) & 0xFF)) {
@@ -1929,11 +1929,11 @@ void func_1507A984(void) {
             if (D_800D1893 != 0) {
                 D_800D154C->unk101 |= 0x40;
             }
-            D_800D154C->unk65 = ((s32) ((struct127 *)temp_v0 - D_800CC2D0)) + 1;
-            D_800D154C->unk5C = (s32) D_800D1891;
+            D_800D154C->parentIndexPlusOne = ((s32) ((struct127 *)temp_v0 - D_800CC2D0)) + 1;
+            D_800D154C->parentJoint = (s32) D_800D1891;
         }
     } else {
-        D_800D154C->unk65 = 0;
+        D_800D154C->parentIndexPlusOne = 0;
     }
 }
 
@@ -1945,36 +1945,36 @@ void func_1507AA48(void) {
     angle = (D_800D1890 << 8) | D_800D1891;
     switch (D_800D1892) {
     case 0:
-        D_800D154C->unk78 = D_800D154C->unk76 + angle;
+        D_800D154C->targetAngle = D_800D154C->moveAngle + angle;
         break;
     case 1:
-        D_800D154C->unk78 = D_800D154C->unk76 - angle;
+        D_800D154C->targetAngle = D_800D154C->moveAngle - angle;
         break;
     case 2:
-        D_800D154C->unk78 = angle;
+        D_800D154C->targetAngle = angle;
         break;
     case 3:
-        D_800D154C->unk76 = D_800D154C->unk78;
-        D_800D154C->unk7A = D_800D154C->unk78;
+        D_800D154C->moveAngle = D_800D154C->targetAngle;
+        D_800D154C->facingAngle = D_800D154C->targetAngle;
     // RULE-EXCEPTION: mid-switch default, case 3 falls into it; without it case 4's f32->u16 conversion loses the hoisted 0x1507AB7C lui $at,0x4F00 and 0x1507ABA0 beql $t0,$zero (case 3 with break scores 620, default after any other case scores 620)
     default:
         break;
     case 4:
         points = D_800D2104[D_800D154C->unk13F];
         rotation = (u16)(func_150484A0(points[D_800D1891 + 1].x - points[D_800D1890 + 1].x, points[D_800D1891 + 1].z - points[D_800D1890 + 1].z) * 10430.378f) + (D_800D1893 << 8);
-        D_800D154C->unk78 = rotation + 0x4000;
+        D_800D154C->targetAngle = rotation + 0x4000;
         break;
     case 5:
-        D_800D154C->unk78 = func_150ADA20();
+        D_800D154C->targetAngle = func_150ADA20();
         break;
     case 6:
-        D_800D154C->unk78 = D_800D154C->unk76;
+        D_800D154C->targetAngle = D_800D154C->moveAngle;
         break;
     case 7:
-        D_800D154C->unk76 = *(u16 *)((u8 *)&D_800CC34A + D_800D154C->unk222 * 0x32C) + angle;
+        D_800D154C->moveAngle = *(u16 *)((u8 *)&D_800CC34A + D_800D154C->unk222 * 0x32C) + angle;
         break;
     case 8:
-        D_800D154C->unk76 = D_800D154C->unk7A;
+        D_800D154C->moveAngle = D_800D154C->facingAngle;
         break;
     }
 }
@@ -2014,8 +2014,8 @@ void func_1507ADE0(void) {
     s32 var_a1;
     s32 temp_lo;
 
-    previous = D_800D154C->unk7A;
-    current = D_800D154C->unk78;
+    previous = D_800D154C->facingAngle;
+    current = D_800D154C->targetAngle;
     var_a1 = current - previous;
     if (var_a1 < 0) {
         var_a1 = -var_a1;
@@ -2050,7 +2050,7 @@ void func_1507AF98(void) {
     D_800D154C->unkDA = (s16) (s32) ((f32) D_800D154C->unkDA * D_800D154C->xz_scale);
 }
 void func_1507B040(void) {
-    D_800D154C->unk76 = D_800D154C->unk7A;
+    D_800D154C->moveAngle = D_800D154C->facingAngle;
 }
 void *func_15072208(void *, s32);
 void func_1506160C(u8 *, u8, u8, u8, u8);
@@ -2220,7 +2220,7 @@ void func_1507B5C4(void) {
 void func_1507B630(void) {
     GameA28B0NestedState *temp_v1;
 
-    if ((D_800D154C->disable_run == 0) && (D_800D154C->unk28 == 0.0f)) {
+    if ((D_800D154C->disable_run == 0) && (D_800D154C->heightAboveGround == 0.0f)) {
         if (D_800D154C->unk31C->unk78 != 0) {
             D_800D1890 ^= 1;
         }
@@ -2235,7 +2235,7 @@ void func_1507B630(void) {
     D_800D154C->unk21C = 0x64;
 }
 void func_1507B6E0(void) {
-    if ((D_800D154C->disable_run != 0) || (D_800D154C->unk28 > 5.0f)) {
+    if ((D_800D154C->disable_run != 0) || (D_800D154C->heightAboveGround > 5.0f)) {
         D_800D154C->unk218 -= 1;
         D_800D154C->unk21C = 0x64;
     }
@@ -2299,7 +2299,7 @@ void func_1507B974(void) {
     struct127 *var_v1;
     s32 temp_a0;
 
-    temp_a0 = D_800D154C->unk65;
+    temp_a0 = D_800D154C->parentIndexPlusOne;
     var_v1 = D_800D154C;
     if (temp_a0 != 0) {
         var_v1 = (struct127 *) ((temp_a0 * 0x32C - 0x32C) + (u8 *)D_800CC2D0);

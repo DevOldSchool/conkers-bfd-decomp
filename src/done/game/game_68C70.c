@@ -217,7 +217,7 @@ void func_1503B9BC(s32 arg0) {
         }
         x = actor->xz_velocity;
         x = (x < 0.0f) ? 0.0f : ((x > 60.0f) ? 60.0f : x);
-        if (actor->unk28 > 3.0f) {
+        if (actor->heightAboveGround > 3.0f) {
             x *= 0.5f;
         }
         bob = func_15047D60(leaf->field_3C * 0.017453292f) * x;
@@ -243,7 +243,7 @@ void func_1503B9BC(s32 arg0) {
             if (angle >= 360.0f) {
                 wrapped = angle - 360.0f;
             }
-            diff = func_15048A70(actor->unk76 * 0.005493164f, wrapped);
+            diff = func_15048A70(actor->moveAngle * 0.005493164f, wrapped);
             error = fabsf(diff);
             if (error < 90.0f) {
                 if (error < 0.5f) {
@@ -269,13 +269,13 @@ void func_1503B9BC(s32 arg0) {
                 steered = 1;
             }
         }
-        heading = actor->unk40 * 0.017453292f;
-        if (actor->unk84.uh == 0x122 || actor->unk84.uh == 0x128 || actor->unk84.uh == 0x129 || actor->unk84.uh == 0x12A) {
+        heading = actor->yaw * 0.017453292f;
+        if (actor->animationId.uh == 0x122 || actor->animationId.uh == 0x128 || actor->animationId.uh == 0x129 || actor->animationId.uh == 0x12A) {
             heading -= 0.7853982f;
         }
         sinH = func_15047D60(heading);
         cosH = func_15047C00(heading);
-        anim = D_800CC2D0[arg0].unk84.uh;
+        anim = D_800CC2D0[arg0].animationId.uh;
         if (anim == 0x24 || anim == 0x22 || anim == 0xD1) {
             D_800C4008[1] = leaf->points[0][1];
             if (actor->unkB8 > 0.0f) {
@@ -284,7 +284,7 @@ void func_1503B9BC(s32 arg0) {
             }
             offsets[0][1] -= bob;
             offsets[1][1] += bob;
-        } else if (actor->unk28 < 0.5f) {
+        } else if (actor->heightAboveGround < 0.5f) {
             x = actor->xz_velocity;
             x = (x < 0.0f) ? 0.0f : ((x > 30.0f) ? 30.0f : x);
             amount = 60.0f - 2.0f * x;
@@ -462,7 +462,7 @@ void func_1503CB98(s32 arg0, s32 mode, f32 blend, Game68C70Leaf *chain) {
     s32 offset;
 
     body = &D_800CC2D0[arg0];
-    func_150A9B0C(matrix.m[0], body->unkB8, body->unk40, body->unkC4, 1.0f, 1.0f, 1.0f);
+    func_150A9B0C(matrix.m[0], body->unkB8, body->yaw, body->unkC4, 1.0f, 1.0f, 1.0f);
     offset = 24 * sizeof(Game68C70Joint);
     joint = 0;
     i = 0;

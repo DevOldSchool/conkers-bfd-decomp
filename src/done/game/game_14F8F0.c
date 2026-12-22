@@ -88,7 +88,7 @@ void func_15122440(Game14F8F0Actor *arg0) {
     f32 cosYaw;
 
     offset = D_800894C8;
-    yaw = (arg0->owner->unk40 + 90.0f) * D_800A3480;
+    yaw = (arg0->owner->yaw + 90.0f) * D_800A3480;
     func_1512A390(arg0);
     if (!(arg0->field5F0 & 1) && arg0->owner->unk102 == 0) {
         yaw = arg0->field39C - D_800A3484;

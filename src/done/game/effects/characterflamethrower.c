@@ -1711,7 +1711,7 @@ s32 func_15198570(CharacterFlamethrowerActor *arg0) {
         dy *= scale;
         distance = dx * dx + dy * dy + dz * dz;
         if (distance < radius * radius) {
-            func_1505D024(D_800CC2D0, 0x60006, actor->unk7A, ((s32)state->identity - (s32)D_800CC2D0) / 0x32C);
+            func_1505D024(D_800CC2D0, 0x60006, actor->facingAngle, ((s32)state->identity - (s32)D_800CC2D0) / 0x32C);
             func_1518D1C0(D_800CC2D0, 0xB, 0, 1, arg0->unkC, arg0->unk1, &D_800A8A84);
             while (index != arg0->point_index) {
                 arg0->point_index++;
@@ -1745,7 +1745,7 @@ s32 func_151987CC(CharacterFlamethrowerActor *arg0) {
     points = arg0->points;
     for (i = 0; i < 25; i++) {
         actor = &D_800CC2D0[i];
-        if (actor->interaction_state == 0 || actor->unk65 != 0 || state->identity->unk3B == actor->unique_id) {
+        if (actor->interaction_state == 0 || actor->parentIndexPlusOne != 0 || state->identity->unk3B == actor->unique_id) {
             continue;
         }
         index = arg0->point_end;

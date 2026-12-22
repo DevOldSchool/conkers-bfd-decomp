@@ -70,12 +70,12 @@ void func_150528C8(struct127 *actor) {
     s32 mode;
 
     scale = actor->unk22B;
-    angle = actor->unk76;
+    angle = actor->moveAngle;
     limit = D_800D2104[actor->unk13F]->y;
     mode = 0;
     flag = 1;
-    if (actor->id == 0x4F && actor->unk65 && actor->unk1D4) {
-        actor->y_position = D_800CC2D0[actor->unk65].y_position + D_800CC2D0[actor->unk65 - 1].y_scale * 284.0f;
+    if (actor->id == 0x4F && actor->parentIndexPlusOne && actor->unk1D4) {
+        actor->y_position = D_800CC2D0[actor->parentIndexPlusOne].y_position + D_800CC2D0[actor->parentIndexPlusOne - 1].y_scale * 284.0f;
     }
     actor->unkF8 |= 0x10000;
     actor->unk80 = 10;
@@ -168,7 +168,7 @@ void func_150528C8(struct127 *actor) {
     } else {
         func_15056B08((u8 *)actor);
     }
-    actor->unk40 = (s16)(actor->unk7A + 0x4000) * 0.005493164f;
+    actor->yaw = (s16)(actor->facingAngle + 0x4000) * 0.005493164f;
     func_15059140((u8 *)actor);
     if (flag != 0) {
         func_15052760(actor, angle);

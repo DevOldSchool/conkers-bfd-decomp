@@ -546,7 +546,7 @@ void func_151BD43C(Vec3f *arg0, Vec3f *arg1, s32 arg2, s32 arg3, f32 arg4, Game1
     // RULE-EXCEPTION: once-used copy, obj holds arg5->owner in $v0 at 0x151BD460 (lw $v0,0x1C($s0)) and its home sizes the 0xB8 frame; reading arg5->owner directly scores 895 with frame 0xB0
     struct127 *obj = arg5->owner;
 
-    if ((obj->unk74 & 0xF) != 0xF) {
+    if ((obj->hiddenViews & 0xF) != 0xF) {
         particle.kind = 0x29;
         particle.texture = 0xE03;
         particle.flags = 0x200005;
@@ -925,7 +925,7 @@ void func_151BDD8C(Game1E9A30BurstObject *arg0) {
         arg0->unk_0E = -1;
         return;
     }
-    if ((owner->unk1D4 != 0) && ((owner->unk74 & 0xF) != 0xF)) {
+    if ((owner->unk1D4 != 0) && ((owner->hiddenViews & 0xF) != 0xF)) {
         Vec3f starts[2];
         Vec3f ends[2];
         u8 i;

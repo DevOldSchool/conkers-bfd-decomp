@@ -427,7 +427,7 @@ s32 func_150D3A68(Game100810Trail *arg0) {
                     if (func_1515C0F8((struct Game1890A0State *)actor, &out) == 0) {
                         out = (u8 *)&D_800A5480;
                     }
-                    func_150D4D58(&arg0->position, (Vec3f *)out, actor->unk40, arg0->unk_0C, arg0->unk_01);
+                    func_150D4D58(&arg0->position, (Vec3f *)out, actor->yaw, arg0->unk_0C, arg0->unk_01);
                 }
             } else if (link->active == 2) {
                 if (sub != NULL) {
@@ -921,13 +921,13 @@ s32 func_150D5124(u8 *arg0, s32 arg1, u32 *arg2, s32 arg3, s32 *arg4, s32 arg5, 
     if ((*(s32 *)(arg0 + 0x1C)) == 0x5B3) {
         owner = *(struct127 **)state;
         if (owner != 0) {
-            target = owner->unk28 * 25.0f;
+            target = owner->heightAboveGround * 25.0f;
             if (target > 5000) {
                 target = 5000;
             } else if (target < 500) {
                 target = 0;
             }
-            pitch += owner->unk28 * 5.0f;
+            pitch += owner->heightAboveGround * 5.0f;
             if (pitch > 1000) {
                 pitch = 1000;
             }

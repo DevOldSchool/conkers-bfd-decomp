@@ -234,7 +234,7 @@ void func_150169A0(s32 arg0) {
                 D_800D20FC[i].x = player->x_position;
                 D_800D20FC[i].y = player->y_position;
                 D_800D20FC[i].z = player->z_position;
-                D_800D20FC[i].heading = player->unk76 >> 8;
+                D_800D20FC[i].heading = player->moveAngle >> 8;
             } else {
                 D_800D20FC[i].inactive = 1;
             }

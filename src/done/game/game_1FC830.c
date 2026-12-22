@@ -445,7 +445,7 @@ void func_151D0128(u8 *arg0) {
     struct127 *temp_v0;
 
     temp_v0 = *(struct127 **)(arg0 + 0x28);
-    if (temp_v0->unk84.uh != *(u16 *)(arg0 + 0x2E)) {
+    if (temp_v0->animationId.uh != *(u16 *)(arg0 + 0x2E)) {
         *(s16 *)(arg0 + 0xE) = -1;
     }
 }

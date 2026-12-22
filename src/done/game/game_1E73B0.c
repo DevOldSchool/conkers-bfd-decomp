@@ -134,7 +134,7 @@ s32 func_151BA084(Game1E73B0Actor *actor, s16 viewport) {
     if (transforms == NULL) {
         return 0;
     }
-    if ((source->unk74 & 0xF) == 0xF) {
+    if ((source->hiddenViews & 0xF) == 0xF) {
         return 0;
     }
     if (D_800BE616 != 0) {
@@ -339,7 +339,7 @@ void func_151BA518(struct127 *arg0, u8 arg1, s32 arg2) {
         effect.field58 = 0;
     }
     func_1514FCE8(&effect.field00, arg1, arg2);
-    if (arg0->unk1D4 != NULL && (arg0->unk74 & 0xF) != 0xF) {
+    if (arg0->unk1D4 != NULL && (arg0->hiddenViews & 0xF) != 0xF) {
         func_1504715C(&hit, arg0);
         transform = (s32)arg0->unk1D4 + 0x40;
         {

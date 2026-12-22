@@ -431,7 +431,7 @@ void func_1507F640(void) {
     }
     D_800D154C->unk83 = 0;
     D_800D154C->unkAA = 0;
-    D_800D154C->unk76 = D_800D154C->unk7A;
+    D_800D154C->moveAngle = D_800D154C->facingAngle;
     D_800D154C->unk100 &= 0xFE;
     D_800D154C->unk2F8 &= 0xFFF8;
     // rom-evidence: lhu t4,0x2F8(a0) then sh t4,0x2F8(a0) after clearing flags

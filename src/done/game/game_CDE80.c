@@ -367,7 +367,7 @@ void func_150A11C4(struct127 *arg0) {
                             flip = 0;
                             angle = D_800D3098[i].unk_10 * 182.04445f;
                             angle -= rider->angle;
-                            if (height < arg0->y_position + 250.0f && arg0->unk28 == 0.0f) {
+                            if (height < arg0->y_position + 250.0f && arg0->heightAboveGround == 0.0f) {
                                 angle -= 0x8000;
                                 flip = 1;
                             }
@@ -722,7 +722,7 @@ s32 func_150A1DA0();
 void func_150A278C(struct127 *arg0) {
     u32 index;
 
-    if (arg0->unk65 == 0) {
+    if (arg0->parentIndexPlusOne == 0) {
         index = 0;
         if (D_800D3094 != 0) {
             do {

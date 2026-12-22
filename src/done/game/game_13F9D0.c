@@ -727,9 +727,9 @@ void func_1511473C(struct127 *arg0, s32 arg1) {
         return;
     }
     func_15114348(arg1, &arg0->x_position, &arg0->y_position, &arg0->z_position);
-    arg0->unk76 += D_800DBEF4[arg1].spinY * D_800A2F60;
+    arg0->moveAngle += D_800DBEF4[arg1].spinY * D_800A2F60;
     if ((arg0->unk137 != 0) && ((arg1 + 1) == D_800CBDA0[((s32)(arg0 - D_800CC2D0))])) {
-        arg0->unk7A = arg0->unk76;
+        arg0->facingAngle = arg0->moveAngle;
     }
 }
 

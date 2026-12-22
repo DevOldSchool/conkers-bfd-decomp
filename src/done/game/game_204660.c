@@ -213,8 +213,8 @@ s32 func_151D7724(u8 *arg0) {
     u8 *state = arg0 + 0x28;
     struct127 *owner = *(struct127 **)(arg0 + 0x40);
 
-    if ((owner->unk94 & 2) || (owner->unk84.uh == 4) ||
-        (owner->unk84.uh == 0xA) || (owner->unk84.uh == 0xC)) {
+    if ((owner->hiddenParts & 2) || (owner->animationId.uh == 4) ||
+        (owner->animationId.uh == 0xA) || (owner->animationId.uh == 0xC)) {
         state[5] &= ~1;
     }
     return 1;

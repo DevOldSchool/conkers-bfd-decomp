@@ -1119,9 +1119,9 @@ s16 func_15143E24(struct127 *arg0) {
 
     temp_v1 = arg0->unk31C;
     if (temp_v1 != 0) {
-        return (s16)((arg0->unk7A - *(s16 *)((u8 *)temp_v1 + 0x12)) >> 8);
+        return (s16)((arg0->facingAngle - *(s16 *)((u8 *)temp_v1 + 0x12)) >> 8);
     }
-    return (s16)((s32)arg0->unk7A >> 8);
+    return (s16)((s32)arg0->facingAngle >> 8);
 }
 f32 func_15143E64(void *arg0) {
     f32 temp_fa0;

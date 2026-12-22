@@ -126,9 +126,9 @@ void func_15052464(u8 *arg0) {
 void func_15052490(struct127 *arg0, u16 arg1, f32 arg2, f32 arg3) {
     u16 temp_v0;
 
-    temp_v0 = arg0->unk7A;
+    temp_v0 = arg0->facingAngle;
     arg3 *= D_800D1550;
-    arg0->unk40 = (f32) ((f32) (temp_v0 + 0x4000) * 0.005493164f);
+    arg0->yaw = (f32) ((f32) (temp_v0 + 0x4000) * 0.005493164f);
     if (((arg1 - temp_v0) + 0x4000) & 0x8000) {
         arg0->unkB8 = (arg0->unkB8 - (arg2 * arg3));
         return;

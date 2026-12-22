@@ -28,7 +28,7 @@ void func_150B10F0(struct127 *arg0) {
     arg0->unk_174 = arg0->x_position;
     arg0->unk_178 = arg0->z_position;
     arg0->immune = 0x64;
-    arg0->unk40 = ((f32)(s16)(arg0->unk7A + 0x4000) * 0.005493164f);
+    arg0->yaw = ((f32)(s16)(arg0->facingAngle + 0x4000) * 0.005493164f);
     if (func_1505A6F8(D_800CC2D0, arg0) < 1100.0f) {
         temp_fv0 = func_1505A6F8(arg0, D_800CC2D0);
         temp_ft4 = temp_fv0;
@@ -62,7 +62,7 @@ void func_150B12FC(struct127 *arg0) {
     s16 original;
     f32 target;
 
-    original = arg0->unk76;
+    original = arg0->moveAngle;
     arg0->unk80 = 0xA;
     {
         f32 height = (f32)D_800D2104[arg0->unk13F]->y;
@@ -70,7 +70,7 @@ void func_150B12FC(struct127 *arg0) {
         func_15058EA4(arg0, height, 1.0f, height, -0.7f, 12.0f, -16.0f);
     }
     func_15056B08((u8 *)arg0);
-    original -= arg0->unk76;
+    original -= arg0->moveAngle;
     delta = original * 6;
     target = ((f32)delta * 0.00390625f) - arg0->unkC4;
     if (target > 6.0f) {
@@ -84,7 +84,7 @@ void func_150B12FC(struct127 *arg0) {
         arg0->unk148 += (target - current) * 0.05f;
         arg0->unkC4 += arg0->unk148;
     }
-    arg0->unk40 = (f32)(s16)(arg0->unk7A + 0x4000) * 0.005493164f;
+    arg0->yaw = (f32)(s16)(arg0->facingAngle + 0x4000) * 0.005493164f;
     func_15059140((u8 *)arg0);
     if (func_150535F4((u8 *)arg0) == 0) {
         func_1502178C(arg0, 0, -1);
@@ -266,7 +266,7 @@ void func_150B19E0(struct127 *arg0) {
         }
     }
     arg0->unkB8 += (target - arg0->unkB8) * 0.2f;
-    arg0->unk40 = (f32)(s16)(arg0->unk7A + 0x4000) * 0.005493164f;
+    arg0->yaw = (f32)(s16)(arg0->facingAngle + 0x4000) * 0.005493164f;
     func_15059140((u8 *)arg0);
     func_150597FC((u8 *)arg0);
     target = 0.0f;
@@ -286,7 +286,7 @@ void func_150B19E0(struct127 *arg0) {
         particle.z = arg0->z_position + cosine * radius;
         func_1510F800(0);
         particle.surface = func_1510F8D8(particle.x, particle.y, particle.z, 0);
-        angle = D_800CC2D0[0].unk76 >> 8;
+        angle = D_800CC2D0[0].moveAngle >> 8;
         speed = D_800CC2D0[0].xz_velocity * 64.0f;
         particle.velocityX = func_150489B0(angle) * speed;
         particle.velocityZ = func_15048A40(angle) * -speed;

@@ -115,8 +115,8 @@ void func_15081690(struct127 *arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 
         if (actor->interaction_state == 0) {
             continue;
         }
-        if (actor->unk65 != 0) {
-            map[actor->unk65 - 1] = i + 1;
+        if (actor->parentIndexPlusOne != 0) {
+            map[actor->parentIndexPlusOne - 1] = i + 1;
         }
     }
     if (arg9 == 0 && func_150AC9C0(arg1, arg2, arg3, arg4, arg5, arg6, &sp124, arg7->surface, &sp120, &sp11C, &sp118, &dist, &sp8C, &arg7->field_60, 0.0f) != 0 && dist < arg8) {
@@ -412,7 +412,7 @@ s32 func_15081E78(struct127 *arg0, HitAEB40 *arg1, u32 arg2) {
             spawn.y_position = arg1->hit.y;
             spawn.z_position = arg1->hit.z;
             spawn.unkB8 = pitch;
-            spawn.unk40 = yaw + 180.0f;
+            spawn.yaw = yaw + 180.0f;
             spawn.unkC4 = 0.0f;
             spawn.xz_scale = actor->xz_scale;
             spawn.y_scale = actor->y_scale;
@@ -668,10 +668,10 @@ s32 func_15082A44(SpawnRecord *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
         actor->unk221 = 1;
         actor->unk_23C = arg0->unk_1C;
         actor->unk23D = arg0->unk_1D;
-        actor->unk76 = arg0->heading << 8;
-        actor->unk7A = actor->unk76;
-        actor->unk78 = actor->unk76;
-        actor->unk40 = (f32)(actor->unk76 + 0x4000) * 0.005493164f;
+        actor->moveAngle = arg0->heading << 8;
+        actor->facingAngle = actor->moveAngle;
+        actor->targetAngle = actor->moveAngle;
+        actor->yaw = (f32)(actor->moveAngle + 0x4000) * 0.005493164f;
         actor->unk140 = arg2;
         actor->gravity = 6.0f;
         actor->unkF8 = arg0->flags;
@@ -679,7 +679,7 @@ s32 func_15082A44(SpawnRecord *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
             actor->unk224 = actor->y_position;
         }
         if (actor->unkF8 & 0x10000000) {
-            actor->unk38 = actor->y_position - 500.0f;
+            actor->removeBelowY = actor->y_position - 500.0f;
         }
         if (actor->unkF8 & 0x800000) {
             D_800C67F0 = 1;
@@ -732,9 +732,9 @@ s32 func_15082A44(SpawnRecord *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
             variant = 3;
         }
         if (model == 0x3B) {
-            actor->unk_68[0] = variant + 1;
+            actor->textureIndex[0] = variant + 1;
         } else if (model == 0x77) {
-            actor->unk_68[0] = variant + 0x10;
+            actor->textureIndex[0] = variant + 0x10;
         }
     }
     if ((D_80038080 == 0) && (D_800BE9F0 != 0x1D) && (arg0->unk_2E == 0xFF)) {
@@ -1079,8 +1079,8 @@ s32 func_15083AC8(s32 arg0, s32 arg1, s32 arg2, s32 arg3,
     actor->unk232 = 1;
     actor->health = 1;
     actor->immune = 0xFF;
-    actor->unk65 = (parent - D_800CC2D0) + 1;
-    actor->unk5C = arg1;
+    actor->parentIndexPlusOne = (parent - D_800CC2D0) + 1;
+    actor->parentJoint = arg1;
     actor->unk123 = 1;
     actor->id = arg2;
     actor->unk_66 = parent->unk_66;
@@ -1223,7 +1223,7 @@ s32 func_15084044(struct127 *arg0, s32 arg1) {
     u8 model;
     s32 failed;
 
-    parent = arg0->unk65;
+    parent = arg0->parentIndexPlusOne;
     if (parent != 0) {
         config = D_800CC2D0[parent - 1].unk144;
     } else {

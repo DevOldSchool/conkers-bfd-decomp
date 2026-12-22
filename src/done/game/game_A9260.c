@@ -94,9 +94,9 @@ void func_1507BDB0(GameA9260Anim *arg0, f32 arg1, struct127 *arg2, s32 arg3) {
             }
         }
         if (arg2 != NULL && (step = arg2->unk1FD) != 0 && arg0->end - 1.0f <= time) {
-            arg2->unk76 += step << 8;
-            arg2->unk7A = arg2->unk76;
-            arg2->unk78 = arg2->unk76;
+            arg2->moveAngle += step << 8;
+            arg2->facingAngle = arg2->moveAngle;
+            arg2->targetAngle = arg2->moveAngle;
             arg0->time = arg0->start;
             if (arg2->unkF4 & 4) {
                 arg2->unk21C = 0;
@@ -166,7 +166,7 @@ void func_1507C22C(s32 arg0) {
         if ((D_800C3638 != 0) && (D_800C3654[0] == 0) && (func_150229E4(entry) == 0)) continue;
         temp_a0 = (s32)entry->unk2D0;
         if ((temp_a0 != 0) && (entry->unk2FA != 0)) {
-            func_1507BDB0((GameA9260Anim *)temp_a0, entry->unk48, entry, arg0);
+            func_1507BDB0((GameA9260Anim *)temp_a0, entry->timeScale, entry, arg0);
         }
     }
 }

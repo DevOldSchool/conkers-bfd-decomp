@@ -446,15 +446,15 @@ s32 func_151895F4(s32 arg0, void *arg1, s16 arg2) {
     if ((actor_index < 0) || (actor_index >= 25)) {
         return arg0;
     }
-    previous = actor->unk94;
-    actor->unk94 = item->unk_14;
+    previous = actor->hiddenParts;
+    actor->hiddenParts = item->unk_14;
     for (count = 0; count < total; count++) {
         phase = step * (count * 0x20 + 0x60);
         D_800DF7C0 = item->buffer + ((stride + count * rate) << 6);
         D_800DF7C4 = phase >> 8;
         arg0 = func_1502C974(arg0, actor_index, arg2, 4, 1);
     }
-    item->owner.actor->unk94 = previous;
+    item->owner.actor->hiddenParts = previous;
     return arg0;
 }
 s32 func_151137D4(s32, PlacedObject *, s32, s32, s32, s32);

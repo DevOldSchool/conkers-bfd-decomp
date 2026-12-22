@@ -234,13 +234,13 @@ s32 func_15097A8C(s32 arg0, s32 arg1, s32 *arg2) {
         actor->gravity = arg2[2] * (1.0f / 65536.0f);
         break;
     case 0x10:
-        actor->unk76 = actor->unk7A = (u16)(arg2[2] * (1.0f / 65536.0f) * 182.04445f) - 0x4000;
+        actor->moveAngle = actor->facingAngle = (u16)(arg2[2] * (1.0f / 65536.0f) * 182.04445f) - 0x4000;
         break;
     case 0x11:
-        actor->unk76 = actor->unk7A = (u32)(arg2[2] * (1.0f / 256.0f));
+        actor->moveAngle = actor->facingAngle = (u32)(arg2[2] * (1.0f / 256.0f));
         break;
     case 0x12:
-        actor->unk78 = (u32)(arg2[2] * (1.0f / 256.0f));
+        actor->targetAngle = (u32)(arg2[2] * (1.0f / 256.0f));
         break;
     case 0x13:
         actor->immune = arg2[2];
@@ -379,7 +379,7 @@ s32 func_15097A8C(s32 arg0, s32 arg1, s32 *arg2) {
         actor->unkB8 = arg2[2] * (1.0f / 65536.0f);
         break;
     case 0x16:
-        actor->unk48 = arg2[2] * (1.0f / 65536.0f);
+        actor->timeScale = arg2[2] * (1.0f / 65536.0f);
         break;
     case 0x17:
         if (arg2[2] != 0) {
@@ -414,9 +414,9 @@ s32 func_15097A8C(s32 arg0, s32 arg1, s32 *arg2) {
         break;
     case 0x1B:
         if (arg2[2] == 1) {
-            actor->unk9C |= arg2[3];
+            actor->hiddenJoints |= arg2[3];
         } else {
-            actor->unk9C &= ~arg2[3];
+            actor->hiddenJoints &= ~arg2[3];
         }
         break;
     case 0x1C:
@@ -540,7 +540,7 @@ s32 func_15097A8C(s32 arg0, s32 arg1, s32 *arg2) {
         D_800BE728[arg2[2]]->button = arg2[3];
         break;
     case 0x56:
-        actor->unk65 = arg2[2];
+        actor->parentIndexPlusOne = arg2[2];
         break;
     case 0x2F: {
         struct127 *other;
@@ -646,11 +646,11 @@ s32 func_15097A8C(s32 arg0, s32 arg1, s32 *arg2) {
         break;
     case 0x3D:
         if (arg2[2] == 0) {
-            actor->unk94 = ~(arg2[3] | 1);
+            actor->hiddenParts = ~(arg2[3] | 1);
         } else if (arg2[2] == 1) {
-            actor->unk94 &= ~arg2[3];
+            actor->hiddenParts &= ~arg2[3];
         } else {
-            actor->unk94 |= arg2[3];
+            actor->hiddenParts |= arg2[3];
         }
         break;
     case 0x3E:
@@ -753,8 +753,8 @@ s32 func_15097A8C(s32 arg0, s32 arg1, s32 *arg2) {
                 actor->unk101 |= 4;
             }
             index = other - D_800CC2D0;
-            actor->unk65 = index + 1;
-            actor->unk5C = arg2[3];
+            actor->parentIndexPlusOne = index + 1;
+            actor->parentJoint = arg2[3];
         }
     }
         break;
@@ -762,7 +762,7 @@ s32 func_15097A8C(s32 arg0, s32 arg1, s32 *arg2) {
         actor->unique_id = arg2[2];
         break;
     case 0x50:
-        actor->unk74 = (actor->unk74 & ~arg2[3]) | arg2[2];
+        actor->hiddenViews = (actor->hiddenViews & ~arg2[3]) | arg2[2];
         break;
     case 0x51:
         ((struct GameC4DC0Owner *)actor->unk31C)->unk_4A = arg2[2];
@@ -804,7 +804,7 @@ s32 func_15097A8C(s32 arg0, s32 arg1, s32 *arg2) {
         actor->unk_20B[arg2[3]] = arg2[2];
         break;
     case 0x68:
-        actor->unk10 = arg2[2];
+        actor->drawDistance = arg2[2];
         break;
     case 0x69:
         D_800D18C0 |= arg2[2];
@@ -842,7 +842,7 @@ s32 func_15097A8C(s32 arg0, s32 arg1, s32 *arg2) {
 
         slot = arg2[2];
         level = arg2[3];
-        actor->unk_6C[slot] = level + 10;
+        actor->blinkCode[slot] = level + 10;
     }
         break;
     case 0x6F: {
@@ -852,7 +852,7 @@ s32 func_15097A8C(s32 arg0, s32 arg1, s32 *arg2) {
 
         slot = arg2[2];
         level = arg2[3];
-        actor->unk_68[slot] = level;
+        actor->textureIndex[slot] = level;
     }
         break;
     case 0x71: {
@@ -1189,15 +1189,15 @@ s32 func_15099C14(s32 arg0, s32 arg1, s32 *arg2) {
         return 0;
     }
     case 0x9F:
-        return obj->unk48;
+        return obj->timeScale;
     case 0xA0:
         return obj->unk223;
     case 0xA1:
         return obj->unk234;
     case 0xB3:
-        return obj->unk40 * 65536.0f;
+        return obj->yaw * 65536.0f;
     case 0xA4:
-        return obj->unk7A;
+        return obj->facingAngle;
     case 0xA2:
         result = 0;
         if (obj->unk31C->unk57 != 0) {
@@ -1266,8 +1266,8 @@ s32 func_15099C14(s32 arg0, s32 arg1, s32 *arg2) {
     case 0xBA:
         return D_800D2104[obj->unk13F][arg2[2]].y;
     case 0xBB:
-        if (obj->unk65 != 0) {
-            return D_800CC2D0[obj->unk65 - 1].unk13F;
+        if (obj->parentIndexPlusOne != 0) {
+            return D_800CC2D0[obj->parentIndexPlusOne - 1].unk13F;
         }
         return -1;
     case 0xBC:
@@ -1282,7 +1282,7 @@ s32 func_15099C14(s32 arg0, s32 arg1, s32 *arg2) {
         return sqrtf(dx * dx + dz * dz);
     }
     case 0xBF:
-        return (s32)obj->unk28 * 65536.0f;
+        return (s32)obj->heightAboveGround * 65536.0f;
     case 0xC0:
         return ((struct GameC4DC0Owner *)obj->unk31C)->unk_1B;
     case 0xC1:
@@ -1458,7 +1458,7 @@ s32 func_15099C14(s32 arg0, s32 arg1, s32 *arg2) {
 
         other = (struct127 *)func_1505EEF4(arg2[2] & 0xFFFF0FFF);
         angle = (func_1505A630(other->x_position - obj->x_position, obj->z_position - other->z_position, 0) + 0x4000) * 0.005493164f;
-        facing = obj->unk40;
+        facing = obj->yaw;
         target = func_15144BC8(angle);
         diff = func_15144BC8(facing);
         diff = func_15144BC8(diff - target);
@@ -1656,7 +1656,7 @@ s32 func_15099C14(s32 arg0, s32 arg1, s32 *arg2) {
         return best;
     }
     case 0xE8:
-        return obj->unk84.uh;
+        return obj->animationId.uh;
     case 0xE9:
         return ((struct GameC4DC0Owner *)obj->unk31C)->unk_51;
     case 0xEA: {
@@ -1714,7 +1714,7 @@ s32 func_15099C14(s32 arg0, s32 arg1, s32 *arg2) {
         s16 x;
         s16 z;
 
-        func_1505A184(obj->unk7A + 0x8000, arg2[2], 0.0f, &offsetX, &offsetZ, &offsetY);
+        func_1505A184(obj->facingAngle + 0x8000, arg2[2], 0.0f, &offsetX, &offsetZ, &offsetY);
         x = (s16)obj->x_position + offsetX;
         z = (s16)obj->z_position + offsetZ;
         return (x << 16) | (z & 0xFFFF);
@@ -1724,7 +1724,7 @@ s32 func_15099C14(s32 arg0, s32 arg1, s32 *arg2) {
     case 0xF0:
         return D_800E0AC0[obj->unk_128];
     case 0xF1:
-        return (obj->unk74 & 0xF) == 0xF;
+        return (obj->hiddenViews & 0xF) == 0xF;
     case 0xF2:
         if (obj->unk13C != 0) {
             return D_800CC2D0[obj->unk13C].unk13F | 0x2000;

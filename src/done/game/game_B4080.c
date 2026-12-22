@@ -529,13 +529,13 @@ void func_15087E54(s32 arg0, struct127 *arg1) {
         temp_v0 = &D_800872A0[arg0];
         angle = (func_1505A630(temp_v0->directionZ, temp_v0->directionX, 0) + 0x4000);
         temp_t7 = angle;
-        temp_t9 = temp_t7 - arg1->unk76;
+        temp_t9 = temp_t7 - arg1->moveAngle;
         if (temp_t9 & 0x8000) {
             if (temp_t9 < 0xDBFF) {
-                arg1->unk76 = (u16) (temp_t7 + 0x2400);
+                arg1->moveAngle = (u16) (temp_t7 + 0x2400);
             }
         } else if (temp_t9 >= 0x2401) {
-            arg1->unk76 = (u16) (temp_t7 - 0x2400);
+            arg1->moveAngle = (u16) (temp_t7 - 0x2400);
         }
     }
 }
@@ -561,7 +561,7 @@ void func_15087EF0(s32 arg0, struct127 *arg1) {
                 value.angle = (temp_v0 + 0x3600) & 0xFFFF;
             }
         }
-        arg1->unk76 = value.angle;
+        arg1->moveAngle = value.angle;
     }
 }
 
@@ -1050,11 +1050,11 @@ void func_15088D58(struct127 *arg0) {
         arg0->y_position = func_150497E0(ys, 0, entry->phase);
         arg0->z_position = func_150498A4(zs, 0, entry->phase, &z_derivative);
         angle = func_15144BC8((f32)(func_1505A630(entry->directionZ, entry->directionX, 0) + 0x8000) * 0.005493164f);
-        arg0->unk40 = angle;
+        arg0->yaw = angle;
         rotation = (s32)(short)(s32)(angle * D_8009DA04) - 0x4000;
-        arg0->unk7A = rotation;
-        arg0->unk78 = rotation;
-        arg0->unk76 = rotation;
+        arg0->facingAngle = rotation;
+        arg0->targetAngle = rotation;
+        arg0->moveAngle = rotation;
     }
 }
 
@@ -1538,7 +1538,7 @@ s32 func_1508A1BC(void) {
                 dist += 500;
             }
             if ((0x10000 << i) & flags) {
-                if (dist > 3000 && other->unk65 != 0) {
+                if (dist > 3000 && other->parentIndexPlusOne != 0) {
                     dist = -1;
                 }
             } else {
@@ -2635,7 +2635,7 @@ s32 func_1508CAD8(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5) {
         if (kind != 3) {
             current = ((GameB4080CameraLink *)actor->unk31C)->angles[0];
         } else {
-            current = actor->unk40 - 90.0f;
+            current = actor->yaw - 90.0f;
         }
         wanted = func_15144BC8(wanted);
         current = func_15144BC8(current);
@@ -2732,9 +2732,9 @@ s32 func_1508CAD8(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5) {
                 rate = rate * 0.025690002f + 0.017241f;
                 ((GameB4080CameraLink *)actor->unk31C)->stickY = 0;
                 ((GameB4080CameraLink *)actor->unk31C)->stickX = 0;
-                actor->unk76 -= (s32)(yaw * 16.0f);
-                actor->unk7A = actor->unk76;
-                actor->unk40 = (s16)(actor->unk7A + 0x4000) * 0.005493164f;
+                actor->moveAngle -= (s32)(yaw * 16.0f);
+                actor->facingAngle = actor->moveAngle;
+                actor->yaw = (s16)(actor->facingAngle + 0x4000) * 0.005493164f;
                 func_150DA5EC(actor, rate);
             } else if (D_800D23B0->unk_29C[arg0] >= 0) {
                 ((GameB4080CameraLink *)actor->unk31C)->buttons = 0x2000;
@@ -3095,7 +3095,7 @@ s32 func_1508DC24(void) {
                     if (other->interaction_state == 0) {
                         continue;
                     }
-                    if (other->unk65 != i + 1) {
+                    if (other->parentIndexPlusOne != i + 1) {
                         continue;
                     }
                     if (other->id != 0x6E) {

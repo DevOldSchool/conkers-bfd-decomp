@@ -27,7 +27,7 @@ void func_1512E4B0(void *arg0) {
     state->unk2BC.y = temp_v0->y_position + 150.0f;
     state->unk2BC.z = temp_v0->z_position;
     angle = -temp_v0->unk2E4.h[0];
-    angle += temp_v0->unk40 * 10.0f;
+    angle += temp_v0->yaw * 10.0f;
     temp_fa0 = ((f32)angle * D_800A3730) / 1800.0f;
     temp_ft2 = func_15047D60(temp_fa0) * 60.0f;
     state->position.x = state->unk2BC.x - temp_ft2;

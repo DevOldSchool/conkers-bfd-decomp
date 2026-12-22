@@ -2525,7 +2525,7 @@ void func_150235DC(s32 arg0) {
             temp_v0->disable_run = 0;
             temp_v0->disable_jump = 0;
             temp_v0->stunned = 0;
-            temp_v0->unk28 = temp_v0->y_position - temp_v0->unk180;
+            temp_v0->heightAboveGround = temp_v0->y_position - temp_v0->unk180;
             D_800D154C = temp_v0;
             func_1507F640();
             ((Game49D30Inner235DC *)temp_v0->unk31C)->field23 = 0;

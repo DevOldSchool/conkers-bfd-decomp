@@ -668,7 +668,7 @@ void func_150C3230(struct127 *arg0) {
     GameEF410Release release;
 
     arg0->unkF8 |= 0x04000000;
-    if (arg0->unk222 != 0 && arg0->unk65 == 0) {
+    if (arg0->unk222 != 0 && arg0->parentIndexPlusOne == 0) {
         arg0->old_x_position = D_800CC2D0[arg0->unk124 - 1].x_position;
         arg0->old_y_position = D_800CC2D0[arg0->unk124 - 1].y_position;
         arg0->old_z_position = D_800CC2D0[arg0->unk124 - 1].z_position;
@@ -678,15 +678,15 @@ void func_150C3230(struct127 *arg0) {
     func_1505A770(arg0);
     func_15058898((u8 *)arg0, arg0->old_y_position);
     func_1505B5F8((u8 *)arg0, arg0->unk180);
-    if (arg0->unk28 == 0.0f) {
+    if (arg0->heightAboveGround == 0.0f) {
         arg0->xz_velocity *= 0.5f;
     }
-    index = arg0->unk65;
+    index = arg0->parentIndexPlusOne;
     if (index != 0) {
         s32 kind;
 
         arg0->unk222 = index;
-        kind = D_800CC2D0[index - 1].unk84.uh;
+        kind = D_800CC2D0[index - 1].animationId.uh;
         if (kind == 0x1F9) {
             mode = 2;
         } else if (kind == 0x1FB) {
@@ -698,20 +698,20 @@ void func_150C3230(struct127 *arg0) {
         mode = 0;
     }
     func_1505E650(arg0, mode, 0.0f, 0.0f, 0.0f, 0.0f, 0);
-    if (arg0->unk65 != 0) {
-        func_1507C324(arg0, &D_800CC2D0[arg0->unk65 - 1]);
+    if (arg0->parentIndexPlusOne != 0) {
+        func_1507C324(arg0, &D_800CC2D0[arg0->parentIndexPlusOne - 1]);
     }
     if (arg0->unk2E4.w != 0) {
-        if (arg0->unk65 != 0) {
-            linked = &D_800CC2D0[arg0->unk65 - 1];
+        if (arg0->parentIndexPlusOne != 0) {
+            linked = &D_800CC2D0[arg0->parentIndexPlusOne - 1];
             if (linked->interaction_state == 5) {
-                arg0->unk65 = 0;
+                arg0->parentIndexPlusOne = 0;
                 arg0->unk2E4.w = 0;
             }
         } else {
             linked = NULL;
         }
-        if (D_800BE616 == 0 && D_800C35EA[0] == 0 && arg0->unk65 == 0) {
+        if (D_800BE616 == 0 && D_800C35EA[0] == 0 && arg0->parentIndexPlusOne == 0) {
             arg0->unk2E4.w = 0;
         }
         if (D_800BE9E4 < arg0->unk2E4.w) {
@@ -724,7 +724,7 @@ void func_150C3230(struct127 *arg0) {
             release.position.y = arg0->y_position;
             release.position.z = arg0->z_position;
             release.owner = &D_800CC2D0[arg0->unk124 - 1];
-            release.index = arg0->unk65;
+            release.index = arg0->parentIndexPlusOne;
             if (linked != NULL) {
                 linked->immune = linked->stunned = 0;
                 if (linked->health != 0) {

@@ -290,7 +290,7 @@ void func_150F892C(Game125A50Owner *arg0) {
 
         actor = D_800CC2D0;
         for (i = 0; i < 25; i++) {
-            if (actor->id == 0x98 && actor->unk84.uh == 0x1EB && actor->unk222 == 0) {
+            if (actor->id == 0x98 && actor->animationId.uh == 0x1EB && actor->unk222 == 0) {
                 count++;
             }
             actor++;

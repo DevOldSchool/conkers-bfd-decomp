@@ -383,7 +383,7 @@ void func_15117F3C(Game144C70MotionState *arg0) {
     if (state != 3 && state != 1) {
         for (i = 0; i < D_8008FD8C; i++) {
             actor = &D_800CC2D0[i];
-            if (actor->unk65 != 0) {
+            if (actor->parentIndexPlusOne != 0) {
                 continue;
             }
             if (actor->stunned != 0) {

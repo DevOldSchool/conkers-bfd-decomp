@@ -4109,7 +4109,7 @@ void func_151E7F60(s32 arg0, s32 arg1) {
             func_100226F0(actor->unk31C, 0x1C0);
         }
         if (model == 0x3B) {
-            actor->unk_68[0] = arg0 + 1;
+            actor->textureIndex[0] = arg0 + 1;
         }
         func_15083384(actor, D_800AB57C[arg1].appearance);
         func_1505E650(actor, 0xF, 1.0f, 0.0f, 0.0f, 0.0f, 0);

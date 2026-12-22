@@ -419,7 +419,7 @@ s32 func_15160E30(Light60E30Object *arg0) {
     if (entity->unique_id != payload->object_value) {
         return 0;
     }
-    if (entity->unk1D4 != NULL && (payload->flags & 1) && (entity->unk74 & 0xF) != 0xF) {
+    if (entity->unk1D4 != NULL && (payload->flags & 1) && (entity->hiddenViews & 0xF) != 0xF) {
         Vec3f second;
         Vec3f first;
         LightRayHit hit;

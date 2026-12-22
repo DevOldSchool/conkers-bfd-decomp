@@ -322,11 +322,11 @@ struct struct127 {
     /* 0x00 */  s32 interaction_state;
     /* 0x04 */  u8  id; // bank-01 model index; not an actor-instance ID
     u8  unk5;  // kind
-    u8  unk6;
-    u8  unk7;
-    u8  unk8;
-    u8  unk9;
-    u8  unkA;
+    /* 0x6 */ u8  animationModel;  // bank 02 index of the model whose animations this actor uses
+    /* 0x7 */ u8  opacity;  // 0 to 255; at 0 the actor is not drawn
+    /* 0x8 */ u8  targetOpacity;  // value opacity moves to
+    /* 0x9 */ u8  opacityStep;  // change of opacity per update
+    /* 0xA */ u8  fadeMode;  // 0 when no fade runs; 5 and 6 remove the actor at the end; a lower request cannot replace a higher one
     u8  unkB;
     u8  unkC;
     u8  unkD;
@@ -334,58 +334,58 @@ struct struct127 {
       s16 h;
       u8  ub[2];
     } unkE;
-    u16 unk10;
+    /* 0x10 */ u16 drawDistance;  // in a view farther away than this the actor fades out; 0 for no limit
     u16 unk12;
     /* 0x14 */  f32 x_position;
     /* 0x18 */  f32 y_position;
     /* 0x1C */  f32 z_position;
     /* 0x20 */  f32 y_velocity;
     /* 0x24 */  f32 gravity;
-    f32 unk28;  // height above the ground
+    /* 0x28 */ f32 heightAboveGround;  // y_position less the ground height, 0 on the ground; some code sets a fixed value
     /* 0x2C */  f32 old_x_position;
     /* 0x30 */  f32 old_y_position;
     /* 0x34 */  f32 old_z_position;
-    s16 unk38;
-    s8  unk3A;
+    /* 0x38 */ s16 removeBelowY;  // an actor at or below this height is removed; a player goes to func_1507D4F8 instead; -10000 by default
+    /* 0x3A */ s8  hopVelocity;  // y_velocity given while the actor is on the ground, 0 for none; if bit 0 or 1 is set, only on updates whose count has the set bits clear
     /* 0x3B */  u8  unique_id;
     /* 0x3C */  f32 xz_velocity;
-    f32 unk40;  // used; yaw in degrees
+    /* 0x40 */ f32 yaw;  // degrees about y, for the model matrix; usually facingAngle plus a quarter turn, for thrown objects moveAngle plus a quarter turn
     f32 unk44;
-    f32 unk48;
+    /* 0x48 */ f32 timeScale;  // factor on the actor's time step and animation speed, 1.0 by default
     /* 0x4C */  f32 animation_speed;
     u32 pad50;
     f32 unk_54;
     u32 pad58;
-    u32 unk5C;  // used; joint index on the owner
-    s16 unk60;
-    s16 unk_62;
-    s8  unk64;
-    u8  unk65;  // used; index + 1 of the owning actor, 0 if none
+    /* 0x5C */ u32 parentJoint;  // joint matrix of the parent that this actor follows
+    /* 0x60 */ s16 spriteFrame;  // texture frame of a sprite actor, 8.8 fixed point
+    /* 0x62 */ s16 spriteFrameStep;  // added to spriteFrame each update
+    /* 0x64 */ s8  animationLoopTicks;  // an animation event takes the ticks of the update off it and, while it is not negative, jumps back in the animation
+    /* 0x65 */ u8  parentIndexPlusOne;  // index + 1 of the actor this one is attached to, 0 if none
     u8  unk_66;  // flags
     u8  pad67;
-    u8  unk_68[2];  // per texture layer
+    /* 0x68 */ u8  textureIndex[2];  // entries of the model's texture table bound to segments 10 and 11
     u8  pad6A[0x2];
-    u8  unk_6C[2];  // per texture layer
-    s8  unk6E;
-    u8  unk_6F;
-    u8  unk_70;
+    /* 0x6C */ u8  blinkCode[2];  // per eye channel: below 10 a blink step, else a texture index + 10
+    /* 0x6E */ s8  blinkTimer;  // counted down; the blink controls change at 0
+    /* 0x6F */ u8  expression;  // index of the current expression record
+    /* 0x70 */ u8  defaultExpression;  // expression restored when the timer of the current one ends
     u8  pad71[0x3];
-    u8  unk74;  // hidden views, one bit each
+    /* 0x74 */ u8  hiddenViews;  // bits 0 to 3: not drawn in that view; bit 7 is set while the actor's detached parts are in use
     s8  pad75;
-    u16 unk76;  // moving_angle
-    u16 unk78;
-    u16 unk7A;  // facing angle
+    /* 0x76 */ u16 moveAngle;  // direction of xz_velocity, 65536 per turn: 0 is +x, 0x4000 is -z
+    /* 0x78 */ u16 targetAngle;  // angle that moveAngle and facingAngle turn towards, same units
+    /* 0x7A */ u16 facingAngle;  // direction the model faces, same units as moveAngle
     u16 unk7C;
     u8  unk7E;
-    u8  unk7F;  // counter
+    /* 0x7F */ u8  groundedUpdates;  // updates spent on the ground; for a player up to 250, 0 again above 20 units, and some landings set 10; a thrown object is removed at 31
     u8  unk80;  // counter
     u8  unk81;  // counter
-    u8  unk82;  // counter
+    /* 0x82 */ u8  homingHalfAngle;  // a homing actor turns only while its target is within this angle of moveAngle, 256 per turn
     u8  unk83;  // used
-    union {
+    /* 0x84 */ union {
         u16 uh;
         u8  ub[2];
-    }   unk84;  // animation id
+    }   animationId;  // index in the animation table of the model; 0xFFFF for none, or to force a restart
     u8  unk86;
     u8  unk87;
     u8  unk88;
@@ -395,9 +395,9 @@ struct struct127 {
     u16 unk8E;  // used
     s16 unk90;
     u16 unk92;
-    s32 unk94;  // flags
+    /* 0x94 */ s32 hiddenParts;  // one bit per primary part of the model
     u32 pad98;
-    s32 unk9C;
+    /* 0x9C */ s32 hiddenJoints;  // one bit per joint; the 3x3 part of its matrix is set to 0
     void *unk_A0;
     u8  unk_A4;
     u8  unk_A5;

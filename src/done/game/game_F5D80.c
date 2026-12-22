@@ -484,7 +484,7 @@ void func_150C9BDC(GameF5D80Wave *arg0, s32 arg1) {
 
     for (i = 0; i < 25; i++) {
         actor = D_800CC2D0 + i;
-        if ((actor->interaction_state != 0) && (actor->unk28 < 20.0f) &&
+        if ((actor->interaction_state != 0) && (actor->heightAboveGround < 20.0f) &&
             (actor->immune == 0) &&
             ((actor->id == 0x53) || (actor->interaction_state == 1))) {
             dx = actor->x_position - arg0->x;
@@ -499,11 +499,11 @@ void func_150C9BDC(GameF5D80Wave *arg0, s32 arg1) {
                     actor->disable_run = 0xA;
                     actor->unk218 = 0;
                     actor->unk232 = 0x13;
-                    if (D_800CC2D0[actor->unk124].unk65 != 0) {
+                    if (D_800CC2D0[actor->unk124].parentIndexPlusOne != 0) {
                         actor->unk232 = 0x14;
                     }
                 } else {
-                    func_1505D024(actor, 0x6000E, actor->unk7A, -1);
+                    func_1505D024(actor, 0x6000E, actor->facingAngle, -1);
                 }
             }
         }
@@ -692,7 +692,7 @@ void func_150CA150(struct127 *arg0) {
             s16 count;
             u8 color[3];
 
-            angle = -0x40 - (arg0->unk7A >> 8);
+            angle = -0x40 - (arg0->facingAngle >> 8);
             sine = func_151423D8(angle);
             cosine = func_151423D8(angle - 0x40);
             fraction = func_150ADA68();

@@ -34,7 +34,7 @@ s32 func_150C8730(ActorAttachment *arg0, struct127 *arg1) {
     if (state == NULL) {
         return 0;
     }
-    kind = arg1->unk84.uh;
+    kind = arg1->animationId.uh;
     if ((kind == 0x14 && 10.0f < state->unk8) || kind == 0x23) {
         flag = D_800BE9C0;
         base = (s32)arg0->matrices;

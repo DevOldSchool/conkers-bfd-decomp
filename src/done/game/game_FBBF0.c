@@ -32,7 +32,7 @@ void func_150CE740(struct127 *arg0) {
     s16 var_a0;
 
     var_t0 = 0;
-    sp40 = arg0->unk7A;
+    sp40 = arg0->facingAngle;
     if (arg0->id == 0x21) {
         var_t0 = 1;
     }
@@ -49,10 +49,10 @@ void func_150CE740(struct127 *arg0) {
         } else {
             D_800CC288 = D_800BE648[arg0->unk13C];
         }
-        if ((D_800CC288 & 0x8000) && (arg0->disable_jump == 0) && (arg0->unk28 == 0.0f)) {
+        if ((D_800CC288 & 0x8000) && (arg0->disable_jump == 0) && (arg0->heightAboveGround == 0.0f)) {
             var_a1 = 1;
         }
-        if ((D_800CC288 & 0x6000) && (arg0->unk28 == 0.0f) && (((var_t0) && (arg0->disable_run != 0xFF)) || (arg0->disable_run == 0))) {
+        if ((D_800CC288 & 0x6000) && (arg0->heightAboveGround == 0.0f) && (((var_t0) && (arg0->disable_run != 0xFF)) || (arg0->disable_run == 0))) {
             var_a1 = 2;
         }
         if (var_a1) {
@@ -87,19 +87,19 @@ void func_150CE740(struct127 *arg0) {
                     sp42 = func_150ADA20();
                     arg0->unk44 = (f32)(func_150ADA20() % 60U) + 20.0f;
                 }
-                arg0->unk78 = ((func_150ADA20() % 10000U) + sp42) - 0x1388;
+                arg0->targetAngle = ((func_150ADA20() % 10000U) + sp42) - 0x1388;
                 arg0->unk44 = (arg0->unk44 * 0.5f) + 22.0f;
-                if (((((s32)(arg0->unk76 - arg0->unk78) >> 8) - 0x50) & 0xFF) < 0x60) {
+                if (((((s32)(arg0->moveAngle - arg0->targetAngle) >> 8) - 0x50) & 0xFF) < 0x60) {
                     arg0->unk218 = 0;
                     arg0->unk232 = 0x10;
                 }
             } else if (arg0->unk44 < 5.0f) {
                 arg0->unk44 = 0.0f;
                 if (arg0->unk232 != 5) {
-                    arg0->unk78 = arg0->unk76;
+                    arg0->targetAngle = arg0->moveAngle;
                 }
             } else {
-                arg0->unk78 = sp42;
+                arg0->targetAngle = sp42;
                 if (arg0->unk223 == 1) {
                     var_v1 = 3;
                     if (arg0->xz_velocity < 35.0f) {
@@ -107,7 +107,7 @@ void func_150CE740(struct127 *arg0) {
                     }
                     arg0->unk1E6 = var_v1;
                     arg0->unk1E5 = var_v1;
-                    if (((((s32)(arg0->unk76 - arg0->unk78) >> 8) - 0x50) & 0xFF) < 0x60) {
+                    if (((((s32)(arg0->moveAngle - arg0->targetAngle) >> 8) - 0x50) & 0xFF) < 0x60) {
                         if (arg0->xz_velocity > 35.0f) {
                             arg0->unk232 = 4;
                         } else {
@@ -134,14 +134,14 @@ void func_150CE740(struct127 *arg0) {
     if (D_800BE616 == 0) {
         if (arg0->unk232 == D_800A0818[0][var_t0]) {
             func_15052F9C((u8 *)arg0, 156.0f, D_800A0818[2][var_t0], 4, 0, D_800A0818[1][var_t0], 0xFF, 0, 0, 0);
-        } else if ((D_800CC268 & 1) && (D_800CC2D0[arg0->unk124].unk65 == 0) && (arg0->unk25C & 0x400)) {
+        } else if ((D_800CC268 & 1) && (D_800CC2D0[arg0->unk124].parentIndexPlusOne == 0) && (arg0->unk25C & 0x400)) {
             arg0->unk124 = 0;
             func_1505327C((u8 *)arg0, 50.0f, 3.0f, D_800A0818[0][var_t0], D_800A0818[2][var_t0]);
         }
     }
     var_a0 = 0;
-    if (((var_t0) && (arg0->xz_velocity > 5.0f)) || ((!var_t0) && (arg0->unk84.uh == 0xA))) {
-        var_a0 = arg0->unk76 - arg0->unk78;
+    if (((var_t0) && (arg0->xz_velocity > 5.0f)) || ((!var_t0) && (arg0->animationId.uh == 0xA))) {
+        var_a0 = arg0->moveAngle - arg0->targetAngle;
         if (var_a0 > 0x3000) {
             var_a0 = 0x3000;
         }
@@ -154,7 +154,7 @@ void func_150CE740(struct127 *arg0) {
     }
     arg0->unkC4 += ((var_a0 * D_800A0824) - arg0->unkC4) * D_800A0828;
     if (var_t0) {
-        arg0->unk2E4.w += ((s16)((sp40 - arg0->unk7A) * 4) - (s16)arg0->unk2E4.w) / 8;
+        arg0->unk2E4.w += ((s16)((sp40 - arg0->facingAngle) * 4) - (s16)arg0->unk2E4.w) / 8;
         arg0->unk2E8 += (-var_a0 - arg0->unk2E8) / 8;
     }
     if ((D_800BE616 != 0) && (D_800CC268 != 0)) {

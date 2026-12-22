@@ -79,7 +79,7 @@ void func_15034728(struct127 *arg0) {
     Game61950Matrix *matrices;
     u8 *matrix;
 
-    if (arg0->unk1D4 != 0 && arg0->unk9C != 0) {
+    if (arg0->unk1D4 != 0 && arg0->hiddenJoints != 0) {
         count = func_1502DB20(arg0->id) - 1;
         matrices = (Game61950Matrix *)arg0->unk1D4;
         i = 31;
@@ -87,7 +87,7 @@ void func_15034728(struct127 *arg0) {
             i = count;
         }
         for (; i >= 0; i--) {
-            if (arg0->unk9C & (1U << i)) {
+            if (arg0->hiddenJoints & (1U << i)) {
                 matrix = (i << 6) + (u8 *)matrices;
                 for (row = 0; row < 3; row++) {
                     for (column = 0; column < 3; column++) {
@@ -107,7 +107,7 @@ void func_150347E8(void) {
         actor = D_800CC2D0;
         end = &D_800D121C;
         do {
-            if ((actor->interaction_state != 0) && (actor->unk9C != 0)) {
+            if ((actor->interaction_state != 0) && (actor->hiddenJoints != 0)) {
                 func_15034728(actor);
             }
             actor++;

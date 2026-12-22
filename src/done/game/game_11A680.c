@@ -30,7 +30,7 @@ u16 func_1505A630(f32, f32, s32);
 f32 func_150ED234(struct127 *arg0, struct127 *arg1) {
     return func_150ED1D0((f32)(func_1505A630(arg1->x_position - arg0->x_position,
                                             arg0->z_position - arg1->z_position, 0) + 0x4000) * 0.005493164f,
-                         arg0->unk40);
+                         arg0->yaw);
 }
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
@@ -185,7 +185,7 @@ void func_150ED748(struct127 *arg0) {
     arg0->unk124 = 0;
     hasPad = 0;
     idx = arg0->unk124;
-    yaw = arg0->unk7A;
+    yaw = arg0->facingAngle;
     arg0->unk247 = 0x10;
     arg0->unk248 = 8;
     if (!D_800BE616) {
@@ -278,7 +278,7 @@ void func_150ED748(struct127 *arg0) {
             if ((!steer) && (arg0->unk22B >= -4) && (arg0->unk22B < 5)) {
                 arg0->unk22B = 0;
             }
-            arg0->unk78 = arg0->unk7A - arg0->unk22B * scale;
+            arg0->targetAngle = arg0->facingAngle - arg0->unk22B * scale;
             arg0->unkF4 |= 0x40;
             slot = idx;
             if ((D_800BE616) && (idx < 2) && (D_800E0BCE[idx])) {
@@ -316,10 +316,10 @@ void func_150ED748(struct127 *arg0) {
     if (arg0->unk232 == 0xD) {
         func_15052F9C(arg0, 180.0f, 5, 0x44, 1, 0x10, 0xFF, 0, 0, 0);
     } else if ((!D_800BE616) && (D_800CC268 & 1)) {
-        if ((!D_800CC2D0[arg0->unk124].unk65) && (!D_800CC2D0[arg0->unk124].unk31C->unk78) && (arg0->unk25C & 0x400)) {
+        if ((!D_800CC2D0[arg0->unk124].parentIndexPlusOne) && (!D_800CC2D0[arg0->unk124].unk31C->unk78) && (arg0->unk25C & 0x400)) {
             if ((D_800CC2D0[arg0->unk124].unk44 > 15.0f) && (D_800CC2D0[arg0->unk124].y_velocity > 10.0f)) {
                 func_1505327C(arg0, 68.0f, 4.0f, 0xD, 5);
-            } else if ((!D_800CC2D0[arg0->unk124].disable_run) && (D_800CC2D0[arg0->unk124].unk28 > 70.0f) && (!D_800CC2D0[arg0->unk124].stunned) &&
+            } else if ((!D_800CC2D0[arg0->unk124].disable_run) && (D_800CC2D0[arg0->unk124].heightAboveGround > 70.0f) && (!D_800CC2D0[arg0->unk124].stunned) &&
                        (func_1505A6F8(&D_800CC2D0[arg0->unk124], arg0) < 100.0f)) {
                 func_15052F9C(arg0, 180.0f, 5, 0x44, 1, 0x10, 0xFF, 0, 1, 0);
             }
@@ -340,7 +340,7 @@ void func_150ED748(struct127 *arg0) {
 
             turn = arg0->unk44;
             drive = arg0->xz_velocity;
-            delta = (s16)(arg0->unk7A - yaw) / 70;
+            delta = (s16)(arg0->facingAngle - yaw) / 70;
             if (fabsf(turn) > 4.0f) {
                 drive = drive * 0.6f + turn * (0.4f * gain);
             }
@@ -368,8 +368,8 @@ void func_150ED748(struct127 *arg0) {
         }
         // RULE-EXCEPTION: variable reuse (maintainer ruling 2026-12-22, MATCH-PENDING): braking holds the test and then the animation base; the ROM keeps both in $v1 (test at 0x150EE0A8 and 0x150EE0EC, results at 0x150EE0F8 and 0x150EE0FC); an inline ternary scores 93, a separate local 410.
         braking = braking ? 0xC : 0xF;
-        arg0->unk_6C[0] = braking + 0xA;
-        arg0->unk_6C[1] = 0x13;
+        arg0->blinkCode[0] = braking + 0xA;
+        arg0->blinkCode[1] = 0x13;
     }
     if (D_800CC2D0[other].unk31C->unk84) {
         if (arg0->unk31C->unk129 >= 0) {
@@ -392,7 +392,7 @@ void func_150ED748(struct127 *arg0) {
             distance = sqrtf(dx * dx + dz * dz);
             // RULE-EXCEPTION: in-place update (maintainer ruling 2026-12-22, MATCH-PENDING): the ROM shows one sqrt.s, div.s, mul.s chain at 0x150EE1C0-0x150EE1C8 and not where the statement was split; one statement scores 720, a separate local 323.
             distance = target->xz_velocity * (distance / 200.0f);
-            angle = target->unk40 * 0.017453292f;
+            angle = target->yaw * 0.017453292f;
             offsetX = func_15047D60(angle) * distance;
             offsetZ = func_15047C00(angle) * distance;
             target->x_position += offsetX;
@@ -528,7 +528,7 @@ void func_150ED748(struct127 *arg0) {
                 pitch = -state->unk_170;
                 turn = state->unk_16C;
                 pitch -= arg0->unkB8;
-                turn = arg0->unk40 - 90.0f - turn;
+                turn = arg0->yaw - 90.0f - turn;
                 while (pitch > 180.0f) {
                     pitch -= 360.0f;
                 }

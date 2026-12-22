@@ -51,7 +51,7 @@ void func_15192DF0(void *arg0) {
             while (*(f32 *)(data + 8) > 1.0f) {
             }
         } else {
-            base = (owner->unk7A >> 8) + 0x40;
+            base = (owner->facingAngle >> 8) + 0x40;
             packet.field1D = 0x29;
             packet.kind = 0xE03;
             packet.flags = 0x200005;

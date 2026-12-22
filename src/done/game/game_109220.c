@@ -254,7 +254,7 @@ void *func_150DBD70(u8 arg0) {
         if (actor == 0) {
             return 0;
         }
-        if (actor->unk84.uh == 6) {
+        if (actor->animationId.uh == 6) {
             data.field24 = 498.0f;
         } else {
             data.field24 = -37.0f;

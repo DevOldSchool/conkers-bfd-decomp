@@ -815,10 +815,10 @@ void func_1514DC5C(void *arg0) {
     func_151D0F60(arg0, 0, 0xFF, 1);
 }
 void func_1514DC84(struct127 *arg0) {
-    arg0->unk94 |= 2;
+    arg0->hiddenParts |= 2;
 }
 void func_1514DC98(struct127 *arg0) {
-    arg0->unk94 |= 0x710;
+    arg0->hiddenParts |= 0x710;
 }
 void func_1514DCAC(struct127 *arg0);
 
@@ -828,7 +828,7 @@ void *func_15083568(void *, s32, s32, s32);
  * Evidence: docs/evidence/assets/naming/model_resource_role_names.md.
  */
 void func_1514DCAC(struct127 *parentActor) {
-    parentActor->unk9C = 0x6000;
+    parentActor->hiddenJoints = 0x6000;
     func_15083568(parentActor, ACTION_SELECTOR_35, 0x3F800000, 0);
     func_15083568(parentActor, ACTION_SELECTOR_68, 0x3F800000, 0);
 }
@@ -904,7 +904,7 @@ void func_1514DE94(struct127 *arg0) {
 /* Call context: func_15083FB0: unique active project prototype */
 
 void func_1514DFD0(struct127 *arg0) {
-    arg0->unk65 = (s8) (func_15083FB0(9U) + 1);
+    arg0->parentIndexPlusOne = (s8) (func_15083FB0(9U) + 1);
     arg0->unk101 = (u8)(arg0->unk101 | 0x34);
 }
 

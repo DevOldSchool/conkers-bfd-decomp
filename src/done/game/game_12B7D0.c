@@ -96,7 +96,7 @@ void func_150FE604(struct127 *arg0, Vec3f *arg1, u8 arg2, s32 arg3) {
     u32 random1;
     u32 random0;
 
-    if ((arg0->unk1D4 != 0) && ((arg0->unk74 & 0xF) != 0xF)) {
+    if ((arg0->unk1D4 != 0) && ((arg0->hiddenViews & 0xF) != 0xF)) {
         f32 factor = 2.0f;
 
         values[1] = (func_150ADA68() * factor) + 3.7099998f;

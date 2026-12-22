@@ -228,7 +228,7 @@ void func_15115EDC(PlacedObject *arg0, struct127 *arg1) {
     temp_fa0 = arg0->unk_7C.f;
     temp_fa1 = arg0->unk_80.f;
     func_15115E0C(arg0, arg1);
-    if (arg1->unk84.uh == 0x4B) {
+    if (arg1->animationId.uh == 0x4B) {
         temp_fv0 = arg0->unk_7C.f;
         temp_fv1 = arg0->unk_80.f;
         temp_fa0 = (temp_fv0 - temp_fa0) * 4.0f;

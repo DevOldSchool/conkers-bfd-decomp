@@ -540,7 +540,7 @@ typedef struct MotionTrail {
         struct127 *actor;
         PlacedObject *object;
     }   owner;
-    s32 unk_14;  // replaces the actor's unk94 while the trail is drawn
+    s32 unk_14;  // replaces the actor's hiddenParts while the trail is drawn
 } MotionTrail;
 
 /*
@@ -666,7 +666,7 @@ typedef struct ModelAnimationState {
 
 /* Where the shots of one player hit, 0x1C bytes, at D_800D9960: a shot in the same direction reuses the hit. */
 typedef struct ShotImpact {
-    s16 yaw;  // the actor's unk76 less the unk12 of its unk31C
+    s16 yaw;  // the actor's moveAngle less the unk12 of its unk31C
     s8 pitch;  // the actor's unk1D1
     u8 chance;  // percent chance of a ricochet
     f32 x;

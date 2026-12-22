@@ -177,7 +177,7 @@ void func_15123070(struct108 *arg0) {
         func_15048F90(&arg0->unk618, &arg0->unk2A4, &tmp);
         arg0->unk390 = arg0->unk37C - func_15048FC8(&tmp.unk0);
     } else {
-        temp_f0 = (arg0->unk3D0->unk40 - arg0->unk37C) - 180.0f;
+        temp_f0 = (arg0->unk3D0->yaw - arg0->unk37C) - 180.0f;
         if (temp_f0 < 0.0f) {
             do {
                 temp_f0 += 360.0f;
@@ -456,12 +456,12 @@ void func_15123A54(struct108 *arg0) {
                         arg0->unk7B8 = 0x14;
                         arg0->unk374 = 300.0f;
                         arg0->unk348 = 150.0f;
-                        func_15049688(&arg0->unk37C, arg0->unk3D0->unk40 - 180.0f, &arg0->unk_8E0, 1.5f, 2.0f, arg0->unk7B4);
+                        func_15049688(&arg0->unk37C, arg0->unk3D0->yaw - 180.0f, &arg0->unk_8E0, 1.5f, 2.0f, arg0->unk7B4);
                         if (!(arg0->unk36C->button & 4)) {
                             arg0->unk_8E4 = 0;
                         }
                     } else {
-                        func_15049688(&arg0->unk37C, arg0->unk3D0->unk40 - 180.0f, &arg0->unk_8E0, 2.0f, 4.0f, arg0->unk7B4);
+                        func_15049688(&arg0->unk37C, arg0->unk3D0->yaw - 180.0f, &arg0->unk_8E0, 2.0f, 4.0f, arg0->unk7B4);
                     }
                     arg0->unk39C = arg0->unk37C * D_800A34DC;
                     if ((arg0->unk_8E4 < 0xF) && !(arg0->unk36C->button & 4)) {
@@ -469,7 +469,7 @@ void func_15123A54(struct108 *arg0) {
                             arg0->unk_8E8 -= D_800BEA08;
                             if (arg0->unk_8E8 <= 0) {
                                 arg0->unk_8E4 = 0;
-                            } else if (fabsf(arg0->unk37C - (arg0->unk3D0->unk40 - 180.0f)) <= 2.0f) {
+                            } else if (fabsf(arg0->unk37C - (arg0->unk3D0->yaw - 180.0f)) <= 2.0f) {
                                 arg0->unk_8E4 = 0;
                             }
                         } else {
@@ -496,7 +496,7 @@ void func_15123A54(struct108 *arg0) {
             arg0->unk_7E0 = 1.0f;
         }
         if ((arg0->unk3D4->unk95 != 0) && (arg0->unk5F0 & 0x40)) {
-            angle = arg0->unk3D0->unk40 + 180.0f;
+            angle = arg0->unk3D0->yaw + 180.0f;
             func_15049688(&arg0->unk37C, angle, &arg0->unk_844, 2.0f, 4.0f, arg0->unk7B4);
             angle = arg0->unk39C = arg0->unk37C * D_800A34E8;
             arg0->unk374 = D_800A34EC;
@@ -1204,7 +1204,7 @@ void func_15125A6C(struct108 *arg0) {
 
     mode = arg0->unk23E;
     if (mode == 0x2A) {
-        yaw = arg0->unk3D0->unk40;
+        yaw = arg0->unk3D0->yaw;
         if (arg0->unk2C != 0x40000) {
             func_1512D560(arg0, 5, NULL);
             arg0->unk7E4 = 1U;
@@ -1253,7 +1253,7 @@ void func_15125C40(struct108 *arg0) {
         if (arg0->unk7CC == 0) {
             if (isSpecial != 0) {
                 func_1509BFB0(3, 0x9000, 0x18,
-                              (s32)arg0->unk3D0->unk40, 0, 0xFA);
+                              (s32)arg0->unk3D0->yaw, 0, 0xFA);
             } else if (mode == 0x1A) {
                 func_1509BFB0(3, 0x9000, 0x18, 0, 0, 0xFA);
             }
@@ -1458,7 +1458,7 @@ s32 func_15126378(struct108 *arg0) {
     min_zoom = -(D_800BE628[arg0->unk23D].scale_x - 5.0f);
     zoom_step = D_800BE628[arg0->unk23D].scale_x * 0.02f;
     mode = arg0->unk23E;
-    if ((mode == 0xC && arg0->unk3D0->unk84.uh != 0x76) || mode == 0x1B) {
+    if ((mode == 0xC && arg0->unk3D0->animationId.uh != 0x76) || mode == 0x1B) {
         arg0->unk36A |= 0x10;
         arg0->unk36C->button |= 0x10;
     }
@@ -1466,8 +1466,8 @@ s32 func_15126378(struct108 *arg0) {
         (arg0->unk36C->stick_x != 0 || arg0->unk36C->stick_y != 0)) {
         state->unk_194 = 1;
     }
-    if (arg0->unk3D0->unk65 != 0) {
-        player = &D_800CC2D0[arg0->unk3D0->unk65 - 1];
+    if (arg0->unk3D0->parentIndexPlusOne != 0) {
+        player = &D_800CC2D0[arg0->unk3D0->parentIndexPlusOne - 1];
     } else {
         player = arg0->unk3D0;
     }
@@ -1475,7 +1475,7 @@ s32 func_15126378(struct108 *arg0) {
     if ((mode == 0x23 || mode == 0x24 || mode == 0x16 || mode == 0x18 || mode == 0x41 || mode == 0xC ||
          mode == 0x14 || mode == 0x3F || mode == 0x1B || mode == 0x1F || mode == 0x29) &&
         (arg0->unk36C->button & 0x10) && active &&
-        ((s32)arg0->unk3D0->unk28 == 0 || (s32)player->unk28 == 0) &&
+        ((s32)arg0->unk3D0->heightAboveGround == 0 || (s32)player->heightAboveGround == 0) &&
         arg0->unk3D0->stunned == 0 && state->unk197 == 0) {
         // RULE-EXCEPTION: frame and block local, the reference reserves a home at sp+0x74 that no instruction touches and loads mode (lw a2,0xB4(sp)) at 0x15126B90 after the status load; inlined into the angle expression the frame is 0xc8 not 0xd0 (score 3357), declared at function top 60, inside the inner if 325
         f32 offset;
@@ -1485,10 +1485,10 @@ s32 func_15126378(struct108 *arg0) {
         arg0->unk73C = 0;
         if ((mode == 0x1F || mode == 0x29) && !(arg0->unk5F0 & 4)) {
             offset = player->unk2E4.h[0] * 0.02f;
-            angle = (player->unk40 - 90.0f) - offset;
+            angle = (player->yaw - 90.0f) - offset;
             state->unk_194 = 1;
         } else {
-            angle = arg0->unk3D0->unk40 - 90.0f;
+            angle = arg0->unk3D0->yaw - 90.0f;
         }
         func_15048758(&angle);
         radians = angle * 0.017453292f;
@@ -1550,7 +1550,7 @@ s32 func_15126378(struct108 *arg0) {
                           *(s32 *)&sound, 0x100, 0);
         }
         player->unk_2FC |= 1 << arg0->unk23D;
-        player->unk74 |= 1 << arg0->unk23D;
+        player->hiddenViews |= 1 << arg0->unk23D;
     }
     status = state->unk197;
     if (status == 0) {
@@ -1564,7 +1564,7 @@ s32 func_15126378(struct108 *arg0) {
         ratio = (ratio < 0.0f) ? 0.0f : ((ratio > 1.0f) ? 1.0f : ratio);
         if (!(buttons & 0x10) || mode == 0 || state->unk_1AC != 0 ||
             (arg0->unk3D0->health == 0 && mode != 0x29) ||
-            (arg0->unk3D0->stunned != 0 && arg0->unk3D0->unk65 == 0 && (s32)arg0->unk3D0->unk28 != 0 && mode != 0x1F &&
+            (arg0->unk3D0->stunned != 0 && arg0->unk3D0->parentIndexPlusOne == 0 && (s32)arg0->unk3D0->heightAboveGround != 0 && mode != 0x1F &&
              mode != 0x29)) {
             func_15127EB8(arg0);
             return 0;
@@ -1823,7 +1823,7 @@ s32 func_151279A0(struct127 *arg0, OSContPad *arg1) {
         target->unk197 = 2;
         // RULE-EXCEPTION: uninitialised read, the reference copies origin's home before any store on this path (0x15127A70 addiu $t3,$sp,0x58; 0x15127A80 lw $at,0x0($t3); 0x15127A88 sw $at,0x13C($s0)); dropping the copy scores 3161 with frame 0x70
         target->unk_13C = origin;
-        target->unk_174 = arg0->unk40 - 90.0f;
+        target->unk_174 = arg0->yaw - 90.0f;
         target->unk_178 = 0.0f;
         target->unk_170 = 0.0f;
         target->unk_17C = 0.0f;
@@ -1837,7 +1837,7 @@ s32 func_151279A0(struct127 *arg0, OSContPad *arg1) {
     }
     if (state == 2) {
         buttons = arg1->button;
-        angle = (arg0->unk40 - 90.0f) * 0.017453292f;
+        angle = (arg0->yaw - 90.0f) * 0.017453292f;
         point.x = arg0->x_position;
         point.y = arg0->y_position + (f32)target->unk114 * 0.75f;
         point.z = arg0->z_position;
@@ -1901,7 +1901,7 @@ void func_15127EB8(struct108 *arg0)
   func_150627D4(arg0->unk3D0);
   D_800DBFF4[arg0->unk23D] = 2;
   v1 = arg0->unk3D0;
-  index = v1->unk65;
+  index = v1->parentIndexPlusOne;
   if (index)
   {
     v0 = &D_800CC2D0[index - 1];
@@ -1911,7 +1911,7 @@ void func_15127EB8(struct108 *arg0)
     v0 = v1;
   }
   v0->unk_2FC &= ~(1 << arg0->unk23D);
-  v0->unk74 &= ~(1 << arg0->unk23D);
+  v0->hiddenViews &= ~(1 << arg0->unk23D);
   arg0->unk23C = 1;
 }
 extern void func_1512A390(void);
@@ -2174,7 +2174,7 @@ void func_15128774(struct108 *arg0, struct127 *arg1) {
     camera->position.z = coordinate;
     camera->unk304.z = coordinate;
     camera->unk37C =
-        camera->unk3D0->unk40 - 180.0f;
+        camera->unk3D0->yaw - 180.0f;
     camera->unk3D4->unk_18C = D_800A35AC;
     camera->unk23C = 1;
 }

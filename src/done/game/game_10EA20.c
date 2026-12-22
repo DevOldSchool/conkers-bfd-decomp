@@ -53,7 +53,7 @@ s32 func_150E1570(struct127 *arg0, f32 arg1, f32 arg2, f32 arg3,
         actor = &D_800CC2D0[best];
         result = func_1505D1C4(actor->x_position, (f32)actor->unkD6 + actor->y_position,
                               *(s32 *)&actor->z_position, arg8, D_800C3E78, 0, 0, 0);
-        actor->unk76 = arg0->unk76;
+        actor->moveAngle = arg0->moveAngle;
     }
     return result;
 }

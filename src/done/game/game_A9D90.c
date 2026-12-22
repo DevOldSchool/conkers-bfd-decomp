@@ -113,7 +113,7 @@ void func_1507C8FC(void) {
                 }
             } else {
                 ((GameA9D90Status *)player->unk31C)->elapsed += D_800BE9E4;
-                if (player->unk7 == 0xFF && ((GameA9D90Status *)player->unk31C)->elapsed >= 161) {
+                if (player->opacity == 0xFF && ((GameA9D90Status *)player->unk31C)->elapsed >= 161) {
                     func_1506160C((u8 *)player, 2, 0, 60, 0);
                 }
                 if (((GameA9D90Status *)player->unk31C)->elapsed >= 181 && player->unk31C->unk120 != 10) {
@@ -232,7 +232,7 @@ void func_1507CD64(struct127 *arg0, s32 arg1) {
                 D_800D18A9 = 3;
                 break;
             case 6:
-                if (arg0->interaction_state == 1 || arg0->interaction_state == 0x15 || arg0->unk5 == 3 || arg0->unk65 != 0) {
+                if (arg0->interaction_state == 1 || arg0->interaction_state == 0x15 || arg0->unk5 == 3 || arg0->parentIndexPlusOne != 0) {
                     sound = 0x170;
                 }
                 mode = 1;
@@ -566,7 +566,7 @@ s32 func_1507D754(struct127 *arg0) {
             spawn->y = arg0->y_position;
             spawn->z = arg0->z_position;
             spawn->field_0 = arg0->unkB8;
-            spawn->field_4 = arg0->unk40;
+            spawn->field_4 = arg0->yaw;
             spawn->field_8 = arg0->unkC4;
             spawn->field_8A = 0xFF;
             spawn->field_7C = 0;
@@ -668,7 +668,7 @@ void func_1507DE4C(struct127 *arg0) {
     if (arg0->interaction_state == 1) {
         func_150836CC(arg0, 0x44);
         func_150836CC(arg0, 0x23);
-        arg0->unk9C |= 0xF000;
+        arg0->hiddenJoints |= 0xF000;
         func_150836CC(arg0, 0x44);
         func_150836CC(arg0, 0x23);
         return;
@@ -676,36 +676,36 @@ void func_1507DE4C(struct127 *arg0) {
     temp_v0 = arg0->id;
     if ((temp_v0 != 0x5A) && (temp_v0 != 0x74) && (temp_v0 != 0x7A)) {
         if ((temp_v0 == 0x9F) || (temp_v0 == 0xA0)) {
-            arg0->unk9C |= 0xF000;
+            arg0->hiddenJoints |= 0xF000;
         }
     } else {
-        arg0->unk9C |= 0xFF8;
+        arg0->hiddenJoints |= 0xFF8;
     }
 }
 void func_1507DF10(struct127 *arg0, s32 arg1) {
     switch (arg1) {
     case 9:
-        arg0->unk94 = (arg0->unk94 | 0x20);
-        arg0->unk9C = (arg0->unk9C | 0x78);
+        arg0->hiddenParts = (arg0->hiddenParts | 0x20);
+        arg0->hiddenJoints = (arg0->hiddenJoints | 0x78);
         arg0->unk2E4.w = 1;
         return;
     case 8:
-        arg0->unk94 |= 0x40;
-        arg0->unk94 &= ~0x200;
-        arg0->unk9C = (arg0->unk9C | 0xF00);
+        arg0->hiddenParts |= 0x40;
+        arg0->hiddenParts &= ~0x200;
+        arg0->hiddenJoints = (arg0->hiddenJoints | 0xF00);
         arg0->unk2E4.w = 2;
         return;
     case 6:
     case 7:
-        arg0->unk94 |= 0xE;
-        arg0->unk94 &= ~0x410;
-        arg0->unk9C = (arg0->unk9C | 0xEE0000);
+        arg0->hiddenParts |= 0xE;
+        arg0->hiddenParts &= ~0x410;
+        arg0->hiddenJoints = (arg0->hiddenJoints | 0xEE0000);
         arg0->unk2E4.w = 4;
         return;
     case 4:
     case 5:
-        arg0->unk94 |= 0x80;
-        arg0->unk94 &= ~0x500;
+        arg0->hiddenParts |= 0x80;
+        arg0->hiddenParts &= ~0x500;
         arg0->unk2E4.w = 8;
         /* fallthrough */
     default:

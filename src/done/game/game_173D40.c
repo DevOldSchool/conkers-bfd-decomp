@@ -142,7 +142,7 @@ void func_15146D60(struct127 *arg0, s32 arg1, s32 arg2) {
     }
     if (func_15146890(position, arg0, (s32)work, (u8)arg1) != 0) {
         func_15141F78(0xA, work, (f32)arg2 * 0.011764706f,
-                      (u32)(arg0->unk40 * 0.7111111f) & 0xFF,
+                      (u32)(arg0->yaw * 0.7111111f) & 0xFF,
                       position, (u8)arg1);
     }
 }
@@ -302,7 +302,7 @@ void func_15147318(struct127 *arg0, s32 arg1, s32 arg2) {
         }
         func_15141F78(D_8008FD04[0]() & 0xFF, work,
                       (f32)arg2 * 0.0076923077f,
-                      (u32)(arg0->unk40 * 0.7111111f) & 0xFF,
+                      (u32)(arg0->yaw * 0.7111111f) & 0xFF,
                       position, (u8)arg1);
     }
 }
@@ -317,7 +317,7 @@ void func_15147478(struct127 *arg0, s32 arg1, s32 arg2) {
     if (func_15146890(position, arg0, (s32)work, (u8)arg1) != 0) {
         func_15141F78(D_8008FD1C() & 0xFF, work,
                       (f32)arg2 * 0.0076923077f,
-                      (u32)(arg0->unk40 * 0.7111111f) & 0xFF,
+                      (u32)(arg0->yaw * 0.7111111f) & 0xFF,
                       position, (u8)arg1);
         if (arg2 >= 0x73) {
             func_15142180(6, position, work[6], 1.0f, 1.0f);
@@ -335,7 +335,7 @@ void func_151475D8(struct127 *arg0, s32 arg1, s32 arg2) {
     if (func_15146890(position, arg0, (s32)work, (u8)arg1) != 0) {
         func_15141F78(D_8008FD30() & 0xFF, work,
                       (f32)arg2 * 0.0076923077f,
-                      (u32)(arg0->unk40 * 0.7111111f) & 0xFF,
+                      (u32)(arg0->yaw * 0.7111111f) & 0xFF,
                       position, (u8)arg1);
         if (arg2 >= 0x73) {
             func_15142180(0xB, position, work[6], 1.0f, 1.0f);
