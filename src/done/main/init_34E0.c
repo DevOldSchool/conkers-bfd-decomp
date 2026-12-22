@@ -1,5 +1,6 @@
 #include "types.h"
 #include "libultra_os.h"
+#include "globals.h"
 
 /*
  * Reviewed source unit: src/main/init_34E0.c
@@ -44,7 +45,6 @@ void func_80022A60(OSThread *);
 void func_800037F0(OSThread *, s32, void (*)(void *), void *, void *, s32);
 void D_10003658(void *);
 extern DeviceManager D_8002AB70;
-extern OSThread D_80036BA0;
 static u64 viThreadStack[512];
 static OSMesgQueue D_80037DD0;
 static void *D_80037DE8[5];
@@ -106,9 +106,6 @@ void func_80023F3C(void);
 ViContext *func_80024400(void);
 void func_80024410(void);
 u32 func_80024770(void);
-extern u64 D_800429B0;
-extern u32 D_800429B8;
-extern u32 D_800429BC;
 
 void func_80003658(void *argument) {
     ViContext *context;

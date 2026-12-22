@@ -1,5 +1,6 @@
 #include "types.h"
 #include "game_functions.h"
+#include "globals.h"
 
 /*
  * Reviewed source unit: src/game/game_1CE2F0.c
@@ -85,8 +86,6 @@ typedef struct { s16 lim; s16 mul; } Game1CE2F0Ramp2;
 typedef struct { Game1CE2F0Ramp3 a; Game1CE2F0Ramp3 b; Game1CE2F0Ramp2 c; Game1CE2F0Ramp2 d; } Game1CE2F0RampSet;
 f32 func_150ADA68(void);
 extern u8 D_80090B60[];
-extern u8 D_80090D34[];
-extern f32 D_800BE9A4;
 
 typedef struct Game1CE2F0SparkSource {
     f32 x, y, z;
@@ -258,7 +257,6 @@ void func_151A11E4(Game1CE2F0SparkOwner *arg0) {
         } while (src->pending > 1.0f);
     }
 }
-extern s32 D_800BE9E4;
 
 void func_151A175C(u8 *arg0) {
     s16 temp_lo;
@@ -566,7 +564,6 @@ void func_151A1FB4(Game1CE2F0SparkOwner *arg0) {
         } while (src->pending > 1.0f);
     }
 }
-extern s32 D_800BE9E4;
 
 void func_151A24A8(u8 *arg0) {
     s16 temp_lo;
@@ -604,7 +601,6 @@ void func_151A24A8(u8 *arg0) {
         *(s16 *)((u8 *)temp_v0 + 0x18) = -0x270F;
     }
 }
-extern s32 D_800BE9E4;
 
 void func_151A25E0(u8 *arg0) {
     s16 temp_lo;
@@ -744,10 +740,7 @@ s32 func_151A26EC(Vec3f *position, Vec3f *velocity, Vec3f *direction, f32 drag,
     }
     return 0;
 }
-extern u8 D_800BE616;
 s32 func_1513170C(u8 *, s32);
-
-extern void (*D_8008F8E0[])(u8 *);
 
 void func_151A2960(u8 *arg0, s32 arg1) {
     struct State {
@@ -909,9 +902,6 @@ typedef struct Game1CE2F0EmitterOwner {
 } Game1CE2F0EmitterOwner;
 
 void func_15152B38(void *, u8, s32, void *);
-extern f32 D_800A8D30;
-extern f32 D_800A8D34;
-extern f32 D_800A8D38;
 
 void func_151A2F0C(Game1CE2F0EmitterOwner *arg0) {
     Game1CE2F0EmitterParticle descriptor;

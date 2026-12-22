@@ -8,6 +8,7 @@
 #define F3DEX_GBI_2
 #endif
 #include <PR/mbi.h>
+#include "globals.h"
 
 /*
  * Reviewed source unit: src/game/game_182140.c
@@ -17,7 +18,6 @@
 typedef s32 (*Game182140Callback)(u8 *, s8);
 
 extern Game182140Callback D_8008ACC8[];
-extern s32 D_800BE9E4;
 
 void func_15154C90(u8 *arg0) {
     s32 index;
@@ -116,12 +116,8 @@ Gfx *func_15142B7C(Gfx *, s32, s32);
 Gfx *func_15142C10(Gfx *, s32, s32, s32, s32, u8 *);
 Gfx *func_15142CF0(Gfx *, s32, s32, s32, s32, s32, s32, u8 *);
 Gfx *func_15142FBC(Gfx *, s32, s32, u8 *);
-extern s32 D_80082FA4;
 extern Game182140Texture D_80090B60[];
-extern s32 D_800A4AC8[28][2];
 extern Game182140View *D_800BE628;
-extern u8 D_800C35EA[2];
-extern u32 D_800D2C9C;
 
 Gfx *func_15154D80(Gfx *gdl, Game182140Sprite *sprite, s16 player) {
     s32 dsdx;

@@ -5,6 +5,7 @@
 #include <PR/mbi.h>
 #include "game_functions.h"
 #include "game_view.h"
+#include "globals.h"
 
 /*
  * Reviewed source unit: src/game/game_182C30.c
@@ -40,7 +41,6 @@ Game182C30Effect *func_15155780(s32 arg0, s32 arg1) {
     return effect;
 }
 void *func_15155FD4(s32);
-extern u8 D_800CC37D;
 
 void func_151557FC(s32 arg0, s32 arg1, f32 arg2) {
     Game182C30Effect *effect;
@@ -62,9 +62,6 @@ void func_151557FC(s32 arg0, s32 arg1, f32 arg2) {
 }
 void func_10010F30(s32, s32, s32, s32, s32);
 void *func_1515D5F8(s32, s32, s32, s32, s32, s32, s32, s32, s32, u8);
-extern s32 D_800BE9E4;
-extern struct127 D_800CC2D0[26];
-extern u8 D_800D2E68;
 
 void func_1515589C(Game182C30Effect *arg0) {
     u32 index;
@@ -150,9 +147,6 @@ void func_1515589C(Game182C30Effect *arg0) {
 }
 void *func_15096934(void *);
 void func_15043D90(s32, f32, f32, f32, f32, f32, f32, f32, f32, f32);
-extern u8 D_800BE9C0;
-extern struct127 D_800CC2D0[26];
-extern s32 *D_800E03E0;
 
 Gfx *func_15155CFC(Gfx *gdl, Game182C30Effect *arg1, s16 arg2) {
     u8 state;
@@ -199,7 +193,6 @@ void func_15155EF8(void *arg0) {
 }
 /* Call context: func_15155FD4: unique active project prototype */
 void * func_15155FD4(s32);
-extern u8 D_800C3E78;
 
 void func_15155F3C(void) {
     Game182C30Effect *effect;
@@ -216,7 +209,6 @@ void func_15155F3C(void) {
     }
 }
 void *func_15155FD4(s32);                           /* extern */
-extern u8 D_800C3E78;
 
 void func_15155F90(void) {
     void *temp_v0;
@@ -240,7 +232,6 @@ typedef struct {
 } Game182C30Block;
 
 extern Game182C30Block D_800DCE50;
-extern s8 D_800DD190;
 
 void *func_15155FD4(s32 arg0) {
     Game182C30Node *node;
@@ -255,7 +246,6 @@ void *func_15155FD4(s32 arg0) {
     }
     return 0;
 }
-extern struct127 D_800CC2D0[26];
 
 void func_15156028(u8 *arg0, u8 **arg1, u8 arg2) {
     if (arg2 == 0) {

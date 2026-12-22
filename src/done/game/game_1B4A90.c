@@ -4,6 +4,7 @@
 #endif
 #include <PR/mbi.h>
 #include "game_functions.h"
+#include "globals.h"
 
 /*
  * Reviewed source unit: src/game/game_1B4A90.c
@@ -78,7 +79,6 @@ void func_151875E0(f32 arg0, f32 arg1, f32 arg2, s32 arg3,
 }
 
 void func_10004074(s32);
-extern s32 D_800BE9E4;
 
 void func_15187978(Game1B4A90Owner *owner) {
     s32 i;
@@ -144,7 +144,6 @@ void func_150A7DA0(void *, f32, f32, f32);
 void func_150A8050(void *, f32, f32, f32);
 void func_15187D6C(f32 matrix[4][4], f32 x, f32 y, f32 z);
 void func_151EFD00(f32 *, void *);
-extern u8 D_800BE9C0;
 
 Game1B4A90Command *func_15187A98(Game1B4A90Command *cursor, Game1B4A90Owner *arg1, s32 arg2) {
     s32 index, offset;

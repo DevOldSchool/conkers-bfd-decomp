@@ -1,5 +1,6 @@
 #include "types.h"
 #include <PR/libaudio.h>
+#include "globals.h"
 
 /*
  * Reviewed source unit: src/main/init_EB00.c
@@ -15,8 +16,6 @@ typedef struct {
 } SoundRandomState;
 
 u32 func_850ADA20(void);
-extern u8 D_800CC37D;
-extern s32 D_800BE9E4;
 
 s32 func_8000EB00(SoundRandomState *state, s32 arg1, s32 *active,
                  s32 *arg3, s32 arg4, s32 arg5, s16 *output) {
@@ -311,12 +310,6 @@ typedef struct {
 extern SoundHandleEntry D_800425E0[];
 void func_800226F0(void *, s32);
 void func_800176EC(void);
-extern s32 D_80042760;
-extern u8 D_80041FD9;
-extern s8 D_80041FD8;
-extern s32 D_80041F50;
-extern u8 D_80041F60;
-extern u8 D_80041F61;
 
 void func_8000F1A8(void) {
     s32 index;
@@ -335,12 +328,6 @@ void func_8000F1A8(void) {
 s32 func_80003C40(s32, s32, s32, s32);
 void func_80011E88(s32);
 void func_80017780(u8, u16);
-extern u8 *D_80041F5C;
-extern s32 D_80041F54;
-extern f32 D_80041F58;
-extern s32 D_80041FDC;
-extern f32 D_8002C3F8;
-extern f32 D_8002C3FC;
 
 void func_8000F248(s32 mode) {
     func_8000F1A8();
@@ -416,7 +403,6 @@ s32 func_8000F44C(u16 arg0) {
     func_80022DE0(savedMask);
     return 0;
 }
-extern u8 D_800426A0[];
 
 s32 func_8000F4D8(u16 arg0) {
     s32 index;
@@ -435,7 +421,6 @@ s32 func_8000F4D8(u16 arg0) {
     } while ((SoundHandleEntry *)D_800426A0 != &D_800425E0[index]);
     return 0;
 }
-extern u8 *D_80041F5C;
 
 s32 func_8000F568(s32 base, s32 count) {
     s32 mask;
@@ -492,7 +477,6 @@ typedef struct {
 } SoundSpatialRecord;
 
 extern SoundSpatialRecord D_80041F68[];
-extern s32 D_80082FA0;
 s32 func_8000A420(s32, s32, s32, f32, s32, s32, s32, s32, s32,
                  s32 *, s32 *, s32 *);
 
@@ -844,7 +828,6 @@ s32 func_80010344(u16 sound, void *arg1, u32 volume,
 }
 u16 func_8000FA64(u16, s16, volatile s16, s16, s32, u16, s16,
                   void *, s32, s32, s32, s32);
-extern u8 D_1000ECCC[];
 
 void func_80010558(u16 sound, SoundOwnerState *owner, s32 volume,
                   s16 arg3, u16 arg4, s32 delay) {
@@ -886,7 +869,6 @@ void func_80010630(u16 sound, SoundOwnerState *owner, u32 volume,
         }
     }
 }
-extern u8 D_1000EDA0[];
 
 void func_80010720(u16 arg0, SoundOwnerState *owner, s32 volume,
                   s16 arg3, u16 arg4, s32 delay) {
@@ -1008,7 +990,6 @@ void func_80010AA8(SoundOwnerState *owner) {
     owner->handle8C = 0;
     owner->handle8E = 0;
 }
-extern ALBank *D_8003E368;
 struct sndstate *func_80017438(void *, s16, u16, u8, f32, u8, u8,
                                struct sndstate **);
 
@@ -1273,9 +1254,6 @@ s32 func_800114D0(s32, s32, s32, s32, s32, s32, s32 *, s32 *, s32 *);
 s32 func_8000A750(s32, s32, s32, s32, f32, s32, s32, s32, s32, s32,
                   s32 *, s32 *, s32 *);
 s32 func_8000FE88(SoundArrayRecord *, s32, s32 *);
-extern f32 D_8002C400;
-extern f32 D_8002C404;
-extern u8 D_800BE615;
 
 typedef s32 (*SoundRecordCallback)(void *, s32 *, u32 *, s32 *, s32 *,
                                     s32 *, u16 *);

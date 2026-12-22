@@ -1,6 +1,7 @@
 #include "types.h"
 #define F3DEX_GBI_2
 #include <PR/gbi.h>
+#include "globals.h"
 
 /*
  * Reviewed source unit: src/game/game_6A3D0.c
@@ -18,21 +19,9 @@ s32 func_1503D774(s32, void *);
 s32 func_1503D660(s32, s32);
 void func_10004074(void *);
 void func_1503DD1C(s32);
-extern Vtx *D_800D19A0[187];
-extern s32 *D_800C4020[];
-extern Gfx **D_800C4488[187];
-extern Gfx **D_800C48F0[187];
-extern s32 D_800C4BE0[];
 extern u8 *D_800C5338[];
-extern s32 D_800C5048[];
-extern u16 D_800C4310[];
-extern u16 D_800C57A0[];
-extern u16 D_800C4778[];
-extern u16 D_800C5628[];
-extern u16 D_800C4ED0[];
 extern void *D_800C6360[];
 extern s32 D_800C5C08[];
-extern s32 (*D_800C6070[187])[3];
 
 /* Bank-01 model header: seven relocated offset/size regions, data follows. */
 typedef struct Game6A3D0StreamHeader {
@@ -197,7 +186,6 @@ void func_1503D45C(s32 *arg0, s32 arg1) {
         } while (var_v0 != 0);
     }
 }
-extern u16 D_800C5A90[];
 
 /* Semantic role: animation_routes_relocate_event_offsets.
  * Eight-byte routes end at descriptor 999; optional event offsets at +4 are
@@ -218,8 +206,6 @@ void func_1503D484(u8 *routeRecord, s32 modelIndex) {
     }
     D_800C5A90[modelIndex] = (s16)(((s32)((u8 *)routeRecord - (u8 *)routeBase)) >> 3);
 }
-extern u8 *D_80084410[];
-extern u8 D_80098888[];
 extern struct Game83300AnimationEntry *D_800D1588[187];
 
 void func_1503D510(s32 arg0) {
@@ -323,9 +309,7 @@ s32 func_1503D774(s32 arg0, void *arg1) {
     return 0;
 }
 void *func_10003C40(s32, s32, s32, s32);
-extern s32 *D_800C4020[];
 extern void *D_800C6360[];
-extern Vtx *D_800D19A0[187];
 
 s32 func_1503D804(s32 arg0) {
     s32 count;
@@ -359,8 +343,6 @@ s32 func_1503D804(s32 arg0) {
     }
     return 0;
 }
-extern Gfx **D_800C4488[187];
-extern u16 D_800C5918[];
 
 /* Display-list layers per model; the binary keeps this loop (a1 steps by 4 to 4). */
 #define GAME6A3D0_DL_LAYERS 1
@@ -387,7 +369,6 @@ void func_1503D984(s32 model) {
     }
     D_800C5918[model] = count;
 }
-extern Vtx *D_800D19A0[187];
 
 s32 func_1503DA3C(s32 arg0, s32 arg1) {
     Vtx *temp_v0;
@@ -417,9 +398,7 @@ s32 func_1503DC3C(s32);
 s32 func_15084044(void *, s32);
 void func_1510CE60(s32, s32, s32, s32, void *);
 extern s32 D_800C5C08[];
-extern u16 D_800C4778[];
 extern u8 *D_800C5338[];
-extern u16 D_800C5628[];
 
 s32 func_1503DA9C(u8 *arg0, s32 arg1, s32 arg2, s32 arg3) {
     u8 *node;
@@ -451,7 +430,6 @@ s32 func_1503DA9C(u8 *arg0, s32 arg1, s32 arg2, s32 arg3) {
 extern s32 func_1510D0EC(s32, s32 *, s32, s32);
 extern void func_1510D7AC(s32 arg0);
 extern u8 *D_800C5338[];
-extern u16 D_800C5628[];
 
 /* Semantic role: model_load_descriptor_flat_textures.
  * Twelve-byte descriptors supply flat IDs at +4 and receive loaded bases at +0.
@@ -511,5 +489,4 @@ void func_1503DD1C(s32 arg0) {
  * unit's .rodata whose length is the matching entry of D_80098888.
  * Evidence: docs/evidence/data-layout/game_unit_data.md
  */
-extern u8 D_80098860[], D_80098874[], D_80098878[], D_8009887C[], D_80098884[];
 u8 *D_80084410[] = { D_80098860, D_80098874, D_80098878, D_8009887C, D_80098884 };

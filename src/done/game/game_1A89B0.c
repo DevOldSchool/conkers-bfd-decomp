@@ -4,21 +4,15 @@
 #endif
 #include <PR/mbi.h>
 #include "game_functions.h"
+#include "globals.h"
 
 /*
  * Reviewed source unit: src/game/game_1A89B0.c
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_sorted_record_object_groups.md
  */
 
-extern s16 D_800DD470[];
 extern void *D_800DBFF0;
-extern u8 D_8008CEB0;
-extern u8 D_80095CE1[];
-extern u8 D_800DDD1C;
-extern u32 D_8003809C;
-extern s32 D_800DD478[390];
 extern s32 D_800DDA90;
-extern u32 D_800DDD58;
 
 typedef struct {
     s16 unk0;
@@ -142,7 +136,6 @@ s32 func_1517B7F8(void *arg0, void *arg1, s32 *arg2, s32 arg3) {
     *(s16 *)((u8 *)arg1 + 4) = (s16) *(s16 *)((u8 *)arg0 + 4);
     return 0;
 }
-extern s32 D_8008CEB4;
 extern Game1A89B0Position *D_800DDD18;
 
 void func_1517B89C(s32 first, s32 last) {
@@ -206,25 +199,10 @@ typedef struct Game1A89B0CreationChoice {
 } Game1A89B0CreationChoice;
 
 extern s32 D_800DDD10[];
-extern u8 D_800BE9C0;
-extern u32 D_800DDD0C;
 extern s32 D_800DDD20;
 extern Game1A89B0Creator D_8008CEB8[];
 extern Game1A89B0CreationChoice D_8008CF00[][8];
 extern Game1A89B0TextureInfo D_80095CE0[];
-extern s32 D_800BE9E4;
-extern u8 D_800BEAC0;
-extern s16 D_800DDB80[16][2];
-extern u8 D_800DDBC0[];
-extern u8 D_800DDBD0[];
-extern u8 D_800DDBE0[];
-extern u8 D_800DDBF0[];
-extern s32 D_800DDC04;
-extern s32 D_800DDC08;
-extern u8 D_800DDC10[];
-extern u32 D_800DDC40[];
-extern u8 D_800DDC80[];
-extern s16 D_800DDC90[];
 void *func_10003C40(s32, s32, s32, s32);
 s32 func_10003C6C(s32, s32, s32, s32, s32);
 void func_100043B4(void *, s32);
@@ -540,7 +518,6 @@ void func_1517CFC4(void) {
         }
     }
 }
-extern Gfx D_8008CFA0[];
 s32 func_1517D074(Gfx *gdl, s16 arg1, s16 arg2, s16 arg3, f32 angle, s32 radius, s32 height, u8 width, u8 texHeight, s32 texture) {
     s32 count = D_800DDD58;
     s16 dx;
@@ -625,7 +602,6 @@ s32 func_1517D690(s32 arg0, s32 arg1) {
     D_800DDD58 = saved;
     return arg0;
 }
-extern s32 D_800DDD24;
 Gfx *func_1510CDB8(Gfx *, s32, s32, s32);
 
 void func_1517D7B0(Gfx **gdl, s32 arg1) {
@@ -701,7 +677,6 @@ void func_1517D7B0(Gfx **gdl, s32 arg1) {
 }
 
 void func_1517BBAC(s32, s32, s32, s32, f32, s32, s32, s32);
-extern struct127 D_800CC2D0[26];
 
 void func_1517DE5C(void) {
     s32 i;

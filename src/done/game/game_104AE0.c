@@ -4,14 +4,12 @@
 #endif
 #include <PR/mbi.h>
 #include "game_functions.h"
+#include "globals.h"
 
 /*
  * Reviewed source unit: src/game/game_104AE0.c
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_pointer_selected_segments_extended.md
  */
-
-extern s32 D_800BE9E4;
-extern u16 D_800D9910;
 
 void func_150D7630(s32 arg0) {
     if (arg0 == 0) {
@@ -19,8 +17,6 @@ void func_150D7630(s32 arg0) {
     }
 }
 s32 func_1510D0EC(s32, s32 *, s32, s32);
-extern s32 D_80090230[];
-extern s32 D_80090244[];
 
 /* This unit's .data section, 0x80088900-0x80088908 plus end-of-object padding
  * to 0x80088910 (partial: the zero block at 0x800888F0 stays outside).
@@ -53,7 +49,6 @@ void func_10010154(s32, void *, s32, s32, s32);
 u8 *func_1506C460(f32, f32, f32, f32, s32, s32, f32, f32, s32, s32, s32);
 s32 func_1508855C(s32);
 void func_150885EC(s32, s32);
-extern u8 D_800C3E78;
 
 void func_150D7790(u8 *arg0, s32 arg1) {
     s32 new_id;
@@ -130,9 +125,6 @@ void func_10010FFC(s32, s32, s32, s32, s32, void *);
 s32 func_100107F8(void *);
 f32 fabsf(f32);
 #pragma intrinsic(fabsf)
-extern s32 D_800CC268;
-extern u8 D_800C35EA[2];
-extern struct127 D_800CC2D0[26];
 
 void func_150D7928(struct127 *actor) {
     f32 turn;

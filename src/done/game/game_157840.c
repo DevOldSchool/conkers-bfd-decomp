@@ -1,6 +1,7 @@
 #include "types.h"
 #include "game_functions.h"
 #include "game_render_view.h"
+#include "globals.h"
 
 /*
  * Reviewed source unit: src/game/game_157840.c
@@ -14,9 +15,6 @@ void func_151236D0(u8 *);
 void func_1512523C(void *);
 s32 func_15125490(void *);
 void func_150495B0(f32 *, f32, f32 *, f32, f32, f32);
-extern s32 D_800BE9F0;
-extern u8 D_800C3671;
-extern u8 D_800BE616;
 f32 fabsf(f32);
 #pragma intrinsic(fabsf)
 
@@ -267,7 +265,6 @@ typedef struct Game157840Record {
 } Game157840Record;
 
 void func_100226F0(void *, s32);
-extern s32 D_80082FA0;
 /* This unit's .data section, 0x80089590-0x800895B4 plus end-of-object padding
  * to 0x800895C0 (partial: the block at 0x800895C0 stays outside).
  * camera_camera also reads D_800895B0.
@@ -280,7 +277,6 @@ Game157840Record D_80089590[] = {
     { { 0x00, 0x23, 0x00, 0x2D, 0x02, 0x12, 0x01, 0x2C } },
 };
 f32 D_800895B0 = 0.0f;
-extern s32 D_800BE9F0;
 typedef struct Game1512B730Slot {
     u8 state;
     u8 pad01[3];
@@ -462,9 +458,6 @@ void func_1512AD54(Game157840Owner *arg0) {
     arg0->unk_698 = 0;
 }
 
-extern u8 D_800BEAC0;
-extern u8 D_800C3671;
-
 void func_1512B100(void *arg0) {
     u8 *base;
     s32 state;
@@ -489,7 +482,6 @@ void func_1512B100(void *arg0) {
     }
 }
 s32 func_1512B630(void *, u8 *, s32, s32, s32, s32);
-extern DepthEncoding D_80089630[8];
 
 void func_1512B1B8(Game157840Owner *arg0, s32 arg1, s32 arg2, s32 arg3) {
     s16 radius;
@@ -564,8 +556,6 @@ void func_1512B5FC(void *arg0, s32 arg1, s32 arg2) {
     *(s32 *)((u8 *)arg0 + 8) = arg2;
     *(s32 *)((u8 *)arg0 + 4) = arg1;
 }
-extern u8 D_800DC204[];
-extern u8 D_800DC206[];
 
 s32 func_1512B630(void *arg0, u8 *arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5) {
     s16 var_v0;
@@ -593,8 +583,6 @@ s32 func_1512B630(void *arg0, u8 *arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5) 
     *(u32 *)(arg1 + 8) = 0xFFFC;
     return 0;
 }
-extern f32 D_800A367C, D_800A3680, D_800A3684;
-extern s32 D_800BE9E4;
 
 s32 func_1512B730(Game157840Owner *arg0, f32 *arg1, f32 *arg2) {
     s32 result;
@@ -714,13 +702,6 @@ void func_150495B0(f32 *, f32, f32 *, f32, f32, f32);
 void func_1510E8BC(s32, s32, f32 *, s32, s32, s32, f32, f32, f32, f32, u16, s32, f32, f32, s32);
 void func_151236D0(u8 *);
 s32 func_15044380(f32, f32, f32, void *, s32, s32);
-extern u8 D_80089120[];
-extern f32 D_800A3688;
-extern f32 D_800A368C;
-extern f32 D_800A3690;
-extern u8 D_800CBDD2;
-extern u8 D_800CBDD3;
-extern u8 D_800CBDD4;
 
 void func_1512BB10(u8 *arg0) {
     s32 savedDD3;
@@ -881,8 +862,6 @@ void func_1512C068(u8 *arg0) {
     func_1512C150(arg0);
 }
 f32 func_15048A70(f32, f32);                        /* extern */
-extern f32 D_800A3694;
-extern f32 D_800A3698;
 
 void func_1512C150(void *arg0) {
     f32 temp_fv0;

@@ -1,5 +1,6 @@
 #include "types.h"
 #include "game_functions.h"
+#include "globals.h"
 
 /*
  * Reviewed source unit: src/game/game_10B7D0.c
@@ -17,7 +18,6 @@ void func_150A2864(u32, s32);
 s32 func_150A32B4(struct178 *, s32, s32, s32);
 extern Game10B7D0Lookup8 D_80088950;
 extern Game10B7D0Lookup8 D_80088958;
-extern struct178 *D_800D3098;
 
 void func_150DE32C(s32 arg0, s32 arg1, s32 arg2) {
     void *object;
@@ -61,7 +61,6 @@ typedef struct GameDE458State {
 
 s32 func_1510D0EC(s32, s32 *, s32, s32);
 void func_1510D874(s32, s32, s32, s32, s32);
-extern s32 D_800BE9E4, D_80090204[];
 
 void func_150DE458(void *arg0) {
     GameDE458State *state = arg0;
@@ -116,7 +115,6 @@ void func_150DE458(void *arg0) {
         }
     }
 }
-extern s32 D_800BE9E4;
 
 void func_150DE6D8(void *arg0) {
     *(s16 *)((u8 *)arg0 + 0x12) = (s16) (s32) ((func_15048A40((s32) *(s32 *)((u8 *)arg0 + 0x7C) >> 3) * 10.2f) + 1130.0f);

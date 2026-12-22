@@ -1,5 +1,6 @@
 #include "types.h"
 #include "game_functions.h"
+#include "globals.h"
 
 /*
  * Reviewed source unit: src/game/game_75FC0.c
@@ -46,10 +47,6 @@ void func_15048B10(u8 *arg0, void *arg1) {
     func_150A7A48(locals.sp74, locals.sp134, locals.sp34);
     func_150A7A48(locals.sp34, locals.sp174, arg1);
 }
-extern f32 D_80099020[6];
-extern f32 D_80099038[5];
-extern f32 D_8009904C[4];
-extern f32 D_8009905C[4];
 /*
  * This unit's .data from 0x80085FD0 to 0x80085FF0: the constants of func_15048C30's
  * arcsine: +-1, +-pi/4, +-pi/2 and the sqrt(3)/2 range split.
@@ -138,8 +135,6 @@ void func_15048F90(void *arg0, void *arg1, void *arg2) {
     *(f32 *)((u8 *)arg2 + 4) = (f32) (*(f32 *)((u8 *)arg1 + 4) - *(f32 *)((u8 *)arg0 + 4));
     *(f32 *)((u8 *)arg2 + 8) = (f32) (*(f32 *)((u8 *)arg1 + 8) - *(f32 *)((u8 *)arg0 + 8));
 }
-extern f32 D_80099070;
-extern f32 D_80099074;
 
 
 f32 func_15048FC8(f32 *arg0) {

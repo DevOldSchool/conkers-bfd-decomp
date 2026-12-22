@@ -1,6 +1,7 @@
 #include "types.h"
 #include "game_functions.h"
 #include "game_view.h"
+#include "globals.h"
 
 /*
  * Reviewed source unit: src/game/game_10C170.c
@@ -71,13 +72,6 @@ void func_151A6F00(s16 *, u8, u8, s32);
 void func_151D5334(void *, f32, f32, f32, u8, u8, s32);
 void func_151D5514(f32 *, u8, s32);
 f32 func_150ADA68(void);
-extern s32 D_80082FA4;
-extern Vec3f D_800A5480;
-extern Vec3f D_800A0D60[15];
-extern f32 D_800A0E14[15];
-extern f32 D_800A0E50[15];
-extern f32 D_800A0E8C[15];
-extern f32 D_800A0EC8[15];
 /* This unit's complete .data section, 0x80088960-0x80088978 plus end-of-object
  * padding to 0x80088980: base and range tables indexed by D_800A0EC8 (0-2).
  * Evidence: docs/evidence/data-layout/game_unit_data.md

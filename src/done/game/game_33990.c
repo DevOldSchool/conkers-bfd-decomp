@@ -1,6 +1,7 @@
 #include "types.h"
 #include "PR/os_message.h"
 #include "game_functions.h"
+#include "globals.h"
 
 /*
  * Reviewed source unit: src/game/game_33990.c
@@ -8,12 +9,6 @@
  */
 
 extern void func_15017790(void);
-extern s8 D_800BE3DF;
-extern s32 D_800BE3E8;
-extern u64 D_800C3A60[69];
-extern s32 D_800C3A64;
-extern s32 D_800C3A68[];
-extern s8 D_800D2E45;
 
 void func_150064E0(void) {
     s32 index;
@@ -31,7 +26,6 @@ void func_150064E0(void) {
 }
 void func_10024F10(void);
 s32 func_151DD4E0(OSMesgQueue *, u8, u8 *);
-extern u8 D_8002AC5C;
 typedef struct Game33990SaveBlock {
     u16 checksum;
     u8 data[0x7E];
@@ -39,7 +33,6 @@ typedef struct Game33990SaveBlock {
 
 extern Game33990SaveBlock D_800BE358;
 s8 D_800BE3D8[4];
-extern OSMesgQueue D_800BE900;
 typedef struct Game33990Record {
     u32 time;
     s32 score;
@@ -60,20 +53,11 @@ typedef struct Game33990EepromBlock {
 s32 func_151DCEF0(OSMesgQueue *, u8, u8 *, s32);
 s32 func_1502B5C8(u32 *, s32, ...);
 s32 func_150859AC(s16, s16);
-extern u8 *D_800BE3F0;
-extern s32 D_800BE3E4;
-extern u8 D_800BE3E0;
-extern u8 *D_800D2E4C;
-extern u8 D_800D2E60[9];
 
 void func_10022D10(void *, s32);
 void func_10023D20(void *, s32);
 void func_15085710(s16, s16, s32);
 void func_151DD3A0(OSMesgQueue *, s32, s16 *, s32);
-extern s16 D_800BE3DC;
-extern u8 D_800BE3DE;
-extern u8 D_80082BC0;
-extern u8 D_800D2E68;
 
 void func_15006590(s32 arg0) {
     u64 bit;
@@ -342,7 +326,6 @@ typedef struct Game33990Slot {
     s8 f8;
     s8 f9;
 } Game33990Slot;
-extern u8 D_800BE2F0[];
 extern Game33990Slot *D_80082BBC;
 void func_15007168(void) {
     s32 i;
@@ -380,7 +363,6 @@ void func_15007168(void) {
 }
 void func_15007168(void);
 void func_151DD3A0(OSMesgQueue *, s32, s16 *, s32);
-extern OSMesgQueue D_800BE900;
 
 void func_1500727C(void) {
     s32 i;
@@ -398,9 +380,6 @@ void func_1500727C(void) {
     }
 }
 s32 func_151DCEF0(OSMesgQueue *, u8, u8 *, s32);
-extern u8 D_8002AC5C;
-extern u8 D_800BE2F0[];
-extern OSMesgQueue D_800BE900;
 
 void func_15007360(void) {
     s32 i;
@@ -418,8 +397,6 @@ void func_15007360(void) {
         result = func_151DCEF0(&D_800BE900, 0x44, D_800BE2F0, 0x70);
     }
 }
-extern s8 D_800E0BE0[];
-extern s8 D_8008FE30;
 void func_151DD9E4(void);
 void func_151E7EF8(void);
 
@@ -472,8 +449,6 @@ void func_15007558(void) {
 void func_15007644(void) {
 
 }
-extern s8 D_80082BB4;
-extern s8 D_800BE3EC;
 
 void func_1500764C(void) {
     D_80082BB4 = 6;
@@ -492,7 +467,6 @@ void func_150076A0(void) {
     D_800BE3EC = 0;
 }
 void func_150064E0(void);
-extern u8 D_800BE616;
 
 void func_150076BC(s32 arg0) {
     if (arg0 < 0) {
@@ -515,11 +489,6 @@ void func_15007750(s32 arg0) {
         D_800BE3EC = arg0;
     }
 }
-extern s16 D_800BE3DC;
-extern u8 D_800BE3DE;
-extern u8 D_80082BC0;
-extern u8 D_800D2E60[9];
-extern u8 *D_800D2E4C;
 
 void func_15007778(void) {
     s32 i;

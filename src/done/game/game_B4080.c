@@ -2,6 +2,7 @@
 #include "game_functions.h"
 #include "game_render_view.h"
 #include "game_path.h"
+#include "globals.h"
 
 /*
  * Reviewed source unit: src/game/game_B4080.c
@@ -104,7 +105,6 @@ struct178 *func_15086C70(s32 arg0) {
     temp_v1 = *(s16 *)((u8 *)temp_v0 + 4);
     return func_150A3194(3, 0xB, *(s16 *)((u8 *)temp_v0 + 0), *(s16 *)((u8 *)temp_v0 + 2), temp_v1);
 }
-extern s16 D_80087290;
 
 s32 func_15086CBC(s32 arg0, f32 *arg1, f32 *arg2, f32 *arg3) {
     s32 temp_v1;
@@ -217,8 +217,6 @@ s32 func_15086D48(s32);
 u8 func_150888A8(u8, u8, s8);
 void func_15088824(void *);
 s32 func_10003C40(s32, s32, s32, s32);
-extern s32 D_800D2394;
-extern s8 D_800D23A8, D_800D2398, D_800D2399, D_800D239A, D_8008FD90;
 
 void func_150870D0(s32 arg0, s32 arg1, s32 arg2) {
     u8 *base;
@@ -325,16 +323,6 @@ f32 func_15047C00(f32);
 f32 func_15047D60(f32);
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
-extern s8 D_800D2390;
-extern s8 D_800D2398;
-extern s8 D_800D23A9;
-extern f32 D_800D239C;
-extern f32 D_800D23A0;
-extern f32 D_800D23A4;
-extern f32 D_800CC310;
-extern u16 D_800D18A0;
-extern s32 D_800BE9E4;
-extern struct127 D_800CC2D0[26];
 
 void func_15087350(s32 arg0, s32 arg1, f32 arg2) {
     f32 startX;
@@ -542,9 +530,6 @@ void func_15087350(s32 arg0, s32 arg1, f32 arg2) {
 }
 void func_150891E8(void *, void *);
 void func_150896EC(void *, void *, s32);
-extern s8 D_800D2398;
-extern s8 D_800D23A9;
-extern struct127 D_800CC2D0[26];
 
 void func_15087CC0(void) {
     s32 var_s0;
@@ -611,7 +596,6 @@ void func_15087E54(s32 arg0, u8 *arg1) {
     }
 }
 /* Call context: func_1505A630: unique active declaration in the allowed source */
-extern s8 D_800D23A8;
 
 void func_15087EF0(s32 arg0, u8 *arg1) {
     union { u8 *entry; s32 angle; } value;
@@ -655,10 +639,6 @@ void func_15087FEC(s32 arg0, s32 arg1) {
     }
 }
 s32 func_1507BB28(s32, s32);
-extern struct127 D_800CC2D0[26];
-extern u8 D_800C3E78;
-extern struct127 *D_800D154C;
-extern u16 D_800D18A0;
 
 s32 func_1508802C(u8 *arg0, u8 *arg1, s32 arg2) {
     void *object;
@@ -681,7 +661,6 @@ s32 func_1508802C(u8 *arg0, u8 *arg1, s32 arg2) {
     *(s8 *)(arg0 + 0x30) = 2;
     return 0;
 }
-extern s8 D_800D239A;
 
 s32 func_150880F8(s32 arg0, s32 arg1) {
     u8 *entry;
@@ -749,7 +728,6 @@ s8 func_150882B0(s32 arg0) {
     entry = (u8 *)&D_800872A0[arg0];
     return *(s8 *)(entry + 0x27);
 }
-extern s8 D_800D2398;
 
 s32 func_150882E4(s32 arg0, s32 arg1) {
     s32 var_a0;
@@ -781,8 +759,6 @@ s32 func_150882E4(s32 arg0, s32 arg1) {
     }
     return 0x10;
 }
-
-extern f32 D_8009DA00;
 
 void *func_150883B0(s32 arg0, s32 arg1, f32 *arg2, s32 *arg3) {
     GameB4080SearchEntry *entry;
@@ -837,8 +813,6 @@ void *func_150883B0(s32 arg0, s32 arg1, f32 *arg2, s32 *arg3) {
     }
     return winner;
 }
-extern struct127 D_800CC2D0[26];
-extern s8 D_800D2399;
 
 s32 func_1508855C(s32 arg0) {
     s32 index;
@@ -873,7 +847,6 @@ void func_150885EC(s32 arg0, s32 arg1) {
     }
 }
 void func_15088824(void *);
-extern s32 D_800D2394;
 
 /* Keep slot addresses inline: a named offset local changes IDO stack layout. */
 s32 func_1508868C(u8 *arg0) {
@@ -903,7 +876,6 @@ s32 func_1508868C(u8 *arg0) {
     return -1;
 }
 s32 func_1508855C(s32);                             /* extern */
-extern s32 D_800D2394;
 
 void func_15088780(s32 arg0) {
     s32 temp_v0;
@@ -998,11 +970,6 @@ typedef struct GameB4080ProgressEntry {
     s8 computer;
     s8 actor;
 } GameB4080ProgressEntry;
-
-extern u8 D_800BE616;
-extern s8 D_800D2390, D_800E0BE7;
-extern s16 D_800E0C10[];
-extern s32 D_800E0C18[];
 
 s32 func_15088A08(void *arg0, f32 arg1) {
     GameB4080ProgressEntry *entry = arg0;
@@ -1113,7 +1080,6 @@ void func_15088F30(GameB4080SearchEntry *, f32 *, f32 *, f32 *);
 f32 func_150497E0(f32 *, s32, f32);
 f32 func_150498A4(f32 *, s32, f32, f32 *);
 f32 func_15144BC8(f32);
-extern f32 D_8009DA04;
 
 void func_15088D58(struct127 *arg0) {
     GameB4080SearchEntry *entry;
@@ -1275,9 +1241,6 @@ u8 func_1508907C(u8, u8, u8, u8);
 f32 func_15047C00(f32);
 f32 func_15047D60(f32);
 void func_1512D560(void *, s32, void *);
-extern f32 D_8009DA0C;
-extern f32 D_8009DA10;
-extern s32 D_800BE9E4;
 
 typedef struct {
     u8 pad0[0x19C];
@@ -1286,9 +1249,6 @@ typedef struct {
     f32 field_1A4;
     f32 field_1A8;
 } GameB4080RailModel;
-
-extern f32 D_8009DA08;
-extern u16 D_8008FDBC;
 
 void func_150891E8(void *arg0, void *arg1) {
     s32 i;
@@ -1592,8 +1552,6 @@ void func_15089BB0(void) {
 }
 void *func_1509B570(s32);
 void func_1508BC20(void);
-extern s8 D_800E0BD0;
-extern s32 D_800D2E48;
 
 s32 func_15089BC0(void) {
     f32 *scales;
@@ -1838,8 +1796,6 @@ void func_1508EC5C(s32, s32);
 void func_1508B3F8(void);
 s32 func_1508CAD8(s32, s32, s32, s32, s32, s32);
 f32 func_150ADA68(void);
-extern u8 D_800E0BB8[];
-extern s32 D_80082FA0;
 s32 func_1508A6FC(void) {
     s32 i;
     s32 bit;
@@ -2071,7 +2027,6 @@ s32 func_1508A6FC(void) {
     }
     return result;
 }
-extern s8 D_8008FD90;
 extern s32 D_8008FDD4;
 
 s16 func_1508B194(s32 arg0) {
@@ -2083,7 +2038,6 @@ s16 func_1508B194(s32 arg0) {
     offset = arg0 * 0xC;
     return *(s16 *)((u8 *)(D_8008FDD4 + offset) + 0x70);
 }
-extern s8 D_8008FD90;
 extern s32 D_8008FDD4;
 
 void func_1508B1D4(s32 arg0) {
@@ -2144,7 +2098,6 @@ void func_1508B2A8(u8 arg0, GameB4080FloodState *state) {
         }
     }
 }
-extern s8 D_8008FD8C;
 s32 func_15085DF8(f32 x, f32 y, f32 z, s8 room, s8 group);
 void func_100226F0(void *, s32);
 
@@ -2323,7 +2276,6 @@ s32 func_1508B9BC(void) {
 }
 
 f32 func_150ADA68(void);
-extern s8 D_8008FD8C;
 
 void func_1508BC20(void) {
     s32 row;
@@ -2662,10 +2614,7 @@ s32 func_1508C5B8(s32 arg0, s32 arg1) {
     D_800D23B0->unk_1700[1] = b;
     return D_800D23B0->unk_16C0[arg0];
 }
-extern s8 D_8008FD8C;
-extern u16 D_800D18A0;
 extern GameB4080Table *D_800D23B0;
-extern struct127 D_800CC2D0[26];
 
 s32 func_1508C9CC(void) {
     s8 current;
@@ -2696,7 +2645,6 @@ s32 func_1508C9CC(void) {
     *(s8 *)((u8 *)D_800D23B0 + 0x1702) = current;
     return found;
 }
-extern s8 D_8008FD90;
 
 s8 func_1508CA88(void) {
     (*(s8 *)((u8 *)D_800D23B0 + 0x1703))++;
@@ -2758,8 +2706,6 @@ f32 func_15047D60(f32);
 void func_15048758(f32 *);
 void func_150DA5EC(struct127 *, f32);
 f32 func_15144BC8(f32);
-extern s32 D_800BE9AC;
-extern s8 D_800E0BD0;
 
 s32 func_1508CAD8(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5) {
     GameB4080CameraTarget *target;
@@ -3062,8 +3008,6 @@ typedef struct GameB4080TargetState {
 
 void func_1508EB90(s32, s32, s32);
 f32 func_150ADA68(void);
-extern f32 D_8009DA8C;
-extern s8 D_800E0BD0;
 
 // RULE-EXCEPTION: falling off the end, s32 matches the game_CB3D0.c caller prototype and the reference leaves $v0 unset after 0x1508D9AC; return 0 at the end scores 610
 s32 func_1508D850(s32 arg0) {
@@ -3214,7 +3158,6 @@ void func_15080620(s32, s32, s32, s32);
 s32 func_15083568(struct127 *, s32, f32, s32);
 s32 func_1508E780(s32);
 void func_151027E8(struct127 *);
-extern s32 D_800BE9E4;
 
 /* Per-frame multiplayer update: refreshes each player's carried-item effects, then
  * the item markers' delay, respawn and pickup timers. */
@@ -3605,10 +3548,6 @@ s32 func_1508E780(s32 arg0) {
         }
     }
 }
-extern u8 D_800D18A4[4];
-extern u16 D_800D18A2;
-extern s32 D_800BE9F0;
-extern s8 D_8008FD94;
 void func_15085710(s16, s16, s32);
 void func_15062800(struct127 *, struct127 *);
 
@@ -3685,7 +3624,6 @@ s32 func_1508E89C(s32 arg0, s32 arg1) {
     }
     return 0;
 }
-extern u8 D_800CC40F;
 s32 func_1509BFB0(s32, s32, s32, ...);
 
 void func_1508EB90(s32 arg0, s32 arg1, s32 arg2) {
@@ -3706,7 +3644,6 @@ void func_1508EC5C(s32 arg0, s32 arg1) {
     temp_v0 = (&D_800CC40F)[arg0 * 0x32C];
     func_1509BFB0(1, temp_v0 | 0x2000, 0x61, arg1);
 }
-extern void *D_800D23C0;
 
 typedef struct GameB4080Group {
     u16 unk0;
@@ -3736,7 +3673,6 @@ s32 func_1508ECC0(u16 arg0, u16 arg1, u16 arg2) {
     }
     return -1;
 }
-extern void *D_800D23C0;
 
 void func_1508EDBC(u32 arg0) {
     s32 temp_v0;

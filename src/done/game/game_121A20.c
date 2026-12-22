@@ -1,5 +1,6 @@
 #include "types.h"
 #include "game_functions.h"
+#include "globals.h"
 
 /*
  * Reviewed source unit: src/game/game_121A20.c
@@ -132,7 +133,6 @@ void func_150F4570(Vec3f *arg0, Vec3f *arg1, u8 arg2,
 }
 /* Call context: func_1514373C: unique active project prototype */
 void func_1514373C(f32, f32, f32 *, f32 *);
-extern f32 D_800BE9A4;
 
 s32 func_150F48D0(Game121A20Actor *arg0) {
     Game121A20Motion *motion = &arg0->motion;
@@ -164,7 +164,6 @@ s32 func_150F48D0(Game121A20Actor *arg0) {
 s32 func_15144B34(s32);
 void func_1000F9D4(s32, s32, s32, s32);
 s32 func_10010F88(s32, u16, s32, s32, s32, s32, s32, s32, s32, s32);
-extern f64 D_800A1A88, D_800A1A90;
 
 s32 func_150F4A38(Game121A20Actor *arg0) {
     Game121A20Motion *nested = &arg0->motion;
@@ -253,10 +252,6 @@ typedef struct GameF4DECChoices {
 } GameF4DECChoices;
 
 void func_150F4570(Vec3f *, Vec3f *, u8, f32, f32, f32, u8, s32, u8, s32);
-extern u8 D_800A19F0[];
-extern f32 D_800A19F8[];
-extern u8 D_800A1A04[];
-extern f32 D_800A1A24[];
 
 /* This unit's .data section, 0x80088B20-0x80088B3C plus end-of-object padding
  * to 0x80088B40 (partial: the start is the nearest boundary). game_127060 also

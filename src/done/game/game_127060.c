@@ -1,5 +1,6 @@
 #include "types.h"
 #include "game_functions.h"
+#include "globals.h"
 
 /*
  * Reviewed source unit: src/game/game_127060.c
@@ -33,11 +34,8 @@ typedef struct Game127060Event {
 } Game127060Event;
 void *func_151D8868(void *, s32, u8, s32);
 struct225 *func_15160A58(struct127 *arg0, u8 arg1, void *arg2, u8 arg3, s16 arg4, s32 arg5, s32 arg6, s32 arg7, s32 arg8, s32 arg9, s32 argA, s8 argB, s32 argC, u8 argD, u8 argE, s32 argF);
-extern u8 D_800A1CC0[];
 void *func_1513D2F0(void *, void *, u8, u8, u8, u8, u8, s32, s32, s32, u8, s32);
 s32 func_151407D0(void *, u32, void *, u8, u8, u8, u8, s8, u8, s32);
-extern u8 D_800A4AA0[];
-extern Vec3f D_800A5480;
 
 typedef struct Game127060BurstData {
     void *owner;
@@ -347,7 +345,6 @@ typedef struct {
 } Game127060Effect;
 
 void func_15145EA4(f32 **, f32 **, s32, s32);
-extern Vec3f D_800A1CCC, D_800A1CD8, D_800A1CE4, D_800A1CF0;
 
 void func_150FA1B8(Game127060Effect *effect) {
     Game127060Owner *owner;
@@ -507,7 +504,6 @@ typedef struct {
     u8 pad0[0xA8];
     Game127060DropExtra extra;
 } Game127060DropObject;
-extern Vec3f D_800A1CFC[];
 void func_15143134(f32 *, f32 *, s32);
 void func_1504715C(void *, void *);
 void func_15153F18(s16 *, void *, void *, u8, s32);
@@ -640,7 +636,6 @@ void func_150FA520(Game127060Owner *arg0, u8 arg1, u8 arg2, s32 arg3) {
  * Evidence: docs/evidence/data-layout/game_unit_data.md
  */
 u8 D_80088B60 = 0;
-extern struct178 *D_800D3098;
 
 void func_150FAA40(u8 arg0, s32 arg1) {
     struct { struct178 *first; struct178 *second; f32 value; } packet;
@@ -687,7 +682,6 @@ typedef struct Game127060Emitter {
 extern GameF4DECChoices D_80088B20[];
 
 #define RAND_RANGE(min, range) (func_150ADA68() * (range) + (min))
-extern f32 D_800BE9A4;
 
 void func_150FAAEC(Game127060Emitter *arg0) {
     GameF4DECChoices *choices;
@@ -719,7 +713,6 @@ void func_150FACE4(void *arg0, s32 arg1, u8 arg2) {
         func_1516972C(arg0);
     }
 }
-extern struct178 *D_800D3098;
 
 void func_150FAD28(void) {
     func_1515F170(8, 0);

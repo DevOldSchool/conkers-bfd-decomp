@@ -3,6 +3,7 @@
 #define F3DEX_GBI_2
 #endif
 #include <PR/mbi.h>
+#include "globals.h"
 
 /*
  * Reviewed source unit: src/game/game_C2350.c
@@ -11,10 +12,7 @@
 
 void func_150A7A48(void *, void *, void *);
 void func_151EFEB8(void *, s32);
-extern u8 D_800BE9C0;
 extern s32 D_800BE628;
-extern u8 *D_800DC2A0[];
-extern u8 D_800D2CA8[];
 
 void func_15094EA0(s32 arg0) {
     u8 sp58[0x40];
@@ -24,8 +22,6 @@ void func_15094EA0(s32 arg0) {
     func_151EFEB8(sp18, (s32)((u8 *)D_800BE628 + (arg0 * 0x180) + (D_800BE9C0 << 6) + 0x100));
     func_150A7A48(sp58, sp18, D_800D2CA8 + arg0 * 0x40);
 }
-extern Gfx D_800873D0[];
-extern u32 D_800D2CA0;
 
 typedef struct GameC2350Command {
     u32 w0;
@@ -103,16 +99,8 @@ void func_15095060(GameC2350Input *arg0, s32 arg1, GameC2350Owner *arg2) {
     D_800D2C90.field_9 = arg0->field_B;
     D_800D2C90.field_A = arg0->field_4;
 }
-#define _SHIFTL(v, s, w) ((u32)(((u32)(v) & ((0x01 << (w)) - 1)) << (s)))
-#undef MIN
-#define MIN(a, b) (((a) < (b)) ? (a) : (b))
 /* Call context: func_1510D0EC: unique active project prototype */
 s32 func_1510D0EC(s32, s32 *, s32, s32);
-extern u8 D_8009DEB0[];
-extern u8 D_8009DEB4[];
-extern u8 D_8009DEB8[];
-extern u8 D_8009DEBC[];
-extern u32 D_800D2C9C;
 
 s32 func_150950D4(Gfx *arg0, GameC2350Output *arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6, s32 arg7, s32 arg8, s32 arg9) {
     s32 width;
@@ -186,8 +174,6 @@ s32 func_150950D4(Gfx *arg0, GameC2350Output *arg1, s32 arg2, s32 arg3, s32 arg4
     return (s32)arg0;
 }
 void func_150A7A00(void *, f32, f32, f32, f32 *, f32 *, f32 *, f32 *);
-extern s32 D_80082FA4;
-extern f32 D_800D9B20;
 
 s32 func_1509563C(f32 arg0, f32 arg1, f32 arg2, f32 *arg3, f32 *arg4,
                   f32 *arg5, f32 *arg6, f32 arg7) {
@@ -227,7 +213,6 @@ typedef struct GameC2350Record {
     u8 matrices[2][0x40];
 } GameC2350Record;
 
-#define _SHIFTL(v, s, w) ((u32)(((u32)(v) & ((0x01 << (w)) - 1)) << (s)))
 GameC2350Command *func_15095760(GameC2350Command *arg0, s16 *input) {
     f32 sp44;
     f32 sp40;
@@ -276,17 +261,7 @@ s32 func_15095A90(s32 arg0, void *arg1, f32 arg2, f32 arg3, f32 arg4, s32 arg5, 
     }
     return arg0;
 }
-extern f32 D_800380A0;
-extern f32 D_800380A4;
-extern s32 D_80082FA4;
 extern s32 D_800BE628;
-extern f32 D_800D2C70;
-extern f32 D_800D2C74;
-extern f32 D_800D2C78;
-extern f32 D_800D2C7C;
-extern f32 D_800D2C80;
-extern f32 D_800D2C84;
-extern f32 D_800D2C88;
 
 void func_15095B08(void *arg0, f32 arg1, f32 arg2, f32 arg3, s32 arg4, s32 *arg5) {
     f32 scaleX;
@@ -335,11 +310,6 @@ void func_15095B08(void *arg0, f32 arg1, f32 arg2, f32 arg3, s32 arg4, s32 *arg5
 void func_15095D0C(s32 arg0, void *arg1) {
     func_15095D34((Gfx *)arg0, arg1, 0, 0, 0);
 }
-extern u8 D_800D2DA8;
-extern u8 D_800D2DA9;
-extern u8 D_800D2DAA;
-extern u8 D_800D2DAB;
-extern u8 D_800BE9A0;
 
 s32 func_15095D34(Gfx *arg0, GameC2350Owner *arg1, s32 arg2, s32 arg3, s32 arg4) {
     f32 x;
@@ -542,7 +512,6 @@ Gfx *func_1509629C(Gfx *gdl, GameC2350Input *arg1, f32 scaleX, f32 scaleY, f32 x
     }
     return gdl;
 }
-extern Gfx D_80087408[];
 
 GameC2350Command *func_15096934(GameC2350Command *arg0) {
     { GameC2350Command *command = arg0++; command->w0 = 0xDE000000; command->w1 = (u32)D_80087408; }

@@ -4,6 +4,7 @@
 #endif
 #include <PR/mbi.h>
 #include "game_functions.h"
+#include "globals.h"
 
 /*
  * Reviewed source unit: src/game/game_1944C0.c
@@ -67,7 +68,6 @@ loop:
         goto loop;
     }
 }
-extern void (*D_8008CB64[])(void);
 
 void func_1516706C(void) {
     void (**var_s0)(void);
@@ -96,7 +96,6 @@ typedef struct Game1944C0CallbackEntry {
 } Game1944C0CallbackEntry;
 
 extern struct Game1944C0Node *D_800DCE50[][104];
-extern s8 D_800DD190;
 extern struct Game1944C0Node *D_800DD198[];
 
 void func_151670C0(void) {
@@ -153,11 +152,7 @@ typedef struct Game1944C0UpdateEntry {
 
 f32 func_15047D60(f32);
 f32 func_15047C00(f32);
-extern s32 D_80082FA0;
 extern void *D_800DBFF0;
-extern f32 D_800DD1D0[2];
-extern f32 D_800DD1D8[];
-extern f32 D_800DD1E8[];
 
 void func_15167310(void) {
     struct Game1944C0Node *node;
@@ -209,22 +204,7 @@ typedef struct Game74F8Entry {
     u8 pad31[3];
 } Game74F8Entry;
 void func_15168F84(s32, s32 *, s32 *);
-extern s32 D_8003C8E0;
 extern Mtx D_80089470;
-extern u8 D_800BE9C0;
-extern Gfx *D_800BE9C8[2];
-extern s32 D_800BEBA4;
-extern u8 D_800D2DAB;
-extern u32 D_800DD1B0;
-extern s32 D_800DD1B4, D_800DD1B8;
-extern s16 D_800DD1BC, D_800DD1BE;
-extern s16 D_800DD1C0, D_800DD1C2, D_800DD1C4, D_800DD1C6;
-extern s16 D_800DD1C8, D_800DD1CA, D_800DD1CC, D_800DD1CE;
-extern s16 D_800DD1F8;
-extern s32 D_800DD1FC, D_800DD200;
-extern s16 D_800DD204, D_800DD206;
-extern s32 D_800DD208, D_800DD20C, D_800DD210, D_800DD214, D_800DD218, D_800DD21C;
-extern s32 D_800DD220, D_800DD224;
 struct GameC2350Input;
 extern struct GameC2350Input *D_800DD228;
 
@@ -482,7 +462,6 @@ typedef struct Game1944C0EffectData {
 s32 func_15142E24(s32, Game1944C0EffectData *, s32, s32, s32, s32, s32, u8, s32, u8 *, s32);
 void *func_15142FBC(void *, s32, s32, u8 *);
 void *func_15095760(void *, s16 *);
-extern s32 D_800A4AC8[28][2];
 
 void func_15167C58(s32 arg0, Game1944C0RenderInput *arg1, s32 arg2) {
     void *object;
@@ -533,8 +512,6 @@ void *func_15167D84(void *arg0, s32 arg1, s32 arg2, s8 arg3, u8 arg4, s32 arg5) 
     ((s8 *)v0)[0x48] = arg3;
     return v0;
 }
-extern void (*D_8008C9C8[22])(void);
-extern s32 D_800BE9E4;
 
 typedef struct Game1944C0MovingEffect {
     u8 pad00[0x10];
@@ -660,9 +637,6 @@ void func_15167E0C(Game1944C0MovingEffect *arg0) {
     }
 }
 extern void *D_800DBFF0;
-extern u32 D_800D2C9C;
-extern u8 D_800907FC[];
-extern u8 D_8009053C[];
 void *func_1513F4E4(void *, u8, u8 *);
 void *func_15142B7C(void *, s32, s32);
 void *func_15142C10(void *, s32, s32, s32, s32, u8 *);
@@ -951,9 +925,7 @@ typedef struct Game168870State {
     s8 callback;
 } Game168870State;
 
-extern void (*D_8008C9C8[22])(void);
 extern u8 *D_8008CA4C[];
-extern s32 D_800BE9E4;
 
 void func_15168870(Game168870State *arg0) {
     s32 speed;
@@ -1181,8 +1153,6 @@ typedef struct Game1944C0RenderState {
     u8 kind, mode;
 } Game1944C0RenderState;
 void func_15043D90(s32, f32, f32, f32, f32, f32, f32, f32, f32, f32);
-extern s16 D_800DD1C0, D_800DD1C2, D_800DD1C4, D_800DD1C6;
-extern u8 D_800BE9C0;
 
 void *func_15168C4C(Game1944C0Command *arg0, Game1944C0RenderState *arg1, s32 arg2) {
     Game1944C0Command *result;
@@ -1407,7 +1377,6 @@ void func_1516962C(s32 arg0, void *arg1, u8 arg2) {
     descriptor.kind = *(u8 *)((u8 *)arg1 + 0x3B);
     func_1516944C(arg0, (s8 *) &descriptor, arg2);
 }
-extern u8 D_800D2DAB;
 
 s32 func_15169668(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     D_800D2DAB = 1;
@@ -1419,7 +1388,6 @@ void func_1516968C(void *arg0, u8 *arg1, u8 arg2) {
         func_1516972C(arg0);
     }
 }
-extern s8 D_800DD190;
 extern Game1944C0Node *D_800DD198[];
 void func_151696DC(struct102 *arg0) {
     s32 i;
@@ -1523,25 +1491,49 @@ Gfx *func_151720C4(Gfx *, struct Game19F150Object *, s32);
 Gfx *func_151A7D6C(Gfx *, struct Game1D4E00Bolt *, s16);
 Gfx *func_151AD92C(Gfx *, struct Game1D9F10Line *, s32);
 Gfx *func_151B32C8(Gfx *, struct HoltenRopeEffect *, s16);
-extern Gfx D_800873D0[], D_80087408[], D_80088768[], D_80088790[], D_80088828[], D_80088848[],
-       D_800889E0[], D_80088BE0[], D_80088C00[], D_800890C0[], D_80089700[], D_80089730[],
-       D_80089BC0[], D_80089C08[], D_80089EB8[], D_80089ED8[], D_8008A1D0[], D_8008A1F0[],
-       D_8008A470[], D_8008A498[], D_8008AC70[], D_8008AC98[], D_8008AD30[], D_8008AD40[],
-       D_8008AD60[], D_8008AD80[], D_8008ADD0[], D_8008ADF0[], D_8008B050[], D_8008B068[],
-       D_8008B3A0[], D_8008B440[], D_8008CB70[], D_8008CB90[], D_8008CC30[], D_8008CC58[],
-       D_8008CE20[], D_8008CE40[], D_8008D4F0[], D_8008D520[], D_8008F910[], D_8008F930[],
-       D_8008FB18[], D_8008FB40[];
-extern u8 D_80090388[], D_800903C8[], D_800903D4[], D_80090420[], D_8009042C[], D_80090438[],
-       D_80090444[], D_80090450[], D_8009045C[], D_80090468[], D_80090474[], D_80090494[],
-       D_800904B4[], D_800904C0[], D_800904CC[], D_800904D8[], D_800904E4[], D_800904F0[],
-       D_800904FC[], D_80090508[], D_80090514[], D_80090520[], D_8009052C[], D_8009053C[],
-       D_800905A8[], D_800905B4[], D_800905C0[], D_800905CC[], D_800905D8[], D_800905E4[],
-       D_800905F0[], D_80090600[], D_80090634[], D_80090660[], D_8009066C[], D_80090678[],
-       D_80090684[], D_80090690[], D_800906C4[], D_800906F8[], D_80090704[], D_80090710[],
-       D_80090730[], D_8009075C[], D_8009077C[], D_8009078C[], D_80090798[], D_800907EC[],
-       D_800907FC[], D_8009080C[], D_80091834[], D_8009184C[], D_80091858[], D_80091864[],
-       D_80091870[], D_8009187C[], D_80091888[], D_80091894[], D_800918A0[], D_800918AC[],
-       D_800918B8[], D_800918C4[], D_800918D0[];
+extern Gfx D_80088768[];
+extern Gfx D_80088790[];
+extern Gfx D_80088828[];
+extern Gfx D_80088848[];
+extern Gfx D_800889E0[];
+extern Gfx D_80088BE0[];
+extern Gfx D_80088C00[];
+extern Gfx D_800890C0[];
+extern Gfx D_80089700[];
+extern Gfx D_80089730[];
+extern Gfx D_80089BC0[];
+extern Gfx D_80089C08[];
+extern Gfx D_80089EB8[];
+extern Gfx D_80089ED8[];
+extern Gfx D_8008A1D0[];
+extern Gfx D_8008A1F0[];
+extern Gfx D_8008A470[];
+extern Gfx D_8008A498[];
+extern Gfx D_8008AC70[];
+extern Gfx D_8008AC98[];
+extern Gfx D_8008AD30[];
+extern Gfx D_8008AD40[];
+extern Gfx D_8008AD60[];
+extern Gfx D_8008AD80[];
+extern Gfx D_8008ADD0[];
+extern Gfx D_8008ADF0[];
+extern Gfx D_8008B050[];
+extern Gfx D_8008B068[];
+extern Gfx D_8008B3A0[];
+extern Gfx D_8008B440[];
+extern Gfx D_8008CB70[];
+extern Gfx D_8008CB90[];
+extern Gfx D_8008CC30[];
+extern Gfx D_8008CC58[];
+extern Gfx D_8008CE20[];
+extern Gfx D_8008CE40[];
+extern Gfx D_8008D4F0[];
+extern Gfx D_8008D520[];
+extern Gfx D_8008F910[];
+extern Gfx D_8008F930[];
+extern Gfx D_8008FB18[];
+extern Gfx D_8008FB40[];
+extern u8 D_800903D4[];
 
 Gfx D_8008B480[] = {
     gsSPTexture(0xFFFF, 0xFFFF, 0, G_TX_RENDERTILE, G_ON),

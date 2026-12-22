@@ -1,6 +1,7 @@
 #include "types.h"
 #include "game_functions.h"
 #include "game_render_view.h"
+#include "globals.h"
 
 /*
  * Reviewed source unit: src/game/game_AEB40.c
@@ -69,10 +70,7 @@ void func_100226F0(void *, s32);
 s32 func_150AC9C0(f32, f32, f32, f32, f32, f32, void *, s16 *, f32 *, f32 *, f32 *, f32 *, s32 *, void *, f32);
 s32 func_1508114C(struct127 *, void *, void *, void *, void *, void *, f32 *, s32 *, s32 *, s32 *, void *);
 s32 func_15081C20(void *arg0, void *arg1, struct127 *arg2, s32 arg3, s32 arg4, f32 *arg5, f32 *arg6);
-extern s32 (*D_80086C90[5])(struct127 *, void *, s32);
-extern f32 D_8009CBE0;
 extern u8 *D_800DBEF4;
-extern struct127 D_800CC2D0[26];
 
 typedef struct {
     f32 x;
@@ -273,7 +271,6 @@ s32 func_15081C20(void *arg0, void *arg1, struct127 *arg2,
     return 1;
 }
 void func_1507DF10(void *, s32);
-extern u8 D_800BE616;
 
 void func_15081E0C(struct127 *arg0, u16 arg1, u8 arg2) {
     if (D_800BE616 == 0) {
@@ -300,9 +297,6 @@ void func_15138C80(void *, u8, s32);
 void func_15137610(void *, void *, void *, void *, u8, s32);
 void func_150D7120(void *, u8, s32);
 s32 func_1505D024(void *, s32, u16, s32);
-extern s32 D_800BE9F0;
-extern u8 D_80099AC4[];
-extern u8 D_80099AD1[];
 
 s32 func_15081E78(struct127 *arg0, HitAEB40 *arg1, u32 arg2) {
     s32 sound;
@@ -486,17 +480,9 @@ typedef struct GameAEB40Block2138 {
 
 s32 func_150A6360(void *, void *, f32, f32, f32, f32, f32, f32);
 s32 func_15082A44(GameAEB40Config *, s32, s32, s32, s32);
-extern s8 D_8008FD8C;
-extern f32 D_8009CC30, D_8009CC34, D_8009CC38, D_8009CC3C;
 extern GameRenderView *D_800BE628;
-extern u8 D_800BE9A0;
-extern u8 *D_800D210C;
-extern u16 *D_800D2110;
 extern GameAEB40Block2138 D_800D2138;
-extern u8 D_800D9C10[];
 extern GameAEB40Config *D_800D20FC;
-extern struct127 D_800CC2D0[26];
-extern s32 D_80082FA0;
 
 s32 func_150825C0(s32 arg0, s32 arg1) {
     f32 radius;
@@ -574,9 +560,6 @@ s32 func_150825C0(s32 arg0, s32 arg1) {
 }
 s32 func_150825C0(s32, s32);
 
-extern u8 D_800D2100;
-extern u8 D_800D2101;
-
 void func_1508295C(s32 arg0, s32 arg1, s32 arg2) {
     s32 current;
     s32 end;
@@ -597,8 +580,6 @@ void func_1508295C(s32 arg0, s32 arg1, s32 arg2) {
         } while (current != end);
     }
 }
-
-extern s32 D_800BE9F0;
 
 void func_150829D8(struct127 *arg0) {
     arg0->unkF8 &= 0xF7FFFFFD;
@@ -643,13 +624,6 @@ s32 func_15084CB0(s32);
 s32 func_1514D15C(u8 *);
 void func_15084C30(void *);
 u8 *func_1505ED34(void);
-extern s8 D_8008FE44[];
-extern u8 D_800C67F0;
-extern s8 D_800D2130;
-extern s16 D_800D2132;
-extern u8 D_80038080;
-extern u8 D_800A7230[2][8];
-extern u8 D_800D2040[187];
 
 s32 func_15082A44(GameAEB40Config *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     s32 model;
@@ -845,7 +819,6 @@ s32 func_15082A44(GameAEB40Config *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4)
     return index + 1;
 }
 void *func_1515D480(s32);                              /* extern */
-extern s32 D_80082FA0;
 
 void func_150832AC(u8 *arg0) {
     void *obj;
@@ -994,7 +967,6 @@ s32 func_15083568(s32 arg0, s32 arg1, f32 arg2, s32 arg3) {
 void func_150302F0(void *, s32);
 u8 *func_1505F0AC(s32);
 void func_15060F28(u8 *, s32);
-extern struct127 D_800CC2D0[26];
 
 void func_150836CC(void *arg0, s32 arg1) {
     s32 var_s1;
@@ -1024,7 +996,6 @@ void func_150836CC(void *arg0, s32 arg1) {
     }
 }
 extern u8 *D_800D1C90[];
-extern u16 D_800C5A90[];
 s32 func_1502B020(s32, s32, ...);
 s32 func_15084D00(void *);
 
@@ -1065,7 +1036,6 @@ void func_150837D4(s32 arg0, s32 arg1, s32 arg2) {
 void *func_10003C40(s32, s32, s32, s32);
 void func_100226F0(void *, s32);
 void func_1505E650(u8 *, u16, f32, f32, f32, f32, s32);
-extern u16 D_800C5A90[];
 extern struct Game83300AnimationEntry *D_800D1588[187];
 
 /* arg1 is a word that func_1505E650's u16 parameter narrows (0x1508398C lhu $a1,0x2E($sp)): func_15083AC8 passes it
@@ -1088,7 +1058,6 @@ s32 func_150838EC(u8 *arg0, s32 arg1, s32 arg2, f32 arg3) {
     func_1505E650(arg0, arg1, arg3, 0.0f, 0.0f, 0.0f, arg2);
     return 0;
 }
-extern u8 *D_80086CAC[];
 extern u8 *D_800D1C90[];
 
 /* Semantic role: actor_apply_character_defaults (shared, not character-specific).
@@ -1141,8 +1110,6 @@ s32 func_1503D774(s32, s32);
 u8 *func_1505ED34(void);
 void func_150615DC(void *);
 void func_150837D4(s32, s32, s32);
-extern u8 D_800C35EA[2];
-extern u8 D_800C3638;
 
 typedef struct GameAEB40ModelDefaults {
     u8 unk_00[0xE];
@@ -1227,7 +1194,6 @@ s32 func_15083AC8(s32 arg0, s32 arg1, s32 arg2, s32 arg3,
     return (s32)actor;
 }
 extern GameAEB40Config *D_800D20FC;
-extern u8 D_800D2100;
 
 s32 func_15083DA0(void) {
     s32 var_v0;
@@ -1263,9 +1229,6 @@ s32 func_15083E0C(u8 arg0) {
     }
     return -1;
 }
-extern struct127 D_800CC2D0[26];
-extern u8 D_800CC30B;
-extern struct127 D_800CC5FC[24];
 
 void *func_15083E90(u8 arg0) {
     u8 *actor;
@@ -1307,10 +1270,6 @@ s32 func_15084000(s32 arg0) {
 }
 void func_10004074(s32);
 void func_10023A10(void *, void *, s32);
-extern u16 D_800C57A0[];
-extern u8 D_800CC0E8[];
-extern Vtx *D_800D19A0[187];
-extern u8 D_800D1F80[];
 
 s32 func_15084044(struct127 *arg0, s32 arg1) {
     GameAEB40Config *config;
@@ -1416,8 +1375,6 @@ void func_1508434C(struct127 *arg0) {
     }
 }
 void func_100043B4(s32, s32);
-extern Vtx *D_800D19A0[187];
-extern u8 D_800D1F80[];
 
 void func_150843AC(struct127 *arg0, s32 arg1) {
     s32 i;
@@ -1443,7 +1400,6 @@ void func_150843AC(struct127 *arg0, s32 arg1) {
 }
 s32 func_1503D660(s32, s32);
 s32 func_1503D774(s32, s32);
-extern u8 *D_80086CAC[];
 extern u8 *D_800D1C90[];
 
 /* Semantic role: actor_load_representation_resources.
@@ -1484,7 +1440,6 @@ void func_15084488(u8 *spawnRecord, s32 arg1, s32 arg2) {
     }
 }
 extern void *D_800C5C08[];
-extern s32 (*D_800C6070[187])[3];
 extern s32 D_800C6360[];
 
 void func_15084558(struct127 *arg0) {
@@ -1618,9 +1573,7 @@ u8 func_150849CC(u8 *arg0, s32 *arg1) {
 void func_10004074(s32);
 void func_1510D720(s32);
 extern u8 *D_800C5338[];
-extern u16 D_800C5628[];
 extern void *D_800C5C08[];
-extern u8 D_800D2040[187];
 
 void func_15084A18(void) {
     s32 i;
@@ -1677,8 +1630,6 @@ void func_15084C30(void *arg0) {
         *(f32 *)((u8 *)local.ptr + 8) = value;
     }
 }
-extern u8 D_800BE590;
-extern u16 D_800BE598[8];
 
 s32 func_15084CB0(s32 arg0) {
     s32 i;
@@ -1697,36 +1648,6 @@ s32 func_15084CB0(s32 arg0) {
 typedef s32 (*GameAEB40Filter)(struct127 *, void *, s32);
 
 /* Model index lists and command entry lists in this unit's .rodata. */
-extern u8 D_8009CDD0[], D_8009CDD8[], D_8009CDE0[], D_8009CDE8[], D_8009CDEC[], D_8009CDF0[];
-extern u8 D_8009CE00[], D_8009CE10[], D_8009CE20[], D_8009CE30[], D_8009CE40[], D_8009CE50[];
-extern u8 D_8009CE60[], D_8009CE70[], D_8009CE80[], D_8009CE90[], D_8009CEA0[], D_8009CEB0[];
-extern u8 D_8009CEC0[], D_8009CED0[], D_8009CEF0[], D_8009CF10[], D_8009CF20[], D_8009CF30[];
-extern u8 D_8009CF40[], D_8009CF50[], D_8009CF60[], D_8009CF70[], D_8009CF80[], D_8009CF90[];
-extern u8 D_8009CFA0[], D_8009CFB0[], D_8009CFC0[], D_8009CFD0[], D_8009CFE0[], D_8009CFF0[];
-extern u8 D_8009D000[], D_8009D010[], D_8009D020[], D_8009D030[], D_8009D040[], D_8009D050[];
-extern u8 D_8009D060[], D_8009D070[], D_8009D080[], D_8009D090[], D_8009D0A0[], D_8009D0B0[];
-extern u8 D_8009D0C0[], D_8009D0D0[], D_8009D0E0[], D_8009D0F0[], D_8009D100[], D_8009D110[];
-extern u8 D_8009D120[], D_8009D130[], D_8009D140[], D_8009D150[], D_8009D160[], D_8009D170[];
-extern u8 D_8009D180[], D_8009D190[], D_8009D1A0[], D_8009D1B0[], D_8009D1C0[], D_8009D1D0[];
-extern u8 D_8009D1E0[], D_8009D1F0[], D_8009D200[], D_8009D210[], D_8009D220[], D_8009D230[];
-extern u8 D_8009D240[], D_8009D250[], D_8009D260[], D_8009D270[], D_8009D280[], D_8009D290[];
-extern u8 D_8009D2A0[], D_8009D2B0[], D_8009D2C0[], D_8009D2D0[], D_8009D2E0[], D_8009D2F0[];
-extern u8 D_8009D300[], D_8009D310[], D_8009D320[], D_8009D330[], D_8009D340[], D_8009D350[];
-extern u8 D_8009D360[], D_8009D370[], D_8009D380[], D_8009D390[], D_8009D3A0[], D_8009D3B0[];
-extern u8 D_8009D3C0[], D_8009D3D0[], D_8009D3E0[], D_8009D3F0[], D_8009D400[], D_8009D410[];
-extern u8 D_8009D420[], D_8009D430[], D_8009D440[], D_8009D450[], D_8009D470[], D_8009D480[];
-extern u8 D_8009D490[], D_8009D4A0[], D_8009D4B0[], D_8009D4C0[], D_8009D4D0[], D_8009D4E0[];
-extern u8 D_8009D4F0[], D_8009D500[], D_8009D510[], D_8009D520[], D_8009D530[], D_8009D540[];
-extern u8 D_8009D550[], D_8009D560[], D_8009D570[], D_8009D580[], D_8009D590[], D_8009D5A0[];
-extern u8 D_8009D5B0[], D_8009D5C0[], D_8009D5D0[], D_8009D5E0[], D_8009D5F0[], D_8009D600[];
-extern u8 D_8009D610[], D_8009D620[], D_8009D630[], D_8009D640[], D_8009D650[], D_8009D660[];
-extern u8 D_8009D670[], D_8009D680[], D_8009D690[], D_8009D6A0[], D_8009D6B0[], D_8009D6C0[];
-extern u8 D_8009D6D0[], D_8009D6E0[], D_8009D6F0[], D_8009D700[], D_8009D710[], D_8009D720[];
-extern u8 D_8009D730[], D_8009D740[], D_8009D750[], D_8009D760[], D_8009D770[], D_8009D780[];
-extern u8 D_8009D790[], D_8009D7A0[], D_8009D7B0[], D_8009D7C0[], D_8009D7D0[], D_8009D7E0[];
-extern u8 D_8009D7F0[], D_8009D800[], D_8009D810[], D_8009D820[], D_8009D830[], D_8009D840[];
-extern u8 D_8009D850[], D_8009D860[], D_8009D870[], D_8009D880[], D_8009D890[], D_8009D8A0[];
-extern u8 D_8009D8B0[], D_8009D8C0[], D_8009D8D0[], D_8009D8E0[], D_8009D8F0[], D_8009D900[];
 
 /*
  * This unit's complete .data section, 0x80086C90-0x8008723C plus

@@ -1,4 +1,5 @@
 #include "types.h"
+#include "globals.h"
 
 /*
  * Reviewed source unit: src/game/game_35D20.c
@@ -30,7 +31,6 @@ typedef void (*Game35D20Callback)(void);
 
 extern Game35D20Callback D_80082BD0;
 extern Game35D20Callback D_80082BD4;
-extern u32 D_800DD1B0;
 
 void func_15008930(s32 arg0) {
     Game35D20Callback *sp2C;

@@ -4,6 +4,7 @@
 #endif
 #include <PR/mbi.h>
 #include "game_functions.h"
+#include "globals.h"
 
 /*
  * Reviewed source unit: src/game/game_19F150.c
@@ -82,8 +83,6 @@ f32 func_15047C00(f32);
 f32 func_15047D60(f32);
 void func_1510E82C(s32, s32, s32, s32, s32, s32, f32, f32, f32, f32, u16, s32);
 extern u8 *D_8008CA4C[];
-extern f32 D_800A7154;
-extern f32 D_800A7158;
 
 void func_15171F04(f32 arg0, f32 arg1, f32 arg2, s32 arg3,
                    s16 arg4, u16 arg5, u8 arg6, s32 arg7, s32 arg8,
@@ -100,7 +99,6 @@ void func_15171F04(f32 arg0, f32 arg1, f32 arg2, s32 arg3,
         }
     }
 }
-extern s32 D_800BE9E4;
 
 void func_15171FC0(Game19F150Object *arg0) {
     s16 temp_v0;
@@ -144,14 +142,6 @@ typedef struct Game1720C4Owner {
 
 s32 func_15094F70(s32, void *, s32, void *, s32, s32, s32, s32, s32);
 Gfx *func_15142FBC(Gfx *, s32, s32, u8 *);
-extern s32 D_800DD1B4;
-extern s32 D_800DD1B8;
-extern s16 D_800DD1BC;
-extern s16 D_800DD1C0;
-extern s16 D_800DD1C2;
-extern s16 D_800DD1C4;
-extern s16 D_800DD1C6;
-extern u32 D_800D2C9C;
 
 Gfx *func_151720C4(Gfx *gdl, Game19F150Object *arg1, s32 arg2) {
     s32 red;
@@ -297,13 +287,6 @@ Gfx *func_151720C4(Gfx *gdl, Game19F150Object *arg1, s32 arg2) {
     return gdl;
 }
 s32 func_1510E388(s16 **, s16 (*)[3], f32 *, f32 *);
-extern s16 D_800A6FD0[4][2];
-extern s16 D_800A6FE0[4][2];
-extern s16 D_800A6FF0[4][2];
-extern f32 D_800A7144;
-extern f32 D_800A7148;
-extern f32 D_800A714C;
-extern f32 D_800A7150;
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
 

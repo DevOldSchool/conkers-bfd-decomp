@@ -6,6 +6,7 @@
 #include "game_functions.h"
 #include "game_view.h"
 #include "game_collision.h"
+#include "globals.h"
 
 /*
  * Reviewed source unit: src/game/game_F5D80.c
@@ -15,7 +16,6 @@
 void *func_10022EC0(void *, const void *, u32);
 f32 func_15047D60(f32);
 f32 func_15047C00(f32);
-extern f32 D_800A0528;
 
 typedef struct GameF5D80RingVertexPair {
     Vtx_t v[2];
@@ -100,13 +100,6 @@ void *func_150C88D0(GameF5D80RadialDesc *arg0, s32 arg1, u8 arg2, s32 arg3) {
     return effect;
 }
 
-extern f32 D_800BE9A4;
-extern s32 D_800BE9E4;
-extern s32 D_80082FA4;
-extern void (*D_80088858[])(void *, f32 *, u8, f32, f32);
-extern s32 (*D_80088860[])(void *);
-extern void (*D_80088864[])(void *, f32);
-
 void func_150C8A68(GameF5D80RadialEffect *arg0) {
     s32 bias;
     u8 expired;
@@ -177,9 +170,6 @@ Gfx *func_15142C10(Gfx *, s32, s32, s32, s32, u8 *);
 Gfx *func_15142CF0(Gfx *, s32, s32, s32, s32, s32, s32, u8 *);
 Gfx *func_1513F4E4(Gfx *, u8, u8 *);
 Gfx *func_15142FBC(Gfx *, s32, s32, u8 *);
-extern s32 D_800A4AC8[28][2];
-extern s32 *D_80090E84;
-extern u8 D_800BE9C0;
 
 Gfx *func_150C8DB8(Gfx *gdl, void *arg1, s16 arg2) {
     // RULE-EXCEPTION: once-used copy, the handler views its void * argument as the effect (0x150C8DC8 or $s6,$a1,$zero); a GameF5D80RadialEffect * parameter used directly scores 2645
@@ -427,7 +417,6 @@ typedef struct GameF5D80Emitter {
 f32 func_150ADA68(void);
 void *func_15130374(s32, u8, s32, u8, s32);
 void func_15143794(s16, s16, f32, void *);
-extern f32 D_800A0570, D_800A0574, D_800A0578, D_800A057C;
 
 void func_150C99B4(GameF5D80Emitter *arg0, GameF5D80Vector *arg1, u8 arg2, s32 arg3) {
     GameF5D80Particle packet;
@@ -484,8 +473,6 @@ typedef struct GameF5D80Wave {
     u8 pad1C[0x28];
     f32 radius;
 } GameF5D80Wave;
-extern struct127 D_800CC2D0[26];
-extern struct127 D_800D121C;
 s32 func_1505D024(void *, s32, u16, s32);
 f32 sqrtf(f32);
 __pragma(1, sqrtf);
@@ -543,8 +530,6 @@ typedef struct GameF5D80Burst {
 
 void func_150CCD90(f32, f32 *, f32 *, f32 *);
 void *func_15132A4C(void *, s32, s32, s32, u8, s32);
-extern f32 D_800A0580, D_800A0584, D_800A0588, D_800A058C;
-extern f32 D_800A0590, D_800A0594, D_800A0598, D_800A059C;
 
 void func_150C9DC4(GameF5D80Emitter *arg0, GameF5D80Vector *arg1,
                    u8 arg2, s32 arg3) {
@@ -595,8 +580,6 @@ void func_150C9DC4(GameF5D80Emitter *arg0, GameF5D80Vector *arg1,
     func_15132A4C(&packet, 3, 0xFF, 0, arg0->mode, arg0->group);
 }
 
-extern f32 D_800BE9A4;
-
 s32 func_150CA07C(void *arg0) {
     f32 *rate = &D_800BE9A4;
 
@@ -629,8 +612,6 @@ void func_1512D748(void *, s32, s32);
 void func_15193CA0(void *, u8, u8, s32);
 void *func_1513C5B0(void *, void *, u8, u8, f32, f32, f32, f32, f32, u8, u8, s32, u8, s32);
 void func_150CA930(void *);
-extern s32 D_800BE9E8;
-extern u16 D_800C3E7C;
 
 void func_150CA150(struct127 *arg0) {
     Vec3f pos;
@@ -807,7 +788,6 @@ s32 func_150CA9D0(void *arg0) {
 
 void *func_15130374(s32, u8, s32, u8, s32);
 void func_15143794(s16, s16, f32, void *);
-extern f32 D_800A05AC, D_800A05B0, D_800A05B4, D_800A05B8;
 
 s32 func_150CAA04(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4,
                    s32 arg5, s32 arg6, s32 arg7, s32 arg8, s32 arg9,
@@ -867,8 +847,6 @@ s32 func_150CAA04(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4,
     }
     return 1;
 }
-
-extern s32 D_800BE9E4;
 
 s32 func_150CAC28(void *arg0, s32 arg1) {
     f32 *factor;
@@ -931,8 +909,6 @@ typedef struct GameF5D80EffectPacket {
 } GameF5D80EffectPacket;
 
 void *func_15132A4C(void *, s32, s32, s32, u8, s32);
-extern f32 D_800A05BC, D_800A05C0, D_800A05C4, D_800A05C8;
-extern f32 D_800A05CC, D_800A05D0, D_800A05D4, D_800A05D8;
 
 s32 func_150CADD0(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4,
                    s32 arg5, s32 arg6, s32 arg7, s32 arg8, s32 arg9,
@@ -999,7 +975,6 @@ s32 func_150CB008(void *arg0) {
  * Evidence: docs/evidence/data-layout/game_unit_data.md
  */
 extern Mtx D_80089470;
-extern u8 D_800A0500[];
 
 GameF5D80List D_80088820 = { 5, D_800A0500 };
 

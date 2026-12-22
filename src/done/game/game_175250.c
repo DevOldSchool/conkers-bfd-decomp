@@ -4,6 +4,7 @@
 #define F3DEX_GBI_2
 #endif
 #include <PR/mbi.h>
+#include "globals.h"
 
 /*
  * Reviewed source unit: src/game/game_175250.c
@@ -182,12 +183,6 @@ Gfx *func_15142C10(Gfx *, s32, s32, s32, s32, u8 *);
 Gfx *func_15142CF0(Gfx *, s32, s32, s32, s32, s32, s32, u8 *);
 Gfx *func_1513F4E4(Gfx *, u8, u8 *);
 Gfx *func_15142FBC(Gfx *, s32, s32, u8 *);
-extern s32 D_80091564[];
-extern s32 D_800915A4;
-extern s32 D_800A4AC8[28][2];
-extern u8 D_800BE9C0;
-extern u32 D_800D2C9C;
-extern u32 D_800DD1B0;
 
 Gfx *func_1514803C(Game175250Trail *arg0, Gfx *arg1, s16 arg2) {
     Game175250Motion *motion;
@@ -351,8 +346,6 @@ Gfx *func_1514803C(Game175250Trail *arg0, Gfx *arg1, s16 arg2) {
     return arg1;
 }
 
-extern f32 D_800BE9A4;
-
 s32 func_151488C4(Game175250Trail *arg0) {
     Game175250Point *points;
     Game175250Motion *motion;
@@ -418,8 +411,6 @@ s32 func_151488C4(Game175250Trail *arg0) {
     }
     return 1;
 }
-
-extern f32 D_800BE9A4;
 
 s32 func_15148AF4(void *arg0) {
     s32 var_a1;

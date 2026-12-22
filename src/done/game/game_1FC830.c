@@ -5,6 +5,7 @@
 #include <PR/mbi.h>
 #include "game_functions.h"
 #include "game_vec.h"
+#include "globals.h"
 
 /*
  * Reviewed source unit: src/game/game_1FC830.c
@@ -35,8 +36,6 @@ Gfx *func_15142C10(Gfx *, s32, s32, s32, s32, u8 *);
 Gfx *func_15142B7C(Gfx *, s32, s32);
 Gfx *func_1513F4E4(Gfx *, u8, u8 *);
 Gfx *func_15142FBC(Gfx *, s32, s32, u8 *);
-extern s32 D_800A4AC8[28][2];
-extern u32 D_800D2C9C;
 
 typedef struct Game1FC830Ribbon {
     u8 unk_00[0x25];
@@ -164,8 +163,6 @@ s32 func_15046C80(Vec3f *, u16, f32, Game71820Hit *);
 f32 func_15144AA8(s32);
 s32 func_15144B34(s32);
 void *func_10022EC0(void *, const void *, u32);
-extern f32 D_800AB020;
-extern f32 D_800AB024;
 extern Game71820Hit D_800D9860;
 
 void func_151CF898(void *arg0, f32 arg1, f32 arg2) {
@@ -270,7 +267,6 @@ void func_15151A38(Game1FC830ImpactSpray *, u8, s32);
 void func_15150D1C(Game1FC830ImpactBurst *, u8, s32);
 void func_1504715C(Game71820Hit *, void *);
 void func_151A9834(f32 *, f32, f32, f32 *, s32, u8, s32, u8, s32);
-extern f32 D_800AAEEC[][3];
 extern Game1FC830ImpactResources D_800AAF40;
 
 void func_151CFA4C(Game1FC830ImpactOwner *arg0, u8 arg1, s32 arg2) {
@@ -481,10 +477,6 @@ typedef struct Game1FC830BeamActor {
 } Game1FC830BeamActor;
 
 s32 func_15142E24(s32, s32, s32, s32, s32, s32, s32, u8, s32, u8 *, s32);
-extern u8 D_80091154[];
-extern Vec3f D_800AAF5C[];
-extern Vec3f D_800AAF74;
-extern u8 D_800AAF80[];
 
 // Draws a wavy six-segment beam between two points on the owner.
 Gfx *func_151D014C(Gfx *gdl, Game1FC830BeamActor *arg1, s16 arg2) {
@@ -753,9 +745,6 @@ void func_15153CCC(void *, Game1FC830SprayConfig *, void *, u8, s32);
 s32 func_1514F6E8(void *);
 void func_1514F808(u8 *, f32, f32 *);
 void *func_151CEAAC(void *, s32, u8, u8, s32);
-extern Vec3f D_800AAF84;
-extern Vec3f D_800AAF90;
-extern Vec3f D_800A5480;
 
 void func_151D09A8(Game1FC830RibbonTarget *arg0, u8 arg1, s32 arg2) {
     Vec3f position;
@@ -907,7 +896,6 @@ void func_151D0F34(void *arg0) {
 
 typedef s32 (*Game1FC830PositionCallback)(void *, Vec3f *);
 extern Game1FC830PositionCallback D_8008FC30[];
-extern Vec3f D_800A5480;
 
 typedef struct Game1FC830ParticlePacket {
     void *object;
@@ -957,7 +945,6 @@ void func_151D10C4(s32 arg0, s32 arg1) {
     func_151D10E4(arg0, arg1, 1);
 }
 void func_15143134(f32 *, f32 *, s32);
-extern Vec3f D_800AAF9C[];
 
 s32 func_151D10E4(s32 arg0, s32 arg1, u8 arg2) {
     if (((Game1FC830ImpactOwner *)arg0)->unk_1D4 == NULL) {
@@ -1067,7 +1054,6 @@ void func_151D13E0(Game1FC830ActorContext *arg0) {
         temp_v0->actor = 0;
     }
 }
-extern s32 D_80082FA0;
 void *func_15147A80(void *, void *, s32, s32, s32, s32, s32, s32, s32, u8, s32);
 
 void func_151D1448(u8 *arg0) {

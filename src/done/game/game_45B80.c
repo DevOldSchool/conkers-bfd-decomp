@@ -10,6 +10,9 @@
  * Boundary evidence: docs/evidence/boundaries/game/mapping/game_remaining_upstream_c_groups.md
  */
 
+/* hoist-externs: leave, with globals.h in view IDO moves this unit's static locals (D_800BE5E8 and
+ * others) to lower .bss offsets and .bss shrinks from 0x40 to 0x30 bytes. */
+
 void func_10001444(void);
 void func_1501A39C(void);
 void func_151E6BFC(void);

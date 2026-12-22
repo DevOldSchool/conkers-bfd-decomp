@@ -5,6 +5,7 @@
 #include <PR/mbi.h>
 #include "game_functions.h"
 #include "game_command.h"
+#include "globals.h"
 
 /*
  * Reviewed source unit: src/game/game_58F80.c
@@ -12,9 +13,6 @@
  */
 
 typedef struct { u32 first, second; } Game58F80Command;
-extern struct127 D_800CC2D0[26];
-extern s32 D_8003C8E0;
-extern Gfx D_80084160[], D_80084190[];
 void *func_1502C408(void *, s32);
 s32 func_1502C974(s32, s32, s32, s32, s32);
 void *func_150368C4(s32, s32, s32);
@@ -94,7 +92,6 @@ void func_150A4B04(void *);
 s32 func_1517AD00(s32, s32, s32);
 void func_1502EEF4(s32);
 void func_1502EAFC(void *);
-extern u8 D_800C666F[];
 
 void func_1502BD84(Game58F80BD84Actor *arg0, s32 arg1) {
     s32 type;
@@ -143,12 +140,6 @@ void func_1502BD84(Game58F80BD84Actor *arg0, s32 arg1) {
     }
     func_1517AD00(arg0->field134, arg0->field135, arg1);
 }
-extern struct127 D_800CC2D0[26];
-extern struct127 D_800D121C;
-extern u8 D_800BEAC0;
-extern u8 D_800C3E90;
-extern s8 D_800C3E70;
-extern s32 D_800C3E74;
 void func_100226F0(void *, s32);
 void func_1503F964(void);
 void func_1502BD84(Game58F80BD84Actor *, s32);
@@ -229,11 +220,6 @@ void func_1502BEE4(void) {
 
 
 
-extern struct127 D_800CC2D0[26];
-extern struct127 D_800D121C;
-extern u8 D_800C3638;
-extern u8 D_800C3656[2];
-extern s32 D_80082FA0;
 s32 func_150229E4(void *);
 void *func_1510D970(s32, s32, s32, s32, s32);
 
@@ -288,12 +274,7 @@ void func_1502C1A4(void) {
         actor++;
     } while (actor != &D_800D121C);
 }
-extern u8 D_800BE9C0;
-extern u16 D_800C3E7A;
-extern f32 (*D_800C3E80[2])[4][4];
 void func_150A9984(void *, u16);
-extern f32 (*D_800C3E88)[4][4];
-extern s32 D_800C3E8C;
 
 void func_1502C380(void) {
     f32 (**destination)[4][4];
@@ -303,7 +284,6 @@ void func_1502C380(void) {
     D_800C3E8C = (s32)*destination;
     D_800C3E7A = 0;
 }
-extern u8 D_800CC406[];
 
 u8 func_1502C3BC(s32 arg0) {
     u8 var_v1;
@@ -322,8 +302,6 @@ typedef struct Game58F80Sprite {
 } Game58F80Sprite;
 s32 func_15094F70();
 void *func_15095760(void *, s16 *);
-extern Gfx D_800873D0[];
-extern Gfx D_80087408[];
 extern u8 *D_8008CA4C[];
 
 void *func_1502C408(void *arg0, s32 arg1) {
@@ -371,8 +349,6 @@ void *func_1502C408(void *arg0, s32 arg1) {
     { Game58F80Command *closing = arg0; arg0 = closing + 1; closing->first = 0xDE000000; closing->second = (u32)D_80087408; }
     return arg0;
 }
-extern u8 D_800BEAC0;
-extern struct127 D_800CC2D0[26];
 extern u8 *D_8008CA4C[];
 
 void func_1502C608(s32 arg0) {
@@ -406,10 +382,6 @@ typedef struct Game58F80LodView {
 } Game58F80LodView;
 
 extern Game58F80LodView *D_800DBFF0;
-extern f32 D_80096DE0;
-extern f32 D_80096DE4;
-extern u8 D_800BE616;
-extern u8 D_800C35EA[2];
 void func_150837D4(s32, s32, s32);
 
 /* Semantic role: actor_update_distance_representation.
@@ -492,9 +464,6 @@ void func_1502D630(struct127 *, s32 *, s32);
 void *func_1502CCFC(Game58F80Command *, s32, void *, s32, s32, s32 *, s32, s32);
 u8 func_150849CC(void *, s32 *);
 extern void *D_800B0DF0;
-extern Gfx *D_800BE9C8[2];
-extern s32 D_800BEBA4, D_800DF7C0;
-extern u8 D_800DF7C4;
 
 s32 func_1502C974(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     s32 selected;
@@ -552,8 +521,6 @@ s32 func_1502C974(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
 }
 
 void func_1502EC34(u8 *, s32 *, s32 *, s32 *, s32 *);
-extern u8 D_800D9B68[4][3];
-extern u8 D_800D9B78[4][3];
 
 void func_1502CC34(u8 *arg0, s32 arg1, s32 arg2, s32 *arg3, s32 *arg4, s32 *arg5, s32 *arg6, s32 *arg7, s32 *arg8, s32 *arg9, s32 *arg10, s32 *arg11, s32 *arg12, s32 *arg13) {
     u8 *first;
@@ -589,18 +556,7 @@ void func_1502FD70(void *);
 s32 func_15030F94(s32, void *, s32, s32);
 s32 func_1515D914(s32, s32, s32, s32, s32, s32, s32, s32, s32, void *, s32, s32, s32, s32);
 void func_151EFE88(void *);
-extern u8 D_80082FC0[];
-extern u8 D_80083140[];
-extern u8 D_800832C0[];
-extern u8 D_800C3E98[];
-extern u8 D_C3E98[];
-extern Gfx **D_800C4488[187];
-extern u16 D_800C4778[];
-extern Gfx **D_800C48F0[187];
-extern u8 D_800D9900;
 extern struct Game18A8F0Light *D_800D9E28[14];
-extern s32 D_800DCD7C;
-extern u8 D_800DD2E4[];
 
 void *func_1502CCFC(Game58F80Command *dl, s32 arg1, void *arg2, s32 arg3, s32 arg4, s32 *arg5, s32 arg6, s32 arg7) {
     u8 *actor;
@@ -746,15 +702,6 @@ void func_1502D54C(s32 arg0, void *arg1) {
     c[0] = 0xFF;
 }
 void func_150A7A00(void *, f32, f32, f32, f32 *, f32 *, f32 *, f32 *);
-extern f32 D_80096DE8;
-extern f32 D_80096DEC;
-extern f32 D_80096DF0;
-extern f32 D_80096DF4;
-extern u8 D_800D2CA8[];
-extern f32 D_800D9B1C;
-extern f32 D_800D9B20;
-extern u16 D_800DD2E8;
-extern u16 D_800DD2EC;
 
 void func_1502D630(struct127 *arg0, s32 *arg1, s32 arg2) {
     f32 far;
@@ -912,8 +859,6 @@ void func_1502D824(Game58F80Anim *model, struct127 *actor, s32 output) {
     }
 }
 
-extern u16 D_800C4ED0[];
-
 s32 func_1502DB20(s32 arg0) {
     switch (arg0) {
         case 0x3B:
@@ -951,14 +896,6 @@ s32 func_1503CF20(s32, s32, void *, s32, s32);
 s32 func_150838EC(u8 *, s32, s32, f32);
 void func_15033FE0(GameCommand *, s32);
 void func_150A81D0(s32 *, s32, void *, s32, s32, s16 *, s32, s32);
-extern Vtx *D_800D19A0[187];
-extern s32 D_800C4BE0[];
-extern u8 *D_8008422C[];
-extern s32 D_80088554;
-extern s32 D_80088558;
-extern s32 D_8008857C;
-extern u8 D_800C3FFA;
-extern u16 D_800C3E7C;
 
 void func_1502DB84(f32 *arg0, s32 arg1) {
     GameCommand commands[21];
@@ -1063,8 +1000,6 @@ typedef struct Game58F80Rider {
 
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
-extern s32 D_80082FA4;
-extern u8 D_800C3E78;
 void *func_15072208(void *, s32);
 void func_150A9B0C(f32 *, f32, f32, f32, f32, f32, f32);
 void func_10023A10(void *, void *, s32);
@@ -1194,7 +1129,6 @@ void func_1502DF38(s32 arg0, s32 arg1) {
         func_1502DB84(mtx[0], arg0);
     }
 }
-extern u8 D_800C3E90;
 
 void func_1502E474(void) {
     if ((u16)D_800C3E7A != 0) {
@@ -1204,10 +1138,7 @@ void func_1502E474(void) {
 }
 
 void func_1502E9FC(s32, s32);
-extern u16 D_800D2340;
-extern u8 D_800C3660[2];
 extern s32 D_800BE628;
-extern u8 D_800D9C10[];
 s32 func_150A6360(void *, void *, f32, f32, f32, f32, f32, f32);
 s32 func_1503F904(void *, s32, s32);
 void func_1506160C(u8 *, u8, u8, u8, u8);
@@ -1382,7 +1313,6 @@ void func_1502EA98(void *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5,
     }
     *(u8 *)((u8 *)arg0 + 0xA4) = 6U;
 }
-extern s32 D_800BE9E4;
 
 void func_1502EAFC(void *arg0) {
     switch (*(u8 *)((u8 *)arg0 + 0xA4)) {
@@ -1491,7 +1421,6 @@ void func_1502EC34(u8 *arg0, s32 *arg1, s32 *arg2, s32 *arg3, s32 *arg4) {
     } break;
     }
 }
-extern u8 D_800CC33A[];
 
 s32 func_1502EE8C(s32 arg0, s32 arg1) {
     s32 v = D_800CC33A[(arg0 * 0x32C) + arg1];
@@ -1594,8 +1523,6 @@ void *func_1502F01C(Game58F80Command *arg0, s32 arg1) {
     return arg0;
 }
 
-extern s32 D_80082FA0;
-
 void func_1502F264(s32 arg0) {
     struct127 *actor = (struct127 *)((u32)D_800CC2D0 + arg0 * 0x32C);
     struct127 *parent;
@@ -1643,8 +1570,6 @@ void func_1502F264(s32 arg0) {
 }
 
 void func_1502F490(struct127 *, f32 *, f32 *, f32 *, s32);
-extern struct127 D_800CC2D0[26];
-extern struct127 D_800D121C;
 
 void func_1502F3C8(void) {
     s32 i;
@@ -1671,9 +1596,6 @@ typedef struct {
     s32 index;
 } Game58F80Seg;
 
-extern s32 (*D_800C6070[187])[3];
-extern Vtx *D_800D19A0[187];
-extern u16 D_800C5EF8[];
 extern Game58F80Seg *D_800C5C08[];
 void func_150A7960(void *, f32, f32, f32, f32 *, f32 *, f32 *);
 
@@ -1830,9 +1752,6 @@ void *func_1502F9FC(Game58F80Command *dl, s32 arg1) {
     }
     return dl;
 }
-extern u8 D_800C35EA[2];
-extern u8 D_800C3638;
-extern u16 D_800C5A90[];
 extern struct Game83300AnimationEntry *D_800D1588[187];
 void func_150837D4(s32, s32, s32);
 void func_1505E650(void *, u16, f32, f32, f32, f32, s32);
@@ -1883,8 +1802,6 @@ void func_1502FBE8(u8 *actor) {
     }
     func_1507EABC(actor);
 }extern u8 D_80038080;
-extern s32 D_800BE9F0;
-extern u8 D_800D2040[187];
 
 typedef struct {
     u8 pad0[0x2E];

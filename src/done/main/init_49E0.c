@@ -1,5 +1,6 @@
 #include "types.h"
 #include "libultra_os.h"
+#include "globals.h"
 
 /*
  * Reviewed source unit: src/main/init_49E0.c
@@ -29,8 +30,6 @@ void func_8515FDA0(s32);
 void func_80024830(void *);
 
 void func_80005020(void);
-extern u8 D_8003A582;
-extern u8 D_8003B238;
 
 typedef struct SchedulerClient {
     struct SchedulerClient *next;
@@ -47,18 +46,7 @@ s32 func_80024A40(void *, u64, u64, OSMesgQueue *, void *);
 u32 func_80024B20(u8 *);
 void func_80024BA0(void);
 void func_80024BC0(OSMesgQueue *);
-extern s8 D_8003A580;
-extern u8 D_8003A581;
-extern u8 D_8003A583;
-extern u8 D_8003A584;
-extern u8 D_8003A588;
-extern u16 D_8003A5C8;
-extern OSMesgQueue D_8003B200;
-extern OSMesgQueue D_8003B218;
 extern SchedulerClient *D_8003B234;
-extern u8 D_8003B23A;
-extern u8 D_8003B240[];
-extern OSMesgQueue D_800BE900;
 
 void func_800049E0(void *arg0) {
     void *message;
@@ -165,9 +153,6 @@ void func_80004F00(void);
 void func_80004FE0(void);
 void *func_80024E20(void);
 void *func_80024E60(void);
-extern OSMesgQueue D_8003B1E8;
-extern u8 D_8003B239;
-extern u8 D_8003B23A;
 
 void func_80004DB0(void) {
     if (D_8003A582 == 0) {
@@ -194,13 +179,6 @@ void func_80004DB0(void) {
 }
 void func_80003330(u8 *);
 void func_8000349C(u8 *);
-extern s8 D_8003A580;
-extern u8 D_8003A583;
-extern u8 D_8003A584;
-extern OSMesgQueue *D_8003B230;
-extern u8 D_8003B240[];
-extern s32 D_800BE9E4;
-extern u8 D_800C35EA[2];
 
 void func_80004F00(void) {
     if (D_8002AC5C == 0) {

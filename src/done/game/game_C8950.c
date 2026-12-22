@@ -1,6 +1,7 @@
 #include "types.h"
 #include "game_functions.h"
 #include "../lib/ultralib/include/compiler/ido/stdarg.h"
+#include "globals.h"
 
 /*
  * Reviewed source unit: src/game/game_C8950.c
@@ -30,9 +31,6 @@ void func_1509C120(void);
 void func_1509C3A0(void);
 GameC8950Node *func_1509B5AC(s32, s32);
 s32 func_1509CBD4(s32);
-extern s32 D_8003C8E0;
-extern u8 D_800D2F3C;
-extern u16 *D_800D2F40;
 
 void func_1509B4A0(s16 arg0, s32 arg1) {
     s32 context;
@@ -66,7 +64,6 @@ GameC8950Node *func_1509B8FC(s16);
 void func_1509B810(GameC8950Node *);
 void func_150ADAF0(u16 *, s32);
 void func_100226F0(void *, u16);
-extern u8 *D_800D2E4C;
 
 GameC8950Node *func_1509B5AC(s32 arg0, s32 arg1) {
     GameC8950Node *node;
@@ -186,7 +183,6 @@ typedef struct {
 
 GameC8950Data *func_1502B5C8(void *, s32, ...);
 void *func_1509B950(void *);
-extern s32 D_800BE9F0;
 
 GameC8950Node *func_1509B8FC(s16 arg0) {
     GameC8950Data *temp_v0;
@@ -229,9 +225,6 @@ void *func_1509B950(void *arg) {
     return new;
 }
 void func_1509C228(void);
-extern u8 D_800D2E69;
-extern u8 D_800D2E70[];
-extern s32 D_800BE9F0;
 
 void func_1509BA04(s32 arg0) {
     GameC8950Node *node;
@@ -280,11 +273,6 @@ void func_1509BA04(s32 arg0) {
 void func_15096D08(void);
 void func_1509B4A0(s16, s32);
 s32 func_1509BE40(s32, s32, s32, ...);
-extern u8 D_800BE616;
-extern s16 D_800BE9F2;
-extern s32 D_800D2E48;
-extern s32 D_800D2F58;
-extern s32 D_800D3858;
 
 void func_1509BBA0(s32 mode) {
     GameC8950Node *node;
@@ -359,8 +347,6 @@ loop_tail:
     D_800D3858 = 0;
 }
 s32 D_800D2F60[20];
-extern s32 D_800D3840;
-extern s32 (*D_80088498[])(s32, s32, s32 *);
 
 // descriptor and first are named parameters: the reference re-reads both with va_arg
 // and keeps first in the a2 home (sw t4,0x38(sp) at 0x1509BEA8, lw a1,0x38(sp) at 0x1509BF8C).
@@ -390,8 +376,6 @@ s32 func_1509BE40(s32 count, s32 descriptor, s32 first, ...) {
     D_800D3840 = old_count;
     return result;
 }
-
-extern s32 (*D_800884D4[])(s32, s32, s32 *);
 
 // descriptor and first are named parameters: the reference re-reads both with va_arg
 // and keeps first in the a2 home (sw t4,0x38(sp) at 0x1509C018, lw a1,0x38(sp) at 0x1509C0FC).
@@ -424,8 +408,6 @@ s32 func_1509BFB0(s32 count, s32 descriptor, s32 first, ...) {
     return result;
 }
 
-extern u8 *D_800D2E4C;
-
 typedef struct {
     void *old;
     void *entries[4];
@@ -457,7 +439,6 @@ void func_1509C120(void) {
 }
 
 s32 func_1509BFB0(s32, s32, s32, ...);
-extern u8 D_800D2E68;
 
 void func_1509C228(void) {
     if ((D_800D2E68 & 8) ||
@@ -468,20 +449,12 @@ void func_1509C228(void) {
     func_1509BFB0(2, 0x2000, 0x36, 1, 1);
 }
 
-extern s32 D_800BE9F0;
-extern u8 D_800D2E44;
-
 s32 func_1509C2A4(void) {
     if ((D_800BE9F0 == 3) || (D_800BE9F0 == 5) || (D_800BE9F0 == 9) || (D_800BE9F0 == 0xD) || (D_800BE9F0 == 0xF) || (D_800BE9F0 == 0x11) || (D_800BE9F0 == 0x15) || (D_800BE9F0 == 0x16) || (D_800BE9F0 == 0x18) || (D_800BE9F0 == 0x1A) || (D_800BE9F0 == 0x1D) || (D_800BE9F0 == 0x1F) || (D_800BE9F0 == 0x20) || (D_800BE9F0 == 0x21) || (D_800BE9F0 == 0x22) || (D_800BE9F0 == 0x24) || (D_800BE9F0 == 0x25) || (D_800BE9F0 == 0x2A) || (D_800BE9F0 == 0x2B) || (D_800BE9F0 == 0x2D) || (D_800BE9F0 == 0x30) || (D_800BE9F0 == 0x33) || (D_800BE9F0 == 0x34) || (D_800BE9F0 == 0x38) || (D_800BE9F0 == 0x3E) || (D_800BE9F0 == 0x3F) || (D_800D2E44 != 0)) {
         return 0;
     }
     return 1;
 }
-extern s8 D_8008FDA8;
-extern s8 D_800BE3DF;
-extern s32 D_800BE9F4;
-extern u8 D_800C35C4;
-extern u8 D_800D2E43;
 
 void func_1509C3A0(void) {
     if ((D_800D2E43 != 0) && (D_800D2E44 == 0) &&

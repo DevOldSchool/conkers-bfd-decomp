@@ -1,4 +1,5 @@
 #include "types.h"
+#include "globals.h"
 
 /*
  * Reviewed source unit: src/game/game_112F90.c
@@ -23,7 +24,6 @@ void func_150E1AB0(s32, f32, f32, f32, f32, f32, f32, f32, f32, f32, f32,
 /* Unreferenced by native code: one zero word before the state flag. */
 u32 D_80088A00[1] = { 0 };
 s32 D_80088A04 = 0;
-extern s32 D_800BE9E4, D_800D9A04, D_800D9A08, D_800D9A0C, D_800D9A10, D_800D9A14;
 extern Game112F90Camera *D_800DBFF0;
 
 void func_150E5AE0(void) {

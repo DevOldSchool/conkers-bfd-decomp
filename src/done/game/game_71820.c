@@ -1,12 +1,11 @@
 #include "types.h"
 #include "game_functions.h"
+#include "globals.h"
 
 /*
  * Reviewed source unit: src/game/game_71820.c
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_core_state_groups.md
  */
-
-extern s32 D_800CBD9C;
 
 typedef struct Game71820Node {
     struct Game71820Node *next;
@@ -21,7 +20,6 @@ typedef struct Game71820Node {
 } Game71820Node;
 
 extern struct Game71820Node *D_800CBE00;
-extern s32 D_800BE9E4;
 void *func_10003C40(s32, s32, s32, s32);
 void func_100043B4(void *, s32);
 f32 fabsf(f32);
@@ -47,17 +45,9 @@ typedef struct Game71820Volume {
     u8 pad17;
 } Game71820Volume;
 
-extern struct127 D_800CC2D0[26];
-
 void func_15044370(void) {
     D_800CBD9C = 0;
 }
-extern u8 D_80089120[];
-extern u8 D_80089123;
-extern u8 D_800CBDD3;
-extern f32 D_800CBDF4;
-extern f32 D_800CBDF8;
-extern u8 D_800DBE62;
 void func_1510F800(s32);
 void func_15044660(struct127 *, f32, f32, f32);
 s32 func_150AB1F0(f32, f32, f32, struct127 *, s32);
@@ -122,9 +112,6 @@ void func_15044658(void) {
 
 }
 void func_1507C3E0(void *, s16 *, s16 *, s16 *);
-extern s8 D_8008FD8C;
-extern f32 D_800CBDD8;
-extern f32 D_800CBDDC;
 
 void func_15044660(struct127 *arg0, f32 arg1, f32 arg2, f32 arg3) {
     s16 height;
@@ -351,7 +338,6 @@ s32 func_15044D40(void *arg0) {
     return 0;
 }
 s32 func_1505D024(void *arg0, s32 arg1, u16 arg2, s32 arg3);
-extern struct127 D_800CC2D0[26];
 
 void func_15044DA0(void) {
     if ((D_800CC2D0[0].stunned == 0) && (D_800CC2D0[0].immune == 0)) {
@@ -359,7 +345,6 @@ void func_15044DA0(void) {
     }
 }
 /* Call context: func_1505D024: unique active project prototype */
-extern u8 D_800C35EA[2];
 
 void func_15044DE8(void) {
     if ((D_800CC2D0[0].stunned == 0) && (D_800CC2D0[0].immune == 0) && (D_800C35EA[0] != 1)) {
@@ -387,12 +372,6 @@ typedef struct Game71820Candidate {
 s32 func_150A3A70(s32, s32);
 void func_1510F800(s32);
 extern Game71820Candidate D_800D3300[];
-extern s16 *(*D_800DBE3C)[3];
-extern s32 *D_800DBE5C;
-extern f32 D_800DBE68;
-extern f32 D_800DBE6C;
-extern f32 D_800DBE70;
-extern f32 D_800DBE74;
 s32 func_150A4FA0(s32, s32);
 
 s32 func_15044ED0(Vec3f *arg0, f32 arg1, Game71820Hit *arg2) {
@@ -716,10 +695,7 @@ typedef struct Game71820Surface {
 
 s32 func_150A43E0(s32, s32, s32, void *);
 void func_150A44F0(s32, void *, s32);
-extern u8 D_800D3830[];
 extern s32 D_800DBEF4;
-
-extern u16 D_800D37E0[40];
 
 u8 func_15045880(Vec3f *arg0, f32 arg1, s32 *arg2, Game71820Hit *arg3) {
     s32 count;
@@ -1443,7 +1419,6 @@ f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
 void func_15047700(Game71820Matrix *, s32, f32, f32, f32, f32, f32, f32, f32, f32, f32);
 
-#define MIN(a, b) (((a) < (b)) ? (a) : (b))
 #define FTOFRAC8(x) ((s32)MIN(((x) * (128.0f)), 127.0f) & 0xFF)
 void func_15047700(Game71820Matrix *arg0, s32 arg1, f32 xEye, f32 yEye, f32 zEye, f32 xAt, f32 yAt, f32 zAt, f32 xUp, f32 yUp, f32 zUp) {
     f32 len;

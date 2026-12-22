@@ -2,6 +2,7 @@
 #define F3DEX_GBI_2
 #include "PR/gbi.h"
 #include "game_functions.h"
+#include "globals.h"
 
 /*
  * Reviewed source unit: src/game/game_305D0.c
@@ -9,8 +10,6 @@
  */
 
 extern s32 D_800B0E30;
-extern u8 *D_800B0E34;
-extern Gfx *D_800B0E00[4];
 extern s32 D_800D3300[];
 void func_15001460(s8 *);
 void func_15001970(void);
@@ -58,13 +57,8 @@ typedef struct {
     u8 assetList;
 } Game305D0Scene;
 
-extern Vtx *D_800B0E10[4];
-extern s32 D_800B0E20[4];
-extern u32 D_800B0E40[4];
-extern u8 D_800B0E38;
 extern Game305D0AssetEntry *D_800B0E50;
 extern Game305D0Scene *D_800B0DF0;
-extern s32 *D_80082B20[5];
 void *func_10003C40(s32, s32, s32, s32);
 void func_100226F0(void *, s32);
 void func_15003120(s32, s32, s32);
@@ -146,12 +140,6 @@ void func_150031EC(s32 level) {
         }
     }
 }
-extern s32 D_800B0E58[];
-extern s8 D_800BC448[];
-extern s32 D_800BE9F0;
-extern s32 D_800D9F58;
-extern s32 D_800D9F5C;
-extern u8 D_800D9F60;
 
 void func_150034B4(void) {
     s32 i;
@@ -171,9 +159,6 @@ void func_150034B4(void) {
 void func_10004074(s32);
 void *func_10003C40(s32, s32, s32, s32);
 void func_10004514(s32, s32, s32, s32);
-extern u8 D_1A37E0[];
-extern u16 D_80091D20[];
-extern u16 D_800B87A0[];
 
 void func_15003570(void) {
     u8 *buffer;
@@ -215,15 +200,6 @@ typedef struct {
 
 void func_150026E8(s32);
 s32 func_15002878(void);
-extern u32 D_8003809C;
-extern u32 D_800D2C2C;
-extern u8 D_800D2C68;
-extern u8 *D_800D3668;
-extern s32 D_800D366C;
-extern s32 D_800DBE38;
-extern s16 *(*D_800DBE3C)[3];
-extern u8 D_800DBE62;
-extern s32 D_800DBEF0;
 extern Game305D0Record *D_800DBEF4;
 
 void func_15003668(s32 arg0) {
@@ -284,9 +260,6 @@ void func_15001A08(void);
 void func_15001BC8(s32, s16 *, s16 *);
 void func_15001CEC(s32);
 void func_150025FC(void);
-extern s16 D_800DBE2A;
-extern s16 D_800DBE2C;
-extern u8 D_800DBE62;
 
 void func_150038A0(void) {
     func_15001A08();
@@ -313,7 +286,6 @@ s32 func_1500390C(s32 cachedAddress) {
 void func_150039B0(s32 arg0) {
 
 }
-extern s32 *D_800DBE5C;
 
 void func_150039BC(s32 arg0) {
     s32 v;
@@ -331,5 +303,4 @@ void func_150039BC(s32 arg0) {
  * the per-scene asset lists func_150031EC indexes by D_800B0DF0->assetList (index 0 is unused).
  * Evidence: docs/evidence/data-layout/game_unit_data.md
  */
-extern s32 D_8009016C[], D_80090184[], D_800901C4[], D_80090150[];
 s32 *D_80082B20[5] = { NULL, D_8009016C, D_80090184, D_800901C4, D_80090150 };

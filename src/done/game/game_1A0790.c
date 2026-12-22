@@ -1,5 +1,6 @@
 #include "types.h"
 #include "PR/mbi.h"
+#include "globals.h"
 
 /*
  * Reviewed source unit: src/game/game_1A0790.c
@@ -33,7 +34,6 @@ typedef struct Game1A0790Scene {
 void func_151733E4(s32, s32, s32, s32, s32);
 extern Game1A0790Scene *D_800B0DF0;
 extern Game1A0790Output D_8008CC70[];
-extern s8 D_800DD2E0;
 
 void func_151732E0(s32 arg0) {
     s8 temp_a0;
@@ -74,14 +74,6 @@ Gfx *func_151733D8(Gfx *arg0, s32 arg1) {
 }
 
 s8 func_15173994(s32);
-extern u8 D_800DD2E4[];
-extern u16 D_800DD2E8;
-extern u16 D_800DD2EA;
-extern u16 D_800DD2EC;
-extern u16 D_800DD2EE;
-extern s16 D_800DD2F0;
-extern s16 D_800DD2F2;
-extern s16 D_800DD2F4;
 
 void func_151733E4(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     s32 i = 0;
@@ -173,8 +165,6 @@ void func_151733E4(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
 }
 
 extern void *D_800DBFF0;
-extern u8 D_800DBEA8[];
-extern u8 D_800DD2E4[];
 
 void func_151738C4(s32 arg0) {
     if (D_800B0DF0->unk_46 == -1) {

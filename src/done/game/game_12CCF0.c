@@ -1,5 +1,6 @@
 #include "types.h"
 #include "game_functions.h"
+#include "globals.h"
 
 /*
  * Reviewed source unit: src/game/game_12CCF0.c
@@ -18,7 +19,6 @@ void func_15145EA4(s32 *, s32 *, s32, s32);
  * Evidence: docs/evidence/data-layout/game_unit_data.md
  */
 u8 D_80088BB0 = 9;
-extern s32 D_800A2130;
 
 f32 func_150ADA68(void);
 void func_150FFCC8(void *, void *, void *, void *, void *);
@@ -29,7 +29,6 @@ void func_150FFB6C(Vec3f *, void *, struct127 *, s32);
 void *func_15102B38(s32, u8, s32, s32, f32 *, s16, u8, f32, s32, u8, s32, s16, u8, s32);
 void func_15081690(void *, f32, f32, f32, f32, f32, f32, void *, f32, s32, s32, s32, s8, s32, s32);
 s32 func_15081E78(void *, void *, u32);
-extern u8 D_800A213C[];
 
 void func_150FF840(struct127 *arg0, u8 arg1, u8 arg2, u8 arg3, s32 arg4) {
     Vec3f position, direction, third, fourth;
@@ -84,7 +83,6 @@ void func_150FF840(struct127 *arg0, u8 arg1, u8 arg2, u8 arg3, s32 arg4) {
 }
 
 void func_1505D1C4(f32, f32, f32, s32, s32, u16, s32, s32);
-extern struct127 D_800CC2D0[26];
 
 void func_150FFB6C(Vec3f *arg0, void *arg1, struct127 *arg2, s32 arg3) {
     s32 actor_index;
@@ -171,7 +169,6 @@ typedef struct Game12CCF0Colors {
 void func_15143794(s16, s16, f32, void *);
 void func_15145974(void *, f32 *, f32 *);
 extern Game12CCF0Colors D_800A2160;
-extern Vec3f D_800A5480;
 
 void func_150FFD84(f32 *arg0, f32 *arg1, u8 arg2, s32 arg3) {
     u32 random1;

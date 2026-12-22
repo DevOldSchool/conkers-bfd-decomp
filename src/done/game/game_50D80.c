@@ -1,6 +1,7 @@
 #include "types.h"
 #include "game_functions.h"
 #include "game_path.h"
+#include "globals.h"
 
 /*
  * Reviewed source unit: src/game/game_50D80.c
@@ -48,8 +49,6 @@ typedef struct Game50D80FadeOwner {
     Game50D80Fade *fade;
 } Game50D80FadeOwner;
 void func_10004074(s32);
-extern s32 D_800BE9E4, D_800C35B0[2], D_800C3640[];
-extern u8 D_800C35E8[2], D_800C3C88, D_800C3C89;
 extern Game50D80DispatchState *D_800C3958[];
 
 s32 func_150238D8(Game50D80FadeOwner *arg0, s32 arg1, u32 *arg2,
@@ -118,10 +117,6 @@ typedef struct {
     s8 field5;
     s16 unk_6;
 } Game50D80Record;
-
-extern u16 *D_800C35D8[];
-extern s32 D_800C3640[];
-extern u8 D_800C3688[];
 
 s32 func_15023BB0(u32 arg0, s32 arg1, s32 arg2, void **arg3, s32 arg4, s32 arg5,
                   s32 arg6, s32 arg7, s32 arg8, s32 arg9, s32 arg10) {
@@ -261,7 +256,6 @@ void func_15023DE0(void **arg0, void **arg1, s32 *arg2, s32 *arg3,
 }
 
 void func_1502A8A0(void *, s32, s32, s32, s32);
-extern s32 D_800C3D50;
 
 void func_15024130(s32 arg0, s32 arg1) {
     s32 i;
@@ -272,7 +266,6 @@ void func_15024130(s32 arg0, s32 arg1) {
         func_1502A8A0(*(void **)entry, entry[8], *(u16 *)(entry + 0xA), *(s32 *)(entry + 4), arg1);
     }
 }
-extern u16 D_800C3C9A;
 
 typedef struct Game50D80QueueEntry {
     s32 record;
@@ -309,9 +302,6 @@ void func_150241B4(Game50D80QueueEntry *queue, s32 *count, s32 record, s32 track
 }
 void func_15024130(s32, s32);
 void func_150241B4(Game50D80QueueEntry *, s32 *, s32, s32, s32, s32, s32);
-extern s32 D_800C35B8[];
-extern u8 D_800C35C0[], D_800C35EA[2], D_800C363A[], D_800C3C8C;
-extern u8 D_800C3638;
 
 void func_150242F8(s32 mode, s32 owner) {
     Game50D80Record *record;
@@ -503,61 +493,10 @@ void func_150B7220(s32, s32, s32, s32);
 void *func_1516A7B0(s32, s32, s32, s32, void *, s32);
 void *func_1518D1C0(void *, s16, s16, u8, u8, s32, void *);
 
-extern s8 D_800E0BF4;
-extern u8 D_800BEAAB;
-extern s32 D_80090214[];
-extern u8 **D_800C35E0[2];
 extern Game50D80DispatchEntry *D_800C35F0[];
-extern u8 D_800C35F8;
-extern u8 D_800DBFF4[4];
 extern struct108 *D_800DBFF0;
 extern Game50D80Pad8 *D_800B0DF0;
 extern Game50D80Model *D_800D1C90[];
-extern struct127 D_800CC2D0[26];
-extern s32 D_80041FDC;
-extern s32 D_800BE9E8;
-extern u8 D_800BE9ED;
-extern s32 D_800BE9F0;
-extern u8 D_800BEA0C;
-extern u8 D_800C35C2;
-extern u8 D_800C35C3;
-extern f32 D_800C364C;
-extern f32 D_800C3650;
-extern u8 D_800C3654[2];
-extern u8 D_800C3656[2];
-extern u8 D_800C3658[2];
-extern u8 D_800C365A[];
-extern u8 D_800C365C[2];
-extern u8 D_800C365E[2];
-extern u8 D_800C3660[2];
-extern u8 D_800C3662;
-extern f32 D_800C3674;
-extern f32 D_800C3678;
-extern s32 D_800C367C;
-extern u8 D_800C3680;
-extern u8 D_800C3681;
-extern u8 D_800C3682;
-extern u8 D_800C3683;
-extern u8 D_800C3C8B;
-extern u8 D_800C3C8D;
-extern u8 D_800C3C9D;
-extern s16 D_800C3C9E;
-extern u8 D_800C3E78;
-extern struct127 *D_800D154C;
-extern u8 D_800D18D0;
-extern s32 D_800D2450;
-extern struct178 *D_800D3098;
-extern u8 D_800D9890;
-extern f32 D_800D9B1C;
-extern f32 D_800D9B20;
-extern u8 D_800DBEAC;
-extern u16 D_800DDE08;
-extern u16 D_800DDE10[4];
-extern f32 *D_800DDE18;
-extern u8 D_800DDE40;
-extern f32 *D_800DDE44;
-extern f32 *D_800DDE48;
-extern f32 *D_800DDE4C;
 
 /*
  * This unit's .data section runs from 0x80084110 to 0x8008415A plus end-of-object padding to
@@ -1444,11 +1383,7 @@ void func_151C329C(f32 *, u8, s32);
 void *func_151C62D0(void *, u8, u8, void *, s16, u8, s32);
 void func_151CFA4C(void *, u8, s32);
 void func_151DBAA8(f32 *, s32, u8, u8, s32);
-extern s16 (*D_8008ABE8[28])[4];                             /* s16 ids per kind: query, signal, two parent kinds; -1 = none */
-extern s32 D_8008CA50;
-extern f32 D_800AAA90[3];
 extern GameSpatialPoint *D_800C3868[2][30];
-extern u8 *D_800C3960[2][30];
 
 typedef struct Game50D80Packet6D4 {
     s32 unk00;
@@ -2696,9 +2631,6 @@ void func_15188810(u8 *, s32, s32);
 void func_15188AD0(s32);
 void func_151557FC(s32, s32, f32);
 void func_15155F90(void);
-extern s8 D_800C3C8A;
-extern u16 D_800C3C8E;
-extern u8 D_800C3E78;
 s32 func_150238D8(Game50D80FadeOwner *, s32, u32 *, s32, s32, s32, s16 *);
 s32 func_15029BB8(Game50D80Record *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, struct127 *arg5, void *arg6, f32 *arg7, s32 arg8, s32 arg9) {
     s32 vol;
@@ -2971,10 +2903,8 @@ s32 func_15029BB8(Game50D80Record *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4,
 
 
 
-extern u8 D_800C35E8[2];
 extern Game50D80DispatchEntry *D_800C35F0[];
 extern Game50D80DispatchState *D_800C3958[];
-extern u8 D_800C3C88;
 void *func_15083E90(u8);
 s32 func_150265CC(Game50D80CommandFields *, s32, s32, s32, s32, struct127 *, void *, Vec3f *, s32);
 s32 func_15029BB8(Game50D80Record *, s32, s32, s32, s32, struct127 *, void *, f32 *, s32, s32);

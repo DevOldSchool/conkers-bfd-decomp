@@ -4,6 +4,7 @@
 #define F3DEX_GBI_2
 #endif
 #include <PR/mbi.h>
+#include "globals.h"
 
 /*
  * Reviewed source unit: src/game/game_169510.c
@@ -16,7 +17,6 @@ void func_1513CAD4(void *arg0);
 extern s32 (*D_80089C70[])(u8 *);
 extern s32 (*D_80089CA8[])(u8 *);
 extern u8 D_80090B64[];
-extern s32 D_800BE9E4;
 
 void func_1513C060(u8 *arg0) {
     s32 boundary;
@@ -96,8 +96,6 @@ void *func_10022EC0(void *, const void *, u32);
 void func_1513FFF4(void *, u8, u8);
 void func_151400D0(void *, void *);
 s32 func_1515D480(s32);
-extern u8 D_800A4AA0[0x28];
-extern s32 D_80082FA0;
 
 // arg0 and arg1 are pointers: arg0 is read through and copied with func_10022EC0;
 // arg1 is null-tested, replaced by &D_800A4AA0 and passed to func_151400D0.
@@ -259,7 +257,6 @@ void func_1513C900(void *arg0) {
     func_15169824(arg0);
 }
 void func_100043B4(void *, s32);
-extern s32 D_80082FA0;
 
 void func_1513C92C(u8 *arg0) {
     s32 i;
@@ -394,8 +391,6 @@ Gfx *func_15142FBC(Gfx *, s32, s32, u8 *);
 void func_151441A4(s16 *, s16 *, s16 *, s16 *, u8, u8, u8, s32, u8, u8, u8, u8, u8, u8);
 void func_151442FC(s16 *, s16 *, s16 *, s16 *, u8, u8, u8, u8, u8, u8, u8, u8, u8, u8);
 s32 func_151462C8(s32, u8 *, u8, u8 *, u8, s16, f32 *, u8, s32);
-extern s32 D_800A4AC8[28][2];
-extern u32 D_800D2C9C;
 
 Gfx *func_1513CBF0(Gfx *gdl, Game169510DrawOwner *owner, s16 viewport) {
     // RULE-EXCEPTION: frame/interchangeable, the reference reserves a home at sp+0x7C that no instruction touches (changed sits at 0x7B); without this local changed lands at 0x7F (score 129); naming the transformMode or colorMode ternary as mode both score 0
@@ -452,8 +447,6 @@ Gfx *func_1513CBF0(Gfx *gdl, Game169510DrawOwner *owner, s16 viewport) {
     }
     return gdl;
 }
-
-extern void (*D_80089F60)(s32, s32, u8);
 
 void func_1513CF9C(s32 arg0, s32 arg1, u8 arg2) {
     D_80089F60(arg0, arg1, arg2);
@@ -604,7 +597,6 @@ typedef struct Game169510Effect {
 } Game169510Effect;
 
 void func_100226F0(void *, s32);
-extern f32 D_800A5184;
 
 void *func_1513D2F0(void *arg0, void *arg1, u8 arg2, u8 arg3, u8 arg4,
     u8 arg5, u8 arg6, s32 arg7, s32 arg8, s32 arg9, u8 arg10, s32 arg11) {
@@ -680,7 +672,6 @@ void *func_1513D2F0(void *arg0, void *arg1, u8 arg2, u8 arg3, u8 arg4,
 void *func_1513D4B8(void *arg0, void *arg1, u8 arg2, u8 arg3, u8 arg4, u8 arg5, u8 arg6, s32 arg7, u8 arg8, s32 arg9) {
     return func_1513D2F0(arg0, arg1, arg2, arg3, arg4, arg5, arg6, 0, 0, arg7, arg8, arg9);
 }
-extern u8 D_800A4AA0[0x28];
 
 void *func_1513D524(void *arg0, u8 arg1, u8 arg2, u8 arg3, u8 arg4, u8 arg5, s32 arg6, u8 arg7, s32 arg8) {
     return func_1513D2F0(arg0, &D_800A4AA0, arg1, arg2, arg3, arg4, arg5,
@@ -1140,8 +1131,6 @@ s32 func_1513E2AC(Game169510DrawOwner *owner, s32 arg1, s32 arg2, f32 arg3, f32 
     }
 }
 
-extern f32 D_800BE9A4;
-
 typedef struct Game169510Motion {
     u8 unk_0[8];
     f32 vx, vy, vz;
@@ -1253,8 +1242,6 @@ void *func_1513E83C(Game169510ScaledOwner *owner, s16 arg1) {
     }
     return result;
 }
-
-extern f32 D_800DD1D8[], D_800DD1E8[];
 
 void *func_1513EAD8(void *arg0, s32 arg1, s16 arg2) {
     Game169510ScaledVertex *vertices;
@@ -1381,8 +1368,6 @@ void *func_1513EE14(Game169510ScaledOwner *owner, s16 arg1) {
 }
 f32 func_15047C00(f32);
 f32 func_15047D60(f32);
-extern f32 D_800A51BC, D_800A51C0;
-extern f32 D_800BE9A8;
 
 void *func_1513F114(Game169510ScaledOwner *owner, s16 arg1) {
     Game169510ScaledVertex *vertices;
@@ -1463,8 +1448,6 @@ void func_1513F4B0(s32 arg0, s16 arg1) {
     func_15140410(arg0, arg0 + 0x110, arg0 + 0x11C, arg1);
 }
 s16 func_15143044(u8, s32);
-extern u8 D_800A4BA8[];
-extern s16 D_800DD1BE;
 
 
 Gfx *func_1513F4E4(Gfx *gdl, u8 arg1, u8 *arg2) {
@@ -1497,7 +1480,6 @@ void func_1513F6C0(void *arg0, u8 arg1, u8 arg2) {
     *(u8 *)((u8 *)arg0 + 0x80) = arg1;
     *(u8 *)((u8 *)arg0 + 0x81) = arg2;
 }
-extern f32 D_800BE9A4;
 
 s32 func_1513F6E8(void *arg0) {
     f32 temp_fv0;
@@ -1507,7 +1489,6 @@ s32 func_1513F6E8(void *arg0) {
     *(f32 *)((u8 *)arg0 + 0x30) = (f32) (*(f32 *)((u8 *)arg0 + 0x30) + (temp_fv0 * D_800BE9A4));
     return 1;
 }
-extern f32 D_800BE9A8;
 
 typedef struct Game169510Velocity {
     f32 x, y, z;
@@ -1796,12 +1777,10 @@ void *func_15140190(Game169510RenderOwner *arg0, s16 arg1) {
     return result;
 }
 void func_15169260(void *arg0, s32 arg1, s32 arg2, u8 arg3);
-extern s32 D_800A5168[];
 
 void func_151403A8(void *arg0, u8 arg1) {
     func_15169260(&D_800A5168, 4, (s32) arg0, arg1);
 }
-extern u8 D_800A5178;
 
 void func_151403DC(s32 arg0, u8 arg1) {
     func_15169260(&D_800A5178, 3, arg0, arg1);

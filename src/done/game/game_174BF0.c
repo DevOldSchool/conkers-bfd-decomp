@@ -4,13 +4,13 @@
 #define F3DEX_GBI_2
 #endif
 #include <PR/mbi.h>
+#include "globals.h"
 
 /*
  * Reviewed source unit: src/game/game_174BF0.c
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_effect_dispatch_engine.md
  */
 
-extern s32 D_800BE9E4;
 extern s32 (*D_8008A200[])(u8 *, s32);
 extern s32 (*D_8008A23C[])(u8 *, s32);
 extern s32 (*D_8008A284[])(u8 *, s32);
@@ -82,7 +82,6 @@ void func_15147928(void *arg0) {
     func_15169824(arg0);
 }
 void func_100043B4(void *, s32);
-extern s32 D_80082FA0;
 
 void func_1514795C(u8 *arg0) {
     s32 i;
@@ -234,7 +233,6 @@ void func_15147D1C(void *arg0, s32 arg1, u8 arg2) {
     }
 }
 void func_15169260(void *, s32, s32, u8);
-extern s32 D_800A5760[];
 
 void func_15147D64(s32 arg0, u8 arg1) {
     func_15169260(&D_800A5760, 2, arg0, arg1);

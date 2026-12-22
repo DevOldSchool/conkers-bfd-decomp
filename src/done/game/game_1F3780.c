@@ -1,5 +1,6 @@
 #include "types.h"
 #include "game_functions.h"
+#include "globals.h"
 
 /*
  * Reviewed source unit: src/game/game_1F3780.c
@@ -49,16 +50,6 @@ void *func_151C229C(Vec3f *, Vec3f *, s32, Vec3f *, u8, void *, f32, f32, f32, f
 f32 sqrtf(f32);
 f32 fabsf(f32);
 #pragma intrinsic(sqrtf, fabsf)
-extern s32 D_80082FA0;
-extern s32 D_800AAB00[];
-extern Vec3f D_800AAB08[];
-extern u8 D_800AAB20[];
-extern Vec3f D_800AAB38[], D_800AAB50[];
-extern Vec3f D_800AAB68[];
-extern f32 D_800AABF8;
-extern f32 D_800AABFC;
-extern f32 D_800AAC00;
-extern u8 D_800DCA20;
 
 void *func_151C62D0(Game1F3780Actor *arg0, u8 arg1, u8 arg2, void *arg3, s16 arg4, u8 arg5, s32 arg6) {
     Vec3f position;
@@ -191,11 +182,6 @@ void func_151C69A0(s32 arg0, s32 arg1, s32 arg2) {
 }
 void func_15143134(f32 *, f32 *, s32);
 void *func_15102B38(s32, u8, s32, s32, f32 *, s16, u8, f32, s32, u8, s32, s16, u8, s32);
-extern f32 D_800AAC10;
-extern f32 D_800AAC14;
-extern f32 D_800AAC18;
-extern f32 D_800AAC1C;
-extern f32 D_800AAC20;
 
 void func_151C69CC(arg0, arg1, arg2)
 s32 arg0;

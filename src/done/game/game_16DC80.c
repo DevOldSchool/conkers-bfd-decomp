@@ -1,6 +1,7 @@
 #include "types.h"
 #include "game_functions.h"
 #include "game_render_view.h"
+#include "globals.h"
 
 /*
  * Reviewed source unit: src/game/game_16DC80.c
@@ -58,7 +59,6 @@ typedef struct Game16DC80Object {
 
 void *func_10022EC0(void *, const void *, u32);
 void *func_1513D524();
-extern s32 D_800DC9F0;
 
 s32 func_151407D0(void *arg0, u32 arg1, Game16DC80Descriptor *arg2,
     u8 arg3, u8 arg4, u8 arg5, u8 arg6, s8 arg7, u8 arg8, s32 arg9) {
@@ -88,8 +88,6 @@ s32 func_15144B34(s32);
 s32 func_15144CEC(f32 *, f32 *, f32 *, f32 *, f32 *, u8);
 void func_151D5D60(void **, s16, s32, void **, u8 *);
 extern s32 (*D_80089F90[])(void *, s16);
-extern DepthEncoding D_80089630[8];
-extern u8 D_800BE9C0;
 f32 fabsf(f32);
 #pragma intrinsic(fabsf)
 f32 sqrtf(f32);
@@ -299,7 +297,6 @@ struct Game1AB530Node;
 void func_1517E134(struct Game1AB530Node *);
 typedef void (*Game16DC80Release)(Game1411E4State *);
 extern Game16DC80Release D_80089F9C[];
-extern s32 D_800DC9F0;
 
 void func_151411E4(Game1411E4State *arg0) {
     void **attached = &arg0->field_154;
@@ -321,11 +318,6 @@ void func_15141250(Game1411E4State *arg0) {
     D_800DC9F0 -= 1;
     D_80089FE4[arg0->field_168](arg0);
 }
-extern s32 D_80082FA0;
-extern s32 D_800A5168[];
-extern s32 D_800BE620;
-extern s32 D_800BE624;
-extern u16 *D_800BE9C4;
 extern Game16DC80Object *D_800DCE50[2][0x68];
 
 void func_151412BC(void) {
@@ -399,7 +391,6 @@ void func_1514143C(void *arg0) {
     }
 }
 f32 func_150ADA68();                                /* extern */
-extern f32 D_800BE9A4;
 
 s32 func_15141478(u8 *arg0) {
     struct Range { f32 base, low, high, target, timer, period, rate; };
@@ -422,7 +413,6 @@ s32 func_15141478(u8 *arg0) {
 /* Call context: func_15047D60: unique active project prototype */
 f32 func_15047D60(f32);
 f32 func_15144B68(f32);                             /* extern */
-extern f32 D_800BE9A4;
 
 s32 func_15141564(u8 *arg0) {
     typedef struct {

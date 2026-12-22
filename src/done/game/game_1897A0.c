@@ -5,6 +5,7 @@
 #define F3DEX_GBI_2
 #endif
 #include <PR/mbi.h>
+#include "globals.h"
 
 /*
  * Reviewed source unit: src/game/game_1897A0.c
@@ -28,7 +29,6 @@ void *func_1515C2F0(void *arg0, void *arg1, s32 arg2, s32 arg3, u8 arg4, s32 arg
     func_10022EC0(*(void **)((u8 *)temp_v0 + 0x98), (void *)arg2, 0x3C);
     return sp3C;
 }
-extern f32 D_800BE9A4;
 typedef s32 (*Game1897A0UpdateCallback)(void *);
 extern Game1897A0UpdateCallback D_8008B080[];
 
@@ -128,7 +128,6 @@ s32 func_1515C388(Game1897A0Trail *arg0) {
     }
     return 1;
 }
-extern s32 D_800BE9E4;
 typedef s32 (*Game1897A0ActionCallback)(void *, void *);
 extern Game1897A0ActionCallback D_8008B084[];
 
@@ -202,9 +201,6 @@ void func_151442FC(s16 *, s16 *, s16 *, s16 *, u8, u8, u8, u8, u8, u8, u8, u8, u
 void func_151D5D60(void **, s16, s32, void **, u8 *);
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
-extern u8 D_80090E78[];
-extern s32 D_800A4AC8[28][2];
-extern u32 D_800D2C9C;
 
 Gfx *func_1515C6F4(Game1897A0Trail *arg0, Gfx *gdl, s16 viewport) {
     Vtx *vertices;

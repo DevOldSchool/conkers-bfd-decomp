@@ -1,12 +1,11 @@
 #include "types.h"
 #include "game_functions.h"
+#include "globals.h"
 
 /*
  * Reviewed source unit: src/game/game_AC030.c
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_resource_helper_groups.md
  */
-
-extern s32 D_800BE9F0;
 
 void func_1507EB80(u8 *arg0, s32 *arg1, u8 arg2) {
     s32 temp_v0;
@@ -20,8 +19,6 @@ void func_1507EB80(u8 *arg0, s32 *arg1, u8 arg2) {
     }
 }
 void func_10023A10(void *, void *, s32);
-extern void *D_80086C24[];
-extern u8 D_8009BBF0[];
 
 void func_1507EBB8(u8 *arg0, s32 *arg1, s32 arg2) {
     struct { s32 count; void *source; } copy;
@@ -124,7 +121,6 @@ void func_1507EEB8(u8 arg0, u8 *arg1) {
     }
     arg1[0] = arg0;
 }
-extern struct127 *D_800D154C;
 
 void func_1507EEF4(void) {
     u8 *temp_v1;
@@ -167,9 +163,6 @@ u8 func_1515942C(void *, s16, s16, s16, s16, s16);
 s32 func_1507FFD8(void *);
 s32 func_1507F4C0(s32);
 void func_1507FF94(void *);
-extern u8 D_800C3E78;
-extern u8 D_800D18C0;
-extern struct127 D_800CC2D0[26];
 
 typedef struct GameAC030AnimationState {
     u8 mode;
@@ -292,8 +285,6 @@ void func_1507EFD0(void) {
     func_1507EE58(state->sequence, history);
 }
 
-extern u8 *D_80086BA0[];
-
 s32 func_1507F454(void) {
     GameAC030AnimationState *animation;
     u8 sequence;
@@ -337,7 +328,6 @@ s32 func_1507F4C0(s32 arg0) {
     return (random % range) + base;
 }
 void func_1505E650(struct127 *, u16, f32, f32, f32, f32, s32);
-extern u8 D_800B85A4[];
 
 void func_1507F54C(struct127 *arg0) {
     s32 id;
@@ -405,9 +395,6 @@ typedef struct GameAC030Playback {
 
 
 void func_1507CD64(void *, s32);
-extern s8 D_8008FD8C;
-extern u8 D_800C35EA[2];
-extern u8 D_800BE616;
 
 void func_1507F640(void) {
     GameAC030Playback *playback;
@@ -575,9 +562,6 @@ void func_1507F640(void) {
 typedef struct GameFC2CFrame { u8 pad0[6]; u8 flags; u8 pad7; } GameFC2CFrame;
 typedef struct GameFC2CSequence { u8 pad0[4]; u8 id; u8 frame; u8 flags; u8 pad7; } GameFC2CSequence;
 extern struct GameFC2CFrame D_8009B8B0[];
-extern s32 D_800418B0[][16];
-extern u8 D_800419A0;
-extern s32 D_800D18C4;
 void func_1000E7A0(u32, s32);
 void func_1000E8C4(s32);
 void func_1000D96C(s32, s32, s32);
@@ -644,8 +628,6 @@ void func_1507FC2C(void *arg0) {
 
 void func_1507FC2C(void *);
 void func_1507FF94(void *);
-extern s32 D_800BE9E4;
-extern u8 D_800C35EA[2];
 
 void func_1507FEA0(struct127 *arg0) {
     GameAC030AnimationState *anim;
@@ -718,7 +700,6 @@ typedef struct GameAC030TargetGroups {
 struct178 *func_150A3194(s32, s32, s32, s32, s32);
 s32 func_15037698(s32, s32, s32, f32, f32, f32, f32 *, f32, s32, s32);
 extern GameAC030TargetGroups D_80086C50;
-extern struct127 D_800CC2D0[26];
 extern GameAC030Target *D_800DCE50[];
 
 s32 func_1507FFD8(void *arg0) {
@@ -774,14 +755,6 @@ s32 func_1507FFD8(void *arg0) {
 }
 
 /* Frame sequences in this unit's .rodata. */
-extern u8 D_8009BAE0[], D_8009BAE4[], D_8009BAEC[], D_8009BAF0[], D_8009BAF4[], D_8009BAF8[];
-extern u8 D_8009BAFC[], D_8009BB00[], D_8009BB08[], D_8009BB18[], D_8009BB1C[], D_8009BB20[];
-extern u8 D_8009BB24[], D_8009BB2C[], D_8009BB30[], D_8009BB34[], D_8009BB38[], D_8009BB3C[];
-extern u8 D_8009BB44[], D_8009BB58[], D_8009BB5C[], D_8009BB60[], D_8009BB64[], D_8009BB68[];
-extern u8 D_8009BB6C[], D_8009BB70[], D_8009BB74[], D_8009BB78[], D_8009BB7C[], D_8009BB80[];
-extern u8 D_8009BB84[], D_8009BB88[], D_8009BB90[], D_8009BBA4[], D_8009BBAC[], D_8009BBB8[];
-extern u8 D_8009BBBC[], D_8009BBC0[], D_8009BBC4[], D_8009BBCC[], D_8009BBD4[], D_8009BBDC[];
-extern u8 D_8009BBE8[], D_8009BBEC[];
 
 /*
  * This unit's complete .data section, 0x80086BA0-0x80086C5C plus

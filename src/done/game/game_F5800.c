@@ -1,13 +1,11 @@
 #include "types.h"
 #include "game_functions.h"
+#include "globals.h"
 
 /*
  * Reviewed source unit: src/game/game_F5800.c
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_narrow_effect_record_cores.md
  */
-
-extern u8 D_800BE9A0;
-extern s32 D_800BE9E4;
 
 typedef struct GameF5800Record {
     u8 state;
@@ -91,7 +89,6 @@ void func_150C851C(s32 arg0) {
     }
 }
 s32 func_1510D0EC(s32, s32 *, s32, s32);
-extern s32 *D_80088810[2];
 
 typedef struct GameF5800Command {
     u32 w0;
@@ -128,7 +125,5 @@ GameF5800Command *func_150C8600(GameF5800Command *arg0) {
  * This unit's complete .data section, 0x80088810-0x80088818 plus end-of-object padding to 0x80088820.
  * Evidence: docs/evidence/data-layout/game_unit_data.md
  */
-extern s32 D_80090230[];
-extern s32 D_80090244[];
 
 s32 *D_80088810[2] = { D_80090230, D_80090244 };

@@ -5,6 +5,7 @@
 #include <PR/mbi.h>
 #include "game_functions.h"
 #include <PR/gbi.h>
+#include "globals.h"
 
 /*
  * Reviewed source unit: src/game/game_1AC2F0.c
@@ -18,10 +19,6 @@ typedef struct Game1AC2F0Color {
 } Game1AC2F0Color;
 
 extern Game1AC2F0Color D_800DDDA0[];
-extern u8 D_800DDDC0[];
-extern s8 D_800DDDAC[];
-extern s32 D_800DDE28[];
-extern s32 D_800DDDB0[];
 void func_1517EE40(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s8 arg4, s32 arg5) {
     Game1AC2F0Color *temp_a0;
     s8 *temp_v0;
@@ -66,8 +63,6 @@ s32 func_1517EFAC(s32 arg0) {
     }
     return 0;
 }
-extern s32 D_80082FA0;
-extern f32 D_800DDDC8[4];
 
 s32 func_1517EFDC(void) {
     s32 temp_v0;
@@ -105,7 +100,6 @@ typedef struct Game1AC2F0FillViewportPrefix {
 
 extern s32 D_800BE628;
 
-#define _SHIFTL(v, s, w) ((u32)(((u32)(v) & ((0x01 << (w)) - 1)) << (s)))
 s32 func_1517F08C(s32 arg0, s32 alpha, s32 red, s32 green, s32 blue, s32 viewport_index) {
     { Game1AC2F0FillCommand *command = (Game1AC2F0FillCommand *)arg0; arg0 += sizeof(Game1AC2F0FillCommand); command->word0 = _SHIFTL(0xE7, 24, 8); command->word1 = 0; }
     { Game1AC2F0FillCommand *command = (Game1AC2F0FillCommand *)arg0; arg0 += sizeof(Game1AC2F0FillCommand); command->word0 = 0xFCFFFFFF; command->word1 = 0xFFFDF6FB; }
@@ -129,7 +123,6 @@ s32 func_1517F3A0(s32 arg0, s32 arg1) {
     return func_1517F08C(arg0, intensity, color->red, color->green,
                           color->blue, arg1);
 }
-extern s32 D_800BE9E4;
 
 s32 func_1517F40C(s32 arg0) {
     if (D_800DDDB0[arg0] >= D_800DDE28[arg0]) {
@@ -143,8 +136,6 @@ void func_1517F448(s32 arg0) {
     }
 }
 extern Game1AC2F0Color D_800DDD90[];
-extern u8 D_800DDD9C[];
-extern u16 D_800DDE10[4];
 
 void func_1517F488(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5) {
     Game1AC2F0Color *color = &D_800DDD90[arg5];
@@ -170,13 +161,6 @@ s32 func_1517F4D8(s32 arg0, s32 arg1) {
     temp_v0 = (u8 *)D_800DDD90 + (arg1 * 3);
     return func_1517F08C(arg0, (s32)temp_a1, temp_v0[0], temp_v0[1], temp_v0[2], arg1);
 }
-extern u8 D_800DDD88;
-extern u8 D_800DDD89;
-extern u8 D_800DDD8A;
-extern u8 D_800DDD8B;
-extern u8 D_800DDD8C;
-extern u16 D_800DDE08;
-extern u8 D_8008D010[][6];
 
 s32 func_1517F564(s32 arg0) {
     s32 intensity;
@@ -216,8 +200,6 @@ void func_1517F720(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     D_800DDD8B = arg3;
     D_800DDD8C = (s8) arg4;
 }
-extern s32 D_80082FA0;
-extern s32 D_800BE9E4;
 
 void func_1517F75C(void) {
     s32 i;
@@ -258,7 +240,6 @@ typedef struct Game1AC2F0Viewport {
     u8 pad34[0x14C];
 } Game1AC2F0Viewport;
 void func_150A7A00(void *, f32, f32, f32, f32 *, f32 *, f32 *, f32 *);
-extern f32 D_800D9D10[4][4][4];
 extern s32 D_800BE628;
 extern u8 D_800DDDE8[];
 
@@ -407,15 +388,6 @@ Game1AC2F0FillCommand *func_1517FB9C(Game1AC2F0FillCommand *gdl, s32 size, s32 t
 }
 
 s32 func_1510D0EC(s32, s32 *, s32, s32);
-extern Gfx D_8008D018[];
-extern s32 D_80090298[];
-extern u8 D_800C35EA[2];
-extern u8 D_800DDD78[];
-extern u8 D_800DDE1C[];
-extern u8 D_800DDE40;
-extern f32 *D_800DDE44;
-extern f32 *D_800DDE48;
-extern f32 *D_800DDE4C;
 
 #define GAME1AC2F0_COMMAND(gdl, w0, w1)                     \
     {                                                       \
@@ -612,16 +584,6 @@ Game1AC2F0FillCommand *func_15180580(Game1AC2F0FillCommand *gdl, s32 arg1) {
 }
 
 void func_150A7960(void *, f32, f32, f32, f32 *, f32 *, f32 *);
-extern f32 D_800A7260[];
-extern f32 D_800A7270[];
-extern u8 D_800BE9B4;
-extern struct127 D_800CC2D0[26];
-extern u8 D_800DDD70[];
-extern u8 D_800DDD74[];
-extern u16 D_800DDD80[];
-extern f32 D_800DDDD8[4];
-extern u8 D_800DDE20[];
-extern u8 D_800DDE3C[];
 f32 fabsf(f32);
 #pragma intrinsic(fabsf)
 
@@ -795,7 +757,6 @@ void func_151814FC(void) {
         }
     }
 }
-extern f32 D_800DDDC8[4];
 
 s32 func_15181CC8(s32 arg0) {
     if (D_800DDDC8[arg0] == 0.0f) {
@@ -803,7 +764,6 @@ s32 func_15181CC8(s32 arg0) {
     }
     return 0;
 }
-extern f32 D_800DDDD8[4];
 extern u8 D_800DDDE8[];
 
 void func_15181D00(s32 arg0, s32 arg1) {
@@ -820,10 +780,7 @@ void func_15181D00(s32 arg0, s32 arg1) {
     }
     D_800DDE1C[arg0] = arg1;
 }
-extern f32 D_800DDDD8[4];
-extern f32 D_800DDDC8[4];
 extern u8 D_800DDDE8[];
-extern u8 D_800DDE20[];
 
 void func_15181D70(s32 arg0) {
     void *temp_v1;
@@ -835,9 +792,7 @@ void func_15181D70(s32 arg0) {
     *(f32 *)((u8 *)temp_v1 + 4) = 0.0f;
     D_800DDE20[arg0] = 1;
 }
-extern f32 D_800DDDD8[4];
 extern u8 D_800DDDE8[];
-extern u8 D_800DDE20[];
 
 void func_15181DC8(s32 arg0) {
     f32 temp_ft0;
@@ -851,8 +806,6 @@ void func_15181DC8(s32 arg0) {
     pair[1] = temp_ft0;
     D_800DDE20[arg0] = 0;
 }
-extern u8 D_800BE616;
-extern u8 D_800DDE3C[];
 
 void func_15181E18(s32 arg0) {
     Game1AC2F0Color *temp_v0;
@@ -876,9 +829,6 @@ void func_15181E18(s32 arg0) {
     *(f32 *)((u8 *)temp_v0_2 + 4) = 0.0f;
     D_800DDDD8[arg0] = -0.004f;
 }
-extern s32 D_800902C8;
-extern s32 D_800902CC;
-extern f32 *D_800DDE18;
 Gfx *func_15181EE0(Gfx *gdl) {
     s16 x1;
     s16 y1;

@@ -1,6 +1,7 @@
 #include "types.h"
 #include "game_functions.h"
 #include "game_view.h"
+#include "globals.h"
 
 /*
  * Reviewed source unit: src/game/game_F4D20.c
@@ -13,7 +14,6 @@ typedef struct GameF4D20Flags {
 } GameF4D20Flags;
 
 void func_1511650C(void *, s32, s32, f32);
-extern u8 *D_800D2E4C;
 extern void *D_800DBEF4;
 
 void func_150C7870(void *arg0) {

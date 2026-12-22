@@ -4,6 +4,7 @@
 #include "game_view.h"
 #include "game_render_view.h"
 #include <PR/gbi.h>
+#include "globals.h"
 
 /*
  * Reviewed source unit: src/game/game_13F9D0.c
@@ -22,8 +23,6 @@ f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
 f32 fabsf(f32);
 #pragma intrinsic(fabsf)
-extern struct127 D_800CC2D0[26];
-extern f32 D_800DBEC0;
 
 typedef struct {
     u8 transform[0x30];
@@ -155,13 +154,6 @@ void func_15112520(Game13F9D0Camera *arg0) {
     }
 }
 
-extern u8 *D_800DBED0[4];
-extern u8 *D_800DBED4;
-extern u8 *D_800DBED8;
-extern u8 *D_800DBEDC;
-extern u8 *D_800DBEE0;
-extern u8 *D_800DBEE4;
-
 /* Not referenced by native code; the definition only reproduces the bytes. */
 s32 D_80089238[2] = { 0, 0 };
 
@@ -203,15 +195,7 @@ s32 func_15022B08(s32, s32);
 s32 func_1503F800(void *, s16, s16, s32, s32);
 s32 func_150859AC(s16, s16);
 s32 func_150A6360(void *, void *, f32, f32, f32, f32, f32, f32);
-extern s32 D_800BE9E4;
-extern f32 D_800D9B1C;
-extern s32 D_80082FA0;
-extern u8 D_800C35EA[2];
-extern u8 D_800C3658[2];
-extern u8 D_800D9C10[];
-extern s32 D_800DBEF0;
 extern u8 *D_800DBEF4;
-extern u16 D_800DBEE8[];
 
 void func_15112A80(s32 arg0) {
     s32 clear;
@@ -323,7 +307,6 @@ void func_15112A80(s32 arg0) {
         }
     }
 }
-extern s32 D_800DBEF0;
 extern u8 *D_800DBEF4;
 
 void func_15113180(void) {
@@ -395,12 +378,6 @@ struct Game13F9D0Model;
 s32 func_151137D4(s32, struct Game13F9D0Model *, s32, s32, s32, s32);
 s32 func_1515E544(s32, s32, u8, u8, void *);
 extern Mtx D_80089470;
-extern u8 D_800BE9C0;
-extern Ambient D_800D9BD0[4][2];
-extern s32 D_800D9E10[];
-extern u8 D_800D9E20;
-extern u8 D_800D9E21;
-extern u16 D_800DBEE8[];
 
 s32 func_150859AC(s16, s16);
 void func_150A7790(void *, s32);
@@ -408,9 +385,6 @@ void func_150A7B80(void *);
 void func_150A7CB0(Game13F9D0Matrix *, f32, f32, f32);
 void func_150442C0(f32 [4][4], f32, f32, f32);
 void func_1511490C(Game13F9D0Transform *, Game13F9D0MotionArgs *);
-extern s32 D_80082FA0;
-extern struct127 D_800CC2D0[26];
-extern u8 D_800DBF08[];
 
 void func_15113218(void) {
     s32 i;
@@ -544,11 +518,6 @@ s32 func_1510CDB8(s32, s32, s32, s32);
 s32 func_1510D8C0(s32, Game13F9D0Model *);
 s32 func_150CF5E8(s32);
 s32 func_150A50C0(s32, s32, u8 *, s32, s32, s32);
-extern u8 D_80083D40[];
-extern u8 D_80083EC0[];
-extern Gfx *D_800BE9C8[2];
-extern s32 D_800BEBA4;
-extern u8 D_800D9C10[];
 
 s32 func_151137D4(s32 arg0, Game13F9D0Model *arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5) {
     s32 alpha;
@@ -620,9 +589,6 @@ s32 func_151137D4(s32 arg0, Game13F9D0Model *arg1, s32 arg2, s32 arg3, s32 arg4,
 s32 func_15022B08(s32, s32);
 s32 func_150859AC(s16, s16);
 void *func_1510D970(s32, s32, s32, s32, s32);
-extern s32 D_80082FA0;
-extern u8 D_800C35EA[2];
-extern u8 D_800C3658[2];
 
 typedef struct Game13F9D0ActiveEntry {
     u8 pad0[0x4C];
@@ -678,9 +644,6 @@ void func_15113C88(void) {
         }
     }
 }
-extern s32 D_80087380;
-extern s32 D_800DBF98;
-extern void *D_800D23C0;
 
 typedef struct Game13F9D0Group {
     u16 unk0;
@@ -748,8 +711,6 @@ typedef struct Game13F9D0Entry {
     u8 pad93[0xD];
 } Game13F9D0Entry;
 
-extern s32 *D_800DBF94;
-
 /* Semantic role: placed_object_test_actor_mask.
  * Require flag 0x80; -1 accepts that flag without consulting the actor mask.
  * See docs/evidence/assets/naming/placed_object_helper_semantics.md.
@@ -788,7 +749,6 @@ s32 func_151140C4(u8 *placedObject) {
     }
     return 0;
 }
-extern struct127 D_800CC2D0[26];
 void func_1511473C(struct127 *, s32);
 
 void func_15114188(void) {
@@ -888,9 +848,6 @@ void func_15114348(s32 arg0, f32 *arg1, f32 *arg2, f32 *arg3) {
     *arg3 += rz;
 }
 void func_15114348(s32, f32 *, f32 *, f32 *);
-extern f32 D_800A2F60;
-extern u16 D_800CBDA0[];
-extern struct127 D_800CC2D0[26];
 
 void func_1511473C(struct127 *arg0, s32 arg1) {
     if (arg0 == 0 || arg1 >= D_800DBEF0) {
@@ -968,8 +925,6 @@ void *func_151149AC(u8 objectId) {
 }
 /* Call context: func_10004074: unique active project prototype */
 void func_10004074(s32);
-extern Vtx **D_800DBEF8;
-extern u8 *D_800DBEFC;
 
 void func_15114A1C(void) {
     s32 i;
@@ -1006,7 +961,6 @@ void func_15114A1C(void) {
         }
     }
 }
-extern s32 D_800DBF98;
 
 void func_15114B94(u32 arg0) {
     u32 threshold;
@@ -1104,13 +1058,6 @@ void func_15114F04(s32 arg0, s32 arg1, s32 arg2) {
 }
 /* Call context: func_150AD770: unique active project prototype */
 void func_150AD770(void);
-extern s32 D_8003C8E0;
-extern s32 D_800BE9F0;
-extern s16 *(*D_800DBDD8[4])[3];
-extern s32 D_800DBE18[];
-extern s32 D_800DBF9C;
-extern s32 D_800DBFA0;
-extern s32 D_800DBFA4;
 
 void func_15114F44(s32 arg0, s32 arg1, s32 arg2) {
     s32 i;

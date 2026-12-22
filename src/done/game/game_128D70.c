@@ -1,5 +1,6 @@
 #include "types.h"
 #include "game_functions.h"
+#include "globals.h"
 
 /*
  * Reviewed source unit: src/game/game_128D70.c
@@ -81,8 +82,6 @@ void *func_151C229C(Vec3f *, Vec3f *, s32, Vec3f *, u8, void *, f32, f32, f32, f
 s32 func_151602C0(u8 *, s32 *, s32, s32, s32, s32, s32, s32, s32, s32, s32);
 void *func_15102B38(s32, u8, Vec3f *, Vec3f *, f32 *, s16, u8, f32, s32, u8, s32, s16, u8, s32);
 void func_1515572C(s32, u8);
-extern u8 D_800BE616;
-extern s32 D_800BE9F0;
 
 void func_150FB8C0(Game128D70Actor *arg0, u8 arg1, f32 arg2, u8 arg3, u8 arg4, s32 arg5) {
     static const u8 D_800A1DD0[2] = { 5, 7 };
@@ -402,9 +401,6 @@ void func_150FC438(Game128D70Actor *arg0, Game128D70Actor *arg1, u8 arg2, u8 arg
     }
 }
 void *func_151D8868(s8 *, s32, u8, s32);
-extern f32 D_800BE9A4;
-extern s32 D_800BE9E4;
-extern u8 D_800C35EA[2];
 
 void func_150FC614(u8 *arg0) {
     u8 *actor;

@@ -1,5 +1,6 @@
 #include "types.h"
 #include "game_functions.h"
+#include "globals.h"
 
 /*
  * Reviewed source unit: src/game/game_FA360.c
@@ -144,8 +145,6 @@ typedef struct GameFA360Drifter {
 } GameFA360Drifter;
 
 f32 func_15047D60(f32);
-extern f32 D_800BE9A4;
-extern s32 D_800BE9E4;
 
 s32 func_150CD17C(GameFA360Drifter *arg0) {
     GameFA360Drift *drift;
@@ -286,7 +285,6 @@ void func_1514373C(f32, f32, f32 *, f32 *);
 void func_15152874(GameFA360Particle *, u8, s32);
 f32 fabsf(f32);
 #pragma intrinsic(fabsf)
-extern s32 D_80082FA4;
 /* This unit's complete .data section, 0x80088870-0x80088888 plus end-of-object
  * padding to 0x80088890. game_3BA70 and game_3D2E0 also store D_80088870.
  * Evidence: docs/evidence/data-layout/game_unit_data.md
@@ -294,7 +292,6 @@ extern s32 D_80082FA4;
 s32 D_80088870 = 0;
 GameFA360Angles D_80088874 = { { 0.19999999f, 1.3f, 2.3f, 3.3999999f, 5.4f } };
 extern u8 *D_800DBFF0;
-extern f32 D_800BE9A4;
 
 void func_150CD7F8(u8 *arg0) {
     f32 random;

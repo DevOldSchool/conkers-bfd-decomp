@@ -4,6 +4,7 @@
 #endif
 #include <PR/mbi.h>
 #include "game_functions.h"
+#include "globals.h"
 
 /*
  * Reviewed source unit: src/game/game_1D9F10.c
@@ -24,7 +25,6 @@ typedef struct Game1D9F10Record {
 } Game1D9F10Record;
 
 s32 func_151ACB38(void *, s8 *);
-extern struct127 D_800CC2D0[26];
 
 Game1D9F10Record *func_151ACA60(void *arg0, f32 arg1, s32 arg2) {
     Game1D9F10Record *record;
@@ -171,7 +171,6 @@ typedef struct Game1D9F10Line {
 void *func_10022EC0(void *, const void *, u32);
 void *func_10003C40(s32, s32, s32, s32);
 extern Game1D9F10LineTexture D_80090B60[];
-extern s32 D_800BE9F0;
 
 Game1D9F10Line *func_151ACBD4(void *arg0, s32 arg1) {
     Game1D9F10Line *line;
@@ -278,7 +277,6 @@ f32 fabsf(f32);
 #pragma intrinsic(fabsf)
 s32 func_1000F3D0(u16);
 u16 func_10010E78(u16, s32, u16, s32, s32, s32, s32, s32, s32, s32, s32);
-extern s32 D_800BE9E4;
 
 void func_151AD174(void *arg0) {
     Game1D9F10Line *line = arg0;
@@ -416,8 +414,6 @@ void func_151AD174(void *arg0) {
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
 s32 func_15094FE8(s32, void *, s32, void *, s32, s32, s32, s32, s32, s32, s32);
-extern u8 D_800BE9C0;
-extern u32 D_800D2C9C;
 
 Gfx *func_151AD92C(Gfx *gdl, Game1D9F10Line *line, s32 arg2) {
     u16 index;

@@ -1,5 +1,6 @@
 #include "types.h"
 #include "game_functions.h"
+#include "globals.h"
 
 /*
  * Reviewed source unit: src/game/game_135D00.c
@@ -142,7 +143,6 @@ f32 func_15047D60(f32);
 void func_15108B80(u8 *);
 void func_15108BC0(u8 *);
 f32 func_15144B68(f32);                             /* extern */
-extern f32 D_800BE9A4;
 
 s32 func_15108AB4(u8 *arg0) {
     u8 *temp_s0;
@@ -160,7 +160,6 @@ s32 func_15108AB4(u8 *arg0) {
     func_15108BC0(arg0);
     return 1;
 }
-extern s32 D_800BE9E4;
 
 void func_15108B80(u8 *arg0) {
     u8 *temp_v0;
@@ -175,7 +174,6 @@ void func_15108B80(u8 *arg0) {
         }
     }
 }
-extern u8 D_800C35EA[2];
 extern s32 D_800C3958;
 
 void func_15108BC0(u8 *arg0) {
@@ -229,7 +227,6 @@ typedef struct Game135D00MatrixWork {
 
 void func_150A8050(f32 *, f32, f32, f32);
 void func_150A7790(void *, s32);
-extern u8 D_800BE9C0;
 
 s32 func_15108D24(u8 *arg0, s32 arg1) {
     f32 matrix[16];

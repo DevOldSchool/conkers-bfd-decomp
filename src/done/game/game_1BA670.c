@@ -1,5 +1,6 @@
 #include "types.h"
 #include "game_functions.h"
+#include "globals.h"
 
 /*
  * Reviewed source unit: src/game/game_1BA670.c
@@ -46,7 +47,6 @@ typedef struct Game1BA670Spawn {
 } Game1BA670Spawn;
 
 extern Game1BA670Node *D_800DCE50[][104];
-extern s8 D_800DD190;
 extern Game1BA670Node *D_800DD198[];
 void *func_1518E3C4(void **arg0, u8 arg1);
 
@@ -345,14 +345,11 @@ void *func_1513D524(void *, u8, u8, u8, u8, u8, s32, u8, s32);
 void func_15143134(f32 *, f32 *, s32);
 f32 func_150ADA68(void);
 void *func_10022EC0(void *, const void *, u32);
-extern s32 D_80082FA4;
 typedef void (*Game1BA670Callback)(s8 *, u8 *, s8 *, s8 *, s8 *, u8 *, s16 *);
 typedef s32 (*Game1BA670StateCallback)(struct Game1BB950State *);
 extern Game1BA670Record *D_8008D5E0[];
 extern Game1BA670Callback D_8008D620[];
 extern Game1BA670StateCallback D_8008D628[];
-extern f32 D_800BE9A8;
-extern s32 D_800BE9E4;
 void func_1518D6E0(void *arg0) {
     Game1BA670State *state = arg0;
     s8 kill;

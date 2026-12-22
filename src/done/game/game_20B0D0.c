@@ -3,6 +3,7 @@
 #include <PR/os_pi.h>
 #include "game_functions.h"
 #include "game_vec.h"
+#include "globals.h"
 
 /*
  * Reviewed source unit: src/game/game_20B0D0.c
@@ -24,53 +25,7 @@ s32 func_1517EFDC(void);
 s32 func_151DDB94(s32);
 void func_151DDBA0(void);
 void func_151E2834(void);
-extern OSIoMesg D_800388E0;
-extern OSMesgQueue D_80038908[3];
-extern s32 D_80082FA0;
-extern s8 D_80087270[];
-extern u8 D_8008FD74;
-extern s32 D_8008FD78;
-extern s8 D_8008FD98;
-extern s8 D_8008FD9C;
-extern s8 D_8008FDA8;
-extern u8 D_8008FDB8;
-extern s16 D_8008FDCC;
 extern u8 *D_8008FDD4;
-extern s8 D_8008FE2C;
-extern s8 D_8008FEEC;
-extern u8 D_800AB7D4[];
-extern u8 D_800AB7DC[];
-extern u8 D_800AB7E0[];
-extern u8 D_800AB7E4[];
-extern u8 D_800AB7E8[];
-extern u8 D_800AB7EC[];
-extern u8 D_800AB7F0[];
-extern u8 D_800AB7F4[];
-extern u8 D_800AB7F8[];
-extern u8 D_800AB7FC[];
-extern s32 D_800BE3E8;
-extern u8 D_800BE616;
-extern OSContPad D_800BE918[4];
-extern u16 D_800BE930[];
-extern s32 D_800BE9E4;
-extern s32 D_800BE9F0;
-extern s32 D_800BEA08;
-extern u8 D_800BEAC0;
-extern u8 D_800BEAC1;
-extern u8 D_800BEAC3;
-extern u8 D_800C35E8[2];
-extern u8 D_800C35EA[2];
-extern u8 D_800C3683;
-extern u16 D_800D18A0;
-extern s32 D_800D2E48;
-extern s8 D_800E0A85;
-extern void (*D_800E0A88)(void);
-extern u8 D_800E0A98;
-extern s8 D_800E0A99;
-extern u8 D_800E0B94;
-extern u8 D_800E0B96;
-extern s16 D_800E0B9A;
-extern s8 D_800E0BE3;
 
 /* This unit's .data runs from 0x8008FEF0 to 0x8008FFC0. game_unit_data.md records
  * the evidence. Most of it is defined just before the functions that use it. */
@@ -297,14 +252,6 @@ void func_151DE6CC(void) {
 }
 void func_1501C730(s32, s32, s32, s32, s32);
 void func_151E530C(void);
-extern s32 D_80000300;
-extern struct127 D_800CC2D0[26];
-extern s32 D_800E0A90;
-extern s16 D_800E0B9A;
-extern s8 D_8008FE28;
-extern u8 D_800E0B94;
-extern u8 D_800D2E40;
-extern u8 D_800E0B96;
 
 void func_151DE6D4(void) {
     s32 var_v0;
@@ -334,11 +281,6 @@ void func_151DE6D4(void) {
         D_800E0B96 = 0xFF;
     }
 }
-extern s32 D_800E0A90;
-extern u8 D_800E0B97;
-extern u8 D_800E0B98;
-extern u8 D_800E0A8C;
-extern s8 D_8008FE28;
 void func_151DE85C(void);
 
 void func_151DE7D4(void) {
@@ -350,9 +292,6 @@ void func_151DE7D4(void) {
     func_151DE85C();
 }
 void func_1500764C(void);
-extern u8 D_8008FD74;
-extern s8 D_8008FE30;
-extern u8 D_800E0B96;
 
 void func_151DE81C(void) {
     D_8008FD74 = 4;
@@ -363,11 +302,7 @@ void func_151DE81C(void) {
 }
 /* Call context: func_1501C730: unique active project prototype */
 void func_1501C730(s32, s32, s32, s32, s32);
-extern u8 D_8008FD80;
-extern u8 D_8008FDA4;
 extern u8 *D_8008FDD4;
-extern u8 D_800D2E40;
-extern u8 D_800E0B94;
 
 void func_151DE85C(void) {
     D_800D2E40 = 0;
@@ -449,36 +384,8 @@ void func_151E530C(void);
 void func_151E7DC0(void);
 void func_151E81EC(void);
 void func_151EDF4C(void);
-extern s8 D_8008FD70;
-extern u8 D_8008FD80;
-extern s8 D_8008FD84;
-extern u8 D_8008FDA4;
-extern s8 D_8008FDA8;
 extern u8 *D_8008FDD4;
-extern s8 D_8008FDDC;
-extern s8 D_8008FDE4;
-extern f32 D_8008FDE8;
-extern s32 D_8008FE24;
-extern s8 D_8008FE2C;
-extern s8 D_8008FE30;
-extern u8 D_8008FE34;
-extern f32 D_8008FE38;
-extern f32 D_8008FE3C;
-extern s8 D_8008FE40;
-extern s8 D_8008FE44[];
-extern OSContPad D_800BE918[4];
-extern u16 D_800BE930[];
-extern s32 D_800BE9E4;
-extern s32 D_800BE9F0;
-extern u8 D_800C35EA[2];
 extern Game20F9A0Player *D_800DBFF0;
-extern s32 D_800E0A90;
-extern u8 D_800E0A94;
-extern u8 D_800E0A95;
-extern s8 D_800E0A96;
-extern u8 D_800E0B96;
-extern u8 **D_800E0BD8;
-extern s8 D_800E0C00[];
 
 s8 D_8008FEF8 = 0;
 
@@ -720,22 +627,8 @@ s32 func_1507BB28(s32, s32);
 void *func_15083E90(u8);
 s32 func_151F2CDC(void);
 void func_151E7E9C(void);
-extern f32 D_8008FDE8;
-extern u8 D_8008FE34;
-extern s8 D_8008FEF8;
-extern u8 D_800AB800[];
-extern u8 D_800BE9EC;
-extern u8 D_800C3E78;
-extern struct127 D_800CC2D0[26];
-extern struct127 *D_800D154C;
-extern u8 D_800E0A94, D_800E0A97;
-extern s8 D_800E0BE9;
-extern s32 D_800E9D00;
 extern u8 *D_8008FDD4;
 void func_151E3344(s32, s32, s32, u8, s8);
-extern s32 D_800BE9E4;
-extern u8 D_800E0A95;
-extern s8 D_800E0A96;
 
 void func_151DF1BC(void) {
     u32 buttons;
@@ -809,16 +702,6 @@ void func_10010F30(s32, s32, s32, s32, s32);
 u8 func_1509CF28(s32, s32 *);
 void func_1509D054(void);
 void func_151E30C4(void);
-extern s8 D_8008FDB0;
-extern s8 D_800AB804[];
-extern u8 D_800AB810[];
-extern u8 D_800BE3DE;
-extern s8 D_800BE91B;
-extern u8 **D_800E0B88;
-extern u8 D_8008FD74;
-extern void (*D_800E0A88)(void);
-extern u8 D_800E0B94;
-extern s32 D_800E9D00;
 
 /* Page and selected entry; func_151E30C4 reads both. */
 s8 D_8008FF00 = 0;
@@ -1119,27 +1002,7 @@ void func_15017790(void);
 void func_150432BC(f32);
 void func_150432FC(s16, s16);
 void func_151E327C(void);
-extern u8 D_80082BC0;
-extern u8 D_8008FD74;
-extern u8 D_8008FDA4;
-extern s8 D_8008FDA8;
-extern s8 D_8008FE2C;
-extern u8 D_800AB814[];
-extern u8 D_800AB818[];
-extern u8 D_800AB828[];
-extern u8 D_800AB82C[];
-extern u8 D_800AB830[];
-extern u8 D_800AB834[];
-extern u8 D_800AB838[];
-extern u8 D_800AB83C[];
-extern u8 D_800AB840[];
-extern s16 D_800BE3DC;
-extern s8 D_800BE3DF;
-extern u8 D_800BE3E0;
-extern s32 D_800BE3E4;
 extern Game20BDA0Record D_800BE3F8[];
-extern void (*D_800E0A88)(void);
-extern u8 D_800E0B94;
 
 void func_151DFF38(void) {
     s32 slot;
@@ -1259,13 +1122,6 @@ void func_151DFF38(void) {
 }
 
 void func_151E22BC(void);
-extern s8 D_8008FDA0;
-extern s8 D_8008FDC4;
-extern s8 D_8008FDDC;
-extern s8 D_8008FDE0;
-extern s8 D_8008FE40;
-extern s8 D_8008FE9C[];
-extern s8 D_8008FEC4[];
 typedef struct Game20BDA0Entry {
     s16 unk0;
     s16 unk2;
@@ -1278,12 +1134,6 @@ typedef struct Game20BDA0Entry {
 } Game20BDA0Entry;
 
 extern Game20BDA0Entry D_800AB68C[];
-extern s8 D_800AB691[];
-extern u8 D_800AB844[];
-extern u8 D_800AB848[];
-extern u8 D_800AB84C[];
-extern u8 D_800E0B8C;
-extern s8 D_800E0B90[];
 s8 D_800E0BE0[23];
 
 void func_151E0424(void) {
@@ -1421,11 +1271,7 @@ void func_151E0424(void) {
 }
 void func_15042D78(u8);
 void func_151E2404(void);
-extern s8 D_8008FDE0;
 extern u8 *D_8008FDD4;
-extern s8 D_800AB690[];
-extern s32 D_800AB754[];
-extern u8 D_800AB850[];
 
 void func_151E09DC(void) {
     s32 sp24;
@@ -1466,13 +1312,7 @@ void func_151E09DC(void) {
 }
 void func_15060F28(u8 *, s32);
 void func_151E7F60(s32, s32);
-extern s8 D_8008FE44[];
-extern s32 D_8008FEA4[];
-extern u8 D_800AB854[];
-extern u16 D_800BE930[];
 struct127 *D_800E0BA0[4];
-extern s8 D_800E0C00[];
-extern u8 D_8008FD74;
 #define MENU ((Game20BDA0Menu *)D_8008FDD4)
 void func_151E0B70(void) {
     s32 fade;
@@ -1649,18 +1489,6 @@ void func_10010F30(s32, s32, s32, s32, s32);
 void func_150432FC(s16, s16);
 void func_151E2834(void);
 void func_151E4314(void);
-extern u8 D_8008FD74;
-extern s8 D_8008FDA0;
-extern s8 D_8008FE40;
-extern s8 D_8008FE44[];
-extern s8 D_8008FEE3[];
-extern s8 D_800AB74C[][4];
-extern u8 D_800AB858[];
-extern u8 D_800AB85C[];
-extern u8 D_800AB860[];
-extern void (*D_800E0A88)(void);
-extern u8 D_800E0B94;
-extern s8 D_800E0C00[];
 
 void func_151E1214(void) {
     s32 alpha;
@@ -1766,24 +1594,7 @@ typedef struct Game20BDA0Offsets {
 
 s32 func_151E24F0(s32 *);
 Game20BDA0Offsets D_8008FF34 = { { -12, -12, -12, -12 } };
-extern u8 D_800AB62C[];
 extern Game20BDA0Teams D_800AB710[];
-extern u8 D_800AB864[];
-extern u8 D_800AB868[];
-extern u8 D_800AB86C[];
-extern u8 D_800AB870[];
-extern u8 D_800AB874[];
-extern u8 D_800AB878[];
-extern u8 D_800AB87C[];
-extern u8 D_800AB880[];
-extern u8 D_800AB884[];
-extern u8 D_800AB88C[];
-extern u8 D_800AB890[];
-extern u8 D_800AB894[];
-extern u8 D_800AB898[];
-extern s8 D_800E0BB0;
-extern s8 D_800E0BB1;
-extern s8 D_800E0BC8[];
 void func_151E1744(void) {
     s32 alpha;
     s32 i;
@@ -2036,7 +1847,6 @@ void func_151E1744(void) {
 }
 void func_151E530C(void);
 void func_151E43DC(void);
-extern u8 D_8008FD80;
 
 void func_151E2284(void) {
     D_8008FD80 = 3;
@@ -2045,7 +1855,6 @@ void func_151E2284(void) {
     D_8008FD80 = 0;
 }
 extern u8 *D_8008FDD4;
-extern s8 D_800AB690[];
 extern s8 *D_80082BBC;
 void func_151DD9E4();
 
@@ -2114,7 +1923,6 @@ void func_151E22BC(void) {
     func_151DD9E4();
 }
 extern u8 *D_8008FDD4;
-extern s8 D_800AB690[];
 extern s8 *D_80082BBC;
 /* Unprototyped: the raw call passes D_800E0BE0, which the callee ignores. */
 void func_150076A0();
@@ -2155,13 +1963,6 @@ void func_151E2404(void) {
 }
 
 extern u8 *D_8008FDD4;
-extern s8 D_8008FE44[];
-extern u8 D_8008FE48[];
-extern s8 D_800AB694[];
-extern u8 D_800BE740;
-extern s8 D_800E0BCE[];
-extern s8 D_800E0C00[];
-extern s8 D_80087270[];
 
 s32 func_151E24F0(s32 *arg0) {
     s32 count;
@@ -2269,50 +2070,6 @@ typedef struct Game20F9A0MenuState {
 } Game20F9A0MenuState;
 extern Game20F9A0SpawnConfig D_800AB57C[];
 extern Game20BDA0Entry D_800AB68C[];
-extern s8 D_8008FD9C;
-extern s8 D_8008FD70;
-extern s8 D_80087260;
-extern s8 D_80087264;
-extern s8 D_80087268;
-extern s32 D_8008FD78;
-extern s8 D_8008FD7C;
-extern s8 D_8008FD88;
-extern s8 D_8008FD8C;
-extern s8 D_8008FD90;
-extern s8 D_8008FD94;
-extern s8 D_8008FDA8;
-extern u16 D_8008FDBC;
-extern u16 D_8008FDC0;
-extern s8 D_8008FDC8;
-extern s8 D_8008FF37[];
-extern s32 D_800AB754[];
-extern s16 D_800AB77C[];
-extern s16 D_800AB790[];
-extern s32 D_800BE3E4;
-extern s8 D_800BE618;
-extern u8 D_800BEAC0;
-extern u8 D_800BEAC1;
-extern s8 D_800D2130;
-extern s16 D_800D2132;
-extern s8 D_800D23A8;
-extern u8 D_800D2E40;
-extern s16 D_800E0AA0[];
-extern u8 D_800E0AA8;
-extern s8 D_800E0AA9;
-extern s8 D_800E0AAA;
-extern s8 D_800E0AB0[];
-extern s8 D_800E0AC0[4];
-extern s16 D_800E0AD0[4];
-extern u8 D_800E0B8C;
-extern s8 D_800E0B90[];
-extern u8 D_800E0B94;
-extern u8 D_800E0B99;
-extern u8 D_800E0BB8[];
-extern s8 D_800E0BD0;
-extern s16 D_800E0C10[];
-extern s32 D_800E0C18[];
-extern s8 D_800E0C20;
-extern u8 D_80084060[4];
 
 void func_151E2834(void) {
     s32 i;
@@ -2528,30 +2285,6 @@ s32 func_1509CA50(s32);
 void func_15085710(s16, s16, s32);
 void func_151E7EF8(void);
 void func_1501C730(s32, s32, s32, s32, s32);
-extern s8 D_80087260;
-extern s8 D_80087270[];
-extern s8 D_8008FD70;
-extern s8 D_8008FD8C;
-extern s8 D_8008FD90;
-extern s8 D_8008FD94;
-extern s8 D_8008FDA8;
-extern s16 D_8008FDAC;
-extern u8 D_8008FDB4;
-extern u16 D_8008FDBC;
-extern s8 D_8008FF00;
-extern u8 D_8008FF04;
-extern s32 D_800BE3E4;
-extern s32 D_800BE9F4;
-extern s8 D_800BE618;
-extern u8 D_800D18A8;
-extern s8 D_800D23A8;
-extern u8 D_800D2E40;
-extern u8 D_800DD2C0[16];
-extern u8 D_800E0B94;
-extern u8 D_800E0B99;
-extern s8 D_800E0BB1;
-extern u8 D_800E0BD1;
-extern s32 D_800E9D00;
 
 void func_151E30C4(void) {
     s32 sp2C;
@@ -2599,30 +2332,10 @@ void func_151E30C4(void) {
 }
 /* Call context: func_1501C730: unique active declaration in the allowed source */
 void func_1501C730(s32, s32, s32, s32, s32);
-extern s8 D_80087260;
-extern s8 D_80087270[];
-extern s8 D_8008FD94;
-extern u16 D_8008FDBC;
-extern s8 D_800BE3DF;
-extern u8 D_800BE3E0;
-extern s8 D_800BE618;
-extern s8 D_800D23A8;
-extern u8 D_800E0B99;
-extern s8 D_800E0BB1;
-extern s32 D_800E9D00;
-extern s8 D_8008FD8C;
-extern s8 D_8008FD90;
-extern u8 D_800D2E40;
-extern u8 D_800E0B94;
-extern s16 D_800E0B9A;
-extern u8 D_8008FD80;
 extern void func_151E2834(void);
 extern s32 func_151F2CDC(void);
 extern void func_151F2D6C(s32 arg0, s32 arg1);
 extern void func_151E530C(void);
-extern u8 D_800C35EA[2];
-extern void (*D_800E0A88)(void);
-extern u8 D_8008FD74;
 
 void func_151E327C(void) {
     D_80087260 = 3;
@@ -2645,11 +2358,6 @@ void func_151E327C(void) {
 }
 f32 func_15047D60(f32);
 f32 func_150497E0(f32 *, s32, f32);
-extern s8 D_8008FE6C[23];
-extern s8 D_8008FE84[23];
-extern s8 D_800AB64C[];
-extern s16 D_800E0A82;
-extern s8 D_800E0A84;
 
 /* Draws the option menu as a carousel (curved) or a list, then applies the pad input to the selected option. */
 void func_151E3344(s32 mask, s32 curved, s32 arg2, u8 alpha, s8 fade) {
@@ -3023,9 +2731,7 @@ typedef struct {
 
 void func_1501D348(s32, s32, s32, s32, s32);
 extern u8 *D_8008FDD4;
-extern s8 D_800AB692[];
 extern Game20F9A0Selection D_800AB7A4[];
-extern s8 D_800E0C00[];
 
 void func_151E4314(void) {
     Game20F9A0Selection *entry;
@@ -3051,14 +2757,7 @@ void func_151E4314(void) {
 }
 void func_151E557C(void);
 extern Game20F9A0Selection D_800AB7BC[];
-extern u8 D_800BEAC1;
-extern s8 D_800E0AC0[4];
-extern u16 D_8008FDC0;
-extern s8 D_8008FE2C;
-extern u8 D_8008FDA4;
 extern Game20BDA0Entry D_800AB68C[];
-extern s8 D_800E0A86;
-extern s32 D_800E0A90;
 
 
 
@@ -3066,33 +2765,8 @@ void func_10010F30(s32, s32, s32, s32, s32);
 void func_150432FC(s16, s16);
 void func_150916B4(s32, s32, s32, s32);
 void func_151E4E00(void);
-extern s8 D_8008FD88;
 
-extern s8 D_800BE91A;
-extern s8 D_800AB691[];
-extern s8 D_800AB693[];
-extern u8 D_800AB8CC[];
-extern u8 D_800AB8D0[];
-extern u8 D_800AB8D4[];
-extern u8 D_800AB8E0[];
-extern u8 D_800AB8E4[];
-extern u8 D_800AB8E8[];
-extern u8 D_800AB8EC[];
-extern u8 D_800AB8F0[];
-extern u8 D_800AB8F4[];
-extern u8 D_800AB8F8[];
-extern u8 D_800AB8FC[];
-extern u8 D_800AB900[];
-extern u8 D_800AB904[];
-extern u8 D_800C3C8C;
 extern Game20F9A0Player *D_800DBFF0;
-extern s8 D_800E0BC8[];
-extern u8 **D_800E0BD8;
-extern u8 D_800E0BDC;
-extern s16 D_800E0C10[];
-extern s32 D_800E0C18[];
-extern s16 D_8008FDCC;
-extern s32 D_800BE9E4;
 
 
 /* func_151E2834 reads these bytes as D_8008FF37[D_8008FD88], counting from 1. */
@@ -3295,12 +2969,9 @@ void func_151E4BD8(void) {
     D_8008FD90 = 1;
 }
 
-extern u8 D_800E0B94;
-
 void func_151E4DC4(void) {
     D_800E0B94 = 0xA;
 }
-extern s16 D_800E0B9A;
 
 void func_151E4DD8(void) {
     if (D_800E0B9A & 0x8020) {
@@ -3309,9 +2980,6 @@ void func_151E4DD8(void) {
 }
 void func_151E557C(void);
 void func_1501C730(s32, s32, s32, s32, s32);
-extern s16 D_8008FDCC;
-extern u8 D_8008FDA4;
-extern u8 D_800D2E40;
 
 void func_151E4E00(void) {
     D_8008FDCC = 0;
@@ -3323,9 +2991,6 @@ void func_151E4E00(void) {
     func_1501C730(6, 0x1D, 0, 0, 1);
 }
 void func_151E55A8(void);
-extern s32 D_800E0A90;
-extern void (*D_800E0A88)(void);
-extern u8 D_8008FD74;
 
 void func_151E4E64(void) {
     func_151E530C();
@@ -3339,14 +3004,6 @@ void func_151E4E64(void) {
         D_8008FD74 = 8;
     }
 }
-extern f32 D_8008FDD0;
-extern f32 D_800ABA2C;
-extern f32 D_800ABA30;
-extern f32 D_800ABA34;
-extern f32 D_800DDDC8[4];
-extern f32 D_800DDDD8[4];
-extern u8 D_800E0B96;
-extern s32 D_800BE9E4;
 
 void func_151E4EE8(void) {
     s32 alpha;
@@ -3423,12 +3080,6 @@ typedef struct Game20F9A0Stats {
     Game20F9A0PlayerStats unk_66[4];
 } Game20F9A0Stats;
 
-extern s8 D_8008FE54[23];
-extern u8 D_800AB570[];
-extern u8 D_800E0AF0[];
-extern s32 D_800E0A90;
-extern u8 D_800E0B95;
-
 void func_151E50C8(void) {
     s32 i;
 
@@ -3454,13 +3105,6 @@ void func_151E50C8(void) {
 }
 void func_15042D78(u8);
 void func_151E6964(s32);
-extern s32 D_8003C8E0;
-extern void (*D_8008FDEC[])(void);
-extern s8 D_8008FE28;
-extern u16 D_800BE930[];
-extern s32 D_800BE9E4;
-extern u8 D_800E0B95;
-extern u8 D_800E0BDC;
 
 void func_151E51EC(void) {
     u8 sp1F;
@@ -3491,9 +3135,6 @@ void func_151E51EC(void) {
     }
     D_8003C8E0 = 0;
 }
-extern u8 D_8008FD74;
-extern u8 D_800E0B96;
-extern s32 D_800BE9E4;
 
 void func_151E530C(void) {
     f32 temp_fv0;
@@ -3521,12 +3162,7 @@ void func_151E530C(void) {
 }
 void func_151DDBA0(void);
 void func_151E4BD8(void);
-extern u16 D_8008FDC0;
-extern s8 D_8008FE2C;
 extern Game20BDA0Entry D_800AB68C[];
-extern struct127 D_800CC2D0[26];
-extern s8 D_800E0A86;
-extern u8 D_800BE616;
 
 void func_151E53E8(s32 arg0) {
     s32 i;
@@ -3561,7 +3197,6 @@ void func_151E53E8(s32 arg0) {
         D_800E0B94 = 4;
     }
 }
-extern u8 D_80084060[4];
 
 void func_151E557C(void) {
     D_80084060[0] = 0;
@@ -3569,9 +3204,6 @@ void func_151E557C(void) {
     D_80084060[2] = 2;
     D_80084060[3] = 3;
 }
-extern s32 D_800BE9E4;
-extern u8 D_800E0B97;
-extern u8 D_800E0B98;
 
 void func_151E55A8(void) {
     s32 value;
@@ -3593,14 +3225,12 @@ void func_151E55A8(void) {
     }
     D_800E0B97 = (u8)value;
 }
-extern u8 D_800E0A8C;
 
 void func_151E562C(void) {
     if (D_800E0A8C != 0) {
         D_800E0A8C = 0;
     }
 }
-extern s8 D_8008FDC8;
 
 s8 func_151E564C(void) {
     return D_8008FDC8;
@@ -3623,18 +3253,7 @@ typedef struct Game20F9A0Seat {
     u8 pad2B[0x59];
 } Game20F9A0Seat; /* 0x84 */
 s32 func_150859AC(s16, s16);
-extern s32 D_80082FA0;
 extern Game20F9A0Seat *D_800872A0;
-extern s32 D_8008FD78;
-extern s8 D_8008FD70;
-extern s8 D_8008FD94;
-extern s8 D_800BE618;
-extern u16 D_800D18A0;
-extern u8 D_800E0AA8;
-extern s8 D_800E0AA9;
-extern s8 D_800E0AAA;
-extern s8 D_800E0BB0;
-extern s8 D_800E0C20;
 
 
 s32 func_151E565C(void) {
@@ -3822,8 +3441,6 @@ s32 func_151E565C(void) {
     D_800E0C20 = result;
     return result;
 }
-extern u8 D_800BE616;
-extern s8 D_800E0C00[];
 
 s32 func_151E5F64(s32 arg0) {
     s8 var_v1;
@@ -3837,8 +3454,6 @@ s32 func_151E5F64(s32 arg0) {
     }
     return arg0;
 }
-extern s8 D_8008FD8C;
-extern s8 D_8008FD90;
 
 s8 func_151E5FAC(void) {
     if (D_800E0BE0[11] != 0) {
@@ -3853,7 +3468,6 @@ s8 func_151E5FAC(void) {
 s32 func_1000F568(s32, s32);
 void func_10010558(u16, void *, s32, s32, s32, s32);
 void func_10010630(u16, void *, s32, s32, s32);
-extern u8 D_800E0BB8[];
 
 void func_151E5FF4(struct127 *arg0, struct127 *arg1, s32 arg2) {
     struct127 *source;
@@ -4061,12 +3675,6 @@ void func_151E5FF4(struct127 *arg0, struct127 *arg1, s32 arg2) {
 void *func_10003C40(s32, s32, s32, s32);
 void func_10004074(s32);
 s32 func_1502B5C8(u32 *, s32, ...);
-extern u8 D_800BEAAB;
-extern s8 D_800E0BD3;
-extern u8 *D_800E0BD4;
-extern u8 *D_8008FDD8;
-extern u8 **D_800E0B88;
-extern u8 **D_800E0BD8;
 
 void func_151E6964(s32 kind) {
     u8 *cursor;
@@ -4136,9 +3744,6 @@ void func_151E6964(s32 kind) {
         }
     }
 }
-extern u8 *D_8008FDD8;
-extern s8 D_800E0BD3;
-extern u8 *D_800E0BD4;
 
 void func_151E6BFC(void) {
     D_800E0BD3 = 0;
@@ -4181,7 +3786,6 @@ s32 func_15086D48(s32);
 extern Game20F9A0Sound D_800AB908[];
 extern Game20F9A0Sound D_800AB920[];
 extern Game20F9A0Node *D_800D2350;
-extern u8 D_800E0A97;
 
 #define MENU_STATE ((Game20F9A0MenuState *)D_8008FDD4)
 void func_151E6C1C(s32 arg0) {
@@ -4576,7 +4180,6 @@ void func_151E7E9C(void) {
     }
     func_10017870(4);
 }
-extern s32 D_10003330[];
 void func_151DDC20(void);
 void func_151DE7D4(void);
 
@@ -4682,7 +4285,6 @@ void func_151E7F60(s32 arg0, s32 arg1) {
         func_1505E650(actor, 0xF, 1.0f, 0.0f, 0.0f, 0.0f, 0);
     }
 }
-extern s8 D_8008FD84;
 
 void func_151E81EC(void) {
     s32 i;
@@ -4693,11 +4295,6 @@ void func_151E81EC(void) {
     D_8008FD84 = 0;
 }
 s32 func_1517EFDC(void);                                /* extern */
-extern u8 D_8008FDA4;
-extern s16 D_8008FDCC;
-extern u8 D_800D2E43;
-extern s16 D_800E0A80;
-extern s32 D_800E0A90;
 
 void func_151E8214(void) {
     if ((u8) D_800E0B94 != 8) {
@@ -4717,7 +4314,6 @@ void func_151E8214(void) {
     }
 }
 void func_1501C730(s32, s32, s32, s32, s32);
-extern u8 **D_800E0BD8;
 
 void func_151E82B8(void) {
     func_151E530C();

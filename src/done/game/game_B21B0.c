@@ -1,5 +1,6 @@
 #include "types.h"
 #include "game_vec.h"
+#include "globals.h"
 
 /*
  * Reviewed source unit: src/game/game_B21B0.c
@@ -22,9 +23,6 @@ typedef struct GameB21B0Inner {
     u8 pad19C[0x14];
     s8 unk_1B0;
 } GameB21B0Inner;
-
-extern u8 *D_80087240[];
-extern u8 D_8009D954[];
 
 /* Semantic role: actor_get_animation_model_representative.
  * Scans seven model-sharing groups, returning the first member of the first
@@ -67,20 +65,8 @@ typedef struct GameB21B0Rules {
     s8 unk_42;
 } GameB21B0Rules;
 
-extern s8 D_8008FD8C;
 extern GameB21B0Rules *D_8008FDD4;
-extern f32 D_8009D960;
-extern f32 D_8009D964;
-extern u8 D_800BE616;
-extern s32 D_800BE9F0;
-extern struct127 D_800CC2D0[26];
-extern s32 D_800D2120;
-extern s32 D_800D2124;
-extern s32 D_800D2128;
 extern GameB21B0Spawn *D_800D212C;
-extern u8 D_800D18A8;
-extern u8 D_800DDE38;
-extern s8 D_800E0BE3;
 f32 func_150ADA68(void);
 f32 func_15047C00(f32);
 f32 func_15047D60(f32);
@@ -231,9 +217,6 @@ void func_1505D6F0(u8 *, s32);
 void func_15005818(void *, void *, Vec3f *);
 void func_15169040(s32, u8);
 
-extern struct127 *D_800D154C;
-extern u8 D_800C3E78;
-
 void func_15085430(struct127 *arg0, s32 arg1, s32 arg2) {
     s16 position[3];
     Vec3f spawn;
@@ -313,7 +296,6 @@ typedef struct GameB21B0PlayerRecord {
 } GameB21B0PlayerRecord;
 
 extern GameB21B0PlayerRecord D_800D213C[];
-extern u16 D_800D2340;
 
 /* D_800D2138: 0x20C-byte player state block (cleared as one unit elsewhere). */
 typedef struct GameB21B0PlayerState {
@@ -325,8 +307,6 @@ typedef struct GameB21B0PlayerState {
 } GameB21B0PlayerState;
 
 extern GameB21B0PlayerState D_800D2138;
-extern u16 D_8008FDBC;
-extern s8 D_800E0C20;
 
 /* Takes s16 player and selector and a full-word value: the prologue narrows a0/a1
  * (sll/sra at 0x15085714..0x15085724) but never a2, which cases 0/1/9 store as a word
@@ -428,7 +408,6 @@ void func_15085ABC(s16 arg0) {
 }
 
 /* The seven model groups in this unit's .rodata; D_8009D954 holds their sizes. */
-extern u8 D_8009D920[], D_8009D938[], D_8009D940[], D_8009D944[], D_8009D948[], D_8009D94C[], D_8009D950[];
 
 /*
  * This unit's .data from 0x80087240 (partial): the group table func_15084D00

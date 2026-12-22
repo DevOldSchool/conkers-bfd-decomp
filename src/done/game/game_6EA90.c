@@ -4,6 +4,7 @@
 #endif
 #include <PR/mbi.h>
 #include <PR/gbi.h>
+#include "globals.h"
 
 /*
  * Reviewed source unit: src/game/game_6EA90.c
@@ -23,8 +24,6 @@ typedef struct Game6EA90Glyph {
  * 95 x 4 bytes in .bss), with end-of-object padding to 0x800859A0.
  * Evidence: docs/evidence/data-layout/game_unit_data.md
  */
-extern u8 D_800C68B0[][224];
-extern u8 D_800CBBD0[];
 
 u8 D_80085930[] = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ&\\^:,$\"=!.>#{([<-%+?})];/~'\304\344\326\366\334\374\337\300\340\302\342\307\347\311\351\310\353\312\352\313\352\316\356\317\357\324\364\333\364\331\372@";
 /* The typedef keeps IDO's symbol size at one pointer; `u8 (*x[])[224]` is recorded as 224 bytes. */
@@ -129,50 +128,7 @@ s32 func_15042C40(u8);
 f32 func_15047C00(f32);
 s32 func_15094F70(s32, void *, s32, void *, s32, s32, s32, s32, s32);
 s32 func_15095A48(s32, void *, f32, f32);
-extern f32 D_800380A0;
-extern f32 D_800380A4;
-extern s32 D_80082FA4;
 extern Game6EA90View *D_800BE628;
-extern s32 D_800BE9E4;
-extern u8 D_800BE9C0;
-extern Gfx *D_800BE9C8[2];
-extern s32 D_800BEBA4;
-extern u8 D_800CBD50;
-extern u8 D_800CBD57;
-extern u8 D_800CBD58;
-extern u8 D_800CBD59;
-extern u8 D_800CBD5A;
-extern u8 D_800CBD5B;
-extern u8 D_800CBD5C;
-extern u8 D_800CBD5D;
-extern u8 D_800CBD5E;
-extern u16 D_800CBD4E;
-extern u32 D_800D2CA0;
-extern u8 D_800D2DAB;
-extern s32 D_800A4AC8[28][2];
-extern Gfx D_800859A0[];
-extern Gfx D_800873D0[];
-extern Gfx D_80087408[];
-extern u8 D_800915DC[];
-extern u8 D_800915EC[];
-extern u8 D_800915FC[];
-extern u8 D_8009160C[];
-extern u8 D_8009161C[];
-extern u8 D_8009162C[];
-extern u8 D_8009163C[];
-extern u8 D_8009164C[];
-extern u8 D_8009165C[];
-extern u8 D_80091690[];
-extern u8 D_800916AC[];
-extern u8 D_800916C8[];
-extern u8 D_800916E4[];
-extern u8 D_80091700[];
-extern u8 D_80091710[];
-extern u8 D_80091720[];
-extern u8 D_80091730[];
-extern u8 D_80091740[];
-extern u8 D_80091750[];
-extern u8 D_80091764[];
 
 Gfx *func_150417AC(Gfx *dl, f32 x, f32 y, u8 *text, u8 red, u8 green, u8 blue,
                                 u8 alpha, f32 scaleX, f32 scaleY, s32 count) {

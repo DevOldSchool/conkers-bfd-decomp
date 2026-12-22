@@ -1,5 +1,6 @@
 #include "types.h"
 #include <../lib/ultralib/include/compiler/ido/stdarg.h>
+#include "globals.h"
 
 /*
  * Debugger source unit: memory, string, and formatting helpers.
@@ -75,9 +76,6 @@ typedef struct {
 
 extern u8 D_16003C70[33];
 extern u8 D_16003C94[33];
-extern const u8 D_16004800[4];
-extern const u8 D_16004804[6];
-extern const u32 D_1600480C[6];
 u8 *func_10022F14(const u8 *text, s32 code);
 void func_160021FC(ConkerPft *px, va_list *args, u8 type, u8 *buffer);
 
@@ -337,9 +335,6 @@ void func_160021FC(ConkerPft *x, va_list *args, u8 type, u8 *buff)
 }
 typedef struct { s32 quot, rem; } ConkerLdiv;
 ConkerLdiv func_10023060(s32 numerator, s32 denominator);
-extern const f64 D_16004828[9];
-extern const u8 D_16004870[4];
-extern const u8 D_16004874[4];
 s16 func_16002D2C(s16 *exponent, f64 *value);
 void func_16002DE4(ConkerPft *px, u8 code, u8 *digits, s16 count, s16 exponent);
 
@@ -505,7 +500,6 @@ s16 func_16002D2C(s16 *exponent, f64 *value) {
         return 0;
     }
 }
-extern const u8 D_16004878[2];
 
 void func_16002DE4(ConkerPft *px, u8 code, u8 *p, s16 nsig, s16 xexp)
 {
@@ -675,8 +669,6 @@ typedef struct { s64 quot, rem; } DebuggerLldiv;
 DebuggerLldiv func_10022F60(s64 numerator, s64 denominator);
 u64 func_1002682C(u64 numerator, u64 denominator);
 u64 func_10026868(u64 numerator, u64 denominator);
-extern u8 D_16003CB8[17];
-extern u8 D_16003CCC[17];
 #define FLAGS_MINUS 4
 #define FLAGS_ZERO 16
 

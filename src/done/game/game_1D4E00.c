@@ -4,6 +4,7 @@
 #define F3DEX_GBI_2
 #endif
 #include <PR/mbi.h>
+#include "globals.h"
 
 /*
  * Reviewed source unit: src/game/game_1D4E00.c
@@ -72,8 +73,6 @@ void func_151A8340(Game1D4E00Curve *, s16, s16, f32, s16);
 void func_151450B4(void *, void *, void *);
 extern s32 (*D_8008F940[])(Game1D4E00Curve *);
 extern s32 (*D_8008F948[])(Game1D4E00Curve *);
-extern f32 D_800BE9A4;
-extern s32 D_800BE9E4;
 
 void func_151A7A90(void *arg0) {
     Game1D4E00Curve *self = arg0;
@@ -150,9 +149,6 @@ Gfx *func_1513F4E4(Gfx *, u8, u8 *);
 Gfx *func_15142B7C(Gfx *, s32, s32);
 Gfx *func_15142C10(Gfx *, s32, s32, s32, s32, u8 *);
 Gfx *func_15142FBC(Gfx *, s32, s32, u8 *);
-extern u8 D_80090D70[];
-extern s32 D_800A4AC8[28][2];
-extern u32 D_800D2C9C;
 
 typedef struct {
     u8 pad0[0xC];
@@ -336,7 +332,6 @@ typedef struct {
 } Game1D4E00State;
 
 void func_151A8560(s32);
-extern void (*D_8008F94C[])(s32);
 
 void func_151A8584(s32 arg0) {
     Game1D4E00State *state = (Game1D4E00State *)arg0;
@@ -347,7 +342,6 @@ void func_151A8584(s32 arg0) {
     func_151A8560(arg0);
     func_15169804((void *)arg0);
 }
-extern void (*D_8008F958[])(s32);
 
 void func_151A85D4(s32 arg0) {
     Game1D4E00State *state = (Game1D4E00State *)arg0;
@@ -370,8 +364,6 @@ typedef struct {
     u8 flag25;
     u8 pad26[2];
 } Game1D4E00OwnerData;
-
-extern f32 D_800A8DE0;
 
 void *func_151A8624(u8 *arg0, Vec3f *arg1, u8 arg2, s16 arg3,
                    f32 arg4, f32 arg5, Game1D4E00Colour *arg6, f32 arg7,

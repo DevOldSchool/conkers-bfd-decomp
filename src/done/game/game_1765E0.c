@@ -4,6 +4,7 @@
 #define F3DEX_GBI_2
 #endif
 #include <PR/mbi.h>
+#include "globals.h"
 
 /*
  * Reviewed source unit: src/game/game_1765E0.c
@@ -69,7 +70,6 @@ typedef struct Game1765E0Effect {
     s8 callback_tick;
 } Game1765E0Effect;
 
-extern s32 D_800BE9E4;
 extern void (*D_8008A4C0[])(Game1765E0Effect *);
 extern void (*D_8008A4E8[])(Game1765E0Effect *);
 
@@ -176,7 +176,6 @@ s32 func_15149490(s32 arg0, Game1765E0DispatchState *arg1, s16 arg2) {
     return arg0;
 }
 void func_15169260(void *, s32, void *, u8);
-extern s32 D_800A5770[];
 
 void func_151494E0(void *arg0, u8 arg1) {
     func_15169260(&D_800A5770, 2, arg0, arg1);

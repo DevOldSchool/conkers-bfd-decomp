@@ -1,4 +1,5 @@
 #include "types.h"
+#include "globals.h"
 
 /*
  * Reviewed source unit: src/game/game_CD5A0.c
@@ -25,10 +26,6 @@ void func_150A00F0(void) {
         D_800D3010[i].field_8 = 0;
     }
 }
-
-extern u16 D_80088510[];
-extern u16 D_8008851C[];
-extern s32 D_800BE9E4;
 
 void func_150A019C(void) {
     s32 i;

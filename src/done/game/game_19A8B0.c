@@ -4,6 +4,7 @@
 #endif
 #include <PR/mbi.h>
 #include "game_functions.h"
+#include "globals.h"
 
 /*
  * Reviewed source unit: src/game/game_19A8B0.c
@@ -46,12 +47,6 @@ void func_1516D99C(s16, s16, s16, s32, s32, s32, s32, s32, s32, s32, s32, s32, s
 void func_1516D4E8(s16 arg0, s16 arg1, s16 arg2, u8 arg3, u8 arg4, u8 arg5, u8 arg6, u8 arg7, u8 arg8, u8 arg9, u8 arg10, u8 arg11, u8 arg12, u8 arg13, u8 arg14, u8 arg15, u8 arg16, u8 arg17, u8 arg18, u8 arg19, u8 arg20, u8 arg21, u8 arg22, s16 arg23, s16 arg24, u8 arg25, s16 arg26, s32 arg27, s32 arg28, u8 arg29, s32 arg30);
 
 s32 func_151EF610();
-
-extern u8 D_800BE9A0;
-extern u8 D_800DD2A0[4];
-extern u8 D_800DD2A1;
-extern u8 D_800DD2A2;
-extern u8 D_800DD2A3;
 
 void func_1516D400(void) {
     s32 i;
@@ -113,7 +108,6 @@ void func_1516D4E8(s16 arg0, s16 arg1, s16 arg2, u8 arg3, u8 arg4, u8 arg5, u8 a
     }
 }
 
-extern s32 D_800BE9E4;
 extern s32 (*D_8008CBA0[])(Game19A8B0Motion *);
 
 void func_1516D678(Game19A8B0Motion *arg0) {
@@ -168,15 +162,6 @@ typedef struct Game19A8B0Sprite {
 } Game19A8B0Sprite;
 
 extern Game19A8B0Resource *D_8008CA4C[];
-extern u32 D_800D2C9C;
-extern u8 D_800D2DA8;
-extern u8 D_800D2DA9;
-extern u8 D_800D2DAA;
-extern u8 D_800D2DAB;
-extern s16 D_800DD1BC;
-extern s16 D_800DD1C8;
-extern s16 D_800DD1CA;
-extern s16 D_800DD1CC;
 s32 func_15142E24(s32, s32, s32, s32, s32, s32, s32, u8, s32, u8 *, s32);
 void *func_15142FBC(void *, s32, s32, u8 *);
 void *func_15095760(void *, Game19A8B0Sprite *);
@@ -342,8 +327,6 @@ typedef union Game19A8B0Velocity {
     u8 bytes[4];
 } Game19A8B0Velocity;
 
-extern struct127 D_800CC2D0[26];
-extern s16 D_800A6E30[][7];
 void func_150A7960(void *, f32, f32, f32, f32 *, f32 *, f32 *);
 void func_15170034(s32 arg0, f32 *arg1, f32 *arg2, f32 *arg3);
 
@@ -601,8 +584,6 @@ void func_1516E778(u32 arg0, s32 arg1, s32 arg2, u8 arg3, s32 arg4) {
         0x1E, 0, 0xFF, 0x28, 0x168, 0x18, 0x21, 4, 0, 1,
         0, 0, 0, 0, 0, arg3, arg4);
 }
-extern u8 D_800A6E00[];
-extern u8 D_800A6E0C[];
 
 s32 func_1516E8CC(Game19A8B0Motion *arg0) {
     s32 value;
@@ -668,10 +649,6 @@ s32 func_1516E8CC(Game19A8B0Motion *arg0) {
 void func_1516ECA4(void) {
 }
 
-extern s32 D_800BE9E4;
-
-
-
 s32 func_1516ECAC(Game19A8B0Motion *arg0) {
     s32 size;
     s32 product;
@@ -702,7 +679,6 @@ s32 func_1516ECAC(Game19A8B0Motion *arg0) {
     arg0->scaleX = product >> 7;
     return 0;
 }
-extern u8 D_800CC2D4;
 
 void func_1516ED68(s32 arg0, s32 arg1, u8 arg2, s32 arg3) {
     s32 state;
@@ -804,7 +780,6 @@ void func_1516F2F8(s32 arg0, s32 arg1, s32 arg2, s32 arg3, u8 arg4, s32 arg5) {
         4, 4, (u8) arg0, arg2, 0, 0, 0x81, 5, 0, 1,
         0, 0, 0, 1, arg3, arg4, arg5);
 }
-extern u8 D_1000EBC4;
 
 void func_1516F548(s32 arg0, s32 arg1, s32 arg2, s32 arg3, u8 arg4, s32 arg5, u8 arg6, s32 arg7, s32 arg8, u8 arg9, s32 arg10, s32 arg11, s32 arg12, s32 arg13, s32 arg14, u8 arg15, s32 arg16) {
     func_1516D99C(arg0, arg1, arg2, 0xD, 0, 0x67, 0x17, 0xD,
@@ -822,10 +797,6 @@ void func_1516F548(s32 arg0, s32 arg1, s32 arg2, s32 arg3, u8 arg4, s32 arg5, u8
     func_1000FA64(7, arg0, arg1, arg2,
         0x36B0, 0x3E8, 0x64, &D_1000EBC4, arg3, 0, 0, 0);
 }
-
-extern s32 D_800BE9E4;
-
-
 
 void func_1516F864(Game19A8B0Motion *arg0) {
     s32 x;
@@ -1189,7 +1160,6 @@ void func_151700D8(Game19A8B0Vec3 *arg0, f32 arg1, f32 arg2, s32 arg3, f32 arg4,
         }
     }
 }
-extern u16 D_800CC34A;
 
 void func_15170500(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, u8 arg5, s32 arg6) {
     f32 x;
@@ -1313,8 +1283,6 @@ void func_151709B4(s32 arg0, s32 arg1, s32 arg2, s32 arg3, f32 arg4, u8 arg5, s3
  * The byte tables and vectors after the callback table are copied whole into the frames of
  * func_1516F024 and func_151700D8, the code IDO emits for local initializers.
  */
-extern Gfx D_800873D0[];
-extern Gfx D_80087408[];
 
 Gfx D_8008CB70[] = {
     gsSPDisplayList(D_800873D0),

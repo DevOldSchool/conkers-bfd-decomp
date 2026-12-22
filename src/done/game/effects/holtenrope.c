@@ -5,6 +5,7 @@
 #include <PR/mbi.h>
 #include "game_view.h"
 #include "game_functions.h"
+#include "globals.h"
 
 /*
  * Reviewed source unit: src/game/effects/holtenrope.c
@@ -58,8 +59,6 @@ typedef s32 (*HoltenRopeUpdateCallback)(HoltenRopeEffect *);
 
 void func_100226F0(void *, s32);
 void *func_10022EC0(void *, const void *, u32);
-extern f32 D_800AA390;
-extern s32 D_800BE9E4;
 extern HoltenRopeStateCallback D_8008FAF0[];
 extern HoltenRopeUpdateCallback D_8008FAF8[];
 
@@ -131,9 +130,6 @@ Gfx *func_1513F4E4(Gfx *, u8, u8 *);
 Gfx *func_15142B7C(Gfx *, s32, s32);
 Gfx *func_15142FBC(Gfx *, s32, s32, u8 *);
 extern HoltenRopeRenderCallback D_8008FB10[];
-extern u8 D_80090DE8[];
-extern s32 D_800A4AC8[28][2];
-extern u32 D_800D2C9C;
 
 Gfx *func_151B32C8(Gfx *arg0, HoltenRopeEffect *arg1, s16 arg2) {
     s32 flags;
@@ -288,7 +284,6 @@ Gfx *func_151B32C8(Gfx *arg0, HoltenRopeEffect *arg1, s16 arg2) {
     }
     return arg0;
 }
-extern void (*D_8008FB68[])(void *, s32, u8);
 
 void func_151B3A34(void *arg0, s32 arg1, u8 arg2) {
     void (*temp_v0)(void *, s32, u8);
@@ -383,7 +378,6 @@ s32 func_151B3CF0(HoltenRopeEffect *arg0) {
     }
     return 1;
 }
-extern f32 D_800AA3AC;
 
 s32 func_151B3F28(void *arg0, f32 *arg1, u8 arg2) {
     s32 result;
@@ -497,9 +491,6 @@ s32 func_151B3FDC(HoltenRopeEffect *arg0) {
     }
     return 1;
 }
-extern f32 D_800BE9A4;
-extern u8 D_800DBFF4[4];
-extern Vec3f D_800A5480;
 
 s32 func_151B42A4(HoltenRopeEffect *arg0) {
     u8 result;
@@ -793,7 +784,6 @@ typedef struct {
 } HoltenRopeState;
 
 void func_151D5E30(void *, void *);
-extern void (*D_8008FB70[])(void *);
 
 void func_151B4C1C(u8 *arg0) {
     void (*temp_v0)(void *);

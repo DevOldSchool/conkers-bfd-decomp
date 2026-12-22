@@ -7,6 +7,7 @@
 #include <PR/gbi.h>
 #include "game_render_view.h"
 #include "game_view.h"
+#include "globals.h"
 
 /*
  * Reviewed source unit: src/game/game_BC510.c
@@ -29,9 +30,6 @@ typedef struct GameBC510Entry {
 } GameBC510Entry;
 
 extern GameBC510Entry D_800D2460[];
-extern u8 D_800D246D;
-extern u8 D_800D247D;
-extern s32 D_800D24C0;
 
 void func_1508F060(void) {
     s32 i;
@@ -60,23 +58,12 @@ typedef struct GameBC510Node {
     u8 fieldB4;
     u8 padB5[3];
 } GameBC510Node;
-#define MAX(a, b) (((a) > (b)) ? (a) : (b))
 
 void func_1508F7BC(void);
 void func_1508F9C4(void);
 void func_100043B4(void *, s32);
 void func_10010F30(s32, s32, s32, s32, s32);
 extern struct GameBC510Node *D_800D245C;
-extern s32 D_800BE9E4;
-extern u8 D_800D2457;
-extern u8 D_800D2456;
-extern u8 D_800CC49A;
-extern s32 D_800D2444;
-extern Vec3f D_800D2428;
-extern s16 D_8009DCB4[];
-extern f32 D_800D2890[];
-extern f32 D_800D2438[3];
-extern f32 D_800D2410[6];
 void func_1508F0D4(void) {
     s32 timer;
     s32 i;
@@ -183,11 +170,7 @@ void func_151EFEB8(void *, s32);
 void func_1503E5F8(u8 *, s32, s32, s32, s32, s32, s32, s32, s32, s32);
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
-extern u8 D_800D2456;
 extern struct GameBC510Node *D_800D245C;
-extern u8 D_800BE9C0;
-extern Mtx D_800D2590[][2];
-extern f32 D_800D2890[];
 
 void func_1508F7BC(void) {
     f32 matrix[4][4];
@@ -216,8 +199,6 @@ void func_1508F7BC(void) {
     node->fieldA8[2] = (f32)(func_150ADA20() & 0xFU);
     node->fieldB4 = 0x78;
 }
-extern f32 D_800D2410[6];
-extern u8 D_800D2456;
 
 void func_1508F9C4(void) {
     D_800D2410[D_800D2456] = 0.0f;
@@ -238,8 +219,6 @@ typedef struct GameBC510Model {
 } GameBC510Model;
 
 /* 0x32C-byte player records. */
-extern struct127 D_800CC2D0[26];
-extern s32 D_800BE9E4;
 
 void func_1508F9F4(void) {
     GameBC510Entry *entry;
@@ -372,14 +351,6 @@ Gfx *func_150911F4(Gfx *);
 void *func_15094F40(void *);
 void *func_15096934(void *);
 void func_1518CA04(s32);
-extern u8 D_8008CD00, D_800BE616, D_800C35EA[2], D_800D2458;
-extern f32 D_8008FE1C;
-extern Vec3f D_800D2428;
-extern s16 D_8009DCB4[];
-extern u16 D_800D2454;
-extern s32 D_800BE9F0, D_800BEBA4, D_800D2588;
-extern Gfx *D_800BE9C8[2];
-extern u8 D_800D23D0[];
 
 Gfx *func_1508FD38(register Gfx *arg0) {
     Gfx *original;
@@ -430,11 +401,6 @@ void func_150A7790(void *, s32);
 void func_150A7A48(void *, void *, void *);
 void func_150A7CB0(void *, f32, f32, f32);
 void func_150A8050(void *, f32, f32, f32);
-extern s16 D_8008FDCC;
-extern s16 D_8009DC90[][3];
-extern f32 D_8009DD1C;
-extern u8 D_800CC49A;
-extern f32 D_800D2438[3];
 
 Gfx *func_150900F0(Gfx *dl, s32 mode) {
     s32 i;
@@ -539,10 +505,6 @@ s32 func_15095A48(s32, void *, f32, f32);
 s32 func_1510D0EC(s32, s32 *, s32, s32);
 s32 func_15094F70();
 extern s32 D_800903D4;
-extern s32 D_80091840;
-extern f32 D_8009DD20;
-extern f32 D_8009DD24;
-extern s32 D_800BE9E4;
 
 Gfx *func_15090630(Gfx *dl) {
     GameBC510Sprite sprite;
@@ -635,11 +597,6 @@ extern struct GameBC510DisplayState D_800D24C8;
 void func_10023A10(void *, void *, s32);
 s32 func_1502FE10(s32, void *, void *, void **, void *, s32, s32);
 s32 func_1502B7F0(void **, s32, ...);
-extern u16 D_8009025A;
-extern u16 D_80090262;
-extern u16 D_80090266;
-extern u16 D_8009026E;
-extern u16 D_80090272;
 f32 fabsf(f32);
 #pragma intrinsic(fabsf)
 
@@ -853,8 +810,6 @@ void func_1509093C(void) {
     }
 }
 void func_15043D90(s32, f32, f32, f32, f32, f32, f32, f32, f32, f32);
-extern u8 D_80083440[], D_800835C0[];
-extern Gfx D_80084160[], D_80084190[];
 
 Gfx *func_150911F4(Gfx *dl) {
     s32 address0, address1, address2, address3;
@@ -907,7 +862,6 @@ Gfx *func_150911F4(Gfx *dl) {
     return dl;
 }
 s32 func_1510D0EC(s32, s32 *, s32, s32);
-extern u8 D_D16[];
 
 Gfx *func_15091534(Gfx *arg0, s32 arg1, u8 *arg2) {
     s32 address;
@@ -930,12 +884,6 @@ Gfx *func_15091534(Gfx *arg0, s32 arg1, u8 *arg2) {
     }
     return arg0;
 }
-extern u8 D_8009DCC0[];
-extern u8 D_8009DCC4[];
-extern u8 D_8009DCCC[];
-extern u8 D_8009DCD4[];
-extern u8 D_8009DCD8[];
-extern u8 D_8009DCE0[];
 
 void func_150916B4(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     s32 seconds;
@@ -987,21 +935,8 @@ typedef struct GameBC510Lap {
 } GameBC510Lap;
 
 s32 func_150859AC(s16, s16);
-extern s32 D_80082FA0;
-extern s8 D_80087270[];
 extern GameBC510Score *D_800872A0;
-extern s8 D_8008FD8C;
-extern s8 D_8008FD90;
-extern u16 D_8008FDBC;
-extern u16 D_8008FDC0;
 extern GameBC510Lap *D_8008FDD4;
-extern u8 D_8009DCE8[], D_8009DCEC[], D_8009DCF4[], D_8009DCF8[];
-extern u8 D_800BEAC1;
-extern s8 D_800E0AC0[];
-extern u8 **D_800E0BD8;
-extern s8 D_800E0BE7;
-extern u8 D_CF1[], D_CF2[], D_D13[], D_D14[];
-extern u8 D_800873B4[], D_800873BC[], D_800873C4[], D_800873C8[];
 /*
  * D_80087390 opens this unit's .data; the four zero bytes at 0x800873B0 are the initializer of the local bars, which
  * func_150918EC copies whole into its frame (0x15091920). The tables at the end of this file complete the section.
@@ -1507,7 +1442,6 @@ Gfx *func_150918EC(Gfx *dl) {
 }
 /* Call context: func_15093878: unique active project prototype */
 void func_15093878(void);
-extern u8 D_800D2458;
 
 /* Descriptive role: timer_display_set_enabled.
  * Evidence: docs/evidence/assets/naming/model_resource_role_names.md.
@@ -1524,8 +1458,6 @@ void func_15093818(s32 enabled) {
 }
 extern void *func_10003C40(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 extern s32 func_1518C900(s32 arg0);
-extern s32 D_800D2448;
-extern Mtx *D_800D244C;
 
 /* Descriptive role: timer_display_init.
  * Evidence: docs/evidence/assets/naming/model_resource_role_names.md.
@@ -1535,10 +1467,7 @@ void func_15093878(void) {
     D_800D244C = func_10003C40(0x80, 1, 1, 0);
 }
 void func_150A7D00(volatile s64 *, f32, f32, f32);
-extern u8 D_11AD;
-extern s32 D_800D2450;
 
-#define _SHIFTL(v, s, w) ((u32)(((u32)(v) & ((0x01 << (w)) - 1)) << (s)))
 Gfx *func_150938BC(Gfx *dl) {
     // RULE-EXCEPTION: constant-only locals, the reference converts them at run time (0x15093A88 li $t7,0x78 ... cvt.s.w); literal arguments score 1810
     s32 x = 0x78;
@@ -1572,11 +1501,6 @@ f32 func_15047C00(f32);
 f32 func_15047D60(f32);
 s32 func_150859AC(s16, s16);
 u8 func_15085DA8(f32);
-extern s8 D_8008FD8C;
-extern s8 D_8008FD90;
-extern u8 D_800AB62C[];
-extern u16 D_800E0BCC;
-extern u8 D_CF2[];
 
 Gfx *func_15093B58(Gfx *dl, s32 step, s16 *rows, s32 mode, u8 zoomed) {
     s32 texture;

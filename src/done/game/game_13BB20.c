@@ -1,5 +1,6 @@
 #include "types.h"
 #include "game_functions.h"
+#include "globals.h"
 
 /*
  * Reviewed source unit: src/game/game_13BB20.c
@@ -109,22 +110,7 @@ s32 func_150A43E0(s32, s32, s32, void *);
 void func_150A44F0(s32, void *, s32);
 s32 func_150A4FA0(s32, s32);
 void func_1510F800(s32);
-extern u8 D_80089120[];
-extern s32 (*D_800C6070[187])[3];
-extern struct127 D_800CC2D0[26];
-extern u16 D_800D37E0[40];
-extern u8 D_800D3830[];
-extern s16 *(*D_800DBE3C)[3];
-extern f32 D_800DBE54;
-extern f32 D_800DBE58;
-extern s32 *D_800DBE5C;
-extern u16 D_800DBE60;
-extern f32 D_800DBE64;
-extern f32 D_800DBE68;
-extern f32 D_800DBE6C;
-extern f32 D_800DBE70;
 extern Game13BB20Record *D_800DBEF4;
-extern s32 *D_800DBF94;
 
 void func_1510E950(s16 *(**arg0)[3], s16 (*arg1)[3], s16 (*arg2)[3], f32 *arg3, f32 *arg4, s32 *arg5, s16 *arg6, f32 arg7, f32 arg8, f32 arg9, f32 arg10, s32 arg11, struct127 *arg12, f32 arg13, f32 arg14, s32 arg15) {
     s32 j;
@@ -451,7 +437,6 @@ s32 func_150A43E0(s32, s32, s32, void *);
 void func_150A44F0(s32, void *, s32);
 void func_150A64C8(s16, s16, void *, s32);
 void func_1510F800(s32);
-extern u8 D_800D3830[];
 
 f32 func_1510F648(f32 arg0, f32 arg1, f32 arg2) {
     f32 result;
@@ -579,13 +564,7 @@ Game13BB20Node *func_1510FD20(s32, s32);
 s32 func_1510FE30(Game13BB20Node *);
 void func_150A6760(s32);
 void func_150F33F8(s32);
-extern s32 D_800BE9F0;
-extern s32 D_800DBDC0;
-extern s32 D_800DBDC4;
 extern Game13BB20Node *D_800DBDC8;
-extern f32 D_800DBDCC;
-extern f32 D_800DBDD0;
-extern s16 D_800DBE30[4];
 extern u8 *D_800DBFF0;
 
 void func_1510FC34(s32 arg0) {

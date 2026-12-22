@@ -1,5 +1,6 @@
 #include "types.h"
 #include "game_functions.h"
+#include "globals.h"
 
 /*
  * Reviewed source unit: src/game/game_191C30.c
@@ -49,11 +50,6 @@ f32 func_15047D60(f32);
 f32 func_15144B68(f32);
 void func_15164888(u8 *);
 typedef struct { u8 v[3]; } Bytes3_1516489C;
-extern s32 (*D_8008B390[])(u8 *);
-extern f32 (*D_8008B394[])(u8 *);
-extern f32 D_800BE9A4;
-extern s32 D_800BE9E4;
-extern Vec3f D_800DCDE0[4][2];
 
 void func_1516489C(u8 *arg0) {
     s32 pad;
@@ -148,7 +144,6 @@ void func_1516489C(u8 *arg0) {
     }
 }
 void func_100226F0(void *arg0, s32 arg1);
-extern Vec3f D_800DCDE0[4][2];
 
 void func_15164EE4(void) {
     func_100226F0(D_800DCDE0, sizeof(D_800DCDE0));
@@ -430,7 +425,6 @@ void *func_15165628(Game191C30Motion *arg0, u8 arg1, s8 arg2, s32 arg3, s32 arg4
     }
     return result;
 }
-extern f32 D_800BE9A4;
 
 s32 func_151658DC(Game191C30Object *arg0) {
     s32 result = 1;

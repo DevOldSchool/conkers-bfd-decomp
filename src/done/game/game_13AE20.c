@@ -4,6 +4,7 @@
 #define F3DEX_GBI_2
 #endif
 #include <PR/mbi.h>
+#include "globals.h"
 
 /*
  * Reviewed source unit: src/game/game_13AE20.c
@@ -103,8 +104,6 @@ s32 func_1510E388(s16 **arg0, s16 (*arg1)[3], f32 *arg2, f32 *arg3);
 void func_1510E7A4(s32, s32, s32, s32, s32, s32, f32, f32, f32, f32, u16, s32, f32, f32);
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
-extern s32 D_800BE9E4;
-extern u8 D_800BE9C0;
 
 void func_1510DA84(Game13AE20RenderState *arg0) {
     s32 i;
@@ -272,9 +271,6 @@ typedef struct Game13AE20Source {
 
 void func_150A7D00(void *, f32, f32, f32);
 s32 func_1510D0EC(s32, s32 *, s32, s32);
-extern s32 D_80091770[];
-extern s32 D_800DD1B4;
-extern s16 D_800DD1C6;
 
 Game13AE20Command *func_1510E120(Game13AE20Command *arg0, Game13AE20RenderState *arg1, s16 arg2) {
     s32 alpha;

@@ -2,6 +2,7 @@
 #define F3DEX_GBI_2
 #include "PR/gbi.h"
 #include "game_functions.h"
+#include "globals.h"
 
 /*
  * Reviewed source unit: src/game/game_1B5CC0.c
@@ -14,8 +15,6 @@ void func_10004074(s32);
 void func_100226F0(void *, s32);
 void func_15188A58(void *, void **);
 void func_10023A10(void *, void *, s32);
-extern void *D_800DF7CC;
-extern u8 D_800BE9C0;
 
 void func_15188810(void *arg0, s32 arg1, s32 arg2) {
     u8 *var_s0;
@@ -189,7 +188,6 @@ typedef struct Game1B5CC0Item {
 
 extern void (*D_8008D580[])(Game1B5CC0Item *);
 extern void (*D_8008D588[])(Game1B5CC0Item *);
-extern s32 D_800BE9E4;
 
 void func_15188B74(s32 arg0) {
     Game1B5CC0Item **head;
@@ -244,7 +242,6 @@ void func_15188B74(s32 arg0) {
     }
 }
 extern Mtx D_80089470;
-extern void *(*D_8008D590[])(void *, void *, s16);
 
 typedef struct Game1B5CC0Command {
     u32 w0;
@@ -311,8 +308,6 @@ typedef struct Game1B5CC0Entry {
 } Game1B5CC0Entry;
 
 extern Game1B5CC0Entry **D_80089240[];
-extern u8 **D_80089250[];
-extern u16 D_800DBEE8[];
 extern Game1B5CC0Model *D_800DBEF4;
 
 void func_15188F84(u8 *arg0) {
@@ -450,9 +445,6 @@ void func_151895CC(u8 *arg0) {
 s32 func_1502C974(s32, s32, s32, s32, s32);
 s32 func_1503DA9C(void *, s32, s32, s32);
 u8 func_150849CC(void *, s32 *);
-extern struct127 D_800CC2D0[26];
-extern s32 D_800DF7C0;
-extern u8 D_800DF7C4;
 
 s32 func_151895F4(s32 arg0, void *arg1, s16 arg2) {
     // RULE-EXCEPTION: once-used copy, the handler views its void * argument as the item; using the parameter directly, typed or cast, scores 1853 (the reference stores D_800DF7C0 through $at at 0x15189720 and keeps &D_800DF7C4 in $s5; the direct parameter hoists &D_800DF7C0 into $s5)

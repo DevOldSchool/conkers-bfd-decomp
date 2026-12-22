@@ -3,6 +3,7 @@
 #include "game_functions.h"
 #include "game_vec.h"
 #include "game_view.h"
+#include "globals.h"
 
 /*
  * Reviewed source unit: src/game/game_156160.c
@@ -22,8 +23,6 @@ typedef struct Game156160Record {
     u8 padC[0x18];
 } Game156160Record;
 
-extern s16 D_80089550;
-extern f32 D_800A3610;
 extern Game156160Record D_800DC028[];
 
 typedef struct Game156160Actor {
@@ -198,20 +197,6 @@ s32 D_80089524[] = { 0, 0, 0, 0 };
 s32 D_80089534[] = { 0, 0, 0, 0 };
 Vec3f D_80089544 = { 0.0f, 0.0f, -400.0f };
 s16 D_80089550 = 0;
-extern u16 D_800BE710[4];
-extern OSContPad **D_800BE728;
-extern s32 D_800BE9E4;
-extern u8 D_800BEAC0;
-extern u8 D_800C35EA[2];
-extern f32 D_800C3648;
-extern u8 D_800C3672;
-extern f32 D_800C3678;
-extern s32 D_800C367C;
-extern struct127 D_800CC2D0[26];
-extern f32 D_800D2DB0;
-extern struct178 *D_800D3098;
-extern u8 D_800DBFF4[4];
-extern struct108 *D_800DC010;
 
 void func_15128CB0(Game156160Camera *camera) {
     Game156160Command *command;

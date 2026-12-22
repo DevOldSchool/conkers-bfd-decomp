@@ -1,6 +1,7 @@
 #include "types.h"
 #include "PR/os_cont.h"
 #include "game_functions.h"
+#include "globals.h"
 
 /*
  * Reviewed source unit: src/game/game_A28B0.c
@@ -22,17 +23,10 @@ typedef struct GameA28B0NestedState {
     u8 unk_7D;
 } GameA28B0NestedState;
 
-extern struct127 *D_800D154C;
-
-extern f32 D_800D1898[];
 void func_15075548(void);
 void func_15075650(void);
 void func_150836CC(void *arg0, s32 arg1);
 
-extern u8  D_800D1890;
-extern u8  D_800D1891;
-extern u8  D_800D1892;
-extern u8  D_800D1893;
 void func_15075400(s32 arg0) {
     u8 count;
     u8 temp;
@@ -72,8 +66,6 @@ void func_15075498(void) {
         D_800D154C->unkF4 = (s32) (D_800D154C->unkF4 | 0x10);
     }
 }
-extern f32 D_8009A13C;
-extern u8 D_800BE616;
 
 void func_15075548(void) {
     D_800D154C->unk223 = 0;
@@ -89,7 +81,6 @@ void func_15075548(void) {
     }
     func_15075498();
 }
-extern u8 *D_800D2108;
 
 
 void func_15075650(void) {
@@ -333,8 +324,6 @@ void func_15075F6C(void) {
 /* Call context: func_15075548: unique active declaration in the allowed source */
 void func_15075548(void);
 
-extern f32 D_8009A140;
-
 void func_1507602C(void) {
     f32 temp_fa0;
     f32 temp_fv1;
@@ -432,7 +421,6 @@ void func_150764E4(void) {
 void func_15076500(void) {
     D_800D154C->unk22E = (s16) ((D_800D1890 << 8) | D_800D1891);
 }
-extern u8 D_800CC3F5[];
 
 void func_1507652C(void) {
     if (D_800D1891 != 0) {
@@ -500,8 +488,6 @@ void func_15076768(void) {
     }
 }
 u16 func_1505A630(f32, f32, s32);
-extern struct127 D_800CC2D0[26];
-extern u16 D_800CC34A;
 
 void func_150767F4(void) {
     struct127 *other;
@@ -680,7 +666,6 @@ void func_15076FA8(void) {
         }
     }
 }
-extern f32 D_800CC30C;
 
 void func_150770E4(void) {
     if (*(f32 *)((u8 *) &D_800CC30C + (D_800D154C->unk222 * 0x32C)) < (f32)(u32)D_800D1892) {
@@ -761,7 +746,6 @@ void func_15077364(void) {
     D_800D154C->unk247 = D_800D1891;
     D_800D154C->unk248 = D_800D1892;
 }
-extern s32 D_800BE9E4;
 
 void func_15077404(void) {
     if (D_800D1893 != 0) {
@@ -808,7 +792,6 @@ typedef struct GameA28B0PathNode {
 } GameA28B0PathNode;
 
 extern GameA28B0PathNode *D_800D2350;
-extern s32 D_800D2354;
 
 /* Script command: pick the next path node for the current actor and store its position in the actor's grid. */
 void func_15077508(void) {
@@ -953,8 +936,6 @@ void func_150779A8(void) {
     func_15075650();
     D_800D154C->unk223 = 0xB;
 }
-extern u8 D_800C3E78;
-extern struct127 D_800CC2D0[26];
 
 void func_150779D4(void) {
     struct127 *temp_a1;
@@ -1012,7 +993,6 @@ void func_15077BE4(void) {
 void func_15077C1C(void) {
     D_800D154C->unk23D = D_800D1890;
 }
-extern f32 D_8009A148;
 
 void func_15077C38(void) {
     f32 distance;
@@ -1070,7 +1050,6 @@ void func_15077F34(void) {
     D_800D154C->unk250 = D_800D1891;
 }
 void func_15056A00(struct127 *, u8, u8);
-extern u8 D_80099A3C[12][10];
 
 void func_15077F64(void) {
     s32 pad[2];
@@ -1094,8 +1073,6 @@ void func_15077F64(void) {
         func_15056A00(D_800D154C, angle, mode);
     }
 }
-extern u8 D_800C3E78;
-extern struct127 D_800CC2D0[26];
 
 void func_15078074(void) {
     f32 temp_fs0;
@@ -1159,7 +1136,6 @@ void func_15078358(void) {
         D_800D154C->unk222 = 0;
     }
 }
-extern f32 D_800CC2E8;
 
 void func_1507839C(void) {
     f32 var_fv0;
@@ -1226,7 +1202,6 @@ void func_15078544(void) {
     *(s16 *)((u8 *)D_800D2104[D_800D154C->unk13F] + D_800D1890 * 8 + 10) = (s32)y;
     *(s16 *)((u8 *)D_800D2104[D_800D154C->unk13F] + D_800D1890 * 8 + 12) = (s32)z;
 }
-extern struct197 *D_800CC5A0;
 
 void func_1507879C(void) {
     f32 value;
@@ -1249,7 +1224,6 @@ void func_15078890(void) {
         func_15075400((s32) D_800D1890);
     }
 }
-extern u8 D_800CC521;
 
 void func_15078900(void) {
     if (D_800D1893 != 0) {
@@ -1260,7 +1234,6 @@ void func_15078900(void) {
         func_15075400((s32) D_800D1890);
     }
 }
-extern struct197 *D_800CC5A0;
 
 void func_15078A08(void) {
     struct197 *temp_a0;
@@ -1271,7 +1244,6 @@ void func_15078A08(void) {
     temp_v0->unk8 = temp_a0->unk8;
     temp_v0->unkC = temp_a0->unkC;
 }
-extern u8 D_800BE9EC;
 
 s32 func_15078A60(s32 arg0) {
     s32 value;
@@ -1392,7 +1364,6 @@ void func_15079090(void) {
         func_15075400((s32) D_800D1890);
     }
 }
-extern u8 D_800C3E78;
 s32 func_1507BB28(s32, s32);
 
 void func_150790C4(void) {
@@ -1435,7 +1406,6 @@ void func_150791F0(void) {
 /* Call context: func_1505D024: unique active project prototype */
 u16 func_1505A630(f32, f32, s32);
 s32 func_1505D024();
-extern struct178 *D_800D3098;
 
 void func_15079228(void) {
     f32 f0;
@@ -1522,7 +1492,6 @@ void func_150793D8(void) {
     *(s16 *)((u8 *)D_800D2104[D_800D154C->unk13F] + D_800D1890 * 8 + 8) = x;
     *(s16 *)((u8 *)D_800D2104[D_800D154C->unk13F] + D_800D1890 * 8 + 0xC) = z;
 }
-extern f32 D_800CC2E8;
 
 void func_15079570(void) {
     f32 temp_fv0;
@@ -1546,7 +1515,6 @@ void func_1507965C(void) {
         state->unk23A = 0;
     }
 }
-extern u8 D_800CC3D4;
 
 void func_150796CC(void) {
     s32 index;
@@ -1575,7 +1543,6 @@ void func_15079790(void) {
     D_800D154C->z_position = (f32) (*(s16 *) ((u8 *) D_800D2104[D_800D154C->unk13F] + 4) + z);
 }
 /* Call context: func_15075548: unique active project prototype */
-extern f32 D_800CC30C;
 
 void func_15079880(void) {
     s32 var_v0;
@@ -1625,7 +1592,6 @@ void func_15079A28(void) {
     D_800D154C->unk252 = D_800D1890;
     D_800D154C->unk253 = D_800D1891;
 }
-extern u16 *D_800D2110;
 
 void func_15079A58(void) {
     D_800D2110[D_800D154C->unk13F] = (D_800D1890 << 8) + D_800D1891;
@@ -1644,7 +1610,6 @@ s32 func_15079A98(s32 arg0) {
                   *(f32 *)(temp_v1 + 0x1C) - (f32)*(s16 *)((u8 *)temp_v0 + 4),
                   0);
 }
-extern s16 D_800CC264;
 
 void func_15079B30(void) {
     s32 index;
@@ -1758,7 +1723,6 @@ void func_15079F6C(void) {
     D_800D154C->unk22B = D_800D1892;
     D_800D154C->unk226 = D_800D1893;
 }
-extern f32 D_8009A1E4;
 
 void func_15079FBC(void) {
     s16 speed;
@@ -1791,7 +1755,6 @@ void func_1507A100(void) {
     D_800D2104[D_800D154C->unk13F]->values[D_800D1890][D_800D1891] =
         value;
 }
-extern f32 D_800CC30C;
 
 void func_1507A164(void) {
     s32 var_v0;
@@ -1922,7 +1885,6 @@ void func_1507A620(void) {
         func_15075400(D_800D1890);
     }
 }
-extern OSContPad D_800BE748[4];
 
 u16 func_1507A6FC(s32 arg0) {
     return D_800BE748[arg0].button;
@@ -1937,7 +1899,6 @@ void func_1507A71C(void) {
         func_15075400(D_800D1893);
     }
 }
-extern s32 D_800BE9F0;
 
 void func_1507A774(void) {
     u16 value;
@@ -1966,15 +1927,12 @@ void func_1512D748(void *arg0, s32 arg1, s32 arg2);
 void func_1507A878(void) {
     func_1512D748(0, (s32) D_800D1890, (s32) D_800D1891);
 }
-extern u8 D_800BE616;
-extern u8 D_800CC335;
 
 void func_1507A8A8(void) {
     if ((D_800CC335 != 0) || (D_800BE616 != 0)) {
         func_15075400((s32) D_800D1890);
     }
 }
-extern u8 D_800CC2D4;
 
 void func_1507A8EC(void) {
     if (D_800D1891 == *(&D_800CC2D4 + (D_800D154C->unk222 * 0x32C))) {
@@ -2175,7 +2133,6 @@ void func_1507B178(void) {
 /* Call context: func_1506E46C: unique active project prototype */
 void func_1506BAD8(s32, s32);
 s32 func_1506E46C(struct127 *, s32 *, s32);
-extern s32 D_800D1580;
 s32 func_1507A3E8(void);
 
 void func_1507B234(void) {
@@ -2339,8 +2296,6 @@ void func_1507B7E8(void) {
 }
 typedef void (*GameA28B0Callback)(s32);
 
-extern void (*D_80086150[])(s32);
-
 void func_1507B884(void) {
     struct127 *saved_state;
     s32 saved_index;
@@ -2412,7 +2367,6 @@ typedef struct GameA28B0ScriptEntry {
 
 extern struct Game83300AnimationEntry *D_800D1588[187];
 extern GameA28B0ScriptEntry D_80086A88[];
-extern u8 D_8009A120[];
 
 s32 func_1507BB28(s32 arg0, s32 arg1) {
     void *data;
@@ -2456,7 +2410,6 @@ typedef struct GameA28B0ScriptState {
 
 typedef void (*GameA28B0ScriptCommand)(void);
 extern GameA28B0ScriptCommand D_80086730[];
-extern s16 D_800CC264;
 
 void func_1507BC14(GameA28B0ScriptState *state) {
     if ((state->timer != 0) && (state->command != 0)) {
