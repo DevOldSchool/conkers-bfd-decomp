@@ -25,7 +25,7 @@ With these entries and the existing bank-index family, every byte of bank 05
 
 A row of a visibility bitstream is `stride` Huffman-coded flag bytes, with
 `stride = align16(ceil(node_count / 8))` (`func_150025FC`,
-`src/done/game/game_2DF70.c:745`). Decoding all 19 populated streams with the
+`src/done/game/game_2DF70.c:743`). Decoding all 19 populated streams with the
 geometry-derived dimensions gives:
 
 | | Rows | Applied bytes/row `ceil(n/8)` | Skipped bytes/row | Non-zero skipped bytes |
@@ -81,7 +81,7 @@ It decodes exactly `ceil(N / 8)` symbols per row, `N` being the number of nodes
 on that list.
 
 **The list has `node_count` nodes.** `func_15001B10`
-(`src/done/game/game_2DF70.c:446`) allocates every node, counts it in
+(`src/done/game/game_2DF70.c:444`) allocates every node, counts it in
 `D_800B0DCC` and clears both links. `func_15001DE0` (`:545`) sets the child link
 of an interior node and the sibling links of its first three children.
 `func_15002560` (`:715`) threads each last child to its parent's successor and
