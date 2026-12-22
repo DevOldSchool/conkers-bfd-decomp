@@ -368,15 +368,15 @@ s32 func_15190F9C(u8 *arg0) {
     u8 angle;
     f32 second;
     f32 first;
-    u8 *state = arg0 + 0x110;
+    Game1BDC20Motion *state = (Game1BDC20Motion *)(arg0 + 0x110);
 
     arg0[0x131] += *(s8 *)(arg0 + 0x133) * D_800BE9E4;
     arg0[0x132] += *(s8 *)(arg0 + 0x134) * D_800BE9E4;
     angle = arg0[0x131] - 0x40;
     first = func_151423D8(angle);
-    second = func_151423D8(state[0x22] - 0x40);
-    *(f32 *)(arg0 + 0x2C) += ((*(f32 *)(state + 0x28) + *(f32 *)(state + 0x30) * first) - *(f32 *)(arg0 + 0x2C)) * 0.5f;
-    *(f32 *)(arg0 + 0x30) += ((*(f32 *)(state + 0x2C) + *(f32 *)(state + 0x34) * second) - *(f32 *)(arg0 + 0x30)) * 0.5f;
+    second = func_151423D8(state->unk_22 - 0x40);
+    *(f32 *)(arg0 + 0x2C) += ((state->low.x + state->high.x * first) - *(f32 *)(arg0 + 0x2C)) * 0.5f;
+    *(f32 *)(arg0 + 0x30) += ((state->low.y + state->high.y * second) - *(f32 *)(arg0 + 0x30)) * 0.5f;
     return 1;
 }
 void func_151D5D60(void *, s16, s32, void **, u8 *);
@@ -532,16 +532,16 @@ s32 func_15191520(Game1BDC20Particle *arg0) {
     }
     return alive;
 }
-s32 func_1519187C(void *arg0) {
+s32 func_1519187C(Game1BDC20Particle *arg0) {
     s16 temp_v0;
     s32 temp_lo;
 
-    temp_v0 = *(s16 *)((u8 *)arg0 + 0x1C);
-    if (temp_v0 < *(s16 *)((u8 *)arg0 + 0x124)) {
+    temp_v0 = arg0->delay;
+    if (temp_v0 < arg0->motion.timerA) {
         temp_lo = temp_v0;
-        temp_lo *= *(s16 *)((u8 *)arg0 + 0x126);
-        if (temp_lo < (s32) *(u8 *)((u8 *)arg0 + 0x5C)) {
-            *(u8 *)((u8 *)arg0 + 0x5C) = (u8) temp_lo;
+        temp_lo *= arg0->motion.timerB;
+        if (temp_lo < (s32)arg0->alpha) {
+            arg0->alpha = (u8) temp_lo;
         }
     }
     return 1;

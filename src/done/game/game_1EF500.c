@@ -458,17 +458,17 @@ s32 func_151C2E4C(void *arg0, void *arg1) {
     }
     return 1;
 }
-s32 func_151C2E94(void *arg0, void *arg1) {
+s32 func_151C2E94(struct127 *arg0, struct127 *arg1) {
     if (arg0 == arg1) {
         return 0;
     }
-    if (*(s32 *)((u8 *)arg0 + 0) == 0) {
+    if (arg0->interaction_state == 0) {
         return 0;
     }
-    if (*(u8 *)((u8 *)arg0 + 4) == 0xFF) {
+    if (arg0->id == 0xFF) {
         return 0;
     }
-    if (*(u8 *)((u8 *)arg0 + 0x127) == 0xFF) {
+    if (arg0->unk127 == 0xFF) {
         return 0;
     }
     return 1;

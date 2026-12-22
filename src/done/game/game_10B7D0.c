@@ -116,13 +116,13 @@ void func_150DE458(void *arg0) {
     }
 }
 
-void func_150DE6D8(void *arg0) {
-    *(s16 *)((u8 *)arg0 + 0x12) = (s16) (s32) ((func_15048A40((s32) *(s32 *)((u8 *)arg0 + 0x7C) >> 3) * 10.2f) + 1130.0f);
-    *(f32 *)((u8 *)arg0 + 0) = (f32) (func_15048A40((s32) *(s32 *)((u8 *)arg0 + 0x80) >> 3) * 1.1f);
-    *(f32 *)((u8 *)arg0 + 8) = (f32) (func_15048A40((s32) *(s32 *)((u8 *)arg0 + 0x84) >> 3) * 1.1f);
-    *(s32 *)((u8 *)arg0 + 0x7C) = (s32) (*(s32 *)((u8 *)arg0 + 0x7C) + (D_800BE9E4 * 0xC));
-    *(s32 *)((u8 *)arg0 + 0x80) = (s32) (*(s32 *)((u8 *)arg0 + 0x80) + (D_800BE9E4 * 0x10));
-    *(s32 *)((u8 *)arg0 + 0x84) = (s32) (*(s32 *)((u8 *)arg0 + 0x84) + (D_800BE9E4 * 0x18));
+void func_150DE6D8(PlacedObject *arg0) {
+    arg0->y = (s16)(s32)((func_15048A40(arg0->unk_7C.w >> 3) * 10.2f) + 1130.0f);
+    arg0->angleX = (func_15048A40(arg0->unk_80.w >> 3) * 1.1f);
+    arg0->angleZ = (func_15048A40(arg0->unk_84.w >> 3) * 1.1f);
+    arg0->unk_7C.w = (arg0->unk_7C.w + (D_800BE9E4 * 0xC));
+    arg0->unk_80.w = (arg0->unk_80.w + (D_800BE9E4 * 0x10));
+    arg0->unk_84.w = (arg0->unk_84.w + (D_800BE9E4 * 0x18));
 }
 
 /*

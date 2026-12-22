@@ -231,7 +231,7 @@ typedef struct {
     u8 unknown36[2];
 } GameDE5A0Particle;
 
-void func_150B19E0(u8 *arg0) {
+void func_150B19E0(struct127 *arg0) {
     f32 target;
     f32 radius;
     f32 speed;
@@ -242,48 +242,48 @@ void func_150B19E0(u8 *arg0) {
     u8 angle;
 
     target = 0.0f;
-    arg0[0xB0] = 0x19;
-    *(s32 *)(arg0 + 0xF8) &= ~4;
-    arg0[0x13C] = 0;
-    *(s32 *)(arg0 + 0xF8) |= 0x80;
-    if (*(f32 *)(arg0 + 0x3C) > 1.0f) {
-        *(s32 *)(arg0 + 0xF8) |= 4;
+    arg0->unkB0 = 0x19;
+    arg0->unkF8 &= ~4;
+    arg0->unk13C = 0;
+    arg0->unkF8 |= 0x80;
+    if (arg0->xz_velocity > 1.0f) {
+        arg0->unkF8 |= 4;
     }
-    random = *(s32 *)(arg0 + 0x25C);
-    arg0[0x104] = 10;
-    arg0[0x239] = 3;
-    *(s32 *)(arg0 + 0xFC) = 0xA7;
-    arg0[0x80] = 1;
+    random = arg0->unk25C;
+    arg0->stunned = 10;
+    arg0->unk239 = 3;
+    arg0->unkFC = 0xA7;
+    arg0->unk80 = 1;
     if (random & 0x40) {
-        *(s32 *)(arg0 + 0x25C) = random & ~0x40;
-        *(f32 *)(arg0 + 0x2C) = D_800CC2E4;
-        *(f32 *)(arg0 + 0x34) = D_800CC2EC;
+        arg0->unk25C = random & ~0x40;
+        arg0->old_x_position = D_800CC2E4;
+        arg0->old_z_position = D_800CC2EC;
     }
-    if (arg0[0x13D] != 0) {
-        func_150562FC(arg0);
-        if ((D_800B86A4[arg0[0x13D] * 0x32C] == 0 || (D_800CC250 & 4)) && *(u16 *)(arg0 + 0x21C) >= 9) {
+    if (arg0->unk13D != 0) {
+        func_150562FC((u8 *)arg0);
+        if ((D_800B86A4[arg0->unk13D * 0x32C] == 0 || (D_800CC250 & 4)) && arg0->unk21C >= 9) {
             target = -20.0f;
         }
     }
-    *(f32 *)(arg0 + 0xB8) += (target - *(f32 *)(arg0 + 0xB8)) * 0.2f;
-    *(f32 *)(arg0 + 0x40) = (f32)(s16)(*(u16 *)(arg0 + 0x7A) + 0x4000) * 0.005493164f;
-    func_15059140(arg0);
-    func_150597FC(arg0);
+    arg0->unkB8 += (target - arg0->unkB8) * 0.2f;
+    arg0->unk40 = (f32)(s16)(arg0->unk7A + 0x4000) * 0.005493164f;
+    func_15059140((u8 *)arg0);
+    func_150597FC((u8 *)arg0);
     target = 0.0f;
-    func_1505E650(arg0, 0, 1.0f, 0.0f, target, target, 0);
+    func_1505E650((u8 *)arg0, 0, 1.0f, 0.0f, target, target, 0);
     func_1502178C(arg0, 0, -1);
-    if (arg0[0x13D] != 0 && (func_150ADA20() & 0xFF) < 40U) {
+    if (arg0->unk13D != 0 && (func_150ADA20() & 0xFF) < 40U) {
         cosine = (f32)(func_150ADA20() % 40U);
-        radius = *(f32 *)(arg0 + 0x14C) * cosine;
+        radius = arg0->xz_scale * cosine;
         angle = func_150ADA20();
         sine = func_150489B0(angle);
         cosine = func_15048A40(angle);
         particle.field0C = 0;
         particle.field0E = 0;
         particle.resource = D_8008CAE0;
-        particle.x = *(f32 *)(arg0 + 0x14) + sine * radius;
-        particle.y = *(f32 *)(arg0 + 0x18);
-        particle.z = *(f32 *)(arg0 + 0x1C) + cosine * radius;
+        particle.x = arg0->x_position + sine * radius;
+        particle.y = arg0->y_position;
+        particle.z = arg0->z_position + cosine * radius;
         func_1510F800(0);
         particle.surface = func_1510F8D8(particle.x, particle.y, particle.z, 0);
         angle = D_800CC2D0[0].unk76 >> 8;

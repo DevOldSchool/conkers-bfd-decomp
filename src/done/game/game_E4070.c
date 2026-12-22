@@ -189,26 +189,26 @@ void func_150B6E3C(GameE4070Effect *effect) {
         }
     }
 }
-void func_150B709C(void *arg0) {
+void func_150B709C(GameE4070Effect *arg0) {
     s32 var_v0;
     s32 var_v1;
 
-    var_v0 = *(s32 *)((u8 *)arg0 + 0x18);
+    var_v0 = arg0->target_phase;
     if (var_v0 == 0x1E) {
-        var_v1 = *(u8 *)((u8 *)arg0 + 0x45);
+        var_v1 = arg0->opacity;
         var_v1 += D_800BE9E4 * 8;
         if (var_v1 >= 0x100) {
             var_v1 = 0;
         }
-        *(u8 *)((u8 *)arg0 + 0x45) = (u8) var_v1;
+        arg0->opacity = (u8) var_v1;
     }
     var_v0 += D_800BE9E4 * 2;
     if (var_v0 >= 0x1F) {
         var_v0 = 0x1E;
     }
-    *(s32 *)((u8 *)arg0 + 0x18) = var_v0;
-    *(f32 *)((u8 *)arg0 + 0x2C) = (f32) (((s32) (var_v0 * -0x54) / 30) + 0xE6);
-    *(f32 *)((u8 *)arg0 + 0x30) = (f32) (((s32) (var_v0 * -0x32) / 30) + 0xAA);
+    arg0->target_phase = var_v0;
+    arg0->x = (f32) (((s32) (var_v0 * -0x54) / 30) + 0xE6);
+    arg0->y = (f32) (((s32) (var_v0 * -0x32) / 30) + 0xAA);
 }
 void func_150B71A8(void *arg0) {
     s32 temp_v0_2;

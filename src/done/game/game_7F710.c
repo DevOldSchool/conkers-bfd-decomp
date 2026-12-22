@@ -123,17 +123,17 @@ void func_15052464(u8 *arg0) {
     }
 }
 
-void func_15052490(void *arg0, u16 arg1, f32 arg2, f32 arg3) {
+void func_15052490(struct127 *arg0, u16 arg1, f32 arg2, f32 arg3) {
     u16 temp_v0;
 
-    temp_v0 = *(u16 *)((u8 *)arg0 + 0x7A);
+    temp_v0 = arg0->unk7A;
     arg3 *= D_800D1550;
-    *(f32 *)((u8 *)arg0 + 0x40) = (f32) ((f32) (temp_v0 + 0x4000) * 0.005493164f);
+    arg0->unk40 = (f32) ((f32) (temp_v0 + 0x4000) * 0.005493164f);
     if (((arg1 - temp_v0) + 0x4000) & 0x8000) {
-        *(f32 *)((u8 *)arg0 + 0xB8) = (f32) (*(f32 *)((u8 *)arg0 + 0xB8) - (arg2 * arg3));
+        arg0->unkB8 = (arg0->unkB8 - (arg2 * arg3));
         return;
     }
-    *(f32 *)((u8 *)arg0 + 0xB8) = (f32) (*(f32 *)((u8 *)arg0 + 0xB8) + (arg2 * arg3));
+    arg0->unkB8 = (arg0->unkB8 + (arg2 * arg3));
 }
 void func_1505250C(struct127 *arg0, s32 arg1) {
     s16 temp_v0;

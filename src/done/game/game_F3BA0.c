@@ -310,19 +310,19 @@ GameF3BA0Vector D_800887E0 = { { 0.0f, 0.0f, 0.0f } };
 s32 func_150C6D90(void *arg0) {
     void *result;
     GameF3BA0Vector position;
-    void *actor;
+    struct127 *actor;
 
     result = 0;
     actor = *(void **)((u8 *)arg0 + 0x18);
-    if (*(s32 *)((u8 *)actor + 0x1D4)) {
+    if (actor->unk1D4) {
         GameF3BA0Vector anchor = D_800887E0;
 
         func_15143134(anchor.coordinates, position.coordinates,
-                      *(s32 *)((u8 *)actor + 0x1D4));
+                      (s32)actor->unk1D4);
     } else {
-        position.coordinates[0] = *(f32 *)((u8 *)actor + 0x14);
-        position.coordinates[1] = *(f32 *)((u8 *)actor + 0x18);
-        position.coordinates[2] = *(f32 *)((u8 *)actor + 0x1C);
+        position.coordinates[0] = actor->x_position;
+        position.coordinates[1] = actor->y_position;
+        position.coordinates[2] = actor->z_position;
     }
     {
     GameF3BA0Vector query;

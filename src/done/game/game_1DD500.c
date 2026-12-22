@@ -663,15 +663,15 @@ s32 func_151B1828(u8 *arg0) {
     u8 angle;
     f32 second;
     f32 first;
-    u8 *state = arg0 + 0x110;
+    Game1DD500SparkMotion *state = (Game1DD500SparkMotion *)(arg0 + 0x110);
 
     arg0[0x120] += *(s8 *)(arg0 + 0x122) * D_800BE9E4;
     arg0[0x121] += *(s8 *)(arg0 + 0x123) * D_800BE9E4;
     angle = arg0[0x120] - 0x40;
     first = func_151423D8(angle);
-    second = func_151423D8(state[0x11] - 0x40);
-    *(f32 *)(arg0 + 0x2C) += ((*(f32 *)(state + 0x14) + *(f32 *)(state + 0x1C) * first) - *(f32 *)(arg0 + 0x2C)) * 0.5f;
-    *(f32 *)(arg0 + 0x30) += ((*(f32 *)(state + 0x18) + *(f32 *)(state + 0x20) * second) - *(f32 *)(arg0 + 0x30)) * 0.5f;
+    second = func_151423D8(state->field11 - 0x40);
+    *(f32 *)(arg0 + 0x2C) += ((state->field14 + state->field1C * first) - *(f32 *)(arg0 + 0x2C)) * 0.5f;
+    *(f32 *)(arg0 + 0x30) += ((state->field18 + state->field20 * second) - *(f32 *)(arg0 + 0x30)) * 0.5f;
     return 1;
 }
 

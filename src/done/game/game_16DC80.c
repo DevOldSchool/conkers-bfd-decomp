@@ -517,30 +517,30 @@ s32 func_15141818(s32 arg0, s32 arg1) {
 void func_150A7960(void *, f32, f32, f32, f32 *, f32 *, f32 *);
 void func_150A8050(void *, f32, f32, f32);
 
-void func_1514182C(u8 *arg0, f32 *arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5) {
+void func_1514182C(u8 *arg0, Vec3f *arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5) {
     f32 dx, dy, dz;
     f32 matrix[4][4];
 
     func_150A8050(matrix, arg4, 0.0f, arg5);
-    matrix[3][0] = arg1[0];
-    matrix[3][1] = arg1[1];
-    matrix[3][2] = arg1[2];
+    matrix[3][0] = arg1->x;
+    matrix[3][1] = arg1->y;
+    matrix[3][2] = arg1->z;
     func_150A7960(matrix, 0.0f, arg2, 0.0f, (f32 *)(arg0 + 0x34), (f32 *)(arg0 + 0x38), (f32 *)(arg0 + 0x3C));
-    dx = (*(f32 *)(arg0 + 0x34) - arg1[0]) * arg3;
-    dy = (*(f32 *)(arg0 + 0x38) - arg1[1]) * arg3;
-    dz = (*(f32 *)(arg0 + 0x3C) - arg1[2]) * arg3;
+    dx = (*(f32 *)(arg0 + 0x34) - arg1->x) * arg3;
+    dy = (*(f32 *)(arg0 + 0x38) - arg1->y) * arg3;
+    dz = (*(f32 *)(arg0 + 0x3C) - arg1->z) * arg3;
     *(f32 *)(arg0 + 0x40) = *(f32 *)(arg0 + 0x34) + (dx * 500.0f);
     *(f32 *)(arg0 + 0x44) = *(f32 *)(arg0 + 0x38) + (dy * 500.0f);
     *(f32 *)(arg0 + 0x48) = *(f32 *)(arg0 + 0x3C) + (dz * 500.0f);
 }
-void func_1514182C(u8 *, f32 *, f32, f32, f32, f32);
+void func_1514182C(u8 *, Vec3f *, f32, f32, f32, f32);
 
 s32 func_15141928(void *arg0) {
     void *temp_v0;
 
     temp_v0 = *(void **)((u8 *)arg0 + 0x178);
     func_1514182C(arg0,
-                  (f32 *)((u8 *)arg0 + 0x17C),
+                  (Vec3f *)((u8 *)arg0 + 0x17C),
                   *(f32 *)((u8 *)arg0 + 0x170),
                   *(f32 *)((u8 *)arg0 + 0x174),
                   *(f32 *)((u8 *)temp_v0 + 0),

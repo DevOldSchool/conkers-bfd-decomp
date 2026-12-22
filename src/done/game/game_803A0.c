@@ -17,12 +17,12 @@ void func_15052EF0(struct127 *arg0) {
 }
 
 void func_15052F58(s32 arg0, s32 arg1) {
-    u8 *temp_v0;
+    struct127 *temp_v0;
 
-    temp_v0 = (u8 *)&D_800CC2D0[arg0];
-    temp_v0[0x13C] = 0;
-    *(s32 *)(temp_v0 + 0x218) = 0;
-    temp_v0[0x232] = arg1;
+    temp_v0 = &D_800CC2D0[arg0];
+    temp_v0->unk13C = 0;
+    temp_v0->unk218 = 0;
+    temp_v0->unk232 = arg1;
 }
 void *func_15033E84(void *);
 void func_1506E5FC(void);

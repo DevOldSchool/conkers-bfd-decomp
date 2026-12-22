@@ -379,7 +379,7 @@ s32 func_151B3CF0(HoltenRopeEffect *arg0) {
     return 1;
 }
 
-s32 func_151B3F28(void *arg0, f32 *arg1, u8 arg2) {
+s32 func_151B3F28(void *arg0, Vec3f *arg1, u8 arg2) {
     s32 result;
 
     result = 1;
@@ -388,18 +388,18 @@ s32 func_151B3F28(void *arg0, f32 *arg1, u8 arg2) {
 
         base = (u8 *)arg0 + 0x150;
         if (*(s32 *)*(u8 **)base != 0 && base[4] == (*(u8 **)base)[0x3B]) {
-            arg1[0] = *(f32 *)(*(u8 **)base + 0x14);
-            arg1[1] = *(f32 *)(*(u8 **)base + 0x18);
-            arg1[2] = *(f32 *)(*(u8 **)base + 0x1C);
+            arg1->x = *(f32 *)(*(u8 **)base + 0x14);
+            arg1->y = *(f32 *)(*(u8 **)base + 0x18);
+            arg1->z = *(f32 *)(*(u8 **)base + 0x1C);
             *(u8 *)((u8 *)arg0 + 0x10) &= ~4;
         } else {
             result = 0;
             *(u8 *)((u8 *)arg0 + 0x10) |= 0xC;
         }
     } else {
-        arg1[0] = 0.0f;
-        arg1[1] = D_800AA3AC;
-        arg1[2] = 0.0f;
+        arg1->x = 0.0f;
+        arg1->y = D_800AA3AC;
+        arg1->z = 0.0f;
         *(u8 *)((u8 *)arg0 + 0x10) &= ~8;
     }
     return result;

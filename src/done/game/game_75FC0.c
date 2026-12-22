@@ -125,10 +125,10 @@ void func_15048F20(void *arg0, void *arg1, void *arg2) {
     *(f32 *)((u8 *)arg2 + 4) = (f32) (*(f32 *)((u8 *)arg1 + 4) + *(f32 *)((u8 *)arg0 + 4));
     *(f32 *)((u8 *)arg2 + 8) = (f32) (*(f32 *)((u8 *)arg1 + 8) + *(f32 *)((u8 *)arg0 + 8));
 }
-void func_15048F58(void *arg0, void *arg1, void *arg2) {
-    *(f32 *)((u8 *)arg2 + 0) = (f32) (*(f32 *)((u8 *)arg0 + 0) - *(f32 *)((u8 *)arg1 + 0));
-    *(f32 *)((u8 *)arg2 + 4) = (f32) (*(f32 *)((u8 *)arg0 + 4) - *(f32 *)((u8 *)arg1 + 4));
-    *(f32 *)((u8 *)arg2 + 8) = (f32) (*(f32 *)((u8 *)arg0 + 8) - *(f32 *)((u8 *)arg1 + 8));
+void func_15048F58(Vec3f *arg0, Vec3f *arg1, Vec3f *arg2) {
+    arg2->x = (arg0->x - arg1->x);
+    arg2->y = (arg0->y - arg1->y);
+    arg2->z = (arg0->z - arg1->z);
 }
 void func_15048F90(void *arg0, void *arg1, void *arg2) {
     *(f32 *)((u8 *)arg2 + 0) = (f32) (*(f32 *)((u8 *)arg1 + 0) - *(f32 *)((u8 *)arg0 + 0));

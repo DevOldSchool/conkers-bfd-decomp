@@ -2,6 +2,17 @@
 #include "game_functions.h"
 #include "globals.h"
 
+typedef struct Game1CBE20TrackEntry {
+    f32 unk0;
+    f32 unk4;
+    f32 unk8;
+    f32 unkC;
+    f32 unk10;
+    f32 unk14;
+    f32 unk18;
+    f32 unk1C;
+} Game1CBE20TrackEntry;
+
 /*
  * Reviewed source unit: src/game/game_1CBE20.c
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_structural_families_continued.md
@@ -181,18 +192,18 @@ void func_1519EB8C(f32 *arg0, u16 arg1, s16 arg2, u8 arg3, s32 arg4) {
 
 s32 func_1519ED24(void *arg0) {
     f32 scale;
-    void *temp_v1;
+    Game1CBE20TrackEntry *temp_v1;
 
     scale = 0.1f;
     temp_v1 = *(void **)((u8 *)arg0 + 0x170);
-    *(f32 *)((u8 *)arg0 + 0x18) = (f32) (*(f32 *)((u8 *)temp_v1 + 0x18) * scale);
-    *(f32 *)((u8 *)arg0 + 0x1C) = (f32) (*(f32 *)((u8 *)temp_v1 + 0x1C) * scale);
-    *(f32 *)((u8 *)arg0 + 0x20) = (f32) *(f32 *)((u8 *)temp_v1 + 0xC);
-    *(f32 *)((u8 *)arg0 + 0x24) = (f32) *(f32 *)((u8 *)temp_v1 + 0x10);
-    *(f32 *)((u8 *)arg0 + 0x28) = (f32) *(f32 *)((u8 *)temp_v1 + 0x14);
-    *(f32 *)((u8 *)arg0 + 0x38) = (f32) *(f32 *)((u8 *)temp_v1 + 0);
-    *(f32 *)((u8 *)arg0 + 0x3C) = (f32) *(f32 *)((u8 *)temp_v1 + 4);
-    *(f32 *)((u8 *)arg0 + 0x40) = (f32) *(f32 *)((u8 *)temp_v1 + 8);
+    *(f32 *)((u8 *)arg0 + 0x18) = (temp_v1->unk18 * scale);
+    *(f32 *)((u8 *)arg0 + 0x1C) = (temp_v1->unk1C * scale);
+    *(f32 *)((u8 *)arg0 + 0x20) = temp_v1->unkC;
+    *(f32 *)((u8 *)arg0 + 0x24) = temp_v1->unk10;
+    *(f32 *)((u8 *)arg0 + 0x28) = temp_v1->unk14;
+    *(f32 *)((u8 *)arg0 + 0x38) = temp_v1->unk0;
+    *(f32 *)((u8 *)arg0 + 0x3C) = temp_v1->unk4;
+    *(f32 *)((u8 *)arg0 + 0x40) = temp_v1->unk8;
     return 1;
 }
 typedef struct Game1CBE20SpawnPacket {
@@ -265,16 +276,16 @@ void func_1519ED84(f32 *arg0, s32 arg1, s16 arg2, u8 arg3, s32 arg4) {
     }
 }
 s32 func_1519EF04(void *arg0) {
-    void *temp_v1;
+    Game1CBE20TrackEntry *temp_v1;
 
     temp_v1 = *(void **)((u8 *)arg0 + 0x110);
-    *(f32 *)((u8 *)arg0 + 0x2C) = (f32) (*(f32 *)((u8 *)temp_v1 + 0x18) * 10.0f);
-    *(f32 *)((u8 *)arg0 + 0x30) = (f32) (*(f32 *)((u8 *)temp_v1 + 0x1C) * 10.0f);
-    *(f32 *)((u8 *)arg0 + 0x40) = (f32) *(f32 *)((u8 *)temp_v1 + 0xC);
-    *(f32 *)((u8 *)arg0 + 0x44) = (f32) *(f32 *)((u8 *)temp_v1 + 0x10);
-    *(f32 *)((u8 *)arg0 + 0x48) = (f32) *(f32 *)((u8 *)temp_v1 + 0x14);
-    *(f32 *)((u8 *)arg0 + 0x34) = (f32) *(f32 *)((u8 *)temp_v1 + 0);
-    *(f32 *)((u8 *)arg0 + 0x38) = (f32) *(f32 *)((u8 *)temp_v1 + 4);
-    *(f32 *)((u8 *)arg0 + 0x3C) = (f32) *(f32 *)((u8 *)temp_v1 + 8);
+    *(f32 *)((u8 *)arg0 + 0x2C) = (temp_v1->unk18 * 10.0f);
+    *(f32 *)((u8 *)arg0 + 0x30) = (temp_v1->unk1C * 10.0f);
+    *(f32 *)((u8 *)arg0 + 0x40) = temp_v1->unkC;
+    *(f32 *)((u8 *)arg0 + 0x44) = temp_v1->unk10;
+    *(f32 *)((u8 *)arg0 + 0x48) = temp_v1->unk14;
+    *(f32 *)((u8 *)arg0 + 0x34) = temp_v1->unk0;
+    *(f32 *)((u8 *)arg0 + 0x38) = temp_v1->unk4;
+    *(f32 *)((u8 *)arg0 + 0x3C) = temp_v1->unk8;
     return 1;
 }

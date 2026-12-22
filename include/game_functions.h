@@ -354,7 +354,7 @@ s32 func_150B66DC(struct GameE3900State *);
 void func_150B6BC0(s32);
 void func_150B6DFC(void *);
 void func_150B6E3C(struct GameE4070Effect *);
-void func_150B709C(void *);
+void func_150B709C(struct GameE4070Effect *);
 void func_150B71A8(void *);
 void func_150B73F0(void *);
 void func_150BEF70(s32);

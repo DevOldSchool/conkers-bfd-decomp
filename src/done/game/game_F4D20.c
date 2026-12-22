@@ -159,11 +159,11 @@ void func_150C7C90(GameF4D20State7C90 *arg0) {
 /* Call context: func_15083E90: unique active project prototype */
 void * func_15083E90(u8);
 
-void func_150C7D7C(void *arg0) {
+void func_150C7D7C(PlacedObject *arg0) {
     struct127 *temp_v0;
 
     temp_v0 = func_15083E90(0xCU);
-    *(s16 *)((u8 *)arg0 + 0x10) = (s16)(s32)(temp_v0->x_position - 30.0f);
-    *(s16 *)((u8 *)arg0 + 0x12) = (s16)(s32)(temp_v0->y_position + 50.0f);
-    *(s16 *)((u8 *)arg0 + 0x14) = (s16)(s32)(temp_v0->z_position + 30.0f);
+    arg0->x = (s16)(s32)(temp_v0->x_position - 30.0f);
+    arg0->y = (s16)(s32)(temp_v0->y_position + 50.0f);
+    arg0->z = (s16)(s32)(temp_v0->z_position + 30.0f);
 }

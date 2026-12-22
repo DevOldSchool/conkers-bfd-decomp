@@ -204,37 +204,37 @@ void func_1511575C(Game142A70Mover *arg0) {
 f32 func_150AD780(f32);                             /* extern */
 f32 func_150AD78C(f32);                             /* extern */
 
-void func_15115E0C(void *arg0, void *arg1) {
+void func_15115E0C(PlacedObject *arg0, struct127 *arg1) {
     f32 sp1C;
     f32 temp_fa0;
     f32 temp_fa1;
     f32 temp_fv0;
 
-    sp1C = func_150AD780(*(f32 *)((u8 *)arg0 + 4) * 0.017453292f);
-    temp_fv0 = func_150AD78C(*(f32 *)((u8 *)arg0 + 4) * 0.017453292f);
-    temp_fa0 = *(f32 *)((u8 *)arg1 + 0x14) - (f32) *(s16 *)((u8 *)arg0 + 0x10);
-    temp_fa1 = *(f32 *)((u8 *)arg1 + 0x1C) - (f32) *(s16 *)((u8 *)arg0 + 0x14);
-    if ((*(u8 *)((u8 *)arg0 + 0x4F) & 4) == 4) {
-        *(f32 *)((u8 *)arg0 + 0x7C) = (f32) (*(f32 *)((u8 *)arg0 + 0x7C) + ((temp_fv0 * temp_fa0) + (sp1C * temp_fa1)));
-        *(f32 *)((u8 *)arg0 + 0x80) = (f32) (*(f32 *)((u8 *)arg0 + 0x80) - ((temp_fv0 * temp_fa1) + (sp1C * temp_fa0)));
+    sp1C = func_150AD780(arg0->angleY * 0.017453292f);
+    temp_fv0 = func_150AD78C(arg0->angleY * 0.017453292f);
+    temp_fa0 = arg1->x_position - (f32)arg0->x;
+    temp_fa1 = arg1->z_position - (f32)arg0->z;
+    if ((arg0->flags & 4) == 4) {
+        arg0->unk_7C.f = (arg0->unk_7C.f + ((temp_fv0 * temp_fa0) + (sp1C * temp_fa1)));
+        arg0->unk_80.f = (arg0->unk_80.f - ((temp_fv0 * temp_fa1) + (sp1C * temp_fa0)));
     }
 }
-void func_15115EDC(void *arg0, void *arg1) {
+void func_15115EDC(PlacedObject *arg0, struct127 *arg1) {
     f32 temp_fa0;
     f32 temp_fa1;
     f32 temp_fv0;
     f32 temp_fv1;
 
-    temp_fa0 = *(f32 *)((u8 *)arg0 + 0x7C);
-    temp_fa1 = *(f32 *)((u8 *)arg0 + 0x80);
+    temp_fa0 = arg0->unk_7C.f;
+    temp_fa1 = arg0->unk_80.f;
     func_15115E0C(arg0, arg1);
-    if (*(u16 *)((u8 *)arg1 + 0x84) == 0x4B) {
-        temp_fv0 = *(f32 *)((u8 *)arg0 + 0x7C);
-        temp_fv1 = *(f32 *)((u8 *)arg0 + 0x80);
+    if (arg1->unk84.uh == 0x4B) {
+        temp_fv0 = arg0->unk_7C.f;
+        temp_fv1 = arg0->unk_80.f;
         temp_fa0 = (temp_fv0 - temp_fa0) * 4.0f;
         temp_fa1 = (temp_fv1 - temp_fa1) * 4.0f;
-        *(f32 *)((u8 *)arg0 + 0x7C) = temp_fv0 + temp_fa0;
-        *(f32 *)((u8 *)arg0 + 0x80) = temp_fv1 + temp_fa1;
+        arg0->unk_7C.f = temp_fv0 + temp_fa0;
+        arg0->unk_80.f = temp_fv1 + temp_fa1;
     }
 }
 

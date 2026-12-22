@@ -2,6 +2,12 @@
 #include "game_functions.h"
 #include "globals.h"
 
+typedef struct Game2DF70SceneRecord {
+    SceneHeader *header;
+    s32 headerSize;
+    u16 *lookupIds;
+} Game2DF70SceneRecord;
+
 /*
  * Reviewed source unit: src/game/game_2DF70.c
  * Boundary evidence: docs/evidence/boundaries/game/mapping/game_2DF70.md
@@ -986,7 +992,7 @@ void func_150AD770(void);
 void func_151EF040(s32, s32 *);
 
 void func_15002FB4(s32 arg0) {
-    s32 sp3C;
+    Game2DF70SceneRecord *sp3C;
     s32 sp38;
     u32 sp34;
     struct {
@@ -995,9 +1001,9 @@ void func_15002FB4(s32 arg0) {
     } sp2CState;
     u8 temp_v1;
 
-    sp3C = func_1502B6BC(&sp34, 0, &sp38, 2, 0x15, arg0);
-    if ((sp38 != 0) && ((*(s32 *)((u8 *)sp3C + 4) << 8) != 0)) {
-        D_800B0DF0 = *(SceneHeader **)sp3C;
+    sp3C = (Game2DF70SceneRecord *)func_1502B6BC(&sp34, 0, &sp38, 2, 0x15, arg0);
+    if ((sp38 != 0) && ((sp3C->headerSize << 8) != 0)) {
+        D_800B0DF0 = sp3C->header;
         if (sp34 == 0) {
             D_8003C8E0 = 0x0C000037;
             func_150AD770();
@@ -1015,7 +1021,7 @@ void func_15002FB4(s32 arg0) {
     temp_v1 = D_800B0DF0->lookupCount;
     if (temp_v1 != 0) {
         D_800D2F3C = temp_v1;
-        D_800D2F40 = *(u16 **)((u8 *)sp3C + 8);
+        D_800D2F40 = sp3C->lookupIds;
     } else {
         D_800D2F3C = 0;
         D_800D2F40 = 0;

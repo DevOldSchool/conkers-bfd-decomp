@@ -913,21 +913,21 @@ s32 func_150D5124(u8 *arg0, s32 arg1, u32 *arg2, s32 arg3, s32 *arg4, s32 arg5, 
     u8 *state;
     s32 level;
     s32 currentPitch;
-    u8 *owner;
+    struct127 *owner;
 
     state = *(u8 **)(arg0 + 0x18);
     level = *(s32 *)(arg0 + 0xC);
     currentPitch = *arg4;
     if ((*(s32 *)(arg0 + 0x1C)) == 0x5B3) {
-        owner = *(u8 **)state;
+        owner = *(struct127 **)state;
         if (owner != 0) {
-            target = (*(f32 *)(owner + 0x28)) * 25.0f;
+            target = owner->unk28 * 25.0f;
             if (target > 5000) {
                 target = 5000;
             } else if (target < 500) {
                 target = 0;
             }
-            pitch += (*(f32 *)(owner + 0x28)) * 5.0f;
+            pitch += owner->unk28 * 5.0f;
             if (pitch > 1000) {
                 pitch = 1000;
             }

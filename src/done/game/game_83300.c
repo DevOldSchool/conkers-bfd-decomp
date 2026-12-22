@@ -3478,15 +3478,15 @@ s8 func_1505DDA8(struct127 *arg0, s32 arg1, u16 arg2, f32 arg3) {
 /* Call context: func_1505A630: unique active project prototype */
 
 f32 func_1505DF10(struct127 *arg0, u8 arg1, s16 *arg2, f32 *arg3, f32 *arg4, s32 arg5) {
-    u8 *target;
+    struct127 *target;
     f32 x;
     f32 y;
     f32 z;
 
-    target = (u8 *)&D_800CC2D0[arg1];
-    x = *(f32 *)(target + 0x14) - arg0->x_position;
-    y = arg0->y_position - *(f32 *)(target + 0x18);
-    z = arg0->z_position - *(f32 *)(target + 0x1C);
+    target = &D_800CC2D0[arg1];
+    x = target->x_position - arg0->x_position;
+    y = arg0->y_position - target->y_position;
+    z = arg0->z_position - target->z_position;
     *arg4 = y;
     *arg2 = func_1505A630(x, z, 0);
     x *= x;
@@ -3533,7 +3533,7 @@ s32 func_1502AF04(u8 *, s32, s32, s32);
 s32 func_1502B110(u8 *, s32, s32, u32, ...);
 void func_1000480C(s32, s32, s32);
 void func_10004514(s32, s32, s32, s32);
-void func_150627D4(void *);
+void func_150627D4(struct127 *);
 
 void func_1505E0C4(struct127 *arg0, u16 *arg1, u8 *arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6, f32 arg7, f32 arg8, f32 arg9, f32 arg10, s32 arg11) {
     s32 index;
@@ -5477,8 +5477,8 @@ void func_150626EC(s32 arg0, s32 arg1) {
 void func_1503B840(void *arg0);
 void func_15039CC8(void *arg0);
 
-void func_150627D4(void *arg0) {
-    *(s8 *)((u8 *)arg0 + 0x2FB) = 0;
+void func_150627D4(struct127 *arg0) {
+    arg0->unk2FB = 0;
     func_1503B840(arg0);
     func_15039CC8(arg0);
 }

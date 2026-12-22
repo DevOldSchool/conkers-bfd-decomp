@@ -211,10 +211,10 @@ s32 func_151D75C4(void *arg0) {
 }
 s32 func_151D7724(u8 *arg0) {
     u8 *state = arg0 + 0x28;
-    u8 *owner = *(u8 **)(arg0 + 0x40);
+    struct127 *owner = *(struct127 **)(arg0 + 0x40);
 
-    if ((*(s32 *)(owner + 0x94) & 2) || (*(u16 *)(owner + 0x84) == 4) ||
-        (*(u16 *)(owner + 0x84) == 0xA) || (*(u16 *)(owner + 0x84) == 0xC)) {
+    if ((owner->unk94 & 2) || (owner->unk84.uh == 4) ||
+        (owner->unk84.uh == 0xA) || (owner->unk84.uh == 0xC)) {
         state[5] &= ~1;
     }
     return 1;

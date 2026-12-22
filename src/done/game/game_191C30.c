@@ -478,12 +478,12 @@ Vec3f *func_15144B34(s32);                    /* extern */
 f32 func_15165BB0(void *arg0, void *arg1, f32 arg2, f32 arg3, f32 arg4) {
     struct { f32 x; f32 y; f32 z; f32 length; } position;
     f32 var_fv1;
-    void *temp_v0;
+    Vec3f *temp_v0;
 
-    temp_v0 = (void *)func_15144B34(*(u8 *)((u8 *)arg0 + 0x16));
-    position.x = *(f32 *)((u8 *)arg1 + 0) - *(f32 *)((u8 *)temp_v0 + 0);
-    position.y = *(f32 *)((u8 *)arg1 + 4) - *(f32 *)((u8 *)temp_v0 + 4);
-    position.z = *(f32 *)((u8 *)arg1 + 8) - *(f32 *)((u8 *)temp_v0 + 8);
+    temp_v0 = func_15144B34(*(u8 *)((u8 *)arg0 + 0x16));
+    position.x = *(f32 *)((u8 *)arg1 + 0) - temp_v0->x;
+    position.y = *(f32 *)((u8 *)arg1 + 4) - temp_v0->y;
+    position.z = *(f32 *)((u8 *)arg1 + 8) - temp_v0->z;
     position.length = func_15143E64(&position);
     if (position.length < arg2) {
         var_fv1 = 1.0f;

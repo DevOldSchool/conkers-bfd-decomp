@@ -3382,11 +3382,11 @@ void func_15072740(void);
 
 void func_15072740(void) {
     s32 value = D_800D1580 >> 16;
-    u8 *record = (u8 *)&D_800CC2D0[D_800D154C->unk222];
+    struct127 *record = &D_800CC2D0[D_800D154C->unk222];
 
-    record[0x65] = D_800C3E78 + 1;
-    *(s32 *)(record + 0x5C) = value;
-    record[0x101] = 4;
+    record->unk65 = D_800C3E78 + 1;
+    record->unk5C = value;
+    record->unk101 = 4;
 }
 
 void func_150727AC(void) {
@@ -3789,21 +3789,21 @@ void func_1507342C(void) {
 /* Call context: func_1505E650: unique active project prototype */
 
 void func_150738E8(void) {
-    void *temp_v0_2;
+    struct127 *temp_v0_2;
     u8 index;
 
     index = D_800D154C->unk13C - 0x64;
     if (D_800D154C->unk13C != 0) {
         D_800D154C->unk13C = 0U;
-        temp_v0_2 = (u8 *)&D_800CC2D0[index];
-        *(s32 *)((u8 *)temp_v0_2 + 0xF8) = 0x8200;
-        *(s8 *)((u8 *)temp_v0_2 + 0x13D) = 0;
-        *(u16 *)((u8 *)temp_v0_2 + 0x76) = D_800D154C->unk7A;
-        *(s8 *)((u8 *)temp_v0_2 + 0x65) = 0;
-        *(s8 *)((u8 *)temp_v0_2 + 0x232) = 6;
-        *(s32 *)((u8 *)temp_v0_2 + 0x218) = 0;
-        *(s8 *)((u8 *)temp_v0_2 + 0x104) = 0;
-        *(u16 *)((u8 *)temp_v0_2 + 0x7A) = 0xE000;
+        temp_v0_2 = &D_800CC2D0[index];
+        temp_v0_2->unkF8 = 0x8200;
+        temp_v0_2->unk13D = 0;
+        temp_v0_2->unk76 = D_800D154C->unk7A;
+        temp_v0_2->unk65 = 0;
+        temp_v0_2->unk232 = 6;
+        temp_v0_2->unk218 = 0;
+        temp_v0_2->stunned = 0;
+        temp_v0_2->unk7A = 0xE000;
         func_1505E650(D_800D154C, 0x97, 1.0f, 5.0f, 0.0f, 0.0f, 0);
     }
 }
@@ -4233,16 +4233,16 @@ void func_150748F4(void) {
 void func_1507490C(void) {
     u8 kind;
     u8 index;
-    u8 *actor;
+    struct127 *actor;
 
     kind = D_800D154C->unk13C;
     index = D_800D154C->unk13C - 100;
-    actor = (u8 *)&D_800CC2D0[index];
+    actor = &D_800CC2D0[index];
     if (kind != 0) {
-        if (actor[0x13D] >= 100) {
-            actor[0x232] = D_800D1580;
-            *(s32 *)(actor + 0x218) = 0;
-            actor[0x104] = 0;
+        if (actor->unk13D >= 100) {
+            actor->unk232 = D_800D1580;
+            actor->unk218 = 0;
+            actor->stunned = 0;
         }
     }
 }

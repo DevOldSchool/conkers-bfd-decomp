@@ -378,7 +378,7 @@ s32 func_15109120(u8 *arg0, s16 arg1) {
     f32 cameraX;
     s32 index;
     u8 *state;
-    f32 *camera;
+    Vec3f *camera;
     Game109120Vertex *vertex;
     f32 x;
     f32 y;
@@ -400,10 +400,10 @@ s32 func_15109120(u8 *arg0, s16 arg1) {
     matrix[9] *= 0.157f;
     matrix[10] *= 0.157f;
     func_150A7790(matrix, (u32)arg0 + (D_800BE9C0 << 6) + 0x78);
-    camera = (f32 *)func_15144B34(arg1);
-    cameraX = camera[0];
-    if (0.0001f < fabsf(cameraX) || 0.0001f < fabsf(camera[1])) {
-        f32 cameraZ = camera[2];
+    camera = func_15144B34(arg1);
+    cameraX = camera->x;
+    if (0.0001f < fabsf(cameraX) || 0.0001f < fabsf(camera->y)) {
+        f32 cameraZ = camera->z;
         f32 inverse = 1.0f / sqrtf(cameraX * cameraX + cameraZ * cameraZ);
 
         horizontalX = cameraZ * inverse;

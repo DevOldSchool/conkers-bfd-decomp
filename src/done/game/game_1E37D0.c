@@ -514,7 +514,7 @@ typedef struct Game1E37D0ParticleSpawn {
 
 f32 func_150ADA68(void);
 
-void func_151B7144(u8 *arg0, u8 arg1, s32 arg2) {
+void func_151B7144(struct127 *arg0, u8 arg1, s32 arg2) {
     Game1E37D0ParticleSpawn spawn;
     s32 secondFlag;
     s32 firstFlag;
@@ -555,9 +555,9 @@ void func_151B7144(u8 *arg0, u8 arg1, s32 arg2) {
     spawn.alpha = 0xFF;
     spawn.zero54 = 0.0f;
     spawn.scale = D_800AA47C;
-    spawn.position[0] = *(f32 *)(arg0 + 0x14);
-    spawn.position[1] = *(f32 *)(arg0 + 0x18);
-    spawn.position[2] = *(f32 *)(arg0 + 0x1C);
+    spawn.position[0] = arg0->x_position;
+    spawn.position[1] = arg0->y_position;
+    spawn.position[2] = arg0->z_position;
     spawn.velocity[0] = 0.0f;
     spawn.velocity[1] = 0.0f;
     spawn.velocity[2] = 0.0f;

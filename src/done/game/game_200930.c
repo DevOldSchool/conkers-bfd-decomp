@@ -456,7 +456,7 @@ void func_151D40D4(Vec3f *arg0, Vec3f *arg1, struct127 *arg2, void *arg3,
 
 f32 func_150484A0(f32, f32);
 
-void func_151D42E8(void *arg0, void *arg1, s32 arg2, s32 arg3, s32 arg4) {
+void func_151D42E8(Vec3f *arg0, void *arg1, s32 arg2, s32 arg3, s32 arg4) {
     f32 f;
     u16 var_v0;
 
@@ -466,14 +466,14 @@ void func_151D42E8(void *arg0, void *arg1, s32 arg2, s32 arg3, s32 arg4) {
     } else {
         var_v0 = 0;
     }
-    func_1505D1C4(*(f32 *)arg0, *(f32 *)((u8 *)arg0 + 4), *(f32 *)((u8 *)arg0 + 8), arg4,
+    func_1505D1C4(arg0->x, arg0->y, arg0->z, arg4,
                   (arg2 - (s32)D_800CC2D0) / 0x32C, var_v0, 0, 0);
 }
 void func_1503F404(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
 f32 func_150ADA68(void);
 void *func_15132A4C(void *, s32, s32, s32, u8, s32);
 
-void func_151D4408(void *arg0, void *arg1, s32 arg2, struct127 *arg3,
+void func_151D4408(void *arg0, Vec3f *arg1, s32 arg2, struct127 *arg3,
                    f32 arg4, s32 arg5, s32 arg6) {
     f32 random;
     Game200930TransformPacket packet;
@@ -498,9 +498,9 @@ void func_151D4408(void *arg0, void *arg1, s32 arg2, struct127 *arg3,
     packet.scale[2] = 1.0f;
     packet.position = *(Vec3i *)arg0;
     speed = ((random * 105.0f) + 199.0f) * 0.001f;
-    packet.velocity[0] = *(f32 *)arg1 * speed;
-    packet.velocity[1] = *(f32 *)((u8 *)arg1 + 4) * speed;
-    packet.velocity[2] = *(f32 *)((u8 *)arg1 + 8) * speed;
+    packet.velocity[0] = arg1->x * speed;
+    packet.velocity[1] = arg1->y * speed;
+    packet.velocity[2] = arg1->z * speed;
     packet.spin.x = ((func_150ADA68() * 6378.0f) + -3189.0f) * 0.001f;
     packet.spin.y = 0.0f;
     packet.spin.z = ((func_150ADA68() * 6378.0f) + -3189.0f) * 0.001f;
@@ -1070,7 +1070,7 @@ void func_151D5648(f32 *arg0, u8 arg1, s32 arg2) {
                   (f32)random_value, 0.0f, arg1, arg2);
 }
 void func_15145EA4(s32 *, s32 *, s32, s32);
-void func_151D4408(void *, void *, s32, struct127 *, f32, s32, s32);
+void func_151D4408(void *, Vec3f *, s32, struct127 *, f32, s32, s32);
 
 typedef struct Game200930RayLocals {
     Vec3f *second_ptr;

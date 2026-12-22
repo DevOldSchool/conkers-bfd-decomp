@@ -35,7 +35,7 @@ f32 func_150ADA68(void);
 void func_15192DF0(void *arg0) {
     u8 *data;
     Game1C02A0Particle packet;
-    u8 *owner;
+    struct127 *owner;
     f32 factor;
     void *spawned;
     f32 offset[3];
@@ -46,12 +46,12 @@ void func_15192DF0(void *arg0) {
     data = (u8 *)arg0 + 0x28;
     *(f32 *)(data + 8) += (792.0f + func_150ADA68() * 1202.0f) * 0.001f * D_800BE9A4;
     if (*(f32 *)(data + 8) > 1.0f) {
-        owner = *(u8 **)data;
-        if (*(s32 *)(owner + 0x1D4) == 0) {
+        owner = *(struct127 **)data;
+        if (owner->unk1D4 == 0) {
             while (*(f32 *)(data + 8) > 1.0f) {
             }
         } else {
-            base = (*(u16 *)(owner + 0x7A) >> 8) + 0x40;
+            base = (owner->unk7A >> 8) + 0x40;
             packet.field1D = 0x29;
             packet.kind = 0xE03;
             packet.flags = 0x200005;

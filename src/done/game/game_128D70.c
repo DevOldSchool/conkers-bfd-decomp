@@ -451,7 +451,7 @@ void func_150FC614(u8 *arg0) {
 }
 
 void func_150FC818(u8 *arg0, u8 *arg1, u8 arg2) {
-    u8 *state = arg0 + 0x28;
+    Game128D70Owner *state = (Game128D70Owner *)(arg0 + 0x28);
     s32 current;
 
     if (arg2 == 0) {
@@ -459,15 +459,15 @@ void func_150FC818(u8 *arg0, u8 *arg1, u8 arg2) {
         s32 subtype;
 
         first = *(s32 *)arg1;
-        current = *(s32 *)state;
+        current = (s32)state->owner;
         if ((current == first) ||
-            ((subtype = arg1[4]) == state[4])) {
+            ((subtype = arg1[4]) == state->type)) {
             func_1516972C(arg0);
             return;
         }
-        current = *(s32 *)(state + 0x18);
+        current = (s32)state->other;
         if ((current != 0) &&
-            ((first == current) || (subtype == state[0x1C]))) {
+            ((first == current) || (subtype == state->otherType))) {
             func_1516972C(arg0);
         }
     } else if (arg2 == 0x2D) {
@@ -475,28 +475,28 @@ void func_150FC818(u8 *arg0, u8 *arg1, u8 arg2) {
         s32 second;
 
         first = *(s32 *)arg1;
-        current = *(s32 *)state;
+        current = (s32)state->owner;
         if (first == current) {
-            *(s32 *)state = *(s32 *)(arg1 + 4);
-            state[4] = arg1[9];
+            state->owner = (Game128D70Actor *)*(s32 *)(arg1 + 4);
+            state->type = arg1[9];
             return;
         }
         second = *(s32 *)(arg1 + 4);
         if (second == current) {
-            *(s32 *)state = first;
-            state[4] = arg1[8];
+            state->owner = (Game128D70Actor *)first;
+            state->type = arg1[8];
             return;
         }
-        current = *(s32 *)(state + 0x18);
+        current = (s32)state->other;
         if (current != 0) {
             if (first == current) {
-                *(s32 *)(state + 0x18) = second;
-                state[0x1C] = arg1[9];
+                state->other = (Game128D70Actor *)second;
+                state->otherType = arg1[9];
                 return;
             }
             if (second == current) {
-                *(s32 *)(state + 0x18) = first;
-                state[0x1C] = arg1[8];
+                state->other = (Game128D70Actor *)first;
+                state->otherType = arg1[8];
             }
         }
     }

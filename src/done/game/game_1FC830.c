@@ -930,10 +930,10 @@ void func_151D0F60(struct127 *arg0, u8 arg1, u8 arg2, s32 arg3) {
         func_10022EC0((u8 *)result + 0x28, &packet, 0x38);
     }
 }
-s32 func_151D1074(struct127 *arg0, void *arg1) {
-    *(f32 *)((u8 *)arg1 + 0) = arg0->x_position;
-    *(f32 *)((u8 *)arg1 + 4) = (arg0->unk180 + 8.0f);
-    *(f32 *)((u8 *)arg1 + 8) = arg0->z_position;
+s32 func_151D1074(struct127 *arg0, Vec3f *arg1) {
+    arg1->x = arg0->x_position;
+    arg1->y = (arg0->unk180 + 8.0f);
+    arg1->z = arg0->z_position;
     return 1;
 }
 s32 func_151D10E4(s32 arg0, s32 arg1, u8 arg2);

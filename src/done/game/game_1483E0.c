@@ -2,6 +2,13 @@
 #include "game_functions.h"
 #include "globals.h"
 
+typedef struct Func1511DBC4State {
+    f32 unk0;
+    f32 unk4;
+    f32 unk8;
+    f32 unkC;
+} Func1511DBC4State;
+
 /*
  * Reviewed source unit: src/game/game_1483E0.c
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_dense_pointer_families.md
@@ -674,23 +681,23 @@ void func_1511C540(void) {
 f32 func_15047D60(f32);                             /* extern */
 f32 func_15144B68(f32);                             /* extern */
 
-void func_1511C548(void *arg0) {
+void func_1511C548(PlacedObject *arg0) {
     {
         f32 cosY;
         f32 sinX;
 
-        sinX = func_15047D60(*(f32 *)((u8 *)arg0 + 0x80));
-        cosY = func_15047D60(*(f32 *)((u8 *)arg0 + 0x84)) * 16.0f;
-        *(f32 *)((u8 *)arg0 + 0) = sinX * 16.0f;
-        *(f32 *)((u8 *)arg0 + 8) = cosY;
-        *(f32 *)((u8 *)arg0 + 0x80) = *(f32 *)((u8 *)arg0 + 0x80) + D_800A31EC * D_800BE9A4;
-        *(f32 *)((u8 *)arg0 + 0x84) = *(f32 *)((u8 *)arg0 + 0x84) + D_800A31F0 * D_800BE9A4;
-        *(f32 *)((u8 *)arg0 + 0x80) = func_15144B68(*(f32 *)((u8 *)arg0 + 0x80));
-        *(f32 *)((u8 *)arg0 + 0x84) = func_15144B68(*(f32 *)((u8 *)arg0 + 0x84));
+        sinX = func_15047D60(arg0->unk_80.f);
+        cosY = func_15047D60(arg0->unk_84.f) * 16.0f;
+        arg0->angleX = sinX * 16.0f;
+        arg0->angleZ = cosY;
+        arg0->unk_80.f = arg0->unk_80.f + D_800A31EC * D_800BE9A4;
+        arg0->unk_84.f = arg0->unk_84.f + D_800A31F0 * D_800BE9A4;
+        arg0->unk_80.f = func_15144B68(arg0->unk_80.f);
+        arg0->unk_84.f = func_15144B68(arg0->unk_84.f);
     }
-    if ((*(f32 *)((u8 *)arg0 + 8) == 0.0f) && (*(f32 *)((u8 *)arg0 + 0x84) == 0.0f)) {
-        *(f32 *)((u8 *)arg0 + 0) = 7.5f;
-        *(f32 *)((u8 *)arg0 + 8) = 8.0f;
+    if ((arg0->angleZ == 0.0f) && (arg0->unk_84.f == 0.0f)) {
+        arg0->angleX = 7.5f;
+        arg0->angleZ = 8.0f;
     }
 }
 typedef struct Game1483E0SoundSet {
@@ -1240,47 +1247,47 @@ void func_1511D9E4(Game1483E0Mesh *arg0) {
 void * func_10003C40(s32, s32, s32, s32);
 f32 func_15047C00(f32);                             /* extern */
 
-void func_1511DBC4(void *arg0) {
+void func_1511DBC4(PlacedObject *arg0) {
     s32 mode;
-    f32 *state;
+    Func1511DBC4State *state;
 
-    if (*(f32 **)((u8 *)arg0 + 0x7C) == NULL) {
+    if (arg0->unk_7C.p == NULL) {
         state = func_10003C40(0x10, 1, 0, 0);
-        *(f32 **)((u8 *)arg0 + 0x7C) = state;
-        state[0] = 0.0f;
-        state[1] = 0.0f;
-        state[2] = 0.0f;
-        state[3] = D_800A3210;
+        arg0->unk_7C.p = state;
+        state->unk0 = 0.0f;
+        state->unk4 = 0.0f;
+        state->unk8 = 0.0f;
+        state->unkC = D_800A3210;
     } else {
-        state = *(f32 **)((u8 *)arg0 + 0x7C);
+        state = arg0->unk_7C.p;
     }
-    mode = *(u8 *)((u8 *)arg0 + 0x73) & 3;
+    mode = arg0->state & 3;
     if (mode == 0) {
-        *(f32 *)((u8 *)arg0 + 8) = 0.0f;
+        arg0->angleZ = 0.0f;
     } else if (mode == 3) {
-        *(f32 *)((u8 *)arg0 + 8) = 90.0f;
-        *(f32 *)((u8 *)arg0 + 8) += func_15047C00(state[0] * D_800A3214) * 0.5f;
-        state[0] += 3.0f * D_800BE9E4;
+        arg0->angleZ = 90.0f;
+        arg0->angleZ += func_15047C00(state->unk0 * D_800A3214) * 0.5f;
+        state->unk0 += 3.0f * D_800BE9E4;
     } else if (mode == 2) {
-        if (*(f32 *)((u8 *)arg0 + 8) == 0.0f) {
-            state[1] = 0.0f;
-            state[2] = 0.0f;
+        if (arg0->angleZ == 0.0f) {
+            state->unk4 = 0.0f;
+            state->unk8 = 0.0f;
         }
-        state[2] += state[3];
-        state[1] += state[2];
-        *(f32 *)((u8 *)arg0 + 8) += state[1];
-        if (*(f32 *)((u8 *)arg0 + 8) >= 90.0f) {
+        state->unk8 += state->unkC;
+        state->unk4 += state->unk8;
+        arg0->angleZ += state->unk4;
+        if (arg0->angleZ >= 90.0f) {
             mode = 3;
-            *(f32 *)((u8 *)arg0 + 8) = 90.0f;
+            arg0->angleZ = 90.0f;
         }
-    } else if (D_800BE9E4 < *(f32 *)((u8 *)arg0 + 8)) {
-        *(f32 *)((u8 *)arg0 + 8) -= D_800BE9E4;
+    } else if (D_800BE9E4 < arg0->angleZ) {
+        arg0->angleZ -= D_800BE9E4;
     } else {
-        *(f32 *)((u8 *)arg0 + 8) = 0.0f;
+        arg0->angleZ = 0.0f;
         mode = 0;
     }
-    *(u8 *)((u8 *)arg0 + 0x73) &= ~3;
-    *(u8 *)((u8 *)arg0 + 0x73) |= mode;
+    arg0->state &= ~3;
+    arg0->state |= mode;
 }
 void func_10010630(u16, void *, s32, s32, s32);
 void func_10010558(u16, void *, s32, s32, s32, s32);

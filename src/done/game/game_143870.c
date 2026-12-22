@@ -9,7 +9,7 @@
 
 f32 func_15047C00(f32);
 
-void func_151163C0(u8 *actor) {
+void func_151163C0(PlacedObject *object) {
     f32 heightScale;
     s32 heightRate;
     s32 swayRate;
@@ -18,19 +18,19 @@ void func_151163C0(u8 *actor) {
     f32 previousSway;
     f32 result;
 
-    heightRate = (*(s32 *)(actor + 0x3C) >> 16) & 0xFF;
-    heightScale = (f32)(*(s32 *)(actor + 0x3C) & 0xFF);
-    swayRate = (*(s32 *)(actor + 0x3C) >> 24) & 0xFF;
-    swayScale = (f32)(u32)((*(s32 *)(actor + 0x3C) >> 8) & 0xFF) * 1.40625f;
-    previousHeight = *(s16 *)(actor + 0x12);
-    previousSway = *(f32 *)actor;
-    *(f32 *)(actor + 0x18) = func_15047C00((f32)*(s32 *)(actor + 0x7C) * 0.0000958738f) * heightScale;
-    result = func_15047C00((f32)*(s32 *)(actor + 0x80) * 0.0000958738f) * swayScale;
-    *(f32 *)actor = result;
-    *(s32 *)(actor + 0x7C) += heightRate * D_800BE9E4;
-    *(s32 *)(actor + 0x80) += swayRate * D_800BE9E4;
-    *(s16 *)(actor + 0x5C) = *(s16 *)(actor + 0x12) - previousHeight;
-    *(f32 *)(actor + 0x60) = result - previousSway;
+    heightRate = (object->settings.w >> 16) & 0xFF;
+    heightScale = (f32)(object->settings.w & 0xFF);
+    swayRate = (object->settings.w >> 24) & 0xFF;
+    swayScale = (f32)(u32)((object->settings.w >> 8) & 0xFF) * 1.40625f;
+    previousHeight = object->y;
+    previousSway = object->angleX;
+    object->yOffset = func_15047C00((f32)object->unk_7C.w * 0.0000958738f) * heightScale;
+    result = func_15047C00((f32)object->unk_80.w * 0.0000958738f) * swayScale;
+    object->angleX = result;
+    object->unk_7C.w += heightRate * D_800BE9E4;
+    object->unk_80.w += swayRate * D_800BE9E4;
+    object->velocityY = object->y - previousHeight;
+    object->spinX = result - previousSway;
 }
 void func_1000F91C(u16, s32, s16, s32, s32, s32, s32, s32, s32, s32);
 s32 func_10010F88(s32, u16, s32, s32, s32, s32, s32, s32, s32, s32);

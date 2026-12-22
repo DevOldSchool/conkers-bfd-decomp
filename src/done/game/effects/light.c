@@ -154,21 +154,21 @@ void func_150A7960(void *, f32, f32, f32, f32 *, f32 *, f32 *);
 void func_150A8050(void *, f32, f32, f32);
 
 s32 func_151606A8(void *arg0) {
-    void **source;
-    void *temp_v0;
+    PlacedObject **source;
+    PlacedObject *temp_v0;
     struct {
         f32 output[3];
         f32 matrix[16];
     } locals;
 
-    source = (void **)((u8 *)arg0 + 0x18);
+    source = (PlacedObject **)((u8 *)arg0 + 0x18);
     temp_v0 = *source;
-    func_150A8050(locals.matrix, *(f32 *)temp_v0,
-                  *(f32 *)((u8 *)temp_v0 + 4),
-                  *(f32 *)((u8 *)temp_v0 + 8));
-    locals.matrix[12] = (f32)*(s16 *)((u8 *)*source + 0x10);
-    locals.matrix[13] = (f32)*(s16 *)((u8 *)*source + 0x12);
-    locals.matrix[14] = (f32)*(s16 *)((u8 *)*source + 0x14);
+    func_150A8050(locals.matrix, temp_v0->angleX,
+                  temp_v0->angleY,
+                  temp_v0->angleZ);
+    locals.matrix[12] = (f32)(*source)->x;
+    locals.matrix[13] = (f32)(*source)->y;
+    locals.matrix[14] = (f32)(*source)->z;
     func_150A7960(locals.matrix, D_800A66B4[0], D_800A66B4[1],
                   D_800A66B4[2], &locals.output[0], &locals.output[1],
                   &locals.output[2]);

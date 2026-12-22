@@ -576,25 +576,25 @@ void func_151CE51C(struct127 *arg0, struct178 *arg1) {
     f32 position[3];
     f32 radius;
     f32 height;
-    u8 *obj;
+    Game1FA770Trail *obj;
 
     obj = func_151CE634(arg1->unk_18.w);
     if (obj != 0) {
         func_1515C1A0(arg0, position, &radius, &height);
-        if (*(u16 *)(obj + 0x1E) & 8) {
+        if (obj->flags & 8) {
             f32 bottom;
             f32 level;
 
             bottom = position[1] - height;
-            if (*(s8 *)(obj + 0x2C) > 0) {
+            if (obj->count > 0) {
                 s32 index;
                 Game1FA770TrailPoint *points;
 
-                index = *(s8 *)(obj + 0x2E) - 1;
+                index = obj->head - 1;
                 if (index < 0) {
-                    index = obj[0x25] - 1;
+                    index = obj->capacity - 1;
                 }
-                points = *(Game1FA770TrailPoint **)(obj + 0x94);
+                points = (Game1FA770TrailPoint *)obj->particles;
                 level = points[index].position[1];
             } else {
                 return;
@@ -607,11 +607,11 @@ void func_151CE51C(struct127 *arg0, struct178 *arg1) {
             f32 level;
 
             top = position[1] + height;
-            if (*(s8 *)(obj + 0x2C) > 0) {
+            if (obj->count > 0) {
                 Game1FA770TrailPoint *points;
 
-                points = *(Game1FA770TrailPoint **)(obj + 0x94);
-                level = points[*(s8 *)(obj + 0x2D)].position[1];
+                points = (Game1FA770TrailPoint *)obj->particles;
+                level = points[obj->tail].position[1];
             } else {
                 return;
             }

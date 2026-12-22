@@ -195,17 +195,17 @@ s32 func_15178C9C(u8 arg0, s32 arg1) {
     s32 temp_ft2;
     s32 temp_ft3;
     s32 temp_ft4;
-    u8 *temp_a2;
+    struct127 *temp_a2;
     u8 *temp_v0;
 
     temp_v0 = func_15178B98(arg0);
     if (temp_v0 != 0) {
-        temp_a2 = (u8 *)&D_800CC2D0[arg1];
-        temp_ft4 = (s32)(*(f32 *)(temp_a2 + 0x14) -
+        temp_a2 = &D_800CC2D0[arg1];
+        temp_ft4 = (s32)(temp_a2->x_position -
                              (f32)*(s32 *)(temp_v0 + 0x18));
-        temp_ft3 = (s32)(*(f32 *)(temp_a2 + 0x18) -
+        temp_ft3 = (s32)(temp_a2->y_position -
                              (f32)*(s32 *)(temp_v0 + 0x1C));
-        temp_ft2 = (s32)(*(f32 *)(temp_a2 + 0x1C) -
+        temp_ft2 = (s32)(temp_a2->z_position -
                              (f32)*(s32 *)(temp_v0 + 0x20));
         temp_ft4 *= temp_ft4;
         temp_ft3 *= temp_ft3;

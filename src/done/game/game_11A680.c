@@ -115,8 +115,8 @@ f32 func_150ED298(struct127 *arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 a
 void func_150ED578(struct127 *arg0) {
     u8 var_v0;
     struct126 *temp_v0;
-    u8 *temp_v0_2;
-    u8 *temp_v1;
+    struct108 *temp_v0_2;
+    struct127 *temp_v1;
 
     temp_v0 = arg0->unk31C;
     if ((temp_v0 != 0) && (temp_v0->unk84 == 0)) {
@@ -126,11 +126,11 @@ void func_150ED578(struct127 *arg0) {
             var_v0 = arg0->unk124;
         }
         if ((D_800BE728[var_v0]->button & 0x10) != 0) {
-            temp_v1 = (u8 *)&D_800CC2D0[var_v0];
-            if (*(u8 *)(*(u8 **)(temp_v1 + 0x31C) + 0x197) != 0) {
-                temp_v0_2 = *(u8 **)(temp_v1 + 0x318);
+            temp_v1 = &D_800CC2D0[var_v0];
+            if (temp_v1->unk31C->unk197 != 0) {
+                temp_v0_2 = temp_v1->camera;
                 if (temp_v0_2 != 0) {
-                    arg0->unk_2FC |= (1 << *(u8 *)(temp_v0_2 + 0x23D));
+                    arg0->unk_2FC |= (1 << temp_v0_2->unk23D);
                 }
             }
         }

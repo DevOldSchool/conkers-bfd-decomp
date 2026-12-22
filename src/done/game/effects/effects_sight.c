@@ -551,7 +551,7 @@ void func_151C8674(void *arg0, s32 arg1) {
         func_151403A8(&message.owner, 0x20, arg0);
     }
 }
-s32 func_151C87E0(u8 *, void *);
+s32 func_151C87E0(struct127 *, void *);
 void func_151C899C();
 
 void func_151C86AC(void *arg0, void *arg1, u8 arg2) {
@@ -560,7 +560,7 @@ void func_151C86AC(void *arg0, void *arg1, u8 arg2) {
     switch (arg2) {
     case 0x20:
         if ((state[0x86] & 0x10) && *(s32 *)(state + 0x28) == *(s32 *)((u8 *)arg1 + 4) &&
-            func_151C87E0(*(u8 **)arg1, arg0) != 0) {
+            func_151C87E0(*(struct127 **)arg1, arg0) != 0) {
             func_151C899C(*(s32 *)arg1, arg0);
         }
         break;
@@ -594,7 +594,7 @@ void func_1507C3E0(void *, s16 *, s16 *, s16 *);
 s32 func_15145128(f32 *, f32 *, f32 *, f32 *);
 s32 func_151451F0(void *, void *, Vec3f *, f32, f32, Vec3f *, Vec3f *, f32 *, f32 *);
 
-s32 func_151C87E0(u8 *arg0, void *arg1) {
+s32 func_151C87E0(struct127 *arg0, void *arg1) {
     f32 half;
     f32 radius;
     f32 sample;
@@ -614,8 +614,8 @@ s32 func_151C87E0(u8 *arg0, void *arg1) {
     s16 width;
     s16 depth;
 
-    if ((arg0[4] < 0xBB) && (arg0[4] != 0xFF)) {
-        radius = *(f32 *)(arg0 + 0x14C) * (f32)D_800D1C90[arg0[4]]->unk_1A;
+    if ((arg0->id < 0xBB) && (arg0->id != 0xFF)) {
+        radius = arg0->xz_scale * (f32)D_800D1C90[arg0->id]->unk_1A;
     } else {
         radius = 50.0f;
     }
@@ -626,9 +626,9 @@ s32 func_151C87E0(u8 *arg0, void *arg1) {
     }
     half = sample * 0.5f;
     ratio = radius / half;
-    start.x = *(f32 *)(arg0 + 0x14);
-    start.y = *(f32 *)(arg0 + 0x18) + half;
-    start.z = *(f32 *)(arg0 + 0x1C);
+    start.x = arg0->x_position;
+    start.y = arg0->y_position + half;
+    start.z = arg0->z_position;
     clipped.x = *(f32 *)((u8 *)arg1 + 0x34);
     clipped.y = ((*(f32 *)((u8 *)arg1 + 0x38) - start.y) * ratio) + start.y;
     clipped.z = *(f32 *)((u8 *)arg1 + 0x3C);

@@ -612,13 +612,13 @@ f32 func_151BD750(void *arg0) {
 s32 func_1513170C(u8 *, s32);
 
 void func_151BD79C(u8 *arg0, s32 arg1) {
-    void *temp_v0;
+    struct127 *temp_v0;
 
     temp_v0 = *(void **)((u8 *)arg0 + 0xB0);
-    if ((*(s32 *)((u8 *)temp_v0 + 0) != 0) && (*(u8 *)((u8 *)temp_v0 + 4) != 0xFF)) {
-        *(f32 *)((u8 *)arg0 + 0x4C) = (f32) *(f32 *)((u8 *)temp_v0 + 0x14);
-        *(f32 *)((u8 *)arg0 + 0x50) = (f32) *(f32 *)((u8 *)temp_v0 + 0x18);
-        *(f32 *)((u8 *)arg0 + 0x54) = (f32) *(f32 *)((u8 *)temp_v0 + 0x1C);
+    if ((temp_v0->interaction_state != 0) && (temp_v0->id != 0xFF)) {
+        *(f32 *)((u8 *)arg0 + 0x4C) = temp_v0->x_position;
+        *(f32 *)((u8 *)arg0 + 0x50) = temp_v0->y_position;
+        *(f32 *)((u8 *)arg0 + 0x54) = temp_v0->z_position;
     }
     func_1513170C(arg0, arg1);
 }

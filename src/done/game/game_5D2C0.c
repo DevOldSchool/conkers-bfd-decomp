@@ -2392,7 +2392,7 @@ s32 func_15033328(void *arg0, struct127 *arg1) {
 }
 
 s32 func_150333A8(void *arg0, struct127 *arg1) {
-    void *temp_v0;
+    struct126 *temp_v0;
 
     if (D_800C35EA[0] == 1) {
         return 0;
@@ -2400,7 +2400,7 @@ s32 func_150333A8(void *arg0, struct127 *arg1) {
     if (arg1->in_water != 0) {
         temp_v0 = arg1->unk31C;
         if (temp_v0 != 0) {
-            *(s8 *)((u8 *)temp_v0 + 0x11A) = 0;
+            temp_v0->unk11A = 0;
         }
         return 1;
     }
@@ -2412,21 +2412,21 @@ s32 func_150333A8(void *arg0, struct127 *arg1) {
     return 0;
 }
 
-s32 func_15033440(void *arg0, struct127 *arg1) {
+s32 func_15033440(GameCoreNode *arg0, struct127 *arg1) {
     u8 temp_v0;
 
-    temp_v0 = *(u8 *)((u8 *)arg0 + 1);
+    temp_v0 = arg0->type;
     switch (temp_v0) {
     case 0x27:
     case 0x35:
         if (arg1->unk5 == 5) {
-            *(s8 *)((u8 *)arg0 + 2) = 0;
-            *(s16 *)((u8 *)arg0 + 0x22) = (s16) (*(s16 *)((u8 *)arg0 + 0x22) + (D_800BE9E4 * 0xAAA));
+            arg0->index = 0;
+            arg0->field_22 = (s16)(arg0->field_22 + (D_800BE9E4 * 0xAAA));
         }
         break;
     case 0x29:
         if (arg1->unk5 == 5) {
-            *(s8 *)((u8 *)arg0 + 2) = 0;
+            arg0->index = 0;
         }
         break;
     }
@@ -2826,30 +2826,30 @@ void func_15033EC4(s32 arg0, s32 arg1) {
 }
 
 s32 func_15033F0C(s32 arg0, struct127 *arg1) {
-    void *temp_v1;
+    struct126 *temp_v1;
 
     if (D_800C35EA[0] == 1) {
         return 0;
     }
     temp_v1 = arg1->unk31C;
-    if ((temp_v1 != 0) && (*(u8 *)((u8 *)temp_v1 + 0x78) != 9) && (*(u8 *)((u8 *)temp_v1 + 0x11A) != 3)) {
-        *(u8 *)((u8 *)temp_v1 + 0x11A) = 0U;
+    if ((temp_v1 != 0) && (temp_v1->unk78 != 9) && (temp_v1->unk11A != 3)) {
+        temp_v1->unk11A = 0U;
         return 1;
     }
     return 0;
 }
 s32 func_15033F70(s32 arg0, struct127 *arg1) {
     u8 temp_v0;
-    void *temp_v1;
+    struct126 *temp_v1;
 
     if (D_800C35EA[0] == 1) {
         return 0;
     }
     temp_v1 = arg1->unk31C;
     if (temp_v1 != 0) {
-        temp_v0 = *(u8 *)((u8 *)temp_v1 + 0x78);
-        if ((temp_v0 != 0xC) && (temp_v0 != 0x16) && (*(u8 *)((u8 *)temp_v1 + 0x11A) != 3)) {
-            *(u8 *)((u8 *)temp_v1 + 0x11A) = 0U;
+        temp_v0 = temp_v1->unk78;
+        if ((temp_v0 != 0xC) && (temp_v0 != 0x16) && (temp_v1->unk11A != 3)) {
+            temp_v1->unk11A = 0U;
             return 1;
         }
     }

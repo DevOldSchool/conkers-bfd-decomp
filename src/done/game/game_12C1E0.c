@@ -90,27 +90,27 @@ void func_150FED30(f32 *arg0, s32 arg1, s32 arg2) {
 extern s32 func_1503195C(void *arg0, s32 arg1, s32 arg2);
 s32 func_1514654C(void *, s32, s32, void **, void **, s32);
 
-void func_150FEFD0(struct127 *arg0, s16 arg1, void *arg2) {
+void func_150FEFD0(struct127 *arg0, s16 arg1, Vec3f *arg2) {
     u8 *sp34;
-    void *sp30;
+    Vec3f *sp30;
     s32 result;
 
     if (arg1 == -1) {
-        *(f32 *)((u8 *)arg2 + 0) = arg0->x_position;
-        *(f32 *)((u8 *)arg2 + 4) = arg0->y_position;
-        *(f32 *)((u8 *)arg2 + 8) = arg0->z_position;
+        arg2->x = arg0->x_position;
+        arg2->y = arg0->y_position;
+        arg2->z = arg0->z_position;
         return;
     }
     result = func_1503195C(arg0, arg1, 0);
     if (result == 0) {
-        *(f32 *)((u8 *)arg2 + 0) = arg0->x_position;
-        *(f32 *)((u8 *)arg2 + 4) = arg0->y_position;
-        *(f32 *)((u8 *)arg2 + 8) = arg0->z_position;
+        arg2->x = arg0->x_position;
+        arg2->y = arg0->y_position;
+        arg2->z = arg0->z_position;
         return;
     }
     sp34 = &D_800A2050;
     sp30 = arg2;
-    func_1514654C(arg0, result, 0, (void **)&sp34, &sp30, 1);
+    func_1514654C(arg0, result, 0, (void **)&sp34, (void **)&sp30, 1);
 }
 s32 func_150FF288(void *);
 void func_150FF2AC(void *, void *, void *, void *);

@@ -220,14 +220,14 @@ s32 func_150CF800(GameFC9E0Actor *arg0) {
     return 1;
 }
 void func_150CFBEC(u8 *arg0, f32 *arg1, u8 arg2) {
-    u8 *temp_v0;
+    GameFC9E0State *temp_v0;
 
     temp_v0 = (void *)(arg0 + 0x70);
     if (arg2 == 0x52) {
-        *temp_v0 = (u8)(*temp_v0 | 1);
-        *(f32 *)((u8 *)temp_v0 + 4) = 0.0f;
-        *(f32 *)((u8 *)temp_v0 + 8) = (f32) *(f32 *)((u8 *)arg0 + 0x10);
-        *(f32 *)((u8 *)temp_v0 + 0xC) = (f32) (*arg1 - *(f32 *)((u8 *)arg0 + 0x10));
+        temp_v0->flags = (u8)(temp_v0->flags | 1);
+        temp_v0->phase = 0.0f;
+        temp_v0->originX = (f32) *(f32 *)((u8 *)arg0 + 0x10);
+        temp_v0->deltaX = (f32) (*arg1 - *(f32 *)((u8 *)arg0 + 0x10));
     }
 }
 void func_150CFC38(f32 arg0) {

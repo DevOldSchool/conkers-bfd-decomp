@@ -576,20 +576,20 @@ void *func_151D9014(f32 *, f32 *, u8, f32, s16, u8, f32, u8, f32,
                    f32, u8, void *, u8, u8, u8, s32);
 
 void func_151D9EB0(u8 *arg0) {
-    u8 *temp_v1;
+    Game2062D0Secondary *temp_v1;
 
     *(s16 *)(arg0 + 0x28) =
         (s16)(*(s16 *)(arg0 + 0x28) - D_800BE9E4);
     if (*(s16 *)(arg0 + 0x28) < 0) {
-        temp_v1 = arg0 + 0x28;
-        func_151D9014((f32 *)(temp_v1 + 8), &D_800A5480.x,
-                       (s32)temp_v1[0x16],
+        temp_v1 = (Game2062D0Secondary *)(arg0 + 0x28);
+        func_151D9014(&temp_v1->direction.x, &D_800A5480.x,
+                       (s32)temp_v1->kind,
                        (func_150ADA68() * D_800AB464) + D_800AB468,
                        (func_150ADA20() % 41U) + 0x23,
-                       (s32)temp_v1[0x14], *(f32 *)(temp_v1 + 4), 0,
-                       1.0f, 1.0f, (s32)temp_v1[0x15], 0, 1, 0,
+                       (s32)temp_v1->color, temp_v1->size, 0,
+                       1.0f, 1.0f, (s32)temp_v1->mode, 0, 1, 0,
                        (s32)arg0[0xC], (s32)arg0[1]);
-        *(s16 *)temp_v1 =
+        temp_v1->timer =
             (s16)((func_150ADA20() % 111U) + 0x1E);
     }
 }

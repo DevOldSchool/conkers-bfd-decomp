@@ -115,33 +115,33 @@ void func_1511F31C(PlacedObject *arg0) {
     }
 }
 
-void func_1511F3E8(void *arg0) {
+void func_1511F3E8(PlacedObject *arg0) {
     s32 temp_t2;
     s32 temp_v1;
 
-    if (*(s32 *)((u8 *)arg0 + 0x7C) == 0) {
-        temp_t2 = *(s32 *)((u8 *)arg0 + 0x3C);
-        *(s32 *)((u8 *)arg0 + 0x80) = (s32) (((temp_t2 >> 0x10) & 0xFFFF) * 0x3C);
-        *(s32 *)((u8 *)arg0 + 0x7C) = 1;
+    if (arg0->unk_7C.w == 0) {
+        temp_t2 = arg0->settings.w;
+        arg0->unk_80.w = (s32) (((temp_t2 >> 0x10) & 0xFFFF) * 0x3C);
+        arg0->unk_7C.w = 1;
     }
-    temp_t2 = *(s32 *)((u8 *)arg0 + 0x3C);
-    temp_v1 = *(s32 *)((u8 *)arg0 + 0x80);
+    temp_t2 = arg0->settings.w;
+    temp_v1 = arg0->unk_80.w;
     temp_t2 = (temp_t2 & 0xFFFF) * 0x3C;
     if (temp_v1 != 0) {
         if (D_800BE9E4 < temp_v1) {
-            *(s32 *)((u8 *)arg0 + 0x80) = (s32) (temp_v1 - D_800BE9E4);
+            arg0->unk_80.w = (s32) (temp_v1 - D_800BE9E4);
             return;
         }
-        *(s32 *)((u8 *)arg0 + 0x80) = 0;
-        *(s32 *)((u8 *)arg0 + 0x84) = temp_t2;
+        arg0->unk_80.w = 0;
+        arg0->unk_84.w = temp_t2;
         return;
     }
-    if (D_800BE9E4 < *(s32 *)((u8 *)arg0 + 0x84)) {
-        *(s32 *)((u8 *)arg0 + 0x84) -= D_800BE9E4;
-        *(s8 *)((u8 *)arg0 + 0x8A) = (s8) ((s32) (*(s32 *)((u8 *)arg0 + 0x84) * 0xFF) / temp_t2);
+    if (D_800BE9E4 < arg0->unk_84.w) {
+        arg0->unk_84.w -= D_800BE9E4;
+        arg0->alpha = ((arg0->unk_84.w * 0xFF) / temp_t2);
         return;
     }
-    *(s8 *)((u8 *)arg0 + 0x6E) = 1;
+    arg0->disabled = 1;
 }
 typedef struct Game14C3F0Entry {
     u8 unk_00[0x10];

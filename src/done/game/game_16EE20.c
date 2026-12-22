@@ -303,7 +303,7 @@ void *func_1513C650(s32, u8, u8, s32, f32, f32, f32, f32, f32,
                      u8, u8, s32, s32, s32, u8, s32);
 f32 func_150ADA68();
 
-void func_15141F78(u8 arg0, void *arg1, f32 arg2, u8 arg3,
+void func_15141F78(u8 arg0, Game71820Hit *arg1, f32 arg2, u8 arg3,
                    void *arg4, u8 arg5) {
     Game141F78Packet packet;
     f32 scale;
@@ -324,12 +324,12 @@ void func_15141F78(u8 arg0, void *arg1, f32 arg2, u8 arg3,
     packet.zero16 = 0;
     packet.seven = 7;
     packet.ff = 0xFF;
-    packet.owner = *(s32 *)((u8 *)arg1 + 0x18);
+    packet.owner = arg1->object;
     packet.size = 0x28;
     packet.count = 6;
     scale = ((func_150ADA68() * 5.0f) + 10.0f) * arg2;
-    func_1513C650((s32)&packet, 0, 0, (s32)((u8 *)arg1 + 4),
-                   *(f32 *)arg4, *(f32 *)arg1, *(f32 *)((u8 *)arg4 + 8),
+    func_1513C650((s32)&packet, 0, 0, (s32)arg1->points,
+                   *(f32 *)arg4, arg1->height, *(f32 *)((u8 *)arg4 + 8),
                    scale, scale, arg3, arg5 == 2 ? 1 : 0, 3, 1, 0, 0xFF, 1);
 }
 u32 func_150A2AEC(u32, s32, s32 *, s32);
@@ -920,7 +920,7 @@ void func_15143794(s16 arg0, s16 arg1, f32 arg2, void *arg3) {
 }
 extern void func_15143794(s16 arg0, s16 arg1, f32 arg2, void *arg3);
 
-void func_15143834(s16 arg0, s16 arg1, f32 arg2, void *arg3) {
+void func_15143834(s16 arg0, s16 arg1, f32 arg2, Vec3f *arg3) {
     func_15143794(arg0, arg1, arg2, arg3);
 }
 
@@ -1108,14 +1108,14 @@ s32 func_15143DA8(s32 *arg0, s32 arg1, s32 arg2) {
 s32 func_15143E08(u16 *arg0) {
     return (((s32)arg0[0x3D] >> 8) + 0x40) & 0xFF;
 }
-s16 func_15143E24(void *arg0) {
+s16 func_15143E24(struct127 *arg0) {
     void *temp_v1;
 
-    temp_v1 = *(void **)((u8 *)arg0 + 0x31C);
+    temp_v1 = arg0->unk31C;
     if (temp_v1 != 0) {
-        return (s16) ((s32) (*(u16 *)((u8 *)arg0 + 0x7A) - *(s16 *)((u8 *)temp_v1 + 0x12)) >> 8);
+        return (s16)((arg0->unk7A - *(s16 *)((u8 *)temp_v1 + 0x12)) >> 8);
     }
-    return (s16) ((s32) *(u16 *)((u8 *)arg0 + 0x7A) >> 8);
+    return (s16)((s32)arg0->unk7A >> 8);
 }
 f32 func_15143E64(void *arg0) {
     f32 temp_fa0;
@@ -1828,16 +1828,16 @@ s32 func_151452C4(void *arg0, void *arg1, Vec3f *arg2, f32 arg3,
     return 1;
 }
 
-s32 func_151454BC(u8 arg0, f32 arg1, void *arg2) {
+s32 func_151454BC(u8 arg0, f32 arg1, Vec3f *arg2) {
     f32 temp_fa0;
     f32 temp_fv0;
     f32 temp_fv1;
-    void *temp_v0;
+    Vec3f *temp_v0;
 
-    temp_v0 = (void *)func_15144B34((s32) arg0);
-    temp_fv0 = *(f32 *)((u8 *)arg2 + 0) - *(f32 *)((u8 *)temp_v0 + 0);
-    temp_fv1 = *(f32 *)((u8 *)arg2 + 4) - *(f32 *)((u8 *)temp_v0 + 4);
-    temp_fa0 = *(f32 *)((u8 *)arg2 + 8) - *(f32 *)((u8 *)temp_v0 + 8);
+    temp_v0 = func_15144B34((s32) arg0);
+    temp_fv0 = arg2->x - temp_v0->x;
+    temp_fv1 = arg2->y - temp_v0->y;
+    temp_fa0 = arg2->z - temp_v0->z;
     if ((arg1 * arg1) < ((temp_fv0 * temp_fv0) + (temp_fv1 * temp_fv1) + (temp_fa0 * temp_fa0))) {
         return 0;
     }

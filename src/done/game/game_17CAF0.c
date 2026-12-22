@@ -1949,7 +1949,7 @@ f32 sqrtf(f32);
 
 s32 func_1515452C(u8 *arg0) {
     f32 temp_fv1;
-    u8 *temp_v0;
+    Game1541B8Extra *temp_v0;
 
     temp_v0 = (void *)(arg0 + 0x170);
     temp_fv1 = *(f32 *)((u8 *)arg0 + 0x178) * sqrtf(*(f32 *)((u8 *)arg0 + 0x170));
@@ -1958,10 +1958,10 @@ s32 func_1515452C(u8 *arg0) {
         *(f32 *)((u8 *)arg0 + 0x1C) = temp_fv1;
     }
     {
-        f32 temp_fv0 = *(f32 *)temp_v0;
-    *(s8 *)((u8 *)arg0 + 0x70) = (s8) (u32) (*(f32 *)((u8 *)temp_v0 + 0xC) - (*(f32 *)((u8 *)temp_v0 + 0x10) * temp_fv0 * temp_fv0));
-    *(f32 *)temp_v0 += D_800BE9A4;
-    if (*(f32 *)((u8 *)temp_v0 + 4) < *(f32 *)temp_v0) {
+        f32 temp_fv0 = temp_v0->elapsed;
+    *(s8 *)((u8 *)arg0 + 0x70) = (s8)(u32)(temp_v0->alpha - (temp_v0->decay * temp_fv0 * temp_fv0));
+    temp_v0->elapsed += D_800BE9A4;
+    if (temp_v0->duration < temp_v0->elapsed) {
         return 0;
     }
     *(f32 *)((u8 *)arg0 + 0x20) += *(f32 *)((u8 *)arg0 + 0x50) * D_800BE9A4;

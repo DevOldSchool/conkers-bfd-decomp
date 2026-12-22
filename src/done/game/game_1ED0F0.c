@@ -686,7 +686,7 @@ typedef struct {
 
 void func_15055A2C(s32, f32, f32, f32, s32);
 void func_15081690(void *, f32, f32, f32, f32, f32, f32, void *, f32, s32, s32, s32, s8, s32, s32);
-void func_151C1654(void *, s32, s32, u8, s32);
+void func_151C1654(Vec3f *, s32, s32, u8, s32);
 void func_151BFDA0(void *, f32 *, s32, u8, s32);
 void func_151BFE84(void *, void *, void *, s32, u8, s32);
 void func_151ABE40(void *, void *, s32, s32, s32);
@@ -801,11 +801,11 @@ void func_151C1628(void *arg0) {
 void func_151D40D4(void *, s32, s32, s32, s32, s32, s32, s32);
 void func_151D42E8(void *, s32, s32, s32, s32);
 
-void func_151C1654(void *arg0, s32 arg1, s32 arg2, u8 arg3, s32 arg4) {
+void func_151C1654(Vec3f *arg0, s32 arg1, s32 arg2, u8 arg3, s32 arg4) {
     if (D_800E0934 != 0) {
-        D_800E0934((s32)*(f32 *)((u8 *)arg0 + 0),
-                   (s32)*(f32 *)((u8 *)arg0 + 4),
-                   (s32)*(f32 *)((u8 *)arg0 + 8));
+        D_800E0934((s32)arg0->x,
+                   (s32)arg0->y,
+                   (s32)arg0->z);
     }
     switch (arg3) {
     case 1:

@@ -917,18 +917,18 @@ void func_15145A50(u8 *);
 void func_1507CD64(u8 *, s32);
 s32 func_150AD960(s16, s16, s32, s32);
 
-void func_1515FC60(struct127 *arg0, u8 *arg1) {
+void func_1515FC60(struct127 *arg0, struct178 *arg1) {
     s32 distance;
     f32 limit;
     f32 scaled;
 
     if (arg0->unk31C != 0 && arg0->unk31C->unk120 == 0) {
-        if (*(u32 *)(arg1 + 0x1C) != 0) {
-            scaled = (f32)*(u32 *)(arg1 + 0x1C) * D_800A6534;
-            distance = func_150AD960(*(s16 *)arg1, *(s16 *)(arg1 + 4),
+        if (arg1->unk_1C.w != 0) {
+            scaled = (f32)arg1->unk_1C.w * D_800A6534;
+            distance = func_150AD960(arg1->unk0, arg1->unk4,
                                      (s32)arg0->x_position,
                                      (s32)arg0->z_position);
-            limit = (f32)*(s16 *)(arg1 + 6) * scaled - (f32)arg0->unkE4;
+            limit = (f32)arg1->unk_6 * scaled - (f32)arg0->unkE4;
             if ((f32)distance < limit) {
                 return;
             }

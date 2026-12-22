@@ -75,25 +75,25 @@ s32 func_1517B500(Game1A89B0Position *arg0, Game1A89B0Position *arg1, s32 *arg2,
     arg1->unk4 = arg0->unk4;
     return 0;
 }
-s32 func_1517B6E8(void *arg0, void *arg1, s32 *arg2, u8 *arg3) {
+s32 func_1517B6E8(Game1A89B0Position *arg0, void *arg1, s32 *arg2, u8 *arg3) {
     s32 temp_t1;
 
     if ((*arg2) >= 0x600) {
-        *(s16 *)((u8 *)arg1 + 2) = (s16) ((*(s16 *)((u8 *)arg0 + 2) + ((*arg2) >> 6)) - 0x18);
-        *(s16 *)((u8 *)arg1 + 0) = (s16) ((*(s16 *)((u8 *)arg0 + 0) + ((s32) *arg2 >> 8)) - 6);
+        *(s16 *)((u8 *)arg1 + 2) = (s16)((arg0->unk2 + ((*arg2) >> 6)) - 0x18);
+        *(s16 *)((u8 *)arg1 + 0) = (s16)((arg0->unk0 + ((s32) *arg2 >> 8)) - 6);
         temp_t1 = (s32) ((s32) (*arg3 << 7) / (s32) (((s32) *arg2 >> 6) - 0x17)) >> 4;
         if (temp_t1 < (s32) *arg3) {
             *arg3 = (u8) temp_t1;
         }
         *arg2 = 0x600;
     } else {
-        *(s16 *)((u8 *)arg1 + 0) = (s16) *(s16 *)((u8 *)arg0 + 0);
-        *(s16 *)((u8 *)arg1 + 2) = (s16) *(s16 *)((u8 *)arg0 + 2);
+        *(s16 *)((u8 *)arg1 + 0) = arg0->unk0;
+        *(s16 *)((u8 *)arg1 + 2) = arg0->unk2;
     }
-    *(s16 *)((u8 *)arg1 + 4) = (s16) *(s16 *)((u8 *)arg0 + 4);
+    *(s16 *)((u8 *)arg1 + 4) = arg0->unk4;
     return 0;
 }
-s32 func_1517B7A8(void *arg0, void *arg1, s32 *arg2, s32 arg3) {
+s32 func_1517B7A8(Game1A89B0Position *arg0, void *arg1, s32 *arg2, s32 arg3) {
     s32 temp_v0;
 
     temp_v0 = *arg2;
@@ -104,12 +104,12 @@ s32 func_1517B7A8(void *arg0, void *arg1, s32 *arg2, s32 arg3) {
             *arg2 = 0x300;
         }
     }
-    *(s16 *)((u8 *)arg1 + 0) = (s16) *(s16 *)((u8 *)arg0 + 0);
-    *(s16 *)((u8 *)arg1 + 2) = (s16) *(s16 *)((u8 *)arg0 + 2);
-    *(s16 *)((u8 *)arg1 + 4) = (s16) *(s16 *)((u8 *)arg0 + 4);
+    *(s16 *)((u8 *)arg1 + 0) = arg0->unk0;
+    *(s16 *)((u8 *)arg1 + 2) = arg0->unk2;
+    *(s16 *)((u8 *)arg1 + 4) = arg0->unk4;
     return 0;
 }
-s32 func_1517B7F8(void *arg0, void *arg1, s32 *arg2, s32 arg3) {
+s32 func_1517B7F8(Game1A89B0Position *arg0, void *arg1, s32 *arg2, s32 arg3) {
     s32 temp_v1;
     s32 temp_v0;
 
@@ -120,7 +120,7 @@ s32 func_1517B7F8(void *arg0, void *arg1, s32 *arg2, s32 arg3) {
     temp_v1 = temp_v0 - 0x600;
     if (temp_v0 >= 0x100) {
         temp_v1 = 0x190000 - (temp_v1 * temp_v1);
-        *(s16 *)((u8 *)arg1 + 2) = (s16) (*(s16 *)((u8 *)arg0 + 2) + (temp_v1 / 7680));
+        *(s16 *)((u8 *)arg1 + 2) = (s16)(arg0->unk2 + (temp_v1 / 7680));
         temp_v0 = *arg2;
         if (temp_v0 >= 0x200) {
             if (temp_v0 >= 0xA01) {
@@ -130,10 +130,10 @@ s32 func_1517B7F8(void *arg0, void *arg1, s32 *arg2, s32 arg3) {
             }
         }
     } else {
-        *(s16 *)((u8 *)arg1 + 2) = (s16) *(s16 *)((u8 *)arg0 + 2);
+        *(s16 *)((u8 *)arg1 + 2) = arg0->unk2;
     }
-    *(s16 *)((u8 *)arg1 + 0) = (s16) *(s16 *)((u8 *)arg0 + 0);
-    *(s16 *)((u8 *)arg1 + 4) = (s16) *(s16 *)((u8 *)arg0 + 4);
+    *(s16 *)((u8 *)arg1 + 0) = arg0->unk0;
+    *(s16 *)((u8 *)arg1 + 4) = arg0->unk4;
     return 0;
 }
 extern Game1A89B0Position *D_800DDD18;
