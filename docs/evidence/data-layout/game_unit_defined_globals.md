@@ -40,7 +40,8 @@ from the reference only in relocation spelling (`D_800E0BE0 + 2` against
 
 `static` storage is not the same thing: it is reached through the `.bss`
 section symbol and scored 40 for `func_151DD970`, against 65 for the global
-definition.
+definition. Units that do need statics are reviewed separately; see
+[Static storage](#static-storage).
 
 ## More than one defining unit
 
@@ -74,9 +75,9 @@ rule:
    over a `PROVIDE`, and the symbol would land in the unit's `.bss`.
 4. `game-integrated-raw` runs `--verify` over every linked C object. It fails
    on any allocated storage the manifest does not cover: an unlisted global, a
-   wrong size, a unit that is not listed, a `static` or function-local object,
-   an unweakened definition, or a listed unit that no longer defines the
-   global.
+   wrong size, a unit that is not listed, a `static` or function-local object
+   without a [reviewed section](#static-storage), an unweakened definition, or
+   a listed unit that no longer defines the global.
 
 The units' `.bss` sections still link, after the image, as dead storage
 (`game_BSS_SIZE`); nothing refers to them and the image bytes are unchanged.
@@ -86,6 +87,73 @@ same manifest check to the candidate object, resolves a reviewed global to its
 reviewed address, and still requires the linked function and the complete
 unit text to equal the ROM. Storage that fails the check leaves the ordinary
 symbolic comparison in place.
+
+## Static storage
+
+A file-scope or function-local `static` has no symbol in the object. IDO
+addresses it as the `.bss` section symbol plus an offset, so no per-symbol
+address assignment can place it: the address of the unit's whole `.bss` does.
+The manifest's `static_storage` list reviews that section, one entry per unit:
+
+```json
+{"unit": "game_45B80", "address": "0x800BE5E0", "size": 52,
+ "evidence_reference": "docs/evidence/data-layout/game_unit_defined_globals.md",
+ "globals": ["D_800BE5E0"],
+ "statics": [{"name": "history", "address": "0x800BE5E8", "size": 40},
+             {"name": "accumulated", "address": "0x800BE610", "size": 4}],
+ "gaps": [{"address": "0x800BE5E1", "size": 7, "evidence": "..."}]}
+```
+
+- `address` is on a 16-byte boundary, as as1 aligns `.bss`. `size` ends with
+  the last object. as1 pads the section to 16 bytes, but the ROM can keep
+  other units' globals in those bytes (`D_800BE614` follows the entry above),
+  so the compile step trims the section to `size`.
+- `globals`, `statics` and `gaps` cover the section exactly. `globals` names
+  every reviewed global inside it, which must be all the globals the unit
+  defines. A gap needs its evidence, and the section cannot start or end with
+  one.
+- Entries are sorted, disjoint from each other and from every other reviewed
+  global, inside the startup-cleared interval, and name recorded evidence.
+
+The object check then requires the exact section size and alignment, each
+global at the offset its address gives, and every relocation against the
+section inside a listed static. Addends come from the `R_MIPS_HI16`/`LO16`
+pairs (including several low halves behind one `lui`) and from `R_MIPS_32`
+words. A reference to a gap, to a global through the section symbol, to the
+tail padding or beyond is rejected, and so is a listed static that nothing
+reaches. A pointer one past an object passes only if another listed static
+starts there, which is the case for the limit of `history` above.
+
+`defined-globals.ld` places the section in a NOLOAD output section at the
+reviewed address, with an `ASSERT` on its address and size. The script comes
+before the integrated one, so the unit's `.bss` no longer reaches the dead
+storage after the image. A listed unit without that storage fails the build as
+stale. `--verify` also rejects any linked GAME object that names an address
+inside a static or a gap (`D_800BE5EC`): a static is private to its unit, and
+a gap is only a gap while nothing refers to it.
+
+asm-differ ignores the operand of a `.bss` relocation, so a wrong static offset
+still scores `CURRENT (0)` there. `finish` therefore accepts a function that
+reads a static only through the linked proof, which links the unit's `.bss` at
+the reviewed address and compares the complete unit with the ROM.
+
+### Two reviewed shapes
+
+The design was tried on two byte-exact candidates, both built together and then
+restored; the manifest entries belong to the commit that lands each function.
+
+| Unit | `.bss` | Globals | Statics | Gap |
+| --- | --- | --- | --- | --- |
+| `game_45B80` | `0x800BE5E0`, `0x34` bytes | `D_800BE5E0` (`u8`) | `func_15019F20`: `history` (`f32[10]`) at `0x800BE5E8`, `accumulated` (`u32`) at `0x800BE610` | 7 bytes at `0x800BE5E1` |
+| `game_157840` | `0x800DC1F0`, `0x10` bytes | `D_800DC1F0`, `D_800DC1F4`, `D_800DC1F8` (`f32`) | `func_1512AD54`: one `f32` at `0x800DC1FC` | none |
+
+`game_157840` needs the three globals defined in the unit as well: alone, the
+static sits at offset 0 and would link at `0x800DC1F0`. That object also scores
+`CURRENT (0)` in asm-differ, and the linked proof rejects it.
+
+With both units in place the integrated code image and the GAME data image kept
+their SHA-1, and every existing output section kept its address and size. The
+only new allocated sections in the code link were the two NOLOAD ones.
 
 ## Entries
 
@@ -106,7 +174,11 @@ by the next directly referenced label.
 
 - The manifest records an address and a size, not an original `.bss` order or
   an owning object. It makes no claim about either.
-- Only uninitialised globals in the GAME startup-cleared interval are covered.
+- The names of statics are descriptive: the ROM holds none. Their extents rest
+  on the C types and on the references, not on symbols.
+- The search for names inside statics and gaps sees address-bearing labels. A
+  bare literal address in raw assembly has no label and is not found by it.
+- Only uninitialised storage in the GAME startup-cleared interval is covered.
   Initialised data keeps the reviewed `.data` placements.
 - Other units still declare some of these globals `extern`, which is
   consistent with the header reading but not evidence for it.

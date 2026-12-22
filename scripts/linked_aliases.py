@@ -10,7 +10,8 @@ places a unit's own .rodata only at its reviewed external address, proving
 those linked bytes against checksum-validated ROM game data. Like main, GAME
 attempts the proof for raw literal address pairs, and leaves exact same-unit
 callback addresses (lui/addiu) to the linker. A global the GAME unit defines
-itself resolves only through the reviewed manifest of scripts/game_defined_globals.py.
+itself resolves only through the reviewed manifest of scripts/game_defined_globals.py,
+which also gives the one address at which the .bss of a unit with statics is linked.
 Other paths reject local data relocations; no path rewrites originals.
 """
 from __future__ import annotations
@@ -132,6 +133,10 @@ def address_alias_present(candidate: Object32, reference: Object32, symbol: str,
     origin, section = function(candidate, symbol, size, empty_companion=empty_companion)
     raw_origin, raw_section = function(reference, symbol, size, reference=True)
     rodata = game_rodata(candidate) if own_rodata else None
+    # GAME only: a static is reached through the unit's .bss section symbol,
+    # and asm-differ does not compare that operand with the reference's name.
+    if own_rodata and own_storage_reference(candidate, symbol):
+        return True
     for offset in range(0, size, 4):
         left = candidate.relocations.get((section, origin + offset))
         right = reference.relocations.get((raw_section, raw_origin + offset))
@@ -156,6 +161,33 @@ def address_alias_present(candidate: Object32, reference: Object32, symbol: str,
                     and relocation[1][3] == rodata):
                 return True
     return False
+
+
+def own_storage_reference(obj: Object32, symbol: str) -> bool:
+    """The function reaches uninitialised storage of its own object without a
+    name that states an address: a static, through the section symbol."""
+    matches = [s for symbols in obj.symbols.values() for s in symbols if s[0] == symbol]
+    if len(matches) != 1:
+        raise ValueError("static storage check requires one function symbol")
+    _, origin, extent, section = matches[0]
+    return any(location == section and origin <= offset < origin + extent
+               and 0 < target < len(obj.sections) and obj.sections[target][1] == 8
+               and not DATA_ADDRESS.fullmatch(name)
+               for (location, offset), (_, (name, _, _, target)) in obj.relocations.items())
+
+
+def require_storage_proof(candidate: Path, symbol: str) -> None:
+    """Reject a symbolic zero for a function that reads its unit's statics.
+
+    asm-differ ignores `.bss` operands, so only the linked proof compares the
+    address with the ROM. Call this when no such proof was obtained.
+    """
+    obj = Object32(candidate.read_bytes())
+    if own_storage_reference(obj, symbol):
+        raise ValueError(
+            f"{symbol} reads a static of its unit, and no linked proof covers its address: the unit's "
+            ".bss needs a reviewed static_storage entry in config/game/us-defined-globals.json that "
+            "links the complete unit to the ROM bytes")
 
 
 def definitions(obj: Object32, *, text_addresses: dict[str, int] | None = None,
@@ -741,8 +773,11 @@ def game_rodata_split_placements(root: Path, source: str,
     return placements
 
 
-def linked_section(path: Path, name: str) -> tuple[int, bytes]:
-    """Read one allocated section's address and bytes from a linked ELF32."""
+def linked_section(path: Path, name: str, *, storage: bool = False) -> tuple[int, bytes]:
+    """Read one allocated section's address and bytes from a linked ELF32.
+
+    ``storage`` reads a NOBITS section, which holds no bytes in the file.
+    """
     data = path.read_bytes()
     header = struct.unpack_from(">16sHHIIIIIHHHHHH", data, 0)
     if header[0][:7] != b"\x7fELF\x01\x02\x01" or header[11] != 40:
@@ -752,14 +787,17 @@ def linked_section(path: Path, name: str) -> tuple[int, bytes]:
     strings = data[names[4]:names[4] + names[5]]
     found = [section for section in sections
              if strings[section[0]:].split(b"\0", 1)[0] == name.encode("ascii")]
-    if len(found) != 1 or found[0][1] != 1 or found[0][4] + found[0][5] > len(data):
+    if storage and len(found) == 1 and found[0][1] == 8:
+        return found[0][3], bytes(found[0][5])
+    if storage or len(found) != 1 or found[0][1] != 1 or found[0][4] + found[0][5] > len(data):
         raise ValueError(f"linked alias proof requires one {name} payload")
     return found[0][3], data[found[0][4]:found[0][4] + found[0][5]]
 
 
 def game_definitions(obj: Object32, addresses: dict[str, int], section: int,
                      base: int, *, data: int | None = None,
-                     defined: tuple[int, dict[str, int]] | None = None) -> dict[str, int] | None:
+                     defined: tuple[int, dict[str, int]] | None = None,
+                     static_bss: int | None = None) -> dict[str, int] | None:
     """Inspect the entire object, including dependencies outside the target.
 
     ``data`` is the object's .data section when the unit has a reviewed
@@ -767,13 +805,16 @@ def game_definitions(obj: Object32, addresses: dict[str, int], section: int,
     ``defined`` is the object's .bss section and the reviewed address of each
     global it defines there (game_defined_globals.reviewed_definitions);
     without it any storage of the object's own stays unsupported.
+    ``static_bss`` is instead the .bss section of a unit with reviewed static
+    storage; the linker resolves its globals and statics from the one reviewed
+    section address, so nothing in it is assigned by name.
     """
     bss, defined_globals = defined if defined is not None else (None, None)
     names = [name for symbols in obj.symbols.values() for name, _, _, _ in symbols if name]
     if len(names) != len(set(names)):
         return None
     rodata = game_rodata(obj)
-    private = frozenset(index for index in (rodata, data) if index is not None)
+    private = frozenset(index for index in (rodata, data, static_bss) if index is not None)
     text_relocations = []
     for (location_section, offset), relocation in obj.relocations.items():
         kind, (_, value, _, defined_section) = relocation
@@ -822,7 +863,7 @@ def game_definitions(obj: Object32, addresses: dict[str, int], section: int,
             # A same-unit function is either a jal target or an exact
             # lui/addiu address (a callback), with no in-place addend.
             return None
-    if any(index not in (section, rodata, data, bss) and header[1] in (1, 8) and header[2] & 6 and header[5]
+    if any(index not in (section, rodata, data, bss, static_bss) and header[1] in (1, 8) and header[2] & 6 and header[5]
            for index, header in enumerate(obj.sections)):
         return None
     return definitions(obj, text_addresses=addresses, text_section=section, text_base=base,
@@ -887,17 +928,23 @@ def prepare_game(root: Path, source: str, candidate: Path, reference: Path, asse
     # Initialized data is admitted only at its reviewed whole-unit placement.
     data = game_data(current)
     data_placement = game_data_placement(root, source) if data is not None else None
-    # Storage of the unit's own is admitted only as reviewed defined globals.
+    # Storage of the unit's own is admitted only as reviewed defined globals,
+    # or as the complete reviewed .bss of a unit that owns statics.
     import game_defined_globals
 
     try:
+        pins = game_defined_globals.manifest(root)
+        reviewed_storage = game_defined_globals.static_storage(root, pins)
         bss, defined_globals, _ = game_defined_globals.reviewed_definitions(
-            current, Path(source).stem, game_defined_globals.manifest(root))
+            current, Path(source).stem, pins, reviewed_storage)
     except ValueError:
         return None
+    statics = reviewed_storage.get(Path(source).stem)
     current_symbols = game_definitions(current, addresses, section, unit_start,
                                        data=data if data_placement is not None else None,
-                                       defined=(bss, defined_globals) if bss is not None else None)
+                                       defined=((bss, defined_globals)
+                                                if bss is not None and statics is None else None),
+                                       static_bss=bss if statics is not None else None)
     raw_origin, raw_section = function(raw, symbol, size, reference=True)
     # A raw reference that spans the unit defines its same-unit callees too;
     # they resolve only at the registered member addresses, as for the candidate.
@@ -963,6 +1010,8 @@ def prepare_game(root: Path, source: str, candidate: Path, reference: Path, asse
             current_symbols[name] = address - offset
     if data_placement is not None:
         placements = {**(placements or {}), ".data": (data_placement[1], 4)}
+    if statics is not None:
+        placements = {**(placements or {}), ".bss": (statics.address, game_defined_globals.BSS_ALIGNMENT)}
     current_bytes = linked_span(linked_path, linked_object, symbol, start, size, current_symbols,
                                 output / "candidate", reference=False, padding=padding,
                                 section_placements=placements)
@@ -981,6 +1030,10 @@ def prepare_game(root: Path, source: str, candidate: Path, reference: Path, asse
     if data_placement is not None and not game_rodata_matches(
             root, output / "candidate.elf", current, data, data_placement, ".data"):
         return None
+    if statics is not None:
+        address, linked = linked_section(output / "candidate.elf", ".bss", storage=True)
+        if address != statics.address or len(linked) != current.sections[bss][5]:
+            return None
     paths = output / "candidate.o", output / "reference.o"
     for path, payload in zip(paths, (current_bytes, raw_bytes)):
         path.write_bytes(comparison_object(payload, symbol))

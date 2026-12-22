@@ -93,6 +93,35 @@ class GameComparisonTests(unittest.TestCase):
             self.assertEqual(48, len((output / "candidate.bin").read_bytes()))
             self.assertNotIn("func_15001000 =", (output / "candidate.ld").read_text())
 
+    def test_static_resolves_only_at_its_reviewed_rom_address(self):
+        def entry(address, size=4):
+            return {"unit": "unit", "address": address, "size": size, "evidence_reference": "docs/evidence/unit.md",
+                    "statics": [{"name": "counter", "address": address, "size": size}]}
+
+        cases = {"reviewed": ([entry("0x800E8000")], True), "unlisted": ([], False),
+                 "wrong address": ([entry("0x800E7FF0")], False),
+                 "wrong size": ([entry("0x800E8000", 0x20)], False),
+                 "other unit": ([{**entry("0x800E8000"), "unit": "neighbor"}], False)}
+        for name, (storage, proven) in cases.items():
+            with self.subTest(name), tempfile.TemporaryDirectory() as temporary:
+                root = Path(temporary)
+                self.metadata(root)
+                (root / "config/game").mkdir(parents=True)
+                (root / "docs/evidence").mkdir(parents=True)
+                (root / "docs/evidence/unit.md").write_text("evidence\n")
+                (root / "config/game/us-defined-globals.json").write_text(json.dumps({
+                    "schema_version": 1, "evidence_reference": "docs/evidence/unit.md",
+                    "globals": [], "static_storage": storage}))
+                candidate, reference = self.objects(
+                    root, body=self.body(".Lcounter"), tail=".bss\n.align 4\n.Lcounter: .space 4\n")
+                obj = Object32(candidate.read_bytes())
+                self.assertTrue(linked_aliases.own_storage_reference(obj, self.symbol))
+                self.assertTrue(linked_aliases.game_eligible(candidate, reference, self.symbol, 16))
+                pair = self.prove(root, candidate, reference)
+                self.assertEqual(pair is not None, proven)
+                if proven:
+                    self.assertEqual(pair[0].read_bytes(), pair[1].read_bytes())
+
     def test_unit_wide_raw_reference_resolves_same_unit_callees_at_registered_addresses(self):
         neighbor = "jal func_15001000\nnop\njr $ra\nnop"
         for first, proven in (("func_15001000", True), ("func_15001004", False)):
@@ -1040,8 +1069,8 @@ class GameComparisonWorkflowTests(unittest.TestCase):
             self.wrapper(root, compile_hook=lambda *args, **kwargs: self.assertFalse(old.exists()))
 
     def test_watch_and_strict_rejection_never_fall_through_to_legacy(self):
-        for watch in (False, True):
-            with self.subTest(watch=watch), tempfile.TemporaryDirectory() as temporary:
+        for watch, proof in ((False, None), (True, None), (False, (Path("proved.o"), Path("raw-proved.o")))):
+            with self.subTest(watch=watch, proof=proof), tempfile.TemporaryDirectory() as temporary:
                 root = Path(temporary)
                 source, reference = root / "unit.c", root / "raw.o"
                 source.write_text("void func_15001010(void) {}\n")
@@ -1061,11 +1090,12 @@ class GameComparisonWorkflowTests(unittest.TestCase):
                                         ("run_asm_diff", 0)):
                         stack.enter_context(patch.object(diff, name, return_value=value))
                     stack.enter_context(patch.object(linked_aliases, "game_unit_registered", return_value=True))
-                    strict = stack.enter_context(patch.object(diff, "prepare_game_comparison", return_value=None))
+                    strict = stack.enter_context(patch.object(diff, "prepare_game_comparison", return_value=proof))
+                    storage = stack.enter_context(patch.object(linked_aliases, "require_storage_proof"))
                     legacy = stack.enter_context(patch.object(linked_aliases, "prepare"))
                     table = stack.enter_context(patch.object(diff.candidate_tables, "verify_candidate"))
                     def required(candidate, raw, *args, **kwargs):
-                        self.assertEqual(Path("original.o"), candidate)
+                        self.assertEqual(proof[0] if proof else Path("original.o"), candidate)
                         kwargs["table_check"]()
                         return 1
                     stack.enter_context(patch.object(diff, "run_required_asm_diff", side_effect=required))
@@ -1076,6 +1106,11 @@ class GameComparisonWorkflowTests(unittest.TestCase):
                     else:
                         strict.assert_called_once()
                         table.assert_called_once_with(Path("original.o"), "func_15001010", Path("raw.s"), 16)
+                        # Only a symbolic comparison needs the check for unproven statics.
+                        if proof is None:
+                            storage.assert_called_once_with(Path("original.o"), "func_15001010")
+                        else:
+                            storage.assert_not_called()
 
 
     def test_short_interior_extent_limits_every_focused_diff_mode(self):
