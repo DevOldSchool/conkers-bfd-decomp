@@ -270,7 +270,7 @@ link (`scripts/game_defined_globals.py`; evidence in
 `docs/evidence/data-layout/game_unit_defined_globals.md`). A `static`, file-scope or
 function-local, is reached through the `.bss` section symbol, so it needs a reviewed
 `static_storage` entry in the same manifest that accounts for every byte of the unit's
-`.bss`; the proof and the integrated link place that section at the entry's address.
+`.bss` and lists exactly the statics in the object's `-g3` table; the proof and the integrated link place that section at the entry's address.
 asm-differ ignores `.bss` operands, so a probe score of 0 says nothing about a static's
 address, and `finish` reports `BLOCKED_TOOLING` until the linked proof covers it. Units without such a placement,
 split-rodata units and other data sections stay symbolic. Unsupported relocations, and member spans that cannot

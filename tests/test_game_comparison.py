@@ -20,6 +20,7 @@ import linked_aliases
 import project_state
 import rom_span
 from candidate_tables import Object32
+from test_game_defined_globals import mdebug_section
 
 
 @unittest.skipUnless(shutil.which("mips-linux-gnu-as") and shutil.which("mips-linux-gnu-ld"),
@@ -65,6 +66,15 @@ class GameComparisonTests(unittest.TestCase):
         reference = self.assemble(root, "raw", self.function(self.symbol, self.body("D_800E8000")))
         return candidate, reference
 
+    def attach_mdebug(self, path, statics):
+        """Give an assembled object the -g3 table IDO writes; .space reserves its room."""
+        data = bytearray(path.read_bytes())
+        position = data.index(b"MDEBUG")
+        table = mdebug_section(statics, position)
+        self.assertEqual(data[position:position + len(table)], b"MDEBUG" + bytes(len(table) - 6))
+        data[position:position + len(table)] = table
+        path.write_bytes(data)
+
     def prove(self, root, candidate, reference, *, raw=None, words=None, unit_words=None, start=None):
         words = words or self.words
         unit_words = unit_words or [0x03E00008, 0, 0, 0, *words, 0x0D400400, 0, 0x03E00008, 0]
@@ -98,7 +108,10 @@ class GameComparisonTests(unittest.TestCase):
             return {"unit": "unit", "address": address, "size": size, "evidence_reference": "docs/evidence/unit.md",
                     "statics": [{"name": "counter", "address": address, "size": size}]}
 
+        counter = ("counter", 0, 4, None)
         cases = {"reviewed": ([entry("0x800E8000")], True), "unlisted": ([], False),
+                 "hidden second static": ([entry("0x800E8000")], False),
+                 "no symbol table": ([entry("0x800E8000")], False),
                  "wrong address": ([entry("0x800E7FF0")], False),
                  "wrong size": ([entry("0x800E8000", 0x20)], False),
                  "other unit": ([{**entry("0x800E8000"), "unit": "neighbor"}], False)}
@@ -113,7 +126,12 @@ class GameComparisonTests(unittest.TestCase):
                     "schema_version": 1, "evidence_reference": "docs/evidence/unit.md",
                     "globals": [], "static_storage": storage}))
                 candidate, reference = self.objects(
-                    root, body=self.body(".Lcounter"), tail=".bss\n.align 4\n.Lcounter: .space 4\n")
+                    root, body=self.body(".Lcounter"), tail=".bss\n.align 4\n.Lcounter: .space 4\n"
+                    + ("" if name == "no symbol table" else
+                       '.section .mdebug\n.ascii "MDEBUG"\n.space 506\n'))
+                if name != "no symbol table":
+                    self.attach_mdebug(candidate, [counter, ("hidden", 8, 4, None)]
+                                       if name == "hidden second static" else [counter])
                 obj = Object32(candidate.read_bytes())
                 self.assertTrue(linked_aliases.own_storage_reference(obj, self.symbol))
                 self.assertTrue(linked_aliases.game_eligible(candidate, reference, self.symbol, 16))

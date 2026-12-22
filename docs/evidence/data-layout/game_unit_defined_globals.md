@@ -115,22 +115,41 @@ The manifest's `static_storage` list reviews that section, one entry per unit:
 - Entries are sorted, disjoint from each other and from every other reviewed
   global, inside the startup-cleared interval, and name recorded evidence.
 
-The object check then requires the exact section size and alignment, each
-global at the offset its address gives, and every relocation against the
-section inside a listed static. Addends come from the `R_MIPS_HI16`/`LO16`
-pairs (including several low halves behind one `lui`) and from `R_MIPS_32`
-words. A reference to a gap, to a global through the section symbol, to the
-tail padding or beyond is rejected, and so is a listed static that nothing
-reaches. A pointer one past an object passes only if another listed static
-starts there, which is the case for the limit of `history` above.
+The object check then requires:
+
+- the reviewed section size, or that size rounded up to 16 bytes before the
+  trim, and 16-byte alignment;
+- each global at the offset its address gives;
+- **the unit's statics to be exactly the listed ones, by name, offset and
+  size.** A static has no ELF symbol, but IDO's `-g3` table (`.mdebug`) names
+  every one, file-scope or function-local, referenced or not, with its `.bss`
+  offset and type. An extra static in a gap or in as1's tail padding changes
+  neither the code, the relocations nor the rounded section size, so only this
+  table shows it. An object without a readable table fails. The same table
+  rejects any static in a unit that is listed for globals only;
+- every relocation against the section inside a listed static. Addends come
+  from `R_MIPS_HI16`/`LO16` pairs and from `R_MIPS_32` words. Relocations do
+  not say which `lui` a low half uses, so each low half is checked with every
+  high half the object uses for `.bss`.
+
+A reference to a gap, to a global through the section symbol, to the tail
+padding or beyond is rejected, and so is a listed static that nothing reaches.
+A pointer one past an object passes only if another listed static starts
+there, which is the case for the limit of `history` above. That pointer also
+counts as reaching the static that starts there: the relocation is the same for
+both, so for such a static the last rule is weaker than for others.
+
+Common storage (`SHN_COMMON` and the MIPS small variants) is rejected in every
+unit.
 
 `defined-globals.ld` places the section in a NOLOAD output section at the
 reviewed address, with an `ASSERT` on its address and size. The script comes
 before the integrated one, so the unit's `.bss` no longer reaches the dead
 storage after the image. A listed unit without that storage fails the build as
-stale. `--verify` also rejects any linked GAME object that names an address
-inside a static or a gap (`D_800BE5EC`): a static is private to its unit, and
-a gap is only a gap while nothing refers to it.
+stale. `--verify` also rejects any linked GAME object, C or assembly, that
+names an address inside a static or a gap (`D_800BE5EC`) or reaches one from a
+neighbouring name plus an addend (`D_800BE5D8[14]`): a static is private to its
+unit, and a gap is only a gap while nothing refers to it.
 
 asm-differ ignores the operand of a `.bss` relocation, so a wrong static offset
 still scores `CURRENT (0)` there. `finish` therefore accepts a function that
@@ -152,8 +171,11 @@ static sits at offset 0 and would link at `0x800DC1F0`. That object also scores
 `CURRENT (0)` in asm-differ, and the linked proof rejects it.
 
 With both units in place the integrated code image and the GAME data image kept
-their SHA-1, and every existing output section kept its address and size. The
-only new allocated sections in the code link were the two NOLOAD ones.
+their SHA-1. In the code link every allocated section kept its address and
+size, and the only new allocated ones were the two NOLOAD ones. This does not
+hold for the sections that carry constants: each function also brings a literal
+into its unit, so `.game_rodata_157840_24` grew by one word, and in the data
+link the preserved gap ranges beside both pools shrank to match.
 
 ## Entries
 
@@ -174,10 +196,16 @@ by the next directly referenced label.
 
 - The manifest records an address and a size, not an original `.bss` order or
   an owning object. It makes no claim about either.
-- The names of statics are descriptive: the ROM holds none. Their extents rest
-  on the C types and on the references, not on symbols.
-- The search for names inside statics and gaps sees address-bearing labels. A
-  bare literal address in raw assembly has no label and is not found by it.
+- The names of statics are the ones the C source uses: the ROM holds none. Their
+  extents are those of the C types, which the object check enforces; that the
+  C types are the original ones rests on the references.
+- The search for outside references resolves `D_` names and their relocation
+  addends. It does not see a bare literal address in raw assembly, a
+  displacement the code adds to a base address it already loaded, an index
+  known only at run time, or a name without an address in it.
+- A static-owning unit must have no `GLOBAL_ASM` member left. asm-processor adds
+  its own local `.bss` symbols (`history:1`) to such an object, and the check
+  rejects them.
 - Only uninitialised storage in the GAME startup-cleared interval is covered.
   Initialised data keeps the reviewed `.data` placements.
 - Other units still declare some of these globals `extern`, which is

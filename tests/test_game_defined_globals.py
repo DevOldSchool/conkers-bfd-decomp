@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import dataclasses
 import json
 import shutil
 import struct
@@ -11,6 +12,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 from candidate_tables import Object32
+import compile_c
 import game_defined_globals
 import linked_aliases
 
@@ -19,15 +21,42 @@ PINS = {"D_800E0BE0": (0x800E0BE0, 23, frozenset({"game_20AE20", "game_20F9A0"})
 TEXT = [0x3C010000, 0xA0380002, 0x03E00008, 0x00000000]  # lui at; sb t8,2(at); jr ra; nop
 
 
-def build_object(symbols, *, bss_size=0x20, relocations=((0, 5, "D_800E0BE0"), (4, 6, "D_800E0BE0")),
+def mdebug_section(statics, position, *, storage=3):
+    """A minimal IDO -g3 table with one file, at ``position`` in the object.
+
+    ``statics`` are (name, .bss offset, element bytes, count or None for a
+    scalar). Offsets in the table are absolute file offsets.
+    """
+    strings, entries, types = b"\0", b"", []
+    for name, value, width, count in statics:
+        basic = {1: 3, 2: 5, 4: 10}[width] << 24  # unsigned char, unsigned short, float
+        entries += struct.pack(">iiI", len(strings), value, 2 << 26 | storage << 21 | len(types))
+        types += [basic] if count is None else [basic | 3 << 12, 0, 0, count - 1, width * 8]
+        strings += name.encode() + b"\0"
+    strings += bytes(-len(strings) % 4)
+    aux = b"".join(struct.pack(">I", word) for word in types)
+    start = position + 0x60
+    fields = [0] * 23
+    fields[7:9] = len(statics), start
+    fields[11:13] = len(types), start + len(entries)
+    fields[13:15] = len(strings), start + len(entries) + len(aux)
+    fields[17:19] = 1, start + len(entries) + len(aux) + len(strings)
+    descriptor = [0] * 19
+    descriptor[3], descriptor[5], descriptor[13] = len(strings), len(statics), len(types)
+    return (struct.pack(">hh23i", 0x7009, 0, *fields) + entries + aux + strings
+            + struct.pack(">IIIIIIIIIIhhIIIIIII", *descriptor))
+
+
+def build_object(symbols, *, statics=(), mdebug=True, bss_size=0x20, relocations=((0, 5, "D_800E0BE0"), (4, 6, "D_800E0BE0")),
                  bss_name=b".bss", words=TEXT):
     """Minimal ELF32 MIPS REL object: .text, .rel.text, one NOBITS section, symbols.
 
     ``symbols`` are (name, value, size, info, section) with section "bss",
-    "text" or "und"; a section symbol for the storage is always entry 1.
+    "text", "und" or "common"; a section symbol for the storage is always entry 1.
+    ``statics`` are listed only in .mdebug, as IDO does; see mdebug_section().
     """
-    names = b"\0.text\0.rel.text\0" + bss_name + b"\0.symtab\0.strtab\0.shstrtab\0"
-    index = {"und": 0, "text": 1, "bss": 3}
+    names = b"\0.text\0.rel.text\0" + bss_name + b"\0.symtab\0.strtab\0.shstrtab\0.mdebug\0"
+    index = {"und": 0, "text": 1, "bss": 3, "common": 0xFFF2, "scommon": 0xFF03}
     strings = b"\0"
     entries = [struct.pack(">IIIBBH", 0, 0, 0, 0, 0, 0),
                struct.pack(">IIIBBH", 0, 0, 0, 3, 0, 3)]
@@ -55,6 +84,9 @@ def build_object(symbols, *, bss_size=0x20, relocations=((0, 5, "D_800E0BE0"), (
     add(b".symtab\0", 2, 0, symtab, link=5, info=2, entsize=16)
     add(b".strtab\0", 3, 0, strings, align=1)
     add(b".shstrtab\0", 3, 0, names, align=1)
+    if mdebug:
+        body.extend(bytes(-len(body) % 4))
+        add(b".mdebug\0", 0x70000005, 0, mdebug_section(statics, len(body)))
     body.extend(bytes(-len(body) % 4))
     offset = len(body)
     body.extend(b"".join(headers))
@@ -100,14 +132,18 @@ OFFSET_TEXT = [0x3C060000, 0x24C6000C, 0x3C010000, 0xC428000C]  # lui a2; addiu 
 OFFSET_RELOCATIONS = ((0, 5, ""), (4, 6, ""), (8, 5, ""), (12, 6, ""))
 
 
+HISTORY_STATICS = (("history", 8, 4, 10), ("accumulated", 0x30, 4, None))
+OFFSET_STATICS = (("height_offset", 0xC, 4, None),)
+
+
 def history_object(symbols=(TICK,), **changes):
     return build_object([("func_15000000", 0, 36, 0x12, "text"), *symbols],
-                        **{"bss_size": 0x40, "words": HISTORY_TEXT, "relocations": HISTORY_RELOCATIONS, **changes})
+                        **{"bss_size": 0x40, "statics": HISTORY_STATICS, "words": HISTORY_TEXT, "relocations": HISTORY_RELOCATIONS, **changes})
 
 
 def offset_object(symbols=tuple(VECTOR), **changes):
     return build_object([FUNCTION, *symbols],
-                        **{"bss_size": 0x10, "words": OFFSET_TEXT, "relocations": OFFSET_RELOCATIONS, **changes})
+                        **{"bss_size": 0x10, "statics": OFFSET_STATICS, "words": OFFSET_TEXT, "relocations": OFFSET_RELOCATIONS, **changes})
 
 
 class ManifestTests(unittest.TestCase):
@@ -259,6 +295,20 @@ class ReviewedDefinitionTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "not a reviewed global"):
             self.check(build_object([FUNCTION, ARRAY], relocations=((0, 5, ""), (4, 6, ""))))
 
+        # One that nothing references shows only in IDO's symbol table.
+        with self.assertRaisesRegex(ValueError, r"slack: static at .bss\+0x18 is unreviewed"):
+            self.check(build_object([FUNCTION, ARRAY], statics=(("slack", 0x18, 4, None),)))
+        with self.assertRaisesRegex(ValueError, "cannot be listed: object has no .mdebug"):
+            self.check(build_object([FUNCTION, ARRAY], mdebug=False))
+
+    def test_rejects_common_storage(self):
+        for section in ("common", "scommon"):
+            common = ("pool", 4, 64, 0x11, section)
+            for symbols, size in (([FUNCTION, ARRAY, common], 0x20), ([FUNCTION, common], 0)):
+                with self.subTest(section=section, size=size), \
+                        self.assertRaisesRegex(ValueError, "pool: common storage is unreviewed"):
+                    self.check(build_object(symbols, bss_size=size, relocations=()))
+
     def test_rejects_storage_outside_bss(self):
         with self.assertRaisesRegex(ValueError, "other than one .bss"):
             self.check(build_object([FUNCTION, ARRAY], bss_name=b".sbss"))
@@ -308,6 +358,50 @@ class StaticStorageTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "no longer defines"):
             self.check(history_object(((*TICK[:1], 0, 0, 0x10, "und"),), bss_size=0, relocations=()))
 
+    def test_requires_exactly_the_listed_statics(self):
+        history, accumulated = HISTORY_STATICS
+        cases = {
+            "gap: static at 0x800BE5E4 with 0x4 bytes": (("gap", 4, 1, 4), history, accumulated),
+            "tail: static at 0x800BE614 with 0x4 bytes": (history, accumulated, ("tail", 0x34, 4, None)),
+            "history: static at 0x800BE5E8 with 0x10 bytes": (
+                ("history", 8, 4, 4), ("other", 0x18, 4, 6), accumulated),
+            "history: static at 0x800BE5E8 with 0x24 bytes": (("history", 8, 4, 9), accumulated),
+            "history: static at 0x800BE5EC with 0x28 bytes": (("history", 0xC, 4, 10), accumulated),
+            "total: static at 0x800BE610": (history, ("total", 0x30, 4, None)),
+            "accumulated: the object does not define": (history,),
+            "exactly once": (history, history, accumulated),
+        }
+        for message, statics in cases.items():
+            with self.subTest(message), self.assertRaisesRegex(ValueError, message):
+                self.check(history_object(statics=statics))
+
+    def test_requires_reviewed_extents_to_be_the_real_ones(self):
+        reviewed = STORAGE["game_45B80"]
+        cases = (  # One entry over both statics, a gap taken into one, and a gap cut out of one.
+            ((("history", 0x800BE5E8, 44),), reviewed.gaps),
+            ((("history", 0x800BE5E4, 44), reviewed.statics[1]), ((0x800BE5E1, 3),)),
+            ((("history", 0x800BE5E8, 36), reviewed.statics[1]), (*reviewed.gaps, (0x800BE60C, 4))),
+        )
+        for statics, gaps in cases:
+            storage = {"game_45B80": dataclasses.replace(reviewed, statics=statics, gaps=gaps)}
+            with self.subTest(statics=statics), \
+                    self.assertRaisesRegex(ValueError, "history: static at 0x800BE5E8 with 0x28 bytes is not reviewed"):
+                self.check(history_object(), storage=storage)
+
+    def test_fails_closed_without_a_readable_symbol_table(self):
+        with self.assertRaisesRegex(ValueError, "cannot be listed: object has no .mdebug"):
+            self.check(history_object(mdebug=False))
+        data = history_object()
+        table = data.rindex(struct.pack(">hh", 0x7009, 0))
+        for damaged in (data[:table] + bytes(2) + data[table + 2:],                       # unknown header
+                        data[:table + 36] + struct.pack(">i", len(data)) + data[table + 40:]):  # symbols past the end
+            with self.assertRaisesRegex(ValueError, "cannot be listed"):
+                self.check(damaged)
+        # A type the reader cannot size is not assumed to fit.
+        position = data.index(struct.pack(">I", 10 << 24 | 3 << 12), table)
+        with self.assertRaisesRegex(ValueError, "history: static at 0x800BE5E8 with an unreadable size"):
+            self.check(data[:position] + struct.pack(">I", 63 << 24) + data[position + 4:])
+
     def test_rejects_an_addend_outside_every_listed_static(self):
         for low in (0x0, 0x4, 0x34, 0x3C, 0x40, 0xFFFC):  # the global, the gap, tail padding, beyond, before
             words = [*HISTORY_TEXT[:8], 0x24420000 | low]
@@ -321,6 +415,18 @@ class StaticStorageTests(unittest.TestCase):
         words = [*HISTORY_TEXT[:4], 0xC4320034, *HISTORY_TEXT[5:]]
         with self.assertRaisesRegex(ValueError, "reference at 0x10 .* 0x800BE614"):
             self.check(history_object(words=words))
+
+    def test_checks_a_low_half_against_every_high_half_in_use(self):
+        # lui at,0; lbu v0,0(at); lui v1,1; lbu a0,0(v1); lbu a1,2(at): the last
+        # load reads the gap at +2, not +0x10002, and only the registers say so.
+        words = [0x3C010000, 0x90220000, 0x3C030001, 0x90640000, 0x90250002]
+        relocations = tuple((4 * index, 5 if word >> 26 == 15 else 6, "") for index, word in enumerate(words))
+        storage = {"game_wide": game_defined_globals.Storage(
+            0x800C0000, 0x10010, (), (("flag", 0x800C0000, 2), ("big", 0x800C0008, 0x10008)), ((0x800C0002, 6),))}
+        data = build_object([FUNCTION], bss_size=0x10010, words=words, relocations=relocations,
+                            statics=(("flag", 0, 2, None), ("big", 8, 1, 0x10008)))
+        with self.assertRaisesRegex(ValueError, "reference at 0x10 .* 0x800C0002, outside every reviewed static"):
+            self.check(data, "game_wide", storage)
 
     def test_checks_whole_word_pointers(self):
         words = [*HISTORY_TEXT, 0x10]
@@ -440,6 +546,39 @@ class VerifyTests(unittest.TestCase):
                 with self.subTest(name=name):
                     self.assertEqual(len(failures), int(hit))
 
+    def test_reports_references_that_reach_a_static_through_an_addend(self):
+        def references(name, *words):
+            return build_object([FUNCTION, (name, 0, 0, 0x10, "und")], bss_size=0, words=words, relocations=tuple(
+                (4 * index, {15: 5}.get(word >> 26, 6), name) for index, word in enumerate(words)))
+
+        cases = (
+            (references("D_800BE5D8", 0x3C010000, 0xAC220038), "D_800BE5D8: .* 0x4 .* 0x800BE610"),
+            (references("D_800BE5E0", 0x3C010000, 0xE4200008), "D_800BE5E0: .* 0x800BE5E8"),
+            (references("D_800BE5E0", 0x3C010000, 0xE4200000, 0xE4200004), "D_800BE5E0: .* 0x8 .* 0x800BE5E4"),
+            (references("D_800CE610", 0x3C01FFFF, 0xAC220000), "D_800CE610: .* 0x800BE610"),
+            (references("D_800BE614", 0xAC22FFFC), "D_800BE614: .* 0x800BE610"),  # lui shared with another label
+            (references("D_800BE5D8", 0x3C010000, 0xAC22003C), None),             # the global after the statics
+            (references("D_800BE5E0", 0x3C010001, 0xAC220008), None),
+            (build_object([FUNCTION, ("D_800BE5D8", 0, 0, 0x10, "und")], bss_size=0, words=[0x38],
+                          relocations=((0, 2, "D_800BE5D8"),)), "D_800BE5D8: .* 0x800BE610"),
+        )
+        for other, message in cases:
+            for arguments in ({"objects": {**self.static_objects(), "game_33990": other}},
+                              {"objects": self.static_objects(), "references": {"data": other}}):
+                failures = self.run_verify(pins=STATIC_PINS, storage=STORAGE, **arguments)
+                with self.subTest(message=message, references="references" in arguments):
+                    self.assertEqual(len(failures), int(message is not None), failures)
+                    if message:
+                        self.assertRegex(failures[0], message + ", a static or gap in the storage of game_45B80")
+
+    def test_unsupported_references_to_outside_names_fail(self):
+        other = build_object([FUNCTION, ("D_800BE5D8", 0, 0, 0x10, "und")], bss_size=0,
+                             relocations=((4, 7, "D_800BE5D8"),))
+        for arguments in ({"objects": {**self.static_objects(), "game_33990": other}},
+                          {"objects": self.static_objects(), "references": {"data": other}}):
+            failures = self.run_verify(pins=STATIC_PINS, storage=STORAGE, **arguments)
+            self.assertRegex("\n".join(failures), "D_800BE5D8 is referenced through unsupported relocation type 7")
+
 
 @unittest.skipUnless(shutil.which("mips-linux-gnu-ld"), "needs the MIPS linker")
 class StaticLinkTests(unittest.TestCase):
@@ -493,6 +632,61 @@ class StaticLinkTests(unittest.TestCase):
                     Path(temporary) / "linked", reference=False, section_placements={".bss": (base, 16)})
                 with self.subTest(base=base):
                     self.assertEqual(payload == self.LINKED, equal)
+
+
+@unittest.skipUnless(compile_c.IDO_CC.is_file(), "needs the pinned IDO compiler")
+class CompiledStaticTests(unittest.TestCase):
+    """IDO's own objects, whose code and relocations are the same with a hidden static."""
+
+    SOURCE = """typedef struct { float x; short y[3]; } Pair;
+%(file)sunsigned char D_800BE5E0;
+void func_15000000(int index) {
+    static float history[10];
+%(function)s
+    if (index) {
+        static unsigned int accumulated;
+%(block)s
+        accumulated += index;
+    }
+    history[index] = 1.0f;
+    D_800BE5E0 = 1;
+}
+%(end)s"""
+
+    def compile(self, **parts):
+        with tempfile.TemporaryDirectory() as temporary:
+            source, output = Path(temporary) / "game_45B80.c", Path(temporary) / "game_45B80.o"
+            source.write_text(self.SOURCE % {**dict.fromkeys(("file", "function", "block", "end"), ""), **parts})
+            compile_c.run_compile("us", source, output, cwd=compile_c.ROOT, check=True, capture_output=True)
+            return output.read_bytes()
+
+    def check(self, data):
+        return game_defined_globals.reviewed_definitions(Object32(data), "game_45B80", STATIC_PINS, STORAGE)
+
+    def code(self, data):
+        obj = Object32(data)
+        names = {name: index for symbols in obj.symbols.values() for name, _, _, index in symbols}
+        return (obj.section(names["func_15000000"]), obj.relocations.keys(),
+                [obj.sections[index][5] for index in game_defined_globals.storage_sections(obj)])
+
+    def test_accepts_the_reviewed_statics(self):
+        self.check(self.compile())
+
+    def test_rejects_hidden_unreferenced_statics(self):
+        clean = self.compile()
+        for message, parts in (("static at 0x800BE614", {"block": "static float hidden;"}),
+                               ("static at 0x800BE618", {"end": "static unsigned int hidden[2];\n"})):
+            data = self.compile(**parts)
+            with self.subTest(message):
+                self.assertEqual(self.code(data), self.code(clean))
+                with self.assertRaisesRegex(ValueError, "hidden: " + message):
+                    self.check(data)
+
+    def test_reads_every_kind_of_static(self):
+        data = self.compile(file="static Pair pair[2]; static signed char byte; static void *pointer;"
+                                 " static double wide; extern int outside[4];\n")
+        found = {name: size for name, _, size in game_defined_globals.defined_statics(Object32(data))}
+        self.assertEqual(found, {"pair": 24, "byte": 1, "pointer": 4, "wide": 8, "history": 40, "accumulated": 4})
 
 
 class AliasProofTests(unittest.TestCase):

@@ -15,8 +15,10 @@ docs/evidence/data-layout/game_unit_defined_globals.md.
 A `static` object has no symbol: the code reaches it through the .bss section
 symbol plus an offset. The manifest's `static_storage` list therefore reviews
 the complete .bss of a unit that owns statics: its address and every byte of
-it, as a global, a static or a recorded gap. Every reference must land inside
-a listed object, and the generated linker script places the section itself.
+it, as a global, a static or a recorded gap. IDO's -g3 symbol table names
+every static of the unit, referenced or not; the listed ones must be exactly
+those, by name, offset and size. Every reference must land inside a listed
+object, and the generated linker script places the section itself.
 
 Usage:
   game_defined_globals.py OBJECT                 check OBJECT, weaken its reviewed definitions and trim a
@@ -25,7 +27,8 @@ Usage:
   game_defined_globals.py --linker-script PATH   write the address assignments and section placements
   game_defined_globals.py --verify OBJECT... [--references OBJECT...]
                                                  check every object; unreviewed GAME storage fails, and so
-                                                 does an object of either list that names static storage
+                                                 does an object of either list whose D_ references name or
+                                                 reach (symbol plus addend) another unit's static storage
 """
 
 from __future__ import annotations
@@ -41,6 +44,7 @@ import sys
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from candidate_tables import Object32, TableEvidenceError
+import ido_mdebug
 
 ROOT = Path(__file__).resolve().parent.parent
 MANIFEST = "config/game/us-defined-globals.json"
@@ -49,6 +53,8 @@ STORAGE_START, STORAGE_END = 0x800B0DC0, 0x800E9D00
 SYMBOL = re.compile(r"D_([0-9A-F]{8})")
 UNIT = re.compile(r"[A-Za-z0-9_]+")
 IDENTIFIER = re.compile(r"[A-Za-z_][A-Za-z0-9_]*")
+# SHN_MIPS_ACOMMON, SHN_MIPS_SCOMMON and SHN_COMMON: storage the linker allocates.
+COMMON_SECTIONS = (0xFF00, 0xFF03, 0xFFF2)
 BSS_ALIGNMENT = 16  # as1 aligns every .bss section to 16 bytes and pads its size to 16.
 
 
@@ -210,6 +216,18 @@ def symbol_records(obj: Object32):
             yield base + index * 16, name, value, size, info, section
 
 
+def defined_statics(obj: Object32) -> list[tuple[str, int, int | None]]:
+    """(name, .bss offset, size) of every static the object holds in .bss.
+
+    A static has no ELF symbol, so an unreferenced one shows only here: the
+    section size, the code and the relocations are the same without it.
+    """
+    try:
+        return ido_mdebug.read(obj.data).bss_statics()
+    except (ValueError, IndexError, struct.error) as error:
+        raise ValueError(f"the statics in .bss cannot be listed: {error}") from error
+
+
 def reviewed_definitions(obj: Object32, unit: str,
                          pins: dict[str, tuple[int, int, frozenset[str]]],
                          reviewed_storage: dict[str, Storage] | None = None
@@ -224,6 +242,9 @@ def reviewed_definitions(obj: Object32, unit: str,
     Storage that is not exactly a set of reviewed globals raises ValueError.
     """
     statics = (reviewed_storage or {}).get(unit)
+    for _, name, _, _, _, section in symbol_records(obj):
+        if section in COMMON_SECTIONS:
+            raise ValueError(f"{name or 'unnamed storage'}: common storage is unreviewed")
     storage = storage_sections(obj)
     if not storage:
         if statics is not None:
@@ -268,40 +289,79 @@ def reviewed_definitions(obj: Object32, unit: str,
     for _, (name, _, _, section) in obj.relocations.values():
         if section == bss and name not in addresses:
             raise ValueError(".bss is referenced through a symbol that is not a reviewed global")
+    # One in the alignment slack that nothing references shows in no other way.
+    for name, offset, _ in defined_statics(obj):
+        raise ValueError(f"{name}: static at .bss+0x{offset:X} is unreviewed")
     return bss, addresses, offsets
 
 
-def section_references(obj: Object32, target: int):
-    """Yield (location section, offset, symbol, section offset) for each reference to ``target``.
+def symbol_references(obj: Object32, selected):
+    """Yield (location section, offset, symbol name, symbol value, addend, complete)
+    for each relocation against a symbol ``selected`` accepts.
 
-    A R_MIPS_HI16 takes its low half from the next R_MIPS_LO16 against the same
-    symbol, as the linker pairs them; as1 may then reach further offsets
-    through the same register, so a later R_MIPS_LO16 keeps the last high half.
+    The object holds a 32-bit addend in two halves, and nothing in it says
+    which R_MIPS_HI16 a R_MIPS_LO16 belongs to: as1 reaches several offsets
+    through one register and can interleave two registers. Each low half is
+    therefore yielded with every high half used for that symbol in the same
+    section, so an ambiguous reference cannot pass as the harmless reading. A
+    low half without any high half yields its own part as the addend, marked
+    incomplete; so does a high half no low half follows, with the addend None.
     """
-    pending: dict[tuple[int, str], list[tuple[int, int]]] = {}
-    high: dict[tuple[int, str], int] = {}
+    lows: list[tuple[tuple[int, str], int, int, int]] = []
+    highs: dict[tuple[int, str], set[int]] = {}
+    unpaired: dict[tuple[int, str], tuple[int, int]] = {}
+    contents: dict[int, bytes] = {}
     for (location, offset), (kind, (name, value, _, section)) in obj.relocations.items():
-        if section != target:
+        if not selected(name, section):
             continue
-        key, word = (location, name), obj.word(location, offset)
+        if location not in contents:
+            contents[location] = obj.section(location)
+        if offset % 4 or offset + 4 > len(contents[location]):
+            raise ValueError(f"relocation against {name or '.bss'} at 0x{offset:X} is outside its section")
+        word, = struct.unpack_from(">I", contents[location], offset)
+        key = location, name
         if kind == 2:
-            yield location, offset, name, value + word & 0xFFFFFFFF
+            yield location, offset, name, value, word, True
         elif kind == 5:
             if word >> 26 != 15:
-                raise ValueError(f"R_MIPS_HI16 against .bss at 0x{offset:X} is not on a lui")
-            pending.setdefault(key, []).append((offset, word & 0xFFFF))
+                raise ValueError(f"R_MIPS_HI16 against {name or '.bss'} at 0x{offset:X} is not on a lui")
+            highs.setdefault(key, set()).add(word & 0xFFFF)
+            unpaired[key] = offset, value
         elif kind == 6:
-            low = (word & 0xFFFF ^ 0x8000) - 0x8000
-            if key not in pending and key not in high:
-                raise ValueError(f"R_MIPS_LO16 against .bss at 0x{offset:X} has no R_MIPS_HI16")
-            for position, upper in pending.pop(key, ()):
-                high[key] = upper
-                yield location, position, name, value + (upper << 16) + low & 0xFFFFFFFF
-            yield location, offset, name, value + (high[key] << 16) + low & 0xFFFFFFFF
-        else:
-            raise ValueError(f".bss is referenced through unsupported relocation type {kind}")
-    if pending:
-        raise ValueError("R_MIPS_HI16 against .bss has no R_MIPS_LO16")
+            lows.append((key, offset, value, (word & 0xFFFF ^ 0x8000) - 0x8000))
+            unpaired.pop(key, None)
+        elif kind != 4 or section:  # A jump to an outside symbol reads no storage.
+            raise ValueError(f"{name or '.bss'} is referenced through unsupported relocation type {kind}")
+    for (location, name), offset, value, low in lows:
+        for high in sorted(highs.get((location, name), ())):
+            yield location, offset, name, value, (high << 16) + low, True
+        if (location, name) not in highs:
+            yield location, offset, name, value, low, False
+    for (location, name), (offset, value) in unpaired.items():
+        yield location, offset, name, value, None, False
+
+
+def section_references(obj: Object32, target: int):
+    """Yield (location section, offset, symbol, section offset) for each reference to ``target``."""
+    for location, offset, name, value, addend, complete in symbol_references(
+            obj, lambda _, section: section == target):
+        if not complete:
+            missing = ("R_MIPS_HI16", "R_MIPS_LO16") if addend is None else ("R_MIPS_LO16", "R_MIPS_HI16")
+            raise ValueError(f"{missing[0]} against .bss at 0x{offset:X} has no {missing[1]}")
+        yield location, offset, name, value + addend & 0xFFFFFFFF
+
+
+def check_defined_statics(obj: Object32, statics: Storage) -> None:
+    """Require the object's statics to be exactly the reviewed ones."""
+    reviewed = {(name, address - statics.address, size) for name, address, size in statics.statics}
+    defined = defined_statics(obj)
+    for name, offset, size in defined:
+        if (name, offset, size) not in reviewed:
+            extent = "an unreadable size" if size is None else f"0x{size:X} bytes"
+            raise ValueError(f"{name}: static at 0x{statics.address + offset:08X} with {extent} is not reviewed")
+    if len(defined) != len(reviewed) or set(defined) != reviewed:
+        name, offset, size = min(reviewed - set(defined), default=("a static", 0, 0))
+        raise ValueError(f"{name}: the object does not define this reviewed static exactly once")
 
 
 def check_static_section(obj: Object32, bss: int, statics: Storage, addresses: dict[str, int]) -> None:
@@ -314,6 +374,7 @@ def check_static_section(obj: Object32, bss: int, statics: Storage, addresses: d
     missing = [name for name in statics.globals if name not in addresses]
     if missing:
         raise ValueError(f"{missing[0]}: not defined in the reviewed static storage")
+    check_defined_statics(obj, statics)
     sizes = {name: length for _, name, _, length, _, section in symbol_records(obj) if section == bss}
     reached = set()
     for location, offset, name, position in section_references(obj, bss):
@@ -379,23 +440,33 @@ def linker_script(pins: dict[str, tuple[int, int, frozenset[str]]],
 
 
 def named_static_storage(obj: Object32, reviewed_storage: dict[str, Storage]) -> list[str]:
-    """Address-bearing names in the object that fall in a reviewed static or gap.
+    """Address-bearing names, and references through them, that fall in a reviewed static or gap.
 
     No other unit can name a static, and a gap is only a gap while nothing
-    refers to it. A bare literal address carries no name and is not seen here.
+    refers to it. An array element is a neighbouring name plus an addend. Not
+    seen here: a bare literal address, a displacement the code adds to a loaded
+    base address, an index known only at run time, and a name without an address.
     """
-    found = []
+    spans = [(start, start + size, unit) for unit, storage in reviewed_storage.items()
+             for start, size in [(start, size) for _, start, size in storage.statics] + list(storage.gaps)]
+
+    def owners(address: int) -> list[str]:
+        return [unit for start, end, unit in spans if start <= address < end]
+
+    found = set()
     for symbols in obj.symbols.values():
         for name, _, _, _ in symbols:
             match = SYMBOL.fullmatch(name)
-            if match is None:
-                continue
-            address = int(match[1], 16)
-            for unit, storage in reviewed_storage.items():
-                spans = [(start, size) for _, start, size in storage.statics] + list(storage.gaps)
-                if any(start <= address < start + size for start, size in spans):
-                    found.append(f"{name}: names a static or gap in the storage of {unit}")
-    return sorted(set(found))
+            for unit in owners(int(match[1], 16)) if match is not None else ():
+                found.add(f"{name}: names a static or gap in the storage of {unit}")
+    for location, offset, name, _, addend, _ in symbol_references(obj, lambda name, _: SYMBOL.fullmatch(name)):
+        if not addend:  # The name alone, reported above, or a high half without its low half.
+            continue
+        address = int(name[2:], 16) + addend & 0xFFFFFFFF
+        for unit in owners(address):
+            found.add(f"{name}: the reference at 0x{offset:X} in section {location} resolves to 0x{address:08X}, "
+                      f"a static or gap in the storage of {unit}")
+    return sorted(found)
 
 
 def verify(paths: list[Path], pins: dict[str, tuple[int, int, frozenset[str]]],
@@ -404,7 +475,7 @@ def verify(paths: list[Path], pins: dict[str, tuple[int, int, frozenset[str]]],
     """Check every linked GAME object; return the failures.
 
     ``references`` are the linked objects that define no C storage (assembly);
-    they are only searched for names that contradict the static storage.
+    they are only searched for references that contradict the static storage.
     """
     reviewed_storage = reviewed_storage or {}
     failures, defined, owners = [], {}, set()
@@ -435,11 +506,10 @@ def verify(paths: list[Path], pins: dict[str, tuple[int, int, frozenset[str]]],
                     for unit in reviewed_storage if unit not in owners)
     for path in references or [] if reviewed_storage else []:
         try:
-            obj = Object32(path.read_bytes())
-        except TableEvidenceError as error:
-            failures.append(f"{path}: {error}")
-            continue
-        failures.extend(f"{path}: {name}" for name in named_static_storage(obj, reviewed_storage))
+            found = named_static_storage(Object32(path.read_bytes()), reviewed_storage)
+        except (ValueError, TableEvidenceError) as error:
+            found = [str(error)]
+        failures.extend(f"{path}: {name}" for name in found)
     return failures
 
 
@@ -450,7 +520,7 @@ def main() -> int:
     parser.add_argument("--linker-script", type=Path)
     parser.add_argument("--verify", action="store_true")
     parser.add_argument("--references", nargs="*", type=Path, default=[],
-                        help="with --verify: other linked objects, checked for names of static storage")
+                        help="with --verify: other linked objects, checked for references to static storage")
     arguments = parser.parse_args()
     try:
         pins = manifest()
