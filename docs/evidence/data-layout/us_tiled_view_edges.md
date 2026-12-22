@@ -57,7 +57,7 @@ requires them to equal the pinned IDs. Preload overruns past a record's last
 view (`7121..7192`, `7659..7730`) are not enclosed and do not qualify.
 
 `func_1510D0EC` (`asm/nonmatchings/game_139FC0/func_1510D0EC.s`; candidate C in
-`src/game/game_139FC0.c:221`) is the flat loader. It reads the stored size from
+`src/done/game/game_139FC0.c:209`) is the flat loader. It reads the stored size from
 `D_80091D20[id]` and the decoded size from `D_800B87A0[id]`, copies the stored
 bytes from ROM and inflates them with `func_10006240`. That fixes the unit: one
 resource is one RZIP chunk with a table-defined extent.

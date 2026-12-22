@@ -82,11 +82,11 @@ on that list.
 
 **The list has `node_count` nodes.** `func_15001B10`
 (`src/done/game/game_2DF70.c:460`) allocates every node, counts it in
-`D_800B0DCC` and clears both links. `func_15001DE0` (`:597`) sets the child link
+`D_800B0DCC` and clears both links. `func_15001DE0` (`:559`) sets the child link
 of an interior node and the sibling links of its first three children.
-`func_15002560` (`:769`) threads each last child to its parent's successor and
+`func_15002560` (`:729`) threads each last child to its parent's successor and
 leaves the final node's link zero. The list is thus one preorder pass over all
-nodes. `func_15001BC8` (`:528`) stores that same counter into `D_800DBE2A`, the
+nodes. `func_15001BC8` (`:490`) stores that same counter into `D_800DBE2A`, the
 value the stride is computed from, and stores the root in `D_800DBE08[0]`, which
 `func_150A49F4` (`asm/nonmatchings/game_D0F20/func_150A44F0.s`, `0x150A4A4C`)
 copies to `D_800DBE48`.
