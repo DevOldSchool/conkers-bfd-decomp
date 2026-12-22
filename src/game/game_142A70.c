@@ -103,15 +103,15 @@ void func_100111C8(u16);
 extern f32 D_800A2F98;
 extern f32 D_800A2F9C;
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_1511575C CURRENT (930) */
+#if 0 /* CONKER_DEFERRED_CANDIDATE func_1511575C CURRENT (712) */
 void func_1511575C(Game142A70Mover *arg0) {
     u8 speed;
     s16 offX;
-    s16 offY;
-    s16 offZ;
     s32 enabled;
-    s16 targetY;
+    s16 offY;
     s16 targetZ;
+    s16 targetY;
+    s16 offZ;
     s32 startX;
     s32 startY;
     s32 startZ;
@@ -124,6 +124,7 @@ void func_1511575C(Game142A70Mover *arg0) {
     s32 alpha;
     s32 handle;
     u16 soundId;
+
 
     speed = arg0->params >> 16;
     offX = (s8)arg0->params << 6;
@@ -176,8 +177,8 @@ void func_1511575C(Game142A70Mover *arg0) {
     }
     if (timer > 0) {
         if (alpha < 0xFF) {
-            timer = 100;
             alpha += (u8)(u32)(255.0f / speed);
+            timer = 100;
             if (soundId != 0 && handle == 0) {
                 handle = func_10010E78(handle, soundId, 0x7FFF, 0, 0, 0, arg0->x, arg0->y, arg0->z, 200, 1000) & 0xFFFF;
             }
@@ -202,7 +203,7 @@ void func_1511575C(Game142A70Mover *arg0) {
         timer++;
     }
     arg0->state &= 0xFFFF;
-    arg0->state = arg0->state | ((timer & 0xFF) << 16) | (alpha << 24);
+    arg0->state = ((timer & 0xFF) << 16) | arg0->state | (alpha << 24);
     arg0->deltaX = arg0->x - startX;
     arg0->deltaY = arg0->y - startY;
     arg0->deltaZ = arg0->z - startZ;
