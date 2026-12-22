@@ -90,6 +90,16 @@ def is_local_immediate(word: int) -> bool:
     return word >> 26 in (0x09, 0x0D) and (word >> 16) & 31 not in (0, 29)
 
 
+def is_unrelated_add(word: int, switch_registers: set[int]) -> bool:
+    """`addu rd,rs,rt` into a real GPR other than sp that the switch never uses.
+
+    func_150169A0 computes the address its bounds branch's delay slot stores
+    to between its guard and branch.
+    """
+    return (word >> 26 == 0 and word & 0x7FF == 0x21
+            and (word >> 11) & 31 not in switch_registers | {0, 29})
+
+
 DISTANT_LIMIT = 12
 WIDE_GUARD_LIMIT = 12
 
@@ -444,12 +454,16 @@ def reference_tables(assembly: str, code: bytes, data: bytes,
                 independent = before + after
                 # Beyond four, only local initialisation (func_15036F34 zeroes
                 # ten locals between its guard and branch) may sit in between,
-                # including immediates into unprotected GPRs (func_150403C8).
+                # including immediates into unprotected GPRs (func_150403C8)
+                # and an addu into a GPR the whole dispatch leaves alone
+                # (func_150169A0).
                 protected = {rs(guard), rt(guard)}
+                switch_registers = protected | {rd(shift), rt(upper), rd(add), rt(load)}
                 wide = branch_index - guard_index > 5
                 if wide:
                     before = [word for word in before
-                              if not (is_local_immediate(word) and rt(word) not in protected)]
+                              if not (is_local_immediate(word) and rt(word) not in protected
+                                      or is_unrelated_add(word, switch_registers))]
                     if not all(initialisation_word(word) for word in before):
                         continue
                 extended = (branch_index - guard_index > 3
