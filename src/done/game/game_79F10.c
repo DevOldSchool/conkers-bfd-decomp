@@ -1232,9 +1232,8 @@ void func_1504CB98(Game79F10Actor *arg0) {
                     // RULE-EXCEPTION: eight compiler-deleted tests (maintainer ruling 2026-12-22, MATCH-PENDING): they
                     // have no ROM trace of their own. The ROM has no instruction for them and does not show their
                     // number, wording or position. They are here because the ROM keeps the address of D_800CC280 in a2
-                    // from 0x1504E098 to 0x1504E33C, and the compiler does that only when the variable has at least
-                    // eight more uses than the code below explains: seven tests fail like none, and one gives a
-                    // different wrong result.
+                    // from 0x1504E098 to 0x1504E33C. With bare address tests here, eight or nine give the ROM bytes;
+                    // none, one to seven, ten and twelve do not, and neither do eight tests that read the value.
                     if (&D_800CC280) {
                     }
                     if (&D_800CC280) {
@@ -1542,8 +1541,8 @@ void func_1504CB98(Game79F10Actor *arg0) {
                         // RULE-EXCEPTION: compiler-deleted test (maintainer ruling 2026-12-22, MATCH-PENDING): the ROM
                         // shows no test here, but it saves difference to 0x58(sp) before the calls above (0x150501D8,
                         // 0x1505021C) and never reads it back, so some later use was deleted. Its wording is a guess
-                        // (any test of difference gives the same bytes); without it both stores are missing and the
-                        // function is 8 bytes short.
+                        // (a comparison or a mask of difference gives the same bytes, a bare `if (difference)` does
+                        // not); without it both stores are missing and the function is 8 bytes short.
                         if (difference != 0) {
                         }
                     }

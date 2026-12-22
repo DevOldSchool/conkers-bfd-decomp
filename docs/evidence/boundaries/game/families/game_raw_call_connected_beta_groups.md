@@ -33,9 +33,9 @@ option"), yet the raw body is optimised code: a 0x1C0-byte frame with only
 `$s0` (the argument, `or $s0, $a0, $zero` at `0x4CBB8`) and `$f20`
 (`sdc1 $fs0, 0x48($sp)`) callee-saved, constants and addresses held in
 registers across blocks (`$a1` = `D_800BE710`, `$t1` = `D_800CC284` from
-`0x4CBA4`), and no per-statement reloads of locals. The typed candidate scores
-372,077 built at the default limit and 77,835 with `-Olimit 2000`, with the
-reference frame. `src/game/game_79F10.c` therefore carries a
+`0x4CBA4`), and no per-statement reloads of locals. The first typed candidate
+(2026-12-17) scored 372,077 built at the default limit and 77,835 with
+`-Olimit 2000`, with the reference frame; `func_1504CB98` now matches with it. `src/game/game_79F10.c` therefore carries a
 `CONKER_COMPILE_WITH: -Olimit 2000` directive (approved 2026-12-17); the unit's
 other functions are below the default limit and stay byte-identical.
 
