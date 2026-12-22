@@ -487,6 +487,114 @@ class WideGuardWindowTests(unittest.TestCase):
                 bad[position] = word  # a real move, a live store, a nop
                 self.reject(bad, 4, load=17, target=80)
 
+    # func_150403C8: sltiu at,t0,0x4D; addiu fp/s7, ori s6, addiu s5/s2 finish
+    # loop addresses and constants; li s3,1; beqz at with a move s4,zero delay
+    # slot; sll t0,t0,2; lui/addu/lw/jr (table moved to this test's address).
+    immediates = [0x2D01004D, 0x27DE68A0, 0x26F768A1, 0x36D6005B, 0x26B5C8E0,
+                  0x2652E9C0, 0x24130001, 0x10200007, 0x0000A025, 0x00084080,
+                  0x3C018009, 0x00280821, 0x8C280000, 0x01000008, 0, 0x03E00008, 0]
+
+    def test_loop_immediates_between_guard_and_branch(self):
+        self.assertEqual(self.verify(self.immediates, 0x4D, load=12, target=60),
+                         (0x15000000, [Table(40, 48, (0x1500003C,) * 0x4D)]))
+        # Into at, the index, zero or sp; other immediate and ALU forms.
+        for word in (0x27C168A0, 0x27C868A0, 0x36C1005B, 0x36C8005B, 0x25080001,
+                     0x34210001, 0x27C00001, 0x27BD0010, 0x36DD0001, 0x2AD60001,
+                     0x32D6005B, 0x3AD6005B, 0x3C16005B, 0x02D70821, 0x02D74021,
+                     0x02D7B023, 0x8ED60000):
+            for position in (1, 3, 6):
+                with self.subTest(position=position, word=hex(word)):
+                    bad = self.immediates.copy()
+                    bad[position] = word
+                    self.reject(bad, 0x4D, load=12, target=60)
+        # The bound branch's delay slot does not accept them.
+        for word in (0x27DE68A0, 0x36D6005B):
+            with self.subTest(delay=hex(word)):
+                bad = self.immediates.copy()
+                bad[8] = word
+                self.reject(bad, 0x4D, load=12, target=60)
+
+    # func_150169A0: sltiu at,v0,0x29; addu t6,t9,v1; addiu t3/t0 finish loop
+    # addresses; li a3/t1/t2/t4/t5/ra; beqz at with a sb zero,2(t6) delay slot;
+    # sll t7,v0,2; lui/addu/lw/jr (table moved to this test's address).
+    addition = [0x2C410029, 0x03237021, 0x256BFD90, 0x2508E9F0, 0x24070001,
+                0x24090096, 0x240A0015, 0x240C0077, 0x240D00A8, 0x241F0003,
+                0x10200007, 0xA1C00002, 0x00027880, 0x3C018009, 0x002F0821,
+                0x8C2F0000, 0x01E00008, 0, 0x03E00008, 0]
+
+    @staticmethod
+    def addu(destination):
+        return 0x03230021 | destination << 11  # addu destination,t9,v1
+
+    def test_unrelated_addu_between_guard_and_branch(self):
+        expected = (0x15000000, [Table(52, 60, (0x15000048,) * 0x29)])
+        self.assertEqual(self.addu(14), self.addition[1])
+        self.assertEqual(self.verify(self.addition, 0x29, load=15, target=72), expected)
+        # Its position does not matter, nor does which unused GPR it writes.
+        for position in range(1, 10):
+            for destination in (3, 14, 25, 31):
+                with self.subTest(position=position, destination=destination):
+                    words = self.addition.copy()
+                    words[position] = self.addu(destination)
+                    self.assertEqual(self.verify(words, 0x29, load=15, target=72), expected)
+
+    def test_addu_into_a_switch_register_is_rejected(self):
+        # zero, the guard result at, the index v0, the scaled index t7 and sp.
+        for destination in (0, 1, 2, 15, 29):
+            for position in (1, 5, 9):
+                with self.subTest(position=position, destination=destination):
+                    bad = self.addition.copy()
+                    bad[position] = self.addu(destination)
+                    self.reject(bad, 0x29, load=15, target=72)
+
+    def test_addu_into_any_dispatch_register_is_rejected(self):
+        # The same switch with a separate register for each dispatch step:
+        # lui s0; addu s1,s0,t7; lw s2,0(s1); jr s2.
+        words = self.addition.copy()
+        words[13:17] = [0x3C108009, 0x020F8821, 0x8E320000, 0x02400008]
+        self.assertEqual(self.verify(words, 0x29, load=15, target=72),
+                         (0x15000000, [Table(52, 60, (0x15000048,) * 0x29)]))
+        for destination in (1, 2, 15, 16, 17, 18):
+            with self.subTest(destination=destination):
+                bad = words.copy()
+                bad[1] = self.addu(destination)
+                self.reject(bad, 0x29, load=15, target=72)
+
+    def test_only_a_canonical_addu_is_accepted(self):
+        addu = self.addition[1]
+        words = [addu & ~0x3F | function for function in range(64) if function != 0x21]
+        words += [addu | shift << 6 for shift in (1, 2, 16, 31)]  # nonzero shamt field
+        words += [addu | opcode << 26 for opcode in (0x10, 0x11, 0x12, 0x1C)]
+        for word in words:
+            for position in (1, 9):
+                with self.subTest(position=position, word=hex(word)):
+                    bad = self.addition.copy()
+                    bad[position] = word
+                    self.reject(bad, 0x29, load=15, target=72)
+
+    def test_addu_outside_the_wide_window_is_rejected(self):
+        # The bounds branch's delay slot.
+        bad = self.addition.copy()
+        bad[11] = self.addu(14)
+        self.reject(bad, 0x29, load=15, target=72)
+        # One to four words between the guard and its branch.
+        for count in range(1, 5):
+            for position in range(1, count + 1):
+                with self.subTest(count=count, position=position):
+                    narrow = self.addition[:1] + self.addition[4:4 + count] + self.addition[10:]
+                    load, target = 6 + count, 4 * (9 + count)
+                    self.verify(narrow, 0x29, load=load, target=target)
+                    narrow[position] = self.addu(14)
+                    self.reject(narrow, 0x29, load=load, target=target)
+
+    def test_entries_after_a_wide_guard_are_rejected(self):
+        for words, count, load in ((self.immediates, 0x4D, 12), (self.addition, 0x29, 15)):
+            for target_index in range(1, load + 3):
+                address = 0x15000000 + target_index * 4
+                with self.subTest(count=count, target=target_index):
+                    self.reject(words + [0x08000000 | ((address >> 2) & 0x03FFFFFF), 0],
+                                count, load=load, target=(load + 3) * 4)
+
     def test_flag_masks_into_unprotected_registers(self):
         self.assertEqual(self.verify(self.masks, 65, load=9),
                          (0x15000000, [Table(28, 36, (0x15000034,) * 65)]))

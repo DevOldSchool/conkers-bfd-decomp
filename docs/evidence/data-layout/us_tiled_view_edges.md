@@ -80,14 +80,14 @@ reference the tiles, and the retail US game does not execute them.
 
 ### The renderer cannot reach them
 
-`func_15111AF4` (`asm/nonmatchings/game_13D350/func_15111AF4.s`) draws up to six
+`func_15111AF4` (`src/game/game_13D350.c`, matched) draws up to six
 faces. For each it reads a 16-byte row of `D_800A2DA0`, passes the row's first
 two halfwords as width and height (`0x15112228:0x1511225C`), tile size 60x30
 (`0x15112244`, `0x1511226C`) and the view base `record[face]`, with face 5
 mapped to view 0 (`0x15112208:0x15112224`), to `func_15110CFC`
 (`0x151122E8`). All six rows are 360x360.
 
-`func_15110CFC` (`asm/nonmatchings/game_13D350/func_15110CFC.s`) loads
+`func_15110CFC` (`src/game/game_13D350.c`, matched) loads
 `base + column * (height / 30) + row` (`0x15111160:0x15111198`, call at
 `0x15111204`), so only `base + 0..71`. It selects the tile format from the byte
 `D_800DBE80[view * 72 + column * 12 + row]` (`0x15111300:0x15111338`,

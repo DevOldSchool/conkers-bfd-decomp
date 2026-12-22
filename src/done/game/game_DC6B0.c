@@ -435,7 +435,7 @@ typedef struct GameDC6B0Link {
 
 void *func_1513264C(void *, s32, s32, s32, s32, u8, s32);
 void func_15145974(void *, f32 *, f32 *);
-void *func_151B7328(void *, s32, s32, s32, s32);
+void *func_151B7328(void *, u8, u32, u8, s32);
 s32 func_15145128(f32 *, f32 *, f32 *, f32 *);
 extern Vec3f D_800A5480;
 

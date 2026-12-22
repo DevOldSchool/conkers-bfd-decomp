@@ -19,8 +19,8 @@ rodata, so the generated `game_14EE80.o` has rodata
 alignment bytes, with no data relocations. The ROM words at `0x800A3428` and
 `0x800A342C` are also zero.
 
-The preceding pool (`0x800A3400` to `0x800A341F`) belongs to `game_14D110`
-(`func_15120158`). `D_800A3430` (`3C8EFA35`), read by the matched
+The preceding pool (`0x800A3380` to `0x800A341B`, then a zero word) belongs to
+[game_14D110](game_14d110_float_constants.md). `D_800A3430` (`3C8EFA35`), read by the matched
 `func_15121C00` in this source file, stays an external reference and is not
 owned by this mapping; the zero words between the two show it starts a
 separate 16-byte-aligned section rather than continuing this object's pool.

@@ -22,7 +22,7 @@ The parent raw groups have exact agreement with the independent function CSV and
 | `src/game/game_1308E0.c` | `0x103430:0x103690` | 608 | `func_15103430` | `0x800896AC` -> `func_15103430` | `game_1308E0` |
 | `src/game/game_135490.c` | `0x107fe0:0x108120` | 320 | `func_15107FE0` | `0x800896D4` -> `func_15107FE0` | `game_135490` |
 | `src/game/game_1D0600.c` | `0x1a3150:0x1a3390` | 576 | `func_151A3150` | `0x8008F8E4` -> `func_151A3150` | `game_1CDEC0` |
-| `src/game/game_1D3800.c` | `0x1a6350:0x1a6600` | 688 | `func_151A6350` | `0x80089E9C` -> `func_151A6350` | `game_1D2B10` |
+| `src/game/game_1D3800.c` (now part of `src/game/game_1D2B10.c`) | `0x1a6350:0x1a6600` | 688 | `func_151A6350` | `0x80089E9C` -> `func_151A6350` | `game_1D2B10` |
 | `src/game/game_1E9820.c` | `0x1bc370:0x1bc580` | 528 | `func_151BC370` | `0x80089B0C` -> `func_151BC370` | `game_1E73B0` |
 | `src/game/game_1F1CD0.c` | `0x1c4820:0x1c4ab0` | 656 | `func_151C4820` | `0x8008A594` -> `func_151C4820` | `game_1EF500` |
 | `src/game/game_1FC5D0.c` | `0x1cf120:0x1cf380` | 608 | `func_151CF120` | `0x8008A290` -> `func_151CF120` | `game_1FA770` |
@@ -142,6 +142,9 @@ SHA-1: `7c96427196369092d78d70b31e88d90e2583ce6e`.
 Reference assembly: `reference/game/us/asm/19EF90.s`.
 
 ### `src/game/game_1D3800.c`
+
+This range is not an object of its own. `func_151A6350` is the last function of
+`src/game/game_1D2B10.c`, `0x1A5660:0x1A6600` ([merge evidence](game_raw_pointer_selected_segments_extended.md#merged-object-at-0x1a56600x1a6600)).
 
 Range `0x1a6350:0x1a6600`; one entry, 688 bytes.
 Entry: `func_151A6350`; raw span `0x2b0`.

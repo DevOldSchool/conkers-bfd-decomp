@@ -41,7 +41,7 @@ void func_1506AB7C(s32 arg0, void *arg1) {
 void func_1506ABC4(s32 arg0, void *arg1) {
     func_15103E40(arg0, *(s32 *)((u8 *)arg1 + 0), (u8 *)arg1 + 4, 2, *(s32 *)((u8 *)arg1 + 0x10), 0xFF, 1);
 }
-void func_151B7328(void **arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
+void *func_151B7328(void *, u8, u32, u8, s32);
 
 typedef struct Func1506AC0CPacket {
     void *field_0;

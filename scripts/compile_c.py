@@ -46,7 +46,9 @@ def dropped_flags(source_text: str) -> tuple[str, ...]:
 # A reviewed unit holding a function over IDO's default optimisation threshold
 # (uopt leaves it unoptimised and warns) while the ROM code is optimised names
 # the raised threshold, once: `/* CONKER_COMPILE_WITH: -Olimit 2000 */`.
-# Only -Olimit may be added; it changes nothing for functions under the default.
+# Only -Olimit may be added. uopt's output is unchanged for functions under its
+# default of 1000, but as1 reads the flag too and has a lower default (about 500):
+# over that it stops filling delay slots across blocks, without a warning.
 COMPILE_WITH_DIRECTIVE = re.compile(
     r"^[ \t]*/\*[ \t]*CONKER_COMPILE_WITH:[ \t]*([^*\n]*?)[ \t]*\*/[ \t]*$", re.MULTILINE
 )

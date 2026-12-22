@@ -267,7 +267,12 @@ the unit defines itself (IDO puts it in the object's `.bss`, and as1 shares a
 `config/game/us-defined-globals.json` lists the global, its size and the unit;
 it then resolves to its reviewed address in the proof and in the integrated
 link (`scripts/game_defined_globals.py`; evidence in
-`docs/evidence/data-layout/game_unit_defined_globals.md`). Units without such a placement,
+`docs/evidence/data-layout/game_unit_defined_globals.md`). A `static`, file-scope or
+function-local, is reached through the `.bss` section symbol, so it needs a reviewed
+`static_storage` entry in the same manifest that accounts for every byte of the unit's
+`.bss` and lists exactly the statics in the object's `-g3` table; the proof and the integrated link place that section at the entry's address.
+asm-differ ignores `.bss` operands, so a probe score of 0 says nothing about a static's
+address, and `finish` reports `BLOCKED_TOOLING` until the linked proof covers it. Units without such a placement,
 split-rodata units and other data sections stay symbolic. Unsupported relocations, and member spans that cannot
 be proven (such as an unregistered symbol inside one), retain symbolic
 comparison; original objects still supply switch-table evidence. Watch
@@ -1135,8 +1140,9 @@ them in the ledger:
   subtract at the dispatch.
 - A `u16` load kept in a compiler temporary and used twice, as high and low
   byte (`lhu t6; andi t7,t6,0xFF00; sra t8,t7,8; sb t8; sb t6`): every C form
-  tried puts the value in `v0`/`v1` (`func_151564F8`, `func_15130A9C`,
-  `func_1513DB00`).
+  tried puts the value in `v0`/`v1` (`func_151564F8`, `func_1513DB00`).
+  `func_15130A9C` had the same residual and matched with the low byte written
+  first and masked: `preset = modes & 0xFF; combine = (modes & 0xFF00) >> 8;`.
 - A leaf function colours its values in order of first reference, so a
   parameter that must take the earlier register has to be referenced before
   the statement that the reference emits first (`func_1505A3A8`: `arg3` before
@@ -1172,15 +1178,29 @@ never produces. It is never a matching tactic for an ordinary residual.
 A unit may likewise carry one `/* CONKER_COMPILE_WITH: -Olimit <N> */` directive
 (1001 to 10000). IDO's `uopt` leaves a function over its default threshold of
 1000 unoptimised and warns; when the ROM code of such a function is optimised,
-the original object was built with a raised limit. The flag changes nothing for
-functions under the default, so the unit's other matched functions must stay
-byte-identical (`./conker probe --unit`). It needs the same maintainer approval
-and boundary-document evidence: the `uopt` warning at the default limit and the
-optimised reference code. Two units carry it, both with `-Olimit 2000` and both
-approved by the maintainer on 2026-12-17: `src/game/game_79F10.c` (for
-`func_1504CB98`) and `src/done/game/game_90840.c` (for `func_15065A5C`), with their
-evidence in the units' boundary documents. A probe variant that includes the
-directive is compiled with it.
+the original object was built with a raised limit. `uopt` output does not change
+for functions under its default, but `as1` has a lower default (below), so the
+flag can also change a function that `uopt` already optimises. The unit's other
+matched functions must stay byte-identical (`./conker probe --unit`). It needs
+the same maintainer approval and boundary-document evidence: the `uopt` warning
+at the default limit and the optimised reference code.
+
+`as1` applies `-Olimit` too, with its own lower default of about 500: generated
+test functions that need a limit of 500 or less are filled without the flag, and
+one that needs 502 is not. In a function over that limit `as1` stops filling
+delay slots across blocks and prints no warning, although `uopt` has optimised
+the function. The evidence is then of another class: `uopt` and `ugen`
+output that is identical with and without the flag, an `as1` object that changes
+at a measured limit, and reference code that has the cross-block fills. Suspect it
+when a large function's draft has the right frame and registers but plain
+branches and `nop`s where the ROM has filled slots.
+
+Three units carry the directive, all with `-Olimit 2000`:
+`src/game/game_79F10.c` (for `func_1504CB98`) and `src/done/game/game_90840.c`
+(for `func_15065A5C`), approved by the maintainer on 2026-12-17 on the `uopt`
+warning, and `src/game/game_50D80.c` (for `func_1502460C` and `func_150265CC`),
+approved on 2026-12-22 on the `as1` limit. Their evidence is in the units'
+boundary documents. A probe variant that includes the directive is compiled with it.
 
 ## Automation
 
@@ -1355,6 +1375,54 @@ the padding evidence in the referenced boundary document before
 a map boundary, and the transaction inserts the new unit's `c` map entry after
 the original one, so both halves stay mixed. Completed C units cannot be split
 (reopen first), and `withdraw-source-unit` remains game-only.
+
+When reviewed evidence proves the opposite, that adjacent registered units were
+one original object (for example, one literal pool shared across a boundary
+that has no end-of-object padding), merge them. Write the evidence document
+first; the command requires it:
+
+```sh
+./conker merge-source-units \
+  --source src/game/<first>.c \
+  --merge-source src/game/<next>.c \
+  --evidence-reference docs/evidence/<review>.md
+```
+
+Name the units in address order and repeat `--merge-source` for each further
+one; each must start where the previous one ends. The merged unit takes the
+first unit's name. The command builds nothing, so integrated units, including
+completed ones, always become one mixed unit at the path outside `src/done/`.
+When every member is matched, `progress integrate <id>` builds the merged object
+and moves it back under `src/done/`. Raw-ASM units stay raw.
+
+Match records, deferred candidates, blocked state and notes keep their contents
+and only change source path. The file bodies are joined in address order under
+one include block and one reviewed header, later copies of an identical type or
+`#pragma intrinsic` line are dropped, and one map entry replaces the old ones.
+Everything is one transaction that rolls back on any failure.
+
+The command changes nothing and names the reason when it refuses. It refuses:
+
+- Units that are not adjacent, not reviewed, or have non-US regions, and raw-ASM
+  units combined with integrated ones (one map entry cannot be both `asm` and `c`).
+- An unfinished member with active C: finish or defer it first.
+- A file with declarations or comments inside its include block (the most common
+  refusal: move them below the reviewed header), files with different text above
+  their includes, extra notes in the reviewed header, per-file compiler flags or
+  CRLF line endings.
+- Conditional compilation other than `#if 0`, or a repeated type with a
+  directive inside it.
+- A file-scope name the files declare differently, or that a header new to a
+  file declares differently.
+- A call without a declaration in one file when another file, or a header new to
+  it, declares that function. The declaration replaces the implicit prototype
+  and can change matched code: add it to the calling file and recheck that first.
+
+The comparison is textual and does not compile. The command does not edit
+`config/data/us.json`, `config/game/us-rodata.ld`,
+`config/type-audit-pinned.json`, the Makefile object lists or evidence
+documents: update their mentions of the old units by hand, recheck the merged
+matches with `diff`, then run `verify-batch`.
 
 ## Verified original assembly
 

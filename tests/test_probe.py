@@ -11,6 +11,7 @@ from unittest import mock
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / 'scripts'))
+import ido_mdebug
 import probe
 
 
@@ -483,14 +484,14 @@ def mdebug_object(symbols: list[tuple], aux: list[int] = ()) -> bytes:
 class MdebugLocalsTests(unittest.TestCase):
     def test_reads_only_the_requested_procedure(self):
         data = mdebug_object([
-            ('func_A', 0, probe.ST_PROC, 1),
-            ('arg0', 0, probe.ST_PARAM, probe.SC_ABS),
-            ('', 16, probe.ST_BLOCK, 1),
-            ('link', -4, probe.ST_LOCAL, probe.SC_ABS),
-            ('kinds', -176, probe.ST_LOCAL, probe.SC_ABS),
-            ('', 760, probe.ST_END, 1),
-            ('func_B', 0, probe.ST_PROC, 1),
-            ('other', -8, probe.ST_LOCAL, probe.SC_ABS),
+            ('func_A', 0, ido_mdebug.ST_PROC, 1),
+            ('arg0', 0, ido_mdebug.ST_PARAM, ido_mdebug.SC_ABS),
+            ('', 16, ido_mdebug.ST_BLOCK, 1),
+            ('link', -4, ido_mdebug.ST_LOCAL, ido_mdebug.SC_ABS),
+            ('kinds', -176, ido_mdebug.ST_LOCAL, ido_mdebug.SC_ABS),
+            ('', 760, ido_mdebug.ST_END, 1),
+            ('func_B', 0, ido_mdebug.ST_PROC, 1),
+            ('other', -8, ido_mdebug.ST_LOCAL, ido_mdebug.SC_ABS),
         ])
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / 'unit.o'
@@ -509,19 +510,19 @@ class MdebugLocalsTests(unittest.TestCase):
 
     def test_block_scoped_locals_sit_below_the_body_block(self):
         found = self.read([
-            ('func_A', 0, probe.ST_PROC, 1),
-            ('arg0', 0, probe.ST_PARAM, probe.SC_ABS),
-            ('', 0, probe.ST_BLOCK, 1),
-            ('original', -4, probe.ST_LOCAL, probe.SC_ABS),
-            ('', 0, probe.ST_BLOCK, 1),
-            ('packet0', -8, probe.ST_LOCAL, probe.SC_ABS),
-            ('', 0, probe.ST_END, 1),
-            ('', 0, probe.ST_BLOCK, 1),
-            ('packet1', -12, probe.ST_LOCAL, probe.SC_ABS),
-            ('', 0, probe.ST_END, 1),
-            ('', 0, probe.ST_END, 1),
-            ('', 0, probe.ST_END, 1),
-            ('stray', -16, probe.ST_LOCAL, probe.SC_ABS),
+            ('func_A', 0, ido_mdebug.ST_PROC, 1),
+            ('arg0', 0, ido_mdebug.ST_PARAM, ido_mdebug.SC_ABS),
+            ('', 0, ido_mdebug.ST_BLOCK, 1),
+            ('original', -4, ido_mdebug.ST_LOCAL, ido_mdebug.SC_ABS),
+            ('', 0, ido_mdebug.ST_BLOCK, 1),
+            ('packet0', -8, ido_mdebug.ST_LOCAL, ido_mdebug.SC_ABS),
+            ('', 0, ido_mdebug.ST_END, 1),
+            ('', 0, ido_mdebug.ST_BLOCK, 1),
+            ('packet1', -12, ido_mdebug.ST_LOCAL, ido_mdebug.SC_ABS),
+            ('', 0, ido_mdebug.ST_END, 1),
+            ('', 0, ido_mdebug.ST_END, 1),
+            ('', 0, ido_mdebug.ST_END, 1),
+            ('stray', -16, ido_mdebug.ST_LOCAL, ido_mdebug.SC_ABS),
         ])
         self.assertEqual([('arg0', False), ('original', False), ('packet0', True), ('packet1', True)],
                          [(entry.name, entry.block) for entry in found])
@@ -531,29 +532,29 @@ class MdebugLocalsTests(unittest.TestCase):
             shifts = (12, 8, 4, 0)
             return (basic << 24) | sum(qualifier << shift for qualifier, shift in zip(qualifiers, shifts))
 
-        escape = probe.RFD_ESCAPE << 20
+        escape = ido_mdebug.RFD_ESCAPE << 20
         aux = [
             tir(4),                                                  # 0: short (s16's type)
-            tir(probe.BT_TYPEDEF, probe.TQ_ARRAY), escape | 0, 0,    # 1: s16 rows[33]
+            tir(ido_mdebug.BT_TYPEDEF, ido_mdebug.TQ_ARRAY), escape | 0, 0,    # 1: s16 rows[33]
             escape | 0, 0, 0, 32, 16,
-            tir(6, probe.TQ_PTR),                                    # 9: int *
-            tir(6, probe.TQ_PTR, probe.TQ_ARRAY), escape | 0, 0, 0, 2, 32,  # 10: int *table[3]
-            tir(probe.BT_STRUCT), escape | 1, 0,                     # 16: Pair
+            tir(6, ido_mdebug.TQ_PTR),                                    # 9: int *
+            tir(6, ido_mdebug.TQ_PTR, ido_mdebug.TQ_ARRAY), escape | 0, 0, 0, 2, 32,  # 10: int *table[3]
+            tir(ido_mdebug.BT_STRUCT), escape | 1, 0,                     # 16: Pair
             tir(11),                                                 # 19: double
-            tir(probe.BT_TYPEDEF), escape | 0, 7,                    # 20: a type from another file
+            tir(ido_mdebug.BT_TYPEDEF), escape | 0, 7,                    # 20: a type from another file
         ]
         found = self.read([
             ('s16', 0, 10, 11, 0),
             ('Pair', 8, 26, 11, 0),
-            ('func_A', 0, probe.ST_PROC, 1),
-            ('', 0, probe.ST_BLOCK, 1),
-            ('rows', -0x44, probe.ST_LOCAL, probe.SC_ABS, 1),
-            ('pointer', -0x48, probe.ST_LOCAL, probe.SC_ABS, 9),
-            ('table', -0x54, probe.ST_LOCAL, probe.SC_ABS, 10),
-            ('pair', -0x5C, probe.ST_LOCAL, probe.SC_ABS, 16),
-            ('value', -0x68, probe.ST_LOCAL, probe.SC_ABS, 19),
-            ('foreign', -0x6C, probe.ST_LOCAL, probe.SC_ABS, 20),
-            ('', 0, probe.ST_END, 1),
+            ('func_A', 0, ido_mdebug.ST_PROC, 1),
+            ('', 0, ido_mdebug.ST_BLOCK, 1),
+            ('rows', -0x44, ido_mdebug.ST_LOCAL, ido_mdebug.SC_ABS, 1),
+            ('pointer', -0x48, ido_mdebug.ST_LOCAL, ido_mdebug.SC_ABS, 9),
+            ('table', -0x54, ido_mdebug.ST_LOCAL, ido_mdebug.SC_ABS, 10),
+            ('pair', -0x5C, ido_mdebug.ST_LOCAL, ido_mdebug.SC_ABS, 16),
+            ('value', -0x68, ido_mdebug.ST_LOCAL, ido_mdebug.SC_ABS, 19),
+            ('foreign', -0x6C, ido_mdebug.ST_LOCAL, ido_mdebug.SC_ABS, 20),
+            ('', 0, ido_mdebug.ST_END, 1),
         ], aux)
         self.assertEqual(
             [('rows', 66, True), ('pointer', 4, False), ('table', 12, True), ('pair', 8, True),

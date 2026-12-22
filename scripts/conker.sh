@@ -239,6 +239,9 @@ After the raw base split map is available
                                  Withdraw a raw game boundary while retaining function work.
   split-source-unit --source <path> --new-source <path> --us-split <offset>
                                  Split a reviewed raw-ASM unit at a proven original object boundary.
+  merge-source-units --source <first> --merge-source <next> [--merge-source <next>...]
+      --evidence-reference <docs/evidence/...md>
+                                 Merge adjacent reviewed units proven to be one original object.
   retire-library-units --evidence-reference <path> [--source <path>...]
                                  Remove untouched raw-ASM units after exact archive mapping.
       --source <path> --preserved-source <library-path>
@@ -882,6 +885,10 @@ prepare_next_work() {
     fi
     # Bash 3 treats an empty array as unset under nounset.
     details="$(python3 "$state_tool" next --one --details ${selectors[@]+"${selectors[@]}"})"
+    if [[ "$details" == "No unclaimed raw-ASM functions are registered yet." ]]; then
+        printf '%s\n' "$details"
+        return
+    fi
     first_line="${details%%$'\n'*}"
     [[ "$first_line" == "work-item: "* ]] || die "next --one --details did not emit a work-item"
     identifier="${first_line#work-item: }"
@@ -1619,6 +1626,27 @@ case "$command" in
             run_in_container make prepare-reference PROFILE=us >&2
         fi
         python3 "$state_tool" split-source-unit "$@"
+        ;;
+    merge-source-units)
+        [[ $# -ge 6 && $(( $# % 2 )) -eq 0 ]] || die "usage: ./conker merge-source-units --source <first> --merge-source <next> [--merge-source <next>...] --evidence-reference <docs/evidence/...md>"
+        python3 "$state_tool" setup-check --profile us
+        merge_source=""
+        previous_argument=""
+        for argument in "$@"; do
+            if [[ "$previous_argument" == "--source" ]]; then
+                merge_source="$argument"
+                break
+            fi
+            previous_argument="$argument"
+        done
+        if [[ "$merge_source" == src/game/* || "$merge_source" == src/done/game/* ]]; then
+            if [[ ! -d "$repo_root/reference/game/us/asm" ]]; then
+                run_in_container make game-asm GAME_REFERENCE_PROFILE=us >&2
+            fi
+        elif [[ ! -d "$repo_root/reference/us/asm" ]]; then
+            run_in_container make prepare-reference PROFILE=us >&2
+        fi
+        python3 "$state_tool" merge-source-units "$@"
         ;;
     retire-library-units)
         [[ $# -gt 0 ]] || die "usage: ./conker retire-library-units --evidence-reference <path> [--source <path>...]"

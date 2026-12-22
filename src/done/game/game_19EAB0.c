@@ -23,7 +23,7 @@ void func_15171600(void *arg0, u8 arg1, s32 arg2) {
         return;
     }
 }
-void func_151700D8(f32 *, f32, f32, s32, f32, s32, s32, s32, s32, s32);
+void func_151700D8(f32 *, f32, f32, s32, f32, s32, s32, s32, u8, s32);
 
 void func_151717FC(void *arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4,
                    f32 arg5, s32 arg6, s32 arg7, s32 arg8, s32 arg9,

@@ -85,7 +85,7 @@ void func_1505959C(void *, s32);
 u8 func_150599C8(u8 *, u8, u16);
 void func_1505A3A8(f32, void *, f32, f32, u8);
 f32 func_1505A5CC(void *);
-s32 func_1505A630(f32, f32, s32);
+u16 func_1505A630(f32, f32, s32);
 void func_1506E5FC(void);
 void func_1506E8D8(void);
 f32 func_150F34A0(s32, f32);

@@ -219,15 +219,17 @@ GAME_LIB := $(GAME_LIB_DIR)/libultra_2_0G.a
 GAME_RARE_LIB := $(GAME_LIB_DIR)/libultrare.a
 GAME_LIB_SYMBOLS := config/game/us-sdk.ld
 GAME_RODATA_SCRIPT := config/game/us-rodata.ld
-# Globals a GAME unit defines itself resolve to their reviewed addresses; the
-# compile step weakens the definitions (scripts/game_defined_globals.py).
+# Globals a GAME unit defines itself resolve to their reviewed addresses, and
+# the .bss of a unit with reviewed statics links at its reviewed address. The
+# compile step weakens the definitions and trims that .bss to its reviewed size
+# (scripts/game_defined_globals.py).
 GAME_DEFINED_GLOBALS := config/game/us-defined-globals.json
 GAME_DEFINED_GLOBALS_SCRIPT := $(GAME_INTEGRATED_BUILD_DIR)/defined-globals.ld
 GAME_DEFINED_GLOBAL_OBJS := $(shell python3 scripts/game_defined_globals.py --list)
 # Objects whose whole .rodata has a reviewed placement; the compile step trims
 # that section to its asserted size with 4-byte alignment (scripts/trim_game_rodata.py).
 GAME_TRIM_RODATA_OBJS := $(shell python3 scripts/trim_game_rodata.py --list)
-GAME_SPLIT_RODATA_OBJS := game_B4080.o game_5D2C0.o game_1FC830.o game_11D830.o game_1E73B0.o game_209B50.o game_16EE20.o game_1C1150.o game_83300.o game_64120.o game_49D30.o game_1F2730.o game_90840.o game_173D40.o game_131F30.o game_177B50.o game_58F80.o game_111670.o game_114B80.o game_200930.o game_DC6B0.o game_1A20A0.o game_179F30.o holtenrope.o camera_camera.o characterflamethrower.o game_2062D0.o game_1D6E80.o game_F3BA0.o game_F9430.o game_F3270.o game_EC420.o game_115F30.o game_121A20.o game_981E0.o blood.o effects_sight.o game_197F20.o game_1865D0.o game_F5D80.o game_100810.o game_156160.o game_157840.o game_1EF500.o game_1E37D0.o game_BC510.o game_1483E0.o game_AEB40.o game_14BC30.o game_13D350.o game_A28B0.o pipeexplode.o game_CDE80.o game_1CE2F0.o game_40490.o
+GAME_SPLIT_RODATA_OBJS := game_B4080.o game_5D2C0.o game_1FC830.o game_11D830.o game_1E73B0.o game_209B50.o game_16EE20.o game_1C1150.o game_83300.o game_64120.o game_49D30.o game_1F2730.o game_90840.o game_173D40.o game_131F30.o game_177B50.o game_58F80.o game_111670.o game_114B80.o game_200930.o game_DC6B0.o game_1A20A0.o game_179F30.o holtenrope.o camera_camera.o characterflamethrower.o game_2062D0.o game_1D6E80.o game_F3BA0.o game_F9430.o game_F3270.o game_EC420.o game_115F30.o game_121A20.o game_981E0.o blood.o effects_sight.o game_1865D0.o game_F5D80.o game_100810.o game_156160.o game_157840.o game_1EF500.o game_1E37D0.o game_BC510.o game_1483E0.o game_AEB40.o game_14BC30.o game_A28B0.o pipeexplode.o game_40490.o game_20B0D0.o
 GAME_LIB_OBJECTS := $(addprefix lib/ultralib/build/G/libultra_rom/src/,\
 	gu/random.o gu/ortho.o gu/normalize.o gu/mtxcatl.o gu/mtxcatf.o gu/sqrtf.o \
 	gu/mtxutil.o \
@@ -1086,7 +1088,7 @@ $(GAME_INTEGRATED_PREPARED): $(GAME_INTEGRATED_PREPARE_INPUTS)
 
 game-integrated-raw: $(GAME_INTEGRATED_BUILD_DIR)/conker.game.us.integrated.bin $(GAME_INTEGRATED_DATA)
 	python3 scripts/verify_game_rodata.py "$(GAME_INTEGRATED_BUILD_DIR)/conker.game.us.integrated.elf"
-	@python3 scripts/game_defined_globals.py --verify $(GAME_INTEGRATED_C_OBJS)
+	@python3 scripts/game_defined_globals.py --verify $(GAME_INTEGRATED_C_OBJS) --references $(GAME_INTEGRATED_ASM_OBJS)
 	@cmp -s "$(GAME_INTEGRATED_BUILD_DIR)/conker.game.us.integrated.bin" "$(GAME_INTEGRATED_CODE)" || { \
 		printf '%s\n' "integrated game mismatch: $(GAME_INTEGRATED_BUILD_DIR)/conker.game.us.integrated.bin" >&2; exit 1; \
 	}
@@ -1132,6 +1134,7 @@ $(GAME_INTEGRATED_BUILD_DIR)/src/%.o: src/%.c
 
 $(filter $(addprefix %/,$(GAME_SPLIT_RODATA_OBJS)),$(GAME_INTEGRATED_C_OBJS)): scripts/split_game_rodata.py
 $(filter $(addprefix %/,$(GAME_TRIM_RODATA_OBJS)),$(GAME_INTEGRATED_C_OBJS)): scripts/trim_game_rodata.py $(GAME_RODATA_SCRIPT)
+$(filter $(addprefix %/,$(GAME_DEFINED_GLOBAL_OBJS)),$(GAME_INTEGRATED_C_OBJS)): scripts/game_defined_globals.py $(GAME_DEFINED_GLOBALS)
 
 $(GAME_INTEGRATED_NORMALIZED_ASM_DIR)/%.s: asm/%.s scripts/normalize_asm.py
 	python3 scripts/normalize_asm.py $< $@

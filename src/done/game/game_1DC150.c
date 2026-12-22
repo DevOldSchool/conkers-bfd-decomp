@@ -1,0 +1,148 @@
+#include "types.h"
+#include "game_functions.h"
+
+/*
+ * Reviewed source unit: src/game/game_1DC150.c
+ * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_direct_call_singletons.md
+ */
+
+typedef struct {
+    f32 height;
+    s16 vertices[3][3];
+    u8 pad16[2]; s32 owner;
+    u8 flags, kind, pad1E[2];
+    void *record;
+} Game1DC150Hit;
+typedef struct {
+    Vec3f position;
+    f32 values[6];
+    s16 ranges[8];
+    u8 flags, pad35[3];
+    f32 scale;
+    s16 mode, count;
+    s32 word40;
+} Game1DC150Params;
+typedef struct { u8 pad00[0x14]; Vec3f position; } Game1DC150Actor;
+void func_1504715C(void *, void *);
+s32 func_15046C80(void *, u16, f32, void *);
+f32 func_150ADA68(void);
+void func_15153F18(s16 *, void *, void *, u8, s32);
+// The definition in game_2062D0.c takes the fourth argument as `s32` and casts it to `void *`. The ROM passes an address
+// here and needs the pointer form: with `s32` and a cast the address is computed early and spilled (score 750).
+void func_151D9B8C(u8, f32, u8, void *, f32 *, s16, u8, u8, u8, u8, s32);
+void *func_15136698(f32, f32, u8, u8, s16, void *, void *, u8, u8, u8, s32);
+
+void func_151AECA0(Game1DC150Actor *arg0, u8 arg1, s32 arg2) {
+    Game1DC150Hit hit;
+    Game1DC150Params params;
+    s16 angles[4];
+    s32 count;
+    Vec3f top;
+    Vec3f pos;
+    Vec3f base;
+    Vec3f baseTop;
+    // RULE-EXCEPTION: frame, the reference reserves 72 bytes at sp+0x74..0xBB that no instruction touches; without these
+    // locals the frame is 0x118, not 0x160 (score 3603). The ROM shows only the size: any unused 72-byte local gives the
+    // same bytes. Two 0x24 surface records are a guess from the near-twin func_151B03B8, which declares and uses them.
+    Game1DC150Hit probe;
+    Game1DC150Hit baseProbe;
+
+    if (arg0 == NULL) {
+        return;
+    }
+    func_1504715C(&hit, arg0);
+    // RULE-EXCEPTION: compiler-deleted test (maintainer ruling 2026-12-22, MATCH-PENDING), all 20 empty `hit.kind` tests
+    // below: the ROM shows no test here, so their wording, number and position are a guess (21 tests, or 20 empty tests
+    // of `arg1`, give the same bytes). They only raise the basic-block count that uopt weighs callee-saved registers
+    // by; without them &hit, the angle, 100.0f and 155.0f take saved registers the ROM does not use (score 7472).
+    if (hit.kind == 0) {}
+    if (hit.kind == 1) {}
+    if (hit.kind == 2) {}
+    if (hit.kind == 3) {}
+    if (hit.kind == 4) {}
+    if (hit.kind == 5) {}
+    if (hit.kind == 6) {}
+    if (hit.kind == 7) {}
+    if (hit.kind == 8) {}
+    if (hit.kind == 9) {}
+    if (hit.kind == 10) {}
+    if (hit.kind == 11) {}
+    if (hit.kind == 12) {}
+    if (hit.kind == 13) {}
+    if (hit.kind == 14) {}
+    if (hit.kind == 15) {}
+    if (hit.kind == 16) {}
+    if (hit.kind == 17) {}
+    if (hit.kind == 18) {}
+    if (hit.kind == 19) {}
+    params.position.x = arg0->position.x;
+    params.position.y = arg0->position.y;
+    params.position.z = arg0->position.z;
+    params.values[0] = 5.08f;
+    params.ranges[0] = 10;
+    angles[1] = 255;
+    angles[2] = -63;
+    params.ranges[1] = 0;
+    angles[0] = 0;
+    angles[3] = 45;
+    params.ranges[2] = 3;
+    params.ranges[3] = 2;
+    params.ranges[4] = 40;
+    params.ranges[5] = 20;
+    params.ranges[6] = 155;
+    params.ranges[7] = 100;
+    params.mode = 16;
+    params.count = 15;
+    params.word40 = 0;
+    params.flags = 0;
+    params.values[1] = 3.02f;
+    params.values[2] = 0.80700004f;
+    params.values[3] = 0.70100003f;
+    params.values[4] = 18.0f;
+    params.values[5] = 11.8f;
+    params.scale = 0.5f;
+    func_15153F18(angles, &params.position, &hit, 255, 1);
+    count = func_150ADA20() % 6U + 7;
+    top.y = arg0->position.y + 100.0f;
+    if (count != 0) {
+        for (;;) {
+            func_15143874((s16)(func_150ADA20() & 0xFF), func_150ADA68() * 59.0f + 90.0f, &pos.x, &pos.z);
+            pos.x += arg0->position.x;
+            pos.z += arg0->position.z;
+            top.x = pos.x;
+            top.z = pos.z;
+            if (func_15046C80(&top, 0, arg0->position.y - 500.0f, &hit) == 0) {
+                return;
+            }
+            pos.y = hit.height;
+            if (hit.kind == 3) {
+                return;
+            }
+            pos.y += 10.0f;
+            if (func_150ADA20() & 1) {
+                func_151D9B8C(0, func_150ADA68() * 4.5f + 15.0f, func_150ADA68() * 100 + 155, hit.vertices, &pos.x, 100, 0, 1, 0, arg1, arg2);
+            } else {
+                func_151DAB58(0, func_150ADA68() * 5.9f + 6.1f, func_150ADA68() * 100 + 155, &pos.x, 1, arg1, arg2);
+            }
+            count--;
+            if (count == 0) {
+                break;
+            }
+        }
+    }
+    base.x = arg0->position.x;
+    base.y = arg0->position.y;
+    base.z = arg0->position.z;
+    baseTop.x = base.x;
+    baseTop.y = base.y + 100.0f;
+    baseTop.z = base.z;
+    if (func_15046C80(&baseTop, 0, base.y - 500.0f, &hit) == 0) {
+        return;
+    }
+    base.y = hit.height;
+    if (hit.kind == 3) {
+        return;
+    }
+    base.y += 10.0f;
+    func_15136698((func_150ADA68() * 30.0f + 90.0f) * 0.001f, (func_150ADA68() * 103.0f + 103.0f) * 0.00001f, func_150ADA20() % 101U + 0x9B, func_150ADA20() % 101U + 0x64, func_150ADA20() % 56U + 0x46, hit.vertices, &base, 0, 1, arg1, arg2);
+}

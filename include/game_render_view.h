@@ -14,7 +14,9 @@ typedef struct GameRenderView {
     u8 unknown08[4];
     f32 field0C;
     f32 field10;
-    u8 unknown14[0x10];
+    u8 unknown14[8];
+    f32 unk_1C;
+    f32 unk_20;
     f32 top;
     f32 bottom;
     f32 left;

@@ -229,7 +229,7 @@ typedef struct Game90840Value {
     f32 field_18;
 } Game90840Value;
 
-s32 func_1505A630(f32, f32, s32);
+u16 func_1505A630(f32, f32, s32);
 extern Game90840Actor D_800CC2D0[];
 
 s16 func_15063390(Game90840Actor *arg0) {

@@ -12,7 +12,7 @@ order only.
 
 | Source | US range | Entries | Bytes | Selected | Local edges | Debug strong/mapped | ECTS strong/mapped | Range SHA-1 |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |
-| `src/game/game_1D2B10.c` | `0x1A5660:0x1A5F70` | 5 | 2,320 | 3 | 2 | 3/5 | 2/4 | `3b4df9ee049d575c4f0327aa092e5e7b00ca0aa9` |
+| `src/game/game_1D2B10.c` (first five members; [now extended](#merged-object-at-0x1a56600x1a6600)) | `0x1A5660:0x1A5F70` | 5 | 2,320 | 3 | 2 | 3/5 | 2/4 | `3b4df9ee049d575c4f0327aa092e5e7b00ca0aa9` |
 | `src/game/game_1D6570.c` | `0x1A90C0:0x1A99D0` | 6 | 2,320 | 3 | 0 | 6/6 | 4/4 | `5bbb2ff2f3da6e69e5e6ed0bfafe62ddca40e250` |
 | `src/game/game_11C2B0.c` | `0xEEE00:0xEF7B0` | 5 | 2,480 | 2 | 1 | 4/4 | 3/3 | `2365aa26fbbfe55c7248797c10b17cfa41f88ee2` |
 | `src/game/game_176A00.c` | `0x149550:0x149FD0` | 7 | 2,688 | 6 | 0 | 7/7 | 4/5 | `8ad2a6278c73542e4af79308c833dcab2159f12a` |
@@ -51,6 +51,44 @@ Local relationships independently connect members in four ranges:
 `func_151169B4`, which calls `func_15116BAC`; `func_150F6368` and
 `func_150F6394` call `func_150F631C`; `func_150FC614` calls opening
 `func_150FB8C0`; and `func_1514B364` calls `func_1514B034`.
+
+## Merged object at `0x1A5660:0x1A6600`
+
+The first review ended `game_1D2B10` at `0x1A5F70` and registered the next two
+ranges as separate units, `game_1D3420` (`0x1A5F70:0x1A6350`, `func_151A5F70`
+and `func_151A6068`) and `game_1D3800` (`0x1A6350:0x1A6600`, `func_151A6350`).
+Those two boundaries are wrong. The three ranges are one original object and are
+now one unit, `src/game/game_1D2B10.c`: 8 entries, 4,000 bytes, range SHA-1
+`126c10405b1c1023c7cb75691b7f198754d1bf98`.
+
+- **One literal pool crosses `0x1A5F70`.** The eight ROM words at
+  `0x800A8D80..0x800A8D9F` are each read by one instruction pair, and they lie in
+  the order the code reads them: `func_151A5660` loads the first six (`0x1A57E4`
+  to `0x1A5B80`) and `func_151A6068` the last two (`0x1A60B4` to `0x1A60C0`). No
+  other reference function reads them. The compiler aligns each object's `.rodata`
+  to 16 bytes, but the last two words start at `0x800A8D98`, which is only 8-byte
+  aligned. They cannot begin another object's pool, so they are the tail of the
+  pool that starts at `0x800A8D80`. The next pool, `game_1D3AB0`'s, starts on a
+  16-byte boundary at `0x800A8DA0`.
+- **`func_151A6350` compiles to the ROM bytes only after `func_151A6068`.** With
+  the project's compiler and flags, the same C body scores `CURRENT (2809)` as the
+  only function of its file and `CURRENT (0)` when the functions before it are in
+  the same file. The difference is the reloads of the vertex pointer at
+  `0x4C($sp)`: compiled alone, the second and fourth vertices reload it after
+  each store, and the ROM does not. IDO's code generator carries that state from
+  one function to the next within a file. No other form of the function tried so
+  far matches, so this is strong but indirect evidence that `func_151A6350`
+  followed `func_151A6068` in one file.
+- **Nothing in `.text` marks a boundary.** The words before `0x1A5F70` and
+  `0x1A6350` are the `jr $ra` and delay slot of the preceding function, with no
+  padding after them. Both functions end on a 16-byte boundary by themselves, so
+  this agrees with one object but does not prove it.
+
+The merged range has five owned data selections: the three below plus
+`func_151A5F70` -> `0x8008A988` and `func_151A6350` -> `0x80089E9C`. Its local
+edges are `func_151A5CAC` and `func_151A5CEC` -> `func_151A5D2C`, and
+`func_151A5F70` -> `func_151A6068` at `0x1A6038`. The end at `0x1A6600` is
+unchanged and still rests on the first review.
 
 ## Reconciled candidate at `0xADAF0:0xAE5B0`
 

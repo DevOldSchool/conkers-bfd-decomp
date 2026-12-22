@@ -10,8 +10,6 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_connected_controller_groups.md
  *
  * TODO: Implement these source-unit functions:
- * - func_151E89A0
- * - func_151EE184
  * - func_151EF000
  *
  * Unmatched members use generated GLOBAL_ASM placeholders below.
@@ -241,7 +239,6 @@ extern s8 D_8008FD8C;
 extern u16 D_8008FDBC;
 extern u16 D_8008FDC0;
 extern u8 D_800ABA90[][4];
-extern f32 D_800ABAD8;
 extern s32 D_800BE9AC;
 extern u8 D_800CC2D0[];
 extern s8 D_800E0BB0;
@@ -250,55 +247,58 @@ extern u8 D_D10[];
 extern u8 D_D14[];
 extern u8 D_D16[];
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_151E89A0 CURRENT (23535) */
 Game215960Command *func_151E89A0(Game215960Command *arg0, s32 arg1, s32 arg2) {
     s32 texture;
     s32 x;
     s32 y;
     s32 i;
-    Game215960Actor *actor;
-    Game215960Link *link;
-    s32 j;
-    s32 spacing;
+    Game215960Actor *player;
+    Game215960Link *owner;
     s32 score;
+    s32 spacing;
     s32 divisor;
-    s32 team;
-    s32 started;
-    s32 done;
     s32 digit;
+    s32 team;
     s32 left;
+    s32 width;
+    s32 row;
+    s32 mask;
     u8 near;
     u8 flags;
+    s8 started;
+    s8 done;
+    s32 top;
     u8 *color;
-    s32 resource;
-    f32 dx;
-    f32 dy;
-    f32 dz;
-    s32 size;
-    s32 row;
+    f32 posX;
+    f32 posY;
+    f32 posZ;
+    s32 kind;
     s32 column;
+    s32 line;
 
     flags = 0;
     D_8008FDBC &= ~0x10;
-    { Game215960Command *command = arg0++; command->w0 = 0xDE000000; command->w1 = (u32)D_80090028; }
-    { Game215960Command *command = arg0++; command->w1 = 0xFFFFF3F9; command->w0 = 0xFC12FE25; }
+    gSPDisplayList(arg0++, D_80090028);
+    gDPSetCombine(arg0++, 0x12FE25, 0xFFFFF3F9);
     if (D_80082FA0 == 0) {
         y = 0x320;
     } else {
         y = 0x198;
     }
     spacing = 0x124;
-    if (D_800E0BB0 > 0) {
-        spacing = 0x124 / D_800E0BB0;
-    }
+    // RULE-EXCEPTION: layout, the test and the division share a source line, so the assembler loads &D_800E0BCC before the 0x151E8A48 branch as the reference does; split over lines scores 120
+    if (D_800E0BB0 > 0) { spacing = 0x124 / D_800E0BB0; }
     D_800E0BCC = 0;
     near = 0;
     team = -1;
-    for (i = 0, actor = (Game215960Actor *)D_800CC2D0; i < D_8008FD8C; i++, actor++) {
-        link = actor->link;
-        if (actor->carrying != 0 || (link->flags & 0x20)) {
-            team = actor->team;
-            D_800E0BCC |= 1 << i;
+    for (i = 0; i < D_8008FD8C; i++) {
+        player = &((Game215960Actor *)D_800CC2D0)[i];
+        mask = 1 << i;
+        owner = player->link;
+        kind = owner->mode & 0x7F;
+        if (player->carrying != 0 || (owner->flags & 0x20)) {
+            team = player->team;
+            D_800E0BCC |= mask;
         }
         if (team != -1 && (D_8008FDC0 & 0x8000)) {
             if (team == 0) {
@@ -308,72 +308,68 @@ Game215960Command *func_151E89A0(Game215960Command *arg0, s32 arg1, s32 arg2) {
             }
             team = -1;
         }
-        if (actor->team == 1 && actor->holding != 0 && (D_8008FDC0 & 0x4000)) {
+        if (player->team == 1 && player->holding != 0 && (D_8008FDC0 & 0x4000)) {
             flags |= 4;
         }
-        if ((link->mode & 0x7F) == 0x25) {
-            func_15086CBC(func_15086D48(0x49), &dx, &dy, &dz);
-            dx -= actor->x;
-            dz -= actor->z;
-            dz = dx * dx + dz * dz;
-            if (dz < D_800ABAD8) {
-                near = 1;
+        if (kind == 0x25) {
+            s32 point = func_15086D48(0x49);
+
+            func_15086CBC(point, &posX, &posY, &posZ);
+            posX -= player->x;
+            posZ -= player->z;
+            // RULE-EXCEPTION: reuse, the squared distance is stored over the z delta (swc1 $ft3, 0x104($sp) in the delay slot at 0x151E8C08); a direct test scores 200
+            posZ = posX * posX + posZ * posZ;
+            if (posZ < 6250000.0f) {
                 D_8008FDBC |= 0x10;
+                near = 1;
             }
-            D_800E0BCC |= 1 << i;
+            D_800E0BCC |= mask;
         }
     }
-    texture = 0;
-    if ((D_800BE9AC & 0x1F) < 11) {
+    if ((D_800BE9AC & 0x1F) < 0xB) {
         D_800E0BCC = 0;
         near = 0;
         team = -1;
         flags = 0;
     }
+    texture = 0;
     if (D_8008FDC0 & 9) {
         texture = func_1510D0EC((s32)D_D14, NULL, 3, 0);
         if (texture != (s32)0x80000000) {
-            { Game215960Command *command = arg0++; command->w1 = texture; command->w0 = 0xFD180000; }
-            { Game215960Command *command = arg0++; command->w1 = 0x07094250; command->w0 = 0xF5180000; }
-            { Game215960Command *command = arg0++; command->w1 = 0; command->w0 = 0xE6000000; }
-            { Game215960Command *command = arg0++; command->w1 = 0x073FF000; command->w0 = 0xF3000000; }
-            { Game215960Command *command = arg0++; command->w1 = 0; command->w0 = 0xE7000000; }
-            { Game215960Command *command = arg0++; command->w0 = 0xF5181000; command->w1 = 0x00094250; }
-            { Game215960Command *command = arg0++; command->w0 = 0xF2000000; command->w1 = 0x0007C07C; }
-            { Game215960Command *command = arg0++; command->w0 = 0xEF002C3F; command->w1 = 0x00504244; }
+            gDPLoadTextureBlockS(arg0++, texture, G_IM_FMT_RGBA, G_IM_SIZ_32b, 32, 32, 0, G_TX_CLAMP, G_TX_CLAMP, 5, 5, G_TX_NOLOD, G_TX_NOLOD);
+            gDPSetOtherMode(arg0++, 0x2C3F, 0x504244);
         } else {
             texture = 0;
         }
     }
     if ((D_8008FDC0 & 8) && texture != 0) {
         x = spacing >> 1;
-        for (j = 0; j < D_800E0BB0; j++) {
+        for (i = 0; i < D_800E0BB0; i++) {
+            score = func_150859AC(i, 6);
             started = 0;
             done = 0;
-            score = func_150859AC(j, 6);
-            { Game215960Command *command = arg0++; command->w1 = 0; command->w0 = 0xE7000000; }
-            {
-                Game215960Command *command = arg0++;
-
-                command->w0 = 0xFB000000;
-                color = D_800ABA90[j];
-                command->w1 = (color[2] << 8) | (color[0] << 24) | (color[1] << 16) | (arg2 & 0xFF);
-            }
-            left = (x + 10) * 4;
-            arg0 = func_151E86E4(arg0, (x + 3) * 4, y, left, y + 0x1C, 0, 0x1C0, 0x200, 0x400, 0x400);
-            for (divisor = 10000; !done; divisor /= 10) {
+            gDPPipeSync(arg0++);
+            // RULE-EXCEPTION: index form, the byte offset (i << 2) keeps the colour address out of strength reduction (reference recomputes it at 0x151E8E7C) as in func_151E966C; D_800ABA90[i] and i * 4 both score 4829
+            color = (u8 *)D_800ABA90 + (i << 2);
+            gDPSetEnvColor(arg0++, color[0], color[1], color[2], arg2);
+            arg0 = func_151E86E4(arg0, (x + 3) << 2, y, (x + 10) << 2, y + 0x1C, 0, 0x1C0, 0x200, 0x400, 0x400);
+            left = (x + 10) << 2;
+            divisor = 10000;
+            do {
                 digit = score / divisor;
-                if (digit != 0 || started || divisor == 1) {
+                if (digit != 0 || started != 0 || divisor == 1) {
                     started = 1;
-                    arg0 = func_151E86E4(arg0, left, y, left + 0x14, y + 0x1C, 0, D_8009006C[digit & 3] << 5,
-                                         D_80090070[digit >> 2] << 5, 0x400, 0x400);
+                    column = D_8009006C[digit & 3] << 5;
+                    line = D_80090070[digit >> 2] << 5;
+                    arg0 = func_151E86E4(arg0, left, y, left + 0x14, y + 0x1C, 0, column, line, 0x400, 0x400);
                     left += 0x18;
                 }
-                score %= divisor;
+                score -= digit * divisor;
                 if (divisor == 1) {
                     done = 1;
                 }
-            }
+                divisor /= 10;
+            } while (done == 0);
             x += spacing;
         }
     }
@@ -382,25 +378,20 @@ Game215960Command *func_151E89A0(Game215960Command *arg0, s32 arg1, s32 arg2) {
     }
     if (near || team != -1) {
         if (D_8008FDC0 & 0x4000) {
-            resource = (s32)D_D16 + 1;
+            // RULE-EXCEPTION: reuse, i holds the resource address here and below (reference sw to the home of i, 0x148(sp), at 0x151E90C0/0x151E90CC and 0x151E9398/0x151E93AC); a separate local scores 3443
+            i = (s32)(D_D16 + 1);
         } else {
-            resource = (s32)D_D16;
+            i = (s32)D_D16;
         }
-        texture = func_1510D0EC(resource, NULL, 3, 0);
+        texture = func_1510D0EC(i, NULL, 3, 0);
         if (texture != (s32)0x80000000) {
-            { Game215960Command *command = arg0++; command->w0 = 0xFD500000; command->w1 = texture; }
-            { Game215960Command *command = arg0++; command->w0 = 0xF5500000; command->w1 = 0x07098260; }
-            { Game215960Command *command = arg0++; command->w1 = 0; command->w0 = 0xE6000000; }
-            { Game215960Command *command = arg0++; command->w1 = 0x073FF000; command->w0 = 0xF3000000; }
-            { Game215960Command *command = arg0++; command->w0 = 0xE7000000; command->w1 = 0; }
-            { Game215960Command *command = arg0++; command->w1 = 0x00098260; command->w0 = 0xF5400800; }
-            { Game215960Command *command = arg0++; command->w0 = 0xF2000000; command->w1 = 0x000FC0FC; }
-            { Game215960Command *command = arg0++; command->w1 = texture + 0x800; command->w0 = 0xFD100000; }
-            { Game215960Command *command = arg0++; command->w1 = 0; command->w0 = 0xE6000000; }
-            { Game215960Command *command = arg0++; command->w1 = 0x0603C000; command->w0 = 0xF0000000; }
-            { Game215960Command *command = arg0++; command->w0 = 0xEF00AC3F; command->w1 = 0x00504244; }
-            { Game215960Command *command = arg0++; command->w0 = 0xFB000000; command->w1 = (arg2 & 0xFF) | ~0xFF; }
-            if (near) {
+            gDPLoadTextureBlock_4bS(arg0++, texture, G_IM_FMT_CI, 64, 64, 0, G_TX_CLAMP, G_TX_CLAMP, 6, 6, G_TX_NOLOD, G_TX_NOLOD);
+            gDPSetTextureImage(arg0++, G_IM_FMT_RGBA, G_IM_SIZ_16b, 1, texture + 0x800);
+            gDPLoadSync(arg0++);
+            gDPLoadTLUTCmd(arg0++, 6, 15);
+            gDPSetOtherMode(arg0++, 0xAC3F, 0x504244);
+            gDPSetEnvColor(arg0++, 0xFF, 0xFF, 0xFF, arg2);
+            if (near != 0) {
                 arg0 = func_151E86E4(arg0, 0x238, 0xC, 0x268, 0x48, 0, 0x640, 0x660, 0x400, 0x400);
             }
             if (team != -1) {
@@ -409,47 +400,37 @@ Game215960Command *func_151E89A0(Game215960Command *arg0, s32 arg1, s32 arg2) {
                 } else {
                     row = 0;
                     if (D_8008FDC0 & 1) {
-                        column = 0x1A;
+                        // RULE-EXCEPTION: reuse, line is the texture row again as in the digit loop, both in $t0 (0x151E8F74 and 0x151E9324); a separate local scores 43 or more in every declaration position tried
+                        line = 0x1A;
                     } else {
-                        column = 0x26;
+                        line = 0x26;
                         row = 0xB;
                     }
-                    arg0 = func_151E86E4(arg0, 0x238, (row + 3) * 4, 0x268, (row + 14) * 4, 0, 0x640, column << 5, 0x400,
-                                         0x400);
+                    arg0 = func_151E86E4(arg0, 0x238, (row + 3) << 2, 0x268, (row + 0xE) << 2, 0, 0x640, line << 5, 0x400, 0x400);
                 }
             }
         }
     }
-    size = 0x20;
-    if (flags != 0) {
+    width = 0x20;
+    if (flags) {
         if (flags & 4) {
-            resource = (s32)D_D10 + 1;
-            size = 0x10;
+            i = (s32)(D_D10 + 1);
+            width = 0x10;
         } else {
-            resource = (s32)D_D10;
+            i = (s32)D_D10;
         }
-        texture = func_1510D0EC(resource, NULL, 3, 0);
+        texture = func_1510D0EC(i, NULL, 3, 0);
         if (texture != (s32)0x80000000) {
-            { Game215960Command *command = arg0++; command->w0 = 0xE7000000; command->w1 = 0; }
-            { Game215960Command *command = arg0++; command->w1 = texture; command->w0 = 0xFD180000; }
-            { Game215960Command *command = arg0++; command->w1 = 0x07094250; command->w0 = 0xF5180000; }
-            { Game215960Command *command = arg0++; command->w1 = 0; command->w0 = 0xE6000000; }
-            {
-                Game215960Command *command = arg0++;
-
-                command->w0 = 0xF3000000;
-                command->w1 = ((MIN((size << 5) - 1, 0x7FF) & 0xFFF) << 12) | 0x07000000;
-            }
-            { Game215960Command *command = arg0++; command->w1 = 0; command->w0 = 0xE7000000; }
-            { Game215960Command *command = arg0++; command->w1 = 0x00094250; command->w0 = ((((size * 2 + 7) >> 3) & 0x1FF) << 9) | 0xF5180000; }
-            { Game215960Command *command = arg0++; command->w0 = 0xF2000000; command->w1 = ((((size - 1) * 4) & 0xFFF) << 12) | 0x7C; }
-            { Game215960Command *command = arg0++; command->w0 = 0xEF000C3F; command->w1 = 0x00504244; }
-            { Game215960Command *command = arg0++; command->w1 = 0xFFFFFFFF; command->w0 = 0xFB000000; }
+            gDPPipeSync(arg0++);
+            gDPLoadTextureBlockS(arg0++, texture, G_IM_FMT_RGBA, G_IM_SIZ_32b, width, 32, 0, G_TX_CLAMP, G_TX_CLAMP, 5, 5, G_TX_NOLOD, G_TX_NOLOD);
+            gDPSetOtherMode(arg0++, 0xC3F, 0x504244);
+            gDPSetEnvColor(arg0++, 0xFF, 0xFF, 0xFF, 0xFF);
+            top = y - 0x10;
             if (flags & 1) {
-                arg0 = func_151E86E4(arg0, 0xA0, y - 0x10, 0xE0, y - 0x10 + 0x40, 0, 0, 0x200, 0x400, 0x400);
+                arg0 = func_151E86E4(arg0, 0xA0, top, 0xE0, top + 0x40, 0, 0, 0x200, 0x400, 0x400);
             }
             if (flags & 2) {
-                arg0 = func_151E86E4(arg0, 0x3B0, y - 0x10, 0x3F0, y - 0x10 + 0x40, 0, 0x200, 0x200, 0x400, 0x400);
+                arg0 = func_151E86E4(arg0, 0x3B0, top, 0x3F0, top + 0x40, 0, 0x200, 0x200, 0x400, 0x400);
             }
             if (flags & 4) {
                 arg0 = func_151E86E4(arg0, 0x250, 0xC, 0x280, 0x48, 0, 0, 0x200, 0x400, 0x400);
@@ -461,8 +442,6 @@ Game215960Command *func_151E89A0(Game215960Command *arg0, s32 arg1, s32 arg2) {
     }
     return arg0;
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_151E89A0 */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_215960/func_151E89A0.s")
 s32 func_150859AC(s16, s16);
 s32 func_1510D0EC(s32, s32 *, s32, s32);
 Game215960Command *func_151E86E4(Game215960Command *, s32, s32, s32, s32, s32, s32, s32, s32, s32);
@@ -975,9 +954,6 @@ extern s16 D_800C3C9E;
 extern Game215960View *D_800BE628;
 extern u8 D_800E0C38[];
 extern s16 D_800E0C30;
-extern f32 D_800ABADC;
-extern f32 D_800ABAE0;
-extern f32 D_800ABAE4;
 
 Game215960Command *func_151EB06C(Game215960Command *arg0) {
     s32 timer;
@@ -1102,7 +1078,7 @@ Game215960Command *func_151EB06C(Game215960Command *arg0) {
         { Game215960Command *command = arg0++; command->w0 = 0xD9FFFFFF; command->w1 = 0x220404; }
         gDPSetEnvColor(arg0++, 255, 255, 255, 255);
         arg0 = func_150900F0(arg0, 1);
-        func_151EF954(D_800E0C38, -(D_800BE628->width * 0.5f), D_800BE628->width * 0.5f, -(D_800BE628->height * 0.5f), D_800BE628->height * 0.5f, 1.0f, D_800ABADC, 1.0f);
+        func_151EF954(D_800E0C38, -(D_800BE628->width * 0.5f), D_800BE628->width * 0.5f, -(D_800BE628->height * 0.5f), D_800BE628->height * 0.5f, 1.0f, 20000.0f, 1.0f);
         D_800E0C30 = D_8008FDCC;
         if (D_80090058 != 0 && showValue != 0) {
             s32 power;
@@ -1113,10 +1089,10 @@ Game215960Command *func_151EB06C(Game215960Command *arg0) {
                 power *= 10;
                 offset -= 0x10;
             }
-            arg0 = (Game215960Command *)func_151EDBDC((Gfx *)arg0, D_80090058, offset + -10.0f, -83.0f, D_800ABAE0);
+            arg0 = (Game215960Command *)func_151EDBDC((Gfx *)arg0, D_80090058, offset + -10.0f, -83.0f, 0.26999998f);
         }
         if (D_8009005C != NULL && showTimer != 0) {
-            arg0 = (Game215960Command *)func_151EDBDC((Gfx *)arg0, D_8009005C, 70.0f, 80.0f, D_800ABAE4);
+            arg0 = (Game215960Command *)func_151EDBDC((Gfx *)arg0, D_8009005C, 70.0f, 80.0f, 0.3f);
         }
         { Game215960Command *command = arg0++; command->w0 = 0xDE000000; command->w1 = (u32)D_80090028; }
         gDPSetOtherMode(arg0++, 0x2C3F, 0x504244);
@@ -1224,7 +1200,6 @@ extern u8 D_800917F8[];
 extern u8 D_800917EC[];
 extern u8 D_89C[];
 extern u8 D_85D[];
-extern f32 D_800ABAE8;
 
 Game215960Command *func_151EBB50(Game215960Command *arg0) {
     s32 alpha;
@@ -1287,7 +1262,7 @@ Game215960Command *func_151EBB50(Game215960Command *arg0) {
         func_15042D94(0x94, 0x9D, 1, ((u8 **)D_800E0BD8)[0x204 / 4]);
         func_15042D94(0x94, 0xAA, 1, ((u8 **)D_800E0BD8)[0x208 / 4]);
         func_15042D94(0x94, 0xBC, 1, ((u8 **)D_800E0BD8)[0x20C / 4]);
-        func_150432BC(D_800ABAE8);
+        func_150432BC(0.9f);
         func_15042D94(0x94, 0x2D, 1, ((u8 **)D_800E0BD8)[0x210 / 4]);
         func_15042D94(0x94, 0x37, 1, ((u8 **)D_800E0BD8)[0x214 / 4]);
         func_15042D94(0x94, 0x41, 1, ((u8 **)D_800E0BD8)[0x218 / 4]);
@@ -2028,7 +2003,7 @@ s32 func_1502B6BC(u32 *, s32, s32 *, s32, ...);
 s32 func_1510CE60(s32, s32, u32, s32, void *);
 Game215960Resource *D_80090138 = NULL;
 s32 D_8009013C = 0;
-extern Game215960ResourceState *D_800E0C7C;
+extern u8 *D_800E0C7C;
 extern s8 D_800E0C80;
 extern s8 D_800E0C81;
 extern s8 D_800E0C82;
@@ -2048,9 +2023,9 @@ void func_151EDF4C(void) {
     Game215960Command *command;
     s32 opcode;
     D_80090138 = 0;
-    D_800E0C7C = (Game215960ResourceState *)func_10003C40(0x1A8, 1, 0, 0);
+    D_800E0C7C = (u8 *)func_10003C40(0x1A8, 1, 0, 0);
     if (D_800E0C7C != 0) {
-        D_80090138 = D_800E0C7C->resources;
+        D_80090138 = ((Game215960ResourceState *)D_800E0C7C)->resources;
         for (resourceId = 0x1C5, index = 0; resourceId != 0x1E3; resourceId++, index++) {
             resource = (Game215960ResourceHeader *)func_1502B6BC(0, 1, 0, 2, 9, resourceId);
             D_80090138[index].allocation = resource;
@@ -2095,8 +2070,8 @@ void func_151EDF4C(void) {
         D_800E0C81 = 0;
         D_800E0C82 = 0;
         D_800E0C83 = 0;
-        D_800E0C7C->text[0][0] = 0;
-        D_800E0C7C->text[1][0] = 0;
+        D_800E0C7C[0] = 0;
+        D_800E0C7C[0x20] = 0;
         D_800E0C84 = 0;
     }
 }
@@ -2124,35 +2099,35 @@ void func_150A7D00(void *, f32, f32, f32);
 s32 func_1507BB28(s32, s32);
 void *func_15083E90(u8);
 extern u8 D_800ABAD4[];
-extern f32 D_800ABB04, D_800ABB08;
 extern u16 D_800BE748;
 extern s32 D_800BE9AC;
 extern s8 D_800C3E78;
 extern Game215960EntryActor *D_800D154C;
 extern s32 D_800E9D00;
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_151EE184 CURRENT (7405) */
-Game215960Command *func_151EE184(Game215960Command *gfx) {
-    s32 key;
-    s32 sound;
+Game215960Command *func_151EE184(Game215960Command *arg0) {
     s32 changed;
-    s32 columns;
-    s32 index;
+    s32 sound;
     s32 i;
-    s32 matrix;
+    u8 *text;
+    s32 selected;
     s32 j;
+    s32 matrix;
+    u8 *word;
     u32 mask;
-    u16 perspective;
-    s32 x;
-    s32 type;
-    s32 found;
+    u16 perspNorm;
+    u8 columns;
+    s32 index;
+    s32 animation;
+    u8 letter;
     s32 width;
     s32 height;
-    s32 depth;
+    s32 descent;
+    Game215960EntryActor *actor;
 
     sound = 0;
     if (D_80090138 == NULL) {
-        return gfx;
+        return arg0;
     }
     changed = 0;
     if (D_8008FDD4->buttons & 1) {
@@ -2161,10 +2136,10 @@ Game215960Command *func_151EE184(Game215960Command *gfx) {
     }
     if (D_8008FDD4->buttons & 2) {
         D_800E0C81++;
-        changed = 1;
         if (D_800E0C81 == 4 && D_800E0C80 >= 5) {
             D_800E0C80 = 4;
         }
+        changed = 1;
     }
     if (D_800E0C81 < 0) {
         D_800E0C81 = 5;
@@ -2182,11 +2157,10 @@ Game215960Command *func_151EE184(Game215960Command *gfx) {
     }
     if (D_800E0C81 == 4) {
         columns = 5;
+    } else if (D_800E0C81 == 5) {
+        columns = 1;
     } else {
         columns = 6;
-        if (D_800E0C81 == 5) {
-            columns = 1;
-        }
     }
     if (D_800E0C80 < 0) {
         D_800E0C80 = columns - 1;
@@ -2197,9 +2171,9 @@ Game215960Command *func_151EE184(Game215960Command *gfx) {
     if (changed) {
         func_10010F30(0x62D, 0x4650, 0x40, 0, 0);
     }
-    index = D_800E0C81 * 6 + D_800E0C80;
+    selected = D_800E0C81 * 6 + D_800E0C80;
     if (D_800E0C81 == 5) {
-        index--;
+        selected--;
     }
     matrix = func_10003C40(0x80, 4, 2, 0);
     if (D_800BE748 & 0x8000) {
@@ -2213,49 +2187,48 @@ Game215960Command *func_151EE184(Game215960Command *gfx) {
     if (D_800E0C82 >= 13) {
         D_800E0C82 = 12;
     }
-    key = index + 0x41;
     if (D_8008FDD4->buttons & 0x10) {
+        // RULE-EXCEPTION: reuse, i holds the typed letter, the scan indices and the caret x in $s4 (0x151EE3D8, 0x151EE484, 0x151EEB44); a separate x takes $s0 (score 485) and a separate letter takes $s1 (score 730), both with frame 0xD0
+        i = selected + 'A';
         func_10010F30(0x500, 0x7D00, 0x40, 0, 0);
         if (D_800E0C81 == 5) {
-            key = ' ';
+            i = ' ';
         } else if (D_800E0C81 == 4) {
             if (D_800E0C80 == 0) {
                 if (D_800E0C83 > 0) {
                     D_800E0C83--;
                 }
-                key = 0;
-                D_800E0C7C->text[0][D_800E0C83] = 0;
+                D_800E0C7C[D_800E0C83] = 0;
+                i = 0;
             } else if (D_800E0C80 == 1) {
-                key = '.';
+                i = '.';
             } else if (D_800E0C80 == 4) {
+                /* Strings 0x90..0xA2 hold one letter column each; a code's bit stays set while its letters match. */
                 mask = 0xFFC3FFFE;
-
-
-
                 for (i = 0x90; i < 0xA3; i++) {
-                    u8 *code = ((u8 **)D_800E0BD8)[i];
-                    u32 c = (i - 0x90 < D_800E0C83) ? D_800E0C7C->text[0][i - 0x90] : ' ';
-
-                    j = 0;
-                next_bit:
-                    if (c != code[j]) {
-                        mask &= ~(1 << j);
+                    text = ((u8 **)D_800E0BD8)[i];
+                    index = i - 0x90;
+                    if (index < D_800E0C83) {
+                        letter = D_800E0C7C[index];
+                    } else {
+                        letter = ' ';
                     }
-                    j++;
-                    if (j < 32) {
-                        goto next_bit;
+                    for (j = 0; j < 32; j++) {
+                        if (letter != text[j]) {
+                            mask &= ~(1 << j);
+                        }
                     }
-
                 }
-                found = -1;
+                // RULE-EXCEPTION: reuse, j holds the compared index and then the found bit in $a2 (0x151EE4D4, 0x151EE4F4); with a separate local the loop at 0x151EE4BC is unrolled four times (score 5750)
+                j = -1;
                 for (i = 0; i < 33; i++) {
                     if (mask & 1) {
-                        found = i;
+                        j = i;
                     }
                     mask >>= 1;
                 }
-                if (found >= 0) {
-                    s32 bit = 1 << found;
+                if (j >= 0) {
+                    s32 bit = 1 << j;
 
                     D_800E9D00 |= bit;
                     if (bit == 0x400) {
@@ -2263,41 +2236,42 @@ Game215960Command *func_151EE184(Game215960Command *gfx) {
                     } else if (bit == 0x800) {
                         D_800E9D00 &= ~0x400;
                     }
-                    type = 0x10;
+                    animation = 0x10;
                     sound = (func_150ADA20() & 1) + 0xC3;
                 } else {
-                    type = 0x11;
+                    animation = 0x11;
+                    /* Compare each typed word with strings 0xA3..0xC7. */
                     for (i = 0xA3; i < 0xC8 && sound == 0; i++) {
-                        u8 *text = D_800E0C7C->text[0];
-                        u8 *word;
-
+                        text = D_800E0C7C;
                         while (text != NULL && (word = ((u8 **)D_800E0BD8)[i]) != NULL) {
-                            s32 c = *text;
-
-                            for (j = 0; word[j] == c && c != 0 && word[j] != 0; j++) {
-                                c = *++text;
+                            j = 0;
+                            while (word[j] == *text && *text != 0 && word[j] != 0) {
+                                text++;
+                                j++;
                             }
-                            if (word[j] == 0 && (c == ' ' || c == 0)) {
+                            if (word[j] == 0 && (*text == ' ' || *text == 0)) {
                                 text = NULL;
                                 sound = (func_150ADA20() & 1) + 0xC1;
-                            } else if (c == ' ') {
+                            } else if (*text == ' ') {
                                 text++;
                             } else {
-                                while (*text != 0 && *text != ' ') {
+                                while (*text && *text != ' ') {
                                     text++;
                                 }
-                                if (*text == 0) {
+                                if (!*text) {
                                     text = NULL;
                                 }
-
                             }
                         }
                     }
                     if (sound == 0) {
                         sound = (func_150ADA20() & 1) + 0xC5;
-                        for (i = 0; D_800E0C7C->text[1][i] != 0 && D_800E0C7C->text[0][i] != 0 && D_800E0C7C->text[1][i] == D_800E0C7C->text[0][i]; i++) {
+                        /* The previous entry is kept 0x20 bytes after the current one. */
+                        i = 0;
+                        while (D_800E0C7C[i + 0x20] && D_800E0C7C[i] && D_800E0C7C[i + 0x20] == D_800E0C7C[i]) {
+                            i++;
                         }
-                        if (D_800E0C7C->text[1][i] == 0 && D_800E0C7C->text[0][i] == 0) {
+                        if (!D_800E0C7C[i + 0x20] && !D_800E0C7C[i]) {
                             D_800E0C84++;
                             if (D_800E0C84 == 1) {
                                 sound = 0xC7;
@@ -2309,76 +2283,71 @@ Game215960Command *func_151EE184(Game215960Command *gfx) {
                         D_800E0C84 = 0;
                     }
                 }
-                for (i = 0; D_800E0C7C->text[0][i] != 0; i++) {
-                    D_800E0C7C->text[1][i] = D_800E0C7C->text[0][i];
+                for (i = 0; D_800E0C7C[i]; i++) {
+                    D_800E0C7C[i + 0x20] = D_800E0C7C[i];
                 }
-                D_800E0C7C->text[1][i] = 0;
-                key = 0;
+                D_800E0C7C[i + 0x20] = 0;
+                i = 0;
                 if (sound != 0) {
                     func_1001263C(sound, 0x7D00, 0x40);
                 }
-                {
-                    Game215960EntryActor *actor = func_15083E90(9);
-
-                    if (actor != NULL) {
-                        actor->unk_232 = type;
-                        D_800D154C = actor;
-                        D_800C3E78 = ((u8 *)actor - D_800CC2D0) / 0x32C;
-                        actor->unk_218 = func_1507BB28(0, actor->unk_232);
-                        actor->unk_21C = 0;
-                    }
+                actor = func_15083E90(9);
+                if (actor != NULL) {
+                    actor->unk_232 = animation;
+                    D_800D154C = actor;
+                    D_800C3E78 = ((u8 *)D_800D154C - D_800CC2D0) / 0x32C;
+                    actor->unk_218 = func_1507BB28(0, actor->unk_232);
+                    actor->unk_21C = 0;
                 }
                 D_800E0C83 = 0;
-                D_800E0C7C->text[0][D_800E0C83] = 0;
+                D_800E0C7C[D_800E0C83] = 0;
             } else {
-                key -= 2;
+                i -= 2;
             }
         }
-        if (key > 0) {
-            D_800E0C7C->text[0][D_800E0C83] = key;
-            if (D_800E0C83 < 0x13) {
+        if (i > 0) {
+            D_800E0C7C[D_800E0C83] = i;
+            if (D_800E0C83 < 19) {
                 D_800E0C83++;
             }
-            D_800E0C7C->text[0][D_800E0C83] = 0;
+            D_800E0C7C[D_800E0C83] = 0;
         }
     }
-    func_15043E68(matrix, -30.0f, -10.0f, 0.0f, -115.0f, 10.0f, D_800ABB04);
+    func_15043E68(matrix, -30.0f, -10.0f, 0.0f, -115.0f, 10.0f, -530.0f);
     func_150A7D00((void *)(matrix + 0x40), 0.0f, 0.0f, -(f32)D_800E0C82);
-    func_15048134(D_800E0C38, &perspective, 50.0f, 60.6f, 53.0f, D_800ABB08, 1.0f);
-    { Game215960Command *command = gfx++; command->w0 = 0xDB0E0000; command->w1 = perspective; }
-    { Game215960Command *command = gfx++; command->w0 = 0xDA380007; command->w1 = (u32)D_800E0C38; }
-    { Game215960Command *command = gfx++; command->w0 = 0xD9000000; command->w1 = 0; }
-    { Game215960Command *command = gfx++; command->w0 = 0xD9FFFFFF; command->w1 = 0x200404; }
-    { Game215960Command *command = gfx++; command->w0 = 0xDA380003; command->w1 = matrix; }
+    func_15048134(D_800E0C38, &perspNorm, 50.0f, 60.6f, 53.0f, 20000.0f, 1.0f);
+    gSPPerspNormalize(arg0++, perspNorm);
+    gSPMatrix(arg0++, D_800E0C38, G_MTX_PROJECTION | G_MTX_LOAD | G_MTX_NOPUSH);
+    gSPClearGeometryMode(arg0++, 0xFFFFFFFF);
+    gSPSetGeometryMode(arg0++, G_SHADE | G_CULL_BACK | G_SHADING_SMOOTH);
+    gSPMatrix(arg0++, matrix, G_MTX_MODELVIEW | G_MTX_LOAD | G_MTX_NOPUSH);
     for (i = 0; i < 30; i++) {
-        { Game215960Command *command = gfx++; command->w0 = 0xE7000000; command->w1 = 0; }
-        if (i == index) {
-            { Game215960Command *command = gfx++; command->w0 = 0xFB000000; command->w1 = _SHIFTL(0xFF, 24, 8) | _SHIFTL(0, 16, 8) | _SHIFTL(0xFF, 8, 8) | _SHIFTL(D_800E0A95, 0, 8); }
-            { Game215960Command *command = gfx++; command->w0 = 0xDA380001; command->w1 = matrix + 0x40; }
+        gDPPipeSync(arg0++);
+        if (i == selected) {
+            gDPSetEnvColor(arg0++, 0xFF, 0, 0xFF, D_800E0A95);
+            gSPMatrix(arg0++, matrix + 0x40, G_MTX_MODELVIEW | G_MTX_MUL | G_MTX_NOPUSH);
         } else {
-            { Game215960Command *command = gfx++; command->w0 = 0xFB000000; command->w1 = _SHIFTL(0xFF, 24, 8) | _SHIFTL(0xFF, 16, 8) | _SHIFTL(0xFF, 8, 8) | _SHIFTL(D_800E0A95, 0, 8); }
+            gDPSetEnvColor(arg0++, 0xFF, 0xFF, 0xFF, D_800E0A95);
         }
-        { Game215960Command *command = gfx++; command->w0 = 0xDE000000; command->w1 = (u32)D_80090138[i].commands; }
-        if (i == index) {
-            { Game215960Command *command = gfx++; command->w0 = 0xDA380003; command->w1 = matrix; }
+        gSPDisplayList(arg0++, D_80090138[i].commands);
+        if (i == selected) {
+            gSPMatrix(arg0++, matrix, G_MTX_MODELVIEW | G_MTX_LOAD | G_MTX_NOPUSH);
         }
     }
     func_1504332C(0xFF, 0xB1, 0x1E, D_800E0A95);
-    func_150428D4(D_800E0C7C, &width, &height, &depth);
-    x = 0x4B - (width >> 1);
-    if (x < 10) {
-        x = 10;
+    func_150428D4(D_800E0C7C, &width, &height, &descent);
+    i = 0x4B - (width >> 1);
+    if (i < 10) {
+        i = 10;
     }
-    func_15042D94(x, 0xB4, 0x80, D_800E0C7C->text[0]);
+    func_15042D94(i, 0xB4, 0x80, D_800E0C7C);
     if ((D_800BE9AC & 0x1F) >= 10) {
-        width = x + width + 2;
+        width = i + width + 2;
         func_1504332C(0xFF, 0xFF, 0xFF, 0xFF);
         func_15042D94(width, 0xB4, 0x80, D_800ABAD4);
     }
-    return gfx;
+    return arg0;
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_151EE184 */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_215960/func_151EE184.s")
 u32 func_1502B7F0(s32 *, s32, ...);
 extern u8 D_7FB[], D_887[];
 extern u8 D_800E0A94;

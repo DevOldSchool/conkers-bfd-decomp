@@ -58,7 +58,8 @@ extern f32 D_800AA8DC;
 extern s32 D_800BE9F0;
 extern Game1EBD00Settings *D_800D2E4C;
 
-s32 func_151BE850(Vec3f *arg0, f32 arg1, u8 arg2, u8 arg3, u8 arg4) {
+/* The three ROM callers pass seven arguments (0x15013D38, 0x1502460C, 0x150265CC); arg5 and arg6 are never read. */
+s32 func_151BE850(Vec3f *arg0, f32 arg1, u8 arg2, u8 arg3, u8 arg4, s32 arg5, s32 arg6) {
     s32 result;
     s32 surface;
 

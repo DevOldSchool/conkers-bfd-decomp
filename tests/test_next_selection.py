@@ -205,7 +205,8 @@ class NextSelectionTests(unittest.TestCase):
 
 
 class ReadySelectionShellTests(unittest.TestCase):
-    def run_ready(self, *options: str, selection_status: int = 0, prerequisite_status: int = 0):
+    def run_ready(self, *options: str, selection_status: int = 0, prerequisite_status: int = 0,
+                  selection: str = r"work-item: func_b\nallowed-edit: src/game/b.c\n"):
         # Execute the real dispatcher and preparation function with fake toolchain
         # boundaries; no ROM, Docker, or compiler is needed for argument/gate tests.
         script = (ROOT / "scripts/conker.sh").read_text(encoding="utf-8")
@@ -223,13 +224,13 @@ python3() {
     if [[ "$1" == /fixture/scripts/matching_prerequisites.py ]]; then return "$prerequisite_status"; fi
     if [[ "${2:-}" == next ]]; then
         if [[ "$selection_status" != 0 ]]; then return "$selection_status"; fi
-        printf 'work-item: func_b\\nallowed-edit: src/game/b.c\\n'
+        printf "$selection"
     fi
 }
 ensure_warm_container() { printf 'prewarm\\n' >&2; }
 run_host_mips_to_c() { printf 'starter:' >&2; printf ' <%s>' "$@" >&2; printf '\\n' >&2; }
 '''
-        harness += f"selection_status={selection_status}\nprerequisite_status={prerequisite_status}\n" + prepare + 'case next in\n' + dispatch + 'esac\n'
+        harness += f"selection_status={selection_status}\nprerequisite_status={prerequisite_status}\nselection='{selection}'\n" + prepare + 'case next in\n' + dispatch + 'esac\n'
         return subprocess.run(["bash", "-c", harness, "test", "--ready", *options],
                               text=True, capture_output=True, check=False)
 
@@ -285,6 +286,17 @@ run_host_mips_to_c() { printf 'starter:' >&2; printf ' <%s>' "$@" >&2; printf '\
                 self.assertNotIn("setup-check", result.stderr)
                 self.assertNotIn("prewarm", result.stderr)
                 self.assertNotIn("starter:", result.stderr)
+
+    def test_ready_reports_an_empty_queue_and_rejects_other_output(self) -> None:
+        message = "No unclaimed raw-ASM functions are registered yet."
+        self.assertIn(f'print("{message}")', (ROOT / "scripts/project_state.py").read_text(encoding="utf-8"))
+        result = self.run_ready(selection=message + r"\n")
+        self.assertEqual((0, message + "\n"), (result.returncode, result.stdout))
+        for text in ("siblings.py", "setup-check", "prewarm", "starter:"):
+            self.assertNotIn(text, result.stderr)
+        result = self.run_ready(selection=r"unexpected\n")
+        self.assertEqual((1, ""), (result.returncode, result.stdout))
+        self.assertIn("did not emit a work-item", result.stderr)
 
 
 if __name__ == "__main__":
