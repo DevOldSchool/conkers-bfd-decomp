@@ -8,9 +8,9 @@
  * Original object compiled with a raised -Olimit. The limit that matters here is
  * as1's, not uopt's: uopt optimises both large functions at the default limit and
  * prints no warning, but as1 stops filling delay slots across blocks in a function
- * over its own, lower default. The ROM's func_1502460C has those fills. as1 emits
- * them from a limit between 520 and 530 for it, and between 630 and 640 for
- * func_150265CC. Approved 2026-12-22; evidence in the boundary document above.
+ * over its own, lower default. The ROM has those fills in both functions. as1 emits
+ * them from -Olimit 521 for func_1502460C and from 613 for func_150265CC.
+ * Approved 2026-12-22; evidence in the boundary document above.
  */
 /* CONKER_COMPILE_WITH: -Olimit 2000 */
 
@@ -390,18 +390,6 @@ typedef struct Game50D80CommandFields {
     s8 variant;
     s16 value;
 } Game50D80CommandFields;
-
-typedef struct Game50D80Colors {
-    u8 rgb[3][3];
-} Game50D80Colors;
-
-typedef struct Game50D80Colors2 {
-    u8 rgb[2][3];
-} Game50D80Colors2;
-
-typedef struct Game50D80Ids {
-    s32 ids[4];
-} Game50D80Ids;
 
 typedef struct Game50D80Message {
     u8 pad0[4];

@@ -1173,16 +1173,18 @@ never produces. It is never a matching tactic for an ordinary residual.
 A unit may likewise carry one `/* CONKER_COMPILE_WITH: -Olimit <N> */` directive
 (1001 to 10000). IDO's `uopt` leaves a function over its default threshold of
 1000 unoptimised and warns; when the ROM code of such a function is optimised,
-the original object was built with a raised limit. The flag changes nothing for
-functions under the default, so the unit's other matched functions must stay
-byte-identical (`./conker probe --unit`). It needs the same maintainer approval
-and boundary-document evidence: the `uopt` warning at the default limit and the
-optimised reference code.
+the original object was built with a raised limit. `uopt` output does not change
+for functions under its default, but `as1` has a lower default (below), so the
+flag can also change a function that `uopt` already optimises. The unit's other
+matched functions must stay byte-identical (`./conker probe --unit`). It needs
+the same maintainer approval and boundary-document evidence: the `uopt` warning
+at the default limit and the optimised reference code.
 
-`as1` applies `-Olimit` too, with its own lower default: without the flag it
-behaves as it does with 300 to 520. In a function over that limit it stops
-filling delay slots across blocks and prints no warning, although `uopt` has
-optimised the function. The evidence is then of another class: `uopt` and `ugen`
+`as1` applies `-Olimit` too, with its own lower default of about 500: generated
+test functions that need a limit of 500 or less are filled without the flag, and
+one that needs 502 is not. In a function over that limit `as1` stops filling
+delay slots across blocks and prints no warning, although `uopt` has optimised
+the function. The evidence is then of another class: `uopt` and `ugen`
 output that is identical with and without the flag, an `as1` object that changes
 at a measured limit, and reference code that has the cross-block fills. Suspect it
 when a large function's draft has the right frame and registers but plain

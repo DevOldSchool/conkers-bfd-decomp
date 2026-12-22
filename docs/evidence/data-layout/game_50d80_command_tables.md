@@ -22,7 +22,7 @@ The two cutscene command functions, `func_1502460C` and `func_150265CC`, are the
 | `0x80096C68` | 40 | `func_150265CC` | ten float words: 0.00071, 0.006125 (three), -10000.0, 0.020000001, 0.09, 0.00043999997, 0.00087999995, 0.001 |
 | `0x80096C90` | 92 | `func_150265CC` | 23 targets: id `0x5F`, `mode` 0 to 22 |
 | `0x80096CEC` | 148 | `func_150265CC` | 37 targets: id `0x5F` mode 2, actor `id` `0x74` to `0x98` |
-| `0x80096D80` | 84 | `func_150265CC` | 21 float words, 0.01 to 0.1 |
+| `0x80096D80` | 84 | `func_150265CC` | 21 float words: 0.01, 0.35, 4.7000003, 24.800001, 0.26700002, 0.24300002, -2.0410001, 151.5, 15.1, 25.2, 0.388, 0.24300002, -1.0200001, 2.9, 0.577, 20.2, 0.7111111, 0.1, 0.05, 0.1 (two) |
 
 The C reproduces all 237 words in the unit's `.rodata`, and each address above is reached by the function named
 there. `config/game/us-rodata.ld` maps the section at `0x80096A20` as informational data and asserts the exact
