@@ -5423,17 +5423,22 @@
       "symbol": "func_150A7CB0"
     },
     {
-      "deferred": {
-        "candidate_preserved": true,
-        "current_score": 145,
-        "reason": "identity leaf: ref keeps source store order but fills mtc1 hazard and jr slot with f4; -g3 forms 145 (nop, f0), dropping -g3 1110 (swc1 sunk) in round9",
-        "recorded_revision": "working-tree"
+      "original_asm": {
+        "reason": "Provisional, maintainer decision 2026-12-22, no accepted marker, to be rechecked: translation matrix holds literal 1.0 in $f4 for four stores through $a0 while $f0, $f2 and $f12-$f18 stay free.",
+        "recorded_revision": "working-tree",
+        "reference": "docs/evidence/boundaries/game/families/game_float_leaf_function_review.md"
       },
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "assembly_sha256": "f3a2fcfcfe279f2b6ac6029328530a6ba2468b767099878936130ad435c838d1",
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "span_sha256": "a0acd238bcbd6bedcd98c66c0eeb58fe64efddb28dd7aa1b179fecdc5dcc4e96",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 80,
-          "state": "raw_asm",
+          "state": "original_asm",
           "symbol": "func_150A7DA0",
           "vram": "0x150A7DA0"
         }
@@ -89370,17 +89375,22 @@
       "symbol": "func_150BAFEC"
     },
     {
-      "deferred": {
-        "candidate_preserved": true,
-        "current_score": 660,
-        "reason": "CURRENT (660) direct dot expression: raw alternates lhs/rhs loads, multiplies first and second before loading third rhs, accumulates in f0 and places final add in jr delay; candidate loads second rhs early, schedules third rhs/product before first add, uses other FP registers and final add before jr; prior named in-place component candidate scored 690, explicit interleaving introduced a frame",
-        "recorded_revision": "working-tree"
+      "original_asm": {
+        "reason": "Provisional, maintainer decision 2026-12-22, no accepted marker, to be rechecked: dot product uses in-place mul.s on $f4 and $f8 with $f12-$f18 never named.",
+        "recorded_revision": "working-tree",
+        "reference": "docs/evidence/boundaries/game/families/game_float_leaf_function_review.md"
       },
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "assembly_sha256": "5053d7b8ad430a775aa416e2fb9b99621879cfe38263abe607050e51da23b846",
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "span_sha256": "18af42aa72b328fb47cde06f3300d85cfcb2ef52dc9ec373654749aabda02158",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 48,
-          "state": "raw_asm",
+          "state": "original_asm",
           "symbol": "func_150AD900",
           "vram": "0x150AD900"
         }
@@ -89389,17 +89399,22 @@
       "symbol": "func_150AD900"
     },
     {
-      "deferred": {
-        "candidate_preserved": true,
-        "current_score": 320,
-        "reason": "CURRENT (320): raw squares input components in f0/f2/f4, accumulates in f0 and schedules sqrt.s in jr delay; candidate uses f2/f12/f14 inputs and emits sqrt.s before return with four missing/extra alignment rows; named running sum with delayed third load compiled identically; prior in-place squares/interleaving regressed to 460",
-        "recorded_revision": "working-tree"
+      "original_asm": {
+        "reason": "Provisional, maintainer decision 2026-12-22, no accepted marker, to be rechecked: vector length uses an in-place mul.s on $f4 with $f6-$f18 never named.",
+        "recorded_revision": "working-tree",
+        "reference": "docs/evidence/boundaries/game/families/game_float_leaf_function_review.md"
       },
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "assembly_sha256": "a63d8d22e92f9bd27f0ca6cc04ef9c8ec516eb0a546d9c478b54d679d1b3d2f9",
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "span_sha256": "579b931d528555359f60aa893e8fca9eda57fafe9c35f11806a77dbadde86844",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 48,
-          "state": "raw_asm",
+          "state": "original_asm",
           "symbol": "func_150AD930",
           "vram": "0x150AD930"
         }
@@ -92318,17 +92333,22 @@
       "symbol": "func_1501C730"
     },
     {
-      "deferred": {
-        "candidate_preserved": true,
-        "current_score": 145,
-        "reason": "identity leaf: ref keeps source store order but fills mtc1 hazard and jr slot with f4; -g3 forms 145 (nop, f0), dropping -g3 1110 (swc1 sunk) in round9",
-        "recorded_revision": "working-tree"
+      "original_asm": {
+        "reason": "Provisional, maintainer decision 2026-12-22, no accepted marker, to be rechecked: identity matrix holds literal 1.0 in $f4 for four stores through $a0 while $f0, $f2 and $f12-$f18 stay free.",
+        "recorded_revision": "working-tree",
+        "reference": "docs/evidence/boundaries/game/families/game_float_leaf_function_review.md"
       },
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "assembly_sha256": "5800a85f8eeee016140a96ea81d9049774baaafb5e9c4e7c63fd74755246509b",
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "span_sha256": "3314c8cd2632384c565633ca83d65b1b11477a1d6457ecab8d8eb30dfce96408",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 80,
-          "state": "raw_asm",
+          "state": "original_asm",
           "symbol": "func_150A7BC0",
           "vram": "0x150A7BC0"
         }
@@ -92397,17 +92417,22 @@
       "symbol": "func_1512E140"
     },
     {
-      "deferred": {
-        "candidate_preserved": true,
-        "current_score": 490,
-        "reason": "Resumed batch20261015-1505: preserve CURRENT490. New hypotheses/probes/searches and rejected forms recorded in build/us/manual-attempts/resume-20261015-1706/ledger.md; pending further expanded search for improved candidates. Prior exhausted context: Current490; two real-vector locals and explicit first-product temporary both compile identically. Original alias-safe six input snapshots restored; FP register/scheduling mismatch needs new evidence.",
-        "recorded_revision": "working-tree"
+      "original_asm": {
+        "reason": "Provisional, maintainer decision 2026-12-22, no accepted marker, to be rechecked: cross product reads four pointer loads in $f4-$f10 twice each with no reload or stack store; weaker, as as1 renaming is not excluded.",
+        "recorded_revision": "working-tree",
+        "reference": "docs/evidence/boundaries/game/families/game_float_leaf_function_review.md"
       },
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "assembly_sha256": "14aaa7de415fb27b3df2d1d66a6cc026bf828070c51e7e3df5aaf5b2abc5e6e9",
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "span_sha256": "01904cdcd82ab000a464076e0143b35e26394fd434ce09ca48562b5a5d045b02",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 80,
-          "state": "raw_asm",
+          "state": "original_asm",
           "symbol": "func_150AD8B0",
           "vram": "0x150AD8B0"
         }
