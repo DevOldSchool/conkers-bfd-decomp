@@ -969,4 +969,18 @@ typedef struct DepthEncoding {
     s32 base;
 } DepthEncoding;
 
+/* Header in front of every main heap block; blocks are linked in address order. */
+typedef struct AllocatorBlock {
+    struct AllocatorBlock *next;
+    struct AllocatorBlock *prev;
+    u32 taggedSize;  // owner tag in the top byte (0 = free), payload size below
+} AllocatorBlock;
+
+/* A free block also keeps its free-list links at the start of its payload. */
+typedef struct AllocatorFreeBlock {
+    AllocatorBlock header;
+    struct AllocatorFreeBlock *nextFree;
+    struct AllocatorFreeBlock *prevFree;
+} AllocatorFreeBlock;
+
 #endif
