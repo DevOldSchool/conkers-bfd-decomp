@@ -1189,7 +1189,6 @@ void func_15125924(u8 *arg0) {
 }
 
 void func_1512D560(void *, s32, void *);
-extern CameraPacket D_800C3600;
 
 void func_15125A6C(struct108 *arg0) {
     f32 offsetCos;

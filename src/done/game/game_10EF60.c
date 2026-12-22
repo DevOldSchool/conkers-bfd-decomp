@@ -43,8 +43,6 @@ typedef struct Game10EF60Effect {
     u8 fieldFC, fieldFD, fieldFE, padFF;
 } Game10EF60Effect;
 
-extern TextureSource *D_8008CA4C[];
-
 /* This unit's complete .data section, one display list at
  * 0x800889E0-0x80088A00. Native code does not reference it; the record at
  * 0x8008B6E0 that carries this unit's callbacks points at it.

@@ -156,7 +156,6 @@ typedef struct Game19A8B0Sprite {
     s32 unk_10;
 } Game19A8B0Sprite;
 
-extern TextureSource *D_8008CA4C[];
 s32 func_15142E24(s32, s32, s32, s32, s32, s32, s32, u8, s32, u8 *, s32);
 void *func_15142FBC(void *, s32, s32, u8 *);
 void *func_15095760(void *, Game19A8B0Sprite *);

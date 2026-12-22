@@ -228,7 +228,6 @@ typedef struct GameDBA60EntryList {
 void func_15001A08(void);
 void func_15001B08(void);
 extern GameDBA60EntryList D_800886E0[];
-extern EffectLink *D_800DCE50[2][104];
 
 void func_150AEB9C(void *arg0) {
     u32 *cursor;

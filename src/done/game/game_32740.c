@@ -14,7 +14,6 @@ void func_150054C4(struct108 *view, u32 index, s16 resource, s32 mode);
 void func_1512ABF8(void);
 void func_1512D238(void);
 
-extern CameraPoint *D_800DC020;
 extern struct Game15AA10Queue *D_800DC2B0;
 
 void func_15005290(s32 resource, s32 mode) {
@@ -54,7 +53,6 @@ void func_15125924(struct108 *);
 void func_1512D66C(void *);
 void func_1512D6F0(struct108 *);
 void func_151298C0(struct108 *, s32, void *);
-extern SceneHeader *D_800B0DF0;
 
 void func_150054C4(struct108 *view, u32 index, s16 resource, s32 mode) {
     struct108 *state = view;
@@ -143,7 +141,6 @@ void func_1512523C(void *);
 void func_15125330(void *);
 void func_1512D560(void *, s32, void *);
 void func_15124B18(struct108 *);
-extern CameraPacket D_800C3600;
 
 void func_15005818(struct108 *view, struct127 *actor, Vec3f *position) {
     f32 distance;

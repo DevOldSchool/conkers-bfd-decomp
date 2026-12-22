@@ -17,7 +17,6 @@ void func_1513CAD4(void *arg0);
 extern s32 (*D_80089C70[])(u8 *);
 extern s32 (*D_80089CA8[])(u8 *);
 /* frames of D_80090B60[0]; the code addresses it by its own symbol */
-extern u8 D_80090B64[];
 
 void func_1513C060(u8 *arg0) {
     s32 boundary;
@@ -344,7 +343,6 @@ void func_1513CBA4(void *arg0) {
     }
     D_80089F2C[var_v0]();
 }
-extern TextureSource D_80090B60[];
 
 struct Game169510DrawOwner {
     u8 pad0[0x10];
@@ -1818,7 +1816,6 @@ s32 func_15140410(s32 arg0, s32 arg1, s32 arg2, s16 arg3) {
     vertices[3].flag = 0;
     return (s32)result;
 }
-extern EffectLink *D_800DCE50[2][104];
 
 s32 func_151406AC(s32 arg0, s32 arg1, s32 arg2, s16 arg3) {
     Game169510Effect head;

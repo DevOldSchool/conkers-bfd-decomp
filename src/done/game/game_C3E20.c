@@ -40,8 +40,6 @@ typedef struct GameC3E20Command {
 
 void func_1512D560(void *, s32, void *);
 extern struct108 *D_800DBFF0;
-extern CameraPoint *D_800DC020;
-extern CameraPacket D_800C3600;
 
 s32 func_15096A68(s32 arg0) {
     CameraPoint *pose;
@@ -315,7 +313,6 @@ u8 *func_1505EEF4(s32);
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
 extern struct108 *D_800DBFF0;
-extern CameraPoint *D_800DC020;
 
 s32 func_1509759C(s32 arg0, s32 arg1, s32 *arg2) {
     struct108 *view;

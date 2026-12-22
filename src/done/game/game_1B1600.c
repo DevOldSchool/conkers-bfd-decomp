@@ -17,8 +17,6 @@ typedef struct Game184150Matrix {
     f32 values[16];
 } Game184150Matrix;
 
-extern ModelDescriptor *D_800D1C90[187];
-
 s32 func_15184150(s32 arg0, f32 *arg1, f32 *arg2, f32 *arg3) {
     s32 kind;
     struct127 *actor;
@@ -737,7 +735,6 @@ void func_10004074(void *);
 void *func_10022EC0(void *, const void *, u32);
 s32 func_1503DA9C(struct127 *, s32, s32, s32);
 u8 func_150849CC(struct127 *, s32 *);
-extern SceneHeader *D_800B0DF0;
 
 /* Rare's packed four-triangle command (0x10): twelve 5-bit vertex indices, the third split across the words. */
 #define gSP4Triangles(pkt, v00, v01, v02, v10, v11, v12, v20, v21, v22, v30, v31, v32)          \
@@ -971,7 +968,6 @@ void func_150A44F0(s32, void *, s32);
 
 s32 func_150A5E44(void *, s32, s32, s32);
 void func_1510F800(s32);
-extern PlacedObject *D_800DBEF4;
 
 s32 func_151873E4(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6) {
     PlacedObject *entry;

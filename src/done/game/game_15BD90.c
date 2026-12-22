@@ -153,9 +153,6 @@ void func_151287E0(void *, f32 *, f32 *);
 void func_1512DD50(u8 *);
 void func_1512E140(void *);
 void func_1512FE00(Game15BD90Actor *arg0, s32 arg1);
-extern PathNode *D_800D2350;
-extern CameraPoint *D_800DC020;
-extern CameraPoint *D_800DC024;
 
 void func_1512E8E0(Game15BD90Actor *arg0) {
     Game15BD90Command *command;

@@ -18,7 +18,6 @@ typedef struct Game1A0790Output {
 } Game1A0790Output;
 
 void func_151733E4(s32, s32, s32, s32, s32);
-extern SceneHeader *D_800B0DF0;
 extern Game1A0790Output D_8008CC70[];
 
 void func_151732E0(s32 arg0) {

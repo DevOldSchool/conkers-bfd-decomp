@@ -19,7 +19,6 @@ void func_151749A0(s32 arg0, s32 arg1) {
         D_800DD406 = 0;
     }
 }
-extern SceneHeader *D_800B0DF0;
 void func_15165F70(void);
 void func_15195FF0(s32, s32);
 void func_1510C8A8(void);

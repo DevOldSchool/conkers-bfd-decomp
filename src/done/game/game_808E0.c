@@ -12,7 +12,6 @@ s32 func_1507D754(u8 *);
 void func_15055B0C(u8 *, s32);
 void func_15053694(u8 *);
 void func_150536D0(u8 *);
-extern ModelDescriptor *D_800D1C90[187];
 void func_15060F28(u8 *, s32);
 
 s32 func_15053430(u8 *arg0) {
@@ -58,7 +57,6 @@ s32 func_15053430(u8 *arg0) {
 /* Call context: func_15060F28: unique active project prototype */
 void func_15060F28(u8 *, s32);
 s32 func_15053430(u8 *);
-extern ModelDescriptor *D_800D1C90[187];
 
 s32 func_150535F4(u8 *arg0) {
     u8 temp_v0;

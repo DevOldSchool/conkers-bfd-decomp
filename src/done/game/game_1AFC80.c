@@ -18,7 +18,6 @@ typedef struct Game362B0Sample {
 } Game362B0Sample;
 
 extern Game362B0Sample *D_800DDE60[];
-extern WaveSurfacePreset D_8008D050[];
 s32 func_15182FDC(struct127 *, s32, s32);
 s32 func_10010F88(s32, u16, s32, s32, s32, s32, s32, s32, s32, s32);
 f32 fabsf(f32);
@@ -104,8 +103,6 @@ void func_150A8050(void *, f32, f32, f32);
 void func_150A7960(void *, f32, f32, f32, f32 *, f32 *, f32 *);
 f32 func_15182F58(s32, s32);
 
-extern PlacedObject *D_800DBEF4;
-
 void func_15182C5C(PlacedObject *water) {
     s32 bank, i, sample, next;
     f32 weighted[2];
@@ -155,7 +152,6 @@ typedef struct {
 } Game1AFC80Contribution;
 
 extern Game1AFC80Contribution D_8008D066[];
-extern PlacedObject *D_800DBEF4;
 void func_150A8050(void *, f32, f32, f32);
 void func_150A7960(void *, f32, f32, f32, f32 *, f32 *, f32 *);
 

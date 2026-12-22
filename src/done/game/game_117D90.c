@@ -10,7 +10,6 @@
 void func_150EA8E0(s32 arg0) {
     func_150E5AE0();
 }
-extern PlacedObject *D_800DBEF4;
 
 void func_150EA904(void *arg0, s32 arg1) {
     if (D_800DBEF4[arg1].objectId == 0xE0) {

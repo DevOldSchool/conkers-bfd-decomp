@@ -554,7 +554,6 @@ void func_1511F990(void *, s32);
 s32 func_15022B08(s32, s32);
 void func_1000E75C(s32);
 void func_15114D24(void *, s32, s32, s16, s32, s32);
-extern PlacedObject *D_800DBEF4;
 f32 fabsf(f32);
 #pragma intrinsic(fabsf)
 

@@ -302,7 +302,6 @@ typedef struct Game1B5CC0Entry {
 } Game1B5CC0Entry;
 
 extern Game1B5CC0Entry **D_80089240[];
-extern PlacedObject *D_800DBEF4;
 
 void func_15188F84(u8 *arg0) {
     // RULE-EXCEPTION: once-used copy, the handler views its u8 * argument as the item; a Game1B5CC0Item * parameter used directly scores 113 (the reference keeps the item in $s2 from 0x15188F94 or $s2,$a0,$zero and count in $s3; the typed parameter swaps them; an unused declaration also 113)

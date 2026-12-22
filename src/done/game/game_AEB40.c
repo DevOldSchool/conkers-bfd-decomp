@@ -37,7 +37,6 @@ void func_100226F0(void *, s32);
 s32 func_150AC9C0(f32, f32, f32, f32, f32, f32, void *, s16 *, f32 *, f32 *, f32 *, f32 *, s32 *, void *, f32);
 s32 func_1508114C(struct127 *, void *, void *, void *, void *, void *, f32 *, s32 *, s32 *, s32 *, void *);
 s32 func_15081C20(void *arg0, void *arg1, struct127 *arg2, s32 arg3, s32 arg4, f32 *arg5, f32 *arg6);
-extern PlacedObject *D_800DBEF4;
 
 typedef struct {
     f32 x;
@@ -437,8 +436,6 @@ s32 func_15081E78(struct127 *arg0, HitAEB40 *arg1, u32 arg2) {
 s32 func_150A6360(void *, void *, f32, f32, f32, f32, f32, f32);
 s32 func_15082A44(SpawnRecord *, s32, s32, s32, s32);
 extern GameRenderView *D_800BE628;
-extern PlayerState D_800D2138;
-extern SpawnRecord *D_800D20FC;
 
 s32 func_150825C0(s32 arg0, s32 arg1) {
     f32 radius;
@@ -951,7 +948,6 @@ void func_150836CC(void *arg0, s32 arg1) {
         } while (var_s1 < (s32)temp_s2->count);
     }
 }
-extern ModelDescriptor *D_800D1C90[187];
 s32 func_1502B020(s32, s32, ...);
 s32 func_15084D00(void *);
 
@@ -992,7 +988,6 @@ void func_150837D4(s32 arg0, s32 arg1, s32 arg2) {
 void *func_10003C40(s32, s32, s32, s32);
 void func_100226F0(void *, s32);
 void func_1505E650(u8 *, u16, f32, f32, f32, f32, s32);
-extern AnimationRoute *D_800D1588[187];
 
 /* arg1 is a word that func_1505E650's u16 parameter narrows (0x1508398C lhu $a1,0x2E($sp)): func_15083AC8 passes it
  * unnarrowed (0x15083D60 lw $a1,0x54($sp)). arg3 is the f32 scale func_1505E650 takes. */
@@ -1014,7 +1009,6 @@ s32 func_150838EC(u8 *arg0, s32 arg1, s32 arg2, f32 arg3) {
     func_1505E650(arg0, arg1, arg3, 0.0f, 0.0f, 0.0f, arg2);
     return 0;
 }
-extern ModelDescriptor *D_800D1C90[187];
 
 /* Semantic role: actor_apply_character_defaults (shared, not character-specific).
  * See docs/evidence/assets/naming/character_semantic_naming.md; keep the linked symbol stable.
@@ -1144,7 +1138,6 @@ s32 func_15083AC8(s32 arg0, s32 arg1, s32 arg2, s32 arg3,
     }
     return (s32)actor;
 }
-extern SpawnRecord *D_800D20FC;
 
 s32 func_15083DA0(void) {
     s32 var_v0;
@@ -1351,7 +1344,6 @@ void func_150843AC(struct127 *arg0, s32 arg1) {
 }
 s32 func_1503D660(s32, s32);
 s32 func_1503D774(s32, s32);
-extern ModelDescriptor *D_800D1C90[187];
 
 /* Semantic role: actor_load_representation_resources.
  * Load bank-11 defaults and bank-0F routes for the spawn model's representation
@@ -1532,7 +1524,6 @@ u8 func_150849CC(u8 *arg0, s32 *arg1) {
 }
 void func_10004074(s32);
 void func_1510D720(s32);
-extern ModelTexture *D_800C5338[187];
 extern void *D_800C5C08[];
 
 void func_15084A18(void) {

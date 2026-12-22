@@ -23,7 +23,6 @@ s32 func_10003C40(s32, s32, s32, s32);
 s32 func_1510D0EC(s32, s32 *, s32, s32);
 void func_15111858(void);
 s32 func_1502B7F0(void **, s32, ...);
-extern SceneHeader *D_800B0DF0;
 
 void func_15000AD0(s32 arg0) {
     s32 mode;
@@ -982,7 +981,6 @@ s32 func_15002FA0(s32 arg0) {
     return arg0 ^ 0xF0F0F0F0;
 }
 
-extern SceneHeader *D_800B0DF0;
 s32 func_1502B6BC(u32 *, s32, s32 *, s32, ...);
 void func_150AD770(void);
 void func_151EF040(s32, s32 *);

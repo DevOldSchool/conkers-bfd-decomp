@@ -12,7 +12,6 @@ typedef struct Game36600Result {
 } Game36600Result;
 
 Game36600Result *func_1517E080(s32, s32);
-extern SceneHeader *D_800B0DF0;
 extern struct Game1AB530Node *D_800DDD64;
 
 void func_15009150(s32 arg0) {

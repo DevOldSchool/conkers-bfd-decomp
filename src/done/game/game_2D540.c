@@ -14,7 +14,6 @@ void func_15000090(void) {
 }
 void func_1000D96C(s32, s32, s32);
 void func_1000DE1C(s32, s32);
-extern SceneHeader *D_800B0DF0;
 void func_1000DF68(s32, s32, s32);
 void func_1000E2F4(s32);
 void func_1000E40C(s32, s32);
@@ -188,7 +187,6 @@ void func_150000B0(void) {
 }
 void func_15000940(s32);
 void *func_1515D480(s32);
-extern SceneHeader *D_800B0DF0;
 
 void func_150006E0(s32 arg0) {
     s32 i;

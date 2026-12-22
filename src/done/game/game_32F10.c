@@ -1,5 +1,6 @@
 #include "types.h"
 #include "game_functions.h"
+#include "globals.h"
 
 /*
  * Reviewed source unit: src/game/game_32F10.c
@@ -27,7 +28,6 @@ Game32F10Callback D_80082B40[] = {
     (Game32F10Callback)func_15006010, (Game32F10Callback)func_15006140,
     (Game32F10Callback)func_15006170,
 };
-extern SceneHeader *D_800B0DF0;
 
 void func_15005A60(void *arg0, s16 arg1) {
     u8 temp_v0;

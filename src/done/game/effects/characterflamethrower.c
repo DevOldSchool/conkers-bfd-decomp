@@ -1825,9 +1825,6 @@ typedef struct CharacterFlamethrowerFlame {
 } CharacterFlamethrowerFlame;
 
 extern CharacterFlamethrowerGroups D_8008F8A0;
-extern EffectLink *D_800DCE50[2][104];
-extern EffectLink *D_800DD198[6];
-extern ModelSlot D_800DDE80[11];
 void func_15183ACC(s32);
 s32 func_1510F8D8(s32, s32, s32, s32 *);
 

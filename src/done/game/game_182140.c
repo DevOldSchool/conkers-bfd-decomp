@@ -100,7 +100,6 @@ Gfx *func_15142B7C(Gfx *, s32, s32);
 Gfx *func_15142C10(Gfx *, s32, s32, s32, s32, u8 *);
 Gfx *func_15142CF0(Gfx *, s32, s32, s32, s32, s32, s32, u8 *);
 Gfx *func_15142FBC(Gfx *, s32, s32, u8 *);
-extern TextureSource D_80090B60[];
 
 Gfx *func_15154D80(Gfx *gdl, Game182140Sprite *sprite, s16 player) {
     s32 dsdx;
@@ -267,8 +266,6 @@ typedef struct Game182140Object {
     u8 unk_20[0x2A - 0x20];
     u8 group;
 } Game182140Object;
-
-extern EffectLink *D_800DCE50[2][104];
 
 s32 func_151555AC(f32 *arg0, Game182140Extent *arg1, s32 *arg2, s32 arg3) {
     s32 j;

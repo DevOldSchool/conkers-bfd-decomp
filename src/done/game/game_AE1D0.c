@@ -39,7 +39,6 @@ f32 func_15047D60(f32);
 void func_15143134(f32 *, f32 *, s32);
 void func_1505D1C4(f32, f32, f32, s32, s32, u16, s32, s32);
 extern GameAE1D0Sphere *D_80086C60[];
-extern ModelDescriptor *D_800D1C90[187];
 
 s32 func_15080D20(s32 arg0, void *arg1, s32 arg2, f32 arg3, f32 arg4, s32 arg5) {
     f32 dx;

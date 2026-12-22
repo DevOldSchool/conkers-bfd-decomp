@@ -511,7 +511,6 @@ void func_10010630(u16, void *, u32, s32, s32);
 s32 func_10011EB8(s32, u16 *, s32);
 s32 func_1001147C(u16);
 s32 func_1510F8CC(s32);
-extern ModelDescriptor *D_800D1C90[187];
 
 
 /* Quietest fraction of the full volume, reached at zero speed. */
@@ -3298,7 +3297,6 @@ typedef struct Game981E0ActorState {
 
 void func_1505F188(u8 *);
 s32 func_15082A44(SpawnRecord *, s32, s32, s32, s32);
-extern SpawnRecord *D_800D20FC;
 
 void func_15072420(void) {
     u8 *object;

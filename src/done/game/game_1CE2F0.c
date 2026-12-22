@@ -85,7 +85,6 @@ typedef struct { s16 mul; s16 base; s16 lim; } Game1CE2F0Ramp3;
 typedef struct { s16 lim; s16 mul; } Game1CE2F0Ramp2;
 typedef struct { Game1CE2F0Ramp3 a; Game1CE2F0Ramp3 b; Game1CE2F0Ramp2 c; Game1CE2F0Ramp2 d; } Game1CE2F0RampSet;
 f32 func_150ADA68(void);
-extern TextureSource D_80090B60[];
 
 typedef struct Game1CE2F0SparkSource {
     f32 x, y, z;

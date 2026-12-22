@@ -27,7 +27,6 @@ typedef struct ColourFramebufferGroup {
 } ColourFramebufferGroup;
 
 extern ColourFramebufferGroup D_800DCF20[];
-extern EffectLink *D_800DD198[6];
 extern void (*D_8008B0D8[])(ColourFramebufferEffect *, s32);
 s32 func_1517EF00(s32);
 s32 func_15181CC8(s32);

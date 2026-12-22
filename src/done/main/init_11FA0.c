@@ -33,7 +33,6 @@ typedef struct {
 MainSelectorPair D_8002BA10 = { { 0.0f, 0.0f } };
 MainSelectorPair D_8002BA18 = { { 11025.0f, 11025.0f } };
 extern struct108 *D_800DBFF0;
-extern SceneHeader *D_800B0DF0;
 f32 func_85047D60(f32);
 void func_80008BC0(u8, f32, f32);
 void func_80008B60(u8, u8, u8, u8, s32);

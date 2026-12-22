@@ -497,8 +497,6 @@ void func_150767F4(void) {
     }
 }
 
-extern ModelDescriptor *D_800D1C90[187];
-
 void func_150768DC(void) {
     f32 distance;
     f32 nearest;
@@ -767,8 +765,6 @@ s32 func_15086CBC(s32, f32 *, f32 *, f32 *);
 s32 func_15086098(f32, f32, f32, s8, s8, u8 *, u8 *);
 s32 func_15086364(s32, s8, s8, u8 *, u8 *);
 f32 func_150ADA68(void);
-
-extern PathNode *D_800D2350;
 
 /* Script command: pick the next path node for the current actor and store its position in the actor's grid. */
 void func_15077508(void) {
@@ -2342,7 +2338,6 @@ typedef struct GameA28B0ScriptEntry {
     u8 pad5[3];
 } GameA28B0ScriptEntry;
 
-extern AnimationRoute *D_800D1588[187];
 extern GameA28B0ScriptEntry D_80086A88[];
 
 s32 func_1507BB28(s32 arg0, s32 arg1) {

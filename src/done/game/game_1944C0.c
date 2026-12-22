@@ -80,8 +80,6 @@ void func_1516706C(void) {
         var_s0++;
     } while (var_s0 != var_s1);
 }
-extern EffectLink *D_800DCE50[2][104];
-extern EffectLink *D_800DD198[6];
 
 void func_151670C0(void) {
     EffectLink *node;
@@ -165,7 +163,6 @@ typedef struct Game74F8Command {
 } Game74F8Command;
 void func_15168F84(s32, s32 *, s32 *);
 extern Mtx D_80089470;
-extern TextureSource *D_800DD228;
 
 s32 func_151674F8(s32 arg0, s32 arg1, s16 arg2, s32 arg3) {
     s32 column;
@@ -765,7 +762,6 @@ void *func_15168118(void *gdl, Game1944C0MovingEffectR42 *arg1, s16 arg2) {
     }
     return func_15095760(func_15142C10(gdl, envRed, envGreen, envBlue, 0, &changed), &params.x);
 }
-extern TextureSource *D_8008CA4C[];
 
 void func_1516865C(u8 *arg0, u8 arg1, u8 arg2, u8 arg3, u8 arg4) {
     u8 *cursor;
@@ -869,8 +865,6 @@ typedef struct Game168870State {
     s8 callback;
 } Game168870State;
 
-extern TextureSource *D_8008CA4C[];
-
 void func_15168870(Game168870State *arg0) {
     s32 speed;
     s32 maximum;
@@ -920,8 +914,6 @@ void func_15168A2C(void *arg0) {
     func_15168B10(arg0, 0);
 }
 void func_15168A9C(void *arg0);
-
-extern EffectLink *D_800DCE50[2][104];
 
 void func_15168A4C(void *arg0, s32 arg1) {
     EffectLink **temp_v1;
@@ -1318,7 +1310,6 @@ void func_1516968C(void *arg0, u8 *arg1, u8 arg2) {
         func_1516972C(arg0);
     }
 }
-extern EffectLink *D_800DD198[6];
 void func_151696DC(EffectLink *arg0) {
     s32 i;
 

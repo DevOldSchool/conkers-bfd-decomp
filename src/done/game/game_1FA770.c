@@ -414,7 +414,6 @@ s32 func_15142E24(s32, s32, s32, s32, s32, s32, s32, u8, s32, u8 *, s32);
 Gfx *func_1513F4E4(Gfx *, u8, u8 *);
 Gfx *func_15142B7C(Gfx *, s32, s32);
 Gfx *func_15142FBC(Gfx *, s32, s32, u8 *);
-extern TextureSource D_80090B60[];
 
 /*
  * Draws the trail as a ribbon of quads, two vertices per particle.
@@ -622,7 +621,6 @@ void func_151CE51C(void *arg0, void *arg1) {
         }
     }
 }
-extern EffectLink *D_800DCE50[2][104];
 
 void *func_151CE634(s32 arg0) {
     u8 i;

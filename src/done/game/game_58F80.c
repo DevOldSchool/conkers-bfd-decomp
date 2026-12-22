@@ -303,7 +303,6 @@ typedef struct Game58F80Sprite {
 } Game58F80Sprite;
 s32 func_15094F70();
 void *func_15095760(void *, s16 *);
-extern TextureSource *D_8008CA4C[];
 
 void *func_1502C408(void *arg0, s32 arg1) {
     Game58F80Sprite sprite;
@@ -350,7 +349,6 @@ void *func_1502C408(void *arg0, s32 arg1) {
     { Game58F80Command *closing = arg0; arg0 = closing + 1; closing->first = 0xDE000000; closing->second = (u32)D_80087408; }
     return arg0;
 }
-extern TextureSource *D_8008CA4C[];
 
 void func_1502C608(s32 arg0) {
     s32 limit;
@@ -455,7 +453,6 @@ void func_1502D54C(s32, void *);
 void func_1502D630(struct127 *, s32 *, s32);
 void *func_1502CCFC(Game58F80Command *, s32, void *, s32, s32, s32 *, s32, s32);
 u8 func_150849CC(void *, s32 *);
-extern SceneHeader *D_800B0DF0;
 
 s32 func_1502C974(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     s32 selected;
@@ -873,7 +870,6 @@ s32 func_1502DB20(s32 arg0) {
     }
 }
 
-extern ModelDescriptor *D_800D1C90[187];
 s32 func_1503CF20(s32, s32, void *, s32, s32);
 s32 func_150838EC(u8 *, s32, s32, f32);
 void func_15033FE0(GameCommand *, s32);
@@ -1443,8 +1439,6 @@ typedef struct Game58F80TileCommand {
     u32 word1;
 } Game58F80TileCommand;
 
-extern ModelTexture *D_800C5338[187];
-
 u8 *func_1507E908(void *, s32);
 
 void *func_1502F01C(Game58F80Command *arg0, s32 arg1) {
@@ -1723,7 +1717,6 @@ void *func_1502F9FC(Game58F80Command *dl, s32 arg1) {
     }
     return dl;
 }
-extern AnimationRoute *D_800D1588[187];
 void func_150837D4(s32, s32, s32);
 void func_1505E650(void *, u16, f32, f32, f32, f32, s32);
 

@@ -12,7 +12,6 @@ void func_15145A50(u8 *);
 void func_10010154(s32, void *, s32, s32, s32);
 void func_1507CD64(void *, s32);
 void func_151951E0(u8 *);
-extern PlacedObject *D_800DBEF4;
 
 void func_150D0E90(s32 arg0) {
     s32 i;

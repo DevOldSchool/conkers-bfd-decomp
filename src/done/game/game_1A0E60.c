@@ -13,9 +13,7 @@ typedef struct {
     u16 *indices;
     s32 count;
 } Game1A0E60Group;
-extern SceneHeader *D_800B0DF0;
 extern Game1A0E60Group **D_800B0E30;
-extern PlacedObject *D_800DBEF4;
 
 void func_151739B0(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     s32 count, flags, start, limit;
@@ -75,7 +73,6 @@ void func_15173C60(s32 arg0, s32 arg1) {
 }
 /* Call context: func_151149AC: unique active project prototype */
 /* Call context: func_151739B0: unique active project prototype */
-extern PlacedObject *D_800DBEF4;
 
 void func_15173C90(s32 arg0, s32 arg1, s32 arg2) {
     PlacedObject *temp_v0;

@@ -238,7 +238,6 @@ s32 func_150825C0(s32, s32);
 s32 func_15083E0C(u8);
 void *func_15083E90(u8);
 void func_1511B51C(void *);
-extern SpawnRecord *D_800D20FC;
 
 void func_150BF760(u8 *arg0) {
     u8 *actor;
@@ -319,7 +318,6 @@ void func_1518B6B0(f32, f32, f32, u8, s32);
 void func_1518CD20(void *, u8, s32);
 void *func_151D8868(u8 *, s32, u8, s32);
 s32 func_151EF610(void);
-extern PlacedObject *D_800DBEF4;
 
 /* Move the platform and keep its paired section at the same displacement.
  * unk_7C is the origin height with bit 31 set, unk_80 the offset or timer, unk_84 the effect flag. */

@@ -491,7 +491,6 @@ Game215960Command *func_151E966C(Game215960Command *arg0, s32 arg1, s32 arg2, s8
     return arg0;
 }
 
-extern MenuState *D_8008FDD4;
 s32 func_150859AC(s16, s16);
 s32 func_1510D0EC(s32, s32 *, s32, s32);
 Game215960Command *func_151E86E4(Game215960Command *, s32, s32, s32, s32, s32, s32, s32, s32, s32);
@@ -811,7 +810,6 @@ void func_151EF954(void *, f32, f32, f32, f32, f32, f32, f32);
 Game1ED90CObject *func_151ED90C(s32, s32, s32, f32);
 Gfx *func_151EDBDC(Gfx *, Game1ED90CObject *, f32, f32, f32);
 Game215960Command *func_151ED430(Game215960Command *, void *, s32, s32, s32, s32, f32, s32);
-extern SceneHeader *D_800B0DF0;
 
 
 Game215960Command *func_151EB06C(Game215960Command *arg0) {
@@ -1214,7 +1212,6 @@ Game215960Command *func_151EC1F0(Game215960Command *arg0) {
     return arg0;
 }
 
-extern SlotRecord D_800BE3F8[3];
 Game215960Command *func_151EC648(Game215960Command *);
 Game215960Command *func_151EE184(Game215960Command *);
 Game215960Command *func_151EEBE8(Game215960Command *, s32);

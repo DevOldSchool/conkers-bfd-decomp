@@ -11,8 +11,6 @@
  * All source-unit functions are implemented.
  */
 
-extern PathNode *D_800D2350;
-
 typedef struct GameB4080SearchEntry {
     f32 value0;
     f32 value4;
@@ -1410,7 +1408,6 @@ void func_150896EC(void *arg0, void *arg1, s32 arg2) {
     packet->unk_2C = 0.0f;
     func_1512D560(((GameB4080RailActor *)arg1)->field_318, 7, packet);
 }
-extern BotTable *D_800D23B0;
 
 void func_15089BB0(void) {
     D_800D23B0 = NULL;
@@ -1892,7 +1889,6 @@ s32 func_1508A6FC(void) {
     }
     return result;
 }
-extern MenuState *D_8008FDD4;
 
 s16 func_1508B194(s32 arg0) {
     if (arg0 >= D_8008FD90) {
@@ -1900,7 +1896,6 @@ s16 func_1508B194(s32 arg0) {
     }
     return D_8008FDD4->players[arg0].unk_0A;
 }
-extern MenuState *D_8008FDD4;
 
 void func_1508B1D4(s32 arg0) {
     if (arg0 < D_8008FD90) {
@@ -2475,7 +2470,6 @@ s32 func_1508C5B8(s32 arg0, s32 arg1) {
     D_800D23B0->unk_1701 = b;
     return D_800D23B0->unk_16C0[arg0];
 }
-extern BotTable *D_800D23B0;
 
 s32 func_1508C9CC(void) {
     s8 current;

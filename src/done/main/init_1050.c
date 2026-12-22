@@ -61,7 +61,6 @@ void set_interrupt_mask(s32);
 s32 get_interrupt_mask(void);
 void enable_interrupts(s32);
 void start_task(OSThread *);
-extern AllocatorFreeBlock D_800E9D10;
 extern u8 bss_start;
 extern u8 task_stack;
 extern OSThread task_queue;

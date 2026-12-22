@@ -137,7 +137,6 @@ void *func_150356C8(void) {
     return ((u8)D_800C3F00 * 0xC) - 0xC + D_800C3F08;
 }
 s32 func_150A6360(void *, void *, f32, f32, f32, f32, f32, f32);
-extern ModelDescriptor *D_800D1C90[187];
 
 s32 func_15035714(s32 arg0, u8 *arg1, u8 *arg2, f32 arg3) {
     f32 temp_fa0;

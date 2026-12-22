@@ -6,8 +6,6 @@
  * Boundary evidence: docs/evidence/boundaries/game/mapping/game_medium_single_function_units.md
  */
 
-extern SceneHeader *D_800B0DF0;
-
 void func_15000940(s32 arg0) {
     s32 i;
     s32 j;

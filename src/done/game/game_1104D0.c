@@ -182,8 +182,6 @@ void func_150E3514(u8 *arg0) {
     }
     func_1516972C(arg0);
 }
-extern EffectLink *D_800DCE50[2][104];
-extern EffectLink *D_800DD198[6];
 
 void func_150E35DC(s32 arg0) {
     EffectLink *(*block)[104];

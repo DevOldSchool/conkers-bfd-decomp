@@ -111,7 +111,6 @@ typedef struct Game1CC3CEntry {
 
 void func_10004514(s32, s32, s32, s32);
 extern Game1CC3CEntry D_80084078[];
-extern SceneHeader *D_800B0DF0;
 
 void func_1501CC3C(void) {
     s32 index = D_800B0DF0->unk_2B;
@@ -2103,7 +2102,6 @@ u8 *func_1505EEF4(s32);
 s32 func_15082A44(SpawnRecord *, s32, s32, s32, s32);
 s32 func_15083E0C(u8);
 void func_1502225C(s32, s32);
-extern SpawnRecord *D_800D20FC;
 
 void func_15022398(s32 arg0, s32 arg1) {
     u8 *actor;
@@ -2310,7 +2308,6 @@ s32 func_150229E4(void *arg0) {
     }
     return 0;
 }
-extern PlacedObject *D_800DBEF4;
 
 s32 func_15022B08(s32 arg0, s32 arg1) {
     s32 i;

@@ -165,7 +165,6 @@ typedef struct Game1D9F10Line {
 
 void *func_10022EC0(void *, const void *, u32);
 void *func_10003C40(s32, s32, s32, s32);
-extern TextureSource D_80090B60[];
 
 Game1D9F10Line *func_151ACBD4(void *arg0, s32 arg1) {
     Game1D9F10Line *line;
@@ -721,7 +720,6 @@ void func_151AE3A8(s32 arg0) {
     actor->z = (interpZ - oldZ) + oldZ;
 }
 const s32 D_800A9270[2] = { 0x2F, 0x4E };
-extern EffectLink *D_800DCE50[2][104];
 
 void *func_151AE590(u8 arg0) {
     u8 i;

@@ -39,8 +39,6 @@ typedef struct Game1B9F30Packet {
     u8 pad36[2];
 } Game1B9F30Packet;
 
-extern TextureSource *D_8008CA4C[];
-
 void func_1518CA80(Game1B9F30Input *arg0, u8 arg1) {
     Game1B9F30Packet packet;
     u8 brightness;

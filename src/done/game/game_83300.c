@@ -198,7 +198,6 @@ typedef struct Game83300RiderRecord562FC {
 } Game83300RiderRecord562FC;
 
 
-extern AnimationRoute *D_800D1588[187];
 struct Game83300State585F0;
 u8 func_150599C8(struct Game83300State585F0 *, u8, u16);
 u32 func_1505E7CC(s32, void *);
@@ -432,7 +431,6 @@ void func_1505A250(f32, f32, f32, f32 *, f32 *);
 void func_1505A3A8(f32, void *, f32, f32, u8);
 void func_15047390(f32 *, f32, f32, f32, f32, f32, f32, f32, f32, f32);
 s32 func_15049440(f32 *, f32, f32, f32, f32, f32, f32, f32, f32, f32);
-extern ModelDescriptor *D_800D1C90[187];
 
 void func_15056B08(struct127 *arg0) {
     f32 targetX;
@@ -1496,7 +1494,6 @@ typedef struct Game83300AnimationRecord {
 u16 D_800860C0[6] = { 0xD5, 0x114, 0x17, 0x288, 0x34, 0x1FA };
 f32 D_800860CC[6] = { 3.0f, 1.0f, 1.0f, 1.0f, 1.5f, 1.0f };
 u16 D_800860E4[6] = { 0xD, 0xD, 0x39, 0xD, 0xD, 0xD };
-extern AnimationRoute *D_800D1588[187];
 u16 func_1505A630(f32, f32, s32);
 u32 func_1505E7CC(s32, void *);
 void func_1505E874(s32, void *);
@@ -2399,7 +2396,6 @@ void func_1505A9AC(struct127 *actor, f32 floor) {
 }
 
 void func_1506E5FC(void);
-extern SceneHeader *D_800B0DF0;
 
 void func_1505B5F8(u8 *arg0, f32 arg1) {
     f32 previousSpeed;
@@ -2720,7 +2716,6 @@ s32 func_1505C140(Game83300Position *arg0, Game83300Position *arg1) {
     }
     return var_v1;
 }
-extern AnimationRoute *D_800D1588[187];
 
 void *func_1505C1A4(void *arg0) {
     void *result;
@@ -4737,8 +4732,6 @@ typedef struct Game83300MotionOwner {
     Game83300Motion *motions;
 } Game83300MotionOwner;
 
-extern ModelDescriptor *D_800D1C90[187];
-
 void func_15060BE0(struct127 *arg0) {
     f32 pad0;
     f32 pad1;
@@ -5604,7 +5597,6 @@ void func_15062B84(void *arg0) {
         *(f32 *)((u8 *)arg0 + 0xE0) = 0.0f;
     }
 }
-extern ModelDescriptor *D_800D1C90[187];
 
 void func_15062BDC(u8 *arg0, f32 arg1, f32 arg2) {
     f32 temp_fv0;
@@ -5681,7 +5673,6 @@ void func_15062D10(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5) {
     }
 }
 void func_15094AB8(s32, s32, s32, f32, s32, s32);
-extern ModelTexture *D_800C5338[187];
 extern void *D_800C6360[];
 
 void func_15062E24(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4,

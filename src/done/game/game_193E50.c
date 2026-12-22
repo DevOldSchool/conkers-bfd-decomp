@@ -81,7 +81,6 @@ typedef struct EffectDescriptor193E50 {
 
 void func_150A7960(void *, f32, f32, f32, f32 *, f32 *, f32 *);
 void func_151EFEB8(void *, s32);
-extern TextureSource *D_8008CA4C[];
 
 void func_15166B50(void *arg0) {
     f32 transform[4][4];
@@ -159,7 +158,6 @@ DisplayCommand193E50 *func_15166D68(DisplayCommand193E50 *displayList,
 }
 
 s32 func_15094F70();
-extern TextureSource *D_800DD228;
 
 void func_15166F6C(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     func_15094F70(arg0, D_800DD228 = (TextureSource *)&D_8009054C, D_800DD220, D_800DD230, 0, 0, 0,

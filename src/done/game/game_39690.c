@@ -7,7 +7,6 @@
  */
 
 void func_100226F0(void *, s32);
-extern ModelSlot D_800DDE80[11];
 
 void func_1500C1E0(void) {
     s32 i;

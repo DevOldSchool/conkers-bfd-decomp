@@ -364,7 +364,6 @@ void func_15044E88(void) {
 
 s32 func_150A3A70(s32, s32);
 void func_1510F800(s32);
-extern SurfaceCandidate D_800D3300[40];
 s32 func_150A4FA0(s32, s32);
 
 s32 func_15044ED0(Vec3f *arg0, f32 arg1, Game71820Hit *arg2) {
@@ -677,7 +676,6 @@ s32 func_15045800(Vec3f *arg0, u16 arg1, f32 arg2, Game71820Hit *arg3) {
 }
 s32 func_150A43E0(s32, s32, s32, void *);
 void func_150A44F0(s32, void *, s32);
-extern PlacedObject *D_800DBEF4;
 
 u8 func_15045880(Vec3f *arg0, f32 arg1, s32 *arg2, Game71820Hit *arg3) {
     s32 count;
@@ -1260,7 +1258,6 @@ typedef struct Game71820CollisionState {
 } Game71820CollisionState;
 
 s32 func_15145C90(s32);
-extern PlacedObject *D_800DBEF4;
 
 void func_1504715C(Game71820Hit *arg0, Game71820CollisionState *arg1) {
     s32 index;

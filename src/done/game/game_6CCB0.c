@@ -7,7 +7,6 @@
  */
 
 void func_1510F800(s32);
-extern SpatialNode *D_800DBE48;
 
 s32 func_1503F800(void *arg0, s16 arg1, s16 arg2, s32 arg3, s32 arg4) {
     SpatialNode *node;

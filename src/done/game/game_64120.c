@@ -654,7 +654,6 @@ s32 func_150380C0(f32 *, s32, s32, s32, f32, s32, f32 *, s32, s32, s32, s32);
 void func_1507E9E8(s32, s32);
 void *func_15083E90(u8);
 extern Game64120Waypoint *D_800C6650;
-extern EffectLink *D_800DCE50[2][104];
 
 /*
  * This unit's .data section, 0x80084380-0x80084409 plus end-of-object padding to 0x80084410:
@@ -1547,7 +1546,6 @@ typedef struct Game64120Motion {
     f32 one;
 } Game64120Motion;
 
-extern ModelDescriptor *D_800D1C90[187];
 s32 func_1503D774(s32 arg0, void *arg1);
 void func_1507C3E0(void *, s16 *, s16 *, s16 *);
 

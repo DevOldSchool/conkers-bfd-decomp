@@ -45,8 +45,6 @@ typedef struct Game1BA670Spawn {
     u8 mode;
 } Game1BA670Spawn;
 
-extern EffectLink *D_800DCE50[2][104];
-extern EffectLink *D_800DD198[6];
 void *func_1518E3C4(void **arg0, u8 arg1);
 
 void *func_1518D1C0(Game1BA670Owner *arg0, s16 arg1, s16 arg2, u8 arg3, u8 arg4, s32 arg5, void *arg6) {

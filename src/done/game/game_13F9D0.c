@@ -169,7 +169,6 @@ s32 func_15022B08(s32, s32);
 s32 func_1503F800(void *, s16, s16, s32, s32);
 s32 func_150859AC(s16, s16);
 s32 func_150A6360(void *, void *, f32, f32, f32, f32, f32, f32);
-extern PlacedObject *D_800DBEF4;
 
 void func_15112A80(s32 arg0) {
     s32 clear;
@@ -281,7 +280,6 @@ void func_15112A80(s32 arg0) {
         }
     }
 }
-extern PlacedObject *D_800DBEF4;
 
 void func_15113180(void) {
     s32 index;

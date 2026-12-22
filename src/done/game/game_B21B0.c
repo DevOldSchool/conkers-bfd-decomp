@@ -60,7 +60,6 @@ typedef struct GameB21B0Spawn {
     u8 unk_17;
 } GameB21B0Spawn;
 
-extern MenuState *D_8008FDD4;
 extern GameB21B0Spawn *D_800D212C;
 f32 func_150ADA68(void);
 f32 func_15047C00(f32);
@@ -278,8 +277,6 @@ void func_15085430(struct127 *arg0, s32 arg1, s32 arg2) {
     descriptor.kind = arg0->unique_id;
     func_15169040((s32)&descriptor, 4);
 }
-extern PlayerRecord D_800D213C[];
-extern PlayerState D_800D2138;
 
 /* Takes s16 player and selector and a full-word value: the prologue narrows a0/a1
  * (sll/sra at 0x15085714..0x15085724) but never a2, which cases 0/1/9 store as a word

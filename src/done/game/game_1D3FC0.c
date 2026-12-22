@@ -46,7 +46,6 @@ void func_151A6B68(struct127 *arg0, s32 arg1) {
     }
     func_1505D024(arg0, 0x60034, arg0->unk7A, actor_index);
 }
-extern EffectLink *D_800DCE50[2][104];
 
 Game1D3FC0Node *func_151A6BD8(s32 arg0) {
     s32 outer;

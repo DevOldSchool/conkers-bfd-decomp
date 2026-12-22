@@ -7,8 +7,6 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_parser_actor_state_groups.md
  */
 
-extern CameraShake D_800DC2C0[];
-
 void func_1512D6F0(struct108 *arg0) {
     CameraShake *temp_v0;
 

@@ -325,7 +325,6 @@ s32 func_150859AC(s32, s16);
 void func_15181DC8(s32);
 s32 func_15082A44(SpawnRecord *, s32, s32, s32, s32);
 void func_15088D58(struct127 *);
-extern SpawnRecord *D_800D20FC;
 extern struct108 *D_800DBFF0;
 
 void func_1507D1D8(struct127 *arg0) {

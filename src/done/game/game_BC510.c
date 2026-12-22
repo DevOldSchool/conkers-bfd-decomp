@@ -932,7 +932,6 @@ typedef struct GameBC510Score {
 
 s32 func_150859AC(s16, s16);
 extern GameBC510Score *D_800872A0;
-extern MenuState *D_8008FDD4;
 /*
  * D_80087390 opens this unit's .data; the four zero bytes at 0x800873B0 are the initializer of the local bars, which
  * func_150918EC copies whole into its frame (0x15091920). The tables at the end of this file complete the section.

@@ -7,7 +7,6 @@
  */
 
 void *func_10003C40(s32, s32, s32, s32);
-extern SceneHeader *D_800B0DF0;
 
 void func_15015E80(void) {
     if (D_800B0DF0->commandCount == 0) {

@@ -728,7 +728,6 @@ s32 func_1510D0EC(s32, s32 *, s32, s32);
 s32 func_1515D914(s32, s32, s32, s32, s32, s32, s32, s32, s32, void *, s32, s32, s32, s32);
 u32 *func_1515E544(u32 *, s32, u8, u8, s32);
 Game5D2C0Command *func_15035D6C(Game5D2C0Command *, u8 *, s32, s32, s32);
-extern SceneHeader *D_800B0DF0;
 extern struct Game18A8F0Light *D_800D9E28[14];
 
 s32 func_150311C4(Game5D2C0Command *dl, u8 *arg1, u8 *arg2, s32 arg3, s32 arg4) {

@@ -20,7 +20,6 @@ s32 func_1517EFDC(void);
 s32 func_151DDB94(s32);
 void func_151DDBA0(void);
 void func_151E2834(void);
-extern MenuState *D_8008FDD4;
 
 /* This unit's .data runs from 0x8008FEF0 to 0x8008FFC0. game_unit_data.md records
  * the evidence. Most of it is defined just before the functions that use it. */
@@ -297,7 +296,6 @@ void func_151DE81C(void) {
 }
 /* Call context: func_1501C730: unique active project prototype */
 void func_1501C730(s32, s32, s32, s32, s32);
-extern MenuState *D_8008FDD4;
 
 void func_151DE85C(void) {
     D_800D2E40 = 0;
@@ -334,7 +332,6 @@ void func_151E530C(void);
 void func_151E7DC0(void);
 void func_151E81EC(void);
 void func_151EDF4C(void);
-extern MenuState *D_8008FDD4;
 extern struct108 *D_800DBFF0;
 
 s8 D_8008FEF8 = 0;
@@ -575,7 +572,6 @@ s32 func_1507BB28(s32, s32);
 void *func_15083E90(u8);
 s32 func_151F2CDC(void);
 void func_151E7E9C(void);
-extern MenuState *D_8008FDD4;
 void func_151E3344(s32, s32, s32, u8, s8);
 
 void func_151DF1BC(void) {
@@ -940,7 +936,6 @@ void func_15017790(void);
 void func_150432BC(f32);
 void func_150432FC(s16, s16);
 void func_151E327C(void);
-extern SlotRecord D_800BE3F8[3];
 
 void func_151DFF38(void) {
     s32 slot;
@@ -1209,7 +1204,6 @@ void func_151E0424(void) {
 }
 void func_15042D78(u8);
 void func_151E2404(void);
-extern MenuState *D_8008FDD4;
 
 void func_151E09DC(void) {
     s32 sp24;
@@ -1791,7 +1785,6 @@ void func_151E2284(void) {
     func_151E43DC();
     D_8008FD80 = 0;
 }
-extern MenuState *D_8008FDD4;
 extern s8 *D_80082BBC;
 void func_151DD9E4();
 
@@ -1859,7 +1852,6 @@ void func_151E22BC(void) {
     D_800E0BE0[6] = record->unk_9;
     func_151DD9E4();
 }
-extern MenuState *D_8008FDD4;
 extern s8 *D_80082BBC;
 /* Unprototyped: the raw call passes D_800E0BE0, which the callee ignores. */
 void func_150076A0();
@@ -1898,8 +1890,6 @@ void func_151E2404(void) {
     record[9] = D_800E0BE0[6];
     func_150076A0(D_800E0BE0);
 }
-
-extern MenuState *D_8008FDD4;
 
 s32 func_151E24F0(s32 *arg0) {
     s32 count;
@@ -2643,7 +2633,6 @@ typedef struct {
 } Game20F9A0Selection;
 
 void func_1501D348(s32, s32, s32, s32, s32);
-extern MenuState *D_8008FDD4;
 extern Game20F9A0Selection D_800AB7A4[];
 
 void func_151E4314(void) {
@@ -2950,7 +2939,6 @@ void func_151E4EE8(void) {
     D_8008FDD0 = 1.0f;
     D_800E0A88();
 }
-extern MenuState *D_8008FDD4;
 
 void func_151E5034(void) {
     D_8008FDD4->turn = 0.0f;
@@ -3671,7 +3659,6 @@ s32 func_15086CBC(s32, f32 *, f32 *, f32 *);
 s32 func_15086D48(s32);
 extern Game20F9A0Sound D_800AB908[];
 extern Game20F9A0Sound D_800AB920[];
-extern PathNode *D_800D2350;
 
 void func_151E6C1C(s32 arg0) {
     struct108 *camera;
@@ -4100,7 +4087,6 @@ void func_15083384(void *, s32);
 void func_1505E650(void *, u16, f32, f32, f32, f32, s32);
 extern Game20F9A0SpawnConfig D_800AB57C[];
 extern Game20F9A0SpawnPosition D_800AB940[];
-extern SpawnRecord *D_800D20FC;
 
 void func_151E7F60(s32 arg0, s32 arg1) {
     s32 objectId;

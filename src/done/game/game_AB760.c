@@ -129,7 +129,6 @@ u8 *func_1507E908(void *, s32);
 void func_1507EA44(void *, s32, s32);
 s32 func_1507E968(void *);
 u8 *func_1507E9F8(void *, s32 *);
-extern ModelDescriptor *D_800D1C90[187];
 
 /* Descriptive role: actor_set_expression.
  * Evidence: docs/evidence/assets/naming/character_expression_semantics.md.

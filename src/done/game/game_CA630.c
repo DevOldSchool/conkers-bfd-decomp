@@ -13,7 +13,6 @@ typedef struct GameCA630Node {
     u8 kind;
 } GameCA630Node;
 
-extern EffectLink *D_800DCE50[2][104];
 void func_150E36BC(s32, s32 *, s32 *, s32 *);
 
 typedef struct GameCA630Command {

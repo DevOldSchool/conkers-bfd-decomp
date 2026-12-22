@@ -9,7 +9,6 @@
  */
 
 void func_1511650C(void *, s32, s32, f32);
-extern PlacedObject *D_800DBEF4;
 
 void func_150C7870(void *arg0) {
     if (!(D_800D2E4C[0xA] & 8)) {
@@ -20,7 +19,6 @@ void func_150C7870(void *arg0) {
         func_1511650C(arg0, 1, 0x43, 400.0f);
     }
 }
-extern PlacedObject *D_800DBEF4;
 
 void func_150C78E0(PlacedObject *arg0) {
     PlacedObject *state;
@@ -32,7 +30,6 @@ void func_150C78E0(PlacedObject *arg0) {
         func_151150BC(arg0);
     }
 }
-extern PlacedObject *D_800DBEF4;
 
 void func_150C7930(PlacedObject *arg0) {
     PlacedObject *temp_v0;
@@ -42,7 +39,6 @@ void func_150C7930(PlacedObject *arg0) {
     arg0->settings.w = temp_v0->settings.w & 0xFFFF0000;
     func_151150BC(arg0);
 }
-extern PlacedObject *D_800DBEF4;
 void func_15116110(void *);
 
 void func_150C7968(PlacedObject *arg0) {

@@ -33,7 +33,6 @@ typedef struct Game33990SaveBlock {
 
 extern Game33990SaveBlock D_800BE358;
 s8 D_800BE3D8[4];
-extern SlotRecord D_800BE3F8[3];
 
 /* One 8-byte EEPROM block. */
 typedef struct Game33990EepromBlock {

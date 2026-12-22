@@ -10,7 +10,6 @@
 
 /* Raw 1502B7F0 consumes count-selected word varargs and returns its size word. */
 s32 func_1502B7F0(s32 *, s32, ...);
-extern SpawnRecord *D_800D20FC;
 
 void func_15016850(void) {
     s32 i;

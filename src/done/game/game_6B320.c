@@ -25,7 +25,6 @@ void func_1503DE70(void *arg0, s32 arg1, s32 arg2) {
     }
     func_1503DF0C(temp_a0, arg1, -1, -1);
 }
-extern DetachedPartSlot D_800C6660[];
 
 void func_1503DF0C(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     DetachedPartSlot *slot;
@@ -100,8 +99,6 @@ void func_1503DF48(s32 arg0) {
     }
 }
 /* mask[0] and mask[1] of D_800C6660[0]; the code addresses them by their own symbols */
-extern u32 D_800C6664[][4];
-extern u32 D_800C6668[][4];
 
 s32 func_1503E1F4(s32 arg0, s32 arg1) {
     if (arg0 < 0x20) {

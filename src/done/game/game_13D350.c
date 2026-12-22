@@ -24,7 +24,6 @@ struct Game13D350Command *func_15110544(struct Game13D350Command *, s32, s32, s3
 s32 func_151108C4(f32, f32, f32, f32, f32);
 void *func_1501A490(void *, s16, s32, s32, s32, s32);
 extern struct108 *D_800DBFF0;
-extern SceneHeader *D_800B0DF0;
 extern Game13D350ViewDraw D_800891D8[];
 
 Game13D350ViewWord *func_1510FEA0(Game13D350ViewWord *arg0, s32 arg1) {
@@ -319,7 +318,6 @@ typedef struct Game13D350Tile {
 
 s32 func_1510D0EC(s32, s32 *, s32, s32);
 s32 func_150A6210(f32 *, f32, f32, f32, f32, f32, f32);
-extern SceneHeader *D_800B0DF0;
 
 Game13D350Command *func_15110CFC(Game13D350Command *arg0, Vtx **arg1, s32 arg2, s32 arg3, s32 arg4,
                                  u32 width, u32 height, u32 tileWidth, u32 tileHeight, f32 arg9, f32 arg10,
@@ -533,7 +531,6 @@ void func_10004074(s32);
 void func_1510D694(s32);
 void func_15111858(void);
 s32 func_1502B7F0(void **, s32, ...);
-extern SceneHeader *D_800B0DF0;
 
 void func_1511172C(s32 arg0) {
     s32 i;

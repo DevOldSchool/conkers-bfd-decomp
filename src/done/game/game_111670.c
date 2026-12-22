@@ -185,8 +185,6 @@ void func_150A7960(void *, f32, f32, f32, f32 *, f32 *, f32 *);
 void func_1510F800(s32);
 s32 func_151EF610(void);
 void func_1511490C(void *, void *);
-extern SurfaceCandidate D_800D3300[40];
-extern PlacedObject *D_800DBEF4;
 
 void func_150E4928(PlacedObject *arg0) {
     s16 selectedIndex;

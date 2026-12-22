@@ -92,7 +92,6 @@ void func_150B12FC(u8 *arg0) {
 }
 void func_15052760(void *, s16);
 void func_150585F0(u8 *, f32);
-extern SpawnRecord *D_800D20FC;
 
 void func_150B1484(u8 *arg0) {
     u16 original;

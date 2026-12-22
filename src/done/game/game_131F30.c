@@ -20,7 +20,6 @@ typedef struct Game131F30Request {
 extern Game131F30Choices D_800A2380;
 extern Game131F30Choices D_800A238C;
 extern Game131F30Choices D_800A2398;
-extern PlacedObject *D_800DBEF4;
 
 void func_15104A80(PlacedObject *arg0) {
     struct127 *selected;
@@ -492,8 +491,6 @@ typedef struct Game131F30Effect {
     u8 pad14[0x14];
     s32 unk_28;
 } Game131F30Effect;
-
-extern EffectLink *D_800DCE50[2][104];
 
 void *func_15105C24(s32 arg0) {
     u8 var_v0;

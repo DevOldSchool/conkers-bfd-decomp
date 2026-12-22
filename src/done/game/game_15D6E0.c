@@ -1,11 +1,10 @@
 #include "types.h"
+#include "globals.h"
 
 /*
  * Reviewed source unit: src/game/game_15D6E0.c
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_direct_call_singletons.md
  */
-
-extern SceneHeader *D_800B0DF0;
 
 typedef void (*Game15D6E0Update)(void *);
 

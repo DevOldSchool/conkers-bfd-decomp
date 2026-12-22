@@ -219,7 +219,6 @@ void func_15155F90(void) {
         *(u8 *)((u8 *)temp_v0 + 0x11) = 1U;
     }
 }
-extern EffectLink *D_800DCE50[2][104];
 
 void *func_15155FD4(s32 arg0) {
     EffectLink *node;

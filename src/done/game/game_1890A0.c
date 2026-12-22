@@ -31,7 +31,6 @@ s32 *func_1513F4E4(s32 *, u8, u8 *);
 void *func_15142FBC(void *, s32, s32, u8 *);
 void func_151441A4(s16 *, s16 *, s16 *, s16 *, u8, u8, u8, s32, u8, u8, u8, u8, u8, u8);
 void func_151442FC(s16 *, s16 *, s16 *, s16 *, u8, u8, u8, u8, u8, u8, u8, u8, u8, u8);
-extern TextureSource D_80090B60[];
 
 void *func_1515BBF0(s32 *arg0, u8 *arg1, s32 arg2) {
     Gfx *gdl;
@@ -177,7 +176,6 @@ s32 func_1515C0F8(Game1890A0State *arg0, u8 **arg1) {
     }
     return 0;
 }
-extern EffectLink *D_800DCE50[2][104];
 
 void func_1515C158(void) {
     EffectLink *node;

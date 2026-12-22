@@ -72,7 +72,6 @@ typedef struct Game30E90ModelEntry {
     s32 present;
 } Game30E90ModelEntry;
 
-extern PlacedObject *D_800DBEF4;
 extern Game30E90Callback D_80088C90[];
 extern Game30E90Type D_800A26C0[];
 extern Game30E90ModelEntry *D_800B0E50;
@@ -343,7 +342,6 @@ void func_150039E0(s32 arg0, s32 arg1) {
         }
     }
 }
-extern PlacedObject *D_800DBEF4;
 
 void func_15004574(void) {
     if (D_800DBF88 != 0xFF) {

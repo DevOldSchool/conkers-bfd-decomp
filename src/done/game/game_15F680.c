@@ -910,7 +910,6 @@ typedef struct Game15F680TextureLocals {
 } Game15F680TextureLocals;
 
 s32 func_1510D0EC(s32, s32 *, s32, s32);
-extern TextureSource D_80090B60[];
 
 s32 func_15133EEC(s32 arg0, u16 arg1, u8 arg2, s32 arg3) {
     s32 source;

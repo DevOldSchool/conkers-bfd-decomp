@@ -99,7 +99,6 @@ s32 func_15183290(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s3
     }
     return i;
 }
-extern ModelSlot D_800DDE80[11];
 void func_15183ACC(s32); /* extern */
 void *func_1502B6BC(u32 *, s32, s32, s32, ...);
 

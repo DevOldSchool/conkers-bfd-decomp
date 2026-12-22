@@ -14,7 +14,6 @@ typedef struct {
 
 GameB3020Image *func_1502B5C8(u32 *, s32, ...);
 s32 func_15085BE8(void);
-extern PathNode *D_800D2350;
 
 void func_15085B70(void *arg0) {
     GameB3020Image *image;

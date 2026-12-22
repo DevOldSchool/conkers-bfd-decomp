@@ -720,7 +720,6 @@ s16 func_15143044(u8 arg0, s32 arg1) {
     return (s16) (0x7FFF - arg0);
 }
 extern s32 D_800915B0;
-extern TextureSource D_80090B60[];
 
 u32 func_1514306C(s32 arg0, s32 arg1, s32 arg2, u8 arg3) {
     u32 value;
@@ -1187,7 +1186,6 @@ u8 func_15143E94(s32 arg0, s32 arg1) {
 }
 
 /* frames of D_80090B60[0]; the code addresses it by its own symbol */
-extern u8 D_80090B64[];
 
 s32 func_1514401C(u8 arg0, s32 *arg1, s32 *arg2, u8 arg3) {
     s32 boundary;
@@ -2070,7 +2068,6 @@ s32 func_15145AD8(Vec3f *arg0, Vec3f *arg1, Game145AD8Actor *arg2, Vec3f *arg3, 
         }
     }
 }
-extern PlacedObject *D_800DBEF4;
 
 s32 func_15145C90(s32 arg0) {
     if (arg0 < 0) {

@@ -124,7 +124,6 @@ void func_1511A6FC(PlacedObject *arg0) {
 }
 s32 func_15022B08(s32, s32);
 void func_151162D4(void *);
-extern PlacedObject *D_800DBEF4;
 
 void func_1511A738(PlacedObject *arg0) {
     if ((D_800C35EA[0] == 1) &&

@@ -31,6 +31,4 @@ typedef struct GameD36C0TreeNode {
     s16 one_offset;
 } GameD36C0TreeNode;
 
-extern SpatialNode *D_800DBE48;
-
 #pragma GLOBAL_ASM("asm/nonmatchings/game_D36C0/func_150A6760.s")

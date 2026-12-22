@@ -828,7 +828,6 @@ u32 func_150A2AEC(u32 arg0, s32 arg1, s32 *arg2) {
 }
 
 u64 func_10026800(u64, u64);
-extern PlayerState D_800D2138;
 
 s32 func_150A2CA4(s32 arg0) {
     s32 i;

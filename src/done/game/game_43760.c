@@ -9,7 +9,6 @@
 void func_100226F0(void *arg0, s32 arg1);
 
 extern u8 D_800CC298[];
-extern PlayerState D_800D2138;
 
 void func_150162B0(void) {
     func_100226F0(D_800CC2D0, 0x4F4C);

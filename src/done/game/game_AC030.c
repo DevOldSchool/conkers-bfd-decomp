@@ -699,7 +699,6 @@ typedef struct GameAC030TargetGroups {
 struct178 *func_150A3194(s32, s32, s32, s32, s32);
 s32 func_15037698(s32, s32, s32, f32, f32, f32, f32 *, f32, s32, s32);
 extern GameAC030TargetGroups D_80086C50;
-extern EffectLink *D_800DCE50[2][104];
 
 s32 func_1507FFD8(void *arg0) {
     struct178 *found;

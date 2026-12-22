@@ -108,7 +108,6 @@ void func_15174BF0(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, f
 }
 s32 func_150A3A70(s32, s32);
 void func_1510F800(s32);
-extern SurfaceCandidate D_800D3300[40];
 
 void func_15174FA4(s32 arg0, s32 arg1, s32 arg2, s32 arg3,
                    s32 arg4, s32 arg5, s32 arg6, s32 arg7,
@@ -334,8 +333,6 @@ f32 sqrtf(f32);
 f32 fabsf(f32);
 #pragma intrinsic(fabsf)
 extern Game17725CState D_8008D0B0[];
-extern ModelSlot D_800DDE80[11];
-extern PlayerState D_800D2138;
 
 void func_15175958(Game174BF0Actor *actor) {
     s32 speed;
@@ -725,8 +722,6 @@ typedef struct Game176B84Actor {
     u8 fading;
 } Game176B84Actor;
 
-extern ModelSlot D_800DDE80[11];
-
 void func_15176B84(Game176B84Actor *arg0) {
     s32 alpha;
 
@@ -783,7 +778,6 @@ void func_150A7790(void *, s32);
 void func_150A8050(void *, f32, f32, f32);
 void func_150A7A48(void *, void *, void *);
 void *func_15142FBC(void *, s32, s32, u8 *);
-extern ModelSlot D_800DDE80[11];
 
 void *func_15176DF0(u32 *gdl, Game174BF0Actor *state, s16 arg2) {
     s32 model;
@@ -850,7 +844,6 @@ typedef struct Game1770C8Packet {
 void func_150A7790(void *, s32);
 void func_150A8050(void *, f32, f32, f32);
 s32 func_1510AEE0(f32 *, f32, f32, f32, f32, f32, f32, f32, f32 *, f32 *);
-extern ModelSlot D_800DDE80[11];
 
 void *func_151770C8(u32 *gdl, u8 *arg1, s16 arg2) {
     Game1770C8Packet packet;

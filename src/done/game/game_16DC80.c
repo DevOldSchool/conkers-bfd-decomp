@@ -317,7 +317,6 @@ void func_15141250(Game1411E4State *arg0) {
     D_800DC9F0 -= 1;
     D_80089FE4[arg0->field_168](arg0);
 }
-extern EffectLink *D_800DCE50[2][104];
 
 void func_151412BC(void) {
     Game16DC80Object *current;

@@ -35,9 +35,6 @@ typedef struct {
     f32 z;
 } Game1A5440Vec;
 
-extern TextureSource *D_8008CA4C[];
-
-
 /* Spawn record copied to child + 0x10; the field names follow Game1A5440Actor. */
 typedef struct {
     /* 0x00 */ TextureSource *resource;

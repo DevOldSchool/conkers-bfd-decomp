@@ -14,9 +14,6 @@ typedef struct Game1B8F40Node {
     u8 type;
 } Game1B8F40Node;
 
-extern EffectLink *D_800DCE50[2][104];
-extern EffectLink *D_800DD198[6];
-
 typedef struct Game1B8F40Effect {
     u8 pad0[0x2C];
     s32 field2C;

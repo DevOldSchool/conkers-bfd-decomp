@@ -24,9 +24,7 @@ void func_15008BE0(void);
 void func_1500ABA0(s32);
 void func_15012FE0(void);
 void func_15178EB0(void);
-extern SceneHeader *D_800B0DF0;
 extern s32 D_800BE4E0;
-extern EffectLink *D_800DD198[6];
 
 void func_1500E470(s32 arg0) {
     u8 temp_v0;

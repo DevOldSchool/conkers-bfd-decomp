@@ -17,7 +17,6 @@ void func_150175E0(void);
 void func_150177F8(void);
 void func_1503FB08(void);
 void func_15089BB0(void);
-extern PlayerState D_800D2138;
 
 void func_15007A70(s16 arg0, s16 arg1, s16 arg2) {
     D_800BE9B4 = 2;
@@ -123,7 +122,6 @@ void func_15017930(s32);
 void func_15085710(s16, s16, s32);
 void func_150A11C4(void *);
 void func_151E81EC(void);
-extern SceneHeader *D_800B0DF0;
 extern struct Game1CA420Effect *D_800E0920;
 
 void func_15007B3C(void) {

@@ -19,7 +19,6 @@ typedef struct Game43B20Target {
     s8 unk15;
 } Game43B20Target;
 
-extern SpawnRecord *D_800D20FC;
 extern Game43B20Target *D_800D212C;
 
 void func_15016670(void) {

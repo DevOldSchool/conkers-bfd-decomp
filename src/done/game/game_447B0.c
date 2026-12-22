@@ -7,7 +7,6 @@
  */
 
 void func_100226F0(void *arg0, s32 arg1);
-extern PlayerState D_800D2138;
 
 /* Call context: func_100226F0: unique active declaration in the allowed source */
 /* Call context: func_1501748C: unique active declaration in the allowed source */

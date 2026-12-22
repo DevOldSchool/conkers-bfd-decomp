@@ -485,8 +485,6 @@ void *func_1518D1C0(void *, s16, s16, u8, u8, s32, void *);
 
 extern Game50D80DispatchEntry *D_800C35F0[];
 extern struct108 *D_800DBFF0;
-extern SceneHeader *D_800B0DF0;
-extern ModelDescriptor *D_800D1C90[187];
 
 /*
  * This unit's .data section runs from 0x80084110 to 0x8008415A plus end-of-object padding to

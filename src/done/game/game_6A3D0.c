@@ -19,7 +19,6 @@ s32 func_1503D774(s32, void *);
 s32 func_1503D660(s32, s32);
 void func_10004074(void *);
 void func_1503DD1C(s32);
-extern ModelTexture *D_800C5338[187];
 extern void *D_800C6360[];
 extern s32 D_800C5C08[];
 
@@ -206,7 +205,6 @@ void func_1503D484(AnimationRoute *routeRecord, s32 modelIndex) {
     }
     D_800C5A90[modelIndex] = (s16)(routeRecord - routeBase);
 }
-extern AnimationRoute *D_800D1588[187];
 
 void func_1503D510(s32 arg0) {
     s32 i;
@@ -285,7 +283,6 @@ s32 func_1503D660(s32 arg0, s32 arg1) {
     return 0;
 }
 s32 *func_1502B6BC(u32 *, s32, s32, s32, ...);
-extern ModelDescriptor *D_800D1C90[187];
 
 /* Semantic role: model_load_bank11_defaults.
  * The first relocated descriptor pointer becomes D_800D1C90[modelIndex].
@@ -398,7 +395,6 @@ s32 func_1503DC3C(s32);
 s32 func_15084044(void *, s32);
 void func_1510CE60(s32, s32, s32, s32, void *);
 extern s32 D_800C5C08[];
-extern ModelTexture *D_800C5338[187];
 
 s32 func_1503DA9C(u8 *arg0, s32 arg1, s32 arg2, s32 arg3) {
     u8 *node;
@@ -429,7 +425,6 @@ s32 func_1503DA9C(u8 *arg0, s32 arg1, s32 arg2, s32 arg3) {
 }
 extern s32 func_1510D0EC(s32, s32 *, s32, s32);
 extern void func_1510D7AC(s32 arg0);
-extern ModelTexture *D_800C5338[187];
 
 /* Semantic role: model_load_descriptor_flat_textures.
  * Twelve-byte descriptors supply flat IDs at +4 and receive loaded bases at +0.

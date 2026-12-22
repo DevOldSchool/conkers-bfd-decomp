@@ -696,7 +696,6 @@ typedef struct Game36680Record {
     s8 scaleY;
 } Game36680Record;
 
-extern SceneHeader *D_800B0DF0;
 extern Game36680Record *D_800DDD18;
 s32 func_151EF610(void);
 

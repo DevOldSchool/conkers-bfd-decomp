@@ -43,7 +43,6 @@ Game19F150Object *func_15171CA0(s16 arg0, u16 arg1, u8 arg2, s32 arg3, s32 arg4,
 }
 Game19F150Object *func_15171CA0(s16, u16, u8, s32, s32, s32, u8, s32);
 s32 func_15172B20(s32, f32, f32, f32, f32, s32, s32, u8);
-extern TextureSource *D_8008CA4C[];
 
 void func_15171D4C(f32 arg0, f32 arg1, f32 arg2, s16 arg3,
                     u16 arg4, u8 arg5, f32 arg6, s32 arg7,
@@ -76,7 +75,6 @@ s32 func_151725FC(Vtx_t *, s32, f32, f32, f32, f32, s32, u8);
 f32 func_15047C00(f32);
 f32 func_15047D60(f32);
 void func_1510E82C(s32, s32, s32, s32, s32, s32, f32, f32, f32, f32, u16, s32);
-extern TextureSource *D_8008CA4C[];
 
 void func_15171F04(f32 arg0, f32 arg1, f32 arg2, s32 arg3,
                    s16 arg4, u16 arg5, u8 arg6, s32 arg7, s32 arg8,

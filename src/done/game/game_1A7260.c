@@ -1,4 +1,5 @@
 #include "types.h"
+#include "globals.h"
 
 /*
  * Reviewed source unit: src/game/game_1A7260.c
@@ -14,7 +15,6 @@ typedef struct {
 } Game179DB0State;
 
 extern Game179DB0State D_8008D0B0[];
-extern ModelSlot D_800DDE80[11];
 f32 func_15047D60(f32);
 
 void func_15179DB0(u8 arg0) {

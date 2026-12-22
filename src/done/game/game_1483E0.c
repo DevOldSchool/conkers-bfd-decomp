@@ -34,7 +34,6 @@ void func_1511AF30(void *arg0) {
     *(f32 *)((u8 *)arg0 + 0) = *(f32 *)((u8 *)arg0 + 0x80) + *(f32 *)((u8 *)arg0 + 0x7C);
 }
 
-extern PlacedObject *D_800DBEF4;
 s32 func_15022B08(s32, s32);
 void func_1511F990(void *, s32);
 void func_15114D24(void *, s32, s32, s16, s32, s32);

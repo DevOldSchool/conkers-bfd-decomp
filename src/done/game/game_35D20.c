@@ -6,8 +6,6 @@
  * Boundary evidence: docs/evidence/boundaries/game/mapping/game_compact_multi_function_units.md
  */
 
-extern EffectLink *D_800DCE50[2][104];
-
 void func_15008870(s32 arg0) {
     s32 start = 0;
     s32 end = 104;

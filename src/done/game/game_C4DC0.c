@@ -71,7 +71,6 @@ typedef struct GameC4DC0Owner {
 s32 func_15082A44(SpawnRecord *, s32, s32, s32, s32);
 s32 func_15083E0C(s32);
 void *func_15083E90(u8);
-extern SpawnRecord *D_800D20FC;
 
 s32 func_15097910(s32 arg0, u8 arg1) {
     s32 result;
@@ -1080,7 +1079,6 @@ s32 func_150AC9C0(f32, f32, f32, f32, f32, f32, void *, s16 *, f32 *, f32 *, f32
 f32 func_15144BC8(f32);
 s8 func_151E564C(void);
 s32 func_151E565C(void);
-extern PathNode *D_800D2350;
 
 s32 func_15099C14(s32 arg0, s32 arg1, s32 *arg2) {
     struct127 *obj;

@@ -13,7 +13,6 @@ s32 func_10010344(s32, void *, u32, s16, s32);
 void func_1507C3E0(void *, s16 *, s16 *, s16 *);
 void func_1508EE0C(u16, s32);
 void func_151D69B4(void *, void *);
-extern PlacedObject *D_800DBEF4;
 
 /* unk_7C is the bobbing phase, unk_80 the base height, unk_84 the respawn timer. */
 void func_15119FC0(PlacedObject *arg0) {

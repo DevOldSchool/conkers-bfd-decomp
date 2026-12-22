@@ -7,8 +7,6 @@
  */
 
 void func_100226F0(void *, s32);
-extern ModelDescriptor *D_800D1C90[187];
-extern AnimationRoute *D_800D1588[187];
 extern u8 D_800C5C08[];
 extern u8 D_800C6360[];
 

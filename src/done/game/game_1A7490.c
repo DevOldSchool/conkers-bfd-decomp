@@ -259,7 +259,6 @@ typedef struct {
 } Game1A7490Owner;
 
 s32 func_15094F70();
-extern TextureSource D_80090614;
 
 s32 func_1517A9A8(s32 arg0, s32 arg1) {
     Game1A7490Owner owner;

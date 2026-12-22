@@ -49,8 +49,6 @@ void func_1508295C(s32, s32, s32);
 void func_15085710(s16, s16, s32);
 void func_150A11C4(void *);
 void func_150A278C(void *);
-extern SceneHeader *D_800B0DF0;
-extern PlacedObject *D_800DBEF4;
 
 void func_1504A730(void) {
     s32 i;
@@ -246,8 +244,6 @@ s32 func_1504AEF4(s32 arg0, s32 arg1) {
     }
     return 0;
 }
-
-extern PlacedObject *D_800DBEF4;
 
 void func_1504AF10(Game77BE0AttachmentActor *arg0, s32 arg1, s32 arg2) {
     s32 selected;

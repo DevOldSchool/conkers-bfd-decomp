@@ -10,7 +10,6 @@
  */
 
 extern s32 D_800B0E30;
-extern SurfaceCandidate D_800D3300[40];
 void func_15001460(s8 *);
 void func_15001970(void);
 void func_15002754(void);
@@ -53,7 +52,6 @@ typedef struct {
 } Game305D0AssetEntry;
 
 extern Game305D0AssetEntry *D_800B0E50;
-extern SceneHeader *D_800B0DF0;
 void *func_10003C40(s32, s32, s32, s32);
 void func_100226F0(void *, s32);
 void func_15003120(s32, s32, s32);
@@ -184,7 +182,6 @@ void func_15003570(void) {
 }
 void func_150026E8(s32);
 s32 func_15002878(void);
-extern PlacedObject *D_800DBEF4;
 
 void func_15003668(s32 arg0) {
     s32 size;
