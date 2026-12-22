@@ -41,7 +41,7 @@ typedef struct SpawnPoint {
     f32 cameraZ;
     u8  unk_14;
     s8  unk_15;
-    s8  unk_16;         // another point to use instead, -1 or 0 for none
+    /* 0x16 */ s8  alternateSpawn;  // another point to use instead, -1 or 0 for none
     u8  pad17;
 } SpawnPoint;
 
@@ -117,7 +117,7 @@ typedef struct FlyerPreset {
 typedef struct PlacedObjectBehavior {
     void (*update)(PlacedObject *);
     void (*contact)(PlacedObject *, struct127 *);
-    s32 unk_08;         // goes to PlacedObject.unk_92
+    s32 unk_08;         // goes to PlacedObject.contactForAllActors
 } PlacedObjectBehavior;
 
 /* Target colors for a set of vertices of a level model, one per index; func_151739B0 blends towards them. */
@@ -210,9 +210,9 @@ typedef struct AttachmentPlacement {
     f32 x;
     f32 y;
     f32 z;
-    f32 unk_0C;  // angles of func_150A9B0C
-    f32 unk_10;
-    f32 unk_14;
+    /* 0xC */ f32 angleX;  // degrees
+    /* 0x10 */ f32 angleY;
+    /* 0x14 */ f32 angleZ;
 } AttachmentPlacement;
 
 /* Skinned model of an ActorAttachment, 0x3F8 bytes; func_1503F62C allocates it. */
@@ -220,10 +220,10 @@ typedef struct AttachedModel {
     struct197 animation;
     f32 *parentMatrix[2];  // one per frame, in both arrays
     f32 (*matrices[2])[4][4];
-    s32 unk_3F0;
+    /* 0x3F0 */ s32 joints;  // jointCount entries of 16 bytes
     u8  jointCount;
-    u8  unk_3F5;
-    u8  unk_3F6;  // set once the matrices exist
+    /* 0x3F5 */ u8  animationSet;  // entry of bank 0A with the animations of this model
+    /* 0x3F6 */ u8  matricesReady;  // set once the matrices are filled in
     u8  pad3F7;
 } AttachedModel;
 
@@ -234,7 +234,7 @@ typedef struct ActorAttachment {
     u8  joint;
     u8  opacity;
     u8  flags;
-    u8  unk_05;  // set once func_15030468 has updated the node
+    /* 0x5 */ u8  matrixReady;  // set by func_15030468, the node is not drawn before
     u8  id;
     u8  callback;  // index into D_800841C0, 0 for none
     u8  ownsVertices;
@@ -245,12 +245,12 @@ typedef struct ActorAttachment {
     u8  partCount;
     u8  unk_15;
     u8  unk_16;
-    s8  unk_17;  // animation argument of func_1503F62C, -1 for a rigid model
+    /* 0x17 */ s8  animationSet;  // entry of bank 0A with the animations of this model, -1 for a rigid model
     u16 textures[2];  // on segments 6 and 7, 0 for none
     u16 lifetime;  // 0xFFFF for no limit
     u16 parentId;  // attachment this one hangs on, 0 for the actor itself
     u16 parentJoint;
-    s16 unk_22;  // rotation
+    /* 0x22 */ s16 angleZ;  // 65536 per turn
     Gfx **displayLists;
     void *vertices[2];  // one buffer per frame
     void *unk_30;
@@ -328,9 +328,9 @@ typedef struct TextDescriptor {
     Vec3f position;
     f32 *x;  // percent of the view, used instead of position when flags has 0x8000
     f32 *y;  // the same, counted from the bottom
-    f32 *unk_20;  // percent, gives the box an angle from 55 to 125 degrees
+    /* 0x20 */ f32 *anglePercent;  // gives the box an angle from 55 to 125 degrees
     s16 unk_24;
-    u16 unk_26;  // start value of the countdown in the box
+    /* 0x26 */ u16 countdownStart;  // units of 1/30 s; start of a countdown while a string is complete; nothing tests it, the box waits for a button or flag 0x100
     u8  rgb[3];
     u8  unk_2B;
     void (*callback)(struct TextDescriptor *, s32, s32);
@@ -353,20 +353,20 @@ typedef struct VertexEffect {
     u8  flags;
     u8  shared;  // an earlier effect uses the same object
     u8  pad03;
-    f32 unk_04;
-    f32 unk_08;
+    /* 0x4 */ f32 inverseRadiusSq;  // of radius / 100, used for vertexAmplitudes only (flags & 4); 0 when radius is 0, the wave is then flat
+    /* 0x8 */ f32 amplitude;  // of the wave, before the distance is applied
     u16 radius;
     s16 x;
     s16 y;
     s16 z;
-    u16 unk_14;  // 12-bit phase, each call adds unk_16
-    s8  unk_16;
-    s8  unk_17;
-    u8  unk_18[6];
+    /* 0x14 */ u16 phase;  // 12 bits
+    /* 0x16 */ s8  phaseSpeed;  // added to phase on each call
+    /* 0x17 */ s8  phaseStep;  // per 100 units of distance, 256 per turn, gives vertexPhases (phase itself has 4096 per turn)
+    /* 0x18 */ u8  colorWave[6];  // base and range of red, green and blue
     u8  pad1E[2];
-    f32 *unk_20;  // unk_20, unk_24 and unk_28 have one entry per vertex
-    u8  *unk_24;
-    u8  *unk_28;
+    /* 0x20 */ f32 *vertexAmplitudes;  // one per vertex, height of its wave: multiplied by the sine and added to y; only with flags & 4
+    /* 0x24 */ u8  *vertexPhases;  // one per vertex, 256 per turn; phase / 16 is subtracted from it
+    /* 0x28 */ u8  *vertexDirections;  // one per vertex, 256 per turn; tilts the normal
 } VertexEffect;
 
 /* Loaded model resource, list D_800DC460 to D_800DC464; one per D_800A3880 index in use. */
@@ -392,7 +392,7 @@ typedef struct GameTrackState {
     f32 z;
     f32 unk_C;   // vertical angle of a camera, x angle of a prop or actor, in degrees; x of a text box in percent
     f32 yaw;     // degrees; y of a text box in percent
-    f32 unk_14;  // third angle of a camera, prop or actor; unk_20 of a text box
+    f32 unk_14;  // third angle of a camera, prop or actor; anglePercent of a text box
     f32 unk_18;  // unk_18 to unk_20: scales of a prop in percent, -9999 for none; an actor uses the first two; unk_18 is also the range of a light
     f32 unk_1C;
     f32 unk_20;
@@ -476,21 +476,21 @@ typedef struct ZoneSet {
  */
 typedef struct MatchSettings {
     u8 unk_00;
-    s8 unk_01;
-    s8 unk_02;
-    u8 unk_03;
-    u8 unk_04;
+    /* 0x1 */ s8 lives;  // at least 1; with a time limit every player gets 99 instead
+    /* 0x2 */ s8 timeLimit;  // minutes; below 3 for none
+    /* 0x3 */ u8 botLevel;  // 0 to 4, column of the bot tables from D_800872B0
+    /* 0x4 */ u8 showRadar;  // the round map of the actors near each player, func_15093B58
     u8 unk_05;  // the meaning of unk_05 and unk_06 depends on the mode, see func_151E22BC
     u8 unk_06;
     u8 pad07;
     u8 unk_08;
-    u8 unk_09;
+    /* 0x9 */ u8 scoreLimit;  // without teams, the match ends when one player has this many kills; 0 for none
 } MatchSettings;
 
 /* One racer on the track of a race; func_150870D0 allocates the array at D_800872A0: D_800D2398 racers, then D_800D2399 spare entries. */
 typedef struct RaceEntry {
-    f32 unk_00;  // position across the track, 0 to 1
-    f32 unk_04;  // value unk_00 moves towards
+    /* 0x0 */ f32 trackSide;  // position across the track, 0 at the path node and 1 at its linked node; can lie outside that while state is 0
+    /* 0x4 */ f32 targetTrackSide;  // value trackSide moves towards
     f32 phase;  // position between nodes[1] and nodes[2], 0 to 1
     f32 directionX;
     f32 directionZ;
@@ -540,7 +540,7 @@ typedef struct MotionTrail {
         struct127 *actor;
         PlacedObject *object;
     }   owner;
-    s32 unk_14;  // replaces the actor's hiddenParts while the trail is drawn
+    /* 0x14 */ s32 hiddenParts;  // replaces the actor's hiddenParts while the trail is drawn
 } MotionTrail;
 
 /*
@@ -552,11 +552,11 @@ typedef struct PointLight {
     struct PointLight *next;
     u8 unk_4;  // only 0 is drawn
     u8 color[3];
-    u8 unk_8;  // tested against the mask of the drawn object; 1 limits the light to the views in unk_C
+    /* 0x8 */ u8 objectMask;  // tested against the mask of the draw: bit 0 the level, bit 1 actors; a light with bit 0 lights actors only in views in visibleViews
     u8 disabled;
-    u8 unk_A;  // one bit per view that does not get the light
+    /* 0xA */ u8 hiddenViews;  // one bit per view that does not get the light
     u8 group;  // func_1515F170 switches the lights of one group
-    u8 unk_C;  // one bit per view
+    /* 0xC */ u8 visibleViews;  // one bit per view whose level drawing picked the light, cleared by func_1515D69C
     u8 padD;
     s16 position[3];
     s16 cache[4][3];  // position in each view

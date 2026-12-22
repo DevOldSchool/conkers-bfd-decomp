@@ -144,8 +144,8 @@ void func_1504A730(void) {
         if (D_800CC27C >= 6) {
             D_800CC27C = 0;
         }
-        if (D_800B0DF0->unk_49 != 0) {
-            D_80086004[D_800B0DF0->unk_49](p);
+        if (D_800B0DF0->actorPreUpdateCallback != 0) {
+            D_80086004[D_800B0DF0->actorPreUpdateCallback](p);
         }
         if (!(p->unk25C & 0x200)) {
             if (D_80086014[p->interaction_state] != NULL) {
@@ -173,8 +173,8 @@ void func_1504A730(void) {
             p->old_z_position != p->z_position) {
             p->moved = 1;
         }
-        if (D_800B0DF0->unk_4A != 0) {
-            D_8008600C[D_800B0DF0->unk_4A](p);
+        if (D_800B0DF0->actorPostUpdateCallback != 0) {
+            D_8008600C[D_800B0DF0->actorPostUpdateCallback](p);
         }
     }
     {
@@ -262,14 +262,14 @@ void func_1504AF10(Game77BE0AttachmentActor *arg0, s32 arg1, s32 arg2) {
         index = arg0->attachment & 0xFFF;
         if (type == 3) {
             if (arg2 != 0) {
-                D_800DBEF4[index].unk_4E = 0;
+                D_800DBEF4[index].transformSource = 0;
                 arg0->attachment = 0;
                 return;
             }
-            D_800DBEF4[index].unk_4E =
+            D_800DBEF4[index].transformSource =
                 ((struct127 *)arg0 - D_800CC2D0) + 0x64;
             if (arg1 != 0) {
-                D_800DBEF4[index].unk_4E = 0;
+                D_800DBEF4[index].transformSource = 0;
                 return;
             }
             D_800DBEF4[index].flags &= 0xFF9F;

@@ -53,7 +53,7 @@ void func_15188810(void *arg0, s32 arg1, s32 arg2) {
         var_s0->timer = arg1;
         var_s0->buffer = (s32)buffer;
         var_s0->owner.actor = arg0;
-        var_s0->unk_14 = 0;
+        var_s0->hiddenParts = 0;
         func_100226F0(buffer, size);
         func_15188A58(var_s0, &D_800DF7C8[0]);
     }
@@ -447,7 +447,7 @@ s32 func_151895F4(s32 arg0, void *arg1, s16 arg2) {
         return arg0;
     }
     previous = actor->hiddenParts;
-    actor->hiddenParts = item->unk_14;
+    actor->hiddenParts = item->hiddenParts;
     for (count = 0; count < total; count++) {
         phase = step * (count * 0x20 + 0x60);
         D_800DF7C0 = item->buffer + ((stride + count * rate) << 6);
@@ -493,7 +493,7 @@ void func_151898C0(s32 arg0, s32 arg1) {
 
     for (node = D_800DF7C8[0]; node != 0; node = node->next) {
         if (arg0 == (s32)node->owner.actor) {
-            node->unk_14 = arg1;
+            node->hiddenParts = arg1;
             return;
         }
     }

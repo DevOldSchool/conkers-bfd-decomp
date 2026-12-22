@@ -87,10 +87,10 @@ void *func_1516A7B0(u32 arg0, s32 arg1, s32 arg2, TextCallback arg3, TextDescrip
         object->field1F = 0;
         if (arg4 != NULL) {
             object->supplied = 1;
-            object->size = arg4->unk_26;
+            object->size = arg4->countdownStart;
         } else {
             object->supplied = 0;
-            object->size = descriptor->unk_26 >> 1;
+            object->size = descriptor->countdownStart >> 1;
         }
         object->field18 = 0;
         object->field1A = 0;

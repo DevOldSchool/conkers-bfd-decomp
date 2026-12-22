@@ -483,13 +483,13 @@ s32 func_1502460C(Game50D80Record *record, s32 arg1, s32 arg2, s32 arg3, s32 arg
                     message->descriptor.flags = 0x8011;
                 }
                 message->descriptor.text.string = text;
-                message->descriptor.unk_26 = 100;
+                message->descriptor.countdownStart = 100;
                 message->descriptor.count = 1;
                 message->descriptor.unk_24 = 0;
                 message->descriptor.x = &D_800C3958[arg4][arg1].unk_C;
                 message->descriptor.y = &D_800C3958[arg4][arg1].yaw;
                 message->descriptor.unk_2B = 1;
-                message->descriptor.unk_20 = &D_800C3958[arg4][arg1].unk_14;
+                message->descriptor.anglePercent = &D_800C3958[arg4][arg1].unk_14;
                 message->descriptor.rgb[0] = colors[record->field5][0];
                 message->descriptor.rgb[1] = colors[record->field5][1];
                 message->descriptor.rgb[2] = colors[record->field5][2];
@@ -1129,7 +1129,7 @@ s32 func_1502460C(Game50D80Record *record, s32 arg1, s32 arg2, s32 arg3, s32 arg
             D_800C3C8C = 1;
         } else if (record->value == 0x72) {
             if (actor != NULL) {
-                actor->modelOffsetY = D_800D1C90[actor->id]->unk_06;
+                actor->modelOffsetY = D_800D1C90[actor->id]->modelOffsetY;
             }
         } else if (record->value == 0x78) {
             D_800C3C8D = 1;

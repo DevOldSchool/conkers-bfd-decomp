@@ -130,7 +130,7 @@ void func_150039E0(s32 arg0, s32 arg1) {
             callbackId = list[index].callback.id;
             object->update = D_80088C90[callbackId].update;
             object->contact = D_80088C90[list[index].callback.id].contact;
-            object->unk_92 = D_80088C90[list[index].callback.id].unk_08;
+            object->contactForAllActors = D_80088C90[list[index].callback.id].unk_08;
             if (list[index].callback.id == 0x16) {
                 special = 1;
             }
@@ -143,7 +143,7 @@ void func_150039E0(s32 arg0, s32 arg1) {
         object->unk_80.w = 0;
         object->unk_84.w = 0;
         object->sound = 0;
-        object->unk_4E = 0;
+        object->transformSource = 0;
         object->effectFlags = 0;
         object->state = 4;
         object->spinX = object->spinY = object->spinZ = 0;
@@ -151,7 +151,7 @@ void func_150039E0(s32 arg0, s32 arg1) {
         object->alpha = 0xFF;
         object->viewAlpha[0] = object->viewAlpha[1] = object->viewAlpha[2] = object->viewAlpha[3] = 0xFF;
         object->index = index;
-        object->unk_94 = NULL;
+        object->shadow = NULL;
         object->unk_98 = 0;
         if (object->commands == NULL) {
             type = list[index].type;
@@ -181,8 +181,8 @@ void func_150039E0(s32 arg0, s32 arg1) {
                 object->materials = model->materials;
             }
             if (index >= D_800DBF00) {
-                object->unk_4C = D_800A26C0[type].unk_00;
-                object->unk_4D = D_800A26C0[type].unk_01;
+                object->hasShadow = D_800A26C0[type].unk_00;
+                object->shadowSize = D_800A26C0[type].unk_01;
                 object->width = D_800A26C0[type].unk_04;
                 object->depth = D_800A26C0[type].unk_02;
                 object->flags = D_800A26C0[type].unk_08;
@@ -197,8 +197,8 @@ void func_150039E0(s32 arg0, s32 arg1) {
                 object->width = list[index].unk_2E;
                 object->depth = list[index].unk_30;
                 object->flags = list[index].unk_32;
-                object->unk_4C = list[index].unk_2C;
-                object->unk_4D = list[index].unk_2D;
+                object->hasShadow = list[index].unk_2C;
+                object->shadowSize = list[index].unk_2D;
                 object->range = list[index].unk_40;
                 id = list[index].unk_33;
                 if (id != 0) {
@@ -261,8 +261,8 @@ void func_150039E0(s32 arg0, s32 arg1) {
             object->width = list[index].unk_2E;
             object->depth = list[index].unk_30;
             object->flags = list[index].unk_32;
-            object->unk_4C = list[index].unk_2C;
-            object->unk_4D = list[index].unk_2D;
+            object->hasShadow = list[index].unk_2C;
+            object->shadowSize = list[index].unk_2D;
             object->range = list[index].unk_40;
             id = list[index].unk_33;
             if (id != 0) {
@@ -361,7 +361,7 @@ void func_150045C4(s32 arg0) {
         if (object->update == NULL ||
             object->update == func_15116058 ||
             object->update == func_15116110) {
-            object->unk_4E = 3;
+            object->transformSource = 3;
         }
         if (!(object->flags70 & 1)) {
             func_1511490C(matrix, object);

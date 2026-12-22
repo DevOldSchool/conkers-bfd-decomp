@@ -194,8 +194,8 @@ void func_150006E0(s32 arg0) {
     u8 *first;
     u8 *second;
 
-    D_800D9B20 = (f32)(u32)D_800B0DF0->unk_2;
-    D_800D9B1C = (f32)(u32)D_800B0DF0->unk_0;
+    D_800D9B20 = (f32)(u32)D_800B0DF0->nearPlane;
+    D_800D9B1C = (f32)(u32)D_800B0DF0->farPlane;
     D_800D3670 = 100.0f - D_800D9B1C;
     func_15000940(arg0);
     for (j = 0; j < 4; j++) {

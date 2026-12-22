@@ -193,13 +193,13 @@ void func_1503D484(AnimationRoute *routeRecord, s32 modelIndex) {
     AnimationRoute *routeBase;
 
     routeBase = routeRecord;
-    if (routeRecord->unk_0 != 0x3E7) {
+    if (routeRecord->descriptor != 0x3E7) {
         do {
             if (routeRecord->events != 0) {
                 func_1503D438(&routeRecord->events, (s32)routeBase);
             }
             routeRecord++;
-        } while (routeRecord->unk_0 != 0x3E7);
+        } while (routeRecord->descriptor != 0x3E7);
     }
     D_800C5A90[modelIndex] = (s16)(routeRecord - routeBase);
 }

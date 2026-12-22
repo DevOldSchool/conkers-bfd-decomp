@@ -188,13 +188,13 @@ void func_15080828(s32 arg0) {
             D_800D1958.flags |= 0x80;
         }
         D_800D1958.text.string = text;
-        D_800D1958.unk_26 = 100;
+        D_800D1958.countdownStart = 100;
         D_800D1958.count = 1;
         D_800D1958.unk_24 = 0;
         D_800D1958.unk_2B = 0;
         D_800D1958.x = &D_800D1988;
         D_800D1958.y = &D_800D198C;
-        D_800D1958.unk_20 = &D_800D1990;
+        D_800D1958.anglePercent = &D_800D1990;
         D_800D1958.rgb[0] = 255;
         D_800D1958.rgb[1] = 255;
         D_800D1958.rgb[2] = 255;

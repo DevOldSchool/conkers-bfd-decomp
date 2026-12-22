@@ -615,7 +615,7 @@ s32 func_151C87E0(struct127 *arg0, void *arg1) {
     s16 depth;
 
     if ((arg0->id < 0xBB) && (arg0->id != 0xFF)) {
-        radius = arg0->xz_scale * (f32)D_800D1C90[arg0->id]->unk_1A;
+        radius = arg0->xz_scale * (f32)D_800D1C90[arg0->id]->collisionRadius;
     } else {
         radius = 50.0f;
     }

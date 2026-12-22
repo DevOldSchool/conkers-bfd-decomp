@@ -73,10 +73,10 @@ PointLight *func_1515D5F8(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 
         temp_v0->color[0] = arg4;
         temp_v0->color[1] = arg5;
         temp_v0->color[2] = arg6;
-        temp_v0->unk_8 = arg7;
+        temp_v0->objectMask = arg7;
         temp_v0->disabled = arg8;
         temp_v0->group = arg9;
-        temp_v0->unk_A = 0;
+        temp_v0->hiddenViews = 0;
         temp_v0->position[0] = arg0;
         temp_v0->position[1] = arg1;
         temp_v0->position[2] = arg2;
@@ -93,7 +93,7 @@ void func_1515D69C(void) {
     var_v0 = D_800DCD78;
     if (var_v0 != 0) {
         do {
-            var_v0->unk_C = 0;
+            var_v0->visibleViews = 0;
             var_v0->cacheMask = 0;
             var_v0 = var_v0->next;
         } while (var_v0 != 0);
@@ -227,8 +227,8 @@ Game18A8F0Command *func_1515D914(Game18A8F0Command *gdl, s32 viewport, s32 x, s3
     }
     count = 0;
     for (node = D_800DCD78; node != NULL; node = node->next) {
-        if (((node->unk_C & viewMask) || (flags & 0x20) || !(node->unk_8 & 1)) && (node->unk_8 & mask) &&
-            node->disabled == 0 && !(node->unk_A & viewMask)) {
+        if (((node->visibleViews & viewMask) || (flags & 0x20) || !(node->objectMask & 1)) && (node->objectMask & mask) &&
+            node->disabled == 0 && !(node->hiddenViews & viewMask)) {
             if (node->unk_4 == 0) {
                 // RULE-EXCEPTION: compiler-deleted test (maintainer ruling 2026-12-22, MATCH-PENDING): the ROM shows no test
                 // here, so its wording and position are a guess. The ROM computes maxLights - 1 at 0x1515DCF0, before
@@ -318,7 +318,7 @@ Game18A8F0Command *func_1515D914(Game18A8F0Command *gdl, s32 viewport, s32 x, s3
                 listOut[i] = node;
             }
             if (flags & 0x20) {
-                node->unk_C |= viewMask;
+                node->visibleViews |= viewMask;
             }
             // RULE-EXCEPTION: single-case switch (maintainer ruling 2026-12-22, MATCH-PENDING): the ROM shows one test of
             // unk_4 against 0, at 0x1515E0C8, which a plain if also gives; with the plain if gdl and flags trade $s3 and $s2 (score 595).

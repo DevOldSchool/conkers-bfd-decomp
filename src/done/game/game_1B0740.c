@@ -115,7 +115,7 @@ void func_151838B0(s32 arg0) {
             D_800DDE80[arg0 + 1].resource = resource;
             D_800DDE80[arg0 + 1].upVertices = resource->upVertices;
             D_800DDE80[arg0 + 1].downVertices = resource->downVertices;
-            D_800DDE80[arg0 + 1].unk_10 = NULL;
+            D_800DDE80[arg0 + 1].textureList = NULL;
             D_800DDE80[arg0 + 1].displayList = D_800DDE80[arg0].displayList;
             D_800DDF69[arg0] = 1;
         }
@@ -145,7 +145,7 @@ void func_151839F0(s32 arg0, s32 arg1) {
                 D_800DDE80[arg1].upVertices = resource->upVertices;
                 D_800DDE80[arg1].downVertices = resource->downVertices;
                 D_800DDE80[arg1].displayList = resource->displayList;
-                D_800DDE80[arg1].unk_10 = NULL;
+                D_800DDE80[arg1].textureList = NULL;
                 D_800DDF68[arg1] = 1;
             }
         }
@@ -163,8 +163,8 @@ void func_15183ACC(s32 arg0) {
             D_800DDE80[arg0].upVertices = allocated->upVertices;
             D_800DDE80[arg0].downVertices = allocated->downVertices;
             D_800DDE80[arg0].displayList = allocated->displayList;
-            D_800DDF78[arg0] = (s32)allocated->unk_10;
-            func_1510CE60(D_800DDF78[arg0], 0, 1, 0x3E, &D_800DDE80[arg0].unk_10);
+            D_800DDF78[arg0] = (s32)allocated->setupDisplayList;
+            func_1510CE60(D_800DDF78[arg0], 0, 1, 0x3E, &D_800DDE80[arg0].textureList);
             D_800DDF68[arg0] = 1;
         }
     }
@@ -193,9 +193,9 @@ Game1B0740Command *func_15183BA4(Game1B0740Command *arg0, s32 arg1, s32 arg2, s3
 void func_10004074(s32);
 
 void func_15183C28(s32 arg0) {
-    if (D_800DDE80[arg0].unk_10 != NULL) {
-        func_1510D630(D_800DDE80[arg0].unk_10);
-        D_800DDE80[arg0].unk_10 = NULL;
+    if (D_800DDE80[arg0].textureList != NULL) {
+        func_1510D630(D_800DDE80[arg0].textureList);
+        D_800DDE80[arg0].textureList = NULL;
     }
     if (arg0 == 8) {
         if (D_800DDF71 != -2) {

@@ -485,7 +485,7 @@ s32 func_1502C974(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
         func_150849CC((&D_800CC2D0[arg1]), &selected);
     }
     func_1502D54C(arg1, color);
-    if (D_800B0DF0->fogMode != 0) {
+    if (D_800B0DF0->fogEnd != 0) {
         func_1502D630((&D_800CC2D0[arg1]), color, arg2);
     } else {
         color[3] = 0xFF;
@@ -600,7 +600,7 @@ void *func_1502CCFC(Game58F80Command *dl, s32 arg1, void *arg2, s32 arg3, s32 ar
         { Game58F80Command *g = dl++; g->first = 0xD9FFFFFF; g->second = 0x400; }
     }
     enabled = 1;
-    fogMode = D_800B0DF0->fogMode;
+    fogMode = D_800B0DF0->fogEnd;
     kind = actor[0x66] & 0xC;
     if (kind == 0xC) {
         { Game58F80Command *g = dl++; g->first = 0xD9FFFFFF; g->second = 0x20000; }
@@ -915,13 +915,13 @@ void func_1502DB84(f32 *arg0, s32 arg1) {
         u8 output[0x320];
         u8 table[0x44];
 
-        if (D_800D1C90[model]->unk_29 != 0) {
+        if (D_800D1C90[model]->jointTable != 0) {
             u8 *entry;
             s32 index;
 
             D_800C3FFA = 0;
             func_100226F0(table, D_800C4ED0[model]);
-            entry = D_8008422C[D_800D1C90[model]->unk_29];
+            entry = D_8008422C[D_800D1C90[model]->jointTable];
             while (*entry != 0xFF) {
                 index = *entry++;
                 table[index] = *entry++;
@@ -1172,7 +1172,7 @@ void func_1502E4C4(s32 arg0) {
     if (actor->unk101 & 0x80) {
         base = 0.0f;
     } else {
-        value = (*slot)->unk_3E;
+        value = (*slot)->minDrawDistance;
         if (value == 0) {
             base = actor->collisionRadius;
         } else if (value == 1) {

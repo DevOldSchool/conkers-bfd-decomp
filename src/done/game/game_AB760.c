@@ -179,14 +179,14 @@ void func_1507E5C8(u8 *actor, s32 morphDurationOverride) {
         if (value != 0) {
             actor[0x68] = value;
         } else {
-            actor[0x68] = D_800D1C90[actor[4]]->unk_3B;
+            actor[0x68] = D_800D1C90[actor[4]]->texture0;
         }
         value = expressionRecord[9];
         if (value != 0) {
             actor[0x69] = value;
             return;
         }
-        actor[0x69] = D_800D1C90[actor[4]]->unk_3C;
+        actor[0x69] = D_800D1C90[actor[4]]->texture1;
     }
 }
 

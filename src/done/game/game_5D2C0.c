@@ -61,13 +61,13 @@ s32 func_1502FFD8(ActorAttachment *arg0, struct127 *arg1) {
     s32 size;
 
     if (arg0->displayLists == 0) {
-        if (arg0->unk_17 == -1) {
+        if (arg0->animationSet == -1) {
             if (func_1502FE10(arg0->type, &arg0->displayLists, &arg0->partCount,
                               &sp3C, &arg0->unk_30, 0, 0) != 0) {
                 return 1;
             }
         } else {
-            if (func_1503F62C(arg0->type, arg0->unk_17, &arg0->displayLists, &arg0->partCount,
+            if (func_1503F62C(arg0->type, arg0->animationSet, &arg0->displayLists, &arg0->partCount,
                               &sp3C, &arg0->unk_30, &arg0->model) != 0) {
                 return 1;
             }
@@ -274,7 +274,7 @@ void func_15030468(void) {
                 continue;
             }
             object = func_15083E90(node->actorId);
-            node->unk_05 = 1;
+            node->matrixReady = 1;
             if (object == NULL) {
                 func_15030158(node, 0);
                 node = next;
@@ -328,7 +328,7 @@ void func_15030468(void) {
                                 scaled[3][i] = matrix[12 + i];
                             }
                             scaled[3][3] = 1.0f;
-                            func_150A9B0C(transform, node->placement->unk_0C, node->placement->unk_10, node->placement->unk_14, node->scale, node->scale, node->scale);
+                            func_150A9B0C(transform, node->placement->angleX, node->placement->angleY, node->placement->angleZ, node->scale, node->scale, node->scale);
                             transform[3][0] = node->placement->x;
                             transform[3][1] = node->placement->y;
                             transform[3][2] = node->placement->z;
@@ -355,8 +355,8 @@ void func_15030468(void) {
                                 scaled[3][i] = matrix[12 + i];
                             }
                             scaled[3][3] = 1.0f;
-                            if (node->unk_22 != 0) {
-                                func_150A8050(rotA, 0.0f, 0.0f, node->unk_22 * 0.0054931640625f);
+                            if (node->angleZ != 0) {
+                                func_150A8050(rotA, 0.0f, 0.0f, node->angleZ * 0.0054931640625f);
                                 func_150A7A48(rotA, scaled, outA);
                                 func_150A7790(outA, dest);
                             } else {
@@ -367,8 +367,8 @@ void func_15030468(void) {
                             matrix[7] = 0.0f;
                             matrix[11] = 0.0f;
                             matrix[15] = 1.0f;
-                            if (node->unk_22 != 0) {
-                                func_150A8050(rotB, 0.0f, 0.0f, node->unk_22 * 0.0054931640625f);
+                            if (node->angleZ != 0) {
+                                func_150A8050(rotB, 0.0f, 0.0f, node->angleZ * 0.0054931640625f);
                                 func_150A7A48(rotB, matrix, outB);
                                 func_150A7790(outB, dest);
                             } else {
@@ -480,7 +480,7 @@ ActorAttachment *func_15030AF4(struct127 *arg0, s32 arg1, s32 arg2, s32 arg3,
     node->animations[0] = arg9[0];
     node->animations[1] = arg9[1];
     node->animations[2] = arg9[2];
-    node->unk_17 = arg10;
+    node->animationSet = arg10;
     node->model = 0;
     node->unk_15 = arg4;
     node->unk_16 = arg5;
@@ -489,8 +489,8 @@ ActorAttachment *func_15030AF4(struct127 *arg0, s32 arg1, s32 arg2, s32 arg3,
     node->hiddenParts = 0;
     node->reflections[0] = 0;
     node->reflections[1] = 0;
-    node->unk_05 = 0;
-    node->unk_22 = 0;
+    node->matrixReady = 0;
+    node->angleZ = 0;
     if ((arg5 == 4) || (arg3 & 4)) {
         node->matrices = func_10003C40(0x80, 1, 2, 2);
         if (node->matrices == 0) {
@@ -525,9 +525,9 @@ void func_15030D54(ActorAttachment *arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4
         arg0->placement->x = arg1;
         arg0->placement->y = arg2;
         arg0->placement->z = arg3;
-        arg0->placement->unk_0C = arg4;
-        arg0->placement->unk_10 = arg5;
-        arg0->placement->unk_14 = arg6;
+        arg0->placement->angleX = arg4;
+        arg0->placement->angleY = arg5;
+        arg0->placement->angleZ = arg6;
         if (arg0->matrices == 0) {
             arg0->matrices = func_10003C40(0x80, 1, 2, 2);
         }
@@ -607,7 +607,7 @@ ActorAttachment *func_1503195C(struct127 *, s32, s32);
 
 s32 func_15031070(ActorAttachment *arg0, struct127 *arg1, s32 *arg2, s32 *arg3) {
     if (arg0->model != 0) {
-        if (arg0->model->unk_3F6 == 0) {
+        if (arg0->model->matricesReady == 0) {
             return 0;
         }
         *arg2 = (s32)arg0->model->matrices[D_800BE9C0];
@@ -663,7 +663,7 @@ s32 func_150311C4(Game5D2C0Command *dl, ActorAttachment *arg1, struct127 *arg2, 
     s32 segment;
 
     original = (s32)dl;
-    if (arg1->unk_05 == 0) {
+    if (arg1->matrixReady == 0) {
         return (s32)dl;
     }
     { Game5D2C0Command *g = dl++; g->w0 = 0xE7000000; g->w1 = 0; }
@@ -681,14 +681,14 @@ s32 func_150311C4(Game5D2C0Command *dl, ActorAttachment *arg1, struct127 *arg2, 
         return (s32)dl;
     }
     func_1502D54C(arg2 - D_800CC2D0, color);
-    if (D_800B0DF0->fogMode != 0) {
+    if (D_800B0DF0->fogEnd != 0) {
         func_1502D630((u8 *)&D_800CC2D0[arg2 - D_800CC2D0], color, arg3);
     } else {
         color[3] = 0xFF;
     }
     func_1502CC34((u8 *)arg2, arg3, alpha, color, &primR, &primG, &primB, &envR, &envG, &envB, &fogR, &fogG, &fogB, &fogA);
     enabled = 1;
-    fogMode = D_800B0DF0->fogMode;
+    fogMode = D_800B0DF0->fogEnd;
     kind = arg2->unk_66 & 0xC;
     if (kind == 0xC) {
         { Game5D2C0Command *g = dl++; g->w0 = 0xD9FFFFFF; g->w1 = 0x20000; }
@@ -2325,7 +2325,7 @@ s32 func_15033440(ActorAttachment *arg0, struct127 *arg1) {
     case 0x35:
         if (arg1->unk5 == 5) {
             arg0->joint = 0;
-            arg0->unk_22 = (s16)(arg0->unk_22 + (D_800BE9E4 * 0xAAA));
+            arg0->angleZ = (s16)(arg0->angleZ + (D_800BE9E4 * 0xAAA));
         }
         break;
     case 0x29:

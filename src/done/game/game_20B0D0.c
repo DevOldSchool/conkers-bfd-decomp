@@ -202,7 +202,7 @@ void func_151DDC20(void) {
                     D_800E0A88 = func_151DDBA0;
                     D_8008FD74 = 8;
                     if (D_800BE616 != 0) {
-                        D_8008FDD4->unk_3F = 4;
+                        D_8008FDD4->setupScreen = 4;
                         if (count == D_8008FE2C) {
                             D_8008FD9C = 1;
                             D_800E0A88 = func_151E2834;
@@ -477,7 +477,7 @@ loaded:
         D_800DBFF0->movementMode = 0x80000;
         func_1000E7A0(4, D_8008FDD4->mode);
         if (D_8008FDD4 != NULL && D_8008FDA4 >= 5) {
-            D_8008FDD4->unk_40 = D_8008FDD4->unk_3F;
+            D_8008FDD4->drawnSetupScreen = D_8008FDD4->setupScreen;
             {
                 s32 value;
 
@@ -519,7 +519,7 @@ loaded:
                         break;
                     case 1:
                         D_8008FDA8 = -1;
-                        switch (D_8008FDD4->unk_3F) {
+                        switch (D_8008FDD4->setupScreen) {
                             case 0:
                                 func_151E0424();
                                 break;
@@ -544,7 +544,7 @@ loaded:
             } else {
                 D_800E0A96 = -1;
                 D_800E0A95 = 0xFF;
-                D_8008FDD4->unk_3F = 0;
+                D_8008FDD4->setupScreen = 0;
                 D_8008FDD4->cursor = 0;
                 D_8008FE40 = 1;
                 D_8008FE44[0] = 0;
@@ -1089,7 +1089,7 @@ void func_151E0424(void) {
             i = D_800E0A95 - (D_800BE9E4 << 5);
             if (i <= 0) {
                 D_800E0A95 = 0;
-                D_8008FDD4->unk_3F = D_800E0A96;
+                D_8008FDD4->setupScreen = D_800E0A96;
                 if (D_800E0A96 == 2) {
                     D_8008FDE0 = 0;
                     D_8008FDDC = 1;
@@ -1217,7 +1217,7 @@ void func_151E09DC(void) {
         D_8008FDD4->buttons &= 0xFFDF;
         var_v1 = D_800E0A95 - (D_800BE9E4 << 5);
         if (var_v1 <= 0) {
-            D_8008FDD4->unk_3F = 0;
+            D_8008FDD4->setupScreen = 0;
             if (D_8008FDE0 != 0) {
                 func_151E2404();
             }
@@ -1268,7 +1268,7 @@ void func_151E0B70(void) {
         fade = D_800E0A95 - (D_800BE9E4 << 5);
         if (fade <= 0) {
             D_800E0A95 = 0;
-            D_8008FDD4->unk_3F = D_800E0A96;
+            D_8008FDD4->setupScreen = D_800E0A96;
             D_800E0A96 = -1;
             for (i = 0; i < 4; i++) {
                 if (D_800E0BA0[i] != NULL) {
@@ -1433,7 +1433,7 @@ void func_151E1214(void) {
         alpha = D_800E0A95 - (D_800BE9E4 << 5);
         if (alpha <= 0) {
             D_800E0A95 = 0;
-            D_8008FDD4->unk_3F = D_800E0A96;
+            D_8008FDD4->setupScreen = D_800E0A96;
             D_800E0A96 = -1;
             return;
         }
@@ -1559,7 +1559,7 @@ void func_151E1744(void) {
         alpha = D_800E0A95 - (D_800BE9E4 << 5);
         if (alpha <= 0) {
             D_800E0A95 = 0;
-            D_8008FDD4->unk_3F = D_800E0A96;
+            D_8008FDD4->setupScreen = D_800E0A96;
             D_800E0A96 = -1;
             return;
         }
@@ -1793,21 +1793,21 @@ void func_151E22BC(void) {
 
     index = D_800AB690[D_8008FDD4->rules * 10];
     record = &D_80082BBC[index];
-    if (record->unk_03 >= 5) {
-        record->unk_03 = 4;
+    if (record->botLevel >= 5) {
+        record->botLevel = 4;
     }
-    // RULE-EXCEPTION: always-false test, unk_03 is unsigned but the reference tests its sign (0x151E2308 lbu $v1,0x3($v0); 0x151E2320 bgezl $v1; 0x151E2328 sb $zero,0x3($v0))
-    if (record->unk_03 < 0) {
-        record->unk_03 = 0;
+    // RULE-EXCEPTION: always-false test, botLevel is unsigned but the reference tests its sign (0x151E2308 lbu $v1,0x3($v0); 0x151E2320 bgezl $v1; 0x151E2328 sb $zero,0x3($v0))
+    if (record->botLevel < 0) {
+        record->botLevel = 0;
     }
-    if (record->unk_01 <= 0) {
-        record->unk_01 = 1;
+    if (record->lives <= 0) {
+        record->lives = 1;
     }
-    D_800E0BE0[2] = record->unk_01;
-    D_800E0BE0[3] = record->unk_02;
+    D_800E0BE0[2] = record->lives;
+    D_800E0BE0[3] = record->timeLimit;
     D_800E0BE0[0xB] = 0;
-    D_800E0BE0[0x10] = record->unk_03;
-    D_800E0BE0[0x11] = record->unk_04;
+    D_800E0BE0[0x10] = record->botLevel;
+    D_800E0BE0[0x11] = record->showRadar;
     switch (index) {
         case 0:
             D_800E0BE0[4] = record->unk_05;
@@ -1835,7 +1835,7 @@ void func_151E22BC(void) {
             break;
     }
     D_800E0BE0[0x16] = record->unk_08;
-    D_800E0BE0[6] = record->unk_09;
+    D_800E0BE0[6] = record->scoreLimit;
     func_151DD9E4();
 }
 /* Unprototyped: the raw call passes D_800E0BE0, which the callee ignores. */
@@ -1848,10 +1848,10 @@ void func_151E2404(void) {
     index = D_800AB690[D_8008FDD4->rules * 10];
     record = &D_80082BBC[index];
     record->unk_00 = 0;
-    record->unk_01 = D_800E0BE0[2];
-    record->unk_02 = D_800E0BE0[3];
-    record->unk_03 = D_800E0BE0[0x10];
-    record->unk_04 = D_800E0BE0[0x11];
+    record->lives = D_800E0BE0[2];
+    record->timeLimit = D_800E0BE0[3];
+    record->botLevel = D_800E0BE0[0x10];
+    record->showRadar = D_800E0BE0[0x11];
     switch (index) {
         case 0:
             record->unk_05 = D_800E0BE0[4];
@@ -1872,7 +1872,7 @@ void func_151E2404(void) {
             break;
     }
     record->unk_08 = D_800E0BE0[0x16];
-    record->unk_09 = D_800E0BE0[6];
+    record->scoreLimit = D_800E0BE0[6];
     func_150076A0(D_800E0BE0);
 }
 
@@ -2790,7 +2790,7 @@ void func_151E43DC(void) {
                 }
                 D_800E0A88 = func_151E2834;
             } else {
-                D_8008FDD4->unk_3F = 4;
+                D_8008FDD4->setupScreen = 4;
                 if (D_8008FD80 == 3) {
                     D_800E0B94 = 3;
                 } else {
@@ -2930,7 +2930,7 @@ void func_151E5034(void) {
     D_8008FDD4->stop = 0;
     D_8008FDD4->buttons = 0;
     D_8008FDD4->mode = 0;
-    D_8008FDD4->unk_3F = 0;
+    D_8008FDD4->setupScreen = 0;
     D_8008FDD4->cursor = 0;
     D_8008FDD4->unk_43 = 0;
     D_8008FDD4->unk_44 = 0;
@@ -3039,14 +3039,14 @@ void func_151E53E8(s32 arg0) {
         D_800E0B94 = 7;
         D_8008FD74 = 8;
         if (D_800AB68C[D_8008FDD4->rules].unk7 != -1) {
-            D_8008FDD4->unk_3F = 4;
+            D_8008FDD4->setupScreen = 4;
             D_800E0A88 = func_151E4BD8;
         } else {
-            D_8008FDD4->unk_3F = 3;
+            D_8008FDD4->setupScreen = 3;
             D_800E0A88 = func_151DDBA0;
         }
         for (i = 0; i < D_8008FD90; i++) {
-            D_8008FDD4->players[i].unk_06 = D_800CC2D0[i].extension->shotsFired;
+            D_8008FDD4->players[i].shotsFired = D_800CC2D0[i].extension->shotsFired;
         }
         D_8008FDC0 &= 0xE35F;
         D_800E0A86 = arg0;
@@ -3056,7 +3056,7 @@ void func_151E53E8(s32 arg0) {
                 return;
             }
             D_800E0A88 = func_151DDBA0;
-            D_8008FDD4->unk_3F = 3;
+            D_8008FDD4->setupScreen = 3;
         }
     } else {
         D_800E0B94 = 4;
@@ -3354,13 +3354,13 @@ void func_151E5FF4(struct127 *arg0, struct127 *arg1, s32 arg2) {
         D_800E0BB8[victim] = index | 0x80;
         if (index < D_8008FD90) {
             if (D_800E0C00[index] != D_800E0C00[victim]) {
-                D_8008FDD4->players[index].unk_00++;
+                D_8008FDD4->players[index].hits++;
                 if (arg2 == 0x2E) {
                     D_8008FDD4->players[index].unk_04++;
                 }
             }
             if (arg1->health <= 0 && D_800E0C00[index] == D_800E0C00[victim] && arg2 != 0x2D) {
-                D_8008FDD4->players[index].unk_0A++;
+                D_8008FDD4->players[index].teamKills++;
             }
         }
         if (arg1->health <= 0) {
@@ -3372,7 +3372,7 @@ void func_151E5FF4(struct127 *arg0, struct127 *arg1, s32 arg2) {
             }
         }
         if (victim < D_8008FD90) {
-            D_8008FDD4->players[victim].unk_08++;
+            D_8008FDD4->players[victim].hitsTaken++;
         }
         if (source != arg1 && arg1->extension != NULL && source->health != 0) {
             sound = 0;
@@ -3387,7 +3387,7 @@ void func_151E5FF4(struct127 *arg0, struct127 *arg1, s32 arg2) {
             } else {
                 if (source->id == 0x75 && arg1->health <= 0) {
                     if (source->id == arg1->id) {
-                        if (victim < D_8008FD90 && D_8008FDD4->players[victim].unk_0A >= 4) {
+                        if (victim < D_8008FD90 && D_8008FDD4->players[victim].teamKills >= 4) {
                             sound = 0x665;
                             variant = 4;
                         }
@@ -3412,7 +3412,7 @@ void func_151E5FF4(struct127 *arg0, struct127 *arg1, s32 arg2) {
                         mode = arg0->unk278;
                     }
                     if (source->id == arg1->id) {
-                        if (victim < D_8008FD90 && D_8008FDD4->players[victim].unk_0A >= 4) {
+                        if (victim < D_8008FD90 && D_8008FDD4->players[victim].teamKills >= 4) {
                             variant = 8;
                             sound = 0x65A;
                         }
@@ -3893,7 +3893,7 @@ void func_151E6C1C(s32 arg0) {
         }
         if (D_8008FDD4->travel == 0.0f && (D_8008FDD4->buttons & 0x20) && D_8008FDD4->sway < 0.01f && D_8008FDD4->turnSpeed == 0.0f) {
             D_8008FDD4->stop = 0;
-            if (D_8008FDD4->unk_2D >= 2 && D_8008FDD4->unk_2D < 7) {
+            if (D_8008FDD4->nearestStop >= 2 && D_8008FDD4->nearestStop < 7) {
                 D_8008FDD4->route = 2;
             }
             change = 1;
@@ -3956,7 +3956,7 @@ void func_151E6C1C(s32 arg0) {
     if (D_8008FDD4->page >= count) {
         D_8008FDD4->page -= count;
     }
-    D_8008FDD4->unk_2D = D_8008FDD4->page;
+    D_8008FDD4->nearestStop = D_8008FDD4->page;
     if (D_8008FDD4->mode == 1) {
         D_8008FDD4->page = D_800AB570[D_8008FDD4->page];
     }
@@ -4092,9 +4092,9 @@ void func_151E7F60(s32 arg0, s32 arg1) {
     descriptor->z = position->z;
     descriptor->heading = position->angle;
     if (model == 0x53) {
-        descriptor->unk_D = 0x24;
+        descriptor->scriptKey = 0x24;
     } else {
-        descriptor->unk_D = 0xE;
+        descriptor->scriptKey = 0xE;
     }
     objectId = func_15082A44(descriptor, descriptorId, 0, 0, 0);
     if (objectId != 0) {

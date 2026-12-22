@@ -692,7 +692,7 @@ void func_150379DC(f32 *arg0, s32 arg1, s32 arg2, s32 arg3, f32 arg4, s32 arg5, 
         Game64120Model *model;
 
         if ((actor = func_150319CC(0x1F, record)) != NULL && (inner = actor->model) != NULL &&
-            inner->unk_3F6 != 0 && (source = (struct Game71240TransformSource *)inner->matrices[D_800BE9C0]) != NULL &&
+            inner->matricesReady != 0 && (source = (struct Game71240TransformSource *)inner->matrices[D_800BE9C0]) != NULL &&
             (model = func_15083E90(actor->actorId)) != NULL) {
             if (model->unk_05 == 5) {
                 target.x = model->unk_14.x;
@@ -1552,8 +1552,8 @@ void func_1503A08C(struct127 *arg0) {
         }
         // RULE-EXCEPTION: in-place update, v takes jointMatrices and then steps by block; one expression scores 365 (register-only from 0x1503A0CC sll $t6,$v0,2; 0x1503A0F8 lw $v0,0x1D4($s0) loads jointMatrices into $t4)
         v = (Game64120Motion *)arg0->jointMatrices;
-        v += D_800D1C90[arg0->id]->unk_26;
-        len = D_800D1C90[arg0->id]->unk_3A * arg0->y_scale;
+        v += D_800D1C90[arg0->id]->boxMatrix;
+        len = D_800D1C90[arg0->id]->boxHalfWidth * arg0->y_scale;
         if (len) {
             x = v->a[0];
             y = v->a[1];
@@ -1573,7 +1573,7 @@ void func_1503A08C(struct127 *arg0) {
         } else {
             ax = ay = az = 0.0f;
         }
-        k = D_800D1C90[arg0->id]->unk_00 * arg0->y_scale;
+        k = D_800D1C90[arg0->id]->boxHeight * arg0->y_scale;
         if (k) {
             // RULE-EXCEPTION: reuse, x/y/z hold each axis vector in turn; separate components for this vector grow the frame to 0x80 (addiu sp,sp,-0x70 at 0x1503A08C) and score 1235
             x = v->b[0];
@@ -1594,7 +1594,7 @@ void func_1503A08C(struct127 *arg0) {
         y = v->c[1];
         z = v->c[2];
         // RULE-EXCEPTION: reuse, k holds the radius length after the height length; a separate local grows the frame to 0x78 (addiu sp,sp,-0x70 at 0x1503A08C) and scores 261, holding it in len scores 1350 and in inv 1500
-        k = D_800D1C90[arg0->id]->unk_30 * arg0->y_scale;
+        k = D_800D1C90[arg0->id]->boxFront * arg0->y_scale;
         if (k) {
             m = sqrtf(x * x + y * y + z * z);
             if (m) {
@@ -1628,7 +1628,7 @@ void func_1503A08C(struct127 *arg0) {
         arg0->unk_1B4 = arg0->unk1A6 - ay + by;
         arg0->unk_1B6 = arg0->unk_1A8 - az + bz;
     } else {
-        height = (D_800D1C90[arg0->id] != NULL) ? D_800D1C90[arg0->id]->unk_00 : 0;
+        height = (D_800D1C90[arg0->id] != NULL) ? D_800D1C90[arg0->id]->boxHeight : 0;
         func_1507C3E0(arg0, &h, &u1, &u2);
         arg0->unk_1A4 = arg0->x_position;
         arg0->unk1A6 = arg0->y_position + (h * 7) / 8;

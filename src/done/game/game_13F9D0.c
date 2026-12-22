@@ -346,18 +346,18 @@ void func_15113218(void) {
                 func_150A7B80(*D_80089250[D_800BE9C0] + (((Game13F9D0DrawEntry *)*D_80089240[view])[i].index << 6));
                 continue;
             }
-            if (motion->unk_4E == 3) {
+            if (motion->transformSource == 3) {
                 continue;
             }
-            if (motion->unk_4E < 3) {
+            if (motion->transformSource < 3) {
                 // RULE-EXCEPTION: frame, the reference reserves three homes 0x64..0x6C below translation that no instruction touches; without this block local the frame is 0xD0 not 0xD8 (score 199), one function-scope dest scores 291
                 s32 dest;
 
                 func_1511490C(&matrix, motion);
                 dest = (s32)(*D_80089250[D_800BE9C0] + (((Game13F9D0DrawEntry *)*D_80089240[view])[i].index << 6));
                 func_150A7790(&matrix, dest);
-            } else if (motion->unk_4E >= 0x65 && motion->unk_4E < 0x7D) {
-                actor = &D_800CC2D0[motion->unk_4E - 100];
+            } else if (motion->transformSource >= 0x65 && motion->transformSource < 0x7D) {
+                actor = &D_800CC2D0[motion->transformSource - 100];
                 if (actor->jointMatrices == NULL) {
                     // RULE-EXCEPTION: frame, the reference reserves three homes 0x64..0x6C below translation that no instruction touches; without this block local the frame is 0xD0 not 0xD8 (score 199), one function-scope dest scores 291
                     s32 dest;
@@ -520,7 +520,7 @@ void func_15113C88(void) {
             blocked = 1;
             break;
         }
-        if ((entry->flags70 & 8) || (entry->unk_4C == 0) || ((entry->flags & 0x10) == 0x10) ||
+        if ((entry->flags70 & 8) || (entry->hasShadow == 0) || ((entry->flags & 0x10) == 0x10) ||
             (blocked != 0) ||
             ((D_800C3658[0] == 0) && (D_800C35EA[0] == 1) && (func_15022B08(index, 0) == 0)) ||
             !(entry->flags & 1)) {
@@ -529,14 +529,14 @@ void func_15113C88(void) {
             active = 1;
         }
         if (active != 0) {
-            if (entry->unk_94 == 0) {
-                entry->unk_94 = func_1510D970(1, (s32)entry, 0, 1, 0);
+            if (entry->shadow == 0) {
+                entry->shadow = func_1510D970(1, (s32)entry, 0, 1, 0);
             }
         } else {
-            callback = entry->unk_94;
+            callback = entry->shadow;
             if (callback != 0) {
                 func_1516972C(callback);
-                entry->unk_94 = 0;
+                entry->shadow = 0;
             }
         }
     }
@@ -650,7 +650,7 @@ void func_15114188(void) {
                     D_800DBF94[index] ^= 1 << bit;
                     if (D_800DBEF4[index].contact != NULL) {
                         actor = &D_800CC2D0[bit];
-                        if (D_800DBEF4[index].unk_92 != 0 || actor->playerIndex != 0xFF) {
+                        if (D_800DBEF4[index].contactForAllActors != 0 || actor->playerIndex != 0xFF) {
                             D_800DBEF4[index].contact(&D_800DBEF4[index], actor);
                         }
                     }
@@ -797,7 +797,7 @@ void func_15114A1C(void) {
         if ((D_800DBEF4[i].flags70 & 1) != 1) {
             handle = D_800DBEF8[i];
             if (handle != 0) {
-                if (D_800DBEF4[i].unk_4E != 3 && !(D_800DBEF4[i].viewMask & 0x80)) {
+                if (D_800DBEF4[i].transformSource != 3 && !(D_800DBEF4[i].viewMask & 0x80)) {
                     if (i == 5) {
                     }
                     func_10004074((s32)handle);
@@ -825,9 +825,9 @@ void func_15114B94(u32 arg0) {
     u32 threshold;
 
     if (arg0 < D_800DBEF0) {
-        if (D_800DBEF4[arg0].unk_94 != NULL) {
-            func_1516972C(D_800DBEF4[arg0].unk_94);
-            D_800DBEF4[arg0].unk_94 = NULL;
+        if (D_800DBEF4[arg0].shadow != NULL) {
+            func_1516972C(D_800DBEF4[arg0].shadow);
+            D_800DBEF4[arg0].shadow = NULL;
         }
         D_800DBEF4[arg0].flags70 |= 8;
         D_800DBEF4[arg0].disabled = 1;

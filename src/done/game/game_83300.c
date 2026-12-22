@@ -3698,16 +3698,16 @@ void func_1505E650(struct127 *arg0, u16 arg1, f32 arg2, f32 arg3, f32 arg4, f32 
             } else if (arg1 < D_800C5A90[index]) {
                 // RULE-EXCEPTION: reuse, record holds the table base and then the entry (addu $a1,$v0,$t7 at 0x1505E748 reuses the base register); a separate base pointer scores 20
                 record = D_800D1588[index];
-                if (record->unk_0 != 0x3E7) {
+                if (record->descriptor != 0x3E7) {
                     record += arg1;
-                    if (record->unk_0 != 0x3E7) {
-                        if (record->unk_0 >= 0x7530) {
+                    if (record->descriptor != 0x3E7) {
+                        if (record->descriptor >= 0x7530) {
                             func_1505DFDC(arg0);
                         } else {
                             if (arg0->hasUpdated == 0) {
                                 arg3 = 0.0f;
                             }
-                            func_1505E0C4(arg0, &record->unk_0, (u8 *)arg0->animation, 0, 0, arg1, 0, arg2, arg3, arg4, arg5, arg6);
+                            func_1505E0C4(arg0, &record->descriptor, (u8 *)arg0->animation, 0, 0, arg1, 0, arg2, arg3, arg4, arg5, arg6);
                         }
                     }
                 }
@@ -5575,17 +5575,17 @@ void func_15062BDC(u8 *arg0, f32 arg1, f32 arg2) {
         temp_fv1 = *(f32 *)(arg0 + 0x14C);
         temp_fv0 = *(f32 *)(arg0 + 0x150);
         *(s16 *)(arg0 + 0xD2) =
-            (s16)(s32)((f32)temp_v0->unk_20 * temp_fv1);
+            (s16)(s32)((f32)temp_v0->hitRadius * temp_fv1);
         *(s16 *)(arg0 + 0xD4) =
-            (s16)(s32)((f32)temp_v0->unk_22 * temp_fv0);
+            (s16)(s32)((f32)temp_v0->hitHalfHeight * temp_fv0);
         *(s16 *)(arg0 + 0xD6) =
-            (s16)(s32)((f32)temp_v0->unk_24 * temp_fv0);
+            (s16)(s32)((f32)temp_v0->hitCenterY * temp_fv0);
         *(s16 *)(arg0 + 0xE4) =
-            (s16)(s32)((f32)temp_v0->unk_1A * temp_fv1);
+            (s16)(s32)((f32)temp_v0->collisionRadius * temp_fv1);
         *(s16 *)(arg0 + 0xE6) =
-            (s16)(s32)((f32)temp_v0->unk_1C * temp_fv0);
+            (s16)(s32)((f32)temp_v0->collisionHalfHeight * temp_fv0);
         *(s16 *)(arg0 + 0xE8) =
-            (s16)(s32)((f32)temp_v0->unk_1E * temp_fv0);
+            (s16)(s32)((f32)temp_v0->collisionCenterY * temp_fv0);
         func_15062AC4(arg0);
         func_15062B84(arg0);
     }

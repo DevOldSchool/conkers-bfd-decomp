@@ -703,10 +703,10 @@ Game215960Command *func_151EA15C(Game215960Command *arg0, s32 arg1, s32 arg2, s3
                 if (arg3 != 0) {
                     total = (*(struct126 **)((u8 *)&D_800CC5EC + i * 0x32C))->shotsFired;
                 } else {
-                    total = D_8008FDD4->players[i].unk_06;
+                    total = D_8008FDD4->players[i].shotsFired;
                 }
                 if (total > 0) {
-                    percent = D_8008FDD4->players[i].unk_00 * 100 / total;
+                    percent = D_8008FDD4->players[i].hits * 100 / total;
                 }
                 if (percent >= 10000) {
                     percent = 9999;
@@ -1322,7 +1322,7 @@ Game215960Command *func_151EC648(Game215960Command *arg0) {
         }
         y = 0x6A - (s32)(D_8008FDD4->travel * slide);
     }
-    if (D_8008FDD4->unk_40 != 3) {
+    if (D_8008FDD4->drawnSetupScreen != 3) {
         if (fade > 0 && D_800900D8[D_800900F8] != NULL) {
             { Game215960Command *command = arg0++; command->w0 = 0xFB000000; command->w1 = _SHIFTL(255, 24, 8) | _SHIFTL(255, 16, 8) | _SHIFTL(255, 8, 8) | _SHIFTL(fade, 0, 8); }
             width = 2;
@@ -1345,7 +1345,7 @@ Game215960Command *func_151EC648(Game215960Command *arg0) {
             arg0 = func_151ED430(arg0, &D_80090060, 0x94, 0x1E, 3, 1, 1.0f, 0);
         }
     }
-    switch (D_8008FDD4->unk_40) {
+    switch (D_8008FDD4->drawnSetupScreen) {
     case 0:
         D_800E0C88[0] = 0;
         D_800E0C88[1] = 0xFF;

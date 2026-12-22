@@ -225,27 +225,27 @@ typedef struct SpawnRecord {
     s16 y;
     s16 z;
     u8  heading;
-    u8  unk_D;
-    u8  unk_E;
-    u8  unk_F;
-    u8  unk_10;
-    u8  unk_11;
+    /* 0xD */ u8  scriptKey;  // start value of the actor's scriptKey; some players get 1 instead
+    /* 0xE */ u8  healthAndFlags;  // low four bits: health at the start, a player's health is then set from its PlayerRecord; 0x80: long falls take no health
+    /* 0xF */ u8  moveTurnStep;  // largest turn of the move angle per update, 256 per turn; also the first faceTurnStep
+    /* 0x10 */ u8  drawFlags;  // bits 0-1 own vertex buffers, 2-3 lighting, 0x10 no plain shadow, 0x20 posed even when no view shows it, 0x80 no near limit
+    /* 0x11 */ u8  zoneId;  // id of the ZoneSet that limits the position, 0 for none
     u8  unk_12;
     u8  unk_13;
     s16 unk_14;
     u8  unk_16[0x2];
     s32 flags;  // the actor's unkF8
-    u8  unk_1C;
-    u8  unk_1D;
+    /* 0x1C */ u8  defaultNearRange;  // units of 8; distance that starts the near script when the script gives no range
+    /* 0x1D */ u8  sightRange;  // units of 8; 0xFF for no limit of its own
     u8  unk_1E[0x2];
     f32 xzScale;
     f32 yScale;
     u8  id;  // the actor's unique_id
-    u8  unk_29;
-    u16 unk_2A;  // radius
-    u16 unk_2C;
-    u8  unk_2E;
-    u8  unk_2F;
+    /* 0x29 */ u8  attachmentSet;  // entry of D_80086CC4 plus 1, the parts to attach; 0 for none
+    /* 0x2A */ u16 updateRadius;  // 0 always updates; else the actor rests while no view shows a sphere of this radius and no player is near its path; players always update
+    /* 0x2C */ u16 drawDistance;  // 0 uses the model's, 1 for no limit
+    /* 0x2E */ u8  keepModels;  // 0xFF keeps the actor's models loaded
+    /* 0x2F */ u8  maxLights;  // 0 for the default: 5 for player 0, 3 for others
 } SpawnRecord;
 
 typedef struct {
@@ -1189,9 +1189,9 @@ typedef struct PlacedObject {
     s32 material;  // surface flags of every triangle when materials is NULL
     s32 *materials;  // surface flags per triangle
     u8  unk_48[0x4];
-    u8  unk_4C;  // 0 drops the object at unk_94
-    u8  unk_4D;
-    u8  unk_4E;  // 3 has no transform of its own, 0x64 plus an actor index follows that actor
+    /* 0x4C */ u8  hasShadow;  // 0 drops the shadow
+    /* 0x4D */ u8  shadowSize;  // in units of 4, times scaleX
+    /* 0x4E */ u8  transformSource;  // below 3 its own angles and position, 3 the matrix made at load, 0x65 to 0x7C the position (not the angles) of actor value - 0x64
     u8  flags;
     u16 width;
     u16 depth;
@@ -1232,9 +1232,9 @@ typedef struct PlacedObject {
     u8  viewAlpha[4];
     u8  unk_8F;
     u16 range;  // draw distance, 0 for the default
-    u8  unk_92;  // 0 ignores contacts by actors whose playerIndex is 0xFF
+    /* 0x92 */ u8  contactForAllActors;  // 0 calls contact only for actors with a player index
     u8  unk_93;
-    void *unk_94;  // made by func_1510D970
+    /* 0x94 */ void *shadow;  // effect made by func_1510D970, NULL for none
     s32 unk_98;
     s32 unk_9C;
 } PlacedObject;
@@ -1258,8 +1258,8 @@ typedef struct SceneMusic {
  * Evidence: docs/evidence/data-layout/us_scene_headers.md
  */
 typedef struct SceneHeader {
-    u16 unk_0;  // D_800D9B1C, the default draw distance of placed objects
-    u16 unk_2;  // D_800D9B20
+    /* 0x0 */ u16 farPlane;  // also the default draw distance of placed objects
+    /* 0x2 */ u16 nearPlane;
     u8  unk_4;
     u8  color[3];
     u8  mode;  // index into D_800891D8
@@ -1268,35 +1268,35 @@ typedef struct SceneHeader {
     u8  updateCallback;  // index into D_8008CD04, 0 for none
     u8  firstDrawCallback;  // index into D_8008CD74, 0 for none
     u8  secondDrawCallback;  // index into D_8008CD7C, 0 for none
-    u8  unk_E;  // index into D_80082B40, 0 for none
-    u8  unk_F;  // index into D_80089670, 0 for none
-    u8  unk_10;  // index into D_8008CFFC
+    /* 0xE */ u8  cameraInitCallback;  // index into D_80082B40, 0 for none
+    /* 0xF */ u8  cameraUpdateCallback;  // index into D_80089670, 0 for none
+    /* 0x10 */ u8  flarePosition;  // index into D_8008CFFC, 0 for none
     s8  unk_11;
     u8  lookupCount;  // number of IDs in the record's second child
     u8  unk_13;
     u8  unk_14;  // 1 compares heights with threshold
     u8  unk_15;
     s16 threshold;
-    u16 unk_18;  // number of 14-byte records func_1500BEC0 allocates
+    /* 0x18 */ u16 maxGroundSprites;  // entries func_1500BEC0 allocates, the last one is a spare
     u16 matrixCount;
     u16 commandCount;  // display-list length, 0 for the default
     u16 shadowLevel;
     u8  unk_20;
     u8  flags;
     u8  unk_22[0x7];
-    u8  unk_29;  // index into D_800A2CD0
+    /* 0x29 */ u8  viewTint;  // index into D_800A2CD0: rate, amplitude and base of a pulsing tint, applied while bit 0 of the view's unk5F0 is set
     u8  unk_2A;
-    u8  unk_2B;
+    /* 0x2B */ u8  microcode;  // set of graphics microcode that func_1501CC3C loads from D_80084078
     SceneMusic music;
-    s16 unk_3A;
+    /* 0x3A */ s16 fogStart;  // no fog nearer than this; 0 is the near plane, 1000 the far plane, even steps of 1/distance; presets also hold values over 1000
     s16 unk_3C;
-    s16 fogMode;
+    s16 fogEnd;  // same scale as fogStart, full fog from here on; 0 for no fog
     s16 unk_40;
-    u8  unk_42[4];
-    s8  unk_46;  // index into D_8008CC70, -1 for none
+    /* 0x42 */ u8  fogColor[4];  // red, green, blue; nothing reads the fourth byte
+    /* 0x46 */ s8  fogPreset;  // entry of D_8008CC70 (fog color, fog range and both planes), -1 for the values of this header; fog is drawn only if fogEnd of the header is not 0
     u8  unk_47[0x2];
-    u8  unk_49;  // index into D_80086004, 0 for none
-    u8  unk_4A;  // index into D_8008600C, 0 for none
+    /* 0x49 */ u8  actorPreUpdateCallback;  // index into D_80086004, 0 for none; called for each actor before its update
+    /* 0x4A */ u8  actorPostUpdateCallback;  // index into D_8008600C, 0 for none; called for each actor after its update
     u8  assetList;  // index into D_80082B20, 0 for none
 } SceneHeader;
 
@@ -1315,11 +1315,11 @@ typedef struct PathNode {
 /* Per-model defaults, D_800D1C90[model]: bank 0x11's first relocated pointer,
  * 0x10 bytes into its block (func_15084558 steps back to free it). */
 typedef struct ModelDescriptor {
-    /* 0x00 */ s16 unk_00; /* height of the box on matrix unk_26 */
-    /* 0x02 */ s16 unk_02;
+    /* 0x00 */ s16 boxHeight;  // from the origin of matrix boxMatrix to the top along its second axis, times y_scale
+    /* 0x02 */ s16 shadowSize;  // times xz_scale, 0 for no shadow
     /* 0x04 */ u8 linkedCount; /* models listed in D_80086CAC[linkedList], 0 for the model alone */
     /* 0x05 */ u8 linkedList;
-    /* 0x06 */ s16 unk_06;
+    /* 0x06 */ s16 modelOffsetY;  // the model is drawn this far above y_position, before y_scale
     /* 0x08 */ u8 choices[2][3];
     /* 0x0E */ u16 radius;
     /* 0x10 */ s16 height;
@@ -1330,32 +1330,32 @@ typedef struct ModelDescriptor {
     /* 0x17 */ u8 cone;
     /* 0x18 */ u8 minSpeed;
     /* 0x19 */ u8 maxTurn;
-    /* 0x1A */ s16 unk_1A;
-    /* 0x1C */ s16 unk_1C;
-    /* 0x1E */ s16 unk_1E;
-    /* 0x20 */ s16 unk_20;
-    /* 0x22 */ s16 unk_22;
-    /* 0x24 */ s16 unk_24;
-    /* 0x26 */ u8 unk_26; /* matrix index */
+    /* 0x1A */ s16 collisionRadius;  // times xz_scale
+    /* 0x1C */ s16 collisionHalfHeight;  // times y_scale
+    /* 0x1E */ s16 collisionCenterY;  // above y_position, times y_scale
+    /* 0x20 */ s16 hitRadius;  // radius of the volume that hits are tested against, times xz_scale
+    /* 0x22 */ s16 hitHalfHeight;  // times y_scale
+    /* 0x24 */ s16 hitCenterY;  // above y_position, times y_scale
+    /* 0x26 */ u8 boxMatrix;  // index of the matrix whose origin and axes place the face made by func_1503A08C
     /* 0x27 */ u8 unk_27; /* matrix index */
     /* 0x28 */ u8 flags;
-    /* 0x29 */ u8 unk_29;
-    /* 0x2A */ u16 unk_2A;
+    /* 0x29 */ u8 jointTable;  // index into D_8008422C, a list of joint and value pairs; 0 for none
+    /* 0x2A */ u16 drawDistance;  // used when the spawn record gives 0; 0 for no limit
     /* 0x2C */ s8 yawMin;
     /* 0x2D */ s8 yawMax;
     /* 0x2E */ s8 pitchMax;
     /* 0x2F */ s8 pitchMin;
-    /* 0x30 */ s8 unk_30; /* depth of the box on matrix unk_26 */
+    /* 0x30 */ s8 boxFront;  // from the origin of matrix boxMatrix to the face along its third axis, may be negative, times y_scale
     /* 0x31 */ u8 unk_31[2];
-    /* 0x33 */ s8 unk_33;
-    /* 0x34 */ s32 unk_34;
-    /* 0x38 */ u8 unk_38; /* added to linkedCount */
+    /* 0x33 */ s8 bounceFactor;  // percent of the fall speed kept on landing
+    /* 0x34 */ s32 impactSound;  // sound event for landing and wall hits, 0 for none
+    /* 0x38 */ u8 extraLinkedCount;  // models listed after linkedCount, not picked by the view distance
     /* 0x39 */ u8 unk_39;
-    /* 0x3A */ u8 unk_3A; /* half width of the box on matrix unk_26 */
-    /* 0x3B */ u8 unk_3B;
-    /* 0x3C */ u8 unk_3C;
+    /* 0x3A */ u8 boxHalfWidth;  // half width of the face along the first axis of matrix boxMatrix, times y_scale
+    /* 0x3B */ u8 texture0;  // entry of the model's texture table bound to segment 10
+    /* 0x3C */ u8 texture1;  // entry of the model's texture table bound to segment 11
     /* 0x3D */ u8 unk_3D;
-    /* 0x3E */ u16 unk_3E;
+    /* 0x3E */ u16 minDrawDistance;  // times xz_scale, not drawn in a closer view; 0 uses collisionRadius, 1 for no limit
 } ModelDescriptor;
 
 /* 0xC-byte texture entry of a bank-01 model, D_800C5338[model][D_800C5628[model]].
@@ -1369,11 +1369,11 @@ typedef struct ModelTexture {
 } ModelTexture;
 
 /* 8-byte animation route, D_800D1588[model][D_800C5A90[model]]; a route whose
- * unk_0 is 0x3E7 ends the table (func_1503D484). A 0x10-byte header precedes
+ * descriptor is 0x3E7 ends the table (func_1503D484). A 0x10-byte header precedes
  * the table (func_1503D660): script entries, a second pointer, animation
  * records and the records' byte size. */
 typedef struct AnimationRoute {
-    /* 0x0 */ u16 unk_0;
+    /* 0x0 */ u16 descriptor;  // bank 02 segment of the animation; 999 ends the table, 0x7530 and up plays none
     /* 0x2 */ u16 unk_2;
     /* 0x4 */ s32 events; /* relocated from an offset, 0 for none */
 } AnimationRoute;
@@ -1450,12 +1450,12 @@ typedef struct EffectLink {
 
 /* Match counters of one player, part of MenuState. */
 typedef struct MenuPlayerStats {
-    s16 unk_00;
+    /* 0x0 */ s16 hits;  // hits on actors of another team
     u8  pad02[0x2];
     s16 unk_04;
-    s16 unk_06;
-    s16 unk_08;
-    s16 unk_0A;
+    /* 0x6 */ s16 shotsFired;  // copy made at the end of the match, divides hits for the percentage
+    /* 0x8 */ s16 hitsTaken;  // hits by any actor, its own and its team's too; nothing reads it
+    /* 0xA */ s16 teamKills;  // kills on the own team, the own death by an own hit counts too
 } MenuPlayerStats;
 
 /* State of the menu camera, the menu pages and the match being set up, D_8008FDD4 points to it. */
@@ -1471,14 +1471,14 @@ typedef struct MenuState {
     s8  route;
     s8  stop;
     s8  page;  // page of the nearest stop
-    s8  unk_2D;  // stop the page was taken from
+    /* 0x2D */ s8  nearestStop;  // stop nearest to the camera, before D_800AB570 turns it into page
     s8  stickX[4];
     s8  stickY[4];
     s8  holdX[4];  // time the stick has been held
     s8  holdY[4];
     s8  mode;  // 0 main menu, 1 match setup
-    s8  unk_3F;  // screen of the match setup
-    s8  unk_40;  // copy of unk_3F
+    /* 0x3F */ s8  setupScreen;  // screen of the match menu: 0 match list, 1 teams, 2 settings, 3 results after a match
+    /* 0x40 */ s8  drawnSetupScreen;  // setupScreen before this update, for drawing
     s8  cursor;
     s8  rules;  // index of the chosen rules in D_800AB68C
     s8  unk_43;
@@ -1490,13 +1490,13 @@ typedef struct MenuState {
 
 /* One player's match values, written by func_15085710 and read by func_150859AC. */
 typedef struct PlayerRecord {
-    s32 unk_00;
+    /* 0x0 */ s32 appearance;  // selects the actor kind, as in D_800AB57C
     s32 unk_04;
-    s8  unk_08;
-    s8  unk_09;
+    /* 0x8 */ s8  lives;  // adding stops at 100; with bit 0 of D_8008FDBC it is set to 6 and never taken from
+    /* 0x9 */ s8  health;  // copy of the actor's health; adding stops at 99, taking away stops at 0
     u8  unk_0A;
     u8  pad0B;
-    s32 unk_0C;
+    /* 0xC */ s32 score;  // set from the start score of the scene; taking away stops at 0; in team matches records 0 and 1 hold the team scores
     u8  pad10[0xC];
 } PlayerRecord;
 /* The player block at D_800D2138, cleared as one unit of 0x20C bytes. */
@@ -1518,8 +1518,8 @@ typedef struct ModelResource {
     s32 upVerticesSize;
     Vtx *downVertices;
     s32 downVerticesSize;
-    Gfx *unk_10;  // display list
-    s32 unk_14;   // size of unk_10
+    /* 0x10 */ Gfx *setupDisplayList;  // func_15183BA4 calls it before the models are drawn
+    /* 0x14 */ s32 setupDisplayListSize;
     Gfx *displayList;
     s32 displayListSize;
 } ModelResource;
@@ -1529,7 +1529,7 @@ typedef struct ModelSlot {
     Vtx *upVertices;
     Vtx *downVertices;
     Gfx *displayList;
-    struct Game13AAE0ValueList *unk_10;  // list from func_1510CE60, freed by func_1510D630
+    /* 0x10 */ struct Game13AAE0ValueList *textureList;  // textures used by setupDisplayList, freed by func_1510D630
 } ModelSlot;
 
 /* One surface found below or above a point, D_800D3300 holds the last search. */

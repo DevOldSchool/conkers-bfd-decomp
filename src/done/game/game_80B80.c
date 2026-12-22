@@ -188,7 +188,7 @@ void func_150538CC(struct127 *arg0) {
                 dx = D_800D239C - arg0->x_position;
                 dy = D_800D23A0 + 100.0f - arg0->y_position;
                 dz = D_800D23A4 - arg0->z_position;
-                D_800872A0[index].unk_00 += (blend - D_800872A0[index].unk_00) * 0.125f;
+                D_800872A0[index].trackSide += (blend - D_800872A0[index].trackSide) * 0.125f;
                 D_800872A0[index].group = tracking;
             } else {
                 arg0->unk221 = other - D_800CC2D0;

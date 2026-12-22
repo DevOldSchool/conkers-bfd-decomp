@@ -189,7 +189,7 @@ void func_1516AA70(Game197F20Camera *arg0) {
         }
         arg0->unk_1A = (10.0f - arg0->unk_18) / 10.0f * 255.0f;
         if (arg0->unk_18 == 0) {
-            arg0->unk_16 = arg0->config->unk_26;
+            arg0->unk_16 = arg0->config->countdownStart;
             arg0->state = 0x20;
             arg0->config->flags |= 0x4000;
         }
@@ -612,7 +612,7 @@ void func_1516CC58(Game197F20Camera *arg0) {
         scale = *config->y * 0.01f;
         scale = 1.0f - scale;
         arg0->y = D_800BE628->height * scale;
-        value = *config->unk_20 * 0.01f;
+        value = *config->anglePercent * 0.01f;
         value = (value < 0.0f) ? 0.0f : ((value > 1.0f) ? 1.0f : value);
         value = 70.0f * value + 55.0f;
         value *= 0.017453292f;

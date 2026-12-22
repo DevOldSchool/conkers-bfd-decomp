@@ -87,7 +87,7 @@ void func_150054C4(struct108 *view, u32 index, s16 resource, s32 mode) {
     state->cameraPointIndex = -1;
     state->unk5FA = 1;
     state->collisionFree = 1;
-    state->unk67C = (f32)(u32)D_800B0DF0->unk_2;
+    state->unk67C = (f32)(u32)D_800B0DF0->nearPlane;
     state->previousActorPosition.x = state->focus.x;
     state->previousActorPosition.y = state->focus.y;
     state->previousActorPosition.z = state->focus.z;

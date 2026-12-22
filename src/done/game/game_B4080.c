@@ -311,20 +311,20 @@ void func_15087350(s32 arg0, s32 arg1, f32 arg2) {
         actorZ = actor->z_position;
         D_800D2390 = 0;
         if (entry->state == 0) {
-            entry->unk_00 = 0.5f;
+            entry->trackSide = 0.5f;
         } else {
             // RULE-EXCEPTION: variable reuse (maintainer ruling 2026-12-22, MATCH-PENDING): startX holds the clamped
             // step here, then the X coordinate on the path. 0x15087444 mul.s writes the step to $f20, a call-saved
             // register, although no call follows before its last use, so it shares a variable that lives across calls.
             // The ROM does not show which one; a separate local scores 65, and sharing startZ or scale scores 35.
-            startX = (entry->unk_04 - entry->unk_00) * 0.125f;
+            startX = (entry->targetTrackSide - entry->trackSide) * 0.125f;
             if (startX > 0.06f) {
                 startX = 0.06f;
             }
             if (startX < -0.06f) {
                 startX = -0.06f;
             }
-            entry->unk_00 += startX;
+            entry->trackSide += startX;
         }
         previous = 10000.0f;
         scale = 0.75f;
@@ -408,11 +408,11 @@ void func_15087350(s32 arg0, s32 arg1, f32 arg2) {
                 actor->pathPointIndex = 0;
             }
         } else {
-            entry->unk_00 = 0.0f;
+            entry->trackSide = 0.0f;
             func_15088F30(entry, xs, ys, zs);
             startX = func_150497E0(xs, 0, entry->phase);
             startZ = func_150497E0(zs, 0, entry->phase);
-            entry->unk_00 = 1.0f;
+            entry->trackSide = 1.0f;
             func_15088F30(entry, xs, ys, zs);
             dx = func_150497E0(xs, 0, entry->phase) - startX;
             dz = func_150497E0(zs, 0, entry->phase) - startZ;
@@ -424,9 +424,9 @@ void func_15087350(s32 arg0, s32 arg1, f32 arg2) {
                 distance = 1.0f / distance;
                 dx *= distance;
                 dz *= distance;
-                entry->unk_00 = ((dx * actorX + dz * actorZ) - (dx * startX + dz * startZ)) * distance;
+                entry->trackSide = ((dx * actorX + dz * actorZ) - (dx * startX + dz * startZ)) * distance;
             } else {
-                entry->unk_00 = 0.0f;
+                entry->trackSide = 0.0f;
             }
         }
         entry->unk_48 = arg1;
@@ -549,13 +549,13 @@ void func_15087EF0(s32 arg0, struct127 *arg1) {
         value.entry = &D_800872A0[arg0];
         temp_v0 = func_1505A630(value.entry->directionZ, value.entry->directionX, 0);
         if (D_800D23A8 == 0) {
-            if (value.entry->unk_00 < 0.5f) {
+            if (value.entry->trackSide < 0.5f) {
                 value.angle = (temp_v0 + 0x4A00) & 0xFFFF;
             } else {
                 value.angle = (temp_v0 + 0x3600) & 0xFFFF;
             }
         } else {
-            if (value.entry->unk_00 >= 0.5f) {
+            if (value.entry->trackSide >= 0.5f) {
                 value.angle = (temp_v0 + 0x4A00) & 0xFFFF;
             } else {
                 value.angle = (temp_v0 + 0x3600) & 0xFFFF;
@@ -579,7 +579,7 @@ void func_15087FEC(s32 arg0, s32 arg1) {
 
     if (D_800872A0 != NULL) {
         entry = &D_800872A0[arg0];
-        entry->unk_04 = (f32) ((f32) arg1 * 0.00390625f);
+        entry->targetTrackSide = (f32) ((f32) arg1 * 0.00390625f);
     }
 }
 s32 func_1507BB28(s32, s32);
@@ -637,7 +637,7 @@ s32 func_150881CC(u8 *arg0) {
         return 0;
     }
     entry = &D_800872A0[(s32) arg0];
-    return (s32) (entry->unk_00 * 256.0f);
+    return (s32) (entry->trackSide * 256.0f);
 }
 
 s32 func_15088218(s32 arg0) {
@@ -749,7 +749,7 @@ void *func_150883B0(s32 arg0, s32 arg1, f32 *arg2, s32 *arg3) {
             distance = dx * x + dz * z + baseline;
             if (distance > 0.0f && distance < best) {
                 best = distance;
-                *arg2 = entry->unk_00;
+                *arg2 = entry->trackSide;
                 *arg3 = entry->group;
                 winner = (struct127 *)((u8 *)D_800CC2D0 + entry->actor * 0x32C);
             }
@@ -847,8 +847,8 @@ void func_15088824(RaceEntry *arg0) {
     arg0->lastTime = -1;
     arg0->group = 0;
     arg0->phase = 0.0f;
-    arg0->unk_00 = 0.5f;
-    arg0->unk_04 = 0.5f;
+    arg0->trackSide = 0.5f;
+    arg0->targetTrackSide = 0.5f;
     arg0->steps = 0;
     arg0->length = 0;
     arg0->lap = 0;
@@ -1025,8 +1025,8 @@ void func_15088D58(struct127 *arg0) {
     index = func_1508855C((s32)arg0);
     if (index >= 0) {
         entry = &D_800872A0[index];
-        entry->unk_00 = 0.5f;
-        entry->unk_04 = 0.5f;
+        entry->trackSide = 0.5f;
+        entry->targetTrackSide = 0.5f;
         entry->phase = 0.5f;
         do {
             again = 0;
@@ -1078,9 +1078,9 @@ void func_15088F30(RaceEntry *entry, f32 *arg1, f32 *arg2, f32 *arg3) {
             }
             x_delta = (f32) (target->pos[0] - node->pos[0]);
             z_delta = (f32) (target->pos[2] - node->pos[2]);
-            arg1[i] = (x_delta * entry->unk_00) + (f32) node->pos[0];
+            arg1[i] = (x_delta * entry->trackSide) + (f32) node->pos[0];
             arg2[i] = (f32) node->pos[1];
-            arg3[i] = (z_delta * entry->unk_00) + (f32) node->pos[2];
+            arg3[i] = (z_delta * entry->trackSide) + (f32) node->pos[2];
         } else {
             arg1[i] = (f32) (i << 6);
             arg2[i] = 0.0f;
@@ -1834,12 +1834,12 @@ s16 func_1508B194(s32 arg0) {
     if (arg0 >= D_8008FD90) {
         return 0;
     }
-    return D_8008FDD4->players[arg0].unk_0A;
+    return D_8008FDD4->players[arg0].teamKills;
 }
 
 void func_1508B1D4(s32 arg0) {
     if (arg0 < D_8008FD90) {
-        D_8008FDD4->players[arg0].unk_0A = 0;
+        D_8008FDD4->players[arg0].teamKills = 0;
     }
 }
 void func_1508B20C(f32 arg0, f32 arg1, f32 arg2, f32 arg3) {

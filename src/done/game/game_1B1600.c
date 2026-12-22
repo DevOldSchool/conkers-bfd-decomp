@@ -68,11 +68,11 @@ s32 func_15184150(s32 arg0, f32 *arg1, f32 *arg2, f32 *arg3) {
     }
     if (*arg1 == 0.0f || *arg2 == 0.0f || *arg3 == 0.0f) {
         // RULE-EXCEPTION: reuse, x and y (loop distances) hold the converted size and the radius (0x15184314 cvt.s.w $fv0; 0x15184318 mul.s $fv1; 0x1518434C cvt.s.w $fv0 again); fresh locals score 125, the 17 other x/y/z assignments 10-35
-        x = D_800D1C90[actor->id]->unk_1A;
+        x = D_800D1C90[actor->id]->collisionRadius;
         y = actor->xz_scale * x;
         *arg3 = y;
         *arg1 = y;
-        x = D_800D1C90[actor->id]->unk_1C + D_800D1C90[actor->id]->unk_1E;
+        x = D_800D1C90[actor->id]->collisionHalfHeight + D_800D1C90[actor->id]->collisionCenterY;
         *arg2 = actor->y_scale * x;
     }
     // RULE-EXCEPTION: falling off the end, the reference leaves $v0 unset on this path (0x151842E4 bc1fl to the epilogue) while the early exit sets it (0x151841C4 or $v0,$zero,$zero); the void form scores 1465

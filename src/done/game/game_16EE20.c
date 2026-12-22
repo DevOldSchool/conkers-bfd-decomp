@@ -2339,7 +2339,7 @@ s32 func_1514654C(struct127 *arg0, ActorAttachment *arg1, s32 arg2,
         return 0;
     }
     if (arg1->model != 0) {
-        if (arg1->model->unk_3F6 == 0) {
+        if (arg1->model->matricesReady == 0) {
             return 0;
         }
         matrix = (s32)arg1->model->matrices[D_800BE9C0] + (arg2 << 6);

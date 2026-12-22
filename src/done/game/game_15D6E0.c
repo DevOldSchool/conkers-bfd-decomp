@@ -46,7 +46,7 @@ void func_150E1860(void *);
 
 /*
  * This unit's .data section, a 36-entry update table at 0x80089670-0x80089700
- * indexed by D_800B0DF0->unk_F (partial: the start is the nearest boundary).
+ * indexed by D_800B0DF0->cameraUpdateCallback (partial: the start is the nearest boundary).
  * Evidence: docs/evidence/data-layout/game_unit_data.md
  */
 Game15D6E0Update D_80089670[] = {
@@ -91,7 +91,7 @@ Game15D6E0Update D_80089670[] = {
 void func_15130230(void *arg0, void *arg1) {
     u8 temp_v0;
 
-    temp_v0 = D_800B0DF0->unk_F;
+    temp_v0 = D_800B0DF0->cameraUpdateCallback;
     if (temp_v0 != 0) {
         D_80089670[temp_v0](arg0);
     }

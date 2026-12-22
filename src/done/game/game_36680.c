@@ -659,8 +659,8 @@ u32 func_1500AF08(u32 arg0, s32 arg1, s32 arg2, s16 arg3, s16 arg4,
                   s16 arg5, s32 arg6, u8 arg7, s32 arg8) {
     s16 scale;
 
-    if (arg0 >= D_800B0DF0->unk_18 - 1) {
-        return D_800B0DF0->unk_18 - 1;
+    if (arg0 >= D_800B0DF0->maxGroundSprites - 1) {
+        return D_800B0DF0->maxGroundSprites - 1;
     }
     D_800DDD18[arg0].x = arg3;
     D_800DDD18[arg0].y = arg4;
@@ -879,14 +879,14 @@ void func_1500BEC0(void) {
     u8 *frames;
 
     func_1500BE68();
-    if (D_800B0DF0->unk_18 != 0 && (D_800BE9F0 != 6 || D_80038080 != 0) && D_800BE9F0 != 0x1D) {
+    if (D_800B0DF0->maxGroundSprites != 0 && (D_800BE9F0 != 6 || D_80038080 != 0) && D_800BE9F0 != 0x1D) {
         i = 0;
         choice = (Game36680ResourceChoice *)D_800BE4A0;
         for (; i < 15; i++) {
             func_1500AD84(i, choice->id, choice->flags);
             choice++;
         }
-        D_800DDD18 = func_10003C40(D_800B0DF0->unk_18 * sizeof(GroundSprite), 1, 2, 0);
+        D_800DDD18 = func_10003C40(D_800B0DF0->maxGroundSprites * sizeof(GroundSprite), 1, 2, 0);
         func_1510F800(0);
         if (D_800DBE5C != 0) {
             for (i = 0; i < D_800DBE4C; i++) {

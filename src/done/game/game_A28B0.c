@@ -382,7 +382,7 @@ void func_15076394(void) {
 }
 void func_150763B0(void) {
     if (D_800D1890 == 0x80) {
-        D_800D154C->moveTurnStep = D_800D154C->spawnRecord->unk_F;
+        D_800D154C->moveTurnStep = D_800D154C->spawnRecord->moveTurnStep;
     } else {
         D_800D154C->moveTurnStep = D_800D1890;
     }

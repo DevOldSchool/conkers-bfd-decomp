@@ -103,7 +103,7 @@ void func_10004514(s32, s32, s32, s32);
 extern Game1CC3CEntry D_80084078[];
 
 void func_1501CC3C(void) {
-    s32 index = D_800B0DF0->unk_2B;
+    s32 index = D_800B0DF0->microcode;
     s32 adjustment;
     s32 total;
 

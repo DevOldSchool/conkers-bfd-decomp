@@ -27,19 +27,19 @@ void func_151732E0(s32 arg0) {
     if ((D_800B0DF0->unk_3C == D_800B0DF0->unk_40) && (D_800B0DF0->unk_3C == 0)) {
         D_800B0DF0->unk_40 = 0x64;
     }
-    D_8008CC70[0].color[0] = D_800B0DF0->unk_42[0];
-    D_8008CC70[0].color[1] = D_800B0DF0->unk_42[1];
-    D_8008CC70[0].color[2] = D_800B0DF0->unk_42[2];
-    D_8008CC70[0].color[3] = D_800B0DF0->unk_42[3];
-    D_8008CC70[0].field4 = D_800B0DF0->unk_3A;
+    D_8008CC70[0].color[0] = D_800B0DF0->fogColor[0];
+    D_8008CC70[0].color[1] = D_800B0DF0->fogColor[1];
+    D_8008CC70[0].color[2] = D_800B0DF0->fogColor[2];
+    D_8008CC70[0].color[3] = D_800B0DF0->fogColor[3];
+    D_8008CC70[0].field4 = D_800B0DF0->fogStart;
     D_8008CC70[0].field6 = D_800B0DF0->unk_3C;
-    D_8008CC70[0].field8 = D_800B0DF0->fogMode;
+    D_8008CC70[0].field8 = D_800B0DF0->fogEnd;
     D_8008CC70[0].fieldA = D_800B0DF0->unk_40;
-    D_8008CC70[0].fieldC = D_800B0DF0->unk_2;
-    D_8008CC70[0].fieldE = D_800B0DF0->unk_0;
-    if (D_800B0DF0->unk_46 != -1) {
+    D_8008CC70[0].fieldC = D_800B0DF0->nearPlane;
+    D_8008CC70[0].fieldE = D_800B0DF0->farPlane;
+    if (D_800B0DF0->fogPreset != -1) {
         D_800DD2E0 = 1;
-        temp_a0 = D_800B0DF0->unk_46;
+        temp_a0 = D_800B0DF0->fogPreset;
         func_151733E4((s32)temp_a0, (s32)temp_a0, arg0, 0, -1);
         return;
     }
@@ -127,23 +127,23 @@ void func_151733E4(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     *field8 = (D_8008CC70[arg1].field8 - D_8008CC70[arg0].field8) * arg3 / 4096 + D_8008CC70[arg0].field8;
     *fieldA = (D_8008CC70[arg1].fieldA - D_8008CC70[arg0].fieldA) * arg3 / 4096 + D_8008CC70[arg0].fieldA;
     if (D_8008CC70[arg0].fieldC == -1) {
-        from = D_800B0DF0->unk_2;
+        from = D_800B0DF0->nearPlane;
     } else {
         from = D_8008CC70[arg0].fieldC;
     }
     if (D_8008CC70[arg1].fieldC == -1) {
-        to = D_800B0DF0->unk_2;
+        to = D_800B0DF0->nearPlane;
     } else {
         to = D_8008CC70[arg1].fieldC;
     }
     *fieldC = (to - from) * arg3 / 4096 + from;
     if (D_8008CC70[arg0].fieldE == -1) {
-        from = D_800B0DF0->unk_0;
+        from = D_800B0DF0->farPlane;
     } else {
         from = D_8008CC70[arg0].fieldE;
     }
     if (D_8008CC70[arg1].fieldE == -1) {
-        to = D_800B0DF0->unk_0;
+        to = D_800B0DF0->farPlane;
     } else {
         to = D_8008CC70[arg1].fieldE;
     }
@@ -152,7 +152,7 @@ void func_151733E4(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
 
 
 void func_151738C4(s32 arg0) {
-    if (D_800B0DF0->unk_46 == -1) {
+    if (D_800B0DF0->fogPreset == -1) {
         if (D_800DBFF0->unk5F0 & 1) {
             func_151733E4(6, 6, arg0, 0, -1);
             D_800DBEA8[0] = D_800DD2E4[0];
@@ -168,7 +168,7 @@ void func_151738C4(s32 arg0) {
 }
 
 s8 func_15173994(s32 arg0) {
-    return D_800B0DF0->unk_46;
+    return D_800B0DF0->fogPreset;
 }
 
 /*
