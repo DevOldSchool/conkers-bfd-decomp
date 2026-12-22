@@ -1166,7 +1166,8 @@ static void RecordAggregate( unit_t *unit, int unitIndex, int keyword, int open,
 RecordExternNames
 
 Records the variable names an `extern` declaration (first .. last) declares.
-Function prototypes are skipped; function-pointer variables are recorded.
+Function prototypes are skipped; function-pointer variables are recorded,
+their parameter lists are not.
 ================
 */
 static void RecordExternNames( const unit_t *unit, int first, int last, name_list_t *names ) {
@@ -1178,6 +1179,10 @@ static void RecordExternNames( const unit_t *unit, int first, int last, name_lis
 
         if ( Is( token, "{" ) ) {
             i = MatchClose( unit, i );
+            continue;
+        }
+        if ( Is( token, "(" ) && !Is( &unit->tokens[NextCode( unit, i )], "*" ) ) {
+            i = MatchClose( unit, i );      // a parameter list; '(*name' holds the declarator
             continue;
         }
         if ( token->kind != TOK_IDENT ) {
@@ -1508,6 +1513,9 @@ static void ListDefinition( const unit_t *unit, int first, int last ) {
             while ( end < last && !Is( &unit->tokens[NextCode( unit, end )], "=" )
                 && !Is( &unit->tokens[NextCode( unit, end )], ";" ) && !Is( &unit->tokens[NextCode( unit, end )], "," ) ) {
                 end = NextCode( unit, end );
+                if ( Is( &unit->tokens[end], "(" ) ) {
+                    end = MatchClose( unit, end );      // commas in a parameter list do not end it
+                }
             }
             while ( start < i && ( Is( &unit->tokens[start], "static" ) || Is( &unit->tokens[start], "extern" ) ) ) {
                 start = NextCode( unit, start );

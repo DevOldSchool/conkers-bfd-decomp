@@ -22,10 +22,14 @@
  * `#include "globals.h"`.  The tool rewrites only the header's generated
  * section, between the BEGIN_GENERATED and END_GENERATED marker lines; anything
  * outside it (hand-added declarations and the #includes they need) is kept
- * as written, and a global declared there is never generated again.  Units that define storage of their own (file-scope
- * variables or static locals) are left alone: IDO's layout of a unit's own
- * storage can shift when the unit sees thousands more declarations, which
- * the ROM build caught in src/done/main/init_34E0.c.  A line that also declares a global that cannot
+ * as written, and a global declared there is never generated again.
+ *
+ * A unit marked `hoist-externs: leave` in a comment is left alone.  Seeing
+ * thousands more declarations can shift IDO's layout of storage the unit
+ * defines itself (file-scope variables, static locals); the byte gates catch
+ * that, and the marker with its reason records it.
+ *
+ * A line that also declares a global that cannot
  * move keeps that global, one declaration per line.  Declarations that
  * cannot move stay where they are and are reported with the reason.
  *
@@ -599,54 +603,35 @@ static int CompareGlobals( const void *a, const void *b ) {
 
 /*
 ================
-DefinesStorage
+LeftAlone
 
-True when a unit defines variables of its own: a file-scope definition, or
-a `static` local.  Such units keep their extern declarations and do not
-include the shared header: IDO lays out a unit's own storage in an order
-that can shift when the unit sees thousands more declarations.
+True when a unit carries the LEAVE_MARKER comment: its externs stay local and
+it does not include the shared header.  IDO orders a unit's own storage in a
+way that can shift when the unit sees thousands more declarations.  Such a
+unit fails the byte gates after a hoist and is then marked with the reason.
 ================
 */
-static char **storageUnits;
-static int    numStorageUnits;
-static int    maxStorageUnits;
+#define LEAVE_MARKER "hoist-externs: leave"
+
+static char **leftUnits;
+static int    numLeftUnits;
+static int    maxLeftUnits;
 static char **checkedUnits;
 static int    numCheckedUnits;
 static int    maxCheckedUnits;
 
-static int DefinesStorage( const char *path ) {
-    char       *text;
-    const char *line;
-    int         i;
+static int LeftAlone( const char *path ) {
+    char *text;
 
     if ( HasName( checkedUnits, numCheckedUnits, path ) ) {
-        return HasName( storageUnits, numStorageUnits, path );
+        return HasName( leftUnits, numLeftUnits, path );
     }
     AddName( &checkedUnits, &numCheckedUnits, &maxCheckedUnits, path );
-    for ( i = 0; i < numDefinitionRows; i++ ) {
-        if ( !strcmp( definitionRows[i].path, path ) ) {
-            AddName( &storageUnits, &numStorageUnits, &maxStorageUnits, path );
-            return 1;
-        }
-    }
     text = ReadFile( path );
-    if ( !text ) {
-        return 0;
-    }
-    // a static local is an indented `static`; file-scope statics are definition rows
-    for ( line = text; line; line = strchr( line, '\n' ) ) {
-        const char *p;
-
-        if ( *line == '\n' ) {
-            line++;
-        }
-        for ( p = line; *p == ' ' || *p == '\t'; p++ ) {
-        }
-        if ( p > line && !strncmp( p, "static", 6 ) && isspace( (unsigned char)p[6] ) ) {
-            AddName( &storageUnits, &numStorageUnits, &maxStorageUnits, path );
-            free( text );
-            return 1;
-        }
+    if ( text && strstr( text, LEAVE_MARKER ) ) {
+        AddName( &leftUnits, &numLeftUnits, &maxLeftUnits, path );
+        free( text );
+        return 1;
     }
     free( text );
     return 0;
@@ -766,7 +751,7 @@ static void Decide( void ) {
         global_t *global = externRows[i].name[0] ? FindGlobal( externRows[i].name ) : NULL;
 
         externRows[i].moves = global && !global->reason && !externRows[i].block && !IsHeader( externRows[i].path )
-            && !DefinesStorage( externRows[i].path );
+            && !LeftAlone( externRows[i].path );
     }
 }
 
@@ -1722,7 +1707,7 @@ int main( int argc, char **argv ) {
 
     printf( "%s: %d globals declared in %s; %d declarations removed from %d units\n",
         apply ? "applied" : "dry run", moved, headerPath, sites, units );
-    printf( "  left alone: %d units that define their own storage\n", numStorageUnits );
+    printf( "  left alone: %d units marked `" LEAVE_MARKER "`\n", numLeftUnits );
     {
         static const char *const reasons[] = {
             "declared with different types", "names a type the header cannot see", "a unit defines it static",

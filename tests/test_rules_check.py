@@ -137,6 +137,22 @@ class RulesCheckTests(unittest.TestCase):
         self.assertEqual(len(findings), 1, findings)
         self.assertIn("'VolatileOwner.flags'", findings[0])
 
+    def test_callback_parameter_types_are_not_extern_names(self):
+        source = ("extern void (*D_80001000[])(void *, s32, u8);\nextern s32 (*D_80001004)(f32, s32);\n\n"
+                  "s32 fix_casts(f32 value) {\n    return (s32)value;\n}\n\n"
+                  "void fix_callback(void) {\n    D_80001000[0](0, 1, 2);\n    D_80001004(0.0f, 1);\n}\n")
+        with tempfile.TemporaryDirectory() as directory:
+            (Path(directory) / "src").mkdir()
+            (Path(directory) / "include").mkdir()
+            (Path(directory) / "src/callback.c").write_text(source)
+            out = subprocess.run([str(self.binary), "--findings"], cwd=directory,
+                                 capture_output=True, text=True, check=False).stdout
+        lines = [line for line in out.splitlines() if " R2 [match] " in line]
+        self.assertEqual(len(lines), 2, lines)
+        self.assertTrue(all(": fix_callback: " in line for line in lines), lines)
+        self.assertIn("'D_80001000'", lines[0])
+        self.assertIn("'D_80001004'", lines[1])
+
     def test_block_scope_externs_stay_in_their_function(self):
         pending = self.pending()
         self.assertEqual(pending["fix_block_extern"], {"R2"})
