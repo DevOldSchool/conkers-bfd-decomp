@@ -53774,17 +53774,16 @@
       "symbol": "func_151ACBD4"
     },
     {
-      "deferred": {
-        "candidate_preserved": true,
-        "current_score": 16635,
-        "reason": "Restored Round-42 candidate from feature/p4-151ad174@8ca1292b3f (scored 15705 in its own context). round-42 p4: CURRENT 15705; solver structure and types in place; last/node kept in memory by the reference and about 16 more locals unsolved (see build/us/manual-attempts/p4-151AD174/LEDGER.md and shared notes p4-func_151AD174.md)",
-        "recorded_revision": "working-tree"
-      },
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "current_differences": 0,
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 1976,
-          "state": "raw_asm",
+          "state": "matched",
           "symbol": "func_151AD174",
           "vram": "0x151AD174"
         }
@@ -54189,17 +54188,16 @@
       "symbol": "func_150ED638"
     },
     {
-      "deferred": {
-        "candidate_preserved": true,
-        "current_score": 36504,
-        "reason": "Restored Round-42 candidate from feature/p10-150ed748@c5c019ca66 (scored 36504 in its own context). Round-42 group U1: CURRENT 37532 -> 36504, rules clean (R2 only). Reused locals split by meaning (heading delta, follow dx/dz/pitch, aim turn/weight/dx/dz/dist/limit/pitch, clamp limit, target height, view pitch/yaw) and declared on the reference stack map. steering/driver/heading sit at stack offsets 0x16A-0x16B (not struct fields) and nothing takes their address, so the field/address-taken forms",
-        "recorded_revision": "working-tree"
-      },
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "current_differences": 0,
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 5436,
-          "state": "raw_asm",
+          "state": "matched",
           "symbol": "func_150ED748",
           "vram": "0x150ED748"
         }
@@ -55702,17 +55700,16 @@
       "symbol": "func_1517B89C"
     },
     {
-      "deferred": {
-        "candidate_preserved": true,
-        "current_score": 20623,
-        "reason": "Restored Round-42 candidate from feature/p2-1517bbac@7b2eecbbc2 (scored 20623 in its own context). p2: 25828 -> 20623 with a named vertex-index local (tex = count * 4); count still memory-resident vs reference s2, six extra spill words; see build/us/manual-attempts/func_1517BBAC/LEDGER.md",
-        "recorded_revision": "working-tree"
-      },
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "current_differences": 0,
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 5144,
-          "state": "raw_asm",
+          "state": "matched",
           "symbol": "func_1517BBAC",
           "vram": "0x1517BBAC"
         }
@@ -66950,17 +66947,16 @@
       "symbol": "func_1507C370"
     },
     {
-      "deferred": {
-        "candidate_preserved": true,
-        "current_score": 10244,
-        "reason": "round-42: 10244; ref keeps depth in callee-saved f20 (frame 0xA0, ra save, >=15 named-local homes, width/height in memory); needs more live float locals; ledger build/us/manual-attempts/round-42/f1507C3E0/LEDGER.md",
-        "recorded_revision": "working-tree"
-      },
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "current_differences": 0,
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 1280,
-          "state": "raw_asm",
+          "state": "matched",
           "symbol": "func_1507C3E0",
           "vram": "0x1507C3E0"
         }

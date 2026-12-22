@@ -1178,7 +1178,7 @@ declares `D_8008FD04` as the array it is.
   blocks).
 - `0x8008FA70`-`0x8008FACF`: four 0x18-byte emitter records that only
   `game_1BDC20` reads; their pointers `0x800A92A0`-`0x800A9BA0` are `.rodata`
-  between `game_1D9F10`'s last reference (`0x800A9294`) and `game_1DBB60`'s first
+  between `game_1D9F10`'s last literal (`0x800A9294`) and `game_1DBB60`'s first
   (`0x800A9D70`), so `game_1D9F10` or `game_1DBB60` may own them.
 
 ## Verification
