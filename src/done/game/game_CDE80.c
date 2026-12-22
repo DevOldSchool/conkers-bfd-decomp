@@ -18,12 +18,12 @@ void func_150A09D0(s32 arg0) {
     s32 remaining;
 
     for (index = 0; index < D_800D3094; index++) {
-        switch (D_800D3098[index].unk_15 >> 2) {
+        switch (D_800D3098[index].kindAndShape >> 2) {
         case 2:
             if (D_800D3098[index].unk_20 == 1) {
                 D_800D3098[index].unk_20 ^= 3;
             } else if (D_800D3098[index].unk_20 == 2) {
-                func_1000FC18((D_800D3098[index].unk_1C.w >> 16) & 0xFFFF, D_800D3098[index].unk0, D_800D3098[index].unk_2, D_800D3098[index].unk4, D_800D3098[index].unk_18.w);
+                func_1000FC18((D_800D3098[index].unk_1C.w >> 16) & 0xFFFF, D_800D3098[index].x, D_800D3098[index].y, D_800D3098[index].z, D_800D3098[index].unk_18.w);
                 D_800D3098[index].unk_20 = 0;
             }
             if (D_800C35EA[0] == 1 && func_150A1DA0(D_800CC2D0, (&D_800D3098[index]), 0) == 0) {
@@ -31,7 +31,7 @@ void func_150A09D0(s32 arg0) {
             }
             break;
         case 7:
-            if ((D_800D3098[index].unk_15 & 3) == 3) {
+            if ((D_800D3098[index].kindAndShape & 3) == 3) {
                 D_800D3098[index].unk_20 = 0;
             } else if (D_800D3098[index].unk_20 == 1) {
                 D_800D3098[index].unk_20 = 2;
@@ -45,7 +45,7 @@ void func_150A09D0(s32 arg0) {
             if (D_800D3098[index].unk_17 != 9) {
                 remaining = D_800D3098[index].unk_1C.w & 0xFF;
                 if (remaining != 0) {
-                    if (D_800D3098[index].unk_14 == 0) {
+                    if (D_800D3098[index].disabled == 0) {
                         remaining--;
                     } else {
                         remaining = 0;
@@ -62,16 +62,16 @@ void func_150A09D0(s32 arg0) {
             }
             /* fallthrough */
         case 0:
-            if (D_800D3098[index].unk_17 == 12 && D_800D3098[index].unk_14 == 0) {
+            if (D_800D3098[index].unk_17 == 12 && D_800D3098[index].disabled == 0) {
                 s32 actorIndex;
 
                 for (actorIndex = 0; actorIndex <= D_80082FA0; actorIndex++) {
                     struct108 *actor = &D_800DBFF0[actorIndex];
 
-                    actor->unk_93C = D_800D3098[index].unk0;
-                    actor->unk_940 = D_800D3098[index].unk_2;
-                    actor->unk_944 = D_800D3098[index].unk4;
-                    actor->unk_938 = D_800D3098[index].unk_6;
+                    actor->unk_93C = D_800D3098[index].x;
+                    actor->unk_940 = D_800D3098[index].y;
+                    actor->unk_944 = D_800D3098[index].z;
+                    actor->unk_938 = D_800D3098[index].halfWidth;
                     actor->unk_949 = D_800D3098[index].unk_18.w;
                     actor->unk_948 = 1;
                 }
@@ -87,12 +87,12 @@ f32 func_150AD78C(f32);                             /* extern */
 void func_150A0D14(struct178 *arg0) {
     f32 temp_fs0;
 
-    temp_fs0 = arg0->unk_C * D_8009F5A0;
-    arg0->unk_24 = func_150AD78C(temp_fs0);
-    arg0->unk_28 = func_150AD780(temp_fs0);
-    temp_fs0 = arg0->unk_10 * D_8009F5A4;
-    arg0->unk_2C = func_150AD78C(temp_fs0);
-    arg0->unk_30 = func_150AD780(temp_fs0);
+    temp_fs0 = arg0->pitch * D_8009F5A0;
+    arg0->sinPitch = func_150AD78C(temp_fs0);
+    arg0->cosPitch = func_150AD780(temp_fs0);
+    temp_fs0 = arg0->yaw * D_8009F5A4;
+    arg0->sinYaw = func_150AD78C(temp_fs0);
+    arg0->cosYaw = func_150AD780(temp_fs0);
 }
 s32 func_150AD9A0(s32, s32, s32);
 void func_15035808(s32, s32, f32, f32, f32, f32, f32, f32, f32, f32);
@@ -109,7 +109,7 @@ void func_150A0D8C(void) {
 
     for (zoneIndex = 0, offset = 0; zoneIndex < D_800D3094; zoneIndex++, offset += sizeof(struct178)) {
         zone = (struct178 *)((u8 *)D_800D3098 + offset);
-        if (zone->unk_14 == 0 && (zone->unk_15 >> 2) == 6) {
+        if (zone->disabled == 0 && (zone->kindAndShape >> 2) == 6) {
             for (actorIndex = 0; actorIndex != 25; actorIndex++) {
                 actor = D_800CC2D0 + actorIndex;
                 if (actor->interaction_state == 0) {
@@ -117,16 +117,16 @@ void func_150A0D8C(void) {
                 }
                 if ((actor->unk5 == 0 || actor->unk5 == 1) && func_150A1DA0(actor, (struct178 *)(offset + (u32)D_800D3098), 1) == 0) {
                     zone = (struct178 *)((u8 *)D_800D3098 + offset);
-                    vertical = actor->y_position - zone->unk_2;
+                    vertical = actor->y_position - zone->y;
                     if (zone->unk_17 == 0) {
-                        distance = func_150AD9A0((s16)(actor->x_position - zone->unk0), vertical, (s16)(actor->z_position - zone->unk4));
+                        distance = func_150AD9A0((s16)(actor->x_position - zone->x), vertical, (s16)(actor->z_position - zone->z));
                         zone = (struct178 *)((u8 *)D_800D3098 + offset);
-                        if (distance < zone->unk_6) {
-                            edge = zone->unk_6 * 0.2f;
+                        if (distance < zone->halfWidth) {
+                            edge = zone->halfWidth * 0.2f;
                             if (edge > 100.0f) {
                                 edge = 100.0f;
                             }
-                            func_15035808(2, actorIndex, zone->unk0, zone->unk_2, zone->unk4, 0.0f, zone->unk_10, zone->unk_6 - edge, zone->unk_6, 255.0f);
+                            func_15035808(2, actorIndex, zone->x, zone->y, zone->z, 0.0f, zone->yaw, zone->halfWidth - edge, zone->halfWidth, 255.0f);
                         }
                     } else {
                         func_15035808(1, actorIndex, actor->x_position, actor->groundY, actor->z_position, 0.0f, 0.0f, 100.0f, 150.0f, 255.0f);
@@ -157,12 +157,12 @@ void func_150A104C(struct108 *arg0, struct178 **arg1, s32 arg2) {
         entry = *arg1;
         if (entry != NULL && func_150A1DA0(&actor, entry, 0) == 0) {
             entry = *arg1;
-            if ((entry->unk_15 >> 2) != 1) {
+            if ((entry->kindAndShape >> 2) != 1) {
                 continue;
             }
             switch (entry->unk_17) {
             case 2:
-                arg0->unk364 = (f32)(entry->unk_8 + entry->unk_2);
+                arg0->unk364 = (f32)(entry->height + entry->y);
                 break;
             case 0:
                 arg0->unk84 |= 0x40000;
@@ -333,7 +333,7 @@ void func_150A11C4(struct127 *arg0) {
         }
         if (bits & 1) {
             if (func_150A1DA0(arg0, (&D_800D3098[i]), 0) == 0) {
-                switch (D_800D3098[i].unk_15 >> 2) {
+                switch (D_800D3098[i].kindAndShape >> 2) {
                 case 0:
                     if (camera != NULL && D_800D3098[i].unk_17 != 12) {
                         func_1512D560(camera, 1, (&D_800D3098[i]));
@@ -349,7 +349,7 @@ void func_150A11C4(struct127 *arg0) {
                         arg0->unkF8 &= ~2;
                         break;
                     case 2:
-                        arg0->minWaterY = D_800D3098[i].unk_2 + D_800D3098[i].unk_8;
+                        arg0->minWaterY = D_800D3098[i].y + D_800D3098[i].height;
                         break;
                     case 3:
                         arg0->unkF8 |= 2;
@@ -363,9 +363,9 @@ void func_150A11C4(struct127 *arg0) {
                             (rider->unk11A == 0 || D_800BE9F0 == 6) && arg0->unk44 > 8.0f) {
                             f32 height;
 
-                            height = D_800D3098[i].unk_2 + D_800D3098[i].unk_8;
+                            height = D_800D3098[i].y + D_800D3098[i].height;
                             flip = 0;
-                            angle = D_800D3098[i].unk_10 * 182.04445f;
+                            angle = D_800D3098[i].yaw * 182.04445f;
                             angle -= rider->angle;
                             if (height < arg0->y_position + 250.0f && arg0->heightAboveGround == 0.0f) {
                                 angle -= 0x8000;
@@ -463,7 +463,7 @@ void func_150A11C4(struct127 *arg0) {
                 case 13:
                     if (slot != 0xFF && !(prevBits & 1) && D_800E0B94 == 0 && arg0->health != 0 && D_800C35EA[0] == 0) {
                         if (D_800D3098[i].unk_17 == 0) {
-                            D_800D3098[i].unk_14 = 1;
+                            D_800D3098[i].disabled = 1;
                         }
                         func_1501D348(D_800BE9F0, D_800D3098[i].unk_18.w, 0, 0, 0);
                         D_800D3098[i].unk_1C.w++;
@@ -493,72 +493,72 @@ s32 func_150A1DA0(struct127 *actor, struct178 *zone, s32 useRadius) {
     f32 fraction;
     f32 prevTemp, prevRotZ;
 
-    /* The US code reads the disabled flag (unk_14) before the two null checks. */
-    if (zone->unk_14 == 1 || actor == NULL || zone == NULL) {
+    /* The US code reads the disabled flag (disabled) before the two null checks. */
+    if (zone->disabled == 1 || actor == NULL || zone == NULL) {
         return 1;
     }
-    x = actor->x_position - zone->unk0;
-    y = actor->y_position - zone->unk_2;
-    z = actor->z_position - zone->unk4;
+    x = actor->x_position - zone->x;
+    y = actor->y_position - zone->y;
+    z = actor->z_position - zone->z;
     if (useRadius) {
         margin = actor->collisionRadius;
     } else {
         margin = 0;
     }
 
-    if (!(zone->unk_16 & 1) || (s32)actor->y_position - actor->groundY <= 5.0f) {
-        switch (zone->unk_15 & 3) {
+    if (!(zone->flags & 1) || (s32)actor->y_position - actor->groundY <= 5.0f) {
+        switch (zone->kindAndShape & 3) {
             case 0: /* Cylinder */
-                if (zone->unk_C > 0.01f || zone->unk_10 > 0.01f) {
-                    sin = zone->unk_2C;
-                    cos = zone->unk_30;
+                if (zone->pitch > 0.01f || zone->yaw > 0.01f) {
+                    sin = zone->sinYaw;
+                    cos = zone->cosYaw;
                     temp = x;
                     rotZ = z;
                     x = temp * cos - rotZ * sin;
                     rotZ = rotZ * cos + temp * sin;
-                    sin = zone->unk_24;
-                    cos = zone->unk_28;
+                    sin = zone->sinPitch;
+                    cos = zone->cosPitch;
                     temp = y;
                     z = rotZ * cos - temp * sin;
                     y = temp * cos + rotZ * sin;
                 }
-                if (func_150AD960(x, z, 0, 0) < zone->unk_6 + margin && y > 0 && y < zone->unk_8) {
+                if (func_150AD960(x, z, 0, 0) < zone->halfWidth + margin && y > 0 && y < zone->height) {
                     return 0;
                 }
                 break;
             case 1: /* Sphere */
-                if (func_150AD9A0(x, y, z) < zone->unk_6 + margin) {
+                if (func_150AD9A0(x, y, z) < zone->halfWidth + margin) {
                     return 0;
                 }
                 break;
             case 2: /* Box */
-                sin = zone->unk_2C;
-                cos = zone->unk_30;
+                sin = zone->sinYaw;
+                cos = zone->cosYaw;
                 temp = x;
                 rotZ = z;
                 x = temp * cos - rotZ * sin;
-                if (x >= zone->unk_6 + margin || x <= -zone->unk_6 - margin) {
+                if (x >= zone->halfWidth + margin || x <= -zone->halfWidth - margin) {
                     break;
                 }
                 rotZ = rotZ * cos + temp * sin;
-                sin = zone->unk_24;
-                cos = zone->unk_28;
+                sin = zone->sinPitch;
+                cos = zone->cosPitch;
                 temp = y;
                 z = rotZ * cos - temp * sin;
-                if (z >= zone->unk_A + margin || z <= -zone->unk_A - margin) {
+                if (z >= zone->halfDepth + margin || z <= -zone->halfDepth - margin) {
                     break;
                 }
                 y = temp * cos + rotZ * sin;
-                if (y < zone->unk_8 && y > 0) {
+                if (y < zone->height && y > 0) {
                     return 0;
                 }
                 break;
             case 3: /* Test where the segment crosses the plane from negative Z. */
-                prevX = actor->old_x_position - zone->unk0;
-                prevY = actor->old_y_position - zone->unk_2;
-                prevZ = actor->old_z_position - zone->unk4;
-                sin = zone->unk_2C;
-                cos = zone->unk_30;
+                prevX = actor->old_x_position - zone->x;
+                prevY = actor->old_y_position - zone->y;
+                prevZ = actor->old_z_position - zone->z;
+                sin = zone->sinYaw;
+                cos = zone->cosYaw;
                 temp = x;
                 rotZ = z;
                 x = temp * cos - rotZ * sin;
@@ -567,8 +567,8 @@ s32 func_150A1DA0(struct127 *actor, struct178 *zone, s32 useRadius) {
                 prevX = prevTemp * cos - prevRotZ * sin;
                 rotZ = rotZ * cos + temp * sin;
                 prevRotZ = prevRotZ * cos + prevTemp * sin;
-                sin = zone->unk_24;
-                cos = zone->unk_28;
+                sin = zone->sinPitch;
+                cos = zone->cosPitch;
                 temp = y;
                 z = rotZ * cos - temp * sin;
                 prevTemp = prevY;
@@ -577,9 +577,9 @@ s32 func_150A1DA0(struct127 *actor, struct178 *zone, s32 useRadius) {
                     y = temp * cos + rotZ * sin;
                     prevY = prevTemp * cos + prevRotZ * sin;
                     fraction = (f32)prevZ / (prevZ - z);
-                    if (fabsf(prevX + fraction * (x - prevX)) < zone->unk_6) {
+                    if (fabsf(prevX + fraction * (x - prevX)) < zone->halfWidth) {
                         temp = prevY + fraction * (y - prevY);
-                        if (temp >= 0.0f && temp < zone->unk_8) {
+                        if (temp >= 0.0f && temp < zone->height) {
                             return 0;
                         }
                     }
@@ -601,7 +601,7 @@ void func_150A23E4(struct178 *arg0) {
 
         farFlags = 0;
         flags = 8;
-        if (!(zone->unk_15 & 3)) {
+        if (!(zone->kindAndShape & 3)) {
             farFlags = 0x8000;
         }
         mode = zone->unk_17;
@@ -609,7 +609,7 @@ void func_150A23E4(struct178 *arg0) {
             flags = 0x108;
         }
         packed = zone->unk_1C.w;
-        func_1000FA64(packed >> 16, zone->unk0, zone->unk_2, zone->unk4, (mode & 0x7F) * 0x147,
+        func_1000FA64(packed >> 16, zone->x, zone->y, zone->z, (mode & 0x7F) * 0x147,
                       zone->unk_18.w | farFlags, (u16)packed, 0, 0, 0, flags, 0);
         zone->unk_20 = 1;
     } else {
@@ -641,7 +641,7 @@ void func_150A24C0(struct178 *arg0, s32 arg1) {
         byte1C = zone->unk_1C.ub[0];
         byte1D = zone->unk_1C.ub[1];
         state = zone->unk_20;
-        result = func_15183290(zone->unk0, zone->unk_2 + byte1D * 16, zone->unk4, low18, mode, zone->unk_6, arg1, half18, byte1A, byte1C, state);
+        result = func_15183290(zone->x, zone->y + byte1D * 16, zone->z, low18, mode, zone->halfWidth, arg1, half18, byte1A, byte1C, state);
         if (result != -1 && zone->unk_17 != 9) {
             zone->unk_1C.w = (result << 8) | 0xF0 | (zone->unk_1C.w & 0xFFFF0000);
         }
@@ -726,7 +726,7 @@ void func_150A278C(struct127 *arg0) {
         index = 0;
         if (D_800D3094 != 0) {
             do {
-                if (((D_800D3098[index].unk_15 >> 2) == 8) &&
+                if (((D_800D3098[index].kindAndShape >> 2) == 8) &&
                     (func_150A1DA0(arg0, &D_800D3098[index], 0) == 0)) {
                     func_15172E7C(arg0, D_800D3098[index].unk_17, D_800D3098[index].unk_18.w);
                 }
@@ -742,7 +742,7 @@ void func_150A2864(u32 arg0, s32 arg1) {
 
     arg0 &= 0xFFF;
     if (arg0 < D_800D3094) {
-        D_800D3098[arg0].unk_14 = arg1;
+        D_800D3098[arg0].disabled = arg1;
     }
     if (arg1 == 1) {
         for (i = 0; i < 16; i++) {
@@ -862,18 +862,18 @@ s32 func_150A2E4C(struct178 *zone, f32 x, f32 y, f32 z) {
     f32 rotZ;
     f32 rotY;
 
-    x -= zone->unk0;
-    y -= zone->unk_2;
+    x -= zone->x;
+    y -= zone->y;
     /* At 0x150A2E88 the US code subtracts zone Z from the adjusted Y. */
-    z = y - zone->unk4;
-    sin = zone->unk_2C;
-    cos = zone->unk_30;
+    z = y - zone->z;
+    sin = zone->sinYaw;
+    cos = zone->cosYaw;
     /* Same yaw rotation as func_150A1DA0. Only its Z result reaches the pitch test. */
     originalX = x;
     x = originalX * cos - z * sin;
     rotZ = z * cos + originalX * sin;
-    sin = zone->unk_24;
-    cos = zone->unk_28;
+    sin = zone->sinPitch;
+    cos = zone->cosPitch;
     rotY = rotZ * cos - y * sin;
     if (0.0f >= rotY) {
         return 1;
@@ -890,7 +890,7 @@ s32 func_150A2EE4(s32 arg0, s32 arg1) {
     if (D_800D3094 < (u32)arg1) {
         return 1;
     }
-    if ((D_800D3098[arg1].unk_15 & 3) == 3) {
+    if ((D_800D3098[arg1].kindAndShape & 3) == 3) {
         actor = D_800CC2D0 + arg0;
         return func_150A2E4C(&D_800D3098[arg1], actor->x_position, actor->y_position, actor->z_position);
     }
@@ -905,7 +905,7 @@ s32 func_150A2FA4(s32 arg0, s32 arg1) {
     if (D_800D3094 < arg1) {
         return 1;
     }
-    if ((D_800D3098[arg1].unk_15 & 3) == 3) {
+    if ((D_800D3098[arg1].kindAndShape & 3) == 3) {
         return func_150A2E4C(&D_800D3098[arg1], actor->position.x, actor->position.y, actor->position.z);
     }
     return 0;
@@ -922,8 +922,8 @@ s32 func_150A3058(s32 arg0, s16 arg1, s16 arg2, s16 arg3) {
     actor.z_position = (f32)arg3;
     actor.old_z_position = (f32)arg3;
     for (i = 0; i < D_800D3094; i++) {
-        if ((D_800D3098[i].unk_14 == 0) &&
-            (((s32)D_800D3098[i].unk_15 >> 2) == 3) &&
+        if ((D_800D3098[i].disabled == 0) &&
+            (((s32)D_800D3098[i].kindAndShape >> 2) == 3) &&
             (arg0 == D_800D3098[i].unk_17) &&
             (func_150A1DA0(&actor, &D_800D3098[i], 0) == 0)) {
             return 1;
@@ -943,8 +943,8 @@ struct178 *func_150A3194(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     actor.z_position = (f32)arg4;
     actor.old_z_position = (f32)arg4;
     for (i = 0; i < D_800D3094; i++) {
-        if ((D_800D3098[i].unk_14 == 0) &&
-            (arg0 == ((s32)D_800D3098[i].unk_15 >> 2)) &&
+        if ((D_800D3098[i].disabled == 0) &&
+            (arg0 == ((s32)D_800D3098[i].kindAndShape >> 2)) &&
             (arg1 == D_800D3098[i].unk_17) &&
             (func_150A1DA0(&actor, &D_800D3098[i], 0) == 0)) {
             return &D_800D3098[i];
@@ -992,7 +992,7 @@ void func_150A3398(s32 arg0, u16 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5) {
     }
 }
 void func_150A3444(s32 arg0, s16 arg1, s16 arg2, s16 arg3) {
-    D_800D3098[arg0].unk0 = arg1;
-    D_800D3098[arg0].unk_2 = arg2;
-    D_800D3098[arg0].unk4 = arg3;
+    D_800D3098[arg0].x = arg1;
+    D_800D3098[arg0].y = arg2;
+    D_800D3098[arg0].z = arg3;
 }

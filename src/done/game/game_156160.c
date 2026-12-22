@@ -76,11 +76,11 @@ void func_15128CB0(struct108 *camera) {
             command = func_1512D604((u8 *)camera);
             switch (command->type) {
             case 5:
-                camera->unk23E = camera->unk3D4->unk78;
+                camera->unk23E = camera->unk3D4->currentAction;
                 if (camera->unk23E == 0) {
                     func_151239CC(camera, 1);
                     camera->unk3D4->unk198 = 0;
-                    camera->unk3D4->unk197 = 0;
+                    camera->unk3D4->firstPersonView = 0;
                     camera->unk_5F8 = 1;
                     camera->unk5FC = 2;
                     camera->unk3D4->unk198 = 0;
@@ -89,7 +89,7 @@ void func_15128CB0(struct108 *camera) {
                     D_80089524[camera->unk23D] = 0;
                     D_80089534[camera->unk23D] = 0;
                 } else {
-                    D_80089524[camera->unk23D] = camera->unk3D4->unk197;
+                    D_80089524[camera->unk23D] = camera->unk3D4->firstPersonView;
                     D_80089534[camera->unk23D] = camera->unk3D4->unk198;
                 }
                 func_1512D6F0(camera);
@@ -103,7 +103,7 @@ void func_15128CB0(struct108 *camera) {
                 camera->unk_3A4 = -1.0f;
                 break;
             case 6:
-                camera->unk23E = camera->unk3D4->unk78;
+                camera->unk23E = camera->unk3D4->currentAction;
                 if (D_80089520 != 0) {
                     D_80089520--;
                 } else if (camera->unk2C == 0x40000) {
@@ -124,7 +124,7 @@ void func_15128CB0(struct108 *camera) {
                         D_800DBFF0[camera->unk23D] = D_800DC010[command->data.index];
                         camera->unk36C = D_800BE728[camera->unk23D];
                         camera->unk36A = D_800BE710[camera->unk23D];
-                        camera->unk23E = camera->unk3D4->unk78;
+                        camera->unk23E = camera->unk3D4->currentAction;
                         camera->unk23C = 1;
                         func_1512E8E0(camera);
                         if (D_80089534[camera->unk23D] != 0) {
@@ -136,7 +136,7 @@ void func_15128CB0(struct108 *camera) {
                                 camera->unk23E == 0x1B || (camera->unk36C->button & 0x10)) {
                                 camera->unk36A |= 0x10;
                                 camera->unk36C->button |= 0x10;
-                                camera->unk3D4->unk197 = D_80089524[camera->unk23D];
+                                camera->unk3D4->firstPersonView = D_80089524[camera->unk23D];
                                 func_151C9BA0((u8 *)camera, camera->unk23E);
                                 angle = camera->unk_774;
                             } else {
@@ -288,16 +288,16 @@ void func_15128CB0(struct108 *camera) {
                 camera->unk_718 = command->data.point->unk_18.w;
                 camera->unk_71C = command->data.point->unk_1C.w;
                 camera->unk_704 = command->data.point->unk_20;
-                camera->unk70C = command->data.point->unk0;
-                camera->unk70E = command->data.point->unk_2;
-                camera->unk710 = command->data.point->unk4;
-                camera->unk712 = command->data.point->unk_6;
-                camera->unk_714 = command->data.point->unk_8;
-                camera->unk_716 = command->data.point->unk_A;
-                camera->unk720 = command->data.point->unk_28;
-                camera->unk724 = command->data.point->unk_24;
-                camera->unk728 = command->data.point->unk_30;
-                camera->unk72C = command->data.point->unk_2C;
+                camera->unk70C = command->data.point->x;
+                camera->unk70E = command->data.point->y;
+                camera->unk710 = command->data.point->z;
+                camera->unk712 = command->data.point->halfWidth;
+                camera->unk_714 = command->data.point->height;
+                camera->unk_716 = command->data.point->halfDepth;
+                camera->unk720 = command->data.point->cosPitch;
+                camera->unk724 = command->data.point->sinPitch;
+                camera->unk728 = command->data.point->cosYaw;
+                camera->unk72C = command->data.point->sinYaw;
                 camera->unk_6CC = 1;
                 break;
             default:

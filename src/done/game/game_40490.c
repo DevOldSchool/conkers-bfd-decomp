@@ -24,7 +24,7 @@ void func_15013000(void) {
 
         for (i = 0; i < D_800D3094; i++) {
             struct178 *base = D_800D3098;
-            s32 index = base[i].unk_15;
+            s32 index = base[i].kindAndShape;
             Game40490DispatchCallback callback = D_80082E30[(index >> 2) & 0xFF];
 
             if (callback != 0) {
@@ -124,25 +124,25 @@ s32 func_150130B4(struct178 *arg0) {
     static const s32 textures[5] = { 0x3400, 0x3400, 0x2200, 0x3400, 0x3400 };
     static const s32 regionModes[8] = { 2, 3, 4, 5, 6, 7, 8, 9 };
 
-    arg0->unk_16 |= 4;
+    arg0->flags |= 4;
     hasRegion = (arg0->unk_20 >> 24) & 0xFF;
     index = arg0->unk_1C.w;
     {
         f32 matrix[4][4];
 
-        descriptor.position[0] = arg0->unk0;
-        descriptor.position[1] = arg0->unk_2;
-        descriptor.position[2] = arg0->unk4;
-        func_150A8050((f32 *)matrix, arg0->unk_C, arg0->unk_10, 0.0f);
+        descriptor.position[0] = arg0->x;
+        descriptor.position[1] = arg0->y;
+        descriptor.position[2] = arg0->z;
+        func_150A8050((f32 *)matrix, arg0->pitch, arg0->yaw, 0.0f);
         func_150A7960(matrix, 0.0f, 0.0f, -500.0f,
                       &descriptor.target[0], &descriptor.target[1], &descriptor.target[2]);
         descriptor.target[0] += descriptor.position[0];
         descriptor.target[1] += descriptor.position[1];
         descriptor.target[2] += descriptor.position[2];
     }
-    parameters.values[1] = arg0->unk_6;
+    parameters.values[1] = arg0->halfWidth;
     parameters.values[0] = parameters.values[1];
-    parameters.values[3] = arg0->unk_8;
+    parameters.values[3] = arg0->height;
     parameters.values[2] = parameters.values[3];
     parameters.values[6] = ((arg0->unk_20 >> 8) & 0xFF) * 0.003921569f;
     parameters.values[7] = (arg0->unk_20 & 0xFF) * 0.003921569f;
@@ -769,11 +769,11 @@ s32 func_150144B8(struct178 *arg0) {
     register u32 value;
     struct { f32 direction[3]; f32 matrix[16]; } scratch;
 
-    arg0->unk_16 |= 4;
+    arg0->flags |= 4;
     if (D_80082FA0 >= 2) {
         return 1;
     }
-    func_150A8050(scratch.matrix, arg0->unk_C, arg0->unk_10, 0.0f);
+    func_150A8050(scratch.matrix, arg0->pitch, arg0->yaw, 0.0f);
     func_150A7960(scratch.matrix, 0.0f, 100.0f, 0.0f, &scratch.direction[0], &scratch.direction[1], &scratch.direction[2]);
     func_15145974(scratch.direction, &packet.angleX, &packet.angleY);
     packet.angleX *= 0.017453292f;
@@ -789,8 +789,8 @@ s32 func_150144B8(struct178 *arg0) {
     packet.sizeY = (f32)((arg0->unk_1C.w >> 8) & 0xFFU) * 0.015625f;
     packet.steps = (f32)((arg0->unk_1C.w >> 24) & 0xFFU);
     packet.inverse = 1.0f / packet.steps;
-    packet.height = (f32)arg0->unk_8 * packet.inverse;
-    packet.arc = func_150484A0((f32)arg0->unk_6, (f32)arg0->unk_8);
+    packet.height = (f32)arg0->height * packet.inverse;
+    packet.arc = func_150484A0((f32)arg0->halfWidth, (f32)arg0->height);
     packet.factor = (f32)((arg0->unk_1C.w >> 16) & 0xFFU) * 0.00390625f * 0.7853982f;
     value = (u32)func_15149130(0x12C, -1, 0x2A, -1, 0, 0, 0x38, 0xFF, 0);
     if (value != 0) {
@@ -893,12 +893,12 @@ s32 func_15014B60(struct178 *arg0) {
     s32 i;
     s32 lightPosition[3];
 
-    arg0->unk_16 |= 4;
+    arg0->flags |= 4;
     packet.active = 1;
     packet.owner = arg0;
-    packet.position[0] = arg0->unk0;
-    packet.position[1] = arg0->unk_2;
-    packet.position[2] = arg0->unk4;
+    packet.position[0] = arg0->x;
+    packet.position[1] = arg0->y;
+    packet.position[2] = arg0->z;
     packet.angle[0] = (f32)((func_10024770() * func_150ADA20()) & 0xFFFF) * 0.000015259022f * 360.0f;
     packet.angle[1] = (f32)((func_10024770() * func_150ADA20()) & 0xFFFF) * 0.000015259022f * 360.0f;
     packet.angle[2] = (f32)((func_10024770() * func_150ADA20()) & 0xFFFF) * 0.000015259022f * 360.0f;
@@ -906,9 +906,9 @@ s32 func_15014B60(struct178 *arg0) {
     packet.scale[1] = (f32)((arg0->unk_18.w >> 16) & 0xFFFF) * 0.15258789f * 0.001f;
     packet.scale[2] = (f32)(arg0->unk_1C.w & 0xFFFF) * 0.15258789f * 0.001f;
     packet.rate = (f32)((arg0->unk_1C.w >> 16) & 0xFFFF) * 0.45776367f * 0.000001f;
-    lightPosition[0] = arg0->unk0;
-    lightPosition[1] = arg0->unk_2;
-    lightPosition[2] = arg0->unk4;
+    lightPosition[0] = arg0->x;
+    lightPosition[1] = arg0->y;
+    lightPosition[2] = arg0->z;
     for (i = 0; i < 6; i++) {
         Game40490LightDescriptor light;
 

@@ -16,7 +16,7 @@ extern Game10CD70Indices D_80088984;
 s32 func_150DF8C0(s32 arg0) {
     Game10CD70Indices indices = D_80088984;
 
-    if (D_800D3098[indices.values[arg0]].unk_14 != 0) {
+    if (D_800D3098[indices.values[arg0]].disabled != 0) {
         return 1;
     }
     return 0;

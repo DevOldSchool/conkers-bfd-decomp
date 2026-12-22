@@ -92,7 +92,7 @@ void func_151A9CA0(void *arg0) {
     Vec3f position;
 
     object = *(struct127 **)((u8 *)arg0 + 0x18);
-    if ((object->extension == 0) || (object->extension->unk95 == 0)) {
+    if ((object->extension == 0) || (object->extension->climbZone == 0)) {
         position.x = object->x_position;
         if (D_800A8F80 < object->waterY) {
             position.y = object->waterY + 100.0f;

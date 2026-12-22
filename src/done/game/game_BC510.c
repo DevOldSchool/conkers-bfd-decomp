@@ -1003,7 +1003,7 @@ Gfx *func_150918EC(Gfx *dl) {
                 if (D_8008FDC0 & 4) {
                     racer = &D_800CC2D0[i];
                     count = 1;
-                    kind = racer->extension->unk75 & 0x7F;
+                    kind = racer->extension->availableAction & 0x7F;
                     if (racer->interaction_state == 0x1F) {
                         kind = 0;
                     }
@@ -1162,7 +1162,7 @@ Gfx *func_150918EC(Gfx *dl) {
                     }
                 } else {
                     toff = 3;
-                    switch (racer->extension->unk75 & 0x7F) {
+                    switch (racer->extension->availableAction & 0x7F) {
                     case 0x37:
                         icon = 7;
                         break;
@@ -1240,7 +1240,7 @@ Gfx *func_150918EC(Gfx *dl) {
         { Gfx *packet = dl++; packet->words.w0 = 0xE7000000; packet->words.w1 = 0; }
         { Gfx *packet = dl++; packet->words.w0 = 0xEF002C3F; packet->words.w1 = 0x00504244; }
         for (i = 0; i <= D_80082FA0; i++) {
-            j = D_800CC2D0[i].extension->unk75 & 0x7F;
+            j = D_800CC2D0[i].extension->availableAction & 0x7F;
             if (j == 0x26 || j == 0x3A) {
                 x = ((s32)D_800BE628[i].right - 15) << 2;
                 y = ((s32)D_800BE628[i].top + 5) << 2;
@@ -1554,7 +1554,7 @@ Gfx *func_15093B58(Gfx *dl, s32 step, s16 *rows, s32 mode, u8 zoomed) {
                             team = -1;
                         } else if (actor->health == 0) {
                             team = -1;
-                        } else if ((actor->extension->unk75 & 0x7F) == 0x21) {
+                        } else if ((actor->extension->availableAction & 0x7F) == 0x21) {
                             team = -1;
                         }
                     }

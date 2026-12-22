@@ -1618,7 +1618,7 @@ void func_150597FC(struct127 *arg0) {
             state = actor->extension;
             if (state->unk27 == 0 && actor->health != 0 && arg0->carrierActor == 0 &&
                 (arg0->stunned != 0 || (arg0->unk25C & 0x1000) || arg0->id == 0x57) &&
-                arg0->heightAboveGround == 0.0f && actor->heightAboveGround == 0.0f && (arg0->unk25C & 8) && state->unk19B == 0 &&
+                arg0->heightAboveGround == 0.0f && actor->heightAboveGround == 0.0f && (arg0->unk25C & 8) && state->grenadeThrowStage == 0 &&
                 (arg0->id != 0xA9 || actor->team == 0) && (arg0->id != 0xA8 || actor->team != 0)) {
                 actor->carriedActor = D_800C3E78 + 0x64;
                 actor->xz_velocity = 0.0f;
@@ -2086,11 +2086,11 @@ void func_1505A9AC(struct127 *actor, f32 floor) {
                 actor->gravity = 5.0f;
             }
             if (actor->in_water == 0) {
-                actor->extension->unk55 = 4;
+                actor->extension->jumpGraceUpdates = 4;
             }
             if (actor->heightAboveGround > 0.0f) {
                 ((struct Game83300ActorState *)actor->extension)->unk_51 = 1;
-                actor->extension->unk31 = 0;
+                actor->extension->jumpStage = 0;
             }
             actor->unk100 &= 0xFD;
             if (((actor->groundMaterial >> 12) & 0xF) == 1) {
@@ -2113,7 +2113,7 @@ void func_1505A9AC(struct127 *actor, f32 floor) {
                     break;
             }
             if (actor->fallStartY - actor->y_position > minFall) {
-                if (actor->extension->unk120 == 0 && actor->extension->unk78 != 1) {
+                if (actor->extension->deathStage == 0 && actor->extension->currentAction != 1) {
                     s32 landed;
                     s32 animation;
                     s32 kind;
@@ -2135,7 +2135,7 @@ void func_1505A9AC(struct127 *actor, f32 floor) {
                             rate = 1.0f;
                         } else {
                             if (actor->health != 0) {
-                                if (actor->extension->unk78 == 0x21) {
+                                if (actor->extension->currentAction == 0x21) {
                                     kind = 1;
                                 }
                                 if (actor->id == 0x75) {
@@ -2174,7 +2174,7 @@ void func_1505A9AC(struct127 *actor, f32 floor) {
                             } else if (actor->health != 0) {
                                 animation = 0x27;
                             }
-                            if (animation == 0x27 && actor->extension->unk78 == 0x25) {
+                            if (animation == 0x27 && actor->extension->currentAction == 0x25) {
                                 animation = 0x1AA;
                             }
                         }
@@ -2253,7 +2253,7 @@ void func_1505A9AC(struct127 *actor, f32 floor) {
 
                         animation = 0;
                         if ((s32)actor->heightAboveGround > 0) {
-                            if (actor->extension->unk11A != 1 && actor->extension->unk11A != 3 && actor->extension->unk4E == 0 &&
+                            if (actor->extension->actionStage != 1 && actor->extension->actionStage != 3 && actor->extension->unk4E == 0 &&
                                 ((actor->unk100 & 0x10) ||
                                  (!(actor->unk100 & 8) &&
                                   ((actor->unk44 == 0.0f && actor->unkA8 == 0) || (actor->unk100 & 4))))) {
@@ -2271,9 +2271,9 @@ void func_1505A9AC(struct127 *actor, f32 floor) {
                                     actor->xz_velocity = 0.0f;
                                     actor->unk83 = 0x10;
                                 }
-                                if (actor->extension->unk78 == 0x21) {
+                                if (actor->extension->currentAction == 0x21) {
                                     animation = 0x19D;
-                                } else if (actor->extension->unk78 == 0x25) {
+                                } else if (actor->extension->currentAction == 0x25) {
                                     animation = 0xD8;
                                 } else {
                                     animation = 0x36;
@@ -2803,7 +2803,7 @@ s32 func_1505C1E4(struct127 *arg0, struct127 *arg1, Game83300Move *arg2, s32 arg
                         func_1506E5FC();
                     }
                     if (arg1->interaction_state == 1) {
-                        if (arg1->extension->unk4E == 2 && arg1->extension->unk84 == 0) {
+                        if (arg1->extension->unk4E == 2 && arg1->extension->computerControlled == 0) {
                             ((struct Game83300ActorState *)arg1->extension)->unk_50 = 0x1E;
                             arg1->unk81 = 0;
                             arg1->y_velocity = 50.0f;
@@ -3349,7 +3349,7 @@ void func_1505D6F0(u8 *arg0, s32 arg1) {
                 if (D_800BE616 != 0 && dx * dx + dy * dy + dz * dz < D_80099530 &&
                     self->interaction_state == 1 && other->interaction_state == 1 && self->team != other->team) {
                     detail = (u8 *)self->extension;
-                    if (detail[0x78] == 0 && other->extension->unk78 != 0) {
+                    if (detail[0x78] == 0 && other->extension->currentAction != 0) {
                         detail[0x4A] = 0x14;
                     }
                 }
@@ -4078,7 +4078,7 @@ void func_1505F298(struct127 *arg0, Game83300Input *input) {
     u8 started;
     u8 mode;
 
-    sp77 = arg0->extension->unk31;
+    sp77 = arg0->extension->jumpStage;
     sound = 0;
     rate = 1.0f;
     speed = 0.0f;
@@ -4109,11 +4109,11 @@ void func_1505F298(struct127 *arg0, Game83300Input *input) {
             if ((D_800CC288 & 0x8000) && (D_800BE9F0 != 0x29 || ((struct Game83300ActorState *)arg0->extension)->unk_8 <= 0) &&
                 arg0->waterY - 60.0f - 30.0f < arg0->y_position) {
                 func_15052408(arg0);
-                arg0->extension->unk31 = 0;
+                arg0->extension->jumpStage = 0;
                 if (((struct Game83300ActorState *)arg0->extension)->unk_7B != 7 && ((struct Game83300ActorState *)arg0->extension)->unk_7B != 8) {
-                    arg0->extension->unk31 = 1;
+                    arg0->extension->jumpStage = 1;
                 }
-                arg0->moveAngle = arg0->facingAngle = arg0->targetAngle = arg0->extension->unk4C;
+                arg0->moveAngle = arg0->facingAngle = arg0->targetAngle = arg0->extension->wantedHeading;
                 if (((struct Game83300ActorState *)arg0->extension)->unk_68 != 0 && ((arg0->moveAngle - ((struct Game83300ActorState *)arg0->extension)->unk_68 + 0x4000) & 0x8000)) {
                     arg0->xz_velocity = 0.0f;
                     arg0->disable_run = 0xFF;
@@ -4166,7 +4166,7 @@ void func_1505F298(struct127 *arg0, Game83300Input *input) {
             speed = 7.0f;
             anim = 0xCB;
         }
-        if (arg0->extension->unk11A != 0 || (arg0->extension->unk78 != 0 && arg0->extension->unk78 != 0x27)) {
+        if (arg0->extension->actionStage != 0 || (arg0->extension->currentAction != 0 && arg0->extension->currentAction != 0x27)) {
             func_1506045C(arg0, 0, 0, height, 1);
         }
         if (anim != 0) {
@@ -4193,7 +4193,7 @@ void func_1505F298(struct127 *arg0, Game83300Input *input) {
                 arg0->gravity = 3.5f;
             }
         }
-        if ((D_800CC288 & 0x8000) || arg0->extension->unk84 != 0) {
+        if ((D_800CC288 & 0x8000) || arg0->extension->computerControlled != 0) {
             arg0->unk137 = 2;
             anim = 0x40;
             rate = 3.0f;
@@ -4213,11 +4213,11 @@ void func_1505F298(struct127 *arg0, Game83300Input *input) {
             linked = 1;
         }
     }
-    if (kind != 0 || height <= 0.0f || arg0->extension->unk55 != 0) {
+    if (kind != 0 || height <= 0.0f || arg0->extension->jumpGraceUpdates != 0) {
         arg0->unk137 = 0;
         started = 0;
         blend = 0.0f;
-        if ((D_800CC288 & 0x8000) && arg0->extension->unk11A != 1 && arg0->extension->unk11A != 3 &&
+        if ((D_800CC288 & 0x8000) && arg0->extension->actionStage != 1 && arg0->extension->actionStage != 3 &&
             (kind != 0 || (arg0->carriedActor < 100 && arg0->disable_jump == 0 && arg0->disable_run != 0xFF))) {
             started = 1;
             blend = 15.0f;
@@ -4249,23 +4249,23 @@ void func_1505F298(struct127 *arg0, Game83300Input *input) {
                 } else if (!(buttons & 0x2000) || ((struct Game83300ActorState *)arg0->extension)->unk_7B == 7 || ((struct Game83300ActorState *)arg0->extension)->unk_7B == 8) {
                     if (arg0->disable_run != 0) {
                         arg0->disable_run = 0;
-                        arg0->facingAngle = arg0->moveAngle = arg0->extension->unk4C;
+                        arg0->facingAngle = arg0->moveAngle = arg0->extension->wantedHeading;
                     }
                     anim = 0x32;
                     if (arg0->xz_velocity < 9.0f) {
                         blend = 0.0f;
-                        arg0->extension->unk31 = 1;
+                        arg0->extension->jumpStage = 1;
                     } else {
                         rate = 0.8f;
-                        arg0->extension->unk31 = 2;
+                        arg0->extension->jumpStage = 2;
                         anim = 0x37;
-                        if (arg0->extension->unk78 == 0x21) {
+                        if (arg0->extension->currentAction == 0x21) {
                             anim = 0x19E;
                             rate = 1.4f;
                         }
                     }
                     if (((struct Game83300ActorState *)arg0->extension)->unk_7B == 7 || ((struct Game83300ActorState *)arg0->extension)->unk_7B == 8) {
-                        arg0->extension->unk31 = 0;
+                        arg0->extension->jumpStage = 0;
                     }
                     if (arg0->extension->unk4E == 1) {
                         arg0->y_velocity = 40.0f;
@@ -4349,10 +4349,10 @@ void func_1505F298(struct127 *arg0, Game83300Input *input) {
                 arg0->parentIndexPlusOne = 0;
                 arg0->disable_run = 0xFF;
                 arg0->y_velocity = 30.0f;
-                arg0->extension->unk31 = 0;
+                arg0->extension->jumpStage = 0;
             }
             sound = 0;
-            arg0->extension->unk55 = 0;
+            arg0->extension->jumpGraceUpdates = 0;
             if (arg0->extension->unk4E != 0) {
                 arg0->unkA9 = 5;
             }
@@ -4377,8 +4377,8 @@ void func_1505F298(struct127 *arg0, Game83300Input *input) {
 
         speed = 2.0f;
         if ((((struct Game83300ActorState *)arg0->extension)->unk_98 != 0 || ((struct Game83300ActorState *)arg0->extension)->unk_95 != 0) && arg0->disable_jump == 0 && (D_800CC288 & 0x8000)) {
-            arg0->moveAngle = arg0->facingAngle = arg0->extension->unk4C;
-            arg0->extension->unk31 = 1;
+            arg0->moveAngle = arg0->facingAngle = arg0->extension->wantedHeading;
+            arg0->extension->jumpStage = 1;
             arg0->unk80 = 10;
             arg0->unk83 = 0;
             arg0->unk100 |= 8;
@@ -4402,7 +4402,7 @@ void func_1505F298(struct127 *arg0, Game83300Input *input) {
             ((struct Game83300ActorState *)arg0->extension)->unk_54 = 0;
         } else if ((D_800CC288 & 0x8000) && arg0->extension->unk4E == 0 && arg0->animationId.uh != 0x3B &&
                    arg0->animationId.uh != 0x3C && arg0->unk137 == 0 && arg0->carriedActor == 0 &&
-                   ((struct Game83300ActorState *)arg0->extension)->unk_95 == 0 && arg0->extension->unk31 == 0 && height > 55.0f &&
+                   ((struct Game83300ActorState *)arg0->extension)->unk_95 == 0 && arg0->extension->jumpStage == 0 && height > 55.0f &&
                    arg0->waterY != -10000.0f && arg0->waterY - arg0->groundY > 100.0f) {
             arg0->gravity = 6.0f;
             arg0->unk81 = 1;
@@ -4442,10 +4442,10 @@ void func_1505F298(struct127 *arg0, Game83300Input *input) {
                     // $a1 instead (score 10).
                     if (anim == 0) {
                     }
-                    if (arg0->extension->unk31 < 13) {
+                    if (arg0->extension->jumpStage < 13) {
                         arg0->y_velocity = 8.0f;
                     }
-                    if (arg0->extension->unk31 < 17) {
+                    if (arg0->extension->jumpStage < 17) {
                         arg0->animation_speed += 0.25f;
                     } else {
                         arg0->animation_speed += (0.6f - arg0->animation_speed) * 0.1f;
@@ -4453,10 +4453,10 @@ void func_1505F298(struct127 *arg0, Game83300Input *input) {
                     anim = 0xE9;
                     rate = arg0->animation_speed;
                     ((struct Game83300ActorState *)arg0->extension)->unk_3C = 6;
-                    if ((!(input->buttons & 0x8000) && arg0->extension->unk31 >= 19) || arg0->extension->unk31 >= 62) {
+                    if ((!(input->buttons & 0x8000) && arg0->extension->jumpStage >= 19) || arg0->extension->jumpStage >= 62) {
                         arg0->disable_run = 0xFF;
                         arg0->unk100 = 0x55;
-                        arg0->extension->unk31 = 0;
+                        arg0->extension->jumpStage = 0;
                         arg0->gravity = 4.5f;
                         func_1506AF74();
                         anim = 0;
@@ -5479,7 +5479,7 @@ void func_15062800(struct127 *arg0, struct127 *arg1) {
     arg0->spawnRecord = arg1->spawnRecord;
     arg1->spawnRecord = header;
     D_800DBFF0[secondIndex].unk3D4 = arg1->extension;
-    arg1->extension->unk197 = 0;
+    arg1->extension->firstPersonView = 0;
     func_15033EC4(arg1->unique_id, arg0->unique_id);
     if (arg1->groundShadow != NULL) {
         func_1516972C(arg1->groundShadow);

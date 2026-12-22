@@ -67,8 +67,8 @@ s32 func_1503F62C(s32 arg0, s32 arg1, void *arg2, void *arg3,
         return 1;
     }
     func_100226F0(*arg6, 0x40);
-    (*arg6)->animation.unk_215 = 1;
-    (*arg6)->animation.unk_45 = 1;
+    (*arg6)->animation.previousFrameStride = 1;
+    (*arg6)->animation.frameStride = 1;
     func_1502FE10(arg0, arg2, arg3, arg4, arg5, (s32)&(*arg6)->unk_3F0, (s32)&count);
     (*arg6)->jointCount = count;
     (*arg6)->unk_3F5 = arg1;

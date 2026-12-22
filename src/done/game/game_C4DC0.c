@@ -266,7 +266,7 @@ s32 func_15097A8C(s32 arg0, s32 arg1, s32 *arg2) {
             case -1:
             case 4:
             case 0x2000:
-                actor->extension->unk8A = value;
+                actor->extension->heldButtons = value;
                 ((struct GameC4DC0Owner *)actor->extension)->unk_8E = 2;
                 break;
             }
@@ -507,7 +507,7 @@ s32 func_15097A8C(s32 arg0, s32 arg1, s32 *arg2) {
     case 0x27:
         func_15080620(arg0, 1, arg2[2], 0);
         if (D_800D3840 == 3 && arg2[2] == 0) {
-            actor->extension->unk78 = 0;
+            actor->extension->currentAction = 0;
         }
         break;
     case 0x70:
@@ -880,7 +880,7 @@ s32 func_15097A8C(s32 arg0, s32 arg1, s32 *arg2) {
         actor->interaction_state = arg2[2];
         break;
     case 0x74:
-        actor->extension->unk31 = arg2[2];
+        actor->extension->jumpStage = arg2[2];
         break;
     case 0x75:
         if (arg2[2] != 0) {
@@ -1026,7 +1026,7 @@ s32 func_15097A8C(s32 arg0, s32 arg1, s32 *arg2) {
         actor->unk_A7 = arg2[6];
         break;
     case 0x8C:
-        actor->extension->unk11A = arg2[2];
+        actor->extension->actionStage = arg2[2];
         break;
     case 0x8B: {
         s32 index;
@@ -1213,7 +1213,7 @@ s32 func_15099C14(s32 arg0, s32 arg1, s32 *arg2) {
     case 0xA9:
         return ((struct GameC4DC0Owner *)obj->extension)->unk_77;
     case 0xAA:
-        return obj->extension->unk78;
+        return obj->extension->currentAction;
     case 0xAB:
         return ((struct GameC4DC0Owner *)obj->extension)->unk_79;
     case 0xAC:

@@ -2716,7 +2716,7 @@ s32 func_15029BB8(Game50D80Record *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4,
                     func_1505E650(arg5, id, 1.0f, speed, 0.0f, 0.0f, flag);
                 }
                 if (time > 0.0f) {
-                    rate = 2.0f * (arg5->animation->unk18 / time);
+                    rate = 2.0f * (arg5->animation->duration / time);
                 } else {
                     rate = 0.0f;
                 }

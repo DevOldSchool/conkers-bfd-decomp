@@ -41,7 +41,7 @@ void func_150CE740(struct127 *arg0) {
 
         var_a1 = 0;
         if (D_800BE616 != 0) {
-            if (arg0->extension->unk84 != 0) {
+            if (arg0->extension->computerControlled != 0) {
                 func_1504C854(arg0);
             } else {
                 D_800CC288 = D_800BE710[D_800C3E78];
@@ -66,18 +66,18 @@ void func_150CE740(struct127 *arg0) {
             arg0->scriptKey = D_800A080F[var_a1];
             arg0->scriptCommand = 0;
             if ((arg0->scriptKey == 0x22) && (arg0->unk2E4.w == 0)) {
-                arg0->extension->unk1AA++;
+                arg0->extension->shotsFired++;
             }
         }
         arg0->unk124 = 0;
-        if ((arg0->disable_run == 0) && ((D_800BE616 == 0) || (arg0->extension->unk84 == 0))) {
+        if ((arg0->disable_run == 0) && ((D_800BE616 == 0) || (arg0->extension->computerControlled == 0))) {
             if (D_800BE616 != 0) {
                 D_800CC280 = D_800DBFF0[D_800C3E78].unk37C * D_800A0820;
                 sp42 = func_1505A630(D_800CC284->stick_x, D_800CC284->stick_y, 0) + D_800CC280;
                 arg0->unk44 = func_1505A5CC(D_800CC284);
             } else {
                 arg0->unk44 = D_800CC2D0[arg0->unk124].unk44 * 1.75f;
-                sp42 = D_800CC2D0[arg0->unk124].extension->unk4C;
+                sp42 = D_800CC2D0[arg0->unk124].extension->wantedHeading;
             }
             if (arg0->unk223 == 0xD) {
                 arg0->unk44 = 0.0f;
@@ -121,7 +121,7 @@ void func_150CE740(struct127 *arg0) {
             }
         }
     }
-    if ((D_800BE616 == 0) || (D_800C3E78 >= D_8008FD8C) || (arg0->extension->unk120 == 0)) {
+    if ((D_800BE616 == 0) || (D_800C3E78 >= D_8008FD8C) || (arg0->extension->deathStage == 0)) {
         func_15052590(arg0);
     }
     if ((D_800CC2D0[0].extension->unk27 != 0) && ((arg0->scriptKey != D_800A0818[0][var_t0]) || (arg0->stunned != 0))) {

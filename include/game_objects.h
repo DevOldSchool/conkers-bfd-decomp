@@ -666,7 +666,7 @@ typedef struct ModelAnimationState {
 
 /* Where the shots of one player hit, 0x1C bytes, at D_800D9960: a shot in the same direction reuses the hit. */
 typedef struct ShotImpact {
-    s16 yaw;  // the actor's moveAngle less the unk12 of its extension
+    s16 yaw;  // the actor's moveAngle less the aimYawOffset of its extension
     s8 pitch;  // the actor's aimPitch
     u8 chance;  // percent chance of a ricochet
     f32 x;

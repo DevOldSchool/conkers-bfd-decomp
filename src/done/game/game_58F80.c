@@ -1001,7 +1001,7 @@ void func_1502DF38(s32 arg0, s32 arg1) {
         actor->targetYScale = 0.1f;
     }
     visible = ((actor->unk_66 & 0x20) == 0x20) ? 0 : 1;
-    if (actor->extension != NULL && actor->extension->unk197 != 0) {
+    if (actor->extension != NULL && actor->extension->firstPersonView != 0) {
         visible = 0;
     }
     if ((1 << arg0) & D_800C3E74) {
@@ -1009,7 +1009,7 @@ void func_1502DF38(s32 arg0, s32 arg1) {
     }
     if (actor->id == 0x8A) {
         child = func_15072208(actor, 0);
-        if (child != NULL && child->extension != NULL && child->extension->unk197 != 0) {
+        if (child != NULL && child->extension != NULL && child->extension->firstPersonView != 0) {
             visible = 0;
         }
     }
@@ -1187,7 +1187,7 @@ void func_1502E4C4(s32 arg0) {
         view = &D_800BE628[i];
         viewport = &D_800D9C10[i * 0x40];
         failed = 0;
-        if (D_800DBFF0[i].unk3D4->unk197 != 0) {
+        if (D_800DBFF0[i].unk3D4->firstPersonView != 0) {
             reach = 100000;
         } else {
             reach = range;
@@ -1239,7 +1239,7 @@ void func_1502E4C4(s32 arg0) {
         bit <<= 1;
     }
     func_1502E9FC((s32)actor, max);
-    if (actor->camera != NULL && (actor->camera->unk2C == 0x10000 || actor->extension->unk197 != 0)) {
+    if (actor->camera != NULL && (actor->camera->unk2C == 0x10000 || actor->extension->firstPersonView != 0)) {
         actor->hiddenViews |= 1 << arg0;
     }
     if (D_800C35EA[0] != 1) {

@@ -168,7 +168,7 @@ void func_150538CC(struct127 *arg0) {
             } else {
                 other = &D_800CC2D0[arg0->unk221];
             }
-            if (other != NULL && (other->extension->unk120 != 0 || other->immune > 0)) {
+            if (other != NULL && (other->extension->deathStage != 0 || other->immune > 0)) {
                 other = NULL;
                 arg0->unk221 = -1;
             }
@@ -500,7 +500,7 @@ void func_15054A0C(struct127 *arg0) {
     }
 }
 void func_15054A5C(struct127 *arg0, struct127 *arg1) {
-    arg1->extension->unk11A = 0;
+    arg1->extension->actionStage = 0;
     func_151027E8(arg1);
     func_15060F28((u8 *)arg0, 0);
 }
@@ -557,7 +557,7 @@ void func_15054A94(struct127 *arg0) {
         return;
     }
     state = other->extension;
-    if (state->unk78 != 0x12 && state->unk78 != 0x18 && state->unk78 != 0x41 && state->unk11A != 3) {
+    if (state->currentAction != 0x12 && state->currentAction != 0x18 && state->currentAction != 0x41 && state->actionStage != 3) {
         func_15054A5C(arg0, other);
         return;
     }
@@ -613,11 +613,11 @@ void func_15054A94(struct127 *arg0) {
         func_1507C324(arg0, other);
     }
     state = other->extension;
-    if (state->unk78 == 0x12) {
+    if (state->currentAction == 0x12) {
         ready = 1;
     } else {
-        ready = state->unk197;
-        if (state->unk84 == 0) {
+        ready = state->firstPersonView;
+        if (state->computerControlled == 0) {
             index = other - D_800CC2D0;
             if (index < 4 && !(D_800BE728[index]->button & 0x10)) {
                 ready = 0;
@@ -625,7 +625,7 @@ void func_15054A94(struct127 *arg0) {
         }
     }
     if (other->animationId.uh == 0x10A && *(s16 *)(otherAnim + 0x3C) <= 0 && ready &&
-        (state->unk8A & 0x2000)) {
+        (state->heldButtons & 0x2000)) {
         if (arg0->unk2E8 == 0) {
             func_151026BC(other, -1, 3, 1, 0xFF, 1);
             arg0->unk2E8 = 1;

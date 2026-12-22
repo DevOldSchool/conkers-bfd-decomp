@@ -2131,7 +2131,7 @@ void func_151993E4(CharacterFlamethrowerActor *arg0) {
         }
     } while ((var_a2 == 0) && (var_a1 < 6));
     if (var_a2 != 0) {
-        D_800E0900[var_a1]->unk_14 = 0;
+        D_800E0900[var_a1]->disabled = 0;
     }
 }
 void func_1519944C(CharacterFlamethrowerActor *arg0) {
@@ -2157,7 +2157,7 @@ void func_1519944C(CharacterFlamethrowerActor *arg0) {
         }
     } while ((var_a2 == 0) && (var_a1 < 6));
     if (var_a2 != 0) {
-        D_800E0900[var_a1]->unk_14 = 1;
+        D_800E0900[var_a1]->disabled = 1;
     }
 }
 typedef struct {
@@ -3294,7 +3294,7 @@ void func_1519BEB8(CharacterFlamethrowerActor *arg0) {
         }
     } while ((var_a2 == 0) && (var_a1 < 6));
     if (var_a2 != 0) {
-        D_800E0900[var_a1]->unk_14 = 0;
+        D_800E0900[var_a1]->disabled = 0;
     }
 }
 void func_1519BF20(CharacterFlamethrowerActor *arg0) {
@@ -3320,7 +3320,7 @@ void func_1519BF20(CharacterFlamethrowerActor *arg0) {
         }
     } while ((var_a2 == 0) && (var_a1 < 6));
     if (var_a2 != 0) {
-        D_800E0900[var_a1]->unk_14 = 1;
+        D_800E0900[var_a1]->disabled = 1;
     }
 }
 void func_1519BF8C(void) {

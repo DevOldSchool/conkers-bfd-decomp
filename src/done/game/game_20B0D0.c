@@ -3046,7 +3046,7 @@ void func_151E53E8(s32 arg0) {
             D_800E0A88 = func_151DDBA0;
         }
         for (i = 0; i < D_8008FD90; i++) {
-            D_8008FDD4->players[i].unk_06 = D_800CC2D0[i].extension->unk1AA;
+            D_8008FDD4->players[i].unk_06 = D_800CC2D0[i].extension->shotsFired;
         }
         D_8008FDC0 &= 0xE35F;
         D_800E0A86 = arg0;

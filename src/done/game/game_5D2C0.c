@@ -837,7 +837,7 @@ void func_15031A50(ActorAttachment *arg0, struct127 *arg1) {
     case 0x5A:
         node = arg1->extension;
         if (node != 0) {
-            node->unk_1A6 += 0xAA;
+            node->extraHeight += 0xAA;
         }
         break;
     case 0x90:
@@ -899,7 +899,7 @@ void func_15031C14(ActorAttachment *arg0) {
         switch (arg0->type) {
         case 0x5A:
             if (object->extension != 0) {
-                object->extension->unk_1A6 -= 0xAA;
+                object->extension->extraHeight -= 0xAA;
             }
             break;
         case 0x90:
@@ -992,7 +992,7 @@ s32 func_15031E7C(ActorAttachment *arg0, struct127 *arg1) {
     } else if (arg1->animationId.uh == 0x56) {
         factor = 0.0f;
     } else {
-        progress = object->unk8;
+        progress = object->animationTime;
         if ((progress >= 0.0f) && (progress <= 120.0f)) {
             factor = progress * D_800970DC;
             factor = 1.0f - factor;
@@ -1034,7 +1034,7 @@ s32 func_15031FC8(ActorAttachment *arg0, struct127 *arg1) {
     if (head == NULL) {
         return 0;
     }
-    current = head->animation.unk4 & ~0x8000;
+    current = head->animation.animationId & ~0x8000;
     copy = 1;
     anim = arg1->animationId.uh;
     switch (arg1->id) {
@@ -2216,22 +2216,22 @@ s32 func_15031FC8(ActorAttachment *arg0, struct127 *arg1) {
     }
     if (linked != NULL) {
         head = arg0->model;
-        if (id == current && linked->unk_3C == 0x3FF) {
+        if (id == current && linked->blendRemaining == 0x3FF) {
             func_1505E060((u8 *)&head->animation);
             head = arg0->model;
         }
-        head->animation.unk8 = linked->unk8;
+        head->animation.animationTime = linked->animationTime;
         head = arg0->model;
-        // rom-evidence: beqz t1 at 0x15033144 tests copy before the unk_39/unk_215 tests
+        // rom-evidence: beqz t1 at 0x15033144 tests copy before the unk_39/previousFrameStride tests
         if (!copy) { // RULE-EXCEPTION: empty test, the ROM keeps id in a2 and head in a3; 2903 with `copy && (...)`
-        } else if (head->animation.unk_39 != 0 || head->animation.unk_215 == 0) {
-            head->animation.unk_3A = linked->unk_3A;
-            arg0->model->animation.unk_3C = linked->unk_3C;
+        } else if (head->animation.unk_39 != 0 || head->animation.previousFrameStride == 0) {
+            head->animation.blendStep = linked->blendStep;
+            arg0->model->animation.blendRemaining = linked->blendRemaining;
             head = arg0->model;
         }
-        end = head->animation.unk18 - 1.0f;
-        if (end <= head->animation.unk8) {
-            head->animation.unk8 = end;
+        end = head->animation.duration - 1.0f;
+        if (end <= head->animation.animationTime) {
+            head->animation.animationTime = end;
         }
     }
     return 0;
@@ -2253,11 +2253,11 @@ s32 func_150331B8(ActorAttachment *arg0, struct127 *arg1) {
         func_1503F5B8(state, 0, temp_t7, 1.0f, 0.0f, 1);
     }
     if (temp_v0 != NULL) {
-        arg0->model->animation.unk8 = temp_v0->unk8;
+        arg0->model->animation.animationTime = temp_v0->animationTime;
         state = arg0->model;
-        temp_fv0 = state->animation.unk18;
-        if (temp_fv0 <= state->animation.unk8) {
-            state->animation.unk8 = temp_fv0 - 1.0f;
+        temp_fv0 = state->animation.duration;
+        if (temp_fv0 <= state->animation.animationTime) {
+            state->animation.animationTime = temp_fv0 - 1.0f;
         }
     }
     return 0;
@@ -2270,11 +2270,11 @@ s32 func_1503327C(ActorAttachment *arg0, struct127 *arg1) {
     if (var_s0 == 0) {
         return 0;
     }
-    if ((var_s0->animation.unk4 & 0x8000) != 0x8000) {
+    if ((var_s0->animation.animationId & 0x8000) != 0x8000) {
         func_1503F5B8(var_s0, 0, 0, 1.0f, 0.0f, 1);
         var_s0 = arg0->model;
     }
-    if ((var_s0->animation.unk18 - 1.0f) <= var_s0->animation.unk8) {
+    if ((var_s0->animation.duration - 1.0f) <= var_s0->animation.animationTime) {
         return 1;
     }
     return 0;
@@ -2304,7 +2304,7 @@ s32 func_150333A8(ActorAttachment *arg0, struct127 *arg1) {
     if (arg1->in_water != 0) {
         temp_v0 = arg1->extension;
         if (temp_v0 != 0) {
-            temp_v0->unk11A = 0;
+            temp_v0->actionStage = 0;
         }
         return 1;
     }
@@ -2507,16 +2507,16 @@ s32 func_15033838(ActorAttachment *arg0, struct127 *arg1) {
     }
     if (arg0->unk_38 == 0) {
         if ((valid != 0) &&
-            ((object = arg1->extension, object->unk197 != 0) || (mode == 6)) &&
-            ((object->unk8A & 0x2000) == 0x2000) &&
-            (object->unk19E == 0)) {
+            ((object = arg1->extension, object->firstPersonView != 0) || (mode == 6)) &&
+            ((object->heldButtons & 0x2000) == 0x2000) &&
+            (object->attackDelay == 0)) {
             arg0->unk_38 = 1;
             func_151026BC(arg1, -1, mode, 1, 0xFF, 1);
         }
     } else if ((valid == 0) ||
                (object2 = arg1->extension,
-                ((object2->unk8A & 0x2000) == 0)) ||
-               ((object2->unk197 == 0) && (mode != 6))) {
+                ((object2->heldButtons & 0x2000) == 0)) ||
+               ((object2->firstPersonView == 0) && (mode != 6))) {
         arg0->unk_38 = 0;
         func_151027E8(arg1);
     }
@@ -2618,7 +2618,7 @@ s32 func_15033BDC(GameCoreSoundHandle *arg0, s32 arg1, s32 *arg2,
                 owner->unk_38 = actor->animationId.uh;
             } else {
                 child = actor->extension;
-                if ((child != 0) && (child->unk_19C < 0x78) && (owner->unk_38 == 0x513)) {
+                if ((child != 0) && (child->grenadeFuse < 0x78) && (owner->unk_38 == 0x513)) {
                     owner->unk_38 = 0x3A1;
                     owner->unk_3C = func_1000FA64(
                         0x3A1, (s16)(s32)actor->x_position, (s16)(s32)actor->y_position,
@@ -2710,8 +2710,8 @@ s32 func_15033F0C(ActorAttachment *arg0, struct127 *arg1) {
         return 0;
     }
     temp_v1 = arg1->extension;
-    if ((temp_v1 != 0) && (temp_v1->unk78 != 9) && (temp_v1->unk11A != 3)) {
-        temp_v1->unk11A = 0U;
+    if ((temp_v1 != 0) && (temp_v1->currentAction != 9) && (temp_v1->actionStage != 3)) {
+        temp_v1->actionStage = 0U;
         return 1;
     }
     return 0;
@@ -2725,9 +2725,9 @@ s32 func_15033F70(ActorAttachment *arg0, struct127 *arg1) {
     }
     temp_v1 = arg1->extension;
     if (temp_v1 != 0) {
-        temp_v0 = temp_v1->unk78;
-        if ((temp_v0 != 0xC) && (temp_v0 != 0x16) && (temp_v1->unk11A != 3)) {
-            temp_v1->unk11A = 0U;
+        temp_v0 = temp_v1->currentAction;
+        if ((temp_v0 != 0xC) && (temp_v0 != 0x16) && (temp_v1->actionStage != 3)) {
+            temp_v1->actionStage = 0U;
             return 1;
         }
     }

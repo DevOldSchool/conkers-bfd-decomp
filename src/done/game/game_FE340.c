@@ -22,7 +22,7 @@ void func_150D0E90(s32 arg0) {
     D_80088898 += D_800BE9E4 * -8;
     D_8008889C += D_800BE9E4 * 0x5C;
     i = 0;
-    if (D_800CC2D0[0].extension->unk120 == 0) {
+    if (D_800CC2D0[0].extension->deathStage == 0) {
         do {
             index = (PlacedObject *)func_151149AC(0xFA - i) - D_800DBEF4;
             if (D_800DBF94[index] & 1) {

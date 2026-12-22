@@ -248,7 +248,7 @@ void func_15085430(struct127 *arg0, s32 arg1, s32 arg2) {
         if (D_800BE616 != 0 && D_800D18A8 != 0) {
             func_1505D6F0((u8 *)arg0, arg0 - D_800CC2D0);
         }
-        if (arg0->extension->unk78 == 0 && arg0->extension->unk19B != 4 && arg0->extension->unk19B != 7) {
+        if (arg0->extension->currentAction == 0 && arg0->extension->grenadeThrowStage != 4 && arg0->extension->grenadeThrowStage != 7) {
             arg0->unk83 = 0;
         }
     } else {

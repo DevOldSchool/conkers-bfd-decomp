@@ -303,7 +303,7 @@ void func_1503B9BC(s32 arg0) {
             } else {
                 table = D_80098740;
             }
-            if (actor->extension->unk78 == 0x3B && target != NULL && target->field_2C == 0x100 && target->field_388 > -17.0f) {
+            if (actor->extension->currentAction == 0x3B && target != NULL && target->field_2C == 0x100 && target->field_388 > -17.0f) {
                 amount = 0;
             }
             offsets[0][1] += amount * table[0];

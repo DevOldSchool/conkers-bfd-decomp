@@ -58,7 +58,7 @@ void func_150BDB70(struct127 *arg0) {
         if (actor->camera != NULL) {
             arg0->forcedHiddenViews = 1 << actor->camera->unk23D;
         }
-        if ((actor->extension != NULL) && (actor->extension->unk197 != 0)) {
+        if ((actor->extension != NULL) && (actor->extension->firstPersonView != 0)) {
             arg0->facingAngle = (s32)(((GameEB020State *)actor->extension)->unk16C * 182.04445f);
             arg0->moveAngle = arg0->facingAngle;
             var_fv0 = ((GameEB020State *)actor->extension)->unk170;
@@ -87,7 +87,7 @@ void func_150BDB70(struct127 *arg0) {
             }
             other = &D_800CC2D0[i];
             if ((other->playerIndex != 0xFF) && (other->parentIndexPlusOne == 0)) {
-                if ((other->extension->unk19B == 0) && (other->extension->unk197 == 0) && (other->carriedActor == 0)) {
+                if ((other->extension->grenadeThrowStage == 0) && (other->extension->firstPersonView == 0) && (other->carriedActor == 0)) {
                     arg0->unk124 = i;
                     func_1505327C((u8 *)arg0, 44.0f, 3.2f, sp58, sp50);
                     other->extension->unk24 = 0x258;

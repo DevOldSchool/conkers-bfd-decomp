@@ -142,8 +142,8 @@ void func_150528C8(struct127 *actor) {
             } else {
                 ((Game7FC10Rider *)actor->extension)->unk_12C = 0;
             }
-            if ((actor->extension->unk8C & 0x2000) && actor->health != 0) {
-                func_150D7790((u8 *)actor, actor->extension->unk75 & 0x7F);
+            if ((actor->extension->pressedButtons & 0x2000) && actor->health != 0) {
+                func_150D7790((u8 *)actor, actor->extension->availableAction & 0x7F);
             }
         }
         func_1504CA60(actor);

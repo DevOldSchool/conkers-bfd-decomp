@@ -1181,7 +1181,7 @@ void func_1507879C(void) {
     struct197 *state;
 
     state = *(struct197 **)((u8 *)&D_800CC5A0 + D_800D154C->unk222 * 0x32C);
-    value = state->unk8;
+    value = state->animationTime;
     if (((D_800D1892 == 0) && (value < (f32)(u32)D_800D1891)) ||
         ((D_800D1892 == 1) && ((f32)(u32)D_800D1891 < value))) {
         func_15075400(D_800D1890);
@@ -1214,8 +1214,8 @@ void func_15078A08(void) {
 
     temp_v0 = D_800D154C->animation;
     temp_a0 = *(struct197 **)((u8 *)&D_800CC5A0 + (D_800D154C->unk222 * 0x32C));
-    temp_v0->unk8 = temp_a0->unk8;
-    temp_v0->unkC = temp_a0->unkC;
+    temp_v0->animationTime = temp_a0->animationTime;
+    temp_v0->previousAnimationTime = temp_a0->previousAnimationTime;
 }
 
 s32 func_15078A60(s32 arg0) {
@@ -1281,7 +1281,7 @@ s32 func_15078A60(s32 arg0) {
         value = D_800CC2D0[arg0].heightAboveGround;
         break;
     case 11:
-        value = D_800CC2D0[0].extension->unk78;
+        value = D_800CC2D0[0].extension->currentAction;
         break;
     case 12:
         value = D_800CC2D0[0].extension->matrix_physics;
@@ -1386,8 +1386,8 @@ void func_15079228(void) {
     s32 temp_v1;
     s32 a2;
 
-    f0 = D_800D3098[D_800D154C->unk251].unk0;
-    f2 = D_800D3098[D_800D154C->unk251].unk4;
+    f0 = D_800D3098[D_800D154C->unk251].x;
+    f2 = D_800D3098[D_800D154C->unk251].z;
     temp_v1 = func_1505A630(D_800D154C->x_position - f0, f2 - D_800D154C->z_position, 0);
     a2 = temp_v1 & 0xFFFF;
     if (temp_v1 == 0) {
@@ -1707,7 +1707,7 @@ void func_15079FBC(void) {
         D_800D154C->scriptCommand -= 1;
         return;
     }
-    D_800D154C->targetAngle = D_800CC2D0[0].extension->unk4C;
+    D_800D154C->targetAngle = D_800CC2D0[0].extension->wantedHeading;
     if (D_800CC2D0[0].extension->chased != 0) {
         speed = (s32)D_800CC2D0[0].unk44;
     } else {
@@ -2210,7 +2210,7 @@ void func_1507B578(void) {
     D_800D154C->attackMoveTimeLeft = (f32)(u32)D_800D1891;
 }
 void func_1507B5C4(void) {
-    if (D_800D154C->extension->unk75 == D_800D1891) {
+    if (D_800D154C->extension->availableAction == D_800D1891) {
         D_800D1892 ^= 1;
     }
     if (D_800D1892 != 0) {
@@ -2221,13 +2221,13 @@ void func_1507B630(void) {
     GameA28B0NestedState *temp_v1;
 
     if ((D_800D154C->disable_run == 0) && (D_800D154C->heightAboveGround == 0.0f)) {
-        if (D_800D154C->extension->unk78 != 0) {
+        if (D_800D154C->extension->currentAction != 0) {
             D_800D1890 ^= 1;
         }
         if (D_800D1890 != 0) {
             temp_v1 = (GameA28B0NestedState *)D_800D154C->extension;
             *(u16 *)((u8 *) temp_v1 + 0x8C) = (u16) (*(u16 *)((u8 *) temp_v1 + 0x8C) | 0x4000);
-            D_800D154C->extension->unk8F = 0;
+            D_800D154C->extension->pressedButtonsTicks = 0;
         }
     } else {
         D_800D154C->scriptCommand -= 1;
@@ -2245,12 +2245,12 @@ void func_1507B734(void) {
 
     temp_t9 = ((D_800D1890 << 8) | D_800D1891) & 0xFFFF;
     if (D_800D1893 != 0) {
-        D_800D154C->extension->unk8C = temp_t9;
-        D_800D154C->extension->unk8F = D_800D1892;
+        D_800D154C->extension->pressedButtons = temp_t9;
+        D_800D154C->extension->pressedButtonsTicks = D_800D1892;
         return;
     }
-    D_800D154C->extension->unk8A = temp_t9;
-    D_800D154C->extension->unk8E = D_800D1892;
+    D_800D154C->extension->heldButtons = temp_t9;
+    D_800D154C->extension->heldButtonsTicks = D_800D1892;
 }
 void func_1507B7BC(void) {
     func_15075548();

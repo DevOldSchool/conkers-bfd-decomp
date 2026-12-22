@@ -53,7 +53,7 @@ s32 func_150D83D8(ActorAttachment *arg0, struct127 *arg1) {
     case 0:
         arg0->unk_3C = 0x32;
         arg0->textures[0] = D_80090298[0x6C / 4];
-        if (arg1->animationId.uh == 0x18D && arg1->animation->unk8 >= 46.0f) {
+        if (arg1->animationId.uh == 0x18D && arg1->animation->animationTime >= 46.0f) {
             arg0->unk_38 = 1;
             arg0->textures[0] = D_80090298[0x70 / 4];
         }
@@ -66,7 +66,7 @@ s32 func_150D83D8(ActorAttachment *arg0, struct127 *arg1) {
         }
         break;
     case 2:
-        if (arg1->animationId.uh == 0x18E && arg1->animation->unk8 >= 34.0f) {
+        if (arg1->animationId.uh == 0x18E && arg1->animation->animationTime >= 34.0f) {
             arg0->unk_38 = 3;
         }
         break;

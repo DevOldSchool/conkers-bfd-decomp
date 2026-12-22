@@ -64,7 +64,7 @@ void func_15009334(u32 index) {
     PointLight *light;
     s32 callback;
 
-    type = D_800D3098[index].unk_15 >> 2;
+    type = D_800D3098[index].kindAndShape >> 2;
     switch (type) {
     case 9:
     case 10:
@@ -73,7 +73,7 @@ void func_15009334(u32 index) {
         bgr[2] = color & 0xFF;
         bgr[1] = (color >> 8) & 0xFF;
         bgr[0] = (color >> 16) & 0xFF;
-        D_800D3098[index].unk_16 |= 4;
+        D_800D3098[index].flags |= 4;
         switch (type) {
         case 10:
             func_1515D4D4(bgr[2], bgr[1], bgr[0], 0);
@@ -82,9 +82,9 @@ void func_15009334(u32 index) {
             }
             break;
         case 9:
-            x = D_800D3098[index].unk0;
-            y = D_800D3098[index].unk_2;
-            z = D_800D3098[index].unk4;
+            x = D_800D3098[index].x;
+            y = D_800D3098[index].y;
+            z = D_800D3098[index].z;
             settings = (D_800D3098[index].unk_1C.w >> 8) & 0xFF;
             strength = (D_800D3098[index].unk_18.w >> 24) & 0x7F;
             enabled = (D_800D3098[index].unk_18.w >> 31) & 1;

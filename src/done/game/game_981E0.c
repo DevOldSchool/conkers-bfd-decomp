@@ -267,7 +267,7 @@ void func_1506160C(u8 *, u8, u8, u8, u8);
 void func_1506B5E4(void) {
     func_1506160C((u8 *)D_800D154C, 2, 7, 8, 0U);
     D_800D154C->animation_speed = 0.0f;
-    D_800D154C->animation->unk10 = 0.0f;
+    D_800D154C->animation->animationSpeed = 0.0f;
 }
 void func_1506E8D8(void);
 
@@ -344,7 +344,7 @@ void func_1506B88C(void) {
     func_1506B100(0xB6, 1.0f, 4.0f);
 }
 void func_1506B8B4(void) {
-    D_800D154C->extension->unk78 = 0;
+    D_800D154C->extension->currentAction = 0;
     D_800D154C->disable_run = 0;
     D_800D154C->unk83 = 0;
     func_1507F640();
@@ -1164,7 +1164,7 @@ void func_1506D584(void) {
         channel1 = D_800D1580 >> 24;
         channel2 = (D_800D1580 >> 16) & 0xFF;
         packed = D_800D1580 & 0xFFFF;
-        scale = D_800D154C->animation->unk10;
+        scale = D_800D154C->animation->animationSpeed;
         if (scale == 0.0f) {
             scale = D_80099D48;
         }
@@ -1225,7 +1225,7 @@ void func_1506D74C(void) {
     D_800D154C->heightAboveGround = 0.0f;
     D_800D154C->unk83 = 0x14;
     D_800D154C->extension->unk44 = 0xC;
-    D_800D154C->extension->unk54 = 0xA;
+    D_800D154C->extension->noCollisionTicks = 0xA;
 }
 void func_1506D898(void) {
     D_800D154C->y_position = (f32) (D_800D154C->y_position - 80.0f);
@@ -1233,7 +1233,7 @@ void func_1506D898(void) {
     D_800D154C->unk100 = (u8) (D_800D154C->unk100 & 0xFFDF);
     D_800D154C->unk83 = 0;
     D_800D154C->disable_run = 0;
-    D_800D154C->extension->unk97 = 0;
+    D_800D154C->extension->climbFromTop = 0;
     D_800D154C->extension->unk44 = 0xC;
 }
 void func_1506D934(void) {
@@ -1770,14 +1770,14 @@ void func_1506ECF0(void) {
 void func_1506ED0C(void) {
     D_800D154C->unk83 = (s8) D_800D1580;
     D_800D154C->unk100 = (s8) (D_800D154C->unk100 | 0x10);
-    D_800D154C->extension->unk31 = 1;
+    D_800D154C->extension->jumpStage = 1;
 }
 void func_1506ED4C(void) {
     D_800D154C->unk100 = (s8)D_800D1580;
 }
 void func_1506ED68(void) {
     D_800D154C->unkA9 = 5;
-    D_800D154C->extension->unk31 = 0;
+    D_800D154C->extension->jumpStage = 0;
 }
 void func_1506ED90(void) {
     D_800D154C->unk21C = (s16)D_800D1580;
@@ -2463,7 +2463,7 @@ void func_15070300(s32 arg0) {
         if (index < 2 && (partnerIndex = D_800E0BCE[index]) != 0) {
             active = 1;
             partner = &D_800CC2D0[partnerIndex];
-        } else if (owner->extension->unk197 != 0) {
+        } else if (owner->extension->firstPersonView != 0) {
             active = 1;
         } else {
             active = 0;
@@ -2471,7 +2471,7 @@ void func_15070300(s32 arg0) {
     } else if (self->id == 0x28) {
         owner = (struct127 *)func_1507515C((s32)self);
         mode = 0;
-        if (owner->extension->unk197 != 0) {
+        if (owner->extension->firstPersonView != 0) {
             active = 1;
         } else {
             active = 0;
@@ -3187,7 +3187,7 @@ void func_15071FDC(void) {
     base->xz_velocity = D_800D154C->unk_2D8[2];
     base->unk81 = 1;
     func_1505E650(base, mode & 0xFFFF, 1.0f, 2.0f, 6.0f, 0.0f, 0);
-    D_800CC5EC->unk31 = visible;
+    D_800CC5EC->jumpStage = visible;
     if (base->camera != 0) {
         base->camera->unk5F0 |= 0x400;
     }
@@ -3383,7 +3383,7 @@ void func_15072740(void) {
 
 void func_150727AC(void) {
     D_800D154C->animation_speed = (f32) D_800D1580 * D_80099F4C;
-    D_800D154C->animation->unk10 = D_800D154C->animation_speed;
+    D_800D154C->animation->animationSpeed = D_800D154C->animation_speed;
 }
 
 void func_150727F0(void) {
@@ -3425,8 +3425,8 @@ void func_15072A14(void) {
     func_1507F640();
 }
 void func_15072A40(void) {
-    D_800D154C->extension->unk19B = 0;
-    D_800D154C->extension->unk78 = 0;
+    D_800D154C->extension->grenadeThrowStage = 0;
+    D_800D154C->extension->currentAction = 0;
     func_1507F640();
 }
 
@@ -3508,21 +3508,21 @@ void func_15072B44(void) {
         next = 0x3E;
         break;
     case 0x10C:
-        if (actor->extension->unk197 != 0) {
+        if (actor->extension->firstPersonView != 0) {
             next = 0x10A;
         } else {
             func_1507F640();
         }
         break;
     case 0x156:
-        if (actor->extension->unk197 != 0) {
+        if (actor->extension->firstPersonView != 0) {
             next = 0x157;
         } else {
             func_1507F640();
         }
         break;
     case 0x167:
-        if (actor->extension->unk197 != 0) {
+        if (actor->extension->firstPersonView != 0) {
             next = 0x165;
         } else {
             func_1507F640();
@@ -3599,7 +3599,7 @@ void func_15072F10(void) {
     angle = D_800D154C->aimPitch * 200;
     D_800D154C->extension->unk24--;
     func_1505A184(D_800D154C->facingAngle -
-                      D_800D154C->extension->unk12,
+                      D_800D154C->extension->aimYawOffset,
                   2000.0f, angle * 0.005493164f, &x, &z, &y);
     x = x * D_8009A094 + D_800D154C->x_position;
     z = z * D_8009A094 + D_800D154C->z_position;
@@ -4050,7 +4050,7 @@ void func_15073FA0(void) {
     }
     yaw = actor->facingAngle;
     if (actor->extension != NULL) {
-        yaw -= actor->extension->unk12;
+        yaw -= actor->extension->aimYawOffset;
     }
     obj->facingAngle = yaw;
     obj->moveAngle = yaw;
@@ -4152,7 +4152,7 @@ void func_150746F0(void) {
             actor->health -= D_800D1580;
             if (state != NULL) {
                 camera = actor->camera;
-                if (camera != NULL && state->unk197 != 0) {
+                if (camera != NULL && state->firstPersonView != 0) {
                     func_1517F488(0xFF, 0, 0, 0xB4, 0x14, camera->unk23D);
                 }
             }

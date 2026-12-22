@@ -173,7 +173,7 @@ s32 func_15110600(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
 
     if ((D_800BE9F0 == 0x1B) || (D_800BE9F0 == 0x1E) ||
         ((D_800BE9F0 == 0x31) &&
-         (D_800DBFF0->unk3D4->unk78 == 3))) {
+         (D_800DBFF0->unk3D4->currentAction == 3))) {
         temp_v0 = D_800DBEA8;
         arg0 = (s32)func_15110544((void *)arg0, 2, 0, D_800BE620 - 2,
                                    D_800BE624, temp_v0[0], temp_v0[1], temp_v0[2]);

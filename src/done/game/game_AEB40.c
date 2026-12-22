@@ -276,7 +276,7 @@ s32 func_15081E78(struct127 *arg0, HitAEB40 *arg1, u32 arg2) {
 
     collide = 1;
     if (arg0->extension != NULL) {
-        arg0->extension->unk1AA++;
+        arg0->extension->shotsFired++;
     }
     if (arg1->type == 0) {
         return 0;
@@ -650,7 +650,7 @@ s32 func_15082A44(SpawnRecord *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     }
     actor->scriptKey = arg0->unk_D;
     if ((arg1 < D_8008FD8C) && (D_8008FE44[arg1] == -2)) {
-        actor->extension->unk84 = 1;
+        actor->extension->computerControlled = 1;
         actor->scriptKey = 1;
     }
     {

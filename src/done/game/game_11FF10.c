@@ -22,7 +22,7 @@ void func_150F2A60(s32 arg0) {
 
     // RULE-EXCEPTION: two spellings of the player target pointer, the reference loads D_800CC5EC twice (0x150F2A84 lw $t6 and 0x150F2A94 lw $t7); one spelling shares the load and scores 3065
     if (D_800CC2D0[0].extension != NULL) {
-        if (D_800CC5EC->unk120 == 0) {
+        if (D_800CC5EC->deathStage == 0) {
             for (i = 0; i < 2; i++) {
                 resource = func_151149AC(0xFA - i);
                 index = resource - D_800DBEF4;

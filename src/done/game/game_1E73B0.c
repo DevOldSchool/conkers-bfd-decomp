@@ -138,14 +138,14 @@ s32 func_151BA084(Game1E73B0Actor *actor, s16 viewport) {
         return 0;
     }
     if (D_800BE616 != 0) {
-        if (source->camera != NULL && source->extension != NULL && source->extension->unk197 != 0 &&
+        if (source->camera != NULL && source->extension != NULL && source->extension->firstPersonView != 0 &&
             viewport == source->camera->unk23D) {
             return 0;
         }
     } else {
         struct127 *player = D_800CC2D0;
 
-        if (player->camera != NULL && player->extension != NULL && player->extension->unk197 != 0 &&
+        if (player->camera != NULL && player->extension != NULL && player->extension->firstPersonView != 0 &&
             viewport == player->camera->unk23D) {
             return 0;
         }

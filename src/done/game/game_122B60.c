@@ -21,41 +21,41 @@ s32 func_150F56B0(ActorAttachment *attachment, struct127 *actor) {
     }
     frame = 6;
     if (actor->animationId.uh == 0xAE) {
-        if ((36.0f <= animation->unk8) && (animation->unk8 <= 51.0f)) {
-            weight = animation->unk8 - 36.0f;
+        if ((36.0f <= animation->animationTime) && (animation->animationTime <= 51.0f)) {
+            weight = animation->animationTime - 36.0f;
             weight *= 0.0625f;
             weight = 1.0f - weight;
             frame = (s32)(6 * weight);
-        } else if ((51.0f < animation->unk8) && (animation->unk8 <= 54.0f)) {
+        } else if ((51.0f < animation->animationTime) && (animation->animationTime <= 54.0f)) {
             frame = 0;
-        } else if ((54.0f < animation->unk8) && (animation->unk8 <= 60.0f)) {
-            weight = animation->unk8 - 54.0f;
+        } else if ((54.0f < animation->animationTime) && (animation->animationTime <= 60.0f)) {
+            weight = animation->animationTime - 54.0f;
             weight *= D_800A1B3C;
             frame = (s32)(6 * weight);
-        } else if ((60.0f < animation->unk8) && (animation->unk8 <= 65.0f)) {
-            weight = animation->unk8 - 60.0f;
+        } else if ((60.0f < animation->animationTime) && (animation->animationTime <= 65.0f)) {
+            weight = animation->animationTime - 60.0f;
             weight *= D_800A1B40;
             frame = (s32)(2 * weight) + 7;
-        } else if ((65.0f < animation->unk8) && (animation->unk8 <= 67.0f)) {
-            weight = animation->unk8 - 65.0f;
+        } else if ((65.0f < animation->animationTime) && (animation->animationTime <= 67.0f)) {
+            weight = animation->animationTime - 65.0f;
             weight *= D_800A1B44;
             weight = 1.0f - weight;
             frame = (s32)(2 * weight) + 7;
-        } else if ((67.0f < animation->unk8) && (animation->unk8 <= 70.0f)) {
-            weight = animation->unk8 - 67.0f;
+        } else if ((67.0f < animation->animationTime) && (animation->animationTime <= 70.0f)) {
+            weight = animation->animationTime - 67.0f;
             weight *= 0.25f;
             weight = 1.0f - weight;
             frame = (s32)(2 * weight) + 4;
-        } else if ((70.0f < animation->unk8) && (animation->unk8 <= 74.0f)) {
-            weight = animation->unk8 - 70.0f;
+        } else if ((70.0f < animation->animationTime) && (animation->animationTime <= 74.0f)) {
+            weight = animation->animationTime - 70.0f;
             weight *= D_800A1B48;
             frame = (s32)(2 * weight) + 4;
-        } else if ((74.0f < animation->unk8) && (animation->unk8 <= 119.0f)) {
-            weight = animation->unk8 - 74.0f;
+        } else if ((74.0f < animation->animationTime) && (animation->animationTime <= 119.0f)) {
+            weight = animation->animationTime - 74.0f;
             weight *= D_800A1B4C;
             frame = (s32)(2 * weight) + 7;
-        } else if ((119.0f < animation->unk8) && (animation->unk8 <= 150.0f)) {
-            weight = animation->unk8 - 119.0f;
+        } else if ((119.0f < animation->animationTime) && (animation->animationTime <= 150.0f)) {
+            weight = animation->animationTime - 119.0f;
             weight *= 0.03125f;
             weight = 1.0f - weight;
             frame = (s32)(2 * weight) + 7;
@@ -103,14 +103,14 @@ s32 func_150F5A54(ActorAttachment *arg0, struct127 *arg1) {
         break;
     }
     if (arg1->animationId.uh == 5) {
-        if (animation->unk8 < 69.0f) {
+        if (animation->animationTime < 69.0f) {
             weight = 1.0f;
-        } else if (animation->unk8 > 84.0f) {
+        } else if (animation->animationTime > 84.0f) {
             weight = 0.0f;
             arg0->unk_38 = 2;
         } else {
             // RULE-EXCEPTION: in-place update, the quotient lands in weight's $f0 at 0x150F5B5C (div.s $fv0,$ft1,$ft2); one expression scores 70, a separate ratio local 30
-            weight = (animation->unk8 - 69.0f) / 15.0f;
+            weight = (animation->animationTime - 69.0f) / 15.0f;
             weight = 1.0f - weight;
         }
     }

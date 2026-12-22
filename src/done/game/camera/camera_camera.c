@@ -79,7 +79,7 @@ void func_15122C5C(struct108 *arg0) {
         arg0->unk2EC = arg0->position;
     }
     if (arg0->unk3D4 != NULL && arg0->unk73C != 3 && (arg0->unk2C != 0x100 || arg0->unk73C != 0)) {
-        arg0->unk23E = arg0->unk3D4->unk78;
+        arg0->unk23E = arg0->unk3D4->currentAction;
     }
     if (D_800DBFF4[arg0->unk23D] != 4) {
         arg0->unk5F0 &= ~4;
@@ -113,7 +113,7 @@ void func_15122C5C(struct108 *arg0) {
     func_15125A6C(arg0);
     func_15128CB0(arg0);
     func_15125DB4(arg0);
-    if (arg0->unk3D4->unk120 != 0 && arg0->unk3D4->unk197 != 0) {
+    if (arg0->unk3D4->deathStage != 0 && arg0->unk3D4->firstPersonView != 0) {
         func_15127EB8(arg0);
     }
     if (func_15128540((u8 *)arg0) == 0) {
@@ -142,7 +142,7 @@ void func_15122C5C(struct108 *arg0) {
             func_151283B8(arg0);
         }
         func_15123508(arg0);
-        if ((arg0->unk84 & 2) && arg0->unk3D4->unk120 == 0) {
+        if ((arg0->unk84 & 2) && arg0->unk3D4->deathStage == 0) {
             func_1512D390(arg0);
         }
         func_15125594(arg0);
@@ -266,7 +266,7 @@ void func_15124B18(u8 *);
 void func_15125608(f32 *);
 
 void func_15123568(struct108 *arg0) {
-    if (arg0->unk3D4->unk120 == 4 && arg0->unk2C != 0x40 && arg0->unk_92C == 0) {
+    if (arg0->unk3D4->deathStage == 4 && arg0->unk2C != 0x40 && arg0->unk_92C == 0) {
         arg0->unk_7C0 = D_800A34D8;
         arg0->unk1B4 = 1;
         func_15124B18((u8 *)arg0);
@@ -495,7 +495,7 @@ void func_15123A54(struct108 *arg0) {
         } else {
             arg0->unk_7E0 = 1.0f;
         }
-        if ((arg0->unk3D4->unk95 != 0) && (arg0->unk5F0 & 0x40)) {
+        if ((arg0->unk3D4->climbZone != 0) && (arg0->unk5F0 & 0x40)) {
             angle = arg0->unk3D0->yaw + 180.0f;
             func_15049688(&arg0->unk37C, angle, &arg0->unk_844, 2.0f, 4.0f, arg0->unk7B4);
             angle = arg0->unk39C = arg0->unk37C * D_800A34E8;
@@ -1276,7 +1276,7 @@ void func_15125DB4(struct108 *arg0) {
     s32 mode;
 
     mode = arg0->unk23E;
-    if (arg0->unk3D4->unk120 != 0 || D_80084480 != 0) {
+    if (arg0->unk3D4->deathStage != 0 || D_80084480 != 0) {
         arg0->unk36A = 0;
         arg0->unk36C->button &= ~0x1F;
         return;
@@ -1319,7 +1319,7 @@ void func_15125DB4(struct108 *arg0) {
         arg0->unk36A &= ~0x10;
         arg0->unk36C->button &= ~0x10;
     }
-    if (arg0->unk3D4->unk95 != 0 || (arg0->unk5FC != 0 && arg0->unk3D4->unk_1B3 != 0)) {
+    if (arg0->unk3D4->climbZone != 0 || (arg0->unk5FC != 0 && arg0->unk3D4->strafing != 0)) {
         arg0->unk36A &= ~0x1F;
         arg0->unk36C->button &= ~0x1F;
     }
@@ -1462,21 +1462,21 @@ s32 func_15126378(struct108 *arg0) {
         arg0->unk36A |= 0x10;
         arg0->unk36C->button |= 0x10;
     }
-    if (state->unk197 == 0 &&
+    if (state->firstPersonView == 0 &&
         (arg0->unk36C->stick_x != 0 || arg0->unk36C->stick_y != 0)) {
-        state->unk_194 = 1;
+        state->resetViewAngles = 1;
     }
     if (arg0->unk3D0->parentIndexPlusOne != 0) {
         player = &D_800CC2D0[arg0->unk3D0->parentIndexPlusOne - 1];
     } else {
         player = arg0->unk3D0;
     }
-    active = state->unk11A == 2 || mode == 0x1B || mode == 0x1F || mode == 0x29;
+    active = state->actionStage == 2 || mode == 0x1B || mode == 0x1F || mode == 0x29;
     if ((mode == 0x23 || mode == 0x24 || mode == 0x16 || mode == 0x18 || mode == 0x41 || mode == 0xC ||
          mode == 0x14 || mode == 0x3F || mode == 0x1B || mode == 0x1F || mode == 0x29) &&
         (arg0->unk36C->button & 0x10) && active &&
         ((s32)arg0->unk3D0->heightAboveGround == 0 || (s32)player->heightAboveGround == 0) &&
-        arg0->unk3D0->stunned == 0 && state->unk197 == 0) {
+        arg0->unk3D0->stunned == 0 && state->firstPersonView == 0) {
         // RULE-EXCEPTION: frame and block local, the reference reserves a home at sp+0x74 that no instruction touches and loads mode (lw a2,0xB4(sp)) at 0x15126B90 after the status load; inlined into the angle expression the frame is 0xc8 not 0xd0 (score 3357), declared at function top 60, inside the inner if 325
         f32 offset;
 
@@ -1486,26 +1486,26 @@ s32 func_15126378(struct108 *arg0) {
         if ((mode == 0x1F || mode == 0x29) && !(arg0->unk5F0 & 4)) {
             offset = player->unk2E4.h[0] * 0.02f;
             angle = (player->yaw - 90.0f) - offset;
-            state->unk_194 = 1;
+            state->resetViewAngles = 1;
         } else {
             angle = arg0->unk3D0->yaw - 90.0f;
         }
         func_15048758(&angle);
         radians = angle * 0.017453292f;
         func_151239CC(arg0, 1);
-        state->unk197 = 2;
+        state->firstPersonView = 2;
         func_151C9BA0((u8 *)arg0, mode);
         // RULE-EXCEPTION: reload, the reference reloads arg0->unk3D4 (lw a1,0x3D4(s0)) at 0x15126668 and 0x15126BCC; state in both calls scores 10514
         func_1512623C((u8 *)player, (u8 *)arg0->unk3D4, mode, &arg0->position.x, &arg0->position.y, &arg0->position.z,
                       arg0->unk5F0 & 0x10);
         arg0->unk2BC.x = arg0->position.x + func_15047D60(radians) * 100.0f;
         // RULE-EXCEPTION: reload, the reference reloads arg0->unk3D4 (lw t8,0x3D4(s0)) at 0x151266B0; state here scores 1160
-        arg0->unk2BC.y = arg0->unk3D0->y_position + arg0->unk3D4->unk114 * 0.75f;
+        arg0->unk2BC.y = arg0->unk3D0->y_position + arg0->unk3D4->height * 0.75f;
         arg0->unk2BC.z = arg0->position.z + func_15047C00(radians) * 100.0f;
-        state->unk_13C = arg0->position;
+        state->viewOrigin = arg0->position;
         state->unk_18C = arg0->unk37C;
         state->unk_160 = arg0->position;
-        if (mode != state->unk_190) {
+        if (mode != state->viewZoomAction) {
             if (mode == 0x1B) {
                 t = 1.0f;
             } else if (mode == 0x16) {
@@ -1517,24 +1517,24 @@ s32 func_15126378(struct108 *arg0) {
                 // RULE-EXCEPTION: always-false test, the reference compares t < 0.0f (c.lt.s) at 0x151267CC; clamping only the upper bound scores 2680
                 t = (t < 0.0f) ? 0.0f : ((t > 0.6f) ? 0.6f : t);
             }
-            state->unk_184 = (0.0f - min_zoom) * t + min_zoom;
-            state->unk_194 = 1;
-            state->unk_190 = mode;
+            state->viewZoomX = (0.0f - min_zoom) * t + min_zoom;
+            state->resetViewAngles = 1;
+            state->viewZoomAction = mode;
         }
-        if (state->unk_194 != 0) {
-            state->unk_174 = angle;
-            state->unk_178 = 0.0f;
-            state->unk_170 = 0.0f;
-            state->unk_17C = 0.0f;
-            state->unk_180 = 0.0f;
-            state->unk_194 = 0;
-            state->unk_16C = state->unk_174;
+        if (state->resetViewAngles != 0) {
+            state->viewYawTarget = angle;
+            state->viewPitchTarget = 0.0f;
+            state->viewPitch = 0.0f;
+            state->viewYawSpeed = 0.0f;
+            state->viewPitchSpeed = 0.0f;
+            state->resetViewAngles = 0;
+            state->viewYaw = state->viewYawTarget;
         }
-        state->unk_188 = state->unk_184 * aspect;
-        arg0->unk19C = state->unk_184;
-        arg0->unk1A0 = state->unk_188;
-        arg0->unk1A4 = state->unk_184;
-        arg0->unk1A8 = state->unk_188;
+        state->viewZoomY = state->viewZoomX * aspect;
+        arg0->unk19C = state->viewZoomX;
+        arg0->unk1A0 = state->viewZoomY;
+        arg0->unk1A4 = state->viewZoomX;
+        arg0->unk1A8 = state->viewZoomY;
         func_1510B32C(arg0->unk23D, arg0->unk19C, arg0->unk1A0, 1.0f);
         D_800BE628[arg0->unk23D].field84 = 1.0f;
         func_150627D4(arg0->unk3D0);
@@ -1543,7 +1543,7 @@ s32 func_15126378(struct108 *arg0) {
             func_1000FA64(0x605, 0, 0, 0, 0x6590, 0x12C, 0x12B, func_15127520, (s32)arg0,
                           (u32)(-arg0->unk1A4 * 10000.0f), 0, 0);
         } else if (mode == 0x1B || mode == 0x1F || mode == 0x29) {
-            sound = state->unk_174 * state->unk_178;
+            sound = state->viewYawTarget * state->viewPitchTarget;
             func_1000FA64(0x622, 0, 0, 0, 0x6590, 0x12C, 0x12B, func_15127520, (s32)arg0,
                           (u32)(-arg0->unk1A4 * 10000.0f) | 0x80000000, 0x100, 0);
             func_1000FA64(0x622, 0, 0, 0, 0x3E80, 0x12C, 0x12B, func_151277B0, (s32)arg0,
@@ -1552,7 +1552,7 @@ s32 func_15126378(struct108 *arg0) {
         player->forcedHiddenViews |= 1 << arg0->unk23D;
         player->hiddenViews |= 1 << arg0->unk23D;
     }
-    status = state->unk197;
+    status = state->firstPersonView;
     if (status == 0) {
         return 0;
     }
@@ -1588,21 +1588,21 @@ s32 func_15126378(struct108 *arg0) {
             dx *= 1.5f;
             dy *= 1.5f;
         }
-        state->unk_174 -= dx;
-        state->unk_178 += dy;
-        func_15048758(&state->unk_174);
+        state->viewYawTarget -= dx;
+        state->viewPitchTarget += dy;
+        func_15048758(&state->viewYawTarget);
         if (mode == 0x1F || mode == 0x29) {
-            state->unk_178 = (state->unk_178 < -80.0f) ? -80.0f
-                : ((state->unk_178 > 30.0f) ? 30.0f : state->unk_178);
+            state->viewPitchTarget = (state->viewPitchTarget < -80.0f) ? -80.0f
+                : ((state->viewPitchTarget > 30.0f) ? 30.0f : state->viewPitchTarget);
         } else if (mode == 0x1B) {
-            state->unk_178 = (state->unk_178 < -60.0f) ? -60.0f
-                : ((state->unk_178 > 50.0f) ? 50.0f : state->unk_178);
+            state->viewPitchTarget = (state->viewPitchTarget < -60.0f) ? -60.0f
+                : ((state->viewPitchTarget > 50.0f) ? 50.0f : state->viewPitchTarget);
         } else {
-            state->unk_178 = (state->unk_178 < -80.0f) ? -80.0f
-                : ((state->unk_178 > 80.0f) ? 80.0f : state->unk_178);
+            state->viewPitchTarget = (state->viewPitchTarget < -80.0f) ? -80.0f
+                : ((state->viewPitchTarget > 80.0f) ? 80.0f : state->viewPitchTarget);
         }
-        func_15049688(&state->unk_16C, state->unk_174, &state->unk_17C, 6.0f, 8.0f, arg0->unk7B4);
-        func_15049688(&state->unk_170, state->unk_178, &state->unk_180, 6.0f, 8.0f, arg0->unk7B4);
+        func_15049688(&state->viewYaw, state->viewYawTarget, &state->viewYawSpeed, 6.0f, 8.0f, arg0->unk7B4);
+        func_15049688(&state->viewPitch, state->viewPitchTarget, &state->viewPitchSpeed, 6.0f, 8.0f, arg0->unk7B4);
         // RULE-EXCEPTION: always-true test, the reference compares mode with 0x29 at 0x15127060 and 0x1F at 0x1512706C before reading D_800BE616; without the test 3999
         if (mode != 0x16 && mode != 0xC && (mode != 0x29 || mode != 0x1F || D_800BE616 != 0) &&
             (buttons & 0xC) != 0xC) {
@@ -1635,14 +1635,14 @@ s32 func_15126378(struct108 *arg0) {
         }
         arg0->unk19C = arg0->unk1A4;
         arg0->unk1A0 = arg0->unk1A8;
-        state->unk_184 = arg0->unk1A4;
-        state->unk_188 = arg0->unk1A8;
+        state->viewZoomX = arg0->unk1A4;
+        state->viewZoomY = arg0->unk1A8;
         dir.x = 1.0f;
-        x = func_15047C00(state->unk_170 * -0.017453292f) * dir.x;
-        dir.y = func_15047D60(state->unk_170 * -0.017453292f) * dir.x;
+        x = func_15047C00(state->viewPitch * -0.017453292f) * dir.x;
+        dir.y = func_15047D60(state->viewPitch * -0.017453292f) * dir.x;
         dir.x = x;
-        x = func_15047C00(state->unk_16C * -0.017453292f) * dir.x;
-        dir.z = func_15047D60(state->unk_16C * -0.017453292f) * dir.x;
+        x = func_15047C00(state->viewYaw * -0.017453292f) * dir.x;
+        dir.z = func_15047D60(state->viewYaw * -0.017453292f) * dir.x;
         dir.x = x;
         arg0->unk2BC.x = arg0->position.x + dir.x;
         arg0->unk2BC.y = arg0->position.y + dir.y;
@@ -1650,10 +1650,10 @@ s32 func_15126378(struct108 *arg0) {
         arg0->unk2A4.x = arg0->unk3D0->x_position;
         arg0->unk2A4.y = arg0->unk3D0->y_position;
         arg0->unk2A4.z = arg0->unk3D0->z_position;
-        state->unk_148 = arg0->unk2BC;
-        state->unk_13C = arg0->position;
-        state->unk_130 = dir;
-        func_15048F90(&state->unk_13C, &state->unk_148, &state->unk_130);
+        state->viewTarget = arg0->unk2BC;
+        state->viewOrigin = arg0->position;
+        state->viewDirection = dir;
+        func_15048F90(&state->viewOrigin, &state->viewTarget, &state->viewDirection);
         D_800BE628[arg0->unk23D].field84 = -0.94f * ratio + 1.0f;
         func_1510B128(arg0->unk23D, arg0->unk19C, arg0->unk1A0,
                       D_800BE628[arg0->unk23D].field84, 71.0f * ratio + 54.0f);
@@ -1745,7 +1745,7 @@ s32 func_151277B0(CameraCameraSoundRecord *arg0, s32 arg1, s32 arg2, s32 arg3,
     changed = 0;
     previous = arg0->unk_1C & 0xFFFFFF;
     timer = arg0->unk_1C >> 24;
-    product.value = owner->unk3D4->unk_174 * owner->unk3D4->unk_178;
+    product.value = owner->unk3D4->viewYawTarget * owner->unk3D4->viewPitchTarget;
     current = product.bits & 0xFFFFFF;
     if (*arg6 == 0x622) {
         *arg6 = 0;
@@ -1753,7 +1753,7 @@ s32 func_151277B0(CameraCameraSoundRecord *arg0, s32 arg1, s32 arg2, s32 arg3,
     arg0->unk_2 = owner->unk3D0->x_position;
     arg0->unk_4 = owner->unk3D0->y_position;
     arg0->unk_6 = owner->unk3D0->z_position;
-    if (owner->unk3D4->unk197 == 2) {
+    if (owner->unk3D4->firstPersonView == 2) {
         if (previous != current) {
             if (timer < 10U) {
                 // RULE-EXCEPTION: interchangeable, abs of an unsigned difference (IDO drops the always-false
@@ -1811,7 +1811,7 @@ s32 func_151279A0(struct127 *arg0, OSContPad *arg1) {
     f32 angle;
 
     target = arg0->extension;
-    mode = target->unk78;
+    mode = target->currentAction;
     scale = (f32)D_800BE9E4 * 0.016666668f;
     if (mode == 0xC || mode == 0x1B) {
         arg1->button |= 0x10;
@@ -1819,19 +1819,19 @@ s32 func_151279A0(struct127 *arg0, OSContPad *arg1) {
     if ((mode == 0x23 || mode == 0x24 || mode == 0x16 || mode == 0x12 ||
          mode == 0x18 || mode == 0x41 || mode == 0xC || mode == 0x14 ||
          mode == 0x3F || mode == 0x1B || mode == 0x1F || mode == 0x29) &&
-        (arg1->button & 0x10) && target->unk197 == 0) {
-        target->unk197 = 2;
+        (arg1->button & 0x10) && target->firstPersonView == 0) {
+        target->firstPersonView = 2;
         // RULE-EXCEPTION: uninitialised read, the reference copies origin's home before any store on this path (0x15127A70 addiu $t3,$sp,0x58; 0x15127A80 lw $at,0x0($t3); 0x15127A88 sw $at,0x13C($s0)); dropping the copy scores 3161 with frame 0x70
-        target->unk_13C = origin;
-        target->unk_174 = arg0->yaw - 90.0f;
-        target->unk_178 = 0.0f;
-        target->unk_170 = 0.0f;
-        target->unk_17C = 0.0f;
-        target->unk_180 = 0.0f;
-        target->unk_16C = target->unk_174;
+        target->viewOrigin = origin;
+        target->viewYawTarget = arg0->yaw - 90.0f;
+        target->viewPitchTarget = 0.0f;
+        target->viewPitch = 0.0f;
+        target->viewYawSpeed = 0.0f;
+        target->viewPitchSpeed = 0.0f;
+        target->viewYaw = target->viewYawTarget;
         func_150627D4(arg0);
     }
-    state = target->unk197;
+    state = target->firstPersonView;
     if (state == 0) {
         return 0;
     }
@@ -1839,7 +1839,7 @@ s32 func_151279A0(struct127 *arg0, OSContPad *arg1) {
         buttons = arg1->button;
         angle = (arg0->yaw - 90.0f) * 0.017453292f;
         point.x = arg0->x_position;
-        point.y = arg0->y_position + (f32)target->unk114 * 0.75f;
+        point.y = arg0->y_position + (f32)target->height * 0.75f;
         point.z = arg0->z_position;
         origin = point;
         // RULE-EXCEPTION: reuse and dead stores, point's home holds the eye and then these two values, overwritten before any read (0x15127B20 swc1 $ft0,0x64($sp); 0x15127BAC swc1 $ft4,0x64($sp); 0x15127BDC swc1 $ft3,0x6C($sp)); a separate eye Vec3f scores 328 with frame 0x80
@@ -1847,34 +1847,34 @@ s32 func_151279A0(struct127 *arg0, OSContPad *arg1) {
         point.z = func_15047C00(angle) * 100.0f + origin.z;
         origin.y += arg0->y_position - arg0->old_y_position;
         if (!(buttons & 0x10) || mode == 0) {
-            target->unk197 = 0;
+            target->firstPersonView = 0;
             func_150627D4(arg0);
             return 0;
         }
-        target->unk_174 -= (f32)arg1->stick_x * 0.025f;
-        target->unk_178 += (f32)arg1->stick_y * 0.025f;
-        func_15048758(&target->unk_174);
+        target->viewYawTarget -= (f32)arg1->stick_x * 0.025f;
+        target->viewPitchTarget += (f32)arg1->stick_y * 0.025f;
+        func_15048758(&target->viewYawTarget);
         if (mode == 0x1F || mode == 0x29) {
-            target->unk_178 = target->unk_178 < -20.0f ? -20.0f : target->unk_178 > 80.0f ? 80.0f : target->unk_178;
+            target->viewPitchTarget = target->viewPitchTarget < -20.0f ? -20.0f : target->viewPitchTarget > 80.0f ? 80.0f : target->viewPitchTarget;
         } else {
-            target->unk_178 = target->unk_178 < -80.0f ? -80.0f : target->unk_178 > 80.0f ? 80.0f : target->unk_178;
+            target->viewPitchTarget = target->viewPitchTarget < -80.0f ? -80.0f : target->viewPitchTarget > 80.0f ? 80.0f : target->viewPitchTarget;
         }
-        func_15049688(&target->unk_16C, target->unk_174, &target->unk_17C, 6.0f, 8.0f, scale);
-        func_15049688(&target->unk_170, target->unk_178, &target->unk_180, 6.0f, 8.0f, scale);
+        func_15049688(&target->viewYaw, target->viewYawTarget, &target->viewYawSpeed, 6.0f, 8.0f, scale);
+        func_15049688(&target->viewPitch, target->viewPitchTarget, &target->viewPitchSpeed, 6.0f, 8.0f, scale);
         // RULE-EXCEPTION: in-place update, direction.x holds 1.0f and is then rotated in place (0x15127D80 swc1 $ft3,0x48($sp); 0x15127D94 lwc1 $ft5,0x48($sp); 0x15127DC8 swc1 $fv1,0x48($sp)); the 1.0f literal form scores 2029
         direction.x = 1.0f;
-        horizontal = func_15047C00(target->unk_170 * -0.017453292f) * direction.x;
-        direction.y = func_15047D60(target->unk_170 * -0.017453292f) * direction.x;
+        horizontal = func_15047C00(target->viewPitch * -0.017453292f) * direction.x;
+        direction.y = func_15047D60(target->viewPitch * -0.017453292f) * direction.x;
         direction.x = horizontal;
-        horizontal = func_15047C00(target->unk_16C * -0.017453292f) * direction.x;
-        direction.z = func_15047D60(target->unk_16C * -0.017453292f) * direction.x;
+        horizontal = func_15047C00(target->viewYaw * -0.017453292f) * direction.x;
+        direction.z = func_15047D60(target->viewYaw * -0.017453292f) * direction.x;
         direction.x = horizontal;
         point.x = origin.x + horizontal;
         point.y = origin.y + direction.y;
         point.z = origin.z + direction.z;
-        target->unk_148 = point;
-        target->unk_13C = origin;
-        target->unk_130 = direction;
+        target->viewTarget = point;
+        target->viewOrigin = origin;
+        target->viewDirection = direction;
         return 1;
     }
     // RULE-EXCEPTION: falling off the end, the reference leaves $v0 unset when the state is neither 0 nor 2 (0x15127AFC bnel $v1,$at,.L15127EA8 to the epilogue); return mode scores 770, return 0 or return state 605
@@ -1890,7 +1890,7 @@ void func_15127EB8(struct108 *arg0)
   struct127 *v1;
   u8 index;
   func_151239CC(arg0, 1);
-  arg0->unk3D4->unk197 = 0;
+  arg0->unk3D4->firstPersonView = 0;
   func_151C9ED4(arg0);
   arg0->unk19C = 0.0f;
   arg0->unk1A0 = 0.0f;

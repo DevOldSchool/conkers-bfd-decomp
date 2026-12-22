@@ -30,7 +30,7 @@ void func_15036570(s32 index, void *firstTransform, void *secondTransform) {
 
     model = D_800C3FC0[index];
     anim = D_800CC2D0[index].animationId.uh;
-    frame = D_800CC2D0[index].animation->unk8;
+    frame = D_800CC2D0[index].animation->animationTime;
     position = (s16 *)(D_800C3FC4 + index * 6);
     if (anim == 0x3E || anim == 0x41 ||
         (anim == 0x138 && frame >= 36.0f) ||
@@ -83,8 +83,8 @@ Game63A20Command *func_150368C4(Game63A20Command *arg0, s32 arg1, s32 arg2) {
     u8 *colors;
     s32 index;
 
-    if (D_800CC2D0[arg1].extension->unk75 != 2 &&
-        D_800CC2D0[arg1].extension->unk75 != 0x13) {
+    if (D_800CC2D0[arg1].extension->availableAction != 2 &&
+        D_800CC2D0[arg1].extension->availableAction != 0x13) {
         return arg0;
     }
     effect = func_1503195C(&D_800CC2D0[arg1], 8, 0);

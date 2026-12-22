@@ -180,7 +180,7 @@ void func_1512E8E0(Game15BD90Actor *arg0) {
         func_151239CC(arg0, 2);
         func_151239CC(arg0, 7);
     }
-    if (command->type != 4 && arg0->unk3D4->unk120 != 0 && arg0->unk92C == 0) {
+    if (command->type != 4 && arg0->unk3D4->deathStage != 0 && arg0->unk92C == 0) {
         state->unk6 = 1;
     }
     if (state->unk6 != 0) {

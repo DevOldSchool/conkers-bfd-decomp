@@ -380,7 +380,7 @@ void func_151D3E6C(struct127 *arg0, Vec3f *arg1, Vec3f *arg2, s32 arg3) {
         u16 value;
 
         if (arg0->extension != NULL) {
-            value = arg0->moveAngle - arg0->extension->unk12;
+            value = arg0->moveAngle - arg0->extension->aimYawOffset;
         } else {
             value = arg0->moveAngle;
         }
@@ -849,14 +849,14 @@ void func_151D5148(struct127 *arg0) {
         temp_v0->unk24 = (s16) (temp_v1 - 1);
         temp_v0 = arg0->extension;
     }
-    temp_v0->unk1AA = (s16)(temp_v0->unk1AA + 1);
+    temp_v0->shotsFired = (s16)(temp_v0->shotsFired + 1);
 }
 void func_151450B4(void *, void *, void *);
 
 void func_151D5174(void *arg0, void *arg1, void *arg2, void *arg3, void *arg4,
                    void *arg5, void *arg6, void **arg7, void **arg8, void *arg9) {
     if (((struct127 *)arg0)->jointMatrices != 0 && ((struct127 *)arg0)->extension != 0 &&
-        (((struct127 *)arg0)->extension->unk198 == 2 || ((struct127 *)arg0)->extension->unk84 != 0)) {
+        (((struct127 *)arg0)->extension->unk198 == 2 || ((struct127 *)arg0)->extension->computerControlled != 0)) {
         Vec3f *base;
         Vec3f first;
         Vec3f second;
@@ -865,7 +865,7 @@ void func_151D5174(void *arg0, void *arg1, void *arg2, void *arg3, void *arg4,
         f32 dz;
         f32 scale;
 
-        base = &((struct127 *)arg0)->extension->unk_13C;
+        base = &((struct127 *)arg0)->extension->viewOrigin;
         func_151450B4(arg2, arg3, &first);
         func_151450B4(&first, arg4, &second);
         if (arg9 != 0) {
@@ -878,13 +878,13 @@ void func_151D5174(void *arg0, void *arg1, void *arg2, void *arg3, void *arg4,
             dz = ((Vec3f *)arg1)->z - base->z;
         }
         scale = (second.x * dx + second.y * dy + second.z * dz) /
-                (second.x * ((struct127 *)arg0)->extension->unk_130.x + second.y * ((struct127 *)arg0)->extension->unk_130.y + second.z * ((struct127 *)arg0)->extension->unk_130.z);
-        ((Vec3f *)arg5)->x = base->x + scale * ((struct127 *)arg0)->extension->unk_130.x;
-        ((Vec3f *)arg5)->y = base->y + scale * ((struct127 *)arg0)->extension->unk_130.y;
-        ((Vec3f *)arg5)->z = base->z + scale * ((struct127 *)arg0)->extension->unk_130.z;
-        ((Vec3f *)arg6)->x = ((struct127 *)arg0)->extension->unk_130.x;
-        ((Vec3f *)arg6)->y = ((struct127 *)arg0)->extension->unk_130.y;
-        ((Vec3f *)arg6)->z = ((struct127 *)arg0)->extension->unk_130.z;
+                (second.x * ((struct127 *)arg0)->extension->viewDirection.x + second.y * ((struct127 *)arg0)->extension->viewDirection.y + second.z * ((struct127 *)arg0)->extension->viewDirection.z);
+        ((Vec3f *)arg5)->x = base->x + scale * ((struct127 *)arg0)->extension->viewDirection.x;
+        ((Vec3f *)arg5)->y = base->y + scale * ((struct127 *)arg0)->extension->viewDirection.y;
+        ((Vec3f *)arg5)->z = base->z + scale * ((struct127 *)arg0)->extension->viewDirection.z;
+        ((Vec3f *)arg6)->x = ((struct127 *)arg0)->extension->viewDirection.x;
+        ((Vec3f *)arg6)->y = ((struct127 *)arg0)->extension->viewDirection.y;
+        ((Vec3f *)arg6)->z = ((struct127 *)arg0)->extension->viewDirection.z;
         *arg7 = arg5;
         *arg8 = arg6;
     } else {

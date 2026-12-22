@@ -206,7 +206,7 @@ void func_1507EFD0(void) {
         func_1507EB80(candidates, &count, 3);
         D_800D18C0 = 0;
     } else if (((GameAC030NestedState *)D_800D154C->extension)->animation.delay != 0 &&
-               D_800D154C->extension->unk78 == 0) {
+               D_800D154C->extension->currentAction == 0) {
         if (state->timer >= 0x79) {
             ((GameAC030NestedState *)D_800D154C->extension)->animation.delay = 0;
             state->timer = 0;
@@ -226,11 +226,11 @@ void func_1507EFD0(void) {
         choice = -1;
         if (D_800D154C->unk2F8 & 0x200) {
             choice = 2;
-        } else if (D_800D154C->extension->unk78 == 9) {
+        } else if (D_800D154C->extension->currentAction == 9) {
             choice = 5;
-        } else if (D_800D154C->extension->unk78 == 0x23) {
+        } else if (D_800D154C->extension->currentAction == 0x23) {
             choice = 9;
-        } else if (D_800D154C->extension->unk78 == 0x16) {
+        } else if (D_800D154C->extension->currentAction == 0x16) {
             choice = 0xA;
         } else if (func_1503195C(D_800D154C, 0x17, 0) != 0) {
             choice = 6;
@@ -411,7 +411,7 @@ void func_1507F640(void) {
     }
     animation = &((GameAC030Playback *)D_800D154C->extension)->animation;
     animation->mode = 1;
-    if ((D_800D154C->unk2F8 & 0x20) || D_800D154C->extension->unk120) {
+    if ((D_800D154C->unk2F8 & 0x20) || D_800D154C->extension->deathStage) {
         return;
     }
     if (animation->pad1 > 0) {

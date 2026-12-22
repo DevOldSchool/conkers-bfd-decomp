@@ -1943,7 +1943,7 @@ void func_1503A830(struct127 *record) {
             clamp = FALSE;
             mirror = FALSE;
         } else if (record->tileMotion == 6) {
-            if (record->extension->unk78 == 0x2A) {
+            if (record->extension->currentAction == 0x2A) {
                 pitch[0] = 30.0f;
                 yaw[0] = -6.0f;
                 yaw[1] = 6.0f;

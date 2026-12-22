@@ -14,8 +14,8 @@
  */
 
 void func_1507C8E0(struct127 *arg0, s32 arg1) {
-    arg0->extension->unk120 = 2;
-    arg0->extension->unk124 = arg1;
+    arg0->extension->deathStage = 2;
+    arg0->extension->deathStageTicks = arg1;
 }
 typedef struct GameA9D90Status {
     u8 pad0[0x84];
@@ -49,74 +49,74 @@ void func_1507C8FC(void) {
             if (player->extension == NULL) {
                 continue;
             }
-            if (player->extension->unk120 == 0) {
+            if (player->extension->deathStage == 0) {
                 ((GameA9D90Status *)player->extension)->elapsed = 0;
                 continue;
             }
-            if (player->extension->unk120 == 1) {
+            if (player->extension->deathStage == 1) {
                 continue;
             }
             if (i <= D_80082FA0) {
                 if (D_800BE616 != 0 && (D_800D18A2 & (1 << i))) {
-                    player->extension->unk120 = 2;
-                    player->extension->unk124 = 60;
+                    player->extension->deathStage = 2;
+                    player->extension->deathStageTicks = 60;
                 }
-                if (player->extension->unk120 == 11) {
+                if (player->extension->deathStage == 11) {
                     func_1517EE40(0, 0, 0, 15, 1, i);
-                    player->extension->unk120 = 12;
+                    player->extension->deathStage = 12;
                     continue;
                 }
-                if (player->extension->unk120 == 12) {
+                if (player->extension->deathStage == 12) {
                     if (func_1517EFAC(i) != 0) {
                         func_1507D4F8(i);
                     }
                     continue;
                 }
-                if (player->extension->unk120 == 2) {
-                    if (player->extension->unk124 > 0) {
-                        player->extension->unk124 -= D_800BE9E4;
+                if (player->extension->deathStage == 2) {
+                    if (player->extension->deathStageTicks > 0) {
+                        player->extension->deathStageTicks -= D_800BE9E4;
                     } else {
                         func_1507CD0C(player);
                     }
-                } else if (player->extension->unk120 == 7) {
-                    if (player->extension->unk124 > 0) {
-                        player->extension->unk124 -= D_800BE9E4;
+                } else if (player->extension->deathStage == 7) {
+                    if (player->extension->deathStageTicks > 0) {
+                        player->extension->deathStageTicks -= D_800BE9E4;
                     } else {
-                        player->extension->unk120 = 8;
+                        player->extension->deathStage = 8;
                         func_1506160C((u8 *)player, 2, 0, 60, 0);
                     }
                 }
                 ((GameA9D90Status *)player->extension)->elapsed += D_800BE9E4;
-                if ((D_800BE710[i] & 0x8000) || (D_800BE616 != 0 && player->extension->unk84 == 0) ||
-                    func_150859AC((s16)i, 3) < 2 || (player->extension->unk84 == 1 && ((GameA9D90Status *)player->extension)->elapsed >= 181)) {
-                    player->extension->unk122 = 1;
+                if ((D_800BE710[i] & 0x8000) || (D_800BE616 != 0 && player->extension->computerControlled == 0) ||
+                    func_150859AC((s16)i, 3) < 2 || (player->extension->computerControlled == 1 && ((GameA9D90Status *)player->extension)->elapsed >= 181)) {
+                    player->extension->respawnRequested = 1;
                 }
                 if (D_8008FDBC & 0x80) {
-                    player->extension->unk122 = 0;
+                    player->extension->respawnRequested = 0;
                 }
                 func_1507E1D0(player, &x, &y, &z);
                 func_1517F814(0, x, y, z, i);
-                if (player->extension->unk122 != 0 && player->extension->unk120 == 5) {
-                    player->extension->unk120 = 6;
+                if (player->extension->respawnRequested != 0 && player->extension->deathStage == 5) {
+                    player->extension->deathStage = 6;
                 }
-                if (player->extension->unk120 == 9) {
+                if (player->extension->deathStage == 9) {
                     func_1507D4F8(i);
                 }
-            } else if (player->extension->unk120 == 11) {
+            } else if (player->extension->deathStage == 11) {
                 func_1507D4F8(i);
                 continue;
-            } else if (player->extension->unk120 == 2) {
-                if (player->extension->unk124 > 0) {
-                    player->extension->unk124 -= D_800BE9E4;
+            } else if (player->extension->deathStage == 2) {
+                if (player->extension->deathStageTicks > 0) {
+                    player->extension->deathStageTicks -= D_800BE9E4;
                 } else {
-                    player->extension->unk120 = 7;
+                    player->extension->deathStage = 7;
                 }
             } else {
                 ((GameA9D90Status *)player->extension)->elapsed += D_800BE9E4;
                 if (player->opacity == 0xFF && ((GameA9D90Status *)player->extension)->elapsed >= 161) {
                     func_1506160C((u8 *)player, 2, 0, 60, 0);
                 }
-                if (((GameA9D90Status *)player->extension)->elapsed >= 181 && player->extension->unk120 != 10) {
+                if (((GameA9D90Status *)player->extension)->elapsed >= 181 && player->extension->deathStage != 10) {
                     func_1507D4F8(i);
                 }
             }
@@ -132,7 +132,7 @@ void func_1507CD0C(struct127 *arg0) {
 
     temp_a1 = (s32)((u32)arg0 - (u32)D_800CC2D0);
     temp_lo = temp_a1 / 812;
-    arg0->extension->unk120 = 3;
+    arg0->extension->deathStage = 3;
     if (temp_lo <= D_80082FA0) {
         func_15181D70(temp_lo);
     }
@@ -165,7 +165,7 @@ void func_1507CD64(struct127 *arg0, s32 arg1) {
     if (arg0->extension != NULL) {
         slot = arg0 - D_800CC2D0;
         if (slot < D_8008FD8C) {
-            if (arg0->extension->unk120 != 0) {
+            if (arg0->extension->deathStage != 0) {
                 if (arg1 != 9) {
                     return;
                 }
@@ -290,12 +290,12 @@ void func_1507CD64(struct127 *arg0, s32 arg1) {
                 D_800D154C = saved;
             }
             if (mode == 0 || mode == 3) {
-                arg0->extension->unk120 = 1;
+                arg0->extension->deathStage = 1;
             } else {
                 func_1507C8E0(arg0, 0);
             }
             if (mode == 2) {
-                arg0->extension->unk120 = 0xB;
+                arg0->extension->deathStage = 0xB;
             } else if (mode == 3) {
                 func_1507D4F8(slot);
             }
@@ -337,7 +337,7 @@ void func_1507D1D8(struct127 *arg0) {
     s32 choice;
     s32 slot;
 
-    saved = arg0->extension->unk1AA;
+    saved = arg0->extension->shotsFired;
     state = arg0->extension->unk_1B0;
     actorState = arg0->unk_328;
     mode = arg0->extension->unk_1AF;
@@ -375,13 +375,13 @@ void func_1507D1D8(struct127 *arg0) {
         func_15085430(arg0, (s8)player, 0);
     }
     D_800D18A8 = 0;
-    arg0->extension->unk120 = 0;
-    arg0->extension->unk122 = 0;
-    arg0->extension->unk124 = 0;
-    arg0->extension->unk1AA = saved;
+    arg0->extension->deathStage = 0;
+    arg0->extension->respawnRequested = 0;
+    arg0->extension->deathStageTicks = 0;
+    arg0->extension->shotsFired = saved;
     arg0->health = D_8008726C;
     arg0->unk22C = arg0->unk22C | 0x100;
-    arg0->extension->unk75 = 0;
+    arg0->extension->availableAction = 0;
     arg0->pathNode = 0xFF;
     arg0->previousPathNode = 0xFF;
     arg0->goalPathNode = 0xFF;
@@ -424,7 +424,7 @@ void func_1507D4F8(s32 arg0) {
                 func_1507D1D8(actor);
                 return;
             }
-            actor->extension->unk120 = 0xA;
+            actor->extension->deathStage = 0xA;
             return;
         }
         D_800D18A8 = 1;
@@ -446,10 +446,10 @@ void func_1507D4F8(s32 arg0) {
         D_800D18A0 |= 1U << arg0;
     }
     actor2 = (struct127 *)((s32)D_800CC2D0 + arg0 * 0x32C);
-    if (actor2->extension->unk84 == 0) {
+    if (actor2->extension->computerControlled == 0) {
         D_8008FD94 -= 1;
     }
-    actor2->extension->unk120 = 0xA;
+    actor2->extension->deathStage = 0xA;
     D_800BE618 -= 1;
 }
 

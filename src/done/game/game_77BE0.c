@@ -378,7 +378,7 @@ f32 func_1504B0FC(struct127 *arg0, f32 arg1) {
                 arg0->unkB2 = 0;
             } else {
                 arg0->unkB2 += D_800BE9E4;
-                if (arg0->unkB2 > 1560 || (arg0->health == 0 && arg0->extension->unk120 == 0)) {
+                if (arg0->unkB2 > 1560 || (arg0->health == 0 && arg0->extension->deathStage == 0)) {
                     arg0->unkB2 -= 60;
                     if (arg0->health >= 2) {
                         if (arg0->health == 4) {

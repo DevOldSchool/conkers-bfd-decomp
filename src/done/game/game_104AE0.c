@@ -222,7 +222,7 @@ void func_150D7928(struct127 *actor) {
             }
         } else {
             for (i = 0; i != 2; i++) {
-                if (D_800CC2D0[i].interaction_state == 1 && D_800CC2D0[i].extension->unk78 == 0 && D_800CC2D0[i].extension->unk11A == 0 &&
+                if (D_800CC2D0[i].interaction_state == 1 && D_800CC2D0[i].extension->currentAction == 0 && D_800CC2D0[i].extension->actionStage == 0 &&
                     ((1 << i) & D_800CC268) && D_800CC2D0[i].y_velocity < 0.0f) {
                     actor->unk124 = i;
                     lift = 39.0f;

@@ -76,7 +76,7 @@ GameCommand *func_150341BC(GameCommand *arg0, s32 arg1) {
         s32 kind = actor->animationId.uh;
 
         if (kind != 0x42 && kind != 0x14 && kind != 0x76) {
-            s32 mode = (nested->unk78 == 0xA) ? 0 : 4;
+            s32 mode = (nested->currentAction == 0xA) ? 0 : 4;
 
             arg0->opcode = mode + 6;
             arg0->value = scaled;
@@ -94,10 +94,10 @@ GameCommand *func_150341BC(GameCommand *arg0, s32 arg1) {
         arg0++;
         arg0[-1].value = actor->aimPitch * 0xC8;
     }
-    if (D_800CC2D0[D_800C3E78].extension != NULL && D_800CC2D0[D_800C3E78].extension->unk12 != 0) {
+    if (D_800CC2D0[D_800C3E78].extension != NULL && D_800CC2D0[D_800C3E78].extension->aimYawOffset != 0) {
         arg0->opcode = 8;
         arg0++;
-        arg0[-1].value = -D_800CC2D0[D_800C3E78].extension->unk12;
+        arg0[-1].value = -D_800CC2D0[D_800C3E78].extension->aimYawOffset;
     }
     return arg0;
 }

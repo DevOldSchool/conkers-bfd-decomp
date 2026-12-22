@@ -434,7 +434,7 @@ void func_15087350(s32 arg0, s32 arg1, f32 arg2) {
         if (entry->state == 0 && entry->unk_48 > 0 && !(D_800D18A0 & (1 << entry->actor))) {
             entry->elapsed += D_800BE9E4;
         }
-        if (entry->state >= 2 && actor->extension->unk84 == 0) {
+        if (entry->state >= 2 && actor->extension->computerControlled == 0) {
             func_1508802C(entry, actor, 0xD);
         }
         if (arg0 == 0) {
@@ -588,13 +588,13 @@ s32 func_1508802C(RaceEntry *arg0, struct127 *arg1, s32 arg2) {
     struct126 *object;
 
     object = arg1->extension;
-    if (object->unk120 != 0) {
+    if (object->deathStage != 0) {
         return 1;
     }
     if (D_800D18A0 & (1 << (arg1 - D_800CC2D0))) {
         return 1;
     }
-    object->unk84 = 1;
+    object->computerControlled = 1;
     arg1->interaction_state = 0xC;
     arg1->scriptKey = arg2;
     D_800D154C = arg1;
@@ -2528,7 +2528,7 @@ s32 func_1508CAD8(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5) {
         } else {
             hasVehicle = 0;
         }
-        kind = actor->extension->unk78;
+        kind = actor->extension->currentAction;
         if (kind == 9 || kind == 0x38 || kind == 0x15) {
             hasVehicle = 0;
         }
@@ -2562,7 +2562,7 @@ s32 func_1508CAD8(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5) {
         dx = 0.0f;
         dz = 0.0f;
         if (D_800D23B0->unk_16BC == 0xB9 || D_800E0BD0 >= 3) {
-            switch (actor->extension->unk78) {
+            switch (actor->extension->currentAction) {
             case 0x18:
             case 0x41:
                 amount = 0.016f;
@@ -2716,7 +2716,7 @@ s32 func_1508CAD8(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5) {
             if (kind == 0x1B) {
                 if (tilt < -50.0f && (D_800D23B0->unk_16C0[arg0] & (0x10001 << arg1))) {
                     ((GameB4080CameraLink *)actor->extension)->buttons |= 0x2000;
-                    actor->extension->unk8E = 2;
+                    actor->extension->heldButtonsTicks = 2;
                 }
             } else if (kind == 3) {
                 f32 rate;
@@ -2739,19 +2739,19 @@ s32 func_1508CAD8(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5) {
             } else if (D_800D23B0->unk_29C[arg0] >= 0) {
                 ((GameB4080CameraLink *)actor->extension)->buttons = 0x2000;
                 if (mode == 1) {
-                    actor->extension->unk8E = 2;
+                    actor->extension->heldButtonsTicks = 2;
                     if (D_800872D8[D_800E0BD0] < D_800D23B0->unk_29C[arg0]) {
                         ((GameB4080CameraLink *)actor->extension)->buttons &= ~0x2000;
-                        actor->extension->unk8E = 0;
+                        actor->extension->heldButtonsTicks = 0;
                     }
                 } else if (mode == 2) {
                     if (arg2 != 0) {
-                        actor->extension->unk8E = 10;
+                        actor->extension->heldButtonsTicks = 10;
                     } else {
                         ((GameB4080CameraLink *)actor->extension)->buttons &= ~0x2000;
                     }
                 } else {
-                    actor->extension->unk8E = 2;
+                    actor->extension->heldButtonsTicks = 2;
                 }
             }
         } else if (arg2 != 0) {
@@ -2760,17 +2760,17 @@ s32 func_1508CAD8(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5) {
                 ((GameB4080CameraLink *)actor->extension)->buttons = 0;
             } else {
                 ((GameB4080CameraLink *)actor->extension)->held = 0x2000;
-                actor->extension->unk8F = 1;
+                actor->extension->pressedButtonsTicks = 1;
             }
         } else if (held) {
             if (vehicle != NULL) {
                 vehicle->unk36C->button |= 0x2000;
             }
             ((GameB4080CameraLink *)actor->extension)->buttons = 0x2000;
-            actor->extension->unk8E = 2;
+            actor->extension->heldButtonsTicks = 2;
         }
         ((GameB4080CameraLink *)actor->extension)->buttons |= 0x10;
-        actor->extension->unk8E = 1;
+        actor->extension->heldButtonsTicks = 1;
         *out += (tilt - *out) * 0.125f;
         if (hasVehicle) {
             vehicle->unk1A8 = vehicle->unk1A4 * aspect;
@@ -2983,11 +2983,11 @@ s32 func_1508DC24(void) {
         if (D_800D23B0->unk_16BC == 0xB9 && actor->team != 0) {
             continue;
         }
-        prev = actor->extension->unk75 & 0x7F;
+        prev = actor->extension->availableAction & 0x7F;
         next = carried[i];
-        if (actor->extension->unk19B >= 5) {
+        if (actor->extension->grenadeThrowStage >= 5) {
             next = 0x3A;
-        } else if (actor->extension->unk19B > 0) {
+        } else if (actor->extension->grenadeThrowStage > 0) {
             next = 0x26;
         }
         if (next == 0) {
@@ -3010,7 +3010,7 @@ s32 func_1508DC24(void) {
                 if (sound == 0x1D) {
                     func_1508EB90(i, 0x4C, 0x1E);
                 }
-                actor->extension->unk11A = 0;
+                actor->extension->actionStage = 0;
             }
             effect = func_1508E780(next);
             if (effect > 0x1000) {
@@ -3050,7 +3050,7 @@ s32 func_1508DC24(void) {
             sound = func_1508E780(next);
             found = 0;
             count = func_15033E28(actor, list);
-            if (count == 0 && actor->extension->unk11A == 2 && sound != 0x55 && sound != 0x2E) {
+            if (count == 0 && actor->extension->actionStage == 2 && sound != 0x55 && sound != 0x2E) {
                 func_15083568(actor, sound, 1.0f, 0);
                 if (sound == 0x1D) {
                     func_15083568(actor, 0x1E, 1.0f, 0);
@@ -3065,12 +3065,12 @@ s32 func_1508DC24(void) {
                             list[j]->id != 0x72 && list[j]->id != 0x73 && list[j]->id != 0x76 &&
                             list[j]->id != 0x77 && list[j]->id != 0x78 && list[j]->id != 7) {
                             func_15030158(list[j], 0);
-                            actor->extension->unk11A = 0;
+                            actor->extension->actionStage = 0;
                         } else if (sound == list[j]->id) {
                             found = 1;
                         }
                     }
-                    if (!found && actor->extension->unk11A == 2 && sound != 0x55 && sound != 0x2E) {
+                    if (!found && actor->extension->actionStage == 2 && sound != 0x55 && sound != 0x2E) {
                         func_15083568(actor, sound, 1.0f, 0);
                         if (sound == 0x1D) {
                             func_15083568(actor, 0x1E, 1.0f, 0);
@@ -3083,7 +3083,7 @@ s32 func_1508DC24(void) {
                             list[j]->id != 0x73 && list[j]->id != 0x76 && list[j]->id != 0x77 &&
                             list[j]->id != 0x78 && list[j]->id != 7) {
                             func_15030158(list[j], 0);
-                            actor->extension->unk11A = 0;
+                            actor->extension->actionStage = 0;
                         }
                     }
                 }
@@ -3365,7 +3365,7 @@ s32 func_1508E89C(s32 arg0, s32 arg1) {
                 }
             }
             D_800D23B0->unk_16C0[arg0] = D_800D23B0->unk_16C0[arg1];
-            saved = actor->extension->unk1AA;
+            saved = actor->extension->shotsFired;
             func_15062800(&D_800CC2D0[arg1], actor);
             if (D_800BE9F0 == 0x3F && actor->carriedActor >= 0x64) {
                 other = actor->carriedActor - 0x64;
@@ -3381,9 +3381,9 @@ s32 func_1508E89C(s32 arg0, s32 arg1) {
                     links->unk_24DC[slot] = index;
                 }
             }
-            actor->extension->unk84 = 0;
+            actor->extension->computerControlled = 0;
             actor->immune = 0x5A;
-            actor->extension->unk1AA = saved;
+            actor->extension->shotsFired = saved;
             ((GameB4080TeamState *)actor->extension)->unk_1AF = 0x40;
             func_15128774(actor->camera, actor);
             D_8008FD94++;

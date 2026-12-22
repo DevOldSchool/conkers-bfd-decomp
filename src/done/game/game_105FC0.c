@@ -87,7 +87,7 @@ void func_150D8B88(struct127 *arg0) {
         payload.offset.z = 0.0f;
         payload.value38 = -16384.0f;
         entity = arg0->extension;
-        if (entity != 0 && entity->unk84 != 0) {
+        if (entity != 0 && entity->computerControlled != 0) {
             payload.flags &= 0xFFFE;
         }
         spawn.rate = 0x32;

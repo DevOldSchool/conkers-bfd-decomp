@@ -48,7 +48,7 @@ void func_15080620(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
         (*(struct126 **)((u8 *)&D_800CC5EC + arg0 * 0x32C))->unk_74 = arg2;
         return;
     }
-    (*(struct126 **)((u8 *)&D_800CC5EC + arg0 * 0x32C))->unk75 = arg2;
+    (*(struct126 **)((u8 *)&D_800CC5EC + arg0 * 0x32C))->availableAction = arg2;
 }
 typedef struct GameAD9B0Nested {
     u8 pad0[0x74];
@@ -230,7 +230,7 @@ void func_15080C64(void) {
             D_800D2E60[8] = (u8)(D_800D2E60[8] | 0x10);
         }
         if (D_800D199C != 0) {
-            D_800D199C->unk_14 = 1;
+            D_800D199C->disabled = 1;
             D_800D199C = 0;
         }
     }

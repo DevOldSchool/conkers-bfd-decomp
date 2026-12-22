@@ -960,9 +960,9 @@ struct178 *func_151438D8(s32 arg0, s32 arg1, u16 arg2, struct178 *arg3) {
         flags = 0;
         matched = 0;
         if (arg2 & 1) {
-            if (arg3->unk0 == D_800D3098[i].unk0 &&
-                arg3->unk_2 == D_800D3098[i].unk_2 &&
-                arg3->unk4 == D_800D3098[i].unk4) {
+            if (arg3->x == D_800D3098[i].x &&
+                arg3->y == D_800D3098[i].y &&
+                arg3->z == D_800D3098[i].z) {
                 flags = 1;
                 matched = 1;
             }
@@ -970,9 +970,9 @@ struct178 *func_151438D8(s32 arg0, s32 arg1, u16 arg2, struct178 *arg3) {
             flags = 1;
         }
         if (arg2 & 2) {
-            if (arg3->unk_6 == D_800D3098[i].unk_6 &&
-                arg3->unk_8 == D_800D3098[i].unk_8 &&
-                arg3->unk_A == D_800D3098[i].unk_A) {
+            if (arg3->halfWidth == D_800D3098[i].halfWidth &&
+                arg3->height == D_800D3098[i].height &&
+                arg3->halfDepth == D_800D3098[i].halfDepth) {
                 flags |= 2;
                 matched |= 2;
             }
@@ -980,7 +980,7 @@ struct178 *func_151438D8(s32 arg0, s32 arg1, u16 arg2, struct178 *arg3) {
             flags |= 2;
         }
         if (arg2 & 4) {
-            if (arg3->unk_C == D_800D3098[i].unk_C) {
+            if (arg3->pitch == D_800D3098[i].pitch) {
                 flags |= 4;
                 matched |= 4;
             }
@@ -988,7 +988,7 @@ struct178 *func_151438D8(s32 arg0, s32 arg1, u16 arg2, struct178 *arg3) {
             flags |= 4;
         }
         if (arg2 & 8) {
-            if (arg3->unk_10 == D_800D3098[i].unk_10) {
+            if (arg3->yaw == D_800D3098[i].yaw) {
                 flags |= 8;
                 matched |= 8;
             }
@@ -996,7 +996,7 @@ struct178 *func_151438D8(s32 arg0, s32 arg1, u16 arg2, struct178 *arg3) {
             flags |= 8;
         }
         if (arg2 & 0x10) {
-            if (arg3->unk_14 == D_800D3098[i].unk_14) {
+            if (arg3->disabled == D_800D3098[i].disabled) {
                 flags |= 0x10;
                 matched |= 0x10;
             }
@@ -1004,7 +1004,7 @@ struct178 *func_151438D8(s32 arg0, s32 arg1, u16 arg2, struct178 *arg3) {
             flags |= 0x10;
         }
         if (arg2 & 0x20) {
-            if (arg3->unk_15 == D_800D3098[i].unk_15 >> 2) {
+            if (arg3->kindAndShape == D_800D3098[i].kindAndShape >> 2) {
                 flags |= 0x20;
                 matched |= 0x20;
             }
@@ -1012,7 +1012,7 @@ struct178 *func_151438D8(s32 arg0, s32 arg1, u16 arg2, struct178 *arg3) {
             flags |= 0x20;
         }
         if (arg2 & 0x40) {
-            if (arg3->unk_16 == D_800D3098[i].unk_16) {
+            if (arg3->flags == D_800D3098[i].flags) {
                 flags |= 0x40;
                 matched |= 0x40;
             }
@@ -1994,7 +1994,7 @@ void func_15145A50(u8 *arg0) {
             temp_v0_2 = *(void **)((u8 *)arg0 + 0x31C);
             *(s32 *)((u8 *)arg0 + 0) = 5;
             if (temp_v0_2 != 0) {
-                temp_v0_2->unk78 = 0;
+                temp_v0_2->currentAction = 0;
             }
         } else {
             func_15053694(arg0);

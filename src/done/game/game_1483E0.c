@@ -1498,7 +1498,7 @@ void func_1511DF6C(Game1483E0Sway *arg0) {
             radius = 100.0f;
             dist = (arg0->unk_10 - player->x_position) * (arg0->unk_10 - player->x_position) + (arg0->unk_14 - player->z_position) * (arg0->unk_14 - player->z_position);
             size = (player->extension->unk_1AF & 0xFF) * 0.015625f;
-            if (player->extension->unk84 != 0) {
+            if (player->extension->computerControlled != 0) {
                 size *= 1.4f;
             }
             radius *= size;

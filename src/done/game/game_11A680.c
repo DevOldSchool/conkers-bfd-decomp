@@ -120,7 +120,7 @@ void func_150ED578(struct127 *arg0) {
     struct127 *temp_v1;
 
     temp_v0 = arg0->extension;
-    if ((temp_v0 != 0) && (temp_v0->unk84 == 0)) {
+    if ((temp_v0 != 0) && (temp_v0->computerControlled == 0)) {
         if (D_800BE616 != 0) {
             var_v0 = arg0->playerIndex;
         } else {
@@ -128,7 +128,7 @@ void func_150ED578(struct127 *arg0) {
         }
         if ((D_800BE728[var_v0]->button & 0x10) != 0) {
             temp_v1 = &D_800CC2D0[var_v0];
-            if (temp_v1->extension->unk197 != 0) {
+            if (temp_v1->extension->firstPersonView != 0) {
                 temp_v0_2 = temp_v1->camera;
                 if (temp_v0_2 != 0) {
                     arg0->forcedHiddenViews |= (1 << temp_v0_2->unk23D);
@@ -202,7 +202,7 @@ void func_150ED748(struct127 *arg0) {
     } else {
         idx = arg0->playerIndex;
         if (arg0->playerIndex != 0xFF) {
-            if (!D_800CC2D0[arg0->playerIndex].extension->unk84) {
+            if (!D_800CC2D0[arg0->playerIndex].extension->computerControlled) {
                 hasPad = 1;
             }
             if (D_800CC2D0[idx].health) {
@@ -294,8 +294,8 @@ void func_150ED748(struct127 *arg0) {
             arg0->disable_run--;
         }
         arg0->unk44 = D_800BE748[idx].stick_y * speed;
-        actor->extension->unk75 = flags;
-        actor->extension->unk78 = flags;
+        actor->extension->availableAction = flags;
+        actor->extension->currentAction = flags;
     } else if (D_800C3E78 < D_8008FD8C) {
         func_1504C854((struct Game77BE0State *)arg0);
         if ((idx < 4) && (D_800BE728[idx]->button & 0x2000)) {
@@ -307,7 +307,7 @@ void func_150ED748(struct127 *arg0) {
     }
     arg0->acceleration = 0x32;
     arg0->deceleration = 0x32;
-    if ((!D_800BE616) || (D_800C3E78 >= D_8008FD8C) || (!arg0->extension->unk120)) {
+    if ((!D_800BE616) || (D_800C3E78 >= D_8008FD8C) || (!arg0->extension->deathStage)) {
         func_15052590(arg0);
     }
     if (!arg0->interaction_state) {
@@ -316,7 +316,7 @@ void func_150ED748(struct127 *arg0) {
     if (arg0->scriptKey == 0xD) {
         func_15052F9C(arg0, 180.0f, 5, 0x44, 1, 0x10, 0xFF, 0, 0, 0);
     } else if ((!D_800BE616) && (D_800CC268 & 1)) {
-        if ((!D_800CC2D0[arg0->unk124].parentIndexPlusOne) && (!D_800CC2D0[arg0->unk124].extension->unk78) && (arg0->unk25C & 0x400)) {
+        if ((!D_800CC2D0[arg0->unk124].parentIndexPlusOne) && (!D_800CC2D0[arg0->unk124].extension->currentAction) && (arg0->unk25C & 0x400)) {
             if ((D_800CC2D0[arg0->unk124].unk44 > 15.0f) && (D_800CC2D0[arg0->unk124].y_velocity > 10.0f)) {
                 func_1505327C(arg0, 68.0f, 4.0f, 0xD, 5);
             } else if ((!D_800CC2D0[arg0->unk124].disable_run) && (D_800CC2D0[arg0->unk124].heightAboveGround > 70.0f) && (!D_800CC2D0[arg0->unk124].stunned) &&
@@ -371,8 +371,8 @@ void func_150ED748(struct127 *arg0) {
         arg0->blinkCode[0] = braking + 0xA;
         arg0->blinkCode[1] = 0x13;
     }
-    if (D_800CC2D0[other].extension->unk84) {
-        if (arg0->extension->unk129 >= 0) {
+    if (D_800CC2D0[other].extension->computerControlled) {
+        if (arg0->extension->targetIndex >= 0) {
             f32 dx;
             f32 dz;
             struct127 *target;
@@ -386,7 +386,7 @@ void func_150ED748(struct127 *arg0) {
             f32 pitch;
             f32 yaw;
 
-            target = &D_800CC2D0[arg0->extension->unk129];
+            target = &D_800CC2D0[arg0->extension->targetIndex];
             dx = target->x_position - arg0->x_position;
             dz = target->z_position - arg0->z_position;
             distance = sqrtf(dx * dx + dz * dz);
@@ -401,17 +401,17 @@ void func_150ED748(struct127 *arg0) {
             pitch = func_15047D60(heading) * func_15047C00(arg0->roll * 0.017453292f);
             yaw = func_15047C00(heading) * func_15047C00(arg0->pitch * 0.017453292f);
             tilt = func_150484A0(pitch * 1000.0f, yaw * 1000.0f);
-            radius = arg0->extension->unk12A * 400.0f;
-            arg0->extension->unk_1BC -=
-                func_150ED1D0(tilt * 57.295776f + arg0->extension->unk12A * 10.0f, arg0->extension->unk_1BC) * 0.125f;
-            arg0->extension->unk_1B8 +=
-                func_150ED298(arg0, arg0->extension->unk_1B8 - arg0->pitch,
+            radius = arg0->extension->aimError * 400.0f;
+            arg0->extension->turretYaw -=
+                func_150ED1D0(tilt * 57.295776f + arg0->extension->aimError * 10.0f, arg0->extension->turretYaw) * 0.125f;
+            arg0->extension->turretPitch +=
+                func_150ED298(arg0, arg0->extension->turretPitch - arg0->pitch,
                               target->x_position, target->y_position, target->z_position, radius) * 0.001f;
             target->x_position -= offsetX;
             target->z_position -= offsetZ;
         } else {
-            arg0->extension->unk_1BC *= 0.9f;
-            arg0->extension->unk_1B8 *= 0.9f;
+            arg0->extension->turretYaw *= 0.9f;
+            arg0->extension->turretPitch *= 0.9f;
         }
     } else if (hasPad && active) {
         f32 step;
@@ -432,13 +432,13 @@ void func_150ED748(struct127 *arg0) {
             camera = D_800E0BCE[other] + 1;
         } else {
             if (D_800BE748[other].button & 1) {
-                arg0->extension->unk_1BC += step;
+                arg0->extension->turretYaw += step;
             }
             if (D_800BE748[other].button & 2) {
-                arg0->extension->unk_1BC -= step;
+                arg0->extension->turretYaw -= step;
             }
         }
-        if (D_800CC2D0[idx].extension->unk197) {
+        if (D_800CC2D0[idx].extension->firstPersonView) {
             camera = other + 1;
         }
         if (!D_800BE616) {
@@ -452,7 +452,7 @@ void func_150ED748(struct127 *arg0) {
                     if (!D_800BE616 && !(D_800CC2D0[i].unkF8 & 0x40)) {
                         continue;
                     }
-                    weight = func_150ED1D0(func_150ED234(arg0, &D_800CC2D0[i]), arg0->extension->unk_1BC);
+                    weight = func_150ED1D0(func_150ED234(arg0, &D_800CC2D0[i]), arg0->extension->turretYaw);
                     if (weight < 0.0f) {
                         weight = -weight;
                     }
@@ -498,9 +498,9 @@ void func_150ED748(struct127 *arg0) {
                 if (turn < -limit) {
                     turn = -limit;
                 }
-                arg0->extension->unk_1B8 += turn;
+                arg0->extension->turretPitch += turn;
             } else {
-                arg0->extension->unk_1B8 *= 0.9f;
+                arg0->extension->turretPitch *= 0.9f;
             }
         } else {
             s32 j;
@@ -520,13 +520,13 @@ void func_150ED748(struct127 *arg0) {
 
             cam = &D_800DBFF0[camera - 1];
             state = cam->unk3D4;
-            if (cam->unk3D4->unk197) {
+            if (cam->unk3D4->firstPersonView) {
                 f32 pitch;
                 f32 turn;
                 s32 snap = 1;
 
-                pitch = -state->unk_170;
-                turn = state->unk_16C;
+                pitch = -state->viewPitch;
+                turn = state->viewYaw;
                 pitch -= arg0->pitch;
                 turn = arg0->yaw - 90.0f - turn;
                 while (pitch > 180.0f) {
@@ -545,8 +545,8 @@ void func_150ED748(struct127 *arg0) {
                 // Other deleted tests give the same code. Its basic block puts -180.0f in $f12 and 360.0f in $f14 (0x150EE83C, 0x150EE844), and snap also owns
                 // a stack word the ROM never touches. The rules checker does not flag it; without it the function scores 170.
                 if (snap) {
-                    arg0->extension->unk_1B8 = pitch;
-                    arg0->extension->unk_1BC = turn;
+                    arg0->extension->turretPitch = pitch;
+                    arg0->extension->turretYaw = turn;
                 }
             } else {
                 dir.x = cam->unk2BC.x - cam->position.x;
@@ -584,27 +584,27 @@ void func_150ED748(struct127 *arg0) {
                     hitX = dir.x * range + cam->position.x;
                     hitY = dir.y * range + cam->position.y;
                     hitZ = dir.z * range + cam->position.z;
-                    arg0->extension->unk_1B8 += func_150ED298(arg0, 0.0f, hitX, hitY, hitZ, 0.0f) * 0.001f;
+                    arg0->extension->turretPitch += func_150ED298(arg0, 0.0f, hitX, hitY, hitZ, 0.0f) * 0.001f;
                 } else {
-                    arg0->extension->unk_1B8 *= 0.9f;
+                    arg0->extension->turretPitch *= 0.9f;
                 }
             }
         }
     }
-    if (arg0->extension->unk_1B8 < -20.0f) {
-        arg0->extension->unk_1B8 = -20.0f;
+    if (arg0->extension->turretPitch < -20.0f) {
+        arg0->extension->turretPitch = -20.0f;
     }
-    if (arg0->extension->unk_1B8 > 80.0f) {
-        arg0->extension->unk_1B8 = 80.0f;
+    if (arg0->extension->turretPitch > 80.0f) {
+        arg0->extension->turretPitch = 80.0f;
     }
-    if (arg0->extension->unk_1BC > 360.0f) {
-        arg0->extension->unk_1BC -= 360.0f;
+    if (arg0->extension->turretYaw > 360.0f) {
+        arg0->extension->turretYaw -= 360.0f;
     }
-    if (arg0->extension->unk_1BC < 0.0f) {
-        arg0->extension->unk_1BC += 360.0f;
+    if (arg0->extension->turretYaw < 0.0f) {
+        arg0->extension->turretYaw += 360.0f;
     }
-    arg0->unk2E4.h[0] = arg0->extension->unk_1BC * 50.0f;
-    arg0->unk2E4.h[1] = -(s16)(arg0->extension->unk_1B8 * 50.0f);
+    arg0->unk2E4.h[0] = arg0->extension->turretYaw * 50.0f;
+    arg0->unk2E4.h[1] = -(s16)(arg0->extension->turretPitch * 50.0f);
 }
 void func_151254F4(void *, s32);
 void func_1517F488(s32, s32, s32, s32, s32, s32);
@@ -624,7 +624,7 @@ void func_150EEC84(struct127 *arg0) {
             var_a1 = 1;
         }
         func_151254F4(temp_s0, var_a1);
-        arg0->extension->unk78 = 0x29;
+        arg0->extension->currentAction = 0x29;
         D_800BE748[var_a1].button &= 0xFFEF;
         temp_v1 = (u8 *)&D_800CC2D0[var_a1];
         temp_v1[0x2FC] |= 1 << temp_s0->unk23D;

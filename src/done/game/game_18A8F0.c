@@ -504,9 +504,9 @@ struct178 *func_1515EB84(s32 arg0, s32 arg1, s32 arg2, s32 arg3, LevelPointLink 
     if (arg4 != 0) {
         do {
             entry = arg4->point;
-            if ((entry->unk_14 == 0) &&
+            if ((entry->disabled == 0) &&
                 ((arg3 == 0) || (((entry->unk_18.w >> 24) & arg3) != 0)) &&
-                (((entry->unk_15 >> 2) == 0x18) ||
+                (((entry->kindAndShape >> 2) == 0x18) ||
                  ((entry->unk_18.w >> 31) == 0)) &&
                 (func_150A1DA0(&actor, entry, 0) == 0)) {
                 return arg4->point;
@@ -867,13 +867,13 @@ void func_1515FC60(struct127 *arg0, struct178 *arg1) {
     f32 limit;
     f32 scaled;
 
-    if (arg0->extension != 0 && arg0->extension->unk120 == 0) {
+    if (arg0->extension != 0 && arg0->extension->deathStage == 0) {
         if (arg1->unk_1C.w != 0) {
             scaled = (f32)arg1->unk_1C.w * D_800A6534;
-            distance = func_150AD960(arg1->unk0, arg1->unk4,
+            distance = func_150AD960(arg1->x, arg1->z,
                                      (s32)arg0->x_position,
                                      (s32)arg0->z_position);
-            limit = (f32)arg1->unk_6 * scaled - (f32)arg0->collisionRadius;
+            limit = (f32)arg1->halfWidth * scaled - (f32)arg0->collisionRadius;
             if ((f32)distance < limit) {
                 return;
             }

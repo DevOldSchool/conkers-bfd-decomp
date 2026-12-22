@@ -162,7 +162,7 @@ s32 func_15096D78(s32 arg0, s32 arg1, s32 *arg2) {
         }
         return 1;
     case 8:
-        if (actor->unk3D4->unk120 == 0) {
+        if (actor->unk3D4->deathStage == 0) {
             actor->unk374 = arg2[2];
             actor->unk34C = arg2[3];
             actor->unk348 = arg2[3];
