@@ -1959,7 +1959,7 @@ void func_151CB5FC(s32 arg0, u8 arg1, u8 arg2, s8 arg3, u8 arg4) {
     } else {
         flags = 0;
     }
-    spawn.flags = flags | 0x32 | (1 << (((struct127 *)arg0)->unk23D + 11));
+    spawn.flags = flags | 0x32 | (1 << (((struct108 *)arg0)->unk23D + 11));
     spawn.count = 1;
     spawn.color = 255;
     spawn.mode = 7;
@@ -1980,7 +1980,7 @@ void func_151CB5FC(s32 arg0, u8 arg1, u8 arg2, s8 arg3, u8 arg4) {
     spawn.field3C = 0x20;
     spawn.field40 = 0;
     spawn.field41 = 7;
-    spawn.field44 = ((struct127 *)arg0)->unk23D;
+    spawn.field44 = ((struct108 *)arg0)->unk23D;
     payload.side = 0;
     spawn.time = 255;
     spawn.type = 0x7B;
