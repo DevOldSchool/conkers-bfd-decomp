@@ -3,11 +3,6 @@
 /*
  * Reviewed source unit: src/main/init_A420.c
  * Boundary evidence: docs/evidence/boundaries/main/main_spatial_audio_boundaries.md
- *
- * TODO: Implement these source-unit functions:
- * - func_8000A420
- *
- * Unmatched members use generated GLOBAL_ASM placeholders below.
  */
 
 f32 sqrtf(f32);
@@ -22,18 +17,16 @@ extern f32 D_8002C210;
 extern f32 D_8002C214;
 extern f64 D_8002C218;
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_8000A420 CURRENT (166) */
 s32 func_8000A420(s32 x, s32 unusedY, s32 z, f32 rotation,
                   s32 distanceX, s32 distanceY, s32 distanceZ,
                   s32 flaggedLimit, s32 otherLimit, s32 *panOut,
                   s32 *attenuationOut, s32 *distanceOut) {
-    s32 range;
     s16 value;
+    s32 distance;
     f32 ratio;
     s32 rounded;
     s32 mode;
     s32 gain;
-    s32 distance;
 
     mode = 0x80;
     if (flaggedLimit & 0x8000) {
@@ -42,8 +35,12 @@ s32 func_8000A420(s32 x, s32 unusedY, s32 z, f32 rotation,
     } else {
         distance = func_850AD9A0(distanceX, distanceY, distanceZ);
     }
-    range = otherLimit - flaggedLimit;
-    gain = 0x7FFF - ((s32)(((u32)otherLimit - (u32)distance) << 15) / range);
+    // RULE-EXCEPTION: compiler-deleted test (maintainer ruling 2026-12-22, MATCH-PENDING): the ROM shows no test here,
+    // so its wording and position are a guess; `== 0`, `<= 0` and places after the gain statement give the same bytes.
+    // Without it 0x8000A470 move $t2,$v0 keeps distance in $t1 instead, and the limit difference takes $t2 (score 230).
+    if (otherLimit - flaggedLimit) {
+    }
+    gain = 0x7FFF - ((otherLimit - distance) << 15) / (otherLimit - flaggedLimit);
     if (gain >= 0x191) {
         if (panOut != 0) {
             if (func_850AD960(x, z, 0, 0) >= 0x1F) {
@@ -77,7 +74,7 @@ s32 func_8000A420(s32 x, s32 unusedY, s32 z, f32 rotation,
                 *panOut = 0x40;
             }
         }
-        if (0x7FFF - ((s32)(((u32)otherLimit - (u32)distance) << 15) / range) < 0) {
+        if (gain < 0) {
             gain = 0;
         }
         if (gain >= 0x8000) {
@@ -92,8 +89,7 @@ s32 func_8000A420(s32 x, s32 unusedY, s32 z, f32 rotation,
     }
     return distance;
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_8000A420 */
-#pragma GLOBAL_ASM("asm/nonmatchings/main/init_A420/func_8000A420.s")
+
 typedef struct SpatialPoint {
     s16 x;
     s16 y;

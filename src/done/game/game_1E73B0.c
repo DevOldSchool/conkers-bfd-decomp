@@ -4,11 +4,6 @@
 /*
  * Reviewed source unit: src/game/game_1E73B0.c
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_complete_code_selected_segments.md
- *
- * TODO: Implement these source-unit functions:
- * - func_151BB0E0
- *
- * Unmatched members use generated GLOBAL_ASM placeholders below.
  */
 
 s32 func_15160CDC(s32 arg0, u8 arg1, void *arg2, void *arg3, f32 arg4, u8 arg5, s16 arg6, s32 arg7, s32 arg8, s32 arg9, s32 arg10, u8 arg11, u8 arg12, u8 arg13, u8 arg14, s32 arg15);
@@ -587,7 +582,6 @@ extern s32 D_800BE9E4;
 f32 fabsf(f32);
 #pragma intrinsic(fabsf)
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_151BB0E0 CURRENT (172) */
 s32 func_151BB0E0(Game1E73B0SoundRecord *record, s32 *active, u32 *volume,
                   s32 *pan, s32 *cents, s32 *mix, u16 *sound) {
     struct127 *owner = record->owner;
@@ -602,8 +596,8 @@ s32 func_151BB0E0(Game1E73B0SoundRecord *record, s32 *active, u32 *volume,
     if ((owner != NULL) && (owner->health != 0)) {
         s32 changed;
 
-        next = 0;
         state = 0;
+        next = 0;
         level = (record->key >> 8) & 0xFF;
         timer = (record->key >> 16) & 0xFFF;
         rising = (record->key >> 7) & 1;
@@ -629,6 +623,18 @@ s32 func_151BB0E0(Game1E73B0SoundRecord *record, s32 *active, u32 *volume,
                 func_10010154(next, owner, 0x6D60, 0x12C, 0x708);
             }
             next = 0;
+        }
+        // RULE-EXCEPTION: compiler-deleted test (maintainer ruling 2026-12-22, MATCH-PENDING): the ROM shows no test here,
+        // so the wording and position of these four are a guess; four of `state != 0`, or the same four placed before the
+        // func_10010894 call above, give the same bytes, and state never holds 3. Without them 0x151BB120
+        // or $v1,$zero,$zero writes $t0 instead, and state and next swap $v1 and $t0 throughout (score 182).
+        if (state == 0) {
+        }
+        if (state == 1) {
+        }
+        if (state == 2) {
+        }
+        if (state == 3) {
         }
         if ((state != 0) && (*sound == 0x4A7)) {
             next = 0x4A8;
@@ -693,8 +699,6 @@ s32 func_151BB0E0(Game1E73B0SoundRecord *record, s32 *active, u32 *volume,
     }
     return 1;
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_151BB0E0 */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_1E73B0/func_151BB0E0.s")
 typedef struct Game1E73B0Surface {
     s16 data[9];
 } Game1E73B0Surface;

@@ -1,15 +1,13 @@
 #include "types.h"
 #include "game_functions.h"
+#ifndef F3DEX_GBI_2
+#define F3DEX_GBI_2
+#endif
 #include <PR/mbi.h>
 
 /*
  * Reviewed source unit: src/game/game_1FA770.c
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_dense_pointer_families_continued.md
- *
- * TODO: Implement these source-unit functions:
- * - func_151CDE20
- *
- * Unmatched members use generated GLOBAL_ASM placeholders below.
  */
 
 void *func_10022EC0(void *, const void *, u32);
@@ -429,144 +427,124 @@ extern s32 D_800A4AC8[][2];
 extern s32 D_800D2C9C;
 extern f32 D_800DD1D8[], D_800DD1E8[];
 
-typedef struct Game1FA770ParticleBuffer {
-    Game1FA770Particle entries[1];
-} Game1FA770ParticleBuffer;
-
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_151CDE20 CURRENT (2650) */
+/*
+ * Draws the trail as a ribbon of quads, two vertices per particle.
+ * RULE-EXCEPTION: interchangeable forms, the merged assignments in the three wrap
+ * tests before the loop and the explicit `!= 0` select ugen's node numbering, which
+ * keeps vtx in $t2 for the loop's second vertex (ROM 0x151CE2B8-0x151CE320). Splitting
+ * any one of those tests, or dropping only the `!= 0`, reloads vtx before the stores
+ * there; merging just two of the tests without the `!= 0` also matches. The numbering
+ * also depends on func_151CD7BC, so check this function again after editing that one.
+ */
 Gfx *func_151CDE20(Game1FA770Trail *trail, Gfx *gdl, s16 view) {
-    Vtx *vtx;
-    Game1FA770ParticleBuffer *points;
+    Vtx_t *vtx;
+    Game1FA770Particle *points;
     Game1FA770Owner *owner;
     u8 changed;
-    s32 wrap;
     s32 index;
-    Vec3f to;
-    Vec3f from;
-    s32 prev;
-    f32 dz;
-    f32 dx;
+    s32 previous;
+    Vec3f next;
+    Vec3f first;
+    f32 offsetZ;
+    f32 offsetX;
 
     if (trail->count >= 2) {
-        func_151D5D60(trail->buffers, view, (trail->capacity << 5) + 0xA0, (void **)&vtx, NULL);
+        func_151D5D60(trail->buffers, view, (trail->capacity * 2 + 10) * sizeof(Vtx_t), (void **)&vtx, NULL);
         if (vtx != NULL) {
-            points = (Game1FA770ParticleBuffer *)trail->particles;
             owner = trail->owner;
+            points = trail->particles;
             changed = 1;
-            gdl = (Gfx *)func_15142E24((s32)gdl, (s32)&D_80090B60[D_800AAEE0[owner->texture]], 0, 0, 0, 0,
-                                       D_800AAEE0[owner->texture], 0, 0, &changed, 3);
+            gdl = (Gfx *)func_15142E24((s32)gdl, (s32)&D_80090B60[D_800AAEE0[owner->texture]], 0, 0, 0, 0, D_800AAEE0[owner->texture], 0, 0, &changed, 3);
             gdl = func_1513F4E4(gdl, 0x4E, &changed);
             gdl = func_15142B7C(gdl, 0x200005, 0x1F0600);
-            gdl = func_15142FBC(gdl, D_800D2C9C | 0x80000 | 0x2000 | 0xC00 | 0x80 | 0x20,
-                                D_800A4AC8[3][0] | D_800A4AC8[3][1], &changed);
-            if (trail->flags & 2) {
-                prev = trail->head - 1;
-                if (prev < 0) { prev = trail->capacity - 1; }
-                from = trail->position;
-                index = prev;
+            gdl = func_15142FBC(gdl, D_800D2C9C | 0x80000 | 0x2000 | 0xC00 | 0x80 | 0x20, D_800A4AC8[3][0] | D_800A4AC8[3][1], &changed);
+            if ((trail->flags & 2) != 0) {
+                if ((index = trail->head - 1) < 0) {
+                    index = trail->capacity - 1;
+                }
+                first = trail->position;
+                previous = index;
             } else {
-                index = trail->head - 1;
-                if (index < 0) { index = trail->capacity - 1; }
-                prev = index - 1;
-                if (prev < 0) { prev = trail->capacity - 1; }
-                from = points->entries[index].position;
+                if ((previous = trail->head - 1) < 0) {
+                    previous = trail->capacity - 1;
+                }
+                if ((index = previous - 1) < 0) {
+                    index = trail->capacity - 1;
+                }
+                first = points[previous].position;
             }
-            to = points->entries[prev].position;
-            dz = points->entries[index].phase;
-            dx = dz;
-            dz *= D_800DD1D8[view];
-            dx *= D_800DD1E8[view];
-            vtx->v.ob[0] = from.x + dx;
-            vtx->v.ob[1] = from.y;
-            vtx->v.ob[2] = from.z - dz;
-            vtx->v.tc[0] = 0;
-            vtx->v.tc[1] = points->entries[index].angle;
-            vtx->v.cn[0] = 0xFF;
-            vtx->v.cn[1] = 0xFF;
-            vtx->v.cn[2] = 0xFF;
-            vtx->v.cn[3] = points->entries[index].alpha;
-            vtx->v.flag = 0;
+            next = points[index].position;
+            offsetZ = D_800DD1D8[view] * points[previous].phase;
+            offsetX = D_800DD1E8[view] * points[previous].phase;
+            vtx->ob[0] = first.x + offsetX;
+            vtx->ob[1] = first.y;
+            vtx->ob[2] = first.z - offsetZ;
+            vtx->tc[0] = 0;
+            vtx->tc[1] = points[previous].angle;
+            vtx->cn[0] = 0xFF;
+            vtx->cn[1] = 0xFF;
+            vtx->cn[2] = 0xFF;
+            vtx->cn[3] = points[previous].alpha;
+            vtx->flag = 0;
             vtx++;
-            vtx->v.ob[0] = from.x - dx;
-            vtx->v.ob[1] = from.y;
-            vtx->v.ob[2] = from.z + dz;
-            vtx->v.tc[0] = 0x7FF;
-            vtx->v.tc[1] = points->entries[index].angle;
-            vtx->v.cn[0] = 0xFF;
-            vtx->v.cn[1] = 0xFF;
-            vtx->v.cn[2] = 0xFF;
-            vtx->v.cn[3] = points->entries[index].alpha;
-            vtx->v.flag = 0;
+            vtx->ob[0] = first.x - offsetX;
+            vtx->ob[1] = first.y;
+            vtx->ob[2] = first.z + offsetZ;
+            vtx->tc[0] = 0x7FF;
+            vtx->tc[1] = points[previous].angle;
+            vtx->cn[0] = 0xFF;
+            vtx->cn[1] = 0xFF;
+            vtx->cn[2] = 0xFF;
+            vtx->cn[3] = points[previous].alpha;
+            vtx->flag = 0;
             vtx++;
             do {
-                dz = points->entries[prev].phase;
-                dx = points->entries[prev].phase;
-                dz *= D_800DD1D8[view];
-                dx *= D_800DD1E8[view];
-                vtx->v.ob[0] = to.x + dx;
-                vtx->v.ob[1] = to.y;
-                vtx->v.ob[2] = to.z - dz;
-                vtx->v.tc[0] = 0;
-                vtx->v.tc[1] = points->entries[prev].angle;
-                vtx->v.cn[0] = 0xFF;
-                vtx->v.cn[1] = 0xFF;
-                vtx->v.cn[2] = 0xFF;
-                vtx->v.cn[3] = points->entries[prev].alpha;
-                vtx->v.flag = 0;
+                offsetZ = D_800DD1D8[view] * points[index].phase;
+                offsetX = D_800DD1E8[view] * points[index].phase;
+                vtx->ob[0] = next.x + offsetX;
+                vtx->ob[1] = next.y;
+                vtx->ob[2] = next.z - offsetZ;
+                vtx->tc[0] = 0;
+                vtx->tc[1] = points[index].angle;
+                vtx->cn[0] = 0xFF;
+                vtx->cn[1] = 0xFF;
+                vtx->cn[2] = 0xFF;
+                vtx->cn[3] = points[index].alpha;
+                vtx->flag = 0;
                 vtx++;
-                {
-                    Vtx *v = vtx;
-
-                    v->v.ob[0] = to.x - dx;
-                    v->v.ob[1] = to.y;
-                    v->v.ob[2] = to.z + dz;
-                    v->v.tc[0] = 0x7FF;
-                    v->v.tc[1] = points->entries[prev].angle;
-                    v->v.cn[0] = 0xFF;
-                    v->v.cn[1] = 0xFF;
-                    v->v.cn[2] = 0xFF;
-                    v->v.cn[3] = points->entries[prev].alpha;
-                    v->v.flag = 0;
-                    vtx = v + 1;
-                }
-                {
-                    Gfx *packet = gdl++;
-
-                    packet->words.w0 = 0x01004008;
-                    packet->words.w1 = (u32)(vtx - 4);
-                }
-                {
-                    Gfx *packet = gdl++;
-
-                    packet->words.w0 = 0x05000204;
-                    packet->words.w1 = 0;
-                }
-                {
-                    Gfx *packet = gdl++;
-
-                    packet->words.w0 = 0x05020604;
-                    packet->words.w1 = 0;
-                }
-                wrap = points->entries[index].angle < points->entries[prev].angle;
-                index = prev;
-                if (wrap) {
-                    func_10022EC0(vtx, vtx - 2, sizeof(Vtx) * 2);
-                    vtx[-2].v.tc[1] -= 0x4000;
+                vtx->ob[0] = next.x - offsetX;
+                vtx->ob[1] = next.y;
+                vtx->ob[2] = next.z + offsetZ;
+                vtx->tc[0] = 0x7FF;
+                vtx->tc[1] = points[index].angle;
+                vtx->cn[0] = 0xFF;
+                vtx->cn[1] = 0xFF;
+                vtx->cn[2] = 0xFF;
+                vtx->cn[3] = points[index].alpha;
+                vtx->flag = 0;
+                vtx++;
+                gSPVertex(gdl++, vtx - 4, 4, 0);
+                gSP1Triangle(gdl++, 0, 1, 2, 0);
+                gSP1Triangle(gdl++, 1, 3, 2, 0);
+                if (points[previous].angle < points[index].angle) {
+                    func_10022EC0(vtx, vtx - 2, 2 * sizeof(Vtx_t));
+                    vtx[-2].tc[1] -= 0x4000;
                     vtx++;
-                    vtx[-2].v.tc[1] -= 0x4000;
+                    vtx[-2].tc[1] -= 0x4000;
                     vtx++;
                 }
-                prev--;
-                if (prev < 0) { prev = trail->capacity - 1; }
-                from = points->entries[index].position;
-                to = points->entries[prev].position;
-            } while (index != trail->tail);
+                previous = index;
+                if (--index < 0) {
+                    index = trail->capacity - 1;
+                }
+                /* The ROM makes this copy (0x151CE404-0x151CE420), though nothing reads it. */
+                first = points[previous].position;
+                next = points[index].position;
+            } while (previous != trail->tail);
         }
     }
     return gdl;
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_151CDE20 */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_1FA770/func_151CDE20.s")
 struct Game1FA770Object {
     u8 pad0[0x1E];
     volatile u16 flags;

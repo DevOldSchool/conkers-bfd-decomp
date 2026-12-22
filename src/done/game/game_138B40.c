@@ -101,7 +101,7 @@ Gfx *func_150A5378(Gfx *, Gfx *, u8 *, s32, s32, s32);
 Gfx *func_150A50C0(Gfx *, Gfx *, u8 *, s32, s32, s32);
 Gfx *func_1512E5F0(Gfx *, u8 *);
 u32 *func_1515E544(u32 *, s32, u8, u8, s32);
-Gfx *func_151742EC(Gfx *, s16);
+Gfx *func_151742EC(Gfx *, s32);
 
 Gfx *func_1510B9D0(Gfx *gdl, s16 arg1) {
     u8 *player;

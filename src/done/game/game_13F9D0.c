@@ -6,11 +6,6 @@
 /*
  * Reviewed source unit: src/game/game_13F9D0.c
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_complete_code_selected_segments.md
- *
- * TODO: Implement these source-unit functions:
- * - func_15114A1C
- *
- * Unmatched members use generated GLOBAL_ASM placeholders below.
  */
 
 /* This unit's .data from 0x80089230 (maintainer ruling 2026-12-12, one end fixed).
@@ -190,7 +185,8 @@ typedef struct Game13F9D0VisibleEntry {
     s16 z;
     u8 unk_16[2];
     f32 yOffset;
-    u8 unk_1C[0x33];
+    u8 unk_1C[0x32];
+    u8 kind4E;
     u8 flags4F;
     u16 sizeX;
     u16 sizeY;
@@ -994,45 +990,44 @@ void *func_151149AC(u8 objectId) {
 }
 /* Call context: func_10004074: unique active project prototype */
 void func_10004074(s32);
-extern s32 D_800DBEF8;
-extern s32 D_800DBEFC;
+extern s32 *D_800DBEF8;
+extern u8 *D_800DBEFC;
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_15114A1C CURRENT (734) */
 void func_15114A1C(void) {
-    s32 index;
-    s32 offset;
-    u8 *entry;
+    s32 i;
     s32 handle;
-    u8 value;
 
-    index = 0;
-    offset = 0;
-    if (D_800DBEF0 > 0) {
-        do {
-        entry = (u8 *)D_800DBEF4 + offset;
-        if ((entry[0x70] & 1) != 1) {
-            handle = ((s32 *)D_800DBEF8)[index];
+    // RULE-EXCEPTION: compiler-deleted test (maintainer ruling 2026-12-22, MATCH-PENDING), all four `i == 5` below:
+    // the ROM shows no test here, so their wording, constant and position are a guess; without them 0x15114A1C
+    // addiu $sp,$sp,-0x40 becomes -0x38, because one register fewer is saved: the ROM saves and restores $s3
+    // (0x15114A38, 0x15114B74) without ever using it.
+    for (i = 0; i < D_800DBEF0; i++) {
+        if ((((Game13F9D0VisibleEntry *)D_800DBEF4)[i].flags70 & 1) != 1) {
+            handle = D_800DBEF8[i];
             if (handle != 0) {
-                if (entry[0x4E] != 3 && !(entry[0x6F] & 0x80)) {
+                if (((Game13F9D0VisibleEntry *)D_800DBEF4)[i].kind4E != 3 && !(((Game13F9D0VisibleEntry *)D_800DBEF4)[i].viewMask & 0x80)) {
+                    if (i == 5) {
+                    }
                     func_10004074(handle);
-                    ((s32 *)D_800DBEF8)[index] = 0;
-                } else if ((value = ((u8 *)D_800DBEFC)[index]) != 0) {
-                    ((u8 *)D_800DBEFC)[index] = value - 1;
+                    if (i == 5) {
+                    }
+                    D_800DBEF8[i] = 0;
+                } else if (D_800DBEFC[i] != 0) {
+                    D_800DBEFC[i]--;
                 } else {
+                    if (i == 5) {
+                    }
                     func_10004074(handle);
-                    ((s32 *)D_800DBEF8)[index] = 0;
+                    if (i == 5) {
+                    }
+                    D_800DBEF8[i] = 0;
                 }
             }
-        } else if (!(entry[0x6F] & 0x80)) {
-            ((s32 *)D_800DBEF8)[index] = 0;
+        } else if (!(((Game13F9D0VisibleEntry *)D_800DBEF4)[i].viewMask & 0x80)) {
+            D_800DBEF8[i] = 0;
         }
-            index += 1;
-            offset += 0xA0;
-        } while (index < D_800DBEF0);
     }
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_15114A1C */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_13F9D0/func_15114A1C.s")
 extern s32 D_800DBF98;
 
 void func_15114B94(u32 arg0) {

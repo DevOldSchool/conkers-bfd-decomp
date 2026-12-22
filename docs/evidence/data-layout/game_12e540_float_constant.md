@@ -3,7 +3,7 @@
 `func_151019C4` builds the four vertices of a camera-facing beam quad. When the beam's maximum length exceeds a
 fixed limit it scales the start-to-end direction down to that limit and uses the limit as the texture span length.
 Its raw HI16/LO16 pair in `asm/nonmatchings/game_12E540/func_151019C4.s` loads the word `0x800A2288` once and keeps it
-in a register for the comparison, the scale division and the clamped length. The raw member `func_15101378` reads no
+in a register for the comparison, the scale division and the clamped length. The matched member `func_15101378` reads no
 rodata. The checksum-validated US game-data archive (game-data base `0x80082B20`), read with `rom_game_data` from
 `scripts/verify_game_rodata.py`, holds `455B4000` (`3508.0f`) at `0x800A2288`. With the literal the function is
 `CURRENT (0)`.

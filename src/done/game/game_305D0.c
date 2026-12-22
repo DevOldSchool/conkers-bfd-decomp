@@ -4,11 +4,6 @@
 /*
  * Reviewed source unit: src/game/game_305D0.c
  * Boundary evidence: docs/evidence/boundaries/game/mapping/game_early_callback_state_groups.md
- *
- * TODO: Implement these source-unit functions:
- * - func_15003570
- *
- * Unmatched members use generated GLOBAL_ASM placeholders below.
  */
 
 extern s32 D_800B0E30;
@@ -175,38 +170,36 @@ void func_10004074(s32);
 void *func_10003C40(s32, s32, s32, s32);
 void func_10004514(s32, s32, s32, s32);
 extern u8 D_1A37E0;
-extern u16 D_80091D20;
-extern s16 D_800B87A0;
-extern s16 D_800BC444;
+extern u16 D_80091D20[];
+extern u16 D_800B87A0[];
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_15003570 CURRENT (85) */
 void func_15003570(void) {
     u8 *buffer;
-    u8 *src;
+    u32 romAddress;
     s32 i;
     s32 odd;
-    s32 value;
-    s32 step;
+    s32 compressedSize;
+    s32 header;
 
     buffer = func_10003C40(0x10, 1, 2, 0);
-    src = &D_1A37E0;
-    for (i = 0; i < 7762; i++) {
-        if ((s32)src & 1) {
-            src--;
+    romAddress = (u32)&D_1A37E0;
+    for (i = 0; i < 0x1E52; i++) {
+        compressedSize = D_80091D20[i];
+        if (romAddress & 1) {
+            romAddress--;
             odd = 1;
         } else {
             odd = 0;
         }
-        func_10004514((s32)src, (s32)buffer, 0x10, 1);
-        value = (buffer[odd] << 24) + (buffer[odd + 1] << 16) + (buffer[odd + 2] << 8) + buffer[odd + 3];
-        step = (&D_80091D20)[i] + odd;
-        (&D_800B87A0)[i] = value;
-        src += step;
+        // RULE-EXCEPTION: compiler-deleted, the table read above and this sum are never used (only 0x10 bytes are loaded); they colour the size-table pointer before the output pointer (0x15003608 lhu $t6,0x0($s2), 0x15003630 sh $v1,-0x2($s3)); without the sum $s2 and $s3 swap (score 75), without the read too 85; a separate size local or compressedSize++ in the odd branch gives the same code
+        compressedSize += odd;
+        func_10004514(romAddress, (s32)buffer, 0x10, 1);
+        header = (buffer[odd] << 24) + (buffer[odd + 1] << 16) + (buffer[odd + 2] << 8) + buffer[odd + 3];
+        D_800B87A0[i] = header;
+        romAddress += D_80091D20[i] + odd;
     }
     func_10004074((s32)buffer);
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_15003570 */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_305D0/func_15003570.s")
 typedef struct {
     u8 pad0[0x1C];
     s32 resource;

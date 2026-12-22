@@ -1,4 +1,4 @@
-# US game_83300 velocity and landing float constants
+# US game_83300 velocity, landing and jump float constants
 
 `func_1505A770` integrates a velocity at 0x20 into a position at 0x18 in fixed 0.1-second steps. Its raw code loads three per-function rodata constants:
 
@@ -38,3 +38,38 @@ pool in ROM, and the two functions are adjacent in the unit, so the pools share 
 The C uses the literals in the same order, so `.rodata.83300_c` is 0x30 bytes at
 `0x800994DC`-`0x8009950B`. The words from `0x8009950C` to the `func_1505E874` table at
 `0x80099540` are read by later members and keep their extern symbols.
+
+## func_1505F298 (round 45)
+
+`func_1505F298` handles an actor's jump input. Its raw code loads 22 rodata constants, each
+once and in this order. Repeated values have a word each (1.2 three times, 0.6 and 1.4
+twice), as IDO emits for literals. The words fill the gap between the `func_1505F188` pool
+and the `func_150611E8` pool, which is where the function sits in the unit.
+
+| Address | ROM word | Value | `lwc1` | Use |
+| --- | --- | --- | --- | --- |
+| `0x80099634` | `40533333` | 3.3 | `0x1505F4DC` | value stored at +0x24 when jumping with +0xAD == 1 |
+| `0x80099638` | `3F99999A` | 1.2 | `0x1505F5E0` | rate of animation 0x22 |
+| `0x8009963C` | `3F99999A` | 1.2 | `0x1505F600` | rate of animation 0xCE |
+| `0x80099640` | `3F99999A` | 1.2 | `0x1505F638` | rate of animation 0xD1 |
+| `0x80099644` | `3F666666` | 0.9 | `0x1505F66C` | rate of animation 0xCC |
+| `0x80099648` | `3E4CCCCD` | 0.2 | `0x1505F67C` | step that lowers +0xC0 |
+| `0x8009964C` | `400CCCCD` | 2.2 | `0x1505F780` | rate of animation 0xEA |
+| `0x80099650` | `3F4CCCCD` | 0.8 | `0x1505FAFC` | rate of animation 0x37 |
+| `0x80099654` | `3FB33333` | 1.4 | `0x1505FB24` | rate of animation 0x19E |
+| `0x80099658` | `3F333333` | 0.7 | `0x1505FBC8` | jump speed factor for kind 0xC in +0x184 |
+| `0x8009965C` | `3F0CCCCD` | 0.55 | `0x1505FBF0` | jump speed factor for kind 0x13 in +0x184 |
+| `0x80099660` | `3F8A3D71` | 1.08 | `0x1505FC58` | rate of animation 0xEB |
+| `0x80099664` | `3FB33333` | 1.4 | `0x1505FC88` | factor on +0x20 when `D_800CC27C` is set |
+| `0x80099668` | `40733333` | 3.8 | `0x1505FC9C` | value stored at +0x24 when `D_800CC27C` is set |
+| `0x8009966C` | `3FA66666` | 1.3 | `0x1505FF58` | rate of animation 0x37 |
+| `0x80099670` | `404CCCCD` | 3.2 | `0x1505FF84` | value stored at +0x24 when +0xAD is 0 |
+| `0x80099674` | `3F19999A` | 0.6 | `0x1505FF90` | factor on +0x44 in the new speed |
+| `0x80099678` | `C61C4000` | -10000.0 | `0x150600A0` | value of +0x118 that blocks animation 0x3B |
+| `0x8009967C` | `3E99999A` | 0.3 | `0x150601A8` | speed factor when animation 0xE9 starts |
+| `0x80099680` | `3F19999A` | 0.6 | `0x150602FC` | target of the rate at +0x4C |
+| `0x80099684` | `3DCCCCCD` | 0.1 | `0x15060308` | fraction of the way the rate moves |
+| `0x80099688` | `40C66666` | 6.2 | `0x15060440` | value stored at +0x24 when button 0x8000 is up |
+
+The C uses the literals in the same order, so `.rodata.83300_130` is 0x58 bytes at
+`0x80099634`-`0x8009968B`.

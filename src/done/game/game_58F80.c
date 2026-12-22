@@ -4,15 +4,11 @@
 #endif
 #include <PR/mbi.h>
 #include "game_functions.h"
+#include "game_command.h"
 
 /*
  * Reviewed source unit: src/game/game_58F80.c
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_core_state_groups.md
- *
- * TODO: Implement these source-unit functions:
- * - func_1502DB84
- *
- * Unmatched members use generated GLOBAL_ASM placeholders below.
  */
 
 typedef struct { u32 first, second; } Game58F80Command;
@@ -164,7 +160,9 @@ typedef struct Game58F80Actor {
     f32 field_14;
     f32 field_18;
     f32 field_1C;
-    u8 unk_20[0x40];
+    u8 unk_20[0x1C];
+    f32 unk_3C;
+    u8 unk_40[0x20];
     s16 unk_60;
     u8 unk_62[3];
     u8 owner65;
@@ -176,22 +174,39 @@ typedef struct Game58F80Actor {
     u8 field6C[2];
     u8 unk_6E;
     u8 unk_6F;
-    u8 pad70[0x14];
+    u8 unk_70[0xC];
+    s16 unk_7C;
+    u8 unk_7E[6];
     u16 unk_84;
     u8 unk_86[2];
     u8 field88;
-    u8 pad89[0x43];
+    u8 unk_89[0x23];
+    u8 unk_AC;
+    u8 unk_AD[0x1F];
     s16 fieldCC;
     u8 padCE[0x54];
     u8 unk_122;
     u8 field123;
-    u8 pad124[0x3C];
+    u8 unk_124[0x20];
+    void *unk_144;
+    u8 unk_148[4];
+    f32 unk_14C;
+    f32 unk_150;
+    u8 unk_154[0xC];
     u16 field160;
     u8 pad162[0x1E];
     f32 field_180;
     u8 pad184[0x1A];
     u16 field_19E;
-    u8 pad1A0[0xD4];
+    u8 unk_1A0[0x34];
+    s32 unk_1D4;
+    u8 unk_1D8[0x1C];
+    f32 unk_1F4;
+    f32 unk_1F8;
+    u8 unk_1FC;
+    u8 unk_1FD[0x49];
+    u8 unk_246;
+    u8 unk_247[0x2D];
     u8 field_274;
     u8 pad275[5];
     s16 tileOrigin[2][2];
@@ -911,7 +926,7 @@ typedef struct Game58F80AnimTrack {
 typedef struct Game58F80Anim {
     u8 unk_00[8];
     f32 unk_08[2];
-    u8 unk_10[8];
+    f32 unk_10[2];
     f32 unk_18[2];
     u8 unk_20[8];
     s32 unk_28[2];
@@ -1036,7 +1051,126 @@ s32 func_1502DB20(s32 arg0) {
             return D_800C4ED0[arg0];
     }
 }
-#pragma GLOBAL_ASM("asm/nonmatchings/game_58F80/func_1502DB84.s")
+typedef struct Game58F80SkinTable {
+    u8 pad0[8];
+    u8 choices[2][3];
+    u16 unk_E;
+    s16 unk_10;
+    u8 unk_12[0x17];
+    u8 unk_29;
+    u8 unk_2A[0x14];
+    u16 unk_3E;
+} Game58F80SkinTable;
+
+extern Game58F80SkinTable *D_800D1C90[];
+s32 func_1503CF20(s32, s32, void *, s32, s32);
+s32 func_150838EC(u8 *, s32, s32, f32);
+void func_15033FE0(GameCommand *, s32);
+void func_150A81D0(s32 *, s32, void *, s32, s32, s16 *, s32, s32);
+extern s32 D_800D19A0[];
+extern s32 D_800C4BE0[];
+extern u8 *D_8008422C[];
+extern s32 D_80088554;
+extern s32 D_80088558;
+extern s32 D_8008857C;
+extern u8 D_800C3FFA;
+extern u16 D_800C3E7C;
+
+void func_1502DB84(f32 *arg0, s32 arg1) {
+    GameCommand commands[21];
+    s32 model;
+    u8 *remap;
+    s16 height;
+    s32 size;
+
+    model = GAME58F80_ACTORS[arg1].model;
+    remap = NULL;
+    if (D_800D19A0[model] == 0) {
+        // RULE-EXCEPTION: once-used copy, this block-scoped local is the scheduling boundary before 0x1502DBF4..0x1502DBFC (lbu $t4, lw $a2, or $a0); passing the field directly scores 739
+        void *node;
+
+        node = GAME58F80_ACTORS[arg1].unk_144;
+        if (func_1503CF20(model, 0, node, 1, GAME58F80_ACTORS[arg1].unk_AC) != 0) {
+            GAME58F80_ACTORS[arg1].unk_1D4 = 0;
+            return;
+        }
+        if (D_800D19A0[model] == 0) {
+            GAME58F80_ACTORS[arg1].unk_1D4 = 0;
+            return;
+        }
+    }
+    if (GAME58F80_ACTORS[arg1].unk_2D0 == NULL && func_150838EC((u8 *)&GAME58F80_ACTORS[arg1], 0, 0, 1.0f) != 0) {
+        return;
+    }
+    if (D_800C4ED0[model] >= 2 && GAME58F80_ACTORS[arg1].unk_2D0 == NULL) {
+        return;
+    }
+    size = func_1502DB20(model);
+    if ((u32)(D_800C3E7C << 6) < D_800C3E88.field_0 + (size << 6) - D_800C3E8C) {
+        GAME58F80_ACTORS[arg1].unk_1D4 = 0;
+        return;
+    }
+    func_1502FD70(&GAME58F80_ACTORS[arg1]);
+    GAME58F80_ACTORS[arg1].unk_1D4 = D_800C3E88.field_0;
+    // RULE-EXCEPTION: block, the boundary keeps the unk_1D4 store at 0x1502DCF4 before the reload at 0x1502DCF8; both buffers at function scope score 1260. The ROM does not fix where the block ends: closing it at the end of the function also scores 0
+    {
+        u8 output[0x320];
+        u8 table[0x44];
+
+        if (D_800D1C90[model]->unk_29 != 0) {
+            u8 *entry;
+            s32 index;
+
+            D_800C3FFA = 0;
+            func_100226F0(table, D_800C4ED0[model]);
+            entry = D_8008422C[D_800D1C90[model]->unk_29];
+            while (*entry != 0xFF) {
+                index = *entry++;
+                table[index] = *entry++;
+            }
+            remap = table;
+        }
+        func_15033FE0(commands, arg1);
+        func_1502D824(NULL, &GAME58F80_ACTORS[arg1], (s32)output);
+        if (D_800C35EA != 1) {
+            height = GAME58F80_ACTORS[arg1].fieldCC * GAME58F80_ACTORS[arg1].unk_150;
+        } else {
+            height = 0;
+        }
+        func_150A81D0(&D_800C3E88.field_0, (s32)arg0, GAME58F80_ACTORS[arg1].unk_2D0, D_800C4BE0[model], size,
+                      &commands[0].opcode, (s32)remap, height);
+    }
+    GAME58F80_ACTORS[arg1].unk_7C = D_8008857C;
+    if (D_80088558 != 0) {
+        f32 phase;
+
+        phase = D_80088554 / 32768.0f;
+        if (GAME58F80_ACTORS[arg1].unk_1FC & 4) {
+            GAME58F80_ACTORS[arg1].unk_1F8 -= D_80088558 * 0.03125f;
+        }
+        GAME58F80_ACTORS[arg1].unk_1F4 = phase - GAME58F80_ACTORS[arg1].unk_1F8;
+        GAME58F80_ACTORS[arg1].unk_1F8 = phase;
+        if (GAME58F80_ACTORS[arg1].unk_1FC & 2) {
+            GAME58F80_ACTORS[arg1].unk_1FC &= ~3;
+            GAME58F80_ACTORS[arg1].unk_1F4 = GAME58F80_ACTORS[arg1].unk_3C;
+        } else {
+            GAME58F80_ACTORS[arg1].unk_1FC |= 1;
+        }
+        if (GAME58F80_ACTORS[arg1].unk_246 & 0x40) {
+            f32 speed;
+            Game58F80Anim *anim;
+
+            anim = GAME58F80_ACTORS[arg1].unk_2D0;
+            // RULE-EXCEPTION: reuse, every step sums into $fv0 (0x1502DEF0..0x1502DF00) and the frame has no home for a second f32; a separate ratio local gives frame 0x428 and scores 214
+            speed = D_80088558 * 0.03125f;
+            speed = GAME58F80_ACTORS[arg1].unk_14C * speed;
+            speed /= anim->unk_18[0];
+            speed = GAME58F80_ACTORS[arg1].unk_3C / speed;
+            anim->unk_10[0] = speed * 0.5f;
+        }
+    }
+    D_800C3E7A += size;
+}
 typedef struct Game58F80Rider {
     u8 unk_0[0x197];
     u8 unk_197;
@@ -1241,16 +1375,6 @@ void func_1502E474(void) {
     }
     D_800C3E90 = 1;
 }
-typedef struct Game58F80SkinTable {
-    u8 pad0[8];
-    u8 choices[2][3];
-    u16 unk_E;
-    s16 unk_10;
-    u8 unk_12[0x2C];
-    u16 unk_3E;
-} Game58F80SkinTable;
-
-extern Game58F80SkinTable *D_800D1C90[];
 
 void func_1502E9FC(s32, s32);
 extern u16 D_800D2340;

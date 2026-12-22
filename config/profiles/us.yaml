@@ -81,7 +81,7 @@ segments:
       - [0x8120, asm]
       - [0x8180, c, done/main/init_8180]
       - [0x8F90, c, done/main/init_8F90]
-      - [0xA420, asm]
+      - [0xA420, c, done/main/init_A420]
       - [0xB1B0, c, done/main/init_B1B0]
       - [0xEB00, asm]
       - [0x11FA0, c, done/main/init_11FA0]

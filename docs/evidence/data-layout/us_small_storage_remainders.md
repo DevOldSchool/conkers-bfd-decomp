@@ -150,10 +150,9 @@ alignment span because its 29 payloads tile it.
 The extent of the gap is **`bank_table - flat_end`**, and both terms are fixed
 by native code:
 
-- **`flat_end = 0xAB1941`.** `func_15003570`
-  (`asm/nonmatchings/game_305D0/func_15003570.s`, pinned by SHA-1 below; its
-  C in `src/game/game_305D0.c` is a deferred candidate, not yet matching)
-  walks the flat archive: it starts at `D_1A37E0` (`lui`/`addiu` at
+- **`flat_end = 0xAB1941`.** `func_15003570` (matched C in
+  `src/game/game_305D0.c`; its ROM bytes are pinned by SHA-1 below) walks the
+  flat archive: it starts at `D_1A37E0` (`lui`/`addiu` at
   `0x150035A4`/`0x150035B8`) and advances by one unsigned halfword of
   `D_80091D20` per ID (`0x15003608`, `0x15003638`) until its output pointer
   reaches `D_800BC444`, 7,762 (`0x1E52`) IDs after `D_800B87A0`. The matched

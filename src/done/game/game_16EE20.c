@@ -11,11 +11,6 @@
 /*
  * Reviewed source unit: src/game/game_16EE20.c
  * Boundary evidence: docs/evidence/boundaries/game/mapping/game_state_callback_helper_groups.md
- *
- * TODO: Implement these source-unit functions:
- * - func_15145740
- *
- * Unmatched members use generated GLOBAL_ASM placeholders below.
  */
 
 #if !defined(G_GEOMETRYMODE) || G_GEOMETRYMODE != 0xD9
@@ -1999,56 +1994,55 @@ typedef struct {
 } Game145740Actor;
 
 void func_1505A184(u16, f32, f32, f32 *, f32 *, f32 *);
-extern f32 D_800A56B4;
-extern f32 D_800A56B8;
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_15145740 CURRENT (1018) */
 void func_15145740(Game145740Actor *arg0, Vec3f *arg1,
                    Vec3f *arg2, Vec3f *arg3, f32 arg4) {
     s16 yaw;
-    Game145740Node *node;
+    s16 pitchScale = 200;
     f32 pitch;
-    volatile f32 radius;
-    s16 pitchUnits;
     f32 pitchRadians;
+    f32 radius;
     f32 yawRadians;
 
-    pitchUnits = arg0->kind;
-    if (pitchUnits == 0x96 && (node = arg0->node)->active != 0) {
-        yaw = arg0->yaw + node->yaw;
+    if (arg0->kind == 0x96 && arg0->node->active != 0) {
+        yaw = arg0->yaw + arg0->node->yaw;
+    } else if (arg0->node != NULL) {
+        yaw = arg0->yaw - arg0->node->rotation;
     } else {
-        node = arg0->node;
-        if (node != 0) {
-            yaw = arg0->yaw - node->rotation;
+        yaw = arg0->yaw;
+    }
+    // RULE-EXCEPTION: compiler-deleted test (maintainer ruling 2026-12-22, MATCH-PENDING): the ROM shows no test here,
+    // so its wording and position are a guess, as is the name pitchScale; other always-true tests give the same bytes.
+    // Without it 0x15145740 addiu $sp,$sp,-0x40 becomes -0x48. What the ROM does show is pitch stored to sp+0x38 and
+    // reloaded at once (0x1514581C, 0x15145820), as for a value set on only one of two paths. pitchUnits has to be
+    // declared inside the block. The rule checker does not flag this test; none of the flagged forms tried gives the ROM bytes.
+    if (pitchScale != 0) {
+        s16 pitchUnits;
+
+        if (arg0->kind == 0x96 && arg0->node->active != 0) {
+            pitchUnits = arg0->node->pitch + 0x400;
         } else {
-            yaw = arg0->yaw;
+            pitchUnits = arg0->pitch * pitchScale;
         }
+        pitch = pitchUnits * 0.0054931640625f;
     }
-    if (pitchUnits == 0x96 && node->active != 0) {
-        pitchUnits = node->pitch + 0x400;
-    } else {
-        pitchUnits = arg0->pitch * 0xC8;
-    }
-    *(volatile f32 *)&pitch = (f32)pitchUnits * 0.0054931640625f;
-    pitchRadians = pitch * D_800A56B4;
-    func_1505A184((u16)yaw, 2000.0f, pitch, &arg1->x, &arg1->z, &arg1->y);
-    if (arg2 != 0) {
+    yawRadians = yaw * 0.0000958738f;
+    pitchRadians = pitch * 0.017453292f;
+    func_1505A184(yaw, 2000.0f, pitch, &arg1->x, &arg1->z, &arg1->y);
+    if (arg2 != NULL) {
         arg2->y = func_15047C00(pitchRadians) * 1000.0f;
         radius = func_15047D60(pitchRadians) * 1000.0f;
-        yawRadians = (f32)yaw * D_800A56B8;
         arg2->x = func_15047C00(yawRadians) * radius;
         arg2->z = func_15047D60(yawRadians) * -radius;
-        if (arg3 != 0) {
-            arg4 = pitchRadians + arg4;
-            arg3->y = func_15047C00(arg4) * 1000.0f;
-            radius = func_15047D60(arg4) * 1000.0f;
+        if (arg3 != NULL) {
+            pitchRadians += arg4;
+            arg3->y = func_15047C00(pitchRadians) * 1000.0f;
+            radius = func_15047D60(pitchRadians) * 1000.0f;
             arg3->x = func_15047C00(yawRadians) * radius;
             arg3->z = func_15047D60(yawRadians) * -radius;
         }
     }
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_15145740 */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_16EE20/func_15145740.s")
 
 /* Call context: func_150484A0: unique active project prototype */
 f32 func_150484A0(f32, f32);

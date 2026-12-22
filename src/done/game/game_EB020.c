@@ -4,11 +4,6 @@
 /*
  * Reviewed source unit: src/game/game_EB020.c
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_pointer_singletons.md
- *
- * TODO: Implement these source-unit functions:
- * - func_150BDB70
- *
- * Unmatched members use generated GLOBAL_ASM placeholders below.
  */
 
 typedef struct GameEB020State {
@@ -32,9 +27,9 @@ typedef struct GameEB020Actor {
     u8 unk65;
     u8 unk66;
     u8 pad67[0x76 - 0x67];
-    s16 unk76;
+    u16 unk76;
     u8 pad78[2];
-    s16 unk7A;
+    u16 unk7A;
     u8 pad7C[0x124 - 0x7C];
     s8 unk124;
     u8 pad125[2];
@@ -59,13 +54,11 @@ typedef struct GameEB020Actor {
 void func_15052F9C(void *, f32, s32, s32, s32, s32, s32, s32, s32, s32);
 void func_1505327C(u8 *, f32, f32, s32, s32);
 void *func_15072208(void *, s32);
-extern f32 D_8009FFF0;
 extern u8 D_800BE616;
 extern s32 D_800CC268;
-extern u8 D_800CC2D0[];
+extern GameEB020Actor D_800CC2D0[];
 extern u16 D_800D18A0;
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_150BDB70 CURRENT (75) */
 void func_150BDB70(GameEB020Actor *arg0) {
     s32 var_a1;
     s32 sp58;
@@ -74,6 +67,7 @@ void func_150BDB70(GameEB020Actor *arg0) {
     f32 var_fv0;
     s32 mask;
     s32 i;
+    GameEB020Actor *other;
 
     var_a1 = 1;
     if (arg0->unk4 == 0x23) {
@@ -93,13 +87,14 @@ void func_150BDB70(GameEB020Actor *arg0) {
         arg0->unk66 &= 0xFFDF;
     }
     if (arg0->unk13C != 0) {
-        GameEB020Actor *actor = &((GameEB020Actor *)D_800CC2D0)[arg0->unk13C - 100];
+        GameEB020Actor *actor = &D_800CC2D0[arg0->unk13C - 100];
 
-        if (actor->unk318 != 0) {
+        if (actor->unk318 != NULL) {
             arg0->unk2FC = 1 << actor->unk318->unk23D;
         }
-        if ((actor->unk31C != 0) && (actor->unk31C->unk197 != 0)) {
-            arg0->unk76 = arg0->unk7A = (s32) (actor->unk31C->unk16C * D_8009FFF0);
+        if ((actor->unk31C != NULL) && (actor->unk31C->unk197 != 0)) {
+            arg0->unk7A = (s32)(actor->unk31C->unk16C * 182.04445f);
+            arg0->unk76 = arg0->unk7A;
             var_fv0 = actor->unk31C->unk170;
             if (var_fv0 > 180.0f) {
                 var_fv0 -= 360.0f;
@@ -110,7 +105,7 @@ void func_150BDB70(GameEB020Actor *arg0) {
             arg0->unk66 |= 0x20;
         }
     }
-    func_15052590(arg0);
+    func_15052590((struct Game7FA40Owner *)arg0);
     if (sp58 == arg0->unk232) {
         func_15052F9C(arg0, 100.0f, sp50, 4, 0, var_t0, 0, 0, 0, 0);
         return;
@@ -124,17 +119,16 @@ void func_150BDB70(GameEB020Actor *arg0) {
             if (i >= 0x19) {
                 break;
             }
-            if ((((GameEB020Actor *)D_800CC2D0)[i].unk127 != 0xFF) && (((GameEB020Actor *)D_800CC2D0)[i].unk65 == 0)) {
-                if ((((GameEB020Actor *)D_800CC2D0)[i].unk31C->unk19B == 0) && (((GameEB020Actor *)D_800CC2D0)[i].unk31C->unk197 == 0) && (((GameEB020Actor *)D_800CC2D0)[i].unk13C == 0)) {
+            other = &D_800CC2D0[i];
+            if ((other->unk127 != 0xFF) && (other->unk65 == 0)) {
+                if ((other->unk31C->unk19B == 0) && (other->unk31C->unk197 == 0) && (other->unk13C == 0)) {
                     arg0->unk124 = i;
-                    func_1505327C((u8 *) arg0, 44.0f, 3.2f, sp58, sp50);
-                    ((GameEB020Actor *)D_800CC2D0)[i].unk31C->unk24 = 0x258;
-                    ((GameEB020Actor *)D_800CC2D0)[i].unk31C->unk19E = 0;
+                    func_1505327C((u8 *)arg0, 44.0f, 3.2f, sp58, sp50);
+                    other->unk31C->unk24 = 0x258;
+                    other->unk31C->unk19E = 0;
                     return;
                 }
             }
         }
     }
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_150BDB70 */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_EB020/func_150BDB70.s")

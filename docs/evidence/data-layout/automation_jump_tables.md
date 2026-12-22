@@ -134,6 +134,10 @@ Existing runtime addresses are unchanged; the last three ranges move from
 object offsets 0x258, 0x26C and 0x2A4. Each linker section keeps an exact size
 assertion.
 
+In round-45 the two `func_15145740` literals were added after this payload, at
+object offset 0x2C0 (see [literal sub-pools](game_rodata_literal_sub_pools.md)).
+The table offsets above are unchanged; the object `.rodata` is now 0x2D0 bytes.
+
 ## October 18 game_B4080 switch recovery
 
 Activating `func_15089BC0` adds its eight-entry table before the two existing

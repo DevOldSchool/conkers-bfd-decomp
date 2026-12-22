@@ -6,7 +6,6 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_state_resource_helpers.md
  *
  * TODO: Implement these source-unit functions:
- * - func_150ED298
  * - func_150ED748
  *
  * Unmatched members use generated GLOBAL_ASM placeholders below.
@@ -51,8 +50,6 @@ f32 func_15048408(f32);
 f32 func_150484A0(f32, f32);
 void func_150A7960(void *, f32, f32, f32, f32 *, f32 *, f32 *);
 void func_151EFEB8(void *, s32);
-extern f32 D_800A1590, D_800A1594, D_800A1598, D_800A159C;
-extern f32 D_800A15A0, D_800A15A4, D_800A15A8;
 
 typedef struct {
     u8 pad_0[0x14];
@@ -64,7 +61,6 @@ typedef struct {
     u8 pad_44[0x190];
     s32 field_1D4;
 } Game11A680PositionR42;
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_150ED298 CURRENT (15) */
 f32 func_150ED298(Game11A680PositionR42 *arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5) {
     s32 transform;
     f32 dx;
@@ -72,7 +68,7 @@ f32 func_150ED298(Game11A680PositionR42 *arg0, f32 arg1, f32 arg2, f32 arg3, f32
     f32 x;
     f32 y;
     f32 z;
-    f32 angle;
+    f32 secondTime;
     f32 speedY;
     f32 speedX;
     f32 root;
@@ -82,19 +78,20 @@ f32 func_150ED298(Game11A680PositionR42 *arg0, f32 arg1, f32 arg2, f32 arg3, f32
     f32 result;
     f32 time;
     f32 matrix[16];
-    f32 gravity;
+    // RULE-EXCEPTION: constant local, one mtc1 at 0x150ED448 feeds the mul/div at 0x150ED468-0x150ED52C from $f18; literals score 860
+    f32 gravity = -2.5f;
 
-    transform = arg0->field_1D4;
-    if (transform != 0) {
+    if (arg0->field_1D4 != 0) {
+        // RULE-EXCEPTION: reread, the reference keeps the field in $v1 with $v0 unused (0x150ED2AC lw $v1,0x1D4($a0)); copying before the test, or using the field directly, scores 15
+        transform = arg0->field_1D4;
         func_151EFEB8(matrix, transform + 0xC0);
         func_150A7960(matrix, 0.0f, 0.0f, 1.0f, &x, &y, &z);
         x -= matrix[12];
         y -= matrix[13];
         z -= matrix[14];
-        angle = func_150484A0(y, sqrtf(x * x + z * z)) * 57.29577637f;
-        arg1 = angle;
-        if (angle > 180.0f) {
-            arg1 = angle - 360.0f;
+        arg1 = func_150484A0(y, sqrtf(x * x + z * z)) * 57.295776f;
+        if (arg1 > 180.0f) {
+            arg1 -= 360.0f;
         }
         x = matrix[12];
         y = matrix[13];
@@ -112,30 +109,29 @@ f32 func_150ED298(Game11A680PositionR42 *arg0, f32 arg1, f32 arg2, f32 arg3, f32
         distance = 100.0f;
     }
     result = 5000.0f;
-    speedX = func_15047C00(arg1 * 0.01745329238f) * 148.25f;
-    speedY = func_15047D60(arg1 * 0.01745329238f) * 148.25f;
-    gravity = -2.5f;
+    speedX = func_15047C00(arg1 * 0.017453292f) * 148.25f;
+    speedY = func_15047D60(arg1 * 0.017453292f) * 148.25f;
+    // RULE-EXCEPTION: integer 2, the reference multiplies by 2.0 (mul.s at 0x150ED470); 2.0f scores 1055
     discriminant = speedY * speedY + 2 * (height * gravity);
     if (discriminant > 0.0f) {
         root = sqrtf(discriminant);
         time = (-speedY - root) / gravity;
         if (time > 0.0f) {
-            discriminant = (-speedY + root) / gravity;
-            if (discriminant > 0.0f && time < discriminant) {
-                time = discriminant;
+            secondTime = (-speedY + root) / gravity;
+            if (secondTime > 0.0f && time < secondTime) {
+                time = secondTime;
             }
         }
         if (time > 0.0f) {
+            // RULE-EXCEPTION: in-place update, mul.s $f2,$f2,$f10 at 0x150ED504; a separate product scores 635
             time *= speedX;
             result = distance - time;
         }
     } else {
-        result = (func_15048408(sqrtf(-2.0f * height * gravity) * 0.006745362654f) * 57.29577637f - arg1) * 1000.0f;
+        result = (func_15048408(sqrtf(-2.0f * height * gravity) * 0.0067453627f) * 57.295776f - arg1) * 1000.0f;
     }
     return result;
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_150ED298 */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_11A680/func_150ED298.s")
 extern u8 D_800BE616;
 extern u32 *D_800BE728;
 extern u8 D_800CC2D0[];

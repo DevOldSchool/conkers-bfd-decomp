@@ -30,5 +30,5 @@ it), the function is `CURRENT (0)`. It precedes `func_150EC6B0` in the unit, so 
 The generated `game_1199D0.o` has 0x20 bytes of `.rodata`: the eight constants in load order with no alignment
 bytes and no data relocations. `config/game/us-rodata.ld` maps it as an INFO section at `0x800A1570` with a 0x20
 extent assertion and a 0x20 payload; `config/data/us.json` records the owner. The following words from
-`0x800A1590` belong to game_11A680 externs and lie outside the mapping. No reference assembly, compiler flag or
+`0x800A1590` belong to the [game_11A680 pool](game_11a680_float_constants.md) and lie outside the mapping. No reference assembly, compiler flag or
 verifier change is involved.

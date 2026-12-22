@@ -4,11 +4,6 @@
 /*
  * Reviewed source unit: src/game/game_200930.c
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_dense_pointer_families_continued.md
- *
- * TODO: Implement these source-unit functions:
- * - func_151D40D4
- *
- * Unmatched members use generated GLOBAL_ASM placeholders below.
  */
 
 typedef struct Game200930ResourceSlots {
@@ -452,11 +447,9 @@ void func_151D3FF4(f32 *arg0, u8 arg1, s32 arg2) {
 }
 f32 func_150484A0(f32, f32);
 void func_1507C3E0(void *, s16 *, s16 *, s16 *);
-extern f32 D_800AB1CC;
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_151D40D4 CURRENT (10) */
 void func_151D40D4(Vec3f *arg0, Vec3f *arg1, Game200930Actor *arg2, void *arg3,
-                   void *arg4, s32 arg5, s32 arg6, s32 arg7) {
+                   s32 arg4, s32 arg5, s32 arg6, s32 arg7) {
     u16 angle;
     Vec3f point;
     s16 height;
@@ -478,8 +471,6 @@ void func_151D40D4(Vec3f *arg0, Vec3f *arg1, Game200930Actor *arg2, void *arg3,
     func_1505D1C4(arg0->x, arg0->y, arg0->z, arg5, arg2 - (Game200930Actor *)D_800CC2D0, angle, arg7, (s32)&point);
     func_1505D1C4(arg0->x, arg0->y, arg0->z, arg6, arg2 - (Game200930Actor *)D_800CC2D0, angle, arg7, (s32)&point);
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_151D40D4 */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_200930/func_151D40D4.s")
 
 f32 func_150484A0(f32, f32);
 extern f32 D_800AB1D0;

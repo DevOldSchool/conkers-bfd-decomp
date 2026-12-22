@@ -4,11 +4,6 @@
 /*
  * Reviewed source unit: src/game/effects/blood.c
  * Boundary evidence: docs/evidence/boundaries/effects/effects_blood.md
- *
- * TODO: Implement these source-unit functions:
- * - func_15135480
- *
- * Unmatched members use generated GLOBAL_ASM placeholders below.
  */
 
 typedef struct BloodState {
@@ -791,23 +786,36 @@ void func_15135424(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
 void func_1513555C(void *, void *, u8);
 void func_151355B8(struct102 *, s32 *, u8);
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_15135480 CURRENT (20) */
+/* The first five bytes of a Blood347CCEvent, as event 0 reads them below. */
+typedef struct BloodRemoved {
+    s32 node;
+    u8 side;
+} BloodRemoved;
+
+typedef struct BloodTarget {
+    u8 unk_0[0x18];
+    u8 field18;
+    u8 unk_19[3];
+    s32 field1C;
+    u8 unk_20[0x30];
+    u8 field50;
+} BloodTarget;
+
 void func_15135480(void *arg0, s32 *arg1, u8 arg2) {
-    s32 current;
-    s32 first;
+    BloodTarget *target = arg0;
+    Blood347CCEvent *message = (Blood347CCEvent *)arg1;
+    BloodRemoved *removed = (BloodRemoved *)arg1;
 
     if (arg2 == 0x2D) {
-        first = arg1[0];
-        current = *(s32 *)((u8 *)arg0 + 0x1C);
-        if (first == current) {
-            *(s32 *)((u8 *)arg0 + 0x1C) = arg1[1];
-            *((u8 *)arg0 + 0x18) = *((u8 *)arg1 + 9);
-        } else if (arg1[1] == current) {
-            *(s32 *)((u8 *)arg0 + 0x1C) = first;
-            *((u8 *)arg0 + 0x18) = *((u8 *)arg1 + 8);
+        if (target->field1C == message->field00) {
+            target->field1C = message->field04.word;
+            target->field18 = message->field09;
+        } else if (target->field1C == message->field04.word) {
+            target->field1C = message->field00;
+            target->field18 = message->field08;
         }
     }
-    switch (*((u8 *)arg0 + 0x50)) {
+    switch (target->field50) {
     case 1:
         func_151355B8(arg0, arg1, arg2);
         break;
@@ -816,17 +824,18 @@ void func_15135480(void *arg0, s32 *arg1, u8 arg2) {
         break;
     default:
         if (arg2 == 0) {
-            current = *(s32 *)((u8 *)arg0 + 0x1C);
-            if ((arg1[0] == current) ||
-                (*((u8 *)arg1 + 4) == *((u8 *)arg0 + 0x18))) {
+            if ((target->field1C == removed->node) || (target->field18 == removed->side)) {
+                // RULE-EXCEPTION: compiler-deleted test (maintainer ruling 2026-12-22, MATCH-PENDING): the ROM shows no
+                // test here, so its wording and position are a guess; without it 0x151354A0 lw $v1,0x0($a1) loads to
+                // $v0 instead, and 0x15135524 lw $v0,0x1C($a0) moves behind the node load into $t2 (score 85)
+                if (target->field1C == 0) {
+                }
                 func_1516972C(arg0);
             }
         }
         break;
     }
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_15135480 */
-#pragma GLOBAL_ASM("asm/nonmatchings/effects/blood/func_15135480.s")
 
 void func_1513555C(void *arg0, void *arg1, u8 arg2) {
     if (((arg2 == 0) || (arg2 == 0x12)) &&

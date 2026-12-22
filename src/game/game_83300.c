@@ -9,7 +9,6 @@
  * TODO: Implement these source-unit functions:
  * - func_15058898
  * - func_1505C7D8
- * - func_1505F298
  *
  * Unmatched members use generated GLOBAL_ASM placeholders below.
  */
@@ -2509,7 +2508,7 @@ typedef struct Game83300ActorState {
     u8 pad52;
     u8 unk_53;
     u8 unk_54;
-    u8 unk_55;
+    s8 unk_55;
     u8 pad56;
     u8 unk_57;
     s8 unk_58;
@@ -4668,443 +4667,433 @@ extern u8 D_800BE9A0;
 extern u8 D_800BE616;
 extern u8 D_1000EFB4[];
 extern u8 D_80099428[];
-extern f32 D_80099634;
-extern f32 D_80099638;
-extern f32 D_8009963C;
-extern f32 D_80099640;
-extern f32 D_80099644;
-extern f32 D_80099648;
-extern f32 D_8009964C;
-extern f32 D_80099650;
-extern f32 D_80099654;
-extern f32 D_80099658;
-extern f32 D_8009965C;
-extern f32 D_80099660;
-extern f32 D_80099664;
-extern f32 D_80099668;
-extern f32 D_8009966C;
-extern f32 D_80099670;
-extern f32 D_80099674;
-extern f32 D_80099678;
-extern f32 D_8009967C;
-extern f32 D_80099680;
-extern f32 D_80099684;
-extern f32 D_80099688;
+extern u8 D_800CBFA8[];
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_1505F298 CURRENT (4510) */
-void func_1505F298(Game83300Actor *actor, Game83300Input *input) {
+void func_1505F298(Game83300Actor *arg0, Game83300Input *input) {
     s32 anim;
     s32 sound;
     f32 rate;
-    f32 lift;
+    f32 blend;
     f32 speed;
-    s32 linked;
-    u8 dizzy;
+    s32 model;
+    u8 sp77;
     f32 height;
-    s32 type;
+    s32 stick;
     s32 buttons;
-    s32 count;
-    s32 target;
-    Game83300ActorState *state;
-    u8 apply;
-    f32 drift;
-    s32 heading;
+    f32 prevSpeed;
+    s32 kind;
+    s32 linked;
+    u8 started;
+    u8 mode;
 
-    dizzy = actor->unk_31C->unk_31;
+    sp77 = arg0->unk_31C->unk_31;
     sound = 0;
     rate = 1.0f;
     speed = 0.0f;
-    if (actor->unk_104 != 0 || actor->unk_1CA == 0) {
-        actor->unk_C0 = 0.0f;
+    if (arg0->unk_104 != 0 || arg0->unk_1CA == 0) {
+        arg0->unk_C0 = 0.0f;
         return;
     }
-    if (actor->unk_31C->unk_46 > 0 || actor->unk_31C->unk_36 >= 100 || actor->unk_31C->unk_6B != 0) {
+    if (arg0->unk_31C->unk_46 > 0 || arg0->unk_31C->unk_36 >= 100 || arg0->unk_31C->unk_6B != 0) {
         return;
     }
-    height = actor->vertical;
-    if (actor->unk_31C->unk_4E == 2) {
-        height = actor->vertical - 150.0f;
-    } else if (actor->unk_31C->unk_4F == 2) {
+    height = arg0->vertical;
+    if (arg0->unk_31C->unk_4E == 2) {
+        height = arg0->vertical - 150.0f;
+    } else if (arg0->unk_31C->unk_4F == 2) {
         height = 0.0f;
-    } else if (actor->unk_20 > 0.0f) {
+    } else if (arg0->unk_20 > 0.0f) {
         height += 50.0f;
     }
-    if (actor->unk_110 != 0) {
+    if (arg0->unk_110 != 0) {
         buttons = input->buttons & ~0x2000;
     } else {
         buttons = input->buttons;
     }
-    if (actor->unk_AD != 0 && actor->unk_31C->unk_95 == 0 && actor->field_84 != 0x262) {
-        if (actor->unk_AD == 1) {
+    if (arg0->unk_AD != 0 && arg0->unk_31C->unk_95 == 0 && arg0->field_84 != 0x262) {
+        if (arg0->unk_AD == 1) {
             speed = 2.0f;
             anim = 0;
-            state = actor->unk_31C;
-            if ((D_800CC288 & 0x8000) && (D_800BE9F0 != 0x29 || state->unk_8 <= 0) &&
-                actor->unk_118 - 60.0f - 30.0f < actor->unk_18) {
-                func_15052408(actor);
-                actor->unk_31C->unk_31 = 0;
+            if ((D_800CC288 & 0x8000) && (D_800BE9F0 != 0x29 || arg0->unk_31C->unk_8 <= 0) &&
+                arg0->unk_118 - 60.0f - 30.0f < arg0->unk_18) {
+                func_15052408(arg0);
+                arg0->unk_31C->unk_31 = 0;
+                if (arg0->unk_31C->unk_7B != 7 && arg0->unk_31C->unk_7B != 8) {
+                    arg0->unk_31C->unk_31 = 1;
+                }
+                arg0->unk_76 = arg0->unk_7A = arg0->unk_78 = arg0->unk_31C->unk_4C;
+                if (arg0->unk_31C->unk_68 != 0 && ((arg0->unk_76 - arg0->unk_31C->unk_68 + 0x4000) & 0x8000)) {
+                    arg0->speed = 0.0f;
+                    arg0->unk_89 = 0xFF;
+                }
+                arg0->unk_AE = 0xC;
+                arg0->unk_20 = 46.0f;
+                arg0->unk_24 = 3.3f;
+                arg0->unk_81 = 2;
+                arg0->unk_83 = 0;
                 anim = 0x32;
                 speed = 0.0f;
-                if (actor->unk_31C->unk_7B != 7 && actor->unk_31C->unk_7B != 8) {
-                    actor->unk_31C->unk_31 = 1;
-                }
-                heading = actor->unk_31C->unk_4C;
-                actor->unk_78 = heading;
-                actor->unk_7A = heading;
-                actor->unk_76 = heading;
-                if (actor->unk_31C->unk_68 != 0 && ((heading - actor->unk_31C->unk_68 + 0x4000) & 0x8000)) {
-                    actor->speed = 0.0f;
-                    actor->unk_89 = 0xFF;
-                }
-                actor->unk_AE = 0xC;
-                actor->unk_20 = 46.0f;
-                actor->unk_81 = 2;
-                actor->unk_83 = 0;
-                actor->unk_24 = D_80099634;
             }
-            actor->unk_C0 = 0.0f;
-            if ((D_800CC288 & 0x4000) && !(input->buttons & 0x10)) {
-                if (actor->unk_31C->unk_22 < 105) {
-                    actor->unk_31C->unk_22 = 0xF;
-                }
+            arg0->unk_C0 = 0.0f;
+            if ((D_800CC288 & 0x4000) && !(input->buttons & 0x10) && arg0->unk_31C->unk_22 < 105) {
+                arg0->unk_31C->unk_22 = 15;
             }
-            if ((actor->speed > 2.0f && actor->unk_31C->unk_21 != 0) ||
-                (actor->unk_31C->unk_21 == 0 &&
-                 (actor->unk_31C->unk_22 > 0 || (!(input->buttons & 0x10) && (input->buttons & 0x4000))))) {
-                if (anim != 0x32) {
-                    speed = 9.0f;
-                    actor->unk_83 = 0;
-                    if (actor->unk_118 - 60.0f < actor->unk_18) {
-                        rate = D_80099638;
-                        anim = 0x22;
-                        actor->unk_C0 = 15.0f;
-                    } else {
-                        rate = D_8009963C;
-                        anim = 0xCE;
-                        actor->unk_C0 = 23.0f;
-                    }
+            if (((arg0->speed > 2.0f && arg0->unk_31C->unk_21 != 0) ||
+                 (arg0->unk_31C->unk_21 == 0 &&
+                  (arg0->unk_31C->unk_22 > 0 || (!(input->buttons & 0x10) && (input->buttons & 0x4000))))) &&
+                anim != 0x32) {
+                speed = 9.0f;
+                arg0->unk_83 = 0;
+                if (arg0->unk_118 - 60.0f < arg0->unk_18) {
+                    rate = 1.2f;
+                    anim = 0x22;
+                    arg0->unk_C0 = 15.0f;
+                } else {
+                    rate = 1.2f;
+                    anim = 0xCE;
+                    arg0->unk_C0 = 23.0f;
                 }
             }
         }
+        // RULE-EXCEPTION: uninitialised read, the ROM loads anim from 0x8C($sp) at 0x1505F61C with no store on the
+        // path where unk_AD is neither 0 nor 1. Setting anim = 0 before the unk_AD test adds a store (score 2880).
         if (anim == 0) {
             speed = 10.0f;
-            rate = D_80099640;
+            rate = 1.2f;
             anim = 0xD1;
-            if (actor->unk_118 - actor->unk_18 < 70.0f) {
+            if (arg0->unk_118 - arg0->unk_18 < 70.0f) {
                 anim = 0xCC;
-                rate = D_80099644;
+                rate = 0.9f;
             }
-            actor->unk_C0 -= D_80099648;
-            if (actor->unk_C0 < 0.0f) {
-                actor->unk_C0 = 0.0f;
+            arg0->unk_C0 -= 0.2f;
+            if (arg0->unk_C0 < 0.0f) {
+                arg0->unk_C0 = 0.0f;
             }
         }
-        if (actor->unk_AD != 0 && actor->unk_13C != 0) {
+        if (arg0->unk_AD != 0 && arg0->unk_13C != 0) {
             speed = 7.0f;
             anim = 0xCB;
         }
-        if (actor->unk_31C->unk_11A != 0 || (actor->unk_31C->unk_78 != 0 && actor->unk_31C->unk_78 != 0x27)) {
-            func_1506045C(actor, 0, 0, height, 1);
+        if (arg0->unk_31C->unk_11A != 0 || (arg0->unk_31C->unk_78 != 0 && arg0->unk_31C->unk_78 != 0x27)) {
+            func_1506045C(arg0, 0, 0, height, 1);
         }
         if (anim != 0) {
-            func_1505E650(actor, anim, rate, speed, 0.0f, 0.0f, 0);
+            func_1505E650(arg0, anim, rate, speed, 0.0f, 0.0f, 0);
         }
         return;
     }
-    if (actor->unk_137 == 1) {
+    if (arg0->unk_137 == 1) {
         anim = 0;
-        if (actor->unk_31C->unk_53 == 0) {
-            if (input->stickY > 50) {
-                rate = D_8009964C;
-                actor->unk_31C->unk_54 = 0xC;
+        if (arg0->unk_31C->unk_53 == 0) {
+            stick = input->stickY;
+            if (stick > 50) {
+                rate = 2.2f;
+                arg0->unk_31C->unk_54 = 0xC;
                 anim = 0xEA;
-                actor->unk_137 = 0;
-                actor->unk_89 = 0x10;
-                actor->unk_81 = 1;
-                actor->unk_24 = 5.0f;
-                actor->unk_20 = 48.0f;
-            } else if (input->stickY < -50) {
+                arg0->unk_137 = 0;
+                arg0->unk_89 = 0x10;
+                arg0->unk_81 = 1;
+                arg0->unk_24 = 5.0f;
+                arg0->unk_20 = 48.0f;
+            } else if (stick < -50) {
                 anim = 0x38;
-                actor->unk_137 = 0;
-                actor->unk_24 = 3.5f;
+                arg0->unk_137 = 0;
+                arg0->unk_24 = 3.5f;
             }
         }
-        if ((D_800CC288 & 0x8000) || actor->unk_31C->unk_84 != 0) {
-            actor->unk_137 = 2;
+        if ((D_800CC288 & 0x8000) || arg0->unk_31C->unk_84 != 0) {
+            arg0->unk_137 = 2;
             anim = 0x40;
             rate = 3.0f;
         }
         if (anim != 0) {
-            func_1505E650(actor, anim, rate, 4.0f, 0.0f, 0.0f, 0);
+            func_1505E650(arg0, anim, rate, 4.0f, 0.0f, 0.0f, 0);
             return;
         }
     }
-    target = 0;
+    kind = 0;
     linked = 0;
     anim = 0;
-    if (actor->unk_65 != 0) {
-        type = AI_ACTORS[actor->unk_65 - 1].type;
-        if ((type == 0x28 && D_800BE9F0 != 0x23) || type == 0x8A || type == 0x23) {
-            target = type + 1;
+    if (arg0->unk_65 != 0) {
+        model = D_800CBFA8[arg0->unk_65 * 0x32C];
+        if ((model == 0x28 && D_800BE9F0 != 0x23) || model == 0x8A || model == 0x23) {
+            kind = model + 1;
             linked = 1;
         }
     }
-    if (target != 0 || height <= 0.0f || actor->unk_31C->unk_55 != 0) {
-        actor->unk_137 = 0;
-        apply = 0;
-        lift = 0.0f;
-        if (D_800CC288 & 0x8000) {
-            if (actor->unk_31C->unk_11A != 1 && actor->unk_31C->unk_11A != 3 &&
-                (target != 0 || (actor->unk_13C < 100 && actor->unk_8A == 0 && actor->unk_89 != 0xFF))) {
-                apply = 1;
-                lift = 15.0f;
-                actor->unk_100 &= 0xFE;
-                if (linked != 0) {
-                    func_1506160C((u8 *)actor, 1, 0xFF, 0, 0);
-                }
-                if (actor->unk_31C->unk_17 != 0) {
-                    lift = 0.0f;
-                    anim = 0x279;
-                    rate = 1.25f;
-                    actor->field_84 = 0;
-                    actor->unk_8A = 0xA;
-                    actor->unk_89 = 0xFF;
-                    actor->unk_83 = 0xFF;
-                } else if (actor->unk_31C->unk_8 != 0) {
-                    actor->unk_83 = 0xFF;
-                    actor->unk_89 = 0xFF;
-                    apply = 0;
-                    func_1505E650(actor, 0x43, 1.3f, 2.0f, 0.0f, 0.0f, 0);
-                    anim = 0;
-                } else {
+    if (kind != 0 || height <= 0.0f || arg0->unk_31C->unk_55 != 0) {
+        arg0->unk_137 = 0;
+        started = 0;
+        blend = 0.0f;
+        if ((D_800CC288 & 0x8000) && arg0->unk_31C->unk_11A != 1 && arg0->unk_31C->unk_11A != 3 &&
+            (kind != 0 || (arg0->unk_13C < 100 && arg0->unk_8A == 0 && arg0->unk_89 != 0xFF))) {
+            started = 1;
+            blend = 15.0f;
+            arg0->unk_100 &= 0xFE;
+            if (linked != 0) {
+                func_1506160C((u8 *)arg0, 1, 0xFF, 0, 0);
+            }
+            if (arg0->unk_31C->unk_17 != 0) {
+                blend = 0.0f;
+                anim = 0x279;
+                rate = 1.25f;
+                arg0->field_84 = 0;
+                arg0->unk_8A = 10;
+                arg0->unk_89 = 0xFF;
+                arg0->unk_83 = 0xFF;
+            } else if (arg0->unk_31C->unk_8 != 0) {
+                arg0->unk_83 = 0xFF;
+                arg0->unk_89 = 0xFF;
+                started = 0;
+                func_1505E650(arg0, 0x43, 1.3f, 2.0f, 0.0f, 0.0f, 0);
+            } else {
+                if (arg0->unk_31C->unk_1A != 0) {
                     anim = 0x32;
-                    if (actor->unk_31C->unk_1A != 0) {
-                        lift = 0.0f;
-                        actor->unk_89 = 0xFF;
-                        actor->unk_81 = 1;
-                        actor->unk_20 = 47.0f;
-                        actor->unk_24 = 6.0f;
-                    } else if (!(buttons & 0x2000) || actor->unk_31C->unk_7B == 7 || actor->unk_31C->unk_7B == 8) {
-                        if (actor->unk_89 != 0) {
-                            actor->unk_89 = 0;
-                            actor->unk_76 = actor->unk_7A = actor->unk_31C->unk_4C;
-                        }
-                        anim = 0x32;
-                        if (actor->speed < 9.0f) {
-                            lift = 0.0f;
-                            actor->unk_31C->unk_31 = 1;
-                        } else {
-                            rate = D_80099650;
-                            actor->unk_31C->unk_31 = 2;
-                            anim = 0x37;
-                            if (actor->unk_31C->unk_78 == 0x21) {
-                                anim = 0x19E;
-                                rate = D_80099654;
-                            }
-                        }
-                        if (actor->unk_31C->unk_7B == 7 || actor->unk_31C->unk_7B == 8) {
-                            actor->unk_31C->unk_31 = 0;
-                        }
-                        if (actor->unk_31C->unk_4E == 1) {
-                            actor->unk_20 = 40.0f;
-                        } else {
-                            actor->unk_20 = 59.0f;
-                        }
-                        if (actor->unk_31C->unk_4E == 2) {
-                            actor->unk_20 = 80.0f;
-                            sound = 0x7E2;
-                        }
-                        actor->unk_24 = 4.0f;
-                        if ((actor->unk_184 & 0x1F) == 0xC) {
-                            actor->unk_20 *= D_80099658;
-                        }
-                        if ((actor->unk_184 & 0x1F) == 0x13) {
-                            anim = 0x32;
-                            actor->unk_20 *= D_8009965C;
-                        }
-                        if (D_800CC27C != 0) {
-                            actor->unk_81 = 0x82;
-                        } else {
-                            actor->unk_81 = 2;
-                        }
+                    blend = 0.0f;
+                    arg0->unk_89 = 0xFF;
+                    arg0->unk_81 = 1;
+                    arg0->unk_20 = 47.0f;
+                    arg0->unk_24 = 6.0f;
+                } else if (!(buttons & 0x2000) || arg0->unk_31C->unk_7B == 7 || arg0->unk_31C->unk_7B == 8) {
+                    if (arg0->unk_89 != 0) {
+                        arg0->unk_89 = 0;
+                        arg0->unk_7A = arg0->unk_76 = arg0->unk_31C->unk_4C;
+                    }
+                    anim = 0x32;
+                    if (arg0->speed < 9.0f) {
+                        blend = 0.0f;
+                        arg0->unk_31C->unk_31 = 1;
                     } else {
-                        if (D_800CC27C == 0) {
-                            actor->unk_81 = 1;
+                        rate = 0.8f;
+                        arg0->unk_31C->unk_31 = 2;
+                        anim = 0x37;
+                        if (arg0->unk_31C->unk_78 == 0x21) {
+                            anim = 0x19E;
+                            rate = 1.4f;
+                        }
+                    }
+                    if (arg0->unk_31C->unk_7B == 7 || arg0->unk_31C->unk_7B == 8) {
+                        arg0->unk_31C->unk_31 = 0;
+                    }
+                    if (arg0->unk_31C->unk_4E == 1) {
+                        arg0->unk_20 = 40.0f;
+                    } else {
+                        arg0->unk_20 = 59.0f;
+                    }
+                    if (arg0->unk_31C->unk_4E == 2) {
+                        arg0->unk_20 = 80.0f;
+                        sound = 0x7E2;
+                    }
+                    arg0->unk_24 = 4.0f;
+                    if ((arg0->unk_184 & 0x1F) == 0xC) {
+                        arg0->unk_20 *= 0.7f;
+                    }
+                    if ((arg0->unk_184 & 0x1F) == 0x13) {
+                        anim = 0x32;
+                        arg0->unk_20 *= 0.55f;
+                    }
+                    if (D_800CC27C != 0) {
+                        mode = 0x82;
+                        // RULE-EXCEPTION: compiler-deleted test (maintainer ruling 2026-12-22, MATCH-PENDING): the ROM shows no
+                        // test here, so its wording and position are a guess; `started` is always 1 at this point.
+                        // `mode = 2; if (started) { mode = 0x82; }` and `started ? 0x82 : 2` give the same bytes.
+                        // Without it 0x1505FC10 li $v0,0x82 loads $t9 instead and the scratch registers after
+                        // it shift (score 1195).
+                        if (started) {
                         } else {
-                            actor->unk_81 = 0x81;
+                            mode = 2;
                         }
-                        lift = 0.0f;
-                        rate = D_80099660;
-                        actor->unk_89 = 0x17;
-                        actor->unk_83 = 0x64;
-                        anim = 0xEB;
-                        if (D_800CC27C != 0) {
-                            actor->unk_20 *= D_80099664;
-                            actor->unk_24 = D_80099668;
-                        }
+                        arg0->unk_81 = mode;
+                    } else {
+                        arg0->unk_81 = 2;
+                    }
+                } else {
+                    // RULE-EXCEPTION: self-restore, the ROM loads speed at 0x1505FC38 and stores it back at 0x1505FC84 (without it
+                    // score 490).
+                    prevSpeed = arg0->speed;
+                    if (D_800CC27C == 0) {
+                        arg0->unk_81 = 1;
+                    } else {
+                        arg0->unk_81 = 0x81;
+                    }
+                    blend = 0.0f;
+                    rate = 1.08f;
+                    arg0->unk_89 = 0x17;
+                    arg0->unk_83 = 0x64;
+                    anim = 0xEB;
+                    if (D_800CC27C != 0) {
+                        arg0->speed = prevSpeed;
+                        arg0->unk_20 *= 1.4f;
+                        arg0->unk_24 = 3.8f;
                     }
                 }
             }
         }
-        if (apply != 0) {
-            if (sound != 0) {
-                if (func_1506E46C(actor, &sound, 1) != 0) {
-                    func_15060A30(sound, (Game83300DispatchState *)actor);
-                }
+        if (started) {
+            if (sound != 0 && func_1506E46C(arg0, &sound, 1) != 0) {
+                func_15060A30(sound, (Game83300DispatchState *)arg0);
             }
-            dizzy = 0;
-            if (target != 0) {
-                actor->speed = 20.0f;
-                if (target == 0x29) {
-                    func_15052F58(actor->unk_65 - 1, 0xE);
-                } else if (target == 0x8B) {
-                    func_15052F58(actor->unk_65 - 1, 5);
-                    actor->speed = 30.0f;
+            sp77 = 0;
+            if (kind != 0) {
+                arg0->speed = 20.0f;
+                if (kind == 0x29) {
+                    func_15052F58(arg0->unk_65 - 1, 0xE);
+                } else if (kind == 0x8B) {
+                    func_15052F58(arg0->unk_65 - 1, 5);
+                    arg0->speed = 30.0f;
                     if (D_800BE616 != 0) {
-                        actor->unk_7A = 0x3000;
-                        if (actor->unk_1C > 0.0f) {
-                            actor->unk_7A = 0xB000;
+                        arg0->unk_7A = 0x3000;
+                        if (arg0->unk_1C > 0.0f) {
+                            arg0->unk_7A = 0xB000;
                         }
                     }
-                } else if (target == 0x24) {
-                    func_15052F58(actor->unk_65 - 1, 0xE);
-                    actor->speed = 27.0f;
+                } else if (kind == 0x24) {
+                    func_15052F58(arg0->unk_65 - 1, 0xE);
+                    arg0->speed = 27.0f;
                 }
-                actor->unk_31C->unk_30 = 0;
-                actor->unk_125 = 0x14;
-                actor->unk_76 = actor->unk_7A + 0x1200;
-                actor->unk_65 = 0;
-                actor->unk_89 = 0xFF;
-                actor->unk_20 = 30.0f;
-                actor->unk_31C->unk_31 = 0;
+                arg0->unk_31C->unk_30 = 0;
+                arg0->unk_125 = 0x14;
+                arg0->unk_76 = arg0->unk_7A + 0x1200;
+                arg0->unk_65 = 0;
+                arg0->unk_89 = 0xFF;
+                arg0->unk_20 = 30.0f;
+                arg0->unk_31C->unk_31 = 0;
             }
             sound = 0;
-            actor->unk_31C->unk_55 = 0;
-            if (actor->unk_31C->unk_4E != 0) {
-                actor->unk_A9 = 5;
+            arg0->unk_31C->unk_55 = 0;
+            if (arg0->unk_31C->unk_4E != 0) {
+                arg0->unk_A9 = 5;
             }
             if (anim != 0xEB && anim != 0x279) {
-                actor->unk_83 = 0;
-                actor->vertical = 80.0f;
+                arg0->unk_83 = 0;
+                arg0->vertical = 80.0f;
             }
-            if (actor->unk_31C->unk_4E != 2) {
-                func_1505E650(actor, anim, rate, 2.0f, lift, 0.0f, 0);
+            if (arg0->unk_31C->unk_4E != 2) {
+                func_1505E650(arg0, anim, rate, 2.0f, blend, 0.0f, 0);
             }
             height = 25.0f;
-            actor->unk_B8 = 0.0f;
-            actor->unk_110 = 0;
-            actor->unk_100 &= 0x53;
+            arg0->unk_B8 = 0.0f;
+            arg0->unk_110 = 0;
+            arg0->unk_100 &= 0x53;
         }
+        anim = 0;
     }
-    func_1506045C(actor, buttons, D_800CC288, height, 0);
-    anim = 0;
-    speed = 2.0f;
-    if ((actor->unk_31C->unk_98 != 0 || actor->unk_31C->unk_95 != 0) && actor->unk_8A == 0 && (D_800CC288 & 0x8000)) {
-        actor->unk_7A = actor->unk_76 = actor->unk_31C->unk_4C;
-        actor->unk_31C->unk_31 = 1;
-        actor->unk_80 = 0xA;
-        actor->unk_83 = 0;
-        actor->unk_100 |= 8;
-        actor->unk_89 = 0;
-        actor->unk_100 &= 0xDE;
-        anim = 0x37;
-        rate = D_8009966C;
-        if (actor->unk_AD == 0) {
-            actor->unk_20 = 40.0f;
-            actor->unk_24 = D_80099670;
-        }
-        drift = actor->unk_44;
-        actor->speed = drift * D_80099674 + 15.0f;
-        if (drift < 4.0f) {
-            actor->unk_7A = actor->unk_76 = actor->unk_76 + 0x8000;
-        }
-        actor->unk_31C->unk_95 = 0;
-        actor->unk_31C->unk_97 = 0;
-        if (actor->unk_31C->unk_98 != 0) {
-            func_151AE264(actor);
-        }
-        actor->unk_31C->unk_54 = 0;
-    } else if ((D_800CC288 & 0x8000) && actor->unk_31C->unk_4E == 0) {
-        if (actor->field_84 != 0x3B && actor->field_84 != 0x3C && actor->unk_137 == 0 && actor->unk_13C == 0 &&
-            actor->unk_31C->unk_95 == 0 && actor->unk_31C->unk_31 == 0 && height > 55.0f) {
-            if (D_80099678 != actor->unk_118 && actor->unk_118 - actor->unk_180 > 100.0f) {
-                actor->unk_81 = 1;
-                actor->unk_89 = 0x78;
-                actor->unk_137 = 0;
-                anim = 0x3B;
-                actor->unk_24 = 6.0f;
-                actor->unk_1CC = actor->unk_18;
+    func_1506045C(arg0, buttons, D_800CC288, height, 0);
+    {
+        Game83300ActorState *state;
+        u8 count;
+
+        speed = 2.0f;
+        if ((arg0->unk_31C->unk_98 != 0 || arg0->unk_31C->unk_95 != 0) && arg0->unk_8A == 0 && (D_800CC288 & 0x8000)) {
+            arg0->unk_76 = arg0->unk_7A = arg0->unk_31C->unk_4C;
+            arg0->unk_31C->unk_31 = 1;
+            arg0->unk_80 = 10;
+            arg0->unk_83 = 0;
+            arg0->unk_100 |= 8;
+            arg0->unk_89 = 0;
+            arg0->unk_100 &= 0xDE;
+            anim = 0x37;
+            rate = 1.3f;
+            if (arg0->unk_AD == 0) {
+                arg0->unk_20 = 40.0f;
+                arg0->unk_24 = 3.2f;
             }
+            arg0->speed = arg0->unk_44 * 0.6f + 15.0f;
+            if (arg0->unk_44 < 4.0f) {
+                arg0->unk_76 = arg0->unk_7A = arg0->unk_76 + 0x8000;
+            }
+            arg0->unk_31C->unk_95 = 0;
+            arg0->unk_31C->unk_97 = 0;
+            if (arg0->unk_31C->unk_98 != 0) {
+                func_151AE264(arg0);
+            }
+            arg0->unk_31C->unk_54 = 0;
+        } else if ((D_800CC288 & 0x8000) && arg0->unk_31C->unk_4E == 0 && arg0->field_84 != 0x3B &&
+                   arg0->field_84 != 0x3C && arg0->unk_137 == 0 && arg0->unk_13C == 0 &&
+                   arg0->unk_31C->unk_95 == 0 && arg0->unk_31C->unk_31 == 0 && height > 55.0f &&
+                   arg0->unk_118 != -10000.0f && arg0->unk_118 - arg0->unk_180 > 100.0f) {
+            arg0->unk_24 = 6.0f;
+            arg0->unk_81 = 1;
+            arg0->unk_89 = 0x78;
+            arg0->unk_137 = 0;
+            anim = 0x3B;
+            arg0->unk_1CC = arg0->unk_18;
         }
-    }
-    if (D_800BE616 == 0 && dizzy != 0 && actor->unk_AD == 0 && actor->unk_13C <= 100 && actor->modelIndex != 0x96) {
-        count = actor->unk_31C->unk_31;
-        if (count != 0 && actor->unk_31C->unk_4E == 0) {
-            if (count < 3) {
-                if ((D_800CC288 & 0x8000) && actor->vertical > 1.0f) {
-                    speed = 6.0f;
-                    anim = 0xE9;
-                    actor->speed *= D_8009967C;
-                    actor->unk_31C->unk_31 = 3;
-                    actor->unk_20 = 0.0f;
-                    actor->unk_81 = 1;
-                    actor->unk_24 = 1.0f;
-                    actor->unk_1CC = actor->unk_18;
-                    if (actor->field_84 != 0xE9) {
-                        func_100109D0((s32)actor);
-                        func_1000FA64(0x61E, actor->unk_14, actor->unk_18, actor->unk_1C, 0x7FFF, 0x1F4, 0xC8,
-                                      D_1000EFB4, (s32)actor, (s32)D_80099428, 0, 0);
-                        func_151C6EA0(actor, 0xFF, 1);
+        if (D_800BE616 == 0 && sp77 != 0 && arg0->unk_AD == 0 && arg0->unk_13C < 101 && arg0->modelIndex != 0x96) {
+            state = arg0->unk_31C;
+            // RULE-EXCEPTION: copy, the ROM keeps a second copy of unk_31 (or $v0,$a0,$zero at 0x1506016C); reading the
+            // member directly drops it (score 280).
+            count = state->unk_31;
+            if (count != 0 && state->unk_4E == 0) {
+                if (state->unk_31 < 3) {
+                    if ((D_800CC288 & 0x8000) && arg0->vertical > 1.0f) {
+                        arg0->speed *= 0.3f;
+                        state->unk_31 = 3;
+                        speed = 6.0f;
+                        anim = 0xE9;
+                        arg0->unk_20 = 0.0f;
+                        arg0->unk_81 = 1;
+                        arg0->unk_1CC = arg0->unk_18;
+                        arg0->unk_24 = 1.0f;
+                        if (arg0->field_84 != 0xE9) {
+                            func_100109D0((s32)arg0);
+                            func_1000FA64(0x61E, arg0->unk_14, arg0->unk_18, arg0->unk_1C, 0x7FFF, 500, 200, D_1000EFB4,
+                                          (s32)arg0, (s32)D_80099428, 0, 0);
+                            func_151C6EA0((u8 *)arg0, 0xFF, 1);
+                        }
                     }
-                }
-            } else {
-                actor->unk_31C->unk_31 = count + D_800BE9A0;
-                if (actor->unk_31C->unk_31 < 13) {
-                    actor->unk_20 = 8.0f;
-                }
-                if (actor->unk_31C->unk_31 < 17) {
-                    actor->unk_4C += 0.25f;
                 } else {
-                    actor->unk_4C += (D_80099680 - actor->unk_4C) * D_80099684;
-                }
-                anim = 0xE9;
-                rate = actor->unk_4C;
-                actor->unk_31C->unk_3C = 6;
-                if ((!(input->buttons & 0x8000) && actor->unk_31C->unk_31 >= 19) || actor->unk_31C->unk_31 >= 62) {
-                    actor->unk_89 = 0xFF;
-                    actor->unk_100 = 0x55;
-                    actor->unk_31C->unk_31 = 0;
-                    actor->unk_24 = 4.5f;
-                    func_1506AF74();
-                    speed = 2.0f;
-                    anim = 0;
-                } else {
-                    actor->unk_80 = 1;
-                    actor->unk_AA = 0x4B;
-                    actor->unk_83 = 1;
-                    if (actor->unk_20 < -8.0f) {
-                        actor->unk_20 = -8.0f;
+                    state->unk_31 += D_800BE9A0;
+                    // RULE-EXCEPTION: compiler-deleted test (maintainer ruling 2026-12-22, MATCH-PENDING): the ROM shows no
+                    // test here, so its wording and position are a guess; `anim != 0`, or a deleted store guarded by
+                    // the test, gives the same bytes. Without it 0x150602AC addu $t6,$v0,$t5 adds
+                    // $a1 instead (score 10).
+                    if (anim == 0) {
+                    }
+                    if (arg0->unk_31C->unk_31 < 13) {
+                        arg0->unk_20 = 8.0f;
+                    }
+                    if (arg0->unk_31C->unk_31 < 17) {
+                        arg0->unk_4C += 0.25f;
+                    } else {
+                        arg0->unk_4C += (0.6f - arg0->unk_4C) * 0.1f;
+                    }
+                    anim = 0xE9;
+                    rate = arg0->unk_4C;
+                    arg0->unk_31C->unk_3C = 6;
+                    if ((!(input->buttons & 0x8000) && arg0->unk_31C->unk_31 >= 19) || arg0->unk_31C->unk_31 >= 62) {
+                        arg0->unk_89 = 0xFF;
+                        arg0->unk_100 = 0x55;
+                        arg0->unk_31C->unk_31 = 0;
+                        arg0->unk_24 = 4.5f;
+                        func_1506AF74();
+                        anim = 0;
+                    } else {
+                        arg0->unk_80 = 1;
+                        arg0->unk_AA = 0x4B;
+                        arg0->unk_83 = 1;
+                        if (arg0->unk_20 < -8.0f) {
+                            arg0->unk_20 = -8.0f;
+                        }
                     }
                 }
             }
         }
     }
     if (anim != 0) {
-        func_1505E650(actor, anim, rate, speed, 0.0f, 0.0f, 0);
+        func_1505E650(arg0, anim, rate, speed, 0.0f, 0.0f, 0);
     }
     if (sound != 0) {
-        func_15060A30(sound, (Game83300DispatchState *)actor);
+        func_15060A30(sound, (Game83300DispatchState *)arg0);
     }
-    if ((actor->unk_81 & 7) == 2 && !(input->buttons & 0x8000)) {
-        actor->unk_81--;
-        actor->unk_24 = D_80099688;
+    if ((arg0->unk_81 & 7) == 2 && !(input->buttons & 0x8000)) {
+        arg0->unk_81--;
+        arg0->unk_24 = 6.2f;
     }
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_1505F298 */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_83300/func_1505F298.s")
+
 extern s32 D_800BE9E4;
 extern u16 *D_800CC284;
-extern u8 D_800CBFA8[];
 s32 func_15080738(s32);
 s32 func_15065A5C(void *, s32, s32, f32, s32, s32, s32, s32, s32);
 void func_150642AC(void *, s32, f32, s32, s32);

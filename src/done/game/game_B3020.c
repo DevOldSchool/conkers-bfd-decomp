@@ -3,11 +3,6 @@
 /*
  * Reviewed source unit: src/game/game_B3020.c
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_call_connected_beta_groups.md
- *
- * TODO: Implement these source-unit functions:
- * - func_15086098
- *
- * Unmatched members use generated GLOBAL_ASM placeholders below.
  */
 
 typedef struct {
@@ -96,7 +91,6 @@ u8 func_15085DA8(f32 arg0) {
 f32 func_15086D94(f32, f32, f32, f32, f32);         /* extern */
 extern s16 D_80087290;
 extern u8 D_8008729C;
-extern f32 D_8009D9CC;
 extern s32 D_800D2354;
 
 f32 sqrtf(f32);
@@ -106,7 +100,8 @@ typedef struct GameB3020Point {
     s16 y;
     s16 z;
     u8 group;
-    u8 unk_07[2];
+    u8 unk_07;
+    u8 radius;
     u8 links[5];
     u8 room;
     u8 padF;
@@ -124,7 +119,7 @@ s32 func_15085DF8(f32 x, f32 y, f32 z, s8 room, s8 group) {
     s32 found;
 
     checkSight = 0;
-    best = D_8009D9CC;
+    best = 100000000.0f;
     if (room == 0) {
         checkSight = 1;
     }
@@ -155,9 +150,85 @@ s32 func_15085DF8(f32 x, f32 y, f32 z, s8 room, s8 group) {
     D_800D2354 = sqrtf(best);
     return found;
 }
-#pragma GLOBAL_ASM("asm/nonmatchings/game_B3020/func_15086098.s")
-extern u8 D_80087298;
 s32 func_15086C70(s32);
+s32 func_150A32B4(s32, s32, s32, s32);
+s32 func_15086364(s32, s8, s8, u8 *, u8 *);
+
+s32 func_15086098(f32 x, f32 y, f32 z, s8 targetCount, s8 avoidCount, u8 *targets, u8 *avoid) {
+    GameB3020Point *point;
+    GameB3020Point *other;
+    s32 node;
+    s32 result;
+    s32 target;
+    s32 best;
+    s32 i;
+    s32 link;
+    f32 bestDist;
+    f32 radius;
+    f32 dx;
+    f32 dz;
+    f32 inv;
+    f32 d;
+    f32 dist;
+    f32 planeD;
+    s32 chosen;
+    // RULE-EXCEPTION: constant local, 0x150862E8 (slti $at,$a2,5) keeps the signed test; "i = 0" lets uopt turn it into a bne against 5 (score 980); other locals holding 0 also score 0
+    s32 firstLink = 0;
+
+    result = 0xFF;
+    node = func_15085DF8(x, y, z, 0, func_15085DA8(y));
+    if (targetCount > 0 && node != 0xFF) {
+        target = func_15086C70(node);
+        if (target != 0 && func_150A32B4(target, x, y, z) != 0) {
+            result = func_15086364(node, targetCount, avoidCount, targets, avoid);
+        } else {
+            point = (GameB3020Point *)(D_800D2350 + (node << 4));
+            radius = point->radius * 2.0f;
+            if (100000000.0f < radius * radius) {
+                result = func_15086364(node, targetCount, avoidCount, targets, avoid);
+            } else {
+                best = 0xFF;
+                bestDist = 100000000.0f;
+                i = firstLink;
+                do {
+                    link = point->links[i];
+                    if (link != 0xFF) {
+                        other = &((GameB3020Point *)D_800D2350)[link];
+                        dx = other->x - point->x;
+                        dz = other->z - point->z;
+                        inv = 1.0f / sqrtf(dx * dx + dz * dz);
+                        dx *= inv;
+                        dz *= inv;
+                        planeD = -(point->x * dx + point->z * dz);
+                        d = x * dx + z * dz + planeD;
+                        if (d > 0.0f) {
+                            // RULE-EXCEPTION: reuse, dx/dz become the offset from the link line in the same registers (0x150862B8 sub.s $fv1,$fs4,$ft0; 0x150862C4 sub.s $fa0,$fs5,$ft2); separate locals score 1472
+                            dx = x - (point->x + dx * d);
+                            dz = z - (point->z + dz * d);
+                            dist = dx * dx + dz * dz;
+                            if (dist < bestDist) {
+                                best = link;
+                                bestDist = dist;
+                            }
+                        }
+                    }
+                    i++;
+                } while (i < 5);
+                if (best != 0xFF) {
+                    chosen = func_15086364(node, targetCount, avoidCount, targets, avoid);
+                    if (chosen == best) {
+                        result = chosen;
+                    }
+                }
+            }
+        }
+    }
+    if (result != 0xFF) {
+        node = result;
+    }
+    return node;
+}
+extern u8 D_80087298;
 f32 func_15086BD0(s32, s32);
 
 s32 func_15086364(s32 start, s8 targetCount, s8 avoidCount, u8 *targets, u8 *avoid) {

@@ -5,11 +5,6 @@
 /*
  * Reviewed source unit: src/game/game_12E540.c
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_pointer_table_runs.md
- *
- * TODO: Implement these source-unit functions:
- * - func_15101378
- *
- * Unmatched members use generated GLOBAL_ASM placeholders below.
  */
 
 void func_100111C8(u16);
@@ -138,275 +133,6 @@ void func_15101350(u8 *arg0) {
     *(s32 *)(temp_v0 + 0x34) = 0;
     func_1513175C(arg0);
 }
-typedef struct Game12E540Hit1378 {
-    s16 unk_0[9];
-} Game12E540Hit1378;
-
-typedef struct Game12E540Matrix1378 {
-    f32 m[4][4];
-} Game12E540Matrix1378;
-
-typedef struct Game12E540Aim1378 {
-    u8 unk_0[0xB4];
-    f32 distance;
-    Vec3f point;
-    u8 unk_C4[0x24];
-    Vec3f direction;
-    Game12E540Hit1378 hit;
-    u8 unk_106[0x3];
-    u8 kind;
-} Game12E540Aim1378;
-
-typedef struct Game12E540Owner1378 {
-    s32 active;
-    u8 unk_4[0x37];
-    u8 unk_3B;
-    u8 unk_3C[0x38];
-    u8 unk_74;
-    u8 unk_75[0x15F];
-    Game12E540Matrix1378 *matrices;
-    u8 unk_1D8[0x144];
-    Game12E540Aim1378 *aim;
-} Game12E540Owner1378;
-
-typedef struct Game12E540Beam1378 {
-    u8 unk_0[0x38];
-    f32 unk_38;
-    f32 unk_3C;
-    Vec3f position;
-    u8 unk_4C[0x5C];
-    f32 unk_A8;
-    f32 unk_AC;
-    u8 unk_B0[0x24];
-    u8 flags;
-} Game12E540Beam1378;
-
-typedef struct Game12E540MarkState1378 {
-    u8 flags;
-    u8 unk_1;
-    Game12E540Hit1378 hit;
-} Game12E540MarkState1378;
-
-typedef struct Game12E540Mark1378 {
-    u8 unk_0[0x34];
-    Vec3f position;
-    u8 unk_40[0xD0];
-    Game12E540MarkState1378 state;
-} Game12E540Mark1378;
-
-typedef struct Game12E540LightData1378 {
-    u8 unk_0[0x9];
-    u8 hidden;
-    u8 unk_A[0x4];
-    s16 x;
-    s16 y;
-    s16 z;
-} Game12E540LightData1378;
-
-typedef struct Game12E540Light1378 {
-    u8 unk_0[0x14];
-    Game12E540LightData1378 *data;
-} Game12E540Light1378;
-
-typedef struct Game12E540Trail1378 {
-    u8 unk_0[0x34];
-    Vec3f start;
-    Vec3f end;
-    u8 unk_4C[0xC];
-    s32 unk_58;
-    u8 unk_5C[0x118];
-    u8 flags;
-} Game12E540Trail1378;
-
-typedef struct Game12E540FlareState1378 {
-    u8 unk_0[0x4];
-    u8 flags;
-} Game12E540FlareState1378;
-
-typedef struct Game12E540Flare1378 {
-    u8 unk_0[0x40];
-    Vec3f position;
-    u8 unk_4C[0x5C];
-    Game12E540FlareState1378 state;
-} Game12E540Flare1378;
-
-typedef struct Game12E540State1378 {
-    Game12E540Owner1378 *owner;
-    u8 id;
-    u8 unk_5[0x3];
-    Vec3f unk_8;
-    Vec3f unk_14;
-    u8 bone;
-    u8 unk_21[0x2];
-    u8 flags;
-    Game12E540Beam1378 *beam;
-    Game12E540Mark1378 *mark;
-    Game12E540Light1378 *light;
-    Game12E540Trail1378 *trail;
-    Game12E540Flare1378 *flare;
-    f32 scale;
-    u8 unk_3C[0x8];
-    f32 distance;
-} Game12E540State1378;
-
-typedef struct Game12E540Emitter1378 {
-    u8 unk_0[0x34];
-    Vec3f start;
-    Vec3f end;
-    u8 unk_4C[0xC4];
-    Game12E540State1378 state;
-} Game12E540Emitter1378;
-
-s32 func_150AC9C0(f32, f32, f32, f32, f32, f32, void *, s16 *, f32 *, f32 *, f32 *, f32 *, s32 *, void *, f32);
-void func_15143134(f32 *, f32 *, s32);
-extern u8 D_800C35EA;
-
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_15101378 CURRENT (11081) */
-s8 func_15101378(Game12E540Emitter1378 *arg0) {
-    s8 result;
-    s32 kind;
-    Game12E540Owner1378 *owner;
-    u8 found;
-    Game12E540Hit1378 hit;
-    Vec3f delta;
-    u8 visible;
-    Game12E540Matrix1378 *matrix;
-    Vec3f offset;
-    s32 surface;
-    f32 inverse;
-    Game12E540Aim1378 *aim;
-    Game12E540MarkState1378 *markState;
-    Game12E540State1378 *state;
-    Game12E540Mark1378 *mark;
-    Game12E540Flare1378 *flare;
-    Game12E540Light1378 *light;
-
-    result = 1;
-    owner = arg0->state.owner;
-    state = &arg0->state;
-    if (owner->active == 0 || owner->unk_3B != state->id) {
-        result = 0;
-    } else {
-        visible = 1;
-        kind = 0;
-        if (owner->matrices != NULL && (D_800C35EA != 1 || (owner->unk_74 & 0xF) != 0xF)) {
-            matrix = &owner->matrices[state->bone];
-            func_15143134(&state->unk_8.x, &arg0->start.x, (s32)matrix);
-            if (state->flags & 2) {
-                aim = owner->aim;
-                kind = aim->kind;
-                if (kind != 0) {
-                    arg0->end = aim->point;
-                    state->distance = owner->aim->distance;
-                    hit = owner->aim->hit;
-                    delta.x = arg0->end.x - arg0->start.x;
-                    delta.y = arg0->end.y - arg0->start.y;
-                    delta.z = arg0->end.z - arg0->start.z;
-                } else {
-                    visible = 0;
-                    kind = 2;
-                    state->distance = 2000.0f;
-                    delta.x = owner->aim->direction.x * 2000.0f;
-                    delta.y = owner->aim->direction.y * 2000.0f;
-                    delta.z = owner->aim->direction.z * 2000.0f;
-                    arg0->end.x = arg0->start.x + delta.x;
-                    arg0->end.y = arg0->start.y + delta.y;
-                    arg0->end.z = arg0->start.z + delta.z;
-                }
-            } else {
-                func_15143134(&state->unk_14.x, &offset.x, (s32)matrix);
-                offset.x -= arg0->start.x;
-                offset.y -= arg0->start.y;
-                offset.z -= arg0->start.z;
-                if (func_150AC9C0(arg0->start.x, arg0->start.y, arg0->start.z, offset.x, offset.y, offset.z, &surface,
-                                  hit.unk_0, &arg0->end.x, &arg0->end.y, &arg0->end.z, NULL, NULL, NULL, 0.0f) != 0) {
-                    delta.x = arg0->end.x - arg0->start.x;
-                    delta.y = arg0->end.y - arg0->start.y;
-                    delta.z = arg0->end.z - arg0->start.z;
-                    found = 1;
-                    state->distance = func_15143E64(&delta);
-                } else {
-                    found = 0;
-                }
-                kind = found;
-            }
-        }
-        if (kind != 0) {
-            state->flags |= 1;
-            mark = state->mark;
-            if (mark != NULL) {
-                if (kind == 1 && visible) {
-                    if (state->distance > 40.0f) {
-                        inverse = 1.0f / state->distance;
-                        mark->position.x = arg0->end.x - delta.x * inverse * 20.0f;
-                        mark->position.y = arg0->end.y - delta.y * inverse * 20.0f;
-                        mark->position.z = arg0->end.z - delta.z * inverse * 20.0f;
-                    } else {
-                        mark->position = arg0->end;
-                    }
-                    markState = &mark->state;
-                    markState->hit = hit;
-                    markState->flags |= 1;
-                } else {
-                    markState = &mark->state;
-                    markState->flags &= 0xFFFE;
-                }
-            }
-            flare = state->flare;
-            if (flare != NULL) {
-                if ((kind == 2 || kind == 3) && visible) {
-                    flare->position = arg0->end;
-                    flare->state.flags |= 1;
-                } else {
-                    flare->state.flags &= ~1;
-                }
-            }
-            light = state->light;
-            if (light != NULL) {
-                light->data->x = arg0->end.x;
-                light->data->y = arg0->end.y;
-                light->data->z = arg0->end.z;
-                if (visible) {
-                    light->data->hidden = 0;
-                } else {
-                    light->data->hidden = 1;
-                }
-            }
-            if (state->beam != NULL) {
-                state->beam->position = arg0->start;
-                state->beam->unk_38 = state->beam->unk_A8 * state->scale;
-                state->beam->flags |= 1;
-                state->beam->unk_3C = state->beam->unk_AC * state->scale;
-            }
-            if (state->trail != NULL) {
-                state->trail->start = arg0->start;
-                state->trail->end = arg0->end;
-                state->trail->flags |= 1;
-                state->trail->unk_58 &= ~4;
-            }
-        } else {
-            state->flags &= 0xFFFE;
-            if (state->mark != NULL) {
-                state->mark->state.flags &= ~1;
-            }
-            if (state->light != NULL) {
-                state->light->data->hidden = 1;
-            }
-            if (state->beam != NULL) {
-                state->beam->flags &= ~1;
-            }
-            if (state->trail != NULL) {
-                state->trail->flags &= ~1;
-            }
-            if (state->flare != NULL) {
-                state->flare->state.flags &= ~1;
-            }
-        }
-    }
-    return result;
-}
-#endif /* CONKER_DEFERRED_CANDIDATE func_15101378 */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_12E540/func_15101378.s")
 void *func_10022EC0(void *, const void *, u32);
 f32 func_15047D60(f32);
 s32 func_15144B34(s32);
@@ -414,23 +140,117 @@ void func_15145548(Vec3f *, Vec3f *, Vec3f *, Vec3f *, f32 *);
 void func_151D5D60(void *, s16, s32, void **, u8 *);
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
+s32 func_150AC9C0(f32, f32, f32, f32, f32, f32, void *, s16 *, f32 *, f32 *, f32 *, f32 *, s32 *, void *, f32);
+void func_15143134(f32 *, f32 *, s32);
+extern u8 D_800C35EA;
+
+typedef struct Game12E540Hit {
+    s16 data[9];
+} Game12E540Hit;
 
 typedef struct Game12E540Target {
-    u8 unk_0[0x197];
+    u8 unk_0[0xB4];
+    f32 range;
+    Vec3f point;
+    u8 unk_C4[0xE8 - 0xC4];
+    Vec3f dir;
+    Game12E540Hit hit;
+    u8 unk_106[0x109 - 0x106];
+    u8 locked;
+    u8 unk_10A[0x197 - 0x10A];
     u8 unk_197;
 } Game12E540Target;
 
+typedef f32 Game12E540Matrix[4][4];
+
 typedef struct Game12E540Owner {
-    u8 unk_0[0x31C];
+    s32 active;
+    u8 unk_4[0x3B - 0x4];
+    u8 id;
+    u8 unk_3C[0x74 - 0x3C];
+    u8 flags;
+    u8 unk_75[0x1D4 - 0x75];
+    Game12E540Matrix *model;
+    u8 unk_1D8[0x31C - 0x1D8];
     Game12E540Target *unk_31C;
 } Game12E540Owner;
 
+typedef struct Game12E540LinkState {
+    u8 flags;
+    u8 unk_1;
+    Game12E540Hit hit;
+} Game12E540LinkState;
+
+typedef struct Game12E540Link {
+    u8 unk_0[0x34];
+    Vec3f position;
+    u8 unk_40[0x110 - 0x40];
+    Game12E540LinkState state;
+} Game12E540Link;
+
+typedef struct Game12E540TipState {
+    u8 unk_0[4];
+    u8 flags;
+} Game12E540TipState;
+
+typedef struct Game12E540Tip {
+    u8 unk_0[0x40];
+    Vec3f position;
+    u8 unk_4C[0xA8 - 0x4C];
+    Game12E540TipState state;
+} Game12E540Tip;
+
+typedef struct Game12E540Marker {
+    u8 unk_0[9];
+    u8 hidden;
+    u8 unk_A[0xE - 0xA];
+    s16 x;
+    s16 y;
+    s16 z;
+} Game12E540Marker;
+
+typedef struct Game12E540Sprite {
+    u8 unk_0[0x14];
+    Game12E540Marker *marker;
+} Game12E540Sprite;
+
+typedef struct Game12E540Glow {
+    u8 unk_0[0x38];
+    f32 scaleX;
+    f32 scaleY;
+    Vec3f position;
+    u8 unk_4C[0xA8 - 0x4C];
+    f32 baseX;
+    f32 baseY;
+    u8 unk_B0[0xD4 - 0xB0];
+    u8 flags;
+} Game12E540Glow;
+
+typedef struct Game12E540Trail {
+    u8 unk_0[0x34];
+    Vec3f start;
+    Vec3f end;
+    u8 unk_4C[0x58 - 0x4C];
+    s32 flags;
+    u8 unk_5C[0x174 - 0x5C];
+    u8 active;
+} Game12E540Trail;
+
 typedef struct Game12E540BeamState {
     Game12E540Owner *owner;
-    u8 unk_4[0x1E];
+    u8 id;
+    u8 unk_5[3];
+    Vec3f start;
+    Vec3f end;
+    u8 joint;
+    u8 unk_21;
     u8 unk_22;
     u8 flags;
-    u8 unk_24[0x14];
+    Game12E540Glow *glow;
+    Game12E540Link *link;
+    Game12E540Sprite *sprite;
+    Game12E540Trail *trail;
+    Game12E540Tip *tip;
     f32 width;
     u8 unk_3C[8];
     f32 maxLength;
@@ -450,6 +270,173 @@ typedef struct Game12E540Beam {
     Vtx_t *buffers[4];
     Game12E540BeamState state;
 } Game12E540Beam;
+
+s8 func_15101378(Game12E540Beam *arg0) {
+    s8 result;
+    Game12E540BeamState *state;
+    Game12E540Owner *owner;
+    u8 mode;
+    Game12E540Hit hitData;
+    Vec3f delta;
+    u8 valid;
+
+    result = 1;
+    owner = arg0->state.owner;
+    state = &arg0->state;
+    if (owner->active == 0 || owner->id != state->id) {
+        result = 0;
+    } else {
+        valid = 1;
+        if (owner->model != NULL && (D_800C35EA != 1 || (owner->flags & 0xF) != 0xF)) {
+            Game12E540Matrix *matrix = &owner->model[state->joint];
+
+            func_15143134(&state->start.x, &arg0->start.x, (s32)matrix);
+            if (state->flags & 2) {
+                mode = owner->unk_31C->locked;
+                if (mode != 0) {
+                    arg0->end = owner->unk_31C->point;
+                    state->maxLength = owner->unk_31C->range;
+                    hitData = owner->unk_31C->hit;
+                    delta.x = arg0->end.x - arg0->start.x;
+                    delta.y = arg0->end.y - arg0->start.y;
+                    delta.z = arg0->end.z - arg0->start.z;
+                } else {
+                    valid = 0;
+                    mode = 2;
+                    state->maxLength = 2000.0f;
+                    delta.x = owner->unk_31C->dir.x * 2000.0f;
+                    delta.y = owner->unk_31C->dir.y * 2000.0f;
+                    delta.z = owner->unk_31C->dir.z * 2000.0f;
+                    arg0->end.x = arg0->start.x + delta.x;
+                    arg0->end.y = arg0->start.y + delta.y;
+                    arg0->end.z = arg0->start.z + delta.z;
+                }
+            } else {
+                Vec3f end;
+                s32 surface;
+
+                func_15143134(&state->end.x, &end.x, (s32)matrix);
+                end.x -= arg0->start.x;
+                end.y -= arg0->start.y;
+                end.z -= arg0->start.z;
+                if (func_150AC9C0(arg0->start.x, arg0->start.y, arg0->start.z, end.x, end.y, end.z, &surface,
+                                  hitData.data, &arg0->end.x, &arg0->end.y, &arg0->end.z, NULL, NULL, NULL, 0.0f) != 0) {
+                    mode = 1;
+                    delta.x = arg0->end.x - arg0->start.x;
+                    delta.y = arg0->end.y - arg0->start.y;
+                    delta.z = arg0->end.z - arg0->start.z;
+                    state->maxLength = func_15143E64(&delta);
+                } else {
+                    mode = 0;
+                }
+            }
+        } else {
+            mode = 0;
+        }
+        if (mode != 0) {
+            state->flags |= 1;
+            if (state->link != NULL) {
+                Game12E540Link *link = state->link;
+                Game12E540LinkState *linkState = &link->state;
+                f32 length;
+
+                if (mode == 1 && valid) {
+                    length = state->maxLength;
+                    if (length > 40.0f) {
+                        f32 inv = 1.0f / length;
+                        // RULE-EXCEPTION: frame, the reference spills state at sp+0x5C below 19 untouched homes
+                        // (0x60-0xA8); offset fills three of them, without it the frame is 0xE0, not 0xF0 (score 688)
+                        Vec3f offset;
+
+                        offset.x = delta.x * inv * 20.0f;
+                        link->position.x = arg0->end.x - offset.x;
+                        offset.y = delta.y * inv * 20.0f;
+                        link->position.y = arg0->end.y - offset.y;
+                        offset.z = delta.z * inv * 20.0f;
+                        link->position.z = arg0->end.z - offset.z;
+                    } else {
+                        link->position = arg0->end;
+                    }
+                    linkState->hit = hitData;
+                    linkState->flags |= 1;
+                } else {
+                    linkState->flags &= ~1;
+                }
+            }
+            if (state->tip != NULL) {
+                Game12E540Tip *tip = state->tip;
+                Game12E540TipState *tipState = &tip->state;
+
+                if ((mode == 2 || mode == 3) && valid) {
+                    tip->position = arg0->end;
+                    tipState->flags |= 1;
+                } else {
+                    tipState->flags &= ~1;
+                }
+            }
+            if (state->sprite != NULL) {
+                Game12E540Sprite *sprite = state->sprite;
+
+                sprite->marker->x = arg0->end.x;
+                sprite->marker->y = arg0->end.y;
+                sprite->marker->z = arg0->end.z;
+                if (valid) {
+                    sprite->marker->hidden = 0;
+                } else {
+                    sprite->marker->hidden = 1;
+                }
+            }
+            if (state->glow != NULL) {
+                Game12E540Glow *glow = state->glow;
+
+                glow->position = arg0->start;
+                glow->scaleX = glow->baseX * state->width;
+                glow->scaleY = glow->baseY * state->width;
+                glow->flags |= 1;
+            }
+            if (state->trail != NULL) {
+                Game12E540Trail *trail = state->trail;
+
+                trail->start = arg0->start;
+                trail->end = arg0->end;
+                trail->flags &= ~4;
+                trail->active |= 1;
+            }
+        } else {
+            state->flags &= ~1;
+            // RULE-EXCEPTION: frame, linkState and tipState below fill two of the untouched homes at sp+0x60-0xA8;
+            // without both the frame is 0xE8, not 0xF0 (score 352)
+            if (state->link != NULL) {
+                Game12E540Link *link = state->link;
+                Game12E540LinkState *linkState = &link->state;
+
+                linkState->flags &= ~1;
+            }
+            if (state->sprite != NULL) {
+                Game12E540Sprite *sprite = state->sprite;
+
+                sprite->marker->hidden = 1;
+            }
+            if (state->glow != NULL) {
+                Game12E540Glow *glow = state->glow;
+
+                glow->flags &= ~1;
+            }
+            if (state->trail != NULL) {
+                Game12E540Trail *trail = state->trail;
+
+                trail->active &= ~1;
+            }
+            if (state->tip != NULL) {
+                Game12E540Tip *tip = state->tip;
+                Game12E540TipState *tipState = &tip->state;
+
+                tipState->flags &= ~1;
+            }
+        }
+    }
+    return result;
+}
 
 Vtx_t *func_151019C4(Game12E540Beam *arg0, s16 arg1) {
     s32 w;
