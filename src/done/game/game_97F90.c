@@ -2,16 +2,16 @@
 #include "game_functions.h"
 #include "globals.h"
 
+/*
+ * Reviewed source unit: src/game/game_97F90.c
+ * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_pointer_selected_segments_continued.md
+ */
+
 typedef struct Game97F90Release {
     s32 owner;              // an actor pointer
     Vec3f position;
     s32 index;
 } Game97F90Release;
-
-/*
- * Reviewed source unit: src/game/game_97F90.c
- * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_pointer_selected_segments_continued.md
- */
 
 void func_15137610(void *, void *, void *, s32, u8, s32);
 

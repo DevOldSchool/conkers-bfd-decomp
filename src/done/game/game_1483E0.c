@@ -2,17 +2,17 @@
 #include "game_functions.h"
 #include "globals.h"
 
+/*
+ * Reviewed source unit: src/game/game_1483E0.c
+ * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_dense_pointer_families.md
+ */
+
 typedef struct Func1511DBC4State {
     f32 unk0;
     f32 unk4;
     f32 unk8;
     f32 unkC;
 } Func1511DBC4State;
-
-/*
- * Reviewed source unit: src/game/game_1483E0.c
- * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_dense_pointer_families.md
- */
 
 f32 fabsf(f32);
 #pragma intrinsic(fabsf)

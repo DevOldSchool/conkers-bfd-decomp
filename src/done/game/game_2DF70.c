@@ -2,16 +2,16 @@
 #include "game_functions.h"
 #include "globals.h"
 
+/*
+ * Reviewed source unit: src/game/game_2DF70.c
+ * Boundary evidence: docs/evidence/boundaries/game/mapping/game_2DF70.md
+ */
+
 typedef struct Game2DF70SceneRecord {
     SceneHeader *header;
     s32 headerSize;
     u16 *lookupIds;
 } Game2DF70SceneRecord;
-
-/*
- * Reviewed source unit: src/game/game_2DF70.c
- * Boundary evidence: docs/evidence/boundaries/game/mapping/game_2DF70.md
- */
 
 /* A display list command read as two signed words: func_150028BC shifts them with sra. */
 typedef struct {

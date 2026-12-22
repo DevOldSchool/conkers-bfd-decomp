@@ -2,6 +2,11 @@
 #include "game_functions.h"
 #include "globals.h"
 
+/*
+ * Reviewed source unit: src/game/game_1CBE20.c
+ * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_structural_families_continued.md
+ */
+
 typedef struct Game1CBE20TrackEntry {
     f32 unk0;
     f32 unk4;
@@ -12,11 +17,6 @@ typedef struct Game1CBE20TrackEntry {
     f32 unk18;
     f32 unk1C;
 } Game1CBE20TrackEntry;
-
-/*
- * Reviewed source unit: src/game/game_1CBE20.c
- * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_structural_families_continued.md
- */
 
 void *func_1519E970(s16 arg0, s32 arg1, u8 arg2, s32 arg3, s32 arg4, u8 arg5, s32 arg6) {
     void *temp_v0;
