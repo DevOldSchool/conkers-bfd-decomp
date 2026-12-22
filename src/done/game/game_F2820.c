@@ -156,7 +156,7 @@ Gfx *func_150C56A4(Gfx *gdl, void *arg1, s16 arg2) {
     if (obj->field10 & 1) {
         flag = 1;
         vtx = obj->vtx[D_800BE9C0];
-        camera = (Vec3f *)&D_800DBFF0[arg2].unk2F8;
+        camera = &D_800DBFF0[arg2].position;
         gdl = func_15142B7C(gdl, 1, 0x600);
         gdl = (Gfx *)func_15142E24((s32)gdl, (s32)D_80090DE8, 0, 0, 0, 0, 0x36, 0, 0, &flag, 3);
         if (D_800DBFF0[arg2].unk5F0 & 1) {

@@ -229,7 +229,7 @@ Gfx *func_1515C6F4(Game1897A0Trail *arg0, Gfx *gdl, s16 viewport) {
         if (vertices != NULL) {
             settings = arg0->settings;
             changed = 1;
-            eye = (Vec3f *)&D_800DBFF0[viewport].unk2F8;
+            eye = &D_800DBFF0[viewport].position;
             points = arg0->points;
             func_151441A4(&red, &green, &blue, &alpha, settings->red, settings->green, settings->blue,
                           settings->intensity, settings->red2, settings->green2, settings->blue2,

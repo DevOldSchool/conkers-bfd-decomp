@@ -9,7 +9,7 @@
 
 f32 func_15047D60(f32);
 f32 func_15047C00(f32);
-extern void *D_800DBFF0;
+extern struct108 *D_800DBFF0;
 
 void func_150E41C0(void) {
     s32 x;
@@ -22,15 +22,15 @@ void func_150E41C0(void) {
     f32 cosine;
     f32 angle;
 
-    x = (s32)*(f32 *)((u8 *)D_800DBFF0 + 0x2F8);
-    y = (s32)*(f32 *)((u8 *)D_800DBFF0 + 0x2FC);
-    z = (s32)*(f32 *)((u8 *)D_800DBFF0 + 0x300);
-    angle = *(f32 *)((u8 *)D_800DBFF0 + 0x398);
+    x = (s32)D_800DBFF0->position.x;
+    y = (s32)D_800DBFF0->position.y;
+    z = (s32)D_800DBFF0->position.z;
+    angle = D_800DBFF0->unk398;
     trig = func_15047D60(angle);
     cosine = func_15047C00(angle);
     horizontal = 500.0f * trig;
     depth = -500.0f * cosine;
-    angle = *(f32 *)((u8 *)D_800DBFF0 + 0x3A0);
+    angle = D_800DBFF0->unk3A0;
     trig = func_15047D60(angle);
     cosine = func_15047C00(angle);
     x = (s32)((f32)x + (zero + (depth * trig)));

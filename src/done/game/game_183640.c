@@ -228,7 +228,7 @@ Game183640Gfx *func_151564F8(Game183640Gfx *gdl, void *arg1, s16 viewport) {
         func_10022EC0(beam->buffers[viewport], beam->vertexTemplate, 0x30);
         func_10022EC0(beam->buffers[viewport] + 0x30, beam->vertexTemplate, 0x30);
     }
-    eye = (Vec3f *)&D_800DBFF0[viewport].unk2F8;
+    eye = &D_800DBFF0[viewport].position;
     changed = 1;
     flags = beam->flags & 6;
     geometry = 0;

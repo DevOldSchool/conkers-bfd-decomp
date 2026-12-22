@@ -152,7 +152,7 @@ typedef struct Game1944C0UpdateEntry {
 
 f32 func_15047D60(f32);
 f32 func_15047C00(f32);
-extern void *D_800DBFF0;
+extern struct108 *D_800DBFF0;
 
 void func_15167310(void) {
     struct Game1944C0Node *node;
@@ -164,11 +164,11 @@ void func_15167310(void) {
         f32 angle;
 
         for (i = 0; i < D_80082FA0 + 1; i++) {
-            angle = *(f32 *)((u8 *)D_800DBFF0 + i * 0x9A0 + 0x3A0);
+            angle = D_800DBFF0[i].unk3A0;
             D_800DD1D8[i] = func_15047D60(angle);
             D_800DD1E8[i] = func_15047C00(angle);
         }
-        angle = *(f32 *)((u8 *)D_800DBFF0 + 0x3A0);
+        angle = D_800DBFF0->unk3A0;
         D_800DD1D0[0] = func_15047D60(angle);
         D_800DD1D0[1] = func_15047C00(angle);
     }
@@ -636,7 +636,7 @@ void func_15167E0C(Game1944C0MovingEffect *arg0) {
         func_1516972C(arg0);
     }
 }
-extern void *D_800DBFF0;
+extern struct108 *D_800DBFF0;
 void *func_1513F4E4(void *, u8, u8 *);
 void *func_15142B7C(void *, s32, s32);
 void *func_15142C10(void *, s32, s32, s32, s32, u8 *);
@@ -674,13 +674,6 @@ typedef struct Game1944C0DrawParams {
     u8 padA[3];
     u8 flags;
 } Game1944C0DrawParams;
-typedef struct Game1944C0View {
-    u8 pad000[0x380];
-    f32 yaw;
-    u8 pad384[4];
-    f32 pitch;
-    u8 pad38C[0x614];
-} Game1944C0View;
 void *func_15168118(void *gdl, Game1944C0MovingEffectR42 *arg1, s16 arg2) {
     u32 texture;
     Game1944C0DrawParams params;
@@ -696,7 +689,7 @@ void *func_15168118(void *gdl, Game1944C0MovingEffectR42 *arg1, s16 arg2) {
     s32 envBlue;
     s32 cycle;
     s32 base;
-    Game1944C0View *view;
+    f32 pitch;
 
     params.flags = 0;
     // RULE-EXCEPTION: compiler-deleted tests (maintainer ruling 2026-12-22, MATCH-PENDING): the ROM shows no test here, so
@@ -735,7 +728,7 @@ void *func_15168118(void *gdl, Game1944C0MovingEffectR42 *arg1, s16 arg2) {
     params.z = arg1->z;
     scale = arg1->scaleX;
     if (scale < 0) {
-        angle = fabsf(((Game1944C0View *)D_800DBFF0)[arg2].yaw + (arg1->unk18 & 0xFF) * 1.40625f);
+        angle = fabsf(D_800DBFF0[arg2].unk380 + (arg1->unk18 & 0xFF) * 1.40625f);
         while (angle >= 360.0f) {
             angle -= 360.0f;
         }
@@ -757,10 +750,10 @@ void *func_15168118(void *gdl, Game1944C0MovingEffectR42 *arg1, s16 arg2) {
         // (0x15168328 bgez $a0; 0x15168338 or $v0,$a0,$zero) and arg2 takes $a2 (0x151681E4); without it the score is 75
         s32 clamped = 0;
 
-        view = &((Game1944C0View *)D_800DBFF0)[arg2];
         base = arg1->scaleX;
         clamped = (base < 0) ? 0 : base;
-        scale = fabsf(view->pitch) * (clamped + scale) * 0.011111111f - scale;
+        pitch = fabsf(D_800DBFF0[arg2].unk388) * (clamped + scale);
+        scale = pitch * 0.011111111f - scale;
     }
     params.scaleY = scale;
     if (arg1->flags & 0x100) {

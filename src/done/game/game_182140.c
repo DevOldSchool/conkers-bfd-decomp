@@ -8,6 +8,7 @@
 #define F3DEX_GBI_2
 #endif
 #include <PR/mbi.h>
+#include "game_render_view.h"
 #include "globals.h"
 
 /*
@@ -89,16 +90,6 @@ typedef struct Game182140Sprite {
     u8 unk_68;
 } Game182140Sprite;
 
-typedef struct Game182140View {
-    u8 unk_00[0x14];
-    f32 scaleX;
-    f32 scaleY;
-    u8 unk_1C[0x18];
-    f32 offsetX;
-    f32 offsetY;
-    u8 unk_3C[0x144];
-} Game182140View;
-
 typedef struct Game182140Texture {
     u8 unk_00[6];
     u16 width;
@@ -117,7 +108,6 @@ Gfx *func_15142C10(Gfx *, s32, s32, s32, s32, u8 *);
 Gfx *func_15142CF0(Gfx *, s32, s32, s32, s32, s32, s32, u8 *);
 Gfx *func_15142FBC(Gfx *, s32, s32, u8 *);
 extern Game182140Texture D_80090B60[];
-extern Game182140View *D_800BE628;
 
 Gfx *func_15154D80(Gfx *gdl, Game182140Sprite *sprite, s16 player) {
     s32 dsdx;
@@ -140,7 +130,7 @@ Gfx *func_15154D80(Gfx *gdl, Game182140Sprite *sprite, s16 player) {
     s32 t;
     s16 red, green, blue, alpha;
     s16 red2, green2, blue2, alpha2;
-    Game182140View *view;
+    GameRenderView *view;
 
     sync = 1;
     view = &D_800BE628[D_80082FA4];
@@ -172,10 +162,10 @@ Gfx *func_15154D80(Gfx *gdl, Game182140Sprite *sprite, s16 player) {
     gdl = func_1513F4E4(gdl, sprite->unk_47, &sync);
     gdl = func_15142FBC(gdl, sprite->mode | D_800D2C9C | 0x2000 | 0xC00 | sprite->unk_48 | sprite->unk_4C,
                         D_800A4AC8[sprite->blend][0] | D_800A4AC8[sprite->blend][1], &sync);
-    x = view->offsetX + sprite->x * view->scaleX;
-    y = view->offsetY + sprite->y * view->scaleY;
-    width = sprite->halfWidth * view->scaleX;
-    height = sprite->halfHeight * view->scaleY;
+    x = view->center_x + sprite->x * view->unk_14;
+    y = view->center_y + sprite->y * view->unk_18;
+    width = sprite->halfWidth * view->unk_14;
+    height = sprite->halfHeight * view->unk_18;
     xl = (x - width) * 4.0f;
     yl = (y - height) * 4.0f;
     xh = (x + width) * 4.0f;

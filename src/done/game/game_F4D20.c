@@ -80,9 +80,9 @@ void func_150C79BC(s32 arg0) {
     s32 yaw;
     u8 angle;
 
-    x = (s32)D_800DBFF0[arg0].unk2F8 + 0x972;
-    dy = (s32)D_800DBFF0[arg0].unk2FC - 0x9C4;
-    z = (s32)D_800DBFF0[arg0].unk300 - 0x6EF;
+    x = (s32)D_800DBFF0[arg0].position.x + 0x972;
+    dy = (s32)D_800DBFF0[arg0].position.y - 0x9C4;
+    z = (s32)D_800DBFF0[arg0].position.z - 0x6EF;
     if (dy >= -0xC7 && x * x + z * z < 0x15F900) {
         if (D_800887F4 == 0) {
             func_1000D96C(0x5F, 0xF, 6);
@@ -95,7 +95,7 @@ void func_150C79BC(s32 arg0) {
         D_800887F4 = 0;
     }
     // RULE-EXCEPTION: reuse, dy holds the height above 0x62F after 0x150C7A78 (addiu $v1,$a1,-0x62F shares dy's $v1); a separate local scores 53 (45 block-scoped)
-    dy = (s32)D_800DBFF0[arg0].unk2FC - 0x62F;
+    dy = (s32)D_800DBFF0[arg0].position.y - 0x62F;
     if (dy < 0 && x * x + z * z < 0xC5C10 && (func_150ADA20() & 0xFFFF) < 0x2000) {
         distance = func_150ADA20() % 900U;
         angle = func_150ADA20();

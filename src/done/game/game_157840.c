@@ -143,7 +143,7 @@ void func_1512A390(Game1512A390Camera *arg0) {
     if (!(arg0->unk_84 & 0x10)) {
         if (arg0->unk_3D0->unk_102 == 0 && D_800C3671 == 0 && arg0->unk_92C == 0 &&
             arg0->unk_3D0->unk_17C < arg0->unk_35C) {
-            func_15128774((struct CameraCameraTargetState *)arg0, (struct127 *)arg0->unk_3D0);
+            func_15128774((struct108 *)arg0, (struct127 *)arg0->unk_3D0);
         }
     }
     if (arg0->unk_35C == -10000.0f) {

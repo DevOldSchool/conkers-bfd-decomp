@@ -608,7 +608,7 @@ typedef struct GameF5D80Sprite {
 
 void func_1504715C(Game71820Hit *, void *);
 s32 func_15046C80(Vec3f *, u16, f32, Game71820Hit *);
-void func_1512D748(void *, s32, s32);
+void func_1512D748(struct108 *, s32, s32);
 void func_15193CA0(void *, u8, u8, s32);
 void *func_1513C5B0(void *, void *, u8, u8, f32, f32, f32, f32, f32, u8, u8, s32, u8, s32);
 void func_150CA930(void *);

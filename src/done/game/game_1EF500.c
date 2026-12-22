@@ -255,14 +255,6 @@ typedef struct {
 } Game1C2734Owner;
 
 typedef struct {
-    u8 pad00[0x2F8];
-    Vec3f position;
-    u8 pad304[0x7C];
-    f32 rotation;
-    u8 pad384[0x61C];
-} Game1C2734Listener;
-
-typedef struct {
     u16 sound, range;
 } Game1C2734Sound;
 
@@ -278,12 +270,12 @@ s32 func_10010F30(s32, u16, u8, s16, s32);
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
 extern Game1C2734Sound D_8008FBE8[];
-extern Game1C2734Listener *D_800DBFF0;
+extern struct108 *D_800DBFF0;
 
 s8 func_151C2734(Game1C2734Owner *arg0) {
     s8 success;
     Game1C2734State *state;
-    Game1C2734Listener *selected;
+    struct108 *selected;
     s32 sound;
     u32 random;
     s32 index;
@@ -338,7 +330,7 @@ s8 func_151C2734(Game1C2734Owner *arg0) {
         if (selected != NULL) {
             pan = 0x40;
             func_1000A420(arg0->position.x - selected->position.x, arg0->position.y - selected->position.y,
-                          arg0->position.z - selected->position.z, selected->rotation,
+                          arg0->position.z - selected->position.z, selected->unk380,
                           arg0->position.x - selected->position.x, arg0->position.y - selected->position.y,
                           arg0->position.z - selected->position.z, 10000, 9999, &pan, &attenuation, NULL);
             if (sound != 0) {
@@ -352,7 +344,7 @@ s8 func_151C2734(Game1C2734Owner *arg0) {
     return success;
 }
 void *func_10022EC0(void *, const void *, u32);
-s32 func_15144B34(s32);
+Vec3f *func_15144B34(s32);
 void func_151D5D60(void *, s16, s32, void **, u8 *);
 
 typedef struct {
@@ -405,7 +397,7 @@ void *func_151C2AD0(Game1C2AD0Strip *arg0, s16 arg1) {
         return NULL;
     }
     motion = &arg0->motion;
-    camera = (Vec3f *)func_15144B34(arg1);
+    camera = func_15144B34(arg1);
     start = arg0->position;
     end.x = arg0->position.x - motion->displacement.x;
     end.y = arg0->position.y - motion->displacement.y;

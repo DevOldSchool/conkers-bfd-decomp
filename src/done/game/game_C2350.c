@@ -3,6 +3,7 @@
 #define F3DEX_GBI_2
 #endif
 #include <PR/mbi.h>
+#include "game_render_view.h"
 #include "globals.h"
 
 /*
@@ -12,14 +13,13 @@
 
 void func_150A7A48(void *, void *, void *);
 void func_151EFEB8(void *, s32);
-extern s32 D_800BE628;
 
 void func_15094EA0(s32 arg0) {
     u8 sp58[0x40];
     u8 sp18[0x40];
 
     func_151EFEB8(sp58, (s32)(D_800DC2A0[D_800BE9C0] + (arg0 << 6)));
-    func_151EFEB8(sp18, (s32)((u8 *)D_800BE628 + (arg0 * 0x180) + (D_800BE9C0 << 6) + 0x100));
+    func_151EFEB8(sp18, (s32)&D_800BE628[arg0].matrices[D_800BE9C0]);
     func_150A7A48(sp58, sp18, D_800D2CA8 + arg0 * 0x40);
 }
 
@@ -177,7 +177,6 @@ void func_150A7A00(void *, f32, f32, f32, f32 *, f32 *, f32 *, f32 *);
 
 s32 func_1509563C(f32 arg0, f32 arg1, f32 arg2, f32 *arg3, f32 *arg4,
                   f32 *arg5, f32 *arg6, f32 arg7) {
-    u8 *temp_v1;
     f32 x;
     f32 y;
 
@@ -190,28 +189,16 @@ s32 func_1509563C(f32 arg0, f32 arg1, f32 arg2, f32 *arg3, f32 *arg4,
     arg0 = 1.0f / arg1;
     x = *arg3;
     y = *arg4;
-    temp_v1 = (u8 *)((u32)D_800BE628 + (u32)D_80082FA4 * 0x180U);
-    x = (*(f32 *)(temp_v1 + 0xC) + 5.0f) * x * arg0;
-    y = (*(f32 *)(temp_v1 + 0x10) + 5.0f) * y * arg0;
-    x += *(f32 *)(temp_v1 + 0x34);
-    y = *(f32 *)(temp_v1 + 0x38) - y;
+    x = (D_800BE628[D_80082FA4].field0C + 5.0f) * x * arg0;
+    y = (D_800BE628[D_80082FA4].field10 + 5.0f) * y * arg0;
+    x += D_800BE628[D_80082FA4].center_x;
+    y = D_800BE628[D_80082FA4].center_y - y;
     *arg3 = x;
     *arg4 = y;
     return 1;
 }
 s32 func_1509563C(f32, f32, f32, f32 *, f32 *, f32 *, f32 *, f32);
 s32 func_15095A90(s32, void *, f32, f32, f32, s32, s32, s32, s32);
-
-typedef struct GameC2350Viewport {
-    s16 scale[4];
-    s16 translate[4];
-} GameC2350Viewport;
-
-typedef struct GameC2350Record {
-    u8 pad0[0x40];
-    GameC2350Viewport viewports[12];
-    u8 matrices[2][0x40];
-} GameC2350Record;
 
 GameC2350Command *func_15095760(GameC2350Command *arg0, s16 *input) {
     f32 sp44;
@@ -224,7 +211,7 @@ GameC2350Command *func_15095760(GameC2350Command *arg0, s16 *input) {
         return arg0;
     }
     { GameC2350Command *command = arg0++; command->w0 = 0xE7000000; command->w1 = 0; }
-    { GameC2350Command *command = arg0++; command->w0 = _SHIFTL(0xEE, 24, 8); command->w1 = _SHIFTL((s32)((sp3C / sp38 * ((GameC2350Record *)D_800BE628)[D_80082FA4].viewports[D_800BE9C0].scale[2] + ((GameC2350Record *)D_800BE628)[D_80082FA4].viewports[D_800BE9C0].translate[2]) * 32.0f), 16, 16) | _SHIFTL(0, 0, 16); }
+    { GameC2350Command *command = arg0++; command->w0 = _SHIFTL(0xEE, 24, 8); command->w1 = _SHIFTL((s32)((sp3C / sp38 * D_800BE628[D_80082FA4].viewports[D_800BE9C0].vp.vscale[2] + D_800BE628[D_80082FA4].viewports[D_800BE9C0].vp.vtrans[2]) * 32.0f), 16, 16) | _SHIFTL(0, 0, 16); }
     return (GameC2350Command *)func_15095A90((s32)arg0, input, sp44, sp40, sp38, 1, 0, 0, 0);
 }
 s32 func_1509563C(f32, f32, f32, f32 *, f32 *, f32 *, f32 *, f32); /* extern */
@@ -261,7 +248,6 @@ s32 func_15095A90(s32 arg0, void *arg1, f32 arg2, f32 arg3, f32 arg4, s32 arg5, 
     }
     return arg0;
 }
-extern s32 D_800BE628;
 
 void func_15095B08(void *arg0, f32 arg1, f32 arg2, f32 arg3, s32 arg4, s32 *arg5) {
     f32 scaleX;
@@ -269,7 +255,6 @@ void func_15095B08(void *arg0, f32 arg1, f32 arg2, f32 arg3, s32 arg4, s32 *arg5
     f32 inv;
     f32 w;
     f32 h;
-    u8 *vp;
     GameC2350Output *tex;
 
     *arg5 = 0;
@@ -282,13 +267,11 @@ void func_15095B08(void *arg0, f32 arg1, f32 arg2, f32 arg3, s32 arg4, s32 *arg5
     scaleX *= D_800380A0;
     scaleY *= D_800380A4;
     if (arg4 != 0) {
-        vp = (u8 *)D_800BE628 + (D_80082FA4 * 0x180);
-        scaleX *= *(f32 *)(vp + 0x1C);
-        scaleY *= *(f32 *)(vp + 0x20);
+        scaleX *= D_800BE628[D_80082FA4].unk_1C;
+        scaleY *= D_800BE628[D_80082FA4].unk_20;
     } else {
-        vp = (u8 *)D_800BE628 + (D_80082FA4 * 0x180);
-        scaleX *= *(f32 *)(vp + 0x14);
-        scaleY *= *(f32 *)(vp + 0x18);
+        scaleX *= D_800BE628[D_80082FA4].unk_14;
+        scaleY *= D_800BE628[D_80082FA4].unk_18;
     }
     tex = *(GameC2350Output **)((u8 *)arg0 + 0x10);
     inv = 1.0f / arg3;
@@ -296,7 +279,7 @@ void func_15095B08(void *arg0, f32 arg1, f32 arg2, f32 arg3, s32 arg4, s32 *arg5
     h = (u32)tex->field_6 * scaleY * inv;
     arg1 -= w * 0.5f;
     arg2 -= h * 0.5f;
-    if (*(f32 *)(vp + 0x2C) <= arg1 + w && arg1 < *(f32 *)(vp + 0x30) && *(f32 *)(vp + 0x24) <= arg2 + h && arg2 < *(f32 *)(vp + 0x28)) {
+    if (D_800BE628[D_80082FA4].left <= arg1 + w && arg1 < D_800BE628[D_80082FA4].right && D_800BE628[D_80082FA4].top <= arg2 + h && arg2 < D_800BE628[D_80082FA4].bottom) {
         *arg5 = 1;
     }
     D_800D2C70 = scaleX;

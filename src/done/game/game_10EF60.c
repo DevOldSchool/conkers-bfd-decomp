@@ -406,9 +406,9 @@ Gfx *func_150E28DC(Gfx *arg0, Game10EF60Effect *arg1, s16 arg2) {
         points[1].x = arg1->x + arg1->rate * arg1->dx;
         points[1].y = arg1->y + arg1->rate * arg1->dy;
         points[1].z = arg1->z + arg1->rate * arg1->dz;
-        camera[0] = D_800DBFF0[arg2].unk2F8;
-        camera[1] = D_800DBFF0[arg2].unk2FC;
-        camera[2] = D_800DBFF0[arg2].unk300;
+        camera[0] = D_800DBFF0[arg2].position.x;
+        camera[1] = D_800DBFF0[arg2].position.y;
+        camera[2] = D_800DBFF0[arg2].position.z;
         range = arg1->range;
         for (i = 0; i < 2; i++) {
             distances[i] = (points[i].x - camera[0]) * (points[i].x - camera[0]) + (points[i].y - camera[1]) * (points[i].y - camera[1]) + (points[i].z - camera[2]) * (points[i].z - camera[2]);

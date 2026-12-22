@@ -7,42 +7,23 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_parser_actor_state_groups.md
  */
 
-extern u8 D_800DC2C0[];
+extern CameraShake D_800DC2C0[];
 
-void func_1512D6F0(void *arg0) {
-    void *temp_v0;
+void func_1512D6F0(struct108 *arg0) {
+    CameraShake *temp_v0;
 
-    temp_v0 = D_800DC2C0 + (*(u8 *)((u8 *)arg0 + 0x23D) * 0x68);
-    *(s32 *)((u8 *)temp_v0 + 0x50) = 5;
-    *(f32 *)((u8 *)temp_v0 + 0x54) = 0.0f;
-    *(f32 *)((u8 *)temp_v0 + 0x58) = 0.0f;
-    *(f32 *)((u8 *)temp_v0 + 0x5C) = 0.0f;
-    *(f32 *)((u8 *)temp_v0 + 0x60) = 0.0f;
-    *(f32 *)((u8 *)temp_v0 + 0x2C) = 0.0f;
-    *(f32 *)((u8 *)temp_v0 + 0x28) = -1.0f;
+    temp_v0 = &D_800DC2C0[arg0->unk23D];
+    temp_v0->state = 5;
+    temp_v0->offset.x = 0.0f;
+    temp_v0->offset.y = 0.0f;
+    temp_v0->offset.z = 0.0f;
+    temp_v0->roll = 0.0f;
+    temp_v0->amplitude = 0.0f;
+    temp_v0->elapsed = -1.0f;
 }
-typedef struct Game15ABA0Envelope {
-    f32 frequency0;
-    f32 frequency1;
-    f32 frequency2;
-    f32 frequency3;
-    f32 rise_time;
-    f32 fall_time;
-    f32 hold_time;
-    f32 release_time;
-    f32 peak_level;
-    f32 sustain_level;
-    f32 elapsed;
-    f32 amplitude;
-    f32 threshold[4];
-    f32 rate[4];
-    s32 state;
-    f32 output[4];
-    s32 mode;
-} Game15ABA0Envelope;
 
-void func_1512D748(void *view, s32 preset_index, s32 mode) {
-    Game15ABA0Envelope *envelope;
+void func_1512D748(struct108 *view, s32 preset_index, s32 mode) {
+    CameraShake *envelope;
     u8 *preset;
     f32 sustain;
     f32 rise;
@@ -53,9 +34,8 @@ void func_1512D748(void *view, s32 preset_index, s32 mode) {
     f32 sustain_end;
     f32 release_end;
 
-    envelope = (Game15ABA0Envelope *)(D_800DC2C0 +
-        (*(u8 *)((u8 *)view + 0x23D) * 0x68));
-    if (*(u8 *)((u8 *)*(void **)((u8 *)view + 0x3D4) + 0x120) == 0) {
+    envelope = &D_800DC2C0[view->unk23D];
+    if (view->unk3D4->unk120 == 0) {
         preset = D_800895D0 + preset_index * 10;
         envelope->frequency0 = (f32)(u32)preset[0];
         envelope->frequency1 = (f32)(u32)preset[1];
@@ -93,18 +73,11 @@ void func_1512D748(void *view, s32 preset_index, s32 mode) {
 /* Call context: func_1512D6F0: unique active declaration in the allowed source */
 f32 func_15047D60(f32);
 
-typedef struct Game15ABA0View {
-    u8 unk_0[0x84];
-    s32 unk_84;
-    u8 unk_88[0x1B5];
-    u8 unk_23D;
-} Game15ABA0View;
-
-void func_1512D980(void *view) {
-    Game15ABA0Envelope *envelope;
+void func_1512D980(struct108 *view) {
+    CameraShake *envelope;
     f32 sign;
 
-    envelope = (Game15ABA0Envelope *)(D_800DC2C0 + ((Game15ABA0View *)view)->unk_23D * 0x68);
+    envelope = &D_800DC2C0[view->unk23D];
     if (func_150ADA20() & 1) {
         sign = 1.0f;
     } else {
@@ -116,15 +89,15 @@ void func_1512D980(void *view) {
     if (envelope->state == 5) {
         return;
     }
-    if (((Game15ABA0View *)view)->unk_84 & 0x80000) {
+    if (view->unk84 & 0x80000) {
         return;
     }
-    envelope->output[0] = func_15047D60(envelope->elapsed * 0.033333335f * envelope->frequency0 * 360.0f * 0.017453292f) * (sign * envelope->amplitude);
+    envelope->offset.x = func_15047D60(envelope->elapsed * 0.033333335f * envelope->frequency0 * 360.0f * 0.017453292f) * (sign * envelope->amplitude);
     // RULE-EXCEPTION: reuse, sign holds 1.0f for the second wave (0x1512DAB4 lui at,0x3F80; 0x1512DAC8 mul.s $f10,$f6,$f8); a literal 1.0f * amplitude is folded away and scores 885
     sign = 1.0f;
-    envelope->output[1] = func_15047D60(envelope->elapsed * 0.033333335f * envelope->frequency1 * 360.0f * 0.017453292f) * (sign * envelope->amplitude);
-    envelope->output[2] = func_15047D60(envelope->elapsed * 0.033333335f * envelope->frequency2 * 360.0f * 0.017453292f) * (-1.0f * envelope->amplitude);
-    envelope->output[3] = func_15047D60(envelope->elapsed * 0.033333335f * envelope->frequency3 * 360.0f * 0.017453292f) * (-1.0f * envelope->amplitude);
+    envelope->offset.y = func_15047D60(envelope->elapsed * 0.033333335f * envelope->frequency1 * 360.0f * 0.017453292f) * (sign * envelope->amplitude);
+    envelope->offset.z = func_15047D60(envelope->elapsed * 0.033333335f * envelope->frequency2 * 360.0f * 0.017453292f) * (-1.0f * envelope->amplitude);
+    envelope->roll = func_15047D60(envelope->elapsed * 0.033333335f * envelope->frequency3 * 360.0f * 0.017453292f) * (-1.0f * envelope->amplitude);
     if (envelope->elapsed <= envelope->threshold[3] && envelope->amplitude >= 0.0f) {
         if (envelope->elapsed <= envelope->threshold[0]) {
             if (envelope->state == 0 && envelope->mode != 0) {

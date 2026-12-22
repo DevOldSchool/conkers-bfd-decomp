@@ -554,20 +554,17 @@ s32 func_1510FE30(Game13BB20Node *);
 void func_150A6760(s32);
 void func_150F33F8(s32);
 extern Game13BB20Node *D_800DBDC8;
-extern u8 *D_800DBFF0;
+extern struct108 *D_800DBFF0;
 
 void func_1510FC34(s32 arg0) {
     Game13BB20Node *node;
-    u8 *state;
     s32 x;
     s32 z;
     s32 index;
 
     D_800DBDC0 = arg0;
-    x = arg0 * 0x9A0;
-    state = D_800DBFF0 + x;
-    x = (s32)*(f32 *)(state + 0x2F8);
-    z = (s32)*(f32 *)(state + 0x300);
+    x = (s32)D_800DBFF0[arg0].position.x;
+    z = (s32)D_800DBFF0[arg0].position.z;
     D_800DBDCC = (f32)x;
     D_800DBDD0 = (f32)z;
     node = func_1510FD20(x, z);

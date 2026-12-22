@@ -334,7 +334,7 @@ SightBeamEffect *func_151C756C(f32 *start, s16 *triangle0, f32 *end, s16 *triang
 void *func_10022EC0(void *, const void *, u32);
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
-s32 func_15144B34(s32);
+Vec3f *func_15144B34(s32);
 void func_15145548(void *, void *, void *, void *, f32 *);
 void func_151D5D60(void *, s16, s32, void **, u8 *);
 
@@ -390,7 +390,7 @@ void *func_151C7E98(void *arg0, s16 arg1) {
     } else {
         return NULL;
     }
-    camera = (Vec3f *)func_15144B34(arg1);
+    camera = func_15144B34(arg1);
     delta.x = *(f32 *)((u8 *)arg0 + 0x40) - *(f32 *)((u8 *)arg0 + 0x34);
     delta.y = *(f32 *)((u8 *)arg0 + 0x44) - *(f32 *)((u8 *)arg0 + 0x38);
     delta.z = *(f32 *)((u8 *)arg0 + 0x48) - *(f32 *)((u8 *)arg0 + 0x3C);

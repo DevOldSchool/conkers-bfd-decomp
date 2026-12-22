@@ -36,7 +36,7 @@ typedef struct Game174BF0Actor {
 } Game174BF0Actor;
 u16 func_10010E78(s32, s32, u16, s32, s32, s32, s32, s32, s32, s32, s32);
 s32 func_1510F8D8(s32, s32, s32, s32 *);
-extern u8 *D_800DBFF0;
+extern struct108 *D_800DBFF0;
 
 void func_15174BF0(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, f32 arg6, f32 arg7, s32 arg8) {
     f32 height;
@@ -53,9 +53,9 @@ void func_15174BF0(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, f
     s16 *(*surface)[3];
 
     height = (f32)arg3;
-    delta[0] = (f32)arg2 - *(f32 *)(D_800DBFF0 + 0x2f8 + arg5 * 0x9A0);
-    delta[1] = height - *(f32 *)(D_800DBFF0 + 0x2fc + arg5 * 0x9A0);
-    delta[2] = (f32)arg4 - *(f32 *)(D_800DBFF0 + 0x300 + arg5 * 0x9A0);
+    delta[0] = (f32)arg2 - D_800DBFF0[arg5].position.x;
+    delta[1] = height - D_800DBFF0[arg5].position.y;
+    delta[2] = (f32)arg4 - D_800DBFF0[arg5].position.z;
     baseAngle = (s32)func_15048FC8(delta);
     index = 0;
     if (arg0 > 0) {
@@ -212,9 +212,9 @@ void func_15175390(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s
 
     if (!(arg9 & 0x40) || arg7 > 0) {
         if (arg9 & 0x10000) {
-            delta[0] = (f32)arg2 - *(f32 *)((u8 *)D_800DBFF0 + arg6 * 0x9A0 + 0x2F8);
-            delta[1] = (f32)arg3 - *(f32 *)((u8 *)D_800DBFF0 + arg6 * 0x9A0 + 0x2FC);
-            delta[2] = (f32)arg4 - *(f32 *)((u8 *)D_800DBFF0 + arg6 * 0x9A0 + 0x300);
+            delta[0] = (f32)arg2 - D_800DBFF0[arg6].position.x;
+            delta[1] = (f32)arg3 - D_800DBFF0[arg6].position.y;
+            delta[2] = (f32)arg4 - D_800DBFF0[arg6].position.z;
             baseAngle = (s32)func_15048FC8(delta);
         }
         for (index = 0; index < arg0; index++) {

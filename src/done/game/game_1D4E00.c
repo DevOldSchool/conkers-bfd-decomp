@@ -142,7 +142,7 @@ void func_151A7A90(void *arg0) {
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
 s32 func_15142E24(s32, s32, s32, s32, s32, s32, s32, u8, s32, u8 *, s32);
-s32 func_15144B34(s32);
+Vec3f *func_15144B34(s32);
 void func_15145548(void *, void *, void *, void *, f32 *);
 void func_151D5D60(void *, s16, s32, void **, u8 *);
 Gfx *func_1513F4E4(Gfx *, u8, u8 *);

@@ -4,6 +4,7 @@
 #endif
 #include "game_functions.h"
 #include <PR/gbi.h>
+#include "game_render_view.h"
 #include "globals.h"
 
 /*
@@ -22,13 +23,12 @@ struct Game13D350Command *func_151106A8(struct Game13D350Command *);
 struct Game13D350Command *func_15110544(struct Game13D350Command *, s32, s32, s32, s32, s32, s32, u8);
 s32 func_151108C4(f32, f32, f32, f32, f32);
 void *func_1501A490(void *, s16, s32, s32, s32, s32);
-extern void *D_800DBFF0;
-extern struct Game13D350Record *D_800BE628;
+extern struct108 *D_800DBFF0;
 extern SceneHeader *D_800B0DF0;
 extern Game13D350ViewDraw D_800891D8[];
 
 Game13D350ViewWord *func_1510FEA0(Game13D350ViewWord *arg0, s32 arg1) {
-    u8 *record;
+    s32 left;
     f32 pitch;
     f32 yaw;
     f32 roll;
@@ -70,36 +70,36 @@ Game13D350ViewWord *func_1510FEA0(Game13D350ViewWord *arg0, s32 arg1) {
     if (D_800C35EA[0] == 1 && D_800C3681 != 0) {
         return arg0;
     }
-    pitch = 360.0f - (*(f32 *)((u8 *)D_800DBFF0 + D_80082FA4 * 0x9A0 + 0x388) + D_800DCDE0[D_80082FA4][1].x);
+    pitch = 360.0f - (D_800DBFF0[D_80082FA4].unk388 + D_800DCDE0[D_80082FA4][1].x);
     while (pitch < -180.0f) {
         pitch += 360.0f;
     }
     while (pitch >= 180.0f) {
         pitch -= 360.0f;
     }
-    yaw = 360.0f - (*(f32 *)((u8 *)D_800DBFF0 + D_80082FA4 * 0x9A0 + 0x380) + D_800DCDE0[D_80082FA4][1].y);
+    yaw = 360.0f - (D_800DBFF0[D_80082FA4].unk380 + D_800DCDE0[D_80082FA4][1].y);
     while (yaw < 0.0f) {
         yaw += 360.0f;
     }
     while (yaw >= 360.0f) {
         yaw -= 360.0f;
     }
-    roll = *(f32 *)((u8 *)D_800DBFF0 + D_80082FA4 * 0x9A0 + 0x5EC) + D_800DCDE0[D_80082FA4][1].z;
+    roll = D_800DBFF0[D_80082FA4].unk_5EC + D_800DCDE0[D_80082FA4][1].z;
     while (roll < -180.0f) {
         roll += 360.0f;
     }
     while (roll >= 180.0f) {
         roll -= 360.0f;
     }
-    x = *(f32 *)((u8 *)D_800DBFF0 + D_80082FA4 * 0x9A0 + 0x2F8);
-    y = *(f32 *)((u8 *)D_800DBFF0 + D_80082FA4 * 0x9A0 + 0x2FC);
-    z = *(f32 *)((u8 *)D_800DBFF0 + D_80082FA4 * 0x9A0 + 0x300);
+    x = D_800DBFF0[D_80082FA4].position.x;
+    y = D_800DBFF0[D_80082FA4].position.y;
+    z = D_800DBFF0[D_80082FA4].position.z;
     if (D_800C3682 != 0) {
-        record = (u8 *)D_800BE628 + D_80082FA4 * 0x180;
+        left = (s32)D_800BE628[D_80082FA4].left;
         return (Game13D350ViewWord *)func_15110544((struct Game13D350Command *)arg0,
-                                                   (s32)*(f32 *)(record + 0x2C), (s32)*(f32 *)(record + 0x24),
-                                                   (s32)(*(f32 *)(record + 0x30) - 1.0f),
-                                                   (s32)*(f32 *)(record + 0x28), 0x16, 0x1C, 0x1B);
+                                                   left, (s32)D_800BE628[D_80082FA4].top,
+                                                   (s32)(D_800BE628[D_80082FA4].right - 1.0f),
+                                                   (s32)D_800BE628[D_80082FA4].bottom, 0x16, 0x1C, 0x1B);
     }
     visible = func_151108C4(x, y, z, pitch, yaw);
     if (visible != 0) {
@@ -121,23 +121,11 @@ void func_151102CC(void *arg0, f32 arg1, f32 arg2, f32 arg3) {
     func_150A8050(sp28, 0.0f, 0.0f, arg3);
     func_150A7A48(arg0, sp28, arg0);
 }
-typedef struct Game13D350Record {
-    u8 pad0[0x24];
-    f32 unk_24;
-    f32 unk_28;
-    f32 unk_2C;
-    f32 unk_30;
-    u8 unk_34[0x84];
-    u16 unk_B8;
-    u8 unk_BA[2];
-    u8 payload[0xC4];
-} Game13D350Record;
 
-extern Game13D350Record *D_800BE628;
 
 void func_15110360(s32 arg0, void *arg1, f32 arg2, f32 arg3, f32 arg4) {
     func_151102CC(arg1, arg2, arg3, arg4);
-    func_150A7A48(arg1, D_800BE628[arg0].payload, arg1);
+    func_150A7A48(arg1, D_800BE628[arg0].matrix, arg1);
 }
 void *func_1501A490(void *, s16, s32, s32, s32, s32);
 void *func_1501A6CC(void *, s32, s32, s32, s32);
@@ -149,13 +137,12 @@ typedef struct Game13D350Command {
 Game13D350Command *func_15110544(Game13D350Command *, s32, s32, s32, s32, s32, s32, u8);
 
 Game13D350Command *func_151103C8(Game13D350Command *arg0, s32 arg1, s32 arg2, s32 arg3) {
-    Game13D350Record *record = (Game13D350Record *)((u8 *)D_800BE628 + D_80082FA4 * 0x180);
 
     arg0 = func_15110544(arg0,
-                         (s32)*(f32 *)((u8 *)record + 0x2C),
-                         (s32)*(f32 *)((u8 *)record + 0x24),
-                         (s32)(*(f32 *)((u8 *)record + 0x30) - 1.0f),
-                         (s32)*(f32 *)((u8 *)record + 0x28),
+                         (s32)D_800BE628[D_80082FA4].left,
+                         (s32)D_800BE628[D_80082FA4].top,
+                         (s32)(D_800BE628[D_80082FA4].right - 1.0f),
+                         (s32)D_800BE628[D_80082FA4].bottom,
                          D_800DBEA8[0], D_800DBEA8[1], D_800DBEA8[2]);
     if (D_80082FA0 != 0 && D_80082FA4 == 0) {
         { Game13D350Command *command = arg0++; command->w0 = 0xE7000000; command->w1 = 0; }
@@ -181,14 +168,14 @@ Game13D350Command *func_15110544(Game13D350Command *arg0, s32 arg1, s32 arg2, s3
     { Game13D350Command *command = arg0++; command->w0 = 0xF7000000; command->w1 = (GPACK_RGBA5551((u8)arg5, (u8)arg6, arg7, 1) << 16) | GPACK_RGBA5551((u8)arg5, (u8)arg6, arg7, 1); }
     return func_1501A6CC(arg0, arg1, arg2, arg3, arg4);
 }
-extern void *D_800DBFF0;
+extern struct108 *D_800DBFF0;
 
 s32 func_15110600(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     u8 *temp_v0;
 
     if ((D_800BE9F0 == 0x1B) || (D_800BE9F0 == 0x1E) ||
         ((D_800BE9F0 == 0x31) &&
-         (*(u8 *)((u8 *)*(void **)((u8 *)D_800DBFF0 + 0x3D4) + 0x78) == 3))) {
+         (D_800DBFF0->unk3D4->unk78 == 3))) {
         temp_v0 = D_800DBEA8;
         arg0 = (s32)func_15110544((void *)arg0, 2, 0, D_800BE620 - 2,
                                    D_800BE624, temp_v0[0], temp_v0[1], temp_v0[2]);
@@ -701,8 +688,8 @@ Game13D350Command *func_15111AF4(Game13D350Command *arg0, f32 arg1, f32 arg2, f3
         }
     } else if (D_800BE9F0 == 0x3C ||
                (D_800BE9F0 == 0x13 && D_800C35EA[0] == 1 && (D_800C35E8[0] == 2 || D_800C35E8[0] == 1))) {
-        arg0 = func_15110544(arg0, (s32)D_800BE628[D_80082FA4].unk_2C, (s32)D_800BE628[D_80082FA4].unk_24, (s32)(D_800BE628[D_80082FA4].unk_30 - 1.0f),
-                             (s32)D_800BE628[D_80082FA4].unk_28, 0, 0, 0);
+        arg0 = func_15110544(arg0, (s32)D_800BE628[D_80082FA4].left, (s32)D_800BE628[D_80082FA4].top, (s32)(D_800BE628[D_80082FA4].right - 1.0f),
+                             (s32)D_800BE628[D_80082FA4].bottom, 0, 0, 0);
     }
     color[0] = D_800B0DF0->color[0];
     color[1] = D_800B0DF0->color[1];
@@ -722,11 +709,11 @@ Game13D350Command *func_15111AF4(Game13D350Command *arg0, f32 arg1, f32 arg2, f3
     { Game13D350Command *command = arg0++; command->w0 = 0xF2000000; command->w1 = 0x010F407C; }
     { Game13D350Command *command = arg0++; command->w0 = 0xF5000100; command->w1 = 0x06000000; }
     func_151102CC(sp184, arg4, arg5, arg6);
-    func_150A7A48(sp184, D_800BE628[D_80082FA4].payload, sp144);
+    func_150A7A48(sp184, D_800BE628[D_80082FA4].matrix, sp144);
     func_150A7790(sp144, (s32)(D_800DBEB0 + ((D_80082FA4 * 2 + D_800BE9C0) << 6)));
     { Game13D350Command *command = arg0++; command->w0 = 0xDA380007; command->w1 = (u32)(D_800DBEB0 + ((D_80082FA4 * 2 + D_800BE9C0) << 6)); }
     { Game13D350Command *command = arg0++; command->w0 = 0xDA380003; command->w1 = (u32)&D_80089470; }
-    { Game13D350Command *command = arg0++; command->w0 = 0xDB0E0000; command->w1 = D_800BE628[D_80082FA4].unk_B8; }
+    { Game13D350Command *command = arg0++; command->w0 = 0xDB0E0000; command->w1 = D_800BE628[D_80082FA4].normalization; }
     textures = D_800891BC[D_800B0DF0->selection];
     vertexCount = 0;
     vertexBase = 0;

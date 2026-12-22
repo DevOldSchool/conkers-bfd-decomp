@@ -55,13 +55,10 @@ Game138B40Command *func_1510B7B4(Game138B40Command *arg0, s32 arg1) {
 }
 
 void func_1510B958(s32 arg0) {
-    GameRenderView *record;
-
-    record = (GameRenderView *)((u8 *)D_800BE628 + arg0 * 0x180);
-    D_800D35E0 = (((record->value_x / record->scale_x) - 1.0f) * -1.0f) + record->base_x;
-    D_800D35E4 = (((record->value_y / record->scale_y) - 1.0f) * -1.0f) + record->base_y;
+    D_800D35E0 = D_800BE628[arg0].base_x + (((D_800BE628[arg0].value_x / D_800BE628[arg0].scale_x) - 1.0f) * -1.0f);
+    D_800D35E4 = D_800BE628[arg0].base_y + (((D_800BE628[arg0].value_y / D_800BE628[arg0].scale_y) - 1.0f) * -1.0f);
 }
-extern u8 *D_800DBFF0;
+extern struct108 *D_800DBFF0;
 extern struct Game18A8F0Light *D_800D9E28[14];
 
 void func_1510CB10(s32);
@@ -76,15 +73,15 @@ void func_1510F800(s32);
 s32 func_1515D914(s32, s32, s32, s32, s32, s32, s32, s32, s32, void *, s32, s32, s32, s32);
 Gfx *func_150A5378(Gfx *, Gfx *, u8 *, s32, s32, s32);
 Gfx *func_150A50C0(Gfx *, Gfx *, u8 *, s32, s32, s32);
-Gfx *func_1512E5F0(Gfx *, u8 *);
+Gfx *func_1512E5F0(Gfx *, struct108 *);
 u32 *func_1515E544(u32 *, s32, u8, u8, s32);
 Gfx *func_151742EC(Gfx *, s32);
 
 Gfx *func_1510B9D0(Gfx *gdl, s16 arg1) {
-    u8 *player;
+    struct108 *player;
     s32 skip;
 
-    player = D_800DBFF0 + arg1 * 0x9A0;
+    player = &D_800DBFF0[arg1];
     D_800BEBA0 = 1;
     skip = 0;
     if (D_800C35EA[0] == 1 && D_800C3662 != 0) {
@@ -123,9 +120,9 @@ Gfx *func_1510B9D0(Gfx *gdl, s16 arg1) {
     if (D_800DCD7C == 0) {
         gDma2p(gdl++, G_MOVEMEM, &D_800D9BD0[arg1][D_800BE9C0], 48, G_MV_LIGHT, G_MVO_L2);
     }
-    gdl = (Gfx *)func_1515D914((s32)gdl, arg1, (s32)*(f32 *)(D_800DBFF0 + 0x2F8 + arg1 * 0x9A0),
-                               (s32)*(f32 *)(D_800DBFF0 + 0x2FC + arg1 * 0x9A0),
-                               (s32)*(f32 *)(D_800DBFF0 + 0x300 + arg1 * 0x9A0), 0, D_800D9E10[arg1], D_800D9E20,
+    gdl = (Gfx *)func_1515D914((s32)gdl, arg1, (s32)D_800DBFF0[arg1].position.x,
+                               (s32)D_800DBFF0[arg1].position.y,
+                               (s32)D_800DBFF0[arg1].position.z, 0, D_800D9E10[arg1], D_800D9E20,
                                (s32)&D_800D9BD0[arg1][D_800BE9C0], &D_800D9E21, 1, 0, 0x25, (s32)D_800D9E28);
     if (skip == 0) {
         if (D_800BE9F0 != 5) {
@@ -147,7 +144,7 @@ Gfx *func_1510B9D0(Gfx *gdl, s16 arg1) {
                         gSPDisplayList(gdl++, D_800B0E04);
                     }
                     D_800BEBA0 = 0;
-                    if (player[0x8B8] != 0 && (*(s32 *)(player + 0x84) & 8)) {
+                    if (player->unk_8B8 != 0 && (player->unk84 & 8)) {
                         gdl = func_1512E5F0(gdl, player);
                         gDPPipeSync(gdl++);
                     }

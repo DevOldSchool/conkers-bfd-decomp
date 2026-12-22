@@ -4,6 +4,7 @@
 #endif
 #include <PR/mbi.h>
 #include "game_functions.h"
+#include "game_render_view.h"
 #include "globals.h"
 
 /*
@@ -316,7 +317,7 @@ void func_1507D158(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     temp_v0 = (&D_800CC40F)[arg0 * 0x32C];
     func_1509BFB0(3, temp_v0 | 0x2000, arg1, arg2, arg3, arg4);
 }
-void func_150054C4(u8 *, u32, s16, s32);
+void func_150054C4(struct108 *, u32, s16, s32);
 void func_15060F28(u8 *, s32);
 void func_15085430(void *, s32, s32);
 void func_15085710(s16, s16, s32);
@@ -325,7 +326,7 @@ void func_15181DC8(s32);
 s32 func_15082A44(SpawnRecord *, s32, s32, s32, s32);
 void func_15088D58(struct127 *);
 extern SpawnRecord *D_800D20FC;
-extern u8 *D_800DBFF0;
+extern struct108 *D_800DBFF0;
 
 void func_1507D1D8(struct127 *arg0) {
     s32 value;
@@ -337,10 +338,10 @@ void func_1507D1D8(struct127 *arg0) {
     s32 choice;
     s32 slot;
 
-    saved = *(s16 *)((u8 *)arg0->unk31C + 0x1AA);
-    state = *(s8 *)((u8 *)arg0->unk31C + 0x1B0);
+    saved = arg0->unk31C->unk1AA;
+    state = arg0->unk31C->unk_1B0;
     actorState = arg0->unk_328;
-    mode = *(s8 *)((u8 *)arg0->unk31C + 0x1AF);
+    mode = arg0->unk31C->unk_1AF;
     if (D_800BE616 != 0) {
         player = arg0->unk31C->unk_11B;
     } else {
@@ -363,11 +364,11 @@ void func_1507D1D8(struct127 *arg0) {
     func_15060F28((u8 *)arg0, 0);
     D_800D18A8 = 1;
     func_15082A44(&D_800D20FC[slot], slot, 0, 0, 0);
-    *(s8 *)((u8 *)arg0->unk31C + 0x1B0) = state;
-    *(s8 *)((u8 *)arg0->unk31C + 0x1AF) = mode;
+    arg0->unk31C->unk_1B0 = state;
+    arg0->unk31C->unk_1AF = mode;
     arg0->unk_328 = actorState;
     if (D_80082FA0 >= slot) {
-        func_150054C4(slot * 0x9A0 + D_800DBFF0, slot, D_800BE9F2, (s8)player);
+        func_150054C4(&D_800DBFF0[slot], slot, D_800BE9F2, (s8)player);
         func_15181DC8(slot);
         func_1517EE40(0, 0, 0, 0, 1, slot);
         func_1517EE40(0, 0, 0, 0x1E, 0, slot);
@@ -617,12 +618,10 @@ typedef struct { u32 first, second; } GameA9D90Command;
 
 s32 func_1510D0EC(s32, s32 *, s32, s32);
 void func_15181DC8(s32);
-extern s32 D_800BE628;
 
 GameA9D90Command *func_1507DB6C(GameA9D90Command *arg0, s32 arg1) {
     s32 texture;
     s32 size;
-    u8 *viewport;
     s32 right, left, bottom, top;
     s32 scale;
 
@@ -652,9 +651,8 @@ GameA9D90Command *func_1507DB6C(GameA9D90Command *arg0, s32 arg1) {
         }
     }
     size = D_800D18A4[arg1] + 4;
-    viewport = (u8 *)D_800BE628 + arg1 * 0x180;
-    left = right = (s32)(*(f32 *)(viewport + 0x2C) + *(f32 *)(viewport + 0x30)) * 2;
-    top = bottom = (s32)(*(f32 *)(viewport + 0x24) + *(f32 *)(viewport + 0x28)) * 2;
+    left = right = (s32)(D_800BE628[arg1].left + D_800BE628[arg1].right) * 2;
+    top = bottom = (s32)(D_800BE628[arg1].top + D_800BE628[arg1].bottom) * 2;
     left -= size;
     right += size;
     top -= size;

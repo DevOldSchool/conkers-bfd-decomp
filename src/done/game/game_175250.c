@@ -173,7 +173,7 @@ typedef struct Game175250Color {
 } Game175250Color;
 
 void func_151D5D60(void **, s16, s32, void **, u8 *);
-s32 func_15144B34(s32);
+Vec3f *func_15144B34(s32);
 u32 func_1514306C(s32, s32, s32, u8);
 s32 func_150950D4(Gfx *, void *, s32, s32, s32, s32, s32, s32, s32, s32);
 void func_151441A4(s16 *, s16 *, s16 *, s16 *, u8, u8, u8, s32, u8, u8, u8, u8, u8, u8);
@@ -214,7 +214,7 @@ Gfx *func_1514803C(Game175250Trail *arg0, Gfx *arg1, s16 arg2) {
                 vtx += arg0->capacity * 2 - 2;
             }
             flag = 1;
-            camera = (Vec3f *)func_15144B34(arg2);
+            camera = func_15144B34(arg2);
             points = arg0->points;
             texture = func_1514306C(0, motion->texture, 0, 2);
             if (texture != D_800DD1B0) {

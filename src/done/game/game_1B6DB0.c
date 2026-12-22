@@ -125,7 +125,7 @@ void func_15189A00(Game1B6DB0Effect *arg0) {
             found = 0;
             for (i = 0; i <= D_80082FA0 && found == 0; i++) {
                 player = D_800BE630[i];
-                values = &D_800DBFF0[player].unk2F8;
+                values = &D_800DBFF0[player].position.x;
                 dx = values[0] - arg0->field18;
                 dy = values[1] - arg0->field1C;
                 dz = values[2] - arg0->field20;

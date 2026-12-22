@@ -159,7 +159,7 @@ Gfx *func_151B32C8(Gfx *arg0, HoltenRopeEffect *arg1, s16 arg2) {
     func_151D5D60(arg1->resetState, arg2, 25 * sizeof(Vtx_t), (void **)&vtx, NULL);
     if (vtx != NULL) {
         point = arg1->points;
-        camera = (Vec3f *)&D_800DBFF0[arg2].unk2F8;
+        camera = &D_800DBFF0[arg2].position;
         flag = 1;
         {
             u32 mode1;

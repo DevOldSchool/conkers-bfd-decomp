@@ -5,6 +5,7 @@
 #include <PR/mbi.h>
 #include "game_functions.h"
 #include <PR/gbi.h>
+#include "game_render_view.h"
 #include "globals.h"
 
 /*
@@ -90,22 +91,13 @@ typedef struct Game1AC2F0FillCommand {
     u32 word1;
 } Game1AC2F0FillCommand;
 
-typedef struct Game1AC2F0FillViewportPrefix {
-    u8 unknown00[0x24];
-    f32 top24;
-    f32 bottom28;
-    f32 left2C;
-    f32 right30;
-} Game1AC2F0FillViewportPrefix;
-
-extern s32 D_800BE628;
 
 s32 func_1517F08C(s32 arg0, s32 alpha, s32 red, s32 green, s32 blue, s32 viewport_index) {
     { Game1AC2F0FillCommand *command = (Game1AC2F0FillCommand *)arg0; arg0 += sizeof(Game1AC2F0FillCommand); command->word0 = _SHIFTL(0xE7, 24, 8); command->word1 = 0; }
     { Game1AC2F0FillCommand *command = (Game1AC2F0FillCommand *)arg0; arg0 += sizeof(Game1AC2F0FillCommand); command->word0 = 0xFCFFFFFF; command->word1 = 0xFFFDF6FB; }
     { Game1AC2F0FillCommand *command = (Game1AC2F0FillCommand *)arg0; arg0 += sizeof(Game1AC2F0FillCommand); command->word0 = _SHIFTL(0xFA, 24, 8) | _SHIFTL(0, 8, 8) | _SHIFTL(0, 0, 8); command->word1 = _SHIFTL(red, 24, 8) | _SHIFTL(green, 16, 8) | _SHIFTL(blue, 8, 8) | _SHIFTL(alpha, 0, 8); }
     { Game1AC2F0FillCommand *command = (Game1AC2F0FillCommand *)arg0; arg0 += sizeof(Game1AC2F0FillCommand); command->word0 = 0xEF002CFF; command->word1 = 0x00504344; }
-    { Game1AC2F0FillCommand *command = (Game1AC2F0FillCommand *)arg0; arg0 += sizeof(Game1AC2F0FillCommand); command->word0 = _SHIFTL(0xF6, 24, 8) | _SHIFTL(((Game1AC2F0FillViewportPrefix *)((u8 *)D_800BE628 + viewport_index * 0x180))->bottom28, 2, 10) | _SHIFTL(((Game1AC2F0FillViewportPrefix *)((u8 *)D_800BE628 + viewport_index * 0x180))->right30, 14, 10); command->word1 = _SHIFTL(((Game1AC2F0FillViewportPrefix *)((u8 *)D_800BE628 + viewport_index * 0x180))->top24, 2, 10) | _SHIFTL(((Game1AC2F0FillViewportPrefix *)((u8 *)D_800BE628 + viewport_index * 0x180))->left2C, 14, 10); }
+    { Game1AC2F0FillCommand *command = (Game1AC2F0FillCommand *)arg0; arg0 += sizeof(Game1AC2F0FillCommand); command->word0 = _SHIFTL(0xF6, 24, 8) | _SHIFTL(D_800BE628[viewport_index].right, 14, 10) | _SHIFTL(D_800BE628[viewport_index].bottom, 2, 10); command->word1 = _SHIFTL(D_800BE628[viewport_index].left, 14, 10) | _SHIFTL(D_800BE628[viewport_index].top, 2, 10); }
     return arg0;
 }
 
@@ -227,20 +219,7 @@ void func_1517F7B4(void) {
         D_800DDD89 = (u32)(u8) D_800DDD89 + ((u32)(u8) D_800DDD88 * (u32)elapsed);
     }
 }
-typedef struct Game1AC2F0Viewport {
-    u8 pad00[4];
-    f32 unk_04;
-    f32 unk_08;
-    f32 halfWidth, halfHeight;
-    u8 pad14[0x10];
-    f32 offsetY;
-    f32 bottom;
-    f32 offsetX;
-    f32 right;
-    u8 pad34[0x14C];
-} Game1AC2F0Viewport;
 void func_150A7A00(void *, f32, f32, f32, f32 *, f32 *, f32 *, f32 *);
-extern s32 D_800BE628;
 extern u8 D_800DDDE8[];
 
 void func_1517F814(s32 arg0, f32 arg1, f32 arg2, f32 arg3, s32 arg4) {
@@ -248,7 +227,6 @@ void func_1517F814(s32 arg0, f32 arg1, f32 arg2, f32 arg3, s32 arg4) {
     f32 y;
     f32 z;
     f32 w;
-    Game1AC2F0Viewport *view;
     f32 *output;
 
     if (arg0 == 0) {
@@ -256,17 +234,15 @@ void func_1517F814(s32 arg0, f32 arg1, f32 arg2, f32 arg3, s32 arg4) {
         if (w == 0.0f) {
             w = 1.0f;
         }
-        view = (Game1AC2F0Viewport *)((u32)D_800BE628 + (u32)arg4 * 0x180U);
-        x = (view->halfWidth * x) / w;
-        y = (view->halfHeight * y) / w;
-        x += view->halfWidth;
-        y = view->halfHeight - y;
-        x += view->offsetX;
-        y += view->offsetY;
+        x = (D_800BE628[arg4].field0C * x) / w;
+        y = (D_800BE628[arg4].field10 * y) / w;
+        x += D_800BE628[arg4].field0C;
+        y = D_800BE628[arg4].field10 - y;
+        x += D_800BE628[arg4].left;
+        y += D_800BE628[arg4].top;
     } else {
         x = arg1;
         y = arg2;
-        view = (Game1AC2F0Viewport *)((u32)D_800BE628 + (u32)arg4 * 0x180U);
     }
     if (x > 10000.0f) {
         x = 10000.0f;
@@ -279,10 +255,9 @@ void func_1517F814(s32 arg0, f32 arg1, f32 arg2, f32 arg3, s32 arg4) {
         y = -10000.0f;
     }
     output = (f32 *)(D_800DDDE8 + arg4 * 8);
-    output[0] = x - view->halfWidth;
-    output[1] = y - view->halfHeight;
+    output[0] = x - D_800BE628[arg4].field0C;
+    output[1] = y - D_800BE628[arg4].field10;
 }
-extern s32 D_800BE628;
 
 void *func_1517F9F4(Game1AC2F0FillCommand *arg0, s32 x1, s32 y1, s32 x2, s32 y2, s32 viewport_index) {
     s32 left;
@@ -290,7 +265,6 @@ void *func_1517F9F4(Game1AC2F0FillCommand *arg0, s32 x1, s32 y1, s32 x2, s32 y2,
     s32 top;
     s32 right;
     s32 clamped;
-    u8 *view;
 
     if (x2 < x1) {
         left = x1;
@@ -302,11 +276,10 @@ void *func_1517F9F4(Game1AC2F0FillCommand *arg0, s32 x1, s32 y1, s32 x2, s32 y2,
         y1 = y2;
         y2 = left;
     }
-    view = (u8 *)D_800BE628 + viewport_index * 0x180;
-    left = (s32)*(f32 *)(view + 0x2C);
-    top = (s32)*(f32 *)(view + 0x24);
-    right = (s32)*(f32 *)(view + 0x30);
-    bottom = (s32)*(f32 *)(view + 0x28);
+    left = (s32)D_800BE628[viewport_index].left;
+    top = (s32)D_800BE628[viewport_index].top;
+    right = (s32)D_800BE628[viewport_index].right;
+    bottom = (s32)D_800BE628[viewport_index].bottom;
     if ((y1 >= bottom) || (top >= y2) || (x1 >= right) || (left >= x2)) {
         return arg0;
     }
@@ -325,7 +298,7 @@ typedef struct Game1AC2F0Vector {
     f32 field_4;
 } Game1AC2F0Vector;
 
-#define GAME1AC2F0_VIEW(index) (&((Game1AC2F0Viewport *)D_800BE628)[index])
+#define GAME1AC2F0_VIEW(index) (&D_800BE628[index])
 #define GAME1AC2F0_OFFSET(index) ((Game1AC2F0Vector *)(D_800DDDE8 + (index) * 8))
 
 /* Texel step across a quad of the given size, in s5.10. */
@@ -336,9 +309,10 @@ typedef struct Game1AC2F0Vector {
 /* Draw the four mirrored corner quads at (+-dx, +-dy) around the viewport's fade centre. */
 Game1AC2F0FillCommand *func_1517FB9C(Game1AC2F0FillCommand *gdl, s32 size, s32 texSize, f32 dx, f32 dy,
                                      s32 viewport_index) {
-    Game1AC2F0Viewport *view = GAME1AC2F0_VIEW(viewport_index);
-    f32 x = view->halfWidth + GAME1AC2F0_OFFSET(viewport_index)->field_0;
-    f32 y = view->halfHeight + GAME1AC2F0_OFFSET(viewport_index)->field_4;
+    f32 x = GAME1AC2F0_VIEW(viewport_index)->field0C + GAME1AC2F0_OFFSET(viewport_index)->field_0;
+    // The reference frame has room for one pointer besides x and y; reading x through it as well gives it the $v0 of the view (0x1517FBC8)
+    Game1AC2F0Vector *offset = GAME1AC2F0_OFFSET(viewport_index);
+    f32 y = GAME1AC2F0_VIEW(viewport_index)->field10 + offset->field_4;
     f32 xl;
     f32 yl;
     f32 xh;
@@ -416,9 +390,9 @@ Game1AC2F0FillCommand *func_15180580(Game1AC2F0FillCommand *gdl, s32 arg1) {
                 alpha = 0.0f;
             }
             axis = *D_800DDE48 * 0.01f;
-            GAME1AC2F0_OFFSET(arg1)->field_0 = GAME1AC2F0_VIEW(0)->unk_04 * axis;
+            GAME1AC2F0_OFFSET(arg1)->field_0 = GAME1AC2F0_VIEW(0)->width * axis;
             axis = -(*D_800DDE4C * 0.01f);
-            GAME1AC2F0_OFFSET(arg1)->field_4 = GAME1AC2F0_VIEW(0)->unk_08 * axis;
+            GAME1AC2F0_OFFSET(arg1)->field_4 = GAME1AC2F0_VIEW(0)->height * axis;
         } else {
             alpha = 1.0f;
         }
@@ -443,29 +417,29 @@ Game1AC2F0FillCommand *func_15180580(Game1AC2F0FillCommand *gdl, s32 arg1) {
         s16 bottom;
         s16 right;
 
-        top = GAME1AC2F0_VIEW(arg1)->offsetY;
-        left = GAME1AC2F0_VIEW(arg1)->offsetX;
+        top = GAME1AC2F0_VIEW(arg1)->top;
+        left = GAME1AC2F0_VIEW(arg1)->left;
         bottom = GAME1AC2F0_VIEW(arg1)->bottom;
         right = GAME1AC2F0_VIEW(arg1)->right;
         radius = -399.0f * alpha + 400.0f;
         x1 = left;
         y1 = top;
         x2 = right;
-        y2 = GAME1AC2F0_VIEW(arg1)->halfHeight + GAME1AC2F0_OFFSET(arg1)->field_4 - radius;
+        y2 = GAME1AC2F0_VIEW(arg1)->field10 + GAME1AC2F0_OFFSET(arg1)->field_4 - radius;
         gdl = func_1517F9F4(gdl, x1, y1, x2, y2, arg1);
         x1 = left;
-        y1 = GAME1AC2F0_VIEW(arg1)->halfHeight + GAME1AC2F0_OFFSET(arg1)->field_4 + radius;
+        y1 = GAME1AC2F0_VIEW(arg1)->field10 + GAME1AC2F0_OFFSET(arg1)->field_4 + radius;
         x2 = right;
         y2 = bottom;
         gdl = func_1517F9F4(gdl, x1, y1, x2, y2, arg1);
         x1 = left;
-        y1 = GAME1AC2F0_VIEW(arg1)->halfHeight + GAME1AC2F0_OFFSET(arg1)->field_4 - radius;
-        y2 = GAME1AC2F0_VIEW(arg1)->halfHeight + GAME1AC2F0_OFFSET(arg1)->field_4 + radius;
-        x2 = GAME1AC2F0_VIEW(arg1)->halfWidth + GAME1AC2F0_OFFSET(arg1)->field_0 - radius;
+        y1 = GAME1AC2F0_VIEW(arg1)->field10 + GAME1AC2F0_OFFSET(arg1)->field_4 - radius;
+        y2 = GAME1AC2F0_VIEW(arg1)->field10 + GAME1AC2F0_OFFSET(arg1)->field_4 + radius;
+        x2 = GAME1AC2F0_VIEW(arg1)->field0C + GAME1AC2F0_OFFSET(arg1)->field_0 - radius;
         gdl = func_1517F9F4(gdl, x1, y1, x2, y2, arg1);
-        y1 = GAME1AC2F0_VIEW(arg1)->halfHeight + GAME1AC2F0_OFFSET(arg1)->field_4 - radius;
-        x1 = GAME1AC2F0_VIEW(arg1)->halfWidth + GAME1AC2F0_OFFSET(arg1)->field_0 + radius;
-        y2 = GAME1AC2F0_VIEW(arg1)->halfHeight + GAME1AC2F0_OFFSET(arg1)->field_4 + radius;
+        y1 = GAME1AC2F0_VIEW(arg1)->field10 + GAME1AC2F0_OFFSET(arg1)->field_4 - radius;
+        x1 = GAME1AC2F0_VIEW(arg1)->field0C + GAME1AC2F0_OFFSET(arg1)->field_0 + radius;
+        y2 = GAME1AC2F0_VIEW(arg1)->field10 + GAME1AC2F0_OFFSET(arg1)->field_4 + radius;
         x2 = right;
         gdl = func_1517F9F4(gdl, x1, y1, x2, y2, arg1);
         if (D_800DDE1C[arg1] != 0) {
@@ -475,20 +449,20 @@ Game1AC2F0FillCommand *func_15180580(Game1AC2F0FillCommand *gdl, s32 arg1) {
             GAME1AC2F0_COMMAND(gdl, 0xFA000000, 0xFF);
             for (i = 0; i < 2; i++) {
                 x1 = left;
-                y1 = GAME1AC2F0_VIEW(arg1)->halfHeight - 1;
+                y1 = GAME1AC2F0_VIEW(arg1)->field10 - 1;
                 x2 = right;
-                y2 = GAME1AC2F0_VIEW(arg1)->halfHeight + 1;
+                y2 = GAME1AC2F0_VIEW(arg1)->field10 + 1;
                 gdl = func_1517F9F4(gdl, x1 - i, y1 - i, x2 + i, y2 + i, arg1);
-                x1 = GAME1AC2F0_VIEW(arg1)->halfWidth - 1;
+                x1 = GAME1AC2F0_VIEW(arg1)->field0C - 1;
                 y1 = top;
-                x2 = GAME1AC2F0_VIEW(arg1)->halfWidth + 1;
+                x2 = GAME1AC2F0_VIEW(arg1)->field0C + 1;
                 y2 = bottom;
                 gdl = func_1517F9F4(gdl, x1 - i, y1 - i, x2 + i, y2 + i, arg1);
                 if (D_800DDE1C[arg1] == 1) {
                     s32 center[2];
 
-                    center[0] = GAME1AC2F0_VIEW(arg1)->halfWidth + GAME1AC2F0_OFFSET(arg1)->field_0;
-                    center[1] = GAME1AC2F0_VIEW(arg1)->halfHeight + GAME1AC2F0_OFFSET(arg1)->field_4;
+                    center[0] = GAME1AC2F0_VIEW(arg1)->field0C + GAME1AC2F0_OFFSET(arg1)->field_0;
+                    center[1] = GAME1AC2F0_VIEW(arg1)->field10 + GAME1AC2F0_OFFSET(arg1)->field_4;
 
                     y1 = center[1] - 60;
                     x1 = center[0] - 60;
@@ -577,7 +551,7 @@ Game1AC2F0FillCommand *func_15180580(Game1AC2F0FillCommand *gdl, s32 arg1) {
         GAME1AC2F0_COMMAND(gdl,
                            _SHIFTL(0xF6, 24, 8) | _SHIFTL(GAME1AC2F0_VIEW(arg1)->right, 14, 10) |
                                _SHIFTL(GAME1AC2F0_VIEW(arg1)->bottom, 2, 10),
-                           _SHIFTL(GAME1AC2F0_VIEW(arg1)->offsetX, 14, 10) | _SHIFTL(GAME1AC2F0_VIEW(arg1)->offsetY, 2, 10));
+                           _SHIFTL(GAME1AC2F0_VIEW(arg1)->left, 14, 10) | _SHIFTL(GAME1AC2F0_VIEW(arg1)->top, 2, 10));
     }
     GAME1AC2F0_COMMAND(gdl, 0xD9FFFFFF, 1);
     return gdl;
@@ -861,21 +835,21 @@ Gfx *func_15181EE0(Gfx *gdl) {
     gSPClearGeometryMode(gdl++, G_ZBUFFER | G_FOG | G_LIGHTING | G_TEXTURE_GEN | G_TEXTURE_GEN_LINEAR | G_LOD);
     gSPSetGeometryMode(gdl++, G_SHADE | G_SHADING_SMOOTH);
     gDPSetOtherMode(gdl++, 0x302C0F, 4);
-    top = GAME1AC2F0_VIEW(0)->offsetY;
-    left = GAME1AC2F0_VIEW(0)->offsetX;
+    top = GAME1AC2F0_VIEW(0)->top;
+    left = GAME1AC2F0_VIEW(0)->left;
     bottom = GAME1AC2F0_VIEW(0)->bottom;
     right = GAME1AC2F0_VIEW(0)->right;
     scale = 0.7f;
-    upperHeight = GAME1AC2F0_VIEW(0)->unk_08 * scale;
+    upperHeight = GAME1AC2F0_VIEW(0)->height * scale;
     upperHeight += 30.0f;
     upperHeight *= alpha;
-    upper = (GAME1AC2F0_VIEW(0)->offsetY - 30.0f) + upperHeight;
+    upper = (GAME1AC2F0_VIEW(0)->top - 30.0f) + upperHeight;
     x1 = left;
     y1 = top;
     x2 = right;
     y2 = upper;
     gdl = func_1517F9F4((Game1AC2F0FillCommand *)gdl, x1, y1, x2, y2, 0);
-    lowerHeight = GAME1AC2F0_VIEW(0)->unk_08 * (1.0f - scale);
+    lowerHeight = GAME1AC2F0_VIEW(0)->height * (1.0f - scale);
     lowerHeight += 30.0f;
     lowerHeight *= alpha;
     lower = (GAME1AC2F0_VIEW(0)->bottom + 30.0f) - lowerHeight;
@@ -893,7 +867,7 @@ Gfx *func_15181EE0(Gfx *gdl) {
     gDPLoadBlock(gdl++, G_TX_LOADTILE, 0, 0, 0x7FF, 0);
     gDPSetTile(gdl++, G_IM_FMT_I, G_IM_SIZ_4b, 8, 0, G_TX_RENDERTILE, 0, G_TX_CLAMP, 7, G_TX_NOLOD, G_TX_CLAMP, 7, G_TX_NOLOD);
     gDPSetTileSize(gdl++, G_TX_RENDERTILE, 2, 2, 0x1FE, 0xFE);
-    dsdx = (128.0f / GAME1AC2F0_VIEW(0)->unk_04) * 1024.0f;
+    dsdx = (128.0f / GAME1AC2F0_VIEW(0)->width) * 1024.0f;
     // A local, not a literal in the macro calls: the ROM frame is 0x100, and the literal gives 0xF0
     // because the compiler then folds the macro's sign test on dtdy.
     dtdy = 0x222;

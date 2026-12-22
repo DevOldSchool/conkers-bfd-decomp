@@ -1433,23 +1433,7 @@ next_record:
     }
 }
 
-typedef struct {
-    u8 pad0[0x2C];
-    u32 flags;
-    u8 pad30[0x274];
-    f32 field2A4;
-    f32 field2A8;
-    f32 field2AC;
-    u8 pad2B0[0x48];
-    f32 field2F8;
-    f32 field2FC;
-    f32 field300;
-    u8 pad304[0x7C];
-    f32 field380;
-    u8 pad384[0x61C];
-} SoundListenerState;
-
-extern SoundListenerState *D_800DBFF0;
+extern struct108 *D_800DBFF0;
 void func_80011310(void);
 
 void func_80011BB8(void) {
@@ -1459,21 +1443,21 @@ void func_80011BB8(void) {
 
     if ((D_80041F60 == 0) && (D_80041F61 == 0)) {
         for (index = 0; index <= D_80082FA0; index++) {
-            SoundListenerState *current = &D_800DBFF0[index];
+            struct108 *current = &D_800DBFF0[index];
 
-            if ((D_80082FA0 != 0) || (current->flags & 0x80000)) {
-                D_80041F68[index].x0 = (s32)current->field2F8;
-                D_80041F68[index].y4 = (s32)current->field2FC;
-                D_80041F68[index].z8 = (s32)current->field300;
+            if ((D_80082FA0 != 0) || (current->unk2C & 0x80000)) {
+                D_80041F68[index].x0 = (s32)current->position.x;
+                D_80041F68[index].y4 = (s32)current->position.y;
+                D_80041F68[index].z8 = (s32)current->position.z;
             } else {
-                D_80041F68[index].x0 = (s32)current->field2A4;
-                D_80041F68[index].y4 = (s32)current->field2A8;
-                D_80041F68[index].z8 = (s32)current->field2AC;
+                D_80041F68[index].x0 = (s32)current->unk2A4.x;
+                D_80041F68[index].y4 = (s32)current->unk2A4.y;
+                D_80041F68[index].z8 = (s32)current->unk2A4.z;
             }
-            D_80041F68[index].xC = (s32)current->field2F8;
-            D_80041F68[index].y10 = (s32)current->field2FC;
-            D_80041F68[index].z14 = (s32)current->field300;
-            D_80041F68[index].field18 = current->field380;
+            D_80041F68[index].xC = (s32)current->position.x;
+            D_80041F68[index].y10 = (s32)current->position.y;
+            D_80041F68[index].z14 = (s32)current->position.z;
+            D_80041F68[index].field18 = current->unk380;
         }
         func_80011310();
         func_80011624(D_80041FE0, &D_80042760, 0, D_80042760);

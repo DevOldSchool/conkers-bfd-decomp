@@ -778,22 +778,17 @@ void func_1501E73C(s32 arg0) {
         }
     }
 }
-typedef struct Game49D30TransitionView {
-    u8 pad0[0x19C];
-    f32 field19C;
-    f32 field1A0;
-} Game49D30TransitionView;
 
 void func_1501D348(s32, s32, s32, s32, s32);
 void func_1501EA18(s32);
 void func_150233E4(void);
 void func_1510B32C(s32, f32, f32, f32);
 void func_15169040(s32, u8);
-extern void *D_800DBFF0;
+extern struct108 *D_800DBFF0;
 
 void func_150235DC(s32);
 void func_1501E81C(s32 arg0, s32 arg1) {
-    Game49D30TransitionView *view;
+    struct108 *view;
 
     view = D_800DBFF0;
     if (D_800C35EA[arg1] != 0) {
@@ -821,7 +816,7 @@ void func_1501E81C(s32 arg0, s32 arg1) {
         D_800C3648 = 0.0f;
         D_800C364C = 0.0f;
         D_800C3650 = 0.0f;
-        func_1510B32C(0, view->field19C, view->field1A0, 1.0f);
+        func_1510B32C(0, view->unk19C, view->unk1A0, 1.0f);
         if (D_800C35C2 != 0) {
             // RULE-EXCEPTION: uninitialised read on the non-0x25 path, the reference stores 0x38($sp) only at 0x1501E984 yet loads it at 0x1501E9B0; initialising it scores 645
             s32 previousMode;
@@ -858,17 +853,7 @@ typedef struct {
 
 extern Game49D30Position D_800C358C;
 
-typedef struct Game49D30Event {
-    s32 field0, field4;
-    f32 field8;
-    f32 fieldC;
-    s32 field10;
-    f32 field14, field18, field1C;
-    f32 field20, field24, field28;
-    f32 field2C, field30, field34;
-} Game49D30Event;
-
-Game49D30Event D_800C3600;
+CameraPacket D_800C3600;
 void func_1512D560(void *, s32, void *);
 void func_150228E4(s32);
 void func_150227BC(s32);
@@ -877,23 +862,23 @@ void func_1501EA18(s32 arg0) {
     struct108 *owner = D_800DBFF0;
     struct127 *actor;
 
-    D_800C3600.field0 = 1;
-    D_800C3600.field4 = arg0;
-    D_800C3600.field14 = owner->unk2F8;
-    D_800C3600.field18 = owner->unk2FC;
-    D_800C3600.field1C = owner->unk300;
-    D_800C3600.field20 = 0.0f;
-    D_800C3600.field24 = owner->unk388;
-    D_800C3600.field28 = owner->unk37C;
+    D_800C3600.unk_0 = 1;
+    D_800C3600.unk_4 = arg0;
+    D_800C3600.position.x = owner->position.x;
+    D_800C3600.position.y = owner->position.y;
+    D_800C3600.position.z = owner->position.z;
+    D_800C3600.unk_20 = 0.0f;
+    D_800C3600.unk_24 = owner->unk388;
+    D_800C3600.unk_28 = owner->unk37C;
     if (D_800C3671 == 0) {
         func_1512D560(owner, 7, &D_800C3600);
         if (D_800C3674 != D_800969C4) {
-            D_800C3600.fieldC = D_800C3674;
+            D_800C3600.unk_C = D_800C3674;
             func_1512D560(owner, 8, &D_800C3600);
         }
         if (D_800C3678 != D_800969C8) {
-            D_800C3600.fieldC = D_800C3678;
-            D_800C3600.field10 = D_800C367C;
+            D_800C3600.unk_C = D_800C3678;
+            D_800C3600.unk_10 = D_800C367C;
             func_1512D560(owner, 0xA, &D_800C3600);
         }
     }
@@ -1604,7 +1589,7 @@ void func_15020EC4(s32 arg0) {
                     func_15128CB0(owner);
                 }
                 if (-9999.0f == TRACK(arg0, i).unk34) {
-                    D_800C3600.field8 = 0.0f;
+                    D_800C3600.unk_8 = 0.0f;
                 } else {
                     if (TRACK(arg0, i).unk34 < -20.0f) {
                         TRACK(arg0, i).unk34 = -20.0f;
@@ -1616,7 +1601,7 @@ void func_15020EC4(s32 arg0) {
                         }
                         TRACK(arg0, i).unk34 = limited;
                     }
-                    D_800C3600.field8 = TRACK(arg0, i).unk34;
+                    D_800C3600.unk_8 = TRACK(arg0, i).unk34;
                 }
                 if (-9999.0f == TRACK(arg0, i).unk3C) {
                     field3C = 0.0f;
@@ -1648,50 +1633,50 @@ void func_15020EC4(s32 arg0) {
                     }
                     field40 = TRACK(arg0, i).unk40;
                 }
-                D_800C3600.field4 = arg0;
-                D_800C3600.field14 = TRACK(arg0, i).unk0;
-                D_800C3600.field18 = TRACK(arg0, i).unk4;
-                D_800C3600.field1C = TRACK(arg0, i).unk8;
+                D_800C3600.unk_4 = arg0;
+                D_800C3600.position.x = TRACK(arg0, i).unk0;
+                D_800C3600.position.y = TRACK(arg0, i).unk4;
+                D_800C3600.position.z = TRACK(arg0, i).unk8;
                 if (((Game49D30Channel *)D_800C35F0[arg0])[i].actor == 1) {
-                    D_800C3600.field0 = 0;
-                    D_800C3600.field20 = TRACK(arg0, ((Game49D30Channel *)D_800C35F0[arg0])[i].target).unk0;
-                    D_800C3600.field24 = (TRACK(arg0, ((Game49D30Channel *)D_800C35F0[arg0])[i].target).unk4 + ((Game49D30Channel *)D_800C35F0[arg0])[i].offsetY) + TRACK(arg0, i).unk38;
-                    D_800C3600.field28 = TRACK(arg0, ((Game49D30Channel *)D_800C35F0[arg0])[i].target).unk8;
-                    D_800C3600.field2C = -TRACK(arg0, i).unk14;
-                    D_800C3600.field30 = field3C;
-                    D_800C3600.field34 = field40;
+                    D_800C3600.unk_0 = 0;
+                    D_800C3600.unk_20 = TRACK(arg0, ((Game49D30Channel *)D_800C35F0[arg0])[i].target).unk0;
+                    D_800C3600.unk_24 = (TRACK(arg0, ((Game49D30Channel *)D_800C35F0[arg0])[i].target).unk4 + ((Game49D30Channel *)D_800C35F0[arg0])[i].offsetY) + TRACK(arg0, i).unk38;
+                    D_800C3600.unk_28 = TRACK(arg0, ((Game49D30Channel *)D_800C35F0[arg0])[i].target).unk8;
+                    D_800C3600.unk_2C = -TRACK(arg0, i).unk14;
+                    D_800C3600.unk_30 = field3C;
+                    D_800C3600.unk_34 = field40;
                 } else if (((Game49D30Channel *)D_800C35F0[arg0])[i].actor == 2) {
                     struct127 *actor = func_15083E90(((Game49D30Channel *)D_800C35F0[arg0])[i].target);
                     if (actor == NULL) {
                         continue;
                     }
-                    D_800C3600.field0 = 0;
-                    D_800C3600.field20 = actor->x_position;
-                    D_800C3600.field24 = (actor->y_position + ((Game49D30Channel *)D_800C35F0[arg0])[i].offsetY) + TRACK(arg0, i).unk38;
-                    D_800C3600.field28 = actor->z_position;
-                    D_800C3600.field2C = -TRACK(arg0, i).unk14;
-                    D_800C3600.field30 = field3C;
-                    D_800C3600.field34 = field40;
+                    D_800C3600.unk_0 = 0;
+                    D_800C3600.unk_20 = actor->x_position;
+                    D_800C3600.unk_24 = (actor->y_position + ((Game49D30Channel *)D_800C35F0[arg0])[i].offsetY) + TRACK(arg0, i).unk38;
+                    D_800C3600.unk_28 = actor->z_position;
+                    D_800C3600.unk_2C = -TRACK(arg0, i).unk14;
+                    D_800C3600.unk_30 = field3C;
+                    D_800C3600.unk_34 = field40;
                 } else if (((Game49D30Channel *)D_800C35F0[arg0])[i].actor == 3) {
                     Game49D30Prop *target = func_151149AC(((Game49D30Channel *)D_800C35F0[arg0])[i].target);
                     if (target == NULL) {
                         continue;
                     }
-                    D_800C3600.field0 = 0;
-                    D_800C3600.field20 = target->position[0];
-                    D_800C3600.field24 = (target->position[1] + ((Game49D30Channel *)D_800C35F0[arg0])[i].offsetY) + TRACK(arg0, i).unk38;
-                    D_800C3600.field28 = target->position[2];
-                    D_800C3600.field2C = -TRACK(arg0, i).unk14;
-                    D_800C3600.field30 = field3C;
-                    D_800C3600.field34 = field40;
+                    D_800C3600.unk_0 = 0;
+                    D_800C3600.unk_20 = target->position[0];
+                    D_800C3600.unk_24 = (target->position[1] + ((Game49D30Channel *)D_800C35F0[arg0])[i].offsetY) + TRACK(arg0, i).unk38;
+                    D_800C3600.unk_28 = target->position[2];
+                    D_800C3600.unk_2C = -TRACK(arg0, i).unk14;
+                    D_800C3600.unk_30 = field3C;
+                    D_800C3600.unk_34 = field40;
                 } else if (((Game49D30Channel *)D_800C35F0[arg0])[i].actor == 0) {
-                    D_800C3600.field0 = 1;
-                    D_800C3600.field20 = -TRACK(arg0, i).unk14;
-                    D_800C3600.field24 = TRACK(arg0, i).unkC;
-                    D_800C3600.field28 = TRACK(arg0, i).unk10;
-                    D_800C3600.field18 += TRACK(arg0, i).unk38;
-                    D_800C3600.field2C = field3C;
-                    D_800C3600.field30 = field40;
+                    D_800C3600.unk_0 = 1;
+                    D_800C3600.unk_20 = -TRACK(arg0, i).unk14;
+                    D_800C3600.unk_24 = TRACK(arg0, i).unkC;
+                    D_800C3600.unk_28 = TRACK(arg0, i).unk10;
+                    D_800C3600.position.y += TRACK(arg0, i).unk38;
+                    D_800C3600.unk_2C = field3C;
+                    D_800C3600.unk_30 = field40;
                 }
                 if (D_800C3671 == 0) {
                     func_1512D560(owner, 7, &D_800C3600);
@@ -1940,7 +1925,7 @@ s32 func_15021DB8(f32 *arg0, f32 *arg1, f32 *arg2, f32 *arg3, s32 arg4, s32 arg5
     s32 index;
     u8 *choices;
     s32 matrixOffset;
-    u8 *camera;
+    struct108 *camera;
     f32 sentinel;
 
     if (D_800C35EA[arg5] != 1) {
@@ -1979,9 +1964,9 @@ s32 func_15021DB8(f32 *arg0, f32 *arg1, f32 *arg2, f32 *arg3, s32 arg4, s32 arg5
                 return 1;
             }
             camera = D_800DBFF0;
-            arg3[0] = *(f32 *)(camera + 0x2F8);
-            arg3[1] = *(f32 *)(camera + 0x2FC) + (f32)selection->height;
-            arg3[2] = *(f32 *)(camera + 0x300);
+            arg3[0] = camera->position.x;
+            arg3[1] = camera->position.y + (f32)selection->height;
+            arg3[2] = camera->position.z;
             return 0;
         }
         sentinel = D_80096A10;

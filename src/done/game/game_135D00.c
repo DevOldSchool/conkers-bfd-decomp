@@ -366,7 +366,7 @@ typedef struct Game109120Vertex {
     u8 color[4];
 } Game109120Vertex;
 
-s32 func_15144B34(s32);
+Vec3f *func_15144B34(s32);
 f32 sqrtf(f32);
 f32 fabsf(f32);
 #pragma intrinsic(sqrtf)

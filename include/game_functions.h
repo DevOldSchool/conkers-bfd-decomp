@@ -8,7 +8,6 @@
 
 struct Game15D730CopyBlock;
 struct Game13AAE0ValueList;
-struct CameraCameraTargetState;
 struct Game1D9F10Record;
 struct Game204310Actor;
 struct Game1BB950State;
@@ -225,7 +224,7 @@ void func_151036B4(Vec3i *, u8, s32);
 struct Game133190Object *func_15107C1C(void *, u8, f32 *, s16, s16, s16, s32, f32, f32, s16, s16, struct Game133190Color *, u8, s32);
 void func_1511F31C(u8 *);
 void func_15121C80(struct Game14F130Camera *, f32);
-void func_1512868C(u8 *);
+void func_1512868C(struct108 *);
 void func_1512D2E4(struct Game159940Object *, s32);
 s32 func_15133760(s32, struct Game15F680TransformState *);
 void *func_1513C4EC(s32, s32, u8, u8, f32, f32, f32, f32, f32, u8, u8, s32, s32, s32, u8, s32);
@@ -280,7 +279,7 @@ void func_15042D94(s32, s32, u8, u8 *, ...);
 void func_15042E3C(u8 *, ...);
 f32 func_1514462C(void *);
 void func_1510D630(struct Game13AAE0ValueList *);
-void func_15128774(struct CameraCameraTargetState *, struct127 *);
+void func_15128774(struct108 *, struct127 *);
 s32 func_151422C0(s32, void *, s32, s32, void *, s32);
 s32 func_151422DC(s32, void *, s32, s32, s32, void *, s32);
 void func_150026C4(s32);

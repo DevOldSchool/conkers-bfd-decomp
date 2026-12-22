@@ -1922,7 +1922,7 @@ void func_1507A838(void) {
         func_15075400((s32) D_800D1890);
     }
 }
-void func_1512D748(void *arg0, s32 arg1, s32 arg2);
+void func_1512D748(struct108 *arg0, s32 arg1, s32 arg2);
 
 void func_1507A878(void) {
     func_1512D748(0, (s32) D_800D1890, (s32) D_800D1891);

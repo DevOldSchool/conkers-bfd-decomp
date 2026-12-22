@@ -224,7 +224,7 @@ void func_1506B4EC(void) {
 void func_15141A7C(u8 *arg0, s32 arg1);
 void func_1507C8E0();
 void func_1507F640(void);
-void func_1512D748(void *arg0, s32 arg1, s32 arg2);
+void func_1512D748(struct108 *arg0, s32 arg1, s32 arg2);
 
 void func_1506B50C(void) {
     D_800D154C->unk21C = 0;

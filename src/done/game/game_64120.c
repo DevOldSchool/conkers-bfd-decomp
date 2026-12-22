@@ -568,7 +568,7 @@ s32 func_15037698(s32 arg0, s32 arg1, s32 arg2, f32 arg3, f32 arg4,
     }
     return 0;
 }
-extern void *D_800DBFF0;
+extern struct108 *D_800DBFF0;
 
 s32 func_15037880(s32 arg0, f32 *arg1) {
     struct127 *temp_v0;
@@ -579,9 +579,9 @@ s32 func_15037880(s32 arg0, f32 *arg1) {
     temp_v0 = &D_800CC2D0[arg0];
     temp_t8 = temp_v0->unk2F8 & 7;
     if (temp_t8 == 1) {
-        arg1[0] = *(f32 *)((u8 *)D_800DBFF0 + 0x2F8);
-        arg1[1] = *(f32 *)((u8 *)D_800DBFF0 + 0x2FC);
-        arg1[2] = *(f32 *)((u8 *)D_800DBFF0 + 0x300);
+        arg1[0] = D_800DBFF0->position.x;
+        arg1[1] = D_800DBFF0->position.y;
+        arg1[2] = D_800DBFF0->position.z;
         return 1;
     }
     if (temp_t8 == 2) {

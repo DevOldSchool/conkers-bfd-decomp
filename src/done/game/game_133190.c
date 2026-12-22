@@ -364,7 +364,7 @@ void func_15106610(void *arg0) {
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
 void func_151D5D60(void *, s16, s32, void **, u8 *);
-s32 func_15144B34(s32);
+Vec3f *func_15144B34(s32);
 s32 func_15142E24(s32, s32, s32, s32, s32, s32, s32, u8, s32, u8 *, s32);
 Gfx *func_15142C10(Gfx *, s32, s32, s32, s32, u8 *);
 Gfx *func_15142B7C(Gfx *, s32, s32);
@@ -388,7 +388,7 @@ Gfx *func_151067B8(Gfx *gdl, u8 *arg1, s16 arg2) {
     if (vtx == NULL) {
         return gdl;
     }
-    camera = (Vec3f *)func_15144B34(arg2);
+    camera = func_15144B34(arg2);
     flag = 1;
     points = func_151061EC(arg1);
     gdl = (Gfx *)func_15142E24((s32)gdl, (s32)D_80090D70, 0, 0, 0, 0, 0x2C, 0, 0, &flag, 3);

@@ -338,33 +338,7 @@ typedef struct Game20BDA0Menu {
     s8 cursor;
     s8 selection;
 } Game20BDA0Menu;
-typedef struct Game20F9A0Body {
-    u8 unk_00[0x18];
-    f32 unk_18;
-    u8 unk_1C[0x240];
-    s32 unk_25C;
-} Game20F9A0Body;
 
-typedef struct Game20F9A0Player {
-    u8 unk_00[0x2C];
-    s32 unk_2C;
-    u8 unk_30[0x16C];
-    f32 unk_19C;
-    f32 unk_1A0;
-    f32 unk_1A4;
-    f32 unk_1A8;
-    u8 unk_1AC[0xF8];
-    Vec3f target;
-    u8 unk_2B0[0xC];
-    Vec3f lastTarget;
-    u8 unk_2C8[0x30];
-    f32 eye[3];
-    u8 unk_304[0x8C];
-    f32 unk_390;
-    u8 unk_394[0x3C];
-    Game20F9A0Body *body;
-    u8 unk_3D4[0x5CC];
-} Game20F9A0Player;
 void func_1500764C(void);
 void func_15007684(void);
 void func_150076BC(s32);
@@ -385,7 +359,7 @@ void func_151E7DC0(void);
 void func_151E81EC(void);
 void func_151EDF4C(void);
 extern u8 *D_8008FDD4;
-extern Game20F9A0Player *D_800DBFF0;
+extern struct108 *D_800DBFF0;
 
 s8 D_8008FEF8 = 0;
 
@@ -421,7 +395,7 @@ void func_151DE8F0(void) {
     }
 loaded:
     if (D_8008FD80 != 0) {
-        D_800DBFF0->unk_2C = 0x80000;
+        D_800DBFF0->unk2C = 0x80000;
         func_1501D348(D_800BE9F0, 1, 0, 0, 0);
         D_8008FD80 = 0;
         return;
@@ -529,7 +503,7 @@ loaded:
                 func_15042D94(0x94, 0xC0, 0x81, D_800E0BD8[0x8F]);
             }
         }
-        D_800DBFF0->unk_2C = 0x80000;
+        D_800DBFF0->unk2C = 0x80000;
         func_1000E7A0(4, MENU->mode);
         if (D_8008FDD4 != NULL && D_8008FDA4 >= 5) {
             MENU->unk_40 = MENU->unk_3F;
@@ -2766,7 +2740,7 @@ void func_150432FC(s16, s16);
 void func_150916B4(s32, s32, s32, s32);
 void func_151E4E00(void);
 
-extern Game20F9A0Player *D_800DBFF0;
+extern struct108 *D_800DBFF0;
 
 
 /* func_151E2834 reads these bytes as D_8008FF37[D_8008FD88], counting from 1. */
@@ -2822,7 +2796,7 @@ void func_151E43DC(void) {
         func_1504332C(0xFF, 0xFF, 0xFF, D_8008FDCC);
         func_150432FC(0x94, 0x32);
         if (D_8008FD80 == 4) {
-            D_800DBFF0->unk_2C = 0x80000;
+            D_800DBFF0->unk2C = 0x80000;
         }
         if (D_800AB691[((Game20F9A0MenuState *)D_8008FDD4)->unk_42 * 10] < 0) {
             if (((Game20F9A0MenuState *)D_8008FDD4)->unk_42 == 11 || ((Game20F9A0MenuState *)D_8008FDD4)->unk_42 == 12) {
@@ -3789,7 +3763,7 @@ extern Game20F9A0Node *D_800D2350;
 
 #define MENU_STATE ((Game20F9A0MenuState *)D_8008FDD4)
 void func_151E6C1C(s32 arg0) {
-    Game20F9A0Player *camera;
+    struct108 *camera;
     s32 i;
     s32 k;
     s32 n;
@@ -3839,7 +3813,7 @@ void func_151E6C1C(s32 arg0) {
         speeds = D_8008FF90;
         sounds = D_800AB920;
     }
-    func_15086CBC(func_15086D48(home), &camera->eye[0], &camera->eye[1], &camera->eye[2]);
+    func_15086CBC(func_15086D48(home), &camera->position.x, &camera->position.y, &camera->position.z);
     if (MENU_STATE->turnSpeed != 0.0f) {
         MENU_STATE->turn += MENU_STATE->turnSpeed * D_800BE9E4;
         if (MENU_STATE->turn <= 0.0f) {
@@ -3930,8 +3904,8 @@ void func_151E6C1C(s32 arg0) {
             }
         }
     }
-    camera->body->unk_25C |= 0x200;
-    camera->body->unk_18 = 1000.0f;
+    camera->unk3D0->unk25C |= 0x200;
+    camera->unk3D0->y_position = 1000.0f;
     if (travel > 0.0f) {
         path[0] = func_15086D48(home);
         path[1] = func_15086D48(stops[MENU_STATE->stop]);
@@ -3971,12 +3945,12 @@ void func_151E6C1C(s32 arg0) {
             xs[n + 1] = xs[n] + (xs[n - 1] - xs[n]);
             ys[n + 1] = ys[n] + (ys[n - 1] - ys[n]);
             zs[n + 1] = zs[n] + (zs[n - 1] - zs[n]);
-            camera->eye[0] = func_150497E0(xs, seg, phase);
-            camera->eye[1] = func_150497E0(ys, seg, phase);
-            camera->eye[2] = func_150497E0(zs, seg, phase);
-            camera->target.x = func_150497E0(xs, seg + 1, phase);
-            camera->target.y = func_150497E0(ys, seg + 1, phase);
-            camera->target.z = func_150497E0(zs, seg + 1, phase);
+            camera->position.x = func_150497E0(xs, seg, phase);
+            camera->position.y = func_150497E0(ys, seg, phase);
+            camera->position.z = func_150497E0(zs, seg, phase);
+            camera->unk2A4.x = func_150497E0(xs, seg + 1, phase);
+            camera->unk2A4.y = func_150497E0(ys, seg + 1, phase);
+            camera->unk2A4.z = func_150497E0(zs, seg + 1, phase);
         } else {
             func_15086CBC(path[0], &xs[0], &ys[0], &zs[0]);
             func_15086CBC(path[1], &xs[1], &ys[1], &zs[1]);
@@ -3987,12 +3961,12 @@ void func_151E6C1C(s32 arg0) {
                 ys[2] = ys[1] + (ys[1] - ys[0]);
                 zs[2] = zs[1] + (zs[1] - zs[0]);
             }
-            camera->eye[0] = xs[0] + (xs[1] - xs[0]) * spline;
-            camera->eye[1] = ys[0] + (ys[1] - ys[0]) * spline;
-            camera->eye[2] = zs[0] + (zs[1] - zs[0]) * spline;
-            camera->target.x = xs[1] + (xs[2] - xs[1]) * spline;
-            camera->target.y = ys[1] + (ys[2] - ys[1]) * spline;
-            camera->target.z = zs[1] + (zs[2] - zs[1]) * spline;
+            camera->position.x = xs[0] + (xs[1] - xs[0]) * spline;
+            camera->position.y = ys[0] + (ys[1] - ys[0]) * spline;
+            camera->position.z = zs[0] + (zs[1] - zs[0]) * spline;
+            camera->unk2A4.x = xs[1] + (xs[2] - xs[1]) * spline;
+            camera->unk2A4.y = ys[1] + (ys[2] - ys[1]) * spline;
+            camera->unk2A4.z = zs[1] + (zs[2] - zs[1]) * spline;
         }
     } else {
         k = MENU_STATE->stop - 1;
@@ -4006,21 +3980,21 @@ void func_151E6C1C(s32 arg0) {
                 k -= count;
             }
         }
-        camera->target.x = func_150497E0(xs, 0, phase);
-        camera->target.y = func_150497E0(ys, 0, phase);
-        camera->target.z = func_150497E0(zs, 0, phase);
+        camera->unk2A4.x = func_150497E0(xs, 0, phase);
+        camera->unk2A4.y = func_150497E0(ys, 0, phase);
+        camera->unk2A4.z = func_150497E0(zs, 0, phase);
     }
     if (MENU_STATE->route != 0) {
-        dx = camera->eye[0] - camera->target.x;
-        dy = camera->eye[1] - camera->target.y;
-        dz = camera->eye[2] - camera->target.z;
-        camera->target.x = camera->eye[0] + dx;
-        camera->target.y = camera->eye[1] + dy;
-        camera->target.z = camera->eye[2] + dz;
+        dx = camera->position.x - camera->unk2A4.x;
+        dy = camera->position.y - camera->unk2A4.y;
+        dz = camera->position.z - camera->unk2A4.z;
+        camera->unk2A4.x = camera->position.x + dx;
+        camera->unk2A4.y = camera->position.y + dy;
+        camera->unk2A4.z = camera->position.z + dz;
     }
-    camera->target.x += MENU_STATE->sway * MENU_STATE->swayDir[0];
-    camera->target.y += MENU_STATE->sway * MENU_STATE->swayDir[1];
-    camera->target.z += MENU_STATE->sway * MENU_STATE->swayDir[2];
+    camera->unk2A4.x += MENU_STATE->sway * MENU_STATE->swayDir[0];
+    camera->unk2A4.y += MENU_STATE->sway * MENU_STATE->swayDir[1];
+    camera->unk2A4.z += MENU_STATE->sway * MENU_STATE->swayDir[2];
     if (MENU_STATE->route != 3) {
         MENU_STATE->sway *= 0.85f;
     } else {
@@ -4111,15 +4085,15 @@ void func_151E6C1C(s32 arg0) {
     if (MENU_STATE->unk_3E == 1) {
         MENU_STATE->unk_2C = D_800AB570[MENU_STATE->unk_2C];
     }
-    camera->lastTarget.x = camera->target.x;
-    camera->lastTarget.y = camera->target.y;
-    camera->lastTarget.z = camera->target.z;
-    camera->unk_390 = 0.0f;
-    camera->unk_1A4 = 20.0f;
-    camera->unk_19C = 20.0f;
-    camera->unk_1A8 = 15.0f;
-    camera->unk_1A0 = 15.0f;
-    camera->target = camera->lastTarget;
+    camera->unk2BC.x = camera->unk2A4.x;
+    camera->unk2BC.y = camera->unk2A4.y;
+    camera->unk2BC.z = camera->unk2A4.z;
+    camera->unk390 = 0.0f;
+    camera->unk1A4 = 20.0f;
+    camera->unk19C = 20.0f;
+    camera->unk1A8 = 15.0f;
+    camera->unk1A0 = 15.0f;
+    camera->unk2A4 = camera->unk2BC;
     // RULE-EXCEPTION: block scope, the reference keeps li $a0,0xF8 in the delay slot at 0x151E7D44 instead of moving it above
     // the camera stores, so a block with declarations starts here; the same three locals at function level score 130.
     // Reusing lamp instead of camLamp loses a stack home (frame 0x1A0 not 0x1A8, score 1352). The reference does not show

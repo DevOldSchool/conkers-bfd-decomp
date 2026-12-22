@@ -11,7 +11,7 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_sorted_record_object_groups.md
  */
 
-extern void *D_800DBFF0;
+extern struct108 *D_800DBFF0;
 extern s32 D_800DDA90;
 
 typedef struct {
@@ -575,7 +575,7 @@ void func_1517D5FC(s16 arg0, s16 arg1, s16 arg2, s32 arg3, s32 arg4, s32 arg5) {
         arg0,
         arg1,
         arg2,
-        *(f32 *)((u8 *)D_800DBFF0 + (arg3 * 0x9A0) + 0x380),
+        D_800DBFF0[arg3].unk380,
         arg4,
         arg5,
         D_800DDD1C >> 3);
@@ -688,10 +688,10 @@ void func_1517DE5C(void) {
         func_1517BBAC((s32)D_800CC2D0[0].x_position,
             (s32)D_800CC2D0[0].y_position,
             (s32)D_800CC2D0[0].z_position, 1500,
-            *(f32 *)((u8 *)D_800DBFF0 + 0x380),
-            (s32)*(f32 *)((u8 *)D_800DBFF0 + 0x2F8),
-            (s32)*(f32 *)((u8 *)D_800DBFF0 + 0x2FC),
-            (s32)*(f32 *)((u8 *)D_800DBFF0 + 0x300));
+            D_800DBFF0->unk380,
+            (s32)D_800DBFF0->position.x,
+            (s32)D_800DBFF0->position.y,
+            (s32)D_800DBFF0->position.z);
         for (i = 0; i < 15; i++) {
             if (D_800DD478[i * 26] != 0 && ((Game1A89B0ActiveRecord *)&D_800DDA90)[i].active == 0) {
                 D_800DD478[i * 26] = 0;

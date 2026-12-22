@@ -1148,10 +1148,10 @@ typedef struct Game143E94Packet {
 } Game143E94Packet;
 
 s32 func_150A29C8(u32, u32);
-void func_1512D748(void *, s32, s32);
+void func_1512D748(struct108 *, s32, s32);
 void *func_151D8868(Game143E94Packet *, s32, u8, s32);
 
-extern s32 D_800DBFF0;
+extern struct108 *D_800DBFF0;
 
 u8 func_15143E94(s32 arg0, s32 arg1) {
     u8 success = 0;
@@ -1182,7 +1182,7 @@ u8 func_15143E94(s32 arg0, s32 arg1) {
             if (effect_found != 0) {
                 Game143E94Packet packet;
 
-                func_1512D748(D_800BE9E8 * 0x9A0 + (u8 *)D_800DBFF0, arg0, 1);
+                func_1512D748(&D_800DBFF0[D_800BE9E8], arg0, 1);
                 packet.type = 1;
                 packet.lifetime = (func_150ADA20() & 0xF) + 0x14;
                 packet.size = (func_150ADA20() & 3) + 4;
@@ -1557,12 +1557,12 @@ void func_1514470C(Game16EE20SampleRegion *arg0, f32 *arg1) {
 f32 func_15144A74(void *arg0, void *arg1) {
     return *(f32 *)((u8 *)arg0 + 8) * *(f32 *)((u8 *)arg1 + 8) + (*(f32 *)((u8 *)arg0 + 4) * *(f32 *)((u8 *)arg1 + 4) + *(f32 *)((u8 *)arg1 + 0) * *(f32 *)((u8 *)arg0 + 0));
 }
-extern s32 D_800DBFF0;
+extern struct108 *D_800DBFF0;
 
 f32 func_15144AA8(s32 arg0) {
     f32 var_fv1;
 
-    var_fv1 = *(f32 *)((u8 *)D_800DBFF0 + (arg0 * 0x9A0) + 0x380);
+    var_fv1 = D_800DBFF0[arg0].unk380;
     if (var_fv1 > 360.0f) {
         do {
             var_fv1 -= 360.0f;
@@ -1576,8 +1576,8 @@ f32 func_15144AA8(s32 arg0) {
     return var_fv1;
 }
 
-s32 func_15144B34(s32 arg0) {
-    return (arg0 * 0x9A0) + D_800DBFF0 + 0x2F8;
+Vec3f *func_15144B34(s32 arg0) {
+    return &D_800DBFF0[arg0].position;
 }
 
 f32 func_15144B68(f32 arg0) {

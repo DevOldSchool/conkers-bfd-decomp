@@ -1098,12 +1098,7 @@ s32 func_15196B4C(CharacterFlamethrowerActor *arg0, s32 arg1) {
     }
     return 1;
 }
-typedef struct CharacterFlamethrowerBeamCamera {
-    u8 unknown0[0x2F8];
-    Vec3f position;
-    u8 unknown304[0x69C];
-} CharacterFlamethrowerBeamCamera;
-extern CharacterFlamethrowerBeamCamera *D_800DBFF0;
+extern struct108 *D_800DBFF0;
 typedef struct CharacterFlamethrowerRibbonStyle {
     u8 pad0[0x51];
     u8 shade;
@@ -3094,7 +3089,7 @@ s32 func_1519A9A4(CharacterFlamethrowerActor *arg0) {
 }
 f32 fabsf(f32);
 #pragma intrinsic(fabsf)
-s32 func_15144B34(s32);
+Vec3f *func_15144B34(s32);
 s32 func_150A6360(void *, void *, f32, f32, f32, f32, f32, f32);
 s32 func_15142E24(s32, s32, s32, s32, s32, s32, s32, u8, s32, u8 *, s32);
 Gfx *func_1513F4E4(Gfx *, u8, u8 *);
@@ -3160,7 +3155,7 @@ Gfx *func_1519B4B8(CharacterFlamethrowerActor *arg0, Gfx *arg1, s16 arg2) {
     if (vtx == NULL) {
         return arg1;
     }
-    camera = (Vec3f *)func_15144B34(arg2);
+    camera = func_15144B34(arg2);
     flag = 1;
     arg1 = (Gfx *)func_15142E24((s32)arg1, (s32)D_80091064, 0, 0, 0, 0, 0x6B, 0, 0, &flag, 3);
     arg1 = func_15142B7C(arg1, 0x200005, 0x1F0600);
@@ -3540,7 +3535,7 @@ void func_151D5D60(void *, s16, s32, void **, u8 *);
 void *func_1519C56C(CharacterFlamethrowerRibbon *arg0, s16 arg1) {
     CharacterFlamethrowerVertex *output;
     void *result;
-    s32 camera;
+    Vec3f *camera;
     Vec3f direction;
     Vec3f endpoint;
     f32 x, y, z;
@@ -3570,10 +3565,10 @@ void *func_1519C56C(CharacterFlamethrowerRibbon *arg0, s16 arg1) {
     direction.x = endpoint.x - arg0->start.x;
     direction.y = endpoint.y - arg0->start.y;
     direction.z = endpoint.z - arg0->start.z;
-    func_15145548(&arg0->start, &direction, (void *)camera, &closest, &parameter);
-    x = closest.x - ((f32 *)camera)[0];
-    y = closest.y - ((f32 *)camera)[1];
-    z = closest.z - ((f32 *)camera)[2];
+    func_15145548(&arg0->start, &direction, camera, &closest, &parameter);
+    x = closest.x - camera->x;
+    y = closest.y - camera->y;
+    z = closest.z - camera->z;
     crossX = direction.y * z - y * direction.z;
     crossY = direction.z * x - z * direction.x;
     crossZ = direction.x * y - x * direction.y;

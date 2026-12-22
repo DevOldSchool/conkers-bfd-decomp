@@ -585,8 +585,8 @@ s32 func_15097A8C(s32 arg0, s32 arg1, s32 *arg2) {
         s32 z;
         f32 y;
 
-        x = D_800DBFF0->unk2F8;
-        z = D_800DBFF0->unk300;
+        x = D_800DBFF0->position.x;
+        z = D_800DBFF0->position.z;
         x -= func_15047D60(D_800DBFF0->unk3A0) * 1800.0f;
         z -= func_15047C00(D_800DBFF0->unk3A0) * 1800.0f;
         x += func_150ADA20() % 800 - 400;
@@ -601,7 +601,7 @@ s32 func_15097A8C(s32 arg0, s32 arg1, s32 *arg2) {
         } else if (arg2[5] < z) {
             z = arg2[5] + (arg2[5] - z);
         }
-        y = D_800DBFF0->unk2FC;
+        y = D_800DBFF0->position.y;
         func_1510E7A4(0, 0, &y, 0, 0, 0, x, y, z, y, 0, 0, -10000.0f, 20000.0f);
         actor->x_position = x;
         actor->y_position = arg2[6] + y;

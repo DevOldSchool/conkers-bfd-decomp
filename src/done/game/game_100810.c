@@ -554,7 +554,7 @@ s32 func_150D3FD4(Game100810Trail *arg0) {
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
 void func_151D5D60(void **, s16, s32, void **, u8 *);
-s32 func_15144B34(s32);
+Vec3f *func_15144B34(s32);
 s32 func_15142E24(s32, s32, s32, s32, s32, s32, s32, u8, s32, u8 *, s32);
 Gfx *func_15142C10(Gfx *, s32, s32, s32, s32, u8 *);
 Gfx *func_15142B7C(Gfx *, s32, s32);
@@ -609,7 +609,7 @@ Gfx *func_150D4300(Game100810Trail *arg0, Gfx *gdl, s16 arg2) {
             v += 3;
         }
     }
-    camera = (Vec3f *)func_15144B34(arg2);
+    camera = func_15144B34(arg2);
     flag = 1;
     gdl = (Gfx *)func_15142E24((s32)gdl, (s32)D_80091100, 0, 0, 0, 0, 0x78, 0, 0, &flag, 0x3E);
     gdl = func_15142C10(gdl, 0xFF, 0xFF, 0xFF, 0xFF, &flag);

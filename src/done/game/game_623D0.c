@@ -4,6 +4,7 @@
 #endif
 #include <PR/mbi.h>
 #include "game_functions.h"
+#include "game_render_view.h"
 #include "globals.h"
 
 /*
@@ -136,7 +137,6 @@ void *func_150356C8(void) {
     return ((u8)D_800C3F00 * 0xC) - 0xC + D_800C3F08;
 }
 s32 func_150A6360(void *, void *, f32, f32, f32, f32, f32, f32);
-extern s32 D_800BE628;
 extern void *D_800D1C90[];
 
 s32 func_15035714(s32 arg0, u8 *arg1, u8 *arg2, f32 arg3) {
@@ -145,7 +145,7 @@ s32 func_15035714(s32 arg0, u8 *arg1, u8 *arg2, f32 arg3) {
     f32 temp_ft5;
     f32 var_fv0;
     f32 var_fv1;
-    s32 sp28;
+    GameRenderView *sp28;
     u8 *temp_v0;
     s32 index;
     f32 delta;
@@ -165,7 +165,7 @@ s32 func_15035714(s32 arg0, u8 *arg1, u8 *arg2, f32 arg3) {
     } else {
         var_fv1 = *(f32 *)(arg1 + 0x18) + temp_fa0;
     }
-    if (func_150A6360((void *)sp28, &D_800D9C10,
+    if (func_150A6360(sp28, &D_800D9C10,
                       *(f32 *)(arg2 + 0x30), var_fv1,
                       *(f32 *)(arg2 + 0x38), temp_ft4, temp_ft5,
                       20000.0f) == 0) {
@@ -210,7 +210,7 @@ s32 func_15031070(void *, void *, s32 *, s32 *);
 s32 func_150AD9A0(s32, s32, s32);
 s32 func_10003C40(s32, s32, s32, s32);
 extern struct GameCoreNode *D_800C3EE0;
-extern u8 *D_800DBFF0;
+extern struct108 *D_800DBFF0;
 
 
 /* Queue reflected matrices and colour for an actor and its attachments. */
@@ -256,9 +256,9 @@ void func_15035808(s32 mode, s32 index, f32 x, f32 y, f32 z, f32 pitch, f32 yaw,
     }
 
     limit = (D_800C35EA[0] == 1) ? 10000 : limit;
-    distance = func_150AD9A0(((struct108 *)D_800DBFF0)->unk2F8 - actor->x_position,
-                              ((struct108 *)D_800DBFF0)->unk2FC - actor->y_position,
-                              ((struct108 *)D_800DBFF0)->unk300 - actor->z_position);
+    distance = func_150AD9A0(D_800DBFF0->position.x - actor->x_position,
+                              D_800DBFF0->position.y - actor->y_position,
+                              D_800DBFF0->position.z - actor->z_position);
     if (distance > limit) {
         return;
     }
@@ -422,7 +422,7 @@ void func_15036148(void) {
     s16 output2;
     s32 index;
 
-    if (!(*(s32 *)(D_800DBFF0 + 0x5F0) & 1)) {
+    if (!(D_800DBFF0->unk5F0 & 1)) {
         for (index = 0; index != 25; index++) {
             actor = &D_800CC2D0[index];
             if (actor->interaction_state != 0 && (actor->unk5 == 0 || actor->unk5 == 1)) {

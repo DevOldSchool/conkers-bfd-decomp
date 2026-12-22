@@ -5,6 +5,7 @@
 #endif
 #include <PR/mbi.h>
 #include "game_functions.h"
+#include "game_render_view.h"
 #include "globals.h"
 
 /*
@@ -828,12 +829,6 @@ typedef struct Game215960Progress {
     s32 stage;
 } Game215960Progress;
 
-typedef struct Game215960View {
-    u8 unk_00[4];
-    f32 width;
-    f32 height;
-} Game215960View;
-
 s8 func_151E564C(void);
 Game215960Command *func_151E89A0(Game215960Command *, s32, s32);
 void func_151EDB58(void *);
@@ -847,7 +842,6 @@ Gfx *func_151EDBDC(Gfx *, Game1ED90CObject *, f32, f32, f32);
 Game215960Command *func_151ED430(Game215960Command *, void *, s32, s32, s32, s32, f32, s32);
 extern SceneHeader *D_800B0DF0;
 
-extern Game215960View *D_800BE628;
 
 Game215960Command *func_151EB06C(Game215960Command *arg0) {
     s32 timer;

@@ -136,7 +136,7 @@ void func_15101350(u8 *arg0) {
 }
 void *func_10022EC0(void *, const void *, u32);
 f32 func_15047D60(f32);
-s32 func_15144B34(s32);
+Vec3f *func_15144B34(s32);
 void func_15145548(Vec3f *, Vec3f *, Vec3f *, Vec3f *, f32 *);
 void func_151D5D60(void *, s16, s32, void **, u8 *);
 f32 sqrtf(f32);
@@ -478,7 +478,7 @@ Vtx_t *func_151019C4(Game12E540Beam *arg0, s16 arg1) {
         } else {
             return NULL;
         }
-        camera = (Vec3f *)func_15144B34(arg1);
+        camera = func_15144B34(arg1);
         p0 = arg0->start;
         if (3508.0f < state->maxLength) {
             f32 scale = 3508.0f / state->maxLength;

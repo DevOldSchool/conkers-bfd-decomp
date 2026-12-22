@@ -724,7 +724,7 @@ void func_1505B5F8(void *, f32);
 s32 func_1505C7D8(void *, s32);
 void func_1506E5FC(void);
 s32 func_15081574(s32, f32, f32, void **, s32, s32);
-void func_1512D748(void *, s32, s32);
+void func_1512D748(struct108 *, s32, s32);
 void func_1514AD9C(Vec3f *, s32, s32);
 void func_151DCDE0(void *, u8, s32);
 
@@ -871,9 +871,9 @@ void func_1505528C(struct127 *arg0) {
     }
     func_1503192C(arg0, kind, alpha, 0);
     if (kind == 0x1F) {
-        dx = D_800DBFF0->unk2F8 - arg0->x_position;
-        dy = D_800DBFF0->unk2FC - arg0->y_position;
-        dist = dx * dx + dy * dy + (D_800DBFF0->unk300 - arg0->z_position) * (D_800DBFF0->unk300 - arg0->z_position);
+        dx = D_800DBFF0->position.x - arg0->x_position;
+        dy = D_800DBFF0->position.y - arg0->y_position;
+        dist = dx * dx + dy * dy + (D_800DBFF0->position.z - arg0->z_position) * (D_800DBFF0->position.z - arg0->z_position);
         if (dist < 900.0f) {
             func_1512D748(D_800DBFF0, 8, 0);
             func_10010F88(0x2E1, 0x6D60, 0, 0, 0, (s32)arg0->x_position, (s32)arg0->y_position, (s32)arg0->z_position, 0x1F4, 0x3E8);

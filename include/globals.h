@@ -3362,7 +3362,7 @@ extern s8 D_800BC448[];
 extern u16 D_800BE2A0;
 extern u16 D_800BE2A2;
 extern u16 D_800BE2A4;
-extern u8 *D_800BE2B0[];
+extern u16 *D_800BE2B0[];
 extern u8 D_800BE2D0[];
 extern u8 D_800BE2F0[];
 extern s16 D_800BE3DC;

@@ -5,6 +5,7 @@
 #include <PR/mbi.h>
 #include "game_functions.h"
 #include "game_command.h"
+#include "game_render_view.h"
 #include "globals.h"
 
 /*
@@ -371,17 +372,8 @@ void func_1502C608(s32 arg0) {
         }
     }
 }
-typedef struct Game58F80LodView {
-    u8 pad0[0x2F8];
-    f32 x;
-    f32 y;
-    f32 z;
-    u8 pad304[0xD0];
-    struct Game58F80Rider *rider;
-    u8 pad3D8[0x5C8];
-} Game58F80LodView;
 
-extern Game58F80LodView *D_800DBFF0;
+extern struct108 *D_800DBFF0;
 void func_150837D4(s32, s32, s32);
 
 /* Semantic role: actor_update_distance_representation.
@@ -391,7 +383,7 @@ void func_150837D4(s32, s32, s32);
  * See docs/evidence/assets/naming/actor_representation_selection_semantics.md.
  */
 void func_1502C6E8(s32 arg0, s16 arg1, s32 arg2) {
-    Game58F80LodView *view;
+    struct108 *view;
     f32 delta;
     f32 distance;
     s32 selected;
@@ -411,12 +403,12 @@ void func_1502C6E8(s32 arg0, s16 arg1, s32 arg2) {
         maximum = actor->unk_2C8 - 1;
         if (maximum != -1) {
             model = func_150849A0(actor);
-            delta = view->x - actor->x_position;
+            delta = view->position.x - actor->x_position;
             distance = delta * delta;
-            delta = view->y - actor->y_position;
+            delta = view->position.y - actor->y_position;
             delta *= delta;
             distance += delta;
-            delta = view->z - actor->z_position;
+            delta = view->position.z - actor->z_position;
             delta *= delta;
             distance += delta;
             if (distance < ranges[0] * ranges[0]) {
@@ -992,10 +984,6 @@ void func_1502DB84(f32 *arg0, s32 arg1) {
     }
     D_800C3E7A += size;
 }
-typedef struct Game58F80Rider {
-    u8 unk_0[0x197];
-    u8 unk_197;
-} Game58F80Rider;
 
 
 f32 sqrtf(f32);
@@ -1138,7 +1126,6 @@ void func_1502E474(void) {
 }
 
 void func_1502E9FC(s32, s32);
-extern s32 D_800BE628;
 s32 func_150A6360(void *, void *, f32, f32, f32, f32, f32, f32);
 s32 func_1503F904(void *, s32, s32);
 void func_1506160C(u8 *, u8, u8, u8, u8);
@@ -1210,12 +1197,12 @@ void func_1502E4C4(s32 arg0) {
         }
     }
     for (i = 0; i <= D_80082FA0; i++) {
-        void *view;
+        GameRenderView *view;
         s32 reach;
-        view = (void *)(i * 0x180 + D_800BE628);
+        view = &D_800BE628[i];
         viewport = &D_800D9C10[i * 0x40];
         failed = 0;
-        if (D_800DBFF0[i].rider->unk_197 != 0) {
+        if (D_800DBFF0[i].unk3D4->unk197 != 0) {
             reach = 100000;
         } else {
             reach = range;

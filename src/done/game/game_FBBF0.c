@@ -14,7 +14,6 @@ typedef struct {
     u8 pad85[0x9B]; u8 active120;
     u8 pad121[0x89]; s16 count; u8 active1AC;
 } GameFBBF0State;
-typedef struct { u8 pad00[0x37C]; f32 yaw; u8 pad380[0x620]; } GameFBBF0Camera;
 
 s32 func_15052F9C(void *, f32, s32, s32, s32, s32, s32, s32, s32, s32);
 void func_1505327C(u8 *, f32, f32, s32, s32);
@@ -22,7 +21,7 @@ u16 func_1505A630(f32, f32, s32);
 
 f32 func_1505A5CC(void *);                          /* extern */
 void func_15063168(void *);                        /* extern */
-extern GameFBBF0Camera *D_800DBFF0;
+extern struct108 *D_800DBFF0;
 
 void func_150CE740(struct127 *arg0) {
     GameFBBF0State *owner;
@@ -73,7 +72,7 @@ void func_150CE740(struct127 *arg0) {
         arg0->unk124 = 0;
         if ((arg0->disable_run == 0) && ((D_800BE616 == 0) || (arg0->unk31C->unk84 == 0))) {
             if (D_800BE616 != 0) {
-                D_800CC280 = D_800DBFF0[D_800C3E78].yaw * D_800A0820;
+                D_800CC280 = D_800DBFF0[D_800C3E78].unk37C * D_800A0820;
                 sp42 = func_1505A630(D_800CC284->stick_x, D_800CC284->stick_y, 0) + D_800CC280;
                 arg0->unk44 = func_1505A5CC(D_800CC284);
             } else {

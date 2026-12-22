@@ -314,17 +314,9 @@ f32 func_15184368(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5) {
     return best;
 }
 
-typedef struct Game184DF0Camera {
-    u8 pad0[0x2F8];
-    f32 x;
-    f32 y;
-    f32 z;
-    u8 pad304[0x69C];
-} Game184DF0Camera;
-
 s32 func_150AD9A0(s32, s32, s32);
 s32 func_15184150(s32, f32 *, f32 *, f32 *);
-extern Game184DF0Camera *D_800DBFF0;
+extern struct108 *D_800DBFF0;
 
 s32 func_15184DF0(s32 arg0, s32 arg1, f32 *arg2, f32 *arg3, f32 *arg4) {
     f32 x;
@@ -336,7 +328,7 @@ s32 func_15184DF0(s32 arg0, s32 arg1, f32 *arg2, f32 *arg3, f32 *arg4) {
     x = D_800CC2D0[arg0].x_position;
     y = D_800CC2D0[arg0].y_position;
     z = D_800CC2D0[arg0].z_position;
-    distance = func_150AD9A0((s32)(x - D_800DBFF0[arg1].x), (s32)(y - D_800DBFF0[arg1].y), (s32)(z - D_800DBFF0[arg1].z));
+    distance = func_150AD9A0((s32)(x - D_800DBFF0[arg1].position.x), (s32)(y - D_800DBFF0[arg1].position.y), (s32)(z - D_800DBFF0[arg1].position.z));
     if (distance >= 0x7D1) {
         D_800D3688 = 0.0f;
         D_800D368C = D_800D3688;

@@ -88,7 +88,7 @@ Gfx *func_151B2974(Gfx *arg0, Game1DFE00Beam *arg1, s16 arg2) {
         func_15143134((f32 *)&link->start, (f32 *)&start, matrix);
         func_15143134((f32 *)&link->end, (f32 *)&end, matrix);
         flag = 1;
-        camera = (Vec3f *)&D_800DBFF0[arg2].unk2F8;
+        camera = &D_800DBFF0[arg2].position;
         arg0 = func_15142B7C(arg0, 0x200005, 0x60600);
         arg0 = (Gfx *)func_15142E24((s32)arg0, (s32)D_80090DE8, 0, 0, 0, 0, 0x36, 0, 0, &flag, 3);
         arg0 = func_15142C10(arg0, 0xFF, 0xFF, 0xFF, 0xFF, &flag);

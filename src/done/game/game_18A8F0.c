@@ -185,14 +185,7 @@ void func_1515E43C(s32, s32, s32, s32, u8 *, u8 *, u8 *, u8 *);
 void func_1515EC78(Game18A8F0Light *, s32, Game18A8F0LightOutput *, s32, s32, s32, s32);
 f32 sqrtf(f32);
 #pragma intrinsic (sqrtf)
-typedef struct Game18A8F0Camera {
-    u8 pad0[0x2BC];
-    Vec3f eye;
-    u8 pad2C8[0x30];
-    Vec3f position;
-    u8 pad304[0x69C];
-} Game18A8F0Camera; /* 0x9A0 */
-extern Game18A8F0Camera *D_800DBFF0;
+extern struct108 *D_800DBFF0;
 
 Game18A8F0Command *func_1515D914(Game18A8F0Command *gdl, s32 viewport, s32 x, s32 y, s32 z, u32 arg5,
                                  Game18A8F0LightOutput *lights, s32 maxLights, u8 *ambient, s8 *countOut,
@@ -254,9 +247,9 @@ Game18A8F0Command *func_1515D914(Game18A8F0Command *gdl, s32 viewport, s32 x, s3
         pos[1] = y;
         pos[2] = z;
     } else {
-        dir[0] = D_800DBFF0[viewport].eye.x - D_800DBFF0[viewport].position.x;
-        dir[1] = D_800DBFF0[viewport].eye.y - D_800DBFF0[viewport].position.y;
-        dir[2] = D_800DBFF0[viewport].eye.z - D_800DBFF0[viewport].position.z;
+        dir[0] = D_800DBFF0[viewport].unk2BC.x - D_800DBFF0[viewport].position.x;
+        dir[1] = D_800DBFF0[viewport].unk2BC.y - D_800DBFF0[viewport].position.y;
+        dir[2] = D_800DBFF0[viewport].unk2BC.z - D_800DBFF0[viewport].position.z;
         len = sqrtf(dir[0] * dir[0] + dir[1] * dir[1] + dir[2] * dir[2]);
         if (len != 0.0f) {
             pos[0] = dir[0] * (1000.0f / len) + x;

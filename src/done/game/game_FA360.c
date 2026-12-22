@@ -291,7 +291,7 @@ f32 fabsf(f32);
  */
 s32 D_80088870 = 0;
 GameFA360Angles D_80088874 = { { 0.19999999f, 1.3f, 2.3f, 3.3999999f, 5.4f } };
-extern u8 *D_800DBFF0;
+extern struct108 *D_800DBFF0;
 
 void func_150CD7F8(u8 *arg0) {
     f32 random;
@@ -316,7 +316,7 @@ void func_150CD7F8(u8 *arg0) {
             index = func_150ADA20() % 5U;
             angle = func_150ADA68() * 0.59999996f;
             angle += angles.values[index];
-            yaw = *(f32 *)(D_800DBFF0 + 0x380 + D_80082FA4 * 0x9A0) - 180.0f;
+            yaw = D_800DBFF0[D_80082FA4].unk380 - 180.0f;
             while (yaw > 360.0f) {
                 yaw -= 360.0f;
             }

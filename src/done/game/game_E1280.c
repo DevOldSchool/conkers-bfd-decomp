@@ -307,7 +307,7 @@ Gfx *func_150B4710(GameE1280TimedObject *arg0, Gfx *arg1, s16 arg2) {
     if (arg0->count >= 2) {
         func_151D5D60(arg0->buffers, arg2, (arg0->capacity * 2 + 10) * sizeof(Vtx_t), (void **)&vtx, NULL);
         if (vtx != NULL) {
-            camera = (Vec3f *)&D_800DBFF0[arg2].unk2F8;
+            camera = &D_800DBFF0[arg2].position;
             settings = arg0->state;
             records = arg0->entries;
             flag = 1;

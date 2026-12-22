@@ -161,7 +161,7 @@ f32 func_15047D60(f32);
 f32 func_15047C00(f32);
 s32 func_15046C80(Vec3f *, u16, f32, Game71820Hit *);
 f32 func_15144AA8(s32);
-s32 func_15144B34(s32);
+Vec3f *func_15144B34(s32);
 void *func_10022EC0(void *, const void *, u32);
 extern Game71820Hit D_800D9860;
 
@@ -520,7 +520,7 @@ Gfx *func_151D014C(Gfx *gdl, Game1FC830BeamActor *arg1, s16 arg2) {
     changed = 1;
     func_15143134(&D_800AAF5C[state->index].x, &start.x, owner->unk_1D4 + 0x80);
     func_15143134(&D_800AAF74.x, &end.x, owner->unk_1D4 + (D_800AAF80[state->index] << 6));
-    pos = (Vec3f *)func_15144B34(arg2);
+    pos = func_15144B34(arg2);
     gdl = func_15142B7C(gdl, 0x200005, 0x60600);
     gdl = (Gfx *)func_15142E24((s32)gdl, (s32)D_80091154, 0, 0, 0, 0, 0x7F, 0, 0, &changed, 3);
     gdl = func_1513F4E4(gdl, 0x3B, &changed);

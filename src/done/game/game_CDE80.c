@@ -8,21 +8,10 @@
  */
 
 s32 func_150A1DA0(struct127 *, struct178 *, s32);
-extern s32 D_800DBFF0;
+extern struct108 *D_800DBFF0;
 s32 func_1000E46C(s32, s32, s32, s32);
 void func_1000FC18(s32, s16, s16, s16, s32);
 void func_150A23E4(struct178 *);
-
-typedef struct GameCDE80Listener {
-    u8 unk_000[0x938];
-    f32 unk_938;
-    f32 unk_93C;
-    f32 unk_940;
-    f32 unk_944;
-    u8 unk_948;
-    s8 unk_949;
-    u8 unk_94A[0x56];
-} GameCDE80Listener;
 
 void func_150A09D0(s32 arg0) {
     u32 index;
@@ -77,7 +66,7 @@ void func_150A09D0(s32 arg0) {
                 s32 actorIndex;
 
                 for (actorIndex = 0; actorIndex <= D_80082FA0; actorIndex++) {
-                    GameCDE80Listener *actor = (GameCDE80Listener *)(D_800DBFF0 + actorIndex * 0x9A0);
+                    struct108 *actor = &D_800DBFF0[actorIndex];
 
                     actor->unk_93C = D_800D3098[index].unk0;
                     actor->unk_940 = D_800D3098[index].unk_2;
@@ -860,24 +849,24 @@ s32 func_150A2CA4(s32 arg0) {
     }
     return -1;
 }
-extern s32 D_800DBFF0;
+extern struct108 *D_800DBFF0;
 
 s32 func_150A2D84(s32 arg0, s32 arg1) {
-    u8 *source;
+    struct108 *source;
     struct127 actor;
 
-    source = (u8 *) (D_800DBFF0 + (arg0 * 0x9A0));
+    source = &D_800DBFF0[arg0];
     arg1 &= 0xFFF;
     if ((u32) D_800D3094 < (u32)arg1) {
         return 1;
     }
-    actor.x_position = *(f32 *) (source + 0x2F8);
-    actor.y_position = *(f32 *) (source + 0x2FC);
-    actor.z_position = *(f32 *) (source + 0x300);
+    actor.x_position = source->position.x;
+    actor.y_position = source->position.y;
+    actor.z_position = source->position.z;
     actor.unk180 = actor.y_position;
-    actor.old_x_position = *(f32 *) (source + 0x304);
-    actor.old_y_position = *(f32 *) (source + 0x308);
-    actor.old_z_position = *(f32 *) (source + 0x30C);
+    actor.old_x_position = source->unk304.x;
+    actor.old_y_position = source->unk304.y;
+    actor.old_z_position = source->unk304.z;
     return func_150A1DA0(&actor, &D_800D3098[arg1], 0);
 }
 
@@ -923,18 +912,18 @@ s32 func_150A2EE4(s32 arg0, s32 arg1) {
     }
     return 0;
 }
-extern s32 D_800DBFF0;
+extern struct108 *D_800DBFF0;
 
 s32 func_150A2FA4(s32 arg0, s32 arg1) {
-    u8 *actor;
+    struct108 *actor;
 
-    actor = (u8 *)((arg0 * 0x9A0) + D_800DBFF0);
+    actor = &D_800DBFF0[arg0];
     arg1 &= 0xFFF;
     if (D_800D3094 < arg1) {
         return 1;
     }
     if ((D_800D3098[arg1].unk_15 & 3) == 3) {
-        return func_150A2E4C(&D_800D3098[arg1], *(f32 *)(actor + 0x2F8), *(f32 *)(actor + 0x2FC), *(f32 *)(actor + 0x300));
+        return func_150A2E4C(&D_800D3098[arg1], actor->position.x, actor->position.y, actor->position.z);
     }
     return 0;
 }

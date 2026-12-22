@@ -487,7 +487,7 @@ void func_150C29F0(GameEF410Emitter *arg0) {
     arg0->timerE = (func_150ADA20() % 51U) + 25;
 }
 f32 func_150484A0(f32, f32);
-s32 func_15144B34(s32);
+Vec3f *func_15144B34(s32);
 f32 func_15144C8C(f32, f32);
 void *func_10022EC0(void *, const void *, u32);
 void func_1514373C(f32, f32, f32 *, f32 *);
@@ -507,7 +507,7 @@ void func_150C2C00(GameEF410Emitter *arg0) {
     timer = &arg0->field28[0];
     *timer += func_150ADA68() * 20.0f * 1.0e-09f * D_800BE9A4 * 36447764.0f;
     if (*timer > 1.0f) {
-        vector = (Vec3f *)func_15144B34(D_80082FA4);
+        vector = func_15144B34(D_80082FA4);
         distance = vector->x * vector->x + vector->z * vector->z;
         if (2500000.0f < distance) {
             packet.field20 = 0x6231;

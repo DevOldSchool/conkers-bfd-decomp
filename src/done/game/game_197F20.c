@@ -283,7 +283,7 @@ void func_1516AA70(Game197F20Camera *arg0) {
             }
             arg0->config->flags &= ~0x1000;
             D_800CC4B3[arg0->config->index9 * 0x32C] = 0;
-            *(s16 *)player->pad6CC = 0;
+            player->unk_6CC = 0;
             arg0->config->count = 0;
             func_1516972C(arg0);
         }
@@ -632,10 +632,10 @@ void func_1516CC58(Game197F20Camera *arg0) {
 
     if (config->flags & 0x8000) {
         scale = *config->x * 0.01f;
-        arg0->x = *(f32 *)((u8 *)D_800BE628 + 4) * scale;
+        arg0->x = D_800BE628->width * scale;
         scale = *config->y * 0.01f;
         scale = 1.0f - scale;
-        arg0->y = *(f32 *)((u8 *)D_800BE628 + 8) * scale;
+        arg0->y = D_800BE628->height * scale;
         value = *config->zoom * 0.01f;
         value = (value < 0.0f) ? 0.0f : ((value > 1.0f) ? 1.0f : value);
         value = 70.0f * value + 55.0f;

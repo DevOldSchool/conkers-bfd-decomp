@@ -125,7 +125,7 @@ void func_151D8C00(void *, u8 *);
 void func_151D8BE0(s32 arg0) {
     func_151D8C00((void *)arg0, (u8 *)(arg0 + 0x18));
 }
-s32 func_15144B34(s32);
+Vec3f *func_15144B34(s32);
 
 void func_151D8C00(void *arg0, u8 *arg1) {
     f32 delta;

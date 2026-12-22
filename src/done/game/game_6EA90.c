@@ -4,6 +4,7 @@
 #endif
 #include <PR/mbi.h>
 #include <PR/gbi.h>
+#include "game_render_view.h"
 #include "globals.h"
 
 /*
@@ -112,23 +113,10 @@ typedef struct Game6EA90Sprite {
     void *data;
 } Game6EA90Sprite;
 
-typedef struct Game6EA90View {
-    u8 unk_00[0x14];
-    f32 scaleX;
-    f32 scaleY;
-    u8 unk_1C[8];
-    f32 top;
-    f32 bottom;
-    f32 left;
-    f32 right;
-    u8 unk_34[0x14C];
-} Game6EA90View;
-
 s32 func_15042C40(u8);
 f32 func_15047C00(f32);
 s32 func_15094F70(s32, void *, s32, void *, s32, s32, s32, s32, s32);
 s32 func_15095A48(s32, void *, f32, f32);
-extern Game6EA90View *D_800BE628;
 
 Gfx *func_150417AC(Gfx *dl, f32 x, f32 y, u8 *text, u8 red, u8 green, u8 blue,
                                 u8 alpha, f32 scaleX, f32 scaleY, s32 count) {
@@ -136,7 +124,7 @@ Gfx *func_150417AC(Gfx *dl, f32 x, f32 y, u8 *text, u8 red, u8 green, u8 blue,
     u8 *image;
     Game6EA90Sprite sprite;
     s32 frame;
-    Game6EA90View *view;
+    GameRenderView *view;
     f32 sx;
     f32 sy;
     s32 width;
@@ -175,9 +163,9 @@ Gfx *func_150417AC(Gfx *dl, f32 x, f32 y, u8 *text, u8 red, u8 green, u8 blue,
         return dl;
     }
     // RULE-EXCEPTION: interchangeable, the reference adds base then index (0x1504181C addu v1,t6,t8); &D_800BE628[D_80082FA4] adds index then base and does not match
-    view = (Game6EA90View *)((u8 *)D_800BE628 + D_80082FA4 * sizeof(Game6EA90View));
-    scaleX *= view->scaleX;
-    scaleY *= view->scaleY;
+    view = (GameRenderView *)((u8 *)D_800BE628 + D_80082FA4 * sizeof(GameRenderView));
+    scaleX *= view->unk_14;
+    scaleY *= view->unk_18;
     scaleX *= D_800380A0;
     scaleY *= D_800380A4;
     prevWidth = prevHeight = -1;
@@ -377,10 +365,10 @@ Gfx *func_150417AC(Gfx *dl, f32 x, f32 y, u8 *text, u8 red, u8 green, u8 blue,
                     if (D_800CBD5D != 0) {
                         lift += wobble;
                     }
-                    view = (Game6EA90View *)((u8 *)D_800BE628 + D_80082FA4 * sizeof(Game6EA90View));
-                    dx = view->scaleX * ((width >> 1) * scale) * D_800380A0;
+                    view = (GameRenderView *)((u8 *)D_800BE628 + D_80082FA4 * sizeof(GameRenderView));
+                    dx = view->unk_14 * ((width >> 1) * scale) * D_800380A0;
                     x += dx;
-                    dy = view->scaleY * ((height >> 1) * scale) * D_800380A4;
+                    dy = view->unk_18 * ((height >> 1) * scale) * D_800380A4;
                     y += dy;
                     sprite.flip = 0;
                     sprite.alpha = alpha;
@@ -423,7 +411,7 @@ Gfx *func_150417AC(Gfx *dl, f32 x, f32 y, u8 *text, u8 red, u8 green, u8 blue,
             }
             x += ((Game6EA90Glyph *)D_80085994[font])[glyph].xOffset * D_800380A0 * sx;
             y += (((Game6EA90Glyph *)D_80085994[font])[glyph].yOffset - off) * D_800380A4 * sy;
-            view = (Game6EA90View *)((u8 *)D_800BE628 + D_80082FA4 * sizeof(Game6EA90View));
+            view = (GameRenderView *)((u8 *)D_800BE628 + D_80082FA4 * sizeof(GameRenderView));
             if (view->left <= x + width * D_800380A0 && x < view->right && view->top <= y + height * D_800380A4 &&
                 y < view->bottom) {
                 // RULE-EXCEPTION: frame, the reference reserves a home at 0xe0 that no instruction touches; without this local the frame is 0x1b0 not 0x1b8, and an unused local does not match either

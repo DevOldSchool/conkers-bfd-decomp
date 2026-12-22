@@ -4,6 +4,7 @@
 #include "game_functions.h"
 #define F3DEX_GBI_2
 #include <PR/gbi.h>
+#include "game_render_view.h"
 #include "globals.h"
 
 /*
@@ -5426,7 +5427,6 @@ void func_15061B4C(void) {
     }
 }
 s32 func_150A6360(void *, void *, f32, f32, f32, f32, f32, f32);
-extern s32 D_800BE628;
 
 s32 func_150623F4(u8 *actor) {
     f32 radius;
@@ -5484,7 +5484,7 @@ s32 func_150623F4(u8 *actor) {
     height = *(f32 *)(actor + 0x150) * (f32)*(s16 *)(D_800D1C90[type] + 0x10);
     for (i = 0; i <= D_80082FA0; i++) {
         clear = 1;
-        if (func_150A6360(i * 0x180 + (u8 *)D_800BE628, D_800D9C10 + i * 0x40, *(f32 *)(actor + 0x14), *(f32 *)(actor + 0x18) + height, *(f32 *)(actor + 0x1C), radius, radius, 20000.0f) != 0) {
+        if (func_150A6360(&D_800BE628[i], D_800D9C10 + i * 0x40, *(f32 *)(actor + 0x14), *(f32 *)(actor + 0x18) + height, *(f32 *)(actor + 0x1C), radius, radius, 20000.0f) != 0) {
             clear = 0;
             break;
         }
@@ -5516,22 +5516,13 @@ void func_150627D4(void *arg0) {
     func_1503B840(arg0);
     func_15039CC8(arg0);
 }
-typedef struct Game83300SwapChild {
-    u8 pad0[0x197];
-    u8 field197;
-} Game83300SwapChild;
 
 /* Whole actor copies (struct127, 0x32C) and bank arithmetic (this view, 0x9A0) prove the strides. */
-typedef struct Game83300SwapView {
-    u8 pad0[0x3D4];
-    Game83300SwapChild *child;
-    u8 pad3D8[0x5C8];
-} Game83300SwapView;
 
 void func_15146508(void *, void *);
 void func_15033EC4(s32, s32);
 void func_150615DC(void *);
-extern Game83300SwapView *D_800DBFF0;
+extern struct108 *D_800DBFF0;
 
 void func_15062800(struct127 *arg0, struct127 *arg1) {
     SpawnRecord *header;
@@ -5550,7 +5541,7 @@ void func_15062800(struct127 *arg0, struct127 *arg1) {
     arg1->unk127 = secondIndex;
     arg1->unique_id = secondIndex + 1;
     arg1->unk13F = secondIndex;
-    arg1->camera = (struct108 *)&D_800DBFF0[secondIndex];
+    arg1->camera = &D_800DBFF0[secondIndex];
     arg0->unk127 = firstIndex;
     arg0->unique_id = firstIndex + 1;
     arg0->unk13F = firstIndex;
@@ -5558,7 +5549,7 @@ void func_15062800(struct127 *arg0, struct127 *arg1) {
     header = arg0->unk144;
     arg0->unk144 = arg1->unk144;
     arg1->unk144 = header;
-    D_800DBFF0[secondIndex].child = (Game83300SwapChild *)arg1->unk31C;
+    D_800DBFF0[secondIndex].unk3D4 = arg1->unk31C;
     arg1->unk31C->unk197 = 0;
     func_15033EC4(arg1->unique_id, arg0->unique_id);
     if (arg1->unk_2D4 != NULL) {

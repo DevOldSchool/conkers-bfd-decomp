@@ -84,7 +84,7 @@ copy_done:
     }
     return result;
 }
-s32 func_15144B34(s32);
+Vec3f *func_15144B34(s32);
 s32 func_15144CEC(f32 *, f32 *, f32 *, f32 *, f32 *, u8);
 void func_151D5D60(void **, s16, s32, void **, u8 *);
 extern s32 (*D_80089F90[])(void *, s16);
@@ -140,7 +140,7 @@ Vtx *func_151408A4(Game16DC80Object *arg0, s16 arg1) {
             screen[1] < D_800BE628[arg1].top || D_800BE628[arg1].bottom < screen[1]) {
             return NULL;
         }
-        target = (Vec3f *)func_15144B34(arg1);
+        target = func_15144B34(arg1);
         /* The block starts after target is stored: the ROM stores it (sw at 0x151409EC) before it forms
          * &fresh (addiu at 0x151409F0); with fresh declared at function scope the two instructions swap. */
         {

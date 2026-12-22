@@ -34,17 +34,11 @@ typedef struct Game1BBFC0Beam {
     Game1BBFC0Motion motion;
 } Game1BBFC0Beam;
 
-typedef struct Game1BBFC0Camera {
-    u8 unknown0[0x2F8];
-    Vec3f position;
-    u8 unknown304[0x69C];
-} Game1BBFC0Camera;
-
 void *func_10022EC0(void *, const void *, u32);
 void func_151D5D60(void *, s16, s32, void **, u8 *);
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
-extern Game1BBFC0Camera *D_800DBFF0;
+extern struct108 *D_800DBFF0;
 
 void *func_1518EB10(Game1BBFC0Beam *arg0, s16 arg1) {
     Game1BBFC0Vertex *vertices;

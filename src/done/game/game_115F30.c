@@ -35,7 +35,7 @@ typedef struct Game115F30WeightedNode {
 } Game115F30WeightedNode;
 
 f32 func_150ADA68(void);
-s32 func_15144B34(s32);
+Vec3f *func_15144B34(s32);
 void func_1514470C(void *, f32 *);
 extern Game115F30WeightedNode *D_800DCDC4;
 

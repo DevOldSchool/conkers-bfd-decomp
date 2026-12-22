@@ -1005,7 +1005,7 @@ void func_151AB3A4(f32 arg0, f32 arg1, f32 arg2, f32 arg3,
 }
 s32 func_10010F30(s32, s32, s32, s32, s32);
 void func_100111C8(s32, void *);
-extern void *D_800DBFF0;
+extern struct108 *D_800DBFF0;
 
 u8 func_151AB6B8(void *arg0) {
     u8 result;
@@ -1014,11 +1014,11 @@ u8 func_151AB6B8(void *arg0) {
     result = 1;
     state = (u8 *)arg0 + 0x58;
     if ((*(u16 *)((u8 *)arg0 + 0x5E) != 0) &&
-        ((*(s32 *)((u8 *)D_800DBFF0 + 0x5F0) & 1) == 0)) {
+        ((D_800DBFF0->unk5F0 & 1) == 0)) {
         func_100111C8(*(u16 *)(state + 6), arg0);
         *(u16 *)(state + 6) = 0;
     } else if ((*(u16 *)(state + 6) == 0) &&
-               (*(s32 *)((u8 *)D_800DBFF0 + 0x5F0) & 1)) {
+               (D_800DBFF0->unk5F0 & 1)) {
         *(s16 *)(state + 6) = (s16)func_10010F30(0x355, 0x7D00, 0x40, 0, 0);
     }
     if (state[4] == 0) {

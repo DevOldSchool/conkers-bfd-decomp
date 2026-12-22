@@ -472,29 +472,11 @@ void func_1511BDF4(Game1483E0State *arg0) {
     }
 }
 f32 func_150484A0(f32, f32);                        /* extern */
-extern void *D_800DBFF0;
+extern struct108 *D_800DBFF0;
 
 void func_1511BE5C(void *arg0) {
-    *(f32 *)((u8 *)arg0 + 4) = (f32) (func_150484A0((f32) *(s16 *)((u8 *)arg0 + 0x10) - *(f32 *)((u8 *)D_800DBFF0 + 0x2F8), (f32) *(s16 *)((u8 *)arg0 + 0x14) - *(f32 *)((u8 *)D_800DBFF0 + 0x300)) * D_800A31E0);
+    *(f32 *)((u8 *)arg0 + 4) = (f32) (func_150484A0((f32) *(s16 *)((u8 *)arg0 + 0x10) - D_800DBFF0->position.x, (f32) *(s16 *)((u8 *)arg0 + 0x14) - D_800DBFF0->position.z) * D_800A31E0);
 }
-typedef struct Game1483E0SwayRider {
-    u8 unk_000[0x6B];
-    u8 unk_06B;
-    s16 unk_06C;
-    s16 unk_06E;
-    s16 unk_070;
-    u8 unk_072[0x12];
-    u8 unk_084;
-    u8 unk_085[0x12A];
-    s8 unk_1AF;
-} Game1483E0SwayRider;
-
-typedef struct Game1483E0LiftPlayer {
-    u8 unk_000[0x3D0];
-    struct127 *actor;
-    Game1483E0SwayRider *link;
-    u8 unk_3D8[0x5C8];
-} Game1483E0LiftPlayer;
 
 typedef struct Game1483E0Lift {
     u8 unk_00[0x10];
@@ -521,7 +503,7 @@ void func_1511BEBC(Game1483E0Lift *arg0) {
     f32 pos[3];
     s16 target;
     s32 i;
-    Game1483E0LiftPlayer *player;
+    struct108 *player;
     struct127 *obj;
     struct127 *actor;
     s32 mode;
@@ -562,11 +544,11 @@ void func_1511BEBC(Game1483E0Lift *arg0) {
         pos[2] = arg0->z;
         if (mode != 3 && mode != 1) {
             for (i = 0; i < D_8008FD8C; i++) {
-                player = &((Game1483E0LiftPlayer *)D_800DBFF0)[i];
-                if (player->link->unk_06B >= 4) {
+                player = &D_800DBFF0[i];
+                if (player->unk3D4->unk6B >= 4) {
                     continue;
                 }
-                obj = player->actor;
+                obj = player->unk3D0;
                 if (obj->y_position + 40.0f < pos[1]) {
                     dy = obj->y_position + obj->unkE6 - pos[1];
                     dz = obj->z_position - pos[2];
@@ -632,9 +614,9 @@ void func_1511BEBC(Game1483E0Lift *arg0) {
                 }
                 // RULE-EXCEPTION: repeated stores, the reference writes the link position here (0x1511C36C) and again after the branch (0x1511C430); without these 8053
                 if (actor != NULL) {
-                    ((Game1483E0SwayRider *)actor->unk31C)->unk_06C = pos[0];
-                    ((Game1483E0SwayRider *)actor->unk31C)->unk_06E = pos[1];
-                    ((Game1483E0SwayRider *)actor->unk31C)->unk_070 = pos[2];
+                    actor->unk31C->unk_6C = pos[0];
+                    actor->unk31C->unk_6E = pos[1];
+                    actor->unk31C->unk_70 = pos[2];
                 }
             } else if (actor != NULL) {
                 if (count == 0 && actor->unk31C->unk6B == 0) {
@@ -656,9 +638,9 @@ void func_1511BEBC(Game1483E0Lift *arg0) {
                 }
             }
             if (actor != NULL) {
-                ((Game1483E0SwayRider *)actor->unk31C)->unk_06C = pos[0];
-                ((Game1483E0SwayRider *)actor->unk31C)->unk_06E = pos[1];
-                ((Game1483E0SwayRider *)actor->unk31C)->unk_070 = pos[2];
+                actor->unk31C->unk_6C = pos[0];
+                actor->unk31C->unk_6E = pos[1];
+                actor->unk31C->unk_70 = pos[2];
             }
         } else if (flag8 == 0 || mode == 1) {
             if (arg0->y < target) {
@@ -1509,7 +1491,7 @@ void func_1511DF6C(Game1483E0Sway *arg0) {
             }
             radius = 100.0f;
             dist = (arg0->unk_10 - player->x_position) * (arg0->unk_10 - player->x_position) + (arg0->unk_14 - player->z_position) * (arg0->unk_14 - player->z_position);
-            size = (((Game1483E0SwayRider *)player->unk31C)->unk_1AF & 0xFF) * 0.015625f;
+            size = (player->unk31C->unk_1AF & 0xFF) * 0.015625f;
             if (player->unk31C->unk84 != 0) {
                 size *= 1.4f;
             }

@@ -23,30 +23,6 @@ f32 func_150ED1D0(f32 arg0, f32 arg1) {
     }
     return var_fv1;
 }
-typedef struct Game11A680State {
-    u8 unk_0[0x75];
-    u8 unk_75;
-    u8 unk_76[2];
-    u8 unk_78;
-    u8 unk_79[0xB];
-    u8 unk_84;
-    u8 unk_85[0x9B];
-    u8 unk_120;
-    u8 unk_121[7];
-    u8 unk_128;
-    s8 unk_129;
-    s8 unk_12A;
-    u8 unk_12B;
-    u16 unk_12C;
-    u8 unk_12E[0x3E];
-    f32 unk_16C;
-    f32 unk_170;
-    u8 unk_174[0x23];
-    u8 unk_197;
-    u8 unk_198[0x20];
-    f32 unk_1B8;
-    f32 unk_1BC;
-} Game11A680State;
 
 u16 func_1505A630(f32, f32, s32);
 
@@ -179,15 +155,6 @@ void func_150ED638(void *arg0, s32 arg1, s32 arg2) {
     func_15062FC0(arg0, 0, 0, 0x800, 0x800, width, -arg2 * 7, 0);
     func_15062FC0(arg0, 1, width, 0x800, 0x800, width, -arg1 * 7, 0);
 }
-typedef struct Game11A680Camera {
-    u8 unk_0[0x2BC];
-    Vec3f unk_2BC;
-    u8 unk_2C8[0x30];
-    Vec3f unk_2F8;
-    u8 unk_304[0xD0];
-    Game11A680State *unk_3D4;
-    u8 unk_3D8[0x5C8];
-} Game11A680Camera;
 
 s32 func_1508DAEC(s32, s32);
 s32 func_1507BB28(s32, s32);
@@ -198,7 +165,7 @@ s32 func_150AC9C0(f32, f32, f32, f32, f32, f32, void *, s16 *, f32 *, f32 *, f32
 s32 func_151452C4(void *, void *, Vec3f *, f32, Vec3f *, Vec3f *, f32 *, f32 *);
 f32 fabsf(f32);
 #pragma intrinsic(fabsf)
-extern Game11A680Camera *D_800DBFF0;
+extern struct108 *D_800DBFF0;
 
 void func_150ED748(struct127 *arg0) {
     s32 other;
@@ -240,17 +207,17 @@ void func_150ED748(struct127 *arg0) {
             }
             if (D_800CC2D0[idx].health) {
                 if (D_800CC2D0[idx].unk31C->unk128 & 0x80) {
-                    if (((Game11A680State *)D_800CC2D0[idx].unk31C)->unk_12C) {
+                    if (D_800CC2D0[idx].unk31C->unk_12C) {
                         arg0->immune = 0xFF;
-                        if (D_800BE9E4 < ((Game11A680State *)D_800CC2D0[idx].unk31C)->unk_12C) {
-                            ((Game11A680State *)D_800CC2D0[idx].unk31C)->unk_12C -= D_800BE9E4;
+                        if (D_800BE9E4 < D_800CC2D0[idx].unk31C->unk_12C) {
+                            D_800CC2D0[idx].unk31C->unk_12C -= D_800BE9E4;
                         } else {
-                            ((Game11A680State *)D_800CC2D0[idx].unk31C)->unk_12C = 0;
+                            D_800CC2D0[idx].unk31C->unk_12C = 0;
                             func_1508DAEC(idx, 0);
                             arg0->immune = 0;
                         }
                     }
-                } else if ((D_800CC2D0[idx].unk31C->unk128 & 0x10) && !((Game11A680State *)D_800CC2D0[idx].unk31C)->unk_12C) {
+                } else if ((D_800CC2D0[idx].unk31C->unk128 & 0x10) && !D_800CC2D0[idx].unk31C->unk_12C) {
                     func_1508DAEC(idx, 0);
                 }
             }
@@ -279,15 +246,15 @@ void func_150ED748(struct127 *arg0) {
             speed = 0.64f;
             status = actor->unk31C->unk128;
             if ((status & 1) && (D_800BE728[idx]->button & 0x8000) &&
-                ((Game11A680State *)actor->unk31C)->unk_12C) {
+                actor->unk31C->unk_12C) {
                 arg0->unk247 = 0x1C;
                 arg0->unk248 = 0x1C;
                 pad->stick_y = 0x50;
                 speed *= 2.0f;
-                if (D_800BE9E4 < ((Game11A680State *)actor->unk31C)->unk_12C) {
-                    ((Game11A680State *)actor->unk31C)->unk_12C -= D_800BE9E4;
+                if (D_800BE9E4 < actor->unk31C->unk_12C) {
+                    actor->unk31C->unk_12C -= D_800BE9E4;
                 } else {
-                    ((Game11A680State *)actor->unk31C)->unk_12C = 0;
+                    actor->unk31C->unk_12C = 0;
                     func_1508DAEC(idx, 0);
                 }
             }
@@ -405,7 +372,7 @@ void func_150ED748(struct127 *arg0) {
         arg0->unk_6C[1] = 0x13;
     }
     if (D_800CC2D0[other].unk31C->unk84) {
-        if (((Game11A680State *)arg0->unk31C)->unk_129 >= 0) {
+        if (arg0->unk31C->unk129 >= 0) {
             f32 dx;
             f32 dz;
             struct127 *target;
@@ -419,7 +386,7 @@ void func_150ED748(struct127 *arg0) {
             f32 pitch;
             f32 yaw;
 
-            target = &D_800CC2D0[((Game11A680State *)arg0->unk31C)->unk_129];
+            target = &D_800CC2D0[arg0->unk31C->unk129];
             dx = target->x_position - arg0->x_position;
             dz = target->z_position - arg0->z_position;
             distance = sqrtf(dx * dx + dz * dz);
@@ -434,17 +401,17 @@ void func_150ED748(struct127 *arg0) {
             pitch = func_15047D60(heading) * func_15047C00(arg0->unkC4 * 0.017453292f);
             yaw = func_15047C00(heading) * func_15047C00(arg0->unkB8 * 0.017453292f);
             tilt = func_150484A0(pitch * 1000.0f, yaw * 1000.0f);
-            radius = ((Game11A680State *)arg0->unk31C)->unk_12A * 400.0f;
-            ((Game11A680State *)arg0->unk31C)->unk_1BC -=
-                func_150ED1D0(tilt * 57.295776f + ((Game11A680State *)arg0->unk31C)->unk_12A * 10.0f, ((Game11A680State *)arg0->unk31C)->unk_1BC) * 0.125f;
-            ((Game11A680State *)arg0->unk31C)->unk_1B8 +=
-                func_150ED298(arg0, ((Game11A680State *)arg0->unk31C)->unk_1B8 - arg0->unkB8,
+            radius = arg0->unk31C->unk12A * 400.0f;
+            arg0->unk31C->unk_1BC -=
+                func_150ED1D0(tilt * 57.295776f + arg0->unk31C->unk12A * 10.0f, arg0->unk31C->unk_1BC) * 0.125f;
+            arg0->unk31C->unk_1B8 +=
+                func_150ED298(arg0, arg0->unk31C->unk_1B8 - arg0->unkB8,
                               target->x_position, target->y_position, target->z_position, radius) * 0.001f;
             target->x_position -= offsetX;
             target->z_position -= offsetZ;
         } else {
-            ((Game11A680State *)arg0->unk31C)->unk_1BC *= 0.9f;
-            ((Game11A680State *)arg0->unk31C)->unk_1B8 *= 0.9f;
+            arg0->unk31C->unk_1BC *= 0.9f;
+            arg0->unk31C->unk_1B8 *= 0.9f;
         }
     } else if (hasPad && active) {
         f32 step;
@@ -465,10 +432,10 @@ void func_150ED748(struct127 *arg0) {
             camera = D_800E0BCE[other] + 1;
         } else {
             if (D_800BE748[other].button & 1) {
-                ((Game11A680State *)arg0->unk31C)->unk_1BC += step;
+                arg0->unk31C->unk_1BC += step;
             }
             if (D_800BE748[other].button & 2) {
-                ((Game11A680State *)arg0->unk31C)->unk_1BC -= step;
+                arg0->unk31C->unk_1BC -= step;
             }
         }
         if (D_800CC2D0[idx].unk31C->unk197) {
@@ -485,7 +452,7 @@ void func_150ED748(struct127 *arg0) {
                     if (!D_800BE616 && !(D_800CC2D0[i].unkF8 & 0x40)) {
                         continue;
                     }
-                    weight = func_150ED1D0(func_150ED234(arg0, &D_800CC2D0[i]), ((Game11A680State *)arg0->unk31C)->unk_1BC);
+                    weight = func_150ED1D0(func_150ED234(arg0, &D_800CC2D0[i]), arg0->unk31C->unk_1BC);
                     if (weight < 0.0f) {
                         weight = -weight;
                     }
@@ -531,9 +498,9 @@ void func_150ED748(struct127 *arg0) {
                 if (turn < -limit) {
                     turn = -limit;
                 }
-                ((Game11A680State *)arg0->unk31C)->unk_1B8 += turn;
+                arg0->unk31C->unk_1B8 += turn;
             } else {
-                ((Game11A680State *)arg0->unk31C)->unk_1B8 *= 0.9f;
+                arg0->unk31C->unk_1B8 *= 0.9f;
             }
         } else {
             s32 j;
@@ -548,12 +515,12 @@ void func_150ED748(struct127 *arg0) {
             Vec3f normal;
             f32 hitDist;
             f32 hitTime;
-            Game11A680Camera *cam;
-            Game11A680State *state;
+            struct108 *cam;
+            struct126 *state;
 
             cam = &D_800DBFF0[camera - 1];
-            state = cam->unk_3D4;
-            if (cam->unk_3D4->unk_197) {
+            state = cam->unk3D4;
+            if (cam->unk3D4->unk197) {
                 f32 pitch;
                 f32 turn;
                 s32 snap = 1;
@@ -578,29 +545,29 @@ void func_150ED748(struct127 *arg0) {
                 // Other deleted tests give the same code. Its basic block puts -180.0f in $f12 and 360.0f in $f14 (0x150EE83C, 0x150EE844), and snap also owns
                 // a stack word the ROM never touches. The rules checker does not flag it; without it the function scores 170.
                 if (snap) {
-                    ((Game11A680State *)arg0->unk31C)->unk_1B8 = pitch;
-                    ((Game11A680State *)arg0->unk31C)->unk_1BC = turn;
+                    arg0->unk31C->unk_1B8 = pitch;
+                    arg0->unk31C->unk_1BC = turn;
                 }
             } else {
-                dir.x = cam->unk_2BC.x - cam->unk_2F8.x;
-                dir.y = cam->unk_2BC.y - cam->unk_2F8.y;
-                dir.z = cam->unk_2BC.z - cam->unk_2F8.z;
+                dir.x = cam->unk2BC.x - cam->position.x;
+                dir.y = cam->unk2BC.y - cam->position.y;
+                dir.z = cam->unk2BC.z - cam->position.z;
                 inv = 1.0f / sqrtf(dir.z * dir.z + (dir.x * dir.x + dir.y * dir.y));
                 dir.x *= inv;
                 dir.y *= inv;
                 dir.z *= inv;
                 range = 100000.0f;
-                result = func_150AC9C0(cam->unk_2F8.x, cam->unk_2F8.y, cam->unk_2F8.z, dir.x, dir.y, dir.z, NULL,
+                result = func_150AC9C0(cam->position.x, cam->position.y, cam->position.z, dir.x, dir.y, dir.z, NULL,
                                        NULL, &hitX, &hitY, &hitZ, &range, NULL, NULL, 0.0f);
                 if (result) {
                     result = 1;
                 }
                 for (j = 0; j < D_8008FD8C; j++) {
                     if (arg0->unk_128 != D_800CC2D0[j].unk_128) {
-                        hitX = D_800CC2D0[j].x_position - cam->unk_2F8.x;
-                        hitZ = D_800CC2D0[j].z_position - cam->unk_2F8.z;
+                        hitX = D_800CC2D0[j].x_position - cam->position.x;
+                        hitZ = D_800CC2D0[j].z_position - cam->position.z;
                         if (sqrtf(hitX * hitX + hitZ * hitZ) + 200.0f < range) {
-                            if (func_151452C4(&cam->unk_2F8, &dir, (Vec3f *)&D_800CC2D0[j].x_position, 150.0f, &point, &normal,
+                            if (func_151452C4(&cam->position, &dir, (Vec3f *)&D_800CC2D0[j].x_position, 150.0f, &point, &normal,
                                               &hitDist, &hitTime) &&
                                 (hitDist < range)) {
                                 range = hitDist;
@@ -609,35 +576,35 @@ void func_150ED748(struct127 *arg0) {
                         }
                     }
                 }
-                state->unk_128 &= ~0x40;
+                state->unk128 &= ~0x40;
                 if (result) {
                     if (result == 2) {
-                        state->unk_128 |= 0x40;
+                        state->unk128 |= 0x40;
                     }
-                    hitX = dir.x * range + cam->unk_2F8.x;
-                    hitY = dir.y * range + cam->unk_2F8.y;
-                    hitZ = dir.z * range + cam->unk_2F8.z;
-                    ((Game11A680State *)arg0->unk31C)->unk_1B8 += func_150ED298(arg0, 0.0f, hitX, hitY, hitZ, 0.0f) * 0.001f;
+                    hitX = dir.x * range + cam->position.x;
+                    hitY = dir.y * range + cam->position.y;
+                    hitZ = dir.z * range + cam->position.z;
+                    arg0->unk31C->unk_1B8 += func_150ED298(arg0, 0.0f, hitX, hitY, hitZ, 0.0f) * 0.001f;
                 } else {
-                    ((Game11A680State *)arg0->unk31C)->unk_1B8 *= 0.9f;
+                    arg0->unk31C->unk_1B8 *= 0.9f;
                 }
             }
         }
     }
-    if (((Game11A680State *)arg0->unk31C)->unk_1B8 < -20.0f) {
-        ((Game11A680State *)arg0->unk31C)->unk_1B8 = -20.0f;
+    if (arg0->unk31C->unk_1B8 < -20.0f) {
+        arg0->unk31C->unk_1B8 = -20.0f;
     }
-    if (((Game11A680State *)arg0->unk31C)->unk_1B8 > 80.0f) {
-        ((Game11A680State *)arg0->unk31C)->unk_1B8 = 80.0f;
+    if (arg0->unk31C->unk_1B8 > 80.0f) {
+        arg0->unk31C->unk_1B8 = 80.0f;
     }
-    if (((Game11A680State *)arg0->unk31C)->unk_1BC > 360.0f) {
-        ((Game11A680State *)arg0->unk31C)->unk_1BC -= 360.0f;
+    if (arg0->unk31C->unk_1BC > 360.0f) {
+        arg0->unk31C->unk_1BC -= 360.0f;
     }
-    if (((Game11A680State *)arg0->unk31C)->unk_1BC < 0.0f) {
-        ((Game11A680State *)arg0->unk31C)->unk_1BC += 360.0f;
+    if (arg0->unk31C->unk_1BC < 0.0f) {
+        arg0->unk31C->unk_1BC += 360.0f;
     }
-    arg0->unk2E4.h[0] = ((Game11A680State *)arg0->unk31C)->unk_1BC * 50.0f;
-    arg0->unk2E4.h[1] = -(s16)(((Game11A680State *)arg0->unk31C)->unk_1B8 * 50.0f);
+    arg0->unk2E4.h[0] = arg0->unk31C->unk_1BC * 50.0f;
+    arg0->unk2E4.h[1] = -(s16)(arg0->unk31C->unk_1B8 * 50.0f);
 }
 void func_151254F4(void *, s32);
 void func_1517F488(s32, s32, s32, s32, s32, s32);

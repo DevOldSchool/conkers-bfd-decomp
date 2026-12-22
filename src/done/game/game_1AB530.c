@@ -1,4 +1,5 @@
 #include "types.h"
+#include "game_render_view.h"
 #include "globals.h"
 
 /*
@@ -300,28 +301,13 @@ Game1AB530DisplayCommand *func_1517EA4C(Game1AB530DisplayCommand *arg0) {
 }
 
 #undef GAME1AB530_COMMAND
-typedef struct Game1AB530TransformRef {
-    u8 pad0[0x380];
-    f32 field380;
-    u8 pad384[4];
-    f32 field388;
-    u8 pad38C[0x260];
-    f32 field5EC;
-} Game1AB530TransformRef;
-
-typedef struct Game1AB530CameraInfo {
-    u8 pad0[0xC];
-    f32 fieldC;
-    f32 field10;
-} Game1AB530CameraInfo;
 
 void func_15110360(s32, void *, f32, f32, f32);
 void func_150A7A00(void *, f32, f32, f32, f32 *, f32 *, f32 *, f32 *);
-extern u8 *D_800DBFF0;
-extern u8 *D_800BE628;
+extern struct108 *D_800DBFF0;
 
 s32 func_1517EAAC(f32 arg0, f32 arg1, f32 arg2, f32 *arg3, f32 *arg4) {
-    Game1AB530TransformRef *view;
+    f32 scale;
     f32 pitch;
     f32 yaw;
     f32 roll;
@@ -333,17 +319,17 @@ s32 func_1517EAAC(f32 arg0, f32 arg1, f32 arg2, f32 *arg3, f32 *arg4) {
     f32 cameraX;
     f32 cameraY;
 
-    view = (Game1AB530TransformRef *)((u32)D_800DBFF0 + (u32)D_80082FA4 * 0x9A0U);
-    pitch = -view->field388;
-    yaw = -view->field380;
-    roll = view->field5EC;
+    pitch = -D_800DBFF0[D_80082FA4].unk388;
+    yaw = -D_800DBFF0[D_80082FA4].unk380;
+    roll = D_800DBFF0[D_80082FA4].unk_5EC;
     func_15110360(D_80082FA4, transform, pitch, yaw, roll);
-    cameraX = ((Game1AB530CameraInfo *)((u32)D_800BE628 + (u32)D_80082FA4 * 0x180U))->fieldC;
-    cameraY = ((Game1AB530CameraInfo *)((u32)D_800BE628 + (u32)D_80082FA4 * 0x180U))->field10;
+    cameraX = D_800BE628[D_80082FA4].field0C;
+    cameraY = D_800BE628[D_80082FA4].field10;
     func_150A7A00(transform, arg0, arg1, arg2, &x, &y, &z, &w);
     if (w > 10.0f) {
-        x = x * cameraX * (1.0f / w);
-        y = y * cameraY * (1.0f / w);
+        scale = 1.0f / w;
+        x = x * cameraX * scale;
+        y = y * cameraY * scale;
         *arg3 = cameraX + x;
         *arg4 = cameraY - y;
         return 1;
@@ -364,18 +350,6 @@ typedef struct Game1AB530ProjectionNode {
     u8 flags;
 } Game1AB530ProjectionNode;
 
-typedef struct Game1AB530ViewPosition {
-    u8 pad0[0x2F8];
-    f32 position[3];
-} Game1AB530ViewPosition;
-
-typedef struct Game1AB530DepthRange {
-    u8 pad0[0x44];
-    s16 scale;
-    u8 pad46[6];
-    s16 offset;
-} Game1AB530DepthRange;
-
 s32 func_1509563C(f32, f32, f32, f32 *, f32 *, f32 *, f32 *, f32);
 f32 sqrtf(f32);
 __pragma(1, sqrtf);
@@ -386,15 +360,15 @@ s32 func_1517EC1C(void *arg0, s32 *arg1) {
     f32 dz;
     u16 encoded;
     DepthEncoding *encoding;
-    Game1AB530DepthRange *range;
+    f32 ratio;
     f32 projected;
     f32 distance;
     if (func_1509563C(((Game1AB530ProjectionNode *)arg0)->position[0], ((Game1AB530ProjectionNode *)arg0)->position[1], ((Game1AB530ProjectionNode *)arg0)->position[2],
                       &((Game1AB530ProjectionNode *)arg0)->screen[0], &((Game1AB530ProjectionNode *)arg0)->screen[1], &projected, &distance, 4000.0f) == 1) {
         if (((Game1AB530ProjectionNode *)arg0)->flags & 4) {
-            dx = ((Game1AB530ProjectionNode *)arg0)->position[0] - ((Game1AB530ViewPosition *)D_800DBFF0)->position[0];
-            dy = ((Game1AB530ProjectionNode *)arg0)->position[1] - ((Game1AB530ViewPosition *)D_800DBFF0)->position[1];
-            dz = ((Game1AB530ProjectionNode *)arg0)->position[2] - ((Game1AB530ViewPosition *)D_800DBFF0)->position[2];
+            dx = ((Game1AB530ProjectionNode *)arg0)->position[0] - D_800DBFF0->position.x;
+            dy = ((Game1AB530ProjectionNode *)arg0)->position[1] - D_800DBFF0->position.y;
+            dz = ((Game1AB530ProjectionNode *)arg0)->position[2] - D_800DBFF0->position.z;
             dx = ((dx * ((Game1AB530ProjectionNode *)arg0)->direction[0] + dy * ((Game1AB530ProjectionNode *)arg0)->direction[1] + dz * ((Game1AB530ProjectionNode *)arg0)->direction[2]) /
                  sqrtf(dx * dx + dy * dy + dz * dz));
             if (dx < ((Game1AB530ProjectionNode *)arg0)->threshold) {
@@ -404,8 +378,8 @@ s32 func_1517EC1C(void *arg0, s32 *arg1) {
         encoded = ((Game1AB530ProjectionNode *)arg0)->encoded;
         encoding = &D_80089630[(s32)encoded >> 13];
         *arg1 = (u32)(encoding->base + ((((s32)encoded >> 2) & 0x7FF) << encoding->shift)) >> 3;
-        range = (Game1AB530DepthRange *)((u32)D_800BE628 + D_800BE9C0 * 0x10);
-        ((Game1AB530ProjectionNode *)arg0)->depth = (u32)(((f32)range->offset + (projected / distance) * (f32)range->scale) * 32.0f);
+        ratio = projected / distance;
+        ((Game1AB530ProjectionNode *)arg0)->depth = (u32)((ratio * D_800BE628->viewports[D_800BE9C0].vp.vscale[2] + D_800BE628->viewports[D_800BE9C0].vp.vtrans[2]) * 32.0f);
         return 1;
     }
     return 0;

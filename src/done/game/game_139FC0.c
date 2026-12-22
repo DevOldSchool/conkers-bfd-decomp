@@ -7,12 +7,7 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_call_connected_segments_continued.md
  */
 
-typedef struct Game139FC0LevelEntry {
-    u8 pad0[0x5F0];
-    s32 flags5F0;
-    u8 pad5F4[0x3AC];
-} Game139FC0LevelEntry;
-extern Game139FC0LevelEntry *D_800DBFF0;
+extern struct108 *D_800DBFF0;
 
 void func_1510CB10(s32 arg0) {
     s32 index;
@@ -24,7 +19,7 @@ void func_1510CB10(s32 arg0) {
     f32 wave;
     s32 adjustment;
 
-    if (D_800DBFF0[arg0].flags5F0 & 1) {
+    if (D_800DBFF0[arg0].unk5F0 & 1) {
         enabled = D_800D9EB8[arg0][0];
         step = D_800BE9E4 * 2;
         for (index = 0; index < 3; index++) {

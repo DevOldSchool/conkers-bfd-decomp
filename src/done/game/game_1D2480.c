@@ -1,5 +1,6 @@
 #include "types.h"
 #include "game_functions.h"
+#include "game_render_view.h"
 #include "globals.h"
 
 /*
@@ -85,20 +86,8 @@ typedef struct Game1D2480Command {
     u32 w1;
 } Game1D2480Command;
 
-typedef struct Game1D2480View {
-    u8 pad0[4];
-    f32 width;
-    f32 height;
-    u8 padC[0x18];
-    f32 top;
-    u8 pad28[4];
-    f32 left;
-    u8 pad30[0x150];
-} Game1D2480View;
-
 Game1D2480Command *func_1501A490(Game1D2480Command *, s16, s32, s32, s32, s32);
 Game1D2480Command *func_15142FBC(Game1D2480Command *, s32, s32, u8 *);
-extern Game1D2480View *D_800BE628;
 
 void func_151A5170(Game1D2480Command *arg0, Game1D2480Effect *arg1, s32 arg2) {
     s32 y;

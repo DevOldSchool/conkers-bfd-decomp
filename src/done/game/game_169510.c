@@ -1548,7 +1548,7 @@ void func_1513FA70(void *arg0, s16 arg1) {
     scale.length = 1.0f;
     func_1513FAB4(arg0, 1, &scale, arg1);
 }
-s32 func_15144B34(s32);
+Vec3f *func_15144B34(s32);
 void func_150AD8B0(f32 *, f32 *, f32 *);
 
 void *func_1513FAB4(Game169510ScaledOwner *owner, u8 arg1, Game169510RibbonScale *scale, s16 arg3) {
@@ -1577,7 +1577,7 @@ void *func_1513FAB4(Game169510ScaledOwner *owner, u8 arg1, Game169510RibbonScale
             return NULL;
         }
     }
-    camera = (Vec3f *)func_15144B34(arg3);
+    camera = func_15144B34(arg3);
     width = owner->width * scale->width;
     length = owner->height * scale->length;
     delta.x = owner->rx - owner->x;

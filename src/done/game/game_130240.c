@@ -72,7 +72,7 @@ typedef struct Game130240Trail {
 } Game130240Trail;
 
 void *func_10022EC0(void *, const void *, u32);
-s32 func_15144B34(s32);
+Vec3f *func_15144B34(s32);
 void func_15145548(void *, void *, void *, void *, f32 *);
 void func_151D5D60(void *, s16, s32, void **, u8 *);
 f32 sqrtf(f32);
@@ -93,7 +93,7 @@ void *func_15102EB8(Game130240Trail *trail, s16 arg1) {
     u8 fresh;
     Game130240Ribbon *ribbon;
 
-    camera = (Vec3f *)func_15144B34(arg1);
+    camera = func_15144B34(arg1);
     if (!(trail->ribbon.flags & 1)) {
         return NULL;
     }

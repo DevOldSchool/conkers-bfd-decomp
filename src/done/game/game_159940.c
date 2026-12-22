@@ -110,13 +110,6 @@ struct Game159940Resource {
     Vec3f position;
 };
 
-typedef struct Game159940Pose {
-    u8 unk_0[0x54];
-    Vec3f offset;
-    f32 height;
-    u8 unk_64[4];
-} Game159940Pose;
-
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
 void func_15047B80(s32, s32, f32, f32, f32, f32, f32, f32, f32, f32, f32);
@@ -135,7 +128,7 @@ void func_1512D2F8(Game159940Object *);
 void func_1512D368(s32);
 void func_151F00E0(void *, void *, void *);
 void func_151F0140(void *, f32, f32, f32, f32 *, f32 *, f32 *);
-extern Game159940Pose D_800DC2C0[];
+extern CameraShake D_800DC2C0[];
 
 /* D_800DCDE0 holds one pair per view: [0] position offset, [1] rotation in degrees (pitch, yaw, roll). */
 void func_1512C490(Game159940Motion *arg0) {
@@ -329,7 +322,7 @@ void func_1512C490(Game159940Motion *arg0) {
             func_150A7DF0(matrix,
                           D_800DCDE0[arg0->matrixIndex][1].x + (arg0->unk_5D0 + arg0->unk_3A8 + arg0->unk_38C),
                           D_800DCDE0[arg0->matrixIndex][1].y + arg0->unk_5E8,
-                          (arg0->unk_5EC + D_800DC2C0[arg0->matrixIndex].height * 0.5f) + D_800DCDE0[arg0->matrixIndex][1].z);
+                          (arg0->unk_5EC + D_800DC2C0[arg0->matrixIndex].roll * 0.5f) + D_800DCDE0[arg0->matrixIndex][1].z);
             if (arg0->mode == 0x40000) {
                 func_150A7DF0(matrix, 0.0f, 0.0f, arg0->unk_5EC);
             }

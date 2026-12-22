@@ -17,13 +17,6 @@ typedef struct Game15BD90Node {
     u8 unkE[2];
 } Game15BD90Node;
 
-typedef struct Game15BD90Point {
-    s16 x;
-    s16 y;
-    s16 z;
-    u8 unk6[0x12];
-} Game15BD90Point;
-
 typedef struct Game15BD90State {
     s16 unk0;
     s16 unk2;
@@ -170,8 +163,8 @@ void func_1512DD50(u8 *);
 void func_1512E140(void *);
 void func_1512FE00(Game15BD90Actor *arg0, s32 arg1);
 extern Game15BD90Node *D_800D2350;
-extern Game15BD90Point *D_800DC020;
-extern Game15BD90Point *D_800DC024;
+extern CameraPoint *D_800DC020;
+extern CameraPoint *D_800DC024;
 
 void func_1512E8E0(Game15BD90Actor *arg0) {
     Game15BD90Command *command;
@@ -360,7 +353,7 @@ void func_1512E8E0(Game15BD90Actor *arg0) {
                     arg0->unk27C.x = arg0->unk288.x;
                     arg0->unk27C.y = arg0->unk288.y;
                     arg0->unk27C.z = arg0->unk288.z;
-                    func_15128774((struct CameraCameraTargetState *)arg0, arg0->target);
+                    func_15128774((struct108 *)arg0, arg0->target);
                     arg0->unk23C = 1;
                 }
             } else {
@@ -692,7 +685,7 @@ void func_1512FE00(Game15BD90Actor *arg0, s32 arg1) {
         arg0->flags &= ~8;
         break;
     case 30:
-        func_15128774((struct CameraCameraTargetState *)arg0, arg0->target);
+        func_15128774((struct108 *)arg0, arg0->target);
         break;
     }
 }

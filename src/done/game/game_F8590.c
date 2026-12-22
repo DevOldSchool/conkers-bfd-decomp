@@ -76,7 +76,7 @@ typedef struct GameF8590SprayEffect {
     GameF8590SprayTail tail;
 } GameF8590SprayEffect;
 
-void func_1512D748(void *, s32, s32);
+void func_1512D748(struct108 *, s32, s32);
 f32 func_150ADA68(void);
 void *func_10022EC0(void *, const void *, u32);
 s32 func_1518ABD0(void *, void *, u8);

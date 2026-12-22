@@ -8,13 +8,9 @@
  */
 
 typedef struct { f32 values[16]; } Game637C0Matrix;
-typedef struct {
-    u8 pad00[0x2F8];
-    Vec3f position;
-} Game637C0Target;
 
 void func_150440A0(void *, f32, f32, f32, f32, f32, f32, f32, f32, f32);
-extern Game637C0Target *D_800DBFF0;
+extern struct108 *D_800DBFF0;
 
 void func_15036310(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     Game637C0Matrix *matrix;

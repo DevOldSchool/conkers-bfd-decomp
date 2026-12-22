@@ -8,7 +8,7 @@
  */
 
 void *func_10022EC0(void *, const void *, u32);
-extern s32 D_800DBFF0;
+extern struct108 *D_800DBFF0;
 
 void *func_15164780(u8 *arg0, s32 arg1, u8 arg2, s32 arg3) {
     void *sp24;
@@ -16,8 +16,8 @@ void *func_15164780(u8 *arg0, s32 arg1, u8 arg2, s32 arg3) {
     void *temp_v1;
 
     /* Reuse v0 for the owner base and linked object, matching their disjoint lifetimes. */
-    temp_v0 = (void *)(D_800DBFF0 + (arg0[6] * 0x9A0));
-    temp_v1 = *(void **)((u8 *)temp_v0 + 0x3D0);
+    temp_v0 = &D_800DBFF0[arg0[6]];
+    temp_v1 = ((struct108 *)temp_v0)->unk3D0;
     if (temp_v1 != 0) {
         temp_v0 = *(void **)((u8 *)temp_v1 + 0x31C);
         if ((temp_v0 != 0) && (*(u8 *)((u8 *)temp_v0 + 0x198) != 0)) {
@@ -473,7 +473,7 @@ f32 func_15165BB0(void *, void *, f32, f32, f32);
 void func_15165B80(u8 *arg0) {
     func_15165BB0(arg0, arg0 + 0x108, *(f32 *)((u8 *)arg0 + 0x114), *(f32 *)((u8 *)arg0 + 0x118), *(f32 *)((u8 *)arg0 + 0x11C));
 }
-s32 func_15144B34(s32);                    /* extern */
+Vec3f *func_15144B34(s32);                    /* extern */
 
 f32 func_15165BB0(void *arg0, void *arg1, f32 arg2, f32 arg3, f32 arg4) {
     struct { f32 x; f32 y; f32 z; f32 length; } position;

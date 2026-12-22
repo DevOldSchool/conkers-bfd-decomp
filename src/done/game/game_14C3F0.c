@@ -21,13 +21,13 @@ s32 func_15086CBC(s32, f32 *, f32 *, f32 *);
 s32 func_15086D48(s32);
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
-extern s32 D_800DBFF0;
+extern struct108 *D_800DBFF0;
 
 void func_1511EF40(u8 *arg0) {
     u8 *player;
     f32 x, y, z, angle;
     Game11EF40Motion *motion;
-    u8 *actor;
+    struct108 *actor;
     f32 dx;
 
     if (*(Game11EF40Motion **)(arg0 + 0x7C) == NULL) {
@@ -39,7 +39,7 @@ void func_1511EF40(u8 *arg0) {
     if (motion->timer > 0) {
         motion->timer -= D_800BE9E4;
         if (motion->timer <= 0) {
-            actor = (u8 *)D_800DBFF0 + *(s32 *)(arg0 + 0x84) * 0x9A0;
+            actor = &D_800DBFF0[*(s32 *)(arg0 + 0x84)];
             func_151239CC(actor, 0xA);
         }
     }
@@ -63,17 +63,17 @@ void func_1511EF40(u8 *arg0) {
     }
     if (*(s32 *)(arg0 + 0x80) == 2) {
         if (D_80082FA0 >= *(s32 *)(arg0 + 0x84)) {
-            actor = (u8 *)D_800DBFF0 + *(s32 *)(arg0 + 0x84) * 0x9A0;
-            if (*(s32 *)(actor + 0x2C) != 0x400000) {
-                func_15123934(actor, 0x400000, 0, *(s32 *)(actor + 0x134), 0xA);
+            actor = &D_800DBFF0[*(s32 *)(arg0 + 0x84)];
+            if (actor->unk2C != 0x400000) {
+                func_15123934(actor, 0x400000, 0, actor->unk134, 0xA);
             }
-            *(f32 *)(actor + 0x2BC) = *(s16 *)(arg0 + 0x10);
-            *(f32 *)(actor + 0x2C0) = *(s16 *)(arg0 + 0x12);
-            *(f32 *)(actor + 0x2C4) = *(s16 *)(arg0 + 0x14);
-            *(Vec3f *)(actor + 0x2A4) = *(Vec3f *)(actor + 0x2BC);
-            *(f32 *)(actor + 0x2F8) = 0.0f;
-            *(f32 *)(actor + 0x300) = 0.0f;
-            *(f32 *)(actor + 0x2FC) = 300.0f;
+            actor->unk2BC.x = *(s16 *)(arg0 + 0x10);
+            actor->unk2BC.y = *(s16 *)(arg0 + 0x12);
+            actor->unk2BC.z = *(s16 *)(arg0 + 0x14);
+            actor->unk2A4 = actor->unk2BC;
+            actor->position.x = 0.0f;
+            actor->position.z = 0.0f;
+            actor->position.y = 300.0f;
             motion->timer = 60;
         }
         angle = (motion->angle * 3.1415927f) / 180.0f;

@@ -1194,23 +1194,6 @@ u8 func_1508907C(u8 arg0, u8 arg1, u8 arg2, u8 arg3) {
     return fallback;
 }
 typedef struct {
-    s32 field0;
-    s32 field4;
-    u8 pad8[4];
-    f32 fieldC;
-    s32 field10;
-    f32 x0;
-    f32 y0;
-    f32 z0;
-    f32 x1;
-    f32 y1;
-    f32 z1;
-    f32 field2C;
-    f32 field30;
-    f32 field34;
-} GameB4080RailPacket;
-
-typedef struct {
     u8 pad0[0x30];
     s8 state;
     u8 pad31[3];
@@ -1223,7 +1206,7 @@ typedef struct {
     s8 active;
     u8 node;
     u8 nextNode;
-    GameB4080RailPacket packet;
+    CameraPacket packet;
 } GameB4080RailEntry;
 
 typedef struct {
@@ -1254,7 +1237,7 @@ void func_150891E8(void *arg0, void *arg1) {
     s32 i;
     s32 j;
     GameB4080PathNode *node;
-    GameB4080RailPacket *packet;
+    CameraPacket *packet;
     f32 dx;
     f32 dz;
     f32 nextDistance;
@@ -1348,17 +1331,17 @@ void func_150891E8(void *arg0, void *arg1) {
     if (distance > 1000.0f) {
         distance = 1000.0f;
     }
-    packet->field0 = 0;
-    packet->x1 = ((GameB4080RailActor *)arg1)->x;
-    packet->y1 = ((GameB4080RailActor *)arg1)->y;
-    packet->z1 = ((GameB4080RailActor *)arg1)->z;
-    packet->x0 = ((GameB4080RailActor *)arg1)->x - dx * distance;
-    packet->y0 = ((GameB4080RailActor *)arg1)->y - dy * distance;
-    packet->z0 = ((GameB4080RailActor *)arg1)->z - dz * distance;
-    packet->field4 = 0;
-    packet->field30 = 30.0f;
-    packet->field34 = 30.0f;
-    packet->field2C = 0.0f;
+    packet->unk_0 = 0;
+    packet->unk_20 = ((GameB4080RailActor *)arg1)->x;
+    packet->unk_24 = ((GameB4080RailActor *)arg1)->y;
+    packet->unk_28 = ((GameB4080RailActor *)arg1)->z;
+    packet->position.x = ((GameB4080RailActor *)arg1)->x - dx * distance;
+    packet->position.y = ((GameB4080RailActor *)arg1)->y - dy * distance;
+    packet->position.z = ((GameB4080RailActor *)arg1)->z - dz * distance;
+    packet->unk_4 = 0;
+    packet->unk_30 = 30.0f;
+    packet->unk_34 = 30.0f;
+    packet->unk_2C = 0.0f;
     func_1512D560(((GameB4080RailActor *)arg1)->field_318, 7, packet);
     model->field_19C = 30.0f;
     model->field_1A4 = 30.0f;
@@ -1373,7 +1356,7 @@ void func_150896EC(void *arg0, void *arg1, s32 arg2) {
     f32 angle;
     u8 next;
     u8 *p;
-    GameB4080RailPacket *packet = &((GameB4080RailEntry *)arg0)->packet;
+    CameraPacket *packet = &((GameB4080RailEntry *)arg0)->packet;
     f32 xs[4];
     f32 ys[4];
     f32 zs[4];
@@ -1386,8 +1369,8 @@ void func_150896EC(void *arg0, void *arg1, s32 arg2) {
     }
     model = ((GameB4080RailActor *)arg1)->field_318;
     if (arg2 != 0) {
-        packet->field10 = 0x78;
-        packet->fieldC = D_8009DA0C;
+        packet->unk_10 = 0x78;
+        packet->unk_C = D_8009DA0C;
         func_1512D560(((GameB4080RailActor *)arg1)->field_318, 0xA, packet);
         func_1512D560(((GameB4080RailActor *)arg1)->field_318, 6, (void *)model[0x23D]);
         ((GameB4080RailEntry *)arg0)->active = 0;
@@ -1449,17 +1432,17 @@ void func_150896EC(void *arg0, void *arg1, s32 arg2) {
         }
     }
     angle = ((GameB4080RailEntry *)arg0)->phase;
-    packet->x0 = func_150497E0(xs, 0, angle);
-    packet->y0 = func_150497E0(ys, 0, angle);
-    packet->z0 = func_150497E0(zs, 0, angle);
-    packet->x1 = func_150497E0(xs2, 0, angle);
-    packet->y1 = func_150497E0(ys2, 0, angle);
-    packet->z1 = func_150497E0(zs2, 0, angle);
-    packet->field0 = 0;
-    packet->field4 = 0;
-    packet->field30 = 30.0f;
-    packet->field34 = 30.0f;
-    packet->field2C = 0.0f;
+    packet->position.x = func_150497E0(xs, 0, angle);
+    packet->position.y = func_150497E0(ys, 0, angle);
+    packet->position.z = func_150497E0(zs, 0, angle);
+    packet->unk_20 = func_150497E0(xs2, 0, angle);
+    packet->unk_24 = func_150497E0(ys2, 0, angle);
+    packet->unk_28 = func_150497E0(zs2, 0, angle);
+    packet->unk_0 = 0;
+    packet->unk_4 = 0;
+    packet->unk_30 = 30.0f;
+    packet->unk_34 = 30.0f;
+    packet->unk_2C = 0.0f;
     func_1512D560(((GameB4080RailActor *)arg1)->field_318, 7, packet);
 }
 typedef struct {
@@ -2653,20 +2636,6 @@ s8 func_1508CA88(void) {
     }
     return *(s8 *)((u8 *)D_800D23B0 + 0x1703);
 }
-typedef struct GameB4080CameraControl {
-    u16 flags;
-    s8 x;
-    s8 y;
-} GameB4080CameraControl;
-
-typedef struct GameB4080CameraVehicle {
-    u8 unk_00[0x1A4];
-    f32 pitch;
-    f32 scaledPitch;
-    u8 unk_1AC[0x1C0];
-    GameB4080CameraControl *control;
-} GameB4080CameraVehicle;
-
 typedef struct GameB4080CameraLink {
     u8 unk_00[0x78];
     u8 kind;
@@ -2733,7 +2702,7 @@ s32 func_1508CAD8(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5) {
     s32 kind;
     s32 hasVehicle;
     s32 turned;
-    GameB4080CameraVehicle *vehicle;
+    struct108 *vehicle;
     struct127 *actor;
 
     headAim = 1;
@@ -2741,7 +2710,7 @@ s32 func_1508CAD8(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5) {
     actor = &D_800CC2D0[arg0];
     aspect = D_800BE628->scale_y / D_800BE628->scale_x;
     if (arg1 != -1) {
-        vehicle = (GameB4080CameraVehicle *)actor->camera;
+        vehicle = actor->camera;
         if (vehicle != NULL) {
             hasVehicle = 1;
         } else {
@@ -2923,9 +2892,9 @@ s32 func_1508CAD8(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5) {
             ((GameB4080CameraLink *)actor->unk31C)->stickX = 0;
             ((GameB4080CameraLink *)actor->unk31C)->stickY = 0;
         } else if (hasVehicle) {
-            out = &vehicle->pitch;
-            vehicle->control->x = yaw;
-            vehicle->control->y = -pitch;
+            out = &vehicle->unk1A4;
+            vehicle->unk36C->stick_x = yaw;
+            vehicle->unk36C->stick_y = -pitch;
         } else {
             out = &((GameB4080CameraLink *)actor->unk31C)->pitch;
             ((GameB4080CameraLink *)actor->unk31C)->stickX = yaw;
@@ -2983,7 +2952,7 @@ s32 func_1508CAD8(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5) {
             }
         } else if (held) {
             if (vehicle != NULL) {
-                vehicle->control->flags |= 0x2000;
+                vehicle->unk36C->button |= 0x2000;
             }
             ((GameB4080CameraLink *)actor->unk31C)->buttons = 0x2000;
             actor->unk31C->unk8E = 2;
@@ -2992,10 +2961,10 @@ s32 func_1508CAD8(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5) {
         actor->unk31C->unk8E = 1;
         *out += (tilt - *out) * 0.125f;
         if (hasVehicle) {
-            vehicle->scaledPitch = vehicle->pitch * aspect;
+            vehicle->unk1A8 = vehicle->unk1A4 * aspect;
         }
         if (vehicle != NULL) {
-            vehicle->control->flags |= 0x10;
+            vehicle->unk36C->button |= 0x10;
         }
     }
     return turned;
@@ -3618,7 +3587,7 @@ s32 func_1508E89C(s32 arg0, s32 arg1) {
             actor->immune = 0x5A;
             actor->unk31C->unk1AA = saved;
             ((GameB4080TeamState *)actor->unk31C)->unk_1AF = 0x40;
-            func_15128774((struct CameraCameraTargetState *)actor->camera, actor);
+            func_15128774(actor->camera, actor);
             D_8008FD94++;
         }
     }
