@@ -52,41 +52,41 @@ and the audit figures are in [us_animation_programs.json](us_animation_programs.
 
 Every function below is guarded by SHA-1 in one of the three families.
 
-- `func_1503D660` (`0x1503D660`, `src/done/game/game_6A3D0.c:254`) loads a
+- `func_1503D660` (`0x1503D660`, `src/done/game/game_6A3D0.c:252`) loads a
   bank-`0F` entry, relocates header words 0, 1 and 2 when nonzero and stores
-  the route base (`+16`) in `D_800D1588`. `func_1503D45C` (`:177`) relocates
+  the route base (`+16`) in `D_800D1588`. `func_1503D45C` (`:176`) relocates
   eight-byte behavior-map records until a zero pointer. `func_1503D484`
-  (`:195`) walks eight-byte routes to descriptor 999 and relocates every
+  (`:194`) walks eight-byte routes to descriptor 999 and relocates every
   nonzero event pointer.
-- `func_1505E0C4` (`src/done/game/game_83300.c:3564`) copies a route's event
+- `func_1505E0C4` (`src/done/game/game_83300.c:3538`) copies a route's event
   pointer to the actor. `func_1506AD30` (`0x1506AD30`,
-  `src/done/game/game_981E0.c:40`) indexes twelve-byte records from that pointer:
+  `src/done/game/game_981E0.c:41`) indexes twelve-byte records from that pointer:
   float time at `+0`, id byte at `+7`, parameter word at `+8`. It handles a
   record only while its time is below `900.0`, calls `D_800863FC[id]` only for
   a nonzero id, and stops at the first record whose time exceeds the requested
   time. The stored terminator is time `999.0` with zero id and parameter.
-- `func_1507BC14` (`0x1507BC14`, `src/done/game/game_A28B0.c:2414`) is the behavior
+- `func_1507BC14` (`0x1507BC14`, `src/done/game/game_A28B0.c:2386`) is the behavior
   interpreter: a byte `>= 0xF7` is a one-byte marker (`command++`); any other
   byte is an opcode followed by four parameter bytes, dispatched through
-  `D_80086730`, then `command += 5`. `func_15075400` (`0x15075400`, `:30`)
+  `D_80086730`, then `command += 5`. `func_15075400` (`0x15075400`, `:31`)
   resolves branch operands over the same grammar.
-- `func_15075DE8` (`0x15075DE8`, `src/done/game/game_A28B0.c:277`) is slot 8 of
+- `func_15075DE8` (`0x15075DE8`, `src/done/game/game_A28B0.c:271`) is slot 8 of
   `D_80086730`. It sets the command pointer to `func_1507BB28(0, key) - 5`,
   which the interpreter's `+= 5` turns into the start of the selected
   program: opcode 8 is an **unconditional jump to another program**. Slot 0 is
-  `func_1507735C` (`:738`), an empty function. `verify_dispatch` checks both
+  `func_1507735C` (`:726`), an empty function. `verify_dispatch` checks both
   table slots against the ROM data section.
-- `func_1507BB28` (`0x1507BB28`, `src/done/game/game_A28B0.c:2371`) selects a
+- `func_1507BB28` (`0x1507BB28`, `src/done/game/game_A28B0.c:2343`) selects a
   program. If the map pointer at route base `-0x10` is null it returns the
   built-in `D_8009A120`; if the map is present but has no record with the
   requested key it searches the built-in table `D_80086A88`. An absent map
   (header word 0) and a present map whose first record is the zero sentinel
   are therefore different native states.
-- `func_1505E7CC` (`src/done/game/game_83300.c:3772`) and `func_1505959C` (`:1525`)
+- `func_1505E7CC` (`src/done/game/game_83300.c:3741`) and `func_1505959C` (`:1501`)
   read the action table through header words 2 and 3.
 - Collision records are reached only through `func_1505C1A4`
-  (`src/done/game/game_83300.c:2746`), called by `func_1505D024` (`:3149`) and
-  `func_1505C7D8`, which pass the table to `func_1505B9C4` (`:2540`) and
+  (`src/done/game/game_83300.c:2720`), called by `func_1505D024` (`:3123`) and
+  `func_1505C7D8`, which pass the table to `func_1505B9C4` (`:2515`) and
   `func_1505C1E4`.
 
 | Function | Size | SHA-1 | Guarded by |

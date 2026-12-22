@@ -29,7 +29,7 @@ fails closed cites this ruling.
 
 ### What references the tiles
 
-`func_15000AD0` (`src/done/game/game_2DF70.c:34`, matched) prepares mode 4 of
+`func_15000AD0` (`src/done/game/game_2DF70.c:27`, matched) prepares mode 4 of
 the view state. At `0x15000BE0:0x15000BE4` it loads the per-selection format map
 with `func_1502B7F0(&D_800DBE80, 2, 0xD, selection)`. It then tests
 `D_80038080` (`0x15000BEC:0x15000BFC`) and, when nonzero, calls
@@ -56,12 +56,12 @@ preload, drawn by no record, enclosed by two views of the same record) and then
 requires them to equal the pinned IDs. Preload overruns past a record's last
 view (`7121..7192`, `7659..7730`) are not enclosed and do not qualify.
 
-`func_1510D0EC` (`src/done/game/game_139FC0.c:192`, matched) is the flat
+`func_1510D0EC` (`src/done/game/game_139FC0.c:187`, matched) is the flat
 loader. It reads the stored size from `D_80091D20[id]` and the decoded size
 from `D_800B87A0[id]`, copies the stored bytes from ROM and inflates them with `func_10006240`. That fixes the unit: one
 resource is one RZIP chunk with a table-defined extent.
 
-`func_1511172C` (`src/done/game/game_13D350.c:560`, matched) releases the same 360
+`func_1511172C` (`src/done/game/game_13D350.c:535`, matched) releases the same 360
 IDs through `func_1510D694` (test at `0x151117C4:0x151117D0`, bound `0x168` at
 `0x151117CC`, call at `0x151117F4`), under the same `D_80038080` test.
 
