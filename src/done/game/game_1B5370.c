@@ -70,7 +70,6 @@ void func_1518804C(s32 arg0, f32 arg1) {
 #define FADE ((Game1B5370FadeAnim *)D_800DF700)
 f32 func_15047D60(f32);
 s32 func_151EF610(void);
-extern f32 D_800BE9A4;
 
 typedef union Game1B5370FadeWord {
     f32 f;

@@ -56,7 +56,6 @@ void func_15178EFC(s32 arg0) {
 void *func_10003C40(s32, s32, s32, s32);
 void func_1000F85C(u16, s32, s32);
 s32 func_10010F30(s32, s32, s32, s32, s32);
-extern u8 D_800C35EA[2];
 void func_151794C8(void);
 void func_15179600(s32, s32);
 void func_15179AB8(void);

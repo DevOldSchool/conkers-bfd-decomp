@@ -70,7 +70,6 @@ s32 func_1509CB68(void) {
     }
     return count;
 }
-extern u8 *D_800D2E4C;
 
 s32 func_1509CBD4(s32 arg0) {
     const u16 *deps = (const u16 *)((ResourceDescriptorIdField *)D_8008743C)[arg0].packed_id;

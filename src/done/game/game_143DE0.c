@@ -27,7 +27,6 @@ void func_15116984(void *arg0) {
         func_151169B4(arg0);
     }
 }
-extern s16 D_80089260[16][6];
 void func_15114D24(s32, s32, s32, s16, s32, s32);
 
 void func_15116BAC(u8 *);
@@ -283,7 +282,6 @@ typedef struct Game143DE0Motion {
 
 
 
-extern s16 D_80089260[16][6];
 f32 func_15048A70(f32, f32);
 void func_15114D24(s32, s32, s32, s16, s32, s32);
 f32 fabsf(f32);

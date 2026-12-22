@@ -7,8 +7,6 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_slot_view_controller_groups.md
  */
 
-extern u8 D_800DD2C0[16];
-
 void func_15172C50(s32 arg0) {
     s32 i;
 

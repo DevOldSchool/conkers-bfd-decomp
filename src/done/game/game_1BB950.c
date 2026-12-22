@@ -97,9 +97,6 @@ f32 sqrtf(f32);
 void *func_10022EC0(void *, const void *, u32);
 void func_151D5D60(void *, s16, s32, void **, u8 *);
 
-extern f32 D_800DD1D8[];
-extern f32 D_800DD1E8[];
-
 typedef struct Game1BB950Strip {
     u8 unk_0[0x2C];
     f32 width;

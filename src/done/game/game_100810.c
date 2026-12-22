@@ -310,7 +310,6 @@ typedef struct Game100810Trail {
 
 extern OSContPad **D_800BE728;
 extern struct127 D_800CC2D0[26];
-extern Vec3f D_800A5480;
 void func_150D4D58(Vec3f *arg0, Vec3f *arg1, f32 arg2, u8 arg3, s32 arg4);
 
 s32 func_150D3A68(Game100810Trail *arg0) {
@@ -452,7 +451,6 @@ s32 func_150D3A68(Game100810Trail *arg0) {
     link->field14 += (link->field18 - link->field14) * D_800A0A0C;
     return 1;
 }
-extern u8 D_800C35EA[2];
 
 s32 func_150D3FD4(Game100810Trail *arg0) {
     Game100810Link *link;
@@ -565,7 +563,6 @@ Gfx *func_15142C10(Gfx *, s32, s32, s32, s32, u8 *);
 Gfx *func_15142B7C(Gfx *, s32, s32);
 Gfx *func_1513F4E4(Gfx *, u8, u8 *);
 Gfx *func_15142FBC(Gfx *, s32, s32, u8 *);
-extern s32 D_800A4AC8[28][2];
 
 Gfx *func_150D4300(Game100810Trail *arg0, Gfx *gdl, s16 arg2) {
     Game100810Link *link;

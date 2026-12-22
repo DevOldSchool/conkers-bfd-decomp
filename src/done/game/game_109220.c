@@ -448,7 +448,6 @@ void *func_151DA6F8(f32 *, f32 *, f32, s16, u8, f32, s32, u8, f32, f32, u8, u8, 
 void *func_1513C5B0(void *, void *, u8, u8, f32, f32, f32, f32, f32, u8, u8, s32, u8, s32);
 void func_10010F30(s32, s32, s32, s32, s32);
 f32 func_150ADA68(void);
-extern f32 D_800BE9A4;
 
 s32 func_150DC558(Game109220Actor *arg0) {
     Game109220Data *state;

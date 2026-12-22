@@ -67,7 +67,6 @@ typedef struct Game124260Descriptor {
 } Game124260Descriptor;
 
 void *func_10022EC0(void *, const void *, u32);
-extern Vec3f D_800A5480;
 
 typedef struct Game124260Owner {
     s32 live;
@@ -165,7 +164,6 @@ void *func_150F6DE4(Game124260Owner *arg0) {
 
 void func_15145740(void *, void *, void *, void *, f32);
 void func_15081690(void *, f32, f32, f32, f32, f32, f32, void *, f32, s32, s32, s32, s8, s32, s32);
-extern u8 D_800C35EA[2];
 
 void func_150F706C(Game124260Root *arg0) {
     Game124260Spawn *state;

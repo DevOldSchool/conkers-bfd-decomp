@@ -1,5 +1,6 @@
 #include "types.h"
 #include "game_functions.h"
+#include "globals.h"
 
 /*
  * Reviewed source unit: src/game/game_DF2D0.c
@@ -70,7 +71,6 @@ typedef struct GameDF2D0Extension {
 } GameDF2D0Extension;
 
 f32 func_150ADA68(void);
-extern f32 D_800BE9A4;
 
 void func_150B1F90(void *arg0) {
     GameDF2D0Packet *state;

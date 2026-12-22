@@ -54,7 +54,6 @@ void func_1501A220(s32 arg0, s32 arg1) {
     D_800BE635 = 0;
     func_1510B070(arg1);
 }
-extern u16 *D_800BE9C4;
 extern Gfx *D_800BE9C8[2];
 extern Gfx *D_800BE9D8[2];
 
@@ -105,7 +104,6 @@ Gfx *func_1501A490(Gfx *arg0, s16 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5) 
     }
     return arg0;
 }
-extern u16 *D_8002AAE8[2];
 extern u8 D_800BE9C0;
 
 Gfx *func_1501A680(Gfx *arg0) {
@@ -135,7 +133,6 @@ Gfx *func_1501A6CC(Gfx *arg0, s32 ulx, s32 uly, s32 lrx, s32 lry) {
     return arg0;
 }
 void func_150A7A00(void *, f32, f32, f32, f32 *, f32 *, f32 *, f32 *);
-extern f32 D_800D9D10[4][4][4];
 
 void func_1501A764(s16 arg0, f32 arg1, f32 arg2, f32 arg3, f32 *arg4,
                    f32 *arg5, f32 *arg6) {
@@ -162,7 +159,6 @@ f32 func_15047C00(f32);
 f32 func_15047D60(f32);
 void func_1510B32C(s32, f32, f32, f32);
 extern s32 D_800BE638[];
-extern s16 D_800BE668[4][5][2];
 
 void func_1501A8C0(s32 arg0, s32 arg1, s32 arg2, s16 arg3) {
     f32 angle;

@@ -1,5 +1,6 @@
 #include "types.h"
 #include "game_functions.h"
+#include "globals.h"
 
 /*
  * Reviewed source unit: src/game/game_11FB50.c
@@ -82,7 +83,6 @@ void func_150F26A0(u8 *actor) {
     *(u32 *)(actor + 0x84) &= ~0x10U;
 }
 s32 func_1509BFB0(s32, s32, s32, ...);
-extern u8 *D_800D2E4C;
 
 void func_150F2994(s32 arg0, s32 arg1) {
     register s32 index;

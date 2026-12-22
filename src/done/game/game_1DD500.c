@@ -386,7 +386,6 @@ void *func_1513D524(void *, u8, u8, u8, u8, u8, s32, u8, s32);
 void func_151B1918(u8 *arg0);
 extern Game1DD500Mount D_800AA12C[];
 extern Game1DD500Mount D_800AA1DC[];
-extern f32 D_800BE9A4;
 
 void func_151B0B88(u8 *arg0) {
     Game1DD500Packet *list = (Game1DD500Packet *)(arg0 + 0x28);
@@ -523,7 +522,6 @@ void func_151B0B88(u8 *arg0) {
 }
 s32 func_15046C80(f32 *, u16, f32, void *);
 void func_151D9B8C(u8, f32, u8, void *, f32 *, s16, u8, u8, u8, u8, s32);
-extern f32 D_800BE9A4;
 
 s32 func_151B118C(Game1DD500Particle *arg0) {
     f32 displacementX;
@@ -597,8 +595,6 @@ f32 sqrtf(f32);
 f32 func_15047C00(f32);
 f32 func_15047D60(f32);
 void func_151D5D60(void *, s16, s32, void **, u8 *);
-extern f32 D_800DD1D8[];
-extern f32 D_800DD1E8[];
 
 void *func_151B14AC(u8 *arg0, s16 arg1) {
     void *vertices;

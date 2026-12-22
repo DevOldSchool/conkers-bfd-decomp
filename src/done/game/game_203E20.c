@@ -165,7 +165,6 @@ s32 func_150859AC(s16, s16);
 s32 func_15157010(s32, s32, f32, s32, s32, s32, s32, s32);
 void *func_1509B570(s32);
 void *func_150CFF10(u8, u8 *, s16, s32, s8, u8, u8, s32);
-extern Vec3f D_800A5480;
 
 void func_151D6BFC(u8 *arg0, u8 arg1, s32 arg2) {
     Game203E20Spawn packet;

@@ -1,5 +1,6 @@
 #include "types.h"
 #include "game_functions.h"
+#include "globals.h"
 
 /*
  * Reviewed source unit: src/game/game_1EBFD0.c
@@ -67,7 +68,6 @@ void func_151BF340(u8, s32);
 void func_151BF0C8(f32 *);
 void *func_151BEEE0(f32, f32 *, s32, u8, u8, u8, s32, u8, s32);
 extern struct127 D_800CC2D0[26];
-extern s32 D_800D1548;
 
 s32 func_151BECB8(Game1EBFD0Owner *arg0) {
     s32 ready;

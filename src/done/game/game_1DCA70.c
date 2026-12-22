@@ -182,7 +182,6 @@ s32 func_151AFBD4(void *arg0) {
     }
     return 1;
 }
-extern f32 D_800BE9A4;
 
 s32 func_151AFC08(u8 *arg0) {
     f32 temp_fv0;

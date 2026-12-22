@@ -25,8 +25,6 @@ typedef struct {
 extern Game1A0E60State *D_800B0DF0;
 extern Vtx *D_800B0E10[4];
 extern Game1A0E60Group **D_800B0E30;
-extern u8 *D_800B0E34;
-extern u8 (***D_800BE520)[3];
 extern u8 D_800BE9C0;
 extern Game1A0E60Object *D_800DBEF4;
 

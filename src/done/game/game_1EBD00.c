@@ -50,7 +50,6 @@ s32 func_15157010(s32, s32, f32, s32, s32, s32, s32, s32);
 void *func_151BEEE0(f32, f32 *, s32, u8, u8, u8, s32, u8, s32);
 s32 func_1510FD20(s32, s32);
 extern Game1EBD00Shades D_800AA8B0;
-extern u8 *D_800D2E4C;
 
 /* The three ROM callers pass seven arguments (0x15013D38, 0x1502460C, 0x150265CC); arg5 and arg6 are never read. */
 s32 func_151BE850(Vec3f *arg0, f32 arg1, u8 arg2, u8 arg3, u8 arg4, s32 arg5, s32 arg6) {

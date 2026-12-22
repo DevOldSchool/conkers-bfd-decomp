@@ -536,7 +536,6 @@ u16 func_150641D8(void *arg0, u16 arg1, u16 arg2, u16 arg3) {
     *(u8 *)(actor + 0x83) = 0xFF;
     return selected;
 }
-extern s32 D_800E9D00;
 
 typedef struct Game90840Joint {
     u8 pad0[0x1A];
@@ -1207,8 +1206,6 @@ void func_150FC438(void *, void *, u8, u8);
 s32 func_151F2CDC(void);
 void D_1000EC24(void);
 void D_1000EFB4(void);
-extern u16 D_800BE710[4];
-extern struct126 *D_800CC5EC;
 extern s32 D_800D1958;
 extern struct178 *D_800D3098;
 s32 func_151037DC(s32, s32, s32, s32);

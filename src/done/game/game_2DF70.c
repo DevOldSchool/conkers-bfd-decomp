@@ -30,7 +30,6 @@ s32 func_10003C40(s32, s32, s32, s32);
 s32 func_1510D0EC(s32, s32 *, s32, s32);
 void func_15111858(void);
 s32 func_1502B7F0(void **, s32, ...);
-extern u8 *D_800D2E4C;
 extern Game2DF70State *D_800B0DF0;
 extern Vtx *D_800DBE88[4][2];
 
@@ -286,7 +285,6 @@ void func_15000AD0(s32 arg0) {
         D_800DBEAC = 0;
     }
 }
-extern s16 *(*D_800DBE3C)[3];
 extern u32 D_800D2C28[];
 
 void func_15001460(s8 *arg0) {
@@ -392,7 +390,6 @@ void func_15001460(s8 *arg0) {
     }
     D_800DBE38 = n;
 }
-extern s32 D_800B0DC0;
 s32 func_10003C40(s32, s32, s32, s32);
 
 void func_15001970(void) {
@@ -744,7 +741,6 @@ loop_1:
         }
     }
 }
-extern u8 *D_800BE5D0;
 s32 func_1502B5C8(u32 *, s32, ...);
 void func_150183D0(s16, s32, s32, s32);
 
@@ -779,7 +775,6 @@ void func_150026E8(s32 arg0) {
 void func_15002724(s32 arg0) {
     D_800DBE38 += func_150027F8(arg0);
 }
-extern s16 *(*D_800DBDD8[4])[3];
 
 void func_15002754(void) {
     D_800B0DC0 = (D_800B0DC0 + 3) & ~3;
@@ -841,7 +836,6 @@ typedef struct Game2DF70Batch {
 
 extern Gfx **D_800C4488[187];
 extern Game2DF70Batch *D_800C5C08[];
-extern s32 (*D_800C6070[187])[3];
 extern Vtx *D_800D19A0[187];
 
 s32 func_150028BC(s32 arg0) {

@@ -24,7 +24,6 @@ typedef struct Game14CE30CacheEntry {
 } Game14CE30CacheEntry;
 
 extern Game14CE30CacheEntry D_800DBFC8[4];
-extern struct126 *D_800CC5EC;
 
 void func_1511F990(Game14CE30Actor *actor, s32 initial_mode) {
     s8 group;

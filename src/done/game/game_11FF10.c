@@ -15,7 +15,6 @@ struct Blood36C3CActor;
 void func_15136C3C(struct Blood36C3CActor *, u8, u8, u8, u8, u8, u8, s32);
 void func_15145A50(u8 *);
 extern struct127 D_800CC2D0[26];
-extern struct126 *D_800CC5EC;
 extern s32 D_800DBEF4;
 
 void func_150F2A60(s32 arg0) {
@@ -154,9 +153,6 @@ void *func_1513D2F0(s32, s32, u8, u8, u8, u8, u8, s32, s32, s32, u8, s32);
 void func_15145EA4(f32 **, f32 **, s32, s32);
 s32 func_15146078(void *, void *, void *);
 f32 func_150ADA68(void);
-extern u8 D_800C35EA[2];
-extern Vec3f D_800A5480;
-extern f32 D_800BE9A4;
 
 void func_150F2D14(Game11FF10Owner *arg0) {
     Game11FF10Emitter *emitter;

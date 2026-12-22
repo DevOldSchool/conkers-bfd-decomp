@@ -10,8 +10,6 @@
 
 /* Raw 1502B7F0 consumes count-selected word varargs and returns its size word. */
 s32 func_1502B7F0(s32 *, s32, ...);
-extern u16 D_800BE598[8];
-extern s32 *D_800BE5A8[];
 typedef struct Game43D00Slot {
     u8 pad0[2];
     u8 inactive;
@@ -78,7 +76,6 @@ s32 func_150859AC(s16, s16);
 s32 func_15083DA0(void);
 void func_1508295C(s32, s32, s32);
 void func_15172CA8(s32);
-extern s32 D_800D1548;
 extern struct127 D_800CC2D0[26];
 
 void func_150169A0(s32 arg0) {
@@ -277,7 +274,6 @@ void func_150169A0(s32 arg0) {
     func_1508295C(arg0, 1, 0);
 }
 
-extern u8 *D_800D2108;
 typedef struct Game43D00Entry {
     s32 offset;
     s32 kind;

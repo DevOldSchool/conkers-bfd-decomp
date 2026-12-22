@@ -149,8 +149,6 @@ typedef struct Game79F10Motion {
     f32 unk_2C;
 } Game79F10Motion;
 
-extern u16 D_800BE710[4];
-extern f32 D_800DDDC8[4];
 extern struct127 *D_800D154C;
 extern struct178 *D_800D3098;
 void func_1506045C(void *, s32, s32, f32, s32);
@@ -214,7 +212,6 @@ void func_1507FEA0(void *);
 void func_150D5A6C(void *, u8, s32);
 void func_15121490(void *, u16 *);
 s32 func_151279A0(void *, u16 *);
-extern f32 D_800BE9A4;
 extern OSContPad *D_800CC284;
 extern struct127 D_800CC2D0[26];
 

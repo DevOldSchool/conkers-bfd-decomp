@@ -98,7 +98,6 @@ void func_150A7790(void *, s32);
 void func_150A7960(void *, f32, f32, f32, f32 *, f32 *, f32 *);
 void func_151EFEB8(void *, s32);
 extern u8 D_800BE9C0;
-extern f32 D_800D9D10[4][4][4];
 
 typedef struct Game1E73B0Point {
     s16 x;

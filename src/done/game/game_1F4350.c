@@ -1,5 +1,6 @@
 #include "types.h"
 #include "game_functions.h"
+#include "globals.h"
 
 /*
  * Reviewed source unit: src/game/game_1F4350.c
@@ -8,7 +9,6 @@
 
 void *func_1513264C(void *, s32, s32, s32, s32, u8, s32);
 void *func_10022EC0(void *, const void *, u32);
-extern Vec3f D_800A5480;
 
 typedef struct {
     u8 flags;

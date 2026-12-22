@@ -178,7 +178,6 @@ void func_1518BD60(u8 *arg0) {
     }
 }
 
-extern f32 D_800BE9A4;
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
 

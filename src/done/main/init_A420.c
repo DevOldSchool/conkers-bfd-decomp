@@ -94,7 +94,6 @@ typedef struct SpatialPoint {
 } SpatialPoint;
 
 extern SpatialPoint **D_800D2104;
-extern u8 *D_800D2108;
 f32 func_850AD900(f32 *, f32 *);
 f32 func_850AD930(f32 *);
 void func_85049148(f32 *, f32, f32 *);

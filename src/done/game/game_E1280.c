@@ -164,8 +164,6 @@ typedef struct GameE1280TimedObject {
     GameE1280TimedState *state;
 } GameE1280TimedObject;
 
-extern f32 D_800BE9A4;
-
 s32 func_150B40E8(GameE1280TimedObject *arg0) {
     GameE1280TimedState *state = arg0->state;
     GameE1280TimedEntry *entries = arg0->entries;

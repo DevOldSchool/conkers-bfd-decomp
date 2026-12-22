@@ -928,7 +928,6 @@ void func_15055B64(u8 *arg0) {
     }
 }
 /* Call context: func_15060F28: unique active project prototype */
-extern f32 D_800BE9A4;
 
 void func_15055BF8(u8 *arg0) {
     *(f32 *)((u8 *)arg0 + 0x40) = (f32) ((f32) (s16) (*(u16 *)((u8 *)arg0 + 0x7A) + 0x4000) * 0.005493164f);

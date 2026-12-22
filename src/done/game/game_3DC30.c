@@ -24,7 +24,6 @@ typedef struct Game3DC30Packet {
 
 void *func_10022EC0(void *, const void *, u32);
 void func_150DE32C(s32, s32, s32);
-extern u8 *D_800D2E4C;
 extern struct178 *D_800D3098;
 
 typedef struct Game3DC30Temp { s16 unk0; s16 pad2; struct178 *unk4; struct178 *unk8; } Game3DC30Temp;

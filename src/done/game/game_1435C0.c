@@ -37,7 +37,6 @@ void func_15116110(Game1435C0State *arg0) {
     }
 }
 f32 func_1510F648(f32, f32, f32);                   /* extern */
-extern u16 D_800CC354;
 
 f32 fabsf(f32);
 #pragma intrinsic(fabsf)

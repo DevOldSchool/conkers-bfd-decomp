@@ -1,5 +1,6 @@
 #include "types.h"
 #include "game_functions.h"
+#include "globals.h"
 
 /*
  * Reviewed source unit: src/game/game_1F1CD0.c
@@ -29,7 +30,6 @@ f32 func_15047D60(f32);
 f32 func_150ADA68(void);
 f32 func_15144B68(f32);
 void *func_151C229C(Vec3f *, Vec3f *, s32, Vec3f *, u8, void *, f32, f32, f32, f32, f32, u8, u8 *, u8, u8, u8, u8, u8, u8, s8, s32, f32, u8, s8, s32, u8, s32);
-extern f32 D_800BE9A4;
 
 void func_151C4820(Game1F1CD0Actor *arg0) {
     Game1F1CD0Emission *emission;

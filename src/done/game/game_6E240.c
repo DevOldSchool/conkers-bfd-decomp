@@ -9,9 +9,7 @@
 void func_15040D90(s32 arg0) {
 
 }
-extern u16 *D_8002AAE8[2];
 extern u8 D_800BE9C0;
-extern u16 *D_800BE9C4;
 
 void func_15040D9C(s32 arg0) {
     s32 current;

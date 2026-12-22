@@ -10,7 +10,6 @@ void func_100226F0(void *, s32);
 void func_1509BA04(s32);
 void func_1509C120(void);
 void func_150A00F0(void);
-extern u8 *D_800D2E4C;
 extern struct GameC8950List D_800D2F48;
 
 void func_15017790(void) {

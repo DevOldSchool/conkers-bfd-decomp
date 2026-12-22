@@ -139,7 +139,6 @@ s32 func_15096A68(s32 arg0) {
 }
 
 s32 func_15096A68(s32);                             /* extern */
-extern u8 D_800C35EA[2];
 
 void func_15096D08(void) {
     s32 i;
@@ -152,7 +151,6 @@ void func_15096D08(void) {
         }
     }
 }
-extern u8 D_800C365C[2];
 extern struct127 D_800CC2D0[26];
 s32 func_15084000(s32);
 void func_151254F4(void *, s32);

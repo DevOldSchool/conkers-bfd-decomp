@@ -690,7 +690,6 @@ void func_151C1654(void *, s32, s32, u8, s32);
 void func_151BFDA0(void *, f32 *, s32, u8, s32);
 void func_151BFE84(void *, void *, void *, s32, u8, s32);
 void func_151ABE40(void *, void *, s32, s32, s32);
-extern f32 D_800BE9A4;
 
 s32 func_151C1180(Game1ED0F0UpdateActor *arg0) {
     Game1ED0F0UpdateState *state;

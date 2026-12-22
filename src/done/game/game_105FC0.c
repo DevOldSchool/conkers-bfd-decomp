@@ -177,8 +177,6 @@ typedef struct Game105FC0State {
     Game105FC0Timer *timer;
 } Game105FC0State;
 
-extern f32 D_800BE9A4;
-
 typedef struct Game105FC0TrailRecord {
     Vec3f position;
     Vec3f velocity;
@@ -572,7 +570,6 @@ s32 func_15142E24(s32, s32, s32, s32, s32, s32, s32, u8, s32, u8 *, s32);
 Gfx *func_1513F4E4(Gfx *, u8, u8 *);
 Gfx *func_15142B7C(Gfx *, s32, s32);
 Gfx *func_15142FBC(Gfx *, s32, s32, u8 *);
-extern s32 D_800A4AC8[28][2];
 
 Gfx *func_150D9C7C(u8 *arg0, Gfx *arg1, s16 arg2) {
     Game105FC0TrailRecord *records;
@@ -820,7 +817,6 @@ void func_150472C0(void *, void *);
 void func_15153C84(void *, void *, void *, u8, s32);
 void func_15153CCC(void *, void *, void *, u8, s32);
 void func_151D9B8C(u8, f32, u8, void *, f32 *, s16, u8, u8, u8, u8, s32);
-extern Vec3f D_800A5480;
 
 typedef struct Game105FC0SparkDescriptor {
     s32 field00, field04;

@@ -31,7 +31,6 @@ void func_151E50C8(void);
 void func_151EEFF0(void);
 
 extern OSMesgQueue D_800BEA10;
-extern s16 D_800BEA68[2][16];
 extern s32 D_800D2C28;
 
 void func_15007830(void) {

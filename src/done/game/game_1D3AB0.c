@@ -39,7 +39,6 @@ void func_1508B20C(f32, f32, f32, f32);
 f32 func_15144528(f32, f32, f32);
 f32 func_150ADA68(void);
 void func_15143794(s16, s16, f32, void *);
-extern f32 D_800BE9A4;
 
 s32 func_151A6600(u8 *arg0) {
     Game1D3AB0State *state;

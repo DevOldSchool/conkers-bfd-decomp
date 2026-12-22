@@ -42,7 +42,6 @@ void func_150FCA30(void) {
 f32 func_150ADA68(void);
 void func_1514FCE8(s16 *, u8, s32);
 void *func_151541B8(void *, f32, f32, f32, f32, u8, s32);
-extern void *D_800D9AA0[3];
 
 typedef struct Game129EE0Values {
     f32 value0;

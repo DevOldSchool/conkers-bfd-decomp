@@ -9,8 +9,6 @@
 
 void *func_10022EC0(void *, const void *, u32);
 void func_151D5D60(void *, s16, s32, void **, u8 *);
-extern f32 D_800DD1D8[];
-extern f32 D_800DD1E8[];
 
 typedef struct Game177480Vertex {
     s16 x, y, z, flag;
@@ -149,7 +147,6 @@ s32 func_1514A498(void *arg0) {
     }
     return 1;
 }
-extern f32 D_800BE9A4;
 
 typedef struct {
     f32 x, y, z;

@@ -7,7 +7,6 @@
  */
 
 extern u8 *D_800B0DF0;
-extern u8 D_800D9EB8[4][3];
 
 void func_15000940(s32 arg0) {
     s32 i;

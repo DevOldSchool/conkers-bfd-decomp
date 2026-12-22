@@ -41,7 +41,6 @@ void func_1000E40C(s32, s32);
 s32 func_1000E46C(s32, s32, s32, s32);
 s32 func_1000B548(s32 *);
 void func_10017944(s32, s32);
-extern u8 *D_800D2E4C;
 
 void func_150000B0(void) {
     Game2D540MusicConfig config;
@@ -210,7 +209,6 @@ void func_150000B0(void) {
 void func_15000940(s32);
 void *func_1515D480(s32);
 extern void *D_800B0DF0;
-extern u8 D_800D9B68[4][3], D_800D9B78[4][3];
 extern Ambient D_800D9BD0[4][2];
 
 void func_150006E0(s32 arg0) {

@@ -18,7 +18,6 @@ void func_151C56A4(void *, u8, s32);
 void func_151C5588(s32, s32, s16, u8, s32);
 s32 func_151C229C(f32 *, f32 *, s32, s32, u8, void *, f32, f32, f32, f32, f32, u8, void *, u8, u8, u8, u8, u8, u8, s8, s32, f32, u8, s8, s32, u8, s32);
 f32 func_150ADA68(void);
-extern f32 D_800AAA90[3];
 
 void func_151C5280(void *arg0, u8 arg1, s32 arg2) {
     Vec3f position;
@@ -88,7 +87,6 @@ void func_151C5280(void *arg0, u8 arg1, s32 arg2) {
 }
 void *func_15102B38(s32, u8, s32, s32, f32 *, s16, u8, f32, s32, u8, s32, s16, u8, s32);
 f32 func_150ADA68(void);
-extern f32 D_800AAA90[3];
 
 void func_151C5588(s32 arg0, s32 arg1, s16 arg2, u8 arg3, s32 arg4) {
     f32 scale[2];

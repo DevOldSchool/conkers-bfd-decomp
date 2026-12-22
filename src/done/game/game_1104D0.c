@@ -185,7 +185,6 @@ void func_150E3514(u8 *arg0) {
     func_1516972C(arg0);
 }
 extern u8 D_800DCE50[];
-extern s8 D_800DD190;
 extern s32 D_800DD198;
 
 void func_150E35DC(s32 arg0) {
@@ -229,7 +228,6 @@ s32 func_15145128(Vec3f *, Vec3f *, f32 *, f32 *);
 void *func_151C229C(Vec3f *, Vec3f *, s32, Vec3f *, u8, void *, f32, f32, f32, f32, f32, u8, u8 *,
                     u8, u8, u8, u8, u8, u8, s8, s32, f32, u8, s8, s32, u8, s32);
 void func_15103254(s32, s32, f32, Vec3f *, s32, s32, s32);
-extern f32 D_800BE9A4;
 
 
 typedef struct Game1104D0Particle {

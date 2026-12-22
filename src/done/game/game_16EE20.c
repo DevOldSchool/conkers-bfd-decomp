@@ -678,7 +678,6 @@ Gfx *func_15142CF0(Gfx *gdl, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s
 }
 s32 func_15094FE8();
 u32 func_1514306C(s32, s32, s32, u8);               /* extern */
-extern u32 D_800DD1B0;
 
 s32 func_15142E24(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6, u8 arg7, s32 arg8, u8 *arg9, s32 arg10) {
     u32 temp_v0;
@@ -1650,7 +1649,6 @@ f32 func_15144C8C(f32 arg0, f32 arg1) {
     }
 }
 void func_150A7A00(void *, f32, f32, f32, f32 *, f32 *, f32 *, f32 *);
-extern f32 D_800D9D10[4][4][4];
 
 s32 func_15144CEC(f32 *arg0, f32 *arg1, f32 *arg2, f32 *arg3,
                   f32 *arg4, u8 arg5) {
@@ -2416,7 +2414,6 @@ s32 func_1514672C(struct17 *arg0) {
     }
 }
 f32 func_150ADA68();                                /* extern */
-extern f32 D_800BE9A4;
 
 void func_151467A4(f32 *arg0, f32 arg1, f32 *arg2, f32 arg3, f32 arg4, f32 arg5, f32 arg6, f32 *arg7) {
 

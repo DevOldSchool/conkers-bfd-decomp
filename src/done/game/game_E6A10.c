@@ -7,8 +7,6 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_dense_pointer_families_continued.md
  */
 
-extern f32 D_800BE9A4;
-
 s32 func_150B9560(void *arg0) {
     f32 *p = (f32 *)((u8 *)arg0 + 0x110);
     f32 scale;
@@ -135,9 +133,6 @@ void *func_15083E90(u8);
 f32 func_150ADA68(void);
 void *func_1513D594(s32, s32, u8, u8, u8, u8, s16, f32, f32, s32, s32, s32, s32, u8, s32, u8, s32);
 void func_15151A38(GameE6A10Burst *, u8, s32);
-extern struct127 *D_80088720;
-extern Vec3f D_80088724;
-extern struct127 *D_80088730;
 
 s32 func_150B963C(GameE6A10Splash *arg0) {
     f32 distance;

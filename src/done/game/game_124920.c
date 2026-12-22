@@ -16,7 +16,6 @@ void func_15145974(void *, f32 *, f32 *);
 s32 func_10010F88(s32, u16, s32, s32, s32, s32, s32, s32, s32, s32);
 void *func_1513264C(void *, s32, s32, s32, s32, u8, s32);
 void *func_10022EC0(void *, const void *, u32);
-extern Vec3f D_800A5480;
 
 void func_150F7470(Vec3f *arg0, Vec3f *arg1, s32 arg2, Vec3f *arg3, u8 arg4, s32 arg5, f32 arg6,
                    f32 arg7, f32 arg8, u8 *arg9, u8 arg10, u8 arg11, u8 arg12, u8 arg13,
@@ -187,7 +186,6 @@ typedef struct GameF81BCSpawned {
     GameF81BCMotion motion;
 } GameF81BCSpawned;
 void *func_1513D2F0(void *, void *, u8, u8, u8, u8, u8, s32, s32, s32, u8, s32);
-extern f32 D_800BE9A4;
 void func_1000F9D4(s32, s32, s32, s32);
 void func_15081690(void *, f32, f32, f32, f32, f32, f32, void *, f32, s32, s32, s32, s8, s32, s32);
 void func_151D4DAC(void *, s32, void *, void *, void *, s32, s32, s32, s32);
@@ -345,7 +343,6 @@ void func_150F7F8C(void *arg0, u8 arg1, s32 arg2) {
 }
 void *func_1513264C(void *, s32, s32, s32, s32, u8, s32);
 void *func_10022EC0(void *, const void *, u32);
-extern Vec3f D_800A5480;
 
 void func_150F802C(f32 *arg0, s16 arg1, u8 arg2, s32 arg3) {
     u8 packet[0x90];

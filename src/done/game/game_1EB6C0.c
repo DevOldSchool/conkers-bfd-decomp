@@ -8,7 +8,6 @@
  */
 
 f32 func_150ADA68();                                /* extern */
-extern f32 D_800BE9A4;
 
 typedef struct Game1EB6C0State {
     void *field_0;

@@ -108,7 +108,6 @@ void func_1519EA78(Vec3i *arg0, u16 arg1, f32 arg2, u8 arg3,
 }
 void *func_10022EC0(void *, const void *, u32);
 void *func_1513264C(void *, s32, s32, s32, s32, u8, s32);
-extern Vec3f D_800A5480;
 
 void func_1519EB8C(f32 *arg0, u16 arg1, s16 arg2, u8 arg3, s32 arg4) {
     struct {

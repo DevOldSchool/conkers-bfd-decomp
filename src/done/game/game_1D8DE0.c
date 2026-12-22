@@ -1,5 +1,6 @@
 #include "types.h"
 #include "game_functions.h"
+#include "globals.h"
 
 /*
  * Reviewed source unit: src/game/game_1D8DE0.c
@@ -39,7 +40,6 @@ void func_151AB930(void *arg0) {
 void func_1504715C(void *, void *);
 f32 func_150ADA68(void);
 void *func_151D9014(f32 *, f32 *, u8, f32, s16, u8, f32, u8, f32, f32, u8, void *, u8, u8, u8, s32);
-extern f32 D_800BE9A4;
 
 void func_151AB9C8(u8 *arg0) {
     Game1D8DE0Packet *state;

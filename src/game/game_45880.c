@@ -14,7 +14,6 @@
 
 void *func_10003C40(s32, s32, s32, s32);
 void func_15018500(void);
-extern u8 *D_800BE5D0;
 
 #pragma GLOBAL_ASM("asm/nonmatchings/game_45880/func_150183D0.s")
 #pragma GLOBAL_ASM("asm/nonmatchings/game_45880/func_15018500.s")

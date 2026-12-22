@@ -1,5 +1,6 @@
 #include "types.h"
 #include "game_functions.h"
+#include "globals.h"
 
 /*
  * Reviewed source unit: src/game/game_FC550.c
@@ -7,7 +8,6 @@
  */
 
 void func_15117798(u8 *);
-extern struct126 *D_800CC5EC;
 
 void func_150CF0A0(u8 *arg0) {
     void *temp_v0;

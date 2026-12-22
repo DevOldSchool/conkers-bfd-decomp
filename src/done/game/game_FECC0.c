@@ -21,7 +21,6 @@ s32 func_150950D4(s32, struct GameC2350Output *, s32, s32, s32, s32, s32, s32, s
 void func_150A7790(void *, s32);
 void func_150A7A48(void *, void *, void *);
 void func_151102CC(void *, f32, f32, f32);
-extern s32 D_80082FA4;
 extern Mtx D_80089470;
 extern u8 D_800BE9C0;
 extern Vtx *D_800DBE88[4][2];

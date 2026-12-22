@@ -21,7 +21,6 @@ typedef struct Mover {
     /* 0x84 */ f32 base;
 } Mover;
 
-extern s16 D_80089260[16][6];
 void func_15114D24(void *, s32, s32, s16, s32, s32);
 f32 func_15047D60(f32);
 

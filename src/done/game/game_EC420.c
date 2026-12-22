@@ -128,9 +128,7 @@ void func_150A7960(void *, f32, f32, f32, f32 *, f32 *, f32 *);
 void func_150A7A48(void *, void *, void *);
 void func_150A7DA0(void *, f32, f32, f32);
 void func_15043F6C(void *, f32, f32, f32, f32, f32, f32, f32, f32, f32);
-extern f32 D_800BE9A4;
 extern u8 D_800BE9C0;
-extern u8 D_800C35E8[2], D_800C35EA[2];
 f32 fabsf(f32);
 #pragma intrinsic(fabsf)
 

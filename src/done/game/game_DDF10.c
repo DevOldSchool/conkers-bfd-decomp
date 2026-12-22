@@ -71,8 +71,6 @@ void func_150B0A60(void *, void *, void *, void *, void *, s16 *);
 void func_1514373C(f32, f32, f32 *, f32 *);
 void func_15143794(s16, s16, f32, void *);
 void *func_151D9014(f32 *, f32 *, u8, f32, s16, u8, f32, u8, f32, f32, u8, s32, u8, u8, u8, s32);
-extern Vec3f D_800A5480;
-extern f32 D_800BE9A4;
 extern struct127 D_800CC2D0[26];
 
 void func_150B0D20(u8 *arg0) {

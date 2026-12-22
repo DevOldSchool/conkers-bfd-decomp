@@ -7,8 +7,6 @@
  */
 
 void func_100226F0(void *arg0, s32 arg1);
-extern s32 D_800B0DC0;
-extern s32 D_800E9D00;
 
 void func_15007A20(void) {
     func_100226F0(&D_800B0DC0, (u8 *)&D_800E9D00 - (u8 *)&D_800B0DC0);

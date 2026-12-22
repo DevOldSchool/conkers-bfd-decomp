@@ -14,7 +14,6 @@ f32 func_150ADA68(void);
 
 typedef struct { s32 values[4]; } GameF15D0Choices;
 extern GameF15D0Choices D_800A0340;
-extern Vec3f D_800A5480;
 
 typedef struct {
     u8 *owner;
@@ -137,7 +136,6 @@ void *func_1503195C(void *, s32, s32);
 void func_1504715C(void *, void *);
 void func_151C36D8(Vec3f *, u8, s32);
 void *func_151D9014(f32 *, f32 *, u8, f32, s16, u8, f32, u8, f32, f32, u8, void *, u8, u8, u8, s32);
-extern f32 D_800BE9A4;
 extern struct127 D_800CC2D0[26];
 
 void func_150C44A4(u8 *arg0) {

@@ -555,9 +555,6 @@ void func_1511F990(void *, s32);
 s32 func_15022B08(s32, s32);
 void func_1000E75C(s32);
 void func_15114D24(void *, s32, s32, s16, s32, s32);
-extern s16 D_80089260[16][6];
-extern s16 D_80089262[][6];
-extern u8 D_800C35EA[2];
 extern s32 D_800DBEF4;
 f32 fabsf(f32);
 #pragma intrinsic(fabsf)
@@ -1001,7 +998,6 @@ void func_151196D4(Game144C70VertexState *arg0) {
 }
 s32 func_151EF610(void);
 struct127 *func_1505EFD0(s32);
-extern f32 D_800BE9A4;
 extern u8 D_800BE9C0;
 
 void func_15119938(Game144C70VertexState *arg0) {

@@ -75,7 +75,6 @@ s32 func_1514672C(f32 *);
 s32 func_15046F84(f32 *, u16, f32, void *);
 void *func_1519203C(Vec3i *, Vec3i *, f32, s32, s32,
                     s32, f32, s32, f32, struct Game1BF090Packed *, s32, s32, s32);
-extern f32 D_800BE9A4;
 
 void func_15191D54(u8 *arg0) {
     f32 limit;

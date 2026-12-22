@@ -116,7 +116,6 @@ typedef struct Game209B50SpawnState {
     f32 counter;
     u8 useTable;
 } Game209B50SpawnState;
-extern f32 D_800BE9A4;
 
 void func_151DC97C(u8 *arg0) {
     Game209B50SpawnState *state;

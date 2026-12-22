@@ -92,7 +92,6 @@ void *func_151B8400(void *arg0) {
     }
     return result;
 }
-extern f32 D_800BE9A4;
 
 s32 func_151B85AC(void *arg0) {
     typedef struct {
@@ -218,7 +217,6 @@ typedef struct Game1E58B0ChoiceTable {
 
 struct Game15D730CopyBlock;
 extern Game1E58B0ChoiceTable D_800AA4B8;
-extern Vec3f D_800A5480;
 
 void *func_151B8908(void *arg0) {
     s32 flags;

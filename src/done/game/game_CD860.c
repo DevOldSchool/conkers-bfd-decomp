@@ -20,7 +20,6 @@ typedef struct {
 } GameCD860Query;
 
 extern struct127 D_800CC2D0[26];
-extern u8 D_800C35EA[2];
 struct127 *func_1505EEF4(s32);
 s32 func_150A29C8(u32, u32);
 s32 func_150A2D84(s32, s32);

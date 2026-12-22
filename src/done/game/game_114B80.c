@@ -195,7 +195,6 @@ typedef struct Game114B80PointEffect {
 
 void func_150E75A0(void *, f32, s16, u8, u8, u8, s16, s16, s32, s32, u8, s32);
 void func_10010F30(s32, s32, s32, s32, s32);
-extern f32 D_800BE9A4;
 
 void func_150E7C9C(Game114B80PointEffect *arg0) {
     u8 flags;

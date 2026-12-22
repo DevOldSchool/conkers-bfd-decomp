@@ -12,7 +12,6 @@
  */
 
 f32 func_150ADA68(void);
-extern f32 D_800BE9A4;
 
 typedef struct Game10A350Emission {
     s32 texture;
@@ -293,9 +292,6 @@ Gfx *func_1513F4E4(Gfx *, u8, u8 *);
 Gfx *func_15142B7C(Gfx *, s32, s32);
 Gfx *func_15142FBC(Gfx *, s32, s32, u8 *);
 extern Game10A350TextureInfo D_80090B60[];
-extern s32 D_800A4AC8[28][2];
-extern f32 D_800DD1D8[];
-extern f32 D_800DD1E8[];
 
 // RULE-EXCEPTION: redundant test, the reference tests the axis at every site (beqz t8 at 0x150DDBA4) and stores the same value on both paths; as one macro line, a multi-line if/else scores 60 (0x150DDB44 or a1,a2 moves after sll v0,a2,6) and a plain store scores 21857
 #define RIBBON_SET_TC(v, i, x) if (i) (v)->tc[i] = (x); else (v)->tc[i] = (x)

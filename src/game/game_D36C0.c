@@ -15,8 +15,6 @@
  * Unmatched members use generated GLOBAL_ASM placeholders below.
  */
 
-extern f32 D_800D35E0;
-
 #pragma GLOBAL_ASM("asm/nonmatchings/game_D36C0/func_150A6210.s")
 #pragma GLOBAL_ASM("asm/nonmatchings/game_D36C0/func_150A6354.s")
 
@@ -41,7 +39,6 @@ typedef struct GameD36C0TargetNode {
     s16 next_offset;
 } GameD36C0TargetNode;
 
-extern u8 *D_800BE5D0;
 extern s16 D_800DBE30[];
 extern u8 *D_800DBE48;
 

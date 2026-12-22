@@ -36,7 +36,6 @@ typedef struct Game174BF0Actor {
 } Game174BF0Actor;
 u16 func_10010E78(s32, s32, u16, s32, s32, s32, s32, s32, s32, s32, s32);
 s32 func_1510F8D8(s32, s32, s32, s32 *);
-extern s16 *(*D_800DBE3C)[3];
 extern u8 *D_800DBFF0;
 
 void func_15174BF0(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, f32 arg6, f32 arg7, s32 arg8) {
@@ -347,10 +346,7 @@ f32 fabsf(f32);
 #pragma intrinsic(fabsf)
 extern Game17725CState D_8008D0B0[];
 extern u8 D_800DDE80[];
-extern s32 D_800C35B0[2];
 extern s32 D_800D2138;
-extern u8 D_800C35E8[2], D_800C35EA[2];
-extern f32 D_800D35E0;
 
 void func_15175958(Game174BF0Actor *actor) {
     s32 speed;
@@ -869,7 +865,6 @@ void func_150A7790(void *, s32);
 void func_150A8050(void *, f32, f32, f32);
 s32 func_1510AEE0(f32 *, f32, f32, f32, f32, f32, f32, f32, f32 *, f32 *);
 extern u8 D_800BE9C0;
-extern f32 D_800D35E0;
 extern u8 D_800DDE80[];
 
 void *func_151770C8(u32 *gdl, u8 *arg1, s16 arg2) {

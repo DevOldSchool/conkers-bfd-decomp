@@ -15,7 +15,6 @@ void func_1512ABF8(void);
 void func_1512D238(void);
 
 extern u8 D_800DBFF4[];
-extern struct108 *D_800DC010;
 extern u8 *D_800DC020;
 extern struct Game15AA10Queue *D_800DC2B0;
 
@@ -245,7 +244,6 @@ void func_1512523C(void *);
 void func_15125330(void *);
 void func_1512D560(void *, s32, void *);
 void func_15124B18(u8 *);
-extern u8 D_800C35EA[2];
 typedef struct {
     u8 pad0[0xC];
     f32 fieldC;

@@ -12,8 +12,6 @@ void func_15012470(void);
 void func_15008A10(void);
 void func_15012770(void);
 void func_100226F0(void *, s32);
-extern void *D_800D98D0[4];
-extern void *D_800D9AA0[3];
 
 void func_1500E5C0(void) {
     s32 i;

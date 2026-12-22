@@ -189,7 +189,6 @@ void *func_1513D524(void *, u8, u8, u8, u8, u8, s32, u8, s32);
 void func_15143134(f32 *, f32 *, s32);
 void func_1504715C(void *, void *);
 extern Game1BDC20Emitter D_8008FA70[];
-extern f32 D_800BE9A4;
 extern Game1BDC20Delay D_800A9D40[];
 
 void func_15190898(void *arg0) {
@@ -385,7 +384,6 @@ f32 func_15047C00(f32);
 f32 func_15047D60(f32);
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
-extern f32 D_800DD1D8[], D_800DD1E8[];
 
 void *func_1519108C(u8 *arg0, s16 arg1) {
     void *vertices;
@@ -476,7 +474,6 @@ s32 func_1514672C(f32 *);
 s32 func_15046C80(f32 *, u16, f32, void *);
 void func_151DBCBC(u8, f32, s16, s32, f32 *, u8, s32);
 void func_151D9B8C(u8, f32, u8, s32, f32 *, s16, u8, u8, u8, u8, s32);
-extern f32 D_800BE9A4;
 
 s32 func_15191520(Game1BDC20Particle *arg0) {
     f32 dx;

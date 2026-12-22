@@ -9,7 +9,6 @@
  */
 
 void func_15103800(void);
-extern void *D_800D9AA0[3];
 
 void func_15011C70(void) {
     D_800D9AA0[0] = 0;

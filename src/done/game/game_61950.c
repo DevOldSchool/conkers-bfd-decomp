@@ -12,7 +12,6 @@ typedef struct Game61950Matrix {
 } Game61950Matrix;
 
 extern struct127 D_800CC2D0[26];
-extern u8 D_800CC2D4;
 void func_1503B9BC(void);
 
 s16 *func_150344A0(s16 *arg0, s32 arg1) {
@@ -100,7 +99,6 @@ void func_15034728(struct127 *arg0) {
         }
     }
 }
-extern struct127 D_800D121C;
 
 void func_150347E8(void) {
     struct127 *actor;

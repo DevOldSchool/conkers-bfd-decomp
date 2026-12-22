@@ -8,7 +8,6 @@
 
 void func_1501C53C(void);
 void func_15016680(void);
-extern u8 D_800DD2C0[16];
 
 void func_1501C730(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     func_1501C53C();

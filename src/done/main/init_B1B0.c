@@ -423,7 +423,6 @@ s32 func_8000BCBC(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4) {
     }
     return arg0;
 }
-extern u8 D_800C35EA[2];
 void func_800086FC(u8, u8, u8);
 void func_80008744(u8, u8, u8);
 void func_8000886C(u8, s32, u8);
@@ -526,8 +525,6 @@ s32 func_8000BF60(u32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     }
     return arg0 | packed;
 }
-extern u8 D_800C35E8[2];
-extern u8 D_800C35EA[2];
 void func_85178EFC(s32);
 void func_80008790(u8, s32, u8, s32);
 void func_8000886C(u8, s32, u8);

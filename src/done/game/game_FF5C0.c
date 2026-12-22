@@ -39,7 +39,6 @@ void func_150D2110(s16 arg0, f32 arg1, f32 arg2, u8 arg3, u8 arg4,
         func_10022EC0((u8 *)temp_v0 + 0x28, &packet, sizeof(packet));
     }
 }
-extern f32 D_800BE9A4;
 void func_1515D4D4(s32, s32, s32, u8);
 
 void func_150D21CC(void *arg0) {

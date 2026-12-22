@@ -100,7 +100,6 @@ s32 func_151BC64C(u8 *actor) {
     }
     return 1;
 }
-extern f32 D_800BE9A4;
 
 typedef struct Game1E9A30TrailSource {
     s32 unk_0;
@@ -226,7 +225,6 @@ Gfx *func_15142C10(Gfx *, s32, s32, s32, s32, u8 *);
 Gfx *func_1513F4E4(Gfx *, u8, u8 *);
 Gfx *func_15142B7C(Gfx *, s32, s32);
 Gfx *func_15142FBC(Gfx *, s32, s32, u8 *);
-extern s32 D_800A4AC8[28][2];
 
 Gfx *func_151BCA90(u8 *arg0, Gfx *arg1, s16 arg2) {
     Vtx_t *vtx;
@@ -638,7 +636,6 @@ void func_151BD7F4(void *arg0) {
 }
 void *func_1513D2F0(void *, void *, u8, u8, u8, u8, u8, s32, s32, s32, u8, s32);
 s32 func_151407D0(void *, u32, void *, u8, u8, u8, u8, s8, u8, s32);
-extern Vec3f D_800A5480;
 
 typedef struct Game1E9A30BurstData {
     void *owner;

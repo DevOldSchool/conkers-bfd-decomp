@@ -67,7 +67,6 @@ void *func_1513D2F0(s32, s32, u8, u8, u8, u8, u8, s32, s32, s32, u8, s32);
 void func_1514470C(s32, void *);
 s32 func_15145128(f32 *, f32 *, f32 *, f32 *);
 extern Game10BC70Pair D_800A0D00;
-extern Vec3f D_800A5480;
 
 void func_150DE7C0(Game10BC70Emitter *arg0) {
     Game10BC70Link *link;
@@ -144,7 +143,6 @@ void func_150DE7C0(Game10BC70Emitter *arg0) {
         link->timer = (func_150ADA20() % 201U) + 0xC8;
     }
 }
-extern f32 D_800BE9A4;
 
 s32 func_150DEACC(void *arg0) {
     *(f32 *)((u8 *)arg0 + 0x34) = (f32) ((*(f32 *)((u8 *)arg0 + 0x110) * D_800BE9A4) + *(f32 *)((u8 *)arg0 + 0x34));

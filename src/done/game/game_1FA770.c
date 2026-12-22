@@ -179,8 +179,6 @@ typedef struct Game1FA770Particle {
     f32 angle;
 } Game1FA770Particle;
 
-extern f32 D_800BE9A4;
-
 s32 func_151CD674(u8 *actor) {
     u8 *owner;
     Game1FA770Particle *particles;
@@ -235,7 +233,6 @@ s32 func_151CD674(u8 *actor) {
 f32 func_15047D60(f32);
 f32 func_150ADA68();                                /* extern */
 f32 func_15144B68(f32);                             /* extern */
-extern f32 D_800BE9A4;
 
 typedef struct Game1FA770Position {
     f32 x, z;
@@ -420,8 +417,6 @@ Gfx *func_1513F4E4(Gfx *, u8, u8 *);
 Gfx *func_15142B7C(Gfx *, s32, s32);
 Gfx *func_15142FBC(Gfx *, s32, s32, u8 *);
 extern Game1FA770TextureInfo D_80090B60[];
-extern s32 D_800A4AC8[28][2];
-extern f32 D_800DD1D8[], D_800DD1E8[];
 
 /*
  * Draws the trail as a ribbon of quads, two vertices per particle.
@@ -630,7 +625,6 @@ void func_151CE51C(void *arg0, void *arg1) {
     }
 }
 extern u8 D_800DCE50[];
-extern s8 D_800DD190;
 
 void *func_151CE634(s32 arg0) {
     u8 i;

@@ -85,7 +85,6 @@ typedef struct Game10E510Descriptor {
 f32 func_150ADA68(void);
 void func_15145CD0(Game10E510Object1060 *, f32 **, f32 **, s32);
 void *func_15130374(void *, u8, s32, u8, s32);
-extern f32 D_800BE9A4;
 
 void func_150E114C(u8 *arg0) {
     Game10E510Payload1060 *payload;

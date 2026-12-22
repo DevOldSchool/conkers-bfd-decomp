@@ -1,5 +1,6 @@
 #include "types.h"
 #include "game_functions.h"
+#include "globals.h"
 
 /*
  * Reviewed source unit: src/game/game_1E5FF0.c
@@ -8,7 +9,6 @@
 
 f32 func_15047D60(f32);                             /* extern */
 f32 func_15144B68(f32);                             /* extern */
-extern f32 D_800BE9A4;
 
 s32 func_151B8B40(void *arg0) {
     *(f32 *)((u8 *)arg0 + 0x3C) = (f32) (*(f32 *)((u8 *)arg0 + 0x48) + (*(f32 *)((u8 *)arg0 + 0x5C) * func_15047D60(*(f32 *)((u8 *)arg0 + 0x44))));

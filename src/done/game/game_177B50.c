@@ -253,7 +253,6 @@ void func_1514AD9C(Vec3f *arg0, s32 arg1, s32 arg2) {
     particle.field2C = func_150ADA20() % 156U + 0x64;
     func_15149550(&particle.position.x, 10, 0, 0, ((u8 *)&arg1)[3], arg2);
 }
-extern f32 D_800BE9A4;
 
 typedef struct Game177B50Decay {
     u8 pad0[0x2C];
@@ -535,7 +534,6 @@ s32 func_1514B844(void *arg0) {
     }
     return 1;
 }
-extern f32 D_800BE9A4;
 
 s32 func_1514B87C(void *arg0) {
     f32 temp_fv0;

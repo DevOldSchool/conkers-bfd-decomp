@@ -108,7 +108,6 @@ s32 func_15046C80(f32 *, u16, f32, void *);
 s32 func_1000FD38();
 s32 D_1000EF40(void *, s32, s32 *, s32, s32, s32, s16 *);
 f32 func_150ADA68(void);
-extern f32 D_800BE9A4;
 
 typedef struct Game104C44Actor {
     u8 unk_0;

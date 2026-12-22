@@ -11,7 +11,6 @@ s32 func_150A1DA0(struct127 *, struct178 *, s32);
 extern struct178 *D_800D3098;
 extern s32 D_800DBFF0;
 extern struct127 D_800CC2D0[26];
-extern u8 D_800C35EA[2];
 s32 func_1000E46C(s32, s32, s32, s32);
 void func_1000FC18(s32, s16, s16, s16, s32);
 void func_150A23E4(struct178 *);
@@ -696,7 +695,6 @@ void func_10010344(s32, void *, s32, s32, s32);
 void func_151C8674(void *, s32);
 void func_1515F270(void *, void *);
 void func_151CE51C(void *, void *);
-extern u8 D_800D9EB8[4][3];
 
 void func_150A25D4(struct178 *event, struct127 *actor, s32 slot, s64 prevBits) {
     u8 *color;

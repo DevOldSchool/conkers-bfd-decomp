@@ -203,7 +203,6 @@ void *func_10022EC0(void *, const void *, u32);
 void *func_15147A80(void *, void *, s32, s32, s32, s32, s32, s32, s32, u8, s32);
 u8 func_151D8E20(void);
 s32 func_1519EF90(u8 *, u8, u8 *);
-extern u8 D_800AB414[][3];
 
 s32 func_1519F1C8(Game1CC440Node *arg0, u8 arg1) {
     Game1CC440Target *actor;
@@ -332,7 +331,6 @@ typedef struct Game1CC440TrailPoint {
 } Game1CC440TrailPoint;
 
 s32 func_15045800(Vec3f *, u16, f32, void *);
-extern f32 D_800BE9A4;
 
 s32 func_1519F4F0(u8 *arg0) {
     Game1CC440TrailPoint *base;

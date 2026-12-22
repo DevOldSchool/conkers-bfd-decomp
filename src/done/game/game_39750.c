@@ -9,7 +9,6 @@
 
 extern s32 D_800DC460;
 extern s32 D_800DC464;
-extern s16 D_800DC468[233];
 
 void func_1500C2A0(void) {
     s32 i;

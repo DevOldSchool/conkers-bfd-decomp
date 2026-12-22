@@ -133,7 +133,6 @@ void *func_1501A680(void *);
 s32 func_10003C40(s32, s32, s32, s32);
 Game203340Command *func_151D6418(Game203340Command *, s32, s32, s32);
 Game203340Command *func_151D5E90(Game203340Command *, u16 *, s32, s32);
-extern u16 *D_8002AAE8[2];
 extern u8 D_800BE9C0;
 
 

@@ -92,7 +92,6 @@ void func_1512D748(void *view, s32 preset_index, s32 mode) {
 /* Call context: func_15047D60: unique active project prototype */
 /* Call context: func_1512D6F0: unique active declaration in the allowed source */
 f32 func_15047D60(f32);
-extern f32 D_800BE9A4;
 
 typedef struct Game15ABA0View {
     u8 unk_0[0x84];

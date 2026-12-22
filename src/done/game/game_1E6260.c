@@ -258,7 +258,6 @@ void func_151B8DB0(s32 arg0, u8 arg1, u8 arg2, s32 arg3) {
 /* Call context: func_15047D60: unique active project prototype */
 f32 func_15047D60(f32);
 f32 func_15144B68(f32);                             /* extern */
-extern f32 D_800BE9A4;
 
 s32 func_151B9214(u8 *arg0) {
     Osc151B9214 *s;

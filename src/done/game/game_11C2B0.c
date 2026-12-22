@@ -179,7 +179,6 @@ s32 func_150EFEC8(u8 *, u8, u8, u8, u8, s32, u8, s32);
 s32 func_150F0198(u8, u8, u8, u8, s32, u8, s32);
 void *func_10022EC0(void *, const void *, u32);
 f32 func_150ADA68(void);
-extern Vec3f D_800A5480;
 
 void *func_150EEF80(Game11C2B0Actor *arg0, u8 arg1, u8 arg2, s32 arg3) {
     Game11C2B0Beam *result;
@@ -299,7 +298,6 @@ f32 func_15144B68(f32);
 s32 func_15145128(f32 *, f32 *, f32 *, f32 *);
 void func_15081690(void *, f32, f32, f32, f32, f32, f32, void *, f32, s32, s32, s32, s8, s32, s32);
 s32 func_1505D024(void *, s32, u16, s32);
-extern f32 D_800BE9A4;
 extern struct127 D_800CC2D0[26];
 
 s32 func_150EF38C(Game11C2B0Beam *arg0) {

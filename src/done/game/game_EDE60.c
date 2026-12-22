@@ -140,7 +140,6 @@ typedef struct GameEDE60Emitter {
     s16 last_index;
 } GameEDE60Emitter;
 
-extern f32 D_800BE9A4;
 f32 func_150ADA68(void);
 
 void func_150C0C38(GameEDE60Emitter *arg0) {

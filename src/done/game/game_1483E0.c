@@ -50,7 +50,6 @@ typedef struct Game1483E0Hatch {
     f32 speed;
 } Game1483E0Hatch;
 
-extern u8 D_800C35EA[2];
 extern s32 D_800DBEF4;
 s32 func_15022B08(s32, s32);
 void func_1511F990(void *, s32);
@@ -712,7 +711,6 @@ void func_1511C540(void) {
 }
 f32 func_15047D60(f32);                             /* extern */
 f32 func_15144B68(f32);                             /* extern */
-extern f32 D_800BE9A4;
 
 void func_1511C548(void *arg0) {
     {

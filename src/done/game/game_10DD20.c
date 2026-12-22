@@ -1,5 +1,6 @@
 #include "types.h"
 #include "game_functions.h"
+#include "globals.h"
 
 /*
  * Reviewed source unit: src/game/game_10DD20.c
@@ -32,7 +33,6 @@ void func_15136C3C(struct Blood36C3CActor *, u8, u8, u8, u8, u8, u8, s32);
 void func_151D40D4(void *, s32, s32, s32, s32, s32, s32, s32);
 void func_151D5334(void *, f32, f32, f32, u8, u8, s32);
 void func_151D5514(void *, u8, s32);
-extern u8 D_800C35EA[2];
 
 void func_150E0870(Game10DD20Object *arg0, u8 arg1, s32 arg2) {
     Vec3f origin;

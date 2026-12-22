@@ -1,5 +1,6 @@
 #include "types.h"
 #include "game_functions.h"
+#include "globals.h"
 
 /*
  * Reviewed source unit: src/game/game_11F890.c
@@ -9,7 +10,6 @@
 /* Call context: func_15047D60: unique active project prototype */
 f32 func_15047D60(f32);
 f32 func_15144B68(f32);
-extern f32 D_800BE9A4;
 
 typedef struct Game11F890Wave {
     f32 phase_x;
@@ -30,7 +30,6 @@ s32 func_150F23E0(u8 *arg0) {
 /* Call context: func_15047D60: unique active project prototype */
 f32 func_15047D60(f32);
 f32 func_15144B68(f32);                             /* extern */
-extern f32 D_800BE9A4;
 
 s32 func_150F2480(u8 *arg0) {
     u8 *temp_s0;

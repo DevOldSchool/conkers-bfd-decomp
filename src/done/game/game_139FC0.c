@@ -13,8 +13,6 @@ typedef struct Game139FC0LevelEntry {
     u8 pad5F4[0x3AC];
 } Game139FC0LevelEntry;
 extern Game139FC0LevelEntry *D_800DBFF0;
-extern u8 D_800D9EB8[4][3];
-extern u8 D_800D9B68[4][3], D_800D9B78[4][3];
 
 void func_1510CB10(s32 arg0) {
     s32 index;

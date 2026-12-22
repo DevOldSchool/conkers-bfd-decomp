@@ -36,7 +36,6 @@ typedef struct GameAB760State {
     u8 pad128[0x1F4];
     GameAB760Attachment *unk_31C;
 } GameAB760State;
-extern u8 D_800C35EA[2];
 
 void func_1507E2B0(GameAB760State *actor) {
     s32 timer;

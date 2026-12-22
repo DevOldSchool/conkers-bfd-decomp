@@ -131,7 +131,6 @@ void func_1511A6FC(void *arg0) {
 }
 s32 func_15022B08(s32, s32);
 void func_151162D4(void *);
-extern u8 D_800C35EA[2];
 extern s32 D_800DBEF4;
 
 void func_1511A738(void *arg0) {

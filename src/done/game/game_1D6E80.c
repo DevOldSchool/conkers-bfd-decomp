@@ -721,7 +721,6 @@ typedef struct Game1D6E80GlowState {
 
 void *func_10022EC0(void *, const void *, u32);
 f32 func_150ADA68(void);
-extern u8 D_800AB414[][3];
 
 void func_151AADF8(void *arg0) {
     u8 *object;

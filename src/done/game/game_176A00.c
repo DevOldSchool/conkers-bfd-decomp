@@ -261,7 +261,6 @@ s32 func_15149BF4(void *arg0) {
     }
     return 1;
 }
-extern f32 D_800BE9A4;
 
 s32 func_15149C58(void *arg0) {
     f32 temp_fa0;
@@ -285,8 +284,6 @@ s32 func_15149C58(void *arg0) {
 }
 void *func_10022EC0(void *, const void *, u32);
 void func_151D5D60(void *, s16, s32, void **, u8 *);
-extern f32 D_800DD1D8[];
-extern f32 D_800DD1E8[];
 
 typedef struct Game176A00QuadVertex {
     s16 x, y, z, flag;

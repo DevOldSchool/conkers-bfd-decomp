@@ -34,8 +34,6 @@ extern Game3FC60Scene *D_800B0DF0;
 extern Gfx *D_800B0E00[4];
 extern Vtx *D_800B0E10[4];
 extern Game3FC60Group **D_800B0E30;
-extern u8 *D_800B0E34;
-extern u8 (***D_800BE520)[3];
 extern Game3FC60Record *D_800DBEF4;
 
 void func_150127B0(void) {

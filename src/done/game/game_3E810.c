@@ -1,5 +1,6 @@
 #include "types.h"
 #include "game_functions.h"
+#include "globals.h"
 
 /*
  * Reviewed source unit: src/game/game_3E810.c
@@ -16,7 +17,6 @@ typedef struct Game3E810Colors {
 void func_15008E00(void);
 void func_15008E10(s32);
 extern Game3E810Colors *D_800B0DF0;
-extern u8 *D_800D2E4C;
 
 void func_15011360(void) {
     func_15008E00();

@@ -210,8 +210,6 @@ s32 func_15031070(void *, void *, s32 *, s32 *);
 s32 func_150AD9A0(s32, s32, s32);
 s32 func_10003C40(s32, s32, s32, s32);
 extern u8 D_800BE9C0;
-extern u8 D_800C35EA[2];
-extern f32 (*D_800C3E88)[4][4];
 extern struct GameCoreNode *D_800C3EE0;
 extern struct127 D_800CC2D0[26];
 extern u8 *D_800DBFF0;

@@ -175,7 +175,6 @@ typedef struct Game3E890Object {
 void *func_10022EC0(void *, const void *, u32);
 void *func_1513D2F0(void *, void *, u8, u8, u8, u8, u8, s32, s32, s32, u8, s32);
 s32 func_151602C0(u8 *, s32 *, s32, s32, s32, s32, s32, s32, s32, s32, s32);
-extern Vec3f D_800A5480;
 
 void func_1501175C(struct127 *arg0, u8 arg1, s32 arg2) {
     Game3E890Object *created;

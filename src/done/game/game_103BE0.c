@@ -49,7 +49,6 @@ f32 func_150ADA68(void);
 void func_150D6C98(void *, void *);
 void func_15143794(s16, s16, f32, void *);
 void *func_10022EC0(void *, const void *, u32);
-extern Vec3f D_800A5480;
 
 void func_150D6730(Game103BE0Owner *arg0, u8 arg1, s32 arg2) {
     s32 count;
@@ -175,7 +174,6 @@ void func_150D6C98(void *arg0, void *arg1) {
 }
 
 void func_15131958(void *, f32);
-extern f32 D_800BE9A4;
 
 s32 func_150D6CC4(u8 *arg0, s32 arg1) {
     u8 *state;

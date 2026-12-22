@@ -32,7 +32,6 @@ void *func_15142FBC(void *, s32, s32, u8 *);
 void func_151441A4(s16 *, s16 *, s16 *, s16 *, u8, u8, u8, s32, u8, u8, u8, u8, u8, u8);
 void func_151442FC(s16 *, s16 *, s16 *, s16 *, u8, u8, u8, u8, u8, u8, u8, u8, u8, u8);
 extern s32 D_80090B60[][3];
-extern s32 D_800A4AC8[28][2];
 
 void *func_1515BBF0(s32 *arg0, u8 *arg1, s32 arg2) {
     Gfx *gdl;
@@ -178,7 +177,6 @@ s32 func_1515C0F8(Game1890A0State *arg0, u8 **arg1) {
     return 0;
 }
 extern u8 D_800DCE50[];
-extern s8 D_800DD190;
 
 void func_1515C158(void) {
     u8 *node;

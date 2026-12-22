@@ -22,9 +22,7 @@ typedef struct Game1A11B0Command {
 
 Game1A11B0Command *func_1501A490(Game1A11B0Command *, s16, s32, s32, s32, s32);
 Game1A11B0Command *func_1501A680(Game1A11B0Command *);
-extern u16 *D_8002AAE8[2];
 extern u8 D_800BE9C0;
-extern u16 *D_800BE9C4;
 
 Game1A11B0Command *func_15173D00(Game1A11B0Command *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s16 arg6) {
     { Game1A11B0Command *command = arg0++; command->w0 = 0xE7000000; command->w1 = 0; }
@@ -60,7 +58,6 @@ typedef struct {
 
 typedef void (*Game1A11B0Callback)(Game1A11B0Entry *entry, s32 red, s32 green, s32 blue);
 
-extern DepthEncoding D_80089630[8];
 /* Entry 0 is null in the ROM and game_16EE20's callbacks start at D_8008A084.
  * The ROM has no direct call to func_151745F0, which sets field_34 here, so
  * the argument list rests on the call at 0x15174424 alone.

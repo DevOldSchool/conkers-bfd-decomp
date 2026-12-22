@@ -16,7 +16,6 @@ void func_150E0300(void) {
         D_80088980 = 1;
     }
 }
-extern Vec3f D_800A5480;
 
 void func_150E0348(void *arg0, u8 arg1, s32 arg2) {
     struct {

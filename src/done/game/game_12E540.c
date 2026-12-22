@@ -1,6 +1,7 @@
 #include "types.h"
 #include <PR/mbi.h>
 #include "game_functions.h"
+#include "globals.h"
 
 /*
  * Reviewed source unit: src/game/game_12E540.c
@@ -142,7 +143,6 @@ f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
 s32 func_150AC9C0(f32, f32, f32, f32, f32, f32, void *, s16 *, f32 *, f32 *, f32 *, f32 *, s32 *, void *, f32);
 void func_15143134(f32 *, f32 *, s32);
-extern u8 D_800C35EA[2];
 
 typedef struct Game12E540Hit {
     s16 data[9];

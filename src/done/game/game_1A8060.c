@@ -37,7 +37,6 @@ void func_100226F0(void *, s32);
 void func_10023D20(void *, s32);
 s32 func_1502B5C8(u32 *, s32, ...);
 
-extern u8 D_800A7230[2][8];
 void func_10004074(s32);
 
 void func_1517ABB0(void) {

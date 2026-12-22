@@ -130,7 +130,6 @@ void *func_151A3504(void *arg0, u8 arg1) {
     }
     return result;
 }
-extern f32 D_800BE9A4;
 
 typedef struct Game1D0840TimedEntry {
     Vec3f value0;

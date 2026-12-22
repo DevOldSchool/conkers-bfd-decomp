@@ -220,7 +220,6 @@ void func_150562FC(u8 *);
 void func_150597FC(u8 *);
 void func_1510F800(s32);
 s32 func_1510F8D8(s32, s32, s32, s32 *);
-extern f32 D_800CC2E4;
 
 /* func_15167D84 copies the full 0x38-byte descriptor. */
 typedef struct {

@@ -94,8 +94,6 @@ typedef struct Game1028F0Particle {
 f32 func_150ADA68(void);
 #define RAND_RANGE(min, range) ((min) + func_150ADA68() * (range))
 void func_1514373C(f32, f32, f32 *, f32 *);
-extern f32 D_800BE9A4;
-extern Vec3f D_800A5480;
 
 void func_150D54C8(Game1028F0Effect *arg0) {
     Game1028F0D5440Packet *state;

@@ -797,7 +797,6 @@ typedef struct GameE8C10SmokeObject {
 } GameE8C10SmokeObject;
 
 extern struct178 *D_800D3098;
-extern Vec3f D_800A5480;
 void *func_10022EC0(void *, const void *, u32);
 void func_15143794(s16, s16, f32, void *);
 void func_1514470C(void *, Vec3f *);

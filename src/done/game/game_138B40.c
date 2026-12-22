@@ -22,7 +22,6 @@ void func_151EFEB8(void *, s32);
 void func_1501B22C(s32);
 
 extern u8 D_800BE9C0;
-extern f32 D_800D9D10[4][4][4];
 
 void func_1510B690(void) {
     s16 i;
@@ -57,7 +56,6 @@ Game138B40Command *func_1510B7B4(Game138B40Command *arg0, s32 arg1) {
     { Game138B40Command *command = arg0++; command->word0 = 0xEF082C3F; command->word1 = 0x552230; }
     return arg0;
 }
-extern f32 D_800D35E0;
 
 void func_1510B958(s32 arg0) {
     GameRenderView *record;
@@ -67,7 +65,6 @@ void func_1510B958(s32 arg0) {
     D_800D35E4 = (((record->value_y / record->scale_y) - 1.0f) * -1.0f) + record->base_y;
 }
 extern u8 *D_800DBFF0;
-extern u8 D_800C35EA[2];
 extern LookAt D_800D9B90[2];
 extern Ambient D_800D9BD0[4][2];
 extern struct Game18A8F0Light *D_800D9E28[14];

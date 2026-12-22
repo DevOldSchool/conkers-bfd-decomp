@@ -127,7 +127,6 @@ void func_150BE150(BeeCavernEffect *arg0, BeeCavernMessage *arg1, u8 arg2) {
         }
     }
 }
-extern f32 D_800BE9A4;
 
 s32 func_150BE1C4(void *arg0) {
     *(f32 *)((u8 *)arg0 + 0x14) = (f32) ((*(f32 *)((u8 *)arg0 + 0x80) * D_800BE9A4) + *(f32 *)((u8 *)arg0 + 0x14));

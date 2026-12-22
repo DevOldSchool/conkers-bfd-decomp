@@ -495,11 +495,9 @@ void func_150C29F0(GameEF410Emitter *arg0) {
     func_15149550(packet.position, 0xA, 1, 0, arg0->fieldC, arg0->field1);
     arg0->timerE = (func_150ADA20() % 51U) + 25;
 }
-extern f32 D_800BE9A4;
 f32 func_150484A0(f32, f32);
 s32 func_15144B34(s32);
 f32 func_15144C8C(f32, f32);
-extern s32 D_80082FA4;
 void *func_10022EC0(void *, const void *, u32);
 void func_1514373C(f32, f32, f32 *, f32 *);
 typedef struct GameEF410Spawned {
@@ -664,7 +662,6 @@ void func_1507C324(void *, void *);
 void func_1508B20C(f32, f32, f32, f32);
 void func_15060F28(u8 *, s32);
 void func_1506AC8C(void *, s32, void *);
-extern u8 D_800C35EA[2];
 extern struct127 D_800CC2D0[26];
 
 typedef struct GameEF410Release {

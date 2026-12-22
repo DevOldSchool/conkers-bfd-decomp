@@ -8,7 +8,6 @@
 
 void func_100226F0(void *, s32);
 extern struct GameAD9B0TextResource *D_800D1948;
-extern void *D_800D1950;
 extern u8 D_800D1958[];
 
 void func_15016500(void) {

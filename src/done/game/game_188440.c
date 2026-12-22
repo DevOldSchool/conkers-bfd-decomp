@@ -125,7 +125,6 @@ typedef struct {
 void *func_10022EC0(void *, const void *, u32);
 f32 func_150ADA68(void);
 void *func_151303BC(void *, u8, s32);
-extern f32 D_800BE9A4;
 
 void func_1515B21C(void *arg0) {
     GameB21CEmitter *emitter;
@@ -292,7 +291,6 @@ void func_1515B674(s16 arg0) {
         }
     }
 }
-extern f32 D_800BE9A4;
 
 void func_1515AF90(s16 arg0);
 void func_1515B5F4(s16 arg0);

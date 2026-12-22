@@ -203,8 +203,6 @@ typedef struct Game122B60SparkPacket {
 } Game122B60SparkPacket;
 
 f32 func_150ADA68(void);
-extern Vec3f D_800A5480;
-extern f32 D_800BE9A4;
 void func_15145EA4(s32 *, s32 *, s32, s32);
 
 void func_150F5C98(u8 *arg0) {

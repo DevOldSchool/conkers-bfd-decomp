@@ -19,8 +19,6 @@ void func_15053750(u8 *);
 void func_15054F74(u8 *);
 void func_150562FC(u8 *);
 void func_150597FC();
-extern u8 D_800C35EA[2];
-extern u8 D_800C3654[2];
 
 typedef struct Game7FA40Owner {
     u8 pad0[0x28];

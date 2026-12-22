@@ -22,8 +22,6 @@ typedef struct Game10D280State {
     s32 active;
 } Game10D280State;
 
-extern f32 D_800BE9A4;
-
 s32 func_150DFDD0(Game10D280Object *arg0, Game10D280State *arg1) {
     f32 timer;
     f32 intensity;

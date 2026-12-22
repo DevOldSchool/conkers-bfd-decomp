@@ -71,9 +71,6 @@ typedef struct Game197F20Camera {
 } Game197F20Camera;
 
 extern struct108 *D_800DBFF0;
-extern u8 D_800C35EA[2];
-extern f32 D_800BE9A4;
-extern u16 D_800BE710[4];
 void func_150428D4(void *, s32 *, s32 *, s32 *);
 s32 func_151F2CDC(void);
 u8 *func_1516C878(void *arg0, s32 arg1, s16 arg2);
@@ -310,7 +307,6 @@ s32 func_15095A48(s32, void *, f32, f32);
 Gfx *func_1516C934(Gfx *, Game197F20Camera *, u8, u8, u8, u8);
 f32 func_15047C00(f32);
 f32 func_15047D60(f32);
-extern s32 D_800A4AC8[28][2];
 extern u8 D_800BE9C0;
 extern Gfx *D_800BE9C8[2];
 
@@ -622,7 +618,6 @@ Gfx *func_1516C934(Gfx *arg0, Game197F20Camera *arg1, u8 arg2, u8 arg3, u8 arg4,
         return arg0;
     }
 }
-extern f32 D_800CC310;
 void func_1501A764(s16, f32, f32, f32, f32 *, f32 *, f32 *);
 void func_1516D0CC(Game197F20Camera *, f32 *, f32 *, f32 *);
 f32 func_15047C00(f32);

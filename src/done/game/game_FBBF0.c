@@ -23,7 +23,6 @@ u16 func_1505A630(f32, f32, s32);
 
 f32 func_1505A5CC(void *);                          /* extern */
 void func_15063168(void *);                        /* extern */
-extern u16 D_800BE710[4];
 extern OSContPad *D_800CC284;
 extern struct127 D_800CC2D0[26];
 extern GameFBBF0Camera *D_800DBFF0;

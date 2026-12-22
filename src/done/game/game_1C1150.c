@@ -353,7 +353,6 @@ typedef struct Game1C1150ActorState {
 } Game1C1150ActorState;
 
 void func_15104170(s32, s32, s32);
-extern s32 D_800E9D00;
 
 void func_151949F4(s32 arg0, Game1C1150ActorState *arg1, s32 arg2) {
     if ((D_8008FD90 == 1) && (arg1->field_127 == 0) &&

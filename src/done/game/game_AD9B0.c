@@ -40,7 +40,6 @@ void func_15080500(u8 *arg0, struct178 *arg1, s32 arg2, s32 arg3, s32 arg4) {
         }
     }
 }
-extern struct126 *D_800CC5EC;
 
 void func_15080620(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     if (arg2 != 0) {
@@ -137,7 +136,6 @@ void *func_10003C40(s32, s32, s32, s32);
 void *func_1502B6BC(u32 *, s32, s32 *, s32, ...);
 void *func_1516A7B0(u32, s32, s32, void (*)(s32, s32, s32), void *, s32);
 extern struct GameAD9B0TextResource *D_800D1948;
-extern void *D_800D1950;
 extern GameAD9B0TextDescriptor D_800D1958;
 
 void func_15080828(s32 arg0) {

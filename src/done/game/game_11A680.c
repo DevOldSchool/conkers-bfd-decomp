@@ -202,9 +202,7 @@ s32 func_151452C4(void *, void *, Vec3f *, f32, Vec3f *, Vec3f *, f32 *, f32 *);
 f32 fabsf(f32);
 #pragma intrinsic(fabsf)
 extern OSContPad D_800BE748[4];
-extern u16 D_800BE710[4];
 extern Game11A680Camera *D_800DBFF0;
-extern f32 D_800BE9A4;
 
 void func_150ED748(struct127 *arg0) {
     s32 other;

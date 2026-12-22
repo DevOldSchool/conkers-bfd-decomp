@@ -300,7 +300,6 @@ s32 func_150CB800(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4,
     func_15132A4C(&packet, 3, 0xFF, 0, ((u8 *)&arg14)[3], 0);
     return 1;
 }
-extern f32 D_800BE9A4;
 
 s32 func_150CBA30(void *arg0) {
     f32 temp_fv0;

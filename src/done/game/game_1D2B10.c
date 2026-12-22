@@ -75,7 +75,6 @@ typedef struct {
 void *func_15149550(f32 *, u8, u8, u8, u8, s32);
 f32 func_150ADA68(void);
 s32 func_15046C80(f32 *, u16, f32, void *);
-extern f32 D_800BE9A4;
 
 void func_151A5660(u8 *arg0) {
     Game1D2B10Emitter *emitter;
@@ -464,7 +463,6 @@ typedef struct {
     u8 alpha;
 } Game1D3800Owner;
 void func_151D5D60(void *, s16, s32, void **, u8 *);
-extern f32 D_800DD1D8[], D_800DD1E8[];
 
 Game1D3800Vertex *func_151A6350(Game1D3800Owner *owner, s16 arg1) {
     Game1D3800Vertex *vertices;

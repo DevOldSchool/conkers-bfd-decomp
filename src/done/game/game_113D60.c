@@ -45,8 +45,6 @@ extern Game113D60StartCallback D_80088A20[];
 extern Game113D60EndCallback D_80088A2C[];
 extern Game113D60MotionCallback D_80088A34[];
 extern Game113D60Source D_800A1190[];
-extern u8 D_800C35E8[2];
-extern u8 D_800C35EA[2];
 f32 func_150ADA68();
 
 void func_150E68B0(s32 arg0, s32 arg1, s32 arg2, u8 arg3) {
@@ -109,7 +107,6 @@ f32 func_15047D60(f32);
 f32 func_150ADA68();
 f32 func_15144528(f32, f32, f32);
 void *func_150E5FD0(Vec3f *, Vec3f *, f32, f32, f32, u8, s32, u8, u8, s16, s8);
-extern f32 D_800BE9A4;
 
 void func_150E6B84(Game113D60Effect *arg0) {
     Game113D60Emission *emission;

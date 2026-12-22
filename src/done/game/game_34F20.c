@@ -18,7 +18,6 @@ void func_150177F8(void);
 void func_1503FB08(void);
 void func_15089BB0(void);
 extern s32 D_800D2138;
-extern u8 D_800DD2C0[16];
 
 void func_15007A70(s16 arg0, s16 arg1, s16 arg2) {
     D_800BE9B4 = 2;
@@ -126,11 +125,7 @@ void func_150A11C4(void *);
 void func_151E81EC(void);
 extern void *D_800B0DF0;
 extern struct127 D_800CC2D0[26];
-extern struct127 D_800D121C;
-extern u8 D_800D2E43;
-extern u8 *D_800D2E4C;
 extern struct Game1CA420Effect *D_800E0920;
-extern u8 D_800C35EA[2];
 
 void func_15007B3C(void) {
     s32 i;
@@ -321,7 +316,6 @@ void func_15007B3C(void) {
 }
 extern struct Game71820Node *D_800CBE00;
 extern struct GameBC510Node *D_800D245C;
-extern u8 *D_800D3668;
 extern struct Game1AB530Node *D_800DDD64;
 extern s32 D_800DF7C8;
 extern s32 D_800DF7D0;
@@ -338,7 +332,6 @@ void func_150081E4(void) {
     D_800D245C = NULL;
     D_800D2548 = 0;
 }
-extern u8 D_800C3C88;
 
 void func_15008230(void) {
     D_800C35C4 = 0;

@@ -88,7 +88,6 @@ void *func_10022EC0(void *, const void *, u32);
 void *func_1513D2F0(s32, s32, u8, u8, u8, u8, u8, s32, s32, s32, u8, s32);
 void *func_1513D594(s32, s32, u8, u8, u8, u8, s16, f32, f32, s32, s32, s32, s32, u8, s32, u8, s32);
 s32 func_1516284C(u8 *, s32 *, s32, s32, s32, u8, u8, s32, u8, u8, s32);
-extern Vec3f D_800A5480;
 
 void func_150FCFD4(Game12A460Actor *arg0, u8 arg1, s32 arg2) {
     Game71820Hit hit;
@@ -227,7 +226,6 @@ void func_150E83AC(void *, s16, u8, s32);
 void func_15107B78(void *, s16, s16, u8, s32);
 f32 func_15144B68(f32);
 void func_151D5334(void *, f32, f32, f32, u8, u8, s32);
-extern f32 D_800BE9A4;
 
 s32 func_150FD514(u8 *arg0) {
     u8 *obj;

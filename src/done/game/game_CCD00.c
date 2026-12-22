@@ -27,9 +27,6 @@ s32 func_10024770(void);
 void *func_1509B5AC(s32, s32);
 void func_150AE280(void);
 extern struct127 D_800CC2D0[26];
-extern u8 D_800D2E43;
-extern u8 *D_800D2E4C;
-extern s32 D_800E9D00;
 
 s32 func_1509F850(s32 arg0, s32 arg1, s32 *arg2) {
     GameCCD00Node *node3;
@@ -194,9 +191,7 @@ s32 func_1509F850(s32 arg0, s32 arg1, s32 *arg2) {
 GameCCD00Node *func_1509B704(s16);
 s32 func_151E5F64(s32);
 f32 func_150ADA68(void);
-extern u8 *D_800D2E4C;
 extern OSContPad D_800BE918[4];
-extern s32 D_800E9D00;
 
 s32 func_1509FE0C(s32 arg0, s32 arg1, s32 *arg2) {
     switch (arg1) {

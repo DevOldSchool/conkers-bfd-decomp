@@ -82,7 +82,6 @@ typedef struct Game12F400Animation {
 
 f32 func_15144B68(f32);
 f32 func_150ADA68(void);
-extern f32 D_800BE9A4;
 
 s32 func_151022AC(u8 *arg0) {
     Game12F400Animation *state;
@@ -139,7 +138,6 @@ s32 func_151022AC(u8 *arg0) {
 /* Call context: func_15047D60: unique active project prototype */
 f32 func_15047D60(f32);
 f32 func_15144B68(f32);                             /* extern */
-extern f32 D_800BE9A4;
 
 s32 func_151025F4(u8 *arg0, s32 arg1) {
     f32 second;
