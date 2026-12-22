@@ -208,8 +208,6 @@ typedef struct BloodDrip {
     f32 accumulator;
 } BloodDrip;
 
-extern void (*D_80089A70[])(f32, f32, f32, f32, f32, f32, void *);
-extern s32 (*D_80089AA0[])(void *);
 f32 func_150ADA68(void);
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
@@ -317,7 +315,6 @@ void func_151346EC(void *arg0) {
 void func_1513470C(void *arg0) {
     func_15169824(arg0);
 }
-extern void (*D_80089AAC[])(void);
 
 void func_1513472C(BloodState *arg0) {
     s32 temp_v0;
@@ -331,7 +328,6 @@ void func_1513472C(BloodState *arg0) {
     }
     D_80089AAC[temp_v0]();
 }
-extern void (*D_80089AD4[])(void);
 
 void func_1513477C(BloodState *arg0) {
     s32 temp_v0;
@@ -441,9 +437,6 @@ typedef struct BloodTrail {
     f32 inverseDiameter;
     f32 accumulator;
 } BloodTrail;
-
-extern s32 (*D_80089B18[])(void *);
-extern void (*D_80089AFC[])(f32, f32, f32, f32, f32, f32, void *);
 
 f32 func_150ADA68(void);
 f32 sqrtf(f32);
@@ -3508,7 +3501,7 @@ s32 *D_80089A20[] = {
     D_800A3E0C, D_800A3E2C, D_800A3E48, D_800A3E70,
     D_800A3E90, D_800A3EB4, D_800A3ED4, D_800A3EF0,
 };
-BloodEmitter D_80089A70[] = {
+void (*D_80089A70[])(f32, f32, f32, f32, f32, f32, void *) = {
     (BloodEmitter)func_151348F0,
     (BloodEmitter)func_151A4638,
     (BloodEmitter)func_151AA30C,
@@ -3522,12 +3515,12 @@ BloodEmitter D_80089A70[] = {
     (BloodEmitter)func_151AF338,
     (BloodEmitter)func_150E03F8,
 };
-BloodDripCallback D_80089AA0[] = {
+s32 (*D_80089AA0[])(void *) = {
     (BloodDripCallback)func_151AB6B8,
     (BloodDripCallback)func_150C63EC,
     (BloodDripCallback)func_150C6D1C,
 };
-BloodHook D_80089AAC[] = {
+void (*D_80089AAC[])(void) = {
     (BloodHook)func_151346EC,
     (BloodHook)func_151AB788,
     (BloodHook)func_150C6410,
@@ -3539,7 +3532,7 @@ BloodHook D_80089AAC[] = {
     (BloodHook)func_151346EC,
     (BloodHook)func_151346EC,
 };
-BloodHook D_80089AD4[] = {
+void (*D_80089AD4[])(void) = {
     (BloodHook)func_1513470C,
     (BloodHook)func_151AB7D8,
     (BloodHook)func_150C6438,
@@ -3551,7 +3544,7 @@ BloodHook D_80089AD4[] = {
     (BloodHook)func_1513470C,
     (BloodHook)func_1513470C,
 };
-BloodEmitter D_80089AFC[] = {
+void (*D_80089AFC[])(f32, f32, f32, f32, f32, f32, void *) = {
     (BloodEmitter)func_15134CD4,
     (BloodEmitter)func_151A7610,
     (BloodEmitter)func_15159BB0,
@@ -3560,7 +3553,7 @@ BloodEmitter D_80089AFC[] = {
     (BloodEmitter)func_15136AE4,
     (BloodEmitter)func_150C2898,
 };
-BloodDripCallback D_80089B18[] = {
+s32 (*D_80089B18[])(void *) = {
     (BloodDripCallback)func_151BC580,
 };
 BloodSprayCallback D_80089B1C[] = {

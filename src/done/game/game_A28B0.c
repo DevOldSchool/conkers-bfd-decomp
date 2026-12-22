@@ -2380,9 +2380,6 @@ typedef struct GameA28B0ScriptState {
     u8 script;
 } GameA28B0ScriptState;
 
-typedef void (*GameA28B0ScriptCommand)(void);
-extern GameA28B0ScriptCommand D_80086730[];
-
 void func_1507BC14(GameA28B0ScriptState *state) {
     if ((state->timer != 0) && (state->command != 0)) {
         if (state->timer != 25500) {
@@ -2426,7 +2423,7 @@ void func_15079B30(void);
  * table func_1507BB28 searches.
  * Evidence: docs/evidence/data-layout/game_unit_data.md
  */
-GameA28B0ScriptCommand D_80086730[] = {
+void (*D_80086730[])(void) = {
     func_1507735C, func_15075548, func_15075BE8, func_1507A774,
     func_1507A71C, func_1507A7C0, func_15075C24, func_15075CA0,
     func_15075DE8, func_15075E6C, func_15075E98, func_15075EB4,

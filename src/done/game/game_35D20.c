@@ -27,9 +27,6 @@ void func_15008870(s32 arg0) {
 
 typedef void (*Game35D20Callback)(void);
 
-extern Game35D20Callback D_80082BD0;
-extern Game35D20Callback D_80082BD4;
-
 void func_15008930(s32 arg0) {
     Game35D20Callback *sp2C;
     Game35D20Callback *var_s1;
@@ -63,5 +60,5 @@ void func_15008930(s32 arg0) {
  */
 void func_150089D0(void);
 
-Game35D20Callback D_80082BD0 = func_150089D0;
-Game35D20Callback D_80082BD4 = func_150089D0;
+void (*D_80082BD0)(void) = func_150089D0;
+void (*D_80082BD4)(void) = func_150089D0;

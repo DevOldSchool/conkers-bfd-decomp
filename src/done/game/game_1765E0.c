@@ -120,8 +120,6 @@ typedef struct Game1765E0State {
     u8 callbackSetIndex;
 } Game1765E0State;
 
-extern void (*D_8008A688[])(void);
-
 void func_15149394(Game1765E0State *arg0) {
     s32 temp_v0;
 
@@ -133,7 +131,6 @@ void func_15149394(Game1765E0State *arg0) {
     }
     D_8008A688[temp_v0]();
 }
-extern void (*D_8008A7B0[])(void);
 
 void func_151493E4(Game1765E0State *arg0) {
     s32 temp_v0;
@@ -146,7 +143,6 @@ void func_151493E4(Game1765E0State *arg0) {
     }
     D_8008A7B0[temp_v0]();
 }
-extern void (*D_8008A8D8[])(void *, void *, u8);
 
 void func_15149434(void *arg0, void *arg1, u8 arg2) {
     s32 var_v0;
@@ -550,7 +546,7 @@ Game1765E0Dispatch D_8008A670[] = {
     (Game1765E0Dispatch)func_151D014C,
     (Game1765E0Dispatch)func_150D0034,
 };
-Game1765E0Hook D_8008A688[] = {
+void (*D_8008A688[])(void) = {
     (Game1765E0Hook)func_1514933C,
     (Game1765E0Hook)func_1514933C,
     (Game1765E0Hook)func_1519E8CC,
@@ -626,7 +622,7 @@ Game1765E0Hook D_8008A688[] = {
     (Game1765E0Hook)func_151D1388,
     (Game1765E0Hook)func_151BFBA4,
 };
-Game1765E0Hook D_8008A7B0[] = {
+void (*D_8008A7B0[])(void) = {
     (Game1765E0Hook)func_15149368,
     (Game1765E0Hook)func_15149368,
     (Game1765E0Hook)func_1519E8F8,
@@ -702,7 +698,7 @@ Game1765E0Hook D_8008A7B0[] = {
     (Game1765E0Hook)func_151D13B4,
     (Game1765E0Hook)func_151BFBD0,
 };
-Game1765E0Event D_8008A8D8[] = {
+void (*D_8008A8D8[])(void *, void *, u8) = {
     NULL,
     (Game1765E0Event)func_151A4D88,
     (Game1765E0Event)func_1519E570,

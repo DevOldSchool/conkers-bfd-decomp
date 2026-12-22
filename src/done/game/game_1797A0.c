@@ -1,5 +1,6 @@
 #include "types.h"
 #include "game_functions.h"
+#include "globals.h"
 
 /*
  * Reviewed source unit: src/game/game_1797A0.c
@@ -8,7 +9,6 @@
 
 typedef s32 (*Game1797A0Callback)(s32, s16, f32, f32, f32, f32,
                                   f32, f32, s32, s32, f32, s32, f32, s32, s32);
-extern Game1797A0Callback D_8008AA00[];
 
 void func_1514C2F0(f32 arg0, f32 arg1, f32 arg2, f32 arg3,
                    u8 arg4, s8 arg5, s16 arg6, u8 arg7, s32 arg8,
@@ -184,7 +184,7 @@ s32 func_150B879C(s32, s32, f32, f32, f32, s32, s32, s32, s32, s32, s32, s32, s3
  * 0x8008AA00-0x8008AA68 plus end-of-object padding to 0x8008AA70.
  * Evidence: docs/evidence/data-layout/game_unit_data.md
  */
-Game1797A0Callback D_8008AA00[] = {
+s32 (*D_8008AA00[])(s32, s16, f32, f32, f32, f32, f32, f32, s32, s32, f32, s32, f32, s32, s32) = {
     (Game1797A0Callback)func_150C1E34,
     (Game1797A0Callback)func_150C2558,
     (Game1797A0Callback)func_150C16C0,

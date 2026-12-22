@@ -11,10 +11,6 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_effect_dispatch_engine.md
  */
 
-extern s32 (*D_8008A200[])(u8 *, s32);
-extern s32 (*D_8008A23C[])(u8 *, s32);
-extern s32 (*D_8008A284[])(u8 *, s32);
-
 void func_15147740(u8 *arg0) {
     s8 light;
     u8 type;
@@ -100,8 +96,6 @@ typedef struct Game174BF0State {
     s32 field_20;
 } Game174BF0State;
 
-extern void (*D_8008A2F0[])(void);
-
 void func_151479E0(Game174BF0State *arg0) {
     s32 temp_v0;
 
@@ -113,7 +107,6 @@ void func_151479E0(Game174BF0State *arg0) {
     }
     D_8008A2F0[temp_v0]();
 }
-extern void (*D_8008A340[])(void);
 
 void func_15147A30(Game174BF0State *arg0) {
     s32 temp_v0;
@@ -206,7 +199,6 @@ void *func_15147A80(u8 *arg0, s32 arg1, s32 arg2, s32 arg3,
     return allocation;
 }
 s32 func_151462C8(s32, void *, u8, s32, u8, s16, void *, u8, s32);
-extern s32 (*D_8008A2A4[])(u8 *, s32, s16);
 
 s32 func_15147C4C(s32 arg0, u8 *arg1, s16 arg2) {
     u8 index;
@@ -222,7 +214,6 @@ s32 func_15147C4C(s32 arg0, u8 *arg1, s16 arg2) {
     }
     return arg0;
 }
-extern void (*D_8008A390[])(void *, s32, u8);
 
 void func_15147D1C(void *arg0, s32 arg1, u8 arg2) {
     void (*temp_v0)(void *, s32, u8);
@@ -355,7 +346,7 @@ Gfx D_8008A1F0[] = {
     gsSPEndDisplayList(),
 };
 
-Game174BF0Update D_8008A200[] = {
+s32 (*D_8008A200[])(u8 *, s32) = {
     NULL,
     (Game174BF0Update)func_15147EB8,
     (Game174BF0Update)func_15196748,
@@ -372,7 +363,7 @@ Game174BF0Update D_8008A200[] = {
     (Game174BF0Update)func_151D792C,
     (Game174BF0Update)func_150D8E4C,
 };
-Game174BF0Update D_8008A23C[] = {
+s32 (*D_8008A23C[])(u8 *, s32) = {
     NULL,
     (Game174BF0Update)func_150D8FAC,
     (Game174BF0Update)func_15196B4C,
@@ -392,7 +383,7 @@ Game174BF0Update D_8008A23C[] = {
     (Game174BF0Update)func_151D7A38,
     (Game174BF0Update)func_151D15D0,
 };
-Game174BF0Update D_8008A284[] = {
+s32 (*D_8008A284[])(u8 *, s32) = {
     (Game174BF0Update)func_1519A9A4,
     (Game174BF0Update)func_150D3FD4,
     (Game174BF0Update)func_151B7998,
@@ -402,7 +393,7 @@ Game174BF0Update D_8008A284[] = {
     (Game174BF0Update)func_151D197C,
     (Game174BF0Update)func_151CDB94,
 };
-Game174BF0Spawn D_8008A2A4[] = {
+s32 (*D_8008A2A4[])(u8 *, s32, s16) = {
     NULL,
     (Game174BF0Spawn)func_1514803C,
     (Game174BF0Spawn)func_15197148,
@@ -423,7 +414,7 @@ Game174BF0Spawn D_8008A2A4[] = {
     (Game174BF0Spawn)func_150D9C7C,
     (Game174BF0Spawn)func_151D1C98,
 };
-Game174BF0Hook D_8008A2F0[] = {
+void (*D_8008A2F0[])(void) = {
     (Game174BF0Hook)func_151478F4,
     (Game174BF0Hook)func_15149104,
     (Game174BF0Hook)func_150DA4B4,
@@ -445,7 +436,7 @@ Game174BF0Hook D_8008A2F0[] = {
     (Game174BF0Hook)func_151D8780,
     (Game174BF0Hook)func_151D2258,
 };
-Game174BF0Hook D_8008A340[] = {
+void (*D_8008A340[])(void) = {
     (Game174BF0Hook)func_15147928,
     (Game174BF0Hook)func_15149104,
     (Game174BF0Hook)func_150DA4E0,
@@ -467,7 +458,7 @@ Game174BF0Hook D_8008A340[] = {
     (Game174BF0Hook)func_151D87AC,
     (Game174BF0Hook)func_151D2284,
 };
-Game174BF0Event D_8008A390[] = {
+void (*D_8008A390[])(void *, s32, u8) = {
     NULL,
     NULL,
     (Game174BF0Event)func_150DA50C,

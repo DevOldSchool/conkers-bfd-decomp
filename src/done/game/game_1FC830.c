@@ -895,7 +895,6 @@ void func_151D0F34(void *arg0) {
 }
 
 typedef s32 (*Game1FC830PositionCallback)(void *, Vec3f *);
-extern Game1FC830PositionCallback D_8008FC30[];
 
 typedef struct Game1FC830ParticlePacket {
     void *object;
@@ -1119,7 +1118,7 @@ void func_151D1448(u8 *arg0) {
  * This unit's complete .data section, 0x8008FC30-0x8008FC3C plus end-of-object padding to 0x8008FC40.
  * Evidence: docs/evidence/data-layout/game_unit_data.md
  */
-Game1FC830PositionCallback D_8008FC30[] = {
+s32 (*D_8008FC30[])(void *, Vec3f *) = {
     (Game1FC830PositionCallback)func_151D1074,
     (Game1FC830PositionCallback)func_151D10A4,
     (Game1FC830PositionCallback)func_151D10C4,

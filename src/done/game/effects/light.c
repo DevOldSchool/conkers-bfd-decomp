@@ -68,8 +68,6 @@ void *func_1516037C(GameLightDescriptor *arg0, s32 arg1, s32 arg2, u8 arg3, s32 
 }
 typedef s32 (*LightCallback)(void *);
 
-extern LightCallback D_8008B0F0[];
-
 void func_151603FC(void *arg0) {
     u8 *ptr = arg0;
     u8 ret = 0;
@@ -1278,9 +1276,6 @@ s32 func_15163414(u8 *arg0, f32 *arg1, f32 *arg2, f32 *arg3, s8 arg4,
     }
     return result;
 }
-typedef s32 (*LightUpdateCallback)(void *);
-
-extern LightUpdateCallback D_8008B36C[];
 
 s32 func_15163504(void *arg0) {
     s32 result;
@@ -1838,7 +1833,7 @@ void func_151645C4(u8 arg0) {
  * This unit's complete .data section, 0x8008B0F0-0x8008B384 plus end-of-object padding to 0x8008B390.
  * Evidence: docs/evidence/data-layout/game_unit_data.md
  */
-LightCallback D_8008B0F0[] = {
+s32 (*D_8008B0F0[])(void *) = {
     func_15160600,
     (LightCallback)func_1516065C,
     (LightCallback)func_15160684,
@@ -1985,7 +1980,7 @@ void (*D_8008B364[])(void *) = {
     func_15162EF8,
     func_15162F50,
 };
-LightUpdateCallback D_8008B36C[] = {
+s32 (*D_8008B36C[])(void *) = {
     func_151BD2BC,
 };
 void (*D_8008B370[])(void *, void *, u8) = {

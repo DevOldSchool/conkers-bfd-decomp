@@ -130,7 +130,6 @@ void func_151321D0(Game15F680TransformState *arg0) {
         func_1516972C(arg0);
     }
 }
-extern void (*D_800899B0[])(void);
 
 void func_151323AC(void *arg0) {
     u8 var_v0;
@@ -142,7 +141,6 @@ void func_151323AC(void *arg0) {
     }
     D_800899B0[var_v0]();
 }
-extern void (*D_800899D4[])(void);
 
 void func_151323F8(void *arg0) {
     u8 var_v0;
@@ -391,7 +389,6 @@ void *func_15132A4C(void *arg0, s32 arg1, s32 arg2, s32 arg3, u8 arg4, s32 arg5)
     return func_1513264C(arg0, arg1, arg2, 0, arg3, arg4, arg5);
 }
 typedef s32 (*Game15F680Callback)(void *, void *);
-extern Game15F680Callback D_8008998C[];
 
 void func_15132A88(Game15F680TransformState *arg0) {
     s32 temp_a0;
@@ -469,9 +466,6 @@ void *func_10022EC0(void *, const void *, u32);
 s32 func_15046C80(f32 *, u16, f32, void *);
 f32 func_150484A0(f32, f32);
 s32 func_15044380(f32, f32, f32, void *, s32, s32);
-extern s32 (*D_80089934[])(void *, f32, f32, f32, f32, void *);
-extern s32 (*D_80089970[])(void *, f32, f32, f32, f32);
-extern s32 (*D_80089974[])(void *, void *, f32, f32, f32);
 
 typedef struct {
     s16 v[9];
@@ -648,7 +642,6 @@ s32 func_15133510(void *arg0, Game15F680TransformState *arg1) {
 }
 void func_151B9660(void *);
 typedef void (*Game15F680EventCallback)(void *, void *, u8);
-extern Game15F680EventCallback D_800899F8[];
 
 void func_15133588(void *arg0, void *arg1, u8 arg2) {
     Game15F680EventCallback callback;
@@ -729,7 +722,6 @@ s32 func_151337C0(void *arg0) {
 s32 func_151337C0(void *);
 s32 func_15046C80(f32 *, u16, f32, void *);
 typedef s32 (*Game15F680MotionCallback)(void *, f32, f32, f32, f32, void *);
-extern s32 (*D_80089934[])(void *, f32, f32, f32, f32, void *);
 
 s8 func_15133894(Game15F680TransformState *state) {
     s8 result;
@@ -951,7 +943,6 @@ s32 func_15133FD8(s32 arg0, u8 *arg1, s32 arg2) {
     return arg0;
 }
 
-typedef s32 (*Game15F680ProbeCallback)(void *, f32, f32, f32, f32);
 typedef s32 (*Game15F680Sweep)(void *, void *, f32, f32, f32);
 typedef void (*Game15F680Hook)(void);
 
@@ -1048,7 +1039,7 @@ Game15F680Update D_80089914[] = {
     (Game15F680Update)func_150C7670,
     (Game15F680Update)func_150F4A38,
 };
-Game15F680MotionCallback D_80089934[] = {
+s32 (*D_80089934[])(void *, f32, f32, f32, f32, void *) = {
     NULL,
     (Game15F680MotionCallback)func_150B89E0,
     (Game15F680MotionCallback)func_150BCFB8,
@@ -1065,10 +1056,10 @@ Game15F680MotionCallback D_80089934[] = {
     (Game15F680MotionCallback)func_150C01DC,
     (Game15F680MotionCallback)func_150C0648,
 };
-Game15F680ProbeCallback D_80089970[] = {
+s32 (*D_80089970[])(void *, f32, f32, f32, f32) = {
     NULL,
 };
-Game15F680Sweep D_80089974[] = {
+s32 (*D_80089974[])(void *, void *, f32, f32, f32) = {
     NULL,
     (Game15F680Sweep)func_150B8F44,
 };
@@ -1080,7 +1071,7 @@ Game15F680Cleanup D_8008997C[] = {
 Game15F680Update D_80089988[] = {
     (Game15F680Update)func_151332DC,
 };
-Game15F680Callback D_8008998C[] = {
+s32 (*D_8008998C[])(void *, void *) = {
     (Game15F680Callback)func_15133510,
     (Game15F680Callback)func_150B9D14,
     (Game15F680Callback)func_15133760,
@@ -1093,7 +1084,7 @@ Game15F680Draw D_800899A4[] = {
     (Game15F680Draw)func_15133EB8,
     (Game15F680Draw)func_15133FD8,
 };
-Game15F680Hook D_800899B0[] = {
+void (*D_800899B0[])(void) = {
     (Game15F680Hook)func_15132570,
     (Game15F680Hook)func_151C15FC,
     (Game15F680Hook)func_15132570,
@@ -1104,7 +1095,7 @@ Game15F680Hook D_800899B0[] = {
     (Game15F680Hook)func_150B02F0,
     (Game15F680Hook)func_15132570,
 };
-Game15F680Hook D_800899D4[] = {
+void (*D_800899D4[])(void) = {
     (Game15F680Hook)func_1513259C,
     (Game15F680Hook)func_151C1628,
     (Game15F680Hook)func_1513259C,
@@ -1115,7 +1106,7 @@ Game15F680Hook D_800899D4[] = {
     (Game15F680Hook)func_150B031C,
     (Game15F680Hook)func_1513259C,
 };
-Game15F680EventCallback D_800899F8[] = {
+void (*D_800899F8[])(void *, void *, u8) = {
     NULL,
     (Game15F680EventCallback)func_151C1814,
     NULL,

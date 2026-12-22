@@ -9,17 +9,12 @@
 
 typedef s32 (*Game40490SimpleCallback)(u8 *);
 
-extern Game40490SimpleCallback D_80082EA0[];
-extern Game40490SimpleCallback D_80082ECC[];
-extern Game40490SimpleCallback D_80082F40[];
-
 void func_15012FE0(void) {
     D_800BE570 = 0;
     D_800BE574 = 0;
     D_800BE575 = 0;
 }
 typedef void (*Game40490DispatchCallback)(struct178 *, void *);
-extern Game40490DispatchCallback D_80082E30[];
 extern void *D_800DCDC4;
 
 void func_15013000(void) {
@@ -112,7 +107,7 @@ s32 func_1501474C(void *);
 s32 func_15014B60(struct178 *);
 s32 func_15014F6C(struct Game40490Struct134 *);
 s32 func_150130B4(struct178 *arg0);
-Game40490DispatchCallback D_80082E30[] = {
+void (*D_80082E30[])(struct178 *, void *) = {
     NULL, NULL, NULL, (Game40490DispatchCallback)func_1501396C, NULL, NULL, NULL, NULL, NULL, NULL,
     NULL, NULL, (Game40490DispatchCallback)func_1501370C, NULL, NULL, NULL, NULL,
     (Game40490DispatchCallback)func_150130B4, (Game40490DispatchCallback)func_15014144,
@@ -1257,11 +1252,11 @@ s32 func_150156F4(u8 *arg0) {
     return 1;
 }
 
-Game40490SimpleCallback D_80082EA0[] = {
+s32 (*D_80082EA0[])(u8 *) = {
     NULL, NULL, NULL, NULL, NULL, func_1501374C, func_15013778, NULL,
     (Game40490SimpleCallback)func_151C71A0, func_15013FC4, (Game40490SimpleCallback)func_15013F9C,
 };
-Game40490SimpleCallback D_80082ECC[] = {
+s32 (*D_80082ECC[])(u8 *) = {
     NULL, NULL, NULL, func_150139AC, (Game40490SimpleCallback)func_151A9060, func_150156F4,
     func_150151D4, NULL, (Game40490SimpleCallback)func_15013C38,
     (Game40490SimpleCallback)func_150150A4, (Game40490SimpleCallback)func_150106D0, NULL, NULL,
@@ -1275,7 +1270,7 @@ Game40490Callback D_80082F28[] = {
     (Game40490Callback)func_1500CE4C, (Game40490Callback)func_1500D3AC,
     (Game40490Callback)func_1500D8C8, (Game40490Callback)func_1500DE88,
 };
-Game40490SimpleCallback D_80082F40[] = {
+s32 (*D_80082F40[])(u8 *) = {
     (Game40490SimpleCallback)func_15014004, NULL, NULL, (Game40490SimpleCallback)func_1501407C,
     func_15015104, (Game40490SimpleCallback)func_15015300, NULL, NULL,
     (Game40490SimpleCallback)func_15015300, (Game40490SimpleCallback)func_15011D60, NULL, NULL,

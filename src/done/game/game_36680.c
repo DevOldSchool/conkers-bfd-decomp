@@ -518,7 +518,7 @@ void func_1500A904(s32 arg0, s32 arg1) {
     func_151615F8(arg0, 1, (arg1 - 0x50) & 0xFF, 0xE, 0xFF, 1);
 }
 typedef void (*Func1500A94CCallback)(s32 arg0, s32 arg1);
-extern Func1500A94CCallback D_80082BFC[];
+extern void (*D_80082BFC[])(s32 arg0, s32 arg1);
 
 void func_1500A94C(s32 arg0, s32 arg1) {
     Func1500A94CCallback temp_v0;
@@ -562,7 +562,7 @@ void func_1500A990(s32 arg0) {
     }
 }
 typedef void (*Func1500AB5CCallback)(s32 arg0);
-extern Func1500AB5CCallback D_80082D60[];
+extern void (*D_80082D60[])(s32 arg0);
 
 void func_1500AB5C(s32 arg0) {
     Func1500AB5CCallback temp_v0;
@@ -983,7 +983,7 @@ Game36680PackedLightIndices D_80082BE0 = { { 1, 2, 3, 4 } };
 Game36680PackedLightIndices5 D_80082BE4 = { { 10, 9, 12, 11, 13 } };
 Game36680SixIndices D_80082BEC = { { 7, 8, 9, 8, 9, 10 } };
 Game36680SixIndices D_80082BF4 = { { 2, 3, 4, 5, 6, 7 } };
-Func1500A94CCallback D_80082BFC[] = {
+void (*D_80082BFC[])(s32 arg0, s32 arg1) = {
     NULL, (Func1500A94CCallback)func_150095D8,
     (Func1500A94CCallback)func_15009600, func_15009628,
     func_15009628, func_15009628,
@@ -1030,7 +1030,7 @@ Func1500A94CCallback D_80082BFC[] = {
     (Func1500A94CCallback)func_1500A8C8, func_1500A904,
     func_1500A904,
 };
-Func1500AB5CCallback D_80082D60[] = {
+void (*D_80082D60[])(s32 arg0) = {
     NULL, func_15162110, func_1500A990, func_15011F20,
     func_150120B0, func_15011FA0, NULL, NULL,
 };

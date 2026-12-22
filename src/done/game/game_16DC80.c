@@ -86,7 +86,6 @@ copy_done:
 Vec3f *func_15144B34(s32);
 s32 func_15144CEC(f32 *, f32 *, f32 *, f32 *, f32 *, u8);
 void func_151D5D60(void **, s16, s32, void **, u8 *);
-extern s32 (*D_80089F90[])(void *, s16);
 f32 fabsf(f32);
 #pragma intrinsic(fabsf)
 f32 sqrtf(f32);
@@ -466,7 +465,6 @@ s32 func_151415D4(void *arg0) {
     return 1;
 }
 typedef void (*Game16DC80Callback)(u8 *, u8 *, u8);
-extern Game16DC80Callback D_8008A02C[];
 
 void func_151416E8(u8 *arg0, u8 *arg1, u8 arg2) {
     u8 *selector;
@@ -574,7 +572,7 @@ void func_150FADC8(void *, s32, u8);
  * message id pair.
  * Evidence: docs/evidence/data-layout/game_unit_data.md
  */
-Game16DC80Spawn D_80089F90[] = {
+s32 (*D_80089F90[])(void *, s16) = {
     (Game16DC80Spawn)func_151028AC,
     (Game16DC80Spawn)func_151C96DC,
     (Game16DC80Spawn)func_15141818,
@@ -619,7 +617,7 @@ Game16DC80Release D_80089FE4[] = {
     (Game16DC80Release)func_150F64B0,
     (Game16DC80Release)func_151411C4,
 };
-Game16DC80Callback D_8008A02C[] = {
+void (*D_8008A02C[])(u8 *, u8 *, u8) = {
     NULL,
     NULL,
     NULL,

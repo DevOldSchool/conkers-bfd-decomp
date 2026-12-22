@@ -14,8 +14,6 @@
 void func_1513C92C(u8 *arg0);
 void func_1513CAD4(void *arg0);
 
-extern s32 (*D_80089C70[])(u8 *);
-extern s32 (*D_80089CA8[])(u8 *);
 /* frames of D_80090B60[0]; the code addresses it by its own symbol */
 
 void func_1513C060(u8 *arg0) {
@@ -270,7 +268,6 @@ void func_1513C92C(u8 *arg0) {
         func_100043B4((void *)*(s32 *)(arg0 + 0x9C), 4);
     }
 }
-extern void (*D_80089EE8[])(void);
 
 void func_1513C9B0(void *arg0) {
     u8 var_v0;
@@ -282,7 +279,6 @@ void func_1513C9B0(void *arg0) {
     }
     D_80089EE8[var_v0]();
 }
-extern void (*D_80089EF0[])(void);
 
 void func_1513C9FC(void *arg0) {
     u8 var_v0;
@@ -319,7 +315,6 @@ void func_1513CAD4(void *arg0) {
         func_100043B4((void *)*(s32 *)((u8 *)arg0 + 0xB4), 4);
     }
 }
-extern void (*D_80089EF8[])(void);
 
 void func_1513CB58(void *arg0) {
     u8 var_v0;
@@ -331,7 +326,6 @@ void func_1513CB58(void *arg0) {
     }
     D_80089EF8[var_v0]();
 }
-extern void (*D_80089F2C[])(void);
 
 void func_1513CBA4(void *arg0) {
     u8 var_v0;
@@ -443,9 +437,6 @@ void func_1513CF9C(s32 arg0, s32 arg1, u8 arg2) {
 }
 void func_1513CFD0(s32 arg0, s32 arg1, s32 arg2) {
 }
-extern s32 (*D_80089CB8[])(void *);
-extern s32 (*D_80089D60[])(void *);
-extern s32 (*D_80089E10[])(void *);
 
 void func_1513CFE4(void *arg0) {
     s32 flags;
@@ -901,8 +892,6 @@ Gfx *func_1513DB00(Gfx *gdl, Game169510Effect *owner, s16 viewport) {
     }
     return gdl;
 }
-
-extern void (*D_80089F64[])(void *, s32, u8);
 
 void func_1513DF9C(void *arg0, s32 arg1, u8 arg2) {
     s32 index;
@@ -2035,7 +2024,7 @@ void func_150F31D4(s32, s32, u8);
  * event table.
  * Evidence: docs/evidence/data-layout/game_unit_data.md
  */
-Game169510Callback D_80089C70[] = {
+s32 (*D_80089C70[])(u8 *) = {
     NULL,
     (Game169510Callback)func_1513416C,
     (Game169510Callback)func_150B961C,
@@ -2051,13 +2040,13 @@ Game169510Callback D_80089C70[] = {
     (Game169510Callback)func_150CA9D0,
     (Game169510Callback)func_15136A1C,
 };
-Game169510Callback D_80089CA8[] = {
+s32 (*D_80089CA8[])(u8 *) = {
     NULL,
     (Game169510Callback)func_151AB180,
     (Game169510Callback)func_150C5EFC,
     (Game169510Callback)func_150C682C,
 };
-Game169510Update D_80089CB8[] = {
+s32 (*D_80089CB8[])(void *) = {
     NULL,
     (Game169510Update)func_1513E6E8,
     (Game169510Update)func_1518A094,
@@ -2101,7 +2090,7 @@ Game169510Update D_80089CB8[] = {
     (Game169510Update)func_150DEACC,
     (Game169510Update)func_15102D90,
 };
-Game169510Update D_80089D60[] = {
+s32 (*D_80089D60[])(void *) = {
     NULL,
     (Game169510Update)func_150B95FC,
     (Game169510Update)func_150BA424,
@@ -2147,7 +2136,7 @@ Game169510Update D_80089D60[] = {
     (Game169510Update)func_151BE6CC,
     (Game169510Update)func_150FD514,
 };
-Game169510Update D_80089E10[] = {
+s32 (*D_80089E10[])(void *) = {
     NULL,
     (Game169510Update)func_15149EC4,
     (Game169510Update)func_1514C2B8,
@@ -2206,15 +2195,15 @@ Gfx D_80089ED8[] = {
     gsSPEndDisplayList(),
 };
 
-Game169510Hook D_80089EE8[] = {
+void (*D_80089EE8[])(void) = {
     (Game169510Hook)func_1513C8D4,
     (Game169510Hook)func_1513C8D4,
 };
-Game169510Hook D_80089EF0[] = {
+void (*D_80089EF0[])(void) = {
     (Game169510Hook)func_1513C900,
     (Game169510Hook)func_1513C900,
 };
-Game169510Hook D_80089EF8[] = {
+void (*D_80089EF8[])(void) = {
     (Game169510Hook)func_1513CA6C,
     (Game169510Hook)func_15101090,
     (Game169510Hook)func_151011E8,
@@ -2229,7 +2218,7 @@ Game169510Hook D_80089EF8[] = {
     (Game169510Hook)func_150FDCAC,
     (Game169510Hook)func_1513CA6C,
 };
-Game169510Hook D_80089F2C[] = {
+void (*D_80089F2C[])(void) = {
     (Game169510Hook)func_1513CAA0,
     (Game169510Hook)func_15101148,
     (Game169510Hook)func_15101210,
@@ -2245,7 +2234,7 @@ Game169510Hook D_80089F2C[] = {
     (Game169510Hook)func_1513CAA0,
 };
 void (*D_80089F60)(s32, s32, u8) = (void (*)(s32, s32, u8))func_1513CFD0;
-Game169510Event D_80089F64[] = {
+void (*D_80089F64[])(void *, s32, u8) = {
     (Game169510Event)func_1513E070,
     (Game169510Event)func_1513E084,
     (Game169510Event)func_15102D50,

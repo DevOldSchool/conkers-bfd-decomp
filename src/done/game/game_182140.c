@@ -18,8 +18,6 @@
 
 typedef s32 (*Game182140Callback)(u8 *, s8);
 
-extern Game182140Callback D_8008ACC8[];
-
 void func_15154C90(u8 *arg0) {
     s32 index;
     s8 should_free;
@@ -241,7 +239,6 @@ void *func_1515548C(void *arg0, u8 arg1, s32 arg2, s32 arg3, s32 arg4,
     *(u8 *)((u8 *)arg0 + 0x68) |= arg1;
     return arg0;
 }
-extern void (*D_8008AD04[])(void *, s32, u8);
 
 void func_15155564(void *arg0, s32 arg1, u8 arg2) {
     void (*temp_v0)(void *, s32, u8);
@@ -363,7 +360,7 @@ Gfx D_8008AC98[] = {
     gsSPEndDisplayList(),
 };
 
-Game182140Callback D_8008ACC8[] = {
+s32 (*D_8008ACC8[])(u8 *, s8) = {
     NULL,
     (Game182140Callback)func_15134CEC,
     (Game182140Callback)func_1515B994,
@@ -380,7 +377,7 @@ Game182140Callback D_8008ACC8[] = {
     (Game182140Callback)func_150CFC60,
     (Game182140Callback)func_150FB2E0,
 };
-Game182140Event D_8008AD04[] = {
+void (*D_8008AD04[])(void *, s32, u8) = {
     NULL,
     (Game182140Event)func_1515B62C,
     NULL,

@@ -75,8 +75,6 @@ ColourFramebufferEffect *func_1515FF74(void *arg0, s32 arg1, u8 arg2, s32 arg3) 
 }
 typedef s32 (*ColourFramebufferCallback)(void *);
 
-extern ColourFramebufferCallback D_8008B0D0[];
-
 void func_1515FFEC(void *arg0) {
     u8 *p = (u8 *)arg0;
     u8 finished = 0;
@@ -153,7 +151,7 @@ void func_150AF790(s32, s32);
 void func_151CB49C(void *, void *, u8);
 void func_150CE694(void *, void *, u8);
 
-ColourFramebufferCallback D_8008B0D0[] = {
+s32 (*D_8008B0D0[])(void *) = {
     (ColourFramebufferCallback)func_151600D8,
     func_150CE200,
 };

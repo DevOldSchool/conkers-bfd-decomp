@@ -31,7 +31,6 @@ typedef struct Game133190Object {
 } Game133190Object;
 
 typedef s32 (*Game133190EventCallback)(void *, u8 *);
-extern Game133190EventCallback D_80088C10[];
 void func_15106214(s32);
 void func_15106610(void *);
 
@@ -491,7 +490,6 @@ void func_15106E78(void *arg0);
 void func_1510761C(void *arg0);
 
 typedef void (*Game133190Callback)(void *);
-extern Game133190Callback D_80088C18[];
 void func_151D5E30(void *);
 
 void func_15106E78(void *arg0) {
@@ -709,7 +707,6 @@ void func_15107678(void *arg0) {
     func_15149368(arg0);
 }
 typedef void (*Game133190HandlerCallback)(void *, s32, u8);
-extern Game133190HandlerCallback D_80088C38[];
 
 void func_151076A4(void *arg0, s32 arg1, u8 arg2) {
     u8 *handler;
@@ -1007,11 +1004,11 @@ Gfx D_80088C00[] = {
     gsSPEndDisplayList(),
 };
 
-Game133190EventCallback D_80088C10[] = {
+s32 (*D_80088C10[])(void *, u8 *) = {
     (Game133190EventCallback)func_15107924,
     (Game133190EventCallback)func_15107E48,
 };
-Game133190Callback D_80088C18[] = {
+void (*D_80088C18[])(void *) = {
     NULL,
     (Game133190Callback)func_15107604,
     NULL,
@@ -1023,7 +1020,7 @@ void (*D_80088C28[])(void *, s32, u8, s32) = {
     (void (*)(void *, s32, u8, s32))func_151078E4,
     (void (*)(void *, s32, u8, s32))func_15107F98,
 };
-Game133190HandlerCallback D_80088C38[] = {
+void (*D_80088C38[])(void *, s32, u8) = {
     NULL,
     (Game133190HandlerCallback)func_150B6450,
     (Game133190HandlerCallback)func_1510550C,

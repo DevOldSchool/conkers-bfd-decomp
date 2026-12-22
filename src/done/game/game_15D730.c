@@ -548,7 +548,6 @@ void func_1513173C(void *arg0) {
 void func_1513175C(void *arg0) {
     func_15169824(arg0);
 }
-extern void (*D_80089814[])(void);
 
 void func_1513177C(void *arg0) {
     u8 var_v0;
@@ -560,7 +559,6 @@ void func_1513177C(void *arg0) {
     }
     D_80089814[var_v0]();
 }
-extern void (*D_80089844[])(void);
 
 void func_151317C8(void *arg0) {
     u8 var_v0;
@@ -627,7 +625,6 @@ void func_151319A4(void *arg0, s32 arg1) {
 }
 s32 func_1514672C(f32 *);
 s32 func_15046C80(f32 *, u16, f32, void *);
-extern s32 (*D_80089874[])();
 
 s32 func_151319C4(void *arg0, s32 arg1, void *arg2) {
     u8 result;
@@ -695,8 +692,6 @@ s32 func_15131B7C(void *arg0, s32 arg1, void *arg2, void *arg3) {
     return 1;
 }
 typedef void (*Game15D730Callback)(void *, s32, u8);
-
-extern Game15D730Callback D_80089878[];
 
 void func_15131C2C(void *arg0, s32 arg1, u8 arg2) {
     Game15D730Callback temp_v0;
@@ -1000,7 +995,7 @@ Game15D730Spawn D_80089804[] = {
     (Game15D730Spawn)func_15104620,
     (Game15D730Spawn)func_15131814,
 };
-Game15D730Hook D_80089814[] = {
+void (*D_80089814[])(void) = {
     (Game15D730Hook)func_1513173C,
     (Game15D730Hook)func_15101288,
     (Game15D730Hook)func_1513173C,
@@ -1014,7 +1009,7 @@ Game15D730Hook D_80089814[] = {
     (Game15D730Hook)func_1513173C,
     (Game15D730Hook)func_151D0F08,
 };
-Game15D730Hook D_80089844[] = {
+void (*D_80089844[])(void) = {
     (Game15D730Hook)func_1513175C,
     (Game15D730Hook)func_151012B0,
     (Game15D730Hook)func_1513175C,
@@ -1028,10 +1023,10 @@ Game15D730Hook D_80089844[] = {
     (Game15D730Hook)func_1513175C,
     (Game15D730Hook)func_151D0F34,
 };
-Game15D730Landing D_80089874[] = {
+s32 (*D_80089874[])() = {
     (Game15D730Landing)func_15131B7C,
 };
-Game15D730Callback D_80089878[] = {
+void (*D_80089878[])(void *, s32, u8) = {
     NULL,
     NULL,
     NULL,

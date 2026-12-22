@@ -522,8 +522,6 @@ s32 func_151A87F8(Game1D4E00Beam *arg0) {
 }
 typedef void (*Game1D4E00Callback)(void *, s32, u8);
 
-extern Game1D4E00Callback D_8008F964[];
-
 void func_151A8A20(void *arg0, s32 arg1, u8 arg2) {
     Game1D4E00Callback temp_v1;
     u8 var_v0;
@@ -592,7 +590,7 @@ s32 (*D_8008F940[])(Game1D4E00Curve *) = {
 s32 (*D_8008F948[])(Game1D4E00Curve *) = { NULL };
 void (*D_8008F94C[])(s32) = { NULL, (void (*)(s32))func_150F0260, NULL };
 void (*D_8008F958[])(s32) = { NULL, (void (*)(s32))func_150F0280, NULL };
-Game1D4E00Callback D_8008F964[] = {
+void (*D_8008F964[])(void *, s32, u8) = {
     NULL,
     func_150F07E4,
     (Game1D4E00Callback)func_151A8A78,

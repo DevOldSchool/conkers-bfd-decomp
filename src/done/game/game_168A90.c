@@ -99,8 +99,6 @@ void *func_1513B5E0(Game168A90SpawnParams *arg0, u8 arg1, s32 arg2, u8 arg3, s32
 }
 typedef s32 (*Game168A90Callback)(void);
 
-extern Game168A90Callback D_80089C18[];
-
 void func_1513B798(void *arg0) {
     typedef struct {
         u8 pad0[0x10];
@@ -141,8 +139,6 @@ typedef struct Game168A90Command {
     u32 word1;
 } Game168A90Command;
 
-extern Game168A90RenderCallback D_80089C28[];
-
 Game168A90Command *func_1513B83C(Game168A90Command *arg0, Game168A90RenderState *arg1, s16 arg2) {
     if ((arg1->flags & 2) && !(*((u8 *)arg1 + 0x49) & (1 << arg2))) {
         return arg0;
@@ -172,12 +168,10 @@ void func_1513B9DC(void *arg0) {
     func_15169824(arg0);
 }
 typedef void (*Func_1513BA10)(void *);
-extern Func_1513BA10 D_80089C44[];
 
 void func_1513BA10(void *arg0) {
     D_80089C44[*(u8 *)((u8 *)arg0 + 0x48)](arg0);
 }
-extern Func_1513BA10 D_80089C54[];
 
 void func_1513BA44(void *arg0) {
     D_80089C54[*(u8 *)((u8 *)arg0 + 0x48)](arg0);
@@ -372,13 +366,13 @@ Gfx D_80089C08[] = {
     gsSPEndDisplayList(),
 };
 
-Game168A90Callback D_80089C18[] = {
+s32 (*D_80089C18[])(void) = {
     (Game168A90Callback)func_15108AB4,
     (Game168A90Callback)func_15108C38,
     (Game168A90Callback)func_1513BEB0,
     (Game168A90Callback)func_150F2480,
 };
-Game168A90RenderCallback D_80089C28[] = {
+s32 (*D_80089C28[])(void *, s16) = {
     (Game168A90RenderCallback)func_1513B968,
     (Game168A90RenderCallback)func_15108D24,
     (Game168A90RenderCallback)func_1513BAD4,
@@ -387,13 +381,13 @@ Game168A90RenderCallback D_80089C28[] = {
     (Game168A90RenderCallback)func_1513BBFC,
     (Game168A90RenderCallback)func_150F2518,
 };
-Func_1513BA10 D_80089C44[] = {
+void (*D_80089C44[])(void *) = {
     (Func_1513BA10)func_1513B9A8,
     (Func_1513BA10)func_1513B9A8,
     (Func_1513BA10)func_1513B9A8,
     (Func_1513BA10)func_1513B9A8,
 };
-Func_1513BA10 D_80089C54[] = {
+void (*D_80089C54[])(void *) = {
     (Func_1513BA10)func_1513B9DC,
     (Func_1513BA10)func_1513B9DC,
     (Func_1513BA10)func_1513B9DC,

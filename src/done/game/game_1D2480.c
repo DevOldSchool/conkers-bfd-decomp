@@ -75,7 +75,7 @@ void func_151A5070(u8 *arg0) {
     *(u8 *)((u8 *)arg0 + 0x15) = (u8)var_v0;
 }
 typedef void (*Func151A5130Callback)(s32 arg0, void *arg1, s16 arg2, s32 arg3);
-extern Func151A5130Callback D_8008F900[];
+extern void (*D_8008F900[])(s32 arg0, void *arg1, s16 arg2, s32 arg3);
 
 void func_151A5130(s32 arg0, void *arg1, s16 arg2, s32 arg3) {
     D_8008F900[((u8 *) arg1)[0x14]](arg0, arg1, arg2, arg3);
@@ -168,7 +168,7 @@ void func_151A561C(s32 arg0, u8 arg1) {
  * and the message callback table indexed by the byte at 0x19.
  * Evidence: docs/evidence/data-layout/game_unit_data.md
  */
-Func151A5130Callback D_8008F900[] = { (Func151A5130Callback)func_151A5170 };
+void (*D_8008F900[])(s32 arg0, void *arg1, s16 arg2, s32 arg3) = { (Func151A5130Callback)func_151A5170 };
 void (*D_8008F904[])(void *, s32, u8) = {
     NULL,
     (void (*)(void *, s32, u8))func_151CBB6C,

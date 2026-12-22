@@ -345,7 +345,6 @@ void *func_10022EC0(void *, const void *, u32);
 typedef void (*Game1BA670Callback)(s8 *, u8 *, s8 *, s8 *, s8 *, u8 *, s16 *);
 typedef s32 (*Game1BA670StateCallback)(struct Game1BB950State *);
 extern Game1BA670Record *D_8008D5E0[];
-extern Game1BA670Callback D_8008D620[];
 extern Game1BA670StateCallback D_8008D628[];
 void func_1518D6E0(void *arg0) {
     Game1BA670State *state = arg0;
@@ -685,7 +684,7 @@ Game1BA670Record *D_8008D5E0[] = {
     &D_8008F7E0, &D_8008F7EC, &D_8008F7F8, &D_8008F804,
     &D_8008F810, &D_8008F81C, &D_8008F828, &D_8008F834,
 };
-Game1BA670Callback D_8008D620[] = {
+void (*D_8008D620[])(s8 *, u8 *, s8 *, s8 *, s8 *, u8 *, s16 *) = {
     func_1518E524,
     (Game1BA670Callback)func_1518E5D8,
 };

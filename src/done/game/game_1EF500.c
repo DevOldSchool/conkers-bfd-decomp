@@ -1134,7 +1134,6 @@ void func_151C4510(void *arg0, void *arg1, f32 arg2) {
     *(f32 *)((u8 *)arg0 + 0x3C) = (f32) ((*(f32 *)((u8 *)arg1 + 0xC) * arg2) + *(f32 *)((u8 *)arg0 + 0x3C));
 }
 typedef void (*Game1EF500DoneCallback)(s32);
-extern Game1EF500DoneCallback D_8008FBD0[];
 
 s32 func_151C455C(s32 arg0, u8 *arg1, f32 arg2) {
     PlacedObject *object;
@@ -1226,7 +1225,7 @@ void func_151C4644(Game1EF500TimedOwner *arg0) {
  * padding to 0x8008FC10: the done callback table and eight sound/range pairs.
  * Evidence: docs/evidence/data-layout/game_unit_data.md
  */
-Game1EF500DoneCallback D_8008FBD0[] = {
+void (*D_8008FBD0[])(s32) = {
     (Game1EF500DoneCallback)func_151C2F48,
     (Game1EF500DoneCallback)func_150E4010,
     (Game1EF500DoneCallback)func_150E411C,

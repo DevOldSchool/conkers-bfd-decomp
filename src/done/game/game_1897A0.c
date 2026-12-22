@@ -29,8 +29,6 @@ void *func_1515C2F0(void *arg0, void *arg1, s32 arg2, s32 arg3, u8 arg4, s32 arg
     func_10022EC0(*(void **)((u8 *)temp_v0 + 0x98), (void *)arg2, 0x3C);
     return sp3C;
 }
-typedef s32 (*Game1897A0UpdateCallback)(void *);
-extern Game1897A0UpdateCallback D_8008B080[];
 
 typedef struct Game1897A0Position {
     s32 values[3];
@@ -129,7 +127,6 @@ s32 func_1515C388(Game1897A0Trail *arg0) {
     return 1;
 }
 typedef s32 (*Game1897A0ActionCallback)(void *, void *);
-extern Game1897A0ActionCallback D_8008B084[];
 
 s32 func_1515C534(void *arg0) {
     struct Actor {
@@ -564,8 +561,8 @@ void func_1515D130(Game1897A0EmitterOwner *arg0) {
  * This unit's complete .data section, 0x8008B080-0x8008B08C plus end-of-object padding to 0x8008B090.
  * Evidence: docs/evidence/data-layout/game_unit_data.md
  */
-Game1897A0UpdateCallback D_8008B080[] = { NULL };
-Game1897A0ActionCallback D_8008B084[] = {
+s32 (*D_8008B080[])(void *) = { NULL };
+s32 (*D_8008B084[])(void *, void *) = {
     (Game1897A0ActionCallback)func_1515CF9C,
     (Game1897A0ActionCallback)func_1515D030,
 };

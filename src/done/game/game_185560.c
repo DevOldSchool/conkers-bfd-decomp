@@ -67,8 +67,6 @@ void func_151581D8(void *arg0, u8 arg1, s32 arg2, u8 arg3, s32 arg4) {
 }
 typedef s32 (*Game185560Callback)(void *);
 
-extern Game185560Callback D_8008AE00[];
-
 void func_15158224(void *arg0) {
     u8 *p = (u8 *)arg0;
     u8 pending = 0;
@@ -370,7 +368,7 @@ Gfx D_8008ADF0[] = {
     gsSPEndDisplayList(),
 };
 
-Game185560Callback D_8008AE00[] = {
+s32 (*D_8008AE00[])(void *) = {
     (Game185560Callback)func_15158684,
     (Game185560Callback)func_1518A5F4,
     func_15158AFC,

@@ -140,6 +140,12 @@ extern const u8 D_16004878[2];
 
 /* src/done/game/effects/blood.c */
 extern s32 *D_80089A20[];
+extern void (*D_80089A70[])(f32, f32, f32, f32, f32, f32, void *);
+extern s32 (*D_80089AA0[])(void *);
+extern void (*D_80089AAC[])(void);
+extern void (*D_80089AD4[])(void);
+extern void (*D_80089AFC[])(f32, f32, f32, f32, f32, f32, void *);
+extern s32 (*D_80089B18[])(void *);
 extern s32 D_80089BA4;
 
 /* src/done/game/effects/characterflamethrower.c */
@@ -154,6 +160,7 @@ extern s16 (*D_8008F8B8[])(void);
 extern void (*D_8008F8C0[])(void);
 
 /* src/done/game/effects/colourframebuffer.c */
+extern s32 (*D_8008B0D0[])(void *);
 extern void (*D_8008B0E4[])(void *, s32, u8);
 
 /* src/done/game/effects/effects_sight.c */
@@ -164,12 +171,14 @@ extern void (*D_8008FB68[])(void *, s32, u8);
 extern void (*D_8008FB70[])(void *);
 
 /* src/done/game/effects/light.c */
+extern s32 (*D_8008B0F0[])(void *);
 extern void (*D_8008B150[])(void *);
 extern u8 (*D_8008B1F8[])(void *);
 extern void (*D_8008B208[])(void *);
 extern void (*D_8008B2B0[])(void *);
 extern void (*D_8008B358[])(void *, void *, u8);
 extern void (*D_8008B364[])(void *);
+extern s32 (*D_8008B36C[])(void *);
 extern void (*D_8008B370[])(void *, void *, u8);
 extern void (*D_8008B374[])(void *, void *, u8);
 extern void (*D_8008B37C[])(void *, void *, u8);
@@ -212,7 +221,10 @@ extern u8 D_80088BA0;
 extern u8 D_80088BB0;
 
 /* src/done/game/game_133190.c */
+extern s32 (*D_80088C10[])(void *, u8 *);
+extern void (*D_80088C18[])(void *);
 extern void (*D_80088C28[])(void *, s32, u8, s32);
+extern void (*D_80088C38[])(void *, s32, u8);
 
 /* src/done/game/game_1368C0.c */
 extern void (*D_80088C60[])(void *);
@@ -241,16 +253,89 @@ extern f32 D_80089580[];
 /* src/done/game/game_157840.c */
 extern f32 D_800895B0;
 
+/* src/done/game/game_15D730.c */
+extern void (*D_80089814[])(void);
+extern void (*D_80089844[])(void);
+extern s32 (*D_80089874[])();
+extern void (*D_80089878[])(void *, s32, u8);
+
+/* src/done/game/game_15F680.c */
+extern s32 (*D_80089934[])(void *, f32, f32, f32, f32, void *);
+extern s32 (*D_80089970[])(void *, f32, f32, f32, f32);
+extern s32 (*D_80089974[])(void *, void *, f32, f32, f32);
+extern s32 (*D_8008998C[])(void *, void *);
+extern void (*D_800899B0[])(void);
+extern void (*D_800899D4[])(void);
+extern void (*D_800899F8[])(void *, void *, u8);
+
+/* src/done/game/game_168A90.c */
+extern s32 (*D_80089C18[])(void);
+extern s32 (*D_80089C28[])(void *, s16);
+extern void (*D_80089C44[])(void *);
+extern void (*D_80089C54[])(void *);
+
 /* src/done/game/game_169510.c */
+extern s32 (*D_80089C70[])(u8 *);
+extern s32 (*D_80089CA8[])(u8 *);
+extern s32 (*D_80089CB8[])(void *);
+extern s32 (*D_80089D60[])(void *);
+extern s32 (*D_80089E10[])(void *);
+extern void (*D_80089EE8[])(void);
+extern void (*D_80089EF0[])(void);
+extern void (*D_80089EF8[])(void);
+extern void (*D_80089F2C[])(void);
 extern void (*D_80089F60)(s32, s32, u8);
+extern void (*D_80089F64[])(void *, s32, u8);
+
+/* src/done/game/game_16DC80.c */
+extern s32 (*D_80089F90[])(void *, s16);
+extern void (*D_8008A02C[])(u8 *, u8 *, u8);
+
+/* src/done/game/game_174BF0.c */
+extern s32 (*D_8008A200[])(u8 *, s32);
+extern s32 (*D_8008A23C[])(u8 *, s32);
+extern s32 (*D_8008A284[])(u8 *, s32);
+extern s32 (*D_8008A2A4[])(u8 *, s32, s16);
+extern void (*D_8008A2F0[])(void);
+extern void (*D_8008A340[])(void);
+extern void (*D_8008A390[])(void *, s32, u8);
+
+/* src/done/game/game_175250.c */
+extern s32 (*D_8008A3E0[])();
+extern s32 (*D_8008A3F8[])();
+extern s32 (*D_8008A42C[])();
+extern s32 (*D_8008A430[])(void *, f32, f32, f32, f32, void *);
+extern s32 (*D_8008A450[])(void *, f32, f32, f32, f32, void *);
+
+/* src/done/game/game_1765E0.c */
+extern void (*D_8008A688[])(void);
+extern void (*D_8008A7B0[])(void);
+extern void (*D_8008A8D8[])(void *, void *, u8);
+
+/* src/done/game/game_1797A0.c */
+extern s32 (*D_8008AA00[])(s32, s16, f32, f32, f32, f32, f32, f32, s32, s32, f32, s32, f32, s32, s32);
 
 /* src/done/game/game_179F30.c */
+extern void (*D_8008AA70[])(void *);
+extern void (*D_8008AB58[])(s32);
+extern s32 (*D_8008AB64[])(s32, s32, s32);
 extern u8 *D_8008AB90[];
 extern s16 (*D_8008ABE8[28])[4]; /* s16 ids per kind: query, signal, two parent kinds; -1 = none */
+
+/* src/done/game/game_182140.c */
+extern s32 (*D_8008ACC8[])(u8 *, s8);
+extern void (*D_8008AD04[])(void *, s32, u8);
+
+/* src/done/game/game_185560.c */
+extern s32 (*D_8008AE00[])(void *);
 
 /* src/done/game/game_1861B0.c */
 extern void (*D_8008AFD0[])(void *);
 extern s8 *D_8008B02C[];
+
+/* src/done/game/game_1897A0.c */
+extern s32 (*D_8008B080[])(void *);
+extern s32 (*D_8008B084[])(void *, void *);
 
 /* src/done/game/game_18A8F0.c */
 extern void (*D_8008B090[])(void *, void *);
@@ -262,6 +347,7 @@ extern f32 (*D_8008B394[])(u8 *);
 
 /* src/done/game/game_1944C0.c */
 extern void (*D_8008C9C8[22])(void);
+extern void (*D_8008CA20[])(void);
 extern TextureSource *D_8008CA4C[];
 extern void (*D_8008CB64[])(void);
 
@@ -292,6 +378,9 @@ extern s8 D_8008D3F8[8][3];
 /* src/done/game/game_1B5CC0.c */
 extern void *(*D_8008D590[])(void *, void *, s16);
 
+/* src/done/game/game_1B74A0.c */
+extern s32 (*D_8008D5A0[])(void *, u8 *);
+
 /* src/done/game/game_1B7870.c */
 extern s32 D_8008D5B0[];
 extern s32 D_8008D5B8[];
@@ -301,6 +390,9 @@ extern void (*D_8008D5C0[])(s32);
 
 /* src/done/game/game_1B9F30.c */
 extern void (*D_8008D5D0[])(void);
+
+/* src/done/game/game_1BA670.c */
+extern void (*D_8008D620[])(s8 *, u8 *, s8 *, s8 *, s8 *, u8 *, s16 *);
 
 /* src/done/game/game_1BC650.c */
 extern s32 (*D_8008D67C[])(void *);
@@ -317,6 +409,7 @@ extern void (*D_8008F904[])(void *, s32, u8);
 /* src/done/game/game_1D4E00.c */
 extern void (*D_8008F94C[])(s32);
 extern void (*D_8008F958[])(s32);
+extern void (*D_8008F964[])(void *, s32, u8);
 
 /* src/done/game/game_1DEF60.c */
 extern Vec3f D_8008FAD0;
@@ -328,6 +421,12 @@ extern u8 D_8008FB84;
 
 /* src/done/game/game_1E37D0.c */
 extern void (*D_8008FB98[])(void *, s32, u8);
+
+/* src/done/game/game_1EF500.c */
+extern void (*D_8008FBD0[])(s32);
+
+/* src/done/game/game_1FC830.c */
+extern s32 (*D_8008FC30[])(void *, Vec3f *);
 
 /* src/done/game/game_1FFF60.c */
 extern s32 (*D_8008FC40[])(void *, void *);
@@ -366,6 +465,10 @@ extern s32 *D_80082B20[5];
 extern s8 D_80082BB4;
 extern u8 D_80082BC0;
 
+/* src/done/game/game_35D20.c */
+extern void (*D_80082BD0)(void);
+extern void (*D_80082BD4)(void);
+
 /* src/done/game/game_36680.c */
 extern f32 *D_80082D80[];
 
@@ -373,6 +476,10 @@ extern f32 *D_80082D80[];
 extern void (*D_80082D90[])(void);
 
 /* src/done/game/game_40490.c */
+extern void (*D_80082E30[])(struct178 *, void *);
+extern s32 (*D_80082EA0[])(u8 *);
+extern s32 (*D_80082ECC[])(u8 *);
+extern s32 (*D_80082F40[])(u8 *);
 extern void (*D_80082F70[])(void);
 
 /* src/done/game/game_48FD0.c */
@@ -414,6 +521,9 @@ extern void (*D_80086110[])(void *, s32);
 extern void (*D_80086150[])(s32);
 extern void (*D_8008630C[])(void);
 extern void (*D_80086694[])(void *, void *, u8 *);
+
+/* src/done/game/game_A28B0.c */
+extern void (*D_80086730[])(void);
 
 /* src/done/game/game_AC030.c */
 extern u8 *D_80086BA0[];
@@ -840,6 +950,8 @@ extern s32 D_8008873C;
 extern s32 D_80088740;
 extern u8 D_80088980;
 extern u8 D_80088988;
+extern void (*D_80088A20[])(Vec3f *);
+extern void (*D_80088A2C[])(Vec3f *, s32);
 extern u8 D_80088B10;
 extern u8 D_80089123;
 extern s16 D_80089260[16][6];
@@ -859,6 +971,7 @@ extern s32 D_8008CADC;
 extern s32 D_8008CAE0;
 extern s32 D_8008CB14;
 extern void (*D_8008D680[])(void);
+extern void (*D_8008FA60[])(f32 *, f32 *, s32, u8, s32);
 extern s32 (*D_8008FD00)(void *, u8);
 extern s32 (*D_8008FD1C)(void);
 extern s32 (*D_8008FD30)(void);

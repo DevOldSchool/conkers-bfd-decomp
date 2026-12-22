@@ -368,7 +368,6 @@ s32 func_1514CA80(struct127 *arg0, s32 *arg1, s32 *arg2, s32 *arg3) {
 }
 void *func_15155FD4(s32);
 s32 func_1514CA80(struct127 *, s32 *, s32 *, s32 *);
-extern void (*D_8008AA70[])(void *);
 
 s32 func_1514D15C(struct127 *arg0) {
     s32 first;
@@ -426,8 +425,6 @@ typedef struct {
     s16 dispatch_index;
 } Game179F30Node;
 
-extern void (*D_8008AB58[])(s32);
-
 s32 func_1514D310(void *arg0) {
     Game179F30Node *node;
     Game179F30Node *next;
@@ -451,7 +448,6 @@ s32 func_1514D310(void *arg0) {
     return 1;
 }
 s32 func_1514D4B8(s16, s16);
-extern s32 (*D_8008AB64[])(s32, s32, s32);
 
 s32 func_1514D3B0(struct127 *arg0, s16 arg1, s32 arg2, s32 arg3) {
     s32 result;
@@ -1856,7 +1852,7 @@ void func_1501214C(void *);
  * in .rodata. game_50D80 also reads D_8008ABE8.
  * Evidence: docs/evidence/data-layout/game_unit_data.md
  */
-Game179F30Action D_8008AA70[] = {
+void (*D_8008AA70[])(void *) = {
     NULL,
     (Game179F30Action)func_1514E00C,
     (Game179F30Action)func_1514E194,
@@ -1916,12 +1912,12 @@ Game179F30Action D_8008AA70[] = {
     (Game179F30Action)func_1514F538,
     (Game179F30Action)func_1514D978,
 };
-Game179F30Signal D_8008AB58[] = {
+void (*D_8008AB58[])(s32) = {
     (Game179F30Signal)func_1514E830,
     (Game179F30Signal)func_1514E850,
     (Game179F30Signal)func_1514E87C,
 };
-Game179F30Query D_8008AB64[] = {
+s32 (*D_8008AB64[])(s32, s32, s32) = {
     (Game179F30Query)func_1514E89C,
     (Game179F30Query)func_1514E920,
     (Game179F30Query)func_1514E9DC,
