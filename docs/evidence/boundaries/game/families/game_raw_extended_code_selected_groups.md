@@ -13,7 +13,7 @@ crosses an endpoint.
 | --- | --- | ---: | ---: | --- |
 | `src/game/game_130B40.c` | `0x103690:0x103800` | 3 | 368 | `a04495cf8f0501222b3c90575cfee1d7fac9ce4d` |
 | `src/game/game_1D5FD0.c` | `0x1A8B20:0x1A9060` | 5 | 1,344 | `9017aade52f4cfd7c3b844677e722be3a15ccd6c` |
-| `src/game/game_20F9A0.c` | `0x1E24F0:0x1E84B0` | 38 | 24,512 | `828da8ae6f552b93fdbdbd2d816823f45e203e4b` |
+| `src/game/game_20F9A0.c` (now part of `src/game/game_20B0D0.c`) | `0x1E24F0:0x1E84B0` | 38 | 24,512 | `828da8ae6f552b93fdbdbd2d816823f45e203e4b` |
 
 ## `0x103690:0x103800`
 
@@ -47,6 +47,10 @@ function; current evidence is recorded in
 `docs/evidence/boundaries/game/families/game_raw_reconciled_empty_stub_splits.md`.
 
 ## `0x1E24F0:0x1E84B0`
+
+This range is not an object of its own. It is the last part of
+`src/game/game_20B0D0.c`, `0x1DDC20:0x1E84B0`
+([merge evidence](game_raw_reconciled_empty_stub_splits.md#merged-object-at-0x1ddc200x1e84b0)).
 
 This is the complete remaining raw segment after the dispatch-controller core.
 Code constructs exact addresses for `func_151E2834`, `func_151E30C4`,

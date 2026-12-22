@@ -16,7 +16,7 @@ import compile_c
 import game_defined_globals
 import linked_aliases
 
-PINS = {"D_800E0BE0": (0x800E0BE0, 23, frozenset({"game_20AE20", "game_20F9A0"})),
+PINS = {"D_800E0BE0": (0x800E0BE0, 23, frozenset({"game_20AE20", "game_20B0D0"})),
         "D_800E0C00": (0x800E0C00, 4, frozenset({"game_20AE20"}))}
 TEXT = [0x3C010000, 0xA0380002, 0x03E00008, 0x00000000]  # lui at; sb t8,2(at); jr ra; nop
 
@@ -158,7 +158,7 @@ class ManifestTests(unittest.TestCase):
 
     def entry(self, **changes):
         return {"symbol": "D_800E0BE0", "address": "0x800E0BE0", "size": 23,
-                "units": ["game_20AE20", "game_20F9A0"], **changes}
+                "units": ["game_20AE20", "game_20B0D0"], **changes}
 
     def test_reads_address_size_and_units(self):
         with tempfile.TemporaryDirectory() as temporary:
@@ -178,7 +178,7 @@ class ManifestTests(unittest.TestCase):
             [self.entry(symbol="buffer")],                    # not an address-bearing name
             [self.entry(size=0)],
             [self.entry(units=[])],
-            [self.entry(units=["game_20F9A0", "game_20AE20"])],  # unsorted
+            [self.entry(units=["game_20B0D0", "game_20AE20"])],  # unsorted
             [self.entry(), second],                           # overlaps the 23-byte array
             [second, self.entry()],                           # unsorted
             [self.entry(), self.entry()],                     # duplicate
@@ -500,7 +500,7 @@ class VerifyTests(unittest.TestCase):
         pins = {"D_800E0BE0": PINS["D_800E0BE0"]}
         weak = game_defined_globals.weaken(build_object([FUNCTION, ARRAY]), "game_20AE20", pins)
         plain = build_object([FUNCTION, ("D_800E0BE0", 0, 0, 0x10, "und")], bss_size=0)
-        self.assertEqual(self.run_verify({"game_20AE20": weak, "game_20F9A0": weak, "game_33990": plain}, pins), [])
+        self.assertEqual(self.run_verify({"game_20AE20": weak, "game_20B0D0": weak, "game_33990": plain}, pins), [])
 
     def test_reports_unweakened_unreviewed_and_stale_entries(self):
         pins = {"D_800E0BE0": PINS["D_800E0BE0"]}
@@ -509,7 +509,7 @@ class VerifyTests(unittest.TestCase):
         self.assertEqual(len(failures), 3)
         self.assertRegex(failures[0], "not weakened")
         self.assertRegex(failures[1], "not a reviewed defining unit")
-        self.assertRegex(failures[2], "not defined by reviewed unit.*game_20AE20, game_20F9A0")
+        self.assertRegex(failures[2], "not defined by reviewed unit.*game_20AE20, game_20B0D0")
 
 
     def static_objects(self):

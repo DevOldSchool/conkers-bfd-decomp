@@ -34,7 +34,7 @@ scene fields:
 | nested record 0 target, s16 | `start_score` | `0x1509D110..0x1509D118` (`lh`), returned through the fourth argument |
 | nested record 1 target, s16 array | `required_descriptors` | `0x1509D0F8..0x1509D100` returns element 0; `0x1509D120..0x1509D170` tests bit `value & 7` of byte `value >> 3` in `D_800D2E4C` for every element and returns 0 at the first clear bit |
 
-`func_151E30C4` (`src/game/game_20F9A0.c`, `0x151E30F4`/`0x151E3110`) passes
+`func_151E30C4` (`src/game/game_20B0D0.c`, `0x151E30F4`/`0x151E3110`) passes
 the returned score to `func_15085710(0, 9, score)` and stores it in
 `D_800BE3E4`, the 16-bit value the save code reads and writes
 (`src/game/game_33990.c`, lines 142–144 and 263–265). It uses the returned

@@ -160,7 +160,7 @@ typedef struct GameC9EC0Reloc {
     u32 flags;
 } GameC9EC0Reloc;
 
-s32 func_1509CF28(s32 arg0, s32 *arg1) {
+u8 func_1509CF28(s32 arg0, s32 *arg1) {
     u8 *base;
     u32 index;
     s32 done;

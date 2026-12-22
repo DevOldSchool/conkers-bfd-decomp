@@ -13,8 +13,8 @@ through a single `lui $at`:
 | Function | Unit | Shared `lui` | Stores through it |
 | --- | --- | --- | --- |
 | `func_151DD970` | `game_20AE20` | `0x151DD988` | `D_800E0BE2`, `D_800E0BE1`, `D_800E0BE0` at `0x151DD9A4`–`0x151DD9AC` |
-| `func_151E50C8` | `game_20F9A0` | `0x151E50E8` | `D_800E0BE2`, `D_800E0BE1`, `D_800E0BE0` at `0x151E5104`–`0x151E510C` |
-| `func_151E81EC` | `game_20F9A0` | `0x151E81EC`, `0x151E81F8` | `D_800E0BA4`/`D_800E0BA0`, then `D_800E0BA8`/`D_800E0BAC` |
+| `func_151E50C8` | `game_20B0D0` | `0x151E50E8` | `D_800E0BE2`, `D_800E0BE1`, `D_800E0BE0` at `0x151E5104`–`0x151E510C` |
+| `func_151E81EC` | `game_20B0D0` | `0x151E81EC`, `0x151E81F8` | `D_800E0BA4`/`D_800E0BA0`, then `D_800E0BA8`/`D_800E0BAC` |
 | `func_15007778` | `game_33990` | `0x150077FC` | `D_800BE3DB` down to `D_800BE3D8` at `0x15007810`–`0x1500781C` |
 | `func_15020EC4` | `game_49D30` | `0x150212EC`, `0x15021380` | `D_800C3620`, `D_800C3624` at `0x150212F0`, `0x15021324` and at `0x15021390`, `0x150213C4` |
 | `func_1503A830` | `game_64120` | `0x1503A850`, `0x1503ADA0` | `D_800C3FE8`, `D_800C3FEC` at `0x1503A860`, `0x1503A870` and at `0x1503ADA4`, `0x1503ADAC` |
@@ -47,7 +47,7 @@ definition. Units that do need statics are reviewed separately; see
 ## More than one defining unit
 
 `D_800E0BE0` needs the definition in two units, `game_20AE20` and
-`game_20F9A0`. `game_20AE20` ends with an alignment word after
+`game_20B0D0`. `game_20AE20` ends with an alignment word after
 `func_151DDB94` (12 bytes for an 8-byte body), so it is an object of its own.
 Each object therefore carried its own `.bss` copy
 of the array, as a header that defines the global would produce, and the
@@ -191,8 +191,8 @@ by the next directly referenced label.
 | `D_800D3010` | 120 | `GameCD5A0Record[10]` | `game_CD5A0` | `func_150A00F0` clears ten 12-byte records up to `D_800D3088`; `func_150A019C` loops over the same ten. |
 | `D_800D9898` | 40 | `void *[10]` | `game_E4070` | `func_150B6C90` clears ten words and `func_150B6D78` walks them; both stop at `D_800D98C0`. The unit's other functions index slots 0 to 9. |
 | `D_800DC1F0`, `D_800DC1F4`, `D_800DC1F8` | 4 each | `f32` | `game_157840` | `func_1512AD54` passes the three addresses to `func_1501A764` as `f32 *` outputs (`0x1512AD84`, `0x1512ADEC`, `0x1512ADE4`) and reads each back with `lwc1`. |
-| `D_800E0BA0` | 16 | `Game20F9A0Actor *[4]` | `game_20F9A0` | `func_151E81EC` clears four words; `D_800E0BB0` is the next referenced label. |
-| `D_800E0BE0` | 23 | `s8[23]` | `game_20AE20`, `game_20F9A0` | Both copy loops move 23 bytes from `D_8008FE54` (limit `D_8008FE6B`); `func_151DD9E4` range-checks indices 0 to 22. The next referenced label is `D_800E0BFC`. |
+| `D_800E0BA0` | 16 | `Game20F9A0Actor *[4]` | `game_20B0D0` | `func_151E81EC` clears four words; `D_800E0BB0` is the next referenced label. |
+| `D_800E0BE0` | 23 | `s8[23]` | `game_20AE20`, `game_20B0D0` | Both copy loops move 23 bytes from `D_8008FE54` (limit `D_8008FE6B`); `func_151DD9E4` range-checks indices 0 to 22. The next referenced label is `D_800E0BFC`. |
 
 ## Entries with statics
 

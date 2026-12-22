@@ -392,7 +392,7 @@ void func_1501C57C(void) {
 
 /*
  * This unit's .data section, 0x80084060-0x80084069 plus end-of-object padding to 0x80084070.
- * D_80084060 is also used by game_E7380, game_205C90 and game_20F9A0.
+ * D_80084060 is also used by game_E7380, game_205C90 and game_20B0D0.
  * Evidence: docs/evidence/data-layout/game_unit_data.md
  */
 u8 D_80084060[4] = { 0, 1, 2, 3 };
