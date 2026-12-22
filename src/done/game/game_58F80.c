@@ -1757,7 +1757,7 @@ void func_1502FBE8(u8 *actor) {
         D_800C3638 = 1;
     }
     func_1507EABC(actor);
-}extern u8 D_80038080;
+}
 
 typedef struct {
     u8 pad0[0x2E];
