@@ -1508,15 +1508,20 @@ typedef struct PlayerState {
 } PlayerState;
 
 struct Game13AAE0ValueList;
-/* Start of a loaded model with two poses. */
+/*
+ * Start of a loaded model, bank 9, entries 0xAD to 0xB7. The header is four pairs of offset and size in bytes, bit 31
+ * marks the last size. func_1502B4A8 clears the top four bits of each size and turns the offsets into addresses, NULL for
+ * a pair of size 0.
+ */
 typedef struct ModelResource {
     Vtx *upVertices;
-    u8  pad04[0x4];
+    s32 upVerticesSize;
     Vtx *downVertices;
-    u8  pad0C[0x4];
+    s32 downVerticesSize;
     Gfx *unk_10;  // display list
-    u8  pad14[0x4];
+    s32 unk_14;   // size of unk_10
     Gfx *displayList;
+    s32 displayListSize;
 } ModelResource;
 /* One of the 11 model slots at D_800DDE80. */
 typedef struct ModelSlot {

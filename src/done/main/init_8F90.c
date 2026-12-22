@@ -2,6 +2,7 @@
 #include "libultra_os.h"
 #include "../lib/ultralib/include/PR/abi.h"
 #include "globals.h"
+#include "main_audio.h"
 
 /*
  * Reviewed source unit: src/main/init_8F90.c
@@ -31,7 +32,6 @@ typedef struct {
 extern AudioBankManager D_800406A0;
 
 typedef struct AudioTaskRecord AudioTaskRecord;
-typedef void *(*ConkerBankFetch)(void *, s32);
 typedef struct {
     s16 type;
     u8 pad2[2];
@@ -64,30 +64,6 @@ typedef struct AudioDmaNode {
     u32 frame;
     u8 *buffer;
 } AudioDmaNode;
-
-typedef struct {
-    s32 maxVoices;
-    s32 maxPhysicalVoices;
-    s32 maxUpdates;
-    s32 maxFxBuses;
-    ALDMAproc (*dma)(void *);
-    ConkerBankFetch (*fetch)(void);
-    void (*release)(void *);
-    void (*retain)(void *);
-    void (*releaseNow)(void *);
-    void *waveBase;
-    ALHeap *heap;
-    s32 outputRate;
-    u8 fxTypes[2];
-    u8 pad32[2];
-    s32 *params[2];
-} AudioDriverConfig;
-
-typedef struct {
-    u32 frequency;
-    u32 frames;
-    s32 maxCommands;
-} AudioDeviceConfig;
 
 typedef struct {
     s32 values[2][66];

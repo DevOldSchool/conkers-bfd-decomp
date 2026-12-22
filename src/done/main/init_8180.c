@@ -1,5 +1,6 @@
 #include "types.h"
 #include "globals.h"
+#include "main_audio.h"
 
 /*
  * Reviewed source unit: src/main/init_8180.c
@@ -7,30 +8,6 @@
  */
 
 typedef struct SequencePlayer SequencePlayer;
-typedef struct {
-    s32 maxVoices;
-    s32 maxPhysicalVoices;
-    s32 maxUpdates;
-    s32 maxFxBuses;
-    void *dma;
-    void *fetch;
-    void *release;
-    void *retain;
-    void *releaseNow;
-    void *waveBase;
-    ALHeap *heap;
-    s32 outputRate;
-    u8 fxTypes[2];
-    u8 pad32[2];
-    s32 *params[2];
-} AudioDriverConfig;
-
-typedef struct {
-    u32 frequency;
-    u32 frames;
-    s32 maxCommands;
-} AudioDeviceConfig;
-
 typedef struct {
     s32 maxStates;
     s32 maxEvents;

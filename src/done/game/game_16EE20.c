@@ -1418,10 +1418,10 @@ f32 func_1514462C(void *arg0) {
         s16 unkA;
         u8 padC[9];
         u8 unk15;
-    } Local;
+    } Game16EE20RegionShape;
     extern f32 D_800A5698;
     extern f32 D_800A569C;
-    Local *a = (Local *)arg0;
+    Game16EE20RegionShape *a = (Game16EE20RegionShape *)arg0;
     s16 v0;
     f32 f0;
     f32 f2;
@@ -1844,7 +1844,6 @@ s32 func_151454BC(u8 arg0, f32 arg1, Vec3f *arg2) {
 s32 func_1514563C(Vec3f *, Vec3f *, Vec3f *, Vec3f *, f32 *);
 
 void func_15145548(void *arg0, void *arg1, void *arg2, void *arg3, f32 *arg4) {
-    typedef struct { f32 values[3]; } Copy3;
     f32 sp24;
     f32 temp_fv0;
 
@@ -1854,14 +1853,14 @@ void func_15145548(void *arg0, void *arg1, void *arg2, void *arg3, f32 *arg4) {
     if (func_1514563C(arg0, arg1, arg2, arg3, arg4) != 0) {
         temp_fv0 = *arg4;
         if (temp_fv0 < 0.0f) {
-            *(Copy3 *)arg3 = *(Copy3 *)arg0;
+            *(Vec3f *)arg3 = *(Vec3f *)arg0;
         } else if (temp_fv0 > 1.0f) {
             *(f32 *)((u8 *)arg3 + 0) = (f32) (*(f32 *)((u8 *)arg1 + 0) + *(f32 *)((u8 *)arg0 + 0));
             *(f32 *)((u8 *)arg3 + 4) = (f32) (*(f32 *)((u8 *)arg1 + 4) + *(f32 *)((u8 *)arg0 + 4));
             *(f32 *)((u8 *)arg3 + 8) = (f32) (*(f32 *)((u8 *)arg1 + 8) + *(f32 *)((u8 *)arg0 + 8));
         }
     } else {
-        *(Copy3 *)arg3 = *(Copy3 *)arg0;
+        *(Vec3f *)arg3 = *(Vec3f *)arg0;
     }
 }
 s32 func_1514563C(Vec3f *arg0, Vec3f *arg1, Vec3f *arg2, Vec3f *arg3, f32 *arg4) {

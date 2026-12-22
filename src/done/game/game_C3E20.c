@@ -8,27 +8,6 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_record_command_controller.md
  */
 
-void func_100226F0(void *arg0, s32 arg1);
-
-void func_15096970(void) {
-    func_100226F0(&D_800D2DC0, 0x6C);
-    D_800D2DB4 = 0;
-}
-
-s32 func_150969A0(s32 arg0) {
-    struct Entry {
-        u8 flag;
-        u8 rest[0x23];
-    };
-    s32 i;
-
-    for (i = 0; i < arg0; i++) {
-        if (((struct Entry *)&D_800D2DC0)[i].flag != 0) {
-            return 1;
-        }
-    }
-    return 0;
-}
 typedef struct GameC3E20Command {
     u8 state, actor, pose, unknown3;
     s16 timer;
@@ -39,6 +18,23 @@ typedef struct GameC3E20Command {
     f32 finalSpeed;
 } GameC3E20Command;
 
+void func_100226F0(void *arg0, s32 arg1);
+
+void func_15096970(void) {
+    func_100226F0(&D_800D2DC0, 0x6C);
+    D_800D2DB4 = 0;
+}
+
+s32 func_150969A0(s32 arg0) {
+    s32 i;
+
+    for (i = 0; i < arg0; i++) {
+        if (((GameC3E20Command *)&D_800D2DC0)[i].state != 0) {
+            return 1;
+        }
+    }
+    return 0;
+}
 void func_1512D560(void *, s32, void *);
 
 s32 func_15096A68(s32 arg0) {

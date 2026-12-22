@@ -284,8 +284,7 @@ void func_150B7B40(GameE4FF0Owner *arg0, u8 arg1, s32 arg2) {
 }
 f32 func_150ADA68(void);
 void func_15143794(s16, s16, f32, void *);
-struct Game1B7870Vector;
-void *func_1518A3C0(struct Game1B7870Vector *, struct Game1B7870Vector *, f32, struct Game1B7870Vector *, struct Game1B7870Vector *, f32, f32, u8, s16, u8, s32, u8, s32);
+void *func_1518A3C0(Vec3f *, Vec3f *, f32, Vec3f *, Vec3f *, f32, f32, u8, s16, u8, s32, u8, s32);
 
 void func_150B82D0(f32 *arg0, f32 *arg1, f32 *arg2, f32 *arg3, u8 arg4, s32 arg5) {
     s16 yaw;

@@ -238,13 +238,13 @@ s32 func_150C251C(void *arg0) {
         s16 unk1C;
         u8 pad1E[0x7A];
         void *unk98;
-    } Local;
+    } GameEF410RampEffect;
     typedef struct {
         u8 pad[0x1B];
         u8 unk1B;
-    } Inner;
-    Local *a = arg0;
-    Inner *p = a->unk98;
+    } GameEF410RampSettings;
+    GameEF410RampEffect *a = arg0;
+    GameEF410RampSettings *p = a->unk98;
     s32 v = a->unk1C * 8;
 
     if (v >= 0x100) {

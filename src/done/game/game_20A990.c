@@ -150,16 +150,16 @@ s32 func_151DD710(OSMesgQueue *arg0, OSContStatus *arg1) {
 }
 
 void func_151DD8C0(void) {
-    typedef struct { s8 x; s8 y; u16 time; u16 buttons; } Entry;
+    typedef struct { s8 x; s8 y; u16 time; u16 buttons; } Game20A990PadRecord;
     OSContPad *input = D_800BE748;
-    Entry *e;
+    Game20A990PadRecord *e;
     s32 idx;
     s32 next;
     s32 time;
     u16 held;
     held = input->button & 0x1000;
     idx = D_800E0A74;
-    e = (Entry *)D_800E0A70 + idx;
+    e = (Game20A990PadRecord *)D_800E0A70 + idx;
     input->stick_x = e->x;
     input->stick_y = e->y;
     input->button = e->buttons | held;

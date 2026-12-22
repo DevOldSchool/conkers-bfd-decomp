@@ -760,9 +760,10 @@ typedef struct {
 void *func_10022EC0(void *, const void *, u32);
 
 void func_1515AA84(Game1865D0Arg *arg0, Game1865D0Copy12 *arg1, f32 arg2, s32 arg3) {
-    typedef struct { s16 base; s16 range; } Range;
+    /* The base and range members of Game1865D0Arg. The code keeps their address in a register, so it reads them here. */
+    typedef struct { s16 base; s16 range; } Game1865D0DurationRange;
     Game1865D0Spawn spawn;
-    Range *range = (Range *)((u8 *)arg0 + 0x80);
+    Game1865D0DurationRange *range = (Game1865D0DurationRange *)&arg0->base;
     void *result;
 
     spawn.zero = 0.0f;

@@ -4,8 +4,8 @@
 #include "types.h"
 
 /*
- * Objects behind shared globals (docs/decompilation-workflow.md, ruling of 2026-12-23), one structure each. Sizes and
- * members come from the allocations, clears, loads and stores of the matched code. globals.h includes this header.
+ * Objects behind shared globals (docs/decompilation-workflow.md, ruling of 2026-12-23) and argument blocks that several
+ * units fill for one function, one structure each. Sizes and members come from the allocations, clears, loads and stores of the matched code. globals.h includes this header.
  * New shared structures go here and not into types.h: src/done/main/init_34E0.c sees types.h, and IDO moves that
  * unit's static storage when the number of types in view changes.
  */
@@ -709,5 +709,58 @@ typedef struct EventScriptList {
     EventScript *head;
     EventScript *tail;
 } EventScriptList;
+
+/*
+ * Settings for func_1514F8F8, reached through func_1514FB98 and func_1514FBFC: streams of particles that leave one point.
+ * Each stream has its own speed, size and growth and holds several particles. A Base is the minimum of a random value and
+ * the Range above it goes up to Base + Range.
+ */
+typedef struct ParticleSpreadConfig {
+    s32 streamCountBase;
+    s32 streamCountRange;
+    Vec3f position;
+    f32 speedBase;
+    f32 speedRange;
+    f32 sizeBase;       // of the first particle in a stream
+    f32 sizeRange;
+    f32 growthBase;     // size gained along the stream: particle i of n has i/n of it
+    f32 growthRange;
+    s32 countBase;      // particles per stream
+    s32 countRange;
+    f32 scatterRadius;  // largest distance of a particle from its path
+    f32 damping;        // factor per frame on the speed
+    f32 gravityBase;
+    f32 gravityRange;
+    s16 lifeBase;
+    s16 lifeRange;
+    s16 alphaBase;
+    s16 alphaRange;
+    s16 fadeSteps;
+    s16 trackSteps;     // frames in which the environment grey falls to 0
+    s8  callbackIndex;  // index into D_8008F8E0, -1 for none
+} ParticleSpreadConfig;
+
+/* Settings for func_15150F90, which throws spinning pieces from one point. Base and Range as above. */
+typedef struct ParticleBurstConfig {
+    s32 countBase;
+    s32 countRange;
+    Vec3f position;
+    f32 scaleBase;
+    f32 scaleRange;
+    s16 angleBase;      // direction of flight, 1/256 turns
+    s16 angleRange;
+    s16 pitchBase;
+    s16 pitchRange;
+    f32 speedBase;
+    f32 speedRange;
+    f32 spin;           // largest turning speed, either way
+    f32 gravityBase;
+    f32 gravityRange;
+    f32 damping;        // factor per frame on the speed
+    u8  kind;
+    u8  pad3D;
+    s16 lifeBase;
+    s16 lifeRange;
+} ParticleBurstConfig;
 
 #endif

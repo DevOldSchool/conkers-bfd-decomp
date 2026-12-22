@@ -106,8 +106,8 @@ void func_1513B798(void *arg0) {
         s8 unk11;
         u8 pad12[2];
         s16 unk14;
-    } Local;
-    Local *a0 = arg0;
+    } Game168A90UpdateState;
+    Game168A90UpdateState *a0 = arg0;
     u8 ret = 0;
 
     if ((a0->unk10 & 1) != 0) {

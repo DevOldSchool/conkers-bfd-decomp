@@ -8,12 +8,11 @@
  */
 
 s32 func_151CEC10(void *arg0, void *arg1, void *arg2) {
-    typedef struct { s32 words[3]; } Copy3;
     s32 var_v0;
 
     var_v0 = 1;
     if (arg2 != 0) {
-        *(Copy3 *)arg0 = *(Copy3 *)((u8 *)arg2 + 0x40);
+        *(Vec3f *)arg0 = *(Vec3f *)((u8 *)arg2 + 0x40);
     } else {
         *(f32 *)((u8 *)arg0 + 0) = *(f32 *)((u8 *)arg1 + 0x14);
         *(f32 *)((u8 *)arg0 + 4) = *(f32 *)((u8 *)arg1 + 0x18);

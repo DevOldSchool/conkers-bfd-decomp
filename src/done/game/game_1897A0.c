@@ -129,7 +129,7 @@ s32 func_1515C388(Game1897A0Trail *arg0) {
 typedef s32 (*Game1897A0ActionCallback)(void *, void *);
 
 s32 func_1515C534(void *arg0) {
-    struct Actor {
+    struct Game1897A0Effect {
         u8 pad00[0x1C];
         s16 time;
         u8 pad1E[0x7A];
@@ -151,7 +151,7 @@ s32 func_1515C534(void *arg0) {
         u8 pad38;
         s8 callbackIndex;
     } *settings;
-    struct Actor *actor = arg0;
+    struct Game1897A0Effect *actor = arg0;
     s32 callbackFailed;
     u32 count;
 

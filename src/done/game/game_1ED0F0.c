@@ -7,54 +7,44 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_callback_state_groups.md
  */
 
-void func_151BFC40(void *arg0, f32 *arg1) {
+void func_151BFC40(ParticleSpreadConfig *config, f32 *spread) {
     s32 firstShift;
     s32 secondShift;
 
-    *(s32 *)((u8 *)arg0 + 0) = 3;
+    config->streamCountBase = 3;
     firstShift = (D_80082FA0 >= 2) ? 1 : 0;
-    *(s32 *)((u8 *)arg0 + 4) = (s32) (4 >> firstShift);
-    *arg1 = 494.0f;
-    *(f32 *)((u8 *)arg0 + 0x14) = (f32) D_800AA97C;
-    *(f32 *)((u8 *)arg0 + 0x18) = (f32) D_800AA980;
-    *(f32 *)((u8 *)arg0 + 0x1C) = 45.0f;
-    *(f32 *)((u8 *)arg0 + 0x20) = 53.0f;
-    *(f32 *)((u8 *)arg0 + 0x24) = 203.0f;
-    *(f32 *)((u8 *)arg0 + 0x28) = 414.0f;
-    *(s32 *)((u8 *)arg0 + 0x2C) = 7;
+    config->streamCountRange = (s32) (4 >> firstShift);
+    *spread = 494.0f;
+    config->speedBase = (f32) D_800AA97C;
+    config->speedRange = (f32) D_800AA980;
+    config->sizeBase = 45.0f;
+    config->sizeRange = 53.0f;
+    config->growthBase = 203.0f;
+    config->growthRange = 414.0f;
+    config->countBase = 7;
     secondShift = ((D_80082FA0 >= 2) || (D_8008FD8C >= 8)) ? 1 : 0;
-    *(s32 *)((u8 *)arg0 + 0x30) = (s32) (3 >> secondShift);
-    *(f32 *)((u8 *)arg0 + 0x34) = 15.0f;
-    *(f32 *)((u8 *)arg0 + 0x38) = (f32) D_800AA984;
-    *(f32 *)((u8 *)arg0 + 0x3C) = (f32) D_800AA988;
-    *(f32 *)((u8 *)arg0 + 0x40) = (f32) D_800AA98C;
-    *(s16 *)((u8 *)arg0 + 0x44) = 0x19;
-    *(s16 *)((u8 *)arg0 + 0x46) = 0xF;
-    *(s16 *)((u8 *)arg0 + 0x48) = 0x64;
-    *(s16 *)((u8 *)arg0 + 0x4A) = 0x64;
-    *(s16 *)((u8 *)arg0 + 0x4C) = 0xC;
-    *(s16 *)((u8 *)arg0 + 0x4E) = 0x14;
-    *(s8 *)((u8 *)arg0 + 0x50) = ((D_80082FA0 >= 2) || (D_8008FD8C >= 8)) ? -1 : 0;
+    config->countRange = (s32) (3 >> secondShift);
+    config->scatterRadius = 15.0f;
+    config->damping = (f32) D_800AA984;
+    config->gravityBase = (f32) D_800AA988;
+    config->gravityRange = (f32) D_800AA98C;
+    config->lifeBase = 0x19;
+    config->lifeRange = 0xF;
+    config->alphaBase = 0x64;
+    config->alphaRange = 0x64;
+    config->fadeSteps = 0xC;
+    config->trackSteps = 0x14;
+    config->callbackIndex = ((D_80082FA0 >= 2) || (D_8008FD8C >= 8)) ? -1 : 0;
 }
-void func_151BFC40(void *, f32 *);
+void func_151BFC40(ParticleSpreadConfig *, f32 *);
 void func_151C0418(void *, u8, s32);
 void func_1514FB98(void *, u8, s32);
 
 void func_151BFDA0(void *arg0, f32 *arg1, s32 arg2, u8 arg3, s32 arg4) {
-    typedef struct { f32 x, y, z; } Vec3;
-    typedef struct {
-        s32 field00, field04;
-        Vec3 position;
-        f32 field14, field18, field1C, field20, field24, field28;
-        s32 field2C, field30;
-        f32 field34, field38, field3C, field40;
-        s16 fields44[6];
-        s8 field50;
-    } Config;
     struct {
-        Vec3 velocity;
-        f32 scale;
-        Config config;
+        Vec3f axis;
+        f32 spread;
+        ParticleSpreadConfig config;
     } effect;
 
     func_151C0418(arg0, arg3, arg4);
@@ -62,11 +52,11 @@ void func_151BFDA0(void *arg0, f32 *arg1, s32 arg2, u8 arg3, s32 arg4) {
     func_151C05A4((s32)arg0, arg3, arg4);
     func_151C05F0((s32)arg0, arg3, arg4);
     if ((u8)arg2 != 0) {
-        effect.velocity.x = -arg1[0];
-        effect.velocity.y = -arg1[1];
-        effect.velocity.z = -arg1[2];
-        func_151BFC40(&effect.config, &effect.scale);
-        effect.config.position = *(Vec3 *)arg0;
+        effect.axis.x = -arg1[0];
+        effect.axis.y = -arg1[1];
+        effect.axis.z = -arg1[2];
+        func_151BFC40(&effect.config, &effect.spread);
+        effect.config.position = *(Vec3f *)arg0;
         func_1514FB98(&effect, arg3, arg4);
     }
 }
@@ -77,27 +67,17 @@ void func_1514FBFC(void *, u8, s32);
 
 void func_151BFE84(void *arg0, void *arg1, void *arg2,
                    s32 arg3, u8 arg4, s32 arg5) {
-    typedef struct { f32 x, y, z; } Vec3;
     typedef struct { s16 values[9]; } Triangle;
     typedef struct {
-        s32 field00, field04;
-        Vec3 position;
-        f32 field14, field18, field1C, field20, field24, field28;
-        s32 field2C, field30;
-        f32 field34, field38, field3C, field40;
-        s16 fields44[6];
-        s8 field50;
-    } Config;
-    typedef struct {
-        Vec3 velocity;
+        Vec3f axis;
         Triangle triangle;
-        f32 scale;
-        Config config;
+        f32 spread;
+        ParticleSpreadConfig config;
     } Upper;
     typedef struct {
-        Vec3 velocity;
-        f32 scale;
-        Config config;
+        Vec3f axis;
+        f32 spread;
+        ParticleSpreadConfig config;
     } Lower;
 
     func_151C0418(arg1, arg4, arg5);
@@ -105,9 +85,9 @@ void func_151BFE84(void *arg0, void *arg1, void *arg2,
     func_151C05A4((s32)arg1, arg4, arg5);
     func_151C05F0((s32)arg1, arg4, arg5);
     if (arg0 != 0 && (u8)arg3 != 0) {
-        Vec3 first;
-        Vec3 second;
-        Vec3 third;
+        Vec3f first;
+        Vec3f second;
+        Vec3f third;
 
         if (func_15144E80(arg0, &first, &second, &third) != 0 && third.y < 0.0f) {
             func_151C0644((s32)arg1, arg4, arg5);
@@ -120,21 +100,21 @@ void func_151BFE84(void *arg0, void *arg1, void *arg2,
         if (arg0 != 0) {
             Upper upper;
 
-            upper.velocity.x = -((f32 *)arg2)[0];
-            upper.velocity.y = -((f32 *)arg2)[1];
-            upper.velocity.z = -((f32 *)arg2)[2];
+            upper.axis.x = -((f32 *)arg2)[0];
+            upper.axis.y = -((f32 *)arg2)[1];
+            upper.axis.z = -((f32 *)arg2)[2];
             upper.triangle = *(Triangle *)arg0;
-            upper.config.position = *(Vec3 *)arg1;
-            func_151BFC40(&upper.config, &upper.scale);
+            upper.config.position = *(Vec3f *)arg1;
+            func_151BFC40(&upper.config, &upper.spread);
             func_1514FBFC(&upper, arg4, arg5);
         } else {
             Lower lower;
 
-            lower.velocity.x = -((f32 *)arg2)[0];
-            lower.velocity.y = -((f32 *)arg2)[1];
-            lower.velocity.z = -((f32 *)arg2)[2];
-            func_151BFC40(&lower.config, &lower.scale);
-            lower.config.position = *(Vec3 *)arg1;
+            lower.axis.x = -((f32 *)arg2)[0];
+            lower.axis.y = -((f32 *)arg2)[1];
+            lower.axis.z = -((f32 *)arg2)[2];
+            func_151BFC40(&lower.config, &lower.spread);
+            lower.config.position = *(Vec3f *)arg1;
             func_1514FB98(&lower, arg4, arg5);
         }
     }

@@ -662,31 +662,10 @@ typedef struct Game1E73B0Surface {
 } Game1E73B0Surface;
 
 typedef struct Game1E73B0Burst {
-    Vec3f direction;
+    Vec3f axis;
     Game1E73B0Surface surface;
-    f32 size;
-    s32 count24;
-    s32 count28;
-    Vec3f position;
-    f32 field38;
-    f32 field3C;
-    f32 field40;
-    f32 field44;
-    f32 field48;
-    f32 field4C;
-    s32 field50;
-    s32 field54;
-    f32 field58;
-    f32 field5C;
-    f32 field60;
-    f32 field64;
-    s16 field68;
-    s16 field6A;
-    s16 field6C;
-    s16 field6E;
-    s16 field70;
-    s16 field72;
-    s8 field74;
+    f32 spread;
+    ParticleSpreadConfig config;
 } Game1E73B0Burst;
 
 typedef struct Game1E73B0Spray {
@@ -745,33 +724,33 @@ void func_151BB61C(s32 arg0, f32 *arg1, f32 *arg2, u8 arg3, s32 arg4) {
             if (func_15144E80(&surface, &normal, &tangent, &facing) != 0 && facing.y < 0.0f) {
                 func_151C0644(&hit, arg3, arg4);
             }
-            burst.direction.x = -delta.x;
-            burst.direction.y = -delta.y;
-            burst.direction.z = -delta.z;
+            burst.axis.x = -delta.x;
+            burst.axis.y = -delta.y;
+            burst.axis.z = -delta.z;
             burst.surface = surface;
-            burst.size = 494.0f;
-            burst.position = hit;
-            burst.count24 = 3;
-            burst.count28 = 4;
-            burst.field50 = 7;
-            burst.field54 = 3;
-            burst.field68 = 0x19;
-            burst.field6A = 0xF;
-            burst.field6C = 0x64;
-            burst.field6E = 0x64;
-            burst.field70 = 0xC;
-            burst.field72 = 0x14;
-            burst.field74 = 0;
-            burst.field38 = D_800AA7E0;
-            burst.field3C = D_800AA7E4;
-            burst.field40 = 45.0f;
-            burst.field44 = 53.0f;
-            burst.field48 = 203.0f;
-            burst.field4C = 414.0f;
-            burst.field58 = 15.0f;
-            burst.field5C = D_800AA7E8;
-            burst.field60 = D_800AA7EC;
-            burst.field64 = D_800AA7F0;
+            burst.spread = 494.0f;
+            burst.config.position = hit;
+            burst.config.streamCountBase = 3;
+            burst.config.streamCountRange = 4;
+            burst.config.countBase = 7;
+            burst.config.countRange = 3;
+            burst.config.lifeBase = 0x19;
+            burst.config.lifeRange = 0xF;
+            burst.config.alphaBase = 0x64;
+            burst.config.alphaRange = 0x64;
+            burst.config.fadeSteps = 0xC;
+            burst.config.trackSteps = 0x14;
+            burst.config.callbackIndex = 0;
+            burst.config.speedBase = D_800AA7E0;
+            burst.config.speedRange = D_800AA7E4;
+            burst.config.sizeBase = 45.0f;
+            burst.config.sizeRange = 53.0f;
+            burst.config.growthBase = 203.0f;
+            burst.config.growthRange = 414.0f;
+            burst.config.scatterRadius = 15.0f;
+            burst.config.damping = D_800AA7E8;
+            burst.config.gravityBase = D_800AA7EC;
+            burst.config.gravityRange = D_800AA7F0;
             func_1514FBFC(&burst, arg3, arg4);
             {
             const s32 indices[9] = { 4, 4, 7, 8, 24, 25, 29, 30, 32 };

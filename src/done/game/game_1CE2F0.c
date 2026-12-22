@@ -316,10 +316,9 @@ void func_151A175C(u8 *arg0) {
 }
 
 void func_151A18DC(void *arg0) {
-    typedef struct { s32 words[3]; } Copy3;
     u8 *result;
     struct {
-        Copy3 header;
+        Vec3f header;
         f32 value40;
         f32 value44;
         f32 value48;
@@ -329,7 +328,7 @@ void func_151A18DC(void *arg0) {
         s16 value52;
     } packet;
 
-    packet.header = *(Copy3 *)((u8 *)arg0 + 0x28);
+    packet.header = *(Vec3f *)((u8 *)arg0 + 0x28);
     packet.value40 = *(f32 *)((u8 *)arg0 + 0x34);
     packet.value44 = 0.0f;
     packet.value48 = *(f32 *)((u8 *)arg0 + 0x38);
@@ -742,14 +741,14 @@ s32 func_151A26EC(Vec3f *position, Vec3f *velocity, Vec3f *direction, f32 drag,
 s32 func_1513170C(u8 *, s32);
 
 void func_151A2960(u8 *arg0, s32 arg1) {
-    struct State {
+    struct Game1CE2F0TrackState {
         s16 threshold;
         s16 multiplier;
         s16 current;
         s8 callback_index;
     } *state;
 
-    state = (struct State *)(arg0 + 0xB0);
+    state = (struct Game1CE2F0TrackState *)(arg0 + 0xB0);
     if (*(s16 *)(arg0 + 0x1A) < state->threshold) {
         *(s8 *)(arg0 + 0x2C) = state->multiplier * *(s16 *)(arg0 + 0x1A);
     }

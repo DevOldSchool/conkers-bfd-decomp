@@ -11,10 +11,6 @@ typedef struct Game1EC390Selector {
     u8 values[3];
 } Game1EC390Selector;
 
-typedef struct Game1EC390Position {
-    s32 values[3];
-} Game1EC390Position;
-
 typedef struct Game1EC390Spawn {
     f32 scale0;
     f32 scale4;
@@ -26,7 +22,7 @@ typedef struct Game1EC390Spawn {
     f32 scale1C;
     f32 scale20;
     f32 scale24;
-    Game1EC390Position position;
+    Vec3f position;
     f32 zeros[7];
     s32 flags;
     s16 lifetime;
@@ -56,7 +52,7 @@ typedef struct Game1EC390Spawn {
 void *func_15132A4C(void *, s32, s32, s32, u8, s32);
 extern Game1EC390Selector D_8008FBC0;
 
-void *func_151BEEE0(f32 arg0, Game1EC390Position *arg1, s32 arg2,
+void *func_151BEEE0(f32 arg0, Vec3f *arg1, s32 arg2,
                    u8 arg3, u8 arg4, u8 arg5, s32 arg6,
                    u8 arg7, s32 arg8) {
     f32 scale;
@@ -131,16 +127,6 @@ void *func_151BEEE0(f32 arg0, Game1EC390Position *arg1, s32 arg2,
     return object;
 }
 typedef struct {
-    s32 countBase, countRange;
-    Game1EC390Position position;
-    f32 speedBase, speedRange;
-    s16 angleBase, angleRange, pitchBase, pitchRange;
-    f32 directionBase, directionRange, jitter;
-    f32 sizeBase, sizeRange, scale;
-    u8 kind, pad3D;
-    s16 lifeBase, lifeRange;
-} Game150F90Config;
-typedef struct {
     s16 countBase, countRange;
     u8 kind, pad5;
     u16 texture;
@@ -151,7 +137,7 @@ typedef struct {
     u8 field21, field22, field23, field24, field25;
     s16 field26, field28, field2A;
     f32 field2C, field30, field34;
-    Game1EC390Position position;
+    Vec3f position;
     s16 angleBase, angleRange, pitchBase, pitchRange;
     f32 field4C, field50, field54, field58;
     s32 field5C;
@@ -161,31 +147,31 @@ typedef struct {
     u8 pad65[3];
     f32 field68;
 } GameBF0C8Burst;
-void func_15150F90(Game150F90Config *, u8, u8, s32);
+void func_15150F90(ParticleBurstConfig *, u8, u8, s32);
 void func_15153634(GameBF0C8Burst *, u8, u8, s32);
 
 void func_151BF0C8(f32 *arg0) {
-    Game150F90Config first;
+    ParticleBurstConfig first;
     GameBF0C8Burst second;
 
     first.countBase = 24;
     first.countRange = 10;
-    first.position = *(Game1EC390Position *)arg0;
+    first.position = *(Vec3f *)arg0;
     first.angleBase = 0;
     first.angleRange = 255;
     first.pitchBase = -50;
     first.pitchRange = 60;
-    first.directionBase = 13.0f;
-    first.directionRange = 13.0f;
+    first.speedBase = 13.0f;
+    first.speedRange = 13.0f;
     first.kind = 3;
     first.lifeBase = 65;
     first.lifeRange = 30;
-    first.speedBase = D_800AA8E8;
-    first.speedRange = D_800AA8EC;
-    first.jitter = D_800AA8F0;
-    first.sizeBase = D_800AA8F4;
-    first.sizeRange = D_800AA8F8;
-    first.scale = D_800AA8FC;
+    first.scaleBase = D_800AA8E8;
+    first.scaleRange = D_800AA8EC;
+    first.spin = D_800AA8F0;
+    first.gravityBase = D_800AA8F4;
+    first.gravityRange = D_800AA8F8;
+    first.damping = D_800AA8FC;
     func_15150F90(&first, 1, 255, 1);
     second.countBase = 20;
     second.countRange = 8;
@@ -213,7 +199,7 @@ void func_151BF0C8(f32 *arg0) {
     second.field2C = D_800AA900;
     second.field30 = 175.0f;
     second.field34 = 160.0f;
-    second.position = *(Game1EC390Position *)arg0;
+    second.position = *(Vec3f *)arg0;
     second.angleBase = 0;
     second.angleRange = -51;
     second.pitchBase = 255;

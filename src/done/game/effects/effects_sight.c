@@ -666,21 +666,12 @@ typedef struct SightBurstTriangle {
 } SightBurstTriangle;
 
 void func_151C899C(void *arg0, void *arg1) {
-    typedef struct {
-        s32 field00, field04;
-        Vec3f position;
-        f32 field14, field18, field1C, field20, field24, field28;
-        s32 field2C, field30;
-        f32 field34, field38, field3C, field40;
-        s16 fields44[6];
-        s8 field50;
-    } Config;
     u8 *state = (u8 *)arg1 + 0x110;
     struct {
-        Vec3f velocity;
+        Vec3f axis;
         SightBurstTriangle triangle;
-        f32 scale;
-        Config config;
+        f32 spread;
+        ParticleSpreadConfig config;
     } burst;
     s32 position[3];
     struct {
@@ -697,36 +688,36 @@ void func_151C899C(void *arg0, void *arg1) {
         s8 field6;
     } event;
 
-    burst.scale = 491.0f;
-    burst.config.field14 = 0.0605f;
-    burst.config.field18 = 0.0523f;
-    burst.config.field1C = 30.0f;
-    burst.config.field20 = 83.0f;
-    burst.config.field00 = 5;
-    burst.config.field04 = 3;
-    burst.config.field2C = 5;
-    burst.config.field30 = 4;
-    burst.config.fields44[0] = 0x12;
-    burst.config.fields44[1] = 9;
-    burst.config.fields44[2] = 0x64;
-    burst.config.fields44[3] = 0x64;
-    burst.config.fields44[4] = 0xC;
-    burst.config.fields44[5] = 0xF;
-    burst.config.field50 = 0;
-    burst.config.field24 = 211.0f;
-    burst.config.field28 = 150.0f;
-    burst.config.field34 = 21.0f;
-    burst.config.field38 = 0.698f;
-    burst.config.field3C = -0.44500002f;
-    burst.config.field40 = 0.441f;
+    burst.spread = 491.0f;
+    burst.config.speedBase = 0.0605f;
+    burst.config.speedRange = 0.0523f;
+    burst.config.sizeBase = 30.0f;
+    burst.config.sizeRange = 83.0f;
+    burst.config.streamCountBase = 5;
+    burst.config.streamCountRange = 3;
+    burst.config.countBase = 5;
+    burst.config.countRange = 4;
+    burst.config.lifeBase = 0x12;
+    burst.config.lifeRange = 9;
+    burst.config.alphaBase = 0x64;
+    burst.config.alphaRange = 0x64;
+    burst.config.fadeSteps = 0xC;
+    burst.config.trackSteps = 0xF;
+    burst.config.callbackIndex = 0;
+    burst.config.growthBase = 211.0f;
+    burst.config.growthRange = 150.0f;
+    burst.config.scatterRadius = 21.0f;
+    burst.config.damping = 0.698f;
+    burst.config.gravityBase = -0.44500002f;
+    burst.config.gravityRange = 0.441f;
     burst.config.position = *(Vec3f *)((u8 *)arg1 + 0x34);
-    burst.velocity = *(Vec3f *)((u8 *)arg1 + 0x4C);
+    burst.axis = *(Vec3f *)((u8 *)arg1 + 0x4C);
     burst.triangle = *(SightBurstTriangle *)(state + 0x5A);
     func_1514FBFC(&burst, *((u8 *)arg1 + 0xC), *((u8 *)arg1 + 1));
     burst.config.position = *(Vec3f *)((u8 *)arg1 + 0x40);
-    burst.velocity.x = -*(f32 *)((u8 *)arg1 + 0x4C);
-    burst.velocity.y = -*(f32 *)((u8 *)arg1 + 0x50);
-    burst.velocity.z = -*(f32 *)((u8 *)arg1 + 0x54);
+    burst.axis.x = -*(f32 *)((u8 *)arg1 + 0x4C);
+    burst.axis.y = -*(f32 *)((u8 *)arg1 + 0x50);
+    burst.axis.z = -*(f32 *)((u8 *)arg1 + 0x54);
     burst.triangle = *(SightBurstTriangle *)(state + 0x6C);
     func_1514FBFC(&burst, *((u8 *)arg1 + 0xC), *((u8 *)arg1 + 1));
     position[0] = *(f32 *)((u8 *)arg1 + 0x34);

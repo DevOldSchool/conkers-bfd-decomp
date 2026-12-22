@@ -822,7 +822,6 @@ s32 func_15107924(void *arg0, s8 *arg1) {
 void func_15143794(s16, s16, f32, void *);
 
 void func_15107A20(struct127 *arg0, s16 arg1, s16 arg2, void *arg3, void *arg4) {
-    typedef struct { f32 values[3]; } Copy3;
     f32 sp2C[3];
     f32 sp28;
     f32 sp24;
@@ -834,7 +833,7 @@ void func_15107A20(struct127 *arg0, s16 arg1, s16 arg2, void *arg3, void *arg4) 
     *(f32 *)((u8 *)arg3 + 4) += sp2C[1];
     *(f32 *)((u8 *)arg3 + 8) += sp2C[2];
     if (arg4 != 0) {
-        *(Copy3 *)arg4 = *(Copy3 *)sp2C;
+        *(Vec3f *)arg4 = *(Vec3f *)sp2C;
     }
 }
 
@@ -950,7 +949,6 @@ void func_15107F54(void *, u8, f32 *, f32 *);
 void func_15107AE0(void *, void *, void *, void *);
 
 s32 func_15107E48(u8 *arg0, s8 *arg1) {
-    typedef struct { f32 values[3]; } Copy3;
     u8 *temp_s1;
     u8 *temp_v0;
     f32 sp24[3];
@@ -964,7 +962,7 @@ s32 func_15107E48(u8 *arg0, s8 *arg1) {
         return 0;
     }
     *arg1 = 0;
-    *(Copy3 *)sp24 = *(Copy3 *)(arg0 + 0x14);
+    *(Vec3f *)sp24 = *(Vec3f *)(arg0 + 0x14);
     func_15107F54(temp_s1, *(u8 *)((u8 *)temp_v0 + 0x14), (f32 *) (temp_v0 + 8), (f32 *)(arg0 + 0x14));
     if ((sp24[0] != *(f32 *)((u8 *)arg0 + 0x14)) || (sp24[1] != *(f32 *)((u8 *)arg0 + 0x18)) || (sp24[2] != *(f32 *)((u8 *)arg0 + 0x1C))) {
         *arg1 = 1;

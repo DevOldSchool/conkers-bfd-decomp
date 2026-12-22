@@ -307,8 +307,8 @@ s32 func_1515B994(void *arg0) {
         f32 velocity;
         f32 base;
         f32 scale;
-    } Motion;
-    Motion *motion = arg0;
+    } Game188440MovingPicture;
+    Game188440MovingPicture *motion = arg0;
     f32 previous;
 
     previous = motion->velocity;

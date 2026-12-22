@@ -244,14 +244,11 @@ typedef struct LightHeader { s8 unk0; s8 unk1; s16 unk2; s8 unk4; u8 pad5; } Hea
 
 struct225 *func_15160A58(struct127 *arg0, u8 arg1, void *arg2, u8 arg3, s16 arg4, s32 arg5, s32 arg6, s32 arg7, s32 arg8, s32 arg9, s32 argA, s8 argB, s32 argC, u8 argD, u8 argE, s32 argF) {
     typedef struct {
-        f32 unk0, unk4, unk8;
-    } Vec;
-    typedef struct {
         void *unk0;
         u8 unk4;
         u8 unk5;
         u8 pad6[2];
-        Vec unk8;
+        Vec3f unk8;
         s8 unk14;
         u8 unk15;
     } Copy;
@@ -275,7 +272,7 @@ struct225 *func_15160A58(struct127 *arg0, u8 arg1, void *arg2, u8 arg3, s16 arg4
     s.tmp.unk0 = arg0;
     s.tmp.unk4 = arg0->unique_id;
     s.tmp.unk5 = arg1;
-    s.tmp.unk8 = *(Vec *) arg2;
+    s.tmp.unk8 = *(Vec3f *) arg2;
     s.h2.unk0 = 0;
     s.h2.unk4 = 0;
     s.h2.unk8 = 0;

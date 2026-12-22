@@ -94,16 +94,11 @@ void *func_151B8400(void *arg0) {
 }
 
 s32 func_151B85AC(void *arg0) {
-    typedef struct {
-        s32 x;
-        s32 y;
-        s32 z;
-    } Vec3;
     void *temp_v0;
 
     temp_v0 = *(void **)((u8 *)arg0 + 0x110);
     if (temp_v0 != 0) {
-        *(Vec3 *)((u8 *)arg0 + 0x34) = *(Vec3 *)((u8 *)temp_v0 + 0x38);
+        *(Vec3f *)((u8 *)arg0 + 0x34) = *(Vec3f *)((u8 *)temp_v0 + 0x38);
         *(f32 *)((u8 *)arg0 + 0x40) += *(f32 *)((u8 *)arg0 + 0x4C) * D_800BE9A4;
         *(f32 *)((u8 *)arg0 + 0x44) += *(f32 *)((u8 *)arg0 + 0x50) * D_800BE9A4;
         *(f32 *)((u8 *)arg0 + 0x48) += *(f32 *)((u8 *)arg0 + 0x54) * D_800BE9A4;
