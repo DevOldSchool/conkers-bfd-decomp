@@ -143,6 +143,52 @@ class LinkedAliasToolchainTests(unittest.TestCase):
                     current, raw, "func_15000000", 16, literals=True))
 
 
+@unittest.skipUnless(shutil.which("mips-linux-gnu-as") and shutil.which("mips-linux-gnu-ld"),
+                     "requires pinned MIPS binutils")
+class PrivateSectionOrderTests(unittest.TestCase):
+    """A proof link places the unit's pools; ld places its .bss after the last one."""
+
+    SYMBOL = "func_15000000"
+    # The pools of func_151E6C1C: "_128" sorts before "_30" and "_fc" by name.
+    POOLS = {".rodata.unit_30": (0x800AB960, 0x18), ".rodata.unit_fc": (0x800ABA38, 0x2C),
+             ".rodata.unit_128": (0x800ABA64, 0x2C)}
+
+    def link(self, root, pools, *, bss=0x40):
+        source = root / "candidate.s"
+        source.write_text(".text\n.set noreorder\n.globl func_15000000\n.type func_15000000,@function\n"
+                          "func_15000000:\njr $ra\nnop\nnop\nnop\n.size func_15000000,16\n"
+                          + "".join(f'.section {name},"a",@progbits\n.fill {size // 4},4,{index + 1}\n'
+                                    for index, (name, (_, size)) in enumerate(pools.items()))
+                          + f".bss\n.space {bss}\n")
+        candidate = source.with_suffix(".o")
+        subprocess.run(["mips-linux-gnu-as", "-EB", "-mabi=32", "-march=vr4300",
+                        "-o", str(candidate), str(source)], check=True, capture_output=True)
+        payload = linked_aliases.linked_span(
+            candidate, Object32(candidate.read_bytes()), self.SYMBOL, 0x15000000, 16, {}, root / "linked",
+            reference=False, section_placements={name: (address, 4) for name, (address, _) in pools.items()})
+        self.assertEqual(payload, struct.pack(">4I", 0x03E00008, 0, 0, 0))
+        return root / "linked.elf"
+
+    def test_unit_bss_follows_the_highest_pool_and_overlaps_none(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            elf = self.link(Path(temporary), self.POOLS)
+            for index, (name, (address, size)) in enumerate(self.POOLS.items()):
+                with self.subTest(name=name):
+                    self.assertEqual(linked_aliases.linked_section(elf, name),
+                                     (address, struct.pack(">I", index + 1) * (size // 4)))
+            address, content = linked_aliases.linked_section(elf, ".bss", storage=True)
+            self.assertGreaterEqual(address, 0x800ABA64 + 0x2C)
+            self.assertEqual(len(content), 0x40)
+
+    def test_overlapping_pools_still_fail_the_link(self):
+        for address in (0x800ABA60, 0x800ABA38, 0x800ABA10):
+            pools = {**self.POOLS, ".rodata.unit_128": (address, 0x2C)}
+            with (self.subTest(address=hex(address)), tempfile.TemporaryDirectory() as temporary,
+                  self.assertRaises(subprocess.CalledProcessError) as caught):
+                self.link(Path(temporary), pools, bss=0)
+            self.assertIn("overlaps section", caught.exception.stderr)
+
+
 class CompilerRuntimeNameTests(unittest.TestCase):
     def test_helper_pairs_only_with_the_function_at_its_address(self):
         self.assertTrue(linked_aliases.runtime_alias("__ll_lshift", "func_100268A4"))

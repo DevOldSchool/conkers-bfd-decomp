@@ -374,8 +374,12 @@ def linked_span(path: Path, obj: Object32, symbol: str, start: int, size: int,
     if start < origin:
         raise ValueError("alias proof has an invalid text address")
     script = output.with_suffix(".ld")
+    # ld puts the object's own orphan .bss after the last of these sections, so
+    # they are written by address: by name, a later pool can follow a lower one
+    # (.rodata.x_128 sorts before .rodata.x_30) and the orphan then overlaps it.
+    placed = sorted((section_placements or {}).items(), key=lambda item: (item[1][0], item[0]))
     private_data = "".join(f" {name} 0x{address:X} : SUBALIGN({alignment}) {{ *({name}) }}"
-                            for name, (address, alignment) in sorted((section_placements or {}).items()))
+                            for name, (address, alignment) in placed)
     # Comparison-only ABI metadata is not ROM storage. Its automatic orphan
     # placement can overlap explicitly mapped small data. No GP-relative
     # relocations are admitted by the private-data proof.
