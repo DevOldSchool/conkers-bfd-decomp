@@ -20,7 +20,6 @@
  */
 
 typedef struct struct108 struct108;
-typedef struct struct124 struct124;
 typedef struct struct127 struct127;
 typedef struct struct216 struct216;
 typedef struct struct255 struct255;
@@ -68,32 +67,6 @@ typedef struct {
     u8  pad3B[0x2];
     u8  unk3D;
 } struct102;
-
-struct struct124 {
-    struct124* unk0;
-    u8 unk4;
-    s8 unk5;
-    s8 unk6;
-    s8 unk7;
-    s32 unk8;
-    s16 unkC;
-    s16 unkE;
-    s32 unk10;
-    u8  pad14[0x3];
-    u8  unk17;
-    s16 unk18;
-    s16 unk1A;  // used
-    s16 unk1C;  // used
-    s16 unk1E;  // used
-    s16 unk20;
-    s16 unk22;  // used
-    s16 unk24;  // used
-    s16 unk26;  // used
-    union {
-        struct UBYTES4 i;
-        struct FLOAT f;
-    } data;
-};
 
 typedef struct {
     u8  pad0[0x8];
@@ -1357,5 +1330,92 @@ typedef struct SceneHeader {
     u8  unk_4A;  // index into D_8008600C, 0 for none
     u8  assetList;  // index into D_80082B20, 0 for none
 } SceneHeader;
+
+/* 0x10-byte node of the map's path network, D_800D2350[D_80087290].
+ * func_15086D48 finds a node by its id; an unused link is 0xFF. */
+typedef struct PathNode {
+    /* 0x0 */ s16 pos[3];
+    /* 0x6 */ u8 group; /* height band, see func_15085DA8 */
+    /* 0x7 */ u8 id;
+    /* 0x8 */ u8 radius;
+    /* 0x9 */ u8 links[5];
+    /* 0xE */ u8 type;
+    /* 0xF */ u8 unk_F;
+} PathNode;
+
+/* Per-model defaults, D_800D1C90[model]: bank 0x11's first relocated pointer,
+ * 0x10 bytes into its block (func_15084558 steps back to free it). */
+typedef struct ModelDescriptor {
+    /* 0x00 */ s16 unk_00; /* height of the box on matrix unk_26 */
+    /* 0x02 */ s16 unk_02;
+    /* 0x04 */ u8 linkedCount; /* models listed in D_80086CAC[linkedList], 0 for the model alone */
+    /* 0x05 */ u8 linkedList;
+    /* 0x06 */ s16 unk_06;
+    /* 0x08 */ u8 choices[2][3];
+    /* 0x0E */ u16 radius;
+    /* 0x10 */ s16 height;
+    /* 0x12 */ u8 unk_12;
+    /* 0x13 */ u8 unk_13;
+    /* 0x14 */ s16 unk_14;
+    /* 0x16 */ u8 unk_16;
+    /* 0x17 */ u8 cone;
+    /* 0x18 */ u8 minSpeed;
+    /* 0x19 */ u8 maxTurn;
+    /* 0x1A */ s16 unk_1A;
+    /* 0x1C */ s16 unk_1C;
+    /* 0x1E */ s16 unk_1E;
+    /* 0x20 */ s16 unk_20;
+    /* 0x22 */ s16 unk_22;
+    /* 0x24 */ s16 unk_24;
+    /* 0x26 */ u8 unk_26; /* matrix index */
+    /* 0x27 */ u8 unk_27; /* matrix index */
+    /* 0x28 */ u8 flags;
+    /* 0x29 */ u8 unk_29;
+    /* 0x2A */ u16 unk_2A;
+    /* 0x2C */ s8 yawMin;
+    /* 0x2D */ s8 yawMax;
+    /* 0x2E */ s8 pitchMax;
+    /* 0x2F */ s8 pitchMin;
+    /* 0x30 */ s8 unk_30; /* depth of the box on matrix unk_26 */
+    /* 0x31 */ u8 unk_31[2];
+    /* 0x33 */ s8 unk_33;
+    /* 0x34 */ s32 unk_34;
+    /* 0x38 */ u8 unk_38; /* added to linkedCount */
+    /* 0x39 */ u8 unk_39;
+    /* 0x3A */ u8 unk_3A; /* half width of the box on matrix unk_26 */
+    /* 0x3B */ u8 unk_3B;
+    /* 0x3C */ u8 unk_3C;
+    /* 0x3D */ u8 unk_3D;
+    /* 0x3E */ u16 unk_3E;
+} ModelDescriptor;
+
+/* 0xC-byte texture entry of a bank-01 model, D_800C5338[model][D_800C5628[model]].
+ * func_1503DC3C loads each textureId and stores the result in address; values
+ * below 0x10000000 have not been loaded yet. */
+typedef struct ModelTexture {
+    /* 0x0 */ u32 address;
+    /* 0x4 */ s32 textureId;
+    /* 0x8 */ u16 width;
+    /* 0xA */ u16 height;
+} ModelTexture;
+
+/* 8-byte animation route, D_800D1588[model][D_800C5A90[model]]; a route whose
+ * unk_0 is 0x3E7 ends the table (func_1503D484). A 0x10-byte header precedes
+ * the table (func_1503D660): script entries, a second pointer, animation
+ * records and the records' byte size. */
+typedef struct AnimationRoute {
+    /* 0x0 */ u16 unk_0;
+    /* 0x2 */ u16 unk_2;
+    /* 0x4 */ s32 events; /* relocated from an offset, 0 for none */
+} AnimationRoute;
+
+/* 8-byte spatial records: an origin/bounds prefix and indexed points.
+ * The final halfword is metadata, not padding: func_150611E8 reads it with
+ * lhu as a path node's speed (0 selects a default), and in the prefix record
+ * it is a radius (func_1505693C). */
+typedef struct GameSpatialPoint {
+    s16 x, y, z;
+    u16 unk_6;
+} GameSpatialPoint;
 
 #endif

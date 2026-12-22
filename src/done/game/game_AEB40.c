@@ -956,7 +956,7 @@ void func_150836CC(void *arg0, s32 arg1) {
         } while (var_s1 < (s32)temp_s2->count);
     }
 }
-extern u8 *D_800D1C90[];
+extern ModelDescriptor *D_800D1C90[187];
 s32 func_1502B020(s32, s32, ...);
 s32 func_15084D00(void *);
 
@@ -982,12 +982,12 @@ void func_150837D4(s32 arg0, s32 arg1, s32 arg2) {
         *(s16 *)(state + 0x160) = 0;
         *(f32 *)(state + 0xC8) = 0.0f;
     } else {
-        u8 *p;
+        ModelDescriptor *p;
 
-        *(f32 *)(state + 0xC8) = (f32)*(s16 *)(D_800D1C90[arg1] + 6);
+        *(f32 *)(state + 0xC8) = (f32)D_800D1C90[arg1]->unk_06;
         func_15062BDC(state, *(f32 *)(state + 0x14C), *(f32 *)(state + 0x150));
         p = D_800D1C90[arg1];
-        state[5] = p[0x12];
+        state[5] = p->unk_12;
     }
     state[6] = func_15084D00(state);
     if (D_800C5A90[state[6]] != 0) {
@@ -997,7 +997,7 @@ void func_150837D4(s32 arg0, s32 arg1, s32 arg2) {
 void *func_10003C40(s32, s32, s32, s32);
 void func_100226F0(void *, s32);
 void func_1505E650(u8 *, u16, f32, f32, f32, f32, s32);
-extern struct Game83300AnimationEntry *D_800D1588[187];
+extern AnimationRoute *D_800D1588[187];
 
 /* arg1 is a word that func_1505E650's u16 parameter narrows (0x1508398C lhu $a1,0x2E($sp)): func_15083AC8 passes it
  * unnarrowed (0x15083D60 lw $a1,0x54($sp)). arg3 is the f32 scale func_1505E650 takes. */
@@ -1019,7 +1019,7 @@ s32 func_150838EC(u8 *arg0, s32 arg1, s32 arg2, f32 arg3) {
     func_1505E650(arg0, arg1, arg3, 0.0f, 0.0f, 0.0f, arg2);
     return 0;
 }
-extern u8 *D_800D1C90[];
+extern ModelDescriptor *D_800D1C90[187];
 
 /* Semantic role: actor_apply_character_defaults (shared, not character-specific).
  * See docs/evidence/assets/naming/character_semantic_naming.md; keep the linked symbol stable.
@@ -1027,7 +1027,7 @@ extern u8 *D_800D1C90[];
 void func_150839B8(void *actor, s32 modelIndex, SpawnRecord *spawnRecord) {
     u16 spawnOverride;
     s32 value;
-    u8 *defaults;
+    ModelDescriptor *defaults;
 
     value = modelIndex;
     if (value != 0xFF) {
@@ -1036,7 +1036,7 @@ void func_150839B8(void *actor, s32 modelIndex, SpawnRecord *spawnRecord) {
             spawnOverride = spawnRecord->unk_2C;
             value = spawnOverride;
             if (spawnOverride == 0) {
-                *(u16 *)((u8 *)actor + 0x10) = *(u16 *)(defaults + 0x2A);
+                *(u16 *)((u8 *)actor + 0x10) = defaults->unk_2A;
             } else if (value == 1) {
                 *(u16 *)((u8 *)actor + 0x10) = 0;
             } else {
@@ -1048,20 +1048,20 @@ void func_150839B8(void *actor, s32 modelIndex, SpawnRecord *spawnRecord) {
         } else {
             *(u16 *)((u8 *)actor + 0x10) = 0;
         }
-        *(u8 *)((u8 *)actor + 0x13B) = defaults[0x39];
-        *(s8 *)((u8 *)actor + 0x2CB) = *(s8 *)(defaults + 0x33);
-        *(s32 *)((u8 *)actor + 0x2CC) = *(s32 *)(defaults + 0x34);
-        *(u8 *)((u8 *)actor + 5) = defaults[0x12];
-        *(u8 *)((u8 *)actor + 0x68) = defaults[0x3B];
-        *(u8 *)((u8 *)actor + 0x69) = defaults[0x3C];
-        *(s16 *)((u8 *)actor + 0x160) = *(s16 *)(defaults + 2);
-        if (defaults[4] != 0) {
-            *(u8 **)((u8 *)actor + 0x2C4) = D_80086CAC[defaults[5]];
-            *(u8 *)((u8 *)actor + 0x2C8) = defaults[4];
+        *(u8 *)((u8 *)actor + 0x13B) = defaults->unk_39;
+        *(s8 *)((u8 *)actor + 0x2CB) = defaults->unk_33;
+        *(s32 *)((u8 *)actor + 0x2CC) = defaults->unk_34;
+        *(u8 *)((u8 *)actor + 5) = defaults->unk_12;
+        *(u8 *)((u8 *)actor + 0x68) = defaults->unk_3B;
+        *(u8 *)((u8 *)actor + 0x69) = defaults->unk_3C;
+        *(s16 *)((u8 *)actor + 0x160) = defaults->unk_02;
+        if (defaults->linkedCount != 0) {
+            *(u8 **)((u8 *)actor + 0x2C4) = D_80086CAC[defaults->linkedList];
+            *(u8 *)((u8 *)actor + 0x2C8) = defaults->linkedCount;
         }
         *(u8 *)((u8 *)actor + 0x2C9) =
-            defaults[0x38] + *(u8 *)((u8 *)actor + 0x2C8);
-        if (defaults[0x29] != 0) {
+            defaults->unk_38 + *(u8 *)((u8 *)actor + 0x2C8);
+        if (defaults->unk_29 != 0) {
             func_15036C70(actor);
         }
     }
@@ -1071,11 +1071,6 @@ s32 func_1503D774(s32, s32);
 u8 *func_1505ED34(void);
 void func_150615DC(void *);
 void func_150837D4(s32, s32, s32);
-
-typedef struct GameAEB40ModelDefaults {
-    u8 unk_00[0xE];
-    u16 unk_0E;
-} GameAEB40ModelDefaults;
 
 s32 func_15083AC8(s32 arg0, s32 arg1, s32 arg2, s32 arg3,
     s32 arg4, s32 arg5, s32 arg6, s32 arg7, f32 arg8) {
@@ -1125,7 +1120,7 @@ s32 func_15083AC8(s32 arg0, s32 arg1, s32 arg2, s32 arg3,
     func_1503D774(arg2, 0);
     if (arg5 & 1) {
         actor->unkF8 |= 0x4000;
-        actor->unk_270 = actor->xz_scale * (f32)((GameAEB40ModelDefaults *)D_800D1C90[arg2])->unk_0E;
+        actor->unk_270 = actor->xz_scale * (f32)D_800D1C90[arg2]->radius;
     }
     mode = 0;
     if (arg5 & 2) {
@@ -1361,7 +1356,7 @@ void func_150843AC(struct127 *arg0, s32 arg1) {
 }
 s32 func_1503D660(s32, s32);
 s32 func_1503D774(s32, s32);
-extern u8 *D_800D1C90[];
+extern ModelDescriptor *D_800D1C90[187];
 
 /* Semantic role: actor_load_representation_resources.
  * Load bank-11 defaults and bank-0F routes for the spawn model's representation
@@ -1371,7 +1366,7 @@ extern u8 *D_800D1C90[];
 void func_15084488(u8 *spawnRecord, s32 arg1, s32 arg2) {
     s32 modelCount;
     s32 modelOffset;
-    u8 *defaults;
+    ModelDescriptor *defaults;
     u8 *modelEntry;
     u8 *modelIndices;
     u8 modelIndex;
@@ -1381,15 +1376,15 @@ void func_15084488(u8 *spawnRecord, s32 arg1, s32 arg2) {
         func_1503D774(modelIndex, arg2);
         defaults = D_800D1C90[modelIndex];
         modelIndices = spawnRecord + 4;
-        modelCount = defaults[4];
+        modelCount = defaults->linkedCount;
         if (modelCount == 0) {
             modelCount = 1;
         } else {
-            modelIndices = D_80086CAC[defaults[5]];
+            modelIndices = D_80086CAC[defaults->linkedList];
         }
         modelOffset = 0;
         modelEntry = modelIndices;
-        modelCount += defaults[0x38];
+        modelCount += defaults->unk_38;
         if (modelCount > 0) {
             do {
                 func_1503D774(*modelEntry, arg2);
@@ -1402,6 +1397,15 @@ void func_15084488(u8 *spawnRecord, s32 arg1, s32 arg2) {
 }
 extern void *D_800C5C08[];
 extern s32 D_800C6360[];
+
+/* The 0x10 bytes in front of a ModelDescriptor: the start of its bank-11 block.
+ * func_1507E908 and func_1507E968 read the expression pair. */
+typedef struct GameAEB40ModelHeader {
+    /* 0x0 */ ModelDescriptor *descriptor;
+    /* 0x4 */ s32 unk_4;
+    /* 0x8 */ s32 expressions;
+    /* 0xC */ s32 expressionBytes;
+} GameAEB40ModelHeader;
 
 void func_15084558(struct127 *arg0) {
     struct127 *other;
@@ -1418,8 +1422,8 @@ void func_15084558(struct127 *arg0) {
     s32 freeRoute;
     s32 freeDefaults;
     s32 duplicate;
-    struct Game83300AnimationEntry *route;
-    u8 *defaults;
+    AnimationRoute *route;
+    GameAEB40ModelHeader *defaults;
 
     model = arg0->id;
     if (model != 0xFF && D_800D19A0[model] != NULL) {
@@ -1472,9 +1476,9 @@ void func_15084558(struct127 *arg0) {
                 }
             }
             if (freeDefaults) {
-                defaults = D_800D1C90[list[i]];
+                defaults = (GameAEB40ModelHeader *)D_800D1C90[list[i]];
                 if (defaults != NULL) {
-                    defaults -= 0x10;
+                    defaults--;
                     func_100043B4((s32)defaults, 3);
                     D_800D1C90[list[i]] = NULL;
                 }
@@ -1533,7 +1537,7 @@ u8 func_150849CC(u8 *arg0, s32 *arg1) {
 }
 void func_10004074(s32);
 void func_1510D720(s32);
-extern u8 *D_800C5338[];
+extern ModelTexture *D_800C5338[187];
 extern void *D_800C5C08[];
 
 void func_15084A18(void) {
@@ -1541,7 +1545,7 @@ void func_15084A18(void) {
     s32 n;
     s32 j;
     s32 k;
-    u8 *entry;
+    ModelTexture *entry;
     struct127 *actor;
 
     for (i = 0; i < 0xBB; i++) {
@@ -1566,8 +1570,8 @@ void func_15084A18(void) {
             }
             entry = D_800C5338[i];
             for (k = 0; k < D_800C5628[i]; k++) {
-                if (*(u32 *)(entry + k * 0xC) >= 0x10000000U) {
-                    func_1510D720(*(s32 *)(entry + k * 0xC + 4));
+                if (entry[k].address >= 0x10000000U) {
+                    func_1510D720(entry[k].textureId);
                 }
             }
             func_10004074((s32)((u8 *)D_800D19A0[i] - 0x38));

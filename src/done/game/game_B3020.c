@@ -9,12 +9,12 @@
 typedef struct {
     s16 width;
     s16 height;
-    u8 data[1];
+    PathNode nodes[1];
 } GameB3020Image;
 
 GameB3020Image *func_1502B5C8(u32 *, s32, ...);
 s32 func_15085BE8(void);
-extern u8 *D_800D2350;
+extern PathNode *D_800D2350;
 
 void func_15085B70(void *arg0) {
     GameB3020Image *image;
@@ -27,7 +27,7 @@ void func_15085B70(void *arg0) {
     } else {
         D_80087290 = image->width;
         D_80087294 = image->height;
-        D_800D2350 = image->data;
+        D_800D2350 = image->nodes;
     }
     func_15085BE8();
 }
@@ -48,8 +48,8 @@ s32 func_15085BE8(void) {
         maximum[i] = -10000.0f;
     }
     for (i = 0; i < D_80087290; i++) {
-        value = *(s16 *)(D_800D2350 + i * 16 + 2);
-        slot = D_800D2350[i * 16 + 6];
+        value = D_800D2350[i].pos[1];
+        slot = D_800D2350[i].group;
         if (value < minimum[slot]) {
             minimum[slot] = value;
         }
@@ -88,20 +88,8 @@ f32 func_15086D94(f32, f32, f32, f32, f32);         /* extern */
 
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
-typedef struct GameB3020Point {
-    s16 x;
-    s16 y;
-    s16 z;
-    u8 group;
-    u8 unk_07;
-    u8 radius;
-    u8 links[5];
-    u8 room;
-    u8 padF;
-} GameB3020Point;
-
-s32 func_15085DF8(f32 x, f32 y, f32 z, s8 room, s8 group) {
-    GameB3020Point *point;
+s32 func_15085DF8(f32 x, f32 y, f32 z, s8 type, s8 group) {
+    PathNode *point;
     f32 best;
     f32 dist;
     f32 dx;
@@ -113,14 +101,14 @@ s32 func_15085DF8(f32 x, f32 y, f32 z, s8 room, s8 group) {
 
     checkSight = 0;
     best = 100000000.0f;
-    if (room == 0) {
+    if (type == 0) {
         checkSight = 1;
     }
     if (D_8008729C != 0xFF) {
-        point = (GameB3020Point *)(D_800D2350 + (D_8008729C << 4));
-        dx = point->x - x;
-        dy = point->y - y;
-        dz = point->z - z;
+        point = &D_800D2350[D_8008729C];
+        dx = point->pos[0] - x;
+        dy = point->pos[1] - y;
+        dz = point->pos[2] - z;
         if (checkSight == 0 || (checkSight != 0 && func_15086D94(x, y, z, dx, dz) < 0.0f)) {
             best = dx * dx + dy * dy + dz * dz + 10.0f;
         }
@@ -128,11 +116,11 @@ s32 func_15085DF8(f32 x, f32 y, f32 z, s8 room, s8 group) {
     }
     found = 0xFF;
     for (i = 0; i < D_80087290; i++) {
-        point = (GameB3020Point *)(D_800D2350 + (i << 4));
-        if ((group == point->group || group == -1) && (room == point->room || room == -1)) {
-            dx = point->x - x;
-            dy = point->y - y;
-            dz = point->z - z;
+        point = &D_800D2350[i];
+        if ((group == point->group || group == -1) && (type == point->type || type == -1)) {
+            dx = point->pos[0] - x;
+            dy = point->pos[1] - y;
+            dz = point->pos[2] - z;
             dist = dx * dx + dy * dy + dz * dz;
             if (dist < best && (checkSight == 0 || (checkSight != 0 && func_15086D94(x, y, z, dx, dz) < 0.0f))) {
                 best = dist;
@@ -148,8 +136,8 @@ s32 func_150A32B4(struct178 *, s32, s32, s32);
 s32 func_15086364(s32, s8, s8, u8 *, u8 *);
 
 s32 func_15086098(f32 x, f32 y, f32 z, s8 targetCount, s8 avoidCount, u8 *targets, u8 *avoid) {
-    GameB3020Point *point;
-    GameB3020Point *other;
+    PathNode *point;
+    PathNode *other;
     s32 node;
     s32 result;
     struct178 *target;
@@ -175,7 +163,7 @@ s32 func_15086098(f32 x, f32 y, f32 z, s8 targetCount, s8 avoidCount, u8 *target
         if (target != NULL && func_150A32B4(target, x, y, z) != 0) {
             result = func_15086364(node, targetCount, avoidCount, targets, avoid);
         } else {
-            point = (GameB3020Point *)(D_800D2350 + (node << 4));
+            point = &D_800D2350[node];
             radius = point->radius * 2.0f;
             if (100000000.0f < radius * radius) {
                 result = func_15086364(node, targetCount, avoidCount, targets, avoid);
@@ -186,18 +174,19 @@ s32 func_15086098(f32 x, f32 y, f32 z, s8 targetCount, s8 avoidCount, u8 *target
                 do {
                     link = point->links[i];
                     if (link != 0xFF) {
-                        other = &((GameB3020Point *)D_800D2350)[link];
-                        dx = other->x - point->x;
-                        dz = other->z - point->z;
+                        other = D_800D2350;
+                        other += link;
+                        dx = other->pos[0] - point->pos[0];
+                        dz = other->pos[2] - point->pos[2];
                         inv = 1.0f / sqrtf(dx * dx + dz * dz);
                         dx *= inv;
                         dz *= inv;
-                        planeD = -(point->x * dx + point->z * dz);
+                        planeD = -(point->pos[2] * dz + point->pos[0] * dx);
                         d = x * dx + z * dz + planeD;
                         if (d > 0.0f) {
                             // RULE-EXCEPTION: reuse, dx/dz become the offset from the link line in the same registers (0x150862B8 sub.s $fv1,$fs4,$ft0; 0x150862C4 sub.s $fa0,$fs5,$ft2); separate locals score 1472
-                            dx = x - (point->x + dx * d);
-                            dz = z - (point->z + dz * d);
+                            dx = x - (point->pos[0] + dx * d);
+                            dz = z - (point->pos[2] + dz * d);
                             dist = dx * dx + dz * dz;
                             if (dist < bestDist) {
                                 best = link;
@@ -224,8 +213,8 @@ s32 func_15086098(f32 x, f32 y, f32 z, s8 targetCount, s8 avoidCount, u8 *target
 f32 func_15086BD0(s32, s32);
 
 s32 func_15086364(s32 start, s8 targetCount, s8 avoidCount, u8 *targets, u8 *avoid) {
-    GameB3020Point *point;
-    GameB3020Point *other;
+    PathNode *point;
+    PathNode *other;
     f32 dx;
     f32 dy;
     f32 dz;
@@ -273,7 +262,7 @@ s32 func_15086364(s32 start, s8 targetCount, s8 avoidCount, u8 *targets, u8 *avo
     for (i = 0; i < D_80087290; i++) {
         dist[i] = 1000000;
     }
-    point = (GameB3020Point *)(D_800D2350 + start * 16);
+    point = &D_800D2350[start];
     for (i = 0; i < 5; i++) {
         if (point->links[i] != 0xFF) {
             penalty = 0;
@@ -283,13 +272,13 @@ s32 func_15086364(s32 start, s8 targetCount, s8 avoidCount, u8 *targets, u8 *avo
                 }
                 penalty = 5000;
             }
-            other = (GameB3020Point *)D_800D2350 + point->links[i];
+            other = D_800D2350 + point->links[i];
             open[count] = point->links[i];
             prev[point->links[i]] = start;
             count++;
-            dx = point->x - other->x;
-            dy = point->y - other->y;
-            dz = point->z - other->z;
+            dx = point->pos[0] - other->pos[0];
+            dy = point->pos[1] - other->pos[1];
+            dz = point->pos[2] - other->pos[2];
             dist[point->links[i]] = (s16)sqrtf(dx * dx + dy * dy + dz * dz) + penalty;
         }
     }
@@ -327,7 +316,7 @@ s32 func_15086364(s32 start, s8 targetCount, s8 avoidCount, u8 *targets, u8 *avo
             } else {
                 curDist = dist[i];
                 cur = i;
-                point = (GameB3020Point *)(D_800D2350 + cur * 16);
+                point = &D_800D2350[cur];
                 for (i = 0, bestIndex = 0; i < 5; i++) {
                     link = point->links[i];
                     if (link != 0xFF && link != start) {
@@ -337,10 +326,10 @@ s32 func_15086364(s32 start, s8 targetCount, s8 avoidCount, u8 *targets, u8 *avo
                                 penalty = 5000;
                             }
                         }
-                        other = (GameB3020Point *)(D_800D2350 + link * 16);
-                        dx = point->x - other->x;
-                        dy = point->y - other->y;
-                        dz = point->z - other->z;
+                        other = &D_800D2350[link];
+                        dx = point->pos[0] - other->pos[0];
+                        dy = point->pos[1] - other->pos[1];
+                        dz = point->pos[2] - other->pos[2];
                         newDist = (s32)sqrtf(dx * dx + dy * dy + dz * dz) + curDist + penalty;
                         if (newDist < dist[link]) {
                             slot = 0xFF;

@@ -1,5 +1,6 @@
 #include "types.h"
 #include "game_functions.h"
+#include "game_path.h"
 #include "globals.h"
 
 /*
@@ -510,13 +511,7 @@ void func_10010630(u16, void *, u32, s32, s32);
 s32 func_10011EB8(s32, u16 *, s32);
 s32 func_1001147C(u16);
 s32 func_1510F8CC(s32);
-extern u8 *D_800D1C90[];
-
-typedef struct Game981E0SoundDef {
-    u8 unk_0[4];
-    u8 unk_4;
-    u8 unk_5;
-} Game981E0SoundDef;
+extern ModelDescriptor *D_800D1C90[187];
 
 
 /* Quietest fraction of the full volume, reached at zero speed. */
@@ -531,13 +526,13 @@ void func_1506BF5C(void) {
     u32 requestedKind;
     s32 material;
     s32 kind;
-    Game981E0SoundDef *definition;
+    ModelDescriptor *definition;
 
     sound = D_800D1580 & 0x7FF;
     type = D_800D154C->id;
-    definition = (Game981E0SoundDef *)D_800D1C90[type];
+    definition = D_800D1C90[type];
     requestedKind = (u32)D_800D1580 >> 24;
-    kind = (definition->unk_4 != 0) ? *D_80086CAC[definition->unk_5] : type;
+    kind = (definition->linkedCount != 0) ? *D_80086CAC[definition->linkedList] : type;
     D_800D187C = 0;
     switch (D_800D1580 & 0xC000) {
     case 0x4000:
@@ -1100,7 +1095,6 @@ void func_1506CE6C(void) {
 s32 func_15083E0C(u8);
 void *func_1505EEF4(s32);
 void func_151A3390(u8 *, u8);
-extern s32 D_800D2104;
 
 void func_1506D2E8(void) {
     u8 *actor;
@@ -1124,9 +1118,9 @@ void func_1506D2E8(void) {
         *(u16 *)(actor + 0x7A) = heading;
         *(u16 *)(actor + 0x76) = heading;
         func_1505A184(heading, 5000.0f, offset, &x, &z, &y);
-        *(s16 *)(*(u8 **)(D_800D2104 + actor[0x13F] * 4) + 8) = (s32)(D_800D154C->x_position + x);
-        *(s16 *)(*(u8 **)(D_800D2104 + actor[0x13F] * 4) + 0xC) = (s32)(D_800D154C->z_position + z);
-        *(s16 *)(*(u8 **)(D_800D2104 + actor[0x13F] * 4) + 0xA) = (s32)(D_800D154C->y_position + y);
+        D_800D2104[actor[0x13F]][1].x = (s32)(D_800D154C->x_position + x);
+        D_800D2104[actor[0x13F]][1].z = (s32)(D_800D154C->z_position + z);
+        D_800D2104[actor[0x13F]][1].y = (s32)(D_800D154C->y_position + y);
         actor[0x65] = 0;
         *(s32 *)(actor + 0x218) = 0;
         if (D_800D1580 & 0xFF00) {
@@ -3943,11 +3937,6 @@ void func_15073F5C(void) {
 void func_15073F78(void) {
     D_800D154C->unk10B = (u8) (D_800D154C->unk10B & ~D_800D1580);
 }
-typedef struct GameSpatialPoint {
-    s16 x, y, z;
-    u16 unk_6;
-} GameSpatialPoint;
-
 typedef struct Game981E0Animation {
     u8 unk_0[0x3C];
     s32 unk_3C;
@@ -3959,7 +3948,7 @@ void func_100100E0(void *, void *, void *, void *, void *, s32);
 void func_150F16DC(void *, u8, u8, u8, s32);
 void func_1506AC8C(void *, s32, s32);
 
-#define PATH_POINTS(o) (((GameSpatialPoint **)D_800D2104)[(o)->unk13F])
+#define PATH_POINTS(o) (D_800D2104[(o)->unk13F])
 
 void func_15073FA0(void) {
     s32 state;

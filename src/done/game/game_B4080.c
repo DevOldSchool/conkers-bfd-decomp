@@ -11,7 +11,7 @@
  * All source-unit functions are implemented.
  */
 
-extern u8 *D_800D2350;
+extern PathNode *D_800D2350;
 
 typedef struct GameB4080SearchEntry {
     f32 value0;
@@ -73,19 +73,13 @@ f32 func_15086BD0(s32 arg0, s32 arg1) {
     f32 temp_fa0;
     f32 temp_fa1;
     f32 temp_fv1;
-    s16 (*base)[8];
-    u8 *temp_a2;
-    u8 *temp_v1;
 
     if ((arg0 == 0xFF) || (arg1 == 0xFF)) {
         return 0.0f;
     }
-    base = (s16 (*)[8])D_800D2350;
-    temp_v1 = (u8 *)base[arg0];
-    temp_a2 = (u8 *)base[arg1];
-    temp_fv1 = (f32) (*(s16 *)((u8 *)temp_v1 + 0) - *(s16 *)((u8 *)temp_a2 + 0));
-    temp_fa0 = (f32) (*(s16 *)((u8 *)temp_v1 + 2) - *(s16 *)((u8 *)temp_a2 + 2));
-    temp_fa1 = (f32) (*(s16 *)((u8 *)temp_v1 + 4) - *(s16 *)((u8 *)temp_a2 + 4));
+    temp_fv1 = (f32) (D_800D2350[arg0].pos[0] - D_800D2350[arg1].pos[0]);
+    temp_fa0 = (f32) (D_800D2350[arg0].pos[1] - D_800D2350[arg1].pos[1]);
+    temp_fa1 = (f32) (D_800D2350[arg0].pos[2] - D_800D2350[arg1].pos[2]);
     return sqrtf((temp_fv1 * temp_fv1) + (temp_fa0 * temp_fa0) + (temp_fa1 * temp_fa1));
 }
 void func_15086C68(void) {
@@ -96,26 +90,19 @@ struct178 *func_150A3194(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
 // Returns func_150A3194's result: v0 stays live after the jal at 0x15086CA4 and
 // func_15086098 tests it at 0x1508611C and passes it on at 0x15086120.
 struct178 *func_15086C70(s32 arg0) {
-    s32 offset;
-    s32 temp_v1;
-    u8 *temp_v0;
+    s32 z;
 
-    offset = arg0 * 0x10;
-    temp_v0 = D_800D2350 + offset;
-    temp_v1 = *(s16 *)((u8 *)temp_v0 + 4);
-    return func_150A3194(3, 0xB, *(s16 *)((u8 *)temp_v0 + 0), *(s16 *)((u8 *)temp_v0 + 2), temp_v1);
+    z = D_800D2350[arg0].pos[2];
+    return func_150A3194(3, 0xB, D_800D2350[arg0].pos[0], D_800D2350[arg0].pos[1], z);
 }
 
 s32 func_15086CBC(s32 arg0, f32 *arg1, f32 *arg2, f32 *arg3) {
-    s32 temp_v1;
-
     if ((arg0 < 0) || (arg0 >= D_80087290)) {
         return 0;
     }
-    temp_v1 = arg0 * 0x10;
-    *arg1 = (f32) *(s16 *)((u8 *)D_800D2350 + temp_v1);
-    *arg2 = (f32) *(s16 *)((u8 *)D_800D2350 + temp_v1 + 2);
-    *arg3 = (f32) *(s16 *)((u8 *)D_800D2350 + temp_v1 + 4);
+    *arg1 = (f32) D_800D2350[arg0].pos[0];
+    *arg2 = (f32) D_800D2350[arg0].pos[1];
+    *arg3 = (f32) D_800D2350[arg0].pos[2];
     return 1;
 }
 
@@ -123,7 +110,7 @@ s32 func_15086D48(s32 arg0) {
     s32 i;
 
     for (i = 0; i < D_80087290; i++) {
-        if (arg0 == D_800D2350[i * 0x10 + 7]) {
+        if (arg0 == D_800D2350[i].id) {
             return i;
         }
     }
@@ -131,21 +118,13 @@ s32 func_15086D48(s32 arg0) {
 }
 u8 func_15085DA8(f32);
 
-typedef struct GameB4080PathNode {
-    /* 0x0 */ s16 pos[3];
-    /* 0x6 */ u8 unk_06[3];
-    /* 0x9 */ u8 links[5];
-    /* 0xE */ u8 type;
-    /* 0xF */ u8 unk_0F;
-} GameB4080PathNode;
-
 f32 func_15086D94(f32 x, f32 arg1, f32 z, f32 dx, f32 dz) {
     s32 group;
     s32 i;
     s32 j;
     u8 n;
-    GameB4080PathNode *node;
-    GameB4080PathNode *other;
+    PathNode *node;
+    PathNode *other;
     f32 nx;
     f32 nz;
     f32 d;
@@ -160,12 +139,11 @@ f32 func_15086D94(f32 x, f32 arg1, f32 z, f32 dx, f32 dz) {
     group = func_15085DA8(arg1);
     best = 100.0f;
     for (i = 0; i < D_80087290; i++) {
-        // RULE-EXCEPTION: shift spelling, the reference recomputes the offset from the index on every pass (0x15086E08 and 0x15087050 sll $t6,$t3,4); i * 0x10 becomes a stepped offset and scores 2000 with frame 0x98
-        node = (GameB4080PathNode *)(D_800D2350 + (i << 4));
+        node = &D_800D2350[i];
         if (node->type != 1) {
             continue;
         }
-        if (group != node->unk_06[0]) {
+        if (group != node->group) {
             continue;
         }
         for (j = 0; j < 5; j++) {
@@ -173,7 +151,7 @@ f32 func_15086D94(f32 x, f32 arg1, f32 z, f32 dx, f32 dz) {
             if (n == 0xFF || i >= n) {
                 continue;
             }
-            other = (GameB4080PathNode *)(D_800D2350 + n * 0x10);
+            other = &D_800D2350[n];
             if (other->type != 1) {
                 continue;
             }
@@ -219,47 +197,40 @@ void func_15088824(void *);
 s32 func_10003C40(s32, s32, s32, s32);
 
 void func_150870D0(s32 arg0, s32 arg1, s32 arg2) {
-    u8 *base;
-    u8 *cursor;
-    u8 *candidate;
+    PathNode *current;
+    PathNode *candidate;
     u8 *object;
     s32 priority;
+    s32 index;
     u8 start;
     u8 chosen;
     u8 forward;
     u8 backward;
     u8 path[3];
-    s32 index;
     s32 length;
-    s32 node;
-    s32 none;
+    u8 node;
 
-    none = 255;
     D_800872A0 = NULL;
     start = func_15086D48(arg0);
     if (start == 255) {
         return;
     }
     priority = D_800D23A8 * 255;
-    base = D_800D2350;
     chosen = 255;
-    index = 0;
-    cursor = base + start * 16;
+    current = &D_800D2350[start];
     priority &= 255;
-    do {
-        node = cursor[9];
-        index++;
-        if (none != node) {
-            candidate = base + node * 16;
-            if (candidate[14] == 0 &&
-                ((D_800D23A8 == 0 && candidate[15] >= priority) ||
-                 (D_800D23A8 != 0 && priority >= candidate[15]))) {
-                priority = candidate[15] & 255;
+    for (index = 0; index < 5; index++) {
+        node = current->links[index];
+        if (node != 255) {
+            candidate = &D_800D2350[node];
+            if (candidate->type == 0 &&
+                ((D_800D23A8 == 0 && candidate->unk_F >= priority) ||
+                 (D_800D23A8 != 0 && priority >= candidate->unk_F))) {
+                priority = candidate->unk_F & 255;
                 chosen = node;
             }
         }
-        cursor++;
-    } while (index != 5);
+    }
     if (chosen != 255) {
         forward = func_150888A8(start, chosen, 0);
         backward = func_150888A8(chosen, start, 0);
@@ -923,8 +894,8 @@ u8 func_150888A8(u8 arg0, u8 arg1, s8 arg2) {
     u8 alternate;
     s32 wanted;
     s32 i;
-    GameB4080PathNode *node;
-    GameB4080PathNode *other;
+    PathNode *node;
+    PathNode *other;
 
     best = 0xFF;
     alternate = 0xFF;
@@ -933,13 +904,13 @@ u8 func_150888A8(u8 arg0, u8 arg1, s8 arg2) {
     } else {
         wanted = 2;
     }
-    node = (GameB4080PathNode *)(D_800D2350 + arg1 * 0x10);
+    node = &D_800D2350[arg1];
     for (i = 0; i < 5; i++) {
         if (node->links[i] != 0xFF && node->links[i] != arg0) {
-            other = &((GameB4080PathNode *)D_800D2350)[node->links[i]];
+            other = &D_800D2350[node->links[i]];
             if (other->type == 0) {
-                if (wanted != other->unk_0F) {
-                    if (best == 0xFF || other->unk_0F != 0) {
+                if (wanted != other->unk_F) {
+                    if (best == 0xFF || other->unk_F != 0) {
                         best = node->links[i];
                     }
                 } else {
@@ -1004,23 +975,23 @@ s32 func_15088A08(void *arg0, f32 arg1) {
         entry->followingNode = func_150888A8(entry->node, entry->nextNode, entry->group);
         changed = 1;
         if (D_800D23A8 == 0) {
-            kind = ((u8 (*)[0x10])D_800D2350)[entry->node][0xF];
+            kind = D_800D2350[entry->node].unk_F;
             if (kind == 5) {
                 D_800D2390 = 1;
-                kind = ((u8 (*)[0x10])D_800D2350)[entry->node][0xF];
+                kind = D_800D2350[entry->node].unk_F;
             }
             if (kind == 6) {
                 D_800D2390 = 2;
             }
         } else {
-            alternateKind = ((u8 (*)[0x10])D_800D2350)[entry->node][0xF];
+            alternateKind = D_800D2350[entry->node].unk_F;
             if (alternateKind == 7) {
                 D_800D2390 = 1;
-                alternateKind = ((u8 (*)[0x10])D_800D2350)[entry->node][0xF];
+                alternateKind = D_800D2350[entry->node].unk_F;
             }
             if (alternateKind == 8) {
                 D_800D2390 = 2;
-                alternateKind = ((u8 (*)[0x10])D_800D2350)[entry->node][0xF];
+                alternateKind = D_800D2350[entry->node].unk_F;
             }
             if (alternateKind == 9) {
                 D_800D2390 = 3;
@@ -1092,12 +1063,10 @@ void func_15088D58(struct127 *arg0) {
     s32 rotation;
     s32 index;
     s32 i;
-    s32 link;
+    u8 link;
     s32 again;
-    u8 *target;
-    u8 *cursor;
-    int tmp1;
-    tmp1 = 0xFF;
+    PathNode *target;
+    PathNode *node;
 
     index = func_1508855C((s32)arg0);
     if (index >= 0) {
@@ -1107,19 +1076,16 @@ void func_15088D58(struct127 *arg0) {
         entry->phase8 = 0.5f;
         do {
             again = 0;
-            i = 0;
-            cursor = D_800D2350 + entry->nodes2B[1] * 0x10;
-            do {
-                link = cursor[9];
-                i++;
-                if (tmp1 != link) {
-                    target = D_800D2350 + link * 0x10;
-                    if (target[0xE] == 4) {
-                        again = target[0xF];
+            node = &D_800D2350[entry->nodes2B[1]];
+            for (i = 0; i < 5; i++) {
+                link = node->links[i];
+                if (link != 0xFF) {
+                    target = &D_800D2350[link];
+                    if (target->type == 4) {
+                        again = target->unk_F;
                     }
                 }
-                cursor++;
-            } while (i != 5);
+            }
             if (again != 0) {
                 func_15088A08(entry, 1.0f);
             }
@@ -1143,16 +1109,16 @@ void func_15088F30(GameB4080SearchEntry *entry, f32 *arg1, f32 *arg2, f32 *arg3)
     f32 z_delta;
     s32 j;
     s32 i;
-    GameB4080PathNode *node;
-    GameB4080PathNode *target;
+    PathNode *node;
+    PathNode *target;
 
     for (i = 0; i != 4; i++) {
         if (entry->nodes2B[i] != 0xFF) {
-            node = &((GameB4080PathNode *)D_800D2350)[entry->nodes2B[i]];
+            node = &D_800D2350[entry->nodes2B[i]];
             target = node;
             for (j = 0; j < 5; j++) {
-                if ((node->links[j] != 0xFF) && (((GameB4080PathNode *)D_800D2350)[node->links[j]].type == 4)) {
-                    target = &((GameB4080PathNode *)D_800D2350)[node->links[j]];
+                if ((node->links[j] != 0xFF) && (D_800D2350[node->links[j]].type == 4)) {
+                    target = &D_800D2350[node->links[j]];
                     j = 5;
                 }
             }
@@ -1169,8 +1135,8 @@ void func_15088F30(GameB4080SearchEntry *entry, f32 *arg1, f32 *arg2, f32 *arg3)
     }
 }
 u8 func_1508907C(u8 arg0, u8 arg1, u8 arg2, u8 arg3) {
-    GameB4080PathNode *entry;
-    GameB4080PathNode *neighbor;
+    PathNode *entry;
+    PathNode *neighbor;
     u8 fallback;
     s32 i;
 
@@ -1178,13 +1144,12 @@ u8 func_1508907C(u8 arg0, u8 arg1, u8 arg2, u8 arg3) {
     if (arg0 >= D_80087290) {
         return 0xFF;
     }
-    // RULE-EXCEPTION: operand order, index first as in the reference 0x150890E4 addu $v0,$t7,$t0 (shifted index + base); (GameB4080PathNode *)D_800D2350 + arg0 scores 10 (addu $v0,$t0,$t7)
-    entry = arg0 + (GameB4080PathNode *)D_800D2350;
+    entry = &D_800D2350[arg0];
     for (i = 0; i < 5; i++) {
         if (entry->links[i] != 0xFF && entry->links[i] != arg2) {
-            neighbor = &((GameB4080PathNode *)D_800D2350)[entry->links[i]];
+            neighbor = &D_800D2350[entry->links[i]];
             if (neighbor->type == arg1 || arg1 == 0xFF) {
-                if (neighbor->unk_0F == arg3) {
+                if (neighbor->unk_F == arg3) {
                     return entry->links[i];
                 }
                 fallback = entry->links[i];
@@ -1236,7 +1201,7 @@ typedef struct {
 void func_150891E8(void *arg0, void *arg1) {
     s32 i;
     s32 j;
-    GameB4080PathNode *node;
+    PathNode *node;
     CameraPacket *packet;
     f32 dx;
     f32 dz;
@@ -1245,7 +1210,7 @@ void func_150891E8(void *arg0, void *arg1) {
     s32 to;
     f32 distance;
     u8 from;
-    GameB4080PathNode *nextNode;
+    PathNode *nextNode;
     u8 previous;
     u8 first;
     u8 current;
@@ -1264,16 +1229,16 @@ void func_150891E8(void *arg0, void *arg1) {
     model = (GameB4080RailModel *)((GameB4080RailActor *)arg1)->field_318;
     if (((GameB4080RailEntry *)arg0)->state == 2) {
         for (i = 0; i < D_80087290; i++) {
-            node = (GameB4080PathNode *)(D_800D2350 + i * 0x10);
-            if (node->type == 5 && node->unk_0F == 2) {
+            node = &D_800D2350[i];
+            if (node->type == 5 && node->unk_F == 2) {
                 ((GameB4080RailEntry *)arg0)->node = i;
                 ((GameB4080RailEntry *)arg0)->nextNode = i;
                 for (j = 0; j < 5; j++) {
                     if (node->links[j] != 0xFF) {
-                        nextNode = &((GameB4080PathNode *)D_800D2350)[node->links[j]];
+                        nextNode = &D_800D2350[node->links[j]];
                         // The ROM unrolls this five-link loop by four. IDO sizes the body by
                         // operation count, and `== 0` / `!= 0` here make it too large for that.
-                        if ((!D_800D23A8 && nextNode->unk_0F == 3) || (D_800D23A8 && nextNode->unk_0F != 3)) {
+                        if ((!D_800D23A8 && nextNode->unk_F == 3) || (D_800D23A8 && nextNode->unk_F != 3)) {
                             ((GameB4080RailEntry *)arg0)->nextNode = node->links[j];
                         }
                     }
@@ -1286,9 +1251,7 @@ void func_150891E8(void *arg0, void *arg1) {
         previous = ((GameB4080RailEntry *)arg0)->node;
         first = current;
         do {
-            // RULE-EXCEPTION: operand order, the ROM has the scaled index in $t6 (0x15089460) and the
-            // base in $t7 (0x1508945C); &((GameB4080PathNode *)D_800D2350)[current] swaps them.
-            node = current + (GameB4080PathNode *)D_800D2350;
+            node = &D_800D2350[current];
             next = func_1508907C(current, 0xFF, previous, team);
             previous = current;
             current = next;
@@ -1304,8 +1267,10 @@ void func_150891E8(void *arg0, void *arg1) {
         func_1512D560(((GameB4080RailActor *)arg1)->field_318, 5, NULL);
         ((GameB4080RailEntry *)arg0)->state = 3;
     }
-    node = (GameB4080PathNode *)(D_800D2350 + ((GameB4080RailEntry *)arg0)->node * 0x10);
-    nextNode = (GameB4080PathNode *)(D_800D2350 + ((GameB4080RailEntry *)arg0)->nextNode * 0x10);
+    node = &D_800D2350[((GameB4080RailEntry *)arg0)->node];
+    // RULE-EXCEPTION: value-neutral cast, (s32) keeps this index in $t1 (0x15089508 lbu) and node's in $t0 (0x15089534 lbu);
+    // without it the two registers swap
+    nextNode = &D_800D2350[(s32)((GameB4080RailEntry *)arg0)->nextNode];
     dx = ((GameB4080RailActor *)arg1)->x - nextNode->pos[0];
     dz = ((GameB4080RailActor *)arg1)->z - nextNode->pos[2];
     nextDistance = dx * dx + dz * dz;
@@ -1355,7 +1320,7 @@ void func_150896EC(void *arg0, void *arg1, s32 arg2) {
     s32 valid;
     f32 angle;
     u8 next;
-    u8 *p;
+    PathNode *p;
     CameraPacket *packet = &((GameB4080RailEntry *)arg0)->packet;
     f32 xs[4];
     f32 ys[4];
@@ -1379,8 +1344,8 @@ void func_150896EC(void *arg0, void *arg1, s32 arg2) {
     if (((GameB4080RailEntry *)arg0)->active == 0) {
         next = D_800D23A8 + 1;
         for (i = 0; i < D_80087290; i++) {
-            p = D_800D2350 + i * 0x10;
-            if (p[0xE] == 6 && next == p[0xF]) {
+            p = &D_800D2350[i];
+            if (p->type == 6 && p->unk_F == next) {
                 ((GameB4080RailEntry *)arg0)->nodes[0] = i;
                 i = D_80087290;
             }
@@ -2052,14 +2017,14 @@ typedef struct GameB4080FloodState {
 } GameB4080FloodState;
 
 void func_1508B2A8(u8 arg0, GameB4080FloodState *state) {
-    GameB4080PathNode *node;
+    PathNode *node;
     s32 i;
     u8 link;
     f32 dx;
     f32 dz;
 
     state->visited[arg0 >> 3] |= 1 << (arg0 & 3);
-    node = (GameB4080PathNode *)(D_800D2350 + arg0 * 0x10);
+    node = &D_800D2350[arg0];
     dx = (f32)node->pos[0] - state->x;
     dz = (f32)node->pos[2] - state->z;
     // RULE-EXCEPTION: reused local dz, the reference sums into dz's register (1508B34C add.s $fv1, $ft0, $ft1)
@@ -2081,7 +2046,7 @@ void func_1508B2A8(u8 arg0, GameB4080FloodState *state) {
         }
     }
 }
-s32 func_15085DF8(f32 x, f32 y, f32 z, s8 room, s8 group);
+s32 func_15085DF8(f32 x, f32 y, f32 z, s8 type, s8 group);
 void func_100226F0(void *, s32);
 
 void func_1508B3F8(void) {
@@ -2093,7 +2058,7 @@ void func_1508B3F8(void) {
     s32 group;
     s32 node;
     s32 *nodes;
-    GameB4080PathNode *point;
+    PathNode *point;
     struct127 *actor;
     f32 best;
     f32 x;
@@ -2142,7 +2107,7 @@ void func_1508B3F8(void) {
                         }
                     }
                     for (j = 0; j < search.count; j++) {
-                        point = &((GameB4080PathNode *)D_800D2350)[search.nodes[j]];
+                        point = &D_800D2350[search.nodes[j]];
                         // RULE-EXCEPTION: reuse, dx/dz also hold the node deltas; separate nx/nz locals grow the frame to 0x148 (0x1508B3F8 addiu sp,sp,-320 becomes -328, score 489)
                         dx = point->pos[0] - actor->x_position;
                         dz = point->pos[2] - actor->z_position;
@@ -2154,12 +2119,11 @@ void func_1508B3F8(void) {
                         }
                     }
                     if (closest != 0xFF) {
-                        // RULE-EXCEPTION: value-neutral cast, (u32)closest keeps the index in $v1 (0x1508B89C sll v1,s4,0x2); without it, (s32) or << 4 the index moves to $a0 (score 30)
-                        point = (GameB4080PathNode *)(D_800D2350 + (u32)closest * 0x10);
+                        point = &D_800D2350[closest];
                         if (nodes[actorIndex] != -2) {
                             D_800D23B0->unk_5C[actorIndex] = 1;
                         }
-                        nodes[actorIndex] = point->unk_06[1];
+                        nodes[actorIndex] = point->id;
                     }
                 }
             }

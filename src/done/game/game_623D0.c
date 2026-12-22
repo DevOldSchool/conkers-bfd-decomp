@@ -137,7 +137,7 @@ void *func_150356C8(void) {
     return ((u8)D_800C3F00 * 0xC) - 0xC + D_800C3F08;
 }
 s32 func_150A6360(void *, void *, f32, f32, f32, f32, f32, f32);
-extern void *D_800D1C90[];
+extern ModelDescriptor *D_800D1C90[187];
 
 s32 func_15035714(s32 arg0, u8 *arg1, u8 *arg2, f32 arg3) {
     f32 temp_fa0;
@@ -146,19 +146,17 @@ s32 func_15035714(s32 arg0, u8 *arg1, u8 *arg2, f32 arg3) {
     f32 var_fv0;
     f32 var_fv1;
     GameRenderView *sp28;
-    u8 *temp_v0;
     s32 index;
     f32 delta;
 
     sp28 = D_800BE628;
     index = arg1[4];
-    temp_v0 = D_800D1C90[index];
-    var_fv0 = (f32)(u32)*(u16 *)(temp_v0 + 0xE);
+    var_fv0 = (f32)(u32)D_800D1C90[index]->radius;
     temp_ft4 = var_fv0;
     temp_ft5 = var_fv0;
     temp_ft4 *= *(f32 *)(arg1 + 0x14C);
     temp_ft5 *= *(f32 *)(arg1 + 0x150);
-    temp_fa0 = *(f32 *)(arg1 + 0x150) * (f32)*(s16 *)(temp_v0 + 0x10);
+    temp_fa0 = *(f32 *)(arg1 + 0x150) * D_800D1C90[index]->height;
     if ((arg0 == 1) || (arg0 == 0)) {
         delta = (*(f32 *)(arg1 + 0x18) + temp_fa0) - arg3;
         var_fv1 = arg3 - delta;

@@ -426,11 +426,6 @@ typedef struct Game50D80Bone {
     s16 unk_1A;
 } Game50D80Bone;
 
-typedef struct Game50D80Model {
-    u8 pad0[6];
-    s16 unk_6;
-} Game50D80Model;
-
 typedef struct Game50D80ActorRef {
     struct127 *actor;
     u8 type;
@@ -491,7 +486,7 @@ void *func_1518D1C0(void *, s16, s16, u8, u8, s32, void *);
 extern Game50D80DispatchEntry *D_800C35F0[];
 extern struct108 *D_800DBFF0;
 extern SceneHeader *D_800B0DF0;
-extern Game50D80Model *D_800D1C90[];
+extern ModelDescriptor *D_800D1C90[187];
 
 /*
  * This unit's .data section runs from 0x80084110 to 0x8008415A plus end-of-object padding to
@@ -1184,7 +1179,7 @@ s32 func_1502460C(Game50D80Record *record, s32 arg1, s32 arg2, s32 arg3, s32 arg
             D_800C3C8C = 1;
         } else if (record->value == 0x72) {
             if (actor != NULL) {
-                actor->unk_C8 = D_800D1C90[actor->id]->unk_6;
+                actor->unk_C8 = D_800D1C90[actor->id]->unk_06;
             }
         } else if (record->value == 0x78) {
             D_800C3C8D = 1;

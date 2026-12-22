@@ -19,7 +19,7 @@ s32 func_1503D774(s32, void *);
 s32 func_1503D660(s32, s32);
 void func_10004074(void *);
 void func_1503DD1C(s32);
-extern u8 *D_800C5338[];
+extern ModelTexture *D_800C5338[187];
 extern void *D_800C6360[];
 extern s32 D_800C5C08[];
 
@@ -31,7 +31,7 @@ typedef struct Game6A3D0StreamHeader {
     u32 displayListSize;
     s32 joints;
     u32 jointSize;
-    u8 *textures;
+    ModelTexture *textures;
     u32 textureSize;
     s32 normals;
     u32 normalSize;
@@ -95,7 +95,7 @@ s32 func_1503CF20(s32 arg0, s32 arg1, void *arg2, s32 arg3, s32 arg4) {
         func_1503D438((s32 *)&D_800C48F0[arg0][i], (s32)header);
         func_1503D368((s8 *)D_800C48F0[arg0][i], (s32)header);
     }
-    D_800C5628[arg0] = header->textureSize / 12;
+    D_800C5628[arg0] = header->textureSize / sizeof(ModelTexture);
     D_800C4ED0[arg0] = header->jointSize >> 4;
     if (arg3 != 0) {
         result |= func_1503DC3C(arg0);
@@ -192,21 +192,21 @@ void func_1503D45C(s32 *arg0, s32 arg1) {
  * relative to the route-record base. Store the route count by model index.
  * See docs/evidence/assets/naming/actor_representation_asset_semantics.md.
  */
-void func_1503D484(u8 *routeRecord, s32 modelIndex) {
-    u16 *routeBase;
+void func_1503D484(AnimationRoute *routeRecord, s32 modelIndex) {
+    AnimationRoute *routeBase;
 
-    routeBase = (u16 *)routeRecord;
-    if (*(u16 *)routeRecord != 0x3E7) {
+    routeBase = routeRecord;
+    if (routeRecord->unk_0 != 0x3E7) {
         do {
-            if (*(s32 *)((u8 *)routeRecord + 4) != 0) {
-                func_1503D438((s32 *)((u8 *)routeRecord + 4), (s32)routeBase);
+            if (routeRecord->events != 0) {
+                func_1503D438(&routeRecord->events, (s32)routeBase);
             }
-            routeRecord += 8;
-        } while (*(u16 *)routeRecord != 0x3E7);
+            routeRecord++;
+        } while (routeRecord->unk_0 != 0x3E7);
     }
-    D_800C5A90[modelIndex] = (s16)(((s32)((u8 *)routeRecord - (u8 *)routeBase)) >> 3);
+    D_800C5A90[modelIndex] = (s16)(routeRecord - routeBase);
 }
-extern struct Game83300AnimationEntry *D_800D1588[187];
+extern AnimationRoute *D_800D1588[187];
 
 void func_1503D510(s32 arg0) {
     s32 i;
@@ -248,7 +248,7 @@ typedef struct Game6A3D0Resource {
 
 Game6A3D0Resource *func_1502B5C8(u32 *, s32, ...);
 void func_1503D45C(s32 *, s32);
-void func_1503D484(u8 *, s32);
+void func_1503D484(AnimationRoute *, s32);
 void func_1503D510(s32);
 
 s32 func_1503D660(s32 arg0, s32 arg1) {
@@ -280,12 +280,12 @@ s32 func_1503D660(s32 arg0, s32 arg1) {
         (*slot)[2] = (u8 *)*slot + (s32)(*slot)[2];
     }
     *slot = (void **)((u8 *)*slot + 0x10);
-    func_1503D484((u8 *)*slot, arg0);
+    func_1503D484((AnimationRoute *)*slot, arg0);
     func_1503D510(arg0);
     return 0;
 }
 s32 *func_1502B6BC(u32 *, s32, s32, s32, ...);
-extern s32 D_800D1C90[];
+extern ModelDescriptor *D_800D1C90[187];
 
 /* Semantic role: model_load_bank11_defaults.
  * The first relocated descriptor pointer becomes D_800D1C90[modelIndex].
@@ -293,17 +293,17 @@ extern s32 D_800D1C90[];
  */
 s32 func_1503D774(s32 arg0, void *arg1) {
     u32 sp2C;
-    s32 *v;
+    ModelDescriptor **v;
 
-    if (D_800D1C90[arg0] != 0) {
+    if (D_800D1C90[arg0] != NULL) {
         return 0;
     }
-    v = func_1502B6BC(&sp2C, 2, 0, 2, 0x11, arg0);
-    if (v == 0) {
-        D_800D1C90[arg0] = 0;
+    v = (ModelDescriptor **)func_1502B6BC(&sp2C, 2, 0, 2, 0x11, arg0);
+    if (v == NULL) {
+        D_800D1C90[arg0] = NULL;
         return 2;
     } else {
-        D_800D1C90[arg0] = (s32)v;
+        D_800D1C90[arg0] = (ModelDescriptor *)v;
         D_800D1C90[arg0] = *v;
     }
     return 0;
@@ -398,7 +398,7 @@ s32 func_1503DC3C(s32);
 s32 func_15084044(void *, s32);
 void func_1510CE60(s32, s32, s32, s32, void *);
 extern s32 D_800C5C08[];
-extern u8 *D_800C5338[];
+extern ModelTexture *D_800C5338[187];
 
 s32 func_1503DA9C(u8 *arg0, s32 arg1, s32 arg2, s32 arg3) {
     u8 *node;
@@ -414,7 +414,7 @@ s32 func_1503DA9C(u8 *arg0, s32 arg1, s32 arg2, s32 arg3) {
         if (((node != 0 && (*(s32 *)(node + 0x18) & 0x4000)) || (arg0[0xAC] & 1)) && D_800C5C08[arg1] == 0) {
             func_150028BC(arg1);
         }
-        if (arg3 != 0 && D_800C5628[arg1] != 0 && *(u32 *)D_800C5338[arg1] < 0x10000000U) {
+        if (arg3 != 0 && D_800C5628[arg1] != 0 && D_800C5338[arg1]->address < 0x10000000U) {
             result = func_1503DC3C(arg1);
             for (i = 0; i < D_800C4778[arg1]; i++) {
                 dl = D_800C4488[arg1][i];
@@ -429,22 +429,16 @@ s32 func_1503DA9C(u8 *arg0, s32 arg1, s32 arg2, s32 arg3) {
 }
 extern s32 func_1510D0EC(s32, s32 *, s32, s32);
 extern void func_1510D7AC(s32 arg0);
-extern u8 *D_800C5338[];
+extern ModelTexture *D_800C5338[187];
 
 /* Semantic role: model_load_descriptor_flat_textures.
  * Twelve-byte descriptors supply flat IDs at +4 and receive loaded bases at +0.
  * See docs/evidence/assets/naming/actor_representation_asset_semantics.md.
  */
-typedef struct Game6A3D0Entry {
-    s32 value;
-    s32 key;
-    s32 extra;
-} Game6A3D0Entry;
-
 s32 func_1503DC3C(s32 arg0) {
-    Game6A3D0Entry *entry;
+    ModelTexture *entry;
     u16 *count;
-    u8 **table;
+    ModelTexture **table;
     s32 flags;
     s32 i;
 
@@ -453,11 +447,11 @@ s32 func_1503DC3C(s32 arg0) {
     i = 0;
     if (*count > 0) {
         table = &D_800C5338[arg0];
-        entry = (Game6A3D0Entry *)*table;
+        entry = *table;
         do {
-            ((Game6A3D0Entry *)*table)[i].value = func_1510D0EC(entry->key, 0, 0x3E, 1);
-            entry = &((Game6A3D0Entry *)*table)[i];
-            if (entry->value == (s32)0x80000000) {
+            (*table)[i].address = func_1510D0EC(entry->textureId, 0, 0x3E, 1);
+            entry = &(*table)[i];
+            if (entry->address == (s32)0x80000000) {
                 flags |= 0x10;
             }
             i++;
@@ -468,15 +462,15 @@ s32 func_1503DC3C(s32 arg0) {
 }
 
 void func_1503DD1C(s32 arg0) {
-    Game6A3D0Entry *entry;
+    ModelTexture *entry;
     s32 key;
     s32 i;
 
     for (i = 0; i < D_800C5628[arg0]; i++) {
-        entry = &((Game6A3D0Entry *)D_800C5338[arg0])[i];
-        if (entry->value != (s32)0x80000000) {
-            if (entry->key != entry->value) {
-                key = entry->key;
+        entry = &D_800C5338[arg0][i];
+        if (entry->address != (s32)0x80000000) {
+            if (entry->textureId != entry->address) {
+                key = entry->textureId;
                 func_1510D7AC(key);
             }
         }

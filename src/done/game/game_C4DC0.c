@@ -1065,12 +1065,6 @@ s32 func_15097A8C(s32 arg0, s32 arg1, s32 *arg2) {
     return 1;
 }
 
-typedef struct GameC4DC0Node {
-    /* 0x0 */ u8 unk_0[0x7];
-    /* 0x7 */ u8 unk_7;
-    /* 0x8 */ u8 unk_8[0x8];
-} GameC4DC0Node;
-
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
 void func_1505A184(u16, f32, f32, f32 *, f32 *, f32 *);
@@ -1086,7 +1080,7 @@ s32 func_150AC9C0(f32, f32, f32, f32, f32, f32, void *, s16 *, f32 *, f32 *, f32
 f32 func_15144BC8(f32);
 s8 func_151E564C(void);
 s32 func_151E565C(void);
-extern GameC4DC0Node *D_800D2350;
+extern PathNode *D_800D2350;
 
 s32 func_15099C14(s32 arg0, s32 arg1, s32 *arg2) {
     struct127 *obj;
@@ -1318,12 +1312,12 @@ s32 func_15099C14(s32 arg0, s32 arg1, s32 *arg2) {
             if (obj->unk20F == 0xFF) {
                 return 0xFF;
             }
-            return D_800D2350[obj->unk20F].unk_7;
+            return D_800D2350[obj->unk20F].id;
         }
         if (obj->unk211 == 0xFF) {
             return 0xFF;
         }
-        return D_800D2350[obj->unk211].unk_7;
+        return D_800D2350[obj->unk211].id;
     case 0xC8: {
         f32 x;
         f32 y;
@@ -1364,13 +1358,13 @@ s32 func_15099C14(s32 arg0, s32 arg1, s32 *arg2) {
         u8 none = 0xFF;
 
         if (obj->unk20F != 0xFF) {
-            return D_800D2350[obj->unk20F].unk_7;
+            return D_800D2350[obj->unk20F].id;
         }
         D_8008729C = obj->unk212[1];
         result = func_15086098(obj->x_position, obj->y_position, obj->z_position, 0, 0, &none, &none);
         obj->unk212[1] = result;
         if (result != 0xFF) {
-            return D_800D2350[result].unk_7;
+            return D_800D2350[result].id;
         }
         return 0xFF;
     }
@@ -1441,7 +1435,7 @@ s32 func_15099C14(s32 arg0, s32 arg1, s32 *arg2) {
                 func_15086364(node, count, extra, list, &extra);
             }
             if (D_80087298 != 0xFF) {
-                n = D_800D2350[D_80087298].unk_7;
+                n = D_800D2350[D_80087298].id;
             }
         }
         return n;

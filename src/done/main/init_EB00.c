@@ -1084,12 +1084,8 @@ s32 func_80010F88(s32 arg0, u16 arg1, s16 arg2, u8 arg3, s32 arg4,
     return func_80010E78(0, arg0, arg1, arg2, arg3, arg4,
                         (s16)arg5, (s16)arg6, (s16)arg7, (s16)arg8, (s16)arg9);
 }
-typedef struct {
-    u8 pad0[0xE];
-    u16 fieldE;
-} SoundOwnerScale;
 
-extern SoundOwnerScale *D_800D1C90[];
+extern ModelDescriptor *D_800D1C90[187];
 
 s32 func_80010FFC(u16 arg0, s32 arg1, u16 arg2, s16 arg3,
                   u8 arg4, SoundOwnerState *owner) {
@@ -1104,7 +1100,7 @@ s32 func_80010FFC(u16 arg0, s32 arg1, u16 arg2, s16 arg3,
     } else {
         arg2 = (u16)((arg2 + arg2 + arg2) >> 2);
         if (owner->field4 != 0xFF) {
-            scale = (f32)(u32)D_800D1C90[owner->field4]->fieldE * owner->field14C;
+            scale = (f32)(u32)D_800D1C90[owner->field4]->radius * owner->field14C;
         } else {
             scale = 0.0f;
         }

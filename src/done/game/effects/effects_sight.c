@@ -590,7 +590,7 @@ s32 func_151C87AC(void *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, 
     }
     return 0;
 }
-extern u8 *D_800D1C90[];
+extern ModelDescriptor *D_800D1C90[187];
 void func_1507C3E0(void *, s16 *, s16 *, s16 *);
 s32 func_15145128(f32 *, f32 *, f32 *, f32 *);
 s32 func_151451F0(void *, void *, Vec3f *, f32, f32, Vec3f *, Vec3f *, f32 *, f32 *);
@@ -616,7 +616,7 @@ s32 func_151C87E0(u8 *arg0, void *arg1) {
     s16 depth;
 
     if ((arg0[4] < 0xBB) && (arg0[4] != 0xFF)) {
-        radius = *(f32 *)(arg0 + 0x14C) * (f32)*(s16 *)(D_800D1C90[arg0[4]] + 0x1A);
+        radius = *(f32 *)(arg0 + 0x14C) * (f32)D_800D1C90[arg0[4]]->unk_1A;
     } else {
         radius = 50.0f;
     }

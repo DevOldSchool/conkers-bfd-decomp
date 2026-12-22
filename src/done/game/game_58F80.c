@@ -872,18 +872,8 @@ s32 func_1502DB20(s32 arg0) {
             return D_800C4ED0[arg0];
     }
 }
-typedef struct Game58F80SkinTable {
-    u8 pad0[8];
-    u8 choices[2][3];
-    u16 unk_E;
-    s16 unk_10;
-    u8 unk_12[0x17];
-    u8 unk_29;
-    u8 unk_2A[0x14];
-    u16 unk_3E;
-} Game58F80SkinTable;
 
-extern Game58F80SkinTable *D_800D1C90[];
+extern ModelDescriptor *D_800D1C90[187];
 s32 func_1503CF20(s32, s32, void *, s32, s32);
 s32 func_150838EC(u8 *, s32, s32, f32);
 void func_15033FE0(GameCommand *, s32);
@@ -1139,7 +1129,7 @@ void func_1502E4C4(s32 arg0) {
     f32 offset;
     f32 limit;
     f32 base;
-    Game58F80SkinTable **slot;
+    ModelDescriptor **slot;
     u16 value;
     s32 failed;
     s32 dist;
@@ -1175,9 +1165,9 @@ void func_1502E4C4(s32 arg0) {
         return;
     }
     slot = &D_800D1C90[type];
-    width = (f32)(*slot)->unk_E * actor->xz_scale;
-    offset = (f32)(*slot)->unk_E * actor->y_scale;
-    limit = (f32)((*slot)->unk_10 + actor->unkCC) * actor->y_scale;
+    width = (f32)(*slot)->radius * actor->xz_scale;
+    offset = (f32)(*slot)->radius * actor->y_scale;
+    limit = (f32)((*slot)->height + actor->unkCC) * actor->y_scale;
     actor->unk_270 = width;
     range = actor->unk10;
     if (D_800C35EA[0] == 1 && D_800C3660[0] == 0) {
@@ -1448,23 +1438,17 @@ void func_1502EEF4(s32 arg0) {
     }
     func_1507E3C0(&D_800CC2D0[arg0]);
 }
-typedef struct Game58F80TileExtent {
-    u32 words[2];
-    u16 width;
-    u16 height;
-} Game58F80TileExtent;
-
 typedef struct Game58F80TileCommand {
     u32 word0;
     u32 word1;
 } Game58F80TileCommand;
 
-extern Game58F80TileExtent *D_800C5338[];
+extern ModelTexture *D_800C5338[187];
 
 u8 *func_1507E908(void *, s32);
 
 void *func_1502F01C(Game58F80Command *arg0, s32 arg1) {
-    Game58F80TileExtent *tiles;
+    ModelTexture *tiles;
     u8 selected[2];
     struct127 *actor;
     u8 *record;
@@ -1502,10 +1486,10 @@ void *func_1502F01C(Game58F80Command *arg0, s32 arg1) {
     }
     tiles = D_800C5338[actor->id];
     if (tiles) {
-        { Game58F80Command *g = arg0++; g->first = 0xDB060018; g->second = tiles[selected[0]].words[0]; }
-        { Game58F80Command *g = arg0++; g->first = 0xDB06001C; g->second = tiles[selected[1]].words[0]; }
-        { Game58F80Command *g = arg0++; g->first = 0xDB060028; g->second = tiles[actor->unk_68[0]].words[0]; }
-        { Game58F80Command *g = arg0++; g->first = 0xDB06002C; g->second = tiles[actor->unk_68[1]].words[0]; }
+        { Game58F80Command *g = arg0++; g->first = 0xDB060018; g->second = tiles[selected[0]].address; }
+        { Game58F80Command *g = arg0++; g->first = 0xDB06001C; g->second = tiles[selected[1]].address; }
+        { Game58F80Command *g = arg0++; g->first = 0xDB060028; g->second = tiles[actor->unk_68[0]].address; }
+        { Game58F80Command *g = arg0++; g->first = 0xDB06002C; g->second = tiles[actor->unk_68[1]].address; }
     }
     return arg0;
 }
@@ -1700,8 +1684,8 @@ void *func_150C3160(void *, void *);
 
 void *func_1502F9FC(Game58F80Command *dl, s32 arg1) {
     struct127 *actor;
-    Game58F80TileExtent **table;
-    Game58F80TileExtent *extent;
+    ModelTexture **table;
+    ModelTexture *extent;
     s32 kind;
     s32 tile;
     s32 i;
@@ -1739,7 +1723,7 @@ void *func_1502F9FC(Game58F80Command *dl, s32 arg1) {
     }
     return dl;
 }
-extern struct Game83300AnimationEntry *D_800D1588[187];
+extern AnimationRoute *D_800D1588[187];
 void func_150837D4(s32, s32, s32);
 void func_1505E650(void *, u16, f32, f32, f32, f32, s32);
 
@@ -1751,7 +1735,7 @@ void func_1505E650(void *, u16, f32, f32, f32, f32, s32);
  */
 void func_1502FBE8(u8 *actor) {
     s32 next;
-    void *old;
+    AnimationRoute *old;
     s32 selection;
 
     if (actor[0x1C9] == 0) {

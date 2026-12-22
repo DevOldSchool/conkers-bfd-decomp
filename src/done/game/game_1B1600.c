@@ -17,17 +17,7 @@ typedef struct Game184150Matrix {
     f32 values[16];
 } Game184150Matrix;
 
-typedef struct Game1B1600Model {
-    u8 unk_0[0xE];
-    u16 radius;
-    s16 height;
-    u8 unk_12[8];
-    s16 unk_1A;
-    s16 unk_1C;
-    s16 unk_1E;
-} Game1B1600Model;
-
-extern Game1B1600Model *D_800D1C90[];
+extern ModelDescriptor *D_800D1C90[187];
 
 s32 func_15184150(s32 arg0, f32 *arg1, f32 *arg2, f32 *arg3) {
     s32 kind;

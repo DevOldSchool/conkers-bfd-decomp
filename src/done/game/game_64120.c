@@ -1546,21 +1546,8 @@ typedef struct Game64120Motion {
     f32 z;
     f32 one;
 } Game64120Motion;
-typedef struct Game64120ModelDesc {
-    s16 height;
-    u8 unk_02[0x24];
-    u8 block;
-    s8 unk_27[5];
-    s8 yawMin;
-    s8 yawMax;
-    s8 pitchMax;
-    s8 pitchMin;
-    s8 radius;
-    u8 unk_31[9];
-    u8 width;
-} Game64120ModelDesc;
 
-extern Game64120ModelDesc *D_800D1C90[];
+extern ModelDescriptor *D_800D1C90[187];
 s32 func_1503D774(s32 arg0, void *arg1);
 void func_1507C3E0(void *, s16 *, s16 *, s16 *);
 
@@ -1593,8 +1580,8 @@ void func_1503A08C(struct127 *arg0) {
         }
         // RULE-EXCEPTION: in-place update, v takes unk1D4 and then steps by block; one expression scores 365 (register-only from 0x1503A0CC sll $t6,$v0,2; 0x1503A0F8 lw $v0,0x1D4($s0) loads unk1D4 into $t4)
         v = (Game64120Motion *)arg0->unk1D4;
-        v += D_800D1C90[arg0->id]->block;
-        len = D_800D1C90[arg0->id]->width * arg0->y_scale;
+        v += D_800D1C90[arg0->id]->unk_26;
+        len = D_800D1C90[arg0->id]->unk_3A * arg0->y_scale;
         if (len) {
             x = v->a[0];
             y = v->a[1];
@@ -1614,7 +1601,7 @@ void func_1503A08C(struct127 *arg0) {
         } else {
             ax = ay = az = 0.0f;
         }
-        k = D_800D1C90[arg0->id]->height * arg0->y_scale;
+        k = D_800D1C90[arg0->id]->unk_00 * arg0->y_scale;
         if (k) {
             // RULE-EXCEPTION: reuse, x/y/z hold each axis vector in turn; separate components for this vector grow the frame to 0x80 (addiu sp,sp,-0x70 at 0x1503A08C) and score 1235
             x = v->b[0];
@@ -1635,7 +1622,7 @@ void func_1503A08C(struct127 *arg0) {
         y = v->c[1];
         z = v->c[2];
         // RULE-EXCEPTION: reuse, k holds the radius length after the height length; a separate local grows the frame to 0x78 (addiu sp,sp,-0x70 at 0x1503A08C) and scores 261, holding it in len scores 1350 and in inv 1500
-        k = D_800D1C90[arg0->id]->radius * arg0->y_scale;
+        k = D_800D1C90[arg0->id]->unk_30 * arg0->y_scale;
         if (k) {
             m = sqrtf(x * x + y * y + z * z);
             if (m) {
@@ -1669,7 +1656,7 @@ void func_1503A08C(struct127 *arg0) {
         arg0->unk_1B4 = arg0->unk1A6 - ay + by;
         arg0->unk_1B6 = arg0->unk_1A8 - az + bz;
     } else {
-        height = (D_800D1C90[arg0->id] != NULL) ? D_800D1C90[arg0->id]->height : 0;
+        height = (D_800D1C90[arg0->id] != NULL) ? D_800D1C90[arg0->id]->unk_00 : 0;
         func_1507C3E0(arg0, &h, &u1, &u2);
         arg0->unk_1A4 = arg0->x_position;
         arg0->unk1A6 = arg0->y_position + (h * 7) / 8;
@@ -1785,7 +1772,7 @@ void func_1503A830(struct127 *record) {
     f32 yawB;
     f32 pitchA;
     f32 pitchB;
-    Game64120ModelDesc *limits;
+    ModelDescriptor *limits;
     s32 targetPitchB;
     f32 localX;
     f32 localY;

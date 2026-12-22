@@ -3738,13 +3738,6 @@ typedef struct Game20F9A0Sound {
     u16 stop;
 } Game20F9A0Sound;
 
-typedef struct Game20F9A0Node {
-    s16 pos[3];
-    u8 unk_06[3];
-    u8 links[5];
-    u8 unk_0E[2];
-} Game20F9A0Node;
-
 typedef struct Game20F9A0Lamp {
     u8 unk_00[0x6E];
     u8 visible;
@@ -3759,7 +3752,7 @@ s32 func_15086CBC(s32, f32 *, f32 *, f32 *);
 s32 func_15086D48(s32);
 extern Game20F9A0Sound D_800AB908[];
 extern Game20F9A0Sound D_800AB920[];
-extern Game20F9A0Node *D_800D2350;
+extern PathNode *D_800D2350;
 
 #define MENU_STATE ((Game20F9A0MenuState *)D_8008FDD4)
 void func_151E6C1C(s32 arg0) {
@@ -3781,8 +3774,8 @@ void func_151E6C1C(s32 arg0) {
     s8 path[16];
     u8 *stops;
     Game20F9A0Sound *sounds;
-    Game20F9A0Node *node;
-    Game20F9A0Node *cur;
+    PathNode *node;
+    PathNode *cur;
     Game20F9A0Lamp *lamp;
     s32 change;
     s32 seg;
