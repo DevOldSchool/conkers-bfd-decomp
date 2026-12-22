@@ -20,6 +20,7 @@ Start with [naming confidence](model_name_confidence_review.md). Source identity
 - [Shared effect, resource and timer roles](model_resource_role_names.md)
 - [Placed-object helper semantics](placed_object_helper_semantics.md)
 - [Bank-03 and bank-04 prop descriptions](prop_model_semantics.md)
+- [Members of shared structures](shared_structure_member_names.md)
 - [Text-entry key model roles](text_entry_model_role_names.md)
 - [Gallery character-name review](us_gallery_character_names.md)
 - [Gallery weapon identification](us_gallery_weapon_names.md)
