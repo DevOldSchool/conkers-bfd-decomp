@@ -8,7 +8,7 @@
     {"symbol": "D_800D2F60", "address": "0x800D2F60", "size": 80, "units": ["game_C8950"]},
     {"symbol": "D_800D3010", "address": "0x800D3010", "size": 120, "units": ["game_CD5A0"]},
     {"symbol": "D_800D9898", "address": "0x800D9898", "size": 40, "units": ["game_E4070"]},
-    {"symbol": "D_800E0BA0", "address": "0x800E0BA0", "size": 16, "units": ["game_20F9A0"]},
-    {"symbol": "D_800E0BE0", "address": "0x800E0BE0", "size": 23, "units": ["game_20AE20", "game_20F9A0"]}
+    {"symbol": "D_800E0BA0", "address": "0x800E0BA0", "size": 16, "units": ["game_20B0D0"]},
+    {"symbol": "D_800E0BE0", "address": "0x800E0BE0", "size": 23, "units": ["game_20AE20", "game_20B0D0"]}
   ]
 }

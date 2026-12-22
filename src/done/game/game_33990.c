@@ -547,7 +547,7 @@ void func_15007778(void) {
 
 /*
  * This unit's .data section, 0x80082BB0-0x80082BC1 plus end-of-object padding to 0x80082BD0.
- * D_80082BB4 is also read by game_48FD0, and D_80082BBC and D_80082BC0 by game_20BDA0.
+ * D_80082BB4 is also read by game_48FD0, and D_80082BBC and D_80082BC0 by game_20B0D0.
  * Evidence: docs/evidence/data-layout/game_unit_data.md
  */
 extern Game33990Slot D_800BE2F2[];

@@ -1,6 +1,7 @@
-# US switch tables for game_20BDA0
+# US switch tables for game_20B0D0
 
-The unit's `.rodata` holds the `func_151E0424` constant `0.05f` at
+The unit's `.rodata` (named `game_20BDA0` before its
+[merge](../boundaries/game/families/game_raw_reconciled_empty_stub_splits.md#merged-object-at-0x1ddc200x1e84b0)) holds the `func_151E0424` constant `0.05f` at
 `0x800AB990`, followed by two consecutive ten-entry word tables at
 `0x800AB994` (`jtbl_800AB994_game`, `func_151E22BC`) and `0x800AB9BC`
 (`func_151E2404`), 84 bytes in all.
@@ -41,13 +42,16 @@ All twenty relocated words were compared with the checksum-validated US ROM
 (`lwc1` at `0x151E085C`); the compiler emits it ahead of the two tables,
 which follow in source order. The object's `.rodata` is 84 bytes of payload;
 the compiled section is 96 bytes and its zero tail is trimmed. The ROM words after the second table
-(`0x40490FD0 0x3FC90FD0` at `0x800AB9E4`) belong to the following unit.
+(`0x40490FD0 0x3FC90FD0` at `0x800AB9E4`) are constants of `func_151E3344`, a
+raw function of this unit.
 
 The mapping in `config/game/us-rodata.ld` places this section at `0x800AB990`
 as informational data with `SUBALIGN(4)` and an exact 0x54-byte payload
 assertion; `config/data/us.json` records the owner at `0x800AB990`. The
 remaining `GLOBAL_ASM` members emit no `.rodata`; their tables
-(`jtbl_800AB960`, `jtbl_800AB978`) precede the constant in ROM.
+(`jtbl_800AB960`, `jtbl_800AB978`) precede the constant in ROM, and
+the pools of `func_151E3344`, `func_151E4EE8`, `func_151E565C`, `func_151E6C1C`
+and `func_151E7DC0` follow the tables up to `0x800ABA8F`.
 Matching one of them grows the object's `.rodata`, which fails the exact size
 assertion, so the unit then needs a `scripts/split_game_rodata.py` layout as
 described in the [sub-pool record](game_rodata_literal_sub_pools.md).

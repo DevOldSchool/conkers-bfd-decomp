@@ -14641,38 +14641,6 @@
       "boundary_evidence": {
         "us": {
           "kind": "structural_analysis",
-          "reference": "docs/evidence/boundaries/game/families/game_raw_dispatch_controller_core.md",
-          "reviewed": true
-        }
-      },
-      "functions": [
-        "func_151DE8F0",
-        "func_151DF1BC",
-        "func_151DF574",
-        "func_151DFF38",
-        "func_151E0424",
-        "func_151E09DC",
-        "func_151E0B70",
-        "func_151E1214",
-        "func_151E1744",
-        "func_151E2284",
-        "func_151E22BC",
-        "func_151E2404"
-      ],
-      "integration": "mixed",
-      "regions": {
-        "us": {
-          "end": "0x1E24F0",
-          "start": "0x1DE8F0",
-          "state": "in_progress"
-        }
-      },
-      "source": "src/game/game_20BDA0.c"
-    },
-    {
-      "boundary_evidence": {
-        "us": {
-          "kind": "structural_analysis",
           "reference": "docs/evidence/boundaries/game/families/game_raw_extended_code_selected_groups.md",
           "reviewed": true
         }
@@ -14716,64 +14684,6 @@
         }
       },
       "source": "src/done/game/game_1D5FD0.c"
-    },
-    {
-      "boundary_evidence": {
-        "us": {
-          "kind": "structural_analysis",
-          "reference": "docs/evidence/boundaries/game/families/game_raw_extended_code_selected_groups.md",
-          "reviewed": true
-        }
-      },
-      "functions": [
-        "func_151E24F0",
-        "func_151E2834",
-        "func_151E30C4",
-        "func_151E327C",
-        "func_151E3344",
-        "func_151E4264",
-        "func_151E4314",
-        "func_151E43DC",
-        "func_151E4BD8",
-        "func_151E4DC4",
-        "func_151E4DD8",
-        "func_151E4E00",
-        "func_151E4E64",
-        "func_151E4EE8",
-        "func_151E5034",
-        "func_151E50C8",
-        "func_151E51EC",
-        "func_151E530C",
-        "func_151E53E8",
-        "func_151E557C",
-        "func_151E55A8",
-        "func_151E562C",
-        "func_151E564C",
-        "func_151E565C",
-        "func_151E5F64",
-        "func_151E5FAC",
-        "func_151E5FF4",
-        "func_151E6964",
-        "func_151E6BFC",
-        "func_151E6C1C",
-        "func_151E7DC0",
-        "func_151E7E9C",
-        "func_151E7EF8",
-        "func_151E7F60",
-        "func_151E81EC",
-        "func_151E8214",
-        "func_151E82B8",
-        "func_151E83E8"
-      ],
-      "integration": "mixed",
-      "regions": {
-        "us": {
-          "end": "0x1E84B0",
-          "start": "0x1E24F0",
-          "state": "in_progress"
-        }
-      },
-      "source": "src/game/game_20F9A0.c"
     },
     {
       "boundary_evidence": {
@@ -17581,12 +17491,62 @@
         "func_151DE7D4",
         "func_151DE81C",
         "func_151DE85C",
-        "func_151DE8E8"
+        "func_151DE8E8",
+        "func_151DE8F0",
+        "func_151DF1BC",
+        "func_151DF574",
+        "func_151DFF38",
+        "func_151E0424",
+        "func_151E09DC",
+        "func_151E0B70",
+        "func_151E1214",
+        "func_151E1744",
+        "func_151E2284",
+        "func_151E22BC",
+        "func_151E2404",
+        "func_151E24F0",
+        "func_151E2834",
+        "func_151E30C4",
+        "func_151E327C",
+        "func_151E3344",
+        "func_151E4264",
+        "func_151E4314",
+        "func_151E43DC",
+        "func_151E4BD8",
+        "func_151E4DC4",
+        "func_151E4DD8",
+        "func_151E4E00",
+        "func_151E4E64",
+        "func_151E4EE8",
+        "func_151E5034",
+        "func_151E50C8",
+        "func_151E51EC",
+        "func_151E530C",
+        "func_151E53E8",
+        "func_151E557C",
+        "func_151E55A8",
+        "func_151E562C",
+        "func_151E564C",
+        "func_151E565C",
+        "func_151E5F64",
+        "func_151E5FAC",
+        "func_151E5FF4",
+        "func_151E6964",
+        "func_151E6BFC",
+        "func_151E6C1C",
+        "func_151E7DC0",
+        "func_151E7E9C",
+        "func_151E7EF8",
+        "func_151E7F60",
+        "func_151E81EC",
+        "func_151E8214",
+        "func_151E82B8",
+        "func_151E83E8"
       ],
       "integration": "mixed",
       "regions": {
         "us": {
-          "end": "0x1DE8F0",
+          "end": "0x1E84B0",
           "start": "0x1DDC20",
           "state": "in_progress"
         }
