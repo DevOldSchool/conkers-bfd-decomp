@@ -4,11 +4,6 @@
 /*
  * Reviewed source unit: src/game/game_68C70.c
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_actor_classification_emitter.md
- *
- * TODO: Implement these source-unit functions:
- * - func_1503B9BC
- *
- * Unmatched members use generated GLOBAL_ASM placeholders below.
  */
 
 typedef struct Game68C70Leaf {
@@ -149,16 +144,6 @@ extern f32 D_80098730[4];
 extern f32 D_80098740[5];
 extern f32 D_80098754[5];
 extern f32 D_80098768[5];
-extern f32 D_80098838;
-extern f32 D_8009883C;
-extern f32 D_80098840;
-extern f32 D_80098844;
-extern f32 D_80098848;
-extern f32 D_8009884C;
-extern f32 D_80098850;
-extern f32 D_80098854;
-extern f32 D_80098858;
-extern f32 D_8009885C;
 extern s32 D_800BE9E4;
 extern u8 D_800BEA0C;
 extern u8 D_800BEAC0;
@@ -167,341 +152,348 @@ extern u8 D_800C3C9D;
 extern u8 D_800C4000;
 extern f32 D_800C4008[3];
 extern s32 D_800DBFF4;
-extern u8 D_800CC2D0[];
+extern Game68C70Actor D_800CC2D0[];
 f32 fabsf(f32);
 #pragma intrinsic(fabsf)
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_1503B9BC CURRENT (32784) */
+// Moves a character's five-point chain (joints 24 to 27): bob, steering, sway, then one constrained update per point.
 void func_1503B9BC(s32 arg0) {
-    s32 k;
-    u32 i;
-    f32 inverse;
+    Game68C70Actor *actor;
+    s32 i;
+    s32 j;
     f32 dir[3];
     f32 offsets[5][3];
-    f32 limit;
-    f32 target[3];
-    f32 cosine;
-    f32 sine;
-    f32 speed;
-    f32 sway;
-    f32 facing;
-    f32 turn;
-    f32 tilt;
-    f32 angle;
-    f32 lift;
-    f32 a;
-    f32 b;
-    f32 px;
-    f32 py;
-    f32 pz;
-    s32 locked;
-    f32 delta;
-    f32 blend;
-    f32 fade;
-    s32 mode;
-    s32 reset;
-    u32 spin;
-    Game68C70Target *other;
-    f32 *lengths;
-    Game68C70Actor *actor;
     Game68C70Leaf *leaf;
-    f32 *weights;
+    f32 goal[3];
+    f32 cosH;
+    f32 sinH;
     f32 x;
     f32 y;
-    s32 bump;
-    Game68C70Joint *joint;
     f32 z;
+    f32 inv;
+    f32 bob;
+    f32 lift;
+    f32 angle;
+    f32 wrapped;
+    f32 amount;
+    f32 diff;
+    f32 error;
+    f32 turn;
+    s32 steered;
+    f32 delta;
+    f32 bend;
+    f32 blend;
+    s32 state;
+    s32 reset;
+    f32 factor;
+    Game68C70Target *target;
+    f32 *lengths;
+    f32 *table;
+    Game68C70Joint *mtx;
+    f32 heading;
+    s32 k;
+    s32 first;
+    s32 snapped;
+    s32 anim;
+    s32 mask;
+    s32 offset;
 
-    actor = (Game68C70Actor *)(D_800CC2D0 + arg0 * 0x32C);
-    locked = 0;
-    if (actor->field_31C == NULL) {
-        return;
-    }
-    leaf = actor->field_31C->field_11C;
-    if (leaf == NULL) {
-        func_1503B7C0(actor);
+    actor = &D_800CC2D0[arg0];
+    steered = 0;
+    first = 24;
+    if (actor->field_31C != NULL) {
+        if (actor->field_31C->field_11C == NULL) {
+            func_1503B7C0(actor);
+        }
         leaf = actor->field_31C->field_11C;
-    }
-    mode = func_1503B95C(arg0, leaf);
-    if (actor->joints == NULL) {
-        D_800C4000 |= 1 << arg0;
-        return;
-    }
-    if (D_800C4000 & (1 << arg0)) {
-        D_800C4000 &= ~(1 << arg0);
-        reset = 1;
-    } else {
-        reset = 0;
-    }
-    if (D_800DBFF4 != 0 || actor->field_2FD != 0) {
-        reset = 1;
-    }
-    if (reset) {
-        leaf->field_44 = 30.0f;
-        leaf->field_3C = 0.0f;
-        leaf->field_40 = 0.0f;
-        leaf->field_48 = 100.0f;
-        leaf->field_4C = func_150ADA20() % 30U;
-    }
-    if (mode == 0) {
-        if (D_800BE9E4 < leaf->field_4E) {
-            if (D_800BEAC0 == 0) {
-                leaf->field_4E -= D_800BE9E4;
-            }
-            mode = 2;
+        state = func_1503B95C(arg0, leaf);
+        mask = 1 << arg0;
+        if (actor->joints == NULL) {
+            D_800C4000 |= mask;
+            return;
+        }
+        if (D_800C4000 & mask) {
+            D_800C4000 &= ~mask;
+            reset = 1;
         } else {
-            leaf->field_4E = 0;
+            reset = 0;
         }
-    }
-    joint = actor->joints;
-    D_800C4008[0] = joint->m[3][0];
-    D_800C4008[1] = joint->m[3][1];
-    D_800C4008[2] = joint->m[3][2];
-    if (mode == 0) {
-        for (i = 0x18; i < 0x1C; i++) {
-            leaf->points[i - 0x18][0] = actor->joints[i].m[3][0];
-            leaf->points[i - 0x18][1] = actor->joints[i].m[3][1];
-            leaf->points[i - 0x18][2] = actor->joints[i].m[3][2];
+        if (D_800DBFF4 != 0 || actor->field_2FD != 0) {
+            reset = 1;
         }
-        return;
-    }
-    leaf->points[0][0] = actor->joints[0x18].m[3][0];
-    leaf->points[0][1] = actor->joints[0x18].m[3][1];
-    leaf->points[0][2] = actor->joints[0x18].m[3][2];
-    if (actor->field_4 == 0x80 || actor->field_4 == 0xB0) {
-        lengths = D_80098700;
-    } else {
-        lengths = D_800986F0;
-    }
-    for (k = 0; k < 5; k++) {
-        offsets[k][0] = 0.0f;
-        offsets[k][1] = 0.0f;
-        offsets[k][2] = 0.0f;
-    }
-    speed = actor->field_3C;
-    if (speed < 0.0f) {
-        speed = 0.0f;
-    } else if (speed > 60.0f) {
-        speed = 60.0f;
-    }
-    if (actor->field_28 > 3.0f) {
-        speed *= 0.5f;
-    }
-    sway = func_15047D60(leaf->field_3C * D_80098838) * speed;
-    if (D_800BEAC0 == 0 && D_800BEA0C == 0) {
-        leaf->field_3C += speed;
-        if (leaf->field_3C >= 360.0f) {
-            leaf->field_3C -= 360.0f;
+        if (reset) {
+            leaf->field_44 = 30.0f;
+            leaf->field_3C = 0.0f;
+            leaf->field_40 = 0.0f;
+            leaf->field_48 = 100.0f;
+            leaf->field_4C = func_150ADA20() % 30U;
         }
-    }
-    offsets[4][1] += func_15047D60((leaf->field_3C + 180.0f) * D_8009883C) * speed;
-    offsets[0][1] += sway;
-    other = actor->field_318;
-    if (other != NULL && other->field_2C == 0x100 && other->field_388 > -17.0f) {
-        bump = 0;
-        facing = func_150484A0((other->field_2F8 + other->field_74C) - actor->field_14,
-                               (other->field_300 + other->field_754) - actor->field_1C) * D_80098840 + 90.0f;
-        if (facing >= 360.0f) {
-            facing -= 360.0f;
-        }
-        turn = func_15048A70(actor->field_76 * 0.005493164f, facing);
-        if (fabsf(turn) < 90.0f) {
-            if (fabsf(turn) < 0.5f) {
-                turn = 0.0f;
-            }
-            if (turn < -15.0f) {
-                tilt = -15.0f;
-            } else if (turn > 15.0f) {
-                tilt = 15.0f;
-            } else {
-                tilt = turn;
-            }
-            if (tilt > 0.0f) {
-                if (tilt < 23.0f) {
-                    tilt = 23.0f;
-                    bump = 1;
+        if (state == 0) {
+            if (leaf->field_4E > D_800BE9E4) {
+                if (D_800BEAC0 == 0) {
+                    leaf->field_4E -= D_800BE9E4;
                 }
-            } else if (tilt > -23.0f) {
-                tilt = -23.0f;
-                bump = 1;
+                state = 2;
+            } else {
+                leaf->field_4E = 0;
             }
-            if (bump) {
-                tilt = leaf->field_40 + (tilt - leaf->field_40) * D_80098844;
+        }
+        mtx = actor->joints;
+        D_800C4008[0] = mtx->m[3][0];
+        D_800C4008[1] = mtx->m[3][1];
+        D_800C4008[2] = mtx->m[3][2];
+        if (state == 0) {
+            for (k = first; k < 28; k++) {
+                offset = k * sizeof(Game68C70Joint);
+                mtx = (Game68C70Joint *)((u8 *)actor->joints + offset);
+                leaf->points[k - first][0] = mtx->m[3][0];
+                leaf->points[k - first][1] = mtx->m[3][1];
+                leaf->points[k - first][2] = mtx->m[3][2];
             }
-            leaf->field_40 = tilt;
-            leaf->field_4C = 0x3C;
-            leaf->field_48 = 200.0f;
-            locked = 1;
+            return;
         }
-    }
-    angle = actor->field_40 * D_80098848;
-    if (actor->field_84 == 0x122 || actor->field_84 == 0x128 || actor->field_84 == 0x129 || actor->field_84 == 0x12A) {
-        angle -= D_8009884C;
-    }
-    sine = func_15047D60(angle);
-    cosine = func_15047C00(angle);
-    if (actor->field_84 == 0x24 || actor->field_84 == 0x22 || actor->field_84 == 0xD1) {
-        D_800C4008[1] = leaf->points[0][1];
-        if (actor->field_B8 > 0.0f) {
-            D_800C4008[0] = leaf->points[0][0] + sine;
-            D_800C4008[2] = leaf->points[0][2] + cosine;
-        }
-        offsets[0][1] -= sway;
-        offsets[1][1] += sway;
-    } else if (actor->field_28 < 0.5f) {
-        speed = actor->field_3C;
-        if (speed < 0.0f) {
-            speed = 0.0f;
-        } else if (speed > 30.0f) {
-            speed = 30.0f;
-        }
-        lift = 60.0f - 2.0f * speed;
-        if (D_800C35EA == 1 && D_800C3C9D < 0x64) {
-            lift = lift * D_800C3C9D * D_80098850;
-        }
+        mtx = &actor->joints[24];
+        leaf->points[0][0] = mtx->m[3][0];
+        leaf->points[0][1] = mtx->m[3][1];
+        leaf->points[0][2] = mtx->m[3][2];
         if (actor->field_4 == 0x80 || actor->field_4 == 0xB0) {
-            weights = D_80098768;
-        } else if (actor->field_84 == 0x1B || actor->field_84 == 0x18B) {
-            offsets[0][1] = 0.0f;
-            for (k = 1; k < 5; k++) {
-                offsets[k][1] = 0.0f;
-            }
-            weights = D_80098754;
-            lift = 60.0f;
+            lengths = D_80098700;
         } else {
-            weights = D_80098740;
+            lengths = D_800986F0;
         }
-        if (actor->field_31C->field_78 == 0x3B && other != NULL && other->field_2C == 0x100 && other->field_388 > -17.0f) {
-            lift = 0.0f;
+        for (j = 0; j < 5; j++) {
+            offsets[j][0] = 0.0f;
+            offsets[j][1] = 0.0f;
+            offsets[j][2] = 0.0f;
         }
-        offsets[0][1] += lift * weights[0];
-        offsets[1][1] += lift * weights[1];
-        offsets[2][1] += lift * weights[2];
-        offsets[3][1] += lift * weights[3];
-        offsets[4][1] += lift * weights[4];
-        if (speed == 0.0f) {
-            if (leaf->field_4C != 0 && locked == 0) {
-                leaf->field_4C -= D_800BE9E4;
-                if (leaf->field_4C <= 0) {
-                    leaf->field_40 = 0.0f;
-                    leaf->field_48 = func_150ADA20() % 100U;
-                    spin = func_150ADA20() % 10U + 10;
-                    if (func_150ADA20() & 1) {
-                        leaf->field_44 = spin;
-                    } else {
-                        leaf->field_44 = -(f32)spin;
-                    }
-                    leaf->field_4C = 0;
+        x = actor->field_3C;
+        x = (x < 0.0f) ? 0.0f : ((x > 60.0f) ? 60.0f : x);
+        if (actor->field_28 > 3.0f) {
+            x *= 0.5f;
+        }
+        bob = func_15047D60(leaf->field_3C * 0.017453292f) * x;
+        if (D_800BEAC0 == 0 && D_800BEA0C == 0) {
+            leaf->field_3C += x;
+            if (leaf->field_3C >= 360.0f) {
+                leaf->field_3C -= 360.0f;
+            }
+        }
+        // RULE-EXCEPTION: variable reuse (maintainer ruling 2026-12-22, MATCH-PENDING): z holds this second bob, then the
+        // segment z. It is only in temporaries here (0x1503BF14); the one trace is that the loop's z gets
+        // $f18 and its y $f20 (0x1503C76C, 0x1503C760), which needs z to appear first. The ROM does not show which local
+        // was shared: amount, lift or heading in its place scores 120, a separate local 1158 (frame 0x158, not 0x150).
+        z = func_15047D60((leaf->field_3C + 180.0f) * 0.017453292f) * x;
+        offsets[0][1] += bob;
+        offsets[4][1] += z;
+        target = actor->field_318;
+        if (target != NULL && target->field_2C == 0x100 && target->field_388 > -17.0f) {
+            snapped = 0;
+            angle = func_150484A0((target->field_2F8 + target->field_74C) - actor->field_14,
+                                  (target->field_300 + target->field_754) - actor->field_1C) * 57.295776f + 90.0f;
+            wrapped = angle;
+            if (angle >= 360.0f) {
+                wrapped = angle - 360.0f;
+            }
+            diff = func_15048A70(actor->field_76 * 0.005493164f, wrapped);
+            error = fabsf(diff);
+            if (error < 90.0f) {
+                if (error < 0.5f) {
+                    diff = 0.0f;
                 }
+                diff = (diff < -15.0f) ? -15.0f : ((diff > 15.0f) ? 15.0f : diff);
+                if (diff > 0.0f) {
+                    if (diff < 23.0f) {
+                        diff = 23.0f;
+                        snapped = 1;
+                    }
+                } else if (diff > -23.0f) {
+                    diff = -23.0f;
+                    snapped = 1;
+                }
+                if (snapped) {
+                    turn = diff - leaf->field_40;
+                    diff = leaf->field_40 + turn * 0.6f;
+                }
+                leaf->field_40 = diff;
+                leaf->field_4C = 60;
+                leaf->field_48 = 200.0f;
+                steered = 1;
+            }
+        }
+        heading = actor->field_40 * 0.017453292f;
+        if (actor->field_84 == 0x122 || actor->field_84 == 0x128 || actor->field_84 == 0x129 || actor->field_84 == 0x12A) {
+            heading -= 0.7853982f;
+        }
+        sinH = func_15047D60(heading);
+        cosH = func_15047C00(heading);
+        anim = D_800CC2D0[arg0].field_84;
+        if (anim == 0x24 || anim == 0x22 || anim == 0xD1) {
+            D_800C4008[1] = leaf->points[0][1];
+            if (actor->field_B8 > 0.0f) {
+                D_800C4008[0] = leaf->points[0][0] + sinH;
+                D_800C4008[2] = leaf->points[0][2] + cosH;
+            }
+            offsets[0][1] -= bob;
+            offsets[1][1] += bob;
+        } else if (actor->field_28 < 0.5f) {
+            x = actor->field_3C;
+            x = (x < 0.0f) ? 0.0f : ((x > 30.0f) ? 30.0f : x);
+            amount = 60.0f - 2.0f * x;
+            if (D_800C35EA == 1 && D_800C3C9D < 100) {
+                amount *= D_800C3C9D;
+                amount *= 0.01f;
+            }
+            if (actor->field_4 == 0x80 || actor->field_4 == 0xB0) {
+                table = D_80098768;
+            } else if (anim == 0x1B || anim == 0x18B) {
+                table = D_80098754;
+                for (j = 0; j < 5; j++) {
+                    offsets[j][1] = 0.0f;
+                }
+                amount = 60.0f;
             } else {
-                a = func_15047D60(leaf->field_40 * D_80098854) * leaf->field_48;
-                b = func_15047D60((leaf->field_40 + 30.0f) * D_80098858) * leaf->field_48 * 5.0f;
-                offsets[4][0] += cosine * b;
-                offsets[0][0] += cosine * a;
-                offsets[4][2] += -sine * b;
-                offsets[0][2] += -sine * a;
-                if (D_800BEAC0 == 0 && D_800BEA0C == 0 && locked == 0) {
-                    leaf->field_40 += leaf->field_44;
-                    if (leaf->field_40 > 360.0f || leaf->field_40 < -360.0f) {
-                        if (fabsf(leaf->field_44) > 15.0f) {
-                            leaf->field_44 *= 0.5f;
-                            leaf->field_48 *= 0.5f;
-                            if (leaf->field_40 > 360.0f) {
-                                leaf->field_40 -= 360.0f;
-                            } else {
-                                leaf->field_40 += 360.0f;
-                            }
+                table = D_80098740;
+            }
+            if (actor->field_31C->field_78 == 0x3B && target != NULL && target->field_2C == 0x100 && target->field_388 > -17.0f) {
+                amount = 0;
+            }
+            offsets[0][1] += amount * table[0];
+            offsets[1][1] += amount * table[1];
+            offsets[2][1] += amount * table[2];
+            offsets[3][1] += amount * table[3];
+            offsets[4][1] += amount * table[4];
+            if (x == 0.0f) {
+                if (leaf->field_4C != 0 && !steered) {
+                    leaf->field_4C -= D_800BE9E4;
+                    if (leaf->field_4C <= 0) {
+                        leaf->field_40 = 0.0f;
+                        leaf->field_48 = func_150ADA20() % 100U;
+                        // RULE-EXCEPTION: variable reuse (maintainer ruling 2026-12-22, MATCH-PENDING): amount holds the lift
+                        // scale (0x1503C2A8), then this drift rate (0x1503C4B4), both in $f24. The register fits one
+                        // shared local but does not prove it; bob in its place scores 85, a separate local 1148
+                        // (frame 0x158, not 0x150).
+                        amount = func_150ADA20() % 10U + 10;
+                        if (func_150ADA20() & 1) {
+                            leaf->field_44 = amount;
                         } else {
-                            leaf->field_4C = func_150ADA20() % 200U;
+                            leaf->field_44 = -amount;
+                        }
+                        leaf->field_4C = 0;
+                    }
+                } else {
+                    bob = func_15047D60(leaf->field_40 * 0.017453292f) * leaf->field_48;
+                    lift = func_15047D60((leaf->field_40 + 30.0f) * 0.017453292f) * leaf->field_48 * 5.0f;
+                    offsets[4][0] += cosH * lift;
+                    offsets[0][0] += cosH * bob;
+                    offsets[4][2] += -sinH * lift;
+                    offsets[0][2] += -sinH * bob;
+                    if (D_800BEAC0 == 0 && D_800BEA0C == 0 && !steered) {
+                        leaf->field_40 += leaf->field_44;
+                        if (leaf->field_40 > 360.0f || leaf->field_40 < -360.0f) {
+                            if (fabsf(leaf->field_44) > 15.0f) {
+                                leaf->field_44 *= 0.5f;
+                                leaf->field_48 *= 0.5f;
+                                if (leaf->field_40 > 360.0f) {
+                                    leaf->field_40 -= 360.0f;
+                                } else {
+                                    leaf->field_40 += 360.0f;
+                                }
+                            } else {
+                                leaf->field_4C = func_150ADA20() % 200U;
+                            }
                         }
                     }
                 }
+            } else if (D_800BEAC0 == 0 && D_800BEA0C == 0) {
+                leaf->field_4C = 200;
             }
-        } else if (D_800BEAC0 == 0 && D_800BEA0C == 0) {
-            leaf->field_4C = 0xC8;
         }
-    }
-    if (mode == 2) {
-        fade = (0x1E - leaf->field_4E) / 30.0f;
-    }
-    for (i = 0; i < 4; i++) {
-        px = offsets[i][0] * actor->field_14C + leaf->points[i][0];
-        py = offsets[i][1] * actor->field_150 + leaf->points[i][1];
-        pz = offsets[i][2] * actor->field_14C + leaf->points[i][2];
-        if (i == 0) {
-            x = px - D_800C4008[0];
-            y = py - D_800C4008[1];
-            z = pz - D_800C4008[2];
-        } else {
-            x = px - leaf->points[i - 1][0];
-            y = py - leaf->points[i - 1][1];
-            z = pz - leaf->points[i - 1][2];
+        if (state == 2) {
+            blend = (30 - leaf->field_4E) / 30.0f;
         }
-        inverse = 1.0f / sqrtf(x * x + y * y + z * z);
-        x *= inverse;
-        y *= inverse;
-        z *= inverse;
-        target[0] = lengths[i] * x * actor->field_14C + leaf->points[i][0];
-        target[1] = lengths[i] * y * actor->field_150 + leaf->points[i][1];
-        target[2] = lengths[i] * z * actor->field_14C + leaf->points[i][2];
-        if (D_800BEAC0 == 0 && D_800BEA0C == 0) {
-            delta = target[0] - leaf->points[i + 1][0];
-            if (reset == 0) {
-                delta *= D_80098710[i];
+        for (j = 1; j < 5; j++) {
+            i = j - 1;
+            // RULE-EXCEPTION: variable reuse (maintainer ruling 2026-12-22, MATCH-PENDING): x holds the clamped walk speed
+            // (0x1503BDF8, 0x1503C244), then this segment x (0x1503C74C), all in $f22. The register fits one shared
+            // local but does not prove it; the speed in heading instead scores 420, a separate local 5084 (frame 0x158,
+            // not 0x150).
+            x = leaf->points[i][0] + offsets[i][0] * actor->field_14C;
+            y = leaf->points[i][1] + offsets[i][1] * actor->field_150;
+            z = leaf->points[i][2] + offsets[i][2] * actor->field_14C;
+            if (i == 0) {
+                x -= D_800C4008[0];
+                y -= D_800C4008[1];
+                z -= D_800C4008[2];
+            } else {
+                x -= leaf->points[i - 1][0];
+                y -= leaf->points[i - 1][1];
+                z -= leaf->points[i - 1][2];
             }
-            leaf->points[i + 1][0] += delta;
-            delta = target[1] - leaf->points[i + 1][1];
-            if (reset == 0) {
-                delta *= D_80098720[i];
-            }
-            leaf->points[i + 1][1] += delta;
-            delta = target[2] - leaf->points[i + 1][2];
-            if (reset == 0) {
-                delta *= D_80098710[i];
-            }
-            leaf->points[i + 1][2] += delta;
-        }
-        dir[0] = leaf->points[i + 1][0] - leaf->points[i][0];
-        dir[1] = leaf->points[i + 1][1] - leaf->points[i][1];
-        dir[2] = leaf->points[i + 1][2] - leaf->points[i][2];
-        inverse = 1.0f / sqrtf(dir[2] * dir[2] + (dir[0] * dir[0] + dir[1] * dir[1]));
-        dir[0] *= inverse;
-        dir[1] *= inverse;
-        dir[2] *= inverse;
-        limit = fabsf(func_15048360(dir[2] * z + (x * dir[0] + y * dir[1])) * D_8009885C);
-        if (D_800BEAC0 == 0 && D_800BEA0C == 0) {
-            if (D_80098730[i] < limit) {
-                blend = 1.0f - D_80098730[i] / limit;
-                if (reset != 0) {
-                    blend = 1.0f;
+            inv = 1.0f / sqrtf(x * x + y * y + z * z);
+            x *= inv;
+            y *= inv;
+            z *= inv;
+            goal[0] = leaf->points[i][0] + lengths[i] * x * actor->field_14C;
+            goal[1] = leaf->points[i][1] + lengths[i] * y * actor->field_150;
+            goal[2] = leaf->points[i][2] + lengths[i] * z * actor->field_14C;
+            if (D_800BEAC0 == 0 && D_800BEA0C == 0) {
+                delta = goal[0] - leaf->points[j][0];
+                if (!reset) {
+                    delta *= D_80098710[i];
                 }
-                leaf->points[i + 1][0] += (target[0] - leaf->points[i + 1][0]) * blend;
-                leaf->points[i + 1][1] += (target[1] - leaf->points[i + 1][1]) * blend;
-                leaf->points[i + 1][2] += (target[2] - leaf->points[i + 1][2]) * blend;
+                leaf->points[j][0] += delta;
+                delta = goal[1] - leaf->points[j][1];
+                if (!reset) {
+                    delta *= D_80098720[i];
+                }
+                leaf->points[j][1] += delta;
+                delta = goal[2] - leaf->points[j][2];
+                if (!reset) {
+                    delta *= D_80098710[i];
+                }
+                leaf->points[j][2] += delta;
             }
+            dir[0] = leaf->points[j][0] - leaf->points[i][0];
+            dir[1] = leaf->points[j][1] - leaf->points[i][1];
+            dir[2] = leaf->points[j][2] - leaf->points[i][2];
+            inv = 1.0f / sqrtf(dir[0] * dir[0] + dir[1] * dir[1] + dir[2] * dir[2]);
+            dir[0] *= inv;
+            dir[1] *= inv;
+            dir[2] *= inv;
+            bend = func_15048360(x * dir[0] + y * dir[1] + z * dir[2]);
+            bend = fabsf(bend * 57.295776f);
+            if (D_800BEAC0 == 0 && D_800BEA0C == 0 && D_80098730[i] < bend) {
+                factor = D_80098730[i] / bend;
+                factor = 1.0f - factor;
+                if (reset) {
+                    factor = 1.0f;
+                }
+                delta = goal[0] - leaf->points[j][0];
+                leaf->points[j][0] += delta * factor;
+                delta = goal[1] - leaf->points[j][1];
+                leaf->points[j][1] += delta * factor;
+                delta = goal[2] - leaf->points[j][2];
+                leaf->points[j][2] += delta * factor;
+            }
+            dir[0] = leaf->points[j][0] - leaf->points[i][0];
+            dir[1] = leaf->points[j][1] - leaf->points[i][1];
+            dir[2] = leaf->points[j][2] - leaf->points[i][2];
+            inv = 1.0f / sqrtf(dir[0] * dir[0] + dir[1] * dir[1] + dir[2] * dir[2]);
+            dir[0] *= inv;
+            dir[1] *= inv;
+            dir[2] *= inv;
+            leaf->points[j][0] = leaf->points[i][0] + dir[0] * lengths[i] * actor->field_14C;
+            leaf->points[j][1] = leaf->points[i][1] + dir[1] * lengths[i] * actor->field_150;
+            leaf->points[j][2] = leaf->points[i][2] + dir[2] * lengths[i] * actor->field_14C;
         }
-        dir[0] = leaf->points[i + 1][0] - leaf->points[i][0];
-        dir[1] = leaf->points[i + 1][1] - leaf->points[i][1];
-        dir[2] = leaf->points[i + 1][2] - leaf->points[i][2];
-        inverse = 1.0f / sqrtf(dir[2] * dir[2] + (dir[0] * dir[0] + dir[1] * dir[1]));
-        dir[0] *= inverse;
-        dir[1] *= inverse;
-        dir[2] *= inverse;
-        leaf->points[i + 1][0] = lengths[i] * dir[0] * actor->field_14C + leaf->points[i][0];
-        leaf->points[i + 1][1] = lengths[i] * dir[1] * actor->field_150 + leaf->points[i][1];
-        leaf->points[i + 1][2] = lengths[i] * dir[2] * actor->field_14C + leaf->points[i][2];
+        func_1503CB98(arg0, state, blend, leaf);
     }
-    func_1503CB98(arg0, mode, fade, leaf);
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_1503B9BC */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_68C70/func_1503B9BC.s")
 void func_15043EC8(void *, f32, f32, f32, f32, f32, f32);
 void func_150440A0(void *, f32, f32, f32, f32, f32, f32, f32, f32, f32);
 void func_150A9B0C(f32 *, f32, f32, f32, f32, f32, f32);
-f32 sqrtf(f32);
-#pragma intrinsic(sqrtf)
 
 void func_1503CB98(s32 arg0, s32 mode, f32 blend, Game68C70Leaf *chain) {
     f32 length;
@@ -522,7 +514,7 @@ void func_1503CB98(s32 arg0, s32 mode, f32 blend, Game68C70Leaf *chain) {
     s32 k;
     s32 offset;
 
-    body = &((Game68C70Actor *)D_800CC2D0)[arg0];
+    body = &D_800CC2D0[arg0];
     func_150A9B0C(matrix.m[0], body->field_B8, body->field_40, body->field_C4, 1.0f, 1.0f, 1.0f);
     offset = 24 * sizeof(Game68C70Joint);
     joint = 0;

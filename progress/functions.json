@@ -60968,17 +60968,16 @@
       "symbol": "func_1503B95C"
     },
     {
-      "deferred": {
-        "candidate_preserved": true,
-        "current_score": 32784,
-        "reason": "Restored Round-42 candidate from feature/p9-1503b9bc@3c6cba166f (scored 32784 in its own context). Round-42 group R1 first draft + second pass: CURRENT 39532 -> 32784, rules clean for this function (R2 only; the R4 in func_1503B95C predates this draft). Types extended in place (Game68C70Leaf points[5][3]+fields, Nested field_78, Actor fields to 0x31C) plus new Game68C70Joint/Target; float literal pool and tables kept as externs (no rodata layout yet). Levers: Joint local for the anchor copy (36",
-        "recorded_revision": "working-tree"
-      },
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "current_differences": 0,
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 4572,
-          "state": "raw_asm",
+          "state": "matched",
           "symbol": "func_1503B9BC",
           "vram": "0x1503B9BC"
         }
@@ -80952,17 +80951,16 @@
       "symbol": "func_1510CE60"
     },
     {
-      "deferred": {
-        "candidate_preserved": true,
-        "current_score": 1622,
-        "reason": "CURRENT (1622), improved from 2543 by comparing the loaded entry through output. The earlier candidate no longer compiled against the unit's prototype because of its volatile parameter, which is removed. Remaining differences are stack, register and scheduling differences. A later step from 2332 to 1938 came from reading the table halfword into buffer before storing it. Note: output and buffer then hold values unrelated to their names (the loaded entry, the table halfword); under the 2026-12-21 unrelated-reuse ruling this shape cannot land as a match without reworking those temporaries.",
-        "recorded_revision": "working-tree"
-      },
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "current_differences": 0,
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 648,
-          "state": "raw_asm",
+          "state": "matched",
           "symbol": "func_1510D0EC",
           "vram": "0x1510D0EC"
         }

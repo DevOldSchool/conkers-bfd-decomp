@@ -2728,6 +2728,16 @@
         }
       },
       {
+        "address": "0x80098838",
+        "section": ".rodata",
+        "owner": {
+          "sources": [
+            "src/game/game_68C70.c",
+            "src/done/game/game_68C70.c"
+          ]
+        }
+      },
+      {
         "address": "0x80098918",
         "section": ".rodata",
         "owner": {

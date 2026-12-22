@@ -513,6 +513,8 @@ SECTIONS
     .game_rodata_127060 0x800A1D60 (INFO) : SUBALIGN(4) { *game_127060.o(.rodata) }
     /* ROM-verified tables and constants: docs/evidence/data-layout/game_128d70_rodata.md. */
     .game_rodata_128d70 0x800A1DD0 (INFO) : SUBALIGN(4) { *game_128D70.o(.rodata) }
+    /* ROM-verified constants: docs/evidence/data-layout/game_68c70_float_constants.md. */
+    .game_rodata_68c70 0x80098838 (INFO) : SUBALIGN(4) { *game_68C70.o(.rodata) }
     /* ROM-verified constants: docs/evidence/data-layout/game_6b320_float_constants.md. */
     .game_rodata_6b320 0x80098918 (INFO) : SUBALIGN(4) { *game_6B320.o(.rodata) }
     /* ROM-verified constants: docs/evidence/data-layout/game_124920_float_constants.md. */
@@ -1796,6 +1798,7 @@ ASSERT(SIZEOF(.game_rodata_131f30_0) == 0xC,
        "game_131F30 func_151050B0 literal extent changed")
 ASSERT(SIZEOF(.game_rodata_131f30_c) == 0x18,
        "game_131F30 func_151058B4 literal extent changed")
+ASSERT(SIZEOF(.game_rodata_68c70) == 0x28, "game_68C70 literal extent changed")
 ASSERT(SIZEOF(.game_rodata_6b320) == 0x18,
        "game_6B320 literal extent changed")
 ASSERT(SIZEOF(.game_rodata_124920) == 0x34,
