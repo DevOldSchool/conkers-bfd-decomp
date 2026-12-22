@@ -169,6 +169,7 @@ Jump tables, literal pools and private storage have their own proof requirements
 - [US game_1FA770 particle constants](game_1fa770_float_constants.md)
 - [US game_1D8DE0 particle speed constants](game_1d8de0_float_constants.md)
 - [US game_1FBB80 rain emitter constants](game_1fbb80_float_constants.md)
+- [US game_68C70 chain float constants](game_68c70_float_constants.md)
 - [US game_6B320 particle constants](game_6b320_float_constants.md)
 - [US game_188440 smoke emitter constants](game_188440_float_constants.md)
 - [US game_179F30 effect setup constants](game_179f30_float_constants.md)

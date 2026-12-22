@@ -4,11 +4,6 @@
 /*
  * Reviewed source unit: src/game/game_139FC0.c
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_call_connected_segments_continued.md
- *
- * TODO: Implement these source-unit functions:
- * - func_1510D0EC
- *
- * Unmatched members use generated GLOBAL_ASM placeholders below.
  */
 
 typedef struct Game139FC0LevelEntry {
@@ -205,21 +200,13 @@ extern s8 D_800BC448[];
 extern s32 D_800D9F58, D_800D9F5C, D_8003809C;
 extern u8 D_800DBDBA;
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_1510D0EC CURRENT (1622) */
 s32 func_1510D0EC(s32 arg0, s32 *arg1, s32 arg2, s32 arg3) {
-    s8 *state;
-    register s32 offset;
-    register s32 alignedSize;
-    register s32 *entry;
-    s32 previousCount;
-    register s32 size;
-    register s32 compressedSize;
-    register s32 romAddress;
-    register s32 output;
-    register s32 odd;
-    register s32 buffer;
-    register s32 result;
-    u8 *count;
+    s32 resourceSize;
+    s32 romAddress;
+    u8 *output;
+    s32 odd;
+    u8 *buffer;
+    s32 decoderState;
 
     if (arg0 < D_800D9F58) {
         D_800D9F58 = arg0;
@@ -228,74 +215,69 @@ s32 func_1510D0EC(s32 arg0, s32 *arg1, s32 arg2, s32 arg3) {
         D_800D9F5C = arg0;
     }
     if (arg0 >= 0x1E52 || arg0 < 0) {
-        return (s32)0x80000000U;
+        return 0x80000000;
     }
-    offset = arg0 * 2;
-    compressedSize = *(u16 *)(&D_80091D20 + offset);
-    if (compressedSize == 0) {
-        entry = &D_800B0E58[arg0];
-        *entry = (s32)0x80000000U;
-        goto ready;
-    }
-    entry = &D_800B0E58[arg0];
-    output = *entry;
-    if (output == -1) {
+    resourceSize = ((u16 *)&D_80091D20)[arg0];
+    if (resourceSize == 0) {
+        D_800B0E58[arg0] = 0x80000000;
+    } else if (D_800B0E58[arg0] == -1) {
         D_800DBDBA = 5;
+        decoderState = D_8003809C;
+        // RULE-EXCEPTION: compiler-deleted test (maintainer ruling 2026-12-22, MATCH-PENDING): the ROM shows no test here,
+        // so its condition and position are a guess (other deleted tests also match); without it resourceSize is in $v0 instead
+        // of $v1 at 0x1510D15C-0x1510D170 and 0x1510D1DC (score 35).
+        if (decoderState == 0) {
+        }
         if (arg2 == 0x3F) {
             arg2 = 0x3E;
         }
-        size = (s32)func_1510D374(arg0);
-        romAddress = size;
-        if (size & 1) {
-            romAddress = (s32)((u32)size - 1U);
+        romAddress = (s32)func_1510D374(arg0);
+        if (romAddress & 1) {
+            romAddress--;
             odd = 1;
         } else {
             odd = 0;
         }
-        size = compressedSize + odd;
-        if (size & 1) {
-            size++;
+        if ((resourceSize + odd) & 1) {
+            resourceSize++;
         }
-        alignedSize = (size + 15) & ~15;
-        buffer = (s32)func_10003C6C(alignedSize, 1, 2, 1, 2);
-        if (buffer == 0) {
-            return (s32)0x80000000U;
+        buffer = func_10003C6C((resourceSize + odd + 15) & ~15, 1, 2, 1, 2);
+        if (buffer == NULL) {
+            return 0x80000000;
         }
-        func_10004514(romAddress, buffer, alignedSize, 1);
-        output = (s32)func_10003C6C(*(u16 *)((u8 *)D_800B87A0 + offset),
-                                    1, 1, 0, 2);
-        if (output == 0) {
-            func_10004074(buffer);
-            return (s32)0x80000000U;
+        func_10004514(romAddress, (s32)buffer, (resourceSize + odd + 15) & ~15, 1);
+        // RULE-EXCEPTION: reuse (maintainer ruling 2026-12-22, MATCH-PENDING), resourceSize holds the unpacked size after the
+        // packed size, here and in the *arg1 block below; the reload at 0x1510D1E4 (lw $a0) needs it. Separate locals for both
+        // uses score 283 (frame 0x58); passing D_800B87A0[arg0] directly here scores 468.
+        resourceSize = D_800B87A0[arg0];
+        output = func_10003C6C(resourceSize, 1, 1, 0, 2);
+        if (output == NULL) {
+            func_10004074((s32)buffer);
+            return 0x80000000;
         }
-        func_10006240((s32)((u32)buffer + (u32)odd),
-                       (void *)output, D_8003809C);
-        func_10004074(buffer);
-        *entry = output;
+        func_10006240((s32)(buffer + odd), output, D_8003809C);
+        func_10004074((s32)buffer);
+        // RULE-EXCEPTION: pointer read through its address, output is stored at 0x1510D2A0 and reloaded at 0x1510D2C0 and
+        // 0x1510D2D4; (s32)output scores 400
+        D_800B0E58[arg0] = *(s32 *)&output;
         D_800D9F68[arg0] = 0;
     }
-ready:
-    if (arg1 != 0) {
-        buffer = *(u16 *)((u8 *)D_800B87A0 + offset);
-        *arg1 = buffer;
+    if (arg1 != NULL) {
+        // RULE-EXCEPTION: reuse, resourceSize holds the unpacked size again (lhu $a0 at 0x1510D30C); a direct
+        // *arg1 = D_800B87A0[arg0] scores 115, a separate local 268 (frame 0x58).
+        resourceSize = D_800B87A0[arg0];
+        *arg1 = resourceSize;
     }
-    result = *entry;
-    state = &D_800BC448[arg0];
-    size = arg2;
-    if (*state < size) {
-        *state = size;
+    if (D_800BC448[arg0] < arg2) {
+        D_800BC448[arg0] = arg2;
     }
-    count = &D_800D9F68[arg0];
     if (arg3 != 0) {
-        previousCount = *count;
-        if (previousCount < 255) {
-            *count = previousCount + 1;
+        if (D_800D9F68[arg0] < 0xFF) {
+            D_800D9F68[arg0]++;
         }
     }
-    return result;
+    return D_800B0E58[arg0];
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_1510D0EC */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_139FC0/func_1510D0EC.s")
 extern u8 D_1A37E0;
 extern u8 D_80091D20;
 
