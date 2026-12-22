@@ -207,6 +207,41 @@ uncertain, or source context falls back. The call-context evidence records the
 recovered, emitted and header-conflicting declarations and required includes; header reuse does not
 change the signature supplied to the decompiler.
 
+#### Converting fixed offsets to members
+
+`./conker r4-convert` finds pointers whose object already has a structure in
+`include/`, gives the parameter or local that type, and rewrites its R4
+accesses to members:
+
+```sh
+./conker r4-convert                               # every function with R4 findings
+./conker r4-convert src/done/game/game_1E9A30.c   # one unit, a directory or a function
+./conker r4-convert --verbose                     # list every function that is left
+./conker r4-convert --apply                       # write what passed the gate
+```
+
+It follows structure types over the whole program: from callers to parameters,
+through assignments, pointer members and returns, and through the ROM's
+callback tables. A pointer keeps a type only when one structure reaches it and
+that structure has a member of the same width at every offset the code uses.
+Copies of the touched units are then compiled in the toolchain container. A
+conversion is reported, and written by `--apply`, only when they all give
+identical code and data without a new warning.
+
+- The report gives a reason for every function that is left. "No shared
+  structure reaches it" means the structure has to be described first, under
+  the rules above. The tool adds no structure or member. Effect objects are
+  recognised but left until shared effect types are ruled on.
+- A filter chooses where conversion starts. Callees and callers of those
+  functions still change where the new type needs it.
+- Identical code does not prove a type. Read the diff, the notes about members
+  of another sign or kind, and the listed comments that name an old offset.
+  Then run `./conker build`, `./conker game-build` and `./conker rules`.
+- It needs clang on the host (`CONKER_CLANG` names another one). Without the
+  ROM it runs, but does not follow callback tables. `--no-compile` plans
+  without the gate and cannot be combined with `--apply`. Facts read from each
+  unit, a few MB in all, are kept in `build/r4-convert/cache`.
+
 ## Match one function
 
 Replace only the selected function's `GLOBAL_ASM` pragma, at the same source

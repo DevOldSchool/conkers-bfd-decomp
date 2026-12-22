@@ -191,7 +191,9 @@ judgement about which type the original used.
 A [match] finding is a clue to the real source, not something to hide:
 
 - **R4:** declare or extend the struct the offsets belong to and use its
-  members. This is the usual shape of a structural pass over one unit.
+  members. This is the usual shape of a structural pass over one unit. Where a
+  shared struct already describes the object, `./conker r4-convert`
+  [does it](decompilation-workflow.md#converting-fixed-offsets-to-members).
 - **R2:** run `./conker unify-externs --apply`, then
   `./conker hoist-externs --apply`. A global left behind either changes code
   under every candidate type (settle the type the original used, which is type
