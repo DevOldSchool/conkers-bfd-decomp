@@ -764,7 +764,7 @@ s32 func_150229E4(void *);
 void func_1507BC14(void *);
 void func_1505841C(struct Game83300Actor *, f32);
 void func_1505A184(u16, f32, f32, f32 *, f32 *, f32 *);
-s32 func_1505A630(f32, f32, s32);
+u16 func_1505A630(f32, f32, s32);
 s32 func_15059B54(void *, u16);
 u8 func_150599C8(struct Game83300State585F0 *, u8, u16);
 void func_1504C9E4(void *, s8, u8);
@@ -1935,7 +1935,7 @@ u16 D_800860C0[6] = { 0xD5, 0x114, 0x17, 0x288, 0x34, 0x1FA };
 f32 D_800860CC[6] = { 3.0f, 1.0f, 1.0f, 1.0f, 1.5f, 1.0f };
 u16 D_800860E4[6] = { 0xD, 0xD, 0x39, 0xD, 0xD, 0xD };
 extern void *D_800D1588[];
-s32 func_1505A630(f32, f32, s32);
+u16 func_1505A630(f32, f32, s32);
 u32 func_1505E7CC(s32, void *);
 void func_1505E874(s32, void *);
 
@@ -2418,8 +2418,8 @@ f32 func_1505A5CC(void *arg0) {
 f32 func_150484A0(f32, f32);
 extern f32 D_800994D8;
 
-s32 func_1505A630(f32 arg0, f32 arg1, s32 arg2) {
-    return ((u16)(u32)(func_150484A0(-arg0, arg1) * D_800994D8) + 0x4000) & 0xFFFF;
+u16 func_1505A630(f32 arg0, f32 arg1, s32 arg2) {
+    return (u16)(func_150484A0(-arg0, arg1) * D_800994D8) + 0x4000;
 }
 f32 func_1505A6F8(void *arg0, void *arg1) {
     f32 temp_fa0;
@@ -3212,7 +3212,7 @@ typedef struct {
     u16 field_7A;
 } Game83300Position;
 
-s32 func_1505A630(f32, f32, s32);
+u16 func_1505A630(f32, f32, s32);
 
 s32 func_1505C140(Game83300Position *arg0, Game83300Position *arg1) {
     s16 temp_v1;
@@ -5588,13 +5588,11 @@ void func_150611E8(u8 *arg0, s32 arg1) {
     s32 bestDist;
     s16 x;
     s16 z;
-    s32 angle;
+    u16 angle;
     f32 speed;
     f32 scale;
     s32 dx;
     s32 dz;
-    // RULE-EXCEPTION: once-used copy, the u16 argument is narrowed before the rider test (0x150615A0 andi $a1,$v0,0xFFFF in the beqz delay slot) while the rider store ors the raw result (0x150615AC ori $t9,$v0,0x1); passing angle directly scores 400
-    u16 heading;
 
     count = ((u8 *)D_800D2108)[arg1];
     if (count >= 3) {
@@ -5633,11 +5631,10 @@ void func_150611E8(u8 *arg0, s32 arg1) {
             }
             angle = func_1505A630(D_800D2104[arg1][best + 1].x - D_800D2104[arg1][best].x,
                                   D_800D2104[arg1][best].z - D_800D2104[arg1][best + 1].z, 0);
-            heading = angle;
             if (((Game83300PathActor *)arg0)->rider != NULL && speed > 20.0f) {
                 ((Game83300PathActor *)arg0)->rider->angle = angle | 1;
             }
-            func_150593C4((s32)arg0, heading, speed, scale);
+            func_150593C4((s32)arg0, angle, speed, scale);
         }
     }
 }
