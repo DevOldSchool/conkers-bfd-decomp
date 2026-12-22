@@ -36682,17 +36682,16 @@
       "symbol": "func_1515D6D0"
     },
     {
-      "deferred": {
-        "candidate_preserved": true,
-        "current_score": 17260,
-        "reason": "Restored Round-42 candidate from feature/p5-1515d914@b73422c596 (scored 17260 in its own context). pass 5 first typed candidate (17260): light selection and Gfx light commands; arg0 must stay the command cursor (reference keeps it in s3); frame 0x158 vs 0x138; selection loop and shift loops need a second pass",
-        "recorded_revision": "working-tree"
-      },
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "current_differences": 0,
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 2404,
-          "state": "raw_asm",
+          "state": "matched",
           "symbol": "func_1515D914",
           "vram": "0x1515D914"
         }
@@ -37439,17 +37438,16 @@
       "symbol": "func_1517F9F4"
     },
     {
-      "deferred": {
-        "candidate_preserved": true,
-        "current_score": 18384,
-        "reason": "Restored Round-42 candidate from feature/p7-1517fb9c@6bf028c28c (scored 18384 in its own context). Round-42 group C1 first attempt: four gSPScisTextureRectangle quadrants (unit now includes PR/gbi.h with F3DEX_GBI_2) CURRENT (18384), frame 0xE0 vs 0xD8 with the u16 scale local (21581 at frame 0xD8 without it). Reference keeps x0 in memory (0x54) and computes the float->u16 scale per rectangle with -scale/scale stored at 0x30/0x34. Variants: build/us/manual-attempts/p7-1517fb9c.",
-        "recorded_revision": "working-tree"
-      },
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "current_differences": 0,
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 2532,
-          "state": "raw_asm",
+          "state": "matched",
           "symbol": "func_1517FB9C",
           "vram": "0x1517FB9C"
         }
@@ -54918,16 +54916,16 @@
       "symbol": "func_151732E0"
     },
     {
-      "deferred": {
-        "candidate_preserved": true,
-        "reason": "PR 231 review: if (1) early-return form is an artificial scheduling construct. Natural return arg0 scores 60 under -O2 -g3 (jr delay slot unfilled); it is exact only without -g3, which breaks the unit's other members, so a separate object boundary or flag directive needs maintainer review",
-        "recorded_revision": "working-tree"
-      },
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "current_differences": 0,
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 12,
-          "state": "raw_asm",
+          "state": "matched",
           "symbol": "func_151733D8",
           "vram": "0x151733D8"
         }
@@ -76220,17 +76218,16 @@
       "symbol": "func_151A0F28"
     },
     {
-      "deferred": {
-        "candidate_preserved": true,
-        "current_score": 6476,
-        "reason": "CURRENT (6476) with exact 0x78 frame; raw direct jal passes 28 arguments but active func_151A11CC definition has a four-argument prototype, and target-only cast emits jalr; resolving requires non-target declaration/definition change",
-        "recorded_revision": "working-tree"
-      },
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "current_differences": 0,
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 444,
-          "state": "raw_asm",
+          "state": "matched",
           "symbol": "func_151A1010",
           "vram": "0x151A1010"
         }
@@ -90767,17 +90764,16 @@
       "symbol": "func_150870D0"
     },
     {
-      "deferred": {
-        "candidate_preserved": true,
-        "current_score": 15970,
-        "reason": "Restored Round-42 candidate from feature/p5-15087350@5a1f03b69e (scored 15970 in its own context). p5 first candidate (15970): named homes match the reference (96 words); left: index*0x84 is a named home in the reference (sp68), float register choices, own rodata literals (0.06f, -0.06f, 10000.0f, pi/180 double, 30000.0f, 10000.0f) need the B4080 rodata ranges",
-        "recorded_revision": "working-tree"
-      },
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "current_differences": 0,
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 2416,
-          "state": "raw_asm",
+          "state": "matched",
           "symbol": "func_15087350",
           "vram": "0x15087350"
         }
@@ -92274,16 +92270,16 @@
       "symbol": "func_15102B38"
     },
     {
-      "deferred": {
-        "candidate_preserved": true,
-        "reason": "Review of PR #305: the if (1) block only steers uopt block boundaries; the ROM performs no such test, so no policy ruling covers it. Parked pending a maintainer ruling.",
-        "recorded_revision": "working-tree"
-      },
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "current_differences": 0,
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 1344,
-          "state": "raw_asm",
+          "state": "matched",
           "symbol": "func_15122440",
           "vram": "0x15122440"
         }
