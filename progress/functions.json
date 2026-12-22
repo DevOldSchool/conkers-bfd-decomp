@@ -10670,8 +10670,8 @@
     {
       "deferred": {
         "candidate_preserved": true,
-        "current_score": 4510,
-        "reason": "Restored Round-42 candidate from feature/p10-1505f298@0e53cecd60 (scored 9222 in its own context). U4: CURRENT 9222; head matches; left: constant 1 coloured in t3 in the ROM (temporary shift), D_800CBFA8 alias reloc. See build/us/manual-attempts/func_1505F298/NOTES.md",
+        "current_score": 3545,
+        "reason": "Statement and declaration layout from an iterated search, reviewed for behaviour-preserving edits, improves 4510 to 3545.",
         "recorded_revision": "working-tree"
       },
       "overlay": "game",
