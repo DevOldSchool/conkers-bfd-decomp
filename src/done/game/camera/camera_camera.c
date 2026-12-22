@@ -443,43 +443,43 @@ void func_15123A54(struct108 *arg0) {
             }
             if (arg0->movementMode & 0x403) {
                 if (arg0->pressedButtons & 4) {
-                    arg0->recenterHeldFrames = 1;
-                    arg0->recenterFrames = 0xB4;
+                    arg0->recenterHeldTicks = 1;
+                    arg0->recenterTicks = 0xB4;
                     arg0->recenterYawVelocity = 0.0f;
-                } else if ((arg0->controller->button & 4) || arg0->recenterHeldFrames) {
-                    if (arg0->recenterHeldFrames && (arg0->controller->button & 4)) {
-                        arg0->recenterHeldFrames += D_800BEA08;
-                        arg0->recenterHeldFrames = (arg0->recenterHeldFrames >= 0x10) ? 0xF : arg0->recenterHeldFrames;
+                } else if ((arg0->controller->button & 4) || arg0->recenterHeldTicks) {
+                    if (arg0->recenterHeldTicks && (arg0->controller->button & 4)) {
+                        arg0->recenterHeldTicks += D_800BEA08;
+                        arg0->recenterHeldTicks = (arg0->recenterHeldTicks >= 0x10) ? 0xF : arg0->recenterHeldTicks;
                     }
-                    if (arg0->recenterHeldFrames == 0xF) {
+                    if (arg0->recenterHeldTicks == 0xF) {
                         arg0->recenterDistanceSet = 1;
                         arg0->distanceChangeTicks = 0x14;
                         arg0->targetDistance = 300.0f;
                         arg0->targetHeight = 150.0f;
                         func_15049688(&arg0->yaw, arg0->actor->yaw - 180.0f, &arg0->recenterYawVelocity, 1.5f, 2.0f, arg0->timeStep);
                         if (!(arg0->controller->button & 4)) {
-                            arg0->recenterHeldFrames = 0;
+                            arg0->recenterHeldTicks = 0;
                         }
                     } else {
                         func_15049688(&arg0->yaw, arg0->actor->yaw - 180.0f, &arg0->recenterYawVelocity, 2.0f, 4.0f, arg0->timeStep);
                     }
                     arg0->yawRadians = arg0->yaw * D_800A34DC;
-                    if ((arg0->recenterHeldFrames < 0xF) && !(arg0->controller->button & 4)) {
+                    if ((arg0->recenterHeldTicks < 0xF) && !(arg0->controller->button & 4)) {
                         if (arg0->actorMoved == 0) {
-                            arg0->recenterFrames -= D_800BEA08;
-                            if (arg0->recenterFrames <= 0) {
-                                arg0->recenterHeldFrames = 0;
+                            arg0->recenterTicks -= D_800BEA08;
+                            if (arg0->recenterTicks <= 0) {
+                                arg0->recenterHeldTicks = 0;
                             } else if (fabsf(arg0->yaw - (arg0->actor->yaw - 180.0f)) <= 2.0f) {
-                                arg0->recenterHeldFrames = 0;
+                                arg0->recenterHeldTicks = 0;
                             }
                         } else {
-                            arg0->recenterHeldFrames = 0;
+                            arg0->recenterHeldTicks = 0;
                         }
                     }
                 } else if (arg0->recenterDistanceSet != 0) {
                     func_15124B18((u8 *)arg0);
                     arg0->recenterDistanceSet = 0;
-                    arg0->recenterHeldFrames = 0;
+                    arg0->recenterHeldTicks = 0;
                 }
             }
         } else {
@@ -1957,19 +1957,19 @@ s32 func_15128030(struct108 *arg0) {
         func_15125594(arg0);
         state->startYaw = arg0->yaw;
         func_151287E0(arg0, &state->endYawOffset, &state->endPitchOffset);
-        arg0->blendFramesLeft = state->duration;
+        arg0->blendTicksLeft = state->duration;
         state->fraction = 0.0f;
         state->stage = 2;
     case 2: {
         f32 angle;
 
-        done = arg0->blendFramesLeft == 0;
+        done = arg0->blendTicksLeft == 0;
         if (arg0->snapUpdates) {
             done = 1;
             state->fraction = 1.0f;
-            arg0->blendFramesLeft = 0;
+            arg0->blendTicksLeft = 0;
         } else {
-            state->fraction = 1.0f - (f32)arg0->blendFramesLeft / state->duration;
+            state->fraction = 1.0f - (f32)arg0->blendTicksLeft / state->duration;
         }
         func_15123568(arg0);
         state->endDistance = arg0->targetDistance;
@@ -2006,9 +2006,9 @@ s32 func_15128030(struct108 *arg0) {
             arg0->unk84 |= 8;
             break;
         }
-        arg0->blendFramesLeft -= D_800BE9E4;
-        if (arg0->blendFramesLeft < 0) {
-            arg0->blendFramesLeft = 0;
+        arg0->blendTicksLeft -= D_800BE9E4;
+        if (arg0->blendTicksLeft < 0) {
+            arg0->blendTicksLeft = 0;
         }
         return 1;
     }
@@ -2068,8 +2068,8 @@ void func_151284C4(struct108 *arg0) {
     if (temp_v1 != 0) {
         arg0->snapUpdates = temp_v1 - 1;
     }
-    if ((arg0->unk84 & 8) && (arg0->blockedFramesLeft <= 0)) {
-        arg0->blockedFramesLeft = 0x3C;
+    if ((arg0->unk84 & 8) && (arg0->blockedTicksLeft <= 0)) {
+        arg0->blockedTicksLeft = 0x3C;
         func_15128774(arg0, arg0->actor);
     }
 }

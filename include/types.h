@@ -160,7 +160,7 @@ typedef struct {
     u8  unk121;
     /* 0x122 */ u8  respawnRequested;  // lets deathStage go from 5 to 6
     u8  unk123;
-    /* 0x124 */ s16 deathStageTicks;  // time left in deathStage 2 or 7
+    /* 0x124 */ s16 deathStageTicks;  // time left in deathStage 2 or 7; in 1/60 s
     u16 pad126;
     u8  unk128;
     /* 0x129 */ s8  targetIndex;  // actor index, -1 for none
@@ -191,14 +191,14 @@ typedef struct {
     u8  pad199;
     /* 0x19a */ u8  grenade_count;
     /* 0x19B */ u8  grenadeThrowStage;  // 0 none, 1 to 4 one kind of throw, 5 to 7 the other
-    /* 0x19C */ u16 grenadeFuse;  // ticks left on the grenade in the hand, from 240; the thrown grenade takes it over
-    /* 0x19E */ u16 attackDelay;  // ticks until the next attack is allowed
+    /* 0x19C */ u16 grenadeFuse;  // 1/60 s left on the grenade in the hand, from 240; the thrown grenade takes it over
+    /* 0x19E */ u16 attackDelay;  // 1/60 s until the next attack is allowed
     u16 unk1A0;
     u8  pad1A2[0x4];
     /* 0x1A6 */ u16 extraHeight;  // added to the actor's height by func_1507C3E0; one attachment type adds 0xAA
     u8  pad1A8;
     u8  unk1A9;
-    /* 0x1AA */ s16 shotsFired;  // shots, grenade throws and seconds of flame; divides the hits for the accuracy percentage; kept across a respawn
+    /* 0x1AA */ s16 attackCount;  // attacks counted for the accuracy percentage: shots, grenade throws, starts of action 0x15, about one per second of flame, and amounts added by scripts; hits are divided by it, and it breaks score ties (fewer is better); kept across a respawn
     u8  unk_1AC;
     u8  pad1AD[0x2];
     s8  unk_1AF;
@@ -227,9 +227,9 @@ typedef struct SpawnRecord {
     u8  heading;
     /* 0xD */ u8  scriptKey;  // start value of the actor's scriptKey; some players get 1 instead
     /* 0xE */ u8  healthAndFlags;  // low four bits: health at the start, a player's health is then set from its PlayerRecord; 0x80: long falls take no health
-    /* 0xF */ u8  moveTurnStep;  // largest turn of the move angle per update, 256 per turn; also the first faceTurnStep
+    /* 0xF */ u8  moveTurnStep;  // largest turn of the move angle per time step, 256 per turn; also the first faceTurnStep
     /* 0x10 */ u8  drawFlags;  // bits 0-1 own vertex buffers, 2-3 lighting, 0x10 no plain shadow, 0x20 posed even when no view shows it, 0x80 no near limit
-    /* 0x11 */ u8  zoneId;  // id of the ZoneSet that limits the position, 0 for none
+    /* 0x11 */ u8  zoneSetId;  // id of the ZoneSet that limits the position, 0 for none
     u8  unk_12;
     u8  unk_13;
     s16 unk_14;
@@ -359,14 +359,14 @@ struct struct127 {
     /* 0x5C */ u32 parentJoint;  // joint matrix of the parent that this actor follows
     /* 0x60 */ s16 spriteFrame;  // texture frame of a sprite actor, 8.8 fixed point
     /* 0x62 */ s16 spriteFrameStep;  // added to spriteFrame each update
-    /* 0x64 */ s8  animationLoopTicks;  // an animation event takes the ticks of the update off it and, while it is not negative, jumps back in the animation
+    /* 0x64 */ s8  animationLoopTicks;  // in 1/30 s; an animation event takes the time of the update off it and, while it is not negative, jumps back in the animation
     /* 0x65 */ u8  parentIndexPlusOne;  // index + 1 of the actor this one is attached to, 0 if none
     u8  unk_66;  // flags
     u8  pad67;
     /* 0x68 */ u8  textureIndex[2];  // entries of the model's texture table bound to segments 10 and 11
     u8  pad6A[0x2];
     /* 0x6C */ u8  blinkCode[2];  // per eye channel: below 10 a blink step, else a texture index + 10
-    /* 0x6E */ s8  blinkTimer;  // counted down; the blink controls change at 0
+    /* 0x6E */ s8  blinkTimer;  // in 1/60 s, counted down; the blink controls change at 0
     /* 0x6F */ u8  expression;  // index of the current expression record
     /* 0x70 */ u8  defaultExpression;  // expression restored when the timer of the current one ends
     u8  pad71[0x3];
@@ -458,7 +458,7 @@ struct struct127 {
     u8  unk_110;
     u8  pad111;
     /* 0x112 */ u16 slideHeading;  // downhill direction, 65536 per turn
-    /* 0x114 */ f32 attackMoveTimeLeft;  // the attack move ends below 0; 254 or more does not run out
+    /* 0x114 */ f32 attackMoveTimeLeft;  // in time steps (D_800D1550); the attack move ends below 0; 254 or more does not run out
     /* 0x118 */ f32 waterY;  // height of the water here, or of the ground if that has material type 8; 10000 below a surface of type 8; -10000 if none
     /* 0x11C */ f32 previousWaterY;  // waterY of the update before
     /* 0x120 */ s16 minWaterY;  // waterY is raised to at least this, set by a zone; -10000 if none
@@ -550,12 +550,12 @@ struct struct127 {
     u8  unk_1E0[3];
     u8  pad1E3;
     /* 0x1E4 */ u8  zoneSetId;  // id of the ZoneSet in D_800D18B0 whose pillars limit x and z, 0 for none
-    /* 0x1E5 */ u8  moveTurnStep;  // largest turn of moveAngle per update, 256 per turn
-    /* 0x1E6 */ u8  faceTurnStep;  // largest turn of facingAngle per update, 256 per turn
+    /* 0x1E5 */ u8  moveTurnStep;  // largest turn of moveAngle per time step (D_800D1550), 256 per turn
+    /* 0x1E6 */ u8  faceTurnStep;  // largest turn of facingAngle per time step (D_800D1550), 256 per turn
     /* 0x1E7 */ u8  moveTurnStepLow;  // low byte of moveTurnStep
     /* 0x1E8 */ u8  faceTurnStepLow;  // low byte of faceTurnStep; func_150599C8 adds it to any step it is given
     u8  pad1E9;
-    /* 0x1EA */ u16 maxTurnStepChange;  // how far a turn step may differ from the last one, 65536 per turn; 0 for no limit
+    /* 0x1EA */ u16 maxTurnStepChange;  // how far a turn step may differ from the last one, per time step (D_800D1550), 65536 per turn; 0 for no limit
     /* 0x1EC */ u16 lastTurnStep;  // last signed turn of moveAngle, 65536 per turn
     u8  pad1EE[0x2];
     u32 pad1F0;
@@ -592,12 +592,12 @@ struct struct127 {
     s16 unk224;
     u8  unk226;  // tilt scale; for path flyers the height-tracking width (0 off, 0xFF falls)
     u8  pad227;
-    /* 0x228 */ u8  inputBlockTime;  // time left without player input, counted down by D_800BE9A0
+    /* 0x228 */ u8  inputBlockTime;  // time left without player input, counted down by D_800BE9A0 (1/30 s)
     /* 0x229 */ u8  sightHeight;  // units of 8; 0 any height, 0xFF same as sightRange
     /* 0x22A */ u8  nearBlockedHeight;  // units of 8; no near check while the height to actor 0 is less than this; 0 unused
     s8  unk22B;
     u16 unk22C;  // flags
-    /* 0x22E */ u16 sightDelay;  // time until the sight and near checks run again, counted down by D_800BE9A0; stands still in unk223 modes 1, 2, 3 and most of 6
+    /* 0x22E */ u16 sightDelay;  // time until the sight and near checks run again, counted down by D_800BE9A0 (1/30 s); stands still in unk223 modes 1, 2, 3 and most of 6
     u8  pad230;
     /* 0x231 */ u8  interceptSpeed;  // speed assumed when leading the target (unk223 0x10)
     /* 0x232 */ u8  scriptKey;  // key of the script that starts when scriptCommand is NULL, see func_1507BB28; the running script can be another one
@@ -709,7 +709,7 @@ typedef struct CameraBlend {
     /* 0x34 */ f32 endYawOffset;  // degrees
     /* 0x38 */ f32 endPitchOffset;  // degrees
     /* 0x3C */ f32 fraction;  // 0 at the start, 1 at the end
-    /* 0x40 */ u16 duration;  // frames
+    /* 0x40 */ u16 duration;  // 1/60 s
 } CameraBlend;
 
 /* Camera of one view; func_15005290 allocates one per view behind D_800DBFF0. */
@@ -841,7 +841,7 @@ struct struct108 {
     /* 0x5F8 */ s16 unk_5F8;
     /* 0x5FA */ s16 unk5FA;
     /* 0x5FC */ s16 clearDepthFrames;  // frames for which rowDepths is cleared and not scanned
-    /* 0x5FE */ s16 blockedFramesLeft;  // counts down from 60 while both sides are blocked; at 0 the camera is put on the actor
+    /* 0x5FE */ s16 blockedTicksLeft;  // counts down from 60 (1 s) in 1/60 s while both sides are blocked; at 0 the camera is put on the actor
     /* 0x600 */ u8  distanceBlocked;  // 1 when a wall shortened targetDistance this frame
     /* 0x601 */ u8  pad601[0x3];
     /* 0x604 */ f32 freeDistance;  // distance to the wall less 12 or 16, at least 50; targetDistance when none is hit
@@ -942,7 +942,7 @@ struct struct108 {
     /* 0x7F4 */ CameraBlend blend;
     /* 0x838 */ f32 blendEndHeight;  // camera height at the end of the blend
     /* 0x83C */ f32 blendStartHeight;  // camera height at the start of the blend
-    /* 0x840 */ s16 blendFramesLeft;
+    /* 0x840 */ s16 blendTicksLeft;  // 1/60 s left of the blend
     /* 0x842 */ u8  pad842[0x2];
     /* 0x844 */ f32 unk_844;
     /* 0x848 */ u8  unk_848;
@@ -983,9 +983,9 @@ struct struct108 {
     /* 0x8D8 */ f32 yawTurnFractionVelocity;
     /* 0x8DC */ f32 yawTurnFraction;  // share of the change of direction between camera and lookAt since the last frame that is added to yaw
     /* 0x8E0 */ f32 recenterYawVelocity;  // velocity of yaw while the camera turns behind the actor
-    /* 0x8E4 */ u8  recenterHeldFrames;  // button 0x4: 1 at the press, counts to 15 while held; keeps its value while the turn goes on after a short press, 0 when no turn runs
+    /* 0x8E4 */ u8  recenterHeldTicks;  // button 0x4: 1 at the press, counts to 15 (1/60 s) while held; keeps its value while the turn goes on after a short press, 0 when no turn runs
     /* 0x8E5 */ u8  pad8E5[0x3];
-    /* 0x8E8 */ s32 recenterFrames;  // frames left to turn behind the actor after button 0x4 is let go
+    /* 0x8E8 */ s32 recenterTicks;  // 1/60 s left to turn behind the actor after button 0x4 is let go; not affected by slow motion
     /* 0x8EC */ u8  recenterDistanceSet;  // 1 while the held button has replaced the distance preset by 300 and 150
     /* 0x8ED */ u8  unk8ED;
     /* 0x8EE */ u8  pad8EE[0x2];
@@ -1117,7 +1117,7 @@ typedef struct CameraPacket {
     /* 0x04 */ s32 unk_4;  // entry of D_800C35EA
     /* 0x08 */ f32 fovOffset;  // degrees added to both field of view angles
     /* 0x0C */ f32 returnYaw;  // commands 8 and 10: yaw of the camera after the scene; 999 in command 10: behind the actor
-    /* 0x10 */ s32 blendDuration;  // command 10: frames of the blend back to the actor
+    /* 0x10 */ s32 blendDuration;  // command 10: length of the blend back to the actor, in 1/60 s
     /* 0x14 */ Vec3f position;
     /* 0x20 */ f32 unk_20;  // target x, or roll
     /* 0x24 */ f32 unk_24;  // target y, or pitch
@@ -1453,7 +1453,7 @@ typedef struct MenuPlayerStats {
     /* 0x0 */ s16 hits;  // hits on actors of another team
     u8  pad02[0x2];
     s16 unk_04;
-    /* 0x6 */ s16 shotsFired;  // copy made at the end of the match, divides hits for the percentage
+    /* 0x6 */ s16 attackCount;  // copy made at the end of the match, divides hits for the percentage
     /* 0x8 */ s16 hitsTaken;  // hits by any actor, its own and its team's too; nothing reads it
     /* 0xA */ s16 teamKills;  // kills on the own team, the own death by an own hit counts too
 } MenuPlayerStats;
@@ -1477,7 +1477,7 @@ typedef struct MenuState {
     s8  holdX[4];  // time the stick has been held
     s8  holdY[4];
     s8  mode;  // 0 main menu, 1 match setup
-    /* 0x3F */ s8  setupScreen;  // screen of the match menu: 0 match list, 1 teams, 2 settings, 3 results after a match
+    /* 0x3F */ s8  setupScreen;  // screen of the match menu: 0 match list, 1 teams, 2 settings, 3 results after a match, 4 players joining, 5 number of added players
     /* 0x40 */ s8  drawnSetupScreen;  // setupScreen before this update, for drawing
     s8  cursor;
     s8  rules;  // index of the chosen rules in D_800AB68C
@@ -1571,7 +1571,7 @@ typedef struct BotTable {
     u8  pad1DC[0x40];
     s32 unk_21C[16];
     s32 unk_25C[16];
-    /* 0x29C */ s32 fireTimers[16];  // ticks since the current firing interval began, negative while the first shot is delayed
+    /* 0x29C */ s32 fireTimers[16];  // 1/60 s since the current firing interval began, negative while the first shot is delayed
     u8  pad2DC[0x40];
     /* 0x31C */ s32 aimTargetPlusTwo[16];  // actor index plus 2, 0 for none; func_1508CAD8 looks it up as spawnIndex, the same number for players
     /* 0x35C */ s32 deathHandled[16];  // 1 once the death or the drop-out was handled, also set for a newly placed actor; 0 again while the actor has health
@@ -1591,25 +1591,25 @@ typedef struct BotTable {
     s32 unk_E64[16];
     /* 0xEA4 */ s32 itemCount;
     /* 0xEA8 */ s32 itemPlaceCount;
-    /* 0xEAC */ s32 itemReturnTime;  // ticks until a taken or left item appears again
+    /* 0xEAC */ s32 itemReturnTime;  // 1/60 s until a taken or left item appears again
     /* 0xEB0 */ s32 heldItems[16];  // item index per actor, -1 for none
     /* 0xEF0 */ s32 itemObjects[32];  // objectId of the placed object
     /* 0xF70 */ s32 itemOwners[32];  // actor index, 0x2000 may be set, -1 for none and for a held item with flag 2
     /* 0xFF0 */ s32 forcedKinds[32];  // per actor: item kind that replaces the one from heldItems, 0 for no replacement, 0x457 for empty hands
-    /* 0x1070 */ s32 itemTimers[32];  // ticks until the item appears, 0 when it can be taken, -1 while it is held (never -1 with flag 2)
+    /* 0x1070 */ s32 itemTimers[32];  // 1/60 s until the item appears, 0 when it can be taken, -1 while it is held (never -1 with flag 2)
     /* 0x10F0 */ s32 itemPlaces[32];  // place the item is at, -1 for none
     /* 0x1170 */ s32 defaultKind;  // item kind of actors that hold no item
     /* 0x1174 */ s32 itemKinds[32];
     /* 0x11F4 */ s32 itemFlags[32];  // 1 random place, 2 comes back while it is still held, 4 gets no new place when it comes back
     /* 0x1274 */ s32 fixedItemPlaces[32];  // place index per item, used when itemFlags has neither 1 nor 4
-    /* 0x12F4 */ s32 dropTimers[32];  // ticks a dropped item stays where its owner died, 0 when not dropped
+    /* 0x12F4 */ s32 dropTimers[32];  // 1/60 s a dropped item stays where its owner died, 0 when not dropped
     /* 0x1374 */ s32 dropX[32];  // where the owner died
     /* 0x13F4 */ s32 dropY[32];  // 50 units above the owner
     /* 0x1474 */ s32 dropZ[32];
     /* 0x14F4 */ s32 itemPlaceNodes[32];  // id of the path node of each place
     s32 unk_1574[16];
     /* 0x15B4 */ u8  enemyWeights[0x100];  // 16 per actor, factor of the enemy cost in units of 1/255
-    /* 0x16B4 */ f32 frameTime;  // D_800BE9E4, but 1 instead of 0
+    /* 0x16B4 */ f32 frameTime;  // D_800BE9E4 (1/60 s since the last update), but 1 instead of 0
     /* 0x16B8 */ f32 playerCostScale;  // factor on the cost of local players, from the bot level
     /* 0x16BC */ s16 tableId;  // id of the script whose data this table is (D_800D2E48), 0xB7 to 0xBE without 0xBC
     u8  pad16BE[2];
@@ -1629,7 +1629,7 @@ typedef struct BotTable {
     /* 0x17A8 */ f32 aimX[16];  // point the actor aims at
     /* 0x17E8 */ f32 aimY[16];
     /* 0x1828 */ f32 aimZ[16];
-    /* 0x1868 */ f32 aimRate[16];  // share of the way to the target the aim point moves per tick
+    /* 0x1868 */ f32 aimRate[16];  // share of the way to the target the aim point moves per 1/60 s
 } BotTable;
 
 /* The newest save of one slot, D_800BE3F8 holds the three slots. */

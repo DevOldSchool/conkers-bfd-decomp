@@ -276,7 +276,7 @@ s32 func_15081E78(struct127 *arg0, HitAEB40 *arg1, u32 arg2) {
 
     collide = 1;
     if (arg0->extension != NULL) {
-        arg0->extension->shotsFired++;
+        arg0->extension->attackCount++;
     }
     if (arg1->type == 0) {
         return 0;
@@ -684,7 +684,7 @@ s32 func_15082A44(SpawnRecord *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
         if (actor->unkF8 & 0x800000) {
             D_800C67F0 = 1;
         }
-        actor->zoneSetId = arg0->zoneId;
+        actor->zoneSetId = arg0->zoneSetId;
         actor->unk_66 = arg0->drawFlags;
         actor->ambientColor[0] = 0x78;
         actor->ambientColor[1] = 0x78;

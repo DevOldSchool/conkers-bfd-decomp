@@ -849,7 +849,7 @@ void func_151D5148(struct127 *arg0) {
         temp_v0->unk24 = (s16) (temp_v1 - 1);
         temp_v0 = arg0->extension;
     }
-    temp_v0->shotsFired = (s16)(temp_v0->shotsFired + 1);
+    temp_v0->attackCount = (s16)(temp_v0->attackCount + 1);
 }
 void func_151450B4(void *, void *, void *);
 

@@ -337,7 +337,7 @@ void func_1507D1D8(struct127 *arg0) {
     s32 choice;
     s32 slot;
 
-    saved = arg0->extension->shotsFired;
+    saved = arg0->extension->attackCount;
     state = arg0->extension->unk_1B0;
     actorState = arg0->unk_328;
     mode = arg0->extension->unk_1AF;
@@ -378,7 +378,7 @@ void func_1507D1D8(struct127 *arg0) {
     arg0->extension->deathStage = 0;
     arg0->extension->respawnRequested = 0;
     arg0->extension->deathStageTicks = 0;
-    arg0->extension->shotsFired = saved;
+    arg0->extension->attackCount = saved;
     arg0->health = D_8008726C;
     arg0->unk22C = arg0->unk22C | 0x100;
     arg0->extension->availableAction = 0;

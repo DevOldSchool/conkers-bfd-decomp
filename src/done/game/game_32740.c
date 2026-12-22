@@ -127,7 +127,7 @@ void func_150054C4(struct108 *view, u32 index, s16 resource, s32 mode) {
     D_800C3671 = 0;
     D_80089524[state->viewIndex] = 0;
     D_80089534[state->viewIndex] = 0;
-    state->blockedFramesLeft = 0x3C;
+    state->blockedTicksLeft = 0x3C;
     state->snapUpdates = 1;
 }
 

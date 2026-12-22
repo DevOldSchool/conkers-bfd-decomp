@@ -15,6 +15,15 @@ How to read the tables:
 - A member that has no row was left as a placeholder because its uses do not
   settle one meaning, or because nothing typed reads it.
 
+Units of time, as the comments use them:
+
+- 1/60 s: counted with `D_800BE9E4`, the ticks since the last update (after slow
+  motion), or `D_800BEA08`, the same before slow motion.
+- 1/30 s: counted with `D_800BE9A0`, half of the ticks as a whole number.
+- Time step: `D_800D1550`, half of the ticks as a fraction (with an upper limit),
+  times the actor's `timeScale`.
+- Update or frame: once each time the code runs, however many ticks passed.
+
 A name states what the code does with a member. It is not a claim about the
 original source.
 
@@ -41,11 +50,11 @@ original source.
 | `unk5C` | `parentJoint` | joint matrix of the parent that this actor follows | `func_1502DF38` game_58F80.c:1039 and 1081, `func_1502F264` game_58F80.c:1507: index into the joint matrices (unk1D4) of the actor in unk65 |
 | `unk60` | `spriteFrame` | texture frame of a sprite actor, 8.8 fixed point | `func_1502C608` game_58F80.c:360-370 wraps it at `frames << 8`; `func_15095060` game_C2350.c:60 uses `>> 8` as the frame index |
 | `unk_62` | `spriteFrameStep` | added to spriteFrame each update | `func_1502C608` game_58F80.c:361 adds it to unk60 |
-| `unk64` | `animationLoopTicks` | an animation event takes the ticks of the update off it and, while it is not negative, jumps back in the animation | `func_150739C0` game_981E0.c:3807: less the tick count; while it is not negative the event returns a new animation time (D_800D1878, game_981E0.c:82; game_A9260.c, `func_1507BDB0`). Check: game_981E0.c:3806-3812: only one update of D_800BE9A0 is taken off per pass of the event, so it is not elapsed time if the loop spans several updates |
+| `unk64` | `animationLoopTicks` | in 1/30 s; an animation event takes the time of the update off it and, while it is not negative, jumps back in the animation | `func_150739C0` game_981E0.c:3807: less the tick count; while it is not negative the event returns a new animation time (D_800D1878, game_981E0.c:82; game_A9260.c, `func_1507BDB0`). Check: game_981E0.c:3806-3812: only one update of D_800BE9A0 is taken off per pass of the event, so it is not elapsed time if the loop spans several updates. Unit: game_981E0.c:3807 takes off D_800BE9A0 |
 | `unk65` | `parentIndexPlusOne` | index + 1 of the actor this one is attached to, 0 if none | `func_1502F264` game_58F80.c:1498-1520 copies position and angles from actor unk65 - 1; `func_1502DF38` draws with its joint; writers store index + 1 (game_AEB40.c:1082, game_A28B0.c:1932) |
 | `unk_68` | `textureIndex` | entries of the model's texture table bound to segments 10 and 11 | `func_1502F01C` game_58F80.c:1484-1485: index into D_800C5338[id], segments 10 and 11; from the expression record in `func_1507E5C8` (game_AB760.c) |
 | `unk_6C` | `blinkCode` | per eye channel: below 10 a blink step, else a texture index + 10 | recorded: character_expression_semantics.md (`blinkCode0`, `blinkCode1`); `func_1502EEF4` game_58F80.c:1418-1431, `func_1502F01C` game_58F80.c:1456 |
-| `unk6E` | `blinkTimer` | counted down; the blink controls change at 0 | `func_1507E2B0` game_AB760.c (private view): counts down, then toggles the blink controls and picks a new random time; random start value (game_83300.c:4034) |
+| `unk6E` | `blinkTimer` | in 1/60 s, counted down; the blink controls change at 0 | `func_1507E2B0` game_AB760.c (private view): counts down, then toggles the blink controls and picks a new random time; random start value (game_83300.c:4034). Unit: game_AB760.c:61-64 takes off D_800BE9E4 |
 | `unk_6F` | `expression` | index of the current expression record | the private view in game_AB760.c calls it `expression`; `func_1507E908` indexes the expression records with it; game_58F80.c:1463 |
 | `unk_70` | `defaultExpression` | expression restored when the timer of the current one ends | recorded: character_expression_semantics.md ("Default expression index"); game_90840.c:2745 compares it with the current one |
 | `unk74` | `hiddenViews` | bits 0 to 3: not drawn in that view; bit 7 is set while the actor's detached parts are in use | `func_1502E4C4` game_58F80.c:1141-1247 sets one bit per view; `func_1502C974` game_58F80.c:472 draws nothing if the view's bit is set; `& 0xF == 0xF` means hidden everywhere |
@@ -83,7 +92,7 @@ original source.
 | `unk_108` | `lastHitActor` | index of the actor this one hit last, plus 0x80 | `func_1505B9C4` game_83300.c:2634, `func_1505C1E4` 2795; 3082 indexes D_800CC2D0 less 128 entries; game_80B80.c:383 masks it |
 | `unk_10A` | `lastHitBy` | index of the actor that hit this one last, plus 0x80; the owner's index if that actor has one; below 0x80 for none | `func_1505B9C4` game_83300.c:2630-2632; `func_15099C14` game_C4DC0.c:1246 masks 0x80 and indexes D_800CC2D0. Check: game_C4DC0.c:1246-1250 treats a clear 0x80 as none; a script can store any value, 572 |
 | `unk_112` | `slideHeading` | downhill direction, 65536 per turn | `func_15051558` game_79F10.c:1900 angle of the ground normal; 1946 copies it to unk76 |
-| `unk114` | `attackMoveTimeLeft` | the attack move ends below 0; 254 or more does not run out | `func_1505C7D8` game_83300.c:2903-2908 counts it down by D_800D1550. Check: moveTimeLeft beside moveAngle/moveTurnStep reads as time left to walk; it only ends unkD0, game_83300.c:2903-2908 |
+| `unk114` | `attackMoveTimeLeft` | in time steps (D_800D1550); the attack move ends below 0; 254 or more does not run out | `func_1505C7D8` game_83300.c:2903-2908 counts it down by D_800D1550. Check: moveTimeLeft beside moveAngle/moveTurnStep reads as time left to walk; it only ends unkD0, game_83300.c:2903-2908. Unit: game_83300.c:2904 takes off D_800D1550 |
 | `unk118` | `waterY` | height of the water here, or of the ground if that has material type 8; 10000 below a surface of type 8; -10000 if none | arg4 of `func_1510E950` game_13BB20.c; in_water starts at `y_position < unk118 - 60`, game_79F10.c:1272-1314; swimming game_77BE0.c:321-474; floating game_83300.c:1262. Check: game_13BB20.c:370-375. Type 8 is water: the step sound is forced to 8 below waterY, game_981E0.c:561-563. No use contradicts water |
 | `unk11C` | `previousWaterY` | waterY of the update before | `func_1504CB98` game_79F10.c:633, 637 |
 | `unk120` | `minWaterY` | waterY is raised to at least this, set by a zone; -10000 if none | game_79F10.c:1277, 1313; `func_150A11C4` game_CDE80.c:254, 352 |
@@ -114,11 +123,11 @@ original source.
 | `unk1D4` | `jointMatrices` | one 4x4 matrix per joint, NULL while not drawn | recorded: docs/evidence/assets/models/us_bank09_effect_models.md:58, 0x40 bytes each; game_58F80.c:892-1098 writes |
 | `unk_1DD` | `ambientColor` | red, green, blue; ambient light of the last draw, smoothed over time | `func_1515D914` game_18A8F0.c:153, parameter history: blended 3 to 1 with the new ambient and stored back |
 | `unk1E4` | `zoneSetId` | id of the ZoneSet in D_800D18B0 whose pillars limit x and z, 0 for none | `func_15055E50` game_83300.c:31-107. Check: "zone" is also the name for the boxes of D_800D3098 (game_CDE80.c:340, 362, and the zone that sets minWaterY); those are other objects. ZoneSet is the declared type, include/game_objects.h:467 |
-| `unk1E5` | `moveTurnStep` | largest turn of moveAngle per update, 256 per turn | `func_15056B08` game_83300.c:490: `(unk1E5 << 8) + unk1E7`, the limit for `func_15059B54` |
+| `unk1E5` | `moveTurnStep` | largest turn of moveAngle per time step (D_800D1550), 256 per turn | `func_15056B08` game_83300.c:490: `(unk1E5 << 8) + unk1E7`, the limit for `func_15059B54`. Unit: game_83300.c:490 multiplies it with D_800CC264 / 100, which is D_800D1550 |
 | `unk1E7` | `moveTurnStepLow` | low byte of moveTurnStep | same line |
-| `unk1E6` | `faceTurnStep` | largest turn of facingAngle per update, 256 per turn | `func_150599C8` game_83300.c:1640 turns unk7A; called at 836 and 881; `func_1507ADE0` game_A28B0.c:2030 |
+| `unk1E6` | `faceTurnStep` | largest turn of facingAngle per time step (D_800D1550), 256 per turn | `func_150599C8` game_83300.c:1640 turns unk7A; called at 836 and 881; `func_1507ADE0` game_A28B0.c:2030. Unit: func_150599C8 (game_83300.c:1640) multiplies it with D_800CC264 / 100, which is D_800D1550 |
 | `unk1E8` | `faceTurnStepLow` | low byte of faceTurnStep; func_150599C8 adds it to any step it is given | `func_150599C8` game_83300.c:1640 (field1E8). Check: game_83300.c:1640; callers also pass 6, 8, 16 (game_79F10.c:1053, game_120950.c:169, game_83300.c:294) |
-| `unk1EA` | `maxTurnStepChange` | how far a turn step may differ from the last one, 65536 per turn; 0 for no limit | `func_15059B54` game_83300.c:1683-1691, `func_150599C8` 1642 |
+| `unk1EA` | `maxTurnStepChange` | how far a turn step may differ from the last one, per time step (D_800D1550), 65536 per turn; 0 for no limit | `func_15059B54` game_83300.c:1683-1691, `func_150599C8` 1642. Unit: game_83300.c:1643, 1684: also times D_800CC264 / 100 |
 | `unk1EC` | `lastTurnStep` | last signed turn of moveAngle, 65536 per turn | `func_15059B54` game_83300.c:1685-1707 |
 | `unk1FC` | `motionFlags` | 1 animation travel valid, 2 animation restarted, 4 animation looped, 8 skip the next move | func_1502DB84 game_58F80.c:946-955 sets 1, clears 2; func_15059C84 game_83300.c:1739-1775 tests 8 and 1; game_83300.c:817 sets 8; game_83300.c:3637 sets 2; game_981E0.c:4283 and game_A9260.c:68-122 set 4 |
 | `unk1FD` | `animationEndTurn` | heading change when the animation ends, 1/256 turn | game_83300.c:3646-3650 copies it from the animation record; game_A9260.c:96-99 adds it to the heading at the end; game_981E0.c:198 |
@@ -131,10 +140,10 @@ original source.
 | `unk21E` | `pathPointIndex` | point the actor goes to: entry + 1 of D_800D2104[spawnIndex] | func_15056B08 game_83300.c:811-832; game_DE5A0.c:127,141; A28B0 path commands. Check: unk13F is renamed spawnIndex in p4 |
 | `unk21F` | `pathPointLimit` | one past the last point; 0 for the whole path | game_83300.c:811-829: divisor when the index wraps; A28B0 func_15075650 |
 | `unk220` | `firstPathPoint` | lowest value of pathPointIndex | game_83300.c:829-832: the index is raised to it after a wrap; A28B0 func_15075650, func_150778F0, func_1507ACB0 |
-| `unk228` | `inputBlockTime` | time left without player input, counted down by D_800BE9A0 | game_79F10.c:334 clears stick and buttons while it is not 0; set to 10 or 30 in game_83300.c:2189-2191; counted down by D_800BE9A0 in func_1504BC38 (game_77BE0.c:618, view field228). Check: not updates: game_77BE0.c:608-612 subtracts D_800BE9A0, which is half the frame ticks (game_45B80.c:663) |
+| `unk228` | `inputBlockTime` | time left without player input, counted down by D_800BE9A0 (1/30 s) | game_79F10.c:334 clears stick and buttons while it is not 0; set to 10 or 30 in game_83300.c:2189-2191; counted down by D_800BE9A0 in func_1504BC38 (game_77BE0.c:618, view field228). Check: not updates: game_77BE0.c:608-612 subtracts D_800BE9A0, which is half the frame ticks (game_45B80.c:663). Unit: game_77BE0.c:609-612 takes off D_800BE9A0 |
 | `unk229` | `sightHeight` | units of 8; 0 any height, 0xFF same as sightRange | game_83300.c:668-674: limit on the height difference of the sight check |
 | `unk_22A` | `nearBlockedHeight` | units of 8; no near check while the height to actor 0 is less than this; 0 unused | game_83300.c:587-590; set in game_A28B0.c:1657 |
-| `unk22E` | `sightDelay` | time until the sight and near checks run again, counted down by D_800BE9A0; stands still in unk223 modes 1, 2, 3 and most of 6 | game_83300.c:570, 607-617 counts it down by D_800BE9A0; 644, 654 test it; setters game_A28B0.c:416, game_981E0.c:3615, game_C4DC0.c:1019, game_90840.c:1600. Check: game_83300.c:559 clears canAct in those modes and the countdown at 606-617 is inside if (canAct); the near check is off meanwhile (570) |
+| `unk22E` | `sightDelay` | time until the sight and near checks run again, counted down by D_800BE9A0 (1/30 s); stands still in unk223 modes 1, 2, 3 and most of 6 | game_83300.c:570, 607-617 counts it down by D_800BE9A0; 644, 654 test it; setters game_A28B0.c:416, game_981E0.c:3615, game_C4DC0.c:1019, game_90840.c:1600. Check: game_83300.c:559 clears canAct in those modes and the countdown at 606-617 is inside if (canAct); the near check is off meanwhile (570). Unit: game_83300.c:617 takes off D_800BE9A0 |
 | `unk231` | `interceptSpeed` | speed assumed when leading the target (unk223 0x10) | game_83300.c:530-535: target speed * (distance / value) is added to the target position; game_A28B0.c:247. Check: movementMode is not a member of struct127; p6 gives that name to struct108.unk2C, so the comment points to the camera |
 | `unk232` | `scriptKey` | key of the script that starts when scriptCommand is NULL, see func_1507BB28; the running script can be another one | func_1507BC14 passes it to func_1507BB28 when scriptCommand is NULL; set from SpawnRecord.unk_D (game_AEB40.c:651); us_animation_programs.md calls the argument the key. Check: sight, near, wide sight, found, sharp turn and drop start scripts through scriptCommand and leave this alone (game_83300.c:514, 598, 640, 708, 802, 1218); wall, landing and hit scripts are written here (1162, 2236, 3084) |
 | `unk233` | `sightScriptKey` | script started when actor 0 is seen; 0 off. With unk25C bit 0 also when actor unk_25B is inside the circle of path entry 0 | game_83300.c:656, 710 and 514; game_A28B0.c:230. Check: game_83300.c:512-518: second trigger without any sight test (func_1505693C only tests the circle of path entry 0) and without the test for 0 |
@@ -221,7 +230,7 @@ original source.
 | `unk11A` | `actionStage` | 0 none, 1 starting, 2 ready, 3 ending (currentAction is then already 0); not every action uses it | `func_150642AC` game_90840.c:569-591 and `func_15065A5C`: 1 with the start animation, 2 while the action can be used, 3 with the end animation, 0 none; jumps and turns are blocked at 1 and 3 (game_83300.c:4220, game_79F10.c:855). Check: "of currentAction" is wrong for 3: game_90840.c:1373-1376 and 2893-2894 set 3 and clear currentAction together; game_90840.c:569-591 sets stages too; several actions stay at 0 |
 | `unk120` | `deathStage` | 0 alive, 1 to 9 the steps from death to respawn, 10 no respawn, 11 and 12 a shorter way to the respawn | `func_1507CD64` game_A9D90.c:166-298 leaves 0, `func_1507C8FC` :33-125 and `func_151814FC` game_1AC2F0.c:574-615 step it, `func_1507D1D8` (respawn) :378 sets 0 again. Check: 10 is an end, not a step: game_A9D90.c:427 and 452 (match over, no lives left); 11 and 12 are entered on their own path (game_A9D90.c:64-72, 298) |
 | `unk122` | `respawnRequested` | lets deathStage go from 5 to 6 | game_A9D90.c:90-101: set by the A button or when no choice is needed, and lets stage 5 go to 6 |
-| `unk124` | `deathStageTicks` | time left in deathStage 2 or 7 | game_A9D90.c:62-112, game_1AC2F0.c:608: counted down by D_800BE9E4 in stages 2 and 7, which end at 0 |
+| `unk124` | `deathStageTicks` | time left in deathStage 2 or 7; in 1/60 s | game_A9D90.c:62-112, game_1AC2F0.c:608: counted down by D_800BE9E4 in stages 2 and 7, which end at 0. Unit: game_A9D90.c:77, 83, 110 take off D_800BE9E4 |
 | `unk129` | `targetIndex` | actor index, -1 for none | game_B4080.c:2809 stores `targets[arg0]`; game_11A680.c:375, 389 indexes D_800CC2D0 with it |
 | `unk12A` | `aimError` | 0 or 1, chosen at random; 1 makes the computer aim 10 degrees and 400 units off | game_B4080.c:2834-2838: 0, or 1 by a random test against a skill table; game_11A680.c:404-406 adds 10 degrees and 400 units with it |
 | `unk_130` | `viewDirection` | unit vector from viewOrigin to viewTarget | camera/camera_camera.c:1640-1656 and 1866-1877: unit vector from the two angles, camera position, position + vector; game_159940.c:216-218 stores direction, eye, at; game_200930.c:868-887 follows the line |
@@ -239,10 +248,10 @@ original source.
 | `unk_194` | `resetViewAngles` | 1 makes the next first person view start from the actor's yaw | camera/camera_camera.c:1467, 1489, 1521 set 1, :1524-1531 restarts both angles from the actor and clears it |
 | `unk197` | `firstPersonView` | 0 off, 2 on | camera/camera_camera.c:1496 set to 2 on entry, :1555-1657 camera placed at the actor's eye, `func_15127EB8` :1893 clears it; the stick then turns viewYawTarget and viewPitchTarget |
 | `unk19B` | `grenadeThrowStage` | 0 none, 1 to 4 one kind of throw, 5 to 7 the other | game_79F10.c:311-321 starts 1 or 5 when grenade_count is not 0; `func_15065A5C` game_90840.c:2850-2966 steps 1-4 and 5-7 |
-| `unk_19C` | `grenadeFuse` | ticks left on the grenade in the hand, from 240; the thrown grenade takes it over | game_90840.c:2873-2886: 240, counted down while held, at 0 the throw is ended; game_981E0.c:4014-4021 gives the rest to the thrown one; game_5D2C0.c:2621 faster sound below 120 |
-| `unk19E` | `attackDelay` | ticks until the next attack is allowed | game_90840.c:1916-2822: set to 30-180 with each attack, which needs it to be 0; counted down game_77BE0.c:631-634 |
+| `unk_19C` | `grenadeFuse` | 1/60 s left on the grenade in the hand, from 240; the thrown grenade takes it over | game_90840.c:2873-2886: 240, counted down while held, at 0 the throw is ended; game_981E0.c:4014-4021 gives the rest to the thrown one; game_5D2C0.c:2621 faster sound below 120. Unit: game_90840.c:2880 takes off D_800BE9E4 |
+| `unk19E` | `attackDelay` | 1/60 s until the next attack is allowed | game_90840.c:1916-2822: set to 30-180 with each attack, which needs it to be 0; counted down game_77BE0.c:631-634. Unit: game_77BE0.c:631-633 takes off D_800BE9E4 |
 | `unk_1A6` | `extraHeight` | added to the actor's height by func_1507C3E0; one attachment type adds 0xAA | `func_1507C3E0` game_A9820.c:153 `height += field_1A6`; attachment type 0x5A adds 0xAA when attached and takes it off again (game_5D2C0.c:840, 902) |
-| `unk1AA` | `shotsFired` | shots, grenade throws and seconds of flame; divides the hits for the accuracy percentage; kept across a respawn | + 1 per attack (game_AEB40.c:279, game_200930.c:852, game_FBBF0.c:69, game_90840.c:2123, 2874); src/game/game_215960.c:704-710 `players[i].unk_00 * 100 / total`. Check: "attacks made" is too wide, melee swings are not counted; counted at game_90840.c:2123, 2874, game_AEB40.c:279, game_FBBF0.c:69, effects/characterflamethrower.c:2719 (once per 61 ticks) |
+| `unk1AA` | `attackCount` | attacks counted for the accuracy percentage: shots, grenade throws, starts of action 0x15, about one per second of flame, and amounts added by scripts; hits are divided by it, and it breaks score ties (fewer is better); kept across a respawn | read as the divisor of the hits in game_215960.c:704-710 and as a tie breaker in game_20B0D0.c:3188-3190. + 1 each: game_200930.c:852, grenades game_90840.c:2874, 2971, action 0x15 game_90840.c:2123, game_AEB40.c:279, game_FBBF0.c:69, flame effects/characterflamethrower.c:2719 (once per 61 ticks), game_128D70.c:431; a script adds an amount in game_981E0.c:4178 |
 | `unk_1B3` | `strafing` | 1 when the C buttons moved the actor in this update | game_79F10.c:260 cleared at the start of the update, :606 set when a C button gives a direction; camera/camera_camera.c:1322 then takes the C buttons away from the camera |
 | `unk_1B8` | `turretPitch` | degrees relative to the vehicle, -20 to 80, positive is up | `func_150ED748` game_11A680.c:374-607: turned to a target, or set from the view minus the vehicle's own angles (:528-552); limited to -20..80 and 0..360; sent on as 1/50 degree |
 | `unk_1BC` | `turretYaw` | degrees relative to the vehicle, 0 to 360 | `func_150ED748` game_11A680.c:374-607: turned to a target, or set from the view minus the vehicle's own angles (:528-552); limited to -20..80 and 0..360; sent on as 1/50 degree |
@@ -288,7 +297,7 @@ original source.
 | `unk_18` | `seenInactiveMask` | one bit per actor without its unk_14 bit that had its last update; stays set when the actor gets the unk_14 bit back | func_1508A6FC :1658-1661, 1808; func_1508E89C :3344-3346. Check: there is no member activeMask; func_1508A6FC only sets bits (game_B4080.c:1658-1661), only func_1508E89C clears one (:3345); an actor never in unk_14 gets its bit too |
 | `unk_9C` | `pathGroups` | node group for the height of the actor (func_15085DA8), -1 when not updated | func_1508A6FC :1696 func_15085DA8(y); that function returns the group of path nodes for a height; :1537, 3350 |
 | `unk_11C` | `targetActors` | actor index, -1 for none | func_1508D850 :2806-2818 index of D_800CC2D0; func_1508A6FC :1709 -1 on death; :2047, 2361 |
-| `unk_29C` | `fireTimers` | ticks since the current firing interval began, negative while the first shot is delayed | func_1508A6FC :1673, 1758-1762, 1792: fires when it passes 0; func_1508D850 :2827-2833; func_1508CAD8 :2743. Check: not the time since the last shot: func_1508D850 sets it to 0 also when it does not fire for lack of sight (:2827-2831); mode 1 weapons fire for the whole time from 0 to D_800872D8 (:2739-2746); it is set back to -D_800872E0 whenever there is no aim target (:1791-1792) |
+| `unk_29C` | `fireTimers` | 1/60 s since the current firing interval began, negative while the first shot is delayed | func_1508A6FC :1673, 1758-1762, 1792: fires when it passes 0; func_1508D850 :2827-2833; func_1508CAD8 :2743. Check: not the time since the last shot: func_1508D850 sets it to 0 also when it does not fire for lack of sight (:2827-2831); mode 1 weapons fire for the whole time from 0 to D_800872D8 (:2739-2746); it is set back to -D_800872E0 whenever there is no aim target (:1791-1792). Unit: game_B4080.c:1673 adds D_800BE9E4 |
 | `unk_31C` | `aimTargetPlusTwo` | actor index plus 2, 0 for none; func_1508CAD8 looks it up as spawnIndex, the same number for players | func_1508A6FC :1725-1770 `targets[i] - 2` is the actor index for func_1508CAD8 and actor unk222. Check: func_1508CAD8 passes value - 2 to func_1505EEF4 (:2535), which compares actor 0x13F (game_83300.c:3972), while :1734 and :1750 use it as index of D_800CC2D0; equal for indexes below D_8008FD8C (game_AEB40.c:599-614), not proven above |
 | `unk_35C` | `deathHandled` | 1 once the death or the drop-out was handled, also set for a newly placed actor; 0 again while the actor has health | func_1508A6FC :1698-1722. Check: the test at :1697 is also true for unk_2FD != 0, which func_1505F188 sets to 2 (game_83300.c:4017), so it can be 1 with health left |
 | `unk_39C` | `health` | 0 when not updated | func_1508A6FC :1695 func_150859AC(i, 4) = PlayerRecord.unk_09; others test > 0; :3354 |
@@ -299,24 +308,24 @@ original source.
 | `unk_9DC` | `enemyCosts` | weighted distances in the order of enemyRanking | func_1508A1BC :1568-1577; :2190 |
 | `unk_EA4` | `itemCount` | | loop limit over the item arrays :2853, 3115 |
 | `unk_EA8` | `itemPlaceCount` | | func_1508DC24 :3139 random place below this count |
-| `unk_EAC` | `itemReturnTime` | ticks until a taken or left item appears again | func_1508DAEC :2879, func_1508DC24 :3172, 3176: start value of unk_1070 |
+| `unk_EAC` | `itemReturnTime` | 1/60 s until a taken or left item appears again | func_1508DAEC :2879, func_1508DC24 :3172, 3176: start value of unk_1070 |
 | `unk_EB0` | `heldItems` | item index per actor, -1 for none | func_1508DAEC :2869-2874, func_1508DC24 :3183, func_1508E89C :3362 |
 | `unk_EF0` | `itemObjects` | objectId of the placed object | func_1508DC24 :3116 func_151149AC(id) returns the placed object |
 | `unk_F70` | `itemOwners` | actor index, 0x2000 may be set, -1 for none and for a held item with flag 2 | func_1508DC24 :3179 target. Check: the pickup does not store an owner when itemFlags has 2 (:3175-3180) |
 | `unk_FF0` | `forcedKinds` | per actor: item kind that replaces the one from heldItems, 0 for no replacement, 0x457 for empty hands | func_1508DC24 :2987-3000; func_1508A6FC :1716 cleared on death. Check: "0 for none" reads as no item, but 0 means heldItems counts (:2993-3000); unk31C->unk19B > 0 still overrides it (:2988-2992) |
-| `unk_1070` | `itemTimers` | ticks until the item appears, 0 when it can be taken, -1 while it is held (never -1 with flag 2) | func_1508DC24 :3126-3178, func_1508DAEC :2887. Check: with itemFlags 2 the pickup starts unk_EAC again although the actor holds the item (:3175-3176, 3183) |
+| `unk_1070` | `itemTimers` | 1/60 s until the item appears, 0 when it can be taken, -1 while it is held (never -1 with flag 2) | func_1508DC24 :3126-3178, func_1508DAEC :2887. Check: with itemFlags 2 the pickup starts unk_EAC again although the actor holds the item (:3175-3176, 3183). Unit: game_B4080.c:3128 takes off D_800BE9E4 |
 | `unk_10F0` | `itemPlaces` | place the item is at, -1 for none | func_1508DC24 :3143, 3152, 3180; :2877 |
 | `unk_1170` | `defaultKind` | item kind of actors that hold no item | func_1508DC24 :2997 kind when no item is held |
 | `unk_1174` | `itemKinds` | | func_1508DC24 :2995, 3167, 3194 |
 | `unk_11F4` | `itemFlags` | 1 random place, 2 comes back while it is still held, 4 gets no new place when it comes back | func_1508DAEC :2875, func_1508DC24 :3136, 3137, 3175. Check: flag 2: the pickup still stores heldItems (:3183) but restarts the timer (:3175-3176), so "without being held" is wrong; flag 4 only skips the choice of a place (:3136), a dropped item is still moved to the place of death (:3132-3135) |
 | `unk_1274` | `fixedItemPlaces` | place index per item, used when itemFlags has neither 1 nor 4 | func_1508DC24 :3150. Check: the read at :3150 is inside !(flags & 4) (:3136) |
-| `unk_12F4` | `dropTimers` | ticks a dropped item stays where its owner died, 0 when not dropped | func_1508DAEC :2881 300 on death, func_1508DC24 :3120-3132 |
+| `unk_12F4` | `dropTimers` | 1/60 s a dropped item stays where its owner died, 0 when not dropped | func_1508DAEC :2881 300 on death, func_1508DC24 :3120-3132. Unit: game_B4080.c:3121 takes off D_800BE9E4 |
 | `unk_1374` | `dropX` | where the owner died | func_1508DAEC :2882 actor x_position, func_1508DC24 :3133 |
 | `unk_13F4` | `dropY` | 50 units above the owner | the same, y_position + 50. Check: actor y_position + 50 (:2883) |
 | `unk_1474` | `dropZ` | | the same, z_position |
 | `unk_14F4` | `itemPlaceNodes` | id of the path node of each place | func_1508DC24 :3153 func_15086D48(id) finds the node |
 | `unk_15B4` | `enemyWeights` | 16 per actor, factor of the enemy cost in units of 1/255 | func_1508BC20 fills it; func_1508B9BC :2020, 2040 `* 0.00392` |
-| `unk_16B4` | `frameTime` | D_800BE9E4, but 1 instead of 0 | func_1508A6FC :1809-1813; func_1508CAD8 :2588 divides a movement by it |
+| `unk_16B4` | `frameTime` | D_800BE9E4 (1/60 s since the last update), but 1 instead of 0 | func_1508A6FC :1809-1813; func_1508CAD8 :2588 divides a movement by it |
 | `unk_16B8` | `playerCostScale` | factor on the cost of local players, from the bot level | func_15089BC0 :1400, func_1508A1BC :1563-1564 only for i < D_8008FD90 |
 | `unk_16BC` | `tableId` | id of the script whose data this table is (D_800D2E48), 0xB7 to 0xBE without 0xBC | func_15089BC0 :1399; all others compare it with 0xB7, 0xB8, 0xB9. Check: func_15089BC0 has no case 0xBC (:1367-1392); func_1509B570 takes the id of an EventScript (game_C8950.c:36), and D_800D2E48 is key & 0x3FF (:263-264) |
 | `unk_16C0` | `sightMasks` | bit n: line of sight to actor n that crosses no link between type 1 path nodes; bit 16 + n: line of sight to actor n | func_1508C1A4 :2305-2324 (hit test, then func_15086D94), func_1508C5B8 clears pairs; :1448, 1540, 2717, 2829. Check: "open path" is more than the code shows: the low bit is the same ray test plus func_15086D94 (:2305-2324), and no C code reads the low half alone (:1448, 1540, 2717, 2829) |
@@ -332,7 +341,7 @@ original source.
 | `unk_17A8` | `aimX` | point the actor aims at | func_1508CAD8 :2594-2611 moves to the target and gives the yaw; :1744, 1751 |
 | `unk_17E8` | `aimY` | | func_1508CAD8 :2651-2660 gives the pitch; :1745 |
 | `unk_1828` | `aimZ` | | as unk_17A8 for z; :1746, 1752 |
-| `unk_1868` | `aimRate` | share of the way to the target the aim point moves per tick | func_1508CAD8 :2600 times D_800BE9E4, limited to 1; :1405, 1743 |
+| `unk_1868` | `aimRate` | share of the way to the target the aim point moves per 1/60 s | func_1508CAD8 :2600 times D_800BE9E4, limited to 1; :1405, 1743. Unit: game_B4080.c:2600 multiplies it with D_800BE9E4 |
 
 ## struct108
 
@@ -450,8 +459,8 @@ original source.
 | `unk1A0` | `fovOffsetY` | the same for GameRenderView.scale_y | camera_camera.c:111; game_138520.c:31-32, 43 |
 | `unk1A4` | `targetFovOffsetX` | value fovOffsetX moves to | camera_camera.c:97-103; game_C3E20.c:258; camera_camera.c:1536, 1611 |
 | `unk1A8` | `targetFovOffsetY` | value fovOffsetY moves to | camera_camera.c:98-104; game_C3E20.c:259; game_B4080.c:2776 multiplies by the aspect |
-| `unk_8E4` | `recenterHeldFrames` | button 0x4: 1 at the press, counts to 15 while held; keeps its value while the turn goes on after a short press, 0 when no turn runs | camera_camera.c:446-476. Check: camera_camera.c:446-476 |
-| `unk_8E8` | `recenterFrames` | frames left to turn behind the actor after button 0x4 is let go | camera_camera.c:447, 469-471 |
+| `unk_8E4` | `recenterHeldTicks` | button 0x4: 1 at the press, counts to 15 (1/60 s) while held; keeps its value while the turn goes on after a short press, 0 when no turn runs | camera_camera.c:446-476. Check: camera_camera.c:446-476. Unit: camera_camera.c:451 adds D_800BEA08 |
+| `unk_8E8` | `recenterTicks` | 1/60 s left to turn behind the actor after button 0x4 is let go; not affected by slow motion | camera_camera.c:447, 469-471. Unit: camera_camera.c:469 takes off D_800BEA08 |
 | `unk_8E0` | `recenterYawVelocity` | velocity of yaw while the camera turns behind the actor | camera_camera.c:448, 459, 464 |
 | `unk_8EC` | `recenterDistanceSet` | 1 while the held button has replaced the distance preset by 300 and 150 | camera_camera.c:455-458, 479-481, 612 |
 | `unk_8B8` | `depthRowValid` | 0 when lookAt is off the right or bottom edge; then no row is copied to rowDepths | game_157840.c:424-427; game_138B40.c:146 |
@@ -460,7 +469,7 @@ original source.
 | `unk_3EC` | `swingAngle` | degrees to turn round lookAt to get past what hides it | game_157840.c:431-433, 627-655 |
 | `unk_60C` | `depthScanRadius` | pixels to each side of lookAt that are scanned, smoothed | game_157840.c:499-520, 543 |
 | `unk5FC` | `clearDepthFrames` | frames for which rowDepths is cleared and not scanned | game_157840.c:536-544; writes 480, game_156160.c:85, game_32740.c:98 |
-| `unk5FE` | `blockedFramesLeft` | counts down from 60 while both sides are blocked; at 0 the camera is put on the actor | game_157840.c:618-620; camera_camera.c:2071-2073 |
+| `unk5FE` | `blockedTicksLeft` | counts down from 60 (1 s) in 1/60 s while both sides are blocked; at 0 the camera is put on the actor | game_157840.c:618-620; camera_camera.c:2071-2073. Unit: game_157840.c:618 takes off D_800BE9E4 |
 | `unk618` | `facedPoint` | world point the camera faces across the actor: yaw is kept on the far side of the actor from it (movementMode 0x400) | game_15BD90.c:381-410 and type 3; camera_camera.c:177; game_14F580.c:51-60. Check: "behind the actor" reads as "at the actor's back"; game_14F580.c:57-90, game_15BD90.c:381-410 |
 | `unk_614` | `activeFacedPoint` | &facedPoint, or NULL when it is not used | game_15BD90.c:381; game_14F580.c:51-54 |
 | `unk272` | `cameraPointIndex` | entry of D_800DC020 used by the fixed camera, -1 for none | game_15BD90.c:195, 330-332, 348-350 index the CameraPoint table; game_32740.c:87 |
@@ -506,7 +515,7 @@ original source.
 | `unk7F4` | `blend` | | the CameraBlend that func_15128030 runs, camera_camera.c:1937 |
 | `unk_838` | `blendEndHeight` | camera height at the end of the blend | camera_camera.c:1976, 1999 |
 | `unk_83C` | `blendStartHeight` | camera height at the start of the blend | camera_camera.c:1956, 1999 |
-| `unk_840` | `blendFramesLeft` | | camera_camera.c:1960-1972, 2009-2011 |
+| `unk_840` | `blendTicksLeft` | 1/60 s left of the blend | camera_camera.c:1960-1972, 2009-2011. Unit: camera_camera.c:2009 takes off D_800BE9E4 |
 | `unk_84D` | `viewAnimationStage` | 0 none, 1 start, 2 playing; moves on only in the first-person view | game_159940.c:240, 400-416. Check: game_159940.c:239-261: func_1512D2F8 is called only when unk_197 of the extension is not 0, so a start can stay pending |
 | `unk_84E` | `viewAnimationFrame` | | game_159940.c:245, 409-415 |
 | `unk_850` | `viewAnimation` | entry of D_800DC280 and D_800DC290 | game_159940.c:244, 399, 415 |
@@ -534,7 +543,7 @@ original source.
 | `unk_34` | `endYawOffset` | degrees | camera_camera.c:1959, 2000 (yawOffset) |
 | `unk_38` | `endPitchOffset` | degrees | camera_camera.c:1959, 2001 (pitchOffset) |
 | `unk_3C` | `fraction` | 0 at the start, 1 at the end | camera_camera.c:1961-1972, 1991-2001 |
-| `unk_40` | `duration` | frames | camera_camera.c:1960, 1972; game_156160.c:195 |
+| `unk_40` | `duration` | 1/60 s | camera_camera.c:1960, 1972; game_156160.c:195. Unit: loaded into the blend timer, which loses D_800BE9E4 (camera_camera.c:1960, 2009) |
 
 ## CameraPacket
 
@@ -542,7 +551,7 @@ original source.
 |---|---|---|---|
 | `unk_8` | `fovOffset` | degrees added to both field of view angles | game_156160.c:272 to D_800C3648; game_138520.c:30, 32; game_49D30.c:1534-1546 |
 | `unk_C` | `returnYaw` | commands 8 and 10: yaw of the camera after the scene; 999 in command 10: behind the actor | game_156160.c:187 (struct108.returnYaw), 196-199 (endYaw); game_49D30.c:853, 857; game_32740.c:176 |
-| `unk_10` | `blendDuration` | command 10: frames of the blend back to the actor | game_156160.c:195 (CameraBlend.duration); game_49D30.c:858; game_B4080.c:1275 |
+| `unk_10` | `blendDuration` | command 10: length of the blend back to the actor, in 1/60 s | game_156160.c:195 (CameraBlend.duration); game_49D30.c:858; game_B4080.c:1275. Unit: game_50D80.c:1116 sets it to seconds * 60; copied to CameraBlend.duration (game_156160.c:195) |
 
 ## GameRenderView
 
@@ -615,9 +624,9 @@ original source.
 |---|---|---|---|
 | `unk_D` | `scriptKey` | start value of the actor's scriptKey; some players get 1 instead | game_AEB40.c:651 to actor unk232 (actorC: scriptKey); game_A28B0.c:2343 func_1507BB28(0, unk232). Check: game_AEB40.c:651-655 |
 | `unk_E` | `healthAndFlags` | low four bits: health at the start, a player's health is then set from its PlayerRecord; 0x80: long falls take no health | game_AEB40.c:665 `health = & 0xF`; game_43D00.c:207 `. Check: game_AEB40.c:665,718; game_83300.c:2417-2422 raw owner[0xE] & 0x80; no other bit is read |
-| `unk_F` | `moveTurnStep` | largest turn of the move angle per update, 256 per turn; also the first faceTurnStep | game_AEB40.c:666 to actor unk1E5 (actorC: moveTurnStep), and the first unk1E6; game_A28B0.c:385; game_83300.c:490 |
+| `unk_F` | `moveTurnStep` | largest turn of the move angle per time step, 256 per turn; also the first faceTurnStep | game_AEB40.c:666 to actor unk1E5 (actorC: moveTurnStep), and the first unk1E6; game_A28B0.c:385; game_83300.c:490 |
 | `unk_10` | `drawFlags` | bits 0-1 own vertex buffers, 2-3 lighting, 0x10 no plain shadow, 0x20 posed even when no view shows it, 0x80 no near limit | game_AEB40.c:688 to actor unk_66; :1233 `& 3`; game_58F80.c:241, 1003, 1205. Check: game_58F80.c:1003-1030: 0x20 skips the early return, it does not hide the actor (players have it, game_43D00.c:200-219); :241 and game_1B1600.c:803: 0x10 swaps the shadow for another one |
-| `unk_11` | `zoneId` | id of the ZoneSet that limits the position, 0 for none | game_AEB40.c:687 to actor unk1E4 (actorC: zoneId); func_15055E50 (game_83300.c:62-66) compares it with ZoneSet.id, returns on 0 |
+| `unk_11` | `zoneSetId` | id of the ZoneSet that limits the position, 0 for none | game_AEB40.c:687 copies it to `zoneSetId` of the actor; func_15055E50 (game_83300.c:62-66) compares it with ZoneSet.id |
 | `unk_1C` | `defaultNearRange` | units of 8; distance that starts the near script when the script gives no range | to actor unk_23C (actorC: defaultNearRange); func_15056B08 (game_83300.c:573) |
 | `unk_1D` | `sightRange` | units of 8; 0xFF for no limit of its own | to actor unk23D (actorC: sightRange); game_83300.c:498, game_64120.c:856, game_A28B0.c:1126. Check: game_83300.c:498-502 (0xFF uses D_80099454 = 1e9), :666; game_64120.c:855 and game_A28B0.c:1126 still use 0xFF * 8 |
 | `unk_29` | `attachmentSet` | entry of D_80086CC4 plus 1, the parts to attach; 0 for none | func_15083568 callers game_AEB40.c:714-715, 888 |
@@ -664,7 +673,7 @@ original source.
 | Old | New | Meaning | Evidence |
 |---|---|---|---|
 | `unk_2D` | `nearestStop` | stop nearest to the camera, before D_800AB570 turns it into page | func_151E6C1C (game_20B0D0.c:3950-3961): stop, plus 1 when turn > 0.5, then page = D_800AB570[page]; :3896 |
-| `unk_3F` | `setupScreen` | screen of the match menu: 0 match list, 1 teams, 2 settings, 3 results after a match | func_151DE8F0 (game_20B0D0.c:522) selects the function of each setup screen; all other uses write it. Check: game_20B0D0.c:522-541, 3042-3059; game_215960.c:1478: 3 draws the statistics, so it is not only setup |
+| `unk_3F` | `setupScreen` | screen of the match menu: 0 match list, 1 teams, 2 settings, 3 results after a match, 4 players joining, 5 number of added players | func_151DE8F0 (game_20B0D0.c:522) selects the function of each setup screen; all other uses write it. Check: game_20B0D0.c:522-541, 3042-3059; game_215960.c:1478: 3 draws the statistics, so it is not only setup |
 | `unk_40` | `drawnSetupScreen` | setupScreen before this update, for drawing | game_20B0D0.c:480 copies unk_3F before the update; game_215960.c:1325, 1348 draw from it |
 
 ## MenuPlayerStats
@@ -672,7 +681,7 @@ original source.
 | Old | New | Meaning | Evidence |
 |---|---|---|---|
 | `unk_00` | `hits` | hits on actors of another team | func_151E5FF4 (game_20B0D0.c:3357); game_215960.c:709 `hits * 100 / shots` as percentage |
-| `unk_06` | `shotsFired` | copy made at the end of the match, divides hits for the percentage | game_20B0D0.c:3049 copies struct126 unk1AA (shotsFired); game_215960.c:706 |
+| `unk_06` | `attackCount` | copy made at the end of the match, divides hits for the percentage | game_20B0D0.c:3049 copies struct126 unk1AA; game_215960.c:706 |
 | `unk_08` | `hitsTaken` | hits by any actor, its own and its team's too; nothing reads it | func_151E5FF4 (game_20B0D0.c:3375), +1 for the victim of each call; no reader. Check: game_20B0D0.c:3375 is the only use |
 | `unk_0A` | `teamKills` | kills on the own team, the own death by an own hit counts too | game_20B0D0.c:3362 health <= 0 and the same team; read :3390, :3415; reset func_1508B1D4. Check: game_20B0D0.c:3357-3363: a death by another player does not count here |
 

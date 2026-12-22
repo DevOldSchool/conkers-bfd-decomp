@@ -478,7 +478,7 @@ void func_1512B100(struct108 *arg0) {
         }
         base->unk_5F8 = 1;
         base->clearDepthFrames = 2;
-        base->blockedFramesLeft = 0x3C;
+        base->blockedTicksLeft = 0x3C;
     }
 }
 s32 func_1512B630(void *, u8 *, s32, s32, s32, s32);

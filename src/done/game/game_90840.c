@@ -2120,7 +2120,7 @@ s32 func_15065A5C(struct127 *actor, s32 held, s32 pressed, f32 delay, s32 reset,
 
                         anims[0] = 0xE7;
                         anims[1] = 0x22B;
-                        actor->extension->shotsFired++;
+                        actor->extension->attackCount++;
                         func_1506AC8C(actor, 9, anims);
                     }
                 } else {
@@ -2871,7 +2871,7 @@ s32 func_15065A5C(struct127 *actor, s32 held, s32 pressed, f32 delay, s32 reset,
                     actor->extension->grenadeThrowStage = 2;
                     anim = holdAnim;
                     ((Game90840Inner *)actor->extension)->field_19C = 240;
-                    actor->extension->shotsFired++;
+                    actor->extension->attackCount++;
                 }
             } else if (actor->extension->grenadeThrowStage == 2) {
                 if (!(D_800CC290 & 4) && !(actor->unk2F8 & 0x10)) {
@@ -2968,7 +2968,7 @@ s32 func_15065A5C(struct127 *actor, s32 held, s32 pressed, f32 delay, s32 reset,
                 if (actor->extension->grenade_count != 0) {
                     actor->extension->grenade_count--;
                 }
-                actor->extension->shotsFired++;
+                actor->extension->attackCount++;
                 spawned = func_15063C60(actor, kind);
                 if (spawned != NULL) {
                     f32 power = (0xF0 - spawned->unk2E4.w) * 210.0f / 240.0f;

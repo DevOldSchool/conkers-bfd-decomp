@@ -701,9 +701,9 @@ Game215960Command *func_151EA15C(Game215960Command *arg0, s32 arg1, s32 arg2, s3
                 frame = D_8008FE44[i] & 3;
                 arg0 = func_151E86E4(arg0, (x + 8) << 2, (y - 2) << 2, (x + 0x18) << 2, (y + 0xE) << 2, 0, (frame & 1) << 9, (frame >> 1) << 9, 0x400, 0x400);
                 if (arg3 != 0) {
-                    total = (*(struct126 **)((u8 *)&D_800CC5EC + i * 0x32C))->shotsFired;
+                    total = (*(struct126 **)((u8 *)&D_800CC5EC + i * 0x32C))->attackCount;
                 } else {
-                    total = D_8008FDD4->players[i].shotsFired;
+                    total = D_8008FDD4->players[i].attackCount;
                 }
                 if (total > 0) {
                     percent = D_8008FDD4->players[i].hits * 100 / total;

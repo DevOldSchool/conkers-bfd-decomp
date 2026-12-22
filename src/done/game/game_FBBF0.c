@@ -66,7 +66,7 @@ void func_150CE740(struct127 *arg0) {
             arg0->scriptKey = D_800A080F[var_a1];
             arg0->scriptCommand = 0;
             if ((arg0->scriptKey == 0x22) && (arg0->unk2E4.w == 0)) {
-                arg0->extension->shotsFired++;
+                arg0->extension->attackCount++;
             }
         }
         arg0->unk124 = 0;

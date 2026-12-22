@@ -493,7 +493,7 @@ s32 func_150A1DA0(struct127 *actor, struct178 *zone, s32 useRadius) {
     f32 fraction;
     f32 prevTemp, prevRotZ;
 
-    /* The US code reads the disabled flag (disabled) before the two null checks. */
+    /* The US code reads zone->disabled before the two null checks. */
     if (zone->disabled == 1 || actor == NULL || zone == NULL) {
         return 1;
     }
