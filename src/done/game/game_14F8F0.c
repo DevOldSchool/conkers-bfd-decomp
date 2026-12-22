@@ -5,11 +5,6 @@
 /*
  * Reviewed source unit: src/game/game_14F8F0.c
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_directly_called_families.md
- *
- * TODO: Implement these source-unit functions:
- * - func_15122440
- *
- * Unmatched members use generated GLOBAL_ASM placeholders below.
  */
 
 typedef struct Game14F8F0Actor {
@@ -90,7 +85,6 @@ extern f32 D_800A3490;
 extern f32 D_800A3494;
 extern f32 D_800A3498;
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_15122440 */
 void func_15122440(Game14F8F0Actor *arg0) {
     Vec3f offset;
     f32 horizontal;
@@ -134,7 +128,12 @@ void func_15122440(Game14F8F0Actor *arg0) {
     horizontal = func_15047C00(pitch) * offset.x;
     offset.y = func_15047D60(pitch) * offset.x;
     offset.x = horizontal;
-    // RULE-EXCEPTION: compiler-deleted, the always-true test only bounds uopt blocks: offset.y is coloured $f12 apart from the yaw argument (0x1512266C lwc1 $f14,108(sp); mul.s $f12) and the yaw store at 0x151226A0 stays out of the offset block; without it the score is 1623 (1067 with the store between the calls); a one-pass while/break loop also scores 0
+    // RULE-EXCEPTION: code-neutral if (1) (maintainer ruling 2026-12-22, MATCH-PENDING): the ROM shows no test, branch or
+    // label here, and other wrappers that emit no code also match, so the original wording is unknown. This one only
+    // splits a uopt block: 0x15122670 mul.s puts offset.y in $f12, the register of the yaw argument (0x15122684), and
+    // the yaw store at 0x151226A0 stays apart from the offset arithmetic from 0x151226A4. Without it the score is 1623,
+    // or 1067 with the yaw store moved between the two calls, which is not the ROM order.
+    // ./conker rules does not flag this form, so its R17 status has to be reported by hand.
     if (1) {
         sinYaw = func_15047D60(yaw);
         cosYaw = func_15047C00(yaw);
@@ -193,8 +192,6 @@ void func_15122440(Game14F8F0Actor *arg0) {
     arg0->distance = sqrtf((arg0->origin.x - arg0->first.x) * (arg0->origin.x - arg0->first.x) + (arg0->origin.z - arg0->first.z) * (arg0->origin.z - arg0->first.z));
     arg0->field348 = arg0->field344 = arg0->origin.y - arg0->field354;
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_15122440 */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_14F8F0/func_15122440.s")
 
 f32 func_15048A70(f32, f32);
 void func_15123A54(void *);

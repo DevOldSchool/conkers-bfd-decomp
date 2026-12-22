@@ -9,11 +9,6 @@
 /*
  * Reviewed source unit: src/game/game_10EF60.c
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_path_owner_lifecycles.md
- *
- * TODO: Implement these source-unit functions:
- * - func_150E1D14
- *
- * Unmatched members use generated GLOBAL_ASM placeholders below.
  */
 
 typedef struct {
@@ -23,6 +18,29 @@ typedef struct {
     s16 v;
     u8 padC[4];
 } Game10EF60Vertex;
+
+typedef struct Game10EF60Anim {
+    u8 unk_00[0x12];
+    s16 base;
+} Game10EF60Anim;
+
+typedef struct Game10EF60Actor {
+    u8 unk_00[0x3B];
+    u8 bank;
+    u8 unk_3C[0x3A];
+    u16 frame;
+    u8 unk_78[0xC];
+    u16 serial;
+    u8 unk_86[0xA1];
+    u8 range;
+    u8 unk_128[0xA9];
+    s8 state;
+    u8 unk_1D2[2];
+    Mtx *matrices;
+    u8 unk_1D8[0x144];
+    Game10EF60Anim *anim;
+    u8 unk_320[0xC];
+} Game10EF60Actor;
 
 typedef struct Game10EF60Effect {
     u8 pad0[0x10];
@@ -40,7 +58,7 @@ typedef struct Game10EF60Effect {
     s16 fieldD2, fieldD4, fieldD6;
     s16 material;
     u8 fieldDA, fieldDB;
-    s32 owner;
+    Game10EF60Actor *owner;
     s16 timeout;
     u8 fieldE2, fieldE3;
     f32 fieldE4, fieldE8, fieldEC, fieldF0, fieldF4, fieldF8;
@@ -98,7 +116,7 @@ void func_150E1AB0(s32 arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, f
         effect->fieldFC = arg20;
         effect->fieldFD = 0;
         effect->fieldFE = arg21;
-        effect->owner = arg16;
+        effect->owner = (Game10EF60Actor *)arg16;
         effect->material = arg12;
         effect->mode = arg13;
         if (effect->mode != 0) {
@@ -152,28 +170,6 @@ typedef struct Game10EF60Range {
     f32 spread[3];
 } Game10EF60Range;
 
-typedef struct Game10EF60Anim {
-    u8 unk_00[0x12];
-    s16 base;
-} Game10EF60Anim;
-
-typedef struct Game10EF60Actor {
-    u8 unk_00[0x3B];
-    u8 bank;
-    u8 unk_3C[0x3A];
-    u16 frame;
-    u8 unk_78[0xC];
-    u16 serial;
-    u8 unk_86[0xA1];
-    u8 range;
-    u8 unk_128[0xA9];
-    s8 state;
-    u8 unk_1D2[2];
-    u8 *matrices;
-    u8 unk_1D8[0x144];
-    Game10EF60Anim *anim;
-} Game10EF60Actor;
-
 s32 func_10010F88(s32, u16, s32, s32, s32, s32, s32, s32, s32, s32);
 void func_15048F58(void *, void *, void *);
 void func_15049148(void *, f32, void *);
@@ -189,70 +185,71 @@ s32 func_1510F8CC(s32);
 s32 func_151EF610(void);
 extern u8 D_800BE616;
 extern s32 D_800BE9E4;
-extern u8 D_800CC2D0[];
+extern Game10EF60Actor D_800CC2D0[];
 extern Game10EF60Range D_800D9960[];
 extern s32 D_800DBE3C;
 extern s32 D_800DBE4C;
 extern s32 *D_800DBE5C;
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_150E1D14 CURRENT (7549) */
 void func_150E1D14(void *arg0) {
-    Game10EF60Effect *effect = arg0;
     f32 x;
     f32 y;
     f32 z;
-    f32 dirX;
-    f32 dirY;
     f32 dirZ;
+    f32 dirY;
+    f32 dirX;
     f32 s;
     f32 c;
     f32 hitAlpha;
     f32 distance;
     f32 speed;
-    u8 *matrix;
+    Mtx *matrix;
     s32 range;
     s32 material;
     s32 fire;
     s32 surface;
-    Game10EF60Actor *owner;
+    Game10EF60Effect *effect = arg0;
     f32 delta[3];
     f32 spray[3];
-    Game10EF60Range *entry;
-    s32 frame;
+    f32 length;
+    f32 scale;
     f32 hitX;
     f32 hitY;
     f32 hitZ;
-    u32 index;
+    s16 angle;
     s32 hit;
+    s32 index;
+    s32 ownerIndex;
 
     material = 0x23;
     distance = 0.0f;
     effect->lifetime -= D_800BE9E4;
     if (effect->lifetime < 0 ||
-        (effect->owner != 0 && effect->timeout != -1 && effect->timeout != ((Game10EF60Actor *)effect->owner)->serial)) {
+        (effect->owner != NULL && effect->timeout != -1 && effect->owner->serial != effect->timeout)) {
         func_1516972C(effect);
         return;
     }
     if (effect->mode != 0) {
-        owner = (Game10EF60Actor *)effect->owner;
         if (effect->fieldE3 == 0) {
-            if (owner != NULL && owner->matrices != NULL && owner->bank == effect->fieldDA && owner->range != 0xFF) {
-                matrix = owner->matrices + (effect->fieldE2 << 6);
-                func_150A7960(matrix, effect->fieldE4, effect->fieldE8, effect->fieldEC, &effect->x, &effect->y, &effect->z);
-                func_150A7960(matrix, effect->fieldF0, effect->fieldF4, effect->fieldF8, &effect->target_x, &effect->target_y, &effect->target_z);
-                effect->fieldE3 = 3;
+            if (effect->owner != NULL && effect->owner->matrices != NULL && effect->owner->bank == effect->fieldDA) {
+                range = effect->owner->range;
+                if (range != 0xFF) {
+                    matrix = &effect->owner->matrices[effect->fieldE2];
+                    func_150A7960(matrix, effect->fieldE4, effect->fieldE8, effect->fieldEC, &effect->x, &effect->y, &effect->z);
+                    func_150A7960(matrix, effect->fieldF0, effect->fieldF4, effect->fieldF8, &effect->target_x, &effect->target_y, &effect->target_z);
+                    effect->fieldE3 = 3;
+                }
             }
         } else {
             effect->fieldE3--;
         }
         effect->fieldD6 -= D_800BE9E4;
         if (effect->fieldD6 < -effect->fieldD4) {
-            owner = (Game10EF60Actor *)effect->owner;
             effect->fieldD6 = effect->fieldD2;
-            if (owner != NULL && owner->matrices != NULL && owner->bank == effect->fieldDA) {
-                matrix = owner->matrices + (effect->fieldE2 << 6);
+            if (effect->owner != NULL && effect->owner->matrices != NULL && effect->owner->bank == effect->fieldDA) {
+                matrix = &effect->owner->matrices[effect->fieldE2];
                 func_150A7960(matrix, effect->fieldE4, effect->fieldE8, effect->fieldEC, &effect->x, &effect->y, &effect->z);
-                range = ((Game10EF60Actor *)effect->owner)->range;
+                range = effect->owner->range;
                 func_150A7960(matrix, effect->fieldF0, effect->fieldF4, effect->fieldF8, &effect->target_x, &effect->target_y, &effect->target_z);
                 hitAlpha = 0.0f;
                 if (effect->fieldFD-- == 0) {
@@ -262,56 +259,51 @@ void func_150E1D14(void *arg0) {
                     fire = 0;
                 }
                 if (effect->scale == 0.0f) {
-                    speed = func_151EF610() % 70 + 40;
+                    speed = func_151EF610() % 70 + 40.0f;
                 } else {
                     speed = effect->scale;
                 }
                 surface = 0;
                 if (range != 0xFF) {
-                    Game10EF60Actor *actor = (Game10EF60Actor *)effect->owner;
-
-                    entry = &D_800D9960[range];
-                    frame = actor->frame - actor->anim->base;
-                    if (entry->frame == frame && entry->state == actor->state) {
-                        effect->target_x = entry->x;
-                        effect->target_y = entry->y;
-                        effect->target_z = entry->z;
-                        if (D_800BE616 == 0 && func_151EF610() % 100 < entry->chance) {
+                    if (effect->owner->frame - effect->owner->anim->base == D_800D9960[range].frame &&
+                        effect->owner->state == D_800D9960[range].state) {
+                        effect->target_x = D_800D9960[range].x;
+                        effect->target_y = D_800D9960[range].y;
+                        effect->target_z = D_800D9960[range].z;
+                        if (D_800BE616 == 0 && func_151EF610() % 100 < D_800D9960[range].chance) {
                             delta[0] = effect->target_x - effect->x;
                             delta[1] = effect->target_y - effect->y;
                             delta[2] = effect->target_z - effect->z;
-                            func_15049148(entry->spread, 2.0f * func_150AD900(entry->spread, delta), spray);
+                            func_15049148(D_800D9960[range].spread, 2.0f * func_150AD900(D_800D9960[range].spread, delta), spray);
                             func_15048F58(delta, spray, spray);
                             spray[0] += effect->target_x;
                             spray[1] += effect->target_y;
                             spray[2] += effect->target_z;
                             func_150E1AB0(0, effect->target_x, effect->target_y, effect->target_z, spray[0], spray[1], spray[2],
-                                          (func_151EF610() % 35) + 20.0f, 0, 8.0f, 320.0f, 0x1E, 0x23, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-                                          0, 0, 0, 0, 0, 0);
-
-                            func_10010F88((func_151EF610() % 6) + 0x2B, 10000, 0, 0, range, effect->target_x, effect->target_y,
+                                          func_151EF610() % 35 + 20.0f, 0.0f, 8.0f, 320.0f, 0x1E, 0x23, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+                                          0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f);
+                            func_10010F88(func_151EF610() % 6 + 0x2B, 10000, 0, 0, range, effect->target_x, effect->target_y,
                                           effect->target_z, 500, 2000);
                         }
                         hitAlpha = 1.0f;
                     } else {
-                        func_1505A184(frame, 2000.0f, (s16)(actor->state * 200) * 0.005493164f, &effect->target_x,
-                                      &effect->target_z, &effect->target_y);
+                        angle = effect->owner->state * 200;
+                        func_1505A184(effect->owner->frame - effect->owner->anim->base, 2000.0f, angle * 0.005493164f,
+                                      &effect->target_x, &effect->target_z, &effect->target_y);
                         effect->target_x += effect->x;
                         effect->target_y += effect->y;
                         effect->target_z += effect->z;
                     }
-                    effect->rate = (func_151EF610() % 3) * 80.0f + 80.0f;
+                    effect->rate = func_151EF610() % 3 * 80.0f + 80.0f;
                 } else {
                     if (fire) {
-                        f32 scale;
-                        f32 length;
-
                         hitX = effect->target_x - effect->x;
                         hitY = effect->target_y - effect->y;
                         hitZ = effect->target_z - effect->z;
+                        // RULE-EXCEPTION: variable reuse (maintainer ruling 2026-12-22, MATCH-PENDING): length and scale hold a vector length and a vector
+                        // multiplier here and again in the step below; the ROM frame (0x128) has no room for another local; without it 666 (frame 0x130).
                         length = sqrtf(hitX * hitX + hitY * hitY + hitZ * hitZ);
-                        scale = (75.0f * speed) / length;
-
+                        scale = 75.0f * speed / length;
                         if (func_150AC9C0(effect->x, effect->y, effect->z, hitX * scale, hitY * scale, hitZ * scale, &hit, NULL,
                                           &hitX, &hitY, &hitZ, NULL, NULL, NULL, 0.0f) != 0) {
                             effect->target_x = hitX;
@@ -319,7 +311,7 @@ void func_150E1D14(void *arg0) {
                             effect->target_z = hitZ;
                             hitAlpha = 1.0f;
                             index = (u32)(hit - D_800DBE3C) / 12;
-                            if ((s32)index >= 0 && (s32)index < D_800DBE4C && D_800DBE5C != NULL) {
+                            if (index >= 0 && index < D_800DBE4C && D_800DBE5C != NULL) {
                                 surface = func_1510F8CC(D_800DBE5C[index]);
                             }
                         }
@@ -330,33 +322,39 @@ void func_150E1D14(void *arg0) {
                 effect->pitch = func_150484A0(effect->target_y - effect->y,
                                               sqrtf((effect->target_x - effect->x) * (effect->target_x - effect->x) +
                                                     (effect->target_z - effect->z) * (effect->target_z - effect->z)));
-                effect->dx = 0;
-                effect->dy = 0;
-                effect->dz = 0;
+                effect->dx = 0.0f;
+                effect->dy = 0.0f;
+                effect->dz = 0.0f;
                 if (fire) {
                     func_150E1AB0(0, effect->x, effect->y, effect->z, effect->target_x, effect->target_y, effect->target_z,
-                                  speed, hitAlpha, 15.0f, 820.0f, 0x4B, material, 0, 0, 0, effect->owner, 0, 0, 0, surface,
-                                  effect->fieldFE, 0, 0, 0, 0, 0, 0);
-
+                                  speed, hitAlpha, 15.0f, 820.0f, 0x4B, material, 0, 0, 0, (s32)effect->owner, 0, 0, 0, surface,
+                                  effect->fieldFE, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f);
                 }
             } else {
                 func_1516972C(effect);
                 return;
             }
         }
+    } else {
+        // RULE-EXCEPTION: empty else (maintainer ruling 2026-12-22, MATCH-PENDING): the ROM reloads fieldD6 separately on the mode == 0 edge
+        // (lh $v0,0xD6($s0) in the delay slot at 0x150E1D94 and in its own block at 0x150E2594), but does not show what this arm held;
+        // without it 10062, or 1885 with distance = 0 as an integer constant.
     }
     if (effect->fieldD6 > 0) {
+        x = -1.0f;
+        y = 0.0f;
+        z = 0.0f;
         s = func_150AD78C(effect->pitch);
         c = func_150AD780(effect->pitch);
-        dirX = 0.0f;
-        dirY = 0.0f - s * -1.0f;
-        dirZ = 0.0f + c * -1.0f;
+        dirZ = z;
+        dirY = c * y - s * x;
+        dirX = s * y + c * x;
         s = func_150AD78C(effect->yaw);
         c = func_150AD780(effect->yaw);
-        x = c * dirX + s * dirZ;
+        x = c * dirZ + s * dirX;
         y = dirY;
-        z = -s * dirX + c * dirZ;
-        if (effect->speed != 0) {
+        z = -s * dirZ + c * dirX;
+        if (effect->speed != 0.0f) {
             distance = sqrtf((effect->target_x - effect->x) * (effect->target_x - effect->x) +
                              (effect->target_y - effect->y) * (effect->target_y - effect->y) +
                              (effect->target_z - effect->z) * (effect->target_z - effect->z));
@@ -369,46 +367,42 @@ void func_150E1D14(void *arg0) {
         effect->dx = x;
         effect->dy = y;
         effect->dz = z;
-        speed = effect->scale * D_800BE9E4;
-        if (distance < speed && effect->speed != 0) {
+        scale = effect->scale * D_800BE9E4;
+        if (distance < scale && effect->speed != 0.0f) {
             x *= distance;
-            effect->rate = distance;
             y *= distance;
             z *= distance;
+            effect->rate = distance;
         } else {
-            x *= speed;
-            y *= speed;
-            z *= speed;
+            x *= scale;
+            y *= scale;
+            z *= scale;
         }
         if (effect->fieldFE == 1) {
-            index = 0;
-            if (effect->owner != 0) {
-                index = (s32)((u8 *)effect->owner - D_800CC2D0) / 812;
-            }
-            func_150E1570((u8 *)effect->owner, effect->x, effect->y, effect->z, effect->x + x, effect->y + y,
-                          effect->z + z, index, 0);
+            ownerIndex = effect->owner != NULL ? effect->owner - D_800CC2D0 : 0;
+            func_150E1570((u8 *)effect->owner, effect->x, effect->y, effect->z, effect->x + x, effect->y + y, effect->z + z,
+                          ownerIndex, 0);
         }
         effect->x += x;
         effect->y += y;
         effect->z += z;
-        if (effect->speed != 0) {
-            s = sqrtf((effect->target_x - effect->x) * (effect->target_x - effect->x) +
-                      (effect->target_y - effect->y) * (effect->target_y - effect->y) +
-                      (effect->target_z - effect->z) * (effect->target_z - effect->z));
-            if (s < effect->speed || distance < s) {
+        if (effect->speed != 0.0f) {
+            length = sqrtf((effect->target_x - effect->x) * (effect->target_x - effect->x) +
+                           (effect->target_y - effect->y) * (effect->target_y - effect->y) +
+                           (effect->target_z - effect->z) * (effect->target_z - effect->z));
+            if (length < effect->speed || distance < length) {
                 if (effect->fieldFC != 0) {
                     func_150E4550(effect->target_x, effect->target_y, effect->target_z, 1, effect->fieldFC, 0, 0xFF);
                 }
                 func_1516972C(effect);
+                return;
             }
-            if (s < effect->rate) {
-                effect->rate = s;
+            if (length < effect->rate) {
+                effect->rate = length;
             }
         }
     }
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_150E1D14 */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_10EF60/func_150E1D14.s")
 typedef struct Game10EF60Owner {
     u8 pad0[0x10];
     void *output;

@@ -5,11 +5,6 @@
 /*
  * Reviewed source unit: src/game/game_18A8F0.c
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_callback_state_groups.md
- *
- * TODO: Implement these source-unit functions:
- * - func_1515D914
- *
- * Unmatched members use generated GLOBAL_ASM placeholders below.
  */
 
 typedef struct Game18A8F0Node {
@@ -186,7 +181,8 @@ typedef struct Game18A8F0LightOutput {
     s16 position[3];
     u8 unk_26[0x2];
     s16 positionCopy[3];
-} Game18A8F0LightOutput;
+    u8 unk_2E[0x2];
+} Game18A8F0LightOutput; /* 0x30 */
 
 void func_1515E278(s32, s32, s32, s32, u8 *, u32, s32);
 void func_1515E43C(s32, s32, s32, s32, u8 *, u8 *, u8 *, u8 *);
@@ -205,222 +201,193 @@ extern s8 D_800DCD30[][3];
 extern u8 D_800DCD40[];
 extern u8 D_800BE9C0;
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_1515D914 CURRENT (17260) */
-u32 *func_1515D914(u32 *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, u32 arg5, s32 arg6, s32 arg7, u8 *arg8,
-                   s8 *arg9, s32 arg10, u8 *arg11, s32 arg12, Game18A8F0Light **arg13) {
+Game18A8F0Command *func_1515D914(Game18A8F0Command *gdl, s32 viewport, s32 x, s32 y, s32 z, u32 arg5,
+                                 Game18A8F0LightOutput *lights, s32 maxLights, u8 *ambient, s8 *countOut,
+                                 s32 mask, u8 *history, s32 flags, Game18A8F0Light **listOut) {
     s32 i;
+    s32 k;
     s32 count;
     s32 extra;
-    s32 shaded;
-    s16 target[3];
-    u8 color[4];
-    u8 ambient[4];
-    Game18A8F0Light *lights[12];
-    s32 dists[11];
-    s32 dist;
-    u8 scale[3];
-    u8 tint[3];
-    u8 shadeA;
-    u8 shadeB;
-    f32 length;
-    Vec3f dir;
-    s32 pos[3];
-    Game18A8F0Light *light;
-    s32 j;
-    s32 k;
-    s32 mask;
-    Game18A8F0LightOutput *output;
-    s32 offset;
+    s32 viewMask;
+    s16 pos[3];
+    u8 col[3];
+    u8 col2[3];
+    Game18A8F0Light *node;
+    Game18A8F0Light *nodes[11];
+    s32 dist[11];
+    s32 d;
+    u8 colB[3];
+    u8 colC[3];
+    u8 scaleB;
+    u8 scaleC;
+    f32 len;
+    f32 dir[3];
+    s32 lp[3];
+    f32 *src;
 
-    func_1515E278(arg2, arg3, arg4, arg10, color, arg5, arg12);
-    shaded = arg12 & 2;
-    if (shaded) {
-        func_1515E43C(arg2, arg3, arg4, arg10, scale, tint, &shadeA, &shadeB);
+    func_1515E278(x, y, z, mask, col, arg5, flags);
+    // RULE-EXCEPTION: named mask (maintainer ruling 2026-12-22, MATCH-PENDING): the ROM computes 1 << viewport again before
+    // each light loop (0x1515DC78, 0x1515E0BC) and does not show this local; writing the shift out moves the stack
+    // slots (score 316).
+    viewMask = 1 << viewport;
+    if (flags & 2) {
+        func_1515E43C(x, y, z, mask, colB, colC, &scaleB, &scaleC);
         for (i = 0; i < 3; i++) {
-            u8 c;
+            // RULE-EXCEPTION: variable reuse (maintainer ruling 2026-12-22, MATCH-PENDING): level holds the colour raised
+            // by scaleB, then the same colour raised by scaleC. The ROM puts both in $v0 (0x1515D9EC, 0x1515DA14), which does not
+            // prove one shared local; two separate locals score 235.
+            u8 level;
 
-            c = color[i];
-            ambient[i] = (scale[i] * ((c + (((0xFF - c) * shadeA) >> 8)) & 0xFF)) >> 8;
-            color[i] = (tint[i] * ((c + (((0xFF - c) * shadeB) >> 8)) & 0xFF)) >> 8;
+            level = (((0xFF - col[i]) * scaleB) >> 8) + col[i];
+            col2[i] = (colB[i] * level) >> 8;
+            level = (((0xFF - col[i]) * scaleC) >> 8) + col[i];
+            col[i] = (colC[i] * level) >> 8;
         }
     }
     for (i = 0; i < 3; i++) {
-        if (arg11 != NULL) {
-            if (!(arg12 & 8)) {
-                color[i] = (arg11[i] * 3 + color[i]) >> 2;
+        if (history != NULL) {
+            if (!(flags & 8)) {
+                col[i] = (col[i] + history[i] * 3) >> 2;
             }
-            arg11[i] = color[i];
+            history[i] = col[i];
         }
-        arg8[i] = color[i];
-        arg8[i + 4] = color[i];
+        ambient[i] = ambient[i + 4] = col[i];
     }
-    for (i = 0; i < arg7; i++) {
-        dists[i] = 0x7FFFFFFF;
+    for (i = 0; i < maxLights; i++) {
+        dist[i] = 0x7FFFFFFF;
     }
-    if (!(arg12 & 1)) {
-        target[0] = arg2;
-        target[1] = arg3;
-        target[2] = arg4;
+    if (!(flags & 1)) {
+        pos[0] = x;
+        pos[1] = y;
+        pos[2] = z;
     } else {
-        f32 factor;
-
-        dir.x = D_800DBFF0[arg1].eye.x - D_800DBFF0[arg1].position.x;
-        dir.y = D_800DBFF0[arg1].eye.y - D_800DBFF0[arg1].position.y;
-        dir.z = D_800DBFF0[arg1].eye.z - D_800DBFF0[arg1].position.z;
-        length = sqrtf(dir.z * dir.z + (dir.x * dir.x + dir.y * dir.y));
-        if (length != 0.0f) {
-            factor = 1000.0f / length;
-            target[0] = dir.x * factor + arg2;
-            target[1] = dir.y * factor + arg3;
-            target[2] = dir.z * factor + arg4;
+        dir[0] = D_800DBFF0[viewport].eye.x - D_800DBFF0[viewport].position.x;
+        dir[1] = D_800DBFF0[viewport].eye.y - D_800DBFF0[viewport].position.y;
+        dir[2] = D_800DBFF0[viewport].eye.z - D_800DBFF0[viewport].position.z;
+        len = sqrtf(dir[0] * dir[0] + dir[1] * dir[1] + dir[2] * dir[2]);
+        if (len != 0.0f) {
+            pos[0] = dir[0] * (1000.0f / len) + x;
+            pos[1] = dir[1] * (1000.0f / len) + y;
+            pos[2] = dir[2] * (1000.0f / len) + z;
         } else {
-            target[0] = arg2;
-            target[1] = arg3;
-            target[2] = arg4;
+            pos[0] = x;
+            pos[1] = y;
+            pos[2] = z;
         }
     }
-    light = (Game18A8F0Light *)D_800DCD78;
     count = 0;
-    if (light != NULL) {
-        mask = 1 << arg1;
-        do {
-            if (((light->unk_C & mask) || (arg12 & 0x20) || !(light->unk_8 & 1)) && (light->unk_8 & arg10) &&
-                light->unk_9 == 0 && !(light->unk_A & mask)) {
-                if (light->unk_4 == 0) {
-                    s32 dx;
-                    s32 dy;
-                    s32 dz;
-
-                    pos[0] = light->position[0];
-                    if (pos[0] != -0x8000) {
-                        pos[1] = light->position[1];
-                        pos[2] = light->position[2];
-                    } else {
-                        Vec3f *source;
-
-                        source = (Vec3f *)((light->position[2] & 0xFFFF) | (light->position[1] << 16));
-                        pos[0] = source->x;
-                        pos[1] = source->y;
-                        pos[2] = source->z;
-                    }
-                    dz = target[2] - pos[2];
-                    dx = target[0] - pos[0];
-                    dy = target[1] - pos[1];
-                    dist = dz * dz + dx * dx + dy * dy;
-                    if (!(arg12 & 4) && (light->unk_2F << 17) < dist) {
-                        dist = 0x7FFFFFFF;
-                    }
+    for (node = D_800DCD78; node != NULL; node = node->next) {
+        if (((node->unk_C & viewMask) || (flags & 0x20) || !(node->unk_8 & 1)) && (node->unk_8 & mask) &&
+            node->unk_9 == 0 && !(node->unk_A & viewMask)) {
+            if (node->unk_4 == 0) {
+                // RULE-EXCEPTION: compiler-deleted test (maintainer ruling 2026-12-22, MATCH-PENDING): the ROM shows no test
+                // here, so its wording and position are a guess. The ROM computes maxLights - 1 at 0x1515DCF0, before
+                // flags & 4 at 0x1515DCF8; without this test the two swap places and gdl and flags trade $s3 and $s2
+                // (score 600).
+                if (maxLights - 1 > 0) {
                 }
-                for (j = 0; j < arg7 - 1; j++) {
-                    if (dist < dists[j]) {
-                        for (k = arg7 - 2; k > j; k--) {
-                            dists[k] = dists[k - 1];
-                            lights[k] = lights[k - 1];
-                        }
-                        dists[j] = dist;
-                        lights[j] = light;
-                        if (arg7 != count + 1) {
-                            count++;
-                        }
-                        break;
-                    }
+                lp[0] = node->position[0];
+                if (lp[0] != -0x8000) {
+                    lp[1] = node->position[1];
+                    lp[2] = node->position[2];
+                } else {
+                    src = (f32 *)((node->position[1] << 16) | (node->position[2] & 0xFFFF));
+                    lp[0] = src[0];
+                    lp[1] = src[1];
+                    lp[2] = src[2];
+                }
+                d = (pos[0] - lp[0]) * (pos[0] - lp[0]) + (pos[1] - lp[1]) * (pos[1] - lp[1]) + (pos[2] - lp[2]) * (pos[2] - lp[2]);
+                if (!(flags & 4) && (node->unk_2F << 17) < d) {
+                    d = 0x7FFFFFFF;
                 }
             }
-            light = light->next;
-        } while (light != NULL);
+            // RULE-EXCEPTION: compiler-deleted test (maintainer ruling 2026-12-22, MATCH-PENDING): the ROM shows no test
+            // here, so its wording and position are a guess. The ROM computes flags & 4 at 0x1515DCF8, in the delay slot of
+            // the unk_4 test, so also for nodes that never use it; without this test it is computed only
+            // inside the unk_4 == 0 block (score 650).
+            if (flags & 4) {
+            }
+            for (i = 0; i < maxLights - 1; i++) {
+                if (d < dist[i]) {
+                    for (k = maxLights - 2; k > i; k--) {
+                        dist[k] = dist[k - 1];
+                        nodes[k] = nodes[k - 1];
+                    }
+                    dist[i] = d;
+                    nodes[i] = node;
+                    if (count != maxLights - 1) {
+                        count++;
+                    }
+                    break;
+                }
+            }
+        }
     }
-    if (arg7 != 0) {
+    if (maxLights != 0) {
         if (count & 1) {
             extra = 1;
-            if (arg13 != NULL) {
-                arg13[count] = NULL;
+            if (listOut != NULL) {
+                listOut[count] = NULL;
             }
         } else {
             extra = 0;
         }
-        if (arg9 != NULL) {
-            if (extra) {
-                *arg9 = (count + extra + 1) | 0x80;
+        if (countOut != NULL) {
+            if (extra != 0) {
+                *countOut = (count + extra + 1) | 0x80;
             } else {
-                *arg9 = count + extra + 1;
+                *countOut = count + extra + 1;
             }
         }
-        {
-            u32 *command = arg0;
-            arg0 += 2;
-            command[0] = 0xDB020000;
-            command[1] = (count + extra) * 0x30 + 0x30;
-        }
+        { Game18A8F0Command *command = gdl++; command->w0 = 0xDB020000; command->w1 = (count + extra) * 0x30 + 0x30; }
     } else {
-        if (arg9 != NULL) {
-            *arg9 = count;
+        if (countOut != NULL) {
+            *countOut = count;
         }
-        {
-            u32 *command = arg0;
-            arg0 += 2;
-            command[1] = count * 0x30;
-            command[0] = 0xDB020000;
-        }
+        { Game18A8F0Command *command = gdl++; command->w0 = 0xDB020000; command->w1 = count * 0x30; }
     }
-    if (arg7 != 0) {
-        output = &((Game18A8F0LightOutput *)arg6)[D_800BE9C0 * arg7 + count];
-        output->direction[0] = D_800DCD30[arg1][0];
-        output->direction[1] = D_800DCD30[arg1][1];
-        output->direction[2] = D_800DCD30[arg1][2];
-        if (shaded) {
-            output->colorCopy[0] = output->color[0] = ambient[0];
-            output->colorCopy[1] = output->color[1] = ambient[1];
-            output->colorCopy[2] = output->color[2] = ambient[2];
+    if (maxLights != 0) {
+        Game18A8F0LightOutput *light = &lights[D_800BE9C0 * maxLights + count];
+
+        light->direction[0] = D_800DCD30[viewport][0];
+        light->direction[1] = D_800DCD30[viewport][1];
+        light->direction[2] = D_800DCD30[viewport][2];
+        if (flags & 2) {
+            light->color[0] = light->colorCopy[0] = col2[0];
+            light->color[1] = light->colorCopy[1] = col2[1];
+            light->color[2] = light->colorCopy[2] = col2[2];
         } else {
-            output->colorCopy[0] = output->color[0] = 0;
-            output->colorCopy[1] = output->color[1] = 0;
-            output->colorCopy[2] = output->color[2] = 0;
+            light->color[0] = light->colorCopy[0] = 0;
+            light->color[1] = light->colorCopy[1] = 0;
+            light->color[2] = light->colorCopy[2] = 0;
         }
-        output -= count;
-        offset = 0x60;
+        light -= count;
         for (i = 0; i < count; i++) {
-            light = lights[i];
-            if (arg13 != NULL) {
-                arg13[i] = light;
+            node = nodes[i];
+            if (listOut != NULL) {
+                listOut[i] = node;
             }
-            if (arg12 & 0x20) {
-                light->unk_C |= 1 << arg1;
+            if (flags & 0x20) {
+                node->unk_C |= viewMask;
             }
-            if (light->unk_4 == 0) {
-                func_1515EC78(light, arg1, output, arg2, arg3, arg4, arg12);
+            // RULE-EXCEPTION: single-case switch (maintainer ruling 2026-12-22, MATCH-PENDING): the ROM shows one test of
+            // unk_4 against 0, at 0x1515E0C8, which a plain if also gives; with the plain if gdl and flags trade $s3 and $s2 (score 595).
+            switch (node->unk_4) {
+                case 0:
+                    func_1515EC78(node, viewport, light, x, y, z, flags);
+                    break;
             }
-            {
-                u32 *command = arg0;
-                arg0 += 2;
-                command[0] = (((offset >> 3) & 0xFF) << 8) | 0xDC280000 | 0xA;
-                command[1] = (u32)output;
-            }
-            offset += 0x30;
-            output++;
+            { Game18A8F0Command *command = gdl++; command->w0 = ((((u32)(i * 0x30 + 0x60) >> 3) & 0xFF) << 8) | 0xDC280000 | 0xA; command->w1 = (u32)light; }
+            light++;
         }
-        if (extra) {
-            u32 *command = arg0;
-            arg0 += 2;
-            command[0] = ((((u32)(i * 0x30 + 0x60) >> 3) & 0xFF) << 8) | 0xDC280000 | 0xA;
-            command[1] = (u32)D_800DCD40;
+        if (extra != 0) {
+            { Game18A8F0Command *command = gdl++; command->w0 = ((((u32)(i * 0x30 + 0x60) >> 3) & 0xFF) << 8) | 0xDC280000 | 0xA; command->w1 = (u32)D_800DCD40; }
         }
-        {
-            u32 *command = arg0;
-            arg0 += 2;
-            command[0] = ((((u32)((i + extra + 1) * 0x30 + 0x30) >> 3) & 0xFF) << 8) | 0xDC280000 | 0xA;
-            command[1] = (D_800BE9C0 * arg7 + i) * 0x30 + arg6;
-        }
-        {
-            u32 *command = arg0;
-            arg0 += 2;
-            command[0] = ((((u32)((i + extra + 2) * 0x30 + 0x30) >> 3) & 0xFF) << 8) | 0xDC280000 | 0xA;
-            command[1] = (u32)arg8;
-        }
+        { Game18A8F0Command *command = gdl++; command->w0 = ((((u32)((i + extra + 1) * 0x30U + 0x30) >> 3) & 0xFF) << 8) | 0xDC280000 | 0xA; command->w1 = (u32)&lights[D_800BE9C0 * maxLights + i]; }
+        { Game18A8F0Command *command = gdl++; command->w0 = ((((u32)((i + extra + 2) * 0x30U + 0x30) >> 3) & 0xFF) << 8) | 0xDC280000 | 0xA; command->w1 = (u32)ambient; }
     }
-    return arg0;
+    return gdl;
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_1515D914 */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_18A8F0/func_1515D914.s")
 struct Game18A8F0SearchNode;
 typedef struct {
     u8 pad0[0x18];

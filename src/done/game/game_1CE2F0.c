@@ -4,11 +4,6 @@
 /*
  * Reviewed source unit: src/game/game_1CE2F0.c
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_call_connected_beta_groups.md
- *
- * TODO: Implement these source-unit functions:
- * - func_151A1010
- *
- * Unmatched members use generated GLOBAL_ASM placeholders below.
  */
 
 void func_151A11CC(f32, f32, f32, f32, f32, s32, s32, s32,
@@ -29,39 +24,53 @@ void func_151A0F28(f32 arg0, f32 arg1, f32 arg2, u8 arg3, s32 arg4) {
         1, 2.019f, 0x87, 0x44, 0x41F, 0x4F6, 2, 1, 2.019f, 0x46,
         0x42, 0x41F, 0x4F6, 7, 0x41, 4, 1, arg3, arg4);
 }
-extern f32 D_800A8D28;
-typedef void (*Game1CE2F0ScaledSetupFn)(f32, f32, s32, f32, f32, s32, s32, s32,
-                                        s32, s32, f32, s32, s32, s32, s32, s32,
-                                        s32, f32, s32, s32, s32, s32, s32, s32,
-                                        s32, s32, s32, s32);
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_151A1010 CURRENT (6476) */
-void func_151A1010(f32 arg0, f32 arg1, s32 arg2, s16 arg3, f32 arg4, f32 arg5, u8 arg6, s32 arg7) {
-    s16 interval;
+/* Inferred: func_151A1010 takes its two scale words at 0x88($sp) and 0x8C($sp). They are read through an
+ * address, but no caller is known that shows a struct argument; two f32 parameters read through a pointer to
+ * the first give the same code. */
+typedef struct Game1CE2F0Scale {
+    f32 axis[2]; /* 0: horizontal, 1: vertical */
+} Game1CE2F0Scale;
+
+void func_151A1010(f32 arg0, f32 arg1, f32 arg2, s16 arg3, Game1CE2F0Scale scale, u8 arg6, s32 arg7) {
+    s32 interval;
     s16 bounded;
-    s16 y70;
-    s16 y30;
-    s16 xScale;
-    s16 x100;
+    s32 height;
+    s32 depth;
+    s32 speed;
+    s32 range;
+    f32 scaleX;
+    f32 scaleY;
+    f32 innerScaleX;
+    f32 innerScaleY;
 
-    interval = arg3 - 0x20;
-    bounded = interval;
+    bounded = arg3 - 0x20;
+    interval = bounded;
     if (interval <= 0) {
         bounded = 1;
     }
-    y70 = (s16)(s32)(70.0f * arg5);
-    y30 = (s16)(s32)(30.0f * arg5);
-    xScale = (s16)(s32)(D_800A8D28 * arg4);
-    x100 = (s16)(s32)(100.0f * arg4);
-    ((Game1CE2F0ScaledSetupFn)func_151A11CC)(
-        arg0, arg1, arg2, 250.0f * arg4,
-        1.0f, y70, y30, xScale, x100, 0x12,
-        1.0f, (s32)(90.0f * arg5), (s32)(20.0f * arg5), xScale, x100, bounded, 0x10,
-        1.0f, y70, y30, xScale, x100, (s32)(15.0f * arg4), (s32)(10.0f * arg4),
+    scaleX = scale.axis[0];
+    scaleY = scale.axis[1];
+    // RULE-EXCEPTION: duplicate scale copies (maintainer ruling 2026-12-22, MATCH-PENDING): the ROM loads each scale
+    // word once (0x151A1058, 0x151A1064) and shows no second read. With a second read of each, the compiler keeps the
+    // four truncated values in $t0-$t3 (mfc1 at 0x151A10B0, 0x151A10BC, 0x151A10EC, 0x151A10F8) apart from their s16
+    // forms, as the ROM does; without it 8512. The ROM does not show how the copies were used: unused copies and
+    // another split of the uses also score 0. The rules checker does not flag this.
+    innerScaleX = scale.axis[0];
+    innerScaleY = scale.axis[1];
+    // RULE-EXCEPTION: assignments inside the argument list (maintainer ruling 2026-12-22, MATCH-PENDING): later arguments
+    // of the same call read height, depth, speed and range, an order C leaves unspecified; IDO evaluates left to right.
+    // The ROM computes the fourth argument, 250.0f * scaleX (0x151A1068), before these products (first at 0x151A1078);
+    // with the four assigned before the call 3285. The rules checker does not flag this.
+    func_151A11CC(
+        arg0, arg1, arg2, 250.0f * scaleX,
+        1.0f, (s16)(height = 70.0f * scaleY), (s16)(depth = 30.0f * scaleY),
+        (s16)(speed = 1500.0f * scaleX), (s16)(range = 100.0f * scaleX), 0x12,
+        1.0f, 90.0f * innerScaleY, 20.0f * innerScaleY, (s16)speed, (s16)range, bounded, 0x10,
+        1.0f, (s16)height, (s16)depth, (s16)speed, (s16)range, 15.0f * innerScaleX, 10.0f * innerScaleX,
         0x12, interval + 0x10, arg6, arg7);
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_151A1010 */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_1CE2F0/func_151A1010.s")
+
 void func_151A11CC(f32 arg0, f32 arg1, f32 arg2, f32 arg3,
                   f32 arg4, s32 arg5, s32 arg6, s32 arg7,
                   s32 arg8, s32 arg9, f32 arg10, s32 arg11,

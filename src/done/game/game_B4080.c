@@ -7,13 +7,35 @@
  * Reviewed source unit: src/game/game_B4080.c
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_reconciled_empty_stub_splits.md
  *
- * TODO: Implement these source-unit functions:
- * - func_15087350
- *
- * Unmatched members use generated GLOBAL_ASM placeholders below.
+ * All source-unit functions are implemented.
  */
 
 extern u8 *D_800D2350;
+
+typedef struct GameB4080SearchEntry {
+    f32 value0;
+    f32 value4;
+    f32 phase8;
+    f32 directionC;
+    f32 direction10;
+    f32 speed14;
+    u8 pad18[4];
+    s32 time1C;
+    u8 pad20[4];
+    s16 height24;
+    u8 pad26[3];
+    s8 rank29;
+    s8 lap2A;
+    u8 nodes2B[4];
+    s8 group2F;
+    s8 mode30;
+    s8 actor31;
+    s8 frames32;
+    s8 frames33;
+    u8 pad34[0x14];
+    u8 count48;
+    u8 pad49[0x3B];
+} GameB4080SearchEntry;
 
 /* This unit's .data section, 0x800872A0-0x80087384 plus end-of-object padding
  * to 0x80087390, in address order. The definitions after func_1508DC24's
@@ -21,7 +43,7 @@ extern u8 *D_800D2350;
  * D_80087358 and D_80087380 extern.
  * Evidence: docs/evidence/data-layout/game_unit_data.md
  */
-s32 D_800872A0 = 0;
+GameB4080SearchEntry *D_800872A0 = NULL;
 /* Unreferenced by native code; three zero words. */
 s32 D_800872A4[] = { 0, 0, 0 };
 /* Five-entry tables indexed by D_800E0BD0. */
@@ -215,7 +237,7 @@ void func_150870D0(s32 arg0, s32 arg1, s32 arg2) {
     s32 none;
 
     none = 255;
-    D_800872A0 = 0;
+    D_800872A0 = NULL;
     start = func_15086D48(arg0);
     if (start == 255) {
         return;
@@ -260,11 +282,11 @@ void func_150870D0(s32 arg0, s32 arg1, s32 arg2) {
     D_800D2398 = arg1;
     arg1 += arg2;
     D_800D2394 = 0;
-    D_800872A0 = func_10003C40(arg1 * 0x84, 1, 0, 0);
+    D_800872A0 = (GameB4080SearchEntry *)func_10003C40(arg1 * 0x84, 1, 0, 0);
     index = 0;
     if (arg1 > 0) {
         do {
-            object = (u8 *)(index * 0x84 + D_800872A0);
+            object = (u8 *)(index * 0x84 + (s32)D_800872A0);
             func_15088824(object);
             object[0x2B] = backward;
             object[0x2C] = start;
@@ -280,31 +302,6 @@ void func_150870D0(s32 arg0, s32 arg1, s32 arg2) {
     }
     D_800D239A = 1;
 }
-
-typedef struct GameB4080SearchEntry {
-    f32 value0;
-    f32 value4;
-    f32 phase8;
-    f32 directionC;
-    f32 direction10;
-    f32 speed14;
-    u8 pad18[4];
-    s32 time1C;
-    u8 pad20[4];
-    s16 height24;
-    u8 pad26[3];
-    s8 rank29;
-    s8 lap2A;
-    u8 nodes2B[4];
-    s8 group2F;
-    s8 mode30;
-    s8 actor31;
-    s8 frames32;
-    s8 frames33;
-    u8 pad34[0x14];
-    u8 count48;
-    u8 pad49[0x3B];
-} GameB4080SearchEntry;
 
 typedef struct GameB4080TeamState {
     u8 unk_0[0x84];
@@ -387,109 +384,116 @@ extern u16 D_800D18A0;
 extern s32 D_800BE9E4;
 extern u8 D_800CC2D0;
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_15087350 CURRENT (15970) */
-void func_15087350(s32 index, s32 arg1, f32 arg2) {
-    GameB4080SearchEntry *entry;
+void func_15087350(s32 arg0, s32 arg1, f32 arg2) {
+    f32 startX;
     f32 startZ;
     f32 actorX;
     f32 actorZ;
-    f32 dirX;
-    f32 dirZ;
+    f32 dx;
+    f32 dz;
     f32 plane;
-    f32 offset;
-    f32 startX;
+    f32 distance;
+    f32 magnitude;
     f32 previous;
     f32 length;
     f32 step;
-    f32 rate;
+    f32 scale;
     f32 xs[4];
     f32 ys[4];
     f32 zs[4];
-    f32 nudge;
+    GameB4080SearchEntry *entry;
     GameB4080SearchActor *actor;
-    s8 swap;
+    s8 iterations;
     s8 moved;
     GameB4080SearchEntry copy;
-    s8 order[32];
-    f32 scores[17];
-    s32 i;
-    s32 base;
-    s32 j;
     s32 again;
-    s32 passes;
-    f32 angle;
     f32 inverse;
-    s32 swapped;
-    f32 value;
-    s32 coord;
+    s32 i;
+    GameB4080SearchEntry *entries;
+    s8 order[16];
+    s32 j;
+    s32 sorted;
+    s8 swap;
+    s8 index;
+    f32 score;
+    f32 scores[13];
 
-    passes = 0;
-    if (D_800872A0 != 0) {
-        entry = &((GameB4080SearchEntry *)D_800872A0)[index];
+    iterations = 0;
+    entries = D_800872A0;
+    if (entries != NULL) {
+        entry = &entries[arg0];
         actor = &((GameB4080SearchActor *)&D_800CC2D0)[entry->actor31];
         actorX = actor->field14;
-        D_800D2390 = 0;
         actorZ = actor->field1C;
+        D_800D2390 = 0;
         if (entry->mode30 == 0) {
             entry->value0 = 0.5f;
         } else {
-            step = (entry->value4 - entry->value0) * 0.125f;
-            if (0.06f < step) {
-                step = 0.06f;
+            // RULE-EXCEPTION: variable reuse (maintainer ruling 2026-12-22, MATCH-PENDING): startX holds the clamped
+            // step here, then the X coordinate on the path. 0x15087444 mul.s writes the step to $f20, a call-saved
+            // register, although no call follows before its last use, so it shares a variable that lives across calls.
+            // The ROM does not show which one; a separate local scores 65, and sharing startZ or scale scores 35.
+            startX = (entry->value4 - entry->value0) * 0.125f;
+            if (startX > 0.06f) {
+                startX = 0.06f;
             }
-            if (step < -0.06f) {
-                step = -0.06f;
+            if (startX < -0.06f) {
+                startX = -0.06f;
             }
-            entry->value0 += step;
+            entry->value0 += startX;
         }
-        rate = 0.75f;
-        moved = 1;
         previous = 10000.0f;
+        scale = 0.75f;
+        moved = 1;
         do {
             again = 0;
-            if (moved) {
+            if (moved != 0) {
                 func_15088F30(entry, xs, ys, zs);
-                dirX = xs[2] - xs[1];
-                dirZ = zs[2] - zs[1];
-                length = sqrtf(dirX * dirX + dirZ * dirZ);
+                dx = xs[2] - xs[1];
+                dz = zs[2] - zs[1];
+                length = sqrtf(dx * dx + dz * dz);
             }
-            startX = func_150498A4(xs, 0, entry->phase8, &dirX);
-            startZ = func_150498A4(zs, 0, entry->phase8, &dirZ);
-            inverse = -1.0f / sqrtf(dirX * dirX + dirZ * dirZ);
-            dirX *= inverse;
-            dirZ *= inverse;
-            entry->directionC = dirX;
-            entry->direction10 = dirZ;
-            plane = -(startX * dirX + startZ * dirZ);
-            offset = dirX * actorX + dirZ * actorZ + plane;
-            if (offset < -50.0f || offset > 50.0f) {
-                value = offset;
-                if (offset < 0.0f) {
-                    value = -offset;
+            startX = func_150498A4(xs, 0, entry->phase8, &dx);
+            startZ = func_150498A4(zs, 0, entry->phase8, &dz);
+            inverse = -1.0f / sqrtf(dx * dx + dz * dz);
+            dx *= inverse;
+            dz *= inverse;
+            entry->directionC = dx;
+            entry->direction10 = dz;
+            plane = -(startX * dx + startZ * dz);
+            distance = dx * actorX + dz * actorZ + plane;
+            if (distance < -50.0f || distance > 50.0f) {
+                magnitude = distance;
+                if (distance < 0.0f) {
+                    magnitude = -distance;
                 }
-                if (previous < value) {
-                    rate *= 0.5f;
+                if (magnitude > previous) {
+                    scale *= 0.5f;
                 }
-                previous = value;
+                previous = magnitude;
                 again = 1;
-                nudge = offset * rate / length;
-                if (nudge < -0.5f) {
-                    nudge = -0.5f;
+                step = distance * scale / length;
+                if (step < -0.5f) {
+                    step = -0.5f;
                 }
-                if (nudge > 0.5f) {
-                    nudge = 0.5f;
+                if (step > 0.5f) {
+                    step = 0.5f;
                 }
-                moved = func_15088A08(entry, -nudge);
+                moved = func_15088A08(entry, -step);
             }
-            passes++;
-            if (passes >= 11) {
+            iterations++;
+            if (iterations >= 11) {
                 again = 0;
             }
-        } while (again);
+        } while (again != 0);
         func_15042D78(0x80);
         entry->frames32 = entry->frames33;
         entry->frames33 = D_800BE9E4;
-        entry->speed14 = (((actor->field2C * dirX + dirZ * actor->field34 + plane) - offset) * 4.0f) / entry->frames32;
+        // RULE-EXCEPTION: variable reuse (maintainer ruling 2026-12-22, MATCH-PENDING): magnitude holds the absolute
+        // distance in the loop, then the travelled distance here. 0x15087700 sub.s writes $f12, the register of the
+        // loop value; a separate local scores 548, or 10 with scores[] one entry shorter, which keeps the frame size.
+        magnitude = (actor->field2C * dx + dz * actor->field34 + plane) - distance;
+        entry->speed14 = magnitude * 4.0f / entry->frames32;
         if (entry->mode30 != 0) {
             func_10023A10(entry, &copy, sizeof(copy));
             func_15088A08(&copy, 2.0f * arg2);
@@ -497,19 +501,18 @@ void func_15087350(s32 index, s32 arg1, f32 arg2) {
             D_800D239C = func_150497E0(xs, 0, copy.phase8);
             D_800D23A0 = func_150497E0(ys, 0, copy.phase8);
             D_800D23A4 = func_150497E0(zs, 0, copy.phase8);
-            if (index < D_800D2398) {
+            if (arg0 < D_800D2398) {
+                f32 angle;
+
                 if (arg1 == 0) {
-                    angle = D_800CC310 * 0.017453292519943295;
+                    angle = D_800CC310 * 0.01745;
                     D_800D239C = func_15047D60(angle) * 300.0f + actor->field14;
                     D_800D23A0 = actor->field18;
                     D_800D23A4 = func_15047C00(angle) * 300.0f + actor->field1C;
                 }
-                coord = D_800D239C;
-                D_800D2104[actor->unk_13F][1].x = coord;
-                coord = D_800D23A0;
-                D_800D2104[actor->unk_13F][1].y = coord;
-                coord = D_800D23A4;
-                D_800D2104[actor->unk_13F][1].z = coord;
+                D_800D2104[actor->unk_13F][1].x = D_800D239C;
+                D_800D2104[actor->unk_13F][1].y = D_800D23A0;
+                D_800D2104[actor->unk_13F][1].z = D_800D23A4;
                 actor->field44 = arg1;
                 if (D_800D2390 == 1) {
                     actor->field20 = 75.0f;
@@ -527,14 +530,17 @@ void func_15087350(s32 index, s32 arg1, f32 arg2) {
             startZ = func_150497E0(zs, 0, entry->phase8);
             entry->value0 = 1.0f;
             func_15088F30(entry, xs, ys, zs);
-            dirX = func_150497E0(xs, 0, entry->phase8) - startX;
-            dirZ = func_150497E0(zs, 0, entry->phase8) - startZ;
-            length = sqrtf(dirX * dirX + dirZ * dirZ);
-            if (length > 1.0f) {
-                inverse = 1.0f / length;
-                dirX *= inverse;
-                dirZ *= inverse;
-                entry->value0 = ((dirX * actorX + dirZ * actorZ) - (dirX * startX + dirZ * startZ)) * inverse;
+            dx = func_150497E0(xs, 0, entry->phase8) - startX;
+            dz = func_150497E0(zs, 0, entry->phase8) - startZ;
+            distance = sqrtf(dx * dx + dz * dz);
+            if (distance > 1.0f) {
+                // RULE-EXCEPTION: variable reuse (maintainer ruling 2026-12-22, MATCH-PENDING): distance holds the plane
+                // distance in the loop, the segment length above, then its reciprocal. 0x15087A00 div.s writes $f18, the
+                // register of the loop distance; a separate local for the length and reciprocal scores 3464.
+                distance = 1.0f / distance;
+                dx *= distance;
+                dz *= distance;
+                entry->value0 = ((dx * actorX + dz * actorZ) - (dx * startX + dz * startZ)) * distance;
             } else {
                 entry->value0 = 0.0f;
             }
@@ -547,39 +553,41 @@ void func_15087350(s32 index, s32 arg1, f32 arg2) {
         if (entry->mode30 >= 2 && actor->unk_31C->unk_84 == 0) {
             func_1508802C((u8 *)entry, (u8 *)actor, 0xD);
         }
-        if (index == 0) {
+        if (arg0 == 0) {
             for (i = 0; i < D_800D2398; i++) {
                 order[i] = i;
-                scores[i] = ((GameB4080SearchEntry *)D_800872A0)[i].phase8 + ((GameB4080SearchEntry *)D_800872A0)[i].height24;
-                if (((GameB4080SearchEntry *)D_800872A0)[i].lap2A != 0x7F) {
-                    scores[i] += 30000.0f - ((GameB4080SearchEntry *)D_800872A0)[i].lap2A * 1000.0f;
+                scores[i] = D_800872A0[i].height24 + D_800872A0[i].phase8;
+                if (D_800872A0[i].lap2A != 0x7F) {
+                    scores[i] += 30000.0f - D_800872A0[i].lap2A * 1000.0f;
                 }
-                if (D_800D18A0 & (1 << ((GameB4080SearchEntry *)D_800872A0)[i].actor31)) {
+                index = D_800872A0[i].actor31;
+                if (D_800D18A0 & (1 << index)) {
                     scores[i] -= 10000.0f;
                 }
             }
             do {
-                swapped = 1;
+                sorted = 1;
                 for (i = 0; i < D_800D2398 - 1; i++) {
-                    if (scores[i] < scores[i + 1]) {
+                    j = i + 1;
+                    if (scores[i] < scores[j]) {
+                        score = scores[i];
                         swap = order[i];
-                        order[i] = order[i + 1];
-                        value = scores[i];
-                        scores[i] = scores[i + 1];
-                        swapped = 0;
-                        scores[i + 1] = value;
-                        order[i + 1] = swap;
+                        // RULE-EXCEPTION: statement layout (maintainer ruling 2026-12-22, MATCH-PENDING): the two element copies
+                        // share a line. The ROM only shows the order of the addu instructions at 0x15087C00 ($v1) and 0x15087C04
+                        // ($v0); on separate lines they change places (score 30).
+                        order[i] = order[j]; scores[i] = scores[j];
+                        sorted = 0;
+                        scores[j] = score;
+                        order[j] = swap;
                     }
                 }
-            } while (!swapped);
+            } while (sorted == 0);
             for (i = 0; i < D_800D2398; i++) {
-                ((GameB4080SearchEntry *)D_800872A0)[order[i]].rank29 = i + 1;
+                D_800872A0[order[i]].rank29 = i + 1;
             }
         }
     }
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_15087350 */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_B4080/func_15087350.s")
 void func_150891E8(void *, void *);
 void func_150896EC(void *, void *, s32);
 extern s8 D_800D2398;
@@ -588,14 +596,13 @@ extern u8 D_800CC2D0;
 
 void func_15087CC0(void) {
     s32 var_s0;
-    s32 var_s1;
     u8 *temp_a0;
     u8 *temp_a1;
 
     D_800D23A9 = 0;
-    if (D_800872A0 != 0) {
-        for (var_s0 = 0, var_s1 = 0; var_s0 < D_800D2398; var_s0++, var_s1 += 0x84) {
-            temp_a0 = (u8 *)(var_s1 + D_800872A0);
+    if (D_800872A0 != NULL) {
+        for (var_s0 = 0; var_s0 < D_800D2398; var_s0++) {
+            temp_a0 = (u8 *)&D_800872A0[var_s0];
             temp_a1 = &D_800CC2D0;
             temp_a1 += *(s8 *)(temp_a0 + 0x31) * 0x32C;
             if (*(s32 *)(temp_a1 + 0x318) != 0) {
@@ -616,8 +623,8 @@ void func_15087DCC(s32 arg0, s32 arg1) {
     u8 *temp_v1;
     u8 temp_v0;
 
-    if (D_800872A0 != 0) {
-        temp_v1 = (void *)((arg0 * 0x84) + D_800872A0);
+    if (D_800872A0 != NULL) {
+        temp_v1 = (void *)&D_800872A0[arg0];
         if (arg1 != *(s8 *)((u8 *)temp_v1 + 0x2F)) {
             if (arg1 != 0) {
                 temp_v0 = func_150888A8((s32) *(u8 *)((u8 *)temp_v1 + 0x2B), *(u8 *)((u8 *)temp_v1 + 0x2C), 1);
@@ -637,8 +644,8 @@ void func_15087E54(s32 arg0, u8 *arg1) {
     u16 temp_t9;
     u8 *temp_v0;
 
-    if (D_800872A0 != 0) {
-        temp_v0 = (void *)((arg0 * 0x84) + D_800872A0);
+    if (D_800872A0 != NULL) {
+        temp_v0 = (void *)&D_800872A0[arg0];
         angle = (func_1505A630(*(f32 *)((u8 *)temp_v0 + 0x10), *(f32 *)((u8 *)temp_v0 + 0xC), 0) + 0x4000);
         temp_t7 = angle;
         temp_t9 = temp_t7 - *(u16 *)((u8 *)arg1 + 0x76);
@@ -658,8 +665,8 @@ void func_15087EF0(s32 arg0, u8 *arg1) {
     union { u8 *entry; s32 angle; } value;
     s32 temp_v0;
 
-    if (D_800872A0 != 0) {
-        value.entry = (void *)((arg0 * 0x84) + D_800872A0);
+    if (D_800872A0 != NULL) {
+        value.entry = (void *)&D_800872A0[arg0];
         temp_v0 = func_1505A630(*(f32 *)((u8 *)value.entry + 0x10), *(f32 *)((u8 *)value.entry + 0xC), 0);
         if (D_800D23A8 == 0) {
             if (*(f32 *)((u8 *)value.entry + 0) < 0.5f) {
@@ -681,8 +688,8 @@ void func_15087EF0(s32 arg0, u8 *arg1) {
 void func_15087FC4(s32 arg0, s32 arg1) {
     u8 *entry;
 
-    if (D_800872A0 != 0) {
-        entry = (u8 *)((arg0 * 0x84) + D_800872A0);
+    if (D_800872A0 != NULL) {
+        entry = (u8 *)&D_800872A0[arg0];
         *(s8 *)(entry + 0x31) = arg1;
     }
 }
@@ -690,8 +697,8 @@ void func_15087FC4(s32 arg0, s32 arg1) {
 void func_15087FEC(s32 arg0, s32 arg1) {
     u8 *entry;
 
-    if (D_800872A0 != 0) {
-        entry = (u8 *)((arg0 * 0x84) + D_800872A0);
+    if (D_800872A0 != NULL) {
+        entry = (u8 *)&D_800872A0[arg0];
         *(f32 *)(entry + 4) = (f32) ((f32) arg1 * 0.00390625f);
     }
 }
@@ -731,10 +738,10 @@ s32 func_150880F8(s32 arg0, s32 arg1) {
     s8 state;
 
     result = 0;
-    if (D_800872A0 == 0) {
+    if (D_800872A0 == NULL) {
         return 0;
     }
-    entry = (u8 *)(D_800872A0 + (arg0 * 0x84));
+    entry = (u8 *)&D_800872A0[arg0];
     state = *(s8 *)(entry + 0x30);
     actor = (u8 *)&D_800CC2D0 + (*(s8 *)(entry + 0x31) * 0x32C);
     if (state == 0) {
@@ -751,10 +758,10 @@ s32 func_150880F8(s32 arg0, s32 arg1) {
 s32 func_150881CC(u8 *arg0) {
     f32 *entry;
 
-    if (D_800872A0 == 0) {
+    if (D_800872A0 == NULL) {
         return 0;
     }
-    entry = (f32 *)(((s32) arg0 * 0x84) + D_800872A0);
+    entry = (f32 *)&D_800872A0[(s32) arg0];
     return (s32) (*entry * 256.0f);
 }
 
@@ -763,10 +770,10 @@ s32 func_15088218(s32 arg0) {
     s32 temp_a2;
     s32 temp_v0;
 
-    if (D_800872A0 == 0) {
+    if (D_800872A0 == NULL) {
         return 0;
     }
-    temp_a0 = (void *)((arg0 * 0x84) + D_800872A0);
+    temp_a0 = (void *)&D_800872A0[arg0];
     temp_a2 = *(s16 *)((u8 *)temp_a0 + 0x24);
     temp_v0 = temp_a2 * 0x10;
     temp_v0 += (s32) (*(f32 *)((u8 *)temp_a0 + 8) * 16.0f);
@@ -775,19 +782,19 @@ s32 func_15088218(s32 arg0) {
 s32 func_15088270(s32 arg0) {
     u8 *entry;
 
-    if (D_800872A0 == 0) {
+    if (D_800872A0 == NULL) {
         return 0;
     }
-    entry = (u8 *)((arg0 * 0x84) + D_800872A0);
+    entry = (u8 *)&D_800872A0[arg0];
     return (s32) *(f32 *)(entry + 0x14);
 }
 s8 func_150882B0(s32 arg0) {
     u8 *entry;
 
-    if (D_800872A0 == 0) {
+    if (D_800872A0 == NULL) {
         return 0;
     }
-    entry = (u8 *)((arg0 * 0x84) + D_800872A0);
+    entry = (u8 *)&D_800872A0[arg0];
     return *(s8 *)(entry + 0x27);
 }
 extern s8 D_800D2398;
@@ -799,14 +806,14 @@ s32 func_150882E4(s32 arg0, s32 arg1) {
     s32 var_a3;
     s32 group;
 
-    if (D_800872A0 == 0) {
+    if (D_800872A0 == NULL) {
         return 0x10;
     }
-    temp_v1 = (void *)((arg0 * 0x84) + D_800872A0);
+    temp_v1 = (void *)&D_800872A0[arg0];
     group = *(s8 *)((u8 *)temp_v1 + 0x29) + arg1;
     var_a3 = 0;
     if (D_800D2398 > 0) {
-        var_a2 = D_800872A0;
+        var_a2 = (s32)D_800872A0;
         do {
         if ((group == *(s8 *)((u8 *)var_a2 + 0x29)) && (var_a3 != arg0)) {
             var_a0 = (s32)(*(f32 *)((u8 *)temp_v1 + 8) * 16.0f) + *(s16 *)((u8 *)temp_v1 + 0x24) * 0x10;
@@ -840,10 +847,10 @@ void *func_150883B0(s32 arg0, s32 arg1, f32 *arg2, s32 *arg3) {
     s8 group;
     s8 self;
 
-    if (D_800872A0 == 0) {
+    if (D_800872A0 == NULL) {
         return NULL;
     }
-    entry = (GameB4080SearchEntry *)(D_800872A0 + arg0 * 0x84);
+    entry = &D_800872A0[arg0];
     if (arg1 >= 0) {
         sign = -1.0f;
     } else {
@@ -863,7 +870,7 @@ void *func_150883B0(s32 arg0, s32 arg1, f32 *arg2, s32 *arg3) {
     best = D_8009DA00;
     for (i = 0; i < D_800D2398; i++) {
         // RULE-EXCEPTION: reuse, entry moves from the caller's entry to each candidate (0x15088498 addu $v1,$t2,$t7 rebuilds it in the prologue entry's register); a separate candidate pointer scores 200
-        entry = (GameB4080SearchEntry *)(i * 0x84 + D_800872A0);
+        entry = &D_800872A0[i];
         if (self != entry->actor31 && (group == 0 || group == entry->group2F)) {
             x = ((GameB4080SearchActor *)((u8 *)&D_800CC2D0 + entry->actor31 * 0x32C))->field14;
             z = ((GameB4080SearchActor *)((u8 *)&D_800CC2D0 + entry->actor31 * 0x32C))->field1C;
@@ -886,14 +893,14 @@ s32 func_1508855C(s32 arg0) {
     s32 i;
 
     index = (arg0 - (s32)&D_800CC2D0) / 0x32C;
-    if (D_800872A0 == 0) {
+    if (D_800872A0 == NULL) {
         return -1;
     }
     if (index == 0) {
         return 0;
     }
     for (i = 1; i < D_800D2398 + D_800D2399; i++) {
-        if (index == ((s8 *)(D_800872A0 + i * 0x84))[0x31]) {
+        if (index == D_800872A0[i].actor31) {
             return i;
         }
     }
@@ -905,13 +912,12 @@ void func_150885EC(s32 arg0, s32 arg1) {
     s32 sp24;
     s32 sp20;
 
-    if (D_800872A0 != 0) {
-        sp24 = ((s8 *)D_800872A0 + arg1 * 0x84)[0x31];
-        sp20 = ((s8 *)D_800872A0 + arg1 * 0x84)[0x30];
-        func_10023A10((void *)((arg0 * 0x84) + D_800872A0),
-                      (void *)((arg1 * 0x84) + D_800872A0), 0x84);
-        *(s8 *)(D_800872A0 + arg1 * 0x84 + 0x31) = sp24;
-        *(s8 *)(D_800872A0 + arg1 * 0x84 + 0x30) = sp20;
+    if (D_800872A0 != NULL) {
+        sp24 = D_800872A0[arg1].actor31;
+        sp20 = D_800872A0[arg1].mode30;
+        func_10023A10(&D_800872A0[arg0], &D_800872A0[arg1], 0x84);
+        D_800872A0[arg1].actor31 = sp24;
+        D_800872A0[arg1].mode30 = sp20;
     }
 }
 void func_15088824(void *);
@@ -922,7 +928,7 @@ s32 func_1508868C(u8 *arg0) {
     s32 var_v1;
     s32 var_v0;
 
-    if (D_800872A0 == 0) {
+    if (D_800872A0 == NULL) {
         return -1;
     }
     var_v0 = 1;
@@ -932,9 +938,9 @@ s32 func_1508868C(u8 *arg0) {
             if (!(D_800D2394 & var_v0)) {
                 D_800D2394 |= var_v0;
                 var_v1 += D_800D2398;
-                func_15088824((void *)((var_v1 * 0x84) + D_800872A0));
-                *(s8 *)(D_800872A0 + (var_v1 * 0x84) + 0x30) = 1;
-                *(s8 *)(D_800872A0 + (var_v1 * 0x84) + 0x31) =
+                func_15088824((void *)&D_800872A0[var_v1]);
+                *(s8 *)((s32)D_800872A0 + (var_v1 * 0x84) + 0x30) = 1;
+                *(s8 *)((s32)D_800872A0 + (var_v1 * 0x84) + 0x31) =
                     (s8)(((s32)arg0 - (s32)&D_800CC2D0) / 812);
                 return var_v1;
             }
@@ -950,14 +956,14 @@ extern s32 D_800D2394;
 void func_15088780(s32 arg0) {
     s32 temp_v0;
 
-    if (D_800872A0 != 0) {
+    if (D_800872A0 != NULL) {
         temp_v0 = func_1508855C(arg0);
-        *(s8 *)((u8 *)(D_800872A0 + (temp_v0 * 0x84)) + 0x31) = 0;
+        *(s8 *)((u8 *)((s32)D_800872A0 + (temp_v0 * 0x84)) + 0x31) = 0;
         D_800D2394 &= ~(1 << (temp_v0 - D_800D2398));
     }
 }
 s32 func_150887F8(void) {
-    if (D_800872A0 == 0) {
+    if (D_800872A0 == NULL) {
         return 0;
     }
     return *(u8 *)((u8 *)D_800872A0 + 0x46) == 0xFF;
@@ -1177,7 +1183,7 @@ void func_15088D58(GameB4080SearchActor *arg0) {
 
     index = func_1508855C((s32)arg0);
     if (index >= 0) {
-        entry = (GameB4080SearchEntry *)(D_800872A0 + index * 0x84);
+        entry = &D_800872A0[index];
         entry->value0 = 0.5f;
         entry->value4 = 0.5f;
         entry->phase8 = 0.5f;

@@ -1,14 +1,13 @@
 #include "types.h"
+#ifndef F3DEX_GBI_2
+#define F3DEX_GBI_2
+#endif
+#include <PR/mbi.h>
 #include "game_functions.h"
 
 /*
  * Reviewed source unit: src/game/game_1CC440.c
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_descriptor_attachment_cores.md
- *
- * TODO: Implement these source-unit functions:
- * - func_1519FE6C
- *
- * Unmatched members use generated GLOBAL_ASM placeholders below.
  */
 
 typedef struct Game1CC440NodeData {
@@ -499,23 +498,21 @@ s32 func_1519F7F0(Game1CC440State *arg0) {
             velocity.x = dz * invLength * config->field4C;
             velocity.z = -dx * invLength * config->field4C;
         }
-        prev = arg0->head - 1;
-        if (prev < 0) {
+        // The four wrap tests in this function assign inside the condition. This function's own bytes do not depend on
+        // that, but func_1519FE6C's registers do: splitting all four into two statements gives it a diff of 7340.
+        if ((prev = arg0->head - 1) < 0) {
             prev = arg0->capacity - 1;
         }
         stepX = dx * inv;
         stepY = dy * inv;
         stepZ = dz * inv;
         stepC = step * inv;
-        if (prev != arg0->tail) {
-            if (arg0->count != 0) {
-                index = prev - 1;
-                if (index < 0) {
-                    index = arg0->capacity - 1;
-                }
-                (base + index)->velocity.x = ((base + index)->velocity.x + velocity.x) * 0.5f;
-                (base + index)->velocity.z = ((base + index)->velocity.z + velocity.z) * 0.5f;
+        if (prev != arg0->tail && arg0->count != 0) {
+            if ((index = prev - 1) < 0) {
+                index = arg0->capacity - 1;
             }
+            (base + index)->velocity.x = ((base + index)->velocity.x + velocity.x) * 0.5f;
+            (base + index)->velocity.z = ((base + index)->velocity.z + velocity.z) * 0.5f;
         }
         do {
             Game1CC440TrailPoint *point;
@@ -558,14 +555,12 @@ s32 func_1519F7F0(Game1CC440State *arg0) {
             }
             }
             if (valid != 0) {
-                arg0->head++;
-                if (arg0->head == arg0->capacity) {
+                if (++arg0->head == arg0->capacity) {
                     arg0->head = 0;
                 }
                 arg0->count++;
                 if (arg0->head == arg0->tail) {
-                    arg0->tail++;
-                    if (arg0->tail == arg0->capacity) {
+                    if (++arg0->tail == arg0->capacity) {
                         arg0->tail = 0;
                     }
                     arg0->count--;
@@ -584,273 +579,264 @@ s32 func_1519F7F0(Game1CC440State *arg0) {
     return 1;
 }
 typedef struct Game1CC440Vertex {
-    s16 ob[3];
-    u16 flag;
-    s16 tc[2];
-    u8 cn[4];
+    s16 x, y, z;
+    u16 flags;
+    s16 s, t;
+    u8 r, g, b, a;
 } Game1CC440Vertex;
 
-typedef struct Game1CC440Command {
-    u32 w0;
-    void *w1;
-} Game1CC440Command;
-
 void func_151D5D60(void **, s16, s32, void **, u8 *);
-Game1CC440Command *func_15142E24(Game1CC440Command *, s32, s32, s32, s32, s32, s32, u8, s32, u8 *, s32);
-Game1CC440Command *func_1513F4E4(Game1CC440Command *, s32, u8 *);
-Game1CC440Command *func_15142B7C(Game1CC440Command *, s32, s32);
-Game1CC440Command *func_15142C10(Game1CC440Command *, u8, u8, u8, s32, u8 *);
-Game1CC440Command *func_15142CF0(Game1CC440Command *, s32, s32, s32, s32, s32, s32, u8 *);
-Game1CC440Command *func_15142FBC(Game1CC440Command *, s32, s32, u8 *);
+s32 func_15142E24(s32, s32, s32, s32, s32, s32, s32, u8, s32, u8 *, s32);
+Gfx *func_1513F4E4(Gfx *, u8, u8 *);
+Gfx *func_15142B7C(Gfx *, s32, s32);
+Gfx *func_15142C10(Gfx *, s32, s32, s32, s32, u8 *);
+Gfx *func_15142CF0(Gfx *, s32, s32, s32, s32, s32, s32, u8 *);
+Gfx *func_15142FBC(Gfx *, s32, s32, u8 *);
 extern u8 D_80090E0C[];
-extern f32 D_800A8D00;
 extern s32 D_800D2C9C;
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_1519FE6C CURRENT (12778) */
-Game1CC440Command *func_1519FE6C(Game1CC440State *arg0, Game1CC440Command *gdl, s16 arg2) {
-    Game1CC440Vertex *vertices;
+Gfx *func_1519FE6C(Game1CC440State *arg0, Gfx *arg1, s16 arg2) {
+    Game1CC440Vertex *vtx;
     Game1CC440Config *config;
     Game1CC440TrailPoint *points;
     Vec3f next;
-    Vec3f current;
-    Game1CC440TrailPoint *point;
-    s32 index;
-    s32 last;
-    s32 level;
-    s32 remaining;
-    s32 tex;
-    s32 nextTex;
-    s32 alpha;
-    s32 nextAlpha;
-    f32 width;
-    s32 first;
-    s32 second;
-    s16 texcoords[3];
-    u8 changed;
+    Vec3f cur;
     f32 dx;
     f32 dz;
     f32 scale;
     f32 nextWidth;
+    s32 index;
+    s32 previous;
+    s32 cursor;
+    u8 left;
+    u8 right;
+    f32 offsetX;
+    f32 width;
+    s32 curAlpha;
+    s32 nextAlpha;
+    s16 curTexture;
+    s16 tex[3];
+    s16 nextTexture;
+    u8 flag;
+    f32 offsetZ;
 
     if (arg0->count >= 2) {
-        func_151D5D60(&arg0->buffer, arg2, arg0->capacity * 0x30 + 0x120, (void **)&vertices, NULL);
-        if (vertices != NULL) {
+        func_151D5D60(&arg0->buffer, arg2, (arg0->capacity * 3 + 18) * sizeof(Game1CC440Vertex), (void **)&vtx, NULL);
+        if (vtx != NULL) {
             config = (Game1CC440Config *)arg0->link98;
             points = arg0->points;
-            changed = 1;
-            level = 0;
+            flag = 1;
             if (config->type & 2) {
+                s16 remaining;
+                u8 fade;
+
+                fade = 0;
                 remaining = config->field40;
-                index = arg0->tail;
+                cursor = arg0->tail;
                 do {
-                    points[index].alpha = level;
-                    index++;
-                    level = (level + config->field41) & 0xFF;
-                    if (index == arg0->capacity) {
-                        index = 0;
+                    points[cursor].alpha = fade;
+                    cursor++;
+                    fade += config->field41;
+                    if (cursor == arg0->capacity) {
+                        cursor = 0;
                     }
                     remaining--;
-                } while (remaining != 0 && index != arg0->head);
+                } while (remaining != 0 && cursor != arg0->head);
             }
             if (config->type & 4) {
-                level = 0;
+                s16 remaining;
+                u8 fade;
+
+                fade = 0;
                 remaining = config->field42;
-                index = arg0->head - 1;
-                if (index < 0) {
-                    index = arg0->capacity - 1;
+                cursor = arg0->head - 1;
+                if (cursor < 0) {
+                    cursor = arg0->capacity - 1;
                 }
                 do {
-                    points[index].alpha = (points[index].alpha * level) >> 8;
-                    index--;
-                    remaining--;
-                    level = (level + config->field43) & 0xFF;
-                    if (index < 0) {
-                        index = arg0->capacity - 1;
+                    points[cursor].alpha = (points[cursor].alpha * fade) >> 8;
+                    cursor--;
+                    fade += config->field43;
+                    if (cursor < 0) {
+                        cursor = arg0->capacity - 1;
                     }
-                } while (remaining != 0 && index != arg0->head);
+                    remaining--;
+                } while (remaining != 0 && cursor != arg0->head);
             }
-            gdl = func_15142FBC(
-                func_1513F4E4(
-                    func_15142CF0(
-                        func_15142C10(
-                            func_15142B7C(func_15142E24(gdl, (s32)D_80090E0C, 0, 0, 0, 0, 0x39, 0, 0, &changed, 0x3E), 1,
-                                          0x160600),
-                            config->color[0], config->color[1], config->color[2], 0xFF, &changed),
-                        0, 0, 0xFF, 0xFF, 0xFF, 0, &changed),
-                    7, &changed),
-                D_800D2C9C | 0x80000 | 0x2000 | 0xC00 | 0x80 | 0x20, 0x5049D8, &changed);
+            arg1 = (Gfx *)func_15142E24((s32)arg1, (s32)D_80090E0C, 0, 0, 0, 0, 0x39, 0, 0, &flag, 0x3E);
+            arg1 = func_15142B7C(arg1, 1, 0x160600);
+            arg1 = func_15142C10(arg1, config->color[0], config->color[1], config->color[2], 0xFF, &flag);
+            arg1 = func_15142CF0(arg1, 0, 0, 0xFF, 0xFF, 0xFF, 0, &flag);
+            arg1 = func_1513F4E4(arg1, 7, &flag);
+            arg1 = func_15142FBC(arg1, D_800D2C9C | 0x80000 | 0x2000 | 0xC00 | 0x80 | 0x20, 0x5049D8, &flag);
             if (arg0->flags & 2) {
                 index = arg0->head - 1;
                 if (index < 0) {
                     index = arg0->capacity - 1;
                 }
-                current = arg0->position;
-                point = &points[index];
-                tex = point->unk_16;
+                cur = arg0->position;
+                curTexture = points[index].unk_16;
+                curAlpha = (points[index].size * points[index].alpha) >> 8;
                 width = config->field38;
-                alpha = (point->alpha * point->size) >> 8;
             } else {
-                last = arg0->head - 1;
-                if (last < 0) {
-                    last = arg0->capacity - 1;
+                previous = arg0->head - 1;
+                if (previous < 0) {
+                    previous = arg0->capacity - 1;
                 }
-                index = last - 1;
+                index = previous - 1;
                 if (index < 0) {
                     index = arg0->capacity - 1;
                 }
-                point = &points[last];
-                current.x = point->x;
-                current.y = point->y;
-                current.z = point->z;
-                tex = point->unk_16;
-                width = point->fieldC;
-                alpha = (point->alpha * point->size) >> 8;
-                point = &points[index];
+                cur.x = points[previous].x;
+                cur.y = points[previous].y;
+                cur.z = points[previous].z;
+                curTexture = points[previous].unk_16;
+                width = points[previous].fieldC;
+                curAlpha = (points[previous].size * points[previous].alpha) >> 8;
             }
-            next.x = point->x;
-            next.y = point->y;
-            next.z = point->z;
-            dx = next.x - current.x;
-            dz = next.z - current.z;
-            nextTex = point->unk_16;
-            nextWidth = point->fieldC;
-            nextAlpha = (point->alpha * point->size) >> 8;
-            if (D_800A8D00 < fabsf(dx) || D_800A8D00 < fabsf(dz)) {
+            next.x = points[index].x;
+            next.y = points[index].y;
+            next.z = points[index].z;
+            nextTexture = points[index].unk_16;
+            nextWidth = points[index].fieldC;
+            nextAlpha = (points[index].size * points[index].alpha) >> 8;
+            dx = next.x - cur.x;
+            dz = next.z - cur.z;
+            if (0.0001f < fabsf(dx) || 0.0001f < fabsf(dz)) {
                 scale = 1.0f / sqrtf(dx * dx + dz * dz);
             } else {
                 scale = 1.0f;
             }
-            texcoords[0] = config->field46;
-            texcoords[2] = config->field46 + config->field4A;
-            if (texcoords[2] < texcoords[0]) {
-                texcoords[0] = texcoords[0] % 1024;
-                config->field46 = texcoords[0];
-                texcoords[2] = config->field46 + config->field4A;
+            tex[0] = config->field46;
+            tex[2] = config->field46 + config->field4A;
+            if (tex[2] < tex[0]) {
+                tex[0] = tex[0] % 1024;
+                config->field46 = tex[0];
+                tex[2] = config->field46 + config->field4A;
             }
-            texcoords[1] = (texcoords[2] + texcoords[0]) >> 1;
-            second = 2;
+            tex[1] = (tex[0] + tex[2]) >> 1;
             if (arg0->mode == 6) {
-                first = 0;
+                left = 0;
+                right = 2;
+            } else if (arg0->mode == 7) {
+                // Both remaining arms are the same in the ROM: mode 7 is tested at 0x151A033C and each arm sets 2 and 0.
+                left = 2;
+                right = 0;
             } else {
-                second = 0;
-                if (arg0->mode == 7) {
-                    first = 2;
-                    second = 0;
-                } else {
-                    first = 2;
-                }
+                left = 2;
+                right = 0;
             }
-            vertices[0].ob[0] = current.x + (-dz * scale * nextWidth);
-            vertices[0].ob[1] = current.y;
-            vertices[0].ob[2] = current.z + (dx * scale * nextWidth);
-            vertices[0].tc[0] = tex;
-            vertices[0].tc[1] = texcoords[first];
-            vertices[0].cn[0] = 0xFF;
-            vertices[0].cn[1] = 0xFF;
-            vertices[0].cn[2] = 0xFF;
-            vertices[0].cn[3] = 0;
-            vertices[0].flag = 0;
-            vertices++;
-            vertices[0].ob[0] = current.x;
-            vertices[0].ob[1] = current.y;
-            vertices[0].ob[2] = current.z;
-            vertices[0].tc[0] = tex;
-            vertices[0].tc[1] = texcoords[1];
-            vertices[0].cn[0] = 0xFF;
-            vertices[0].cn[1] = 0xFF;
-            vertices[0].cn[2] = 0xFF;
-            vertices[0].cn[3] = alpha;
-            vertices[0].flag = 0;
-            vertices++;
-            vertices[0].ob[0] = current.x - (-dz * scale * nextWidth);
-            vertices[0].ob[1] = current.y;
-            vertices[0].tc[0] = tex;
-            vertices[0].ob[2] = current.z - (dx * scale * nextWidth);
-            vertices[0].cn[0] = 0xFF;
-            vertices[0].cn[1] = 0xFF;
-            vertices[0].cn[2] = 0xFF;
-            vertices[0].cn[3] = 0;
-            vertices[0].flag = 0;
-            vertices[0].tc[1] = texcoords[second];
-            vertices++;
+            offsetX = -dz * scale * width;
+            offsetZ = dx * scale * width;
+            vtx->x = cur.x + offsetX;
+            vtx->y = cur.y;
+            vtx->z = cur.z + offsetZ;
+            vtx->s = curTexture;
+            vtx->t = tex[left];
+            vtx->r = 0xFF;
+            vtx->g = 0xFF;
+            vtx->b = 0xFF;
+            vtx->a = 0;
+            vtx->flags = 0;
+            vtx++;
+            vtx->x = cur.x;
+            vtx->y = cur.y;
+            vtx->z = cur.z;
+            vtx->s = curTexture;
+            vtx->t = tex[1];
+            vtx->r = 0xFF;
+            vtx->g = 0xFF;
+            vtx->b = 0xFF;
+            vtx->a = curAlpha;
+            vtx->flags = 0;
+            vtx++;
+            vtx->x = cur.x - offsetX;
+            vtx->y = cur.y;
+            vtx->z = cur.z - offsetZ;
+            vtx->s = curTexture;
+            vtx->t = tex[right];
+            vtx->r = 0xFF;
+            vtx->g = 0xFF;
+            vtx->b = 0xFF;
+            vtx->a = 0;
+            vtx->flags = 0;
+            vtx++;
             do {
-                vertices[0].ob[0] = next.x + (-dz * scale * nextWidth);
-                vertices[0].ob[1] = next.y;
-                vertices[0].ob[2] = next.z + (dx * scale * nextWidth);
-                vertices[0].tc[0] = nextTex;
-                vertices[0].tc[1] = texcoords[first];
-                vertices[0].cn[0] = 0xFF;
-                vertices[0].cn[1] = 0xFF;
-                vertices[0].cn[2] = 0xFF;
-                vertices[0].cn[3] = 0;
-                vertices[0].flag = 0;
-                vertices++;
-                vertices[0].ob[0] = next.x;
-                vertices[0].ob[1] = next.y;
-                vertices[0].ob[2] = next.z;
-                vertices[0].tc[0] = nextTex;
-                vertices[0].tc[1] = texcoords[1];
-                vertices[0].cn[0] = 0xFF;
-                vertices[0].cn[1] = 0xFF;
-                vertices[0].cn[2] = 0xFF;
-                vertices[0].cn[3] = nextAlpha;
-                vertices[0].flag = 0;
-                vertices++;
-                vertices[0].ob[0] = next.x - (-dz * scale * nextWidth);
-                vertices[0].ob[1] = next.y;
-                vertices[0].ob[2] = next.z - (dx * scale * nextWidth);
-                vertices[0].tc[0] = nextTex;
-                vertices[0].tc[1] = texcoords[second];
-                vertices[0].cn[0] = 0xFF;
-                vertices[0].cn[1] = 0xFF;
-                vertices[0].cn[2] = 0xFF;
-                vertices[0].cn[3] = 0;
-                vertices[0].flag = 0;
-                vertices++;
-                gdl->w0 = 0x0100600C;
-                gdl->w1 = vertices - 6;
-                gdl++;
-                gdl->w0 = 0x05000608;
-                gdl->w1 = 0;
-                gdl++;
-                gdl->w0 = 0x05000802;
-                gdl->w1 = 0;
-                gdl++;
-                gdl->w0 = 0x0502080A;
-                gdl->w1 = 0;
-                gdl++;
-                gdl->w0 = 0x05020A04;
-                gdl->w1 = 0;
-                gdl++;
-                last = index;
+                offsetX = -dz * scale * nextWidth;
+                offsetZ = dx * scale * nextWidth;
+                vtx->x = next.x + offsetX;
+                vtx->y = next.y;
+                vtx->z = next.z + offsetZ;
+                vtx->s = nextTexture;
+                vtx->t = tex[left];
+                vtx->r = 0xFF;
+                vtx->g = 0xFF;
+                vtx->b = 0xFF;
+                vtx->a = 0;
+                vtx->flags = 0;
+                vtx++;
+                vtx->x = next.x;
+                vtx->y = next.y;
+                vtx->z = next.z;
+                vtx->s = nextTexture;
+                vtx->t = tex[1];
+                vtx->r = 0xFF;
+                vtx->g = 0xFF;
+                vtx->b = 0xFF;
+                vtx->a = nextAlpha;
+                vtx->flags = 0;
+                vtx++;
+                vtx->x = next.x - offsetX;
+                vtx->y = next.y;
+                vtx->z = next.z - offsetZ;
+                vtx->s = nextTexture;
+                vtx->t = tex[right];
+                vtx->r = 0xFF;
+                vtx->g = 0xFF;
+                vtx->b = 0xFF;
+                vtx->a = 0;
+                vtx->flags = 0;
+                vtx++;
+                gSPVertex(arg1++, vtx - 6, 6, 0);
+                gSP1Triangle(arg1++, 0, 3, 4, 0);
+                gSP1Triangle(arg1++, 0, 4, 1, 0);
+                gSP1Triangle(arg1++, 1, 4, 5, 0);
+                gSP1Triangle(arg1++, 1, 5, 2, 0);
+                // RULE-EXCEPTION: compiler-deleted test (maintainer ruling 2026-12-22, MATCH-PENDING): the ROM shows no test
+                // here, so its wording and position are a guess (`!=` and `>` give the same bytes); the form follows sibling
+                // func_1519D9F4, which compares its two shades at the same place. Without it curTexture is not kept in $t2
+                // through the loop and the diff is 4428.
+                if (curTexture < nextTexture) {
+                }
+                previous = index;
                 index--;
                 if (index < 0) {
                     index = arg0->capacity - 1;
                 }
-                if (last != arg0->tail) {
-                    current = next;
-                    point = &arg0->points[index];
-                    next.x = point->x;
-                    next.y = point->y;
-                    next.z = point->z;
-                    dx = next.x - current.x;
-                    nextTex = point->unk_16;
-                    dz = next.z - current.z;
-                    nextAlpha = (point->alpha * point->size) >> 8;
-                    if (next.x != current.x || dz != 0.0f) {
+                if (previous != arg0->tail) {
+                    cur = next;
+                    next.x = points[index].x;
+                    next.y = points[index].y;
+                    next.z = points[index].z;
+                    dx = next.x - cur.x;
+                    dz = next.z - cur.z;
+                    // RULE-EXCEPTION: compiler-deleted copy (maintainer ruling 2026-12-22, MATCH-PENDING): the ROM has no
+                    // instruction for it, only a skipped temporary before 0x151A07A8 (lh $t8,0x10($v0)); without it 6350.
+                    curTexture = nextTexture;
+                    nextTexture = points[index].unk_16;
+                    nextAlpha = (points[index].size * points[index].alpha) >> 8;
+                    if (next.x != cur.x || dz != 0.0f) {
                         scale = 1.0f / sqrtf(dx * dx + dz * dz);
                     } else {
                         scale = 1.0f;
                     }
-                    nextWidth = point->fieldC;
+                    nextWidth = points[index].fieldC;
                 }
-            } while (last != arg0->tail);
+            } while (previous != arg0->tail);
         }
     }
-    return gdl;
+    return arg1;
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_1519FE6C */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_1CC440/func_1519FE6C.s")
 /* Call context: func_151A0928: unique active project prototype */
 void func_151A0928(void *);
 s32 func_1519F1C8(Game1CC440Node *, u8);

@@ -273,7 +273,7 @@ typedef struct Game11A680Camera {
 
 s32 func_1508DAEC(s32, s32);
 s32 func_1507BB28(s32, s32);
-void func_15052F9C(void *, f32, s32, s32, s32, s32, s32, s32, s32, s32);
+s32 func_15052F9C(void *, f32, s32, s32, s32, s32, s32, s32, s32, s32);
 void func_1505327C(void *, f32, f32, s32, s32);
 s32 func_1514D3B0(void *, s16, s32, s32);
 s32 func_150AC9C0(f32, f32, f32, f32, f32, f32, void *, s16 *, f32 *, f32 *, f32 *, f32 *, s32 *, void *, f32);

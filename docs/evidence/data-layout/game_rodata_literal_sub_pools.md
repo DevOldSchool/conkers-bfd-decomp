@@ -160,10 +160,6 @@ ROM SHA1 `4cbadd3c4e0729dec46af64ad018050eada4f47a`, game-data base
 | game_1865D0 | 0x20 | 0xC | 0x800A6414 | pool (func_1515AB88) | `3DA3D70A 3DCCCCCD 3E19999A` (unchanged) |
 | game_F5D80 | 0x0 | 0x44 | 0x800A052C | pool (func_150C8A68, func_150C8DB8) | `40C90FDB 4B263BD7 3F360B61` ([record](game_f5d80_float_constants.md)), then `4B263BD7 3D236027 3D181D5B 42DC75CB 3D5DB114 BD6E28F9 424893C1 3D236027 4B263BD7 3D181D5B 42DC75CB 3D5DB114 BD6E28F9 424893C1` (round-40) |
 | game_F5D80 | 0x44 | 0xC | 0x800A05A0 | pool (func_150CA150) | `41AE6667 422CCCCD 38A7C5AC` (21.800001, 43.2, 0.00008; round-39) |
-| game_197F20 | 0x0 | 0x80 | 0x800A6CD8 | table (func_1516AA70) | 32 case targets (round-39) |
-| game_197F20 | 0x80 | 0x4 | 0x800A6D58 | pool (func_1516AA70) | `3EAAAAAB` (0.33333334; round-39) |
-| game_197F20 | 0x84 | 0xC | 0x800A6DBC | pool (func_1516CC58) | `3C23D70A 3C8EFA35 00000000` (0.01, 0.017453292, alignment word; round-23) |
-| game_197F20 | 0x90 | 0x24 | 0x800A6DC8 | pool (func_1516CC58, func_1516D0CC) | `C0568000 00000000` (f64 -90.0), `3C8EFA35 40490FDB 3F933333 40490FDB 3F851EB8`, then `40490FDB 3F933333` (3.1415927, 1.15; round-30) |
 | game_1F2730 | 0x0 | 0x8 | 0x800AAAB4 | pool (func_151C5280) | `3A83126F 3B5A740E` (0.001, 0.0033333334; round-25) |
 | game_1F2730 | 0x8 | 0xC | 0x800AAACC | pool (func_151C577C) | `3DCCCCCD 3E25E354 3E45A1CB` (0.1, 0.162, 0.193) |
 | game_1F2730 | 0x14 | 0x14 | 0x800AAADC | pool (func_151C577C) | `3DCCCCCD 3F2E978E BED2F1AB 3F736BE3 3A83126F` (0.1, 0.682, -0.412, 0.950865, 0.001) |
@@ -190,8 +186,12 @@ ROM SHA1 `4cbadd3c4e0729dec46af64ad018050eada4f47a`, game-data base
 | game_16EE20 | 0x2C0 | 0x8 | 0x800A56B4 | pool (func_15145740) | `3C8EFA35 38C90FDB` (0.017453292, 0.0000958738; round-45) |
 | game_BC510 | 0x0 | 0x18 | 0x8009DD04 | pool (func_1508F0D4) | `3F59999A BDCCCCCD 3C23D70A 3DCCCCCD 3CF5C28F 3CF5C28F` ([record](game_bc510_float_constants.md); round-32) |
 | game_BC510 | 0x18 | 0x8 | 0x8009DD20 | pool (func_15090630) | `BE4CCCCD 3E4CCCCD` (-0.2, 0.2; unchanged) |
-| game_BC510 | 0x20 | 0xC | 0x8009DD40 | pool (func_150911F4) | `4081999A 4426C000 C4D08000` (4.05, 667.0, -1668.0; [record](game_bc510_float_constants.md); round-37) |
-| game_BC510 | 0x2C | 0x18 | 0x8009DE7C | pool (func_15093B58) | `3C5D2F1A 3FAA1CAD 3CA5E354 3F5BA5E4 3F952F24 3C8EFA2E` ([record](game_bc510_float_constants.md); round-45) |
+| game_BC510 | 0x20 | 0x18 | 0x8009DD28 | pool (func_1509093C) | `3CA3D70A 404CCCCD 3E4CCCCD 3E4CCCCD 3F19999A 3E4CCCCD` (0.02, 3.2, 0.2, 0.2, 0.6, 0.2; former externs `D_8009DD28`-`D_8009DD3C`; [record](game_bc510_float_constants.md); round-45) |
+| game_BC510 | 0x38 | 0xC | 0x8009DD40 | pool (func_150911F4) | `4081999A 4426C000 C4D08000` (4.05, 667.0, -1668.0; [record](game_bc510_float_constants.md); round-37) |
+| game_BC510 | 0x44 | 0xE4 | 0x8009DD4C | table, sites 0x310C / 0x3114 | 57 targets (func_150918EC cases 0x9..0x41; [record](game_bc510_float_constants.md); round-45) |
+| game_BC510 | 0x128 | 0x3C | 0x8009DE30 | table, sites 0x3750 / 0x3758 | 15 targets (func_150918EC cases 0x30..0x3E; [record](game_bc510_float_constants.md); round-45) |
+| game_BC510 | 0x164 | 0x10 | 0x8009DE6C | pool (func_150918EC) | `3C54FDF4 3FC7AE14 4059999A 40666666` (0.013, 1.56, 3.4, 3.6; former externs `D_8009DE6C`-`D_8009DE78`; round-45) |
+| game_BC510 | 0x174 | 0x18 | 0x8009DE7C | pool (func_15093B58) | `3C5D2F1A 3FAA1CAD 3CA5E354 3F5BA5E4 3F952F24 3C8EFA2E` ([record](game_bc510_float_constants.md); round-45) |
 | game_AEB40 | 0x0 | 0x44 | 0x8009CBE4 | table, sites 0x850 / 0x858 | 17 targets (func_15081E78; [record](automation_jump_tables.md#func_15081e78-table-and-literal-in-game_aeb40); round-32) |
 | game_AEB40 | 0x44 | 0x4 | 0x8009CC28 | pool (func_15081E78) | `43360B61` (182.04445) |
 | game_AEB40 | 0x48 | 0x114 | 0x8009CC40 | table, sites 0x138C / 0x1394 | unchanged (func_150829D8) |
@@ -203,16 +203,18 @@ ROM SHA1 `4cbadd3c4e0729dec46af64ad018050eada4f47a`, game-data base
 | game_1483E0 | 0x38 | 0xD8 | 0x800A3218 | table, sites 0x2EAC / 0x2EB4 | 54 sound-event targets ([record](game_1483e0_jump_table.md); unchanged) |
 | game_1483E0 | 0x110 | 0x2C | 0x800A32F0 | pool (func_1511DF6C) | `3FC28F5C 38C90FDB 38C90FDB 43FD8000 43D18000 3FB33333 3E851EB8 3E99999A 3CA3D70A 38C90FDB 3E851EB8` (1.52, 2pi/65536 ×2, 507.0, 419.0, 1.4, 0.26, 0.3, 0.02, 2pi/65536, 0.26; round-35) |
 | game_B4080 | 0x0 | 0x4 | 0x8009DA20 | pool (func_1508A6FC string) | `25640000` (`"%d"`; round-39) |
-| game_B4080 | 0x4 | 0xC | 0x8009DA14 | pool (func_150896EC) | `00000000 3F91DE69 AD42C3CA` (alignment word, f64 0.01745) |
-| game_B4080 | 0x10 | 0x20 | 0x8009DA24 | table, sites 0x3028 / 0x3030 | unchanged |
-| game_B4080 | 0x30 | 0x18 | 0x8009DA44 | pool (func_15089F9C) | `443B8000 455AC000 44BB8000 C9742400 BFC90FDB 40C90FDB` (round-24) |
-| game_B4080 | 0x48 | 0x4 | 0x8009DA5C | pool (func_1508B3F8) | `4CBEBC20` (100000000.0; former extern `D_8009DA5C`; round-37) |
-| game_B4080 | 0x4C | 0x8 | 0x8009DA60 | pool (func_1508B9BC) | `3F4CCCCD 3B808081` (0.8, 0.003921569; nov14) |
-| game_B4080 | 0x54 | 0x4 | 0x8009DA68 | pool (func_1508C5B8) | `4E5693A4` (900000000.0; round-35) |
-| game_B4080 | 0x58 | 0x20 | 0x8009DA6C | pool (func_1508CAD8) | `3C83126F 3CCAE5D8 3C83126F 3D03126F 3DC90625 3E333333 3CD273D7 3C8D3CFF` (former externs `D_8009DA6C`-`D_8009DA88`; round-45) |
-| game_B4080 | 0x78 | 0x4 | 0x8009DA90 | pool (func_1508DC24) | `3F7FFF58` (0.99999; former extern `D_8009DA90`; round-45) |
-| game_B4080 | 0x7C | 0xFC | 0x8009DA94 | table, sites 0x7B10 / 0x7B18 | unchanged |
-| game_B4080 | 0x178 | 0xE4 | 0x8009DB90 | table, sites 0x7BD4 / 0x7BDC | unchanged |
+| game_B4080 | 0x4 | 0xC | 0x8009D9E0 | pool (func_15087350) | `3D75C28F BD75C28F 461C4000` (0.06, -0.06, 10000.0; round-45) |
+| game_B4080 | 0x10 | 0x10 | 0x8009D9F0 | pool (func_15087350) | `3F91DE69 AD42C3CA 46EA6000 461C4000` (f64 0.01745, 30000.0, 10000.0; round-45) |
+| game_B4080 | 0x20 | 0x8 | 0x8009DA18 | pool (func_150896EC) | `3F91DE69 AD42C3CA` (f64 0.01745) |
+| game_B4080 | 0x28 | 0x20 | 0x8009DA24 | table, sites 0x3028 / 0x3030 | unchanged |
+| game_B4080 | 0x48 | 0x18 | 0x8009DA44 | pool (func_15089F9C) | `443B8000 455AC000 44BB8000 C9742400 BFC90FDB 40C90FDB` (round-24) |
+| game_B4080 | 0x60 | 0x4 | 0x8009DA5C | pool (func_1508B3F8) | `4CBEBC20` (100000000.0; former extern `D_8009DA5C`; round-37) |
+| game_B4080 | 0x64 | 0x8 | 0x8009DA60 | pool (func_1508B9BC) | `3F4CCCCD 3B808081` (0.8, 0.003921569; nov14) |
+| game_B4080 | 0x6C | 0x4 | 0x8009DA68 | pool (func_1508C5B8) | `4E5693A4` (900000000.0; round-35) |
+| game_B4080 | 0x70 | 0x20 | 0x8009DA6C | pool (func_1508CAD8) | `3C83126F 3CCAE5D8 3C83126F 3D03126F 3DC90625 3E333333 3CD273D7 3C8D3CFF` (former externs `D_8009DA6C`-`D_8009DA88`; round-45) |
+| game_B4080 | 0x90 | 0x4 | 0x8009DA90 | pool (func_1508DC24) | `3F7FFF58` (0.99999; former extern `D_8009DA90`; round-45) |
+| game_B4080 | 0x94 | 0xFC | 0x8009DA94 | table, sites 0x7B10 / 0x7B18 | unchanged |
+| game_B4080 | 0x190 | 0xE4 | 0x8009DB90 | table, sites 0x7BD4 / 0x7BDC | unchanged |
 | game_11D830 | 0x0 | 0x4 | 0x800A1854 | pool (func_150F0A24) | `416E147B` (14.88) |
 | game_11D830 | 0x4 | 0x20 | 0x800A1878 | pool (func_150F1170) | `3DDF3B65 3E916873 3F7C82E0 3F83D19A 3EAA7EFA 3F039581 3F27EF9E 44008000` |
 | game_1E73B0 | 0x0 | 0x48 | 0x800AA718 | pool (func_151BB61C `const` arrays) | `4 4 7 8 18 19 1D 1E 20`, `3F800000 3F800000 3E19999A 3E19999A 3F800000 3F800000 3DC6A7F0 3F800000 3E4CCCCD` |
@@ -458,24 +460,6 @@ keep their runtime addresses.
   unchanged runtime addresses. The object `.rodata` grows from 0x490 to 0x4A0
   bytes: 0x49C of payload and 4 zero alignment bytes. The unit now owns
   0x80098254..0x800986EF without a gap.
-- **game_197F20 (round-23):** `func_1516CC58` loads `0.01f`, `0.017453292f`, the double
-  `-90.0`, then `0.017453292f`, `3.1415927f`, `1.15f`, `3.1415927f` and `1.04f` in first-use
-  order. The checksum-validated ROM holds them at 0x800A6DBC..0x800A6DE3, with the double at the
-  8-aligned 0x800A6DC8 after a zero padding word at 0x800A6DC4; no other reference function reads
-  these words. In the object the double falls at 8-aligned offset 0x8 directly after the two
-  floats, so the pool is split around the ROM padding word: 0x8 bytes at 0x800A6DBC and 0x1C bytes
-  at 0x800A6DC8. 0x800A6DB8 stays an extern read of the raw `func_1516B6BC`. The unit had no
-  rodata mapping; `game_197F20.o` joined `GAME_SPLIT_RODATA_OBJS`. Round-30 matched
-  `func_1516D0CC`, which follows `func_1516CC58` in the unit and loads `3.1415927f` and `1.15f`
-  (former externs `D_800A6DE4`/`D_800A6DE8`, ROM words `40490FDB 3F933333`) as literals, so the
-  second range grew from 0x1C to 0x24 bytes (0x800A6DC8..0x800A6DEB); 0x800A6DEC is zero. The
-  object `.rodata` is 0x30 bytes: 0x2C of payload and 4 zero alignment bytes. Round-39 matched
-  `func_1516AA70`, the first member: its 32-entry switch table (`lui`/`lw` of `jtbl_800A6CD8_game`
-  at text offsets 0xB4/0xBC) and its `0.33333334f` (`D_800A6D58`, `3EAAAAAB`) now open the object.
-  The object `.rodata` is 0xC0 bytes: table 0x0..0x80, the literal at 0x80, the `func_1516CC58`
-  floats at 0x84 followed by a zero alignment word at 0x8C (matching the zero ROM word 0x800A6DC4,
-  so the range is 0xC bytes), the double-aligned pool at 0x90..0xB4 and 0xC zero alignment bytes.
-  0x800A6D5C..0x800A6DB8 stay extern reads of the raw `func_1516B6BC`.
 - **game_F5D80 (round-39):** `func_150CA150` builds a radial emitter descriptor with the
   growth amount `21.800001f`, the speed `43.2f` and the emission rate `0.00008f`, read in source
   order from 0x800A05A0..0x800A05AB (ROM words `41AE6667 422CCCCD 38A7C5AC`). 0x800A0538..0x800A059F
@@ -705,6 +689,19 @@ keep their runtime addresses.
   alignment bytes. The loop bound that the `func_1508DC24` reference names
   `D_800D121C` is the end of the 25-entry `D_800CC2D0` array
   (`D_800CC2D0 + 25 * 0x32C`); the linked-alias proof resolves it.
+- **game_B4080 (round-45, second pool):** `func_15087350`, the first function in the unit
+  that loads literals, reads 0x8009D9E0..0x8009D9FF: `0.06f` and `-0.06f` (step clamp),
+  `10000.0f` (initial previous distance), the double `0.01745` (degrees to radians),
+  `30000.0f` (lap base of the sort score) and `10000.0f` (score cut for an actor whose bit is
+  set in `D_800D18A0`). The ROM 8-aligns the double, so 0x8009D9EC is a zero word. In the
+  object the `"%d"` string at offset 0 shifts the three floats to 0x4..0xF, the double follows at 0x10 without a gap,
+  and the zero word has no object bytes: the ranges are `(0x4, 0xC)` and `(0x10, 0x10)`.
+  The same happens at 0x8009DA14: the `func_150896EC` double now starts on an 8-byte
+  boundary at 0x20, so its former alignment word leaves the object and its range is
+  `(0x20, 0x8)` at 0x8009DA18. 0x8009DA00..0x8009DA13 stay extern reads of other members.
+  Every later range moves by 0x18 (the section names follow the offsets) with unchanged
+  runtime addresses and HI16/LO16 sites. The object `.rodata` is 0x280 bytes: 0x274 of
+  payload and 12 zero alignment bytes.
 - **game_11D830:** `func_150F1170` loads 0.109000005, 0.284, 0.986372,
   1.029834, 0.333, 0.514, 0.656 and 514.0 (each checked bit-for-bit against
   the ROM; `0.109f` would round to `3DDF3B64`) from 0x800A1878..0x800A1897 in
@@ -789,6 +786,12 @@ byte.
   `func_150A1DA0` took their constants as the literals `-10000.0f` and `0.01f`, the object `.rodata` is one
   contiguous 0xCC payload and the unit returned to a single whole-object placement (see
   [record](game_cde80_float_constant.md)).
+
+- **game_197F20 (no longer split, round-45):** its `func_1516AA70` switch table and `0.33333334f` literal at
+  0x800A6CD8..0x800A6D5B and the `func_1516CC58`/`func_1516D0CC` pools at 0x800A6DBC..0x800A6DEB were separated by the
+  24 words 0x800A6D5C..0x800A6DBB of `func_1516B6BC`. Once that function matched with its own literals, the object
+  `.rodata` is one contiguous 0x114 payload, including the zero alignment word 0x800A6DC4 before the double `-90.0`, and
+  the unit returned to a single whole-object placement (see [record](game_197f20_float_constants.md)).
 
 - **game_13D350 (round-35):** `func_151108C4` adds its 66-entry switch table at `0x800A2E00` and six
   literals at `0x800A2F08`; `func_15110CFC`'s unmatched 20000.0f word at `0x800A2F20` separates them from the

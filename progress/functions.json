@@ -3170,7 +3170,7 @@
           "vram": "0x151957B0"
         }
       },
-      "source": "src/game/effects/characterflamethrower.c",
+      "source": "src/done/game/effects/characterflamethrower.c",
       "symbol": "func_151957B0"
     },
     {
@@ -3188,7 +3188,7 @@
           "vram": "0x15195824"
         }
       },
-      "source": "src/game/effects/characterflamethrower.c",
+      "source": "src/done/game/effects/characterflamethrower.c",
       "symbol": "func_15195824"
     },
     {
@@ -3205,7 +3205,7 @@
           "vram": "0x1519582C"
         }
       },
-      "source": "src/game/effects/characterflamethrower.c",
+      "source": "src/done/game/effects/characterflamethrower.c",
       "symbol": "func_1519582C"
     },
     {
@@ -3222,7 +3222,7 @@
           "vram": "0x15195868"
         }
       },
-      "source": "src/game/effects/characterflamethrower.c",
+      "source": "src/done/game/effects/characterflamethrower.c",
       "symbol": "func_15195868"
     },
     {
@@ -3239,7 +3239,7 @@
           "vram": "0x15195984"
         }
       },
-      "source": "src/game/effects/characterflamethrower.c",
+      "source": "src/done/game/effects/characterflamethrower.c",
       "symbol": "func_15195984"
     },
     {
@@ -3256,25 +3256,24 @@
           "vram": "0x15195A84"
         }
       },
-      "source": "src/game/effects/characterflamethrower.c",
+      "source": "src/done/game/effects/characterflamethrower.c",
       "symbol": "func_15195A84"
     },
     {
-      "deferred": {
-        "candidate_preserved": true,
-        "current_score": 1156,
-        "reason": "CURRENT (1156), improved from 1786 by calling func_15195A84 before clearing status and reading dimensions before the panel pointer. Remaining differences are stack, register and scheduling differences. A later step from 1305 to 1156 came from reordering the local declarations.",
-        "recorded_revision": "working-tree"
-      },
       "overlay": "game",
       "regions": {
         "us": {
-          "state": "raw_asm",
+          "evidence": {
+            "current_differences": 0,
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "verified_revision": "working-tree"
+          },
+          "state": "matched",
           "symbol": "func_15195AA8",
           "vram": "0x15195AA8"
         }
       },
-      "source": "src/game/effects/characterflamethrower.c",
+      "source": "src/done/game/effects/characterflamethrower.c",
       "symbol": "func_15195AA8"
     },
     {
@@ -3291,7 +3290,7 @@
           "vram": "0x15195D00"
         }
       },
-      "source": "src/game/effects/characterflamethrower.c",
+      "source": "src/done/game/effects/characterflamethrower.c",
       "symbol": "func_15195D00"
     },
     {
@@ -3308,7 +3307,7 @@
           "vram": "0x15195DD4"
         }
       },
-      "source": "src/game/effects/characterflamethrower.c",
+      "source": "src/done/game/effects/characterflamethrower.c",
       "symbol": "func_15195DD4"
     },
     {
@@ -3325,7 +3324,7 @@
           "vram": "0x15195FB0"
         }
       },
-      "source": "src/game/effects/characterflamethrower.c",
+      "source": "src/done/game/effects/characterflamethrower.c",
       "symbol": "func_15195FB0"
     },
     {
@@ -3342,7 +3341,7 @@
           "vram": "0x15195FF0"
         }
       },
-      "source": "src/game/effects/characterflamethrower.c",
+      "source": "src/done/game/effects/characterflamethrower.c",
       "symbol": "func_15195FF0"
     },
     {
@@ -3359,7 +3358,7 @@
           "vram": "0x15196318"
         }
       },
-      "source": "src/game/effects/characterflamethrower.c",
+      "source": "src/done/game/effects/characterflamethrower.c",
       "symbol": "func_15196318"
     },
     {
@@ -3376,7 +3375,7 @@
           "vram": "0x15196330"
         }
       },
-      "source": "src/game/effects/characterflamethrower.c",
+      "source": "src/done/game/effects/characterflamethrower.c",
       "symbol": "func_15196330"
     },
     {
@@ -3393,7 +3392,7 @@
           "vram": "0x151963B4"
         }
       },
-      "source": "src/game/effects/characterflamethrower.c",
+      "source": "src/done/game/effects/characterflamethrower.c",
       "symbol": "func_151963B4"
     },
     {
@@ -3410,7 +3409,7 @@
           "vram": "0x15196438"
         }
       },
-      "source": "src/game/effects/characterflamethrower.c",
+      "source": "src/done/game/effects/characterflamethrower.c",
       "symbol": "func_15196438"
     },
     {
@@ -3427,7 +3426,7 @@
           "vram": "0x15196748"
         }
       },
-      "source": "src/game/effects/characterflamethrower.c",
+      "source": "src/done/game/effects/characterflamethrower.c",
       "symbol": "func_15196748"
     },
     {
@@ -3444,7 +3443,7 @@
           "vram": "0x15196B4C"
         }
       },
-      "source": "src/game/effects/characterflamethrower.c",
+      "source": "src/done/game/effects/characterflamethrower.c",
       "symbol": "func_15196B4C"
     },
     {
@@ -3461,7 +3460,7 @@
           "vram": "0x15197148"
         }
       },
-      "source": "src/game/effects/characterflamethrower.c",
+      "source": "src/done/game/effects/characterflamethrower.c",
       "symbol": "func_15197148"
     },
     {
@@ -3478,7 +3477,7 @@
           "vram": "0x151979F8"
         }
       },
-      "source": "src/game/effects/characterflamethrower.c",
+      "source": "src/done/game/effects/characterflamethrower.c",
       "symbol": "func_151979F8"
     },
     {
@@ -3495,7 +3494,7 @@
           "vram": "0x15197A0C"
         }
       },
-      "source": "src/game/effects/characterflamethrower.c",
+      "source": "src/done/game/effects/characterflamethrower.c",
       "symbol": "func_15197A0C"
     },
     {
@@ -3512,7 +3511,7 @@
           "vram": "0x15197A68"
         }
       },
-      "source": "src/game/effects/characterflamethrower.c",
+      "source": "src/done/game/effects/characterflamethrower.c",
       "symbol": "func_15197A68"
     },
     {
@@ -3529,7 +3528,7 @@
           "vram": "0x15197A7C"
         }
       },
-      "source": "src/game/effects/characterflamethrower.c",
+      "source": "src/done/game/effects/characterflamethrower.c",
       "symbol": "func_15197A7C"
     },
     {
@@ -3546,7 +3545,7 @@
           "vram": "0x15197AB4"
         }
       },
-      "source": "src/game/effects/characterflamethrower.c",
+      "source": "src/done/game/effects/characterflamethrower.c",
       "symbol": "func_15197AB4"
     },
     {
@@ -3563,7 +3562,7 @@
           "vram": "0x15197BBC"
         }
       },
-      "source": "src/game/effects/characterflamethrower.c",
+      "source": "src/done/game/effects/characterflamethrower.c",
       "symbol": "func_15197BBC"
     },
     {
@@ -3580,7 +3579,7 @@
           "vram": "0x15197C10"
         }
       },
-      "source": "src/game/effects/characterflamethrower.c",
+      "source": "src/done/game/effects/characterflamethrower.c",
       "symbol": "func_15197C10"
     },
     {
@@ -3597,7 +3596,7 @@
           "vram": "0x15198054"
         }
       },
-      "source": "src/game/effects/characterflamethrower.c",
+      "source": "src/done/game/effects/characterflamethrower.c",
       "symbol": "func_15198054"
     },
     {
@@ -3614,7 +3613,7 @@
           "vram": "0x15198110"
         }
       },
-      "source": "src/game/effects/characterflamethrower.c",
+      "source": "src/done/game/effects/characterflamethrower.c",
       "symbol": "func_15198110"
     },
     {
@@ -3631,7 +3630,7 @@
           "vram": "0x15198570"
         }
       },
-      "source": "src/game/effects/characterflamethrower.c",
+      "source": "src/done/game/effects/characterflamethrower.c",
       "symbol": "func_15198570"
     },
     {
@@ -3648,7 +3647,7 @@
           "vram": "0x151987CC"
         }
       },
-      "source": "src/game/effects/characterflamethrower.c",
+      "source": "src/done/game/effects/characterflamethrower.c",
       "symbol": "func_151987CC"
     },
     {
@@ -3665,7 +3664,7 @@
           "vram": "0x1519897C"
         }
       },
-      "source": "src/game/effects/characterflamethrower.c",
+      "source": "src/done/game/effects/characterflamethrower.c",
       "symbol": "func_1519897C"
     },
     {
@@ -3682,7 +3681,7 @@
           "vram": "0x15198C60"
         }
       },
-      "source": "src/game/effects/characterflamethrower.c",
+      "source": "src/done/game/effects/characterflamethrower.c",
       "symbol": "func_15198C60"
     },
     {
@@ -3699,7 +3698,7 @@
           "vram": "0x15198C90"
         }
       },
-      "source": "src/game/effects/characterflamethrower.c",
+      "source": "src/done/game/effects/characterflamethrower.c",
       "symbol": "func_15198C90"
     },
     {
@@ -3716,7 +3715,7 @@
           "vram": "0x15198D40"
         }
       },
-      "source": "src/game/effects/characterflamethrower.c",
+      "source": "src/done/game/effects/characterflamethrower.c",
       "symbol": "func_15198D40"
     },
     {
@@ -3733,7 +3732,7 @@
           "vram": "0x15198D7C"
         }
       },
-      "source": "src/game/effects/characterflamethrower.c",
+      "source": "src/done/game/effects/characterflamethrower.c",
       "symbol": "func_15198D7C"
     },
     {
@@ -3750,7 +3749,7 @@
           "vram": "0x15198D88"
         }
       },
-      "source": "src/game/effects/characterflamethrower.c",
+      "source": "src/done/game/effects/characterflamethrower.c",
       "symbol": "func_15198D88"
     },
     {
@@ -3767,7 +3766,7 @@
           "vram": "0x151990AC"
         }
       },
-      "source": "src/game/effects/characterflamethrower.c",
+      "source": "src/done/game/effects/characterflamethrower.c",
       "symbol": "func_151990AC"
     },
     {
@@ -3784,7 +3783,7 @@
           "vram": "0x151993B4"
         }
       },
-      "source": "src/game/effects/characterflamethrower.c",
+      "source": "src/done/game/effects/characterflamethrower.c",
       "symbol": "func_151993B4"
     },
     {
@@ -3801,7 +3800,7 @@
           "vram": "0x151993E4"
         }
       },
-      "source": "src/game/effects/characterflamethrower.c",
+      "source": "src/done/game/effects/characterflamethrower.c",
       "symbol": "func_151993E4"
     },
     {
@@ -3818,7 +3817,7 @@
           "vram": "0x1519944C"
         }
       },
-      "source": "src/game/effects/characterflamethrower.c",
+      "source": "src/done/game/effects/characterflamethrower.c",
       "symbol": "func_1519944C"
     },
     {
@@ -3835,7 +3834,7 @@
           "vram": "0x151994B8"
         }
       },
-      "source": "src/game/effects/characterflamethrower.c",
+      "source": "src/done/game/effects/characterflamethrower.c",
       "symbol": "func_151994B8"
     },
     {
@@ -3852,7 +3851,7 @@
           "vram": "0x15199834"
         }
       },
-      "source": "src/game/effects/characterflamethrower.c",
+      "source": "src/done/game/effects/characterflamethrower.c",
       "symbol": "func_15199834"
     },
     {
@@ -3869,7 +3868,7 @@
           "vram": "0x1519986C"
         }
       },
-      "source": "src/game/effects/characterflamethrower.c",
+      "source": "src/done/game/effects/characterflamethrower.c",
       "symbol": "func_1519986C"
     },
     {
@@ -3886,7 +3885,7 @@
           "vram": "0x15199928"
         }
       },
-      "source": "src/game/effects/characterflamethrower.c",
+      "source": "src/done/game/effects/characterflamethrower.c",
       "symbol": "func_15199928"
     },
     {
@@ -3903,7 +3902,7 @@
           "vram": "0x15199954"
         }
       },
-      "source": "src/game/effects/characterflamethrower.c",
+      "source": "src/done/game/effects/characterflamethrower.c",
       "symbol": "func_15199954"
     },
     {
@@ -3920,7 +3919,7 @@
           "vram": "0x15199980"
         }
       },
-      "source": "src/game/effects/characterflamethrower.c",
+      "source": "src/done/game/effects/characterflamethrower.c",
       "symbol": "func_15199980"
     },
     {
@@ -3937,7 +3936,7 @@
           "vram": "0x15199A10"
         }
       },
-      "source": "src/game/effects/characterflamethrower.c",
+      "source": "src/done/game/effects/characterflamethrower.c",
       "symbol": "func_15199A10"
     },
     {
@@ -3954,7 +3953,7 @@
           "vram": "0x15199C34"
         }
       },
-      "source": "src/game/effects/characterflamethrower.c",
+      "source": "src/done/game/effects/characterflamethrower.c",
       "symbol": "func_15199C34"
     },
     {
@@ -3971,7 +3970,7 @@
           "vram": "0x1519A9A4"
         }
       },
-      "source": "src/game/effects/characterflamethrower.c",
+      "source": "src/done/game/effects/characterflamethrower.c",
       "symbol": "func_1519A9A4"
     },
     {
@@ -3988,7 +3987,7 @@
           "vram": "0x1519B4B8"
         }
       },
-      "source": "src/game/effects/characterflamethrower.c",
+      "source": "src/done/game/effects/characterflamethrower.c",
       "symbol": "func_1519B4B8"
     },
     {
@@ -4005,7 +4004,7 @@
           "vram": "0x1519BE1C"
         }
       },
-      "source": "src/game/effects/characterflamethrower.c",
+      "source": "src/done/game/effects/characterflamethrower.c",
       "symbol": "func_1519BE1C"
     },
     {
@@ -4022,7 +4021,7 @@
           "vram": "0x1519BEB8"
         }
       },
-      "source": "src/game/effects/characterflamethrower.c",
+      "source": "src/done/game/effects/characterflamethrower.c",
       "symbol": "func_1519BEB8"
     },
     {
@@ -4039,7 +4038,7 @@
           "vram": "0x1519BF20"
         }
       },
-      "source": "src/game/effects/characterflamethrower.c",
+      "source": "src/done/game/effects/characterflamethrower.c",
       "symbol": "func_1519BF20"
     },
     {
@@ -4056,7 +4055,7 @@
           "vram": "0x1519BF8C"
         }
       },
-      "source": "src/game/effects/characterflamethrower.c",
+      "source": "src/done/game/effects/characterflamethrower.c",
       "symbol": "func_1519BF8C"
     },
     {
@@ -4073,7 +4072,7 @@
           "vram": "0x1519BFBC"
         }
       },
-      "source": "src/game/effects/characterflamethrower.c",
+      "source": "src/done/game/effects/characterflamethrower.c",
       "symbol": "func_1519BFBC"
     },
     {
@@ -4090,7 +4089,7 @@
           "vram": "0x1519C06C"
         }
       },
-      "source": "src/game/effects/characterflamethrower.c",
+      "source": "src/done/game/effects/characterflamethrower.c",
       "symbol": "func_1519C06C"
     },
     {
@@ -4107,7 +4106,7 @@
           "vram": "0x1519C09C"
         }
       },
-      "source": "src/game/effects/characterflamethrower.c",
+      "source": "src/done/game/effects/characterflamethrower.c",
       "symbol": "func_1519C09C"
     },
     {
@@ -4124,7 +4123,7 @@
           "vram": "0x1519C200"
         }
       },
-      "source": "src/game/effects/characterflamethrower.c",
+      "source": "src/done/game/effects/characterflamethrower.c",
       "symbol": "func_1519C200"
     },
     {
@@ -4141,7 +4140,7 @@
           "vram": "0x1519C22C"
         }
       },
-      "source": "src/game/effects/characterflamethrower.c",
+      "source": "src/done/game/effects/characterflamethrower.c",
       "symbol": "func_1519C22C"
     },
     {
@@ -4158,7 +4157,7 @@
           "vram": "0x1519C258"
         }
       },
-      "source": "src/game/effects/characterflamethrower.c",
+      "source": "src/done/game/effects/characterflamethrower.c",
       "symbol": "func_1519C258"
     },
     {
@@ -4175,7 +4174,7 @@
           "vram": "0x1519C26C"
         }
       },
-      "source": "src/game/effects/characterflamethrower.c",
+      "source": "src/done/game/effects/characterflamethrower.c",
       "symbol": "func_1519C26C"
     },
     {
@@ -4192,7 +4191,7 @@
           "vram": "0x1519C4E4"
         }
       },
-      "source": "src/game/effects/characterflamethrower.c",
+      "source": "src/done/game/effects/characterflamethrower.c",
       "symbol": "func_1519C4E4"
     },
     {
@@ -4209,7 +4208,7 @@
           "vram": "0x1519C56C"
         }
       },
-      "source": "src/game/effects/characterflamethrower.c",
+      "source": "src/done/game/effects/characterflamethrower.c",
       "symbol": "func_1519C56C"
     },
     {
@@ -4226,7 +4225,7 @@
           "vram": "0x1519C910"
         }
       },
-      "source": "src/game/effects/characterflamethrower.c",
+      "source": "src/done/game/effects/characterflamethrower.c",
       "symbol": "func_1519C910"
     },
     {
@@ -4243,7 +4242,7 @@
           "vram": "0x1519C948"
         }
       },
-      "source": "src/game/effects/characterflamethrower.c",
+      "source": "src/done/game/effects/characterflamethrower.c",
       "symbol": "func_1519C948"
     },
     {
@@ -4260,7 +4259,7 @@
           "vram": "0x1519C970"
         }
       },
-      "source": "src/game/effects/characterflamethrower.c",
+      "source": "src/done/game/effects/characterflamethrower.c",
       "symbol": "func_1519C970"
     },
     {
@@ -4277,7 +4276,7 @@
           "vram": "0x1519C998"
         }
       },
-      "source": "src/game/effects/characterflamethrower.c",
+      "source": "src/done/game/effects/characterflamethrower.c",
       "symbol": "func_1519C998"
     },
     {
@@ -4294,7 +4293,7 @@
           "vram": "0x1519C9C4"
         }
       },
-      "source": "src/game/effects/characterflamethrower.c",
+      "source": "src/done/game/effects/characterflamethrower.c",
       "symbol": "func_1519C9C4"
     },
     {
@@ -4311,7 +4310,7 @@
           "vram": "0x1519CD64"
         }
       },
-      "source": "src/game/effects/characterflamethrower.c",
+      "source": "src/done/game/effects/characterflamethrower.c",
       "symbol": "func_1519CD64"
     },
     {
@@ -4328,7 +4327,7 @@
           "vram": "0x1519CDB0"
         }
       },
-      "source": "src/game/effects/characterflamethrower.c",
+      "source": "src/done/game/effects/characterflamethrower.c",
       "symbol": "func_1519CDB0"
     },
     {
@@ -9652,7 +9651,7 @@
           "vram": "0x15055E50"
         }
       },
-      "source": "src/game/game_83300.c",
+      "source": "src/done/game/game_83300.c",
       "symbol": "func_15055E50"
     },
     {
@@ -9670,7 +9669,7 @@
           "vram": "0x15056150"
         }
       },
-      "source": "src/game/game_83300.c",
+      "source": "src/done/game/game_83300.c",
       "symbol": "func_15056150"
     },
     {
@@ -9688,7 +9687,7 @@
           "vram": "0x15056258"
         }
       },
-      "source": "src/game/game_83300.c",
+      "source": "src/done/game/game_83300.c",
       "symbol": "func_15056258"
     },
     {
@@ -9706,7 +9705,7 @@
           "vram": "0x150562FC"
         }
       },
-      "source": "src/game/game_83300.c",
+      "source": "src/done/game/game_83300.c",
       "symbol": "func_150562FC"
     },
     {
@@ -9724,7 +9723,7 @@
           "vram": "0x1505693C"
         }
       },
-      "source": "src/game/game_83300.c",
+      "source": "src/done/game/game_83300.c",
       "symbol": "func_1505693C"
     },
     {
@@ -9742,7 +9741,7 @@
           "vram": "0x15056A00"
         }
       },
-      "source": "src/game/game_83300.c",
+      "source": "src/done/game/game_83300.c",
       "symbol": "func_15056A00"
     },
     {
@@ -9760,7 +9759,7 @@
           "vram": "0x15056B08"
         }
       },
-      "source": "src/game/game_83300.c",
+      "source": "src/done/game/game_83300.c",
       "symbol": "func_15056B08"
     },
     {
@@ -9778,7 +9777,7 @@
           "vram": "0x1505841C"
         }
       },
-      "source": "src/game/game_83300.c",
+      "source": "src/done/game/game_83300.c",
       "symbol": "func_1505841C"
     },
     {
@@ -9796,7 +9795,7 @@
           "vram": "0x150585F0"
         }
       },
-      "source": "src/game/game_83300.c",
+      "source": "src/done/game/game_83300.c",
       "symbol": "func_150585F0"
     },
     {
@@ -9814,7 +9813,7 @@
           "vram": "0x15058898"
         }
       },
-      "source": "src/game/game_83300.c",
+      "source": "src/done/game/game_83300.c",
       "symbol": "func_15058898"
     },
     {
@@ -9832,7 +9831,7 @@
           "vram": "0x15058EA4"
         }
       },
-      "source": "src/game/game_83300.c",
+      "source": "src/done/game/game_83300.c",
       "symbol": "func_15058EA4"
     },
     {
@@ -9850,7 +9849,7 @@
           "vram": "0x15058F24"
         }
       },
-      "source": "src/game/game_83300.c",
+      "source": "src/done/game/game_83300.c",
       "symbol": "func_15058F24"
     },
     {
@@ -9868,7 +9867,7 @@
           "vram": "0x15059140"
         }
       },
-      "source": "src/game/game_83300.c",
+      "source": "src/done/game/game_83300.c",
       "symbol": "func_15059140"
     },
     {
@@ -9886,7 +9885,7 @@
           "vram": "0x150593C4"
         }
       },
-      "source": "src/game/game_83300.c",
+      "source": "src/done/game/game_83300.c",
       "symbol": "func_150593C4"
     },
     {
@@ -9904,7 +9903,7 @@
           "vram": "0x15059444"
         }
       },
-      "source": "src/game/game_83300.c",
+      "source": "src/done/game/game_83300.c",
       "symbol": "func_15059444"
     },
     {
@@ -9922,7 +9921,7 @@
           "vram": "0x1505959C"
         }
       },
-      "source": "src/game/game_83300.c",
+      "source": "src/done/game/game_83300.c",
       "symbol": "func_1505959C"
     },
     {
@@ -9940,7 +9939,7 @@
           "vram": "0x150597FC"
         }
       },
-      "source": "src/game/game_83300.c",
+      "source": "src/done/game/game_83300.c",
       "symbol": "func_150597FC"
     },
     {
@@ -9958,7 +9957,7 @@
           "vram": "0x150599C8"
         }
       },
-      "source": "src/game/game_83300.c",
+      "source": "src/done/game/game_83300.c",
       "symbol": "func_150599C8"
     },
     {
@@ -9976,7 +9975,7 @@
           "vram": "0x15059B54"
         }
       },
-      "source": "src/game/game_83300.c",
+      "source": "src/done/game/game_83300.c",
       "symbol": "func_15059B54"
     },
     {
@@ -9994,7 +9993,7 @@
           "vram": "0x15059C84"
         }
       },
-      "source": "src/game/game_83300.c",
+      "source": "src/done/game/game_83300.c",
       "symbol": "func_15059C84"
     },
     {
@@ -10012,7 +10011,7 @@
           "vram": "0x1505A184"
         }
       },
-      "source": "src/game/game_83300.c",
+      "source": "src/done/game/game_83300.c",
       "symbol": "func_1505A184"
     },
     {
@@ -10030,7 +10029,7 @@
           "vram": "0x1505A250"
         }
       },
-      "source": "src/game/game_83300.c",
+      "source": "src/done/game/game_83300.c",
       "symbol": "func_1505A250"
     },
     {
@@ -10048,7 +10047,7 @@
           "vram": "0x1505A3A8"
         }
       },
-      "source": "src/game/game_83300.c",
+      "source": "src/done/game/game_83300.c",
       "symbol": "func_1505A3A8"
     },
     {
@@ -10066,7 +10065,7 @@
           "vram": "0x1505A5CC"
         }
       },
-      "source": "src/game/game_83300.c",
+      "source": "src/done/game/game_83300.c",
       "symbol": "func_1505A5CC"
     },
     {
@@ -10084,7 +10083,7 @@
           "vram": "0x1505A630"
         }
       },
-      "source": "src/game/game_83300.c",
+      "source": "src/done/game/game_83300.c",
       "symbol": "func_1505A630"
     },
     {
@@ -10102,7 +10101,7 @@
           "vram": "0x1505A6F8"
         }
       },
-      "source": "src/game/game_83300.c",
+      "source": "src/done/game/game_83300.c",
       "symbol": "func_1505A6F8"
     },
     {
@@ -10120,7 +10119,7 @@
           "vram": "0x1505A72C"
         }
       },
-      "source": "src/game/game_83300.c",
+      "source": "src/done/game/game_83300.c",
       "symbol": "func_1505A72C"
     },
     {
@@ -10138,7 +10137,7 @@
           "vram": "0x1505A770"
         }
       },
-      "source": "src/game/game_83300.c",
+      "source": "src/done/game/game_83300.c",
       "symbol": "func_1505A770"
     },
     {
@@ -10156,7 +10155,7 @@
           "vram": "0x1505A9AC"
         }
       },
-      "source": "src/game/game_83300.c",
+      "source": "src/done/game/game_83300.c",
       "symbol": "func_1505A9AC"
     },
     {
@@ -10174,7 +10173,7 @@
           "vram": "0x1505B5F8"
         }
       },
-      "source": "src/game/game_83300.c",
+      "source": "src/done/game/game_83300.c",
       "symbol": "func_1505B5F8"
     },
     {
@@ -10192,7 +10191,7 @@
           "vram": "0x1505B9C4"
         }
       },
-      "source": "src/game/game_83300.c",
+      "source": "src/done/game/game_83300.c",
       "symbol": "func_1505B9C4"
     },
     {
@@ -10210,7 +10209,7 @@
           "vram": "0x1505C140"
         }
       },
-      "source": "src/game/game_83300.c",
+      "source": "src/done/game/game_83300.c",
       "symbol": "func_1505C140"
     },
     {
@@ -10228,7 +10227,7 @@
           "vram": "0x1505C1A4"
         }
       },
-      "source": "src/game/game_83300.c",
+      "source": "src/done/game/game_83300.c",
       "symbol": "func_1505C1A4"
     },
     {
@@ -10246,7 +10245,7 @@
           "vram": "0x1505C1E4"
         }
       },
-      "source": "src/game/game_83300.c",
+      "source": "src/done/game/game_83300.c",
       "symbol": "func_1505C1E4"
     },
     {
@@ -10264,7 +10263,7 @@
           "vram": "0x1505C7D8"
         }
       },
-      "source": "src/game/game_83300.c",
+      "source": "src/done/game/game_83300.c",
       "symbol": "func_1505C7D8"
     },
     {
@@ -10282,7 +10281,7 @@
           "vram": "0x1505D024"
         }
       },
-      "source": "src/game/game_83300.c",
+      "source": "src/done/game/game_83300.c",
       "symbol": "func_1505D024"
     },
     {
@@ -10300,7 +10299,7 @@
           "vram": "0x1505D1C4"
         }
       },
-      "source": "src/game/game_83300.c",
+      "source": "src/done/game/game_83300.c",
       "symbol": "func_1505D1C4"
     },
     {
@@ -10318,7 +10317,7 @@
           "vram": "0x1505D2B8"
         }
       },
-      "source": "src/game/game_83300.c",
+      "source": "src/done/game/game_83300.c",
       "symbol": "func_1505D2B8"
     },
     {
@@ -10336,7 +10335,7 @@
           "vram": "0x1505D34C"
         }
       },
-      "source": "src/game/game_83300.c",
+      "source": "src/done/game/game_83300.c",
       "symbol": "func_1505D34C"
     },
     {
@@ -10354,7 +10353,7 @@
           "vram": "0x1505D408"
         }
       },
-      "source": "src/game/game_83300.c",
+      "source": "src/done/game/game_83300.c",
       "symbol": "func_1505D408"
     },
     {
@@ -10372,7 +10371,7 @@
           "vram": "0x1505D5D0"
         }
       },
-      "source": "src/game/game_83300.c",
+      "source": "src/done/game/game_83300.c",
       "symbol": "func_1505D5D0"
     },
     {
@@ -10390,7 +10389,7 @@
           "vram": "0x1505D6F0"
         }
       },
-      "source": "src/game/game_83300.c",
+      "source": "src/done/game/game_83300.c",
       "symbol": "func_1505D6F0"
     },
     {
@@ -10408,7 +10407,7 @@
           "vram": "0x1505DADC"
         }
       },
-      "source": "src/game/game_83300.c",
+      "source": "src/done/game/game_83300.c",
       "symbol": "func_1505DADC"
     },
     {
@@ -10426,7 +10425,7 @@
           "vram": "0x1505DDA8"
         }
       },
-      "source": "src/game/game_83300.c",
+      "source": "src/done/game/game_83300.c",
       "symbol": "func_1505DDA8"
     },
     {
@@ -10444,7 +10443,7 @@
           "vram": "0x1505DF10"
         }
       },
-      "source": "src/game/game_83300.c",
+      "source": "src/done/game/game_83300.c",
       "symbol": "func_1505DF10"
     },
     {
@@ -10462,7 +10461,7 @@
           "vram": "0x1505DFDC"
         }
       },
-      "source": "src/game/game_83300.c",
+      "source": "src/done/game/game_83300.c",
       "symbol": "func_1505DFDC"
     },
     {
@@ -10480,7 +10479,7 @@
           "vram": "0x1505E060"
         }
       },
-      "source": "src/game/game_83300.c",
+      "source": "src/done/game/game_83300.c",
       "symbol": "func_1505E060"
     },
     {
@@ -10498,7 +10497,7 @@
           "vram": "0x1505E0C4"
         }
       },
-      "source": "src/game/game_83300.c",
+      "source": "src/done/game/game_83300.c",
       "symbol": "func_1505E0C4"
     },
     {
@@ -10516,7 +10515,7 @@
           "vram": "0x1505E650"
         }
       },
-      "source": "src/game/game_83300.c",
+      "source": "src/done/game/game_83300.c",
       "symbol": "func_1505E650"
     },
     {
@@ -10534,7 +10533,7 @@
           "vram": "0x1505E7CC"
         }
       },
-      "source": "src/game/game_83300.c",
+      "source": "src/done/game/game_83300.c",
       "symbol": "func_1505E7CC"
     },
     {
@@ -10552,7 +10551,7 @@
           "vram": "0x1505E874"
         }
       },
-      "source": "src/game/game_83300.c",
+      "source": "src/done/game/game_83300.c",
       "symbol": "func_1505E874"
     },
     {
@@ -10570,7 +10569,7 @@
           "vram": "0x1505ED34"
         }
       },
-      "source": "src/game/game_83300.c",
+      "source": "src/done/game/game_83300.c",
       "symbol": "func_1505ED34"
     },
     {
@@ -10588,7 +10587,7 @@
           "vram": "0x1505EEB0"
         }
       },
-      "source": "src/game/game_83300.c",
+      "source": "src/done/game/game_83300.c",
       "symbol": "func_1505EEB0"
     },
     {
@@ -10606,7 +10605,7 @@
           "vram": "0x1505EEF4"
         }
       },
-      "source": "src/game/game_83300.c",
+      "source": "src/done/game/game_83300.c",
       "symbol": "func_1505EEF4"
     },
     {
@@ -10624,7 +10623,7 @@
           "vram": "0x1505EFD0"
         }
       },
-      "source": "src/game/game_83300.c",
+      "source": "src/done/game/game_83300.c",
       "symbol": "func_1505EFD0"
     },
     {
@@ -10642,7 +10641,7 @@
           "vram": "0x1505F0AC"
         }
       },
-      "source": "src/game/game_83300.c",
+      "source": "src/done/game/game_83300.c",
       "symbol": "func_1505F0AC"
     },
     {
@@ -10660,7 +10659,7 @@
           "vram": "0x1505F188"
         }
       },
-      "source": "src/game/game_83300.c",
+      "source": "src/done/game/game_83300.c",
       "symbol": "func_1505F188"
     },
     {
@@ -10678,7 +10677,7 @@
           "vram": "0x1505F298"
         }
       },
-      "source": "src/game/game_83300.c",
+      "source": "src/done/game/game_83300.c",
       "symbol": "func_1505F298"
     },
     {
@@ -10696,7 +10695,7 @@
           "vram": "0x1506045C"
         }
       },
-      "source": "src/game/game_83300.c",
+      "source": "src/done/game/game_83300.c",
       "symbol": "func_1506045C"
     },
     {
@@ -10714,7 +10713,7 @@
           "vram": "0x15060778"
         }
       },
-      "source": "src/game/game_83300.c",
+      "source": "src/done/game/game_83300.c",
       "symbol": "func_15060778"
     },
     {
@@ -10732,7 +10731,7 @@
           "vram": "0x15060A30"
         }
       },
-      "source": "src/game/game_83300.c",
+      "source": "src/done/game/game_83300.c",
       "symbol": "func_15060A30"
     },
     {
@@ -10750,7 +10749,7 @@
           "vram": "0x15060A9C"
         }
       },
-      "source": "src/game/game_83300.c",
+      "source": "src/done/game/game_83300.c",
       "symbol": "func_15060A9C"
     },
     {
@@ -10768,7 +10767,7 @@
           "vram": "0x15060B04"
         }
       },
-      "source": "src/game/game_83300.c",
+      "source": "src/done/game/game_83300.c",
       "symbol": "func_15060B04"
     },
     {
@@ -10786,7 +10785,7 @@
           "vram": "0x15060B70"
         }
       },
-      "source": "src/game/game_83300.c",
+      "source": "src/done/game/game_83300.c",
       "symbol": "func_15060B70"
     },
     {
@@ -10804,7 +10803,7 @@
           "vram": "0x15060BA4"
         }
       },
-      "source": "src/game/game_83300.c",
+      "source": "src/done/game/game_83300.c",
       "symbol": "func_15060BA4"
     },
     {
@@ -10822,7 +10821,7 @@
           "vram": "0x15060BE0"
         }
       },
-      "source": "src/game/game_83300.c",
+      "source": "src/done/game/game_83300.c",
       "symbol": "func_15060BE0"
     },
     {
@@ -10840,7 +10839,7 @@
           "vram": "0x15060D54"
         }
       },
-      "source": "src/game/game_83300.c",
+      "source": "src/done/game/game_83300.c",
       "symbol": "func_15060D54"
     },
     {
@@ -10858,7 +10857,7 @@
           "vram": "0x15060F28"
         }
       },
-      "source": "src/game/game_83300.c",
+      "source": "src/done/game/game_83300.c",
       "symbol": "func_15060F28"
     },
     {
@@ -10876,7 +10875,7 @@
           "vram": "0x150611E8"
         }
       },
-      "source": "src/game/game_83300.c",
+      "source": "src/done/game/game_83300.c",
       "symbol": "func_150611E8"
     },
     {
@@ -10894,7 +10893,7 @@
           "vram": "0x150615DC"
         }
       },
-      "source": "src/game/game_83300.c",
+      "source": "src/done/game/game_83300.c",
       "symbol": "func_150615DC"
     },
     {
@@ -10912,7 +10911,7 @@
           "vram": "0x1506160C"
         }
       },
-      "source": "src/game/game_83300.c",
+      "source": "src/done/game/game_83300.c",
       "symbol": "func_1506160C"
     },
     {
@@ -10930,7 +10929,7 @@
           "vram": "0x150617BC"
         }
       },
-      "source": "src/game/game_83300.c",
+      "source": "src/done/game/game_83300.c",
       "symbol": "func_150617BC"
     },
     {
@@ -10948,7 +10947,7 @@
           "vram": "0x1506196C"
         }
       },
-      "source": "src/game/game_83300.c",
+      "source": "src/done/game/game_83300.c",
       "symbol": "func_1506196C"
     },
     {
@@ -10966,7 +10965,7 @@
           "vram": "0x150619A8"
         }
       },
-      "source": "src/game/game_83300.c",
+      "source": "src/done/game/game_83300.c",
       "symbol": "func_150619A8"
     },
     {
@@ -10984,7 +10983,7 @@
           "vram": "0x15061B4C"
         }
       },
-      "source": "src/game/game_83300.c",
+      "source": "src/done/game/game_83300.c",
       "symbol": "func_15061B4C"
     },
     {
@@ -11002,7 +11001,7 @@
           "vram": "0x150623F4"
         }
       },
-      "source": "src/game/game_83300.c",
+      "source": "src/done/game/game_83300.c",
       "symbol": "func_150623F4"
     },
     {
@@ -11020,7 +11019,7 @@
           "vram": "0x150626EC"
         }
       },
-      "source": "src/game/game_83300.c",
+      "source": "src/done/game/game_83300.c",
       "symbol": "func_150626EC"
     },
     {
@@ -11038,7 +11037,7 @@
           "vram": "0x150627D4"
         }
       },
-      "source": "src/game/game_83300.c",
+      "source": "src/done/game/game_83300.c",
       "symbol": "func_150627D4"
     },
     {
@@ -11056,7 +11055,7 @@
           "vram": "0x15062800"
         }
       },
-      "source": "src/game/game_83300.c",
+      "source": "src/done/game/game_83300.c",
       "symbol": "func_15062800"
     },
     {
@@ -11074,7 +11073,7 @@
           "vram": "0x15062AC4"
         }
       },
-      "source": "src/game/game_83300.c",
+      "source": "src/done/game/game_83300.c",
       "symbol": "func_15062AC4"
     },
     {
@@ -11092,7 +11091,7 @@
           "vram": "0x15062B1C"
         }
       },
-      "source": "src/game/game_83300.c",
+      "source": "src/done/game/game_83300.c",
       "symbol": "func_15062B1C"
     },
     {
@@ -11110,7 +11109,7 @@
           "vram": "0x15062B50"
         }
       },
-      "source": "src/game/game_83300.c",
+      "source": "src/done/game/game_83300.c",
       "symbol": "func_15062B50"
     },
     {
@@ -11128,7 +11127,7 @@
           "vram": "0x15062B84"
         }
       },
-      "source": "src/game/game_83300.c",
+      "source": "src/done/game/game_83300.c",
       "symbol": "func_15062B84"
     },
     {
@@ -11146,7 +11145,7 @@
           "vram": "0x15062BDC"
         }
       },
-      "source": "src/game/game_83300.c",
+      "source": "src/done/game/game_83300.c",
       "symbol": "func_15062BDC"
     },
     {
@@ -11164,7 +11163,7 @@
           "vram": "0x15062D10"
         }
       },
-      "source": "src/game/game_83300.c",
+      "source": "src/done/game/game_83300.c",
       "symbol": "func_15062D10"
     },
     {
@@ -11182,7 +11181,7 @@
           "vram": "0x15062E24"
         }
       },
-      "source": "src/game/game_83300.c",
+      "source": "src/done/game/game_83300.c",
       "symbol": "func_15062E24"
     },
     {
@@ -11200,7 +11199,7 @@
           "vram": "0x15062FC0"
         }
       },
-      "source": "src/game/game_83300.c",
+      "source": "src/done/game/game_83300.c",
       "symbol": "func_15062FC0"
     },
     {
@@ -11218,7 +11217,7 @@
           "vram": "0x15063168"
         }
       },
-      "source": "src/game/game_83300.c",
+      "source": "src/done/game/game_83300.c",
       "symbol": "func_15063168"
     },
     {
@@ -11236,7 +11235,7 @@
           "vram": "0x15063254"
         }
       },
-      "source": "src/game/game_83300.c",
+      "source": "src/done/game/game_83300.c",
       "symbol": "func_15063254"
     },
     {
@@ -11488,26 +11487,25 @@
           "vram": "0x151407D0"
         }
       },
-      "source": "src/game/game_16DC80.c",
+      "source": "src/done/game/game_16DC80.c",
       "symbol": "func_151407D0"
     },
     {
-      "deferred": {
-        "candidate_preserved": true,
-        "current_score": 10574,
-        "reason": "Restored Round-42 candidate from feature/p7-151408a4@835eebbe8e (scored 10574 in its own context). p7 D2 pass: 10574 (was 13103). Slot map: candidate has 9 CSE/PRE temp slots vs 8 in the reference; the extra is upY's product (e569, height*horiz*invDist used twice); the reference has a named word at 0x58 instead.",
-        "recorded_revision": "working-tree"
-      },
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "current_differences": 0,
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 2304,
-          "state": "raw_asm",
+          "state": "matched",
           "symbol": "func_151408A4",
           "vram": "0x151408A4"
         }
       },
-      "source": "src/game/game_16DC80.c",
+      "source": "src/done/game/game_16DC80.c",
       "symbol": "func_151408A4"
     },
     {
@@ -11525,7 +11523,7 @@
           "vram": "0x151411A4"
         }
       },
-      "source": "src/game/game_16DC80.c",
+      "source": "src/done/game/game_16DC80.c",
       "symbol": "func_151411A4"
     },
     {
@@ -11543,7 +11541,7 @@
           "vram": "0x151411C4"
         }
       },
-      "source": "src/game/game_16DC80.c",
+      "source": "src/done/game/game_16DC80.c",
       "symbol": "func_151411C4"
     },
     {
@@ -11561,7 +11559,7 @@
           "vram": "0x151411E4"
         }
       },
-      "source": "src/game/game_16DC80.c",
+      "source": "src/done/game/game_16DC80.c",
       "symbol": "func_151411E4"
     },
     {
@@ -11579,7 +11577,7 @@
           "vram": "0x15141250"
         }
       },
-      "source": "src/game/game_16DC80.c",
+      "source": "src/done/game/game_16DC80.c",
       "symbol": "func_15141250"
     },
     {
@@ -11597,7 +11595,7 @@
           "vram": "0x151412BC"
         }
       },
-      "source": "src/game/game_16DC80.c",
+      "source": "src/done/game/game_16DC80.c",
       "symbol": "func_151412BC"
     },
     {
@@ -11615,7 +11613,7 @@
           "vram": "0x1514143C"
         }
       },
-      "source": "src/game/game_16DC80.c",
+      "source": "src/done/game/game_16DC80.c",
       "symbol": "func_1514143C"
     },
     {
@@ -11633,7 +11631,7 @@
           "vram": "0x15141478"
         }
       },
-      "source": "src/game/game_16DC80.c",
+      "source": "src/done/game/game_16DC80.c",
       "symbol": "func_15141478"
     },
     {
@@ -11651,7 +11649,7 @@
           "vram": "0x15141564"
         }
       },
-      "source": "src/game/game_16DC80.c",
+      "source": "src/done/game/game_16DC80.c",
       "symbol": "func_15141564"
     },
     {
@@ -11669,7 +11667,7 @@
           "vram": "0x151415D4"
         }
       },
-      "source": "src/game/game_16DC80.c",
+      "source": "src/done/game/game_16DC80.c",
       "symbol": "func_151415D4"
     },
     {
@@ -11687,7 +11685,7 @@
           "vram": "0x151416E8"
         }
       },
-      "source": "src/game/game_16DC80.c",
+      "source": "src/done/game/game_16DC80.c",
       "symbol": "func_151416E8"
     },
     {
@@ -11705,7 +11703,7 @@
           "vram": "0x151417C4"
         }
       },
-      "source": "src/game/game_16DC80.c",
+      "source": "src/done/game/game_16DC80.c",
       "symbol": "func_151417C4"
     },
     {
@@ -11723,7 +11721,7 @@
           "vram": "0x15141818"
         }
       },
-      "source": "src/game/game_16DC80.c",
+      "source": "src/done/game/game_16DC80.c",
       "symbol": "func_15141818"
     },
     {
@@ -11741,7 +11739,7 @@
           "vram": "0x1514182C"
         }
       },
-      "source": "src/game/game_16DC80.c",
+      "source": "src/done/game/game_16DC80.c",
       "symbol": "func_1514182C"
     },
     {
@@ -11759,7 +11757,7 @@
           "vram": "0x15141928"
         }
       },
-      "source": "src/game/game_16DC80.c",
+      "source": "src/done/game/game_16DC80.c",
       "symbol": "func_15141928"
     },
     {
@@ -24791,7 +24789,7 @@
           "vram": "0x15075400"
         }
       },
-      "source": "src/game/game_A28B0.c",
+      "source": "src/done/game/game_A28B0.c",
       "symbol": "func_15075400"
     },
     {
@@ -24809,7 +24807,7 @@
           "vram": "0x15075498"
         }
       },
-      "source": "src/game/game_A28B0.c",
+      "source": "src/done/game/game_A28B0.c",
       "symbol": "func_15075498"
     },
     {
@@ -24827,7 +24825,7 @@
           "vram": "0x15075548"
         }
       },
-      "source": "src/game/game_A28B0.c",
+      "source": "src/done/game/game_A28B0.c",
       "symbol": "func_15075548"
     },
     {
@@ -24845,7 +24843,7 @@
           "vram": "0x15075650"
         }
       },
-      "source": "src/game/game_A28B0.c",
+      "source": "src/done/game/game_A28B0.c",
       "symbol": "func_15075650"
     },
     {
@@ -24863,7 +24861,7 @@
           "vram": "0x15075884"
         }
       },
-      "source": "src/game/game_A28B0.c",
+      "source": "src/done/game/game_A28B0.c",
       "symbol": "func_15075884"
     },
     {
@@ -24881,7 +24879,7 @@
           "vram": "0x15075938"
         }
       },
-      "source": "src/game/game_A28B0.c",
+      "source": "src/done/game/game_A28B0.c",
       "symbol": "func_15075938"
     },
     {
@@ -24899,7 +24897,7 @@
           "vram": "0x15075A50"
         }
       },
-      "source": "src/game/game_A28B0.c",
+      "source": "src/done/game/game_A28B0.c",
       "symbol": "func_15075A50"
     },
     {
@@ -24917,7 +24915,7 @@
           "vram": "0x15075AAC"
         }
       },
-      "source": "src/game/game_A28B0.c",
+      "source": "src/done/game/game_A28B0.c",
       "symbol": "func_15075AAC"
     },
     {
@@ -24935,7 +24933,7 @@
           "vram": "0x15075B60"
         }
       },
-      "source": "src/game/game_A28B0.c",
+      "source": "src/done/game/game_A28B0.c",
       "symbol": "func_15075B60"
     },
     {
@@ -24953,7 +24951,7 @@
           "vram": "0x15075B8C"
         }
       },
-      "source": "src/game/game_A28B0.c",
+      "source": "src/done/game/game_A28B0.c",
       "symbol": "func_15075B8C"
     },
     {
@@ -24971,7 +24969,7 @@
           "vram": "0x15075BB8"
         }
       },
-      "source": "src/game/game_A28B0.c",
+      "source": "src/done/game/game_A28B0.c",
       "symbol": "func_15075BB8"
     },
     {
@@ -24989,7 +24987,7 @@
           "vram": "0x15075BE8"
         }
       },
-      "source": "src/game/game_A28B0.c",
+      "source": "src/done/game/game_A28B0.c",
       "symbol": "func_15075BE8"
     },
     {
@@ -25007,7 +25005,7 @@
           "vram": "0x15075C24"
         }
       },
-      "source": "src/game/game_A28B0.c",
+      "source": "src/done/game/game_A28B0.c",
       "symbol": "func_15075C24"
     },
     {
@@ -25025,7 +25023,7 @@
           "vram": "0x15075CA0"
         }
       },
-      "source": "src/game/game_A28B0.c",
+      "source": "src/done/game/game_A28B0.c",
       "symbol": "func_15075CA0"
     },
     {
@@ -25043,7 +25041,7 @@
           "vram": "0x15075CCC"
         }
       },
-      "source": "src/game/game_A28B0.c",
+      "source": "src/done/game/game_A28B0.c",
       "symbol": "func_15075CCC"
     },
     {
@@ -25061,7 +25059,7 @@
           "vram": "0x15075D0C"
         }
       },
-      "source": "src/game/game_A28B0.c",
+      "source": "src/done/game/game_A28B0.c",
       "symbol": "func_15075D0C"
     },
     {
@@ -25079,7 +25077,7 @@
           "vram": "0x15075D38"
         }
       },
-      "source": "src/game/game_A28B0.c",
+      "source": "src/done/game/game_A28B0.c",
       "symbol": "func_15075D38"
     },
     {
@@ -25097,7 +25095,7 @@
           "vram": "0x15075D64"
         }
       },
-      "source": "src/game/game_A28B0.c",
+      "source": "src/done/game/game_A28B0.c",
       "symbol": "func_15075D64"
     },
     {
@@ -25115,7 +25113,7 @@
           "vram": "0x15075D9C"
         }
       },
-      "source": "src/game/game_A28B0.c",
+      "source": "src/done/game/game_A28B0.c",
       "symbol": "func_15075D9C"
     },
     {
@@ -25133,7 +25131,7 @@
           "vram": "0x15075DC8"
         }
       },
-      "source": "src/game/game_A28B0.c",
+      "source": "src/done/game/game_A28B0.c",
       "symbol": "func_15075DC8"
     },
     {
@@ -25151,7 +25149,7 @@
           "vram": "0x15075DE8"
         }
       },
-      "source": "src/game/game_A28B0.c",
+      "source": "src/done/game/game_A28B0.c",
       "symbol": "func_15075DE8"
     },
     {
@@ -25169,7 +25167,7 @@
           "vram": "0x15075E6C"
         }
       },
-      "source": "src/game/game_A28B0.c",
+      "source": "src/done/game/game_A28B0.c",
       "symbol": "func_15075E6C"
     },
     {
@@ -25187,7 +25185,7 @@
           "vram": "0x15075E98"
         }
       },
-      "source": "src/game/game_A28B0.c",
+      "source": "src/done/game/game_A28B0.c",
       "symbol": "func_15075E98"
     },
     {
@@ -25205,7 +25203,7 @@
           "vram": "0x15075EB4"
         }
       },
-      "source": "src/game/game_A28B0.c",
+      "source": "src/done/game/game_A28B0.c",
       "symbol": "func_15075EB4"
     },
     {
@@ -25223,7 +25221,7 @@
           "vram": "0x15075F00"
         }
       },
-      "source": "src/game/game_A28B0.c",
+      "source": "src/done/game/game_A28B0.c",
       "symbol": "func_15075F00"
     },
     {
@@ -25241,7 +25239,7 @@
           "vram": "0x15075F40"
         }
       },
-      "source": "src/game/game_A28B0.c",
+      "source": "src/done/game/game_A28B0.c",
       "symbol": "func_15075F40"
     },
     {
@@ -25259,7 +25257,7 @@
           "vram": "0x15075F6C"
         }
       },
-      "source": "src/game/game_A28B0.c",
+      "source": "src/done/game/game_A28B0.c",
       "symbol": "func_15075F6C"
     },
     {
@@ -25277,7 +25275,7 @@
           "vram": "0x1507602C"
         }
       },
-      "source": "src/game/game_A28B0.c",
+      "source": "src/done/game/game_A28B0.c",
       "symbol": "func_1507602C"
     },
     {
@@ -25295,7 +25293,7 @@
           "vram": "0x150761C8"
         }
       },
-      "source": "src/game/game_A28B0.c",
+      "source": "src/done/game/game_A28B0.c",
       "symbol": "func_150761C8"
     },
     {
@@ -25313,7 +25311,7 @@
           "vram": "0x150761F4"
         }
       },
-      "source": "src/game/game_A28B0.c",
+      "source": "src/done/game/game_A28B0.c",
       "symbol": "func_150761F4"
     },
     {
@@ -25331,7 +25329,7 @@
           "vram": "0x15076220"
         }
       },
-      "source": "src/game/game_A28B0.c",
+      "source": "src/done/game/game_A28B0.c",
       "symbol": "func_15076220"
     },
     {
@@ -25349,7 +25347,7 @@
           "vram": "0x15076250"
         }
       },
-      "source": "src/game/game_A28B0.c",
+      "source": "src/done/game/game_A28B0.c",
       "symbol": "func_15076250"
     },
     {
@@ -25367,7 +25365,7 @@
           "vram": "0x150762B0"
         }
       },
-      "source": "src/game/game_A28B0.c",
+      "source": "src/done/game/game_A28B0.c",
       "symbol": "func_150762B0"
     },
     {
@@ -25385,7 +25383,7 @@
           "vram": "0x150762D4"
         }
       },
-      "source": "src/game/game_A28B0.c",
+      "source": "src/done/game/game_A28B0.c",
       "symbol": "func_150762D4"
     },
     {
@@ -25403,7 +25401,7 @@
           "vram": "0x15076340"
         }
       },
-      "source": "src/game/game_A28B0.c",
+      "source": "src/done/game/game_A28B0.c",
       "symbol": "func_15076340"
     },
     {
@@ -25421,7 +25419,7 @@
           "vram": "0x15076394"
         }
       },
-      "source": "src/game/game_A28B0.c",
+      "source": "src/done/game/game_A28B0.c",
       "symbol": "func_15076394"
     },
     {
@@ -25439,7 +25437,7 @@
           "vram": "0x150763B0"
         }
       },
-      "source": "src/game/game_A28B0.c",
+      "source": "src/done/game/game_A28B0.c",
       "symbol": "func_150763B0"
     },
     {
@@ -25457,7 +25455,7 @@
           "vram": "0x150764C8"
         }
       },
-      "source": "src/game/game_A28B0.c",
+      "source": "src/done/game/game_A28B0.c",
       "symbol": "func_150764C8"
     },
     {
@@ -25475,7 +25473,7 @@
           "vram": "0x150764E4"
         }
       },
-      "source": "src/game/game_A28B0.c",
+      "source": "src/done/game/game_A28B0.c",
       "symbol": "func_150764E4"
     },
     {
@@ -25493,7 +25491,7 @@
           "vram": "0x15076500"
         }
       },
-      "source": "src/game/game_A28B0.c",
+      "source": "src/done/game/game_A28B0.c",
       "symbol": "func_15076500"
     },
     {
@@ -25511,7 +25509,7 @@
           "vram": "0x1507652C"
         }
       },
-      "source": "src/game/game_A28B0.c",
+      "source": "src/done/game/game_A28B0.c",
       "symbol": "func_1507652C"
     },
     {
@@ -25529,7 +25527,7 @@
           "vram": "0x1507659C"
         }
       },
-      "source": "src/game/game_A28B0.c",
+      "source": "src/done/game/game_A28B0.c",
       "symbol": "func_1507659C"
     },
     {
@@ -25547,7 +25545,7 @@
           "vram": "0x15076600"
         }
       },
-      "source": "src/game/game_A28B0.c",
+      "source": "src/done/game/game_A28B0.c",
       "symbol": "func_15076600"
     },
     {
@@ -25565,7 +25563,7 @@
           "vram": "0x15076608"
         }
       },
-      "source": "src/game/game_A28B0.c",
+      "source": "src/done/game/game_A28B0.c",
       "symbol": "func_15076608"
     },
     {
@@ -25583,7 +25581,7 @@
           "vram": "0x15076624"
         }
       },
-      "source": "src/game/game_A28B0.c",
+      "source": "src/done/game/game_A28B0.c",
       "symbol": "func_15076624"
     },
     {
@@ -25601,7 +25599,7 @@
           "vram": "0x15076678"
         }
       },
-      "source": "src/game/game_A28B0.c",
+      "source": "src/done/game/game_A28B0.c",
       "symbol": "func_15076678"
     },
     {
@@ -25619,7 +25617,7 @@
           "vram": "0x150766D0"
         }
       },
-      "source": "src/game/game_A28B0.c",
+      "source": "src/done/game/game_A28B0.c",
       "symbol": "func_150766D0"
     },
     {
@@ -25637,7 +25635,7 @@
           "vram": "0x15076760"
         }
       },
-      "source": "src/game/game_A28B0.c",
+      "source": "src/done/game/game_A28B0.c",
       "symbol": "func_15076760"
     },
     {
@@ -25655,7 +25653,7 @@
           "vram": "0x15076768"
         }
       },
-      "source": "src/game/game_A28B0.c",
+      "source": "src/done/game/game_A28B0.c",
       "symbol": "func_15076768"
     },
     {
@@ -25673,7 +25671,7 @@
           "vram": "0x150767F4"
         }
       },
-      "source": "src/game/game_A28B0.c",
+      "source": "src/done/game/game_A28B0.c",
       "symbol": "func_150767F4"
     },
     {
@@ -25691,7 +25689,7 @@
           "vram": "0x150768DC"
         }
       },
-      "source": "src/game/game_A28B0.c",
+      "source": "src/done/game/game_A28B0.c",
       "symbol": "func_150768DC"
     },
     {
@@ -25709,7 +25707,7 @@
           "vram": "0x15076B5C"
         }
       },
-      "source": "src/game/game_A28B0.c",
+      "source": "src/done/game/game_A28B0.c",
       "symbol": "func_15076B5C"
     },
     {
@@ -25727,7 +25725,7 @@
           "vram": "0x15076B78"
         }
       },
-      "source": "src/game/game_A28B0.c",
+      "source": "src/done/game/game_A28B0.c",
       "symbol": "func_15076B78"
     },
     {
@@ -25745,7 +25743,7 @@
           "vram": "0x15076B94"
         }
       },
-      "source": "src/game/game_A28B0.c",
+      "source": "src/done/game/game_A28B0.c",
       "symbol": "func_15076B94"
     },
     {
@@ -25763,7 +25761,7 @@
           "vram": "0x15076C7C"
         }
       },
-      "source": "src/game/game_A28B0.c",
+      "source": "src/done/game/game_A28B0.c",
       "symbol": "func_15076C7C"
     },
     {
@@ -25781,7 +25779,7 @@
           "vram": "0x15076CB4"
         }
       },
-      "source": "src/game/game_A28B0.c",
+      "source": "src/done/game/game_A28B0.c",
       "symbol": "func_15076CB4"
     },
     {
@@ -25799,7 +25797,7 @@
           "vram": "0x15076CCC"
         }
       },
-      "source": "src/game/game_A28B0.c",
+      "source": "src/done/game/game_A28B0.c",
       "symbol": "func_15076CCC"
     },
     {
@@ -25817,7 +25815,7 @@
           "vram": "0x15076D04"
         }
       },
-      "source": "src/game/game_A28B0.c",
+      "source": "src/done/game/game_A28B0.c",
       "symbol": "func_15076D04"
     },
     {
@@ -25835,7 +25833,7 @@
           "vram": "0x15076D3C"
         }
       },
-      "source": "src/game/game_A28B0.c",
+      "source": "src/done/game/game_A28B0.c",
       "symbol": "func_15076D3C"
     },
     {
@@ -25853,7 +25851,7 @@
           "vram": "0x15076DF4"
         }
       },
-      "source": "src/game/game_A28B0.c",
+      "source": "src/done/game/game_A28B0.c",
       "symbol": "func_15076DF4"
     },
     {
@@ -25871,7 +25869,7 @@
           "vram": "0x15076E10"
         }
       },
-      "source": "src/game/game_A28B0.c",
+      "source": "src/done/game/game_A28B0.c",
       "symbol": "func_15076E10"
     },
     {
@@ -25889,7 +25887,7 @@
           "vram": "0x15076E48"
         }
       },
-      "source": "src/game/game_A28B0.c",
+      "source": "src/done/game/game_A28B0.c",
       "symbol": "func_15076E48"
     },
     {
@@ -25907,7 +25905,7 @@
           "vram": "0x15076E50"
         }
       },
-      "source": "src/game/game_A28B0.c",
+      "source": "src/done/game/game_A28B0.c",
       "symbol": "func_15076E50"
     },
     {
@@ -25925,7 +25923,7 @@
           "vram": "0x15076F40"
         }
       },
-      "source": "src/game/game_A28B0.c",
+      "source": "src/done/game/game_A28B0.c",
       "symbol": "func_15076F40"
     },
     {
@@ -25943,7 +25941,7 @@
           "vram": "0x15076F78"
         }
       },
-      "source": "src/game/game_A28B0.c",
+      "source": "src/done/game/game_A28B0.c",
       "symbol": "func_15076F78"
     },
     {
@@ -25961,7 +25959,7 @@
           "vram": "0x15076FA8"
         }
       },
-      "source": "src/game/game_A28B0.c",
+      "source": "src/done/game/game_A28B0.c",
       "symbol": "func_15076FA8"
     },
     {
@@ -25979,7 +25977,7 @@
           "vram": "0x150770E4"
         }
       },
-      "source": "src/game/game_A28B0.c",
+      "source": "src/done/game/game_A28B0.c",
       "symbol": "func_150770E4"
     },
     {
@@ -25997,7 +25995,7 @@
           "vram": "0x15077174"
         }
       },
-      "source": "src/game/game_A28B0.c",
+      "source": "src/done/game/game_A28B0.c",
       "symbol": "func_15077174"
     },
     {
@@ -26015,7 +26013,7 @@
           "vram": "0x15077190"
         }
       },
-      "source": "src/game/game_A28B0.c",
+      "source": "src/done/game/game_A28B0.c",
       "symbol": "func_15077190"
     },
     {
@@ -26033,7 +26031,7 @@
           "vram": "0x150771F0"
         }
       },
-      "source": "src/game/game_A28B0.c",
+      "source": "src/done/game/game_A28B0.c",
       "symbol": "func_150771F0"
     },
     {
@@ -26051,7 +26049,7 @@
           "vram": "0x15077294"
         }
       },
-      "source": "src/game/game_A28B0.c",
+      "source": "src/done/game/game_A28B0.c",
       "symbol": "func_15077294"
     },
     {
@@ -26069,7 +26067,7 @@
           "vram": "0x150772E8"
         }
       },
-      "source": "src/game/game_A28B0.c",
+      "source": "src/done/game/game_A28B0.c",
       "symbol": "func_150772E8"
     },
     {
@@ -26087,7 +26085,7 @@
           "vram": "0x15077318"
         }
       },
-      "source": "src/game/game_A28B0.c",
+      "source": "src/done/game/game_A28B0.c",
       "symbol": "func_15077318"
     },
     {
@@ -26105,7 +26103,7 @@
           "vram": "0x1507735C"
         }
       },
-      "source": "src/game/game_A28B0.c",
+      "source": "src/done/game/game_A28B0.c",
       "symbol": "func_1507735C"
     },
     {
@@ -26123,7 +26121,7 @@
           "vram": "0x15077364"
         }
       },
-      "source": "src/game/game_A28B0.c",
+      "source": "src/done/game/game_A28B0.c",
       "symbol": "func_15077364"
     },
     {
@@ -26141,7 +26139,7 @@
           "vram": "0x15077404"
         }
       },
-      "source": "src/game/game_A28B0.c",
+      "source": "src/done/game/game_A28B0.c",
       "symbol": "func_15077404"
     },
     {
@@ -26159,26 +26157,25 @@
           "vram": "0x150774B4"
         }
       },
-      "source": "src/game/game_A28B0.c",
+      "source": "src/done/game/game_A28B0.c",
       "symbol": "func_150774B4"
     },
     {
-      "deferred": {
-        "candidate_preserved": true,
-        "current_score": 8222,
-        "reason": "Manual navigation candidate corrects m2c phantom RNG arguments, float bit-cast guesses, and route helper signatures. CURRENT (8222); stack allocation and branch/register layout remain.",
-        "recorded_revision": "working-tree"
-      },
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "current_differences": 0,
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 1000,
-          "state": "raw_asm",
+          "state": "matched",
           "symbol": "func_15077508",
           "vram": "0x15077508"
         }
       },
-      "source": "src/game/game_A28B0.c",
+      "source": "src/done/game/game_A28B0.c",
       "symbol": "func_15077508"
     },
     {
@@ -26196,7 +26193,7 @@
           "vram": "0x150778F0"
         }
       },
-      "source": "src/game/game_A28B0.c",
+      "source": "src/done/game/game_A28B0.c",
       "symbol": "func_150778F0"
     },
     {
@@ -26214,7 +26211,7 @@
           "vram": "0x150779A8"
         }
       },
-      "source": "src/game/game_A28B0.c",
+      "source": "src/done/game/game_A28B0.c",
       "symbol": "func_150779A8"
     },
     {
@@ -26232,7 +26229,7 @@
           "vram": "0x150779D4"
         }
       },
-      "source": "src/game/game_A28B0.c",
+      "source": "src/done/game/game_A28B0.c",
       "symbol": "func_150779D4"
     },
     {
@@ -26250,7 +26247,7 @@
           "vram": "0x15077AA0"
         }
       },
-      "source": "src/game/game_A28B0.c",
+      "source": "src/done/game/game_A28B0.c",
       "symbol": "func_15077AA0"
     },
     {
@@ -26268,7 +26265,7 @@
           "vram": "0x15077ABC"
         }
       },
-      "source": "src/game/game_A28B0.c",
+      "source": "src/done/game/game_A28B0.c",
       "symbol": "func_15077ABC"
     },
     {
@@ -26286,7 +26283,7 @@
           "vram": "0x15077B14"
         }
       },
-      "source": "src/game/game_A28B0.c",
+      "source": "src/done/game/game_A28B0.c",
       "symbol": "func_15077B14"
     },
     {
@@ -26304,7 +26301,7 @@
           "vram": "0x15077B44"
         }
       },
-      "source": "src/game/game_A28B0.c",
+      "source": "src/done/game/game_A28B0.c",
       "symbol": "func_15077B44"
     },
     {
@@ -26322,7 +26319,7 @@
           "vram": "0x15077B80"
         }
       },
-      "source": "src/game/game_A28B0.c",
+      "source": "src/done/game/game_A28B0.c",
       "symbol": "func_15077B80"
     },
     {
@@ -26340,7 +26337,7 @@
           "vram": "0x15077BB4"
         }
       },
-      "source": "src/game/game_A28B0.c",
+      "source": "src/done/game/game_A28B0.c",
       "symbol": "func_15077BB4"
     },
     {
@@ -26358,7 +26355,7 @@
           "vram": "0x15077BE4"
         }
       },
-      "source": "src/game/game_A28B0.c",
+      "source": "src/done/game/game_A28B0.c",
       "symbol": "func_15077BE4"
     },
     {
@@ -26376,7 +26373,7 @@
           "vram": "0x15077C1C"
         }
       },
-      "source": "src/game/game_A28B0.c",
+      "source": "src/done/game/game_A28B0.c",
       "symbol": "func_15077C1C"
     },
     {
@@ -26394,7 +26391,7 @@
           "vram": "0x15077C38"
         }
       },
-      "source": "src/game/game_A28B0.c",
+      "source": "src/done/game/game_A28B0.c",
       "symbol": "func_15077C38"
     },
     {
@@ -26412,7 +26409,7 @@
           "vram": "0x15077DA0"
         }
       },
-      "source": "src/game/game_A28B0.c",
+      "source": "src/done/game/game_A28B0.c",
       "symbol": "func_15077DA0"
     },
     {
@@ -26430,7 +26427,7 @@
           "vram": "0x15077DBC"
         }
       },
-      "source": "src/game/game_A28B0.c",
+      "source": "src/done/game/game_A28B0.c",
       "symbol": "func_15077DBC"
     },
     {
@@ -26448,7 +26445,7 @@
           "vram": "0x15077E9C"
         }
       },
-      "source": "src/game/game_A28B0.c",
+      "source": "src/done/game/game_A28B0.c",
       "symbol": "func_15077E9C"
     },
     {
@@ -26466,7 +26463,7 @@
           "vram": "0x15077EEC"
         }
       },
-      "source": "src/game/game_A28B0.c",
+      "source": "src/done/game/game_A28B0.c",
       "symbol": "func_15077EEC"
     },
     {
@@ -26484,7 +26481,7 @@
           "vram": "0x15077F08"
         }
       },
-      "source": "src/game/game_A28B0.c",
+      "source": "src/done/game/game_A28B0.c",
       "symbol": "func_15077F08"
     },
     {
@@ -26502,7 +26499,7 @@
           "vram": "0x15077F34"
         }
       },
-      "source": "src/game/game_A28B0.c",
+      "source": "src/done/game/game_A28B0.c",
       "symbol": "func_15077F34"
     },
     {
@@ -26520,7 +26517,7 @@
           "vram": "0x15077F64"
         }
       },
-      "source": "src/game/game_A28B0.c",
+      "source": "src/done/game/game_A28B0.c",
       "symbol": "func_15077F64"
     },
     {
@@ -26538,7 +26535,7 @@
           "vram": "0x15078074"
         }
       },
-      "source": "src/game/game_A28B0.c",
+      "source": "src/done/game/game_A28B0.c",
       "symbol": "func_15078074"
     },
     {
@@ -26556,7 +26553,7 @@
           "vram": "0x1507813C"
         }
       },
-      "source": "src/game/game_A28B0.c",
+      "source": "src/done/game/game_A28B0.c",
       "symbol": "func_1507813C"
     },
     {
@@ -26574,7 +26571,7 @@
           "vram": "0x150781A4"
         }
       },
-      "source": "src/game/game_A28B0.c",
+      "source": "src/done/game/game_A28B0.c",
       "symbol": "func_150781A4"
     },
     {
@@ -26592,7 +26589,7 @@
           "vram": "0x150781F4"
         }
       },
-      "source": "src/game/game_A28B0.c",
+      "source": "src/done/game/game_A28B0.c",
       "symbol": "func_150781F4"
     },
     {
@@ -26610,7 +26607,7 @@
           "vram": "0x150782CC"
         }
       },
-      "source": "src/game/game_A28B0.c",
+      "source": "src/done/game/game_A28B0.c",
       "symbol": "func_150782CC"
     },
     {
@@ -26628,7 +26625,7 @@
           "vram": "0x150782E8"
         }
       },
-      "source": "src/game/game_A28B0.c",
+      "source": "src/done/game/game_A28B0.c",
       "symbol": "func_150782E8"
     },
     {
@@ -26646,7 +26643,7 @@
           "vram": "0x15078358"
         }
       },
-      "source": "src/game/game_A28B0.c",
+      "source": "src/done/game/game_A28B0.c",
       "symbol": "func_15078358"
     },
     {
@@ -26664,7 +26661,7 @@
           "vram": "0x1507839C"
         }
       },
-      "source": "src/game/game_A28B0.c",
+      "source": "src/done/game/game_A28B0.c",
       "symbol": "func_1507839C"
     },
     {
@@ -26682,7 +26679,7 @@
           "vram": "0x15078520"
         }
       },
-      "source": "src/game/game_A28B0.c",
+      "source": "src/done/game/game_A28B0.c",
       "symbol": "func_15078520"
     },
     {
@@ -26700,7 +26697,7 @@
           "vram": "0x15078544"
         }
       },
-      "source": "src/game/game_A28B0.c",
+      "source": "src/done/game/game_A28B0.c",
       "symbol": "func_15078544"
     },
     {
@@ -26718,7 +26715,7 @@
           "vram": "0x1507879C"
         }
       },
-      "source": "src/game/game_A28B0.c",
+      "source": "src/done/game/game_A28B0.c",
       "symbol": "func_1507879C"
     },
     {
@@ -26736,7 +26733,7 @@
           "vram": "0x15078874"
         }
       },
-      "source": "src/game/game_A28B0.c",
+      "source": "src/done/game/game_A28B0.c",
       "symbol": "func_15078874"
     },
     {
@@ -26754,7 +26751,7 @@
           "vram": "0x15078890"
         }
       },
-      "source": "src/game/game_A28B0.c",
+      "source": "src/done/game/game_A28B0.c",
       "symbol": "func_15078890"
     },
     {
@@ -26772,7 +26769,7 @@
           "vram": "0x15078900"
         }
       },
-      "source": "src/game/game_A28B0.c",
+      "source": "src/done/game/game_A28B0.c",
       "symbol": "func_15078900"
     },
     {
@@ -26790,7 +26787,7 @@
           "vram": "0x15078A08"
         }
       },
-      "source": "src/game/game_A28B0.c",
+      "source": "src/done/game/game_A28B0.c",
       "symbol": "func_15078A08"
     },
     {
@@ -26808,7 +26805,7 @@
           "vram": "0x15078A60"
         }
       },
-      "source": "src/game/game_A28B0.c",
+      "source": "src/done/game/game_A28B0.c",
       "symbol": "func_15078A60"
     },
     {
@@ -26826,7 +26823,7 @@
           "vram": "0x1507900C"
         }
       },
-      "source": "src/game/game_A28B0.c",
+      "source": "src/done/game/game_A28B0.c",
       "symbol": "func_1507900C"
     },
     {
@@ -26844,7 +26841,7 @@
           "vram": "0x1507903C"
         }
       },
-      "source": "src/game/game_A28B0.c",
+      "source": "src/done/game/game_A28B0.c",
       "symbol": "func_1507903C"
     },
     {
@@ -26862,7 +26859,7 @@
           "vram": "0x15079090"
         }
       },
-      "source": "src/game/game_A28B0.c",
+      "source": "src/done/game/game_A28B0.c",
       "symbol": "func_15079090"
     },
     {
@@ -26880,7 +26877,7 @@
           "vram": "0x150790C4"
         }
       },
-      "source": "src/game/game_A28B0.c",
+      "source": "src/done/game/game_A28B0.c",
       "symbol": "func_150790C4"
     },
     {
@@ -26898,7 +26895,7 @@
           "vram": "0x1507911C"
         }
       },
-      "source": "src/game/game_A28B0.c",
+      "source": "src/done/game/game_A28B0.c",
       "symbol": "func_1507911C"
     },
     {
@@ -26916,7 +26913,7 @@
           "vram": "0x150791F0"
         }
       },
-      "source": "src/game/game_A28B0.c",
+      "source": "src/done/game/game_A28B0.c",
       "symbol": "func_150791F0"
     },
     {
@@ -26934,7 +26931,7 @@
           "vram": "0x15079228"
         }
       },
-      "source": "src/game/game_A28B0.c",
+      "source": "src/done/game/game_A28B0.c",
       "symbol": "func_15079228"
     },
     {
@@ -26952,7 +26949,7 @@
           "vram": "0x150792E0"
         }
       },
-      "source": "src/game/game_A28B0.c",
+      "source": "src/done/game/game_A28B0.c",
       "symbol": "func_150792E0"
     },
     {
@@ -26970,7 +26967,7 @@
           "vram": "0x150792FC"
         }
       },
-      "source": "src/game/game_A28B0.c",
+      "source": "src/done/game/game_A28B0.c",
       "symbol": "func_150792FC"
     },
     {
@@ -26988,7 +26985,7 @@
           "vram": "0x15079334"
         }
       },
-      "source": "src/game/game_A28B0.c",
+      "source": "src/done/game/game_A28B0.c",
       "symbol": "func_15079334"
     },
     {
@@ -27006,7 +27003,7 @@
           "vram": "0x15079390"
         }
       },
-      "source": "src/game/game_A28B0.c",
+      "source": "src/done/game/game_A28B0.c",
       "symbol": "func_15079390"
     },
     {
@@ -27024,7 +27021,7 @@
           "vram": "0x150793D8"
         }
       },
-      "source": "src/game/game_A28B0.c",
+      "source": "src/done/game/game_A28B0.c",
       "symbol": "func_150793D8"
     },
     {
@@ -27042,7 +27039,7 @@
           "vram": "0x15079570"
         }
       },
-      "source": "src/game/game_A28B0.c",
+      "source": "src/done/game/game_A28B0.c",
       "symbol": "func_15079570"
     },
     {
@@ -27060,7 +27057,7 @@
           "vram": "0x1507965C"
         }
       },
-      "source": "src/game/game_A28B0.c",
+      "source": "src/done/game/game_A28B0.c",
       "symbol": "func_1507965C"
     },
     {
@@ -27078,7 +27075,7 @@
           "vram": "0x150796CC"
         }
       },
-      "source": "src/game/game_A28B0.c",
+      "source": "src/done/game/game_A28B0.c",
       "symbol": "func_150796CC"
     },
     {
@@ -27096,7 +27093,7 @@
           "vram": "0x15079790"
         }
       },
-      "source": "src/game/game_A28B0.c",
+      "source": "src/done/game/game_A28B0.c",
       "symbol": "func_15079790"
     },
     {
@@ -27114,7 +27111,7 @@
           "vram": "0x15079880"
         }
       },
-      "source": "src/game/game_A28B0.c",
+      "source": "src/done/game/game_A28B0.c",
       "symbol": "func_15079880"
     },
     {
@@ -27132,7 +27129,7 @@
           "vram": "0x150798F8"
         }
       },
-      "source": "src/game/game_A28B0.c",
+      "source": "src/done/game/game_A28B0.c",
       "symbol": "func_150798F8"
     },
     {
@@ -27150,7 +27147,7 @@
           "vram": "0x15079928"
         }
       },
-      "source": "src/game/game_A28B0.c",
+      "source": "src/done/game/game_A28B0.c",
       "symbol": "func_15079928"
     },
     {
@@ -27168,7 +27165,7 @@
           "vram": "0x15079988"
         }
       },
-      "source": "src/game/game_A28B0.c",
+      "source": "src/done/game/game_A28B0.c",
       "symbol": "func_15079988"
     },
     {
@@ -27186,7 +27183,7 @@
           "vram": "0x150799B4"
         }
       },
-      "source": "src/game/game_A28B0.c",
+      "source": "src/done/game/game_A28B0.c",
       "symbol": "func_150799B4"
     },
     {
@@ -27204,7 +27201,7 @@
           "vram": "0x15079A28"
         }
       },
-      "source": "src/game/game_A28B0.c",
+      "source": "src/done/game/game_A28B0.c",
       "symbol": "func_15079A28"
     },
     {
@@ -27222,7 +27219,7 @@
           "vram": "0x15079A58"
         }
       },
-      "source": "src/game/game_A28B0.c",
+      "source": "src/done/game/game_A28B0.c",
       "symbol": "func_15079A58"
     },
     {
@@ -27240,7 +27237,7 @@
           "vram": "0x15079A98"
         }
       },
-      "source": "src/game/game_A28B0.c",
+      "source": "src/done/game/game_A28B0.c",
       "symbol": "func_15079A98"
     },
     {
@@ -27258,7 +27255,7 @@
           "vram": "0x15079B30"
         }
       },
-      "source": "src/game/game_A28B0.c",
+      "source": "src/done/game/game_A28B0.c",
       "symbol": "func_15079B30"
     },
     {
@@ -27276,7 +27273,7 @@
           "vram": "0x15079F24"
         }
       },
-      "source": "src/game/game_A28B0.c",
+      "source": "src/done/game/game_A28B0.c",
       "symbol": "func_15079F24"
     },
     {
@@ -27294,7 +27291,7 @@
           "vram": "0x15079F50"
         }
       },
-      "source": "src/game/game_A28B0.c",
+      "source": "src/done/game/game_A28B0.c",
       "symbol": "func_15079F50"
     },
     {
@@ -27312,7 +27309,7 @@
           "vram": "0x15079F6C"
         }
       },
-      "source": "src/game/game_A28B0.c",
+      "source": "src/done/game/game_A28B0.c",
       "symbol": "func_15079F6C"
     },
     {
@@ -27330,7 +27327,7 @@
           "vram": "0x15079FBC"
         }
       },
-      "source": "src/game/game_A28B0.c",
+      "source": "src/done/game/game_A28B0.c",
       "symbol": "func_15079FBC"
     },
     {
@@ -27348,7 +27345,7 @@
           "vram": "0x1507A100"
         }
       },
-      "source": "src/game/game_A28B0.c",
+      "source": "src/done/game/game_A28B0.c",
       "symbol": "func_1507A100"
     },
     {
@@ -27366,7 +27363,7 @@
           "vram": "0x1507A164"
         }
       },
-      "source": "src/game/game_A28B0.c",
+      "source": "src/done/game/game_A28B0.c",
       "symbol": "func_1507A164"
     },
     {
@@ -27384,7 +27381,7 @@
           "vram": "0x1507A210"
         }
       },
-      "source": "src/game/game_A28B0.c",
+      "source": "src/done/game/game_A28B0.c",
       "symbol": "func_1507A210"
     },
     {
@@ -27402,7 +27399,7 @@
           "vram": "0x1507A270"
         }
       },
-      "source": "src/game/game_A28B0.c",
+      "source": "src/done/game/game_A28B0.c",
       "symbol": "func_1507A270"
     },
     {
@@ -27420,7 +27417,7 @@
           "vram": "0x1507A2A4"
         }
       },
-      "source": "src/game/game_A28B0.c",
+      "source": "src/done/game/game_A28B0.c",
       "symbol": "func_1507A2A4"
     },
     {
@@ -27438,7 +27435,7 @@
           "vram": "0x1507A2F8"
         }
       },
-      "source": "src/game/game_A28B0.c",
+      "source": "src/done/game/game_A28B0.c",
       "symbol": "func_1507A2F8"
     },
     {
@@ -27456,7 +27453,7 @@
           "vram": "0x1507A3B4"
         }
       },
-      "source": "src/game/game_A28B0.c",
+      "source": "src/done/game/game_A28B0.c",
       "symbol": "func_1507A3B4"
     },
     {
@@ -27474,7 +27471,7 @@
           "vram": "0x1507A3CC"
         }
       },
-      "source": "src/game/game_A28B0.c",
+      "source": "src/done/game/game_A28B0.c",
       "symbol": "func_1507A3CC"
     },
     {
@@ -27492,7 +27489,7 @@
           "vram": "0x1507A3E8"
         }
       },
-      "source": "src/game/game_A28B0.c",
+      "source": "src/done/game/game_A28B0.c",
       "symbol": "func_1507A3E8"
     },
     {
@@ -27510,7 +27507,7 @@
           "vram": "0x1507A428"
         }
       },
-      "source": "src/game/game_A28B0.c",
+      "source": "src/done/game/game_A28B0.c",
       "symbol": "func_1507A428"
     },
     {
@@ -27528,7 +27525,7 @@
           "vram": "0x1507A47C"
         }
       },
-      "source": "src/game/game_A28B0.c",
+      "source": "src/done/game/game_A28B0.c",
       "symbol": "func_1507A47C"
     },
     {
@@ -27546,7 +27543,7 @@
           "vram": "0x1507A4D4"
         }
       },
-      "source": "src/game/game_A28B0.c",
+      "source": "src/done/game/game_A28B0.c",
       "symbol": "func_1507A4D4"
     },
     {
@@ -27564,7 +27561,7 @@
           "vram": "0x1507A528"
         }
       },
-      "source": "src/game/game_A28B0.c",
+      "source": "src/done/game/game_A28B0.c",
       "symbol": "func_1507A528"
     },
     {
@@ -27582,7 +27579,7 @@
           "vram": "0x1507A620"
         }
       },
-      "source": "src/game/game_A28B0.c",
+      "source": "src/done/game/game_A28B0.c",
       "symbol": "func_1507A620"
     },
     {
@@ -27600,7 +27597,7 @@
           "vram": "0x1507A6FC"
         }
       },
-      "source": "src/game/game_A28B0.c",
+      "source": "src/done/game/game_A28B0.c",
       "symbol": "func_1507A6FC"
     },
     {
@@ -27618,7 +27615,7 @@
           "vram": "0x1507A71C"
         }
       },
-      "source": "src/game/game_A28B0.c",
+      "source": "src/done/game/game_A28B0.c",
       "symbol": "func_1507A71C"
     },
     {
@@ -27636,7 +27633,7 @@
           "vram": "0x1507A774"
         }
       },
-      "source": "src/game/game_A28B0.c",
+      "source": "src/done/game/game_A28B0.c",
       "symbol": "func_1507A774"
     },
     {
@@ -27654,7 +27651,7 @@
           "vram": "0x1507A7C0"
         }
       },
-      "source": "src/game/game_A28B0.c",
+      "source": "src/done/game/game_A28B0.c",
       "symbol": "func_1507A7C0"
     },
     {
@@ -27672,7 +27669,7 @@
           "vram": "0x1507A7DC"
         }
       },
-      "source": "src/game/game_A28B0.c",
+      "source": "src/done/game/game_A28B0.c",
       "symbol": "func_1507A7DC"
     },
     {
@@ -27690,7 +27687,7 @@
           "vram": "0x1507A808"
         }
       },
-      "source": "src/game/game_A28B0.c",
+      "source": "src/done/game/game_A28B0.c",
       "symbol": "func_1507A808"
     },
     {
@@ -27708,7 +27705,7 @@
           "vram": "0x1507A838"
         }
       },
-      "source": "src/game/game_A28B0.c",
+      "source": "src/done/game/game_A28B0.c",
       "symbol": "func_1507A838"
     },
     {
@@ -27726,7 +27723,7 @@
           "vram": "0x1507A878"
         }
       },
-      "source": "src/game/game_A28B0.c",
+      "source": "src/done/game/game_A28B0.c",
       "symbol": "func_1507A878"
     },
     {
@@ -27744,7 +27741,7 @@
           "vram": "0x1507A8A8"
         }
       },
-      "source": "src/game/game_A28B0.c",
+      "source": "src/done/game/game_A28B0.c",
       "symbol": "func_1507A8A8"
     },
     {
@@ -27762,7 +27759,7 @@
           "vram": "0x1507A8EC"
         }
       },
-      "source": "src/game/game_A28B0.c",
+      "source": "src/done/game/game_A28B0.c",
       "symbol": "func_1507A8EC"
     },
     {
@@ -27780,7 +27777,7 @@
           "vram": "0x1507A984"
         }
       },
-      "source": "src/game/game_A28B0.c",
+      "source": "src/done/game/game_A28B0.c",
       "symbol": "func_1507A984"
     },
     {
@@ -27798,7 +27795,7 @@
           "vram": "0x1507AA48"
         }
       },
-      "source": "src/game/game_A28B0.c",
+      "source": "src/done/game/game_A28B0.c",
       "symbol": "func_1507AA48"
     },
     {
@@ -27816,7 +27813,7 @@
           "vram": "0x1507ACB0"
         }
       },
-      "source": "src/game/game_A28B0.c",
+      "source": "src/done/game/game_A28B0.c",
       "symbol": "func_1507ACB0"
     },
     {
@@ -27834,7 +27831,7 @@
           "vram": "0x1507ACE0"
         }
       },
-      "source": "src/game/game_A28B0.c",
+      "source": "src/done/game/game_A28B0.c",
       "symbol": "func_1507ACE0"
     },
     {
@@ -27852,7 +27849,7 @@
           "vram": "0x1507AD30"
         }
       },
-      "source": "src/game/game_A28B0.c",
+      "source": "src/done/game/game_A28B0.c",
       "symbol": "func_1507AD30"
     },
     {
@@ -27870,7 +27867,7 @@
           "vram": "0x1507AD60"
         }
       },
-      "source": "src/game/game_A28B0.c",
+      "source": "src/done/game/game_A28B0.c",
       "symbol": "func_1507AD60"
     },
     {
@@ -27888,7 +27885,7 @@
           "vram": "0x1507AD7C"
         }
       },
-      "source": "src/game/game_A28B0.c",
+      "source": "src/done/game/game_A28B0.c",
       "symbol": "func_1507AD7C"
     },
     {
@@ -27906,7 +27903,7 @@
           "vram": "0x1507ADAC"
         }
       },
-      "source": "src/game/game_A28B0.c",
+      "source": "src/done/game/game_A28B0.c",
       "symbol": "func_1507ADAC"
     },
     {
@@ -27924,7 +27921,7 @@
           "vram": "0x1507ADE0"
         }
       },
-      "source": "src/game/game_A28B0.c",
+      "source": "src/done/game/game_A28B0.c",
       "symbol": "func_1507ADE0"
     },
     {
@@ -27942,7 +27939,7 @@
           "vram": "0x1507AE78"
         }
       },
-      "source": "src/game/game_A28B0.c",
+      "source": "src/done/game/game_A28B0.c",
       "symbol": "func_1507AE78"
     },
     {
@@ -27960,7 +27957,7 @@
           "vram": "0x1507AE94"
         }
       },
-      "source": "src/game/game_A28B0.c",
+      "source": "src/done/game/game_A28B0.c",
       "symbol": "func_1507AE94"
     },
     {
@@ -27978,7 +27975,7 @@
           "vram": "0x1507AF3C"
         }
       },
-      "source": "src/game/game_A28B0.c",
+      "source": "src/done/game/game_A28B0.c",
       "symbol": "func_1507AF3C"
     },
     {
@@ -27996,7 +27993,7 @@
           "vram": "0x1507AF98"
         }
       },
-      "source": "src/game/game_A28B0.c",
+      "source": "src/done/game/game_A28B0.c",
       "symbol": "func_1507AF98"
     },
     {
@@ -28014,7 +28011,7 @@
           "vram": "0x1507B040"
         }
       },
-      "source": "src/game/game_A28B0.c",
+      "source": "src/done/game/game_A28B0.c",
       "symbol": "func_1507B040"
     },
     {
@@ -28032,7 +28029,7 @@
           "vram": "0x1507B058"
         }
       },
-      "source": "src/game/game_A28B0.c",
+      "source": "src/done/game/game_A28B0.c",
       "symbol": "func_1507B058"
     },
     {
@@ -28050,7 +28047,7 @@
           "vram": "0x1507B15C"
         }
       },
-      "source": "src/game/game_A28B0.c",
+      "source": "src/done/game/game_A28B0.c",
       "symbol": "func_1507B15C"
     },
     {
@@ -28068,7 +28065,7 @@
           "vram": "0x1507B178"
         }
       },
-      "source": "src/game/game_A28B0.c",
+      "source": "src/done/game/game_A28B0.c",
       "symbol": "func_1507B178"
     },
     {
@@ -28086,7 +28083,7 @@
           "vram": "0x1507B234"
         }
       },
-      "source": "src/game/game_A28B0.c",
+      "source": "src/done/game/game_A28B0.c",
       "symbol": "func_1507B234"
     },
     {
@@ -28104,7 +28101,7 @@
           "vram": "0x1507B280"
         }
       },
-      "source": "src/game/game_A28B0.c",
+      "source": "src/done/game/game_A28B0.c",
       "symbol": "func_1507B280"
     },
     {
@@ -28122,7 +28119,7 @@
           "vram": "0x1507B2CC"
         }
       },
-      "source": "src/game/game_A28B0.c",
+      "source": "src/done/game/game_A28B0.c",
       "symbol": "func_1507B2CC"
     },
     {
@@ -28140,7 +28137,7 @@
           "vram": "0x1507B318"
         }
       },
-      "source": "src/game/game_A28B0.c",
+      "source": "src/done/game/game_A28B0.c",
       "symbol": "func_1507B318"
     },
     {
@@ -28158,7 +28155,7 @@
           "vram": "0x1507B364"
         }
       },
-      "source": "src/game/game_A28B0.c",
+      "source": "src/done/game/game_A28B0.c",
       "symbol": "func_1507B364"
     },
     {
@@ -28176,7 +28173,7 @@
           "vram": "0x1507B3B0"
         }
       },
-      "source": "src/game/game_A28B0.c",
+      "source": "src/done/game/game_A28B0.c",
       "symbol": "func_1507B3B0"
     },
     {
@@ -28194,7 +28191,7 @@
           "vram": "0x1507B3FC"
         }
       },
-      "source": "src/game/game_A28B0.c",
+      "source": "src/done/game/game_A28B0.c",
       "symbol": "func_1507B3FC"
     },
     {
@@ -28212,7 +28209,7 @@
           "vram": "0x1507B448"
         }
       },
-      "source": "src/game/game_A28B0.c",
+      "source": "src/done/game/game_A28B0.c",
       "symbol": "func_1507B448"
     },
     {
@@ -28230,7 +28227,7 @@
           "vram": "0x1507B494"
         }
       },
-      "source": "src/game/game_A28B0.c",
+      "source": "src/done/game/game_A28B0.c",
       "symbol": "func_1507B494"
     },
     {
@@ -28248,7 +28245,7 @@
           "vram": "0x1507B4E0"
         }
       },
-      "source": "src/game/game_A28B0.c",
+      "source": "src/done/game/game_A28B0.c",
       "symbol": "func_1507B4E0"
     },
     {
@@ -28266,7 +28263,7 @@
           "vram": "0x1507B52C"
         }
       },
-      "source": "src/game/game_A28B0.c",
+      "source": "src/done/game/game_A28B0.c",
       "symbol": "func_1507B52C"
     },
     {
@@ -28284,7 +28281,7 @@
           "vram": "0x1507B578"
         }
       },
-      "source": "src/game/game_A28B0.c",
+      "source": "src/done/game/game_A28B0.c",
       "symbol": "func_1507B578"
     },
     {
@@ -28302,7 +28299,7 @@
           "vram": "0x1507B5C4"
         }
       },
-      "source": "src/game/game_A28B0.c",
+      "source": "src/done/game/game_A28B0.c",
       "symbol": "func_1507B5C4"
     },
     {
@@ -28320,7 +28317,7 @@
           "vram": "0x1507B630"
         }
       },
-      "source": "src/game/game_A28B0.c",
+      "source": "src/done/game/game_A28B0.c",
       "symbol": "func_1507B630"
     },
     {
@@ -28338,7 +28335,7 @@
           "vram": "0x1507B6E0"
         }
       },
-      "source": "src/game/game_A28B0.c",
+      "source": "src/done/game/game_A28B0.c",
       "symbol": "func_1507B6E0"
     },
     {
@@ -28356,7 +28353,7 @@
           "vram": "0x1507B734"
         }
       },
-      "source": "src/game/game_A28B0.c",
+      "source": "src/done/game/game_A28B0.c",
       "symbol": "func_1507B734"
     },
     {
@@ -28374,7 +28371,7 @@
           "vram": "0x1507B7BC"
         }
       },
-      "source": "src/game/game_A28B0.c",
+      "source": "src/done/game/game_A28B0.c",
       "symbol": "func_1507B7BC"
     },
     {
@@ -28392,7 +28389,7 @@
           "vram": "0x1507B7E8"
         }
       },
-      "source": "src/game/game_A28B0.c",
+      "source": "src/done/game/game_A28B0.c",
       "symbol": "func_1507B7E8"
     },
     {
@@ -28410,7 +28407,7 @@
           "vram": "0x1507B884"
         }
       },
-      "source": "src/game/game_A28B0.c",
+      "source": "src/done/game/game_A28B0.c",
       "symbol": "func_1507B884"
     },
     {
@@ -28428,7 +28425,7 @@
           "vram": "0x1507B8F4"
         }
       },
-      "source": "src/game/game_A28B0.c",
+      "source": "src/done/game/game_A28B0.c",
       "symbol": "func_1507B8F4"
     },
     {
@@ -28446,7 +28443,7 @@
           "vram": "0x1507B958"
         }
       },
-      "source": "src/game/game_A28B0.c",
+      "source": "src/done/game/game_A28B0.c",
       "symbol": "func_1507B958"
     },
     {
@@ -28464,7 +28461,7 @@
           "vram": "0x1507B974"
         }
       },
-      "source": "src/game/game_A28B0.c",
+      "source": "src/done/game/game_A28B0.c",
       "symbol": "func_1507B974"
     },
     {
@@ -28482,7 +28479,7 @@
           "vram": "0x1507BA48"
         }
       },
-      "source": "src/game/game_A28B0.c",
+      "source": "src/done/game/game_A28B0.c",
       "symbol": "func_1507BA48"
     },
     {
@@ -28500,7 +28497,7 @@
           "vram": "0x1507BAD0"
         }
       },
-      "source": "src/game/game_A28B0.c",
+      "source": "src/done/game/game_A28B0.c",
       "symbol": "func_1507BAD0"
     },
     {
@@ -28518,7 +28515,7 @@
           "vram": "0x1507BAF8"
         }
       },
-      "source": "src/game/game_A28B0.c",
+      "source": "src/done/game/game_A28B0.c",
       "symbol": "func_1507BAF8"
     },
     {
@@ -28536,7 +28533,7 @@
           "vram": "0x1507BB20"
         }
       },
-      "source": "src/game/game_A28B0.c",
+      "source": "src/done/game/game_A28B0.c",
       "symbol": "func_1507BB20"
     },
     {
@@ -28554,7 +28551,7 @@
           "vram": "0x1507BB28"
         }
       },
-      "source": "src/game/game_A28B0.c",
+      "source": "src/done/game/game_A28B0.c",
       "symbol": "func_1507BB28"
     },
     {
@@ -28572,7 +28569,7 @@
           "vram": "0x1507BC14"
         }
       },
-      "source": "src/game/game_A28B0.c",
+      "source": "src/done/game/game_A28B0.c",
       "symbol": "func_1507BC14"
     },
     {
@@ -28590,7 +28587,7 @@
           "vram": "0x1513C060"
         }
       },
-      "source": "src/game/game_169510.c",
+      "source": "src/done/game/game_169510.c",
       "symbol": "func_1513C060"
     },
     {
@@ -28608,7 +28605,7 @@
           "vram": "0x1513C350"
         }
       },
-      "source": "src/game/game_169510.c",
+      "source": "src/done/game/game_169510.c",
       "symbol": "func_1513C350"
     },
     {
@@ -28626,7 +28623,7 @@
           "vram": "0x1513C4EC"
         }
       },
-      "source": "src/game/game_169510.c",
+      "source": "src/done/game/game_169510.c",
       "symbol": "func_1513C4EC"
     },
     {
@@ -28644,7 +28641,7 @@
           "vram": "0x1513C5B0"
         }
       },
-      "source": "src/game/game_169510.c",
+      "source": "src/done/game/game_169510.c",
       "symbol": "func_1513C5B0"
     },
     {
@@ -28662,7 +28659,7 @@
           "vram": "0x1513C650"
         }
       },
-      "source": "src/game/game_169510.c",
+      "source": "src/done/game/game_169510.c",
       "symbol": "func_1513C650"
     },
     {
@@ -28680,7 +28677,7 @@
           "vram": "0x1513C73C"
         }
       },
-      "source": "src/game/game_169510.c",
+      "source": "src/done/game/game_169510.c",
       "symbol": "func_1513C73C"
     },
     {
@@ -28698,7 +28695,7 @@
           "vram": "0x1513C804"
         }
       },
-      "source": "src/game/game_169510.c",
+      "source": "src/done/game/game_169510.c",
       "symbol": "func_1513C804"
     },
     {
@@ -28716,7 +28713,7 @@
           "vram": "0x1513C8D4"
         }
       },
-      "source": "src/game/game_169510.c",
+      "source": "src/done/game/game_169510.c",
       "symbol": "func_1513C8D4"
     },
     {
@@ -28734,7 +28731,7 @@
           "vram": "0x1513C900"
         }
       },
-      "source": "src/game/game_169510.c",
+      "source": "src/done/game/game_169510.c",
       "symbol": "func_1513C900"
     },
     {
@@ -28752,7 +28749,7 @@
           "vram": "0x1513C92C"
         }
       },
-      "source": "src/game/game_169510.c",
+      "source": "src/done/game/game_169510.c",
       "symbol": "func_1513C92C"
     },
     {
@@ -28770,7 +28767,7 @@
           "vram": "0x1513C9B0"
         }
       },
-      "source": "src/game/game_169510.c",
+      "source": "src/done/game/game_169510.c",
       "symbol": "func_1513C9B0"
     },
     {
@@ -28788,7 +28785,7 @@
           "vram": "0x1513C9FC"
         }
       },
-      "source": "src/game/game_169510.c",
+      "source": "src/done/game/game_169510.c",
       "symbol": "func_1513C9FC"
     },
     {
@@ -28806,7 +28803,7 @@
           "vram": "0x1513CA48"
         }
       },
-      "source": "src/game/game_169510.c",
+      "source": "src/done/game/game_169510.c",
       "symbol": "func_1513CA48"
     },
     {
@@ -28824,7 +28821,7 @@
           "vram": "0x1513CA6C"
         }
       },
-      "source": "src/game/game_169510.c",
+      "source": "src/done/game/game_169510.c",
       "symbol": "func_1513CA6C"
     },
     {
@@ -28842,7 +28839,7 @@
           "vram": "0x1513CAA0"
         }
       },
-      "source": "src/game/game_169510.c",
+      "source": "src/done/game/game_169510.c",
       "symbol": "func_1513CAA0"
     },
     {
@@ -28860,7 +28857,7 @@
           "vram": "0x1513CAD4"
         }
       },
-      "source": "src/game/game_169510.c",
+      "source": "src/done/game/game_169510.c",
       "symbol": "func_1513CAD4"
     },
     {
@@ -28878,7 +28875,7 @@
           "vram": "0x1513CB58"
         }
       },
-      "source": "src/game/game_169510.c",
+      "source": "src/done/game/game_169510.c",
       "symbol": "func_1513CB58"
     },
     {
@@ -28896,7 +28893,7 @@
           "vram": "0x1513CBA4"
         }
       },
-      "source": "src/game/game_169510.c",
+      "source": "src/done/game/game_169510.c",
       "symbol": "func_1513CBA4"
     },
     {
@@ -28914,7 +28911,7 @@
           "vram": "0x1513CBF0"
         }
       },
-      "source": "src/game/game_169510.c",
+      "source": "src/done/game/game_169510.c",
       "symbol": "func_1513CBF0"
     },
     {
@@ -28932,7 +28929,7 @@
           "vram": "0x1513CF9C"
         }
       },
-      "source": "src/game/game_169510.c",
+      "source": "src/done/game/game_169510.c",
       "symbol": "func_1513CF9C"
     },
     {
@@ -28950,7 +28947,7 @@
           "vram": "0x1513CFD0"
         }
       },
-      "source": "src/game/game_169510.c",
+      "source": "src/done/game/game_169510.c",
       "symbol": "func_1513CFD0"
     },
     {
@@ -28968,7 +28965,7 @@
           "vram": "0x1513CFE4"
         }
       },
-      "source": "src/game/game_169510.c",
+      "source": "src/done/game/game_169510.c",
       "symbol": "func_1513CFE4"
     },
     {
@@ -28986,7 +28983,7 @@
           "vram": "0x1513D2F0"
         }
       },
-      "source": "src/game/game_169510.c",
+      "source": "src/done/game/game_169510.c",
       "symbol": "func_1513D2F0"
     },
     {
@@ -29004,7 +29001,7 @@
           "vram": "0x1513D4B8"
         }
       },
-      "source": "src/game/game_169510.c",
+      "source": "src/done/game/game_169510.c",
       "symbol": "func_1513D4B8"
     },
     {
@@ -29022,7 +29019,7 @@
           "vram": "0x1513D524"
         }
       },
-      "source": "src/game/game_169510.c",
+      "source": "src/done/game/game_169510.c",
       "symbol": "func_1513D524"
     },
     {
@@ -29040,7 +29037,7 @@
           "vram": "0x1513D594"
         }
       },
-      "source": "src/game/game_169510.c",
+      "source": "src/done/game/game_169510.c",
       "symbol": "func_1513D594"
     },
     {
@@ -29058,7 +29055,7 @@
           "vram": "0x1513D668"
         }
       },
-      "source": "src/game/game_169510.c",
+      "source": "src/done/game/game_169510.c",
       "symbol": "func_1513D668"
     },
     {
@@ -29076,7 +29073,7 @@
           "vram": "0x1513D6FC"
         }
       },
-      "source": "src/game/game_169510.c",
+      "source": "src/done/game/game_169510.c",
       "symbol": "func_1513D6FC"
     },
     {
@@ -29094,7 +29091,7 @@
           "vram": "0x1513DB00"
         }
       },
-      "source": "src/game/game_169510.c",
+      "source": "src/done/game/game_169510.c",
       "symbol": "func_1513DB00"
     },
     {
@@ -29112,7 +29109,7 @@
           "vram": "0x1513DF9C"
         }
       },
-      "source": "src/game/game_169510.c",
+      "source": "src/done/game/game_169510.c",
       "symbol": "func_1513DF9C"
     },
     {
@@ -29130,7 +29127,7 @@
           "vram": "0x1513E070"
         }
       },
-      "source": "src/game/game_169510.c",
+      "source": "src/done/game/game_169510.c",
       "symbol": "func_1513E070"
     },
     {
@@ -29148,7 +29145,7 @@
           "vram": "0x1513E084"
         }
       },
-      "source": "src/game/game_169510.c",
+      "source": "src/done/game/game_169510.c",
       "symbol": "func_1513E084"
     },
     {
@@ -29166,7 +29163,7 @@
           "vram": "0x1513E134"
         }
       },
-      "source": "src/game/game_169510.c",
+      "source": "src/done/game/game_169510.c",
       "symbol": "func_1513E134"
     },
     {
@@ -29184,7 +29181,7 @@
           "vram": "0x1513E13C"
         }
       },
-      "source": "src/game/game_169510.c",
+      "source": "src/done/game/game_169510.c",
       "symbol": "func_1513E13C"
     },
     {
@@ -29202,7 +29199,7 @@
           "vram": "0x1513E2A4"
         }
       },
-      "source": "src/game/game_169510.c",
+      "source": "src/done/game/game_169510.c",
       "symbol": "func_1513E2A4"
     },
     {
@@ -29220,7 +29217,7 @@
           "vram": "0x1513E2AC"
         }
       },
-      "source": "src/game/game_169510.c",
+      "source": "src/done/game/game_169510.c",
       "symbol": "func_1513E2AC"
     },
     {
@@ -29238,7 +29235,7 @@
           "vram": "0x1513E6E8"
         }
       },
-      "source": "src/game/game_169510.c",
+      "source": "src/done/game/game_169510.c",
       "symbol": "func_1513E6E8"
     },
     {
@@ -29256,7 +29253,7 @@
           "vram": "0x1513E83C"
         }
       },
-      "source": "src/game/game_169510.c",
+      "source": "src/done/game/game_169510.c",
       "symbol": "func_1513E83C"
     },
     {
@@ -29274,7 +29271,7 @@
           "vram": "0x1513EAD8"
         }
       },
-      "source": "src/game/game_169510.c",
+      "source": "src/done/game/game_169510.c",
       "symbol": "func_1513EAD8"
     },
     {
@@ -29292,7 +29289,7 @@
           "vram": "0x1513EDB4"
         }
       },
-      "source": "src/game/game_169510.c",
+      "source": "src/done/game/game_169510.c",
       "symbol": "func_1513EDB4"
     },
     {
@@ -29310,7 +29307,7 @@
           "vram": "0x1513EDE4"
         }
       },
-      "source": "src/game/game_169510.c",
+      "source": "src/done/game/game_169510.c",
       "symbol": "func_1513EDE4"
     },
     {
@@ -29328,7 +29325,7 @@
           "vram": "0x1513EE14"
         }
       },
-      "source": "src/game/game_169510.c",
+      "source": "src/done/game/game_169510.c",
       "symbol": "func_1513EE14"
     },
     {
@@ -29346,7 +29343,7 @@
           "vram": "0x1513F114"
         }
       },
-      "source": "src/game/game_169510.c",
+      "source": "src/done/game/game_169510.c",
       "symbol": "func_1513F114"
     },
     {
@@ -29364,7 +29361,7 @@
           "vram": "0x1513F4B0"
         }
       },
-      "source": "src/game/game_169510.c",
+      "source": "src/done/game/game_169510.c",
       "symbol": "func_1513F4B0"
     },
     {
@@ -29382,7 +29379,7 @@
           "vram": "0x1513F4E4"
         }
       },
-      "source": "src/game/game_169510.c",
+      "source": "src/done/game/game_169510.c",
       "symbol": "func_1513F4E4"
     },
     {
@@ -29400,7 +29397,7 @@
           "vram": "0x1513F680"
         }
       },
-      "source": "src/game/game_169510.c",
+      "source": "src/done/game/game_169510.c",
       "symbol": "func_1513F680"
     },
     {
@@ -29418,7 +29415,7 @@
           "vram": "0x1513F6C0"
         }
       },
-      "source": "src/game/game_169510.c",
+      "source": "src/done/game/game_169510.c",
       "symbol": "func_1513F6C0"
     },
     {
@@ -29436,7 +29433,7 @@
           "vram": "0x1513F6E8"
         }
       },
-      "source": "src/game/game_169510.c",
+      "source": "src/done/game/game_169510.c",
       "symbol": "func_1513F6E8"
     },
     {
@@ -29454,7 +29451,7 @@
           "vram": "0x1513F728"
         }
       },
-      "source": "src/game/game_169510.c",
+      "source": "src/done/game/game_169510.c",
       "symbol": "func_1513F728"
     },
     {
@@ -29472,7 +29469,7 @@
           "vram": "0x1513FA2C"
         }
       },
-      "source": "src/game/game_169510.c",
+      "source": "src/done/game/game_169510.c",
       "symbol": "func_1513FA2C"
     },
     {
@@ -29490,7 +29487,7 @@
           "vram": "0x1513FA70"
         }
       },
-      "source": "src/game/game_169510.c",
+      "source": "src/done/game/game_169510.c",
       "symbol": "func_1513FA70"
     },
     {
@@ -29508,7 +29505,7 @@
           "vram": "0x1513FAB4"
         }
       },
-      "source": "src/game/game_169510.c",
+      "source": "src/done/game/game_169510.c",
       "symbol": "func_1513FAB4"
     },
     {
@@ -29526,7 +29523,7 @@
           "vram": "0x1513FFF4"
         }
       },
-      "source": "src/game/game_169510.c",
+      "source": "src/done/game/game_169510.c",
       "symbol": "func_1513FFF4"
     },
     {
@@ -29544,7 +29541,7 @@
           "vram": "0x151400D0"
         }
       },
-      "source": "src/game/game_169510.c",
+      "source": "src/done/game/game_169510.c",
       "symbol": "func_151400D0"
     },
     {
@@ -29562,7 +29559,7 @@
           "vram": "0x15140190"
         }
       },
-      "source": "src/game/game_169510.c",
+      "source": "src/done/game/game_169510.c",
       "symbol": "func_15140190"
     },
     {
@@ -29580,7 +29577,7 @@
           "vram": "0x151403A8"
         }
       },
-      "source": "src/game/game_169510.c",
+      "source": "src/done/game/game_169510.c",
       "symbol": "func_151403A8"
     },
     {
@@ -29598,7 +29595,7 @@
           "vram": "0x151403DC"
         }
       },
-      "source": "src/game/game_169510.c",
+      "source": "src/done/game/game_169510.c",
       "symbol": "func_151403DC"
     },
     {
@@ -29616,7 +29613,7 @@
           "vram": "0x15140410"
         }
       },
-      "source": "src/game/game_169510.c",
+      "source": "src/done/game/game_169510.c",
       "symbol": "func_15140410"
     },
     {
@@ -29634,7 +29631,7 @@
           "vram": "0x151406AC"
         }
       },
-      "source": "src/game/game_169510.c",
+      "source": "src/done/game/game_169510.c",
       "symbol": "func_151406AC"
     },
     {
@@ -31075,7 +31072,7 @@
           "vram": "0x1508F060"
         }
       },
-      "source": "src/game/game_BC510.c",
+      "source": "src/done/game/game_BC510.c",
       "symbol": "func_1508F060"
     },
     {
@@ -31093,7 +31090,7 @@
           "vram": "0x1508F0A4"
         }
       },
-      "source": "src/game/game_BC510.c",
+      "source": "src/done/game/game_BC510.c",
       "symbol": "func_1508F0A4"
     },
     {
@@ -31111,7 +31108,7 @@
           "vram": "0x1508F0D4"
         }
       },
-      "source": "src/game/game_BC510.c",
+      "source": "src/done/game/game_BC510.c",
       "symbol": "func_1508F0D4"
     },
     {
@@ -31129,7 +31126,7 @@
           "vram": "0x1508F7BC"
         }
       },
-      "source": "src/game/game_BC510.c",
+      "source": "src/done/game/game_BC510.c",
       "symbol": "func_1508F7BC"
     },
     {
@@ -31147,7 +31144,7 @@
           "vram": "0x1508F9C4"
         }
       },
-      "source": "src/game/game_BC510.c",
+      "source": "src/done/game/game_BC510.c",
       "symbol": "func_1508F9C4"
     },
     {
@@ -31165,7 +31162,7 @@
           "vram": "0x1508F9F4"
         }
       },
-      "source": "src/game/game_BC510.c",
+      "source": "src/done/game/game_BC510.c",
       "symbol": "func_1508F9F4"
     },
     {
@@ -31183,7 +31180,7 @@
           "vram": "0x1508FD38"
         }
       },
-      "source": "src/game/game_BC510.c",
+      "source": "src/done/game/game_BC510.c",
       "symbol": "func_1508FD38"
     },
     {
@@ -31201,7 +31198,7 @@
           "vram": "0x150900F0"
         }
       },
-      "source": "src/game/game_BC510.c",
+      "source": "src/done/game/game_BC510.c",
       "symbol": "func_150900F0"
     },
     {
@@ -31219,26 +31216,25 @@
           "vram": "0x15090630"
         }
       },
-      "source": "src/game/game_BC510.c",
+      "source": "src/done/game/game_BC510.c",
       "symbol": "func_15090630"
     },
     {
-      "deferred": {
-        "candidate_preserved": true,
-        "current_score": 10320,
-        "reason": "Restored Round-42 candidate from feature/p4-1509093c@8fc67ae88a (scored 10320 in its own context). round-42 p4 group M: natural candidate CURRENT 10320 (start 15183); colour-block propagation and level spill residual; literals 0x8009DD28-3C read as externs; see build/us/manual-attempts/p4-1509093c/LEDGER.md",
-        "recorded_revision": "working-tree"
-      },
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "current_differences": 0,
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 2232,
-          "state": "raw_asm",
+          "state": "matched",
           "symbol": "func_1509093C",
           "vram": "0x1509093C"
         }
       },
-      "source": "src/game/game_BC510.c",
+      "source": "src/done/game/game_BC510.c",
       "symbol": "func_1509093C"
     },
     {
@@ -31256,7 +31252,7 @@
           "vram": "0x150911F4"
         }
       },
-      "source": "src/game/game_BC510.c",
+      "source": "src/done/game/game_BC510.c",
       "symbol": "func_150911F4"
     },
     {
@@ -31274,7 +31270,7 @@
           "vram": "0x15091534"
         }
       },
-      "source": "src/game/game_BC510.c",
+      "source": "src/done/game/game_BC510.c",
       "symbol": "func_15091534"
     },
     {
@@ -31292,26 +31288,25 @@
           "vram": "0x150916B4"
         }
       },
-      "source": "src/game/game_BC510.c",
+      "source": "src/done/game/game_BC510.c",
       "symbol": "func_150916B4"
     },
     {
-      "deferred": {
-        "candidate_preserved": true,
-        "current_score": 48668,
-        "reason": "Score-reduction pass (70293 -> 48668): declaration order and block-scoped temporaries give the reference 0x278 frame and slot homes; display-list parameter used as the cursor, D_80087270[player] indexed directly, one s32 player counter, s3 temporaries merged as in the ROM registers, single D_800E0BD8->unk20[idx] dereference, gDPSetOtherMode/gDPFillRectangle for the raw 0xEF/0xF6 words, marker initialised before the minimap loop; generic m2c locals are shared across sections where the reference registers coincide; residual is register pressure in the first two per-player loops (0xF5180000 kept in a saved register, var_s2 in t0)",
-        "recorded_revision": "working-tree"
-      },
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "current_differences": 0,
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 7980,
-          "state": "raw_asm",
+          "state": "matched",
           "symbol": "func_150918EC",
           "vram": "0x150918EC"
         }
       },
-      "source": "src/game/game_BC510.c",
+      "source": "src/done/game/game_BC510.c",
       "symbol": "func_150918EC"
     },
     {
@@ -31329,7 +31324,7 @@
           "vram": "0x15093818"
         }
       },
-      "source": "src/game/game_BC510.c",
+      "source": "src/done/game/game_BC510.c",
       "symbol": "func_15093818"
     },
     {
@@ -31347,7 +31342,7 @@
           "vram": "0x15093878"
         }
       },
-      "source": "src/game/game_BC510.c",
+      "source": "src/done/game/game_BC510.c",
       "symbol": "func_15093878"
     },
     {
@@ -31365,7 +31360,7 @@
           "vram": "0x150938BC"
         }
       },
-      "source": "src/game/game_BC510.c",
+      "source": "src/done/game/game_BC510.c",
       "symbol": "func_150938BC"
     },
     {
@@ -31383,7 +31378,7 @@
           "vram": "0x15093B58"
         }
       },
-      "source": "src/game/game_BC510.c",
+      "source": "src/done/game/game_BC510.c",
       "symbol": "func_15093B58"
     },
     {
@@ -36531,7 +36526,7 @@
           "vram": "0x1515D440"
         }
       },
-      "source": "src/game/game_18A8F0.c",
+      "source": "src/done/game/game_18A8F0.c",
       "symbol": "func_1515D440"
     },
     {
@@ -36549,7 +36544,7 @@
           "vram": "0x1515D480"
         }
       },
-      "source": "src/game/game_18A8F0.c",
+      "source": "src/done/game/game_18A8F0.c",
       "symbol": "func_1515D480"
     },
     {
@@ -36567,7 +36562,7 @@
           "vram": "0x1515D4D4"
         }
       },
-      "source": "src/game/game_18A8F0.c",
+      "source": "src/done/game/game_18A8F0.c",
       "symbol": "func_1515D4D4"
     },
     {
@@ -36585,7 +36580,7 @@
           "vram": "0x1515D520"
         }
       },
-      "source": "src/game/game_18A8F0.c",
+      "source": "src/done/game/game_18A8F0.c",
       "symbol": "func_1515D520"
     },
     {
@@ -36603,7 +36598,7 @@
           "vram": "0x1515D5AC"
         }
       },
-      "source": "src/game/game_18A8F0.c",
+      "source": "src/done/game/game_18A8F0.c",
       "symbol": "func_1515D5AC"
     },
     {
@@ -36621,7 +36616,7 @@
           "vram": "0x1515D5F8"
         }
       },
-      "source": "src/game/game_18A8F0.c",
+      "source": "src/done/game/game_18A8F0.c",
       "symbol": "func_1515D5F8"
     },
     {
@@ -36639,7 +36634,7 @@
           "vram": "0x1515D69C"
         }
       },
-      "source": "src/game/game_18A8F0.c",
+      "source": "src/done/game/game_18A8F0.c",
       "symbol": "func_1515D69C"
     },
     {
@@ -36657,7 +36652,7 @@
           "vram": "0x1515D6C8"
         }
       },
-      "source": "src/game/game_18A8F0.c",
+      "source": "src/done/game/game_18A8F0.c",
       "symbol": "func_1515D6C8"
     },
     {
@@ -36675,26 +36670,25 @@
           "vram": "0x1515D6D0"
         }
       },
-      "source": "src/game/game_18A8F0.c",
+      "source": "src/done/game/game_18A8F0.c",
       "symbol": "func_1515D6D0"
     },
     {
-      "deferred": {
-        "candidate_preserved": true,
-        "current_score": 17260,
-        "reason": "Restored Round-42 candidate from feature/p5-1515d914@b73422c596 (scored 17260 in its own context). pass 5 first typed candidate (17260): light selection and Gfx light commands; arg0 must stay the command cursor (reference keeps it in s3); frame 0x158 vs 0x138; selection loop and shift loops need a second pass",
-        "recorded_revision": "working-tree"
-      },
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "current_differences": 0,
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 2404,
-          "state": "raw_asm",
+          "state": "matched",
           "symbol": "func_1515D914",
           "vram": "0x1515D914"
         }
       },
-      "source": "src/game/game_18A8F0.c",
+      "source": "src/done/game/game_18A8F0.c",
       "symbol": "func_1515D914"
     },
     {
@@ -36712,7 +36706,7 @@
           "vram": "0x1515E278"
         }
       },
-      "source": "src/game/game_18A8F0.c",
+      "source": "src/done/game/game_18A8F0.c",
       "symbol": "func_1515E278"
     },
     {
@@ -36730,7 +36724,7 @@
           "vram": "0x1515E43C"
         }
       },
-      "source": "src/game/game_18A8F0.c",
+      "source": "src/done/game/game_18A8F0.c",
       "symbol": "func_1515E43C"
     },
     {
@@ -36748,7 +36742,7 @@
           "vram": "0x1515E544"
         }
       },
-      "source": "src/game/game_18A8F0.c",
+      "source": "src/done/game/game_18A8F0.c",
       "symbol": "func_1515E544"
     },
     {
@@ -36766,7 +36760,7 @@
           "vram": "0x1515E888"
         }
       },
-      "source": "src/game/game_18A8F0.c",
+      "source": "src/done/game/game_18A8F0.c",
       "symbol": "func_1515E888"
     },
     {
@@ -36784,7 +36778,7 @@
           "vram": "0x1515EB84"
         }
       },
-      "source": "src/game/game_18A8F0.c",
+      "source": "src/done/game/game_18A8F0.c",
       "symbol": "func_1515EB84"
     },
     {
@@ -36802,7 +36796,7 @@
           "vram": "0x1515EC78"
         }
       },
-      "source": "src/game/game_18A8F0.c",
+      "source": "src/done/game/game_18A8F0.c",
       "symbol": "func_1515EC78"
     },
     {
@@ -36820,7 +36814,7 @@
           "vram": "0x1515EF74"
         }
       },
-      "source": "src/game/game_18A8F0.c",
+      "source": "src/done/game/game_18A8F0.c",
       "symbol": "func_1515EF74"
     },
     {
@@ -36838,7 +36832,7 @@
           "vram": "0x1515F008"
         }
       },
-      "source": "src/game/game_18A8F0.c",
+      "source": "src/done/game/game_18A8F0.c",
       "symbol": "func_1515F008"
     },
     {
@@ -36856,7 +36850,7 @@
           "vram": "0x1515F040"
         }
       },
-      "source": "src/game/game_18A8F0.c",
+      "source": "src/done/game/game_18A8F0.c",
       "symbol": "func_1515F040"
     },
     {
@@ -36874,7 +36868,7 @@
           "vram": "0x1515F0AC"
         }
       },
-      "source": "src/game/game_18A8F0.c",
+      "source": "src/done/game/game_18A8F0.c",
       "symbol": "func_1515F0AC"
     },
     {
@@ -36892,7 +36886,7 @@
           "vram": "0x1515F10C"
         }
       },
-      "source": "src/game/game_18A8F0.c",
+      "source": "src/done/game/game_18A8F0.c",
       "symbol": "func_1515F10C"
     },
     {
@@ -36910,7 +36904,7 @@
           "vram": "0x1515F170"
         }
       },
-      "source": "src/game/game_18A8F0.c",
+      "source": "src/done/game/game_18A8F0.c",
       "symbol": "func_1515F170"
     },
     {
@@ -36928,7 +36922,7 @@
           "vram": "0x1515F1B0"
         }
       },
-      "source": "src/game/game_18A8F0.c",
+      "source": "src/done/game/game_18A8F0.c",
       "symbol": "func_1515F1B0"
     },
     {
@@ -36946,7 +36940,7 @@
           "vram": "0x1515F25C"
         }
       },
-      "source": "src/game/game_18A8F0.c",
+      "source": "src/done/game/game_18A8F0.c",
       "symbol": "func_1515F25C"
     },
     {
@@ -36964,7 +36958,7 @@
           "vram": "0x1515F270"
         }
       },
-      "source": "src/game/game_18A8F0.c",
+      "source": "src/done/game/game_18A8F0.c",
       "symbol": "func_1515F270"
     },
     {
@@ -36982,7 +36976,7 @@
           "vram": "0x1515F2B8"
         }
       },
-      "source": "src/game/game_18A8F0.c",
+      "source": "src/done/game/game_18A8F0.c",
       "symbol": "func_1515F2B8"
     },
     {
@@ -37000,7 +36994,7 @@
           "vram": "0x1515F2E8"
         }
       },
-      "source": "src/game/game_18A8F0.c",
+      "source": "src/done/game/game_18A8F0.c",
       "symbol": "func_1515F2E8"
     },
     {
@@ -37018,7 +37012,7 @@
           "vram": "0x1515F338"
         }
       },
-      "source": "src/game/game_18A8F0.c",
+      "source": "src/done/game/game_18A8F0.c",
       "symbol": "func_1515F338"
     },
     {
@@ -37036,7 +37030,7 @@
           "vram": "0x1515F5C4"
         }
       },
-      "source": "src/game/game_18A8F0.c",
+      "source": "src/done/game/game_18A8F0.c",
       "symbol": "func_1515F5C4"
     },
     {
@@ -37054,7 +37048,7 @@
           "vram": "0x1515F850"
         }
       },
-      "source": "src/game/game_18A8F0.c",
+      "source": "src/done/game/game_18A8F0.c",
       "symbol": "func_1515F850"
     },
     {
@@ -37072,7 +37066,7 @@
           "vram": "0x1515FB70"
         }
       },
-      "source": "src/game/game_18A8F0.c",
+      "source": "src/done/game/game_18A8F0.c",
       "symbol": "func_1515FB70"
     },
     {
@@ -37090,7 +37084,7 @@
           "vram": "0x1515FB94"
         }
       },
-      "source": "src/game/game_18A8F0.c",
+      "source": "src/done/game/game_18A8F0.c",
       "symbol": "func_1515FB94"
     },
     {
@@ -37108,7 +37102,7 @@
           "vram": "0x1515FBC4"
         }
       },
-      "source": "src/game/game_18A8F0.c",
+      "source": "src/done/game/game_18A8F0.c",
       "symbol": "func_1515FBC4"
     },
     {
@@ -37126,7 +37120,7 @@
           "vram": "0x1515FC34"
         }
       },
-      "source": "src/game/game_18A8F0.c",
+      "source": "src/done/game/game_18A8F0.c",
       "symbol": "func_1515FC34"
     },
     {
@@ -37144,7 +37138,7 @@
           "vram": "0x1515FC60"
         }
       },
-      "source": "src/game/game_18A8F0.c",
+      "source": "src/done/game/game_18A8F0.c",
       "symbol": "func_1515FC60"
     },
     {
@@ -37162,7 +37156,7 @@
           "vram": "0x1517EE40"
         }
       },
-      "source": "src/game/game_1AC2F0.c",
+      "source": "src/done/game/game_1AC2F0.c",
       "symbol": "func_1517EE40"
     },
     {
@@ -37180,7 +37174,7 @@
           "vram": "0x1517EF00"
         }
       },
-      "source": "src/game/game_1AC2F0.c",
+      "source": "src/done/game/game_1AC2F0.c",
       "symbol": "func_1517EF00"
     },
     {
@@ -37198,7 +37192,7 @@
           "vram": "0x1517EFAC"
         }
       },
-      "source": "src/game/game_1AC2F0.c",
+      "source": "src/done/game/game_1AC2F0.c",
       "symbol": "func_1517EFAC"
     },
     {
@@ -37216,7 +37210,7 @@
           "vram": "0x1517EFDC"
         }
       },
-      "source": "src/game/game_1AC2F0.c",
+      "source": "src/done/game/game_1AC2F0.c",
       "symbol": "func_1517EFDC"
     },
     {
@@ -37234,7 +37228,7 @@
           "vram": "0x1517F08C"
         }
       },
-      "source": "src/game/game_1AC2F0.c",
+      "source": "src/done/game/game_1AC2F0.c",
       "symbol": "func_1517F08C"
     },
     {
@@ -37252,7 +37246,7 @@
           "vram": "0x1517F3A0"
         }
       },
-      "source": "src/game/game_1AC2F0.c",
+      "source": "src/done/game/game_1AC2F0.c",
       "symbol": "func_1517F3A0"
     },
     {
@@ -37270,7 +37264,7 @@
           "vram": "0x1517F40C"
         }
       },
-      "source": "src/game/game_1AC2F0.c",
+      "source": "src/done/game/game_1AC2F0.c",
       "symbol": "func_1517F40C"
     },
     {
@@ -37288,7 +37282,7 @@
           "vram": "0x1517F448"
         }
       },
-      "source": "src/game/game_1AC2F0.c",
+      "source": "src/done/game/game_1AC2F0.c",
       "symbol": "func_1517F448"
     },
     {
@@ -37306,7 +37300,7 @@
           "vram": "0x1517F488"
         }
       },
-      "source": "src/game/game_1AC2F0.c",
+      "source": "src/done/game/game_1AC2F0.c",
       "symbol": "func_1517F488"
     },
     {
@@ -37324,7 +37318,7 @@
           "vram": "0x1517F4D8"
         }
       },
-      "source": "src/game/game_1AC2F0.c",
+      "source": "src/done/game/game_1AC2F0.c",
       "symbol": "func_1517F4D8"
     },
     {
@@ -37342,7 +37336,7 @@
           "vram": "0x1517F564"
         }
       },
-      "source": "src/game/game_1AC2F0.c",
+      "source": "src/done/game/game_1AC2F0.c",
       "symbol": "func_1517F564"
     },
     {
@@ -37360,7 +37354,7 @@
           "vram": "0x1517F720"
         }
       },
-      "source": "src/game/game_1AC2F0.c",
+      "source": "src/done/game/game_1AC2F0.c",
       "symbol": "func_1517F720"
     },
     {
@@ -37378,7 +37372,7 @@
           "vram": "0x1517F75C"
         }
       },
-      "source": "src/game/game_1AC2F0.c",
+      "source": "src/done/game/game_1AC2F0.c",
       "symbol": "func_1517F75C"
     },
     {
@@ -37396,7 +37390,7 @@
           "vram": "0x1517F7B4"
         }
       },
-      "source": "src/game/game_1AC2F0.c",
+      "source": "src/done/game/game_1AC2F0.c",
       "symbol": "func_1517F7B4"
     },
     {
@@ -37414,7 +37408,7 @@
           "vram": "0x1517F814"
         }
       },
-      "source": "src/game/game_1AC2F0.c",
+      "source": "src/done/game/game_1AC2F0.c",
       "symbol": "func_1517F814"
     },
     {
@@ -37432,26 +37426,25 @@
           "vram": "0x1517F9F4"
         }
       },
-      "source": "src/game/game_1AC2F0.c",
+      "source": "src/done/game/game_1AC2F0.c",
       "symbol": "func_1517F9F4"
     },
     {
-      "deferred": {
-        "candidate_preserved": true,
-        "current_score": 18384,
-        "reason": "Restored Round-42 candidate from feature/p7-1517fb9c@6bf028c28c (scored 18384 in its own context). Round-42 group C1 first attempt: four gSPScisTextureRectangle quadrants (unit now includes PR/gbi.h with F3DEX_GBI_2) CURRENT (18384), frame 0xE0 vs 0xD8 with the u16 scale local (21581 at frame 0xD8 without it). Reference keeps x0 in memory (0x54) and computes the float->u16 scale per rectangle with -scale/scale stored at 0x30/0x34. Variants: build/us/manual-attempts/p7-1517fb9c.",
-        "recorded_revision": "working-tree"
-      },
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "current_differences": 0,
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 2532,
-          "state": "raw_asm",
+          "state": "matched",
           "symbol": "func_1517FB9C",
           "vram": "0x1517FB9C"
         }
       },
-      "source": "src/game/game_1AC2F0.c",
+      "source": "src/done/game/game_1AC2F0.c",
       "symbol": "func_1517FB9C"
     },
     {
@@ -37469,7 +37462,7 @@
           "vram": "0x15180580"
         }
       },
-      "source": "src/game/game_1AC2F0.c",
+      "source": "src/done/game/game_1AC2F0.c",
       "symbol": "func_15180580"
     },
     {
@@ -37487,7 +37480,7 @@
           "vram": "0x151814FC"
         }
       },
-      "source": "src/game/game_1AC2F0.c",
+      "source": "src/done/game/game_1AC2F0.c",
       "symbol": "func_151814FC"
     },
     {
@@ -37505,7 +37498,7 @@
           "vram": "0x15181CC8"
         }
       },
-      "source": "src/game/game_1AC2F0.c",
+      "source": "src/done/game/game_1AC2F0.c",
       "symbol": "func_15181CC8"
     },
     {
@@ -37523,7 +37516,7 @@
           "vram": "0x15181D00"
         }
       },
-      "source": "src/game/game_1AC2F0.c",
+      "source": "src/done/game/game_1AC2F0.c",
       "symbol": "func_15181D00"
     },
     {
@@ -37541,7 +37534,7 @@
           "vram": "0x15181D70"
         }
       },
-      "source": "src/game/game_1AC2F0.c",
+      "source": "src/done/game/game_1AC2F0.c",
       "symbol": "func_15181D70"
     },
     {
@@ -37559,7 +37552,7 @@
           "vram": "0x15181DC8"
         }
       },
-      "source": "src/game/game_1AC2F0.c",
+      "source": "src/done/game/game_1AC2F0.c",
       "symbol": "func_15181DC8"
     },
     {
@@ -37577,7 +37570,7 @@
           "vram": "0x15181E18"
         }
       },
-      "source": "src/game/game_1AC2F0.c",
+      "source": "src/done/game/game_1AC2F0.c",
       "symbol": "func_15181E18"
     },
     {
@@ -37595,7 +37588,7 @@
           "vram": "0x15181EE0"
         }
       },
-      "source": "src/game/game_1AC2F0.c",
+      "source": "src/done/game/game_1AC2F0.c",
       "symbol": "func_15181EE0"
     },
     {
@@ -37613,7 +37606,7 @@
           "vram": "0x15182670"
         }
       },
-      "source": "src/game/game_1AC2F0.c",
+      "source": "src/done/game/game_1AC2F0.c",
       "symbol": "func_15182670"
     },
     {
@@ -37631,7 +37624,7 @@
           "vram": "0x15182748"
         }
       },
-      "source": "src/game/game_1AC2F0.c",
+      "source": "src/done/game/game_1AC2F0.c",
       "symbol": "func_15182748"
     },
     {
@@ -37649,7 +37642,7 @@
           "vram": "0x15182768"
         }
       },
-      "source": "src/game/game_1AC2F0.c",
+      "source": "src/done/game/game_1AC2F0.c",
       "symbol": "func_15182768"
     },
     {
@@ -38387,7 +38380,7 @@
           "vram": "0x1507E2B0"
         }
       },
-      "source": "src/game/game_AB760.c",
+      "source": "src/done/game/game_AB760.c",
       "symbol": "func_1507E2B0"
     },
     {
@@ -38405,7 +38398,7 @@
           "vram": "0x1507E3C0"
         }
       },
-      "source": "src/game/game_AB760.c",
+      "source": "src/done/game/game_AB760.c",
       "symbol": "func_1507E3C0"
     },
     {
@@ -38423,7 +38416,7 @@
           "vram": "0x1507E500"
         }
       },
-      "source": "src/game/game_AB760.c",
+      "source": "src/done/game/game_AB760.c",
       "symbol": "func_1507E500"
     },
     {
@@ -38441,7 +38434,7 @@
           "vram": "0x1507E5C8"
         }
       },
-      "source": "src/game/game_AB760.c",
+      "source": "src/done/game/game_AB760.c",
       "symbol": "func_1507E5C8"
     },
     {
@@ -38459,7 +38452,7 @@
           "vram": "0x1507E6B8"
         }
       },
-      "source": "src/game/game_AB760.c",
+      "source": "src/done/game/game_AB760.c",
       "symbol": "func_1507E6B8"
     },
     {
@@ -38477,7 +38470,7 @@
           "vram": "0x1507E73C"
         }
       },
-      "source": "src/game/game_AB760.c",
+      "source": "src/done/game/game_AB760.c",
       "symbol": "func_1507E73C"
     },
     {
@@ -38495,7 +38488,7 @@
           "vram": "0x1507E7E4"
         }
       },
-      "source": "src/game/game_AB760.c",
+      "source": "src/done/game/game_AB760.c",
       "symbol": "func_1507E7E4"
     },
     {
@@ -38513,7 +38506,7 @@
           "vram": "0x1507E908"
         }
       },
-      "source": "src/game/game_AB760.c",
+      "source": "src/done/game/game_AB760.c",
       "symbol": "func_1507E908"
     },
     {
@@ -38531,7 +38524,7 @@
           "vram": "0x1507E968"
         }
       },
-      "source": "src/game/game_AB760.c",
+      "source": "src/done/game/game_AB760.c",
       "symbol": "func_1507E968"
     },
     {
@@ -38549,7 +38542,7 @@
           "vram": "0x1507E9E8"
         }
       },
-      "source": "src/game/game_AB760.c",
+      "source": "src/done/game/game_AB760.c",
       "symbol": "func_1507E9E8"
     },
     {
@@ -38567,7 +38560,7 @@
           "vram": "0x1507E9F8"
         }
       },
-      "source": "src/game/game_AB760.c",
+      "source": "src/done/game/game_AB760.c",
       "symbol": "func_1507E9F8"
     },
     {
@@ -38585,7 +38578,7 @@
           "vram": "0x1507EA44"
         }
       },
-      "source": "src/game/game_AB760.c",
+      "source": "src/done/game/game_AB760.c",
       "symbol": "func_1507EA44"
     },
     {
@@ -38603,7 +38596,7 @@
           "vram": "0x1507EABC"
         }
       },
-      "source": "src/game/game_AB760.c",
+      "source": "src/done/game/game_AB760.c",
       "symbol": "func_1507EABC"
     },
     {
@@ -38621,7 +38614,7 @@
           "vram": "0x1507EB2C"
         }
       },
-      "source": "src/game/game_AB760.c",
+      "source": "src/done/game/game_AB760.c",
       "symbol": "func_1507EB2C"
     },
     {
@@ -38639,7 +38632,7 @@
           "vram": "0x1507EB4C"
         }
       },
-      "source": "src/game/game_AB760.c",
+      "source": "src/done/game/game_AB760.c",
       "symbol": "func_1507EB4C"
     },
     {
@@ -38945,7 +38938,7 @@
           "vram": "0x1519CF70"
         }
       },
-      "source": "src/game/game_1CA420.c",
+      "source": "src/done/game/game_1CA420.c",
       "symbol": "func_1519CF70"
     },
     {
@@ -38963,7 +38956,7 @@
           "vram": "0x1519CFA0"
         }
       },
-      "source": "src/game/game_1CA420.c",
+      "source": "src/done/game/game_1CA420.c",
       "symbol": "func_1519CFA0"
     },
     {
@@ -38981,7 +38974,7 @@
           "vram": "0x1519CFD0"
         }
       },
-      "source": "src/game/game_1CA420.c",
+      "source": "src/done/game/game_1CA420.c",
       "symbol": "func_1519CFD0"
     },
     {
@@ -38999,7 +38992,7 @@
           "vram": "0x1519D000"
         }
       },
-      "source": "src/game/game_1CA420.c",
+      "source": "src/done/game/game_1CA420.c",
       "symbol": "func_1519D000"
     },
     {
@@ -39017,7 +39010,7 @@
           "vram": "0x1519D030"
         }
       },
-      "source": "src/game/game_1CA420.c",
+      "source": "src/done/game/game_1CA420.c",
       "symbol": "func_1519D030"
     },
     {
@@ -39035,26 +39028,25 @@
           "vram": "0x1519D240"
         }
       },
-      "source": "src/game/game_1CA420.c",
+      "source": "src/done/game/game_1CA420.c",
       "symbol": "func_1519D240"
     },
     {
-      "deferred": {
-        "candidate_preserved": true,
-        "current_score": 10755,
-        "reason": "Preserved first typed manual trail-particle candidate at 10755; stack layout and scheduling remain.",
-        "recorded_revision": "working-tree"
-      },
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "current_differences": 0,
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 1440,
-          "state": "raw_asm",
+          "state": "matched",
           "symbol": "func_1519D454",
           "vram": "0x1519D454"
         }
       },
-      "source": "src/game/game_1CA420.c",
+      "source": "src/done/game/game_1CA420.c",
       "symbol": "func_1519D454"
     },
     {
@@ -39072,7 +39064,7 @@
           "vram": "0x1519D9F4"
         }
       },
-      "source": "src/game/game_1CA420.c",
+      "source": "src/done/game/game_1CA420.c",
       "symbol": "func_1519D9F4"
     },
     {
@@ -39090,7 +39082,7 @@
           "vram": "0x1519E1F4"
         }
       },
-      "source": "src/game/game_1CA420.c",
+      "source": "src/done/game/game_1CA420.c",
       "symbol": "func_1519E1F4"
     },
     {
@@ -39108,7 +39100,7 @@
           "vram": "0x1519E304"
         }
       },
-      "source": "src/game/game_1CA420.c",
+      "source": "src/done/game/game_1CA420.c",
       "symbol": "func_1519E304"
     },
     {
@@ -39126,7 +39118,7 @@
           "vram": "0x1519E3BC"
         }
       },
-      "source": "src/game/game_1CA420.c",
+      "source": "src/done/game/game_1CA420.c",
       "symbol": "func_1519E3BC"
     },
     {
@@ -39144,7 +39136,7 @@
           "vram": "0x1519E464"
         }
       },
-      "source": "src/game/game_1CA420.c",
+      "source": "src/done/game/game_1CA420.c",
       "symbol": "func_1519E464"
     },
     {
@@ -39162,7 +39154,7 @@
           "vram": "0x1519E570"
         }
       },
-      "source": "src/game/game_1CA420.c",
+      "source": "src/done/game/game_1CA420.c",
       "symbol": "func_1519E570"
     },
     {
@@ -39180,7 +39172,7 @@
           "vram": "0x1519E61C"
         }
       },
-      "source": "src/game/game_1CA420.c",
+      "source": "src/done/game/game_1CA420.c",
       "symbol": "func_1519E61C"
     },
     {
@@ -39198,7 +39190,7 @@
           "vram": "0x1519E65C"
         }
       },
-      "source": "src/game/game_1CA420.c",
+      "source": "src/done/game/game_1CA420.c",
       "symbol": "func_1519E65C"
     },
     {
@@ -39216,7 +39208,7 @@
           "vram": "0x1519E688"
         }
       },
-      "source": "src/game/game_1CA420.c",
+      "source": "src/done/game/game_1CA420.c",
       "symbol": "func_1519E688"
     },
     {
@@ -39234,7 +39226,7 @@
           "vram": "0x1519E6BC"
         }
       },
-      "source": "src/game/game_1CA420.c",
+      "source": "src/done/game/game_1CA420.c",
       "symbol": "func_1519E6BC"
     },
     {
@@ -39252,7 +39244,7 @@
           "vram": "0x1519E754"
         }
       },
-      "source": "src/game/game_1CA420.c",
+      "source": "src/done/game/game_1CA420.c",
       "symbol": "func_1519E754"
     },
     {
@@ -39270,7 +39262,7 @@
           "vram": "0x1519E818"
         }
       },
-      "source": "src/game/game_1CA420.c",
+      "source": "src/done/game/game_1CA420.c",
       "symbol": "func_1519E818"
     },
     {
@@ -39288,7 +39280,7 @@
           "vram": "0x1519E8CC"
         }
       },
-      "source": "src/game/game_1CA420.c",
+      "source": "src/done/game/game_1CA420.c",
       "symbol": "func_1519E8CC"
     },
     {
@@ -39306,7 +39298,7 @@
           "vram": "0x1519E8F8"
         }
       },
-      "source": "src/game/game_1CA420.c",
+      "source": "src/done/game/game_1CA420.c",
       "symbol": "func_1519E8F8"
     },
     {
@@ -39324,7 +39316,7 @@
           "vram": "0x1519E924"
         }
       },
-      "source": "src/game/game_1CA420.c",
+      "source": "src/done/game/game_1CA420.c",
       "symbol": "func_1519E924"
     },
     {
@@ -39342,7 +39334,7 @@
           "vram": "0x1519E948"
         }
       },
-      "source": "src/game/game_1CA420.c",
+      "source": "src/done/game/game_1CA420.c",
       "symbol": "func_1519E948"
     },
     {
@@ -44006,7 +43998,7 @@
           "vram": "0x15036C70"
         }
       },
-      "source": "src/game/game_64120.c",
+      "source": "src/done/game/game_64120.c",
       "symbol": "func_15036C70"
     },
     {
@@ -44024,7 +44016,7 @@
           "vram": "0x15036CE8"
         }
       },
-      "source": "src/game/game_64120.c",
+      "source": "src/done/game/game_64120.c",
       "symbol": "func_15036CE8"
     },
     {
@@ -44042,7 +44034,7 @@
           "vram": "0x15036F34"
         }
       },
-      "source": "src/game/game_64120.c",
+      "source": "src/done/game/game_64120.c",
       "symbol": "func_15036F34"
     },
     {
@@ -44060,7 +44052,7 @@
           "vram": "0x15037698"
         }
       },
-      "source": "src/game/game_64120.c",
+      "source": "src/done/game/game_64120.c",
       "symbol": "func_15037698"
     },
     {
@@ -44078,7 +44070,7 @@
           "vram": "0x15037880"
         }
       },
-      "source": "src/game/game_64120.c",
+      "source": "src/done/game/game_64120.c",
       "symbol": "func_15037880"
     },
     {
@@ -44096,7 +44088,7 @@
           "vram": "0x150379DC"
         }
       },
-      "source": "src/game/game_64120.c",
+      "source": "src/done/game/game_64120.c",
       "symbol": "func_150379DC"
     },
     {
@@ -44114,7 +44106,7 @@
           "vram": "0x150380C0"
         }
       },
-      "source": "src/game/game_64120.c",
+      "source": "src/done/game/game_64120.c",
       "symbol": "func_150380C0"
     },
     {
@@ -44132,7 +44124,7 @@
           "vram": "0x15038468"
         }
       },
-      "source": "src/game/game_64120.c",
+      "source": "src/done/game/game_64120.c",
       "symbol": "func_15038468"
     },
     {
@@ -44150,7 +44142,7 @@
           "vram": "0x15038620"
         }
       },
-      "source": "src/game/game_64120.c",
+      "source": "src/done/game/game_64120.c",
       "symbol": "func_15038620"
     },
     {
@@ -44168,7 +44160,7 @@
           "vram": "0x15039A54"
         }
       },
-      "source": "src/game/game_64120.c",
+      "source": "src/done/game/game_64120.c",
       "symbol": "func_15039A54"
     },
     {
@@ -44186,7 +44178,7 @@
           "vram": "0x15039A78"
         }
       },
-      "source": "src/game/game_64120.c",
+      "source": "src/done/game/game_64120.c",
       "symbol": "func_15039A78"
     },
     {
@@ -44204,7 +44196,7 @@
           "vram": "0x15039CC8"
         }
       },
-      "source": "src/game/game_64120.c",
+      "source": "src/done/game/game_64120.c",
       "symbol": "func_15039CC8"
     },
     {
@@ -44222,7 +44214,7 @@
           "vram": "0x15039ED0"
         }
       },
-      "source": "src/game/game_64120.c",
+      "source": "src/done/game/game_64120.c",
       "symbol": "func_15039ED0"
     },
     {
@@ -44240,7 +44232,7 @@
           "vram": "0x1503A08C"
         }
       },
-      "source": "src/game/game_64120.c",
+      "source": "src/done/game/game_64120.c",
       "symbol": "func_1503A08C"
     },
     {
@@ -44258,7 +44250,7 @@
           "vram": "0x1503A60C"
         }
       },
-      "source": "src/game/game_64120.c",
+      "source": "src/done/game/game_64120.c",
       "symbol": "func_1503A60C"
     },
     {
@@ -44276,7 +44268,7 @@
           "vram": "0x1503A678"
         }
       },
-      "source": "src/game/game_64120.c",
+      "source": "src/done/game/game_64120.c",
       "symbol": "func_1503A678"
     },
     {
@@ -44294,7 +44286,7 @@
           "vram": "0x1503A7F0"
         }
       },
-      "source": "src/game/game_64120.c",
+      "source": "src/done/game/game_64120.c",
       "symbol": "func_1503A7F0"
     },
     {
@@ -44312,7 +44304,7 @@
           "vram": "0x1503A830"
         }
       },
-      "source": "src/game/game_64120.c",
+      "source": "src/done/game/game_64120.c",
       "symbol": "func_1503A830"
     },
     {
@@ -44330,7 +44322,7 @@
           "vram": "0x1503B708"
         }
       },
-      "source": "src/game/game_64120.c",
+      "source": "src/done/game/game_64120.c",
       "symbol": "func_1503B708"
     },
     {
@@ -50061,7 +50053,7 @@
           "vram": "0x1519EF90"
         }
       },
-      "source": "src/game/game_1CC440.c",
+      "source": "src/done/game/game_1CC440.c",
       "symbol": "func_1519EF90"
     },
     {
@@ -50079,7 +50071,7 @@
           "vram": "0x1519F108"
         }
       },
-      "source": "src/game/game_1CC440.c",
+      "source": "src/done/game/game_1CC440.c",
       "symbol": "func_1519F108"
     },
     {
@@ -50097,7 +50089,7 @@
           "vram": "0x1519F168"
         }
       },
-      "source": "src/game/game_1CC440.c",
+      "source": "src/done/game/game_1CC440.c",
       "symbol": "func_1519F168"
     },
     {
@@ -50115,7 +50107,7 @@
           "vram": "0x1519F1C8"
         }
       },
-      "source": "src/game/game_1CC440.c",
+      "source": "src/done/game/game_1CC440.c",
       "symbol": "func_1519F1C8"
     },
     {
@@ -50133,7 +50125,7 @@
           "vram": "0x1519F3B8"
         }
       },
-      "source": "src/game/game_1CC440.c",
+      "source": "src/done/game/game_1CC440.c",
       "symbol": "func_1519F3B8"
     },
     {
@@ -50151,7 +50143,7 @@
           "vram": "0x1519F400"
         }
       },
-      "source": "src/game/game_1CC440.c",
+      "source": "src/done/game/game_1CC440.c",
       "symbol": "func_1519F400"
     },
     {
@@ -50169,7 +50161,7 @@
           "vram": "0x1519F48C"
         }
       },
-      "source": "src/game/game_1CC440.c",
+      "source": "src/done/game/game_1CC440.c",
       "symbol": "func_1519F48C"
     },
     {
@@ -50187,7 +50179,7 @@
           "vram": "0x1519F4F0"
         }
       },
-      "source": "src/game/game_1CC440.c",
+      "source": "src/done/game/game_1CC440.c",
       "symbol": "func_1519F4F0"
     },
     {
@@ -50205,26 +50197,25 @@
           "vram": "0x1519F7F0"
         }
       },
-      "source": "src/game/game_1CC440.c",
+      "source": "src/done/game/game_1CC440.c",
       "symbol": "func_1519F7F0"
     },
     {
-      "deferred": {
-        "candidate_preserved": true,
-        "current_score": 12778,
-        "reason": "Restored Round-42 candidate from feature/p11-1519fe6c@c594699043 (scored 12778 in its own context). Round-42 group D1 second pass: CURRENT 15510 -> 12778. Offsets written as expressions (no offsetX/offsetZ locals) give the reference frame 0xF0, 0x24 in s2 and the layout above texcoords; points[last] through the point pointer; loop reload via arg0->points. Remaining: register numbering (points t1 vs t4), base/offset operand order in &points[i], changed at 0x93 vs 0x91, width load placement in the",
-        "recorded_revision": "working-tree"
-      },
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "current_differences": 0,
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 2528,
-          "state": "raw_asm",
+          "state": "matched",
           "symbol": "func_1519FE6C",
           "vram": "0x1519FE6C"
         }
       },
-      "source": "src/game/game_1CC440.c",
+      "source": "src/done/game/game_1CC440.c",
       "symbol": "func_1519FE6C"
     },
     {
@@ -50242,7 +50233,7 @@
           "vram": "0x151A084C"
         }
       },
-      "source": "src/game/game_1CC440.c",
+      "source": "src/done/game/game_1CC440.c",
       "symbol": "func_151A084C"
     },
     {
@@ -50260,7 +50251,7 @@
           "vram": "0x151A0928"
         }
       },
-      "source": "src/game/game_1CC440.c",
+      "source": "src/done/game/game_1CC440.c",
       "symbol": "func_151A0928"
     },
     {
@@ -50278,7 +50269,7 @@
           "vram": "0x151A0950"
         }
       },
-      "source": "src/game/game_1CC440.c",
+      "source": "src/done/game/game_1CC440.c",
       "symbol": "func_151A0950"
     },
     {
@@ -50296,7 +50287,7 @@
           "vram": "0x151A09B4"
         }
       },
-      "source": "src/game/game_1CC440.c",
+      "source": "src/done/game/game_1CC440.c",
       "symbol": "func_151A09B4"
     },
     {
@@ -50314,7 +50305,7 @@
           "vram": "0x15094EA0"
         }
       },
-      "source": "src/game/game_C2350.c",
+      "source": "src/done/game/game_C2350.c",
       "symbol": "func_15094EA0"
     },
     {
@@ -50332,7 +50323,7 @@
           "vram": "0x15094F40"
         }
       },
-      "source": "src/game/game_C2350.c",
+      "source": "src/done/game/game_C2350.c",
       "symbol": "func_15094F40"
     },
     {
@@ -50350,7 +50341,7 @@
           "vram": "0x15094F70"
         }
       },
-      "source": "src/game/game_C2350.c",
+      "source": "src/done/game/game_C2350.c",
       "symbol": "func_15094F70"
     },
     {
@@ -50368,7 +50359,7 @@
           "vram": "0x15094FE8"
         }
       },
-      "source": "src/game/game_C2350.c",
+      "source": "src/done/game/game_C2350.c",
       "symbol": "func_15094FE8"
     },
     {
@@ -50386,7 +50377,7 @@
           "vram": "0x15095060"
         }
       },
-      "source": "src/game/game_C2350.c",
+      "source": "src/done/game/game_C2350.c",
       "symbol": "func_15095060"
     },
     {
@@ -50404,7 +50395,7 @@
           "vram": "0x150950D4"
         }
       },
-      "source": "src/game/game_C2350.c",
+      "source": "src/done/game/game_C2350.c",
       "symbol": "func_150950D4"
     },
     {
@@ -50422,7 +50413,7 @@
           "vram": "0x1509563C"
         }
       },
-      "source": "src/game/game_C2350.c",
+      "source": "src/done/game/game_C2350.c",
       "symbol": "func_1509563C"
     },
     {
@@ -50440,7 +50431,7 @@
           "vram": "0x15095760"
         }
       },
-      "source": "src/game/game_C2350.c",
+      "source": "src/done/game/game_C2350.c",
       "symbol": "func_15095760"
     },
     {
@@ -50458,7 +50449,7 @@
           "vram": "0x150958B0"
         }
       },
-      "source": "src/game/game_C2350.c",
+      "source": "src/done/game/game_C2350.c",
       "symbol": "func_150958B0"
     },
     {
@@ -50476,7 +50467,7 @@
           "vram": "0x15095A48"
         }
       },
-      "source": "src/game/game_C2350.c",
+      "source": "src/done/game/game_C2350.c",
       "symbol": "func_15095A48"
     },
     {
@@ -50494,7 +50485,7 @@
           "vram": "0x15095A90"
         }
       },
-      "source": "src/game/game_C2350.c",
+      "source": "src/done/game/game_C2350.c",
       "symbol": "func_15095A90"
     },
     {
@@ -50512,7 +50503,7 @@
           "vram": "0x15095B08"
         }
       },
-      "source": "src/game/game_C2350.c",
+      "source": "src/done/game/game_C2350.c",
       "symbol": "func_15095B08"
     },
     {
@@ -50530,7 +50521,7 @@
           "vram": "0x15095D0C"
         }
       },
-      "source": "src/game/game_C2350.c",
+      "source": "src/done/game/game_C2350.c",
       "symbol": "func_15095D0C"
     },
     {
@@ -50548,7 +50539,7 @@
           "vram": "0x15095D34"
         }
       },
-      "source": "src/game/game_C2350.c",
+      "source": "src/done/game/game_C2350.c",
       "symbol": "func_15095D34"
     },
     {
@@ -50566,7 +50557,7 @@
           "vram": "0x1509629C"
         }
       },
-      "source": "src/game/game_C2350.c",
+      "source": "src/done/game/game_C2350.c",
       "symbol": "func_1509629C"
     },
     {
@@ -50584,7 +50575,7 @@
           "vram": "0x15096934"
         }
       },
-      "source": "src/game/game_C2350.c",
+      "source": "src/done/game/game_C2350.c",
       "symbol": "func_15096934"
     },
     {
@@ -51466,7 +51457,7 @@
           "vram": "0x15184150"
         }
       },
-      "source": "src/game/game_1B1600.c",
+      "source": "src/done/game/game_1B1600.c",
       "symbol": "func_15184150"
     },
     {
@@ -51484,7 +51475,7 @@
           "vram": "0x15184368"
         }
       },
-      "source": "src/game/game_1B1600.c",
+      "source": "src/done/game/game_1B1600.c",
       "symbol": "func_15184368"
     },
     {
@@ -51502,7 +51493,7 @@
           "vram": "0x15184DF0"
         }
       },
-      "source": "src/game/game_1B1600.c",
+      "source": "src/done/game/game_1B1600.c",
       "symbol": "func_15184DF0"
     },
     {
@@ -51520,7 +51511,7 @@
           "vram": "0x15184FA4"
         }
       },
-      "source": "src/game/game_1B1600.c",
+      "source": "src/done/game/game_1B1600.c",
       "symbol": "func_15184FA4"
     },
     {
@@ -51538,7 +51529,7 @@
           "vram": "0x15185454"
         }
       },
-      "source": "src/game/game_1B1600.c",
+      "source": "src/done/game/game_1B1600.c",
       "symbol": "func_15185454"
     },
     {
@@ -51556,7 +51547,7 @@
           "vram": "0x15185554"
         }
       },
-      "source": "src/game/game_1B1600.c",
+      "source": "src/done/game/game_1B1600.c",
       "symbol": "func_15185554"
     },
     {
@@ -51574,7 +51565,7 @@
           "vram": "0x1518557C"
         }
       },
-      "source": "src/game/game_1B1600.c",
+      "source": "src/done/game/game_1B1600.c",
       "symbol": "func_1518557C"
     },
     {
@@ -51592,7 +51583,7 @@
           "vram": "0x1518567C"
         }
       },
-      "source": "src/game/game_1B1600.c",
+      "source": "src/done/game/game_1B1600.c",
       "symbol": "func_1518567C"
     },
     {
@@ -51610,7 +51601,7 @@
           "vram": "0x151856A8"
         }
       },
-      "source": "src/game/game_1B1600.c",
+      "source": "src/done/game/game_1B1600.c",
       "symbol": "func_151856A8"
     },
     {
@@ -51628,7 +51619,7 @@
           "vram": "0x151857B0"
         }
       },
-      "source": "src/game/game_1B1600.c",
+      "source": "src/done/game/game_1B1600.c",
       "symbol": "func_151857B0"
     },
     {
@@ -51646,7 +51637,7 @@
           "vram": "0x151857DC"
         }
       },
-      "source": "src/game/game_1B1600.c",
+      "source": "src/done/game/game_1B1600.c",
       "symbol": "func_151857DC"
     },
     {
@@ -51664,7 +51655,7 @@
           "vram": "0x151858D4"
         }
       },
-      "source": "src/game/game_1B1600.c",
+      "source": "src/done/game/game_1B1600.c",
       "symbol": "func_151858D4"
     },
     {
@@ -51682,7 +51673,7 @@
           "vram": "0x151858FC"
         }
       },
-      "source": "src/game/game_1B1600.c",
+      "source": "src/done/game/game_1B1600.c",
       "symbol": "func_151858FC"
     },
     {
@@ -51700,7 +51691,7 @@
           "vram": "0x151859FC"
         }
       },
-      "source": "src/game/game_1B1600.c",
+      "source": "src/done/game/game_1B1600.c",
       "symbol": "func_151859FC"
     },
     {
@@ -51718,7 +51709,7 @@
           "vram": "0x15185A28"
         }
       },
-      "source": "src/game/game_1B1600.c",
+      "source": "src/done/game/game_1B1600.c",
       "symbol": "func_15185A28"
     },
     {
@@ -51736,7 +51727,7 @@
           "vram": "0x15185B28"
         }
       },
-      "source": "src/game/game_1B1600.c",
+      "source": "src/done/game/game_1B1600.c",
       "symbol": "func_15185B28"
     },
     {
@@ -51754,7 +51745,7 @@
           "vram": "0x15185B54"
         }
       },
-      "source": "src/game/game_1B1600.c",
+      "source": "src/done/game/game_1B1600.c",
       "symbol": "func_15185B54"
     },
     {
@@ -51772,7 +51763,7 @@
           "vram": "0x15185C44"
         }
       },
-      "source": "src/game/game_1B1600.c",
+      "source": "src/done/game/game_1B1600.c",
       "symbol": "func_15185C44"
     },
     {
@@ -51790,7 +51781,7 @@
           "vram": "0x15185C6C"
         }
       },
-      "source": "src/game/game_1B1600.c",
+      "source": "src/done/game/game_1B1600.c",
       "symbol": "func_15185C6C"
     },
     {
@@ -51808,7 +51799,7 @@
           "vram": "0x15185D5C"
         }
       },
-      "source": "src/game/game_1B1600.c",
+      "source": "src/done/game/game_1B1600.c",
       "symbol": "func_15185D5C"
     },
     {
@@ -51826,7 +51817,7 @@
           "vram": "0x15185D84"
         }
       },
-      "source": "src/game/game_1B1600.c",
+      "source": "src/done/game/game_1B1600.c",
       "symbol": "func_15185D84"
     },
     {
@@ -51844,7 +51835,7 @@
           "vram": "0x15185DAC"
         }
       },
-      "source": "src/game/game_1B1600.c",
+      "source": "src/done/game/game_1B1600.c",
       "symbol": "func_15185DAC"
     },
     {
@@ -51862,7 +51853,7 @@
           "vram": "0x15185DD4"
         }
       },
-      "source": "src/game/game_1B1600.c",
+      "source": "src/done/game/game_1B1600.c",
       "symbol": "func_15185DD4"
     },
     {
@@ -51880,7 +51871,7 @@
           "vram": "0x15185F24"
         }
       },
-      "source": "src/game/game_1B1600.c",
+      "source": "src/done/game/game_1B1600.c",
       "symbol": "func_15185F24"
     },
     {
@@ -51898,7 +51889,7 @@
           "vram": "0x1518652C"
         }
       },
-      "source": "src/game/game_1B1600.c",
+      "source": "src/done/game/game_1B1600.c",
       "symbol": "func_1518652C"
     },
     {
@@ -51916,7 +51907,7 @@
           "vram": "0x15186794"
         }
       },
-      "source": "src/game/game_1B1600.c",
+      "source": "src/done/game/game_1B1600.c",
       "symbol": "func_15186794"
     },
     {
@@ -51934,7 +51925,7 @@
           "vram": "0x151872B0"
         }
       },
-      "source": "src/game/game_1B1600.c",
+      "source": "src/done/game/game_1B1600.c",
       "symbol": "func_151872B0"
     },
     {
@@ -51952,7 +51943,7 @@
           "vram": "0x151873E4"
         }
       },
-      "source": "src/game/game_1B1600.c",
+      "source": "src/done/game/game_1B1600.c",
       "symbol": "func_151873E4"
     },
     {
@@ -54904,25 +54895,25 @@
           "vram": "0x151732E0"
         }
       },
-      "source": "src/game/game_1A0790.c",
+      "source": "src/done/game/game_1A0790.c",
       "symbol": "func_151732E0"
     },
     {
-      "deferred": {
-        "candidate_preserved": true,
-        "reason": "PR 231 review: if (1) early-return form is an artificial scheduling construct. Natural return arg0 scores 60 under -O2 -g3 (jr delay slot unfilled); it is exact only without -g3, which breaks the unit's other members, so a separate object boundary or flag directive needs maintainer review",
-        "recorded_revision": "working-tree"
-      },
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "current_differences": 0,
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 12,
-          "state": "raw_asm",
+          "state": "matched",
           "symbol": "func_151733D8",
           "vram": "0x151733D8"
         }
       },
-      "source": "src/game/game_1A0790.c",
+      "source": "src/done/game/game_1A0790.c",
       "symbol": "func_151733D8"
     },
     {
@@ -54940,7 +54931,7 @@
           "vram": "0x151733E4"
         }
       },
-      "source": "src/game/game_1A0790.c",
+      "source": "src/done/game/game_1A0790.c",
       "symbol": "func_151733E4"
     },
     {
@@ -54958,7 +54949,7 @@
           "vram": "0x151738C4"
         }
       },
-      "source": "src/game/game_1A0790.c",
+      "source": "src/done/game/game_1A0790.c",
       "symbol": "func_151738C4"
     },
     {
@@ -54976,7 +54967,7 @@
           "vram": "0x15173994"
         }
       },
-      "source": "src/game/game_1A0790.c",
+      "source": "src/done/game/game_1A0790.c",
       "symbol": "func_15173994"
     },
     {
@@ -59278,26 +59269,25 @@
           "vram": "0x150E1AB0"
         }
       },
-      "source": "src/game/game_10EF60.c",
+      "source": "src/done/game/game_10EF60.c",
       "symbol": "func_150E1AB0"
     },
     {
-      "deferred": {
-        "candidate_preserved": true,
-        "current_score": 7549,
-        "reason": "Restored Round-42 candidate from feature/p12-150e1d14@03243a64a2 (scored 7107 in its own context). p12 AA5: 10063 -> 7207 with integer zero literals: effect->speed != 0 at all three tests (8597; one site alone gives the same, two give 10063 - the count of 0.0f literals shifts float temp numbering), effect->dx/dy/dz = 0 (7422), the func_150E1AB0 alpha argument 0 (7207). No gain: 0 == / 1 == / 0 != operand orders, hitAlpha = 1, func_150AC9C0 last arg 0, dirY/dirZ 0 +, reversed float compares; dir",
-        "recorded_revision": "working-tree"
-      },
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "current_differences": 0,
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 3016,
-          "state": "raw_asm",
+          "state": "matched",
           "symbol": "func_150E1D14",
           "vram": "0x150E1D14"
         }
       },
-      "source": "src/game/game_10EF60.c",
+      "source": "src/done/game/game_10EF60.c",
       "symbol": "func_150E1D14"
     },
     {
@@ -59315,7 +59305,7 @@
           "vram": "0x150E28DC"
         }
       },
-      "source": "src/game/game_10EF60.c",
+      "source": "src/done/game/game_10EF60.c",
       "symbol": "func_150E28DC"
     },
     {
@@ -59333,7 +59323,7 @@
           "vram": "0x150E2DA4"
         }
       },
-      "source": "src/game/game_10EF60.c",
+      "source": "src/done/game/game_10EF60.c",
       "symbol": "func_150E2DA4"
     },
     {
@@ -59351,7 +59341,7 @@
           "vram": "0x150E2DB4"
         }
       },
-      "source": "src/game/game_10EF60.c",
+      "source": "src/done/game/game_10EF60.c",
       "symbol": "func_150E2DB4"
     },
     {
@@ -59369,7 +59359,7 @@
           "vram": "0x150E2EA4"
         }
       },
-      "source": "src/game/game_10EF60.c",
+      "source": "src/done/game/game_10EF60.c",
       "symbol": "func_150E2EA4"
     },
     {
@@ -59387,7 +59377,7 @@
           "vram": "0x150E2F90"
         }
       },
-      "source": "src/game/game_10EF60.c",
+      "source": "src/done/game/game_10EF60.c",
       "symbol": "func_150E2F90"
     },
     {
@@ -59405,7 +59395,7 @@
           "vram": "0x150E2FC0"
         }
       },
-      "source": "src/game/game_10EF60.c",
+      "source": "src/done/game/game_10EF60.c",
       "symbol": "func_150E2FC0"
     },
     {
@@ -65485,7 +65475,7 @@
           "vram": "0x15097910"
         }
       },
-      "source": "src/game/game_C4DC0.c",
+      "source": "src/done/game/game_C4DC0.c",
       "symbol": "func_15097910"
     },
     {
@@ -65503,7 +65493,7 @@
           "vram": "0x150979CC"
         }
       },
-      "source": "src/game/game_C4DC0.c",
+      "source": "src/done/game/game_C4DC0.c",
       "symbol": "func_150979CC"
     },
     {
@@ -65521,7 +65511,7 @@
           "vram": "0x15097A8C"
         }
       },
-      "source": "src/game/game_C4DC0.c",
+      "source": "src/done/game/game_C4DC0.c",
       "symbol": "func_15097A8C"
     },
     {
@@ -65539,7 +65529,7 @@
           "vram": "0x15099C14"
         }
       },
-      "source": "src/game/game_C4DC0.c",
+      "source": "src/done/game/game_C4DC0.c",
       "symbol": "func_15099C14"
     },
     {
@@ -75841,7 +75831,7 @@
           "vram": "0x151A2960"
         }
       },
-      "source": "src/game/game_1CE2F0.c",
+      "source": "src/done/game/game_1CE2F0.c",
       "symbol": "func_151A2960"
     },
     {
@@ -75859,7 +75849,7 @@
           "vram": "0x151A2A14"
         }
       },
-      "source": "src/game/game_1CE2F0.c",
+      "source": "src/done/game/game_1CE2F0.c",
       "symbol": "func_151A2A14"
     },
     {
@@ -75877,7 +75867,7 @@
           "vram": "0x151A2AD4"
         }
       },
-      "source": "src/game/game_1CE2F0.c",
+      "source": "src/done/game/game_1CE2F0.c",
       "symbol": "func_151A2AD4"
     },
     {
@@ -75895,7 +75885,7 @@
           "vram": "0x151A2B84"
         }
       },
-      "source": "src/game/game_1CE2F0.c",
+      "source": "src/done/game/game_1CE2F0.c",
       "symbol": "func_151A2B84"
     },
     {
@@ -75913,7 +75903,7 @@
           "vram": "0x151A2BD0"
         }
       },
-      "source": "src/game/game_1CE2F0.c",
+      "source": "src/done/game/game_1CE2F0.c",
       "symbol": "func_151A2BD0"
     },
     {
@@ -75931,7 +75921,7 @@
           "vram": "0x151A2C24"
         }
       },
-      "source": "src/game/game_1CE2F0.c",
+      "source": "src/done/game/game_1CE2F0.c",
       "symbol": "func_151A2C24"
     },
     {
@@ -75949,7 +75939,7 @@
           "vram": "0x151A2F0C"
         }
       },
-      "source": "src/game/game_1CE2F0.c",
+      "source": "src/done/game/game_1CE2F0.c",
       "symbol": "func_151A2F0C"
     },
     {
@@ -76184,7 +76174,7 @@
           "vram": "0x151A0E40"
         }
       },
-      "source": "src/game/game_1CE2F0.c",
+      "source": "src/done/game/game_1CE2F0.c",
       "symbol": "func_151A0E40"
     },
     {
@@ -76202,26 +76192,25 @@
           "vram": "0x151A0F28"
         }
       },
-      "source": "src/game/game_1CE2F0.c",
+      "source": "src/done/game/game_1CE2F0.c",
       "symbol": "func_151A0F28"
     },
     {
-      "deferred": {
-        "candidate_preserved": true,
-        "current_score": 6476,
-        "reason": "CURRENT (6476) with exact 0x78 frame; raw direct jal passes 28 arguments but active func_151A11CC definition has a four-argument prototype, and target-only cast emits jalr; resolving requires non-target declaration/definition change",
-        "recorded_revision": "working-tree"
-      },
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "current_differences": 0,
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 444,
-          "state": "raw_asm",
+          "state": "matched",
           "symbol": "func_151A1010",
           "vram": "0x151A1010"
         }
       },
-      "source": "src/game/game_1CE2F0.c",
+      "source": "src/done/game/game_1CE2F0.c",
       "symbol": "func_151A1010"
     },
     {
@@ -76239,7 +76228,7 @@
           "vram": "0x151A11CC"
         }
       },
-      "source": "src/game/game_1CE2F0.c",
+      "source": "src/done/game/game_1CE2F0.c",
       "symbol": "func_151A11CC"
     },
     {
@@ -76257,7 +76246,7 @@
           "vram": "0x151A11E4"
         }
       },
-      "source": "src/game/game_1CE2F0.c",
+      "source": "src/done/game/game_1CE2F0.c",
       "symbol": "func_151A11E4"
     },
     {
@@ -76275,7 +76264,7 @@
           "vram": "0x151A175C"
         }
       },
-      "source": "src/game/game_1CE2F0.c",
+      "source": "src/done/game/game_1CE2F0.c",
       "symbol": "func_151A175C"
     },
     {
@@ -76293,7 +76282,7 @@
           "vram": "0x151A18DC"
         }
       },
-      "source": "src/game/game_1CE2F0.c",
+      "source": "src/done/game/game_1CE2F0.c",
       "symbol": "func_151A18DC"
     },
     {
@@ -76311,7 +76300,7 @@
           "vram": "0x151A1998"
         }
       },
-      "source": "src/game/game_1CE2F0.c",
+      "source": "src/done/game/game_1CE2F0.c",
       "symbol": "func_151A1998"
     },
     {
@@ -76329,7 +76318,7 @@
           "vram": "0x151A1E34"
         }
       },
-      "source": "src/game/game_1CE2F0.c",
+      "source": "src/done/game/game_1CE2F0.c",
       "symbol": "func_151A1E34"
     },
     {
@@ -76347,7 +76336,7 @@
           "vram": "0x151A1EE8"
         }
       },
-      "source": "src/game/game_1CE2F0.c",
+      "source": "src/done/game/game_1CE2F0.c",
       "symbol": "func_151A1EE8"
     },
     {
@@ -76365,7 +76354,7 @@
           "vram": "0x151A1FB4"
         }
       },
-      "source": "src/game/game_1CE2F0.c",
+      "source": "src/done/game/game_1CE2F0.c",
       "symbol": "func_151A1FB4"
     },
     {
@@ -76383,7 +76372,7 @@
           "vram": "0x151A24A8"
         }
       },
-      "source": "src/game/game_1CE2F0.c",
+      "source": "src/done/game/game_1CE2F0.c",
       "symbol": "func_151A24A8"
     },
     {
@@ -76401,7 +76390,7 @@
           "vram": "0x151A25E0"
         }
       },
-      "source": "src/game/game_1CE2F0.c",
+      "source": "src/done/game/game_1CE2F0.c",
       "symbol": "func_151A25E0"
     },
     {
@@ -76419,7 +76408,7 @@
           "vram": "0x151A26EC"
         }
       },
-      "source": "src/game/game_1CE2F0.c",
+      "source": "src/done/game/game_1CE2F0.c",
       "symbol": "func_151A26EC"
     },
     {
@@ -79713,7 +79702,7 @@
           "vram": "0x150D7630"
         }
       },
-      "source": "src/game/game_104AE0.c",
+      "source": "src/done/game/game_104AE0.c",
       "symbol": "func_150D7630"
     },
     {
@@ -79731,7 +79720,7 @@
           "vram": "0x150D765C"
         }
       },
-      "source": "src/game/game_104AE0.c",
+      "source": "src/done/game/game_104AE0.c",
       "symbol": "func_150D765C"
     },
     {
@@ -79749,26 +79738,25 @@
           "vram": "0x150D7790"
         }
       },
-      "source": "src/game/game_104AE0.c",
+      "source": "src/done/game/game_104AE0.c",
       "symbol": "func_150D7790"
     },
     {
-      "deferred": {
-        "candidate_preserved": true,
-        "current_score": 4070,
-        "reason": "Restored Round-42 candidate from feature/p12-150d7928@3dc827b25e (scored 4070 in its own context). p12 CC5: 4215 -> 4070. Sign test `actor->unk_C4 < 0` (int zero) with the target unk_20 test back to `== 0.0f` (the two int-zero sites cancel: together 4255). Worse: other->unk_20 < 0 (6025 alone, pairs 5285-7385), all four sign/equality sites 6525.",
-        "recorded_revision": "working-tree"
-      },
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "current_differences": 0,
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 2440,
-          "state": "raw_asm",
+          "state": "matched",
           "symbol": "func_150D7928",
           "vram": "0x150D7928"
         }
       },
-      "source": "src/game/game_104AE0.c",
+      "source": "src/done/game/game_104AE0.c",
       "symbol": "func_150D7928"
     },
     {
@@ -80997,17 +80985,16 @@
       "symbol": "func_1510D374"
     },
     {
-      "deferred": {
-        "candidate_preserved": true,
-        "current_score": 3874,
-        "reason": "Natural cleanup state4089; separate exclusive stop bound3874; explicit guard snapshot is code-neutral. Saved constant/bound allocation, global reload scheduling and frame remain different. Retain smaller valid source; no invented storage.",
-        "recorded_revision": "working-tree"
-      },
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "current_differences": 0,
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 516,
-          "state": "raw_asm",
+          "state": "matched",
           "symbol": "func_1510D404",
           "vram": "0x1510D404"
         }
@@ -88807,26 +88794,25 @@
           "vram": "0x1511FC60"
         }
       },
-      "source": "src/game/game_14D110.c",
+      "source": "src/done/game/game_14D110.c",
       "symbol": "func_1511FC60"
     },
     {
-      "deferred": {
-        "candidate_preserved": true,
-        "current_score": 19616,
-        "reason": "Restored Round-42 candidate from feature/p12-15120158@22340f1b85 (scored 19616 in its own context). p9 Q5 first draft + second pass: 22204 -> 19616. Camera follow update; Game14D110Camera/State/Target/Player padding split for the used fields (+Game14D110Model, Game14D110Pad); reference-ordered homes (turn, floor, distance, kind, aim, state, reach, outside, cosine, lift, offset, rate, limit, delta, mask, sideZ, pitch, sideX, radius; frame 0xB0); reach/lift stored, cosine computed before the 374 s",
-        "recorded_revision": "working-tree"
-      },
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "current_differences": 0,
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 4920,
-          "state": "raw_asm",
+          "state": "matched",
           "symbol": "func_15120158",
           "vram": "0x15120158"
         }
       },
-      "source": "src/game/game_14D110.c",
+      "source": "src/done/game/game_14D110.c",
       "symbol": "func_15120158"
     },
     {
@@ -88844,7 +88830,7 @@
           "vram": "0x15121490"
         }
       },
-      "source": "src/game/game_14D110.c",
+      "source": "src/done/game/game_14D110.c",
       "symbol": "func_15121490"
     },
     {
@@ -88862,7 +88848,7 @@
           "vram": "0x151216F8"
         }
       },
-      "source": "src/game/game_14D110.c",
+      "source": "src/done/game/game_14D110.c",
       "symbol": "func_151216F8"
     },
     {
@@ -88880,7 +88866,7 @@
           "vram": "0x151218C4"
         }
       },
-      "source": "src/game/game_14D110.c",
+      "source": "src/done/game/game_14D110.c",
       "symbol": "func_151218C4"
     },
     {
@@ -90442,26 +90428,25 @@
           "vram": "0x1516AA70"
         }
       },
-      "source": "src/game/game_197F20.c",
+      "source": "src/done/game/game_197F20.c",
       "symbol": "func_1516AA70"
     },
     {
-      "deferred": {
-        "candidate_preserved": true,
-        "current_score": 11297,
-        "reason": "Restored Round-42 candidate from feature/p10-1516b6bc@8e13e9abdd (scored 15677 in its own context). R4: CURRENT 15677; frame 0x88 of 0x98 with real locals (x/y, fullB/fullC); 5 more register-only words needed; address colour order open. See build/us/manual-attempts/func_1516B6BC/NOTES.md",
-        "recorded_revision": "working-tree"
-      },
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "current_differences": 0,
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 4540,
-          "state": "raw_asm",
+          "state": "matched",
           "symbol": "func_1516B6BC",
           "vram": "0x1516B6BC"
         }
       },
-      "source": "src/game/game_197F20.c",
+      "source": "src/done/game/game_197F20.c",
       "symbol": "func_1516B6BC"
     },
     {
@@ -90479,7 +90464,7 @@
           "vram": "0x1516C878"
         }
       },
-      "source": "src/game/game_197F20.c",
+      "source": "src/done/game/game_197F20.c",
       "symbol": "func_1516C878"
     },
     {
@@ -90497,7 +90482,7 @@
           "vram": "0x1516C934"
         }
       },
-      "source": "src/game/game_197F20.c",
+      "source": "src/done/game/game_197F20.c",
       "symbol": "func_1516C934"
     },
     {
@@ -90515,7 +90500,7 @@
           "vram": "0x1516CC58"
         }
       },
-      "source": "src/game/game_197F20.c",
+      "source": "src/done/game/game_197F20.c",
       "symbol": "func_1516CC58"
     },
     {
@@ -90533,7 +90518,7 @@
           "vram": "0x1516D0CC"
         }
       },
-      "source": "src/game/game_197F20.c",
+      "source": "src/done/game/game_197F20.c",
       "symbol": "func_1516D0CC"
     },
     {
@@ -90551,7 +90536,7 @@
           "vram": "0x1516D2D8"
         }
       },
-      "source": "src/game/game_197F20.c",
+      "source": "src/done/game/game_197F20.c",
       "symbol": "func_1516D2D8"
     },
     {
@@ -90569,7 +90554,7 @@
           "vram": "0x1516D2E0"
         }
       },
-      "source": "src/game/game_197F20.c",
+      "source": "src/done/game/game_197F20.c",
       "symbol": "func_1516D2E0"
     },
     {
@@ -90587,7 +90572,7 @@
           "vram": "0x1516D328"
         }
       },
-      "source": "src/game/game_197F20.c",
+      "source": "src/done/game/game_197F20.c",
       "symbol": "func_1516D328"
     },
     {
@@ -90605,7 +90590,7 @@
           "vram": "0x1516D378"
         }
       },
-      "source": "src/game/game_197F20.c",
+      "source": "src/done/game/game_197F20.c",
       "symbol": "func_1516D378"
     },
     {
@@ -90623,7 +90608,7 @@
           "vram": "0x1516D3C4"
         }
       },
-      "source": "src/game/game_197F20.c",
+      "source": "src/done/game/game_197F20.c",
       "symbol": "func_1516D3C4"
     },
     {
@@ -90641,7 +90626,7 @@
           "vram": "0x15086BD0"
         }
       },
-      "source": "src/game/game_B4080.c",
+      "source": "src/done/game/game_B4080.c",
       "symbol": "func_15086BD0"
     },
     {
@@ -90659,7 +90644,7 @@
           "vram": "0x15086C68"
         }
       },
-      "source": "src/game/game_B4080.c",
+      "source": "src/done/game/game_B4080.c",
       "symbol": "func_15086C68"
     },
     {
@@ -90677,7 +90662,7 @@
           "vram": "0x15086C70"
         }
       },
-      "source": "src/game/game_B4080.c",
+      "source": "src/done/game/game_B4080.c",
       "symbol": "func_15086C70"
     },
     {
@@ -90695,7 +90680,7 @@
           "vram": "0x15086CBC"
         }
       },
-      "source": "src/game/game_B4080.c",
+      "source": "src/done/game/game_B4080.c",
       "symbol": "func_15086CBC"
     },
     {
@@ -90713,7 +90698,7 @@
           "vram": "0x15086D48"
         }
       },
-      "source": "src/game/game_B4080.c",
+      "source": "src/done/game/game_B4080.c",
       "symbol": "func_15086D48"
     },
     {
@@ -90731,7 +90716,7 @@
           "vram": "0x15086D94"
         }
       },
-      "source": "src/game/game_B4080.c",
+      "source": "src/done/game/game_B4080.c",
       "symbol": "func_15086D94"
     },
     {
@@ -90749,26 +90734,25 @@
           "vram": "0x150870D0"
         }
       },
-      "source": "src/game/game_B4080.c",
+      "source": "src/done/game/game_B4080.c",
       "symbol": "func_150870D0"
     },
     {
-      "deferred": {
-        "candidate_preserved": true,
-        "current_score": 15970,
-        "reason": "Restored Round-42 candidate from feature/p5-15087350@5a1f03b69e (scored 15970 in its own context). p5 first candidate (15970): named homes match the reference (96 words); left: index*0x84 is a named home in the reference (sp68), float register choices, own rodata literals (0.06f, -0.06f, 10000.0f, pi/180 double, 30000.0f, 10000.0f) need the B4080 rodata ranges",
-        "recorded_revision": "working-tree"
-      },
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "current_differences": 0,
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 2416,
-          "state": "raw_asm",
+          "state": "matched",
           "symbol": "func_15087350",
           "vram": "0x15087350"
         }
       },
-      "source": "src/game/game_B4080.c",
+      "source": "src/done/game/game_B4080.c",
       "symbol": "func_15087350"
     },
     {
@@ -90786,7 +90770,7 @@
           "vram": "0x15087CC0"
         }
       },
-      "source": "src/game/game_B4080.c",
+      "source": "src/done/game/game_B4080.c",
       "symbol": "func_15087CC0"
     },
     {
@@ -90804,7 +90788,7 @@
           "vram": "0x15087DCC"
         }
       },
-      "source": "src/game/game_B4080.c",
+      "source": "src/done/game/game_B4080.c",
       "symbol": "func_15087DCC"
     },
     {
@@ -90822,7 +90806,7 @@
           "vram": "0x15087E54"
         }
       },
-      "source": "src/game/game_B4080.c",
+      "source": "src/done/game/game_B4080.c",
       "symbol": "func_15087E54"
     },
     {
@@ -90840,7 +90824,7 @@
           "vram": "0x15087EF0"
         }
       },
-      "source": "src/game/game_B4080.c",
+      "source": "src/done/game/game_B4080.c",
       "symbol": "func_15087EF0"
     },
     {
@@ -90858,7 +90842,7 @@
           "vram": "0x15087FC4"
         }
       },
-      "source": "src/game/game_B4080.c",
+      "source": "src/done/game/game_B4080.c",
       "symbol": "func_15087FC4"
     },
     {
@@ -90876,7 +90860,7 @@
           "vram": "0x15087FEC"
         }
       },
-      "source": "src/game/game_B4080.c",
+      "source": "src/done/game/game_B4080.c",
       "symbol": "func_15087FEC"
     },
     {
@@ -90894,7 +90878,7 @@
           "vram": "0x1508802C"
         }
       },
-      "source": "src/game/game_B4080.c",
+      "source": "src/done/game/game_B4080.c",
       "symbol": "func_1508802C"
     },
     {
@@ -90912,7 +90896,7 @@
           "vram": "0x150880F8"
         }
       },
-      "source": "src/game/game_B4080.c",
+      "source": "src/done/game/game_B4080.c",
       "symbol": "func_150880F8"
     },
     {
@@ -90930,7 +90914,7 @@
           "vram": "0x150881CC"
         }
       },
-      "source": "src/game/game_B4080.c",
+      "source": "src/done/game/game_B4080.c",
       "symbol": "func_150881CC"
     },
     {
@@ -90948,7 +90932,7 @@
           "vram": "0x15088218"
         }
       },
-      "source": "src/game/game_B4080.c",
+      "source": "src/done/game/game_B4080.c",
       "symbol": "func_15088218"
     },
     {
@@ -90966,7 +90950,7 @@
           "vram": "0x15088270"
         }
       },
-      "source": "src/game/game_B4080.c",
+      "source": "src/done/game/game_B4080.c",
       "symbol": "func_15088270"
     },
     {
@@ -90984,7 +90968,7 @@
           "vram": "0x150882B0"
         }
       },
-      "source": "src/game/game_B4080.c",
+      "source": "src/done/game/game_B4080.c",
       "symbol": "func_150882B0"
     },
     {
@@ -91002,7 +90986,7 @@
           "vram": "0x150882E4"
         }
       },
-      "source": "src/game/game_B4080.c",
+      "source": "src/done/game/game_B4080.c",
       "symbol": "func_150882E4"
     },
     {
@@ -91020,7 +91004,7 @@
           "vram": "0x150883B0"
         }
       },
-      "source": "src/game/game_B4080.c",
+      "source": "src/done/game/game_B4080.c",
       "symbol": "func_150883B0"
     },
     {
@@ -91038,7 +91022,7 @@
           "vram": "0x1508855C"
         }
       },
-      "source": "src/game/game_B4080.c",
+      "source": "src/done/game/game_B4080.c",
       "symbol": "func_1508855C"
     },
     {
@@ -91056,7 +91040,7 @@
           "vram": "0x150885EC"
         }
       },
-      "source": "src/game/game_B4080.c",
+      "source": "src/done/game/game_B4080.c",
       "symbol": "func_150885EC"
     },
     {
@@ -91074,7 +91058,7 @@
           "vram": "0x1508868C"
         }
       },
-      "source": "src/game/game_B4080.c",
+      "source": "src/done/game/game_B4080.c",
       "symbol": "func_1508868C"
     },
     {
@@ -91092,7 +91076,7 @@
           "vram": "0x15088780"
         }
       },
-      "source": "src/game/game_B4080.c",
+      "source": "src/done/game/game_B4080.c",
       "symbol": "func_15088780"
     },
     {
@@ -91110,7 +91094,7 @@
           "vram": "0x150887F8"
         }
       },
-      "source": "src/game/game_B4080.c",
+      "source": "src/done/game/game_B4080.c",
       "symbol": "func_150887F8"
     },
     {
@@ -91128,7 +91112,7 @@
           "vram": "0x15088824"
         }
       },
-      "source": "src/game/game_B4080.c",
+      "source": "src/done/game/game_B4080.c",
       "symbol": "func_15088824"
     },
     {
@@ -91146,7 +91130,7 @@
           "vram": "0x150888A8"
         }
       },
-      "source": "src/game/game_B4080.c",
+      "source": "src/done/game/game_B4080.c",
       "symbol": "func_150888A8"
     },
     {
@@ -91164,7 +91148,7 @@
           "vram": "0x15088A08"
         }
       },
-      "source": "src/game/game_B4080.c",
+      "source": "src/done/game/game_B4080.c",
       "symbol": "func_15088A08"
     },
     {
@@ -91182,7 +91166,7 @@
           "vram": "0x15088D58"
         }
       },
-      "source": "src/game/game_B4080.c",
+      "source": "src/done/game/game_B4080.c",
       "symbol": "func_15088D58"
     },
     {
@@ -91200,7 +91184,7 @@
           "vram": "0x15088F30"
         }
       },
-      "source": "src/game/game_B4080.c",
+      "source": "src/done/game/game_B4080.c",
       "symbol": "func_15088F30"
     },
     {
@@ -91218,7 +91202,7 @@
           "vram": "0x1508907C"
         }
       },
-      "source": "src/game/game_B4080.c",
+      "source": "src/done/game/game_B4080.c",
       "symbol": "func_1508907C"
     },
     {
@@ -91236,7 +91220,7 @@
           "vram": "0x150891E8"
         }
       },
-      "source": "src/game/game_B4080.c",
+      "source": "src/done/game/game_B4080.c",
       "symbol": "func_150891E8"
     },
     {
@@ -91254,7 +91238,7 @@
           "vram": "0x150896EC"
         }
       },
-      "source": "src/game/game_B4080.c",
+      "source": "src/done/game/game_B4080.c",
       "symbol": "func_150896EC"
     },
     {
@@ -91272,7 +91256,7 @@
           "vram": "0x15089BB0"
         }
       },
-      "source": "src/game/game_B4080.c",
+      "source": "src/done/game/game_B4080.c",
       "symbol": "func_15089BB0"
     },
     {
@@ -91290,7 +91274,7 @@
           "vram": "0x15089BC0"
         }
       },
-      "source": "src/game/game_B4080.c",
+      "source": "src/done/game/game_B4080.c",
       "symbol": "func_15089BC0"
     },
     {
@@ -91308,7 +91292,7 @@
           "vram": "0x15089F9C"
         }
       },
-      "source": "src/game/game_B4080.c",
+      "source": "src/done/game/game_B4080.c",
       "symbol": "func_15089F9C"
     },
     {
@@ -91326,7 +91310,7 @@
           "vram": "0x1508A1BC"
         }
       },
-      "source": "src/game/game_B4080.c",
+      "source": "src/done/game/game_B4080.c",
       "symbol": "func_1508A1BC"
     },
     {
@@ -91344,7 +91328,7 @@
           "vram": "0x1508A6FC"
         }
       },
-      "source": "src/game/game_B4080.c",
+      "source": "src/done/game/game_B4080.c",
       "symbol": "func_1508A6FC"
     },
     {
@@ -91362,7 +91346,7 @@
           "vram": "0x1508B194"
         }
       },
-      "source": "src/game/game_B4080.c",
+      "source": "src/done/game/game_B4080.c",
       "symbol": "func_1508B194"
     },
     {
@@ -91380,7 +91364,7 @@
           "vram": "0x1508B1D4"
         }
       },
-      "source": "src/game/game_B4080.c",
+      "source": "src/done/game/game_B4080.c",
       "symbol": "func_1508B1D4"
     },
     {
@@ -91398,7 +91382,7 @@
           "vram": "0x1508B20C"
         }
       },
-      "source": "src/game/game_B4080.c",
+      "source": "src/done/game/game_B4080.c",
       "symbol": "func_1508B20C"
     },
     {
@@ -91416,7 +91400,7 @@
           "vram": "0x1508B2A8"
         }
       },
-      "source": "src/game/game_B4080.c",
+      "source": "src/done/game/game_B4080.c",
       "symbol": "func_1508B2A8"
     },
     {
@@ -91434,7 +91418,7 @@
           "vram": "0x1508B3F8"
         }
       },
-      "source": "src/game/game_B4080.c",
+      "source": "src/done/game/game_B4080.c",
       "symbol": "func_1508B3F8"
     },
     {
@@ -91452,7 +91436,7 @@
           "vram": "0x1508B9BC"
         }
       },
-      "source": "src/game/game_B4080.c",
+      "source": "src/done/game/game_B4080.c",
       "symbol": "func_1508B9BC"
     },
     {
@@ -91470,7 +91454,7 @@
           "vram": "0x1508BC20"
         }
       },
-      "source": "src/game/game_B4080.c",
+      "source": "src/done/game/game_B4080.c",
       "symbol": "func_1508BC20"
     },
     {
@@ -91488,7 +91472,7 @@
           "vram": "0x1508BF14"
         }
       },
-      "source": "src/game/game_B4080.c",
+      "source": "src/done/game/game_B4080.c",
       "symbol": "func_1508BF14"
     },
     {
@@ -91506,7 +91490,7 @@
           "vram": "0x1508C194"
         }
       },
-      "source": "src/game/game_B4080.c",
+      "source": "src/done/game/game_B4080.c",
       "symbol": "func_1508C194"
     },
     {
@@ -91524,7 +91508,7 @@
           "vram": "0x1508C1A4"
         }
       },
-      "source": "src/game/game_B4080.c",
+      "source": "src/done/game/game_B4080.c",
       "symbol": "func_1508C1A4"
     },
     {
@@ -91542,7 +91526,7 @@
           "vram": "0x1508C5B8"
         }
       },
-      "source": "src/game/game_B4080.c",
+      "source": "src/done/game/game_B4080.c",
       "symbol": "func_1508C5B8"
     },
     {
@@ -91560,7 +91544,7 @@
           "vram": "0x1508C9CC"
         }
       },
-      "source": "src/game/game_B4080.c",
+      "source": "src/done/game/game_B4080.c",
       "symbol": "func_1508C9CC"
     },
     {
@@ -91578,7 +91562,7 @@
           "vram": "0x1508CA88"
         }
       },
-      "source": "src/game/game_B4080.c",
+      "source": "src/done/game/game_B4080.c",
       "symbol": "func_1508CA88"
     },
     {
@@ -91596,7 +91580,7 @@
           "vram": "0x1508CAD8"
         }
       },
-      "source": "src/game/game_B4080.c",
+      "source": "src/done/game/game_B4080.c",
       "symbol": "func_1508CAD8"
     },
     {
@@ -91614,7 +91598,7 @@
           "vram": "0x1508D850"
         }
       },
-      "source": "src/game/game_B4080.c",
+      "source": "src/done/game/game_B4080.c",
       "symbol": "func_1508D850"
     },
     {
@@ -91632,7 +91616,7 @@
           "vram": "0x1508DA1C"
         }
       },
-      "source": "src/game/game_B4080.c",
+      "source": "src/done/game/game_B4080.c",
       "symbol": "func_1508DA1C"
     },
     {
@@ -91650,7 +91634,7 @@
           "vram": "0x1508DAEC"
         }
       },
-      "source": "src/game/game_B4080.c",
+      "source": "src/done/game/game_B4080.c",
       "symbol": "func_1508DAEC"
     },
     {
@@ -91668,7 +91652,7 @@
           "vram": "0x1508DC24"
         }
       },
-      "source": "src/game/game_B4080.c",
+      "source": "src/done/game/game_B4080.c",
       "symbol": "func_1508DC24"
     },
     {
@@ -91686,7 +91670,7 @@
           "vram": "0x1508E6C8"
         }
       },
-      "source": "src/game/game_B4080.c",
+      "source": "src/done/game/game_B4080.c",
       "symbol": "func_1508E6C8"
     },
     {
@@ -91704,7 +91688,7 @@
           "vram": "0x1508E6D0"
         }
       },
-      "source": "src/game/game_B4080.c",
+      "source": "src/done/game/game_B4080.c",
       "symbol": "func_1508E6D0"
     },
     {
@@ -91722,7 +91706,7 @@
           "vram": "0x1508E780"
         }
       },
-      "source": "src/game/game_B4080.c",
+      "source": "src/done/game/game_B4080.c",
       "symbol": "func_1508E780"
     },
     {
@@ -91740,7 +91724,7 @@
           "vram": "0x1508E89C"
         }
       },
-      "source": "src/game/game_B4080.c",
+      "source": "src/done/game/game_B4080.c",
       "symbol": "func_1508E89C"
     },
     {
@@ -91758,7 +91742,7 @@
           "vram": "0x1508EB90"
         }
       },
-      "source": "src/game/game_B4080.c",
+      "source": "src/done/game/game_B4080.c",
       "symbol": "func_1508EB90"
     },
     {
@@ -91776,7 +91760,7 @@
           "vram": "0x1508EBF8"
         }
       },
-      "source": "src/game/game_B4080.c",
+      "source": "src/done/game/game_B4080.c",
       "symbol": "func_1508EBF8"
     },
     {
@@ -91794,7 +91778,7 @@
           "vram": "0x1508EC5C"
         }
       },
-      "source": "src/game/game_B4080.c",
+      "source": "src/done/game/game_B4080.c",
       "symbol": "func_1508EC5C"
     },
     {
@@ -91812,7 +91796,7 @@
           "vram": "0x1508ECC0"
         }
       },
-      "source": "src/game/game_B4080.c",
+      "source": "src/done/game/game_B4080.c",
       "symbol": "func_1508ECC0"
     },
     {
@@ -91830,7 +91814,7 @@
           "vram": "0x1508EDBC"
         }
       },
-      "source": "src/game/game_B4080.c",
+      "source": "src/done/game/game_B4080.c",
       "symbol": "func_1508EDBC"
     },
     {
@@ -91848,7 +91832,7 @@
           "vram": "0x1508EE0C"
         }
       },
-      "source": "src/game/game_B4080.c",
+      "source": "src/done/game/game_B4080.c",
       "symbol": "func_1508EE0C"
     },
     {
@@ -92260,21 +92244,21 @@
       "symbol": "func_15102B38"
     },
     {
-      "deferred": {
-        "candidate_preserved": true,
-        "reason": "Review of PR #305: the if (1) block only steers uopt block boundaries; the ROM performs no such test, so no policy ruling covers it. Parked pending a maintainer ruling.",
-        "recorded_revision": "working-tree"
-      },
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "current_differences": 0,
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 1344,
-          "state": "raw_asm",
+          "state": "matched",
           "symbol": "func_15122440",
           "vram": "0x15122440"
         }
       },
-      "source": "src/game/game_14F8F0.c",
+      "source": "src/done/game/game_14F8F0.c",
       "symbol": "func_15122440"
     },
     {
@@ -92292,7 +92276,7 @@
           "vram": "0x15122980"
         }
       },
-      "source": "src/game/game_14F8F0.c",
+      "source": "src/done/game/game_14F8F0.c",
       "symbol": "func_15122980"
     },
     {
@@ -92670,22 +92654,21 @@
       "symbol": "func_15100600"
     },
     {
-      "deferred": {
-        "candidate_preserved": true,
-        "current_score": 9215,
-        "reason": "CURRENT (9215), improved from 12830 by porting the matched sibling func_151B03B8: one packet struct for the angle block and params, u8 arg1, inline random calls and a for(;;) loop. The reference reloads its float constants inside the particle loop; every loop form tried hoists them into saved registers.",
-        "recorded_revision": "working-tree"
-      },
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "current_differences": 0,
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 1488,
-          "state": "raw_asm",
+          "state": "matched",
           "symbol": "func_151AECA0",
           "vram": "0x151AECA0"
         }
       },
-      "source": "src/game/game_1DC150.c",
+      "source": "src/done/game/game_1DC150.c",
       "symbol": "func_151AECA0"
     },
     {

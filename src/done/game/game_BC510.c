@@ -12,11 +12,7 @@
  * Reviewed source unit: src/game/game_BC510.c
  * Boundary evidence: docs/evidence/boundaries/game/mapping/game_remaining_upstream_c_groups.md
  *
- * TODO: Implement these source-unit functions:
- * - func_1509093C
- * - func_150918EC
- *
- * Unmatched members use generated GLOBAL_ASM placeholders below.
+ * This source unit is fully implemented.
  */
 
 typedef struct GameBC510Entry {
@@ -671,136 +667,137 @@ extern u16 D_80090262;
 extern u16 D_80090266;
 extern u16 D_8009026E;
 extern u16 D_80090272;
-extern f32 D_8009DD28;
-extern f32 D_8009DD2C;
-extern f32 D_8009DD30;
-extern f32 D_8009DD34;
-extern f32 D_8009DD38;
-extern f32 D_8009DD3C;
-extern u16 D_800CC382;
 f32 fabsf(f32);
 #pragma intrinsic(fabsf)
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_1509093C CURRENT (10320) */
+/* One colour channel faded from white towards `to`; amount is 0..255. */
+#define FADE_FROM_WHITE(to, amount) (255 + ((((to) - 255) * (amount)) >> 8))
+
 void func_1509093C(void) {
-    GameBC510MorphVertex *base;
-    GameBC510MorphVertex *target;
-    Vtx *out;
+    f32 low;
+    f32 high;
+    // RULE-EXCEPTION: frame, the ROM reserves a home at sp+0x94 that no instruction touches; without this local the
+    // homes declared after it move up 4 bytes (score 166).
+    f32 speed;
     s32 i;
-    GameBC510MorphVertex *record;
-    s32 timer;
-    s32 value;
+    // RULE-EXCEPTION: frame, the ROM reserves a home at sp+0x8C that no instruction touches; without this local the
+    // homes declared after it move up 4 bytes (score 158).
+    s32 count;
+    s32 amount;
     s32 level;
-    s32 fade;
-    f32 delta;
+    s32 red;
+    s32 green;
+    s32 blue;
     u32 *header;
     u8 sp73;
     Vtx *vertices;
     s32 sp68;
     s32 sp64;
     s32 sp60;
-    f32 limit;
-    f32 step;
-    u32 red;
-    u32 green;
-    u32 blue;
-    u32 midRed;
-    u32 midGreen;
-    u32 midBlue;
+    GameBC510MorphVertex *base;
+    Vtx *out;
+    GameBC510MorphVertex *target;
+    f32 blend;
+    s32 midRed;
+    s32 midGreen;
+    s32 midBlue;
     u16 id;
-    GameBC510MorphVertex **frame;
 
     if (D_800CC2D0[0].unk_AD != 0) {
-        value = D_800CC2D0[0].unk_B2;
+        level = D_800CC2D0[0].unk_B2;
     } else {
-        value = 0;
+        level = 0;
     }
-    if (value >= 0x5B) {
+    if (level > 90) {
         if (D_800D24C8.alpha == 0) {
             D_800D24C8.alpha = 0xFF;
+            // RULE-EXCEPTION: mixed zero spelling, blend takes its own zero (mtc1 zero,$ft0 at 0x15090994) apart from the
+            // 0.0f of x, y and ySpeed (mtc1 zero,$fv0 at 0x150909A8); 0.0f here scores 945.
             D_800D24C8.blend = 0;
+            D_800D24C8.blendSpeed = 0.02f;
             D_800D24C8.x = 0.0f;
-            D_800D24C8.blendSpeed = D_8009DD28;
+            D_800D24C8.fieldA4 = 3.2f;
             D_800D24C8.y = 0.0f;
             D_800D24C8.ySpeed = 0.0f;
-            D_800D24C8.fieldA4 = D_8009DD2C;
-            D_800D24C8.timer = (func_150ADA20() & 0x3F) + 0x3C;
+            D_800D24C8.timer = (func_150ADA20() & 0x3F) + 60;
         }
     } else {
         D_800D24C8.alpha = 0;
         return;
     }
-    D_800D24C8.progress = D_800CC382 / 720.0f;
+    D_800D24C8.progress = D_800CC2D0[0].unk_B2 / 720.0f;
     if (D_800D24C8.progress > 1.0f) {
         D_800D24C8.progress = 1.0f;
     }
-    if (value < 0x5A1) {
+    if (level <= 1440) {
         D_800D24C8.blend += D_800D24C8.blendSpeed * D_800BE9E4;
-        limit = D_800D24C8.progress - D_8009DD30;
-        if (limit < 0.0f) {
-            limit = 0;
+        low = D_800D24C8.progress - 0.2f;
+        if (low < 0.0f) {
+            low = 0.0f;
         }
-        if (D_800D24C8.blend <= limit) {
+        if (D_800D24C8.blend <= low) {
+            D_800D24C8.blend = (low + low) - D_800D24C8.blend;
             D_800D24C8.blendSpeed = -D_800D24C8.blendSpeed;
-            D_800D24C8.blend = 2.0f * limit - D_800D24C8.blend;
         } else {
-            limit = D_800D24C8.progress + D_8009DD34;
-            if (limit > 1.0f) {
-                limit = 1.0f;
+            high = D_800D24C8.progress + 0.2f;
+            if (high > 1.0f) {
+                high = 1.0f;
             }
-            if (limit <= D_800D24C8.blend) {
+            if (high <= D_800D24C8.blend) {
+                D_800D24C8.blend = (high + high) - D_800D24C8.blend;
                 D_800D24C8.blendSpeed = -D_800D24C8.blendSpeed;
-                D_800D24C8.blend = 2.0f * limit - D_800D24C8.blend;
             }
         }
     }
     if (D_800D24C8.displayList == 0) {
         func_1502FE10(0xB9, &header, &sp73, (void **)&vertices, &sp68, (s32)&sp64, (s32)&sp60);
         D_800D24C8.displayList = *header;
-        D_800D24C8.count = ((u32)header - (u32)vertices) / sizeof(Vtx);
+        count = ((u32)header - (u32)vertices) / sizeof(Vtx);
+        D_800D24C8.count = count;
         D_800D24C8.buffers[0] = (u32)vertices;
         D_800D24C8.buffers[1] = (u32)func_10003C40(D_800D24C8.count * sizeof(Vtx), 1, 2, 0);
         func_10023A10(vertices, (void *)D_800D24C8.buffers[1], D_800D24C8.count * sizeof(Vtx));
-        record = func_10003C40(D_800D24C8.count * sizeof(GameBC510MorphVertex), 1, 0, 0);
-        D_800D24C8.frames[0] = record;
+        D_800D24C8.frames[0] = func_10003C40(D_800D24C8.count * sizeof(GameBC510MorphVertex), 1, 0, 0);
+        // RULE-EXCEPTION: same-role reuse, target walks frame 0 here and frame 1 in the blend loop: $v0 holds both
+        // pointers (sh at 0x15090C10, lh at 0x15090D04); using base here scores 315.
+        target = D_800D24C8.frames[0];
         for (i = 0; i < D_800D24C8.count; i++) {
-            record->pos[0] = vertices[i].v.ob[0];
-            record->pos[1] = vertices[i].v.ob[1];
-            record->pos[2] = vertices[i].v.ob[2];
-            record->color[0] = vertices[i].v.cn[0];
-            record->color[1] = vertices[i].v.cn[1];
-            record->color[2] = vertices[i].v.cn[2];
-            record->color[3] = vertices[i].v.cn[3];
-            record++;
+            target[i].pos[0] = vertices[i].v.ob[0];
+            target[i].pos[1] = vertices[i].v.ob[1];
+            target[i].pos[2] = vertices[i].v.ob[2];
+            target[i].color[0] = vertices[i].v.cn[0];
+            target[i].color[1] = vertices[i].v.cn[1];
+            target[i].color[2] = vertices[i].v.cn[2];
+            target[i].color[3] = vertices[i].v.cn[3];
         }
-        for (i = 1, frame = &D_800D24C8.frames[1]; i < 2; i++, frame++) {
-            func_1502B7F0((void **)frame, 2, 0x18, i - 1);
+        for (i = 1; i < 2; i++) {
+            func_1502B7F0((void **)&D_800D24C8.frames[i], 2, 0x18, i - 1);
         }
     }
     base = D_800D24C8.frames[0];
     out = (Vtx *)D_800D24C8.buffers[D_800BE9C0];
     target = D_800D24C8.frames[1];
-    step = D_800D24C8.blend;
+    blend = D_800D24C8.blend;
     for (i = 0; i < D_800D24C8.count; i++) {
-        out[i].v.ob[0] = base[i].pos[0] + (target[i].pos[0] - (f32)base[i].pos[0]) * step;
-        out[i].v.ob[1] = base[i].pos[1] + (target[i].pos[1] - (f32)base[i].pos[1]) * step;
-        out[i].v.ob[2] = base[i].pos[2] + (target[i].pos[2] - (f32)base[i].pos[2]) * step;
+        out[i].v.ob[0] = base[i].pos[0] + ((f32)target[i].pos[0] - base[i].pos[0]) * blend;
+        out[i].v.ob[1] = base[i].pos[1] + ((f32)target[i].pos[1] - base[i].pos[1]) * blend;
+        out[i].v.ob[2] = base[i].pos[2] + ((f32)target[i].pos[2] - base[i].pos[2]) * blend;
     }
-    if (value < 0x1E0) {
+    if (level < 480) {
         id = D_8009026E;
         D_800D24C8.resources[3] = id;
         D_800D24C8.resources[2] = id;
         id = D_8009025A;
         D_800D24C8.resources[1] = id;
         D_800D24C8.resources[0] = id;
-    } else if (value < 0x3C0) {
+    } else if (level < 960) {
         id = D_80090272;
         D_800D24C8.resources[3] = id;
         D_800D24C8.resources[2] = id;
         id = D_8009025A;
         D_800D24C8.resources[1] = id;
         D_800D24C8.resources[0] = id;
-    } else if (value < 0x4B0) {
+    } else if (level < 1200) {
         id = D_80090272;
         D_800D24C8.resources[3] = id;
         D_800D24C8.resources[2] = id;
@@ -815,25 +812,29 @@ void func_1509093C(void) {
         D_800D24C8.resources[1] = id;
         D_800D24C8.resources[0] = id;
     }
-    level = (value - 720) * 255;
-    fade = level / 480;
-    if (fade < 0) {
-        fade = 0;
-    } else if (fade > 0xFF) {
-        fade = 0xFF;
+    amount = (level - 720) * 255 / 480;
+    if (amount < 0) {
+        amount = 0;
+    } else if (amount > 255) {
+        amount = 255;
     }
-    green = ((fade * -164) >> 8) + 0xFF;
-    red = ((fade * -151) >> 8) + 0xFF;
-    midRed = ((fade * -97) >> 8) + 0xFF;
-    midGreen = ((fade * -94) >> 8) + 0xFF;
-    midBlue = ((fade * -91) >> 8) + 0xFF;
-    blue = 0xFF;
+    red = FADE_FROM_WHITE(104, amount);
+    green = FADE_FROM_WHITE(91, amount);
+    blue = FADE_FROM_WHITE(255, amount);
+    midRed = FADE_FROM_WHITE(158, amount);
+    midGreen = FADE_FROM_WHITE(161, amount);
+    midBlue = FADE_FROM_WHITE(164, amount);
+    // RULE-EXCEPTION: compiler-deleted dead store (maintainer ruling 2026-12-22, MATCH-PENDING): the ROM shows no store
+    // here, so its value and position are a guess. It ends the clamped value before the colour loop, so the six channel
+    // values stay in registers (computed at 0x15090EBC-0x15090F50, before the loop); without it 8620. Assigning level or
+    // (level - 720) * 255 instead matches as well. The rule checker does not flag it.
+    amount = 0;
     for (i = 0; i < D_800D24C8.count; i++) {
-        if (i < 0xD0) {
-            out[i].v.cn[0] = (s32)(base[i].color[0] * red) >> 8;
-            out[i].v.cn[1] = (s32)(base[i].color[1] * green) >> 8;
-            out[i].v.cn[2] = (s32)(base[i].color[2] * blue) >> 8;
-        } else if (i >= 0xDC) {
+        if (i < 208) {
+            out[i].v.cn[0] = (base[i].color[0] * red) >> 8;
+            out[i].v.cn[1] = (base[i].color[1] * green) >> 8;
+            out[i].v.cn[2] = (base[i].color[2] * blue) >> 8;
+        } else if (i >= 220) {
             out[i].v.cn[0] = red;
             out[i].v.cn[1] = green;
             out[i].v.cn[2] = blue;
@@ -843,44 +844,41 @@ void func_1509093C(void) {
             out[i].v.cn[2] = midBlue;
         }
     }
-    delta = D_800BE9E4;
-    if (level >= 721 * 255) {
+    if (level > 1440) {
         D_800D24C8.ySpeed = 0.0f;
-    } else if (level >= 481 * 255) {
-        if (fabsf(D_800D24C8.ySpeed) < D_8009DD38) {
-            D_800D24C8.ySpeed = D_8009DD38;
+    } else if (level > 1200) {
+        speed = fabsf(D_800D24C8.ySpeed);
+        if (speed < 0.6f) {
+            D_800D24C8.ySpeed = 0.6f;
         }
-    } else {
-        if (D_800D24C8.timer != 0) {
-            timer = D_800D24C8.timer - D_800BE9E4;
-            if (timer <= 0) {
-                timer = 0;
-                D_800D24C8.ySpeed = D_8009DD3C;
-                D_800D24C8.y = delta * D_800D24C8.ySpeed;
-            }
-            D_800D24C8.timer = timer;
+    } else if (D_800D24C8.timer != 0) {
+        s32 timer = D_800D24C8.timer - D_800BE9E4;
+
+        if (timer <= 0) {
+            timer = 0;
+            D_800D24C8.ySpeed = 0.2f;
+            D_800D24C8.y = D_800BE9E4 * D_800D24C8.ySpeed;
         }
+        D_800D24C8.timer = timer;
     }
-    step = D_800D24C8.ySpeed * delta;
-    D_800D24C8.y += step;
+    D_800D24C8.y += D_800D24C8.ySpeed * D_800BE9E4;
     if (D_800D24C8.y > 2.0f) {
-        D_800D24C8.ySpeed = -D_800D24C8.ySpeed;
         D_800D24C8.y = 4.0f - D_800D24C8.y;
-    } else if (D_800D24C8.y < -2.0f) {
         D_800D24C8.ySpeed = -D_800D24C8.ySpeed;
+    } else if (D_800D24C8.y < -2.0f) {
         D_800D24C8.y = -4.0f - D_800D24C8.y;
-    } else if (D_800D24C8.timer == 0 && level < 480 * 255 && D_800D24C8.y >= 0.0f && D_800D24C8.y < step) {
-        D_800D24C8.timer = (func_150ADA20() & 0x3F) + 0x3C;
+        D_800D24C8.ySpeed = -D_800D24C8.ySpeed;
+    } else if (D_800D24C8.timer == 0 && level < 1200 && D_800D24C8.y >= 0.0f &&
+               D_800D24C8.y < D_800D24C8.ySpeed * D_800BE9E4) {
+        D_800D24C8.timer = (func_150ADA20() & 0x3F) + 60;
         D_800D24C8.y = 0.0f;
         D_800D24C8.ySpeed = 0.0f;
     }
-    if (level >= 720 * 255 && D_800D24C8.x > -22.0f) {
+    if (level >= 1440 && D_800D24C8.x > -22.0f) {
         D_800D24C8.fieldA4 -= 0.25f * D_800BE9E4;
         D_800D24C8.x += D_800D24C8.fieldA4;
     }
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_1509093C */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_BC510/func_1509093C.s")
 void func_15043D90(s32, f32, f32, f32, f32, f32, f32, f32, f32, f32);
 extern u8 D_80083440[], D_800835C0[], D_80084160[], D_80084190[];
 
@@ -938,7 +936,7 @@ GameBC510Command *func_150911F4(GameBC510Command *dl) {
 s32 func_1510D0EC(s32, s32 *, s32, s32);
 extern u8 D_D16;
 
-GameBC510Command *func_15091534(GameBC510Command *arg0, s32 arg1, s8 *arg2) {
+GameBC510Command *func_15091534(GameBC510Command *arg0, s32 arg1, u8 *arg2) {
     s32 address;
 
     *arg2 = 0;
@@ -999,16 +997,7 @@ void func_150916B4(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
         func_15042D94(arg0 + 0x10, arg1, arg3, D_8009DCE0);
     }
 }
-/* func_150918EC: per-player viewport (0x180 stride), score record (0x84 stride) and track timing records. */
-typedef struct GameBC510Camera {
-    u8 pad00[0x24];
-    f32 unk24;
-    f32 unk28;
-    f32 unk2C;
-    f32 unk30;
-    u8 pad34[0x14C];
-} GameBC510Camera;
-
+/* func_150918EC: score record (0x84 stride) and track timing records. */
 typedef struct GameBC510Score {
     u8 pad00[0x1C];
     s32 unk1C;
@@ -1038,531 +1027,515 @@ extern u16 D_8008FDBC;
 extern u16 D_8008FDC0;
 extern GameBC510Lap *D_8008FDD4;
 extern u8 D_8009DCE8[], D_8009DCEC[], D_8009DCF4[], D_8009DCF8[];
-extern f32 D_8009DE6C, D_8009DE70, D_8009DE74, D_8009DE78;
 extern u8 D_800BEAC1;
 extern s8 D_800E0AC0[];
 extern GameBC510Track *D_800E0BD8;
 extern s8 D_800E0BE7;
 extern u8 D_CF1[], D_CF2[], D_D13[], D_D14[];
-extern Gfx D_80087390[];
-extern u8 D_800873B0[4];
 extern u8 D_800873B4[], D_800873BC[], D_800873C4[], D_800873C8[];
 /*
- * TODO (typed m2c draft, round-42 HH5): frame 0x2a8 vs 0x278 (each gDP/gSP macro adds its _g block local, so
- * the remaining m2c temporaries must go). Display-list words are GBI macros except the 0xEF SetOtherMode words.
- * Left: remaining m2c names, loop shapes (for loops score slightly worse so far), flags template ownership (the
- * unit defines D_800873B0; a live build must drop it) and the jump-table rodata ranges (jtbl_8009DD4C,
- * jtbl_8009DE30).
+ * D_80087390 opens this unit's .data; the four zero bytes at 0x800873B0 are the initializer of the local bars, which
+ * func_150918EC copies whole into its frame (0x15091920). The tables at the end of this file complete the section.
  */
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_150918EC CURRENT (48668) */
-GameBC510Command *func_150918EC(GameBC510Command *dl) {
-    s32 var_a3;
-    s32 temp_t2;
-    s32 player;
-    s32 temp_s3;
-    s32 temp_s4;
-    s32 temp_s5;
-    s32 temp_s6;
-    s32 temp_v0_3;
-    s32 var_t0_2;
-    s32 temp_t1;
-    s32 var_s1_3;
-    s32 var_s2;
-    s32 viewWidth;
-    s32 temp_lo;
-    s32 var_t3;
-    s32 var_t1;
-    GameBC510Camera *temp_v0_7;
-    GameBC510Player *actor;
-    s32 rowShift;
-    GameBC510Model *temp_a1_2;
-    GameBC510Model *playerState;
-    s32 var_v0_3;
-    s32 sp21C;
-    s32 scale;
-    u8 textured;
-    u8 loaded;
-    u8 meters;
-    u8 flags[4] = { 0, 0, 0, 0 };
-    s8 flash;
-    s16 rows[33];
+Gfx D_80087390[] = {
+    gsSPTexture(0xFFFF, 0xFFFF, 0, G_TX_RENDERTILE, G_ON),
+    gsDPPipeSync(),
+    gsDPSetCombineMode(G_CC_DECALRGBA, G_CC_DECALRGBA),
+    gsSPEndDisplayList(),
+};
 
-    meters = 0;
-    flash = 0;
-    viewWidth = (s32)(((GameBC510Camera *)D_800BE628)[0].unk30 - ((GameBC510Camera *)D_800BE628)[0].unk2C);
+/* The flag bytes at sp+0x215..sp+0x217; func_15091534 writes loaded through its address. */
+typedef struct GameBC510HudFlags {
+    u8 unk_0;
+    u8 barMode;
+    u8 started;
+    u8 loaded;
+} GameBC510HudFlags;
+
+GameBC510Command *func_150918EC(GameBC510Command *dl) {
+    s32 i;
+    // RULE-EXCEPTION: variable reuse (maintainer ruling 2026-12-22, MATCH-PENDING): besides the loop index, j holds the
+    // unk_128 bits, a model kind and the map texture. The ROM keeps each in $s1 (lbu at 0x150926F0 and 0x15092C18, the
+    // D_CF2/D_CF1 address at 0x1509313C-0x15093154) but does not show which local held it: the bits in offset match as
+    // well. Locals of their own score 8979 (bits), 544 (kind) and 4041 (texture). The rule checker does not flag it.
+    s32 j;
+    s32 left;
+    s32 top;
+    s32 x;
+    s32 y;
+    s32 value;
+    s32 icon;
+    s32 count;
+    s32 kind;
+    s32 tileS;
+    s32 tileT;
+    s32 width;
+    s32 offset;
+    s32 right;
+    s32 tex;
+    s32 size;
+    s32 total;
+    s32 adjust;
+    s16 *row;
+    s32 rowA;
+    s32 rowB;
+    s32 shift;
+    s32 step;
+    GameBC510HudFlags flags;
+    u8 bars[4] = { 0, 0, 0, 0 };
+    s8 showCross;
+    s8 lap;
+    s16 rows[33];
+    GameBC510Player *racer;
+
+    flags.barMode = 0;
+    showCross = 0;
+    width = D_800BE628->right - D_800BE628->left;
     gSPDisplayList(dl++, D_80087390);
     func_1504332C(0xFF, 0xFF, 0xFF, 0xFF);
-    scale = 0x400;
+    step = 0x400;
     if (D_8008FE1C != 1.0f) {
-        scale = scale / D_8008FE1C;
-        for (var_s1_3 = 0; var_s1_3 < 33; var_s1_3++) {
-            rows[var_s1_3] = var_s1_3 * D_8008FE1C;
-        }
+        step /= D_8008FE1C;
+        for (j = 0; j < 33; j++) { rows[j] = j * D_8008FE1C; }
     } else {
-        for (var_s1_3 = 0; var_s1_3 < 33; var_s1_3++) {
-            rows[var_s1_3] = var_s1_3;
-        }
+        for (j = 0, row = rows; j < 33; j++, row++) { *row = j; }
     }
     if (D_8008FDC0 & 0xC02) {
-        loaded = 0;
-        textured = 0;
-        player = 0;
-        if (D_80082FA0 >= 0) {
-            do {
-                if (D_80087270[player] != 0xA) {
-                    temp_v0_7 = &((GameBC510Camera *)D_800BE628)[player];
-                    temp_s6 = (s32) temp_v0_7->unk2C;
-                    temp_s4 = (s32) ((f32) rows[6] + temp_v0_7->unk24);
-                    if (D_8008FDC0 & 2) {
-                        if (loaded == 0) {
-                            loaded = 1;
-                            temp_v0_3 = func_1510D0EC((s32)D_D14, 0, 3, 0);
-                            if (temp_v0_3 != 0x80000000) {
-                                gDPLoadTextureBlockS(dl++, temp_v0_3, G_IM_FMT_RGBA, G_IM_SIZ_32b, 32, 32, 0, G_TX_CLAMP, G_TX_CLAMP, 5, 5, G_TX_NOLOD, G_TX_NOLOD);
-                                textured = 1;
-                            }
-                            gDPSetOtherMode(dl++, 0x2C3F, 0x504244);
-                            gDPPipeSync(dl++);
-                            gDPSetEnvColor(dl++, 0xFF, 0xFF, 0xFF, 0x80);
+        flags.started = 0;
+        flags.loaded = 0;
+        for (i = 0; i <= D_80082FA0; i++) {
+            if (D_80087270[i] != 10) {
+                left = D_800BE628[i].left;
+                top = D_800BE628[i].top + rows[6];
+                if (D_8008FDC0 & 2) {
+                    if (!flags.started) {
+                        // RULE-EXCEPTION: compiler-deleted test (maintainer ruling 2026-12-22, MATCH-PENDING): the ROM
+                        // shows no test here, so its wording and position are a guess; without it the $a0 copy at
+                        // 0x15091BE4 moves after the store of started at 0x15091BEC (score 60).
+                        if (D_D14) {}
+                        flags.started = 1;
+                        tex = func_1510D0EC((s32)D_D14, NULL, 3, 0);
+                        if (tex != 0x80000000) {
+                            { GameBC510Command *packet = dl++; packet->w0 = 0xFD180000; packet->w1 = tex; }
+                            { GameBC510Command *packet = dl++; packet->w0 = 0xF5180000; packet->w1 = 0x07094250; }
+                            { GameBC510Command *packet = dl++; packet->w0 = 0xE6000000; packet->w1 = 0; }
+                            { GameBC510Command *packet = dl++; packet->w0 = 0xF3000000; packet->w1 = 0x073FF000; }
+                            { GameBC510Command *packet = dl++; packet->w0 = 0xE7000000; packet->w1 = 0; }
+                            { GameBC510Command *packet = dl++; packet->w0 = 0xF5181000; packet->w1 = 0x00094250; }
+                            { GameBC510Command *packet = dl++; packet->w0 = 0xF2000000; packet->w1 = 0x0007C07C; }
+                            flags.loaded = 1;
                         }
-                        temp_s3 = rows[5] + temp_s6;
-                        temp_v0_3 = func_150859AC(player, 3);
-                        temp_t1 = D_800873C8[temp_v0_3 >> 2] << 5;
-                        temp_t2 = D_800873C4[temp_v0_3 & 3] << 5;
-                        if (textured != 0) {
-                            gSPScisTextureRectangle(dl++, temp_s3 * 4, temp_s4 * 4, (rows[5] + temp_s3) * 4, (rows[7] + temp_s4) * 4,
-                                                    G_TX_RENDERTILE, temp_t2, temp_t1, scale, scale);
-                        }
+                        { GameBC510Command *packet = dl++; packet->w0 = 0xEF002C3F; packet->w1 = 0x00504244; }
+                        { GameBC510Command *packet = dl++; packet->w0 = 0xE7000000; packet->w1 = 0; }
+                        { GameBC510Command *packet = dl++; packet->w0 = 0xFB000000; packet->w1 = 0xFFFFFF80; }
                     }
-                    if (D_8008FDC0 & 0x400) {
-                        temp_v0_3 = ((viewWidth >> 1) + temp_s6) - 8;
-                        temp_s3 = temp_v0_3;
-                        if (D_8008FE1C != 1.0f) {
-                            temp_s3 = temp_v0_3 - 8;
-                        }
-                        func_15042D94(temp_s3, temp_s4, 0x41, D_8009DCE8, (s32) D_8008FDD4->laps[player]);
-                    }
-                    if (D_8008FDC0 & 0x800) {
-                        temp_v0_3 = (viewWidth >> 1) + temp_s6 + 0x10;
-                        temp_s3 = temp_v0_3;
-                        if (D_8008FE1C != 1.0f) {
-                            temp_s3 = temp_v0_3 + 0x10;
-                        }
-                        func_15042D94(temp_s3, temp_s4, 0x41, D_8009DCEC, D_800E0BD8->unk20[D_800E0AC0[player]]);
+                    x = rows[5] + left;
+                    value = func_150859AC(i, 3);
+                    tileS = D_800873C4[value & 3] << 5; tileT = D_800873C8[value >> 2] << 5;
+                    if (flags.loaded) {
+                        gSPScisTextureRectangle(dl++, x << 2, top << 2, (rows[5] + x) << 2, (rows[7] + top) << 2,
+                                                G_TX_RENDERTILE, tileS, tileT, step, step);
                     }
                 }
-                player += 1;
-            } while (D_80082FA0 >= player);
+                if (D_8008FDC0 & 0x400) {
+                    x = (width >> 1) + left - 8;
+                    if (D_8008FE1C != 1.0f) {
+                        x -= 8;
+                    }
+                    func_15042D94(x, top, 0x41, D_8009DCE8, D_8008FDD4->laps[i]);
+                }
+                if (D_8008FDC0 & 0x800) {
+                    x = (width >> 1) + left + 0x10;
+                    if (D_8008FE1C != 1.0f) {
+                        x += 0x10;
+                    }
+                    func_15042D94(x, top, 0x41, D_8009DCEC, D_800E0BD8->unk20[D_800E0AC0[i]]);
+                }
+            }
         }
     }
     if (D_8008FDC0 & 0x14) {
-        loaded = 0;
-        textured = 0;
-        player = 0;
-        if (D_80082FA0 >= 0) {
-            do {
-                if (D_80087270[player] != 0xA) {
-                    temp_v0_7 = &((GameBC510Camera *)D_800BE628)[player];
-                    temp_s6 = (s32) (rows[5] + temp_v0_7->unk2C);
-                    var_t3 = (s32) (temp_v0_7->unk30 - rows[5]);
-                    temp_s4 = (s32) (rows[5] + temp_v0_7->unk24);
-                    if (D_8008FDC0 & 4) {
-                        actor = &(&D_800CC2D0)[player];
-                        playerState = actor->model;
-                        var_t0_2 = 1;
-                        var_v0_3 = playerState->flags & 0x7F;
-                        if (actor->kind == 0x1F) {
-                            var_v0_3 = 0;
-                        }
-                        switch (var_v0_3) {
-                        case 0x9:
-                            var_s2 = 0;
-                            break;
-                        case 0x16:
-                            var_s2 = 1;
-                            break;
-                        case 0x14:
-                        case 0x3F:
-                            var_s2 = 3;
-                            break;
-                        case 0x20:
-                            var_s2 = 5;
-                            break;
-                        case 0x18:
-                        case 0x41:
-                            var_s2 = 6;
-                            break;
-                        case 0x15:
-                            var_s2 = 7;
-                            break;
-                        case 0x22:
-                            var_s2 = 9;
-                            break;
-                        case 0x23:
-                            var_s2 = 0xA;
-                            break;
-                        case 0x21:
-                            var_s2 = 0xC;
-                            break;
-                        case 0x24:
-                            var_s2 = 0xD;
-                            break;
-                        case 0x25:
-                            var_s2 = 0xE;
-                            break;
-                        case 0x26:
-                        case 0x3A:
-                            var_s2 = -1;
-                            if (actor->active != 0) {
-                                flash = 1;
-                            }
-                            break;
-                        case 0x38:
-                            var_s2 = -1;
-                            break;
-                        case 0x32:
-                        case 0x33:
-                            var_t0_2 = playerState->unk_1AE;
-                            var_s2 = 0xB;
-                            break;
-                        case 0x40:
-                            var_s2 = 4;
-                            rowShift = -3;
-                            break;
-                        default:
-                            var_s2 = -1;
-                            if (D_800BE9F0 == 0x1A) {
-                                var_s2 = 4;
-                                rowShift = 4;
-                            }
-                            break;
-                        }
-                        if (actor->unk_13C != 0) {
-                            var_s2 = -1;
-                        }
-                        if (var_s2 >= 0) {
-                            var_s1_3 = 0;
-                            if (loaded == 0) {
-                                loaded = 1;
-                                dl = func_15091534(dl, 0, &textured);
-                            }
-                            temp_lo = var_s2 / 3;
-                            temp_s3 = (var_t3 - rows[25]) * 4;
-                            var_t1 = D_800873B4[temp_lo] << 5;
-                            var_a3 = rows[D_800873BC[temp_lo]] * 4;
-                            if (var_s2 == 4) {
-                                var_s1_3 = 4;
-                                var_a3 -= 8;
-                                var_t1 += rowShift << 5;
-                            }
-                            if (var_s2 == 1) {
-                                var_a3 -= 4;
-                            }
-                            do {
-                                var_t0_2 -= 1;
-                                if (textured != 0) {
-                                    gSPTextureRectangle(dl++, temp_s3, temp_s4 * 4 + var_s1_3, rows[22] * 4 + temp_s3,
-                                                        temp_s4 * 4 + var_a3 + var_s1_3, G_TX_RENDERTILE, ((var_s2 % 3) * 25) << 5, var_t1, scale, scale);
-                                }
-                                temp_s3 -= 0x48;
-                            } while (var_t0_2 > 0);
-                        }
+        flags.started = 0;
+        flags.loaded = 0;
+        for (i = 0; i <= D_80082FA0; i++) {
+            if (D_80087270[i] != 10) {
+                left = D_800BE628[i].left + rows[5];
+                right = D_800BE628[i].right - rows[5];
+                top = D_800BE628[i].top + rows[5];
+                if (D_8008FDC0 & 4) {
+                    racer = &D_800CC2D0[i];
+                    count = 1;
+                    kind = racer->model->flags & 0x7F;
+                    if (racer->kind == 0x1F) {
+                        kind = 0;
                     }
-                    if (D_8008FDC0 & 0x10) {
-                        s32 count;
-
-                        if (loaded == 0) {
-                            dl = func_15091534(dl, 0, &textured);
+                    switch (kind) {
+                    case 0x9:
+                        icon = 0;
+                        break;
+                    case 0x16:
+                        icon = 1;
+                        break;
+                    case 0x14:
+                    case 0x3F:
+                        icon = 3;
+                        break;
+                    case 0x20:
+                        icon = 5;
+                        break;
+                    case 0x18:
+                    case 0x41:
+                        icon = 6;
+                        break;
+                    case 0x15:
+                        icon = 7;
+                        break;
+                    case 0x22:
+                        icon = 9;
+                        break;
+                    case 0x23:
+                        icon = 10;
+                        break;
+                    case 0x21:
+                        icon = 12;
+                        break;
+                    case 0x24:
+                        icon = 13;
+                        break;
+                    case 0x25:
+                        icon = 14;
+                        break;
+                    case 0x26:
+                    case 0x3A:
+                        icon = -1;
+                        if (racer->active != 0) {
+                            showCross = 1;
                         }
-                        temp_v0_3 = func_150859AC(player, 4);
-                        count = (s32) (temp_v0_3 + 1) >> 1;
-                        temp_s3 = rows[22] + temp_s6;
-                        if (((count * 5) != 0) && (textured != 0)) {
-                            gSPTextureRectangle(dl++, (temp_s3 - rows[count * 5]) * 4, temp_s4 * 4, temp_s3 * 4,
-                                                (rows[4] + temp_s4) * 4, G_TX_RENDERTILE, 0x620, 0xA0, scale, scale);
+                        break;
+                    case 0x38:
+                        icon = -1;
+                        break;
+                    case 0x32:
+                    case 0x33:
+                        count = racer->model->unk_1AE;
+                        icon = 11;
+                        break;
+                    case 0x40:
+                        icon = 4;
+                        adjust = -3;
+                        break;
+                    default:
+                        if (D_800BE9F0 == 0x1A) {
+                            icon = 4;
+                            adjust = 4;
+                        } else {
+                            icon = -1;
                         }
-                        count = temp_v0_3 >> 1;
-                        if (((count * 5) != 0) && (textured != 0)) {
-                            gSPTextureRectangle(dl++, (temp_s3 - rows[count * 5]) * 4, (rows[5] + temp_s4) * 4, temp_s3 * 4,
-                                                (rows[9] + temp_s4) * 4, G_TX_RENDERTILE, 0x620, 0xA0, scale, scale);
+                        break;
+                    }
+                    if (racer->unk_13C != 0) {
+                        icon = -1;
+                    }
+                    if (icon >= 0) {
+                        offset = 0;
+                        if (!flags.started) {
+                            flags.started = 1;
+                            dl = func_15091534(dl, 0, &flags.loaded);
                         }
+                        x = (right - rows[25]) << 2;
+                        tileT = D_800873B4[icon / 3] << 5;
+                        size = rows[D_800873BC[icon / 3]] << 2;
+                        if (icon == 4) {
+                            offset = 4;
+                            size -= 8;
+                            tileT += adjust << 5;
+                        }
+                        if (icon == 1) {
+                            size -= 4;
+                        }
+                        do {
+                            if (flags.loaded) {
+                                gSPTextureRectangle(dl++, x, (top << 2) + offset, (rows[22] << 2) + x,
+                                                    (top << 2) + size + offset, G_TX_RENDERTILE,
+                                                    ((icon % 3) * 25) << 5, tileT, step, step);
+                            }
+                            x -= 0x48;
+                        } while (--count > 0);
                     }
                 }
-                player += 1;
-            } while (D_80082FA0 >= player);
+                if (D_8008FDC0 & 0x10) {
+                    if (!flags.started) {
+                        dl = func_15091534(dl, 0, &flags.loaded);
+                    }
+                    value = func_150859AC(i, 4);
+                    x = rows[22] + left;
+                    count = ((value + 1) >> 1) * 5;
+                    if (count != 0 && flags.loaded) {
+                        gSPTextureRectangle(dl++, (x - rows[count]) << 2, top << 2, x << 2,
+                                            (rows[4] << 2) + (top << 2), G_TX_RENDERTILE, 0x620, 0xA0, step, step);
+                    }
+                    count = (value >> 1) * 5;
+                    if (count != 0 && flags.loaded) {
+                        gSPTextureRectangle(dl++, (x - rows[count]) << 2, (rows[5] << 2) + (top << 2), x << 2,
+                                            (rows[9] << 2) + (top << 2), G_TX_RENDERTILE, 0x620, 0xA0, step, step);
+                    }
+                }
+            }
         }
     }
     if (D_8008FDC0 & 4) {
-        loaded = 0;
-        textured = 0;
-        player = 0;
-        if (D_80082FA0 >= 0) {
-            do {
-                if (D_80087270[player] != 0xA) {
-                    s32 var_v1_6;
-                    s32 temp_s1;
+        s32 toff;
 
-                    temp_v0_7 = &((GameBC510Camera *)D_800BE628)[player];
-                    actor = &(&D_800CC2D0)[player];
-                    var_t3 = (s32) (temp_v0_7->unk30 - 5.0f);
-                    temp_s4 = (s32) (temp_v0_7->unk24 + 5.0f);
-                    var_t0_2 = 1;
-                    var_s2 = -1;
-                    var_v1_6 = 0;
-                    if (actor->kind == 0x1E) {
-                        temp_a1_2 = actor->model;
-                        temp_s1 = temp_a1_2->unk_128;
-                        if (temp_s1 & 1) {
-                            var_s2 = 6;
-                            sp21C = 4;
-                        } else if (temp_s1 & 2) {
-                            var_s2 = 3;
-                        } else if (temp_s1 & 0x80) {
-                            var_s2 = 0;
-                            sp21C = 6;
-                        } else if (temp_s1 & 0x10) {
-                            var_s2 = 9;
-                            sp21C = -3;
-                        }
-                        if ((var_s2 >= 0) && (var_s2 != 3)) {
-                            meters = 1;
-                            if (sp21C > 0) {
-                                flags[player] = (s8) ((s32) temp_a1_2->unk_12C >> sp21C);
-                            } else {
-                                flags[player] = temp_a1_2->unk_12C << -sp21C;
-                            }
-                        }
-                    } else {
-                        temp_a1_2 = actor->model;
-                        var_v1_6 = 3;
-                        switch ((temp_a1_2->flags & 0x7F)) {
-                        case 0x37:
-                            var_s2 = 7;
-                            break;
-                        case 0x38:
-                            var_s2 = 4;
-                            break;
-                        case 0x39:
-                            var_s2 = 0xA;
-                            break;
-                        case 0x30:
-                        case 0x31:
-                            var_t0_2 = temp_a1_2->unk_1AE;
-                            var_s2 = 6;
-                            break;
-                        case 0x3E:
-                            flags[player] = (s8) ((s32) temp_a1_2->unk_12C >> 4);
-                            meters = 2;
-                            break;
-                        }
+        flags.started = 0;
+        flags.loaded = 0;
+        for (i = 0; i <= D_80082FA0; i++) {
+            if (D_80087270[i] != 10) {
+                right = D_800BE628[i].right - 5.0f;
+                top = D_800BE628[i].top + 5.0f;
+                racer = &D_800CC2D0[i];
+                count = 1;
+                icon = -1;
+                toff = 0;
+                if (racer->kind == 0x1E) {
+                    j = racer->model->unk_128;
+                    if (j & 1) {
+                        icon = 6;
+                        shift = 4;
+                    } else if (j & 2) {
+                        icon = 3;
+                    } else if (j & 0x80) {
+                        icon = 0;
+                        shift = 6;
+                    } else if (j & 0x10) {
+                        icon = 9;
+                        shift = -3;
                     }
-                    if (var_s2 >= 0) {
-                        if (loaded == 0) {
-                            loaded = 1;
-                            dl = func_15091534(dl, 1, &textured);
-                        }
-                        temp_lo = var_s2 / 3;
-                        temp_s3 = var_t3 - rows[25];
-                        do {
-                            var_t0_2 -= 1;
-                            if (textured != 0) {
-                                gSPTextureRectangle(dl++, temp_s3 * 4, temp_s4 * 4, (temp_s3 + rows[22]) * 4,
-                                                    (rows[D_800873BC[temp_lo]] + temp_s4) * 4, G_TX_RENDERTILE, ((var_s2 % 3) * 25) << 5,
-                                                    (D_800873B4[temp_lo] + var_v1_6) << 5, scale, scale);
-                            }
-                            temp_s3 -= 0x12;
-                        } while (var_t0_2 > 0);
-                    }
-                }
-                player += 1;
-            } while (D_80082FA0 >= player);
-        }
-    }
-    if (meters != 0) {
-        u8 *var_a0_3;
-
-        gDPPipeSync(dl++);
-        gDPSetOtherMode(dl++, 0x2C3F, 0x0F0A4004);
-        gDPSetCombineMode(dl++, G_CC_PRIMITIVE, G_CC_PRIMITIVE);
-        gDPSetPrimColor(dl++, 0, 0, 0xFF, 0x00, 0x00, 0xFF);
-        player = 0;
-        if (meters == 2) {
-            var_s1_3 = 0xF;
-        } else {
-            var_s1_3 = 0x1E;
-        }
-        var_a0_3 = flags;
-        if (D_80082FA0 >= 0) {
-            do {
-                if (*var_a0_3 != 0) {
-                    temp_v0_7 = &((GameBC510Camera *)D_800BE628)[player];
-                    temp_s3 = (s32) temp_v0_7->unk30 - var_s1_3;
-                    temp_s5 = (s32) temp_v0_7->unk24 + 0xA;
-                    gDPFillRectangle(dl++, temp_s3 - *var_a0_3, temp_s5, temp_s3, temp_s5 + 4);
-                }
-                player += 1;
-                var_a0_3 += 1;
-            } while (D_80082FA0 >= player);
-        }
-    }
-    if (flash != 0) {
-        GameBC510Player *other;
-        s32 var_t2;
-        s32 rowIndex;
-        s16 temp_t9_6;
-        s16 var_s3_5;
-
-        player = 0;
-        temp_v0_3 = func_1510D0EC((s32)D_D13, 0, 3, 0);
-        gDPLoadTextureBlockS(dl++, temp_v0_3, G_IM_FMT_RGBA, G_IM_SIZ_16b, 32, 32, 0, G_TX_CLAMP, G_TX_CLAMP, 5, 5, G_TX_NOLOD, G_TX_NOLOD);
-        gDPPipeSync(dl++);
-        gDPSetOtherMode(dl++, 0x2C3F, 0x504244);
-        other = &D_800CC2D0;
-        if (D_80082FA0 >= 0) {
-            do {
-                temp_a1_2 = other->model;
-                if (((temp_a1_2->flags & 0x7F) == 0x26) || ((temp_a1_2->flags & 0x7F) == 0x3A)) {
-                    temp_v0_7 = &((GameBC510Camera *)D_800BE628)[player];
-                    var_v0_3 = 0xB;
-                    var_t2 = 0x200;
-                    temp_s5 = (s32) temp_v0_7->unk24 + 5;
-                    temp_t9_6 = temp_s5 * 4;
-                    var_s3_5 = ((s32) temp_v0_7->unk30 - 0xF) * 4;
-                    if ((D_800BE9F0 == 0x1A) || (D_800BE9F0 == 0x3F)) {
-                        rowIndex = 0xE;
-                        var_t1 = 0x1E0;
-                    } else {
-                        temp_v0_3 = other->unk_04;
-                        rowIndex = 0x14;
-                        var_t2 = 0xC0;
-                        if ((temp_v0_3 == 0x75) || (temp_v0_3 == 0xB1)) {
-                            var_v0_3 = 5;
-                            var_t1 = 0x100;
+                    if (icon >= 0 && icon != 3) {
+                        // RULE-EXCEPTION: compiler-deleted test (maintainer ruling 2026-12-22, MATCH-PENDING): the ROM
+                        // shows no test here, so its wording and position are a guess; without it the constant 1 is
+                        // loaded before the bars address at 0x15092754 (score 215).
+                        if (bars[i]) {}
+                        flags.barMode = 1;
+                        if (shift > 0) {
+                            bars[i] = racer->model->unk_12C >> shift;
                         } else {
-                            rowIndex = 9;
-                            if (temp_v0_3 == 0x3B) {
-                                var_v0_3 = 0xB;
-                                rowIndex = 0xE;
-                                var_t2 = 0x200;
-                                var_t1 = 0x1E0;
-                            } else {
-                                var_v0_3 = 8;
-                                var_t2 = 0x240;
-                                var_t1 = 0x60;
-                            }
+                            bars[i] = racer->model->unk_12C << -shift;
                         }
                     }
-                    var_s1_3 = 0;
-                    if ((s32) temp_a1_2->unk_19A > 0) {
-                        do {
-                            gSPScisTextureRectangle(dl++, var_s3_5, temp_t9_6, rows[var_v0_3] * 4 + var_s3_5,
-                                                    rows[rowIndex] * 4 + temp_t9_6, G_TX_RENDERTILE, var_t2, var_t1, 0x400, scale);
-                            var_s1_3 += 1;
-                            var_s3_5 -= 0x2C;
-                        } while (var_s1_3 < (s32) (other->model)->unk_19A);
+                } else {
+                    toff = 3;
+                    switch (racer->model->flags & 0x7F) {
+                    case 0x37:
+                        icon = 7;
+                        break;
+                    case 0x38:
+                        icon = 4;
+                        break;
+                    case 0x39:
+                        icon = 10;
+                        break;
+                    case 0x30:
+                    case 0x31:
+                        count = racer->model->unk_1AE;
+                        icon = 6;
+                        break;
+                    case 0x3E:
+                        bars[i] = racer->model->unk_12C >> 4;
+                        flags.barMode = 2;
+                        break;
                     }
                 }
-                player += 1;
-                other = other + 1;
-            } while (D_80082FA0 >= player);
+                if (icon >= 0) {
+                    if (!flags.started) {
+                        flags.started = 1;
+                        dl = func_15091534(dl, 1, &flags.loaded);
+                    }
+                    x = right - rows[25];
+                    tileS = (icon % 3) * 25;
+                    icon /= 3;
+                    tileT = D_800873B4[icon] + toff;
+                    tileS <<= 5;
+                    tileT <<= 5;
+                    do {
+                        if (flags.loaded) {
+                            gSPTextureRectangle(dl++, x << 2, top << 2, (x + rows[22]) << 2,
+                                                (rows[D_800873BC[icon]] + top) << 2, G_TX_RENDERTILE,
+                                                tileS, tileT, step, step);
+                        }
+                        x -= 0x12;
+                    } while (--count > 0);
+                }
+            }
         }
     }
-    if ((D_8008FDC0 & 0x80) && (D_800872A0 != NULL)) {
-        temp_s6 = D_800E0BE7;
-        player = 0;
-        if (D_80082FA0 >= 0) {
-            do {
-                s8 rank;
-
-                temp_s5 = (s32) ((GameBC510Camera *)D_800BE628)[player].unk24 + 5;
-                func_1504332C(0xFF, 0xFF, 0xFF, 0xFF);
-                if (D_800872A0[player].unk20 > 0) {
-                    func_150916B4((s32) ((GameBC510Camera *)D_800BE628)[player].unk2C + 0x17, temp_s5 + 0x19, D_800872A0[player].unk20, 0xC0);
-                }
-                rank = D_800872A0[player].unk27 + 1;
-                temp_s3 = (s32) ((GameBC510Camera *)D_800BE628)[player].unk2C + (viewWidth >> 1);
-                if (temp_s6 >= rank) {
-                    func_15042D94(temp_s3, temp_s5, 0xC1, D_8009DCF4, D_800E0BD8->unk20[D_800E0AC0[player]]);
-                    func_15042D94((s32) ((GameBC510Camera *)D_800BE628)[player].unk2C + 0x1D, temp_s5 + 0xE, 0xC1, D_8009DCF8, (s32) rank, (s32) temp_s6);
-                    func_150916B4(temp_s3, (s32) ((GameBC510Camera *)D_800BE628)[player].unk28 - 0xC, D_800872A0[player].unk1C, 0xC0);
-                }
-                player += 1;
-            } while (D_80082FA0 >= player);
-        }
-    }
-    if ((D_800BEAC1 == 0) && (D_8008FDC0 & 0x1000)) {
-        s32 barSize;
-        f32 mapScale;
-        s32 markerHalf;
-        u8 *mapTexture;
-        GameBC510Player *markerActor;
-
-        mapScale = D_8009DE6C;
-        player = 0;
-        temp_s3 = ((s32) ((GameBC510Camera *)D_800BE628)[0].unk30 - rows[32]) * 4;
-        if (D_8008FE1C != 1.0f) {
-            markerHalf = 6;
-            mapScale = D_8009DE6C * D_8009DE70;
-            barSize = 0x63;
+    if (flags.barMode != 0) {
+        // RULE-EXCEPTION: variable reuse (maintainer ruling 2026-12-22, MATCH-PENDING): offset held the vertical icon
+        // offset above and holds the horizontal bar inset here. The ROM keeps both in $s1 (0x1509225C, 0x15092A2C) but
+        // does not show which local was shared: the inset in j matches as well; a separate local scores 1039. The rule
+        // checker does not flag it.
+        gDPPipeSync(dl++);
+        { GameBC510Command *packet = dl++; packet->w0 = 0xEF002C3F; packet->w1 = 0x0F0A4004; }
+        { GameBC510Command *packet = dl++; packet->w0 = 0xFCFFFFFF; packet->w1 = 0xFFFDF6FB; }
+        { GameBC510Command *packet = dl++; packet->w0 = 0xFA000000; packet->w1 = 0xFF0000FF; }
+        if (flags.barMode == 2) {
+            offset = 15;
         } else {
-            markerHalf = 4;
-            barSize = 0x40;
+            offset = 30;
+        }
+        for (i = 0; i <= D_80082FA0; i++) {
+            if (bars[i] != 0) {
+                x = (s32)D_800BE628[i].right - offset;
+                y = (s32)D_800BE628[i].top + 10;
+                gDPFillRectangle(dl++, x - bars[i], y, x, y + 4);
+            }
+        }
+    }
+    if (showCross) {
+        tex = func_1510D0EC((s32)D_D13, NULL, 3, 0);
+        { GameBC510Command *packet = dl++; packet->w0 = 0xFD100000; packet->w1 = tex; }
+        { GameBC510Command *packet = dl++; packet->w0 = 0xF5100000; packet->w1 = 0x07094250; }
+        { GameBC510Command *packet = dl++; packet->w0 = 0xE6000000; packet->w1 = 0; }
+        { GameBC510Command *packet = dl++; packet->w0 = 0xF3000000; packet->w1 = 0x073FF000; }
+        { GameBC510Command *packet = dl++; packet->w0 = 0xE7000000; packet->w1 = 0; }
+        { GameBC510Command *packet = dl++; packet->w0 = 0xF5101000; packet->w1 = 0x00094250; }
+        { GameBC510Command *packet = dl++; packet->w0 = 0xF2000000; packet->w1 = 0x0007C07C; }
+        { GameBC510Command *packet = dl++; packet->w0 = 0xE7000000; packet->w1 = 0; }
+        { GameBC510Command *packet = dl++; packet->w0 = 0xEF002C3F; packet->w1 = 0x00504244; }
+        for (i = 0; i <= D_80082FA0; i++) {
+            j = D_800CC2D0[i].model->flags & 0x7F;
+            if (j == 0x26 || j == 0x3A) {
+                x = ((s32)D_800BE628[i].right - 15) << 2;
+                y = ((s32)D_800BE628[i].top + 5) << 2;
+                switch (D_800BE9F0) {
+                case 0x1A:
+                case 0x3F:
+                    rowA = 11;
+                    rowB = 14;
+                    tileS = 0x200;
+                    tileT = 0x1E0;
+                    break;
+                default:
+                    if (D_800CC2D0[i].unk_04 == 0x75 || D_800CC2D0[i].unk_04 == 0xB1) {
+                        rowA = 5;
+                        rowB = 20;
+                        tileS = 0xC0;
+                        tileT = 0x100;
+                    } else if (D_800CC2D0[i].unk_04 == 0x3B) {
+                        rowA = 11;
+                        rowB = 14;
+                        tileS = 0x200;
+                        tileT = 0x1E0;
+                    } else {
+                        rowA = 8;
+                        rowB = 9;
+                        tileS = 0x240;
+                        tileT = 0x60;
+                    }
+                    break;
+                }
+                for (j = 0; j < D_800CC2D0[i].model->unk_19A; j++) {
+                    gSPScisTextureRectangle(dl++, x, y, (rows[rowA] << 2) + x, (rows[rowB] << 2) + y,
+                                            G_TX_RENDERTILE, tileS, tileT, 0x400, step);
+                    x -= 0x2C;
+                }
+            }
+        }
+    }
+    if ((D_8008FDC0 & 0x80) && D_800872A0 != NULL) {
+        total = D_800E0BE7;
+        for (i = 0; i <= D_80082FA0; i++) {
+            y = (s32)D_800BE628[i].top + 5;
+            func_1504332C(0xFF, 0xFF, 0xFF, 0xFF);
+            if (D_800872A0[i].unk20 > 0) {
+                x = D_800BE628[i].left;
+                func_150916B4(x + 0x17, y + 0x19, D_800872A0[i].unk20, 0xC0);
+            }
+            x = (s32)D_800BE628[i].left + (width >> 1);
+            lap = D_800872A0[i].unk27 + 1;
+            if (lap <= total) {
+                func_15042D94(x, y, 0xC1, D_8009DCF4, D_800E0BD8->unk20[D_800E0AC0[i]]);
+                func_15042D94((s32)D_800BE628[i].left + 0x1D, y + 0xE, 0xC1, D_8009DCF8, lap, total);
+                func_150916B4(x, (s32)D_800BE628[i].bottom - 0xC, D_800872A0[i].unk1C, 0xC0);
+            }
+        }
+    }
+    if (D_800BEAC1 == 0 && (D_8008FDC0 & 0x1000)) {
+        f32 scale;
+        s32 radius;
+        s32 rectX;
+        s32 rectY;
+        f32 dx;
+        f32 dy;
+        f32 px;
+        s32 size;
+        f32 pz;
+        f32 centerX;
+        f32 centerY;
+
+        scale = 0.013f;
+        x = ((s32)D_800BE628->right - rows[32]) << 2;
+        if (D_8008FE1C != 1.0f) {
+            radius = 6;
+            scale *= 1.56f;
+            size = 0x63;
+        } else {
+            radius = 4;
+            size = 0x40;
         }
         if (D_8008FDBC & 0x40) {
-            mapTexture = (u8 *) D_CF2;
+            j = (s32)D_CF2;
         } else {
-            mapTexture = (u8 *) D_CF1;
+            j = (s32)D_CF1;
         }
-        temp_v0_3 = func_1510D0EC((s32)mapTexture, 0, 3, 0);
-        gDPLoadTextureBlockS(dl++, temp_v0_3, G_IM_FMT_IA, G_IM_SIZ_8b, 64, 64, 0, G_TX_CLAMP, G_TX_CLAMP, 6, 6, G_TX_NOLOD, G_TX_NOLOD);
-        gDPSetOtherMode(dl++, 0x2C3F, 0x504244);
-        if (D_8008FD90 > 0) {
-            do {
-                if (func_150859AC(player, 3) > 0) {
-                    temp_s5 = (rows[24] + (s32) ((GameBC510Camera *)D_800BE628)[player].unk24 + rows[21]) * 4;
-                    temp_t1 = temp_s3 - rows[32] * 4;
-                    temp_t2 = temp_s5 - rows[32] * 4;
-                    gDPPipeSync(dl++);
-                    gDPSetEnvColor(dl++, 0xFF, 0xFF, 0xFF, 0x80);
-                    gDPSetCombineLERP(dl++, TEXEL0, 0, ENVIRONMENT, 0, TEXEL0, 0, ENVIRONMENT, 0, TEXEL0, 0, ENVIRONMENT, 0, TEXEL0, 0,
-                                      ENVIRONMENT, 0);
-                    gSPScisTextureRectangle(dl++, temp_t1, temp_t2, barSize * 4 + temp_t1, barSize * 4 + temp_t2,
-                                            G_TX_RENDERTILE, 0, 0, scale, scale);
-                    gDPPipeSync(dl++);
-                    gDPSetCombineLERP(dl++, 1, 0, ENVIRONMENT, 0, 0, 0, 0, 1, 1, 0, ENVIRONMENT, COMBINED, 0, COMBINED, 0,
-                                      PRIMITIVE);
-                    markerActor = &D_800CC2D0;
-                    var_s1_3 = 0;
-                    do {
-                        if ((var_s1_3 == player) || ((var_s1_3 < D_8008FD8C) && (func_150859AC(var_s1_3, 3) > 0)) || (markerActor->team != 0)) {
-                            gDPPipeSync(dl++);
-                            if (var_s1_3 == player) {
-                                gDPSetEnvColor(dl++, 0x00, 0xFF, 0x00, 0xFF);
-                            } else if (var_s1_3 < D_8008FD8C) {
-                                gDPSetEnvColor(dl++, 0xFF, 0x00, 0x00, 0xFF);
-                            } else {
-                                gDPSetEnvColor(dl++, 0xFF, 0xFF, 0xFF, 0xFF);
-                            }
-                            var_s2 = (s32) ((f32) temp_s3 + D_8009DE78 + (f32) (s32) (markerActor->x * mapScale));
-                            var_t1 = (s32) ((f32) temp_s5 + D_8009DE74 + (f32) (s32) (markerActor->z * mapScale));
-                            gSPScisTextureRectangle(dl++, var_s2 - markerHalf, var_t1 - markerHalf, var_s2 + markerHalf, var_t1 + markerHalf,
-                                                    G_TX_RENDERTILE, 0, 0, 0x400, 0x400);
+        tex = func_1510D0EC(j, NULL, 3, 0);
+        { GameBC510Command *packet = dl++; packet->w0 = 0xFD700000; packet->w1 = tex; }
+        { GameBC510Command *packet = dl++; packet->w0 = 0xF5700000; packet->w1 = 0x07098260; }
+        { GameBC510Command *packet = dl++; packet->w0 = 0xE6000000; packet->w1 = 0; }
+        { GameBC510Command *packet = dl++; packet->w0 = 0xF3000000; packet->w1 = 0x077FF000; }
+        { GameBC510Command *packet = dl++; packet->w0 = 0xE7000000; packet->w1 = 0; }
+        { GameBC510Command *packet = dl++; packet->w0 = 0xF5681000; packet->w1 = 0x00098260; }
+        { GameBC510Command *packet = dl++; packet->w0 = 0xF2000000; packet->w1 = 0x000FC0FC; }
+        { GameBC510Command *packet = dl++; packet->w0 = 0xEF002C3F; packet->w1 = 0x00504244; }
+        for (i = 0; i < D_8008FD90; i++) {
+            if (func_150859AC(i, 3) > 0) {
+                y = ((s32)D_800BE628[i].top + rows[21] + rows[24]) << 2;
+                { GameBC510Command *packet = dl++; packet->w0 = 0xE7000000; packet->w1 = 0; }
+                { GameBC510Command *packet = dl++; packet->w0 = 0xFB000000; packet->w1 = 0xFFFFFF80; }
+                { GameBC510Command *packet = dl++; packet->w0 = 0xFC129A25; packet->w1 = 0xFF37FFFF; }
+                rectX = x - (rows[32] << 2);
+                rectY = y - (rows[32] << 2);
+                gSPScisTextureRectangle(dl++, rectX, rectY, (size << 2) + rectX, (size << 2) + rectY,
+                                        G_TX_RENDERTILE, 0, 0, step, step);
+                { GameBC510Command *packet = dl++; packet->w0 = 0xE7000000; packet->w1 = 0; }
+                { GameBC510Command *packet = dl++; packet->w0 = 0xFC62FEC5; packet->w1 = 0xFFFFFBFD; }
+                for (j = 0; j != 25; j++) {
+                    if (j == i || (j < D_8008FD8C && func_150859AC(j, 3) > 0) || D_800CC2D0[j].team != 0) {
+                        gDPPipeSync(dl++);
+                        centerY = y + 3.4f;
+                        centerX = x + 3.6f;
+                        if (j == i) {
+                            { GameBC510Command *packet = dl++; packet->w0 = 0xFB000000; packet->w1 = 0x00FF00FF; }
+                        } else if (j < D_8008FD8C) {
+                            { GameBC510Command *packet = dl++; packet->w0 = 0xFB000000; packet->w1 = 0xFF0000FF; }
+                        } else {
+                            { GameBC510Command *packet = dl++; packet->w0 = 0xFB000000; packet->w1 = 0xFFFFFFFF; }
                         }
-                        var_s1_3 += 1;
-                        markerActor++;
-                    } while (var_s1_3 != 0x19);
+                        dx = D_800CC2D0[j].x * scale;
+                        dy = D_800CC2D0[j].z * scale;
+                        px = (s32)dx;
+                        pz = (s32)dy;
+                        gSPScisTextureRectangle(dl++, (s32)(centerX + px) - radius, (s32)(centerY + pz) - radius, (s32)(centerX + px) + radius, (s32)(centerY + pz) + radius,
+                                                G_TX_RENDERTILE, 0, 0, 0x400, 0x400);
+                    }
                 }
-                player += 1;
-            } while (player < D_8008FD90);
+            }
         }
     }
-    if ((D_800BEAC1 == 0) && (D_8008FDC0 & 0x20)) {
-        dl = func_15093B58(dl, scale, &rows[0], 0x2C30, 0);
+    if (D_800BEAC1 == 0 && (D_8008FDC0 & 0x20)) {
+        dl = func_15093B58(dl, step, rows, 0x2C30, 0);
     }
     return dl;
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_150918EC */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_BC510/func_150918EC.s")
 /* Call context: func_15093878: unique active project prototype */
 void func_15093878(void);
 extern u8 D_800D2458;
@@ -1789,17 +1762,10 @@ GameBC510Command *func_15093B58(GameBC510Command *dl, s32 step, s16 *rows, s32 m
 }
 
 /*
- * This unit's complete .data section, 0x80087390-0x800873CC plus end-of-object padding to 0x800873D0.
+ * The last tables of this unit's .data section, 0x80087390-0x800873CC plus end-of-object padding to 0x800873D0. The
+ * section opens with D_80087390 and the initializer of a func_150918EC local, both above.
  * Evidence: docs/evidence/data-layout/game_unit_data.md
  */
-Gfx D_80087390[] = {
-    gsSPTexture(0xFFFF, 0xFFFF, 0, G_TX_RENDERTILE, G_ON),
-    gsDPPipeSync(),
-    gsDPSetCombineMode(G_CC_DECALRGBA, G_CC_DECALRGBA),
-    gsSPEndDisplayList(),
-};
-/* func_150918EC copies these four bytes whole into its frame: likely a local initializer. */
-u8 D_800873B0[4] = { 0, 0, 0, 0 };
 u8 D_800873B4[] = { 4, 16, 25, 39, 53 };
 u8 D_800873BC[] = { 12, 9, 14, 12, 10 };
 /* Indexed by the low and high bits of one func_150859AC result. */

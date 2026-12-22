@@ -5,10 +5,7 @@
  * Reviewed source unit: src/game/game_A28B0.c
  * Boundary evidence: docs/evidence/boundaries/game/mapping/game_dispatcher_callback_groups.md
  *
- * TODO: Implement these source-unit functions:
- * - func_15077508
- *
- * Unmatched members use generated GLOBAL_ASM placeholders below.
+ * Every source-unit function has a C body.
  */
 
 typedef struct GameA28B0NestedState {
@@ -64,7 +61,13 @@ typedef struct GameA28B0State {
     u8 field_10E;
     u8 pad10F[0xD5];
     u8 field_1E4;
-    u8 pad1E5[0x33];
+    u8 pad1E5[0x2A];
+    u8 unk_20F;
+    u8 unk_210;
+    u8 unk_211;
+    u8 unk_212;
+    u8 unk_213[3];
+    s16 unk_216;
     s32 unk_218;
     s16 unk_21C;
     u8 field_21E;
@@ -93,7 +96,9 @@ typedef struct GameA28B0State {
     u8 field_251;
     u8 pad252[2];
     u8 field_254;
-    u8 pad255[0x8F];
+    u8 pad255[7];
+    s32 unk_25C;
+    u8 unk_260[0x84];
     s32 unk_2E4;
     s32 unk_2E8;
     s32 unk_2EC;
@@ -869,9 +874,9 @@ void func_15077404(void) {
 void func_150774B4(void) {
     u8 temp_v1;
 
-    temp_v1 = D_800D154C->pad1E5[0x2C];
-    if ((temp_v1 == D_800D154C->pad1E5[0x2A]) || (temp_v1 == 0xFF)) {
-        *(s32 *)((u8 *)D_800D154C + 0x25C) = (s32) (*(s32 *)((u8 *)D_800D154C + 0x25C) | 0x800);
+    temp_v1 = D_800D154C->unk_211;
+    if ((D_800D154C->unk_20F == temp_v1) || (temp_v1 == 0xFF)) {
+        D_800D154C->unk_25C |= 0x800;
         func_15075400((s32) D_800D1890);
     }
 }
@@ -879,10 +884,24 @@ s32 func_15086CBC(s32, f32 *, f32 *, f32 *);
 s32 func_15086098(f32, f32, f32, s8, s8, u8 *, u8 *);
 s32 func_15086364(s32, s8, s8, u8 *, u8 *);
 f32 func_150ADA68(void);
-extern u8 *D_800D2350;
+
+/* 16-byte path node; same record as GameB3020Point in game_B3020.c. */
+typedef struct GameA28B0PathNode {
+    s16 x;
+    s16 y;
+    s16 z;
+    u8 group;
+    u8 unk_07;
+    u8 radius;
+    u8 links[5];
+    u8 room;
+    u8 unk_0F;
+} GameA28B0PathNode;
+
+extern GameA28B0PathNode *D_800D2350;
 extern s32 D_800D2354;
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_15077508 CURRENT (8222) */
+/* Script command: pick the next path node for the current actor and store its position in the actor's grid. */
 void func_15077508(void) {
     s32 target;
     f32 x;
@@ -892,100 +911,117 @@ void func_15077508(void) {
     s8 second_flag;
     s32 index;
     s32 choice;
-    f32 best;
+    GameA28B0PathNode *node;
+    GameA28B0PathNode *previous;
     f32 random;
-    f32 width;
-    f32 dx;
-    f32 dz;
-    f32 length;
-    u8 *node;
+    f32 distance;
+    f32 best;
+    f32 dirX;
+    f32 dirZ;
 
     target = 0xFF;
     if (D_800D1890 != 1) {
-        if (D_800D154C->pad1E5[0x2C] == D_800D154C->pad1E5[0x2A]) {
-            *(s16 *)((u8 *)D_800D154C + 0x216) = 0;
-            *(s32 *)((u8 *)D_800D154C + 0x25C) |= 0x800;
+        if (D_800D154C->unk_20F == D_800D154C->unk_211) {
+            D_800D154C->unk_216 = 0;
+            D_800D154C->unk_25C |= 0x800;
             return;
         }
-        if (D_800D154C->pad1E5[0x2C] == 0xFF) {
-            *(s16 *)((u8 *)D_800D154C + 0x216) = 0;
+        if (D_800D154C->unk_211 == 0xFF) {
+            D_800D154C->unk_216 = 0;
         }
     }
-    *(s32 *)((u8 *)D_800D154C + 0x25C) &= ~0x800;
+    D_800D154C->unk_25C &= ~0x800;
     if (D_800D2108[D_800D154C->pad10F[0x30]] - 1 > 0) {
         second_flag = 0;
         first_flag = 0;
-        if (D_800D154C->pad1E5[0x2C] != 0xFF) {
+        if (D_800D154C->unk_211 != 0xFF) {
             first_flag = 1;
         }
-        if (D_800D154C->pad1E5[0x2D] != 0xFF) {
+        if (D_800D154C->unk_212 != 0xFF) {
             second_flag = 1;
         }
-        if (D_800D154C->pad1E5[0x2A] == 0xFF) {
+        if (D_800D154C->unk_20F == 0xFF) {
             if (D_800D1890 == 1) {
                 second_flag = 0;
                 first_flag = 0;
-                target = D_800D154C->pad1E5[0x2B];
+                target = D_800D154C->unk_210;
             }
             if (target == 0xFF) {
-                target = func_15086098(D_800D154C->position_x, D_800D154C->position_y,
-                    D_800D154C->position_z, first_flag, second_flag,
-                    &D_800D154C->pad1E5[0x2C], &D_800D154C->pad1E5[0x2D]);
+                target = func_15086098(D_800D154C->position_x, D_800D154C->position_y, D_800D154C->position_z,
+                    first_flag, second_flag, &D_800D154C->unk_211, &D_800D154C->unk_212);
             }
-        } else if (D_800D154C->pad1E5[0x2A] != 0xFF) {
+        } else if (D_800D154C->unk_20F != 0xFF) {
             if (D_800D1890 == 1) {
                 choice = 0xFF;
-                if (D_800D154C->pad1E5[0x2B] != 0xFF) {
+                node = &D_800D2350[D_800D154C->unk_20F];
+                // RULE-EXCEPTION: compiler-deleted body (maintainer ruling 2026-12-22, MATCH-PENDING): this direction from the
+                // previous node is never read. The ROM keeps the outer test (0x15077674 lbu, 0x15077684 beq to the next
+                // instruction) and skips seven temporaries ($t9 at 0x15077664, then $t7 at 0x150776A8), which fits one index
+                // shift and two lh, lh, subu deltas. It shows nothing of the sqrtf, the divisions or the zero-length guard, so
+                // their wording is a guess: `if (distance == 0.0f) distance = 1.0f;` and a `> 0.0f` test give the same bytes.
+                // Without the body the empty test scores 5773; without the guard it scores 5388. The rules checker does not
+                // flag this form.
+                if (D_800D154C->unk_210 != 0xFF) {
+                    previous = &D_800D2350[D_800D154C->unk_210];
+                    dirX = node->x - previous->x;
+                    dirZ = node->z - previous->z;
+                    distance = sqrtf(dirX * dirX + dirZ * dirZ);
+                    if (distance != 0.0f) {
+                        dirX /= distance;
+                        dirZ /= distance;
+                    } else {
+                        dirX = 0.0f;
+                        dirZ = 0.0f;
+                    }
                 }
                 best = 10.0f;
-                index = 0;
-                node = D_800D2350 + D_800D154C->pad1E5[0x2A] * 16;
-                do {
-                    if (node[9] != 0xFF && D_800D154C->pad1E5[0x2B] != node[9]) {
+                for (index = 0; index < 5; index++) {
+                    if (node->links[index] != 0xFF && D_800D154C->unk_210 != node->links[index]) {
                         random = func_150ADA68();
                         if (random < best) {
                             best = random;
-                            choice = node[9];
+                            choice = node->links[index];
                         }
                     }
-                    index++;
-                    node++;
-                } while (index != 5);
+                }
                 target = choice;
                 if (choice == 0xFF) {
-                    *(s32 *)((u8 *)D_800D154C + 0x25C) |= 0x800;
-                    target = D_800D154C->pad1E5[0x2B];
+                    D_800D154C->unk_25C |= 0x800;
+                    target = D_800D154C->unk_210;
                 }
             } else {
-                target = func_15086364(D_800D154C->pad1E5[0x2A], first_flag, second_flag,
-                    &D_800D154C->pad1E5[0x2C], &D_800D154C->pad1E5[0x2D]);
+                target = func_15086364(D_800D154C->unk_20F, first_flag, second_flag, &D_800D154C->unk_211,
+                    &D_800D154C->unk_212);
             }
         }
         if (target != 0xFF) {
             D_800D154C->field_21E = 0;
             if (func_15086CBC(target, &x, &y, &z) != 0) {
-                *(s16 *)((u8 *)D_800D154C + 0x216) = D_800D2354;
-                D_800D154C->pad1E5[0x2B] = D_800D154C->pad1E5[0x2A];
-                D_800D154C->pad1E5[0x2A] = target;
-                width = (f32)(u32)D_800D2350[target * 16 + 8];
-                dx = x - D_800D154C->position_x;
-                dz = z - D_800D154C->position_z;
-                width = 2.0f * width;
-                length = sqrtf(dx * dx + dz * dz);
-                if (length > 1.0f) {
-                    length = func_150ADA68() * width / length;
-                    x -= dz * length;
-                    z += dx * length;
+                D_800D154C->unk_216 = D_800D2354;
+                D_800D154C->unk_210 = D_800D154C->unk_20F;
+                D_800D154C->unk_20F = target;
+                // RULE-EXCEPTION: bare block scope (maintainer ruling 2026-12-22, MATCH-PENDING): the ROM keeps the node
+                // index shift after the unk_20F store (0x15077798 sll) and leaves the bc1f delay slot empty (0x15077800
+                // nop); without the block, function-scope locals score 700.
+                {
+                    f32 width = D_800D2350[target].radius * 2.0f;
+                    f32 dx = x - D_800D154C->position_x;
+                    f32 dz = z - D_800D154C->position_z;
+                    f32 length = sqrtf(dx * dx + dz * dz);
+
+                    if (length > 1.0f) {
+                        length = func_150ADA68() * width / length;
+                        x -= dz * length;
+                        z += dx * length;
+                    }
                 }
-                D_800D2104[D_800D154C->pad10F[0x30]]->values[0][0] = (s32)x;
-                D_800D2104[D_800D154C->pad10F[0x30]]->values[0][1] = (s32)y;
-                D_800D2104[D_800D154C->pad10F[0x30]]->values[0][2] = (s32)z;
+                D_800D2104[D_800D154C->pad10F[0x30]]->values[0][0] = x;
+                D_800D2104[D_800D154C->pad10F[0x30]]->values[0][1] = y;
+                D_800D2104[D_800D154C->pad10F[0x30]]->values[0][2] = z;
             }
         }
     }
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_15077508 */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_A28B0/func_15077508.s")
 void func_150778F0(void) {
     u8 limit;
     u8 override;
@@ -1046,7 +1082,7 @@ void func_15077B80(void) {
     s32 mask;
 
     mask = (D_800D1890 << 8) + D_800D1891;
-    *(s32 *)((u8 *)D_800D154C + 0x25C) |= mask;
+    D_800D154C->unk_25C |= mask;
 }
 struct127 *func_1505F0AC(s32);
 
@@ -1062,7 +1098,7 @@ void func_15077BE4(void) {
 
     mask = (D_800D1890 << 8) + D_800D1891;
     mask = ~mask;
-    *(s32 *)((u8 *)D_800D154C + 0x25C) &= mask;
+    D_800D154C->unk_25C &= mask;
 }
 void func_15077C1C(void) {
     D_800D154C->field_23D = D_800D1890;
