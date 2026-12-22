@@ -222,11 +222,17 @@ accesses to members:
 
 It follows structure types over the whole program: from callers to parameters,
 through assignments, pointer members and returns, and through the ROM's
-callback tables. A pointer keeps a type only when one structure reaches it and
-that structure has a member of the same width at every offset the code uses.
-Copies of the touched units are then compiled in the toolchain container. A
-conversion is reported, and written by `--apply`, only when they all give
-identical code and data without a new warning.
+callback tables. A pointer keeps a type only when one shared structure reaches
+it and that structure has a member of the same width at every offset the code
+uses. A variable's own declaration outranks what reaches it; casts, callers and
+prototypes that disagree leave the pointer as it is. Structures private to a
+unit and plain vectors do not count as reaching it.
+
+Copies of the touched units, and of every unit that names a function whose
+prototype changed, are then compiled in the toolchain container. A conversion
+is reported, and written by `--apply`, only when they all give identical code,
+data and variable positions without a new warning. `--apply` writes all files
+or none, also when it is interrupted.
 
 - The report gives a reason for every function that is left. "No shared
   structure reaches it" means the structure has to be described first, under
@@ -237,10 +243,17 @@ identical code and data without a new warning.
 - Identical code does not prove a type. Read the diff, the notes about members
   of another sign or kind, and the listed comments that name an old offset.
   Then run `./conker build`, `./conker game-build` and `./conker rules`.
-- It needs clang on the host (`CONKER_CLANG` names another one). Without the
-  ROM it runs, but does not follow callback tables. `--no-compile` plans
-  without the gate and cannot be combined with `--apply`. Facts read from each
-  unit, a few MB in all, are kept in `build/r4-convert/cache`.
+- The unit, and the header with the prototype, must include the header that
+  defines the structure: `game_functions.h` does not see `game_objects.h`.
+- `--skip` leaves a function as it is. Functions and types that earlier reviews
+  doubted are held back; naming the function, or `--include-type`, tries them.
+- It needs clang on the host (`CONKER_CLANG` names another one). The callback
+  tables need the ROM, `./conker host-setup` (PyYAML) and `./conker game-asm`
+  (reference assembly). Only they tell effect objects apart, so `--apply`
+  refuses to run without them, and a dry run warns that some types are wrong.
+- `--no-compile` plans without the gate and cannot be combined with `--apply`.
+  Facts read from each unit, a few MB in all, are kept in
+  `build/r4-convert/cache`; working copies of a killed run go at the next start.
 
 ## Match one function
 

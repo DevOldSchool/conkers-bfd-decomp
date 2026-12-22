@@ -6,7 +6,9 @@ assignment, argument, return, comparison and callback table of all units at
 once, and through the pointer members of labelled structures. A label is
 accepted only when every access through the pointer hits a member of the same
 width. A node that two different labels reach gets none: a type is never
-chosen by vote.
+chosen by vote. Only a variable's own declaration outranks what reaches it.
+Structures private to a unit and generic ones (`Vec3f`) are not labels: they do
+not say which shared structure the object is.
 """
 from __future__ import annotations
 
@@ -145,10 +147,13 @@ def shared_type_names(root: Path) -> set[str]:
     """Structures the project's headers define."""
     names: set[str] = set()
     for path in sorted((root / "include").glob("*.h")):
-        text = path.read_text(errors="replace")
-        names.update(re.findall(r"\}\s*(\w+)\s*;", text))
-        names.update(re.findall(r"(?:struct|union)\s+(\w+)\s*\{", text))
+        names |= structure_names(path.read_text(errors="replace"))
     return names
+
+
+def structure_names(text: str) -> set[str]:
+    """Structures a header's text defines, by tag and by typedef."""
+    return set(re.findall(r"\}\s*(\w+)\s*;", text)) | set(re.findall(r"(?:struct|union)\s+(\w+)\s*\{", text))
 
 
 def fits(types: TypeTable, record: str, accesses: list[Access]) -> Access | None:
@@ -184,7 +189,8 @@ class Program:
         self.variable_unit: dict[str, str] = {}
         self.neighbours: dict[str, list[str]] = defaultdict(list)
         self.accesses: dict[str, list[Access]] = defaultdict(list)
-        self.declared: dict[str, Counter] = defaultdict(Counter)  # labels that declarations and casts give
+        self.declared: dict[str, set[str]] = defaultdict(set)  # labels a node's own declarations give
+        self.suggested: dict[str, set[str]] = defaultdict(set)  # labels that casts and prototypes give
         self.home: dict[str, tuple[TypeTable, str]] = {}  # label -> where its layout is known
         for unit in units:
             self.add(unit)
@@ -204,17 +210,17 @@ class Program:
                 self.home.setdefault(self.label(unit, record), (unit.types, record))
         for key, variable in unit.variables.items():
             self.variables[key], self.variable_unit[key] = variable, unit.path
-            self.declare(key, self.pointed(unit, variable.type), 5)
+            self.declare(self.declared, key, self.pointed(unit, variable.type))
         for name, text in unit.globals.items():
-            self.declare(f"G|{name}", self.pointed(unit, text), 5)
+            self.declare(self.declared, f"G|{name}", self.pointed(unit, text))
             record = unit.types.record(text.split("[")[0])
-            self.declare(f"&G|{name}", self.label(unit, record) if record else None, 5)
+            self.declare(self.declared, f"&G|{name}", self.label(unit, record) if record else None)
         for prototype in unit.prototypes:
             for index, text in enumerate(prototype.parameters):
-                self.declare(f"P|{prototype.name}|{index}", self.pointed(unit, text), 1)
-            self.declare(f"R|{prototype.name}", self.pointed(unit, prototype.type.split("(")[0]), 1)
+                self.declare(self.suggested, f"P|{prototype.name}|{index}", self.pointed(unit, text))
+            self.declare(self.suggested, f"R|{prototype.name}", self.pointed(unit, prototype.type.split("(")[0]))
         for key, text in unit.casts:
-            self.declare(key, self.pointed(unit, text), 1)
+            self.declare(self.suggested, key, self.pointed(unit, text))
         for edge in unit.edges:
             self.join(edge.left, edge.right)
         for key, access in unit.accesses:
@@ -224,9 +230,10 @@ class Program:
         self.neighbours[left].append(right)
         self.neighbours[right].append(left)
 
-    def declare(self, key: str, label: str | None, weight: int) -> None:
+    @staticmethod
+    def declare(labels: dict[str, set[str]], key: str, label: str | None) -> None:
         if label:
-            self.declared[key][label] += weight
+            labels[key].add(label)
 
     def label(self, unit: UnitFacts, record: str) -> str:
         """A shared structure's own name; another one's is qualified by its unit."""
@@ -272,6 +279,19 @@ class Labels:
         self.of: dict[str, str] = {}
         self.refused: dict[str, str] = {}  # node -> reason
         self.private: dict[str, str] = {}  # node -> structure that does not spread
+        self.fixed: set[str] = set()  # nodes whose label is their own declaration or the ROM's class table
+        # Labels that meet only after they have spread refuse the nodes where
+        # they meet. What spread from those nodes is then wrong too: start again.
+        conflicts: dict[str, str] = {}
+        while True:
+            self.infer(conflicts)
+            found = self.conflicts()
+            if not found:
+                break
+            conflicts.update(found)
+
+    def infer(self, conflicts: dict[str, str]) -> None:
+        self.of, self.refused, self.private, self.fixed = {}, dict(conflicts), {}, set()
         self.seed()
         for _ in range(ROUNDS):
             if not self.spread():
@@ -282,16 +302,22 @@ class Labels:
         for key, labels in program.effects.items():
             if len(labels) == 1:
                 self.of[key] = next(iter(labels))
+                self.fixed.add(key)
             else:
                 self.refused[key] = "called for several effect classes"
-        for key, counts in program.declared.items():
-            label, weight = counts.most_common(1)[0]
-            if len(counts) > 1 and weight < 5:
+        for key in sorted(set(program.declared) | set(program.suggested)):
+            if key in self.of or key in self.refused:
                 continue
-            if ":" in label or label in GENERIC_TYPES:
-                self.private[key] = label
+            labels = program.declared.get(key) or program.suggested[key]
+            shared = {label for label in labels if ":" not in label and label not in GENERIC_TYPES}
+            if len(shared) > 1:
+                self.refused[key] = reached_by(shared)
+            elif labels == shared:
+                self.of[key] = next(iter(shared))
+                if key in program.declared:
+                    self.fixed.add(key)
             else:
-                self.of.setdefault(key, label)
+                self.private[key] = min(labels - shared)
         for key in program.variables:
             if program.is_number(key):
                 self.refused[key] = "a number"
@@ -329,7 +355,7 @@ class Labels:
                       if other in self.of and other not in self.refused}
             labels.update(by_field.get(key, ()))
             if len(labels) > 1:
-                self.refused[key] = "reached by " + " and ".join(sorted(labels))
+                self.refused[key] = reached_by(labels)
             elif labels:
                 label = labels.pop()
                 misfit = self.misfit(key, label)
@@ -339,6 +365,17 @@ class Labels:
                     found[key] = label
         self.of.update(found)
         return bool(found)
+
+    def conflicts(self) -> dict[str, str]:
+        """Labelled nodes that another label reaches as well."""
+        found = {}
+        for key, label in self.of.items():
+            if key in self.fixed or key.startswith("&"):
+                continue
+            labels = {self.of[other] for other in self.program.neighbours.get(key, ()) if other in self.of}
+            if labels - {label}:
+                found[key] = reached_by(labels | {label})
+        return found
 
     def misfit(self, key: str, label: str) -> str | None:
         if label not in self.program.home:
@@ -361,6 +398,10 @@ class Labels:
         if ":" in label:
             return f"private structure {label.split(':', 1)[1]}"
         return f"{label} is held back" if label in HELD_TYPES else f"already {label}"
+
+
+def reached_by(labels: set[str]) -> str:
+    return "reached by " + " and ".join(sorted(labels))
 
 
 def assignable(program: Program, key: str) -> bool:

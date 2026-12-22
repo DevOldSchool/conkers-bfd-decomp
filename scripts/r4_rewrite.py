@@ -19,7 +19,7 @@ import re
 from typing import NamedTuple
 
 from r4_facts import (FUNCTION, VALUE_CASTS, Member, TypeTable, Unit, body_of, called_function, constant, is_expression,
-                      local_key, normalize, spell)
+                      key_function, local_key, normalize, spell)
 
 BYTE_TYPES = ("u8", "s8", "void")
 FLOATS = ("f32", "f64")
@@ -896,9 +896,14 @@ class Conversion:
         """
         return spell(parameter) != "void *" or name in self.defined or name not in self.declared_here
 
+    def sees(self, label: str) -> bool:
+        """Whether the unit includes the header that defines a structure."""
+        kind, record, _ = self.unit.types.resolve(type_spelling(self.unit.types, label))
+        return kind == "record" and self.unit.types.layout(record) is not None
+
     def spelled(self, assignment: dict[str, str]) -> dict[str, str]:
-        """The assignment with each structure as this unit names it."""
-        return {key: type_spelling(self.unit.types, label) for key, label in assignment.items()}
+        """The assignment with each structure as this unit names it, without those it does not see."""
+        return {key: type_spelling(self.unit.types, label) for key, label in assignment.items() if self.sees(label)}
 
     def run(self, assignment: dict[str, str], whole: set[str], refuse_casts: bool = False) -> dict[str, Result]:
         """Results by function; the key "" holds the edits outside functions.
@@ -907,9 +912,13 @@ class Conversion:
         the uses of retyped variables and of retyped callees change.
         """
         assigned = self.spelled(assignment)
+        unseen = {key_function(key): label for key, label in assignment.items() if key not in assigned}
         results = {}
         for node in self.unit.functions:
             name = node["name"]
+            if name in unseen:
+                results[name] = Result(refused=f"its unit does not include the header that defines {unseen[name]}")
+                continue
             result = FunctionRewriter(self, node, assigned, name in whole).run()
             if result.edits and refuse_casts:
                 reason = self.added_cast(node, result, name in whole)

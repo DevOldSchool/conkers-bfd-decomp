@@ -2,7 +2,8 @@
 """The byte and warning gate of `r4_convert`.
 
 A converted unit passes when the pinned compiler turns it into the same code,
-data, relocations and section sizes as before and prints no new warning. `Gate`
+data, relocations, section sizes and variable positions as before and prints no
+new warning. `Gate`
 runs on the host. It compiles copies of the sources under a scratch directory
 through a compiler function, normally `container_compiler`, which runs this
 file inside the warm toolchain container:
@@ -33,6 +34,7 @@ from typing import NamedTuple
 ROOT = Path(__file__).resolve().parent.parent
 VISIBLE_SECONDS = 20
 DATA_SECTIONS = (".data", ".rodata", ".sdata", ".rdata")
+STORAGE_SECTIONS = DATA_SECTIONS + (".bss", ".sbss", "*COM*")
 DEBUG_SECTION_RE = re.compile(r"mdebug|comment|gptab|reginfo|options|pdr|note")
 FUNCTION_LABEL_RE = re.compile(r"^[0-9a-f]+ <(\w+)>:")
 DIAGNOSTIC_RE = re.compile(
@@ -67,6 +69,12 @@ def function_digests(disassembly: str) -> dict[str, str]:
     return {name: hashlib.sha256("\n".join(lines).encode()).hexdigest() for name, lines in functions.items()}
 
 
+def storage_symbols(table: str) -> list[str]:
+    """The lines of a symbol table that place variables: .bss has no contents that would show a move."""
+    return sorted(line for line in table.splitlines()
+                  if "\t" in line and line.split("\t")[0].split()[-1] in STORAGE_SECTIONS)
+
+
 def read_object(path: Path) -> tuple[str, dict[str, str]]:
     def objdump(*arguments: str) -> str:
         result = subprocess.run(["mips-linux-gnu-objdump", *arguments, str(path)], capture_output=True, text=True)
@@ -76,7 +84,8 @@ def read_object(path: Path) -> tuple[str, dict[str, str]]:
     code = objdump("-drz")
     sizes = [" ".join(line.split()[1:3]) for line in objdump("-h").splitlines()
              if re.match(r"\s*\d+ ", line) and not DEBUG_SECTION_RE.search(line)]
-    listing = "\n".join((code, objdump("-s", *sections), objdump("-r", *sections), *sizes))
+    listing = "\n".join((code, objdump("-s", *sections), objdump("-r", *sections), *sizes,
+                         *storage_symbols(objdump("-t"))))
     return hashlib.sha256(listing.encode()).hexdigest(), function_digests(code)
 
 
@@ -263,7 +272,7 @@ class Gate:
             elif new.digest is None:
                 problems[unit] = Problem(unit, "it would not compile: " + " ".join(new.log.split())[-200:])
             elif new.digest != old.digest:
-                problems[unit] = Problem(unit, "its data or section sizes would change")
+                problems[unit] = Problem(unit, "its data, section sizes or variable positions would change")
         return problems
 
 

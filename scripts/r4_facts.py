@@ -34,9 +34,10 @@ import sys
 from typing import NamedTuple
 import zlib
 
+INCLUDE_DIRECTORIES = ("include", "lib/ultralib/include")
 FLAGS = (
     "-target", "mips-unknown-elf", "-fsyntax-only", "-std=gnu89", "-nostdinc",
-    "-Iinclude", "-Ilib/ultralib/include",
+    *(f"-I{directory}" for directory in INCLUDE_DIRECTORIES),
     "-D_LANGUAGE_C", "-D_FINALROM", "-D_MIPS_SZLONG=32", "-DPROFILE_US=1",
     "-w", "-Wno-everything", "-Wno-error=int-conversion",
     "-Wno-error=incompatible-function-pointer-types", "-Wno-error=return-mismatch",
@@ -69,6 +70,15 @@ class FactsError(Exception):
 
 def find_clang() -> str | None:
     return shutil.which(os.environ.get("CONKER_CLANG") or "clang")
+
+
+def clang_identity(clang: str) -> str:
+    """Path and version of a clang: another one may read a unit differently."""
+    try:
+        version = subprocess.run([clang, "--version"], capture_output=True, text=True).stdout
+    except OSError:
+        version = ""
+    return f"{clang}\n{version}"
 
 
 # ---------------------------------------------------------------- syntax tree
@@ -126,18 +136,20 @@ def parse(clang: str, root: Path, unit: str) -> tuple[list[dict], str]:
 class Reader:
     """Parses units of a tree, and keeps their facts on disk.
 
-    An entry is keyed by the unit's text and every header. Only the facts are
-    kept, a few kilobytes each: a syntax tree is a thousand times larger, so
-    `unit` parses again.
+    An entry is keyed by the unit's text, every header a unit can include, this
+    file and the clang that read it. Only the facts are kept, a few kilobytes
+    each: a syntax tree is a thousand times larger, so `unit` parses again.
     """
 
     def __init__(self, directory: Path | None, clang: str, root: Path):
         self.directory, self.clang, self.root = directory, clang, root
         digest = hashlib.sha256(CACHE_VERSION.encode())
         digest.update(Path(__file__).read_bytes())
-        for path in sorted((root / "include").rglob("*")):
-            if path.is_file():
-                digest.update(path.name.encode() + path.read_bytes())
+        digest.update(clang_identity(clang).encode())
+        for directory in INCLUDE_DIRECTORIES:
+            for path in sorted((root / directory).rglob("*")):
+                if path.is_file():
+                    digest.update(path.relative_to(root).as_posix().encode() + b"\0" + path.read_bytes())
         self.headers = digest.digest()
 
     def path(self, unit: str) -> Path:
@@ -690,6 +702,8 @@ class FunctionReader:
         if kind == "ParenExpr":
             return self.address(node["inner"][0])
         if kind == "DeclRefExpr":
+            if node["referencedDecl"]["kind"] == "FunctionDecl":
+                self.facts.mentions.add(node["referencedDecl"]["name"])
             key = self.key(node)
             return ("variable", (key, 0)) if key else None
         if kind == "UnaryOperator" and node["opcode"] == "*":
