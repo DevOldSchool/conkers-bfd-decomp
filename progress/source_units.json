@@ -4750,15 +4750,15 @@
         "func_15019E60",
         "func_15019F20"
       ],
-      "integration": "mixed",
+      "integration": "c",
       "regions": {
         "us": {
           "end": "0x1A220",
           "start": "0x186D0",
-          "state": "in_progress"
+          "state": "complete"
         }
       },
-      "source": "src/game/game_45B80.c"
+      "source": "src/done/game/game_45B80.c"
     },
     {
       "boundary_evidence": {
@@ -16360,15 +16360,15 @@
         "func_1512C20C",
         "func_1512C47C"
       ],
-      "integration": "mixed",
+      "integration": "c",
       "regions": {
         "us": {
           "end": "0x12C490",
           "start": "0x12A390",
-          "state": "in_progress"
+          "state": "complete"
         }
       },
-      "source": "src/game/game_157840.c"
+      "source": "src/done/game/game_157840.c"
     },
     {
       "boundary_evidence": {

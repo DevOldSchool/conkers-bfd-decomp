@@ -338,7 +338,7 @@ SECTIONS
     .game_rodata_1570e0 0x800A3620 (INFO) : SUBALIGN(4) { *game_1570E0.o(.rodata) }
     /* ROM-verified constants: docs/evidence/data-layout/game_157840_float_constant.md. */
     .game_rodata_157840_0 0x800A3650 (INFO) : SUBALIGN(4) { *game_157840.o(.rodata.157840_0) }
-    .game_rodata_157840_24 0x800A3678 (INFO) : SUBALIGN(4) { *game_157840.o(.rodata.157840_24) }
+    .game_rodata_157840_24 0x800A3674 (INFO) : SUBALIGN(4) { *game_157840.o(.rodata.157840_24) }
     /* ROM-verified constants: docs/evidence/data-layout/game_159940_float_constants.md. */
     .game_rodata_159940 0x800A36A0 (INFO) : SUBALIGN(4) { *game_159940.o(.rodata) }
     /* ROM-verified constants: docs/evidence/data-layout/game_15aba0_float_constants.md. */
@@ -1096,6 +1096,8 @@ SECTIONS
     .game_rodata_3f4d0 0x80096530 (INFO) : SUBALIGN(4) { *game_3F4D0.o(.rodata) }
     .game_rodata_3f560 0x80096540 (INFO) : SUBALIGN(4) { *game_3F560.o(.rodata) }
     .game_rodata_44c40 0x800968C0 (INFO) : SUBALIGN(4) { *game_44C40.o(.rodata) }
+    /* ROM-verified constant: docs/evidence/data-layout/game_45b80_float_constant.md. */
+    .game_rodata_45b80 0x800968D0 (INFO) : SUBALIGN(4) { *game_45B80.o(.rodata) }
     .game_rodata_63a20 0x80097D80 (INFO) : SUBALIGN(4) { *game_63A20.o(.rodata) }
     .game_rodata_75810 0x80098DD0 (INFO) : SUBALIGN(4) { *game_75810.o(.rodata) }
     .game_rodata_75950 0x80098DE0 (INFO) : SUBALIGN(4) { *game_75950.o(.rodata) }
@@ -1695,7 +1697,7 @@ ASSERT(SIZEOF(.game_rodata_156160_30) == 0x4, "game_156160 func_15128CB0 floor l
 ASSERT(SIZEOF(.game_rodata_156160_34) == 0xC, "game_156160 camera literal extent changed")
 ASSERT(SIZEOF(.game_rodata_1570e0) == 0x30, "game_1570E0 func_15129C30 literal extent changed")
 ASSERT(SIZEOF(.game_rodata_157840_0) == 0x24, "game_157840 func_1512A390 literal extent changed")
-ASSERT(SIZEOF(.game_rodata_157840_24) == 0x4, "game_157840 func_1512B1B8 literal extent changed")
+ASSERT(SIZEOF(.game_rodata_157840_24) == 0x8, "game_157840 func_1512AD54 and func_1512B1B8 literal extent changed")
 ASSERT(SIZEOF(.game_rodata_159940) == 0x3C, "game_159940 camera orbit literal extent changed")
 ASSERT(SIZEOF(.game_rodata_15aba0) == 0x20, "game_15ABA0 envelope wave literal extent changed")
 ASSERT(SIZEOF(.game_rodata_1f3780) == 0xC, "game_1F3780 literal extent changed")
@@ -2325,6 +2327,7 @@ ASSERT(SIZEOF(.game_rodata_3c3d0) == 0x28, "game_3C3D0 literal extent changed")
 ASSERT(SIZEOF(.game_rodata_3f4d0) == 0x8, "game_3F4D0 literal extent changed")
 ASSERT(SIZEOF(.game_rodata_3f560) == 0x4, "game_3F560 literal extent changed")
 ASSERT(SIZEOF(.game_rodata_44c40) == 0x4, "game_44C40 literal extent changed")
+ASSERT(SIZEOF(.game_rodata_45b80) == 0x10, "game_45B80 literal extent changed")
 ASSERT(SIZEOF(.game_rodata_63a20) == 0x4, "game_63A20 literal extent changed")
 ASSERT(SIZEOF(.game_rodata_75810) == 0x10, "game_75810 literal extent changed")
 ASSERT(SIZEOF(.game_rodata_75950) == 0x1C, "game_75950 literal extent changed")

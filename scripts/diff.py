@@ -1105,8 +1105,15 @@ def main() -> int:
                 candidate, reference = pair
             candidate_options = ({"overlay": "debugger", "expected_start": int(region["vram"], 16)}
                                  if overlay == "debugger" else {})
-            table_options["table_check"] = lambda: candidate_tables.verify_candidate(
-                original_candidate, symbol, reference_assembly, expected_size, **candidate_options)
+            linked_proof = pair is not None
+
+            def table_check() -> None:
+                if overlay == "game" and not linked_proof:
+                    linked_aliases.require_storage_proof(original_candidate, symbol)
+                candidate_tables.verify_candidate(
+                    original_candidate, symbol, reference_assembly, expected_size, **candidate_options)
+
+            table_options["table_check"] = table_check
         except (ValueError, OSError, subprocess.CalledProcessError, project_state.ProjectStateError) as error:
             print(f"error: address-alias verification failed: {error}", file=sys.stderr)
             return EXIT_BLOCKED_TOOLING

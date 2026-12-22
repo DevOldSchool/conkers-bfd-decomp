@@ -267,7 +267,12 @@ the unit defines itself (IDO puts it in the object's `.bss`, and as1 shares a
 `config/game/us-defined-globals.json` lists the global, its size and the unit;
 it then resolves to its reviewed address in the proof and in the integrated
 link (`scripts/game_defined_globals.py`; evidence in
-`docs/evidence/data-layout/game_unit_defined_globals.md`). Units without such a placement,
+`docs/evidence/data-layout/game_unit_defined_globals.md`). A `static`, file-scope or
+function-local, is reached through the `.bss` section symbol, so it needs a reviewed
+`static_storage` entry in the same manifest that accounts for every byte of the unit's
+`.bss` and lists exactly the statics in the object's `-g3` table; the proof and the integrated link place that section at the entry's address.
+asm-differ ignores `.bss` operands, so a probe score of 0 says nothing about a static's
+address, and `finish` reports `BLOCKED_TOOLING` until the linked proof covers it. Units without such a placement,
 split-rodata units and other data sections stay symbolic. Unsupported relocations, and member spans that cannot
 be proven (such as an unregistered symbol inside one), retain symbolic
 comparison; original objects still supply switch-table evidence. Watch

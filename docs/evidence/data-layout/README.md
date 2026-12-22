@@ -67,6 +67,7 @@ Jump tables, literal pools and private storage have their own proof requirements
 - [US game_11A680 trajectory and aiming constants](game_11a680_float_constants.md)
 - [US game_1DEF60 billboard emitter constants](game_1def60_float_constants.md)
 - [US game_128D70 offset tables and float constants](game_128d70_rodata.md)
+- [US game_45B80 average frame time constant](game_45b80_float_constant.md)
 - [US game_DAFA0 sway float constants](game_dafa0_float_constants.md)
 - [US game_DBA60 spark burst float constants](game_dba60_float_constants.md)
 - [US game_1B9210 trail emitter scale constant](game_1b9210_float_constant.md)
@@ -329,5 +330,5 @@ record when extending the same claim.
 - [US sound strings and declared SDK globals](us_sdk_sound_symbols.md): two bounded format literals, a 16-entry switch and source-proven sound/timer/thread data.
 - [US game_185560 unit-owned initialized data](game_185560_data.md)
 - [US GAME unit-owned initialized data](game_unit_data.md)
-- [US GAME unit-defined globals](game_unit_defined_globals.md): reviewed addresses for uninitialised globals a unit defines itself.
+- [US GAME unit-defined globals](game_unit_defined_globals.md): reviewed addresses for uninitialised globals and statics a unit defines itself.
 - [US GAME .rodata word packing](game_rodata_word_packing.md)

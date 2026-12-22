@@ -5,11 +5,6 @@
 /*
  * Reviewed source unit: src/game/game_157840.c
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_dense_pointer_families_continued.md
- *
- * TODO: Implement these source-unit functions:
- * - func_1512AD54
- *
- * Unmatched members use generated GLOBAL_ASM placeholders below.
  */
 
 void func_1507C3E0(void *, s16 *, s16 *, s16 *);
@@ -396,15 +391,15 @@ void func_1508EF80(f32 *, f32 *, f32, f32 *);
 void func_150495B0(f32 *, f32, f32 *, f32, f32, f32);
 f32 fabsf(f32);
 #pragma intrinsic(fabsf)
-extern f32 D_800DC1F0;
-extern f32 D_800DC1F4;
-extern f32 D_800DC1F8;
+/* Defined here with func_1512AD54's static after them: docs/evidence/data-layout/game_unit_defined_globals.md. */
+f32 D_800DC1F0;
+f32 D_800DC1F4;
+f32 D_800DC1F8;
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_1512AD54 CURRENT (0) */
 void func_1512AD54(Game157840Owner *arg0) {
-    /* Only this function references 0x800DC1FC; func_1512B730 ignores the pointer, so no known code writes it.
-     * As an extern or file-scope definition the tail's float registers differ. */
-    static f32 D_800DC1FC;
+    /* 0x800DC1FC. Only this function references it, and func_1512B730 ignores the pointer, so no known code
+     * writes it. As an extern or a file-scope definition the float registers at the end differ. */
+    static f32 height_offset;
     s32 x;
     s32 y;
     s32 z;
@@ -437,7 +432,7 @@ void func_1512AD54(Game157840Owner *arg0) {
     arg0->unk_8BA = y;
     func_1512B1B8(arg0, x, y, z);
     target = arg0->unk_2F8;
-    func_1512B730(arg0, &arg0->unk_3EC, &D_800DC1FC);
+    func_1512B730(arg0, &arg0->unk_3EC, &height_offset);
     if (fabsf(arg0->unk_3EC) > 3.0f) {
         func_1508EF80(&target.x, &arg0->unk_2BC.x, arg0->unk_3EC, &target.x);
         {
@@ -458,17 +453,15 @@ void func_1512AD54(Game157840Owner *arg0) {
     } else {
         arg0->unk_5F8 = 1;
     }
-    if (0.0f != D_800DC1FC) {
-        arg0->unk_2F8.y -= D_800DC1FC;
+    if (0.0f != height_offset) {
+        arg0->unk_2F8.y -= height_offset;
     }
     if (arg0->unk_240 == 1) {
         arg0->unk_240 = 0;
     }
     arg0->unk_698 = 0;
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_1512AD54 */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_157840/func_1512AD54.s")
-void func_1512AD54(Game157840Owner *);
+
 extern u8 D_800BEAC0;
 extern u8 D_800C3671;
 

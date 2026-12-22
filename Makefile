@@ -219,8 +219,10 @@ GAME_LIB := $(GAME_LIB_DIR)/libultra_2_0G.a
 GAME_RARE_LIB := $(GAME_LIB_DIR)/libultrare.a
 GAME_LIB_SYMBOLS := config/game/us-sdk.ld
 GAME_RODATA_SCRIPT := config/game/us-rodata.ld
-# Globals a GAME unit defines itself resolve to their reviewed addresses; the
-# compile step weakens the definitions (scripts/game_defined_globals.py).
+# Globals a GAME unit defines itself resolve to their reviewed addresses, and
+# the .bss of a unit with reviewed statics links at its reviewed address. The
+# compile step weakens the definitions and trims that .bss to its reviewed size
+# (scripts/game_defined_globals.py).
 GAME_DEFINED_GLOBALS := config/game/us-defined-globals.json
 GAME_DEFINED_GLOBALS_SCRIPT := $(GAME_INTEGRATED_BUILD_DIR)/defined-globals.ld
 GAME_DEFINED_GLOBAL_OBJS := $(shell python3 scripts/game_defined_globals.py --list)
@@ -1086,7 +1088,7 @@ $(GAME_INTEGRATED_PREPARED): $(GAME_INTEGRATED_PREPARE_INPUTS)
 
 game-integrated-raw: $(GAME_INTEGRATED_BUILD_DIR)/conker.game.us.integrated.bin $(GAME_INTEGRATED_DATA)
 	python3 scripts/verify_game_rodata.py "$(GAME_INTEGRATED_BUILD_DIR)/conker.game.us.integrated.elf"
-	@python3 scripts/game_defined_globals.py --verify $(GAME_INTEGRATED_C_OBJS)
+	@python3 scripts/game_defined_globals.py --verify $(GAME_INTEGRATED_C_OBJS) --references $(GAME_INTEGRATED_ASM_OBJS)
 	@cmp -s "$(GAME_INTEGRATED_BUILD_DIR)/conker.game.us.integrated.bin" "$(GAME_INTEGRATED_CODE)" || { \
 		printf '%s\n' "integrated game mismatch: $(GAME_INTEGRATED_BUILD_DIR)/conker.game.us.integrated.bin" >&2; exit 1; \
 	}
@@ -1132,6 +1134,7 @@ $(GAME_INTEGRATED_BUILD_DIR)/src/%.o: src/%.c
 
 $(filter $(addprefix %/,$(GAME_SPLIT_RODATA_OBJS)),$(GAME_INTEGRATED_C_OBJS)): scripts/split_game_rodata.py
 $(filter $(addprefix %/,$(GAME_TRIM_RODATA_OBJS)),$(GAME_INTEGRATED_C_OBJS)): scripts/trim_game_rodata.py $(GAME_RODATA_SCRIPT)
+$(filter $(addprefix %/,$(GAME_DEFINED_GLOBAL_OBJS)),$(GAME_INTEGRATED_C_OBJS)): scripts/game_defined_globals.py $(GAME_DEFINED_GLOBALS)
 
 $(GAME_INTEGRATED_NORMALIZED_ASM_DIR)/%.s: asm/%.s scripts/normalize_asm.py
 	python3 scripts/normalize_asm.py $< $@

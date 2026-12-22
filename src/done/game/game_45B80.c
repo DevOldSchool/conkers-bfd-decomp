@@ -4,11 +4,6 @@
 /*
  * Reviewed source unit: src/game/game_45B80.c
  * Boundary evidence: docs/evidence/boundaries/game/mapping/game_remaining_upstream_c_groups.md
- *
- * TODO: Implement these source-unit functions:
- * - func_15019F20
- *
- * Unmatched members use generated GLOBAL_ASM placeholders below.
  */
 
 void func_10001444(void);
@@ -16,7 +11,8 @@ void func_1501A39C(void);
 void func_151E6BFC(void);
 s32 func_1501878C(void);
 s32 func_151DCFD8(s32);
-extern u8 D_800BE5E0;
+/* Defined here; func_15019F20's statics follow it: docs/evidence/data-layout/game_unit_defined_globals.md. */
+u8 D_800BE5E0;
 extern u16 D_800D18A0;
 extern u16 D_800D18A2;
 extern s32 D_800D18A4;
@@ -680,8 +676,6 @@ s32 func_15019E60(Game45B80Command *arg0) {
     return func_15043384(func_151E8620((s32)func_1501A490(arg0, 0xFF, 0, 0, 0, 0)));
 }
 void func_150A019C(void);
-extern f32 D_800BE5E8[10];
-extern u32 D_800BE610;
 extern u8 D_800BE619;
 extern u8 D_800BE61A;
 extern u8 D_800BE9A0;
@@ -694,55 +688,51 @@ extern f32 D_800BE9BC;
 extern s32 D_800BEA08;
 extern u8 D_800BEA0C;
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_15019F20 CURRENT (4090) */
 void func_15019F20(void) {
+    static f32 history[10]; /* 0x800BE5E8 */
     s32 ticks;
-    u32 accumulated;
-    u32 divisor;
-    u32 quotient;
     f32 total;
     s32 i;
 
     ticks = D_800BE9E4;
     D_800BEA08 = ticks;
-    divisor = D_800BEA0C;
-    if (divisor != 0) {
-        if (divisor == 1) {
+    if (D_800BEA0C) {
+        static u32 accumulated; /* 0x800BE610 */
+
+        if (D_800BEA0C == 1) {
             D_800BE9E4 = 0;
             D_800BE5E0 = 0;
             ticks = 0;
             D_800BE9A4 = 0.0f;
         } else {
-            accumulated = D_800BE610 + (u32)ticks;
-            D_800BE9A4 = (f32)ticks / (f32)divisor;
-            D_800BE9E4 = (s32)D_800BE9A4;
+            accumulated += ticks;
+            D_800BE9A4 = ticks / (f32)D_800BEA0C;
+            D_800BE9E4 = D_800BE9A4;
             D_800BE9A4 *= 0.5f;
-            if (accumulated >= divisor) {
-                quotient = accumulated / divisor;
-                D_800BE9E4 = (s32)quotient;
-                ticks = (s32)quotient;
-                D_800BE610 = accumulated - quotient * accumulated;
+            if (accumulated >= D_800BEA0C) {
+                D_800BE9E4 = accumulated / D_800BEA0C;
+                /* The ROM multiplies by the accumulator, not by D_800BEA0C (multu at 0x1501A000). */
+                accumulated -= D_800BE9E4 * accumulated;
+                ticks = D_800BE9E4;
             } else {
-                D_800BE610 = accumulated;
-                D_800BE9E4 = 0;
-                ticks = 0;
+                D_800BE9E4 = ticks = 0;
             }
         }
     } else {
-        D_800BE9A4 = (f32)ticks * 0.5f;
+        D_800BE9A4 = ticks * 0.5f;
     }
-    D_800BE5E0 = (u8)D_800BE5E0 & 1;
-    D_800BE5E0 = (u8)((u32)(u8)D_800BE5E0 + (u32)ticks);
-    D_800BE9A0 = (u8)D_800BE5E0 >> 1;
-    if (D_800BE9A4 != 0.0f) {
+    D_800BE5E0 &= 1;
+    D_800BE5E0 += ticks;
+    D_800BE9A0 = D_800BE5E0 >> 1;
+    if (D_800BE9A4) {
         D_800BE9A8 = 1.0f / D_800BE9A4;
     } else {
-        D_800BE9A4 = 0.0f;
         D_800BE9A8 = 0.0f;
+        D_800BE9A4 = 0.0f;
     }
-    D_800BE9AC = (s32)((u32)D_800BE9AC + (u32)ticks);
+    D_800BE9AC += ticks;
     D_800BE9B0 = D_800BE9AC % 30;
-    D_800BE5E8[D_800BE619] = D_800BE9A4;
+    history[D_800BE619] = D_800BE9A4;
     D_800BE619++;
     if (D_800BE619 == 10) {
         D_800BE619 = 0;
@@ -754,10 +744,10 @@ void func_15019F20(void) {
     } else {
         total = 0.0f;
         for (i = 0; i < 10; i++) {
-            total += D_800BE5E8[i];
+            total += history[i];
         }
         D_800BE9B8 = total * 0.1f;
-        if (D_800BE9B8 != 0.0f) {
+        if (D_800BE9B8) {
             D_800BE9BC = 1.0f / D_800BE9B8;
         } else {
             D_800BE9BC = 0.0f;
@@ -765,5 +755,3 @@ void func_15019F20(void) {
     }
     func_150A019C();
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_15019F20 */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_45B80/func_15019F20.s")
