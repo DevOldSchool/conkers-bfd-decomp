@@ -83,7 +83,7 @@ typedef struct GameC2350Owner {
     GameC2350Output *field_10;
 } GameC2350Owner;
 
-extern GameC2350Output D_800D2C90;
+extern struct GameC2350Output D_800D2C90;
 
 void func_15095060(GameC2350Input *arg0, s32 arg1, GameC2350Owner *arg2) {
     u32 data;

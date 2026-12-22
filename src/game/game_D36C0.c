@@ -39,7 +39,6 @@ typedef struct GameD36C0TargetNode {
     s16 next_offset;
 } GameD36C0TargetNode;
 
-extern s16 D_800DBE30[];
 extern u8 *D_800DBE48;
 
 #pragma GLOBAL_ASM("asm/nonmatchings/game_D36C0/func_150A6760.s")

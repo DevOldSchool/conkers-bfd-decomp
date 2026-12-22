@@ -1383,7 +1383,7 @@ s32 func_15084044(struct127 *arg0, s32 arg1) {
                         break;
                     }
                     if (arg0->unk_28C[arg1][i] != 0) {
-                        // RULE-EXCEPTION: register-only cast, as in the mode 1 copy above; it keeps the loads in $v0 (0x15084214 lw $v0,0x28C($s0)), without it 12 instruction diff lines
+                        // RULE-EXCEPTION: register-only cast, as in the mode 1 copy above; it keeps the loads in $v0 (0x150842D4 lw $v0,0x28C($s0); 0x150842E0 move $a1,$v0), without it 12 instruction diff lines
                         func_10023A10(D_800D19A0[model], (void *)(s32)arg0->unk_28C[arg1][i], size);
                     } else {
                         arg0->unk_28C[arg1][i] = D_800D19A0[model];

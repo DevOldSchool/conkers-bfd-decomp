@@ -509,7 +509,7 @@ extern s32 D_80090214[];
 extern u8 **D_800C35E0[2];
 extern Game50D80DispatchEntry *D_800C35F0[];
 extern u8 D_800C35F8;
-extern u8 D_800DBFF4;
+extern u8 D_800DBFF4[4];
 extern struct108 *D_800DBFF0;
 extern Game50D80Pad8 *D_800B0DF0;
 extern Game50D80Model *D_800D1C90[];
@@ -698,7 +698,7 @@ s32 func_1502460C(Game50D80Record *record, s32 arg1, s32 arg2, s32 arg3, s32 arg
         }
         if (D_800C35F0[arg4][record->value].kind == 1 && D_800C35F8 != record->value) {
             D_800C35F8 = record->value;
-            D_800DBFF4 = 4;
+            D_800DBFF4[0] = 4;
             D_800DBFF0->unk5F0 |= 4;
         }
     } else if (record->kind == 9) {

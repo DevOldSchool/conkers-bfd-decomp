@@ -17,7 +17,7 @@ typedef struct Game1104D0Anchor {
     Vec3f position;
 } Game1104D0Anchor;
 
-typedef struct {
+typedef struct Game1104D0Slot {
     u8 type;
     u8 unk_01;
     u8 pad2[0xA];
@@ -48,7 +48,7 @@ typedef struct {
     s16 kind;
 } Game1104D0Slot;
 
-extern Game1104D0Slot *D_800D99D0[8];
+extern struct Game1104D0Slot *D_800D99D0[8];
 
 void *func_150E3020(s32 arg0, s32 arg1, s32 arg2, s32 arg3,
                    s32 arg4, s32 arg5, s32 arg6, f32 arg7, s32 arg8,

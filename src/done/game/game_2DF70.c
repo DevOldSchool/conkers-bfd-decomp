@@ -283,7 +283,6 @@ void func_15000AD0(s32 arg0) {
         D_800DBEAC = 0;
     }
 }
-extern u32 D_800D2C28[];
 
 void func_15001460(s8 *arg0) {
     s32 i;
@@ -408,7 +407,6 @@ void func_15001970(void) {
     D_800B0DC8 = sp18 + base;
     D_800B0DC4 = temp_v0;
 }
-extern s16 D_800DBE30;
 void func_10023720(void);
 void func_10023764(void);
 s32 func_10003C40(s32, s32, s32, s32);
@@ -433,7 +431,7 @@ void func_15001A08(void) {
     D_800B0DE0 = (s8 *)D_800B0DDC;
     D_800B0DCC = 0;
     D_800B0DD0 = 0;
-    D_800DBE30 = 0;
+    D_800DBE30[0] = 0;
     D_800DBE32 = 0;
     D_800DBE34 = 0;
     D_800DBE36 = 0;

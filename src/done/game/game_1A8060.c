@@ -23,12 +23,12 @@ typedef struct {
     u16 vertexCounts[3];
 } Game1A8060Config;
 
-typedef struct {
+typedef struct Game1A8060Entry {
     s32 resource;
     u8 timer;
 } Game1A8060Entry;
 
-extern Game1A8060Entry **D_800DD460[];
+extern struct Game1A8060Entry **D_800DD460[2];
 void *func_10003C40(s32, s32, s32, s32);
 void func_100226F0(void *, s32);
 void func_10023D20(void *, s32);

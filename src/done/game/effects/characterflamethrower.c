@@ -2180,7 +2180,7 @@ void func_151993B4(CharacterFlamethrowerActor *arg0) {
     state->flags6 |= 4;
 }
 extern u8 D_800A8A9C;
-extern CharacterFlamethrowerSlot *D_800E0900[];
+extern struct CharacterFlamethrowerSlot *D_800E0900[6];
 
 void func_151993E4(CharacterFlamethrowerActor *arg0) {
     CharacterFlamethrowerState *temp_v0;

@@ -24,7 +24,7 @@ s32 func_16000028(void) {
     return 0;
 }
 struct OSThread_s;
-extern struct OSThread_s *D_1600389C;
+extern OSThread *D_1600389C;
 extern u8 D_160038A4;
 extern s32 D_16003AF0;
 extern s8 D_16003B1C;
@@ -124,7 +124,7 @@ struct OSThread_s;
 void func_16000424(struct OSThread_s *thread);
 void func_16000590(struct OSThread_s *thread);
 void func_160006CC(struct OSThread_s *thread);
-extern struct OSThread_s *D_1600389C;
+extern OSThread *D_1600389C;
 extern s8 D_16003B28;
 
 void func_16000314(void) {
@@ -1032,7 +1032,7 @@ u16 D_1600388C = 0xFFFF;
 s32 D_16003890 = 0;
 s32 D_16003894 = 0;
 s32 D_16003898 = 0;
-struct OSThread_s *D_1600389C = 0;
+OSThread *D_1600389C = 0;
 s32 D_160038A0 = 0;
 u8 D_160038A4 = 0;
 s32 D_160038A8 = 292;

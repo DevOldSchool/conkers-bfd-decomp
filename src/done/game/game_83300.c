@@ -392,7 +392,7 @@ s32 func_1505693C(void *arg0, s32 arg1) {
     }
     return 0;
 }
-extern u8 D_80099A3C[][10];
+extern u8 D_80099A3C[12][10];
 
 void func_15056A00(void *arg0, u8 arg1, u8 arg2) {
     u8 index;
@@ -3241,7 +3241,7 @@ extern u8 D_800C35EA[2];
 extern struct127 D_800D121C;
 extern u16 D_800D1292;
 extern u16 D_800D1296;
-extern s8 D_800D1340;
+extern u8 D_800D1340;
 extern struct127 *D_800D154C;
 
 s32 func_1505D024(void *arg0, s32 arg1, u16 arg2, s32 arg3) {
@@ -3297,13 +3297,13 @@ extern f32 D_800D1230;
 extern f32 D_800D1234;
 extern f32 D_800D1238;
 extern u16 D_800D1292;
-extern s8 D_800D12EC;
+extern u8 D_800D12EC;
 extern f32 D_800D1330;
-extern s8 D_800D1340;
-extern s8 D_800D1359;
+extern u8 D_800D1340;
+extern u8 D_800D1359;
 extern f32 D_800D1368;
 extern f32 D_800D136C;
-extern s32 D_800D1510;
+extern struct17 *D_800D1510;
 
 void func_1505D1C4(f32 arg0, f32 arg1, f32 arg2, s32 arg3, s32 arg4, u16 arg5, s32 arg6, s32 arg7) {
     struct127 *obj = &D_800D121C;
@@ -3318,7 +3318,7 @@ void func_1505D1C4(f32 arg0, f32 arg1, f32 arg2, s32 arg3, s32 arg4, u16 arg5, s
     D_800D1359 = arg6;
     D_800D1292 = arg5;
     D_800C3E78 = 0x19;
-    D_800D1510 = arg7;
+    D_800D1510 = (struct17 *)arg7;
     D_800D1330 = 100.0f;
     D_800D12EC = (arg3 & 0xFF) + 1;
     D_800D1368 = 0.5f;
@@ -5188,7 +5188,7 @@ void func_150615DC(void *arg0) {
     p[0xC] = 0xFF;
     p[0xB] = 0xFF;
 }
-extern s32 D_800DBFF4;
+extern u8 D_800DBFF4[4];
 
 void func_1506160C(u8 *arg0, u8 arg1, u8 arg2, u8 arg3, u8 arg4) {
     s32 temp_a3;
@@ -5215,7 +5215,7 @@ void func_1506160C(u8 *arg0, u8 arg1, u8 arg2, u8 arg3, u8 arg4) {
             *(u8 *)((u8 *)arg0 + 0xF) = (u8) (*(u8 *)((u8 *)arg0 + 0xF) | ((1 << arg4) * 0x10));
             var_a2 = 0;
         }
-        if ((*(u8 *)((u8 *)arg0 + 0x2FD) != 0) || (*((u8 *)&D_800DBFF4 + arg4) != 0)) {
+        if ((*(u8 *)((u8 *)arg0 + 0x2FD) != 0) || (D_800DBFF4[arg4] != 0)) {
             *(s8 *)((u8 *)(arg0 + arg4) + 0xB) = var_a2;
         }
     } else if (arg1 >= (s32) *(u8 *)((u8 *)arg0 + 0xA)) {
@@ -5241,7 +5241,7 @@ void func_1506160C(u8 *arg0, u8 arg1, u8 arg2, u8 arg3, u8 arg4) {
             *(u8 *)((u8 *)arg0 + 7) = arg2;
             *(u8 *)((u8 *)arg0 + 8) = arg2;
         }
-        if (D_800DBFF4 != 0) {
+        if (*(s32 *)D_800DBFF4 != 0) {
             *(u8 *)((u8 *)arg0 + 7) = (u8) *(u8 *)((u8 *)arg0 + 8);
         }
     }
@@ -5260,7 +5260,7 @@ void func_150617BC(u8 *arg0) {
         for (i = 0; i <= D_80082FA0; i++) {
             if (arg0[0xF] & mask) {
                 if (arg0[i + 0xB] > 0) {
-                    if (((u8 *)&D_800DBFF4)[i] == 0) {
+                    if (D_800DBFF4[i] == 0) {
                         value = arg0[i + 0xB] - 50;
                         if (value < 0) {
                             value = 0;
@@ -5272,7 +5272,7 @@ void func_150617BC(u8 *arg0) {
                 }
             } else {
                 if (arg0[i + 0xB] < 0xFF) {
-                    if (((u8 *)&D_800DBFF4)[i] == 0) {
+                    if (D_800DBFF4[i] == 0) {
                         value = arg0[i + 0xB] + 50;
                         if (value > 0xFF) {
                             value = 0xFF;

@@ -14,7 +14,6 @@ void func_150054C4(u8 *view, u32 index, s16 resource, s32 mode);
 void func_1512ABF8(void);
 void func_1512D238(void);
 
-extern u8 D_800DBFF4[];
 extern u8 *D_800DC020;
 extern struct Game15AA10Queue *D_800DC2B0;
 

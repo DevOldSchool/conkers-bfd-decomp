@@ -620,7 +620,7 @@ s32 func_15013FC4(u8 *arg0) {
     }
     return 1;
 }
-extern void *D_800E0900[];
+extern struct CharacterFlamethrowerSlot *D_800E0900[6];
 
 s32 func_15014004(void *arg0) {
     s32 index;
@@ -635,7 +635,7 @@ s32 func_15014004(void *arg0) {
     D_800E0900[index] = arg0;
     return 1;
 }
-extern void *D_800D9A20;
+extern void *D_800D9A20[2];
 extern void *D_800D9A24;
 
 s32 func_15014040(void *arg0) {
@@ -644,7 +644,7 @@ s32 func_15014040(void *arg0) {
     temp_v0 = *(s32 *)((u8 *)arg0 + 0x18);
     *(u8 *)((u8 *)arg0 + 0x16) = (u8) (*(u8 *)((u8 *)arg0 + 0x16) | 4);
     if (temp_v0 == 0) {
-        D_800D9A20 = arg0;
+        D_800D9A20[0] = arg0;
     } else if (temp_v0 == 1) {
         D_800D9A24 = arg0;
     }

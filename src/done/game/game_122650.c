@@ -27,7 +27,7 @@ void func_10010F30(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
 
 extern s32 D_800BE9E4;
 extern u8 D_800C35EA[2];
-extern s32 D_800CC454;
+extern u32 D_800CC454;
 
 void func_150F51E8(s32 arg0) {
     s32 state = D_800CC454 & 0x1F;

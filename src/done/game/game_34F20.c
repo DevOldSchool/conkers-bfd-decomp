@@ -317,7 +317,6 @@ extern struct Game71820Node *D_800CBE00;
 extern struct GameBC510Node *D_800D245C;
 extern struct Game1AB530Node *D_800DDD64;
 extern s32 D_800DF7C8;
-extern s32 D_800DF7D0;
 
 void func_150081E4(void) {
     s32 i;

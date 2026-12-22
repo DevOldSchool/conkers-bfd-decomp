@@ -89,7 +89,7 @@ struct struct124 {
 
 typedef struct {
     u8  pad0[0x8];
-    u16 unk8;
+    s16 unk8;
     u8  padA[0x2];
     u8  unkC;
     u8  padD;
@@ -101,11 +101,11 @@ typedef struct {
     u8  unk16;
     u8  pad17[0xD];
     s16 unk24;
-    s8  unk26;
+    u8  unk26;
     u8  unk27;
     f32 unk28;  // x position
     f32 unk2C;  // z position
-    u8  unk30;
+    s8  unk30;
     u8  unk31;
     u8  pad32[0x4];
     u8  unk36;
@@ -128,7 +128,7 @@ typedef struct {
     u8  unk58;   // used
     u8  unk59;   // used
     u8  pad5A[0xC];
-    u16 unk66;
+    s16 unk66;
     u8  pad68[0x3];
     u8  unk6B;
     u8  pad6C[0x8];
@@ -142,9 +142,11 @@ typedef struct {
     s16 unk80;
     s16 unk82;
     u8  unk84;
-    u8  pad85[0x3];
-    s16 unk88;
-    s16 unk8A;  // used
+    s8  unk85;
+    s8  unk86;
+    u8  pad87;
+    u16 unk88;
+    u16 unk8A;  // used
     u16 unk8C;  // used
     s8  unk8E;  // used
     s8  unk8F;  // used
@@ -152,8 +154,8 @@ typedef struct {
     s8  unk91;
     s8  unk92;
     s8  unk93;
-    s8  unk94;
-    s8  unk95;  // used
+    u8  unk94;
+    u8  unk95;  // used
     u8  pad96;
     u8  unk97;
     u8  pad98[0x10];
@@ -164,9 +166,9 @@ typedef struct {
     f32 unk_DC[3];  // position
     f32 unk_E8[3];  // direction
     u8  padF4[0x20];
-    u16 unk114;
-    u16 unk116;
-    u16 unk118;
+    s16 unk114;
+    s16 unk116;
+    s16 unk118;
     u8  unk11A;
     u8  unk_11B;  // group
     u8  pad11C[0x4];
@@ -177,7 +179,9 @@ typedef struct {
     s16 unk124;
     u16 pad126;
     u8  unk128;
-    u8  pad129[0x6C];
+    s8  unk129;
+    s8  unk12A;
+    u8  pad12B[0x6A];
     u8  unk195;
     u8  pad196;
     u8  unk197;

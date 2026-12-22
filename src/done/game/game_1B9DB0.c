@@ -10,7 +10,6 @@
 s32 *func_1502B6BC(u32 *, s32, s32, s32, ...);
 void func_1510CE60(s32, s32, s32, s32, void *);
 void func_15168E54(s32, s32 *);
-extern u8 D_800DF7D0[];
 
 s32 func_1518C900(s32 arg0) {
     s32 *object;

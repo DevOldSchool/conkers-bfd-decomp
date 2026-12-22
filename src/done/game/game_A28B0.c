@@ -1070,7 +1070,7 @@ void func_15077F34(void) {
     D_800D154C->unk250 = D_800D1891;
 }
 void func_15056A00(struct127 *, u8, u8);
-extern u8 D_80099A3C;
+extern u8 D_80099A3C[12][10];
 
 void func_15077F64(void) {
     s32 pad[2];
@@ -1089,7 +1089,7 @@ void func_15077F64(void) {
     if (angle & 0x80) {
         angle = -angle;
     }
-    if ((&D_80099A3C)[mode * 10] < angle) {
+    if (D_80099A3C[mode][0] < angle) {
         D_800D154C->unk250 = D_800D1891;
         func_15056A00(D_800D154C, angle, mode);
     }
@@ -1226,14 +1226,14 @@ void func_15078544(void) {
     *(s16 *)((u8 *)D_800D2104[D_800D154C->unk13F] + D_800D1890 * 8 + 10) = (s32)y;
     *(s16 *)((u8 *)D_800D2104[D_800D154C->unk13F] + D_800D1890 * 8 + 12) = (s32)z;
 }
-extern u8 D_800CC5A0[];
+extern struct197 *D_800CC5A0;
 
 void func_1507879C(void) {
     f32 value;
-    f32 *state;
+    struct197 *state;
 
-    state = *(f32 **)(D_800CC5A0 + D_800D154C->unk222 * 0x32C);
-    value = state[2];
+    state = *(struct197 **)((u8 *)&D_800CC5A0 + D_800D154C->unk222 * 0x32C);
+    value = state->unk8;
     if (((D_800D1892 == 0) && (value < (f32)(u32)D_800D1891)) ||
         ((D_800D1892 == 1) && ((f32)(u32)D_800D1891 < value))) {
         func_15075400(D_800D1890);
@@ -1260,16 +1260,16 @@ void func_15078900(void) {
         func_15075400((s32) D_800D1890);
     }
 }
-extern u8 D_800CC5A0[];
+extern struct197 *D_800CC5A0;
 
 void func_15078A08(void) {
-    void *temp_a0;
-    void *temp_v0;
+    struct197 *temp_a0;
+    struct197 *temp_v0;
 
-    temp_v0 = (void *)D_800D154C->unk2D0;
-    temp_a0 = *(void **)(D_800CC5A0 + (D_800D154C->unk222 * 0x32C));
-    *(f32 *)((u8 *)temp_v0 + 8) = *(f32 *)((u8 *)temp_a0 + 8);
-    *(f32 *)((u8 *)temp_v0 + 0xC) = *(f32 *)((u8 *)temp_a0 + 0xC);
+    temp_v0 = D_800D154C->unk2D0;
+    temp_a0 = *(struct197 **)((u8 *)&D_800CC5A0 + (D_800D154C->unk222 * 0x32C));
+    temp_v0->unk8 = temp_a0->unk8;
+    temp_v0->unkC = temp_a0->unkC;
 }
 extern u8 D_800BE9EC;
 

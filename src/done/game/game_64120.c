@@ -1432,15 +1432,15 @@ void func_15038620(s32 arg0, s32 arg1, f32 *arg2, s32 arg3, s32 arg4, s32 arg5, 
 Game64120Entry *func_15039A54(s32 arg0, s32 arg1) {
     return &D_80098068[arg1];
 }
-extern void * D_800CC5E8;
+extern struct108 *D_800CC5E8;
 
 void func_15039A78(f32 *arg0, f32 *arg1, f32 *arg2, f32 *arg3, f32 arg4, f32 arg5, s32 arg6) {
     f32 *b;
-    void *obj;
+    struct108 *obj;
 
-    obj = *(void **)((u8 *)&D_800CC5E8 + arg6 * 0x32C);
+    obj = *(struct108 **)((u8 *)&D_800CC5E8 + arg6 * 0x32C);
     b = (f32 *)func_15039A54(arg6, 0);
-    if ((obj != NULL) && (*(s32 *)((u8 *)obj + 0x2C) != 0x100)) {
+    if ((obj != NULL) && (obj->unk2C != 0x100)) {
         if (((b[0] + b[4]) < *arg0) || (*arg0 < (b[1] - b[4]))) {
             *arg0 = arg4;
             *arg1 = arg5;

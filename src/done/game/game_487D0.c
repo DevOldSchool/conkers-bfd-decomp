@@ -13,8 +13,6 @@ f32 func_15048A70(f32, f32);
 f32 fabsf(f32);
 #pragma intrinsic(fabsf)
 
-extern s32 D_800DBFF4;
-
 void func_1501B320(s32 arg0) {
     f32 x;
     s8 *dir;
@@ -30,7 +28,7 @@ void func_1501B320(s32 arg0) {
     if (D_800BEAC0 == 0) {
         if (D_800DBFF0[arg0].unk698 != 0) {
             rate = 0.1f;
-        } else if (D_800DBFF4 != 0) {
+        } else if (*(s32 *)D_800DBFF4 != 0) {
             rate = 1.0f;
         } else {
             rate = 0.03f;

@@ -100,7 +100,6 @@ f32 func_15048360(f32);
 f32 func_150484A0(f32, f32);
 f32 func_15048A70(f32, f32);
 void func_1503CB98(s32 arg0, s32 arg1, f32 arg2, Game68C70Leaf *arg3);
-extern s32 D_800DBFF4;
 f32 fabsf(f32);
 #pragma intrinsic(fabsf)
 f32 sqrtf(f32);
@@ -168,7 +167,7 @@ void func_1503B9BC(s32 arg0) {
         } else {
             reset = 0;
         }
-        if (D_800DBFF4 != 0 || actor->unk_2FD != 0) {
+        if (*(s32 *)D_800DBFF4 != 0 || actor->unk_2FD != 0) {
             reset = 1;
         }
         if (reset) {

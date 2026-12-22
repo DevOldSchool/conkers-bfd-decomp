@@ -193,10 +193,9 @@ void func_150E6E34(Vec3f *arg0) {
         arg0->z = (segment->end.z - segment->start.z) * r + segment->start.z;
     }
 }
-extern s32 D_800D9A20[];
-extern void func_1514470C(s32 arg0, s32 arg1);
+void func_1514470C(void *, Vec3f *);
 
-void func_150E6ED8(s32 arg0) {
+void func_150E6ED8(Vec3f *arg0) {
     func_1514470C(D_800D9A20[func_150ADA20() & 1], arg0);
 }
 void func_150E6F18(Vec3f *arg0) {

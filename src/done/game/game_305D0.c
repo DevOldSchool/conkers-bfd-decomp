@@ -216,7 +216,7 @@ typedef struct {
 void func_150026E8(s32);
 s32 func_15002878(void);
 extern u32 D_8003809C;
-extern s32 D_800D2C2C;
+extern u32 D_800D2C2C;
 extern u8 D_800D2C68;
 extern u8 *D_800D3668;
 extern s32 D_800D366C;

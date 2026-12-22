@@ -76,7 +76,7 @@ void func_15125924(u8 *);
 extern f32 D_800A34D4;
 extern OSContPad **D_800BE728;
 extern s32 D_800BE9F0;
-extern u8 D_800DBFF4[];
+extern u8 D_800DBFF4[4];
 extern u16 D_800BE710[4];
 
 typedef struct CameraCameraPlayerState {
@@ -1314,7 +1314,7 @@ void func_15125608(f32 *arg0) {
     arg0[0x93] = 3.0f;
     arg0[0x94] = 2.5f;
 }
-extern u8 D_800DBFF4[];
+extern u8 D_800DBFF4[4];
 extern u8 D_800DBFF5;
 extern u8 D_800DBFF6[];
 

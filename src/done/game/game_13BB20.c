@@ -585,7 +585,7 @@ extern s32 D_800DBDC4;
 extern Game13BB20Node *D_800DBDC8;
 extern f32 D_800DBDCC;
 extern f32 D_800DBDD0;
-extern s16 D_800DBE30[];
+extern s16 D_800DBE30[4];
 extern u8 *D_800DBFF0;
 
 void func_1510FC34(s32 arg0) {

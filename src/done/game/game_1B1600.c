@@ -118,7 +118,7 @@ extern f32 D_800D3680;
 extern f32 D_800D3684;
 extern f32 D_800D3688;
 extern f32 D_800D368C;
-extern s32 D_800DBFF4;
+extern u8 D_800DBFF4[4];
 extern Game184368Light *D_800DCD78;
 extern f32 D_800DDFB0[][3];
 extern f32 D_800DE010[3];
@@ -199,7 +199,7 @@ f32 func_15184368(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5) {
         target[1] = pos[1] + D_800DE010[1] * D_800DE03C;
         target[2] = pos[2] + D_800DE010[2] * D_800DE03C;
     }
-    if (D_800DBFF4 != 0 || D_800DE038 >= 2) {
+    if (*(s32 *)D_800DBFF4 != 0 || D_800DE038 >= 2) {
         D_800DDFB0[arg1][0] = target[0];
         D_800DDFB0[arg1][1] = target[1];
         D_800DDFB0[arg1][2] = target[2];

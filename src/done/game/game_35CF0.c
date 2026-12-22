@@ -6,7 +6,7 @@
  */
 
 void func_100226F0(void *arg0, s32 arg1);
-extern u8 D_800D99D0[];
+extern struct Game1104D0Slot *D_800D99D0[8];
 
 void func_15008840(void) {
     func_100226F0(D_800D99D0, 0x20);

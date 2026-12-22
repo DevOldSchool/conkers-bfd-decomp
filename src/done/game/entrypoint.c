@@ -29,11 +29,9 @@ void func_151DD970(void);
 void func_151E50C8(void);
 void func_151EEFF0(void);
 
-extern s32 D_800D2C28;
-
 void func_15007830(void) {
     func_15007A20();
-    D_800D2C28 = 0;
+    D_800D2C28[0] = 0;
     func_10023790(&D_800BEA10, D_800BEA28, 0x10);
     D_800BEA68[0][0] = 2;
     D_800BEA68[1][0] = 2;

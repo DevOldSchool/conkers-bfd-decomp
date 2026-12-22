@@ -73,7 +73,6 @@ typedef struct GameC3E20Packet {
 void func_1512D560(void *, s32, void *);
 extern u8 *D_800DBFF0;
 extern s32 D_800DC020;
-extern u8 D_800DBFF4[];
 extern GameC3E20Packet D_800C3600;
 
 s32 func_15096A68(s32 arg0) {

@@ -393,7 +393,7 @@ extern u8 D_800C35C5;
 extern u8 D_800C35A8;
 extern u8 D_800C3C98;
 extern u16 D_800C3C9A;
-extern u8 D_800DBFF4;
+extern u8 D_800DBFF4[4];
 extern s32 D_800BE9F0;
 extern u8 D_800C35E8[2];
 extern u8 **D_800C35E0[2];
@@ -530,7 +530,7 @@ void func_1501D348(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     func_15022754(arg2);
     func_15022528(arg2);
     func_15020EC4(arg2);
-    D_800DBFF4 = 4;
+    D_800DBFF4[0] = 4;
     func_1501DAAC(arg2);
 }
 typedef struct Game49D30ColorEvent {
@@ -643,7 +643,7 @@ extern s8 D_800C3C8A;
 extern u8 D_800C3C8D;
 extern u8 D_800C3C99;
 extern struct127 D_800D121C;
-extern u8 D_800DBFF4;
+extern u8 D_800DBFF4[4];
 extern u8 D_800C3663;
 extern u8 D_800C3672;
 
@@ -681,7 +681,7 @@ void func_1501DF04(s32 arg0) {
     } while (var_v0 != end_v1);
     D_800C3663 = 0;
     func_1000E17C();
-    D_800DBFF4 = 4;
+    D_800DBFF4[0] = 4;
     D_800C3672 = 1;
 }
 extern s32 D_8000030C;

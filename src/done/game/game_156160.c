@@ -210,7 +210,7 @@ extern s32 D_800C367C;
 extern struct127 D_800CC2D0[26];
 extern f32 D_800D2DB0;
 extern struct178 *D_800D3098;
-extern u8 D_800DBFF4;
+extern u8 D_800DBFF4[4];
 extern struct108 *D_800DC010;
 
 void func_15128CB0(Game156160Camera *camera) {
@@ -398,7 +398,7 @@ void func_15128CB0(Game156160Camera *camera) {
                     angle = shot->unk_24 * 0.017453292f;
                     offset.y = func_15047D60(angle) * -offset.z;
                     offset.z = func_15047C00(angle) * offset.z;
-                    if (D_800DBFF4 != 0) {
+                    if (D_800DBFF4[0] != 0) {
                         camera->unk_37C = shot->unk_28;
                         camera->unk_380 = shot->unk_28;
                         camera->unk_39C = camera->unk_37C * 0.017453292f;
@@ -431,7 +431,7 @@ void func_15128CB0(Game156160Camera *camera) {
                     D_800C3648 = shot->unk_8;
                     func_1510B128(camera->unk_23D, camera->unk_19C, camera->unk_1A0, 1.0f, 0.0f);
                 }
-                if (D_800DBFF4 != 0) {
+                if (D_800DBFF4[0] != 0) {
                     func_1501B320(0);
                 }
                 if (D_800BEAC0 == 0) {

@@ -194,7 +194,7 @@ void func_1506B3B0(void) {
 }
 /* Call context: func_1505A630: unique active declaration in the allowed source */
 u16 func_1505A630(f32, f32, s32);
-extern u8 D_80099A3C;
+extern u8 D_80099A3C[12][10];
 extern u8 D_80099A3E;
 extern u8 D_80099A43;
 
@@ -211,7 +211,7 @@ void func_1506B3B8(void) {
     if (angle & 0x80) {
         angle = -angle;
     }
-    if (angle < D_80099A3C) {
+    if (angle < D_80099A3C[0][0]) {
         index = 1;
     } else {
         if (D_80099A43 < angle) {
@@ -3240,10 +3240,10 @@ extern f32 D_800CC2F0;
 extern f32 D_800CC2F4;
 extern f32 D_800CC30C;
 extern u16 D_800CC346;
-extern s8 D_800CC351;
+extern u8 D_800CC351;
 extern f32 D_800CC49C;
 extern u8 D_800CC544;
-extern void *D_800CC5E8;
+extern struct108 *D_800CC5E8;
 
 void func_15071FDC(void) {
     struct127 *base;
@@ -4369,10 +4369,10 @@ void func_1507488C(void) {
         D_800D154C->unk138 += (u8)(D_800D1580 >> 0x18);
     }
 }
-extern s8 D_800CC3D7;
+extern u8 D_800CC3D7;
 
 void func_150748F4(void) {
-    D_800CC3D7 = (s8)D_800D1580;
+    D_800CC3D7 = (u8)D_800D1580;
 }
 void func_1507490C(void) {
     u8 kind;
