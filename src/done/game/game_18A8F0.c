@@ -2,6 +2,7 @@
 #include "game_functions.h"
 #include "game_render_view.h"
 #include "globals.h"
+#include "game_view.h"
 
 /*
  * Reviewed source unit: src/game/game_18A8F0.c
@@ -185,7 +186,6 @@ void func_1515E43C(s32, s32, s32, s32, u8 *, u8 *, u8 *, u8 *);
 void func_1515EC78(Game18A8F0Light *, s32, Game18A8F0LightOutput *, s32, s32, s32, s32);
 f32 sqrtf(f32);
 #pragma intrinsic (sqrtf)
-extern struct108 *D_800DBFF0;
 
 Game18A8F0Command *func_1515D914(Game18A8F0Command *gdl, s32 viewport, s32 x, s32 y, s32 z, u32 arg5,
                                  Game18A8F0LightOutput *lights, s32 maxLights, u8 *ambient, s8 *countOut,

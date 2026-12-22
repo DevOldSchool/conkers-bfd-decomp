@@ -1,13 +1,13 @@
 #include "types.h"
 #include "game_functions.h"
 #include "globals.h"
+#include "game_view.h"
 
 /*
  * Reviewed source unit: src/game/game_139FC0.c
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_call_connected_segments_continued.md
  */
 
-extern struct108 *D_800DBFF0;
 
 void func_1510CB10(s32 arg0) {
     s32 index;

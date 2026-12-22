@@ -435,7 +435,6 @@ s32 func_15081E78(struct127 *arg0, HitAEB40 *arg1, u32 arg2) {
 }
 s32 func_150A6360(void *, void *, f32, f32, f32, f32, f32, f32);
 s32 func_15082A44(SpawnRecord *, s32, s32, s32, s32);
-extern GameRenderView *D_800BE628;
 
 s32 func_150825C0(s32 arg0, s32 arg1) {
     f32 radius;

@@ -7,6 +7,7 @@
 #include "game_command.h"
 #include "game_render_view.h"
 #include "globals.h"
+#include "game_view.h"
 
 /*
  * Reviewed source unit: src/game/game_58F80.c
@@ -371,7 +372,6 @@ void func_1502C608(s32 arg0) {
     }
 }
 
-extern struct108 *D_800DBFF0;
 void func_150837D4(s32, s32, s32);
 
 /* Semantic role: actor_update_distance_representation.

@@ -6,6 +6,7 @@
 #include <PR/gbi.h>
 #include "game_render_view.h"
 #include "globals.h"
+#include "game_view.h"
 
 /*
  * Reviewed source unit: src/game/game_83300.c
@@ -5488,7 +5489,6 @@ void func_150627D4(struct127 *arg0) {
 void func_15146508(void *, void *);
 void func_15033EC4(s32, s32);
 void func_150615DC(void *);
-extern struct108 *D_800DBFF0;
 
 void func_15062800(struct127 *arg0, struct127 *arg1) {
     SpawnRecord *header;

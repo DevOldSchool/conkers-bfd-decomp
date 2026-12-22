@@ -1,6 +1,7 @@
 #include "types.h"
 #define F3DEX_GBI_2
 #include "PR/gbi.h"
+#include "globals.h"
 
 /*
  * Reviewed source unit: src/game/game_F4B20.c
@@ -16,7 +17,6 @@ s32 func_150C7670(void *arg0) {
     return 1;
 }
 void *func_10022EC0(void *, const void *, u32);
-extern Mtx D_80089470;
 
 s32 func_150C773C(void *arg0, s32 arg1) {
     func_10022EC0(arg0, &D_80089470, sizeof(Mtx));

@@ -1,6 +1,7 @@
 #include "types.h"
 #include "game_functions.h"
 #include "globals.h"
+#include "game_view.h"
 
 /*
  * Reviewed source unit: src/game/game_FBBF0.c
@@ -21,7 +22,6 @@ u16 func_1505A630(f32, f32, s32);
 
 f32 func_1505A5CC(void *);                          /* extern */
 void func_15063168(void *);                        /* extern */
-extern struct108 *D_800DBFF0;
 
 void func_150CE740(struct127 *arg0) {
     GameFBBF0State *owner;

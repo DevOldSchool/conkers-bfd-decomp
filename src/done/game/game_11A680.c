@@ -2,6 +2,7 @@
 #include "game_functions.h"
 #include "game_vec.h"
 #include "globals.h"
+#include "game_view.h"
 
 /*
  * Reviewed source unit: src/game/game_11A680.c
@@ -165,7 +166,6 @@ s32 func_150AC9C0(f32, f32, f32, f32, f32, f32, void *, s16 *, f32 *, f32 *, f32
 s32 func_151452C4(void *, void *, Vec3f *, f32, Vec3f *, Vec3f *, f32 *, f32 *);
 f32 fabsf(f32);
 #pragma intrinsic(fabsf)
-extern struct108 *D_800DBFF0;
 
 void func_150ED748(struct127 *arg0) {
     s32 other;

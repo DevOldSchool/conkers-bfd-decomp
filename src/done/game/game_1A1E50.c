@@ -51,7 +51,6 @@ typedef union Game1A1E50DisplayCommand {
 
 typedef Game1A1E50DisplayCommand *(*Game1A1E50Callback)(Game1A1E50DisplayCommand *, s32);
 
-extern Mtx D_80089470;
 extern Game1A1E50Callback D_8008CD74[];
 extern Game1A1E50Callback D_8008CD7C[];
 

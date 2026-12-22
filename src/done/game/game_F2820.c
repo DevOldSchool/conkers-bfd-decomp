@@ -301,7 +301,6 @@ void func_150C5D0C(void *arg0, void *arg1, u8 arg2) {
  * This unit's complete .data section, 0x80088760-0x800887D0.
  * Evidence: docs/evidence/data-layout/game_unit_data.md
  */
-extern Mtx D_80089470;
 
 s32 (*D_80088760[])(u8 *) = {
     (s32 (*)(u8 *))func_150C5B88,

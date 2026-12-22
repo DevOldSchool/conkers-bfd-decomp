@@ -1,6 +1,7 @@
 #include "types.h"
 #include "PR/mbi.h"
 #include "globals.h"
+#include "game_view.h"
 
 /*
  * Reviewed source unit: src/game/game_1A0790.c
@@ -149,7 +150,6 @@ void func_151733E4(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     *fieldE = (to - from) * arg3 / 4096 + from;
 }
 
-extern struct108 *D_800DBFF0;
 
 void func_151738C4(s32 arg0) {
     if (D_800B0DF0->unk_46 == -1) {

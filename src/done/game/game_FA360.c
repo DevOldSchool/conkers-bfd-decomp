@@ -1,6 +1,7 @@
 #include "types.h"
 #include "game_functions.h"
 #include "globals.h"
+#include "game_view.h"
 
 /*
  * Reviewed source unit: src/game/game_FA360.c
@@ -291,7 +292,6 @@ f32 fabsf(f32);
  */
 s32 D_80088870 = 0;
 GameFA360Angles D_80088874 = { { 0.19999999f, 1.3f, 2.3f, 3.3999999f, 5.4f } };
-extern struct108 *D_800DBFF0;
 
 void func_150CD7F8(u8 *arg0) {
     f32 random;

@@ -1700,7 +1700,6 @@ void func_151EDB58(void *uiModel) {
     }
 }
 void func_1503F4B0(void *);
-extern Mtx D_80089470;
 
 /* This unit's .data continues from 0x80090110 to 0x80090140 (maintainer ruling
  * 2026-12-12, one end fixed): the two display lists func_151EDBDC calls around

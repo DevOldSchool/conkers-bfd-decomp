@@ -443,8 +443,6 @@ typedef struct Game1844C0DisplayCommand {
     void *word1;
 } Game1844C0DisplayCommand;
 
-extern Mtx D_80089470;
-
 Game1844C0DisplayCommand *func_15157F80(Game1844C0DisplayCommand *arg0, s32 arg1,
                                        s32 arg2, s32 arg3, u8 *arg4) {
     { Game1844C0DisplayCommand *command = arg0++; command->word0 = 0xDA380003; command->word1 = &D_80089470; }

@@ -988,8 +988,6 @@ void func_15107F98(void *arg0, s32 arg1, u8 arg2) {
     func_15169850(arg1, (s32) arg2, temp_a2, temp_a2 + 4, (s32) arg0);
 }
 
-extern Mtx D_80089470;
-
 /*
  * This unit's complete .data section, 0x80088BE0-0x80088C44 plus end-of-object
  * padding to 0x80088C50: two display lists that native code does not reference

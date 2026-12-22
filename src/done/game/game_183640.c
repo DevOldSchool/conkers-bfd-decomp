@@ -554,8 +554,6 @@ void func_15156FE4(void *arg0) {
     func_15169824(arg0);
 }
 
-extern Mtx D_80089470;
-
 /*
  * This unit's complete .data section, one display list at
  * 0x8008AD40-0x8008AD58 plus end-of-object padding to 0x8008AD60. Native code

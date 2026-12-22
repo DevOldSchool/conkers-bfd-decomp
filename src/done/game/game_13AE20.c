@@ -399,7 +399,6 @@ s32 func_1510E388(s16 **arg0, s16 (*arg1)[3], f32 *arg2, f32 *arg3) {
     *arg2 = (vy - (slope * vz)) / vx;
     return 1;
 }
-extern Mtx D_80089470;
 
 Game13AE20Command *func_1510E634(Game13AE20Command *arg0, s32 arg1, s32 arg2) {
     { Game13AE20Command *command = arg0++; command->first = 0xDA380003; command->second = (u32)&D_80089470; }

@@ -1,6 +1,7 @@
 #include "types.h"
 #include "game_functions.h"
 #include "globals.h"
+#include "game_view.h"
 
 /*
  * Reviewed source unit: src/game/game_637C0.c
@@ -10,7 +11,6 @@
 typedef struct { f32 values[16]; } Game637C0Matrix;
 
 void func_150440A0(void *, f32, f32, f32, f32, f32, f32, f32, f32, f32);
-extern struct108 *D_800DBFF0;
 
 void func_15036310(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     Game637C0Matrix *matrix;

@@ -6,6 +6,7 @@
 #include <PR/gbi.h>
 #include "game_render_view.h"
 #include "globals.h"
+#include "game_view.h"
 
 /*
  * Reviewed source unit: src/game/game_13D350.c
@@ -23,7 +24,6 @@ struct Game13D350Command *func_151106A8(struct Game13D350Command *);
 struct Game13D350Command *func_15110544(struct Game13D350Command *, s32, s32, s32, s32, s32, s32, u8);
 s32 func_151108C4(f32, f32, f32, f32, f32);
 void *func_1501A490(void *, s16, s32, s32, s32, s32);
-extern struct108 *D_800DBFF0;
 extern Game13D350ViewDraw D_800891D8[];
 
 Game13D350ViewWord *func_1510FEA0(Game13D350ViewWord *arg0, s32 arg1) {
@@ -167,7 +167,6 @@ Game13D350Command *func_15110544(Game13D350Command *arg0, s32 arg1, s32 arg2, s3
     { Game13D350Command *command = arg0++; command->w0 = 0xF7000000; command->w1 = (GPACK_RGBA5551((u8)arg5, (u8)arg6, arg7, 1) << 16) | GPACK_RGBA5551((u8)arg5, (u8)arg6, arg7, 1); }
     return func_1501A6CC(arg0, arg1, arg2, arg3, arg4);
 }
-extern struct108 *D_800DBFF0;
 
 s32 func_15110600(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     u8 *temp_v0;
@@ -610,7 +609,6 @@ typedef struct Game13D350Panel {
 
 void func_150A7790(void *, s32);
 Game13D350Command *func_15110CFC(Game13D350Command *, Vtx **, s32, s32, s32, u32, u32, u32, u32, f32, f32, f32, u8, f32 *, s32, s32 *, s32 *, Game13D350Tile *, s32 *, u8 *, u8 *, s16 *, u8 *, u8 *, s32);
-extern Mtx D_80089470;
 extern Game13D350Panel D_800A2DA0[];
 
 struct Game13D350Command *func_15111AF4(struct Game13D350Command *, f32, f32, f32, f32, f32, f32, s32);

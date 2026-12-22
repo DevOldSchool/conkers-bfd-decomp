@@ -894,7 +894,6 @@ void func_1500BC7C(s16 arg0, u8 arg1, s32 arg2, s32 arg3, u32 arg4, s16 **arg5) 
     }
     D_800DDBD0[arg2] = 0x21;
 }
-extern s32 D_800DDD10[];
 
 void func_1500BE40(s32 arg0) {
     D_800DDD10[0] = 0;
@@ -902,7 +901,6 @@ void func_1500BE40(s32 arg0) {
     D_800DDD0C = 0x6E;
 }
 /* Call context: func_1500BE40: unique active project prototype */
-extern s32 D_800DDD20;
 
 void func_1500BE68(void) {
     D_800DDD1C = 0;

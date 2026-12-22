@@ -5,13 +5,13 @@
 #include <PR/mbi.h>
 #include "game_functions.h"
 #include "globals.h"
+#include "game_view.h"
 
 /*
  * Reviewed source unit: src/game/game_1A89B0.c
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_sorted_record_object_groups.md
  */
 
-extern struct108 *D_800DBFF0;
 extern s32 D_800DDA90;
 
 typedef struct {
@@ -198,8 +198,6 @@ typedef struct Game1A89B0CreationChoice {
     s16 count;
 } Game1A89B0CreationChoice;
 
-extern s32 D_800DDD10[];
-extern s32 D_800DDD20;
 extern Game1A89B0Creator D_8008CEB8[];
 extern Game1A89B0CreationChoice D_8008CF00[][8];
 extern Game1A89B0TextureInfo D_80095CE0[];

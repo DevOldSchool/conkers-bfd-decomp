@@ -340,7 +340,6 @@ s32 func_1513BEB0(u8 *arg0) {
     return 1;
 }
 
-extern Mtx D_80089470;
 s32 func_15108AB4(u8 *);
 s32 func_15108C38(u8 *);
 s32 func_150F2480(u8 *);

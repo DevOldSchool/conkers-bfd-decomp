@@ -812,7 +812,6 @@ void func_151B4C98(void *arg0) {
  * unit's callbacks, and two callback tables indexed by the byte at 0x44.
  * Evidence: docs/evidence/data-layout/game_unit_data.md
  */
-extern Mtx D_80089470;
 
 HoltenRopeStateCallback D_8008FAF0[] = {
     (HoltenRopeStateCallback)func_151B3F28,

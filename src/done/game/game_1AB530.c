@@ -1,6 +1,7 @@
 #include "types.h"
 #include "game_render_view.h"
 #include "globals.h"
+#include "game_view.h"
 
 /*
  * Reviewed source unit: src/game/game_1AB530.c
@@ -303,7 +304,6 @@ Game1AB530DisplayCommand *func_1517EA4C(Game1AB530DisplayCommand *arg0) {
 
 void func_15110360(s32, void *, f32, f32, f32);
 void func_150A7A00(void *, f32, f32, f32, f32 *, f32 *, f32 *, f32 *);
-extern struct108 *D_800DBFF0;
 
 s32 func_1517EAAC(f32 arg0, f32 arg1, f32 arg2, f32 *arg3, f32 *arg4) {
     f32 scale;

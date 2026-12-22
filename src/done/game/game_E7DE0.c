@@ -1,6 +1,7 @@
 #include "types.h"
 #include "game_functions.h"
 #include "globals.h"
+#include "game_view.h"
 
 /*
  * Reviewed source unit: src/game/game_E7DE0.c
@@ -39,7 +40,6 @@ u8 func_15143E94(s32, s32);
 void func_1514C678(f32, f32, f32, f32, s16, s16, s16, u8, s32, f32, s32, u8);
 /* The raw caller supplies two additional words beyond the consumed prefix. */
 f32 func_150ADA68();
-extern struct108 *D_800DBFF0;
 
 void func_150BAA14(struct127 *arg0, u8 arg1, s32 arg2) {
     f32 position[3];

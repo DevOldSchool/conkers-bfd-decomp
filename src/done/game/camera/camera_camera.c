@@ -3,6 +3,7 @@
 #include "game_functions.h"
 #include "game_render_view.h"
 #include "globals.h"
+#include "game_view.h"
 
 /*
  * Reviewed source unit: src/game/camera/camera_camera.c
@@ -14,7 +15,6 @@ void func_15122C5C(struct108 *);
 void func_15123568(struct108 *);
 
 void func_1512C490(void *);
-extern struct108 *D_800DBFF0;
 
 void func_15122AE0(void) {
     f32 scale = (f32)D_800BEA08 * D_800A34D0;

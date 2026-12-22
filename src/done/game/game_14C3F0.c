@@ -1,6 +1,7 @@
 #include "types.h"
 #include "game_functions.h"
 #include "globals.h"
+#include "game_view.h"
 
 /*
  * Reviewed source unit: src/game/game_14C3F0.c
@@ -21,7 +22,6 @@ s32 func_15086CBC(s32, f32 *, f32 *, f32 *);
 s32 func_15086D48(s32);
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
-extern struct108 *D_800DBFF0;
 
 void func_1511EF40(u8 *arg0) {
     u8 *player;

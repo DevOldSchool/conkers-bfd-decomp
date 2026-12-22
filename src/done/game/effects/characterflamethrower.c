@@ -6,6 +6,7 @@
 #include "game_render_view.h"
 #include "game_functions.h"
 #include "globals.h"
+#include "game_view.h"
 
 /*
  * Reviewed source unit: src/game/effects/characterflamethrower.c
@@ -1098,7 +1099,6 @@ s32 func_15196B4C(CharacterFlamethrowerActor *arg0, s32 arg1) {
     }
     return 1;
 }
-extern struct108 *D_800DBFF0;
 typedef struct CharacterFlamethrowerRibbonStyle {
     u8 pad0[0x51];
     u8 shade;

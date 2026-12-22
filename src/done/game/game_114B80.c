@@ -1,6 +1,7 @@
 #include "types.h"
 #include "game_functions.h"
 #include "globals.h"
+#include "game_view.h"
 
 /*
  * Reviewed source unit: src/game/game_114B80.c
@@ -119,7 +120,6 @@ f32 func_15142AC0(f32);
 f32 func_15142B04(f32);
 f32 func_15142B44(f32);
 void *func_151D8868(s8 *, s32, u8, s32);
-extern struct108 *D_800DBFF0;
 
 void *func_150E7994(s16 arg0, f32 arg1, u8 arg2, s32 arg3) {
     void *result;

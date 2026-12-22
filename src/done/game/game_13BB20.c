@@ -1,6 +1,7 @@
 #include "types.h"
 #include "game_functions.h"
 #include "globals.h"
+#include "game_view.h"
 
 /*
  * Reviewed source unit: src/game/game_13BB20.c
@@ -534,7 +535,6 @@ SpatialNode *func_1510FD20(s32, s32);
 s32 func_1510FE30(SpatialNode *);
 void func_150A6760(s32);
 void func_150F33F8(s32);
-extern struct108 *D_800DBFF0;
 
 void func_1510FC34(s32 arg0) {
     SpatialNode *node;

@@ -1,6 +1,7 @@
 #include "types.h"
 #include "game_functions.h"
 #include "globals.h"
+#include "game_view.h"
 
 /*
  * Reviewed source unit: src/game/game_177B50.c
@@ -28,7 +29,6 @@ void *func_10022EC0(void *, const void *, u32);
 void func_151D5D60(void *, s16, s32, void **, u8 *);
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
-extern struct108 *D_800DBFF0;
 
 void *func_1514A6A0(Game177B50Beam *arg0, s16 arg1) {
     Game177B50Vertex *vertices;

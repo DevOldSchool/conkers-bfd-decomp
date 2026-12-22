@@ -1,6 +1,7 @@
 #include "types.h"
 #include "game_functions.h"
 #include "globals.h"
+#include "game_view.h"
 
 /*
  * Reviewed source unit: src/game/game_E0F60.c
@@ -35,7 +36,6 @@ void func_1512D748(struct108 *, s32, s32);
 void func_15143134(f32 *, f32 *, s32);
 void func_1514C858(f32, f32, f32, f32, s16, s16, s16, s16, u8, s32, f32, s32, u8);
 void *func_151D8868(s8 *, s32, u8, s32);
-extern struct108 *D_800DBFF0;
 
 void func_150B3AB0(GameE0F60Entity *arg0, u8 arg1) {
     GameE0F60Position position;

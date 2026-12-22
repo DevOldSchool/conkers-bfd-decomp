@@ -1,6 +1,7 @@
 #include "types.h"
 #include "game_functions.h"
 #include "globals.h"
+#include "game_view.h"
 
 /*
  * Reviewed source unit: src/game/game_CDE80.c
@@ -8,7 +9,6 @@
  */
 
 s32 func_150A1DA0(struct127 *, struct178 *, s32);
-extern struct108 *D_800DBFF0;
 s32 func_1000E46C(s32, s32, s32, s32);
 void func_1000FC18(s32, s16, s16, s16, s32);
 void func_150A23E4(struct178 *);
@@ -848,7 +848,6 @@ s32 func_150A2CA4(s32 arg0) {
     }
     return -1;
 }
-extern struct108 *D_800DBFF0;
 
 s32 func_150A2D84(s32 arg0, s32 arg1) {
     struct108 *source;
@@ -911,7 +910,6 @@ s32 func_150A2EE4(s32 arg0, s32 arg1) {
     }
     return 0;
 }
-extern struct108 *D_800DBFF0;
 
 s32 func_150A2FA4(s32 arg0, s32 arg1) {
     struct108 *actor;

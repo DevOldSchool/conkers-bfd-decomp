@@ -572,7 +572,6 @@ void func_151A8A78(void *arg0, void *arg1, u8 arg2) {
  * the state byte at 0x5C.
  * Evidence: docs/evidence/data-layout/game_unit_data.md
  */
-extern Mtx D_80089470;
 
 Gfx D_8008F910[] = {
     gsDPPipeSync(),

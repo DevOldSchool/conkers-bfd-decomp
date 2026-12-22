@@ -7,6 +7,7 @@
 #include "game_vec.h"
 #include "game_render_view.h"
 #include "globals.h"
+#include "game_view.h"
 
 /*
  * Reviewed source unit: src/game/game_1B1600.c
@@ -304,7 +305,6 @@ f32 func_15184368(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5) {
 
 s32 func_150AD9A0(s32, s32, s32);
 s32 func_15184150(s32, f32 *, f32 *, f32 *);
-extern struct108 *D_800DBFF0;
 
 s32 func_15184DF0(s32 arg0, s32 arg1, f32 *arg2, f32 *arg3, f32 *arg4) {
     f32 x;

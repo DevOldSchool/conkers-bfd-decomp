@@ -1,12 +1,12 @@
 #include "types.h"
 #include "globals.h"
+#include "game_view.h"
 
 /*
  * Reviewed source unit: src/game/game_120860.c
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_isolated_selectors_and_calls.md
  */
 
-extern struct108 *D_800DBFF0;
 
 typedef struct Game120860Flags {
     u8 pad0[0x4F];

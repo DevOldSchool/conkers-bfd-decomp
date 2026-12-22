@@ -6,6 +6,7 @@
 #include "game_functions.h"
 #include "game_render_view.h"
 #include "globals.h"
+#include "game_view.h"
 
 /*
  * Reviewed source unit: src/game/game_138B40.c
@@ -58,7 +59,6 @@ void func_1510B958(s32 arg0) {
     D_800D35E0 = D_800BE628[arg0].base_x + (((D_800BE628[arg0].value_x / D_800BE628[arg0].scale_x) - 1.0f) * -1.0f);
     D_800D35E4 = D_800BE628[arg0].base_y + (((D_800BE628[arg0].value_y / D_800BE628[arg0].scale_y) - 1.0f) * -1.0f);
 }
-extern struct108 *D_800DBFF0;
 extern struct Game18A8F0Light *D_800D9E28[14];
 
 void func_1510CB10(s32);

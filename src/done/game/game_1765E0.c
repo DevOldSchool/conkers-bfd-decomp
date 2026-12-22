@@ -186,7 +186,6 @@ void func_15149514(s32 arg0, u8 arg1, s32 arg2, s32 arg3, s32 arg4) {
     func_15169850(arg0, arg1, arg2, arg3, arg4);
 }
 
-extern Mtx D_80089470;
 typedef void (*Game1765E0Hook2)(Game1765E0Effect *);
 typedef s32 (*Game1765E0Dispatch)(s32, Game1765E0DispatchState *, s16);
 typedef void (*Game1765E0Hook)(void);

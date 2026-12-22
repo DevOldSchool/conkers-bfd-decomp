@@ -238,7 +238,6 @@ void func_15147D64(s32 arg0, u8 arg1) {
     func_15169260(&D_800A5760, 2, arg0, arg1);
 }
 
-extern Mtx D_80089470;
 typedef s32 (*Game174BF0Update)(u8 *, s32);
 typedef s32 (*Game174BF0Spawn)(u8 *, s32, s16);
 typedef void (*Game174BF0Hook)(void);

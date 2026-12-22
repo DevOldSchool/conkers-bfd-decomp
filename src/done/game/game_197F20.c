@@ -4,6 +4,7 @@
 #include "game_functions.h"
 #include "game_render_view.h"
 #include "globals.h"
+#include "game_view.h"
 
 /*
  * Reviewed source unit: src/game/game_197F20.c
@@ -70,7 +71,6 @@ typedef struct Game197F20Camera {
     f32 unk_70;
 } Game197F20Camera;
 
-extern struct108 *D_800DBFF0;
 void func_150428D4(void *, s32 *, s32 *, s32 *);
 s32 func_151F2CDC(void);
 u8 *func_1516C878(void *arg0, s32 arg1, s16 arg2);

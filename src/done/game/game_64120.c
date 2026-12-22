@@ -2,6 +2,7 @@
 #include "game_functions.h"
 #include <PR/gbi.h>
 #include "globals.h"
+#include "game_view.h"
 
 /*
  * Reviewed source unit: src/game/game_64120.c
@@ -568,7 +569,6 @@ s32 func_15037698(s32 arg0, s32 arg1, s32 arg2, f32 arg3, f32 arg4,
     }
     return 0;
 }
-extern struct108 *D_800DBFF0;
 
 s32 func_15037880(s32 arg0, f32 *arg1) {
     struct127 *temp_v0;

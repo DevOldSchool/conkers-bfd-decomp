@@ -1,6 +1,7 @@
 #include "types.h"
 #include "game_functions.h"
 #include "globals.h"
+#include "game_view.h"
 
 /*
  * Reviewed source unit: src/game/game_C3E20.c
@@ -39,7 +40,6 @@ typedef struct GameC3E20Command {
 } GameC3E20Command;
 
 void func_1512D560(void *, s32, void *);
-extern struct108 *D_800DBFF0;
 
 s32 func_15096A68(s32 arg0) {
     CameraPoint *pose;
@@ -312,7 +312,6 @@ f32 func_150AD900(f32 *, f32 *);
 u8 *func_1505EEF4(s32);
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
-extern struct108 *D_800DBFF0;
 
 s32 func_1509759C(s32 arg0, s32 arg1, s32 *arg2) {
     struct108 *view;
@@ -367,7 +366,6 @@ fail:
 
 
 void func_1504917C(void *, void *);
-extern struct108 *D_800DBFF0;
 
 void func_15097798(s32 arg0) {
     struct108 *view;

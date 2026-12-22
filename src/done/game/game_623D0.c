@@ -6,6 +6,7 @@
 #include "game_functions.h"
 #include "game_render_view.h"
 #include "globals.h"
+#include "game_view.h"
 
 /*
  * Reviewed source unit: src/game/game_623D0.c
@@ -207,7 +208,6 @@ s32 func_15031070(void *, void *, s32 *, s32 *);
 s32 func_150AD9A0(s32, s32, s32);
 s32 func_10003C40(s32, s32, s32, s32);
 extern struct GameCoreNode *D_800C3EE0;
-extern struct108 *D_800DBFF0;
 
 
 /* Queue reflected matrices and colour for an actor and its attachments. */

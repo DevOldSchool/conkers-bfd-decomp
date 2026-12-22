@@ -5,6 +5,7 @@
 #include <PR/mbi.h>
 #include "game_functions.h"
 #include "globals.h"
+#include "game_view.h"
 
 /*
  * Reviewed source unit: src/game/game_1944C0.c
@@ -123,7 +124,6 @@ void func_151671E8(void) {
 }
 f32 func_15047D60(f32);
 f32 func_15047C00(f32);
-extern struct108 *D_800DBFF0;
 
 void func_15167310(void) {
     EffectLink *node;
@@ -162,7 +162,6 @@ typedef struct Game74F8Command {
     u32 w0, w1;
 } Game74F8Command;
 void func_15168F84(s32, s32 *, s32 *);
-extern Mtx D_80089470;
 
 s32 func_151674F8(s32 arg0, s32 arg1, s16 arg2, s32 arg3) {
     s32 column;
@@ -584,7 +583,6 @@ void func_15167E0C(Game1944C0MovingEffect *arg0) {
         func_1516972C(arg0);
     }
 }
-extern struct108 *D_800DBFF0;
 void *func_1513F4E4(void *, u8, u8 *);
 void *func_15142B7C(void *, s32, s32);
 void *func_15142C10(void *, s32, s32, s32, s32, u8 *);

@@ -1,6 +1,7 @@
 #include "types.h"
 #include <PR/libaudio.h>
 #include "globals.h"
+#include "game_view.h"
 
 /*
  * Reviewed source unit: src/main/init_EB00.c
@@ -1427,7 +1428,6 @@ next_record:
     }
 }
 
-extern struct108 *D_800DBFF0;
 void func_80011310(void);
 
 void func_80011BB8(void) {

@@ -872,7 +872,6 @@ void *func_15131EE4(void *arg0, f32 arg1, u8 arg2, s32 arg3) {
     return result;
 }
 
-extern Mtx D_80089470;
 typedef s32 (*Game15D730Update)(Game15D730Particle *, Vec3f *);
 typedef void (*Game15D730Kill)(Game15D730Particle *);
 typedef s32 (*Game15D730Spawn)(Game15D730Particle *, s16);

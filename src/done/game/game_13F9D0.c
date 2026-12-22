@@ -314,7 +314,6 @@ typedef struct {
 void *func_151733D8(void *, s32);
 s32 func_151137D4(s32, PlacedObject *, s32, s32, s32, s32);
 s32 func_1515E544(s32, s32, u8, u8, void *);
-extern Mtx D_80089470;
 
 s32 func_150859AC(s16, s16);
 void func_150A7790(void *, s32);

@@ -1,6 +1,7 @@
 #include "types.h"
 #include "game_functions.h"
 #include "globals.h"
+#include "game_view.h"
 
 /*
  * Reviewed source unit: src/game/game_1EF500.c
@@ -269,7 +270,6 @@ s32 func_10010F30(s32, u16, u8, s16, s32);
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
 extern Game1C2734Sound D_8008FBE8[];
-extern struct108 *D_800DBFF0;
 
 s8 func_151C2734(Game1C2734Owner *arg0) {
     s8 success;

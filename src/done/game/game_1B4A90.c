@@ -111,7 +111,6 @@ typedef struct Game1B4A90Command { u32 opcode, value; } Game1B4A90Command;
 /* This unit's complete .data section, 0x8008D4F0-0x8008D57C plus end-of-object
  * padding to 0x8008D580. Evidence: docs/evidence/data-layout/game_unit_data.md
  */
-extern Mtx D_80089470;
 
 Gfx D_8008D4F0[] = {
     gsSPTexture(0, 0, 0, 0, G_OFF),

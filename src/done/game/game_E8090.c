@@ -1,6 +1,7 @@
 #include "types.h"
 #include "game_functions.h"
 #include "globals.h"
+#include "game_view.h"
 
 /*
  * Reviewed source unit: src/game/game_E8090.c
@@ -38,7 +39,6 @@ s32 func_1518ABD0(void *, void *, u8);
  * Evidence: docs/evidence/data-layout/game_unit_data.md
  */
 void *D_80088750 = NULL;
-extern struct108 *D_800DBFF0;
 
 void func_150BABE0(u8 *arg0, u8 arg1, u8 arg2) {
     f32 position[3];

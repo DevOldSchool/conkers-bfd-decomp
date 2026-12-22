@@ -974,7 +974,6 @@ s32 func_150CB008(void *arg0) {
  * This unit's complete .data section, 0x80088820-0x80088868 plus end-of-object padding to 0x80088870.
  * Evidence: docs/evidence/data-layout/game_unit_data.md
  */
-extern Mtx D_80089470;
 
 GameF5D80List D_80088820 = { 5, D_800A0500 };
 

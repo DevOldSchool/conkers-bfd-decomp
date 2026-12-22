@@ -5,6 +5,7 @@
 #include <PR/sptask.h>
 #include <PR/os_message.h>
 #include "globals.h"
+#include "game_view.h"
 
 /*
  * Reviewed source unit: src/game/game_49D30.c
@@ -151,8 +152,6 @@ void func_1501CDC0(s32 arg0) {
         }
     }
 }
-extern s32 D_800C35D0;
-extern u8 D_800C3778[];
 
 typedef struct {
     u8 pad0[0xA];
@@ -322,10 +321,8 @@ void func_15022848(s32);
 void func_15022BA4(s32);
 void func_150238D0(void);
 void func_150242F8(s32, s32);
-extern void *D_800C3A50[];
 extern u8 *D_800C3958[];
 extern void *D_800C35F0[];
-extern GameSpatialPoint *D_800C3868[2][30];
 typedef struct Game49D30Curve {
     f32 unk_0;
     f32 *unk_4;
@@ -701,7 +698,6 @@ void func_1501E400(s32 arg0) {
     }
 }
 void func_10004074(s32);
-extern void *D_800C3A50[];
 extern u8 *D_800C3958[];
 
 void func_1501E540(s32 arg0) {
@@ -783,7 +779,6 @@ void func_1501EA18(s32);
 void func_150233E4(void);
 void func_1510B32C(s32, f32, f32, f32);
 void func_15169040(s32, u8);
-extern struct108 *D_800DBFF0;
 
 void func_150235DC(s32);
 void func_1501E81C(s32 arg0, s32 arg1) {
@@ -956,7 +951,6 @@ typedef struct Game49D30Channel {
 void func_1501FC8C(s32, f32, f32 *, f32 *, f32 *, s32);
 void func_1501FE68(s32, f32, f32 *, s32);
 f32 func_150497E0(f32 *, s32, f32);
-extern GameSpatialPoint *D_800C3868[2][30];
 
 void func_1501EC38(s32 arg0) {
     s32 start[15];
@@ -1195,8 +1189,6 @@ void func_1501EC38(s32 arg0) {
 }
 void func_15020878(s32, s32, s32);
 void func_1501FFE8(void *, GameSpatialPoint *, s32, s32);
-extern GameSpatialPoint *D_800C3868[2][30];
-extern void *D_800C3A50[];
 
 s32 func_1501F72C(s32 arg0, f32 arg1, f32 *arg2, s32 arg3, s32 *arg4) {
     s32 key;
@@ -1275,8 +1267,6 @@ s32 func_1501F72C(s32 arg0, f32 arg1, f32 *arg2, s32 arg3, s32 *arg4) {
     return sample;
 }
 s32 func_1501F72C(s32, f32, f32 *, s32, s32 *);
-extern GameSpatialPoint *D_800C3868[2][30];
-extern void *D_800C3A50[];
 
 void func_1501FC8C(s32 arg0, f32 arg1, f32 *arg2, f32 *arg3, f32 *arg4, s32 arg5) {
     f32 time;
@@ -1318,8 +1308,6 @@ void func_1501FC8C(s32 arg0, f32 arg1, f32 *arg2, f32 *arg3, f32 *arg4, s32 arg5
 f32 func_150484A0(f32, f32);
 s32 func_1501F72C(s32, f32, f32 *, s32, s32 *);
 void func_1501FFE8(void *, GameSpatialPoint *, s32, s32);
-extern GameSpatialPoint *D_800C3868[2][30];
-extern void *D_800C3A50[];
 
 void func_1501FE68(s32 arg0, f32 arg1, f32 *arg2, s32 arg3) {
     f32 t;
@@ -2139,7 +2127,6 @@ void func_15022398(s32 arg0, s32 arg1) {
 }
 void func_1502178C(void *, s32, s32);
 void *func_15083E90(u8);
-extern s32 D_800C35D0;
 extern void *D_800C35F0[];
 
 void func_15022528(s32 arg0) {

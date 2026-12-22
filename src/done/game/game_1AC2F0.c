@@ -220,7 +220,6 @@ void func_1517F7B4(void) {
     }
 }
 void func_150A7A00(void *, f32, f32, f32, f32 *, f32 *, f32 *, f32 *);
-extern u8 D_800DDDE8[];
 
 void func_1517F814(s32 arg0, f32 arg1, f32 arg2, f32 arg3, s32 arg4) {
     f32 x;
@@ -738,7 +737,6 @@ s32 func_15181CC8(s32 arg0) {
     }
     return 0;
 }
-extern u8 D_800DDDE8[];
 
 void func_15181D00(s32 arg0, s32 arg1) {
     Game1AC2F0Vector *vector;
@@ -754,7 +752,6 @@ void func_15181D00(s32 arg0, s32 arg1) {
     }
     D_800DDE1C[arg0] = arg1;
 }
-extern u8 D_800DDDE8[];
 
 void func_15181D70(s32 arg0) {
     void *temp_v1;
@@ -766,7 +763,6 @@ void func_15181D70(s32 arg0) {
     *(f32 *)((u8 *)temp_v1 + 4) = 0.0f;
     D_800DDE20[arg0] = 1;
 }
-extern u8 D_800DDDE8[];
 
 void func_15181DC8(s32 arg0) {
     f32 temp_ft0;

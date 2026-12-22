@@ -1,6 +1,7 @@
 #include "types.h"
 #include "game_functions.h"
 #include "globals.h"
+#include "game_view.h"
 /* Keep the initial shared headers visible to declaration discovery.
  * The encoding check below rejects an incompatible earlier GBI include. */
 #ifndef F3DEX_GBI_2
@@ -1140,7 +1141,6 @@ s32 func_150A29C8(u32, u32);
 void func_1512D748(struct108 *, s32, s32);
 void *func_151D8868(Game143E94Packet *, s32, u8, s32);
 
-extern struct108 *D_800DBFF0;
 
 u8 func_15143E94(s32 arg0, s32 arg1) {
     u8 success = 0;
@@ -1547,7 +1547,6 @@ void func_1514470C(Game16EE20SampleRegion *arg0, f32 *arg1) {
 f32 func_15144A74(void *arg0, void *arg1) {
     return *(f32 *)((u8 *)arg0 + 8) * *(f32 *)((u8 *)arg1 + 8) + (*(f32 *)((u8 *)arg0 + 4) * *(f32 *)((u8 *)arg1 + 4) + *(f32 *)((u8 *)arg1 + 0) * *(f32 *)((u8 *)arg0 + 0));
 }
-extern struct108 *D_800DBFF0;
 
 f32 func_15144AA8(s32 arg0) {
     f32 var_fv1;

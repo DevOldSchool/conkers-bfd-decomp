@@ -4,6 +4,7 @@
 #include "game_functions.h"
 #include "game_vec.h"
 #include "globals.h"
+#include "game_view.h"
 
 /*
  * Reviewed source unit: src/game/game_20B0D0.c
@@ -332,7 +333,6 @@ void func_151E530C(void);
 void func_151E7DC0(void);
 void func_151E81EC(void);
 void func_151EDF4C(void);
-extern struct108 *D_800DBFF0;
 
 s8 D_8008FEF8 = 0;
 
@@ -2668,7 +2668,6 @@ void func_150432FC(s16, s16);
 void func_150916B4(s32, s32, s32, s32);
 void func_151E4E00(void);
 
-extern struct108 *D_800DBFF0;
 
 
 /* func_151E2834 reads these bytes as D_8008FF37[D_8008FD88], counting from 1. */

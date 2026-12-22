@@ -1,6 +1,7 @@
 #include "types.h"
 #include "libultra_os.h"
 #include "globals.h"
+#include "game_view.h"
 
 /*
  * Reviewed source unit: src/main/init_B1B0.c
@@ -258,7 +259,6 @@ s32 func_8000B638(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     return bit2 | arg0;
 }
 void func_8000E40C(s32, s32);
-extern struct108 *D_800DBFF0;
 
 s32 func_8000B830(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     s32 flag;

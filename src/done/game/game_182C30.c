@@ -255,8 +255,6 @@ void func_15156028(u8 *arg0, u8 **arg1, u8 arg2) {
     }
 }
 
-extern Mtx D_80089470;
-
 /*
  * This unit's complete .data section, one display list at
  * 0x8008AD30-0x8008AD40. Native code does not reference it; the word at

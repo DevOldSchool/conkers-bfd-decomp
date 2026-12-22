@@ -235,7 +235,6 @@ void func_15188B74(s32 arg0) {
         } while (next != 0);
     }
 }
-extern Mtx D_80089470;
 
 typedef struct Game1B5CC0Command {
     u32 w0;

@@ -1866,7 +1866,6 @@ s32 func_151406AC(s32 arg0, s32 arg1, s32 arg2, s16 arg3) {
     return arg0;
 }
 
-extern Mtx D_80089470;
 typedef s32 (*Game169510Callback)(u8 *);
 typedef s32 (*Game169510Update)(void *);
 typedef Vtx *(*Game169510Vertices)(Game169510Effect *, s16);

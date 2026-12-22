@@ -2,6 +2,7 @@
 #include "game_functions.h"
 #include "game_path.h"
 #include "globals.h"
+#include "game_view.h"
 
 /*
  * Reviewed source unit: src/game/game_50D80.c
@@ -484,7 +485,6 @@ void *func_1516A7B0(s32, s32, s32, s32, void *, s32);
 void *func_1518D1C0(void *, s16, s16, u8, u8, s32, void *);
 
 extern Game50D80DispatchEntry *D_800C35F0[];
-extern struct108 *D_800DBFF0;
 
 /*
  * This unit's .data section runs from 0x80084110 to 0x8008415A plus end-of-object padding to
@@ -1371,7 +1371,6 @@ void func_151C329C(f32 *, u8, s32);
 void *func_151C62D0(void *, u8, u8, void *, s16, u8, s32);
 void func_151CFA4C(void *, u8, s32);
 void func_151DBAA8(f32 *, s32, u8, u8, s32);
-extern GameSpatialPoint *D_800C3868[2][30];
 
 typedef struct Game50D80Packet6D4 {
     s32 unk00;

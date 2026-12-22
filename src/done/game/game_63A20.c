@@ -72,7 +72,6 @@ void func_15036570(s32, void *, void *);
 s32 func_1515E544(s32, s32, u8, u8, void *);
 struct GameC2350Owner;
 s32 func_15094F70(s32, TextureSource *, s32, struct GameC2350Owner *, s32, s32, s32, s32, s32);
-extern Mtx D_80089470;
 
 typedef struct Game63A20Command {
     u32 w0;

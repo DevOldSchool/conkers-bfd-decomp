@@ -319,7 +319,6 @@ void func_1515572C(s32 arg0, u8 arg1) {
     func_15169260(&sp18, 2, arg0, arg1);
 }
 
-extern Mtx D_80089470;
 typedef void (*Game182140Event)(void *, s32, u8);
 
 s32 func_15134CEC(void *);
