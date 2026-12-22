@@ -20,6 +20,10 @@
  *        same line or the line above (the ROM performs the test or the
  *        reload and store; ruling of 2026-12-17)
  *   R18  inline assembly
+ *   NOTE a RULE-EXCEPTION note marked MATCH-PENDING inside the body or directly
+ *        above the function: a ruling keeps the function pending although no
+ *        other rule sees its trick (variable reuse, a deleted test).  A marked
+ *        note that belongs to no function is always printed
  *
  * A function with any [match] finding is MATCH-PENDING; the rest are matched
  * under the rules.  Advisory findings (placeholder names R7, missing header
@@ -36,11 +40,13 @@
  * declarations and types; functions are graded only in .c files.  R1 compares
  * only the files read, so a run over part of src/ can miss a conflicting
  * copy.  The exit status is 0 unless an I/O error
- * occurs, or --fail-on-pending is given and a function is MATCH-PENDING.
+ * occurs, or --fail-on-pending is given and a function is MATCH-PENDING
+ * or a marked note is stray.
  */
 
 #include <ctype.h>
 #include <dirent.h>
+#include <limits.h>
 #include <stdarg.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -50,6 +56,9 @@
 #define PARKING_MARKER "CONKER_DEFERRED_CANDIDATE"
 #define VOLATILE_NOTE  "volatile:"
 #define ROM_NOTE       "rom-evidence:"
+#define EXCEPTION_NOTE "RULE-EXCEPTION"
+#define PENDING_MARK   "MATCH-PENDING"
+#define PENDING_NOTE   "note marked MATCH-PENDING: "
 
 enum {
     TOK_IDENT,
@@ -68,6 +77,7 @@ enum {
     RULE_R4,
     RULE_R17,
     RULE_R18,
+    RULE_NOTE,
     NUM_MATCH_RULES,
     RULE_R7 = NUM_MATCH_RULES,
     RULE_R25,
@@ -79,7 +89,7 @@ enum {
 };
 
 static const char *const ruleNames[NUM_RULES] = {
-    "R1", "R2", "R4", "R17", "R18", "R7", "R25", "R27", "R33", "R35", "R37"
+    "R1", "R2", "R4", "R17", "R18", "NOTE", "R7", "R25", "R27", "R33", "R35", "R37"
 };
 
 static const char *const ruleTitles[NUM_RULES] = {
@@ -88,6 +98,7 @@ static const char *const ruleTitles[NUM_RULES] = {
     "fixed-offset access through a byte pointer",
     "fake code",
     "inline assembly",
+    "exception note marked MATCH-PENDING",
     "placeholder names",
     "prototype outside a header",
     "padding member (name it unk_<HEX>)",
@@ -2694,6 +2705,209 @@ static void CheckTypeCopies( const unit_t *unit, function_t *func, const name_li
 
 /*
 ================
+DeclarationStart
+
+Token index of the first token of a function's declaration.
+================
+*/
+static int DeclarationStart( const unit_t *unit, const function_t *func ) {
+    int start = func->paramStart;
+
+    for ( ;; ) {
+        int prev = PrevCode( unit, start );
+
+        if ( prev < 0 || Is( &unit->tokens[prev], ";" ) || Is( &unit->tokens[prev], "}" ) ) {
+            return start;
+        }
+        start = prev;
+    }
+}
+
+/*
+================
+CommentRunText
+
+Joins the comments first to last into one line without comment markers, so a
+note reads the same however it wraps.  The caller frees the result.
+================
+*/
+static char *CommentRunText( const unit_t *unit, int first, int last ) {
+    size_t length = 1;
+    size_t used = 0;
+    char  *text;
+    int    i;
+
+    for ( i = first; i <= last; i++ ) {
+        length += strlen( unit->tokens[i].text ) + 1;
+    }
+    text = malloc( length );
+    if ( !text ) {
+        Error( "out of memory" );
+    }
+    for ( i = first; i <= last; i++ ) {
+        const char *p = unit->tokens[i].text;
+
+        while ( *p ) {
+            // the start of a line: skip blanks and the marker
+            while ( isspace( (unsigned char)*p ) || *p == '/' || *p == '*' ) {
+                p++;
+            }
+            // a word broken at its hyphen joins without a space
+            if ( used && text[used - 1] != '-' && text[used - 1] != ' ' ) {
+                text[used++] = ' ';
+            }
+            while ( *p && *p != '\n' ) {
+                text[used++] = *p++;
+            }
+            while ( used && isspace( (unsigned char)text[used - 1] ) ) {
+                used--;
+            }
+        }
+    }
+    text[used] = '\0';
+    return text;
+}
+
+/*
+================
+NoteLine
+
+The line the given RULE-EXCEPTION note (counted from 0) of the comments first
+to last starts on.
+================
+*/
+static int NoteLine( const unit_t *unit, int first, int last, int index ) {
+    int i;
+
+    for ( i = first; i <= last; i++ ) {
+        const char *text = unit->tokens[i].text;
+        const char *note;
+
+        for ( note = strstr( text, EXCEPTION_NOTE ); note; note = strstr( note + 1, EXCEPTION_NOTE ) ) {
+            if ( index-- == 0 ) {
+                int line = unit->tokens[i].line;
+
+                for ( ; text < note; text++ ) {
+                    line += *text == '\n';
+                }
+                return line;
+            }
+        }
+    }
+    return unit->tokens[first].line;
+}
+
+/*
+================
+FunctionNotesStart
+
+Token index where the comments directly above a function begin.  A comment
+that trails the code before them, or stands above a preprocessor line, is not
+one of them.
+================
+*/
+static int FunctionNotesStart( const unit_t *unit, const function_t *func ) {
+    int start = DeclarationStart( unit, func );
+    int prev = PrevCode( unit, start );
+
+    while ( start > 0 && unit->tokens[start - 1].kind == TOK_COMMENT
+        && ( prev < 0 || unit->tokens[start - 1].line > unit->tokens[prev].line ) ) {
+        start--;
+    }
+    return start;
+}
+
+/*
+================
+CheckPendingNotes
+
+NOTE: a RULE-EXCEPTION note marked MATCH-PENDING among the tokens first to
+end - 1, which hold a function with the comments directly above it.  A note
+ends where the next one starts or where code interrupts the comment.  Without
+a function, prints the marked notes that start before the given line instead.
+Returns their number.
+================
+*/
+static int CheckPendingNotes( const unit_t *unit, int first, int end, function_t *func, int beforeLine ) {
+    int marked = 0;
+    int i;
+
+    for ( i = first; i < end; i++ ) {
+        int   last;
+        int   index = 0;
+        char *text;
+        char *note;
+
+        if ( unit->tokens[i].kind != TOK_COMMENT ) {
+            continue;
+        }
+        for ( last = i; last + 1 < end && unit->tokens[last + 1].kind == TOK_COMMENT; last++ ) {
+        }
+        text = CommentRunText( unit, i, last );
+        for ( note = strstr( text, EXCEPTION_NOTE ); note; index++ ) {
+            char *reason = note + strlen( EXCEPTION_NOTE );
+            char *next = strstr( reason, EXCEPTION_NOTE );
+            char *mark = strstr( reason, PENDING_MARK );
+
+            if ( mark && ( !next || mark < next ) && ( func || NoteLine( unit, i, last, index ) < beforeLine ) ) {
+                char *reasonEnd = mark;
+                char *p;
+
+                // "variable reuse (maintainer ruling <date>, MATCH-PENDING)": the reason stands before the bracket
+                for ( p = reason; p < mark; p++ ) {
+                    if ( *p == '(' ) {
+                        reasonEnd = p;
+                    }
+                }
+                while ( reason < reasonEnd && ( *reason == ':' || *reason == ' ' ) ) {
+                    reason++;
+                }
+                while ( reasonEnd > reason && strchr( " ,;:", reasonEnd[-1] ) ) {
+                    reasonEnd--;
+                }
+                if ( func ) {
+                    AddFinding( func, RULE_NOTE, NoteLine( unit, i, last, index ),
+                        FormatString( PENDING_NOTE "%.*s", (int)( reasonEnd - reason ), reason ) );
+                } else {
+                    printf( "%s:%d: (unit): NOTE [stray] note marked MATCH-PENDING belongs to no function: %.*s\n", unit->path,
+                        NoteLine( unit, i, last, index ), (int)( reasonEnd - reason ), reason );
+                }
+                marked++;
+            }
+            note = next;
+        }
+        free( text );
+        i = last;
+    }
+    return marked;
+}
+
+/*
+================
+PrintStrayNotes
+
+Prints the marked notes between the functions of a unit, so that a note which
+keeps nothing pending is never lost silently.  Returns their number.
+================
+*/
+static int PrintStrayNotes( const unit_t *unit ) {
+    int stray = 0;
+    int first = 0;
+    int i;
+
+    for ( i = 0; i < unit->numFunctions; i++ ) {
+        const function_t *func = &unit->functions[i];
+
+        // a trailing note may wrap into the comments above the next function, so read up to its declaration
+        stray += CheckPendingNotes( unit, first, DeclarationStart( unit, func ), NULL,
+            unit->tokens[FunctionNotesStart( unit, func )].line );
+        first = func->bodyEnd;
+    }
+    return stray + CheckPendingNotes( unit, first, unit->numTokens, NULL, INT_MAX );
+}
+
+/*
+================
 CheckAdvisory
 
 R7 placeholder names, R33 header comments, R27 padding members.
@@ -2716,15 +2930,7 @@ static void CheckAdvisory( unit_t *unit, function_t *func ) {
     }
 
     // the header comment sits directly above the declaration's first token
-    start = func->paramStart;
-    for ( ;; ) {
-        int prev = PrevCode( unit, start );
-
-        if ( prev < 0 || Is( &unit->tokens[prev], ";" ) || Is( &unit->tokens[prev], "}" ) ) {
-            break;
-        }
-        start = prev;
-    }
+    start = DeclarationStart( unit, func );
     if ( start == 0 || unit->tokens[start - 1].kind != TOK_COMMENT ) {
         AddFinding( func, RULE_R33, func->line, FormatString( "no header comment" ) );
     }
@@ -2885,6 +3091,38 @@ static void PrintFinding( const unit_t *unit, const function_t *func, const find
 
 /*
 ================
+PrintPendingReasons
+
+The distinct reasons of a function's MATCH-PENDING notes, in brackets.
+================
+*/
+static void PrintPendingReasons( const function_t *func ) {
+    size_t prefix = strlen( PENDING_NOTE );
+    int    printed = 0;
+    int    i;
+    int    j;
+
+    for ( i = 0; i < func->numFindings; i++ ) {
+        if ( func->findings[i].rule != RULE_NOTE ) {
+            continue;
+        }
+        for ( j = 0; j < i; j++ ) {
+            if ( func->findings[j].rule == RULE_NOTE && !strcmp( func->findings[j].message, func->findings[i].message ) ) {
+                break;
+            }
+        }
+        if ( j == i ) {
+            printf( "%s%s", printed ? "; " : " (", func->findings[i].message + prefix );
+            printed = 1;
+        }
+    }
+    if ( printed ) {
+        printf( ")" );
+    }
+}
+
+/*
+================
 main
 ================
 */
@@ -2895,6 +3133,7 @@ int main( int argc, char **argv ) {
     int   numPaths = 0;
     int   loadedInclude = 0;
     int   functions = 0;
+    int   strayNotes = 0;
     int   pending = 0;
     int   ruleFunctions[NUM_RULES];
     int   ruleFindings[NUM_RULES];
@@ -3093,6 +3332,7 @@ int main( int argc, char **argv ) {
         unit_t *unit = &units[u];
         int     definedHere;
 
+        strayNotes += PrintStrayNotes( unit );
         if ( unit->isHeader ) {
             continue;
         }
@@ -3132,6 +3372,7 @@ int main( int argc, char **argv ) {
             CheckVolatile( unit, func );
             CheckExternUses( unit, func );
             CheckTypeCopies( unit, func, &conflictNames[u] );
+            CheckPendingNotes( unit, FunctionNotesStart( unit, func ), func->bodyEnd, func, 0 );
             CheckAdvisory( unit, func );
 
             functions++;
@@ -3157,6 +3398,7 @@ int main( int argc, char **argv ) {
                         printf( " %s", ruleNames[r] );
                     }
                 }
+                PrintPendingReasons( func );
                 printf( "\n" );
                 printedLines++;
             }
@@ -3166,6 +3408,9 @@ int main( int argc, char **argv ) {
     printf( "functions with C bodies (bytes matched): %d\n", functions );
     printf( "matched under the rules:                 %d\n", functions - pending );
     printf( "MATCH-PENDING:                           %d\n", pending );
+    if ( strayNotes ) {
+        printf( "stray notes marked MATCH-PENDING:        %d (they keep no function pending)\n", strayNotes );
+    }
     printf( "\n[match] rules              functions  findings\n" );
     for ( i = 0; i < NUM_MATCH_RULES; i++ ) {
         printf( "  %-4s %-48s %6d %9d\n", ruleNames[i], ruleTitles[i], ruleFunctions[i], ruleFindings[i] );
@@ -3184,5 +3429,5 @@ int main( int argc, char **argv ) {
             printf( "  %-4s %-48s %6d %9d\n", ruleNames[i], ruleTitles[i], ruleFunctions[i], ruleFindings[i] );
         }
     }
-    return optFailOnPending && pending ? 1 : 0;
+    return optFailOnPending && ( pending || strayNotes ) ? 1 : 0;
 }

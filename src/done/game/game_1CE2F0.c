@@ -56,13 +56,13 @@ void func_151A1010(f32 arg0, f32 arg1, f32 arg2, s16 arg3, Game1CE2F0Scale scale
     // word once (0x151A1058, 0x151A1064) and shows no second read. With a second read of each, the compiler keeps the
     // four truncated values in $t0-$t3 (mfc1 at 0x151A10B0, 0x151A10BC, 0x151A10EC, 0x151A10F8) apart from their s16
     // forms, as the ROM does; without it 8512. The ROM does not show how the copies were used: unused copies and
-    // another split of the uses also score 0. The rules checker does not flag this.
+    // another split of the uses also score 0.
     innerScaleX = scale.axis[0];
     innerScaleY = scale.axis[1];
     // RULE-EXCEPTION: assignments inside the argument list (maintainer ruling 2026-12-22, MATCH-PENDING): later arguments
     // of the same call read height, depth, speed and range, an order C leaves unspecified; IDO evaluates left to right.
     // The ROM computes the fourth argument, 250.0f * scaleX (0x151A1068), before these products (first at 0x151A1078);
-    // with the four assigned before the call 3285. The rules checker does not flag this.
+    // with the four assigned before the call 3285.
     func_151A11CC(
         arg0, arg1, arg2, 250.0f * scaleX,
         1.0f, (s16)(height = 70.0f * scaleY), (s16)(depth = 30.0f * scaleY),

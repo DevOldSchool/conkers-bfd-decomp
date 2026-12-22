@@ -62,8 +62,8 @@ void func_150492CC(f32, f32, f32);
 /*
  * Writes an actor's height, width and depth, chosen by actor kind, to the outputs that are not NULL.
  *
- * MATCH-PENDING, not a natural match: the block marked "Deleted section" below is a placeholder. The rule checker does not
- * flag that block, so this function has to be listed as MATCH-PENDING by hand. The rest of the code follows the ROM.
+ * MATCH-PENDING, not a natural match: the block marked "Deleted section" below is a placeholder. The notes in the body keep
+ * this function pending in the rule checker. The rest of the code follows the ROM.
  */
 void func_1507C3E0(struct127 *actor, s16 *heightOut, s16 *widthOut, s16 *depthOut) {
     f32 height;

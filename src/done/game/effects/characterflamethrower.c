@@ -400,7 +400,7 @@ s32 func_15195AA8(Gfx *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s
         // RULE-EXCEPTION: compiler-deleted selection (maintainer ruling 2026-12-22, MATCH-PENDING): the search below compares with 0, so key is
         // never read here and the ROM shows no test. The statement is copied from func_15195DD4; other arm values and the ?: form give the same
         // bytes. The ROM only shows arg4 loaded at 0x15195B00 (lw $s6,0x70($sp)) and stored back at 0x15195CBC (sw $s6,0x70($sp)); without the
-        // selection it scores 1408, with an empty if 2935. The rules checker does not flag this form.
+        // selection it scores 1408, with an empty if 2935.
         if (arg4 != 0) {
             key = -1;
         } else {

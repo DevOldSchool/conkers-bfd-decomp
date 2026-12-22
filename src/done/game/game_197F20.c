@@ -302,7 +302,7 @@ Gfx *func_1516B6BC(Gfx *arg0, Game197F20Camera *arg1, s16 arg2) {
     // and never used. The ROM has no instruction for these reads; it only reserves two homes that no instruction touches
     // (frame 0x98) and keeps the converted D_8009055C[3] and [4] in $f0 and $f2 and the camera width in $f14. The same reads
     // next to the D_800D2DA8 store give the same bytes, so the names and the position are a guess. Without them the frame is
-    // 0x90 (score 1067); declared but unread scores 135. The rule checker does not flag them.
+    // 0x90 (score 1067); declared but unread scores 135.
     f32 texWidth = D_8009055C[3];
     f32 texHeight = D_8009055C[4];
 

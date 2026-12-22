@@ -543,7 +543,7 @@ void func_150ED748(struct127 *arg0) {
                 }
                 // RULE-EXCEPTION: compiler-deleted test (maintainer ruling 2026-12-22, MATCH-PENDING): the ROM shows no test here, so its name, purpose, wording and position are a guess.
                 // Other deleted tests give the same code. Its basic block puts -180.0f in $f12 and 360.0f in $f14 (0x150EE83C, 0x150EE844), and snap also owns
-                // a stack word the ROM never touches. The rules checker does not flag it; without it the function scores 170.
+                // a stack word the ROM never touches. Without it the function scores 170.
                 if (snap) {
                     arg0->extension->turretPitch = pitch;
                     arg0->extension->turretYaw = turn;

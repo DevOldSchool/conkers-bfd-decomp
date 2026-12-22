@@ -153,6 +153,113 @@ class RulesCheckTests(unittest.TestCase):
         self.assertIn("'D_80001000'", lines[0])
         self.assertIn("'D_80001004'", lines[1])
 
+    def test_notes_marked_match_pending_keep_the_function_pending(self):
+        ruling = "(maintainer ruling 2026-12-22, MATCH-PENDING)"
+        source = f"""
+/* RULE-EXCEPTION: file note {ruling}: belongs to no function. */
+typedef int Word;
+
+int in_body(int value) {{
+    // RULE-EXCEPTION: variable reuse {ruling}: value holds the sum
+    value += 1;
+    return value; // RULE-EXCEPTION: named mask {ruling}
+}}
+
+int after_in_body(int value) {{
+    return value;
+}} // RULE-EXCEPTION: trailing note {ruling}
+
+int after_trailing_line(int value) {{
+    return value;
+}} // RULE-EXCEPTION: wrapped trailing note (maintainer ruling 2026-12-22,
+  // MATCH-PENDING)
+int after_trailing(int value) {{
+    return value;
+}}
+
+// RULE-EXCEPTION: unreachable tail {ruling}: the ROM shows one return.
+int note_above(int value) {{
+    return value;
+}}
+
+int wrapped(int value) {{
+    // RULE-EXCEPTION: compiler-deleted test (maintainer ruling 2026-12-22,
+    // MATCH-PENDING): the ROM shows no test
+    value += 1;
+    /*
+     * RULE-EXCEPTION: constant local (maintainer ruling 2026-12-22, MATCH-
+     * PENDING): the ROM shows no copy
+     */
+    return value;
+}}
+
+int unmarked(int value) {{
+    // RULE-EXCEPTION: reuse, the ROM keeps both in $v0
+    value += 1;
+    // This is not a note, so MATCH-PENDING means nothing here.
+    return value;
+}}
+
+int second_note_marked(int value) {{
+    // RULE-EXCEPTION: reuse, the ROM keeps both in $v0
+    // RULE-EXCEPTION: goto {ruling}: the ROM jumps
+    return value;
+}}
+
+int between(int value) /* RULE-EXCEPTION: old signature {ruling} */ {{
+    /*
+     * RULE-EXCEPTION: reuse, the ROM keeps both in $v0
+     * RULE-EXCEPTION: second of two {ruling}
+     */
+    return value;
+}}
+
+// RULE-EXCEPTION: above a directive {ruling}
+#pragma once
+int after_directive(int value) {{
+#if 0
+    // RULE-EXCEPTION: dropped branch {ruling}
+#endif
+    return value;
+}}
+
+int with_other_rule(int value) {{
+    // RULE-EXCEPTION: empty test {ruling}: the ROM shows no test
+    if (value) {{
+    }}
+    return value;
+}}
+// RULE-EXCEPTION: end of file {ruling}"""
+        with tempfile.TemporaryDirectory() as directory:
+            (Path(directory) / "src").mkdir()
+            (Path(directory) / "include").mkdir()
+            (Path(directory) / "include/notes.h").write_text(f"// RULE-EXCEPTION: header note {ruling}\nextern int x;\n")
+            command = [str(self.binary), "--pending", "--findings"]
+            path = Path(directory) / "src/notes.c"
+            path.write_bytes(source.replace("\n", "\r\n").encode())
+            crlf = subprocess.run(command, cwd=directory, capture_output=True, text=True, check=False).stdout
+            path.write_text(source)
+            out = subprocess.run(command, cwd=directory, capture_output=True, text=True, check=False).stdout
+        self.assertEqual(crlf, out)
+        pending = {line.split()[1]: line.split(": ", 1)[1] for line in out.splitlines()
+                   if line.startswith("MATCH-PENDING ")}
+        self.assertEqual(pending, {
+            "in_body": "NOTE (variable reuse; named mask)",
+            "note_above": "NOTE (unreachable tail)",
+            "wrapped": "NOTE (compiler-deleted test; constant local)",
+            "second_note_marked": "NOTE (goto)",
+            "between": "NOTE (old signature; second of two)",
+            "with_other_rule": "R17 NOTE (empty test)",
+        })
+        self.assertIn("src/notes.c:6: in_body: NOTE [match] note marked MATCH-PENDING: variable reuse", out)
+        line = source.split("\n").index("     * RULE-EXCEPTION: second of two " + ruling) + 1
+        self.assertIn(f"src/notes.c:{line}: between: NOTE [match] note marked MATCH-PENDING: second of two", out)
+        self.assertIn("matched under the rules:                 5", out)
+        stray = [row.rsplit(": ", 1)[1] for row in out.splitlines() if " NOTE [stray] " in row]
+        self.assertEqual(stray, ["header note", "file note", "trailing note", "wrapped trailing note",
+                                 "above a directive", "end of file"])
+        self.assertIn("stray notes marked MATCH-PENDING:        6 ", out)
+
     def test_block_scope_externs_stay_in_their_function(self):
         pending = self.pending()
         self.assertEqual(pending["fix_block_extern"], {"R2"})

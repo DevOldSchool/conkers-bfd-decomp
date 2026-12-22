@@ -127,7 +127,7 @@ void func_15122440(Game14F8F0Actor *arg0) {
     // splits a uopt block: 0x15122670 mul.s puts offset.y in $f12, the register of the yaw argument (0x15122684), and
     // the yaw store at 0x151226A0 stays apart from the offset arithmetic from 0x151226A4. Without it the score is 1623,
     // or 1067 with the yaw store moved between the two calls, which is not the ROM order.
-    // ./conker rules does not flag this form, so its R17 status has to be reported by hand.
+    // ./conker rules flags this form only through this note.
     if (1) {
         sinYaw = func_15047D60(yaw);
         cosYaw = func_15047C00(yaw);

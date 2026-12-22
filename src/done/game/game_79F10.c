@@ -231,7 +231,7 @@ void func_1504CB98(struct127 *arg0) {
     f32 dip;
     f32 divisor;
     f32 maxLean;
-    // RULE-EXCEPTION: once-used locals (maintainer ruling 2026-12-22, MATCH-PENDING), not flagged by the checker:
+    // RULE-EXCEPTION: once-used locals (maintainer ruling 2026-12-22, MATCH-PENDING):
     // distance here and bank, leanChange, deltaX, bounce and edge below each name a value that is read once. The ROM
     // shows only the stack space they take: with any one of them written in place, later locals or saved values move to
     // other slots. Names and split are a guess.
@@ -428,8 +428,8 @@ void func_1504CB98(struct127 *arg0) {
             if (arg0->extension->firstPersonView != 0) {
                 f32 yaw;
 
-                // RULE-EXCEPTION: second spelling of 0.1f (maintainer ruling 2026-12-22, MATCH-PENDING), not flagged by the
-                // checker: here and at blend below. The ROM shows separate words for this value (0x8009920C, 0x80099260,
+                // RULE-EXCEPTION: second spelling of 0.1f (maintainer ruling 2026-12-22, MATCH-PENDING):
+                // here and at blend below. The ROM shows separate words for this value (0x8009920C, 0x80099260,
                 // 0x80099280) but not how they were spelled. With 0.1f in either place the smoothing at
                 // 0x1504F290-0x1504F2B8 loads its word twice and later registers change.
                 speed = 0.1;

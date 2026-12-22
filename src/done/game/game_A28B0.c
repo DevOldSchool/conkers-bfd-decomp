@@ -824,8 +824,8 @@ void func_15077508(void) {
                 // instruction) and skips seven temporaries ($t9 at 0x15077664, then $t7 at 0x150776A8), which fits one index
                 // shift and two lh, lh, subu deltas. It shows nothing of the sqrtf, the divisions or the zero-length guard, so
                 // their wording is a guess: `if (distance == 0.0f) distance = 1.0f;` and a `> 0.0f` test give the same bytes.
-                // Without the body the empty test scores 5773; without the guard it scores 5388. The rules checker does not
-                // flag this form.
+                // Without the body the empty test scores 5773; without the guard it scores 5388. The rules checker flags
+                // this form only through this note.
                 if (D_800D154C->previousPathNode != 0xFF) {
                     previous = &D_800D2350[D_800D154C->previousPathNode];
                     dirX = node->pos[0] - previous->pos[0];

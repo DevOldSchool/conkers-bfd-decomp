@@ -858,7 +858,7 @@ void func_80010630(u16 sound, SoundOwnerState *owner, u32 volume,
             // test here, so its wording and position are a guess; without it 0x80010634 (sw $s1, 0x38($sp)) changes,
             // because volume stays in its stack home instead of $s1. The block is copied from func_80010344, which
             // tests (s32)volume; here volume is unsigned without the cast, so the test is always false and the
-            // compiler deletes the block (the ROM passes $zero for flags). ./conker rules does not flag this form.
+            // compiler deletes the block (the ROM passes $zero for flags).
             if (volume < 0) {
                 volume = -volume;
                 flags = 0x100;

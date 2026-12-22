@@ -707,7 +707,7 @@ void func_1509093C(void) {
     // RULE-EXCEPTION: compiler-deleted dead store (maintainer ruling 2026-12-22, MATCH-PENDING): the ROM shows no store
     // here, so its value and position are a guess. It ends the clamped value before the colour loop, so the six channel
     // values stay in registers (computed at 0x15090EBC-0x15090F50, before the loop); without it 8620. Assigning level or
-    // (level - 720) * 255 instead matches as well. The rule checker does not flag it.
+    // (level - 720) * 255 instead matches as well.
     amount = 0;
     for (i = 0; i < D_800D24C8.count; i++) {
         if (i < 208) {
@@ -895,7 +895,7 @@ Gfx *func_150918EC(Gfx *dl) {
     // RULE-EXCEPTION: variable reuse (maintainer ruling 2026-12-22, MATCH-PENDING): besides the loop index, j holds the
     // unk128 bits, a model kind and the map texture. The ROM keeps each in $s1 (lbu at 0x150926F0 and 0x15092C18, the
     // D_CF2/D_CF1 address at 0x1509313C-0x15093154) but does not show which local held it: the bits in offset match as
-    // well. Locals of their own score 8979 (bits), 544 (kind) and 4041 (texture). The rule checker does not flag it.
+    // well. Locals of their own score 8979 (bits), 544 (kind) and 4041 (texture).
     s32 j;
     s32 left;
     s32 top;
@@ -1210,7 +1210,7 @@ Gfx *func_150918EC(Gfx *dl) {
         // RULE-EXCEPTION: variable reuse (maintainer ruling 2026-12-22, MATCH-PENDING): offset held the vertical icon
         // offset above and holds the horizontal bar inset here. The ROM keeps both in $s1 (0x1509225C, 0x15092A2C) but
         // does not show which local was shared: the inset in j matches as well; a separate local scores 1039. The rule
-        // checker does not flag it.
+        // checker flags it only through this note.
         gDPPipeSync(dl++);
         { Gfx *packet = dl++; packet->words.w0 = 0xEF002C3F; packet->words.w1 = 0x0F0A4004; }
         { Gfx *packet = dl++; packet->words.w0 = 0xFCFFFFFF; packet->words.w1 = 0xFFFDF6FB; }

@@ -669,8 +669,8 @@ void func_1504BE2C(Game77BE0State *arg0, u16 *arg1, f32 *arg2, s8 *arg3) {
     // RULE-EXCEPTION: compiler-deleted test (maintainer ruling 2026-12-22, MATCH-PENDING): the ROM shows no test or heading
     // write here, so the flag, the block's wording and its position are a guess; without it arg1 is saved at entry and the
     // sw $a1, 0x2C($sp) at 0x1504BE98 and in the delay slot at 0x1504BF2C go. The second is never reloaded, so arg1 was
-    // still live after this call, whose result the ROM discards. `./conker rules` does not flag this form (a switched-off
-    // block behind a constant flag), so its silence is not approval.
+    // still live after this call, whose result the ROM discards. `./conker rules` flags this form (a switched-off
+    // block behind a constant flag) only through this note.
     if (swayHeading) {
         *arg1 += sway;
     }

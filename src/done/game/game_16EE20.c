@@ -1934,7 +1934,7 @@ void func_15145740(Game145740Actor *arg0, Vec3f *arg1,
     // so its wording and position are a guess, as is the name pitchScale; other always-true tests give the same bytes.
     // Without it 0x15145740 addiu $sp,$sp,-0x40 becomes -0x48. What the ROM does show is pitch stored to sp+0x38 and
     // reloaded at once (0x1514581C, 0x15145820), as for a value set on only one of two paths. pitchUnits has to be
-    // declared inside the block. The rule checker does not flag this test; none of the flagged forms tried gives the ROM bytes.
+    // declared inside the block. Only this note makes the checker flag it; none of the flagged forms tried gives the ROM bytes.
     if (pitchScale != 0) {
         s16 pitchUnits;
 
