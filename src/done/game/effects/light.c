@@ -32,12 +32,12 @@ typedef struct LightCallData {
     s32 arg2;
 } LightCallData;
 
-void *func_1515D5F8(s32, s32, s32, s32, s32, s32, s32, s32, s32, u8);
+PointLight *func_1515D5F8(s32, s32, s32, s32, s32, s32, s32, s32, s32, u8);
 
 s32 func_151602C0(u8 *arg0, s32 *arg1, s32 arg2, s32 arg3, s32 arg4,
                   s32 arg5, s32 arg6, s32 arg7, s32 arg8, s32 arg9, s32 arg10) {
     void *result;
-    void *allocated;
+    PointLight *allocated;
 
     result = 0;
     allocated = func_1515D5F8(arg1[0], arg1[1], arg1[2], arg2, arg3, arg4,
@@ -732,38 +732,37 @@ s32 func_151619A0(s32 arg0, s16 arg1, u8 arg2, s32 arg3) {
     }
     return result;
 }
-extern u8 *D_800C3958[];
 
 s32 func_15161A68(void *arg0) {
     u8 *object = arg0;
 
     if (D_800C35EA[0] == 1) {
-        f32 *light;
+        GameTrackState *light;
         f32 red;
         f32 green;
         f32 blue;
         f32 alpha;
         f32 value;
 
-        light = (f32 *)(*(s32 *)(object + 0x18) * 0x44 + D_800C3958[0]);
-        *(s16 *)(*(u8 **)(object + 0x14) + 0xE) = light[0];
-        *(s16 *)(*(u8 **)(object + 0x14) + 0x10) = light[1];
-        *(s16 *)(*(u8 **)(object + 0x14) + 0x12) = light[2];
-        red = light[9];
+        light = *(s32 *)(object + 0x18) + D_800C3958[0];
+        *(s16 *)(*(u8 **)(object + 0x14) + 0xE) = light->x;
+        *(s16 *)(*(u8 **)(object + 0x14) + 0x10) = light->y;
+        *(s16 *)(*(u8 **)(object + 0x14) + 0x12) = light->z;
+        red = light->unk_24;
         value = (red < 0.0f) ? 0.0f : (red > 255.0f) ? 255.0f : red;
-        light[9] = value;
+        light->unk_24 = value;
         (*(u8 **)(object + 0x14))[5] = value;
-        green = light[10];
+        green = light->unk_28;
         value = (green < 0.0f) ? 0.0f : (green > 255.0f) ? 255.0f : green;
-        light[10] = value;
+        light->unk_28 = value;
         (*(u8 **)(object + 0x14))[6] = value;
-        blue = light[11];
+        blue = light->unk_2C;
         value = (blue < 0.0f) ? 0.0f : (blue > 255.0f) ? 255.0f : blue;
-        light[11] = value;
+        light->unk_2C = value;
         (*(u8 **)(object + 0x14))[7] = value;
-        alpha = light[6];
+        alpha = light->unk_18;
         value = (alpha < 0.0f) ? 0.0f : (alpha > 255.0f) ? 255.0f : alpha;
-        light[6] = value;
+        light->unk_18 = value;
         (*(u8 **)(object + 0x14))[0x2F] = value;
     }
     return 1;

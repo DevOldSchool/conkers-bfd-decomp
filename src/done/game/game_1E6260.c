@@ -21,16 +21,10 @@ void *func_15132A4C(void *, s32, s32, s32, u8, s32);
 void *func_1516037C(GameLightDescriptor *, s32, s32, u8, s32);
 s32 func_151407D0(void *, u32, void *, u8, u8, u8, u8, s8, u8, s32);
 
-typedef struct Game1E6260Vec3 {
-    f32 x, y, z;
-} Game1E6260Vec3;
-
-extern Game1E6260Vec3 D_800AA4E0[];
-
 typedef struct Game1E6260Particle {
     f32 field00, field04, field08, field0C;
     f32 rotation[3], scale[3];
-    Game1E6260Vec3 position;
+    Vec3f position;
     f32 velocity[3];
     f32 field40, field44, field48, field4C;
     s32 flags;
@@ -76,8 +70,8 @@ typedef struct Game1E6260Beam {
     u8 red, green, blue, alpha;
     f32 scale;
     f32 rate;
-    Game1E6260Vec3 first;
-    Game1E6260Vec3 second;
+    Vec3f first;
+    Vec3f second;
     f32 velocity[3];
     s32 tag;
     u8 color0, color1, color2, color3;

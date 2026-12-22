@@ -77,18 +77,6 @@ s32 func_15184150(s32 arg0, f32 *arg1, f32 *arg2, f32 *arg3) {
     }
     // RULE-EXCEPTION: falling off the end, the reference leaves $v0 unset on this path (0x151842E4 bc1fl to the epilogue) while the early exit sets it (0x151841C4 or $v0,$zero,$zero); the void form scores 1465
 }
-typedef struct Game184368Light {
-    struct Game184368Light *next;
-    u8 unk_4;
-    u8 unk_5[4];
-    u8 unk_9;
-    u8 unk_A[4];
-    s16 x;
-    s16 y;
-    s16 z;
-    u8 unk_14[0x20];
-} Game184368Light;
-
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
 void func_15047390(f32 *, f32, f32, f32, f32, f32, f32, f32, f32, f32);
@@ -100,7 +88,6 @@ void func_150A7A48(void *, void *, void *);
 void func_150A7CB0(void *, f32, f32, f32);
 f32 func_150AD930(void *);
 s32 func_150AD9A0(s32, s32, s32);
-extern Game184368Light *D_800DCD78;
 extern Game184150Matrix D_800DF0F8[];
 
 f32 func_15184368(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5) {
@@ -121,7 +108,7 @@ f32 func_15184368(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5) {
     f32 minY;
     s32 done;
     f32 dist;
-    Game184368Light *light;
+    PointLight *light;
     f32 lp[3];
     s32 count;
     f32 s;
@@ -137,10 +124,10 @@ f32 func_15184368(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5) {
     count = 0;
     if (D_800DE034 == 0) {
         for (light = D_800DCD78; light != NULL; light = light->next) {
-            if (light->unk_4 == 0 && light->unk_9 == 0) {
-                lp[0] = light->x;
-                lp[1] = light->y;
-                lp[2] = light->z;
+            if (light->unk_4 == 0 && light->disabled == 0) {
+                lp[0] = light->position[0];
+                lp[1] = light->position[1];
+                lp[2] = light->position[2];
                 dist = func_150AD9A0(lp[0] - pos[0], lp[1] - pos[1], lp[2] - pos[2]);
                 if (dist < best && arg5 < dist) {
                     best = dist;

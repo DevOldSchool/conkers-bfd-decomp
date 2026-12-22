@@ -10,11 +10,17 @@
 void *func_15164F0C(u8, u8, void *, u8, s32);
 void func_150FCBC0(u8);
 void *func_151D8868(s8 *, s32, u8, s32);
-extern u8 D_1000EC24[];
+s32 D_1000EC24(void *, s32, s32 *, u8 *, s16 *, s32 *, u16 *);
 
 void func_150FCA30(void) {
-    s8 spawn[11];
     s32 index;
+    struct {
+        s8 field_0;
+        s16 field_2;
+        s8 field_4;
+        s8 field_5;
+        s8 field_6;
+    } spawn;
 
     func_150FCBC0(0);
     func_150FCBC0(1);
@@ -32,12 +38,12 @@ void func_150FCA30(void) {
             index++;
         } while (D_80082FA0 >= index);
     }
-    spawn[0] = 1;
-    *(s16 *)&spawn[2] = 0x64;
-    spawn[5] = 0xF;
-    spawn[4] = 8;
-    spawn[6] = -1;
-    func_151D8868((s8 *)spawn, 0, 0xFF, 0);
+    spawn.field_0 = 1;
+    spawn.field_2 = 0x64;
+    spawn.field_5 = 0xF;
+    spawn.field_4 = 8;
+    spawn.field_6 = -1;
+    func_151D8868(&spawn.field_0, 0, 0xFF, 0);
 }
 f32 func_150ADA68(void);
 void func_1514FCE8(s16 *, u8, s32);

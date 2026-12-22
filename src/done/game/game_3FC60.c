@@ -6,17 +6,10 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_parser_actor_state_groups.md
  */
 
-typedef struct Game3FC60Group {
-    s32 pad0;
-    u16 *indices;
-    s32 count;
-} Game3FC60Group;
-
 void *func_10003C40(s32, s32, s32, s32);
 void func_100226F0(void *, s32);
 void func_15012C84(Vtx *, s32);
 void func_15012ED8(Gfx *);
-extern Game3FC60Group **D_800B0E30;
 
 void func_150127B0(void) {
     s32 total;
@@ -24,7 +17,7 @@ void func_150127B0(void) {
     s32 j;
     s32 k;
     Vtx *colors;
-    Game3FC60Group *groups;
+    LevelColorGroup *groups;
 
     D_800BE520 = NULL;
     if (D_800B0DF0->flags != 0) {

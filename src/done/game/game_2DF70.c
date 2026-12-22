@@ -823,14 +823,6 @@ s32 func_15002878(void) {
     return maximum;
 }
 
-typedef struct Game2DF70Batch {
-    Vtx *vertices;
-    s32 count;
-    u32 matrix;
-} Game2DF70Batch;
-
-extern Game2DF70Batch *D_800C5C08[];
-
 s32 func_150028BC(s32 arg0) {
     s32 j;
     s32 k;
@@ -863,7 +855,7 @@ s32 func_150028BC(s32 arg0) {
             }
         }
     }
-    D_800C5C08[arg0] = (Game2DF70Batch *) func_10003C40(count * sizeof(Game2DF70Batch), 1, 0, 2);
+    D_800C5C08[arg0] = (ModelVertexBatch *) func_10003C40(count * sizeof(ModelVertexBatch), 1, 0, 2);
     if (D_800C5C08[arg0] == 0) {
         return 1;
     }
@@ -956,7 +948,7 @@ s32 func_150028BC(s32 arg0) {
             break;
         }
         if (D_800C5C08[arg0][j].vertices < D_800C5C08[arg0][j - 1].vertices) {
-            Game2DF70Batch tmp;
+            ModelVertexBatch tmp;
 
             tmp = D_800C5C08[arg0][j];
             D_800C5C08[arg0][j] = D_800C5C08[arg0][j - 1];

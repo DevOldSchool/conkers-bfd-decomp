@@ -1415,10 +1415,6 @@ typedef struct Blood36C3CActor {
     f32 unk150;
 } Blood36C3CActor;
 
-typedef struct {
-    f32 values[4];
-} Blood1380B4Vector;
-
 typedef struct Blood36C3CHit {
     f32 height;
     u8 geometry[0x20];
@@ -1447,10 +1443,6 @@ void func_15150D1C(Blood36C3CSpray *, u8, s32);
 void func_151A9834(Vec3f *, f32, f32, void *, s32, u8, s8 *, u8, s32);
 void func_151C61A0(s32, s32, u8, s32);
 void func_1513A48C(Vec3i *, u8, s32);
-extern Blood1380B4Vector D_800A3FD8[];
-extern Blood1380B4Vector D_800A3FF8;
-extern Blood1380B4Vector D_800A40C8;
-extern Blood1380B4Vector D_800A40F8;
 
 void func_15136C3C(struct127 *arg0, u8 arg1, u8 arg2, u8 arg3, u8 arg4,
                    u8 arg5, u8 arg6, s32 arg7) {
@@ -1481,7 +1473,7 @@ void func_15136C3C(struct127 *arg0, u8 arg1, u8 arg2, u8 arg3, u8 arg4,
                       halfHeight, kind, D_800A3F64[kind], (u8 *)arg0, &hit, arg6,
                       arg7);
     }
-    if (((u8 *)&D_800A3FD8[kind])[0xE] == 2) {
+    if (D_800A3FD8[kind].variant == 2) {
         return;
     }
     if (arg1 != 0) {
@@ -1931,7 +1923,7 @@ s32 func_151380B4(Blood1380B4State *actor, s32 effectProfileIndex, f32 *outPosit
     if ((actor->field_74 & 0xF) == 0xF) {
         return 0;
     }
-    func_15143134(D_800A3FD8[effectProfileIndex].values, outPosition, (s32)(actorMatrices + 0x300));
+    func_15143134(D_800A3FD8[effectProfileIndex].offset, outPosition, (s32)(actorMatrices + 0x300));
     return 1;
 }
 void *func_15134DAC(void *, s32);
@@ -1959,7 +1951,7 @@ void func_15138120(Blood1380B4State *arg0, s32 arg1, u8 arg2) {
         s8 byte39;
     } packet;
 
-    if (((u8 *)&D_800A3FD8[arg1])[0xE] == 2) {
+    if (D_800A3FD8[arg1].variant == 2) {
         return;
     }
     packet.color = arg0->pad_0[0x3B];
@@ -1978,13 +1970,13 @@ void func_15138120(Blood1380B4State *arg0, s32 arg1, u8 arg2) {
     packet.values[3] = 0.0f;
     packet.values[5] = 0.0f;
     packet.values[4] = 20.0f;
-    if (&D_800A4058 == (u8 *)&D_800A3FD8[arg1] || &D_800A4068 == (u8 *)&D_800A3FD8[arg1]) {
+    if (&D_800A4058 == &D_800A3FD8[arg1] || &D_800A4068 == &D_800A3FD8[arg1]) {
         packet.alpha = (*(s32 *)((u8 *)arg0 + 0x94) & 0xE) ? 0x78 : 0xF0;
     } else {
         packet.alpha = 0x258;
     }
     packet.count = 5;
-    if (((u8 *)&D_800A3FD8[arg1])[0xE] == 0) {
+    if (D_800A3FD8[arg1].variant == 0) {
         packet.amount = 5;
     } else {
         packet.amount = 6;
@@ -2089,9 +2081,6 @@ void func_15143794(s16, s16, f32, void *);
 void *func_1503195C(void *, s32, s32);
 void *func_1513264C(void *, s32, s32, s32, s32, u8, s32);
 void *func_15132A4C(void *, s32, s32, s32, u8, s32);
-extern Blood1380B4Vector D_800A4018;
-extern Blood1380B4Vector D_800A4028;
-extern Blood1380B4Vector D_800A4038;
 
 typedef struct {
     s32 value[3];
@@ -2124,19 +2113,19 @@ void func_15138424(Blood1380B4State *arg0, f32 *arg1, s32 arg2, void *arg3, u8 a
     burst.scale.x = 1.0f;
     burst.first = 20.0f;
     burst.second = D_800A4844;
-    if (((u8 *)&D_800A3FD8[arg2])[0xE] == 1) {
+    if (D_800A3FD8[arg2].variant == 1) {
         burst.scale.y = 1.0f;
     } else {
         burst.scale.y = 0.0f;
     }
-    if (((u8 *)&D_800A3FD8[arg2])[0xE] == 2) {
+    if (D_800A3FD8[arg2].variant == 2) {
         burst.scale.y = 2.0f;
     }
     burst.scale.z = 1.0f;
     burst.flags = 0x39E9;
     burst.field44 = 0.0f;
     burst.life = (func_150ADA20() % 51U) + 0xFA;
-    burst.kind = ((u16 *)&D_800A3FD8[arg2])[6];
+    burst.kind = D_800A3FD8[arg2].kind;
     burst.height = ((*(f32 *)((u8 *)arg0 + 0x14C) + *(f32 *)((u8 *)arg0 + 0x150)) * 0.5f) *
                    ((&D_800A40C8 == &D_800A3FD8[arg2]) ? D_800A4848 : 1.0f);
     burst.width = burst.height;

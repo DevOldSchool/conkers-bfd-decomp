@@ -303,19 +303,6 @@ void func_1500707C(s32 arg0) {
         } while (i != 4);
     }
 }
-typedef struct Game33990Slot {
-    s8 f0;
-    s8 f1;
-    s8 f2;
-    u8 f3;
-    u8 f4;
-    u8 f5;
-    s8 f6;
-    s8 f7;
-    s8 f8;
-    s8 f9;
-} Game33990Slot;
-extern Game33990Slot *D_80082BBC;
 void func_15007168(void) {
     s32 i;
 
@@ -323,31 +310,31 @@ void func_15007168(void) {
         D_800BE2F0[i] = 0;
     }
     for (i = 0; i < 10; i++) {
-        D_80082BBC[i].f1 = 3;
-        D_80082BBC[i].f3 = 2;
-        D_80082BBC[i].f4 = 1;
-        D_80082BBC[i].f2 = 10;
+        D_80082BBC[i].unk_01 = 3;
+        D_80082BBC[i].unk_03 = 2;
+        D_80082BBC[i].unk_04 = 1;
+        D_80082BBC[i].unk_02 = 10;
         switch (i) {
         case 0:
-            D_80082BBC[i].f5 = 3;
+            D_80082BBC[i].unk_05 = 3;
             break;
         case 1:
         case 2:
-            D_80082BBC[i].f5 = 5;
+            D_80082BBC[i].unk_05 = 5;
             break;
         case 7:
-            D_80082BBC[i].f5 = 0x14;
+            D_80082BBC[i].unk_05 = 0x14;
             break;
         case 5:
-            D_80082BBC[i].f5 = 0x14;
-            D_80082BBC[i].f2 = 0;
+            D_80082BBC[i].unk_05 = 0x14;
+            D_80082BBC[i].unk_02 = 0;
             break;
         case 8:
         case 9:
-            D_80082BBC[i].f5 = 3;
+            D_80082BBC[i].unk_05 = 3;
             break;
         }
-        D_80082BBC[i].f9 = 0;
+        D_80082BBC[i].unk_09 = 0;
     }
 }
 void func_15007168(void);
@@ -508,11 +495,10 @@ void func_15007778(void) {
  * D_80082BB4 is also read by game_48FD0, and D_80082BBC and D_80082BC0 by game_20B0D0.
  * Evidence: docs/evidence/data-layout/game_unit_data.md
  */
-extern Game33990Slot D_800BE2F2[];
 /* Unreferenced by native code: the byte 0xFF and three zero bytes. */
 u8 D_80082BB0[4] = { 0xFF, 0, 0, 0 };
 s8 D_80082BB4 = 0;
 /* Unreferenced by native code: one zero word. */
 u8 D_80082BB8[4] = { 0 };
-Game33990Slot *D_80082BBC = D_800BE2F2;
+MatchSettings *D_80082BBC = D_800BE2F2;
 u8 D_80082BC0 = 0;

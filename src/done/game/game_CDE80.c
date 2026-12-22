@@ -178,19 +178,6 @@ typedef struct GameCDE80Mask {
     u64 words[3];
 } GameCDE80Mask;
 
-typedef struct GameCDE80Box {
-    GameCDE80Mask mask;
-    u8 priority;
-    u8 pad19;
-    s16 minX;
-    s16 maxX;
-    s16 minY;
-    s16 maxY;
-    s16 minZ;
-    s16 maxZ;
-    u8 pad26[2];
-} GameCDE80Box;
-
 typedef struct GameCDE80Camera {
     u8 pad0[0x700];
     u16 zone;
@@ -208,7 +195,6 @@ typedef struct GameCDE80Rider {
 } GameCDE80Rider;
 
 
-extern GameCDE80Box *D_800D309C;
 u64 func_10026800(u64, u64);
 u64 func_100268A4(u64, u64);
 void func_1000D96C(s32, s32, s32);
@@ -240,7 +226,7 @@ void func_150A11C4(struct127 *arg0) {
     GameCDE80Camera *camera;
     s32 k;
     GameCDE80Mask mask;
-    GameCDE80Box *box;
+    VolumeBounds *box;
     u64 bits;
     u64 prevBits;
     GameCDE80Rider *rider;
@@ -275,7 +261,7 @@ void func_150A11C4(struct127 *arg0) {
             box = &D_800D309C[*entry - 1];
             if (box->minX < x && x < box->maxX && box->minY < y && y < box->maxY && box->minZ < z && z < box->maxZ) {
                 for (i = 0; i < 3; i++) {
-                    mask.words[i] = box->mask.words[i];
+                    mask.words[i] = box->mask[i];
                 }
                 found = 1;
             }
@@ -303,11 +289,11 @@ void func_150A11C4(struct127 *arg0) {
             box = &D_800D309C[i];
             if (box->minX < x && x < box->maxX && box->minY < y && y < box->maxY && box->minZ < z && z < box->maxZ) {
                 for (k = 0; k < 3; k++) {
-                    mask.words[k] &= box->mask.words[k];
+                    mask.words[k] &= box->mask[k];
                 }
-                if (slotIndex < 16 && box->priority < best) {
+                if (slotIndex < 16 && box->count < best) {
                     D_800D30D0[slotIndex] = i + 1;
-                    best = box->priority;
+                    best = box->count;
                 }
             } else {
                 *current ^= func_100268A4(1, i - base);

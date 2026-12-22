@@ -8,8 +8,6 @@
 
 void func_100226F0(void *arg0, s32 arg1);
 
-extern u8 D_800CC298[];
-
 void func_150162B0(void) {
     func_100226F0(D_800CC2D0, 0x4F4C);
     D_80086000 = 0;
@@ -25,7 +23,7 @@ void func_150162B0(void) {
     }
 
     D_800CC2B0 = 0;
-    func_100226F0(D_800CC298, 0x18);
-    D_800CC2A2 = 1;
+    func_100226F0(&D_800CC298, 0x18);
+    D_800CC298.pulseStep = 1;
     D_800D18D0 = 0;
 }

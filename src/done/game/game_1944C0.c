@@ -1450,7 +1450,6 @@ extern Gfx D_8008F910[];
 extern Gfx D_8008F930[];
 extern Gfx D_8008FB18[];
 extern Gfx D_8008FB40[];
-extern u8 D_800903D4[];
 
 Gfx D_8008B480[] = {
     gsSPTexture(0xFFFF, 0xFFFF, 0, G_TX_RENDERTILE, G_ON),
@@ -1958,7 +1957,7 @@ void (*D_8008CA20[])(void) = {
 /* include/globals.h still declares the records as u8 []. */
 TextureSource *D_8008CA4C[] = {
     (TextureSource *)D_8009053C, (TextureSource *)D_80090388, (TextureSource *)D_800904FC, (TextureSource *)D_8009052C,
-    (TextureSource *)D_800903C8, (TextureSource *)D_800903D4, (TextureSource *)D_8009066C, (TextureSource *)D_80090660,
+    (TextureSource *)D_800903C8, &D_800903D4, (TextureSource *)D_8009066C, (TextureSource *)D_80090660,
     (TextureSource *)D_80090678, (TextureSource *)D_80090684, (TextureSource *)D_8009053C, (TextureSource *)D_80090600,
     (TextureSource *)D_80090634, (TextureSource *)D_8009053C, NULL, (TextureSource *)D_8009080C,
     (TextureSource *)D_800907FC, (TextureSource *)D_80090690, (TextureSource *)D_800906C4, (TextureSource *)D_800906F8,

@@ -6,15 +6,6 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_direct_call_singletons.md
  */
 
-typedef struct {
-    u8 pad0[0x18];
-    f32 velocity[2];
-    f32 phase[2];
-    f32 magnitude;
-    u8 pad2C[0xC];
-} Game179DB0State;
-
-extern Game179DB0State D_8008D0B0[];
 f32 func_15047D60(f32);
 
 void func_15179DB0(u8 arg0) {
@@ -28,12 +19,12 @@ void func_15179DB0(u8 arg0) {
 
     buffers[1] = D_800DDE80[arg0].upVertices;
     buffers[0] = D_800DDE80[arg0].downVertices;
-    phases[0] = &D_8008D0B0[arg0].phase[0];
-    phases[1] = &D_8008D0B0[arg0].phase[1];
-    velocities[0] = &D_8008D0B0[arg0].velocity[0];
-    velocities[1] = &D_8008D0B0[arg0].velocity[1];
+    phases[0] = &D_8008D0B0[arg0].unk_20;
+    phases[1] = &D_8008D0B0[arg0].unk_24;
+    velocities[0] = &D_8008D0B0[arg0].unk_18;
+    velocities[1] = &D_8008D0B0[arg0].unk_1C;
     for (i = 0; i < 2; i++) {
-        height = D_8008D0B0[arg0].magnitude * func_15047D60(*phases[i] * 0.017453292f);
+        height = D_8008D0B0[arg0].amplitude * func_15047D60(*phases[i] * 0.017453292f);
         buffers[i][2].v.ob[0] = height;
         buffers[i][3].v.ob[0] = height;
         height = -(height >> 1);

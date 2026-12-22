@@ -46,10 +46,10 @@ callee does with them:
 
 - `func_15095060` copies the descriptor into the upload record. For a pointer
   descriptor it stores `((u32 *)data)[arg1 >> 8]`. It copies the count byte to
-  `D_800D2C90.field_A` and never compares the frame with it.
+  `D_800D2C90.frames` and never compares the frame with it.
 - `func_15094F70` calls `func_150950D4` with a literal zero pixel-frame
   argument. `func_150950D4` uses the count byte only for
-  `if (arg1->field_A == 0) arg4 = 0;`, which leaves that zero unchanged.
+  `if (arg1->frames == 0) arg4 = 0;`, which leaves that zero unchanged.
 
 The frame domain of this route is therefore the selector's own index range.
 The count byte bounds nothing here.

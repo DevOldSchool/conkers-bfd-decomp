@@ -24,7 +24,7 @@ void func_15145974(void *, f32 *, f32 *);
 s32 func_15145C90(s32);
 
 void func_15152B38(void *, u8, s32);
-extern u8 D_1000EC24[];
+s32 D_1000EC24(void *, s32, s32 *, u8 *, s16 *, s32 *, u16 *);
 
 typedef struct Game200930TransformPacket {
     f32 field00;

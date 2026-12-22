@@ -152,35 +152,25 @@ void func_151323F8(void *arg0) {
     }
     D_800899D4[var_v0]();
 }
-typedef struct Game15F680ListNode {
-    void *resource;
-    struct Game15F680ListNode *next;
-    struct Game15F680ListNode *prev;
-    u16 index;
-    u8 active;
-} Game15F680ListNode;
-
 typedef struct {
     u8 pad0[0x66];
     u16 index;
     u8 pad68[0x24];
-    Game15F680ListNode *node;
+    ModelResourceNode *node;
 } Game15F680Owner;
 
 void func_100043B4(void *, s32);
 void func_151325C8(void *);
-extern struct Game15F680ListNode *D_800DC460;
-extern struct Game15F680ListNode *D_800DC464;
 
 void func_15132444(u8 *arg0) {
     Game15F680Owner *owner;
-    Game15F680ListNode *node;
+    ModelResourceNode *node;
 
     owner = (Game15F680Owner *) arg0;
     D_800DC63C--;
     D_800DC468[owner->index]--;
     if (D_800DC468[owner->index] == 0) {
-        if (owner->node->active != 0) {
+        if (owner->node->unk_0E != 0) {
             D_800DC468[owner->index] = 1;
         } else {
             func_1510D630(*(struct Game13AAE0ValueList **) (D_800DC640 + (owner->index * 4)));
@@ -255,7 +245,7 @@ typedef struct {
     u8 copy[0x50];
     s32 flags;
     u8 pad64[0x28];
-    Game15F680ListNode *node;
+    ModelResourceNode *node;
     u8 pad90[0x80];
     Game15F680Params params;
     f32 unk134;
@@ -279,14 +269,14 @@ f32 sqrtf(f32);
 void *func_10003C40(s32, s32, s32, s32);
 void func_10004074(void *);
 void *func_10022EC0(void *, const void *, u32);
-s32 func_151336A8(s32, Game15F680ListNode *, void *);
+s32 func_151336A8(s32, ModelResourceNode *, void *);
 void *func_1515D480(s32);
 void func_15168A9C(void *);
 
 void *func_1513264C(Game15F680Source *src, s32 arg1, s32 arg2, Game15F680Params *arg3, s32 arg4, u8 arg5,
                     s32 arg6) {
     Game15F680Instance *obj;
-    Game15F680ListNode *node;
+    ModelResourceNode *node;
     s32 i;
 
     if (D_800DC63C >= 0x12D) {
@@ -316,12 +306,12 @@ void *func_1513264C(Game15F680Source *src, s32 arg1, s32 arg2, Game15F680Params 
             if (src->flags & 0x100000) {
                 if (D_800BE9F0 == 0x3B || D_800BE9F0 == 6 || D_800BE9F0 == 0x13 || D_800BE616 != 0 ||
                     D_800BE9F0 == 2) {
-                    node->active = 0;
+                    node->unk_0E = 0;
                 } else {
-                    node->active = 1;
+                    node->unk_0E = 1;
                 }
             } else {
-                node->active = 0;
+                node->unk_0E = 0;
             }
         } else {
             func_15168A9C(obj);
@@ -687,7 +677,7 @@ void func_15168E54(s8 *, s32);
  * list. Returns zero for a null load, otherwise one; downstream allocation
  * success is not checked here. No local selector bounds check is performed.
  */
-s32 func_151336A8(s32 arg0, Game15F680ListNode *arg1, void *arg2) {
+s32 func_151336A8(s32 arg0, ModelResourceNode *arg1, void *arg2) {
     u32 sp2C;
     s32 sp28;
 

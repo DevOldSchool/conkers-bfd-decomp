@@ -1381,8 +1381,6 @@ void func_15084488(u8 *spawnRecord, s32 arg1, s32 arg2) {
         }
     }
 }
-extern void *D_800C5C08[];
-extern s32 D_800C6360[];
 
 /* The 0x10 bytes in front of a ModelDescriptor: the start of its bank-11 block.
  * func_1507E908 and func_1507E968 read the expression pair. */
@@ -1477,9 +1475,10 @@ void func_15084558(struct127 *arg0) {
                         func_10004074((s32)D_800C6070[model]);
                         D_800C6070[model] = NULL;
                     }
-                    if (D_800C6360[model] != 0) {
-                        func_10004074(D_800C6360[model]);
-                        D_800C6360[model] = 0;
+                    // RULE-EXCEPTION: value-neutral cast, the reference loads, tests and passes one copy in $a0 (0x15084948-0x15084954); without it a move $a0,$v0 is added
+                    if ((s32)D_800C6360[model] != 0) {
+                        func_10004074((s32)D_800C6360[model]);
+                        D_800C6360[model] = NULL;
                     }
                 }
             }
@@ -1523,7 +1522,6 @@ u8 func_150849CC(u8 *arg0, s32 *arg1) {
 }
 void func_10004074(s32);
 void func_1510D720(s32);
-extern void *D_800C5C08[];
 
 void func_15084A18(void) {
     s32 i;

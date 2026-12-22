@@ -536,7 +536,7 @@ void func_1514D564(struct127 *arg0) {
 }
 /* Raw US callees establish pointer arguments and the stack byte parameters. */
 s32 func_15189FF0(void *, void *, void *, u8, u8, u8, u8);
-void *func_1515D5F8(s32, s32, s32, s32, s32, s32, s32, s32, s32, u8);
+PointLight *func_1515D5F8(s32, s32, s32, s32, s32, s32, s32, s32, s32, u8);
 
 struct225 *func_15160A58();
 

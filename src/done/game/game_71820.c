@@ -7,19 +7,6 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_core_state_groups.md
  */
 
-typedef struct Game71820Node {
-    struct Game71820Node *next;
-    s16 field4;
-    s16 field6;
-    s16 field8;
-    s16 fieldA;
-    u8 fieldC;
-    u8 fieldD;
-    u8 fieldE;
-    u8 padF;
-} Game71820Node;
-
-extern struct Game71820Node *D_800CBE00;
 void *func_10003C40(s32, s32, s32, s32);
 void func_100043B4(void *, s32);
 f32 fabsf(f32);
@@ -31,19 +18,6 @@ typedef struct Game71820Bounds {
     s16 horizontal_extent;
     s16 depth_extent;
 } Game71820Bounds;
-
-typedef struct Game71820Volume {
-    u8 pad0[6];
-    s16 x;
-    s16 y;
-    s16 z;
-    u8 padC[4];
-    s16 depth;
-    s16 width;
-    s16 height;
-    u8 type;
-    u8 pad17;
-} Game71820Volume;
 
 void func_15044370(void) {
     D_800CBD9C = 0;
@@ -156,41 +130,41 @@ void func_15044660(struct127 *arg0, f32 arg1, f32 arg2, f32 arg3) {
     }
 }
 
-void *func_15044964(s32, s32, s32, void *, s32, s32, s32, s32);
+TriggerVolume *func_15044964(s32, s32, s32, s32, s32, s32, s32, s32);
 
-void *func_150448D0(s32 arg0, void *arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6, s32 arg7, s32 arg8) {
-    void *temp_v0;
+TriggerVolume *func_150448D0(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6, s16 *arg7, s16 *arg8) {
+    TriggerVolume *temp_v0;
 
     temp_v0 = func_15044964(0x20, 1, arg0, arg1, arg2, 0, 0, 0);
     if (temp_v0 == 0) {
         return 0;
     }
-    *(s16 *)((u8 *)temp_v0 + 0x10) = (s16)arg3;
-    *(s16 *)((u8 *)temp_v0 + 0x12) = (s16)arg4;
-    *(s16 *)((u8 *)temp_v0 + 0x14) = (s16)arg5;
-    *(s8 *)((u8 *)temp_v0 + 0x16) = (s8)arg6;
-    *(s32 *)((u8 *)temp_v0 + 0x18) = arg7;
-    *(s32 *)((u8 *)temp_v0 + 0x1C) = arg8;
+    temp_v0->depth = arg3;
+    temp_v0->width = arg4;
+    temp_v0->height = arg5;
+    temp_v0->yaw = arg6;
+    temp_v0->source = arg7;
+    temp_v0->sourceSize = arg8;
     return temp_v0;
 }
-void *func_15044964(s32 arg0, s32 arg1, s32 arg2, void *arg3, s32 arg4, s32 arg5, s32 arg6, s32 arg7) {
-    Game71820Node *node;
-    Game71820Node *head;
-    Game71820Node *current;
-    Game71820Node *next;
+TriggerVolume *func_15044964(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6, s32 arg7) {
+    TriggerVolume *node;
+    TriggerVolume *head;
+    TriggerVolume *current;
+    TriggerVolume *next;
 
     node = func_10003C40(arg0, 1, 0, 0);
     if (node == 0) {
         return 0;
     }
     node->next = 0;
-    node->field4 = arg2;
-    node->fieldC = arg1;
-    node->fieldD = arg4;
-    node->fieldE = (s32)arg3;
-    node->field6 = arg5;
-    node->field8 = arg6;
-    node->fieldA = arg7;
+    node->timer = arg2;
+    node->test = arg1;
+    node->action = arg4;
+    node->delay = arg3;
+    node->x = arg5;
+    node->y = arg6;
+    node->z = arg7;
     head = D_800CBE00;
     if (head == 0) {
         D_800CBE00 = node;
@@ -205,32 +179,32 @@ void *func_15044964(s32 arg0, s32 arg1, s32 arg2, void *arg3, s32 arg4, s32 arg5
     }
     return node;
 }
-s32 func_15044B78(Game71820Volume *);
-void func_15044CE4(void *);
-s32 func_15044D40(void *);
+s32 func_15044B78(TriggerVolume *);
+s32 func_15044CE4(TriggerVolume *);
+s32 func_15044D40(TriggerVolume *);
 void func_15044DA0(void);
 void func_15044DE8(void);
 void func_15044E40(void);
 void func_15044E88(void);
 
-typedef s32 (*Game71820WorkCallback)(Game71820Node *);
+typedef s32 (*TriggerTest)(TriggerVolume *);
 
 /*
  * This unit's .data from 0x80085E80 to 0x80085EA0: the per-node work callbacks
- * func_15044A28 indexes by fieldC, then the completion callbacks it indexes by fieldD.
+ * func_15044A28 indexes by test, then the completion callbacks it indexes by action.
  * Evidence: docs/evidence/data-layout/game_unit_data.md
  */
-Game71820WorkCallback D_80085E80[] = {
-    (Game71820WorkCallback)func_15044B78,
-    (Game71820WorkCallback)func_15044CE4,
-    (Game71820WorkCallback)func_15044D40,
+TriggerTest D_80085E80[] = {
+    func_15044B78,
+    func_15044CE4,
+    func_15044D40,
 };
 void (*D_80085E8C[])(void) = { NULL, func_15044DA0, func_15044DE8, func_15044E40, func_15044E88 };
 
 void func_15044A28(void) {
-    Game71820Node *current;
-    Game71820Node *previous;
-    Game71820Node *next;
+    TriggerVolume *current;
+    TriggerVolume *previous;
+    TriggerVolume *next;
     s32 timer;
     s32 work;
     s32 delay;
@@ -238,21 +212,21 @@ void func_15044A28(void) {
     current = D_800CBE00;
     previous = 0;
     while (current != 0) {
-        delay = current->fieldE;
-        work = current->fieldC;
+        delay = current->delay;
+        work = current->test;
         next = current->next;
         if (delay == 0) {
             if (D_80085E80[work](current) != 0) {
-                D_80085E8C[current->fieldD]();
+                D_80085E8C[current->action]();
             }
         } else {
             work = delay - D_800BE9E4;
             if (work < 0) {
                 work = 0;
             }
-            current->fieldE = work;
+            current->delay = work;
         }
-        timer = current->field4;
+        timer = current->timer;
         if (timer != -1) {
             timer -= D_800BE9E4;
             if (timer <= 0) {
@@ -263,7 +237,7 @@ void func_15044A28(void) {
                 }
                 func_100043B4(current, 2);
             } else {
-                current->field4 = timer;
+                current->timer = timer;
                 previous = current;
             }
         } else {
@@ -272,7 +246,7 @@ void func_15044A28(void) {
         current = next;
     }
 }
-s32 func_15044B78(Game71820Volume *arg0) {
+s32 func_15044B78(TriggerVolume *arg0) {
     struct127 *global;
     f32 angle_sin;
     f32 angle_cos;
@@ -294,8 +268,8 @@ s32 func_15044B78(Game71820Volume *arg0) {
     delta_x = global->x_position - arg0->x;
     adjusted_y = (global->y_position - arg0->y) + vertical_offset;
     delta_z = global->z_position - arg0->z;
-    angle_sin = func_15048A40(arg0->type);
-    angle_cos = func_150489B0(arg0->type);
+    angle_sin = func_15048A40(arg0->yaw);
+    angle_cos = func_150489B0(arg0->yaw);
     temp = (delta_z * angle_cos) + (delta_x * angle_sin);
     delta_x = (delta_x * angle_cos) - (delta_z * angle_sin);
     delta_z = temp;
@@ -312,28 +286,28 @@ s32 func_15044B78(Game71820Volume *arg0) {
     return 0;
 }
 
-void func_15044CE4(void *arg0) {
+s32 func_15044CE4(TriggerVolume *arg0) {
     s32 temp_t0;
-    void *temp_v0;
+    s16 *temp_v0;
 
-    temp_v0 = *(void **)((u8 *)arg0 + 0x18);
-    *(s16 *)((u8 *)arg0 + 6) = *(s16 *)temp_v0;
-    *(s16 *)((u8 *)arg0 + 8) = *(s16 *)((u8 *)temp_v0 + 2);
-    *(s16 *)((u8 *)arg0 + 0xA) = *(s16 *)((u8 *)temp_v0 + 4);
-    temp_t0 = *(s16 *)*(void **)((u8 *)arg0 + 0x1C) / 32;
-    *(s16 *)((u8 *)arg0 + 0x10) = temp_t0;
-    *(s16 *)((u8 *)arg0 + 0x12) = temp_t0;
-    *(s16 *)((u8 *)arg0 + 0x14) = temp_t0;
-    func_15044B78(arg0);
+    temp_v0 = arg0->source;
+    arg0->x = temp_v0[0];
+    arg0->y = temp_v0[1];
+    arg0->z = temp_v0[2];
+    temp_t0 = *arg0->sourceSize / 32;
+    arg0->depth = temp_t0;
+    arg0->width = temp_t0;
+    arg0->height = temp_t0;
+    return func_15044B78(arg0);
 }
 void func_1505D1C4(f32, f32, f32, s32, s32, u16, s32, s32);
 
-s32 func_15044D40(void *arg0) {
+s32 func_15044D40(TriggerVolume *arg0) {
     s32 sp1C;
 
     sp1C = 0;
-    func_1505D1C4((f32)*(s16 *)((u8 *)arg0 + 6), (f32)*(s16 *)((u8 *)arg0 + 8),
-                  (f32)*(s16 *)((u8 *)arg0 + 0xA), *(s16 *)((u8 *)arg0 + 0x10),
+    func_1505D1C4((f32)arg0->x, (f32)arg0->y,
+                  (f32)arg0->z, arg0->depth,
                   0xFF, 0, 0, sp1C);
     return 0;
 }

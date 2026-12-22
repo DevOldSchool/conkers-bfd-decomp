@@ -20,19 +20,9 @@ typedef struct Game156160Record {
 
 extern Game156160Record D_800DC028[];
 
-typedef struct Game156160Command {
-    s32 type;
-    union {
-        s32 index;
-        struct178 *point;
-        CameraPacket *packet;
-        f32 *value;
-    } data;
-} Game156160Command;
-
 s32 func_1509BE40(s32, s32, s32, ...);
 void func_1512D560(void *, s32, void *);
-void *func_1512D604(u8 *);
+ViewCommand *func_1512D604(u8 *);
 s32 func_1512D6B0(void *);
 void func_1512D6F0(struct108 *);
 void func_151C9ED4(void *);
@@ -65,7 +55,7 @@ Vec3f D_80089544 = { 0.0f, 0.0f, -400.0f };
 s16 D_80089550 = 0;
 
 void func_15128CB0(struct108 *camera) {
-    Game156160Command *command;
+    ViewCommand *command;
 
     camera->unk_6CC = 0;
     if (camera->unk_734 != 0 && func_1512D6B0(camera) != 0) {

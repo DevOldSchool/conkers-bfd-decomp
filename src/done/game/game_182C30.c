@@ -20,7 +20,7 @@ typedef struct Game182C30Effect {
     u8 field11;
     u8 field12;
     u8 pad13;
-    struct Game18A8F0ListNode *field14;
+    PointLight *field14;
     Mtx matrices[2];
     f32 field98;
 } Game182C30Effect;
@@ -62,7 +62,7 @@ void func_151557FC(s32 arg0, s32 arg1, f32 arg2) {
     }
 }
 void func_10010F30(s32, s32, s32, s32, s32);
-void *func_1515D5F8(s32, s32, s32, s32, s32, s32, s32, s32, s32, u8);
+PointLight *func_1515D5F8(s32, s32, s32, s32, s32, s32, s32, s32, s32, u8);
 
 void func_1515589C(Game182C30Effect *arg0) {
     u32 index;
@@ -108,10 +108,10 @@ void func_1515589C(Game182C30Effect *arg0) {
             } else {
                 height = 0.0f;
             }
-            *(s16 *)((u8 *)arg0->field14 + 0xE) = actor->x_position;
-            *(s16 *)((u8 *)arg0->field14 + 0x10) =
+            arg0->field14->position[0] = actor->x_position;
+            arg0->field14->position[1] =
                 (actor->y_position + 160.0f + arg0->field98 + height) + func_15048A40(arg0->field12) * 15.0f;
-            *(s16 *)((u8 *)arg0->field14 + 0x12) = actor->z_position;
+            arg0->field14->position[2] = actor->z_position;
         } else {
             arg0->field14 = func_1515D5F8(0, 0, 0, 2, 0xFF, 0xFF, 0xFF, 0xFF, 0, 0);
         }
@@ -136,10 +136,10 @@ void func_1515589C(Game182C30Effect *arg0) {
         arg0->fieldE = timer;
         arg0->field12 += D_800BE9E4 * 2;
         if (arg0->field14 != NULL) {
-            *(s16 *)((u8 *)arg0->field14 + 0xE) = actor->x_position;
-            *(s16 *)((u8 *)arg0->field14 + 0x10) =
+            arg0->field14->position[0] = actor->x_position;
+            arg0->field14->position[1] =
                 (actor->y_position + 160.0f) + func_15048A40(arg0->field12) * 15.0f;
-            *(s16 *)((u8 *)arg0->field14 + 0x12) = actor->z_position;
+            arg0->field14->position[2] = actor->z_position;
         } else {
             arg0->field14 = func_1515D5F8(0, 0, 0, 2, 0xFF, 0xFF, 0xFF, 0xFF, 0, 0);
         }

@@ -707,7 +707,7 @@ typedef struct Game1483E0SoundSet {
 void func_10010F30(s32, s32, s32, s32, s32);
 void func_150B2740(s32, u8);
 void func_15170F4C(u8 *, u8, s32);
-void D_1000EC24(void);
+s32 D_1000EC24(void *, s32, s32 *, u8 *, s16 *, s32 *, u16 *);
 extern Game1483E0SoundSet D_800A2F84;
 
 void func_1511C638(void *arg0) {
@@ -773,15 +773,15 @@ void func_1511C638(void *arg0) {
                     first = func_150ADA20() % 5;
                     second = ((func_150ADA20() & 3) + first + 1) % 5;
                     func_1000FA64((u16)(first + 0x2B1), *(s16 *)((u8 *)arg0 + 0x10), *(s16 *)((u8 *)arg0 + 0x12),
-                                  *(s16 *)((u8 *)arg0 + 0x14), 0x4000, 0x2711, 0x2710, (void *)D_1000EC24, 0x1001E, 0, 0x200, 0);
+                                  *(s16 *)((u8 *)arg0 + 0x14), 0x4000, 0x2711, 0x2710, D_1000EC24, 0x1001E, 0, 0x200, 0);
                     func_1000FA64((u16)(second + 0x2B1), *(s16 *)((u8 *)arg0 + 0x10), *(s16 *)((u8 *)arg0 + 0x12),
-                                  *(s16 *)((u8 *)arg0 + 0x14), 0x4000, 0x2711, 0x2710, (void *)D_1000EC24, 0x1001E, 0, 0, 0);
+                                  *(s16 *)((u8 *)arg0 + 0x14), 0x4000, 0x2711, 0x2710, D_1000EC24, 0x1001E, 0, 0, 0);
                     first = func_150ADA20() % 5;
                     second = ((func_150ADA20() & 3) + first + 1) % 5;
                     func_1000FA64((u16)(first + 0x2B1), *(s16 *)((u8 *)arg0 + 0x10), *(s16 *)((u8 *)arg0 + 0x12),
-                                  *(s16 *)((u8 *)arg0 + 0x14), 0x4000, 0x2711, 0x2710, (void *)D_1000EC24, 0x3C, 0, 0x300, 0);
+                                  *(s16 *)((u8 *)arg0 + 0x14), 0x4000, 0x2711, 0x2710, D_1000EC24, 0x3C, 0, 0x300, 0);
                     func_1000FA64((u16)(second + 0x2B1), *(s16 *)((u8 *)arg0 + 0x10), *(s16 *)((u8 *)arg0 + 0x12),
-                                  *(s16 *)((u8 *)arg0 + 0x14), 0x4000, 0x2711, 0x2710, (void *)D_1000EC24, 0x3C, 0, 0x100, 0);
+                                  *(s16 *)((u8 *)arg0 + 0x14), 0x4000, 0x2711, 0x2710, D_1000EC24, 0x3C, 0, 0x100, 0);
                     break;
                 case 3:
                     func_150B2740((*(s32 *)(child + 0x3C) >> 8) & 0xFF, 0xFF);

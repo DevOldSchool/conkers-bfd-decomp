@@ -6,19 +6,13 @@
  * Boundary evidence: docs/evidence/boundaries/game/mapping/game_remaining_single_function_units_up_to_256_bytes.md
  */
 
-typedef struct Game36600Result {
-    u8 pad0[0x2E];
-    u8 field_2E;
-} Game36600Result;
-
-Game36600Result *func_1517E080(s32, s32);
-extern struct Game1AB530Node *D_800DDD64;
+FlareNode *func_1517E080(s32, s32);
 
 void func_15009150(s32 arg0) {
-    D_800DDD64 = 0;
+    D_800DDD64 = NULL;
     D_800DDD61 = 0;
     D_800DD2D0 = 0;
     if ((D_800DCDD0 != 0) && (D_8008CFFC[D_800B0DF0->unk_10] != 0)) {
-        func_1517E080(0, 0xFF)->field_2E = 3;
+        func_1517E080(0, 0xFF)->flags = 3;
     }
 }

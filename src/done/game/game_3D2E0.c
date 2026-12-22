@@ -10,30 +10,20 @@
 void *func_10003C40(s32, s32, s32, s32);
 void func_100226F0(void *, s32);
 void func_150C851C(s32);
-extern u8 *D_800BE4E0;
 
 void func_1500FE30(void) {
-    typedef struct Entry {
-        s8 group;
-        u8 pad1;
-        s8 mode;
-        u8 pad3;
-        s16 choice;
-        s16 current;
-        s16 target;
-    } Entry;
     s32 index;
 
-    D_800BE4E0 = func_10003C40(0x64, 1, 0, 0);
-    func_100226F0(D_800BE4E0, 0x64);
+    D_800BE4E0 = func_10003C40(10 * sizeof(TextureSwing), 1, 0, 0);
+    func_100226F0(D_800BE4E0, 10 * sizeof(TextureSwing));
     for (index = 0; index < 10; index++) {
-        ((Entry *)D_800BE4E0)[index].group = index / 5;
-        ((Entry *)D_800BE4E0)[index].mode = -1;
-        ((Entry *)D_800BE4E0)[index].choice = func_150ADA20() % 5U;
+        D_800BE4E0[index].table = index / 5;
+        D_800BE4E0[index].dir = -1;
+        D_800BE4E0[index].pos = func_150ADA20() % 5U;
     }
     func_150C851C(0x64);
     for (index = 0; index < 10; index++) {
-        ((Entry *)D_800BE4E0)[index].current = ((Entry *)D_800BE4E0)[index].target;
+        D_800BE4E0[index].speed = D_800BE4E0[index].target;
     }
 }
 void *func_1510C4AC(s32 arg0, s32 arg1, s32 arg2, s32 arg3);

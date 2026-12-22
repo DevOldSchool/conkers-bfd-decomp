@@ -720,7 +720,6 @@ Gfx *func_15142FBC(Gfx *gdl, s32 arg1, s32 arg2, u8 *arg3) {
 s16 func_15143044(u8 arg0, s32 arg1) {
     return (s16) (0x7FFF - arg0);
 }
-extern s32 D_800915B0;
 
 u32 func_1514306C(s32 arg0, s32 arg1, s32 arg2, u8 arg3) {
     u32 value;
@@ -728,7 +727,7 @@ u32 func_1514306C(s32 arg0, s32 arg1, s32 arg2, u8 arg3) {
 
     switch (arg3) {
     case 4:
-        value = D_800915B0;
+        value = D_800915B0.image;
         break;
     case 3:
         value = D_80091514;

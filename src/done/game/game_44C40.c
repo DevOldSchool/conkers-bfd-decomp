@@ -10,7 +10,6 @@ void func_100226F0(void *, s32);
 void func_1509BA04(s32);
 void func_1509C120(void);
 void func_150A00F0(void);
-extern struct GameC8950List D_800D2F48;
 
 void func_15017790(void) {
     func_1509C120();
@@ -30,26 +29,21 @@ void func_150177F8(void) {
     D_800D3858 = 0;
     D_800D2E44 = 0;
 }
-typedef struct Game44C40Node {
-    u16 flags;
-    s16 value;
-} Game44C40Node;
-
 void func_1509B4A0(s16, s32);
-Game44C40Node *func_1509B704(s16);
+EventScript *func_1509B704(s16);
 
 void func_15017868(void) {
     s32 index;
     s32 offset;
-    Game44C40Node *node;
+    EventScript *node;
 
     index = 0;
     offset = 0;
     if ((s32) D_800D2F3C > 0) {
         do {
             node = func_1509B704(*(s16 *) ((u8 *) D_800D2F40 + offset));
-            if ((node != 0) && (node->flags & 0x1000)) {
-                node->value = (s16) D_800BE9F0;
+            if ((node != 0) && (node->key & 0x1000)) {
+                node->scene = D_800BE9F0;
             }
             index += 1;
             offset += 2;
@@ -117,13 +111,6 @@ void func_15017930(s32 arg0) {
     func_100226F0(D_800D30D0, 0x20);
 }
 
-typedef struct {
-    u64 mask[3];
-    u8 count;
-    u8 unk_19;
-    s16 minX, maxX, minY, maxY, minZ, maxZ;
-} Game15017FA4Bounds;
-
 void func_150A7960(void *, f32, f32, f32, f32 *, f32 *, f32 *);
 void func_150A7A48(void *, void *, void *);
 void func_150A7CB0(void *, f32, f32, f32);
@@ -131,8 +118,7 @@ void func_150A7DA0(void *, f32, f32, f32);
 void func_150A8050(void *, f32, f32, f32);
 
 void func_150A0D14(struct178 *);
-void func_15017FA4(struct178 *arg0, Game15017FA4Bounds *arg1);
-extern Game15017FA4Bounds *D_800D309C;
+void func_15017FA4(struct178 *arg0, VolumeBounds *arg1);
 void func_15017B20(struct178 *arg0, s32 arg1) {
     s32 i;
     s32 j;
@@ -143,7 +129,7 @@ void func_15017B20(struct178 *arg0, s32 arg1) {
     u64 outerMask;
     u64 innerMask;
 
-    D_800D309C = func_10003C40(arg1 * sizeof(Game15017FA4Bounds), 1, 1, 0);
+    D_800D309C = func_10003C40(arg1 * sizeof(VolumeBounds), 1, 1, 0);
     for (i = 0; i < arg1; i++) {
         func_150A0D14(arg0 + i);
         func_15017FA4(arg0 + i, &D_800D309C[i]);
@@ -199,7 +185,7 @@ void func_15017B20(struct178 *arg0, s32 arg1) {
     }
 }
 
-void func_15017FA4(struct178 *arg0, Game15017FA4Bounds *arg1) {
+void func_15017FA4(struct178 *arg0, VolumeBounds *arg1) {
     s32 i;
     s32 shape;
     s32 invalid;

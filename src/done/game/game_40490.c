@@ -15,10 +15,9 @@ void func_15012FE0(void) {
     D_800BE575 = 0;
 }
 typedef void (*Game40490DispatchCallback)(struct178 *, void *);
-extern void *D_800DCDC4;
 
 void func_15013000(void) {
-    D_800DCDC4 = 0;
+    D_800DCDC4 = NULL;
     D_800DCD90 = 0.0f;
     {
         u32 i;
@@ -590,12 +589,11 @@ s32 func_15013FC4(u8 *arg0) {
     }
     return 1;
 }
-extern struct CharacterFlamethrowerSlot *D_800E0900[6];
 
-s32 func_15014004(void *arg0) {
+s32 func_15014004(struct178 *arg0) {
     s32 index;
 
-    index = *(s32 *)((u8 *)arg0 + 0x1C);
+    index = arg0->unk_1C.w;
     if (index < 0) {
         return 1;
     }
@@ -994,17 +992,17 @@ s32 func_15014F6C(struct134 *arg0) {
     }
     return 1;
 }
-void func_1515F25C();
+void func_1515F25C(WeightedZone **, WeightedZone *);
 
 s32 func_150150A4(s32 arg0) {
-    void *temp_v0;
+    WeightedZone *temp_v0;
 
     temp_v0 = func_1515F1B0(arg0);
     if (temp_v0 == 0) {
         return 1;
     }
     func_1515F25C(&D_800DCDC4, temp_v0);
-    *&D_800DCD90 += *(f32 *)((u8 *)temp_v0 + 8);
+    *&D_800DCD90 += temp_v0->area;
     return 1;
 }
 void *func_10022EC0(void *, const void *, u32);

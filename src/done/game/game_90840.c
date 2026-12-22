@@ -1187,9 +1187,8 @@ void func_1507E7E4(void *, u8, u8, u16, s32);
 void func_1507EB4C(void *, s32);
 void func_150FC438(void *, void *, u8, u8);
 s32 func_151F2CDC(void);
-void D_1000EC24(void);
-void D_1000EFB4(void);
-extern s32 D_800D1958;
+s32 D_1000EC24(void *, s32, s32 *, u8 *, s16 *, s32 *, u16 *);
+s32 D_1000EFB4(void *, s32, s32 *, u8 *, s32, s32 *, u16 *);
 s32 func_151037DC(s32, s32, s32, s32);
 f32 fabsf(f32);
 #pragma intrinsic(fabsf)
@@ -2708,7 +2707,7 @@ s32 func_15065A5C(struct127 *actor, s32 held, s32 pressed, f32 delay, s32 reset,
             actor->disable_run = 0xFF;
             actor->unk83 = 0xFF;
         } else if (actor->unk84.uh != 0x12C && (D_800BE710[D_800C3E78] & 0x8000) &&
-                   (!(D_800D1958 & 0x20) || func_151F2CDC() == 0)) {
+                   (!(D_800D1958.flags & 0x20) || func_151F2CDC() == 0)) {
             anim = 0x142;
         }
         break;

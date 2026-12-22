@@ -8,37 +8,28 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_descriptor_callback_families.md
  */
 
-typedef struct GameCCD00Node {
-    u16 flags;
-    u16 value;
-    u8 unk_4[2];
-    u16 size;
-    u8 unk_8[2];
-    u16 data_offset;
-} GameCCD00Node;
-
-GameCCD00Node *func_1509B704(s16);
+EventScript *func_1509B704(s16);
 void func_1501C730(s32, s32, s32, s32, s32);
 void func_151E4DC4(void);
 void func_151E53E8(s32);
 void func_151E8214(void);
 void func_100226F0(void *, s32);
 s32 func_10024770(void);
-void *func_1509B5AC(s32, s32);
+EventScript *func_1509B5AC(s32, s32);
 void func_150AE280(void);
 
 s32 func_1509F850(s32 arg0, s32 arg1, s32 *arg2) {
-    GameCCD00Node *node3;
-    GameCCD00Node *node5;
-    GameCCD00Node *node4;
-    GameCCD00Node *node11;
+    EventScript *node3;
+    EventScript *node5;
+    EventScript *node4;
+    EventScript *node11;
     u8 *bits;
     s32 value;
     s32 i;
 
     switch (arg1) {
     case 2: {
-        GameCCD00Node *node2;
+        EventScript *node2;
 
         node2 = func_1509B704((s16)arg0);
         bits = &D_800D2E4C[arg0 >> 3];
@@ -48,7 +39,7 @@ s32 func_1509F850(s32 arg0, s32 arg1, s32 *arg2) {
         if (node2 == NULL) {
             return 0;
         }
-        node2->flags |= 0x8000;
+        node2->key |= 0x8000;
         return 1;
     }
     case 1:
@@ -65,7 +56,7 @@ s32 func_1509F850(s32 arg0, s32 arg1, s32 *arg2) {
         if (node3 == NULL) {
             return 0;
         }
-        node3->flags |= 0x8000;
+        node3->key |= 0x8000;
         if (arg0 == D_800D2E48) {
             func_150AE280();
             return 0;
@@ -76,12 +67,12 @@ s32 func_1509F850(s32 arg0, s32 arg1, s32 *arg2) {
         if (node5 == NULL) {
             return 0;
         }
-        func_100226F0((u8 *)node5 + node5->data_offset, node5->size);
+        func_100226F0((u8 *)node5 + node5->dataOffset, node5->dataSize);
         return 0;
     case 4:
         node4 = func_1509B704((s16)arg0);
         if (node4 != NULL) {
-            node4->flags |= 0x4000;
+            node4->key |= 0x4000;
             return 1;
         }
         break;
@@ -119,7 +110,7 @@ s32 func_1509F850(s32 arg0, s32 arg1, s32 *arg2) {
         if (node11 == NULL) {
             return 0;
         }
-        node11->flags |= 0x8000;
+        node11->key |= 0x8000;
         func_151E53E8(0);
         func_150AE280();
         return 0;
@@ -187,7 +178,7 @@ s32 func_1509F850(s32 arg0, s32 arg1, s32 *arg2) {
     return 0;
 }
 
-GameCCD00Node *func_1509B704(s16);
+EventScript *func_1509B704(s16);
 s32 func_151E5F64(s32);
 f32 func_150ADA68(void);
 
@@ -196,7 +187,7 @@ s32 func_1509FE0C(s32 arg0, s32 arg1, s32 *arg2) {
     case 26:
         return D_800D2E4C[arg0 >> 3] & (1 << (arg0 & 7));
     case 27:
-        return func_1509B704(arg0)->value;
+        return func_1509B704(arg0)->scene;
     case 28:
         return D_800BE9F0;
     case 29: {
@@ -264,10 +255,10 @@ s32 func_1509FE0C(s32 arg0, s32 arg1, s32 *arg2) {
     case 42:
         return arg2[2] & D_800E9D00;
     case 43: {
-        GameCCD00Node *node = func_1509B704(arg0);
+        EventScript *node = func_1509B704(arg0);
 
         if (node != NULL) {
-            return (node->flags & 0x2000) == 0;
+            return (node->key & 0x2000) == 0;
         } else {
             return 0;
         }

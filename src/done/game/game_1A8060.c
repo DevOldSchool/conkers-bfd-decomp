@@ -23,12 +23,6 @@ typedef struct {
     u16 vertexCounts[3];
 } Game1A8060Config;
 
-typedef struct Game1A8060Entry {
-    s32 resource;
-    u8 timer;
-} Game1A8060Entry;
-
-extern struct Game1A8060Entry **D_800DD460[2];
 void *func_10003C40(s32, s32, s32, s32);
 void func_100226F0(void *, s32);
 void func_10023D20(void *, s32);
@@ -150,9 +144,9 @@ s32 func_1517AD00(s32 arg0, s32 arg1, s32 arg2) {
         }
         failed = 0;
         for (i = 0; i < D_800C4310[config->set]; i++) {
-            D_800DD460[group][i] = func_10003C40(config->slots * 8, 1, 0, 2);
+            D_800DD460[group][i] = func_10003C40(config->slots * sizeof(BlendResource), 1, 0, 2);
             if (D_800DD460[group][i] != NULL) {
-                func_100226F0(D_800DD460[group][i], config->slots * 8);
+                func_100226F0(D_800DD460[group][i], config->slots * sizeof(BlendResource));
             } else {
                 failed = 1;
             }

@@ -11,11 +11,6 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_state_lifecycle_groups.md
  */
 
-typedef struct Game19A8B0Link {
-    u8 pad0[4];
-    s16 status;
-} Game19A8B0Link;
-
 typedef struct Game19A8B0Motion {
     u8 pad0[0xE];
     s16 x;
@@ -39,7 +34,7 @@ typedef struct Game19A8B0Motion {
     u8 sizeHigh;
     u8 sizeLow;
     u8 pad2E[2];
-    struct Game19A8B0Link *link;
+    TriggerVolume *link;
 } Game19A8B0Motion;
 
 void func_1516D99C(s16, s16, s16, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, u8, s32, s32, s32, s32, s32, u8, s32);
@@ -63,7 +58,7 @@ void func_1516D400(void) {
     }
 }
 
-void *func_150448D0(s32, void *, s32, s32, s32, s32, s32, s32, s32);
+TriggerVolume *func_150448D0(s32, s32, s32, s32, s32, s32, s32, s16 *, s16 *);
 
 void func_1516D4E8(s16 arg0, s16 arg1, s16 arg2, u8 arg3, u8 arg4, u8 arg5, u8 arg6, u8 arg7, u8 arg8, u8 arg9, u8 arg10, u8 arg11, u8 arg12, u8 arg13, u8 arg14, u8 arg15, u8 arg16, u8 arg17, u8 arg18, u8 arg19, u8 arg20, u8 arg21, u8 arg22, s16 arg23, s16 arg24, u8 arg25, s16 arg26, s32 arg27, s32 arg28, u8 arg29, s32 arg30) {
     Game19A8B0Motion *result;
@@ -101,7 +96,7 @@ void func_1516D4E8(s16 arg0, s16 arg1, s16 arg2, u8 arg3, u8 arg4, u8 arg5, u8 a
         result->pad2E[0] = arg21;
         result->pad2E[1] = arg22;
         if (arg28 != 0) {
-            result->link = func_150448D0(-1, 0, arg28, 0x14, 0x14, 0x14, 0, (s32)&result->x, (s32)&result->scaleX);
+            result->link = func_150448D0(-1, 0, arg28, 0x14, 0x14, 0x14, 0, &result->x, &result->scaleX);
             return;
         }
         result->link = 0;
@@ -112,7 +107,7 @@ extern s32 (*D_8008CBA0[])(Game19A8B0Motion *);
 
 void func_1516D678(Game19A8B0Motion *arg0) {
     s32 value;
-    Game19A8B0Link *link;
+    TriggerVolume *link;
 
     value = arg0->active;
     if (value != 0) {
@@ -125,7 +120,7 @@ void func_1516D678(Game19A8B0Motion *arg0) {
     if (D_8008CBA0[arg0->kind](arg0) == 1) {
         link = arg0->link;
         if (link != 0) {
-            link->status = 0;
+            link->timer = 0;
         }
         func_1516972C(arg0);
         return;

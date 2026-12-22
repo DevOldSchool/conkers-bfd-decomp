@@ -10,76 +10,58 @@
 void func_150F631C(u8 *arg0);
 void *func_10022EC0(void *, const void *, u32);
 
-typedef struct Game122B60TextureAttachment {
-    u8 unknown00[0x18];
-    s16 texture18;
-} Game122B60TextureAttachment;
-
-typedef struct Game122B60AnimationPrefix {
-    u8 unknown00[8];
-    f32 phase08;
-} Game122B60AnimationPrefix;
-
-typedef struct Game122B60ActorPrefix {
-    u8 unknown00[0x84];
-    u16 state84;
-    u8 unknown86[0x24A];
-    Game122B60AnimationPrefix *animation2D0;
-} Game122B60ActorPrefix;
-
-s32 func_150F56B0(Game122B60TextureAttachment *attachment,
-                  Game122B60ActorPrefix *actor) {
-    Game122B60AnimationPrefix *animation;
+s32 func_150F56B0(ActorAttachment *attachment, struct127 *actor) {
+    struct197 *animation;
     f32 weight;
     s32 frame;
 
-    animation = actor->animation2D0;
+    animation = actor->unk2D0;
     if (animation == 0) {
         return 0;
     }
     frame = 6;
-    if (actor->state84 == 0xAE) {
-        if ((36.0f <= animation->phase08) && (animation->phase08 <= 51.0f)) {
-            weight = animation->phase08 - 36.0f;
+    if (actor->unk84.uh == 0xAE) {
+        if ((36.0f <= animation->unk8) && (animation->unk8 <= 51.0f)) {
+            weight = animation->unk8 - 36.0f;
             weight *= 0.0625f;
             weight = 1.0f - weight;
             frame = (s32)(6 * weight);
-        } else if ((51.0f < animation->phase08) && (animation->phase08 <= 54.0f)) {
+        } else if ((51.0f < animation->unk8) && (animation->unk8 <= 54.0f)) {
             frame = 0;
-        } else if ((54.0f < animation->phase08) && (animation->phase08 <= 60.0f)) {
-            weight = animation->phase08 - 54.0f;
+        } else if ((54.0f < animation->unk8) && (animation->unk8 <= 60.0f)) {
+            weight = animation->unk8 - 54.0f;
             weight *= D_800A1B3C;
             frame = (s32)(6 * weight);
-        } else if ((60.0f < animation->phase08) && (animation->phase08 <= 65.0f)) {
-            weight = animation->phase08 - 60.0f;
+        } else if ((60.0f < animation->unk8) && (animation->unk8 <= 65.0f)) {
+            weight = animation->unk8 - 60.0f;
             weight *= D_800A1B40;
             frame = (s32)(2 * weight) + 7;
-        } else if ((65.0f < animation->phase08) && (animation->phase08 <= 67.0f)) {
-            weight = animation->phase08 - 65.0f;
+        } else if ((65.0f < animation->unk8) && (animation->unk8 <= 67.0f)) {
+            weight = animation->unk8 - 65.0f;
             weight *= D_800A1B44;
             weight = 1.0f - weight;
             frame = (s32)(2 * weight) + 7;
-        } else if ((67.0f < animation->phase08) && (animation->phase08 <= 70.0f)) {
-            weight = animation->phase08 - 67.0f;
+        } else if ((67.0f < animation->unk8) && (animation->unk8 <= 70.0f)) {
+            weight = animation->unk8 - 67.0f;
             weight *= 0.25f;
             weight = 1.0f - weight;
             frame = (s32)(2 * weight) + 4;
-        } else if ((70.0f < animation->phase08) && (animation->phase08 <= 74.0f)) {
-            weight = animation->phase08 - 70.0f;
+        } else if ((70.0f < animation->unk8) && (animation->unk8 <= 74.0f)) {
+            weight = animation->unk8 - 70.0f;
             weight *= D_800A1B48;
             frame = (s32)(2 * weight) + 4;
-        } else if ((74.0f < animation->phase08) && (animation->phase08 <= 119.0f)) {
-            weight = animation->phase08 - 74.0f;
+        } else if ((74.0f < animation->unk8) && (animation->unk8 <= 119.0f)) {
+            weight = animation->unk8 - 74.0f;
             weight *= D_800A1B4C;
             frame = (s32)(2 * weight) + 7;
-        } else if ((119.0f < animation->phase08) && (animation->phase08 <= 150.0f)) {
-            weight = animation->phase08 - 119.0f;
+        } else if ((119.0f < animation->unk8) && (animation->unk8 <= 150.0f)) {
+            weight = animation->unk8 - 119.0f;
             weight *= 0.03125f;
             weight = 1.0f - weight;
             frame = (s32)(2 * weight) + 7;
         }
     }
-    attachment->texture18 = D_80090274[frame];
+    attachment->textures[0] = D_80090274[frame];
     return 0;
 }
 typedef struct Game122B60Command {
@@ -87,15 +69,8 @@ typedef struct Game122B60Command {
     u32 w1;
 } Game122B60Command;
 
-typedef struct Game122B60CommandOwner {
-    u8 unk_00[0x24];
-    Game122B60Command **unk_24;
-    u8 unk_28[0x10];
-    s32 unk_38;
-} Game122B60CommandOwner;
-
-s32 func_150F5A54(Game122B60CommandOwner *arg0, Game122B60ActorPrefix *arg1) {
-    Game122B60AnimationPrefix *animation;
+s32 func_150F5A54(ActorAttachment *arg0, struct127 *arg1) {
+    struct197 *animation;
     Game122B60Command *commands;
     s32 remaining;
     s32 flag;
@@ -104,16 +79,16 @@ s32 func_150F5A54(Game122B60CommandOwner *arg0, Game122B60ActorPrefix *arg1) {
     s32 index;
     s32 value;
 
-    animation = arg1->animation2D0;
+    animation = arg1->unk2D0;
     if (animation == NULL) {
         return 0;
     }
-    commands = *arg0->unk_24;
+    commands = (Game122B60Command *)*arg0->displayLists;
     remaining = 1;
     flag = 0;
     switch (arg0->unk_38) {
     case 0:
-        if (arg1->state84 == 5) {
+        if (arg1->unk84.uh == 5) {
             arg0->unk_38 = 1;
             weight = 1.0f;
         } else {
@@ -127,15 +102,15 @@ s32 func_150F5A54(Game122B60CommandOwner *arg0, Game122B60ActorPrefix *arg1) {
         weight = 0.0f;
         break;
     }
-    if (arg1->state84 == 5) {
-        if (animation->phase08 < 69.0f) {
+    if (arg1->unk84.uh == 5) {
+        if (animation->unk8 < 69.0f) {
             weight = 1.0f;
-        } else if (animation->phase08 > 84.0f) {
+        } else if (animation->unk8 > 84.0f) {
             weight = 0.0f;
             arg0->unk_38 = 2;
         } else {
             // RULE-EXCEPTION: in-place update, the quotient lands in weight's $f0 at 0x150F5B5C (div.s $fv0,$ft1,$ft2); one expression scores 70, a separate ratio local 30
-            weight = (animation->phase08 - 69.0f) / 15.0f;
+            weight = (animation->unk8 - 69.0f) / 15.0f;
             weight = 1.0f - weight;
         }
     }

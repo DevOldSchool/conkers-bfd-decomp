@@ -291,8 +291,7 @@ typedef struct Game1411E4State {
     u8 field_168;
 } Game1411E4State;
 
-struct Game1AB530Node;
-void func_1517E134(struct Game1AB530Node *);
+void func_1517E134(FlareNode *);
 typedef void (*Game16DC80Release)(Game1411E4State *);
 extern Game16DC80Release D_80089F9C[];
 

@@ -545,7 +545,6 @@ void func_1502FD70(void *);
 s32 func_15030F94(s32, void *, s32, s32);
 s32 func_1515D914(s32, s32, s32, s32, s32, s32, s32, s32, s32, void *, s32, s32, s32, s32);
 void func_151EFE88(void *);
-extern struct Game18A8F0Light *D_800D9E28[14];
 
 void *func_1502CCFC(Game58F80Command *dl, s32 arg1, void *arg2, s32 arg3, s32 arg4, s32 *arg5, s32 arg6, s32 arg7) {
     u8 *actor;
@@ -1555,13 +1554,6 @@ void func_1502F3C8(void) {
         }
     }
 }
-typedef struct {
-    u32 start;
-    s32 count;
-    s32 index;
-} Game58F80Seg;
-
-extern Game58F80Seg *D_800C5C08[];
 void func_150A7960(void *, f32, f32, f32, f32 *, f32 *, f32 *);
 
 void func_1502F490(struct127 *arg0, f32 *arg1, f32 *arg2, f32 *arg3, s32 arg4) {
@@ -1573,7 +1565,7 @@ void func_1502F490(struct127 *arg0, f32 *arg1, f32 *arg2, f32 *arg3, s32 arg4) {
     s32 found;
     s32 model;
     u8 *mtx;
-    s16 *verts[3];
+    Vtx *verts[3];
     f32 tri[2][3][3];
     f32 e1[2][3];
     f32 e2[2][3];
@@ -1586,7 +1578,7 @@ void func_1502F490(struct127 *arg0, f32 *arg1, f32 *arg2, f32 *arg3, s32 arg4) {
         return;
     }
     for (i = 0; i < 3; i++) {
-        verts[i] = (s16 *)(D_800C6070[model][arg4][i] + (u8 *)D_800D19A0[model]);
+        verts[i] = (Vtx *)(D_800C6070[model][arg4][i] + (u8 *)D_800D19A0[model]);
     }
     j = 0;
     found = 0;
@@ -1596,10 +1588,10 @@ void func_1502F490(struct127 *arg0, f32 *arg1, f32 *arg2, f32 *arg3, s32 arg4) {
         }
         for (i = 0; i < 3; i++) {
             if (!((1 << i) & found)) {
-                if ((u32)verts[i] >= D_800C5C08[model][j].start &&
-                    (u32)verts[i] < D_800C5C08[model][j].start + D_800C5C08[model][j].count * 16) {
+                if (verts[i] >= D_800C5C08[model][j].vertices &&
+                    verts[i] < D_800C5C08[model][j].vertices + D_800C5C08[model][j].count) {
                     found = (1 << i) | found;
-                    idx[i] = D_800C5C08[model][j].index;
+                    idx[i] = D_800C5C08[model][j].matrix;
                 }
             }
         }
@@ -1614,7 +1606,7 @@ void func_1502F490(struct127 *arg0, f32 *arg1, f32 *arg2, f32 *arg3, s32 arg4) {
             mtx = *(u8 **)((u8 *)arg0 + 0x1D4);
         }
         for (k = 0; k < 3; k++) {
-            func_150A7960(mtx + (idx[k] << 6), verts[k][0], verts[k][1], verts[k][2],
+            func_150A7960(mtx + (idx[k] << 6), verts[k]->v.ob[0], verts[k]->v.ob[1], verts[k]->v.ob[2],
                           &tri[i][k][0], &tri[i][k][1], &tri[i][k][2]);
         }
     }

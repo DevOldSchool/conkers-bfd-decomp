@@ -27,9 +27,7 @@ typedef struct Game6EA90Glyph {
  */
 
 u8 D_80085930[] = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ&\\^:,$\"=!.>#{([<-%+?})];/~'\304\344\326\366\334\374\337\300\340\302\342\307\347\311\351\310\353\312\352\313\352\316\356\317\357\324\364\333\364\331\372@";
-/* The typedef keeps IDO's symbol size at one pointer; `u8 (*x[])[224]` is recorded as 224 bytes. */
-typedef u8 Game6EA90GlyphBitmap[224];
-Game6EA90GlyphBitmap *D_80085990[] = { D_800C68B0 };
+GlyphBitmap *D_80085990[] = { D_800C68B0 };
 u8 *D_80085994[] = { D_800CBBD0 };
 
 void func_150415E0(s32 arg0, s32 *arg1, s32 *arg2, f32 *arg3, s32 *arg4, f32 *arg5) {
@@ -399,7 +397,7 @@ Gfx *func_150417AC(Gfx *dl, f32 x, f32 y, u8 *text, u8 red, u8 green, u8 blue,
             draw = 1;
         }
         if (draw) {
-            Game6EA90GlyphBitmap **bank;
+            GlyphBitmap **bank;
 
             width = ((Game6EA90Glyph *)D_80085994[font])[glyph].width;
             height = ((Game6EA90Glyph *)D_80085994[font])[glyph].height;

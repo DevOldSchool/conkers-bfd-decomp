@@ -7,8 +7,6 @@
  */
 
 void func_100226F0(void *, s32);
-extern u8 D_800C5C08[];
-extern u8 D_800C6360[];
 
 void func_15004F30(void) {
     func_100226F0(D_800D19A0, 0x2EC);

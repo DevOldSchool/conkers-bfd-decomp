@@ -45,22 +45,6 @@ s32 func_15084D00(struct127 *arg0) {
     }
     return value;
 }
-typedef struct GameB21B0Spawn {
-    s16 x;
-    s16 y;
-    s16 z;
-    u8 unk_6;
-    u8 unk_7;
-    f32 offX;
-    f32 offY;
-    f32 offZ;
-    u8 unk_14;
-    s8 unk_15;
-    s8 unk_16;
-    u8 unk_17;
-} GameB21B0Spawn;
-
-extern GameB21B0Spawn *D_800D212C;
 f32 func_150ADA68(void);
 f32 func_15047C00(f32);
 f32 func_15047D60(f32);
@@ -168,14 +152,14 @@ s32 func_15084D70(s32 arg0, s32 arg1, s32 arg2, s16 *arg3, f32 *arg4, u8 *arg5, 
         } else if (arg2 != 0 && D_800D212C[arg1].unk_16 == 0) {
             D_800DDE38 = 2;
         }
-        arg4[0] = D_800D212C[spawn].offX;
-        arg4[1] = D_800D212C[spawn].offY;
-        arg4[2] = D_800D212C[spawn].offZ;
+        arg4[0] = D_800D212C[spawn].cameraX;
+        arg4[1] = D_800D212C[spawn].cameraY;
+        arg4[2] = D_800D212C[spawn].cameraZ;
         arg3[0] = D_800D212C[spawn].x;
         arg3[1] = D_800D212C[spawn].y;
         arg3[2] = D_800D212C[spawn].z;
-        *arg5 = D_800D212C[spawn].unk_6;
-        *arg6 = D_800D212C[spawn].unk_7;
+        *arg5 = D_800D212C[spawn].pitch;
+        *arg6 = D_800D212C[spawn].heading;
         *arg7 = D_800D212C[spawn].unk_14;
         // RULE-EXCEPTION: constant index, the reference keeps &D_800BE616 in $t1 (lui/addiu at 0x15084DAC, reloaded at 0x150850E4; lbu 0($t1) at 0x15084DB4, 0x15084EB4, 0x150852C0); with arg3[0] below it is rebuilt with lui/lbu at each of the three reads (745; 30 is the relocation-only baseline)
         j = 0;
@@ -214,7 +198,7 @@ void func_15169040(s32, u8);
 void func_15085430(struct127 *arg0, s32 arg1, s32 arg2) {
     s16 position[3];
     Vec3f spawn;
-    u8 yaw;
+    u8 pitch;
     u8 facing;
     s32 group;
     s32 kind;
@@ -225,7 +209,7 @@ void func_15085430(struct127 *arg0, s32 arg1, s32 arg2) {
         u8 kind;
     } descriptor;
 
-    func_15084D70(arg0->unk127, arg1, D_800D18A8, position, &spawn.x, &yaw, &facing, &kind, &group, arg2, NULL);
+    func_15084D70(arg0->unk127, arg1, D_800D18A8, position, &spawn.x, &pitch, &facing, &kind, &group, arg2, NULL);
     previous = D_800D154C;
     previousIndex = D_800C3E78;
     D_800D154C = arg0;
@@ -243,7 +227,7 @@ void func_15085430(struct127 *arg0, s32 arg1, s32 arg2) {
     // RULE-EXCEPTION: compiler-deleted store, the reference stores +0x40 once (swc1 at 0x15085588) and afterwards keeps y in $f0 and 0.0 in $f2 (lwc1 at 0x15085600, mtc1 at 0x150855FC); the single-expression form (f32)(s16)(arg0->unk7A + 0x4000) * 0.0054931640625f swaps the two registers (probe 1270)
     arg0->unk40 = (s16)(arg0->unk7A + 0x4000);
     arg0->unk40 *= 0.0054931640625f;
-    arg0->unkB8 = (yaw * 360) >> 8;
+    arg0->unkB8 = (pitch * 360) >> 8;
     while (arg0->unkB8 > 180.0f) {
         arg0->unkB8 -= 360.0f;
     }

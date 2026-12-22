@@ -373,8 +373,8 @@ outside (see `game_6EA90`).
 `game_71820` has only its end fixed (maintainer ruling 2026-12-12, one end
 fixed): libultra `cosf`'s `.data`, placed at `0x80085EA0` by
 `config/game/us-sdk.ld`, follows it. `func_15044A28` calls the work callback at
-`0x80085E80` indexed by a node's `fieldC` and, when it returns nonzero, the
-completion callback at `0x80085E8C` indexed by `fieldD`; all seven functions
+`0x80085E80` indexed by a node's `test` and, when it returns nonzero, the
+completion callback at `0x80085E8C` indexed by `action`; all seven functions
 (`0x15044B78`-`0x15044E88`) are this unit's, and the first completion entry is
 `NULL`. The start is placed at `0x80085E80`: the `{ char *, u32 }` table at
 `0x80085CE0`-`0x80085E7F` is not referenced by native code, and its strings

@@ -61,13 +61,6 @@ void func_15053894(u8 *arg0) {
         func_15060F28(arg0, 1);
     }
 }
-typedef struct Game80B80Track {
-    f32 unk_0;
-    u8 unk_4[0x2B];
-    s8 unk_2F;
-    u8 unk_30[0x54];
-} Game80B80Track;
-
 s32 func_1508855C(s32);
 void func_15087350(s32, s32, f32);
 void *func_150883B0(s32, s32, f32 *, s32 *);
@@ -100,7 +93,6 @@ void func_150D728C(void *, void *, f32 *, u8, s32);
 void func_15088780(s32);
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
-extern Game80B80Track *D_800872A0;
 void func_150538CC(struct127 *arg0) {
     s8 done;
     u16 elapsed;
@@ -196,8 +188,8 @@ void func_150538CC(struct127 *arg0) {
                 dx = D_800D239C - arg0->x_position;
                 dy = D_800D23A0 + 100.0f - arg0->y_position;
                 dz = D_800D23A4 - arg0->z_position;
-                D_800872A0[index].unk_0 += (blend - D_800872A0[index].unk_0) * 0.125f;
-                D_800872A0[index].unk_2F = tracking;
+                D_800872A0[index].unk_00 += (blend - D_800872A0[index].unk_00) * 0.125f;
+                D_800872A0[index].group = tracking;
             } else {
                 arg0->unk221 = other - D_800CC2D0;
             }

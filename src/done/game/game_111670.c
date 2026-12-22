@@ -148,10 +148,10 @@ void func_150E4550(f32 arg0, f32 arg1, f32 arg2, s32 arg3, s32 arg4, s32 arg5, s
             func_151C329C(position, 0xFF, 1);
         }
         if (arg6 != 0xFF) {
-            D_800D9963[arg6 * 0x1C] = 100;
+            D_800D9960[arg6].chance = 100;
         }
     } else if (arg6 != 0xFF) {
-        D_800D9963[arg6 * 0x1C] = 0;
+        D_800D9960[arg6].chance = 0;
     }
     if (entry->object != 0) {
         u16 *size;
@@ -332,7 +332,6 @@ void func_150440A0(void *, f32, f32, f32, f32, f32, f32, f32, f32, f32);
 f32 func_150ADA68(void);
 void func_15049350();
 void func_150E5558(f32, f32, f32, f32, f32, f32, s32, s32);
-extern u8 D_800D9960[];
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
 f32 fabsf(f32);
@@ -392,8 +391,8 @@ void func_150E4E04(f32 arg0, f32 arg1, f32 arg2, s32 arg3, s32 arg4, s32 arg5, s
         nz /= length;
         if (arg6 != 0xFF && fabsf(ny) < 0.9f) {
             func_150440A0(matrix, 0.0f, 0.0f, 0.0f, nx, ny, nz, 0.0f, 1.0f, 0.0f);
-            func_150A7960(matrix, 0.0f, 0.0f, 1.0f, (f32 *)(D_800D9960 + arg6 * 0x1C + 0x10),
-                          (f32 *)(D_800D9960 + arg6 * 0x1C + 0x14), (f32 *)(D_800D9960 + arg6 * 0x1C + 0x18));
+            func_150A7960(matrix, 0.0f, 0.0f, 1.0f, &D_800D9960[arg6].normal[0],
+                          &D_800D9960[arg6].normal[1], &D_800D9960[arg6].normal[2]);
         } else {
             noMatrix = 1;
         }
@@ -401,7 +400,7 @@ void func_150E4E04(f32 arg0, f32 arg1, f32 arg2, s32 arg3, s32 arg4, s32 arg5, s
         noMatrix = 1;
     }
     if (arg6 != 0xFF && noMatrix != 0) {
-        D_800D9963[arg6 * 0x1C] = 0;
+        D_800D9960[arg6].chance = 0;
     }
     if (skip != 0) {
         return;

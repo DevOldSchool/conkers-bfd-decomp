@@ -29,12 +29,6 @@ struct Game215960Command {
 typedef Gfx *(*Game215960Callback)(Gfx *, s32);
 
 typedef struct {
-    u8 pad0[0x3E0];
-    f32 *matrix0;
-    f32 *matrix1;
-} Game1ED90CActor;
-
-typedef struct {
     Game215960Command **original;
     Game215960Command *copies[4];
     u8 count;
@@ -42,7 +36,7 @@ typedef struct {
     u8 pad16[6];
     void *field1C;
     void *field20;
-    Game1ED90CActor *actor;
+    AttachedModel *actor;
     f32 matrix0[16];
     f32 matrix1[16];
 } Game1ED90CObject;
@@ -1274,7 +1268,6 @@ f32 func_15047D60(f32);
 void func_15060F28(u8 *, s32);
 s32 func_151E24F0(s32 *);
 void func_151E7F60(s32, s32);
-extern u8 *D_800E0BA0[];
 
 s32 D_800900D8[8] = { 0x831, 0x884, 0x8A4, 0x80B, 0x7BC, 0x7B9, 0x822, 0x808 };
 
@@ -1284,7 +1277,6 @@ f32 func_15047D60(f32);
 void func_15060F28(u8 *, s32);
 s32 func_151E24F0(s32 *);
 void func_151E7F60(s32, s32);
-extern u8 *D_800E0BA0[];
 
 Game215960Command *func_151EC648(Game215960Command *arg0) {
     static s8 D_800900F8 = 0;
@@ -1434,7 +1426,7 @@ Game215960Command *func_151EC648(Game215960Command *arg0) {
                         func_151E7F60(i, D_800E0B90[found]);
                     }
                 } else if (D_800E0BA0[i] != NULL) {
-                    func_15060F28(D_800E0BA0[i], 1);
+                    func_15060F28((u8 *)D_800E0BA0[i], 1);
                     D_800E0BA0[i] = NULL;
                 }
             }
@@ -1608,7 +1600,7 @@ Game215960Command *func_151ED430(Game215960Command *arg0, void *arg1, s32 arg2, 
 
 s32 func_10003C40(s32, s32, s32, s32);
 void func_10004074(s32);
-s32 func_1503F62C(s32, s32, Game215960Command ***, u8 *, void **, void **, Game1ED90CActor **);
+s32 func_1503F62C(s32, s32, Game215960Command ***, u8 *, void **, void **, AttachedModel **);
 void func_150A7BC0(void *);
 
 Game1ED90CObject *func_151ED90C(s32 arg0, s32 arg1, s32 arg2, f32 arg3) {
@@ -1636,8 +1628,8 @@ Game1ED90CObject *func_151ED90C(s32 arg0, s32 arg1, s32 arg2, f32 arg3) {
     func_150A7BC0(matrix0);
     matrix1 = object->matrix1;
     func_150A7BC0(matrix1);
-    object->actor->matrix0 = matrix0;
-    object->actor->matrix1 = matrix1;
+    object->actor->parentMatrix[0] = matrix0;
+    object->actor->parentMatrix[1] = matrix1;
     func_1503F5B8(object->actor, 1, arg2, arg3, 0.0f, 0);
     for (i = 0; i < object->count; i++) {
         size = 0;
@@ -1699,7 +1691,7 @@ void func_151EDB58(void *uiModel) {
         }
     }
 }
-void func_1503F4B0(void *);
+void func_1503F4B0(AttachedModel *);
 
 /* This unit's .data continues from 0x80090110 to 0x80090140 (maintainer ruling
  * 2026-12-12, one end fixed): the two display lists func_151EDBDC calls around
@@ -1745,7 +1737,7 @@ Gfx *func_151EDBDC(Gfx *arg0, Game1ED90CObject *arg1,
     { Gfx *command = arg0++; command->words.w0 = 0xFA000000; command->words.w1 = 0xFFFFFFFF; }
     { Gfx *command = arg0++; command->words.w0 = 0xFB000000; command->words.w1 = (D_800E0C30 & 0xFF) | 0xFFFFFF00; }
     { Gfx *command = arg0++; command->words.w0 = 0xF8000000; command->words.w1 = 0xFF; }
-    { Gfx *command = arg0++; command->words.w0 = 0xDB06000C; command->words.w1 = *(u32 *)((u8 *)arg1->actor + D_800BE9C0 * 4 + 0x3E8); }
+    { Gfx *command = arg0++; command->words.w0 = 0xDB06000C; command->words.w1 = (u32)arg1->actor->matrices[D_800BE9C0]; }
     { Gfx *command = arg0++; command->words.w0 = 0xDB060004; command->words.w1 = (u32)arg1->field1C; }
     if (arg1 == D_80090058) {
         if (--arg1->flags == 0) {

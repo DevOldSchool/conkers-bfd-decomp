@@ -31,21 +31,8 @@ void func_15012370(void) {
 void func_15012470(void) {
     D_80088750 = func_1518AADC(4, 0x12C, 0);
 }
-typedef struct Game3F820Point {
-    f32 x, y, z;
-    s32 value;
-} Game3F820Point;
-
-typedef struct Game3F820Spread {
-    u8 pad0[0xC];
-    u8 baseAngle;
-    u8 padD[3];
-} Game3F820Spread;
-
 void *func_10022EC0(void *, const void *, u32);
 s32 func_150AC9C0(f32, f32, f32, f32, f32, f32, void *, s16 *, f32 *, f32 *, f32 *, f32 *, s32 *, void *, f32);
-extern Game3F820Spread D_8009F920[3];
-extern Game3F820Point D_800DCA30[3][10];
 
 void func_150124A0(void) {
     s32 row;
@@ -66,7 +53,7 @@ void func_150124A0(void) {
         s32 i;
 
         for (i = 0; i < 10; i++) {
-            yaw = D_8009F920[row].baseAngle + func_150ADA20() % 13U - 0x86;
+            yaw = D_8009F920[row].angle + func_150ADA20() % 13U - 0x86;
             pitch = (func_150ADA20() & 0xF) - 10;
             yawCos = func_151423D8(yaw - 0x40);
             yawSin = func_151423D8(yaw);

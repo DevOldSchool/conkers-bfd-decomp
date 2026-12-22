@@ -191,10 +191,12 @@ typedef struct {
     u8  pad199;
     /* 0x19a */ u8  grenade_count;
     u8  unk19B;
-    u8  pad19C[0x2];
+    u16 unk_19C;
     u16 unk19E;
     u16 unk1A0;
-    u8  pad1A2[0x7];
+    u8  pad1A2[0x4];
+    u16 unk_1A6;
+    u8  pad1A8;
     u8  unk1A9;
     s16 unk1AA;
     u8  unk_1AC;
@@ -261,7 +263,16 @@ typedef struct {
     f32 unk10;
     u8  pad14[0x4];
     f32 unk18;
-} struct197;
+    u8  pad1C[0x1D];
+    s8  unk_39;
+    s16 unk_3A;
+    s16 unk_3C;
+    u8  pad3E[0x7];
+    u8  unk_45;
+    u8  pad46[0x1CF];
+    u8  unk_215;
+    u8  pad216[0x1CA];
+} struct197; // size: 0x3E0
 
 struct struct216 {
     u8 unk0;

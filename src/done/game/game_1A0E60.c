@@ -7,21 +7,13 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_preserved_helper_groups.md
  */
 
-typedef struct { u8 red, green, blue; } Game1A0E60Color;
-typedef struct {
-    Game1A0E60Color *colors;
-    u16 *indices;
-    s32 count;
-} Game1A0E60Group;
-extern Game1A0E60Group **D_800B0E30;
-
 void func_151739B0(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     s32 count, flags, start, limit;
     s32 index;
     s32 groupIndex, i;
     Vtx *vertices, *vertex;
-    Game1A0E60Group *groups;
-    Game1A0E60Color *source, *colors;
+    LevelColorGroup *groups;
+    ColorRgb *source, *colors;
     u8 *color;
     u16 *indices;
 

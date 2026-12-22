@@ -7,22 +7,7 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_pointer_selected_subranges.md
  */
 
-typedef struct Game10D280Object {
-    u8 pad0[0x13];
-    s8 state;
-    u8 pad14[0x10];
-    s8 **commands;
-} Game10D280Object;
-
-typedef struct Game10D280State {
-    u8 pad0[0x2D8];
-    f32 timer;
-    f32 scale;
-    u8 pad2E0[0xC];
-    s32 active;
-} Game10D280State;
-
-s32 func_150DFDD0(Game10D280Object *arg0, Game10D280State *arg1) {
+s32 func_150DFDD0(ActorAttachment *arg0, struct127 *arg1) {
     f32 timer;
     f32 intensity;
     s32 index;
@@ -30,21 +15,21 @@ s32 func_150DFDD0(Game10D280Object *arg0, Game10D280State *arg1) {
     s8 *commands;
     u32 word;
 
-    if (arg1->active != 0) {
-        arg0->state = 2;
-        arg1->timer = arg1->timer - D_800BE9A4;
-        timer = arg1->timer;
+    if (arg1->unk2EC != 0) {
+        arg0->hiddenParts = 2;
+        arg1->unk_2D8[0] = arg1->unk_2D8[0] - D_800BE9A4;
+        timer = arg1->unk_2D8[0];
         if (timer < 0.0f) {
-            arg1->active = 0;
+            arg1->unk2EC = 0;
             return 1;
         }
-        intensity = 1.0f - (arg1->scale * timer);
+        intensity = 1.0f - (arg1->unk_2D8[1] * timer);
     } else {
         intensity = 0.0f;
-        arg0->state = 0;
+        arg0->hiddenParts = 0;
     }
 
-    commands = *arg0->commands;
+    commands = (s8 *)*arg0->displayLists;
     if (commands != 0) {
         index = 0;
         while (commands[index << 3] != -0xE) {

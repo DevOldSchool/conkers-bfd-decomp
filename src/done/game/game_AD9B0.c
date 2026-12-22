@@ -105,7 +105,7 @@ void func_15080784(void) {
     }
 }
 
-void func_150807F4(s32 arg0, s32 arg1, s32 arg2) {
+void func_150807F4(TextDescriptor *arg0, s32 arg1, s32 arg2) {
     if (arg2 == 0x20) {
         func_15080784();
     }
@@ -116,24 +116,11 @@ typedef struct GameAD9B0TextResource {
     u16 *codes;
     u32 codeBytes;
 } GameAD9B0TextResource;
-typedef struct GameAD9B0TextDescriptor {
-    u32 flags;
-    void *text;
-    u8 count;
-    u8 pad9[0xF];
-    f32 *x, *y, *z;
-    s16 field24, field26;
-    u8 red, green, blue, field2B;
-    void (*callback)(s32, s32, s32);
-} GameAD9B0TextDescriptor;
-
 s32 func_10022EEC(void *);
 void func_10023A10(void *, void *, s32);
 void *func_10003C40(s32, s32, s32, s32);
 void *func_1502B6BC(u32 *, s32, s32 *, s32, ...);
-void *func_1516A7B0(u32, s32, s32, void (*)(s32, s32, s32), void *, s32);
-extern struct GameAD9B0TextResource *D_800D1948;
-extern GameAD9B0TextDescriptor D_800D1958;
+void *func_1516A7B0(u32, s32, s32, TextCallback, TextDescriptor *, s32);
 
 void func_15080828(s32 arg0) {
     void *text;
@@ -150,12 +137,12 @@ void func_15080828(s32 arg0) {
     } else {
         prepend = 0;
     }
-    D_800D1944 = (s32)func_1502B6BC(0, 0, 0, 3, 0x1A, D_800BEAAB,
+    D_800D1944 = func_1502B6BC(0, 0, 0, 3, 0x1A, D_800BEAAB,
                                    (u8)D_800D1940);
     if (D_800D1944 != 0) {
         D_800D1994 = 0;
-        D_800D1998 = ((GameAD9B0TextResource *)D_800D1944)->codes;
-        D_800D1995 = ((GameAD9B0TextResource *)D_800D1944)->codeBytes >> 1;
+        D_800D1998 = D_800D1944->codes;
+        D_800D1995 = D_800D1944->codeBytes >> 1;
         if (prepend != 0) {
             s32 length;
             s32 total;
@@ -166,20 +153,20 @@ void func_15080828(s32 arg0) {
                 return;
             }
             firstLength = func_10022EEC(D_800D1948->text) + 1;
-            secondLength = func_10022EEC(((GameAD9B0TextResource *)D_800D1944)->text) + 1;
+            secondLength = func_10022EEC(D_800D1944->text) + 1;
             length = firstLength + secondLength + 1;
             D_800D194C = (s32)func_10003C40(length, 1, 0, 0);
             func_10023A10(D_800D1948->text,
                          (void *)D_800D194C, firstLength);
             ((u8 *)D_800D194C)[firstLength - 1] = 0xBD;
-            func_10023A10(((GameAD9B0TextResource *)D_800D1944)->text,
+            func_10023A10(D_800D1944->text,
                          (u8 *)D_800D194C + firstLength, secondLength);
             codeBytes = D_800D1948->codeBytes >> 1;
             total = D_800D1995 + codeBytes;
             D_800D1998 = func_10003C40(total * 2, 1, 0, 0);
             func_10023A10(D_800D1948->codes,
                          D_800D1998, codeBytes * 2);
-            func_10023A10(((GameAD9B0TextResource *)D_800D1944)->codes,
+            func_10023A10(D_800D1944->codes,
                          D_800D1998 + codeBytes, D_800D1995 * 2);
             D_800D1995 = total;
         } else {
@@ -189,7 +176,7 @@ void func_15080828(s32 arg0) {
         if (prepend != 0) {
             text = (void *)D_800D194C;
         } else {
-            text = ((GameAD9B0TextResource *)D_800D1944)->text;
+            text = D_800D1944->text;
         }
         D_800D1958.flags = 0x38013;
         if ((prepend != 0 || arg0 != 0 ||
@@ -200,17 +187,17 @@ void func_15080828(s32 arg0) {
         if (arg0 != 0 || (u8)D_800D1940 == 0x42) {
             D_800D1958.flags |= 0x80;
         }
-        D_800D1958.text = text;
-        D_800D1958.field26 = 100;
+        D_800D1958.text.string = text;
+        D_800D1958.unk_26 = 100;
         D_800D1958.count = 1;
-        D_800D1958.field24 = 0;
-        D_800D1958.field2B = 0;
+        D_800D1958.unk_24 = 0;
+        D_800D1958.unk_2B = 0;
         D_800D1958.x = &D_800D1988;
         D_800D1958.y = &D_800D198C;
-        D_800D1958.z = &D_800D1990;
-        D_800D1958.red = 255;
-        D_800D1958.green = 255;
-        D_800D1958.blue = 255;
+        D_800D1958.unk_20 = &D_800D1990;
+        D_800D1958.rgb[0] = 255;
+        D_800D1958.rgb[1] = 255;
+        D_800D1958.rgb[2] = 255;
         D_800D1988 = 78.0f;
         D_800D198C = 48.0f;
         D_800D1990 = 9.0f;
@@ -225,7 +212,7 @@ void func_151F2D6C(s32, s32);
 void func_15080BE8(void) {
     D_800D1941 = 0;
     func_1516D2E0((void *)D_800D1950);
-    func_10004074(D_800D1944);
+    func_10004074((s32)D_800D1944);
     if (D_800D1948 != NULL) {
         func_10004074((s32)D_800D1948);
         func_10004074(D_800D194C);

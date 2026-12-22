@@ -125,11 +125,9 @@ void func_150FFC3C(struct127 *arg0) {
 }
 void func_151D3E6C(void *, Vec3f *, Vec3f *, s32);
 void func_151D5A18(void *, void *, void *, void *, void *, s32, u8);
-extern s32 D_8008FC8C;
-extern u8 *D_8008FC94;
 
 void func_150FFCC8(void *arg0, void *arg1, void *arg2, void *arg3, void *arg4) {
-    func_151D5A18(arg0, arg1, arg2, arg3, arg4, D_8008FC8C, *D_8008FC94);
+    func_151D5A18(arg0, arg1, arg2, arg3, arg4, D_8008FC8C[0], *D_8008FC94[0]);
     func_151D3E6C(arg0, arg1, arg1, 0x8003A);
 }
 void func_15081E0C(void *, u16, u8);

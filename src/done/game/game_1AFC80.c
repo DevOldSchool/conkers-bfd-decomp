@@ -11,13 +11,6 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_scene_setup_emission_controller.md
  */
 
-typedef struct Game362B0Sample {
-    f32 component0;
-    f32 component1;
-    f32 component2;
-} Game362B0Sample;
-
-extern Game362B0Sample *D_800DDE60[];
 s32 func_15182FDC(struct127 *, s32, s32);
 s32 func_10010F88(s32, u16, s32, s32, s32, s32, s32, s32, s32, s32);
 f32 fabsf(f32);
@@ -59,21 +52,21 @@ void func_151827D0(void) {
         }
         for (pass = 0; pass < 3; pass++) {
             for (sample = 1; sample < 39; sample++) {
-                left = (s32)(D_800DDE60[bank][sample - 1].component2 -
-                             D_800DDE60[bank][sample].component2);
-                right = (s32)(D_800DDE60[bank][sample + 1].component2 -
-                              D_800DDE60[bank][sample].component2);
-                D_800DDE60[bank][sample].component0 = (f32)(left + right) + force;
-                D_800DDE60[bank][sample].component0 += (f32)contributions[sample];
-                D_800DDE60[bank][sample].component1 += D_800DDE60[bank][sample].component0;
-                D_800DDE60[bank][sample].component1 *= damping;
-                if (fabsf(D_800DDE60[bank][sample].component1) < 1.0f) {
-                    D_800DDE60[bank][sample].component1 = 0.0f;
+                left = (s32)(D_800DDE60[bank][sample - 1].height -
+                             D_800DDE60[bank][sample].height);
+                right = (s32)(D_800DDE60[bank][sample + 1].height -
+                              D_800DDE60[bank][sample].height);
+                D_800DDE60[bank][sample].acceleration = (f32)(left + right) + force;
+                D_800DDE60[bank][sample].acceleration += (f32)contributions[sample];
+                D_800DDE60[bank][sample].velocity += D_800DDE60[bank][sample].acceleration;
+                D_800DDE60[bank][sample].velocity *= damping;
+                if (fabsf(D_800DDE60[bank][sample].velocity) < 1.0f) {
+                    D_800DDE60[bank][sample].velocity = 0.0f;
                 }
             }
             for (sample = 1; sample < 39; sample++) {
-                D_800DDE60[bank][sample].component2 += D_800DDE60[bank][sample].component1;
-                if (lastActor != 0 && D_800DDE60[bank][sample].component1 < -30.0f) {
+                D_800DDE60[bank][sample].height += D_800DDE60[bank][sample].velocity;
+                if (lastActor != 0 && D_800DDE60[bank][sample].velocity < -30.0f) {
                     moving = 1;
                 }
             }
@@ -123,8 +116,8 @@ void func_15182C5C(PlacedObject *water) {
             next = 39;
         }
         fraction = position - sample;
-        weighted[0] = D_800DDE60[bank][sample].component2 * (1.0f - fraction);
-        weighted[1] = D_800DDE60[bank][next].component2 * fraction;
+        weighted[0] = D_800DDE60[bank][sample].height * (1.0f - fraction);
+        weighted[1] = D_800DDE60[bank][next].height * fraction;
         height = weighted[0] + weighted[1];
         height >>= 4;
         func_150A7960(matrix, water->sourceVertices[i].v.ob[0], water->sourceVertices[i].v.ob[1] + height,
@@ -178,7 +171,7 @@ s32 func_15182FDC(struct127 *actor, s32 arg1, s32 arg2) {
     originX = D_800DBEF4[index].x;
     originY = D_800DBEF4[index].y;
     originZ = D_800DBEF4[index].z;
-    if (actor->y_position < D_800DDE60[arg2][arg1].component2 * 0.0625f + originY - 300.0f || D_800DDE60[arg2][arg1].component2 * 0.0625f + originY + 300.0f < actor->y_position) {
+    if (actor->y_position < D_800DDE60[arg2][arg1].height * 0.0625f + originY - 300.0f || D_800DDE60[arg2][arg1].height * 0.0625f + originY + 300.0f < actor->y_position) {
         return 0;
     }
     deltaX = actor->x_position - originX;

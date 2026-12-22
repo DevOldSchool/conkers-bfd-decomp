@@ -304,22 +304,6 @@ void func_15175390(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s
         }
     }
 }
-typedef struct Game17725CState {
-    u8 maxSpeed, minSpeed, turnTime, turnDelay;
-    f32 rollLimit, pitchLimit;
-    u8 pad0C[4];
-    f32 yawStepLimit;
-    u8 pad14[4];
-    f32 scale;
-    f32 increment;
-    f32 flapLimit;
-    f32 angle;
-    f32 magnitude;
-    u8 pad2C[4];
-    f32 firstRadius;
-    f32 secondRadius;
-} Game17725CState;
-
 s32 func_1000F3D0(u16);
 void func_1000F91C(u16, s32, s16, s32, s32, s32, s32, s32, s32, s32);
 s32 func_10010F88(s32, u16, s32, s32, s32, s32, s32, s32, s32, s32);
@@ -332,7 +316,6 @@ f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
 f32 fabsf(f32);
 #pragma intrinsic(fabsf)
-extern Game17725CState D_8008D0B0[];
 
 void func_15175958(Game174BF0Actor *actor) {
     s32 speed;
@@ -350,7 +333,7 @@ void func_15175958(Game174BF0Actor *actor) {
     f32 step;
     f32 delta[3];
     s16 *(*surface)[3];
-    Game17725CState *state;
+    FlyerPreset *state;
     ModelSlot *models;
     s32 alpha;
     f32 dx;
@@ -544,14 +527,14 @@ void func_15175958(Game174BF0Actor *actor) {
     if (!(actor->flags & 1)) {
         // RULE-EXCEPTION: int zero, the reference tests pitch against the mtc1 $zero,$f14 at 0x151761C0 shared with the roll tests; 0.0f here scores 1015
         if (actor->pitch >= 0) {
-            // RULE-EXCEPTION: frame, limit fills its reference home at sp+0x94; reading state->flapLimit directly moves the alpha/dx/dz homes (sw v1,104(sp) at 0x15175A88) and scores 412, an unused declaration also 412
-            limit = state->flapLimit;
-            if (actor->model == models->upVertices && state->scale < limit && -limit < state->scale) {
+            // RULE-EXCEPTION: frame, limit fills its reference home at sp+0x94; reading state->unk_20 directly moves the alpha/dx/dz homes (sw v1,104(sp) at 0x15175A88) and scores 412, an unused declaration also 412
+            limit = state->unk_20;
+            if (actor->model == models->upVertices && state->unk_18 < limit && -limit < state->unk_18) {
                 actor->model = models->downVertices;
             }
         } else {
-            limit = state->flapLimit;
-            if (actor->model == models->downVertices && state->scale < limit && -limit < state->scale) {
+            limit = state->unk_20;
+            if (actor->model == models->downVertices && state->unk_18 < limit && -limit < state->unk_18) {
                 actor->model = models->upVertices;
             }
         }
@@ -879,26 +862,25 @@ void *func_151770C8(u32 *gdl, u8 *arg1, s16 arg2) {
 
 f32 func_150AD780(f32);
 f32 func_150AD78C(f32);
-extern Game17725CState D_8008D0B0[];
 
 void func_1517725C(u8 arg0) {
     s16 x;
     s16 y;
     f32 trig;
-    Game17725CState *state;
+    FlyerPreset *state;
     f32 radians;
     Vtx *model;
     f32 cs;
 
     state = &D_8008D0B0[arg0];
     model = D_800DDE88[arg0].model;
-    radians = state->angle * 0.017453292f;
-    state->scale = func_150AD78C(radians) * state->magnitude;
-    radians = state->scale * 0.017453292f;
+    radians = state->unk_24 * 0.017453292f;
+    state->unk_18 = func_150AD78C(radians) * state->amplitude;
+    radians = state->unk_18 * 0.017453292f;
     trig = func_150AD78C(radians);
     cs = func_150AD780(radians);
-    x = state->firstRadius * cs;
-    y = state->firstRadius * trig;
+    x = state->radius * cs;
+    y = state->radius * trig;
     model[10].v.ob[0] = -x;
     model[11].v.ob[0] = -x;
     model[17].v.ob[0] = x;
@@ -907,9 +889,9 @@ void func_1517725C(u8 arg0) {
     model[18].v.ob[1] = y;
     model[10].v.ob[1] = y;
     model[11].v.ob[1] = y;
-    radians = (state->angle - 30.0f) * 0.017453292f;
-    state->scale = func_150AD78C(radians) * state->magnitude;
-    radians = state->scale * 0.017453292f;
+    radians = (state->unk_24 - 30.0f) * 0.017453292f;
+    state->unk_18 = func_150AD78C(radians) * state->amplitude;
+    radians = state->unk_18 * 0.017453292f;
     trig = func_150AD78C(radians);
     cs = func_150AD780(radians);
     x = state->secondRadius * cs;
@@ -918,8 +900,8 @@ void func_1517725C(u8 arg0) {
     model[19].v.ob[0] = x;
     model[14].v.ob[1] = y;
     model[19].v.ob[1] = y;
-    state->angle += state->increment;
-    if (state->angle >= 360.0f) {
-        state->angle -= 360.0f;
+    state->unk_24 += state->unk_1C;
+    if (state->unk_24 >= 360.0f) {
+        state->unk_24 -= 360.0f;
     }
 }

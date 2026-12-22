@@ -65,11 +65,6 @@ typedef struct CharacterFlamethrowerIdentity {
     CharacterFlamethrowerIdentityCounter *unk_31C;
 } CharacterFlamethrowerIdentity;
 
-typedef struct CharacterFlamethrowerSlot {
-    char pad0[0x14];
-    u8 active;
-} CharacterFlamethrowerSlot;
-
 typedef struct CharacterFlamethrowerEmitter {
     f32 rate;
     f32 rate_range;
@@ -1106,24 +1101,6 @@ typedef struct CharacterFlamethrowerRibbonStyle {
     f32 width;
 } CharacterFlamethrowerRibbonStyle;
 
-typedef struct CharacterFlamethrowerTexel {
-    s32 texel;
-    u16 width;
-    u16 height;
-    u8 field8;
-    u8 field9;
-    u8 format;
-} CharacterFlamethrowerTexel;
-
-typedef struct CharacterFlamethrowerTexture {
-    s32 *image;
-    u8 format;
-    u16 width;
-    u16 height;
-    u8 field8;
-    u8 field9;
-} CharacterFlamethrowerTexture;
-
 void func_151D5D60(void *, s16, s32, void **, u8 *);
 s32 func_15142E24(s32, s32, s32, s32, s32, s32, s32, u8, s32, u8 *, s32);
 Gfx *func_15142C10(Gfx *, s32, s32, s32, s32, u8 *);
@@ -1132,7 +1109,6 @@ Gfx *func_15142B7C(Gfx *, s32, s32);
 Gfx *func_15142FBC(Gfx *, s32, s32, u8 *);
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
-extern CharacterFlamethrowerTexel D_800915B0;
 
 Gfx *func_15197148(u8 *arg0, Gfx *arg1, s16 arg2) {
     Vtx_t *vtx;
@@ -1162,16 +1138,16 @@ Gfx *func_15197148(u8 *arg0, Gfx *arg1, s16 arg2) {
             records = *(CharacterFlamethrowerRibbonNode **)(arg0 + 0x94);
             flag = 1;
             {
-                CharacterFlamethrowerTexture texture;
-                s32 texel;
+                TextureSource texture;
+                u32 texel;
 
-                texel = D_800915B0.texel;
-                texture.image = &texel;
-                texture.format = D_800915B0.format;
+                texel = D_800915B0.image;
+                texture.image.table = &texel;
+                texture.frames = D_800915B0.frames;
                 texture.width = D_800915B0.width;
                 texture.height = D_800915B0.height;
-                texture.field8 = D_800915B0.field8;
-                texture.field9 = D_800915B0.field9;
+                texture.format = D_800915B0.format;
+                texture.size = D_800915B0.size;
                 arg1 = (Gfx *)func_15142E24((s32)arg1, (s32)&texture, 0, 0, 0x100, 0x100, 0, 4, 0, &flag, 3);
             }
             arg1 = func_15142C10(arg1, settings->shade, settings->shade, settings->shade, 0xFF, &flag);
@@ -2131,7 +2107,6 @@ void func_151993B4(CharacterFlamethrowerActor *arg0) {
     state->flags6 |= 1;
     state->flags6 |= 4;
 }
-extern struct CharacterFlamethrowerSlot *D_800E0900[6];
 
 void func_151993E4(CharacterFlamethrowerActor *arg0) {
     CharacterFlamethrowerState *temp_v0;
@@ -2156,7 +2131,7 @@ void func_151993E4(CharacterFlamethrowerActor *arg0) {
         }
     } while ((var_a2 == 0) && (var_a1 < 6));
     if (var_a2 != 0) {
-        D_800E0900[var_a1]->active = 0;
+        D_800E0900[var_a1]->unk_14 = 0;
     }
 }
 void func_1519944C(CharacterFlamethrowerActor *arg0) {
@@ -2182,7 +2157,7 @@ void func_1519944C(CharacterFlamethrowerActor *arg0) {
         }
     } while ((var_a2 == 0) && (var_a1 < 6));
     if (var_a2 != 0) {
-        D_800E0900[var_a1]->active = 1;
+        D_800E0900[var_a1]->unk_14 = 1;
     }
 }
 typedef struct {
@@ -3319,7 +3294,7 @@ void func_1519BEB8(CharacterFlamethrowerActor *arg0) {
         }
     } while ((var_a2 == 0) && (var_a1 < 6));
     if (var_a2 != 0) {
-        D_800E0900[var_a1]->active = 0;
+        D_800E0900[var_a1]->unk_14 = 0;
     }
 }
 void func_1519BF20(CharacterFlamethrowerActor *arg0) {
@@ -3345,7 +3320,7 @@ void func_1519BF20(CharacterFlamethrowerActor *arg0) {
         }
     } while ((var_a2 == 0) && (var_a1 < 6));
     if (var_a2 != 0) {
-        D_800E0900[var_a1]->active = 1;
+        D_800E0900[var_a1]->unk_14 = 1;
     }
 }
 void func_1519BF8C(void) {

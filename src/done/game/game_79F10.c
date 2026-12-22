@@ -1779,7 +1779,6 @@ u16 func_1505A630(f32, f32, s32);
 void func_1505E650(void *, s32, f32, f32, f32, f32, s32);
 void func_1506E8D8(void);
 void func_15087EF0(s32, struct127 *);
-extern u8 D_800CBFA8[][0x32C];
 
 void func_15051558(struct127 *arg0, f32 arg1, f32 arg2, u16 arg3) {
     f32 x;
@@ -1840,7 +1839,7 @@ void func_15051558(struct127 *arg0, f32 arg1, f32 arg2, u16 arg3) {
             flag = 1;
         }
         if (arg0->unk274 != 0) {
-            kind = D_800CBFA8[arg0->unk274][0];
+            kind = D_800CC2D0[arg0->unk274 - 1].id;
         } else {
             kind = -1;
         }

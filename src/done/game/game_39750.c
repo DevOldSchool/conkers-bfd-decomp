@@ -7,9 +7,6 @@
  * Boundary evidence: docs/evidence/boundaries/game/mapping/game_early_callback_state_groups.md
  */
 
-extern struct Game15F680ListNode *D_800DC460;
-extern struct Game15F680ListNode *D_800DC464;
-
 void func_1500C2A0(void) {
     s32 i;
 

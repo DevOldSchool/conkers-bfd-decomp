@@ -14,8 +14,6 @@ void func_150054C4(struct108 *view, u32 index, s16 resource, s32 mode);
 void func_1512ABF8(void);
 void func_1512D238(void);
 
-extern struct Game15AA10Queue *D_800DC2B0;
-
 void func_15005290(s32 resource, s32 mode) {
     u32 index;
     u32 resource_size;
@@ -27,7 +25,7 @@ void func_15005290(s32 resource, s32 mode) {
     count = D_80082FA0 + 1;
     D_800DBFF0 = (struct108 *)func_10003C40(count * 0x9A0, 1, 1, 0);
     matrix_bytes = count << 6;
-    D_800DC2B0 = (struct Game15AA10Queue *)func_10003C40(count * 0xB0, 1, 0, 0);
+    D_800DC2B0 = (ViewCommandQueue *)func_10003C40(count * 0xB0, 1, 0, 0);
     D_800DC2A0[0] = (u8 *)func_10003C40(matrix_bytes, 1, 1, 0);
     D_800DC2A0[1] = (u8 *)func_10003C40(matrix_bytes, 1, 1, 0);
     for (index = 0; index <= (u32)D_80082FA0; index++) {

@@ -1785,109 +1785,94 @@ void func_151E2284(void) {
     func_151E43DC();
     D_8008FD80 = 0;
 }
-extern s8 *D_80082BBC;
 void func_151DD9E4();
 
-typedef struct Game20BDA0Profile {
-    u8 unk_0;
-    s8 unk_1;
-    s8 unk_2;
-    u8 unk_3;
-    u8 unk_4;
-    u8 unk_5;
-    u8 unk_6;
-    u8 unk_7;
-    u8 unk_8;
-    u8 unk_9;
-} Game20BDA0Profile;
-
 void func_151E22BC(void) {
-    Game20BDA0Profile *record;
+    MatchSettings *record;
     s32 index;
 
     index = D_800AB690[D_8008FDD4->rules * 10];
-    record = (Game20BDA0Profile *)(D_80082BBC + index * 10);
-    if (record->unk_3 >= 5) {
-        record->unk_3 = 4;
+    record = &D_80082BBC[index];
+    if (record->unk_03 >= 5) {
+        record->unk_03 = 4;
     }
-    // RULE-EXCEPTION: always-false test, unk_3 is unsigned but the reference tests its sign (0x151E2308 lbu $v1,0x3($v0); 0x151E2320 bgezl $v1; 0x151E2328 sb $zero,0x3($v0))
-    if (record->unk_3 < 0) {
-        record->unk_3 = 0;
+    // RULE-EXCEPTION: always-false test, unk_03 is unsigned but the reference tests its sign (0x151E2308 lbu $v1,0x3($v0); 0x151E2320 bgezl $v1; 0x151E2328 sb $zero,0x3($v0))
+    if (record->unk_03 < 0) {
+        record->unk_03 = 0;
     }
-    if (record->unk_1 <= 0) {
-        record->unk_1 = 1;
+    if (record->unk_01 <= 0) {
+        record->unk_01 = 1;
     }
-    D_800E0BE0[2] = record->unk_1;
-    D_800E0BE0[3] = record->unk_2;
+    D_800E0BE0[2] = record->unk_01;
+    D_800E0BE0[3] = record->unk_02;
     D_800E0BE0[0xB] = 0;
-    D_800E0BE0[0x10] = record->unk_3;
-    D_800E0BE0[0x11] = record->unk_4;
+    D_800E0BE0[0x10] = record->unk_03;
+    D_800E0BE0[0x11] = record->unk_04;
     switch (index) {
         case 0:
-            D_800E0BE0[4] = record->unk_5;
+            D_800E0BE0[4] = record->unk_05;
             break;
         case 1:
         case 2:
-            D_800E0BE0[0xD] = record->unk_5;
-            D_800E0BE0[0xE] = record->unk_6;
+            D_800E0BE0[0xD] = record->unk_05;
+            D_800E0BE0[0xE] = record->unk_06;
             break;
         case 7:
-            D_800E0BE0[0x12] = record->unk_5;
+            D_800E0BE0[0x12] = record->unk_05;
             break;
         case 5:
             D_800E0BE0[0x11] = 0;
-            D_800E0BE0[0x12] = record->unk_5;
+            D_800E0BE0[0x12] = record->unk_05;
             break;
         case 8:
         case 9:
-            D_800E0BE0[7] = record->unk_5;
-            D_800E0BE0[0x13] = record->unk_6;
+            D_800E0BE0[7] = record->unk_05;
+            D_800E0BE0[0x13] = record->unk_06;
             D_800E0BE0[0x11] = 1;
             D_800E0BE0[3] = 2;
             break;
         default:
             break;
     }
-    D_800E0BE0[0x16] = record->unk_8;
-    D_800E0BE0[6] = record->unk_9;
+    D_800E0BE0[0x16] = record->unk_08;
+    D_800E0BE0[6] = record->unk_09;
     func_151DD9E4();
 }
-extern s8 *D_80082BBC;
 /* Unprototyped: the raw call passes D_800E0BE0, which the callee ignores. */
 void func_150076A0();
 
 void func_151E2404(void) {
-    s8 *record;
+    MatchSettings *record;
     s32 index;
 
     index = D_800AB690[D_8008FDD4->rules * 10];
-    record = D_80082BBC + (index * 10);
-    record[0] = 0;
-    record[1] = D_800E0BE0[2];
-    record[2] = D_800E0BE0[3];
-    record[3] = D_800E0BE0[0x10];
-    record[4] = D_800E0BE0[0x11];
+    record = &D_80082BBC[index];
+    record->unk_00 = 0;
+    record->unk_01 = D_800E0BE0[2];
+    record->unk_02 = D_800E0BE0[3];
+    record->unk_03 = D_800E0BE0[0x10];
+    record->unk_04 = D_800E0BE0[0x11];
     switch (index) {
         case 0:
-            record[5] = D_800E0BE0[4];
+            record->unk_05 = D_800E0BE0[4];
             break;
         case 1:
         case 2:
-            record[5] = D_800E0BE0[0xD];
-            record[6] = D_800E0BE0[0xE];
+            record->unk_05 = D_800E0BE0[0xD];
+            record->unk_06 = D_800E0BE0[0xE];
             break;
         case 5:
         case 7:
-            record[5] = D_800E0BE0[0x12];
+            record->unk_05 = D_800E0BE0[0x12];
             break;
         case 8:
         case 9:
-            record[5] = D_800E0BE0[7];
-            record[6] = D_800E0BE0[0x13];
+            record->unk_05 = D_800E0BE0[7];
+            record->unk_06 = D_800E0BE0[0x13];
             break;
     }
-    record[8] = D_800E0BE0[0x16];
-    record[9] = D_800E0BE0[6];
+    record->unk_08 = D_800E0BE0[0x16];
+    record->unk_09 = D_800E0BE0[6];
     func_150076A0(D_800E0BE0);
 }
 
@@ -3126,14 +3111,7 @@ typedef struct Game20F9A0ActorState {
     u8 unk_1AC;
 } Game20F9A0ActorState;
 
-typedef struct Game20F9A0Seat {
-    u8 pad0[0x29];
-    s8 team;
-    s8 slot;
-    u8 pad2B[0x59];
-} Game20F9A0Seat; /* 0x84 */
 s32 func_150859AC(s16, s16);
-extern Game20F9A0Seat *D_800872A0;
 
 
 s32 func_151E565C(void) {
@@ -3179,10 +3157,10 @@ s32 func_151E565C(void) {
             for (i = 0; i < D_8008FD90; i++) {
                 if (D_800E0AB0[i] != -1) {
                     D_800E0AC0[i] = D_800E0AB0[i];
-                } else if (D_800872A0[i].slot == 0x7F) {
-                    D_800E0AC0[i] = D_800872A0[i].team;
+                } else if (D_800872A0[i].place == 0x7F) {
+                    D_800E0AC0[i] = D_800872A0[i].rank;
                 } else {
-                    D_800E0AC0[i] = D_800872A0[i].slot;
+                    D_800E0AC0[i] = D_800872A0[i].place;
                 }
             }
         } else {

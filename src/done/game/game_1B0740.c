@@ -217,36 +217,14 @@ free_slot:
         D_800DDF78[arg0] = 0;
     }
 }
-typedef struct Game1B0740Wave {
-    u8 maxSpeed;
-    u8 minSpeed;
-    u8 turnTime;
-    u8 turnDelay;
-    f32 rollLimit;
-    f32 pitchLimit;
-    f32 unk_0C;
-    f32 yawStepLimit;
-    f32 unk_14;
-    f32 angle;
-    f32 unk_1C;
-    f32 unk_20;
-    f32 velocity;
-    f32 amplitude;
-    f32 frequency;
-    f32 radius;
-    f32 unk_34;
-} Game1B0740Wave;
-
 void func_15165C80(f32 *, Vtx *, f32, f32 *, f32, f32, u8 *, u8);
 void func_1517725C(u8);
 void func_15179DB0(u8);
-extern Game1B0740Wave D_8008D0B0[];
-extern Game1B0740Wave D_8008D318[];
 
 void func_15183D28(void) {
     s32 i;
     s32 value;
-    Game1B0740Wave *wave;
+    FlyerPreset *preset;
 
     for (i = 0; i < 11; i++) {
         if (D_800DDF68[i] >= -1 && (D_800DDE80[i].resource == NULL || D_800DDF78[i] == 0)) {
@@ -264,16 +242,16 @@ void func_15183D28(void) {
     }
     for (i = 0; i < 7; i++) {
         if (D_800DDF68[i] == 1) {
-            wave = &D_8008D0B0[i];
-            func_15165C80(&wave->angle, D_800DDE80[i].downVertices, wave->radius, &wave->velocity,
-                          wave->amplitude, wave->frequency, D_8008D3C0[i], D_800A72E8[i]);
+            preset = &D_8008D0B0[i];
+            func_15165C80(&preset->unk_18, D_800DDE80[i].downVertices, preset->radius, &preset->unk_24,
+                          preset->amplitude, preset->minAngle, D_8008D3C0[i], D_800A72E8[i]);
         }
     }
     for (i = 2; i < 5; i++) {
         if (D_800DDF68[i] == 1) {
-            wave = &D_8008D318[i - 2];
-            func_15165C80(&wave->angle, D_800DDE80[i].upVertices, wave->radius, &wave->velocity,
-                          wave->amplitude, wave->frequency, D_8008D3C0[i], D_800A72E8[i]);
+            preset = &D_8008D318[i - 2];
+            func_15165C80(&preset->unk_18, D_800DDE80[i].upVertices, preset->radius, &preset->unk_24,
+                          preset->amplitude, preset->minAngle, D_8008D3C0[i], D_800A72E8[i]);
         }
     }
     if (D_800DDF68[7] == 1) {
@@ -316,7 +294,7 @@ s32 func_15184118(struct127 *arg0) {
  * game_1A20A0 and game_1A7260 read D_8008D0B0 and keep their extern.
  */
 
-Game1B0740Wave D_8008D0B0[] = {
+FlyerPreset D_8008D0B0[11] = {
     { 10, 8, 60, 60, 40.0f, 40.0f, 10.0f, 4.0f, 2.0f, 0.0f,
       0.0f, 0.0f, 17.0f, 45.0f, -45.0f, 35.0f, 0.0f },
     { 12, 8, 60, 60, 40.0f, 40.0f, 10.0f, 4.0f, 2.0f, 0.0f,
@@ -340,7 +318,7 @@ Game1B0740Wave D_8008D0B0[] = {
     { 6, 2, 60, 60, 40.0f, 40.0f, 10.0f, 4.0f, 2.0f, 0.0f,
       35.0f, 17.5f, 12.5f, 45.0f, -45.0f, 29.0f, 72.0f },
 };
-Game1B0740Wave D_8008D318[] = {
+FlyerPreset D_8008D318[3] = {
     { 2, 1, 10, 10, 40.0f, 40.0f, 5.0f, 8.0f, 4.0f, 0.0f,
       0.0f, 0.0f, 0.5f, 75.0f, 40.0f, 49.0f, 0.0f },
     { 2, 1, 10, 10, 40.0f, 40.0f, 5.0f, 8.0f, 4.0f, 0.0f,

@@ -40,22 +40,6 @@ typedef struct Game30E90Entry {
     u8 unk_42[0x2];
 } Game30E90Entry;
 
-typedef struct Game30E90Model {
-    Gfx *commands;
-    u8 unk_04[0x4];
-    s32 unk_08;
-    u8 unk_0C[0x4];
-    s32 *materials;
-    u8 unk_14[0x14];
-    Vtx vertices[1];
-} Game30E90Model;
-
-typedef struct Game30E90Callback {
-    void (*update)(PlacedObject *);
-    void (*contact)(PlacedObject *, struct127 *);
-    s32 unk_08;
-} Game30E90Callback;
-
 typedef struct Game30E90Type {
     u8 unk_00;
     u8 unk_01;
@@ -67,14 +51,7 @@ typedef struct Game30E90Type {
     u16 unk_0A;
 } Game30E90Type;
 
-typedef struct Game30E90ModelEntry {
-    Game30E90Model *model;
-    s32 present;
-} Game30E90ModelEntry;
-
-extern Game30E90Callback D_80088C90[];
 extern Game30E90Type D_800A26C0[];
-extern Game30E90ModelEntry *D_800B0E50;
 void *func_10003C40(s32, s32, s32, s32);
 s32 func_1502B6BC(u32 *, s32, s32 *, s32, ...);
 s32 func_1502B7F0(s32 *, s32, ...);
@@ -92,14 +69,14 @@ void func_150039E0(s32 arg0, s32 arg1) {
     PlacedObject *object;
     Game30E90Entry *entries;
     Game30E90Entry *extraEntries;
-    Game30E90Model *model;
+    LevelModel *model;
     Game30E90Entry *list;
     s32 match;
     s32 size;
     s8 flagged;
     u8 id;
     s32 special;
-    Game30E90Model *sharedModel;
+    LevelModel *sharedModel;
     u32 callbackId;
 
     D_800DBF88 = 0xFF;
@@ -187,7 +164,7 @@ void func_150039E0(s32 arg0, s32 arg1) {
                 break;
             }
             if (match == 0) {
-                model = (Game30E90Model *)func_1502B6BC((u32 *)&status, 0, NULL, 2, 3, type);
+                model = (LevelModel *)func_1502B6BC((u32 *)&status, 0, NULL, 2, 3, type);
                 object->model = model;
             }
             if (match != 0) {

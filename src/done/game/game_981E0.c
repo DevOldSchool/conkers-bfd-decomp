@@ -2411,16 +2411,11 @@ void func_15070224(s32 arg0) {
                   (func_150ADA20() % 3U) + 4,
                   0xFF, 0xFF, 0xFF, 0xFF, 0, 0, 0xFF, 1);
 }
-typedef struct Game981E0CopiedVector {
-    f32 values[3];
-} Game981E0CopiedVector;
-
 s32 *func_1507515C(s32);
 void func_1506CE6C(void);
 void func_15145EA4(s32 *, s32 *, s32, s32);
 void func_151C1860(void *, u8, s32);
 void *func_15102B38(s32, u8, s32, s32, f32 *, s16, u8, f32, s32, u8, s32, s16, u8, s32);
-extern Game981E0CopiedVector D_80099B70, D_80099B7C;
 
 typedef struct Game981E0NestedState {
     u8 pad0[0x12];
@@ -2444,8 +2439,8 @@ void func_15070300(s32 arg0) {
     struct127 *partner;
     struct127 *self;
     struct { s32 flags; struct127 *owner; struct127 *partner; u8 *source; } request;
-    Game981E0CopiedVector input;
-    Game981E0CopiedVector second;
+    Vec3f input;
+    Vec3f second;
     f32 ranges[2];
     f32 transformed[3];
     f32 *inputPointer;
@@ -2515,7 +2510,7 @@ void func_15070300(s32 arg0) {
         second = D_80099B7C;
         ranges[0] = func_150ADA68() * 30.0f + 40.0f;
         ranges[1] = func_150ADA68() * D_80099EA4 + D_80099EA8;
-        inputPointer = input.values;
+        inputPointer = &input.x;
         outputPointer = transformed;
         func_15145EA4((s32 *)&inputPointer, (s32 *)&outputPointer,
                       (s32)D_800D154C->unk1D4 + 0x100, 1);
@@ -2702,14 +2697,12 @@ void func_15070D00(s32 arg0) {
     func_15070C40(0);
 }
 
-extern Game981E0CopiedVector D_80099B88;
-extern Game981E0CopiedVector D_80099B94;
 void func_15143134(f32 *, f32 *, s32);
 void *func_15102B38(s32, u8, s32, s32, f32 *, s16, u8, f32, s32, u8, s32, s16, u8, s32);
 
 void func_15070D24(s32 arg0) {
-    Game981E0CopiedVector input;
-    Game981E0CopiedVector second;
+    Vec3f input;
+    Vec3f second;
     f32 ranges[2];
     f32 transformed[3];
     Game981E0Descriptor descriptor;
@@ -2721,7 +2714,7 @@ void func_15070D24(s32 arg0) {
         ((D_800D154C->unk74 & 0xF) != 0xF)) {
         ranges[0] = func_150ADA68() * 101.0f + 151.0f;
         ranges[1] = func_150ADA68() * 4.0f + 4.0f;
-        func_15143134(input.values, transformed,
+        func_15143134(&input.x, transformed,
                       (s32)D_800D154C->unk1D4 + 0x40);
         func_15102B38((s32)D_800D154C, 1, (s32)&input, (s32)&second,
                       ranges, func_150ADA20() % 6U + 5,
@@ -2742,12 +2735,11 @@ void func_15070D24(s32 arg0) {
 }
 void func_15070F60(s32 arg0);
 
-extern Game981E0CopiedVector D_80099BA0, D_80099BAC;
 void func_151D5334(f32 *, f32, f32, f32, u8, u8, s32);
 
 void func_15070F60(s32 arg0) {
-    Game981E0CopiedVector input;
-    Game981E0CopiedVector second;
+    Vec3f input;
+    Vec3f second;
     f32 ranges[2];
     Vec3f transformed;
     Game981E0Descriptor descriptor;
@@ -2759,7 +2751,7 @@ void func_15070F60(s32 arg0) {
         ((D_800D154C->unk74 & 0xF) != 0xF)) {
         ranges[0] = func_150ADA68() * 180.0f + 150.0f;
         ranges[1] = 2.0f * func_150ADA68() + 2.5f;
-        func_15143134(input.values, (f32 *)&transformed,
+        func_15143134(&input.x, (f32 *)&transformed,
                       (s32)D_800D154C->unk1D4 + ((((u8 *)&arg0)[3] != 0 ? 1 : 2) << 6));
         func_15102B38((s32)D_800D154C, ((u8 *)&arg0)[3] != 0 ? 1 : 2,
                       (s32)&input, (s32)&second, ranges,

@@ -274,10 +274,6 @@ void func_150C6438(u8 *arg0) {
     *(s32 *)(temp_v0 + 4) = 0;
     func_1513470C(arg0);
 }
-typedef struct GameF3270Vector {
-    f32 coordinates[3];
-} GameF3270Vector;
-
 typedef struct GameF3270ParticleDescriptor {
     s32 field0;
     s16 field4;
@@ -313,27 +309,26 @@ typedef struct GameF3270ParticleState {
 
 void func_15143134(f32 *, f32 *, s32);
 u8 func_151D8E20(void);
-extern GameF3270Vector D_800887D0;
 
 s32 func_150C6460(void *arg0) {
     void *result;
-    GameF3270Vector position;
+    Vec3f position;
     struct127 *actor;
 
     result = 0;
     actor = *(void **)((u8 *)arg0 + 0x18);
     if (actor->unk1D4) {
-        GameF3270Vector anchor = D_800887D0;
+        Vec3f anchor = D_800887D0;
 
-        func_15143134(anchor.coordinates, position.coordinates,
+        func_15143134(&anchor.x, &position.x,
                       (s32)actor->unk1D4);
     } else {
-        position.coordinates[0] = actor->x_position;
-        position.coordinates[1] = actor->y_position;
-        position.coordinates[2] = actor->z_position;
+        position.x = actor->x_position;
+        position.y = actor->y_position;
+        position.z = actor->z_position;
     }
     {
-    GameF3270Vector query;
+    Vec3f query;
     GameF3270ParticleDescriptor descriptor;
     GameF3270ParticleState state;
     f32 scale;
@@ -342,13 +337,13 @@ s32 func_150C6460(void *arg0) {
     u32 secondRandom;
     u32 firstRandom;
 
-    query.coordinates[0] = position.coordinates[0];
-    query.coordinates[1] = position.coordinates[1] + 200.0f;
-    query.coordinates[2] = position.coordinates[2];
-    if (func_15045800(query.coordinates, 0, position.coordinates[1] - 200.0f,
+    query.x = position.x;
+    query.y = position.y + 200.0f;
+    query.z = position.z;
+    if (func_15045800(&query.x, 0, position.y - 200.0f,
                       (u8 *)arg0 + 0x34) != 0) {
         color = func_151D8E20();
-        query.coordinates[1] = *(f32 *)((u8 *)arg0 + 0x34);
+        query.y = *(f32 *)((u8 *)arg0 + 0x34);
         scale = func_150ADA68() * 50.0f + 100.0f;
         state.owner = arg0;
         state.request = 1;
@@ -376,7 +371,7 @@ s32 func_150C6460(void *arg0) {
         firstRandom = func_150ADA20();
         secondRandom = func_150ADA20();
         particle = func_1513C73C((s32)&descriptor, 8, 2, (s32)((u8 *)arg0 + 0x38),
-                                 query.coordinates[0], query.coordinates[1], query.coordinates[2],
+                                 query.x, query.y, query.z,
                                  scale, scale, (u8)(firstRandom & 0xFF),
                                  (u8)(((func_150ADA20() & 1) * 2) + (secondRandom & 1)),
                                  0x20, *(u8 *)((u8 *)arg0 + 0xC), *(u8 *)((u8 *)arg0 + 1));
@@ -393,4 +388,4 @@ s32 func_150C6460(void *arg0) {
  * This unit's complete .data section, 0x800887D0-0x800887DC plus end-of-object padding to 0x800887E0.
  * Evidence: docs/evidence/data-layout/game_unit_data.md
  */
-GameF3270Vector D_800887D0 = { { 0.0f, 0.0f, 0.0f } };
+Vec3f D_800887D0 = { 0.0f, 0.0f, 0.0f };

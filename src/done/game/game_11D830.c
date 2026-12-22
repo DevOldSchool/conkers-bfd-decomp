@@ -697,7 +697,6 @@ f32 func_15047C00(f32);
  * Evidence: docs/evidence/data-layout/game_unit_data.md
  */
 Game11D830Weights D_80088B00 = { { 720, 2000, 3000 } };
-extern u8 D_800CC298[];
 
 void func_150F1A00(void *arg0) {
     s32 i;
@@ -720,7 +719,7 @@ void func_150F1A00(void *arg0) {
     if ((flags & 0xC) == 0xC) {
         index = 2;
     }
-    angle = (s16 *)(D_800CC298 + 0x14);
+    angle = &D_800CC298.scaleAngle;
     weight = weights.value[index];
     *angle += weight * D_800BE9E4;
     scale = ((func_15047C00((f32)*angle * D_800A18E8) + 1.0f)
@@ -746,23 +745,23 @@ GameCommand *func_150F1B48(GameCommand *arg0, s32 arg1) {
     }
     increment = D_800BE9E4 * 0x222;
     if (matched != 0) {
-        value = *(s16 *)(D_800CC298 + 0x12) - increment;
+        value = D_800CC298.unk_12 - increment;
         if (D_800A18F4 < (f32)value) {
-            *(s16 *)(D_800CC298 + 0x12) = value;
+            D_800CC298.unk_12 = value;
         } else {
-            *(s16 *)(D_800CC298 + 0x12) = -0x1999;
+            D_800CC298.unk_12 = -0x1999;
         }
     } else {
-        value = *(s16 *)(D_800CC298 + 0x12) + increment;
+        value = D_800CC298.unk_12 + increment;
         if ((f32)value < D_800A18F8) {
-            *(s16 *)(D_800CC298 + 0x12) = value;
+            D_800CC298.unk_12 = value;
         } else {
-            *(s16 *)(D_800CC298 + 0x12) = 0x1555;
+            D_800CC298.unk_12 = 0x1555;
         }
     }
     for (i = 0; i < 6; i++) {
         arg0->opcode = i * 6 + 0xB2;
-        arg0->value = *(s16 *)(D_800CC298 + 0x12);
+        arg0->value = D_800CC298.unk_12;
         arg0++;
     }
     return arg0;

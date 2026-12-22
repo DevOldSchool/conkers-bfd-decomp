@@ -430,12 +430,6 @@ void func_151568F8(Game183640CombinedRecord *arg0, u8 arg1) {
 s32 func_151602C0(u8 *, s32 *, s32, s32, s32, s32, s32, s32, s32, s32, s32);
 void func_15156D24(void *, u8);
 
-typedef struct Game183640Point {
-    f32 x, y, z;
-    s32 value;
-} Game183640Point;
-extern Game183640Point D_800DCA30[3][10];
-
 typedef struct Game183640Light {
     u8 kind;
     s8 mode;

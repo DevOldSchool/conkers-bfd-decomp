@@ -24,7 +24,6 @@ void func_15008BE0(void);
 void func_1500ABA0(s32);
 void func_15012FE0(void);
 void func_15178EB0(void);
-extern s32 D_800BE4E0;
 
 void func_1500E470(s32 arg0) {
     u8 temp_v0;
@@ -39,7 +38,7 @@ void func_1500E470(s32 arg0) {
     D_800E0940 = 0;
     D_8008CD00 = 0;
     D_80088B60 = 0;
-    D_800BE4E0 = 0;
+    D_800BE4E0 = NULL;
     {
         s8 result = func_15012720();
 

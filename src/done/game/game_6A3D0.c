@@ -17,10 +17,8 @@ void func_1503D984(s32);
 s32 func_1503D804(s32);
 s32 func_1503D774(s32, void *);
 s32 func_1503D660(s32, s32);
-void func_10004074(void *);
+void func_10004074(s32);
 void func_1503DD1C(s32);
-extern void *D_800C6360[];
-extern s32 D_800C5C08[];
 
 /* Bank-01 model header: seven relocated offset/size regions, data follows. */
 typedef struct Game6A3D0StreamHeader {
@@ -120,21 +118,21 @@ s32 func_1503CF20(s32 arg0, s32 arg1, void *arg2, s32 arg3, s32 arg4) {
         }
     }
     if (result != 0) {
-        if (D_800C6360[arg0] != NULL) {
-            func_10004074(D_800C6360[arg0]);
+        // RULE-EXCEPTION: value-neutral cast, the reference loads, tests and passes one copy in $a0 (0x1503D2B0-0x1503D2BC); without it a move $a0,$v0 is added
+        if ((s32)D_800C6360[arg0] != 0) {
+            func_10004074((s32)D_800C6360[arg0]);
         }
         func_1503DD1C(arg0);
         if (D_800C5C08[arg0] != 0) {
-            func_10004074((void *)D_800C5C08[arg0]);
+            func_10004074((s32)D_800C5C08[arg0]);
             D_800C5C08[arg0] = 0;
         }
         if (D_800C6070[arg0] != 0) {
-            // RULE-EXCEPTION: redundant (s32) cast, it keeps the loaded pointer in $v0 (0x1503D304 lw) with the copy move $a0,$v0 at 0x1503D314; without it the pointer loads straight into $a0 (6 diff lines)
-            func_10004074((void *)(s32)D_800C6070[arg0]);
+            func_10004074((s32)D_800C6070[arg0]);
             D_800C6070[arg0] = 0;
         }
         if (D_800D19A0[arg0] != 0) {
-            func_10004074((Game6A3D0StreamHeader *)D_800D19A0[arg0] - 1);
+            func_10004074((s32)((Game6A3D0StreamHeader *)D_800D19A0[arg0] - 1));
             D_800D19A0[arg0] = 0;
         }
     }
@@ -306,13 +304,12 @@ s32 func_1503D774(s32 arg0, void *arg1) {
     return 0;
 }
 void *func_10003C40(s32, s32, s32, s32);
-extern void *D_800C6360[];
 
 s32 func_1503D804(s32 arg0) {
     s32 count;
     s32 selected = -1;
     Vtx *source;
-    u8 *destination;
+    s16 (*destination)[2];
 
     if (arg0 == 0x24) {
         count = 0x5E;
@@ -330,13 +327,13 @@ s32 func_1503D804(s32 arg0) {
     if (selected != -1) {
         source += *(s32 *)((u8 *)D_800C4020[arg0] + selected * 4);
     }
-    if ((D_800C6360[arg0] = func_10003C40(count * 4, 1, 0, 2)) == 0) {
+    if ((D_800C6360[arg0] = func_10003C40(count * sizeof(s16 [2]), 1, 0, 2)) == 0) {
         return 1;
     }
     destination = D_800C6360[arg0];
     for (arg0 = 0; arg0 < count; arg0++) {
-        *(s16 *)(destination + arg0 * 4) = source[arg0].v.tc[0];
-        *(s16 *)(destination + arg0 * 4 + 2) = source[arg0].v.tc[1];
+        destination[arg0][0] = source[arg0].v.tc[0];
+        destination[arg0][1] = source[arg0].v.tc[1];
     }
     return 0;
 }
@@ -394,7 +391,6 @@ s32 func_150028BC(s32);
 s32 func_1503DC3C(s32);
 s32 func_15084044(void *, s32);
 void func_1510CE60(s32, s32, s32, s32, void *);
-extern s32 D_800C5C08[];
 
 s32 func_1503DA9C(struct127 *arg0, s32 arg1, s32 arg2, s32 arg3) {
     u8 *node;

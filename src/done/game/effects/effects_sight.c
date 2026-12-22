@@ -659,7 +659,7 @@ void *func_151D8868(s8 *, s32, u8, s32);
 s32 func_1505D024(void *, s32, u16, s32);
 s32 func_151602C0(u8 *, s32 *, s32, s32, s32, s32, s32, s32, s32, s32, s32);
 void func_1514FBFC(void *, u8, s32);
-extern u8 D_1000EC24[];
+s32 D_1000EC24(void *, s32, s32 *, u8 *, s16 *, s32 *, u16 *);
 
 typedef struct SightBurstTriangle {
     s16 values[9];
@@ -1186,7 +1186,6 @@ void func_151CCE94(struct SightSpawnOwner *);
 void func_151CCD1C(void *, u8, u8, u8);
 void func_151C9DE8(s32, u8, s8, u8, s32);
 void func_151CAB78(u8 *, u8);
-extern u8 D_800CBFA8[];
 void func_151C9F38(s32, u8, u8, s8, u8);
 void func_151CB5FC(s32, u8, u8, s8, u8);
 void func_151CC524(s32, u8, u8, u8, u8, u8);
@@ -1200,7 +1199,7 @@ void func_151C9BA0(u8 *arg0, s32 arg1) {
     func_151C9ED4(arg0);
     index = (*(u8 **)(arg0 + 0x3D0))[0x65];
     if (index != 0) {
-        kind = D_800CBFA8[index * 0x32C];
+        kind = D_800CC2D0[index - 1].id;
         if (kind == 0x23 || kind == 0x8A) {
             arg1 = 0x1B;
         }
@@ -2129,8 +2128,6 @@ s32 func_151CBC60(u8 *arg0) {
     return 1;
 }
 
-extern s32 D_800C3958;
-
 typedef struct {
     u8 *object;
     u8 pad4[8];
@@ -2149,7 +2146,7 @@ f32 func_151CC1D4(void *arg0) {
     f32 upper;
 
     if (state->flags & 4) {
-        f32 scale = *(f32 *)((u8 *)D_800C3958 + state->index * 0x44 + 0x28) * 0.01f;
+        f32 scale = D_800C3958[0][state->index].unk_28 * 0.01f;
 
         value = state->lower + (state->upper - state->lower) * scale;
         lower = state->lower;

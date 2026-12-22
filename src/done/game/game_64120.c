@@ -622,18 +622,6 @@ typedef struct Game64120Model {
     Vec3f unk_14;
 } Game64120Model;
 
-typedef struct Game64120Waypoint {
-    s16 x;
-    s16 y;
-    s16 z;
-    u16 unk_06;
-    u32 unk_08;
-    u8 unk_0C[2];
-    s16 unk_0E;
-    s16 unk_10;
-    s16 unk_12;
-} Game64120Waypoint;
-
 typedef struct Game64120Node {
     EffectLink link;
     u8 unk_0C[0x8C];
@@ -653,7 +641,6 @@ void *func_150319CC(s32, void *);
 s32 func_150380C0(f32 *, s32, s32, s32, f32, s32, f32 *, s32, s32, s32, s32);
 void func_1507E9E8(s32, s32);
 void *func_15083E90(u8);
-extern Game64120Waypoint *D_800C6650;
 
 /*
  * This unit's .data section, 0x80084380-0x80084409 plus end-of-object padding to 0x80084410:
@@ -746,8 +733,8 @@ void func_150379DC(f32 *arg0, s32 arg1, s32 arg2, s32 arg3, f32 arg4, s32 arg5, 
         i = sIndex;
         bestIndex = -1;
         do {
-            if (height < D_800C6650[i].unk_0E && D_800C6650[i].unk_10 < height && D_800C6650[i].unk_06 == 0) {
-                radius = D_800C6650[i].unk_08;
+            if (height < D_800C6650[i].maxX && D_800C6650[i].minX < height && D_800C6650[i].flags == 0) {
+                radius = D_800C6650[i].radiusSquared;
                 x = D_800C6650[i].x;
                 y = D_800C6650[i].y;
                 z = D_800C6650[i].z;

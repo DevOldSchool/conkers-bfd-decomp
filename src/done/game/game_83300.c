@@ -25,26 +25,11 @@ typedef struct Game83300Inner {
     u8 field_211;
 } Game83300Inner;
 
-typedef struct Game83300ZonePillar {
-    s16 x;
-    s16 z;
-    s16 y;
-    s16 height;
-    u16 radius;
-} Game83300ZonePillar;
-
-typedef struct Game83300ZoneSet {
-    Game83300ZonePillar *pillars;
-    u16 count;
-    u16 id;
-} Game83300ZoneSet;
-
-extern Game83300ZoneSet *D_800D18B0;
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
 
 void func_15055E50(struct127 *actor, s32 zone) {
-    Game83300ZonePillar *pillars;
+    ZonePillar *pillars;
     s32 i;
     s32 count;
     s32 outside;
@@ -4083,8 +4068,7 @@ void func_1506160C(u8 *, u8, u8, u8, u8);
 void func_1506AF74(void);
 void func_100109D0(s32);
 void func_151C6EA0(void *, u8, s32);
-extern u8 D_1000EFB4[];
-extern u8 D_800CBFA8[];
+s32 D_1000EFB4(void *, s32, s32 *, u8 *, s32, s32 *, u16 *);
 
 void func_1505F298(struct127 *arg0, Game83300Input *input) {
     s32 anim;
@@ -4232,7 +4216,7 @@ void func_1505F298(struct127 *arg0, Game83300Input *input) {
     linked = 0;
     anim = 0;
     if (arg0->unk65 != 0) {
-        model = D_800CBFA8[arg0->unk65 * 0x32C];
+        model = D_800CC2D0[arg0->unk65 - 1].id;
         if ((model == 0x28 && D_800BE9F0 != 0x23) || model == 0x8A || model == 0x23) {
             kind = model + 1;
             linked = 1;
@@ -4558,7 +4542,7 @@ void func_1506045C(void *arg0, s32 arg1, s32 arg2, f32 arg3, s32 arg4) {
             }
         }
         if (((u8 *)arg0)[0x65] != 0 && arg4 == 0) {
-            switch (D_800CBFA8[((u8 *)arg0)[0x65] * 0x32C]) {
+            switch (D_800CC2D0[((u8 *)arg0)[0x65] - 1].id) {
             case 0x23:
             case 0x8A: desired = 0x1B; break;
             case 0xC: desired = 8; break;
@@ -5191,17 +5175,6 @@ void func_150619A8(void) {
  * model 75 (Haybot); within that branch +0x69 is its selector phase.
  * Do not name this entire routine or the shared actor field after Haybot.
  */
-typedef struct Game83300ModelState {
-    f32 spin;
-    f32 tilt;
-    s8 jitter;
-    s8 pulse;
-    s8 pulseStep;
-    u8 morph[4];
-    u8 timer;
-    u8 fade;
-} Game83300ModelState;
-
 typedef struct Game83300MorphOffsets {
     u8 values[4];
 } Game83300MorphOffsets;
@@ -5212,7 +5185,6 @@ void func_15062E24(s32, s32, s32, s32, s32, s32, s32);
 void func_15062FC0(struct Game83300MorphObject *, s32, s32, s32, s32, s32, s32, s32);
 void func_1501B660(void *, f32 *, s32);
 void func_150F1CB0(void *);
-extern Game83300ModelState D_800CC298;
 /* The unit's last .data object, 0x800860F0 (see D_800860C0). */
 Game83300MorphOffsets D_800860F0 = { { 4, 6, 4, 5 } };
 
@@ -5672,12 +5644,11 @@ void func_15062D10(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5) {
         table[arg1].words.w0 = word;
     }
 }
-void func_15094AB8(s32, s32, s32, f32, s32, s32);
-extern void *D_800C6360[];
+void func_15094AB8(Vtx *, s16 (*)[2], s32, f32, s32, s32);
 
 void func_15062E24(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4,
                    s32 arg5, s32 arg6) {
-    u8 *target;
+    Vtx *target;
     s32 i;
     s32 width;
     s32 height;
@@ -5701,8 +5672,8 @@ void func_15062E24(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4,
             }
             target = D_800CC2D0[i].unk_28C[0][D_800BE9C0];
             if (target != 0) {
-                target += arg1 * 0x10;
-                func_15094AB8((s32)target, (s32)((s32 *)D_800C6360[arg0] + arg3), arg2,
+                target += arg1;
+                func_15094AB8(target, D_800C6360[arg0] + arg3, arg2,
                               (f32)arg4, height, width);
             }
         }

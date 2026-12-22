@@ -20,12 +20,6 @@ typedef struct PipeExplodeActor {
     PipeExplodeState *state;
 } PipeExplodeActor;
 
-typedef struct PipeExplodeOrigin {
-    Vec3f position;
-    u8 angle;
-    u8 unk_D[3];
-} PipeExplodeOrigin;
-
 typedef struct PipeExplodeSmoke {
     s16 count;
     u8 unk_2[2];
@@ -112,7 +106,6 @@ void func_15152F70(void *, u8);
 void *func_150B3F5C(void *, Vec3f *, s16);
 s32 func_10010F88(s32, u16, s32, s32, s32, s32, s32, s32, s32, s32);
 f32 func_150ADA68(void);
-extern PipeExplodeOrigin D_8009F920[3];
 
 void func_150B2740(u8 arg0, u8 arg1) {
     PipeExplodeSmoke smoke;
