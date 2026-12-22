@@ -291,7 +291,7 @@ s32 func_15184118(struct127 *arg0) {
 /*
  * This unit's complete .data section, 0x8008D0B0-0x8008D3DC plus end-of-object padding to 0x8008D3E0.
  * Evidence: docs/evidence/data-layout/game_unit_data.md
- * game_1A20A0 and game_1A7260 read D_8008D0B0 and keep their extern.
+ * game_1A20A0 and game_1A7260 also read D_8008D0B0.
  */
 
 FlyerPreset D_8008D0B0[11] = {

@@ -27,7 +27,6 @@ typedef struct Game1C880Task {
 void func_10024F10(void);
 void func_1501A39C(void);
 s32 func_10023580(OSMesgQueue *, OSMesg, s32);
-extern u64 *D_80038090, *D_80038094;
 extern Game1C880Task *D_800BEAD4, D_800BEAD8[];
 
 void func_1501CC3C(void);
@@ -75,8 +74,8 @@ void func_1501C880(s32 arg0, s32 arg1) {
     D_800BEAD4->task.t.ucode_data_size = 0x800;
     D_800BEAD4->task.t.dram_stack = (u64 *)D_800CBE10;
     D_800BEAD4->task.t.dram_stack_size = 0x400;
-    D_800BEAD4->task.t.output_buff = D_80038090;
-    D_800BEAD4->task.t.output_buff_size = D_80038094;
+    D_800BEAD4->task.t.output_buff = (u64 *)D_80038090;
+    D_800BEAD4->task.t.output_buff_size = (u64 *)D_80038094;
     D_800BEAD4->task.t.yield_data_ptr = (u64 *)D_8003A5E8;
     D_800BEAD4->task.t.yield_data_size = 0xC00;
     D_800BEAD4->flags = 0x23;

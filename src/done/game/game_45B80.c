@@ -5,6 +5,8 @@
 #define F3DEX_GBI_2
 #include "game_render_view.h"
 #include <PR/gbi.h>
+#include "game_view.h"
+#include "game_main_loop.h"
 
 /*
  * Reviewed source unit: src/game/game_45B80.c
@@ -12,7 +14,9 @@
  */
 
 /* hoist-externs: leave, with globals.h in view IDO moves this unit's static locals (D_800BE5E8 and
- * others) to lower .bss offsets and .bss shrinks from 0x40 to 0x30 bytes. */
+ * others) to lower .bss offsets and .bss shrinks from 0x40 to 0x30 bytes. Its globals come from
+ * game_main_loop.h, except the ten that only func_1501878C uses: with fewer than eight declarations
+ * here the same static locals move. */
 
 void func_10001444(void);
 void func_1501A39C(void);
@@ -21,13 +25,6 @@ s32 func_1501878C(void);
 s32 func_151DCFD8(s32);
 /* Defined here; func_15019F20's statics follow it: docs/evidence/data-layout/game_unit_defined_globals.md. */
 u8 D_800BE5E0;
-extern u16 D_800D18A0;
-extern u16 D_800D18A2;
-extern u8 D_800D18A4[4];
-extern s8 D_800D23A9;
-extern s8 D_8002AC60;
-extern s16 D_8002AC64;
-extern OSContPad **D_800BE728;
 
 OSContPad **func_1501BBB8(void);
 
@@ -91,28 +88,14 @@ s32 func_151F2CDC(void);
 void func_151F2BE8(void);
 void func_151F2C4C(void);
 extern OSMesgQueue D_800BEA10;
-extern s32 D_800DC9F0;
 extern s16 D_800BEAA8;
 extern u8 D_800BE615;
 extern u8 D_800BE614;
 extern Gfx *D_800BE9C8[2];
 extern Gfx *D_800BE9CC;
-extern u8 D_800D9AF0;
-extern u8 D_800D9B18;
-extern u8 D_800BEAC0;
-extern u8 D_800BEAC1;
 extern u8 D_800BEAC2;
-extern Gfx *D_800BE9D0;
-extern s32 D_80082FA0;
-extern s32 D_80082FA4;
 extern u8 D_800BE630[];
-extern u8 D_800BEBA0;
 extern u8 *D_800BEB9C;
-extern s32 D_800BEBA4;
-extern u8 D_800C1060[];
-extern Mtx D_80089470;
-extern u8 D_800BE9C0;
-extern LookAt D_800D9B90[2];
 extern u8 D_800BE9B4;
 
 s32 func_1501878C(void) {
@@ -258,10 +241,6 @@ void func_1504A730(void);
 void func_15085ABC(s16);
 void func_1507C370(void);
 void func_1507C8FC(void);
-extern u8 D_800BEAC0;
-extern s32 D_800BE9E4;
-extern u8 D_800C35EA[2];
-extern u16 D_800D2340;
 
 void func_15018DFC(void) {
     func_150A09D0(D_800BE9E4);
@@ -283,8 +262,6 @@ union Game1A1E50DisplayCommand;
 union Game1A1E50DisplayCommand *func_15174B48();
 union Game1A1E50DisplayCommand *func_15174AA4();
 void func_1517D7B0(s32 *, s32);
-extern u8 D_800BE616;
-extern s32 D_800BE9F0;
 
 s32 func_15018E88(s32 arg0, s16 arg1) {
     if (D_800BE616 == 0) {
@@ -311,9 +288,6 @@ void func_1517F448(s32);
 /* Both callers load a0 before the jal (func_15018F80: or a0,s0,zero; func_15007B3C:
  * or a0,zero,zero) although the definition in game_487D0.c ignores it. */
 void func_1501B640(s32);
-extern s32 D_8003C8E0;
-extern s16 D_800D3674;
-extern struct108 *D_800DBFF0;
 void func_15018F80(s16 arg0) {
     struct108 *sp24;
 
@@ -337,12 +311,6 @@ void func_150ADACC(s32);
 void func_1000D758(f32, f32, f32);
 OSContPad **func_1501BBB8(void);
 void func_15169040(s32, u8);
-extern u8 D_800BEAC1;
-extern u8 D_800BE9C0;
-extern Gfx *D_800BE9D8[2];
-extern Gfx *D_800BE9D0;
-extern OSContPad **D_800BE728;
-extern u8 D_800E0B94;
 
 void func_1501905C(void) {
     D_800BE9D0 = D_800BE9D8[D_800BE9C0];
@@ -406,10 +374,6 @@ void func_15188B74(s32);
 void func_151738C4(s32);
 void func_150242F8(s32, s32);
 void func_151749F8(s32, s32);
-extern u8 D_800DCD27;
-extern u8 D_800CC2B0;
-extern s32 D_80082FA0;
-extern s32 D_80043B40[508][2]; // [0] value, [1] counter
 
 s32 func_15019130(void) {
     s32 index;
@@ -492,7 +456,6 @@ s32 func_15019130(void) {
 void func_15167010(void);
 void func_1517ABB0(void);
 void func_1508F0A4(void);
-extern u8 D_800BEAC0;
 
 void func_15019414(void) {
     if (D_800BEAC0 == 0) {
@@ -508,7 +471,6 @@ Gfx *func_1510B9D0(Gfx *, s16);
 s32 func_1510FEA0(s32, s32);
 Gfx *func_1515D6D0(Gfx *, s32);
 void *func_1501A490(void *, s16, s32, s32, s32, s32);
-extern s16 D_80084480;
 
 Gfx *func_15019464(Gfx *arg0, s16 arg1) {
     func_1510B958(arg1);
@@ -533,8 +495,6 @@ void *func_15186794(s32, s32);
 s32 func_1502BAD0(void *, s32, s16);
 Gfx *func_15035FE8(s32, s32);
 Gfx *func_15188D00(Gfx *, s32, s16);
-extern Mtx D_80089470;
-extern u8 D_800BE575;
 
 Gfx *func_150195A0(Gfx *arg0, s16 arg1) {
     struct108 *sp2C = &D_800DBFF0[arg1];
@@ -581,12 +541,6 @@ Gfx *func_15181EE0(Gfx *);
 Gfx *func_1517F564(Gfx *);
 Gfx *func_1508FD38(Gfx *);
 void *func_15096934(void *);
-extern u16 *D_8002AAE8[2];
-extern s32 D_80082FA0;
-extern s32 D_80082FA4;
-extern s32 D_800BE620;
-extern s32 D_800BE624;
-extern u16 *D_800BE9C4;
 
 Gfx *func_150198FC(Gfx *arg0) {
     /* The unit's .data byte at 0x80082F90 (evidence: docs/evidence/data-layout/game_unit_data.md). */
@@ -642,7 +596,6 @@ Gfx *func_15019BB8(Gfx *arg0, s32 arg1) {
     arg0 = (Gfx *)func_151674F8((s32)arg0, 4, arg1, 0);
     return (Gfx *)func_151674F8((s32)arg0, 4, arg1, 1);
 }
-extern u8 *D_800DC2A0[];
 
 Gfx *func_15019CC8(Gfx *arg0, s32 arg1) {
     { Gfx *command = arg0++; command->words.w0 = 0xDC080008; command->words.w1 = (u32)&D_800BE628[arg1].viewports[D_800BE9C0]; }
@@ -660,8 +613,6 @@ Gfx *func_15019CC8(Gfx *arg0, s32 arg1) {
 }
 Gfx *func_151E8620(Gfx *);
 Gfx *func_15043384(Gfx *);
-extern s32 D_80082FA0;
-extern s32 D_80082FA4;
 
 Gfx *func_15019E60(Gfx *arg0) {
     if (D_80082FA0 != 0) {
@@ -673,17 +624,6 @@ Gfx *func_15019E60(Gfx *arg0) {
     return func_15043384(func_151E8620(func_1501A490(arg0, 0xFF, 0, 0, 0, 0)));
 }
 void func_150A019C(void);
-extern u8 D_800BE619;
-extern u8 D_800BE61A;
-extern u8 D_800BE9A0;
-extern f32 D_800BE9A4;
-extern f32 D_800BE9A8;
-extern s32 D_800BE9AC;
-extern s32 D_800BE9B0;
-extern f32 D_800BE9B8;
-extern f32 D_800BE9BC;
-extern s32 D_800BEA08;
-extern u8 D_800BEA0C;
 
 void func_15019F20(void) {
     static f32 history[10]; /* 0x800BE5E8 */

@@ -11,7 +11,6 @@
  */
 
 void func_150A7960(void *, f32, f32, f32, f32 *, f32 *, f32 *);
-extern u8 D_800C3FC4[];
 
 
 void func_15036570(s32 index, void *firstTransform, void *secondTransform) {

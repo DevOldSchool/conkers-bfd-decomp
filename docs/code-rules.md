@@ -139,7 +139,11 @@ A unit with a `hoist-externs: leave` comment is left alone. Seeing thousands
 more declarations can move the storage a unit defines itself: in
 `game_45B80.c` the `static` locals land at other `.bss` offsets. When the byte
 gates fail for such a unit after a hoist, restore its declarations and add the
-comment with what moved.
+comment with what moved. Such a unit can still share its globals through a small
+header of its own that `globals.h` includes: `game_main_loop.h` for
+`game_45B80.c`, `main_vi.h` for `init_34E0.c`. New shared structures go into
+`include/game_objects.h`, because the number of types in `types.h` moves the
+storage of `init_34E0.c` as well.
 
 The tool rewrites only the header's generated section, between its
 `BEGIN hoist-externs generated section` and `END hoist-externs generated
