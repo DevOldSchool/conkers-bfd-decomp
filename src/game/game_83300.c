@@ -1547,7 +1547,7 @@ extern f32 D_80099488, D_8009948C, D_80099490, D_80099494, D_80099498, D_8009949
 extern s8 D_800CBDD3;
 extern s32 D_800D1580;
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_15058898 CURRENT (3437) */
+#if 0 /* CONKER_DEFERRED_CANDIDATE func_15058898 CURRENT (2336) */
 void func_15058898(Game83300State58898 *actor, f32 arg1) {
     f32 height;
     s32 mask;
@@ -1556,10 +1556,8 @@ void func_15058898(Game83300State58898 *actor, f32 arg1) {
     s32 flags;
     f32 oldX;
     f32 oldZ;
-    u16 pending;
-    u16 angle;
     f32 *ground;
-
+    u16 pending;
     actor->ground = D_80099488;
     func_1502178C(actor, 0, -1);
     if (actor->flags & 0x8000) {
@@ -1577,41 +1575,41 @@ void func_15058898(Game83300State58898 *actor, f32 arg1) {
     mask = actor->flags & 2;
     index = actor->unk_13C;
     other = index - 100;
-    if (index >= 100 && other == 0) {
-        mask = ((Game83300State58898 *)D_800CC2D0)[other].flags & 2;
+    if ((index >= 100) && (other == 0)) {
+        mask = ((Game83300State58898 *) D_800CC2D0)[other].flags & 2;
     }
-    if (mask == 0 || func_150A3FC4(actor->x, actor->z, actor->unk_188, actor->unk_18C, &height) == 0) {
+    if ((mask == 0) || (func_150A3FC4(actor->x, actor->z, actor->unk_188, actor->unk_18C, &height) == 0)) {
         if (actor->flags & 8) {
             ground = &actor->ground;
-        } else {
-            ground = NULL;
         }
-        func_1510E8BC((s32)&actor->unk_188, (s32)actor->unk_18C, (s32)&height, (s32)ground, (s32)&actor->unk_184,
-                      (s32)actor->unk_1A2, actor->x, actor->y, actor->z, arg1, 0, (s32)actor,
-                      D_8009948C, actor->y, actor->flags & 0x4000000);
-    } else if (actor->flags & 8) {
+        else {
+            ground = 0;
+        }
+        func_1510E8BC((s32) (&actor->unk_188), (s32) actor->unk_18C, (s32) (&height), (s32) ground, (s32) (&actor->unk_184), (s32) actor->unk_1A2, actor->x, actor->y, actor->z, arg1, 0, (s32) actor, D_8009948C, actor->y, actor->flags & 0x4000000);
+    }
+    else
+        if (actor->flags & 8) {
         actor->ground = func_1510F648(actor->x, actor->y, actor->z);
     }
     mask = actor->unk_13C;
     flags = actor->flags;
-    if (mask != 0 && actor->type != 0x9A) {
-        flags = ((Game83300State58898 *)D_800CC2D0)[mask - 100].flags;
+    if ((mask != 0) && (actor->type != 0x9A)) {
+        flags = ((Game83300State58898 *) D_800CC2D0)[mask - 100].flags;
     }
-    if ((flags & 4) && actor->unk_13D == 0 &&
-        (actor->unk_127 != 0xFF || actor->x != actor->prevX || height != actor->prevY || actor->unk_28 != 0.0f ||
-         actor->z != actor->prevZ)) {
+    if (((flags & 4) && (actor->unk_13D == 0)) && (((((actor->unk_127 != 0xFF) || (actor->x != actor->prevX)) || (height != actor->prevY)) || (actor->unk_28 != 0.0f)) || (actor->z != actor->prevZ))) {
+        u16 angle;
         oldX = actor->x;
         oldZ = actor->z;
         mask = actor->type;
-        if (mask == 0x1B || mask == 0x7E) {
+        if ((mask == 0x1B) || (mask == 0x7E)) {
             D_800CBDD3 = 1;
         }
         func_15044380(actor->prevX, actor->prevY, actor->prevZ, actor, 1, 0);
         mask = actor->type;
-        if (mask == 0x1B || mask == 0x7E) {
+        if ((mask == 0x1B) || (mask == 0x7E)) {
             D_800CBDD3 = 0;
         }
-        if (oldX != actor->x || oldZ != actor->z) {
+        if ((oldX != actor->x) || (oldZ != actor->z)) {
             actor->unk_F4 |= 0x10000;
             if (actor->unk_24E != 0) {
                 if (actor->type == 0xC) {
@@ -1627,22 +1625,27 @@ void func_15058898(Game83300State58898 *actor, f32 arg1) {
             other = actor->flags;
             if (other & 0x1000) {
                 index = func_1505A630(actor->x - oldX, oldZ - actor->z, 0);
-                actor->unk_76 = index - actor->unk_76 + index + 0x8000;
+                actor->unk_76 = ((index - actor->unk_76) + index) + 0x8000;
                 flags = actor->kind;
                 if (flags == 0x21) {
                     actor->speed *= D_80099490;
-                } else if (flags == 0x26) {
+                }
+                else
+                    if (flags == 0x26) {
                     actor->speed *= D_80099494;
-                } else if (flags != 4 || actor->unk_103 == 0) {
+                }
+                else
+                    if ((flags != 4) || (actor->unk_103 == 0)) {
                     actor->speed *= D_80099498;
-                } else {
+                }
+                else {
                     actor->speed *= D_8009949C;
                     actor->unk_7A = actor->unk_76;
-                    if (func_1505DADC((struct Game83300AimActor *)actor, &angle, 0, actor->unk_124 - 1, 0x14) != 0xFF) {
+                    if (func_1505DADC((struct Game83300AimActor *) actor, &angle, 0, actor->unk_124 - 1, 0x14) != 0xFF) {
                         actor->unk_76 = angle;
                     }
                 }
-                if (actor->sound != 0 && actor->speed > 5.0f) {
+                if ((actor->sound != 0) && (actor->speed > 5.0f)) {
                     D_800D1580 = actor->sound;
                     func_1506E5FC();
                 }
@@ -1651,14 +1654,12 @@ void func_15058898(Game83300State58898 *actor, f32 arg1) {
                     actor->unk_24 = 3.0f;
                 }
             }
-            if (!(actor->flags & 2) || func_150A3FC4(actor->x, actor->z, actor->unk_188, actor->unk_18C, &height) == 0) {
-                func_1510E8BC((s32)&actor->unk_188, (s32)actor->unk_18C, (s32)&height, (s32)&actor->ground, (s32)&actor->unk_184,
-                              (s32)actor->unk_1A2, actor->x, actor->y, actor->z, arg1, 0, (s32)actor, D_800994A0,
-                              actor->y, actor->flags & 0x4000000);
+            if ((!(actor->flags & 2)) || (func_150A3FC4(actor->x, actor->z, actor->unk_188, actor->unk_18C, &height) == 0)) {
+                func_1510E8BC((s32) (&actor->unk_188), (s32) actor->unk_18C, (s32) (&height), (s32) (&actor->ground), (s32) (&actor->unk_184), (s32) actor->unk_1A2, actor->x, actor->y, actor->z, arg1, 0, (s32) actor, D_800994A0, actor->y, actor->flags & 0x4000000);
             }
         }
     }
-    if (actor->unk_255 != 0 && actor->unk_104 == 0 && height < actor->height - (actor->unk_256 * 8)) {
+    if (((actor->unk_255 != 0) && (actor->unk_104 == 0)) && (height < (actor->height - (actor->unk_256 * 8)))) {
         actor->unk_20 = 0.0f;
         actor->unk_24 = 0.0f;
         actor->speed = 0.0f;
