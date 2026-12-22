@@ -9800,17 +9800,16 @@
       "symbol": "func_150585F0"
     },
     {
-      "deferred": {
-        "candidate_preserved": true,
-        "current_score": 3437,
-        "reason": "Restored Round-42 candidate from feature/p5-15058898@49d4e724f3 (scored 3437 in its own context). round-42 p5: CURRENT 3437; role-split temporaries fix the a0/v1 swap; flags reuse across the 0x1000 block and tail byte register left (see build/us/manual-attempts/p5-15058898/LEDGER.md and shared notes p5-func_15058898.md)",
-        "recorded_revision": "working-tree"
-      },
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "current_differences": 0,
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 1548,
-          "state": "raw_asm",
+          "state": "matched",
           "symbol": "func_15058898",
           "vram": "0x15058898"
         }
@@ -10251,17 +10250,16 @@
       "symbol": "func_1505C1E4"
     },
     {
-      "deferred": {
-        "candidate_preserved": true,
-        "current_score": 23142,
-        "reason": "Restored Round-42 candidate from feature/p5-1505c7d8@b7dee00f61 (scored 23142 in its own context). p5 first candidate (23142): typed fields added to Game83300Actor/Move/ActorState, control flow follows the reference; the reference has 56 named local words (15 more than any natural local set found): see ledger p5-1505c7d8",
-        "recorded_revision": "working-tree"
-      },
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "current_differences": 0,
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 2124,
-          "state": "raw_asm",
+          "state": "matched",
           "symbol": "func_1505C7D8",
           "vram": "0x1505C7D8"
         }
@@ -29496,17 +29494,16 @@
       "symbol": "func_1513FA70"
     },
     {
-      "deferred": {
-        "candidate_preserved": true,
-        "current_score": 5578,
-        "reason": "Restored Round-42 candidate from feature/p4-1513fab4@b25e086c6a (scored 5578 in its own context). p4 hand candidate CURRENT 5578; pointer-CSE colouring and temp rotation open (ledger p4-1513fab4)",
-        "recorded_revision": "working-tree"
-      },
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "current_differences": 0,
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 1344,
-          "state": "raw_asm",
+          "state": "matched",
           "symbol": "func_1513FAB4",
           "vram": "0x1513FAB4"
         }
@@ -38374,17 +38371,16 @@
       "symbol": "func_1503DD1C"
     },
     {
-      "deferred": {
-        "candidate_preserved": true,
-        "current_score": 220,
-        "reason": "CURRENT (220), improved from 230 by storing the constant 1 directly and toggling both eye bytes in place. Remaining: the reference keeps one copy of the constant 1 in a1, hoisted above the timer test, while the candidate materialises it in v0 twice. A named constant of any integer width compiles identically; a 900 s natural permute found no improvement.",
-        "recorded_revision": "working-tree"
-      },
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "current_differences": 0,
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 272,
-          "state": "raw_asm",
+          "state": "matched",
           "symbol": "func_1507E2B0",
           "vram": "0x1507E2B0"
         }
@@ -44138,17 +44134,16 @@
       "symbol": "func_15038468"
     },
     {
-      "deferred": {
-        "candidate_preserved": true,
-        "current_score": 40170,
-        "reason": "Restored Round-42 candidate from feature/p10-15038620@39e9b56080 (scored 40170 in its own context). int-zero sweep CURRENT 40170: integer zero in the yawDelta/pitchDelta sign tests; literals at 0x8009864C-0x8009865C need a rodata layout; register allocation residual",
-        "recorded_revision": "working-tree"
-      },
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "current_differences": 0,
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 5172,
-          "state": "raw_asm",
+          "state": "matched",
           "symbol": "func_15038620",
           "vram": "0x15038620"
         }
@@ -44301,17 +44296,16 @@
       "symbol": "func_1503A7F0"
     },
     {
-      "deferred": {
-        "candidate_preserved": true,
-        "current_score": 18948,
-        "reason": "Restored Round-42 candidate from feature/p13-1503a830@d991fad8fe (scored 18948 in its own context). BB4: CURRENT 18948; int 0 in the yawA/yawB/pitchA sign tests; layout patch game_64120-rodata.patch in the shared notes lands with a match",
-        "recorded_revision": "working-tree"
-      },
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "current_differences": 0,
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 3800,
-          "state": "raw_asm",
+          "state": "matched",
           "symbol": "func_1503A830",
           "vram": "0x1503A830"
         }
@@ -50556,17 +50550,16 @@
       "symbol": "func_15095D34"
     },
     {
-      "deferred": {
-        "candidate_preserved": true,
-        "current_score": 10060,
-        "reason": "Restored Round-42 candidate from feature/p11-1509629c@59976d854f (scored 10060 in its own context). Round-42 group V1: CURRENT 11071 -> 10060 (finish), rules clean. Store-reload lever: after storing input.field_6/field_8, the flag adjustments are written as input.field_6 += 2 / input.field_8 += 2 (reference reloads the field). Variants: build/us/manual-attempts/p11/96_*.",
-        "recorded_revision": "working-tree"
-      },
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "current_differences": 0,
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 1688,
-          "state": "raw_asm",
+          "state": "matched",
           "symbol": "func_1509629C",
           "vram": "0x1509629C"
         }
@@ -51907,17 +51900,16 @@
       "symbol": "func_1518652C"
     },
     {
-      "deferred": {
-        "candidate_preserved": true,
-        "current_score": 16249,
-        "reason": "Score-reduction pass (30615 -> 16249): gdl-based packet emission with GBI macros for the header packets (gDPLoadTextureBlock 64x64 I8 clamp), D_800CC2D0[i] indexing instead of an actor pointer, split continue chain, signed j, index loop over ends, nested func_1518652C argument and D_800C48F0 typed as its owner declares it; frame 0x138 matches; residual is register allocation (actor pointer reload from 0x74, n spill, fp for &D_8008D3E0)",
-        "recorded_revision": "working-tree"
-      },
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "current_differences": 0,
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 2844,
-          "state": "raw_asm",
+          "state": "matched",
           "symbol": "func_15186794",
           "vram": "0x15186794"
         }
@@ -65534,17 +65526,16 @@
       "symbol": "func_15097A8C"
     },
     {
-      "deferred": {
-        "candidate_preserved": true,
-        "current_score": 11761,
-        "reason": "Restored Round-42 candidate from feature/p10-15099c14@21ff6db827 (scored 11761 in its own context). round-42 p10 X3: CURRENT 11761 (needs ASSERT(SIZEOF(.game_rodata_c4dc0) == 0x4F0) while live). E7 value now single-register but in a0 not v1 (one-register shift through arg2 t3->t4); D0 30000-in-v1 not reproduced. See build/us/manual-attempts/p10-15099C14",
-        "recorded_revision": "working-tree"
-      },
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "current_differences": 0,
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 6284,
-          "state": "raw_asm",
+          "state": "matched",
           "symbol": "func_15099C14",
           "vram": "0x15099C14"
         }
@@ -67314,7 +67305,7 @@
           "vram": "0x151A5F70"
         }
       },
-      "source": "src/done/game/game_1D3420.c",
+      "source": "src/done/game/game_1D2B10.c",
       "symbol": "func_151A5F70"
     },
     {
@@ -67332,7 +67323,7 @@
           "vram": "0x151A6068"
         }
       },
-      "source": "src/done/game/game_1D3420.c",
+      "source": "src/done/game/game_1D2B10.c",
       "symbol": "func_151A6068"
     },
     {
@@ -72778,22 +72769,21 @@
       "symbol": "func_151A3150"
     },
     {
-      "deferred": {
-        "candidate_preserved": true,
-        "current_score": 3944,
-        "reason": "Best final CURRENT3944 after three manual comparisons; complete four-vertex writer with corrected starter stores, setup recovered; frame, pointer homes, constant/FP scheduling remain.",
-        "recorded_revision": "working-tree"
-      },
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "current_differences": 0,
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 688,
-          "state": "raw_asm",
+          "state": "matched",
           "symbol": "func_151A6350",
           "vram": "0x151A6350"
         }
       },
-      "source": "src/game/game_1D3800.c",
+      "source": "src/done/game/game_1D2B10.c",
       "symbol": "func_151A6350"
     },
     {

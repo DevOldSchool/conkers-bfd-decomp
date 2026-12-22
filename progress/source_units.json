@@ -3248,7 +3248,7 @@
         "us": {
           "end": "0x63390",
           "start": "0x55E50",
-          "state": "in_progress"
+          "state": "candidate"
         }
       },
       "source": "src/game/game_83300.c"
@@ -4690,7 +4690,7 @@
         "us": {
           "end": "0x1407D0",
           "start": "0x13C060",
-          "state": "in_progress"
+          "state": "candidate"
         }
       },
       "source": "src/game/game_169510.c"
@@ -5710,7 +5710,7 @@
         "us": {
           "end": "0x7EB80",
           "start": "0x7E2B0",
-          "state": "in_progress"
+          "state": "candidate"
         }
       },
       "source": "src/game/game_AB760.c"
@@ -6406,7 +6406,7 @@
         "us": {
           "end": "0x3B7C0",
           "start": "0x36C70",
-          "state": "in_progress"
+          "state": "candidate"
         }
       },
       "source": "src/game/game_64120.c"
@@ -7153,7 +7153,7 @@
         "us": {
           "end": "0x96970",
           "start": "0x94EA0",
-          "state": "in_progress"
+          "state": "candidate"
         }
       },
       "source": "src/game/game_C2350.c"
@@ -7309,7 +7309,7 @@
         "us": {
           "end": "0x1875E0",
           "start": "0x184150",
-          "state": "in_progress"
+          "state": "candidate"
         }
       },
       "source": "src/game/game_1B1600.c"
@@ -10401,7 +10401,7 @@
         "us": {
           "end": "0x9B4A0",
           "start": "0x97910",
-          "state": "in_progress"
+          "state": "candidate"
         }
       },
       "source": "src/game/game_C4DC0.c"
@@ -11241,28 +11241,6 @@
         }
       },
       "source": "src/done/game/game_19EAB0.c"
-    },
-    {
-      "boundary_evidence": {
-        "us": {
-          "kind": "structural_analysis",
-          "reference": "docs/evidence/boundaries/game/families/game_raw_direct_helper_pairs.md",
-          "reviewed": true
-        }
-      },
-      "functions": [
-        "func_151A5F70",
-        "func_151A6068"
-      ],
-      "integration": "c",
-      "regions": {
-        "us": {
-          "end": "0x1A6350",
-          "start": "0x1A5F70",
-          "state": "complete"
-        }
-      },
-      "source": "src/done/game/game_1D3420.c"
     },
     {
       "boundary_evidence": {
@@ -13315,27 +13293,6 @@
         }
       },
       "functions": [
-        "func_151A6350"
-      ],
-      "integration": "mixed",
-      "regions": {
-        "us": {
-          "end": "0x1A6600",
-          "start": "0x1A6350",
-          "state": "raw_asm"
-        }
-      },
-      "source": "src/game/game_1D3800.c"
-    },
-    {
-      "boundary_evidence": {
-        "us": {
-          "kind": "structural_analysis",
-          "reference": "docs/evidence/boundaries/game/families/game_raw_pointer_singletons_continued.md",
-          "reviewed": true
-        }
-      },
-      "functions": [
         "func_151BC370"
       ],
       "integration": "c",
@@ -15259,12 +15216,15 @@
         "func_151A5CAC",
         "func_151A5CEC",
         "func_151A5D2C",
-        "func_151A5D58"
+        "func_151A5D58",
+        "func_151A5F70",
+        "func_151A6068",
+        "func_151A6350"
       ],
       "integration": "c",
       "regions": {
         "us": {
-          "end": "0x1A5F70",
+          "end": "0x1A6600",
           "start": "0x1A5660",
           "state": "complete"
         }

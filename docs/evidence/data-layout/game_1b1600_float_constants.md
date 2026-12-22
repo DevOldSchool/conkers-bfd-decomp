@@ -23,13 +23,22 @@ The repeated 5000.0f is a separate literal slot in the reference assembly and in
 operands (2.0f, 100.0f, 600.0f, -200.0f, 200.0f, 10.0f, 1.0f, 0.25f, 0.5f, 185.0f, 5.0f) are built with `lui`. With
 the literals the function is `CURRENT (0)`.
 
-The generated `game_1B1600.o` has 0x30 bytes of `.rodata`: the ten constants in ROM order and 8 zero assembler padding
-bytes, with no data relocations. `config/game/us-rodata.ld` maps it as an INFO section at `0x800A7350` and asserts a
-0x28 extent, so `scripts/trim_game_rodata.py` drops the padding at compile time; `config/data/us.json` records the
-owner. The following words `0x800A7378..0x800A7383` stay extern reads: the matched `func_15184DF0` loads `D_800A7378`
-(`3FA66666`, 1.3f) and the raw member `func_15186794` loads `0x800A7378..0x800A7380`. The ROM holds these literals where
-the padding would fall, so the padding cannot be linked. The words before `0x800A7350` (`0x800A7344..0x800A734F`, zero)
-follow the [game_1B0740 slot-type switch and scale constants](game_1b0740_jump_table_constants.md). Converting
-`func_15186794`'s literals to source would place them after these in the object and requires the payload to grow or a
-literal-pool split as described in [game rodata literal sub-pools](game_rodata_literal_sub_pools.md). No reference
-assembly, compiler flag or verifier change is involved.
+The unit's next three literals follow directly, in function order:
+
+| Address | Word | Literal | Function and use |
+| --- | --- | --- | --- |
+| `0x800A7378` | `3FA66666` | 1.3f | `func_15184DF0`, multiplies the three values `func_15184150` returns |
+| `0x800A737C` | `3F4CCCCD` | 0.8f | `func_15186794`, multiplies `D_800DE028` when `D_8008D3E0` is over the `D_800DE01C` limit |
+| `0x800A7380` | `3F733333` | 0.95f | `func_15186794`, `D_800DE028` step toward the configured shadow level |
+
+`func_15184DF0` and `func_15186794` are both `CURRENT (0)` with these literals in source; before
+`func_15186794` was matched, `func_15184DF0` read its word through an extern.
+
+The generated `game_1B1600.o` has 0x40 bytes of `.rodata`: the thirteen constants in ROM order and 12 zero assembler
+padding bytes, with no data relocations. `config/game/us-rodata.ld` maps it as an INFO section at `0x800A7350` and
+asserts the 0x34 payload, so `scripts/trim_game_rodata.py` drops the padding at compile time; the ROM is zero there
+too (`0x800A7384..0x800A738F`). `config/data/us.json` records the owner. The next object, the byte table at
+`0x800A7390`, is read by `game_1B5370` through an extern. The words before `0x800A7350`
+(`0x800A7344..0x800A734F`, zero) follow the
+[game_1B0740 slot-type switch and scale constants](game_1b0740_jump_table_constants.md). No reference assembly,
+compiler flag or verifier change is involved.

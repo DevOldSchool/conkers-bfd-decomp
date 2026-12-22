@@ -88,6 +88,7 @@ MATCHING_SCRIPTS = frozenset({
     "project_state",
     "rom_span",
     "siblings",
+    "source_unit_merge",
     "split_game_rodata",
     "struct_layouts",
     "sweep",

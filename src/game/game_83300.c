@@ -5,12 +5,6 @@
 /*
  * Reviewed source unit: src/game/game_83300.c
  * Boundary evidence: docs/evidence/boundaries/game/mapping/game_state_callback_helper_groups.md
- *
- * TODO: Implement these source-unit functions:
- * - func_15058898
- * - func_1505C7D8
- *
- * Unmatched members use generated GLOBAL_ASM placeholders below.
  */
 
 typedef struct Game83300Inner {
@@ -1541,134 +1535,138 @@ s32 func_15044380(f32, f32, f32, void *, s32, s32);
 void func_150B9ED0(void *, f32, f32, u8, s32);
 s32 func_1505DADC(struct Game83300AimActor *, u16 *, u8, u8, u8);
 void func_1506E5FC(void);
-extern f32 D_80099488, D_8009948C, D_80099490, D_80099494, D_80099498, D_8009949C, D_800994A0;
 extern s8 D_800CBDD3;
 extern s32 D_800D1580;
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_15058898 CURRENT (3437) */
 void func_15058898(Game83300State58898 *actor, f32 arg1) {
     f32 height;
-    s32 mask;
+    s32 value;
     s32 index;
-    s32 other;
-    s32 flags;
-    f32 oldX;
-    f32 oldZ;
-    u16 pending;
-    u16 angle;
-    f32 *ground;
+    s32 slot;
 
-    actor->ground = D_80099488;
+    actor->ground = -10000.0f;
     func_1502178C(actor, 0, -1);
     if (actor->flags & 0x8000) {
         if (actor->unk_5 == 7) {
             actor->unk_28 = 0.0f;
-            return;
+        } else {
+            actor->unk_28 = 1.0f;
         }
-        actor->unk_28 = 1.0f;
         return;
     }
     if (actor->flags & 0x200000) {
         actor->height = actor->unk_224;
         return;
     }
-    mask = actor->flags & 2;
+    value = actor->flags & 2;
     index = actor->unk_13C;
-    other = index - 100;
-    if (index >= 100 && other == 0) {
-        mask = ((Game83300State58898 *)D_800CC2D0)[other].flags & 2;
+    slot = index - 100;
+    if (index >= 100 && slot == 0) {
+        value = ((Game83300State58898 *)D_800CC2D0)[slot].flags;
+        value &= 2;
     }
-    if (mask == 0 || func_150A3FC4(actor->x, actor->z, actor->unk_188, actor->unk_18C, &height) == 0) {
-        if (actor->flags & 8) {
-            ground = &actor->ground;
-        } else {
-            ground = NULL;
-        }
-        func_1510E8BC((s32)&actor->unk_188, (s32)actor->unk_18C, (s32)&height, (s32)ground, (s32)&actor->unk_184,
+    if (value == 0 || func_150A3FC4(actor->x, actor->z, actor->unk_188, actor->unk_18C, &height) == 0) {
+        func_1510E8BC((s32)&actor->unk_188, (s32)actor->unk_18C, (s32)&height,
+                      (s32)((actor->flags & 8) ? &actor->ground : NULL), (s32)&actor->unk_184,
                       (s32)actor->unk_1A2, actor->x, actor->y, actor->z, arg1, 0, (s32)actor,
-                      D_8009948C, actor->y, actor->flags & 0x4000000);
+                      -10000.0f, actor->y, actor->flags & 0x4000000);
     } else if (actor->flags & 8) {
         actor->ground = func_1510F648(actor->x, actor->y, actor->z);
     }
-    mask = actor->unk_13C;
-    flags = actor->flags;
-    if (mask != 0 && actor->type != 0x9A) {
-        flags = ((Game83300State58898 *)D_800CC2D0)[mask - 100].flags;
-    }
-    if ((flags & 4) && actor->unk_13D == 0 &&
-        (actor->unk_127 != 0xFF || actor->x != actor->prevX || height != actor->prevY || actor->unk_28 != 0.0f ||
-         actor->z != actor->prevZ)) {
-        oldX = actor->x;
-        oldZ = actor->z;
-        mask = actor->type;
-        if (mask == 0x1B || mask == 0x7E) {
-            D_800CBDD3 = 1;
+    {
+        s32 flags = actor->flags;
+
+        if (actor->unk_13C != 0 && actor->type != 0x9A) {
+            flags = ((Game83300State58898 *)D_800CC2D0)[actor->unk_13C - 100].flags;
         }
-        func_15044380(actor->prevX, actor->prevY, actor->prevZ, actor, 1, 0);
-        mask = actor->type;
-        if (mask == 0x1B || mask == 0x7E) {
-            D_800CBDD3 = 0;
-        }
-        if (oldX != actor->x || oldZ != actor->z) {
-            actor->unk_F4 |= 0x10000;
-            if (actor->unk_24E != 0) {
-                if (actor->type == 0xC) {
-                    func_150B9ED0(actor, oldX, oldZ, 0xFF, 0);
-                }
-                actor->unk_232 = actor->unk_24E;
-                actor->unk_24E = 0;
-                actor->unk_218 = 0;
-                pending = actor->unk_76;
-                actor->unk_7A = pending;
-                actor->unk_78 = pending;
+        if ((flags & 4) && actor->unk_13D == 0 &&
+            (actor->unk_127 != 0xFF || actor->x != actor->prevX || height != actor->prevY || actor->unk_28 != 0.0f ||
+             actor->z != actor->prevZ)) {
+            f32 oldX = actor->x;
+            f32 oldZ = actor->z;
+
+            // RULE-EXCEPTION: variable reuse (maintainer ruling 2026-12-22, MATCH-PENDING): value holds the flags & 2
+            // mask, then actor->type; both are in $v1 (andi at 0x15058928, lbu at 0x15058B28 and 0x15058B70); a
+            // separate local scores 296 with frame 0x88, not the ROM's 0x80, and reading the field directly 105.
+            value = actor->type;
+            if (value == 0x1B || value == 0x7E) {
+                D_800CBDD3 = 1;
             }
-            other = actor->flags;
-            if (other & 0x1000) {
-                index = func_1505A630(actor->x - oldX, oldZ - actor->z, 0);
-                actor->unk_76 = index - actor->unk_76 + index + 0x8000;
-                flags = actor->kind;
-                if (flags == 0x21) {
-                    actor->speed *= D_80099490;
-                } else if (flags == 0x26) {
-                    actor->speed *= D_80099494;
-                } else if (flags != 4 || actor->unk_103 == 0) {
-                    actor->speed *= D_80099498;
-                } else {
-                    actor->speed *= D_8009949C;
-                    actor->unk_7A = actor->unk_76;
-                    if (func_1505DADC((struct Game83300AimActor *)actor, &angle, 0, actor->unk_124 - 1, 0x14) != 0xFF) {
-                        actor->unk_76 = angle;
+            func_15044380(actor->prevX, actor->prevY, actor->prevZ, actor, 1, 0);
+            value = actor->type;
+            if (value == 0x1B || value == 0x7E) {
+                D_800CBDD3 = 0;
+            }
+            if (oldX != actor->x || oldZ != actor->z) {
+                actor->unk_F4 |= 0x10000;
+                if (actor->unk_24E != 0) {
+                    u16 heading;
+
+                    if (actor->type == 0xC) {
+                        func_150B9ED0(actor, oldX, oldZ, 0xFF, 0);
+                    }
+                    actor->unk_232 = actor->unk_24E;
+                    actor->unk_24E = 0;
+                    actor->unk_218 = 0;
+                    heading = actor->unk_76;
+                    actor->unk_7A = heading;
+                    actor->unk_78 = heading;
+                }
+                if (actor->flags & 0x1000) {
+                    u16 angle;
+
+                    // RULE-EXCEPTION: variable reuse (maintainer ruling 2026-12-22, MATCH-PENDING): index holds the
+                    // owner index, then the func_1505A630 angle; the 0x80 frame has no room for another s32 local,
+                    // and a separate local scores 215 with frame 0x88. The ROM does not show which local was shared:
+                    // value or flags also fits.
+                    index = func_1505A630(actor->x - oldX, oldZ - actor->z, 0);
+                    actor->unk_76 = index - actor->unk_76 + index + 0x8000;
+                    // RULE-EXCEPTION: variable reuse (maintainer ruling 2026-12-22, MATCH-PENDING): index holds the
+                    // owner index and the angle, then actor->kind, loaded into the owner index's $a0 at 0x15058C50; a
+                    // separate local scores 235 with frame 0x88, and reading the field directly 40 (kind in $v1).
+                    index = actor->kind;
+                    if (index == 0x21) {
+                        actor->speed *= 0.9f;
+                    } else if (index == 0x26) {
+                        actor->speed *= 0.3f;
+                    } else if (index != 4 || actor->unk_103 == 0) {
+                        actor->speed *= 0.3f;
+                    } else {
+                        actor->speed *= 0.9f;
+                        actor->unk_7A = actor->unk_76;
+                        if (func_1505DADC((struct Game83300AimActor *)actor, &angle, 0, actor->unk_124 - 1, 20) != 0xFF) {
+                            actor->unk_76 = angle;
+                        }
+                    }
+                    if (actor->sound != 0 && actor->speed > 5.0f) {
+                        D_800D1580 = actor->sound;
+                        func_1506E5FC();
+                    }
+                    if (actor->kind == 4) {
+                        actor->unk_102 = 0;
+                        actor->unk_24 = 3.0f;
                     }
                 }
-                if (actor->sound != 0 && actor->speed > 5.0f) {
-                    D_800D1580 = actor->sound;
-                    func_1506E5FC();
+                if (!(actor->flags & 2) ||
+                    func_150A3FC4(actor->x, actor->z, actor->unk_188, actor->unk_18C, &height) == 0) {
+                    func_1510E8BC((s32)&actor->unk_188, (s32)actor->unk_18C, (s32)&height, (s32)&actor->ground,
+                                  (s32)&actor->unk_184, (s32)actor->unk_1A2, actor->x, actor->y, actor->z, arg1, 0,
+                                  (s32)actor, -10000.0f, actor->y, actor->flags & 0x4000000);
                 }
-                if (actor->kind == 4) {
-                    actor->unk_102 = 0;
-                    actor->unk_24 = 3.0f;
-                }
-            }
-            if (!(actor->flags & 2) || func_150A3FC4(actor->x, actor->z, actor->unk_188, actor->unk_18C, &height) == 0) {
-                func_1510E8BC((s32)&actor->unk_188, (s32)actor->unk_18C, (s32)&height, (s32)&actor->ground, (s32)&actor->unk_184,
-                              (s32)actor->unk_1A2, actor->x, actor->y, actor->z, arg1, 0, (s32)actor, D_800994A0,
-                              actor->y, actor->flags & 0x4000000);
             }
         }
     }
-    if (actor->unk_255 != 0 && actor->unk_104 == 0 && height < actor->height - (actor->unk_256 * 8)) {
+    if (actor->unk_255 && actor->unk_104 == 0 && height < actor->height - actor->unk_256 * 8) {
         actor->unk_20 = 0.0f;
         actor->unk_24 = 0.0f;
         actor->speed = 0.0f;
         actor->unk_218 = func_1507BB28(0, actor->unk_255);
         actor->unk_21C = 0;
         actor->unk_255 = 0;
-        return;
+    } else {
+        actor->height = height;
     }
-    actor->height = height;
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_15058898 */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_83300/func_15058898.s")
 void func_15058EA4(void *arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, f32 arg6) {
     f32 temp_fv0;
     f32 temp_fv1;
@@ -3424,43 +3422,31 @@ extern f32 D_800CC2C4;
 extern f32 D_800CC2C8;
 extern f32 D_800D1550;
 extern u8 D_800C35EA;
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_1505C7D8 CURRENT (23142) */
 s32 func_1505C7D8(Game83300Actor *actor, s32 attacker) {
+    Game83300Actor *other;
     s32 count;
+    Game83300Move *moves;
+    s32 index;
+    s32 i;
+    s32 result;
+    f32 dz;
+    f32 dx;
     f32 x;
     f32 y;
     f32 z;
     f32 range;
-    s32 result;
-    s32 index;
-    s32 i;
-    Game83300Move *moves;
-    Game83300Move *move;
-    Game83300Actor *other;
-    f32 dx;
-    f32 dz;
-    f32 dy;
-    f32 distance;
+    f32 dist;
     f32 limit;
-    f32 offset;
-    f32 angle;
-    f32 sine;
-    f32 cosine;
-    f32 scale;
-    f32 side;
-    f32 forward;
+    f32 dy;
+    // RULE-EXCEPTION: frame, the ROM frame is 0x180 with named homes from 0x17C down to eyeHeight at 0xBA, most of them
+    // never touched. ratio, eye, state, depth, rest and blocked only fill such homes; without them the frame is 0x168
+    // (score 1046). The ROM does not show which locals fill them.
     f32 radius;
-    f32 height;
-    f32 length;
-    f32 width;
-    f32 t;
-    Vec3f from;
-    Vec3f hit;
-    Vec3f direction;
-    f32 fraction;
-    s16 eye;
-    f32 lift;
+    f32 ratio;
+    Vec3f *eye;
+    Game83300ActorState *state;
 
+    attacker = (attacker & 0x7F) + 1;
     result = 0;
     if (actor->unk_114 < 254.0f) {
         actor->unk_114 -= D_800D1550;
@@ -3472,129 +3458,190 @@ s32 func_1505C7D8(Game83300Actor *actor, s32 attacker) {
     if (D_800C35EA == 1) {
         return 0;
     }
-    attacker = (attacker & 0x7F) + 1;
     index = actor->unk_D0 - 1;
     moves = func_1505C1A4(actor);
-    move = &moves[index];
-    if (move->traits & 0x80) {
+    if (moves[index].traits & 0x80) {
         y = actor->unk_18;
     } else {
-        func_1505A184((move->length << 8) + actor->unk_7A, move->width * (actor->scale / 0.125f), 0.0f, &x, &z, &y);
+        // RULE-EXCEPTION: variable reuse (maintainer ruling 2026-12-22, MATCH-PENDING): dist holds the reach width, then the
+        // height offset and the squared distance below; all are in $fs3 (0x1505C8E8, 0x1505C9E0, 0x1505CD68). A separate
+        // local for the width scores 40.
+        dist = moves[index].width;
+        dist *= actor->scale / 0.125f;
+        func_1505A184((moves[index].length << 8) + actor->unk_7A, dist, 0.0f, &x, &z, &y);
         x += actor->unk_14;
         y += actor->unk_18;
         z += actor->unk_1C;
-        range = move->reach;
+        // RULE-EXCEPTION: in-place update, the ROM stores the converted reach (0x1505C998 swc1 $ft0,0x150($sp)) and reloads
+        // it (0x1505C9A8); one expression scores 2140
+        range = moves[index].reach;
         range = actor->scale * 4.0f * range;
     }
-    y += move->height * (actor->unk_150 / 0.25f);
+    // RULE-EXCEPTION: variable reuse (maintainer ruling 2026-12-22, MATCH-PENDING): dist holds the height offset, converted into
+    // the width's $fs3 at 0x1505C9E0; a separate local scores 20.
+    dist = moves[index].height;
+    y += dist * (actor->unk_150 / 0.25f);
     if (actor->unk_F8 & 0x100) {
         count = 4;
     } else {
-        count = 0x1A;
+        count = 26;
     }
     for (i = 1; i < count; i++) {
-        other = &((Game83300Actor *)D_800CC2D0)[i];
-        if (other->kind == 0) {
+        other = &((Game83300Actor *)D_800CC2D0)[i - 1];
+        if (other->kind == 0 || i == attacker || other->unk_1CA == 0 || other->unk_125 != 0) {
             continue;
         }
-        if (i == attacker || other->unk_1CA == 0 || other->unk_125 != 0) {
+        if (i == actor->unk_124 && !(moves[index].traits & 0x1000)) {
             continue;
         }
-        move = &moves[index];
-        if (i == actor->unk_124 && !(move->traits & 0x1000)) {
-            continue;
-        }
-        if (move->traits & 0x80) {
-            distance = 2.0f;
+        if (moves[index].traits & 0x80) {
+            f32 sine;
+            f32 cosine;
+            f32 forward;
+            f32 side;
+            f32 length;
+            f32 width;
+            f32 height;
+            s16 offset;
+            f32 offsetZ;
+
+            // RULE-EXCEPTION: variable reuse (maintainer ruling 2026-12-22, MATCH-PENDING): from here dist holds the distance
+            // compared with limit, in the same $fs3 (0x1505CAA8 here, 0x1505CD68 in the other arm).
+            dist = 2.0f;
             limit = 1.0f;
             dx = other->unk_14 - actor->unk_14;
-            dz = other->unk_1C - actor->unk_1C;
+            side = other->unk_1C - actor->unk_1C;
             if (other->unk_D8 != 0 || other->unk_DA != 0) {
-                dx += func_1505D34C(other->yaw, other->unk_DA, other->unk_D8, 1.0f, &offset);
-                dz += offset;
+                dx += func_1505D34C(other->yaw, other->unk_DA, other->unk_D8, 1.0f, &offsetZ);
+                side += offsetZ;
             }
-            angle = -((actor->yaw - 90.0f) * D_8009951C);
-            sine = func_150AD780(angle);
-            cosine = func_150AD78C(angle);
-            scale = actor->scale;
-            side = -dx * cosine + dz * sine;
-            forward = (dx * sine + dz * cosine) - (s16)((s8)move->reach * 5) * scale;
+            // RULE-EXCEPTION: variable reuse (maintainer ruling 2026-12-22, MATCH-PENDING): forward holds the angle, then the
+            // rotated distance; both are in $ft5 (0x1505CB1C mul.s, 0x1505CB6C add.s). A separate angle local scores 20.
+            forward = (actor->yaw - 90.0f) * D_8009951C;
+            sine = func_150AD780(-forward);
+            cosine = func_150AD78C(-forward);
+            forward = dx * sine + side * cosine;
+            // RULE-EXCEPTION: variable reuse (maintainer ruling 2026-12-22, MATCH-PENDING): side holds the Z difference, then the
+            // rotated side distance; both are in $fs1 (0x1505CAB8 sub.s, 0x1505CB88 add.s). dz or a separate local for the
+            // Z difference scores 5294.
+            side = -dx * cosine + side * sine;
+            // RULE-EXCEPTION: in-place update, length and width are each converted and scaled in one register (length: 0x1505CB80
+            // cvt.s.w $fa1, 0x1505CBC8 mul.s $fa1,$fa1,$fa0); one expression each scores 2305
+            length = moves[index].length * 5;
+            width = moves[index].width * 5;
+            offset = (s8)moves[index].reach * 5;
+            // RULE-EXCEPTION: variable reuse (maintainer ruling 2026-12-22, MATCH-PENDING): dy holds the scaled offset, then the
+            // height difference; both are in $fv1 (0x1505CBC0 mul.s, 0x1505CBE0 sub.s). A separate local scores 7139.
+            dy = offset * actor->scale;
+            length *= actor->scale;
+            width *= actor->scale;
+            // RULE-EXCEPTION: variable reuse (maintainer ruling 2026-12-22, MATCH-PENDING): dx holds the X difference, then the
+            // rotated distance less the offset; both are in $fs0 (0x1505CAB0 sub.s, 0x1505CBD8 sub.s). A separate X difference
+            // local scores 2509, a separate local for this value 1740.
+            dx = forward - dy;
             dy = y - (other->unk_18 + other->unk_D6);
-            radius = other->unk_D2;
-            height = other->unk_D4 + 25.0f;
-            length = move->length * 5 * scale + radius;
-            width = move->width * 5 * scale + radius;
-            if (-height < dy && dy < height && -length < forward && forward < length && -width < side &&
-                side < width) {
-                distance = 0.0f;
+            length += other->unk_D2;
+            width += other->unk_D2;
+            // RULE-EXCEPTION: in-place update, 0x1505CBE8 cvt.s.w $fa0 and 0x1505CBF0 add.s $fa0,$fa0,$ft1 share the register;
+            // one expression scores 545
+            height = other->unk_D4;
+            height += 25.0f;
+            if (-height < dy && dy < height && -length < dx && dx < length && -width < side && side < width) {
+                dist = 0.0f;
             }
         } else {
+            f32 height;
+            f32 depth;
+            f32 factor;
+            f32 rest;
+            f32 offsetZ;
+
             dx = x - other->unk_14;
             dz = z - other->unk_1C;
             if (other->unk_D8 != 0 || other->unk_DA != 0) {
-                dx -= func_1505D34C(other->yaw, other->unk_DA, other->unk_D8, 1.0f, &offset);
-                dz -= offset;
+                dx -= func_1505D34C(other->yaw, other->unk_DA, other->unk_D8, 1.0f, &offsetZ);
+                dz -= offsetZ;
             }
-            height = other->unk_D4;
+            dy = y - (other->unk_18 + other->unk_D6);
             radius = other->unk_D2;
-            if (height == 0.0f) {
+            height = other->unk_D4;
+            if (height != 0.0f) {
+                f32 k;
+                f32 sum;
+
+                depth = range + height;
+                k = height / depth;
+                sum = radius + range;
+                limit = sum * sum;
+                ratio = radius / height;
+                rest = 1.0f - k;
+                factor = ratio * k + rest;
+                dy *= factor;
+                dist = dx * dx + dy * dy + dz * dz;
+            } else {
                 continue;
             }
-            limit = (radius + range) * (radius + range);
-            fraction = height / (range + height);
-            dy = (y - (other->unk_18 + other->unk_D6)) * ((radius / height) * fraction + (1.0f - fraction));
-            distance = dx * dx + dy * dy + dz * dz;
         }
-        if (distance < limit) {
-            if ((move->traits & 0x2000) && i != actor->unk_13D) {
-                if (actor->unk_2F4 != NULL) {
-                    from = *actor->unk_2F4;
+        if (dist < limit) {
+            if ((moves[index].traits & 0x2000) && i != actor->unk_13D) {
+                Vec3f from;
+                Vec3f hit;
+                Vec3f dir;
+                s32 blocked;
+                f32 t;
+                f32 targetX;
+                f32 targetY;
+                f32 targetZ;
+                s16 eyeHeight;
+
+                eye = actor->unk_2F4;
+                if (eye != NULL) {
+                    from = *eye;
                 } else {
-                    func_1507C3E0(actor, &eye, NULL, NULL);
+                    func_1507C3E0(actor, &eyeHeight, NULL, NULL);
                     from.x = actor->unk_14;
-                    from.y = actor->unk_18 + (eye >> 1);
+                    from.y = actor->unk_18 + (eyeHeight >> 1);
                     from.z = actor->unk_1C;
                 }
-                if (other->unk_31C != NULL) {
-                    lift = other->unk_31C->unk_114 * 0.5f;
-                } else {
-                    lift = 20.0f;
-                }
-                direction.x = other->unk_14 - from.x;
-                direction.y = (lift + other->unk_18) - from.y;
-                direction.z = other->unk_1C - from.z;
-                if (func_150AC9C0(from.x, from.y, from.z, direction.x, direction.y, direction.z, NULL, NULL, &hit.x,
-                                  &hit.y, &hit.z, &t, NULL, NULL, 0.0f) != 0 &&
-                    t < func_15143E64(&direction)) {
+                targetX = other->unk_14;
+                state = other->unk_31C;
+                targetY = (state != NULL ? state->unk_114 * 0.5f : 20.0f) + other->unk_18;
+                targetZ = other->unk_1C;
+                dir.x = targetX - from.x;
+                dir.y = targetY - from.y;
+                dir.z = targetZ - from.z;
+                blocked = func_150AC9C0(from.x, from.y, from.z, dir.x, dir.y, dir.z, NULL, NULL, &hit.x, &hit.y,
+                                        &hit.z, &t, NULL, NULL, 0.0f);
+                if (blocked != 0 && t < func_15143E64(&dir)) {
                     continue;
                 }
             }
+            // RULE-EXCEPTION: uninitialised read, x and z are not set when traits & 0x80 (0x1505C8D0 branches past
+            // func_1505A184), but the ROM still reads them (0x1505CEE4 lwc1 $ft1,0x15C($sp), 0x1505CEF8 lwc1 $ft3,0x154($sp));
+            // initialising them to 0.0f scores 2160
             D_800CC2C0 = x;
             D_800CC2C4 = y;
             D_800CC2C8 = z;
-            result = func_1505C1E4((s32 *)actor, other, moves, index, i, result, 0xF);
+            result = func_1505C1E4(actor, other, moves, index, i, result, 0xF);
             index = actor->unk_D0 - 1;
         }
     }
     if (result != 0) {
-        move = &moves[index];
         if (D_800B2CD0[actor->unk_108].mode == 1) {
             if (actor->unk_254 != 0) {
                 actor->unk_232 = actor->unk_254;
                 actor->unk_218 = 0;
             }
         }
-        if (!(move->traits & 4)) {
+        if (!(moves[index].traits & 4)) {
             actor->unk_21C = 0;
         }
-        if (!(move->traits & 0x800)) {
+        if (!(moves[index].traits & 0x800)) {
             actor->unk_D0 = 0;
         }
     }
     return result;
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_1505C7D8 */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_83300/func_1505C7D8.s")
 void func_1505B9C4(Game83300Actor *arg0, Game83300Actor *arg1, Game83300Move *arg2, Game83300Move *arg3, u8 arg4, s32 arg5, u8 arg6);
 void *func_1505C1A4(void *);
 extern u8 D_800C35EA;

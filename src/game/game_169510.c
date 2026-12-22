@@ -8,11 +8,6 @@
 /*
  * Reviewed source unit: src/game/game_169510.c
  * Boundary evidence: docs/evidence/boundaries/game/mapping/game_dispatcher_callback_groups.md
- *
- * TODO: Implement these source-unit functions:
- * - func_1513FAB4
- *
- * Unmatched members use generated GLOBAL_ASM placeholders below.
  */
 
 void func_1513C92C(u8 *arg0);
@@ -1097,51 +1092,52 @@ s32 func_1513E2AC(Game169510DrawOwner *owner, s32 arg1, s32 arg2, f32 arg3, f32 
         vtx[3].v.ob[1] = arg4 - ay - by;
         vtx[3].v.ob[2] = arg5 - az - bz;
         return 1;
-    }
-    if (func_1510E388((s16 **)arg1, (s16 (*)[3])arg2, &slopeX, &slopeZ) == 0) {
-        return 0;
-    }
-    ws = arg6 * sinA;
-    dc = arg7 * cosA;
-    ds = arg7 * sinA;
-    wc = arg6 * cosA;
-    corners[0][0] = ws - dc;
-    corners[0][1] = ds + wc;
-    corners[1][0] = -ws - dc;
-    corners[1][1] = ds - wc;
-    corners[2][0] = -ws + dc;
-    corners[2][1] = -ds - wc;
-    corners[3][0] = ws + dc;
-    corners[3][1] = -ds + wc;
-    for (i = 0; i < 4; i++) {
-        f32 dx;
-        f32 dz;
-        f32 sx;
-        f32 sz;
-
-        // RULE-EXCEPTION: compiler-deleted, the reference takes z * slopeZ, z * z and abs.s of z at 0x1513E5D4-0x1513E5EC before the x test and reuses them in the z branch; without these two dead stores the score is 4543
-        dz = corners[i][1] * slopeZ;
-        sz = fabsf(corners[i][1]) / sqrtf(corners[i][1] * corners[i][1] + dz * dz);
-        if (corners[i][0] != 0) {
-            dx = corners[i][0] * slopeX;
-            sx = fabsf(corners[i][0]) / sqrtf(corners[i][0] * corners[i][0] + dx * dx);
-        } else {
-            dx = 0.0f;
-            sx = 0.0f;
+    } else {
+        if (func_1510E388((s16 **)arg1, (s16 (*)[3])arg2, &slopeX, &slopeZ) == 0) {
+            return 0;
         }
-        if (corners[i][1] != 0) {
+        ws = arg6 * sinA;
+        dc = arg7 * cosA;
+        ds = arg7 * sinA;
+        wc = arg6 * cosA;
+        corners[0][0] = ws - dc;
+        corners[0][1] = ds + wc;
+        corners[1][0] = -ws - dc;
+        corners[1][1] = ds - wc;
+        corners[2][0] = -ws + dc;
+        corners[2][1] = -ds - wc;
+        corners[3][0] = ws + dc;
+        corners[3][1] = -ds + wc;
+        for (i = 0; i < 4; i++) {
+            f32 dx;
+            f32 dz;
+            f32 sx;
+            f32 sz;
+
+            // RULE-EXCEPTION: compiler-deleted, the reference takes z * slopeZ, z * z and abs.s of z at 0x1513E5D4-0x1513E5EC before the x test and reuses them in the z branch; without these two dead stores the score is 4543
             dz = corners[i][1] * slopeZ;
             sz = fabsf(corners[i][1]) / sqrtf(corners[i][1] * corners[i][1] + dz * dz);
-        } else {
-            dz = 0.0f;
-            sz = 0.0f;
+            if (corners[i][0] != 0) {
+                dx = corners[i][0] * slopeX;
+                sx = fabsf(corners[i][0]) / sqrtf(corners[i][0] * corners[i][0] + dx * dx);
+            } else {
+                dx = 0.0f;
+                sx = 0.0f;
+            }
+            if (corners[i][1] != 0) {
+                dz = corners[i][1] * slopeZ;
+                sz = fabsf(corners[i][1]) / sqrtf(corners[i][1] * corners[i][1] + dz * dz);
+            } else {
+                dz = 0.0f;
+                sz = 0.0f;
+            }
+            vtx->v.ob[0] = corners[i][0] * sx + arg3;
+            vtx->v.ob[1] = sx * dx + arg4 + sz * dz + 0.5f;
+            vtx->v.ob[2] = corners[i][1] * sz + arg5;
+            vtx++;
         }
-        vtx->v.ob[0] = corners[i][0] * sx + arg3;
-        vtx->v.ob[1] = sx * dx + arg4 + sz * dz + 0.5f;
-        vtx->v.ob[2] = corners[i][1] * sz + arg5;
-        vtx++;
+        return 1;
     }
-    return 1;
 }
 
 extern f32 D_800BE9A4;
@@ -1551,126 +1547,129 @@ s32 func_1513F728(Game169510ScaledOwner *owner) {
     return 1;
 }
 
-void *func_1513FAB4(Game169510ScaledOwner *owner, u8 arg1, f32 *scale, s16 arg3);
+typedef struct Game169510RibbonScale {
+    f32 width, length;
+} Game169510RibbonScale;
+
+void *func_1513FAB4(Game169510ScaledOwner *owner, u8 arg1, Game169510RibbonScale *scale, s16 arg3);
 
 void func_1513FA2C(void *arg0, s16 arg1) {
-    f32 sp18[2];
+    Game169510RibbonScale scale;
 
-    sp18[0] = 1.0f;
-    sp18[1] = 1.0f;
-    func_1513FAB4(arg0, 0, sp18, arg1);
+    scale.width = 1.0f;
+    scale.length = 1.0f;
+    func_1513FAB4(arg0, 0, &scale, arg1);
 }
 void func_1513FA70(void *arg0, s16 arg1) {
-    f32 sp18[2];
+    Game169510RibbonScale scale;
 
-    sp18[0] = 1.0f;
-    sp18[1] = 1.0f;
-    func_1513FAB4(arg0, 1, sp18, arg1);
+    scale.width = 1.0f;
+    scale.length = 1.0f;
+    func_1513FAB4(arg0, 1, &scale, arg1);
 }
 s32 func_15144B34(s32);
 void func_150AD8B0(f32 *, f32 *, f32 *);
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_1513FAB4 CURRENT (5578) */
-void *func_1513FAB4(Game169510ScaledOwner *owner, u8 arg1, f32 *arg2, s16 arg3) {
+void *func_1513FAB4(Game169510ScaledOwner *owner, u8 arg1, Game169510RibbonScale *scale, s16 arg3) {
     Game169510ScaledVertex *vertices;
     void *result;
     Vec3f *camera;
     Vec3f delta;
     Vec3f end;
-    f32 centerX;
-    f32 centerY;
-    f32 centerZ;
+    Vec3f center;
     Vec3f middle;
     Vec3f offset;
     f32 lengthSq;
-    f32 inverse;
+    f32 length;
     f32 width;
-    u8 fresh;
-    f32 scale;
 
-    func_151D5D60(owner->buffers, arg3, 0x40, (void **)&vertices, &fresh);
-    result = vertices;
-    if (vertices != 0) {
-        if (fresh != 0) {
-            func_10022EC0(owner->buffers[arg3], owner->templateData, 0x40);
-            func_10022EC0(owner->buffers[arg3] + 0x40, owner->templateData, 0x40);
+    {
+        u8 fresh;
+
+        func_151D5D60(owner->buffers, arg3, 0x40, (void **)&vertices, &fresh);
+        if ((result = vertices) != NULL) {
+            if (fresh != 0) {
+                func_10022EC0(owner->buffers[arg3], owner->templateData, 0x40);
+                func_10022EC0(owner->buffers[arg3] + 0x40, owner->templateData, 0x40);
+            }
+        } else {
+            return NULL;
         }
-    } else {
-        return 0;
     }
     camera = (Vec3f *)func_15144B34(arg3);
-    width = owner->width * arg2[0];
-    scale = owner->height * arg2[1];
+    width = owner->width * scale->width;
+    length = owner->height * scale->length;
     delta.x = owner->rx - owner->x;
     delta.y = owner->ry - owner->y;
     delta.z = owner->rz - owner->z;
-    delta.x *= scale;
-    delta.y *= scale;
-    delta.z *= scale;
+    delta.x *= length;
+    delta.y *= length;
+    delta.z *= length;
     end.x = owner->x + delta.x;
     end.y = owner->y + delta.y;
     end.z = owner->z + delta.z;
-    centerX = owner->x + delta.x * 0.5f;
-    centerY = owner->y + delta.y * 0.5f;
-    centerZ = owner->z + delta.z * 0.5f;
-    middle.x = centerX - camera->x;
-    middle.y = centerY - camera->y;
-    middle.z = centerZ - camera->z;
+    center.x = owner->x + delta.x * 0.5f;
+    center.y = owner->y + delta.y * 0.5f;
+    center.z = owner->z + delta.z * 0.5f;
+    middle.x = center.x - camera->x;
+    middle.y = center.y - camera->y;
+    middle.z = center.z - camera->z;
     func_150AD8B0(&delta.x, &middle.x, &offset.x);
     lengthSq = offset.x * offset.x + offset.y * offset.y + offset.z * offset.z;
     if (lengthSq != 0.0f) {
-        inverse = width / sqrtf(lengthSq);
-        offset.z *= inverse;
+        f32 inverse = width / sqrtf(lengthSq);
+
         offset.x *= inverse;
         offset.y *= inverse;
+        offset.z *= inverse;
     } else {
-        offset.y = offset.x = offset.z = 0.0f;
+        offset.x = 0;
+        offset.y = 0;
+        offset.z = 0;
     }
     if (arg1 != 0) {
-        vertices->x = (s32)(owner->x + offset.x);
-        vertices->y = (s32)(owner->y + offset.y);
-        vertices->z = (s32)(owner->z + offset.z);
+        vertices->x = owner->x + offset.x;
+        vertices->y = owner->y + offset.y;
+        vertices->z = owner->z + offset.z;
         vertices->flag = 0;
         vertices++;
-        vertices->x = (s32)(owner->x - offset.x);
-        vertices->y = (s32)(owner->y - offset.y);
-        vertices->z = (s32)(owner->z - offset.z);
+        vertices->x = owner->x - offset.x;
+        vertices->y = owner->y - offset.y;
+        vertices->z = owner->z - offset.z;
         vertices->flag = 0;
         vertices++;
-        vertices->x = (s32)(end.x - offset.x);
-        vertices->y = (s32)(end.y - offset.y);
-        vertices->z = (s32)(end.z - offset.z);
+        vertices->x = end.x - offset.x;
+        vertices->y = end.y - offset.y;
+        vertices->z = end.z - offset.z;
         vertices->flag = 0;
         vertices++;
-        vertices->x = (s32)(end.x + offset.x);
-        vertices->y = (s32)(end.y + offset.y);
-        vertices->z = (s32)(end.z + offset.z);
+        vertices->x = end.x + offset.x;
+        vertices->y = end.y + offset.y;
+        vertices->z = end.z + offset.z;
         vertices->flag = 0;
     } else {
-        vertices->x = (s32)(owner->x - offset.x);
-        vertices->y = (s32)(owner->y - offset.y);
-        vertices->z = (s32)(owner->z - offset.z);
+        vertices->x = owner->x - offset.x;
+        vertices->y = owner->y - offset.y;
+        vertices->z = owner->z - offset.z;
         vertices->flag = 0;
         vertices++;
-        vertices->x = (s32)(end.x - offset.x);
-        vertices->y = (s32)(end.y - offset.y);
-        vertices->z = (s32)(end.z - offset.z);
+        vertices->x = end.x - offset.x;
+        vertices->y = end.y - offset.y;
+        vertices->z = end.z - offset.z;
         vertices->flag = 0;
         vertices++;
-        vertices->x = (s32)(end.x + offset.x);
-        vertices->y = (s32)(end.y + offset.y);
-        vertices->z = (s32)(end.z + offset.z);
+        vertices->x = end.x + offset.x;
+        vertices->y = end.y + offset.y;
+        vertices->z = end.z + offset.z;
         vertices->flag = 0;
         vertices++;
-        vertices->x = (s32)(owner->x + offset.x);
-        vertices->y = (s32)(owner->y + offset.y);
-        vertices->z = (s32)(owner->z + offset.z);
+        vertices->x = owner->x + offset.x;
+        vertices->y = owner->y + offset.y;
+        vertices->z = owner->z + offset.z;
         vertices->flag = 0;
     }
     return result;
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_1513FAB4 */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_169510/func_1513FAB4.s")
 void func_1513FFF4(void *arg0, u8 arg1, u8 arg2) {
     typedef struct {
         s16 ob[3];
@@ -2029,7 +2028,7 @@ void func_151B863C(void *, s16);
 void * func_1519C56C(void *, s16);
 void * func_151BE4B8(void *, s16);
 void * func_150D2D6C(void *, s16);
-void * func_151A6350(void *, s32);
+void * func_151A6350(void *, s16);
 void func_150F7F58(s32, s16);
 void * func_150FDBA0(void *, s16);
 void func_150F337C(s32, s16);

@@ -7,11 +7,6 @@
 /*
  * Reviewed source unit: src/game/game_C2350.c
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_render_effect_lifecycles.md
- *
- * TODO: Implement these source-unit functions:
- * - func_1509629C
- *
- * Unmatched members use generated GLOBAL_ASM placeholders below.
  */
 
 void func_150A7A48(void *, void *, void *);
@@ -426,115 +421,127 @@ s32 func_15095D34(Gfx *arg0, GameC2350Owner *arg1, s32 arg2, s32 arg3, s32 arg4)
     }
     return (s32)arg0;
 }
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_1509629C CURRENT (10060) */
-s32 func_1509629C(s32 arg0, GameC2350Input *arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, s32 arg6, s32 arg7, s32 arg8, s32 arg9, s32 arg10, s32 arg11) {
+/*
+ * Draws a width x height image as nx * ny texture-sized tiles, one scissored
+ * texture rectangle per tile. flags: 1 = tiles carry a one-texel border,
+ * 2 = mirror s, 4 = mirror t.
+ */
+Gfx *func_1509629C(Gfx *gdl, GameC2350Input *arg1, f32 scaleX, f32 scaleY, f32 x, f32 y, s32 width, s32 height,
+                   s32 flags, s32 arg9, s32 arg10, s32 arg11) {
     s32 curW;
-    s32 flag;
-    s32 w;
+    s32 curH;
+    s32 tileW;
     s32 lastH;
-    s32 h;
+    s32 tileH;
+    f32 cx;
     s32 i;
     s32 j;
-    Gfx *gdl;
     s32 s;
     s32 t;
     s32 tBase;
-    s32 texW;
-    s32 texH;
+    s32 xl;
+    s32 yl;
     s32 dsdx;
     s32 dtdy;
-    s32 cols;
-    s32 rows;
-    s32 yi;
+    s32 nx;
+    s32 ny;
+    s32 xw;
+    s32 yw;
     s32 sBase;
-    f32 x;
-    f32 y;
-    f32 stepY;
-    f32 xEnd;
-    f32 yEnd;
-    f32 yNext;
-    GameC2350Input input;
+    f32 y2;
+    f32 hgt;
+    f32 cy;
+    f32 x2;
+    s32 border;
+    s32 sOff;
+    f32 wid;
+    GameC2350Input tex;
 
-    gdl = (Gfx *)arg0;
-    texW = arg1->field_6;
-    texH = arg1->field_8;
-    flag = arg8 & 1;
-    w = texW;
-    h = texH;
-    if (flag) {
-        w -= 2;
-        h -= 2;
+    curW = arg1->field_6;
+    curH = arg1->field_8;
+    border = flags & 1;
+    if (border) {
+        curW -= 2;
+        curH -= 2;
     }
-    if (arg8 & 2) {
-        sBase = (texW + 0xFF) << 5;
-        dsdx = (s32)(-4194304.0f / arg2) & 0xFFFF;
+    tileW = curW;
+    tileH = curH;
+    if (flags & 2) {
+        dsdx = (s32)(-4194304.0f / scaleX) & 0xFFFF;
+        sBase = (arg1->field_6 + 0xFF) << 5;
     } else {
+        dsdx = 4194304.0f / scaleX;
         sBase = 0x2000;
-        dsdx = 4194304.0f / arg2;
     }
-    if (arg8 & 4) {
-        tBase = (texH + 0xFF) << 5;
-        dtdy = (s32)(-4194304.0f / arg3) & 0xFFFF;
+    if (flags & 4) {
+        dtdy = (s32)(-4194304.0f / scaleY) & 0xFFFF;
+        tBase = (arg1->field_8 + 0xFF) << 5;
     } else {
+        dtdy = 4194304.0f / scaleY;
         tBase = 0x2000;
-        dtdy = 4194304.0f / arg3;
     }
-    cols = (arg6 + w - 1) / w;
-    rows = (arg7 + h - 1) / h;
-    arg4 -= (arg6 * arg2) / 8192;
-    arg5 -= (arg7 * arg3) / 8192;
-    input.data = arg1->data + arg11 * ((arg6 + w - 1) / w) * ((arg7 + h - 1) / h);
-    x = arg4;
-    input.field_6 = texW;
-    input.field_A = arg1->field_A;
-    input.field_4 = 1;
-    input.field_B = arg1->field_B;
-    lastH = arg7 - (((arg7 + h - 1) / h) - 1) * h;
-    curW = w;
-    for (i = 0; i < cols; i++) {
-        stepY = (lastH * arg3) / 4096;
-        input.field_8 = lastH;
-        y = arg5;
-        if (cols == i + 1) {
-            curW = arg6 - (cols - 1) * w;
-            input.field_6 = curW;
-            if (flag) {
-                input.field_6 += 2;
+    nx = (width + curW - 1) / curW;
+    ny = (height + curH - 1) / curH;
+    tex.data = arg1->data;
+    tex.data += arg11 * nx * ny;
+    x -= (width * scaleX) / 8192;
+    y -= (height * scaleY) / 8192;
+    tex.field_6 = arg1->field_6;
+    tex.field_A = arg1->field_A;
+    tex.field_B = arg1->field_B;
+    tex.field_4 = 1;
+    lastH = height - (ny - 1) * curH;
+    cx = x;
+    for (i = 0; i < nx; i++) {
+        if (i == nx - 1) {
+            curW = width - (nx - 1) * tileW;
+            tex.field_6 = curW;
+            if (border) {
+                tex.field_6 += 2;
             }
         }
+        // RULE-EXCEPTION: same-role reuse, curH is the tile height, then the height of the column's first row; the reference frame is 0x158, a separate row local makes it 0x160 (score 10085)
+        curH = lastH;
+        hgt = (curH * scaleY) / 4096;
+        tex.field_8 = curH;
+        cy = y;
+        wid = (curW * scaleX) / 4096;
+        x2 = cx + wid;
+        xl = (s32)cx;
+        xw = (s32)x2 - xl;
         s = sBase;
-        xEnd = (curW * arg2) / 4096 + x;
-        if (flag) {
-            s += (s32)(32.0f - (x - (s32)x) * 32 * (4096 / arg2));
+        if (border) {
+            sOff = 32.0f - (cx - (s32)cx) * 32 * (4096 / scaleX);
+            s += sOff;
         }
         s += arg9;
-        if (flag) {
-            input.field_8 += 2;
+        // RULE-EXCEPTION: goto, the skip adds a uopt block, so dsdx gets $t5 (0x15096340 mfc1) and the nx quotient $a1 (0x150963DC mflo); the plain if scores 592; the ROM's own test is 0x150965D8 beqz $t2
+        if (!border) {
+            goto drawRows;
         }
-        for (j = 0; j < rows; j++) {
-            yEnd = y + stepY;
-            yNext = yEnd;
+        tex.field_8 += 2;
+    drawRows:
+        for (j = 0; j < ny; j++) {
+            y2 = cy + hgt;
             t = tBase;
-            if (flag) {
-                t += (s32)(32.0f - (y - (s32)y) * 32 * (4096 / arg3));
+            if (border) {
+                t += (s32)(32.0f - (cy - (s32)cy) * 32 * (4096 / scaleY));
             }
-            yi = y;
-            gdl = (Gfx *)func_15094F70((s32)gdl, &input, 0, NULL, 0, 0, 0, 2, 3);
-            input.data++;
-            gSPScisTextureRectangle(gdl++, (s32)x * 4, yi * 4, (((s32)xEnd - (s32)x) + (s32)x + arg10) * 4,
-                                    (((s32)yEnd - yi) + yi) * 4, 0, s, t, dsdx, dtdy);
+            yl = (s32)cy;
+            gdl = (Gfx *)func_15094F70((s32)gdl, &tex, 0, NULL, 0, 0, 0, 2, 3);
+            tex.data++;
+            yw = (s32)y2 - yl;
+            gSPScisTextureRectangle(gdl++, xl << 2, yl << 2, (xl + xw + arg10) << 2, (yl + yw) << 2, 0, s, t, dsdx, dtdy);
             if (j == 0) {
-                input.field_8 = texH;
-                stepY = (h * arg3) / 4096;
+                tex.field_8 = arg1->field_8;
+                hgt = (tileH * scaleY) / 4096;
             }
-            y = yNext;
+            cy = y2;
         }
-        x = xEnd;
+        cx = x2;
     }
-    return (s32)gdl;
+    return gdl;
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_1509629C */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_C2350/func_1509629C.s")
 extern Gfx D_80087408[];
 
 GameC2350Command *func_15096934(GameC2350Command *arg0) {
