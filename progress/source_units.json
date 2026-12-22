@@ -17543,15 +17543,15 @@
         "func_151E82B8",
         "func_151E83E8"
       ],
-      "integration": "mixed",
+      "integration": "c",
       "regions": {
         "us": {
           "end": "0x1E84B0",
           "start": "0x1DDC20",
-          "state": "candidate"
+          "state": "complete"
         }
       },
-      "source": "src/game/game_20B0D0.c"
+      "source": "src/done/game/game_20B0D0.c"
     },
     {
       "boundary_evidence": {
