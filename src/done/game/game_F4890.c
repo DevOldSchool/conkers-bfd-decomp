@@ -1,5 +1,6 @@
 #include "types.h"
 #include "game_functions.h"
+#include "globals.h"
 
 /*
  * Reviewed source unit: src/game/game_F4890.c
@@ -20,7 +21,6 @@ typedef struct GameF4890LightOwner {
 } GameF4890LightOwner;
 
 void func_10010F30(s32, s32, s32, s32, s32);
-extern s32 D_800BE9E4;
 
 s32 func_150C73E0(GameF4890LightState *arg0, GameF4890LightOwner *arg1) {
     f32 brightness;

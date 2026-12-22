@@ -1,6 +1,7 @@
 #include "types.h"
 #include "game_functions.h"
 #include "game_vec.h"
+#include "globals.h"
 
 /*
  * Reviewed source unit: src/game/game_11A680.c
@@ -207,7 +208,6 @@ f32 func_150ED298(Game11A680Position *arg0, f32 arg1, f32 arg2, f32 arg3, f32 ar
     }
     return result;
 }
-extern u8 D_800BE616;
 extern u16 **D_800BE728;
 extern Game11A680Position D_800CC2D0[];
 
@@ -282,14 +282,9 @@ f32 fabsf(f32);
 #pragma intrinsic(fabsf)
 extern Game11A680Pad D_800BE748[];
 extern u16 D_800BE710[];
-extern s8 D_800E0BCE[];
 extern Game11A680Camera *D_800DBFF0;
-extern s8 D_8008FD8C;
 extern u8 D_800C3E78;
-extern s32 D_800BE9E4;
 extern f32 D_800BE9A4;
-extern s32 D_800CC268;
-extern s32 D_800CC288;
 
 void func_150ED748(Game11A680Position *arg0) {
     s32 other;

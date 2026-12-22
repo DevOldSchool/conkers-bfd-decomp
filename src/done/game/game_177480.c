@@ -1,5 +1,6 @@
 #include "types.h"
 #include "game_functions.h"
+#include "globals.h"
 
 /*
  * Reviewed source unit: src/game/game_177480.c
@@ -58,7 +59,6 @@ void *func_15149FD0(Game177480Owner *arg0, s16 arg1) {
     return result;
 }
 f32 func_150ADA68();                                /* extern */
-extern s32 D_800BE9E4;
 
 typedef struct Game177480Interpolation {
     f32 high0, low0, target0;

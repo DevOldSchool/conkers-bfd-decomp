@@ -1,4 +1,5 @@
 #include "types.h"
+#include "globals.h"
 
 /*
  * Reviewed source unit: src/game/game_C98F0.c
@@ -12,12 +13,8 @@ void func_1501D348(s32, s32, s32, s32, s32);
 void func_15022190(s16, s16, s16, f32);
 void func_150221E8(s16, s16, s16, f32);
 void func_1509C8FC(s32, s32);
-extern s32 D_800BE9F0;
 extern u8 D_800C35C2;
 extern u8 D_800C35C3;
-extern u8 D_800C3C99;
-extern u8 D_800C3C9C;
-extern s32 D_800D3840;
 extern u8 D_800C35EA;
 
 s32 func_1509C440(s32 arg0, s32 arg1, s32 *arg2) {
@@ -108,12 +105,8 @@ s32 func_1509C440(s32 arg0, s32 arg1, s32 *arg2) {
     }
     // RULE-EXCEPTION: fall-off, cases 2/5/6/default reach 0x1509C7B4 with $v0 unset; a final return 0 adds move $v0,$zero and scores 1435
 }
-extern u8 D_800C35C4;
 extern u8 D_800C35E8;
 extern u8 D_800C35EA;
-extern u8 D_800C3C98;
-
-extern u8 D_800C3672;
 
 s32 func_1509C7C8(s32 arg0, s32 arg1, s32 arg2) {
     switch (arg1) {

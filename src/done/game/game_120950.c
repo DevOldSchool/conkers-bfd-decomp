@@ -1,5 +1,6 @@
 #include "types.h"
 #include "game_functions.h"
+#include "globals.h"
 
 /*
  * Reviewed source unit: src/game/game_120950.c
@@ -95,24 +96,15 @@ void func_1505E650(void *, s32, f32, f32, f32, f32, s32);
 void func_15073FA0(void);
 f32 fabsf(f32);
 #pragma intrinsic (fabsf)
-extern s32 D_80082FA0;
 extern u16 D_800BE710;
 extern void **D_800BE728;
-extern s32 D_800BE9F0;
 extern u8 D_800C3E78;
 extern u8 D_800CBDD3;
-extern u8 D_800CC26D;
-extern s32 D_800CC280;
 extern Game120950Input *D_800CC284;
-extern s32 D_800CC288;
 extern Game120950Actor D_800CC2D0[];
 extern Game120950Actor D_800CC5FC[];
 extern void *D_800D154C;
-extern f32 D_800D1550;
-extern s32 D_800D1580;
 extern f32 D_800DDDC8[];                             /* unknown layout; byte-addressed storage */
-extern u8 D_800DDE3C[];                             /* unknown layout; byte-addressed storage */
-extern u8 D_800E0B94;
 
 void func_150F34F4(Game120950Actor *arg0) {
     u16 angle;

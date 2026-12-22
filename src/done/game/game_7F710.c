@@ -1,4 +1,5 @@
 #include "types.h"
+#include "globals.h"
 
 /*
  * Reviewed source unit: src/game/game_7F710.c
@@ -121,7 +122,6 @@ void func_15052464(u8 *arg0) {
         func_15060F28(arg0, 1);
     }
 }
-extern f32 D_800D1550;
 
 void func_15052490(void *arg0, u16 arg1, f32 arg2, f32 arg3) {
     u16 temp_v0;

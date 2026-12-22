@@ -1,6 +1,7 @@
 #include "types.h"
 #include "game_functions.h"
 #include "game_render_view.h"
+#include "globals.h"
 
 /*
  * Reviewed source unit: src/game/game_159940.c
@@ -17,9 +18,7 @@ typedef struct Game159940Object {
 
 typedef struct Game159940Resource Game159940Resource;
 
-extern s32 D_800BE9E4;
 extern Game159940Resource *D_800DC280[];
-extern u32 D_800DC290[];
 
 typedef struct Game159940Target {
     u8 unk_0[0x120];
@@ -137,7 +136,6 @@ void func_1512D368(s32);
 void func_151F00E0(void *, void *, void *);
 void func_151F0140(void *, f32, f32, f32, f32 *, f32 *, f32 *);
 extern u8 D_800BE9C0;
-extern u8 *D_800DC2A0[];
 extern LookAt D_800D9B90[];
 extern Game159940Pose D_800DC2C0[];
 extern Game159940Resource D_800DCDE0[];
@@ -359,7 +357,6 @@ f32 func_150AD780(f32);
 f32 func_150AD78C(f32);
 void func_151F00E0(void *, void *, void *);
 extern u8 D_800BE9C0;
-extern u8 *D_800DC2A0[];
 
 void func_1512D070(Game159940Motion *arg0) {
     u32 fixedMatrix[16];

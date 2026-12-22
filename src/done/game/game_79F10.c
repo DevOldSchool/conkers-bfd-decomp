@@ -1,5 +1,6 @@
 #include "types.h"
 #include "game_functions.h"
+#include "globals.h"
 
 /*
  * Reviewed source unit: src/game/game_79F10.c
@@ -296,16 +297,9 @@ typedef struct Game79F10Spawn {
     u8 pad14[0x20];
 } Game79F10Spawn;
 
-extern u16 D_8009917C[];
-extern u8 D_800BE616;
-extern u8 D_800BE9A0;
 extern u8 D_800C3E78;
-extern s32 D_800CC250;
-extern u8 D_800CC27C;
-extern s32 D_800D1580;
 extern u16 D_800BE710[];
 extern f32 D_800DDDC8[];
-extern u8 D_800DDE3C[];
 extern Game79F10Actor *D_800D154C;
 extern Game79F10Spawn *D_800D3098;
 void func_1506045C(void *, s32, s32, f32, s32);
@@ -369,39 +363,10 @@ void func_1507FEA0(void *);
 void func_150D5A6C(void *, u8, s32);
 void func_15121490(void *, u16 *);
 s32 func_151279A0(void *, u16 *);
-extern s32 D_80082FA0;
 extern f32 D_800BE9A4;
-extern u8 D_800BE9B4;
-extern s32 D_800BE9E4;
-extern s32 D_800BE9F0;
 extern u8 D_800BEA0C;
-extern u8 D_800BEAC0;
-extern u8 D_800C3638;
-extern f32 D_800CBD90;
-extern f32 D_800CBD94;
-extern f32 D_800CBD98;
 extern s8 D_800CBDD3;
 extern s8 D_800CBDD4;
-extern f32 D_800CBDF4;
-extern f32 D_800CBDF8;
-extern f32 D_800CBDFC;
-extern s16 D_800CC264;
-extern s32 D_800CC268;
-extern u8 D_800CC26C;
-extern f32 D_800CC270;
-extern f32 D_800CC274;
-extern f32 D_800CC278;
-extern u16 D_800CC27E;
-extern s32 D_800CC280;
-extern s32 D_800CC288;
-extern s32 D_800CC28C;
-extern s32 D_800CC290;
-extern u8 D_800CC2B1;
-extern s16 D_800CC2B2;
-extern f32 D_800CC2B4;
-extern s32 D_800CC2BC;
-extern f32 D_800D1550;
-extern u8 D_800E0B94;
 typedef struct Game79F10Input {
     u16 buttons;
     s8 stickX;
@@ -1979,16 +1944,8 @@ u16 func_1505A630(f32, f32, s32);
 void func_1505E650(void *, s32, f32, f32, f32, f32, s32);
 void func_1506E8D8(void);
 void func_15087EF0(s32, u8 *);
-extern f32 D_800990C0[];
-extern f32 D_800990E0[];
-extern u8 D_800BE616;
-extern u8 D_800BE9A0;
-extern f32 D_800BE9A8;
 extern u8 D_800C3E78;
 extern u8 D_800CBFA8[][0x32C];
-extern s32 D_800CC250;
-extern u8 D_800CC27C;
-extern s32 D_800D1580;
 
 void func_15051558(Game79F10Actor *arg0, f32 arg1, f32 arg2, u16 arg3) {
     f32 x;
@@ -2238,9 +2195,6 @@ void func_15051558(Game79F10Actor *arg0, f32 arg1, f32 arg2, u16 arg3) {
 f32 func_150484A0(f32, f32);
 f32 func_150AD780(f32);                             /* extern */
 f32 func_150AD78C(f32);                             /* extern */
-extern f32 D_80099330;
-extern f32 D_80099334;
-extern f32 D_80099338;
 
 f32 func_1505210C(void *arg0, f32 arg1, f32 arg2, f32 *arg3, f32 arg4) {
     f32 sp34;

@@ -1,5 +1,6 @@
 #include "types.h"
 #include "game_functions.h"
+#include "globals.h"
 
 /*
  * Reviewed source unit: src/game/game_176A00.c
@@ -181,7 +182,6 @@ typedef struct Game176A00Motion {
 } Game176A00Motion;
 
 f32 func_150ADA68(void);
-extern s32 D_800BE9E4;
 
 s32 func_15149838(u8 *arg0) {
     Game176A00Motion *motion;

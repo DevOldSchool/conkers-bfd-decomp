@@ -1,5 +1,6 @@
 #include "types.h"
 #include "game_functions.h"
+#include "globals.h"
 
 /*
  * Reviewed source unit: src/game/game_1A0E60.c
@@ -32,7 +33,6 @@ extern u8 *D_800B0E34;
 /* Palette of RGB byte triples; D_800BE524[] gives each object's first triple. */
 extern u8 (*D_800BE510)[3];
 extern Game1A0E60Color ***D_800BE520;
-extern u16 *D_800BE524;
 extern u8 D_800BE9C0;
 extern Game1A0E60Object *D_800DBEF4;
 

@@ -4,6 +4,7 @@
 #define F3DEX_GBI_2
 #endif
 #include <PR/mbi.h>
+#include "globals.h"
 
 /*
  * Reviewed source unit: src/game/game_1FEA80.c
@@ -54,7 +55,6 @@ typedef struct {
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
 f32 func_15144528(f32, f32, f32);
-extern s32 D_800BE9E4;
 
 typedef struct {
     u8 pad00[0x10];
@@ -301,7 +301,6 @@ s32 func_15142E24(s32, s32, s32, s32, s32, s32, s32, u8, s32, u8 *, s32);
 Gfx *func_15142B7C(Gfx *, s32, s32);
 Gfx *func_1513F4E4(Gfx *, u8, u8 *);
 Gfx *func_15142FBC(Gfx *, s32, s32, u8 *);
-extern u8 D_80091430[];
 extern s32 D_800A4AC8[][2];
 extern s32 D_800D2C9C;
 

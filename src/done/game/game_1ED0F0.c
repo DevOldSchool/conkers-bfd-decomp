@@ -1,18 +1,11 @@
 #include "types.h"
 #include "game_functions.h"
+#include "globals.h"
 
 /*
  * Reviewed source unit: src/game/game_1ED0F0.c
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_callback_state_groups.md
  */
-
-extern s32 D_80082FA0;
-extern s8 D_8008FD8C;
-extern f32 D_800AA97C;
-extern f32 D_800AA980;
-extern f32 D_800AA984;
-extern f32 D_800AA988;
-extern f32 D_800AA98C;
 
 void func_151BFC40(void *arg0, f32 *arg1) {
     s32 firstShift;
@@ -168,7 +161,6 @@ typedef struct {
 void func_1514FCE8(s16 *, u8, s32);
 void func_1504715C(Game1C0098Hit *, void *);
 s32 func_15046C80(Vec3f *, u16, f32, Game1C0098Hit *);
-extern f32 D_800AA990, D_800AA994, D_800AA998;
 
 void func_151C0098(Vec3f *arg0, void *arg1, s32 arg2, u8 arg3, s32 arg4) {
     Game1C0098Config config;
@@ -459,11 +451,6 @@ void func_15145EA4(f32 **, f32 **, s32, s32);
 void *func_15102B38(void *, u8, Vec3f *, Vec3f *, f32 *, s16, u8, f32, s32, u8, s32, s16, u8, s32);
 void func_15103254(s32, s32, f32, Vec3f *, s32, u8, s32);
 void func_151C1860(void *arg0, u8 arg1, s32 arg2);
-extern u8 D_800BE616;
-extern s32 D_800BE9F0;
-extern Vec3f D_800AA930;
-extern Vec3f D_800AA93C;
-extern Vec3f D_800AA948;
 
 void func_151C0698(Game1ED0F0Object *arg0, Game1ED0F0Object *arg1, Game1ED0F0Query *arg2,
                    u8 arg3, u8 arg4, s32 arg5) {
@@ -842,8 +829,6 @@ void func_151C1654(void *arg0, s32 arg1, s32 arg2, u8 arg3, s32 arg4) {
 
 
 void func_15143134(f32 *, f32 *, s32); /* extern */
-extern u8 D_800AA954[];
-extern Vec3f D_800AA958[];
 
 void func_151C1798(Game1ED0F0Object *arg0, f32 *arg1) {
     s32 index;

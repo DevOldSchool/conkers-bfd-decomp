@@ -1,5 +1,6 @@
 #include "types.h"
 #include "game_functions.h"
+#include "globals.h"
 
 /*
  * Reviewed source unit: src/game/game_E8C10.c
@@ -927,9 +928,6 @@ void func_150BD070(u8 owner, s32 list) {
 f32 func_150ADA68(void);
 void func_15143134(f32 *, f32 *, s32);
 void func_1514C470(f32, f32, f32, f32, f32, f32, f32, s32, s32, f32, s32, u8);
-extern f32 D_8009FF40[12];
-extern f32 D_8009FF70[12];
-extern f32 D_8009FFA0[12];
 
 void func_150BD740(u8 *arg0, u8 arg1, s32 arg2) {
     f32 pointsA[12];
@@ -972,7 +970,6 @@ void func_150BD740(u8 *arg0, u8 arg1, s32 arg2) {
     }
 }
 f32 func_150ADA68(void);
-extern f32 D_8009FFD0, D_8009FFD4, D_8009FFD8, D_8009FFDC, D_8009FFE0, D_8009FFE4;
 
 typedef struct GameE8C10Emission {
     s32 zero, enabled, flags, kind, field10, field14, field18;

@@ -1,5 +1,6 @@
 #include "types.h"
 #include "game_functions.h"
+#include "globals.h"
 
 /*
  * Reviewed source unit: src/game/game_125A50.c
@@ -280,7 +281,6 @@ typedef struct Game125A50Smoke {
 } Game125A50Smoke;
 
 extern Game125A50Actor D_800CC2D0[];
-extern s32 D_800BE9E4;
 extern f32 D_800BE9A4;
 extern Vec3f D_800A5480;
 s32 func_10010F88(s32, u16, s32, s32, s32, s32, s32, s32, s32, s32);

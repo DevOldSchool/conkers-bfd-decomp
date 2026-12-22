@@ -1,16 +1,12 @@
 #include "types.h"
 #include "game_functions.h"
 #include "game_view.h"
+#include "globals.h"
 
 /*
  * Reviewed source unit: src/game/game_CB3D0.c
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_descriptor_callback_families.md
  */
-
-extern f32 D_800D2FC0[];
-extern f32 D_800D2FD8[];
-extern u8 D_800D2FEC[];
-extern s32 D_800D3840;
 
 typedef struct GameCB3D0Record {
     s32 pad0;
@@ -64,8 +60,6 @@ void *func_15083E90(u8);
 void func_15060F28(u8 *, s32);
 void func_150495B0(f32 *, f32, f32 *, f32, f32, f32);
 void func_15049688(f32 *, f32, f32 *, f32, f32, f32);
-extern s32 D_800D2450;
-extern u16 D_8008FDBC;
 
 s32 func_1509DFC4(s32 arg0, u32 arg1, GameCB3D0Query *arg2) {
     s32 id;
@@ -197,8 +191,6 @@ s8 func_150882B0(s32);
 s32 func_150882E4(s32, s32);
 s32 func_150887F8(void);
 s16 func_1508B194(s32);
-extern s8 D_800E0BD0;
-extern s8 D_800E0BE0[];
 
 s32 func_1509E3DC(s32 arg0, u32 arg1, GameCB3D0Query *arg2) {
     switch (arg1) {

@@ -1,5 +1,6 @@
 #include "types.h"
 #include "game_functions.h"
+#include "globals.h"
 
 /*
  * Reviewed source unit: src/game/game_14D110.c
@@ -148,7 +149,6 @@ typedef struct {
 void func_15048758(f32 *);
 void func_151216F8(void *);
 void func_151C9BA0(u8 *, s32);
-extern u8 D_800D1940;
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
 
@@ -269,8 +269,6 @@ void func_1512E140(void *);
 void func_151C9ED4(void *);
 f32 func_15047C00(f32);
 f32 func_15047D60(f32);
-extern u8 D_800BE616;
-extern s32 D_800BE9E4;
 f32 fabsf(f32);
 #pragma intrinsic(fabsf)
 
@@ -643,7 +641,6 @@ void func_15121490(Game14D110Actor *arg0, u16 *arg1) {
         }
     }
 }
-extern s32 D_800BE9F0;
 
 void func_151216F8(void *arg0) {
     s32 temp_v0;

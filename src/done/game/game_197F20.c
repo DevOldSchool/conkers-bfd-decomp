@@ -3,6 +3,7 @@
 #include <PR/mbi.h>
 #include "game_functions.h"
 #include "game_render_view.h"
+#include "globals.h"
 
 /*
  * Reviewed source unit: src/game/game_197F20.c
@@ -71,11 +72,8 @@ typedef struct Game197F20Camera {
 
 extern struct108 *D_800DBFF0;
 extern u8 D_800C35EA;
-extern u8 D_800CC4B3[];
-extern u8 D_800BE9A0;
 extern f32 D_800BE9A4;
 extern u16 D_800BE710;
-extern u8 D_800D1994;
 void func_150428D4(void *, s32 *, s32 *, s32 *);
 s32 func_151F2CDC(void);
 u8 *func_1516C878(void *arg0, s32 arg1, s16 arg2);
@@ -312,19 +310,9 @@ s32 func_15095A48(s32, void *, f32, f32);
 Gfx *func_1516C934(Gfx *, Game197F20Camera *, u8, u8, u8, u8);
 f32 func_15047C00(f32);
 f32 func_15047D60(f32);
-extern u16 D_8009055C[];
-extern u16 D_8009056C[];
-extern u16 D_8009057C[];
-extern u16 D_8009058C[];
-extern u16 D_8009059C[];
 extern s32 D_800A4AC8[][2];
 extern u8 D_800BE9C0;
 extern u8 *D_800BE9C8[];
-extern s32 D_800BEBA4;
-extern u8 D_800D2DA8;
-extern u8 D_800D2DA9;
-extern u8 D_800D2DAA;
-extern u8 D_800E0BDC;
 
 Gfx *func_1516B6BC(Gfx *arg0, Game197F20Camera *arg1, s16 arg2) {
     Game197F20Sprite sprite;
@@ -640,8 +628,6 @@ typedef struct Game197F20Heading {
 } Game197F20Heading;
 
 extern Game197F20Heading D_800CC310[];
-extern u16 D_8009055C[];
-extern u16 D_8009057C[];
 void func_1501A764(s16, f32, f32, f32, f32 *, f32 *, f32 *);
 void func_1516D0CC(Game197F20Camera *, f32 *, f32 *, f32 *);
 f32 func_15047C00(f32);
@@ -706,8 +692,6 @@ void func_1516CC58(Game197F20Camera *arg0) {
     arg0->screenX = (s32)(func_15047C00(arg0->angle + 3.1415927f) * (arg0->width * 0.5f) * 1.15f + arg0->x - offsetX);
     arg0->screenY = func_15047D60(arg0->angle + 3.1415927f) * (arg0->height * 0.5f) * 1.04f + arg0->y - offsetY;
 }
-extern u16 D_80090562;
-extern u16 D_80090582;
 
 void func_1516D0CC(Game197F20Camera *arg0, f32 *arg1, f32 *arg2, f32 *arg3) {
     f32 top;

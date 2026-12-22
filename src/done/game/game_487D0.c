@@ -1,5 +1,6 @@
 #include "types.h"
 #include "game_view.h"
+#include "globals.h"
 
 /*
  * Reviewed source unit: src/game/game_487D0.c
@@ -12,9 +13,6 @@ f32 func_15048A70(f32, f32);
 f32 fabsf(f32);
 #pragma intrinsic(fabsf)
 
-extern f32 D_800BE6C0[4];
-extern f32 D_800BE6D0[4];
-extern u8 D_800BEAC0;
 extern s32 D_800DBFF4;
 extern u8 D_800DCD30[4][3];
 

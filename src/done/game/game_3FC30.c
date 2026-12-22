@@ -1,4 +1,5 @@
 #include "types.h"
+#include "globals.h"
 
 /*
  * Reviewed source unit: src/game/game_3FC30.c
@@ -6,7 +7,6 @@
  */
 
 extern u8 *D_800DD410[2];
-extern u8 D_800DD418;
 
 void func_15012780(void) {
     s32 i;

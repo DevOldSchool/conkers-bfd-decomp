@@ -1,5 +1,6 @@
 #include "types.h"
 #include "game_functions.h"
+#include "globals.h"
 
 /*
  * Reviewed source unit: src/game/game_FE340.c
@@ -11,11 +12,6 @@ void func_15145A50(u8 *);
 void func_10010154(s32, void *, s32, s32, s32);
 void func_1507CD64(void *, s32);
 void func_151951E0(u8 *);
-extern s32 D_80088890;
-extern s32 D_80088894;
-extern s32 D_80088898;
-extern s32 D_8008889C;
-extern s32 D_800BE9E4;
 extern u8 D_800CC2D0[];
 extern u8 *D_800DBEF4;
 extern u32 *D_800DBF94;

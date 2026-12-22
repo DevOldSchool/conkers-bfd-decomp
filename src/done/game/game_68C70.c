@@ -1,5 +1,6 @@
 #include "types.h"
 #include "game_functions.h"
+#include "globals.h"
 
 /*
  * Reviewed source unit: src/game/game_68C70.c
@@ -93,9 +94,6 @@ typedef struct Game68C70Status {
     u8 field_2FB;
 } Game68C70Status;
 
-extern u16 D_8009877C[90];
-extern u16 D_80098830[3];
-
 void func_1503B840(Game68C70Status *arg0) {
     s32 i;
 
@@ -114,7 +112,6 @@ void func_1503B840(Game68C70Status *arg0) {
         }
     }
 }
-extern u8 D_800CC5CB;
 
 s32 func_1503B95C(s32 arg0, void *arg1) {
     s32 temp_v0;
@@ -136,21 +133,8 @@ f32 func_15048360(f32);
 f32 func_150484A0(f32, f32);
 f32 func_15048A70(f32, f32);
 void func_1503CB98(s32 arg0, s32 arg1, f32 arg2, Game68C70Leaf *arg3);
-extern f32 D_800986F0[4];
-extern f32 D_80098700[4];
-extern f32 D_80098710[4];
-extern f32 D_80098720[4];
-extern f32 D_80098730[4];
-extern f32 D_80098740[5];
-extern f32 D_80098754[5];
-extern f32 D_80098768[5];
-extern s32 D_800BE9E4;
 extern u8 D_800BEA0C;
-extern u8 D_800BEAC0;
 extern u8 D_800C35EA;
-extern u8 D_800C3C9D;
-extern u8 D_800C4000;
-extern f32 D_800C4008[3];
 extern s32 D_800DBFF4;
 extern Game68C70Actor D_800CC2D0[];
 f32 fabsf(f32);

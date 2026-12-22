@@ -2,6 +2,7 @@
 #include "game_functions.h"
 #include "game_path.h"
 #include "game_view.h"
+#include "globals.h"
 
 /*
  * Reviewed source unit: src/game/game_C4DC0.c
@@ -253,8 +254,6 @@ s32 func_15097910(s32 arg0, u8 arg1) {
 void func_15060F28(u8 *, s32);
 s32 func_15053430(u8 *);
 u8 *func_1505EEF4(s32);
-extern u8 D_800D2100;
-extern s32 D_800D3840;
 
 s32 func_150979CC(s32 arg0, void *arg1) {
     u8 *object;
@@ -322,22 +321,11 @@ void *func_1518BA90(void *, u8, s32);
 void func_1518BBF4(void *);
 void func_15193660(u8 *, u8, s32);
 void func_151D6BFC(u8 *, u8, s32);
-extern s32 D_80082FA0;
-extern s8 D_8008FD8C;
-extern s8 D_8008FD90;
-extern u16 D_8008FDBC;
-extern s32 D_800BE3E4;
-extern u8 D_800BE616;
 extern u16 D_800BE710[];
 extern u16 **D_800BE728;
 extern s8 D_800C3E78;
-extern s16 D_800C3FF4[];
 extern GameC4DC0Actor D_800CC2D0[];
 extern GameC4DC0Actor *D_800D154C;
-extern f32 D_800D1898[];
-extern u8 D_800D18C0;
-extern u8 D_800D2456;
-extern u8 D_800D2457;
 extern s32 D_800E9D00;
 
 s32 func_15097A8C(s32 arg0, s32 arg1, s32 *arg2) {
@@ -1255,15 +1243,9 @@ s32 func_150AC9C0(f32, f32, f32, f32, f32, f32, void *, s16 *, f32 *, f32 *, f32
 f32 func_15144BC8(f32);
 s8 func_151E564C(void);
 s32 func_151E565C(void);
-extern u8 D_80087298;
-extern u8 D_8008729C;
-extern u8 D_800D18A8;
-extern u8 D_800D18A9;
 extern u8 *D_800D2108;
 extern GameC4DC0Node *D_800D2350;
 extern s32 D_800D3098;
-extern s8 D_800E0AC0[];
-extern u8 D_800E0BB8[];
 
 s32 func_15099C14(s32 arg0, s32 arg1, s32 *arg2) {
     GameC4DC0Actor *obj;

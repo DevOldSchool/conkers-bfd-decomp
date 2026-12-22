@@ -1,4 +1,5 @@
 #include "types.h"
+#include "globals.h"
 
 /*
  * Reviewed source unit: src/game/game_6B280.c
@@ -18,7 +19,6 @@ typedef struct Game6B280Entry {
 } Game6B280Entry;
 
 extern Game6B280Entry *D_800C6650;
-extern u32 D_800C6654;
 
 void func_1503DDD0(s32 arg0) {
     if (arg0 >= 0 && (u32)arg0 < D_800C6654) {

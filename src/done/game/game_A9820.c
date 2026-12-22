@@ -1,4 +1,5 @@
 #include "types.h"
+#include "globals.h"
 
 /*
  * Reviewed source unit: src/game/game_A9820.c
@@ -55,7 +56,6 @@ typedef struct GameA9820Actor {
     u8 pad320[0xC];
 } GameA9820Actor;
 
-extern s8 D_8008FD8C;
 extern GameA9820Actor D_800CC2D0[];
 
 void func_1507C3E0(GameA9820Actor *, s16 *, s16 *, s16 *);
@@ -79,7 +79,6 @@ void func_1507C370(void) {
         } while (index < D_8008FD8C);
     }
 }
-extern u8 D_800BE616;
 
 void func_15048758(f32 *);
 void func_150492CC(f32, f32, f32);

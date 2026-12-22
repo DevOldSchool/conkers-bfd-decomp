@@ -1,4 +1,5 @@
 #include "types.h"
+#include "globals.h"
 
 /*
  * Reviewed source unit: src/game/game_30E90.c
@@ -149,12 +150,6 @@ typedef struct Game30E90ModelEntry {
     s32 present;
 } Game30E90ModelEntry;
 
-extern u8 D_800DBF88;
-extern u16 D_800BE2A0;
-extern u16 D_800BE2A2;
-extern u16 D_800BE2A4;
-extern u8 D_800DBF00;
-extern s32 D_800DBEF0;
 extern s32 D_800DBEF4;
 extern s32 D_800DBEF8;
 extern s32 D_800DBEFC;
@@ -434,9 +429,6 @@ void func_150039E0(s32 arg0, s32 arg1) {
     }
 }
 extern s32 D_800DBEF4;
-extern u8 D_800DBF88;
-extern s32 D_800DBF8C;
-extern s32 D_800DBF90;
 
 void func_15004574(void) {
     void *temp_v1;
@@ -462,12 +454,8 @@ void func_1510F800(s32);
 void func_151150B0(s32);
 void func_15116058(void *);
 void func_15116110(void *);
-extern u8 **D_80089250[];
-extern f32 D_800959D0, D_800959D4;
 extern u8 D_800BE9C0;
 extern u16 D_800D37E0;
-extern u8 D_800DBF08[], D_800DBF48[];
-extern s32 D_800DBEF0;
 
 void func_150045C4(s32 arg0) {
     s32 index;
@@ -563,7 +551,6 @@ void func_150049A4(s8 *arg0, s32 arg1, s32 arg2) {
         }
     }
 }
-extern s32 D_800DBEF0;
 extern s32 D_800DBEF8;
 extern s32 D_800DBEFC;
 
@@ -586,9 +573,6 @@ void func_15004A4C(void) {
         } while (objectIndex < D_800DBEF0);
     }
 }
-extern u16 D_800BE2A0;
-extern u16 D_800BE2A2;
-extern u16 D_800BE2A4;
 
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
@@ -656,8 +640,6 @@ void func_15004AAC(void *arg0, s32 arg1) {
         D_800BE2A4 += 1;
     }
 }
-extern s32 D_800DBEF0;
-extern u8 D_800DBF00;
 
 /* Semantic role: placed_object_choose_id.
  * Exhaustion returns 255 in ascending mode or the starting ID in descending

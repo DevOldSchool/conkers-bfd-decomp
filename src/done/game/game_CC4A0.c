@@ -1,5 +1,6 @@
 #include "types.h"
 #include "game_functions.h"
+#include "globals.h"
 
 /*
  * Reviewed source unit: src/game/game_CC4A0.c
@@ -14,7 +15,6 @@ void func_1509F47C(s32, s32, s32, s32, s32, s32);
 void func_1509F5F4(s32, u32, s32, s32, s32, s32);
 s32 func_1509F6E8(s32, s32, s32, s32, s32);
 void func_15103C14(s32, s32, u32, s32, s32);
-extern s32 D_800D3840;
 
 s32 func_1509EFF0(s32 arg0, s32 *arg1) {
     s32 result;

@@ -5,6 +5,7 @@
 #define F3DEX_GBI_2
 #endif
 #include <PR/mbi.h>
+#include "globals.h"
 
 /*
  * Reviewed source unit: src/game/game_100810.c
@@ -16,8 +17,6 @@ void func_150D4C2C(void *arg0);
 void *func_1503195C(void *, s32, s32);
 s32 func_150D4AE0(f32 *arg0, f32 *arg1, void *arg2, s32 arg3);
 s32 func_150D5124(u8 *, s32, u32 *, s32, s32 *, s32, u16 *);
-extern s8 D_8008FD8C;
-extern s32 D_800A09C0[];
 
 typedef struct Game100810Link {
     u8 *id;
@@ -320,12 +319,8 @@ typedef struct Game100810Trail {
     Game100810Link *link;
 } Game100810Trail;
 
-extern s32 D_800BE9E4;
 extern s8 **D_800BE728;
 extern Game100810Actor D_800CC2D0[];
-extern f32 D_800A0A04;
-extern f32 D_800A0A08;
-extern f32 D_800A0A0C;
 extern Vec3f D_800A5480;
 void func_150D4D58(Vec3f *arg0, Vec3f *arg1, f32 arg2, u8 arg3, s32 arg4);
 
@@ -468,7 +463,6 @@ s32 func_150D3A68(Game100810Trail *arg0) {
     link->field14 += (link->field18 - link->field14) * D_800A0A0C;
     return 1;
 }
-extern f32 D_800A0A10;
 extern u8 D_800C35EA;
 
 s32 func_150D3FD4(Game100810Trail *arg0) {
@@ -582,7 +576,6 @@ Gfx *func_15142C10(Gfx *, s32, s32, s32, s32, u8 *);
 Gfx *func_15142B7C(Gfx *, s32, s32);
 Gfx *func_1513F4E4(Gfx *, u8, u8 *);
 Gfx *func_15142FBC(Gfx *, s32, s32, u8 *);
-extern u8 D_80091100[];
 extern s32 D_800A4AC8[][2];
 extern s32 D_800D2C9C;
 
@@ -780,8 +773,6 @@ void func_150D49C0(u8 *arg0, Game100810Msg *arg1, u8 arg2) {
     }
 }
 s32 func_1514654C(void *, s32, s32, void **, void **, s32);
-extern u8 D_800A09D0;
-extern u8 D_800A09DC;
 
 s32 func_150D4AE0(f32 *arg0, f32 *arg1, void *arg2, s32 arg3) {
     void *sp30[2];
@@ -831,7 +822,6 @@ void func_150D4C2C(void *arg0) {
         func_1516972C(*(void **)((u8 *)temp_s0 + 0x10));
     }
 }
-extern f32 D_800A0A14;
 
 s32 func_150D4CC4(void *arg0) {
     f32 temp_fv0;

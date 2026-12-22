@@ -1,14 +1,11 @@
 #include "types.h"
 #include "game_path.h"
+#include "globals.h"
 
 /*
  * Reviewed source unit: src/game/game_7FC10.c
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_internal_call_callback_clusters.md
  */
-
-extern f32 D_80099348;
-extern f32 D_8009934C;
-extern s16 D_800CC264;
 
 void func_15052760(void *arg0, s16 arg1) {
     f32 temp_fv1;
@@ -119,16 +116,7 @@ void func_15059140(u8 *);
 u16 func_1505A630(f32, f32, s32);
 void func_150D7790(u8 *, s32);
 
-extern s8 D_8008FD90;
-extern f32 D_80099350;
-extern f32 D_80099354;
-extern f32 D_80099358;
-extern f32 D_8009935C;
-extern f32 D_80099360;
-extern f32 D_80099364;
-extern u8 D_800BE616;
 extern f32 D_800BE9A4;
-extern s32 D_800BE9E4;
 extern u8 D_800C3E78;
 extern Game7FC10Actor D_800CC2D0[];
 

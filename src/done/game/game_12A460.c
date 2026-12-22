@@ -1,5 +1,6 @@
 #include "types.h"
 #include "game_functions.h"
+#include "globals.h"
 
 /*
  * Reviewed source unit: src/game/game_12A460.c
@@ -87,13 +88,8 @@ void *func_10022EC0(void *, const void *, u32);
 void *func_1513D2F0(s32, s32, u8, u8, u8, u8, u8, s32, s32, s32, u8, s32);
 void *func_1513D594(s32, s32, u8, u8, u8, u8, s16, f32, f32, s32, s32, s32, s32, u8, s32, u8, s32);
 s32 func_1516284C(u8 *, s32 *, s32, s32, s32, u8, u8, s32, u8, u8, s32);
-extern u8 D_800A1EEC;
 extern u8 D_800A4AA0;
 extern Vec3f D_800A5480;
-extern f32 D_800A1F30;
-extern f32 D_800A1F34;
-extern f32 D_800A1F38;
-extern f32 D_800A1F3C;
 
 void func_150FCFD4(Game12A460Actor *arg0, u8 arg1, s32 arg2) {
     Game71820Hit hit;
@@ -232,17 +228,6 @@ void func_150E83AC(void *, s16, u8, s32);
 void func_15107B78(void *, s16, s16, u8, s32);
 f32 func_15144B68(f32);
 void func_151D5334(void *, f32, f32, f32, u8, u8, s32);
-extern f32 D_800A1F40;
-extern f32 D_800A1F44;
-extern f32 D_800A1F48;
-extern f32 D_800A1F4C;
-extern f32 D_800A1F50;
-extern f32 D_800A1F54;
-extern f32 D_800A1F58;
-extern f32 D_800A1F5C;
-extern f32 D_800A1F60;
-extern f32 D_800A1F64;
-extern f32 D_800A1F68;
 extern f32 D_800BE9A4;
 
 s32 func_150FD514(u8 *arg0) {

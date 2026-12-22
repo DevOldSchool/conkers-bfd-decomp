@@ -4,6 +4,7 @@
 #define F3DEX_GBI_2
 #endif
 #include <PR/mbi.h>
+#include "globals.h"
 
 /*
  * Reviewed source unit: src/game/game_1FA770.c
@@ -102,9 +103,6 @@ void func_151CD3CC(Game1FA770DispatchOwner *arg0, s32 *arg1, u8 arg2) {
 }
 
 void *func_15147A80(void *, void *, s32, s32, s32, s32, s32, s32, s32, u8, s32);
-extern f32 D_800AAFB4;
-extern f32 D_800AAFB8;
-extern f32 D_800AAFBC;
 
 typedef struct Game1CD4C0Spawn {
     Vec3f position;
@@ -422,7 +420,6 @@ Gfx *func_1513F4E4(Gfx *, u8, u8 *);
 Gfx *func_15142B7C(Gfx *, s32, s32);
 Gfx *func_15142FBC(Gfx *, s32, s32, u8 *);
 extern Game1FA770TextureInfo D_80090B60[];
-extern s32 D_800AAEE0[];
 extern s32 D_800A4AC8[][2];
 extern s32 D_800D2C9C;
 extern f32 D_800DD1D8[], D_800DD1E8[];

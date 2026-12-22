@@ -2,6 +2,7 @@
 #include "game_functions.h"
 #include "game_view.h"
 #include "game_vec.h"
+#include "globals.h"
 
 /*
  * Reviewed source unit: src/game/game_80B80.c
@@ -171,21 +172,7 @@ f32 sqrtf(f32);
 extern u8 D_800CC2D0;
 #define GAME80B80_OBJECTS (*(Game80B80Object (*)[25])&D_800CC2D0)
 extern Game80B80Track *D_800872A0;
-extern u16 D_8008FDBC;
-extern s32 D_800BE9E4;
-extern f32 D_800D239C;
-extern f32 D_800D23A0;
-extern f32 D_800D23A4;
-extern s8 D_800E0C20;
-extern u8 D_800E0B94;
-extern f32 D_800CC254;
-extern f32 D_800CC258;
-extern f32 D_800CC25C;
-extern s32 D_800CC260;
-extern s32 D_800CC268;
-extern s32 D_800D1580;
 extern u8 D_800C3E78;
-extern u8 D_800BE616;
 void func_150538CC(Game80B80Object *arg0) {
     s8 done;
     u16 elapsed;
@@ -563,7 +550,6 @@ void func_150548D8(s32 arg0) {
 
 }
 s32 func_10010344(s32, void *, u32, s16, s32);
-extern s8 D_8008FD8C;
 extern u8 D_800CC2D0;
 
 void func_150548E4(u8 *arg0) {
@@ -737,8 +723,7 @@ void func_1505A184(u16, f32, f32, f32 *, f32 *, f32 *);
 u16 func_1505A630(f32, f32, s32);
 void func_1508B20C(f32, f32, f32, f32);
 s32 func_10010154(s32, void *, s32, s32, s32);
-extern u8 D_800BE616, D_800C3E78;
-extern s32 D_800CC268, D_800BE9E4;
+extern u8 D_800C3E78;
 
 typedef struct Game80B80Actor {
     u8 unk_0[4];
@@ -871,7 +856,6 @@ s32 func_15081574(s32, f32, f32, void **, s32, s32);
 void func_1512D748(void *, s32, s32);
 void func_1514AD9C(Vec3f *, s32, s32);
 void func_151DCDE0(void *, u8, s32);
-extern s32 D_800D1580;
 
 void func_1505528C(Game80B80Actor *arg0) {
     f32 x;
@@ -1028,8 +1012,6 @@ void func_1505528C(Game80B80Actor *arg0) {
     }
 }
 
-extern u16 D_8009919C[];
-
 void func_15055A2C(s32 arg0, f32 arg1, f32 arg2, f32 arg3, s32 arg4) {
     s32 snd;
     s32 vol;
@@ -1053,8 +1035,6 @@ void func_15055B0C(u8 *arg0, s32 arg1) {
     *(s16 *)((u8 *)arg0 + 0x21C) = (s16) arg1;
 }
 /* Call context: func_15060F28: unique active project prototype */
-extern u8 D_800BE9A0;
-extern s32 D_800BE9E4;
 
 void func_15055B64(u8 *arg0) {
     u16 temp_v0;
@@ -1107,7 +1087,6 @@ void func_15055C88(u8 *arg0) {
 }
 void func_1506D538(void);
 extern u8 D_800CC2D0;
-extern u16 D_800D18A0;
 
 void func_15055D48(u8 *arg0) {
     f32 scale;

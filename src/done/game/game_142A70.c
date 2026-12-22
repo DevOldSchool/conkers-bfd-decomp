@@ -1,5 +1,6 @@
 #include "types.h"
 #include <PR/mbi.h>
+#include "globals.h"
 
 /*
  * Reviewed source unit: src/game/game_142A70.c
@@ -236,7 +237,6 @@ void func_15115EDC(void *arg0, void *arg1) {
         *(f32 *)((u8 *)arg0 + 0x80) = temp_fv1 + temp_fa1;
     }
 }
-extern s32 D_800BE9E4;
 
 typedef struct PackedClampValue {
     /* 0x00 */ f32 value;

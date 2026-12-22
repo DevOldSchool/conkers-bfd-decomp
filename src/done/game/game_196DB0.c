@@ -4,6 +4,7 @@
 #define F3DEX_GBI_2
 #endif
 #include <PR/mbi.h>
+#include "globals.h"
 
 /*
  * Reviewed source unit: src/game/game_196DB0.c
@@ -31,7 +32,6 @@ void *func_15169968(void *arg0) {
     return func_15169900(arg0, 0xFF);
 }
 extern void (*D_8008CA20[])(void);
-extern s32 D_800BE9E4;
 
 void func_15169988(void *arg0) {
     s32 temp_v1;

@@ -1,6 +1,7 @@
 #include "types.h"
 #include "game_functions.h"
 #include "game_view.h"
+#include "globals.h"
 
 /*
  * Reviewed source unit: src/game/game_1A5440.c
@@ -76,7 +77,6 @@ typedef struct Game1A5440Actor {
 } Game1A5440Actor;
 
 void func_10023A10(void *, void *, s32);
-extern s32 D_8008CA64;
 
 void func_15177F90(u8 count, s32 resource, u8 arg2, s32 x, s32 y, s32 z, s32 arg6, s32 arg7, s32 arg8,
                    s32 arg9, s32 arg10) {

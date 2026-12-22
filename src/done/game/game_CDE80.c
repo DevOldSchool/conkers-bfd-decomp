@@ -1,5 +1,6 @@
 #include "types.h"
 #include "game_functions.h"
+#include "globals.h"
 
 /*
  * Reviewed source unit: src/game/game_CDE80.c
@@ -58,10 +59,8 @@ typedef struct {
 extern u32 D_800D3094;
 extern s32 D_800D3098;
 extern s32 D_800DBFF0;
-extern s32 D_80082FA0;
 extern u8 D_800CC2D0;
 extern u8 D_800C35EA;
-extern u8 D_800DDF5C[];
 s32 func_1000E46C(s32, s32, s32, s32);
 void func_1000FC18(s32, s16, s16, s16, s32);
 void func_150A23E4(void *);
@@ -152,8 +151,6 @@ void func_150A09D0(s32 arg0) {
 
 f32 func_150AD780(f32);                             /* extern */
 f32 func_150AD78C(f32);                             /* extern */
-extern f32 D_8009F5A0;
-extern f32 D_8009F5A4;
 
 void func_150A0D14(void *arg0) {
     f32 temp_fs0;
@@ -285,17 +282,7 @@ typedef struct GameCDE80Rider {
 
 extern GameCDE80Box *D_800D309C;
 extern u16 D_800D30D0[16];
-extern u64 D_800D30B8[];
-extern u64 D_800D30A0[];
 extern u8 **D_800D3270;
-extern s32 D_800D3274;
-extern s32 D_800D3278;
-extern u8 D_800DF0E0;
-extern u8 D_800DF0E1;
-extern s8 D_80041FD8;
-extern u8 D_800E0B94;
-extern s32 D_800BE9F0;
-extern u8 D_800D30F0[];
 u64 func_10026800(u64, u64);
 u64 func_100268A4(u64, u64);
 void func_1000D96C(s32, s32, s32);
@@ -779,8 +766,6 @@ void func_151C8674(void *, s32);
 void func_1515F270(void *, void *);
 void func_151CE51C(void *, void *);
 extern GameA25D4Color D_800D9EB8[];
-extern u8 D_800D3090;
-extern s32 D_800BE9E4;
 
 void func_150A25D4(GameA25D4Event *event, struct127 *actor, s32 slot, s64 prevBits) {
     GameA25D4Color *color;
@@ -864,7 +849,6 @@ void func_150A278C(void *arg0) {
     }
 }
 u64 func_100268A4(u64, u64);
-extern u8 D_800D30F0[];
 
 void func_150A2864(u32 arg0, s32 arg1) {
     s32 i;

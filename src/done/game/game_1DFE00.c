@@ -6,6 +6,7 @@
 #include <PR/mbi.h>
 #include "game_view.h"
 #include "game_vec.h"
+#include "globals.h"
 
 /*
  * Reviewed source unit: src/game/game_1DFE00.c
@@ -57,7 +58,6 @@ Gfx *func_15142CF0(Gfx *, s32, s32, s32, s32, s32, s32, u8 *);
 Gfx *func_1513F4E4(Gfx *, u8, u8 *);
 Gfx *func_15142B7C(Gfx *, s32, s32);
 Gfx *func_15142FBC(Gfx *, s32, s32, u8 *);
-extern u8 D_80090DE8[];
 extern s32 D_800A4AC8[][2];
 extern s32 D_800D2C9C;
 

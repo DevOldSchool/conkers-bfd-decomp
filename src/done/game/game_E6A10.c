@@ -1,14 +1,12 @@
 #include "types.h"
 #include "game_functions.h"
+#include "globals.h"
 
 /*
  * Reviewed source unit: src/game/game_E6A10.c
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_dense_pointer_families_continued.md
  */
 
-extern f32 D_8009FDD4;
-extern f32 D_8009FDD8;
-extern f32 D_8009FDDC;
 extern f32 D_800BE9A4;
 
 s32 func_150B9560(void *arg0) {
@@ -150,13 +148,6 @@ void func_15151A38(GameE6A10Burst *, u8, s32);
 extern GameE6A10Target *D_80088720;
 extern Vec3f D_80088724;
 extern GameE6A10Target *D_80088730;
-extern s32 D_80088740;
-extern f32 D_8009FDE0;
-extern f32 D_8009FDEC;
-extern f32 D_8009FDF0;
-extern f32 D_8009FDF4;
-extern f32 D_8009FDF8;
-extern f32 D_8009FDFC;
 extern u8 D_800A4AA0[];
 
 s32 func_150B963C(GameE6A10Splash *arg0) {

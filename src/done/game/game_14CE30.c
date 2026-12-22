@@ -1,11 +1,10 @@
 #include "types.h"
+#include "globals.h"
 
 /*
  * Reviewed source unit: src/game/game_14CE30.c
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_record_transform_state_groups.md
  */
-
-extern s32 D_800DBFC0;
 
 void func_1511F980(void) {
     D_800DBFC0 = 0;

@@ -1,5 +1,6 @@
 #include "types.h"
 #include "game_functions.h"
+#include "globals.h"
 
 /*
  * Reviewed source unit: src/game/game_142560.c
@@ -9,7 +10,6 @@
 void func_151150B0(s32 arg0) {
 
 }
-extern s32 D_800BE9E4;
 
 typedef struct Game142560Rotation {
     f32 angleX;

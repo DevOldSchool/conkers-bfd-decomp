@@ -1,6 +1,7 @@
 #include "types.h"
 #include <PR/os_cont.h>
 #include "game_functions.h"
+#include "globals.h"
 
 /*
  * Reviewed source unit: src/game/game_CCD00.c
@@ -25,26 +26,11 @@ void func_100226F0(void *, s32);
 s32 func_10024770(void);
 void *func_1509B5AC(s32, s32);
 void func_150AE280(void);
-extern s32 D_80082FA0;
-extern u8 D_80087410[];
-extern s32 D_800BE9F4;
 extern u8 D_800CC2D0;
-extern s32 D_800D2120;
-extern s32 D_800D2124;
 extern u8 D_800D2E43;
-extern u8 D_800D2E44;
-extern s32 D_800D2E48;
-extern u8 D_800D2E60[];
-extern u8 D_800D2E69;
-extern s32 D_800D2F58;
-extern s32 D_800D3000;
-extern s32 D_800D3004;
 extern u8 D_800DDE38;
 extern u8 *D_800D2E4C;
-extern s32 D_800D3840;
 extern s32 D_800E9D00;
-extern s8 D_800BE3DF;
-extern u8 D_800BE3E0;
 
 s32 func_1509F850(s32 arg0, s32 arg1, s32 *arg2) {
     GameCCD00Node *node3;
@@ -210,22 +196,8 @@ GameCCD00Node *func_1509B704(s16);
 s32 func_151E5F64(s32);
 f32 func_150ADA68(void);
 extern u8 *D_800D2E4C;
-extern s32 D_800BE9F0;
-extern s32 D_800BE9F8;
-extern s8 D_8008FD8C;
-extern s8 D_80087270[];
-extern u16 D_800D18A0;
-extern s8 D_800BE3DF;
-extern u8 D_800BE3E0;
-extern s8 D_8008FD90;
-extern s8 D_800E0BB1;
-extern u16 D_8008FDBC;
-extern u16 D_800BE930[];
 extern OSContPad D_800BE918[];
-extern u8 D_800E0B94;
 extern s32 D_800E9D00;
-extern s32 D_800D3840;
-extern u8 D_800D2E40;
 
 s32 func_1509FE0C(s32 arg0, s32 arg1, s32 *arg2) {
     switch (arg1) {

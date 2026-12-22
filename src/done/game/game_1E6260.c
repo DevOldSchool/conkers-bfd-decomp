@@ -1,4 +1,5 @@
 #include "types.h"
+#include "globals.h"
 
 /*
  * Reviewed source unit: src/game/game_1E6260.c
@@ -25,7 +26,6 @@ typedef struct Game1E6260Vec3 {
 } Game1E6260Vec3;
 
 extern Game1E6260Vec3 D_800AA4E0[];
-extern f32 D_800AA528[];
 
 typedef struct Game1E6260Particle {
     f32 field00, field04, field08, field0C;

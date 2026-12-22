@@ -1,5 +1,6 @@
 #include "types.h"
 #include "game_functions.h"
+#include "globals.h"
 
 /*
  * Reviewed source unit: src/game/game_143870.c
@@ -7,7 +8,6 @@
  */
 
 f32 func_15047C00(f32);
-extern s32 D_800BE9E4;
 
 void func_151163C0(u8 *actor) {
     f32 heightScale;

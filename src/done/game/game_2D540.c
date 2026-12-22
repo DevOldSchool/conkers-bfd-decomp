@@ -1,4 +1,5 @@
 #include "types.h"
+#include "globals.h"
 
 /*
  * Reviewed source unit: src/game/game_2D540.c
@@ -36,12 +37,6 @@ void func_1000E40C(s32, s32);
 s32 func_1000E46C(s32, s32, s32, s32);
 s32 func_1000B548(s32 *);
 void func_10017944(s32, s32);
-extern u8 D_80041F00;
-extern s32 D_80041F04;
-extern s32 D_80041F08;
-extern s32 D_80041F0C;
-extern u8 D_800BE9B4;
-extern s32 D_800BE9F8;
 extern u8 *D_800D2E4C;
 
 void func_150000B0(void) {
@@ -210,16 +205,9 @@ void func_150000B0(void) {
 }
 void func_15000940(s32);
 void *func_1515D480(s32);
-extern s32 D_80082FA0;
 extern void *D_800B0DF0;
-extern f32 D_800D3670, D_800D9B1C, D_800D9B20;
-extern f32 D_800D9AC0[], D_800D9AF8[];
 extern u8 D_800D9B68[4][3], D_800D9B78[4][3];
-extern u8 D_800D9B84[], D_800D9B88[];
 extern u8 D_800D9BD0[];
-extern s32 D_800D9E10[];
-extern u8 D_800D9E20;
-extern u8 D_800D9AF0, D_800D9B18, D_800D9B8B, D_800D9B8C;
 
 void func_150006E0(s32 arg0) {
     s32 i;

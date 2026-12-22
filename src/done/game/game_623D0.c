@@ -4,13 +4,12 @@
 #endif
 #include <PR/mbi.h>
 #include "game_functions.h"
+#include "globals.h"
 
 /*
  * Reviewed source unit: src/game/game_623D0.c
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_record_glyph_emitter_groups.md
  */
-
-extern u8 D_800C3F00;
 
 void func_15034F20(void) {
     D_800C3F00 = 0;
@@ -127,7 +126,6 @@ void func_15034F30(u8 *arg0, u8 *arg1, s32 arg2, f32 (*arg3)[4][4], f32 (*arg4)[
         *(void **)(arg0 + 0x1D4) = saved;
     }
 }
-extern u8 D_800C3F08[];
 
 void *func_150356C8(void) {
     u8 count;
@@ -239,9 +237,7 @@ s32 func_150AD9A0(s32, s32, s32);
 s32 func_10003C40(s32, s32, s32, s32);
 extern u8 D_800BE9C0;
 extern u8 D_800C35EA;
-extern u16 D_800C3E7A, D_800C3E7C;
 extern f32 (*D_800C3E88)[4][4];
-extern s32 D_800C3E8C;
 extern void *D_800C3EE0;
 extern u8 D_800CC2D0[];
 extern u8 *D_800DBFF0;
@@ -381,7 +377,6 @@ void func_15035808(s32 mode, s32 index, f32 x, f32 y, f32 z, f32 pitch, f32 yaw,
 #undef GAME623D0_ACTOR
 
 typedef struct Game35D6CCommand { u32 word0, word1; } Game35D6CCommand;
-extern u8 D_80082FC0[], D_80083140[];
 
 Gfx *func_15035D6C(Gfx *gdl, u8 *arg1, s32 r, s32 g, s32 b) {
     u8 *entry;

@@ -1,12 +1,10 @@
 #include "types.h"
+#include "globals.h"
 
 /*
  * Reviewed source unit: src/game/game_203340.c
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_type4b_framebuffer_groups.md
  */
-
-extern s32 D_800BE620;
-extern s32 D_800BE624;
 
 typedef struct Game203340Command { u32 first, second; } Game203340Command;
 
@@ -46,9 +44,6 @@ Game203340Command *func_151D5E90(Game203340Command *arg0, s32 arg1, s32 arg2, s3
     { Game203340Command *command = arg0++; command->first = 0xEF080C3F; command->second = 0x0F0A4000; }
     return arg0;
 }
-
-extern s32 D_800BE620;
-extern s32 D_800BE624;
 
 void func_151D61B0(void *arg0) {
     s32 height;
@@ -116,11 +111,6 @@ Game203340Command *func_151D6418(Game203340Command *arg0, s32 arg1, s32 arg2, s3
     return arg0;
 }
 void func_100043B4(void *, s32);
-extern u8 D_80038080;
-extern s32 D_800BE570;
-extern u8 D_800BE574;
-extern u8 D_800BE575;
-extern s32 D_800BE9F0;
 
 void func_151D66F0(s32 arg0, s32 arg1) {
     if ((D_800BE9F0 != 6) || (D_80038080 != 0)) {
@@ -145,7 +135,6 @@ Game203340Command *func_151D6418(Game203340Command *, s32, s32, s32);
 Game203340Command *func_151D5E90(Game203340Command *, s32, s32, s32);
 extern s32 D_8002AAE8[];
 extern u8 D_800BE9C0;
-extern u8 D_800BEAC0;
 
 
 Game203340Command *func_151D6778(Game203340Command *arg0) {

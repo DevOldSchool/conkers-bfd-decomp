@@ -1,6 +1,7 @@
 #include "types.h"
 #include "game_functions.h"
 #include "game_vec.h"
+#include "globals.h"
 
 /*
  * Reviewed source unit: src/game/game_1BDC20.c
@@ -188,11 +189,6 @@ void *func_1513D524(void *, u8, u8, u8, u8, u8, s32, u8, s32);
 void func_15143134(f32 *, f32 *, s32);
 void func_1504715C(void *, void *);
 extern Game1BDC20Emitter D_8008FA70[];
-extern f32 D_800A8014;
-extern u8 D_800AB310[];
-extern u8 D_800AB404[];
-extern s32 D_800BE9E4;
-extern f32 D_800BE9A8;
 extern f32 D_800BE9A4;
 extern Game1BDC20Delay D_800A9D40[];
 
@@ -368,7 +364,6 @@ void func_15190898(void *arg0) {
     }
 }
 /* Call context: func_151423D8: unique active project prototype */
-extern s32 D_800BE9E4;
 
 s32 func_15190F9C(u8 *arg0) {
     u8 angle;
@@ -390,7 +385,6 @@ f32 func_15047C00(f32);
 f32 func_15047D60(f32);
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
-extern f32 D_800A8018, D_800BE9A8;
 extern u8 D_800DD1D8[], D_800DD1E8[];
 
 void *func_1519108C(u8 *arg0, s16 arg1) {
@@ -482,7 +476,7 @@ s32 func_1514672C(f32 *);
 s32 func_15046C80(f32 *, u16, f32, void *);
 void func_151DBCBC(u8, f32, s16, s32, f32 *, u8, s32);
 void func_151D9B8C(u8, f32, u8, s32, f32 *, s16, u8, u8, u8, u8, s32);
-extern f32 D_800BE9A4, D_800A801C, D_800A8020;
+extern f32 D_800BE9A4;
 
 s32 func_15191520(Game1BDC20Particle *arg0) {
     f32 dx;
@@ -641,7 +635,6 @@ void func_15191A84(void *arg0, void *arg1, u8 arg2) {
     }
 }
 void func_15169260(s32 *, s32, void *, u8);
-extern s32 D_800A8010;
 
 void func_15191B8C(void *arg0, u8 arg1) {
     s32 sp1C;

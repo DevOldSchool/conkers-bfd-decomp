@@ -1,5 +1,6 @@
 #include "types.h"
 #include "game_functions.h"
+#include "globals.h"
 
 /*
  * Reviewed source unit: src/game/game_61D10.c
@@ -27,8 +28,6 @@ typedef struct Game61D10Actor {
     s8 unk_209;
 } Game61D10Actor;
 
-extern s16 D_800C3EF0;
-extern s32 D_800BE9E4;
 f32 fabsf(f32);
 #pragma intrinsic(fabsf)
 

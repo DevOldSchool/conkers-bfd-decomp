@@ -1,5 +1,6 @@
 #include "types.h"
 #include "game_render_view.h"
+#include "globals.h"
 
 /*
  * Reviewed source unit: src/game/game_1A11B0.c
@@ -22,8 +23,6 @@ typedef struct Game1A11B0Command {
 Game1A11B0Command *func_1501A490(Game1A11B0Command *, s16, s32, s32, s32, s32);
 Game1A11B0Command *func_1501A680(Game1A11B0Command *);
 extern s32 D_8002AAE8[];
-extern s16 D_80082FA6;
-extern s32 D_800BE620;
 extern u8 D_800BE9C0;
 extern s32 D_800BE9C4;
 
@@ -72,10 +71,6 @@ extern Game1A11B0DepthEncoding D_80089630[];
  * the argument list rests on the call at 0x15174424 alone.
  */
 extern Game1A11B0Callback D_8008A080[];
-extern s32 D_800DD300[];
-extern u16 D_800DD310[3][4];
-extern u16 D_800DD328[3][4];
-extern s32 D_800DD340;
 extern Game1A11B0Entry D_800DD348[];
 
 void func_1501A764(s16, f32, f32, f32, f32 *, f32 *, f32 *);

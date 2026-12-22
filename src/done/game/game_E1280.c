@@ -5,6 +5,7 @@
 #include <PR/mbi.h>
 #include "game_view.h"
 #include "game_functions.h"
+#include "globals.h"
 
 /*
  * Reviewed source unit: src/game/game_E1280.c
@@ -164,7 +165,6 @@ typedef struct GameE1280TimedObject {
 } GameE1280TimedObject;
 
 extern f32 D_800BE9A4;
-extern s32 D_800BE9E4;
 
 s32 func_150B40E8(GameE1280TimedObject *arg0) {
     GameE1280TimedState *state = arg0->state;
@@ -286,7 +286,6 @@ Gfx *func_15142C10(Gfx *, s32, s32, s32, s32, u8 *);
 Gfx *func_1513F4E4(Gfx *, u8, u8 *);
 Gfx *func_15142B7C(Gfx *, s32, s32);
 Gfx *func_15142FBC(Gfx *, s32, s32, u8 *);
-extern u8 D_80091238[];
 extern s32 D_800D2C9C;
 
 Gfx *func_150B4710(GameE1280TimedObject *arg0, Gfx *arg1, s16 arg2) {
@@ -498,7 +497,6 @@ void func_150B5060(void *arg0) {
     *(u8 *)((u8 *)temp_v0 + 0x1C) = (u8) (*(u8 *)((u8 *)temp_v0 + 0x1C) | 1);
 }
 f32 func_150ADA68(void);
-extern u8 D_8009FBF0[];
 
 typedef struct GameE1280TrailHeader {
     Vec3f position;

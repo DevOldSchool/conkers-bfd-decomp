@@ -1,5 +1,6 @@
 #include "types.h"
 #include "game_functions.h"
+#include "globals.h"
 
 /*
  * Reviewed source unit: src/game/game_144C70.c
@@ -7,7 +8,6 @@
  */
 
 void func_15104A80(void *);
-extern s32 D_800BE9F0;
 
 typedef struct Game144C70Object {
     u8 unk_00[0x10];
@@ -88,7 +88,6 @@ void func_151177C0(Game144C70Object *arg0) {
 f32 func_15047C00(f32);                             /* extern */
 f32 func_15047D60(f32);                             /* extern */
 s32 func_150AD9A0(s32, s32, s32);              /* extern */
-extern s32 D_800BE9E4;
 
 void func_151179BC(void *arg0) {
     s16 x;
@@ -243,7 +242,6 @@ void func_15117D3C(Game144C70MotionState *arg0, Game144C70EventState *arg1) {
 }
 f32 func_15047C00(f32);
 f32 func_15047D60(f32);
-extern s32 D_800BE9F0;
 
 void func_15117DA4(u8 *arg0, f32 arg1, f32 arg2, f32 arg3,
                    f32 *arg4) {
@@ -277,7 +275,6 @@ void func_15117DA4(u8 *arg0, f32 arg1, f32 arg2, f32 arg3,
 }
 void func_15060A30(s32, void *);
 void func_15114D24(void *, s32, s32, s16, s32, s32);
-extern s8 D_8008FD8C;
 extern Game144C70EventState D_800CC2D0[];
 
 void func_15117F3C(Game144C70MotionState *arg0) {
@@ -584,7 +581,6 @@ void func_1000E75C(s32);
 void func_15114D24(void *, s32, s32, s16, s32, s32);
 extern Game189ACSoundRow D_80089260[];
 extern Game189ACSoundRow D_80089262[];
-extern u8 D_800BE9B4;
 extern u8 D_800C35EA;
 extern s32 D_800DBEF4;
 f32 fabsf(f32);
@@ -718,7 +714,6 @@ f32 func_15048A70(f32, f32);
 void func_15173C60(s32, s32);
 void func_1518804C(s32, f32);
 void func_1511F990(void *, s32);
-extern u8 D_800BE9B4;
 f32 fabsf(f32);
 #pragma intrinsic(fabsf)
 

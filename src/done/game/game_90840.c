@@ -1,5 +1,6 @@
 #include "types.h"
 #include "game_functions.h"
+#include "globals.h"
 
 /*
  * Reviewed source unit: src/game/game_90840.c
@@ -318,7 +319,6 @@ typedef struct Game90840Requests {
     u8 pending;
 } Game90840Requests;
 
-extern u8 D_800CC2B0;
 extern u8 D_800C3E78;
 extern Game90840Actor *D_800D154C;
 void func_15063628(Game90840Actor *, f32);
@@ -426,7 +426,6 @@ void func_150636F0(void) {
         actor++;
     } while (index != 0x19);
 }
-extern s16 D_800CC2B2;
 
 s16 func_150639BC(Game90840Actor *arg0) {
     D_800CC2B2 = (arg0->field_7A - arg0->field_31C->field_12) - func_15063390(arg0);
@@ -439,9 +438,7 @@ s16 func_150639BC(Game90840Actor *arg0) {
     return D_800CC2B2;
 }
 
-extern s16 D_800CC264;
 extern Game90840Input *D_800CC284;
-extern f32 D_800CC2B4;
 
 s32 func_15063A38(Game90840Actor *arg0, s32 arg1, s32 arg2) {
     s16 temp_v1;
@@ -578,10 +575,6 @@ void *func_1506C460(f32, f32, f32, f32, s32, s32, f32, f32,
                        f32 *, s32, s32);
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
-extern f32 D_80099790;
-extern f32 D_80099794;
-extern f32 D_80099798;
-extern f32 D_8009979C;
 
 void func_15063FA0(Game90840Actor *arg0, s32 arg1) {
     f32 horizontal;
@@ -662,10 +655,6 @@ u16 func_150641D8(void *arg0, u16 arg1, u16 arg2, u16 arg3) {
     *(u8 *)(actor + 0x83) = 0xFF;
     return selected;
 }
-extern s32 D_800CC28C;
-extern s32 D_800D1580;
-extern u8 D_800BE616;
-extern s32 D_800BE9F0;
 extern s32 D_800E9D00;
 
 typedef struct Game90840Joint {
@@ -944,9 +933,6 @@ void func_15064A14(Game90840Actor *arg0) {
 s32 func_1504C078(void);
 s32 func_1504C0B8(void);
 void func_1506E5FC(void);
-extern u8 D_800B85A4[];
-extern u8 D_800BE616;
-extern s32 D_800D1580;
 
 s32 func_15064B94(u8 *arg0, f32 arg1, f32 arg2, s32 arg3, f32 arg4) {
     s32 anim;
@@ -1341,22 +1327,9 @@ void func_150FC438(void *, void *, u8, u8);
 s32 func_151F2CDC(void);
 void D_1000EC24(void);
 void D_1000EFB4(void);
-extern u16 D_800996A0[][4];
-extern u16 D_800996C0[];
-extern u16 D_800996C8[];
-extern u16 D_800996D0[];
 extern u16 D_800BE710[];
-extern u8 D_800BE9A0;
-extern u8 D_800BE9B4;
-extern s32 D_800BE9E4;
-extern u8 D_800C3A58;
-extern s32 D_800CC280;
-extern s32 D_800CC290;
 extern Game90840Inner *D_800CC5EC;
-extern u8 D_800D1940;
 extern s32 D_800D1958;
-extern u8 D_800D2E60[];
-extern u8 D_800D2E68;
 extern Game90840Marker *D_800D3098;
 s32 func_151037DC(s32, s32, s32, s32);
 f32 fabsf(f32);

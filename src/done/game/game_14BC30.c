@@ -1,5 +1,6 @@
 #include "types.h"
 #include "game_functions.h"
+#include "globals.h"
 
 /*
  * Reviewed source unit: src/game/game_14BC30.c
@@ -21,7 +22,6 @@ typedef struct Mover {
 } Mover;
 
 extern s16 D_80089260[][6];
-extern s32 D_800BE9E4;
 void func_15114D24(void *, s32, s32, s16, s32, s32);
 f32 func_15047D60(f32);
 

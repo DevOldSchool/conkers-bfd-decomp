@@ -1,4 +1,5 @@
 #include "types.h"
+#include "globals.h"
 
 /*
  * Reviewed source unit: src/game/game_DAC30.c
@@ -12,16 +13,5 @@
  */
 
 #pragma GLOBAL_ASM("asm/nonmatchings/game_DAC30/func_150AD780.s")
-extern f32 D_8009F714;
-extern f32 D_8009F718;
-extern f32 D_8009F71C;
-extern f32 D_8009F720;
-extern f32 D_8009F724;
-extern f32 D_8009F728;
-extern f32 D_8009F72C;
-extern f32 D_8009F730;
-extern f32 D_8009F734;
-extern f32 D_8009F738;
-extern f32 D_8009F73C;
 
 #pragma GLOBAL_ASM("asm/nonmatchings/game_DAC30/func_150AD78C.s")

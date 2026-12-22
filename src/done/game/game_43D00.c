@@ -1,6 +1,7 @@
 #include "types.h"
 #include "game_functions.h"
 #include "game_path.h"
+#include "globals.h"
 
 /*
  * Reviewed source unit: src/game/game_43D00.c
@@ -9,7 +10,6 @@
 
 /* Raw 1502B7F0 consumes count-selected word varargs and returns its size word. */
 s32 func_1502B7F0(s32 *, s32, ...);
-extern u8 D_800BE590;
 extern u16 D_800BE598[];
 extern s32 D_800BE5A8[];
 typedef struct Game43D00Slot {
@@ -34,7 +34,6 @@ typedef struct Game43D00Slot {
 } Game43D00Slot;
 
 extern Game43D00Slot *D_800D20FC;
-extern u8 D_800D2100;
 
 void func_15016850(void) {
     s32 i;
@@ -79,14 +78,9 @@ s32 func_150859AC(s16, s16);
 s32 func_15083DA0(void);
 void func_1508295C(s32, s32, s32);
 void func_15172CA8(s32);
-extern u8 D_1A33F0[], D_1A34E0[], D_1A37E0[];
-extern u8 D_800D2101;
-extern s8 D_8008FD8C;
-extern s8 D_8008FD90;
+extern u8 D_1A37E0[];
 extern s32 D_800D1548;
-extern s32 D_800BE9F0;
 extern u16 D_800D2340;
-extern u8 *D_800D210C;
 extern s16 *D_800D2110;
 extern struct127 D_800CC2D0[];
 
