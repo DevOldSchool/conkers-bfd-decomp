@@ -156,26 +156,24 @@ still scores `CURRENT (0)` there. `finish` therefore accepts a function that
 reads a static only through the linked proof, which links the unit's `.bss` at
 the reviewed address and compares the complete unit with the ROM.
 
-### Two reviewed shapes
-
-The design was tried on two byte-exact candidates, both built together and then
-restored; the manifest entries belong to the commit that lands each function.
+### Reviewed sections
 
 | Unit | `.bss` | Globals | Statics | Gap |
 | --- | --- | --- | --- | --- |
 | `game_45B80` | `0x800BE5E0`, `0x34` bytes | `D_800BE5E0` (`u8`) | `func_15019F20`: `history` (`f32[10]`) at `0x800BE5E8`, `accumulated` (`u32`) at `0x800BE610` | 7 bytes at `0x800BE5E1` |
-| `game_157840` | `0x800DC1F0`, `0x10` bytes | `D_800DC1F0`, `D_800DC1F4`, `D_800DC1F8` (`f32`) | `func_1512AD54`: one `f32` at `0x800DC1FC` | none |
+| `game_157840` | `0x800DC1F0`, `0x10` bytes | `D_800DC1F0`, `D_800DC1F4`, `D_800DC1F8` (`f32`) | `func_1512AD54`: `height_offset` (`f32`) at `0x800DC1FC` | none |
 
 `game_157840` needs the three globals defined in the unit as well: alone, the
 static sits at offset 0 and would link at `0x800DC1F0`. That object also scores
-`CURRENT (0)` in asm-differ, and the linked proof rejects it.
+`CURRENT (0)` in asm-differ, and the linked proof rejects it. The references
+behind each entry are [below](#entries-with-statics).
 
-With both units in place the integrated code image and the GAME data image kept
-their SHA-1. In the code link every allocated section kept its address and
-size, and the only new allocated ones were the two NOLOAD ones. This does not
-hold for the sections that carry constants: each function also brings a literal
-into its unit, so `.game_rodata_157840_24` grew by one word, and in the data
-link the preserved gap ranges beside both pools shrank to match.
+With both units in place the integrated code image and the GAME data image equal
+the ROM. In the code link every allocated section kept its address and size, and
+the only new allocated ones are the two NOLOAD ones. That does not hold for the
+sections that carry constants: each function also brings a literal into its
+unit, so `.game_rodata_157840_24` grew by one word, `.game_rodata_45b80` is new,
+and in the data link the preserved gap ranges around both pools were cut to match.
 
 ## Entries
 
@@ -185,12 +183,61 @@ by the next directly referenced label.
 | Global | Size | Type | Units | Extent evidence |
 | --- | ---: | --- | --- | --- |
 | `D_800BE3D8` | 4 | `s8[4]` | `game_33990` | `func_15007778` stores `-1` to four bytes; `D_800BE3DC` (`s16`) follows. |
+| `D_800BE5E0` | 1 | `u8` | `game_45B80` | `func_150186D0` and `func_15019F20` access it with `sb`/`lbu` only; see [below](#entries-with-statics). |
 | `D_800C3600` | 56 | `Game49D30Event` | `game_49D30` | `func_15020EC4` fills the record from offset 0 to the float at 0x34 and passes its address to `func_1512D560`; `D_800C3638` is the next referenced label. |
 | `D_800D2F60` | 80 | `s32[20]` | `game_C8950` | `func_1509BE40` and `func_1509BFB0` store a descriptor, a first argument and `count` further words; `D_800D2FB0` is the next referenced label. |
 | `D_800D3010` | 120 | `GameCD5A0Record[10]` | `game_CD5A0` | `func_150A00F0` clears ten 12-byte records up to `D_800D3088`; `func_150A019C` loops over the same ten. |
 | `D_800D9898` | 40 | `void *[10]` | `game_E4070` | `func_150B6C90` clears ten words and `func_150B6D78` walks them; both stop at `D_800D98C0`. The unit's other functions index slots 0 to 9. |
+| `D_800DC1F0`, `D_800DC1F4`, `D_800DC1F8` | 4 each | `f32` | `game_157840` | `func_1512AD54` passes the three addresses to `func_1501A764` as `f32 *` outputs (`0x1512AD84`, `0x1512ADEC`, `0x1512ADE4`) and reads each back with `lwc1`. |
 | `D_800E0BA0` | 16 | `Game20F9A0Actor *[4]` | `game_20F9A0` | `func_151E81EC` clears four words; `D_800E0BB0` is the next referenced label. |
 | `D_800E0BE0` | 23 | `s8[23]` | `game_20AE20`, `game_20F9A0` | Both copy loops move 23 bytes from `D_8008FE54` (limit `D_8008FE6B`); `func_151DD9E4` range-checks indices 0 to 22. The next referenced label is `D_800E0BFC`. |
+
+## Entries with statics
+
+Every address the US code forms with a `lui` and a 16-bit displacement (also
+through one `addiu`), and every word of the GAME data and of the three code
+images, was searched for the ranges below.
+
+`game_45B80`, `0x800BE5E0`-`0x800BE613`. Apart from the `u8` at the start only
+`func_15019F20` refers to any of these bytes, and no data word points there.
+
+| Object | Address | References |
+| --- | --- | --- |
+| `D_800BE5E0` | `0x800BE5E0` | `func_150186D0`: `0x150186F8` (`sb`); `func_15019F20`: `0x15019F6C`, `0x1501A048`, `0x1501A078`, `0x1501A08C`, `0x1501A094` (`sb`, `lbu`) |
+| gap | `0x800BE5E1`-`0x800BE5E7` | none |
+| `history`, static `f32[10]` | `0x800BE5E8`-`0x800BE60F` | `0x1501A120` (`swc1`, indexed by `D_800BE619`), `0x1501A174`, `0x1501A178` and the loop at `0x1501A194` (`lwc1`) |
+| `accumulated`, static `u32` | `0x800BE610` | `0x15019F80` (`lw`), `0x1501A024`, `0x1501A02C` (`sw`) |
+
+- `history` has ten elements: `0x1501A130` wraps the index `D_800BE619` at 10,
+  and the loop starts at element 2 and ends at `0x800BE610` (`0x1501A188`).
+  That limit is the address of `accumulated` but not a use of it.
+- `accumulated` is a function-local static: as an extern or a file-scope static
+  the closest C scores 2275. `history` is a static: an extern scores 425 and a
+  global defined in the unit scores 25. The ROM does not show whether it is
+  local to the function or to the file.
+- The section must start at `0x800BE5E0`: `history` is at an address of 8
+  modulo 16, and as1 aligns `.bss` to 16. `D_800BE5E0` defined in the unit
+  gives exactly the ROM's three offsets, 0, 8 and 0x30.
+- `D_800BE614` to `D_800BE61A` follow directly. Other units use them, and
+  defining them here does not reproduce their addresses, so they stay `extern`
+  and the section is trimmed to 0x34 bytes.
+
+`game_157840`, `0x800DC1F0`-`0x800DC1FF`. Only `func_1512AD54` refers to any
+of the 16 bytes, and no data word points there.
+
+| Object | Address | References |
+| --- | --- | --- |
+| `D_800DC1F0` | `0x800DC1F0` | `0x1512AD84` (`addiu`), `0x1512AE2C` (`lwc1`) |
+| `D_800DC1F4` | `0x800DC1F4` | `0x1512ADEC` (`addiu`), `0x1512AE94` (`lwc1`) |
+| `D_800DC1F8` | `0x800DC1F8` | `0x1512ADE4` (`addiu`), `0x1512AE18` (`lwc1`) |
+| `height_offset`, static `f32` | `0x800DC1FC` | `0x1512AF8C` (`addiu`, third argument of `func_1512B730`), `0x1512B0AC` (`lwc1`) |
+
+`func_1512B730` ignores its third argument, so no known code writes
+`height_offset`. It is a function-local static because every other form
+(`extern`, file-scope definition, file-scope static, block-scope `extern`)
+leaves six different float-register lines after `0x1512B0A8`. The three
+globals are defined in the unit because the static alone would be at `.bss`
+offset 0, that is at `0x800DC1F0`, and the ROM reads `0x800DC1FC`.
 
 ## Limits
 

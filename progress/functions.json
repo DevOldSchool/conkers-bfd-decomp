@@ -30073,17 +30073,16 @@
       "symbol": "func_15019E60"
     },
     {
-      "deferred": {
-        "candidate_preserved": true,
-        "current_score": 4090,
-        "reason": "Valid zero-input timing/history update with a real ten-float ring and SDK clock contract. Initial4090 ->4535 ->4105; two nonimproving targeted revisions exhausted, best4090 restored. Remaining integer lifetimes, global address formation and float-zero scheduling; no fake volatility, overlapping aliases or storage forcing.",
-        "recorded_revision": "working-tree"
-      },
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "current_differences": 0,
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 768,
-          "state": "raw_asm",
+          "state": "matched",
           "symbol": "func_15019F20",
           "vram": "0x15019F20"
         }
@@ -86575,16 +86574,16 @@
       "symbol": "func_1512ABF8"
     },
     {
-      "deferred": {
-        "candidate_preserved": true,
-        "reason": "Bytes match (probe CURRENT 0), but only with D_800DC1FC as a function-local static f32. An extern, file-scope static, file-scope definition and block-scope extern each leave 6 float-register lines in the tail. Only this function references 0x800DC1FC (address passed to func_1512B730, which ignores its third argument; read in the tail), so no known code writes it. game_defined_globals --verify accepts only reviewed global objects in a unit .bss and rejects function-local statics by design, so landing needs a maintainer decision to extend that check (placement 0x800DC1F0-0x800DC1FF, 16-byte aligned). Also needs the 1.2f literal at 0x800A3674 (game_157840 rodata extent 8). Caller contract fixed: func_1512B100 passes arg0 and still matches.",
-        "recorded_revision": "working-tree"
-      },
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "current_differences": 0,
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 940,
-          "state": "raw_asm",
+          "state": "matched",
           "symbol": "func_1512AD54",
           "vram": "0x1512AD54"
         }

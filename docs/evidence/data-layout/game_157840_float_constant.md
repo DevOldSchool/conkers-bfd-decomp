@@ -22,9 +22,7 @@ function is `CURRENT (0)`.
 
 `func_1512A390` writes its constants as literals; IDO emits one pool word per
 use site even where uopt then loads a value once, so the pool holds the
-`-10000.0f` word seven times. `0x800A3674` (`3F99999A`, 1.2f) between the two
-pools is read by the still-unmatched `func_1512AD54` through an extern, so the
-object rodata is split (`scripts/split_game_rodata.py`, `game_157840`).
+`-10000.0f` word seven times.
 
 | Address | Word | Literal | ROM load site |
 | --- | --- | --- | --- |
@@ -38,10 +36,26 @@ object rodata is split (`scripts/split_game_rodata.py`, `game_157840`).
 | `0x800A366C` | `C61C4000` | -10000.0f | `0x1512A920` |
 | `0x800A3670` | `3F59999A` | 0.85f | `0x1512AAA0` |
 
-The generated `game_157840.o` has rodata of 0x30 bytes: the nine pool words,
-`3d4ccccd`, then 8 zero alignment bytes, with no data relocations.
+## func_1512AD54 literal (round-45)
+
+| Address | Word | Literal | ROM load site |
+| --- | --- | --- | --- |
+| `0x800A3674` | `3F99999A` | 1.2f | `0x1512B018` (`lui` at `0x1512B004`) |
+
+`func_1512AD54` scales its rate and its limit by 1.2f; IDO emits one word for
+the two uses. No other function reads it. The function also owns a static:
+see [unit-defined globals](game_unit_defined_globals.md#entries-with-statics).
+
+## Placement
+
+The generated `game_157840.o` has rodata of 0x30 bytes: the nine words of
+`func_1512A390`, `3f99999a`, `3d4ccccd`, then 4 zero alignment bytes, with no
+data relocations. The eleven words are consecutive in the ROM from
+`0x800A3650`. The object is still split (`scripts/split_game_rodata.py`,
+`game_157840`), as it was while `func_1512AD54` was unmatched; the split also
+drops the alignment bytes, where the ROM has `3BA3D70A`.
 `config/game/us-rodata.ld` places `.rodata.157840_0` (0x24) at `0x800A3650`
-and `.rodata.157840_24` (0x4) at `0x800A3678`, each with a size assertion.
+and `.rodata.157840_24` (0x8) at `0x800A3674`, each with a size assertion.
 
 The words from `0x800A367C` (`3BA3D70A` 0.005f, `3DCCCCCD` 0.1f, ...) are read
 by later functions of this unit through extern symbols and are not owned by
