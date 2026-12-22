@@ -1,4 +1,4 @@
-# US game_13D350 angle float constants
+# US game_13D350 switch tables and float constants
 
 `func_15111858` loads three per-function constants. Its raw HI16/LO16 pairs in
 `asm/nonmatchings/game_13D350/func_15111858.s` address `0x800A2F24`, `0x800A2F28` and `0x800A2F2C`; no other
@@ -11,19 +11,28 @@ In round-35 `func_151108C4` matched as a `switch` on `D_800BE9F0` (cases 0..0x41
 (`lui`/`lw` of `jtbl_800A2E00_game` at `151108E8`/`151108F0`, text offsets 0xA48/0xA50) addresses `0x800A2E00`; the
 66 ROM words there are its case targets. Six constants follow, read only by this function through
 `D_800A2F08`..`D_800A2F1C`: `C4898000 C4CE4000 455A7000 458F1000 44984000 44ED8000` (-1100.0f, -1650.0f, 3495.0f,
-4578.0f, 1218.0f, 1900.0f); the C writes them as literals. The word at `0x800A2F20` (`469C4000`, 20000.0f) belongs to
-the unmatched `func_15110CFC` and separates the two pools.
+4578.0f, 1218.0f, 1900.0f); the C writes them as literals. The word at `0x800A2F20` belongs to
+`func_15110CFC`, which follows it in the text (see below).
 
 In round-45 `func_15111AF4` matched as a `switch` on the panel index (cases 0..5). Its raw dispatch (`lui`/`lw` of
 `jtbl_800A2F30_game` at `1511204C`/`15112054`, text offsets 0x21AC/0x21B4) addresses `0x800A2F30`; the six ROM words
 there are its case targets: `15112060 151120B4 151120F8 15112128 15112158 15112188`. Two zero alignment words follow at
 `0x800A2F48`, before `game_13F9D0`'s literals at `0x800A2F50`.
 
-The generated `game_13D350.o` has 0x150 bytes of `.rodata`: the 0x108-byte table, the 0x18-byte `func_151108C4`
-pool, the 0xC-byte `func_15111858` pool, the 0x18-byte `func_15111AF4` table and 12 zero alignment bytes.
-`scripts/split_game_rodata.py` splits it into `.rodata.13d350_0` (table, `0x800A2E00`), `.rodata.13d350_108`
-(`0x800A2F08`), `.rodata.13d350_120` (`0x800A2F24`) and `.rodata.13d350_12c` (table, `0x800A2F30`);
-`config/game/us-rodata.ld` places and asserts each payload and `config/data/us.json` records the owner. The last two
-ranges are contiguous in ROM; they stay separate because the split pairs one relocated range with one jump-table
-dispatch. No reference assembly, compiler flag or verifier change is involved; `./conker game-build` reports all four
-payloads matching US ROM data.
+Later in round-45 `func_15110CFC` matched with the constant `20000.0f`, the last argument of its call to the
+visibility test `func_150A6210`. The ROM word at `0x800A2F20` is `469C4000`, exactly that value, and no other function
+reads it. With it the object's payload has no gap:
+
+| Offset | Size | US address | Contents |
+| --- | --- | --- | --- |
+| 0x0 | 0x108 | 0x800A2E00 | switch table (`func_151108C4`) |
+| 0x108 | 0x18 | 0x800A2F08 | six constants (`func_151108C4`) |
+| 0x120 | 0x4 | 0x800A2F20 | `20000.0f` (`func_15110CFC`) |
+| 0x124 | 0xC | 0x800A2F24 | three constants (`func_15111858`) |
+| 0x130 | 0x18 | 0x800A2F30 | switch table (`func_15111AF4`) |
+
+The object `.rodata` is 0x150 bytes: this 0x148 payload and two zero alignment words, which are trimmed. The unit was
+split into four ranges while the `func_15110CFC` word was missing; `config/game/us-rodata.ld` now maps the whole section
+at `0x800A2E00` with a 0x148 extent assertion, `config/data/us.json` records one owner, and `game_13D350.o` is no longer
+in `GAME_SPLIT_RODATA_OBJS` or `scripts/split_game_rodata.py`. No reference assembly, compiler flag or verifier change is
+involved; `./conker game-build` compares all 328 linked payload bytes with the ROM.

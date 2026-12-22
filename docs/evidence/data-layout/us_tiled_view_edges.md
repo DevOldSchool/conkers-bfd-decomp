@@ -87,7 +87,7 @@ two halfwords as width and height (`0x15112228:0x1511225C`), tile size 60x30
 mapped to view 0 (`0x15112208:0x15112224`), to `func_15110CFC`
 (`0x151122E8`). All six rows are 360x360.
 
-`func_15110CFC` (`asm/nonmatchings/game_13D350/func_15110CFC.s`) loads
+`func_15110CFC` (`src/game/game_13D350.c`, matched) loads
 `base + column * (height / 30) + row` (`0x15111160:0x15111198`, call at
 `0x15111204`), so only `base + 0..71`. It selects the tile format from the byte
 `D_800DBE80[view * 72 + column * 12 + row]` (`0x15111300:0x15111338`,

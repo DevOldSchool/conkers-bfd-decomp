@@ -152,7 +152,7 @@ Jump tables, literal pools and private storage have their own proof requirements
 - [US game_FA360 drift and particle float constants](game_fa360_float_constants.md)
 - [US game_FB600 remap bound float constant](game_fb600_float_constant.md)
 - [US game_12BD10 trail float constants](game_12bd10_float_constants.md)
-- [US game_13D350 angle float constants](game_13d350_float_constants.md)
+- [US game_13D350 switch tables and float constants](game_13d350_float_constants.md)
 - [US game_139410 phase-angle float constant](game_139410_float_constants.md)
 - [US game_13AE20 shadow float constants](game_13ae20_float_constants.md)
 - [US game_13BB20 surface height constants](game_13bb20_float_constants.md)

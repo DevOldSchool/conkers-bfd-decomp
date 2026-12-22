@@ -8,11 +8,6 @@
 /*
  * Reviewed source unit: src/game/game_13D350.c
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_text_view_descriptor_groups.md
- *
- * TODO: Implement these source-unit functions:
- * - func_15110CFC
- *
- * Unmatched members use generated GLOBAL_ASM placeholders below.
  */
 
 typedef struct Game13D350ViewWord {
@@ -410,228 +405,218 @@ typedef struct Game13D350Tile {
 s32 func_1510D0EC(s32, s32 *, s32, s32);
 s32 func_150A6210(f32 *, f32, f32, f32, f32, f32, f32);
 extern u8 D_1673[];
-extern f32 D_800A2F20;
 extern u8 D_800DBEAB;
 extern u8 D_800DBEAC;
 extern void *D_800DBE80;
 extern Game13D350State *D_800B0DF0;
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_15110CFC CURRENT (25218) */
-Game13D350Command *func_15110CFC(Game13D350Command *gdl, Game13D350Vertex **vertexBase, s32 textureBase, s32 arg3,
-                                 s32 arg4, u32 width, u32 height, u32 tileWidth, u32 tileHeight, f32 x, f32 y, f32 z,
-                                 u8 axis, f32 *arg13, s32 limit, s32 *vertexCount, s32 *vertexOffset,
-                                 Game13D350Tile *tiles, s32 *lastTile, u8 *sizes, u8 *shifts, s16 *offsets,
-                                 u8 *lines, u8 *palettes, s32 kind) {
-    Game13D350Vertex *base;
-    u32 row;
-    u32 column;
-    s32 last;
-    s32 top;
+Game13D350Command *func_15110CFC(Game13D350Command *arg0, Game13D350Vertex **arg1, s32 arg2, s32 arg3, s32 arg4,
+                                 u32 width, u32 height, u32 tileWidth, u32 tileHeight, f32 arg9, f32 arg10,
+                                 f32 arg11, u8 axis, f32 *arg13, s32 limit, s32 *arg15, s32 *arg16,
+                                 Game13D350Tile *arg17, s32 *arg18, u8 *arg19, u8 *arg20, s16 *arg21,
+                                 u8 *arg22, u8 *arg23, s32 kind) {
+    Game13D350Vertex *vtxBase;
+    s32 row;
+    s32 col;
+    s32 lastTile;
+    s32 y;
     s32 u;
     s32 v;
     s32 x0;
     s32 y0;
     s32 z0;
-    s32 x2;
-    s32 y2;
-    s32 z2;
     s32 x1;
     s32 y1;
     s32 z1;
+    s32 x2;
+    s32 y2;
+    s32 z2;
     s32 x3;
     s32 y3;
     s32 z3;
-    s32 left;
-    s32 right;
-    s32 image;
-    s32 index;
-    s32 sScale;
-    s32 tScale;
-    Game13D350Vertex *vtx;
-    Game13D350Tile *entry;
-    s32 tile;
-    s32 i;
-    s32 perRow;
-    s32 size;
-    s32 columnIndex;
-    s32 rowIndex;
     f32 cx;
     f32 cy;
     f32 cz;
+    s32 rows;
+    s32 cols;
+    s32 x;
+    s32 visible;
+    s32 texture;
+    s32 image;
+    s32 slot;
+    s32 i;
+    s32 entry;
+    s32 colIndex;
+    s32 rowIndex;
+    s32 tile;
+    s32 tcS;
+    s32 tcT;
     s32 count;
-    s32 offset;
+    s32 batch;
+    s32 stepX = tileWidth * 8;
+    s32 stepY = tileHeight * 8;
 
-    x *= 8.0f;
-    y *= 8.0f;
-    base = *vertexBase;
-    count = *vertexCount;
-    z *= 8.0f;
-    offset = *vertexOffset;
-    last = *lastTile;
+    vtxBase = *arg1;
+    count = *arg15;
+    batch = *arg16;
+    lastTile = *arg18;
+    arg9 *= 8.0f;
+    arg10 *= 8.0f;
+    arg11 *= 8.0f;
     if (axis == 'x') {
-        v = y;
-        u = z;
+        u = arg11;
+        v = arg10;
     } else if (axis == 'y') {
-        v = z;
-        u = x;
+        u = arg9;
+        v = arg11;
     } else if (axis == 'z') {
-        v = y;
-        u = x;
+        u = arg9;
+        v = arg10;
     }
     rowIndex = 0;
+    rows = height / tileHeight;
+    cols = width / tileWidth;
     if (kind < 4) {
-        if (limit > 0x140) {
-            limit = 0x140;
+        if (limit > 320) {
+            limit = 320;
         }
-        limit = (s32)(limit * (height / tileHeight) + 0x13F) / 320;
+        limit = (limit * rows + 319) / 320;
     } else {
         limit = 0x7FFF;
     }
-    top = v - (tileHeight * 8);
-    for (row = 0; row < height; row += tileHeight) {
-        columnIndex = 0;
-        left = u;
-        for (column = 0; column < width; column += tileWidth) {
-            right = left + tileWidth * 8;
+    y = v - stepY;
+    for (row = 0; row < height; row += tileHeight, y -= stepY, rowIndex++) {
+        colIndex = 0;
+        for (col = 0, x = u; col < width; colIndex++, x += stepX) {
             switch (axis) {
-            case 'X':
-            case 'x':
-                x0 = x;
-                y0 = top;
-                z0 = left;
-                x2 = x;
-                y2 = top + (tileHeight * 8);
-                z2 = right;
-                x1 = x;
-                y1 = top;
-                z1 = right;
-                x3 = x;
-                y3 = top + (tileHeight * 8);
-                z3 = left;
-                break;
-            case 'Y':
-            case 'y':
-                x0 = left;
-                y0 = y;
-                z0 = top;
-                x2 = right;
-                y2 = y;
-                z2 = top + (tileHeight * 8);
-                x1 = right;
-                y1 = y;
-                z1 = top;
-                x3 = left;
-                y3 = y;
-                z3 = top + (tileHeight * 8);
-                break;
-            case 'Z':
-            case 'z':
-                x0 = left;
-                y0 = top;
-                z0 = z;
-                x2 = right;
-                y2 = top + (tileHeight * 8);
-                z2 = z;
-                x1 = right;
-                y1 = top;
-                z1 = z;
-                x3 = left;
-                y3 = top + (tileHeight * 8);
-                z3 = z;
-                break;
+                case 'X':
+                case 'x':
+                    x0 = x1 = x2 = x3 = arg9;
+                    y0 = y;
+                    z0 = x;
+                    y1 = y + stepY;
+                    z1 = x + stepX;
+                    y2 = y;
+                    z2 = x + stepX;
+                    y3 = y + stepY;
+                    z3 = x;
+                    break;
+                case 'Y':
+                case 'y':
+                    y0 = y1 = y2 = y3 = arg10;
+                    x0 = x;
+                    z0 = y;
+                    x1 = x + stepX;
+                    z1 = y + stepY;
+                    x2 = x + stepX;
+                    z2 = y;
+                    x3 = x;
+                    z3 = y + stepY;
+                    break;
+                case 'Z':
+                case 'z':
+                    z0 = z1 = z2 = z3 = arg11;
+                    x0 = x;
+                    y0 = y;
+                    x1 = x + stepX;
+                    y1 = y + stepY;
+                    x2 = x + stepX;
+                    y2 = y;
+                    x3 = x;
+                    y3 = y + stepY;
+                    break;
             }
-            cx = (x0 + x2) >> 1;
-            cy = (y0 + y2) >> 1;
-            cz = (z0 + z2) >> 1;
-            if (func_150A6210(arg13, cx, cy, cz, (f32)(tileWidth * 8),
-                              (f32)(tileHeight * 8), D_800A2F20) != 0 &&
+            cx = (x0 + x1) >> 1;
+            cy = (y0 + y1) >> 1;
+            cz = (z0 + z1) >> 1;
+            visible = func_150A6210(arg13, cx, cy, cz, stepX, stepY, 20000.0f);
+            if (visible != 0 &&
                 (D_800DBEAB != 0 || rowIndex < limit)) {
-                perRow = height / tileHeight;
-                index = columnIndex * perRow + textureBase + rowIndex;
-                if (D_800DBEAC != 0 && D_800B0DF0->selection == 1 && kind == 2 && rowIndex >= 4 && rowIndex < 7 &&
-                    columnIndex >= 2 && columnIndex < 4) {
-                    index = (s32)&D_1673[columnIndex * 3 + rowIndex - 10];
+                texture = colIndex * rows + arg2 + rowIndex;
+                if (D_800DBEAC != 0 && D_800B0DF0->selection == 1 && kind == 2 && rowIndex >= 4 &&
+                    rowIndex < 7 && colIndex >= 2 && colIndex < 4) {
+                    texture = (s32)&D_1673[(colIndex - 2) * 3 + rowIndex - 4];
                 }
-                image = func_1510D0EC(index, NULL, 3, 0);
+                image = func_1510D0EC(texture, NULL, 3, 0);
                 if (D_800DBEAB == 0 || rowIndex < limit) {
-                    sScale = (s32)((tileHeight + 0.5f) * 32.0f) & 0xFFFF;
-                    tScale = (s32)((tileWidth + 0.5f) * 32.0f) & 0xFFFF;
-                    vtx = &base[offset + count];
-                    if (axis == 'y' && (column == 0 || column == width - tileWidth)) {
+                    tcT = (u16)(s32)((tileHeight + 0.5f) * 32.0f);
+                    tcS = (u16)(s32)((tileWidth + 0.5f) * 32.0f);
+                    if (axis == 'y' && (col == 0 || col == width - tileWidth)) {
                         x0 -= 3;
                         x3 -= 3;
-                        x2 += 3;
                         x1 += 3;
+                        x2 += 3;
                         z0 -= 3;
-                        z2 += 3;
-                        z1 -= 3;
+                        z1 += 3;
+                        z2 -= 3;
                         z3 += 3;
                     }
-                    vtx[0].ob[0] = x0;
-                    vtx[0].ob[1] = y0;
-                    vtx[0].tc[1] = 0x10;
-                    vtx[0].tc[0] = 0x10;
-                    vtx[0].flag = 0;
-                    vtx[0].ob[2] = z0;
-                    vtx[1].ob[0] = x1;
-                    vtx[1].ob[1] = y1;
-                    vtx[1].tc[1] = 0x10;
-                    vtx[1].tc[0] = tScale;
-                    vtx[1].flag = 0;
-                    vtx[1].ob[2] = z1;
-                    vtx[2].ob[0] = x2;
-                    vtx[2].ob[1] = y2;
-                    vtx[2].tc[1] = sScale;
-                    vtx[2].tc[0] = tScale;
-                    vtx[2].flag = 0;
-                    vtx[2].ob[2] = z2;
-                    vtx[3].ob[0] = x3;
-                    vtx[3].ob[1] = y3;
-                    vtx[3].tc[1] = sScale;
-                    vtx[3].tc[0] = 0x10;
-                    vtx[3].flag = 0;
-                    vtx[3].ob[2] = z3;
-                    entry = &tiles[count >> 2];
+                    vtxBase[batch + count].ob[0] = x0;
+                    vtxBase[batch + count].ob[1] = y0;
+                    vtxBase[batch + count].ob[2] = z0;
+                    vtxBase[batch + count].tc[1] = 0x10;
+                    vtxBase[batch + count].tc[0] = 0x10;
+                    vtxBase[batch + count].flag = 0;
+                    vtxBase[batch + count + 1].ob[0] = x2;
+                    vtxBase[batch + count + 1].ob[1] = y2;
+                    vtxBase[batch + count + 1].ob[2] = z2;
+                    vtxBase[batch + count + 1].tc[1] = 0x10;
+                    vtxBase[batch + count + 1].tc[0] = tcS;
+                    vtxBase[batch + count + 1].flag = 0;
+                    vtxBase[batch + count + 2].ob[0] = x1;
+                    vtxBase[batch + count + 2].ob[1] = y1;
+                    vtxBase[batch + count + 2].ob[2] = z1;
+                    vtxBase[batch + count + 2].tc[1] = tcT;
+                    vtxBase[batch + count + 2].tc[0] = tcS;
+                    vtxBase[batch + count + 2].flag = 0;
+                    vtxBase[batch + count + 3].ob[0] = x3;
+                    vtxBase[batch + count + 3].ob[1] = y3;
+                    vtxBase[batch + count + 3].ob[2] = z3;
+                    vtxBase[batch + count + 3].tc[1] = tcT;
+                    vtxBase[batch + count + 3].tc[0] = 0x10;
+                    vtxBase[batch + count + 3].flag = 0;
+                    // RULE-EXCEPTION: R17, compiler-deleted test (maintainer ruling 2026-12-22, MATCH-PENDING): the ROM
+                    // shows no test here, so its condition is a guess (count > 16 or col == 0 also match). Only the
+                    // position is fixed: it gives rows s6 / arg17 s7 and v1 for the tile entry at 0x15111454;
+                    // without it CURRENT (8558).
+                    if (image == 0) {
+                    }
+                    slot = count >> 2;
+                    arg17[slot].image = image;
+                    arg17[slot].index =
+                        *(u8 *)(colIndex * rows + rowIndex + kind * cols * rows + (s32)D_800DBE80);
                     count += 4;
-                    entry->image = image;
-                    entry->index = ((u8 *)D_800DBE80)[columnIndex * perRow + rowIndex + kind * (width / tileWidth) * perRow];
                     if (count == 16) {
-                        gSPVertex(gdl++, &base[offset], 16, 0);
-                        for (i = 0; i != 4; i++) {
-                            entry = &tiles[i];
-                            tile = entry->index;
-                            gDPPipeSync(gdl++);
-                            gDPSetTextureImage(gdl++, G_IM_FMT_RGBA, G_IM_SIZ_16b, 1, entry->image);
-                            size = ((sizes[tile] + 0x800) >> shifts[tile]) - 1;
-                            gDPLoadBlock(gdl++, G_TX_LOADTILE, 0, 0, size, 0);
-                            gDPSetTextureImage(gdl++, G_IM_FMT_RGBA, G_IM_SIZ_16b, 1, offsets[tile] + entry->image);
-                            gDPLoadSync(gdl++);
-                            gDPLoadTLUTCmd(gdl++, 6, lines[tile]);
-                            if (tile != last) {
-                                last = tile;
-                                gSPTexture(gdl++, 0xFFFF, 0xFFFF, 0, palettes[tile], 2);
+                        gSPVertex(arg0++, &vtxBase[batch], 16, 0);
+                        for (i = 0; i < 16; i += 4) {
+                            entry = i >> 2;
+                            tile = arg17[entry].index;
+                            gDPPipeSync(arg0++);
+                            gDPSetTextureImage(arg0++, G_IM_FMT_RGBA, G_IM_SIZ_16b, 1, arg17[entry].image);
+                            gDPLoadBlock(arg0++, G_TX_LOADTILE, 0, 0, ((arg19[tile] + 0x800) >> arg20[tile]) - 1, 0);
+                            gDPSetTextureImage(arg0++, G_IM_FMT_RGBA, G_IM_SIZ_16b, 1, arg17[entry].image + arg21[tile]);
+                            gDPLoadSync(arg0++);
+                            gDPLoadTLUTCmd(arg0++, 6, arg22[tile]);
+                            if (tile != lastTile) {
+                                lastTile = tile;
+                                gSPTexture(arg0++, 0xFFFF, 0xFFFF, 0, arg23[tile], 1);
                             }
-                            gSP1Triangle(gdl++, i * 4 + 2, i * 4, i * 4 + 1, 0);
-                            gSP1Triangle(gdl++, i * 4 + 3, i * 4, i * 4 + 2, 0);
+                            gSP1Triangle(arg0++, i + 2, i, i + 1, 0);
+                            gSP1Triangle(arg0++, i + 3, i, i + 2, 0);
                         }
                         count = 0;
-                        offset += 16;
+                        batch += 16;
                     }
                 }
             }
-            columnIndex++;
-            left = right;
+            col += tileWidth;
         }
-        rowIndex++;
-        top -= (tileHeight * 8);
     }
-    *vertexCount = count;
-    *vertexOffset = offset;
-    *vertexBase = base;
-    return gdl;
+    *arg15 = count;
+    *arg16 = batch;
+    *arg1 = vtxBase;
+    return arg0;
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_15110CFC */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_13D350/func_15110CFC.s")
 
 void func_10004074(s32);
 void func_1510D694(s32);

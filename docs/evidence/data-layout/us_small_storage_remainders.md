@@ -72,7 +72,7 @@ backdrop mode 4: it loads `[0x0D, selection]` into `D_800DBE80`
 decodes to exactly 360 bytes.
 
 `func_15111AF4` draws the faces and calls the tile draw `func_15110CFC`
-(`asm/nonmatchings/game_13D350/func_15110CFC.s`) at `0x151122E8`:
+(same file, matched) at `0x151122E8`:
 
 | Instructions | Meaning |
 | --- | --- |

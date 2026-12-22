@@ -6,10 +6,10 @@ intensity. The raw HI16/LO16 pair in
 checksum-validated US ROM (SHA1 `4cbadd3c4e0729dec46af64ad018050eada4f47a`,
 game-data base `0x80082B20`) holds big-endian `3EFCED92` there. `0.494f`
 encodes as `3EFCED91`, so the literal is spelled `0.49400002f`, which round
-trips to the ROM word. The following words (`0x800AA474..0x800AA487`) are
-referenced by the unit's still-unmatched `GLOBAL_ASM` functions
-(`func_151B65D4`, `func_151B7144`, `func_151B7328`, `func_151B7998`) and stay
-extern symbols; the preceding words belong to other units.
+trips to the ROM word. The words `0x800AA474..0x800AA483` are read by
+`func_151B65D4`, `func_151B7144` and `func_151B7328`, whose C still names them
+as extern symbols; `0x800AA484` belongs to `func_151B7998` (below). The
+preceding words belong to other units.
 
 The generated `game_1E37D0.o` has 0x10 bytes of `.rodata`: the constant and 12
 zero alignment bytes, with no data relocations. No other C function of the

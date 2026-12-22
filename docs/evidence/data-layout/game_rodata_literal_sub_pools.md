@@ -793,10 +793,11 @@ byte.
   `.rodata` is one contiguous 0x114 payload, including the zero alignment word 0x800A6DC4 before the double `-90.0`, and
   the unit returned to a single whole-object placement (see [record](game_197f20_float_constants.md)).
 
-- **game_13D350 (round-35):** `func_151108C4` adds its 66-entry switch table at `0x800A2E00` and six
-  literals at `0x800A2F08`; `func_15110CFC`'s unmatched 20000.0f word at `0x800A2F20` separates them from the
-  `func_15111858` pool at `0x800A2F24`. In round-45 `func_15111AF4` adds its six-entry switch table at
-  `0x800A2F30`. Ranges and ROM words: `game_13d350_float_constants.md`.
+- **game_13D350 (no longer split, round-45):** its `func_151108C4` switch table and literals at
+  0x800A2E00..0x800A2F1F were separated from the `func_15111858` pool at 0x800A2F24 and the `func_15111AF4` switch
+  table at 0x800A2F30 by the word 0x800A2F20 (`469C4000`, 20000.0) of `func_15110CFC`. Once that function matched with
+  the literal `20000.0f`, the object `.rodata` is one contiguous 0x148 payload and the unit returned to a single
+  whole-object placement (see [record](game_13d350_float_constants.md)).
 
 ## Full-unit proof
 

@@ -8,11 +8,6 @@
 /*
  * Reviewed source unit: src/game/game_1E37D0.c
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_dense_pointer_families_continued.md
- *
- * TODO: Implement these source-unit functions:
- * - func_151B7328
- *
- * Unmatched members use generated GLOBAL_ASM placeholders below.
  */
 
 typedef struct {
@@ -520,7 +515,8 @@ typedef struct Game1E37D0ParticleSpawn {
     s8 negative1;
     s8 negative2;
     s8 zero65;
-    u8 pad66[0xA];
+    u8 unk_66;
+    u8 pad67[9];
 } Game1E37D0ParticleSpawn;
 
 f32 func_150ADA68(void);
@@ -591,9 +587,16 @@ typedef struct Game1E37D0RingEntry {
 
 typedef struct Game1E37D0RingState {
     u8 *linked;
-    u8 pad4[4];
+    u8 *data;
     u8 selector;
 } Game1E37D0RingState;
+
+/* A ring state followed by the caller's copied data. */
+typedef struct Game1E37D0RingBlock {
+    Game1E37D0RingState state;
+    u8 unk_C[4];
+    u8 data[1];
+} Game1E37D0RingBlock;
 
 typedef struct Game1E37D0RingObject {
     u8 pad0[0x10];
@@ -628,23 +631,20 @@ extern Vec3f D_800A5480;
 extern Game1E37D0FourChoices D_800AA460;
 extern f32 D_800AA480;
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_151B7328 CURRENT (125) */
-Game1E37D0RingObject *func_151B7328(void *arg0, s32 arg1, u32 arg2, s32 arg3, s32 arg4) {
+Game1E37D0RingObject *func_151B7328(void *arg0, u8 arg1, u32 arg2, u8 arg3, s32 arg4) {
     s32 secondFlag;
     Game1E37D0RingConfig config;
     f32 size;
     Game1E37D0RingState initial;
     Game1E37D0RingState *state;
-    struct {
-        Game1E37D0ParticleSpawn fields;
-    } packet;
+    Game1E37D0ParticleSpawn packet;
     Game1E37D0FourChoices choices;
     Game1E37D0RingObject *result;
     s32 firstFlag;
 
     initial.linked = 0;
-    *(s32 *)initial.pad4 = 0;
-    initial.selector = ((u8 *)&arg1)[3];
+    initial.data = 0;
+    initial.selector = arg1;
     config.kind = 0x14;
     config.position = D_800A5480;
     config.lifetime = 0x12C;
@@ -652,59 +652,64 @@ Game1E37D0RingObject *func_151B7328(void *arg0, s32 arg1, u32 arg2, s32 arg3, s3
     config.flags = 0x10;
     config.mode = 2;
     result = func_15147A80(&config, (void *)(arg2 + 0x10), 0x14, 0, 0xE, 0xE,
-                           0, 0, 0, ((u8 *)&arg3)[3], arg4);
+                           0, 0, 0, arg3, arg4);
     if (result != 0) {
         state = result->state;
         func_10022EC0(state, &initial, 0xC);
-        *(void **)state->pad4 = (u8 *)state + 0x10;
-        func_10022EC0((u8 *)state + 0x10, arg0, arg2);
-        if (D_8008FB90[((u8 *)&arg1)[3]](result, &result->position) == 0) {
+        state->data = ((Game1E37D0RingBlock *)state)->data;
+        // RULE-EXCEPTION: compiler-deleted test (maintainer ruling 2026-12-22, MATCH-PENDING): the ROM shows no test
+        // here, so its wording and position are a guess (other deleted tests also match) and firstFlag is not set yet.
+        // It keeps firstFlag's $v1 busy in this block, so state is reloaded into $a3 at 0x151B73FC-0x151B7404; without
+        // it state takes $v1 (score 15).
+        if (firstFlag == 0) {
+        }
+        func_10022EC0(((Game1E37D0RingBlock *)state)->data, arg0, arg2);
+        if (D_8008FB90[arg1](result, &result->position) == 0) {
             func_1516972C(result);
             return 0;
         }
         choices = D_800AA460;
-        packet.fields.kind = choices.values[func_150ADA20() & 3];
-        packet.fields.texture = 0x1303;
-        packet.fields.code = 0x200005;
-        packet.fields.zero4 = 0;
-        packet.fields.lifetime = 0x12C;
-        packet.fields.zeroC = 0;
-        packet.fields.zero10 = 0;
-        packet.fields.colors[0] = 0xFF;
-        packet.fields.colors[1] = 0xFF;
-        packet.fields.colors[2] = 0xFF;
-        packet.fields.colors[3] = 0xFF;
-        packet.fields.colors[4] = 0xFF;
-        packet.fields.colors[5] = 0xFF;
-        packet.fields.colors[6] = 0xFF;
-        packet.fields.colors[7] = 0xFF;
-        packet.fields.alpha = 0xFF;
+        packet.kind = choices.values[func_150ADA20() & 3];
+        packet.texture = 0x1303;
+        packet.code = 0x200005;
+        packet.zero4 = 0;
+        packet.lifetime = 0x12C;
+        packet.zeroC = 0;
+        packet.zero10 = 0;
+        packet.colors[0] = 0xFF;
+        packet.colors[1] = 0xFF;
+        packet.colors[2] = 0xFF;
+        packet.colors[3] = 0xFF;
+        packet.colors[4] = 0xFF;
+        packet.colors[5] = 0xFF;
+        packet.colors[6] = 0xFF;
+        packet.colors[7] = 0xFF;
+        packet.alpha = 0xFF;
         size = func_150ADA68();
-        packet.fields.sizeX = packet.fields.sizeY = size * 800.0f + D_800AA480;
-        *(Vec3f *)packet.fields.position = config.position;
-        *(Vec3f *)packet.fields.velocity = D_800A5480;
-        *(Vec3f *)packet.fields.acceleration = D_800A5480;
-        packet.fields.width = 1;
-        packet.fields.height = 0xFF;
-        packet.fields.duration = 1;
-        packet.fields.zero54 = 0.0f;
-        packet.fields.scale = 1.0f;
+        packet.sizeX = packet.sizeY = size * 800.0f + D_800AA480;
+        *(Vec3f *)packet.position = config.position;
+        *(Vec3f *)packet.velocity = D_800A5480;
+        *(Vec3f *)packet.acceleration = D_800A5480;
+        packet.width = 1;
+        packet.height = 0xFF;
+        packet.duration = 1;
+        packet.zero54 = 0.0f;
+        packet.scale = 1.0f;
         firstFlag = (func_150ADA20() & 1) ? 0x40 : 0;
         secondFlag = (func_150ADA20() & 1) ? 0x80 : 0;
-        packet.fields.flags = secondFlag | firstFlag | 0xC000 | 0x40000;
-        packet.fields.mode0 = 6;
-        packet.fields.mode1 = 5;
-        packet.fields.negative0 = packet.fields.negative1 = -1;
-        packet.fields.negative2 = -1;
-        packet.fields.zero65 = 0;
-        packet.fields.field5C = 0;
-        ((u8 *)&packet)[0x66] = 0xFF;
-        result->state->linked = func_15130280(&packet, 1, 0, 0, ((u8 *)&arg3)[3], arg4);
+        packet.flags = secondFlag | firstFlag | 0x8000 | 0x4000 | 0x40000;
+        packet.mode0 = 6;
+        packet.mode1 = 5;
+        packet.negative0 = -1;
+        packet.negative1 = -1;
+        packet.negative2 = -1;
+        packet.zero65 = 0;
+        packet.field5C = 0;
+        packet.unk_66 = 0xFF;
+        state->linked = func_15130280(&packet, 1, 0, 0, arg3, arg4);
     }
     return result;
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_151B7328 */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_1E37D0/func_151B7328.s")
 typedef struct {
     s32 field_0;
     u8 pad_4[0x10];
