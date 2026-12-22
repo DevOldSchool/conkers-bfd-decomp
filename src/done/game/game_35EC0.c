@@ -21,9 +21,9 @@ void func_15008A10(void) {
 extern f32 D_800DDDC8[4];
 extern f32 D_800DDDD8[4];
 extern u16 D_800DDE08;
-extern s32 D_800DDE18;
-extern s8 D_800DDE1C[4];
-extern s8 D_800DDE20[4];
+extern f32 *D_800DDE18;
+extern u8 D_800DDE1C[];
+extern u8 D_800DDE20[];
 extern u8 D_800DDE38;
 
 void func_15008A60(void) {

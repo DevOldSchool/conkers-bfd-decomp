@@ -28,7 +28,7 @@ typedef struct Game43B20Source {
 } Game43B20Source;
 
 extern Game43B20Source *D_800D20FC;
-extern u32 D_800D2128;
+extern s32 D_800D2128;
 extern Game43B20Target *D_800D212C;
 
 void func_15016670(void) {

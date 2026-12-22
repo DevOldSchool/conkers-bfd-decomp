@@ -134,7 +134,7 @@ extern u8 D_80089120[];
 extern Game13BB20Tri *D_800C6070[];
 extern Game13BB20Actor D_800CC2D0[];
 extern u8 D_800D37E0[];
-extern u8 D_800D3830;
+extern u8 D_800D3830[];
 extern Game13BB20Tri *D_800DBE3C;
 extern f32 D_800DBE54;
 extern f32 D_800DBE58;
@@ -472,7 +472,7 @@ s32 func_150A43E0(s32, s32, s32, void *);
 void func_150A44F0(s32, void *, s32);
 void func_150A64C8(s16, s16, void *, s32);
 void func_1510F800(s32);
-extern u8 D_800D3830;
+extern u8 D_800D3830[];
 
 f32 func_1510F648(f32 arg0, f32 arg1, f32 arg2) {
     f32 result;

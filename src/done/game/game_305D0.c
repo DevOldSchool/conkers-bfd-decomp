@@ -169,7 +169,7 @@ void func_150034B4(void) {
 void func_10004074(s32);
 void *func_10003C40(s32, s32, s32, s32);
 void func_10004514(s32, s32, s32, s32);
-extern u8 D_1A37E0;
+extern u8 D_1A37E0[];
 extern u16 D_80091D20[];
 extern u16 D_800B87A0[];
 
@@ -213,14 +213,14 @@ typedef struct {
 
 void func_150026E8(s32);
 s32 func_15002878(void);
-extern s32 D_8003809C;
+extern u32 D_8003809C;
 extern s32 D_800D2C2C;
 extern u8 D_800D2C68;
 extern s32 D_800D3668[1];
 extern s32 D_800D366C;
 extern s32 D_800DBE38;
 extern s32 D_800DBE3C;
-extern s8 D_800DBE62;
+extern u8 D_800DBE62;
 extern s32 D_800DBEF0;
 extern Game305D0Record *D_800DBEF4;
 
@@ -284,7 +284,7 @@ void func_15001CEC(s32);
 void func_150025FC(void);
 extern s16 D_800DBE2A;
 extern s16 D_800DBE2C;
-extern s8 D_800DBE62;
+extern u8 D_800DBE62;
 
 void func_150038A0(void) {
     func_15001A08();
@@ -311,7 +311,7 @@ s32 func_1500390C(s32 cachedAddress) {
 void func_150039B0(s32 arg0) {
 
 }
-extern s32 D_800DBE5C;
+extern s32 *D_800DBE5C;
 
 void func_150039BC(s32 arg0) {
     s32 v;

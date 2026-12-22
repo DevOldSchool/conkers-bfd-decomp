@@ -88,7 +88,7 @@ void *func_10022EC0(void *, const void *, u32);
 void *func_1513D2F0(s32, s32, u8, u8, u8, u8, u8, s32, s32, s32, u8, s32);
 void *func_1513D594(s32, s32, u8, u8, u8, u8, s16, f32, f32, s32, s32, s32, s32, u8, s32, u8, s32);
 s32 func_1516284C(u8 *, s32 *, s32, s32, s32, u8, u8, s32, u8, u8, s32);
-extern u8 D_800A4AA0;
+extern u8 D_800A4AA0[0x28];
 extern Vec3f D_800A5480;
 
 void func_150FCFD4(Game12A460Actor *arg0, u8 arg1, s32 arg2) {

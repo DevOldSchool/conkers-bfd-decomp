@@ -186,7 +186,7 @@ extern s32 D_80091564[];
 extern s32 D_800915A4;
 extern s32 D_800A4AC8[][2];
 extern u8 D_800BE9C0;
-extern s32 D_800D2C9C;
+extern u32 D_800D2C9C;
 extern s32 D_800DD1B0;
 
 Gfx *func_1514803C(Game175250Trail *arg0, Gfx *arg1, s16 arg2) {

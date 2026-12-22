@@ -112,7 +112,7 @@ extern u8 D_8009DEB0[];
 extern u8 D_8009DEB4[];
 extern u8 D_8009DEB8[];
 extern u8 D_8009DEBC[];
-extern s32 D_800D2C9C;
+extern u32 D_800D2C9C;
 
 s32 func_150950D4(Gfx *arg0, GameC2350Output *arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6, s32 arg7, s32 arg8, s32 arg9) {
     s32 width;

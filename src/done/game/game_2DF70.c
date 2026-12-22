@@ -12,7 +12,7 @@ typedef struct {
     s32 w1;
 } ConkerGfx;
 
-extern signed char D_800D9E64;
+extern u8 D_800D9E64;
 s32 func_150027F8();
 
 void func_15000AC0(void) {
@@ -1017,7 +1017,7 @@ s32 func_15002FA0(s32 arg0) {
 
 extern s32 D_8003C8E0;
 extern Game2DF70State *D_800B0DF0;
-extern s32 D_800D2F40;
+extern u16 *D_800D2F40;
 s32 func_1502B6BC(u32 *, s32, s32 *, s32, ...);
 void func_150AD770(void);
 void func_151EF040(s32, s32 *);

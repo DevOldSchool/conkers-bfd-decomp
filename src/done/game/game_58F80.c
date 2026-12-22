@@ -20,7 +20,7 @@ typedef struct {
     u8 pad188[0x1A4];
 } Game58F80DrawActor;
 extern u8 D_800CC2D0;
-extern u32 D_8003C8E0;
+extern s32 D_8003C8E0;
 extern Gfx D_80084160[], D_80084190[];
 void *func_1502C408(void *, s32);
 s32 func_1502C974(s32, s32, s32, s32, s32);
@@ -712,7 +712,7 @@ extern u8 D_800C3E98[];
 extern u8 D_C3E98[];
 extern u32 *D_800C4488[];
 extern u16 D_800C4778[];
-extern u32 *D_800C48F0[];
+extern u32 **D_800C48F0[];
 extern u8 D_800D9900;
 extern u8 D_800D9E28[];
 extern s32 D_800DCD7C;
@@ -1236,7 +1236,7 @@ typedef struct Game58F80PoseActor {
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
 extern s32 D_80082FA4;
-extern s8 D_800C3E78;
+extern u8 D_800C3E78;
 void *func_15072208(void *, s32);
 void func_150A9B0C(f32 *, f32, f32, f32, f32, f32, f32);
 void func_10023A10(void *, void *, s32);

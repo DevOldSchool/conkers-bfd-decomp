@@ -36,7 +36,8 @@ typedef struct Game174BF0Actor {
 } Game174BF0Actor;
 u16 func_10010E78(s32, s32, u16, s32, s32, s32, s32, s32, s32, s32, s32);
 s32 func_1510F8D8(s32, s32, s32, s32 *);
-extern s32 D_800DBE3C, D_800DBE5C;
+extern s32 D_800DBE3C;
+extern s32 *D_800DBE5C;
 extern u8 *D_800DBFF0;
 
 void func_15174BF0(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, f32 arg6, f32 arg7, s32 arg8) {

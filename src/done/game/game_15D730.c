@@ -262,7 +262,7 @@ extern s32 (*D_80089804[])(Game15D730Particle *, s16);
 extern Game15D730TextureInfo D_80090B60[];
 extern s32 D_800A4AC8[][2];
 extern u8 D_800BE9C0;
-extern s32 D_800D2C9C;
+extern u32 D_800D2C9C;
 
 Gfx *func_15130A9C(Gfx *gdl, Game15D730ColorState *arg1, s16 arg2) {
     if ((arg1->flags & 0x40000) && !(arg1->viewMask & (1 << arg2))) {

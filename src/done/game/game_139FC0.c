@@ -192,9 +192,9 @@ void func_10004514(s32, s32, s32, s32);
 void func_10006240(s32, void *, s32);
 u8 *func_1510D374(s32);
 u8 *func_10003C6C(s32, s32, s32, s32, s32);
-extern u8 D_80091D20;
+extern u16 D_80091D20[];
 extern s32 D_800B0E58[];
-extern s32 D_8003809C;
+extern u32 D_8003809C;
 
 s32 func_1510D0EC(s32 arg0, s32 *arg1, s32 arg2, s32 arg3) {
     s32 resourceSize;
@@ -274,8 +274,8 @@ s32 func_1510D0EC(s32 arg0, s32 *arg1, s32 arg2, s32 arg3) {
     }
     return D_800B0E58[arg0];
 }
-extern u8 D_1A37E0;
-extern u8 D_80091D20;
+extern u8 D_1A37E0[];
+extern u16 D_80091D20[];
 
 /* Descriptive role: flat_asset_rom_address.
  * Evidence: docs/evidence/assets/naming/model_resource_role_names.md.
@@ -295,7 +295,8 @@ u8 *func_1510D374(s32 resourceIndex) {
 void func_10004074(s32);
 void func_10006240(s32, void *, s32);
 void func_150AD770(void);
-extern s32 D_8003809C, D_8003C8E0;
+extern u32 D_8003809C;
+extern s32 D_8003C8E0;
 extern s32 D_800B0E58[];
 
 void func_1510D404(void) {

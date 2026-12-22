@@ -121,7 +121,7 @@ extern Game182140Texture D_80090B60[];
 extern s32 D_800A4AC8[][2];
 extern Game182140View *D_800BE628;
 extern u8 D_800C35EA;
-extern s32 D_800D2C9C;
+extern u32 D_800D2C9C;
 
 Gfx *func_15154D80(Gfx *gdl, Game182140Sprite *sprite, s16 player) {
     s32 dsdx;

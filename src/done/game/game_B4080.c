@@ -704,7 +704,7 @@ void func_15087FEC(s32 arg0, s32 arg1) {
 }
 s32 func_1507BB28(s32, s32);
 extern u8 D_800CC2D0;
-extern s8 D_800C3E78;
+extern u8 D_800C3E78;
 extern void *D_800D154C;
 extern u16 D_800D18A0;
 

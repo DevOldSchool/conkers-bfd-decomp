@@ -758,7 +758,7 @@ typedef struct Game13F9D0Entry {
     u8 pad93[0xD];
 } Game13F9D0Entry;
 
-extern u32 *D_800DBF94;
+extern s32 *D_800DBF94;
 
 /* Semantic role: placed_object_test_actor_mask.
  * Require flag 0x80; -1 accepts that flag without consulting the actor mask.

@@ -11,7 +11,7 @@ void func_1515D4D4(s32, s32, s32, u8);
 
 extern u8 D_800DCD24[3];
 extern u8 D_800DCD28[3];
-extern u8 D_800DCD30[4][3];
+extern s8 D_800DCD30[][3];
 extern u8 D_800DCD3C;
 extern u8 D_800DCD3D;
 extern u8 D_800DCD40[0x38];
@@ -952,7 +952,7 @@ void func_1500BC7C(s16 arg0, u8 arg1, s32 arg2, s32 arg3, u32 arg4, s16 **arg5) 
     }
     D_800DDBD0[arg2] = 0x21;
 }
-extern s32 D_800DDD0C;
+extern u32 D_800DDD0C;
 extern s32 D_800DDD10[];
 
 void func_1500BE40(s32 arg0) {
@@ -994,7 +994,7 @@ extern Game36680Creator D_8008CEB8[];
 extern Game36680CreationChoice D_8008CF00[][8];
 extern s16 **D_800DBE3C;
 extern s32 D_800DBE4C;
-extern u32 *D_800DBE5C;
+extern s32 *D_800DBE5C;
 extern u8 D_800DDC10[];
 extern s16 D_800DDC90[];
 

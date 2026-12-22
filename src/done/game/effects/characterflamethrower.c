@@ -280,7 +280,7 @@ void func_1519582C(void) {
     D_800E08E8 = D_800E08EC = 0;
     D_800E08F0 = -2;
 }
-extern u32 D_800B0E58[];
+extern s32 D_800B0E58[];
 
 s32 func_15195868(Gfx *commands, s32 texture, s32 occurrence, s32 *count) {
     s32 index;
@@ -1151,7 +1151,7 @@ Gfx *func_15142FBC(Gfx *, s32, s32, u8 *);
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
 extern CharacterFlamethrowerTexel D_800915B0;
-extern s32 D_800D2C9C;
+extern u32 D_800D2C9C;
 
 Gfx *func_15197148(u8 *arg0, Gfx *arg1, s16 arg2) {
     Vtx_t *vtx;
@@ -3158,7 +3158,7 @@ extern u8 D_800BE616;
 extern u8 D_800D9C10[];
 extern u8 D_80091064[];
 extern s32 D_800A4AC8[][2];
-extern s32 D_800D2C9C;
+extern u32 D_800D2C9C;
 
 Gfx *func_1519B4B8(CharacterFlamethrowerActor *arg0, Gfx *arg1, s16 arg2) {
     CharacterFlamethrowerState *state;

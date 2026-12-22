@@ -1492,7 +1492,7 @@ void func_1506DA94(void) {
     func_15174690(D_800C3E78, 0, 0x18, 0, 0x199, 4, 0xAA, 0xFF, 0);
 }
 void func_15076760(void);
-extern s8 D_800D1890;
+extern u8 D_800D1890;
 
 void func_1506DB30(void) {
     D_800D1890 = (s8) D_800D1580;

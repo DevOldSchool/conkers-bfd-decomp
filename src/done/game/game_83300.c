@@ -1535,7 +1535,7 @@ s32 func_15044380(f32, f32, f32, void *, s32, s32);
 void func_150B9ED0(void *, f32, f32, u8, s32);
 s32 func_1505DADC(struct Game83300AimActor *, u16 *, u8, u8, u8);
 void func_1506E5FC(void);
-extern s8 D_800CBDD3;
+extern u8 D_800CBDD3;
 extern s32 D_800D1580;
 
 void func_15058898(Game83300State58898 *actor, f32 arg1) {

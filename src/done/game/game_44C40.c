@@ -38,7 +38,7 @@ typedef struct Game44C40Node {
 
 void func_1509B4A0(s16, s32);
 Game44C40Node *func_1509B704(s16);
-extern s16 *D_800D2F40;
+extern u16 *D_800D2F40;
 
 void func_15017868(void) {
     s32 index;
@@ -75,7 +75,7 @@ void func_15017B20(s32, s32);
 s32 func_1502B7F0(s32 *, s32, ...);
 extern u32 D_800D3094;
 extern s32 D_800D3098;
-extern u8 D_800D30D0[];
+extern u16 D_800D30D0[16];
 extern s32 *D_800D3270;
 
 void func_15017930(s32 arg0) {

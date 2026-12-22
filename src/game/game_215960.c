@@ -2101,7 +2101,7 @@ void *func_15083E90(u8);
 extern u8 D_800ABAD4[];
 extern u16 D_800BE748;
 extern s32 D_800BE9AC;
-extern s8 D_800C3E78;
+extern u8 D_800C3E78;
 extern Game215960EntryActor *D_800D154C;
 extern s32 D_800E9D00;
 

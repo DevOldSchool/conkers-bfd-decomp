@@ -323,7 +323,7 @@ void func_15193660(u8 *, u8, s32);
 void func_151D6BFC(u8 *, u8, s32);
 extern u16 D_800BE710[];
 extern u16 **D_800BE728;
-extern s8 D_800C3E78;
+extern u8 D_800C3E78;
 extern GameC4DC0Actor D_800CC2D0[];
 extern GameC4DC0Actor *D_800D154C;
 extern s32 D_800E9D00;

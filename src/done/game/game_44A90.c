@@ -20,10 +20,10 @@ void func_150175E0(void) {
 void func_100226F0(void *arg0, s32 arg1, void *arg2);
 void func_15048134(void *arg0, void *arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, f32 arg6);
 
-extern u8 D_800D23D0;
+extern u8 D_800D23D0[];
 extern f32 D_800D2410;
 extern Vec3f D_800D2438;
-extern u8 D_800D2454;
+extern u16 D_800D2454;
 extern s32 D_800D245C;
 extern u8 D_800D2460;
 extern u8 D_800D247D;

@@ -377,7 +377,7 @@ void func_15167AD8(void *arg0, u8 arg1, s32 arg2) {
     }
 }
 typedef void (*Game1944C0EffectCallback)(void);
-extern Game1944C0EffectCallback D_8008CA20[];
+extern void (*D_8008CA20[])(void);
 
 typedef struct Game1944C0AnimatedEffect {
     u8 pad0[0x10];
@@ -663,7 +663,7 @@ void func_15167E0C(Game1944C0MovingEffect *arg0) {
     }
 }
 extern void *D_800DBFF0;
-extern s32 D_800D2C9C;
+extern u32 D_800D2C9C;
 extern u8 D_800907FC[];
 extern u8 D_8009053C[];
 void *func_1513F4E4(void *, u8, u8 *);
@@ -1136,7 +1136,7 @@ void func_15168B44(void *arg0)
   }
 }
 typedef void (*Game1944C0Callback)(void);
-extern Game1944C0Callback D_8008CA20[];
+extern void (*D_8008CA20[])(void);
 
 void func_15168BAC(void *arg0) {
     u8 temp_v0;

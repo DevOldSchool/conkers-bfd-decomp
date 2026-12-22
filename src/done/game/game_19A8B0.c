@@ -168,7 +168,7 @@ typedef struct Game19A8B0Sprite {
 } Game19A8B0Sprite;
 
 extern Game19A8B0Resource *D_8008CA4C[];
-extern s32 D_800D2C9C;
+extern u32 D_800D2C9C;
 extern u8 D_800D2DA8;
 extern u8 D_800D2DA9;
 extern u8 D_800D2DAA;

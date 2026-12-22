@@ -15,7 +15,7 @@ extern void *D_800DBFF0;
 extern u8 D_8008CEB0;
 extern u8 D_80095CE1[];
 extern u8 D_800DDD1C;
-extern s32 D_8003809C;
+extern u32 D_8003809C;
 extern s32 D_800DD478[];
 extern s32 D_800DDA90;
 extern u32 D_800DDD58;

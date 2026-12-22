@@ -417,7 +417,7 @@ f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
 s32 func_15094FE8(s32, void *, s32, void *, s32, s32, s32, s32, s32, s32, s32);
 extern u8 D_800BE9C0;
-extern s32 D_800D2C9C;
+extern u32 D_800D2C9C;
 
 Gfx *func_151AD92C(Gfx *gdl, Game1D9F10Line *line, s32 arg2) {
     u16 index;

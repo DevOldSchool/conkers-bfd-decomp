@@ -136,7 +136,7 @@ typedef struct Game34F20Actor {
 
 extern Game34F20Actor D_800CC2D0[];
 extern u8 D_800D121C[];
-extern s16 D_800D2340;
+extern u16 D_800D2340;
 extern s8 D_800D2E43;
 extern void *D_800D2E4C;
 extern u8 D_800DDE38;

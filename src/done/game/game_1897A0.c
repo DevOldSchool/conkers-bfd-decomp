@@ -204,7 +204,7 @@ f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
 extern u8 D_80090E78[];
 extern s32 D_800A4AC8[][2];
-extern s32 D_800D2C9C;
+extern u32 D_800D2C9C;
 
 Gfx *func_1515C6F4(Game1897A0Trail *arg0, Gfx *gdl, s16 viewport) {
     Vtx *vertices;

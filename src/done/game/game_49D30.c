@@ -354,7 +354,7 @@ void func_1501D258(s32 arg0, s32 arg1) {
         D_800C3A60[arg0] |= func_100268A4(1, arg1);
     }
 }
-extern u8 D_800C3A64;
+extern s32 D_800C3A64;
 
 s32 func_1501D2C4(s32 arg0, s32 arg1) {
     if (D_800C3670 != 0) {
@@ -607,7 +607,7 @@ s32 func_150229E4(void *);
 void func_1502178C(void *, s32, s32);
 extern s32 D_800BEA08;
 extern s32 D_800C35B0[];
-extern s8 D_800C3E78;
+extern u8 D_800C3E78;
 extern u8 D_800CC2D0;
 
 void func_1501DE18(s32 arg0) {
@@ -2435,7 +2435,7 @@ void func_150228E4(s32 arg0) {
         }
     }
 }
-extern void (*D_80086014[])(void);
+extern void (*D_80086014[])(void *);
 
 void func_15022998(s32 *arg0) {
     void (*temp_v1)(void);
@@ -2812,7 +2812,7 @@ void *func_15083E90(u8);
 void func_1508F060(void *, u8 *);
 extern f32 D_80096A1C;
 extern u8 D_800C35AA;
-extern s8 D_800C3E78;
+extern u8 D_800C3E78;
 extern void *D_800D154C;
 
 void func_150235DC(s32 arg0) {

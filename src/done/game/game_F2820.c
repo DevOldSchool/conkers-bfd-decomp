@@ -145,7 +145,7 @@ Gfx *func_15142B7C(Gfx *, s32, s32);
 Gfx *func_15142FBC(Gfx *, s32, s32, u8 *);
 extern u8 D_80090DE8[];
 extern s32 D_800A4AC8[][2];
-extern s32 D_800D2C9C;
+extern u32 D_800D2C9C;
 extern u8 D_800BE9C0;
 extern u8 D_800D9B68[][3];
 extern u8 D_800D9B78[][3];

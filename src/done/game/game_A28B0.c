@@ -1727,7 +1727,7 @@ void func_15079A28(void) {
     D_800D154C->pad252[0] = D_800D1890;
     D_800D154C->pad252[1] = D_800D1891;
 }
-extern s16 *D_800D2110;
+extern u16 *D_800D2110;
 
 void func_15079A58(void) {
     D_800D2110[D_800D154C->pad10F[0x30]] = (D_800D1890 << 8) + D_800D1891;
@@ -2453,7 +2453,7 @@ void func_1507B7E8(void) {
 }
 typedef void (*GameA28B0Callback)(s32);
 
-extern GameA28B0Callback D_80086150[];
+extern void (*D_80086150[])(s32);
 
 void func_1507B884(void) {
     GameA28B0State *saved_state;

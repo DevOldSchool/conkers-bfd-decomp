@@ -294,7 +294,7 @@ Gfx *func_15142B7C(Gfx *, s32, s32);
 Gfx *func_15142FBC(Gfx *, s32, s32, u8 *);
 extern Game10A350TextureInfo D_80090B60[];
 extern s32 D_800A4AC8[][2];
-extern s32 D_800D2C9C;
+extern u32 D_800D2C9C;
 extern f32 D_800DD1D8[];
 extern f32 D_800DD1E8[];
 

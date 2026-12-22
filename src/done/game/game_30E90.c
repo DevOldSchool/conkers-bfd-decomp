@@ -153,7 +153,7 @@ typedef struct Game30E90ModelEntry {
 extern s32 D_800DBEF4;
 extern s32 D_800DBEF8;
 extern s32 D_800DBEFC;
-extern u32 D_800DBF98;
+extern s32 D_800DBF98;
 extern s32 D_800DBED0[4];
 extern s32 D_800DBEE0;
 extern s32 D_800DBEE4;

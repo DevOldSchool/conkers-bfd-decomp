@@ -258,7 +258,7 @@ void func_1507C8FC(void);
 extern u8 D_800BEAC0;
 extern s32 D_800BE9E4;
 extern u8 D_800C35EA;
-extern s16 D_800D2340;
+extern u16 D_800D2340;
 
 void func_15018DFC(void) {
     func_150A09D0(D_800BE9E4);

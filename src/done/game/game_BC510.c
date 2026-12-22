@@ -30,7 +30,7 @@ typedef struct GameBC510Entry {
 
 extern GameBC510Entry D_800D2460[];
 extern u8 D_800D246D;
-extern s8 D_800D247D;
+extern u8 D_800D247D;
 extern s32 D_800D24C0;
 
 void func_1508F060(void) {
@@ -934,7 +934,7 @@ GameBC510Command *func_150911F4(GameBC510Command *dl) {
     return dl;
 }
 s32 func_1510D0EC(s32, s32 *, s32, s32);
-extern u8 D_D16;
+extern u8 D_D16[];
 
 GameBC510Command *func_15091534(GameBC510Command *arg0, s32 arg1, u8 *arg2) {
     s32 address;

@@ -282,7 +282,7 @@ typedef struct GameCDE80Rider {
 
 extern GameCDE80Box *D_800D309C;
 extern u16 D_800D30D0[16];
-extern u8 **D_800D3270;
+extern s32 *D_800D3270;
 u64 func_10026800(u64, u64);
 u64 func_100268A4(u64, u64);
 void func_1000D96C(s32, s32, s32);

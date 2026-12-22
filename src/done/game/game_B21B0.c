@@ -125,7 +125,7 @@ extern s32 D_800D2124;
 extern s32 D_800D2128;
 extern GameB21B0Spawn *D_800D212C;
 extern u8 D_800D18A8;
-extern s8 D_800DDE38;
+extern u8 D_800DDE38;
 extern s8 D_800E0BE3;
 f32 func_150ADA68(void);
 f32 func_15047C00(f32);

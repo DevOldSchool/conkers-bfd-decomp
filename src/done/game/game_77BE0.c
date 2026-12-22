@@ -143,13 +143,13 @@ extern Game77BE0Config *D_800B0DF0;
 extern void **D_800BE728;
 extern f32 D_800BE9A4;
 extern u8 D_800BE9EC;
-extern s8 D_800C3E78;
+extern u8 D_800C3E78;
 extern void *D_800CC284;
 extern u8 D_800CC2D0[];
 extern s32 D_800D1548;
 extern void *D_800D154C;
 extern s32 D_800DBEF4;
-extern u32 *D_800DBF94;
+extern s32 *D_800DBF94;
 
 void func_1504A730(void) {
     s32 i;
@@ -310,7 +310,7 @@ void func_100226F0(void *, s32);
 void func_150ED578(void *);
 extern void **D_800BE728;
 extern u8 D_800C35EA;
-extern s8 D_800C3E78;
+extern u8 D_800C3E78;
 extern u8 D_800CC2D0[];
 extern void *D_800CC284;
 extern void *D_800D154C;

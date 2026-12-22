@@ -365,8 +365,8 @@ void func_15121490(void *, u16 *);
 s32 func_151279A0(void *, u16 *);
 extern f32 D_800BE9A4;
 extern u8 D_800BEA0C;
-extern s8 D_800CBDD3;
-extern s8 D_800CBDD4;
+extern u8 D_800CBDD3;
+extern u8 D_800CBDD4;
 typedef struct Game79F10Input {
     u16 buttons;
     s8 stickX;
