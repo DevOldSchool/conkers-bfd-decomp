@@ -1526,16 +1526,11 @@ s32 func_151F2CDC(void);
 s32 func_1506E46C(struct127 *arg0, s32 *arg1, s32 arg2) {
     u32 id;
     u32 value;
-    s32 entry;
+    s32 index;
     u8 chance;
 
     value = *arg1;
     id = value & 0x7FFF;
-    // RULE-EXCEPTION: empty test, the reference masks the id before the flag test and keeps it in $v1 across the three
-    // switch calls (andi $v1,$a3,0x7FFF at 0x1506E48C, sw $v1,0x18($sp) in each arm) with nothing guarded; without it
-    // the mask sinks below the switch and scores 2030
-    if (id == 0) {
-    }
     if (value & 0x200000) {
         switch (arg2) {
         case 0:
@@ -1556,15 +1551,19 @@ s32 func_1506E46C(struct127 *arg0, s32 *arg1, s32 arg2) {
         }
     }
     if (id >= 2000) {
-        entry = D_800BE5A8[arg0->soundTableIndex][id - 2000];
-        if (entry == 0) {
+        index = id - 2000;
+        // RULE-EXCEPTION: reuse (ruling of 2026-12-23, MATCH-PENDING): the ROM does not show that the entry reuses id, it has the
+        // masked id in $v1 and the entry in $v0 (0x1506E54C). With a variable of its own the mask at 0x1506E48C sinks
+        // below the switch (score 2030); without index one spill slot moves (score 36).
+        id = D_800BE5A8[arg0->soundTableIndex][index];
+        if (id == 0) {
             return 0;
         }
         value &= 0xFF200000;
         if (value != 0) {
-            value |= entry & 0xFFFFFF;
+            value |= id & 0xFFFFFF;
         } else {
-            value |= entry;
+            value |= id;
         }
     }
     if ((value >> 16) != 0) {

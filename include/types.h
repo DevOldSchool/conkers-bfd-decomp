@@ -80,7 +80,9 @@ typedef struct {
     u8  unk14;
     u8  pad15;
     u8  unk16;
-    u8  pad17[0xD];
+    u8  pad17;
+    s16 unk_18;
+    u8  pad1A[0xA];
     s16 unk24;
     u8  unk26;
     u8  unk27;

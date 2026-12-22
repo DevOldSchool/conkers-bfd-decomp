@@ -658,21 +658,12 @@ void *func_15164F0C(u8, u8, void *, u8, s32);
 void *func_151D8868(s8 *, s32, u8, s32);
 s32 func_1505D024(void *, s32, u16, s32);
 s32 func_151602C0(u8 *, s32 *, s32, s32, s32, s32, s32, s32, s32, s32, s32);
-void func_1514FBFC(void *, u8, s32);
+void func_1514FBFC(ParticleSurfaceEmitter *, u8, s32);
 s32 D_1000EC24(void *, s32, s32 *, u8 *, s16 *, s32 *, u16 *);
-
-typedef struct SightBurstTriangle {
-    s16 values[9];
-} SightBurstTriangle;
 
 void func_151C899C(void *arg0, void *arg1) {
     u8 *state = (u8 *)arg1 + 0x110;
-    struct {
-        Vec3f axis;
-        SightBurstTriangle triangle;
-        f32 spread;
-        ParticleSpreadConfig config;
-    } burst;
+    ParticleSurfaceEmitter burst;
     s32 position[3];
     struct {
         u8 kind;
@@ -712,13 +703,13 @@ void func_151C899C(void *arg0, void *arg1) {
     burst.config.gravityRange = 0.441f;
     burst.config.position = *(Vec3f *)((u8 *)arg1 + 0x34);
     burst.axis = *(Vec3f *)((u8 *)arg1 + 0x4C);
-    burst.triangle = *(SightBurstTriangle *)(state + 0x5A);
+    burst.triangle = *(ParticleTriangle *)(state + 0x5A);
     func_1514FBFC(&burst, *((u8 *)arg1 + 0xC), *((u8 *)arg1 + 1));
     burst.config.position = *(Vec3f *)((u8 *)arg1 + 0x40);
     burst.axis.x = -*(f32 *)((u8 *)arg1 + 0x4C);
     burst.axis.y = -*(f32 *)((u8 *)arg1 + 0x50);
     burst.axis.z = -*(f32 *)((u8 *)arg1 + 0x54);
-    burst.triangle = *(SightBurstTriangle *)(state + 0x6C);
+    burst.triangle = *(ParticleTriangle *)(state + 0x6C);
     func_1514FBFC(&burst, *((u8 *)arg1 + 0xC), *((u8 *)arg1 + 1));
     position[0] = *(f32 *)((u8 *)arg1 + 0x34);
     position[1] = *(f32 *)((u8 *)arg1 + 0x38);
@@ -1511,26 +1502,15 @@ typedef struct SightMessage {
     SightActor *actor;
 } SightMessage;
 
-typedef struct SightPayload70 {
-    SightActor *owner;
-    u8 pad4[9];
-    u8 selector;
-} SightPayload70;
-
-typedef struct SightEffect70 {
-    u8 pad0[0x70];
-    SightPayload70 payload;
-} SightEffect70;
-
-void func_151CAACC(SightEffect70 *arg0, SightMessage *arg1, u8 arg2) {
+void func_151CAACC(SightTwinObject *arg0, SightMessage *arg1, u8 arg2) {
     void (*callback)(void *, void **, u8);
 
     if (arg2 == 0x21) {
         // RULE-EXCEPTION: block, the reference ends this arm with its own branch and a second `lbu` of selector (0x40 and 0x44 into
         // the function); without this block's local that branch goes (score 265)
-        SightPayload70 *payload = &arg0->payload;
+        SightTwinPayload *payload = &arg0->payload;
 
-        if (arg1->actor == payload->owner) {
+        if ((u8 *)arg1->actor == payload->owner) {
             func_1516972C(arg0);
         }
     } else if (arg2 == 0) {

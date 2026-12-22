@@ -471,54 +471,51 @@ void func_150428D4(u8 *text, s32 *width, s32 *height, s32 *depth) {
             }
             font = 0;
             glyph = func_15042C40(text[i]);
-            // RULE-EXCEPTION: compiler-deleted test (maintainer ruling 2026-12-22, MATCH-PENDING): the ROM shows no test
-            // here, so its wording and position are a guess. font is always 0 at this point; func_150417AC, which draws
-            // the same glyph codes, does test `font != 1` (0x15041EB0). `if (font != 1) { ... } else { draw = 1; }` around the
-            // glyph tests gives the same bytes. Without the test, or without its unreachable draw = 1, the draw = 0 at
-            // 0x15042980 (or $t0,$zero,$zero) moves to $s4 in the delay slot at 0x1504296C (score 1452 to 1484).
+            // The compiler deletes this test, because font is always 0 here, so the ROM does not show it. The form follows
+            // func_150417AC, which draws the same glyph codes and does run the test (0x15041EB0) (ruling of 2026-12-23).
             if (font != 1) {
+                draw = 0;
+                if (glyph == 0x60) {
+                    *width += 4;
+                    if (lineHeight < 0xC) {
+                        lineHeight = 0xC;
+                    }
+                } else if (glyph < 0xA1 || glyph >= 0xA8) {
+                    if (glyph >= 0xA8 && glyph < 0x100) {
+                        s32 advance;
+                        s32 glyphHeight;
+                        f32 lift;
+                        s32 opaque;
+                        f32 scale;
+                        s32 extent;
+
+                        func_150415E0(glyph, &advance, &glyphHeight, &lift, &opaque, &scale);
+                        *width += advance * scale;
+                        extent = (s32)((s32)(glyphHeight * scale) - lift) + 1;
+                        if (lineHeight < extent) {
+                            lineHeight = extent;
+                        }
+                        if (*depth < lift) {
+                            *depth = lift;
+                        }
+                    } else if (glyph < 0xA1) {
+                        if (text[i] == '\n') {
+                            if (maxWidth < *width) {
+                                maxWidth = *width;
+                            }
+                            *width = 0;
+                            if (lineHeight < 0xC) {
+                                lineHeight = 0xC;
+                            }
+                            *height += lineHeight;
+                            lineHeight = 0;
+                        } else {
+                            draw = 1;
+                        }
+                    }
+                }
             } else {
                 draw = 1;
-            }
-            draw = 0;
-            if (glyph == 0x60) {
-                *width += 4;
-                if (lineHeight < 0xC) {
-                    lineHeight = 0xC;
-                }
-            } else if (glyph < 0xA1 || glyph >= 0xA8) {
-                if (glyph >= 0xA8 && glyph < 0x100) {
-                    s32 advance;
-                    s32 glyphHeight;
-                    f32 lift;
-                    s32 opaque;
-                    f32 scale;
-                    s32 extent;
-
-                    func_150415E0(glyph, &advance, &glyphHeight, &lift, &opaque, &scale);
-                    *width += advance * scale;
-                    extent = (s32)((s32)(glyphHeight * scale) - lift) + 1;
-                    if (lineHeight < extent) {
-                        lineHeight = extent;
-                    }
-                    if (*depth < lift) {
-                        *depth = lift;
-                    }
-                } else if (glyph < 0xA1) {
-                    if (text[i] == '\n') {
-                        if (maxWidth < *width) {
-                            maxWidth = *width;
-                        }
-                        *width = 0;
-                        if (lineHeight < 0xC) {
-                            lineHeight = 0xC;
-                        }
-                        *height += lineHeight;
-                        lineHeight = 0;
-                    } else {
-                        draw = 1;
-                    }
-                }
             }
             if (draw) {
                 *width += ((Game6EA90Glyph *)D_80085994[font])[glyph].width + ((Game6EA90Glyph *)D_80085994[font])[glyph].xOffset - 1;

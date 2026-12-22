@@ -59,27 +59,14 @@ void func_150D7120(Vec3f *arg0, u8 arg1, s32 arg2) {
     effect.values2[3] = 0.36400002f;
     func_1514FCE8((s16 *)&effect, arg1, arg2);
 }
-typedef struct GameD728CPayload {
-    s16 values[9];
-} GameD728CPayload;
-
 void func_151BFC40(ParticleSpreadConfig *, f32 *);
-void func_1514FBFC(void *, u8, s32);
-void func_1514FB98(void *, u8, s32);
+void func_1514FBFC(ParticleSurfaceEmitter *, u8, s32);
+void func_1514FB98(ParticleEmitter *, u8, s32);
 
-void func_150D728C(GameD728CPayload *arg0, Vec3f *arg1,
+void func_150D728C(ParticleTriangle *arg0, Vec3f *arg1,
                    f32 *arg2, u8 arg3, s32 arg4) {
-    struct {
-        Vec3f axis;
-        GameD728CPayload triangle;
-        f32 spread;
-        ParticleSpreadConfig config;
-    } upper;
-    struct {
-        Vec3f axis;
-        f32 spread;
-        ParticleSpreadConfig config;
-    } lower;
+    ParticleSurfaceEmitter upper;
+    ParticleEmitter lower;
 
     func_151C04F8((f32 *)arg1, arg3, arg4);
     func_151C05A4((f32 *)arg1, arg3, arg4);

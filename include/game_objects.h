@@ -741,6 +741,26 @@ typedef struct ParticleSpreadConfig {
     s8  callbackIndex;  // index into D_8008F8E0, -1 for none
 } ParticleSpreadConfig;
 
+/* Corner points of a surface triangle, three times x, y, z. */
+typedef struct ParticleTriangle {
+    s16 values[9];
+} ParticleTriangle;
+
+/* The argument of func_1514FB98: the streams fan out around axis. */
+typedef struct ParticleEmitter {
+    Vec3f axis;
+    f32 spread;         // largest sideways part of the direction, against 1000 times axis
+    ParticleSpreadConfig config;
+} ParticleEmitter;
+
+/* The argument of func_1514FBFC: the streams fan out around the normal of triangle, on the side axis points to. */
+typedef struct ParticleSurfaceEmitter {
+    Vec3f axis;
+    ParticleTriangle triangle;
+    f32 spread;         // as above, against 1000 times the normal
+    ParticleSpreadConfig config;
+} ParticleSurfaceEmitter;
+
 /* Settings for func_15150F90, which throws spinning pieces from one point. Base and Range as above. */
 typedef struct ParticleBurstConfig {
     s32 countBase;

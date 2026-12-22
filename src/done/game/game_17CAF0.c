@@ -74,20 +74,6 @@ void func_1514F808(u8 *arg0, f32 arg1, f32 *arg2) {
     arg2[2] = (*(f32 *)(arg0 + 0xC) + (*(f32 *)(arg0 + 0x24) * second + *(f32 *)(arg0 + 0x18) * first)) * arg1;
 }
 
-/* The arguments of func_1514FB98 and func_1514FBFC: the streams fan out around axis or around the normal of a triangle. */
-typedef struct Game17CAF0Emitter {
-    Vec3f axis;
-    f32 spread;
-    ParticleSpreadConfig config;
-} Game17CAF0Emitter;
-
-typedef struct Game17CAF0SurfaceEmitter {
-    Vec3f axis;
-    s16 triangle[9];
-    f32 spread;
-    ParticleSpreadConfig config;
-} Game17CAF0SurfaceEmitter;
-
 void func_151A2AD4(Vec3f *, Vec3f *, f32, f32, s32, f32, f32, f32, f32,
                   s16, s16, s16, s16, s16, s16, s8, u8, s32);
 
@@ -122,7 +108,7 @@ void func_1514F8F8(ParticleSpreadConfig *config, Vec3f *base,
 
 
 
-void func_1514FB98(Game17CAF0Emitter *arg0, u8 arg1, s32 arg2) {
+void func_1514FB98(ParticleEmitter *arg0, u8 arg1, s32 arg2) {
     Vec3f sp34;
     Vec3f sp28;
 
@@ -132,7 +118,7 @@ void func_1514FB98(Game17CAF0Emitter *arg0, u8 arg1, s32 arg2) {
                       arg1, arg2);
     }
 }
-void func_1514FBFC(Game17CAF0SurfaceEmitter *arg0, u8 arg1, s32 arg2) {
+void func_1514FBFC(ParticleSurfaceEmitter *arg0, u8 arg1, s32 arg2) {
     struct {
         f32 out_2C;
         f32 out_30;
@@ -145,7 +131,7 @@ void func_1514FBFC(Game17CAF0SurfaceEmitter *arg0, u8 arg1, s32 arg2) {
         Vec3f first;
     } locals;
 
-    if (func_15144E80(arg0->triangle, &locals.first, &locals.second, &locals.third)) {
+    if (func_15144E80(arg0->triangle.values, &locals.first, &locals.second, &locals.third)) {
         func_15145128(&locals.first.x, &locals.first.x, &locals.out_58, &locals.out_54);
         func_15145128(&locals.second.x, &locals.second.x, &locals.out_44, &locals.out_40);
         func_15145128(&locals.third.x, &locals.third.x, &locals.out_30, &locals.out_2C);

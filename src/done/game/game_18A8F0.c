@@ -821,7 +821,10 @@ void func_1515FB70(Game18A8F0State *arg0, Game18A8F0Selection *arg1) {
 
     if (arg0->field_3B == 1) {
         index = arg1->field_1C;
-        // RULE-EXCEPTION: empty test, the reference loads and tests the selection (0x1515FB80 lw v0,0x1C(a1); 0x1515FB84 bltz v0) with nothing guarded; a lone `index >= 0` test or no test loses both (score 725); other upper bounds also score 0, `< 3` follows func_1515F2E8
+        // The ROM performs only half of this empty test (ruling of 2026-12-23): `index < 3` leaves no instruction and follows
+        // func_1515F2E8; the ROM does not show the bound, others give the same bytes. `index >= 0` alone or no test loses the
+        // other half too (score 725).
+        // rom-evidence: lw $v0,0x1C($a1) at 0x1515FB80 and bltz $v0 at 0x1515FB84 load the selection and test index >= 0
         if ((index >= 0) && (index < 3)) {
         }
     }

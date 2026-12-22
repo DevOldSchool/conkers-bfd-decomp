@@ -38,14 +38,10 @@ void func_151BFC40(ParticleSpreadConfig *config, f32 *spread) {
 }
 void func_151BFC40(ParticleSpreadConfig *, f32 *);
 void func_151C0418(void *, u8, s32);
-void func_1514FB98(void *, u8, s32);
+void func_1514FB98(ParticleEmitter *, u8, s32);
 
 void func_151BFDA0(void *arg0, f32 *arg1, s32 arg2, u8 arg3, s32 arg4) {
-    struct {
-        Vec3f axis;
-        f32 spread;
-        ParticleSpreadConfig config;
-    } effect;
+    ParticleEmitter effect;
 
     func_151C0418(arg0, arg3, arg4);
     func_151C04F8((s32)arg0, arg3, arg4);
@@ -63,23 +59,10 @@ void func_151BFDA0(void *arg0, f32 *arg1, s32 arg2, u8 arg3, s32 arg4) {
 s32 func_15144E80(void *, void *, void *, void *);
 void func_151C0644(s32, u8, s32);
 void func_151C0360(s32, s32, u8, s32);
-void func_1514FBFC(void *, u8, s32);
+void func_1514FBFC(ParticleSurfaceEmitter *, u8, s32);
 
 void func_151BFE84(void *arg0, void *arg1, void *arg2,
                    s32 arg3, u8 arg4, s32 arg5) {
-    typedef struct { s16 values[9]; } Triangle;
-    typedef struct {
-        Vec3f axis;
-        Triangle triangle;
-        f32 spread;
-        ParticleSpreadConfig config;
-    } Upper;
-    typedef struct {
-        Vec3f axis;
-        f32 spread;
-        ParticleSpreadConfig config;
-    } Lower;
-
     func_151C0418(arg1, arg4, arg5);
     func_151C04F8((s32)arg1, arg4, arg5);
     func_151C05A4((s32)arg1, arg4, arg5);
@@ -98,17 +81,17 @@ void func_151BFE84(void *arg0, void *arg1, void *arg2,
     }
     if (((u8 *)&arg3)[3] != 0) {
         if (arg0 != 0) {
-            Upper upper;
+            ParticleSurfaceEmitter upper;
 
             upper.axis.x = -((f32 *)arg2)[0];
             upper.axis.y = -((f32 *)arg2)[1];
             upper.axis.z = -((f32 *)arg2)[2];
-            upper.triangle = *(Triangle *)arg0;
+            upper.triangle = *(ParticleTriangle *)arg0;
             upper.config.position = *(Vec3f *)arg1;
             func_151BFC40(&upper.config, &upper.spread);
             func_1514FBFC(&upper, arg4, arg5);
         } else {
-            Lower lower;
+            ParticleEmitter lower;
 
             lower.axis.x = -((f32 *)arg2)[0];
             lower.axis.y = -((f32 *)arg2)[1];

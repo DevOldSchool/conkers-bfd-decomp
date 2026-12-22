@@ -657,23 +657,12 @@ s32 func_151BB0E0(Game1E73B0SoundRecord *record, s32 *active, u32 *volume,
     }
     return 1;
 }
-typedef struct Game1E73B0Surface {
-    s16 data[9];
-} Game1E73B0Surface;
-
-typedef struct Game1E73B0Burst {
-    Vec3f axis;
-    Game1E73B0Surface surface;
-    f32 spread;
-    ParticleSpreadConfig config;
-} Game1E73B0Burst;
-
 typedef struct Game1E73B0Spray {
     s32 field00;
     s32 field04;
     Vec3f position;
     Vec3f direction;
-    Game1E73B0Surface surface;
+    ParticleTriangle surface;
     f32 field34;
     f32 field38;
     f32 field3C;
@@ -689,7 +678,7 @@ typedef struct Game1E73B0Spray {
 s32 func_150AC9C0(f32, f32, f32, f32, f32, f32, void *, s16 *,
                   f32 *, f32 *, f32 *, f32 *, s32 *, void *, f32);
 s32 func_15145C90(s32);
-void func_1514FBFC(void *, u8, s32);
+void func_1514FBFC(ParticleSurfaceEmitter *, u8, s32);
 void func_15151D6C(void *, void *, void *, u32, u8, s32);
 void func_15055A2C(s32, f32, f32, f32, s32);
 s32 func_15144E80(void *, void *, void *, void *);
@@ -698,14 +687,14 @@ void func_151BBFBC(s32, s32, u8, s32);
 void func_151C0644(void *, u8, s32);
 
 void func_151BB61C(s32 arg0, f32 *arg1, f32 *arg2, u8 arg3, s32 arg4) {
-    Game1E73B0Surface surface;
+    ParticleTriangle surface;
     Vec3f hit;
     Vec3f delta;
     s32 id;
     Vec3f normal;
     Vec3f tangent;
     Vec3f facing;
-    Game1E73B0Burst burst;
+    ParticleSurfaceEmitter burst;
 
     if (arg0 != 0) {
         func_15055A2C(0, arg1[0], arg1[1], arg1[2], 0);
@@ -716,7 +705,7 @@ void func_151BB61C(s32 arg0, f32 *arg1, f32 *arg2, u8 arg3, s32 arg4) {
         func_151C05F0(arg1, arg3, arg4);
         func_151C04F8(arg1, arg3, arg4);
         func_151BBEE4(arg1, arg3, arg4);
-        if (func_150AC9C0(arg1[0], arg1[1], arg1[2], delta.x, delta.y, delta.z, NULL, surface.data,
+        if (func_150AC9C0(arg1[0], arg1[1], arg1[2], delta.x, delta.y, delta.z, NULL, surface.values,
                           &hit.x, &hit.y, &hit.z, NULL, &id, NULL, 0.0f) != 0) {
             if (func_15145C90(id) != 0) {
                 func_151BBFBC((s32)&surface, (s32)&hit, arg3, arg4);
@@ -727,7 +716,7 @@ void func_151BB61C(s32 arg0, f32 *arg1, f32 *arg2, u8 arg3, s32 arg4) {
             burst.axis.x = -delta.x;
             burst.axis.y = -delta.y;
             burst.axis.z = -delta.z;
-            burst.surface = surface;
+            burst.triangle = surface;
             burst.spread = 494.0f;
             burst.config.position = hit;
             burst.config.streamCountBase = 3;

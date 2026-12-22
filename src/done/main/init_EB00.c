@@ -567,7 +567,7 @@ extern SoundArrayRecord D_80041FE0[];
 void func_80011624(SoundArrayRecord *, s32 *, s32, s32);
 s32 func_85083E0C(s32);
 
-u16 func_8000FA64(u16 sound, s16 x, volatile s16 y, s16 z, s32 volume,
+u16 func_8000FA64(u16 sound, s16 x, volatile s16 y, s16 z, s32 volume, // volatile: the ROM keeps y in its home, sh $v0,0x32($sp) at 0x8000FB2C and lh $t0,0x32($sp) at 0x8000FB40; without it 2820
                   u16 farDistance, s16 nearDistance, void *callback,
                   s32 owner, s32 key, s32 flags, s32 cents) {
     s32 count;

@@ -1537,67 +1537,6 @@ void func_1505959C(void *arg0, s32 arg1, void *arg2) {
 
 void func_1505959C(void *, s32, void *);
 
-typedef struct Game83300ActorState {
-    u8 pad0[0x8];
-    s16 unk_8;
-    u8 padA[0xD];
-    u8 unk_17;
-    s16 unk_18;
-    u8 unk_1A;
-    u8 pad1B[0x6];
-    u8 unk_21;
-    s8 unk_22;
-    u8 pad23[0x3];
-    s8 unk_26;
-    u8 pad27[0x9];
-    s8 unk_30;
-    u8 unk_31;
-    u8 pad32[0x4];
-    u8 unk_36;
-    u8 pad37[0x5];
-    s8 unk_3C;
-    u8 pad3D[0x9];
-    s16 unk_46;
-    u8 pad48[0x4];
-    u16 unk_4C;
-    u8 unk_4E;
-    u8 unk_4F;
-    u8 unk_50;
-    u8 unk_51;
-    u8 pad52;
-    u8 unk_53;
-    u8 unk_54;
-    s8 unk_55;
-    u8 pad56;
-    u8 unk_57;
-    s8 unk_58;
-    u8 pad59[0xF];
-    u16 unk_68;
-    u8 pad6A;
-    u8 unk_6B;
-    u8 pad6C[0xC];
-    u8 unk_78;
-    u8 pad79[0x2];
-    u8 unk_7B;
-    u8 pad7C[0x8];
-    u8 unk_84;
-    u8 unk_85[0x10];
-    u8 unk_95;
-    u8 pad96;
-    s8 unk_97;
-    u8 unk_98;
-    u8 pad99[0x7B];
-    s16 unk_114;
-    u8 pad116[0x4];
-    u8 unk_11A;
-    u8 pad11B[5];
-    u8 unk_120;
-    u8 pad121[0x76];
-    u8 unk_197;
-    u8 pad198[0x14];
-    s8 unk_1AC;
-} Game83300ActorState;
-
 void func_150597FC(struct127 *arg0) {
     struct127 *actor;
     struct126 *state;
@@ -1622,7 +1561,7 @@ void func_150597FC(struct127 *arg0) {
                 (arg0->id != 0xA9 || actor->team == 0) && (arg0->id != 0xA8 || actor->team != 0)) {
                 actor->carriedActor = D_800C3E78 + 0x64;
                 actor->xz_velocity = 0.0f;
-                ((Game83300ActorState *)state)->unk_18 = 0;
+                state->unk_18 = 0;
                 func_1505959C(arg0, i, state);
             }
         }
@@ -2014,6 +1953,67 @@ void func_1505A770(void *arg0) {
         }
     }
 }
+
+typedef struct Game83300ActorState {
+    u8 pad0[0x8];
+    s16 unk_8;
+    u8 padA[0xD];
+    u8 unk_17;
+    u8 pad18[0x2];
+    u8 unk_1A;
+    u8 pad1B[0x6];
+    u8 unk_21;
+    s8 unk_22;
+    u8 pad23[0x3];
+    s8 unk_26;
+    u8 pad27[0x9];
+    s8 unk_30;
+    u8 unk_31;
+    u8 pad32[0x4];
+    u8 unk_36;
+    u8 pad37[0x5];
+    s8 unk_3C;
+    u8 pad3D[0x9];
+    s16 unk_46;
+    u8 pad48[0x4];
+    u16 unk_4C;
+    u8 unk_4E;
+    u8 unk_4F;
+    u8 unk_50;
+    u8 unk_51;
+    u8 pad52;
+    u8 unk_53;
+    u8 unk_54;
+    s8 unk_55;
+    u8 pad56;
+    u8 unk_57;
+    s8 unk_58;
+    u8 pad59[0xF];
+    u16 unk_68;
+    u8 pad6A;
+    u8 unk_6B;
+    u8 pad6C[0xC];
+    u8 unk_78;
+    u8 pad79[0x2];
+    u8 unk_7B;
+    u8 pad7C[0x8];
+    u8 unk_84;
+    u8 unk_85[0x10];
+    u8 unk_95;
+    u8 pad96;
+    s8 unk_97;
+    u8 unk_98;
+    u8 pad99[0x7B];
+    s16 unk_114;
+    u8 pad116[0x4];
+    u8 unk_11A;
+    u8 pad11B[5];
+    u8 unk_120;
+    u8 pad121[0x76];
+    u8 unk_197;
+    u8 pad198[0x14];
+    s8 unk_1AC;
+} Game83300ActorState;
 
 typedef struct {
     u8 pad_0[0x318];

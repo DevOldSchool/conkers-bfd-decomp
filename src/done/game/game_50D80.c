@@ -1237,7 +1237,7 @@ void func_150D02B4(u8, u8 *, s16, u8, s32);
 void func_150D04C4(u8, u8 *, s16, u8, s32);
 void func_150DB518(s32, s32, s32, s32, s32, s16, u8, s32);
 void func_150DB9E0(void *, s32, u8);
-void func_150E06D8(void *, s32, u8, s32);
+void func_150E06D8(void *, u8, u8, s32);
 void func_150E1AB0(s32, f32, f32, f32, f32, f32, f32, f32, f32, f32, f32, s16, u16, s8, s16, s16, s32, u8, u8, s32, u8, u8, f32, f32, f32, f32, f32, f32);
 void func_150E2DB4(s32, u8, s16, s32, f32, f32, f32, f32, f32, f32, s16, s16, u16, u8);
 void func_150E3340(void *, void *, s32, s16);
@@ -2084,7 +2084,7 @@ s32 func_150265CC(Game50D80CommandFields *arg0, s32 arg1, s32 arg2, s32 arg3, s3
                         func_150FB324(arg5, (u8) arg8, 1);
                         break;
                     case 0x4A:
-                        func_150E06D8(arg5, (u8) arg0->variant, arg8, 1);
+                        func_150E06D8(arg5, arg0->variant, arg8, 1);
                         break;
                     case 0x97:
                         func_150F97EC(arg5, arg8, 1);

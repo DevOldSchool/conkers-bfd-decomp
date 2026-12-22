@@ -13,14 +13,14 @@ s32 func_1509BFB0(s32, s32, s32, ...);
 
 void func_150BE850(struct108 *arg0) {
     s32 group;
-    s32 handle;
-    s32 temp_v0;
+    s32 carriedActor;
+    s32 spawnIndex;
     f32 value;
 
     group = func_1509BE40(0, 0x2006, 0xB7);
-    handle = func_1509BE40(0, group | 0x2000, 0xBC);
-    temp_v0 = func_1509BE40(0, 0x2000, 0xBB);
-    if (handle != 0 && temp_v0 != -1) {
+    carriedActor = func_1509BE40(0, group | 0x2000, 0xBC);
+    spawnIndex = func_1509BE40(0, 0x2000, 0xBB);
+    if (carriedActor != 0 && spawnIndex != -1) {
         func_1509BFB0(0, 0x400E, 1);
         if (arg0->movementMode != 8) {
             func_1512868C(arg0);

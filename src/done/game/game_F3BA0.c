@@ -70,7 +70,7 @@ void func_150C6870(void *arg0) {
     s32 temp_a2;
 
     temp_a2 = *(s32 *)((u8 *)arg0 + 0x18);
-    if (*(volatile s32 *)((u8 *)arg0 + 0x70) != 0) {
+    if (*(volatile s32 *)((u8 *)arg0 + 0x70) != 0) { // volatile: the ROM loads the pointer twice, lw at 0x150C687C (test) and 0x150C688C (use); one load scores 420
         GameF3BA0Timer *timer = (GameF3BA0Timer *)(*(u8 **)((u8 *)arg0 + 0x70) + 0x58);
 
         timer->unk4 = 1;
