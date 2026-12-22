@@ -135,22 +135,22 @@ void func_15052490(void *arg0, u16 arg1, f32 arg2, f32 arg3) {
     }
     *(f32 *)((u8 *)arg0 + 0xB8) = (f32) (*(f32 *)((u8 *)arg0 + 0xB8) + (arg2 * arg3));
 }
-void func_1505250C(void *arg0, s32 arg1) {
+void func_1505250C(struct127 *arg0, s32 arg1) {
     s16 temp_v0;
     s16 temp_v1;
 
-    temp_v0 = *(s16 *)((u8 *)arg0 + 0xCE);
-    temp_v1 = *(s16 *)((u8 *)arg0 + 0xCC);
+    temp_v0 = arg0->unkCE;
+    temp_v1 = arg0->unkCC;
     if (temp_v0 != temp_v1) {
         if (temp_v1 < temp_v0) {
-            *(s16 *)((u8 *)arg0 + 0xCC) = (s16) (temp_v1 + ((s32) (temp_v0 - temp_v1) / 12) + 1);
-            if (temp_v0 < *(s16 *)((u8 *)arg0 + 0xCC)) {
-                *(s16 *)((u8 *)arg0 + 0xCC) = temp_v0;
+            arg0->unkCC = (s16) (temp_v1 + ((s32) (temp_v0 - temp_v1) / 12) + 1);
+            if (temp_v0 < arg0->unkCC) {
+                arg0->unkCC = temp_v0;
             }
         } else {
-            *(s16 *)((u8 *)arg0 + 0xCC) = (s16) ((temp_v1 + ((s32) (temp_v0 - temp_v1) / 12)) - 1);
-            if (*(s16 *)((u8 *)arg0 + 0xCC) < temp_v0) {
-                *(s16 *)((u8 *)arg0 + 0xCC) = temp_v0;
+            arg0->unkCC = (s16) ((temp_v1 + ((s32) (temp_v0 - temp_v1) / 12)) - 1);
+            if (arg0->unkCC < temp_v0) {
+                arg0->unkCC = temp_v0;
             }
         }
     }

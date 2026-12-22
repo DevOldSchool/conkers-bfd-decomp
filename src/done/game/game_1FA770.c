@@ -572,13 +572,13 @@ typedef struct {
     u8 unkC[0x10];
 } Game1FA770TrailPoint;
 
-void func_151CE51C(void *arg0, void *arg1) {
+void func_151CE51C(struct127 *arg0, struct178 *arg1) {
     f32 position[3];
     f32 radius;
     f32 height;
     u8 *obj;
 
-    obj = func_151CE634(*(s32 *)((u8 *)arg1 + 0x18));
+    obj = func_151CE634(arg1->unk_18.w);
     if (obj != 0) {
         func_1515C1A0(arg0, position, &radius, &height);
         if (*(u16 *)(obj + 0x1E) & 8) {

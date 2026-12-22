@@ -287,7 +287,7 @@ s32 func_15088A08(void *, f32);
 void func_15088F30(GameB4080SearchEntry *, f32 *, f32 *, f32 *);
 f32 func_150497E0(f32 *, s32, f32);
 f32 func_150498A4(f32 *, s32, f32, f32 *);
-s32 func_1508802C(u8 *, u8 *, s32);
+s32 func_1508802C(u8 *, struct127 *, s32);
 f32 func_15047C00(f32);
 f32 func_15047D60(f32);
 f32 sqrtf(f32);
@@ -460,7 +460,7 @@ void func_15087350(s32 arg0, s32 arg1, f32 arg2) {
             entry->time1C += D_800BE9E4;
         }
         if (entry->mode30 >= 2 && actor->unk31C->unk84 == 0) {
-            func_1508802C((u8 *)entry, (u8 *)actor, 0xD);
+            func_1508802C((u8 *)entry, actor, 0xD);
         }
         if (arg0 == 0) {
             for (i = 0; i < D_800D2398; i++) {
@@ -544,7 +544,7 @@ void func_15087DCC(s32 arg0, s32 arg1) {
 /* Call context: func_1505A630: unique active project prototype */
 u16 func_1505A630(f32, f32, s32);
 
-void func_15087E54(s32 arg0, u8 *arg1) {
+void func_15087E54(s32 arg0, struct127 *arg1) {
     s32 angle;
     u16 temp_t7;
     u16 temp_t9;
@@ -554,19 +554,19 @@ void func_15087E54(s32 arg0, u8 *arg1) {
         temp_v0 = (void *)&D_800872A0[arg0];
         angle = (func_1505A630(*(f32 *)((u8 *)temp_v0 + 0x10), *(f32 *)((u8 *)temp_v0 + 0xC), 0) + 0x4000);
         temp_t7 = angle;
-        temp_t9 = temp_t7 - *(u16 *)((u8 *)arg1 + 0x76);
+        temp_t9 = temp_t7 - arg1->unk76;
         if (temp_t9 & 0x8000) {
             if (temp_t9 < 0xDBFF) {
-                *(u16 *)((u8 *)arg1 + 0x76) = (u16) (temp_t7 + 0x2400);
+                arg1->unk76 = (u16) (temp_t7 + 0x2400);
             }
         } else if (temp_t9 >= 0x2401) {
-            *(u16 *)((u8 *)arg1 + 0x76) = (u16) (temp_t7 - 0x2400);
+            arg1->unk76 = (u16) (temp_t7 - 0x2400);
         }
     }
 }
 /* Call context: func_1505A630: unique active declaration in the allowed source */
 
-void func_15087EF0(s32 arg0, u8 *arg1) {
+void func_15087EF0(s32 arg0, struct127 *arg1) {
     union { u8 *entry; s32 angle; } value;
     s32 temp_v0;
 
@@ -586,7 +586,7 @@ void func_15087EF0(s32 arg0, u8 *arg1) {
                 value.angle = (temp_v0 + 0x3600) & 0xFFFF;
             }
         }
-        *(s16 *)((u8 *)arg1 + 0x76) = value.angle;
+        arg1->unk76 = value.angle;
     }
 }
 
@@ -609,31 +609,31 @@ void func_15087FEC(s32 arg0, s32 arg1) {
 }
 s32 func_1507BB28(s32, s32);
 
-s32 func_1508802C(u8 *arg0, u8 *arg1, s32 arg2) {
-    void *object;
+s32 func_1508802C(u8 *arg0, struct127 *arg1, s32 arg2) {
+    struct126 *object;
 
-    object = *(void **)(arg1 + 0x31C);
-    if (*(u8 *)((u8 *)object + 0x120) != 0) {
+    object = arg1->unk31C;
+    if (object->unk120 != 0) {
         return 1;
     }
-    if (D_800D18A0 & (1 << ((struct127 *)arg1 - D_800CC2D0))) {
+    if (D_800D18A0 & (1 << (arg1 - D_800CC2D0))) {
         return 1;
     }
-    *(u8 *)((u8 *)object + 0x84) = 1;
-    *(s32 *)arg1 = 0xC;
-    *(s8 *)(arg1 + 0x232) = arg2;
-    D_800D154C = (struct127 *)arg1;
+    object->unk84 = 1;
+    arg1->interaction_state = 0xC;
+    arg1->unk232 = arg2;
+    D_800D154C = arg1;
     D_800C3E78 = *(s8 *)(arg0 + 0x31);
-    *(s32 *)(arg1 + 0x218) = func_1507BB28(0, arg2);
-    *(s16 *)(arg1 + 0x21C) = 0;
-    *(u8 *)(arg1 + 0x125) = 0xFF;
+    arg1->unk218 = (struct216 *)func_1507BB28(0, arg2);
+    arg1->unk21C = 0;
+    arg1->immune = 0xFF;
     *(s8 *)(arg0 + 0x30) = 2;
     return 0;
 }
 
 s32 func_150880F8(s32 arg0, s32 arg1) {
     u8 *entry;
-    u8 *actor;
+    struct127 *actor;
     s32 result;
     s8 state;
 
@@ -643,12 +643,12 @@ s32 func_150880F8(s32 arg0, s32 arg1) {
     }
     entry = (u8 *)&D_800872A0[arg0];
     state = *(s8 *)(entry + 0x30);
-    actor = (u8 *)&D_800CC2D0[*(s8 *)(entry + 0x31)];
+    actor = &D_800CC2D0[*(s8 *)(entry + 0x31)];
     if (state == 0) {
         result = func_1508802C(entry, actor, arg1);
     } else if (state == 1) {
         *(s8 *)(entry + 0x30) = 2;
-        *(u8 *)(actor + 0x125) = 0xFF;
+        actor->immune = 0xFF;
     }
     *(s8 *)(entry + 0x2A) = D_800D239A;
     D_800D239A++;

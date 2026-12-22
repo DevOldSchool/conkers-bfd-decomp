@@ -426,7 +426,7 @@ void func_150E8470(void *arg0) {
         packet.field1A = 0xAA;
         packet.field1C = 0xFF;
         packet.field24 = D_800A1370;
-        packet.position = *(Vec3f *)state;
+        packet.position = state->position;
         speedScale = 0.001f;
         packet.x3C = 0.0f;
         packet.y40 = 0.0f;

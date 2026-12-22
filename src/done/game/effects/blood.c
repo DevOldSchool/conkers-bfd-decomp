@@ -394,7 +394,7 @@ void func_151347CC(Blood347CCState *arg0, Blood347CCEvent *arg1, u8 arg2) {
             return;
         }
         arg0->field1C = temp_v0;
-        arg0->field18 = *((u8 *)arg1 + 8);
+        arg0->field18 = arg1->field08;
     }
 }
 void func_151348F0(f32 arg0, f32 arg1, s32 arg2, s32 arg3) {
@@ -1459,7 +1459,7 @@ extern Blood1380B4Vector D_800A3FF8;
 extern Blood1380B4Vector D_800A40C8;
 extern Blood1380B4Vector D_800A40F8;
 
-void func_15136C3C(Blood36C3CActor *arg0, u8 arg1, u8 arg2, u8 arg3, u8 arg4,
+void func_15136C3C(struct127 *arg0, u8 arg1, u8 arg2, u8 arg3, u8 arg4,
                    u8 arg5, u8 arg6, s32 arg7) {
     Vec3f position;
     f32 unused0;
@@ -1473,7 +1473,7 @@ void func_15136C3C(Blood36C3CActor *arg0, u8 arg1, u8 arg2, u8 arg3, u8 arg4,
     if (arg0 == NULL) {
         return;
     }
-    halfHeight = (arg0->unk14C + arg0->unk150) * 0.5f;
+    halfHeight = (arg0->xz_scale + arg0->y_scale) * 0.5f;
     func_1515C244(arg0, &position, &unused0, &unused1);
     kind = func_15134070(arg0);
     if (kind == 0x63) {
@@ -1482,7 +1482,7 @@ void func_15136C3C(Blood36C3CActor *arg0, u8 arg1, u8 arg2, u8 arg3, u8 arg4,
     func_1504715C(&hit, arg0);
     if (arg3 != 0) {
         func_1513A24C(&position, D_80089A20[kind], &D_800A3C30,
-                      ((arg5 != 0) || ((kind == 4) && (arg0->unk4 != 0x16)))
+                      ((arg5 != 0) || ((kind == 4) && (arg0->id != 0x16)))
                           ? D_800A3F14[kind] - 2
                           : D_800A3F14[kind],
                       halfHeight, kind, D_800A3F64[kind], (u8 *)arg0, &hit, arg6,

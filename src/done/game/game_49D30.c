@@ -2179,18 +2179,18 @@ void func_15022640(s32 arg0, s32 arg1) {
 void func_15022640(s32, s32);
 
 void func_150226BC(s32 arg0, s32 arg1) {
-    void *temp_v0;
-    void *sp1C;
+    PlacedObject *temp_v0;
+    PlacedObject *sp1C;
     void *temp_v1;
 
     if (*(u16 *)((u8 *)D_800C35C8[arg1] + (arg0 * 2)) != 0) {
         temp_v1 = (void *)((u8 *)D_800C35F0[arg1] + (arg0 * 8));
         if (*(u16 *)((u8 *)temp_v1 + 0) == 3) {
             temp_v0 = func_151149AC(*(u8 *)((u8 *)temp_v1 + 2));
-            if ((temp_v0 != 0) && (*(u8 *)((u8 *)temp_v0 + 0x6E) == 1)) {
+            if ((temp_v0 != 0) && (temp_v0->disabled == 1)) {
                 sp1C = temp_v0;
-                func_15022640(*(u8 *)((u8 *)temp_v0 + 0x72), arg1);
-                *(s8 *)((u8 *)sp1C + 0x6E) = 0;
+                func_15022640(temp_v0->objectId, arg1);
+                sp1C->disabled = 0;
             }
         }
     }

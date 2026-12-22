@@ -333,7 +333,7 @@ typedef struct Game11D830SpawnTail {
 f32 func_150ADA68(void);
 void *func_10022EC0(void *, const void *, u32);
 
-void func_150F0BEC(u8 *arg0) {
+void func_150F0BEC(struct127 *arg0) {
     Game11D830EffectInitPacket packet;
     Game11D830SpawnTail tail;
     void *result;
@@ -358,9 +358,9 @@ void func_150F0BEC(u8 *arg0) {
     packet.colors[8] = 0xFF;
     packet.height = 250.0f;
     packet.width = 250.0f;
-    packet.position.x = *(f32 *)(arg0 + 0x14);
-    packet.position.y = *(f32 *)(arg0 + 0x18);
-    packet.position.z = *(f32 *)(arg0 + 0x1C);
+    packet.position.x = arg0->x_position;
+    packet.position.y = arg0->y_position;
+    packet.position.z = arg0->z_position;
     packet.vector1 = D_800A5480;
     packet.vector2 = D_800A5480;
     packet.field_1E = 1;
@@ -390,7 +390,7 @@ void func_150F0BEC(u8 *arg0) {
     packet.field_68 = 0;
     tail.actor = arg0;
     packet.field_6C = D_800A1860;
-    tail.mode = arg0[0x3B];
+    tail.mode = arg0->unique_id;
     tail.x = 2.0f * func_150ADA68() * D_800A1864;
     tail.y = 2.0f * func_150ADA68() * D_800A1868;
     tail.z = 2.0f * func_150ADA68() * D_800A186C;
@@ -462,16 +462,16 @@ typedef struct Game11D830SpawnPacket {
     f32 field_14;
 } Game11D830SpawnPacket;
 
-void func_150F10D4(void *arg0) {
+void func_150F10D4(struct127 *arg0) {
     Game11D830SpawnPacket packet;
     u8 *temp_v0;
 
     packet.field_0 = arg0;
-    packet.field_4 = *(u8 *)((u8 *)arg0 + 0x3B);
+    packet.field_4 = arg0->unique_id;
     packet.field_8 = 0.0f;
-    packet.field_C = *(f32 *)((u8 *)arg0 + 0x14);
-    packet.field_10 = *(f32 *)((u8 *)arg0 + 0x18);
-    packet.field_14 = *(f32 *)((u8 *)arg0 + 0x1C);
+    packet.field_C = arg0->x_position;
+    packet.field_10 = arg0->y_position;
+    packet.field_14 = arg0->z_position;
     temp_v0 = func_15149130(0x12C, -1, 0x4C, -1, 0, 0x3A, 0x18, 0xFF, 1);
     if (temp_v0 != 0) {
         func_10022EC0((void *)(temp_v0 + 0x28), &packet, 0x18);
@@ -767,18 +767,18 @@ GameCommand *func_150F1B48(GameCommand *arg0, s32 arg1) {
     }
     return arg0;
 }
-void func_150F1CB0(void *arg0) {
-    if (*(u16 *)((u8 *)arg0 + 0x84) == 0x14) {
-        *(u8 *)((u8 *)arg0 + 0x68) = 0x1B;
+void func_150F1CB0(struct127 *arg0) {
+    if (arg0->unk84.uh == 0x14) {
+        arg0->unk_68[0] = 0x1B;
     } else {
-        *(u8 *)((u8 *)arg0 + 0x68) = 0xC;
+        arg0->unk_68[0] = 0xC;
     }
-    *(u8 *)((u8 *)arg0 + 0x69) = 0x13;
-    if ((*(s32 *)((u8 *)arg0 + 0x2E4) & 3) == 3) {
-        *(u8 *)((u8 *)arg0 + 0x69) = 0x14;
+    arg0->unk_68[1] = 0x13;
+    if ((arg0->unk2E4.w & 3) == 3) {
+        arg0->unk_68[1] = 0x14;
     }
-    if ((*(s32 *)((u8 *)arg0 + 0x2E4) & 0xC) == 0xC) {
-        *(u8 *)((u8 *)arg0 + 0x69) = 0x17;
+    if ((arg0->unk2E4.w & 0xC) == 0xC) {
+        arg0->unk_68[1] = 0x17;
     }
 }
 typedef struct GameF1D10Burst {

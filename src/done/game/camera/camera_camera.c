@@ -38,13 +38,13 @@ void func_15122AE0(void) {
 }
 void func_15097798(s32);
 void func_1510B128(s32, f32, f32, f32, f32);
-void func_15123508(void *);
-void func_15125394(void *);
+void func_15123508(struct108 *);
+void func_15125394(struct108 *);
 void func_15125594(void *);
 void func_151256BC(u8 *);
 void func_15126138(u8 *);
 void func_15127EB8(struct108 *);
-void func_151283B8(void *);
+void func_151283B8(struct108 *);
 s32 func_15128540(u8 *);
 void func_15128680(s32);
 void func_1512B100(void *);
@@ -65,7 +65,7 @@ void func_15125DB4(struct108 *);
 void func_15125C40();
 void func_151284C4();
 void func_1512317C(u8 *);
-void func_15125924(u8 *);
+void func_15125924(struct108 *);
 
 void func_15122C5C(struct108 *arg0) {
     f32 var_fv0;
@@ -133,7 +133,7 @@ void func_15122C5C(struct108 *arg0) {
         }
         func_15123568(arg0);
         func_1512C200((s32)arg0);
-        func_15125924((u8 *)arg0);
+        func_15125924(arg0);
         func_151283B8(arg0);
         if (arg0->unk23C) {
             func_15125594(arg0);
@@ -252,13 +252,13 @@ void func_1512317C(u8 *arg0) {
         }
     }
 }
-void func_15123508(void *arg0) {
-    if (*(s32 *)((u8 *)arg0 + 0x84) & 2) {
-        if ((*(u16 *)((u8 *)arg0 + 0x36A) & 2) && (*(s32 *)((u8 *)arg0 + 0x698) == 0)) {
-            *(s32 *)((u8 *)arg0 + 0x6B0) = -1;
+void func_15123508(struct108 *arg0) {
+    if (arg0->unk84 & 2) {
+        if ((arg0->unk36A & 2) && (arg0->unk698 == 0)) {
+            arg0->unk6B0 = -1;
         }
-        if ((*(u16 *)((u8 *)arg0 + 0x36A) & 1) && (*(s32 *)((u8 *)arg0 + 0x698) == 0)) {
-            *(s32 *)((u8 *)arg0 + 0x6B0) = 1;
+        if ((arg0->unk36A & 1) && (arg0->unk698 == 0)) {
+            arg0->unk6B0 = 1;
         }
     }
 }
@@ -371,7 +371,7 @@ void func_151236D0(u8 *arg0) {
     }
     func_1515BA10(*(u8 *)(arg0 + 0x23D));
 }
-void func_15125394(void *);
+void func_15125394(struct108 *);
 
 s32 func_15123934(void *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     u8 *temp_v0;
@@ -948,20 +948,20 @@ void func_15125330(void *arg0) {
     *(f32 *)((u8 *)arg0 + 0x37C) = temp_fv0;
     *(f32 *)((u8 *)arg0 + 0x39C) = (f32) (temp_fv0 * D_800A3524);
 }
-void func_15125394(void *arg0) {
+void func_15125394(struct108 *arg0) {
     s32 var_v0;
     s32 temp_v1;
     s32 mask;
 
     var_v0 = 0;
-    temp_v1 = *(s32 *)((u8 *)arg0 + 0x2C);
+    temp_v1 = arg0->unk2C;
     if (!(temp_v1 & 1)) {
         do {
             var_v0 += 1;
             mask = 1 << var_v0;
         } while (!(temp_v1 & mask));
     }
-    *(s16 *)((u8 *)arg0 + 0) = var_v0;
+    arg0->unk0 = var_v0;
 }
 void func_15124AB4(void *);
 void func_1512523C(void *);
@@ -1033,18 +1033,18 @@ s32 func_15125490(void *arg0) {
     }
 }
 
-void func_151254F4(void *arg0, s32 arg1) {
+void func_151254F4(struct108 *arg0, s32 arg1) {
     f32 scale;
 
     scale = 0.01745329238474369f;
-    *(f32 *)((u8 *)arg0 + 0x3A0) = *(f32 *)((u8 *)arg0 + 0x380) * scale;
-    *(f32 *)((u8 *)arg0 + 0x398) = *(f32 *)((u8 *)arg0 + 0x388) * scale;
+    arg0->unk3A0 = arg0->unk380 * scale;
+    arg0->unk398 = arg0->unk388 * scale;
     func_15124AB4(arg0);
     func_151239CC(arg0, 1);
-    *((u8 *)*(void **)((u8 *)arg0 + 0x3D4) + 0x198) = 0;
-    *(s16 *)((u8 *)arg0 + 0x73C) = 0;
-    *(void **)((u8 *)arg0 + 0x3D0) = &D_800CC2D0[(u32)arg1];
-    *(f32 *)((u8 *)arg0 + 0x670) = 0.0f;
+    arg0->unk3D4->unk198 = 0;
+    arg0->unk73C = 0;
+    arg0->unk3D0 = &D_800CC2D0[(u32)arg1];
+    arg0->unk670 = 0.0f;
 }
 
 void func_15125594(void *arg0) {
@@ -1146,12 +1146,12 @@ void func_151256BC(u8 *arg0) {
     }
 }
 
-void func_15125924(u8 *arg0) {
+void func_15125924(struct108 *arg0) {
     s32 type;
     s32 value;
     u8 *target;
 
-    target = *(u8 **)(arg0 + 0x3D4);
+    target = (u8 *)arg0->unk3D4;
     if (target != 0) {
         type = target[0x4E];
         value = (s32)*(f32 *)(target + 0x1C);
@@ -1159,30 +1159,30 @@ void func_15125924(u8 *arg0) {
         value = 0;
         type = 0;
     }
-    if (!(*(s32 *)(arg0 + 0x2C) & 0x40) &&
-        ((*(s32 *)(arg0 + 0x84) & 0x4000) ||
-         (*(u8 **)(arg0 + 0x3D0))[0x102] != 0)) {
+    if (!(arg0->unk2C & 0x40) &&
+        ((arg0->unk84 & 0x4000) ||
+         arg0->unk3D0->unk102 != 0)) {
         if ((func_15125490(arg0) != 0) &&
             (type == 0) && (value == 0)) {
             if ((func_15123934(arg0, 0x80, 1, 1, 0xD) != 0) &&
-                (*(s32 *)(arg0 + 0x6C8) == 0)) {
-                func_15124B18(arg0);
-                *(s32 *)(arg0 + 0x5F0) |= 0x1000;
+                (arg0->unk6C8 == 0)) {
+                func_15124B18((u8 *)arg0);
+                arg0->unk5F0 |= 0x1000;
             }
         } else {
             s32 flags;
             f32 difference;
 
-            if (*(s32 *)(arg0 + 0x2C) & 0x80) {
+            if (arg0->unk2C & 0x80) {
                 func_151239CC(arg0, 0xD);
-                *(f32 *)(arg0 + 0x190) = 0.0f;
+                arg0->unk190 = 0.0f;
             }
-            flags = *(s32 *)(arg0 + 0x5F0);
+            flags = arg0->unk5F0;
             if (flags & 0x1000) {
-                difference = *(f32 *)(arg0 + 0x2FC) - *(f32 *)(arg0 + 0x354);
-                *(s32 *)(arg0 + 0x5F0) = flags & ~0x1000;
-                *(f32 *)(arg0 + 0x344) = difference;
-                *(f32 *)(arg0 + 0x348) = difference;
+                difference = arg0->position.y - arg0->unk354;
+                arg0->unk5F0 = flags & ~0x1000;
+                arg0->unk_344 = difference;
+                arg0->unk348 = difference;
             }
         }
     }
@@ -1916,11 +1916,11 @@ void func_15127EB8(struct108 *arg0)
 }
 extern void func_1512A390(void);
 
-void func_15127FEC(void *arg0, s32 arg1, f32 arg2) {
-    *(s16 *)((u8 *) arg0 + 0x7F4) = 1;
-    *(f32 *)((u8 *) arg0 + 0x7F8) = *(f32 *)((u8 *) arg0 + 0x2A4);
-    *(f32 *)((u8 *) arg0 + 0x7FC) = *(f32 *)((u8 *) arg0 + 0x2A8);
-    *(f32 *)((u8 *) arg0 + 0x800) = *(f32 *)((u8 *) arg0 + 0x2AC);
+void func_15127FEC(struct108 *arg0, s32 arg1, f32 arg2) {
+    arg0->unk7F4.unk_0 = 1;
+    arg0->unk7F4.unk_4.x = arg0->unk2A4.x;
+    arg0->unk7F4.unk_4.y = arg0->unk2A4.y;
+    arg0->unk7F4.unk_4.z = arg0->unk2A4.z;
     func_1512A390();
 }
 f32 func_15048720(f32, f32, f32);
@@ -2021,8 +2021,8 @@ void func_15122440();
 void func_15129934();
 void func_1512DEA4();
 
-void func_151283B8(void *arg0) {
-    switch (*(s32 *)((u8 *)arg0 + 0x2C)) {
+void func_151283B8(struct108 *arg0) {
+    switch (arg0->unk2C) {
         case 0x80:
             func_15122440(arg0);
             return;
@@ -2033,7 +2033,7 @@ void func_151283B8(void *arg0) {
             func_15122980(arg0);
             return;
         case 8:
-            func_15121C80(arg0, 0.0f);
+            func_15121C80((struct Game14F130Camera *)arg0, 0.0f);
             return;
         case 2:
             func_151220D0(arg0);
@@ -2159,22 +2159,22 @@ void func_1512868C(struct108 *arg0) {
 }
 
 void func_15128774(struct108 *arg0, struct127 *arg1) {
-    u8 *camera = (u8 *)arg0;
-    u8 *object = (u8 *)arg1;
+    struct108 *camera = arg0;
+    struct127 *object = arg1;
     f32 coordinate;
 
-    *(f32 *)(camera + 0x35C) = *(f32 *)(object + 0x180);
-    coordinate = *(f32 *)(object + 0x14);
-    *(f32 *)(camera + 0x2F8) = coordinate;
-    *(f32 *)(camera + 0x304) = coordinate;
-    coordinate = *(f32 *)(object + 0x18);
-    *(f32 *)(camera + 0x2FC) = coordinate;
-    *(f32 *)(camera + 0x308) = coordinate;
-    coordinate = *(f32 *)(object + 0x1C);
-    *(f32 *)(camera + 0x300) = coordinate;
-    *(f32 *)(camera + 0x30C) = coordinate;
-    *(f32 *)(camera + 0x37C) =
-        *(f32 *)(*(u8 **)(camera + 0x3D0) + 0x40) - 180.0f;
-    *(f32 *)(*(u8 **)(camera + 0x3D4) + 0x18C) = D_800A35AC;
-    camera[0x23C] = 1;
+    camera->unk35C = object->unk180;
+    coordinate = object->x_position;
+    camera->position.x = coordinate;
+    camera->unk304.x = coordinate;
+    coordinate = object->y_position;
+    camera->position.y = coordinate;
+    camera->unk304.y = coordinate;
+    coordinate = object->z_position;
+    camera->position.z = coordinate;
+    camera->unk304.z = coordinate;
+    camera->unk37C =
+        camera->unk3D0->unk40 - 180.0f;
+    camera->unk3D4->unk_18C = D_800A35AC;
+    camera->unk23C = 1;
 }

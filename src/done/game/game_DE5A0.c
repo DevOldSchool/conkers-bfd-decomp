@@ -15,7 +15,7 @@ void func_1505A184(u16, f32, f32, f32 *, f32 *, f32 *);
 u16 func_1505A630(f32, f32, s32);
 void func_1505E650(u8 *, u16, f32, f32, f32, f32, s32);
 
-void func_150B10F0(u8 *arg0) {
+void func_150B10F0(struct127 *arg0) {
     f32 temp_fv0;
     f32 sp50;
     f32 sp4C;
@@ -25,14 +25,14 @@ void func_150B10F0(u8 *arg0) {
     f32 temp_fv1;
     s32 temp_v1;
 
-    *(f32 *)((u8 *)arg0 + 0x174) = (f32) *(f32 *)((u8 *)arg0 + 0x14);
-    *(f32 *)((u8 *)arg0 + 0x178) = (f32) *(f32 *)((u8 *)arg0 + 0x1C);
-    *(s8 *)((u8 *)arg0 + 0x125) = 0x64;
-    *(f32 *)((u8 *)arg0 + 0x40) = (f32) ((f32) (s16) (*(u16 *)((u8 *)arg0 + 0x7A) + 0x4000) * 0.005493164f);
+    arg0->unk_174 = arg0->x_position;
+    arg0->unk_178 = arg0->z_position;
+    arg0->immune = 0x64;
+    arg0->unk40 = ((f32)(s16)(arg0->unk7A + 0x4000) * 0.005493164f);
     if (func_1505A6F8(D_800CC2D0, arg0) < 1100.0f) {
         temp_fv0 = func_1505A6F8(arg0, D_800CC2D0);
         temp_ft4 = temp_fv0;
-        temp_fv1 = *(f32 *)((u8 *)arg0 + 0x18) - D_800CC2D0[0].y_position;
+        temp_fv1 = arg0->y_position - D_800CC2D0[0].y_position;
         if (temp_fv1 < 0.0f) {
             temp_fv1 = 1000.0f;
         } else {
@@ -40,7 +40,7 @@ void func_150B10F0(u8 *arg0) {
         }
         if ((temp_fv0 < temp_fv1) && (D_800CC2D0[0].in_water == 1)) {
             temp_fv0_2 = 1100.0f - temp_ft4;
-            temp_v1 = func_1505A630(*(f32 *)((u8 *)arg0 + 0x174) - D_800CC2D0[0].x_position, D_800CC2D0[0].z_position - *(f32 *)((u8 *)arg0 + 0x178), 0) & 0xFFFF;
+            temp_v1 = func_1505A630(arg0->unk_174 - D_800CC2D0[0].x_position, D_800CC2D0[0].z_position - arg0->unk_178, 0) & 0xFFFF;
             if (850.0f < temp_fv0_2) {
                 D_800CC2E8 = D_800CC2D0[0].y_position - ((temp_fv0_2 - 820.0f) * 0.09f * D_800D1550);
             }
@@ -49,7 +49,7 @@ void func_150B10F0(u8 *arg0) {
             D_800CC2D0[0].unk168 = sp4C;
         }
     }
-    func_1505E650(arg0, 0, 1.0f, 0.0f, 0.0f, 0.0f, 0);
+    func_1505E650((u8 *)arg0, 0, 1.0f, 0.0f, 0.0f, 0.0f, 0);
 }
 void func_1502178C(void *, s32, s32);
 s32 func_150535F4(u8 *);
@@ -57,36 +57,36 @@ void func_15058EA4(void *, f32, f32, f32, f32, f32, f32);
 void func_15056B08(u8 *);
 void func_15059140(u8 *);
 
-void func_150B12FC(u8 *arg0) {
+void func_150B12FC(struct127 *arg0) {
     s16 delta;
     s16 original;
     f32 target;
 
-    original = *(s16 *)(arg0 + 0x76);
-    arg0[0x80] = 0xA;
+    original = arg0->unk76;
+    arg0->unk80 = 0xA;
     {
-        f32 height = (f32)D_800D2104[arg0[0x13F]][0].y;
+        f32 height = (f32)D_800D2104[arg0->unk13F]->y;
 
         func_15058EA4(arg0, height, 1.0f, height, -0.7f, 12.0f, -16.0f);
     }
-    func_15056B08(arg0);
-    original -= *(u16 *)(arg0 + 0x76);
+    func_15056B08((u8 *)arg0);
+    original -= arg0->unk76;
     delta = original * 6;
-    target = ((f32)delta * 0.00390625f) - *(f32 *)(arg0 + 0xC4);
+    target = ((f32)delta * 0.00390625f) - arg0->unkC4;
     if (target > 6.0f) {
         target = 6.0f;
     } else if (target < -6.0f) {
         target = -6.0f;
     }
     {
-        f32 current = *(f32 *)(arg0 + 0x148);
+        f32 current = arg0->unk148;
 
-        *(f32 *)(arg0 + 0x148) += (target - current) * 0.05f;
-        *(f32 *)(arg0 + 0xC4) += *(f32 *)(arg0 + 0x148);
+        arg0->unk148 += (target - current) * 0.05f;
+        arg0->unkC4 += arg0->unk148;
     }
-    *(f32 *)(arg0 + 0x40) = (f32)(s16)(*(u16 *)(arg0 + 0x7A) + 0x4000) * 0.005493164f;
-    func_15059140(arg0);
-    if (func_150535F4(arg0) == 0) {
+    arg0->unk40 = (f32)(s16)(arg0->unk7A + 0x4000) * 0.005493164f;
+    func_15059140((u8 *)arg0);
+    if (func_150535F4((u8 *)arg0) == 0) {
         func_1502178C(arg0, 0, -1);
     }
 }

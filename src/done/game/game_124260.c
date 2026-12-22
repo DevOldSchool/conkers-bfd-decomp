@@ -9,14 +9,14 @@
 
 void func_150F739C(u8 *arg0);
 
-void func_150F6DB0(void *arg0) {
+void func_150F6DB0(struct127 *arg0) {
     struct {
         void *sp18;
         u8 sp1C;
     } sp;
 
     sp.sp18 = arg0;
-    sp.sp1C = *(u8 *)((u8 *)arg0 + 0x3B);
+    sp.sp1C = arg0->unique_id;
     func_151494E0(&sp, 0x3E);
 }
 

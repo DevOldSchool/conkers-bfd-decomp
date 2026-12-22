@@ -165,8 +165,8 @@ Vec3f *func_15144B34(s32);
 void *func_10022EC0(void *, const void *, u32);
 extern Game71820Hit D_800D9860;
 
-void func_151CF898(void *arg0, f32 arg1, f32 arg2) {
-    void *entity;
+void func_151CF898(struct127 *arg0, f32 arg1, f32 arg2) {
+    struct108 *entity;
     Vec3f position;
     f32 *camera;
     f32 yaw;
@@ -178,10 +178,10 @@ void func_151CF898(void *arg0, f32 arg1, f32 arg2) {
     } effect;
     void *result;
 
-    entity = *(void **)((u8 *)arg0 + 0x318);
+    entity = arg0->camera;
     if (entity != 0 && func_150ADA68() < D_800AB020) {
-        camera = (f32 *)func_15144B34(*(u8 *)((u8 *)entity + 0x23D));
-        yaw = func_15144AA8(*(u8 *)((u8 *)entity + 0x23D));
+        camera = (f32 *)func_15144B34(entity->unk23D);
+        yaw = func_15144AA8(entity->unk23D);
         angle = ((func_150ADA68() * 80.0f) + (yaw - 40.0f)) * D_800AB024;
         distance = func_150ADA68() * 2000.0f;
         position.x = camera[0] - (func_15047D60(angle) * distance);
@@ -403,14 +403,14 @@ void func_151CFA4C(Game1FC830ImpactOwner *arg0, u8 arg1, s32 arg2) {
     }
 }
 
-void func_151D0024(void *arg0) {
+void func_151D0024(struct127 *arg0) {
     struct {
         void *sp18;
         u8 sp1C;
     } sp;
 
     sp.sp18 = arg0;
-    sp.sp1C = *(u8 *)((u8 *)arg0 + 0x3B);
+    sp.sp1C = arg0->unique_id;
     func_151494E0(&sp, 0x18);
 }
 void *func_10022EC0(void *, const void *, u32);
@@ -442,10 +442,10 @@ void func_151D0058(void *arg0, u8 arg1, u8 arg2, s32 arg3) {
     }
 }
 void func_151D0128(u8 *arg0) {
-    u8 *temp_v0;
+    struct127 *temp_v0;
 
-    temp_v0 = *(u8 **)(arg0 + 0x28);
-    if (*(u16 *)(temp_v0 + 0x84) != *(u16 *)(arg0 + 0x2E)) {
+    temp_v0 = *(struct127 **)(arg0 + 0x28);
+    if (temp_v0->unk84.uh != *(u16 *)(arg0 + 0x2E)) {
         *(s16 *)(arg0 + 0xE) = -1;
     }
 }
@@ -911,12 +911,12 @@ typedef struct Game1FC830ParticlePacket {
     u8 tail_pad[4];
 } Game1FC830ParticlePacket;
 
-void func_151D0F60(void *arg0, u8 arg1, u8 arg2, s32 arg3) {
+void func_151D0F60(struct127 *arg0, u8 arg1, u8 arg2, s32 arg3) {
     Game1FC830ParticlePacket packet;
     register void *result;
 
     packet.object = arg0;
-    packet.object_type = *(u8 *)((u8 *)arg0 + 0x3B);
+    packet.object_type = arg0->unique_id;
     packet.field_08 = 0;
     if (D_8008FC30[arg1](arg0, &packet.callback_position) == 0) {
         packet.callback_position = D_800A5480;
@@ -930,10 +930,10 @@ void func_151D0F60(void *arg0, u8 arg1, u8 arg2, s32 arg3) {
         func_10022EC0((u8 *)result + 0x28, &packet, 0x38);
     }
 }
-s32 func_151D1074(void *arg0, void *arg1) {
-    *(f32 *)((u8 *)arg1 + 0) = (f32) *(f32 *)((u8 *)arg0 + 0x14);
-    *(f32 *)((u8 *)arg1 + 4) = (f32) (*(f32 *)((u8 *)arg0 + 0x180) + 8.0f);
-    *(f32 *)((u8 *)arg1 + 8) = (f32) *(f32 *)((u8 *)arg0 + 0x1C);
+s32 func_151D1074(struct127 *arg0, void *arg1) {
+    *(f32 *)((u8 *)arg1 + 0) = arg0->x_position;
+    *(f32 *)((u8 *)arg1 + 4) = (arg0->unk180 + 8.0f);
+    *(f32 *)((u8 *)arg1 + 8) = arg0->z_position;
     return 1;
 }
 s32 func_151D10E4(s32 arg0, s32 arg1, u8 arg2);

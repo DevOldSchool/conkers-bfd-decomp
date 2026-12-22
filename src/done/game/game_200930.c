@@ -473,7 +473,7 @@ void func_1503F404(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
 f32 func_150ADA68(void);
 void *func_15132A4C(void *, s32, s32, s32, u8, s32);
 
-void func_151D4408(void *arg0, void *arg1, s32 arg2, void *arg3,
+void func_151D4408(void *arg0, void *arg1, s32 arg2, struct127 *arg3,
                    f32 arg4, s32 arg5, s32 arg6) {
     f32 random;
     Game200930TransformPacket packet;
@@ -521,20 +521,20 @@ void func_151D4408(void *arg0, void *arg1, s32 arg2, void *arg3,
     packet.field68 = 2;
     packet.field6A = 1;
     packet.owner = arg3;
-    packet.owner_type = *(u8 *)((u8 *)arg3 + 0x3B);
+    packet.owner_type = arg3->unique_id;
     packet.field72 = 6;
     packet.field74 = 0x2A;
     func_15132A4C(&packet, 3, 0xFF, 0, ((u8 *)&arg5)[3], arg6);
 }
 
-void func_151D4668(void *arg0) {
+void func_151D4668(struct127 *arg0) {
     struct {
         void *sp18;
         u8 sp1C;
     } sp;
 
     sp.sp18 = arg0;
-    sp.sp1C = *(u8 *)((u8 *)arg0 + 0x3B);
+    sp.sp1C = arg0->unique_id;
     func_151494E0(&sp, 0x3C);
 }
 void *func_10022EC0(void *, const void *, u32);
@@ -840,17 +840,17 @@ void func_151D4DAC(void *arg0, s32 arg1, void *arg2, void *arg3, void *arg4, s32
     }
 }
 
-void func_151D5148(void *arg0) {
-    void *temp_v0;
+void func_151D5148(struct127 *arg0) {
+    struct126 *temp_v0;
     s16 temp_v1;
 
-    temp_v0 = *(void **)((u8 *)arg0 + 0x31C);
-    temp_v1 = *(s16 *)((u8 *)temp_v0 + 0x24);
+    temp_v0 = arg0->unk31C;
+    temp_v1 = temp_v0->unk24;
     if (temp_v1 > 0) {
-        *(s16 *)((u8 *)temp_v0 + 0x24) = (s16) (temp_v1 - 1);
-        temp_v0 = *(void **)((u8 *)arg0 + 0x31C);
+        temp_v0->unk24 = (s16) (temp_v1 - 1);
+        temp_v0 = arg0->unk31C;
     }
-    *(s16 *)((u8 *)temp_v0 + 0x1AA) = (s16) (*(s16 *)((u8 *)temp_v0 + 0x1AA) + 1);
+    temp_v0->unk1AA = (s16)(temp_v0->unk1AA + 1);
 }
 void func_151450B4(void *, void *, void *);
 
@@ -1070,7 +1070,7 @@ void func_151D5648(f32 *arg0, u8 arg1, s32 arg2) {
                   (f32)random_value, 0.0f, arg1, arg2);
 }
 void func_15145EA4(s32 *, s32 *, s32, s32);
-void func_151D4408(void *, void *, s32, void *, f32, s32, s32);
+void func_151D4408(void *, void *, s32, struct127 *, f32, s32, s32);
 
 typedef struct Game200930RayLocals {
     Vec3f *second_ptr;
@@ -1081,14 +1081,14 @@ typedef struct Game200930RayLocals {
     Vec3f second;
 } Game200930RayLocals;
 
-void func_151D5714(void *arg0, s32 arg1, s32 arg2, u8 arg3,
+void func_151D5714(struct127 *arg0, s32 arg1, s32 arg2, u8 arg3,
                    f32 arg4, u8 arg5, s32 arg6) {
     Game200930RayLocals locals;
 
     {
-        s32 transforms = *(s32 *)((u8 *)arg0 + 0x1D4);
+        s32 transforms = (s32)arg0->unk1D4;
 
-        if ((transforms == 0) || ((*(u8 *)((u8 *)arg0 + 0x74) & 0xF) == 0xF)) {
+        if ((transforms == 0) || ((arg0->unk74 & 0xF) == 0xF)) {
             return;
         }
         locals.transform = (s32)((u8 *)transforms + (arg3 << 6));

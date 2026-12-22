@@ -597,8 +597,8 @@ void func_150B0348(void *arg0, s32 arg1, s32 arg2) {
 /* Call context: func_151149AC: unique active project prototype */
 
 s32 func_150B060C(u8 arg0, void *arg1) {
-    void *temp_v0;
-    void *temp_v1;
+    PlacedObject *temp_v0;
+    PlacedObject *temp_v1;
 
     temp_v0 = func_151149AC(arg0);
     *(void **)((u8 *)arg1 + 8) = temp_v0;
@@ -608,8 +608,8 @@ s32 func_150B060C(u8 arg0, void *arg1) {
     temp_v1 = *(void **)((u8 *)arg1 + 8);
     *(f32 *)((u8 *)arg1 + 0) = -150.0f;
     *(f32 *)((u8 *)arg1 + 4) = 4.5f;
-    *(f32 *)((u8 *)arg1 + 0xC) = (f32) *(s16 *)((u8 *)temp_v1 + 0x10);
-    *(f32 *)((u8 *)arg1 + 0x10) = (f32) *(s16 *)((u8 *)temp_v1 + 0x12);
-    *(f32 *)((u8 *)arg1 + 0x14) = (f32) *(s16 *)((u8 *)temp_v1 + 0x14);
+    *(f32 *)((u8 *)arg1 + 0xC) = (f32)temp_v1->x;
+    *(f32 *)((u8 *)arg1 + 0x10) = (f32)temp_v1->y;
+    *(f32 *)((u8 *)arg1 + 0x14) = (f32)temp_v1->z;
     return 1;
 }

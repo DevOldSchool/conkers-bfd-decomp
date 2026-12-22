@@ -19,7 +19,7 @@ void func_151C5588(s32, s32, s16, u8, s32);
 s32 func_151C229C(f32 *, f32 *, s32, s32, u8, void *, f32, f32, f32, f32, f32, u8, void *, u8, u8, u8, u8, u8, u8, s8, s32, f32, u8, s8, s32, u8, s32);
 f32 func_150ADA68(void);
 
-void func_151C5280(void *arg0, u8 arg1, s32 arg2) {
+void func_151C5280(struct127 *arg0, u8 arg1, s32 arg2) {
     Vec3f position;
     Vec3f endpoint;
     Vec3f direction;
@@ -38,7 +38,7 @@ void func_151C5280(void *arg0, u8 arg1, s32 arg2) {
         direction.x *= 0.001f;
         direction.y *= 0.001f;
         direction.z *= 0.001f;
-        if (*(s32 *)((u8 *)arg0 + 0x1D4) != 0) {
+        if (arg0->unk1D4 != 0) {
             inputs.points[0] = D_800AAA90;
             inputs.points[1] = D_800AAAA8;
             outputs.points[0] = &position;
@@ -55,9 +55,9 @@ void func_151C5280(void *arg0, u8 arg1, s32 arg2) {
                 func_151C5588((s32)arg0, (s32)&position, 0x46, arg1, arg2);
             }
         } else {
-            position.x = *(f32 *)((u8 *)arg0 + 0x14);
-            position.y = *(f32 *)((u8 *)arg0 + 0x18) + 106.0f;
-            position.z = *(f32 *)((u8 *)arg0 + 0x1C);
+            position.x = arg0->x_position;
+            position.y = arg0->y_position + 106.0f;
+            position.z = arg0->z_position;
             endpoint.x = direction.x * -82.0f + position.x;
             endpoint.y = direction.y * -82.0f + position.y;
             endpoint.z = direction.z * -82.0f + position.z;
@@ -68,7 +68,7 @@ void func_151C5280(void *arg0, u8 arg1, s32 arg2) {
         random1 = func_150ADA68();
         random2 = func_150ADA68();
         random = func_150ADA20();
-        if (*(s32 *)((u8 *)arg0 + 0x1D4) != 0) {
+        if (arg0->unk1D4 != 0) {
             alpha = 0xFF;
         } else {
             alpha = 0x80;

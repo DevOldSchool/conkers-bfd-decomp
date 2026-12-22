@@ -60,7 +60,7 @@ typedef struct Game1EBFD0Owner {
 } Game1EBFD0Owner;
 
 void func_1515C1A0(void *, void *, f32 *, f32 *);
-s32 func_151BEE94(void *);
+s32 func_151BEE94(struct127 *);
 void func_15085710(s16, s16, s32);
 void func_10010F30(s32, s32, s32, s32, s32);
 void func_151BF340(u8, s32);
@@ -123,14 +123,14 @@ s32 func_151BECB8(Game1EBFD0Owner *arg0) {
     }
     return ready;
 }
-s32 func_151BEE94(void *arg0) {
-    if (*(u8 *)((u8 *)arg0 + 0x127) == 0xFF) {
+s32 func_151BEE94(struct127 *arg0) {
+    if (arg0->unk127 == 0xFF) {
         return 0;
     }
-    if (*(s32 *)((u8 *)arg0 + 0) == 0) {
+    if (arg0->interaction_state == 0) {
         return 0;
     }
-    if (*(u8 *)((u8 *)arg0 + 4) == 0xFF) {
+    if (arg0->id == 0xFF) {
         return 0;
     }
     return 1;

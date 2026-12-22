@@ -335,7 +335,7 @@ void func_1510558C(Game131F30Emitter *arg0) {
     u32 random;
     f32 fraction;
 
-    part = (Game131F30Part *)((u8 *)arg0 + 0x110);
+    part = &arg0->part;
     fraction = func_150ADA68();
     random = func_150ADA20();
     lifetime = func_150ADA20() % 81U + 0x32;

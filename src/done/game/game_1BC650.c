@@ -114,8 +114,8 @@ typedef struct Game1BC650Record {
 } Game1BC650Record;
 
 extern Game1BC650Record *D_8008D630[];
-s32 func_1518FDC4(void *, s8 *, u8);
-s32 func_1518F5D0(void *, s32, s16, s8, s8, s8, u8, s32, u8, s32);
+s32 func_1518FDC4(struct127 *, s8 *, u8);
+s32 func_1518F5D0(struct127 *, s32, s16, s8, s8, s8, u8, s32, u8, s32);
 
  s32 func_1518F51C(void *arg0, u8 arg1, s16 arg2, s8 arg3,
                   s8 arg4, s8 arg5, u8 arg6, s32 arg7, u8 arg8, s32 arg9) {
@@ -157,11 +157,11 @@ typedef struct Game1BC650Spawn {
 } Game1BC650Spawn;
 
 void *func_10022EC0(void *, const void *, u32);
-s32 func_1519021C(s32, u8 *, u8, s16, u8, s32);
+s32 func_1519021C(s32, struct127 *, u8, s16, u8, s32);
 void func_151D2AB0(s32);
 void *func_151D2F00(void *, s32, u8, s32);
 
-s32 func_1518F5D0(void *arg0, s32 arg1, s16 arg2, s8 arg3,
+s32 func_1518F5D0(struct127 *arg0, s32 arg1, s16 arg2, s8 arg3,
                    s8 arg4, s8 arg5, u8 arg6, s32 arg7, u8 arg8, s32 arg9) {
     Game1BC650Spawn spawn;
     s8 enabled;
@@ -175,7 +175,7 @@ s32 func_1518F5D0(void *arg0, s32 arg1, s16 arg2, s8 arg3,
     spawn.owner = arg0;
     packet.field59 = arg4;
     packet.field5A = arg6;
-    spawn.field4 = *((u8 *)arg0 + 0x3B);
+    spawn.field4 = arg0->unique_id;
     if (arg2 == -1) {
         spawn.duration = 0x12C;
     } else {
@@ -203,10 +203,10 @@ s32 func_1518F5D0(void *arg0, s32 arg1, s16 arg2, s8 arg3,
             *(s32 *)(data + 0x54) = 0;
         }
         func_151D2AB0(*(s32 *)(data + 0x48));
-        func_1000FA64(0x4D, (s16)(s32)*(f32 *)((u8 *)arg0 + 0x14),
-            (s16)(s32)*(f32 *)((u8 *)arg0 + 0x18),
-            (s16)(s32)*(f32 *)((u8 *)arg0 + 0x1C), 0x3A98, 0x7D0, 0x320,
-            func_1518E298, result, arg0, 0, 0);
+        func_1000FA64(0x4D, (s16)(s32)arg0->x_position,
+            (s16)(s32)arg0->y_position,
+            (s16)(s32)arg0->z_position, 0x3A98, 0x7D0, 0x320,
+            func_1518E298, result, (s32)arg0, 0, 0);
     }
     return (s32)result;
 }
@@ -415,9 +415,9 @@ void func_1518FC84(Game1BC650Emitter *arg0, f32 *arg1) {
     object->unk_71 = 0x24;
     object->flags |= 0x8000001;
 }
-s32 func_1518FDC4(void *arg0, s8 *arg1, u8 arg2) {
+s32 func_1518FDC4(struct127 *arg0, s8 *arg1, u8 arg2) {
 
-    switch ((s32)*((u8 *)arg0 + 4)) {
+    switch ((s32)arg0->id) {
     case 0x87:
     case 0xB0:
         *arg1 = 0xD;
@@ -672,7 +672,7 @@ typedef struct Game19021CLocals {
 void *func_10022EC0(void *, const void *, u32);
 s32 func_151602C0(u8 *, s32 *, s32, s32, s32, s32, s32, s32, s32, s32, s32);
 
-s32 func_1519021C(s32 arg0, u8 *arg1, u8 arg2, s16 arg3, u8 arg4,
+s32 func_1519021C(s32 arg0, struct127 *arg1, u8 arg2, s16 arg3, u8 arg4,
                    s32 arg5) {
     Game19021CLocals locals;
     s32 result;
@@ -694,10 +694,10 @@ s32 func_1519021C(s32 arg0, u8 *arg1, u8 arg2, s16 arg3, u8 arg4,
     locals.descriptor.duration = arg3 == -1 ? 0x12C : arg3;
     locals.descriptor.type = 0x25;
     locals.node = arg1;
-    locals.color = arg1[0x3B];
-    locals.position[0] = (s32)*(f32 *)(arg1 + 0x14);
-    locals.position[1] = (s32)*(f32 *)(arg1 + 0x18);
-    locals.position[2] = (s32)*(f32 *)(arg1 + 0x1C);
+    locals.color = arg1->unique_id;
+    locals.position[0] = (s32)arg1->x_position;
+    locals.position[1] = (s32)arg1->y_position;
+    locals.position[2] = (s32)arg1->z_position;
     result = func_151602C0((u8 *)&locals.descriptor, locals.position,
                            0, 0xFF, 0xD1, 0, 0xFF, 0, 0x30, arg4, arg5);
     if (result != 0) {

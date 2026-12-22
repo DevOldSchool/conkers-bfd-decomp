@@ -20,7 +20,7 @@ extern Game10B7D0Lookup8 D_80088950;
 extern Game10B7D0Lookup8 D_80088958;
 
 void func_150DE32C(s32 arg0, s32 arg1, s32 arg2) {
-    void *object;
+    PlacedObject *object;
     s32 i;
     Game10B7D0Lookup8 ids;
     Game10B7D0Lookup8 actions;
@@ -31,7 +31,7 @@ void func_150DE32C(s32 arg0, s32 arg1, s32 arg2) {
         if (func_150A32B4(&D_800D3098[ids.bytes[i]], arg0, arg1, arg2) != 0) {
             if (actions.bytes[i] != 0) {
                 object = func_151149AC(actions.bytes[i]);
-                *((u8 *) object + 0x73) = (*((u8 *) object + 0x73) & ~3) | 3;
+                object->state = (object->state & ~3) | 3;
             } else {
                 func_150A2864(ids.bytes[i], 1);
             }

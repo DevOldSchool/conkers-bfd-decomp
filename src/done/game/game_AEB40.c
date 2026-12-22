@@ -105,18 +105,18 @@ void func_15081690(struct127 *arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 
         arg8 = D_8009CBE0;
     }
     if (arg0 != NULL) {
-        self = ((u8 *)arg0)[0x124] - 1;
+        self = arg0->unk124 - 1;
     } else {
         self = -1;
     }
     func_100226F0(map, 0x19);
     for (i = 0; i < 0x19; i++) {
         actor = &D_800CC2D0[i];
-        if (*(s32 *)actor == 0) {
+        if (actor->interaction_state == 0) {
             continue;
         }
-        if (((u8 *)actor)[0x65] != 0) {
-            map[((u8 *)actor)[0x65] - 1] = i + 1;
+        if (actor->unk65 != 0) {
+            map[actor->unk65 - 1] = i + 1;
         }
     }
     if (arg9 == 0 && func_150AC9C0(arg1, arg2, arg3, arg4, arg5, arg6, &sp124, arg7->surface, &sp120, &sp11C, &sp118, &dist, &sp8C, &arg7->field_60, 0.0f) != 0 && dist < arg8) {
@@ -143,10 +143,10 @@ void func_15081690(struct127 *arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 
             continue;
         }
         actor = &D_800CC2D0[i];
-        if (*(s32 *)actor == 0) {
+        if (actor->interaction_state == 0) {
             continue;
         }
-        if (((u8 *)actor)[5] == 3) {
+        if (actor->unk5 == 3) {
             continue;
         }
         if (actor == arg0) {
@@ -567,15 +567,15 @@ s32 func_151E5F64(s32);
 void func_150839B8(void *, s32, SpawnRecord *);
 void func_150837D4(s32, s32, s32);
 s32 func_150838EC(u8 *, s32, s32, f32);
-s32 func_1503DA9C(u8 *, s32, s32, s32);
+s32 func_1503DA9C(struct127 *, s32, s32, s32);
 s32 func_15083568(s32, s32, f32, s32);
 s32 func_150859AC(s16, s16);
 struct GameAEB40CommandState;
 void func_15083384(struct GameAEB40CommandState *, s32);
 void func_150832AC(u8 *);
 s32 func_15084CB0(s32);
-s32 func_1514D15C(u8 *);
-void func_15084C30(void *);
+s32 func_1514D15C(struct127 *);
+void func_15084C30(struct127 *);
 u8 *func_1505ED34(void);
 
 s32 func_15082A44(SpawnRecord *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
@@ -710,7 +710,7 @@ s32 func_15082A44(SpawnRecord *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
         actor->unk5 = 3;
     }
     if (actor->unkF8 & 0x4000) {
-        func_1503DA9C((u8 *)actor, actor->id, 0, 0);
+        func_1503DA9C(actor, actor->id, 0, 0);
     }
     if (arg0->unk_29) {
         func_15083568((s32)actor, arg0->unk_29, 1.0f, 0);
@@ -750,7 +750,7 @@ s32 func_15082A44(SpawnRecord *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     if (D_800BE9F0 == 0x1D) {
         actor->unk_66 &= 0xFFDF;
     }
-    func_1514D15C((u8 *)actor);
+    func_1514D15C(actor);
     kind = func_150849A0(actor);
     found = 0;
     for (i = 0; i < 2; i++) {
@@ -1568,15 +1568,15 @@ void func_15084A18(void) {
     }
 }
 
-void func_15084C30(void *arg0) {
+void func_15084C30(struct127 *arg0) {
     struct {
         u32 pad;
         void *ptr;
     } local;
     f32 value;
 
-    if (*(u8 *)((u8 *)arg0 + 4) == 0x94) {
-        local.ptr = *(void **)((u8 *)arg0 + 0x2D0);
+    if (arg0->id == 0x94) {
+        local.ptr = arg0->unk2D0;
         value = (f32)(func_150ADA20() % (u32)(s32)*(f32 *)((u8 *)local.ptr + 0x18));
         *(f32 *)((u8 *)local.ptr + 8) = value;
     }

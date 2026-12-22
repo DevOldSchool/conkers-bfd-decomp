@@ -15,7 +15,7 @@
 void func_150D4C2C(void *arg0);
 
 void *func_1503195C(void *, s32, s32);
-s32 func_150D4AE0(f32 *arg0, f32 *arg1, void *arg2, s32 arg3);
+s32 func_150D4AE0(f32 *arg0, f32 *arg1, struct127 *arg2, s32 arg3);
 s32 func_150D5124(u8 *, s32, u32 *, s32, s32 *, s32, u16 *);
 
 typedef struct Game100810Link {
@@ -756,11 +756,11 @@ void func_150D49C0(u8 *arg0, Game100810Msg *arg1, u8 arg2) {
 }
 s32 func_1514654C(void *, s32, s32, void **, void **, s32);
 
-s32 func_150D4AE0(f32 *arg0, f32 *arg1, void *arg2, s32 arg3) {
+s32 func_150D4AE0(f32 *arg0, f32 *arg1, struct127 *arg2, s32 arg3) {
     void *sp30[2];
     void *sp28[2];
 
-    if (*(s32 *)((u8 *)arg2 + 0x1D4) != 0) {
+    if (arg2->unk1D4 != 0) {
         sp30[0] = &D_800A09D0;
         sp30[1] = &D_800A09DC;
         sp28[0] = arg0;
@@ -770,12 +770,12 @@ s32 func_150D4AE0(f32 *arg0, f32 *arg1, void *arg2, s32 arg3) {
         }
         return 0;
     }
-    arg0[0] = *(f32 *)((u8 *)arg2 + 0x14);
-    arg0[1] = *(f32 *)((u8 *)arg2 + 0x18) + 100.0f;
-    arg0[2] = *(f32 *)((u8 *)arg2 + 0x1C);
-    arg1[0] = *(f32 *)((u8 *)arg2 + 0x14);
-    arg1[1] = *(f32 *)((u8 *)arg2 + 0x18) + 100.0f + 500.0f;
-    arg1[2] = *(f32 *)((u8 *)arg2 + 0x1C);
+    arg0[0] = arg2->x_position;
+    arg0[1] = arg2->y_position + 100.0f;
+    arg0[2] = arg2->z_position;
+    arg1[0] = arg2->x_position;
+    arg1[1] = arg2->y_position + 100.0f + 500.0f;
+    arg1[2] = arg2->z_position;
     return 2;
 }
 void func_150D4BD4(void *arg0) {

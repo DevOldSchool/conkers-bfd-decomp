@@ -140,19 +140,19 @@ s32 func_150A1040(s32 arg0) {
     return arg0 + 0x400;
 }
 
-void func_150A104C(u8 *arg0, struct178 **arg1, s32 arg2) {
+void func_150A104C(struct108 *arg0, struct178 **arg1, s32 arg2) {
     struct127 actor;
     struct178 *entry;
 
-    actor.x_position = *(f32 *)(arg0 + 0x2F8);
-    actor.y_position = *(f32 *)(arg0 + 0x2FC);
-    actor.z_position = *(f32 *)(arg0 + 0x300);
+    actor.x_position = arg0->position.x;
+    actor.y_position = arg0->position.y;
+    actor.z_position = arg0->position.z;
     actor.unk180 = actor.y_position;
-    actor.old_x_position = *(f32 *)(arg0 + 0x304);
-    actor.old_y_position = *(f32 *)(arg0 + 0x308);
-    actor.old_z_position = *(f32 *)(arg0 + 0x30C);
-    *(f32 *)(arg0 + 0x364) = -10000.0f;
-    *(s32 *)(arg0 + 0x84) &= ~0x40000;
+    actor.old_x_position = arg0->unk304.x;
+    actor.old_y_position = arg0->unk304.y;
+    actor.old_z_position = arg0->unk304.z;
+    arg0->unk364 = -10000.0f;
+    arg0->unk84 &= ~0x40000;
     for (; arg2 != 0; arg2--, arg1++) {
         entry = *arg1;
         if (entry != NULL && func_150A1DA0(&actor, entry, 0) == 0) {
@@ -162,13 +162,13 @@ void func_150A104C(u8 *arg0, struct178 **arg1, s32 arg2) {
             }
             switch (entry->unk_17) {
             case 2:
-                *(f32 *)(arg0 + 0x364) = (f32)(entry->unk_8 + entry->unk_2);
+                arg0->unk364 = (f32)(entry->unk_8 + entry->unk_2);
                 break;
             case 0:
-                *(s32 *)(arg0 + 0x84) |= 0x40000;
+                arg0->unk84 |= 0x40000;
                 break;
             case 6:
-                *(s32 *)(arg0 + 0x84) &= ~0x40000;
+                arg0->unk84 &= ~0x40000;
                 break;
             }
         }
@@ -220,7 +220,7 @@ void func_15055C88(struct127 *);
 void func_15080500(struct127 *, struct178 *, s32, s32, s32);
 void func_150806A8(s32);
 void func_150829D8(struct127 *);
-void func_150A104C(u8 *, struct178 **, s32);
+void func_150A104C(struct108 *, struct178 **, s32);
 void func_150A24C0(struct178 *, s32);
 void func_1512D560(void *, s32, void *);
 void func_151AE06C(struct127 *, void *);
@@ -256,7 +256,7 @@ void func_150A11C4(struct127 *arg0) {
     if (camera == NULL) {
         slot = 0xFF;
     } else if (D_800D3274 != 0) {
-        func_150A104C((u8 *)camera, D_800D3270, D_800D3274);
+        func_150A104C((struct108 *)camera, D_800D3270, D_800D3274);
     }
     x = arg0->x_position;
     y = arg0->y_position;
@@ -733,10 +733,10 @@ void func_150A25D4(struct178 *event, struct127 *actor, s32 slot, s64 prevBits) {
 }
 s32 func_150A1DA0();
 
-void func_150A278C(void *arg0) {
+void func_150A278C(struct127 *arg0) {
     u32 index;
 
-    if (*(u8 *)((u8 *)arg0 + 0x65) == 0) {
+    if (arg0->unk65 == 0) {
         index = 0;
         if (D_800D3094 != 0) {
             do {

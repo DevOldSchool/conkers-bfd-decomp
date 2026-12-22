@@ -279,7 +279,7 @@ s32 func_151D197C(Game1FEA80TrailActor *arg0) {
         } while (index != arg0->head);
     }
     if ((arg0->flags & 1) && (arg0->flags & 8)) {
-        *((s8 *)state + 8) = arg0->field1C * 6;
+        state->unk_08[0] = arg0->field1C * 6;
     }
     return 1;
 }

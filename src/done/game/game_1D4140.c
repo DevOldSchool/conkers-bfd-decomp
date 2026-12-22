@@ -28,13 +28,13 @@ void func_151D5514(f32 *, u8, s32);
 void *func_151541B8(void *, f32, f32, f32, f32, u8, s32);
 void func_151D5334(f32 *, f32, f32, f32, u8, u8, s32);
 
-void func_151A6C90(void *arg0, u8 arg1, s32 arg2) {
+void func_151A6C90(struct127 *arg0, u8 arg1, s32 arg2) {
     Vec3f position;
     Game1D4140Smoke smoke;
 
-    position.x = ((Vec3f *)((u8 *)arg0 + 0x14))->x;
-    position.y = ((Vec3f *)((u8 *)arg0 + 0x14))->y;
-    position.z = ((Vec3f *)((u8 *)arg0 + 0x14))->z;
+    position.x = arg0->x_position;
+    position.y = arg0->y_position;
+    position.z = arg0->z_position;
     if (arg0 != NULL) {
         smoke.count = (func_150ADA20() & 3) + 6;
         smoke.position = position;

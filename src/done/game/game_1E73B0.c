@@ -525,13 +525,13 @@ typedef struct Game1E73B0SoundRecord {
 s32 func_151BB0E0(Game1E73B0SoundRecord *record, s32 *active, u32 *volume,
                   s32 *pan, s32 *cents, s32 *mix, u16 *sound);
 
-void func_151BB044(void *arg0) {
+void func_151BB044(struct127 *arg0) {
     func_1000FA64(0x4A7,
-                  (s16) (s32) *(f32 *)((u8 *)arg0 + 0x14),
-                  (s16) (s32) *(f32 *)((u8 *)arg0 + 0x18),
-                  (s16) (s32) *(f32 *)((u8 *)arg0 + 0x1C),
+                  (s16)(s32)arg0->x_position,
+                  (s16)(s32)arg0->y_position,
+                  (s16)(s32)arg0->z_position,
                   0x2000, 0x320, 0xC8, (void *)&func_151BB0E0,
-                  (s32) arg0, 0, 8, 0);
+                  (s32)arg0, 0, 8, 0);
 }
 s32 func_1000F568(s32, s32);
 s32 func_10010154(u16, struct127 *, s32, s16, u16);

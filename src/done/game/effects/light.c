@@ -953,7 +953,7 @@ typedef struct Light225Output { u8 pad0[5]; u8 unk5; u8 unk6; u8 unk7; } Light22
 typedef struct Light237 { f32 unk0[5]; Light225Output *unk14; struct235 unk18; } struct237;
 
 s32 func_15162510(struct237 *arg0) {
-    struct235 *v1 = (struct235 *)((u8 *)arg0 + 0x18);
+    struct235 *v1 = &arg0->unk18;
     f32 s;
     s = func_15047D60(arg0->unk18.unk18);
     arg0->unk14->unk5 = v1->unk0 + (s * v1->unkC);
@@ -1121,22 +1121,22 @@ void func_151403A8(void *, u8);
 
 void func_15162EF8(void *arg0) {
     s8 sp1C[12];
-    u8 *temp_v0;
+    PlacedObject *temp_v0;
 
     temp_v0 = func_151149AC(*(u8 *)((u8 *)arg0 + 0x48));
     if (temp_v0 != 0) {
-        *(s32 *)((u8 *)temp_v0 + 0x7C) |= 1;
+        temp_v0->unk_7C.w |= 1;
     }
     sp1C[0] = *(u8 *)((u8 *)arg0 + 0x12) - 0x15;
     func_151403A8(sp1C, 0x24);
 }
 void func_15162F50(void *arg0) {
     s8 sp1C[12];
-    u8 *temp_v0;
+    PlacedObject *temp_v0;
 
     temp_v0 = func_151149AC(*(u8 *)((u8 *)arg0 + 0x48));
     if (temp_v0 != 0) {
-        *(s32 *)((u8 *)temp_v0 + 0x7C) &= ~1;
+        temp_v0->unk_7C.w &= ~1;
     }
     sp1C[0] = *(u8 *)((u8 *)arg0 + 0x12) - 0x15;
     func_151403A8(sp1C, 0x25);
@@ -1406,10 +1406,10 @@ s32 func_15163A60(u8 arg0, u8 arg1, s32 arg2) {
     s32 sp64;
     struct { u8 kind; s8 flags; s16 time; s8 mode; } sp5C;
     f32 values[4];
-    s32 sp48;
+    PlacedObject *sp48;
     s32 position[3];
 
-    sp48 = (s32)func_151149AC(arg0);
+    sp48 = func_151149AC(arg0);
     if (sp48 == 0) {
         return 0;
     }
@@ -1417,9 +1417,9 @@ s32 func_15163A60(u8 arg0, u8 arg1, s32 arg2) {
     values[1] = D_800A69B4;
     values[2] = func_150ADA68() * D_800A6B08;
     values[3] = D_800A69EC;
-    position[0] = *(s16 *)((u8 *)sp48 + 0x10);
-    position[1] = *(s16 *)((u8 *)sp48 + 0x12);
-    position[2] = *(s16 *)((u8 *)sp48 + 0x14);
+    position[0] = sp48->x;
+    position[1] = sp48->y;
+    position[2] = sp48->z;
     sp5C.kind = 2;
     sp5C.flags = 0x11;
     sp5C.time = 0x12C;
@@ -1427,7 +1427,7 @@ s32 func_15163A60(u8 arg0, u8 arg1, s32 arg2) {
     sp64 = func_151602C0((u8 *)&sp5C, position, (s32)D_800A697C, 0, 0xFF, 0, 0xFF, 0, 0x14, arg1, arg2);
     if (sp64 != 0) {
         func_10022EC0((void *)(sp64 + 0x18), values, 0x10);
-        func_10022EC0((void *)(sp64 + 0x28), &sp48, 4);
+        func_10022EC0((void *)(sp64 + 0x28), (void *)&sp48, 4);
     }
     return sp64;
 }
@@ -1530,7 +1530,7 @@ void func_15163DEC(s32 arg0, s32 arg1) {
     }
     state->value += (state->target - state->value) * state->weight;
     *(s8 *)((u8 *)*(void **)((u8 *)arg0 + 0x14) + 0x2F) =
-        (s8)(u32)*(f32 *)&state->value;
+        (s8)(u32)state->value;
 }
 s32 func_15163F50(void *arg0, void *arg1) {
     void *temp_v1;

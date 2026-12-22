@@ -1269,7 +1269,7 @@ s32 func_15023BB0(u32, s32, s32, void **, s32, s32, s32, s32, s32, s32, s32);
 void func_1507DE4C(void *);
 void func_150AF738(s16, u8, void *);
 void func_150B2494(void *, s32, s32);
-void func_150BAA14(u8 *, u8, s32);
+void func_150BAA14(struct127 *, u8, s32);
 void func_150BEF7C(s32);
 void func_150C1F60(u8);
 void func_150C2290(u8);
@@ -1326,12 +1326,12 @@ void func_15177F90(u8, s32, u8, s32, s32, s32, s32, s32, s32, s32, s32);
 void func_1518B264(void *, f32, f32, s32, u8);
 void func_1518B2A8(f32 *, f32, f32, s32, u16, s32, u8);
 void func_1518B6B0(f32, f32, f32, u8, s32);
-s32 func_151925C4(u8 *, s16, u8, s32);
+s32 func_151925C4(struct127 *, s16, u8, s32);
 s32 func_15192D48(void *, s16, u8, s32);
 void * func_1519E970(s16, s32, u8, s32, s32, u8, s32);
 void func_1519EB8C(f32 *, u16, s16, u8, s32);
 void func_1519ED84(f32 *, s32, s16, u8, s32);
-void func_151A0A10(u8 *, s16, u8, s32);
+void func_151A0A10(struct127 *, s16, u8, s32);
 void func_151A3390(u8 *, u8);
 void func_151AF4D0(void *, u8, u8, s32);
 s32 func_151B5240(s16, u8, s32);
@@ -1842,7 +1842,7 @@ s32 func_150265CC(Game50D80CommandFields *arg0, s32 arg1, s32 arg2, s32 arg3, s3
                     func_150CF680(delta, arg8, 1);
                     break;
                 case 20:
-                    func_151925C4((u8 *) arg5, delta, arg8, 1);
+                    func_151925C4(arg5, delta, arg8, 1);
                     break;
                 case 21:
                     func_150D04C4(arg0->value, D_800C35E0[arg4][arg0->value], delta, arg8, 1);
@@ -2169,7 +2169,7 @@ s32 func_150265CC(Game50D80CommandFields *arg0, s32 arg1, s32 arg2, s32 arg3, s3
                 }
                 break;
             case 6:
-                func_150BAA14((u8 *) arg5, 9, -1);
+                func_150BAA14(arg5, 9, -1);
                 break;
             case 7:
                 func_150E0870(arg5, arg8, 1);
@@ -2329,7 +2329,7 @@ s32 func_150265CC(Game50D80CommandFields *arg0, s32 arg1, s32 arg2, s32 arg3, s3
                 break;
             }
         } else if (arg0->id == 0x40) {
-            func_151A0A10((u8 *) arg5, 0x28, arg8, 1);
+            func_151A0A10(arg5, 0x28, arg8, 1);
         } else if (arg0->id == 0x4D) {
             Game50D80Smoke smoke;
 
@@ -2445,7 +2445,7 @@ s32 func_150265CC(Game50D80CommandFields *arg0, s32 arg1, s32 arg2, s32 arg3, s3
             }
             func_151AF4D0(arg5, kind, arg8, 0);
         } else if (arg0->id == 0x47) {
-            func_151925C4((u8 *) arg5, 0x32, arg8, 0);
+            func_151925C4(arg5, 0x32, arg8, 0);
         } else if (arg0->id == 0x2E) {
             func_150C1F60(arg8);
             func_150C2290(arg8);

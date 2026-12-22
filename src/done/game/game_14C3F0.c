@@ -94,23 +94,23 @@ void func_1511EF40(u8 *arg0) {
 void func_150A7960(void *, f32, f32, f32, f32 *, f32 *, f32 *);
 void func_1511490C();
 
-void func_1511F31C(u8 *arg0) {
+void func_1511F31C(PlacedObject *arg0) {
     u8 transform[0x48];
     f32 x;
     f32 y;
     f32 z;
-    void *object;
+    PlacedObject *object;
     u16 type;
 
-    type = *(u16 *)(arg0 + 0x3E);
-    if ((*(u16 *)(arg0 + 0x54) == 0x8005) && (D_800BE9F0 == 0x35)) {
+    type = arg0->settings.h[1];
+    if ((arg0->modelIndex == 0x8005) && (D_800BE9F0 == 0x35)) {
         object = func_151149AC(type);
         if (object != 0) {
             func_1511490C(transform, object);
             func_150A7960(transform, -3.0f, 223.0f, 549.0f, &x, &y, &z);
-            *(s16 *)(arg0 + 0x10) = (s16)(s32)x;
-            *(s16 *)(arg0 + 0x12) = (s16)(s32)y;
-            *(s16 *)(arg0 + 0x14) = (s16)(s32)z;
+            arg0->x = (s16)(s32)x;
+            arg0->y = (s16)(s32)y;
+            arg0->z = (s16)(s32)z;
         }
     }
 }
@@ -279,12 +279,12 @@ void func_1511F788(void *arg0) {
 /* Call context: func_151149AC: unique active project prototype */
 
 void func_1511F92C(void *arg0) {
-    u8 *temp_v0;
+    PlacedObject *temp_v0;
 
     temp_v0 = func_151149AC(*(u8 *)((u8 *)arg0 + 0x3F));
     if (temp_v0 != 0) {
-        *(s16 *)((u8 *)arg0 + 0x10) = (s16) *(s16 *)((u8 *)temp_v0 + 0x10);
-        *(s16 *)((u8 *)arg0 + 0x12) = (s16) *(s16 *)((u8 *)temp_v0 + 0x12);
-        *(s16 *)((u8 *)arg0 + 0x14) = (s16) *(s16 *)((u8 *)temp_v0 + 0x14);
+        *(s16 *)((u8 *)arg0 + 0x10) = temp_v0->x;
+        *(s16 *)((u8 *)arg0 + 0x12) = temp_v0->y;
+        *(s16 *)((u8 *)arg0 + 0x14) = temp_v0->z;
     }
 }

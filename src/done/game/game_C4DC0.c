@@ -76,7 +76,7 @@ s32 func_15097910(s32 arg0, u8 arg1) {
     s32 result;
     s32 index;
     s32 selector;
-    void *entry;
+    struct127 *entry;
 
     selector = arg0 & 0xFF;
     result = func_15083E0C(selector);
@@ -90,7 +90,7 @@ s32 func_15097910(s32 arg0, u8 arg1) {
             index = func_15083E0C(((u8 *)&selector)[3]);
             result = index;
         } else {
-            result = *(u8 *)((u8 *)entry + 0x13F);
+            result = entry->unk13F;
         }
     }
     if (result != 0) {
@@ -162,12 +162,12 @@ s32 func_150859AC(s16, s16);
 s32 func_15086CBC(s32, f32 *, f32 *, f32 *);
 s32 func_15086D48(s32);
 void func_1510E7A4(s32, s32, f32 *, s32, s32, s32, f32, f32, f32, f32, u16, s32, f32, f32);
-void func_1514DE94(s32);
+void func_1514DE94(struct127 *);
 void func_15172D28(void *, s32);
 void *func_1518BA90(void *, u8, s32);
 void func_1518BBF4(void *);
 void func_15193660(u8 *, u8, s32);
-void func_151D6BFC(u8 *, u8, s32);
+void func_151D6BFC(struct127 *, u8, s32);
 
 s32 func_15097A8C(s32 arg0, s32 arg1, s32 *arg2) {
     struct127 *actor;
@@ -922,7 +922,7 @@ s32 func_15097A8C(s32 arg0, s32 arg1, s32 *arg2) {
             break;
         }
         case 1:
-            func_1514DE94((s32)actor);
+            func_1514DE94(actor);
             break;
         case 2:
             ((struct GameC4DC0Owner *)actor->unk31C)->unk_17 = 1;
@@ -941,7 +941,7 @@ s32 func_15097A8C(s32 arg0, s32 arg1, s32 *arg2) {
         case 4:
             func_15193660((u8 *)actor, 0xFF, 1);
             func_151937F4(actor, 0xFF, 1);
-            func_151D6BFC((u8 *)actor, 0xFF, 1);
+            func_151D6BFC(actor, 0xFF, 1);
             break;
         case 5:
             func_1505E650(actor, 0x16, 1.0f, 0.0f, 0.0f, 0.0f, 0);

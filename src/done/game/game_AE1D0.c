@@ -212,15 +212,15 @@ s32 func_15080D20(s32, void *, s32, f32, f32, s32);
 s32 func_1508108C(void *);
 
 s32 func_15081574(s32 arg0, f32 arg1, f32 arg2, void **arg3, s32 arg4, s32 arg5) {
-    u8 *var_s0;
+    struct127 *var_s0;
     s32 i;
     s32 temp_v0;
     s32 temp_v0_2;
 
     *arg3 = 0;
     for (i = 0; i < 25; i++) {
-        var_s0 = (u8 *)&D_800CC2D0[i];
-        if ((*(s32 *)(var_s0 + 0) == 0) || (*(s32 *)(var_s0 + 0x1D4) == 0) || (arg5 != var_s0[4])) continue;
+        var_s0 = &D_800CC2D0[i];
+        if ((var_s0->interaction_state == 0) || (var_s0->unk1D4 == 0) || (arg5 != var_s0->id)) continue;
         temp_v0_2 = func_1508108C(var_s0);
         if (temp_v0_2 != -1) {
             temp_v0 = func_15080D20(arg0, var_s0, D_8009BD30[temp_v0_2].sphereSet, arg1, arg2, arg4);

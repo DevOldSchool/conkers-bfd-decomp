@@ -28,7 +28,7 @@ typedef struct {
 
 s32 func_15159370(void *, s8 *);
 
-u8 *func_15158BD0(void *arg0, u8 arg1, s32 arg2) {
+u8 *func_15158BD0(struct127 *arg0, u8 arg1, s32 arg2) {
     u8 *effect;
 
     if (arg0 == 0) {
@@ -39,15 +39,15 @@ u8 *func_15158BD0(void *arg0, u8 arg1, s32 arg2) {
         return 0;
     }
     *(void **)(effect + 0x18) = arg0;
-    *(u8 *)(effect + 0x1C) = *(u8 *)((u8 *)arg0 + 0x3B);
+    *(u8 *)(effect + 0x1C) = arg0->unique_id;
     *(s8 *)(effect + 0x2C) = 2;
     *(s8 *)(effect + 0x2D) = 2;
     *(s8 *)(effect + 0x2E) = 2;
     *(s8 *)(effect + 0x2F) = 3;
     *(s8 *)(effect + 0x30) = 0;
-    *(f32 *)(effect + 0x20) = *(f32 *)((u8 *)arg0 + 0x14);
-    *(f32 *)(effect + 0x24) = *(f32 *)((u8 *)arg0 + 0x18);
-    *(f32 *)(effect + 0x28) = *(f32 *)((u8 *)arg0 + 0x1C);
+    *(f32 *)(effect + 0x20) = arg0->x_position;
+    *(f32 *)(effect + 0x24) = arg0->y_position;
+    *(f32 *)(effect + 0x28) = arg0->z_position;
     *(u8 *)(effect + 0x31) = 0;
     if (arg1 != 0) {
         *(u8 *)(effect + 0x31) |= 1;

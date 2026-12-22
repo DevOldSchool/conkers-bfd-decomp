@@ -29,7 +29,7 @@ typedef struct GameA9D90Status {
 } GameA9D90Status;
 
 void func_1506160C(u8 *, u8, u8, u8, u8);
-void func_1507CD0C(void *);
+void func_1507CD0C(struct127 *);
 void func_1507D4F8(s32);
 void func_1507E1D0(struct127 *, f32 *, f32 *, f32 *);
 s32 func_150859AC(s32, s16);
@@ -125,13 +125,13 @@ void func_1507C8FC(void) {
 }
 void func_15181D70(s32);
 
-void func_1507CD0C(void *arg0) {
+void func_1507CD0C(struct127 *arg0) {
     s32 temp_a1;
     s32 temp_lo;
 
     temp_a1 = (s32)((u32)arg0 - (u32)D_800CC2D0);
     temp_lo = temp_a1 / 812;
-    *(s8 *)(*(u8 **)((u8 *)arg0 + 0x31C) + 0x120) = 3;
+    arg0->unk31C->unk120 = 3;
     if (temp_lo <= D_80082FA0) {
         func_15181D70(temp_lo);
     }
@@ -662,51 +662,51 @@ GameA9D90Command *func_1507DB6C(GameA9D90Command *arg0, s32 arg1) {
 }
 void func_150836CC(void *, s32);
 
-void func_1507DE4C(void *arg0) {
+void func_1507DE4C(struct127 *arg0) {
     s32 temp_v0;
 
-    if (*(s32 *)arg0 == 1) {
+    if (arg0->interaction_state == 1) {
         func_150836CC(arg0, 0x44);
         func_150836CC(arg0, 0x23);
-        *(s32 *)((u8 *)arg0 + 0x9C) |= 0xF000;
+        arg0->unk9C |= 0xF000;
         func_150836CC(arg0, 0x44);
         func_150836CC(arg0, 0x23);
         return;
     }
-    temp_v0 = *(u8 *)((u8 *)arg0 + 4);
+    temp_v0 = arg0->id;
     if ((temp_v0 != 0x5A) && (temp_v0 != 0x74) && (temp_v0 != 0x7A)) {
         if ((temp_v0 == 0x9F) || (temp_v0 == 0xA0)) {
-            *(s32 *)((u8 *)arg0 + 0x9C) |= 0xF000;
+            arg0->unk9C |= 0xF000;
         }
     } else {
-        *(s32 *)((u8 *)arg0 + 0x9C) |= 0xFF8;
+        arg0->unk9C |= 0xFF8;
     }
 }
-void func_1507DF10(void *arg0, s32 arg1) {
+void func_1507DF10(struct127 *arg0, s32 arg1) {
     switch (arg1) {
     case 9:
-        *(s32 *)((u8 *)arg0 + 0x94) = (s32) (*(s32 *)((u8 *)arg0 + 0x94) | 0x20);
-        *(s32 *)((u8 *)arg0 + 0x9C) = (s32) (*(s32 *)((u8 *)arg0 + 0x9C) | 0x78);
-        *(s32 *)((u8 *)arg0 + 0x2E4) = 1;
+        arg0->unk94 = (arg0->unk94 | 0x20);
+        arg0->unk9C = (arg0->unk9C | 0x78);
+        arg0->unk2E4.w = 1;
         return;
     case 8:
-        *(s32 *)((u8 *)arg0 + 0x94) |= 0x40;
-        *(s32 *)((u8 *)arg0 + 0x94) &= ~0x200;
-        *(s32 *)((u8 *)arg0 + 0x9C) = (s32) (*(s32 *)((u8 *)arg0 + 0x9C) | 0xF00);
-        *(s32 *)((u8 *)arg0 + 0x2E4) = 2;
+        arg0->unk94 |= 0x40;
+        arg0->unk94 &= ~0x200;
+        arg0->unk9C = (arg0->unk9C | 0xF00);
+        arg0->unk2E4.w = 2;
         return;
     case 6:
     case 7:
-        *(s32 *)((u8 *)arg0 + 0x94) |= 0xE;
-        *(s32 *)((u8 *)arg0 + 0x94) &= ~0x410;
-        *(s32 *)((u8 *)arg0 + 0x9C) = (s32) (*(s32 *)((u8 *)arg0 + 0x9C) | 0xEE0000);
-        *(s32 *)((u8 *)arg0 + 0x2E4) = 4;
+        arg0->unk94 |= 0xE;
+        arg0->unk94 &= ~0x410;
+        arg0->unk9C = (arg0->unk9C | 0xEE0000);
+        arg0->unk2E4.w = 4;
         return;
     case 4:
     case 5:
-        *(s32 *)((u8 *)arg0 + 0x94) |= 0x80;
-        *(s32 *)((u8 *)arg0 + 0x94) &= ~0x500;
-        *(s32 *)((u8 *)arg0 + 0x2E4) = 8;
+        arg0->unk94 |= 0x80;
+        arg0->unk94 &= ~0x500;
+        arg0->unk2E4.w = 8;
         /* fallthrough */
     default:
         return;

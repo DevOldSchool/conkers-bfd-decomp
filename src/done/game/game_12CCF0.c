@@ -22,7 +22,7 @@ u8 D_80088BB0 = 9;
 
 f32 func_150ADA68(void);
 void func_150FFCC8(void *, void *, void *, void *, void *);
-void func_150FFC3C(void *);
+void func_150FFC3C(struct127 *);
 void func_151D5148(void *);
 void func_150FFD84(f32 *, f32 *, u8, s32);
 void func_150FFB6C(Vec3f *, void *, struct127 *, s32);
@@ -104,7 +104,7 @@ void func_150FFBDC(Game12CCF0State *arg0, s32 arg1, s32 arg2) {
 }
 void *func_151D8868(s8 *, s32, u8, s32);
 
-void func_150FFC3C(void *arg0) {
+void func_150FFC3C(struct127 *arg0) {
     struct {
         s8 field_0;
         s8 pad1;
@@ -114,11 +114,11 @@ void func_150FFC3C(void *arg0) {
         s8 field_6;
     } sp18;
 
-    if (*(void **)((u8 *)arg0 + 0x318) != 0) {
+    if (arg0->camera != 0) {
         sp18.field_0 = 1;
-        sp18.field_2 = (s16) ((func_150ADA20(arg0) % 11U) + 0x14);
-        sp18.field_5 = (s8) (1 << *(u8 *)((u8 *)*(void **)((u8 *)arg0 + 0x318) + 0x23D));
-        sp18.field_4 = (s8) ((func_150ADA20(arg0) & 1) + 7);
+        sp18.field_2 = (s16)((func_150ADA20(arg0) % 11U) + 0x14);
+        sp18.field_5 = (s8)(1 << arg0->camera->unk23D);
+        sp18.field_4 = (s8)((func_150ADA20(arg0) & 1) + 7);
         sp18.field_6 = -1;
         func_151D8868(&sp18.field_0, 0, 0xFF, 1);
     }
@@ -134,11 +134,11 @@ void func_150FFCC8(void *arg0, void *arg1, void *arg2, void *arg3, void *arg4) {
 }
 void func_15081E0C(void *, u16, u8);
 
-void func_150FFD2C(s32 arg0, void *arg1, s32 arg2) {
+void func_150FFD2C(s32 arg0, struct127 *arg1, s32 arg2) {
     u8 temp_v0;
 
-    temp_v0 = *(u8 *)((u8 *)arg1 + 4);
-    if (((temp_v0 == 0x9F) || (temp_v0 == 0xA0)) && !(*(s32 *)((u8 *)arg1 + 0x94) & 0x80)) {
+    temp_v0 = arg1->id;
+    if (((temp_v0 == 0x9F) || (temp_v0 == 0xA0)) && !(arg1->unk94 & 0x80)) {
         func_15081E0C(arg1, 4, 0);
     }
 }

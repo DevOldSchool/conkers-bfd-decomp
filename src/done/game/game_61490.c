@@ -69,14 +69,14 @@ void func_15033FE0(GameCommand *arg0, s32 arg1) {
 
 GameCommand *func_150341BC(GameCommand *arg0, s32 arg1) {
     struct127 *actor = &D_800CC2D0[arg1];
-    u8 *nested = *(u8 **)((u8 *)actor + 0x31C);
+    struct126 *nested = actor->unk31C;
 
     if (nested != 0 && !(actor->unk2F8 & 0x80)) {
         s16 scaled = (s32)(actor->unk_54 * 182.04445f);
         s32 kind = actor->unk84.uh;
 
         if (kind != 0x42 && kind != 0x14 && kind != 0x76) {
-            s32 mode = (*(u8 *)(nested + 0x78) == 0xA) ? 0 : 4;
+            s32 mode = (nested->unk78 == 0xA) ? 0 : 4;
 
             arg0->opcode = mode + 6;
             arg0->value = scaled;

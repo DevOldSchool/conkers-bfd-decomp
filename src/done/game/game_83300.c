@@ -363,14 +363,14 @@ void func_150562FC(struct127 *self) {
     }
 }
 
-s32 func_1505693C(void *arg0, s32 arg1) {
+s32 func_1505693C(struct127 *arg0, s32 arg1) {
     f32 radius;
     f32 dx;
     f32 dz;
     GameSpatialPoint *entry;
     u8 *actor;
 
-    entry = D_800D2104[*(u8 *)((u8 *)arg0 + 0x13F)];
+    entry = D_800D2104[arg0->unk13F];
     if (entry->unk_6 == 0) {
         return 1;
     }
@@ -424,7 +424,7 @@ void func_1507BC14(void *);
 void func_1505841C(struct127 *, f32);
 void func_1505A184(u16, f32, f32, f32 *, f32 *, f32 *);
 u16 func_1505A630(f32, f32, s32);
-s32 func_15059B54(void *, u16);
+s32 func_15059B54(struct127 *, u16);
 u8 func_150599C8(struct Game83300State585F0 *, u8, u16);
 void func_1504C9E4(void *, s8, u8);
 void func_1505A250(f32, f32, f32, f32 *, f32 *);
@@ -1629,7 +1629,7 @@ u8 func_150599C8(Game83300State585F0 *arg0, u8 arg1, u16 arg2) {
     return diff >> 8;
 }
 
-s32 func_15059B54(void *arg0, u16 arg1) {
+s32 func_15059B54(struct127 *arg0, u16 arg1) {
     s16 diff;
     s16 mag;
     s16 sign;
@@ -1637,15 +1637,15 @@ s32 func_15059B54(void *arg0, u16 arg1) {
     s16 lo;
     s32 range;
 
-    diff = *(u16 *)((u8 *)arg0 + 0x78) - *(u16 *)((u8 *)arg0 + 0x76);
+    diff = arg0->unk78 - arg0->unk76;
     mag = diff;
     if (diff < 0) {
         mag = diff ^ 0xFFFF;
     }
-    if (*(u16 *)((u8 *)arg0 + 0x1EA) != 0) {
-        range = *(u16 *)((u8 *)arg0 + 0x1EA) * D_800CC264 / 100;
-        hi = *(u16 *)((u8 *)arg0 + 0x1EC) + range;
-        lo = *(u16 *)((u8 *)arg0 + 0x1EC) - range;
+    if (arg0->unk1EA != 0) {
+        range = arg0->unk1EA * D_800CC264 / 100;
+        hi = arg0->unk1EC + range;
+        lo = arg0->unk1EC - range;
         if (hi < diff) {
             diff = hi;
         }
@@ -1660,13 +1660,13 @@ s32 func_15059B54(void *arg0, u16 arg1) {
     if (diff < arg1) {
         arg1 = diff;
     }
-    if (!(*(s32 *)((u8 *)arg0 + 0xF4) & 1)) {
+    if (!(arg0->unkF4 & 1)) {
         if (sign < 0) {
-            *(u16 *)((u8 *)arg0 + 0x76) = *(u16 *)((u8 *)arg0 + 0x76) - arg1;
-            *(u16 *)((u8 *)arg0 + 0x1EC) = -arg1;
+            arg0->unk76 = arg0->unk76 - arg1;
+            arg0->unk1EC = -arg1;
         } else {
-            *(u16 *)((u8 *)arg0 + 0x76) = *(u16 *)((u8 *)arg0 + 0x76) + arg1;
-            *(u16 *)((u8 *)arg0 + 0x1EC) = arg1;
+            arg0->unk76 = arg0->unk76 + arg1;
+            arg0->unk1EC = arg1;
         }
     }
     return (mag >> 8) & 0xFF;
@@ -2043,7 +2043,7 @@ typedef struct {
     void *field_318;
 } Game83300DispatchState;
 
-void func_15055C88(u8 *);
+void func_15055C88(struct127 *);
 void func_15174690(u8, s32, s32, s32, s32, s32, s32, s32, s32);
 void func_1507CD64(void *, s32);
 void func_15060B70(u16, s32);
@@ -2122,7 +2122,7 @@ void func_1505A9AC(struct127 *actor, f32 floor) {
                     func_1507CD64(actor, 8);
                     return;
                 }
-                func_15055C88((u8 *)actor);
+                func_15055C88(actor);
                 return;
             }
             // RULE-EXCEPTION: interchangeable, this switch and those on unkA9 and type emit the same code as if/else but add uopt blocks,
@@ -3396,7 +3396,7 @@ void func_1505D6F0(u8 *arg0, s32 arg1) {
     } while (index != count);
 }
 
-f32 func_1505DF10(void *, u8, s16 *, f32 *, f32 *, s32);
+f32 func_1505DF10(struct127 *, u8, s16 *, f32 *, f32 *, s32);
 s32 func_150AC9C0(f32, f32, f32, f32, f32, f32, void *, s16 *,
                    f32 *, f32 *, f32 *, f32 *, s32 *, void *, f32);
 
@@ -3453,9 +3453,9 @@ s32 func_1505DADC(struct127 *self, u16 *angleOut, u8 pitch, u8 excluded, u8 rang
     return result;
 }
 
-f32 func_1505DF10(void *, u8, s16 *, f32 *, f32 *, s32);
+f32 func_1505DF10(struct127 *, u8, s16 *, f32 *, f32 *, s32);
 
-s8 func_1505DDA8(void *arg0, s32 arg1, u16 arg2, f32 arg3) {
+s8 func_1505DDA8(struct127 *arg0, s32 arg1, u16 arg2, f32 arg3) {
     s16 i;
     s16 angle;
     f32 horizontal;
@@ -3466,9 +3466,9 @@ s8 func_1505DDA8(void *arg0, s32 arg1, u16 arg2, f32 arg3) {
         if (D_800CC2D0[i].interaction_state == 0) {
             continue;
         }
-        range = *(f32 *)((u8 *)arg0 + 0x3C) * arg3 * 0.5f;
+        range = arg0->xz_velocity * arg3 * 0.5f;
         if (func_1505DF10(arg0, i, &angle, &horizontal, &vertical, 0) < range * range
-            && ((*(u16 *)((u8 *)arg0 + 0x76) - (u16)angle + arg2 / 2) & 0xFFFF) < arg2) {
+            && ((arg0->unk76 - (u16)angle + arg2 / 2) & 0xFFFF) < arg2) {
             return i;
         }
     }
@@ -3477,16 +3477,16 @@ s8 func_1505DDA8(void *arg0, s32 arg1, u16 arg2, f32 arg3) {
 
 /* Call context: func_1505A630: unique active project prototype */
 
-f32 func_1505DF10(void *arg0, u8 arg1, s16 *arg2, f32 *arg3, f32 *arg4, s32 arg5) {
+f32 func_1505DF10(struct127 *arg0, u8 arg1, s16 *arg2, f32 *arg3, f32 *arg4, s32 arg5) {
     u8 *target;
     f32 x;
     f32 y;
     f32 z;
 
     target = (u8 *)&D_800CC2D0[arg1];
-    x = *(f32 *)(target + 0x14) - *(f32 *)((u8 *)arg0 + 0x14);
-    y = *(f32 *)((u8 *)arg0 + 0x18) - *(f32 *)(target + 0x18);
-    z = *(f32 *)((u8 *)arg0 + 0x1C) - *(f32 *)(target + 0x1C);
+    x = *(f32 *)(target + 0x14) - arg0->x_position;
+    y = arg0->y_position - *(f32 *)(target + 0x18);
+    z = arg0->z_position - *(f32 *)(target + 0x1C);
     *arg4 = y;
     *arg2 = func_1505A630(x, z, 0);
     x *= x;
@@ -5573,12 +5573,12 @@ void func_15062AC4(void *arg0) {
 void func_15062AC4(void *);
 void func_15062B84(void *);
 
-void func_15062B1C(void *arg0, f32 arg1) {
-    *(s16 *)((u8 *)arg0 + 0xE4) = (s16) (s32) (*(f32 *)((u8 *)arg0 + 0x14C) * arg1);
+void func_15062B1C(struct127 *arg0, f32 arg1) {
+    arg0->unkE4 = (s16)(s32)(arg0->xz_scale * arg1);
     func_15062AC4(arg0);
 }
-void func_15062B50(void *arg0, f32 arg1) {
-    *(s16 *)((u8 *)arg0 + 0xE6) = (s16) (s32) (*(f32 *)((u8 *)arg0 + 0x150) * arg1);
+void func_15062B50(struct127 *arg0, f32 arg1) {
+    arg0->unkE6 = (s16)(s32)(arg0->y_scale * arg1);
     func_15062AC4(arg0);
 }
 void func_15062B84(void *arg0) {

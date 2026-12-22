@@ -138,21 +138,21 @@ s32 func_150BE1C4(void *arg0) {
 void func_1511650C(void *, s32, s32, f32);
 void func_100111C8(u16);
 
-void func_150BE210(void *arg0) {
+void func_150BE210(PlacedObject *arg0) {
 
-    if ((*(u8 *)((u8 *)arg0 + 0x73) & 3) != 3) {
+    if ((arg0->state & 3) != 3) {
         func_1511650C(arg0, 1, 0x62C, 500.0f);
-        if (*(u8 *)((u8 *)arg0 + 0x4F) & 4) {
-            *(f32 *)((u8 *)arg0 + 0x84) += *(f32 *)((u8 *)arg0 + 0x64);
-        } else if (*(f32 *)((u8 *)arg0 + 0x84) > 270.0f) {
-            *(f32 *)((u8 *)arg0 + 0x84) = 270.0f;
+        if (arg0->flags & 4) {
+            arg0->unk_84.f += arg0->spinY;
+        } else if (arg0->unk_84.f > 270.0f) {
+            arg0->unk_84.f = 270.0f;
         }
-        if (*(f32 *)((u8 *)arg0 + 0x84) > 360.0f) {
-            *(u8 *)((u8 *)arg0 + 0x73) &= 0xFFFC;
-            *(u8 *)((u8 *)arg0 + 0x73) |= 3;
-            *(f32 *)((u8 *)arg0 + 0x64) = 0.0f;
-            func_100111C8(*(u16 *)((u8 *)arg0 + 0x74));
-            *(u16 *)((u8 *)arg0 + 0x74) = 0;
+        if (arg0->unk_84.f > 360.0f) {
+            arg0->state &= 0xFFFC;
+            arg0->state |= 3;
+            arg0->spinY = 0.0f;
+            func_100111C8(arg0->sound);
+            arg0->sound = 0;
         }
     }
 }

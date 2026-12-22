@@ -40,8 +40,8 @@ s32 func_150FE320(void *arg0, u8 arg1, s32 arg2) {
 
 void func_15145EA4(s32 *, s32 *, s32, s32);
 void func_151D3E6C(void *, Vec3f *, Vec3f *, s32);
-void func_150FE604(void *, Vec3f *, u8, s32);
-void func_150FE7D4(void *);
+void func_150FE604(struct127 *, Vec3f *, u8, s32);
+void func_150FE7D4(struct127 *);
 /* This unit's complete .data section, 0x80088B90-0x80088B95 plus end-of-object
  * padding to 0x80088BA0. game_981E0 also reads D_80088B90.
  * Evidence: docs/evidence/data-layout/game_unit_data.md
@@ -89,21 +89,21 @@ void func_150FE49C(void *arg0, u8 arg1, s32 arg2,
 }
 void *func_15102B38(s32, u8, s32, s32, f32 *, s16, u8, f32, s32, u8, s32, s16, u8, s32);
 
-void func_150FE604(void *arg0, Vec3f *arg1, u8 arg2, s32 arg3) {
+void func_150FE604(struct127 *arg0, Vec3f *arg1, u8 arg2, s32 arg3) {
     f32 values[2];
     u8 mask;
     u8 *object;
     u32 random1;
     u32 random0;
 
-    if ((*(s32 *)((u8 *)arg0 + 0x1D4) != 0) && ((((u8 *)arg0)[0x74] & 0xF) != 0xF)) {
+    if ((arg0->unk1D4 != 0) && ((arg0->unk74 & 0xF) != 0xF)) {
         f32 factor = 2.0f;
 
         values[1] = (func_150ADA68() * factor) + 3.7099998f;
         values[0] = (func_150ADA68() * 15.0f) + 35.0f;
-        object = *(u8 **)((u8 *)arg0 + 0x31C);
+        object = (u8 *)arg0->unk31C;
         if ((object != 0) && (object[0x197] != 0) &&
-            ((object = *(u8 **)((u8 *)arg0 + 0x318)) != 0)) {
+            ((object = (u8 *)arg0->camera) != 0)) {
             mask = ~(1 << object[0x23D]) & 0xFF;
         } else {
             mask = 0xFF;
@@ -124,7 +124,7 @@ void func_150FE794(s32 arg0, s32 arg1, s32 arg2) {
 }
 void *func_151D8868(s8 *, s32, u8, s32);
 
-void func_150FE7D4(void *arg0) {
+void func_150FE7D4(struct127 *arg0) {
     struct {
         s8 field_0;
         s8 pad1;
@@ -134,10 +134,10 @@ void func_150FE7D4(void *arg0) {
         s8 field_6;
     } sp18;
 
-    if (*(void **)((u8 *)arg0 + 0x318) != 0) {
+    if (arg0->camera != 0) {
         sp18.field_0 = 1;
-        sp18.field_2 = (s16) ((func_150ADA20(arg0) % 13U) + 0x14);
-        sp18.field_5 = (s8) (1 << *(u8 *)((u8 *)*(void **)((u8 *)arg0 + 0x318) + 0x23D));
+        sp18.field_2 = (s16)((func_150ADA20(arg0) % 13U) + 0x14);
+        sp18.field_5 = (s8)(1 << arg0->camera->unk23D);
         func_150ADA20(arg0);
         sp18.field_4 = 8;
         sp18.field_6 = -1;

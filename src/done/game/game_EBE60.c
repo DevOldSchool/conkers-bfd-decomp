@@ -9,7 +9,7 @@
 s32 func_15046C80(f32 *, u16, f32, void *);
 void func_1504715C(void *, void *);
 
-s32 func_150BE9B0(f32 *arg0, void *arg1, void *arg2, u8 arg3) {
+s32 func_150BE9B0(f32 *arg0, struct127 *arg1, Game71820Hit *arg2, u8 arg3) {
     f32 position[3];
     s32 var_a1;
 
@@ -28,7 +28,7 @@ s32 func_150BE9B0(f32 *arg0, void *arg1, void *arg2, u8 arg3) {
         var_a1 = 0x10;
         break;
     }
-    func_15142314((void *)*(s32 *)((u8 *)arg1 + 0x1D4), var_a1, arg0);
+    func_15142314((void *)arg1->unk1D4, var_a1, arg0);
     if (arg2 == 0) {
         return 1;
     }
@@ -44,23 +44,23 @@ s32 func_150BEAA8(s32 arg0, s32 arg1) {
     }
     return -1;
 }
-s32 func_150BE9B0(f32 *, void *, void *, u8);
+s32 func_150BE9B0(f32 *, struct127 *, Game71820Hit *, u8);
 void func_15141F78(u8, void *, f32, s32, f32 *, u8);
 
-void func_150BEACC(void *arg0, s32 arg1, s32 arg2) {
+void func_150BEACC(struct127 *arg0, s32 arg1, s32 arg2) {
     f32 position[3];
-    s32 work[9];
+    Game71820Hit hit;
 
-    if (*(s32 *)((u8 *)arg0 + 0x1D4) == 0) {
+    if (arg0->unk1D4 == 0) {
         return;
     }
-    if (func_150BE9B0(position, arg0, work, (u8)arg1) != 0) {
-        func_15141F78(0xB, work,
+    if (func_150BE9B0(position, arg0, &hit, (u8)arg1) != 0) {
+        func_15141F78(0xB, &hit,
                       (f32)arg2 * 0.011764706f * 3.177f,
-                      (u32)(*(f32 *)((u8 *)arg0 + 0x40) * 0.7111111f) & 0xFF,
+                      (u32)(arg0->unk40 * 0.7111111f) & 0xFF,
                       position, (u8)arg1);
         if (arg2 >= 0x4C) {
-            func_15142180(2, position, work[6], 3.232f, 2.436f);
+            func_15142180(2, position, hit.object, 3.232f, 2.436f);
         }
     }
 }

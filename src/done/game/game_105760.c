@@ -11,7 +11,7 @@ void func_150D82B0(s32 arg0) {
 
 }
 
-s32 func_150D82BC(u8 *arg0, u8 *arg1) {
+s32 func_150D82BC(u8 *arg0, struct127 *arg1) {
     s32 index;
     s8 *display;
     f32 scaled;
@@ -19,12 +19,12 @@ s32 func_150D82BC(u8 *arg0, u8 *arg1) {
     s32 *cmd;
     s32 temp;
 
-    temp = *(s32 *)(arg1 + 0x2D0);
+    temp = (s32)arg1->unk2D0;
     if (temp == 0) {
         return 0;
     }
     *(s16 *)(arg0 + 0x18) = D_80090298[6];
-    if (*(u16 *)(arg1 + 0x84) == 0xD && *(f32 *)(temp + 8) >= 23.0f &&
+    if (arg1->unk84.uh == 0xD && *(f32 *)(temp + 8) >= 23.0f &&
         *(f32 *)(temp + 8) <= 40.0f) {
         *(s16 *)(arg0 + 0x18) = D_80090298[7];
         display = **(s8 ***)(arg0 + 0x24);

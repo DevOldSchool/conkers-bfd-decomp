@@ -10,17 +10,17 @@
 s32 func_15046C80(f32 *, u16, f32, void *);
 void func_1504715C(void *, void *);
 
-s32 func_150BA930(f32 *arg0, u8 *arg1, void *arg2, s32 arg3) {
+s32 func_150BA930(f32 *arg0, struct127 *arg1, Game71820Hit *arg2, s32 arg3) {
     f32 position[3];
     f32 value;
 
-    arg0[0] = *(f32 *)(arg1 + 0x14);
-    if (-9500.0f < (value = *(f32 *)(arg1 + 0x180))) {
+    arg0[0] = arg1->x_position;
+    if (-9500.0f < (value = arg1->unk180)) {
         arg0[1] = value;
     } else {
-        arg0[1] = *(f32 *)(arg1 + 0x18);
+        arg0[1] = arg1->y_position;
     }
-    arg0[2] = *(f32 *)(arg1 + 0x1C);
+    arg0[2] = arg1->z_position;
     if (arg2 == 0) {
         return 1;
     }
@@ -34,20 +34,20 @@ s32 func_150BAA00(s32 arg0, s32 arg1) {
     return 9;
 }
 
-s32 func_150BA930(f32 *, u8 *, void *, s32);
+s32 func_150BA930(f32 *, struct127 *, Game71820Hit *, s32);
 u8 func_15143E94(s32, s32);
 void func_1514C678(f32, f32, f32, f32, s16, s16, s16, u8, s32, f32, s32, u8);
 /* The raw caller supplies two additional words beyond the consumed prefix. */
 f32 func_150ADA68();
 extern struct108 *D_800DBFF0;
 
-void func_150BAA14(u8 *arg0, u8 arg1, s32 arg2) {
+void func_150BAA14(struct127 *arg0, u8 arg1, s32 arg2) {
     f32 position[3];
     Game71820Hit hit;
     s32 angle;
     u8 found;
 
-    if (*(void **)(arg0 + 0x1D4) == 0) {
+    if (arg0->unk1D4 == 0) {
         return;
     }
     found = func_150BA930(position, arg0, &hit, arg1);

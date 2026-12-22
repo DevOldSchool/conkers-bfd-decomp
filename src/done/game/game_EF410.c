@@ -611,7 +611,7 @@ s32 func_150C308C(void *arg0) {
     }
     return 1;
 }
-Gfx *func_150C3160(Gfx *gdl, s8 *arg1)
+Gfx *func_150C3160(Gfx *gdl, struct127 *arg1)
 {
   s32 new_var2;
   f32 t;
@@ -619,10 +619,10 @@ Gfx *func_150C3160(Gfx *gdl, s8 *arg1)
   s32 new_var;
   s32 a0;
   s32 d;
-  d = *((s32 *) (arg1 + 0x2E8));
+  d = arg1->unk2E8;
   if (d != 0)
   {
-    t = ((f32) (*((s32 *) (arg1 + 0x2E4)))) / ((f32) d);
+    t = ((f32)arg1->unk2E4.w) / ((f32) d);
   }
   else
   {
@@ -630,9 +630,9 @@ Gfx *func_150C3160(Gfx *gdl, s8 *arg1)
   }
   t = 1.0f - t;
   new_var = (s32) ((500.0f * t) + 2.0f);
-  a0 = 2 - (*((s32 *) (arg1 + 0x2EC)));
+  a0 = 2 - arg1->unk2EC;
   v1 = new_var;
-  *((s32 *) (arg1 + 0x2EC)) = v1 / 3;
+  arg1->unk2EC = v1 / 3;
   while (a0 < 0)
   {
     a0 += 0x40;

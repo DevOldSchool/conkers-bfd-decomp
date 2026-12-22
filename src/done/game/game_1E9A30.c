@@ -455,12 +455,12 @@ typedef struct {
 void *func_10022EC0(void *, const void *, u32);
 void *func_15134DAC(void *, s32);
 
-void func_151BD2F8(void *arg0, s32 arg1, s32 arg2) {
+void func_151BD2F8(struct127 *arg0, s32 arg1, s32 arg2) {
     Game1E9A30Spawn spawn;
     void *result;
 
     if (arg0 != 0) {
-        spawn.id = *(u8 *)((u8 *)arg0 + 0x3B);
+        spawn.id = arg0->unique_id;
         spawn.object = arg0;
         spawn.active = 1;
         spawn.x1 = 31.0f;
@@ -623,14 +623,14 @@ void func_151BD79C(u8 *arg0, s32 arg1) {
     func_1513170C(arg0, arg1);
 }
 
-void func_151BD7F4(void *arg0) {
+void func_151BD7F4(struct127 *arg0) {
     struct {
         void *sp18;
         u8 sp1C;
     } sp;
 
     sp.sp18 = arg0;
-    sp.sp1C = *(u8 *)((u8 *)arg0 + 0x3B);
+    sp.sp1C = arg0->unique_id;
     func_151494E0(&sp, 0x3B);
 }
 void *func_1513D2F0(void *, void *, u8, u8, u8, u8, u8, s32, s32, s32, u8, s32);

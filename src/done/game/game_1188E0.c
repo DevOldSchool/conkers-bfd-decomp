@@ -32,14 +32,14 @@ s32 D_80088AB0[] = { 45, 46, 47, 48, 49, 50, 51, 52 };
 s32 func_150EB484(Vec3f *arg0, f32 *arg1, void *arg2) {
     s32 i;
     s32 id;
-    u8 *spawned = func_15083E90(9);
+    struct127 *spawned = func_15083E90(9);
 
     if (spawned != 0) {
         for (i = 0; i < 4; i++) {
             id = D_80088AA0[i];
             if (func_150A34B0(&D_800D3098[id], arg0, arg1, arg2) != 0) {
                 func_150A2864(id, 1);
-                *(s32 *)(spawned + 0x2E8) = i + 1;
+                spawned->unk2E8 = i + 1;
                 func_150EBC80(&D_800D3098[id], 0xFF, 1);
                 return 1;
             }

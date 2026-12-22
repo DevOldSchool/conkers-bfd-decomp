@@ -75,7 +75,7 @@ void *func_10022EC0(void *, const void *, u32);
 f32 func_150ADA68(void);
 void func_1514C678(f32, f32, s32, f32, s16, s16, s16, u8, s32, f32, s32, u8);
 
-void func_151AF6D4(void *arg0, s32 arg1, s32 arg2) {
+void func_151AF6D4(struct127 *arg0, s32 arg1, s32 arg2) {
     f32 position[3];
     u8 buffer[0x20];
     f32 ground;
@@ -94,7 +94,7 @@ void func_151AF6D4(void *arg0, s32 arg1, s32 arg2) {
     if (arg0 == NULL) {
         return;
     }
-    if (*(s32 *)((u8 *)arg0 + 0x1D4) == 0) {
+    if (arg0->unk1D4 == 0) {
         return;
     }
     if (func_151AF5C0(position, arg0, (s32)&ground, (u8)arg1) == 0) {
@@ -159,7 +159,7 @@ void func_151AF6D4(void *arg0, s32 arg1, s32 arg2) {
     {
         result = func_1513D668(
             (s32)&packet, (s32)colors, 0, 0x16, 0, 0,
-            (*(u16 *)((u8 *)arg0 + 0x7A) >> 8) - ((arg1 == 1) ? -10 : 10), 500.0f, 500.0f, 0,
+            (arg0->unk7A >> 8) - ((arg1 == 1) ? -10 : 10), 500.0f, 500.0f, 0,
             (s32)buffer, 1, 8, 0xFF, 0);
         if (result != NULL) {
             func_10022EC0((u8 *)result + 0x128, &tail, 8);

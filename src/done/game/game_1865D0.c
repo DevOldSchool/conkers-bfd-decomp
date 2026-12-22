@@ -91,7 +91,7 @@ s32 func_151592B8(void *arg0, u8 arg1) {
     return var_v1;
 }
 
-s32 func_15159370(void *arg0, s8 *arg1) {
+s32 func_15159370(struct127 *arg0, s8 *arg1) {
     u8 var_v1;
     u8 temp_v0;
     u8 temp_v0_2;
@@ -101,16 +101,16 @@ s32 func_15159370(void *arg0, s8 *arg1) {
         *(u8 *)arg1 = 0;
         var_v1 = 1;
     }
-    if (*(u8 *)((u8 *)arg0 + 0x3B) == 1) {
+    if (arg0->unique_id == 1) {
         *(u8 *)arg1 = 0;
         var_v1 = 1;
     }
-    temp_v0 = *(u8 *)((u8 *)arg0 + 5);
+    temp_v0 = arg0->unk5;
     if ((temp_v0 == 5) || (temp_v0 == 2)) {
         *(u8 *)arg1 = 1;
         var_v1 = 1;
     }
-    temp_v0_2 = *(u8 *)((u8 *)arg0 + 4);
+    temp_v0_2 = arg0->id;
     switch (temp_v0_2) {
     case 8:
         *(u8 *)arg1 = 2;
@@ -650,18 +650,13 @@ u8 func_1515A78C(u8 *arg0, s32 arg1) {
     }
     return result;
 }
-typedef struct Game1865D0State {
-    u8 pad_0[0x2F4];
-    s32 field_2F4;
-} Game1865D0State;
-
 s32 func_1514ECE0();
 
-s32 func_1515A920(Game1865D0State *arg0, s32 *arg1) {
+s32 func_1515A920(struct127 *arg0, s32 *arg1) {
     void *sp1C;
     s32 temp_v1;
 
-    if (func_1514ECE0(arg0->field_2F4, 0x13, &sp1C, arg0) == 0) {
+    if (func_1514ECE0(arg0->unk_2F4, 0x13, &sp1C, arg0) == 0) {
         return 0;
     }
     temp_v1 = *(s32 *)((u8 *)sp1C + 0x10);

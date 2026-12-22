@@ -162,7 +162,7 @@ void *func_1503195C(void *, s32, s32);
 u8 func_1515942C(void *, s16, s16, s16, s16, s16);
 s32 func_1507FFD8(void *);
 s32 func_1507F4C0(s32);
-void func_1507FF94(void *);
+void func_1507FF94(struct127 *);
 
 typedef struct GameAC030AnimationState {
     u8 mode;
@@ -627,7 +627,7 @@ void func_1507FC2C(void *arg0) {
 
 
 void func_1507FC2C(void *);
-void func_1507FF94(void *);
+void func_1507FF94(struct127 *);
 
 void func_1507FEA0(struct127 *arg0) {
     GameAC030AnimationState *anim;
@@ -670,14 +670,14 @@ void func_1507FEA0(struct127 *arg0) {
 }
 void func_15191B8C();
 
-void func_1507FF94(void *arg0) {
+void func_1507FF94(struct127 *arg0) {
     struct {
         void *object;
         u8 kind;
     } descriptor;
 
     descriptor.object = arg0;
-    descriptor.kind = *(u8 *)((u8 *)arg0 + 0x3B);
+    descriptor.kind = arg0->unique_id;
     func_15191B8C((u8 *)(s32)&descriptor, 0xD);
     func_151494E0((s32 *)(s32)&descriptor, 0xD);
 }

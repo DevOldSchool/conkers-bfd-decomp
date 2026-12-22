@@ -1285,15 +1285,15 @@ void func_1511DBC4(void *arg0) {
 void func_10010630(u16, void *, s32, s32, s32);
 void func_10010558(u16, void *, s32, s32, s32, s32);
 
-void func_1511DD98(u8 *arg0, u8 *arg1) {
+void func_1511DD98(u8 *arg0, struct127 *arg1) {
     s32 sound;
     s32 volume;
     s32 type_3B;
     s32 type_80;
 
     volume = 0x6590;
-    type_3B = arg1[4] == 0x3B;
-    type_80 = arg1[4] == 0x80;
+    type_3B = arg1->id == 0x3B;
+    type_80 = arg1->id == 0x80;
     sound = 0;
     switch (*(u16 *)(arg0 + 0x54)) {
     case 0x39:
@@ -1501,7 +1501,7 @@ void func_1511DF6C(Game1483E0Sway *arg0) {
                     arg0->unk_12 - radius < player->y_position + height) {
                     arg0->unk_80 = player->unique_id;
                     state->mode = 3;
-                    func_1511DD98((u8 *)arg0, (u8 *)player);
+                    func_1511DD98((u8 *)arg0, player);
                     func_151D6970((s32)player, (s32)arg0);
                     break;
                 }

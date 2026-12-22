@@ -950,11 +950,11 @@ void func_15077B80(void) {
 struct127 *func_1505F0AC(s32);
 
 void func_15077BB4(void) {
-    void *temp_v0;
+    struct127 *temp_v0;
 
     temp_v0 = func_1505F0AC(D_800D1891);
-    *(s32 *)((u8 *)temp_v0 + 0x218) = 0;
-    *(u8 *)((u8 *)temp_v0 + 0x232) = (u8) D_800D1890;
+    temp_v0->unk218 = 0;
+    temp_v0->unk232 = (u8) D_800D1890;
 }
 void func_15077BE4(void) {
     s32 mask;

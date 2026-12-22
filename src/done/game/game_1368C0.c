@@ -20,7 +20,7 @@ typedef struct Game1368C0Spawn9410 {
     u8 pad12[2];
 } Game1368C0Spawn9410;
 
-void *func_15109410(void *arg0, s16 arg1, s8 arg2, s8 arg3,
+void *func_15109410(struct127 *arg0, s16 arg1, s8 arg2, s8 arg3,
                    f32 arg4, s32 arg5, u8 arg6, s32 arg7) {
     u8 *result;
     Game1368C0Spawn9410 spawn;
@@ -42,7 +42,7 @@ void *func_15109410(void *arg0, s16 arg1, s8 arg2, s8 arg3,
     spawn.field_10 = arg2;
     spawn.field_11 = arg3;
     spawn.source = arg0;
-    spawn.type = *(u8 *)((u8 *)arg0 + 0x3B);
+    spawn.type = arg0->unique_id;
     result = func_15149130(type, -1, 0x1A, -1, enabled, 0x1A,
                           arg5 + 0x14, arg6, arg7);
     if (result != 0) {
@@ -509,7 +509,7 @@ typedef struct Game1368C0Locals {
     s32 saved;
 } Game1368C0Locals;
 
-void *func_1510A344(void *arg0, s16 arg1, u8 arg2, s32 arg3) {
+void *func_1510A344(struct127 *arg0, s16 arg1, u8 arg2, s32 arg3) {
     u8 *value;
     struct {
         void *source;
@@ -524,7 +524,7 @@ void *func_1510A344(void *arg0, s16 arg1, u8 arg2, s32 arg3) {
         return 0;
     }
     locals.source = arg0;
-    locals.type = *(u8 *) ((u8 *) arg0 + 0x3B);
+    locals.type = arg0->unique_id;
     locals.zero = 0.0f;
     locals.value_1 = D_800A2684;
     locals.value_2 = D_800A2688;

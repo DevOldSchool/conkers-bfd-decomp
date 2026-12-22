@@ -379,7 +379,7 @@ typedef struct Game157840Owner {
     u16 *unk_8BC;
 } Game157840Owner;
 
-s32 func_1512B53C(u8 *);
+s32 func_1512B53C(struct108 *);
 void func_1512B1B8(Game157840Owner *, s32, s32, s32);
 s32 func_1512B730(Game157840Owner *, f32 *, f32 *);
 void func_1501A764(s16, f32, f32, f32, f32 *, f32 *, f32 *);
@@ -403,7 +403,7 @@ void func_1512AD54(Game157840Owner *arg0) {
     Vec3f target;
 
     height = arg0->unk_2BC.y;
-    if (func_1512B53C((u8 *)arg0) != 0) {
+    if (func_1512B53C((struct108 *)arg0) != 0) {
         return;
     }
     if (!(arg0->unk_084 & 0x10)) {
@@ -458,27 +458,27 @@ void func_1512AD54(Game157840Owner *arg0) {
     arg0->unk_698 = 0;
 }
 
-void func_1512B100(void *arg0) {
-    u8 *base;
+void func_1512B100(struct108 *arg0) {
+    struct108 *base;
     s32 state;
     s32 flags;
 
-    base = (u8 *)arg0;
-    state = *(s32 *)(base + 0x2C);
+    base = arg0;
+    state = base->unk2C;
     if ((state & ~0x100) && (D_800BEAC0 == 0) && (D_800C3671 == 0)) {
         if (state != 0x40) {
-            flags = *(s32 *)(base + 0x84);
-            if ((flags & 8) && !(flags & 0x200) && (*(u8 *)(base + 0x23C) == 0)) {
-                flags = *(s32 *)(base + 0x5F0);
+            flags = base->unk84;
+            if ((flags & 8) && !(flags & 0x200) && (base->unk23C == 0)) {
+                flags = base->unk5F0;
                 if (!(flags & 0x80) && !(flags & 0x40)) {
-                    func_1512AD54(arg0);
+                    func_1512AD54((Game157840Owner *)arg0);
                     return;
                 }
             }
         }
-        *(s16 *)(base + 0x5F8) = 1;
-        *(s16 *)(base + 0x5FC) = 2;
-        *(s16 *)(base + 0x5FE) = 0x3C;
+        base->unk_5F8 = 1;
+        base->unk5FC = 2;
+        base->unk5FE = 0x3C;
     }
 }
 s32 func_1512B630(void *, u8 *, s32, s32, s32, s32);
@@ -532,16 +532,16 @@ void func_1512B1B8(Game157840Owner *arg0, s32 arg1, s32 arg2, s32 arg3) {
     }
 }
 
-s32 func_1512B53C(u8 *arg0) {
-    if (*(s16 *)(arg0 + 0x5FC) != 0) {
+s32 func_1512B53C(struct108 *arg0) {
+    if (arg0->unk5FC != 0) {
         s32 i;
 
-        *(s16 *)(arg0 + 0x5F8) = 1;
-        for (i = 0; i < D_800BE628[arg0[0x23D]].width; i++) {
-            (*(u16 **)(arg0 + 0x8BC))[i] = 0xFFFC;
+        arg0->unk_5F8 = 1;
+        for (i = 0; i < D_800BE628[arg0->unk23D].width; i++) {
+            arg0->unk8BC[i] = 0xFFFC;
         }
-        *(f32 *)(arg0 + 0x60C) = 0.0f;
-        *(s16 *)(arg0 + 0x5FC) -= 1;
+        arg0->unk_60C = 0.0f;
+        arg0->unk5FC -= 1;
         return 1;
     }
     return 0;
@@ -834,29 +834,29 @@ void func_1512C150(void *);
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
 
-void func_1512C068(u8 *arg0) {
+void func_1512C068(struct108 *arg0) {
     f32 temp_fa0;
     f32 temp_fv0;
     f32 temp_fv1;
     f32 var_fa1;
     s32 temp_v0;
 
-    if (*(f32 *)(arg0 + 0x390) < 180.0f) {
+    if (arg0->unk390 < 180.0f) {
         var_fa1 = 2.0f;
     } else {
         var_fa1 = -2.0f;
     }
-    temp_v0 = *(s32 *)(arg0 + 0x2C);
+    temp_v0 = arg0->unk2C;
     if ((temp_v0 != 0x80) && (temp_v0 != 0x40)) {
-        temp_fv1 = *(f32 *)(arg0 + 0x2F8) - *(f32 *)(arg0 + 0x2BC);
-        temp_fa0 = *(f32 *)(arg0 + 0x300) - *(f32 *)(arg0 + 0x2C4);
+        temp_fv1 = arg0->position.x - arg0->unk2BC.x;
+        temp_fa0 = arg0->position.z - arg0->unk2BC.z;
         temp_fv0 = sqrtf((temp_fv1 * temp_fv1) + (temp_fa0 * temp_fa0));
-        *(f32 *)(arg0 + 0x370) = temp_fv0;
+        arg0->unk_370 = temp_fv0;
         if (temp_fv0 < 42.0f) {
-            *(f32 *)(arg0 + 0x384) = *(f32 *)(arg0 + 0x37C) - 45.0f * var_fa1;
-            *(f32 *)(arg0 + 0x5CC) = 0.0f;
-            func_15123A54(arg0);
-            *(s32 *)(arg0 + 0x240) |= 2;
+            arg0->unk384 = arg0->unk37C - 45.0f * var_fa1;
+            arg0->unk5CC = 0.0f;
+            func_15123A54((u8 *)arg0);
+            arg0->unk240 |= 2;
         }
     }
     func_1512C150(arg0);

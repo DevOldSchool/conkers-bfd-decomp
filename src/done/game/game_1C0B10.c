@@ -101,11 +101,11 @@ typedef struct {
 
 void *func_15134DAC(void *, s32);
 
-void func_151937F4(void *arg0, s32 arg1, s32 arg2) {
+void func_151937F4(struct127 *arg0, s32 arg1, s32 arg2) {
     Game1C0B10Packet packet;
 
-    if ((arg0 != 0) && (*(s32 *)arg0 != 0)) {
-        packet.id = *(u8 *)((u8 *)arg0 + 0x3B);
+    if ((arg0 != 0) && (arg0->interaction_state != 0)) {
+        packet.id = arg0->unique_id;
         packet.values[0] = -28.0f;
         packet.object = arg0;
         packet.field8 = 0;

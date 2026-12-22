@@ -240,7 +240,7 @@ void *func_15083E90(u8);
 void func_1511B51C(void *);
 
 void func_150BF760(u8 *arg0) {
-    u8 *actor;
+    struct127 *actor;
     f32 *motion;
     s32 mode;
     s32 index;
@@ -254,7 +254,7 @@ void func_150BF760(u8 *arg0) {
         actor = func_15083E90(0x14);
         mode = arg0[0x73] & 3;
         if (actor != 0) {
-            motion = *(f32 **)(actor + 0x2D0);
+            motion = (f32 *)actor->unk2D0;
             ratio = motion[2] / (motion[6] - 2.0f);
         }
         *(f32 *)(arg0 + 0xA8) = 0.0f;
@@ -268,20 +268,20 @@ void func_150BF760(u8 *arg0) {
                 func_150825C0(index, 0);
                 actor = func_15083E90(0x14);
             }
-            if (actor[0x232] != 2) {
-                actor[0x232] = 2;
-                *(s32 *)(actor + 0x218) = 0;
+            if (actor->unk232 != 2) {
+                actor->unk232 = 2;
+                actor->unk218 = 0;
             }
         } else if (mode == 3) {
             if (actor != 0 && ratio >= 1.0f) {
-                func_15060F28(actor, 0);
+                func_15060F28((u8 *)actor, 0);
             }
         } else if (mode == 0) {
             if (ratio >= 0.25f) {
                 *(f32 *)(arg0 + 0xA8) = func_15047D60(ratio * D_800A012C - D_800A012C) * 10.0f;
             }
             if (actor != 0 && ratio >= 1.0f) {
-                func_15060F28(actor, 0);
+                func_15060F28((u8 *)actor, 0);
             }
         } else if (mode == 1) {
             if (ratio >= 0.25f) {
@@ -294,9 +294,9 @@ void func_150BF760(u8 *arg0) {
                 actor = func_15083E90(0x14);
             }
             /* Preserve the null test in the original US routine. */
-            if (actor == 0 && actor[0x232] != 3) {
-                actor[0x232] = 3;
-                *(s32 *)(actor + 0x218) = 0;
+            if (actor == 0 && actor->unk232 != 3) {
+                actor->unk232 = 3;
+                actor->unk218 = 0;
             }
         }
     }
@@ -493,16 +493,16 @@ typedef struct GameEC420Spawn {
 } GameEC420Spawn;
 
 struct Blood36C3CActor;
-void func_15136C3C(struct Blood36C3CActor *, u8, u8, u8, u8, u8, u8, s32);
+void func_15136C3C(struct127 *, u8, u8, u8, u8, u8, u8, s32);
 void func_15153634(GameEC420Spawn *, u8, u8, s32);
 
-void func_150BFFE0(void *arg0) {
+void func_150BFFE0(struct127 *arg0) {
     f32 position[3];
     GameEC420Spawn spawn;
 
-    position[0] = *(f32 *)((u8 *)arg0 + 0x14);
-    position[1] = *(f32 *)((u8 *)arg0 + 0x180) + 70.0f;
-    position[2] = *(f32 *)((u8 *)arg0 + 0x1C);
+    position[0] = arg0->x_position;
+    position[1] = arg0->unk180 + 70.0f;
+    position[2] = arg0->z_position;
     func_15136C3C(arg0, 0, 0, 1, 0, 0, 0xFF, 1);
     spawn.field00 = 0x11;
     spawn.field02 = 7;

@@ -19,18 +19,18 @@ typedef struct {
     f32 field_10;
 } Game1CDEC0Packet;
 
-void func_151A0A10(u8 *arg0, s16 arg1, u8 arg2, s32 arg3) {
+void func_151A0A10(struct127 *arg0, s16 arg1, u8 arg2, s32 arg3) {
     void *temp_v0_2;
     Game1CDEC0Packet packet;
     s32 temp_v0;
 
     if (arg0 != 0) {
-        packet.field_0 = *(f32 *)(arg0 + 0x14);
-        packet.field_8 = *(f32 *)(arg0 + 0x1C);
+        packet.field_0 = arg0->x_position;
+        packet.field_8 = arg0->z_position;
         if (D_800C35EA[0] != 1) {
-            packet.field_4 = *(f32 *)(arg0 + 0x180);
+            packet.field_4 = arg0->unk180;
             packet.field_10 = 0.0f;
-            temp_v0 = func_1510F8CC(*(s32 *)(arg0 + 0x184));
+            temp_v0 = func_1510F8CC(arg0->unk184);
             switch (temp_v0) {
                 default:
                     packet.field_C = 0;

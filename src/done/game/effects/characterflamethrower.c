@@ -793,7 +793,7 @@ void func_15143134(f32 *, f32 *, s32);
 void *func_15147A80(void *, void *, s32, s32, s32, s32, s32, s32, s32, u8, s32);
 void *func_10022EC0(void *, const void *, u32);
 
-void *func_15196438(void *arg0, s32 arg1, u8 arg2, s32 arg3) {
+void *func_15196438(struct127 *arg0, s32 arg1, u8 arg2, s32 arg3) {
     s8 kind;
     CharacterFlamethrowerJetSpawn spawn;
     CharacterFlamethrowerJet local;
@@ -805,12 +805,12 @@ void *func_15196438(void *arg0, s32 arg1, u8 arg2, s32 arg3) {
     if (arg0 == NULL) {
         return NULL;
     }
-    if (*(s32 *)((u8 *)arg0 + 0x1D4) == 0) {
+    if (arg0->unk1D4 == 0) {
         return NULL;
     }
-    local.owner = arg0;
+    local.owner = (CharacterFlamethrowerIdentity *)arg0;
     entry = &D_800A87A0[arg1];
-    local.unk4 = *(u8 *)((u8 *)arg0 + 0x3B);
+    local.unk4 = arg0->unique_id;
     local.unk6 = 2;
     local.unk50 = 0;
     local.unk4C = 0.0f;
@@ -855,7 +855,7 @@ void *func_15196438(void *arg0, s32 arg1, u8 arg2, s32 arg3) {
     } else {
         local.unk66 = 0;
     }
-    matrix = *(s32 *)((u8 *)local.owner + 0x1D4) + (local.unk5 << 6);
+    matrix = local.owner->unk_1D4 + (local.unk5 << 6);
     func_15143134(&local.unk8.x, &local.unk20.x, matrix);
     func_15143134(&local.unk14.x, &local.unk2C.x, matrix);
     spawn.unk10 = 3;
@@ -1736,7 +1736,7 @@ s32 func_15198570(CharacterFlamethrowerActor *arg0) {
         distance = dx * dx + dy * dy + dz * dz;
         if (distance < radius * radius) {
             func_1505D024(D_800CC2D0, 0x60006, actor->unk7A, ((s32)state->identity - (s32)D_800CC2D0) / 0x32C);
-            func_1518D1C0(D_800CC2D0, 0xB, 0, 1, ((u8 *)arg0)[0xC], ((u8 *)arg0)[1], &D_800A8A84);
+            func_1518D1C0(D_800CC2D0, 0xB, 0, 1, arg0->unkC, arg0->unk1, &D_800A8A84);
             while (index != arg0->point_index) {
                 arg0->point_index++;
                 if (arg0->point_index == arg0->point_capacity) {
@@ -2242,7 +2242,7 @@ void *func_151994B8(s32 arg0, CharacterFlamethrowerSetup *arg1, u8 arg2, s32 arg
     CharacterFlamethrowerState *state;
 
     owner = arg1->seed.owner;
-    if (*(s32 *)((u8 *)owner + 0x1D4) == 0) {
+    if (owner->unk_1D4 == 0) {
         return NULL;
     }
     spawn.id = arg1->kind;
@@ -2256,7 +2256,7 @@ void *func_151994B8(s32 arg0, CharacterFlamethrowerSetup *arg1, u8 arg2, s32 arg
     outputs[0] = &initial.firstPosition;
     outputs[1] = &initial.secondPosition;
     func_15145EA4((s32 *)inputs, (s32 *)outputs,
-                   *(s32 *)((u8 *)owner + 0x1D4) + (initial.seed.joint << 6), 2);
+                   owner->unk_1D4 + (initial.seed.joint << 6), 2);
     {
         s32 flag8;
         s32 flag4;

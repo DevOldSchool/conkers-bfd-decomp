@@ -107,14 +107,14 @@ void func_151D7450(void *arg0) {
     func_15149368(arg0);
 }
 
-void func_151D747C(void *arg0) {
+void func_151D747C(struct127 *arg0) {
     struct {
         void *sp18;
         u8 sp1C;
     } sp;
 
     sp.sp18 = arg0;
-    sp.sp1C = *(u8 *)((u8 *)arg0 + 0x3B);
+    sp.sp1C = arg0->unique_id;
     func_151494E0(&sp, 0x3D);
 }
 void *func_10022EC0(void *, const void *, u32);

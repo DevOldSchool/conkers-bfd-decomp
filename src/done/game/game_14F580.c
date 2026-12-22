@@ -9,17 +9,17 @@
 
 void func_15122980(void *);
 
-void func_151220D0(void *arg0) {
+void func_151220D0(struct108 *arg0) {
     f32 vector[3];
     f32 temp_fv0;
 
-    if (!((*(u16 **)((u8 *)arg0 + 0x36C))[0] & 4)) {
-        func_15048F90((u8 *)arg0 + 0x2F8, (u8 *)arg0 + 0x2BC, vector);
-        vector[0] += *(f32 *)((u8 *)arg0 + 0x2C8) - *(f32 *)((u8 *)arg0 + 0x2BC);
-        vector[2] += *(f32 *)((u8 *)arg0 + 0x2D0) - *(f32 *)((u8 *)arg0 + 0x2C4);
+    if (!(arg0->unk36C->button & 4)) {
+        func_15048F90((u8 *)&arg0->position, (u8 *)&arg0->unk2BC, vector);
+        vector[0] += arg0->unk2C8.x - arg0->unk2BC.x;
+        vector[2] += arg0->unk2C8.z - arg0->unk2BC.z;
         temp_fv0 = func_15048FC8(&vector[0]);
-        *(f32 *)((u8 *)arg0 + 0x37C) = temp_fv0;
-        *(f32 *)((u8 *)arg0 + 0x39C) = temp_fv0 * D_800A3460;
+        arg0->unk37C = temp_fv0;
+        arg0->unk39C = temp_fv0 * D_800A3460;
     }
     func_15122980(arg0);
 }

@@ -44,7 +44,7 @@ void func_150EEE00(void *arg0, u8 arg1) {
 }
 void func_151403A8(void *, u8);
 
-void func_150EEF40(void *arg0, u8 arg1) {
+void func_150EEF40(struct127 *arg0, u8 arg1) {
     struct {
         void *field0;
         u8 field4;
@@ -52,7 +52,7 @@ void func_150EEF40(void *arg0, u8 arg1) {
     } sp18;
 
     sp18.field0 = arg0;
-    sp18.field4 = *(u8 *)((u8 *)arg0 + 0x3B);
+    sp18.field4 = arg0->unique_id;
     sp18.field5 = arg1;
     func_151403A8(&sp18, 0x43);
 }
@@ -363,8 +363,8 @@ s32 func_150EF38C(Game11C2B0Beam *arg0) {
     }
     return 1;
 }
-s32 func_150EF784(void *arg0, s32 arg1, s32 arg2) {
-    if (*(u8 *)((u8 *)arg0 + 4) == 0x28) {
+s32 func_150EF784(struct127 *arg0, s32 arg1, s32 arg2) {
+    if (arg0->id == 0x28) {
         return 1;
     }
     return 0;

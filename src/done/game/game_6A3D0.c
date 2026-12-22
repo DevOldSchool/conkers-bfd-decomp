@@ -396,18 +396,18 @@ s32 func_15084044(void *, s32);
 void func_1510CE60(s32, s32, s32, s32, void *);
 extern s32 D_800C5C08[];
 
-s32 func_1503DA9C(u8 *arg0, s32 arg1, s32 arg2, s32 arg3) {
+s32 func_1503DA9C(struct127 *arg0, s32 arg1, s32 arg2, s32 arg3) {
     u8 *node;
     s32 i;
     s32 result;
     Gfx *dl;
 
-    node = *(u8 **)(arg0 + 0x144);
+    node = (u8 *)arg0->unk144;
     if (D_800D19A0[arg1] == 0) {
-        result = func_1503CF20(arg1, 0, node, arg3, arg0[0xAC]);
+        result = func_1503CF20(arg1, 0, node, arg3, arg0->unk_AC);
     } else {
         result = 0;
-        if (((node != 0 && (*(s32 *)(node + 0x18) & 0x4000)) || (arg0[0xAC] & 1)) && D_800C5C08[arg1] == 0) {
+        if (((node != 0 && (*(s32 *)(node + 0x18) & 0x4000)) || (arg0->unk_AC & 1)) && D_800C5C08[arg1] == 0) {
             func_150028BC(arg1);
         }
         if (arg3 != 0 && D_800C5628[arg1] != 0 && D_800C5338[arg1]->address < 0x10000000U) {

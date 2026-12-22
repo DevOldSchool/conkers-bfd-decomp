@@ -84,7 +84,7 @@ void func_15171F04(f32 arg0, f32 arg1, f32 arg2, s32 arg3,
     object = func_15171CA0(arg4, arg5, arg6, arg8, arg9, arg10,
                            (u8)arg11, arg12);
     if (object != 0) {
-        if (func_151725FC((Vtx_t *)((u8 *)object + 0x10), arg3, arg0, arg1,
+        if (func_151725FC(&object->unk_10[0].v, arg3, arg0, arg1,
                           arg2, 0.0f, arg7,
                           D_8008CA4C[object->field_58]->width) == 0) {
             func_1516972C(object);

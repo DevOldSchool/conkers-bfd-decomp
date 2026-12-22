@@ -16,7 +16,7 @@ void func_151838B0(s32);
 void func_15183974(s32);
 void func_151839F0(s32, s32);
 void func_15183ACC(s32);
-s32 func_15184118(void *);
+s32 func_15184118(struct127 *);
 extern struct108 *D_800DBFF0;
 
 s32 func_15183290(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6, s32 arg7, s32 arg8,
@@ -300,11 +300,11 @@ void func_15183D28(void) {
         }
     }
 }
-s32 func_15184118(void *arg0) {
-    void *temp_v0;
+s32 func_15184118(struct127 *arg0) {
+    struct126 *temp_v0;
 
-    temp_v0 = *(void **)((u8 *)arg0 + 0x31C);
-    if ((temp_v0 != 0) && (*(u8 *)((u8 *)temp_v0 + 0x57) != 0)) {
+    temp_v0 = arg0->unk31C;
+    if ((temp_v0 != 0) && (temp_v0->unk57 != 0)) {
         return 1;
     }
     return 0;

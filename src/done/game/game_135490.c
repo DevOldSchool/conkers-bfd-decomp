@@ -9,30 +9,30 @@
 s32 func_150859AC(s16, s16);
 s32 func_1509BE40(s32, s32, s32, ...);
 
-void func_15107FE0(void *arg0) {
-    u8 *state;
+void func_15107FE0(struct108 *arg0) {
+    struct108 *state;
 
     state = arg0;
-    if (func_150859AC(*(u8 *)(*(u8 **)(state + 0x3D0) + 0x127), 1) == 9) {
+    if (func_150859AC(state->unk3D0->unk127, 1) == 9) {
         func_151239CC(arg0, 2);
-        if (func_15123934(arg0, 8, 0, *(s32 *)(state + 0x134), 3) != 0) {
-            *(s16 *)(state + 0x73C) = 0;
-            *(s32 *)(state + 0x84) |= 0x1300000;
-            *(s32 *)(state + 0x84) = *(s32 *)(state + 0x84) & ~4;
+        if (func_15123934(arg0, 8, 0, state->unk134, 3) != 0) {
+            state->unk73C = 0;
+            state->unk84 |= 0x1300000;
+            state->unk84 = state->unk84 & ~4;
             func_15123070(arg0);
         }
-        *(f32 *)(state + 0x348) = 150.0f;
-        *(f32 *)(state + 0x34C) = 150.0f;
-        *(f32 *)(state + 0x374) = 340.0f;
-        *(f32 *)(state + 0x190) = -6.0f;
-        *(s32 *)(state + 0x5F0) |= 0x800;
+        state->unk348 = 150.0f;
+        state->unk34C = 150.0f;
+        state->unk374 = 340.0f;
+        state->unk190 = -6.0f;
+        state->unk5F0 |= 0x800;
     } else {
-        *(s32 *)(state + 0x5F0) &= ~0x800;
+        state->unk5F0 &= ~0x800;
     }
     if ((func_1509BE40(1, 0x401A, 6, 0x9000) != 0) ||
         (func_1509BE40(1, 0x401B, 6, 0x9000) != 0)) {
-        *(s32 *)(state + 0x84) |= 0x10000;
+        state->unk84 |= 0x10000;
     } else {
-        *(s32 *)(state + 0x84) &= 0xFFFEFFFF;
+        state->unk84 &= 0xFFFEFFFF;
     }
 }

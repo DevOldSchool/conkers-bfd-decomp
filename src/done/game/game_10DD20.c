@@ -29,7 +29,7 @@ void *func_150E7FEC(f32, s32, void *, void *, s16, u8, u8, u8, u8, u8, u8, s32);
 void func_150E83AC(void *, s16, u8, s32);
 void *func_151541B8(void *, f32, f32, f32, f32, u8, s32);
 struct Blood36C3CActor;
-void func_15136C3C(struct Blood36C3CActor *, u8, u8, u8, u8, u8, u8, s32);
+void func_15136C3C(struct127 *, u8, u8, u8, u8, u8, u8, s32);
 void func_151D40D4(void *, s32, s32, s32, s32, s32, s32, s32);
 void func_151D5334(void *, f32, f32, f32, u8, u8, s32);
 void func_151D5514(void *, u8, s32);
@@ -72,7 +72,7 @@ void func_150E0870(Game10DD20Object *arg0, u8 arg1, s32 arg2) {
         func_150E83AC(hitValid ? &impact : &origin, func_150ADA20() % 62U + 0x78, arg1, arg2);
         func_151541B8(&origin, func_150ADA68() * 4.0f + 12.0f, 1.6409999f,
                       func_150ADA20() % 56U + 200, 0.0f, arg1, arg2);
-        func_15136C3C((struct Blood36C3CActor *)arg0, 1, 1, 1, 1, 0, arg1, arg2);
+        func_15136C3C((struct127 *)arg0, 1, 1, 1, 1, 0, arg1, arg2);
         func_151D40D4(&origin, 0, (s32)arg0, (s32)arg0, 0, 0x16, 0x15, 0);
     }
 }

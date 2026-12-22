@@ -138,7 +138,7 @@ void *func_150356C8(void) {
 }
 s32 func_150A6360(void *, void *, f32, f32, f32, f32, f32, f32);
 
-s32 func_15035714(s32 arg0, u8 *arg1, u8 *arg2, f32 arg3) {
+s32 func_15035714(s32 arg0, struct127 *arg1, u8 *arg2, f32 arg3) {
     f32 temp_fa0;
     f32 temp_ft4;
     f32 temp_ft5;
@@ -149,18 +149,18 @@ s32 func_15035714(s32 arg0, u8 *arg1, u8 *arg2, f32 arg3) {
     f32 delta;
 
     sp28 = D_800BE628;
-    index = arg1[4];
+    index = arg1->id;
     var_fv0 = (f32)(u32)D_800D1C90[index]->radius;
     temp_ft4 = var_fv0;
     temp_ft5 = var_fv0;
-    temp_ft4 *= *(f32 *)(arg1 + 0x14C);
-    temp_ft5 *= *(f32 *)(arg1 + 0x150);
-    temp_fa0 = *(f32 *)(arg1 + 0x150) * D_800D1C90[index]->height;
+    temp_ft4 *= arg1->xz_scale;
+    temp_ft5 *= arg1->y_scale;
+    temp_fa0 = arg1->y_scale * D_800D1C90[index]->height;
     if ((arg0 == 1) || (arg0 == 0)) {
-        delta = (*(f32 *)(arg1 + 0x18) + temp_fa0) - arg3;
+        delta = (arg1->y_position + temp_fa0) - arg3;
         var_fv1 = arg3 - delta;
     } else {
-        var_fv1 = *(f32 *)(arg1 + 0x18) + temp_fa0;
+        var_fv1 = arg1->y_position + temp_fa0;
     }
     if (func_150A6360(sp28, &D_800D9C10,
                       *(f32 *)(arg2 + 0x30), var_fv1,
@@ -289,7 +289,7 @@ void func_15035808(s32 mode, s32 index, f32 x, f32 y, f32 z, f32 pitch, f32 yaw,
                   actor->x_position, actor->y_position, actor->z_position,
                   nearDist, farDist, alpha, 0, 0);
     entry->field4 = (entry->field4 * fade) >> 8;
-    if (func_15035714(mode, (u8 *)actor, (u8 *)matrix, y)) {
+    if (func_15035714(mode, actor, (u8 *)matrix, y)) {
         D_800C3F00--;
         return;
     }

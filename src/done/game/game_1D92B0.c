@@ -7,13 +7,13 @@
 
 extern void func_1516944C(s32 arg0, s8 *arg1, u8 arg2, void *arg3);
 
-void func_151ABE00(void *arg0) {
+void func_151ABE00(struct127 *arg0) {
     struct {
         void *field0;
         u8 field8;
     } sp18;
 
     sp18.field0 = arg0;
-    sp18.field8 = *(u8 *)((u8 *)arg0 + 0x3B);
+    sp18.field8 = arg0->unique_id;
     func_1516944C(0x20, (s8 *) &sp18, 0xC, arg0);
 }

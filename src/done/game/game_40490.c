@@ -105,11 +105,11 @@ struct Game40490CallbackState;
 struct Game40490Struct134;
 s32 func_1501370C(u8 *);
 s32 func_1501396C(u8 *);
-s32 func_15014144(void *);
+s32 func_15014144(struct178 *);
 s32 func_150142EC(struct Game40490CallbackState *);
-s32 func_150144B8(u8 *);
+s32 func_150144B8(struct178 *);
 s32 func_1501474C(void *);
-s32 func_15014B60(u8 *);
+s32 func_15014B60(struct178 *);
 s32 func_15014F6C(struct Game40490Struct134 *);
 s32 func_150130B4(struct178 *arg0);
 Game40490DispatchCallback D_80082E30[] = {
@@ -661,7 +661,7 @@ s32 func_15014094(Game40490CallbackState *arg0) {
 }
 void func_151A9390(s32, u8, void *, s32, f32, f32, s16, u8, s32);
 
-s32 func_15014144(void *arg0) {
+s32 func_15014144(struct178 *arg0) {
     s32 flags;
     s32 bit0;
     s32 bit1;
@@ -669,14 +669,14 @@ s32 func_15014144(void *arg0) {
     s32 bit3;
     s32 bit4;
 
-    flags = *(s32 *)((u8 *)arg0 + 0x18);
+    flags = arg0->unk_18.w;
     bit3 = (flags & 8) ? 8 : 0;
     bit2 = (flags & 4) ? 4 : 0;
     bit1 = (flags & 2) ? 0 : 2;
     bit0 = (flags & 1) ? 1 : 0;
     bit4 = (flags & 0x10) ? 0x10 : 0;
     func_151A9390((bit4 | bit0 | bit1 | bit2 | bit3) & 0xFF,
-                  *(u8 *)((u8 *)arg0 + 0x1F), arg0, 0,
+                  arg0->unk_1C.ub[3], arg0, 0,
                   D_8009667C, 100.0f, -1, 0xFF, 1);
     return 1;
 }
@@ -771,34 +771,34 @@ typedef struct Game40490144B8Packet {
 f32 func_150484A0(f32, f32);
 void func_15145974(void *, f32 *, f32 *);
 
-s32 func_150144B8(u8 *arg0) {
+s32 func_150144B8(struct178 *arg0) {
     Game40490144B8Packet packet;
     register u32 value;
     struct { f32 direction[3]; f32 matrix[16]; } scratch;
 
-    arg0[0x16] |= 4;
+    arg0->unk_16 |= 4;
     if (D_80082FA0 >= 2) {
         return 1;
     }
-    func_150A8050(scratch.matrix, *(f32 *)(arg0 + 0xC), *(f32 *)(arg0 + 0x10), 0.0f);
+    func_150A8050(scratch.matrix, arg0->unk_C, arg0->unk_10, 0.0f);
     func_150A7960(scratch.matrix, 0.0f, 100.0f, 0.0f, &scratch.direction[0], &scratch.direction[1], &scratch.direction[2]);
     func_15145974(scratch.direction, &packet.angleX, &packet.angleY);
     packet.angleX *= 0.017453292f;
     packet.angleY *= 0.017453292f;
-    packet.low = *(u32 *)(arg0 + 0x18) & 0xFFU;
-    packet.range = (*(u32 *)(arg0 + 0x18) >> 8) & 0xFFU;
+    packet.low = arg0->unk_18.w & 0xFFU;
+    packet.range = (arg0->unk_18.w >> 8) & 0xFFU;
     value = func_150ADA20();
     packet.owner = arg0;
     packet.choice = value % (u32)(packet.range + 1) + packet.low;
-    packet.countX = (*(u32 *)(arg0 + 0x18) >> 16) & 0xFFU;
-    packet.countY = (*(u32 *)(arg0 + 0x18) >> 24) & 0xFFU;
-    packet.sizeX = (f32)(*(u32 *)(arg0 + 0x1C) & 0xFFU) * 0.015625f;
-    packet.sizeY = (f32)((*(u32 *)(arg0 + 0x1C) >> 8) & 0xFFU) * 0.015625f;
-    packet.steps = (f32)((*(u32 *)(arg0 + 0x1C) >> 24) & 0xFFU);
+    packet.countX = (arg0->unk_18.w >> 16) & 0xFFU;
+    packet.countY = (arg0->unk_18.w >> 24) & 0xFFU;
+    packet.sizeX = (f32)(arg0->unk_1C.w & 0xFFU) * 0.015625f;
+    packet.sizeY = (f32)((arg0->unk_1C.w >> 8) & 0xFFU) * 0.015625f;
+    packet.steps = (f32)((arg0->unk_1C.w >> 24) & 0xFFU);
     packet.inverse = 1.0f / packet.steps;
-    packet.height = (f32)*(s16 *)(arg0 + 8) * packet.inverse;
-    packet.arc = func_150484A0((f32)*(s16 *)(arg0 + 6), (f32)*(s16 *)(arg0 + 8));
-    packet.factor = (f32)((*(u32 *)(arg0 + 0x1C) >> 16) & 0xFFU) * 0.00390625f * 0.7853982f;
+    packet.height = (f32)arg0->unk_8 * packet.inverse;
+    packet.arc = func_150484A0((f32)arg0->unk_6, (f32)arg0->unk_8);
+    packet.factor = (f32)((arg0->unk_1C.w >> 16) & 0xFFU) * 0.00390625f * 0.7853982f;
     value = (u32)func_15149130(0x12C, -1, 0x2A, -1, 0, 0, 0x38, 0xFF, 0);
     if (value != 0) {
         func_10022EC0((void *)((u32)value + 0x28U), &packet, 0x38);
@@ -894,28 +894,28 @@ typedef struct Game4049014B60Packet {
     s8 active;
 } Game4049014B60Packet;
 
-s32 func_15014B60(u8 *arg0) {
+s32 func_15014B60(struct178 *arg0) {
     Game4049014B60Packet packet;
     void *result;
     s32 i;
     s32 lightPosition[3];
 
-    arg0[0x16] |= 4;
+    arg0->unk_16 |= 4;
     packet.active = 1;
     packet.owner = arg0;
-    packet.position[0] = *(s16 *)(arg0 + 0);
-    packet.position[1] = *(s16 *)(arg0 + 2);
-    packet.position[2] = *(s16 *)(arg0 + 4);
+    packet.position[0] = arg0->unk0;
+    packet.position[1] = arg0->unk_2;
+    packet.position[2] = arg0->unk4;
     packet.angle[0] = (f32)((func_10024770() * func_150ADA20()) & 0xFFFF) * 0.000015259022f * 360.0f;
     packet.angle[1] = (f32)((func_10024770() * func_150ADA20()) & 0xFFFF) * 0.000015259022f * 360.0f;
     packet.angle[2] = (f32)((func_10024770() * func_150ADA20()) & 0xFFFF) * 0.000015259022f * 360.0f;
-    packet.scale[0] = (f32)(*(u32 *)(arg0 + 0x18) & 0xFFFF) * 0.15258789f * 0.001f;
-    packet.scale[1] = (f32)((*(u32 *)(arg0 + 0x18) >> 16) & 0xFFFF) * 0.15258789f * 0.001f;
-    packet.scale[2] = (f32)(*(u32 *)(arg0 + 0x1C) & 0xFFFF) * 0.15258789f * 0.001f;
-    packet.rate = (f32)((*(u32 *)(arg0 + 0x1C) >> 16) & 0xFFFF) * 0.45776367f * 0.000001f;
-    lightPosition[0] = *(s16 *)(arg0 + 0);
-    lightPosition[1] = *(s16 *)(arg0 + 2);
-    lightPosition[2] = *(s16 *)(arg0 + 4);
+    packet.scale[0] = (f32)(arg0->unk_18.w & 0xFFFF) * 0.15258789f * 0.001f;
+    packet.scale[1] = (f32)((arg0->unk_18.w >> 16) & 0xFFFF) * 0.15258789f * 0.001f;
+    packet.scale[2] = (f32)(arg0->unk_1C.w & 0xFFFF) * 0.15258789f * 0.001f;
+    packet.rate = (f32)((arg0->unk_1C.w >> 16) & 0xFFFF) * 0.45776367f * 0.000001f;
+    lightPosition[0] = arg0->unk0;
+    lightPosition[1] = arg0->unk_2;
+    lightPosition[2] = arg0->unk4;
     for (i = 0; i < 6; i++) {
         Game40490LightDescriptor light;
 

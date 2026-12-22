@@ -9,19 +9,19 @@
 
 s32 func_1509BE40(s32, s32, s32, ...);
 
-void func_150B1E20(void *arg0) {
-    void *state;
+void func_150B1E20(struct108 *arg0) {
+    struct127 *state;
 
     if (func_1509BE40(1, 0x4054, 6, 0x9000) != 0) {
-        *(s32 *)((u8 *)arg0 + 0x84) |= 0x10000;
+        arg0->unk84 |= 0x10000;
     } else {
-        *(s32 *)((u8 *)arg0 + 0x84) &= 0xFFFEFFFF;
+        arg0->unk84 &= 0xFFFEFFFF;
     }
     if (func_1509BE40(1, 0x405C, 6, 0x9000) == 0 &&
         func_1509BE40(1, 0x405B, 6, 0x2000) != 0 &&
-        *(s32 *)((u8 *)arg0 + 0x2C) != 0x40) {
-        state = *(void **)((u8 *)arg0 + 0x3D0);
-        *(f32 *)((u8 *)state + 0x17C) = *(f32 *)((u8 *)state + 0x180) + 10.0f;
+        arg0->unk2C != 0x40) {
+        state = arg0->unk3D0;
+        state->unk_17C = state->unk180 + 10.0f;
     }
 }
 typedef struct GameDF2D0Packet {
@@ -136,11 +136,11 @@ void func_150B1F90(void *arg0) {
     }
 }
 
-void func_150B2340(void *arg0) {
+void func_150B2340(struct108 *arg0) {
     s32 sp24;
     s32 sp20;
     s32 first;
-    u8 *state;
+    struct108 *state;
 
     state = arg0;
     first = func_1509BE40(0, 0x2007, 0xB7);
@@ -148,21 +148,21 @@ void func_150B2340(void *arg0) {
     sp20 = func_1509BE40(0, 0x2000, 0xBB);
     if (func_1509BE40(0, 0x5043, 0x1A) != 0) {
         if (func_1509BE40(0, 0x5045, 0x1A) != 0) {
-            *(s32 *)(state + 0x84) |= 0x4000;
+            state->unk84 |= 0x4000;
         }
-        *(s32 *)(state + 0x84) |= 0x400000;
-        *(f32 *)(state + 0x190) = 0.0f;
+        state->unk84 |= 0x400000;
+        state->unk190 = 0.0f;
     } else if (func_1509BE40(1, 0x4030, 6, 0x2000) != 0) {
-        *(f32 *)(state + 0x190) = 235.0f;
+        state->unk190 = 235.0f;
     } else {
-        *(f32 *)(state + 0x348) = 114.0f;
-        *(f32 *)(state + 0x34C) = 114.0f;
-        *(f32 *)(state + 0x374) = 384.0f;
-        *(f32 *)(state + 0x190) = 60.0f;
+        state->unk348 = 114.0f;
+        state->unk34C = 114.0f;
+        state->unk374 = 384.0f;
+        state->unk190 = 60.0f;
     }
     if ((sp24 != 0) && (sp20 != -1)) {
-        *(s32 *)(state + 0x5F0) |= 0x100;
+        state->unk5F0 |= 0x100;
     } else {
-        *(s32 *)(state + 0x5F0) &= ~0x100;
+        state->unk5F0 &= ~0x100;
     }
 }

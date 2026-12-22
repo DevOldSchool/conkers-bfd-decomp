@@ -594,8 +594,8 @@ void func_151429E0(u8 arg0, u8 *arg1, u8 *arg2, u8 *arg3) {
     *arg2 = entry[1];
     *arg3 = entry[2];
 }
-s32 func_15142A5C(void *arg0) {
-    s16 *state = *(s16 **)((u8 *)arg0 + 0x2D0);
+s32 func_15142A5C(struct127 *arg0) {
+    s16 *state = (s16 *)arg0->unk2D0;
 
     if (state[0x1E] > 0) {
         return 1;
@@ -1983,7 +1983,7 @@ void func_15053694(u8 *);
 
 void func_15145A50(u8 *arg0) {
     s32 temp_v0;
-    void *temp_v0_2;
+    struct126 *temp_v0_2;
 
     *(s8 *)((u8 *)arg0 + 5) = 3;
     if (D_800BE9F0 != 0x33) {
@@ -1991,7 +1991,7 @@ void func_15145A50(u8 *arg0) {
             temp_v0_2 = *(void **)((u8 *)arg0 + 0x31C);
             *(s32 *)((u8 *)arg0 + 0) = 5;
             if (temp_v0_2 != 0) {
-                *(s8 *)((u8 *)temp_v0_2 + 0x78) = 0;
+                temp_v0_2->unk78 = 0;
             }
         } else {
             func_15053694(arg0);
@@ -2106,14 +2106,14 @@ void func_15145CD0(u8 *arg0, f32 **arg1, f32 **arg2, s32 arg3) {
         dst++;
     } while (arg3 > 0);
 }
-void func_15145DB4(u8 *arg0, Vec3f *arg1, Vec3f *arg2, s32 arg3) {
+void func_15145DB4(PlacedObject *arg0, Vec3f *arg1, Vec3f *arg2, s32 arg3) {
     f32 matrix[4][4];
     s32 i;
 
-    func_150A8050(matrix, *(f32 *)(arg0 + 0), *(f32 *)(arg0 + 4), *(f32 *)(arg0 + 8));
-    matrix[3][0] = *(s16 *)(arg0 + 0x10);
-    matrix[3][1] = *(s16 *)(arg0 + 0x12);
-    matrix[3][2] = *(s16 *)(arg0 + 0x14);
+    func_150A8050(matrix, arg0->angleX, arg0->angleY, arg0->angleZ);
+    matrix[3][0] = arg0->x;
+    matrix[3][1] = arg0->y;
+    matrix[3][2] = arg0->z;
     for (i = 0; arg3 > 0; i++) {
         func_150A7960(matrix, arg1[i].x, arg1[i].y, arg1[i].z, &arg2[i].x, &arg2[i].y, &arg2[i].z);
         arg3--;
@@ -2304,7 +2304,7 @@ u8 func_151464B8(s16 *arg0) {
 }
 extern void func_15169040(s32 arg0, u8 arg1);
 
-void func_15146508(void *arg0, void *arg1) {
+void func_15146508(struct127 *arg0, struct127 *arg1) {
     struct {
         void *field0;
         void *field4;
@@ -2314,8 +2314,8 @@ void func_15146508(void *arg0, void *arg1) {
 
     sp1C.field0 = arg0;
     sp1C.field4 = arg1;
-    sp1C.field8 = *(u8 *)((u8 *) arg0 + 0x3B);
-    sp1C.field9 = *(u8 *)((u8 *) arg1 + 0x3B);
+    sp1C.field8 = arg0->unique_id;
+    sp1C.field9 = arg1->unique_id;
     func_15169040((s32) &sp1C, 0x2D);
 }
 typedef struct Game16EE20TransformNode {

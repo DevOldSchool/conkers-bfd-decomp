@@ -4021,7 +4021,7 @@ void func_151E6C1C(s32 arg0) {
 void func_151E7DC0(void) {
     s32 index;
     u8 id;
-    void *resource;
+    PlacedObject *resource;
 
     if ((D_8008FDD4->travel < 0.8f) && (D_8008FDD4->mode == 0)) {
         return;
@@ -4034,7 +4034,7 @@ void func_151E7DC0(void) {
         }
         resource = func_151149AC(id);
         if (resource != 0) {
-            *(s32 *)((u8 *)resource + 0x80) = 2;
+            resource->unk_80.w = 2;
         }
     }
 }

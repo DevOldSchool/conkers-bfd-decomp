@@ -24,14 +24,14 @@ void func_151906E0(u8 *arg0, u8 *arg1, u8 arg2) {
 }
 void func_151D343C();
 
-void func_1519072C(void *arg0) {
+void func_1519072C(struct127 *arg0) {
     struct {
         void *object;
         u8 kind;
     } descriptor;
 
     descriptor.object = arg0;
-    descriptor.kind = *(u8 *)((u8 *)arg0 + 0x3B);
+    descriptor.kind = arg0->unique_id;
     func_151D343C((s32)&descriptor, 0x2A);
     func_1518F45C((s32)&descriptor, 0x49);
 }

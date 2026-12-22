@@ -112,25 +112,25 @@ f32 func_150ED298(struct127 *arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 a
     return result;
 }
 
-void func_150ED578(void *arg0) {
+void func_150ED578(struct127 *arg0) {
     u8 var_v0;
-    u8 *temp_v0;
+    struct126 *temp_v0;
     u8 *temp_v0_2;
     u8 *temp_v1;
 
-    temp_v0 = *(u8 **)((u8 *)arg0 + 0x31C);
-    if ((temp_v0 != 0) && (*(u8 *)(temp_v0 + 0x84) == 0)) {
+    temp_v0 = arg0->unk31C;
+    if ((temp_v0 != 0) && (temp_v0->unk84 == 0)) {
         if (D_800BE616 != 0) {
-            var_v0 = *(u8 *)((u8 *)arg0 + 0x127);
+            var_v0 = arg0->unk127;
         } else {
-            var_v0 = *(u8 *)((u8 *)arg0 + 0x124);
+            var_v0 = arg0->unk124;
         }
         if ((D_800BE728[var_v0]->button & 0x10) != 0) {
             temp_v1 = (u8 *)&D_800CC2D0[var_v0];
             if (*(u8 *)(*(u8 **)(temp_v1 + 0x31C) + 0x197) != 0) {
                 temp_v0_2 = *(u8 **)(temp_v1 + 0x318);
                 if (temp_v0_2 != 0) {
-                    *(u8 *)((u8 *)arg0 + 0x2FC) |= (1 << *(u8 *)(temp_v0_2 + 0x23D));
+                    arg0->unk_2FC |= (1 << *(u8 *)(temp_v0_2 + 0x23D));
                 }
             }
         }
@@ -138,13 +138,13 @@ void func_150ED578(void *arg0) {
 }
 void func_15062FC0(void *, s32, s32, s32, s32, s32, s32, s32);
 
-void func_150ED638(void *arg0, s32 arg1, s32 arg2) {
+void func_150ED638(struct127 *arg0, s32 arg1, s32 arg2) {
     s32 temp;
     s32 width;
 
     arg1 = (arg1 < -0x2D) ? -0x2D : (arg1 > 0x2D) ? 0x2D : arg1;
     arg2 = (arg2 < -0x2D) ? -0x2D : (arg2 > 0x2D) ? 0x2D : arg2;
-    if (*(u8 *)((u8 *)arg0 + 4) == 0x28) {
+    if (arg0->id == 0x28) {
         width = 0x7C;
     } else {
         temp = arg1;
@@ -308,7 +308,7 @@ void func_150ED748(struct127 *arg0) {
     arg0->unk247 = 0x32;
     arg0->unk248 = 0x32;
     if ((!D_800BE616) || (D_800C3E78 >= D_8008FD8C) || (!arg0->unk31C->unk120)) {
-        func_15052590((struct Game7FA40Owner *)arg0);
+        func_15052590(arg0);
     }
     if (!arg0->interaction_state) {
         return;
@@ -609,39 +609,39 @@ void func_150ED748(struct127 *arg0) {
 void func_151254F4(void *, s32);
 void func_1517F488(s32, s32, s32, s32, s32, s32);
 
-void func_150EEC84(u8 *arg0) {
+void func_150EEC84(struct127 *arg0) {
     u8 *temp_v1;
-    u8 *temp_s0;
+    struct108 *temp_s0;
     s32 var_a1;
-    arg0[5] = 3;
-    *(s16 *)(arg0 + 0xE4) = 0;
-    arg0[0x125] = 0xFF;
-    arg0[0x328] = 0;
-    if (*(u8 **)(arg0 + 0x318) != NULL) {
-        temp_s0 = *(u8 **)(arg0 + 0x318);
+    arg0->unk5 = 3;
+    arg0->unkE4 = 0;
+    arg0->immune = 0xFF;
+    arg0->unk_328 = 0;
+    if (arg0->camera != NULL) {
+        temp_s0 = arg0->camera;
         var_a1 = 0;
-        if (temp_s0[0x23D] == 3) {
+        if (temp_s0->unk23D == 3) {
             var_a1 = 1;
         }
         func_151254F4(temp_s0, var_a1);
-        (*(u8 **)(arg0 + 0x31C))[0x78] = 0x29;
+        arg0->unk31C->unk78 = 0x29;
         D_800BE748[var_a1].button &= 0xFFEF;
         temp_v1 = (u8 *)&D_800CC2D0[var_a1];
-        temp_v1[0x2FC] |= 1 << temp_s0[0x23D];
+        temp_v1[0x2FC] |= 1 << temp_s0->unk23D;
         if (temp_v1[0x10A] != 0) {
-            func_1517F488(0xFF, 0, 0, 0xB4, 0x14, temp_s0[0x23D]);
+            func_1517F488(0xFF, 0, 0, 0xB4, 0x14, temp_s0->unk23D);
             temp_v1[0x10A] = 0;
         }
     }
 }
 void func_151045E0(s32, s32, s32);
 
-void func_150EEDA8(void *arg0) {
-    if (*(u8 *)((u8 *)arg0 + 5) != 3) {
+void func_150EEDA8(struct127 *arg0) {
+    if (arg0->unk5 != 3) {
         func_151045E0((s32)arg0, 0xF, 0x437A0000);
-        *(u8 *)((u8 *)arg0 + 5) = 3;
-        *(s16 *)((u8 *)arg0 + 0xE4) = 0;
-        *(u8 *)((u8 *)arg0 + 0x125) = 0xFF;
+        arg0->unk5 = 3;
+        arg0->unkE4 = 0;
+        arg0->immune = 0xFF;
     }
     func_15052590(arg0);
 }

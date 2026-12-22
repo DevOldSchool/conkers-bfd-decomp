@@ -754,11 +754,11 @@ void func_1515F25C(Game18A8F0Node **arg0, Game18A8F0Node *arg1) {
     *arg0 = arg1;
 }
 
-void func_1515F270(void *arg0, void *arg1) {
+void func_1515F270(struct127 *arg0, struct178 *arg1) {
     void (*temp_v1)(void *, void *);
     s32 temp_v0;
 
-    temp_v0 = *(s32 *)((u8 *)arg1 + 0x18);
+    temp_v0 = arg1->unk_18.w;
     if ((temp_v0 >= 0) && (temp_v0 < 0xC)) {
         temp_v1 = D_8008B090[temp_v0];
         if (temp_v1 != 0) {
@@ -768,8 +768,8 @@ void func_1515F270(void *arg0, void *arg1) {
 }
 s32 func_1505D024(void *arg0, s32 arg1, u16 arg2, s32 arg3);
 
-void func_1515F2B8(void *arg0, s32 arg1) {
-    func_1505D024(arg0, 0x6001D, *(u16 *)((u8 *)arg0 + 0x7A), -1);
+void func_1515F2B8(struct127 *arg0, s32 arg1) {
+    func_1505D024(arg0, 0x6001D, arg0->unk7A, -1);
 }
 typedef struct {
     u8 pad_0[0x3B];
@@ -880,8 +880,8 @@ void func_1515FB70(Game18A8F0State *arg0, Game18A8F0Selection *arg1) {
         }
     }
 }
-void func_1515FB94(void *arg0, s32 arg1) {
-    func_1505D024(arg0, 0x6002D, *(u16 *)((u8 *)arg0 + 0x7A), -1);
+void func_1515FB94(struct127 *arg0, s32 arg1) {
+    func_1505D024(arg0, 0x6002D, arg0->unk7A, -1);
 }
 typedef struct Game18A8F0LookupResult {
     u8 pad0[0x98];
@@ -912,31 +912,31 @@ void func_1515FC34(s32 arg0, s32 arg1) {
     func_1505D024((void *)arg0, 0x33, 0xC000, -1);
 }
 struct Blood36C3CActor;
-void func_15136C3C(struct Blood36C3CActor *, u8, u8, u8, u8, u8, u8, s32);
+void func_15136C3C(struct127 *, u8, u8, u8, u8, u8, u8, s32);
 void func_15145A50(u8 *);
 void func_1507CD64(u8 *, s32);
 s32 func_150AD960(s16, s16, s32, s32);
 
-void func_1515FC60(u8 *arg0, u8 *arg1) {
+void func_1515FC60(struct127 *arg0, u8 *arg1) {
     s32 distance;
     f32 limit;
     f32 scaled;
 
-    if (*(u8 **)(arg0 + 0x31C) != 0 && (*(u8 **)(arg0 + 0x31C))[0x120] == 0) {
+    if (arg0->unk31C != 0 && arg0->unk31C->unk120 == 0) {
         if (*(u32 *)(arg1 + 0x1C) != 0) {
             scaled = (f32)*(u32 *)(arg1 + 0x1C) * D_800A6534;
             distance = func_150AD960(*(s16 *)arg1, *(s16 *)(arg1 + 4),
-                                     (s32)*(f32 *)(arg0 + 0x14),
-                                     (s32)*(f32 *)(arg0 + 0x1C));
-            limit = (f32)*(s16 *)(arg1 + 6) * scaled - (f32)*(s16 *)(arg0 + 0xE4);
+                                     (s32)arg0->x_position,
+                                     (s32)arg0->z_position);
+            limit = (f32)*(s16 *)(arg1 + 6) * scaled - (f32)arg0->unkE4;
             if ((f32)distance < limit) {
                 return;
             }
         }
         func_1505D024(arg0, 0x2F, 0, -1);
-        func_15136C3C((struct Blood36C3CActor *)arg0, 1, 1, 1, 1, 0, 0xFF, 1);
-        func_15145A50(arg0);
-        func_1507CD64(arg0, 6);
+        func_15136C3C(arg0, 1, 1, 1, 1, 0, 0xFF, 1);
+        func_15145A50((u8 *)arg0);
+        func_1507CD64((u8 *)arg0, 6);
     }
 }
 

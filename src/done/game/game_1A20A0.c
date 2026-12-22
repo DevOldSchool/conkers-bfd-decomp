@@ -269,16 +269,16 @@ void func_15175390(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s
             slot += arg12;
             actor->model = D_800DDE88[slot].model;
             actor->modelIndex = slot;
-            *(s16 *)((u8 *)actor + 0xD0) = arg2;
-            *(s16 *)((u8 *)actor + 0xD2) = arg3;
-            *(s16 *)((u8 *)actor + 0xD4) = arg4;
-            *(s16 *)((u8 *)actor + 0xD6) = arg5;
-            *(s16 *)((u8 *)actor + 0xD8) = arg8;
-            *(s16 *)((u8 *)actor + 0xDA) = arg7;
-            *(s16 *)((u8 *)actor + 0xDC) = 0;
-            *(s16 *)((u8 *)actor + 0xDE) = 0;
+            actor->homeX = arg2;
+            actor->homeY = arg3;
+            actor->homeZ = arg4;
+            actor->range = arg5;
+            actor->minRange = arg8;
+            actor->heightRange = arg7;
+            actor->turnTimer = 0;
+            actor->climbTimer = 0;
             actor->surfaceFlags = 0;
-            *(f32 *)((u8 *)actor + 0xE0) = 0;
+            actor->targetYaw = 0;
             if (index == 0) {
                 if (arg10 == 0xA) {
                     actor->sound = func_10010E78(0, 0xA2, 0x7D00, 0, 0, 0, x, y, z, 0x3E8, 0xFA0);

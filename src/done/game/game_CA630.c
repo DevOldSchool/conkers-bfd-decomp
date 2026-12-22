@@ -273,7 +273,7 @@ void func_150EB8C4(void);
 void func_150F9720(u8);
 
 s32 func_1509D780(s32 arg0, u8 *arg1) {
-    void *temp_v0;
+    struct127 *temp_v0;
 
     switch (arg0) {
     case 41:

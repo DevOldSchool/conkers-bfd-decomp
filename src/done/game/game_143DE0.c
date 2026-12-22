@@ -22,8 +22,8 @@ void func_15116930(void *arg0, void *arg1) {
 
 void func_151169B4(void *);
 
-void func_15116984(void *arg0) {
-    if (*(u8 *)((u8 *)arg0 + 0x73) & 2) {
+void func_15116984(PlacedObject *arg0) {
+    if (arg0->state & 2) {
         func_151169B4(arg0);
     }
 }

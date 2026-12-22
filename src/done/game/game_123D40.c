@@ -34,10 +34,10 @@ typedef struct {
 
 void *func_15134DAC(void *, s32);
 
-void func_150F6890(void *arg0, s16 arg1, s32 arg2, s32 arg3) {
+void func_150F6890(struct127 *arg0, s16 arg1, s32 arg2, s32 arg3) {
     Game123D40Packet packet;
 
-    packet.field0 = *(u8 *)((u8 *)arg0 + 0x3B);
+    packet.field0 = arg0->unique_id;
     packet.field1C = 4.7000003f;
     packet.field20 = 8.5f;
     packet.field34 = 1.0f;

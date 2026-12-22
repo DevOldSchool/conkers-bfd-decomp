@@ -27,13 +27,13 @@ typedef struct {
 } Game1179B0Packet;
 
 
-void func_150EA500(void *arg0, s16 arg1, s32 arg2, s32 arg3) {
+void func_150EA500(struct127 *arg0, s16 arg1, s32 arg2, s32 arg3) {
     Game1179B0Packet packet;
     s32 mode;
 
     packet.field0 = 0;
     packet.field4 = 0;
-    packet.field8 = *(u8 *)((u8 *)arg0 + 0x3B);
+    packet.field8 = arg0->unique_id;
     packet.field20 = 25.0f;
     packet.field24 = 0.26497f;
     packet.fieldC = arg0;

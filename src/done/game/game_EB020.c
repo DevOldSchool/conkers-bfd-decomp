@@ -71,7 +71,7 @@ void func_150BDB70(struct127 *arg0) {
             arg0->unk_66 |= 0x20;
         }
     }
-    func_15052590((struct Game7FA40Owner *)arg0);
+    func_15052590(arg0);
     if (sp58 == arg0->unk232) {
         func_15052F9C(arg0, 100.0f, sp50, 4, 0, var_t0, 0, 0, 0, 0);
         return;

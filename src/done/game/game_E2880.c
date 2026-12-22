@@ -10,7 +10,7 @@
 void *func_10022EC0(void *, const void *, u32);
 void func_151D2AB0(s32);
 
-void *func_150B53D0(void *arg0, s16 arg1, u8 arg2, s32 arg3) {
+void *func_150B53D0(struct127 *arg0, s16 arg1, u8 arg2, s32 arg3) {
     struct {
         void *owner;
         u8 selector;
@@ -27,7 +27,7 @@ void *func_150B53D0(void *arg0, s16 arg1, u8 arg2, s32 arg3) {
         return 0;
     }
     locals.owner = arg0;
-    locals.selector = *(u8 *)((u8 *)arg0 + 0x3B);
+    locals.selector = arg0->unique_id;
     locals.x = 0.0f;
     locals.y = 0.0f;
     if (arg1 == var_v0) {

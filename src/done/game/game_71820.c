@@ -503,7 +503,7 @@ s32 func_150450CC(Vec3f *arg0, f32 arg1, Game71820Hit *arg2) {
     return 0;
 }
 s32 func_15044ED0(Vec3f *, f32, Game71820Hit *); /* extern */
-s32 func_150470B0(void *, f32, void *);             /* extern */
+s32 func_150470B0(void *, f32, Game71820Hit *);             /* extern */
 
 s32 func_1504530C(Vec3f *arg0, f32 arg1, Game71820Hit *arg2) {
     /* func_150470B0 returns only 0, 1, or 2. */
@@ -661,7 +661,7 @@ s32 func_15045780(Vec3f *arg0, u16 arg1, f32 arg2, Game71820Hit *arg3) {
     return func_15045F8C(arg0, arg2, &sp18, arg3);
 }
 s32 func_15045780(Vec3f *, u16, f32, Game71820Hit *); /* extern */
-s32 func_15047004(void *, f32, void *);             /* extern */
+s32 func_15047004(void *, f32, Game71820Hit *);             /* extern */
 
 s32 func_15045800(Vec3f *arg0, u16 arg1, f32 arg2, Game71820Hit *arg3) {
     /* func_15047004 returns only 0, 1, or 2. */
@@ -1209,28 +1209,28 @@ s32 func_15046F84(Vec3f *arg0, u16 arg1, f32 arg2, Game71820Hit *arg3) {
 }
 extern s32 func_150A3FC4(f32, f32, s32, void *, f32 *);
 
-s32 func_15047004(void *arg0, f32 arg1, void *arg2) {
+s32 func_15047004(void *arg0, f32 arg1, Game71820Hit *arg2) {
     f32 sp24;
 
-    if ((*(u8 *)((u8 *)arg2 + 0x1C) & 4) &&
-        (func_150A3FC4(*(f32 *)arg0, *(f32 *)((u8 *)arg0 + 8), 0, (u8 *)arg2 + 4, &sp24) != 0)) {
+    if ((arg2->flags & 4) &&
+        (func_150A3FC4(*(f32 *)arg0, *(f32 *)((u8 *)arg0 + 8), 0, (u8 *)arg2->points, &sp24) != 0)) {
         if ((arg1 <= sp24) && (sp24 <= *(f32 *)((u8 *)arg0 + 4))) {
-            *(f32 *)arg2 = sp24;
-            *(u8 *)((u8 *)arg2 + 0x1C) = (u8)(*(u8 *)((u8 *)arg2 + 0x1C) | 2);
+            arg2->height = sp24;
+            arg2->flags = (u8)(arg2->flags | 2);
             return 2;
         }
         return 1;
     }
     return 0;
 }
-s32 func_150470B0(void *arg0, f32 arg1, void *arg2) {
+s32 func_150470B0(void *arg0, f32 arg1, Game71820Hit *arg2) {
     f32 sp24;
 
-    if ((*(u8 *)((u8 *)arg2 + 0x1C) & 4) &&
-        (func_150A3FC4(*(f32 *)arg0, *(f32 *)((u8 *)arg0 + 8), 0, (u8 *)arg2 + 4, &sp24) != 0)) {
+    if ((arg2->flags & 4) &&
+        (func_150A3FC4(*(f32 *)arg0, *(f32 *)((u8 *)arg0 + 8), 0, (u8 *)arg2->points, &sp24) != 0)) {
         if ((sp24 <= arg1) && (*(f32 *)((u8 *)arg0 + 4) <= sp24)) {
-            *(f32 *)arg2 = sp24;
-            *(u8 *)((u8 *)arg2 + 0x1C) = (u8)(*(u8 *)((u8 *)arg2 + 0x1C) | 2);
+            arg2->height = sp24;
+            arg2->flags = (u8)(arg2->flags | 2);
             return 2;
         }
         return 1;

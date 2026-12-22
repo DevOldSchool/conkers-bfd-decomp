@@ -730,7 +730,7 @@ typedef struct Game133190Owner {
 
 /* Pointer-leading ABI proved by raw actor dereference and independent caller. */
 void func_15081690(void *, f32, f32, f32, f32, f32, f32, void *, f32, s32, s32, s32, s8, s32, s32);
-void func_15107A20(void *, s16, s16, void *, void *);
+void func_15107A20(struct127 *, s16, s16, void *, void *);
 void func_15107AE0(void *, void *, void *, void *);
 Game133190Object *func_15105CE0(Game133190Beam *, s32, u8, s32);
 
@@ -793,7 +793,7 @@ void func_151078E4(void *arg0, s32 arg1, u8 arg2) {
     temp_a2 = *(s32 *)((u8 *)arg0 + 0x60);
     func_15169850(arg1, (s32) arg2, temp_a2, temp_a2 + 4, (s32) arg0);
 }
-void func_15107A20(void *, s16, s16, void *, void *);
+void func_15107A20(struct127 *, s16, s16, void *, void *);
 void func_15107AE0(void *, void *, void *, void *);
 
 s32 func_15107924(void *arg0, s8 *arg1) {
@@ -824,7 +824,7 @@ s32 func_15107924(void *arg0, s8 *arg1) {
 }
 void func_15143794(s16, s16, f32, void *);
 
-void func_15107A20(void *arg0, s16 arg1, s16 arg2, void *arg3, void *arg4) {
+void func_15107A20(struct127 *arg0, s16 arg1, s16 arg2, void *arg3, void *arg4) {
     typedef struct { f32 values[3]; } Copy3;
     f32 sp2C[3];
     f32 sp28;
@@ -832,7 +832,7 @@ void func_15107A20(void *arg0, s16 arg1, s16 arg2, void *arg3, void *arg4) {
 
     func_1515C244(arg0, sp2C, &sp28, &sp24);
     func_15143794(arg1, arg2, sp28, arg3);
-    *(f32 *)((u8 *)arg3 + 4) *= *(f32 *)((u8 *)arg0 + 0xF0);
+    *(f32 *)((u8 *)arg3 + 4) *= arg0->unkF0;
     *(f32 *)((u8 *)arg3 + 0) += sp2C[0];
     *(f32 *)((u8 *)arg3 + 4) += sp2C[1];
     *(f32 *)((u8 *)arg3 + 8) += sp2C[2];
