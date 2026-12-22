@@ -3,11 +3,6 @@
 /*
  * Reviewed source unit: src/game/game_A9820.c
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_direct_helper_pairs.md
- *
- * TODO: Implement these source-unit functions:
- * - func_1507C3E0
- *
- * Unmatched members use generated GLOBAL_ASM placeholders below.
  */
 
 typedef struct GameA9820Nested {
@@ -46,9 +41,7 @@ typedef struct GameA9820Actor {
     f32 field_3C;
     u8 pad40[0x6D];
     u8 field_AD;
-    u8 padAE[0x16];
-    u8 field_C4;
-    u8 padC5[0x1F];
+    u8 padAE[0x36];
     s16 field_E4;
     s16 field_E6;
     u8 padE8[0x54];
@@ -88,16 +81,42 @@ void func_1507C370(void) {
 }
 extern u8 D_800BE616;
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_1507C3E0 CURRENT (10244) */
+void func_15048758(f32 *);
+void func_150492CC(f32, f32, f32);
+
+/*
+ * Writes an actor's height, width and depth, chosen by actor kind, to the outputs that are not NULL.
+ *
+ * MATCH-PENDING, not a natural match: the block marked "Deleted section" below is a placeholder. The rule checker does not
+ * flag that block, so this function has to be listed as MATCH-PENDING by hand. The rest of the code follows the ROM.
+ */
 void func_1507C3E0(GameA9820Actor *actor, s16 *heightOut, s16 *widthOut, s16 *depthOut) {
     f32 height;
     f32 width;
     f32 depth;
     s32 scale;
+    // RULE-EXCEPTION: placeholder locals (maintainer ruling 2026-12-22, MATCH-PENDING): the ROM frame is 0xA0 bytes and the only
+    // words of 0x20-0x97($sp) it touches are the one at 0x64($sp), so more locals existed; their names, types and order are a guess.
+    // z, w and v are never used (without them 632), and corner is used only by the deleted section (without its 12 words 1892).
+    s32 debug;
+    s32 n;
+    s32 m;
+    f32 x;
+    f32 y;
+    f32 z;
+    f32 w;
+    f32 v;
+    f32 s;
+    f32 t;
     f32 unused;
+    s32 i;
+    f32 corner[4][3];
     GameA9820Nested *nested;
 
     scale = TRUE;
+    debug = 0;
+    // RULE-EXCEPTION: write-only local (maintainer ruling 2026-12-22, MATCH-PENDING): the ROM stores 0.0f to 0x64($sp) at 0x1507C404
+    // and never reads it; what the local was for is not known; without it 830.
     unused = 0.0f;
     if (actor->field_0 == 0) {
         width = depth = 60.0f;
@@ -149,7 +168,7 @@ void func_1507C3E0(GameA9820Actor *actor, s16 *heightOut, s16 *widthOut, s16 *de
                 width = 90.0f;
                 depth = 90.0f;
             } else {
-                width = depth = 60.0f;
+                depth = width = 60.0f;
                 height = 180.0f;
                 if (nested != NULL) {
                     if ((actor->owner != NULL && actor->owner->field_73C != 0) || nested->field_197 != 0 ||
@@ -209,7 +228,7 @@ void func_1507C3E0(GameA9820Actor *actor, s16 *heightOut, s16 *widthOut, s16 *de
             width = depth = actor->field_E4;
             break;
         }
-        if (actor->field_13C > 100 && D_800CC2D0[actor->field_13C - 100].field_C4 == 0x13) {
+        if (actor->field_13C > 100 && D_800CC2D0[actor->field_13C - 100].field_4 == 0x13) {
             depth += 120.0f * actor->field_14C;
             height += 100.0f * actor->field_150;
         }
@@ -219,6 +238,41 @@ void func_1507C3E0(GameA9820Actor *actor, s16 *heightOut, s16 *widthOut, s16 *de
             depth *= actor->field_14C;
         }
     }
+    // Deleted section.
+    // RULE-EXCEPTION: compiler-deleted section (maintainer ruling 2026-12-22, MATCH-PENDING): debug is always 0, so the compiler
+    // removes everything from here to the heightOut test, and the ROM has no instruction from it. Its contents are placeholders
+    // that the ROM does not determine: the tests, the loop, the arithmetic and the two callees are guesses, and other contents
+    // give the same bytes. It also reads m, n, s, t, x and y before they are set, which never runs.
+    // What the ROM does show is that some deleted code containing a call was here: $ra is saved (0x1507C3E4), $f20 is saved
+    // (0x1507C3E8) and $a1-$a3 are stored to their home slots (0x1507C3EC-0x1507C3F4) although the function calls nothing, and
+    // 0x1507C85C branches to the instruction right after its delay slot. Without the section 10244; without either of the first
+    // two tests 535.
+    if (debug == 1) {
+        m = 0;
+    } else if (debug == 2) {
+        m++;
+    }
+    if (debug == 1) {
+        n = m;
+    } else if (debug == 2) {
+        n = 0;
+    }
+    if (debug) {
+        if (n) {
+            func_15048758(&unused);
+            corner[0][0] = s;
+            func_150492CC(s, t, y);
+        }
+        i = 0;
+        do {
+            y = unused + 1.0f;
+            if (x > y) {
+                func_150492CC(unused + x, y * 90.0f + x, 0.0f);
+            }
+            i++;
+        } while (i < 4);
+    }
+    // End of the deleted section.
     if (heightOut != NULL) {
         *heightOut = height;
     }
@@ -229,5 +283,3 @@ void func_1507C3E0(GameA9820Actor *actor, s16 *heightOut, s16 *widthOut, s16 *de
         *depthOut = depth;
     }
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_1507C3E0 */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_A9820/func_1507C3E0.s")
