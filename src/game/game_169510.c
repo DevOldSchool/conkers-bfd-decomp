@@ -2028,7 +2028,7 @@ void func_151B863C(void *, s16);
 void * func_1519C56C(void *, s16);
 void * func_151BE4B8(void *, s16);
 void * func_150D2D6C(void *, s16);
-void * func_151A6350(void *, s32);
+void * func_151A6350(void *, s16);
 void func_150F7F58(s32, s16);
 void * func_150FDBA0(void *, s16);
 void func_150F337C(s32, s16);

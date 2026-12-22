@@ -1357,6 +1357,54 @@ a map boundary, and the transaction inserts the new unit's `c` map entry after
 the original one, so both halves stay mixed. Completed C units cannot be split
 (reopen first), and `withdraw-source-unit` remains game-only.
 
+When reviewed evidence proves the opposite, that adjacent registered units were
+one original object (for example, one literal pool shared across a boundary
+that has no end-of-object padding), merge them. Write the evidence document
+first; the command requires it:
+
+```sh
+./conker merge-source-units \
+  --source src/game/<first>.c \
+  --merge-source src/game/<next>.c \
+  --evidence-reference docs/evidence/<review>.md
+```
+
+Name the units in address order and repeat `--merge-source` for each further
+one; each must start where the previous one ends. The merged unit takes the
+first unit's name. The command builds nothing, so integrated units, including
+completed ones, always become one mixed unit at the path outside `src/done/`.
+When every member is matched, `progress integrate <id>` builds the merged object
+and moves it back under `src/done/`. Raw-ASM units stay raw.
+
+Match records, deferred candidates, blocked state and notes keep their contents
+and only change source path. The file bodies are joined in address order under
+one include block and one reviewed header, later copies of an identical type or
+`#pragma intrinsic` line are dropped, and one map entry replaces the old ones.
+Everything is one transaction that rolls back on any failure.
+
+The command changes nothing and names the reason when it refuses. It refuses:
+
+- Units that are not adjacent, not reviewed, or have non-US regions, and raw-ASM
+  units combined with integrated ones (one map entry cannot be both `asm` and `c`).
+- An unfinished member with active C: finish or defer it first.
+- A file with declarations or comments inside its include block (the most common
+  refusal: move them below the reviewed header), files with different text above
+  their includes, extra notes in the reviewed header, per-file compiler flags or
+  CRLF line endings.
+- Conditional compilation other than `#if 0`, or a repeated type with a
+  directive inside it.
+- A file-scope name the files declare differently, or that a header new to a
+  file declares differently.
+- A call without a declaration in one file when another file, or a header new to
+  it, declares that function. The declaration replaces the implicit prototype
+  and can change matched code: add it to the calling file and recheck that first.
+
+The comparison is textual and does not compile. The command does not edit
+`config/data/us.json`, `config/game/us-rodata.ld`,
+`config/type-audit-pinned.json`, the Makefile object lists or evidence
+documents: update their mentions of the old units by hand, recheck the merged
+matches with `diff`, then run `verify-batch`.
+
 ## Verified original assembly
 
 Reviewed handwritten main/game/debugger routines may remain unchanged `GLOBAL_ASM` bodies
