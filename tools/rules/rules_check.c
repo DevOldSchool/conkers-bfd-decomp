@@ -338,6 +338,30 @@ static int DirectiveIs( const char *text, const char *directive ) {
 
 /*
 ================
+IsPlainName
+
+True when a macro definition, read from just after its name, replaces the
+name with one other identifier and nothing else.
+================
+*/
+static int IsPlainName( const char *text ) {
+    while ( isspace( (unsigned char)*text ) || *text == '\\' ) {
+        text++;
+    }
+    if ( !isalpha( (unsigned char)*text ) && *text != '_' ) {
+        return 0;
+    }
+    while ( isalnum( (unsigned char)*text ) || *text == '_' ) {
+        text++;
+    }
+    while ( isspace( (unsigned char)*text ) || *text == '\\' ) {
+        text++;
+    }
+    return !*text;
+}
+
+/*
+================
 IsDisabledIf
 
 True for `#if 0`.
@@ -1285,7 +1309,7 @@ One tab-separated row per declaration, for tools that edit declarations:
   D  path  line  static  name  declaration
   T  path  type-name
   P  path  function-name
-  M  path  macro-name
+  M  path  name  role
 
 E rows are `extern` variable declarations (scope `file` or `block`).  `clean`
 is 1 when the declaration's lines hold nothing else but an optional trailing
@@ -1293,7 +1317,10 @@ comment, `conditional` when it sits inside an #if.  The declaration is the
 normalized token text without `extern` and the final ';'.  D rows are
 file-scope variable definitions, T rows the type names a file defines, P rows
 functions it declares or defines, M rows the identifiers a macro definition
-names (the macro and its replacement).
+names (the macro and its replacement).  An M row's role is `alias` for the
+macro itself and for a replacement that is nothing but that one name, so that
+the macro can stand in a declaration of it, and `uses` for a name inside a
+larger replacement.
 
 ===============================================================================
 */
@@ -2991,12 +3018,16 @@ int main( int argc, char **argv ) {
             for ( i = 0; i < unit->numTokens; i++ ) {
                 const char *p = unit->tokens[i].text;
                 const char *start;
+                int         named;
+                int         aliases;
 
                 if ( unit->tokens[i].kind != TOK_PP || !DirectiveIs( p, "define" ) ) {
                     continue;
                 }
-                // the macro's name and every identifier in its replacement
+                // the macro's name, then every identifier in its parameters and replacement
                 p = strstr( p, "define" ) + 6;
+                named = 0;
+                aliases = 0;
                 while ( *p ) {
                     if ( !isalpha( (unsigned char)*p ) && *p != '_' ) {
                         p++;
@@ -3004,7 +3035,12 @@ int main( int argc, char **argv ) {
                     }
                     for ( start = p; isalnum( (unsigned char)*p ) || *p == '_'; p++ ) {
                     }
-                    printf( "M\t%s\t%.*s\n", unit->path, (int)( p - start ), start );
+                    if ( !named ) {
+                        aliases = IsPlainName( p );
+                    }
+                    printf( "M\t%s\t%.*s\t%s\n", unit->path, (int)( p - start ), start,
+                        !named || aliases ? "alias" : "uses" );
+                    named = 1;
                 }
             }
         }

@@ -15,8 +15,9 @@
  *   - no unit defines it `static`, and a C definition, if any, agrees with
  *     the declaration apart from array bounds;
  *   - no other header declares it, and no declaration sits inside an #if;
- *   - no macro names it (as the macro or in its replacement), and no unit
- *     declares it as a function.
+ *   - no macro has its name or is another name for it (a macro that only
+ *     uses it in a larger replacement does no harm), and no unit declares it
+ *     as a function.
  *
  * Moved declarations are removed from their units, which gain
  * `#include "globals.h"`.  The tool rewrites only the header's generated
@@ -99,9 +100,12 @@ static int               maxVecTypes;
 static char            **functionNames;    /* names declared or defined as functions */
 static int               numFunctionNames;
 static int               maxFunctionNames;
-static char            **macroNames;       /* names defined as macros */
+static char            **macroNames;       /* macros, and the names they stand for */
 static int               numMacroNames;
 static int               maxMacroNames;
+static char            **macroUses;        /* names a macro uses inside a larger replacement */
+static int               numMacroUses;
+static int               maxMacroUses;
 static global_t         *globals;
 static int               numGlobals;
 static int               maxGlobals;
@@ -394,7 +398,11 @@ static void LoadListing( const char *path ) {
         } else if ( !strcmp( fields[0], "P" ) && count >= 3 ) {
             AddName( &functionNames, &numFunctionNames, &maxFunctionNames, fields[2] );
         } else if ( !strcmp( fields[0], "M" ) && count >= 3 ) {
-            AddName( &macroNames, &numMacroNames, &maxMacroNames, fields[2] );
+            if ( count >= 4 && !strcmp( fields[3], "uses" ) ) {
+                AddName( &macroUses, &numMacroUses, &maxMacroUses, fields[2] );
+            } else {
+                AddName( &macroNames, &numMacroNames, &maxMacroNames, fields[2] );
+            }
         } else if ( !strcmp( fields[0], "T" ) && count >= 3 ) {
             if ( !strcmp( fields[1], "include/types.h" ) ) {
                 AddName( &headerTypes, &numHeaderTypes, &maxHeaderTypes, fields[2] );
@@ -1545,7 +1553,8 @@ static void Unify( char *const *only, int numOnly, int limited, int choice, int 
             }
         }
         candidates++;
-        if ( HasName( macroNames, numMacroNames, global->name ) || HasName( functionNames, numFunctionNames, global->name ) ) {
+        if ( HasName( macroNames, numMacroNames, global->name ) || HasName( macroUses, numMacroUses, global->name )
+            || HasName( functionNames, numFunctionNames, global->name ) ) {
             why = "aliased by a macro or declared as a function";
             target = NULL;
         } else {

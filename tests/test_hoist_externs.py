@@ -289,6 +289,21 @@ class HoistExternsTests(unittest.TestCase):
         self.assertIn("extern s32 D_80000300;", self.read("include/globals.h"))
         self.assertEqual(r4_findings(), [])
 
+    def test_macro_that_only_uses_a_global_does_not_hold_it_back(self):
+        (self.work / "src/macro.c").write_text(
+            '#include "types.h"\n\nextern s32 D_80000210[];\nextern s32 D_80000220[];\nextern s32 D_80000230;\n'
+            "#define ENTRY(i) (D_80000210[i] * 2)\n#define D_80000230 7\n#define gTable \\\n    D_80000220\n")
+        rows = self.listing()
+        self.assertIn(["M", "src/macro.c", "D_80000210", "uses"], rows)
+        for name in ("ENTRY", "D_80000230", "gTable", "D_80000220"):
+            self.assertIn(["M", "src/macro.c", name, "alias"], rows)
+        self.hoist("--apply")
+        header = self.read("include/globals.h")
+        self.assertIn("extern s32 D_80000210[];", header)
+        self.assertNotIn("D_80000220", header)
+        self.assertNotIn("D_80000230", header)
+        self.assertIn("#define ENTRY(i) (D_80000210[i] * 2)", self.read("src/macro.c"))
+
     def test_assembly_function_declared_as_data_stays(self):
         (self.work / "src/asm.c").write_text(
             '#include "types.h"\n\n#pragma GLOBAL_ASM("asm/nonmatchings/asm/func_80000200.s")\n')
